@@ -23,6 +23,7 @@ namespace Arena
         const float PvCardClear = 52f, PvMyShotClear = 110f;  // a card fades out nearer than this (your own shots, from the eye: further, they leave from it)
         const float PvLightNear = 30f, PvLightFar = 140f;  // PvLightK: lights nearer you than this are dimmed (eye in your body)
         const float PvShotLift = 18f;
+        const float PvWallLightReach = 1.25f, PvWallLightK = 1.5f, PvWallLightMax = 0.85f;  // the 3D view's lit walls (PvWallLight)
         static readonly Rgba PvFog = new Rgba(0.03f, 0.035f, 0.055f, 1f);
 
         bool pvProject;         // while the arena is drawn through the camera (PvBegin .. PvEnd)
@@ -31,14 +32,22 @@ namespace Arena
         float pvFogFrom = 600f, pvFogSpan = 1600f;  // the haze: from this far ahead, full (0.65) this much further
         Vector3 pvCardUp = new Vector3(0f, 0f, 1f);  // which way a card stands: straight up (first person), or leaning back to face the camera (3D)
         float pvShakeX, pvShakeY;  // the screen shake in a view seen from outside (3D), in pixels
-        float pvWallFadeFrom, pvWallFadeTo;  // walls nearer than ..To fade, to PvWallFadeMin at ..From (3D: the near walls over the HUD); 0: none
+        float pvFadeY;  // 3D: walls and props fade toward the bottom of the screen (over the HUD), full from this many pixels up; 0: none
         bool pvWallNow;  // what's collected now is a wall or its lid
-        const float PvWallFadeMin = 0.4f, PvPropFadeMin = 0.2f;  // (props: their neon edges stay bright, so further)
+        const float PvWallFadeMin = 0.4f, PvPropFadeMin = 0.2f;  // at the screen's bottom edge (props: their neon edges stay bright, so further)
+        const float PvFadeLow = 0.06f;  // (of the fade's height: already at its least this far up)
+        // The run being drawn: its fade toward the bottom (its least, 1: none) and how much the hole round you opens in it
+        // (0: none), both worked out per corner in PvOut so the fades run smoothly across a wall.
+        float pvRunLow = 1f, pvRunHole;
         bool pvPropNow;  // what's collected now is a prop (PvProp .. PvFloor): it fades over the HUD like the near walls
         // X-ray (3D): walls and props between the camera and you turn see-through round you, and a body a wall hides is
         // drawn over it as an outline (PvMarkBody from PvStandPlayer/PvStandEnemy, checked and drawn in PvFlush).
         bool pvXray;
-        const float PvSeeThrough = 0.25f, PvXrayPad = 10f;
+        const float PvSeeThrough = 0.22f, PvXrayPad = 10f;
+        const float PvHoleIn = 1.7f, PvHoleSoft = 3.5f, PvHoleDepth = 40f;  // the hole round you: clear to this many body widths, soft over this many more; opening over this much depth in front of you
+        const float PvOutlineMinW = 8f;  // a hidden body's outline: at least this many pixels across (a far zoom)
+        int pvMe = -1;  // your body in pvBodies (-1: not marked)
+        float pvHoleR0, pvHoleR1;  // the hole's clear and soft radii, in pixels
         struct PvBody { public V2 At; public float R, Depth, X0, Y0, X1, Y1, Cx, Yb, Yt, W; public Color Col; public bool Me, Hid, On; }
         readonly List<PvBody> pvBodies = new List<PvBody>(128);
 
@@ -79,7 +88,7 @@ namespace Arena
             pvCardUp = eye ? new Vector3(0f, 0f, 1f) : up;
             pvShakeX = eye ? 0f : shakeX;
             pvShakeY = eye ? 0f : shakeY;
-            pvWallFadeFrom = pvWallFadeTo = 0f;
+            pvFadeY = 0f;
             pvXray = false;
             pvBodies.Clear();
             pvPropNow = false;
@@ -566,8 +575,61 @@ namespace Arena
                 PvWallQuad(p, q, PvWallH - 2.5f, PvWallH - 1.5f, core);
                 PvWallQuad(p, q, 0f, 2.5f, ink.WithAlpha(0.7f));
                 PvWallQuad(p, p + (q - p).Normalized() * 1.5f, 0f, PvWallH, seam);
+                PvWallLight(p, q, outward);
             }
             PvGroupAt(float.MaxValue);
+        }
+
+        /// The 3D view: this frame's lights (shots, blasts, fire, muzzles: LightingLook.cs) on a piece of wall facing them, an
+        /// added glow strongest at the floor where they are and fading up the wall, worked out at both ends of the piece.
+        void PvWallLight(V2 p, V2 q, V2 outward)
+        {
+            if (pvEye || lightTake == 0)
+                return;
+            V2 m = (p + q) * 0.5f;
+            float hp = 0f, hq = 0f, r = 0f, g = 0f, b = 0f;
+            for (int i = 0; i < lightTake; i++)
+            {
+                var l = lightSrc[i];
+                float reach = l.Reach * PvWallLightReach;
+                V2 to = l.Pos - m;
+                if (to.X * outward.X + to.Y * outward.Y <= 0f || to.Length > reach + PvSeg)
+                    continue;  // (behind the wall, or out of reach)
+                float kp = PvLightAt(l.Pos - p, outward, reach), kq = PvLightAt(l.Pos - q, outward, reach);
+                if (kp + kq <= 0f)
+                    continue;
+                kp *= l.A; kq *= l.A;
+                hp += kp; hq += kq;
+                float w = kp + kq;
+                r += l.Col.R * w; g += l.Col.G * w; b += l.Col.B * w;
+            }
+            float sum = hp + hq;
+            if (sum < 0.02f)
+                return;
+            var col = new Color(r / sum, g / sum, b / sum, 1f);
+            float ap = Mathf.Min(PvWallLightMax, hp * PvWallLightK), aq = Mathf.Min(PvWallLightMax, hq * PvWallLightK);
+            bool was = pvGlowNow;
+            pvGlowNow = true;
+            Color p0 = col.WithAlpha(ap), q0 = col.WithAlpha(aq), p1 = col.WithAlpha(ap * 0.55f), q1 = col.WithAlpha(aq * 0.55f);
+            Color p2 = col.WithAlpha(0f), q2 = col.WithAlpha(0f);
+            float zm = PvWallH * 0.4f;
+            Vector3 a0 = PvToCam(p.X, p.Y, 0f), b0 = PvToCam(q.X, q.Y, 0f), a1 = PvToCam(p.X, p.Y, zm), b1 = PvToCam(q.X, q.Y, zm);
+            Vector3 a2 = PvToCam(p.X, p.Y, PvWallH), b2 = PvToCam(q.X, q.Y, PvWallH);
+            glCur = p0; PvVtx(a0); glCur = q0; PvVtx(b0); glCur = q1; PvVtx(b1);
+            glCur = p0; PvVtx(a0); glCur = q1; PvVtx(b1); glCur = p1; PvVtx(a1);
+            glCur = p1; PvVtx(a1); glCur = q1; PvVtx(b1); glCur = q2; PvVtx(b2);
+            glCur = p1; PvVtx(a1); glCur = q2; PvVtx(b2); glCur = p2; PvVtx(a2);
+            pvGlowNow = was;
+        }
+
+        /// How much a light `to` away (from a wall's foot) lights it: falling off to its reach, softer at a glancing angle.
+        static float PvLightAt(V2 to, V2 outward, float reach)
+        {
+            float d = to.Length;
+            if (d >= reach)
+                return 0f;
+            float fall = 1f - d / reach, face = d > 1f ? Mathf.Clamp01((to.X * outward.X + to.Y * outward.Y) / d) : 1f;
+            return fall * fall * (0.35f + 0.65f * face);
         }
 
         void PvWallQuad(V2 p, V2 q, float z0, float z1, Color c)
@@ -590,12 +652,12 @@ namespace Arena
             {
                 pvFade = run.Card ? Mathf.Clamp01((run.Depth - 12f) / (run.Clear - 12f)) : 1f;  // a card right in your face fades out
                 pvFade *= pvFade;
-                if ((run.Wall || run.Prop) && pvWallFadeTo > 0f)  // (3D: the near walls and props see-through, so the fight behind them and the HUD read)
-                    pvFade = Mathf.Lerp(run.Wall ? PvWallFadeMin : PvPropFadeMin, 1f, Mathf.Clamp01((run.Depth - pvWallFadeFrom) / (pvWallFadeTo - pvWallFadeFrom)));
-                if (pvXray && (run.Wall || run.Prop) && PvRunHides(run))
-                    pvFade = Mathf.Min(pvFade, PvSeeThrough);  // (in front of you)
+                bool solid = run.Wall || run.Prop;
+                pvRunLow = solid && pvFadeY > 0f ? (run.Wall ? PvWallFadeMin : PvPropFadeMin) : 1f;  // (3D: the near walls and props see-through, so the fight behind them and the HUD read)
+                pvRunHole = pvXray && solid ? PvRunHides(run) : 0f;  // (in front of you)
                 if (pvFade <= 0f)
                     continue;
+                bool split = pvRunHole > 0f;
                 for (int i = run.From; i < run.To; i++)
                 {
                     if (pvGlowOf[i] != glow)
@@ -605,9 +667,15 @@ namespace Arena
                         Gl.Use(glow ? GlowMaterial() : glMaterial);
                         Gl.Begin();
                     }
-                    PvEmit(i * 3, glow);
+                    int k = i * 3;
+                    if (split)
+                        PvSplit(pvV[k], pvV[k + 1], pvV[k + 2], pvC[k], pvC[k + 1], pvC[k + 2], glow, 2);
+                    else
+                        PvEmit(pvV[k], pvV[k + 1], pvV[k + 2], pvC[k], pvC[k + 1], pvC[k + 2], glow);
                 }
             }
+            pvRunLow = 1f;
+            pvRunHole = 0f;
             if (glow)
             {
                 Gl.End();
@@ -622,15 +690,31 @@ namespace Arena
             pvRuns.Clear();
         }
 
-        /// One collected triangle: cut at the near plane, then onto the screen as a fan.
-        void PvEmit(int k, bool glow)
+        /// A triangle cut in four, `levels` times (a wall round the hole: its corners are where the fade is worked out).
+        void PvSplit(Vector3 a, Vector3 b, Vector3 c, Color ca, Color cb, Color cc, bool glow, int levels)
         {
-            Vector3 a = pvV[k], b = pvV[k + 1], c = pvV[k + 2];
+            if (levels <= 0)
+            {
+                PvEmit(a, b, c, ca, cb, cc, glow);
+                return;
+            }
+            Vector3 ab = (a + b) * 0.5f, bc = (b + c) * 0.5f, ca2 = (c + a) * 0.5f;
+            Color cab = Color.Lerp(ca, cb, 0.5f), cbc = Color.Lerp(cb, cc, 0.5f), cca = Color.Lerp(cc, ca, 0.5f);
+            levels--;
+            PvSplit(a, ab, ca2, ca, cab, cca, glow, levels);
+            PvSplit(ab, b, bc, cab, cb, cbc, glow, levels);
+            PvSplit(ca2, bc, c, cca, cbc, cc, glow, levels);
+            PvSplit(ab, bc, ca2, cab, cbc, cca, glow, levels);
+        }
+
+        /// One collected triangle: cut at the near plane, then onto the screen as a fan.
+        void PvEmit(Vector3 a, Vector3 b, Vector3 c, Color ca, Color cb, Color cc, bool glow)
+        {
             if (a.z < PvNear && b.z < PvNear && c.z < PvNear)
                 return;
             int n = 3;
             pvPolyV[0] = a; pvPolyV[1] = b; pvPolyV[2] = c;
-            pvPolyC[0] = pvC[k]; pvPolyC[1] = pvC[k + 1]; pvPolyC[2] = pvC[k + 2];
+            pvPolyC[0] = ca; pvPolyC[1] = cb; pvPolyC[2] = cc;
             if (a.z < PvNear || b.z < PvNear || c.z < PvNear)
             {
                 int m = 0;
@@ -686,6 +770,15 @@ namespace Arena
             var v = pvPolyV[i];
             var c = pvPolyC[i];
             c.a *= pvFade;
+            if (pvRunLow < 1f)  // toward the bottom of the screen
+                c.a *= Mathf.Lerp(pvRunLow, 1f, Mathf.Clamp01((v.y / pvFadeY - PvFadeLow) / (1f - PvFadeLow)));
+            if (pvRunHole > 0f)  // round you: how far this corner is from your body's middle line on the screen
+            {
+                var me = pvBodies[pvMe];
+                float dy = v.y < me.Yb ? me.Yb - v.y : v.y > me.Yt ? v.y - me.Yt : 0f, dx = v.x - me.Cx;
+                float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((Mathf.Sqrt(dx * dx + dy * dy) - pvHoleR0) / (pvHoleR1 - pvHoleR0)));
+                c.a *= Mathf.Lerp(1f, Mathf.Lerp(PvSeeThrough, 1f, k), pvRunHole);
+            }
             float f = Mathf.Clamp01((v.z - pvFogFrom) / pvFogSpan) * 0.65f;
             if (f > 0f)
             {
@@ -703,6 +796,7 @@ namespace Arena
         /// Each marked body's box on the screen (GL pixels): from its feet to a head's height, its width across.
         void PvBodyBoxes()
         {
+            pvMe = -1;
             for (int i = 0; i < pvBodies.Count; i++)
             {
                 var b = pvBodies[i];
@@ -719,26 +813,39 @@ namespace Arena
                     b.Y0 = Mathf.Min(b.Yb, b.Yt) - pad; b.Y1 = Mathf.Max(b.Yb, b.Yt) + pad;
                 }
                 pvBodies[i] = b;
+                if (b.Me && b.On)
+                {
+                    pvMe = i;
+                    pvHoleR0 = b.W * PvHoleIn;
+                    pvHoleR1 = pvHoleR0 + Mathf.Max(30f, b.W * PvHoleSoft);
+                }
             }
         }
 
-        /// A wall or prop run drawn over a marked body (nearer than it, over its box on the screen): marks the body hidden;
-        /// true when the body is yours (the run turns see-through).
-        bool PvRunHides(PvRun run)
+        /// A wall or prop run drawn over a marked body (nearer than it, over its box on the screen): marks the body hidden.
+        /// Returns how far the hole round you opens in it (0 to 1, by how far in front of you it stands; 0 off the hole).
+        float PvRunHides(PvRun run)
         {
             float x0 = float.MaxValue, y0 = float.MaxValue, x1 = float.MinValue, y1 = float.MinValue;
             for (int k = run.From * 3; k < run.To * 3; k++)
             {
                 var v = pvV[k];
                 if (v.z < PvNear)
-                    return false;  // (cut by the near plane: right in front of the camera, below the screen)
+                    return 0f;  // (cut by the near plane: right in front of the camera, below the screen)
                 float sx = pvCx + v.x / v.z * pvFocal, sy = pvCy + v.y / v.z * pvFocal;
                 if (sx < x0) x0 = sx;
                 if (sx > x1) x1 = sx;
                 if (sy < y0) y0 = sy;
                 if (sy > y1) y1 = sy;
             }
-            bool mine = false;
+            float hole = 0f;
+            if (pvMe >= 0)
+            {
+                var me = pvBodies[pvMe];
+                float r = pvHoleR1;
+                if (run.Depth < me.Depth && x1 > me.Cx - r && x0 < me.Cx + r && y1 > me.Yb - r && y0 < me.Yt + r)
+                    hole = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((me.Depth - run.Depth) / PvHoleDepth));
+            }
             for (int i = 0; i < pvBodies.Count; i++)
             {
                 var b = pvBodies[i];
@@ -750,9 +857,8 @@ namespace Arena
                     continue;
                 b.Hid = true;
                 pvBodies[i] = b;
-                mine |= b.Me;
             }
-            return mine;
+            return hole;
         }
 
         /// The bodies a wall hides, over everything: an outline of the body (a capsule in its colour) with a faint fill.
@@ -763,11 +869,11 @@ namespace Arena
             {
                 if (!b.On || !b.Hid)
                     continue;
-                float w = Mathf.Max(3f, b.W * 0.85f), top = Mathf.Max(b.Yt, b.Yb + 2f * w), cx = b.Cx + pvShakeX, yb = b.Yb + pvShakeY, yt = top + pvShakeY;
-                float a = b.Me ? 0.9f : 0.7f;
-                var fill = b.Col.WithAlpha(0.16f);
+                float w = Mathf.Max(PvOutlineMinW * 0.5f, b.W * 0.85f), top = Mathf.Max(b.Yt, b.Yb + 2.6f * w), cx = b.Cx + pvShakeX, yb = b.Yb + pvShakeY, yt = top + pvShakeY;
+                float a = b.Me ? 0.9f : 0.8f;
+                var fill = b.Col.WithAlpha(0.2f);
                 var line = b.Col.WithAlpha(a);
-                float th = Mathf.Max(1.5f, w * 0.14f);
+                float th = Mathf.Max(2f, w * 0.14f);
                 for (int i = 0; i < 2 * n; i++)
                 {
                     V2 p0 = PvCapsule(cx, yb, yt, w, i, n), p1 = PvCapsule(cx, yb, yt, w, i + 1, n);
