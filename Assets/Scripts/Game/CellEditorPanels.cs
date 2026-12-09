@@ -80,6 +80,7 @@ namespace Arena
             cedPending = null; cedPanning = false;
             cedSelKind = CedThing.None; cedSelIdx = -1;
             cedNumId = "";
+            cedWireRow = null; cedWireFrom = -1;  // (WIRE's pick: another layout, tab or undo)
         }
 
         void CedSelect(CedThing kind, int idx)
@@ -146,14 +147,15 @@ namespace Arena
             return added;
         }
 
-        /// Put a new item in (pushing undo first is the caller's), mirror it, and select it.
-        void CedAddThing(CellLayout l, CedThing k, int[] item)
+        /// Put a new item in (pushing undo first is the caller's), mirror it, and select it. Returns its index (its MIRROR copies go after it).
+        int CedAddThing(CellLayout l, CedThing k, int[] item)
         {
             var a = CedArray(l, k);
             CedSetArray(l, k, CedAdd(a, item));
             int idx = a.Length;
             CedMirrorLast(l, k);
             CedSelect(k, idx);
+            return idx;
         }
 
         void CedAddSpawn(CellLayout l, SetSpawn s)
@@ -414,7 +416,7 @@ namespace Arena
                 float tagY = row.y + 10f;  // (beside the name: rooms and sets are on the line under it)
                 if (fresh) DkTag(DkTagAt(row.xMax - 4f, tagY, "NEW", 8, 12f), "NEW", CrtStyle.Head, 8);  // (not saved yet)
                 else if (edited) DkTag(DkTagAt(row.xMax - 4f, tagY, "EDITED", 8, 12f), "EDITED", CrtStyle.Gold, 8);
-                if (CellLayoutEdits.ProblemsAt(lay).Count > 0)
+                if (CedHasProblems(lay))
                     DkTag(DkTagAt(row.xMax - 4f, row.y + 24f, "!", 8, 12f), "!", CrtStyle.Danger, 8);  // (SAVE skips it)
             }
 

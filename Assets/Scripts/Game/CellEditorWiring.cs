@@ -10,7 +10,8 @@ namespace Arena
     {
         int cedCamSweep = 3;    // the CAMERA tool's sweep for a new camera (index into Wiring.CameraSweeps: 45 degrees)
         int cedDoorSwing = 1;   // the DOOR tool's swing for a new door (+1 clockwise)
-        int cedWireFrom = -1;   // WIRE: the plate picked (its SetTraps index), -1 none
+        int cedWireFrom = -1;   // WIRE: the plate or lever picked (its SetTraps index), -1 none
+        int[] cedWireRow;       // ...and its row: an erase before it moves the index, an UNDO or another cell drops the pick
 
         static readonly CedTile[] CedWireTiles = { Tile(CellTool.Camera, "CAMERA", KeyCode.K, CrtStyle.Gold), Tile(CellTool.Plate, "PLATE", KeyCode.O, CrtStyle.Head),
             Tile(CellTool.Lever, "LEVER", KeyCode.L, CrtStyle.Head), Tile(CellTool.Door, "DOOR", KeyCode.I, CrtStyle.Ink), Tile(CellTool.Wire, "WIRE", KeyCode.P, CrtStyle.Head) };
@@ -20,12 +21,31 @@ namespace Arena
         {
             switch (((ch - 1) % 5 + 5) % 5)
             {
-                case 0: return new Color(0.35f, 0.9f, 1f);
-                case 1: return new Color(1f, 0.72f, 0.25f);
-                case 2: return new Color(0.45f, 1f, 0.55f);
-                case 3: return new Color(1f, 0.45f, 0.9f);
-                default: return new Color(0.75f, 0.7f, 1f);
+                case 0: return CrtStyle.WireCyan;
+                case 1: return CrtStyle.WireAmber;
+                case 2: return CrtStyle.WireGreen;
+                case 3: return CrtStyle.WireMagenta;
+                default: return CrtStyle.WireViolet;
             }
+        }
+
+        /// WIRE picks the plate or lever at `i` of `l` (-1: none).
+        void CedWirePickAt(CellLayout l, int i)
+        {
+            cedWireRow = i >= 0 && i < l.SetTraps.Length ? l.SetTraps[i] : null;
+            cedWireFrom = cedWireRow != null ? i : -1;
+        }
+
+        /// The picked plate or lever's index in `l` now (-1: none, or it was erased, undone or is another cell's).
+        int CedWirePick(CellLayout l)
+        {
+            if (cedWireRow == null)
+                return cedWireFrom = -1;
+            if (cedWireFrom < 0 || cedWireFrom >= l.SetTraps.Length || l.SetTraps[cedWireFrom] != cedWireRow)
+                cedWireFrom = Array.IndexOf(l.SetTraps, cedWireRow);
+            if (cedWireFrom < 0 || !Wiring.IsTrigger(cedWireRow[0]))
+                cedWireRow = null;
+            return cedWireRow == null ? cedWireFrom = -1 : cedWireFrom;
         }
 
         static string CamSweepName(int deg) => deg <= 0 ? "DEFAULT ±43°" : "±" + deg + "°";
@@ -36,36 +56,34 @@ namespace Arena
             var row = setAt >= 0 && setAt < l.SetTraps.Length ? l.SetTraps[setAt] : null;
             if (row == null || !Wiring.Wireable(row[0]))
             {
-                cedWireFrom = -1;
+                CedWirePickAt(l, -1);
                 cedNote = "WIRE: click a pressure plate or lever, then each door it opens.";
                 return;
             }
             if (Wiring.IsTrigger(row[0]))
             {
-                cedWireFrom = setAt;
+                CedWirePickAt(l, setAt);
                 CedSelect(CedThing.SetTrap, setAt);
                 int ch0 = Wiring.ChannelOf(row);
                 cedNote = (row[0] == (int)TrapKind.Lever ? "Lever" : "Plate") + " picked" + (ch0 > 0 ? " (wire " + ch0 + ")" : "") + ": now click the doors it opens (a wired one again cuts it).";
                 return;
             }
-            if (cedWireFrom < 0 || cedWireFrom >= l.SetTraps.Length || !Wiring.IsTrigger(l.SetTraps[cedWireFrom][0]))
+            int from = CedWirePick(l);
+            if (from < 0)
             {
                 cedNote = "Pick a pressure plate or lever first, then click the door.";
                 return;
             }
-            CedPush();
-            var src = l.SetTraps[cedWireFrom];
+            var src = l.SetTraps[from];
             int ch = Wiring.ChannelOf(src);
-            if (ch == 0)
+            if (ch == 0 && Wiring.FreeChannel(l.SetTraps) == 0)
             {
-                ch = Wiring.FreeChannel(l.SetTraps);
-                if (ch == 0)
-                {
-                    cedNote = "All " + Wiring.MaxChannel + " wires of this cell are in use.";
-                    return;
-                }
-                src[5] = ch;
+                cedNote = "All " + Wiring.MaxChannel + " wires of this cell are in use.";  // (refused before the UNDO step: nothing changed)
+                return;
             }
+            CedPush();
+            if (ch == 0)
+                src[5] = ch = Wiring.FreeChannel(l.SetTraps);
             if (Wiring.ChannelOf(row) == ch)
             {
                 row[5] = 0;
@@ -85,10 +103,10 @@ namespace Arena
             {
                 int ch = Wiring.ChannelOf(t);
                 var ink = ch > 0 ? WireInk(ch) : CrtStyle.Muted;
-                Ui.Dot(Spot(t[1], t[2], 13f), new Color(0.06f, 0.08f, 0.12f, 0.95f * a));  // (the base)
+                Ui.Dot(Spot(t[1], t[2], 13f), CrtStyle.WirePin.WithAlpha(0.95f * a));  // (the base)
                 Ui.Dot(Spot(t[1], t[2], 13f), ink.WithAlpha(a), true);
                 for (float d = 0f; d <= 15f; d += 2f)  // (the handle, thrown to the left: off)
-                    Ui.Dot(Spot(t[1] - d * 0.5f, t[2] - d * 0.87f, 2.2f), new Color(0.75f, 0.78f, 0.82f, a));
+                    Ui.Dot(Spot(t[1] - d * 0.5f, t[2] - d * 0.87f, 2.2f), CrtStyle.LeverHandle.WithAlpha(a));
                 Ui.Dot(Spot(t[1] - 7.5f, t[2] - 13f, 4.5f), ink.WithAlpha(a));  // (its knob)
                 Ui.Dot(Spot(t[1], t[2], 3f), ink.WithAlpha(a));
                 var s = Spot(t[1], t[2], 0f);
@@ -107,7 +125,7 @@ namespace Arena
                 var r = At(t[1], t[2], t[3], t[4]);
                 Ui.Fill(r, ink.WithAlpha(0.1f * a));
                 var inner = At(t[1] + 6f, t[2] + 6f, t[3] - 12f, t[4] - 12f);
-                Ui.Fill(inner, new Color(0.05f, 0.07f, 0.1f, 0.85f * a));
+                Ui.Fill(inner, CrtStyle.PlateWell.WithAlpha(0.85f * a));
                 CrtKit.Frame(inner, 1f, ink.WithAlpha(0.55f * a));
                 CrtKit.Frame(r, 1.5f, ink.WithAlpha(a));
                 Ui.Label(new Rect(r.x + 3f, r.y + 1f, r.width - 6f, 14f), ch > 0 ? "PLATE " + ch : "PLATE", 9, ink.WithAlpha(a), TextAnchor.UpperLeft, true);
@@ -134,14 +152,14 @@ namespace Arena
                 for (float d = 0f; d <= len; d += 3f)  // (the leaf, shut: a solid bar)
                 {
                     var q = h + (tip - h) * (len > 0f ? d / len : 0f);
-                    Ui.Fill(Spot(q.x, q.y, Wiring.DoorThick * 0.5f), new Color(0.12f, 0.16f, 0.22f, a));
+                    Ui.Fill(Spot(q.x, q.y, Wiring.DoorThick * 0.5f), CrtStyle.DoorLeaf.WithAlpha(a));
                 }
                 for (float d = 0f; d <= len; d += 3f)
                 {
                     var q = h + (tip - h) * (len > 0f ? d / len : 0f);
                     Ui.Fill(Spot(q.x, q.y, 1.2f), ink.WithAlpha(0.9f * a));
                 }
-                Ui.Dot(Spot(h.x, h.y, 7f), new Color(0.06f, 0.08f, 0.12f, a));  // (the hinge pin)
+                Ui.Dot(Spot(h.x, h.y, 7f), CrtStyle.WirePin.WithAlpha(a));  // (the hinge pin)
                 Ui.Dot(Spot(h.x, h.y, 7f), ink.WithAlpha(a), true);
                 Ui.Dot(Spot(h.x, h.y, 2.5f), ink.WithAlpha(a));
                 var mid = Spot((h.x + tip.x) / 2f, (h.y + tip.y) / 2f, 0f);
@@ -167,13 +185,13 @@ namespace Arena
             V2 c = at + face * (Game.CamOffWall / CellLayouts.Scale);
             for (float u = -sweep - half; u <= sweep + half + 0.001f; u += 4f / reach)  // (how far the light can turn: the sweep's rim)
                 Ui.Dot(Spot(c.X + Mathf.Cos(ang + u) * reach, c.Y + Mathf.Sin(ang + u) * reach, 1.3f), gold.WithAlpha(0.4f * a));
-            foreach (float side in new[] { -sweep - half, sweep + half })
-                for (float d = 18f; d < reach; d += 9f)
+            for (int sd = -1; sd <= 1; sd += 2)  // (both edges of the sweep)
+                for (float d = 18f, side = sd * (sweep + half); d < reach; d += 9f)
                     Ui.Dot(Spot(c.X + Mathf.Cos(ang + side) * d, c.Y + Mathf.Sin(ang + side) * d, 1.1f), gold.WithAlpha(0.3f * a));
             for (float d = 16f; d < reach; d += 7f)  // (the light straight out)
                 for (float u = -half; u <= half; u += 0.15f)
                     Ui.Dot(Spot(c.X + Mathf.Cos(ang + u) * d, c.Y + Mathf.Sin(ang + u) * d, 1.4f), gold.WithAlpha(0.16f * a));
-            Ui.Dot(Spot(c.X, c.Y, 11f), new Color(0.06f, 0.06f, 0.08f, a));  // (the dome)
+            Ui.Dot(Spot(c.X, c.Y, 11f), CrtStyle.CameraDome.WithAlpha(a));  // (the dome)
             Ui.Dot(Spot(c.X, c.Y, 11f), gold.WithAlpha(a), true);
             Ui.Dot(Spot(c.X + face.X * 4f, c.Y + face.Y * 4f, 4f), gold.WithAlpha(a));
             var s = Spot(c.X, c.Y, 0f);
@@ -194,9 +212,10 @@ namespace Arena
                     if (Wiring.IsTrigger(rows[j][0]) && Wiring.ChannelOf(rows[j]) == ch)
                         CedDottedLine(Spot, CedRowMid(rows[j]), to, WireInk(ch), 0.8f);
             }
-            if (cedTool == CellTool.Wire && cedWireFrom >= 0 && cedWireFrom < rows.Length && Wiring.IsTrigger(rows[cedWireFrom][0]))
+            int from = cedTool == CellTool.Wire ? CedWirePick(l) : -1;
+            if (from >= 0)
             {
-                var m = CedRowMid(rows[cedWireFrom]);
+                var m = CedRowMid(rows[from]);
                 Ui.Dot(Spot(m.x, m.y, 16f), CrtStyle.Head, true);
             }
         }
@@ -259,6 +278,16 @@ namespace Arena
         static string CedWireName(int kind) =>
             kind == (int)TrapKind.Camera ? "SECURITY CAMERA" : kind == (int)TrapKind.Plate ? "PRESSURE PLATE" : kind == (int)TrapKind.Door ? "DOOR" : kind == (int)TrapKind.Lever ? "LEVER" : null;
 
+        /// A plate or lever's inspector line: its wire and how many doors are on it, then `how` (no wire: a hint, in warning colour).
+        static void CedWireDoorsLabel(Rect r, CellLayout l, int[] it, string how)
+        {
+            int ch = Wiring.ChannelOf(it), doors = 0;
+            foreach (var row in l.SetTraps)
+                if (Wiring.IsTarget(row[0]) && ch > 0 && Wiring.ChannelOf(row) == ch)
+                    doors++;
+            Ui.Label(r, ch > 0 ? "Wire " + ch + ": " + doors + " door" + (doors == 1 ? "" : "s") + ". " + how : "No wire yet: WIRE it to a door.", 9, ch > 0 ? WireInk(ch) : CrtStyle.Warn, TextAnchor.MiddleLeft);
+        }
+
         /// The inspector for a camera, plate, lever or door (false: not one).
         bool CedWireInspector(CellLayout l, int[] it, Func<int, Rect> Row)
         {
@@ -266,11 +295,7 @@ namespace Arena
             {
                 var v = CedNumRow(Row(0), "SPOT", "p", new[] { "x", "y" }, new[] { it[1], it[2] }, new[] { 0, 0 }, new[] { CedFW, CedFH });
                 it[1] = v[0]; it[2] = v[1];
-                int ch = Wiring.ChannelOf(it), doors = 0;
-                foreach (var r in l.SetTraps)
-                    if (Wiring.IsTarget(r[0]) && ch > 0 && Wiring.ChannelOf(r) == ch)
-                        doors++;
-                Ui.Label(Row(1), ch > 0 ? "Wire " + ch + ": " + doors + " door" + (doors == 1 ? "" : "s") + ". Interact flips it on or off." : "No wire yet: WIRE it to a door.", 9, ch > 0 ? WireInk(ch) : CrtStyle.Warn, TextAnchor.MiddleLeft);
+                CedWireDoorsLabel(Row(1), l, it, "Interact flips it on or off.");
                 return true;
             }
             if (it[0] == (int)TrapKind.Camera)
@@ -308,11 +333,7 @@ namespace Arena
                 it[1] = v[0]; it[2] = v[1];
                 v = CedNumRow(Row(1), "SIZE", "s", new[] { "w", "h" }, new[] { it[3], it[4] }, new[] { 50, 50 }, new[] { CedFW, CedFH });
                 it[3] = v[0]; it[4] = v[1];
-                int ch = Wiring.ChannelOf(it), doors = 0;
-                foreach (var r in l.SetTraps)
-                    if (Wiring.IsTarget(r[0]) && ch > 0 && Wiring.ChannelOf(r) == ch)
-                        doors++;
-                Ui.Label(Row(2), ch > 0 ? "Wire " + ch + ": " + doors + " door" + (doors == 1 ? "" : "s") + ". A player on it powers it." : "No wire yet: WIRE it to a door.", 9, ch > 0 ? WireInk(ch) : CrtStyle.Warn, TextAnchor.MiddleLeft);
+                CedWireDoorsLabel(Row(2), l, it, "A player on it powers it.");
                 return true;
             }
             return false;
