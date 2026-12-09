@@ -2,17 +2,29 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// MOCKUP (Tools/Preview only, DIGI=<0-4>, ShotDigital.cs; 2 is the real Holo model, Holo3D.cs): five "digital" player characters for the 3D view, built from the
+    /// MOCKUP (Tools/Preview only, DIGI=<0-4>, ShotDigital.cs; 2 is the real Holo model, Game/Views/Models/Holo3D.cs): five "digital" player characters for the 3D view, built from the
     /// models' solids (Solids.cs) with no limbs to animate: parts float, snap, spin or glitch instead of walking.
     ///   0 Prism:   a low-poly crystal construct: a faceted cone body, a spinning gem head, orbiting shoulder shards, a crystal blade-gun
     ///   1 Voxel:   a chunky voxel figure on a 2-unit grid, moving in stop-motion steps; a cube head with pixel eyes and a block blaster
     ///   2 Holo:    the real model now (Holo3D.cs, Settings > Gameplay > Holo models)
     ///   3 Monitor: a hovering bot with a screen for a face (pixel eyes that blink), an antenna, mitten hands and a thruster
     ///   4 Stack:   a totem of floating slabs, each turning a beat after the one below, glowing joints in the gaps, a visor LED bar
+    /// Lives in Tools/Preview, not the game: the game draws one through ArenaApp.digiDraw (Holo3D.cs), which ShotDigital.cs points here.
     public partial class ArenaApp
     {
-        internal static int digiMock = -1;      // Tools/Preview only
-        internal static float digiTime = -1f;   // Tools/Preview only: a fixed clock for animation frames
+        static readonly Rgba DgSteel = Hx(0x8f9bb0);
+
+        /// Mockup `digiMock` (0, 1, 3 or 4) for a player, inside PvDigital's model frame.
+        internal static void DigiMockDraw(ArenaApp app, Player p, int role, Rgba RC, float t)
+        {
+            switch (digiMock)
+            {
+                case 0: app.DgPrism(p, role, RC, t); break;
+                case 1: app.DgVoxel(p, role, RC, t); break;
+                case 3: app.DgMonitor(p, role, RC, t); break;
+                default: app.DgStack(p, role, RC, t); break;
+            }
+        }
 
         // ---- 0 Prism: a low-poly crystal construct ----
 

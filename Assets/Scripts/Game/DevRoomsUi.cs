@@ -12,14 +12,23 @@ namespace Arena
         int devRoomMods;            // the modifier keys lit (PieceMods bits)
         bool devRoomRandom;         // RANDOM: each card's modifiers rolled like a drop's instead
         string devRoomNote = "";
+        readonly List<Player> devRoomPlayers = new List<Player>();     // (kept between GUI events: filled again each one)
+        readonly List<PieceCard> devRoomCards = new List<PieceCard>();
+        Rect[] devRoomCells = new Rect[0];
+        static readonly System.Comparison<Player> ById = (a, b) => a.Id.CompareTo(b.Id);
 
         void DrawDockRooms(Rect r)
         {
             bool host = session.IsHost, grid = game.ExpandingOn;
             bool can = host && grid;
-            var players = new List<Player>(game.Players.Values);
-            players.Sort((a, b) => a.Id.CompareTo(b.Id));
-            Player who = players.Find(q => q.Id == devRoomPlayer) ?? game.Me ?? (players.Count > 0 ? players[0] : null);
+            var players = devRoomPlayers;
+            players.Clear();
+            players.AddRange(game.Players.Values);
+            players.Sort(ById);
+            Player who = null;
+            foreach (var q in players)
+                if (q.Id == devRoomPlayer) { who = q; break; }
+            who = who ?? game.Me ?? (players.Count > 0 ? players[0] : null);
             if (who == null)
                 return;
             devRoomPlayer = who.Id;
@@ -73,12 +82,14 @@ namespace Arena
                     hoverNote = i == 0 ? "Combat: enemies and traps wait inside, asleep." : i == 1 ? "Loot: a guaranteed Upgrade chest inside."
                         : i == 2 ? "One-way: all its doors but one let you through one way only." : "Random: each card's modifiers rolled like a dropped card's (the other keys are ignored).";
 
-            var cards = new List<PieceCard>();
+            var cards = devRoomCards;
+            cards.Clear();
             foreach (var s in Game.DevCardShapes)
                 cards.Add(Expansion.MakePieceCardMods(s, devRoomRandom ? 0 : devRoomMods));
             cards.AddRange(Expansion.ServiceCards);
             const int perRow = 6;
-            var cc = new Rect[cards.Count];
+            if (devRoomCells.Length != cards.Count) devRoomCells = new Rect[cards.Count];
+            var cc = devRoomCells;
             for (int row = 0; row * perRow < cards.Count; row++)
             {
                 var cells = DkStack.Cells(col.Next(74f), perRow, 6f);

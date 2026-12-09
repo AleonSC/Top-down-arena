@@ -336,6 +336,9 @@ namespace Arena
                 case Msg.BuildCursor:
                     ReadBuildCursors(r);  // BuildCursors.cs
                     break;
+                case Msg.BuildAll:
+                    ReadBuildAll(r);  // BuildSync.cs
+                    break;
                 case Msg.Record:
                     ReadRecord(r);  // RunSaves.cs
                     break;

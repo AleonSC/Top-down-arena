@@ -16,22 +16,34 @@ namespace Arena
         CellLayout cedSymFor, cedSymPrev;  // the grab the drag's twins are followed for (its snapshot), and the layout after its last event
 
         /// The mirrors the switches ask for (as `CedMirrored`): left-right, top-bottom, and both.
+        /// (Made again only when a switch or the frame changes: a drag asks every event. Read it, don't change it.)
         List<CedMirrorMap> CedMirrorMaps()
         {
-            int W = CedFW, H = CedFH;
-            var maps = new List<CedMirrorMap>();
+            int W = CedFW, H = CedFH, key = (cedMirrorX ? 1 : 0) | (cedMirrorY ? 2 : 0);
+            if (cedMaps != null && key == cedMapsKey && W == cedMapsW && H == cedMapsH)
+                return cedMaps;
+            cedMapsKey = key; cedMapsW = W; cedMapsH = H;
+            var maps = cedMaps = new List<CedMirrorMap>();
             if (cedMirrorX) maps.Add(new CedMirrorMap { F = (x, y) => new[] { W - x, y }, Flip = true });
             if (cedMirrorY) maps.Add(new CedMirrorMap { F = (x, y) => new[] { x, H - y }, Flip = true });
             if (cedMirrorX && cedMirrorY) maps.Add(new CedMirrorMap { F = (x, y) => new[] { W - x, H - y }, Flip = false });
             return maps;
         }
 
+        List<CedMirrorMap> cedMaps;
+        int cedMapsKey, cedMapsW, cedMapsH;
+        static readonly CellLayout CedMapPiece = CellGen.Empty();  // (CedMapRow's one-row piece, reused: its other kinds stay empty)
+        static readonly int[][] CedMapOne = new int[1][], CedMapNone = new int[0][];
+
         /// One row of a kind through a mirror (`CellGen.Map` knows each kind's layout).
         static int[] CedMapRow(CedThing k, int[] row, CedMirrorMap m)
         {
-            var piece = CellGen.Empty();
-            CedSetArray(piece, k, new[] { row });
-            return CedArray(CellGen.Map(piece, m.F, m.Flip), k)[0];
+            CedMapOne[0] = row;
+            CedSetArray(CedMapPiece, k, CedMapOne);
+            var img = CedArray(CellGen.Map(CedMapPiece, m.F, m.Flip), k)[0];
+            CedSetArray(CedMapPiece, k, CedMapNone);
+            CedMapOne[0] = null;
+            return img;
         }
 
         /// The mirror twins of `piece`'s things are taken out of `rest` (a copy of it); returns where they go as the piece becomes
@@ -144,15 +156,19 @@ namespace Arena
                 cedSymPrev = orig;
             }
             var prev = cedSymPrev;
+            bool moved = false;  // (nothing moved this event: `prev` still is the layout, no copy needed)
             foreach (var k in CedRowKinds)
             {
                 int[][] now = CedArray(l, k), was = CedArray(prev, k), first = CedArray(orig, k);
+                if (now.Length != was.Length)
+                    moved = true;
                 if (now.Length != was.Length || now.Length != first.Length)
                     continue;
                 for (int i = 0; i < now.Length; i++)
                 {
                     if (CedSame(now[i], was[i]))
                         continue;
+                    moved = true;
                     foreach (var m in maps)
                     {
                         var img = CedMapRow(k, first[i], m);
@@ -167,11 +183,14 @@ namespace Arena
                     }
                 }
             }
+            if (l.Spawns.Length != prev.Spawns.Length)
+                moved = true;
             if (l.Spawns.Length == prev.Spawns.Length && l.Spawns.Length == orig.Spawns.Length)
                 for (int i = 0; i < l.Spawns.Length; i++)
                 {
                     if (l.Spawns[i].X == prev.Spawns[i].X && l.Spawns[i].Y == prev.Spawns[i].Y)
                         continue;
+                    moved = true;
                     foreach (var m in maps)
                     {
                         var img = m.F(orig.Spawns[i].X, orig.Spawns[i].Y);
@@ -186,7 +205,8 @@ namespace Arena
                             }
                     }
                 }
-            cedSymPrev = CellLayoutEdits.Clone(l);
+            if (moved || prev == orig)
+                cedSymPrev = CellLayoutEdits.Clone(l);
         }
     }
 }

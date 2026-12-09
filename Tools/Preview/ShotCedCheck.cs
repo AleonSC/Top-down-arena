@@ -233,6 +233,55 @@ static partial class Shot {
     Ok(L().Walls.Length == 1 && L().Walls[0][1] == 400, "MIRROR X: erasing a wall erases its twin (" + L().Walls.Length + " left)");
     CS("cedMirrorX", false);
 
+    // ---- CELLS: WIRE picks the lever placed (not its MIRROR copy), an UNDO or another cell lets it go, a refused wire adds no UNDO step ----
+    var toolT = typeof(ArenaApp).GetNestedType("CellTool", f2);
+    CS("cedTool", Enum.Parse(toolT, "Lever")); CS("cedMirrorX", true);
+    L().SetTraps = new int[0][];
+    CedRepaint();
+    CedEvent(EventType.MouseDown, P(110, 310)); CedEvent(EventType.MouseUp, P(110, 310)); CedRepaint();
+    int wf = (int)CF("cedWireFrom");
+    Ok(L().SetTraps.Length == 2 && wf >= 0 && L().SetTraps[wf][1] < 300, "MIRROR X: a new lever is WIRE's pick, not its mirror copy (pick " + wf + " of " + L().SetTraps.Length + ")");
+    CS("cedMirrorX", false);
+    CedKey(KeyCode.Z, P(300, 500), true);
+    Ok(L().SetTraps.Length == 0 && (int)CF("cedWireFrom") == -1, "Ctrl+Z takes the lever and WIRE's pick (" + CF("cedWireFrom") + ")");
+    var wrows = new List<int[]>();
+    for (int c = 1; c <= Wiring.MaxChannel; c++) wrows.Add(Wiring.Plate(0, 0, 50, 50, c));
+    wrows.Add(Wiring.Plate(100, 100, 50, 50)); wrows.Add(Wiring.Door(200, 200, 250, 200));
+    L().SetTraps = wrows.ToArray();
+    int np = Wiring.MaxChannel;
+    CM("CedWireClick", L(), np);
+    Ok((int)CF("cedWireFrom") == np, "WIRE: a click on a plate picks it");
+    int wu = Undo();
+    CM("CedWireClick", L(), np + 1);
+    Ok(Undo() == wu && Wiring.ChannelOf(L().SetTraps[np + 1]) == 0, "WIRE with every wire in use: refused, no UNDO step (" + (Undo() - wu) + " added)");
+    L().SetTraps = new[] { Wiring.Plate(0, 0, 50, 50, 1), Wiring.Plate(100, 100, 50, 50), Wiring.Door(200, 200, 250, 200) };
+    CM("CedWireClick", L(), 1);
+    L().SetTraps = new[] { L().SetTraps[1], L().SetTraps[2] };  // (the row before it went: the pick follows its plate)
+    CM("CedWireClick", L(), 1);
+    Ok(Wiring.ChannelOf(L().SetTraps[1]) > 0 && Wiring.ChannelOf(L().SetTraps[0]) == Wiring.ChannelOf(L().SetTraps[1]), "WIRE: the pick follows its plate when a row before it goes");
+    CM("CedWireClick", L(), 0);
+    CM("CedPickLayout", 1, true); CM("CedPickLayout", 0, true);
+    Ok((int)CF("cedWireFrom") == -1, "another cell lets WIRE's pick go");
+    CS("cedTool", wallTool);
+
+    // ---- WHOLE ROOM: REVERT on rolled cells not in a room yet puts them back as opened ----
+    // (as CedWholeInPlace opens a run's rolled cells: no Cell Editor mode run here, so its composed drawing is put in by hand)
+    CM("CedOpenWhole", PieceShape.Domino, null, 0, 0, 0);
+    var wl = (CellLayout)CF("cedWhole");
+    wl.Walls = new[] { new[] { 100, 100, 200, 50 }, new[] { 700, 300, 50, 200 } };
+    CS("cedWholeOpened", CellLayoutEdits.Clone(wl)); CS("cedWholeSaved", "");
+    string opened = CellLayoutEdits.Line(wl), wname = (string)CF("cedWholeName");
+    Ok((bool)CF("cedWholeOn") && (bool)CP("CedWholeDirty"), "rolled cells drawn as one are UNSAVED");
+    CM("CedPush");
+    wl.Walls = new[] { new[] { 0, 0, 50, 50 } };
+    CS("cedWholeName", "Renamed");
+    int ru = Undo();
+    CM("CedWholeRevert");
+    Ok(CellLayoutEdits.Line((CellLayout)CF("cedWhole")) == opened && (string)CF("cedWholeName") == wname && Undo() == ru + 1,
+      "REVERT on a drawing not in a room yet puts its cells and name back as opened, one UNDO step (" + ((CellLayout)CF("cedWhole")).Walls.Length + " walls)");
+    Ok((bool)CP("CedWholeDirty"), "...and it is still UNSAVED (not in a room)");
+    CM("CedCloseWhole");
+
     // ---- settings kept between launches ----
     string line = (string)CM("CedPrefsLine");
     CS("cedThin", !(bool)CF("cedThin")); CS("cedMirrorY", true); CS("cedTool", enemyTool); CS("cedTab", 1); CS("cedHidden", 5);

@@ -497,6 +497,18 @@ namespace Arena
 
         static bool SolidAt(LayoutDef d, V2 q)
         {
+            // a big map: only the walls filed by q and the edge wall (SolidGrid.cs): InGap asks this 8 times per walking enemy per tick
+            var grid = SolidGrid.For(d);
+            if (grid != null)
+            {
+                foreach (int i in grid.CellAt(q))
+                    if (Layouts.Inside(d.Solids[i], q, 0f))
+                        return true;
+                foreach (int i in grid.Edges)
+                    if (Layouts.Inside(d.Solids[i], q, 0f))
+                        return true;
+                return false;
+            }
             foreach (var s in d.Solids)
                 if (Layouts.Inside(s, q, 0f))
                     return true;

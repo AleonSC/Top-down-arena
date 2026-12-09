@@ -162,12 +162,8 @@ namespace Arena
 
             if (pv)  // the emitter's glow, an upright sprite where it really is; then back to the card
             {
-                Vector3 ew = M3W(emit);
                 float pulse = 0.6f + 0.4f * Mathf.Sin(t * 5f) + fire;
-                pvMode = 4;
-                pvAnchor = new V2(ew.x, ew.y);
-                pvLift = ew.z;
-                pvReach2 = 200f * 200f;
+                PvSpriteAtBody(emit);
                 Circle(pvAnchor, 3.4f * mU, Mc(EngCyan.WithAlpha(0.18f * pulse)), 12);
                 Circle(pvAnchor, 1.2f * mU, Mc(MWhite), 6);
                 if (fire > 0f)

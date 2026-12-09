@@ -18,6 +18,7 @@ namespace Arena
         int cedWholeSet = -1;           // ...and which of its sets (-1: a new set)
         string cedWholeName = "";
         string cedWholeSaved = "";      // the drawing as opened or last saved (UNSAVED check)
+        CellLayout cedWholeOpened;      // a drawing not in a room yet (rolled cells drawn as one): as opened, for REVERT
         bool cedWholeBack;              // BACK pressed once with unsaved changes
         int cedWholeTier, cedWholeVariant;  // a room's tier variant being drawn (Docs/RoomTiers.md: contents only), else 0
         string cedWholeBaseShape = "";  // ...and BASE's walls and pits, which it may not change
@@ -100,7 +101,28 @@ namespace Arena
 
         string CedWholeKey() => CellLayoutEdits.Line(cedWhole);
 
-        bool CedWholeDirty => cedWholeOn && CedWholeKey() != cedWholeSaved;
+        bool CedWholeDirty
+        {
+            get
+            {
+                if (!cedWholeOn)
+                    return false;
+                long key = CedCheckKey();  // (the whole room written out is long: once per click, key or edit, not every GUI event)
+                if (key < 0 || key != cedWholeDirtyKey || cedWholeDirtyOf != cedWhole || !ReferenceEquals(cedWholeDirtySaved, cedWholeSaved))
+                {
+                    cedWholeDirtyNow = CedWholeKey() != cedWholeSaved;
+                    cedWholeDirtyKey = key;
+                    cedWholeDirtyOf = cedWhole;
+                    cedWholeDirtySaved = cedWholeSaved;
+                }
+                return cedWholeDirtyNow;
+            }
+        }
+
+        bool cedWholeDirtyNow;
+        long cedWholeDirtyKey = -1L;
+        CellLayout cedWholeDirtyOf;
+        string cedWholeDirtySaved;
 
         /// Opens a whole room to draw: a room's set put together (SLOTS: each slot's first cell), or blank for a new room of `shape`; with a
         /// `tier` (1-3), the room's variant `variant` of it, its contents to change (walls and pits stay BASE's: RoomTiersUi.cs).
@@ -117,6 +139,7 @@ namespace Arena
             cedWholeRoom = room?.Name;
             cedWholeSet = room == null ? 0 : room.Sets ? set : -1;
             cedWholeName = room?.Name ?? RdNewName(Expansion.PieceShapeName(shape));
+            cedWholeOpened = null;  // (CedWholeInPlace keeps its rolled cells here)
             if (room != null)
             {
                 var picks = RoomDesigns.Shown(room, room.Sets ? set : 0);
@@ -477,6 +500,26 @@ namespace Arena
             if (kept) cedNote += " (Your last variant's changes are kept: SAVE TO ROOM or SAVE writes them.)";
         }
 
+        /// REVERT in whole mode: the room as saved (a drawing not in a room yet: its cells as opened, and its name), one UNDO step.
+        void CedWholeRevert()
+        {
+            CedPush();
+            var room = cedWholeRoom == null ? null : RoomDesigns.All.Find(d => d.Name == cedWholeRoom);
+            if (room == null && cedWholeOpened != null)  // (not a room yet: back to the cells as opened, its name too)
+            {
+                CedReplace(CellLayoutEdits.Clone(cedWholeOpened));
+                cedWholeName = cedWholeOpened.Name;
+                CedResetDrag();
+                CedClearBoxes();
+                cedNote = "Back to the rolled cells as opened (UNDO takes it back again).";
+                return;
+            }
+            var undo = new List<CellLayout>(cedUndo);
+            CedOpenWhole(cedWholeShape, room, Mathf.Max(0, cedWholeSet), cedWholeTier, cedWholeVariant);
+            cedUndo.AddRange(undo);
+            cedNote = "Back to the room as saved (UNDO takes it back again).";
+        }
+
         /// The action bar in whole mode: UNDO / REDO / MORE (REVERT, CLEAR, COPY CODE), then TEST / SAVE TO ROOM / BACK.
         void DrawCedWholeActions(Rect area, CellLayout l)
         {
@@ -484,15 +527,7 @@ namespace Arena
             DrawCedActionBar(area, cedUndo.Count > 0, CedUndo, cedRedo.Count > 0, CedRedoStep, "TEST", true, CedWholeTest, "SAVE TO ROOM", dirty, CedWholeSave,
                 new List<CedItem>
                 {
-                    Item("REVERT", () =>
-                    {
-                        CedPush();
-                        var room = cedWholeRoom == null ? null : RoomDesigns.All.Find(d => d.Name == cedWholeRoom);
-                        var undo = new List<CellLayout>(cedUndo);
-                        CedOpenWhole(cedWholeShape, room, Mathf.Max(0, cedWholeSet), cedWholeTier, cedWholeVariant);
-                        cedUndo.AddRange(undo);
-                        cedNote = "Back to the room as saved (UNDO takes it back again).";
-                    }, "to the room as saved"),
+                    Item("REVERT", CedWholeRevert, "to the room as saved"),
                     Item("CLEAR CANVAS", () =>
                     {
                         CedPush();

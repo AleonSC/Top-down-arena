@@ -178,6 +178,24 @@ namespace Arena
         readonly Dictionary<long, Dictionary<long, LayoutDef>> gatePlans = new Dictionary<long, Dictionary<long, LayoutDef>>();
         LayoutDef gatePlanBase;
         World gatePlanWorld;
+        int gatePlanCount;
+        const int GatePlansMost = 64;
+
+        /// Every kept steering plan dropped, their corner graphs with them.
+        void ForgetGatePlans()
+        {
+            foreach (var set in gatePlans.Values)
+                foreach (var old in set.Values)
+                {
+                    wayGraphs.Remove(old);
+                    plainGraphs.Remove(old);
+                }
+            gatePlans.Clear();
+            gatePlanCount = 0;
+        }
+
+        /// How many steering plans are kept now (tests).
+        public int GatePlansKept => gatePlanCount;
 
         /// The floor plan steering uses (SteerPlan), or while a new one's corner graph builds, the last one ready (LayoutRules.cs RoutedLayout).
         LayoutDef SteerLayout => RoutedLayout(SteerPlan);
@@ -202,22 +220,19 @@ namespace Arena
                     return d;
                 if (gatePlanBase != d || gatePlanWorld != (doors == null ? null : CurrentWorld))
                 {
-                    foreach (var set in gatePlans.Values)
-                        foreach (var old in set.Values)
-                        {
-                            wayGraphs.Remove(old);
-                            plainGraphs.Remove(old);  // (their corner graphs go with them)
-                        }
-                    gatePlans.Clear();
+                    ForgetGatePlans();
                     gatePlanBase = d;
                     gatePlanWorld = doors == null ? null : CurrentWorld;
                 }
                 Dictionary<long, LayoutDef> plans;
+                LayoutDef plan;
+                if (gatePlans.TryGetValue(mask, out plans) && plans.TryGetValue(dmask, out plan))
+                    return plan;
+                if (gatePlanCount >= GatePlansMost)
+                    ForgetGatePlans();  // (each mix of shut gates and doors is a plan of its own: kept to GatePlansMost, as gapCorners is)
                 if (!gatePlans.TryGetValue(mask, out plans))
                     gatePlans[mask] = plans = new Dictionary<long, LayoutDef>();
-                LayoutDef plan;
-                if (plans.TryGetValue(dmask, out plan))
-                    return plan;
+                gatePlanCount++;
                 var extra = new List<Solid>();
                 for (int i = 0; i < GateFits.Count; i++)
                     if ((mask & (1L << i)) != 0)

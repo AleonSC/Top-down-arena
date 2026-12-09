@@ -294,15 +294,19 @@ namespace Arena
         }
 
         /// The catalog rooms in the chosen group whose name, note or group holds every word typed.
-        List<int> CedSpawnMatches(List<CellShowcase.Entry> cat)
+        List<int> CedSpawnMatches(List<CellShowcase.Entry> cat) => CedEntryMatches(cat, cedSpawnFind, cedSpawnGroup, false);
+
+        /// The entries of `list` (in `group`, -1 any) whose name, note or group holds every word of `find`; with `pad`, the start pad
+        /// first (-1, found as "start pad core"). SPAWN's and WARP's searches.
+        static List<int> CedEntryMatches(List<CellShowcase.Entry> list, string find, int group, bool pad)
         {
-            var words = cedSpawnFind.ToLowerInvariant().Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries);
+            var words = find.ToLowerInvariant().Split(CedSpace, System.StringSplitOptions.RemoveEmptyEntries);
             var hits = new List<int>();
-            for (int i = 0; i < cat.Count; i++)
+            for (int i = pad ? -1 : 0; i < list.Count; i++)
             {
-                if (cedSpawnGroup >= 0 && (int)cat[i].Group != cedSpawnGroup)
+                if (i >= 0 && group >= 0 && (int)list[i].Group != group)
                     continue;
-                string text = (cat[i].Name + " " + cat[i].Note + " " + CellShowcase.GroupNames[(int)cat[i].Group]).ToLowerInvariant();
+                string text = i < 0 ? "start pad core" : (list[i].Name + " " + list[i].Note + " " + CellShowcase.GroupNames[(int)list[i].Group]).ToLowerInvariant();
                 bool all = true;
                 foreach (var w in words)
                     all &= text.Contains(w);
@@ -311,6 +315,8 @@ namespace Arena
             }
             return hits;
         }
+
+        static readonly char[] CedSpace = { ' ' };
 
         /// The SPAWN panel: a search, the group chips, the matching rooms with their shapes (wheel scrolls, arrows pick); a click or
         /// Enter picks one to place, Esc closes.
@@ -501,21 +507,7 @@ namespace Arena
         }
 
         /// The rooms whose name or note holds every word typed (the start pad first, -1), in the order they were spawned.
-        List<int> CedWarpMatches(List<CellShowcase.Entry> list)
-        {
-            var words = cedWarpFind.ToLowerInvariant().Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries);
-            var hits = new List<int>();
-            for (int i = -1; i < list.Count; i++)
-            {
-                string text = i < 0 ? "start pad core" : (list[i].Name + " " + list[i].Note + " " + CellShowcase.GroupNames[(int)list[i].Group]).ToLowerInvariant();
-                bool all = true;
-                foreach (var w in words)
-                    all &= text.Contains(w);
-                if (all)
-                    hits.Add(i);
-            }
-            return hits;
-        }
+        List<int> CedWarpMatches(List<CellShowcase.Entry> list) => CedEntryMatches(list, cedWarpFind, -1, true);
 
         /// The WARP panel: a search field (focused at once), the matching rooms (wheel scrolls, arrows pick), click or Enter warps, Esc closes.
         void DrawCedWarp(Rect r, List<CellShowcase.Entry> list)

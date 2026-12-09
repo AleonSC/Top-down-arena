@@ -302,6 +302,29 @@ namespace Arena
             }
         }
 
+        static readonly List<string> ArNoProblems = new List<string>();
+        List<string> arProbs;
+        int arProbsKind = -1, arProbsAt = -1;
+        long arProbsKey = -1L;
+
+        /// The open plan's problems (the bar's chip, the right column's list): a core's or a boss arena's (a hub has none), worked out
+        /// again after a click or key (`CedCheckKey`), or every event while a drag is on. The ARENAS tab and the START pad share it.
+        List<string> ArProblems()
+        {
+            if (ArNoCore || arKind == 0)
+                return ArNoProblems;
+            long key = CoreDragOn || arenaDragSide >= 0 ? -1L : CedCheckKey();
+            int at = ArIndex(arKind);
+            if (key < 0 || key != arProbsKey || arKind != arProbsKind || at != arProbsAt || arProbs == null)
+            {
+                arProbs = arKind == 1 ? CoreLayoutEdits.Problems(CoreLayouts.All[coreIndex], CorePiecesOfCore()) : BossArenas.Problems(ArenaWork(), ArenaWork().Pieces);
+                arProbsKey = key;
+                arProbsKind = arKind;
+                arProbsAt = at;
+            }
+            return arProbs;
+        }
+
         // --- The tab ------------------------------------------------------------------------------------------------------------
 
         void DrawCedArenaTab(Rect body)
@@ -314,8 +337,7 @@ namespace Arena
             var left = new Rect(body.x, body.y, right.x - 14f - body.x, body.height);
             var bar = new Rect(left.x, left.y, left.width, 24f);
             var region = new Rect(left.x, bar.yMax + 6f, left.width, left.yMax - bar.yMax - 6f);
-            List<string> problems = ArNoCore ? new List<string>() : arKind == 1 ? CoreLayoutEdits.Problems(CoreLayouts.All[coreIndex], CorePiecesOfCore())
-                : arKind == 2 ? BossArenas.Problems(ArenaWork(), ArenaWork().Pieces) : new List<string>();
+            var problems = ArProblems();
             DrawArBar(bar, problems);
 
             if (arKind == 2)

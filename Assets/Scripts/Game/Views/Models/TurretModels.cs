@@ -117,11 +117,14 @@ namespace Arena
             }
         }
 
+        const int TurretDomeA = 8, TurretDomeB = 5;
+        readonly Vector3[,] turretDomePts = new Vector3[TurretDomeA + 1, TurretDomeB + 1];  // (TurretDomeSolid's points, kept: no garbage a turret a frame)
+
         /// A half dome out of a wall (x out of it): rings of a sphere of radius r round `c`, only the half in front of the wall.
         void TurretDomeSolid(Vector3 c, float r, Rgba col)
         {
-            const int na = 8, nb = 5;  // round the wall's normal, out from the wall
-            var p = new Vector3[na + 1, nb + 1];
+            const int na = TurretDomeA, nb = TurretDomeB;  // round the wall's normal, out from the wall
+            var p = turretDomePts;
             for (int i = 0; i <= na; i++)
                 for (int j = 0; j <= nb; j++)
                 {

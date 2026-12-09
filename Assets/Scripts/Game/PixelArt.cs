@@ -34,7 +34,8 @@ namespace Arena
         };
 
         /// Upgrade card name -> icon, for the cards that grant no ability (one that does shows its ability's
-        /// AbilityDef.Icon: IconKey). Stat upgrades of the same kind share a picture at different tiers. The "classes"
+        /// AbilityDef.Icon: IconKey) and share a picture rather than have their own (CardKey: PixelArtCards1-5.cs). Stat
+        /// upgrades of the same kind share a picture at different tiers. The "classes"
         /// sim test fails on a name here that no card has, so a renamed card can't silently lose its icon.
         static readonly Dictionary<string, string> ByUpgrade = new Dictionary<string, string>
         {
@@ -138,210 +139,12 @@ namespace Arena
             { "High Pressure", "spray" },
             { "Usury", "debt" },
             { "Crimson Tide", "veinrush" },
-            // Every other card: its own picture in PixelArtCards1-5.cs (CardIcons1-5).
+            // The Extra Use cards share one picture. Every other card: its own picture in PixelArtCards1-5.cs, keyed
+            // "card_" + its name's letters in lower case (CardKey), so it needs no line here.
             { "Extra Use: 1st Ability", "twocharge" },
             { "Extra Use: 2nd Ability", "twocharge" },
             { "Extra Use: 3rd Ability", "twocharge" },
             { "Extra Use: 4th Ability", "twocharge" },
-            { "Phase Shift", "card_phaseshift" },
-            { "Grapple", "card_grapple" },
-            { "Maelstrom", "card_maelstrom" },
-            { "Bubble", "card_bubble" },
-            { "Reinforced Plating", "card_reinforcedplating" },
-            { "Overclocked Barrels", "card_overclockedbarrels" },
-            { "Double-Ply", "card_doubleply" },
-            { "Field Surgeon", "card_fieldsurgeon" },
-            { "Quartermaster", "card_quartermaster" },
-            { "Point Blank", "card_pointblank" },
-            { "Wide Burst", "card_wideburst" },
-            { "Crowd Control", "card_crowdcontrol" },
-            { "Undertow Pump", "card_undertowpump" },
-            { "Hot Lead", "card_hotlead" },
-            { "Steady Draw", "card_steadydraw" },
-            { "Kill Zone", "card_killzone" },
-            { "Supercharge", "card_supercharge" },
-            { "Spin-Up", "card_spinup" },
-            { "Quick Loader", "card_quickloader" },
-            { "Heavy Drum", "card_heavydrum" },
-            { "Gun Kata", "card_gunkata" },
-            { "Eye of the Storm", "card_eyeofthestorm" },
-            { "High Tide", "card_hightide" },
-            { "Permafrost", "card_permafrost" },
-            { "Inferno", "card_inferno" },
-            { "Monsoon", "card_monsoon" },
-            { "Jet Stream", "card_jetstream" },
-            { "Dawnlight", "card_dawnlight" },
-            { "Cataclysm", "card_cataclysm" },
-            { "Whiteout", "card_whiteout" },
-            { "Momentum Bank", "card_momentumbank" },
-            { "Deep Current", "card_deepcurrent" },
-            { "Riptide", "card_riptide" },
-            { "Arcane Surge", "card_arcanesurge" },
-            { "Napalm", "card_napalm" },
-            { "Rime Counter", "card_rimecounter" },
-            { "Glacier", "card_glacier" },
-            { "Forked Thunder", "card_forkedthunder" },
-            { "Sunstone", "card_sunstone" },
-            { "Prism", "card_prism" },
-            { "Cloudburst", "card_cloudburst" },
-            { "Wildfire", "card_wildfire" },
-            { "Static Field", "card_staticfield" },
-            { "Frozen Halo", "card_frozenhalo" },
-            { "Tectonic", "card_tectonic" },
-            { "Gale Force", "card_galeforce" },
-            { "Backdraft", "card_backdraft" },
-            { "Granite Knuckles", "card_graniteknuckles" },
-            { "Bedrock", "card_bedrock" },
-            { "Warding Ink", "card_wardingink" },
-            { "Basalt Hide", "card_basalthide" },
-            { "Deep Tremor", "card_deeptremor" },
-            { "Kindred Bond", "card_kindredbond" },
-            { "Thundering Herd", "card_thunderingherd" },
-            { "Plague Rats", "card_plaguerats" },
-            { "Ice Age", "card_iceage" },
-            { "Hatchery", "card_hatchery" },
-            { "Deep Trunk", "card_deeptrunk" },
-            { "Great White", "card_greatwhite" },
-            { "Three Hearts", "card_threehearts" },
-            { "Silk Choir", "card_silkchoir" },
-            { "Rebirth Flame", "card_rebirthflame" },
-            { "Blood Bats", "card_bloodbats" },
-            { "Venom Glands", "card_venomglands" },
-            { "Pack Leader", "card_packleader" },
-            { "Pack Bond", "card_packbond" },
-            { "Granite Golem", "card_granitegolem" },
-            { "Ossuary", "card_ossuary" },
-            { "Deep Claws", "card_deepclaws" },
-            { "Wildfire Seeds", "card_wildfireseeds" },
-            { "Deep Roots", "card_deeproots" },
-            { "Alpha Pack", "card_alphapack" },
-            { "Will-o'-Wisp", "card_willowisp" },
-            { "Imp Horde", "card_imphorde" },
-            { "Bigger Hive", "card_biggerhive" },
-            { "Stormwing", "card_stormwing" },
-            { "Call the Spider", "card_callthespider" },
-            { "Call the Fairy", "card_callthefairy" },
-            { "Call the Demon", "card_callthedemon" },
-            { "Silk Snare", "card_silksnare" },
-            { "Thick Carapace", "card_thickcarapace" },
-            { "Spider Queen", "card_spiderqueen" },
-            { "Pixie Dust", "card_pixiedust" },
-            { "Second Wind", "card_secondwind" },
-            { "Fairy Ring", "card_fairyring" },
-            { "Soul Feast", "card_soulfeast" },
-            { "Hellfire", "card_hellfire" },
-            { "Infernal Pact", "card_infernalpact" },
-            { "Great Bell", "card_greatbell" },
-            { "Windlass", "card_windlass" },
-            { "Plate Armour", "card_platearmour" },
-            { "Quake Hammer", "card_quakehammer" },
-            { "Breacher", "card_breacher" },
-            { "Long Haft", "card_longhaft" },
-            { "Iron Boss", "card_ironboss" },
-            { "Pilgrim's Staff", "card_pilgrimsstaff" },
-            { "Daybreak", "card_daybreak" },
-            { "Thick Incense", "card_thickincense" },
-            { "Whirling Sabres", "card_whirlingsabres" },
-            { "Lunar Arc", "card_lunararc" },
-            { "Duelist's Edge", "card_duelistsedge" },
-            { "Counter Hammer", "card_counterhammer" },
-            { "Steadfast Faith", "card_steadfastfaith" },
-            { "Live Wire", "card_livewire" },
-            { "Hidden Needles", "card_hiddenneedles" },
-            { "Rhizome", "card_rhizome" },
-            { "Deep Reserves", "card_deepreserves" },
-            { "Kami Vessel", "card_kamivessel" },
-            { "Forbidden Hunger", "card_forbiddenhunger" },
-            { "Thousand Folds", "card_thousandfolds" },
-            { "Astral Bond", "card_astralbond" },
-            { "Hundred Meridians", "card_hundredmeridians" },
-            { "Temple Bronze", "card_templebronze" },
-            { "Ghost Step", "card_ghoststep" },
-            { "Heavy Weight", "card_heavyweight" },
-            { "Iron Bo", "card_ironbo" },
-            { "Star Thief", "card_starthief" },
-            { "Long Loop", "card_longloop" },
-            { "Potent Dose", "card_potentdose" },
-            { "Gale Fan", "card_galefan" },
-            { "Blessed Paper", "card_blessedpaper" },
-            { "Barbed Stars", "card_barbedstars" },
-            { "Honed Edge", "card_honededge" },
-            { "Dragon's Hunger", "card_dragonshunger" },
-            { "Shadow Mark", "card_shadowmark" },
-            { "Iron Links", "card_ironlinks" },
-            { "Tamahagane", "card_tamahagane" },
-            { "Divine Wind", "card_divinewind" },
-            { "Blood Harvest", "card_bloodharvest" },
-            { "Burst Vessels", "card_burstvessels" },
-            { "Thornwork", "card_thornwork" },
-            { "Bloodroot", "card_bloodroot" },
-            { "Hard Clot", "card_hardclot" },
-            { "Bloodthirst", "card_bloodthirst" },
-            { "Crimson Whip", "card_crimsonwhip" },
-            { "Deep Pool", "card_deeppool" },
-            { "Hungry Tendrils", "card_hungrytendrils" },
-            { "Generous Blood", "card_generousblood" },
-            { "Rich Blood", "card_richblood" },
-            { "Red Thread", "card_redthread" },
-            { "Pacemaker", "card_pacemaker" },
-            { "Hemophilia", "card_hemophilia" },
-            { "Event Horizon", "card_eventhorizon" },
-            { "Puppeteer", "card_puppeteer" },
-            { "Wide Field", "card_widefield" },
-            { "Call the Siege Cannon", "card_callthesiegecannon" },
-            { "Bigger Bore", "card_biggerbore" },
-            { "Aftershock", "card_aftershock" },
-            { "Bombardment", "card_bombardment" },
-            { "Call the Slug Breacher", "card_calltheslugbreacher" },
-            { "Door Kicker", "card_doorkicker" },
-            { "Concussive", "card_concussive" },
-            { "Breach and Clear", "card_breachandclear" },
-            { "Call the Flak Mount", "card_calltheflakmount" },
-            { "Quick Traverse", "card_quicktraverse" },
-            { "Wide Arc", "card_widearc" },
-            { "Return Fire", "card_returnfire" },
-            { "Call the Defib Cannon", "card_callthedefibcannon" },
-            { "Overvolt", "card_overvolt" },
-            { "Quick Paddles", "card_quickpaddles" },
-            { "Clear!", "card_clear" },
-            { "Call the Nano Sprayer", "card_callthenanosprayer" },
-            { "Dense Mist", "card_densemist" },
-            { "Nanite Boost", "card_naniteboost" },
-            { "Gray Goo", "card_graygoo" },
-            { "Call the Lifeline Tether", "card_callthelifelinetether" },
-            { "Strong Link", "card_stronglink" },
-            { "Long Line", "card_longline" },
-            { "Second Chance", "card_secondchance" },
-            { "Call the Railspike", "card_calltherailspike" },
-            { "Capacitors", "card_capacitors" },
-            { "Tungsten Core", "card_tungstencore" },
-            { "Skewer", "card_skewer" },
-            { "Call the Rocket Pod", "card_calltherocketpod" },
-            { "Extra Tubes", "card_extratubes" },
-            { "Warheads", "card_warheads" },
-            { "Cluster Payload", "card_clusterpayload" },
-            { "Call the Shoulder Minigun", "card_calltheshoulderminigun" },
-            { "Belt Feed", "card_beltfeed" },
-            { "Tracer Rounds", "card_tracerrounds" },
-            { "Bullet Storm", "card_bulletstorm" },
-            { "Heavy Knot", "card_heavyknot" },
-            { "Soul Anchor", "card_soulanchor" },
-            { "Deep Possession", "card_deeppossession" },
-            { "Crushing Will", "card_crushingwill" },
-            { "Deep Mark", "card_deepmark" },
-            { "Unstable Rune", "card_unstablerune" },
-            { "Stone Sentinel", "card_stonesentinel" },
-            { "Fault Line", "card_faultline" },
-            { "Masquerade", "card_masquerade" },
-            { "Hanging Blades", "card_hangingblades" },
-            { "Wailing Spirits", "card_wailingspirits" },
-            { "Grave Hands", "card_gravehands" },
-            { "Storm Orb", "card_stormorb" },
-            { "Calm Eye", "card_calmeye" },
-            { "Tunnel Worm", "card_tunnelworm" },
-            { "Jaws", "card_jaws" },
-            { "Echo", "card_echo" },
-            { "Corona", "card_corona" },
         };
 
         static readonly Dictionary<string, string[]> Icons = new Dictionary<string, string[]>
@@ -3263,24 +3066,56 @@ namespace Arena
 
         static readonly Dictionary<string, Texture2D> cache = new Dictionary<string, Texture2D>();
 
-        /// An upgrade card's icon key: its ability's AbilityDef.Icon for a card that grants one, else ByUpgrade's; or null.
+        /// An upgrade card's icon key: its ability's AbilityDef.Icon for a card that grants one, else ByUpgrade's, else its
+        /// own picture's (CardKey) when PixelArtCards1-5.cs draws one; or null.
         static string IconKey(UpgradeDef u)
         {
             if (u.Grants != AbilityId.None)
                 return Upgrades.Ability(u.Grants).Icon;
             string key;
-            return ByUpgrade.TryGetValue(u.Name, out key) ? key : null;
+            if (ByUpgrade.TryGetValue(u.Name, out key))
+                return key;
+            if (!cardKeys.TryGetValue(u.Name, out key))
+            {
+                key = CardKey(u.Name);
+                if (!CardIcons.ContainsKey(key))
+                    key = null;
+                cardKeys[u.Name] = key;
+            }
+            return key;
         }
 
-        /// The rows of an upgrade's icon, for drawing it in the world with GL (a chest item, PropsLook.cs), or null.
+        static readonly Dictionary<string, string> cardKeys = new Dictionary<string, string>();  // IconKey's CardKey answers, by card name
+
+        /// A card's own picture's key in PixelArtCards1-5.cs: "card_" and the letters of its name in lower case
+        /// ("Phase Shift": "card_phaseshift").
+        static string CardKey(string name)
+        {
+            var sb = new System.Text.StringBuilder("card_", 5 + name.Length);
+            foreach (char ch in name)
+                if (char.IsLetter(ch))
+                    sb.Append(char.ToLowerInvariant(ch));
+            return sb.ToString();
+        }
+
         /// The rows of a named icon, for drawing it in the world with GL, or null.
         public static string[] RowsOf(string key) { string[] rows; return TryRows(key, out rows) ? rows : null; }
 
-        /// A named icon's rows from any of the tables: Icons, the Modifiers tab's (ModIcons.cs), the cards' (PixelArtCards1-5.cs).
+        /// A named icon's rows from any of the tables: Icons, the Modifiers tab's (ModIcons.cs), the cards' (CardIcons).
         static bool TryRows(string key, out string[] rows) =>
-            Icons.TryGetValue(key, out rows) || ModIcons.TryGetValue(key, out rows) || CardIcons1.TryGetValue(key, out rows)
-            || CardIcons2.TryGetValue(key, out rows) || CardIcons3.TryGetValue(key, out rows) || CardIcons4.TryGetValue(key, out rows)
-            || CardIcons5.TryGetValue(key, out rows);
+            Icons.TryGetValue(key, out rows) || ModIcons.TryGetValue(key, out rows) || CardIcons.TryGetValue(key, out rows);
+
+        /// The cards' pictures (PixelArtCards1-5.cs) in one table, joined once (a static constructor: after every part's
+        /// own initializer, whichever file it is in). A key in two parts keeps the first; the classes suite fails on one.
+        static readonly Dictionary<string, string[]> CardIcons = new Dictionary<string, string[]>(256);
+
+        static PixelArt()
+        {
+            foreach (var part in new[] { CardIcons1, CardIcons2, CardIcons3, CardIcons4, CardIcons5 })
+                foreach (var kv in part)
+                    if (!CardIcons.ContainsKey(kv.Key))
+                        CardIcons.Add(kv.Key, kv.Value);
+        }
 
         public static string[] RowsFor(UpgradeDef u)
         {

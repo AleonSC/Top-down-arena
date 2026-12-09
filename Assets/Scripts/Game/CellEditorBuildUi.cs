@@ -83,6 +83,7 @@ namespace Arena
             if (!cedBuildHooked)
             {
                 game.BuildEditIn += CedBuildEditIn;
+                game.BuildEditIn += (d, key) => CedEditBump();  // (another player's edit: the cached problems and UNSAVED checks again)
                 cedBuildHooked = true;
             }
             byte state = cellEditorOpen || CedInPlace ? BuildCursors.Editing : CedBuildViewOn ? BuildCursors.Overhead : BuildCursors.Walking;
@@ -113,32 +114,49 @@ namespace Arena
             switch (d)
             {
                 case BuildDomain.Cell:
+                {
                     if (cedWork == null)
                         break;
-                    string open = cedIndex >= 0 && cedIndex < cedWork.Length && cedIndex < CellLayouts.All.Length ? CellLayouts.All[cedIndex].Name : null;
-                    if (cedWork.Length != CellLayouts.All.Length)
+                    var before = game.BuildCellsBefore;  // (the cells as they were: the open one's name, before the edit moved the places)
+                    string open = cedIndex >= 0 && cedIndex < before.Length ? before[cedIndex].Name : null;
+                    if (cedWork.Length != CellLayouts.All.Length || open == null || CellLayouts.IndexOf(open) != cedIndex)
                     {
+                        if (open != null && !cedWholeOn)  // (its UNDO / REDO kept under its name, the new place's brought back)
+                            cedHistory[open] = new[] { new List<CellLayout>(cedUndo), new List<CellLayout>(cedRedo) };
                         cedWork = null;  // (a cell came or went: the places moved; find the open one again by name)
                         int at = open == null ? -1 : CellLayouts.IndexOf(open);
                         cedIndex = at >= 0 ? at : 0;
+                        if (!cedWholeOn)
+                            CedLoadHistory();
                         break;
                     }
                     int i = CellLayouts.IndexOf(key);
                     if (i >= 0)
                         cedWork[i] = null;
                     break;
+                }
                 case BuildDomain.Core:
-                    for (int k = 0; k < coreWork.Length; k++)
-                        coreWork[k] = null;
+                {
+                    int i = System.Array.FindIndex(CoreLayouts.All, c => c.Name == key);
+                    if (i >= 0 && i < coreWork.Length)
+                        coreWork[i] = null;
+                    else  // (a plan came or went: the places moved)
+                        for (int k = 0; k < coreWork.Length; k++)
+                            coreWork[k] = null;
                     break;
+                }
                 case BuildDomain.Hub:
-                    for (int k = 0; k < hubWork.Length; k++)
-                        hubWork[k] = null;
+                    foreach (var id in HubLayoutEdits.Ids())
+                        if (Layouts.Get(id).Name == key && (int)id < hubWork.Length)
+                            hubWork[(int)id] = null;
                     break;
                 case BuildDomain.Arena:
-                    for (int k = 0; k < arenaWork.Length; k++)
-                        arenaWork[k] = null;
+                {
+                    int i = System.Array.FindIndex(BossArenas.All, a => a.Name == key);
+                    if (i >= 0 && i < arenaWork.Length)
+                        arenaWork[i] = null;
                     break;
+                }
             }
         }
 
@@ -235,6 +253,7 @@ namespace Arena
                 }
                 cedWhole = RoomWhole.Compose(e.Shape, picks);
                 cedWhole.Name = cedWholeName;
+                cedWholeOpened = CellLayoutEdits.Clone(cedWhole);  // (REVERT comes back to these)
                 cedWholeSaved = "";  // (not a room yet: SAVE TO ROOM is lit)
                 cedNote = "These rolled cells drawn as one. SAVE TO ROOM makes them a new room (in everyone's game at once).";
             }
@@ -302,12 +321,22 @@ namespace Arena
                     if (r.xMax < 0f || r.x > W || r.yMax < 0f || r.y > H)
                         continue;
                     CrtKit.Frame(new Rect(r.x + 4f, r.y + 4f, r.width - 8f, r.height - 8f), 3f, col.WithAlpha(0.9f));
-                    string tag = (pl.Name ?? "Player").ToUpperInvariant() + " IS HERE";
+                    string tag = CedHereTag(pl.Name ?? "Player");
                     var tr = new Rect(r.x + 8f, r.y + 8f, Mathf.Min(r.width - 16f, 12f + tag.Length * 6.6f), 18f);
                     Ui.Fill(tr, col.WithAlpha(0.9f));
-                    Ui.Label(new Rect(tr.x + 6f, tr.y, tr.width - 6f, tr.height), tag, 10, Color.black, TextAnchor.MiddleLeft, true);
+                    Ui.Label(new Rect(tr.x + 6f, tr.y, tr.width - 6f, tr.height), tag, 10, CrtStyle.Black, TextAnchor.MiddleLeft, true);
                 }
             }
+        }
+
+        readonly Dictionary<string, string> cedHereTags = new Dictionary<string, string>();
+
+        /// "NAME IS HERE" for a player's name (made once a name, not every GUI event).
+        string CedHereTag(string name)
+        {
+            if (!cedHereTags.TryGetValue(name, out string tag))
+                cedHereTags[name] = tag = name.ToUpperInvariant() + " IS HERE";
+            return tag;
         }
 
         /// The players (not you) whose pointer edits `what` too.
@@ -315,12 +344,24 @@ namespace Arena
         {
             if (string.IsNullOrEmpty(what))
                 return "";
-            var names = new List<string>();
+            cedAlsoNames.Clear();
             foreach (var kv in game.BuildCursorsNow)
                 if (kv.Key != game.MyId && kv.Value.State == BuildCursors.Editing && kv.Value.What == what && game.Players.TryGetValue(kv.Key, out var pl))
-                    names.Add(pl.Name ?? "Player");
-            return string.Join(", ", names.ToArray());
+                    cedAlsoNames.Add(pl.Name ?? "Player");
+            bool same = cedAlsoNames.Count == cedAlsoWas.Count;
+            for (int i = 0; same && i < cedAlsoNames.Count; i++)
+                same = cedAlsoNames[i] == cedAlsoWas[i];
+            if (!same)  // (joined again only when someone came or went)
+            {
+                cedAlsoWas.Clear();
+                cedAlsoWas.AddRange(cedAlsoNames);
+                cedAlso = string.Join(", ", cedAlsoNames.ToArray());
+            }
+            return cedAlso;
         }
+
+        readonly List<string> cedAlsoNames = new List<string>(), cedAlsoWas = new List<string>();
+        string cedAlso = "";
 
         // --- TEAM UNDO / REDO: one history for everyone's edits (the host keeps it: BuildSync.cs) --------------------------------
 
@@ -394,8 +435,7 @@ namespace Arena
             ArKeys();
             if (arKind == 0)
                 coreTool = CoreToolOfHub(hubTool);
-            List<string> problems = ArNoCore ? new List<string>() : arKind == 1 ? CoreLayoutEdits.Problems(CoreLayouts.All[coreIndex], CorePiecesOfCore())
-                : arKind == 2 ? BossArenas.Problems(ArenaWork(), ArenaWork().Pieces) : new List<string>();
+            var problems = ArProblems();
             float k = Mathf.Abs(ToUi(new V2(1000f, 0f)).X - ToUi(new V2(0f, 0f)).X) / 1000f;  // (screen px a world unit)
             V2 o = ToUi(new V2(0f, 0f));
             if (arKind == 2)
@@ -450,20 +490,21 @@ namespace Arena
                     return;
                 var kinds = new Rect(dock.x + 10f, dock.y + 42f, dock.width - 20f, 22f);
                 float kw = (kinds.width - 8f) / 3f;
-                string[] chips = { "HUB", "CORE", "BOSS ARENA" };
                 for (int i = 0; i < 3; i++)
-                    if (DkTintKey(new Rect(kinds.x + i * (kw + 4f), kinds.y, kw, kinds.height), chips[i], CrtStyle.Head, arKind == i, 10) && arKind != i && ArCount(i) > 0)
+                    if (DkTintKey(new Rect(kinds.x + i * (kw + 4f), kinds.y, kw, kinds.height), ArPadChips[i], CrtStyle.Head, arKind == i, 10) && arKind != i && ArCount(i) > 0)
                         ArPick(i, ArIndex(i));
                 var pick = new Rect(kinds.x, kinds.yMax + 6f, kinds.width, 22f);
                 if (DkTinyKey(new Rect(pick.x, pick.y, 26f, pick.height), "<", false, 11, CrtStyle.Head)) ArStep(-1);
                 if (DkTinyKey(new Rect(pick.xMax - 26f, pick.y, 26f, pick.height), ">", false, 11, CrtStyle.Head)) ArStep(1);
-                Ui.Label(new Rect(pick.x + 30f, pick.y, pick.width - 60f, pick.height), ArNoCore ? "NO PLANS YET" : ArName(arKind, ArIndex(arKind)), 11, Color.white, TextAnchor.MiddleCenter, true);
+                Ui.Label(new Rect(pick.x + 30f, pick.y, pick.width - 60f, pick.height), ArNoCore ? "NO PLANS YET" : ArName(arKind, ArIndex(arKind)), 11, CrtStyle.White, TextAnchor.MiddleCenter, true);
                 float y = pick.yMax + 6f;
                 y = DrawCedDockShared(dock, y, ArNoCore ? "" : ArName(arKind, ArIndex(arKind)));
                 DrawArRight(new Rect(dock.x + 10f, y, dock.width - 20f, dock.yMax - y - 10f), problems);
             }
             finally { coreOnArena = false; coreSpotK = 1f; }
         }
+
+        static readonly string[] ArPadChips = { "HUB", "CORE", "BOSS ARENA" };
 
         // --- The dock ------------------------------------------------------------------------------------------------------------
 
@@ -545,7 +586,7 @@ namespace Arena
                 return;
             }
             l = CedLayout();
-            var problems = cedWholeOn ? RoomWhole.Problems(cedWholeShape, l) : CellLayoutEdits.ProblemsAt(l);
+            var problems = CedProblems(l);
             var cell = cedCanvasR = CedEditRect();
             CrtKit.Frame(new Rect(cell.x - 3f, cell.y - 3f, cell.width + 6f, cell.height + 6f), 2f, CrtStyle.Gold);
             if (cedWholeOn)
@@ -643,7 +684,7 @@ namespace Arena
             return true;
         }
 
-        static readonly Color[] BuildCursorCols = { new Color(0.45f, 0.85f, 1f), new Color(1f, 0.55f, 0.75f), new Color(0.6f, 1f, 0.55f), new Color(1f, 0.85f, 0.35f) };
+        static readonly Color[] BuildCursorCols = { CrtStyle.BuildCursorBlue, CrtStyle.BuildCursorPink, CrtStyle.BuildCursorGreen, CrtStyle.BuildCursorGold };
 
         /// Everyone else's pointer: a small arrow in their colour, their name, and what they're editing (BUILD view and the editor alike).
         void DrawBuildCursors()
@@ -664,7 +705,7 @@ namespace Arena
                 Ui.Fill(new Rect(s.X + 2f, s.Y + 14f, 3f, 6f), col);
                 string tag = (pl.Name ?? "Player") + (c.What.Length > 0 ? "  ·  " + c.What : "");
                 var tr = new Rect(s.X + 14f, s.Y + 12f, Mathf.Min(260f, 9f + tag.Length * 6.6f), 18f);
-                Ui.Fill(tr, new Color(0f, 0f, 0f, 0.65f));
+                Ui.Fill(tr, CrtStyle.Black.WithAlpha(0.65f));
                 Ui.Fill(new Rect(tr.x, tr.y, 2f, tr.height), col);
                 Ui.Label(new Rect(tr.x + 6f, tr.y, tr.width - 6f, tr.height), tag, 10, col, TextAnchor.MiddleLeft, true);
             }

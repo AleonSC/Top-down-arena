@@ -150,7 +150,11 @@ namespace Arena
         float wireBeat;
         bool[] leverOn = new bool[0];      // each of the world's levers flipped on (host decides; sent with Msg.WireState)
         float[] leverCool = new float[0];
-        WireLever[] leverOf;               // the levers those are for (a new world starts them all off)
+        WireLever[] leverOf;               // the levers those are for (a world built again keeps each lever's state by its place and wire)
+        float[] doorWant;                  // guest: each wired door's swing as the host last had it (Msg.WireState; null: none yet)
+        byte[] doorSent = new byte[0];     // host: the doors' swings as last sent
+        float doorSendT;
+        const float DoorSendEvery = 0.1f;  // host: how often the doors' swings go out while any moves
 
         /// Is lever i on now?
         public bool LeverOn(int i) => i >= 0 && i < leverOn.Length && leverOn[i];
@@ -204,15 +208,27 @@ namespace Arena
             BroadcastWires();
         }
 
-        /// The lever states match the world's levers (a new world: all off).
+        /// The lever states match the world's levers: a world built again (a room added, an edit in the Cell Editor) keeps each
+        /// lever's state when a lever stands at the same place on the same wire; any other lever starts off.
         void SyncLevers()
         {
             var w = CurrentWorld;
             if (w == null || leverOf == w.Levers)
                 return;
+            var on = new bool[w.Levers.Length];
+            var cool = new float[w.Levers.Length];
+            if (leverOf != null)
+                for (int i = 0; i < on.Length; i++)
+                    for (int j = 0; j < leverOf.Length && j < leverOn.Length; j++)
+                        if (leverOf[j].Channel == w.Levers[i].Channel && leverOf[j].Pos.DistanceTo(w.Levers[i].Pos) < 1f)
+                        {
+                            on[i] = leverOn[j];
+                            cool[i] = j < leverCool.Length ? leverCool[j] : 0f;
+                            break;
+                        }
             leverOf = w.Levers;
-            leverOn = new bool[w.Levers.Length];
-            leverCool = new float[w.Levers.Length];
+            leverOn = on;
+            leverCool = cool;
         }
         readonly V2[] wireCorners = new V2[8];
 
@@ -230,7 +246,8 @@ namespace Arena
 
         /// Every game, every tick: the host works out which wires are powered (sent as `Msg.WireState` when it changes, and once a
         /// second while any is, for anyone who joins), and every door eases toward open while its wire is powered, shut after
-        /// `HoldOpen` without it; a door never closes on anyone: someone in its way sends it back open.
+        /// `HoldOpen` without it; a door never closes on anyone: someone in its way sends it back open. The host decides each door's
+        /// swing (it goes out in `Msg.WireState` while any door moves); a guest's doors ease toward the host's.
         void TickWiring(float dt)
         {
             var w = CurrentWorld;
@@ -263,10 +280,22 @@ namespace Arena
                 else if ((wirePowered.Count > 0 || Array.IndexOf(leverOn, true) >= 0) && (wireBeat -= dt) <= 0f)
                     BroadcastWires();
             }
+            int doors = 0;
+            foreach (var s in w.Shifts)
+                if (s.IsDoor)
+                    doors++;
+            bool fromHost = !IsHost && doorWant != null && doorWant.Length == doors;
+            int di = 0;
             foreach (var s in w.Shifts)
             {
                 if (!s.IsDoor)
                     continue;
+                if (fromHost)
+                {
+                    float to = doorWant[di++], ease = dt / SwingTimeOf() * 1.5f;  // (a little quicker, to catch up)
+                    s.DoorOpen = s.DoorOpen < to ? Math.Min(to, s.DoorOpen + ease) : Math.Max(to, s.DoorOpen - ease);
+                    continue;
+                }
                 if (WirePowered(s.DoorChannel))
                     s.DoorHeld = HoldOpen;
                 else
@@ -280,7 +309,23 @@ namespace Arena
                 }
                 s.DoorOpen = next;
             }
+            if (IsHost && (doorSendT -= dt) <= 0f && DoorsMoved(w, doors))
+                BroadcastWires();
         }
+
+        /// Host: do the doors' swings differ from the ones last sent?
+        bool DoorsMoved(World w, int doors)
+        {
+            if (doors != doorSent.Length)
+                return true;
+            int i = 0;
+            foreach (var s in w.Shifts)
+                if (s.IsDoor && DoorByte(s.DoorOpen) != doorSent[i++])
+                    return true;
+            return false;
+        }
+
+        static byte DoorByte(float open) => (byte)Math.Max(0, Math.Min(255, (int)Math.Round(open * 255f)));
 
         /// The world's wired doors, in order, for steering (null: none).
         List<ShiftWall> SteerDoors()
@@ -340,6 +385,16 @@ namespace Arena
                     if (leverOn[i + k]) b |= 1 << k;
                 w.Write((byte)b);
             }
+            var cw = CurrentWorld;  // (then the wired doors' swings, a byte each, 255 wide open)
+            var sent = new List<byte>();
+            if (cw != null && ExpandingOn)
+                foreach (var s in cw.Shifts)
+                    if (s.IsDoor)
+                        sent.Add(DoorByte(s.DoorOpen));
+            doorSent = sent.ToArray();
+            doorSendT = DoorSendEvery;
+            w.Write((ushort)doorSent.Length);
+            w.Write(doorSent);
             session.Broadcast(Proto.End(w));
         }
 
@@ -363,8 +418,13 @@ namespace Arena
                         leverOn[i + k] = on;
                     }
             }
+            int doors = r.ReadUInt16();
+            var want = new float[doors];
+            for (int i = 0; i < doors; i++)
+                want[i] = r.ReadByte() / 255f;
             if (IsHost)
                 return;
+            doorWant = want;
             wirePowered.Clear();
             foreach (int c in wireScratch)
                 wirePowered.Add(c);

@@ -115,6 +115,24 @@ static partial class Program
             cg.Me.Pos = away;
             Run(s, dt, 2f, null, calm);
             Check(!g.LeverOn(0) && !cg.LeverOn(0) && hDoor2.DoorOpen == 0f && cDoor2.DoorOpen == 0f, "flipped back off, its door swings shut again on both machines");
+
+            // The world built again (a room added, an edit): a lever at the same place on the same wire keeps its state.
+            cg.Me.Pos = lever + new V2(40f, 0f);
+            Run(s, dt, 0.2f, null, calm);
+            cg.PullLever();
+            Run(s, dt, 0.5f, null, calm);
+            cg.Me.Pos = away;
+            Run(s, dt, 0.3f, null, calm);
+            var expF = typeof(Game).GetField("expWorld", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            expF.SetValue(g, null); expF.SetValue(cg, null);
+            Run(s, dt, 0.3f, null, calm);
+            Check(g.CurrentWorld != hw && g.LeverOn(0) && cg.LeverOn(0), "a world built again keeps the lever on, on both machines");
+
+            // The host decides each door's swing: a guest's door follows the host's even when its own view would say otherwise.
+            var hd = g.CurrentWorld.Shifts.First(x => x.IsDoor); var cd = cg.CurrentWorld.Shifts.First(x => x.IsDoor);
+            hd.DoorOpen = 1f; hd.DoorHeld = Wiring.HoldOpen;
+            Run(s, dt, 0.15f, null, calm);
+            Check(cd.DoorOpen > 0.2f, "a guest's door eases toward the host's swing (" + cd.DoorOpen.ToString("0.00") + ")");
         }
         finally
         {

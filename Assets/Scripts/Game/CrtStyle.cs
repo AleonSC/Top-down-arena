@@ -177,6 +177,28 @@ namespace Arena
         public static readonly Color PracticeBorder = new Color(0.3f, 0.35f, 0.5f);     // the arena's edge (alpha 0.8)
         public static readonly Color PracticeChip = new Color(0.02f, 0.03f, 0.05f);     // the PRACTICE header chip
 
+        // --- Plain black and white (dark text on a bright tag, a see-through backing; the picked name) ----------------------------
+        public static readonly Color Black = new Color(0f, 0f, 0f);
+        public static readonly Color White = new Color(1f, 1f, 1f);
+
+        // --- The Cell Editor's wiring (CellEditorWiring.cs): each wire's colour by channel, round again after the fifth ---------
+        public static readonly Color WireCyan = new Color(0.35f, 0.9f, 1f);
+        public static readonly Color WireAmber = new Color(1f, 0.72f, 0.25f);
+        public static readonly Color WireGreen = new Color(0.45f, 1f, 0.55f);
+        public static readonly Color WireMagenta = new Color(1f, 0.45f, 0.9f);
+        public static readonly Color WireViolet = new Color(0.75f, 0.7f, 1f);
+        public static readonly Color WirePin = new Color(0.06f, 0.08f, 0.12f);          // a lever's base and a door's hinge pin
+        public static readonly Color PlateWell = new Color(0.05f, 0.07f, 0.1f);         // a pressure plate's sunk middle
+        public static readonly Color LeverHandle = new Color(0.75f, 0.78f, 0.82f);      // a lever's handle (steel)
+        public static readonly Color DoorLeaf = new Color(0.12f, 0.16f, 0.22f);         // a shut door's solid bar
+        public static readonly Color CameraDome = new Color(0.06f, 0.06f, 0.08f);       // a security camera's dome
+
+        // --- Other players' pointers in the Cell Editor mode (CellEditorBuildUi.cs), by player id ---------------------------------
+        public static readonly Color BuildCursorBlue = new Color(0.45f, 0.85f, 1f);
+        public static readonly Color BuildCursorPink = new Color(1f, 0.55f, 0.75f);
+        public static readonly Color BuildCursorGreen = new Color(0.6f, 1f, 0.55f);
+        public static readonly Color BuildCursorGold = new Color(1f, 0.85f, 0.35f);
+
         // --- Soft keys (CrtKit.SoftBox / SoftText: CrtKit.Key, LobbyKit.Key, WinKey, DrawerRow, and the lobby's own boxes) --------
 
         public const float KeyScale = 0.74f;  // every CRT key's text size is scaled by this (CrtKit.Sz), never below 9

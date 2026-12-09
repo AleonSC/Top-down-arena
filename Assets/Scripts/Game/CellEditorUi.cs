@@ -229,6 +229,9 @@ namespace Arena
         {
             if (cedWholeOn) cedWhole = l;
             else cedWork[cedIndex] = l;
+            cedWireRow = null;  // (WIRE's pick was the old layout's)
+            cedWireFrom = -1;
+            CedEditBump();
         }
 
         /// Whether cell `i` has unsaved changes, exactly (SAVE, TEST: a layout's line written out twice).
@@ -299,10 +302,57 @@ namespace Arena
             return cedGen;
         }
 
+        int cedEditGen;
+
+        /// The open layout changed outside a click or key (an edit from another machine, an UNDO step): the cached checks below
+        /// (problems, the whole room's UNSAVED) are worked out again. CedPush and CedCommitGrab call it; so may a remote edit.
+        public void CedEditBump() => cedEditGen++;
+
+        /// The key the editor's cached checks are kept under: a new one after a click or key (`CedGen`) or an edit (`CedEditBump`);
+        /// -1 while a drag is on (the layout changes under the mouse: worked out every event).
+        long CedCheckKey() => CedDragOn ? -1L : ((long)CedGen() << 32) | (uint)cedEditGen;
+
+        List<CellProblem> cedProbs;
+        CellLayout cedProbsOf;
+        bool cedProbsWhole;
+        long cedProbsKey = -1L;
+
+        /// The open layout's problems (the canvas's red rings, the strip, the chip), worked out once per `CedCheckKey`.
+        List<CellProblem> CedProblems(CellLayout l)
+        {
+            long key = CedCheckKey();
+            if (key < 0 || key != cedProbsKey || cedProbsOf != l || cedProbsWhole != cedWholeOn || cedProbs == null)
+            {
+                cedProbs = cedWholeOn ? RoomWhole.Problems(cedWholeShape, l) : CellLayoutEdits.ProblemsAt(l);
+                cedProbsOf = l;
+                cedProbsWhole = cedWholeOn;
+                cedProbsKey = key;
+            }
+            return cedProbs;
+        }
+
+        readonly Dictionary<CellLayout, bool> cedHasProbs = new Dictionary<CellLayout, bool>();
+        long cedHasProbsKey = -1L;
+
+        /// Whether a cell in the list has problems (its "!" tag), kept per `CedCheckKey`.
+        bool CedHasProblems(CellLayout l)
+        {
+            long key = CedCheckKey();
+            if (key < 0 || key != cedHasProbsKey)
+            {
+                cedHasProbs.Clear();
+                cedHasProbsKey = key;
+            }
+            if (!cedHasProbs.TryGetValue(l, out bool has))
+                cedHasProbs[l] = has = CellLayoutEdits.ProblemsAt(l).Count > 0;
+            return has;
+        }
+
         void CedPush()
         {
             CedCommitGrab();
             cedDeleted = null;  // (an edit since: UNDO undoes it, not the delete)
+            CedEditBump();
             cedUndo.Add(CellLayoutEdits.Clone(CedLayout()));
             cedRedo.Clear();
             if (cedUndo.Count > 60)
@@ -327,6 +377,7 @@ namespace Arena
             cedPending = null;
             if (CellLayoutEdits.Line(was) == CellLayoutEdits.Line(CedLayout()))
                 return;
+            CedEditBump();
             cedDeleted = null;
             cedUndo.Add(was);
             cedRedo.Clear();
@@ -505,6 +556,7 @@ namespace Arena
             if (st >= 0)
             {
                 CedPush();
+                if (st == cedWireFrom) CedWirePickAt(l, -1);  // (WIRE's plate or lever goes)
                 l.SetTraps = CedRemove(l.SetTraps, st);
                 return true;
             }
@@ -835,7 +887,7 @@ namespace Arena
             else
                 DrawCedList(listArea);
             l = CedLayout();
-            var problems = cedWholeOn ? RoomWhole.Problems(cedWholeShape, l) : CellLayoutEdits.ProblemsAt(l);
+            var problems = CedProblems(l);
             DrawCedCanvasBar(bar, l, problems);
             DrawCedCanvas(cell, l, problems);
             DrawCedProblemStrip(new Rect(cell.x, cell.yMax + 4f, cell.width, 18f), problems);
@@ -1300,8 +1352,7 @@ namespace Arena
                 else if (e.button == 0 && cedTool == CellTool.Lever)
                 {
                     CedPush();
-                    CedAddThing(l, CedThing.SetTrap, Wiring.Lever(sx, sy));
-                    cedWireFrom = l.SetTraps.Length - 1;  // (ready to WIRE: the next door clicked with WIRE joins it)
+                    CedWirePickAt(l, CedAddThing(l, CedThing.SetTrap, Wiring.Lever(sx, sy)));  // (ready to WIRE: the next door clicked with WIRE joins it; the lever placed, not a MIRROR copy)
                 }
                 else if (e.button == 0 && cedTool == CellTool.Camera)
                 {
@@ -1571,7 +1622,7 @@ namespace Arena
                     var sq = CedSquareOf(lx, ly);
                     CedDrawSetTrap(At, Spot, l, CedPlateOf(cedTool, sq, sq), 0.35f);
                 }
-                else if (cedTool == CellTool.Wire && cedWireFrom >= 0 && cedWireFrom < l.SetTraps.Length)  // (the wire to the mouse)
+                else if (cedTool == CellTool.Wire && CedWirePick(l) >= 0)  // (the wire to the mouse)
                     CedDottedLine(Spot, CedRowMid(l.SetTraps[cedWireFrom]), new Vector2(lx, ly), CrtStyle.Head, 0.5f);
                 else if (cedTool == CellTool.Wall)
                 {

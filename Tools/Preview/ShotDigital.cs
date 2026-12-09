@@ -1,7 +1,7 @@
 using System;
 using Arena;
 
-// DIGI=<0-4> [DIGIT=<s>] [DIGIAIM=<rad>] [DIGIKIT=<Kit>]: the digital character mockups (Game/Views/Models/DigitalMock.cs): the three players as Tank,
+// DIGI=<0-4> [DIGIT=<s>] [DIGIAIM=<rad>] [DIGIKIT=<Kit>]: the digital character mockups (ShotDigitalMock.cs): the three players as Tank,
 // Healer and DPS in a row round (800, 450), nothing else on the field; DIGIT fixes the models' clock (animation frames).
 // Use with VIEW=3d ZOOM=4 shot.sh x hud 1 1 3. HOLO=1 (any scene): the Holo models setting on (Game/Views/Models/Holo3D.cs).
 static partial class Shot {
@@ -28,6 +28,7 @@ static partial class Shot {
       i++;
     }
     ArenaApp.digiMock = int.Parse(v);
+    ArenaApp.digiDraw = ArenaApp.DigiMockDraw;  // (the mockups live here in Tools/Preview, not in the game)
     ArenaApp.digiTime = float.Parse(Environment.GetEnvironmentVariable("DIGIT") ?? "-1", inv);
   }
 }

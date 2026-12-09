@@ -447,6 +447,7 @@ namespace Arena
             CellLayouts.ClearForced();  // (a layout test's cells, LayoutTest.cs)
             RoomTokens.Clear();
             duelBoss.Clear();  // (GatekeeperRoom.cs: a duel from the last run's map must not outlive it)
+            devQuietDuels.Clear();  // (DevRooms.cs: nor a forced-open duel room's quiet)
             floatCycle = -1;
             miniCycle = -1;
             Expanded.Clear();
