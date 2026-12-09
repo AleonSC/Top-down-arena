@@ -1,0 +1,478 @@
+using UnityEngine;
+
+namespace Arena
+{
+    /// The 3D Soldier (Docs/Views.md step 5, Dec 9): every Soldier role and its twelve guns as real 3D models in the camera views
+    /// (3D, first person: a teammate), in place of the class figure (ClassFigure.cs) and its flat weapon. Built from the solids in
+    /// Solids.cs in the body's frame (x along the aim, y right, z up; BodyR 18 units), drawn M3Scale the body like the Engineer:
+    ///   body     boots and legs walking (M3Walk), hips, fatigues, a plate carrier and pouches, the role's pack (Tank: a plated
+    ///            pack and a stripe in its colour; Healer: the med-pack's white cross; DPS: a slim pack and ammo pouches) and
+    ///            shoulder pads (Tank: big plates), the helmet and its dark visor with the cyan slit (Tank: ear plates and a ridge;
+    ///            Healer: the white cross and the green halo; DPS: twin lenses and two ribbons streaming back)
+    ///   guns     S3Gun builds each in its own frame at the right hand (GBox/GTube), with the flat look's poses: the Tank guns'
+    ///            kick, pump, heat and lit rib (TankGunPose), the DPS guns' kick, the Railgun's coil charge and the SMG's spin
+    ///            (DpsGunPose), the Twin Rifle's spread and the Twin Pistols' hands (TwinSpreadPose, TpHandPose), the Revolver's
+    ///            kick and cylinder (GunLook), the bow's draw (LiveDraw)
+    ///   left     the class figure keeps the Soldier's other weapons (Twin Rifle Auto, the Callings' guns, Training pistol) and the
+    ///            ultimates that hold their own (Rocket Drop, Hazard Foam, A Literal Tank). Top-down is never touched.
+    /// Preview: `MYKIT=Soldier,<Role>,<choice> VIEW=3d ZOOM=5 shot.sh x hud`.
+    public partial class ArenaApp
+    {
+        // the gun's frame (body units): its grip and its forward and right directions on the floor
+        Vector3 gO, gF, gS;
+
+        static bool HasSoldier3D(WeaponId id)
+        {
+            switch (id)
+            {
+                case WeaponId.Scattergun: case WeaponId.FlakCannon: case WeaponId.RiotRepeater: case WeaponId.GrenadeLauncher:
+                case WeaponId.RepulsionCannon: case WeaponId.Revolver: case WeaponId.MendersBow: case WeaponId.TwinPistols:
+                case WeaponId.TwinRifle: case WeaponId.Railgun: case WeaponId.BurstSmg: case WeaponId.DoubleBarrel:
+                    return true;
+            }
+            return false;
+        }
+
+        /// A Soldier in a camera view, as a 3D model; false: draw it as before (the figure or the card).
+        bool PvSoldier3D(Player p, float r, float t, Rgba col)
+        {
+            if (!pvProject || pvMode != 1 || p.Kit != Kit.Soldier || p.Weapon == null || !HasSoldier3D(p.Weapon.Id)
+                || Game.RocketOn(p) || Game.FoamOn(p) || Game.TankOn(p) || p.Recruit || PacSkin)
+                return false;
+            int role = Mathf.Min((int)p.Role, 2);
+            if (tankLookMock >= 0 && role == 0)
+                return false;
+            var id = p.Weapon.Id;
+            mO = p.Disp; mAim = p.Aim; mDir = V2.FromAngle(p.Aim); mSide = new V2(-mDir.Y, mDir.X); mU = r / 18f; mT = t;
+            mO -= mDir * TwinJolt(p);
+            mAlpha = col.A; mWhite = p.Flash > 0f ? 0.85f : 0f; mTintA = 0f;
+            MFrame(0f, 0f, 0f, 1f, false);
+            float wk = (0.8f + 0.2f * mU) / mU;
+
+            // the flat look's poses (they read the game, not the frame)
+            TankGunPose(p, out float kick, out float pump, out float heat, out int lit);
+            DpsGunPose(p, out float dKick);
+            kick += dKick;
+            if (id == WeaponId.GrenadeLauncher) kick += GlKick(p);
+            float rvKick = 0f, rvSpin = 0f;
+            if (id == WeaponId.Revolver) GunLook(p, out rvKick, out rvSpin);
+            float rhx = 14f, rhy = 11f, lhx = 14f, lhy = -11f, twist = 0f, climbR = 0f, climbL = 0f;
+            if (id == WeaponId.TwinRifle) TwinSpreadPose(p, wk, ref rhx, ref rhy, ref lhx, ref lhy, out twist, out climbR, out climbL);
+            else if (id == WeaponId.TwinPistols) TpHandPose(p, wk, ref rhx, ref rhy, ref lhx, ref lhy, out twist);
+
+            if (!PvModelBegin(mO))
+                return false;
+            mU *= M3Scale;
+            ModelPal K = ModelPals[(int)Kit.Soldier];
+            Rgba RC = p.Def.Color;
+            float ry = ModelBuild[role][1];
+            float wide = role == 0 ? 1.12f : role == 1 ? 1f : 0.92f;
+            M3Begin();
+            S3Body(p, role, K, RC, ry, wide, t);
+
+            // the arms to the hands, the gun between them
+            Vector3 rh, lh;
+            float z = 18.5f;
+            switch (id)
+            {
+                case WeaponId.TwinRifle: case WeaponId.TwinPistols:
+                    rh = new Vector3(rhx * 0.8f, rhy * 0.7f, z + 1f); lh = new Vector3(lhx * 0.8f, lhy * 0.7f, z + 1f); break;
+                case WeaponId.Revolver:
+                    rh = new Vector3(15f - rvKick * 4f, 5f, 21f + rvKick * 2f); lh = new Vector3(1f, -(ry - 1f), 13.5f); break;
+                case WeaponId.MendersBow:
+                {
+                    float draw = game != null ? Mathf.Clamp01(game.LiveDraw(p)) : 0f;
+                    lh = new Vector3(19f, -2f, 21f); rh = new Vector3(15f - 11f * draw, 1.5f, 21.5f); break;
+                }
+                default:
+                    rh = new Vector3(10f - kick * 0.6f, 4.5f, z); lh = new Vector3(10f - kick * 0.6f + S3Fore(id) - pump * 0.6f, 1.5f, z + 1f); break;
+            }
+            rh = S3Reach(new Vector3(-0.5f, ry - 2f, 24.5f), rh);  // (the Twin Rifle's wide pose, kept in an arm's length)
+            lh = S3Reach(new Vector3(-0.5f, -(ry - 2f), 24.5f), lh);
+            for (int s = -1; s <= 1; s += 2)
+            {
+                var sh = new Vector3(-0.5f, s * (ry - 2f), 24.5f);
+                var hand = s > 0 ? rh : lh;
+                var elbow = Vector3.Lerp(sh, hand, 0.5f) + new Vector3(-1.5f, s * 2.5f, -4f);
+                M3Beam(sh, elbow, 2.6f, K.Sleeve);
+                M3Beam(elbow, hand, 2.3f, K.Base);
+            }
+            float glow = -1f;
+            Vector3 glowAt = new Vector3();
+            Rgba glowCol = MWhite;
+            switch (id)
+            {
+                case WeaponId.TwinRifle:
+                    S3Frame(rh, -twist + climbR); S3TwinRifle(); S3Frame(lh, twist - climbL); S3TwinRifle(); break;
+                case WeaponId.TwinPistols:
+                    S3Frame(rh, -twist); S3Pistol(); S3Frame(lh, twist); S3Pistol(); break;
+                case WeaponId.MendersBow:
+                    S3Frame(lh, 0f); S3Bow(p, rh, ref glow, ref glowAt); glowCol = Hx(0x9dffcf); break;
+                default:
+                    S3Frame(rh, 0f);
+                    S3Gun(id, t, pump, heat, lit, rvSpin, ref glow, ref glowAt, ref glowCol);
+                    break;
+            }
+            M3Box(rh.x, rh.y, rh.z, 2.4f, 2.4f, 2.4f, K.Glove);
+            M3Box(lh.x, lh.y, lh.z, 2.4f, 2.4f, 2.4f, K.Glove);
+            M3Flush();
+
+            if (glow > 0f)  // a glowing part (the Railgun's charge, the Repulsion Cannon's mouth, a healing arrow), an upright sprite
+            {
+                Vector3 w = M3W(glowAt);
+                pvMode = 4;
+                pvAnchor = new V2(w.x, w.y);
+                pvLift = w.z;
+                pvReach2 = 200f * 200f;
+                Circle(pvAnchor, 4f * mU * glow, Mc(glowCol.WithAlpha(0.22f)), 12);
+                Circle(pvAnchor, 1.4f * mU * glow, Mc(MWhite.WithAlpha(0.85f)), 8);
+            }
+            PvModelEnd();
+            return true;
+        }
+
+        /// The hand moved in to an arm's length from the shoulder.
+        static Vector3 S3Reach(Vector3 shoulder, Vector3 hand)
+        {
+            const float arm = 19f;
+            Vector3 d = hand - shoulder;
+            return d.magnitude > arm ? shoulder + d.normalized * arm : hand;
+        }
+
+        /// The front hand's reach along a two-handed gun (body units from the grip).
+        static float S3Fore(WeaponId id)
+        {
+            switch (id)
+            {
+                case WeaponId.Scattergun: return 12f;
+                case WeaponId.FlakCannon: return 9f;
+                case WeaponId.RiotRepeater: return 13f;
+                case WeaponId.GrenadeLauncher: return 13f;
+                case WeaponId.RepulsionCannon: return 7f;
+                case WeaponId.Railgun: return 15f;
+                case WeaponId.BurstSmg: return 8f;
+                case WeaponId.DoubleBarrel: return 12f;
+            }
+            return 10f;
+        }
+
+        // ---- the body ----
+
+        void S3Body(Player p, int role, ModelPal K, Rgba RC, float ry, float wide, float t)
+        {
+            float w = Mathf.Sin(t * 3f) * 1.4f;
+            Rgba boot = Hx(0x23261f), strap = K.Dark.Mix(Hx(0x101410), 0.3f);
+
+            // legs and boots, swinging along the move; knee pads
+            M3Walk(p.Id, out float swing, out float amt, out V2 mv);
+            for (int s = -1; s <= 1; s += 2)
+            {
+                float k = swing * s * 4.5f * amt;
+                float ox = mv.X * k, oy = mv.Y * k, lift = Mathf.Max(0f, swing * s) * 2f * amt;
+                M3Box(ox * 0.5f, s * 4.6f * wide + oy * 0.5f, 7.5f, 3.1f, 2.9f, 4.6f, K.Sleeve);
+                m3Bias = 0.3f;
+                M3Box(ox * 0.5f + 3.2f, s * 4.6f * wide + oy * 0.5f, 7.8f, 0.6f, 2.2f, 1.6f, K.Dark);
+                m3Bias = 0f;
+                M3Box(ox + 1f, s * 4.6f * wide + oy, 1.8f + lift, 4.4f, 3.2f, 1.8f, boot);
+            }
+
+            // hips and belt, the fatigues, the plate carrier front and back
+            M3Box(-0.5f, 0f, 12.5f, 5f * wide, 8f * wide, 2.2f, K.Dark);
+            M3Box(-0.5f, 0f, 19.5f, 5.6f * wide, ry - 2.5f, 6.2f, K.Base);
+            m3Bias = 0.3f;
+            M3Box(-0.5f, 0f, 14.4f, 5.8f * wide, ry - 2.3f, 0.8f, strap);
+            float plate = role == 0 ? 1.4f : 0.8f;
+            M3Box(5.1f * wide + plate * 0.5f, 0f, 20.5f, plate, ry - 4.5f, 5f, K.Dark);
+            if (role == 0)
+                M3Box(5.1f * wide + plate + 0.25f, 0f, 22.5f, 0.3f, ry - 5.5f, 0.9f, RC, false);  // the Tank's stripe across the chest
+            m3Bias = 0.6f;
+            int pouches = role == 2 ? 3 : 2;
+            for (int i = 0; i < pouches; i++)
+            {
+                float y = (i - (pouches - 1) * 0.5f) * 3.6f;
+                M3Box(5.6f * wide + plate + 0.6f, y, 17.2f, 0.9f, 1.5f, 1.8f, K.Sleeve);
+            }
+            m3Bias = 0f;
+
+            // the pack on the back
+            if (role == 0)
+            {
+                M3Box(-9.6f, 0f, 20f, 3.4f, 7.6f, 6.6f, K.Dark);
+                m3Bias = 0.3f;
+                M3Box(-13.1f, 0f, 20f, 0.3f, 6.4f, 5.4f, K.Base);
+                M3Box(-13.5f, 0f, 20f, 0.3f, 1.4f, 6f, RC, false);
+                m3Bias = 0f;
+                M3Box(-9.6f, 0f, 27.4f, 3f, 6.8f, 0.8f, K.Sleeve);  // the bedroll's strap plate on top
+            }
+            else if (role == 1)
+            {
+                M3Box(-9f, 0f, 20f, 3f, 6.4f, 5.6f, K.Base);
+                m3Bias = 0.3f;
+                M3Box(-12.1f, 0f, 20f, 0.3f, 3.6f, 1.1f, MWhite, false);
+                M3Box(-12.1f, 0f, 20f, 0.3f, 1.1f, 3.6f, MWhite, false);
+                m3Bias = 0f;
+            }
+            else
+            {
+                M3Box(-8.4f, 0f, 20f, 2.4f, 5.4f, 5.4f, K.Base);
+                m3Bias = 0.3f;
+                M3Box(-10.9f, 0f, 20f, 0.3f, 0.7f, 4.6f, RC, false);
+                m3Bias = 0f;
+                for (int s = -1; s <= 1; s += 2)
+                    M3Box(-6.5f, s * (ry - 1.5f), 15.5f, 2.4f, 1.3f, 1.8f, Hx(0x333b44));
+            }
+            if (p.Weapon.Id == WeaponId.MendersBow)  // the quiver over the shoulder, fletchings out of its top
+            {
+                M3Tube(new Vector3(-11f, 3.5f, 13f), new Vector3(-12.5f, 6.5f, 30f), 2.4f, 2.6f, 8, MWood);
+                for (int i = 0; i < 3; i++)
+                    M3Box(-12.6f + i * 0.6f, 5.4f + i * 1.1f, 31.5f, 0.4f, 0.4f, 1.8f, i == 1 ? Hx(0x9dffcf) : MWhite, false);
+            }
+
+            // shoulder pads in the role's colour (the Tank's are big plates over dark ones)
+            for (int s = -1; s <= 1; s += 2)
+            {
+                if (role == 0)
+                {
+                    M3Box(-0.5f, s * (ry - 2.6f), 26.2f, 5.2f, 4.2f, 1.2f, K.Dark);
+                    M3Box(-0.5f, s * (ry - 2.4f), 27.4f, 4.6f, 3.8f, 0.8f, RC);
+                }
+                else
+                    M3Box(-0.5f, s * (ry - 3f), 26.6f, role == 1 ? 4.2f : 3.6f, 3f, 1.1f, RC);
+            }
+
+            // the head: collar, the helmet (brim and dome), the dark visor and its cyan slit
+            float hx = ModelBuild[role][3];
+            Rgba visor = Hx(0x10161c), slit = Hx(0x7bd0ff);
+            M3Box(hx - 1f, 0f, 27.6f, 3.8f, 4.6f, 1.1f, K.Dark);
+            M3Box(hx, 0f, 31.4f, 4.2f, 4.4f, 3.6f, K.Dark);
+            m3Bias = 0.3f;
+            M3Box(hx + 4.4f, 0f, 31.8f, 0.5f, 3.8f, 2.3f, visor, false);
+            m3Bias = 0.6f;
+            if (role == 2)
+                for (int s = -1; s <= 1; s += 2) M3Box(hx + 4.9f, s * 1.9f, 32f, 0.2f, 1.2f, 1.1f, slit, false);
+            else
+                M3Box(hx + 4.9f, 0f, 32.2f, 0.2f, 3f, 0.45f, slit, false);
+            m3Bias = 0f;
+            M3Cyl(hx - 0.3f, 0f, 34.2f, 6.2f, 6.2f, 1.1f, 16, K.Dark);
+            M3Cyl(hx - 0.3f, 0f, 35.2f, 5.6f, 3.4f, 4.4f, 16, K.Base);
+            if (role == 0)
+            {
+                for (int s = -1; s <= 1; s += 2) M3Box(hx - 0.5f, s * 5.2f, 32.2f, 2.8f, 0.8f, 2.6f, K.Dark);  // ear plates
+                M3Box(hx - 0.5f, 0f, 39.7f, 4.2f, 0.9f, 0.5f, RC, false);  // the ridge
+            }
+            else if (role == 1)
+            {
+                M3Box(hx - 0.3f, 0f, 39.7f, 2.4f, 0.7f, 0.2f, MWhite, false);
+                M3Box(hx - 0.3f, 0f, 39.7f, 0.7f, 2.4f, 0.2f, MWhite, false);
+                S3Halo(hx - 0.3f, 42.5f, 6.4f, new Rgba(0.35f, 1f, 0.55f, 0.8f), t);
+            }
+            else
+            {
+                for (int s = -1; s <= 1; s += 2)  // two ribbons streaming back from the helmet, swaying
+                {
+                    var a = new Vector3(hx - 5f, s * 2f, 35.6f);
+                    var b = new Vector3(hx - 11f - w, s * 3.2f, 32.5f);
+                    var c = new Vector3(hx - 16f - w * 1.5f, s * 4f, 29f + w * 0.5f);
+                    M3Beam(a, b, 0.7f, RC);
+                    M3Beam(b, c, 0.6f, RC);
+                }
+            }
+        }
+
+        /// The healer's halo: a ring of glowing segments over the helmet.
+        void S3Halo(float x, float z, float rad, Rgba col, float t)
+        {
+            const int n = 14;
+            for (int i = 0; i < n; i++)
+            {
+                float a0 = MathX.Tau * i / n + t * 0.6f, a1 = a0 + MathX.Tau / n * 0.7f;
+                var a = new Vector3(x + Mathf.Cos(a0) * rad, Mathf.Sin(a0) * rad, z);
+                var b = new Vector3(x + Mathf.Cos(a1) * rad, Mathf.Sin(a1) * rad, z);
+                Vector3 d = b - a, ax = d.normalized, ay = Vector3.Cross(Vector3.forward, ax);
+                M3OBox((a + b) * 0.5f, ax, ay, Vector3.forward, new Vector3(d.magnitude * 0.5f, 0.45f, 0.35f), col, false);
+            }
+        }
+
+        // ---- the guns: each in its own frame (x forward from the grip, y right, z up) ----
+
+        void S3Frame(Vector3 grip, float yaw)
+        {
+            gO = grip;
+            gF = new Vector3(Mathf.Cos(yaw), Mathf.Sin(yaw), 0f);
+            gS = new Vector3(-gF.y, gF.x, 0f);
+        }
+
+        Vector3 G(float x, float y, float z) => gO + gF * x + gS * y + Vector3.forward * z;
+
+        void GBox(float x, float y, float z, float hx, float hy, float hz, Rgba col, bool lit = true) =>
+            M3OBox(G(x, y, z), gF, gS, Vector3.forward, new Vector3(hx, hy, hz), col, lit);
+
+        void GTube(float x0, float x1, float y, float z, float r0, float r1, int n, Rgba col, bool lit = true, float phase = 0f) =>
+            M3Tube(G(x0, y, z), G(x1, y, z), r0, r1, n, col, lit, phase);
+
+        /// A two-handed gun or the Revolver at the right hand. `glow` > 0 asks for a glowing sprite at glowAt (its size).
+        void S3Gun(WeaponId id, float t, float pump, float heat, int lit, float spin, ref float glow, ref Vector3 glowAt, ref Rgba glowCol)
+        {
+            Rgba dark = MDark, gun = Hx(0x55606e), black = Hx(0x1b2026);
+            GBox(0f, 0f, -2.6f, 1.4f, 1.2f, 2.6f, black);  // the pistol grip under the hand
+            switch (id)
+            {
+                case WeaponId.Scattergun:
+                    GBox(-7f, 0f, 1.4f, 5.5f, 1.4f, 2f, MWood);
+                    GBox(3f, 0f, 1.8f, 5f, 2f, 2.4f, dark);
+                    for (int s = -1; s <= 1; s += 2) GTube(7f, 24f, s * 1.1f, 2.6f, 1.1f, 1.1f, 8, MSteel);
+                    GTube(10f - pump, 17f - pump, 0f, 0.6f, 1.9f, 1.9f, 8, MWood);  // the pump
+                    break;
+                case WeaponId.FlakCannon:
+                {
+                    var band = Hx(0xff9d3a).Mix(new Rgba(1f, 0.95f, 0.75f), heat * 0.7f);
+                    GBox(-3f, 0f, 2f, 5f, 2.6f, 3f, dark);
+                    GTube(2f, 22f, 0f, 2.4f, 4f, 4.6f, 12, gun);
+                    GTube(21f, 26f, 0f, 2.4f, 4.6f, 6.4f, 12, gun);  // the flared muzzle
+                    GTube(9f, 10.2f, 0f, 2.4f, 4.5f, 4.5f, 12, band, heat < 0.1f);
+                    GTube(16f, 17.2f, 0f, 2.4f, 4.7f, 4.7f, 12, band, heat < 0.1f);
+                    GTube(4f, 8f, -5f, -0.5f, 3.4f, 3.4f, 10, Hx(0x3b4350));  // the drum on the left
+                    if (heat > 0.1f) { glow = 0.6f + heat; glowAt = G(26.5f, 0f, 2.4f); glowCol = new Rgba(1f, 0.48f, 0.24f); }
+                    break;
+                }
+                case WeaponId.RiotRepeater:
+                    GBox(-6f, 0f, 1.4f, 4f, 1.3f, 1.8f, MWood);
+                    GBox(8f, 0f, 1.8f, 10f, 1.8f, 2.2f, dark);
+                    GBox(9f, 0f, 2.2f, 6f, 3f, 3f, Hx(0x4c5a68));  // the shroud
+                    m3Bias = 0.4f;
+                    for (int i = 0; i < 4; i++)
+                        GBox(5.4f + i * 2.4f, 0f, 5.3f, 0.45f, 2.6f, 0.2f, i == lit ? Hx(0x7bd8ff) : black, i != lit);
+                    m3Bias = 0f;
+                    GTube(18f, 25f, 0f, 1.8f, 1.1f, 1.1f, 8, MSteel);
+                    GBox(6f, 0f, -2f, 1.6f, 1.2f, 2.6f, black);  // the magazine
+                    break;
+                case WeaponId.GrenadeLauncher:
+                {
+                    GBox(-7f, 0f, 1.2f, 5f, 1.4f, 2f, MWood);
+                    GBox(1f, 0f, 2f, 3.5f, 2f, 2.6f, dark);
+                    GTube(4f, 11f, 0f, 2f, 5.2f, 5.2f, 12, Hx(0x2a2f36), true, spin);  // the drum
+                    for (int i = 0; i < 6; i++)
+                    {
+                        float a = MathX.Tau * i / 6f + t * 0.4f;
+                        GTube(10.4f, 11.3f, Mathf.Cos(a) * 3.2f, 2f + Mathf.Sin(a) * 3.2f, 1.3f, 1.3f, 6, Hx(0xd8532e), false);  // the shells' caps
+                    }
+                    GTube(3.6f, 4.2f, 0f, 2f, 5.6f, 5.6f, 12, MGold);
+                    GTube(11f, 22f, 0f, 2.6f, 2.4f, 2.4f, 10, gun);
+                    GBox(13f, 0f, -0.8f, 2.6f, 1.2f, 1.2f, black);  // the foregrip
+                    break;
+                }
+                case WeaponId.RepulsionCannon:
+                {
+                    GBox(-1f, 0f, 2f, 4f, 2f, 2.6f, dark);
+                    GTube(3f, 9f, 0f, 2.2f, 2.8f, 3.4f, 10, Hx(0x3d6b5a));
+                    GTube(9f, 18f, 0f, 2.2f, 3.4f, 8.5f, 14, Hx(0x3d6b5a));  // the horn
+                    float pulse = 0.5f + 0.5f * Mathf.Sin(t * 6f);
+                    for (int i = 0; i < 3; i++)
+                    {
+                        float x = 11f + i * 2.4f, rr = 4f + i * 1.45f;
+                        GTube(x, x + 0.5f, 0f, 2.2f, rr + 0.3f, rr + 0.3f, 14, Hx(0x9dffcf).Mix(MWhite, i == (int)(t * 4f) % 3 ? 0.5f : 0f), false);
+                    }
+                    glow = 0.8f + 0.3f * pulse; glowAt = G(15f, 0f, 2.2f); glowCol = Hx(0x9dffcf);
+                    break;
+                }
+                case WeaponId.Revolver:
+                    GBox(-1f, 0f, -2.2f, 1.6f, 1.1f, 2.6f, MWood);
+                    GBox(3f, 0f, 1.6f, 3.4f, 1.2f, 1.8f, dark);
+                    GTube(2.4f, 6.4f, 0f, 1.6f, 2.4f, 2.4f, 8, Hx(0x6a7685), true, spin);  // the cylinder
+                    GTube(6f, 15f, 0f, 2.2f, 1.1f, 1.1f, 8, MSteel);
+                    GBox(14.4f, 0f, 3.6f, 0.4f, 0.3f, 0.5f, MSteel);  // the front sight
+                    GBox(-0.6f, 0f, 3.6f, 0.8f, 0.5f, 0.7f, MSteel);  // the hammer
+                    break;
+                case WeaponId.Railgun:
+                {
+                    float ch = Mathf.Clamp01(mCharge);
+                    var coil = Hx(0x52c9ff);
+                    GBox(-5f, 0f, 1.6f, 4.5f, 1.6f, 2.2f, dark);
+                    GBox(4f, 0f, 2f, 5f, 2.2f, 2.6f, Hx(0x2a2f36));
+                    for (int s = -1; s <= 1; s += 2) GBox(19f, s * 2.4f, 2.4f, 13f, 0.7f, 1.4f, MSteel);  // the rails
+                    GBox(19f, 0f, 2.4f, 12.5f, 0.35f, 0.35f, Hx(0xbff3ff).Mix(MWhite, ch), false);  // the core between them
+                    for (int i = 0; i < 3; i++)
+                    {
+                        float on = Mathf.Clamp01(ch * 3f - i);
+                        GTube(10f + i * 7f, 11.6f + i * 7f, 0f, 2.4f, 4f, 4f, 10, coil.Mix(MWhite, on * 0.6f), on < 0.05f);
+                    }
+                    glow = 0.5f + ch; glowAt = G(32f, 0f, 2.4f); glowCol = coil;
+                    break;
+                }
+                case WeaponId.BurstSmg:
+                {
+                    GBox(-3f, 0f, 1.4f, 3f, 1.3f, 1.8f, dark);
+                    GBox(4f, 0f, 2f, 5f, 2f, 2.6f, Hx(0x4a5560));
+                    GBox(4f, 0f, -2.5f, 1.4f, 1.1f, 3f, Hx(0x22272e));  // the magazine
+                    float ph = mSpinPhase + t * 0.5f;
+                    GTube(9f, 10f, 0f, 2.2f, 2.6f, 2.6f, 10, dark);
+                    for (int i = 0; i < 3; i++)  // three barrels turning round the axis
+                    {
+                        float a = ph + MathX.Tau * i / 3f;
+                        GTube(9.5f, 19f, Mathf.Cos(a) * 1.4f, 2.2f + Mathf.Sin(a) * 1.4f, 0.7f, 0.7f, 6, MSteel);
+                    }
+                    GTube(17f, 18f, 0f, 2.2f, 2.4f, 2.4f, 10, dark);
+                    break;
+                }
+                case WeaponId.DoubleBarrel:
+                    GBox(-7f, 0f, 1f, 5.5f, 1.4f, 2f, MWood);
+                    GBox(2f, 0f, 1.8f, 3.6f, 2.2f, 2.4f, MSteel.Mix(MDark, 0.6f));
+                    for (int s = -1; s <= 1; s += 2) GTube(5f, 24f, s * 1.3f, 2.4f, 1.3f, 1.3f, 8, Hx(0x2a2f36));
+                    GBox(12f, 0f, 0.6f, 4f, 2f, 1f, MWood);  // the fore-end
+                    GBox(23.4f, 0f, 2.4f, 0.4f, 2.6f, 1.4f, MGold);  // the muzzle band
+                    break;
+            }
+        }
+
+        /// One of the Twin Rifles, at the hand.
+        void S3TwinRifle()
+        {
+            GBox(0f, 0f, -2.4f, 1.3f, 1.1f, 2.4f, Hx(0x1b2026));
+            GBox(-6f, 0f, 1.2f, 4f, 1.1f, 1.6f, MWood);
+            GBox(4f, 0f, 1.6f, 6f, 1.5f, 2f, MDark);
+            GTube(10f, 20f, 0f, 2f, 0.9f, 0.9f, 8, MSteel);
+            GBox(4f, 0f, 4.4f, 3f, 0.9f, 0.9f, Hx(0x7bd0ff), false);  // the scope
+        }
+
+        /// One of the Twin Pistols, at the hand.
+        void S3Pistol()
+        {
+            GBox(0f, 0f, -2.2f, 1.2f, 1f, 2.2f, Hx(0x1b2026));
+            GBox(3.4f, 0f, 1.2f, 4.4f, 1.1f, 1.3f, MDark);
+            GBox(3.6f, 0f, 2.8f, 4.6f, 1f, 0.6f, MSteel);  // the slide
+            GBox(7.6f, 0f, 3.5f, 0.3f, 0.25f, 0.3f, Hx(0xff5a5a), false);  // the laser's lens
+        }
+
+        /// The Mender's Bow held up in the left hand, the string to the right hand, an arrow nocked while drawn.
+        void S3Bow(Player p, Vector3 rh, ref float glow, ref Vector3 glowAt)
+        {
+            const int segs = 5;
+            const float half = 19f;
+            Vector3 top = new Vector3(), bot = new Vector3();
+            for (int s = -1; s <= 1; s += 2)
+            {
+                Vector3 prev = G(0f, 0f, 0f);
+                for (int i = 1; i <= segs; i++)  // each limb curves back to its tip
+                {
+                    float k = (float)i / segs, h = half * k;
+                    Vector3 pt = G(-5.5f * k * k, 0f, s * h);
+                    M3Beam(prev, pt, 1.1f - 0.4f * k, MWood);
+                    prev = pt;
+                }
+                M3Box(prev.x, prev.y, prev.z, 0.8f, 0.8f, 0.8f, MGold);
+                if (s < 0) bot = prev; else top = prev;
+            }
+            GBox(0f, 0f, 0f, 1.2f, 1.2f, 3f, Hx(0x3a2a1c));  // the grip wrap
+            Rgba str = new Rgba(1f, 1f, 1f, 0.9f);
+            M3Beam(top, rh, 0.25f, str);
+            M3Beam(bot, rh, 0.25f, str);
+            if ((rh - gO).magnitude > 6.5f)  // drawn: an arrow on the string
+            {
+                Vector3 tip = G(4f, 0f, 0f);
+                M3Beam(rh, tip, 0.35f, MBone);
+                M3Box(tip.x, tip.y, tip.z, 0.7f, 0.7f, 0.7f, Hx(0x9dffcf), false);
+                glow = 0.7f; glowAt = tip;
+            }
+        }
+    }
+}
