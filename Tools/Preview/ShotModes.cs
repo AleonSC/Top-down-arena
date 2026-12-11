@@ -904,6 +904,11 @@ static partial class Shot {
         foreach (var bx in Environment.GetEnvironmentVariable("CEDBOX").Split(';')) boxes.Add(Array.ConvertAll(bx.Split(','), int.Parse));
       }
       if (Environment.GetEnvironmentVariable("CEDSTAMP") != null) typeof(ArenaApp).GetField("cedStamp", f2).SetValue(app, int.Parse(Environment.GetEnvironmentVariable("CEDSTAMP")));
+      if (Environment.GetEnvironmentVariable("CEDWHOLEROOM") != null)  // a hand-made room opened on the whole-room canvas (CEDWHOLEROOM=<room name>)
+      {
+        var wr = RoomDesigns.All.Find(d => d.Name == Environment.GetEnvironmentVariable("CEDWHOLEROOM"));
+        if (wr != null) typeof(ArenaApp).GetMethod("CedOpenWhole", f2).Invoke(app, new object[] { wr.Shape, wr, 0, 0, 0 });
+      }
       if (Environment.GetEnvironmentVariable("CEDWHOLE") != null)  // a whole room to draw (CEDWHOLE=<shape>[,demo]: RoomWholeUi.cs); demo: walls across the seams, a pit, plates, enemies
       {
         var a = Environment.GetEnvironmentVariable("CEDWHOLE").Split(',');
