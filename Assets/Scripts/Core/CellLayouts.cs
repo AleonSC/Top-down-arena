@@ -311,6 +311,22 @@ namespace Arena
                 Walls = new[] { W(100, 0, 150, 100), W(350, 0, 150, 100), W(0, 100, 100, 150), W(0, 350, 100, 150), W(450, 350, 50, 150), W(375, 450, 75, 50), W(250, 250, 100, 100) },
                 Made = true,
                 Seams = 5 },
+            new CellLayout { Name = "Line of 4 1 A",
+                Walls = new[] { W(150, 100, 350, 50), W(150, 450, 350, 50), W(150, 150, 50, 75), W(150, 375, 50, 75), W(500, 100, 100, 150), W(500, 350, 100, 150) },
+                Made = true,
+                Seams = 8 },
+            new CellLayout { Name = "Line of 4 1 B",
+                Walls = new[] { W(0, 100, 100, 150), W(0, 350, 100, 150), W(500, 100, 100, 150), W(500, 350, 100, 150), W(150, 100, 75, 50), W(375, 100, 75, 50), W(150, 450, 75, 50), W(375, 450, 75, 50), W(250, 250, 100, 100) },
+                Made = true,
+                Seams = 12 },
+            new CellLayout { Name = "Line of 4 1 C",
+                Walls = new[] { W(0, 100, 100, 150), W(0, 350, 100, 150), W(500, 100, 100, 150), W(500, 350, 100, 150), W(150, 100, 75, 50), W(375, 100, 75, 50), W(150, 450, 75, 50), W(375, 450, 75, 50), W(200, 200, 50, 200), W(350, 200, 50, 200) },
+                Made = true,
+                Seams = 12 },
+            new CellLayout { Name = "Line of 4 1 D",
+                Walls = new[] { W(100, 100, 350, 50), W(100, 450, 350, 50), W(400, 150, 50, 75), W(400, 375, 50, 75), W(0, 100, 100, 150), W(0, 350, 100, 150) },
+                Made = true,
+                Seams = 4 },
         };
 
         // The room-like layouts (doorways) and the junction ones, by name: a piece's dead ends, corridors, corners and junctions take
