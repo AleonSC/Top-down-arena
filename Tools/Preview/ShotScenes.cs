@@ -3542,6 +3542,26 @@ static partial class Shot {
         crumbles[3] = fclock - Game.CrumbleShake - 1.2f;  // (crumbled away)
         V2 between = (xg.ExpansionWorld.Pits[0].Pos + xg.ExpansionWorld.Pits[1].Pos) * 0.5f; foreach (var pl in xg.Players.Values) pl.Pos = pl.Disp = between;
       }
+      string roomPiece = Environment.GetEnvironmentVariable("ROOMPIECE");  // ROOMPIECE=<room name>: that hand-made room built as a piece by the core (its first set, as drawn), as the ROOMS tab's TEST does; everyone in its middle
+      if (roomPiece != null) {
+        var rp = RoomDesigns.All.Find(d => d.Name == roomPiece);
+        if (rp != null) {
+          var rpOrients = Expansion.PieceShapeOrients(rp.Shape);
+          int rpOrient = 0;
+          for (int i = 0; i < rpOrients.Count; i++) if (RoomDesigns.FitsOf(rpOrients[i]).Exists(f => !f.Mirror && f.Turn == 0)) { rpOrient = i; break; }
+          var rpFit = RoomDesigns.FitsOf(rpOrients[rpOrient]).Find(f => !f.Mirror && f.Turn == 0);
+          if (rpFit.Cells == null) rpFit = new RoomDesigns.Fit { Shape = rp.Shape, Cells = Expansion.PieceShapeBase(rp.Shape) };
+          var rpPlans = new System.Collections.Generic.Dictionary<long, CellLayouts.CellPlan>();
+          if (rp.Sets) { var rs = rp.SetList[0]; for (int i = 0; i < rpFit.Cells.Length; i++) rpPlans[CellLayouts.CellKey(rpFit.Cells[i][0], rpFit.Cells[i][1])] = new CellLayouts.CellPlan { Layout = Math.Max(0, CellLayouts.IndexOf(rs.Cells[i].Cell)), Rot = Math.Max(0, rs.Cells[i].Rot) }; }
+          else rpPlans = RoomDesigns.Build(rp, rpFit, 0, 0, new DetRandom(17));
+          var rpArr = new CellLayouts.CellPlan[rpOrients[rpOrient].Length];
+          for (int i = 0; i < rpArr.Length; i++) rpPlans.TryGetValue(CellLayouts.CellKey(rpOrients[rpOrient][i][0], rpOrients[rpOrient][i][1]), out rpArr[i]);
+          string rpWhy = xg.DevTestCells(rp.Shape, rpOrient, rpArr);
+          if (rpWhy.Length > 0) Console.Error.WriteLine("ROOMPIECE: " + rpWhy);
+          else foreach (var pl in xg.Players.Values) if (pl != xg.Me) pl.Pos = pl.Disp = xg.Me.Pos + new V2(60f, 0f);
+          if (xg.Me != null) xg.Me.Disp = xg.Me.Pos;
+        }
+      }
       string setCell = Environment.GetEnvironmentVariable("SETCELL");  // SETCELL=1: a one-cell Combat room of Four Pillars with set traps (spike plates, slow lanes, a turret, a sweeping and a spinning laser), pits, a set Gadget chest and set enemies (SETAT=<s>: the trap clock) (Cell Editor, CellLayout.SetTraps); everyone 150 px left of its middle
       if (setCell != null) {
         var lay = CellGen.Empty("Set cell");
