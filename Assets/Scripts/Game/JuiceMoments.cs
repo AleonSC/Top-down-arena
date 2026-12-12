@@ -18,12 +18,13 @@ namespace Arena
     public partial class ArenaApp
     {
         // --- Kills seen this frame (filled by UpdateJuice) ----------------------------------------------------------------
-        struct KillSeen { public V2 Pos; public float R; public bool Boss; }
+        struct KillSeen { public V2 Pos; public float R; public bool Boss, Mid; }  // Mid: past a grunt's size (R 16 or 120 health)
         readonly List<KillSeen> frameKills = new List<KillSeen>();
         readonly List<V2> myShotEnds = new List<V2>();
 
         // --- Multikill ---------------------------------------------------------------------------------------------------
         public const float ChainGap = 0.6f, CallLife = 1.35f;
+        const float KillNudgePx = 1.5f;  // the view's lean along the killing line, a kill
         int chainN, callN;
         float chainLast = -99f, callT = -1f;
         V2 callAt;
@@ -87,7 +88,8 @@ namespace Arena
         {
             var me = game.Me;
             int mine = 0;
-            V2 at = default(V2);
+            bool mid = false;
+            V2 at = default(V2), nudge = default(V2);
             foreach (var k in frameKills)
             {
                 lastKillAt = k.Pos;
@@ -100,7 +102,9 @@ namespace Arena
                 if (!yours)
                     continue;
                 mine++;
+                mid |= k.Mid;
                 at = k.Pos;
+                nudge += (k.Pos - me.Disp).Normalized();
             }
             frameKills.Clear();
             myShotEnds.Clear();
@@ -111,8 +115,12 @@ namespace Arena
                 if (mine >= 3)
                     Hold(0.03f + 0.01f * Mathf.Min(5, mine - 3), 0.3f);
                 else
-                    Hold(mine == 2 ? 0.024f : 0.012f, 0.18f);
+                    Hold(mine == 2 || mid ? 0.033f : 0.012f, 0.18f);  // a grunt holds one frame, anything bigger two
                 Shake(Mathf.Min(0.12f, 0.025f * mine));
+                // The kill pop's nudge: the view leans a little along the killing line (KillNudgePx a kill, at most 2).
+                float nl = nudge.Length;
+                if (nl > 1e-3f)
+                    TankGunPan(nudge / nl, KillNudgePx * Mathf.Min(2, mine), 0f);
 
                 if (juiceClock - chainLast > ChainGap)
                     chainN = 0;

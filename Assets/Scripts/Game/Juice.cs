@@ -9,7 +9,7 @@ namespace Arena
     /// network or touches the simulation. Each frame UpdateJuice compares what's on screen with the frame before (enemies'
     /// health, enemies and bullets that are gone, new effects, your own health and level) and starts effects from that:
     ///   glow        a second, additive pass: halos on bullets, blasts, sparks, bosses (DrawGlowPass)
-    ///   shake       a trauma value big events add to; the world is drawn offset by trauma² (Px)
+    ///   shake       a trauma value big events add to; the world is drawn offset by trauma × ShakeLowPx/ShakeFullPx
     ///   hit-pause   the picture holds for a few frames on big kills and hits (the last frame's triangles are replayed)
     ///   deaths      enemies break into shards of their own shape, with a flash ring and a scorch mark
     ///   flash       hit enemies flash white a little longer and bulge (DrawEnemy reads JuiceScale / JuiceFlash)
@@ -140,7 +140,7 @@ namespace Arena
             return heat;
         }
 
-        const byte PSpark = 0, PShard = 1, PRing = 2, PFlash = 3, PDust = 4, PFade = 5, PSplash = 6, PTumble = 7;  // 8-10: GunBowLooks.cs, 20-25: BowFocusLook.cs
+        const byte PSpark = 0, PShard = 1, PRing = 2, PFlash = 3, PDust = 4, PFade = 5, PSplash = 6, PTumble = 7, PKillPop = 26;  // 8-25: the weapon looks (GunBowLooks.cs, OrbLook.cs, BowFocusLook.cs, ...)
 
         struct Decal { public V2 Pos; public float R, Age; }
         struct Ripple { public V2 Pos; public float T, Power, Life; public Rgba Col; }  // Life 0: RippleLife; a dash's burst is shorter and lights the grid in Col (FloorGridLook.cs)
@@ -175,7 +175,7 @@ namespace Arena
         bool introHidHud;
         float shakeX, shakeY;  // added to every world vertex (Px) while the world is drawn
 
-        public const float ScorchLife = 45f, RippleLife = 1.2f, NumberLife = 0.75f, IntroTime = 3.2f;
+        public const float KillPopLife = 0.08f, ScorchLife = 45f, RippleLife = 1.2f, NumberLife = 0.75f, IntroTime = 3.2f;
 
         void ClearJuice()
         {
@@ -354,6 +354,9 @@ namespace Arena
         }
 
         const float ShakeRate = 11f;  // the shake's random offsets per second (its fine layer: 2.3x that)
+        /// The shake at full trauma, in world px, on Low (the default) and Full. Linear in trauma, so a kill's small kick
+        /// still shows (a trauma² curve left everything under 0.3 below a pixel).
+        const float ShakeLowPx = 16f, ShakeFullPx = 35f;
 
         /// Smooth noise in -1..1 along `x`: a random value at each whole step, eased into the next (smoothstep). `seed`
         /// picks one of several independent tracks (x and y, the slow and fine layers).
@@ -759,7 +762,7 @@ namespace Arena
                 if (!s.Spawning && !s.Portal)  // (a portal shutting is no kill: no shatter, shake or hit-stop)
                 {
                     Shatter(s, s.Boss && !bossLeft);
-                    frameKills.Add(new KillSeen { Pos = s.Pos, R = s.R, Boss = s.Boss });  // whose it was: KillMoments (JuiceMoments.cs)
+                    frameKills.Add(new KillSeen { Pos = s.Pos, R = s.R, Boss = s.Boss, Mid = s.R >= 16f || s.Max >= 120f });  // whose it was: KillMoments (JuiceMoments.cs)
                 }
                 enemyPool.Push(s);
             }
@@ -1102,7 +1105,11 @@ namespace Arena
                 AddPart(new Part { Kind = PShard, Pos = s.Pos, Vel = V2.FromAngle(mid) * sp, A0 = a0 - mid, A1 = a1 - mid, Size = s.R, Rot = mid, Spin = Rnd(-8f, 8f), Life = 0.7f, Max = 0.7f, Col = s.Col });
             }
             if (!fxReduced)
+            {
                 Ring(s.Pos, s.R * 3.2f, 0.22f, Rgba.White, PFlash);
+                // The kill pop: its own shape in white for a few frames, swelling a little as it fades (A0: its sides).
+                AddPart(new Part { Kind = PKillPop, Pos = s.Pos, Size = s.R, Rot = s.Rot, A0 = sides, Life = KillPopLife, Max = KillPopLife });
+            }
             Sparks(s.Pos, s.Col, bossDeath ? 90 : 14, bossDeath ? 520f : 320f, bossDeath ? 1.1f : 0.5f, bossDeath ? 3.2f : 2.4f);
             Scorch(s.Pos, s.R * 3.4f);
             if (bossDeath || s.R >= 25f)
@@ -1162,7 +1169,7 @@ namespace Arena
             {
                 // Smooth noise, not a buzz: the picture drifts between random offsets eased into each other (ShakeNoise),
                 // a slow sway plus a finer, quicker layer, so a big hit rolls the camera and a small one just nudges it.
-                float k = trauma * trauma * (fxShake == 1 ? 0.45f : 1f) * 12f * drawScale, s = Time.unscaledTime;
+                float k = trauma * (fxShake == 1 ? ShakeLowPx : ShakeFullPx) * drawScale, s = Time.unscaledTime;
                 shakeX = k * (0.75f * ShakeNoise(s * ShakeRate, 0) + 0.25f * ShakeNoise(s * ShakeRate * 2.3f, 2));
                 shakeY = k * (0.75f * ShakeNoise(s * ShakeRate, 1) + 0.25f * ShakeNoise(s * ShakeRate * 2.3f, 3));
             }
@@ -1230,6 +1237,15 @@ namespace Arena
                     case PFlash:
                         Arc(p.Pos, p.Size * (0.3f + 0.7f * (1f - f)), 6f * f + 1f, Rgba.White.WithAlpha(0.9f * f), 28);
                         break;
+                    case PKillPop:  // a kill's white silhouette (Shatter)
+                    {
+                        int n = (int)p.A0;
+                        float r = p.Size * (1.25f - 0.25f * f);
+                        SetColor(Rgba.White.WithAlpha(0.95f * f));
+                        for (int k = 0; k < n; k++)
+                            Tri(p.Pos, p.Pos + V2.FromAngle(p.Rot + MathX.Tau * k / n) * r, p.Pos + V2.FromAngle(p.Rot + MathX.Tau * (k + 1) / n) * r);
+                        break;
+                    }
                     case PDust:  // a soft puff that swells as it fades
                         Circle(p.Pos, p.Size * (1.8f - 0.8f * f), p.Col.WithAlpha(0.35f * f), 8);
                         break;
