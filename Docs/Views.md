@@ -3,7 +3,7 @@
 Status: **step 5 first pass built** (Nov 30): the seam (`Game/Views/ViewMode.cs`), the projection, first person and the 3D
 view in their folders, `Tools/Views/hooks.sh`, the 3D view's polish, the first real models (the Engineer; every class as a
 figure), and first person's first playability fixes; the Soldier as a full 3D model with its twelve guns (Dec 9, `Models/Soldier3D.cs`,
-the sample for every class and weapon); the Holo player model for every class behind Settings → Gameplay → Holo models, a test (Dec 9, `Models/Holo3D.cs`, picked from the digital mockups in `Tools/Preview/ShotDigitalMock.cs`). Next: the rest of step 5's audit, the other classes' models kit by kit, more models (enemies, bosses: the owner picks), step 6.
+the sample for every class and weapon); the Holo player model for every class behind Settings → Gameplay → Holo models, a test (Dec 9, `Models/Holo3D.cs`, picked from the digital mockups in `Tools/Preview/ShotDigitalMock.cs`). Dec 12 audit fixes built (see step 5). Next: enemy and boss models (the owner picked both, from preview sheets), the other classes' models, step 6.
 ## Goal
 
 - Play the **whole game** in three views and switch between them at any time, to decide which one to keep:
@@ -95,6 +95,13 @@ Assets/Resources/Views/<View>/   any textures/materials a view needs (none yet)
    at your feet, 53% at the bottom edge): the fill zoom dropped (Top-down's width again), a long near-isometric lens (34° → 12°:
    the bottom edge 89% of the middle's width), and the camera leans toward your aim (35% of the way, at most a third of the screen).
    **Map turrets** (the owner's pick of the three turrets): free-standing and wall turrets as models (`Models/TurretModels.cs`).
+   **3D audit (Dec 12)**, the owner's picks: a hidden enemy shows through a wall as its own drawing tinted red (`PvDrawGhost`;
+   it was one red capsule each, ~20 alike in a crowd); the pointer on a wall's face or lid aims at that wall (`TdPointerOnWall`:
+   the floor behind the face was up to 86 units off at 50°, past Mending Web's 44 snap), the build cursor and Cell Editor take
+   the floor under it (`MouseFloor`, not the enemy under it); the wall cut round the see-through hole only splits triangles
+   that reach it (`PvNearHole`: the busiest frames 103k → 75k vertices, pixel-identical); crates over the HUD fade to 6%
+   (was 20%). The 36 KB/frame of garbage first measured was the lists growing once, not every frame (~900 B, as Top-down).
+   Next (picked): enemy and boss models, from preview sheets.
 6. **First person as a mechanic**: the owner picks abilities or ults that call `RequestView(FirstPerson, s)`, with a
    short camera swoop in and out.
 

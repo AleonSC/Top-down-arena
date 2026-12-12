@@ -265,7 +265,7 @@ namespace Arena
                 }
                 else if (ev.button == 0 && cedRemoving)
                 {
-                    if (game.CellEdRemoveAt(MouseArena()) && game.CellEdEntries.Count == 0)
+                    if (game.CellEdRemoveAt(MouseFloor()) && game.CellEdEntries.Count == 0)
                         cedRemoving = false;
                 }
                 ev.Use();
@@ -426,7 +426,7 @@ namespace Arena
         /// Where the room being placed would go: centred on the lattice cell under the mouse.
         void CedGhostAt(out int x, out int y)
         {
-            CellShowcase.LatticeAt(MouseArena(), out int cx, out int cy);
+            CellShowcase.LatticeAt(MouseFloor(), out int cx, out int cy);
             var cat = CellEdPagePlan();
             var e = cedPlacing >= 0 && cedPlacing < cat.Count ? cat[cedPlacing] : null;
             x = cx - (e == null ? 0 : (e.W - 1) / 2);
@@ -456,7 +456,7 @@ namespace Arena
             }
             else if (cedRemoving)
             {
-                int i = CellShowcase.CellAt(game.CellEdEntries, MouseArena());
+                int i = CellShowcase.CellAt(game.CellEdEntries, MouseFloor());
                 if (i < 0)
                     return;
                 var e = game.CellEdEntries[i];
