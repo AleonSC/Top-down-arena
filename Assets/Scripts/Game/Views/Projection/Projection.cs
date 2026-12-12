@@ -40,6 +40,7 @@ namespace Arena
         // The run being drawn: its fade toward the bottom (its least, 1: none) and how much the hole round you opens in it
         // (0: none), both worked out per corner in PvOut so the fades run smoothly across a wall.
         float pvRunLow = 1f, pvRunHole;
+        bool pvModelNow;  // a model's solids are being collected (PvModelBegin .. PvModelEnd)
         bool pvPropNow;  // what's collected now is a prop (PvProp .. PvFloor): it fades over the HUD like the near walls
         // X-ray (3D): walls and props between the camera and you turn see-through round you, and a body a wall hides is
         // drawn over it as an outline (PvMarkBody from PvStandPlayer/PvStandEnemy, checked and drawn in PvFlush).
@@ -68,7 +69,7 @@ namespace Arena
         bool pvBad;  // a corner of the triangle being drawn lies far from its card (a body's copy across a wrap): dropped
 
         // The collected frame: three corners (camera space) and colours per triangle, and runs of triangles by group.
-        struct PvRun { public int Group, Seq, From, To; public float Depth, Clear; public bool Card, Wall, Prop; }  // Clear: the depth a card shows fully at
+        struct PvRun { public int Group, Seq, From, To; public float Depth, Clear; public bool Card, Wall, Prop, Model; }  // Model: a model's solids (PvModelBegin .. PvModelEnd)  // Clear: the depth a card shows fully at
         readonly List<Vector3> pvV = new List<Vector3>(4096);
         readonly List<Color> pvC = new List<Color>(4096);
         readonly List<bool> pvGlowOf = new List<bool>(2048);
@@ -240,6 +241,7 @@ namespace Arena
             if (pvMode == 2)
                 return false;
             pvMode = 0;
+            pvModelNow = true;
             PvGroupAt((at.X - pvCam.x) * pvFwd.x + (at.Y - pvCam.y) * pvFwd.y);
             return true;
         }
@@ -256,6 +258,7 @@ namespace Arena
         void PvModelEnd()
         {
             pvMode = pvKeepMode; pvAnchor = pvKeepAnchor; pvLift = pvKeepLift; pvBend = pvKeepBend; pvReach2 = pvKeepReach2;
+            pvModelNow = false;
             pvGroup++;
             pvDepth = pvKeepDepth;
             pvClear = pvKeepClear;
@@ -415,6 +418,7 @@ namespace Arena
                 return;
             pvMode = 0;
             pvPropNow = false;
+            pvEnemyLid = false;
             PvGroupAt(float.MaxValue);
         }
 
@@ -497,7 +501,7 @@ namespace Arena
                 pvRuns[n - 1] = run;
             }
             else
-                pvRuns.Add(new PvRun { Group = pvGroup, Seq = n, From = tri, To = tri + 1, Depth = pvDepth, Clear = pvClear, Card = pvMode == 1 || pvMode == 4, Wall = pvWallNow, Prop = pvPropNow || pvMode == 3 });
+                pvRuns.Add(new PvRun { Group = pvGroup, Seq = n, From = tri, To = tri + 1, Depth = pvDepth, Clear = pvClear, Card = pvMode == 1 || pvMode == 4, Wall = pvWallNow, Prop = pvPropNow || (pvMode == 3 && !pvEnemyLid), Model = pvModelNow });
         }
 
         // --- Walls -------------------------------------------------------------------------------------------------------
@@ -1156,7 +1160,7 @@ namespace Arena
                 any |= b.On && b.Hid && b.Ghost;
             if (any)
                 foreach (var run in pvRuns)
-                    if (run.Card)
+                    if (run.Card || run.Model)
                         foreach (var b in pvBodies)
                             if (b.On && b.Hid && b.Ghost && run.Group >= b.Group && run.Group < b.GroupEnd)
                             {

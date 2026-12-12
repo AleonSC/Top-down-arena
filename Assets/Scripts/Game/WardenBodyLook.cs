@@ -270,7 +270,9 @@ namespace Arena
             V2 L = WdAt(hl.x, hl.y), R = WdAt(hr.x, hr.y);
 
             WardenFloorFx(e, pos, r, t);
-
+            bool model = PvWardenModel(e, crouch, flare, t);  // a camera view: his body as a model, the arms on it (Views/Models/WardenModel.cs)
+            if (!model)
+            {
             // The greatcoat's tails, flaring as he dashes, spins and charges.
             float tx = -24f - flare * 14f - crouch * 3f, wx = -15f - flare * 8f, wy = 18f + flare * 9f;
             V2[] tail = { WdAt(-4f, -16f), WdAt(wx, -wy), WdAt(tx, -6f), WdAt(tx, 6f), WdAt(wx, wy), WdAt(-4f, 16f) };
@@ -292,6 +294,7 @@ namespace Arena
                 V2 ep = WdAt(-1f, sy * 22f * sh);
                 Quad(ep - wdF * (5f * wdU) - wdS * (3f * wdU), ep + wdF * (5f * wdU) - wdS * (3f * wdU), ep + wdF * (5f * wdU) + wdS * (3f * wdU), ep - wdF * (5f * wdU) + wdS * (3f * wdU), Wd(WdGold));
                 Line(ep - wdF * (5f * wdU), ep + wdF * (5f * wdU), 1f, new Rgba(0f, 0f, 0f, 0.35f));
+            }
             }
             bool held = pose == WdPose.Keys;  // the ring in his hand (a phase change), else on his belt
             V2 keys = held ? L + wdF * (6f * wdU) : WdAt(-10f, 15f * sh);
@@ -370,6 +373,8 @@ namespace Arena
             }
 
             // The cap: its peak out front, the crimson band, the gold badge.
+            if (model)
+                return;
             float hx = 3f + crouch * 3f;
             V2 head = WdAt(hx, 0f);
             HalfDisc(head + wdF * wdU, 15.5f * wdU + OffInk, fa, GuardInk);
