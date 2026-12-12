@@ -70,7 +70,7 @@ namespace Arena
             singlesSinceSquad++;
         }
 
-        /// Everything the wave still has to throw at the party: queued singles and squad members, living foes, risers (Zombies.cs) and the enemies still inside open portals.
-        int PendingEnemies() => QueuedUnits() + Foes() + risers.Count + PortalCargoCount();
+        /// Everything the wave still has to throw at the party: queued singles and squad members, living foes, risers (Zombies.cs) the enemies still inside open portals and behind opening gates.
+        int PendingEnemies() => QueuedUnits() + Foes() + risers.Count + PortalCargoCount() + SpawnGateCount;
     }
 }

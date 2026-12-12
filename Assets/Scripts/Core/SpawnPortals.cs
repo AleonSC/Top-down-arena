@@ -80,6 +80,7 @@ namespace Arena
         {
             portalCargo.Clear();
             portalSquad.Clear();
+            ResetSpawnGates();  // SpawnGates.cs
             portalsThisWave = 0;
             lastBurstAt = -SpawnPortals.Quiet;  // (the first burst opens as the wave starts)
             if (PortalsOn)
@@ -104,26 +105,7 @@ namespace Arena
                 SpawnNextSingle();
                 return;
             }
-            int open = PortalsOpen();
-            if (open >= (TimedWaves.InSurge(x) ? SpawnPortals.SurgeOpenMax : SpawnPortals.OpenMax))
-                return;
-            int size = Math.Min(Math.Min(nextBurst, room), spawnQueue.Count);
-            bool quiet = open == 0 && timedClock - lastBurstAt >= SpawnPortals.Quiet;
-            if (debt < size && x < 1f && !quiet)
-                return;  // wait until a whole burst is due
-            if (quiet && portalsThisWave > 0)
-                size = Math.Min(size, Math.Max(debt, 2));
-            var cargo = new List<EnemyType>();
-            while (cargo.Count < size && spawnQueue.Count > 0 && !Defs.Get(spawnQueue[0]).IsBoss)
-            {
-                cargo.Add(spawnQueue[0]);
-                spawnQueue.RemoveAt(0);
-            }
-            singlesSinceSquad += cargo.Count;
-            bool flank = Wave >= SpawnPortals.FlankFrom && portalsThisWave > 0 && rng.Next(SpawnPortals.FlankOdds) == 0;
-            OpenPortal(cargo, flank);
-            lastBurstAt = timedClock;
-            nextBurst = RollBurst();
+            SpawnNextThroughGate(x);  // one at a time, each through its own gate at a scattered spot (SpawnGates.cs)
         }
 
         /// Host: a portal with this cargo. Also the preview's and tests' way in.
@@ -365,6 +347,7 @@ namespace Arena
                         break;
                 }
             }
+            TickSpawnGates(dt);  // single enemies' gates (SpawnGates.cs)
             if (portalCargo.Count > list.Count)  // a portal taken out some other way: its cargo goes with it
             {
                 var gone = new List<int>();

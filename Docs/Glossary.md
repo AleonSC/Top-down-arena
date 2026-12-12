@@ -115,6 +115,7 @@ Abilities are named by slot, not by key (keys are rebindable; the old defaults w
 | **floor** | only the ground surface (patches, coins on the floor) | |
 | **map** | only the Paths and relic node map | `MapNode`, `NodeKind` |
 | **Data Gate** | the challenge's gate on the ground: locked through its wave, open in the break (never "portal", which is a spawn portal) | `Challenges.cs`, `RoomPhase` |
+| **spawn gate** | the small violet gate a timed wave's single enemy comes in through, one at a time, scattered; can't be shot (never "portal": a spawn portal is the shootable one squads use) | `SpawnGates.cs`, `FxKind.SpawnGate` |
 | **pocket arena** | the copy of the arena, far off the map, where a Data Gate's challenge is fought | `Challenges.PocketMin`, `Game.InPocket` |
 
 ## Building on the grid

@@ -132,7 +132,7 @@ namespace Arena
             if (PortalsOn)
             {
                 portalSurge = TimedWaves.InSurge(x);  // portals look busier in a surge (TickPortals)
-                TickPortalSpawn(due - spawned, cap - Foes() - PortalCargoCount(), x);  // in bursts, through portals (SpawnPortals.cs)
+                TickPortalSpawn(due - spawned, cap - Foes() - PortalCargoCount() - SpawnGateCount, x);  // one at a time through scattered gates; squads through portals (SpawnPortals.cs, SpawnGates.cs)
                 return;
             }
             catchUpT -= dt;
