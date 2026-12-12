@@ -101,7 +101,9 @@ Assets/Resources/Views/<View>/   any textures/materials a view needs (none yet)
    the floor under it (`MouseFloor`, not the enemy under it); the wall cut round the see-through hole only splits triangles
    that reach it (`PvNearHole`: the busiest frames 103k → 75k vertices, pixel-identical); crates over the HUD fade to 6%
    (was 20%). The 36 KB/frame of garbage first measured was the lists growing once, not every frame (~900 B, as Top-down).
-   Next (picked): enemy and boss models, from preview sheets.
+   **Models (Dec 12)**: the Warden as a model (`Models/WardenModel.cs`: the owner's first boss; arms and held things are the
+   pose's own at chest height); the basic enemies' model styles built for the pick (`Models/EnemyModels.cs`: Prism, Gem,
+   Sentry; off until picked, artifact "3D Enemy Model Styles"). Next: the picked enemy style on, then the next boss.
 6. **First person as a mechanic**: the owner picks abilities or ults that call `RequestView(FirstPerson, s)`, with a
    short camera swoop in and out.
 
