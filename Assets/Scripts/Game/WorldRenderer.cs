@@ -413,7 +413,7 @@ namespace Arena
                         continue;
                     PvStandEnemy(e);  // (a camera view: stood up, shown through walls in 3D, Views/Projection)
                     DrawEnemy(e, t);
-                    PvFloor();
+                    PvEnemyDone();
                 }
             segTol = SegTol;
             DrawDormantMarks(t);  // sleeping groups in unseen rooms: drifting z's (RoomFogLook.cs)

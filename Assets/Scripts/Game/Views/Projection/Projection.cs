@@ -35,7 +35,7 @@ namespace Arena
         float pvShakeX, pvShakeY;  // the screen shake in a view seen from outside (3D), in pixels
         float pvFadeY;  // 3D: walls and props fade toward the bottom of the screen (over the HUD), full from this many pixels up; 0: none
         bool pvWallNow;  // what's collected now is a wall or its lid
-        const float PvWallFadeMin = 0.4f, PvPropFadeMin = 0.2f;  // at the screen's bottom edge (props: their neon edges stay bright, so further)
+        const float PvWallFadeMin = 0.4f, PvPropFadeMin = 0.06f;  // at the screen's bottom edge (props: their neon edges stay bright over the HUD, so nearly gone)
         const float PvFadeLow = 0.06f;  // (of the fade's height: already at its least this far up)
         // The run being drawn: its fade toward the bottom (its least, 1: none) and how much the hole round you opens in it
         // (0: none), both worked out per corner in PvOut so the fades run smoothly across a wall.
@@ -46,11 +46,13 @@ namespace Arena
         bool pvXray;
         const float PvSeeThrough = 0.22f, PvXrayPad = 10f;
         const float PvHoleIn = 1.7f, PvHoleSoft = 3.5f, PvHoleDepth = 40f;  // the hole round you: clear to this many body widths, soft over this many more; opening over this much depth in front of you
+        const float PvGhostTint = 0.6f, PvGhostA = 0.6f;  // a hidden enemy's drawing over the wall: this much toward red, at this much of its alpha (PvDrawGhost)
+        const float PvSplitMinPx = 12f;  // a wall triangle round the hole smaller than this on the screen isn't cut finer (PvNearHole)
         const float PvOutlineMinW = 8f;  // a hidden body's outline: at least this many pixels across (a far zoom)
         int pvMe = -1;  // your body in pvBodies (-1: not marked)
         float pvHoleR0, pvHoleR1;  // the hole's clear and soft radii, in pixels
         float pvBodyDeepest;  // the furthest marked body on the screen (PvFlush): a run behind it hides none
-        struct PvBody { public V2 At; public float R, Depth, X0, Y0, X1, Y1, Cx, Yb, Yt, W; public Color Col; public bool Me, Hid, On; }
+        struct PvBody { public V2 At; public float R, Depth, X0, Y0, X1, Y1, Cx, Yb, Yt, W; public Color Col; public bool Me, Hid, On, Ghost; public int Group, GroupEnd; }  // Ghost: drawn as its own drawing tinted, not a capsule (an enemy)
         readonly List<PvBody> pvBodies = new List<PvBody>(128);
 
         // The camera of the frame being drawn (arena x, y; z up).
@@ -289,15 +291,31 @@ namespace Arena
             if (!pvProject)
                 return;
             PvStand(e.Disp, e.Def.Radius);
-            PvMarkBody(e.Disp, e.Def.Radius, CrtStyle.HudDanger, false);
+            PvMarkBody(e.Disp, e.Def.Radius, CrtStyle.HudDanger, false, true);
+        }
+
+        /// An enemy is drawn (after PvStandEnemy and its look): back on the floor, and the x-ray knows which of the drawing's
+        /// groups were its (its look may start more: an upright sprite, a model).
+        void PvEnemyDone()
+        {
+            if (!pvProject)
+                return;
+            int n = pvBodies.Count;
+            if (pvXray && n > 0 && pvBodies[n - 1].Ghost && pvBodies[n - 1].GroupEnd == int.MaxValue)
+            {
+                var b = pvBodies[n - 1];
+                b.GroupEnd = pvGroup + 1;
+                pvBodies[n - 1] = b;
+            }
+            PvFloor();
         }
 
         /// A body (radius r) the x-ray looks out for: walls in front of you fade, a hidden body is outlined (3D only).
-        void PvMarkBody(V2 at, float r, Color col, bool me)
+        void PvMarkBody(V2 at, float r, Color col, bool me, bool ghost = false)
         {
             if (!pvXray)
                 return;
-            pvBodies.Add(new PvBody { At = at, R = r, Col = col, Me = me, Depth = (at.X - pvCam.x) * pvFwd.x + (at.Y - pvCam.y) * pvFwd.y });
+            pvBodies.Add(new PvBody { At = at, R = r, Col = col, Me = me, Ghost = ghost, Group = pvGroup, GroupEnd = int.MaxValue, Depth = (at.X - pvCam.x) * pvFwd.x + (at.Y - pvCam.y) * pvFwd.y });
         }
 
         /// Your own body's floor drawing (auras, rings) with the eye in your body: left out, it would fill the screen from your feet.
@@ -938,7 +956,7 @@ namespace Arena
         /// A triangle cut in four, `levels` times (a wall round the hole: its corners are where the fade is worked out).
         void PvSplit(Vector3 a, Vector3 b, Vector3 c, Color ca, Color cb, Color cc, bool glow, int levels)
         {
-            if (levels <= 0)
+            if (levels <= 0 || !PvNearHole(a, b, c))
             {
                 PvEmit(a, b, c, ca, cb, cc, glow);
                 return;
@@ -950,6 +968,25 @@ namespace Arena
             PvSplit(ab, b, bc, cab, cb, cbc, glow, levels);
             PvSplit(ca2, bc, c, cca, cbc, cc, glow, levels);
             PvSplit(ab, bc, ca2, cab, cbc, cca, glow, levels);
+        }
+
+        /// Whether a triangle (camera space) reaches the hole round you on the screen, so cutting it changes its fade: one wholly
+        /// outside the hole's soft edge fades the same at every point, and one smaller than PvSplitMinPx is fine whole. (A wall
+        /// run behind the hole used to be cut into 16 everywhere: ~20k of the 3D view's vertices.)
+        bool PvNearHole(Vector3 a, Vector3 b, Vector3 c)
+        {
+            if (pvMe < 0 || a.z < PvNear || b.z < PvNear || c.z < PvNear)
+                return true;  // (near-plane cuts: keep the old split)
+            float ax = pvCx + a.x / a.z * pvFocal, ay = pvCy + a.y / a.z * pvFocal;
+            float bx = pvCx + b.x / b.z * pvFocal, by = pvCy + b.y / b.z * pvFocal;
+            float cx = pvCx + c.x / c.z * pvFocal, cy = pvCy + c.y / c.z * pvFocal;
+            float x0 = Mathf.Min(ax, Mathf.Min(bx, cx)), x1 = Mathf.Max(ax, Mathf.Max(bx, cx));
+            float y0 = Mathf.Min(ay, Mathf.Min(by, cy)), y1 = Mathf.Max(ay, Mathf.Max(by, cy));
+            if (x1 - x0 < PvSplitMinPx && y1 - y0 < PvSplitMinPx)
+                return false;
+            var me = pvBodies[pvMe];
+            float r = pvHoleR1;
+            return x1 >= me.Cx - r && x0 <= me.Cx + r && y1 >= Mathf.Min(me.Yb, me.Yt) - r && y0 <= Mathf.Max(me.Yb, me.Yt) + r;
         }
 
         /// One collected triangle: cut at the near plane, then onto the screen as a fan.
@@ -1108,13 +1145,27 @@ namespace Arena
             return hole;
         }
 
-        /// The bodies a wall hides, over everything: an outline of the body (a capsule in its colour) with a faint fill.
+        /// The bodies a wall hides, over everything: an enemy as its own drawing tinted red (PvDrawGhost), so a crowd behind
+        /// a wall reads as who's there (it was a red capsule each); a player as an outline (a capsule in its colour) with a
+        /// faint fill.
         void PvDrawHidden()
         {
             const int n = 10;  // points per round end
+            bool any = false;
+            foreach (var b in pvBodies)
+                any |= b.On && b.Hid && b.Ghost;
+            if (any)
+                foreach (var run in pvRuns)
+                    if (run.Card)
+                        foreach (var b in pvBodies)
+                            if (b.On && b.Hid && b.Ghost && run.Group >= b.Group && run.Group < b.GroupEnd)
+                            {
+                                PvDrawGhost(run, b.Col);
+                                break;
+                            }
             foreach (var b in pvBodies)
             {
-                if (!b.On || !b.Hid)
+                if (!b.On || !b.Hid || b.Ghost)
                     continue;
                 float w = Mathf.Max(PvOutlineMinW * 0.5f, b.W * 0.85f), top = Mathf.Max(b.Yt, b.Yb + 2.6f * w), cx = b.Cx + pvShakeX, yb = b.Yb + pvShakeY, yt = top + pvShakeY;
                 float a = b.Me ? 0.9f : 0.8f;
@@ -1129,6 +1180,29 @@ namespace Arena
                     PvScreenTri(mid, q0, q1, fill);
                     PvScreenTri(q0, p0, p1, line);
                     PvScreenTri(q0, p1, q1, line);
+                }
+            }
+        }
+
+        /// A hidden enemy's card again over the wall: each triangle of its drawing (not its glow) in its own shade pulled toward
+        /// `tint`, at PvGhostA of its alpha, so its shape and parts read through the wall.
+        void PvDrawGhost(PvRun run, Color tint)
+        {
+            for (int i = run.From; i < run.To; i++)
+            {
+                if (pvGlowOf[i])
+                    continue;
+                int k = i * 3;
+                Vector3 a = pvV[k], b = pvV[k + 1], c = pvV[k + 2];
+                if (a.z < PvNear || b.z < PvNear || c.z < PvNear)
+                    continue;
+                for (int j = 0; j < 3; j++)
+                {
+                    var v = pvV[k + j];
+                    var col = pvC[k + j];
+                    Gl.Color(new Color(col.r + (tint.r - col.r) * PvGhostTint, col.g + (tint.g - col.g) * PvGhostTint,
+                        col.b + (tint.b - col.b) * PvGhostTint, col.a * PvGhostA));
+                    Gl.Vertex(new Vector3(pvCx + v.x / v.z * pvFocal + pvShakeX, pvCy + v.y / v.z * pvFocal + pvShakeY, 0f));
                 }
             }
         }

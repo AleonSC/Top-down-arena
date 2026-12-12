@@ -96,7 +96,7 @@ namespace Arena
                 what = CellLayouts.All.Length > 0 ? CellLayouts.All[Mathf.Clamp(cedIndex, 0, CellLayouts.All.Length - 1)].Name : "";
             else if (cellEditorOpen)
                 what = cedTab == 0 ? (CellLayouts.All.Length > 0 ? CellLayouts.All[Mathf.Clamp(cedIndex, 0, CellLayouts.All.Length - 1)].Name : "") : cedTab == 1 ? "Rooms" : "Arenas";
-            game.SetBuildCursor(MouseArena(), state, what);
+            game.SetBuildCursor(MouseFloor(), state, what);
             cedBuildApplyT -= Time.unscaledDeltaTime;
             if (cedBuildApplyT > 0f || Input.GetMouseButton(0))  // (not mid-drag: the drag lands as one edit)
                 return;
@@ -675,7 +675,7 @@ namespace Arena
                 ev.Use();
                 return true;
             }
-            var at = MouseArena();
+            var at = MouseFloor();
             if (OnPad(at))
                 CedPadOpen();
             else if (!CedEditAt(at))

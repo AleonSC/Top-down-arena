@@ -116,7 +116,68 @@ namespace Arena
             }
             if (best != null)
                 at = best.Disp;
+            else if (TdPointerOnWall(MouseScreen, out V2 onWall))
+                at = onWall;
             return true;
+        }
+
+        /// The floor point under the pointer, never an enemy or a wall (the build cursor, the Cell Editor, dev tools: they
+        /// place on the lattice). Top-down and first person: MouseArena.
+        V2 MouseFloor()
+        {
+            if (viewNow == ViewMode.ThreeD && PvScreenToFloor(MouseScreen, 0f, out V2 at))
+                return at;
+            return MouseArena();
+        }
+
+        /// The pointer on a wall's face or lid (a solid one, behind you: the walls in front of you are see-through): the
+        /// point of the wall it's on, at the floor. Without it, the floor behind the wall's face (up to PvWallH x tan(tilt):
+        /// 86 units at 50°), so a click on a wall missed it (Mending Web's anchors snap within 44).
+        bool TdPointerOnWall(V2 px, out V2 at)
+        {
+            at = default(V2);
+            if (!pvCamReady || pvBoxes.Count == 0)
+                return false;
+            float a = (px.X - pvCx) / pvFocal, b = (px.Y - pvCy) / pvFocal;
+            Vector3 d = pvRight * a + pvUp * b + pvFwd;
+            if (d.z > -1e-4f)
+                return false;
+            float tFloor = -pvCam.z / d.z, best = tFloor;
+            var me = game.Me;
+            float myDepth = me != null ? (me.Disp.X - pvCam.x) * pvFwd.x + (me.Disp.Y - pvCam.y) * pvFwd.y : float.MinValue;
+            foreach (var r in pvBoxes)
+            {
+                // The ray through the box (x0..x1, y0..y1, 0..PvWallH): slabs.
+                float t0 = 0f, t1 = best;
+                if (!TdSlab(pvCam.x, d.x, r.X0, r.X1, ref t0, ref t1) || !TdSlab(pvCam.y, d.y, r.Y0, r.Y1, ref t0, ref t1)
+                    || !TdSlab(pvCam.z, d.z, 0f, PvWallH, ref t0, ref t1))
+                    continue;
+                float hx = pvCam.x + d.x * t0, hy = pvCam.y + d.y * t0;
+                if ((hx - pvCam.x) * pvFwd.x + (hy - pvCam.y) * pvFwd.y < myDepth)
+                    continue;  // (in front of you: see-through)
+                best = t0;
+            }
+            if (best >= tFloor)
+                return false;
+            at = new V2(pvCam.x + d.x * best, pvCam.y + d.y * best);
+            return true;
+        }
+
+        /// One slab of a ray-box test: narrow t0..t1 to where o + d t is within lo..hi (false: it never is).
+        static bool TdSlab(float o, float d, float lo, float hi, ref float t0, ref float t1)
+        {
+            if (Mathf.Abs(d) < 1e-6f)
+                return o >= lo && o <= hi;
+            float ta = (lo - o) / d, tb = (hi - o) / d;
+            if (ta > tb)
+            {
+                float s = ta;
+                ta = tb;
+                tb = s;
+            }
+            t0 = Mathf.Max(t0, ta);
+            t1 = Mathf.Min(t1, tb);
+            return t0 <= t1;
         }
     }
 }

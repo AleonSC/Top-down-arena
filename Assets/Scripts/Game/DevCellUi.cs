@@ -35,7 +35,7 @@ namespace Arena
             if (!DevCellPicking || GUIUtility.hotControl != 0)
                 return;
             if (Input.GetMouseButtonDown(0))
-                game.DevDeleteCellAt(MouseArena());
+                game.DevDeleteCellAt(MouseFloor());
             else if (Input.GetMouseButtonDown(1))
                 devCellOn = false;
         }
@@ -45,7 +45,7 @@ namespace Arena
         {
             if (!DevCellPicking)
                 return;
-            V2 at = MouseArena();
+            V2 at = MouseFloor();
             int i = Expansion.BoxAt(game.Expanded, at);
             if (i < 0)
                 return;
