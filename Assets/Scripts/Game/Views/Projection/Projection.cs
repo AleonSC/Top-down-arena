@@ -301,6 +301,7 @@ namespace Arena
         /// groups were its (its look may start more: an upright sprite, a model).
         void PvEnemyDone()
         {
+            pvFigure = false;  // (Views/Models/OfficerModels.cs)
             if (!pvProject)
                 return;
             int n = pvBodies.Count;

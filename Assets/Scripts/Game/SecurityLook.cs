@@ -87,9 +87,11 @@ namespace Arena
             float aim = e.Winding ? 1f : 0.35f;
 
             // the body: a prison officer like the riot Guard (WardenLook.cs), in a navy shirt and cap with a silver badge
+            bool fig = PvFigureModel(e, pos, e.Facing, r * 0.92f, Hex(0x2c3f66));  // (a camera view: the figure, Views/Models/OfficerModels.cs)
             OfficerTorso(pos, r * 0.92f, e.Facing, Hex(0x2c3f66));
             V2 back = pos - fwd * (r * 0.62f);  // a reflective SECURITY band across its back
-            Cap(back - F.S * (r * 0.5f), back + F.S * (r * 0.5f), 3f * s, new Rgba(0.95f, 0.95f, 0.88f, 0.9f));
+            if (!fig)
+                Cap(back - F.S * (r * 0.5f), back + F.S * (r * 0.5f), 3f * s, new Rgba(0.95f, 0.95f, 0.88f, 0.9f));
 
             // arms and the pistol
             float gx, gy, gr, slideBack = recoil * 4.2f;

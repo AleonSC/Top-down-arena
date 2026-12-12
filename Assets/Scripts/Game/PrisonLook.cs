@@ -18,10 +18,14 @@ namespace Arena
             float w = Game.PunchWindT(e), j = Game.PunchJabT(e);  // its charged punch (ThugPunch.cs), with its right fist
             float ext = j < 0f ? 0f : 1f - Mathf.Max(0f, j - 0.6f) * 1.5f;
             V2 body = pos - f * r * 0.1f;
-            Oval(body, r * 0.75f + 1.6f, r * 1.15f + 1.6f, e.Facing, RioterInk);
-            Oval(body, r * 0.75f, r * 1.15f, e.Facing, ThugJumpsuit);  // the jumpsuit, tied at the waist
-            Oval(body + f * r * 0.08f, r * 0.64f, r * 0.92f, e.Facing, col);  // the tank top
-            Circle(pos - f * r * 0.35f, r * 0.35f, col.Mix(RioterInk, 0.25f), 28);  // the hump of its back
+            bool fig = PvFigureModel(e, pos, e.Facing, r, col);  // (a camera view: the figure, Views/Models/OfficerModels.cs)
+            if (!fig)
+            {
+                Oval(body, r * 0.75f + 1.6f, r * 1.15f + 1.6f, e.Facing, RioterInk);
+                Oval(body, r * 0.75f, r * 1.15f, e.Facing, ThugJumpsuit);  // the jumpsuit, tied at the waist
+                Oval(body + f * r * 0.08f, r * 0.64f, r * 0.92f, e.Facing, col);  // the tank top
+                Circle(pos - f * r * 0.35f, r * 0.35f, col.Mix(RioterInk, 0.25f), 28);  // the hump of its back
+            }
             for (int k = -1; k <= 1; k += 2)
             {
                 V2 shoulder = pos + s * (k * r * 0.95f);
@@ -54,6 +58,8 @@ namespace Arena
                 }
                 Arc(pos, r * 1.3f, 2.2f, ThugPlate.WithAlpha(0.35f + 0.35f * sheen), 28);
             }
+            if (fig)
+                return;
             RioterHead(pos + f * r * 0.4f, r * 0.3f, f, new Rgba(0.55f, 0.42f, 0.34f, 0.6f));  // shaved
             Cap(pos + f * r * 0.62f - s * r * 0.18f, pos + f * r * 0.62f + s * r * 0.18f, 2.4f, RioterInk);  // the brow
         }
@@ -154,6 +160,7 @@ namespace Arena
             if (draw > 0.7f)  // cocked: the arm trembles
                 draw += 0.06f * Mathf.Sin(t * 60f + e.Id) * (draw - 0.7f) / 0.3f;
             pos -= f * (r * 0.22f * draw);  // coiling back onto its heels
+            PvFigureModel(e, pos, e.Facing, r, col);  // (a camera view: the figure, Views/Models/OfficerModels.cs)
             if (e.Id % 2 == 0)
                 DrawShivHooded(e, pos, r, col, f, s, p, draw, jab);
             else
@@ -170,8 +177,11 @@ namespace Arena
 
         void DrawShivHooded(Enemy e, V2 pos, float r, Rgba col, V2 f, V2 s, float p, float draw, float jab)
         {
-            Oval(pos, r * 0.5f + RioterInkW, r * 0.85f + RioterInkW, e.Facing, RioterInk);
-            Oval(pos, r * 0.5f, r * 0.85f, e.Facing, col);  // the hoodie, narrow shoulders
+            if (!pvFigure)
+            {
+                Oval(pos, r * 0.5f + RioterInkW, r * 0.85f + RioterInkW, e.Facing, RioterInk);
+                Oval(pos, r * 0.5f, r * 0.85f, e.Facing, col);  // the hoodie, narrow shoulders
+            }
             V2 free = pos + f * r * (0.7f + 0.15f * p) - s * r * 0.55f;
             RioterArm(pos - s * r * 0.7f, free, 3.4f, col);
             ShivHand(free, r);
@@ -179,6 +189,8 @@ namespace Arena
             RioterArm(pos + s * r * 0.7f, knife, 3.4f, col);
             ShivShank(knife, f, r * 1.1f);
             ShivHand(knife, r);
+            if (pvFigure)
+                return;
             V2 head = pos + f * r * 0.05f;
             Circle(head, r * 0.4f + RioterInkW, RioterInk, 24);
             Circle(head, r * 0.4f, col.Mix(RioterInk, 0.3f), 24);  // the hood, up
@@ -187,10 +199,13 @@ namespace Arena
 
         void DrawShivTwin(Enemy e, V2 pos, float r, V2 f, V2 s, float p, float draw, float jab)
         {
-            Oval(pos - f * r * 0.15f, r * 0.45f + RioterInkW, r * 0.78f + RioterInkW, e.Facing, RioterInk);
-            Oval(pos - f * r * 0.15f, r * 0.45f, r * 0.78f, e.Facing, ThugJumpsuit);  // the jumpsuit, tied off
-            Oval(pos, r * 0.38f, r * 0.68f, e.Facing, RioterSkin);  // the bare back
-            Cap(pos - f * r * 0.15f - s * r * 0.3f, pos + f * r * 0.1f + s * r * 0.25f, 2f, ThugTattoo);
+            if (!pvFigure)
+            {
+                Oval(pos - f * r * 0.15f, r * 0.45f + RioterInkW, r * 0.78f + RioterInkW, e.Facing, RioterInk);
+                Oval(pos - f * r * 0.15f, r * 0.45f, r * 0.78f, e.Facing, ThugJumpsuit);  // the jumpsuit, tied off
+                Oval(pos, r * 0.38f, r * 0.68f, e.Facing, RioterSkin);  // the bare back
+                Cap(pos - f * r * 0.15f - s * r * 0.3f, pos + f * r * 0.1f + s * r * 0.25f, 2f, ThugTattoo);
+            }
             for (int k = -1; k <= 1; k += 2)
             {
                 bool lead = k > 0;  // the lead hand winds up and lunges; the other keeps its blade along the forearm
@@ -200,6 +215,8 @@ namespace Arena
                 ShivShank(h, lead ? f : (-f * 0.4f - s * 0.9f).Normalized(), lead ? r : r * 0.8f);
                 ShivHand(h, r);
             }
+            if (pvFigure)
+                return;
             RioterHead(pos + f * r * 0.1f, r * 0.36f, f, new Rgba(0.15f, 0.12f, 0.1f, 0.95f));  // a buzz cut
             Arc(pos + f * r * 0.1f, r * 0.38f, 2.2f, ShivRed, 24, e.Facing - 0.9f + MathX.Pi, 1.8f);  // the headband
         }

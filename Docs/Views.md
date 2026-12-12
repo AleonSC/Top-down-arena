@@ -103,7 +103,9 @@ Assets/Resources/Views/<View>/   any textures/materials a view needs (none yet)
    (was 20%). The 36 KB/frame of garbage first measured was the lists growing once, not every frame (~900 B, as Top-down).
    **Models (Dec 12)**: the Warden as a model (`Models/WardenModel.cs`: the owner's first boss; arms and held things are the
    pose's own at chest height); the basic enemies' model styles built for the pick (`Models/EnemyModels.cs`: Prism, Gem,
-   Sentry; off until picked, artifact "3D Enemy Model Styles"). Next: the picked enemy style on, then the next boss.
+   Sentry; off until picked, artifact "3D Enemy Model Styles"); the Warden's faction as figures (`Models/OfficerModels.cs`:
+   officers in caps, helmet or gas hood, the Turnkey, Thugs and Shivs in jumpsuits; the Riot Shield's shield stands up).
+   Next: the picked enemy style on, then the next boss and its faction.
 6. **First person as a mechanic**: the owner picks abilities or ults that call `RequestView(FirstPerson, s)`, with a
    short camera swoop in and out.
 
