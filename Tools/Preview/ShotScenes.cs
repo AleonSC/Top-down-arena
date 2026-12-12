@@ -1517,6 +1517,7 @@ static partial class Shot {
     PressurePointScene();  // PRESS=<s since the cast>: the Healer Ninja's Pressure Point Press (ShotPressurePoint.cs)
     PossessScene();  // POSSESS=<s since the cast>: the Healer Arcanist's Possess, Fire held (ShotPossess.cs)
     AstralScene();  // ASTRAL=<s since the cast>: the Healer Ninja's Astral Projection, Fire held (ShotAstral.cs)
+    KillPopScene();  // KILLPOP=<s since the kills> [KILLPOPOFF=1]: the kill pop (ShotKillPop.cs)
     SacrificialRitualScene();  // SACRITUAL=<s since the cast> [SACKILLS=0]: the Tank Hemomancer's Sacrificial Ritual (ShotSacrificialRitual.cs)
     SpiritAvatarScene();  // SPIRIT=<s since the cast>: the Tank Ninja's Spirit Avatar, Fire held (ShotSpiritAvatar.cs)
     DragonsDogmaScene();  // DOGMA=<s since the cast>: MOCKUP of the Tank Ninja's Dragon's Dogma (ShotDragonsDogma.cs)
