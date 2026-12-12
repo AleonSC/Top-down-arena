@@ -11,7 +11,7 @@ namespace Arena
     /// spinning head over it).
     public partial class ArenaApp
     {
-        int pvEnemyStyle;  // (0 until the owner picks a style: Docs/Views.md)
+        int pvEnemyStyle = 0;  // (0 until the owner picks a style: Docs/Views.md)
         bool pvEnemyLid;  // the enemy's details lie on its model's top (until PvFloor): not a prop (no HUD fade, no hole)
 
         /// Whether `e` is drawn as a model in this view (a basic-faction polygon enemy in a camera view).
