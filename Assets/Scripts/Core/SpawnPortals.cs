@@ -52,8 +52,7 @@ namespace Arena
         readonly Dictionary<int, List<EnemyType>> portalCargo = new Dictionary<int, List<EnemyType>>();
         readonly Dictionary<int, int[]> portalSquad = new Dictionary<int, int[]>();  // host: a squad portal's squad id, the next member's slot and the slot step
         readonly List<Enemy> scratchPortals = new List<Enemy>();
-        int portalsThisWave, nextBurst;
-        float lastBurstAt;
+        int portalsThisWave;
 
         bool PortalsOn => SpawnPortals.Enabled && timedWave && !BreachesOn;
 
@@ -82,12 +81,7 @@ namespace Arena
             portalSquad.Clear();
             ResetSpawnGates();  // SpawnGates.cs
             portalsThisWave = 0;
-            lastBurstAt = -SpawnPortals.Quiet;  // (the first burst opens as the wave starts)
-            if (PortalsOn)
-                nextBurst = RollBurst();  // (only then: other waves keep the rng's sequence as it was)
         }
-
-        int RollBurst() => Math.Max(2, SpawnPortals.BurstSize(Wave) + rng.Next(3) - 1);
 
         /// TickTimedSpawn: debt is how many enemies the arrival curve says should be out by now and aren't; room is how many
         /// more fit under the alive cap.
