@@ -228,6 +228,8 @@ namespace Arena
             var me = game.Me;
             float best = -1f;
             V2 lo = default(V2), hi = default(V2);
+            if (game.State == MatchState.Fighting)
+                return false;  // (mid-wave the camera stays on you: a zoom-out there loses you in the fight; owner Dec 12)
             foreach (var rv in game.MysteryOpened)
             {
                 float age = game.AnimT - rv.At;
