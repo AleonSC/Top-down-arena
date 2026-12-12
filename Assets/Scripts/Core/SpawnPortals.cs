@@ -52,8 +52,7 @@ namespace Arena
         readonly Dictionary<int, List<EnemyType>> portalCargo = new Dictionary<int, List<EnemyType>>();
         readonly Dictionary<int, int[]> portalSquad = new Dictionary<int, int[]>();  // host: a squad portal's squad id, the next member's slot and the slot step
         readonly List<Enemy> scratchPortals = new List<Enemy>();
-        int portalsThisWave, nextBurst;
-        float lastBurstAt;
+        int portalsThisWave;
 
         bool PortalsOn => SpawnPortals.Enabled && timedWave && !BreachesOn;
 
@@ -80,13 +79,9 @@ namespace Arena
         {
             portalCargo.Clear();
             portalSquad.Clear();
+            ResetSpawnGates();  // SpawnGates.cs
             portalsThisWave = 0;
-            lastBurstAt = -SpawnPortals.Quiet;  // (the first burst opens as the wave starts)
-            if (PortalsOn)
-                nextBurst = RollBurst();  // (only then: other waves keep the rng's sequence as it was)
         }
-
-        int RollBurst() => Math.Max(2, SpawnPortals.BurstSize(Wave) + rng.Next(3) - 1);
 
         /// TickTimedSpawn: debt is how many enemies the arrival curve says should be out by now and aren't; room is how many
         /// more fit under the alive cap.
@@ -104,26 +99,7 @@ namespace Arena
                 SpawnNextSingle();
                 return;
             }
-            int open = PortalsOpen();
-            if (open >= (TimedWaves.InSurge(x) ? SpawnPortals.SurgeOpenMax : SpawnPortals.OpenMax))
-                return;
-            int size = Math.Min(Math.Min(nextBurst, room), spawnQueue.Count);
-            bool quiet = open == 0 && timedClock - lastBurstAt >= SpawnPortals.Quiet;
-            if (debt < size && x < 1f && !quiet)
-                return;  // wait until a whole burst is due
-            if (quiet && portalsThisWave > 0)
-                size = Math.Min(size, Math.Max(debt, 2));
-            var cargo = new List<EnemyType>();
-            while (cargo.Count < size && spawnQueue.Count > 0 && !Defs.Get(spawnQueue[0]).IsBoss)
-            {
-                cargo.Add(spawnQueue[0]);
-                spawnQueue.RemoveAt(0);
-            }
-            singlesSinceSquad += cargo.Count;
-            bool flank = Wave >= SpawnPortals.FlankFrom && portalsThisWave > 0 && rng.Next(SpawnPortals.FlankOdds) == 0;
-            OpenPortal(cargo, flank);
-            lastBurstAt = timedClock;
-            nextBurst = RollBurst();
+            SpawnNextThroughGate(x);  // one at a time, each through its own gate at a scattered spot (SpawnGates.cs)
         }
 
         /// Host: a portal with this cargo. Also the preview's and tests' way in.
@@ -365,6 +341,7 @@ namespace Arena
                         break;
                 }
             }
+            TickSpawnGates(dt);  // single enemies' gates (SpawnGates.cs)
             if (portalCargo.Count > list.Count)  // a portal taken out some other way: its cargo goes with it
             {
                 var gone = new List<int>();

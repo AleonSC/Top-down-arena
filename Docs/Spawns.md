@@ -1,6 +1,6 @@
-# Spawns: bursts, portals, flanks and surges
+# Spawns: gates, portals, flanks and surges
 
-**Status: built** (protocol 303). Code: `Core/SpawnPortals.cs`, `Core/TimedWaves.cs`, `Game/SpawnPortalLook.cs`; test suite `portals`; preview `PORTALS=1 Tools/Preview/shot.sh portals hud 8`.
+**Status: built** (protocol 303; singles through scattered gates since Dec 12, below). Code: `Core/SpawnGates.cs`, `Core/SpawnPortals.cs`, `Core/TimedWaves.cs`, `Game/SpawnPortalLook.cs`; test suite `portals`; preview `PORTALS=1 Tools/Preview/shot.sh portals hud 8`.
 
 Before this, each single enemy picked its own random edge spot, so a wave felt like a steady drip from everywhere.
 
@@ -52,6 +52,23 @@ The audit's findings and the owner's picks (all built; code `Core/SpawnRules.cs`
    out every 0.2 s with its SquadId and slot (`portalSquad`); sealed, the rest never come. A Pincer squad opens two
    (`OpenPincerPortals`): one at its base spot, one across the party (`OppositeSpot`), members 0, 2, 4... and 1, 3, 5...
    (slots kept apart by a step of 2). Other forms spawn as before.
+
+## Scattered singles (built, owner Dec 12)
+
+The owner's picks: singles come in **one at a time**, each through its **own small gate that can't be cancelled**, at a spot
+**anywhere on the open floor, spread out**; squads keep their way in (Line and Pincer portals, the rest as they were) and the
+surge pacing stays, but singles **ignore the attack fronts**. Bursts and flank portals no longer happen for singles.
+
+- `SpawnNextThroughGate` (from `TickPortalSpawn`): the next single when the arrival curve says one is due and the alive cap
+  has room, at most one every `SpawnGates.Gap` (0.3 s; `SurgeGap` 0.15 s in a surge).
+- `SpawnGateSpot`: 14 candidates on the open floor (`RandomInRooms` in the walled worlds, else the arena box), pushed off
+  walls and kept off props (`OnProp`); dropped if within `SafeDist` (300 px) of a player or, in the walled worlds, past
+  `Rooms.SpawnReach`. The winner is the one farthest from the last 6 gates (capped at 900 px) plus up to 160 px of luck.
+- A gate is only `FxKind.SpawnGate` (Pos2 the way it faces, Radius its size, Color the enemy's) and a host timer
+  (`PendingSpawnGate`); it isn't an enemy, so nothing can hit, target or cancel it. Its enemy steps out after
+  `SpawnGates.OpenTime` (0.7 s) with the usual 0.3 s emerge. Pending gates count in `PendingEnemies` and the alive cap.
+- Look: `Game/SpawnGateLook.cs`; preview `SPAWNGATES=1 Tools/Preview/shot.sh x hud 8`; test suite `portals`.
+- Wire: a new Fx kind only (no layout change, no protocol bump).
 
 ## Ideas not built
 

@@ -233,6 +233,7 @@ namespace Arena
         Slash,
         SmgOverheat,  // the Burst SMG overheated after a Mag Dump (Radius = the gunner's id; Game/SmgDumpLook.cs)
         Spark,
+        SpawnGate,  // a single enemy's gate (Pos = where it opens, Pos2 = Pos + the way it faces x 100, Radius = its size, Color = the enemy's colour, Dur = SpawnGates.OpenTime + CloseTime; Core/SpawnGates.cs, Game/SpawnGateLook.cs)
         SpiderWeb,  // a Calling spider's bite webs an enemy (Callings.cs, Game/CallingsLook.cs)
         SpiritGale,  // the Spirit Fan's Spirit Gale (Pos = you, Pos2 = (aim, half-angle), Radius = reach; NinjaEngineerAltsLook.cs)
         SpiritInk,  // SpiritInk: Spirit Avatar's ink (Pos2.X = Game.SpFxStroke the cleave's stroke (Pos = the Ninja, Pos2.Y = its heading, Radius = its reach), SpFxRise, SpFxRelease (Radius = the burst), SpFxSwallow a shot swallowed (Pos = where, Radius = its size); Pos2.Y = the Ninja's id except for the stroke; Core/SpiritAvatar.cs, Game/SpiritAvatarLook.cs)

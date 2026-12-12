@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Arena;
 
-// Spawn portals and surges (SpawnPortals.cs, TimedWaves.cs): bursts through portals, sealing them, flanks, the surge rhythm.
+// Spawn gates, portals and surges (SpawnGates.cs, SpawnPortals.cs, TimedWaves.cs): singles one at a time through scattered gates, portals and sealing them, flanks, the surge rhythm.
 static partial class Program
 {
     static void SpawnPortalsTest(float dt)
@@ -18,35 +18,51 @@ static partial class Program
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
         var queueField = typeof(Game).GetField("spawnQueue", flags);
 
-        // A timed wave comes in through portals.
+        // A timed wave's singles come in one at a time, each through its own gate, scattered round the arena (SpawnGates.cs).
         TimedWaves.Enabled = true;
         var s = StartScripted(dt, 6, 10);
         var g = s[0].Game;
         Run(s, dt, 30, () => g.State == MatchState.Fighting);
-        int portalsSeen = 0, flanks = 0, maxOpen = 0;
-        var seen = new HashSet<int>();
+        var gatesAt = new List<V2>();
+        var seenFx = new HashSet<Effect>();
+        int sameTick = 0, tooClose = 0, burstPortals = 0;
         bool clientSaw = false;
         Run(s, dt, 45, null, () =>
         {
-            int open = 0;
-            foreach (var e in g.Enemies.Values)
-                if (e.Type == EnemyType.SpawnPortal)
+            int fresh = 0;
+            foreach (var f in g.Effects)
+                if (f.Kind == FxKind.SpawnGate && seenFx.Add(f))
                 {
-                    open++;
-                    if (seen.Add(e.Id))
-                    {
-                        portalsSeen++;
-                        if (SpawnPortals.IsFlank(e.Phase))
-                            flanks++;
-                    }
+                    fresh++;
+                    gatesAt.Add(f.Pos);
+                    if (g.Players.Values.Any(pl => pl.Pos.DistanceTo(f.Pos) < SpawnRules.SafeDist - 1f))
+                        tooClose++;
                 }
-            maxOpen = Math.Max(maxOpen, open);
-            clientSaw |= s[1].Game.Enemies.Values.Any(e => e.Type == EnemyType.SpawnPortal);
+            if (fresh > 1)
+                sameTick++;
+            burstPortals += g.Enemies.Values.Count(e => e.Type == EnemyType.SpawnPortal && !SpawnPortals.IsSquad(e.Phase) && e.Phase != SpawnPortals.Closing) > 0 ? 1 : 0;
+            clientSaw |= s[1].Game.Effects.Any(f => f.Kind == FxKind.SpawnGate);
         });
-        Console.WriteLine("  {0} portals in 45 s ({1} flanks), at most {2} open at once", portalsSeen, flanks, maxOpen);
-        Check(portalsSeen >= 3, "a timed wave's enemies come in through several portals");
-        Check(maxOpen <= SpawnPortals.SurgeOpenMax, "no more than " + SpawnPortals.SurgeOpenMax + " portals open at once");
-        Check(clientSaw, "the client sees the portals (the enemy snapshot)");
+        float step = 0f;
+        for (int i = 1; i < gatesAt.Count; i++)
+            step += gatesAt[i].DistanceTo(gatesAt[i - 1]);
+        step /= Math.Max(1, gatesAt.Count - 1);
+        Console.WriteLine("  {0} gates in 45 s, {1:0} px between one and the next on average, {2} too close to a player", gatesAt.Count, step, tooClose);
+        Check(gatesAt.Count >= 8, "a timed wave's singles come in through gates");
+        Check(sameTick == 0, "one gate at a time, never two in one tick");
+        Check(burstPortals == 0, "no burst portals for singles any more");
+        Check(tooClose == 0, "no gate opens within the safe distance of a player");
+        Check(step > 450f, "the gates scatter: each opens far from the last (" + step.ToString("0") + " px)");
+        Check(clientSaw, "the client sees the gates (the Fx message)");
+
+        // A gate can't be stopped: its enemy steps out once it has opened, and it counts as still to come till then.
+        Run(s, dt, 30, () => g.State == MatchState.Fighting);
+        g.Enemies.Clear();
+        ((List<EnemyType>)queueField.GetValue(g)).Clear();
+        g.OpenSpawnGate(EnemyType.Grunt, new V2(200f, 200f));
+        Check(g.SpawnGateCount == 1 && !g.Enemies.Values.Any(e => e.Type == EnemyType.Grunt), "an opening gate holds its enemy");
+        Run(s, dt, SpawnGates.OpenTime + 0.1f);
+        Check(g.SpawnGateCount == 0 && g.Enemies.Values.Count(e => e.Type == EnemyType.Grunt) == 1, "an open gate lets its one enemy out");
 
         // A portal lets its whole burst out, then shuts with no reward. (Mid-wave: in an intermission the next wave's
         // ResetPortals would wipe the test portal's cargo.)

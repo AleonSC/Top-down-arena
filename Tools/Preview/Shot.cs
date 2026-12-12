@@ -592,6 +592,20 @@ static partial class Shot {
       if (sealAt != null) pg.Effects.Add(new Effect { Kind = FxKind.PortalSeal, Pos = new V2(1050f, 330f), Color = new Rgba(0.78f, 0.35f, 1f), Radius = d.Radius, Dur = SpawnPortals.SealFx, T = SpawnPortals.SealFx * float.Parse(sealAt, System.Globalization.CultureInfo.InvariantCulture) });
       Time.time = 100f;
     }
+    if (Environment.GetEnvironmentVariable("SPAWNGATES") != null) {  // SPAWNGATES=1: a wave's singles coming in one at a time through scattered gates at every stage, a few just out (SpawnGateLook.cs, Core/SpawnGates.cs)
+      var gg = host.Game; gg.Enemies.Clear(); gg.Bullets.Clear(); gg.Effects.Clear();
+      var gsp = typeof(Game).GetMethod("SpawnEnemyAt", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+      me.Pos = me.Disp = new V2(800f, 450f); me.Aim = 0f;
+      foreach (var o in gg.Players.Values) if (o != me) { o.Pos = o.Disp = me.Pos + new V2(-40f, 90f); o.Aim = 0.3f; }
+      var kinds = new[] { EnemyType.Grunt, EnemyType.Swarmer, EnemyType.Brute, EnemyType.Spitter, EnemyType.Grunt, EnemyType.Lunger, EnemyType.Grunt, EnemyType.Spitter };
+      for (int k = 0; k < kinds.Length; k++) {
+        V2 at = gg.OpenSpawnGate(kinds[k]);
+        var fx = gg.Effects[gg.Effects.Count - 1];
+        fx.T = fx.Dur * (k / (float)kinds.Length);
+        if (fx.T >= SpawnGates.OpenTime) { var e = (Enemy)gsp.Invoke(gg, new object[] { kinds[k], at, 0f, 0, false }); e.SpawnT = 0f; e.Spawning = false; e.Disp = e.Pos; e.Facing = (me.Pos - at).Angle; }
+      }
+      Time.time = 100f;
+    }
     var squadWarnAt = Environment.GetEnvironmentVariable("SQUADWARN");  // SQUADWARN=<0-1>: two squads forming up under their warning, that far through the spawn-in (SquadWarnLook.cs)
     if (squadWarnAt != null) {
       var sg = host.Game; sg.Enemies.Clear(); sg.Bullets.Clear(); sg.Effects.Clear();
