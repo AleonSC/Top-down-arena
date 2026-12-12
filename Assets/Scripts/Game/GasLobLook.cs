@@ -153,6 +153,15 @@ namespace Arena
             }
         }
 
+        /// How bright the Gas Grenadier's lenses glow (0-1): up through its tell, lit until the throw.
+        float GasLobGlow(Enemy e)
+        {
+            if (!GasLobOf(e, out float gAge, out float gThrowAt, out float gFlight))
+                return 0f;
+            float swing = Mathf.Min(Game.GrenadierSwing, gThrowAt), tellEnd = gThrowAt - swing;
+            return gAge < tellEnd ? GasEase(gAge / Mathf.Max(0.01f, tellEnd)) : gAge < gThrowAt ? 1f : 0f;
+        }
+
         /// The Gas Grenadier's arm and canister while a lob is under way (read from its effect), else nothing: the caller draws it
         /// at rest. Returns true when it drew the arm.
         bool DrawGrenadierLob(Enemy e, V2 pos, float r, float t)
@@ -169,14 +178,18 @@ namespace Arena
             float glow = gAge < tellEnd ? GasEase(gAge / Mathf.Max(0.01f, tellEnd)) : gAge < gThrowAt ? 1f : 0f;
             Rgba lens = new Rgba(0.15f, 0.2f, 0.12f, 0.95f).Mix(GasLobAmber, glow);
             V2 l1 = b + f * (r * 0.25f) - side * (r * 0.32f), l2 = b + f * (r * 0.25f) + side * (r * 0.32f);
-            Circle(l1, r * 0.22f, lens, 10);
-            Circle(l2, r * 0.22f, lens, 10);
+            if (!pvFigure)  // (a camera view: the lenses are on the figure's hood, Views/Models/OfficerModels.cs)
+            {
+                Circle(l1, r * 0.22f, lens, 10);
+                Circle(l2, r * 0.22f, lens, 10);
+            }
             if (glow > 0.3f)
             {
                 Circle(l1, r * 0.5f, GasLobAmber.WithAlpha(0.25f * glow), 10);
                 Circle(l2, r * 0.5f, GasLobAmber.WithAlpha(0.25f * glow), 10);
             }
-            Circle(b + f * (r * 0.62f), r * 0.2f, new Rgba(0.35f, 0.4f, 0.3f), 8);  // the filter
+            if (!pvFigure)
+                Circle(b + f * (r * 0.62f), r * 0.2f, new Rgba(0.35f, 0.4f, 0.3f), 8);  // the filter
             V2 shoulder = b + side * (r * 0.8f), hand = GasHandAt(b, f, r, u, v) - new V2(0f, z);
             Line(shoulder, hand, 4f, new Rgba(0.35f, 0.55f, 0.23f));
             Circle(hand, 2.6f, new Rgba(0.47f, 0.7f, 0.35f), 8);

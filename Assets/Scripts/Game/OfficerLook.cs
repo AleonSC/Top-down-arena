@@ -23,6 +23,8 @@ namespace Arena
 
         void OfficerTorso(V2 pos, float r, float face, Rgba shirt)
         {
+            if (pvFigure)
+                return;  // (a camera view's figure: Views/Models/OfficerModels.cs)
             V2.Axes(face, out V2 f, out V2 s);
             Oval(pos, r * 1.0f + OffInk, r * 1.12f + OffInk, face, GuardInk);
             Oval(pos, r * 1.0f, r * 1.12f, face, shirt);
@@ -34,6 +36,8 @@ namespace Arena
         /// The peaked cap: a rounded peak out front under the crown, the badge on the crown's front.
         void OfficerCap(V2 pos, float r, float face, Rgba crown, Rgba badge)
         {
+            if (pvFigure)
+                return;
             V2 f = V2.FromAngle(face);
             Oval(pos + f * r * 0.32f, r * 0.5f + OffInk, r * 0.52f + OffInk, face, GuardInk);
             Oval(pos + f * r * 0.32f, r * 0.5f, r * 0.52f, face, new Rgba(0.06f, 0.07f, 0.1f));  // the peak
@@ -53,7 +57,7 @@ namespace Arena
 
         void OfficerFlash(Enemy e, V2 pos, float r)
         {
-            if (e.Flash > 0f || JuiceFlash(e))
+            if ((e.Flash > 0f || JuiceFlash(e)) && !pvFigure)
                 Oval(pos, r * 1.0f, r * 1.12f, e.Facing, Rgba.White.WithAlpha(0.8f * HitFlashMix(e)));
         }
 
@@ -70,12 +74,13 @@ namespace Arena
             else if (wind > 0f)  // leaning back as it winds up
                 pos -= fwd * (3f * wind);
             V2.Axes(face, out V2 f, out V2 s);
+            var shirt = GuardShirt.Mix(col, 0.12f);
+            PvFigureModel(e, pos, face, r, shirt);  // (a camera view: the figure, Views/Models/OfficerModels.cs)
             V2 bd = V2.FromAngle(ba);
             V2 hand = pos + bd * (r * 1.05f);
             if (e.LarderStage == Game.LarderIdle)  // at its side while walking, out in front as it readies a swing (WardenLook.cs)
                 hand = V2.Lerp(pos + s * (r * 1.0f) + f * (r * 0.95f), hand, GuardReady(e));
             V2 tip = hand + bd * (r * 1.6f);
-            var shirt = GuardShirt.Mix(col, 0.12f);
             if (swing >= 0f)  // the stick's blur: fading ghosts back along the way it came
                 for (int g = 1; g <= 3; g++)
                 {
@@ -95,7 +100,7 @@ namespace Arena
             if (sarge)
                 SergeantChevrons(pos, r, f, s);
             OfficerCap(pos, r, e.Facing + (face - e.Facing) * 0.35f, GuardCap, GuardBadge);  // the head turns less than the shoulders
-            if (sarge)
+            if (sarge && !pvFigure)
                 Arc(pos, r * 0.6f, 1.8f, GuardBadge, 28, 0f, MathX.Pi * 2f);  // the Sergeant's gold cap band
             GuardStick(hand - bd * 4f, tip, 3.6f, GuardBaton);
             GuardStick(hand + bd * 1.5f, hand + bd * 1.5f - bd.Orthogonal() * 6f, 3f, GuardBaton);  // the side handle
@@ -138,6 +143,8 @@ namespace Arena
         {
             V2.Axes(e.Facing, out V2 f, out V2 side);
             float rr = r * 0.85f;
+            if (PvFigureModel(e, pos, e.Facing, r, RiotFatigues))
+                return;  // (a camera view: the figure, Views/Models/OfficerModels.cs)
             OfficerTorso(pos, rr, e.Facing, RiotFatigues);
             V2 back = pos - f * (rr * 0.66f);
             Cap(back - side * (rr * 0.5f), back + side * (rr * 0.5f), 3f, new Rgba(0.95f, 0.95f, 0.88f, 0.9f));
@@ -177,6 +184,8 @@ namespace Arena
             // the arms reach to the grips on the shield's back
             for (int k = -1; k <= 1; k += 2)
                 OfficerArm(pos + side * (k * rr * 0.9f), c + side * (k * half * 0.38f) - f * 1f, 4.4f, RiotFatigues, OfficerGlove);
+            if (PvRiotShieldModel(e, c, f, side, r, half, depth, low, wind, st == Game.RiotLunging, crack))
+                return;  // (a camera view: the shield stands up, Views/Models/OfficerModels.cs)
             float wear = crack / 4f;
             Rgba face = RiotSteel.WithAlpha(low ? 0.55f : 0.92f - 0.18f * wear);
             if (st == Game.RiotLunging)
@@ -213,6 +222,8 @@ namespace Arena
         {
             V2.Axes(e.Facing, out V2 f, out V2 side);
             float rr = r * 0.92f;
+            if (PvFigureModel(e, pos, e.Facing, r, GrenOlive))
+                return;  // (a camera view: the figure, Views/Models/OfficerModels.cs)
             OfficerTorso(pos, rr, e.Facing, GrenOlive);
             V2 b0 = pos - side * (rr * 0.85f) - f * (rr * 0.55f), b1 = pos + side * (rr * 0.85f) + f * (rr * 0.55f);
             Cap(b0, b1, 3.6f, new Rgba(0.45f, 0.33f, 0.18f));  // the bandolier
@@ -243,15 +254,18 @@ namespace Arena
             Cap(can - side * 3.2f, can - side * 1.6f, 7.4f, new Rgba(0.25f, 0.3f, 0.2f));
             Arc(can - side * 5.6f + f * 2.5f, 2.2f, 1.1f, new Rgba(0.85f, 0.85f, 0.8f), 14);
             var lens = new Rgba(0.15f, 0.2f, 0.12f, 0.95f);
-            for (int k = -1; k <= 1; k += 2)
+            for (int k = -1; k <= 1 && !pvFigure; k += 2)  // (a camera view: the mask is on the figure's hood)
             {
                 V2 l = pos + f * (r * 0.25f) + side * (k * r * 0.32f);
                 Circle(l, r * 0.22f + 1f, GuardInk, 20);
                 Circle(l, r * 0.22f, lens, 20);
                 Circle(l - f * 1f - side * 1f, r * 0.07f, new Rgba(1f, 1f, 1f, 0.35f), 10);
             }
-            Circle(pos + f * (r * 0.62f), r * 0.2f + 1f, GuardInk, 20);
-            Circle(pos + f * (r * 0.62f), r * 0.2f, new Rgba(0.35f, 0.4f, 0.3f), 20);  // the filter
+            if (!pvFigure)
+            {
+                Circle(pos + f * (r * 0.62f), r * 0.2f + 1f, GuardInk, 20);
+                Circle(pos + f * (r * 0.62f), r * 0.2f, new Rgba(0.35f, 0.4f, 0.3f), 20);  // the filter
+            }
             float puff = MathX.Fmod(t * 0.8f + e.Id * 0.37f, 1f);
             Circle(can + new V2(0f, -6f - puff * 10f), 2f + puff * 3f, new Rgba(0.65f, 0.95f, 0.45f, 0.5f * (1f - puff)), 16);
         }
@@ -263,6 +277,8 @@ namespace Arena
         void DrawTaserGuardBody(Enemy e, V2 pos, float r, float t)
         {
             V2.Axes(e.Facing, out V2 f, out V2 side);
+            if (PvFigureModel(e, pos, e.Facing, r, TaserShirt))
+                return;  // (a camera view: the figure, Views/Models/OfficerModels.cs)
             OfficerTorso(pos, r, e.Facing, TaserShirt);
             V2 back = pos - f * (r * 0.72f);
             Cap(back - side * (r * 0.55f), back + side * (r * 0.55f), 3f, new Rgba(1f, 0.84f, 0.2f, 0.95f));  // the hi-vis band

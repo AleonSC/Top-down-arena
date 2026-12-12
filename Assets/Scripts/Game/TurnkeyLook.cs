@@ -45,8 +45,10 @@ namespace Arena
             // the key ring at its hip, swinging as it runs
             float sway = Mathf.Sin(t * (planting || building ? 3f : 11f) + e.Id) * 0.5f;
             V2 hip = body - s * (r * 0.95f) - f * (r * 0.1f), ring = hip + V2.FromAngle(e.Facing + MathX.Pi + sway) * 5f;
+            bool fig = PvFigureModel(e, body, e.Facing, r, TurnkeyOveralls);  // (a camera view: the figure, Views/Models/OfficerModels.cs)
             OfficerTorso(body, r, e.Facing, TurnkeyOveralls);
-            Cap(body - f * (r * 0.75f) - s * (r * 0.45f), body - f * (r * 0.75f) + s * (r * 0.45f), 2.6f, new Rgba(0.45f, 0.36f, 0.16f));  // the bib's strap
+            if (!fig)
+                Cap(body - f * (r * 0.75f) - s * (r * 0.45f), body - f * (r * 0.75f) + s * (r * 0.45f), 2.6f, new Rgba(0.45f, 0.36f, 0.16f));  // the bib's strap
             Arc(ring, 4.2f, 1.6f + OffInk, GuardInk, 16);
             Arc(ring, 4.2f, 1.6f, KeyBrass, 16);
             for (int k = -1; k <= 1; k++)
@@ -81,11 +83,14 @@ namespace Arena
                 OfficerArm(body + s * r * 0.9f, body + s * r * 0.9f + f * (r * 0.4f + pump), 4.2f, TurnkeyOveralls, glove);
                 OfficerArm(body - s * r * 0.9f, body - s * r * 0.9f + f * (r * 0.4f - pump), 4.2f, TurnkeyOveralls, glove);
             }
-            Circle(body, r * 0.56f + OffInk, GuardInk, 28);
-            Circle(body, r * 0.56f, OfficerSkin, 28);
-            Arc(body, r * 0.5f, r * 0.28f, TurnkeyBeanie, 24, e.Facing + MathX.Pi - 1.7f, 3.4f);  // the beanie over the back of its head
-            Circle(body - f * (r * 0.52f), 2.2f, new Rgba(0.85f, 0.25f, 0.2f), 10);  // its bobble
-            OfficerFlash(e, body, r);
+            if (!fig)
+            {
+                Circle(body, r * 0.56f + OffInk, GuardInk, 28);
+                Circle(body, r * 0.56f, OfficerSkin, 28);
+                Arc(body, r * 0.5f, r * 0.28f, TurnkeyBeanie, 24, e.Facing + MathX.Pi - 1.7f, 3.4f);  // the beanie over the back of its head
+                Circle(body - f * (r * 0.52f), 2.2f, new Rgba(0.85f, 0.25f, 0.2f), 10);  // its bobble
+                OfficerFlash(e, body, r);
+            }
             if (planting || building)
                 Arc(pos, r + 7f, 2.5f, KeyBrass.WithAlpha(0.9f), 32, -MathX.Pi / 2f, MathX.Tau * work);  // the work, filling: catch it now
         }
