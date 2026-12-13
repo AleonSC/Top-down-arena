@@ -2344,8 +2344,8 @@ static partial class Shot {
       GL.Tris.Clear(); GUI.Log.Clear();
       foreach (var q in gm.Players.Values) q.Disp = q.Pos;
     }
-    // ARCLOCK=<s>: Arc Lightning's lock-on chain (Core/ArcLock.cs, Game/ArcLockLook.cs) that long into the mockup's loop: fire held from 0,
-    // the cursor sweeping down the cone (one enemy walks out of it, still tagged), let go at 1.5 s; the chain hops from there.
+    // ARCLOCK=<s>: Arc Lightning's lock-on chain (Core/ArcLock.cs, Game/ArcLockLook.cs: the spark rider) that long in, on a clean floor: fire held
+    // from 0, the cursor sweeping down the cone (one enemy walks out of it, still tagged), let go at 1.5 s; the chain hops from there.
     // ARCFORK=1: Alt instead at 0 (Forked Volley at the enemies nearest the cursor), no hold.
     if (Environment.GetEnvironmentVariable("ARCLOCK") != null) {
       var ci = System.Globalization.CultureInfo.InvariantCulture;
@@ -2366,6 +2366,8 @@ static partial class Shot {
         bool alt = fork && f < 3;
         foes[1].Pos = home + new V2(190f, 40f) + new V2(-120f, 150f) * Math.Min(1f, tt / 1.4f);  // walks out of the cone, still tagged
         foreach (var e in foes) { e.Disp = e.Pos; e.FireT = 99f; }
+        gm.Props.Clear(); gm.Layout = LayoutId.Open; gm.RoomsUp = false;  // a clean floor: no walls, only the scene's enemies
+        foreach (var id in new System.Collections.Generic.List<int>(gm.Enemies.Keys)) if (!foes.Contains(gm.Enemies[id])) gm.Enemies.Remove(id);
         Time.unscaledDeltaTime = 1f / 60f; Time.unscaledTime += 1f / 60f;
         gm.FixedStep(1f / 60f, new PlayerInput { AimAt = cursor, Fire = fire, WeaponAction = alt });
         gm.Update(1f / 60f);

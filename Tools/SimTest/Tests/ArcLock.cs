@@ -6,7 +6,7 @@ using Arena;
 // Arc Lightning's lock-on chain and its Alt, Forked Volley (ArcLock.cs).
 static partial class Program
 {
-    /// Holding tags enemies in the cone, the one nearest the cursor first, one every ArcTagGap, up to ten; a tag sticks when the
+    /// Holding tags enemies in the cone, the one nearest the cursor first, then each the one nearest the last tagged, one every ArcTagGap, up to ten; a tag sticks when the
     /// enemy leaves the cone; the other screen sees the tags; letting go chains through them in order, a hop at a time, each for
     /// (16 + 4 per tag) and a stun; nothing tagged fizzles; Forked Volley hits the three enemies nearest the cursor, then cools down;
     /// Static Field tags faster and Barrage adds tags.
@@ -79,6 +79,16 @@ static partial class Program
         Check(took(behind) == 0f && took(past) == 0f, "nothing untagged is hit");
         Check(g.Effects.Count(e => e.Kind == FxKind.ArcLink && e.Radius >= 0f) >= n, "each hop is sent as FxKind.ArcLink");
         Check(order.All(e => e.FrozenT > 0f || took(e) > 0f), "the chain stuns");
+
+        // The shock jumps: after the first tag, the next is the one nearest the last tagged, not the one nearest the cursor.
+        g.Enemies.Clear();
+        V2 jcur = from + new V2(300f, 0f);
+        var j1 = Dummy(from + new V2(260f, 0f));     // nearest the cursor: tagged first
+        var j2 = Dummy(from + new V2(180f, 40f));    // nearest j1
+        var j3 = Dummy(from + new V2(330f, 110f));   // nearer the cursor than j2, farther from j1
+        Step(dt * 3f + gap * 1.2f, jcur, true, false);
+        Check(me.ArcTags.Count >= 2 && me.ArcTags[0] == j1.Id && me.ArcTags[1] == j2.Id, "the shock jumps to the enemy nearest the last tagged (" + string.Join(",", me.ArcTags) + "; " + j1.Id + "," + j2.Id + "," + j3.Id + ")");
+        Step(1f, jcur, false, false);
 
         // Ten at most.
         g.Enemies.Clear();

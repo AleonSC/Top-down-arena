@@ -3,11 +3,9 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// Arc Lightning's lock-on chain in the Static Brand look (the "Arc Lightning Lock-On" artifact, look 2), ported from the mockup's
-    /// numbers at the game's own scale (the mockup was drawn 1:1). Core/ArcLock.cs has the rules.
-    ///   Holding: the cone fills with a violet glow from your feet, its edges dashed and crawling, a scan line sweeping across it;
-    ///     the staff glows brighter and spits more static with every tag. Each tagged enemy wears a brand: a violet crackle round it,
-    ///     a diamond rune on it and a thin live wire back to your staff, so you can see who's locked after they wander off.
+    /// Arc Lightning's lock-on chain (Core/ArcLock.cs has the rules).
+    ///   Holding: the spark rider (the "Arc Lightning: jumping shock" pick page): no cone on screen; a floating shock jumps to each
+    ///     enemy as it's tagged and rides over the newest, growing a pip a stack, a faint trail behind it the release's path.
     ///   Letting go: a cyan bolt jumps hop to hop down the chain (FxKind.ArcLink), white-hot for 0.12 s, then fading over 0.6 s, each
     ///     landing in a white flash; stunned enemies crackle. Forked Volley's bolts (FxKind.ArcFork) curve out to alternate sides
     ///     and grow into their targets in 0.08 s.
@@ -62,20 +60,6 @@ namespace Arena
                 GlowDisc(c, r, col, a);
         }
 
-        void LockDashes(V2 a, V2 b, float t, Rgba col)
-        {
-            float len = (b - a).Length;
-            if (len < 1f)
-                return;
-            V2 d = (b - a) / len;
-            for (float x = -MathX.Fmod(t * 30f, 13f); x < len; x += 13f)
-            {
-                float x0 = Mathf.Max(0f, x), x1 = Mathf.Min(len, x + 6f);
-                if (x1 > x0)
-                    Line(a + d * x0, a + d * x1, 1.2f, col);
-            }
-        }
-
         /// The glow pass (Juice.cs DrawGlowPass): every Arc Lightning draw being held and every chain and fork bolt.
         void DrawArcLightningGlow()
         {
@@ -104,73 +88,93 @@ namespace Arena
             DrawArcLockFx(fx);
         }
 
-        /// The cone, the staff, and the brands and wires on everything tagged.
+        /// The spark rider: no cone on screen. A floating shock rides over the last enemy tagged, growing a pip a stack and turning
+        /// violet to cyan; each new tag it jumps there on a low arc, and a faint trail behind it is the path the release will run.
         void DrawArcLockCharge(Player p, bool mine, float t)
         {
-            float k = mine ? 1f : 0.4f;  // an ally's cone is quieter
+            float k = mine ? 1f : 0.5f;  // an ally's is quieter
             int n = p.ArcTags.Count, max = Game.ArcTagMax(p);
-            float fill = Mathf.Clamp01(p.DrawT / Mathf.Max(0.1f, game.BowFull(p)));
-            float half = Game.ArcHalf(p), reach = Game.ArcReach(p), aim = p.Aim;
-            V2 o = p.Disp;
-            // The cone: a glow from your feet out to its rim, dashed edges crawling outwards, and the scan line.
-            FanGradient(o, reach, LockViolet.WithAlpha((0.16f + 0.08f * fill) * k), LockViolet.WithAlpha(0.02f * k), 28, aim - half, 2f * half);
-            var edge = LockViolet.WithAlpha(0.55f * k);
-            LockDashes(o + V2.FromAngle(aim - half) * 14f, o + V2.FromAngle(aim - half) * reach, t, edge);
-            LockDashes(o + V2.FromAngle(aim + half) * 14f, o + V2.FromAngle(aim + half) * reach, t, edge);
-            int rim = 40;
-            for (int i = 0; i < rim; i += 2)
-            {
-                float a0 = aim - half + 2f * half * i / rim, a1 = aim - half + 2f * half * (i + 1) / rim;
-                Line(o + V2.FromAngle(a0) * reach, o + V2.FromAngle(a1) * reach, 1.2f, edge);
-            }
-            float scan = aim + half * 0.92f * Mathf.Sin(t * 7f);
-            Line(o, o + V2.FromAngle(scan) * reach, 2f, LockViolet.WithAlpha(0.28f * k));
-            // The staff: brighter and noisier with every tag.
-            V2 tip = o + V2.FromAngle(aim) * (p.Def.BodyR + 12f);
-            LockGlowDisc(tip, 12f + n * 2.4f, LockViolet, 0.4f + 0.04f * n);
-            uint s = LockSeed(p.Id, (int)(t * 18f));
-            for (int i = 0; i < 1 + n / 3; i++)
-            {
-                float a = LockRand(ref s) * MathX.Tau, l = 8f + n * 1.5f;
-                LockJag(tip, tip + V2.FromAngle(a) * l, 3, 3f, ref s);
-                LockBolt(0.7f, LockViolet, 0.8f, true);
-            }
-            // The brands and their live wires.
+            float aim = p.Aim, fill = Mathf.Clamp01(n / (float)max);
+            V2 tip = p.Disp + V2.FromAngle(aim) * (p.Def.BodyR + 12f);
+            Rgba col = StackCol(fill);
+            // The staff hums; the shock is out on the enemies.
+            LockGlowDisc(tip, 10f, LockViolet, 0.35f);
+            uint ss = LockSeed(p.Id, (int)(t * 18f));
+            LockJag(tip, tip + V2.FromAngle(LockRand(ref ss) * MathX.Tau) * 8f, 3, 2.5f, ref ss);
+            LockBolt(0.6f, LockViolet, 0.7f, true);
+            riderHov.Clear();
             for (int i = 0; i < n; i++)
             {
                 Enemy e;
-                if (!game.Enemies.TryGetValue(p.ArcTags[i], out e) || e.Hp <= 0f)
-                    continue;
-                V2 c = e.Disp;
-                float len = (c - tip).Length;
-                uint ws = LockSeed(i * 7 + p.Id, (int)(t * 14f));
-                LockJag(tip, c, Mathf.Max(6, (int)(len / 24f)), 7f, ref ws);
-                LockBolt(0.6f, LockViolet, 0.4f * (mine ? 1f : 0.6f), false);
-                DrawLockBrand(e, i, t);
+                if (game.Enemies.TryGetValue(p.ArcTags[i], out e) && e.Hp > 0f)
+                    riderHov.Add(e.Disp + new V2(0f, -(e.Radius + 7f) + 1.5f * Mathf.Sin(t * 5f + i)));
+            }
+            int m = riderHov.Count;
+            float travel = 1f;  // the jump under way (the newest tag's first RiderJump s)
+            foreach (var fx in FxOf(FxKind.ArcTag))
+                if (fx.Kind == FxKind.ArcTag && (int)fx.Pos2.X == p.Id && (int)fx.Radius == n - 1 && fx.T < RiderJump)
+                    travel = Mathf.Min(travel, fx.T / RiderJump);
+            // The trail: staff to the first, then hop to hop; the jump under way bright cyan.
+            for (int i = 0; i < m; i++)
+            {
+                V2 a = i == 0 ? tip : riderHov[i - 1], b = riderHov[i];
+                uint ws = LockSeed(i * 7 + p.Id, (int)(t * 12f));
+                bool newest = i == m - 1 && travel < 1f;
+                LockArch(a, b, ArchLift(a, b), Mathf.Max(6, (int)((b - a).Length / 16f)), 5f, ref ws);
+                LockBolt(newest ? 1.4f : 0.8f, newest ? LockCyan : LockViolet, newest ? k : (0.35f + 0.35f * (i + 1) / m) * k, newest);
+                if (i < m - 1)
+                    LockGlowDisc(b, 8f, LockViolet, 0.5f * k);  // the spark it left behind
+            }
+            // The shock: at the staff until the first tag, then riding the chain.
+            V2 prev = m >= 2 ? riderHov[m - 2] : tip;
+            V2 at = m == 0 ? tip + V2.FromAngle(aim) * 10f
+                : travel < 1f ? ArchAt(prev, riderHov[m - 1], ArchLift(prev, riderHov[m - 1]), Mathf.SmoothStep(0f, 1f, travel))
+                : riderHov[m - 1];
+            float r = 5f + 1.3f * n;
+            LockGlowDisc(at, 18f + 3.5f * n, col, (0.55f + 0.04f * n) * k);
+            uint os = LockSeed(p.Id * 3, (int)(t * 20f));
+            for (int i = 0; i < 4 + n / 2; i++)  // its crackle
+            {
+                float a = LockRand(ref os) * MathX.Tau, l = r + 5f + n + LockRand(ref os) * 6f;
+                LockJag(at + V2.FromAngle(a) * (r * 0.6f), at + V2.FromAngle(a) * l, 3, 2.5f, ref os);
+                LockBolt(0.8f, col, 0.95f * k, true);
+            }
+            Circle(at, r, col.WithAlpha(0.9f * k), 16);
+            Circle(at, r * 0.55f, Rgba.White.WithAlpha(k), 12);
+            for (int i = 0; i < n; i++)  // a pip per stack, orbiting
+            {
+                float a = t * 3.2f + i * MathX.Tau / Mathf.Max(1, n);
+                Circle(at + new V2(Mathf.Cos(a), Mathf.Sin(a) * 0.55f) * (r + 8f), 2.2f, col.WithAlpha(k), 6);
             }
             if (mine && n >= max)
-                LockGlowDisc(tip, 30f, Rgba.White, 0.25f + 0.15f * Mathf.Sin(t * 20f));  // full: the staff flickers white
+                LockGlowDisc(at, 32f, Rgba.White, 0.3f + 0.15f * Mathf.Sin(t * 20f));  // full: it flickers white
         }
 
-        /// A brand: a crackle round the enemy, a diamond rune on it, and the flash of being tagged.
-        void DrawLockBrand(Enemy e, int i, float t)
+        const float RiderJump = 0.16f;  // how long the shock takes to jump to a new tag
+        static readonly List<V2> riderHov = new List<V2>(16);
+
+        /// A jagged arc from a to b into lockPts, lifted `lift` px up at its middle.
+        static void LockArch(V2 a, V2 b, float lift, int n, float amp, ref uint s)
         {
-            V2 c = e.Disp;
-            float r = e.Radius + 4f;
-            uint s = LockSeed(e.Id * 13 + i, (int)(t * 16f));
-            for (int k = 0; k < 4; k++)
+            lockPts.Clear();
+            V2 nrm = (b - a).Normalized().Orthogonal();
+            for (int k = 0; k <= n; k++)
             {
-                float a = LockRand(ref s) * MathX.Tau;
-                LockJag(c + V2.FromAngle(a) * r, c + V2.FromAngle(a + 1f) * r, 4, 4f, ref s);
-                LockBolt(0.9f, LockViolet, 0.9f, true);
+                float u = (float)k / n;
+                float j = k > 0 && k < n ? (LockRand(ref s) * 2f - 1f) * amp * Mathf.Sin(Mathf.PI * u) : 0f;
+                lockPts.Add(ArchAt(a, b, lift, u) + nrm * j);
             }
-            var rune = LockViolet.WithAlpha(0.9f);
-            V2 up = c + new V2(0f, -5f), rt = c + new V2(4f, 0f), dn = c + new V2(0f, 5f), lf = c + new V2(-4f, 0f);
-            Line(up, rt, 1.5f, rune); Line(rt, dn, 1.5f, rune); Line(dn, lf, 1.5f, rune); Line(lf, up, 1.5f, rune);
-            foreach (var fx in FxOf(FxKind.ArcTag))
-                if (fx.Kind == FxKind.ArcTag && (int)fx.Pos2.Y == e.Id && fx.T < 0.15f)
-                    LockGlowDisc(c, 26f, LockViolet, 0.8f * (1f - fx.T / 0.15f));
         }
+
+        static float ArchLift(V2 a, V2 b) => Mathf.Min(40f, 8f + (b - a).Length * 0.18f);
+
+        static V2 ArchAt(V2 a, V2 b, float lift, float u)
+        {
+            V2 ctrl = (a + b) * 0.5f + new V2(0f, -lift);
+            return a * ((1f - u) * (1f - u)) + ctrl * (2f * (1f - u) * u) + b * (u * u);
+        }
+
+        static Rgba StackCol(float f) => new Rgba(Mathf.Lerp(LockViolet.R, LockCyan.R, f), Mathf.Lerp(LockViolet.G, LockCyan.G, f), Mathf.Lerp(LockViolet.B, LockCyan.B, f));
 
         /// A chain hop, a fizzle or a Forked Volley bolt.
         void DrawArcLockFx(Effect fx)

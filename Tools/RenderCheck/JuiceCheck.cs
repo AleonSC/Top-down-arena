@@ -353,7 +353,7 @@ class JuiceCheck {
       int onExtra = drawn(true), offExtra = drawn(false);
       set("fxOn", true);
       pl.Weapon = keep; g.Bot = botWas;
-      Check(onExtra > 0 && offExtra > 0, "Arc Lightning's cone, brand, chain hop and fork bolt draw with effects on and off (" + onExtra + " / " + offExtra + " extra vertices)");
+      Check(onExtra > 0 && offExtra > 0, "Arc Lightning's riding shock, chain hop and fork bolt draw with effects on and off (" + onExtra + " / " + offExtra + " extra vertices)");
     }
 
     // Off again: exactly the plain drawing.
