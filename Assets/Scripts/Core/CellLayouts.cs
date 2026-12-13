@@ -327,6 +327,10 @@ namespace Arena
                 Walls = new[] { W(100, 100, 350, 50), W(100, 450, 350, 50), W(400, 150, 50, 75), W(400, 375, 50, 75), W(0, 100, 100, 150), W(0, 350, 100, 150) },
                 Made = true,
                 Seams = 4 },
+            new CellLayout { Name = "Relic 1",
+                Walls = new[] { W(50, 50, 100, 100), W(450, 50, 100, 100), W(50, 450, 100, 100), W(450, 450, 100, 100), W(175, 175, 75, 25), W(175, 200, 25, 50), W(350, 175, 75, 25), W(400, 200, 25, 50), W(175, 400, 75, 25), W(175, 350, 25, 50), W(350, 400, 75, 25), W(400, 350, 25, 50) },
+                Made = true,
+                Node = new[] { 300, 300 } },
         };
 
         // The room-like layouts (doorways) and the junction ones, by name: a piece's dead ends, corridors, corners and junctions take
