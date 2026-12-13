@@ -2344,8 +2344,8 @@ static partial class Shot {
       GL.Tris.Clear(); GUI.Log.Clear();
       foreach (var q in gm.Players.Values) q.Disp = q.Pos;
     }
-    // ARCLOCK=<s>: Arc Lightning's lock-on chain (Core/ArcLock.cs, Game/ArcLockLook.cs) that long into the mockup's loop: fire held from 0,
-    // the cursor sweeping down the cone (one enemy walks out of it, still tagged), let go at 1.5 s; the chain hops from there.
+    // ARCLOCK=<s>: Arc Lightning's lock-on chain (Core/ArcLock.cs, Game/ArcLockLook.cs: the spark rider) that long in, on a clean floor: fire held
+    // from 0, the cursor sweeping down the cone (one enemy walks out of it, still tagged), let go at 1.5 s; the chain hops from there.
     // ARCFORK=1: Alt instead at 0 (Forked Volley at the enemies nearest the cursor), no hold.
     if (Environment.GetEnvironmentVariable("ARCLOCK") != null) {
       var ci = System.Globalization.CultureInfo.InvariantCulture;
@@ -2357,8 +2357,6 @@ static partial class Shot {
       foreach (var at0 in new[] { new V2(150f, -60f), new V2(190f, 40f), new V2(240f, -130f), new V2(270f, 95f), new V2(300f, -20f), new V2(330f, 150f), new V2(360f, -190f), new V2(220f, 210f), new V2(410f, 60f), new V2(-140f, 120f), new V2(480f, -40f) }) {
         var e = (Enemy)spawnAt.Invoke(gm, new object[] { EnemyType.Grunt, home + at0, 0f, 0, false }); e.Speed = 0f; e.FireT = 99f; e.SpawnT = 0f; e.MaxHp = e.Hp = 1e6f; e.Disp = e.Pos; foes.Add(e); }
       bool fork = Environment.GetEnvironmentVariable("ARCFORK") != null;
-      string mock = Environment.GetEnvironmentVariable("ARCMOCK");  // ARCMOCK=1|2|3: the jumping-shock mockup (ArcLockLook.cs DrawArcJump)
-      if (mock != null) { ArenaApp.ArcMock = int.Parse(mock); Game.ArcJumpPick = ArenaApp.ArcMock > 0; gm.Props.Clear(); gm.Layout = LayoutId.Open; }  // (ARCMOCK=0: today's look on the same clean floor)
       var draw = typeof(ArenaApp).GetMethod("DrawWorld", f2);
       int frames = Math.Max(1, (int)Math.Round(float.Parse(Environment.GetEnvironmentVariable("ARCLOCK"), ci) * 60f));
       for (int f = 0; f < frames; f++) {
@@ -2368,8 +2366,8 @@ static partial class Shot {
         bool alt = fork && f < 3;
         foes[1].Pos = home + new V2(190f, 40f) + new V2(-120f, 150f) * Math.Min(1f, tt / 1.4f);  // walks out of the cone, still tagged
         foreach (var e in foes) { e.Disp = e.Pos; e.FireT = 99f; }
-        if (mock != null) { gm.Props.Clear(); gm.Layout = LayoutId.Open; gm.RoomsUp = false; }
-        if (mock != null) foreach (var id in new System.Collections.Generic.List<int>(gm.Enemies.Keys)) if (!foes.Contains(gm.Enemies[id])) gm.Enemies.Remove(id);
+        gm.Props.Clear(); gm.Layout = LayoutId.Open; gm.RoomsUp = false;  // a clean floor: no walls, only the scene's enemies
+        foreach (var id in new System.Collections.Generic.List<int>(gm.Enemies.Keys)) if (!foes.Contains(gm.Enemies[id])) gm.Enemies.Remove(id);
         Time.unscaledDeltaTime = 1f / 60f; Time.unscaledTime += 1f / 60f;
         gm.FixedStep(1f / 60f, new PlayerInput { AimAt = cursor, Fire = fire, WeaponAction = alt });
         gm.Update(1f / 60f);

@@ -3,9 +3,10 @@ using System.Collections.Generic;
 
 namespace Arena
 {
-    /// Arc Lightning, the lock-on chain (mockup: the "Arc Lightning Lock-On" artifact, Static Brand look; Game/ArcLockLook.cs draws it).
-    ///   Hold fire: a wide cone (ArcConeHalf either side of your aim, ArcConeReach long) is scanned, and every ArcTagGap the enemy in
-    ///     it nearest your cursor is tagged (Player.ArcTags, replicated; FxKind.ArcTag), up to ArcMaxTags. A tag sticks when the enemy
+    /// Arc Lightning, the lock-on chain (the spark rider: the "Arc Lightning: jumping shock" pick page; Game/ArcLockLook.cs draws it).
+    ///   Hold fire: a wide cone (ArcConeHalf either side of your aim, ArcConeReach long, not drawn: you learn its feel) is scanned, and
+    ///     every ArcTagGap an enemy in it is tagged (Player.ArcTags, replicated; FxKind.ArcTag), up to ArcMaxTags: first the one nearest
+    ///     your cursor, then each time the one nearest the last tagged, so the shock jumps enemy to enemy. A tag sticks when the enemy
     ///     walks out of the cone; it's only lost when the enemy dies or you go down, switch weapon or the draw is cancelled.
     ///   Let go (FireVolley, KitWeapons.cs): lightning chains from your staff through every tag in the order they were tagged, one hop
     ///     every ArcHop (Player.ArcHops, landed by TickArcLock; FxKind.ArcLink). Each tag hit takes (Damage + ArcPerTag x tags), and a
@@ -21,9 +22,6 @@ namespace Arena
         public const int ArcMaxTags = 10, ArcFanTags = 2, ArcTagCap = 16;
         public const float ForkCd = 1.4f, ForkGap = 0.07f, ForkDamage = 14f, ForkPick = 200f, ForkRange = 560f, ForkBend = 55f;
         public const int ForkBolts = 3;
-        /// Mockup (the "Arc Lightning: jumping shock" pick page): each tag after the first goes to the enemy nearest the last one tagged
-        /// (in the cone), not the one nearest your cursor, so the shock jumps enemy to enemy. Off in the game.
-        public static bool ArcJumpPick;
 
         /// A chain or fork hit still to land (host only).
         public struct ArcHit
@@ -86,7 +84,7 @@ namespace Arena
                 return;
             Enemy best = null, last;
             float bestD = float.MaxValue;
-            V2 from = ArcJumpPick && p.ArcTags.Count > 0 && TryFoe(p.ArcTags[p.ArcTags.Count - 1], out last) ? last.Pos : p.AimAt;
+            V2 from = p.ArcTags.Count > 0 && TryFoe(p.ArcTags[p.ArcTags.Count - 1], out last) ? last.Pos : p.AimAt;
             foreach (var e in AllFoes(by: p.Id))
             {
                 if (!Targetable(e) || p.ArcTags.Contains(e.Id) || !InArcCone(p, p.Aim, e.Pos, e.Radius))
