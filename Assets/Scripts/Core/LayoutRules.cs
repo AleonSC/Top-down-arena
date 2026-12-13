@@ -541,6 +541,7 @@ namespace Arena
             public float[][] OutW, InW;  // their lengths: OutW[i][j] = |Direct[i, Out[i][j]]|, InW[k][j] = |Direct[In[k][j], k]|
             public bool[][] OutNarrow, InNarrow;  // a narrow line (Direct negative): clear for a body up to NarrowR, not GraphR
             public bool[][] OutCut, InCut;  // links through a crate that seals a gap (CrateSeals.cs; null: none), as of SealVer
+            public bool[][] OutCutSlim, InCutSlim;  // the same for a slim walker (its own seals: CrateSeals.cs SlimSealGap)
             public int SealVer = -1;
         }
 
@@ -967,8 +968,9 @@ namespace Arena
             var oneWay = OneWayWorld;
             var graph = GraphFor(d, portals);
             SealCuts(graph, w);  // (links through crates that seal a gap: CrateSeals.cs)
-            var inCut = graph.InCut;
-            var outCut = graph.OutCut;
+            bool slimSeal = r <= SlimSealR;  // (a slim walker threads slots between crates the rest can't: CrateSeals.cs)
+            var inCut = slimSeal ? graph.InCutSlim : graph.InCut;
+            var outCut = slimSeal ? graph.OutCutSlim : graph.OutCut;
             bool slim = r <= NarrowR;  // (a fatter walker keeps off the narrow lines)
             int n = w.Length;
             // The best walk to the target from every corner at once: a Dijkstra out from the target, backwards along the

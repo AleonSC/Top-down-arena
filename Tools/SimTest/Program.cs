@@ -469,6 +469,7 @@ static partial class Program
         Test("guardsteer", "Rioters and veteran Guards chasing you round the hand-made rooms reach you; a Guard flanks only with you in sight (WardenFaction.cs GuardFlank)", () => GuardSteerTest(Dt)),
         Test("channelsteer", "a Rioter pack comes into a half-square (36 px) channel after you: corners hug tight gaps, slim walkers take narrow lines (Layouts.cs TightPad, LayoutRules.cs NarrowR)", () => ChannelSteerTest(Dt)),
         Test("cratesteer", "enemies walk round the core plans' walls and crates together and reach you, none stuck at a crate or corner", () => CrateSteerTest(Dt)),
+        Test("cratedoor", "slim enemies thread the slots of a crate block in front of a door (the Core plan's top door) and reach you", () => CrateDoorTest(Dt)),
         Test("floorgrid", "the 50 px floor grid: the arena floor plans, cell layouts and pit variants, rolled room cover, the Survival room and the Wall Kick panels all sit on it", () => FloorGridTest()),
         Test("wiring", "wiring and placed cameras: door rows turn and mirror, cameras, plates and doors are no traps, the editor's problems, a built cell's plate, door and camera on both machines, the door shut until a player is on its plate, open everywhere, held for someone in its way, shut again", () => WiringTest(Dt)),
         Test("devcells", "Dev Kit DELETE CELL: a cell cut from its box, a line cut in two rooms, a one-cell room off with the rooms after it moved down, every map left sound, host only, players put on floor, the client in step", () => DevCellsTest(Dt)),
