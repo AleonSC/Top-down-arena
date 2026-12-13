@@ -14,6 +14,7 @@ namespace Arena
         int audioTab;              // Settings > Audio: 0 volumes, 1 music player
         float jukeScroll;          // the track list's scroll offset
         float jukeLastTime;        // where the track was last frame (a jump back = it looped round)
+        bool lobbyPlaysMenu;       // a Music Pack menu clip and no lobby clip: the menu clip plays on into the lobby (UpdateMusic)
 
         // --- Your own tracks (CustomMusic.cs) ---------------------------------------------------------------------------
 
@@ -32,6 +33,9 @@ namespace Arena
                         AddProjectClip(entries, ids, used, t.Title, t.Clip, t.Mood.ToString(), VolumeOf(t.Volume));
                 ReplaceTrack(MusicLibrary.Menu, pack.MainMenu);
                 ReplaceTrack(MusicLibrary.Lobby, pack.Lobby);
+                // Your menu clip and no lobby clip: keep yours playing in the lobby, not the generated lobby theme (a mix
+                // of the Lo-fi Lounge, Crystal Caves and Deep Freeze extra tracks, so it sounds like a music player pick).
+                lobbyPlaysMenu = pack.MainMenu != null && pack.MainMenu.Clip != null && (pack.Lobby == null || pack.Lobby.Clip == null);
                 ReplaceTrack(MusicLibrary.Battle, pack.WaveBattle);
                 foreach (var bs in pack.Bosses)
                     if (bs != null)
