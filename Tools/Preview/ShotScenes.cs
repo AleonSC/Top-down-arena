@@ -2358,7 +2358,7 @@ static partial class Shot {
         var e = (Enemy)spawnAt.Invoke(gm, new object[] { EnemyType.Grunt, home + at0, 0f, 0, false }); e.Speed = 0f; e.FireT = 99f; e.SpawnT = 0f; e.MaxHp = e.Hp = 1e6f; e.Disp = e.Pos; foes.Add(e); }
       bool fork = Environment.GetEnvironmentVariable("ARCFORK") != null;
       string mock = Environment.GetEnvironmentVariable("ARCMOCK");  // ARCMOCK=1|2|3: the jumping-shock mockup (ArcLockLook.cs DrawArcJump)
-      if (mock != null) { ArenaApp.ArcMock = int.Parse(mock); Game.ArcJumpPick = true; }
+      if (mock != null) { ArenaApp.ArcMock = int.Parse(mock); Game.ArcJumpPick = ArenaApp.ArcMock > 0; gm.Props.Clear(); gm.Layout = LayoutId.Open; }  // (ARCMOCK=0: today's look on the same clean floor)
       var draw = typeof(ArenaApp).GetMethod("DrawWorld", f2);
       int frames = Math.Max(1, (int)Math.Round(float.Parse(Environment.GetEnvironmentVariable("ARCLOCK"), ci) * 60f));
       for (int f = 0; f < frames; f++) {
@@ -2368,6 +2368,8 @@ static partial class Shot {
         bool alt = fork && f < 3;
         foes[1].Pos = home + new V2(190f, 40f) + new V2(-120f, 150f) * Math.Min(1f, tt / 1.4f);  // walks out of the cone, still tagged
         foreach (var e in foes) { e.Disp = e.Pos; e.FireT = 99f; }
+        if (mock != null) { gm.Props.Clear(); gm.Layout = LayoutId.Open; gm.RoomsUp = false; }
+        if (mock != null) foreach (var id in new System.Collections.Generic.List<int>(gm.Enemies.Keys)) if (!foes.Contains(gm.Enemies[id])) gm.Enemies.Remove(id);
         Time.unscaledDeltaTime = 1f / 60f; Time.unscaledTime += 1f / 60f;
         gm.FixedStep(1f / 60f, new PlayerInput { AimAt = cursor, Fire = fire, WeaponAction = alt });
         gm.Update(1f / 60f);
