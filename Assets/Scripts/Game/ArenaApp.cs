@@ -695,7 +695,7 @@ namespace Arena
         void UpdateMusic()
         {
             TickDecodes();
-            string wanted = session.Screen == AppScreen.Lobby ? MusicLibrary.Lobby : MusicLibrary.Menu, keep = null;
+            string wanted = session.Screen == AppScreen.Lobby && !lobbyPlaysMenu ? MusicLibrary.Lobby : MusicLibrary.Menu, keep = null;  // (your Music Pack menu clip carries on in the lobby when it has no lobby clip)
             if (session.Screen == AppScreen.Game && game.State != MatchState.GameOver && game.State != MatchState.Victory)
             {
                 wanted = "battle";
