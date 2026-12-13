@@ -2357,6 +2357,8 @@ static partial class Shot {
       foreach (var at0 in new[] { new V2(150f, -60f), new V2(190f, 40f), new V2(240f, -130f), new V2(270f, 95f), new V2(300f, -20f), new V2(330f, 150f), new V2(360f, -190f), new V2(220f, 210f), new V2(410f, 60f), new V2(-140f, 120f), new V2(480f, -40f) }) {
         var e = (Enemy)spawnAt.Invoke(gm, new object[] { EnemyType.Grunt, home + at0, 0f, 0, false }); e.Speed = 0f; e.FireT = 99f; e.SpawnT = 0f; e.MaxHp = e.Hp = 1e6f; e.Disp = e.Pos; foes.Add(e); }
       bool fork = Environment.GetEnvironmentVariable("ARCFORK") != null;
+      string mock = Environment.GetEnvironmentVariable("ARCMOCK");  // ARCMOCK=1|2|3: the jumping-shock mockup (ArcLockLook.cs DrawArcJump)
+      if (mock != null) { ArenaApp.ArcMock = int.Parse(mock); Game.ArcJumpPick = true; }
       var draw = typeof(ArenaApp).GetMethod("DrawWorld", f2);
       int frames = Math.Max(1, (int)Math.Round(float.Parse(Environment.GetEnvironmentVariable("ARCLOCK"), ci) * 60f));
       for (int f = 0; f < frames; f++) {

@@ -21,6 +21,9 @@ namespace Arena
         public const int ArcMaxTags = 10, ArcFanTags = 2, ArcTagCap = 16;
         public const float ForkCd = 1.4f, ForkGap = 0.07f, ForkDamage = 14f, ForkPick = 200f, ForkRange = 560f, ForkBend = 55f;
         public const int ForkBolts = 3;
+        /// Mockup (the "Arc Lightning: jumping shock" pick page): each tag after the first goes to the enemy nearest the last one tagged
+        /// (in the cone), not the one nearest your cursor, so the shock jumps enemy to enemy. Off in the game.
+        public static bool ArcJumpPick;
 
         /// A chain or fork hit still to land (host only).
         public struct ArcHit
@@ -81,13 +84,14 @@ namespace Arena
             p.ArcIdleT = 0f;
             if ((p.ArcTagT -= dt) > 0f || p.ArcTags.Count >= ArcTagMax(p))
                 return;
-            Enemy best = null;
+            Enemy best = null, last;
             float bestD = float.MaxValue;
+            V2 from = ArcJumpPick && p.ArcTags.Count > 0 && TryFoe(p.ArcTags[p.ArcTags.Count - 1], out last) ? last.Pos : p.AimAt;
             foreach (var e in AllFoes(by: p.Id))
             {
                 if (!Targetable(e) || p.ArcTags.Contains(e.Id) || !InArcCone(p, p.Aim, e.Pos, e.Radius))
                     continue;
-                float d = e.Pos.DistanceTo(p.AimAt);
+                float d = e.Pos.DistanceTo(from);
                 if (d < bestD)
                 {
                     bestD = d;
