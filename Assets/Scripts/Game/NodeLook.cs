@@ -135,7 +135,10 @@ namespace Arena
                     // (a relic node's pedestal, RelicLook.cs: the artefact it holds floats above it; once taken it stands empty and dim)
                     Rgba rink; int shape;
                     RelicStyle(relic, out rink, out shape);
-                    DrawRelicPedestal(c, t, spent ? -1 : shape, spent ? rink.WithAlpha(0.35f) : rink, 1f);
+                    var me = game.Me;
+                    int ni = me != null && !me.Downed && !spent ? game.RelicNodeNear(me.Pos, me.Def.BodyR) : -1;
+                    bool near = ni >= 0 && game.NodeSpot(ni).CloserThan(c, 4f);  // (you stand at it: Interact takes it)
+                    DrawRelicPedestal(c, t, spent ? -1 : shape, spent ? rink.WithAlpha(0.35f) : rink, 1f, near);
                     break;
                 }
                 default:

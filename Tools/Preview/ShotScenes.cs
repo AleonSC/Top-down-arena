@@ -3674,6 +3674,8 @@ static partial class Shot {
           xg.Expanded.Add(rr.Value); typeof(Game).GetField("expWorld", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(xg, null);
           var rn = new MapNode { Kind = vecOpen ? NodeKind.Chest : NodeKind.Relic, X = (short)(rr.Value.X + 350), Y = (short)(rr.Value.Y + 250), Spent = ped == null, Rule = ped != null ? (byte)(int.Parse(ped) + 1) : (byte)0 }; xg.Nodes.Add(rn);
           foreach (var pl in xg.Players.Values) pl.Pos = pl.Disp = new V2(rr.Value.X + 560, rr.Value.Y + 300);
+          string rat = Environment.GetEnvironmentVariable("RELICAT");  // RELICAT=dx,dy: you stand that far from the relic pedestal (dx,dy within ~60: at it, its tag and Interact key show; RelicLook.cs)
+          if (rat != null) { var ra = rat.Split(','); foreach (var pl in xg.Players.Values) pl.Pos = pl.Disp = xg.NodeSpot(xg.Nodes.Count - 1) + new V2(float.Parse(ra[0]), float.Parse(ra[1])); }
         }
       }
       xg.RoomsUp = true; xg.LayoutAge = 5f;

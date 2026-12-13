@@ -581,6 +581,10 @@ namespace Arena
             else if (session.Screen == AppScreen.Game && !menuUp && !tabHeld && GUIUtility.keyboardControl == 0 && game.Me != null && game.GateNear(game.Me.Pos) >= 0
                      && Keybinds.Down(KeyAction.Interact))
                 game.UseGate();
+            // At a relic pedestal (a relic room): F takes its relic, leaving your old one on it (Relics.cs; the tag: RelicLook.cs DrawRelicTag).
+            else if (session.Screen == AppScreen.Game && !menuUp && !tabHeld && GUIUtility.keyboardControl == 0 && game.Me != null && !game.Me.Downed
+                     && game.RelicNodeNear(game.Me.Pos, game.Me.Def.BodyR) >= 0 && Keybinds.Down(KeyAction.Interact))
+                game.TakeRelicNode();
             // At a pedestal in the shop room: F buys it (ShopPedestalLook.cs).
             else if (session.Screen == AppScreen.Game && !menuUp && !tabHeld && GUIUtility.keyboardControl == 0 && !PedestalSellUp(game.Me) && TickPedestalKey(game.Me))
             {

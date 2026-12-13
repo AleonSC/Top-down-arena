@@ -114,12 +114,45 @@ namespace Arena
         }
 
         /// A relic node's fixture once its room is built: the Slate pedestal and the artefact turning on its plate (c = the cell's middle).
-        void DrawRelicPedestal(V2 c, float t, int shape, Rgba ink, float k)
+        /// near: you stand at it (like a shop pedestal: brighter, a little bigger, a ring of ticks turning round it; Interact takes it).
+        void DrawRelicPedestal(V2 c, float t, int shape, Rgba ink, float k, bool near = false)
         {
             float pulse = 0.5f + 0.5f * Mathf.Sin(t * 2.2f);
-            V2 at = SlatePedestal(c, t, k, ink, ink, pulse, false, 1f);
+            V2 at = SlatePedestal(c, t, k, ink, ink, pulse, shape < 0, near ? 1.6f : 1f);
+            if (near)
+                for (int q = 0; q < 4; q++)
+                    Arc(c + new V2(0f, 30f * k), 42f * k, 2f, ink.WithAlpha(0.8f), 8, t * 1.2f + q * MathX.Tau / 4f, 0.9f);
             if (shape >= 0)
-                RelicGlyph(at, k * 0.75f, shape, ink, Mathf.Sin(t * 1.2f));
+                RelicGlyph(at, k * (near ? 0.86f : 0.75f), shape, ink, Mathf.Cos(t * 1.1f));  // (turning on its plate, like a shop pedestal's card)
+        }
+
+        /// HUD: the relic pedestal you stand at (a relic room): its name in its faction's ink, its faction, what it does and the Interact key
+        /// (take, or swap and leave yours on the pedestal), under the pedestal like a shop pedestal's panel.
+        void DrawRelicTag()
+        {
+            var me = game.Me;
+            if (me == null || me.Downed)
+                return;
+            int i = game.RelicNodeNear(me.Pos, me.Def.BodyR);
+            if (i < 0)
+                return;
+            var r = Relics.Held(game.Nodes[i]);
+            Rgba ink; int shape;
+            RelicStyle(r, out ink, out shape);
+            int f = Relics.FactionOf(r);
+            V2 q = ToUi(game.NodeSpot(i) + new V2(0f, 62f));
+            var panel = new Rect(q.X - 115f, q.Y, 230f, 112f);
+            Ui.Fill(panel, new Color(0.05f, 0.04f, 0.02f, 0.9f));
+            DkBox(panel, ink.ToColor(), 0.8f);
+            Ui.Label(new Rect(panel.x + 10f, panel.y + 4f, panel.width - 20f, 20f), Relics.Name(r).ToUpperInvariant(), 13, ink.ToColor(), TextAnchor.MiddleCenter, true);
+            Ui.Label(new Rect(panel.x + 10f, panel.y + 21f, panel.width - 20f, 14f), (f >= 0 ? RelicFactions[f].Name.ToUpperInvariant() + " RELIC" : "RELIC"), 9, CrtStyle.Muted, TextAnchor.MiddleCenter, true);
+            Ui.Label(new Rect(panel.x + 8f, panel.y + 37f, panel.width - 16f, 46f), Relics.Desc(r), 10, CrtStyle.Text, TextAnchor.UpperCenter, false, true);
+            string key = Keybinds.KeyName(Keybinds.Get(KeyAction.Interact)).ToUpperInvariant();
+            bool have = me.Relic == r;
+            string verb = have ? "YOU HOLD THIS RELIC" : me.Relic == RelicId.None ? key + "  TAKE" : key + "  SWAP  ·  LEAVES " + Relics.Name(me.Relic).ToUpperInvariant();
+            var b = new Rect(panel.x + 12f, panel.yMax - 24f, panel.width - 24f, 20f);
+            Ui.Pill(b, have ? new Color(0f, 0f, 0f, 0.65f) : CrtStyle.Gold);
+            Ui.Label(b, verb, 11, have ? CrtStyle.Muted : new Color(0.12f, 0.08f, 0.02f), TextAnchor.MiddleCenter, true);
         }
 
         V2 rgC; float rgK, rgSx; Rgba rgCol;
