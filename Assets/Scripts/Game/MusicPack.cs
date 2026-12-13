@@ -39,7 +39,7 @@ namespace Arena
         }
 
         [Tooltip("Replaces the main menu theme.")] public Slot MainMenu = new Slot();
-        [Tooltip("Replaces the lobby theme.")] public Slot Lobby = new Slot();
+        [Tooltip("Replaces the lobby theme. Left empty with a Main Menu clip set, the Main Menu clip plays on in the lobby.")] public Slot Lobby = new Slot();
         [Tooltip("Replaces the soft track under normal waves.")] public Slot WaveBattle = new Slot();
         [Tooltip("Plays instead of Wave Battle during the regular waves before this boss (its faction's waves).")] public List<BossSlot> Factions = new List<BossSlot>();
         [Tooltip("Replaces a boss's theme while it is on the field.")] public List<BossSlot> Bosses = new List<BossSlot>();
