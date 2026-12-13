@@ -627,13 +627,16 @@ namespace Arena
                 if (one)
                 {
                     ry += 21f;
-                    int job = CedPairRow(new Rect(inner.x, ry, inner.width, 18f), "JOB", "PIECE", "NODE ROOM", room.Node ? 1 : 0, CrtStyle.Good);
-                    if ((job == 1) != room.Node)
+                    int was = !room.Node ? 0 : room.NodeFor == (byte)(NodeKind.Relic + 1) ? 2 : room.NodeFor == (byte)(NodeKind.Shrine + 1) ? 3 : 1;
+                    int job = CedChoiceRow(new Rect(inner.x, ry, inner.width, 18f), "JOB", new[] { "PIECE", "NODE", "RELIC", "SHRINE" }, was, CrtStyle.Good);
+                    if (job != was)
                     {
                         RdPush();
-                        room.Node = job == 1;
+                        room.Node = job > 0;
+                        room.NodeFor = (byte)(job == 2 ? (int)NodeKind.Relic + 1 : job == 3 ? (int)NodeKind.Shrine + 1 : 0);
                         if (room.Node)
-                            rdNote = "A node room: the game places it for each shrine and relic, never for a piece. Set its cell's NODE spot in the Cell Editor.";
+                            rdNote = (job == 1 ? "A node room: the game places it for each shrine and relic" : job == 2 ? "A relic room: the game places it for each relic" : "A shrine room: the game places it for each shrine")
+                                + ", never for a piece. Set its cell's NODE spot in the Cell Editor.";
                     }
                 }
                 y = DrawRdVariantBox(col, box.yMax + 6f, room);

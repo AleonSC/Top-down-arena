@@ -96,6 +96,21 @@ static partial class Program
             RoomDesigns.All = new List<RoomDesign> { room };
             Check(Enumerable.Range(0, 12).All(k => RoomDesigns.Roll(new List<int[]> { new[] { k, 3 } }) == null) && Enumerable.Range(0, 12).All(k => RoomDesigns.Roll(new List<int[]> { new[] { k, 3 } }, 0, 0, true) != null),
                 "a piece never rolls a node room; a node room rolls only those");
+            var relicOnly = RoomDesign.New("Reliquary", PieceShape.Mono);
+            relicOnly.Live = true; relicOnly.Node = true; relicOnly.NodeFor = (byte)(NodeKind.Relic + 1);
+            relicOnly.Slots[0].Add(new RoomPick("Altar", 1, 0));
+            var relicBack = RoomDesigns.ParseRoom(RoomDesigns.Line(relicOnly));
+            Check(RoomDesigns.Line(relicOnly).EndsWith("\trelic") && relicBack.Node && relicBack.NodeFor == relicOnly.NodeFor, "a RELIC room's tag reads back");
+            RoomDesigns.All = new List<RoomDesign> { relicOnly };
+            Func<int, int, bool> rolls = (k, kind) => RoomDesigns.Roll(new List<int[]> { new[] { k, 3 } }, 0, 0, true, kind) != null;
+            Check(Enumerable.Range(0, 12).All(k => rolls(k, (int)NodeKind.Relic) && !rolls(k, (int)NodeKind.Shrine) && rolls(k, -1)),
+                "a RELIC room rolls for a relic's room (and an old save's, kind unknown), never a shrine's");
+            var kept = r; kept.Kind = RoomKind.Node; kept.Mini = (byte)(NodeKind.Shrine + 1);
+            var relicKept = kept; relicKept.Mini = (byte)(NodeKind.Relic + 1);
+            Check(!CellLayouts.Plans(new List<ExpansionRoom> { kept }).Values.Any(pl => pl.Layout == at) && CellLayouts.Plans(new List<ExpansionRoom> { relicKept }).Values.Any(pl => pl.Layout == at),
+                "a shrine's room skips a RELIC room; a relic's room rolls it");
+            Check(r.Mini == (byte)(NodeKind.Shrine + 1), "a placed node room keeps its node's kind");
+            RoomDesigns.All = new List<RoomDesign> { room };
 
             var built = new List<ExpansionRoom>(core) { r };
             built.AddRange(bridge.Rooms);

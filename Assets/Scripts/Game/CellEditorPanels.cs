@@ -636,12 +636,15 @@ namespace Arena
         }
 
         /// Two choice keys on a row (THICK / THIN, beat A / B); returns the one lit after a click.
-        int CedPairRow(Rect row, string label, string a, string b, int on, Color ink)
+        int CedPairRow(Rect row, string label, string a, string b, int on, Color ink) => CedChoiceRow(row, label, new[] { a, b }, on, ink);
+
+        /// Choice keys on a row (PIECE / NODE / RELIC / SHRINE); returns the one lit after a click.
+        int CedChoiceRow(Rect row, string label, string[] keys, int on, Color ink)
         {
             Ui.Label(new Rect(row.x, row.y, 50f, row.height), label, 9, CrtStyle.Desc, TextAnchor.MiddleLeft, true);
-            var cells = DkStack.Cells(new Rect(row.x + 52f, row.y, row.width - 52f, row.height), 2, 4f);
-            if (DkToolKey(cells[0], a, on == 0, 10, ink.Equals(CrtStyle.Danger), ink.Equals(CrtStyle.Danger) ? (Color?)null : ink)) on = 0;
-            if (DkToolKey(cells[1], b, on == 1, 10, ink.Equals(CrtStyle.Danger), ink.Equals(CrtStyle.Danger) ? (Color?)null : ink)) on = 1;
+            var cells = DkStack.Cells(new Rect(row.x + 52f, row.y, row.width - 52f, row.height), keys.Length, 4f);
+            for (int i = 0; i < keys.Length; i++)
+                if (DkToolKey(cells[i], keys[i], on == i, 10, ink.Equals(CrtStyle.Danger), ink.Equals(CrtStyle.Danger) ? (Color?)null : ink)) on = i;
             return on;
         }
 
@@ -672,7 +675,7 @@ namespace Arena
             switch (t)
             {
                 case CellTool.Pit: return "Drag out a pit over whole floor squares. Shift draws one over a pit.";
-                case CellTool.Node: return "Click to set the NODE spot: where a node room's shrine or relic stands (one per cell, keep clear floor round it). Tag the room NODE ROOM on the ROOMS tab.";
+                case CellTool.Node: return "Click to set the NODE spot: where a node room's shrine or relic stands (one per cell, keep clear floor round it). Set the room's JOB to NODE, RELIC or SHRINE on the ROOMS tab.";
                 case CellTool.Select: return "Click anything to select it, drag to move it. Nothing is placed.";
                 case CellTool.Spikes: return "Drag out a spike plate; click one to switch its beat A / B.";
                 case CellTool.Slow: return "Drag out a slow field over whole floor squares.";

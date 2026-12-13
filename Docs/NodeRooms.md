@@ -39,7 +39,7 @@ round it, `Expansion.NodeSpotIn` moves it to the middle of its cell. That middle
   other sides take door spots. Bots build toward it (`BotCardGoal`: any sealed room but a mini-boss's). Its cells take set traps (`RoomTraps.Eligible`).
 - **Step 3**: `CellLayout.Node` (x, y; save line field 17, the code fold, turns, mirrors, STAMP / ROLL, whole rooms), the Cell Editor's
   NODE tool (N, BUILD row; base-only on a tier variant), its problem (in a wall, a pit or within 50 px of the edge). `RoomDesign.Node`
-  (`node` at the end of its line; the ROOMS tab's JOB: PIECE / NODE ROOM row, one-cell rooms only): a node room's problems (one cell,
+  (`node`, `relic` or `shrine` at the end of its line; the ROOMS tab's JOB: PIECE / NODE / RELIC / SHRINE row, one-cell rooms only; RELIC and SHRINE, owner Dec 13: `RoomDesign.NodeFor`, a waiting node room keeps its node's kind in `ExpansionRoom.Mini`): a node room's problems (one cell,
   a NODE spot), `RoomDesigns.Roll(..., node)`: pieces never roll one, node rooms only those. `Expansion.NodeSpotIn` stands a shrine or
   relic on its cell's NODE spot (`CellLayouts.NodeSpot`), waiting or joined.
 - **Step 4**: README, CODEMAP, Docs/Nodes.md, Docs/RelicNodes.md; an old save's loose nodes keep working as before.

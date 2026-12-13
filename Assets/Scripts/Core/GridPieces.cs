@@ -200,6 +200,7 @@ namespace Arena
                 return null;
             var room = r.Value;
             room.Kind = RoomKind.Node;
+            room.Mini = (byte)((int)kind + 1);  // (its node's kind, so it rolls your relic or shrine rooms: RoomDesign.NodeFor; 0 on an old save: any)
             node = new MapNode { X = (short)(room.X + room.W / 2), Y = (short)(room.Y + room.H / 2), Kind = kind };
             return room;
         }
