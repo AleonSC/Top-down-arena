@@ -85,6 +85,7 @@ namespace Arena
         BuildCursor,  // client -> host: where your pointer is and what you edit (short x, y, byte state, string what); host -> all: everyone's (byte count, then int player and the same) (BuildCursors.cs)
         BuildAsk,     // client -> host, the Cell Editor mode: send me every thing as you have it (no payload) (BuildSync.cs)
         BuildAll,     // host -> one client: every thing (byte kinds, then per kind ushort count and each string name, string line) (BuildSync.cs)
+        RelicTake,    // client -> host: Interact at a relic pedestal takes its relic (ushort node index) (Relics.cs)
 
         // Hello and Reject keep fixed values so every version can understand them, whatever else changes.
         Reject = 200,
@@ -148,7 +149,7 @@ namespace Arena
         /// Bump this whenever the layout of the messages the two games send each other changes (a field read or written).
         /// Players on different versions can't play together; the host turns them away with a message. New ids and cards
         /// need no bump: `IdsHash` tells two builds with different ones apart by itself.
-        public const int ProtocolVersion = 615;  // history: Docs/ProtocolHistory.md
+        public const int ProtocolVersion = 616;  // history: Docs/ProtocolHistory.md
 
         static int idsHash;
 
@@ -804,6 +805,9 @@ namespace Arena
                     break;
                 case Msg.MysteryDoor:
                     Game.OnMysteryDoor(peer, r);
+                    break;
+                case Msg.RelicTake:
+                    Game.OnRelicTake(peer, r);  // Relics.cs
                     break;
                 case Msg.PieceShape:
                     Game.OnPieceShape(peer, r);  // PieceShapes.cs

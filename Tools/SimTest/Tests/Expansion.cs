@@ -372,32 +372,40 @@ static partial class Program
                 Check(g.Props.Values.Count(q => q.Kind == PropKind.Chest && !q.Open && q.Pos.DistanceTo(chest.Pos) < 1f) == 0, "a spent node holds no second chest");
                 g.Nodes.RemoveAt(ci);
 
-                // A relic node (Relics.cs): walking up to it gives that player its relic; an old relic is left in the node.
+                // A relic node (Relics.cs): a pedestal; Interact at it (HostTakeRelic) gives that player its relic, walking up alone doesn't;
+                // an old relic is left on it.
+                var takeRelic = typeof(Game).GetMethod("HostTakeRelic", flags);
                 var relic = new MapNode { X = chest.X, Y = chest.Y, Kind = NodeKind.Relic };
                 g.Nodes.Add(relic);
                 int rni = g.Nodes.Count - 1;
                 pl.Pos = relic.Pos + new V2(400f, 0f);
-                tickNodes.Invoke(g, null);
-                Check(!g.Nodes[rni].Spent && g.Players.Values.All(q => q.Relic == RelicId.None), "a relic node waits for someone to walk up");
+                takeRelic.Invoke(g, new object[] { pl.Id, rni });
+                Check(!g.Nodes[rni].Spent && g.Players.Values.All(q => q.Relic == RelicId.None) && g.RelicNodeNear(pl.Pos, pl.Def.BodyR) < 0, "a relic pedestal can't be taken from afar");
                 var wantRelic = Relics.ForNode(relic);
                 pl.Pos = relic.Pos;
+                bool wasBot = pl.IsBot;
+                pl.IsBot = false;
                 tickNodes.Invoke(g, null);
+                Check(!g.Nodes[rni].Spent && pl.Relic == RelicId.None && g.RelicNodeNear(pl.Pos, pl.Def.BodyR) == rni, "standing at it takes nothing until you press Interact");
+                takeRelic.Invoke(g, new object[] { pl.Id, rni });
                 Check(g.Nodes[rni].Spent && wantRelic != RelicId.None && pl.Relic == wantRelic && g.Players.Values.All(q => q == pl || q.Relic == RelicId.None),
-                    "walking onto it gives only that player its relic (" + Relics.Name(wantRelic) + ") and spends the node");
-                // swapping: a player holding another relic leaves it in the node
+                    "Interact at it gives only that player its relic (" + Relics.Name(wantRelic) + ") and spends the node");
+                Check(g.RelicNodeNear(pl.Pos, pl.Def.BodyR) < 0, "a spent pedestal can't be used");
+                // swapping: a player holding another relic leaves it on the pedestal
                 var swapRelic = wantRelic == RelicId.Backup ? RelicId.HallwayRunner : RelicId.Backup;
                 relic = new MapNode { X = chest.X, Y = chest.Y, Kind = NodeKind.Relic };
                 g.Nodes[rni] = relic;
                 pl.Relic = swapRelic;
+                takeRelic.Invoke(g, new object[] { pl.Id, rni });
+                Check(!g.Nodes[rni].Spent && pl.Relic == wantRelic && Relics.Held(g.Nodes[rni]) == swapRelic, "taking a relic leaves your old one on the pedestal");
+                takeRelic.Invoke(g, new object[] { pl.Id, rni });
+                Check(pl.Relic == swapRelic && Relics.Held(g.Nodes[rni]) == wantRelic, "pressing again swaps back");
+                // a bot with no relic standing at it takes it on its own
+                pl.Relic = RelicId.None;
+                pl.IsBot = true;
                 tickNodes.Invoke(g, null);
-                Check(!g.Nodes[rni].Spent && pl.Relic == wantRelic && Relics.Held(g.Nodes[rni]) == swapRelic, "taking a relic leaves your old one in the node");
-                tickNodes.Invoke(g, null);
-                Check(pl.Relic == wantRelic, "you can't swap straight back while standing on it");
-                pl.Pos = relic.Pos + new V2(400f, 0f);
-                tickNodes.Invoke(g, null);
-                pl.Pos = relic.Pos;
-                tickNodes.Invoke(g, null);
-                Check(pl.Relic == swapRelic && Relics.Held(g.Nodes[rni]) == wantRelic, "walking away and back swaps again");
+                Check(pl.Relic == wantRelic && g.Nodes[rni].Spent, "a bot with no relic at a pedestal takes its relic");
+                pl.IsBot = wasBot;
                 var save2 = new RunSave { Wave = 6, HasExpansion = true, Nodes = { g.Nodes[rni] } }; save2.Seats.Add(new SeatSave());
                 var back2 = RunSave.Parse(save2.ToText());
                 Check(back2 != null && back2.Nodes.Count == 1 && back2.Nodes[0].Drop == g.Nodes[rni].Drop, "a relic left in a node survives a saved run");

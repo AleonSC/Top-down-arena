@@ -133,6 +133,7 @@ namespace Arena
             DrawBallistaHint();  // by a Ballista or on one: the key to mount or leave it (BallistaLook.cs)
             DrawGadgetFloorHint();  // by a floor gadget: the keys to pick it up or scrap it (ScrapLook.cs)
             DrawPedestalTags();  // the pedestal shop's prices and the ware you stand at (ShopPedestalLook.cs)
+            DrawRelicTag();  // the relic pedestal you stand at: its name, what it does and the Interact key (RelicLook.cs)
             DrawMysteryHint();   // mystery doors' price tags and keys (MysteryDoorLook.cs)
             DrawCellEdHud();     // the Cell Editor mode: every room's name, the plate and EDIT THIS ROOM (CellEditorModeUi.cs)
             DrawHospitalHint();  // the Field Hospital's pick hint, time left and eject countdown (FieldHospitalLook.cs)

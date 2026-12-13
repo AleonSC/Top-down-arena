@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 
 namespace Arena
 {
@@ -27,7 +28,7 @@ namespace Arena
     {
         public const int WallBounces = 1;        // Wall Bounce: bounces off walls and pillars per shot
         public const float WallBounceDmg = 0.7f; // the damage a shot keeps each bounce
-        public const float TakeReach = 46f;      // how close a player walks to a relic node to take it
+        public const float TakeReach = 46f;      // how close (past their body) a player stands to a relic pedestal to take it with Interact
         public const float BackupHp = 0.5f;      // Backup: the share of max health you get back up with (owner Nov 17: an auto revive, gone after use)
         public const float BackupInvuln = 2f;    // and the grace after it
         public const float HallSpeed = 1.25f;    // Hallway Runner: move speed in a hallway
@@ -157,60 +158,85 @@ namespace Arena
 
     public partial class Game
     {
-        /// Host: player id -> the relic node (index) they just swapped at; they can take from it again only after walking out of its reach.
-        readonly Dictionary<int, int> relicSwapped = new Dictionary<int, int>();
-
-        /// Host, every tick of a wave (from TickNodes): a claimed relic node gives its relic to the first player to walk up to it (one who
-        /// doesn't already hold that relic). That player's own relic, if any, is left in the node in its place; with no old relic the node is spent.
-        void TickRelicNodes()
+        /// The relic node (index) within reach of p that can be taken now (claimed, not spent), nearest first; -1 if none. Like a shop
+        /// room's pedestal, Interact takes it (`TakeRelicNode`).
+        public int RelicNodeNear(V2 p, float bodyR = 0f)
         {
-            if (relicSwapped.Count > 0)
-            {
-                var gone = new List<int>();
-                foreach (var kv in relicSwapped)
-                {
-                    Player sp;
-                    if (!Players.TryGetValue(kv.Key, out sp) || kv.Value >= Nodes.Count || !sp.Pos.CloserThan(NodeSpot(kv.Value), Relics.TakeReach + sp.Def.BodyR + 12f))
-                        gone.Add(kv.Key);
-                }
-                foreach (var id in gone)
-                    relicSwapped.Remove(id);
-            }
+            if (!ExpandingOn)
+                return -1;
+            int best = -1;
+            float bestD = Relics.TakeReach + bodyR;
             for (int i = 0; i < Nodes.Count; i++)
             {
                 var nd = Nodes[i];
                 if (nd.Kind != NodeKind.Relic || nd.Spent || !Expansion.NodeClaimed(Expanded, nd))
                     continue;
-                var r = Relics.Held(nd);
-                Player taker = null;
-                foreach (var p in Players.Values)
-                {
-                    int lockedAt;
-                    if (p.Downed || p.Relic == r || (relicSwapped.TryGetValue(p.Id, out lockedAt) && lockedAt == i) || !p.Pos.CloserThan(NodeSpot(i), Relics.TakeReach + p.Def.BodyR))
-                        continue;
-                    taker = p;
-                    break;
-                }
-                if (taker == null)
-                    continue;
-                var old = taker.Relic;
-                taker.Relic = r;
-                Recalc(taker);  // (a faction relic changes stats)
-                if (old == RelicId.None)
-                {
-                    nd.Spent = true;
-                    nd.Drop = 0;
-                }
-                else
-                {
-                    nd.Drop = (byte)((int)old + 1);  // (their old relic stays in the node for anyone to take)
-                    relicSwapped[taker.Id] = i;
-                }
-                Nodes[i] = nd;
-                BroadcastFx(FxKind.Ring, NodeSpot(i), Rgba.Gold, 90f, 0.5f, Sfx.Pick);
-                DoLog("player " + taker.Id + " took a relic: " + Relics.Name(r) + (old != RelicId.None ? " (left " + Relics.Name(old) + ")" : ""));
-                BroadcastExpansion();
+                float d = NodeSpot(i).DistanceTo(p);
+                if (d <= bestD) { bestD = d; best = i; }
             }
+            return best;
+        }
+
+        /// Your own game: Interact at a relic pedestal takes its relic (your old one, if any, is left on the pedestal).
+        public void TakeRelicNode()
+        {
+            if (Me == null || Me.Downed)
+                return;
+            int i = RelicNodeNear(Me.Pos, Me.Def.BodyR);
+            if (i < 0)
+                return;
+            if (IsHost)
+            {
+                HostTakeRelic(MyId, i);
+                return;
+            }
+            var w = Proto.Begin(Msg.RelicTake);
+            w.Write((ushort)i);
+            session.SendToHost(Proto.End(w));
+        }
+
+        public void OnRelicTake(int peer, BinaryReader r) => HostTakeRelic(peer, r.ReadUInt16());
+
+        /// Host, every tick of a wave (from TickNodes): a bot standing at a relic pedestal with no relic takes it (players press Interact).
+        void TickRelicNodes()
+        {
+            foreach (var p in Players.Values)
+            {
+                if (!p.IsBot || p.Downed || p.Relic != RelicId.None)
+                    continue;
+                int i = RelicNodeNear(p.Pos, p.Def.BodyR);
+                if (i >= 0)
+                    HostTakeRelic(p.Id, i);
+            }
+        }
+
+        /// Host: player id takes relic node i's relic (from Interact at its pedestal, or a bot). Their own relic, if any, is left on the
+        /// pedestal in its place; with no old relic the node is spent. Nothing happens if they already hold that relic or stand too far.
+        void HostTakeRelic(int id, int i)
+        {
+            Player taker;
+            if (!IsHost || !Players.TryGetValue(id, out taker) || taker.Downed || i < 0 || i >= Nodes.Count)
+                return;
+            var nd = Nodes[i];
+            if (nd.Kind != NodeKind.Relic || nd.Spent || !Expansion.NodeClaimed(Expanded, nd) || !taker.Pos.CloserThan(NodeSpot(i), Relics.TakeReach + taker.Def.BodyR + 30f))
+                return;
+            var r = Relics.Held(nd);
+            if (taker.Relic == r)
+                return;
+            var old = taker.Relic;
+            taker.Relic = r;
+            Recalc(taker);  // (a faction relic changes stats)
+            if (old == RelicId.None)
+            {
+                nd.Spent = true;
+                nd.Drop = 0;
+            }
+            else
+                nd.Drop = (byte)((int)old + 1);  // (their old relic stays on the pedestal for anyone to take)
+            Nodes[i] = nd;
+            BroadcastFx(FxKind.Ring, NodeSpot(i), Rgba.Gold, 90f, 0.5f, Sfx.Pick);
+            DoLog("player " + taker.Id + " took a relic: " + Relics.Name(r) + (old != RelicId.None ? " (left " + Relics.Name(old) + ")" : ""));
+            BroadcastExpansion();
         }
 
         /// Host, as a player would go down (DownIfDead): Backup gets them straight back up once, then the relic is gone.
