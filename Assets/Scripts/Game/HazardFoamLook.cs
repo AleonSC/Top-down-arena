@@ -111,6 +111,7 @@ namespace Arena
             float k = b.Life0 > 0f ? Mathf.Clamp01(1f - b.Life / b.Life0) : 1f, lift = Mathf.Sin(k * Mathf.PI) * 14f;
             Circle(b.Pos, 3f, new Rgba(0f, 0f, 0f, 0.25f), 8);  // its shadow on the floor
             V2 at = b.Pos + new V2(0f, -lift);
+            PvShotUp(lift);
             Circle(at, 4.6f, FmRim, 10);
             Circle(at, 3.6f, FmCream, 10);
             Circle(at + new V2(-1.2f, -1.2f), 1.2f, Rgba.White, 6);

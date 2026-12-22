@@ -2,9 +2,10 @@ using System; using System.Linq; using System.Collections.Generic; using UnityEn
 using Arena;
 
 partial class Shot {
-  /// MODELSHEET=<enemies|minions|zones>[:A,B,C]: those (or all of them) in a grid with no walls, for their 3D models
+  /// MODELSHEET=<enemies|minions|zones|shots|cards>[:A,B,C]: those (or all of them) in a grid with no walls, for their 3D models
   /// (Game/Views/Models/Relief.cs). MODELPAGE=<n> the n-th page of MODELPER (default 24); MODELGAP=<units> between them;
   /// MODELTURN=<rad> their facing (default toward you); MODELAGE=<0-1> how far through its life a zone is.
+  /// shots: every bullet kind halfway through its flight; cards: a chest card of each LootKind, turning.
   /// e.g. MODELSHEET=enemies VIEW=3d NINJA=0 ZOOM=1.6 CAMAT=640,360 shot.sh x hud -50 9 1 (the Devourer's open arena); bosses only when named
   static void ModelSheet(Player me) {
     string want = Environment.GetEnvironmentVariable("MODELSHEET");
@@ -14,7 +15,8 @@ partial class Shot {
     var g = host.Game; g.Enemies.Clear(); g.Bullets.Clear(); g.Minions.Clear(); g.Zones.Clear(); g.Props.Clear(); g.Effects.Clear();
     var parts = want.Split(':');
     var names = parts.Length > 1 ? parts[1].Split(',').ToList()
-      : (parts[0] == "enemies" ? Enum.GetNames(typeof(EnemyType)) : parts[0] == "minions" ? Enum.GetNames(typeof(MinionKind)) : Enum.GetNames(typeof(ZoneKind))).Where(n => n != "None" && n != "RoomTurret" && n != "Warden" && (parts[0] != "enemies" || !Defs.Get((EnemyType)Enum.Parse(typeof(EnemyType), n)).IsBoss) && n != "Decoy" && n != "Gatekeeper").ToList();
+      : parts[0] == "shots" ? typeof(Defs).GetFields().Where(q => q.IsLiteral && q.FieldType == typeof(byte)).Select(q => q.Name).ToList()
+      : parts[0] == "cards" ? Enum.GetNames(typeof(LootKind)).Concat(Enum.GetNames(typeof(LootKind))).ToList() : (parts[0] == "enemies" ? Enum.GetNames(typeof(EnemyType)) : parts[0] == "minions" ? Enum.GetNames(typeof(MinionKind)) : Enum.GetNames(typeof(ZoneKind))).Where(n => n != "None" && n != "RoomTurret" && n != "Warden" && (parts[0] != "enemies" || !Defs.Get((EnemyType)Enum.Parse(typeof(EnemyType), n)).IsBoss) && n != "Decoy" && n != "Gatekeeper").ToList();
     int per = (int)num("MODELPER", 24), page = (int)num("MODELPAGE", 0);
     names = names.Skip(per * page).Take(per).ToList();
     float gap = num("MODELGAP", parts[0] == "zones" ? 130f : 74f);
@@ -30,7 +32,15 @@ partial class Shot {
       var at = mid + new V2((i % cols - (cols - 1) / 2f) * gap, (i / cols - (rows - 1) / 2f) * gap);
       float face = MathX.Pi / 2f + num("MODELTURN", 0f);
       try {
-        if (parts[0] == "enemies") {
+        if (parts[0] == "shots") {
+          bool boss = names[i] == "Boss", shaped = names[i] == "Dart" || names[i] == "Crescent";  // (MODELSHEET=shots:Boss,Dart,Crescent: a boss's shot, the shaped ones)
+          byte kind = boss || shaped ? Defs.SmallShot : (byte)typeof(Defs).GetField(names[i]).GetValue(null);
+          var b = (Bullet)typeof(Game).GetMethod("SpawnBullet", f2).Invoke(g, new object[] { kind, at, V2.FromAngle(-0.5f + num("MODELTURN", 0f)) * 300f, 0f, 1f, 10f, Defs.IsEnemyShot(kind) ? 0 : me.Id, false, 0f });
+          b.Pos = at; b.Life0 = 1f; b.Life = 0.5f; b.FromBoss = boss; if (shaped) b.Look = (ShotLook)Enum.Parse(typeof(ShotLook), names[i]);
+        } else if (parts[0] == "cards") {
+          var u = System.Array.FindIndex(Upgrades.All, q => (int)q.Rarity == i % 4);
+          g.Loots[800 + i] = new Loot { Id = 800 + i, Owner = me.Id, Kind = (LootKind)Enum.Parse(typeof(LootKind), names[i]), Upgrade = Mathf.Max(0, u), Pos = at, Age = 3f + i * 0.37f };
+        } else if (parts[0] == "enemies") {
           var e = (Enemy)sp.Invoke(g, new object[] { Enum.Parse(typeof(EnemyType), names[i]), at, 0f, 0, false });
           e.SpawnT = 0f; e.Spawning = false; e.Disp = e.Pos = at; e.Facing = face;
         } else if (parts[0] == "minions") {

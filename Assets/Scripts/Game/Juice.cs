@@ -1412,6 +1412,7 @@ namespace Arena
             var mid = col.WithAlpha(a * 0.38f);
             var rim = col.WithAlpha(0f);
             var core = col.WithAlpha(a);
+            bool disc = RlDiscBegin(c);  // (a shot in the 3D view: it faces the camera, Views/Models/ReliefShots.cs)
             for (int i = 0; i < segs; i++)
             {
                 V2 d0 = V2.FromAngle(MathX.Tau * i / segs), d1 = V2.FromAngle(MathX.Tau * (i + 1) / segs);
@@ -1419,6 +1420,8 @@ namespace Arena
                 VTri(c + d0 * r, rim, c + d1 * (r * 0.3f), mid, c + d0 * (r * 0.3f), mid);
                 VTri(c + d0 * (r * 0.3f), mid, c + d1 * (r * 0.3f), mid, c, core);
             }
+            if (disc)
+                rlDiscOn = false;
         }
 
         /// A disc fading from `inner` at its centre to `outer` at its rim (scorch marks, corner tints).

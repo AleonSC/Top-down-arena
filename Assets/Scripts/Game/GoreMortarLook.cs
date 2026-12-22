@@ -280,6 +280,7 @@ namespace Arena
             float hi = Mathf.Clamp01(z / 170f);
             Ellipse(b.Pos, r * 1.1f * (1f - 0.35f * hi), r * 0.8f * (1f - 0.35f * hi), 0f, new Rgba(0f, 0f, 0f, 0.5f - 0.25f * hi), 16);
             V2 at = b.Pos + new V2(0f, -z), back = b.Vel.IsZero ? V2.Zero : -b.Vel.Normalized();
+            PvShotUp(z);
             for (int g = 3; g >= 1; g--)
                 ClotFan(at + back * (g * 9f), r * (1f - g * 0.12f), t, b.Id + g, ClotMid.WithAlpha(0.18f * (4 - g) / 3f));
             DrawClotBlob(at, r, t * 1.6f, b.Id * 0.7f, 0.6f);

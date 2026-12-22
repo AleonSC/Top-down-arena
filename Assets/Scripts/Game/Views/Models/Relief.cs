@@ -35,6 +35,8 @@ namespace Arena
         bool rlStatic;               // a thing on the floor: its parts stand on the floor, none hang in the air
         float rlTall;                // over 0: a wall or a door: its bodies stand this high, what's drawn on them is thin
         bool rlBall;                 // its body is a ball (an orb, a star, a moon), not a drum
+        bool rlShot;                 // a shot in the air: round shapes are balls, the rest solids round its height (ReliefShots.cs)
+        bool rlPlain;                // a plate (a chest card's face): every shape lies flat on it, in the order drawn
         V2[] rlTri = new V2[768];     // the shape being drawn: its triangles' corners
         int rlN;                     // how many corners
         bool rlSkip;                 // it's off the screen: nothing is kept
@@ -57,7 +59,7 @@ namespace Arena
             pvModelNow = true;
             PvGroupAt((at.X - pvCam.x) * pvFwd.x + (at.Y - pvCam.y) * pvFwd.y);
             rlAt = at; rlR = Mathf.Max(2f, r); rlZ0 = z; rlLong = reach; rlK = tall;
-            rlTop = z; rlFlatZ = z; rlHeld = false; rlBody = false; rlBall = false; rlSolidA = RlSolidAlpha; rlUp = false; rlStatic = false; rlTall = 0f; rlShift = V2.Zero;
+            rlTop = z; rlFlatZ = z; rlHeld = false; rlBody = false; rlBall = false; rlSolidA = RlSolidAlpha; rlUp = false; rlStatic = false; rlTall = 0f; rlShift = V2.Zero; rlShot = false; rlPlain = false;
             rlN = 0; rlSolids.Clear();
             // off the screen (its whole reach, as tall as it can stand): its shapes are dropped
             Vector3 mid = PvToCam(at.X, at.Y, z);
@@ -211,6 +213,11 @@ namespace Arena
         /// Where a gradient's triangle (VTri: a glow, always see-through) lies: on the floor when it reaches past the body.
         void RlGradient(V2 a, V2 b, V2 c)
         {
+            if (rlShot || rlPlain)
+            {
+                rlFlatZ = rlZ0;
+                return;
+            }
             a += rlShift; b += rlShift; c += rlShift;
             float far = rlR * 1.25f, f2 = far * far;
             bool wide = (a - rlAt).LengthSq > f2 || (b - rlAt).LengthSq > f2 || (c - rlAt).LengthSq > f2;
@@ -257,6 +264,12 @@ namespace Arena
             int n = rlN / 3;
             if (n == 0)
                 return;
+            if (rlPlain)
+            {
+                RlLid(n, rlZ0);
+                rlN = 0;
+                return;
+            }
             // its middle (by area), its long axis and half sizes
             V2 c = V2.Zero;
             float area = 0f;
@@ -302,6 +315,13 @@ namespace Arena
             bool wide = reach > rlR * 1.35f && B > rlR * 0.9f;
             bool shadow = glCur.a < 0.9f && glCur.r + glCur.g + glCur.b < 0.12f && rlSolidA >= RlSolidAlpha && rlSolids.Count == 0;  // the drawing's own shadow on the floor
             bool solid = glCur.a >= rlSolidA && A < rlR * rlLong && !shadow;
+
+            if (rlShot)
+            {
+                RlShotShape(n, c, ax, A, B, area, fan, hub, solid);
+                rlN = 0;
+                return;
+            }
 
             // what it stands on: the lids under its middle and most of it
             float under, edge = 999f;

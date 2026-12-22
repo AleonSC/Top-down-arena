@@ -184,6 +184,7 @@ namespace Arena
             float lift = FlakLift(b), sc = 1f + lift / 70f;
             V2 at = b.Pos + new V2(0f, -lift);
             Circle(b.Pos + new V2(0f, 3f), b.Radius * 0.75f, new Rgba(0f, 0f, 0f, 0.35f), 12);
+            PvShotUp(lift);
             Circle(at, b.Radius * sc, c, 14);
             Circle(at, b.Radius * sc * 0.5f, Rgba.White.WithAlpha(0.9f), 10);
         }
