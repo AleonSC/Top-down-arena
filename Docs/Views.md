@@ -110,8 +110,10 @@ Assets/Resources/Views/<View>/   any textures/materials a view needs (none yet)
    changes to it show in both views. Every shape drawn in one colour becomes a solid with lit sides, a bevel and a lid,
    standing on what's drawn under it; see-through shapes and open rings stay flat. On it: every enemy, boss and minion without
    a model (the basic faction is on Prism), players' arms, heads and held weapons, and (`Models/ReliefThings.cs`)
-   deployables, fixtures, big summons, set pieces, doors and gates. Still flat on purpose: shots, and the turning cards out
-   of a chest. First person keeps its cards.
+   deployables, fixtures, big summons, set pieces, doors and gates. First person keeps its cards.
+   **Shots and chest cards (Dec 22)** (`Models/ReliefShots.cs`): a round shot is a lit ball, its halo and core facing the camera;
+   any other shape is a solid as thick as it is wide, at chest height over its shadow; lobbed shots really climb their arc.
+   Your item out of a chest is an upright slab turning on its axis.
 6. **First person as a mechanic**: the owner picks abilities or ults that call `RequestView(FirstPerson, s)`, with a
    short camera swoop in and out.
 

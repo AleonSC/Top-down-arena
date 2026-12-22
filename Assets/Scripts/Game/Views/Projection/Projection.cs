@@ -269,6 +269,11 @@ namespace Arena
         /// A shot stands at chest height.
         void PvStandShot(Bullet b)
         {
+            if (Pv3D)
+            {
+                PvShotAt(b.Pos, b.Radius, TeammateShotAlpha(b));  // (the 3D view: solid, Models/ReliefShots.cs)
+                return;
+            }
             PvStand(b.Pos, Mathf.Max(3f, b.Radius), PvShotLift);
             if (pvProject && pvEye && b.Owner == game.MyId)
                 pvClear = PvMyShotClear;
@@ -451,7 +456,7 @@ namespace Arena
                 return PvToCam(p.X + pvTopShift.X, p.Y + pvTopShift.Y, pvLift);
             if (pvMode == 5)
             {
-                var w = RlWorld(p + rlShift, rlFlatZ);  // (a relief's glow: Models/Relief.cs)
+                var w = rlDiscOn ? RlOnDisc(p + rlShift) : RlWorld(p + rlShift, rlFlatZ);  // (a relief's glow: Models/Relief.cs)
                 return PvToCam(w.x, w.y, w.z);
             }
             float dx = p.X - pvAnchor.X, dy = p.Y - pvAnchor.Y;

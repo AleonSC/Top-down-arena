@@ -474,6 +474,7 @@ namespace Arena
             V2 at = GlNadeAt(b, out z, out phase);
             Ellipse(at + new V2(1f, 2f), 5f - Mathf.Min(2f, z / 30f), 2.6f, new Rgba(0f, 0f, 0f, 0.4f - Mathf.Min(0.25f, z / 200f)));
             float sc = 1f + z / 90f;
+            PvShotUp(z);
             GlShell(at + new V2(0f, -z), 3.2f * sc, b.Id * 1.7f + (b.Life0 - b.Life) * (phase == 0 ? 14f : 7f));
         }
 

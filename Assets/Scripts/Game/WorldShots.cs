@@ -37,6 +37,7 @@ namespace Arena
             V2 at = b.Pos + new V2(0f, -lift);  // the arena's y points down the screen
             float r = b.Radius;
             Circle(b.Pos, r * (0.9f - 0.3f * lift / 130f), new Rgba(0f, 0f, 0f, 0.35f), 16);  // its shadow, smaller the higher it is
+            PvShotUp(lift);  // (the 3D view: up its arc, Views/Models/ReliefShots.cs)
             float spin = t * 6f + b.Id;
             Polygon(at, r, 7, spin, c);
             Polygon(at, r * 0.72f, 7, spin + 0.3f, c.Mix(new Rgba(0.85f, 0.78f, 0.68f), 0.35f));

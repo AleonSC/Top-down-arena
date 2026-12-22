@@ -474,8 +474,11 @@ namespace Arena
                 if (near)
                     Arc(l.Pos, 20f + 10f * MathX.Fmod(t * 1.5f, 1f), 2f, rc.WithAlpha(0.6f * (1f - MathX.Fmod(t * 1.5f, 1f))), 28);
                 Circle(l.Pos + new V2(0f, 2f), 10f * grow, new Rgba(0f, 0f, 0f, 0.3f), 16);  // its shadow
-                PvStandSprite(l.Pos, 0f, -26f);  // (first person: the item at head height)
+                if (!Pv3D)
+                    PvStandSprite(l.Pos, 0f, -26f);  // (first person: the item at head height)
                 V2 c = l.Pos + new V2(0f, -58f - 4f * Mathf.Sin(l.Age * 2.5f) - 20f * (1f - grow));
+                float up3 = l.Pos.Y - c.Y - 2f;  // (the 3D view: how high its middle hangs, Views/Models/ReliefShots.cs)
+                PvPlateFacing(l.Pos, c, 30f, up3, -4f);
                 if (isUp && u.Rarity == Rarity.Legendary || l.Kind == LootKind.Relic || l.Kind == LootKind.Prize)
                     for (int k = 0; k < 6; k++)
                     {
@@ -486,10 +489,15 @@ namespace Arena
                 Circle(c, 28f * grow, rc.WithAlpha(0.12f + 0.06f * pulse), 20);  // a halo
                 // The card turns round its upright axis: its width is the cosine of the turn.
                 bool prize = l.Kind == LootKind.Prize;  // a challenge's "?" card faces you, not turning, its "?" pulsing
-                float spin = l.Age * 2.2f, cos = prize ? 1f : Mathf.Cos(spin);
+                float spin = l.Age * 2.2f, cos = prize ? 1f : Mathf.Cos(spin), shine = Mathf.Abs(cos);
+                if (Pv3D)
+                    cos = 1f;  // (the slab itself turns)
                 float hw = 16f * grow * pop * Mathf.Max(0.08f, Mathf.Abs(cos)), hh = 21f * grow * pop;
                 bool face = cos >= 0f;
-                FillRect(c.X - hw - 1.5f, c.Y - hh - 1.5f, hw * 2f + 3f, hh * 2f + 3f, rc);
+                if (Pv3D)
+                    face = PvSlab(l.Pos, c, up3, prize ? 0f : spin, hw + 1.5f, hh + 1.5f, rc);
+                else
+                    FillRect(c.X - hw - 1.5f, c.Y - hh - 1.5f, hw * 2f + 3f, hh * 2f + 3f, rc);
                 FillRect(c.X - hw, c.Y - hh, hw * 2f, hh * 2f, face ? rc.Darkened(0.78f) : rc.Darkened(0.55f));
                 if (prize)
                 {
@@ -525,8 +533,8 @@ namespace Arena
                     if (sw > 0f && sw < 1f)
                         FillRect(c.X - hw, c.Y - hh + sw * (hh * 2f - 6f), hw * 2f, 6f, new Rgba(1f, 1f, 1f, 0.18f));
                 }
-                else if (Mathf.Abs(cos) > 0.85f)
-                    FillRect(c.X - hw, c.Y - hh, hw * 2f, hh * 2f, new Rgba(1f, 1f, 1f, 0.25f * (Mathf.Abs(cos) - 0.85f) / 0.15f));
+                else if (shine > 0.85f)
+                    FillRect(c.X - hw, c.Y - hh, hw * 2f, hh * 2f, new Rgba(1f, 1f, 1f, 0.25f * (shine - 0.85f) / 0.15f));
                 PvFloor();
             }
         }

@@ -905,6 +905,7 @@ namespace Arena
                 float r = Game.RadiantSize(p), pulse = 0.5f + 0.5f * Mathf.Sin(t * 8f + p.Id);
                 Line(p.Disp, o, 6f, c.WithAlpha(0.08f));
                 Line(p.Disp, o, 1.5f, c.WithAlpha(0.35f));
+                PvShotAt(o, r * 0.5f);  // (the 3D view: a ball in the air, Views/Models/ReliefShots.cs)
                 Circle(o, r * 1.6f, c.WithAlpha(0.1f + 0.05f * pulse), 28);
                 Circle(o, r, c.WithAlpha(0.28f), 28);
                 for (int k = 0; k < 6; k++)
@@ -914,6 +915,7 @@ namespace Arena
                 }
                 Circle(o, r * 0.45f + 1.5f * pulse, c, 16);
                 Circle(o, r * 0.22f, Rgba.White, 10);
+                PvFloor();
             }
         }
 

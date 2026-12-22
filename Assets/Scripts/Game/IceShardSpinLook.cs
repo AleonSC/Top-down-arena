@@ -45,8 +45,10 @@ namespace Arena
                     Arc(p.Disp, r, 3.5f, IceCol.WithAlpha(0.28f * spin), 8, a - tail * 0.55f, tail * 0.55f);
                     Arc(p.Disp, r, 1.6f, IceLight.WithAlpha(0.6f * spin), 6, a - tail * 0.25f, tail * 0.25f);
                 }
+                PvShotAt(at, 6f);  // (the 3D view: in the air, Views/Models/ReliefShots.cs)
                 Circle(at, 6f + 2f * spin, IceCol.WithAlpha(0.25f + 0.15f * spin), 8);
                 IceShard(at, pt, 7f + 2f * spin, 2.8f, 1f);
+                PvFloor();
             }
         }
 

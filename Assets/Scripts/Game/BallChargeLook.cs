@@ -28,6 +28,7 @@ namespace Arena
         {
             if (rx <= 0.2f || ry <= 0.2f)
                 return;
+            bool disc = ry > rx * 0.6f && RlDiscBegin(c);  // (a shot in the 3D view: it faces the camera, Views/Models/ReliefShots.cs)
             V2 ax = V2.FromAngle(rot), ay = ax.Orthogonal();
             V2 prev = c + ax * rx;
             for (int i = 1; i <= segs; i++)
@@ -37,6 +38,8 @@ namespace Arena
                 VTri(at, inner, prev, outer, next, outer);
                 prev = next;
             }
+            if (disc)
+                rlDiscOn = false;
         }
 
         // --- the balls ---
