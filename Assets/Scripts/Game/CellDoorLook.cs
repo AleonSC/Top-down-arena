@@ -100,6 +100,7 @@ namespace Arena
                 }
                 bool jammed = e.Phase == 2;
                 float swing = jammed ? 0f : Mathf.Sin(Mathf.Clamp01(e.PhaseT / Game.DoorSwing) * MathX.Pi);
+                PvThingOnWall(w + f * 46f, f, 30f);  // (the 3D view: it stands on the wall, Views/Models/ReliefThings.cs)
                 DrawCellGate(e, w, f, s, DoorHalf, swing, jammed, t);
                 if (jammed)
                 {
@@ -119,6 +120,7 @@ namespace Arena
                     V2 d0 = w - f * 4f, d1 = w + f * 46f;
                     Quad(d0 - s * DoorHalf, d0 + s * DoorHalf, d1 + s * DoorHalf, d1 - s * DoorHalf, Rgba.White.WithAlpha(0.6f * HitFlashMix(e)));
                 }
+                PvFloor();
             }
         }
 

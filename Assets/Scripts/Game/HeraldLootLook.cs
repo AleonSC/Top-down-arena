@@ -37,9 +37,11 @@ namespace Arena
                 }
             Circle(z.Pos + new V2(0f, 6f), 12f, new Rgba(0f, 0f, 0f, 0.45f * fade), 14);
             Circle(z.Pos, 18f, StormBlue.WithAlpha(0.08f * fade), 14);
+            PvThingUp(z.Pos + new V2(0f, 4f), 11f);  // (the 3D view: it stands up, Views/Models/ReliefThings.cs)
             FillRect(z.Pos.X - 5f, z.Pos.Y - 30f * drop, 10f, 4f + 30f * drop, new Rgba(0.29f, 0.35f, 0.46f, fade));
             Circle(tip, 14f, StormBlue.WithAlpha(0.25f * fade * drop), 14);
             Circle(tip, (7f + 1.5f * Mathf.Sin(t * 12f + z.Pos.X)) * drop, StormWhite.WithAlpha(fade), 12);
+            PvFloor();
             if (z.T < 1.5f)  // about to go out: its light stutters
                 Arc(z.Pos, 16f, 2f, StormWhite.WithAlpha(0.5f + 0.5f * Mathf.Sin(t * 30f)), 14);
         }

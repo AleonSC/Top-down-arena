@@ -59,7 +59,11 @@ namespace Arena
                 DrawHeliShadow(kv.Value);
             DrawHeliBrass(true);
             foreach (var kv in heliVis)
+            {
+                PvBeast(kv.Value.Pos, 34f * HeliK(kv.Value), 70f * kv.Value.Alt);  // (the 3D view: solid, up in the air, Views/Models/ReliefThings.cs)
                 DrawHeli(kv.Value, t);
+                PvFloor();
+            }
         }
 
         /// The flights, guns, tracers and brass catch up with the clock (a second call at the same time does nothing).

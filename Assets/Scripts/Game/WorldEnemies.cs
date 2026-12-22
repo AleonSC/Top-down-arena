@@ -799,6 +799,7 @@ namespace Arena
                 DrawVenomOver(e, pos, r, t);  // Poison Dart: the rim, bubbles and the stuck dart (PoisonDartLook.cs)
             DrawJobMarker(e, pos, r);  // JobMarkerLook.cs
             DrawVarietyOnEnemy(e, pos, r, t);  // bubbles, trait markers (VarietyLook.cs)
+            PvOverhead(pos, r);  // (a camera view: what's next stands over its head, Views/Models/Relief.cs)
             // Bosses get a bar at the top of the screen instead.
             bool bar = e.Hp < e.MaxHp && !e.Def.IsBoss && !spawning && !Game.IsTrap(e.Type) && EnemyHpBarsOn;  // (Settings > Gameplay > Health bars)
             if (bar)
@@ -862,7 +863,7 @@ namespace Arena
             float chew = 0.5f + 0.5f * Mathf.Sin(t * 11f + e.Id * 1.7f);
             float open = 0.18f + 0.5f * chew * (0.5f + 0.5f * near);
             float face = e.Facing;
-            SetColor(col.Darkened(0.45f));
+            SetColor(col.Darkened(rlOn ? 0.1f : 0.45f));  // (raised in a camera view: lit)
             const int segs = 16;
             V2 prev = pos + V2.FromAngle(face + open) * r;
             for (int i = 1; i <= segs; i++)

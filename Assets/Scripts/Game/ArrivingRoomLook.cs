@@ -94,7 +94,9 @@ namespace Arena
                     Quad(k0, k0 - al * (sa * 12f), k1, k0 + ac * (sc * 6f));
                 }
             // a padlock on the outside, breathing
+            PvThingUp(c + outward * (wt + 26f) + new V2(0f, 14f), 11f, 8f);
             DrawPadlock(c + outward * (wt + 26f), 11f, pulse);
+            PvFloor();
         }
 
         /// The plate across a door: two halves meeting at the seam, gold hazard stripes on dark steel. `open` 0..1 slides the halves
@@ -108,6 +110,7 @@ namespace Arena
                 if (hi - lo < 1f)
                     continue;
                 V2 p0 = c + al * (side * lo), p1 = c + al * (side * hi);
+                PvTall((p0 + p1) * 0.5f, half, PvWallH - 6f, true);  // (the 3D view: a steel slab, Views/Models/ReliefThings.cs)
                 SetColor(ArrivalSteel.WithAlpha(0.96f));
                 Quad(p0 - ac * wt, p1 - ac * wt, p1 + ac * wt, p0 + ac * wt);
                 // the stripes: slanted bands slid along with the half, clipped to it
@@ -131,6 +134,7 @@ namespace Arena
                     Quad(p0 - ac * wt, p1 - ac * wt, p1 + ac * wt, p0 + ac * wt);
                 }
             }
+            PvTallEnd();
             if (open <= 0f)  // the seam's glow while shut
                 Line(c - ac * (wt + 4f), c + ac * (wt + 4f), 7f, ArrivalGold.WithAlpha(0.3f * pulse));
         }

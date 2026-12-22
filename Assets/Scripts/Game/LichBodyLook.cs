@@ -298,6 +298,7 @@ namespace Arena
             GlowDisc(g + new V2(0f, 40f), 46f, glow, (0.08f + 0.22f * heat) * pulse);
             // the plot: heaped earth in front of the stone
             Ellipse(g + new V2(0f, 44f), 24f, 20f, 0f, new Rgba(0f, 0f, 0f, 0.35f), 20);
+            PvThing(g + new V2(0f, 41f), 20f, 0f, 0.35f);  // (the 3D view: a heap of earth, and the stone standing behind it: Views/Models/ReliefThings.cs)
             Ellipse(g + new V2(0f, 41f), 21f, 18f, 0f, LSoil, 20);
             Ellipse(g + new V2(-3f, 37f), 15f, 11f, 0f, LSoilHi, 16);
             for (int k = 0; k < 4; k++)  // clods
@@ -306,6 +307,7 @@ namespace Arena
             Line(g + new V2(-10f, 33f), g + new V2(-2f, 41f), 1.6f, crack);
             Line(g + new V2(-2f, 41f), g + new V2(9f, 38f), 1.6f, crack);
             Line(g + new V2(-2f, 41f), g + new V2(1f, 52f), 1.6f, crack);
+            PvFloor();
             // souls drifting up out of the earth
             for (int k = 0; k < 2; k++)
             {
@@ -316,6 +318,7 @@ namespace Arena
             // the headstone and its shadow
             SetColor(new Rgba(0f, 0f, 0f, 0.35f));
             Quad(g + new V2(-20f, 22f), g + new V2(20f, 22f), g + new V2(22f, 28f), g + new V2(-22f, 28f));
+            PvThingUp(g + new V2(0f, 24f), 18f, 0f, 0.5f);
             SetColor(LStone);
             Quad(g + new V2(-17f, -8f), g + new V2(17f, -8f), g + new V2(18f, 24f), g + new V2(-18f, 24f));
             Arc(g + new V2(0f, -8f), 8.5f, 17f, LStone, 20, MathX.Pi, MathX.Pi);  // the rounded top
@@ -338,6 +341,7 @@ namespace Arena
                 GlowDisc(g + new V2(0f, -2f), 18f, glow, 0.5f * heat * pulse);
             Line(g + new V2(-9f, 8f), g + new V2(-4f, 14f), 1.2f, new Rgba(0.12f, 0.13f, 0.12f));
             Line(g + new V2(-4f, 14f), g + new V2(-7f, 21f), 1.2f, new Rgba(0.12f, 0.13f, 0.12f));
+            PvFloor();
         }
 
         /// A phylactery: a glass soul jar in bronze bands, a soul swirling inside and a little skull for a stopper. Its glass

@@ -81,11 +81,14 @@ namespace Arena
             for (int k = 0; k < 10; k++)
                 Circle(c, h * (0.95f - k * 0.085f), new Rgba(1f, 0.93f, 0.75f, 0.011f * lit), 48);
             // A cot along the left wall, a steel toilet in the top right, a drain in the middle, the cell's number.
+            PvThing(new V2(c.X - h + 49f, c.Y - h + 105f), 35f, 0f, 0.35f);  // (the 3D view: the cot and the toilet stand up, Views/Models/ReliefThings.cs)
             FillRect(c.X - h + 14f, c.Y - h + 20f, 70f, 170f, new Rgba(0.16f, 0.19f, 0.24f, lit));
             FillRect(c.X - h + 18f, c.Y - h + 24f, 62f, 34f, new Rgba(0.42f, 0.45f, 0.5f, lit));  // the pillow
             Line(new V2(c.X - h + 18f, c.Y - h + 120f), new V2(c.X - h + 80f, c.Y - h + 120f), 2f, new Rgba(0.1f, 0.12f, 0.16f, lit));
+            PvThing(new V2(c.X + h - 44f, c.Y - h + 46f), 20f);
             Circle(new V2(c.X + h - 44f, c.Y - h + 46f), 20f, new Rgba(0.45f, 0.5f, 0.56f, lit), 20);
             Circle(new V2(c.X + h - 44f, c.Y - h + 46f), 12f, new Rgba(0.12f, 0.15f, 0.19f, lit), 16);
+            PvFloor();
             Arc(c + new V2(0f, 40f), 12f, 2f, new Rgba(0.3f, 0.34f, 0.4f, lit), 16);
             for (int k = -1; k <= 1; k++)
                 Line(c + new V2(-8f, 40f + k * 4f), c + new V2(8f, 40f + k * 4f), 1.5f, new Rgba(0.3f, 0.34f, 0.4f, lit));
@@ -114,6 +117,11 @@ namespace Arena
         void DrawCellBars(V2 c, float open, float lit)
         {
             float h = Game.CellHalf, gap = Game.CellGap, slide = open * (h - gap);
+            if (Pv3D)
+            {
+                PvCellBars(c, h, gap, slide, lit);  // (the 3D view: standing bars, Views/Models/ReliefThings.cs)
+                return;
+            }
             for (int side = 0; side < 4; side++)
             {
                 V2 along = side == 0 || side == 2 ? new V2(1f, 0f) : new V2(0f, 1f);
@@ -144,6 +152,7 @@ namespace Arena
             Player p;
             var pc = game.Players.TryGetValue(cell.PlayerId, out p) ? p.Def.Color : CellGapGlow;
             float flash = Mathf.Clamp01(1f - (Time.unscaledTime - LockFlashAt(cell)) / 0.12f);
+            PvThing(at, 22f, 0f, 0.8f);  // (the 3D view: solid, Views/Models/ReliefThings.cs)
             FillRect(at.X - 22f, at.Y - 22f, 44f, 44f, new Rgba(0.03f, 0.04f, 0.06f, 0.85f));
             for (int k = -2; k <= 2; k++)
                 Line(new V2(at.X + k * 9f, at.Y - 22f), new V2(at.X + k * 9f, at.Y + 22f), 2f, CellBar.WithAlpha(0.8f));
@@ -153,6 +162,7 @@ namespace Arena
             Arc(at + new V2(0f, -3f), 7f, 3f, lc, 12, MathX.Pi, MathX.Pi);  // the shackle
             FillRect(at.X - 10f, at.Y - 3f, 20f, 15f, lc);
             FillRect(at.X - 1.5f, at.Y + 1f, 3f, 7f, new Rgba(0.2f, 0.03f, 0.04f));
+            PvFloor();
             if (flash > 0f)
                 Arc(at + new V2(0f, 4f), 18f + 10f * (1f - flash), 2f, Rgba.White.WithAlpha(flash * 0.8f), 20);
             Arc(at, 34f, 4f, pc.WithAlpha(0.22f), 36);

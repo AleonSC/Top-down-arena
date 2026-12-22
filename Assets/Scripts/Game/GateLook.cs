@@ -33,7 +33,8 @@ namespace Arena
                 SetColor(GateRed.WithAlpha(0.14f * fill * hum));
                 Quad(c - along * half - across * (wt + 6f), c + along * half - across * (wt + 6f), c + along * half + across * (wt + 6f), c - along * half + across * (wt + 6f));
                 const int n = 7;
-                int lit = Mathf.CeilToInt(fill * n);
+                // (the 3D view: a standing grid of beams, Views/Models/ReliefThings.cs)
+                int lit = PvFence(c - along * half, c + along * half, 58f, GateRed, GateHot, fill * hum, 5, seed) ? 0 : Mathf.CeilToInt(fill * n);
                 for (int k = 0; k < n; k++)
                 {
                     if (k >= lit)
@@ -56,8 +57,10 @@ namespace Arena
                 V2 p = c + along * ((half + 3f) * s);
                 bool hot = shut > 0f;
                 Circle(p, hot ? 11f : 8f, (hot ? GateRed : GateIdle).WithAlpha(hot ? 0.25f : 0.12f), 14);
+                PvTall(p, 7f, 62f);  // (the 3D view: a post, Views/Models/ReliefThings.cs)
                 FillRect(p.X - 5f, p.Y - 5f, 10f, 10f, hot ? GatePost : GateIdle.WithAlpha(0.85f));
                 FillRect(p.X - 2.5f, p.Y - 2.5f, 5f, 5f, hot ? GateRed : new Rgba(0.1f, 0.14f, 0.24f));
+                PvFloor();
                 if (!hot && cool > 0f)  // recharging: an arc filling round the post
                     Arc(p, 10f, 2f, GateHot.WithAlpha(0.8f), 16, -Mathf.PI / 2f, MathX.Tau * (1f - cool / Gates.Cooldown));
                 else if (!hot)

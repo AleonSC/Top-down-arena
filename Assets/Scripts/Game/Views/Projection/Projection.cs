@@ -147,6 +147,7 @@ namespace Arena
         {
             if (!pvProject)
                 return;
+            PvReliefEnd();
             pvMode = 0;
             Circle(at, r * 0.9f, new Rgba(0f, 0f, 0f, 0.32f), 12);  // its shadow
             pvMode = 1;
@@ -164,6 +165,7 @@ namespace Arena
         {
             if (!pvProject)
                 return;
+            PvReliefEnd();
             pvMode = 0;
             if (shadow > 0f)
                 Circle(at, shadow, new Rgba(0f, 0f, 0f, 0.3f), 12);
@@ -196,7 +198,7 @@ namespace Arena
         }
 
         /// Is what's drawn now stood up off the floor (a card or a sprite)? Floor-only touches (contact shadows) skip it.
-        bool PvCard => pvProject && (pvMode == 1 || pvMode == 4);
+        bool PvCard => pvProject && (pvMode == 1 || pvMode == 4 || pvMode == 5);
 
         /// What's drawn next lies flat `lift` off the floor (a turret's laser pointer at barrel height), up to `reach` from `at`.
         void PvRaise(V2 at, float lift, float reach)
@@ -241,8 +243,8 @@ namespace Arena
             if (pvMode == 2)
                 return false;
             pvMode = 0;
-            pvModelNow = true;
             PvGroupAt((at.X - pvCam.x) * pvFwd.x + (at.Y - pvCam.y) * pvFwd.y);
+            pvModelNow = true;
             return true;
         }
 
@@ -295,6 +297,7 @@ namespace Arena
                 return;
             PvStand(e.Disp, e.Def.Radius);
             PvMarkBody(e.Disp, e.Def.Radius, CrtStyle.HudDanger, false, true);
+            PvReliefEnemy(e);  // (its drawing raised into solids: Models/Relief.cs)
         }
 
         /// An enemy is drawn (after PvStandEnemy and its look): back on the floor, and the x-ray knows which of the drawing's
@@ -304,6 +307,7 @@ namespace Arena
             pvFigure = false;  // (Views/Models/OfficerModels.cs)
             if (!pvProject)
                 return;
+            PvReliefEnd();
             int n = pvBodies.Count;
             if (pvXray && n > 0 && pvBodies[n - 1].Ghost && pvBodies[n - 1].GroupEnd == int.MaxValue)
             {
@@ -425,6 +429,8 @@ namespace Arena
 
         void PvGroupAt(float depth)
         {
+            if (rlOn)
+                PvReliefEnd();  // (whatever comes next, the body being raised is done: Models/Relief.cs)
             pvGroup++;
             pvClear = PvCardClear;
             pvDepth = depth;
@@ -443,6 +449,11 @@ namespace Arena
                 return PvToCam(p.X, p.Y, 0f);
             if (pvMode == 3)
                 return PvToCam(p.X + pvTopShift.X, p.Y + pvTopShift.Y, pvLift);
+            if (pvMode == 5)
+            {
+                var w = RlWorld(p + rlShift, rlFlatZ);  // (a relief's glow: Models/Relief.cs)
+                return PvToCam(w.x, w.y, w.z);
+            }
             float dx = p.X - pvAnchor.X, dy = p.Y - pvAnchor.Y;
             if (pvMode == 4)
             {

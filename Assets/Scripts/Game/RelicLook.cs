@@ -72,6 +72,7 @@ namespace Arena
             var line = edge.WithAlpha(0.85f);
             GradDisc(c + new V2(0f, 26f * k), 70f * k, ink.WithAlpha((0.10f + 0.04f * pulse) * lit), ink.WithAlpha(0f), 28);  // its light on the floor
             // base slab, shaft, top plate
+            PvThingUp(c + new V2(0f, 44f * k), 30f * k, 0f, 0.5f);  // (the 3D view: the plinth and what's on it stand up, until PvFloor: Views/Models/ReliefThings.cs)
             FillRect(c.X - 30f * k, c.Y + 34f * k, 60f * k, 10f * k, slab);
             SlateRect(c.X - 30f * k, c.Y + 34f * k, 60f * k, 10f * k, line);
             SetColor(slab);
@@ -124,6 +125,7 @@ namespace Arena
                     Arc(c + new V2(0f, 30f * k), 42f * k, 2f, ink.WithAlpha(0.8f), 8, t * 1.2f + q * MathX.Tau / 4f, 0.9f);
             if (shape >= 0)
                 RelicGlyph(at, k * (near ? 0.86f : 0.75f), shape, ink, Mathf.Cos(t * 1.1f));  // (turning on its plate, like a shop pedestal's card)
+            PvFloor();
         }
 
         /// HUD: the relic pedestal you stand at (a relic room): its name in its faction's ink, its faction, what it does and the Interact key

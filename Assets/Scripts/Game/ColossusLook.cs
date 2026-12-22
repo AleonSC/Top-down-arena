@@ -61,13 +61,19 @@ namespace Arena
                 Arc(d.Pos, d.Radius, 2.5f, (d.Hot ? Magma : Stone).WithAlpha(0.85f * blink), 32);
             }
             foreach (var s in c.Slabs)
+            {
+                PvTall(s.Pos, Mathf.Max(s.W, s.H) / 2f, 40f);  // (the 3D view: cover you can stand behind, Views/Models/ReliefThings.cs)
                 DrawSlab(s);
+                PvFloor();
+            }
             DrawColossusPlatesFlying(boss, c, t, false);  // shadows of its plates coming off (ColossusBodyLook.cs)
             foreach (var p in c.Pillars)
             {
                 Circle(p.Pos + new V2(0f, 6f), Game.PillarR + 4f, new Rgba(0f, 0f, 0f, 0.4f), 20);
+                PvTall(p.Pos, Game.PillarR, 78f);
                 Polygon(p.Pos, Game.PillarR, 7, p.Pos.X * 0.1f, new Rgba(0.43f, 0.35f, 0.27f));
                 Arc(p.Pos, Game.PillarR, 3f, p.T < 0.6f ? new Rgba(1f, 0.86f, 0.7f, 0.5f + 0.5f * Mathf.Sin(t * 30f)) : Stone, 20);  // cracking: it's about to shatter
+                PvFloor();
             }
             foreach (var r in c.Rings)
                 if (r.Orbs)
@@ -90,28 +96,34 @@ namespace Arena
                 float k = Mathf.Clamp01(d.T / d.Dur);
                 if (d.Kind == ColDrop.Pillar)
                 {
+                    PvDrawnUp(d.Pos, 22f, (1f - k) * 260f, 2.4f);
                     Polygon(d.Pos - new V2(0f, (1f - k) * 260f), 22f, 7, 0.3f, new Rgba(0.55f, 0.45f, 0.34f, k));
+                    PvFloor();
                     continue;
                 }
                 if (d.Kind == ColDrop.Boulder)  // a huge boulder lobbed high: bigger at the top of the throw, shedding grit
                 {
                     float up = Mathf.Sin(k * Mathf.PI);
                     V2 rock = V2.Lerp(d.From, d.Pos, k) - new V2(0f, up * 240f);
+                    PvDrawnUp(V2.Lerp(d.From, d.Pos, k), ColBoulderSize, up * 240f);
                     for (int q = 1; q <= 4; q++)
                     {
                         float kq = Mathf.Max(0f, k - q * 0.04f);
                         V2 back = V2.Lerp(d.From, d.Pos, kq) - new V2(0f, Mathf.Sin(kq * Mathf.PI) * 240f);
                         Circle(back + new V2(TH(q * 3.1f) - 0.5f, 0f) * 16f, 7f - q, Stone.WithAlpha(0.5f - q * 0.1f), 6);
                     }
-                    ColBoulder(rock, ColBoulderSize * (1f + 0.5f * up), 0.85f);
+                    ColBoulder(rock, ColBoulderSize * (Pv3D ? 1f : 1f + 0.5f * up), 0.85f);
+                    PvFloor();
                     continue;
                 }
                 V2 at = d.From + (d.Pos - d.From) * k - new V2(0f, Mathf.Sin(k * Mathf.PI) * 220f);
                 float r = d.Hot ? 24f : 18f;
+                PvDrawnUp(d.From + (d.Pos - d.From) * k, r, Mathf.Sin(k * Mathf.PI) * 220f);
                 Polygon(at, r, 6, t * 3f, d.Hot ? new Rgba(0.35f, 0.16f, 0.1f) : new Rgba(0.54f, 0.44f, 0.34f));
                 Arc(at, r, 3f, d.Hot ? Magma : Stone, 16);
                 if (d.Hot)
                     Circle(at, r * 0.45f, new Rgba(1f, 0.67f, 0.27f, 0.7f + 0.3f * Mathf.Sin(t * 20f)), 12);
+                PvFloor();
             }
         }
 

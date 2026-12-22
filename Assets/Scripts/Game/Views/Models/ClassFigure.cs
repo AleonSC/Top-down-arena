@@ -10,7 +10,7 @@ namespace Arena
     ///            (PvFigureArms: the projection's lid mode, as a prop's top)
     ///   head     the class's own top-down head (helmet and visor, pointed hat, hood, helm and plume, wrap and headband) lies on
     ///            top of the head (PvFigureHead), so each class and role reads as it does from above
-    /// Left out: the Engineer (its own model, Engineer3D.cs), the Soldier with its own guns (Soldier3D.cs); as cards: the Bear Totem, Rocket Drop, Hazard Foam and Out of Ammo
+    /// Left out: the Engineer (its own model, Engineer3D.cs), the Soldier with its own guns (Soldier3D.cs); the Bear Totem, Rocket Drop, Hazard Foam and Out of Ammo poses use it too
     /// poses (their own arms), Tools/Preview's mock bodies. Top-down is never touched (every call is a no-op there).
     public partial class ArenaApp
     {
@@ -23,8 +23,7 @@ namespace Arena
             figOn = false;
             if (!pvProject || pvMode != 1)
                 return false;
-            if (p.Weapon == null || p.Weapon.Id == WeaponId.BearTotem || p.Weapon.Id == WeaponId.OutOfAmmo || Game.RocketOn(p) || Game.FoamOn(p)
-                || mTankLook >= 0)
+            if (p.Weapon == null || mTankLook >= 0)
                 return false;
             if (!PvModelBegin(mO))
                 return false;
@@ -65,9 +64,8 @@ namespace Arena
         {
             if (!figOn)
                 return;
-            pvMode = 3;
-            pvLift = (FigChest + 3f) * mU;
-            pvTopShift = V2.Zero;
+            PvReliefHeld(mO, 18f * mU, (FigChest + 1.5f) * mU);  // (solid: Relief.cs)
+            rlSolidA = RlSolidAlpha * Mathf.Min(1f, mAlpha);
         }
 
         /// The class's head (DrawPlayerModel's ModelHead, next) lies on top of the head.
@@ -75,9 +73,22 @@ namespace Arena
         {
             if (!figOn)
                 return;
-            pvMode = 3;
-            pvLift = (FigChest + 7f + (FigHeadZ - FigChest - 7f) * 2f + 0.2f) * mU;
-            pvTopShift = V2.Zero;
+            PvReliefBegin(mO + mDir * (sh[3] * mU), sh[2] * mU, (FigChest + 7f + (FigHeadZ - FigChest - 7f) * 2f + 0.1f) * mU, 0.55f);  // (a domed cap: Relief.cs)
+            rlSolidA = RlSolidAlpha * Mathf.Min(1f, mAlpha);
+        }
+
+        /// The launcher on the shoulder (Rocket Drop), over the arms and beside the head.
+        void PvFigureShoulder()
+        {
+            if (figOn)
+                PvReliefHeld(mO, 18f * mU, (FigChest + 7f) * mU);
+        }
+
+        /// The foam sprayer in a figure's hands, before its head (from above it's drawn over the head).
+        void DrawFoamSprayerPv(Player p, float t)
+        {
+            if (figOn)
+                DrawFoamSprayer(p, t);
         }
 
         /// Back to the card (what's drawn after the body still stands with it).
@@ -86,6 +97,7 @@ namespace Arena
             if (!figOn)
                 return;
             figOn = false;
+            PvReliefEnd();
             PvModelEnd();
         }
     }

@@ -183,6 +183,7 @@ namespace Arena
                 DrawEngineer3D(p.Disp, p.Aim, r, t, fire, col.A, p.Flash > 0f ? 0.85f : 0f, Mathf.Min((int)p.Role, 2), p.Id);  // Engineer3D.cs
                 return;
             }
+            PvReliefPlayer(p);  // (a camera view: raised, Views/Models/Relief.cs)
             DrawEngineerModel(p.Disp, p.Aim, r, EngineerLook, t, fire, col.A, p.Flash > 0f ? 0.85f : 0f, Mathf.Min((int)p.Role, 2), tool);
         }
 

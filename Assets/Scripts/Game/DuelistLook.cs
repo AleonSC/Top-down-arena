@@ -28,7 +28,10 @@ namespace Arena
                     for (int k = 0; k < n; k++)
                     {
                         V2 dir = V2.FromAngle(MathX.Tau * k / n + t * 0.08f), at = middle + dir * (s.Ring - 10f);
-                        Line(at, at + dir * 20f, 2.5f, (k % 2 == 0 ? DuelSteel : DuelCrimson).WithAlpha(0.85f));
+                        if (Pv3D)  // (the 3D view: blades hanging point down round the ring, Views/Models/ReliefThings.cs)
+                            PvHangingBlade(at + dir * 10f, k % 2 == 0 ? DuelSteel : DuelCrimson);
+                        else
+                            Line(at, at + dir * 20f, 2.5f, (k % 2 == 0 ? DuelSteel : DuelCrimson).WithAlpha(0.85f));
                     }
                 }
                 // A dash: the flashing warning line, then a pale trail behind it.

@@ -317,8 +317,19 @@ namespace Arena
             V2 along = inward.Orthogonal();
             float wt = Rooms.WallT / 2f + 2f;
             V2 e0 = at - along * half, e1 = at + along * half;
+            // (the 3D view: the portal is a tall doorway of light on the wall's face, its frame on the wall's top: Views/Models/ReliefThings.cs)
+            if (Pv3D)
+            {
+                V2 f0 = e0 + inward * (wt + 1f), f1 = e1 + inward * (wt + 1f);
+                PvModelBegin(at + inward * wt);
+                PvSheet(f0, f1, 0f, PvWallH - 6f, new Rgba(0.02f, 0.01f, 0.05f, 0.96f * a), new Rgba(0.02f, 0.01f, 0.05f, 0.96f * a));
+                PvModelEnd();
+                PvFence(f0, f1, PvWallH - 6f, col, col.Mix(Rgba.White, 0.5f), a, 4, seed);
+            }
+            PvOnWall(at, along * half, half + 20f);
             Quad2(e0 - inward * wt, e1 - inward * wt, e1 + inward * wt, e0 + inward * wt, new Rgba(0.02f, 0.01f, 0.05f, 0.96f * a));
             Quad2(e0 - inward * wt, e1 - inward * wt, e1 + inward * wt, e0 + inward * wt, col.WithAlpha(0.12f * a));
+            PvFloor();
             // The beam on the floor: a trapezoid widening into the room, in fading slices.
             const float reach = 90f;
             for (int k = 0; k < 6; k++)
@@ -338,6 +349,7 @@ namespace Arena
                 Line(c - along * h, c + along * h, d < wt ? 2f : 1.5f, col.WithAlpha(0.75f * f * a));
             }
             GlowLine(e0 + inward * wt, e1 + inward * wt, 2f, col.WithAlpha(0.9f * a));
+            PvOnWall(at, along * half, half + 40f);
             // The frame: corner brackets standing just off the wall's faces.
             float fw = wt + 5f;
             foreach (var sa in new[] { -1f, 1f })
@@ -357,6 +369,7 @@ namespace Arena
                     V2 p = at + along * (sa * (half + 4f)) + inward * (-wt * 0.6f + k * wt * 0.6f);
                     Quad2(p - along * 2.5f - inward * 2.5f, p + along * 2.5f - inward * 2.5f, p + along * 2.5f + inward * 2.5f, p - along * 2.5f + inward * 2.5f, col.WithAlpha(on * a));
                 }
+            PvFloor();
         }
 
 

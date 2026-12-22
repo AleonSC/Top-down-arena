@@ -37,6 +37,7 @@ namespace Arena
             }
             // the plinth: an octagon of stone, a lighter top, a lit seam
             Polygon(c + new V2(0f, 4f), 42f, 8, MathX.Tau / 16f, new Rgba(0f, 0f, 0f, 0.35f));
+            PvThing(c, 40f, 0f, 0.4f);  // (the 3D view: the stone, its posts and the cross floating over it, Views/Models/ReliefThings.cs)
             Polygon(c, 40f, 8, MathX.Tau / 16f, ShrineStone);
             Polygon(c, 31f, 8, MathX.Tau / 16f, ShrineStone.Mix(new Rgba(1f, 1f, 1f), 0.12f));
             Arc(c, 35f, 2f, ink.WithAlpha(used ? 0.3f : 0.55f + 0.3f * pulse), 8, MathX.Tau / 16f);
@@ -50,11 +51,13 @@ namespace Arena
             if (used)
             {
                 ShrineCross(c, 0.9f, ink.WithAlpha(0.45f));
+                PvFloor();
                 return;
             }
             // the floating cross over its glow, and motes rising off the plinth
             float bob = Mathf.Sin(t * 2.6f) * 4f;
             V2 x = c + new V2(0f, -26f + bob);
+            PvThingUp(c, 22f, 26f, 0.6f);
             Circle(x, 30f, ink.WithAlpha(0.14f + 0.1f * pulse), 24);
             Circle(x, 18f, ink.WithAlpha(0.2f + 0.1f * pulse), 20);
             ShrineCross(x, 1.15f, ink);
@@ -64,6 +67,7 @@ namespace Arena
                 V2 m = c + new V2(Mathf.Cos(a) * 26f, Mathf.Sin(a) * 14f - 70f * ph);
                 Circle(m, 2.5f * (1f - ph) + 1f, ink.WithAlpha(0.8f * (1f - ph)), 8);
             }
+            PvFloor();
         }
 
         /// A player carrying health past max: a gold ring and three turning ticks round them.

@@ -287,6 +287,7 @@ namespace Arena
                 }
                 V2 at = ground - new V2(0f, up * ColPlateArc);
                 float spin = (j % 2 == 0 ? 1f : -1f) * MathX.Tau;
+                PvDrawnUp(ground, Mathf.Max(w, h) * 0.5f, up * ColPlateArc);  // (the 3D view: solid, tumbling through the air, Views/Models/ReliefThings.cs)
                 for (int q = 1; q <= 3; q++)  // grit falling off behind it
                 {
                     float kq = Mathf.Max(0f, k - q * 0.05f);
@@ -294,6 +295,7 @@ namespace Arena
                     Circle(back, (5f - q) * 1.4f, SandDark.WithAlpha(0.5f - q * 0.12f), 6);
                 }
                 ColPlate(at, w * (1f + 0.2f * up), h * (1f + 0.2f * up), Mathf.Lerp(pa, spin, k));
+                PvFloor();
             }
         }
 

@@ -171,7 +171,11 @@ namespace Arena
                 }
                 bgDraw.Sort((a, b) => b.Key.CompareTo(a.Key));  // top of the screen first, so nearer canes cover farther ones
                 foreach (var kv in bgDraw)
+                {
+                    PvThingUp(kv.Value.Base, kv.Value.W, 0f, 1.2f, true);  // (the 3D view: each cane stands, Views/Models/ReliefThings.cs)
                     DrawBgStalk(kv.Value, fx.T - kv.Value.Born, up);
+                    PvFloor();
+                }
             }
         }
 

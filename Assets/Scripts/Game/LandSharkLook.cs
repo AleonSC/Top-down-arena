@@ -117,8 +117,17 @@ namespace Arena
                 float u = Game.LandSharkLeap(z);
                 if (u < 0f)
                     continue;
+                PvDrawnUp(LandSharkGround(z, u, out float sharkUp), 40f, sharkUp);  // (the 3D view: solid, leaping over the floor, Views/Models/ReliefThings.cs)
                 DrawLandSharkLeap(z, u);
+                PvFloor();
             }
+        }
+
+        /// The spot on the floor under the shark, and how high over it it is.
+        V2 LandSharkGround(Zone z, float u, out float h)
+        {
+            h = Mathf.Sin(Mathf.PI * u) * SharkJump * z.Radius / Game.LandSharkRadius;
+            return z.Pos + V2.FromAngle(z.Aim) * ((u - 0.5f) * z.Radius * 2f * SharkSpanK);
         }
 
         void DrawLandSharkLeap(Zone z, float u)

@@ -130,6 +130,8 @@ namespace Arena
                 FillRect(z.Pos.X - h, z.Pos.Y - h, 2f * h, 2f * h, EngAmber.WithAlpha(0.1f * a));
                 V2[] cs = { z.Pos + new V2(-e, -e), z.Pos + new V2(e, -e), z.Pos + new V2(e, e), z.Pos + new V2(-e, e) };
                 for (int k = 0; k < 4; k++)
+                    PvFence(cs[k], cs[(k + 1) & 3], 30f, EngAmber, SafeAmberHot, 0.55f * a * flick, 2, k);  // (the 3D view: its walls of light, Views/Models/ReliefThings.cs)
+                for (int k = 0; k < 4; k++)
                     DrawDashed(cs[k], cs[(k + 1) & 3], EngAmber.WithAlpha(0.8f * a * flick), 2.2f, 14f, 10f, t * 12f);
                 float run = 8f * e * left, side = 2f * e;  // the time: a trace from the top-left corner, clockwise
                 for (int k = 0; k < 4 && run > 0f; k++, run -= side)
@@ -141,6 +143,8 @@ namespace Arena
             else
             {
                 Circle(z.Pos, z.Radius, EngAmber.WithAlpha(0.08f * a), 48);
+                for (int i = 0; i < 20 && Pv3D; i++)
+                    PvFence(z.Pos + V2.FromAngle(MathX.Tau * i / 20f) * z.Radius, z.Pos + V2.FromAngle(MathX.Tau * (i + 1) / 20f) * z.Radius, 30f, EngAmber, SafeAmberHot, 0.5f * a * flick, 2, i);
                 int dashes = 32;
                 for (int i = 0; i < dashes; i++)
                     Arc(z.Pos, z.Radius, 2.2f, EngAmber.WithAlpha(0.8f * a * flick), 4, MathX.Tau * i / dashes + t * 0.2f, MathX.Tau / dashes * 0.5f);

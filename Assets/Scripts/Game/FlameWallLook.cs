@@ -131,9 +131,11 @@ namespace Arena
                     continue;
                 float grow = FlameBurst(lk / 0.32f);
                 float h = (17f + 7f * Mathf.Sin(t * 11f + i * 2.3f) + 4f * Mathf.Sin(t * 17.3f + i)) * grow * (0.25f + 0.75f * end) * (0.85f + Hash01(i + 3f) * 0.35f) * lowK * s;
+                PvThingUp(c + V2.FromAngle(a) * R, 6f * s, 0f, 0.3f);  // (the 3D view: each tongue stands up, Views/Models/ReliefThings.cs)
                 FlameTongue(c + V2.FromAngle(a) * R, a, h, 5.2f * (0.8f + 0.4f * Hash01(i + 7f)) * Mathf.Min(1f, grow + 0.2f) * s, t, i);
             }
 
+            PvFloor();
             // embers rising off the ring
             for (int k = 0; k < 18; k++)
             {

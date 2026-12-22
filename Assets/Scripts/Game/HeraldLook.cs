@@ -84,9 +84,11 @@ namespace Arena
                     continue;
                 }
                 Circle(r.Pos + new V2(0f, 6f), 12f, new Rgba(0f, 0f, 0f, 0.45f), 14);
+                PvThingUp(r.Pos + new V2(0f, 4f), 11f);  // (the 3D view: it stands up, Views/Models/ReliefThings.cs)
                 FillRect(r.Pos.X - 5f, r.Pos.Y - 30f, 10f, 34f, new Rgba(0.29f, 0.35f, 0.46f));
                 Circle(r.Pos - new V2(0f, 32f), 14f, StormBlue.WithAlpha(0.25f), 14);
                 Circle(r.Pos - new V2(0f, 32f), 7f + 1.5f * Mathf.Sin(t * 12f + r.Pos.X), StormWhite, 12);
+                PvFloor();
             }
             // Arcs: a dashed flicker first, then the bolt.
             foreach (var a in s.Arcs)
