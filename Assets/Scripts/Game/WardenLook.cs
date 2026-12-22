@@ -543,11 +543,18 @@ namespace Arena
                 Arc(land, 13f, 2.5f, BottleTell.WithAlpha(0.9f * on), 24, 0f, MathX.Tau);
                 Circle(land, 13f, BottleTell.WithAlpha(0.18f * on), 24);
             }
+            bool mock = false;
+            RioterMockDraw(e, pos, r, col, t, ref mock);
+            if (mock)
+                return;
             if (e.Variant != EnemyVariant.BallAndChain)
                 DrawRioterBrawler(pos, r, col, f, s, p, e.Facing, Game.BottleRioter(e), e.Phase == 1);
             else
                 DrawRioterBallChain(e, pos, r, col, f, s, p, t);
         }
+
+        /// MOCKUP hook: the preview tool's new looks (Tools/Preview/ShotRioterLook.cs); nothing in the game itself.
+        partial void RioterMockDraw(Enemy e, V2 pos, float r, Rgba col, float t, ref bool done);
 
         static readonly Rgba BottleTell = new Rgba(0.55f, 0.95f, 0.45f);  // a bottle throw's warning line
         const float RioterInkW = 1.4f;  // the outline round each part

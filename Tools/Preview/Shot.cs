@@ -1045,6 +1045,7 @@ static partial class Shot {
       typeof(ArenaApp).GetMethod("DrawWorld", f2).Invoke(app, null);
       cg.AnimT += 0.3f;
     }
+    RioterLookScene(host, me);  // MOCKUP: RIOTLOOK= (ShotRioterLook.cs)
     ReaperLookScene(me);  // MOCKUP: REAPERLOOK= (ShotReaperLook.cs)
     EnemyModelScene(me);  // ENEMYROW=1 ENEMYSTYLE=<n> (ShotEnemyModels.cs)
     if (Environment.GetEnvironmentVariable("ZOOM") != null) {  // ZOOM=<1-2>: the scroll-wheel zoom, centred on you and held inside the arena (CameraZoom.cs)
