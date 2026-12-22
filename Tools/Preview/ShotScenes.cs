@@ -3595,6 +3595,7 @@ static partial class Shot {
           new[] { 468, 345, 25, 150, 0, 350, 1300, (int)ShiftEase.Snap, 1000, 2, 90, 0 },
           new[] { 100, 200, 50, 50, 0, 1000, 1000, (int)ShiftEase.Smooth, 0, 0, 0, 0 },
           new[] { 450, 200, 50, 50, (int)ShiftShape.Octagon, 600, 1400, (int)ShiftEase.Smooth, 0, 0, 0, 45, (int)ShiftShape.Diamond, 50, 50 } };
+        if (Environment.GetEnvironmentVariable("SHIFTCELL") == "wired") { lay.Shifters = new int[0][]; lay.SetTraps = new[] { Wiring.Lever(420, 330, 2), Wiring.Lever(300, 330, 1), Wiring.Door(150, 250, 300, 250, 1), Wiring.Door(450, 200, 550, 200, 2) }; }  // SHIFTCELL=wired: two levers and two wired doors instead (WiringLook.cs)
         int shiftLi = CellLayouts.Add(lay);
         foreach (var po in Expansion.PlacementsFor(xg.Expanded, PieceShape.Mono)) {
           var sr = po.Rooms[0]; sr.Kind = RoomKind.Combat; sr.Owner = 1;
@@ -3667,14 +3668,14 @@ static partial class Shot {
       if (overHp != null) foreach (var pl in xg.Players.Values) pl.OverHp = float.Parse(overHp, System.Globalization.CultureInfo.InvariantCulture);
       if (Environment.GetEnvironmentVariable("RELICSHEET") != null) { ArenaApp.PreviewRelicSheet = true; ArenaApp.PreviewRelicPage = int.Parse(Environment.GetEnvironmentVariable("RELICSHEET")); }  // RELICSHEET=0|1 (page): the relic artefact sheet beside the map (RelicLook.cs; mode hud ZOOM=1 CAMAT=640,470)
       if (Environment.GetEnvironmentVariable("RELIC") != null) foreach (var pl in xg.Players.Values) pl.Relic = RelicId.WallBounce;  // RELIC=1: everyone holds Wall Bounce (the HUD chip)
-      if (Environment.GetEnvironmentVariable("RELICOPEN") != null || Environment.GetEnvironmentVariable("VECOPEN") != null || Environment.GetEnvironmentVariable("RELICPED") != null) {  // RELICPED=<RelicId number>: the same room with that faction relic waiting on its pedestal (unspent)  // RELICOPEN=<s> / VECOPEN=<s>: a 6 x 6 room built beside the map with a spent relic (or vector chest) node in it, opened that long ago, you standing beside it (NodeLook.cs)
+      if (Environment.GetEnvironmentVariable("RELICOPEN") != null || Environment.GetEnvironmentVariable("VECOPEN") != null || Environment.GetEnvironmentVariable("RELICPED") != null) {  // RELICPED=<RelicId number>|shrine: the same room with that faction relic waiting (or a health shrine) on its pedestal (unspent)  // RELICOPEN=<s> / VECOPEN=<s>: a 6 x 6 room built beside the map with a spent relic (or vector chest) node in it, opened that long ago, you standing beside it (NodeLook.cs)
         bool vecOpen = Environment.GetEnvironmentVariable("VECOPEN") != null;
         string ped = Environment.GetEnvironmentVariable("RELICPED"); ArenaApp.PreviewOpenAge = ped != null ? 0f : float.Parse(Environment.GetEnvironmentVariable(vecOpen ? "VECOPEN" : "RELICOPEN"), System.Globalization.CultureInfo.InvariantCulture);
         ExpansionRoom? rr = null;
         for (int ry = -800; ry <= 1200 && !rr.HasValue; ry += 100) for (int rx = -800; rx <= 2400 && !rr.HasValue; rx += 100) { string wn; var cand = Box(rx, ry, 600, 600); if (cand.HasValue) rr = cand; }
         if (rr.HasValue) {
           xg.Expanded.Add(rr.Value); typeof(Game).GetField("expWorld", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(xg, null);
-          var rn = new MapNode { Kind = vecOpen ? NodeKind.Chest : NodeKind.Relic, X = (short)(rr.Value.X + 350), Y = (short)(rr.Value.Y + 250), Spent = ped == null, Rule = ped != null ? (byte)(int.Parse(ped) + 1) : (byte)0 }; xg.Nodes.Add(rn);
+          var rn = new MapNode { Kind = vecOpen ? NodeKind.Chest : ped == "shrine" ? NodeKind.Shrine : NodeKind.Relic, X = (short)(rr.Value.X + 350), Y = (short)(rr.Value.Y + 250), Spent = ped == null, Rule = ped != null && ped != "shrine" ? (byte)(int.Parse(ped) + 1) : (byte)0 }; xg.Nodes.Add(rn);
           foreach (var pl in xg.Players.Values) pl.Pos = pl.Disp = new V2(rr.Value.X + 560, rr.Value.Y + 300);
           string rat = Environment.GetEnvironmentVariable("RELICAT");  // RELICAT=dx,dy: you stand that far from the relic pedestal (dx,dy within ~60: at it, its tag and Interact key show; RelicLook.cs)
           if (rat != null) { var ra = rat.Split(','); foreach (var pl in xg.Players.Values) pl.Pos = pl.Disp = xg.NodeSpot(xg.Nodes.Count - 1) + new V2(float.Parse(ra[0]), float.Parse(ra[1])); }

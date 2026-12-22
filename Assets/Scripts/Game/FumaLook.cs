@@ -105,6 +105,7 @@ namespace Arena
                     if (!Juicy)
                         for (int i = 0; i < n; i++)
                             DrawFumaTrail(p, v.Clock, i, n, 0.45f);
+                    PvReliefWeapon(p);  // (the 3D view: solid stars at chest height, Views/Models/Relief.cs)
                     for (int i = 0; i < n; i++)
                         DrawFumaBlades(p.Disp + Game.FumaPose(p, v.Clock, i, n), 1.15f, spin + i, FumaHotNow(p, v.Clock, i) ? 1f : 0f, 1f);
                 }
@@ -114,6 +115,7 @@ namespace Arena
                     V2 hand = V2.FromAngle(p.Aim) * 12f;
                     DrawFumaBlades(p.Disp + v.RetFrom + (hand - v.RetFrom) * e, 1f - 0.5f * e, spin, 0f, 1f);
                 }
+                PvReliefWeapon(p);
                 for (int i = 0; i < p.FumaMinis && i < Game.FumaStealCap; i++)  // stolen shots, circling as small hot stars
                 {
                     float k = Mathf.Clamp01((v.Clock - v.MiniBorn[i]) / 0.17f), e = 1f - (1f - k) * (1f - k) * (1f - k);
@@ -121,6 +123,7 @@ namespace Arena
                     V2 at = from + (Game.FumaMiniPose(p, v.Clock, i) - from) * e;
                     DrawFumaBlades(p.Disp + at, 0.45f, -spin * 1.6f + i, 1f, 1f);
                 }
+                PvFloor();
             }
             PruneFumaTrails();
         }

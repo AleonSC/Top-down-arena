@@ -343,7 +343,11 @@ namespace Arena
             DrawSprayStains(t);      // Arterial Spray's spatter (ArterialSprayLook.cs)
             DrawClotStains(t);       // the Gore Mortar's drops on the floor (GoreMortarLook.cs)
             foreach (var z in game.Zones.Values)
+            {
+                PvZoneBegin(z);  // (the 3D view: a deployable stands up off the floor, Views/Models/ReliefThings.cs)
                 DrawZone(z, t);
+                PvTallEnd();
+            }
             DrawHazardFoam(t);  // Hazard Foam's lumps, all together so they merge (HazardFoamLook.cs)
             DrawInk(t);  // Spirit Chalk's lines and loops (ChalkLook.cs)
             DrawHiveFloor(t);  // the Hive Censer's refill rings and reach; its insects fly here (HiveCenserLook.cs)

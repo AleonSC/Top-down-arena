@@ -75,9 +75,12 @@ namespace Arena
                 {
                     float a0 = MathX.Tau * k / posts + t * 0.1f, a1 = a0 + MathX.Tau / posts;
                     V2 p0 = z.Pos + V2.FromAngle(a0) * z.Radius, p1 = z.Pos + V2.FromAngle(a1) * z.Radius;
+                    PvFence(p0, p1, 40f, HospInk, HospHot, hum * fade * 0.8f, 3, k);  // (the 3D view: standing beams between posts, Views/Models/ReliefThings.cs)
                     Line(p0, p1, 6f, HospInk.WithAlpha(0.2f * hum * fade));
                     Line(p0, p1, 2f, HospHot.WithAlpha(0.85f * hum * fade));
+                    PvTall(p0, 5f, 44f);
                     FillRect(p0.X - 4f, p0.Y - 4f, 8f, 8f, HospHot.WithAlpha(fade));
+                    PvFloor();
                 }
                 Arc(z.Pos, z.Radius + 10f, 3f, HospInk.WithAlpha(0.8f * fade), 64, -Mathf.PI / 2f, MathX.Tau * Mathf.Clamp01(z.T / z.Duration));
                 return;
@@ -94,6 +97,7 @@ namespace Arena
                 float half = d.W / 2f, wt = Rooms.WallT / 2f + 3f;
                 SetColor(HospInk.WithAlpha(0.12f * hum * fade));
                 Quad(c - along * half - across * (wt + 6f), c + along * half - across * (wt + 6f), c + along * half + across * (wt + 6f), c - along * half + across * (wt + 6f));
+                PvFence(c - along * half, c + along * half, 58f, HospInk, HospHot, hum * fade, 5, z.Id);  // (the 3D view: a standing gate, Views/Models/ReliefThings.cs)
                 for (int k = 0; k < 3; k++)  // three beams along the gap
                 {
                     float u = (k - 1) * 6f;
@@ -106,8 +110,10 @@ namespace Arena
                 {
                     V2 p = c + along * ((half + 3f) * s);
                     Circle(p, 11f, HospInk.WithAlpha(0.25f * fade), 14);
+                    PvTall(p, 7f, 62f);
                     FillRect(p.X - 5f, p.Y - 5f, 10f, 10f, HospHot.WithAlpha(fade));
                     FillRect(p.X - 2.5f, p.Y - 2.5f, 5f, 5f, HospInk.WithAlpha(fade));
+                    PvFloor();
                 }
                 // the time left: a bar along the gap, outside the room
                 V2 outSide = (c - z.Pos).Dot(across) > 0f ? across : -across;

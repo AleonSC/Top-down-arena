@@ -36,7 +36,8 @@ namespace Arena
             {
                 float k = age / Game.BannerThrow;
                 Circle(c, 6f + 8f * k, new Rgba(0f, 0f, 0f, 0.2f + 0.35f * k), 14);
-                DrawStandard(z.Kind, c + new V2(0f, -90f * (1f - k) * (1f - k)), t, 0f, 1f);
+                float up = 90f * (1f - k) * (1f - k);
+                DrawStandard(z.Kind, Pv3D ? c : c + new V2(0f, -up), t, 0f, 1f, up);
                 return;
             }
             float r = Game.BannerReach(z) * (folding ? 1f - 0.25f * fold : 1f);
@@ -117,7 +118,7 @@ namespace Arena
         }
 
         /// The standard upright: foot at `foot`, the cloth swaying with t; fold 0-1 droops it.
-        void DrawStandard(ZoneKind k, V2 foot, float t, float fold, float a)
+        void DrawStandard(ZoneKind k, V2 foot, float t, float fold, float a, float up = 0f)  // (up: how high it is, for the 3D view)
         {
             if (a <= 0f)
                 return;
@@ -125,6 +126,7 @@ namespace Arena
             Rgba clothDark = k == ZoneKind.AegisStandard ? BnSteelDark : k == ZoneKind.PilgrimsStandard ? BnIvoryDark : BnCrimsonDark;
             Rgba trim = k == ZoneKind.AegisStandard ? BnSilver : Rgba.Gold;
             V2 top = foot + new V2(0f, -BnPole);
+            PvThingUp(foot, 14f, up);  // (the 3D view: it stands up, Views/Models/ReliefThings.cs)
             Line(foot, top, 4.5f, BnOakDark.WithAlpha(a));  // the pole
             Line(foot + new V2(-0.6f, -2f), top + new V2(-0.6f, 0f), 2f, BnOak.WithAlpha(a));
             Line(top + new V2(-3f, 6f), top + new V2(BnClothW + 3f, 6f), 3f, BnIron.WithAlpha(a));  // the crossbar
@@ -154,6 +156,7 @@ namespace Arena
             Line(new V2(top.X + 2f + BnClothW, y0), prevR, 1.2f, trim.WithAlpha(0.8f * a));
             float swayE = Mathf.Sin(t * 2.6f + 1.44f) * 1.3f;
             DrawBannerEmblem(k, new V2(top.X + 2f + BnClothW / 2f + swayE, y0 + L * 0.38f), 0.95f * (1f - 0.3f * fold), a);
+            PvFloor();
         }
 
         void DrawBannerEmblem(ZoneKind k, V2 c, float s, float a)

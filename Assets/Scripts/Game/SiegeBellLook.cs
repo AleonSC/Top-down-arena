@@ -109,6 +109,7 @@ namespace Arena
                 if (fx.Kind == FxKind.SiegeBell)
                 {
                     DrawSbBell(fx);
+                    PvFloor();
                     DrawSbStuns(fx);
                 }
         }
@@ -137,6 +138,7 @@ namespace Arena
                 return;
             V2 up = UnrotateView(new V2(0f, -1f)), right = new V2(-up.Y, up.X);
             V2 pivot = fx.Pos + up * (64f + lift);
+            PvThingUp(fx.Pos, 26f, 0f, 0.9f, true);  // (the 3D view: it hangs upright, Views/Models/ReliefThings.cs)
             Line(pivot + up * 130f, pivot, 1.5f, BellGhost.WithAlpha(0.5f * alpha));  // the shaft it hangs from
             // Down and across the bell, turned by the swing.
             V2 down = (-up).Rotated(swing), across = right.Rotated(swing);

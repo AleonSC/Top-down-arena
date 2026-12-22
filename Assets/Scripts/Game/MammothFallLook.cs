@@ -183,7 +183,9 @@ namespace Arena
                     GlowDisc(at + new V2(Mathf.Cos(a) * r, Mathf.Sin(a) * r * 0.6f), 3f, i % 2 == 0 ? MfViolet : MfWoolLight, 0.9f * k);
                 }
                 float rear = f > 0.85f ? Mathf.Sin((f - 0.85f) / 0.15f * Mathf.PI) * 0.12f : 0f;
+                PvDrawnUp(MfOwnerAt(z), 42f, MfHover);  // (the 3D view: solid, up in the air, Views/Models/ReliefThings.cs)
                 DrawMammothBody(at, z.Aim, 0.55f + 0.5f * ease + rear, Mathf.Clamp01(f * 1.4f), f, t * 3.3f);
+                PvFloor();
                 return;
             }
             if (age < Game.MfImpactAt)
@@ -197,7 +199,9 @@ namespace Arena
                         V2 back = V2.Lerp(z.Pos, z.Origin, eb) - new V2(0f, MfHover * (1f - eb));
                         GlowDisc(back, 26f - i * 3f, MfViolet, 0.35f - i * 0.05f);
                     }
+                PvDrawnUp(g, 42f, MfHover * (1f - e));
                 DrawMammothBody(at, z.Aim, 1.05f + 0.2f * (1f - k), 1f, 1f, 0f);
+                PvFloor();
                 return;
             }
             if (!mfShook.Contains(z.Id))
@@ -232,7 +236,9 @@ namespace Arena
                         GlowDisc(m, 3.5f, MfViolet, (1f - alpha) * (1f - k));
                     }
             }
+            PvBeast(disp, 34f);
             DrawMammothBody(disp, z.Aim, 0.95f * squash, alpha, 1f, stomp);
+            PvFloor();
         }
 
         /// The mammoth from above, facing `ang`: `s` its scale, `a` its alpha, `form` 0 to 1 how far it has formed (a violet

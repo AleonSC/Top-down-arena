@@ -55,6 +55,7 @@ namespace Arena
                 V2 p = lv.Pos;
                 if (on)
                     Circle(p, 30f, ink.WithAlpha(0.1f + 0.05f * pulse), 24);
+                PvThingUp(p + new V2(0f, 14f), 18f, 0f, 0.7f);  // (the 3D view: it stands up, Views/Models/ReliefThings.cs)
                 FillRect(p.X - 20f, p.Y - 8f, 40f, 22f, new Rgba(0.05f, 0.06f, 0.08f, 1f));  // (the base)
                 FillRect(p.X - 18f, p.Y - 6f, 36f, 18f, new Rgba(0.13f, 0.15f, 0.19f, 1f));
                 FillRect(p.X - 18f, p.Y - 6f, 36f, 2f, new Rgba(1f, 1f, 1f, 0.08f));
@@ -68,6 +69,7 @@ namespace Arena
                 Circle(p, 4f, new Rgba(0.05f, 0.06f, 0.08f, 1f), 10);
                 V2 lamp = new V2(p.X + 13f, p.Y + 2f);
                 Circle(lamp, 3f, ink.WithAlpha(on ? 1f : 0.2f), 10);
+                PvFloor();
             }
         }
 
@@ -101,15 +103,19 @@ namespace Arena
                 var ink = s.DoorChannel > 0 ? WireRgba(s.DoorChannel, 1f) : new Rgba(0.6f, 0.65f, 0.7f, 1f);
                 var pose = s.DoorPose(s.DoorOpen);
                 V2 dir = V2.FromAngle(pose.Rot), tip = s.Hinge + dir * s.DoorLen;
+                PvOnWall((s.Hinge + tip) * 0.5f, (tip - s.Hinge) * 0.5f, 400f);  // (the 3D view: on top of the leaf, Views/Projection)
                 Line(s.Hinge + dir * 10f, tip - dir * 4f, 3f, ink.WithAlpha(0.75f));  // (the wire's colour down the leaf)
+                PvFloor();
                 if (pose.Moving)
                 {
                     float a0 = s.DoorAng, sweep = s.DoorSwing * Wiring.SwingAngle;
                     Arc(s.Hinge, s.DoorLen, 1.5f, ink.WithAlpha(0.3f), 20, sweep >= 0f ? a0 : a0 + sweep, Mathf.Abs(sweep));
                 }
+                PvTall(s.Hinge, 10f, PvWallH + 5f);
                 Circle(s.Hinge, 10f, new Rgba(0.05f, 0.06f, 0.08f, 1f), 16);
                 Circle(s.Hinge, 7f, ink.WithAlpha(0.9f), 16);
                 Circle(s.Hinge, 3f, new Rgba(0.05f, 0.06f, 0.08f, 1f), 10);
+                PvFloor();
             }
         }
     }

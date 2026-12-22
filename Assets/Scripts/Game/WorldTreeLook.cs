@@ -81,6 +81,7 @@ namespace Arena
             Arc(c, Mathf.Max(2f, R * pr), 2f, TreeGlow.WithAlpha((1f - pr) * 0.45f * a), 56);
 
             // roots
+            PvThing(c, 24f * sc, 0f, 3f);  // (the 3D view: the roots and a trunk, then the canopy up on it: Views/Models/ReliefThings.cs)
             for (int i = 0; i < 9; i++)
             {
                 float ang = MathX.Tau * i / 9f + 0.3f, len = (34f + (i * 37 % 17)) * sc;
@@ -97,6 +98,9 @@ namespace Arena
             }
 
             // the canopy: three layers of lobes, swaying a little, lighter toward the top
+            if (Pv3D)
+                Circle(c, 9f * sc, TreeRoot.WithAlpha(a), 12);
+            PvBeast(c, 48f * sc, 34f * sc, 0.3f);
             V2 top = c + new V2(0f, -4f * sc);
             for (int layer = 0; layer < 3; layer++)
             {
@@ -122,6 +126,7 @@ namespace Arena
                 Circle(top + V2.FromAngle(ba) * br, (2.1f + tw) * sc, TreeBloom.WithAlpha(0.85f * tw * a), 6);
             }
             SoftGlow(top, 46f * sc, TreeGlow, 0.2f * a, 4);
+            PvFloor();
 
             // leaves drifting down off the canopy
             if (!fxReduced)

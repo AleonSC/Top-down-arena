@@ -51,7 +51,12 @@ namespace Arena
             DrawTurretBrass();
             DrawTurretTracers();
             foreach (var v in dtVis.Values)
+            {
+                float dtUp = v.Age < Game.DtLand ? (1f - v.Age * v.Age / (Game.DtLand * Game.DtLand)) * 200f : 0f;  // (the crate coming down)
+                PvDrawnUp(v.Z.Pos, 26f, dtUp, 1.2f);  // (the 3D view: solid, Views/Models/ReliefThings.cs)
                 DrawDeployTurretBody(v, t);
+                PvFloor();
+            }
         }
 
         /// The drop, the aim, the guns and the end catch up with the zones (a second call at the same time does nothing).

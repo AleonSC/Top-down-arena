@@ -167,6 +167,8 @@ namespace Arena
                 VTri(a - na * wa, c.WithAlpha(0f), b, c, b - nb * wb, c.WithAlpha(0f));
             }
 
+            if (Pv3D)
+                PvReliefHeld(dgPts[n / 2], 26f, 22f);  // (the 3D view: solid, flying over the floor, Views/Models/Relief.cs)
             if (dgU[n - 1] > 0.9f)
                 DrawDogmaTail(t, life);
 
@@ -185,6 +187,8 @@ namespace Arena
                 float lumpA = DogmaLump(u0), lumpB = DogmaLump(u1);
                 Rgba ea = DgDeep.WithAlpha(0.5f * fa), eb = DgDeep.WithAlpha(0.5f * fb);
                 Rgba ma = DgBody.Mix(DgCore, 0.6f * lumpA).WithAlpha(0.9f * fa), mb = DgBody.Mix(DgCore, 0.6f * lumpB).WithAlpha(0.9f * fb);
+                if (Pv3D)
+                    Line(a, b, (wa + wb) * 0.6f, ma.WithAlpha(0.85f * fa));
                 VTri(a + na * wa, ea, b + nb * wb, eb, b, mb);
                 VTri(a + na * wa, ea, b, mb, a, ma);
                 VTri(a - na * wa, ea, a, ma, b, mb);
@@ -219,6 +223,7 @@ namespace Arena
 
             if (dgHead)
                 DrawDogmaHead(p, t, life * Mathf.Clamp01(p.DogmaSince / 0.12f));
+            PvFloor();
             if (fxOn)
             {
                 DrawDogmaMotes(t, life);

@@ -21,7 +21,11 @@ namespace Arena
             WallView();
             foreach (var s in walls)
                 if (WallSeenAt(s.Mid, s.Reach))
+                {
+                    PvTall(s.Mid, s.Reach, PvWallH, true);  // (the 3D view: as high as the walls, Views/Models/ReliefThings.cs)
                     DrawShiftSlab(s.CornersAt(clock), a);
+                    PvTallEnd();
+                }
             foreach (var s in walls)
                 if (WallSeenAt(s.Mid, s.Reach) && s.GhostOn(clock))
                 {

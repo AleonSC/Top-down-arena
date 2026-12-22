@@ -11,7 +11,11 @@ namespace Arena
         {
             foreach (var b in game.Placed)
                 if (b.Kind == BuildKind.Turret)
+                {
+                    PvThing(b.Pos, 27f, 0f, 0.8f);  // (the 3D view: solid, Views/Models/ReliefThings.cs)
                     DrawTurret(b);
+                    PvFloor();
+                }
         }
 
         void DrawTurret(PlacedBuild b)

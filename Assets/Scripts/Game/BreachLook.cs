@@ -42,6 +42,7 @@ namespace Arena
 
             // The crack: the wall torn open (dark), its broken ends jagged and glowing.
             V2 c = b.Pos;
+            PvOnWall(c, al * half, half + 70f);  // (the 3D view: the tear shows on the wall's top, its field stands on the wall's face)
             SetColor(BreachDark);
             Quad(c - al * half - inw * wt, c + al * half - inw * wt, c + al * half + inw * wt, c - al * half + inw * wt);
             for (int side = -1; side <= 1; side += 2)
@@ -96,6 +97,8 @@ namespace Arena
                 Line(c + al * (-h + 2f * h * rp) - inw * depth, c + al * (-h + 2f * h * rp) + inw * depth, 4f, BreachHot.WithAlpha(0.6f * flare * (1f - rp) * ease));
             }
 
+            PvFence(c - al * h + inw * (wt + 2f), c + al * h + inw * (wt + 2f), PvWallH * 0.92f, BreachRed, BreachHot, (0.75f + 0.25f * flare) * a, 6, seed);  // (the 3D view: it stands, Views/Models/ReliefThings.cs)
+            PvFloor();
             // On the floor inside: chevrons pointing in (this is where they come from), pulsing.
             for (int k = 0; k < 3; k++)
             {

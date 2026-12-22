@@ -304,7 +304,10 @@ namespace Arena
                 }
             }
             for (int i = 0; i < wares.Count; i++)
+            {
                 DrawWarePedestal(wares[i], t + i * 0.7f, i == near, open, ink);
+                PvFloor();
+            }
         }
 
         /// One pedestal: the Slate pedestal (RelicLook.cs) in the item's colour, the item turning on its plate, and a ring of ticks round

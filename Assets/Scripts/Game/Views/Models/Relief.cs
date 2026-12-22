@@ -27,8 +27,18 @@ namespace Arena
         float rlK = 1f;              // how tall its shapes stand (1: as wide as they are, about)
         bool rlHeld;                 // held things (arms, weapons): no body, everything rests at rlZ0
         bool rlBody;                 // the body has been drawn
+        bool rlUp;                   // the drawing is side-on and stands upright (PvThingUp)
+        float rlFoot;                // (upright) how far off the floor its anchor is
+        V2 rlFace, rlRight;          // (upright) toward the camera and across, along the floor
+        V2 rlAxR, rlAxU;             // (upright) the drawing's own right and up
+        V2 rlShift;                  // added to every corner: a drawing lifted by drawing it higher up the screen, put back over its place
+        bool rlStatic;               // a thing on the floor: its parts stand on the floor, none hang in the air
+        float rlTall;                // over 0: a wall or a door: its bodies stand this high, what's drawn on them is thin
         bool rlBall;                 // its body is a ball (an orb, a star, a moon), not a drum
-        readonly List<V2> rlTri = new List<V2>(256);
+        V2[] rlTri = new V2[768];     // the shape being drawn: its triangles' corners
+        int rlN;                     // how many corners
+        bool rlSkip;                 // it's off the screen: nothing is kept
+        float rlPx;                  // screen pixels to a floor pixel, at its middle
         readonly List<RlSolid> rlSolids = new List<RlSolid>(64);
         V2[] rlEa = new V2[256], rlEb = new V2[256], rlEn = new V2[256];  // the shape's outline: edges and the way out of each
         V2 rlL;                      // the light on the floor plane
@@ -47,11 +57,17 @@ namespace Arena
             pvModelNow = true;
             PvGroupAt((at.X - pvCam.x) * pvFwd.x + (at.Y - pvCam.y) * pvFwd.y);
             rlAt = at; rlR = Mathf.Max(2f, r); rlZ0 = z; rlLong = reach; rlK = tall;
-            rlTop = z; rlFlatZ = z; rlHeld = false; rlBody = false; rlBall = false; rlSolidA = RlSolidAlpha;
-            rlTri.Clear(); rlSolids.Clear();
+            rlTop = z; rlFlatZ = z; rlHeld = false; rlBody = false; rlBall = false; rlSolidA = RlSolidAlpha; rlUp = false; rlStatic = false; rlTall = 0f; rlShift = V2.Zero;
+            rlN = 0; rlSolids.Clear();
+            // off the screen (its whole reach, as tall as it can stand): its shapes are dropped
+            Vector3 mid = PvToCam(at.X, at.Y, z);
+            float span = rlR * Mathf.Min(reach, 6f) + 60f;
+            rlPx = pvFocal / Mathf.Max(20f, mid.z);
+            rlSkip = reach <= 6f && (mid.z < -span || mid.z > 1f && (Mathf.Abs(mid.x) - span > pvCx / pvFocal * (mid.z + span) || Mathf.Abs(mid.y) - span > pvCy / pvFocal * (mid.z + span)));
             V2 toCam = new V2(-pvFwd.x, -pvFwd.y);
             toCam = toCam.Length > 1e-4f ? toCam / toCam.Length : new V2(0f, 1f);
             rlL = (new V2(pvRight.x, pvRight.y) * -0.75f + toCam * 0.45f).Normalized();
+            rlFace = toCam; rlRight = new V2(pvRight.x, pvRight.y); rlAxR = new V2(1f, 0f); rlAxU = new V2(0f, -1f);
             rlApp = this;
             rlOn = true;
         }
@@ -159,14 +175,6 @@ namespace Arena
             PvReliefFaint(p);
         }
 
-        /// A thing standing on the arena floor (a deployable, a fixture, a big summon): its drawing raised round `at`; `r` is about
-        /// its half width, `z` how far off the floor it hangs. PvFloor ends it.
-        void PvThing(V2 at, float r, float z = 0f, float tall = 1f, float reach = 4f)
-        {
-            if (pvProject && !pvEye)
-                PvReliefBegin(at, r, z, tall, reach);
-        }
-
         /// The last shape goes in and the drawing is flat again (at the relief's own mode: the caller says what's next).
         void PvReliefEnd()
         {
@@ -191,15 +199,22 @@ namespace Arena
         /// Tri, while a relief is on: the triangle joins the shape being drawn.
         void RlAdd(V2 a, V2 b, V2 c)
         {
-            rlTri.Add(a); rlTri.Add(b); rlTri.Add(c);
+            if (rlSkip)
+                return;
+            if (rlN + 3 > rlTri.Length)
+                System.Array.Resize(ref rlTri, rlTri.Length * 2);
+            if (rlShift.Y != 0f || rlShift.X != 0f) { a += rlShift; b += rlShift; c += rlShift; }
+            rlTri[rlN] = a; rlTri[rlN + 1] = b; rlTri[rlN + 2] = c;
+            rlN += 3;
         }
 
         /// Where a gradient's triangle (VTri: a glow, always see-through) lies: on the floor when it reaches past the body.
         void RlGradient(V2 a, V2 b, V2 c)
         {
+            a += rlShift; b += rlShift; c += rlShift;
             float far = rlR * 1.25f, f2 = far * far;
             bool wide = (a - rlAt).LengthSq > f2 || (b - rlAt).LengthSq > f2 || (c - rlAt).LengthSq > f2;
-            rlFlatZ = wide || !rlBody ? rlZ0 : rlTop;
+            rlFlatZ = rlHeld ? rlZ0 : wide || !rlBody ? rlShift.Y > 0f ? 0.5f : rlZ0 : rlTop;
         }
 
         static bool RlSame(V2 a, V2 b) => Mathf.Abs(a.X - b.X) < 0.02f && Mathf.Abs(a.Y - b.Y) < 0.02f;
@@ -239,7 +254,7 @@ namespace Arena
         /// A finished shape: work out where it stands and how tall it is, then draw its sides, rim and lid.
         void RlFlush()
         {
-            int n = rlTri.Count / 3;
+            int n = rlN / 3;
             if (n == 0)
                 return;
             // its middle (by area), its long axis and half sizes
@@ -254,13 +269,13 @@ namespace Arena
             }
             if (area < 0.05f)
             {
-                rlTri.Clear();
+                rlN = 0;
                 return;
             }
             c = c / area;
             V2 far = c + new V2(1f, 0f);
             float best = 0f;
-            for (int i = 0; i < rlTri.Count; i++)
+            for (int i = 0; i < rlN; i++)
             {
                 float d2 = (rlTri[i] - c).LengthSq;
                 if (d2 > best) { best = d2; far = rlTri[i]; }
@@ -272,7 +287,7 @@ namespace Arena
                 far = c + ((rlTri[1] - rlTri[0]).LengthSq > (rlTri[2] - rlTri[1]).LengthSq ? rlTri[1] - rlTri[0] : rlTri[2] - rlTri[1]);
             V2 ax = (far - c).Normalized();
             float maxU = 0.2f;
-            for (int i = 0; i < rlTri.Count; i++)
+            for (int i = 0; i < rlN; i++)
             {
                 V2 d = rlTri[i] - c;
                 maxU = Mathf.Max(maxU, Mathf.Abs(d.X * ax.X + d.Y * ax.Y));
@@ -285,13 +300,14 @@ namespace Arena
             bool ring = n > 4 && !fan && fill < 0.62f && !RlCovers(n, c);  // open in the middle
             float reach = (c - rlAt).Length + A;
             bool wide = reach > rlR * 1.35f && B > rlR * 0.9f;
-            bool solid = glCur.a >= rlSolidA && A < rlR * rlLong;
+            bool shadow = glCur.a < 0.9f && glCur.r + glCur.g + glCur.b < 0.12f && rlSolidA >= RlSolidAlpha && rlSolids.Count == 0;  // the drawing's own shadow on the floor
+            bool solid = glCur.a >= rlSolidA && A < rlR * rlLong && !shadow;
 
             // what it stands on: the lids under its middle and most of it
             float under, edge = 999f;
             int level = RlUnder(c, out under), hits = level >= 0 ? 1 : 0, asked = 1;
-            int step = Mathf.Max(1, rlTri.Count / 8);
-            for (int i = 0; i < rlTri.Count; i += step)
+            int step = Mathf.Max(1, rlN / (B * rlPx < 4f ? 3 : 8));  // (a detail of a few pixels: a rougher look)
+            for (int i = 0; i < rlN && rlSolids.Count > 0; i += step)  // (nothing drawn under it yet: it stands on the floor)
             {
                 float top, sh;
                 int lv = RlUnder(c + (rlTri[i % 3 == 0 ? i + 1 : i] - c) * 0.8f, out top, out sh)  /* (not a fan's middle) */;
@@ -334,6 +350,11 @@ namespace Arena
                     z0 = rlZ0;
                     lay = 1;
                 }
+                else if (rlTall > 0f || rlStatic && !rlUp)
+                {
+                    z0 = rlZ0;
+                    rlBody = true;
+                }
                 else if (B >= rlR * 0.42f || (!rlBody && A >= rlR * 0.7f && B >= rlR * 0.3f))
                 {
                     z0 = rlZ0;
@@ -351,14 +372,18 @@ namespace Arena
                 else
                 {
                     h = Mathf.Clamp(Mathf.Min(B, rlR * 0.95f) * RlRise[lay] * rlK, 0.35f, rlR * 1.6f);
+                    if (rlStatic && !stands && B < rlR * 0.16f && reach > rlR * 1.15f)
+                        h = Mathf.Min(h, 1.2f);  // (a dash or a line round it: a trim on the floor)
+                    if (rlTall > 0f)
+                        h = lay == 0 ? rlTall : Mathf.Min(h, 1.2f);
                     bool ball = rlBall && lay == 0 && fan && B >= rlR * 0.42f;
                     if (ball)
                         h = B * 1.75f;
-                    else if (lay == 0 && h > 45f)
+                    else if (lay == 0 && h > 45f && rlTall <= 0f)
                         h = 45f + (h - 45f) * 0.35f;  // (a giant doesn't hide the room behind it)
                     if (ring && stands)
                         h = Mathf.Min(h, 0.6f + rlR * 0.05f);
-                    if (z0 + h > rlZ0 + rlR * 3f)
+                    if (z0 + h > rlZ0 + rlR * 3f && rlTall <= 0f)
                         h = Mathf.Max(0.3f, rlZ0 + rlR * 3f - z0);
                     float bev = RlRaise(n, z0, z0 + h, fan, hub, ball);
                     if (!ring)
@@ -366,7 +391,7 @@ namespace Arena
                     rlTop = Mathf.Max(rlTop, z0 + h);
                 }
             }
-            rlTri.Clear();
+            rlN = 0;
         }
 
         /// Is a point inside the shape?
@@ -384,7 +409,36 @@ namespace Arena
             return false;
         }
 
-        void RlVtx(V2 p, float z) => PvVtx(PvToCam(p.X, p.Y, z));
+        void RlVtx(V2 p, float z)
+        {
+            if (!rlUp)
+            {
+                PvVtx(PvToCam(p.X, p.Y, z));
+                return;
+            }
+            var w = RlWorld(p, z);
+            PvVtx(PvToCam(w.x, w.y, w.z));
+        }
+
+        /// A corner of the drawing in the arena, `z` up from the floor; upright (rlUp): the drawing stands, its shapes `z` toward you.
+        Vector3 RlWorld(V2 p, float z)
+        {
+            if (!rlUp)
+                return new Vector3(p.X, p.Y, z);
+            V2 d = p - rlAt;
+            float x = d.Dot(rlAxR);
+            return new Vector3(rlAt.X + rlRight.X * x + rlFace.X * z, rlAt.Y + rlRight.Y * x + rlFace.Y * z, rlFoot + d.Dot(rlAxU));
+        }
+
+        /// Does a side with the way out `o` face the camera at `a`?
+        bool RlFacing(V2 a, V2 o, float z)
+        {
+            if (!rlUp)
+                return (pvCam.x - a.X) * o.X + (pvCam.y - a.Y) * o.Y > 0f;
+            var w = RlWorld(a, z);
+            float ox = o.Dot(rlAxR);
+            return ((pvCam.x - w.x) * rlRight.X + (pvCam.y - w.y) * rlRight.Y) * ox + (pvCam.z - w.z) * o.Dot(rlAxU) > 0f;
+        }
 
         /// The shape flat at height z.
         void RlLid(int n, float z)
@@ -397,17 +451,17 @@ namespace Arena
         float RlRaise(int n, float z0, float z1, bool fan, V2 hub, bool ball)
         {
             Color own = glCur;
-            int e = RlOutline(n, fan);
+            int e = (z1 - z0) * rlPx < 0.5f ? 0 : RlOutline(n, fan);  // (sides under half a pixel high don't show)
             float h = z1 - z0;
-            if (ball)
+            if (ball && !rlUp)
                 return RlBall(e, z0, h, own, hub);
             float bev = fan ? Mathf.Min(h * 0.4f, 6f) : 0f, inset = fan ? 0.8f : 1f;
-            if (h < 0.8f) { bev = 0f; inset = 1f; }
+            if (h * rlPx < 1.2f || h < 0.8f) { bev = 0f; inset = 1f; }
             for (int i = 0; i < e; i++)
             {
                 V2 a = rlEa[i], b = rlEb[i], o = rlEn[i];
                 float lit = o.X * rlL.X + o.Y * rlL.Y;
-                if ((pvCam.x - a.X) * o.X + (pvCam.y - a.Y) * o.Y > 0f)
+                if (RlFacing(a, o, z1))
                 {
                     float s = 0.66f + 0.24f * lit;
                     Color hi = RlShade(own, s), lo = RlShade(own, s * 0.62f);

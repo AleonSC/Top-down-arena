@@ -206,7 +206,11 @@ namespace Arena
                     continue;
                 TkView v;
                 if (tkViews.TryGetValue(z.Id, out v))
+                {
+                    PvBeast(v.Disp, 30f * TkSize);  // (the 3D view: solid, Views/Models/ReliefThings.cs)
                     DrawTusker(z, v, t);
+                    PvFloor();
+                }
             }
         }
 

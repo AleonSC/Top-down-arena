@@ -84,7 +84,10 @@ namespace Arena
             }
             foreach (var z in game.Zones.Values)
                 if (z.Kind == ZoneKind.BloodTotem)
+                {
                     DrawTotemBody(z, t);
+                    PvFloor();
+                }
         }
 
         /// The beat of a totem's heart: a quick double thump, offset per totem.
@@ -101,6 +104,7 @@ namespace Arena
                 return;
             V2 p = z.Pos;
             Ellipse(p + new V2(0f, 3f), 22f, 8f, new Rgba(0f, 0f, 0f, 0.45f));
+            PvThingUp(p + new V2(0f, 2f), 20f, 0f, 0.9f);  // (the 3D view: it stands up, Views/Models/ReliefThings.cs)
             // the spike: a wide foot narrowing to a point
             V2 fl = p + new V2(-15f, 2f), fr = p + new V2(15f, 2f), sl = p + new V2(-9f, -h * 0.78f), sr = p + new V2(9f, -h * 0.78f), tip = p + new V2(0f, -h);
             SetColor(BtRim);

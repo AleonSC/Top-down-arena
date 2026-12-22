@@ -125,13 +125,19 @@ namespace Arena
                     continue;
                 float age = Game.HrAge(z);
                 if (age < Game.HrFly + Game.HrLeave)
+                {
+                    PvDrawnUp(Game.HrBeeAt(z, age), 40f, HrHover);  // (the 3D view: flying over the floor, Views/Models/ReliefThings.cs)
                     DrawGiantBee(z, age, t);
+                    PvFloor();
+                }
                 if (age >= Game.HrFly && age < Game.HrLandAt)
                 {
                     float f = Mathf.Clamp01((age - Game.HrFly) / Game.HrDrop), e = f * f;
                     V2 at = z.Pos - new V2(0f, HrHover * (1f - e));
+                    PvDrawnUp(z.Pos, 26f, HrHover * (1f - e));
                     Ellipse(at, 26f - 6f * e, 30f + 8f * e, 0f, HoneyAmber, 16);
                     Ellipse(at + new V2(-7f, -9f), 7f, 3f, -0.5f, HoneyShine.WithAlpha(0.8f), 8);
+                    PvFloor();
                 }
             }
         }

@@ -105,7 +105,13 @@ Assets/Resources/Views/<View>/   any textures/materials a view needs (none yet)
    pose's own at chest height); the basic enemies' model styles built for the pick (`Models/EnemyModels.cs`: Prism, Gem,
    Sentry; off until picked, artifact "3D Enemy Model Styles"); the Warden's faction as figures (`Models/OfficerModels.cs`:
    officers in caps, helmet or gas hood, the Turnkey, Thugs and Shivs in jumpsuits; the Riot Shield's shield stands up).
-   Next: the picked enemy style on, then the next boss and its faction.
+   **Everything else (Dec 22)**, the owner's ask after a list of what was still flat in the 3D view ("build them all"): the
+   relief engine (`Models/Relief.cs`) raises a thing's own drawing into solids, so a look needs no second model and later
+   changes to it show in both views. Every shape drawn in one colour becomes a solid with lit sides, a bevel and a lid,
+   standing on what's drawn under it; see-through shapes and open rings stay flat. On it: every enemy, boss and minion without
+   a model (the basic faction is on Prism), players' arms, heads and held weapons, and (`Models/ReliefThings.cs`)
+   deployables, fixtures, big summons, set pieces, doors and gates. Still flat on purpose: shots, and the turning cards out
+   of a chest. First person keeps its cards.
 6. **First person as a mechanic**: the owner picks abilities or ults that call `RequestView(FirstPerson, s)`, with a
    short camera swoop in and out.
 

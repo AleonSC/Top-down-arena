@@ -450,7 +450,10 @@ namespace Arena
             if (pvMode == 3)
                 return PvToCam(p.X + pvTopShift.X, p.Y + pvTopShift.Y, pvLift);
             if (pvMode == 5)
-                return PvToCam(p.X, p.Y, rlFlatZ);  // (a relief's glow: Models/Relief.cs)
+            {
+                var w = RlWorld(p + rlShift, rlFlatZ);  // (a relief's glow: Models/Relief.cs)
+                return PvToCam(w.x, w.y, w.z);
+            }
             float dx = p.X - pvAnchor.X, dy = p.Y - pvAnchor.Y;
             if (pvMode == 4)
             {

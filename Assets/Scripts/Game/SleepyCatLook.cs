@@ -86,6 +86,7 @@ namespace Arena
                     DrawRunningCat(z, c, t);
                 else
                     DrawNappingCat(z, c, t);
+                PvFloor();
             }
         }
 
@@ -106,6 +107,7 @@ namespace Arena
             float bob = fxOn ? Mathf.Abs(Mathf.Sin(s)) * 4f * sp : 0f, a = Mathf.Clamp01(Game.ScAge(z) / 0.2f);
             catC = c; catFx = f * k; catFy = k; catBob = bob;
             Ellipse(c + new V2(0f, 17f * k), 26f * k, 7f * k, 0f, new Rgba(0f, 0f, 0f, 0.3f * a), 16);  // its shadow
+            PvThingUp(c + new V2(0f, 17f * k), 20f * k);  // (the 3D view: it stands up, Views/Models/ReliefThings.cs)
             Rgba dark = CatFurDark.WithAlpha(a), fur = CatFur.WithAlpha(a);
             // the tail, streaming back
             V2 t0 = CatPt(-18f, -2f), t1 = CatPt(-30f, -6f - 8f * sp), t2 = CatPt(-38f + Mathf.Sin(s * 0.5f) * 3f, -20f - Mathf.Cos(s) * 6f * sp);
@@ -158,6 +160,7 @@ namespace Arena
             float br = fxOn ? 1f + Mathf.Sin(t * 2.4f) * 0.04f : 1f;
             catC = c; catFx = k * br; catFy = k * br; catBob = 0f;
             Ellipse(c + new V2(0f, 18f * k), 30f * k, 7f * k, 0f, new Rgba(0f, 0f, 0f, 0.3f * a), 16);
+            PvThingUp(c + new V2(0f, 18f * k), 20f * k);
             Rgba fur = CatFur.WithAlpha(a), dark = CatFurDark.WithAlpha(a);
             Ellipse(CatPt(0f, 2f), 26f * k * br, 17f * k * br, 0f, fur, 24);  // the loaf
             Ellipse(CatPt(-4f, -4f), 14f * k, 7f * k, -0.3f, CatFurDark.WithAlpha(0.5f * a), 14);  // a stripe of darker fur

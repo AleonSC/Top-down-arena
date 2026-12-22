@@ -115,10 +115,14 @@ namespace Arena
             var ink = BlackMarketInk;
             float t = game.AnimT, pulse = 0.5f + 0.5f * Mathf.Sin(t * 2.2f);
             Circle(c, 70f, ink.WithAlpha(0.06f + 0.03f * pulse), 28);
+            PvThing(c, 30f, 0f, 0.6f);  // (the 3D view: a real plinth, Views/Models/ReliefThings.cs)
+            if (Pv3D)
+                Circle(c, 30f, ink.Darkened(0.7f), 24);
             Circle(c, 30f, ink.WithAlpha(0.2f), 24);
             Arc(c, 30f, 4f, ink.WithAlpha(0.9f), 24);
             Line(c - new V2(16f, 0f), c + new V2(16f, 0f), 6f, ink.WithAlpha(0.95f));
             Line(c - new V2(0f, 16f), c + new V2(0f, 16f), 6f, ink.WithAlpha(0.95f));
+            PvFloor();
             for (int k = 0; k < 4; k++)  // dashes turning slowly round it
                 Arc(c, 46f, 3f, ink.WithAlpha(0.55f), 8, t * 0.8f + k * MathX.Tau / 4f, 0.9f);
         }

@@ -56,6 +56,7 @@ namespace Arena
             if (age < 0.35f)
                 Circle(c, 60f + age * 500f, SanctumPale.WithAlpha(0.55f * (1f - age / 0.35f)), 32);
 
+            PvDome(c, R, z.Def.Color, 0.8f * da);  // (the 3D view: a real dome, Views/Models/ReliefThings.cs)
             // the shell's body: clear in the middle, brighter toward the edge
             Circle(c, R, z.Def.Color.WithAlpha(0.02f * da), 48);
             Arc(c, R - 7f, 14f, new Rgba(0.75f, 1f, 0.84f, 0.1f * da), 56);

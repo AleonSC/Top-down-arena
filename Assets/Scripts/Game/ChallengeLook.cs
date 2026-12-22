@@ -117,7 +117,10 @@ namespace Arena
                 for (int i = 0; i < Challenges.ZoneCount; i++)
                     DrawZone(i, game.RoomZones[i], acc, t);
             if (game.ChallengeNow == ChallengeKind.Defend && (game.ChallengePhase == RoomPhase.Active || game.ChallengePhase == RoomPhase.Intro || game.ChallengePhase == RoomPhase.Lost && PhaseAge < 0.3f))
+            {
                 DrawCrystal(game.CrystalPos, acc, t);
+                PvFloor();
+            }
             if (game.ChallengePhase == RoomPhase.Won || game.ChallengePhase == RoomPhase.Claimed)
                 DrawAltar(game.AltarPos, t);
         }
@@ -272,6 +275,7 @@ namespace Arena
             GlowDisc(at, R * 3.2f, acc, 0.35f + 0.25f * crystalFlash);
             Circle(at + new V2(0f, R * 0.9f), R * 0.8f, new Rgba(0f, 0f, 0f, 0.3f), 20);  // its shadow
             V2 c = at + new V2(0f, -6f + bob);
+            PvThingUp(at + new V2(0f, R * 1.2f), R, 0f, 0.8f);  // (the 3D view: it stands up, Views/Models/ReliefThings.cs)
             var body = crystalFlash > 0.5f ? Rgba.White : acc;
             SetColor(body.Darkened(0.35f));
             Tri(c + new V2(0f, -R * 1.4f), c + new V2(-R * 0.75f, 0f), c + new V2(0f, R * 1.1f));
@@ -299,8 +303,10 @@ namespace Arena
             float a = claimed ? Mathf.Max(0f, 1f - PhaseAge / 0.8f) : k;  // (its cards are chest items now: DrawLoot)
             GlowDisc(at, 150f, gold, 0.35f * a);
             VQuad(at + new V2(-26f, 0f), gold.WithAlpha(0f), at + new V2(26f, 0f), gold.WithAlpha(0f), at + new V2(14f, -300f), gold.WithAlpha(0.35f * a), at + new V2(-14f, -300f), gold.WithAlpha(0.35f * a));
+            PvThing(at, 26f, 0f, 0.8f);  // (the 3D view: a stone block, Views/Models/ReliefThings.cs)
             Polygon(at + new V2(0f, 10f), 30f, 4, 0.785f, new Rgba(0.28f, 0.24f, 0.32f, a));
             Polygon(at + new V2(0f, 4f), 22f, 4, 0.785f, new Rgba(0.42f, 0.36f, 0.46f, a));
+            PvFloor();
             Arc(at, 40f + 6f * Mathf.Sin(t * 3f), 2.5f, gold.WithAlpha(0.7f * a), 40);
         }
 

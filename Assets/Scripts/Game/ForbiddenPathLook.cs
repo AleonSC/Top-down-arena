@@ -108,9 +108,12 @@ namespace Arena
             Ellipse(c + new V2(0f, 5f), 40f * sz * sh, 20f * sz * sh, ang, new Rgba(0f, 0f, 0f, 0.35f * alpha), 16);
             V2 o = c + new V2(0f, -z * 55f);
             float s = sz * (1f + z * 0.28f);
+            PvDrawnUp(c, 30f * s, z * 55f);  // (the 3D view: solid, leaping over the floor, Views/Models/ReliefThings.cs)
             V2 fw = V2.FromAngle(ang), sd = new V2(-fw.Y, fw.X);
             System.Func<float, float, V2> W = (x, y) => o + fw * (x * s) + sd * (y * s);
             Rgba body = shade ? new Rgba(0.055f, 0f, 0.016f, 0.82f * alpha) : Game.FpInk.WithAlpha(alpha);
+            if (Pv3D)  // (a black solid on a dark floor needs some colour in its sides)
+                body = new Rgba(0.2f, 0.035f, 0.07f, alpha);
             Rgba rim = shade ? Game.FpRed.WithAlpha(0.9f * alpha) : BeastRim.WithAlpha(0.85f * alpha);
             // the smoking tail
             if (fxOn)
@@ -133,7 +136,7 @@ namespace Arena
                     Line(foot + fw * (2f * s) + sd * (j * 2.5f * s), foot + fw * (8f * s) + sd * (j * 3.2f * s), 1.4f * s, Game.FpRed.WithAlpha(alpha));
             }
             // body: the rim first, a little bigger, then the black over it
-            for (int pass = 0; pass < 2; pass++)
+            for (int pass = Pv3D ? 1 : 0; pass < 2; pass++)
             {
                 float g = pass == 0 ? 2.2f : 0f;
                 Rgba col = pass == 0 ? rim : body;
@@ -172,6 +175,7 @@ namespace Arena
                 }
                 Ellipse(eye, 2.8f * s, 1.5f * s, ang + e * 0.3f, BeastEye.WithAlpha(alpha), 8);
             }
+            PvFloor();
         }
 
         /// WorldRenderer.DrawPlayerAuras: the time left, the chain to the lock, the Spiral's trail, the Gate's runes.

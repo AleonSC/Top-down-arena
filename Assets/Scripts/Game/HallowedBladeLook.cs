@@ -45,6 +45,7 @@ namespace Arena
             Circle(c, R * p, HbGold.WithAlpha(0.16f * p), 40);
             Arc(c, R, 3f, HbGold.WithAlpha(MathX.Fmod(t, 0.2f) < 0.1f ? 0.9f : 0.5f), 48);
             Circle(c, 10f + 34f * p, new Rgba(0f, 0f, 0f, 0.3f * p), 16);
+            PvThingUp(c, 16f, 0f, 0.8f);  // (the 3D view: it drops in from above)
             Line(c, c + new V2(0f, -700f), 6f + 14f * p, HbWhite.WithAlpha(0.18f * p));
             float off = -(1f - p * p * p) * 560f;
             if (fxOn)
@@ -55,6 +56,7 @@ namespace Arena
                     Line(top, top + new V2(0f, -len), 1.5f, HbWhite.WithAlpha(0.35f));
                 }
             DrawHbSword(c + new V2(0f, off), 1.18f, 1f, 0.6f, t);
+            PvFloor();
         }
 
         void DrawHallowedBlade(Zone z, float t)
@@ -98,6 +100,7 @@ namespace Arena
                 else
                     Arc(c, R * 0.62f, 2f, HbWhite.WithAlpha(0.4f * da), 40);
 
+                PvThingUp(c, 16f, 0f, 0.8f);  // (the 3D view: the beam and the sword stand up, Views/Models/ReliefThings.cs)
                 // the beam: layered columns that swell as a pulse leaves
                 float w = 9f + 16f * surge + Mathf.Sin(t * 5f);
                 for (int i = 0; i < 4; i++)
@@ -108,6 +111,7 @@ namespace Arena
                 if (fxOn)
                     GlowDisc(c, 52f + 24f * surge, HbWhite, 0.5f * da);
                 DrawHbSword(c, 1.18f, da, 0.4f + 0.6f * surge, t);
+                PvFloor();
             }
 
             // the pulses

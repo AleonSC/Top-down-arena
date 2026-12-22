@@ -230,7 +230,9 @@ namespace Arena
                     Arc(ground - new V2(0f, lift), 14f + beat * 1.5f, 1.8f, ring.WithAlpha(0.55f + 0.4f * beat), 24);
                 }
                 Circle(ground + new V2(0f, 7f), 10f - lift * 0.05f, new Rgba(0f, 0f, 0f, 0.3f), 10);  // shadow
+                PvDrawnUp(ground, 9f, lift + 3f);  // (the 3D view: solid, off the floor, Views/Models/ReliefThings.cs)
                 DrawGadgetShape(g.Kind, ground - new V2(0f, lift + 3f), 8.5f, spin, t, true);
+                PvFloor();
                 if (Game.GadgetTimed(g.Kind) && !g.Flying && g.Left < Game.GadgetTime(g.Kind) - 0.05f)  // part used: what's left as a thin arc
                     Arc(ground, 17f, 2f, ring.WithAlpha(0.7f), 18, -Mathf.PI / 2f, MathX.Tau * Mathf.Clamp01(g.Left / Game.GadgetTime(g.Kind)));
                 else if (!g.Flying && g.Uses > 0 && g.Uses < Game.GadgetUses(g.Kind))  // uses spent: a pip for each left
