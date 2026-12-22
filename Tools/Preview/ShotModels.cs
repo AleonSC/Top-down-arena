@@ -1,0 +1,48 @@
+using System; using System.Linq; using System.Collections.Generic; using UnityEngine;
+using Arena;
+
+partial class Shot {
+  /// MODELSHEET=<enemies|minions|zones>[:A,B,C]: those (or all of them) in a grid with no walls, for their 3D models
+  /// (Game/Views/Models/Relief.cs). MODELPAGE=<n> the n-th page of MODELPER (default 24); MODELGAP=<units> between them;
+  /// MODELTURN=<rad> their facing (default toward you); MODELAGE=<0-1> how far through its life a zone is.
+  /// e.g. MODELSHEET=enemies VIEW=3d NINJA=0 ZOOM=1.6 CAMAT=640,360 shot.sh x hud -50 9 1 (the Devourer's open arena); bosses only when named
+  static void ModelSheet(Player me) {
+    string want = Environment.GetEnvironmentVariable("MODELSHEET");
+    if (want == null) return;
+    var ic = System.Globalization.CultureInfo.InvariantCulture;
+    Func<string, float, float> num = (n, d) => { var v = Environment.GetEnvironmentVariable(n); return v == null ? d : float.Parse(v, ic); };
+    var g = host.Game; g.Enemies.Clear(); g.Bullets.Clear(); g.Minions.Clear(); g.Zones.Clear(); g.Props.Clear(); g.Effects.Clear();
+    var parts = want.Split(':');
+    var names = parts.Length > 1 ? parts[1].Split(',').ToList()
+      : (parts[0] == "enemies" ? Enum.GetNames(typeof(EnemyType)) : parts[0] == "minions" ? Enum.GetNames(typeof(MinionKind)) : Enum.GetNames(typeof(ZoneKind))).Where(n => n != "None" && n != "RoomTurret" && n != "Warden" && (parts[0] != "enemies" || !Defs.Get((EnemyType)Enum.Parse(typeof(EnemyType), n)).IsBoss) && n != "Decoy" && n != "Gatekeeper").ToList();
+    int per = (int)num("MODELPER", 24), page = (int)num("MODELPAGE", 0);
+    names = names.Skip(per * page).Take(per).ToList();
+    float gap = num("MODELGAP", parts[0] == "zones" ? 130f : 74f);
+    int cols = Mathf.Max(1, Mathf.CeilToInt(Mathf.Sqrt(names.Count * 1.6f)));
+    int rows = (names.Count + cols - 1) / cols;
+    V2 mid = new V2(640f, 360f);
+    foreach (var o in g.Players.Values) if (o != me) o.Pos = o.Disp = new V2(-900f, -900f);
+    me.Pos = me.Disp = mid + new V2(0f, rows * gap * 0.5f + 60f);
+    me.InvulnT = 0f; me.Aim = MathX.Pi * 0.3f;
+    var sp = typeof(Game).GetMethod("SpawnEnemyAt", f2);
+    var sm = typeof(Game).GetMethod("SpawnMinion", f2); var az = typeof(Game).GetMethod("AddZone", f2);
+    for (int i = 0; i < names.Count; i++) {
+      var at = mid + new V2((i % cols - (cols - 1) / 2f) * gap, (i / cols - (rows - 1) / 2f) * gap);
+      float face = MathX.Pi / 2f + num("MODELTURN", 0f);
+      try {
+        if (parts[0] == "enemies") {
+          var e = (Enemy)sp.Invoke(g, new object[] { Enum.Parse(typeof(EnemyType), names[i]), at, 0f, 0, false });
+          e.SpawnT = 0f; e.Spawning = false; e.Disp = e.Pos = at; e.Facing = face;
+        } else if (parts[0] == "minions") {
+          var m = (Minion)sm.Invoke(g, new object[] { Enum.Parse(typeof(MinionKind), names[i]), me, at, 20f, false });
+          m.Pos = m.Disp = at; m.T = 12f; if (m.Kind == MinionKind.Thrall) m.Pact = (byte)EnemyType.Grunt;
+        } else {
+          var k = (ZoneKind)Enum.Parse(typeof(ZoneKind), names[i]);
+          var z = (Zone)az.Invoke(g, new object[] { k, me, at, num("MODELRADIUS", gap * 0.4f), 10f });
+          z.T = 10f * (1f - num("MODELAGE", 0.4f)); 
+        }
+      } catch (Exception x) { Console.Error.WriteLine(names[i] + ": " + (x.InnerException ?? x).Message); }
+    }
+    Console.Error.WriteLine("sheet: " + string.Join(" ", names));
+  }
+}

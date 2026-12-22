@@ -217,18 +217,31 @@ namespace Arena
             foreach (var p in game.Players.Values)
                 if (p.Weapon.Id == WeaponId.Greatsword)
                 {
+                    PvReliefWeapon(p);  // (a camera view: solid, at chest height, Views/Models/Relief.cs)
                     DrawGreatWindup(p);     // each step's own pose
                     DrawGreatWheel(p);      // the Moonwheel
+                    PvFloor();
                     DrawGreatPips(p);
                 }
             foreach (var p in game.Players.Values)
                 if (p.Weapon.Id == WeaponId.Kusarigama)
+                {
+                    PvReliefWeapon(p);
                     DrawKusarigama(p);  // KusarigamaLook.cs
+                    PvFloor();
+                }
             foreach (var p in game.Players.Values)
                 if (p.Weapon.Id == WeaponId.HeartFlail)
+                {
+                    PvReliefWeapon(p);
                     DrawHeartFlail(p, t);  // the heart, its chain and beat (HeartFlailLook.cs)
+                    PvFloor();
+                }
             DrawFumaWorld(t);  // the Fuma Shuriken's Orbit stance (FumaLook.cs)
             foreach (var p in game.Players.Values)
+            {
+                if (p.DrawT > 0f && !p.Downed)
+                    PvReliefWeapon(p);
                 if (p.Weapon.Id == WeaponId.MendersBow && p.DrawT > 0f && !p.Downed)
                     DrawBowDraw(p, p.Id == game.MyId, t);
                 else if (p.Weapon.Id == WeaponId.Warhammer && p.DrawT > 0f && !p.Downed)
@@ -241,6 +254,8 @@ namespace Arena
                     DrawClotCharge(p, p.Id == game.MyId, t);  // GoreMortarLook.cs
                 else if (Game.IsBall(p.Weapon.Id) && p.DrawT > 0f && !p.Downed)
                     DrawBallCharge(p, p.Id == game.MyId, t);  // the Fireball and its variants (BallChargeLook.cs)
+            }
+            PvFloor();
             DrawBowFocusUi(t);  // your Mender's Bow: the Focus bar and Scatter's cooldown (BowFocusLook.cs)
         }
 
@@ -362,7 +377,7 @@ namespace Arena
                 DrawPactTimer(p, t);  // ForcePactLook.cs
             foreach (var minion in game.Minions.Values)
             {
-                PvStand(minion.Disp, minion.Def.Radius * minion.Scale);  // (first person, Views/Projection)
+                PvStandMinion(minion);  // (a camera view: stood up, Views/Models/Relief.cs)
                 DrawMinion(minion, t);
                 PvFloor();
             }
@@ -460,6 +475,7 @@ namespace Arena
                 bool holoP = PvHoloShown(p);  // a hologram holds its own weapon (Views/Models/Holo3D.cs)
                 if (!Game.ExcOn(p) && !holoP)  // Excalibur puts the weapon away (ExcaliburLook.cs draws the giant sword); a hologram holds its own (Holo3D.cs)
                 {
+                    PvReliefWeapon(p);  // (a camera view: solid, at chest height, Views/Models/Relief.cs)
                     DrawHalberdIdle(p, t);  // the Halberd held at the ready (HalberdLook.cs)
                     DrawRapierIdle(p, t);  // the Rapier held at the ready (MeleeLooks.cs)
                     DrawKatanaIdle(p, t);  // the Katana held at the ready (KatanaLook.cs)
@@ -473,20 +489,26 @@ namespace Arena
                     DrawNodIdle(p, t);  // the Nodachi at the ready or mid-step (NodachiLook.cs)
                     DrawVgIdle(p, t);  // the Vowguard's sword and shield at the ready or mid-step (VowguardLook.cs)
                 }
+                PvCardAgain(p.Disp, p.Def.BodyR);
                 DrawKnucklePrompt(p, t);  // the Arc Knuckles' dash chain: Fire now (ArcKnucklesLook.cs)
                 DrawKnuckleLock(p, t);  // the Arc Knuckles' target reticle (ArcKnucklesLook.cs)
                 DrawKnuckleWheel(p, t);  // your own Arc Knuckles' click wheel (ArcKnucklesWheel.cs)
+                PvReliefWeapon(p);
                 if (!holoP) DrawLightIdle(p, t);  // the Lightbringer held at the ready (LightbringerLook.cs)
                 if (!holoP) DrawLanceIdle(p, t);  // the Lance and shield held at the ready (LanceLook.cs)
                 if (!holoP) DrawFrostLanceHeld(p, t);  // the Frost Lance held and swung, its chain pips (FrostLanceLook.cs)
                 DrawBulwarkHeld(p, t);  // the Bulwark Barrier round your front half, and its Ram pips (BulwarkBarrierLook.cs)
+                PvCardAgain(p.Disp, p.Def.BodyR);
                 DrawMercyWard(p, t);  // a Lightbringer's ward on anyone (LightbringerLook.cs)
+                PvReliefWeapon(p);
                 if (!holoP) DrawCenser(p, t);  // the Censer held, swung and thrown (CenserLook.cs)
                 if (!holoP) DrawBoneGuard(p, t);  // the Bone Guard's femur club held and swung (BoneGuardLook.cs)
                 if (!holoP) DrawHammerIdle(p, t);  // the Warhammer held at the ready (MeleeLooks.cs)
+                PvCardAgain(p.Disp, p.Def.BodyR);
                 DrawStunned(p, t);  // WardenLook.cs
                 DrawRodSparks(p, t);  // Lightning Rod's arcs on the body (LightningRodLook.cs)
                 DrawLivingBoltSparks(p, t);  // Living Bolt's arcs on the body (LivingBoltLook.cs)
+                PvReliefWeapon(p);
                 DrawRockGlovesOver(p, t);  // Rock Gloves' gathering shards and floating fists (RockGlovesLook.cs)
                 DrawExcaliburOver(p, t);  // Excalibur's swing and the giant sword (ExcaliburLook.cs)
                 DrawRavagerOver(p, t);  // Blood Ravager's front legs and lash pips (BloodRavagerLook.cs)
@@ -1094,6 +1116,8 @@ namespace Arena
 
         static void SetColor(Rgba c)
         {
+            if (rlOn)
+                rlApp.RlFlush();  // (a camera view: the shape before this one is finished, Views/Models/Relief.cs)
             glCur = c.ToColor().WithAlpha(c.A);  // remembered for a held frame's replay (Juice.cs)
             if (glShadow)  // a Mirror Match's shadow: its player's look in dark violet (ChallengeLook.cs)
                 glCur = ShadowTint(glCur);
@@ -1119,6 +1143,11 @@ namespace Arena
 
         void Tri(V2 a, V2 b, V2 c)
         {
+            if (rlOn)
+            {
+                RlAdd(a, b, c);  // (a camera view: raised into a solid, Views/Models/Relief.cs)
+                return;
+            }
             if (!glClipOn)
             {
                 Vector3 pa = Px(a), pb = Px(b), pc = Px(c);
@@ -1228,7 +1257,7 @@ namespace Arena
 
         void Quad(V2 a, V2 b, V2 c, V2 d)
         {
-            if (glClipOn)
+            if (glClipOn || rlOn)
             {
                 Tri(a, b, c);
                 Tri(a, c, d);
@@ -1370,7 +1399,7 @@ namespace Arena
             var pts = polyPts;
             for (int i = 0; i < sides; i++)
                 pts[i] = center + V2.FromAngle(rot + MathX.Tau * i / sides) * r;
-            SetColor(c.Darkened(0.45f));
+            SetColor(c.Darkened(rlOn ? 0.18f : 0.45f));  // (a raised body: lit, not a dark hole: Views/Models/Relief.cs)
             for (int i = 0; i < sides; i++)
                 Tri(center, pts[i], pts[(i + 1) % sides]);
             for (int i = 0; i < sides; i++)

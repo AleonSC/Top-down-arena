@@ -1439,6 +1439,8 @@ namespace Arena
                 ClippedVTri(a, ca, b, cb, c, cc);  // (WorldRenderer.cs: inside a clipped preview, like Tri)
                 return;
             }
+            if (rlOn)
+                RlGradient(a, b, c);  // (a camera view: on the body or the floor, Views/Models/Relief.cs)
             Vector3 pa = Px(a), pb = Px(b), pc = Px(c);
             if (OffScreen(pa, pb, pc))
                 return;

@@ -149,11 +149,13 @@ namespace Arena
         {
             if (PacSkin)
             {
+                PvReliefPlayer(p);  // (a camera view: raised, Views/Models/Relief.cs)
                 DrawPacChomper(p, r, t, col);  // PacmanLook.cs
                 return;
             }
             if (p.Recruit)
             {
+                PvReliefPlayer(p);
                 DrawRecruitModel(p, r, t, col);  // a Training recruit (RecruitLook.cs)
                 return;
             }
@@ -201,24 +203,36 @@ namespace Arena
 
             if (p.Weapon.Id == WeaponId.BearTotem)  // a claw on each hand and the totem on the back, not a held weapon (BearLooks.cs)
             {
+                PvFigureArms();
                 DrawBearModel(p, K, ry);
+                PvFigureHead(sh);
                 ModelHead(p, kit, role, K, RC, r, sh, t);
+                PvFigureEnd();
                 return;
             }
 
             if (Game.RocketOn(p))  // Rocket Drop: the launcher on the shoulder in place of the weapon (RocketDropLook.cs)
             {
+                PvFigureArms();
                 DrawRocketArms(p, K, ry);
+                PvFigureHead(sh);
                 ModelHead(p, kit, role, K, RC, r, sh, t);
+                PvFigureShoulder();
                 DrawRocketTube(p);
+                PvFigureEnd();
                 return;
             }
 
             if (Game.FoamOn(p))  // Hazard Foam: the canister on the back and the spray wand in place of the weapon (HazardFoamLook.cs)
             {
+                PvFigureArms();
                 DrawFoamArms(p, K, ry);
+                DrawFoamSprayerPv(p, t);
+                PvFigureHead(sh);
                 ModelHead(p, kit, role, K, RC, r, sh, t);
-                DrawFoamSprayer(p, t);
+                if (!figure)
+                    DrawFoamSprayer(p, t);
+                PvFigureEnd();
                 return;
             }
 
