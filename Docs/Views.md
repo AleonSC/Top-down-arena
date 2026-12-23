@@ -114,6 +114,7 @@ Assets/Resources/Views/<View>/   any textures/materials a view needs (none yet)
    **Shots and chest cards (Dec 22)** (`Models/ReliefShots.cs`): a round shot is a lit ball, its halo and core facing the camera;
    any other shape is a solid as thick as it is wide, at chest height over its shadow; lobbed shots really climb their arc.
    Your item out of a chest is an upright slab turning on its axis.
+   **Detailed models (Dec 23)**: sculpted figures with a neon edge in place of the raised drawings, enemies first (Docs/Models3D.md).
 6. **First person as a mechanic**: the owner picks abilities or ults that call `RequestView(FirstPerson, s)`, with a
    short camera swoop in and out.
 

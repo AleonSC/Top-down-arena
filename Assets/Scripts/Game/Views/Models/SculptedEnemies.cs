@@ -34,22 +34,31 @@ namespace Arena
             if (!PvSculpted(e) || !PvModelBegin(pos))
                 return false;
             Rgba edge = (Game.IsReaperCult(e.Type) ? CultTint(e) : e.Def.Color).Mix(Rgba.White, 0.15f).WithAlpha(1f);
+            float wide = r * 5f;
+            if (PvOffScreen(pos.X - wide, pos.Y - wide, 0f, pos.X + wide, pos.Y + wide, r * 3f))
+            {
+                PvModelEnd();
+                return true;
+            }
             MsBegin(pos, e.Facing, r / MsUnits, edge);
             mWhite = e.Flash > 0f || JuiceFlash(e) ? 0.7f * HitFlashMix(e) : 0f;
             mAlpha = col.A;  // (spawning: a ghost of itself)
             col = col.WithAlpha(1f);
-            float top = 52f;
-            switch (e.Type)
+            float top = e.Type == EnemyType.Hornet ? 40f : e.Type == EnemyType.Brute || e.Type == EnemyType.Shambler ? 46f : 52f;
+            if (!MsAgain(e.Id, e.Facing, e.Phase))
             {
-                case EnemyType.Grunt: MsGrunt(e, col, t); break;
-                case EnemyType.Brute: MsBrute(e, col, t); top = 46f; break;
-                case EnemyType.Acolyte: MsAcolyte(e, col, t); break;
-                case EnemyType.Fencer: MsFencer(e, col, t); break;
-                case EnemyType.Hornet: MsHornet(e, col, t); top = 40f; break;
-                case EnemyType.Quarryman: MsQuarryman(e, col, t); break;
-                case EnemyType.Shambler: MsShambler(e, col, t); top = 46f; break;
+                switch (e.Type)
+                {
+                    case EnemyType.Grunt: MsGrunt(e, col, t); break;
+                    case EnemyType.Brute: MsBrute(e, col, t); break;
+                    case EnemyType.Acolyte: MsAcolyte(e, col, t); break;
+                    case EnemyType.Fencer: MsFencer(e, col, t); break;
+                    case EnemyType.Hornet: MsHornet(e, col, t); break;
+                    case EnemyType.Quarryman: MsQuarryman(e, col, t); break;
+                    case EnemyType.Shambler: MsShambler(e, col, t); break;
+                }
+                MsEnd(e.Id, e.Facing, e.Phase);
             }
-            MsEnd();
             PvModelEnd();
             pvMode = 3;
             pvLift = top * mU;

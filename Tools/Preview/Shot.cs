@@ -1195,7 +1195,7 @@ static partial class Shot {
     if (Environment.GetEnvironmentVariable("DRAWPERF") != null) {  // DRAWPERF=<frames>: time DrawWorld over that many frames (and GL vertices a frame)
       int nf = int.Parse(Environment.GetEnvironmentVariable("DRAWPERF")); var dw = typeof(ArenaApp).GetMethod("DrawWorld", f2);
       dw.Invoke(app, null); var swp = System.Diagnostics.Stopwatch.StartNew(); int v0 = GL.Tris.Count;
-      for (int k = 0; k < nf; k++) dw.Invoke(app, null);
+      for (int k = 0; k < nf; k++) { UnityEngine.Time.frameCount++; dw.Invoke(app, null); }
       Console.Error.WriteLine("DRAWPERF DrawWorld " + (swp.Elapsed.TotalMilliseconds / nf).ToString("0.00") + " ms, tris/frame " + (GL.Tris.Count - v0) / nf);
       GL.Tris.Clear();
       if (Environment.GetEnvironmentVariable("DRAWPARTS") != null) {  // DRAWPARTS=1: time each of DrawWorldFrame's big steps

@@ -14,7 +14,7 @@ namespace Arena
     /// Curves get fewer sides the smaller the figure is on screen (`msSeg`).
     public partial class ArenaApp
     {
-        int msFinish = 1;
+        int msFinish = 2;        // (Neon: the owner's pick, Dec 23)
         float msSeg = 1f;        // 0.5 (a speck) .. 1.6 (close up): how many sides a curve has
         float msTiny;            // solids thinner than this are left out: too small to see
         Rgba msEdge;             // Neon: the edge's colour
@@ -47,15 +47,176 @@ namespace Arena
             msGloss = 0.25f;
         }
 
-        void MsEnd()
+        // Each figure's triangles from when it was last built, placed from its feet: a small one is built again only every few frames
+        // and drawn from these in between.
+        class MsKept
         {
-            if (msFinish == 2)
+            public Vector3[] P = new Vector3[2048];
+            public Color[] C = new Color[2048];
+            public int N, Frame, Seen, Phase;
+            public float Face, White, Alpha;
+
+            public void Add(Vector3 p, Color c)
             {
-                SetColor(msEdge);
-                for (int i = 0; i + 2 < msInk.Count; i += 3)
-                    PvModelTri(msInk[i], msInk[i + 1], msInk[i + 2]);
+                if (N == P.Length)
+                {
+                    System.Array.Resize(ref P, N * 2);
+                    System.Array.Resize(ref C, N * 2);
+                }
+                P[N] = p; C[N++] = c;
             }
-            M3Flush();
+        }
+        readonly Dictionary<int, MsKept> msKept = new Dictionary<int, MsKept>();
+        readonly Stack<MsKept> msFree = new Stack<MsKept>();
+        readonly List<int> msGone = new List<int>();
+        int msSwept, msBuildFrame = -1, msBuilds;
+        const int MsBuildMost = 12;  // a frame's most small figures built again
+
+        /// Whether the figure `id`, placed by MsBegin, can be drawn as it was last built (and is). Else build it, then MsEnd.
+        bool MsAgain(int id, float face, int phase)
+        {
+            int now = Time.frameCount;
+            if (now - msSwept > 120)  // forget the figures not drawn lately
+            {
+                msSwept = now;
+                msGone.Clear();
+                foreach (var q in msKept)
+                    if (now - q.Value.Seen > 120)
+                        msGone.Add(q.Key);
+                foreach (int g in msGone)
+                {
+                    msFree.Push(msKept[g]);
+                    msKept.Remove(g);
+                }
+            }
+            if (!msKept.TryGetValue(id, out var k))
+                return false;
+            int every = msSeg < 0.5f ? 4 : msSeg < 0.7f ? 3 : msSeg < 1f ? 2 : 1;
+            if (now != msBuildFrame)
+            {
+                msBuildFrame = now;
+                msBuilds = 0;
+            }
+            if (msBuilds >= MsBuildMost && msSeg < 1f)
+                every = 12;  // (a crowd: enough built this frame)
+            bool same = now != k.Frame && now - k.Frame < every && now - k.Seen <= 1 && k.Phase == phase && Mathf.Abs(k.White - mWhite) < 0.12f
+                && Mathf.Abs(k.Alpha - mAlpha) < 0.05f && Mathf.Cos(k.Face - face) > 0.993f;
+            k.Seen = now;
+            if (same)
+                MsDraw(k);
+            else
+                msBuilds++;
+            return same;
+        }
+
+        /// The figure's solids far to near over its edge, kept and drawn.
+        void MsEnd(int id, float face, int phase)
+        {
+            if (!msKept.TryGetValue(id, out var k))
+                msKept[id] = k = msFree.Count > 0 ? msFree.Pop() : new MsKept();
+            k.N = 0; k.Face = face; k.Phase = phase; k.White = mWhite; k.Alpha = mAlpha;
+            k.Frame = k.Seen = Time.frameCount;
+            var at = new Vector3(mO.X, mO.Y, 0f);
+            if (msInk.Count > 0)
+            {
+                var ink = MsBase(msEdge);
+                for (int i = 0; i < msInk.Count; i++)
+                    k.Add(msInk[i] - at, ink);
+            }
+            m3Solids.Sort(msFarFirst);
+            foreach (var s in m3Solids)
+                for (int f = s.F0; f < s.F0 + s.FN; f++)
+                {
+                    var q = m3Faces[f];
+                    for (int i = 1; i + 1 < q.N; i++)
+                    {
+                        k.Add(m3W[q.P0] - at, m3Vc[q.C0]);
+                        k.Add(m3W[q.P0 + i] - at, m3Vc[q.C0 + i]);
+                        k.Add(m3W[q.P0 + i + 1] - at, m3Vc[q.C0 + i + 1]);
+                    }
+                }
+            m3Solids.Clear();
+            if (msSeg < 1f)
+                MsHidden(k);
+            MsDraw(k);
+        }
+
+        const int MsGrid = 112;  // pixels across, round the figure's middle
+        readonly bool[] msCover = new bool[MsGrid * MsGrid];
+        bool[] msShown = new bool[4096];
+
+        /// Drops a small figure's triangles that nearer ones cover (the edge inside its outline, limbs behind its body): from the
+        /// nearest back, each marks the pixels it fills, and one that fills none of its own goes (its corners on marked pixels too).
+        void MsHidden(MsKept k)
+        {
+            System.Array.Clear(msCover, 0, msCover.Length);
+            if (msShown.Length < k.N / 3)
+                msShown = new bool[k.N / 3 + 1024];
+            Vector3 mid = PvToCam(mO.X, mO.Y, 26f * mU);
+            float f = pvFocal / Mathf.Max(20f, mid.z), half = MsGrid * 0.5f;
+            Vector3 r = pvRight * f, u = pvUp * f;
+            float lift = -26f * mU * u.z;
+            for (int i = k.N - 3; i >= 0; i -= 3)
+            {
+                Vector3 a = k.P[i], b = k.P[i + 1], c = k.P[i + 2];
+                float ax = a.x * r.x + a.y * r.y + half, ay = a.x * u.x + a.y * u.y + a.z * u.z + lift + half;
+                float bx = b.x * r.x + b.y * r.y + half, by = b.x * u.x + b.y * u.y + b.z * u.z + lift + half;
+                float cx = c.x * r.x + c.y * r.y + half, cy = c.x * u.x + c.y * u.y + c.z * u.z + lift + half;
+                bool shown = !(MsCovered(ax, ay) && MsCovered(bx, by) && MsCovered(cx, cy)), solid = k.C[i].a >= 0.95f;
+                float area = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+                if (area < 0f)
+                {
+                    float q = bx; bx = cx; cx = q;
+                    q = by; by = cy; cy = q;
+                }
+                int x0 = Mathf.Max(0, (int)Mathf.Min(ax, Mathf.Min(bx, cx))), x1 = Mathf.Min(MsGrid - 1, (int)Mathf.Max(ax, Mathf.Max(bx, cx)));
+                int y0 = Mathf.Max(0, (int)Mathf.Min(ay, Mathf.Min(by, cy))), y1 = Mathf.Min(MsGrid - 1, (int)Mathf.Max(ay, Mathf.Max(by, cy)));
+                // (each edge's side at the first pixel, and its step a pixel across and down)
+                float e0x = ay - by, e0y = bx - ax, e1x = by - cy, e1y = cx - bx, e2x = cy - ay, e2y = ax - cx, sx = x0 + 0.5f, sy = y0 + 0.5f;
+                float w0 = e0y * (sy - ay) + e0x * (sx - ax), w1 = e1y * (sy - by) + e1x * (sx - bx), w2 = e2y * (sy - cy) + e2x * (sx - cx);
+                for (int y = y0; y <= y1; y++, w0 += e0y, w1 += e1y, w2 += e2y)
+                {
+                    float v0 = w0, v1 = w1, v2 = w2;
+                    int at = y * MsGrid + x0;
+                    for (int x = x0; x <= x1; x++, at++, v0 += e0x, v1 += e1x, v2 += e2x)
+                        if (v0 >= 0f && v1 >= 0f && v2 >= 0f && !msCover[at])
+                        {
+                            shown = true;
+                            msCover[at] = solid;
+                        }
+                }
+                msShown[i / 3] = shown;
+            }
+            int n = 0;
+            for (int i = 0; i < k.N; i += 3)
+                if (msShown[i / 3])
+                {
+                    if (n != i)
+                        for (int j = 0; j < 3; j++)
+                        {
+                            k.P[n + j] = k.P[i + j];
+                            k.C[n + j] = k.C[i + j];
+                        }
+                    n += 3;
+                }
+            k.N = n;
+        }
+
+        bool MsCovered(float x, float y) => x >= 0f && y >= 0f && x < MsGrid && y < MsGrid && msCover[(int)y * MsGrid + (int)x];
+
+        static readonly System.Comparison<M3Solid> msFarFirst = (a, b) => a.Depth != b.Depth ? a.Depth.CompareTo(b.Depth) : a.Order.CompareTo(b.Order);
+
+        void MsDraw(MsKept k)
+        {
+            Vector3 o = PvToCam(mO.X, mO.Y, 0f), r = pvRight, u = pvUp, w = pvFwd;
+            var keep = glCur;
+            for (int i = 0; i < k.N; i++)
+            {
+                Vector3 p = k.P[i];
+                glCur = k.C[i];
+                PvVtx(new Vector3(o.x + p.x * r.x + p.y * r.y, o.y + p.x * u.x + p.y * u.y + p.z * u.z, o.z + p.x * w.x + p.y * w.y + p.z * w.z));
+            }
+            glCur = keep;
         }
 
         int MsN(int full) => Mathf.Clamp(Mathf.RoundToInt(full * msSeg), 5, 24);
@@ -97,7 +258,10 @@ namespace Arena
             if (!facet)
                 for (int i = 0; i < rings * n; i++)
                     msC[i] = lit ? MsShade(own, msN[i]) : own;
+            float speck = 0.0025f * mU * mU;
             for (int k = 0; k + 1 < rings; k++)
+            {
+                bool pole0 = k == 0 && (msP[1] - msP[0]).sqrMagnitude < speck, pole1 = k == rings - 2 && (msP[(rings - 1) * n + 1] - msP[(rings - 1) * n]).sqrMagnitude < speck;
                 for (int j = 0; j < n; j++)
                 {
                     int j1 = j + 1 == n ? 0 : j + 1;
@@ -107,27 +271,59 @@ namespace Arena
                     float gx = uy * vz - uz * vy, gy = uz * vx - ux * vz, gz = ux * vy - uy * vx;
                     float side = gx * (na.x + nc.x) + gy * (na.y + nc.y) + gz * (na.z + nc.z);
                     float front = gx * (pvCam.x - pa.x) + gy * (pvCam.y - pa.y) + gz * (pvCam.z - pa.z);
-                    if (side < 0f ? front >= 0f : front <= 0f)
+                    msOn4[a] = side < 0f ? front < 0f : front > 0f;
+                    if (!msOn4[a])
                         continue;  // (turned away)
-                    Vector3 g = facet ? new Vector3(gx, gy, gz).normalized * (side < 0f ? -1f : 1f) : pa;
-                    MsPut(a, b, c, d, facet, facet ? lit ? MsShade(own, g) : own : own);
+                    if (facet)
+                    {
+                        Color one = lit ? MsShade(own, new Vector3(gx, gy, gz).normalized * (side < 0f ? -1f : 1f)) : own;
+                        msC[a] = msC[b] = msC[c] = msC[d] = one;
+                    }
+                    if (pole0) MsPut(a, c, d);
+                    else if (pole1) MsPut(a, b, c);
+                    else MsPut(a, b, c, d);
                 }
+            }
+            if (msFinish == 2 && lit && own.a > 0.8f)  // the edge: a ribbon out from each line where its shown side meets its hidden one
+                for (int k = 0; k + 1 < rings; k++)
+                    for (int j = 0; j < n; j++)
+                    {
+                        int a = k * n + j;
+                        if (!msOn4[a])
+                            continue;
+                        int j1 = j + 1 == n ? 0 : j + 1, b = k * n + j1;
+                        if (!msOn4[b]) MsRim(b, b + n);
+                        if (!msOn4[k * n + (j == 0 ? n - 1 : j - 1)]) MsRim(a, a + n);
+                        if (k > 0 && !msOn4[a - n]) MsRim(a, b);
+                        if (k + 2 < rings && !msOn4[a + n]) MsRim(a + n, b + n);
+                    }
             M3Close(f0, MsAt(mid));
         }
 
-        bool MsAway(int i) => msN[i].x * msEye.x + msN[i].y * msEye.y + msN[i].z * msEye.z < 0.85f;
+        readonly bool[] msOn4 = new bool[MsCap];  // the faces turned to the camera, by their first corner
 
-        void MsPut(int a, int b, int c, int d, bool facet, Color one)
+        void MsPut(int a, int b, int c, int d = -1)
         {
-            m3Faces.Add(new M3Face { P0 = m3W.Count, N = 4, Smooth = true, C0 = m3Vc.Count });
-            m3W.Add(msP[a]); m3W.Add(msP[b]); m3W.Add(msP[c]); m3W.Add(msP[d]);
-            if (facet) { m3Vc.Add(one); m3Vc.Add(one); m3Vc.Add(one); m3Vc.Add(one); }
-            else { m3Vc.Add(msC[a]); m3Vc.Add(msC[b]); m3Vc.Add(msC[c]); m3Vc.Add(msC[d]); }
-            if (msFinish == 2 && one.a > 0.8f && (MsAway(a) || MsAway(b) || MsAway(c) || MsAway(d)))  // (only near the outline does it show)
-            {
-                Vector3 p = msP[a] + msN[a] * msEdgeW, q = msP[b] + msN[b] * msEdgeW, r = msP[c] + msN[c] * msEdgeW, s = msP[d] + msN[d] * msEdgeW;
-                msInk.Add(p); msInk.Add(q); msInk.Add(r); msInk.Add(p); msInk.Add(r); msInk.Add(s);
-            }
+            m3Faces.Add(new M3Face { P0 = m3W.Count, N = d < 0 ? 3 : 4, Smooth = true, C0 = m3Vc.Count });
+            m3W.Add(msP[a]); m3W.Add(msP[b]); m3W.Add(msP[c]);
+            m3Vc.Add(msC[a]); m3Vc.Add(msC[b]); m3Vc.Add(msC[c]);
+            if (d < 0)
+                return;
+            m3W.Add(msP[d]);
+            m3Vc.Add(msC[d]);
+        }
+
+        void MsRim(int a, int b)
+        {
+            Vector3 p = msP[a], q = msP[b], r = q + msN[b] * msEdgeW, s = p + msN[a] * msEdgeW;
+            msInk.Add(p); msInk.Add(q); msInk.Add(r); msInk.Add(p); msInk.Add(r); msInk.Add(s);
+        }
+
+        /// The edge behind a flat four-cornered face: all of it, grown.
+        void MsRim4()
+        {
+            Vector3 p = msP[0] + msN[0] * msEdgeW, q = msP[1] + msN[1] * msEdgeW, r = msP[2] + msN[2] * msEdgeW, s = msP[3] + msN[3] * msEdgeW;
+            msInk.Add(p); msInk.Add(q); msInk.Add(r); msInk.Add(p); msInk.Add(r); msInk.Add(s);
         }
 
         // A part's own frame (a head, a leaning torso, an abdomen): MsPart sets it, MsWhole goes back to the body's
@@ -149,6 +345,25 @@ namespace Arena
         /// A part's point in the body frame, and in the world.
         Vector3 MsAt(Vector3 p) => msFo + msFx * p.x + msFy * p.y + msFz * p.z;
         Vector3 MsW(Vector3 p) => M3W(MsAt(p));
+        /// A part's unit direction in the world (its length kept).
+        Vector3 MsTurn(Vector3 n) => M3N(msFx * n.x + msFy * n.y + msFz * n.z);
+
+        static readonly float[][] msCosOf = new float[25][], msSinOf = new float[25][];
+        static float[] MsCos(int n)
+        {
+            if (msCosOf[n] == null)
+            {
+                msCosOf[n] = new float[n]; msSinOf[n] = new float[n];
+                for (int j = 0; j < n; j++)
+                {
+                    msCosOf[n][j] = Mathf.Cos(MathX.Tau * j / n);
+                    msSinOf[n][j] = Mathf.Sin(MathX.Tau * j / n);
+                }
+            }
+            return msCosOf[n];
+        }
+        static float[] MsSin(int n) { MsCos(n); return msSinOf[n]; }
+
         Vector3 MsDir(Vector3 n) => M3N(msFx * n.x + msFy * n.y + msFz * n.z).normalized;
 
         /// An egg round c, its half axes along (ax, ay, az).
@@ -157,14 +372,20 @@ namespace Arena
             if (rx < msTiny && ry < msTiny)
                 return;
             int n = MsN(12), rings = Mathf.Clamp(Mathf.RoundToInt(6f * msSeg) + 1, 4, 11);
-            for (int k = 0; k < rings; k++)
+            Vector3 o = MsW(c), X = MsTurn(ax), Y = MsTurn(ay), Z = MsTurn(az);
+            float sx = rx * mU, sy = ry * mU, sz = rz * mU, ix = 1f / rx, iy = 1f / ry, iz = 1f / rz;
+            float[] cu = MsCos(n), su = MsSin(n);
+            for (int k = 0, i = 0; k < rings; k++)
             {
                 float v = -Mathf.PI / 2f + Mathf.PI * k / (rings - 1), cv = Mathf.Cos(v), sv = Mathf.Sin(v);
-                for (int j = 0; j < n; j++)
+                float zx = o.x + Z.x * sv * sz, zy = o.y + Z.y * sv * sz, zz = o.z + Z.z * sv * sz, nz = sv * iz;
+                for (int j = 0; j < n; j++, i++)
                 {
-                    float u = MathX.Tau * j / n, x = Mathf.Cos(u) * cv, y = Mathf.Sin(u) * cv;
-                    msP[k * n + j] = MsW(c + ax * (x * rx) + ay * (y * ry) + az * (sv * rz));
-                    msN[k * n + j] = MsDir(ax * (x / rx) + ay * (y / ry) + az * (sv / rz));
+                    float x = cu[j] * cv, y = su[j] * cv, px = x * sx, py = y * sy;
+                    msP[i].x = zx + X.x * px + Y.x * py; msP[i].y = zy + X.y * px + Y.y * py; msP[i].z = zz + X.z * px + Y.z * py;
+                    float nx = x * ix, ny = y * iy, q = 1f / (float)System.Math.Sqrt(nx * nx + ny * ny + nz * nz);
+                    nx *= q; ny *= q; q *= nz;
+                    msN[i].x = X.x * nx + Y.x * ny + Z.x * q; msN[i].y = X.y * nx + Y.y * ny + Z.y * q; msN[i].z = X.z * nx + Y.z * ny + Z.z * q;
                 }
             }
             MsSkin(rings, n, col, c, lit);
@@ -198,12 +419,15 @@ namespace Arena
 
         void MsRing(ref int k, int n, Vector3 c, Vector3 u, Vector3 v, float rad, Vector3 cap, float capK)
         {
-            for (int j = 0; j < n; j++)
+            Vector3 o = MsW(c), U = MsTurn(u), V = MsTurn(v), A = MsTurn(cap);
+            float w = rad * mU, side = 1f - capK, q = 1f / (float)System.Math.Sqrt(side * side + capK * capK);
+            side *= q; A = A * (capK * q);
+            float[] cu = MsCos(n), su = MsSin(n);
+            for (int j = 0, i = k * n; j < n; j++, i++)
             {
-                float t = MathX.Tau * j / n;
-                Vector3 d = u * Mathf.Cos(t) + v * Mathf.Sin(t);
-                msP[k * n + j] = MsW(c + d * rad);
-                msN[k * n + j] = MsDir(d * (1f - capK) + cap * capK);
+                float x = cu[j], y = su[j], dx = U.x * x + V.x * y, dy = U.y * x + V.y * y, dz = U.z * x + V.z * y;
+                msP[i].x = o.x + dx * w; msP[i].y = o.y + dy * w; msP[i].z = o.z + dz * w;
+                msN[i].x = dx * side + A.x; msN[i].y = dy * side + A.y; msN[i].z = dz * side + A.z;
             }
             k++;
         }
@@ -278,6 +502,8 @@ namespace Arena
         void MsBox(Vector3 c, Vector3 ax, Vector3 ay, Vector3 az, Vector3 h, float b, Rgba col)
         {
             b = Mathf.Min(b, Mathf.Min(h.x, Mathf.Min(h.y, h.z)) * 0.9f);
+            if (msSeg < 0.6f)
+                b = 0f;  // (too small for its bevels to show)
             M3Open(out int f0);
             Color own = MsBase(col);
             for (int s = -1; s <= 1; s += 2)  // the six faces
@@ -286,7 +512,7 @@ namespace Arena
                 MsFlat(c, ax, ay, az, ay * s, own, new Vector3(-h.x + b, s * h.y, -h.z + b), new Vector3(h.x - b, s * h.y, -h.z + b), new Vector3(h.x - b, s * h.y, h.z - b), new Vector3(-h.x + b, s * h.y, h.z - b));
                 MsFlat(c, ax, ay, az, az * s, own, new Vector3(-h.x + b, -h.y + b, s * h.z), new Vector3(h.x - b, -h.y + b, s * h.z), new Vector3(h.x - b, h.y - b, s * h.z), new Vector3(-h.x + b, h.y - b, s * h.z));
             }
-            if (msSeg > 0.55f)
+            if (b > 0f)
                 for (int p = -1; p <= 1; p += 2)
                     for (int q = -1; q <= 1; q += 2)  // the twelve bevels
                     {
@@ -311,7 +537,10 @@ namespace Arena
             Vector3 mid = MsW(c);
             for (int i = 0; i < 4; i++)
                 msN[i] = (msP[i] - mid).normalized;  // (for the edge: grown from its middle)
-            MsPut(0, 1, 2, 3, true, MsShade(own, w));
+            msC[0] = msC[1] = msC[2] = msC[3] = MsShade(own, w);
+            MsPut(0, 1, 2, 3);
+            if (msFinish == 2 && own.a > 0.8f && n.sqrMagnitude < 1.5f)  // (its six faces, not the bevels)
+                MsRim4();
         }
 
         // A sheet's pairs of corners, along it
@@ -336,7 +565,10 @@ namespace Arena
                 Vector3 at = (msP[0] + msP[1] + msP[2] + msP[3]) * 0.25f;
                 for (int q = 0; q < 4; q++)
                     msN[q] = edge ? (msP[q] - at).normalized : Vector3.zero;
-                MsPut(0, 1, 2, 3, true, MsShade(own, g));
+                msC[0] = msC[1] = msC[2] = msC[3] = MsShade(own, g);
+                MsPut(0, 1, 2, 3);
+                if (msFinish == 2 && edge && own.a > 0.8f)
+                    MsRim4();
             }
             msSn = 0;
             float keep = m3Bias;
