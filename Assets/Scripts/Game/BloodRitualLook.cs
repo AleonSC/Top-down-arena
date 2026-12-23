@@ -182,6 +182,8 @@ namespace Arena
             if (m.Stacks == 0)  // a dark ripple where it climbs out
                 Arc(c + new V2(0f, 6f), 9f * (2f - m.Scale), 1.5f, RitDeep.WithAlpha(0.7f * (1f - m.Scale)), 16);
             Ellipse(c + new V2(0f, 7f * s), 6f * s, 2.2f * s, 0f, new Rgba(0f, 0f, 0f, 0.3f), 10);  // its shadow
+            if (MsMinion(m, t))  // (a figure in the 3D view: Models/SculptedMinions.cs)
+                return;
             float flap = Mathf.Sin(t * 26f + m.Id * 1.9f);
             for (int k = -1; k <= 1; k += 2)  // bat wings: a root, a swept-back tip and a notched trailing edge
             {

@@ -18,21 +18,24 @@ namespace Arena
             bool dive = m.Duration - m.T > 1.2f;
             if (dive && fade > 0f)  // speed streak
                 Line(m.Disp - dir * 22f, m.Disp - dir * 4f, 2f, BatEdge.WithAlpha(0.3f * fade));
-            for (int k = -1; k <= 1; k += 2)  // two wings: a tip swept back, a notch, a second point
+            if (!MsMinion(m, t, fade))
             {
-                V2 root = m.Disp - dir * (1f * s);
-                V2 tip = root - dir * (11f * s) + side * (k * (10f + 7f * flap) * s);
-                V2 mid = root - dir * (4f * s) + side * (k * (6f + 4f * flap) * s);
-                V2 end = root - dir * (15f * s) + side * (k * 3f * s);
-                Line(root, mid, 4f * s, BatBody.WithAlpha(fade));
-                Line(mid, tip, 3f * s, BatBody.WithAlpha(fade));
-                Line(tip, end, 2.5f * s, BatBody.WithAlpha(fade));
-                Line(mid, tip, 1.2f, BatEdge.WithAlpha(0.9f * fade));
+                for (int k = -1; k <= 1; k += 2)  // two wings: a tip swept back, a notch, a second point
+                {
+                    V2 root = m.Disp - dir * (1f * s);
+                    V2 tip = root - dir * (11f * s) + side * (k * (10f + 7f * flap) * s);
+                    V2 mid = root - dir * (4f * s) + side * (k * (6f + 4f * flap) * s);
+                    V2 end = root - dir * (15f * s) + side * (k * 3f * s);
+                    Line(root, mid, 4f * s, BatBody.WithAlpha(fade));
+                    Line(mid, tip, 3f * s, BatBody.WithAlpha(fade));
+                    Line(tip, end, 2.5f * s, BatBody.WithAlpha(fade));
+                    Line(mid, tip, 1.2f, BatEdge.WithAlpha(0.9f * fade));
+                }
+                Circle(m.Disp, 4.6f * s, BatBody.WithAlpha(fade), 10);
+                Arc(m.Disp, 4.6f * s, 1.3f, BatEdge.WithAlpha(fade), 10);
+                Circle(m.Disp + dir * 2.5f + side * 1.6f, 1f, new Rgba(1f, 0.82f, 0.88f, fade), 5);
+                Circle(m.Disp + dir * 2.5f - side * 1.6f, 1f, new Rgba(1f, 0.82f, 0.88f, fade), 5);
             }
-            Circle(m.Disp, 4.6f * s, BatBody.WithAlpha(fade), 10);
-            Arc(m.Disp, 4.6f * s, 1.3f, BatEdge.WithAlpha(fade), 10);
-            Circle(m.Disp + dir * 2.5f + side * 1.6f, 1f, new Rgba(1f, 0.82f, 0.88f, fade), 5);
-            Circle(m.Disp + dir * 2.5f - side * 1.6f, 1f, new Rgba(1f, 0.82f, 0.88f, fade), 5);
             if (left < 1f)  // a feather or two drifting off as it dissolves
                 for (int k = 0; k < 2; k++)
                 {

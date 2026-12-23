@@ -14,7 +14,7 @@ namespace Arena
         {
             float r = m.Def.Radius, dive = m.Wind == 2f ? 1f : 0f, held = m.Wind == 1f ? 1f : 0f;
             float bob = Mathf.Sin(t * 5f + m.Id) * 2.5f * (1f - dive), lift = 16f - 6f * dive;
-            V2 at = m.Disp + new V2(0f, -lift + bob);
+            V2 at = PvSculpted(m.Kind) ? m.Disp : m.Disp + new V2(0f, -lift + bob);
             float aim = m.Aim, sc = r / 18f * (1f + 0.22f * dive);
             V2.Axes(aim, out V2 f, out V2 s);
 
@@ -43,6 +43,8 @@ namespace Arena
                 for (int i = 1; i <= 5; i++)  // the dive's gold streak
                     Line(at - f * (r * 0.6f * i), at - f * (r * 0.6f * (i + 1)), (6f - i) * sc, BumPlate.WithAlpha(0.4f * (1f - i / 6f)));
 
+            if (MsMinion(m, t))  // (a figure in the 3D view: Models/SculptedMinions.cs)
+                return;
             float beat = 0.5f + 0.5f * Mathf.Sin(t * (held > 0f ? 70f : 48f) + m.Id);
             for (int k = -1; k <= 1; k += 2)  // two pairs of glass wings
             {

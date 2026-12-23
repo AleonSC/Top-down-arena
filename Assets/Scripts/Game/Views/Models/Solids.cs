@@ -52,8 +52,9 @@ namespace Arena
         Vector3 M3W(Vector3 b)
         {
             V2 g = mO + (mDir * b.x + mSide * b.y) * mU;
-            return new Vector3(g.X, g.Y, b.z * mU);
+            return new Vector3(g.X, g.Y, b.z * mU + m3Rise);
         }
+        float m3Rise;  // how high the whole model is lifted, in the arena's units (a minion in the air)
 
         /// Toward the camera: how near a body point is (bigger is nearer).
         float M3Depth(Vector3 b)

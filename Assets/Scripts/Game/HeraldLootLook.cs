@@ -16,6 +16,8 @@ namespace Arena
             GlowDisc(m.Disp, r * 3.2f, StormBlue, 0.35f + 0.1f * Mathf.Sin(t * 9f + m.Id));
             Circle(m.Disp, r + 9f, StormBlue.WithAlpha(0.2f), 20);
             Arc(m.Disp, r + 12f, 1.5f, mark.WithAlpha(0.6f), 24);
+            if (MsMinion(m, t))  // (a figure in the 3D view: Models/SculptedFamiliars.cs)
+                return;
             Circle(m.Disp, r * 0.55f, Rgba.White, 14);
             int seed = (int)(t * 20f) + m.Id;
             for (int k = 0; k < 3; k++)  // crackling over its skin

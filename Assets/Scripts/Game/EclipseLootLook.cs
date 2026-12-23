@@ -20,8 +20,11 @@ namespace Arena
             V2 at = m.Disp + new V2(0f, Mathf.Sin(t * 2f + m.Id) * 2f);
             echoBody.Disp = at;
             Arc(at, r + 12f, 1.5f, mark.WithAlpha(0.5f), 20);
-            DrawEclipseCorona(echoBody, at, r, SunGold, t);
-            DrawEclipseBody(echoBody, at, r, SunGold, t);
+            if (!MsMinion(m, t))  // (a figure in the 3D view: Models/SculptedSummons.cs)
+            {
+                DrawEclipseCorona(echoBody, at, r, SunGold, t);
+                DrawEclipseBody(echoBody, at, r, SunGold, t);
+            }
             if (m.Wind > 0.05f)  // the borrowed boss's ghost rising over it, and a ring closing in its colour
             {
                 int k = m.LinkTo % Game.EchoKinds;

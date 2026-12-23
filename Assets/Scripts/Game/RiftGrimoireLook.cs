@@ -144,6 +144,8 @@ namespace Arena
             float bob = Mathf.Sin(t * 2.4f + m.Id) * 0.06f;
             V2 f = new V2(1f, 0f).Rotated(bob), n = new V2(-f.Y, f.X);  // the book lies flat, facing the camera, rocking gently
             GlowDisc(c, 30f, held ? ArcGold : ArcViolet, held ? 0.45f : 0.3f);
+            if (MsMinion(m, t))  // (a figure in the 3D view: Models/SculptedFamiliars.cs)
+                return;
             // The covers, open: two slanted halves meeting at the spine.
             float w = 13f, h = 15f;
             V2 spine = c + n * 1f;

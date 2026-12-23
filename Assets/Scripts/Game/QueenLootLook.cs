@@ -11,6 +11,8 @@ namespace Arena
         /// A drone: a striped gold body facing where it flies, wings beating, a small sting glint when it's out.
         void DrawHiveDrone(Minion m, float t)
         {
+            if (MsMinion(m, t))  // (a figure in the 3D view: Models/SculptedMinions.cs)
+                return;
             var c = m.GuardFrac <= 0f ? HoneyGold.Darkened(0.4f) : HoneyGold;
             float r = m.Def.Radius;
             V2.Axes(m.Aim, out V2 dir, out V2 side);
@@ -32,8 +34,11 @@ namespace Arena
             V2 dir = V2.FromAngle(m.Aim);
             Circle(m.Disp, r + 5f + 2f * Mathf.Sin(t * 30f + m.Id), new Rgba(1f, 0.5f, 0.15f, 0.3f), 14);
             Line(m.Disp - dir * r, m.Disp - dir * (r + 26f), 3f, new Rgba(1f, 0.55f, 0.2f, 0.25f));
-            Polygon(m.Disp, r, 3, m.Aim, c);
-            Circle(m.Disp, r * 0.35f, new Rgba(1f, 0.92f, 0.6f, 0.6f + 0.4f * Mathf.Sin(t * 25f)), 8);  // the charge inside
+            if (!MsMinion(m, t))
+            {
+                Polygon(m.Disp, r, 3, m.Aim, c);
+                Circle(m.Disp, r * 0.35f, new Rgba(1f, 0.92f, 0.6f, 0.6f + 0.4f * Mathf.Sin(t * 25f)), 8);  // the charge inside
+            }
             if (m.T >= 0f && m.Duration > 0f)
                 Arc(m.Disp, r + 4f, 1.5f, c.WithAlpha(0.5f), 16, -MathX.Pi / 2f, MathX.Tau * MathX.Clamp01(m.T / m.Duration));
         }

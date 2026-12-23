@@ -36,7 +36,7 @@ namespace Arena
             octoFracSeen[m.Id] = m.GuardFrac;
             float hurtAt, hurt = octoHurtAt.TryGetValue(m.Id, out hurtAt) ? Mathf.Clamp01(1f - (t - hurtAt) / 0.15f) : 0f;
 
-            V2 at = m.Disp + new V2(0f, 3f * Mathf.Sin(t * 2.4f + m.Id));
+            V2 at = PvSculpted(m.Kind) ? m.Disp : m.Disp + new V2(0f, 3f * Mathf.Sin(t * 2.4f + m.Id));
             Player linked;
             if (game.Players.TryGetValue(m.LinkTo, out linked))
             {
@@ -68,38 +68,42 @@ namespace Arena
                 strike[i] = Mathf.Clamp01(k);
                 goal[i] = fx.Pos2;
             }
-            for (int i = 0; i < Game.OctoArms; i++)
+            if (!MsMinion(m, t, a, scale, 0f, hurt * 0.6f))
             {
-                float ang = OctoArmAngle(m, i, t);
-                V2 dir = V2.FromAngle(ang);
-                V2 root = at + new V2(dir.X * 9f, 6f + dir.Y * 6f) * scale;
-                float wave = ang + Mathf.Sin(t * 2.2f + i * 1.7f) * 0.35f, reach = (24f + 4f * Mathf.Sin(t * 3f + i)) * scale;
-                V2 idle = root + new V2(Mathf.Cos(wave) * reach, Mathf.Sin(wave) * reach * 0.8f + 6f * scale);
-                V2 tip = strike[i] > 0f ? V2.Lerp(idle, goal[i], strike[i]) : idle;
-                DrawOctoArm(root, tip, i, strike[i], t, a);
-            }
+                for (int i = 0; i < Game.OctoArms; i++)
+                {
+                    float ang = OctoArmAngle(m, i, t);
+                    V2 dir = V2.FromAngle(ang);
+                    V2 root = at + new V2(dir.X * 9f, 6f + dir.Y * 6f) * scale;
+                    float wave = ang + Mathf.Sin(t * 2.2f + i * 1.7f) * 0.35f, reach = (24f + 4f * Mathf.Sin(t * 3f + i)) * scale;
+                    V2 idle = root + new V2(Mathf.Cos(wave) * reach, Mathf.Sin(wave) * reach * 0.8f + 6f * scale);
+                    V2 tip = strike[i] > 0f ? V2.Lerp(idle, goal[i], strike[i]) : idle;
+                    DrawOctoArm(root, tip, i, strike[i], t, a);
+                }
 
-            // The body: the skirt, the mantle (dark under a pale crown), spots and eyes.
-            var body = OctoBody.Mix(OctoPale, hurt);
-            Ellipse(at + new V2(0f, 5f * scale), 15f * scale, 7f * scale, 0f, body.WithAlpha(a), 18);
-            Ellipse(at + new V2(0f, -7f * scale), 14f * scale, 18f * scale, 0f, OctoArm.Mix(OctoPale, Mathf.Min(1f, 0.25f + hurt)).WithAlpha(a), 20);
-            Ellipse(at + new V2(-1.5f, -13f * scale), 10f * scale, 11f * scale, 0f, OctoArm.Mix(OctoPale, Mathf.Min(1f, 0.6f + hurt)).WithAlpha(a), 18);
-            Ellipse(at + new V2(-4f, -19f * scale), 4f * scale, 3f * scale, -0.5f, new Rgba(1f, 1f, 1f, 0.45f * a), 10);  // the shine
-            Circle(at + new V2(-5f, -12f) * scale, 2.2f * scale, OctoBody.WithAlpha(0.7f * a), 8);
-            Circle(at + new V2(6f, -17f) * scale, 1.6f * scale, OctoBody.WithAlpha(0.7f * a), 8);
-            Circle(at + new V2(3f, -9f) * scale, 1.3f * scale, OctoBody.WithAlpha(0.7f * a), 8);
-            V2 look = V2.FromAngle(m.Aim) * 1.8f;
-            for (int s = -1; s <= 1; s += 2)
-            {
-                V2 eye = at + new V2(5.5f * s, 0f) * scale;
-                Circle(eye, 4.3f * scale, new Rgba(1f, 1f, 1f, a), 12);
-                Circle(eye + look, 2.3f * scale, new Rgba(0.14f, 0.07f, 0.23f, a), 10);
-                Circle(eye + look + new V2(-0.8f, -0.9f), 0.8f, new Rgba(1f, 1f, 1f, a), 6);
+                // The body: the skirt, the mantle (dark under a pale crown), spots and eyes.
+                var body = OctoBody.Mix(OctoPale, hurt);
+                Ellipse(at + new V2(0f, 5f * scale), 15f * scale, 7f * scale, 0f, body.WithAlpha(a), 18);
+                Ellipse(at + new V2(0f, -7f * scale), 14f * scale, 18f * scale, 0f, OctoArm.Mix(OctoPale, Mathf.Min(1f, 0.25f + hurt)).WithAlpha(a), 20);
+                Ellipse(at + new V2(-1.5f, -13f * scale), 10f * scale, 11f * scale, 0f, OctoArm.Mix(OctoPale, Mathf.Min(1f, 0.6f + hurt)).WithAlpha(a), 18);
+                Ellipse(at + new V2(-4f, -19f * scale), 4f * scale, 3f * scale, -0.5f, new Rgba(1f, 1f, 1f, 0.45f * a), 10);  // the shine
+                Circle(at + new V2(-5f, -12f) * scale, 2.2f * scale, OctoBody.WithAlpha(0.7f * a), 8);
+                Circle(at + new V2(6f, -17f) * scale, 1.6f * scale, OctoBody.WithAlpha(0.7f * a), 8);
+                Circle(at + new V2(3f, -9f) * scale, 1.3f * scale, OctoBody.WithAlpha(0.7f * a), 8);
+                V2 look = V2.FromAngle(m.Aim) * 1.8f;
+                for (int s = -1; s <= 1; s += 2)
+                {
+                    V2 eye = at + new V2(5.5f * s, 0f) * scale;
+                    Circle(eye, 4.3f * scale, new Rgba(1f, 1f, 1f, a), 12);
+                    Circle(eye + look, 2.3f * scale, new Rgba(0.14f, 0.07f, 0.23f, a), 10);
+                    Circle(eye + look + new V2(-0.8f, -0.9f), 0.8f, new Rgba(1f, 1f, 1f, a), 6);
+                }
             }
 
             // Its time left and its health.
             if (m.T >= 0f && m.Duration > 0f)
                 Arc(at + new V2(0f, -4f), 30f, 2f, OctoTeal.WithAlpha(0.65f * a), 40, -MathX.Pi / 2f, MathX.Tau * MathX.Clamp01(m.T / m.Duration));
+            PvOverMinion(m, 44f);
             Bar(at + new V2(-18f, -44f), 36f, 5f, m.GuardFrac, m.GuardFrac > 0.3f ? new Rgba(0.79f, 0.55f, 1f) : new Rgba(1f, 0.42f, 0.49f));
         }
 

@@ -370,12 +370,16 @@ namespace Arena
             var mark = game.Players.TryGetValue(m.Owner, out owner) ? owner.Def.Color : Rgba.White;
             Circle(m.Disp, r + 7f, mark.WithAlpha(0.18f), 20);
             Arc(m.Disp, r + 6f, 2f, mark.WithAlpha(0.8f), 24);
-            Polygon(m.Disp, r, m.Def.Sides, m.Aim, c);
-            V2.Axes(m.Aim, out V2 f, out V2 side);
-            Line(m.Disp + f * (r * 0.25f) - side * (r * 0.55f), m.Disp + f * (r * 0.25f) + side * (r * 0.55f), 3.5f, new Rgba(0.75f, 0.9f, 1f, 0.9f));  // visor
-            V2 grip = m.Disp + side * (r * 0.8f), tip = grip + V2.FromAngle(m.Aim + 0.5f * Mathf.Sin(t * 9f + m.Id)) * (r + 12f);
-            Line(grip, tip, 4f, new Rgba(0.12f, 0.14f, 0.22f));  // the baton
-            Circle(tip, 2.5f, new Rgba(0.6f, 0.65f, 0.75f), 6);
+            if (!MsMinion(m, t))
+            {
+                Polygon(m.Disp, r, m.Def.Sides, m.Aim, c);
+                V2.Axes(m.Aim, out V2 f, out V2 side);
+                Line(m.Disp + f * (r * 0.25f) - side * (r * 0.55f), m.Disp + f * (r * 0.25f) + side * (r * 0.55f), 3.5f, new Rgba(0.75f, 0.9f, 1f, 0.9f));  // visor
+                V2 grip = m.Disp + side * (r * 0.8f), tip = grip + V2.FromAngle(m.Aim + 0.5f * Mathf.Sin(t * 9f + m.Id)) * (r + 12f);
+                Line(grip, tip, 4f, new Rgba(0.12f, 0.14f, 0.22f));  // the baton
+                Circle(tip, 2.5f, new Rgba(0.6f, 0.65f, 0.75f), 6);
+            }
+            PvOverMinion(m, r * 3.8f);
             if (m.GuardFrac < 0.999f)
                 Bar(m.Disp + new V2(-15f, -r - 10f), 30f, 3.5f, Mathf.Clamp01(m.GuardFrac), mark);
         }

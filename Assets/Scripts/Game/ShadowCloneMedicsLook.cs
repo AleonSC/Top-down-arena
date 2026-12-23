@@ -49,17 +49,20 @@ namespace Arena
             Circle(c, 24f * scale, ScmSmoke.WithAlpha(0.10f * a), 22);  // the ink pool
             Circle(c, 18f * scale, Game.ScmInk.WithAlpha(0.12f * a), 20);
             float r = 12f * scale;
-            Circle(c, r, ScmRobe.Mix(ScmPale, hurt * 0.7f).WithAlpha(a * life + (1f - life) * 0.35f), 20);  // robe
-            Arc(c, r, 2f, Game.ScmJade.Mix(ScmPale, hurt).WithAlpha(a), 24);  // the jade rim
-            Circle(c + dir * 3.5f * scale, 7.5f * scale, ScmHead.WithAlpha(a), 16);  // head
-            Arc(c + dir * 3.5f * scale, 7.5f * scale, 2.5f, Game.ScmJade.WithAlpha(a), 14, m.Aim - 1.1f, 2.2f);  // the headband
-            V2 back = c - dir * 9f * scale, side = new V2(-dir.Y, dir.X);
-            float wave = Mathf.Sin(t * 9f + m.Id) * 3f;
-            Line(back, back - dir * 7f + side * (2f + wave), 1.6f, Game.ScmJade.WithAlpha(0.8f * a));  // its tails
-            Line(back, back - dir * 6f - side * (2f - wave), 1.6f, Game.ScmJade.WithAlpha(0.8f * a));
-            V2 chest = c - dir * 3f * scale;  // the medic cross
-            Line(chest - side * 3f, chest + side * 3f, 1.8f, ScmPale.WithAlpha(0.9f * a));
-            Line(chest - dir * 3f, chest + dir * 3f, 1.8f, ScmPale.WithAlpha(0.9f * a));
+            if (!MsMinion(m, t, a * (0.4f + 0.6f * life), scale, 0f, hurt * 0.7f))
+            {
+                Circle(c, r, ScmRobe.Mix(ScmPale, hurt * 0.7f).WithAlpha(a * life + (1f - life) * 0.35f), 20);  // robe
+                Arc(c, r, 2f, Game.ScmJade.Mix(ScmPale, hurt).WithAlpha(a), 24);  // the jade rim
+                Circle(c + dir * 3.5f * scale, 7.5f * scale, ScmHead.WithAlpha(a), 16);  // head
+                Arc(c + dir * 3.5f * scale, 7.5f * scale, 2.5f, Game.ScmJade.WithAlpha(a), 14, m.Aim - 1.1f, 2.2f);  // the headband
+                V2 back = c - dir * 9f * scale, side = new V2(-dir.Y, dir.X);
+                float wave = Mathf.Sin(t * 9f + m.Id) * 3f;
+                Line(back, back - dir * 7f + side * (2f + wave), 1.6f, Game.ScmJade.WithAlpha(0.8f * a));  // its tails
+                Line(back, back - dir * 6f - side * (2f - wave), 1.6f, Game.ScmJade.WithAlpha(0.8f * a));
+                V2 chest = c - dir * 3f * scale;  // the medic cross
+                Line(chest - side * 3f, chest + side * 3f, 1.8f, ScmPale.WithAlpha(0.9f * a));
+                Line(chest - dir * 3f, chest + dir * 3f, 1.8f, ScmPale.WithAlpha(0.9f * a));
+            }
             float f = Mathf.Clamp01(m.GuardFrac);
             Arc(c, r + 5f, 1.2f, Game.ScmInk.WithAlpha(0.18f * a), 28);
             if (f > 0f)

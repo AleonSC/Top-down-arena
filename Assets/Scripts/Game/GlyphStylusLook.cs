@@ -148,7 +148,8 @@ namespace Arena
                 }
                 for (int i = 2; i < s.Trail.Count - 1; i += 4)
                     DrawGlyphShape(s.Trail[i], GlyphS * 0.7f, mend, rune, 0.22f * i / s.Trail.Count, t * 14f - i * 0.3f, 1f, 0f);
-                DrawGlyphShape(m.Disp, GlyphS * 1.15f, mend, rune, 1f, t * 14f + m.Id, 1f, -t * 14f);
+                if (!MsMinion(m, t, 1f, 1.15f))  // (a figure in the 3D view: Models/SculptedFamiliars.cs)
+                    DrawGlyphShape(m.Disp, GlyphS * 1.15f, mend, rune, 1f, t * 14f + m.Id, 1f, -t * 14f);
                 return;
             }
             s.Trail.Clear();
@@ -169,7 +170,8 @@ namespace Arena
             if (out01 < 0.12f)
                 return;  // stowed in the stylus
             float size = GlyphS * (0.5f + 0.5f * out01);
-            DrawGlyphShape(at, size, mend, rune, 0.35f + 0.65f * out01, Mathf.Sin(t * 2f + m.Id) * 0.25f, 1f, -t * 1.5f + m.Id);
+            if (!MsMinion(m, t, 0.35f + 0.65f * out01, size / GlyphS))
+                DrawGlyphShape(at, size, mend, rune, 0.35f + 0.65f * out01, Mathf.Sin(t * 2f + m.Id) * 0.25f, 1f, -t * 1.5f + m.Id);
         }
 
         readonly Dictionary<long, int> glyphGroups = new Dictionary<long, int>();

@@ -85,6 +85,7 @@ partial class Shot {
         } else if (parts[0] == "minions") {
           var m = (Minion)sm.Invoke(g, new object[] { Enum.Parse(typeof(MinionKind), names[i]), me, at, 20f, false });
           m.Pos = m.Disp = at; m.T = 12f; if (m.Kind == MinionKind.Thrall) m.Pact = (byte)EnemyType.Grunt;
+          if (m.Kind == MinionKind.ClotCrystal) m.Stacks = Game.CryIdle; if (m.Kind == MinionKind.TunnelWorm || m.Kind == MinionKind.Bee) m.Wind = 1f;
         } else {
           var k = (ZoneKind)Enum.Parse(typeof(ZoneKind), names[i]);
           var z = (Zone)az.Invoke(g, new object[] { k, me, at, num("MODELRADIUS", gap * 0.4f), 10f });

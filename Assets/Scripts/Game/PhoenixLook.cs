@@ -26,6 +26,8 @@ namespace Arena
                 V2 at = c - dir * (14f + q * 58f) + side * (Mathf.Sin(k * 2.7f + age * 3f) * 14f * q);
                 Circle(at, 2.4f * (1f - q) + 0.6f, (q < 0.4f ? PhxGold : PhxRed).WithAlpha((1f - q) * left), 6);
             }
+            if (MsMinion(m, t, left))  // (a figure in the 3D view: Models/SculptedMinions.cs)
+                return;
             for (int k = -1; k <= 1; k++)  // three tail plumes rippling behind
             {
                 V2 prev = c - dir * 6f;

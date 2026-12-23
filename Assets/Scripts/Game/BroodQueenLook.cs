@@ -66,7 +66,7 @@ namespace Arena
         void DrawBroodQueen(Minion m, float t)
         {
             float lift = BqLift(m), r = m.Def.Radius;
-            V2 ground = m.Disp, c = ground - new V2(0f, lift);
+            V2 ground = m.Disp, c = PvSculpted(m.Kind) ? ground : ground - new V2(0f, lift);  // (the 3D view's figure hangs over it)
             V2.Axes(m.Aim, out V2 f, out V2 side);
             if (!fxOn)
             {
@@ -77,7 +77,7 @@ namespace Arena
             }
             float land = 1f - Mathf.Clamp01(lift / BqSky);
             Ellipse(ground + new V2(0f, r * 0.35f), r * (1.1f + 0.9f * land), r * (0.45f + 0.35f * land), 0f, new Rgba(0f, 0f, 0f, 0.15f + 0.3f * land), 18);
-            if (lift > 0.5f)
+            if (lift > 0.5f && !PvSculpted(m.Kind))
                 Line(c - new V2(0f, BqSky + 200f), c, 1.2f, BqSilk.WithAlpha(0.8f));
             GlowDisc(c, r * 3.2f, BqRim, 0.22f);
             // Her prey: gold brackets.
@@ -93,52 +93,56 @@ namespace Arena
                     Line(corner, corner - new V2(0f, dy * a), 2f, BqGold);
                 }
             }
-            float walk = m.Stacks == 1 ? t * 9f + m.Id : m.Stacks == 2 ? Mathf.Sin(t * 3f) * 0.6f : t * 2f;
-            BqLegs(c, f, side, r, walk, 3.2f, BqLeg, BqLegLit.WithAlpha(0.9f));
-            // Abdomen: dark violet, a violet rim, faint stripes and the gold hourglass.
-            V2 belly = c - f * (r * 0.95f);
-            float bodyRot = m.Aim + MathX.Pi / 2f;
-            Ellipse(belly, r * 0.9f + 1.5f, r * 1.2f + 1.5f, bodyRot, BqRim, 20);
-            Ellipse(belly, r * 0.9f, r * 1.2f, bodyRot, BqBody, 20);
-            for (int i = 1; i <= 2; i++)
+            if (!MsMinion(m, t, 1f, 1f, lift))
             {
-                V2 row = belly - f * (r * 0.3f * i);
-                Line(row - side * (r * (0.75f - 0.2f * i)), row + side * (r * (0.75f - 0.2f * i)), 1.2f, BqRim.WithAlpha(0.35f));
-            }
-            V2 hg = belly + f * (r * 0.05f);
-            Tri2(hg, hg + f * (r * 0.42f) + side * (r * 0.26f), hg + f * (r * 0.42f) - side * (r * 0.26f), BqGold);
-            Tri2(hg, hg - f * (r * 0.42f) + side * (r * 0.26f), hg - f * (r * 0.42f) - side * (r * 0.26f), BqGold);
-            Ellipse(belly + f * (r * 0.4f) + side * (r * 0.3f), r * 0.18f, r * 0.35f, bodyRot, new Rgba(1f, 1f, 1f, 0.12f), 10);  // a sheen
-            // Head and thorax, snapping forward on a bite.
-            float lunge = Mathf.Clamp01(m.Wind);
-            V2 head = c + f * (r * (0.25f + 0.3f * lunge));
-            Circle(head, r * 0.68f + 1.5f, BqRim, 18);
-            Circle(head, r * 0.68f, BqBack, 18);
-            // The crown: five gold points along the back of the head.
-            for (int i = -2; i <= 2; i++)
-            {
-                V2 b = head - f * (r * 0.45f) + side * (i * r * 0.16f);
-                float tall = i == 0 ? 0.42f : i == -2 || i == 2 ? 0.26f : 0.32f;
-                Tri2(b - side * (r * 0.09f), b + side * (r * 0.09f), b - f * (r * tall), BqGold);
-            }
-            // Fangs: two green hooks, wider apart as she bites.
-            for (int k = -1; k <= 1; k += 2)
-            {
-                V2 root = head + f * (r * 0.5f) + side * (k * r * 0.2f);
-                V2 mid = root + f * (r * 0.3f) + side * (k * r * (0.14f + 0.12f * lunge));
-                V2 tip = mid + f * (r * 0.22f) - side * (k * r * 0.16f);
-                Line(root, mid, 2.6f, BqFang);
-                Line(mid, tip, 2f, BqFang);
-            }
-            // Eyes: two big, four small.
-            for (int k = -1; k <= 1; k += 2)
-            {
-                GlowDisc(head + f * (r * 0.28f) + side * (k * r * 0.16f), r * 0.3f, BqEye, 0.35f);
-                Circle(head + f * (r * 0.28f) + side * (k * r * 0.16f), r * 0.1f, BqEye, 8);
-                Circle(head + f * (r * 0.12f) + side * (k * r * 0.33f), r * 0.07f, BqEye, 6);
-                Circle(head + f * (r * 0.42f) + side * (k * r * 0.07f), r * 0.055f, BqEye, 6);
+                float walk = m.Stacks == 1 ? t * 9f + m.Id : m.Stacks == 2 ? Mathf.Sin(t * 3f) * 0.6f : t * 2f;
+                BqLegs(c, f, side, r, walk, 3.2f, BqLeg, BqLegLit.WithAlpha(0.9f));
+                // Abdomen: dark violet, a violet rim, faint stripes and the gold hourglass.
+                V2 belly = c - f * (r * 0.95f);
+                float bodyRot = m.Aim + MathX.Pi / 2f;
+                Ellipse(belly, r * 0.9f + 1.5f, r * 1.2f + 1.5f, bodyRot, BqRim, 20);
+                Ellipse(belly, r * 0.9f, r * 1.2f, bodyRot, BqBody, 20);
+                for (int i = 1; i <= 2; i++)
+                {
+                    V2 row = belly - f * (r * 0.3f * i);
+                    Line(row - side * (r * (0.75f - 0.2f * i)), row + side * (r * (0.75f - 0.2f * i)), 1.2f, BqRim.WithAlpha(0.35f));
+                }
+                V2 hg = belly + f * (r * 0.05f);
+                Tri2(hg, hg + f * (r * 0.42f) + side * (r * 0.26f), hg + f * (r * 0.42f) - side * (r * 0.26f), BqGold);
+                Tri2(hg, hg - f * (r * 0.42f) + side * (r * 0.26f), hg - f * (r * 0.42f) - side * (r * 0.26f), BqGold);
+                Ellipse(belly + f * (r * 0.4f) + side * (r * 0.3f), r * 0.18f, r * 0.35f, bodyRot, new Rgba(1f, 1f, 1f, 0.12f), 10);  // a sheen
+                // Head and thorax, snapping forward on a bite.
+                float lunge = Mathf.Clamp01(m.Wind);
+                V2 head = c + f * (r * (0.25f + 0.3f * lunge));
+                Circle(head, r * 0.68f + 1.5f, BqRim, 18);
+                Circle(head, r * 0.68f, BqBack, 18);
+                // The crown: five gold points along the back of the head.
+                for (int i = -2; i <= 2; i++)
+                {
+                    V2 b = head - f * (r * 0.45f) + side * (i * r * 0.16f);
+                    float tall = i == 0 ? 0.42f : i == -2 || i == 2 ? 0.26f : 0.32f;
+                    Tri2(b - side * (r * 0.09f), b + side * (r * 0.09f), b - f * (r * tall), BqGold);
+                }
+                // Fangs: two green hooks, wider apart as she bites.
+                for (int k = -1; k <= 1; k += 2)
+                {
+                    V2 root = head + f * (r * 0.5f) + side * (k * r * 0.2f);
+                    V2 mid = root + f * (r * 0.3f) + side * (k * r * (0.14f + 0.12f * lunge));
+                    V2 tip = mid + f * (r * 0.22f) - side * (k * r * 0.16f);
+                    Line(root, mid, 2.6f, BqFang);
+                    Line(mid, tip, 2f, BqFang);
+                }
+                // Eyes: two big, four small.
+                for (int k = -1; k <= 1; k += 2)
+                {
+                    GlowDisc(head + f * (r * 0.28f) + side * (k * r * 0.16f), r * 0.3f, BqEye, 0.35f);
+                    Circle(head + f * (r * 0.28f) + side * (k * r * 0.16f), r * 0.1f, BqEye, 8);
+                    Circle(head + f * (r * 0.12f) + side * (k * r * 0.33f), r * 0.07f, BqEye, 6);
+                    Circle(head + f * (r * 0.42f) + side * (k * r * 0.07f), r * 0.055f, BqEye, 6);
+                }
             }
             if (lift <= 0.5f && m.GuardFrac < 0.999f && m.GuardFrac > 0f)
+            PvOverMinion(m, r * 2.2f);
                 Bar(ground + new V2(-20f, -r - 18f), 40f, 4f, Mathf.Clamp01(m.GuardFrac), BqRim);
         }
 
@@ -154,6 +158,8 @@ namespace Arena
                 return;
             }
             Ellipse(c + new V2(1f, r * 0.6f), r * 1.2f, r * 0.5f, 0f, new Rgba(0f, 0f, 0f, 0.28f), 10);
+            if (MsMinion(m, t))  // (a figure in the 3D view: Models/SculptedMinions.cs)
+                return;
             BqLegs(c, f, side, r * 0.8f, t * (m.Stacks == 0 ? 30f : 12f) + m.Id, 1f, BqLegLit.WithAlpha(0.85f), new Rgba(0f, 0f, 0f, 0f));
             V2 belly = c - f * (r * 0.4f);
             Ellipse(belly, r * 0.6f + 1f, r * 0.8f + 1f, m.Aim + MathX.Pi / 2f, BqRim, 10);

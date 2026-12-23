@@ -149,7 +149,11 @@ namespace Arena
             float age = SentryAge(m);
             if (age < Game.SentryLand)
             {
-                DrawSentryPod(c, age / Game.SentryLand, 1f, m.Id);
+                msGunOpen = 0f;
+                msGunAng = m.Aim;
+                float up = 1f - age / Game.SentryLand;
+                if (!MsMinion(m, t, 1f, 1f, 260f * up * up))  // (a figure in the 3D view: Models/SculptedFamiliars.cs)
+                    DrawSentryPod(c, age / Game.SentryLand, 1f, m.Id);
                 return;
             }
             SentrySeen s;
@@ -161,7 +165,7 @@ namespace Arena
             bool warn = m.T >= 0f && m.T < 1.5f;
             float frac = m.Duration > 0f && m.T >= 0f ? MathX.Clamp01(m.T / m.Duration) : 1f;
             bool idle = age > Game.SentryDeploy && shotAge > 1f;
-            DrawSentryBody(c, ang, open, head, frac, warn, eye, s != null ? s.Barrel : 0, shotAge, idle, m.Id, t);
+            DrawSentryBody(c, ang, open, head, frac, warn, eye, s != null ? s.Barrel : 0, shotAge, idle, m.Id, t, 1f, PvSculpted(m.Kind) ? m : null);
         }
 
         /// The closed pod: dropping in (k 0..1, big and faint as it falls, a shadow gathering under it) or settled (k 1).
@@ -184,7 +188,7 @@ namespace Arena
         /// The turret itself: legs (open 0..1), base and timer ring (frac of its time left), the head (scale `head`, turned to
         /// `ang`) with its twin barrels, the last-fired one kicked back and flashing for `shotAge` seconds, the eye and, idle,
         /// its scan cone.
-        void DrawSentryBody(V2 c, float ang, float open, float head, float frac, bool warn, float eye, int barrel, float shotAge, bool idle, int seed, float t, float alpha = 1f)
+        void DrawSentryBody(V2 c, float ang, float open, float head, float frac, bool warn, float eye, int barrel, float shotAge, bool idle, int seed, float t, float alpha = 1f, Minion fig = null)
         {
             Rgba cy = Game.SentryColor;
             bool blink = warn && MathX.Fmod(t, 0.24f) < 0.12f;
@@ -198,7 +202,7 @@ namespace Arena
                     Line(c + d * 22f, c + d * 88f, 1f, cy.WithAlpha(0.16f * alpha));
                 }
             }
-            for (int k = 0; k < 3; k++)
+            for (int k = 0; k < 3 && fig == null; k++)
             {
                 V2 d = V2.FromAngle(seed * 1.9f + k * MathX.Tau / 3f);
                 V2 foot = c + d * (5f + 13f * open), knee = c + d * (5f + 7f * open);
@@ -208,8 +212,11 @@ namespace Arena
                 Circle(foot, 1.5f, SnSteel2.WithAlpha(alpha), 6);
                 Circle(knee, 1.3f, cy.WithAlpha(0.7f * Mathf.Clamp01(open) * alpha), 6);
             }
-            Circle(c, 10.5f, SnSteel0.WithAlpha(alpha), 22);
-            Arc(c, 10.5f, 1.5f, SnSteel1.WithAlpha(alpha), 22);
+            if (fig == null)
+            {
+                Circle(c, 10.5f, SnSteel0.WithAlpha(alpha), 22);
+                Arc(c, 10.5f, 1.5f, SnSteel1.WithAlpha(alpha), 22);
+            }
             float ring = Mathf.Clamp01(open);
             if (ring > 0.05f)
             {
@@ -220,6 +227,13 @@ namespace Arena
                     Rgba col = j < lit ? (warn ? (blink ? SnAmber : SnAmber.WithAlpha(0.35f)) : cy.WithAlpha(0.8f)) : SnSteel1.WithAlpha(0.45f);
                     Arc(c, 21f * (0.7f + 0.3f * ring), 2f, col.WithAlpha(col.A * ring * alpha), 4, -MathX.Pi / 2f + j * MathX.Tau / segs + 0.07f, MathX.Tau / segs - 0.14f);
                 }
+            }
+            if (fig != null)  // (a figure in the 3D view: Models/SculptedFamiliars.cs)
+            {
+                msGunAng = ang; msGunOpen = Mathf.Max(0.05f, open); msGunHead = Mathf.Max(0.2f, head); msGunEye = eye; msGunBarrel = barrel; msGunShot = shotAge;
+                msGunKick = Mathf.Max(0f, 1f - shotAge / 0.12f) * 4f; msGunWarn = warn; msGunBlink = blink;
+                MsMinion(fig, t, alpha);
+                return;
             }
             // the head
             V2 f = V2.FromAngle(ang) * head, sd = f.Orthogonal();

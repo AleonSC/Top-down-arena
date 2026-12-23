@@ -24,7 +24,8 @@ namespace Arena
             doubleBody.Facing = m.Aim;
             doubleBody.Id = m.Id;
             var pose = new MaestroPose { Face = m.Aim, BladeAng = m.Aim + 0.05f, CapeLen = 1.2f, CapeWidth = 0.8f, LastSince = -1f };
-            DrawMaestro(doubleBody, m.Disp, r, pose, t);
+            if (!MsMinion(m, t, 0.4f + 0.6f * on))  // (a figure in the 3D view: Models/SculptedSummons.cs)
+                DrawMaestro(doubleBody, m.Disp, r, pose, t);
             Circle(m.Disp, r + 2f, DuelViolet.WithAlpha(0.3f * on), 22);
             Arc(m.Disp, r + 2f, 2.5f, DuelViolet.WithAlpha(0.9f * on), 24);
             if (m.GuardFrac < 0.999f)  // worn by the shots it has drawn

@@ -147,7 +147,8 @@ namespace Arena
             Ellipse(c + new V2(0f, 17f), 10f * s / CrySize, 3f * s / CrySize, 0f, new Rgba(0f, 0f, 0f, 0.3f * alpha), 12);  // its shadow
             float pulse = 0.5f + 0.5f * Mathf.Sin(t * 6f + m.Id);
             GlowDisc(at, 30f * s / CrySize, CryRed, (0.3f + 0.2f * pulse + 0.4f * flash) * alpha);
-            DrawGarnet(at, dir, s, frac, flash, pulse, m.Id, alpha);
+            if (!MsMinion(m, t, alpha, s / CrySize, 0f, 0.7f * flash, c - m.Disp))  // (a figure in the 3D view: Models/SculptedFamiliars.cs)
+                DrawGarnet(at, dir, s, frac, flash, pulse, m.Id, alpha);
             if (frac < 0.999f && state != Game.CryMelting)  // its health, once hurt: an arc round it, gold when nearly broken
             {
                 const float a0 = MathX.Pi * 0.65f, sweep = MathX.Pi * 1.7f;

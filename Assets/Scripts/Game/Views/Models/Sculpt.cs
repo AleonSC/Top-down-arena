@@ -29,7 +29,7 @@ namespace Arena
         readonly List<Vector3> msInk = new List<Vector3>(2048);  // Neon: the figure grown by msEdgeW, drawn under it
 
         /// Start a figure at `at` facing (mDir, mSide), one body unit `u` long; `tall`: about its height. Then the solids, then MsEnd.
-        void MsBegin(V2 at, float face, float u, Rgba edge)
+        void MsBegin(V2 at, float face, float u, Rgba edge, float tall = 50f)
         {
             V2.Axes(face, out mDir, out mSide);
             mO = at; mU = u;
@@ -39,9 +39,9 @@ namespace Arena
             Vector3 c = new Vector3(at.X, at.Y, 25f * u);
             msEye = (pvCam - c).normalized;
             msH = (m3L + msEye).normalized;
-            float px = pvFocal / Mathf.Max(20f, PvToCam(c.x, c.y, c.z).z) * u * 50f;  // its height in pixels
+            float px = pvFocal / Mathf.Max(20f, PvToCam(c.x, c.y, c.z).z) * u * tall;  // its height in pixels
             msSeg = px < 45f ? 0.42f : px < 80f ? 0.55f : px < 140f ? 0.8f : px < 240f ? 1.1f : 1.6f;
-            msTiny = 0.022f * 50f * 45f / Mathf.Max(20f, px);  // (under about a pixel across)
+            msTiny = 0.022f * tall * 45f / Mathf.Max(20f, px);  // (under about a pixel across)
             msEdge = edge;
             msEdgeW = 1.5f * Mathf.Max(20f, PvToCam(c.x, c.y, c.z).z) / pvFocal * Mathf.Clamp(px / 60f, 0.8f, 1.8f);
             msGloss = 0.25f;

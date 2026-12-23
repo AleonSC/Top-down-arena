@@ -35,6 +35,8 @@ namespace Arena
                 float a = k * 1.05f + m.Id;
                 Circle(p + V2.FromAngle(a) * (14f + 22f * up), 3f, DirtBrown.WithAlpha(up), 6);
             }
+            if (MsMinion(m, t))  // (a figure in the 3D view: Models/SculptedMinions.cs)
+                return;
             V2.Axes(m.Aim, out V2 fw, out V2 sd);
             DrawDevourLamprey(p, r, m.Aim, fw, sd, 0, up, DevourFlesh(0).WithAlpha(up), null, up, t);
         }
@@ -46,6 +48,8 @@ namespace Arena
             for (int k = 1; k <= 4; k++)  // drips falling off behind it
                 Circle(m.Disp + back * (k * r * 0.7f) + back.Orthogonal() * Mathf.Sin(t * 20f + k) * 3f, r * (0.45f - 0.08f * k), BileGreen.WithAlpha(0.6f - 0.12f * k), 10);
             GlowDisc(m.Disp, r * 2.2f, BileGreen, 0.35f);
+            if (MsMinion(m, t))  // (a figure in the 3D view: Models/SculptedFamiliars.cs)
+                return;
             Circle(m.Disp, r, new Rgba(0.45f, 0.55f, 0.12f), 18);
             Circle(m.Disp - back * (r * 0.15f), r * 0.75f, BileGreen, 16);
             Circle(m.Disp + new V2(-r * 0.3f, -r * 0.3f), r * 0.25f, new Rgba(0.95f, 1f, 0.7f, 0.8f), 8);

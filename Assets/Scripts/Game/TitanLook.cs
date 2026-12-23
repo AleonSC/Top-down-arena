@@ -129,7 +129,7 @@ namespace Arena
         {
             float age = m.Duration > 0f ? m.Duration - m.T : 99f;
             float rallyLift = GolemRallyLift(m);  // a Golem on a Rally leap is up in the air (SummonerAltsLook.cs)
-            V2 p = m.Disp - new V2(0f, rallyLift);
+            V2 p = PvSculpted(m.Kind) ? m.Disp : m.Disp - new V2(0f, rallyLift);  // (the 3D view's figure rises by itself)
             float sc = m.Scale * TitanUnit;
             float reach = m.Def.Range * m.Scale, ringR = 120f * 2f * m.Scale;
             // feet: the distance it walked since the last frame turns the stride
@@ -156,7 +156,7 @@ namespace Arena
                     TitanStone(cp, (12f + TH(i + 3f) * 12f) * m.Scale, i * 7.1f, 6, 0f, Mathf.Clamp01(ck * 3f));
                 }
                 float al = Mathf.Clamp01(k * 1.8f - 0.3f);
-                if (al > 0f)
+                if (al > 0f && !MsMinion(m, t, al, 0.55f + 0.45f * TEase(k)))  // (a figure in the 3D view: Models/SculptedMinions.cs)
                     TitanBody(p, sc * (0.55f + 0.45f * TEase(k)), m.Aim, 0f, 0f, k * 0.6f, al);
                 return;
             }
@@ -169,7 +169,8 @@ namespace Arena
             V2 jit = crum > 0f ? new V2(Mathf.Sin(t * 70f), Mathf.Cos(t * 83f)) * (4f * crum) : V2.Zero;
             float glow = crum > 0f ? (0.7f + 0.3f * Mathf.Sin(t * 40f)) * (1f - crum) : 1f;
             float body = crum > 0f ? 1f - crum * crum : 1f;
-            TitanBody(p + jit, sc * (1f - 0.12f * crum), m.Aim, stepNow, m.Wind, glow, body);
+            if (!MsMinion(m, t, body, 1f - 0.12f * crum, rallyLift, 0f, jit))
+                TitanBody(p + jit, sc * (1f - 0.12f * crum), m.Aim, stepNow, m.Wind, glow, body);
             if (crum > 0f)  // chunks start to fly off
                 for (int i = 0; i < 14; i++)
                 {
@@ -183,7 +184,9 @@ namespace Arena
             float g = Mathf.Clamp01(m.GuardFrac);
             Arc(p, m.Def.BlockRadius * m.Scale, 2f + 2f * g, TitanLite.Mix(TitanGlow, 0.4f).WithAlpha(0.25f + 0.35f * g), 48);
             float bw = 150f * m.Scale;
+            PvOverMinion(m, 64f * MsMinionUnit(m));
             Bar(new V2(p.X - bw / 2f, p.Y - m.Def.BlockRadius * m.Scale - 26f), bw, 8f, g, g < 0.25f ? new Rgba(1f, 0.4f, 0.35f) : TitanLite.Mix(TitanGlow, 0.3f));
+            PvOverMinion(m, 0f);
             // slam telegraph: where the fists will land
             if (m.Wind > 0f && m.Wind < 0.62f)
             {

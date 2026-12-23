@@ -62,6 +62,8 @@ namespace Arena
             float dim = dazed ? 0.55f : 1f;
             Rgba bark = RootBark.Darkened(dazed ? 0.4f : 0f), hi = RootBarkHi.Darkened(dazed ? 0.4f : 0f), knot = RootKnot, leaf = new Rgba(0.2f, 0.5f, 0.28f).Darkened(dazed ? 0.35f : 0f);
             Circle(c + new V2(0f, r * 0.35f), r * 1.15f, new Rgba(0f, 0f, 0f, 0.22f), 20);  // a shadow
+            if (MsMinion(m, t))  // (a figure in the 3D view: Models/SculptedMinions.cs)
+                return;
             for (int k = 0; k < 7; k++)  // roots reaching out and gripping, swaying a little
             {
                 float a = MathX.Tau * k / 7f + 0.3f, sway = Mathf.Sin(t * 1.4f + k * 1.9f) * (dazed ? 0.02f : 0.09f);

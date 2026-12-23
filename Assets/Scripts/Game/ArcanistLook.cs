@@ -354,6 +354,8 @@ namespace Arena
             float face = flung ? m.Aim + t * 24f + m.Id : m.Aim;
             V2 f = V2.FromAngle(face), s = new V2(-f.Y, f.X), o = m.Disp;
             Circle(o, 11f + 4f * fly, ArcViolet.WithAlpha(0.10f + 0.08f * fly), 14);
+            if (MsMinion(m, t))  // (a figure in the 3D view: Models/SculptedFamiliars.cs)
+                return;
             V2 tip = o + f * 13f, tail = o - f * 9f, shL = o + f * 1.5f + s * 5.2f, shR = o + f * 1.5f - s * 5.2f;
             SetColor(ArcInk);
             Tri(o + f * 15f, o + f * 1.5f + s * 7f, o - f * 11f);
@@ -571,7 +573,8 @@ namespace Arena
                     Line(m.Disp - f * (10f + k * 12f), m.Disp - f * (22f + k * 12f), 3f - k * 0.8f, ArcGold.WithAlpha(0.3f - k * 0.09f));
             else
                 Circle(m.Disp, 10f, ArcGold.WithAlpha(0.08f), 12);
-            DrawBladeShape(m.Disp, m.Aim, 1f);
+            if (!MsMinion(m, t))  // (a figure in the 3D view: Models/SculptedFamiliars.cs)
+                DrawBladeShape(m.Disp, m.Aim, 1f);
         }
 
         /// The dancing blades, over the enemies they cut through (WorldRenderer, after the enemies).

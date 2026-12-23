@@ -107,6 +107,8 @@ namespace Arena
             float a = m.T >= 0f && m.T < 1f ? m.T : 1f;
             float age = m.Duration - m.T;
             float grow = Mathf.Clamp01(age / 0.2f);
+            if (MsMinion(m, t, a, grow))  // (a figure in the 3D view: Models/SculptedFamiliars.cs)
+                return;
             V2 f = V2.FromAngle(m.Aim), s = new V2(-f.Y, f.X);
             float hw = 17f * grow, hd = 8f * grow;
             V2 p0 = m.Disp - f * hd - s * hw, p1 = m.Disp + f * hd - s * hw, p2 = m.Disp + f * hd + s * hw, p3 = m.Disp - f * hd + s * hw;
