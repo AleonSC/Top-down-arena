@@ -78,7 +78,7 @@ namespace Arena
                 if (look.Tells != null)
                     look.Tells(e, pos, r, t);
                 if (WindGlows(e))
-                    DrawWindRing(e, pos, r, t);
+                    DrawWindRing(e, pos, r, WindPulse(t));
                 pvMode = keepMode; pvLift = keepLift; pvEnemyLid = keepLid;
             }
             if (!PvModelBegin(pos))

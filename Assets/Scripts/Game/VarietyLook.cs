@@ -29,8 +29,9 @@ namespace Arena
         static bool WindGlows(Enemy e) => e.Winding && !Game.IsSecurity(e.Type) && Game.SharesWith(e.Type) != EnemyType.GasGrenadier;
 
         /// A wind-up's ring, closing in on it.
-        void DrawWindRing(Enemy e, V2 pos, float r, float t) =>
-            Arc(pos, r + 7.5f - 2.5f * Mathf.Sin(t * 30f), 2.5f, e.Def.Color.Mix(Rgba.White, 0.6f).WithAlpha(0.9f), 22);
+        void DrawWindRing(Enemy e, V2 pos, float r, float k) =>
+            Arc(pos, r + 5f + 5f * (1f - k), 2.5f, e.Def.Color.Mix(Rgba.White, 0.6f).WithAlpha(0.9f), 22);
+        static float WindPulse(float t) => 0.5f + 0.5f * Mathf.Sin(t * 30f);
 
         /// Over an enemy's body: the wind-up glow, a bubble, a Core Carrier's halo, and trait markers.
         void DrawVarietyOnEnemy(Enemy e, V2 pos, float r, float t)
@@ -39,8 +40,8 @@ namespace Arena
             {
                 if (!PvSculpted(e))  // (the 3D view's figures go white-hot all over, the ring at their feet: DrawWindRing from SculptedEnemies.cs)
                 {
-                    Circle(pos, r * 0.55f, new Rgba(1f, 1f, 1f, 0.7f + 0.15f * Mathf.Sin(t * 30f)), 14);
-                    DrawWindRing(e, pos, r, t);
+                    Circle(pos, r * 0.55f, new Rgba(1f, 1f, 1f, 0.55f + 0.3f * WindPulse(t)), 14);
+                    DrawWindRing(e, pos, r, WindPulse(t));
                 }
             }
             if (e.BubbleFrac > 0f)
