@@ -91,7 +91,7 @@ namespace Arena
                 case EnemyType.Warden: case EnemyType.Shadow:
                     return true;
             }
-            return pvEnemyStyle != 0 && PvEnemyHasModel(e);
+            return PvSculpted(e) || pvEnemyStyle != 0 && PvEnemyHasModel(e);
         }
 
         /// An enemy without a model of its own: its drawing raised (from PvStandEnemy).

@@ -1062,6 +1062,7 @@ static partial class Shot {
       if (camAt != null) { var cp = camAt.Split(','); focus = new V2(float.Parse(cp[0], System.Globalization.CultureInfo.InvariantCulture), float.Parse(cp[1], System.Globalization.CultureInfo.InvariantCulture)); }
       typeof(ArenaApp).GetField("camFocus", f2).SetValue(app, new V2(hx * 2 >= Game.Width ? Game.Width / 2f : Math.Max(hx, Math.Min(Game.Width - hx, focus.X)), hy * 2 >= Game.Height ? Game.Height / 2f : Math.Max(hy, Math.Min(Game.Height - hy, focus.Y))));
     }
+    if (Environment.GetEnvironmentVariable("MODELCLEAN") == "1") me.Pos = me.Disp = new V2(0f, 9000f);
     if (Environment.GetEnvironmentVariable("CEDWARP") != null) {  // CEDWARP=<search> (with CELLEDMODE=1): the WARP panel open with that typed (CellEditorModeUi.cs)
       typeof(ArenaApp).GetField("cedWarpOpen", f2).SetValue(app, true);
       typeof(ArenaApp).GetField("cedWarpFind", f2).SetValue(app, Environment.GetEnvironmentVariable("CEDWARP"));
@@ -1089,6 +1090,7 @@ static partial class Shot {
       string followAt = Environment.GetEnvironmentVariable("CAMAT");  // CAMAT=x,y here too: look at that spot of the map
       if (followAt != null && followAt.Contains(",")) { var fp = followAt.Split(','); follow = new V2(float.Parse(fp[0], System.Globalization.CultureInfo.InvariantCulture), float.Parse(fp[1], System.Globalization.CultureInfo.InvariantCulture)); }
       typeof(ArenaApp).GetField("camFocus", f2).SetValue(app, follow);
+      if (Environment.GetEnvironmentVariable("MODELCLEAN") == "1") me.Pos = me.Disp = new V2(0f, 9000f);  // MODELCLEAN=1 (with MODELSHEET and CAMAT): you out of the picture
       if (Environment.GetEnvironmentVariable("REVEALCAM") != null) {  // REVEALCAM=1 (with MYSTERYOPEN or ARRIVING): the camera zoomed out on the new room (ArrivalTour.cs), mid-hold
         var mfa = BindingFlags.NonPublic | BindingFlags.Instance;
         object[] ra = { follow, z, null, null };
@@ -1193,7 +1195,7 @@ static partial class Shot {
     if (Environment.GetEnvironmentVariable("DRAWPERF") != null) {  // DRAWPERF=<frames>: time DrawWorld over that many frames (and GL vertices a frame)
       int nf = int.Parse(Environment.GetEnvironmentVariable("DRAWPERF")); var dw = typeof(ArenaApp).GetMethod("DrawWorld", f2);
       dw.Invoke(app, null); var swp = System.Diagnostics.Stopwatch.StartNew(); int v0 = GL.Tris.Count;
-      for (int k = 0; k < nf; k++) dw.Invoke(app, null);
+      for (int k = 0; k < nf; k++) { UnityEngine.Time.frameCount++; dw.Invoke(app, null); }
       Console.Error.WriteLine("DRAWPERF DrawWorld " + (swp.Elapsed.TotalMilliseconds / nf).ToString("0.00") + " ms, tris/frame " + (GL.Tris.Count - v0) / nf);
       GL.Tris.Clear();
       if (Environment.GetEnvironmentVariable("DRAWPARTS") != null) {  // DRAWPARTS=1: time each of DrawWorldFrame's big steps

@@ -682,7 +682,7 @@ namespace Arena
             bool pac = PacSkin && !spawning && PacGhostable(e);  // the Pac-Man skin: a ghost in its role's colour (PacmanLook.cs)
             // Melee enemies are spiky, so you can tell rushers from shooters at a glance.
             if (e.Def.Melee && !pac && !spawning && e.Type != EnemyType.SecurityCamera && !HiveKin.Is(e.Type) && !QuarryKin.Is(e.Type) && !CourtKin.Is(e.Type) && !LarderKin.Is(e.Type) && !Game.IsInfall(e.Type) && !Game.IsSquall(e.Type) && !Game.IsPenumbral(e.Type) && !Game.IsReaperCult(e.Type) && e.Type != EnemyType.Swarmer && e.Type != EnemyType.Rioter && e.Type != EnemyType.Thug && e.Type != EnemyType.Shiv && e.Type != EnemyType.HiveEgg && e.Type != EnemyType.ReaperPillar && !Zombies.Is(e.Type) && !Game.IsNonShooter(e.Type) && e.Type != EnemyType.Guard && e.Type != EnemyType.RiotShield
-                && !PvEnemyHasModel(e))  // (its model has its own spikes: Views/Models/EnemyModels.cs)
+                && !PvEnemyHasModel(e) && !PvSculpted(e))  // (its model has its own spikes: Views/Models/EnemyModels.cs)
                 DrawMeleeSpikes(e, pos, r, col, t);
             if (Zombies.Is(e.Type))
                 DrawZombieUnder(e, pos, r, t);  // its spore haze, frenzy streaks and the Crawler's hold (ZombieLook.cs)
@@ -706,6 +706,7 @@ namespace Arena
                 col = col.Mix(Rgba.White, HitFlashMix(e));  // softer under steady fire (Juice.cs)
             if (pac)
                 DrawPacGhost(e, pos, r, col, t);
+            else if (PvSculptModel(e, pos, r, col, t)) { }  // (the 3D view: a sculpted figure, Views/Models/SculptedEnemies.cs)
             else if (Zombies.Is(e.Type))
                 DrawZombieBody(e, pos, r, col, t);  // its own shape (ZombieLook.cs)
             else if (e.Type == EnemyType.Shiv)
@@ -791,7 +792,7 @@ namespace Arena
                 DrawBloodShatter(e, pos, r, t);  // the crystal breaking as the freeze ends (BloodFreezeLook.cs)
             if (tombStates.Count > 0)
                 DrawTombShatter(e, pos, r, t);  // the spires breaking as the freeze ends (GlacialTombLook.cs)
-            if (!pac)
+            if (!pac && !(PvSculpted(e) && e.Type == EnemyType.Brute))  // (a sculpted Brute has a face)
                 DrawEnemyDetails(e, pos, r, col, t);
             if (lungeWind > 0.45f)
                 DrawLungeGlint(e, pos, r, lungeWind);
