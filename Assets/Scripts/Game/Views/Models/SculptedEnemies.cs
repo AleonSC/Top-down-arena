@@ -56,9 +56,52 @@ namespace Arena
                 MsAdd(MsRockHurler, 50f, null, EnemyType.RockHurler);
                 MsAdd(MsGeomancer, 52f, MsQuarryTells, EnemyType.Geomancer);
                 MsAdd(MsCinderPriest, 52f, null, EnemyType.CinderPriest);
+                MsAdd(MsGnawling, 36f, null, EnemyType.Gnawling);
+                MsAdd(MsGulper, 46f, null, EnemyType.Gulper);
+                MsAdd(MsBileSpitter, 46f, null, EnemyType.BileSpitter);
+                MsAdd(MsGutworm, 38f, null, EnemyType.Gutworm);
+                MsAdd(MsButcher, 52f, null, EnemyType.Butcher);
+                MsAdd(MsCarcassBearer, 52f, null, EnemyType.CarcassBearer);
+                MsAdd(MsHookThrower, 52f, null, EnemyType.HookThrower);
+                MsAdd(MsMawPriest, 52f, null, EnemyType.MawPriest);
+                MsAdd(MsDustDevil, 50f, null, EnemyType.DustDevil);
+                MsAdd(MsSquallGunner, 52f, null, EnemyType.SquallGunner);
+                MsAdd(MsGrounder, 52f, null, EnemyType.Grounder);
+                MsAdd(MsPylon, 60f, null, EnemyType.Pylon);
+                MsAdd(MsLineman, 52f, null, EnemyType.Lineman);
+                MsAdd(MsThunderhead, 50f, null, EnemyType.Thunderhead);
+                MsAdd(MsStormcaller, 52f, null, EnemyType.Stormcaller);
+                MsAdd(MsDebris, 38f, null, EnemyType.Debris);
+                MsAdd(MsVoidAcolyte, 52f, null, EnemyType.VoidAcolyte);
+                MsAdd(MsPulsar, 48f, null, EnemyType.Pulsar);
+                MsAdd(MsGraviton, 50f, null, EnemyType.Graviton);
+                MsAdd(MsSmallWell, 36f, MsInfallTells, EnemyType.SmallWell);
+                MsAdd(MsOrbiter, 44f, MsInfallTells, EnemyType.Orbiter);
+                MsAdd(MsCollapsar, 50f, null, EnemyType.Collapsar);
+                MsAdd(MsLens, 52f, MsInfallTells, EnemyType.Lens);
+                MsAdd(MsWhiteDwarf, 46f, MsInfallTells, EnemyType.WhiteDwarf);
+                MsAdd(MsImplosion, 34f, MsInfallTells, EnemyType.Implosion);
+                MsAdd(MsEmber, 46f, null, EnemyType.Ember);
+                MsAdd(MsCoronaPriest, 58f, null, EnemyType.CoronaPriest);
+                MsAdd(MsHeliograph, 52f, null, EnemyType.Heliograph);
+                MsAdd(MsMoonward, 54f, MsPenumbralTells, EnemyType.Moonward);
+                MsAdd(MsGnomon, 50f, null, EnemyType.Gnomon);
+                MsAdd(MsDuskLobber, 52f, null, EnemyType.DuskLobber);
+                MsAdd(MsSickle, 52f, null, EnemyType.Sickle);
+                MsAdd(MsNova, 44f, MsPenumbralTells, EnemyType.Nova);
+                MsAdd(MsWisp, 46f, null, EnemyType.Wisp);
+                MsAdd(MsBoundWraith, 56f, null, EnemyType.BoundWraith);
+                MsAdd(MsScytheWraith, 56f, MsCultTells, EnemyType.ScytheWraith);
+                MsAdd(MsLamplighter, 56f, null, EnemyType.Lamplighter);
+                MsAdd(MsMourner, 52f, null, EnemyType.Mourner);
+                MsAdd(MsGravedigger, 52f, null, EnemyType.Gravedigger);
+                MsAdd(MsShade, 56f, null, EnemyType.Shade);
             }
             return msLooks[(int)type];
         }
+
+        /// Whether the figure itself holds what DrawEnemyDetails would lay on its head.
+        static bool MsHoldsAll(EnemyType type) => type == EnemyType.Brute || Game.IsReaperCult(type);
 
         /// Whether `e` has a sculpted figure in this view.
         bool PvSculpted(Enemy e) => msOn && Pv3D && MsLookOf(e.Type) != null;
@@ -83,7 +126,7 @@ namespace Arena
             }
             if (!PvModelBegin(pos))
                 return false;
-            Rgba edge = (Game.IsReaperCult(e.Type) ? CultTint(e) : QuarryKin.Is(e.Type) ? MsAmber : e.Def.Color).Mix(Rgba.White, 0.15f).WithAlpha(1f);  // (the Quarry's own colours are dust)
+            Rgba edge = (Game.IsReaperCult(e.Type) ? CultTint(e) : QuarryKin.Is(e.Type) ? MsAmber : LarderKin.Is(e.Type) ? MsRaw : e.Def.Color).Mix(Rgba.White, 0.15f).WithAlpha(1f);  // (the Quarry's own colours are dust, the Larder's hide)
             float wide = r * 5f;
             if (PvOffScreen(pos.X - wide, pos.Y - wide, 0f, pos.X + wide, pos.Y + wide, r * 3f))
             {
@@ -161,7 +204,7 @@ namespace Arena
             return Mathf.Abs(swing) * amt * 1.3f;
         }
 
-        static readonly Rgba MsAmber = new Rgba(1f, 0.6f, 0.27f);
+        static readonly Rgba MsAmber = new Rgba(1f, 0.6f, 0.27f), MsRaw = new Rgba(1f, 0.36f, 0.46f);
         static readonly Rgba MsSuit = new Rgba(0.17f, 0.18f, 0.24f), MsBoot = new Rgba(0.12f, 0.12f, 0.15f), MsSteel = new Rgba(0.62f, 0.66f, 0.74f),
             MsGun = new Rgba(0.2f, 0.22f, 0.28f), MsLeather = new Rgba(0.34f, 0.22f, 0.14f);
 
@@ -300,7 +343,7 @@ namespace Arena
 
         /// A long robe to the floor, swaying as it walks, its hem in `trim`, a rope belt, a stole and a shoulder cape in `deep`; how far the
         /// body bobs with the step.
-        float MsRobe(Enemy e, Rgba robe, Rgba deep, Rgba trim, float t)
+        float MsRobe(Enemy e, Rgba robe, Rgba deep, Rgba trim, float t, bool stole = true)
         {
             MsWalk(e, out float swing, out float amt, out V2 mv);
             float b = Mathf.Abs(swing) * amt, sway = swing * amt * 1.6f, back = -amt * 3f;
@@ -312,8 +355,10 @@ namespace Arena
             m3Bias = 1f; MsLathe(trim, 20, 0, 0.09f, t * 0.3f * amt); m3Bias = 0f;  // the hem
             MsO(0f, 19f + b, 7.7f, 8.8f); MsO(0f, 21.5f + b, 7.7f, 8.8f);
             m3Bias = 1f; MsLathe(MsLeather); m3Bias = 0f;                    // the rope belt
-            MsLimb(V3(7.4f, -3f, 19f + b), V3(8.6f, -3.6f, 9f + b), 1f, 0.8f, MsLeather);
-            MsBox(6.6f, 0f, 27f + b, 1.6f, 2.6f, 6.5f, 0.6f, deep);          // the stole
+            if (stole)
+                MsLimb(V3(7.4f, -3f, 19f + b), V3(8.6f, -3.6f, 9f + b), 1f, 0.8f, MsLeather);
+            if (stole)
+                MsBox(6.6f, 0f, 27f + b, 1.6f, 2.6f, 6.5f, 0.6f, deep);
             MsO(0f, 27.5f + b, 9.6f, 14f); MsO(0f, 32.5f + b, 7.6f, 11f); MsO(0.5f, 36f + b, 4.4f, 5.4f);
             m3Bias = 0.6f; MsLathe(deep, 18, 0, 0.05f); m3Bias = 0f;         // the cape
             return b;
