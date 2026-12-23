@@ -658,6 +658,13 @@ Top-down, 3D and first person behind one seam (Docs/Views.md); a view is drawing
 - `Game/Views/Models/SculptedCourt.cs`: the Duelist's faction as sculpted figures (Fencer to Mummer), their swords and hats
 - `Game/Views/Models/SculptedHive.cs`: the Hive Queen's faction as sculpted insects, the Comb Shield's plate
 - `Game/Views/Models/SculptedQuarry.cs`: the Colossus's faction as sculpted figures: the crew, rocks and golems, the two priests
+- `Game/Views/Models/SculptedBasic.cs`: the basic faction as sculpted figures but the Grunt and Brute: Sniper, Spinner, Mortar, Shielder, Lunger, Swarmer
+- `Game/Views/Models/SculptedCult.cs`: the Reapers' cult as sculpted figures but the Acolyte: wisps, wraiths, the Shade, Lamplighter, Mourner, Gravedigger
+- `Game/Views/Models/SculptedInfall.cs`: the Singularity's faction as sculpted figures; `MsBand` (a flat ring) and `MsHole`
+- `Game/Views/Models/SculptedLarder.cs`: the Devourer's faction as sculpted figures, the butchers' robes, masks and hooks
+- `Game/Views/Models/SculptedPenumbral.cs`: the Eclipse's faction as sculpted figures: sun priests, stars, the Gnomon's sundial
+- `Game/Views/Models/SculptedPrison.cs`: the Warden's faction as sculpted figures: the officers and their gear, the prisoners, the Riot Captain
+- `Game/Views/Models/SculptedSquall.cs`: the Storm Herald's faction as sculpted figures; the shared trooper's torso, helmet and hands (`MsTorso`, `MsHelm`, `MsHands`)
 - `Game/Views/Models/SculptedZombies.cs`: Zombie Infection's horde and the Grave Caller as sculpted figures
 - `Game/Views/Models/Solids.cs`: the models' solids (`M3Box`/`M3OBox`/`M3Beam`/`M3Cyl`, `M3Flush`, `M3Walk`, Docs/Views.md step 4): Top-down draws them oblique (`M3P`, `M3Tilt`); in a camera view (`m3Pv`) they stand at their real height (`M3W`), faces turned to the camera kept, sorted by distance and sent into the projection (`PvModelBegin`/`PvModelTri`/`PvModelEnd` in Projection.cs) instead of the body's card
 - `Game/Views/Models/Holo3D.cs`: the Holo player model in the camera views while Settings → Gameplay → Holo models is on (`PvHoloOn`, PlayerPrefs `holo_models`, off by default: a test; switches in MenuDrawer.cs and BaySettings.cs): `PvDigital` (from `DrawPlayerModel` before the Engineer and the 3D Soldier) draws `PvHolo`: a projector puck, sliced see-through rings with bright rims that flicker and glitch, the role's colour and width, per class its outline (`HoloProfile`), a solid hard-light piece (`HoloHard`) and a weapon of light; glows drawn after the solids (`DgGlow`); `PvHoloShown` keeps the held melee weapons' idle looks out (WorldRenderer.cs); preview `HOLO=1 MYKIT=<Kit>,<Role> VIEW=3d ZOOM=4.5 shot.sh x hud`

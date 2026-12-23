@@ -792,7 +792,7 @@ namespace Arena
                 DrawBloodShatter(e, pos, r, t);  // the crystal breaking as the freeze ends (BloodFreezeLook.cs)
             if (tombStates.Count > 0)
                 DrawTombShatter(e, pos, r, t);  // the spires breaking as the freeze ends (GlacialTombLook.cs)
-            if (!pac && !(PvSculpted(e) && e.Type == EnemyType.Brute))  // (a sculpted Brute has a face)
+            if (!pac && !(PvSculpted(e) && MsHoldsAll(e.Type)))  // (a sculpted figure has its own face and weapon)
                 DrawEnemyDetails(e, pos, r, col, t);
             if (lungeWind > 0.45f)
                 DrawLungeGlint(e, pos, r, lungeWind);
