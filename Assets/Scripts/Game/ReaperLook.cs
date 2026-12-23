@@ -182,17 +182,21 @@ namespace Arena
             float h = 56f, w = 40f;
             var stone = new Rgba(0.28f, 0.24f, 0.37f);
             V2 top = pos + new V2(0f, -h);
-            Circle(top, w * 0.5f, stone, 18);
-            FillRect(pos.X - w * 0.5f, pos.Y - h, w, h, stone);
-            Arc(top, w * 0.5f, 2.5f, new Rgba(0.5f, 0.45f, 0.66f), 18, MathX.Pi, MathX.Pi);  // the lit rim
-            FillRect(pos.X - w * 0.5f - 4f, pos.Y - 6f, w + 8f, 6f, new Rgba(0.2f, 0.17f, 0.27f));  // the plinth
-            DrawReaperSigil(pos + new V2(-8f, -h * 0.45f), 6f, true, DuskCol.WithAlpha(0.7f), t);
-            DrawReaperSigil(pos + new V2(8f, -h * 0.45f), 6f, false, DawnCol.WithAlpha(0.7f), t);
-            V2 flame = top + new V2(0f, -w * 0.5f - 6f);
-            float fl = 0.8f + 0.2f * Mathf.Sin(t * 9f + pos.X);
-            Circle(flame, 11f, DualGold.WithAlpha(0.2f * fl), 12);
-            Tri3(flame + new V2(-6f, 4f), flame + new V2(6f, 4f), flame + new V2(Mathf.Sin(t * 7f + pos.Y) * 2f, -14f * fl), DualGold);
-            Circle(flame + new V2(0f, 1f), 3f, new Rgba(1f, 0.97f, 0.85f), 8);
+            bool fig = PvSculpted(e);  // (its figure: Views/Models/SculptedFixtures.cs)
+            V2 flame = fig ? pos : top + new V2(0f, -w * 0.5f - 6f);
+            if (!fig)
+            {
+                Circle(top, w * 0.5f, stone, 18);
+                FillRect(pos.X - w * 0.5f, pos.Y - h, w, h, stone);
+                Arc(top, w * 0.5f, 2.5f, new Rgba(0.5f, 0.45f, 0.66f), 18, MathX.Pi, MathX.Pi);  // the lit rim
+                FillRect(pos.X - w * 0.5f - 4f, pos.Y - 6f, w + 8f, 6f, new Rgba(0.2f, 0.17f, 0.27f));  // the plinth
+                DrawReaperSigil(pos + new V2(-8f, -h * 0.45f), 6f, true, DuskCol.WithAlpha(0.7f), t);
+                DrawReaperSigil(pos + new V2(8f, -h * 0.45f), 6f, false, DawnCol.WithAlpha(0.7f), t);
+                float fl = 0.8f + 0.2f * Mathf.Sin(t * 9f + pos.X);
+                Circle(flame, 11f, DualGold.WithAlpha(0.2f * fl), 12);
+                Tri3(flame + new V2(-6f, 4f), flame + new V2(6f, 4f), flame + new V2(Mathf.Sin(t * 7f + pos.Y) * 2f, -14f * fl), DualGold);
+                Circle(flame + new V2(0f, 1f), 3f, new Rgba(1f, 0.97f, 0.85f), 8);
+            }
             var R = game.Reapers;
             if (R == null || R.Turn != ReaperTurn.Lasers || R.Suck > 0f)
                 return;

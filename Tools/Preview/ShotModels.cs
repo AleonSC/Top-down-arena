@@ -2,7 +2,7 @@ using System; using System.Linq; using System.Collections.Generic; using UnityEn
 using Arena;
 
 partial class Shot {
-  /// MODELSHEET=<enemies|players|minions|zones|shots|cards>[:A,B,C]: those (or all of them) in a grid with no walls, for their 3D models
+  /// MODELSHEET=<enemies|players|minions|props|zones|shots|cards>[:A,B,C]: those (or all of them) in a grid with no walls, for their 3D models
   /// (Game/Views/Models/Relief.cs). MODELPAGE=<n> the n-th page of MODELPER (default 24); MODELGAP=<units> between them;
   /// MODELTURN=<rad> their facing (default toward you); MODELAGE=<0-1> how far through its life a zone is.
   /// shots: every bullet kind halfway through its flight; cards: a chest card of each LootKind, turning.
@@ -23,6 +23,7 @@ partial class Shot {
     var names = parts.Length > 1 ? parts[1].Split(',').ToList()
       : parts[0] == "players" ? Enum.GetNames(typeof(Kit)).SelectMany(k => new[] { k + "/Tank", k + "/Healer", k + "/Dps" }).ToList()
       : parts[0] == "shots" ? typeof(Defs).GetFields().Where(q => q.IsLiteral && q.FieldType == typeof(byte)).Select(q => q.Name).ToList()
+      : parts[0] == "props" ? "Crate,HeavyCrate,Barrel,Chest,OpenChest,Vector,Orb,BloodOrb,MedOrb,Vest,Turret,WallTurret".Split(',').ToList()
       : parts[0] == "cards" ? Enum.GetNames(typeof(LootKind)).Concat(Enum.GetNames(typeof(LootKind))).ToList() : (parts[0] == "enemies" ? Enum.GetNames(typeof(EnemyType)) : parts[0] == "minions" ? Enum.GetNames(typeof(MinionKind)) : Enum.GetNames(typeof(ZoneKind))).Where(n => n != "None" && n != "RoomTurret" && n != "Warden" && (parts[0] != "enemies" || !Defs.Get((EnemyType)Enum.Parse(typeof(EnemyType), n)).IsBoss) && n != "Decoy" && n != "Gatekeeper").ToList();
     int per = (int)num("MODELPER", 24), page = (int)num("MODELPAGE", 0);
     names = names.Skip(per * page).Take(per).ToList();
@@ -82,6 +83,15 @@ partial class Shot {
             else if (pose.StartsWith("t")) e.LarderT = float.Parse(pose.Substring(1), ic);
             else if (pose.StartsWith("v")) e.Variant = (EnemyVariant)byte.Parse(pose.Substring(1));
           }
+        } else if (parts[0] == "props") {  // (MODELSHEET=props[:Crate,OpenChest,Vector,MedOrb,WallTurret]; worn: MODELAGE=0.8)
+          string n = names[i]; PropKind pk;
+          if (Enum.TryParse(n.Replace("Open", ""), out pk)) {
+            var p = g.AddProp(pk, at); p.Age = 2f; p.Hp = p.MaxHp * (1f - num("MODELAGE", 0f));
+            if (n == "OpenChest") { p.Open = true; p.OpenT = 0.6f; }
+          }
+          else if (n == "Vector") g.Coins[9000 + i] = new Coin { Id = 9000 + i, Value = 5, Owner = me.Id, Pos = at, Disp = at };
+          else if (n.EndsWith("Turret")) { ((System.Collections.Generic.List<RoomTrap>)typeof(Game).GetField("devTraps", f2).GetValue(g)).Add(new RoomTrap { Kind = TrapKind.Turret, Pos = at, Face = n == "Turret" ? V2.Zero : new V2(0f, 1f) }); var dv = typeof(Game).GetField("devTrapVer", f2); dv.SetValue(g, (int)dv.GetValue(g) + 1); }
+          else g.Orbs[9000 + i] = new Orb { Id = 9000 + i, Owner = me.Id, Pos = at, Disp = at, Life = 9f, Blood = n == "BloodOrb", Med = n == "MedOrb", Vest = n == "Vest" };
         } else if (parts[0] == "minions") {
           var m = (Minion)sm.Invoke(g, new object[] { Enum.Parse(typeof(MinionKind), names[i]), me, at, 20f, false });
           m.Pos = m.Disp = at; m.T = 12f; if (m.Kind == MinionKind.Thrall) m.Pact = (byte)EnemyType.Grunt;

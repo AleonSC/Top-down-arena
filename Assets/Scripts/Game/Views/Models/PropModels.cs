@@ -28,6 +28,14 @@ namespace Arena
             mAlpha = Mathf.Clamp01(p.Age / 0.15f);
             mWhite = p.HitT > 0f ? 0.7f * p.HitT / 0.15f : 0f;
             mTintA = 0f;
+            if (MsPropModel(p, hw, hh, h, lift))  // (the 3D view: SculptedFixtures.cs)
+            {
+                mAlpha = 1f; mWhite = 0f;
+                pvMode = 3;
+                pvLift = (p.Kind == PropKind.Chest && p.Open ? 10f : h) + lift;
+                pvTopShift = new V2(0f, lift);
+                return true;
+            }
             M3Begin();
             m3Lift = lift;
             switch (p.Kind)
@@ -169,6 +177,12 @@ namespace Arena
             float bob = 2.5f * Mathf.Sin(t * 2.6f + id * 0.9f), z = r + 5f + bob, spin = t * 2.2f + id * 0.7f;
             Circle(at, r * 0.8f, new Rgba(0f, 0f, 0f, 0.3f), 12);  // its shadow
             mO = at; mDir = new V2(1f, 0f); mSide = new V2(0f, 1f); mU = 1f; mAlpha = 1f; mWhite = 0f; mTintA = 0f;
+            if (msOn && Pv3D)  // SculptedFixtures.cs
+            {
+                MsPickup(id, r, kind, z, spin, kind == 1 ? new Rgba(0.3f, 0.88f, 1f) : blood ? BloodOrbCol : OrbGreen, big);
+                PvModelEnd();
+                return true;
+            }
             M3Begin();
             Vector3 c = new Vector3(0f, 0f, z), ax = new Vector3(Mathf.Cos(spin), Mathf.Sin(spin), 0f), ay = new Vector3(-ax.y, ax.x, 0f);
             if (kind == 0)  // a gold disc on edge, turning about its upright axis

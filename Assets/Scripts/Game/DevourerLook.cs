@@ -143,6 +143,8 @@ namespace Arena
         /// A morsel: a lump of meat that bobs where it landed.
         void DrawMorsel(Enemy e, V2 pos, float r, float t)
         {
+            if (PvSculpted(e))
+                return;  // (its figure: Views/Models/SculptedFixtures.cs)
             Circle(pos + new V2(0f, 8f), r, new Rgba(0f, 0f, 0f, 0.3f), 14);
             Circle(pos + new V2(-r * 0.3f, -r * 0.3f), r * 0.4f, new Rgba(1f, 0.76f, 0.6f, 0.9f), 10);
             Arc(pos, r + 4f + 2f * Mathf.Sin(t * 5f + e.Id), 1.5f, new Rgba(1f, 0.69f, 0.44f, 0.5f), 16);

@@ -100,6 +100,8 @@ namespace Arena
                 }
                 bool jammed = e.Phase == 2;
                 float swing = jammed ? 0f : Mathf.Sin(Mathf.Clamp01(e.PhaseT / Game.DoorSwing) * MathX.Pi);
+                if (MsCellGate(e, w, f, DoorHalf, swing, jammed, t))  // (the 3D view: Views/Models/SculptedFixtures.cs)
+                    continue;
                 PvThingOnWall(w + f * 46f, f, 30f);  // (the 3D view: it stands on the wall, Views/Models/ReliefThings.cs)
                 DrawCellGate(e, w, f, s, DoorHalf, swing, jammed, t);
                 if (jammed)
