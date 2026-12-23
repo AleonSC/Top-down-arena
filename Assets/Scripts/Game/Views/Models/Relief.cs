@@ -11,6 +11,7 @@ namespace Arena
     ///   height   by its own width, less for each layer it stands on, so a head is a dome and a badge a stud
     ///   sides    lit from the camera's upper left, darker at the foot; a round shape gets a bevelled rim
     ///   flat     see-through shapes (glows, tints), thin rings and long lanes stay flat: on the floor when they reach past the body
+    ///   parts    of a weapon or a floor thing: sculpted as rods, balls, blades and slabs with a neon edge (Turned.cs)
     ///   outline  a fill drawn a little smaller over its dark outline is the same solid: its rim keeps the outline
     /// Who uses it: enemies and minions without a model of their own (PvStandEnemy, PvStandMinion), players' arms, heads and
     /// held weapons (PvReliefAt), things standing on the floor (Views/Models/ReliefThings.cs). Top-down is never touched.
