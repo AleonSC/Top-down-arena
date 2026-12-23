@@ -1,8 +1,8 @@
 # Detailed 3D models (design)
 
-Status: **steps 1 and 2 built, step 3 under way (Dec 23)**: the kit, the Neon finish (the owner's pick: "use neon for all, fix the
-speed first"), the speed, and 35 enemies. Next in step 3: the Reapers' cult, the larder, the Storm Herald's, the Singularity's,
-the Eclipse's, the Warden's and the basic ones. The 3D view only: Top-down and first person stay as they are.
+Status: **steps 1 to 3 built (Dec 23)**: the kit, the Neon finish (the owner's pick: "use neon for all, fix the speed
+first"), the speed, and every regular enemy (91). Next, step 4: the bosses. The 3D view only: Top-down and first person stay as
+they are.
 
 ## Goal
 
@@ -27,11 +27,12 @@ The 3D view's models more detailed and refined, and every enemy a real figure in
 1. The kit and one sample a body type: Grunt (trooper), Brute (hulk), Acolyte (robe), Fencer (duelist), Hornet (insect),
    Quarryman (worker), Shambler (zombie). **Built.**
 2. The owner's pick of finish: Neon; the speed. **Built.**
-3. The rest of the enemies, a faction at a time. **Built:** zombies (with the Grave Caller), the Hive Queen's, the Colossus's
-   quarry, the Duelist's court. **To do:** basic, the Reapers' cult (but the Acolyte), the Devourer's larder, the Storm Herald's,
-   the Singularity's, the Eclipse's, the Warden's (its officers and prisoners rebuilt with the kit).
+3. The rest of the enemies, a faction at a time: basic, zombies (with the Grave Caller), the Hive Queen's, the Colossus's quarry,
+   the Duelist's court, the Reapers' cult, the Devourer's larder, the Storm Herald's, the Singularity's, the Eclipse's, the
+   Warden's officers and prisoners with the Riot Captain. **Built.** Fixtures (Security Camera, Cell Door, traps, eggs, wells) go
+   with step 5.
 4. The bosses, posed for every move.
 5. Players, minions, turrets and props refined with the same kit.
 
 Preview: `SCULPT=<-1 off, 0-2 finish> MODELCLEAN=1 VIEW=3d NINJA=0 MODELSHEET=enemies:Grunt,Brute MODELTURN=0.5 ZOOM=6 CAMAT=640,360
-Tools/Preview/shot.sh x hud -50 9 1`; `MODELPOSE=walk` or `wind,p1` catches them walking or winding up.
+Tools/Preview/shot.sh x hud -50 9 1`; `MODELPOSE=walk` or `wind,p1` catches them walking or winding up (`v1`: a variant).

@@ -147,10 +147,11 @@ namespace Arena
             MsPart(V3(4f, 0f, 27f + b), -0.08f);                                  // the slab
             MsBox(0f, 0f, 0f, 6.4f, 21f, 18f, 3f, stone);
             MsBox(-1f, 0f, -16f, 8f, 22f, 3.6f, 1.6f, pale);
-            m3Bias = 1.4f;
+            bool front = MsFront();             // (from behind, the slab hides its dial)
+            m3Bias = front ? 1.4f : 0f;
             MsBlob(V3(6f, 0f, 1f), Vector3.right, Vector3.up, Vector3.forward, 1.6f, 14f, 14f, pale);  // the dial
             m3Bias = 3f;
-            for (int k = 0; k < 12; k++)                                          // its hours
+            for (int k = 0; k < 12 && front; k++)                                 // its hours
             {
                 float a = k * MathX.Tau / 12f;
                 Vector3 d = V3(0f, Mathf.Cos(a), Mathf.Sin(a));
@@ -158,8 +159,11 @@ namespace Arena
             }
             msGloss = 0.9f;
             float hand = -t * 0.4f + e.Id;
-            MsSpike(V3(8f, 0f, 1f), V3(8f, Mathf.Cos(hand) * 9f, 1f + Mathf.Sin(hand) * 9f), 1.2f, PenGold, 5);
-            MsSpike(V3(6f, 0f, 1f), V3(15f, 0f, 1f), 2.4f, PenGold, 6);             // the pin that casts the shadow
+            if (front)
+            {
+                MsSpike(V3(8f, 0f, 1f), V3(8f, Mathf.Cos(hand) * 9f, 1f + Mathf.Sin(hand) * 9f), 1.2f, PenGold, 5);
+                MsSpike(V3(6f, 0f, 1f), V3(15f, 0f, 1f), 2.4f, PenGold, 6);         // the pin that casts the shadow
+            }
             m3Bias = 0f;
             MsWhole();
             Vector3 lamp = V3(-23f, 0f, 48f + b);
@@ -214,11 +218,11 @@ namespace Arena
             MsLimb(hand - V3(0f, 0f, 6f), hand + V3(0f, 0f, 6f), 1.5f, 1.5f, MsLeather, 7);
             msGloss = 1f;
             const int n = 10;
-            Vector3 c = hand + V3(-8f, 0f, 0f);
+            Vector3 c = hand + V3(-6.6f, -4.6f, 0f);
             for (int k = 0; k <= n; k++)                                          // the crescent, its horns above and below the grip
             {
                 float a = Mathf.Lerp(-2.1f, 2.1f, k / (float)n), w = 6.4f * Mathf.Sin(Mathf.PI * k / n) + 0.1f;
-                Vector3 d = MsArcXZ(a, 1f);
+                Vector3 d = V3(Mathf.Cos(a) * 0.82f, Mathf.Cos(a) * 0.57f, Mathf.Sin(a));  // (turned out, so it shows from the front)
                 MsE(c + d * 17f, c + d * (17f - w));
             }
             MsSheet(PenMoon.Mix(Rgba.White, 0.35f + 0.65f * wind));

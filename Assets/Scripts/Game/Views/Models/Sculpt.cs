@@ -524,6 +524,13 @@ namespace Arena
                         MsFlat(c, ax, ay, az, ax * p + az * q, own, new Vector3(p * h.x, -h.y + b, q * (h.z - b)), new Vector3(p * (h.x - b), -h.y + b, q * h.z), new Vector3(p * (h.x - b), h.y - b, q * h.z), new Vector3(p * h.x, h.y - b, q * (h.z - b)));
                         MsFlat(c, ax, ay, az, ay * p + az * q, own, new Vector3(-h.x + b, p * h.y, q * (h.z - b)), new Vector3(-h.x + b, p * (h.y - b), q * h.z), new Vector3(h.x - b, p * (h.y - b), q * h.z), new Vector3(h.x - b, p * h.y, q * (h.z - b)));
                     }
+            if (b > 1.2f)
+                for (int k = 0; k < 8; k++)  // the eight corners between them
+                {
+                    float x = (k & 1) * 2 - 1, y = (k & 2) - 1, z = (k & 4) / 2 - 1;
+                    Vector3 last = new Vector3(x * (h.x - b), y * (h.y - b), z * h.z);
+                    MsFlat(c, ax, ay, az, ax * x + ay * y + az * z, own, new Vector3(x * h.x, y * (h.y - b), z * (h.z - b)), new Vector3(x * (h.x - b), y * h.y, z * (h.z - b)), last, last);
+                }
             M3Close(f0, MsAt(c));
         }
 

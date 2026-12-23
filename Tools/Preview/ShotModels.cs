@@ -6,7 +6,7 @@ partial class Shot {
   /// (Game/Views/Models/Relief.cs). MODELPAGE=<n> the n-th page of MODELPER (default 24); MODELGAP=<units> between them;
   /// MODELTURN=<rad> their facing (default toward you); MODELAGE=<0-1> how far through its life a zone is.
   /// shots: every bullet kind halfway through its flight; cards: a chest card of each LootKind, turning.
-  /// MODELPOSE=<walk,wind,p<phase>,l<Larder stage>,s<SeenT>>: the enemies caught walking (step by their place in the sheet), winding up, ...
+  /// MODELPOSE=<walk,wind,p<phase>,l<Larder stage>,t<its time left>,s<SeenT>,v<variant>>: the enemies caught walking (step by their place in the sheet), winding up, ...
   /// e.g. MODELSHEET=enemies VIEW=3d NINJA=0 ZOOM=1.6 CAMAT=640,360 shot.sh x hud -50 9 1 (the Devourer's open arena); bosses only when named
   static void ModelSheet(Player me) {
     string sculpt = Environment.GetEnvironmentVariable("SCULPT");  // SCULPT=<-1 off, 0 Facet, 1 Smooth, 2 Neon>: the enemies' figures (Views/Models/Sculpt.cs)
@@ -60,6 +60,8 @@ partial class Shot {
             else if (pose.StartsWith("p")) e.Phase = byte.Parse(pose.Substring(1));
             else if (pose.StartsWith("l")) e.LarderStage = byte.Parse(pose.Substring(1));
             else if (pose.StartsWith("s")) e.SeenT = float.Parse(pose.Substring(1), ic);
+            else if (pose.StartsWith("t")) e.LarderT = float.Parse(pose.Substring(1), ic);
+            else if (pose.StartsWith("v")) e.Variant = (EnemyVariant)byte.Parse(pose.Substring(1));
           }
         } else if (parts[0] == "minions") {
           var m = (Minion)sm.Invoke(g, new object[] { Enum.Parse(typeof(MinionKind), names[i]), me, at, 20f, false });
