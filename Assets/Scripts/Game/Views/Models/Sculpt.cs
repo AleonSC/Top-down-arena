@@ -69,8 +69,7 @@ namespace Arena
         readonly Dictionary<int, MsKept> msKept = new Dictionary<int, MsKept>();
         readonly Stack<MsKept> msFree = new Stack<MsKept>();
         readonly List<int> msGone = new List<int>();
-        int msSwept, msBuildFrame = -1, msBuilds;
-        const int MsBuildMost = 12;  // a frame's most small figures built again
+        int msSwept, msBuildFrame = -1, msBuilds, msDrawn, msCrowd;  // (this frame's builds and figures; the last frame's figures)
 
         /// Whether the figure `id`, placed by MsBegin, can be drawn as it was last built (and is). Else build it, then MsEnd.
         bool MsAgain(int id, float face, int phase)
@@ -87,18 +86,22 @@ namespace Arena
                 {
                     msFree.Push(msKept[g]);
                     msKept.Remove(g);
+                    msSteps.Remove(g);
                 }
             }
             if (!msKept.TryGetValue(id, out var k))
                 return false;
-            int every = msSeg < 0.5f ? 4 : msSeg < 0.7f ? 3 : msSeg < 1f ? 2 : 1;
             if (now != msBuildFrame)
             {
                 msBuildFrame = now;
-                msBuilds = 0;
+                msCrowd = msDrawn;
+                msDrawn = msBuilds = 0;
             }
-            if (msBuilds >= MsBuildMost && msSeg < 1f)
-                every = 12;  // (a crowd: enough built this frame)
+            msDrawn++;
+            // a small one every 2 to 6 frames, the more of them the fewer; no more than its share of them in one frame
+            int every = msSeg < 1f ? Mathf.Clamp(Mathf.CeilToInt(msCrowd / 8f), 2, 6) : 1;
+            if (every > 1 && msBuilds > msCrowd / every + 1)
+                every *= 2;
             bool same = now != k.Frame && now - k.Frame < every && now - k.Seen <= 1 && k.Phase == phase && Mathf.Abs(k.White - mWhite) < 0.12f
                 && Mathf.Abs(k.Alpha - mAlpha) < 0.05f && Mathf.Cos(k.Face - face) > 0.993f;
             k.Seen = now;
@@ -254,7 +257,7 @@ namespace Arena
         {
             M3Open(out int f0);
             Color own = MsBase(col);
-            bool facet = flat || msFinish == 0;
+            bool facet = flat || msFlat || msFinish == 0;
             if (!facet)
                 for (int i = 0; i < rings * n; i++)
                     msC[i] = lit ? MsShade(own, msN[i]) : own;
@@ -300,6 +303,7 @@ namespace Arena
             M3Close(f0, MsAt(mid));
         }
 
+        bool msFlat;  // (true: what's built next in flat faces, hewn)
         readonly bool[] msOn4 = new bool[MsCap];  // the faces turned to the camera, by their first corner
 
         void MsPut(int a, int b, int c, int d = -1)
