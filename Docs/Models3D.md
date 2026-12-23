@@ -1,8 +1,8 @@
 # Detailed 3D models (design)
 
-Status: **steps 1 to 3 built (Dec 23)**: the kit, the Neon finish (the owner's pick: "use neon for all, fix the speed
-first"), the speed, and every regular enemy (91). Next, step 4: the bosses. The 3D view only: Top-down and first person stay as
-they are.
+Status: **steps 1 to 4 built (Dec 23)**: the kit, the Neon finish (the owner's pick: "use neon for all, fix the speed
+first"), the speed, every regular enemy (91) and every boss. Next, step 5: players, minions, turrets and props. The 3D view
+only: Top-down and first person stay as they are.
 
 ## Goal
 
@@ -31,8 +31,10 @@ The 3D view's models more detailed and refined, and every enemy a real figure in
    the Duelist's court, the Reapers' cult, the Devourer's larder, the Storm Herald's, the Singularity's, the Eclipse's, the
    Warden's officers and prisoners with the Riot Captain. **Built.** Fixtures (Security Camera, Cell Door, traps, eggs, wells) go
    with step 5.
-4. The bosses, posed for every move.
+4. The bosses, posed for every move and phase: SculptedBeasts.cs (Colossus, Hive Queen, Devourer), SculptedRulers.cs (Warden, Storm
+   Herald, Twin Reapers, Dual Reaper), SculptedOmens.cs (Lich, Duelist, Singularity, Eclipse, Gatekeeper); with them the Decoy,
+   the Phylactery, the Singularity's shards and its Gravity and Cage Wells. **Built.**
 5. Players, minions, turrets and props refined with the same kit.
 
 Preview: `SCULPT=<-1 off, 0-2 finish> MODELCLEAN=1 VIEW=3d NINJA=0 MODELSHEET=enemies:Grunt,Brute MODELTURN=0.5 ZOOM=6 CAMAT=640,360
-Tools/Preview/shot.sh x hud -50 9 1`; `MODELPOSE=walk` or `wind,p1` catches them walking or winding up (`v1`: a variant).
+Tools/Preview/shot.sh x hud -50 9 1`; `MODELPOSE=walk` or `wind,p1` catches them walking or winding up (`v1`: a variant); `enemies:Lich~Stage=Undeath,Warden~Turn=Fan~TurnT=0.7` sets fields of a boss's own state.

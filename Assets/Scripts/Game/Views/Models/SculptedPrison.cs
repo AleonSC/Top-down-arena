@@ -78,7 +78,7 @@ namespace Arena
 
         void MsGuard(Enemy e, Rgba col, float t)
         {
-            float ba = GuardBatonAngle(e, t, out float wind, out float swing) - e.Facing, ready = GuardReady(e);
+            float ba = e.Facing - GuardBatonAngle(e, t, out float wind, out float swing), ready = GuardReady(e);
             bool sarge = e.Variant == EnemyVariant.Sergeant, idle = e.LarderStage == Game.LarderIdle;
             float b = MsOfficer(e, GuardShirt.Mix(col, 0.12f), GuardBadge), reach = 1.05f * MsUnits, h = 25f + b + (swing >= 0f ? 0f : wind * 10f);
             Vector3 hand = V3(Mathf.Cos(ba) * reach, Mathf.Sin(ba) * reach, h);
@@ -107,7 +107,7 @@ namespace Arena
                     }
                 m3Bias = 0f;
             }
-            MsPeakedCap(GuardCap, sarge ? GuardBadge : MsBoot, GuardBadge, b, GuardBodyTwist(e, wind, swing) * 0.35f);
+            MsPeakedCap(GuardCap, sarge ? GuardBadge : MsBoot, GuardBadge, b, GuardBodyTwist(e, wind, swing) * -0.35f);
         }
 
         /// The Riot Shield: riot armour and a visored helmet behind a wide slab of steel with a window; driven out in the bash, held low
