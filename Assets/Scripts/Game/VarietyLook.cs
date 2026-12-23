@@ -26,14 +26,23 @@ namespace Arena
             }
         }
 
+        static bool WindGlows(Enemy e) => e.Winding && !Game.IsSecurity(e.Type) && Game.SharesWith(e.Type) != EnemyType.GasGrenadier;
+
+        /// A wind-up's ring, closing in on it.
+        void DrawWindRing(Enemy e, V2 pos, float r, float k) =>
+            Arc(pos, r + 5f + 5f * (1f - k), 2.5f, e.Def.Color.Mix(Rgba.White, 0.6f).WithAlpha(0.9f), 22);
+        static float WindPulse(float t) => 0.5f + 0.5f * Mathf.Sin(t * 30f);
+
         /// Over an enemy's body: the wind-up glow, a bubble, a Core Carrier's halo, and trait markers.
         void DrawVarietyOnEnemy(Enemy e, V2 pos, float r, float t)
         {
-            if (e.Winding && !Game.IsSecurity(e.Type) && Game.SharesWith(e.Type) != EnemyType.GasGrenadier)  // about to fire: a white-hot core and a ring closing in on it (Readability.cs; the Security Guard shows its red lane instead)
+            if (WindGlows(e))  // about to fire: a white-hot core and a ring closing in on it (Readability.cs; the Security Guard shows its red lane instead)
             {
-                float k = 0.5f + 0.5f * Mathf.Sin(t * 30f);
-                Circle(pos, r * 0.55f, new Rgba(1f, 1f, 1f, 0.55f + 0.3f * k), 14);
-                Arc(pos, r + 5f + 5f * (1f - k), 2.5f, e.Def.Color.Mix(Rgba.White, 0.6f).WithAlpha(0.9f), 22);
+                if (!PvSculpted(e))  // (the 3D view's figures go white-hot all over, the ring at their feet: DrawWindRing from SculptedEnemies.cs)
+                {
+                    Circle(pos, r * 0.55f, new Rgba(1f, 1f, 1f, 0.55f + 0.3f * WindPulse(t)), 14);
+                    DrawWindRing(e, pos, r, WindPulse(t));
+                }
             }
             if (e.BubbleFrac > 0f)
                 DrawBubble(e, pos, r, t);  // twelve cells (BubbleLook.cs)
@@ -41,6 +50,9 @@ namespace Arena
                 NoBubble(e);
             if (Game.HasTrait(e, EliteTrait.CoreCarrier))  // a Core Carrier: a pulsing gold halo with a few sparks (Docs/Variants.md)
             {
+                float keepLift = pvLift;
+                if (PvSculpted(e))
+                    pvLift = 0.5f;
                 Circle(pos, r + 11f + 2.5f * Mathf.Sin(t * 6f + e.Id), new Rgba(1f, 0.82f, 0.25f, 0.3f), 20);
                 Arc(pos, r + 7f, 2.5f, new Rgba(1f, 0.9f, 0.4f, 0.95f), 24);
                 for (int k = 0; k < 3; k++)
@@ -48,6 +60,7 @@ namespace Arena
                     float f = MathX.Fmod(t * 0.9f + k / 3f + e.Id * 0.13f, 1f);
                     Circle(pos + V2.FromAngle(MathX.Tau * k / 3f + t) * (r + 4f) + new V2(0f, -f * 14f), 1.6f * (1f - f) + 0.5f, new Rgba(1f, 0.9f, 0.4f, 0.9f * (1f - f)), 6);
                 }
+                pvLift = keepLift;
             }
             if (e.Traits == 0)
                 return;

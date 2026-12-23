@@ -6,6 +6,7 @@ partial class Shot {
   /// (Game/Views/Models/Relief.cs). MODELPAGE=<n> the n-th page of MODELPER (default 24); MODELGAP=<units> between them;
   /// MODELTURN=<rad> their facing (default toward you); MODELAGE=<0-1> how far through its life a zone is.
   /// shots: every bullet kind halfway through its flight; cards: a chest card of each LootKind, turning.
+  /// MODELPOSE=<walk,wind,p<phase>,l<Larder stage>,s<SeenT>>: the enemies caught walking (step by their place in the sheet), winding up, ...
   /// e.g. MODELSHEET=enemies VIEW=3d NINJA=0 ZOOM=1.6 CAMAT=640,360 shot.sh x hud -50 9 1 (the Devourer's open arena); bosses only when named
   static void ModelSheet(Player me) {
     string sculpt = Environment.GetEnvironmentVariable("SCULPT");  // SCULPT=<-1 off, 0 Facet, 1 Smooth, 2 Neon>: the enemies' figures (Views/Models/Sculpt.cs)
@@ -48,6 +49,18 @@ partial class Shot {
         } else if (parts[0] == "enemies") {
           var e = (Enemy)sp.Invoke(g, new object[] { Enum.Parse(typeof(EnemyType), names[i]), at, 0f, 0, false });
           e.SpawnT = 0f; e.Spawning = false; e.Disp = e.Pos = at; e.Facing = face;
+          foreach (var pose in (Environment.GetEnvironmentVariable("MODELPOSE") ?? "").Split(',')) {
+            if (pose == "wind") e.Winding = true;
+            else if (pose == "walk") {
+              var step = Activator.CreateInstance(typeof(ArenaApp).GetNestedType("MsStep", System.Reflection.BindingFlags.NonPublic));
+              Action<string, object> set = (n, v) => step.GetType().GetField(n).SetValue(step, v);
+              set("Last", at); set("Speed", 200f); set("Way", 6f + 21f * (i % 2)); set("Dir", V2.FromAngle(face));
+              ((System.Collections.IDictionary)typeof(ArenaApp).GetField("msSteps", f2).GetValue(app))[e.Id] = step;
+            }
+            else if (pose.StartsWith("p")) e.Phase = byte.Parse(pose.Substring(1));
+            else if (pose.StartsWith("l")) e.LarderStage = byte.Parse(pose.Substring(1));
+            else if (pose.StartsWith("s")) e.SeenT = float.Parse(pose.Substring(1), ic);
+          }
         } else if (parts[0] == "minions") {
           var m = (Minion)sm.Invoke(g, new object[] { Enum.Parse(typeof(MinionKind), names[i]), me, at, 20f, false });
           m.Pos = m.Disp = at; m.T = 12f; if (m.Kind == MinionKind.Thrall) m.Pact = (byte)EnemyType.Grunt;

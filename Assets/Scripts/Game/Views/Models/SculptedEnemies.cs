@@ -1,11 +1,12 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Arena
 {
-    /// Enemies as sculpted figures in the 3D view (Docs/Models3D.md), built with the kit in Sculpt.cs: one for each body type so
-    /// far, the samples for the owner's pick: the Grunt (trooper), Brute (hulk), Acolyte (robe), Fencer (duelist), Hornet
-    /// (insect), Quarryman (worker) and Shambler (zombie). Each walks, winds up and strikes from the same state as its
-    /// top-down look, and its weapon reaches exactly as far. Top-down and first person are never touched.
+    /// Enemies as sculpted figures in the 3D view (Docs/Models3D.md), built with the kit in Sculpt.cs: the table of them, how one is
+    /// placed and drawn, and the parts they share (legs, robes, hoods). The figures: here the Grunt, Brute and Acolyte; the
+    /// factions in SculptedCourt.cs, SculptedHive.cs, SculptedZombies.cs and SculptedQuarry.cs. Each walks, winds up and strikes
+    /// from the same state as its top-down look, and its weapon reaches exactly as far. Top-down and first person are never touched.
     /// In units of r / MsUnits: x along its facing, y to its right, z up; a person stands about 50 tall.
     public partial class ArenaApp
     {
@@ -14,63 +15,142 @@ namespace Arena
 
         static Vector3 V3(float x, float y, float z) => new Vector3(x, y, z);
 
-        /// Whether `e` has a sculpted figure in this view.
-        bool PvSculpted(Enemy e)
+        sealed class MsLook
         {
-            if (!msOn || !Pv3D)
-                return false;
-            switch (e.Type)
-            {
-                case EnemyType.Grunt: case EnemyType.Brute: case EnemyType.Acolyte: case EnemyType.Fencer:
-                case EnemyType.Hornet: case EnemyType.Quarryman: case EnemyType.Shambler:
-                    return true;
-            }
-            return false;
+            public System.Action<Enemy, Rgba, float> Draw;           // (its colour, the time)
+            public System.Action<Enemy, V2, float, float> Tells;     // what its top-down look shows round it as a warning, flat on the floor
+            public float Top;                                        // how tall it stands: what's drawn next lies up there
         }
+        MsLook[] msLooks;  // (by id)
+
+        void MsAdd(System.Action<Enemy, Rgba, float> draw, float top, System.Action<Enemy, V2, float, float> tells, params EnemyType[] types)
+        {
+            foreach (var type in types)
+                msLooks[(int)type] = new MsLook { Draw = draw, Top = top, Tells = tells };
+        }
+
+        MsLook MsLookOf(EnemyType type)
+        {
+            if (msLooks == null)
+            {
+                msLooks = new MsLook[Defs.Enemies.Length];
+                MsAdd(MsGrunt, 52f, null, EnemyType.Grunt);
+                MsAdd(MsBrute, 46f, null, EnemyType.Brute);
+                MsAdd(MsAcolyte, 52f, null, EnemyType.Acolyte);
+                MsAdd(MsCourt, 52f, MsCourtTells, EnemyType.Fencer, EnemyType.BladeDancer, EnemyType.Parrier, EnemyType.Second, EnemyType.Marshal, EnemyType.Gallant, EnemyType.Harlequin, EnemyType.Mummer, EnemyType.MummerCopy);
+                MsAdd(MsInsect, 40f, null, EnemyType.Worker, EnemyType.Soldier, EnemyType.CombShield, EnemyType.HoneyLobber, EnemyType.Needler, EnemyType.Bumble, EnemyType.Hornet);
+                MsAdd(MsInsect, 28f, null, EnemyType.Stinger);
+                MsAdd(MsShambler, 46f, null, EnemyType.Shambler);
+                MsAdd(MsRunner, 44f, null, EnemyType.Runner);
+                MsAdd(MsCrawler, 24f, null, EnemyType.Crawler);
+                MsAdd(MsBloater, 44f, null, EnemyType.Bloater);
+                MsAdd(MsSpitter, 46f, null, EnemyType.Spitter);
+                MsAdd(MsShrieker, 52f, null, EnemyType.Shrieker);
+                MsAdd(MsMender, 50f, null, EnemyType.Mender);
+                MsAdd(MsGraveCaller, 54f, null, EnemyType.GraveCaller);
+                MsAdd(MsRubble, 36f, null, EnemyType.Rubble);
+                MsAdd(MsQuarryman, 52f, MsQuarryTells, EnemyType.Quarryman);
+                MsAdd(MsSlabBearer, 52f, null, EnemyType.SlabBearer);
+                MsAdd(MsDriller, 52f, null, EnemyType.Driller);
+                MsAdd(MsStomper, 50f, null, EnemyType.Stomper);
+                MsAdd(MsRockHurler, 50f, null, EnemyType.RockHurler);
+                MsAdd(MsGeomancer, 52f, MsQuarryTells, EnemyType.Geomancer);
+                MsAdd(MsCinderPriest, 52f, null, EnemyType.CinderPriest);
+            }
+            return msLooks[(int)type];
+        }
+
+        /// Whether `e` has a sculpted figure in this view.
+        bool PvSculpted(Enemy e) => msOn && Pv3D && MsLookOf(e.Type) != null;
 
         /// The figure in place of the enemy's drawing; false: none for it. What's drawn next lies on its head.
         bool PvSculptModel(Enemy e, V2 pos, float r, Rgba col, float t)
         {
-            if (!PvSculpted(e) || !PvModelBegin(pos))
+            if (!PvSculpted(e))
                 return false;
-            Rgba edge = (Game.IsReaperCult(e.Type) ? CultTint(e) : e.Def.Color).Mix(Rgba.White, 0.15f).WithAlpha(1f);
+            var look = MsLookOf(e.Type);
+            if (look.Tells != null || WindGlows(e))  // (first, flat on the floor: under it)
+            {
+                int keepMode = pvMode;
+                float keepLift = pvLift;
+                bool keepLid = pvEnemyLid;
+                pvMode = 3; pvLift = 0.5f; pvEnemyLid = true;  // (its own: not a prop that hides those behind it)
+                if (look.Tells != null)
+                    look.Tells(e, pos, r, t);
+                if (WindGlows(e))
+                    DrawWindRing(e, pos, r, WindPulse(t));
+                pvMode = keepMode; pvLift = keepLift; pvEnemyLid = keepLid;
+            }
+            if (!PvModelBegin(pos))
+                return false;
+            Rgba edge = (Game.IsReaperCult(e.Type) ? CultTint(e) : QuarryKin.Is(e.Type) ? MsAmber : e.Def.Color).Mix(Rgba.White, 0.15f).WithAlpha(1f);  // (the Quarry's own colours are dust)
             float wide = r * 5f;
             if (PvOffScreen(pos.X - wide, pos.Y - wide, 0f, pos.X + wide, pos.Y + wide, r * 3f))
             {
                 PvModelEnd();
                 return true;
             }
+            MsStepOn(e, r / MsUnits);
             MsBegin(pos, e.Facing, r / MsUnits, edge);
-            mWhite = e.Flash > 0f || JuiceFlash(e) ? 0.7f * HitFlashMix(e) : 0f;
+            mWhite = e.Flash > 0f || JuiceFlash(e) ? 0.7f * HitFlashMix(e) : e.Winding ? 0.12f + 0.12f * Mathf.Sin(t * 30f) : 0f;
             mAlpha = col.A;  // (spawning: a ghost of itself)
             col = col.WithAlpha(1f);
-            float top = e.Type == EnemyType.Hornet ? 40f : e.Type == EnemyType.Brute || e.Type == EnemyType.Shambler ? 46f : 52f;
             if (!MsAgain(e.Id, e.Facing, e.Phase))
             {
-                switch (e.Type)
-                {
-                    case EnemyType.Grunt: MsGrunt(e, col, t); break;
-                    case EnemyType.Brute: MsBrute(e, col, t); break;
-                    case EnemyType.Acolyte: MsAcolyte(e, col, t); break;
-                    case EnemyType.Fencer: MsFencer(e, col, t); break;
-                    case EnemyType.Hornet: MsHornet(e, col, t); break;
-                    case EnemyType.Quarryman: MsQuarryman(e, col, t); break;
-                    case EnemyType.Shambler: MsShambler(e, col, t); break;
-                }
+                look.Draw(e, col, t);
                 MsEnd(e.Id, e.Facing, e.Phase);
             }
             PvModelEnd();
             pvMode = 3;
-            pvLift = top * mU;
+            pvLift = look.Top * mU;
             pvTopShift = V2.Zero;
             pvEnemyLid = true;
             return true;
         }
 
+        // How each figure walks: its steps go by the ground it covers, so its feet don't slide.
+        sealed class MsStep
+        {
+            public V2 Last, Dir = new V2(1f, 0f);
+            public float Speed, Way;  // (Way: ground covered, in its units)
+            public int Frame;
+        }
+        readonly Dictionary<int, MsStep> msSteps = new Dictionary<int, MsStep>();
+
+        /// Once a frame, before it's drawn: what it covered since the last.
+        void MsStepOn(Enemy e, float unit)
+        {
+            if (!msSteps.TryGetValue(e.Id, out var s))
+                msSteps[e.Id] = s = new MsStep { Last = e.Disp, Frame = -1 };
+            if (s.Frame == Time.frameCount)
+                return;
+            s.Frame = Time.frameCount;
+            V2 d = e.Disp - s.Last;
+            s.Last = e.Disp;
+            float dt = Time.deltaTime, len = d.Length;
+            if (dt <= 0f || len > 80f)  // (paused; or it blinked, or wrapped round the edge)
+                return;
+            s.Speed = Mathf.Lerp(s.Speed, len / dt, 1f - Mathf.Exp(-dt * 12f));
+            s.Way += len / unit;
+            if (len > 0.05f)
+                s.Dir = V2.Lerp(s.Dir, d / len, 1f - Mathf.Exp(-dt * 14f));
+        }
+
+        /// Its step now: `swing` -1 to 1 (which leg is ahead), how much of a walk it is (0 standing), and which way in its own frame.
+        void MsWalk(Enemy e, out float swing, out float amt, out V2 mv)
+        {
+            swing = 0f; amt = 0f; mv = new V2(1f, 0f);
+            if (!msSteps.TryGetValue(e.Id, out var s) || s.Speed < 6f)
+                return;
+            amt = Mathf.Clamp01(s.Speed / 60f);
+            swing = Mathf.Sin(s.Way * MathX.Tau / 42f);
+            mv = new V2(s.Dir.X * mDir.X + s.Dir.Y * mDir.Y, s.Dir.X * mSide.X + s.Dir.Y * mSide.Y);
+        }
+
         /// Two legs walking, knees bending forward: hips `gap` apart at height `hip`; how far the body bobs with the step.
         float MsLegs(Enemy e, float hip, float gap, float thick, Rgba thigh, Rgba shin, Rgba boot, float stride = 9f)
         {
-            M3Walk(e.Id, out float swing, out float amt, out V2 mv);
+            MsWalk(e, out float swing, out float amt, out V2 mv);
             for (int s = -1; s <= 1; s += 2)
             {
                 float k = swing * s * stride * amt, up = Mathf.Max(0f, -swing * s) * 0f + Mathf.Max(0f, Mathf.Cos(swing * 1.57f)) * (s * swing > 0f ? 3f : 0f) * amt;
@@ -81,6 +161,7 @@ namespace Arena
             return Mathf.Abs(swing) * amt * 1.3f;
         }
 
+        static readonly Rgba MsAmber = new Rgba(1f, 0.6f, 0.27f);
         static readonly Rgba MsSuit = new Rgba(0.17f, 0.18f, 0.24f), MsBoot = new Rgba(0.12f, 0.12f, 0.15f), MsSteel = new Rgba(0.62f, 0.66f, 0.74f),
             MsGun = new Rgba(0.2f, 0.22f, 0.28f), MsLeather = new Rgba(0.34f, 0.22f, 0.14f);
 
@@ -143,7 +224,7 @@ namespace Arena
         /// The Brute: a hulk leaning on its fists, horned, spines down its back, its eyes and veins hotter as its rage grows.
         void MsBrute(Enemy e, Rgba col, float t)
         {
-            M3Walk(e.Id, out float swing, out float amt, out V2 mv);
+            MsWalk(e, out float swing, out float amt, out V2 mv);
             float rage = Game.BruteRage(e), breath = Mathf.Sin(t * (2.2f + 3f * rage) + e.Id) * 0.6f;
             Rgba hide = col, belly = col.Mix(new Rgba(1f, 0.86f, 0.72f), 0.35f), dark = col.Mix(new Rgba(0.16f, 0.07f, 0.07f), 0.6f),
                 bone = new Rgba(0.93f, 0.86f, 0.72f), hot = new Rgba(1f, 0.75f, 0.25f).Mix(new Rgba(1f, 0.3f, 0.12f), rage);
@@ -192,22 +273,8 @@ namespace Arena
         /// The Acolyte: a cultist in a long robe, a deep hood with two lights in it, a sickle on a haft swung across its cone.
         void MsAcolyte(Enemy e, Rgba col, float t)
         {
-            M3Walk(e.Id, out float swing, out float amt, out V2 mv);
             Rgba robe = col.Mix(MsBoot, 0.38f), deep = col.Mix(MsBoot, 0.72f), trim = col.Mix(Rgba.White, 0.3f), bone = CultBone;
-            float b = Mathf.Abs(swing) * amt, sway = swing * amt * 1.6f, back = -amt * 3f;
-            msGloss = 0.08f;
-            MsO(back - 1f + mv.X * sway, 0.5f, 13f, 13.5f); MsO(back * 0.7f, 6f, 11f, 11.5f); MsO(0f, 14f + b, 8.6f, 9.6f); MsO(0f, 20f + b, 7f, 8f);
-            MsO(0.5f, 28f + b, 7.6f, 10.8f); MsO(0f, 33f + b, 5.4f, 7.6f); MsO(0f, 35f + b, 3f, 4f);
-            MsLathe(robe, 20, 0, 0.09f, t * 0.3f * amt);
-            MsO(back - 1f + mv.X * sway, 0.2f, 13.4f, 13.9f); MsO(back - 0.7f + mv.X * sway, 2.4f, 12.8f, 13.2f);
-            m3Bias = 1f; MsLathe(trim, 20, 0, 0.09f, t * 0.3f * amt); m3Bias = 0f;  // the hem
-            MsO(0f, 19f + b, 7.7f, 8.8f); MsO(0f, 21.5f + b, 7.7f, 8.8f);
-            m3Bias = 1f; MsLathe(MsLeather); m3Bias = 0f;                    // the rope belt
-            MsLimb(V3(7.4f, -3f, 19f + b), V3(8.6f, -3.6f, 9f + b), 1f, 0.8f, MsLeather);
-            MsBox(6.6f, 0f, 27f + b, 1.6f, 2.6f, 6.5f, 0.6f, deep);          // the stole
-            // the shoulder cape
-            MsO(0f, 27.5f + b, 9.6f, 14f); MsO(0f, 32.5f + b, 7.6f, 11f); MsO(0.5f, 36f + b, 4.4f, 5.4f);
-            m3Bias = 0.6f; MsLathe(deep, 18, 0, 0.05f); m3Bias = 0f;
+            float b = MsRobe(e, robe, deep, trim, t);
             // the sickle: its haft out along the swing, the blade's tip on the cone's rim
             float rel = SwordRel(e), reach = Game.SwordReachOf(e.Type) / mU, inner = Game.SwordInnerOf(e.Type) / mU, hz = 24f + b;
             Vector3 d = V3(Mathf.Cos(rel), Mathf.Sin(rel), 0f), q = V3(-Mathf.Sin(rel), Mathf.Cos(rel), 0f), hand = d * Mathf.Min(inner, 17f) + V3(0f, 0f, hz);
@@ -228,257 +295,66 @@ namespace Arena
                 MsE(cc + o * (br + w * 0.3f), cc + o * (br - w * 0.7f) + V3(0f, 0f, 1.6f));
             }
             MsSheet(bone.Mix(Rgba.White, 0.3f));
-            // the hood and what's in it
+            MsHood(robe, trim, new Rgba(1f, 0.95f, 0.8f), b);
+        }
+
+        /// A long robe to the floor, swaying as it walks, its hem in `trim`, a rope belt, a stole and a shoulder cape in `deep`; how far the
+        /// body bobs with the step.
+        float MsRobe(Enemy e, Rgba robe, Rgba deep, Rgba trim, float t)
+        {
+            MsWalk(e, out float swing, out float amt, out V2 mv);
+            float b = Mathf.Abs(swing) * amt, sway = swing * amt * 1.6f, back = -amt * 3f;
+            msGloss = 0.08f;
+            MsO(back - 1f + mv.X * sway, 0.5f, 13f, 13.5f); MsO(back * 0.7f, 6f, 11f, 11.5f); MsO(0f, 14f + b, 8.6f, 9.6f); MsO(0f, 20f + b, 7f, 8f);
+            MsO(0.5f, 28f + b, 7.6f, 10.8f); MsO(0f, 33f + b, 5.4f, 7.6f); MsO(0f, 35f + b, 3f, 4f);
+            MsLathe(robe, 20, 0, 0.09f, t * 0.3f * amt);
+            MsO(back - 1f + mv.X * sway, 0.2f, 13.4f, 13.9f); MsO(back - 0.7f + mv.X * sway, 2.4f, 12.8f, 13.2f);
+            m3Bias = 1f; MsLathe(trim, 20, 0, 0.09f, t * 0.3f * amt); m3Bias = 0f;  // the hem
+            MsO(0f, 19f + b, 7.7f, 8.8f); MsO(0f, 21.5f + b, 7.7f, 8.8f);
+            m3Bias = 1f; MsLathe(MsLeather); m3Bias = 0f;                    // the rope belt
+            MsLimb(V3(7.4f, -3f, 19f + b), V3(8.6f, -3.6f, 9f + b), 1f, 0.8f, MsLeather);
+            MsBox(6.6f, 0f, 27f + b, 1.6f, 2.6f, 6.5f, 0.6f, deep);          // the stole
+            MsO(0f, 27.5f + b, 9.6f, 14f); MsO(0f, 32.5f + b, 7.6f, 11f); MsO(0.5f, 36f + b, 4.4f, 5.4f);
+            m3Bias = 0.6f; MsLathe(deep, 18, 0, 0.05f); m3Bias = 0f;         // the cape
+            return b;
+        }
+
+        /// A robe's wide sleeves down to both hands.
+        void MsSleeves(Vector3 right, Vector3 left, Rgba robe, Rgba hands, float b)
+        {
+            msGloss = 0.08f;
+            for (int s = -1; s <= 1; s += 2)
+            {
+                Vector3 h = s > 0 ? right : left;
+                MsArm(V3(0f, s * 10f, 30f + b), h, V3(-0.3f, s * 0.8f, -0.6f), 24f, 3.6f, 4.2f, 5f, robe, robe);
+                MsBlob(h.x, h.y, h.z, 2.6f, 2.6f, 2.6f, hands);
+            }
+        }
+
+        /// A deep hood, its peak fallen back, two lights in the dark of it.
+        void MsHood(Rgba robe, Rgba trim, Rgba eyes, float b)
+        {
             msGloss = 0.08f;
             MsPart(V3(1f, 0f, 41f + b), 0.12f);
             MsBlob(0f, 0f, 0f, 7.6f, 7f, 8f, robe);
-            MsSpike(V3(-3f, 0f, 4f), V3(-13f, 0f, 6.5f), 5.6f, robe, 10);     // its peak, fallen back
+            MsSpike(V3(-3f, 0f, 4f), V3(-13f, 0f, 6.5f), 5.6f, robe, 10);
             m3Bias = 1f;
-            MsBlob(4.4f, 0f, -0.6f, 4f, 5.2f, 6f, trim);                      // the hood's lip
+            MsBlob(4.4f, 0f, -0.6f, 4f, 5.2f, 6f, trim);                      // its lip
             m3Bias = 2f;
             MsBlob(6f, 0f, -0.8f, 3.2f, 4.2f, 5f, new Rgba(0.05f, 0.03f, 0.07f));
             m3Bias = 3f;
             for (int s = -1; s <= 1; s += 2)
-                MsGlow(8.9f, s * 1.9f, 0.4f, 0.8f, 1.3f, 0.9f, new Rgba(1f, 0.95f, 0.8f));
+                MsGlow(8.9f, s * 1.9f, 0.4f, 0.8f, 1.3f, 0.9f, eyes);
             m3Bias = 0f;
             MsWhole();
         }
 
-        /// The Fencer: a masked duelist in a dark tailcoat piped in pale blue, a plumed hat, a half cape, the foil drawn back
-        /// to wind up and thrust straight down the line as it leaps.
-        void MsFencer(Enemy e, Rgba col, float t)
+        /// A lit line on a surface, from a to b.
+        void MsVein(Vector3 a, Vector3 b, float w, Rgba col)
         {
-            M3Walk(e.Id, out float swing, out float amt, out V2 mv);
-            Rgba coat = new Rgba(0.17f, 0.19f, 0.3f), hose = new Rgba(0.78f, 0.8f, 0.9f), pipe = col;
-            bool wind = e.Phase == 1, leap = e.Phase == 2;
-            float b = MsLegs(e, 19f, 4.6f, 2.5f, hose, hose, MsBoot, 10f), lean = leap ? 0.5f : wind ? -0.2f : 0.05f;
-            msGloss = 0.12f;
-            for (int s = -1; s <= 1; s += 2)                                  // the coat's tails
-            {
-                float fl = Mathf.Sin(t * 5f + s) * (0.6f + amt) + amt * 5f + (leap ? 6f : 0f);
-                MsE(V3(-3f, s * 0.6f, 21f + b), V3(-2f, s * 7f, 21f + b));
-                MsE(V3(-7f - fl * 0.5f, s * 1.2f, 13f + b), V3(-5f - fl * 0.4f, s * 8.4f, 14f + b));
-                MsE(V3(-10f - fl, s * 3.4f, 5f + fl * 0.5f), V3(-8.5f - fl, s * 6f, 6f + fl * 0.5f));
-                MsSheet(coat);
-            }
-            MsPart(V3(0f, 0f, 17f + b), lean);
-            MsO(0f, 0f, 5.4f, 6.8f); MsO(0f, 4f, 4.8f, 6f); MsO(0.6f, 11f, 6f, 8.6f); MsO(0f, 15.5f, 4.4f, 6.8f); MsO(0f, 18f, 2.4f, 3f);
-            MsLathe(coat);
-            m3Bias = 1f;
-            MsBox(5.6f, 0f, 9.5f, 0.9f, 1f, 6.5f, 0.4f, pipe);                // the row of buttons
-            MsBlob(4.4f, 0f, 16.5f, 2.6f, 3.4f, 2.4f, Rgba.White);            // the cravat
-            MsO(0f, 3.4f, 5.5f, 6.7f); MsO(0f, 5f, 5.5f, 6.7f); MsLathe(CourtGold);
-            m3Bias = 0f;
-            float cw = Mathf.Sin(t * 4f + e.Id) * 1.2f + amt * 5f;           // the half cape off its left shoulder
-            MsE(V3(3f, -7.5f, 16.5f), V3(-4f, -2f, 17.5f)); MsE(V3(2f, -11.5f, 11f), V3(-7f, -5f, 11f)); MsE(V3(-1f - cw, -13.5f, 2f), V3(-10f - cw, -6f, 3f));
-            MsE(V3(-3f - cw * 1.6f, -14f, -7f), V3(-12f - cw * 1.6f, -6.5f, -6f));
-            MsSheet(new Rgba(0.6f, 0.13f, 0.25f), 0.5f);
-            // the sword arm and the foil
-            float ang = leap ? 0f : wind ? 0.6f : 0.25f, len = 1.6f * MsUnits;
-            Vector3 hand = leap ? V3(17f, 5f, 13f) : wind ? V3(-2f, 14f, 15f) : V3(12f, 9f, 9f), sh = V3(0f, 8f, 14f);
-            MsArm(sh, hand, V3(-0.2f, 1f, -0.5f), 18.5f, 2.7f, 2.3f, 2f, coat, coat);
-            MsBlob(hand.x, hand.y, hand.z, 2.2f, 2.2f, 2.2f, Rgba.White);
-            MsArm(V3(0f, -8f, 14f), leap ? V3(-12f, -11f, 17f) : V3(-6f, -10f, 5.5f), V3(-0.6f, -1f, 0f), 18.5f, 2.7f, 2.3f, 2f, coat, coat);
-            Vector3 fd = V3(Mathf.Cos(ang), Mathf.Sin(ang) * 0.6f, Mathf.Sin(lean) + (wind ? 0.25f : 0f)).normalized;
-            msGloss = 1f;
-            MsBlob(hand + fd * 2.6f, fd, V3(-fd.y, fd.x, 0f).normalized, Vector3.forward, 0.9f, 3.4f, 3.4f, CourtGold);
-            MsLimb(hand + fd * 3f, hand + fd * (len * 0.7f), 0.75f, 0.6f, new Rgba(0.95f, 0.96f, 1f), 6);
-            MsSpike(hand + fd * (len * 0.7f), hand + fd * len, 0.6f, new Rgba(0.95f, 0.96f, 1f), 5);
-            // the head: a white mask under a wide brimmed hat, its plume
-            msGloss = 0.3f;
-            MsPart(MsAt(V3(1f, 0f, 22.5f)), 0f);
-            MsBlob(0f, 0f, 0f, 5f, 5f, 5.8f, new Rgba(0.12f, 0.12f, 0.17f));
-            m3Bias = 1.5f;
-            MsBlob(1.8f, 0f, -0.4f, 4.2f, 4.5f, 5.3f, CourtMask);
-            m3Bias = 3.5f;
-            for (int s = -1; s <= 1; s += 2)
-                MsBlob(V3(5.4f, s * 2f, 0.3f), Vector3.right, V3(0f, 1f, 0.25f * s), Vector3.forward, 0.8f, 1.4f, 0.8f, new Rgba(0.04f, 0.04f, 0.07f), false);
-            MsSpike(V3(5.4f, 0f, -0.6f), V3(8.6f, 0f, -2.2f), 1f, CourtMask, 5);  // its beak
-            m3Bias = 0f;
-            msGloss = 0.1f;
-            MsO(-0.5f, 3.2f, 10.5f, 9.5f); MsO(-0.5f, 4.2f, 10.8f, 9.8f); MsO(-0.8f, 4.8f, 5.6f, 5.4f); MsO(-1.2f, 9f, 4.6f, 4.6f); MsO(-1.4f, 9.8f, 2.6f, 2.6f);
-            MsLathe(coat);
-            MsO(-0.8f, 4.9f, 5.8f, 5.6f); MsO(-0.9f, 6.3f, 5.5f, 5.3f);
-            m3Bias = 1f; MsLathe(pipe); m3Bias = 0f;
-            MsLimb(V3(-1f, 5.4f, 6f), V3(-7f, 7f, 10f), 1.6f, 2.2f, pipe);
-            MsSpike(V3(-7f, 7f, 10f), V3(-16f, 6f, 7f - amt * 2f), 2.3f, pipe);
-            MsWhole();
+            Vector3 d = (b - a).normalized, u = Vector3.Cross(d, Mathf.Abs(d.z) > 0.8f ? Vector3.right : Vector3.forward).normalized;
+            MsBlob((a + b) * 0.5f, d, u, Vector3.Cross(d, u), (b - a).magnitude * 0.55f, w, w, col, false);
         }
 
-        /// The Hornet: a flying insect, its banded abdomen curled under, the glossy thorax, big eyes, six dangling legs and the
-        /// lance it charges with; four wings blurring.
-        void MsHornet(Enemy e, Rgba col, float t)
-        {
-            var o = HiveSpecOf(e.Type);
-            float bob = Mathf.Sin(t * 5f + e.Id) * 1.5f, flap = Mathf.Sin(t * o.Flap + e.Id);
-            Rgba shell = new Rgba(0.13f, 0.09f, 0.1f), hot = col, lit = col.Mix(new Rgba(1f, 0.85f, 0.45f), 0.45f);
-            MsPart(V3(0f, 0f, 27f + bob), 0.12f);
-            msGloss = 0.8f;
-            MsBlob(0f, 0f, 0f, 8.6f, 7f, 7f, hot);                            // the thorax and its dark saddle
-            m3Bias = 1f; MsBlob(-1f, 0f, 2f, 6.6f, 4.6f, 5.8f, shell); m3Bias = 0f;
-            for (int k = 0; k < 6; k++)                                       // the abdomen: bands, curling down to the sting
-            {
-                float u = k / 5f, x = -10f - k * 4.4f + u * u * 2f, z = 1f - u * u * 9f, w = 7.6f * Mathf.Sin(Mathf.PI * (0.3f + 0.62f * u));
-                MsBlob(x, 0f, z, 3.9f, w, w * 0.95f, k % 2 == 0 ? hot : shell);
-            }
-            MsSpike(V3(-31f, 0f, -9f), V3(-36f, 0f, -16f), 1.6f, shell);
-            for (int s = -1; s <= 1; s += 2)
-                for (int k = 0; k < 3; k++)
-                {
-                    float x = 5f - k * 5f;
-                    MsArm(V3(x, s * 4.5f, -4f), V3(x - 5f + k * -1.5f, s * 10f, -15f + Mathf.Sin(t * 6f + k) * 0.8f), V3(0.6f, s * 1f, 0.7f), 17f, 1.1f, 0.9f, 0.6f, shell, shell);
-                }
-            // the head: eyes, feelers, mandibles, the lance
-            MsBlob(11.5f, 0f, -0.5f, 5f, 5.6f, 5.2f, hot);
-            for (int s = -1; s <= 1; s += 2)
-            {
-                m3Bias = 1f; MsBlob(13f, s * 4f, 1.2f, 3f, 2.4f, 3.4f, new Rgba(0.09f, 0.05f, 0.08f)); m3Bias = 2f;
-                MsGlow(14.6f, s * 4.7f, 2.8f, 0.7f, 0.7f, 0.9f, lit); m3Bias = 0f;
-                MsArm(V3(13f, s * 1.8f, 4f), V3(20f, s * 7f, 9f), V3(-0.3f, 0f, 1f), 12f, 0.7f, 0.6f, 0.5f, shell, shell);
-                MsSpike(V3(15f, s * 2.6f, -2.6f), V3(20f, s * 0.8f, -4f), 1.3f, shell, 5);
-            }
-            msGloss = 1f;
-            float reach = (12f + 8f) * MsUnits / 12f;
-            MsLimb(V3(14f, 0f, -1.6f), V3(20f, 0f, -1.8f), 2f, 1.6f, shell);
-            MsSpike(V3(20f, 0f, -1.8f), V3(reach, 0f, -2f), 1.7f, new Rgba(1f, 0.97f, 0.88f));
-            // the wings: two pairs, their veins in the hot colour
-            msGloss = 0.6f;
-            for (int s = -1; s <= 1; s += 2)
-                for (int k = 0; k < 2; k++)
-                {
-                    float lift = flap * (k == 0 ? 7f : -5f), len = k == 0 ? 25f : 17f, x0 = 1f - k * 4f, sweep = k == 0 ? -9f : -14f;
-                    var pane = new Rgba(1f, 0.93f, 0.85f, 0.42f);
-                    for (int q = 0; q <= 5; q++)
-                    {
-                        float u = q / 5f, wd = (k == 0 ? 4.6f : 3.8f) * Mathf.Sin(Mathf.PI * (0.12f + 0.84f * u)), x = x0 + sweep * u * u, y = s * (3f + len * u), z = 6f + (lift + 6f) * u;
-                        MsE(V3(x + wd * 0.7f, y, z), V3(x - wd, y, z - 0.5f));
-                    }
-                    MsSheet(pane, 3f, false);
-                    m3Bias = 4f;
-                    MsLimb(V3(x0 + 0.8f, s * 3f, 6f), V3(x0 + sweep * 0.6f + 2.2f, s * (3f + len * 0.8f), 6f + (lift + 6f) * 0.8f), 0.7f, 0.35f, hot, 5);
-                    m3Bias = 0f;
-                }
-            MsWhole();
-        }
-
-        /// The Quarryman: a broad digger in dusty overalls and a hi-vis vest, a beard, a hard hat with its lamp lit, a pickaxe on
-        /// its shoulder that comes down across its front when you're close.
-        void MsQuarryman(Enemy e, Rgba col, float t)
-        {
-            Rgba cloth = col, dark = col.Mix(MsBoot, 0.45f), skin = new Rgba(0.83f, 0.62f, 0.47f), beard = new Rgba(0.42f, 0.25f, 0.14f);
-            float b = MsLegs(e, 17f, 7f, 4.2f, dark, dark, MsLeather, 8f);
-            float near = HiveNearestPlayer(e.Disp), swing = near < e.Radius * 3.2f ? 0.5f + 0.5f * Mathf.Sin(t * 9f) : 0f;
-            msGloss = 0.08f;
-            MsO(0f, 13f + b, 8f, 10.5f); MsO(1f, 19f + b, 10f, 13f); MsO(1f, 26f + b, 9.6f, 13.6f); MsO(0f, 32f + b, 7.4f, 11f); MsO(0f, 35f + b, 4f, 5.5f);
-            MsLathe(cloth, 16);
-            m3Bias = 1f;
-            MsO(1f, 17.4f + b, 10.3f, 13.2f); MsO(1f, 20f + b, 10.7f, 13.7f); MsLathe(MsLeather, 16);  // the tool belt
-            MsBox(11.4f, 0f, 18.8f + b, 0.9f, 2.4f, 1.9f, 0.5f, CourtGold);
-            msGloss = 0.3f;
-            MsO(1f, 24f + b, 10.3f, 14.1f); MsO(1f, 26f + b, 10.2f, 14.2f); MsLathe(new Rgba(0.98f, 0.95f, 0.75f), 16);  // the bright band
-            for (int s = -1; s <= 1; s += 2)
-            {
-                MsPart(V3(1f, s * 7f, 29f + b), 0f);
-                MsLimb(V3(8.6f, 0f, -8f), V3(7.4f, 0f, 2f), 1.8f, 1.8f, QuarryVest, 6);
-                MsLimb(V3(7.4f, 0f, 2f), V3(-1f, 0f, 5.6f), 1.8f, 1.8f, QuarryVest, 6);
-                MsLimb(V3(-1f, 0f, 5.6f), V3(-9f, 0f, -1f), 1.8f, 1.8f, QuarryVest, 6);
-                MsWhole();
-            }
-            m3Bias = 0f;
-            msGloss = 0.1f;
-            MsBox(2f, -13.6f, 16f + b, 3f, 2.2f, 3.6f, 0.9f, MsLeather);       // a pouch on its hip
-            // the pickaxe, held in both hands
-            float ha = Mathf.Lerp(0.15f, -1.9f, swing), hz = Mathf.Lerp(30f, 20f, swing) + b, rise = Mathf.Lerp(0.55f, -0.15f, swing);
-            Vector3 d = V3(Mathf.Cos(ha) * Mathf.Cos(rise), Mathf.Sin(ha) * Mathf.Cos(rise), Mathf.Sin(rise)), q = V3(-Mathf.Sin(ha), Mathf.Cos(ha), 0f), up = Vector3.Cross(d, q);
-            Vector3 grip = V3(11f, 11f - swing * 5f, hz - 7f), head = grip + d * (1.2f * MsUnits), tail = grip - d * 8f;
-            MsLimb(tail, head + d * 1.5f, 1.4f, 1.6f, QuarryHaft);
-            msGloss = 0.9f;
-            MsBox(head, d, q, up, V3(2f, 3f, 2.4f), 0.7f, QuarrySteel);
-            for (int s = -1; s <= 1; s += 2)
-            {
-                Vector3 mid = head + q * (s * 7f) - d * 1f;
-                MsLimb(head + q * (s * 2f), mid, 1.9f, 1.6f, QuarrySteel, 6);
-                MsSpike(mid, head + q * (s * 15f) - d * 5f, 1.6f, QuarrySteel, 6);
-            }
-            msGloss = 0.1f;
-            Vector3 second = tail + d * 3f;
-            MsArm(V3(0f, 13f, 30f + b), grip, V3(-0.4f, 1f, -0.5f), 21f, 4.4f, 3.7f, 3.2f, cloth, skin);
-            MsArm(V3(0f, -13f, 30f + b), second, V3(-0.2f, -1f, -0.7f), 25f, 4.4f, 3.7f, 3.2f, cloth, skin);
-            MsBlob(grip.x, grip.y, grip.z, 3.4f, 3.4f, 3.2f, MsLeather);
-            MsBlob(second.x, second.y, second.z, 3.4f, 3.4f, 3.2f, MsLeather);
-            // the head
-            MsPart(V3(2f, 0f, 40f + b), 0f);
-            MsBlob(0f, 0f, 0f, 6.4f, 6.4f, 6.4f, skin);
-            m3Bias = 1.5f;
-            MsBlob(3f, 0f, -3.6f, 4.8f, 5.8f, 4.8f, beard);
-            MsBlob(6.6f, 0f, -0.4f, 1.6f, 1.5f, 1.4f, skin.Mix(new Rgba(0.9f, 0.4f, 0.3f), 0.3f));
-            for (int s = -1; s <= 1; s += 2)
-                MsBlob(5.9f, s * 2.5f, 1.2f, 0.7f, 0.9f, 0.9f, new Rgba(0.08f, 0.06f, 0.06f));
-            m3Bias = 0f;
-            msGloss = 0.7f;
-            MsO(1f, 2.6f, 10f, 8.8f); MsO(1f, 3.6f, 10f, 8.8f); MsO(0f, 4f, 7.7f, 7.7f); MsO(0f, 7f, 6.9f, 6.9f); MsO(-0.3f, 9.4f, 4.4f, 4.4f); MsO(-0.3f, 10.2f, 1.6f, 1.6f);
-            MsLathe(QuarryHat, 16);
-            m3Bias = 1.5f;
-            MsLimb(V3(5f, 0f, 8f), V3(-5.6f, 0f, 8f), 1.2f, 1.2f, QuarryHat.Mix(QuarryHatDark, 0.4f), 6);  // its ridge
-            MsBox(7.4f, 0f, 6.4f, 1.6f, 2.4f, 2.2f, 0.6f, MsGun);
-            m3Bias = 3f;
-            MsGlow(9f, 0f, 6.4f, 0.9f, 1.8f, 1.7f, new Rgba(1f, 0.97f, 0.78f));
-            m3Bias = 0f;
-            MsWhole();
-        }
-
-        /// The Shambler: one of the infected, stooped, dragging a foot, its arms out ahead: green flesh through a torn shirt, bared
-        /// ribs, a slack jaw, lit eyes and spore caps grown from its back.
-        void MsShambler(Enemy e, Rgba col, float t)
-        {
-            float sway = Mathf.Sin(t * 1.7f + e.Id * 1.3f), k = 0.7f + 0.06f * ((e.Id * 7) % 5);
-            bool soul = (e.Phase & Zombies.PhCalled) != 0;
-            Rgba flesh = col.Mix(new Rgba(0.55f, 0.6f, 0.45f), 0.25f), dark = col.Mix(new Rgba(0.07f, 0.12f, 0.08f), 0.65f),
-                shirt = new Rgba(0.42f, 0.37f, 0.42f).Mix(col, 0.12f), jeans = new Rgba(0.22f, 0.26f, 0.36f), bone = new Rgba(0.88f, 0.86f, 0.72f),
-                eye = soul ? SoulEye : new Rgba(0.92f, 1f, 0.5f);
-            float b = MsLegs(e, 17f, 5.4f, 3f, jeans, flesh, dark, 7f);
-            msGloss = 0.15f;
-            MsBlob(-1f, 0f, 17f, 6f, 7.6f, 4.6f, jeans);
-            MsPart(V3(-1f, 0f, 18f + b), 0.42f, 0f, sway * 0.08f);
-            MsO(0f, 0f, 5.4f, 7f); MsO(0f, 5f, 5.4f, 7f); MsO(0.6f, 12f, 7f, 10f); MsO(0f, 17f, 5f, 8f); MsO(0f, 19.5f, 2.6f, 3.4f);
-            MsLathe(shirt, 14, 0, 0.05f);
-            m3Bias = 1.2f;
-            MsBlob(4.6f, 2.5f, 8.5f, 2.9f, 4f, 5f, dark);                    // the wound, and the ribs across it
-            m3Bias = 2.4f;
-            for (int q = 0; q < 3; q++)
-                MsLimb(V3(7f, -0.8f, 6f + q * 2.7f), V3(6f, 5.6f, 6.6f + q * 2.7f), 0.75f, 0.55f, bone, 5);
-            m3Bias = 0f;
-            MsLimb(V3(-6f, 4f, 13f), V3(-9f, 5f, 17f), 1.4f, 1.1f, bone.Mix(col, 0.4f));   // the spore caps
-            MsBlob(-9.6f, 5.2f, 18f, 4f, 4f, 2.6f, col.Mix(Rgba.White, 0.15f));
-            MsLimb(V3(-6f, -2f, 14f), V3(-9f, -3f, 19f), 1.4f, 1.1f, bone.Mix(col, 0.4f));
-            MsBlob(-9.6f, -3.2f, 20.4f, 5f, 5f, 3.2f, col.Mix(Rgba.White, 0.15f));
-            m3Bias = 1.5f;
-            MsGlow(-11f, -4.5f, 22.4f, 1.2f, 1.2f, 0.9f, eye); MsGlow(-8.6f, -1f, 23f, 0.9f, 0.9f, 0.7f, eye); MsGlow(-10.4f, 6.4f, 20f, 0.9f, 0.9f, 0.7f, eye);
-            m3Bias = 0f;
-            Vector3 shR = MsAt(V3(0f, 9.6f, 15f)), shL = MsAt(V3(0f, -9.6f, 15f)), neck = MsAt(V3(2f, 0f, 20f));
-            MsWhole();
-            for (int s = -1; s <= 1; s += 2)                                  // the reaching arms, one higher
-            {
-                Vector3 sh = s > 0 ? shR : shL, hand = V3(24f * k + (s > 0 ? 3f : -2f), s * 8.5f, 27f + b + sway * s * 2.5f + (s > 0 ? 3f : -3f));
-                MsLimb(sh, sh + (hand - sh) * 0.3f, 3.7f, 3.3f, shirt);       // what's left of the sleeve
-                MsArm(sh, hand, V3(0f, s * 0.6f, -1f), 22f, 2.7f, 2.3f, 1.9f, flesh, flesh);
-                MsBlob(hand.x + 1.4f, hand.y, hand.z, 2.7f, 2.3f, 1.6f, flesh);
-                for (int q = -1; q <= 1; q++)
-                    MsSpike(hand + V3(2.6f, q * 1.5f, 0f), hand + V3(6.8f, q * 2.6f, -2.6f), 0.95f, flesh, 5);
-            }
-            MsPart(neck + V3(2f, 0f, 5f), 0.15f, 0f, 0.28f + sway * 0.1f);    // the head, lolling
-            MsBlob(0f, 0f, 0f, 6f, 5.6f, 6.2f, flesh);
-            MsBlob(3f, 0f, -4.2f, 4f, 4.2f, 2.6f, flesh.Mix(dark, 0.3f));      // the jaw, slack
-            m3Bias = 1.5f;
-            MsBlob(4.4f, 0f, -2.6f, 2.2f, 3.2f, 1.7f, new Rgba(0.09f, 0.05f, 0.06f));
-            for (int s = -1; s <= 1; s += 2)
-            {
-                MsBlob(4.7f, s * 2.4f, 0.9f, 1.7f, 1.8f, 1.8f, dark);
-                m3Bias = 2f; MsGlow(6f, s * 2.4f, 1f, 0.8f, 1.1f, 1.1f, eye); m3Bias = 1.5f;
-            }
-            MsBlob(-2f, 0f, 2.4f, 5.2f, 5.4f, 4.6f, new Rgba(0.2f, 0.19f, 0.16f));  // the matted hair
-            m3Bias = 0f;
-            MsWhole();
-        }
     }
 }
