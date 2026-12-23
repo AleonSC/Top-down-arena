@@ -6,7 +6,7 @@ partial class Shot {
   /// (Game/Views/Models/Relief.cs). MODELPAGE=<n> the n-th page of MODELPER (default 24); MODELGAP=<units> between them;
   /// MODELTURN=<rad> their facing (default toward you); MODELAGE=<0-1> how far through its life a zone is.
   /// shots: every bullet kind halfway through its flight; cards: a chest card of each LootKind, turning.
-  /// MODELPOSE=<walk,wind,p<phase>,l<Larder stage>,t<its time left>,s<SeenT>,v<variant>>: the enemies caught walking (step by their place in the sheet), winding up, ...
+  /// MODELPOSE=<walk,wind,p<phase>,l<Larder stage>,t<its time left>,s<SeenT>,v<variant>,<field of a boss's state>=<value>>, or one's own after its name (Colossus~Stage=LastStand~ChargeLeft=1): the enemies caught walking (step by their place in the sheet), winding up, ...
   /// e.g. MODELSHEET=enemies VIEW=3d NINJA=0 ZOOM=1.6 CAMAT=640,360 shot.sh x hud -50 9 1 (the Devourer's open arena); bosses only when named
   static void ModelSheet(Player me) {
     string sculpt = Environment.GetEnvironmentVariable("SCULPT");  // SCULPT=<-1 off, 0 Facet, 1 Smooth, 2 Neon>: the enemies' figures (Views/Models/Sculpt.cs)
@@ -47,15 +47,24 @@ partial class Shot {
           var u = System.Array.FindIndex(Upgrades.All, q => (int)q.Rarity == i % 4);
           g.Loots[800 + i] = new Loot { Id = 800 + i, Owner = me.Id, Kind = (LootKind)Enum.Parse(typeof(LootKind), names[i]), Upgrade = Mathf.Max(0, u), Pos = at, Age = 3f + i * 0.37f };
         } else if (parts[0] == "enemies") {
-          var e = (Enemy)sp.Invoke(g, new object[] { Enum.Parse(typeof(EnemyType), names[i]), at, 0f, 0, false });
+          var e = (Enemy)sp.Invoke(g, new object[] { Enum.Parse(typeof(EnemyType), names[i].Split('~')[0]), at, 0f, 0, false });
           e.SpawnT = 0f; e.Spawning = false; e.Disp = e.Pos = at; e.Facing = face;
-          foreach (var pose in (Environment.GetEnvironmentVariable("MODELPOSE") ?? "").Split(',')) {
+          foreach (var pose in (names[i].Contains("~") ? names[i].Substring(names[i].IndexOf('~') + 1).Replace('~', ',') : Environment.GetEnvironmentVariable("MODELPOSE") ?? "").Split(',')) {
             if (pose == "wind") e.Winding = true;
             else if (pose == "walk") {
               var step = Activator.CreateInstance(typeof(ArenaApp).GetNestedType("MsStep", System.Reflection.BindingFlags.NonPublic));
               Action<string, object> set = (n, v) => step.GetType().GetField(n).SetValue(step, v);
               set("Last", at); set("Speed", 200f); set("Way", 6f + 21f * (i % 2)); set("Dir", V2.FromAngle(face));
               ((System.Collections.IDictionary)typeof(ArenaApp).GetField("msSteps", f2).GetValue(app))[e.Id] = step;
+            }
+            else if (pose.Contains("=")) {  // (a field of the boss's own state)
+              if (e.Boss == null) {
+                string own = e.Type == EnemyType.HiveQueen ? "Queen" : e.Type == EnemyType.StormHerald ? "Herald" : e.Type == EnemyType.Duelist ? "Duel" : e.Type == EnemyType.Singularity ? "Sing" : e.Type == EnemyType.Devourer ? "Devour" : e.Type.ToString();
+                typeof(Enemy).GetField("Boss").SetValue(e, Activator.CreateInstance(typeof(Enemy).GetProperty(own).PropertyType));
+              }
+              object own2 = e.Boss;
+              var kv = pose.Split('='); var ff = own2.GetType().GetField(kv[0]);
+              ff.SetValue(own2, ff.FieldType.IsEnum ? Enum.Parse(ff.FieldType, kv[1]) : Convert.ChangeType(kv[1], ff.FieldType, ic));
             }
             else if (pose.StartsWith("p")) e.Phase = byte.Parse(pose.Substring(1));
             else if (pose.StartsWith("l")) e.LarderStage = byte.Parse(pose.Substring(1));

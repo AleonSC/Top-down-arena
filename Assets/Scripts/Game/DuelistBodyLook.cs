@@ -144,6 +144,12 @@ namespace Arena
         {
             if (e.Type == EnemyType.Decoy && DrawDecoyEntrance(e, pos, r, t))
                 return;
+            DrawMaestro(e, pos, r, MaestroPoseOf(e, t), t);
+        }
+
+        /// How it stands and holds its sword now: the fight's state, a phase change's set piece, its last stand.
+        MaestroPose MaestroPoseOf(Enemy e, float t)
+        {
             var d = e.Duel;
             var m = new MaestroPose { Worn = d != null && d.Stage >= DuelStage.ToTheDeath, CapeLen = 1.35f, CapeWidth = 0.85f, LastSince = -1f };
             m.Face = e.Facing + (d != null && d.StaggerT > 0f ? Mathf.Sin(t * 14f) * 0.35f : 0f);
@@ -165,7 +171,7 @@ namespace Arena
             }
             else if (d != null)
                 DuelLastSince(e, t);
-            DrawMaestro(e, pos, r, m, t);
+            return m;
         }
 
         /// How the Maestro is drawn this frame: its facing, the sword, the cape, and the phase changes' extras.

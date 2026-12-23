@@ -19,6 +19,7 @@ namespace Arena
         {
             public System.Action<Enemy, Rgba, float> Draw;           // (its colour, the time)
             public System.Action<Enemy, V2, float, float> Tells;     // what its top-down look shows round it as a warning, flat on the floor
+            public System.Func<Enemy, float, float> Face;                   // which way it stands, if not as it faces
             public float Top;                                        // how tall it stands: what's drawn next lies up there
         }
         MsLook[] msLooks;  // (by id)
@@ -112,6 +113,27 @@ namespace Arena
                 MsAdd(MsShiv, 50f, null, EnemyType.Shiv);
                 MsAdd(MsThug, 50f, null, EnemyType.Thug);
                 MsAdd(MsCaptain, 54f, null, EnemyType.RiotCaptain);
+                MsAdd(MsColossus, 58f, null, EnemyType.Colossus);
+                msLooks[(int)EnemyType.Colossus].Face = (e, t) => ColFacing(e);
+                MsAdd(MsQueen, 44f, null, EnemyType.HiveQueen);
+                msLooks[(int)EnemyType.HiveQueen].Face = (e, t) => QueenFacing(e, e.Disp);
+                MsAdd(MsDevourer, 48f, null, EnemyType.Devourer);
+                MsAdd(MsWarden, 58f, WardenFloorFx, EnemyType.Warden);
+                msLooks[(int)EnemyType.Warden].Face = WardenFacing;
+                MsAdd(MsHerald, 58f, null, EnemyType.StormHerald);
+                MsAdd(MsTwin, 56f, null, EnemyType.ReaperOfDusk, EnemyType.ReaperOfDawn);
+                msLooks[(int)EnemyType.ReaperOfDusk].Face = msLooks[(int)EnemyType.ReaperOfDawn].Face = TwinFacing;
+                MsAdd(MsDual, 58f, null, EnemyType.DualReaper);
+                msLooks[(int)EnemyType.DualReaper].Face = DualFacing;
+                MsAdd(MsLich, 60f, null, EnemyType.Lich);
+                msLooks[(int)EnemyType.Lich].Face = (e, t) => LichFacing(e.Disp);
+                MsAdd(MsPhylactery, 46f, null, EnemyType.Phylactery);
+                MsAdd(MsMaestro, 52f, MsMaestroTells, EnemyType.Duelist, EnemyType.Decoy);
+                msLooks[(int)EnemyType.Duelist].Face = msLooks[(int)EnemyType.Decoy].Face = (e, t) => MaestroPoseOf(e, t).Face;
+                MsAdd(MsSingularity, 50f, null, EnemyType.Singularity);
+                MsAdd(MsSingSmall, 46f, null, EnemyType.SingularityShard, EnemyType.GravityWell, EnemyType.CageWell);
+                MsAdd(MsEclipse, 54f, null, EnemyType.Eclipse);
+                MsAdd(MsGatekeeper, 52f, MsGateTells, EnemyType.Gatekeeper);
             }
             return msLooks[(int)type];
         }
@@ -121,7 +143,7 @@ namespace Arena
             || type == EnemyType.GasGrenadier || type == EnemyType.TaserGuard || Game.IsReaperCult(type);
 
         /// Whether `e` has a sculpted figure in this view.
-        bool PvSculpted(Enemy e) => msOn && Pv3D && MsLookOf(e.Type) != null;
+        bool PvSculpted(Enemy e) => msOn && Pv3D && MsLookOf(e.Type) != null && !(e.Type == EnemyType.Warden && WardenIntroOn && game.IsSpawning(e));  // (the Warden's entrance: a silhouette in its cell)
 
         /// The figure in place of the enemy's drawing; false: none for it. What's drawn next lies on its head.
         bool PvSculptModel(Enemy e, V2 pos, float r, Rgba col, float t)
@@ -143,7 +165,7 @@ namespace Arena
             }
             if (!PvModelBegin(pos))
                 return false;
-            Rgba edge = (Game.IsReaperCult(e.Type) ? CultTint(e) : QuarryKin.Is(e.Type) ? MsAmber : LarderKin.Is(e.Type) ? MsRaw : e.Type == EnemyType.Gnomon ? PenGold : e.Def.Color).Mix(Rgba.White, 0.15f).WithAlpha(1f);  // (the Quarry's own colours are dust, the Larder's hide)
+            Rgba edge = (Game.IsReaperCult(e.Type) ? CultTint(e) : QuarryKin.Is(e.Type) ? MsAmber : LarderKin.Is(e.Type) ? MsRaw : e.Type == EnemyType.Gnomon ? PenGold : e.Type == EnemyType.Lich ? LichStageCol(e) : e.Def.Color).Mix(Rgba.White, 0.15f).WithAlpha(1f);  // (the Quarry's own colours are dust, the Larder's hide)
             float wide = r * 5f;
             if (PvOffScreen(pos.X - wide, pos.Y - wide, 0f, pos.X + wide, pos.Y + wide, r * 3f))
             {
@@ -151,14 +173,15 @@ namespace Arena
                 return true;
             }
             MsStepOn(e, r / MsUnits);
-            MsBegin(pos, e.Facing, r / MsUnits, edge);
+            float face = look.Face != null ? look.Face(e, t) : e.Facing;
+            MsBegin(pos, face, r / MsUnits, edge);
             mWhite = e.Flash > 0f || JuiceFlash(e) ? 0.7f * HitFlashMix(e) : e.Winding ? 0.12f + 0.12f * Mathf.Sin(t * 30f) : 0f;
             mAlpha = col.A;  // (spawning: a ghost of itself)
             col = col.WithAlpha(1f);
-            if (!MsAgain(e.Id, e.Facing, e.Phase))
+            if (!MsAgain(e.Id, face, e.Phase))
             {
                 look.Draw(e, col, t);
-                MsEnd(e.Id, e.Facing, e.Phase);
+                MsEnd(e.Id, face, e.Phase);
             }
             PvModelEnd();
             pvMode = 3;

@@ -658,7 +658,8 @@ namespace Arena
             if (e.Type == EnemyType.Gatekeeper || e.Type == EnemyType.Shadow)
             {
                 bool hit = e.Flash > 0f || JuiceFlash(e);
-                if (e.Type == EnemyType.Gatekeeper)
+                if (e.Type == EnemyType.Gatekeeper && PvSculptModel(e, pos, r, col, t)) { }  // (the 3D view: a vault door on legs, Views/Models/SculptedOmens.cs)
+                else if (e.Type == EnemyType.Gatekeeper)
                     DrawGatekeeper(e, pos, r, hit, spawning, t);  // ChallengeLook.cs
                 else
                     DrawShadow(e, pos, r, hit, spawning, t);
