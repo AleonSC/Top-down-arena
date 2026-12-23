@@ -16,6 +16,52 @@ namespace Arena
     {
         const float FigChest = 20f, FigHeadZ = 30f;  // body units (BodyR 18): where the arms lie, the head's middle
         bool figOn;  // a figure is being drawn (PvFigureBegin .. PvFigureEnd)
+        bool figMs;  // it's a sculpted one (SculptedPlayers.cs)
+        bool figLast, figArms;  // it goes over what it holds (its back to the camera); it has its own arms
+        Vector3 figR, figL;     // its hands
+        Player figP;
+        int figRole;
+        float figT;
+
+        /// The sculpted figure itself, before or after what it holds.
+        void PvFigureBody()
+        {
+            if (MsHeroOff(figP.Disp, figP.Def.BodyR))
+                return;
+            float u = mU;
+            pvMode = 0;
+            pvModelNow = true;
+            MsBeginHere(u * MsHeroU, MsHeroEdge(figP.Def.Color));
+            int pose = MsHeroPose(figR, figL, figArms);
+            if (!MsAgain(MsHeroKey(figP.Id, 0), mAim, pose))
+            {
+                MsHero(figP, figRole, figR, figL, figArms, !LookDrawsPauldrons(figP), figT);
+                MsEnd(MsHeroKey(figP.Id, 0), mAim, pose);
+            }
+            mU = u;
+        }
+
+        /// Its fists again, over the weapon in them.
+        void PvFigureFists()
+        {
+            if (MsHeroOff(figP.Disp, figP.Def.BodyR))
+                return;
+            float u = mU;
+            pvMode = 0;
+            pvModelNow = true;
+            MsBeginHere(u * MsHeroU, MsHeroEdge(figP.Def.Color));
+            Rgba hand = ModelPals[(int)figP.Kit].Glove;
+            int keep = msFinish;
+            msFinish = Mathf.Min(1, keep);  // (no edge of their own: they're in front of the body)
+            int pose = MsHeroPose(figR, figL, true);
+            if (!MsAgain(MsHeroKey(figP.Id, 1), mAim, pose))
+            {
+                MsHeroFist(figR, Vector3.right, hand); MsHeroFist(figL, Vector3.right, hand);
+                MsEnd(MsHeroKey(figP.Id, 1), mAim, pose);
+            }
+            msFinish = keep;
+            mU = u;
+        }
 
         /// Start the figure for `p` (its frame already set: mO, mDir, mSide, mU); false: draw the card as before.
         bool PvFigureBegin(Player p, ModelPal K, Rgba RC, float[] sh, int role, float t)
@@ -28,6 +74,12 @@ namespace Arena
             if (!PvModelBegin(mO))
                 return false;
             figOn = true;
+            figMs = PvHeroes;
+            if (figMs)  // (sculpted, with its arms: once the weapon's pose is known, PvFigureArms)
+            {
+                figP = p; figRole = role; figT = t;
+                return true;
+            }
             float rx = sh[0], ry = sh[1], hr = sh[2], hx = sh[3];
             M3Begin();
 
@@ -60,11 +112,20 @@ namespace Arena
         }
 
         /// The arms, gloves and weapon (DrawPlayerModel draws them next) lie flat at chest height.
-        void PvFigureArms()
+        void PvFigureArms(bool own = false, float rhx = 13f, float rhy = 5f, float lhx = 13f, float lhy = -5f)
         {
             if (!figOn)
                 return;
-            PvReliefHeld(mO, 18f * mU, (FigChest + 1.5f) * mU);  // (solid: Relief.cs)
+            if (figMs)
+            {
+                figArms = own;
+                figR = new Vector3(rhx / MsHeroU, rhy / MsHeroU, MsHeldZ); figL = new Vector3(lhx / MsHeroU, lhy / MsHeroU, MsHeldZ);
+                V2 held = mDir * 13f + mSide * ((rhy + lhy) * 0.5f);
+                figLast = held.X * pvFwd.x + held.Y * pvFwd.y > 3f;
+                if (!figLast)
+                    PvFigureBody();
+            }
+            PvReliefHeld(mO, 18f * mU, (figMs ? MsHeldZ * MsHeroU - 1.5f : FigChest + 1.5f) * mU);  // (solid: Relief.cs)
             rlSolidA = RlSolidAlpha * Mathf.Min(1f, mAlpha);
         }
 
@@ -73,6 +134,15 @@ namespace Arena
         {
             if (!figOn)
                 return;
+            if (figMs)  // (its own head came with its body)
+            {
+                PvReliefEnd();
+                if (figLast)
+                    PvFigureBody();
+                else if (figArms)
+                    PvFigureFists();
+                return;
+            }
             PvReliefBegin(mO + mDir * (sh[3] * mU), sh[2] * mU, (FigChest + 7f + (FigHeadZ - FigChest - 7f) * 2f + 0.1f) * mU, 0.55f);  // (a domed cap: Relief.cs)
             rlSolidA = RlSolidAlpha * Mathf.Min(1f, mAlpha);
         }
@@ -81,7 +151,7 @@ namespace Arena
         void PvFigureShoulder()
         {
             if (figOn)
-                PvReliefHeld(mO, 18f * mU, (FigChest + 7f) * mU);
+                PvReliefHeld(mO, 18f * mU, (figMs ? 34f : FigChest + 7f) * mU);
         }
 
         /// The foam sprayer in a figure's hands, before its head (from above it's drawn over the head).
@@ -96,7 +166,7 @@ namespace Arena
         {
             if (!figOn)
                 return;
-            figOn = false;
+            figOn = figMs = false;
             PvReliefEnd();
             PvModelEnd();
         }

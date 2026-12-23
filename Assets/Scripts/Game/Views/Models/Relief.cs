@@ -173,7 +173,7 @@ namespace Arena
         void PvReliefWeapon(Player p)
         {
             if (pvProject && !PvHidesMe(p))
-                PvReliefHeld(p.Disp, p.Def.BodyR, (FigChest + 3f) * p.Def.BodyR / 18f);
+                PvReliefHeld(p.Disp, p.Def.BodyR, (PvHeroes ? MsHeldZ * MsHeroU : FigChest + 3f) * p.Def.BodyR / 18f);
             PvReliefFaint(p);
         }
 

@@ -43,6 +43,8 @@ namespace Arena
             int role = Mathf.Min((int)p.Role, 2);
             if (tankLookMock >= 0 && role == 0)
                 return false;
+            if (PvHeroes && MsHeroOff(p.Disp, p.Def.BodyR))
+                return true;
             var id = p.Weapon.Id;
             EngFrame(p.Disp - V2.FromAngle(p.Aim) * TwinJolt(p), p.Aim, r, t, col.A, p.Flash > 0f ? 0.85f : 0f);
             float wk = (0.8f + 0.2f * mU) / mU;
@@ -63,13 +65,21 @@ namespace Arena
 
             if (!PvModelBegin(mO))
                 return false;
+            float unit = mU;
+            bool sculpt = PvHeroes;  // (the 3D view: a sculpted body, SculptedPlayers.cs, its gun recast by the same kit)
             mU *= M3Scale;
             ModelPal K = ModelPals[(int)Kit.Soldier];
             Rgba RC = p.Def.Color;
             float ry = ModelBuild[role][1];
             float wide = role == 0 ? 1.12f : role == 1 ? 1f : 0.92f;
-            M3Begin();
-            S3Body(p, role, K, RC, ry, wide, t);
+            if (sculpt)
+                MsBeginHere(mU, MsHeroEdge(RC));
+            else
+            {
+                M3Begin();
+                S3Body(p, role, K, RC, ry, wide, t);
+            }
+            msCast = sculpt;
 
             // the arms to the hands, the gun between them
             Vector3 rh, lh;
@@ -91,6 +101,15 @@ namespace Arena
                     rh = new Vector3(10f - kick * 0.6f, 4.5f, z); lh = new Vector3(10f - kick * 0.6f + S3Fore(id) - pump * 0.6f, 1.5f, z + 1f); break;
             }
             Vector3 gunR = rh, gunL = lh;
+            int pose = MsHeroPose(gunR, gunL, true);
+            if (sculpt && MsAgain(MsHeroKey(p.Id, 0), p.Aim, pose))  // (a small one: as it was a frame ago)
+            {
+                msCast = false;
+                if (s3Glows.TryGetValue(p.Id, out var was))
+                    S3Glow(was.At, was.Size, was.Col);
+                PvModelEnd();
+                return true;
+            }
             if (mech)  // the soldier's own hands rest at the hips
             {
                 rh = new Vector3(2.5f, ry - 0.5f, 14f);
@@ -100,7 +119,15 @@ namespace Arena
             }
             rh = S3Reach(new Vector3(-0.5f, ry - 2f, 24.5f), rh);  // (a wide pose kept in an arm's length)
             lh = S3Reach(new Vector3(-0.5f, -(ry - 2f), 24.5f), lh);
-            for (int s = -1; s <= 1; s += 2)
+            if (sculpt)
+            {
+                mU = unit * MsHeroU;
+                MsHero(p, role, rh * (M3Scale / MsHeroU), lh * (M3Scale / MsHeroU), true, true, t);
+                mU = unit * M3Scale;
+                msGloss = 0.7f;
+                m3Bias = 0f;
+            }
+            for (int s = -1; s <= 1 && !sculpt; s += 2)
             {
                 var sh = new Vector3(-0.5f, s * (ry - 2f), 24.5f);
                 var hand = s > 0 ? rh : lh;
@@ -126,18 +153,35 @@ namespace Arena
                     S3Gun(id, t, pump, heat, lit, rvSpin, ref glow, ref glowAt, ref glowCol);
                     break;
             }
-            M3Box(rh.x, rh.y, rh.z, 2.4f, 2.4f, 2.4f, K.Glove);
-            M3Box(lh.x, lh.y, lh.z, 2.4f, 2.4f, 2.4f, K.Glove);
-            M3Flush();
-
-            if (glow > 0f)  // a glowing part (the Railgun's charge, the Repulsion Cannon's mouth, a healing arrow), an upright sprite
+            if (sculpt)
             {
-                PvSpriteAtBody(glowAt);
-                Circle(pvAnchor, 4f * mU * glow, Mc(glowCol.WithAlpha(0.22f)), 12);
-                Circle(pvAnchor, 1.4f * mU * glow, Mc(MWhite.WithAlpha(0.85f)), 8);
+                msCast = false;
+                MsEnd(MsHeroKey(p.Id, 0), p.Aim, pose);
+                s3Glows[p.Id] = new S3GlowAt { At = glowAt, Size = glow, Col = glowCol };
             }
+            else
+            {
+                M3Box(rh.x, rh.y, rh.z, 2.4f, 2.4f, 2.4f, K.Glove);
+                M3Box(lh.x, lh.y, lh.z, 2.4f, 2.4f, 2.4f, K.Glove);
+                M3Flush();
+            }
+
+            S3Glow(glowAt, glow, glowCol);
             PvModelEnd();
             return true;
+        }
+
+        struct S3GlowAt { public Vector3 At; public float Size; public Rgba Col; }
+        readonly System.Collections.Generic.Dictionary<int, S3GlowAt> s3Glows = new System.Collections.Generic.Dictionary<int, S3GlowAt>();  // by player, from when its figure was last built
+
+        /// A glowing part (the Railgun's charge, the Repulsion Cannon's mouth, a healing arrow), an upright sprite.
+        void S3Glow(Vector3 at, float size, Rgba col)
+        {
+            if (size <= 0f)
+                return;
+            PvSpriteAtBody(at);
+            Circle(pvAnchor, 4f * mU * size, Mc(col.WithAlpha(0.22f)), 12);
+            Circle(pvAnchor, 1.4f * mU * size, Mc(MWhite.WithAlpha(0.85f)), 8);
         }
 
         /// The hand moved in to an arm's length from the shoulder.

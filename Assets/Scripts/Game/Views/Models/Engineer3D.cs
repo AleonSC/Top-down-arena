@@ -53,6 +53,33 @@ namespace Arena
             bool pv = pvProject;  // a camera view: the real 3D figure, not its card (Solids.cs)
             if (pv && !PvModelBegin(at))
                 return;
+            Vector3 rh, lh;
+            if (pv && PvHeroes && game != null && game.Players.TryGetValue(id, out var me))  // (the 3D view: a sculpted body, SculptedPlayers.cs, the gun recast by the same kit)
+            {
+                if (MsHeroOff(at, me.Def.BodyR))
+                {
+                    PvModelEnd();
+                    return;
+                }
+                float unit = mU / M3Scale;
+                rh = new Vector3(11f - fire * 3f, 5f, 18.5f); lh = new Vector3(18f - fire * 3f, 2.5f, 19f);
+                MsBeginHere(unit * MsHeroU, MsHeroEdge(RC));
+                int pose = MsHeroPose(rh, lh, true);
+                if (!MsAgain(MsHeroKey(id, 0), aim, pose))
+                {
+                    MsHero(me, role, rh * (M3Scale / MsHeroU), lh * (M3Scale / MsHeroU), true, true, t);
+                    mU = unit * M3Scale;
+                    msGloss = 0.7f;
+                    msCast = true;
+                    EngGun3D(rh);
+                    msCast = false;
+                    MsEnd(MsHeroKey(id, 0), aim, pose);
+                }
+                mU = unit * M3Scale;
+                EngGlow3D(rh + new Vector3(17.8f, 0f, 2f), t, fire);
+                PvModelEnd();
+                return;
+            }
             M3Begin();
 
             // the shadow, cast a little right of the feet (a camera view: the card's), and the headlamp's beam on the floor
@@ -115,8 +142,8 @@ namespace Arena
 
             // the arms on the rivet gun (grip and foregrip), the gun itself
             float kick = fire * 3f;
-            var rh = new Vector3(12f - kick, 5f, 18.5f);
-            var lh = new Vector3(20f - kick, 2.5f, 19.5f);
+            rh = new Vector3(12f - kick, 5f, 18.5f);
+            lh = new Vector3(20f - kick, 2.5f, 19.5f);
             for (int s = -1; s <= 1; s += 2)
             {
                 var sh = new Vector3(-0.5f, s * (ry - 2f), 24.5f);
@@ -125,22 +152,7 @@ namespace Arena
                 M3Beam(sh, elbow, 2.5f, K.Sleeve);
                 M3Beam(elbow, hand, 2.2f, K.Base);
             }
-            var g = rh;  // the gun's grip
-            Rgba gunDark = Hx(0x1c2129), gunBody = Hx(0x5d6878);
-            M3Box(g.x - 0.3f, g.y, g.z - 2.8f, 1.6f, 1.4f, 2.8f, gunDark);              // the pistol grip
-            M3Box(g.x + 4f, g.y, g.z + 2f, 8.5f, 2.6f, 2.6f, gunBody);                   // the body
-            M3Box(g.x + 5.5f, g.y, g.z + 5.6f, 4.5f, 2f, 1f, gunDark);                    // the rivet hopper
-            m3Bias = 0.4f;
-            for (int i = 0; i < 4; i++) M3Box(g.x + 2.4f + i * 2.1f, g.y, g.z + 6.9f, 0.7f, 0.7f, 0.4f, EngSteel);
-            for (int s = -1; s <= 1; s += 2)
-            {
-                M3Box(g.x + 3f, g.y + s * 2.75f, g.z + 2f, 0.4f, 0.2f, 2.2f, EngCyan, false);
-                M3Box(g.x + 6f, g.y + s * 2.75f, g.z + 2f, 0.4f, 0.2f, 2.2f, EngCyan, false);
-            }
-            m3Bias = 0f;
-            M3Box(g.x + 15f, g.y, g.z + 2f, 2.6f, 2.2f, 2.2f, gunDark);                   // the nose
-            var emit = new Vector3(g.x + 17.8f, g.y, g.z + 2f);
-            M3Box(emit.x, emit.y, emit.z, 0.3f, 1.5f, 1.5f, EngCyan, false);              // the emitter
+            Vector3 emit = EngGun3D(rh);
             M3Box(rh.x, rh.y, rh.z, 2.4f, 2.4f, 2.4f, K.Glove);                           // the gloves
             M3Box(lh.x, lh.y, lh.z, 2.4f, 2.4f, 2.4f, K.Glove);
 
@@ -162,12 +174,7 @@ namespace Arena
 
             if (pv)  // the emitter's glow, an upright sprite where it really is; then back to the card
             {
-                float pulse = 0.6f + 0.4f * Mathf.Sin(t * 5f) + fire;
-                PvSpriteAtBody(emit);
-                Circle(pvAnchor, 3.4f * mU, Mc(EngCyan.WithAlpha(0.18f * pulse)), 12);
-                Circle(pvAnchor, 1.2f * mU, Mc(MWhite), 6);
-                if (fire > 0f)
-                    Circle(pvAnchor, 4.5f * fire * mU, Mc(MWhite.WithAlpha(0.7f * fire)), 10);
+                EngGlow3D(emit, t, fire);
                 PvModelEnd();
                 return;
             }
@@ -183,6 +190,38 @@ namespace Arena
                 Circle(e + d * 3f * mU, 4.5f * fire * mU, Mc(MWhite.WithAlpha(0.7f * fire)), 10);
                 Line(e + d * 1.5f * mU, e + d * 11f * mU, 2.4f * fire * mU, Mc(EngCyan.WithAlpha(fire)));
             }
+        }
+
+        /// The rivet gun, its grip at `g`; where its emitter is.
+        Vector3 EngGun3D(Vector3 g)
+        {
+            Rgba gunDark = Hx(0x1c2129), gunBody = Hx(0x5d6878);
+            M3Box(g.x - 0.3f, g.y, g.z - 2.8f, 1.6f, 1.4f, 2.8f, gunDark);              // the pistol grip
+            M3Box(g.x + 4f, g.y, g.z + 2f, 8.5f, 2.6f, 2.6f, gunBody);                   // the body
+            M3Box(g.x + 5.5f, g.y, g.z + 5.6f, 4.5f, 2f, 1f, gunDark);                    // the rivet hopper
+            m3Bias = 0.4f;
+            for (int i = 0; i < 4; i++) M3Box(g.x + 2.4f + i * 2.1f, g.y, g.z + 6.9f, 0.7f, 0.7f, 0.4f, EngSteel);
+            for (int s = -1; s <= 1; s += 2)
+            {
+                M3Box(g.x + 3f, g.y + s * 2.75f, g.z + 2f, 0.4f, 0.2f, 2.2f, EngCyan, false);
+                M3Box(g.x + 6f, g.y + s * 2.75f, g.z + 2f, 0.4f, 0.2f, 2.2f, EngCyan, false);
+            }
+            m3Bias = 0f;
+            M3Box(g.x + 15f, g.y, g.z + 2f, 2.6f, 2.2f, 2.2f, gunDark);                   // the nose
+            var emit = new Vector3(g.x + 17.8f, g.y, g.z + 2f);
+            M3Box(emit.x, emit.y, emit.z, 0.3f, 1.5f, 1.5f, EngCyan, false);              // the emitter
+            return emit;
+        }
+
+        /// The emitter's glow, an upright sprite where it really is.
+        void EngGlow3D(Vector3 emit, float t, float fire)
+        {
+            float pulse = 0.6f + 0.4f * Mathf.Sin(t * 5f) + fire;
+            PvSpriteAtBody(emit);
+            Circle(pvAnchor, 3.4f * mU, Mc(EngCyan.WithAlpha(0.18f * pulse)), 12);
+            Circle(pvAnchor, 1.2f * mU, Mc(MWhite), 6);
+            if (fire > 0f)
+                Circle(pvAnchor, 4.5f * fire * mU, Mc(MWhite.WithAlpha(0.7f * fire)), 10);
         }
     }
 }

@@ -154,6 +154,13 @@ namespace Arena
         /// A box on its own axes (unit, body frame) with half sizes h.
         void M3OBox(Vector3 c, Vector3 ax, Vector3 ay, Vector3 az, Vector3 h, Rgba col, bool lit = true)
         {
+            if (msCast)
+            {
+                msPlain = !lit;
+                MsBox(c, ax, ay, az, h, Mathf.Min(h.x, Mathf.Min(h.y, h.z)) * 0.4f, col);
+                msPlain = false;
+                return;
+            }
             M3Open(out int f0);
             Vector3 X = ax * h.x, Y = ay * h.y, Z = az * h.z;
             for (int s = -1; s <= 1; s += 2)
@@ -186,6 +193,15 @@ namespace Arena
         /// A standing cylinder or cone (axis z): its base centre, radii at the bottom and top, height, sides.
         void M3Cyl(float x, float y, float z0, float r0, float r1, float hgt, int n, Rgba col, bool lit = true)
         {
+            if (msCast)
+            {
+                MsO(x, z0, r0, r0); MsO(x, z0 + hgt, r1, r1);
+                Vector3 keep = msFo;
+                msFo += msFy * y;
+                MsLathe(col, n, 0, 0f, 0f, 0f, lit);
+                msFo = keep;
+                return;
+            }
             M3Open(out int f0);
             M3Rings(n);
             var bot = m3RingA; var top = m3RingB;
@@ -218,6 +234,11 @@ namespace Arena
             if (u.sqrMagnitude < 1e-4f) u = Vector3.Cross(ax, Vector3.right);
             u.Normalize();
             Vector3 v = Vector3.Cross(u, ax);
+            if (msCast)
+            {
+                MsTube(a, b, ax, u, v, r0, r1, n, col, lit);
+                return;
+            }
             M3Open(out int f0);
             M3Rings(n);
             var e0 = m3RingA; var e1 = m3RingB;

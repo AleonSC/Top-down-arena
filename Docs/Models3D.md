@@ -1,7 +1,7 @@
 # Detailed 3D models (design)
 
 Status: **steps 1 to 4 built (Dec 23)**: the kit, the Neon finish (the owner's pick: "use neon for all, fix the speed
-first"), the speed, every regular enemy (91) and every boss. Next, step 5: players, minions, turrets and props. The 3D view
+first"), the speed, every regular enemy (91), every boss and the players. Next in step 5: minions, turrets and props. The 3D view
 only: Top-down and first person stay as they are.
 
 ## Goal
@@ -34,7 +34,10 @@ The 3D view's models more detailed and refined, and every enemy a real figure in
 4. The bosses, posed for every move and phase: SculptedBeasts.cs (Colossus, Hive Queen, Devourer), SculptedRulers.cs (Warden, Storm
    Herald, Twin Reapers, Dual Reaper), SculptedOmens.cs (Lich, Duelist, Singularity, Eclipse, Gatekeeper); with them the Decoy,
    the Phylactery, the Singularity's shards and its Gravity and Cage Wells. **Built.**
-5. Players, minions, turrets and props refined with the same kit.
+5. The rest, refined with the same kit:
+   - Players: SculptedPlayers.cs, all eight classes by role, their arms on the weapon's own pose; the Soldier's guns and the rivet gun
+     recast (`msCast`: the solids of Solids.cs bevelled, smooth, with an edge). Other weapons are still their raised drawings. **Built.**
+   - Minions, turrets, props and fixtures.
 
-Preview: `SCULPT=<-1 off, 0-2 finish> MODELCLEAN=1 VIEW=3d NINJA=0 MODELSHEET=enemies:Grunt,Brute MODELTURN=0.5 ZOOM=6 CAMAT=640,360
+Preview (players: `MODELSHEET=players:Knight/Tank,Ninja/Dps/2`): `SCULPT=<-1 off, 0-2 finish> MODELCLEAN=1 VIEW=3d NINJA=0 MODELSHEET=enemies:Grunt,Brute MODELTURN=0.5 ZOOM=6 CAMAT=640,360
 Tools/Preview/shot.sh x hud -50 9 1`; `MODELPOSE=walk` or `wind,p1` catches them walking or winding up (`v1`: a variant); `enemies:Lich~Stage=Undeath,Warden~Turn=Fan~TurnT=0.7` sets fields of a boss's own state.
