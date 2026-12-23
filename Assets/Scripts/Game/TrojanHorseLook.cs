@@ -61,6 +61,22 @@ namespace Arena
             }
             Ellipse(c + new V2(-3f, 5f), 58f * k, 31f * k, z.Aim, new Rgba(0f, 0f, 0f, 0.35f), 20);  // shadow
 
+            if (MsThings)  // (the 3D view: its model, Views/Models/SculptedDeployables.cs)
+            {
+                bool left = false, right = false;
+                foreach (var p in game.Players.Values)
+                    if (p.HorseId == z.Id && !p.Downed && game.HoldingFire(p))
+                    {
+                        if (V2.FromAngle(p.Aim).Dot(hsS) >= 0f) right = true; else left = true;
+                    }
+                MsHorse(z, k, bob, flash > 0f && fxOn ? flash / 0.1f : 0f, left, right, t);
+                MsThingBars(z.Pos, 60f);
+                DrawHorseBar(z, age, frac);
+                PvFloor();
+                DrawHorseBoardRing(z, t);
+                return;
+            }
+
             // wheels: dark blocks with spokes that turn as it rolls
             float spin = Mathf.Repeat(z.Marched * 0.5f, 6f);
             for (int w = 0; w < 4; w++)
@@ -121,6 +137,12 @@ namespace Arena
                 Line(HsP(mx * k, 0f), HsP((mx - 3f) * k, 0f), 3f, HorseIron);
 
             DrawHorseBar(z, age, frac);
+            DrawHorseBoardRing(z, t);
+        }
+
+        /// The gold ring you can climb in from.
+        void DrawHorseBoardRing(Zone z, float t)
+        {
             var me = game.Me;
             if (fxOn && me != null && !me.Downed && !Game.Riding(me) && me.Pos.CloserThan(z.Pos, Game.HorseBoardR))
                 Arc(z.Pos, Game.HorseBoardR, 1.5f, HorseGoldC.WithAlpha(0.35f + 0.35f * Mathf.Sin(t * 6f)), 40);

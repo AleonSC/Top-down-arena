@@ -39,6 +39,9 @@ namespace Arena
             DrawGustLayer(z.Pos, r * 1.0f, spin * 1.35f, 7, 2.6f, a, t);
             DrawGustLayer(z.Pos, r * 1.12f, spin * 0.8f, 5, 1.6f, a, t);
 
+            if (MsThings)
+                MsGust(z, r, a, age);  // (the 3D view: ribbons of wind climbing its rim, Views/Models/SculptedDeployables.cs)
+
             // dust motes riding the wind
             for (int i = 0; i < 28; i++)
             {

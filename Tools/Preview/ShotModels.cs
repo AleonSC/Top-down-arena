@@ -97,9 +97,15 @@ partial class Shot {
           m.Pos = m.Disp = at; m.T = 12f; if (m.Kind == MinionKind.Thrall) m.Pact = (byte)EnemyType.Grunt;
           if (m.Kind == MinionKind.ClotCrystal) m.Stacks = Game.CryIdle; if (m.Kind == MinionKind.TunnelWorm || m.Kind == MinionKind.Bee) m.Wind = 1f;
         } else {
-          var k = (ZoneKind)Enum.Parse(typeof(ZoneKind), names[i]);
+          var own = names[i].Split('~'); var k = (ZoneKind)Enum.Parse(typeof(ZoneKind), own[0]);  // (Stampede~age=1.2~Radius=80~Marched=60~Aim=0: seconds in, its own fields; bones=<n>)
           var z = (Zone)az.Invoke(g, new object[] { k, me, at, num("MODELRADIUS", gap * 0.4f), 10f });
-          z.T = 10f * (1f - num("MODELAGE", 0.4f)); 
+          z.T = 10f * (1f - num("MODELAGE", 0.4f));
+          foreach (var set in own.Skip(1)) {
+            var kv = set.Split('='); float v = float.Parse(kv[1], ic);
+            if (kv[0] == "age") z.T = z.Duration - v;
+            else if (kv[0] == "bones") { z.Bones = new byte[(int)v]; for (int b = 0; b < z.Bones.Length; b++) z.Bones[b] = (byte)(255 - b * 60 % 240); }
+            else typeof(Zone).GetField(kv[0]).SetValue(z, v);
+          }
         }
       } catch (Exception x) { Console.Error.WriteLine(names[i] + ": " + (x.InnerException ?? x).Message); }
     }

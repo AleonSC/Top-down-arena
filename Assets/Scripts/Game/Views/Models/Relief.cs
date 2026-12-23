@@ -70,6 +70,7 @@ namespace Arena
             toCam = toCam.Length > 1e-4f ? toCam / toCam.Length : new V2(0f, 1f);
             rlL = (new V2(pvRight.x, pvRight.y) * -0.75f + toCam * 0.45f).Normalized();
             rlFace = toCam; rlRight = new V2(pvRight.x, pvRight.y); rlAxR = new V2(1f, 0f); rlAxU = new V2(0f, -1f);
+            RlTurnBegin(at, z, mid.z);  // (sculpted: Turned.cs)
             rlApp = this;
             rlOn = true;
         }
@@ -180,6 +181,7 @@ namespace Arena
         {
             if (pvProject && !PvHidesMe(p))
                 PvReliefHeld(p.Disp, p.Def.BodyR, (PvHeroes ? MsHeldZ * MsHeroU : FigChest + 3f) * p.Def.BodyR / 18f);
+            rlEdge = MsHeroEdge(p.Def.Color);
             PvReliefFaint(p);
         }
 
@@ -190,6 +192,7 @@ namespace Arena
                 return;
             RlFlush();
             rlOn = false;
+            RlTurnEnd();
             pvModelNow = false;
         }
 
@@ -319,7 +322,8 @@ namespace Arena
             bool ring = n > 4 && !fan && fill < 0.62f && !RlCovers(n, c);  // open in the middle
             float reach = (c - rlAt).Length + A;
             bool wide = reach > rlR * 1.35f && B > rlR * 0.9f;
-            bool shadow = glCur.a < 0.9f && glCur.r + glCur.g + glCur.b < 0.12f && rlSolidA >= RlSolidAlpha && rlSolids.Count == 0;  // the drawing's own shadow on the floor
+            float ink = glCur.r + glCur.g + glCur.b;
+            bool shadow = rlSolids.Count == 0 && (glCur.a < 0.9f && ink < 0.12f && rlSolidA >= RlSolidAlpha || glCur.a < 0.7f && ink < 0.13f);  // the drawing's own shadow or crater on the floor
             bool solid = glCur.a >= rlSolidA && A < rlR * rlLong && !shadow;
 
             if (rlShot)
@@ -328,6 +332,8 @@ namespace Arena
                 rlN = 0;
                 return;
             }
+
+            rlTc = c; rlTx = ax; rlTA = A; rlTB = B; rlTArea = area;
 
             // what it stands on: the lids under its middle and most of it
             float under, edge = 999f;
@@ -356,6 +362,8 @@ namespace Arena
                 float ka = A / last.A, kb = B / last.B;
                 if ((c - last.C).Length < last.B * 0.22f + 0.4f && ka > 0.66f && ka < 1.03f && kb > 0.55f && kb < 1.06f)  // the fill of its outline
                 {
+                    if (RlTurns && (ka > 0.82f || last.A - A < rlR * 0.16f) && (kb > 0.7f || last.B - B < rlR * 0.12f))
+                        RlDropOutline();
                     last.Bev = RlRaise(n, last.Base, last.Top + 0.05f, fan, hub, last.Ball);
                     last.Top += 0.05f; last.A = Mathf.Max(last.A, A); last.B = Mathf.Max(last.B, B);
                     rlSolids[rlSolids.Count - 1] = last;
@@ -411,6 +419,8 @@ namespace Arena
                         h = Mathf.Min(h, 0.6f + rlR * 0.05f);
                     if (z0 + h > rlZ0 + rlR * 3f && rlTall <= 0f)
                         h = Mathf.Max(0.3f, rlZ0 + rlR * 3f - z0);
+                    if (n == 2 && RlTurns && A > B * 2f && B < rlR * 0.34f)  // (a rod is as thick as it is wide)
+                        h = Mathf.Max(h, B * (stands ? 1.2f : 1.7f));
                     float bev = RlRaise(n, z0, z0 + h, fan, hub, ball);
                     if (!ring)
                         rlSolids.Add(new RlSolid { C = c, Ax = ax, A = A, B = B, Base = z0, Top = z0 + h, Bev = bev, Level = lay, Round = fan || n > 4, Ball = ball });
@@ -476,6 +486,9 @@ namespace Arena
         /// The shape as a solid from z0 to z1: its sides turned to the camera, a bevel round a disc (its height returned), its lid.
         float RlRaise(int n, float z0, float z1, bool fan, V2 hub, bool ball)
         {
+            if (RlTurns && RlSculpt(n, z0, z1, fan, hub, ball))
+                return 0f;
+            rlFrom = -1;
             Color own = glCur;
             int e = (z1 - z0) * rlPx < 0.5f ? 0 : RlOutline(n, fan);  // (sides under half a pixel high don't show)
             float h = z1 - z0;

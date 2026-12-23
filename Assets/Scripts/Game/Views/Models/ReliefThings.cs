@@ -213,10 +213,23 @@ namespace Arena
             PvFloor();
         }
 
+        /// Zones whose look calls a sculpted model for the part that stands (SculptedDeployables.cs, SculptedHerd.cs).
+        static bool PvZoneSculpted(ZoneKind k)
+        {
+            switch (k)
+            {
+                case ZoneKind.BloodSapling: case ZoneKind.BloodWall: case ZoneKind.BonePhalanx: case ZoneKind.BonePrison: case ZoneKind.Caltrop: case ZoneKind.CaveInPillar:
+                case ZoneKind.Claymore: case ZoneKind.Cover: case ZoneKind.DecoyDummy: case ZoneKind.Grave: case ZoneKind.GustGate: case ZoneKind.LightningRod:
+                case ZoneKind.Stampede: case ZoneKind.TortoiseOracle: case ZoneKind.TrojanHorse:
+                    return true;
+            }
+            return false;
+        }
+
         /// A ground zone that is a thing: raised as a whole (what lies past it, its rings and washes, stays on the floor).
         void PvZoneBegin(Zone z)
         {
-            if (!Pv3D)
+            if (!Pv3D || msOn && PvZoneSculpted(z.Kind))
                 return;
             switch (z.Kind)
             {

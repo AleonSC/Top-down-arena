@@ -76,6 +76,12 @@ namespace Arena
             }
             // The sapling: shadow, stem, two leaves, the bulb.
             Circle(z.Pos + new V2(0f, 2f), 9f * k, new Rgba(0f, 0f, 0f, 0.35f * fade), 14);
+            if (MsThings)  // (the 3D view: its model, Views/Models/SculptedDeployables.cs)
+            {
+                MsSapling(z, k, fill, fade, t);
+                Arc(z.Pos + new V2(0f, 2f), 17f, 1.6f, new Rgba(0.76f, 0.8f, 0.91f, 0.3f * fade), 24, -MathX.Pi / 2f, MathX.Tau * Mathf.Clamp01(z.T / Game.BgLife));
+                return;
+            }
             V2 foot = z.Pos + new V2(0f, 2f * k), mid = z.Pos + new V2(-3f * k, -7f * k), top = z.Pos + new V2(0f, -14f * k);
             Line(foot, mid, 3.5f * k, BgStem.WithAlpha(fade));
             Line(mid, top, 3f * k, BgStem.WithAlpha(fade));

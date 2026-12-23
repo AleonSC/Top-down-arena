@@ -207,7 +207,8 @@ namespace Arena
                 TkView v;
                 if (tkViews.TryGetValue(z.Id, out v))
                 {
-                    PvBeast(v.Disp, 30f * TkSize);  // (the 3D view: solid, Views/Models/ReliefThings.cs)
+                    if (!MsThings)
+                        PvBeast(v.Disp, 30f * TkSize);  // (the 3D view: solid, Views/Models/ReliefThings.cs)
                     DrawTusker(z, v, t);
                     PvFloor();
                 }
@@ -218,6 +219,7 @@ namespace Arena
         {
             float age = Game.TkAge(z), alpha = TuskerAlpha(z);
             float k = 1f, lift = 0f;
+            bool stomping = Game.TkStomping(z);
             if (age < Game.TkRise)
                 k = 0.4f + 0.6f * KEo(age / Game.TkRise);
             else if (Game.TkStomping(z))
@@ -239,7 +241,17 @@ namespace Arena
             float sk = TkSize * k;
             System.Func<float, float, V2> L = (x, y) => c + new V2(x, y).Rotated(v.Face) * sk;
             System.Func<Rgba, Rgba> Hurt = col => (v.Hurt > 0f ? col.Mix(Rgba.White, 0.7f) : col).WithAlpha(alpha);
-            GlowDisc(c, 62f * sk, TkSpirit, (0.16f + 0.06f * Mathf.Sin(t * 4f)) * alpha);
+            GlowDisc(MsThings ? v.Disp : c, 62f * sk, TkSpirit, (0.16f + 0.06f * Mathf.Sin(t * 4f)) * alpha);
+            if (MsThings)  // (the 3D view: its model, its streams at the height of its trunk, Views/Models/SculptedHerd.cs)
+            {
+                MsTusker(z, v, age < Game.TkRise ? k : 1f, lift / 16f, alpha, t);
+                PvRaise(v.Disp, 30f * TkSize, 4000f);
+                DrawTkStreams(z, v, v.Disp, sk, stomping, t);
+                MsThingBars(v.Disp, 34f);
+                DrawTkBars(z, v);
+                PvFloor();
+                return;
+            }
             // feet, stepping as it walks
             float st = Mathf.Sin(v.Step * 0.14f);
             for (int i = 0; i < 4; i++)
@@ -313,13 +325,22 @@ namespace Arena
                 Circle(L(31.4f, s * 7.5f - 0.6f), 0.6f * sk, Rgba.White.WithAlpha(0.8f * alpha), 6);
             }
             // the trunk: from its brow, swinging after what it sprays (curled up as it rears)
-            bool stomping = Game.TkStomping(z);
             DrawTkTrunk(c, v, sk, stomping ? v.Face - 1.3f : v.Trunk, alpha, z.Side != 0 && !stomping);
+            DrawTkStreams(z, v, c, sk, stomping, t);
+            DrawTkBars(z, v);
+        }
+
+        void DrawTkStreams(Zone z, TkView v, V2 c, float sk, bool stomping, float t)
+        {
             if (z.Rider != 0 && !stomping)  // mastered: the second stream leaves the same trunk
                 DrawTkStream(TkTip(c, v, sk, v.Trunk2), v.Trunk2, z.Origin2, t);
             if (z.Side != 0 && !stomping)
                 DrawTkStream(TkTip(c, v, sk, v.Trunk), v.Trunk, z.Origin, t);
-            // health and time
+        }
+
+        /// Over it: its health and time.
+        void DrawTkBars(Zone z, TkView v)
+        {
             if (Game.TuskerUp(z))
             {
                 float w = 64f, by = -50f * TkSize;

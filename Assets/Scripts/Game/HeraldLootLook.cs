@@ -39,6 +39,11 @@ namespace Arena
                 }
             Circle(z.Pos + new V2(0f, 6f), 12f, new Rgba(0f, 0f, 0f, 0.45f * fade), 14);
             Circle(z.Pos, 18f, StormBlue.WithAlpha(0.08f * fade), 14);
+            if (MsThings)  // (the 3D view: its model, Views/Models/SculptedDeployables.cs)
+            {
+                MsStormRod(z, drop, fade, t);
+                return;
+            }
             PvThingUp(z.Pos + new V2(0f, 4f), 11f);  // (the 3D view: it stands up, Views/Models/ReliefThings.cs)
             FillRect(z.Pos.X - 5f, z.Pos.Y - 30f * drop, 10f, 4f + 30f * drop, new Rgba(0.29f, 0.35f, 0.46f, fade));
             Circle(tip, 14f, StormBlue.WithAlpha(0.25f * fade * drop), 14);

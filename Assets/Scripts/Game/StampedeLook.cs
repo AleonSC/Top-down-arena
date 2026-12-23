@@ -46,7 +46,10 @@ namespace Arena
                 float lane = (i - (n - 1) * 0.5f) * Game.StampedeSpacing;
                 float lag = (KHash(z.Id * 7f + i) - 0.5f) * 14f;
                 V2 at = z.Pos + perp * lane + dir * lag;
-                DrawStampedeBeast(at, z.Aim, StampedeKind(i), run + i * 1.3f, a, leg >= 0 && alpha > 0.5f, z.Id * 13f + i);
+                if (MsThings)  // (the 3D view: its model, Views/Models/SculptedHerd.cs)
+                    MsStampeder(100000000 + z.Id * 32 + i, at, z.Aim, StampedeKind(i), run + i * 1.3f, a);
+                else
+                    DrawStampedeBeast(at, z.Aim, StampedeKind(i), run + i * 1.3f, a, leg >= 0 && alpha > 0.5f, z.Id * 13f + i);
             }
         }
 

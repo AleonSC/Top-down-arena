@@ -117,6 +117,11 @@ namespace Arena
                 float u = Game.LandSharkLeap(z);
                 if (u < 0f)
                     continue;
+                if (MsThings)  // (the 3D view: its model, Views/Models/SculptedHerd.cs)
+                {
+                    DrawLandSharkLeap(z, u);
+                    continue;
+                }
                 PvDrawnUp(LandSharkGround(z, u, out float sharkUp), 40f, sharkUp);  // (the 3D view: solid, leaping over the floor, Views/Models/ReliefThings.cs)
                 DrawLandSharkLeap(z, u);
                 PvFloor();
@@ -158,6 +163,11 @@ namespace Arena
                     float a = -Mathf.PI / 2f + (d - 3) * 0.35f, fly = p * (34f + 10f * KHash(z.Id * 3f + d + end));
                     GlowDisc(at + V2.FromAngle(a) * fly + new V2(0f, fly * fly * 0.012f), 3f, SharkFoam, 0.8f * (1f - p));
                 }
+            }
+            if (MsThings)
+            {
+                MsLandShark(z, ground, h, Mathf.Atan2(Mathf.PI * Mathf.Cos(Mathf.PI * u) * SharkJump * size, span), size, open, game.AnimT);
+                return;
             }
             V2 fwd = V2.FromAngle(vel.Angle);
             V2 side = dir.X >= 0f ? new V2(fwd.Y, -fwd.X) : new V2(-fwd.Y, fwd.X);  // the back faces up the screen, the belly down, all the way

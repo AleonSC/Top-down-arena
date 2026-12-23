@@ -117,8 +117,13 @@ namespace Arena
             {
                 if (u >= Game.DecoyFly)
                 {
-                    DrawDecoyBody(z.Pos, 1f, 1f, frac < 0.5f ? 0.9f : 1f, 0f, 1f, 0f);
+                    if (MsThings)
+                        MsDecoy(z, 1f, 1f, frac < 0.5f ? 0.9f : 1f, 0f);
+                    else
+                        DrawDecoyBody(z.Pos, 1f, 1f, frac < 0.5f ? 0.9f : 1f, 0f, 1f, 0f);
+                    MsThingBars(z.Pos, 24f);
                     DrawDecoyBar(z, 1f, frac);
+                    PvFloor();
                 }
                 return;
             }
@@ -164,8 +169,13 @@ namespace Arena
                 for (int d = 0; d < dashes; d++)
                     Arc(z.Pos, Game.DecoyPull, 1.5f, DecoyPull.WithAlpha(a), 3, t * 0.08f + d * MathX.Tau / dashes, MathX.Tau / dashes * 0.45f);
             }
-            DrawDecoyBody(z.Pos, s, 1f + wave * 0.1f + bob, sag * (1f - wave * 0.08f - bob), sway, 1f, 0f);
+            if (MsThings)  // (the 3D view: its model, Views/Models/SculptedDeployables.cs)
+                MsDecoy(z, s, 1f + wave * 0.1f + bob, sag * (1f - wave * 0.08f - bob), sway);
+            else
+                DrawDecoyBody(z.Pos, s, 1f + wave * 0.1f + bob, sag * (1f - wave * 0.08f - bob), sway, 1f, 0f);
+            MsThingBars(z.Pos, 24f);
             DrawDecoyBar(z, inf, frac);
+            PvFloor();
         }
 
         /// The health bar over a dummy: green, amber under half, red under a quarter, with a pale drain behind it.

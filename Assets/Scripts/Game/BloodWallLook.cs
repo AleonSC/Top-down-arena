@@ -47,6 +47,12 @@ namespace Arena
             float len = d.Length;
             V2 dir = len > 0.01f ? d / len : new V2(1f, 0f), n = dir.Orthogonal();
             float alpha = crumble;
+            if (MsThings)  // (the 3D view: its model, Views/Models/SculptedDeployables.cs)
+            {
+                float hb = Mathf.Repeat(t * WallBeat(z.Owner) - age * 0.9f, 1f);
+                MsBloodWall(z, a, b, n, k, grow * crumble, dark, alpha, hb > 0.86f ? Mathf.Sin((hb - 0.86f) / 0.14f * Mathf.PI) * (1f - dark) * crumble : 0f);
+                return;
+            }
             DrawStrands(a, b, n, k - 1f, k, grow * crumble, dark, alpha);
             // a thorn every third node, alternating sides; it springs out as the node goes down and draws back before the crumble
             int ki = Mathf.RoundToInt(k);

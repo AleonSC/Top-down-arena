@@ -46,6 +46,12 @@ namespace Arena
             V2 g = z.Pos;
             GlowDisc(g, 30f, SoulCol, 0.12f * a * pulse);
             Ellipse(g + new V2(0f, 4f), 17f, 11f, 0f, new Rgba(0f, 0f, 0f, 0.35f * a), 16);
+            if (MsThings)  // (the 3D view: its models, Views/Models/SculptedDeployables.cs)
+            {
+                MsHeadstone(z.Id * 2 + 1, g - new V2(0f, 8f), 0.46f, z.Aim, SoulCol, pulse, a, rise);
+                MsGraveHands(z, a, pulse, Mathf.Clamp01(age / 3f), t);
+                return;
+            }
             Ellipse(g + new V2(0f, 2f), 15f, 9f, 0f, LSoil.WithAlpha(a), 16);
             Ellipse(g + new V2(-2f, 0f), 10f, 6f, 0f, LSoilHi.WithAlpha(a), 12);
             Line(g + new V2(-7f, -1f), g + new V2(0f, 4f), 1.4f, SoulCol.WithAlpha(0.6f * a * pulse));
