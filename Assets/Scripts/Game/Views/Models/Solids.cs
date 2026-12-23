@@ -16,7 +16,7 @@ namespace Arena
     {
         const float M3Tilt = 0.55f;  // Top-down: screen lift per unit of height
 
-        struct M3Face { public int P0, N; public Rgba Col; }
+        struct M3Face { public int P0, N, C0; public Rgba Col; public bool Smooth; }  // Smooth: a colour a corner, from m3Vc[C0] (Sculpt.cs)
         struct M3Solid { public float Depth; public int Order, F0, FN; }
         readonly List<V2> m3Pts = new List<V2>(512);
         readonly List<M3Face> m3Faces = new List<M3Face>(192);
@@ -257,6 +257,17 @@ namespace Arena
                 for (int f = s.F0; f < s.F0 + s.FN; f++)
                 {
                     var face = m3Faces[f];
+                    if (face.Smooth)
+                    {
+                        for (int i = 1; i + 1 < face.N; i++)
+                        {
+                            Vector3 p = m3W[face.P0], q = m3W[face.P0 + i], w = m3W[face.P0 + i + 1];
+                            glCur = m3Vc[face.C0]; PvVtx(PvToCam(p.x, p.y, p.z));
+                            glCur = m3Vc[face.C0 + i]; PvVtx(PvToCam(q.x, q.y, q.z));
+                            glCur = m3Vc[face.C0 + i + 1]; PvVtx(PvToCam(w.x, w.y, w.z));
+                        }
+                        continue;
+                    }
                     SetColor(Mc(face.Col));
                     if (m3Pv)
                     {

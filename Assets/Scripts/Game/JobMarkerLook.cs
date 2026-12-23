@@ -31,6 +31,9 @@ namespace Arena
         {
             if (!HasJobMarker(e))
                 return;
+            float keepLift = pvLift;
+            if (pvEnemyLid && PvSculpted(e))
+                pvLift = 0.4f;  // (the 3D view's figures: on the floor at its feet)
             var job = Game.JobOf(e.Type);
             Rgba c = JobColors[(int)job].WithAlpha(0.9f);
             V2 at = pos + new V2(0f, r + 7f);
@@ -48,6 +51,7 @@ namespace Arena
                 case EnemyJob.Disruptor: Polygon(m, 3.8f, 4, 0f, c); break;
                 default: Polygon(m, 3.6f, 4, MathX.Pi / 4f, c); break;
             }
+            pvLift = keepLift;
         }
     }
 }

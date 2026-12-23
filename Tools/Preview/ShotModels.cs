@@ -8,6 +8,11 @@ partial class Shot {
   /// shots: every bullet kind halfway through its flight; cards: a chest card of each LootKind, turning.
   /// e.g. MODELSHEET=enemies VIEW=3d NINJA=0 ZOOM=1.6 CAMAT=640,360 shot.sh x hud -50 9 1 (the Devourer's open arena); bosses only when named
   static void ModelSheet(Player me) {
+    string sculpt = Environment.GetEnvironmentVariable("SCULPT");  // SCULPT=<-1 off, 0 Facet, 1 Smooth, 2 Neon>: the enemies' figures (Views/Models/Sculpt.cs)
+    if (sculpt != null) {
+      typeof(ArenaApp).GetField("msOn", f2).SetValue(app, sculpt != "-1");
+      typeof(ArenaApp).GetField("msFinish", f2).SetValue(app, Math.Max(0, int.Parse(sculpt)));
+    }
     string want = Environment.GetEnvironmentVariable("MODELSHEET");
     if (want == null) return;
     var ic = System.Globalization.CultureInfo.InvariantCulture;
