@@ -137,7 +137,9 @@ namespace Arena
                 float a = Mathf.Lerp(-Game.GrounderArc, Game.GrounderArc, k / (float)n);
                 MsE(V3(cx, 0f, 0f) + MsRound(a, R + 1f, 7f + b), V3(cx, 0f, 0f) + MsRound(a, R - 2f, 38f + b));
             }
-            MsSheet(MsCopper);
+            float over = MsFront() ? 7f : 0f;                                      // (from the front it hides the gloves behind it)
+            MsSheet(MsCopper, over);
+            m3Bias = over + 1f;
             for (int e2 = 0; e2 < 2; e2++)                                       // its two rolled edges
             {
                 float z = e2 == 0 ? 7f : 38f, rr = e2 == 0 ? R + 1f : R - 2f;
@@ -147,7 +149,7 @@ namespace Arena
                     MsLimb(V3(cx, 0f, 0f) + MsRound(a, rr, z + b), V3(cx, 0f, 0f) + MsRound(a2, rr, z + b), 1.6f, 1.6f, MsCopper.Mix(MsBoot, 0.35f), 6);
                 }
             }
-            m3Bias = 3f;
+            m3Bias = over + 3f;
             if (charge > 0f)
             {
                 int m = Mathf.Clamp(Mathf.CeilToInt(n * charge), 2, n);

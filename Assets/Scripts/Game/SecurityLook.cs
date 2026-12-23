@@ -208,7 +208,7 @@ namespace Arena
         {
             int n = e.Phase;
             const float w = 8f, tot = Game.SecurityMag * w + 10f;
-            V2 c = pos + new V2(0f, -r - 22f);
+            V2 c = pos + new V2(0f, PvSculpted(e) ? -8f : -r - 22f);  // (over a figure's cap in the 3D view)
             float x0 = c.X - tot / 2f;
             Rgba plate = new Rgba(0f, 0f, 0f, 0.5f);
             FillRect(x0 + 5f, c.Y - 8f, tot - 10f, 16f, plate);

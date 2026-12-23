@@ -22,8 +22,10 @@ namespace Arena
             MsO(0f, 15.4f + b, 7.7f * broad, 9.5f * broad); MsO(0f, 18.4f + b, 7.7f * broad, 9.5f * broad); MsLathe(MsBoot, 16);
             msGloss = 0.8f;
             MsBox(7.8f * broad, 0f, 17f + b, 0.9f, 1.9f, 1.5f, 0.4f, badge);
-            MsBox(0.5f, -9.6f * broad, 16f + b, 2.4f, 1.6f, 3f, 0.6f, MsGun);       // the radio and a pouch
-            MsBox(0.5f, 9.6f * broad, 16f + b, 2.4f, 1.6f, 2.4f, 0.6f, MsLeather);
+            if (msSeg >= 1f)
+                MsBox(0.5f, -9.6f * broad, 16f + b, 2.4f, 1.6f, 3f, 0.6f, MsGun);       // the radio and a pouch
+            if (msSeg >= 1f)
+                MsBox(0.5f, 9.6f * broad, 16f + b, 2.4f, 1.6f, 2.4f, 0.6f, MsLeather);
             m3Bias = 1.6f;
             msGloss = 0.1f;
             MsLimb(V3(6.4f * broad, 0f, 33f + b), V3(8.6f * broad, 0f, 23f + b), 0.9f, 1.5f, MsBoot, 5);  // the tie
@@ -42,8 +44,9 @@ namespace Arena
             msGloss = 0.15f;
             MsBlob(0f, 0f, 0f, 5.8f, 5.6f, 6.4f, OfficerSkin);
             m3Bias = 1.5f;
-            MsBlob(6f, 0f, -0.8f, 1.2f, 1.1f, 1.3f, OfficerSkin.Mix(new Rgba(0.85f, 0.4f, 0.3f), 0.25f));
-            for (int s = -1; s <= 1; s += 2)
+            if (msSeg >= 1f)
+                MsBlob(6f, 0f, -0.8f, 1.2f, 1.1f, 1.3f, OfficerSkin.Mix(new Rgba(0.85f, 0.4f, 0.3f), 0.25f));
+            for (int s = -1; s <= 1 && msSeg >= 0.6f; s += 2)
                 MsGlow(5.4f, s * 2.1f, 0.9f, 0.7f, 0.9f, 1f, MsBoot);
             m3Bias = 0f;
             MsO(0f, 2.6f, 6.4f, 6.3f); MsO(0f, 5.4f, 6.6f, 6.5f);
@@ -179,7 +182,7 @@ namespace Arena
             MsLimb(V3(6.4f, -8f, 31f + b), V3(9.6f, 1f, 25f + b), 1.5f, 1.5f, MsLeather, 6);  // the bandolier
             MsLimb(V3(9.6f, 1f, 25f + b), V3(7f, 9f, 19f + b), 1.5f, 1.5f, MsLeather, 6);
             m3Bias = 2.2f;
-            for (int k = 0; k < 3; k++)
+            for (int k = 0; k < 3 && msSeg >= 0.6f; k++)
                 MsLimb(V3(9f + (k == 1 ? 1.4f : 0f), -5.4f + k * 5.6f, 31f - k * 4f + b), V3(9f + (k == 1 ? 1.4f : 0f), -5.4f + k * 5.6f, 26f - k * 4f + b), 1.7f, 1.7f, GasGreen, 7);
             m3Bias = 0f;
             MsHands(hand, V3(14f, -10f, 23f + b), GrenOlive, OfficerGlove, b, 0.96f);
@@ -308,13 +311,14 @@ namespace Arena
             m3Bias = 0f;
             Vector3 hip = V3(1f, -12f, 16f + b), ring = hip + V3(-Mathf.Sin(sway) * 5f, -2f, -6f);   // the keys
             msGloss = 1f;
-            for (int k = 0; k < 8; k++)
-                MsLimb(ring + MsArcXZ(k * 0.785f, 5f), ring + MsArcXZ((k + 1) * 0.785f, 5f), 0.9f, 0.9f, KeyBrass, 5);
+            for (int k = 0, n = msSeg < 1f ? 5 : 8; k < n; k++)
+                MsLimb(ring + MsArcXZ(k * MathX.Tau / n, 5f), ring + MsArcXZ((k + 1) * MathX.Tau / n, 5f), 0.9f, 0.9f, KeyBrass, 5);
             for (int k = -1; k <= 1; k++)
             {
                 Vector3 from = ring + MsArcXZ(-1.571f + k * 0.5f, 5f), to = from + MsArcXZ(-1.571f + k * 0.45f - sway * 0.6f, 7f);
                 MsLimb(from, to, 0.9f, 0.9f, KeyBrass, 5);
-                MsBox(to.x + 1.2f, to.y, to.z + 0.8f, 1.5f, 0.6f, 1.2f, 0.2f, KeyBrass);
+                if (msSeg >= 1f)
+                    MsBox(to.x + 1.2f, to.y, to.z + 0.8f, 1.5f, 0.6f, 1.2f, 0.2f, KeyBrass);
             }
             MsWalk(e, out float swing, out float amt, out V2 mv);
             Vector3 right = planting ? V3(24f, 5f, 8f) : building ? V3(17f, 13f, 24f + b + 12f * lift) : V3(5f + swing * amt * 9f, 14f, 20f + b);
@@ -398,7 +402,7 @@ namespace Arena
                 msGloss = 1f;
                 Vector3 wrist = V3(hand.x - 2.6f, hand.y, hand.z);
                 MsLimb(wrist, wrist + V3(1.6f, 0f, 0f), 3.7f, 3.7f, MsSteel, 9);     // the cuff, a link or two still on it
-                for (int j = 0; j < 2; j++)
+                for (int j = 0; j < 2 && msSeg >= 1f; j++)
                     MsBlob(wrist.x, wrist.y, wrist.z - 4.6f - j * 2.8f, 0.8f + 0.6f * j, 1.4f - 0.6f * j, 1.7f, MsSteel);
                 if (bottle && k > 0)
                 {
@@ -509,7 +513,7 @@ namespace Arena
                 MsArm(sh, fist, V3(-0.6f, k * 1f, 0f), 29f, 5.4f, 5f, 5.4f, RioterSkin, RioterSkin);
                 Rgba tape = k > 0 && w > 0f ? ThugTape.Mix(PunchTell, w * (0.6f + 0.4f * Mathf.Sin(t * 30f))) : ThugTape;
                 MsBlob(fist.x + 1f, fist.y, fist.z, 7f, 6.6f, 6.4f, tape);
-                for (int q = -1; q <= 1; q++)
+                for (int q = -1; q <= 1 && msSeg >= 0.6f; q++)
                     MsBlob(fist.x + 6.4f, fist.y + q * 3.8f, fist.z + 1f, 2.3f, 2f, 2.4f, tape.Mix(MsBoot, 0.12f));
                 m3Bias = 1f;
                 if (k < 0)                                                          // the tattoo's bands
