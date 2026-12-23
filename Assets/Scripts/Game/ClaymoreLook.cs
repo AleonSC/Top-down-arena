@@ -57,7 +57,10 @@ namespace Arena
                 else
                     ClayConeEdge(z.Pos, z.Aim, half, reach, ClayWash.WithAlpha(0.6f));
             }
-            DrawClaymoreBody(z.Pos, z.Aim, armed, tripped, z.Marched > 0f, age, t);
+            if (MsThings)  // (the 3D view: its model, Views/Models/SculptedDeployables.cs)
+                MsClaymore(z, tripped ? Mathf.Repeat(t * 30f, 1f) < 0.5f : armed && Mathf.Repeat(t * 1.25f, 1f) < 0.3f, z.Marched > 0f, Mathf.Clamp01(age / 0.15f));
+            else
+                DrawClaymoreBody(z.Pos, z.Aim, armed, tripped, z.Marched > 0f, age, t);
         }
 
         /// The mine itself: a curved plate bowed toward its cone, two legs behind, its light (and a mastered spare blast's).

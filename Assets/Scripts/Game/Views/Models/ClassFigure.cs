@@ -126,6 +126,8 @@ namespace Arena
                     PvFigureBody();
             }
             PvReliefHeld(mO, 18f * mU, (figMs ? MsHeldZ * MsHeroU - 1.5f : FigChest + 1.5f) * mU);  // (solid: Relief.cs)
+            if (figP != null)
+                rlEdge = MsHeroEdge(figP.Def.Color);
             rlSolidA = RlSolidAlpha * Mathf.Min(1f, mAlpha);
         }
 

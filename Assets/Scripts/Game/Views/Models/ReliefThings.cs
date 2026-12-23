@@ -5,7 +5,7 @@ namespace Arena
     /// Things on the arena floor as solids in the 3D view (Docs/Views.md, Dec 22), by the relief engine (Relief.cs): deployables and
     /// placed abilities (PvZoneBegin, by ZoneKind), big summons, fixtures, set pieces, doors and gates. Each look calls one of these
     /// round the part of its drawing that stands, and PvFloor after it; what it draws outside them (rings, glows, time arcs) stays
-    /// on the floor. All are no-ops in Top-down, and in first person (the eye among them).
+    /// on the floor. Those with a sculpted model of their own call that instead (SculptedDeployables.cs). All are no-ops in Top-down, and in first person (the eye among them).
     ///   PvThing     drawn from above: raised off the floor (PvBeast: with legs and a tail hanging at its sides)
     ///   PvThingUp   drawn side-on (a tower, a flag, a bell): stands upright on its foot
     ///   PvDrawnUp   drawn from above but higher up the screen to show it flies: put back over its place, that high
@@ -213,10 +213,23 @@ namespace Arena
             PvFloor();
         }
 
+        /// Zones whose look calls a sculpted model for the part that stands (SculptedDeployables.cs, SculptedHerd.cs).
+        static bool PvZoneSculpted(ZoneKind k)
+        {
+            switch (k)
+            {
+                case ZoneKind.BloodSapling: case ZoneKind.BloodWall: case ZoneKind.BonePhalanx: case ZoneKind.BonePrison: case ZoneKind.Caltrop: case ZoneKind.CaveInPillar:
+                case ZoneKind.Claymore: case ZoneKind.Cover: case ZoneKind.DecoyDummy: case ZoneKind.Grave: case ZoneKind.GustGate: case ZoneKind.LightningRod:
+                case ZoneKind.Stampede: case ZoneKind.TortoiseOracle: case ZoneKind.TrojanHorse:
+                    return true;
+            }
+            return false;
+        }
+
         /// A ground zone that is a thing: raised as a whole (what lies past it, its rings and washes, stays on the floor).
         void PvZoneBegin(Zone z)
         {
-            if (!Pv3D)
+            if (!Pv3D || msOn && PvZoneSculpted(z.Kind))
                 return;
             switch (z.Kind)
             {

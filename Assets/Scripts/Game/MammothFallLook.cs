@@ -183,9 +183,14 @@ namespace Arena
                     GlowDisc(at + new V2(Mathf.Cos(a) * r, Mathf.Sin(a) * r * 0.6f), 3f, i % 2 == 0 ? MfViolet : MfWoolLight, 0.9f * k);
                 }
                 float rear = f > 0.85f ? Mathf.Sin((f - 0.85f) / 0.15f * Mathf.PI) * 0.12f : 0f;
-                PvDrawnUp(MfOwnerAt(z), 42f, MfHover);  // (the 3D view: solid, up in the air, Views/Models/ReliefThings.cs)
-                DrawMammothBody(at, z.Aim, 0.55f + 0.5f * ease + rear, Mathf.Clamp01(f * 1.4f), f, t * 3.3f);
-                PvFloor();
+                if (MsThings)  // (the 3D view: its model, up in the air, Views/Models/SculptedHerd.cs)
+                    MsMammoth(z, MfOwnerAt(z), 0.55f + 0.5f * ease + rear, Mathf.Clamp01(f * 1.4f), f, t * 3.3f, MfHover);
+                else
+                {
+                    PvDrawnUp(MfOwnerAt(z), 42f, MfHover);
+                    DrawMammothBody(at, z.Aim, 0.55f + 0.5f * ease + rear, Mathf.Clamp01(f * 1.4f), f, t * 3.3f);
+                    PvFloor();
+                }
                 return;
             }
             if (age < Game.MfImpactAt)
@@ -199,9 +204,14 @@ namespace Arena
                         V2 back = V2.Lerp(z.Pos, z.Origin, eb) - new V2(0f, MfHover * (1f - eb));
                         GlowDisc(back, 26f - i * 3f, MfViolet, 0.35f - i * 0.05f);
                     }
-                PvDrawnUp(g, 42f, MfHover * (1f - e));
-                DrawMammothBody(at, z.Aim, 1.05f + 0.2f * (1f - k), 1f, 1f, 0f);
-                PvFloor();
+                if (MsThings)
+                    MsMammoth(z, g, 1.05f + 0.2f * (1f - k), 1f, 1f, 0f, MfHover * (1f - e));
+                else
+                {
+                    PvDrawnUp(g, 42f, MfHover * (1f - e));
+                    DrawMammothBody(at, z.Aim, 1.05f + 0.2f * (1f - k), 1f, 1f, 0f);
+                    PvFloor();
+                }
                 return;
             }
             if (!mfShook.Contains(z.Id))
@@ -235,6 +245,11 @@ namespace Arena
                         V2 m = disp + new V2((KHash(z.Id + i) - 0.5f) * 90f, (KHash(z.Id * 2f + i) - 0.5f) * 60f - 50f * k);
                         GlowDisc(m, 3.5f, MfViolet, (1f - alpha) * (1f - k));
                     }
+            }
+            if (MsThings)
+            {
+                MsMammoth(z, disp, 0.95f * squash, alpha, 1f, stomp, 0f);
+                return;
             }
             PvBeast(disp, 34f);
             DrawMammothBody(disp, z.Aim, 0.95f * squash, alpha, 1f, stomp);

@@ -77,6 +77,11 @@ namespace Arena
             float age = z.Duration - z.T, drop = Mathf.Clamp01(age / 0.18f);
             V2 at = z.Pos - new V2(0f, (1f - drop) * 40f);
             Circle(z.Pos + new V2(0f, 6f), z.Radius + 4f, new Rgba(0f, 0f, 0f, 0.4f * drop), 20);
+            if (MsThings)  // (the 3D view: its model, Views/Models/SculptedDeployables.cs)
+            {
+                MsCaveIn(z, drop);
+                return;
+            }
             Polygon(at, z.Radius, 7, z.Aim, new Rgba(0.43f, 0.35f, 0.27f));
             Polygon(at - new V2(2f, 3f), z.Radius * 0.62f, 7, z.Aim + 0.3f, new Rgba(0.56f, 0.46f, 0.35f));
             if (z.GuardFrac < 0.6f)  // cracks spreading as it wears

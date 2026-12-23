@@ -235,7 +235,13 @@ namespace Arena
                     continue;
                 float e = KEo(a), lane = Game.PhalanxLane(i, n);
                 V2 at = Game.PhalanxWorld(z, -14f * (1f - e), lane);
-                DrawPhalanxSkeleton(at, z.Aim, z.Bones[i] / 255f, z.Marched / 9f + i * 1.3f, PhalanxJabAge(z, i), Mathf.Clamp01(a * 2.5f), 0.75f + 0.25f * e, z.Id * 13f + i);
+                if (MsThings)  // (the 3D view: its model, Views/Models/SculptedHerd.cs)
+                {
+                    float jab = PhalanxJabAge(z, i), th = jab >= 0f && jab < BoneJabTime ? (jab < 0.07f ? KEo(jab / 0.07f) : 1f - KEo((jab - 0.07f) / 0.21f)) : 0f;
+                    MsPhalanxer(100000000 + z.Id * 32 + i, at, z.Aim, z.Bones[i] / 255f, z.Marched / 9f + i * 1.3f, th, Mathf.Clamp01(a * 2.5f), 0.75f + 0.25f * e, t);
+                }
+                else
+                    DrawPhalanxSkeleton(at, z.Aim, z.Bones[i] / 255f, z.Marched / 9f + i * 1.3f, PhalanxJabAge(z, i), Mathf.Clamp01(a * 2.5f), 0.75f + 0.25f * e, z.Id * 13f + i);
                 if (fxOn && a < 1f)
                     GlowDisc(Game.PhalanxWorld(z, 4f, lane), 14f * (1f - a), BoneSoul, 0.5f * (1f - a));
             }

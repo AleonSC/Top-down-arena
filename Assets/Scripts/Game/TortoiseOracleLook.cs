@@ -27,7 +27,7 @@ namespace Arena
                 Circle(z.Pos, reach, ToJade.WithAlpha(0.18f * fade), 40);
                 Arc(z.Pos, reach, 2f, ToJade.WithAlpha(0.8f * fade), 48);
                 Arc(z.Pos, R + 8f, 3f, ToGold.WithAlpha(0.85f * fade), 48, -MathX.Pi * 0.5f, MathX.Tau * left);
-                DrawTortoise(z.Pos, t, fade);
+                DrawTortoise(z.Id, z.Pos, t, fade);
                 return;
             }
             Circle(z.Pos, reach, ToJade.WithAlpha(0.13f * fade), 56);  // the pool, brighter towards the rim
@@ -69,16 +69,21 @@ namespace Arena
                     Arc(p.Disp, p.Def.BodyR + 4f + ph * 14f, 2f, ToJade.WithAlpha(0.8f * (1f - ph) * fade), 20);
                 }
             }
-            DrawTortoise(z.Pos, t, fade);
+            DrawTortoise(z.Id, z.Pos, t, fade);
         }
 
         /// The old tortoise, facing up the screen, at c.
-        void DrawTortoise(V2 c, float t, float alpha)
+        void DrawTortoise(int id, V2 c, float t, float alpha)
         {
             float bob = Mathf.Sin(t * 0.8f) * 1.5f;
             if (fxOn)
                 for (int i = 0; i < 4; i++)  // a soft glow round it
                     Circle(c, 90f - i * 18f, ToJade.WithAlpha(0.05f * alpha), 32);
+            if (MsThings)  // (the 3D view: its model, Views/Models/SculptedHerd.cs)
+            {
+                MsTortoise(id, c, t, alpha);
+                return;
+            }
             Ellipse(c + new V2(0f, 8f), 50f, 46f, 0f, new Rgba(0f, 0f, 0f, 0.3f * alpha), 24);  // its shadow
             Rgba skin = ToSkin.WithAlpha(alpha);
             Ellipse(c + new V2(-34f, -26f), 12f, 9f, 0.5f, skin, 12);  // legs

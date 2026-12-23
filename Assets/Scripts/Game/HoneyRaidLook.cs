@@ -126,7 +126,8 @@ namespace Arena
                 float age = Game.HrAge(z);
                 if (age < Game.HrFly + Game.HrLeave)
                 {
-                    PvDrawnUp(Game.HrBeeAt(z, age), 40f, HrHover);  // (the 3D view: flying over the floor, Views/Models/ReliefThings.cs)
+                    if (!MsThings)
+                        PvDrawnUp(Game.HrBeeAt(z, age), 40f, HrHover);  // (the 3D view: flying over the floor, Views/Models/ReliefThings.cs)
                     DrawGiantBee(z, age, t);
                     PvFloor();
                 }
@@ -147,6 +148,12 @@ namespace Arena
             float aim = Game.HrHeading(z), alpha = Mathf.Clamp01(age / 0.25f) * Mathf.Clamp01((Game.HrFly + Game.HrLeave - age) / 0.3f);
             V2 at = Game.HrBeeAt(z, age) - new V2(0f, HrHover + Mathf.Sin(t * 6f) * 4f);
             bool full = age < Game.HrFly;
+            if (MsThings)  // (its model: Views/Models/SculptedHerd.cs)
+            {
+                Circle(Game.HrBeeAt(z, age), 34f, new Rgba(0f, 0f, 0f, 0.25f * alpha), 20);
+                MsGiantBee(z, Game.HrBeeAt(z, age), aim, HrHover + Mathf.Sin(t * 6f) * 4f, alpha, full, t);
+                return;
+            }
             if (full && fxOn)  // the honey pot it carries, under its body
             {
                 Circle(at + new V2(0f, 18f), 20f, HrDeep.WithAlpha(alpha), 16);

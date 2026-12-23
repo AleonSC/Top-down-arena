@@ -36,6 +36,11 @@ namespace Arena
                 V2 shadow = V2.Lerp(from, z.Pos, land) + new V2(0f, 3f);
                 Circle(shadow, 6f * (1f - 0.3f * hop / 10f), new Rgba(0f, 0f, 0f, 0.4f * fade), 10);
             }
+            if (MsThings)  // (the 3D view: its model, Views/Models/SculptedDeployables.cs)
+            {
+                MsCaltrop(z, V2.Lerp(from, z.Pos, land), hop, spin, fade, bent);
+                return;
+            }
             CaltropStar(at, 9f, spin, CaltropIron.WithAlpha(0.95f * fade), CaltropRim.WithAlpha(fade), bent);
             if (bent)
             {

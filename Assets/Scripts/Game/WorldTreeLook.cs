@@ -81,6 +81,30 @@ namespace Arena
             Arc(c, Mathf.Max(2f, R * pr), 2f, TreeGlow.WithAlpha((1f - pr) * 0.45f * a), 56);
 
             // roots
+            if (MsThings)  // (the 3D view: its model, Views/Models/SculptedDeployables.cs)
+                MsWorldTree(z, sc, a, t);
+            else
+                DrawWorldTreeBody(c, sc, a, t);
+
+            // leaves drifting down off the canopy
+            if (!fxReduced)
+                for (int i = 0; i < 16; i++)
+                {
+                    float life = MathX.Fmod(age * (0.35f + 0.2f * TreeHash(i)) + TreeHash(i + 40f), 1f);
+                    float la = TreeHash(i + 7f) * MathX.Tau, lr = (10f + TreeHash(i + 21f) * R * 0.7f) * gr;
+                    V2 lp = c + V2.FromAngle(la) * lr + new V2(Mathf.Sin(life * 5f + i) * 8f, -6f + life * 34f);
+                    float al = Mathf.Sin(life * MathX.Pi) * 0.9f * a;
+                    Ellipse(lp, 3.4f, 1.9f, i + life * 6f, TreeLeaf.WithAlpha(al), 6);
+                }
+
+            // time left
+            Arc(c, R + 7f, 2f, new Rgba(1f, 1f, 1f, 0.12f * a), 48);
+            Arc(c, R + 7f, 2f, z.Def.Color.WithAlpha(0.85f * a), 48, -MathX.Pi / 2f, MathX.Tau * MathX.Clamp01(z.T / Mathf.Max(0.01f, z.Duration)));
+        }
+
+        /// The tree from above: its roots, then the canopy's three layers and blooms.
+        void DrawWorldTreeBody(V2 c, float sc, float a, float t)
+        {
             PvThing(c, 24f * sc, 0f, 3f);  // (the 3D view: the roots and a trunk, then the canopy up on it: Views/Models/ReliefThings.cs)
             for (int i = 0; i < 9; i++)
             {
@@ -127,21 +151,6 @@ namespace Arena
             }
             SoftGlow(top, 46f * sc, TreeGlow, 0.2f * a, 4);
             PvFloor();
-
-            // leaves drifting down off the canopy
-            if (!fxReduced)
-                for (int i = 0; i < 16; i++)
-                {
-                    float life = MathX.Fmod(age * (0.35f + 0.2f * TreeHash(i)) + TreeHash(i + 40f), 1f);
-                    float la = TreeHash(i + 7f) * MathX.Tau, lr = (10f + TreeHash(i + 21f) * R * 0.7f) * gr;
-                    V2 lp = c + V2.FromAngle(la) * lr + new V2(Mathf.Sin(life * 5f + i) * 8f, -6f + life * 34f);
-                    float al = Mathf.Sin(life * MathX.Pi) * 0.9f * a;
-                    Ellipse(lp, 3.4f, 1.9f, i + life * 6f, TreeLeaf.WithAlpha(al), 6);
-                }
-
-            // time left
-            Arc(c, R + 7f, 2f, new Rgba(1f, 1f, 1f, 0.12f * a), 48);
-            Arc(c, R + 7f, 2f, z.Def.Color.WithAlpha(0.85f * a), 48, -MathX.Pi / 2f, MathX.Tau * MathX.Clamp01(z.T / Mathf.Max(0.01f, z.Duration)));
         }
 
         // --- the butterflies -------------------------------------------------------

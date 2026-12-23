@@ -318,6 +318,11 @@ namespace Arena
             // the headstone and its shadow
             SetColor(new Rgba(0f, 0f, 0f, 0.35f));
             Quad(g + new V2(-20f, 22f), g + new V2(20f, 22f), g + new V2(22f, 28f), g + new V2(-22f, 28f));
+            if (MsThings)  // (the 3D view: its model, Views/Models/SculptedDeployables.cs)
+            {
+                MsHeadstone(300000000 + (((int)g.X * 7 + (int)g.Y * 13) & 1048575), g + new V2(0f, 24f), 1.06f, 0f, glow, heat * pulse, 1f, 1f);
+                return;
+            }
             PvThingUp(g + new V2(0f, 24f), 18f, 0f, 0.5f);
             SetColor(LStone);
             Quad(g + new V2(-17f, -8f), g + new V2(17f, -8f), g + new V2(18f, 24f), g + new V2(-18f, 24f));
@@ -413,6 +418,12 @@ namespace Arena
                 float h = (post ? 34f : 26f) * k * (1f - 0.15f * spent), bend = (i % 2 == 0 ? 1f : -1f) * 5f * k;
                 V2 mid = at - dir * (h * 0.55f) + side * (bend * 0.6f), tip = at - dir * h + side * bend;
                 tips[i] = tip;
+                if (MsThings)  // (the 3D view: its models, Views/Models/SculptedDeployables.cs)
+                {
+                    if (k > 0.05f)
+                        MsPrisonBone(200000000 + (((int)q.Center.X * 7 + (int)q.Center.Y * 13) & 4095) * 32 + i, at, dir, k, bend, post, spent, up > 0f ? 1f - spent : k * k, t);
+                    continue;
+                }
                 Rgba b = BoneCol.Mix(new Rgba(0.45f, 0.45f, 0.42f), 0.55f * spent).WithAlpha(1f - 0.45f * spent);
                 if (k > 0.05f)
                 {

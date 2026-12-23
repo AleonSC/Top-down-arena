@@ -1,8 +1,8 @@
 # Detailed 3D models (design)
 
 Status: **all steps built (Dec 23)**: the kit, the Neon finish (the owner's pick: "use neon for all, fix the speed
-first"), the speed, every regular enemy (91), every boss, the players, every minion (54), the map's turrets, props, pickups and fixtures. The 3D view
-only: Top-down and first person stay as they are.
+first"), the speed, every regular enemy (91), every boss, the players, every minion (54), the map's turrets, props, pickups, fixtures,
+weapons, zones and deployables. The 3D view only: Top-down and first person stay as they are.
 
 ## Goal
 
@@ -36,12 +36,18 @@ The 3D view's models more detailed and refined, and every enemy a real figure in
    the Phylactery, the Singularity's shards and its Gravity and Cage Wells. **Built.**
 5. The rest, refined with the same kit:
    - Players: SculptedPlayers.cs, all eight classes by role, their arms on the weapon's own pose; the Soldier's guns and the rivet gun
-     recast (`msCast`: the solids of Solids.cs bevelled, smooth, with an edge). Other weapons are still their raised drawings. **Built.**
+     recast (`msCast`: the solids of Solids.cs bevelled, smooth, with an edge). **Built.** (Other weapons: step 6.)
    - Minions: SculptedMinions.cs (beasts, insects, winged ones), SculptedSummons.cs (golems, bones, robots, spirits, doubles) and
      SculptedFamiliars.cs (the Sentry, walls, the Nimbus, blades, glyphs, orbs). Each look calls `MsMinion` in place of its flat body; its
      rings and links lie on the floor under every figure, its bars over it (`PvOverMinion`). **Built.**
    - Props, pickups and fixtures: SculptedFixtures.cs (crates, barrels and chests keep their top-down look on the lid); the map's
-     turrets are recast (`msCast`). **Built.** Still raised drawings: weapons but the Soldier's guns and rivet gun, zones and deployables.
+     turrets are recast (`msCast`). **Built.**
+6. Weapons, zones and deployables:
+   - Every weapon in every pose, and the zones with no model of their own: Turned.cs. The drawing still says what is where; each of its
+     shapes is sculpted as a round rod, a ball or drum, a ridged blade or a bevelled slab, smooth-shaded, under one neon edge. **Built.**
+   - The ones whose look from above says too little: SculptedDeployables.cs (things) and SculptedHerd.cs (creatures and skeletons). Each look
+     calls its model in place of the part that stands (`if (MsThings)`); rings, washes and tells stay on the floor. **Built.**
 
 Preview (players: `MODELSHEET=players:Knight/Tank,Ninja/Dps/2`): `SCULPT=<-1 off, 0-2 finish> MODELCLEAN=1 VIEW=3d NINJA=0 MODELSHEET=enemies:Grunt,Brute MODELTURN=0.5 ZOOM=6 CAMAT=640,360
-Tools/Preview/shot.sh x hud -50 9 1`; `MODELPOSE=walk` or `wind,p1` catches them walking or winding up (`v1`: a variant); `enemies:Lich~Stage=Undeath,Warden~Turn=Fan~TurnT=0.7` sets fields of a boss's own state.
+Tools/Preview/shot.sh x hud -50 9 1`; `MODELPOSE=walk` or `wind,p1` catches them walking or winding up (`v1`: a variant); `enemies:Lich~Stage=Undeath,Warden~Turn=Fan~TurnT=0.7` sets fields of a boss's own state;
+`zones:Stampede~age=1.2~Radius=80~Marched=60,BonePhalanx~age=3~bones=5` catches a zone some seconds in, with its own fields.

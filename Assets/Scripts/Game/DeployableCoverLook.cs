@@ -71,10 +71,15 @@ namespace Arena
         }
 
         /// The bracket itself. dmg 0-1 (health lost), flash 0-1, led 0-1, jit a jolt back along its facing.
-        void DrawCoverBody(V2 pos, float aim, float wall, float arm, float alpha, float dmg, float flash, float led, int seed, float jit)
+        void DrawCoverBody(V2 pos, float aim, float wall, float arm, float alpha, float dmg, float flash, float led, int seed, float jit, Zone sculpt = null)
         {
             if (alpha <= 0.01f || wall <= 0.01f)
                 return;
+            if (sculpt != null)  // (the 3D view: its model, Views/Models/SculptedDeployables.cs)
+            {
+                MsCover(sculpt, wall, arm, dmg, flash, led, jit);
+                return;
+            }
             CoverFrame(pos, aim);
             cvO = cvO + cvF * jit;
             float th = Game.CoverThick, half = Game.CoverHalf * wall;
@@ -183,8 +188,10 @@ namespace Arena
 
             if (!fxOn)
             {
-                DrawCoverBody(z.Pos, z.Aim, 1f, 1f, u < CoverLand ? 0f : 1f, dmg, 0f, 1f, z.Id, 0f);
+                DrawCoverBody(z.Pos, z.Aim, 1f, 1f, u < CoverLand ? 0f : 1f, dmg, 0f, 1f, z.Id, 0f, MsThings ? z : null);
+                MsThingBars(z.Pos, 30f);
                 DrawCoverBar(z, u, frac);
+                PvFloor();
                 return;
             }
             float wall = CoverBack(CoverPh(u, CoverLand, 0.40f)), arm = CoverBack(CoverPh(u, 0.34f, 0.54f));
@@ -225,7 +232,7 @@ namespace Arena
                     Arc(z.Pos, 75f * CoverEo(v / 0.2f), 1.8f, new Rgba(1f, 0.94f, 0.82f, 0.8f * (1f - v / 0.2f)), 36);
             }
 
-            DrawCoverBody(z.Pos, z.Aim, wall, arm, 1f, dmg, flash, led, z.Id, jit);
+            DrawCoverBody(z.Pos, z.Aim, wall, arm, 1f, dmg, flash, led, z.Id, jit, MsThings ? z : null);
 
             float w = u - 0.52f;
             if (w >= 0f && w < 0.2f)  // the bolts staking it down
@@ -243,7 +250,9 @@ namespace Arena
                     }
                 }
             }
+            MsThingBars(z.Pos, 30f);
             DrawCoverBar(z, u, frac);
+            PvFloor();
         }
 
         /// The health bar over a cover: four segments, blue, amber under half, red under a quarter, with a pale drain behind it.
