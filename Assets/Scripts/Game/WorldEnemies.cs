@@ -604,10 +604,12 @@ namespace Arena
                 Circle(m.Disp, d.Radius * 2.2f, c.WithAlpha(0.2f), 12);
             if (m.Kind == MinionKind.LightOrb)  // a soft halo that pulses
                 Circle(m.Disp, rad * (2.4f + 0.3f * Mathf.Sin(t * 6f + m.Id)), c.WithAlpha(0.22f), 16);
-            Polygon(m.Disp, rad, d.Sides, rot, c);
-            if (d.Attack == MinionAttack.Shoot)
+            bool fig = MsMinion(m, t);  // (a figure in the 3D view: Models/SculptedMinions.cs)
+            if (!fig)
+                Polygon(m.Disp, rad, d.Sides, rot, c);
+            if (d.Attack == MinionAttack.Shoot && !fig)
                 Line(m.Disp, m.Disp + V2.FromAngle(m.Aim) * (rad + 7f), 4f, c);
-            if (m.Kind == MinionKind.Sprite)
+            if (m.Kind == MinionKind.Sprite && !fig)
                 Line(m.Disp - new V2(3, 0), m.Disp + new V2(3, 0), 1.5f, Rgba.White);
             if (m.T >= 0f && m.Duration > 0f)
                 Arc(m.Disp, rad + 5f, 2f, c.WithAlpha(0.5f), 24, -MathX.Pi / 2f, MathX.Tau * MathX.Clamp01(m.T / m.Duration));
@@ -626,10 +628,13 @@ namespace Arena
             Circle(c, 30f, InkEcho.WithAlpha(0.10f), 28);  // the pool
             Circle(c, 22f, InkEcho.WithAlpha(0.18f), 24);
             Arc(c, 23f + breathe * 1.5f, 2f, InkEcho.WithAlpha(0.55f), 32);
-            Circle(c, 13f, InkEcho.WithAlpha(a), 20);  // robe
-            Circle(c + dir * 4f, 8f, InkEcho.Darkened(0.55f).WithAlpha(a), 16);  // head
-            Arc(c, 13f, 3f, NinjaCloth.WithAlpha(a), 16, m.Aim - 1.0f, 2.0f);  // the headband
-            Line(c + dir * 8f, c + dir * 24f, 2f, InkEcho.WithAlpha(a));  // blade
+            if (!MsMinion(m, t, a))
+            {
+                Circle(c, 13f, InkEcho.WithAlpha(a), 20);  // robe
+                Circle(c + dir * 4f, 8f, InkEcho.Darkened(0.55f).WithAlpha(a), 16);  // head
+                Arc(c, 13f, 3f, NinjaCloth.WithAlpha(a), 16, m.Aim - 1.0f, 2.0f);  // the headband
+                Line(c + dir * 8f, c + dir * 24f, 2f, InkEcho.WithAlpha(a));  // blade
+            }
             float f = Mathf.Clamp01(m.GuardFrac);
             V2 bar = c + new V2(-15f, 26f);
             Line(bar, bar + new V2(30f, 0f), 4f, new Rgba(0f, 0f, 0f, 0.6f));

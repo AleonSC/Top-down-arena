@@ -659,6 +659,10 @@ Top-down, 3D and first person behind one seam (Docs/Views.md); a view is drawing
 - `Game/Views/Models/SculptedOmens.cs`: the Lich (and the Phylactery), the Duelist and Decoys, the Singularity (its shards and wells), the Eclipse and the Gatekeeper as sculpted figures; `MsScreen` (the camera's axes at a point)
 - `Game/Views/Models/SculptedRulers.cs`: the Warden, the Storm Herald, the Twin Reapers and the Dual Reaper as sculpted figures; `MsArcing` (a crackling bolt)
 - `Game/Views/Models/SculptedPlayers.cs`: every class as a sculpted figure in the 3D view (`MsHero`: legs, a body by class, `MsHeroRole`, arms to the weapon's hands, `MsHeroHead`; `MsCape`), drawn from ClassFigure.cs, Soldier3D.cs and Engineer3D.cs; `PvEngineerFigure` (robot tools), `MsBeginHere`
+- `Game/Views/Models/SculptedMinions.cs`: the minions as sculpted figures in the 3D view: `MsMinion` (called by each one's look in place of its flat body), `PvOverMinion` (a bar over it), the beasts, insects and winged ones
+- `Game/Views/Models/SculptedSummons.cs`: minions as sculpted figures: golems, skeletons and the Bone Colossus, the Engineer's robots, clones, spirits, and those in an enemy's figure (Thrall, Warden's Guard)
+- `Game/Views/Models/SculptedFamiliars.cs`: minions that are things, sculpted: the Sentry, Vector blocks, basalt golems, the Nimbus, lantern, shards, blades, glyphs, the Grimoire, scythes, crystals, orbs
+- `Game/Views/Models/SculptedFixtures.cs`: props (crates, barrels, chests), pickups, the Security Camera, Hive Egg, Reaper Pillar, Morsel, Ball Lightning, Hive Bomber and the Cell Door as sculpted figures
 - `Game/Views/Models/SculptedCourt.cs`: the Duelist's faction as sculpted figures (Fencer to Mummer), their swords and hats
 - `Game/Views/Models/SculptedHive.cs`: the Hive Queen's faction as sculpted insects, the Comb Shield's plate
 - `Game/Views/Models/SculptedQuarry.cs`: the Colossus's faction as sculpted figures: the crew, rocks and golems, the two priests

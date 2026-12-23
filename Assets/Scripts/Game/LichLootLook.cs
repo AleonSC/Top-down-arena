@@ -18,6 +18,8 @@ namespace Arena
             V2 mid = game.Players.TryGetValue(m.Owner, out owner) ? owner.Disp : m.Disp;
             lootSpirit.Pos = m.Disp;
             lootSpirit.Diving = m.Wind > 0.5f;
+            if (MsMinion(m, t))  // (a figure in the 3D view: Models/SculptedMinions.cs)
+                return;
             DrawWailingSpirit(lootSpirit, (int)((uint)m.Id % 12), mid, t);
         }
 

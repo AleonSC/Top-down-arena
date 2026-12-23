@@ -218,10 +218,10 @@ namespace Arena
 
         /// A golem of quarry stone: boulders for a body, slabs on its shoulders, an ember slit for eyes. `lift`: its left foot rising (0-1), the
         /// magma in it hotter. Its fists go where they're told.
-        void MsGolem(Enemy e, Rgba col, Vector3 right, Vector3 left, float lift, float t)
+        void MsGolem(Enemy e, Rgba col, Vector3 right, Vector3 left, float lift, float t, Rgba light = default(Rgba))
         {
             MsWalk(e, out float swing, out float amt, out V2 mv);
-            Rgba stone = col.Mix(MsStone, 0.25f), deep = col.Mix(MsStone, 0.65f), pale = col.Mix(Rgba.White, 0.08f), vein = QuarryVein.Mix(new Rgba(1f, 0.9f, 0.6f), lift).WithAlpha(1f);
+            Rgba stone = col.Mix(MsStone, 0.25f), deep = col.Mix(MsStone, 0.65f), pale = col.Mix(Rgba.White, 0.08f), vein = light.A > 0f ? light : QuarryVein.Mix(new Rgba(1f, 0.9f, 0.6f), lift).WithAlpha(1f);  // (`light`: a minion golem's own glow)
             float b = Mathf.Abs(swing) * amt * 1.5f + lift * 3f;
             msGloss = 0.05f;
             msFlat = true;
@@ -259,7 +259,7 @@ namespace Arena
             m3Bias = 1.6f;
             MsBox(4.4f, 0f, 3.2f, 3.4f, 7f, 1.6f, 0.8f, deep);                // the brow over the slit
             m3Bias = 3f;
-            MsGlow(7f, 0f, 0.6f, 0.9f, 4.4f, 1.1f, new Rgba(1f, 0.7f, 0.28f).Mix(Rgba.White, lift * 0.4f));
+            MsGlow(7f, 0f, 0.6f, 0.9f, 4.4f, 1.1f, (light.A > 0f ? light : new Rgba(1f, 0.7f, 0.28f)).Mix(Rgba.White, lift * 0.4f));
             m3Bias = 0f;
             msFlat = false;
             MsWhole();

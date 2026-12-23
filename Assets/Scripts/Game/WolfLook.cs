@@ -58,81 +58,84 @@ namespace Arena
             }
             BEll(-1f, 2.5f, 17f, 8f, 0f, new Rgba(0f, 0f, 0f, 0.25f));  // shadow
 
-            // Tail: a bushy brush behind, hanging low and swinging with the stride (wagging when it stands).
-            float sway = run > 0.3f ? st * 3.5f * run : 2.2f * Mathf.Sin(t * 5f + m.Id);
-            float[] tailR = { 2.2f, 2.8f, 3.0f, 2.2f };
-            for (int pass = 0; pass < 2; pass++)
-                for (int k = 0; k < 4; k++)
+            if (!MsMinion(m, t, bAlpha))
+            {
+                // Tail: a bushy brush behind, hanging low and swinging with the stride (wagging when it stands).
+                float sway = run > 0.3f ? st * 3.5f * run : 2.2f * Mathf.Sin(t * 5f + m.Id);
+                float[] tailR = { 2.2f, 2.8f, 3.0f, 2.2f };
+                for (int pass = 0; pass < 2; pass++)
+                    for (int k = 0; k < 4; k++)
+                    {
+                        float f = k / 3f, x = -11.5f - k * 3.3f, y = sway * f * f, r = tailR[k] + (pass == 0 ? 0.9f : 0f);
+                        BEll(x, y, r + 0.8f, r, 0f, pass == 0 ? WolfEdge : k == 3 ? WolfTailTip : k == 0 ? body : saddle);
+                    }
+
+                // Legs: four slim legs in a trot (diagonal pairs together), the paws showing out at the sides.
+                float[] legX = { 9.5f, 9.5f, -8.5f, -8.5f }, legY = { -6.4f, 6.4f, -5.8f, 5.8f }, phase = { 1f, -1f, -1f, 1f };
+                for (int i = 0; i < 4; i++)
                 {
-                    float f = k / 3f, x = -11.5f - k * 3.3f, y = sway * f * f, r = tailR[k] + (pass == 0 ? 0.9f : 0f);
-                    BEll(x, y, r + 0.8f, r, 0f, pass == 0 ? WolfEdge : k == 3 ? WolfTailTip : k == 0 ? body : saddle);
+                    float ox = st * 5f * phase[i] * run, px = legX[i] + ox, py = legY[i];
+                    BLine(legX[i] * 0.8f, legY[i] * 0.5f, px, py, 3f, WolfEdge);
+                    BLine(legX[i] * 0.8f, legY[i] * 0.5f, px, py, 1.8f, body);
+                    BEll(px + 0.6f, py, 2.3f, 1.8f, 0f, WolfEdge);
+                    BEll(px + 0.6f, py, 1.7f, 1.3f, 0f, WolfPaw);
                 }
 
-            // Legs: four slim legs in a trot (diagonal pairs together), the paws showing out at the sides.
-            float[] legX = { 9.5f, 9.5f, -8.5f, -8.5f }, legY = { -6.4f, 6.4f, -5.8f, 5.8f }, phase = { 1f, -1f, -1f, 1f };
-            for (int i = 0; i < 4; i++)
-            {
-                float ox = st * 5f * phase[i] * run, px = legX[i] + ox, py = legY[i];
-                BLine(legX[i] * 0.8f, legY[i] * 0.5f, px, py, 3f, WolfEdge);
-                BLine(legX[i] * 0.8f, legY[i] * 0.5f, px, py, 1.8f, body);
-                BEll(px + 0.6f, py, 2.3f, 1.8f, 0f, WolfEdge);
-                BEll(px + 0.6f, py, 1.7f, 1.3f, 0f, WolfPaw);
-            }
+                // Body: narrow hips, a deeper chest, the dark saddle down the spine and a pale ruff at the neck.
+                BEll(-7f, 0f, 7.4f * br, 5.9f * br, 0f, WolfEdge);
+                BEll(3f, 0f, 8.8f * br, 7f * br, 0f, WolfEdge);
+                BEll(-7f, 0f, 6.4f * br, 4.9f * br, 0f, body);
+                BEll(3f, 0f, 7.8f * br, 6f * br, 0f, body);
+                BEll(-2.5f, 0f, 10.5f, 2.3f, 0f, saddle);
+                BEll(-9.5f, 0f, 3.2f, 2.8f, 0f, saddle);
+                if (alpha)
+                    for (int s = -1; s <= 1; s += 2)  // the mane's shaggy points down the shoulders
+                        for (int k = 0; k < 3; k++)
+                            BTri(ruff, 9f - k * 2.6f, s * (5.4f - k * 0.5f), 4.8f - k * 2.6f, s * (8.4f - k * 0.7f), 6.4f - k * 2.6f, s * (4.4f - k * 0.5f));
+                BEll(8.5f, 0f, 3.6f, alpha ? 6.4f : 5.2f, 0f, ruff);
+                BEll(7f, 0f, 2.2f, 1.8f, 0f, saddle.WithAlpha(0.8f));
 
-            // Body: narrow hips, a deeper chest, the dark saddle down the spine and a pale ruff at the neck.
-            BEll(-7f, 0f, 7.4f * br, 5.9f * br, 0f, WolfEdge);
-            BEll(3f, 0f, 8.8f * br, 7f * br, 0f, WolfEdge);
-            BEll(-7f, 0f, 6.4f * br, 4.9f * br, 0f, body);
-            BEll(3f, 0f, 7.8f * br, 6f * br, 0f, body);
-            BEll(-2.5f, 0f, 10.5f, 2.3f, 0f, saddle);
-            BEll(-9.5f, 0f, 3.2f, 2.8f, 0f, saddle);
-            if (alpha)
-                for (int s = -1; s <= 1; s += 2)  // the mane's shaggy points down the shoulders
-                    for (int k = 0; k < 3; k++)
-                        BTri(ruff, 9f - k * 2.6f, s * (5.4f - k * 0.5f), 4.8f - k * 2.6f, s * (8.4f - k * 0.7f), 6.4f - k * 2.6f, s * (4.4f - k * 0.5f));
-            BEll(8.5f, 0f, 3.6f, alpha ? 6.4f : 5.2f, 0f, ruff);
-            BEll(7f, 0f, 2.2f, 1.8f, 0f, saddle.WithAlpha(0.8f));
-
-            // Head: skull, a long tapered muzzle with a black nose, pricked ears on top; the jaws part before a bite.
-            float hx = 13.5f + lunge;
-            BEll(hx, 0f, 5.6f, 5.2f, 0f, WolfEdge);
-            BEll(hx, 0f, 4.8f, 4.4f, 0f, body);
-            BEll(hx - 1.4f, 0f, 2.4f, 1.6f, 0f, saddle.WithAlpha(0.8f));  // the dark brow
-            if (jaw > 0.05f)
-            {
-                BEll(hx + 6f, 0f, 5.2f, 1.2f + 2.6f * jaw, 0f, WolfMouth);
-                for (int s = -1; s <= 1; s += 2)
+                // Head: skull, a long tapered muzzle with a black nose, pricked ears on top; the jaws part before a bite.
+                float hx = 13.5f + lunge;
+                BEll(hx, 0f, 5.6f, 5.2f, 0f, WolfEdge);
+                BEll(hx, 0f, 4.8f, 4.4f, 0f, body);
+                BEll(hx - 1.4f, 0f, 2.4f, 1.6f, 0f, saddle.WithAlpha(0.8f));  // the dark brow
+                if (jaw > 0.05f)
                 {
-                    float jy = s * (0.9f + 2.2f * jaw), rot = s * 0.22f * jaw;
-                    BEll(hx + 5.4f, jy, 4.8f, 1.5f, rot, WolfEdge);
-                    BEll(hx + 5.4f, jy, 4.2f, 1.0f, rot, muzzle);
-                    BTri(WolfFang, hx + 8.8f, jy - s * 0.6f, hx + 9.9f, jy - s * 0.4f, hx + 9.2f, jy - s * 2.2f);  // the fangs, pointing in
-                    BTri(WolfFang, hx + 5.6f, jy - s * 0.6f, hx + 6.6f, jy - s * 0.5f, hx + 6.0f, jy - s * 1.8f);
+                    BEll(hx + 6f, 0f, 5.2f, 1.2f + 2.6f * jaw, 0f, WolfMouth);
+                    for (int s = -1; s <= 1; s += 2)
+                    {
+                        float jy = s * (0.9f + 2.2f * jaw), rot = s * 0.22f * jaw;
+                        BEll(hx + 5.4f, jy, 4.8f, 1.5f, rot, WolfEdge);
+                        BEll(hx + 5.4f, jy, 4.2f, 1.0f, rot, muzzle);
+                        BTri(WolfFang, hx + 8.8f, jy - s * 0.6f, hx + 9.9f, jy - s * 0.4f, hx + 9.2f, jy - s * 2.2f);  // the fangs, pointing in
+                        BTri(WolfFang, hx + 5.6f, jy - s * 0.6f, hx + 6.6f, jy - s * 0.5f, hx + 6.0f, jy - s * 1.8f);
+                    }
+                    BCirc(hx + 10f, -(0.9f + 2.2f * jaw), 1.3f, WolfNose);
                 }
-                BCirc(hx + 10f, -(0.9f + 2.2f * jaw), 1.3f, WolfNose);
+                else
+                {
+                    BEll(hx + 5.4f, 0f, 5.2f, 2.7f, 0f, WolfEdge);
+                    BEll(hx + 5.4f, 0f, 4.6f, 2.1f, 0f, muzzle);
+                    BLine(hx + 6.5f, 0f, hx + 9.4f, 0f, 0.6f, WolfEdge.WithAlpha(0.6f));  // the line of its mouth
+                    BCirc(hx + 9.9f, 0f, 1.5f, WolfNose);
+                }
+                for (int s = -1; s <= 1; s += 2)  // ears: dark triangles pricked up and back, pink inside
+                {
+                    BTri(WolfEdge, hx - 0.6f, s * 1.4f, hx - 1.6f, s * 5.2f, hx - 6.4f, s * 4.6f);
+                    BTri(WolfEar, hx - 1.1f, s * 1.9f, hx - 1.9f, s * 4.6f, hx - 5.4f, s * 4.2f);
+                    BTri(WolfEarIn, hx - 1.6f, s * 2.6f, hx - 2.1f, s * 4.0f, hx - 4.2f, s * 3.8f);
+                }
+                if (alpha && fxOn)
+                {
+                    BCirc(hx + 1.8f, -2.5f, 2.4f, AlphaGlow.WithAlpha(0.25f));
+                    BCirc(hx + 1.8f, 2.5f, 2.4f, AlphaGlow.WithAlpha(0.25f));
+                }
+                BEll(hx + 1.8f, -2.5f, 1.2f, 0.8f, -0.35f, eye);
+                BEll(hx + 1.8f, 2.5f, 1.2f, 0.8f, 0.35f, eye);
+                if (alpha)  // a pale scar raked over its left eye
+                    BLine(hx + 3.8f, -4.6f, hx - 0.4f, -0.6f, 0.8f, AlphaScar);
             }
-            else
-            {
-                BEll(hx + 5.4f, 0f, 5.2f, 2.7f, 0f, WolfEdge);
-                BEll(hx + 5.4f, 0f, 4.6f, 2.1f, 0f, muzzle);
-                BLine(hx + 6.5f, 0f, hx + 9.4f, 0f, 0.6f, WolfEdge.WithAlpha(0.6f));  // the line of its mouth
-                BCirc(hx + 9.9f, 0f, 1.5f, WolfNose);
-            }
-            for (int s = -1; s <= 1; s += 2)  // ears: dark triangles pricked up and back, pink inside
-            {
-                BTri(WolfEdge, hx - 0.6f, s * 1.4f, hx - 1.6f, s * 5.2f, hx - 6.4f, s * 4.6f);
-                BTri(WolfEar, hx - 1.1f, s * 1.9f, hx - 1.9f, s * 4.6f, hx - 5.4f, s * 4.2f);
-                BTri(WolfEarIn, hx - 1.6f, s * 2.6f, hx - 2.1f, s * 4.0f, hx - 4.2f, s * 3.8f);
-            }
-            if (alpha && fxOn)
-            {
-                BCirc(hx + 1.8f, -2.5f, 2.4f, AlphaGlow.WithAlpha(0.25f));
-                BCirc(hx + 1.8f, 2.5f, 2.4f, AlphaGlow.WithAlpha(0.25f));
-            }
-            BEll(hx + 1.8f, -2.5f, 1.2f, 0.8f, -0.35f, eye);
-            BEll(hx + 1.8f, 2.5f, 1.2f, 0.8f, 0.35f, eye);
-            if (alpha)  // a pale scar raked over its left eye
-                BLine(hx + 3.8f, -4.6f, hx - 0.4f, -0.6f, 0.8f, AlphaScar);
             bAlpha = 1f;
 
             if (m.T >= 0f && m.Duration > 0f)  // Alpha Call's and Legion's wolves: their time

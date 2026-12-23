@@ -33,25 +33,28 @@ namespace Arena
                 Circle(V2.Lerp(a, b, mote), 4f, KitGreen.WithAlpha(0.95f * fade), 10);
                 Arc(linked.Disp, linked.Def.BodyR + 9f + 2f * Mathf.Sin(t * 4f), 2f, LanternTeal.WithAlpha(0.35f * fade), 28);
             }
-            V2 at = m.Disp + new V2(0f, 3f * Mathf.Sin(t * 2.3f + m.Id));
+            V2 at = PvSculpted(m.Kind) ? m.Disp : m.Disp + new V2(0f, 3f * Mathf.Sin(t * 2.3f + m.Id));
             Circle(at, 62f, LanternTeal.WithAlpha(0.07f * fade), 24);
             Circle(at, 34f, LanternTeal.WithAlpha(0.12f * fade), 20);
-            // The flame, leaning with a wobble, inside the cage.
-            float lean = Mathf.Sin(t * 6f + m.Id) * 2f;
-            SetColor(new Rgba(0.8f, 1f, 0.97f, 0.95f * fade));
-            Tri(at + new V2(lean, -16f), at + new V2(-8f, 10f), at + new V2(8f, 10f));
-            Circle(at + new V2(0f, 5f), 6.5f, LanternTeal.WithAlpha(0.9f * fade), 12);
-            // The cage: iron bars, a base and a ring on top.
-            var iron = LanternIron.WithAlpha(fade);
-            Line(at + new V2(-11f, 14f), at + new V2(-13f, -8f), 2f, iron);
-            Line(at + new V2(11f, 14f), at + new V2(13f, -8f), 2f, iron);
-            Line(at + new V2(-13f, -8f), at + new V2(0f, -19f), 2f, iron);
-            Line(at + new V2(13f, -8f), at + new V2(0f, -19f), 2f, iron);
-            Line(at + new V2(0f, 15f), at + new V2(0f, -18f), 1.3f, iron);
-            Line(at + new V2(-6f, 15f), at + new V2(-4f, -17f), 1.3f, iron);
-            Line(at + new V2(6f, 15f), at + new V2(4f, -17f), 1.3f, iron);
-            Line(at + new V2(-13f, 15f), at + new V2(13f, 15f), 3f, iron);
-            Arc(at + new V2(0f, -22f), 3f, 1.6f, iron, 10);
+            if (!MsMinion(m, t, fade))
+            {
+                // The flame, leaning with a wobble, inside the cage.
+                float lean = Mathf.Sin(t * 6f + m.Id) * 2f;
+                SetColor(new Rgba(0.8f, 1f, 0.97f, 0.95f * fade));
+                Tri(at + new V2(lean, -16f), at + new V2(-8f, 10f), at + new V2(8f, 10f));
+                Circle(at + new V2(0f, 5f), 6.5f, LanternTeal.WithAlpha(0.9f * fade), 12);
+                // The cage: iron bars, a base and a ring on top.
+                var iron = LanternIron.WithAlpha(fade);
+                Line(at + new V2(-11f, 14f), at + new V2(-13f, -8f), 2f, iron);
+                Line(at + new V2(11f, 14f), at + new V2(13f, -8f), 2f, iron);
+                Line(at + new V2(-13f, -8f), at + new V2(0f, -19f), 2f, iron);
+                Line(at + new V2(13f, -8f), at + new V2(0f, -19f), 2f, iron);
+                Line(at + new V2(0f, 15f), at + new V2(0f, -18f), 1.3f, iron);
+                Line(at + new V2(-6f, 15f), at + new V2(-4f, -17f), 1.3f, iron);
+                Line(at + new V2(6f, 15f), at + new V2(4f, -17f), 1.3f, iron);
+                Line(at + new V2(-13f, 15f), at + new V2(13f, 15f), 3f, iron);
+                Arc(at + new V2(0f, -22f), 3f, 1.6f, iron, 10);
+            }
             if (m.T >= 0f && m.Duration > 0f)
                 Arc(m.Disp, 24f, 2f, LanternTeal.WithAlpha(0.45f * fade), 28, -MathX.Pi / 2f, MathX.Tau * MathX.Clamp01(m.T / m.Duration));
         }

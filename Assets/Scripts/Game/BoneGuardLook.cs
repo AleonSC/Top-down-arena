@@ -365,85 +365,88 @@ namespace Arena
             bAlpha = Mathf.Clamp01(rise * 1.8f);
             float st = Mathf.Sin(v.Phase) * 3.2f * v.Run, w = m.Wind;
             BEll(-0.5f, 2.5f, 10f, 6.5f, 0f, new Rgba(0f, 0f, 0f, 0.28f));  // shadow
-            // feet and shins
-            BEll(-1.5f + st, -4.2f, 2.6f, 1.6f, 0f, OssuBone2);
-            BEll(-1.5f - st, 4.2f, 2.6f, 1.6f, 0f, OssuBone2);
-            int trim = m.Id % 3;
-            if (trim == 2)  // a tattered hood trailing behind
+            if (!MsMinion(m, t, bAlpha, bS / 1.2f))
             {
-                BTri(OssuCloth, 4f, -5.2f, 4f, 5.2f, -9f + st * 0.3f, 0f);
-                BTri(OssuCloth, 0f, -5f, -7f, -3.4f + st * 0.2f, -5f, 0f);
-                BTri(OssuCloth, 0f, 5f, -7f, 3.4f - st * 0.2f, -5f, 0f);
-            }
-            // pelvis and spine
-            BEll(-5.4f, 0f, 2.6f, 4.4f, 0f, OssuBone3);
-            BEll(-5.2f, 0f, 1.6f, 3.2f, 0f, OssuBone2);
-            BLine(-6.5f, 0f, 3.2f, 0f, 1.7f, OssuBone);
-            for (int k = 0; k < 4; k++)
-                BCirc(-5f + k * 2.2f, 0f, 0.95f, OssuBone);
-            // ribs, round a soul spark
-            if (fxOn)
-                BCirc(-0.6f, 0f, 3.6f + 0.5f * Mathf.Sin(t * 6f + m.Id), OssuSoul.WithAlpha(0.35f));
-            BCirc(-0.6f, 0f, 1.3f, OssuSoulHot);
-            for (int k = 0; k < 4; k++)
-            {
-                float bx = 2.2f - k * 1.9f, sp = 5.6f - k * 0.55f;
-                for (int sd = -1; sd <= 1; sd += 2)
+                // feet and shins
+                BEll(-1.5f + st, -4.2f, 2.6f, 1.6f, 0f, OssuBone2);
+                BEll(-1.5f - st, 4.2f, 2.6f, 1.6f, 0f, OssuBone2);
+                int trim = m.Id % 3;
+                if (trim == 2)  // a tattered hood trailing behind
                 {
-                    BLine(bx, 0f, bx - 0.8f, sd * sp * 0.7f, 1.15f, OssuBone);
-                    BLine(bx - 0.8f, sd * sp * 0.7f, bx - 3f, sd * sp, 1.05f, OssuBone);
+                    BTri(OssuCloth, 4f, -5.2f, 4f, 5.2f, -9f + st * 0.3f, 0f);
+                    BTri(OssuCloth, 0f, -5f, -7f, -3.4f + st * 0.2f, -5f, 0f);
+                    BTri(OssuCloth, 0f, 5f, -7f, 3.4f - st * 0.2f, -5f, 0f);
                 }
-            }
-            // clavicle
-            BLine(3f, -6.6f, 3.4f, 6.6f, 1.8f, OssuBone);
-            // left arm: the scapula buckler
-            float guard = Mathf.Sin(t * 1.7f + m.Id) * 0.4f - st * 0.15f;
-            BLine(3f, -6.6f, 6.5f, -8.2f + guard, 1.4f, OssuBone2);
-            BTri(OssuDark, 4.6f, -11.8f + guard, 11.2f, -8.3f + guard, 5.1f, -4.6f + guard);
-            BTri(OssuBone2, 5.3f, -10.9f + guard, 10.2f, -8.2f + guard, 5.6f, -5.4f + guard);
-            BLine(6f, -9.6f + guard, 9f, -8.1f + guard, 0.8f, OssuBone3);
-            // right arm: the rib-blade, slashing across on Wind
-            float bladeA = w > 0f ? Mathf.Lerp(1.4f, -1.2f, ClubEase(Mathf.Clamp01(w / 0.55f))) : 0.55f + st * 0.04f;
-            float ca = Mathf.Cos(bladeA), sa = Mathf.Sin(bladeA);
-            float hx = 3.4f + ca * 5.5f, hy = 6.6f + sa * 3.5f;
-            BLine(3.4f, 6.6f, hx, hy, 1.4f, OssuBone2);
-            BLine(hx - ca * 1.2f, hy - sa * 1.2f, hx + ca * 1.8f, hy + sa * 1.8f, 2f, OssuRust);
-            float bx2 = hx + ca * 1.8f, by2 = hy + sa * 1.8f, ex = bx2 + ca * 13f, ey = by2 + sa * 13f;
-            BTri(OssuDark, bx2 - sa * 1.7f, by2 + ca * 1.7f, bx2 + sa * 1.7f, by2 - ca * 1.7f, ex, ey);
-            BTri(OssuBone, bx2 - sa * 1.1f, by2 + ca * 1.1f, bx2 + sa * 1.1f, by2 - ca * 1.1f, ex - ca * 1f, ey - sa * 1f);
-            if (w > 0f && w < 0.75f && fxOn)  // the slash's arc
-            {
-                float a0 = Mathf.Lerp(1.4f, -1.2f, ClubEase(Mathf.Clamp01((w - 0.12f) / 0.55f))), a1 = Mathf.Lerp(1.4f, -1.2f, ClubEase(Mathf.Clamp01(w / 0.55f)));
+                // pelvis and spine
+                BEll(-5.4f, 0f, 2.6f, 4.4f, 0f, OssuBone3);
+                BEll(-5.2f, 0f, 1.6f, 3.2f, 0f, OssuBone2);
+                BLine(-6.5f, 0f, 3.2f, 0f, 1.7f, OssuBone);
+                for (int k = 0; k < 4; k++)
+                    BCirc(-5f + k * 2.2f, 0f, 0.95f, OssuBone);
+                // ribs, round a soul spark
+                if (fxOn)
+                    BCirc(-0.6f, 0f, 3.6f + 0.5f * Mathf.Sin(t * 6f + m.Id), OssuSoul.WithAlpha(0.35f));
+                BCirc(-0.6f, 0f, 1.3f, OssuSoulHot);
                 for (int k = 0; k < 4; k++)
                 {
-                    float aa = Mathf.Lerp(a0, a1, k / 3f), ab = Mathf.Lerp(a0, a1, (k + 1) / 3f);
-                    BLine(3.4f + Mathf.Cos(aa) * 19f, 6.6f + Mathf.Sin(aa) * 15f, 3.4f + Mathf.Cos(ab) * 19f, 6.6f + Mathf.Sin(ab) * 15f, 1.6f, OssuTooth.WithAlpha(0.6f * (1f - w)));
+                    float bx = 2.2f - k * 1.9f, sp = 5.6f - k * 0.55f;
+                    for (int sd = -1; sd <= 1; sd += 2)
+                    {
+                        BLine(bx, 0f, bx - 0.8f, sd * sp * 0.7f, 1.15f, OssuBone);
+                        BLine(bx - 0.8f, sd * sp * 0.7f, bx - 3f, sd * sp, 1.05f, OssuBone);
+                    }
                 }
+                // clavicle
+                BLine(3f, -6.6f, 3.4f, 6.6f, 1.8f, OssuBone);
+                // left arm: the scapula buckler
+                float guard = Mathf.Sin(t * 1.7f + m.Id) * 0.4f - st * 0.15f;
+                BLine(3f, -6.6f, 6.5f, -8.2f + guard, 1.4f, OssuBone2);
+                BTri(OssuDark, 4.6f, -11.8f + guard, 11.2f, -8.3f + guard, 5.1f, -4.6f + guard);
+                BTri(OssuBone2, 5.3f, -10.9f + guard, 10.2f, -8.2f + guard, 5.6f, -5.4f + guard);
+                BLine(6f, -9.6f + guard, 9f, -8.1f + guard, 0.8f, OssuBone3);
+                // right arm: the rib-blade, slashing across on Wind
+                float bladeA = w > 0f ? Mathf.Lerp(1.4f, -1.2f, ClubEase(Mathf.Clamp01(w / 0.55f))) : 0.55f + st * 0.04f;
+                float ca = Mathf.Cos(bladeA), sa = Mathf.Sin(bladeA);
+                float hx = 3.4f + ca * 5.5f, hy = 6.6f + sa * 3.5f;
+                BLine(3.4f, 6.6f, hx, hy, 1.4f, OssuBone2);
+                BLine(hx - ca * 1.2f, hy - sa * 1.2f, hx + ca * 1.8f, hy + sa * 1.8f, 2f, OssuRust);
+                float bx2 = hx + ca * 1.8f, by2 = hy + sa * 1.8f, ex = bx2 + ca * 13f, ey = by2 + sa * 13f;
+                BTri(OssuDark, bx2 - sa * 1.7f, by2 + ca * 1.7f, bx2 + sa * 1.7f, by2 - ca * 1.7f, ex, ey);
+                BTri(OssuBone, bx2 - sa * 1.1f, by2 + ca * 1.1f, bx2 + sa * 1.1f, by2 - ca * 1.1f, ex - ca * 1f, ey - sa * 1f);
+                if (w > 0f && w < 0.75f && fxOn)  // the slash's arc
+                {
+                    float a0 = Mathf.Lerp(1.4f, -1.2f, ClubEase(Mathf.Clamp01((w - 0.12f) / 0.55f))), a1 = Mathf.Lerp(1.4f, -1.2f, ClubEase(Mathf.Clamp01(w / 0.55f)));
+                    for (int k = 0; k < 4; k++)
+                    {
+                        float aa = Mathf.Lerp(a0, a1, k / 3f), ab = Mathf.Lerp(a0, a1, (k + 1) / 3f);
+                        BLine(3.4f + Mathf.Cos(aa) * 19f, 6.6f + Mathf.Sin(aa) * 15f, 3.4f + Mathf.Cos(ab) * 19f, 6.6f + Mathf.Sin(ab) * 15f, 1.6f, OssuTooth.WithAlpha(0.6f * (1f - w)));
+                    }
+                }
+                // skull
+                BEll(5.6f, 0f, 5f, 5.4f, 0f, OssuDark);
+                BEll(5.6f, 0f, 4.4f, 4.8f, 0f, OssuBone);
+                BEll(9.4f, 0f, 1.7f, 2.7f, 0f, OssuBone2);  // the jaw
+                for (int k = -1; k <= 1; k++)
+                    BEll(10.4f, k * 1.2f, 0.55f, 0.45f, 0f, OssuTooth);
+                BLine(3.1f, -3.6f, 4.5f, -1.7f, 0.7f, OssuBone3);  // a crack
+                BLine(4.5f, -1.7f, 3.8f, -0.6f, 0.7f, OssuBone3);
+                if (trim == 1)  // a rusted half-helm
+                {
+                    BEll(4.2f, 0f, 3.4f, 5.2f, 0f, OssuIron);
+                    BLine(6.4f, -4.8f, 6.4f, 4.8f, 1.2f, OssuRust);
+                    BCirc(4f, -3f, 0.6f, OssuRust);
+                    BCirc(4f, 3f, 0.6f, OssuRust);
+                }
+                BEll(7.8f, -1.9f, 1.4f, 1.2f, 0f, OssuSock);
+                BEll(7.8f, 1.9f, 1.4f, 1.2f, 0f, OssuSock);
+                if (fxOn)
+                {
+                    BCirc(8.1f, -1.9f, 2.8f, OssuSoul.WithAlpha(0.3f));
+                    BCirc(8.1f, 1.9f, 2.8f, OssuSoul.WithAlpha(0.3f));
+                }
+                BCirc(8.1f, -1.9f, 0.8f, OssuSoulHot);
+                BCirc(8.1f, 1.9f, 0.8f, OssuSoulHot);
             }
-            // skull
-            BEll(5.6f, 0f, 5f, 5.4f, 0f, OssuDark);
-            BEll(5.6f, 0f, 4.4f, 4.8f, 0f, OssuBone);
-            BEll(9.4f, 0f, 1.7f, 2.7f, 0f, OssuBone2);  // the jaw
-            for (int k = -1; k <= 1; k++)
-                BEll(10.4f, k * 1.2f, 0.55f, 0.45f, 0f, OssuTooth);
-            BLine(3.1f, -3.6f, 4.5f, -1.7f, 0.7f, OssuBone3);  // a crack
-            BLine(4.5f, -1.7f, 3.8f, -0.6f, 0.7f, OssuBone3);
-            if (trim == 1)  // a rusted half-helm
-            {
-                BEll(4.2f, 0f, 3.4f, 5.2f, 0f, OssuIron);
-                BLine(6.4f, -4.8f, 6.4f, 4.8f, 1.2f, OssuRust);
-                BCirc(4f, -3f, 0.6f, OssuRust);
-                BCirc(4f, 3f, 0.6f, OssuRust);
-            }
-            BEll(7.8f, -1.9f, 1.4f, 1.2f, 0f, OssuSock);
-            BEll(7.8f, 1.9f, 1.4f, 1.2f, 0f, OssuSock);
-            if (fxOn)
-            {
-                BCirc(8.1f, -1.9f, 2.8f, OssuSoul.WithAlpha(0.3f));
-                BCirc(8.1f, 1.9f, 2.8f, OssuSoul.WithAlpha(0.3f));
-            }
-            BCirc(8.1f, -1.9f, 0.8f, OssuSoulHot);
-            BCirc(8.1f, 1.9f, 0.8f, OssuSoulHot);
             bAlpha = 1f;
             bS = 1f;
             if (m.GuardFrac < 0.995f && rise >= 1f)  // its health, once hurt
@@ -482,91 +485,95 @@ namespace Arena
             float st = Mathf.Sin(v.Phase * 0.7f) * 5f * v.Run, w = m.Wind;
             const float windFrac = Game.ColossusWind / (Game.ColossusWind + Game.ColossusFollow);
             BEll(-2f, 4f, 26f, 18f, 0f, new Rgba(0f, 0f, 0f, 0.32f));  // shadow
-            BEll(-5f + st, -10f, 5.4f, 3.4f, 0f, OssuBone2);  // feet
-            BEll(-5f - st, 10f, 5.4f, 3.4f, 0f, OssuBone2);
-            // tail and spine plates
-            float tail = Mathf.Sin(t * 2.6f + m.Id) * 2.4f;
-            BLine(-24f, tail, -14f, tail * 0.4f, 3f, OssuBone2);
-            BLine(-14f, tail * 0.4f, -6f, 0f, 3.4f, OssuBone2);
-            for (int i = 0; i < 4; i++)
-                BTri(OssuBone, -17f + i * 4f, -2.4f, -15f + i * 4f, -6.2f, -13f + i * 4f, -2.4f);
-            BEll(-8f, 0f, 4.4f, 8f, 0f, OssuBone3);  // pelvis
-            BEll(-8f, 0f, 3f, 6.4f, 0f, OssuBone2);
-            // the soul core in the ribcage
-            float pulse = 0.65f + 0.2f * Mathf.Sin(t * 5f + m.Id);
-            if (fxOn)
+            if (!MsMinion(m, t, bAlpha, bS / k))
             {
-                BCirc(0f, 0f, 16f, OssuSoul.WithAlpha(0.16f * pulse));
-                BCirc(0f, 0f, 9f, OssuSoul.WithAlpha(0.3f * pulse));
-            }
-            BCirc(0f, 0f, 3.6f + Mathf.Sin(t * 5f) * 0.6f, OssuSoulHot);
-            for (int i = 0; i < 5; i++)
-            {
-                float bx = 7f - i * 3.4f, sp = 12.5f - i * 1.1f;
+                BEll(-5f + st, -10f, 5.4f, 3.4f, 0f, OssuBone2);  // feet
+                BEll(-5f - st, 10f, 5.4f, 3.4f, 0f, OssuBone2);
+                // tail and spine plates
+                float tail = Mathf.Sin(t * 2.6f + m.Id) * 2.4f;
+                BLine(-24f, tail, -14f, tail * 0.4f, 3f, OssuBone2);
+                BLine(-14f, tail * 0.4f, -6f, 0f, 3.4f, OssuBone2);
+                for (int i = 0; i < 4; i++)
+                    BTri(OssuBone, -17f + i * 4f, -2.4f, -15f + i * 4f, -6.2f, -13f + i * 4f, -2.4f);
+                BEll(-8f, 0f, 4.4f, 8f, 0f, OssuBone3);  // pelvis
+                BEll(-8f, 0f, 3f, 6.4f, 0f, OssuBone2);
+                // the soul core in the ribcage
+                float pulse = 0.65f + 0.2f * Mathf.Sin(t * 5f + m.Id);
+                if (fxOn)
+                {
+                    BCirc(0f, 0f, 16f, OssuSoul.WithAlpha(0.16f * pulse));
+                    BCirc(0f, 0f, 9f, OssuSoul.WithAlpha(0.3f * pulse));
+                }
+                BCirc(0f, 0f, 3.6f + Mathf.Sin(t * 5f) * 0.6f, OssuSoulHot);
+                for (int i = 0; i < 5; i++)
+                {
+                    float bx = 7f - i * 3.4f, sp = 12.5f - i * 1.1f;
+                    for (int sd = -1; sd <= 1; sd += 2)
+                    {
+                        BLine(bx, 0f, bx - 1.5f, sd * sp * 0.65f, 3.2f, OssuDark);
+                        BLine(bx - 1.5f, sd * sp * 0.65f, bx - 6f, sd * sp, 3f, OssuDark);
+                        BLine(bx, 0f, bx - 1.5f, sd * sp * 0.65f, 2.2f, OssuBone);
+                        BLine(bx - 1.5f, sd * sp * 0.65f, bx - 6f, sd * sp, 2f, OssuBone);
+                    }
+                }
+                BLine(-8f, 0f, 9f, 0f, 3.2f, OssuBone);
+                // arms and fists (the right one slams)
                 for (int sd = -1; sd <= 1; sd += 2)
                 {
-                    BLine(bx, 0f, bx - 1.5f, sd * sp * 0.65f, 3.2f, OssuDark);
-                    BLine(bx - 1.5f, sd * sp * 0.65f, bx - 6f, sd * sp, 3f, OssuDark);
-                    BLine(bx, 0f, bx - 1.5f, sd * sp * 0.65f, 2.2f, OssuBone);
-                    BLine(bx - 1.5f, sd * sp * 0.65f, bx - 6f, sd * sp, 2f, OssuBone);
+                    float reach;
+                    if (sd > 0 && w > 0f)
+                        reach = w < windFrac ? Mathf.Lerp(12f, 2f, ClubEase(w / windFrac)) : Mathf.Lerp(2f, 28f, ClubEase(Mathf.Clamp01((w - windFrac) / 0.25f)));
+                    else
+                        reach = 12f + sd * st * 0.4f;
+                    float lift = sd > 0 && w > 0f && w < windFrac ? ClubEase(w / windFrac) : 0f;
+                    float ex = 12f + reach, ey = sd * (19f - 3f * lift);
+                    BLine(9f, sd * 17f, ex - 4f, ey, 5.4f, OssuDark);
+                    BLine(9f, sd * 17f, ex - 4f, ey, 3.6f, OssuBone2);
+                    BLine(9f, sd * 17f, (9f + ex - 4f) * 0.5f, (sd * 17f + ey) * 0.5f, 2f, OssuBone);
+                    float fr = 5.6f * (1f + 0.35f * lift);
+                    BCirc(ex, ey, fr + 1.2f, OssuDark);
+                    BCirc(ex, ey, fr, OssuBone);
+                    for (int j = 0; j < 3; j++)
+                        BCirc(ex + 3.8f, ey - 3f + j * 3f, 1.5f, OssuBone2);
                 }
-            }
-            BLine(-8f, 0f, 9f, 0f, 3.2f, OssuBone);
-            // arms and fists (the right one slams)
-            for (int sd = -1; sd <= 1; sd += 2)
-            {
-                float reach;
-                if (sd > 0 && w > 0f)
-                    reach = w < windFrac ? Mathf.Lerp(12f, 2f, ClubEase(w / windFrac)) : Mathf.Lerp(2f, 28f, ClubEase(Mathf.Clamp01((w - windFrac) / 0.25f)));
-                else
-                    reach = 12f + sd * st * 0.4f;
-                float lift = sd > 0 && w > 0f && w < windFrac ? ClubEase(w / windFrac) : 0f;
-                float ex = 12f + reach, ey = sd * (19f - 3f * lift);
-                BLine(9f, sd * 17f, ex - 4f, ey, 5.4f, OssuDark);
-                BLine(9f, sd * 17f, ex - 4f, ey, 3.6f, OssuBone2);
-                BLine(9f, sd * 17f, (9f + ex - 4f) * 0.5f, (sd * 17f + ey) * 0.5f, 2f, OssuBone);
-                float fr = 5.6f * (1f + 0.35f * lift);
-                BCirc(ex, ey, fr + 1.2f, OssuDark);
-                BCirc(ex, ey, fr, OssuBone);
-                for (int j = 0; j < 3; j++)
-                    BCirc(ex + 3.8f, ey - 3f + j * 3f, 1.5f, OssuBone2);
-            }
-            // skull pauldrons
-            for (int sd = -1; sd <= 1; sd += 2)
-            {
-                BEll(8f, sd * 15f, 6.6f, 7.2f, 0f, OssuDark);
-                BEll(8f, sd * 15f, 5.6f, 6.4f, 0f, OssuBone2);
-                BCirc(9f, sd * 15f, 4.2f, OssuBone);
-                BCirc(11.2f, sd * 15f - 1.5f, 1f, OssuSock);
-                BCirc(11.2f, sd * 15f + 1.5f, 1f, OssuSock);
+                // skull pauldrons
+                for (int sd = -1; sd <= 1; sd += 2)
+                {
+                    BEll(8f, sd * 15f, 6.6f, 7.2f, 0f, OssuDark);
+                    BEll(8f, sd * 15f, 5.6f, 6.4f, 0f, OssuBone2);
+                    BCirc(9f, sd * 15f, 4.2f, OssuBone);
+                    BCirc(11.2f, sd * 15f - 1.5f, 1f, OssuSock);
+                    BCirc(11.2f, sd * 15f + 1.5f, 1f, OssuSock);
+                    if (fxOn)
+                        BCirc(11.4f, sd * 15f, 3f, OssuSoul.WithAlpha(0.25f));
+                }
+                // horned skull
+                for (int sd = -1; sd <= 1; sd += 2)
+                {
+                    BTri(OssuDark, 14.5f, sd * 5f, 2f, sd * 18f, 10.5f, sd * 8f);
+                    BTri(OssuBone2, 14f, sd * 5.2f, 3.4f, sd * 17f, 11f, sd * 7.6f);
+                }
+                BEll(16f, 0f, 7.8f, 8.2f, 0f, OssuDark);
+                BEll(16f, 0f, 7f, 7.4f, 0f, OssuBone);
+                BEll(22.6f, 0f, 2.8f, 4.4f, 0f, OssuBone2);
+                for (int j = -1; j <= 1; j++)
+                    BEll(24.4f, j * 1.8f, 0.8f, 0.6f, 0f, OssuTooth);
+                BLine(12f, -5f, 14.5f, -2f, 1f, OssuBone3);
+                BEll(19.4f, -3f, 2.2f, 1.8f, 0f, OssuSock);
+                BEll(19.4f, 3f, 2.2f, 1.8f, 0f, OssuSock);
                 if (fxOn)
-                    BCirc(11.4f, sd * 15f, 3f, OssuSoul.WithAlpha(0.25f));
+                {
+                    BCirc(19.8f, -3f, 5.4f, OssuSoul.WithAlpha(0.35f));
+                    BCirc(19.8f, 3f, 5.4f, OssuSoul.WithAlpha(0.35f));
+                }
+                BCirc(19.8f, -3f, 1.2f, OssuSoulHot);
+                BCirc(19.8f, 3f, 1.2f, OssuSoulHot);
             }
-            // horned skull
-            for (int sd = -1; sd <= 1; sd += 2)
-            {
-                BTri(OssuDark, 14.5f, sd * 5f, 2f, sd * 18f, 10.5f, sd * 8f);
-                BTri(OssuBone2, 14f, sd * 5.2f, 3.4f, sd * 17f, 11f, sd * 7.6f);
-            }
-            BEll(16f, 0f, 7.8f, 8.2f, 0f, OssuDark);
-            BEll(16f, 0f, 7f, 7.4f, 0f, OssuBone);
-            BEll(22.6f, 0f, 2.8f, 4.4f, 0f, OssuBone2);
-            for (int j = -1; j <= 1; j++)
-                BEll(24.4f, j * 1.8f, 0.8f, 0.6f, 0f, OssuTooth);
-            BLine(12f, -5f, 14.5f, -2f, 1f, OssuBone3);
-            BEll(19.4f, -3f, 2.2f, 1.8f, 0f, OssuSock);
-            BEll(19.4f, 3f, 2.2f, 1.8f, 0f, OssuSock);
-            if (fxOn)
-            {
-                BCirc(19.8f, -3f, 5.4f, OssuSoul.WithAlpha(0.35f));
-                BCirc(19.8f, 3f, 5.4f, OssuSoul.WithAlpha(0.35f));
-            }
-            BCirc(19.8f, -3f, 1.2f, OssuSoulHot);
-            BCirc(19.8f, 3f, 1.2f, OssuSoulHot);
             bAlpha = 1f;
             bS = 1f;
             if (form >= 1f)  // its health, always
             {
+                PvOverMinion(m, 76f * k);
                 float f = Mathf.Clamp01(m.GuardFrac), bw = 46f * k;
                 V2 bar = m.Disp + new V2(-bw / 2f, -34f * k);
                 Line(bar, bar + new V2(bw, 0f), 4.4f, new Rgba(0f, 0f, 0f, 0.65f));

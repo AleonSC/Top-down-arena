@@ -53,8 +53,11 @@ namespace Arena
                 FpChain(owner.Disp, m.Disp, Mathf.Clamp01(1f - d / 300f) * 46f + 4f, 11f, FpViolet.WithAlpha(0.75f));
             }
             GlowDisc(m.Disp, r + 12f, FpViolet, 0.16f);
-            Polygon(m.Disp, r, T.Sides, m.Aim, T.Color);
-            Circle(m.Disp, r * 0.42f, FpViolet.WithAlpha(0.45f), 12);
+            if (!MsMinion(m, t))
+            {
+                Polygon(m.Disp, r, T.Sides, m.Aim, T.Color);
+                Circle(m.Disp, r * 0.42f, FpViolet.WithAlpha(0.45f), 12);
+            }
             float ring = r + 12f, rot = t * 1.6f;
             for (int i = 0; i < 3; i++)
             {
@@ -62,6 +65,7 @@ namespace Arena
                 Arc(m.Disp, ring, 3.5f, FpViolet.WithAlpha(0.95f), 10, a0, 1.25f);
                 Circle(m.Disp + V2.FromAngle(a0 + 1.25f) * ring, 2.4f, FpViolet.WithAlpha(0.6f), 6);
             }
+            PvOverMinion(m, r * 3.4f);
             if (m.GuardFrac < 0.999f)
                 Bar(m.Disp + new V2(-18f, -r - 14f), 36f, 3.5f, Mathf.Clamp01(m.GuardFrac), FpViolet);
         }

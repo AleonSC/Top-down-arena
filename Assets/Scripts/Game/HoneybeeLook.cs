@@ -50,14 +50,16 @@ namespace Arena
             {
                 float k = m.Wind / hatch;
                 CombCell(m.Disp, 9f + 3f * k, 1.6f, HoneyLight.WithAlpha(0.9f), HoneyAmber.WithAlpha(0.55f * (1f - k)));
-                DrawBeeBody(m.Disp + new V2(0f, -4f * k), -MathX.Pi / 2f, 0.25f + 0.75f * k, t, m.Id, 1f);
+                if (!MsMinion(m, t, 1f, 0.25f + 0.75f * k))  // (a figure in the 3D view: Models/SculptedMinions.cs)
+                    DrawBeeBody(m.Disp + new V2(0f, -4f * k), -MathX.Pi / 2f, 0.25f + 0.75f * k, t, m.Id, 1f);
                 return;
             }
             if (m.Wind < 1f)  // buzzing a little loop where it hatched; the closing ring says it is about to go
             {
                 float q = (m.Wind - hatch) / Mathf.Max(0.01f, 1f - hatch), a = t * 22f + m.Id;
                 V2 at = m.Disp + new V2(Mathf.Cos(a) * 5f, -5f + Mathf.Sin(a * 2f) * 2.5f);
-                DrawBeeBody(at, a + MathX.Pi / 2f, 1f, t, m.Id, 1f);
+                if (!MsMinion(m, t, 1f, 1f, 0f, 0f, at - m.Disp))
+                    DrawBeeBody(at, a + MathX.Pi / 2f, 1f, t, m.Id, 1f);
                 Arc(m.Disp + new V2(0f, -5f), 13f * (1f - q) + 4f, 1.2f, BeeGold.WithAlpha(0.55f), 18);
                 if (Mathf.Sin(t * 40f + m.Id) > 0f)  // buzz lines
                     for (int k = -1; k <= 1; k += 2)
@@ -68,7 +70,8 @@ namespace Arena
             float fade = m.T < 0.6f ? Mathf.Clamp01(m.T / 0.6f) : 1f;  // a lost bee fading as it fizzles
             for (int i = 1; i <= 4; i++)  // the streak behind it
                 Line(m.Disp - f * (4f + 4f * (i - 1)), m.Disp - f * (4f + 4f * i), 2.4f - 0.4f * i, BeeGold.WithAlpha(0.35f * (1f - i / 5f) * fade));
-            DrawBeeBody(m.Disp, m.Aim, 1f, t, m.Id, fade);
+            if (!MsMinion(m, t, fade))
+                DrawBeeBody(m.Disp, m.Aim, 1f, t, m.Id, fade);
         }
 
         /// FxKind.BeeSting: the sting's burst, the stinger left in the enemy, the bee tumbling down as its wings drift off; a Swarm's ring.

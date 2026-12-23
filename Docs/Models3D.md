@@ -1,7 +1,7 @@
 # Detailed 3D models (design)
 
-Status: **steps 1 to 4 built (Dec 23)**: the kit, the Neon finish (the owner's pick: "use neon for all, fix the speed
-first"), the speed, every regular enemy (91), every boss and the players. Next in step 5: minions, turrets and props. The 3D view
+Status: **all steps built (Dec 23)**: the kit, the Neon finish (the owner's pick: "use neon for all, fix the speed
+first"), the speed, every regular enemy (91), every boss, the players, every minion (54), the map's turrets, props, pickups and fixtures. The 3D view
 only: Top-down and first person stay as they are.
 
 ## Goal
@@ -37,7 +37,11 @@ The 3D view's models more detailed and refined, and every enemy a real figure in
 5. The rest, refined with the same kit:
    - Players: SculptedPlayers.cs, all eight classes by role, their arms on the weapon's own pose; the Soldier's guns and the rivet gun
      recast (`msCast`: the solids of Solids.cs bevelled, smooth, with an edge). Other weapons are still their raised drawings. **Built.**
-   - Minions, turrets, props and fixtures.
+   - Minions: SculptedMinions.cs (beasts, insects, winged ones), SculptedSummons.cs (golems, bones, robots, spirits, doubles) and
+     SculptedFamiliars.cs (the Sentry, walls, the Nimbus, blades, glyphs, orbs). Each look calls `MsMinion` in place of its flat body; its
+     rings and links lie on the floor under every figure, its bars over it (`PvOverMinion`). **Built.**
+   - Props, pickups and fixtures: SculptedFixtures.cs (crates, barrels and chests keep their top-down look on the lid); the map's
+     turrets are recast (`msCast`). **Built.** Still raised drawings: weapons but the Soldier's guns and rivet gun, zones and deployables.
 
 Preview (players: `MODELSHEET=players:Knight/Tank,Ninja/Dps/2`): `SCULPT=<-1 off, 0-2 finish> MODELCLEAN=1 VIEW=3d NINJA=0 MODELSHEET=enemies:Grunt,Brute MODELTURN=0.5 ZOOM=6 CAMAT=640,360
 Tools/Preview/shot.sh x hud -50 9 1`; `MODELPOSE=walk` or `wind,p1` catches them walking or winding up (`v1`: a variant); `enemies:Lich~Stage=Undeath,Warden~Turn=Fan~TurnT=0.7` sets fields of a boss's own state.

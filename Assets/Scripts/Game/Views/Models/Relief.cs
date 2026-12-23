@@ -141,6 +141,12 @@ namespace Arena
         {
             float r = m.Def.Radius * m.Scale;
             PvStand(m.Disp, r);
+            if (PvSculpted(m.Kind))  // (a figure of its own, from its look: SculptedMinions.cs)
+            {
+                if (pvProject)
+                    PvFlatRound();
+                return;
+            }
             PvReliefBegin(m.Disp, r, PvHover(m.Kind) * r, 1f, 6f);
         }
 

@@ -48,6 +48,8 @@ namespace Arena
             Circle(g, r, RainColor.WithAlpha(0.08f), 40);
             Arc(g, r, 3f, RainColor.WithAlpha(0.22f), 40);
             Arc(g, r - 5f, 1f, RainColor.WithAlpha(0.35f), 40);
+            if (MsMinion(m, t, 1f, 1f, 0f, hot ? 0.6f : 0f))  // (a figure in the 3D view: Models/SculptedFamiliars.cs)
+                return;
             // Curtains of rain: six columns of streaks falling from the cloud's belly to the ground circle.
             for (int c = 0; c < 6; c++)
             {

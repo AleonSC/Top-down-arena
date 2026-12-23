@@ -391,7 +391,7 @@ namespace Arena
             foreach (var o in game.Orbs.Values)
                 if (game.MinePickup(o.Owner) && !game.FogHides(o.Pos))  // (teammates' copies of a drop aren't shown: Core/Coins.cs)
                 {
-                    if (o.Vest || o.Med || !PvPickupModel(o.Disp, o.Id, 9f, 2, t, o.Blood, o.Big, o.Life))  // (a camera view: a turning gem, Views/Models/PropModels.cs)
+                    if (o.Vest || o.Med ? !MsPickupStand(o, t) : !PvPickupModel(o.Disp, o.Id, 9f, 2, t, o.Blood, o.Big, o.Life))  // (a camera view: a turning gem, Views/Models/PropModels.cs)
                     {
                         PvStandPickup(o.Disp, o.Id, 9f);  // (first person: stood up, bobbing, Views/Projection)
                         DrawOrb(o, t);

@@ -23,7 +23,7 @@ namespace Arena
                 return false;
             Circle(c, 21f, new Rgba(0f, 0f, 0f, 0.35f), 20);  // its shadow
             TurretLook(c, new V2(1f, 0f), new V2(0f, 1f), hit, hp, ammo, t, out Rgba red, out Rgba body, out Rgba eye);
-            M3Begin();
+            bool cast = MsCastBegin(red);
             M3Cyl(0f, 0f, 0f, 20f, 18f, 3f, 16, body);  // the plate
             for (int k = 0; k < 8; k++)  // its glowing rim
             {
@@ -40,7 +40,7 @@ namespace Arena
             M3Cyl(0f, 0f, 3f, 7f, 6f, 10f, 10, TurretMetal.Mix(body, 0.5f));  // the column
             Vector3 ax = new Vector3(dir.X, dir.Y, 0f), ay = new Vector3(-dir.Y, dir.X, 0f);
             TurretHead(ax, ay, new Vector3(0f, 0f, PvTurretGunZ), 7.5f, 7f, 4.5f, FreeBarrel, body, red, eye);
-            M3Flush();
+            MsCastEnd(cast, c);
             PvModelEnd();
             TurretSmoke(c, hp, 34f, t);
             return true;
@@ -55,7 +55,7 @@ namespace Arena
             Circle(c + n * 9f, 14f, new Rgba(0f, 0f, 0f, 0.3f), 16);  // its shadow at the wall's foot
             var tg = new V2(-n.Y, n.X);
             TurretLook(c, n, tg, hit, hp, ammo, t, out Rgba red, out Rgba body, out Rgba eye);
-            M3Begin();
+            bool cast = MsCastBegin(red);
             const float plateZ = 46f, domeR = 17f;
             M3Box(1.5f, 0f, plateZ * 0.5f, 1.5f, EmbHalf, plateZ * 0.5f, body);  // the mounting plate
             M3Glow(new Vector3(3.3f, -EmbHalf, plateZ - 1f), new Vector3(3.3f, EmbHalf, plateZ - 1f), 0.7f, red);
@@ -73,10 +73,10 @@ namespace Arena
             // The gun turns in the dome: its axes in the plate's frame (x out of the wall, y along it).
             var dl = new Vector3(dir.X * n.X + dir.Y * n.Y, dir.X * tg.X + dir.Y * tg.Y, 0f);
             var sl = new Vector3(-dl.y, dl.x, 0f);
-            m3Bias = 0.5f;  // (the gun over the dome it sits in)
+            m3Bias = cast ? 6f : 0.5f;  // (the gun over the dome it sits in)
             TurretHead(dl, sl, new Vector3(3f + domeR * 0.55f, 0f, PvTurretGunZ), 4.5f, 6f, 3.5f, EmbBarrel - domeR * 0.55f, body, red, eye);
             m3Bias = 0f;
-            M3Flush();
+            MsCastEnd(cast, c);
             PvModelEnd();
             TurretSmoke(c + n * 12f, hp, plateZ, t);
             return true;
@@ -117,12 +117,43 @@ namespace Arena
             }
         }
 
+        /// Both turrets' solids: cast by the sculpting kit in the 3D view (smooth, bevelled, with a lit edge), plain in first person.
+        bool MsCastBegin(Rgba edge)
+        {
+            if (!msOn || !Pv3D)
+            {
+                M3Begin();
+                return false;
+            }
+            MsBeginHere(1f, edge.WithAlpha(1f));
+            msGloss = 0.7f;
+            return msCast = true;
+        }
+
+        void MsCastEnd(bool cast, V2 c)
+        {
+            msCast = false;
+            if (cast)
+                MsEnd(MsTurretIds + (int)c.X + (int)c.Y * 10000, 0f, 0);  // (it stands still: its place is its key)
+            else
+                M3Flush();
+        }
+
         const int TurretDomeA = 8, TurretDomeB = 5;
         readonly Vector3[,] turretDomePts = new Vector3[TurretDomeA + 1, TurretDomeB + 1];  // (TurretDomeSolid's points, kept: no garbage a turret a frame)
 
         /// A half dome out of a wall (x out of it): rings of a sphere of radius r round `c`, only the half in front of the wall.
         void TurretDomeSolid(Vector3 c, float r, Rgba col)
         {
+            if (msCast)
+            {
+                msGloss = 1f;
+                m3Bias = 5f;  // (over the plate it bulges from)
+                MsBlob(c.x, c.y, c.z, r, r, r, col);
+                m3Bias = 0f;
+                msGloss = 0.7f;
+                return;
+            }
             const int na = TurretDomeA, nb = TurretDomeB;  // round the wall's normal, out from the wall
             var p = turretDomePts;
             for (int i = 0; i <= na; i++)

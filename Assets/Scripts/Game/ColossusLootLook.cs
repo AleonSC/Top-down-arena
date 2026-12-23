@@ -31,10 +31,12 @@ namespace Arena
             sentinelBody.Disp = m.Disp;
             sentinelBody.Facing = m.Aim;
             V2 at = m.Disp - new V2(0f, Mathf.Sin(Mathf.Clamp01(wind) * Mathf.PI * 0.5f) * 6f);  // it rises up onto its toes
-            DrawColossusBody(sentinelBody, at, SentinelDrawR, t);
+            if (!MsMinion(m, t))  // (a figure in the 3D view: Models/SculptedSummons.cs)
+                DrawColossusBody(sentinelBody, at, SentinelDrawR, t);
             if (m.GuardFrac <= 0f)  // staggered: dimmed, with dizzy stars
             {
                 Circle(m.Disp, SentinelDrawR, new Rgba(0.1f, 0.1f, 0.12f, 0.4f), 18);
+                PvOverMinion(m, 62f);
                 for (int k = 0; k < 3; k++)
                     Polygon(m.Disp + new V2(Mathf.Cos(t * 5f + k * 2.1f) * 14f, Mathf.Sin(t * 5f + k * 2.1f) * 5f - 22f), 3.5f, 5, t * 4f, new Rgba(1f, 0.85f, 0.35f));
             }

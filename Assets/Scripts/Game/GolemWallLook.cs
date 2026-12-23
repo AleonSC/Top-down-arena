@@ -149,46 +149,49 @@ namespace Arena
             }
             DrawGolemSeam(m, at, R, rise, t);
 
-            // Arms and fists, then the torso, then the head. Everything is built from the golem's own frame: x ahead, y to the side.
-            for (int sd = -1; sd <= 1; sd += 2)
+            if (!MsMinion(m, t, a, s, 0f, 0.5f * hit))
             {
-                GwBlob(at, fwd, side, R * 0.15f * s, sd * R * 0.7f * s, R * 0.42f * s, R * 0.26f * s, seed + sd * 11f, 8, GwTmp);
-                GwFill(GwTmp, 8, GwDark.WithAlpha(a));
-                GwBlob(at, fwd, side, R * 0.55f * s, sd * R * 0.8f * s, R * 0.3f * s, R * 0.3f * s, seed + sd * 21f, 8, GwTmp);
-                GwFill(GwTmp, 8, GwMid.WithAlpha(a));
-                GwOutline(GwTmp, 8, 1.5f, GwEdge.WithAlpha(a));
-            }
-            GwBlob(at, fwd, side, -R * 0.08f * s, 0f, R * 0.78f * s, R * 0.74f * s, seed, 10, GwTorso);
-            GwFill(GwTorso, 10, GwMid.WithAlpha(a));
-            GwBlob(at, fwd, side, -R * 0.2f * s, -R * 0.12f * s, R * 0.5f * s, R * 0.46f * s, seed, 10, GwTmp);  // a lighter plate catching the light, back and to one side
-            GwFill(GwTmp, 10, GwLight.WithAlpha(0.55f * a));
-            GwOutline(GwTorso, 10, 2f, GwEdge.WithAlpha(a));
-            Line(GwAt(at, fwd, side, -R * 0.55f * s, -R * 0.35f * s), GwAt(at, fwd, side, R * 0.1f * s, -R * 0.45f * s), 1.5f, GwEdge.WithAlpha(0.55f * a));
-            Line(GwAt(at, fwd, side, -R * 0.6f * s, R * 0.3f * s), GwAt(at, fwd, side, R * 0.05f * s, R * 0.42f * s), 1.5f, GwEdge.WithAlpha(0.55f * a));
-            GwBlob(at, fwd, side, R * 0.42f * s, 0f, R * 0.3f * s, R * 0.28f * s, seed + 5f, 7, GwTmp);
-            GwFill(GwTmp, 7, GwMid.WithAlpha(a));
-            GwOutline(GwTmp, 7, 1.5f, GwEdge.WithAlpha(a));
-            float eyes = (0.5f + 0.5f * frac) * a;  // the eyes gutter as it nears breaking
-            for (int sd = -1; sd <= 1; sd += 2)
-            {
-                V2 e = GwAt(at, fwd, side, R * 0.56f * s, sd * R * 0.15f * s);
-                if (Juicy && !fxReduced)
-                    Circle(e, 6f, GwEmber.WithAlpha(0.25f * eyes), 8);
-                Circle(e, 2.6f, GwHot.WithAlpha(eyes), 8);
-            }
+                // Arms and fists, then the torso, then the head. Everything is built from the golem's own frame: x ahead, y to the side.
+                for (int sd = -1; sd <= 1; sd += 2)
+                {
+                    GwBlob(at, fwd, side, R * 0.15f * s, sd * R * 0.7f * s, R * 0.42f * s, R * 0.26f * s, seed + sd * 11f, 8, GwTmp);
+                    GwFill(GwTmp, 8, GwDark.WithAlpha(a));
+                    GwBlob(at, fwd, side, R * 0.55f * s, sd * R * 0.8f * s, R * 0.3f * s, R * 0.3f * s, seed + sd * 21f, 8, GwTmp);
+                    GwFill(GwTmp, 8, GwMid.WithAlpha(a));
+                    GwOutline(GwTmp, 8, 1.5f, GwEdge.WithAlpha(a));
+                }
+                GwBlob(at, fwd, side, -R * 0.08f * s, 0f, R * 0.78f * s, R * 0.74f * s, seed, 10, GwTorso);
+                GwFill(GwTorso, 10, GwMid.WithAlpha(a));
+                GwBlob(at, fwd, side, -R * 0.2f * s, -R * 0.12f * s, R * 0.5f * s, R * 0.46f * s, seed, 10, GwTmp);  // a lighter plate catching the light, back and to one side
+                GwFill(GwTmp, 10, GwLight.WithAlpha(0.55f * a));
+                GwOutline(GwTorso, 10, 2f, GwEdge.WithAlpha(a));
+                Line(GwAt(at, fwd, side, -R * 0.55f * s, -R * 0.35f * s), GwAt(at, fwd, side, R * 0.1f * s, -R * 0.45f * s), 1.5f, GwEdge.WithAlpha(0.55f * a));
+                Line(GwAt(at, fwd, side, -R * 0.6f * s, R * 0.3f * s), GwAt(at, fwd, side, R * 0.05f * s, R * 0.42f * s), 1.5f, GwEdge.WithAlpha(0.55f * a));
+                GwBlob(at, fwd, side, R * 0.42f * s, 0f, R * 0.3f * s, R * 0.28f * s, seed + 5f, 7, GwTmp);
+                GwFill(GwTmp, 7, GwMid.WithAlpha(a));
+                GwOutline(GwTmp, 7, 1.5f, GwEdge.WithAlpha(a));
+                float eyes = (0.5f + 0.5f * frac) * a;  // the eyes gutter as it nears breaking
+                for (int sd = -1; sd <= 1; sd += 2)
+                {
+                    V2 e = GwAt(at, fwd, side, R * 0.56f * s, sd * R * 0.15f * s);
+                    if (Juicy && !fxReduced)
+                        Circle(e, 6f, GwEmber.WithAlpha(0.25f * eyes), 8);
+                    Circle(e, 2.6f, GwHot.WithAlpha(eyes), 8);
+                }
 
-            // Ember veins: faint when whole, wider and hotter with every hit.
-            float heat = Mathf.Clamp01(0.28f + dmg * 0.9f), vw = 1.6f + dmg * 2.4f;
-            var vein = new Rgba(1f, Mathf.Lerp(0.6f, 0.32f, dmg), 0.16f, heat * a);
-            for (int i = 0; i < 3; i++)
-                Line(GwAt(at, fwd, side, GwCrack(0, i, 0) * R * s, GwCrack(0, i, 1) * R * s), GwAt(at, fwd, side, GwCrack(0, i, 2) * R * 0.9f * s, GwCrack(0, i, 3) * R * 0.9f * s), vw, vein);
-            int cracks = Mathf.Min(8, (int)(dmg * 8f + 0.0001f));  // and a new crack every eighth of its health
-            for (int i = 0; i < cracks; i++)
-                Line(GwAt(at, fwd, side, GwCrack(1, i, 0) * R, GwCrack(1, i, 1) * R), GwAt(at, fwd, side, GwCrack(1, i, 2) * R, GwCrack(1, i, 3) * R), 2f, new Rgba(1f, 0.67f, 0.27f, 0.9f * a));
-            if (Juicy && !fxReduced && dmg > 0.4f && GwRnd((float)System.Math.Floor(t * 6f) + m.Id) < dmg * 0.5f)  // embers drifting off a hurt golem
-                Circle(at + new V2(Mathf.Sin(t * 3f + m.Id) * R * 0.5f, -((t * 6f) % 1f) * 26f), 2f, GwEmber.WithAlpha(0.8f), 6);
-            if (hit > 0f)  // the hit flash
-                GwFill(GwTorso, 10, Rgba.White.WithAlpha(0.5f * hit));
+                // Ember veins: faint when whole, wider and hotter with every hit.
+                float heat = Mathf.Clamp01(0.28f + dmg * 0.9f), vw = 1.6f + dmg * 2.4f;
+                var vein = new Rgba(1f, Mathf.Lerp(0.6f, 0.32f, dmg), 0.16f, heat * a);
+                for (int i = 0; i < 3; i++)
+                    Line(GwAt(at, fwd, side, GwCrack(0, i, 0) * R * s, GwCrack(0, i, 1) * R * s), GwAt(at, fwd, side, GwCrack(0, i, 2) * R * 0.9f * s, GwCrack(0, i, 3) * R * 0.9f * s), vw, vein);
+                int cracks = Mathf.Min(8, (int)(dmg * 8f + 0.0001f));  // and a new crack every eighth of its health
+                for (int i = 0; i < cracks; i++)
+                    Line(GwAt(at, fwd, side, GwCrack(1, i, 0) * R, GwCrack(1, i, 1) * R), GwAt(at, fwd, side, GwCrack(1, i, 2) * R, GwCrack(1, i, 3) * R), 2f, new Rgba(1f, 0.67f, 0.27f, 0.9f * a));
+                if (Juicy && !fxReduced && dmg > 0.4f && GwRnd((float)System.Math.Floor(t * 6f) + m.Id) < dmg * 0.5f)  // embers drifting off a hurt golem
+                    Circle(at + new V2(Mathf.Sin(t * 3f + m.Id) * R * 0.5f, -((t * 6f) % 1f) * 26f), 2f, GwEmber.WithAlpha(0.8f), 6);
+                if (hit > 0f)  // the hit flash
+                    GwFill(GwTorso, 10, Rgba.White.WithAlpha(0.5f * hit));
+            }
 
             if (frac < 0.999f && rise >= 1f)  // health: a short bar under it
             {

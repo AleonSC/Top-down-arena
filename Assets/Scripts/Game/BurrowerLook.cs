@@ -157,7 +157,7 @@ namespace Arena
             float rel = age - Game.BurrowerTelegraph;
             BurrowDustRing(at, rel, 70f);
             BurrowDebris(at, rel, 16, seed + 11f, 90f, 0.9f);
-            if (rel >= 0f && rel < 0.6f)
+            if (rel >= 0f && rel < 0.6f && !PvSculpted(m.Kind))
             {
                 float u = rel < 0.3f ? TEase(rel / 0.3f) : rel < 0.35f ? 1f : 1f - TEase((rel - 0.35f) / 0.25f);
                 BurrowHead(at, m.Aim, u, u > 0.6f ? 1f : 0.3f);
@@ -176,7 +176,10 @@ namespace Arena
             if (age >= Game.BurrowerSurface)
                 sc = Mathf.Min(Mathf.Clamp01((age - Game.BurrowerSurface) / 0.2f), age < runEnd ? 1f : Mathf.Clamp01(1f - sinkAge / 0.5f));
             if (sc <= 0.01f)
+            {
+                MsMinion(m, t);  // (a figure in the 3D view: Models/SculptedMinions.cs)
                 return;
+            }
             for (int j = 8; j >= 1; j--)
             {
                 int n = trail.Count - 1 - j * 2;
@@ -185,6 +188,8 @@ namespace Arena
                 float r = (1f - j / 10f) * 13f * sc, ra = (trail[n].P - trail[n - 1].P).Angle;
                 BurrowEllipse(trail[n].P, r * 1.5f, r, ra, BurrowMid.WithAlpha(0.55f * (1f - j / 10f)));
             }
+            if (MsMinion(m, t))  // (a figure in the 3D view: Models/SculptedMinions.cs)
+                return;
             float ang = m.Aim;
             BurrowEllipse(at + new V2(1f, 7f) * sc, 31f * sc, 17f * sc, ang, new Rgba(0f, 0f, 0f, 0.38f));
             BurrowEllipse(at, 28f * sc, 16f * sc, ang, BurrowDark);

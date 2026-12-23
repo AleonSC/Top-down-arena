@@ -109,14 +109,16 @@ namespace Arena
                 DrawCloneFence(m, side, r, Mathf.Min(1f, (age - CwDash) / 0.25f) * alpha, t);
             }
 
-            CwBodyAt(at, r, alpha, 1.6f + hit * 4f + (1f - frac) * 2.5f, m.Aim, t, m.Id);
-            for (int i = 0; i < 3; i++)  // scan lines crawling across it
+            bool fig = MsMinion(m, t, alpha * 0.85f, 1f, 0f, hit * 0.6f, at - m.Disp);  // (a figure in the 3D view: Models/SculptedSummons.cs)
+            if (!fig)
+                CwBodyAt(at, r, alpha, 1.6f + hit * 4f + (1f - frac) * 2.5f, m.Aim, t, m.Id);
+            for (int i = 0; i < 3 && !fig; i++)  // scan lines crawling across it
             {
                 float y = (Mathf.Repeat(i / 3f + t * 0.8f, 1f) * 2f - 1f) * r;
                 float hw = Mathf.Sqrt(Mathf.Max(0f, r * r - y * y)) * 0.9f;
                 Line(at + new V2(-hw, y), at + new V2(hw, y), 1f, CwIce.WithAlpha(0.22f * alpha));
             }
-            if (hit > 0f)  // the glitch slice
+            if (hit > 0f && !fig)  // the glitch slice
             {
                 float y = Mathf.Sin(m.Id * 12.9f + v.HitAt * 78f) * r * 0.7f;
                 Line(at + new V2(-r - 2f, y), at + new V2(r + 2f, y), 3f, Rgba.White.WithAlpha(0.6f * hit));

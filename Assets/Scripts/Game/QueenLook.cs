@@ -140,9 +140,9 @@ namespace Arena
         /// An egg: a pale shell, the larva showing through, and a ring that runs down until it hatches (red near the end).
         void DrawEggDetails(Enemy e, V2 pos, float r, float t)
         {
-            var queen = game.TheQueen();
-            var q = queen != null ? queen.Queen : null;
-            float left = q != null && q.Turn == QueenTurn.Eggs ? Mathf.Clamp01(1f - (q.TurnT - 0.6f) / 6f) : 1f;
+            if (PvSculpted(e))
+                return;  // (its figure: Views/Models/SculptedFixtures.cs)
+            float left = MsEggLeft();
             float wob = left < 0.25f ? Mathf.Sin(t * 30f) * 2f : 0f;
             Circle(pos + new V2(wob, 3f), r * 0.5f, new Rgba(0.47f, 0.67f, 0.24f, 0.55f), 12);
             Circle(pos + new V2(-r * 0.3f, -r * 0.35f), r * 0.18f, new Rgba(1f, 1f, 1f, 0.6f), 8);
@@ -163,6 +163,8 @@ namespace Arena
         /// with a dashed line ahead of it, and its wings blur faster.
         void DrawFlankBomber(Enemy e, V2 pos, float r, bool flash, bool spawning, float t)
         {
+            if (PvSculptModel(e, pos, r, e.Def.Color.WithAlpha(spawning ? 0.4f : 1f), t))
+                return;  // (the 3D view: Views/Models/SculptedFixtures.cs)
             bool diving = e.Phase == 2;
             V2.Axes(e.Facing, out V2 dir, out V2 side);
             var amber = new Rgba(1f, 0.72f, 0.18f);

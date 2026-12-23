@@ -39,7 +39,8 @@ namespace Arena
             float recoil = m.Wind < 2f ? m.Wind : 0f;
             float r = d.Radius * 0.95f;
             DrawBotAltUnder(m, t);  // Overdrive's heat, Bulldoze's charge, Triage's dash (NinjaEngineerAltsLook.cs)
-            DrawEngineerModel(m.Disp, m.Aim, r, 3, t, recoil, build, 0f, BotRole(m.Kind));
+            if (!MsMinion(m, t, 0.35f + 0.65f * build))  // (a figure in the 3D view: Models/SculptedSummons.cs)
+                DrawEngineerModel(m.Disp, m.Aim, r, 3, t, recoil, build, 0f, BotRole(m.Kind));
             DrawBotAltOver(m, t);
             if (build < 1f)  // building: a cyan scan ring sweeps over it as it appears
             {
@@ -51,6 +52,7 @@ namespace Arena
             }
             if (m.GuardFrac < 0.999f)  // its health, over its head
             {
+                PvOverMinion(m, r * 2.7f);
                 V2 at = m.Disp + new V2(-r * 1.3f, -r * 1.9f);
                 float w = r * 2.6f;
                 SetColor(new Rgba(0f, 0f, 0f, 0.6f)); Quad(at, at + new V2(w, 0f), at + new V2(w, 4f), at + new V2(0f, 4f));

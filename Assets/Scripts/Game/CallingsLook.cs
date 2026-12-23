@@ -37,6 +37,8 @@ namespace Arena
                 var mark = game.Players.TryGetValue(m.Owner, out owner) ? owner.Def.Color : Rgba.White;
                 Arc(c, r + 9f, 2f, mark.WithAlpha(0.7f), 24);
             }
+            if (MsMinion(m, t))  // (a figure in the 3D view: Models/SculptedMinions.cs)
+                return;
             // Legs: four a side, each hip -> knee (up and out) -> foot; pairs step in turn, tucked in a leap.
             float walk = t * 11f + m.Id;
             for (int k = 0; k < 2; k++)
@@ -100,6 +102,8 @@ namespace Arena
                 V2 at = c + new V2(Mathf.Sin(i * 2.3f + t * 1.7f) * 9f * u, 4f + u * 18f);
                 Circle(at, 1.6f * (1f - u) + 0.4f, FairyCore.WithAlpha(0.8f * (1f - u)), 6);
             }
+            if (MsMinion(m, t))  // (a figure in the 3D view: Models/SculptedMinions.cs)
+                return;
             Circle(c, 15f + 4f * heal, FairyGlow.WithAlpha(0.12f + 0.12f * heal), 20);
             Circle(c, 9f + 2f * heal, FairyGlow.WithAlpha(0.22f + 0.18f * heal), 16);
             // wings: two pairs, flickering
@@ -124,6 +128,8 @@ namespace Arena
             V2 c = m.Disp;
             V2 f = V2.FromAngle(m.Aim);
             Ellipse(c + new V2(0f, r + 8f), r * 1.1f, r * 0.35f, new Rgba(0f, 0f, 0f, 0.25f));
+            if (MsMinion(m, t, 1f, 1f + 0.12f * rage))  // (a figure in the 3D view: Models/SculptedMinions.cs)
+                return;
             if (rage > 0.05f)
                 for (int i = 0; i < 10; i++)
                 {

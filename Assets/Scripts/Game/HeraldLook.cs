@@ -165,6 +165,8 @@ namespace Arena
         /// Ball lightning's body: a bright core that flickers faster as it's about to pop.
         void DrawBallLightning(Enemy e, V2 pos, float r, float t)
         {
+            if (PvSculpted(e))
+                return;  // (its figure: Views/Models/SculptedFixtures.cs)
             Circle(pos, r + 11f, StormBlue.WithAlpha(0.18f), 18);
             Circle(pos, r * 0.5f, Rgba.White, 12);
             float age = e.T;

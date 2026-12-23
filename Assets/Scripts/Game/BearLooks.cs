@@ -409,33 +409,36 @@ namespace Arena
                     lunge = 10f * Mathf.Sin(MathX.Pi * Mathf.Clamp01((age + 0.12f) / 0.34f));
             }
             BEll(0f, 3f, 17f, 13f, 0f, new Rgba(0f, 0f, 0f, 0.25f));
-            float[] pawX = { 9f, 9f, -9f, -9f }, pawY = { -10f, 10f, -10f, 10f }, phase = { 1f, -1f, -1f, 1f };
-            for (int i = 0; i < 4; i++)
+            if (!MsMinion(m, t, bAlpha))
             {
-                float ox = st * 5f * phase[i] * run, px = pawX[i] + ox, py = pawY[i];
-                BEll(px, py, 6.6f, 5f, 0f, BearPawEdge); BEll(px, py, 5.2f, 3.6f, 0f, BearPaw);
-                for (int c = -1; c <= 1; c++)
-                    BLine(px + 4f, py + c * 1.6f, px + 7f, py + c * 2f, 1f, BearIvory);
-            }
-            BEllO(-1f, 0f, 16f * br, 12.5f * br, BearBodyC, BearFurDark);
-            BEll(-4f, 0f, 10f, 6f, 0f, BearBack); BEll(5f, 0f, 8f, 9.5f, 0f, BearHump);
-            BCirc(-16f, 0f, 2.6f, BearBack);
-            float hx = 14f + lunge;
-            BEllO(hx - 4f, -6.8f, 3.4f, 3.4f, BearBodyC, BearFurDark); BEllO(hx - 4f, 6.8f, 3.4f, 3.4f, BearBodyC, BearFurDark);
-            BCirc(hx, 0f, 9.8f, BearFurDark); BCirc(hx, 0f, 8.4f, BearHead);
-            BEllO(hx + 8f, 0f, 5.8f, 4.2f, BearSnout, BearFurDark);
-            if (jaw > 0.05f)
-            {
-                BEll(hx + 9f, 0f, 5.4f * jaw + 0.5f, 3.8f * jaw, 0f, BearMouth);
-                for (int s = -1; s <= 1; s += 2)
+                float[] pawX = { 9f, 9f, -9f, -9f }, pawY = { -10f, 10f, -10f, 10f }, phase = { 1f, -1f, -1f, 1f };
+                for (int i = 0; i < 4; i++)
                 {
-                    BTri(BearTooth, hx + 12f, s * 3.2f * jaw, hx + 15f, s * 2.2f * jaw, hx + 12.5f, s * 1.2f * jaw);
-                    BTri(BearTooth, hx + 8f, s * 3.6f * jaw, hx + 10.5f, s * 2.6f * jaw, hx + 8.4f, s * 1.6f * jaw);
+                    float ox = st * 5f * phase[i] * run, px = pawX[i] + ox, py = pawY[i];
+                    BEll(px, py, 6.6f, 5f, 0f, BearPawEdge); BEll(px, py, 5.2f, 3.6f, 0f, BearPaw);
+                    for (int c = -1; c <= 1; c++)
+                        BLine(px + 4f, py + c * 1.6f, px + 7f, py + c * 2f, 1f, BearIvory);
                 }
+                BEllO(-1f, 0f, 16f * br, 12.5f * br, BearBodyC, BearFurDark);
+                BEll(-4f, 0f, 10f, 6f, 0f, BearBack); BEll(5f, 0f, 8f, 9.5f, 0f, BearHump);
+                BCirc(-16f, 0f, 2.6f, BearBack);
+                float hx = 14f + lunge;
+                BEllO(hx - 4f, -6.8f, 3.4f, 3.4f, BearBodyC, BearFurDark); BEllO(hx - 4f, 6.8f, 3.4f, 3.4f, BearBodyC, BearFurDark);
+                BCirc(hx, 0f, 9.8f, BearFurDark); BCirc(hx, 0f, 8.4f, BearHead);
+                BEllO(hx + 8f, 0f, 5.8f, 4.2f, BearSnout, BearFurDark);
+                if (jaw > 0.05f)
+                {
+                    BEll(hx + 9f, 0f, 5.4f * jaw + 0.5f, 3.8f * jaw, 0f, BearMouth);
+                    for (int s = -1; s <= 1; s += 2)
+                    {
+                        BTri(BearTooth, hx + 12f, s * 3.2f * jaw, hx + 15f, s * 2.2f * jaw, hx + 12.5f, s * 1.2f * jaw);
+                        BTri(BearTooth, hx + 8f, s * 3.6f * jaw, hx + 10.5f, s * 2.6f * jaw, hx + 8.4f, s * 1.6f * jaw);
+                    }
+                }
+                BCirc(hx + 13.6f, 0f, 1.9f, BearNose);
+                Rgba eye = jaw > 0.5f ? new Rgba(1f, 0.35f, 0.29f) : Hx(0x14100a);
+                BCirc(hx + 3f, -3.8f, 1.3f, eye); BCirc(hx + 3f, 3.8f, 1.3f, eye);
             }
-            BCirc(hx + 13.6f, 0f, 1.9f, BearNose);
-            Rgba eye = jaw > 0.5f ? new Rgba(1f, 0.35f, 0.29f) : Hx(0x14100a);
-            BCirc(hx + 3f, -3.8f, 1.3f, eye); BCirc(hx + 3f, 3.8f, 1.3f, eye);
             bAlpha = 1f;
             if (m.T >= 0f && m.Duration > 0f)
                 Arc(m.Disp, m.Def.Radius * m.Scale + 5f, 2f, m.Def.Color.WithAlpha(0.5f), 24, -MathX.Pi / 2f, MathX.Tau * MathX.Clamp01(m.T / m.Duration));

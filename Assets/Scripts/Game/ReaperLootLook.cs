@@ -22,12 +22,17 @@ namespace Arena
         /// A Twin Scythe: which one it is (Dusk the close one, Dawn the wide one, the gold third) by the order they came.
         void DrawTwinScythe(Minion m, float t)
         {
+            if (!MsMinion(m, t))  // (a figure in the 3D view: Models/SculptedFamiliars.cs)
+                DrawScytheShape(m.Disp, m.Aim, 22f, TwinScytheCol(m), 1f);
+        }
+
+        Rgba TwinScytheCol(Minion m)
+        {
             int older = 0;
             foreach (var o in game.Minions.Values)
                 if (o.Owner == m.Owner && o.Kind == MinionKind.TwinScythe && o.Id < m.Id)
                     older++;
-            var col = older == 0 ? DuskCol : older == 1 ? DawnCol : DualGold;
-            DrawScytheShape(m.Disp, m.Aim, 22f, col, 1f);
+            return older == 0 ? DuskCol : older == 1 ? DawnCol : DualGold;
         }
 
         /// The thrown scythe: big, spinning, with a soft blur round it.
@@ -35,6 +40,8 @@ namespace Arena
         {
             float spin = t * 18f + m.Id;
             Circle(m.Disp, 30f, new Rgba(0.85f, 0.75f, 1f, 0.12f), 20);
+            if (MsMinion(m, t))  // (a figure in the 3D view: Models/SculptedFamiliars.cs)
+                return;
             for (int k = 0; k < 2; k++)
                 DrawScytheShape(m.Disp, spin + MathX.Pi * k, 34f, k == 0 ? DuskCol : DawnCol, 0.8f);
         }

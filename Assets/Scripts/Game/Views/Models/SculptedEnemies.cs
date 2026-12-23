@@ -134,6 +134,12 @@ namespace Arena
                 MsAdd(MsSingSmall, 46f, null, EnemyType.SingularityShard, EnemyType.GravityWell, EnemyType.CageWell);
                 MsAdd(MsEclipse, 54f, null, EnemyType.Eclipse);
                 MsAdd(MsGatekeeper, 52f, MsGateTells, EnemyType.Gatekeeper);
+                MsAdd(MsCamera, 56f, MsCameraTells, EnemyType.SecurityCamera);  // (the rest: SculptedFixtures.cs)
+                MsAdd(MsEgg, 50f, MsEggTells, EnemyType.HiveEgg);
+                MsAdd(MsPillar, 94f, null, EnemyType.ReaperPillar);
+                MsAdd(MsMeat, 34f, null, EnemyType.Morsel);
+                MsAdd(MsBallBolt, 54f, null, EnemyType.BallLightning);
+                MsAdd(MsBomber, 40f, MsBomberTells, EnemyType.HiveBomber);
             }
             return msLooks[(int)type];
         }

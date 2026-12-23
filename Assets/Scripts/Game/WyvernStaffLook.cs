@@ -33,7 +33,8 @@ namespace Arena
                 DrawWyvernGale(at, R, t, m.Id);
             if (breathing)
                 DrawWyvernBreath(m, t);
-            DrawWyvernBody(at, m.Aim, diving, breathing, t, m.Id);
+            if (!MsMinion(m, t))  // (a figure in the 3D view: Models/SculptedMinions.cs)
+                DrawWyvernBody(at, m.Aim, diving, breathing, t, m.Id);
         }
 
         /// The gale: a faint disc, a dashed rim turning one way, swirl arcs the other, a few wind streaks blowing out.

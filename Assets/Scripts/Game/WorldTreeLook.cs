@@ -181,6 +181,8 @@ namespace Arena
             // glow, wings, body
             float s = 1.6f;  // big enough to read at the arena's zoom
             SoftGlow(at, 15f * s, col, 0.5f * fadeIn, 3);
+            if (MsMinion(m, t, fadeIn))  // (a figure in the 3D view: Models/SculptedMinions.cs)
+                return;
             float flap = t * (20f + (m.Id % 5)) + m.Id * 1.3f;
             float f = 0.25f + 0.75f * Mathf.Abs(Mathf.Sin(flap));
             float ang = m.Aim + MathX.Pi / 2f;
