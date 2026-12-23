@@ -24,6 +24,8 @@ namespace Arena
             float clear = r * (Game.JuggOn(p) ? 1f + JuggSwellBy : 1f) + 1f;
             if (p.Downed)
                 return r + 10f;  // the revive ring
+            if (PvHeroes)  // (the 3D view's figures stand taller: a pointed hat, a halo)
+                clear = Mathf.Max(clear, r * (p.Kit == Kit.Elementalist ? 1.95f : p.Role == Role.Healer ? 1.75f : p.Kit == Kit.Knight || p.Role == Role.Tank ? 1.65f : 1.5f));
             if (p.DebtT > 0f)
                 clear = Mathf.Max(clear, r + 11f);  // BloodDebtLook.cs: the window ring at r + 9
             if (p.UnbreakT > 0f)

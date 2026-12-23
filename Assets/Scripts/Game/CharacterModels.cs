@@ -237,7 +237,6 @@ namespace Arena
             }
 
             // Arms and the weapon.
-            PvFigureArms();  // (a figure: at chest height)
             float sway = Mathf.Sin(t * 2.4f) * 1.2f, u = mU, wk = (0.8f + 0.2f * u) / u;
             int hold; float offX;
             HoldOf(p.Weapon.Id, out hold, out offX);
@@ -297,7 +296,8 @@ namespace Arena
             else if (p.Weapon.Id == WeaponId.TwinTessen)
                 TtHandPose(p, ref rhx, ref rhy, ref lhx, ref lhy, out twist, out climbR, out climbL);  // each fan swept, spun or pulled back (TwinTessenLook.cs)
             bool ownArms = LookDrawsArms(p);
-            if (!ownArms)
+            PvFigureArms(!ownArms, rhx, rhy, lhx, lhy);  // (a figure: at chest height; a sculpted one has its own arms)
+            if (!ownArms && !figMs)
             {
                 if (spread)
                 {
@@ -324,7 +324,7 @@ namespace Arena
             MFrame(0f, 0f, 0f, 1f, false);
             if (bowHands)
                 DrawBowSwing(p, wk, bowOx, bowOy);  // a fresh arrow swung from the quiver to the string (BowFocusLook.cs)
-            if (!ownArms) { MCirc(rhx, rhy, 3.3f, K.Glove); MCirc(lhx, lhy, 3.3f, K.Glove); }
+            if (!ownArms && !figMs) { MCirc(rhx, rhy, 3.3f, K.Glove); MCirc(lhx, lhy, 3.3f, K.Glove); }
             if (ammo)
                 DrawAmmoKnifeArms(p, K);  // your own arms in front, the knife in the right hand (OutOfAmmoLook.cs)
 
@@ -360,6 +360,8 @@ namespace Arena
 
         void ModelArm(ModelPal K, float sx, float sy, float hx, float hy)
         {
+            if (figMs && figArms)
+                return;  // (a sculpted figure has its own)
             MLine(sx, sy, hx, hy, 6f, K.Dark);
             MLine(sx, sy, hx, hy, 4.4f, K.Sleeve);
         }
@@ -467,6 +469,8 @@ namespace Arena
 
         void ModelHead(Player p, int kit, int role, ModelPal K, Rgba RC, float bodyR, float[] sh, float t)
         {
+            if (figMs)
+                return;  // (the 3D view: a sculpted head, Views/Models/SculptedPlayers.cs)
             float x = sh[3], r = sh[2], w = Mathf.Sin(t * 3f) * 1.4f;
             if (role == 1) MArc(x, 0f, r + 3.4f, 0f, MathX.Tau, 1.3f, new Rgba(0.35f, 1f, 0.55f, 0.75f));  // the healer's halo
             switch ((Kit)kit)

@@ -47,6 +47,18 @@ namespace Arena
             msGloss = 0.25f;
         }
 
+        bool msCast;   // the solids of Solids.cs asked for next are sculpted instead: bevelled, smooth, with an edge (between MsBegin and MsEnd)
+        bool msPlain;  // the next boxes are lights: one flat colour, no edge
+
+        /// A tube or cone with flat ends (a barrel).
+        void MsTube(Vector3 a, Vector3 b, Vector3 ax, Vector3 u, Vector3 v, float ra, float rb, int sides, Rgba col, bool lit)
+        {
+            int n = MsN(Mathf.Max(8, sides)), k = 0;
+            MsRing(ref k, n, a, u, v, 0.01f, -ax, 1f); MsRing(ref k, n, a, u, v, ra, -ax, 0.5f);
+            MsRing(ref k, n, b, u, v, rb, ax, 0.5f); MsRing(ref k, n, b, u, v, 0.01f, ax, 1f);
+            MsSkin(k, n, col, (a + b) * 0.5f, lit);
+        }
+
         // Each figure's triangles from when it was last built, placed from its feet: a small one is built again only every few frames
         // and drawn from these in between.
         class MsKept
@@ -99,7 +111,7 @@ namespace Arena
             }
             msDrawn++;
             // a small one every 2 to 6 frames, the more of them the fewer; no more than its share of them in one frame
-            int every = msSeg < 1f ? Mathf.Clamp(Mathf.CeilToInt(msCrowd / 8f), 2, 6) : 1;
+            int every = msSeg < 1f ? Mathf.Clamp(Mathf.CeilToInt(msCrowd / 8f), 2, 6) : msSeg < 1.5f && id <= MsHeroIds ? 2 : 1;  // (a player at a middling size too)
             if (every > 1 && msBuilds > msCrowd / every + 1)
                 every *= 2;
             bool same = now != k.Frame && now - k.Frame < every && now - k.Seen <= 1 && k.Phase == phase && Mathf.Abs(k.White - mWhite) < 0.12f
@@ -548,9 +560,9 @@ namespace Arena
             Vector3 mid = MsW(c);
             for (int i = 0; i < 4; i++)
                 msN[i] = (msP[i] - mid).normalized;  // (for the edge: grown from its middle)
-            msC[0] = msC[1] = msC[2] = msC[3] = MsShade(own, w);
+            msC[0] = msC[1] = msC[2] = msC[3] = msPlain ? own : MsShade(own, w);
             MsPut(0, 1, 2, 3);
-            if (msFinish == 2 && own.a > 0.8f && n.sqrMagnitude < 1.5f)  // (its six faces, not the bevels)
+            if (msFinish == 2 && !msPlain && own.a > 0.8f && n.sqrMagnitude < 1.5f)  // (its six faces, not the bevels)
                 MsRim4();
         }
 

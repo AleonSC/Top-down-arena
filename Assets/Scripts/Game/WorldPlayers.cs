@@ -56,8 +56,16 @@ namespace Arena
             {
                 if (!SacSpiritShown(p))  // (the blood spirit has no body to ring: SacrificialRitualLook.cs)
                 {
+                    int keepMode = pvMode;
+                    float keepLift = pvLift;
+                    bool keepLid = pvEnemyLid;
+                    if (PvHeroes && pvMode == 1)  // (the 3D view's figures stand in it: flat on the floor)
+                    {
+                        pvMode = 3; pvLift = 0.5f; pvEnemyLid = true;
+                    }
                     Circle(p.Disp, r, p.Flash > 0f ? Rgba.White.WithAlpha(0.25f * col.A) : role.WithAlpha(0.14f * col.A), 28);
                     Arc(p.Disp, r, 2.2f, p.Flash > 0f ? Rgba.White : role.WithAlpha(0.6f * col.A), 28);
+                    pvMode = keepMode; pvLift = keepLift; pvEnemyLid = keepLid;
                 }
                 V2 groundAt = p.Disp;
                 float modelR = r;

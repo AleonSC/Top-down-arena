@@ -658,6 +658,7 @@ Top-down, 3D and first person behind one seam (Docs/Views.md); a view is drawing
 - `Game/Views/Models/SculptedBeasts.cs`: the Colossus, the Hive Queen and the Devourer as sculpted figures, posed for every move
 - `Game/Views/Models/SculptedOmens.cs`: the Lich (and the Phylactery), the Duelist and Decoys, the Singularity (its shards and wells), the Eclipse and the Gatekeeper as sculpted figures; `MsScreen` (the camera's axes at a point)
 - `Game/Views/Models/SculptedRulers.cs`: the Warden, the Storm Herald, the Twin Reapers and the Dual Reaper as sculpted figures; `MsArcing` (a crackling bolt)
+- `Game/Views/Models/SculptedPlayers.cs`: every class as a sculpted figure in the 3D view (`MsHero`: legs, a body by class, `MsHeroRole`, arms to the weapon's hands, `MsHeroHead`; `MsCape`), drawn from ClassFigure.cs, Soldier3D.cs and Engineer3D.cs; `PvEngineerFigure` (robot tools), `MsBeginHere`
 - `Game/Views/Models/SculptedCourt.cs`: the Duelist's faction as sculpted figures (Fencer to Mummer), their swords and hats
 - `Game/Views/Models/SculptedHive.cs`: the Hive Queen's faction as sculpted insects, the Comb Shield's plate
 - `Game/Views/Models/SculptedQuarry.cs`: the Colossus's faction as sculpted figures: the crew, rocks and golems, the two priests

@@ -234,6 +234,11 @@ namespace Arena
         float MsLegs(Enemy e, float hip, float gap, float thick, Rgba thigh, Rgba shin, Rgba boot, float stride = 9f)
         {
             MsWalk(e, out float swing, out float amt, out V2 mv);
+            return MsStride(swing, amt, mv, hip, gap, thick, thigh, shin, boot, stride);
+        }
+
+        float MsStride(float swing, float amt, V2 mv, float hip, float gap, float thick, Rgba thigh, Rgba shin, Rgba boot, float stride = 9f)
+        {
             for (int s = -1; s <= 1; s += 2)
             {
                 float k = swing * s * stride * amt, up = Mathf.Max(0f, -swing * s) * 0f + Mathf.Max(0f, Mathf.Cos(swing * 1.57f)) * (s * swing > 0f ? 3f : 0f) * amt;
