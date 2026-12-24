@@ -22,6 +22,7 @@ partial class Shot {
       typeof(ArenaApp).GetField("msOn", f2).SetValue(app, sculpt != "-1");
       typeof(ArenaApp).GetField("msFinish", f2).SetValue(app, Math.Max(0, int.Parse(sculpt)));
     }
+    if (Environment.GetEnvironmentVariable("WARDENOLD") == "1") ArenaApp.WardenBlender = false;  // WARDENOLD=1: the Warden built in code, not the Blender one (WardenBlender.cs)
     string want = Environment.GetEnvironmentVariable("MODELSHEET");
     if (want == null) return;
     var ic = System.Globalization.CultureInfo.InvariantCulture;

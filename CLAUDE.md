@@ -47,6 +47,7 @@ no Unity in the cloud container: check changes with the tools below.
   `IdTable.Of`), so a new definition can sit beside its relatives. Other enums still take new values at the end.
 - Ask every question to the owner through the in-chat question box (`AskUserQuestion`), never as plain text or an artifact form. Batch related questions into one box. Ask before deleting code.
 - The Bestiary, Armory and Field guide are gone and retired (the owner will regenerate them later): don't recreate, update or mention them in code, docs, tests or reports.
+- **First person is retired** (owner, Dec 24): its code (`Game/Views/FirstPerson/`) stays but nothing opens it. Build and preview for the 3D view only; no fixes, features or previews for first person.
 - New UI uses `DevKit.cs`'s CRT widgets (`DkKey`, `DkSwitch`, `DkField`, `DkSub`, `DkPanel`, `DkTitle`, ...); `Ui.cs` holds drawing primitives only.
   Colours: `CrtStyle` is the one palette (`Gold`, `Danger`, `Ink`, ...); `ColorX` has `WithAlpha`/`ScaleAlpha`/`ToColor`.
 - **Keep the session title current** with `set_session_title`: a short task name plus the current phase in

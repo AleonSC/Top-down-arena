@@ -111,7 +111,7 @@ Abilities are named by slot, not by key (keys are rebindable; the old defaults w
 | **view** | how the arena is seen; drawing and input only, never in Core or the network (Docs/Views.md) | `ViewMode` (Game/Views/ViewMode.cs) |
 | **Top-down** | today's view from straight above | `ViewMode.TopDown` |
 | **3D** | the same game from a tilted camera, with height | `ViewMode.ThreeD`, `Td*` |
-| **First person** | through your character's eyes (F8) | `ViewMode.FirstPerson`, `Fpv*` (was `Fp*`, not Forbidden Path's `Game.Fp*`) |
+| **First person** | retired (Dec 24): through your character's eyes; its code stays, nothing opens it | `ViewMode.FirstPerson`, `Fpv*` (was `Fp*`, not Forbidden Path's `Game.Fp*`) |
 
 ## Places
 

@@ -32,3 +32,6 @@ Tools/EnemyForge/out/
 Tools/EnemyForge/Enemy Forge/
 .claude/worktrees/
 Tools/Blender/*.blend1
+
+# Blender for Tools/Blender/build.sh
+Tools/Blender/.venv/
