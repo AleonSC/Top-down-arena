@@ -191,7 +191,7 @@ namespace Arena
             {
                 float fy = c.y + 128f;
                 bool on = AutoReadyPref;
-                bool v = DkSwitch(new Rect(c.x + 20f, fy, 120f, 22f), on, TText("wc.text.autoready", "Auto-ready"));
+                bool v = DkSwitch(new Rect(c.x + 20f, fy, 126f, 22f), on, TText("wc.text.autoready", "Auto-ready"));
                 if (v != on)
                     WcSetAuto(v);
                 float frac;

@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// Enemies as sculpted figures in the 3D view (Docs/Models3D.md), built with the kit in Sculpt.cs: the table of them, how one is
+    /// Enemies as sculpted figures in the camera views (Docs/Models3D.md), built with the kit in Sculpt.cs: the table of them, how one is
     /// placed and drawn, and the parts they share (legs, robes, hoods). The figures: here the Grunt, Brute and Acolyte; the rest a
     /// file per faction (Sculpted*.cs). Each walks, winds up and strikes from the same state as its top-down look, and its weapon
     /// reaches exactly as far. Top-down and first person are never touched.
@@ -149,7 +149,7 @@ namespace Arena
             || type == EnemyType.GasGrenadier || type == EnemyType.TaserGuard || Game.IsReaperCult(type);
 
         /// Whether `e` has a sculpted figure in this view.
-        bool PvSculpted(Enemy e) => msOn && Pv3D && MsLookOf(e.Type) != null && !(e.Type == EnemyType.Warden && WardenIntroOn && game.IsSpawning(e));  // (the Warden's entrance: a silhouette in its cell)
+        bool PvSculpted(Enemy e) => MsFigures && MsLookOf(e.Type) != null && !(e.Type == EnemyType.Warden && WardenIntroOn && game.IsSpawning(e));  // (the Warden's entrance: a silhouette in its cell)
 
         /// The figure in place of the enemy's drawing; false: none for it. What's drawn next lies on its head.
         bool PvSculptModel(Enemy e, V2 pos, float r, Rgba col, float t)

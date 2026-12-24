@@ -100,7 +100,7 @@ namespace Arena
                 cam = go.AddComponent<Camera>();
             }
             cam.clearFlags = CameraClearFlags.SolidColor;
-            cam.backgroundColor = new Color(0.02f, 0.02f, 0.03f);
+            cam.backgroundColor = ScreenGround;
             cam.orthographic = true;
             if (FindAnyObjectByType<AudioListener>() == null)
                 cam.gameObject.AddComponent<AudioListener>();
@@ -883,7 +883,6 @@ namespace Arena
             // With the F1 menu or the Cell Editor open, the screen underneath is only drawn, not used:
             // IMGUI hands a click to the first control drawn under it, so buttons hidden behind the panel
             // (the main menu's fields and buttons) would otherwise take clicks meant for the panel.
-            Ui.MenuFont = session.Screen != AppScreen.Game;  // the menus use the mockup fonts; the HUD keeps the default (Ui.cs)
             ClickLogBegin();  // ClickLog.cs (F9)
             if (Event.current.type == EventType.MouseDown)
                 Ui.ForgetPress();
@@ -951,7 +950,6 @@ namespace Arena
                         DrawLobbyMenu();  // Esc: back, Settings, How to play, quit (MenuDrawer.cs)
                     break;
                 case AppScreen.Game:
-                    Ui.MenuFont = false;
                     DrawHud();
                     DrawLaunchWave();    // WAVE 1 popping in as a launched run's fight starts (LaunchIntro.cs)
                     DrawLobbyLeaving();  // the lobby sliding away as the run launches (LaunchIntro.cs)
@@ -959,13 +957,11 @@ namespace Arena
                     DrawLabHud();  // the Boss Lab's bar, labels, graphs and end card (BossLabUi.cs)
                     if ((PauseMenuWanted || pauseAnim > 0f) && !ModalScreenOpen)
                     {
-                        Ui.MenuFont = true;
                         if (runStatsOpen && PauseMenuWanted)
                             DrawRunStatsScreen(game.Me, true);  // RunStatsUi.cs
                         else
                             DrawPauseMenu();  // with its opening and closing (WindowAnim.cs)
                     }
-                    Ui.MenuFont = false;
                     DrawRecallFade();  // back to the lobby: the screen going dark (Recall.cs)
                     break;
             }

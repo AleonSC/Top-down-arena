@@ -2,7 +2,7 @@
 
 Status: **all steps built (Dec 23)**: the kit, the Neon finish (the owner's pick: "use neon for all, fix the speed
 first"), the speed, every regular enemy (91), every boss, the players, every minion (54), the map's turrets, props, pickups, fixtures,
-weapons, zones and deployables. The 3D view only: Top-down and first person stay as they are.
+weapons, zones and deployables. The 3D view only at first; since the visual audit (Dec 24) enemies, minions, props and fixtures stand as these figures in first person too (`MsFigures`). Top-down stays as it is.
 
 ## Goal
 

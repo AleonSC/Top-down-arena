@@ -51,8 +51,8 @@ namespace Arena
         public static bool Greyed => accent != null;
 
         public static Color Ink => accent ?? ink;                                             // the phosphor: text, outlines, lit keys
-        public static Color Dim => accent != null ? Color.Lerp(Ink, new Color(0.09f, 0.09f, 0.1f), 0.42f)
-            : Color.Lerp(Ink, new Color(0.05f, 0.08f, 0.14f), 0.38f);                        // dim text, locked keys, off switches
+        public static Color Dim => accent != null ? Color.Lerp(Ink, new Color(0.09f, 0.09f, 0.1f), 0.22f)
+            : Color.Lerp(Ink, new Color(0.05f, 0.08f, 0.14f), 0.22f);                        // dim text, locked keys, off switches
         public static Color Bg => accent != null ? new Color(0.03f, 0.031f, 0.034f)
             : hue < 0f ? new Color(0.012f, 0.03f, 0.085f) : Tinted(0.045f, 0.12f);           // the screen
         public static Color Bezel => accent != null ? new Color(0.085f, 0.088f, 0.095f)

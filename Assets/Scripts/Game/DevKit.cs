@@ -134,7 +134,7 @@ namespace Arena
             bool locked = !GUI.enabled;
             bool hover = !locked && r.Contains(Event.current.mousePosition);
             Ui.NoteHover(r);
-            float kh = Mathf.Min(r.height, 22f), kw = 46f;
+            float kh = Mathf.Min(r.height, 22f), kw = 52f;  // (its ON beside the check)
             DkToggle(new Rect(r.xMax - kw, r.center.y - kh / 2f, kw, kh), value, FxCalm, 10, locked, enabled: false);
             Color tc = locked ? CrtStyle.Dim : hover ? Color.white : CrtStyle.Body;
             Ui.Label(new Rect(r.x, r.y, r.width - kw - 6f, r.height), text, 13, tc, TextAnchor.MiddleLeft);

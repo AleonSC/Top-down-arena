@@ -558,7 +558,7 @@ namespace Arena
                     float mate = Mathf.Max(0.25f, WinSlider(new Rect(x + halfW - 216f, y + 6f, 216f, 48f), mateShotAlpha));
                     if (Mathf.Abs(mate - mateShotAlpha) > 0.0001f)
                         SetMateShotAlpha(mate);
-                    WinLabel(new Rect(hx, y + 6f, halfW - 236f, 48f), "First-person", "Mouse turn speed (F8 view)");  // (Views/FirstPerson)
+                    WinLabel(new Rect(hx, y + 6f, halfW - 236f, 48f), "First-person", "Mouse speed (F8)");  // (Views/FirstPerson)
                     float sens2 = FpvSensSlider(new Rect(hx + halfW - 226f, y + 9f, 226f, 48f), FpvSensSetting);
                     if (Mathf.Abs(sens2 - FpvSensSetting) > 0.0001f)
                         SetFpvSens(sens2);
@@ -622,7 +622,9 @@ namespace Arena
             if (shake != fxShake) { fxShake = shake; changed = true; }
             // Glow: the strength of the additive glow and the floor lights (Juice.cs GlowLevels). (The arena floor's pattern is in
             // the profile: Look > Reactive floor design, ReactiveFloorUi.cs.)
-            WinLabel(new Rect(x + half + 36f, y, half, 24f), "Glow", null, !fxOn);
+            WinLabel(new Rect(x + half + 36f, y, half - 110f, 24f), "Glow", null, !fxOn);
+            if (DkToggle(new Rect(x + 2f * half + 36f - 104f, y - 2f, 104f, 26f), bloomOn, FxCalm, CrtKit.Sz(13), !fxOn, text: "BLOOM"))  // (bright things bleed a soft glow: BloomLook.cs)
+            { bloomOn = !bloomOn; changed = true; }
             int glow = WinChoices(new Rect(x + half + 36f, y + 28f, half, 34f), GlowNames, fxGlow, !fxOn);
             if (glow != fxGlow) { fxGlow = glow; changed = true; }
             y += 74f;

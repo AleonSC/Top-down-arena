@@ -116,6 +116,7 @@ namespace Arena
             }
             if (take == 0)
                 return;
+            ShareLights(take);  // crowded ones share one light's worth (GlowBudget.cs)
             lightTake = take;  // (the 3D view lights its walls with these: PvWallLight, Views/Projection)
             BuildShadowScene(take);
             for (int i = 0; i < take; i++)

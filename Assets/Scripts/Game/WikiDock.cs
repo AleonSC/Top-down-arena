@@ -68,15 +68,12 @@ namespace Arena
             if (Event.current.type == EventType.Repaint)
                 dockHit.Clear();
             dockHit.Add(box);  // the mouse over it is the dock's (no shot, nothing under it takes the click)
-            bool old = Ui.MenuFont;
-            Ui.MenuFont = true;
             Ui.Fill(new Rect(box.x - 18f, 0f, 18f, H), new Color(0f, 0f, 0.02f, 0.25f));  // a soft shadow onto the arena
             Ui.Fill(box, new Color(0.012f, 0.024f, 0.07f, 0.94f));
             Ui.Fill(new Rect(box.x, 0f, 2f, H), CrtStyle.Corner);
             wikiInDock = true;
             DrawBayWiki(new Rect(box.x + 12f, box.y + 10f, box.width - 20f, box.height - 20f), true);
             wikiInDock = false;
-            Ui.MenuFont = old;
         }
 
         // ----- Pins -----

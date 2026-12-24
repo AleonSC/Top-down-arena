@@ -198,15 +198,19 @@ namespace Arena
             }
         }
 
-        /// One tag: the name in white over the job in its colour.
+        /// One tag: the name in white over the job in its colour, on a dark plate with the job's colour down its left side.
         static void DrawTag(Rect box, string name, string job, Color jobC, float a)
         {
-            Ui.Label(new Rect(box.x, box.y, box.width, 14f), name, 11, new Color(1f, 1f, 1f, a), TextAnchor.MiddleCenter, true);
-            if (job != null)
-            {
-                jobC.a = a;
-                Ui.Label(new Rect(box.x, box.y + 12f, box.width, 12f), job, 9, jobC, TextAnchor.MiddleCenter, true);
-            }
+            const int nameSize = 12, jobSize = 10;
+            float w = Mathf.Max(Ui.TextWidth(name, nameSize, true), job != null ? Ui.TextWidth(job, jobSize, true) : 0f) + 14f;
+            var plate = new Rect(box.center.x - w / 2f, box.y - 1f, w, job != null ? TagH + 1f : 16f);
+            Ui.Fill(plate, CrtStyle.Bg.WithAlpha(0.72f * a));
+            Ui.Label(new Rect(box.x, box.y, box.width, 14f), name, nameSize, new Color(1f, 1f, 1f, a), TextAnchor.MiddleCenter, true);
+            if (job == null)
+                return;
+            jobC.a = a;
+            Ui.Fill(new Rect(plate.x, plate.y, 2f, plate.height), jobC);
+            Ui.Label(new Rect(box.x, box.y + 12.5f, box.width, 12f), job, jobSize, jobC, TextAnchor.MiddleCenter, true);
         }
     }
 }

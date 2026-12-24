@@ -330,8 +330,6 @@ namespace Arena
         {
             if (!wikiPicking)
                 return;
-            bool old = Ui.MenuFont;
-            Ui.MenuFont = true;
             var mp = Event.current.mousePosition;
             var t = wikiPickTarget;
             string name = t != null ? t.Name : "POINT AT SOMETHING";
@@ -369,15 +367,12 @@ namespace Arena
             }
             if (fx != null)
                 Ui.Label(new Rect(r.x + 38f, ly, r.width - 42f, 14f), fx, 9, KindInk(WikiKind.Status), TextAnchor.MiddleLeft, false);
-            Ui.MenuFont = old;
         }
 
         /// The wiki as a screen over the game, the lobby or a menu: the room dimmed, a CRT panel with the wiki's screen; a click
         /// outside it closes it.
         void DrawWikiScreen()
         {
-            bool old = Ui.MenuFont;
-            Ui.MenuFont = true;
             Ui.Fill(new Rect(0f, 0f, W, H), new Color(0.01f, 0.01f, 0.03f, 0.78f));
             float bw = Mathf.Min(1100f, W - 80f), bh = Mathf.Min(632f, H - 60f);  // wide enough for the rail, list and preview (BayWiki.cs)
             var box = new Rect(W / 2f - bw / 2f, H / 2f - bh / 2f, bw, bh);
@@ -389,7 +384,6 @@ namespace Arena
                 ev.Use();
                 CloseScreen(screenWiki);
             }
-            Ui.MenuFont = old;
         }
     }
 }

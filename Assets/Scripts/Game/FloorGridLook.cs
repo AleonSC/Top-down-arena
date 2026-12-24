@@ -377,6 +377,8 @@ namespace Arena
             }
             if (still)
             {
+                TdFloorSlabs(areaLo, areaHi, lo, hi, first);  // (Views/ThreeD/ThreeDFloor.cs)
+                grid = grid.WithAlpha(grid.A * TdFloorLines);
                 GatherFloorCuts();
                 for (float x = first.X; x <= hi.X + 0.5f; x += FloorStep)
                     FloorLineCut(true, x, lo.Y, hi.Y, false, false, reach, grid);

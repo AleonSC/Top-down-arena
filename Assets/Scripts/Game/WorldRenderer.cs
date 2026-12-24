@@ -30,13 +30,15 @@ namespace Arena
             if (glMaterial == null)
                 glMaterial = ColoredMaterial(BlendMode.OneMinusSrcAlpha);
             UpdateLayout();
+            bool world = game.Running && session.Screen == AppScreen.Game;  // (Practice runs behind the lobby, drawn in its window: HangoutUi.cs)
+            if (world)
+                BloomBegin();  // (into a picture of its own: BloomLook.cs)
             Gl.Use(glMaterial);
             GL.PushMatrix();
             GL.LoadPixelMatrix();
             Gl.Begin();
             try
             {
-                bool world = game.Running && session.Screen == AppScreen.Game;  // (Practice runs behind the lobby, drawn in its window: HangoutUi.cs)
                 drawScale = world ? scale * WorldToUi : scale;
                 if (world)
                     DrawWorld();
@@ -49,6 +51,7 @@ namespace Arena
             {
                 Gl.End();
                 GL.PopMatrix();
+                BloomEnd();  // onto the screen, with its glow
             }
         }
 
@@ -80,6 +83,8 @@ namespace Arena
             BeginLeanFrame();    // the camera lean: the arena slides, the backdrop doesn't (CameraLean.cs)
             ViewBeginWorld();      // a projected view (first person): the arena drawn through its camera from here (Views/ViewMode.cs)
             FillArenaBackdrop(new Rgba(0.05f, 0.06f, 0.09f, ArenaBgDim));
+            if (Pv3D)
+                TdFloorBeyond();  // the grid running on past the arena's edge (Views/ThreeD/ThreeDFloor.cs)
             DrawDressBackdrop(t);  // floor dressing 6: the city below, past the floor's edge (FloorDressLook.cs)
             bool infected = ZombieArena;  // Zombie Infection: the arena goes dark green (ZombieLook.cs)
             if (infected)
@@ -107,6 +112,8 @@ namespace Arena
                 Line(new V2(AW - 2, 2), new V2(AW - 2, AH - 2), 3f, border);
             }
             DrawDressFloor(t);  // floor dressing 1, 2, 5: paint, fixtures, light pools (FloorDressLook.cs)
+            if (Pv3D)
+                PvWallShadows();  // on the bare floor (Views/Projection/CastShadows.cs)
             DrawMapFold();  // the Campaign's map reset: the old rooms fold into the hub (MapResetLook.cs)
             DrawLabHeat();  // the Boss Lab's heatmap on the floor (BossLabLook.cs)
 

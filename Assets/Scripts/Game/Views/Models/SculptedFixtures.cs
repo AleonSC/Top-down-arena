@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// What stands in the arena without walking, sculpted in the 3D view (Docs/Models3D.md step 5; the kit: Sculpt.cs):
+    /// What stands in the arena without walking, sculpted in the camera views (Docs/Models3D.md step 5; the kit: Sculpt.cs):
     ///   props      crates, barrels, chests (MsPropModel, from PvPropModel), their top-down look still on the lid
     ///   pickups    vector cubes, orbs, Medic Bags' orbs and vests (MsPickup), from WorldRenderer.cs
     ///   fixtures   the Security Camera, Hive Egg, Reaper Pillar, Morsel, Ball Lightning (a table row each in MsLookOf), the Cell Door
@@ -17,7 +17,7 @@ namespace Arena
         /// A prop as a sculpted solid; false: none in this view. Its lid is `h` over its foot, where its top-down look goes.
         bool MsPropModel(Prop p, float hw, float hh, float h, float lift)
         {
-            if (!msOn || !Pv3D)
+            if (!MsFigures)
                 return false;
             bool heavy = p.Kind == PropKind.HeavyCrate, lit = p.Fuse > 0f;
             float hp = p.MaxHp > 0f ? Mathf.Clamp01(p.Hp / p.MaxHp) : 1f, a = mAlpha, white = mWhite;
@@ -203,7 +203,7 @@ namespace Arena
         /// A Medic Bag's orb (kind 3) or an Armor Drop's vest (4), standing and turning, in place of its flat look; false: none in this view.
         bool MsPickupStand(Orb o, float t)
         {
-            if (!msOn || !Pv3D)
+            if (!MsFigures)
                 return false;
             if (o.Life < (o.Vest ? 3f : 1.5f) && MathX.Fmod(t, 0.2f) < 0.09f)
                 return true;  // (blinking out)
@@ -394,7 +394,7 @@ namespace Arena
         /// turning on top; jammed, a chain and padlock across it. `w`: the wall's middle, `f` out of it. False: none in this view.
         bool MsCellGate(Enemy e, V2 w, V2 f, float half, float swing, bool jammed, float t)
         {
-            if (!msOn || !Pv3D)
+            if (!MsFigures)
                 return false;
             V2 at = w + f * (Rooms.WallT * 0.5f + 1f);
             if (!PvModelBegin(at + f * 14f))

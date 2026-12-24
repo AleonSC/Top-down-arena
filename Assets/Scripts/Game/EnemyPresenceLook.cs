@@ -9,6 +9,7 @@ namespace Arena
     public partial class ArenaApp
     {
         const float GlowAlpha = 0.12f, GlowRadius = 2.6f;  // a player's halo is 0.3 at 5.2x: this is far quieter
+        const float GlowAlpha3D = 0.34f, GlowRadius3D = 3.1f;  // the 3D view: on the floor round a standing figure, mostly hidden behind it
 
         /// Does this enemy get the shadow and the soft glow?
         bool HasPresence(Enemy e)
@@ -35,7 +36,7 @@ namespace Arena
             {
                 if (!HasPresence(e) || HasWardenHalo(e.Type) || InRoomFog(e))  // (the Warden's faction has its own: OfficerGlowLook.cs; in the room fog: a blob for the type, FogBlobLook.cs)
                     continue;
-                GlowDisc(e.Disp, e.Radius * JuiceScale(e) * GlowRadius, e.Def.Color, GlowAlpha);
+                GlowDisc(e.Disp, e.Radius * JuiceScale(e) * (Pv3D ? GlowRadius3D : GlowRadius), e.Def.Color, Pv3D ? GlowAlpha3D : GlowAlpha);
             }
         }
     }

@@ -14,6 +14,10 @@ namespace Arena
     /// Curves get fewer sides the smaller the figure is on screen (`msSeg`).
     public partial class ArenaApp
     {
+        /// Sculpted figures stand in this view: enemies, minions, props and fixtures in every camera view (from the eye the flat
+        /// cards showed a boss's top-down drawing on end: the Lich stood on its head). Players and deployables: the 3D view only.
+        bool MsFigures => msOn && pvProject;
+
         int msFinish = 2;        // (Neon: the owner's pick, Dec 23)
         float msSeg = 1f;        // 0.5 (a speck) .. 1.6 (close up): how many sides a curve has
         float msTiny;            // solids thinner than this are left out: too small to see
@@ -22,6 +26,7 @@ namespace Arena
         float msGloss = 0.25f;   // how hard the next solids shine (0 cloth .. 1 metal)
         Vector3 msH;             // halfway between the light and the eye
         Vector3 msEye;           // toward the camera, from the figure
+        const float MsLight = 1.42f, MsRimLight = 0.42f, MsEdgeK = 1.45f;  // how brightly figures are lit, their cold rim and their lit edge's width: brighter than the walls behind them (the visual audit, Dec 24)
         const int MsCap = 40 * 25;
         readonly Vector3[] msP = new Vector3[MsCap], msN = new Vector3[MsCap];
         readonly Color[] msC = new Color[MsCap];
@@ -43,7 +48,7 @@ namespace Arena
             msSeg = px < 45f ? 0.42f : px < 80f ? 0.55f : px < 140f ? 0.8f : px < 240f ? 1.1f : 1.6f;
             msTiny = 0.022f * tall * 45f / Mathf.Max(20f, px);  // (under about a pixel across)
             msEdge = edge;
-            msEdgeW = 1.5f * Mathf.Max(20f, PvToCam(c.x, c.y, c.z).z) / pvFocal * Mathf.Clamp(px / 60f, 0.8f, 1.8f);
+            msEdgeW = 1.5f * Mathf.Max(20f, PvToCam(c.x, c.y, c.z).z) / pvFocal * Mathf.Clamp(px / 60f, 0.8f, 1.8f) * MsEdgeK;
             msGloss = 0.25f;
         }
 
@@ -240,10 +245,10 @@ namespace Arena
         Color MsShade(Color c, Vector3 n)
         {
             float d = n.x * m3L.x + n.y * m3L.y + n.z * m3L.z, w = 0.5f + 0.5f * d;
-            float s = 0.34f + 0.82f * w * w + 0.06f * n.z, cool = (1f - w) * 0.05f;
+            float s = (0.34f + 0.82f * w * w + 0.06f * n.z) * MsLight, cool = (1f - w) * 0.05f;
             float turn = 1f - (n.x * msEye.x + n.y * msEye.y + n.z * msEye.z);
             turn = turn > 1f ? 1f : turn;
-            float rim = turn * turn * turn * 0.3f, shine = 0f;
+            float rim = turn * turn * turn * MsRimLight, shine = 0f;
             float hi = n.x * msH.x + n.y * msH.y + n.z * msH.z;
             if (hi > 0.7f)
             {

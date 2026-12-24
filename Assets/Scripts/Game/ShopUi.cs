@@ -109,7 +109,7 @@ namespace Arena
             Ui.Pill(wallet, new Color(0.02f, 0.1f, 0.14f, 0.92f));
             Ui.Icon(new Rect(wallet.x + 12f, wallet.y + 13f, 28f, 28f), PixelArt.Get("ui_vector"));
             Ui.Label(new Rect(wallet.x + 48f, wallet.y + 5f, 80f, 44f), me.Vectors.ToString(), 26, CrtStyle.Vector, TextAnchor.MiddleLeft, true);
-            Ui.Label(new Rect(wallet.x + 112f, wallet.y + 7f, 74f, 40f), game.ServiceRooms ? "your vectors" : "your vectors\nleftover → XP", 10, new Color(0.6f, 0.92f, 1f, 0.75f), TextAnchor.MiddleLeft);
+            Ui.Label(new Rect(wallet.x + 112f, wallet.y + 7f, 74f, 40f), game.ServiceRooms ? "your vectors" : "your vectors\nleftover » XP", 10, new Color(0.6f, 0.92f, 1f, 0.75f), TextAnchor.MiddleLeft);
 
             // The list: the shelf's cards, then the services.
             int count = market || arms || medic ? 0 : Game.ShelfCount(me);  // (the Black Market, the Arms Dealer and the Medic have no shelf)
@@ -282,7 +282,7 @@ namespace Arena
                 Ui.Label(new Rect(x0, by, areaW, 18f), "Leftover vectors become XP when everyone is done", 13, CrtStyle.Muted, TextAnchor.MiddleRight, true);
             var doneRect = new Rect(x0, by + 30f, TNum("shop.done.w", 320f, 160f, 600f), 48f);
             NotePart("shop.done", new Rect(x0, by, areaW, 78f));
-            string doneText = me.ShopDone ? "Done ✓   (click to keep shopping)" : game.ServiceRooms ? "Done shopping" : "Done shopping  ·  " + me.Vectors + " vectors → +" + Mathf.RoundToInt(me.Vectors * Game.VectorToXp) + " XP";
+            string doneText = me.ShopDone ? "Done ✓   (click to keep shopping)" : game.ServiceRooms ? "Done shopping" : "Done shopping  ·  " + me.Vectors + " vectors » +" + Mathf.RoundToInt(me.Vectors * Game.VectorToXp) + " XP";
             if (DkKey(doneRect, doneText, me.ShopDone, 15) && !popup)
                 game.Shop(ShopAction.Done, me.ShopDone ? 0 : 1);
             DrawShopTeam(me, new Rect(doneRect.xMax + 16f, doneRect.y + 6f, areaW - doneRect.width - 30f, 36f), popup);
