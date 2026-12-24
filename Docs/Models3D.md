@@ -38,7 +38,7 @@ owner's asks) are modelled, rigged and animated in Blender; the game draws their
 - **From the lineup:** `Tools/Blender/WardenLineup` has the whole Warden's faction as detailed models (Dec 24), one pose each. `guard.py`, `rioter.py` and `shiv.py` take
   theirs from it: `prisonfolk.py` stands its sculpted parts at rest with the arms out, cuts away what the next piece covers, brings each down to a set number of triangles, and
   has the skeleton, the poses (`stand`: where the hands and feet go) and the run they share. Triangles shown close up, at play size and far off: about 7,700, 2,300 and
-  540 (Guard), 6,600, 2,150 and 500 (Rioter), 5,500, 1,750 and 510 (Shiv), 6,600, 1,950 and 530 (Twin Shanks). A mob of 40 costs about what the figures built in code did.
+  540 (Guard), 6,600, 2,150 and 500 (Rioter), 5,500, 1,750 and 510 (Shiv), 6,600, 1,950 and 530 (Twin Shanks). A mob of 40 draws in up to a tenth more time than the figures built in code.
   Variants are materials the game leaves out when they aren't there (`Chevron`, `Glass`, `Iron`, ...). `PRISONOLD=1` in the preview shows the old ones.
 - **A clip on part of the body:** `FigurePose(m, clip, at, k, "spine")` moves only that bone and what hangs on it, so it can swing or throw while its legs run on.
 - **Proposed: the rest of the lineup** (Taser Guard, Security Guard, Gas Grenadier, Turnkey) the same way. Its Thug, Riot Captain and Warden follow the looks already in the game;
