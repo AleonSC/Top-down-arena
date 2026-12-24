@@ -168,15 +168,13 @@ theirs later. All of them keep the plain walls until then.
 
 ### Round you
 
-**Built** (Dec 24), 3D view, every arena: a bubble of wireframe goes where you go. The owner picked the **Hologram** wall and asked for a **wireframe circle** on the floor.
+**Built** (Dec 24), 3D view, every arena, only on your own screen.
 
-- **Floor:** a circle of the floor's own squares as wireframe, 58 px round you. Whole while you stand; as you walk its rows slip and its rim breaks up. It
-  lies under everything on the floor, only where there is floor, and fades while you're downed. Only yours, only on your screen.
+- **Floor:** a small glow in your role's colour under you (`RoleGlow`, `WorldPlayers.cs`). The owner tried a wireframe circle here first and took it out.
 - **Walls:** one in front of you loses its picture to its wireframe, so you see yourself through it, in place of your gold outline. Teammates keep theirs.
-- **Reduced effects:** both hold still.
-- **Without the graphics card's version** (Docs/ViewGpu.md) the walls keep the soft hole and your outline; the circle is there.
-- **Code:** `Views/Arena/ArenaRound.cs` (the floor), `PvGlitch` in `Resources/Shaders/View.cginc` (the walls, per pixel, so any arena's do it).
-  Preview: `ARGLITCH=walk` in `Tools/Preview/ShotGlitch.cs`.
+  `PvGlitch` in `Resources/Shaders/View.cginc`, per pixel, so any arena's walls do it. Still with Reduced effects.
+- **Without the graphics card's version** (Docs/ViewGpu.md) the walls keep the soft hole and your outline.
+- **Preview:** `ARGLITCH=walk` in `Tools/Preview/ShotGlitch.cs`.
 
 ## Open questions (for later steps)
 

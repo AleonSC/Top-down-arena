@@ -63,6 +63,8 @@ namespace Arena
                     {
                         pvMode = 3; pvLift = 0.5f; pvEnemyLid = true;
                     }
+                    if (Pv3D && !preview && p.Id == game.MyId)
+                        RoleGlow(p.Disp, r, role);
                     Circle(p.Disp, r, p.Flash > 0f ? Rgba.White.WithAlpha(0.25f * col.A) : role.WithAlpha(0.14f * col.A), 28);
                     Arc(p.Disp, r, 2.2f, p.Flash > 0f ? Rgba.White : role.WithAlpha(0.6f * col.A), 28);
                     pvMode = keepMode; pvLift = keepLift; pvEnemyLid = keepLid;
@@ -168,6 +170,26 @@ namespace Arena
                 else
                     Arc(p.Disp, r + 8f, 4f, new Rgba(0.4f, 1f, 0.5f), 32, -MathX.Pi / 2f, MathX.Tau * Mathf.Max(p.Revive, 0.01f));
             }
+        }
+
+        /// The 3D view, on your own screen: a small pool of your role's colour on the floor under you, so you find yourself at a glance.
+        void RoleGlow(V2 at, float r, Rgba role)
+        {
+            const int n = 28;
+            bool was = pvGlowNow;
+            pvGlowNow = true;
+            Rgba full = role.WithAlpha(0.6f * role.A), half = role.WithAlpha(0.27f * role.A), gone = role.WithAlpha(0f);
+            float r0 = r + 5f, r1 = r + 13f, r2 = r + 27f;  // full under the body, eased out past its ring
+            for (int i = 0; i < n; i++)
+            {
+                V2 a = V2.FromAngle(MathX.Tau * i / n), b = V2.FromAngle(MathX.Tau * (i + 1) / n);
+                VTri(at + a * r0, full, at + b * r0, full, at, full);
+                VTri(at + a * r1, half, at + b * r1, half, at + b * r0, full);
+                VTri(at + a * r1, half, at + b * r0, full, at + a * r0, full);
+                VTri(at + a * r2, gone, at + b * r2, gone, at + b * r1, half);
+                VTri(at + a * r2, gone, at + b * r1, half, at + a * r1, half);
+            }
+            pvGlowNow = was;
         }
 
         /// A knight's buffs and abilities over the model (the body and weapon are in CharacterModels.cs).
