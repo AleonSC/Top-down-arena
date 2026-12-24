@@ -124,7 +124,8 @@ namespace UnityEngine {
 }
 namespace UnityEngine {
   public class ScriptableObject : Object {}
-  public class Resources { public static T Load<T>(string p) where T: Object { if (typeof(T) == typeof(Font) && p.StartsWith("Fonts/")) return (T)(Object)new Font { name = p.Substring(6) }; return null; } public static T[] LoadAll<T>(string p) where T: Object {return new T[0];} }
+  public class TextAsset : Object { public byte[] bytes; public string text => System.Text.Encoding.UTF8.GetString(bytes); }
+  public class Resources { public static T Load<T>(string p) where T: Object { if (typeof(T) == typeof(TextAsset)) for (var d = new System.IO.DirectoryInfo(System.AppDomain.CurrentDomain.BaseDirectory); d != null; d = d.Parent) { var f = System.IO.Path.Combine(d.FullName, "Assets", "Resources", p + ".bytes"); if (System.IO.File.Exists(f)) return (T)(Object)new TextAsset { bytes = System.IO.File.ReadAllBytes(f) }; } if (typeof(T) == typeof(Font) && p.StartsWith("Fonts/")) return (T)(Object)new Font { name = p.Substring(6) }; return null; } public static T[] LoadAll<T>(string p) where T: Object {return new T[0];} }
   public class CreateAssetMenuAttribute : System.Attribute { public string menuName, fileName; public int order; }
   public class TooltipAttribute : System.Attribute { public TooltipAttribute(string s){} }
   public class RangeAttribute : System.Attribute { public RangeAttribute(float a, float b){} }

@@ -31,3 +31,6 @@ __pycache__/
 Tools/EnemyForge/out/
 Tools/EnemyForge/Enemy Forge/
 .claude/worktrees/
+
+# Blender for Tools/Blender/build.sh
+Tools/Blender/.venv/

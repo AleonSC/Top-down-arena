@@ -281,6 +281,9 @@ namespace Arena
             bool m3 = DkSwitch(col.Next(24f), Model3D, "3D Engineer (prototype)");  // Engineer3D.cs
             if (m3 != Model3D)
                 Model3D = m3;
+            bool wb = DkSwitch(col.Next(24f), WardenBlender, "Blender Warden (3D view)");  // WardenBlender.cs
+            if (wb != WardenBlender)
+                WardenBlender = wb;
 
             // LABS: the editors.
             DockHead(col.Next(18f), "LABS");
