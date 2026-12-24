@@ -3,11 +3,13 @@ using UnityEngine;
 namespace Arena
 {
     /// The Rioter in the 3D view: a shouting prisoner in an orange jumpsuit, a broken cuff on each wrist, modelled, rigged and animated in Blender
-    /// (Tools/Blender/Rioter.blend; FigureMesh.cs draws it). Here: which clip it is in and its colours. It runs at you and swings a haymaker from
-    /// each side once it's close; one with a bottle holds it lit, draws it back and throws; the Ball and Chain is bent double, dragging its ball.
+    /// (Tools/Blender/Rioter.blend; FigureMesh.cs draws it). Here: which clip it is in and its colours. It sprints at you with its fists pumping, squares up
+    /// and throws a haymaker from each side once it's close; one with a bottle holds it lit, draws it back and throws; the Ball and Chain is bent
+    /// double, lunging on its free leg and dragging the chained one and its ball after it.
     public partial class ArenaApp
     {
-        static readonly Vector3 RioterRag = new Vector3(11.4f, 30.9f, 9.8f);  // the end of the rag in its bottle, at rest
+        static readonly Vector3 RioterRag = new Vector3(10.8f, 27.06f, 15.14f);  // the end of the rag in its bottle, at rest
+        const float RioterStride = 98f, RioterLurch = 72f;  // the ground a cycle of its run, and of the Ball and Chain's haul, covers (STRIDE and LURCH, Tools/Blender/rioter.py)
 
         void MsRioter(Enemy e, Rgba col, float t)
         {
@@ -18,28 +20,30 @@ namespace Arena
                 return;
             }
             bool chain = e.Variant == EnemyVariant.BallAndChain, bottle = Game.BottleRioter(e), cock = bottle && e.Phase == 1;
-            float going = FigureStep(e, out var step), since = FigurePhase(e, step, t), beat = t * 9f / MathX.Tau + e.Id * 0.27f, fight = FigureClose(e, 46f), rate = 16f;
-            FigurePose(m, chain ? "HaulIdle" : "Idle", t * (chain ? 0.35f : 0.6f) + e.Id * 0.37f);
-            FigurePose(m, chain ? "Haul" : "Run", step.Way / (chain ? 52.4f : 76.7f), going);
+            float going = FigureStep(e, out var step), since = FigurePhase(e, step, t), beat = t * 1.25f + e.Id * 0.27f, fight = FigureClose(e, 46f) * (chain ? 0.8f : 1f), way = step.Way / (chain ? RioterLurch : RioterStride);
+            FigurePose(m, chain ? "HaulIdle" : "Idle", t * (chain ? 0.38f : 0.62f) + e.Id * 0.37f);
+            FigurePose(m, chain ? "Haul" : "Run", way, going);
+            if (!cock)
+            {
+                if (!chain)
+                    FigurePose(m, "Brawl", beat, fight * (1f - going));  // (on its feet it's thrown from the hips; on the run its legs run on)
+                FigurePose(m, "Brawl", beat, fight, "spine");
+            }
+            if (bottle)
+                FigurePose(m, "Hold", way, 1f, "uarmL");
             if (cock)
             {
-                float k = Mathf.Clamp01(since / Game.BottleWind);
-                FigurePose(m, "Cock", k, 1f - 0.8f * going);
-                FigurePose(m, "Cock", k, 1f, "spine");
-                rate = 34f;
+                float k = Mathf.Clamp01(since / Game.BottleWind), into = Mathf.Clamp01(since / 0.1f);
+                FigurePose(m, "Cock", k, into * (1f - going));
+                FigurePose(m, "Cock", k, into, "spine");
             }
-            else
+            else if (e.Phase == 2 && since < 0.55f)
             {
-                FigurePose(m, "Brawl", beat, chain ? 0.8f * fight : fight, "spine");
-                if (bottle)
-                    FigurePose(m, "Hold", 0f, 1f, "uarmL");
-                else if (e.Phase == 2 && since < 0.34f)
-                {
-                    FigurePose(m, "Throw", since / 0.3f, 1f, "spine");
-                    rate = 60f;
-                }
+                float on = Mathf.Clamp01((0.55f - since) / 0.2f);
+                FigurePose(m, "Throw", since / 0.3f, on * (1f - going));
+                FigurePose(m, "Throw", since / 0.3f, on, "spine");
             }
-            FigureEase(step, t, rate);
+            FigureEase(step, t, 34f);
 
             Rgba dark = col.Mix(MsBoot, 0.4f), pale = RioterNumber.Mix(MsBoot, 0.08f), hair = chain ? new Rgba(0.42f, 0.4f, 0.4f) : e.Id % 3 == 0 ? new Rgba(0.42f, 0.24f, 0.13f) : new Rgba(0.2f, 0.14f, 0.12f), skin = RioterSkin.Mix(new Rgba(0.8f, 0.42f, 0.3f), 0.3f);
             FigurePaint(m);
@@ -49,8 +53,8 @@ namespace Arena
             FigureCol(m, "Vest", pale, 1f);
             FigureCol(m, "Patch", pale, 1.2f);
             FigureCol(m, "Skin", skin);
-            FigureCol(m, "Buzz", hair.Mix(skin, 0.35f), 0.4f);
-            FigureCol(m, "Stubble", hair.Mix(skin, 0.62f), 0.2f);
+            FigureCol(m, "Buzz", hair.Mix(skin, 0.42f), 0.4f);
+            FigureCol(m, "Stubble", hair.Mix(skin, 0.78f), 0.2f);
             FigureCol(m, "Brow", hair.Mix(MsBoot, 0.3f), 1.2f);
             FigureCol(m, "Eye", new Rgba(0.96f, 0.94f, 0.9f), 0.8f, false);
             FigureCol(m, "Pupil", MsBoot, 1.6f, false);

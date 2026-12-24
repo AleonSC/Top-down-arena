@@ -40,7 +40,7 @@ namespace Arena
             internal static readonly int Lens = Shader.PropertyToID("_PvLens"), Shake = Shader.PropertyToID("_PvShake"), Haze = Shader.PropertyToID("_PvHaze"),
                 Far = Shader.PropertyToID("_PvFar"), Low = Shader.PropertyToID("_PvLow"), Body = Shader.PropertyToID("_PvBody"), Hole = Shader.PropertyToID("_PvHole"),
                 Run = Shader.PropertyToID("_PvRun"), Tint = Shader.PropertyToID("_PvTint"), Ghost = Shader.PropertyToID("_PvGhost"), Test = Shader.PropertyToID("_PvTest"),
-                Art = Shader.PropertyToID("_PvArt");
+                Art = Shader.PropertyToID("_PvArt"), ArtCut = Shader.PropertyToID("_PvArtCut");
         }
 
         struct PvFig { public MsKept Kept; public Vector3 At; public int Head; }  // At: its feet, in the camera's space; Head: where its pose starts in the frame's (GpuModels.cs)
@@ -277,6 +277,7 @@ namespace Arena
             {
                 pvArtSheet = arSheet;
                 pvMat.SetTexture(PvId.Art, arSheet);
+                pvMat.SetVector(PvId.ArtCut, new Vector4(arCutDown, 0f, 0f, 0f));
             }
             if (arCorner.Length < n)
                 arCorner = new Vector2[n * 2];  // (only the marked corners' are looked at)

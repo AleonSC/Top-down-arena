@@ -1,7 +1,7 @@
 # The 3D view's arena in Blender (mockup)
 
 Status: **`cellblock` picked for the Warden and in the game (Dec 24)**, built as a kit laid by rule (`../ArenaKit/`); the other three are ideas for the
-other bosses, mockup only. **`comb`, `apiary` and `royal` are for the Hive Queen**: mockup only, the owner picks. The 3D view (F8) as modelled walls, floor, crates
+other bosses, mockup only. **`comb` picked for the Hive Queen and in the game (Dec 24)**, the same way; `apiary` and `royal`, her other two, are mockup only. The 3D view (F8) as modelled walls, floor, crates
 and light instead of flat boxes. Map, sizes, camera, figures and shots are the game's own, exported from a running fight, so sight lines and
 cover are today's.
 
@@ -29,7 +29,8 @@ honey puddle slows you in the game) and no bee drawn on one (it reads as an enem
 | `materials.py` | paint, concrete, stencils, wood and lettering, shared with the game's kit (`../ArenaKit/`) |
 | `stage.py` | what the looks share: figures, shots, lights, camera, the deck outside |
 | `looks.py` | the four looks |
-| `hive_looks.py` | the Hive Queen's three, and the hexagons, honey and wax they're made of |
+| `hive_looks.py` | the Hive Queen's three |
+| `wax.py` | the hexagons, honey and wax they're made of, shared with her kit |
 | `arena.py` | builds one look and renders it; `../Desk/post.py` finishes it |
 
 ```bash
@@ -42,5 +43,5 @@ HAZE=.05 BLOOM=.7 $V Tools/Blender/Desk/post.py out.exr out.png
 
 ## Building another one
 
-As `cellblock` was: `../ArenaKit/README.md`. Blender only, to be faked or dropped: the floor's mirror, shots lighting the floor, see-through glass over
+As `cellblock` and `comb` were: `../ArenaKit/README.md`. Blender only, to be faked or dropped: the floor's mirror, shots lighting the floor, see-through glass over
 glass (`glass` costs the most), bloom, haze.
