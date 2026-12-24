@@ -158,10 +158,11 @@ def bottle(x, y, z, r, l, glass, liquid, cap=BRASS, axis='x', fill=0.7):
 
 def write_weapons(out, name, parts, **kw):
     """`parts()` gives {group: Part} at Q.k."""
-    m = Model()
+    m = Model(); kept = {}
     for li, k in enumerate(Model.LODS):
         Q.k = k
         for g, p in parts().items():
             p, w = p if isinstance(p, tuple) else (p, None)
-            if len(p.f): m.put(li, g, p, w)
+            if not len(p.f) and g in kept: p, w = kept[g]  # (nothing of it left this far off: as it was one level nearer)
+            if len(p.f): m.put(li, g, p, w); kept[g] = (p, w)
     m.save('%s/Weapons%s.bytes' % (out, name), near=lambda n: [n], against=lambda n: [], free=tuple(m.groups), longest=(5.0, 7.0, 10.0), rays=40 if os.environ.get('QUICK') else 72, **kw)

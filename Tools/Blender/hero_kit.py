@@ -387,10 +387,11 @@ LIMBS = ('arm', 'fist', 'thigh', 'shin', 'foot')
 
 def write(out, name, parts, **kw):
     """`parts()` gives {group: Part or (Part, its weight, what else shades it)} at Q.k."""
-    m = Model()
+    m = Model(); kept = {}
     for li, k in enumerate(Model.LODS):
         Q.k = k
         for g, p in parts().items():
             p, w, a = (p + (None, None))[:3] if isinstance(p, tuple) else (p, None, None)
-            if len(p.f): m.put(li, g, p, w, a)
+            if not len(p.f) and g in kept: p, w, a = kept[g]  # (nothing of it left this far off: as it was one level nearer)
+            if len(p.f): m.put(li, g, p, w, a); kept[g] = (p, w, a)
     m.save('%s/Hero%s.bytes' % (out, name), near=lambda n: [n], against=lambda n: [], free=LIMBS, longest=(4.5, 6.0, 9.0), rays=40 if os.environ.get('QUICK') else 72, **kw)
