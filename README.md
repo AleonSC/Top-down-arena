@@ -3024,26 +3024,27 @@ Shielder's or Riot Shield's front) ricochets off, tumbling, with a bright spark;
 its own colour with a small ring (its name and the wave, the arena dimming for a moment). A boss's death bursts in
 waves. Mocked up first in [`Docs/Mockups/visual-flair.html`](Docs/Mockups/visual-flair.html).
 
-**Music:** everything is generated in code, like the sound effects. The menus and lobby play a synthwave
-theme (`Assets/Scripts/Game/MenuMusic.cs`); runs play a soft track during regular waves, and **every boss
-has its own track** that crossfades in while it's on the field (`Assets/Scripts/Game/GameMusic.cs`, where each
-track is a short recipe: tempo, key, chords and which instruments play). Tracks render in the background, and
-the next boss's track is prepared ahead of time. The **Music** slider controls all of it.
+**Music:** the game has **no music of its own**: it plays the tracks you add, and is silent (sound effects aside) where you gave
+it none. Add them in Unity or from files (both below). The **Music** slider controls all of it.
 
-**Music player** (Settings > Audio > *Music player*): 24 tracks to pick from, which play everywhere (menus and matches)
-instead of the automatic music until you pick **Automatic** again. Besides the menu theme, the lobby theme (a mix of *Lo-fi Lounge*, *Crystal Caves* and *Deep Freeze*), the wave battle track and the
-ten boss themes (plus the Riot Captain's *Riot Line*) there are ten extra moods (`Game/MusicLibrary.cs`): *Lo-fi Lounge*, *Crystal Caves* and *Deep Freeze*
-(Chill); *Neon Highway*, *Sunrise Run*, *Arcade Heist* and *Dust Road* (Action); *Haunted Hollow* and *Iron Rain* (Dark);
-*Last Stand* (Epic). Controls: Prev / Play-Pause / Next, Shuffle, Repeat (all, or this one), a progress bar, and
-"Boss themes still play" (on by default: a boss fight swaps in its own theme, then your track returns). Wheel scrolls the
-list. Your pick, shuffle, repeat and boss themes are saved per profile (a new profile starts on Automatic with the defaults). Tracks render in the background the first time (a few seconds).
+**Your own music in Unity:** make a **Music Pack** (Assets > Create > Arena > Music Pack, saved as `Assets/Resources/MusicPack`)
+and assign clips, with a volume each:
 
-**Your own music in Unity:** drop audio files into `Assets/Resources/Music` and they appear in the music player as
-*Custom* tracks, no setup (for long songs set the clip's Load Type to Streaming). For more control make a **Music Pack**
-(Assets > Create > Arena > Music Pack, saved as `Assets/Resources/MusicPack`): assign a clip to replace the **menu**
-theme, the **lobby** theme, the **wave battle** track or any **boss's** theme (with a volume each), give each **faction** its own battle
-track (**Factions**: pick the boss; it plays during the regular waves leading up to that boss), and list **Tracks** with your own title
-and mood. Anything you don't fill in stays generated, except the **lobby**: with a menu clip and no lobby clip, your menu clip plays on in the lobby. Code: `Game/MusicPack.cs`, `LoadMusicPack` in `MusicPlayerUi.cs`.
+- **Main Menu**, and **Lobby** (left empty, the menu clip plays on in the lobby).
+- **Wave Battle** for a run's waves, or a track per faction (**Factions**: pick the boss; it plays during the regular waves
+  leading up to that boss).
+- **Bosses:** a boss's own track (or the Riot Captain's), which crossfades in while it's on the field. A boss you leave out
+  keeps the waves' music.
+- **Tracks:** extra songs for the music player, with your own title and mood.
+
+Or just drop audio files into `Assets/Resources/Music`: they appear in the music player as *Custom* tracks, no setup (for long
+songs set the clip's Load Type to Streaming). Code: `Game/MusicPack.cs`, `LoadMusicPack` in `MusicPlayerUi.cs`.
+
+**Music player** (Settings > Audio > *Music player*): every track you added, to play everywhere (menus and matches) instead of the
+Music Pack's own choices until you pick **Automatic** again. Controls: Prev / Play-Pause / Next, Shuffle, Repeat (all, or this
+one), a progress bar, and "Boss themes still play" (on by default: a boss with a clip of its own swaps it in, then your track
+returns). Wheel scrolls the list. Your pick, shuffle, repeat and boss themes are saved per profile (a new profile starts on
+Automatic with the defaults).
 
 **Your own music from files (no Unity needed):** in the Music player click **Open folder** (the game's `music` folder inside its save data folder; it is
 made for you), drop in `.wav`, `.mp3` or `.ogg` files, and click **Rescan** (the tab also rescans when you open it). They
