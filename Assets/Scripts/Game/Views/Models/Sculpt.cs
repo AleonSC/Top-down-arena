@@ -127,8 +127,10 @@ namespace Arena
             int every = msSeg < 1f ? Mathf.Clamp(Mathf.CeilToInt(msCrowd / 8f), 2, 6) : msSeg < 1.5f && id <= MsHeroIds ? 2 : 1;  // (a player at a middling size too)
             if (every > 1 && msBuilds > msCrowd / every + 1)
                 every *= 2;
-            bool same = now != k.Frame && now - k.Frame < every && now - k.Seen <= 1 && k.Phase == phase && Mathf.Abs(k.White - mWhite) < 0.12f
-                && Mathf.Abs(k.Alpha - mAlpha) < 0.05f && Mathf.Cos(k.Face - face) > 0.993f;
+            float turned = Mathf.Cos(k.Face - face);
+            bool same = now != k.Frame && now - k.Seen <= 1 && k.Phase == phase && Mathf.Abs(k.White - mWhite) < 0.12f && Mathf.Abs(k.Alpha - mAlpha) < 0.05f
+                && (now - k.Frame < every && turned > 0.993f
+                    || every > 1 && msBuilds > msCrowd / every && now - k.Frame < every * 2 && turned > 0.95f);  // (a mob turning all at once: its share of them now, the rest over the next frames)
             k.Seen = now;
             if (same)
                 MsDraw(k);
@@ -188,6 +190,7 @@ namespace Arena
 
         /// Drops a small figure's triangles that nearer ones cover (the edge inside its outline, limbs behind its body): from the
         /// nearest back, each marks the pixels it fills, and one that fills none of its own goes (its corners on marked pixels too).
+        /// The edge comes last and marks nothing, so its corners and middle are enough.
         /// A figure from Blender has faces finer than a pixel: those go only when what covers them is well in front (`bmKeptDeep`),
         /// not for a neighbour on the same surface, which would leave pinholes.
         void MsHidden(MsKept k, bool blender)
@@ -199,12 +202,18 @@ namespace Arena
             float f = pvFocal / Mathf.Max(20f, mid.z), half = MsGrid * 0.5f;
             Vector3 r = pvRight * f, u = pvUp * f;
             float lift = -26f * mU * u.z;
+            int ink = blender ? 0 : msInk.Count;  // (kept first: MsEnd)
             for (int i = k.N - 3; i >= 0; i -= 3)
             {
                 Vector3 a = k.P[i], b = k.P[i + 1], c = k.P[i + 2];
                 float ax = a.x * r.x + a.y * r.y + half, ay = a.x * u.x + a.y * u.y + a.z * u.z + lift + half;
                 float bx = b.x * r.x + b.y * r.y + half, by = b.x * u.x + b.y * u.y + b.z * u.z + lift + half;
                 float cx = c.x * r.x + c.y * r.y + half, cy = c.x * u.x + c.y * u.y + c.z * u.z + lift + half;
+                if (i < ink)
+                {
+                    msShown[i / 3] = !(MsMarked(ax, ay) && MsMarked(bx, by) && MsMarked(cx, cy) && MsMarked((ax + bx + cx) / 3f, (ay + by + cy) / 3f));
+                    continue;
+                }
                 float deep = blender ? bmKeptDeep[i / 3] : 0f, over = blender ? deep + 3f * mU : float.MinValue;
                 bool shown = !(MsCovered(ax, ay, over) && MsCovered(bx, by, over) && MsCovered(cx, cy, over)), solid = k.C[i].a >= 0.95f;
                 float area = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
@@ -247,6 +256,8 @@ namespace Arena
             k.N = n;
         }
 
+        bool MsMarked(float x, float y) => x >= 0f && y >= 0f && x < MsGrid && y < MsGrid && msCover[(int)y * MsGrid + (int)x];
+
         bool MsCovered(float x, float y, float over)
         {
             if (x < 0f || y < 0f || x >= MsGrid || y >= MsGrid)
@@ -259,15 +270,7 @@ namespace Arena
 
         void MsDraw(MsKept k)
         {
-            Vector3 o = PvToCam(mO.X, mO.Y, 0f), r = pvRight, u = pvUp, w = pvFwd;
-            var keep = glCur;
-            for (int i = 0; i < k.N; i++)
-            {
-                Vector3 p = k.P[i];
-                glCur = k.C[i];
-                PvVtx(new Vector3(o.x + p.x * r.x + p.y * r.y, o.y + p.x * u.x + p.y * u.y + p.z * u.z, o.z + p.x * w.x + p.y * w.y + p.z * w.z));
-            }
-            glCur = keep;
+            PvFigure(k.P, k.C, k.N, PvToCam(mO.X, mO.Y, 0f));
         }
 
         int MsN(int full) => Mathf.Clamp(Mathf.RoundToInt(full * msSeg), 5, 24);

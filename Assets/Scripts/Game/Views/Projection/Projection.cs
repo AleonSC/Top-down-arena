@@ -72,7 +72,7 @@ namespace Arena
         bool pvBad;  // a corner of the triangle being drawn lies far from its card (a body's copy across a wrap): dropped
 
         // The collected frame: three corners (camera space) and colours per triangle, and runs of triangles by group.
-        struct PvRun { public int Group, Seq, From, To; public float Depth, Clear; public bool Card, Wall, Prop, Model; }  // Model: a model's solids (PvModelBegin .. PvModelEnd)  // Clear: the depth a card shows fully at
+        struct PvRun { public int Group, Seq, From, To; public float Depth, Clear; public bool Card, Wall, Prop, Model, Whole; }  // Model: a model's solids (PvModelBegin .. PvModelEnd)  // Whole: all of it on the screen, clear of the near plane and the haze (PvFigure)  // Clear: the depth a card shows fully at
         readonly List<Vector3> pvV = new List<Vector3>(4096);
         readonly List<Color> pvC = new List<Color>(4096);
         readonly List<bool> pvGlowOf = new List<bool>(2048);
@@ -938,6 +938,51 @@ namespace Arena
             PvVtx(a); PvVtx(d); PvVtx(e);
         }
 
+        /// A figure's kept triangles (Sculpt.cs), three corners each from `o` (camera space): one run, and whether all of it is in plain
+        /// view, so PvFlush can put it on the screen without looking at each triangle.
+        void PvFigure(Vector3[] p, Color[] c, int n, Vector3 o)
+        {
+            if (n == 0 || pvMode == 2)
+                return;
+            float rx = pvRight.x, ry = pvRight.y, ux = pvUp.x, uy = pvUp.y, uz = pvUp.z, wx = pvFwd.x, wy = pvFwd.y, wz = pvFwd.z;
+            float x0 = float.MaxValue, x1 = float.MinValue, y0 = float.MaxValue, y1 = float.MinValue, z0 = float.MaxValue, z1 = float.MinValue;
+            int from = pvV.Count / 3;
+            for (int i = 0; i < n; i++)
+            {
+                float px = p[i].x, py = p[i].y, pz = p[i].z;
+                Vector3 v;
+                v.x = o.x + px * rx + py * ry; v.y = o.y + px * ux + py * uy + pz * uz; v.z = o.z + px * wx + py * wy + pz * wz;
+                x0 = v.x < x0 ? v.x : x0; x1 = v.x > x1 ? v.x : x1;
+                y0 = v.y < y0 ? v.y : y0; y1 = v.y > y1 ? v.y : y1;
+                z0 = v.z < z0 ? v.z : z0; z1 = v.z > z1 ? v.z : z1;
+                pvV.Add(v);
+                pvC.Add(c[i]);
+            }
+            for (int i = 0; i < n; i += 3)
+                pvGlowOf.Add(pvGlowNow);
+            bool card = pvMode == 1 || pvMode == 4;
+            bool whole = !card && !pvWallNow && !pvPropNow && z0 >= PvNear && z1 <= pvFogFrom
+                && pvCx + x0 / (x0 < 0f ? z0 : z1) * pvFocal >= 0f && pvCx + x1 / (x1 > 0f ? z0 : z1) * pvFocal <= UnityEngine.Screen.width
+                && pvCy + y0 / (y0 < 0f ? z0 : z1) * pvFocal >= 0f && pvCy + y1 / (y1 > 0f ? z0 : z1) * pvFocal <= UnityEngine.Screen.height;
+            pvRuns.Add(new PvRun { Group = pvGroup, Seq = pvRuns.Count, From = from, To = from + n / 3, Depth = pvDepth, Clear = pvClear, Card = card, Wall = pvWallNow, Prop = pvPropNow || (pvMode == 3 && !pvEnemyLid), Model = pvModelNow, Whole = whole });
+        }
+
+        /// A Whole run straight onto the screen.
+        void PvEmitWhole(PvRun run)
+        {
+            int from = run.From * 3, n = run.To * 3 - from, at = Gl.Room(n);
+            var to = Gl.Verts;
+            float cx = pvCx, cy = pvCy, f = pvFocal, sx = pvShakeX, sy = pvShakeY;
+            for (int i = 0; i < n; i++)
+            {
+                Vector3 v = pvV[from + i], s;
+                s.x = cx + v.x / v.z * f + sx; s.y = cy + v.y / v.z * f + sy; s.z = 0f;
+                to[at + i] = s;
+            }
+            pvC.CopyTo(from, Gl.Cols, at, n);
+            Gl.Take(n);
+        }
+
         // --- Drawing the collected frame ---------------------------------------------------------------------------------
 
         void PvFlush()
@@ -954,6 +999,11 @@ namespace Arena
             {
                 pvFade = run.Card ? Mathf.Clamp01((run.Depth - 12f) / (run.Clear - 12f)) : 1f;  // a card right in your face fades out
                 pvFade *= pvFade;
+                if (run.Whole && !run.Prop && pvGlowOf[run.From] == glow)  // (a figure is all glow or none)
+                {
+                    PvEmitWhole(run);
+                    continue;
+                }
                 bool solid = run.Wall || run.Prop;
                 pvRunLow = solid && pvFadeY > 0f ? (run.Wall ? PvWallFadeMin : PvPropFadeMin) : 1f;  // (3D: the near walls and props see-through, so the fight behind them and the HUD read)
                 pvRunHole = pvXray && solid ? PvRunHides(run) : 0f;  // (in front of you)
