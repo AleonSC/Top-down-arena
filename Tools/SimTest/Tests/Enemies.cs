@@ -8,7 +8,8 @@ using Arena;
 // Enemies: early melee rushers, waves 11-13, Spinners, and waves 25-50.
 static partial class Program
 {
-    // Early waves are melee rushers; shooters take over until the lone melee are gone by wave 13 (squads still bring some).
+    // Early waves are melee rushers and shooters take over. From wave 13 the late recipe (WaveRecipe.cs) brings lone melee back on
+    // purpose, as its Hunters: Brutes and Lungers (and Swarmer packs), no more than that job's share of the wave.
     static void MeleeTest(float dt)
     {
         Check(Game.MeleeShare(1) == 1f && Math.Abs(Game.MeleeShare(7) - 0.5f) < 0.01f && Game.MeleeShare(13) == 0f && Game.MeleeShare(30) == 0f,
@@ -17,7 +18,7 @@ static partial class Program
         {
             var s = StartTeam(dt, wave);
             var types = new HashSet<EnemyType>();
-            int melee = 0, ranged = 0, loneMelee = 0;
+            int melee = 0, ranged = 0, hunters = 0, strays = 0;
             bool leapSeen = false;
             var counted = new HashSet<int>();
             Run(s, dt, 25, () => s[0].Game.Wave > wave, () =>
@@ -29,7 +30,10 @@ static partial class Program
                     {
                         if (e.Def.Melee) melee++; else ranged++;
                         Enemy he;
-                        if (e.Def.Melee && e.Type != EnemyType.Shard && e.Type != EnemyType.Swarmer && Approaches.Of(e.Type) == null && s[0].Game.Enemies.TryGetValue(e.Id, out he) && he.SquadId == 0) loneMelee++;  // (a boss faction's approach brings its own singles: Approaches.cs; the recipe's Swarmers come in packs of 4: WaveRecipe.cs PackOf)
+                        if (e.Def.Melee && e.Type != EnemyType.Shard && e.Type != EnemyType.Swarmer && Approaches.Of(e.Type) == null && s[0].Game.Enemies.TryGetValue(e.Id, out he) && he.SquadId == 0)
+                        {
+                            if (e.Type == EnemyType.Brute || e.Type == EnemyType.Lunger) hunters++; else strays++;
+                        }
                     }
                     leapSeen |= e.Type == EnemyType.Lunger && e.Phase == 2;
                 }
@@ -42,7 +46,8 @@ static partial class Program
             else if (wave == 7)
                 Check(melee > 0 && ranged > 0, "wave 7 mixes melee and shooters");
             else
-                Check(loneMelee == 0 && ranged > 0, "from wave 13 melee only comes in squads or Swarmer packs (" + melee + " in squads)");
+                Check(strays == 0 && ranged > 0 && hunters <= Math.Ceiling(Game.JobShares[(int)EnemyJob.Hunter] * (melee + ranged)),
+                    "from wave 13 melee comes in squads, packs or as the recipe's lone Brutes and Lungers (" + hunters + " of " + (melee + ranged) + ")");
             s[0].Leave(""); s[1].Leave("");
         }
 
