@@ -165,11 +165,17 @@ Assets/Resources/Views/<View>/   any textures/materials a view needs (none yet)
 - **Code:** `Views/Arena/ArenaCrash.cs` (when, and the plain walls in pieces), `Views/Arena/ArenaGlitch.cs` (how a piece looks at each stage).
   Previews: `ARGLITCH=` in `Tools/Preview/ShotGlitch.cs` (`run:5`, `run:50` and `start` play the run's own state).
 
-### Round you (previews)
+### Round you
 
-Status: **previews** (Dec 24), the owner picks first (https://claude.ai/artifact/MpbrzUngsMXyEnf8mCYUhP). The idea: the floor glitches under you as you walk, and a wall in
-front of you glitches open to show you, in place of your outline. The wall opens per pixel in `View.cginc` (`PvGlitch`), so any arena's walls do it; the
-floor is `Views/Arena/ArenaSteps.cs`. Teammates keep their outline. Without the graphics card's version the soft hole and the outline stay.
+**Built** (Dec 24), 3D view, every arena: a bubble of wireframe goes where you go. The owner picked the **Hologram** wall and asked for a **wireframe circle** on the floor.
+
+- **Floor:** a circle of the floor's own squares as wireframe, 58 px round you. Whole while you stand; as you walk its rows slip and its rim breaks up. It
+  lies under everything on the floor, only where there is floor, and fades while you're downed. Only yours, only on your screen.
+- **Walls:** one in front of you loses its picture to its wireframe, so you see yourself through it, in place of your gold outline. Teammates keep theirs.
+- **Reduced effects:** both hold still.
+- **Without the graphics card's version** (Docs/ViewGpu.md) the walls keep the soft hole and your outline; the circle is there.
+- **Code:** `Views/Arena/ArenaRound.cs` (the floor), `PvGlitch` in `Resources/Shaders/View.cginc` (the walls, per pixel, so any arena's do it).
+  Preview: `ARGLITCH=walk` in `Tools/Preview/ShotGlitch.cs`.
 
 ## Open questions (for later steps)
 

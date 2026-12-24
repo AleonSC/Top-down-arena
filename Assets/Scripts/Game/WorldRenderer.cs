@@ -107,7 +107,7 @@ namespace Arena
             if (arNow != null && !arFloorDone)
                 ArFloorPaint();
             if (Pv3D)
-                ArFootsteps();  // (Views/Arena/ArenaSteps.cs)
+                ArRound();  // the wireframe circle round you (Views/Arena/ArenaRound.cs)
             var border = infected ? ZombieBorder : new Rgba(0.3f, 0.35f, 0.5f, 0.6f);
             if (!game.RoomsOn && !game.BossArenaOn && !ArOwn)  // (the rooms' walls, or a boss arena's rim, stand where the border was)
             {
