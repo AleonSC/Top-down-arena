@@ -42,7 +42,7 @@ namespace Arena
         internal static bool gmPixelLight;  // lit at each pixel; false: at each corner, as the kit does
 
         const int GmTexels = 5;    // a group's (three rows of its place, its bend, its colours and bias) and a colour's
-        const int GmHeavy = 1200;  // corners built here for a figure: from this many it is built again only every few frames (MsAgain)
+        const int GmHeavy = 200;   // corners built here for a figure (no Blender model): over this it is built again only every few frames (MsAgain), as without the card
         const float GmReach = 500f;  // how far a figure reaches to either side of its feet, away from the camera, at most
 
         bool gmPose;  // this frame's models are posed on the card (PvBegin)

@@ -18,7 +18,8 @@ static partial class Shot {
     for (int i = 0; i < 8; i++) { Time.time += 1f / 60f; Time.unscaledTime += 1f / 60f; Time.frameCount++; frame(); }  // (some figures are then on it from earlier frames, as in the game)
     foreach (var gpu in new[] { true, false }) {
       ArenaApp.ViewGpu = gpu;
-      int draws = 0, view = 0, sets = 0, passes = 0, posed = 0; long corners = 0; Texture2D pose = null; int poseAt = -1;
+      int draws = 0, view = 0, sets = 0, passes = 0, posed = 0, other = 0; Mesh whole = null;  // (whole: the frame's own mesh, drawn first)
+      long corners = 0; Texture2D pose = null; int poseAt = -1;
       using (var w = new BinaryWriter(File.Create(name + (gpu ? ".gpu" : ".cpu")))) {
         var sent = new Dictionary<Mesh, KeyValuePair<int, int>>();  // its version and number in the file
         int meshes = 0;
@@ -35,7 +36,7 @@ static partial class Shot {
             for (int i = 0; i < m.I; i++) w.Write(m.Ix[i]);
           }
           string of = Material.Now.Of; float test; int own = of == "Shaders/View" ? Material.Now.Floats.TryGetValue("_PvTest", out test) && test == 4f ? 9 : 1 : of == "Shaders/Figures" ? 2 + Material.PassNow : 0;
-          draws++; if (own > 0) view++; if (own > 1 && own < 9) posed++; if (own > 0 && Material.Passes != passes) { passes = Material.Passes; sets++; }
+          draws++; if (own > 0) view++; if (own > 1 && own < 9) posed++; if (own == 1 || own == 9) { whole = whole ?? m; if (m != whole) other++; } if (own > 0 && Material.Passes != passes) { passes = Material.Passes; sets++; }
           Texture had2; if (own > 1 && own < 9 && Material.Now.Textures.TryGetValue("_GmPose", out had2) && (had2 != pose || pose.Version != poseAt)) {
             pose = (Texture2D)had2; poseAt = pose.Version; w.Write((byte)'T'); w.Write(pose.w); w.Write(pose.h);
             for (int i = 0; i < pose.w * pose.h; i++) { var v = pose.Data[i]; w.Write(v.x); w.Write(v.y); w.Write(v.z); w.Write(v.w); }
@@ -47,7 +48,7 @@ static partial class Shot {
         frame();
         Graphics.Card = null; GL.Cleared = null;
       }
-      Console.Error.WriteLine("{0}: {1} draws ({2} through the 3D view's shaders, set up {4} times; {5} of posed figures), {3} corners in meshes", gpu ? "graphics card" : "CPU", draws, view, corners, sets, posed);
+      Console.Error.WriteLine("{0}: {1} draws ({2} through the 3D view's shaders, set up {4} times; {5} of posed models{6}), {3} corners in meshes", gpu ? "graphics card" : "CPU", draws, view, corners, sets, posed, other > 0 ? ", " + other + " of models as triangles" : "");
     }
     Gl.Batched = was; Resources.Shaders = false; ArenaApp.msKeepAll = ArenaApp.msFine = false; ArenaApp.ViewGpu = true; ArenaApp.ViewPose = true; ArenaApp.gmPixelLight = false; Time.deltaTime = dt; Time.unscaledDeltaTime = udt;
   }
