@@ -2115,7 +2115,7 @@ instead; Boss Hunts and runs saved before the Campaign use the open arena). Desi
   if the wave ends first, it goes (with any men it called), you're let out, and walking in later (even right after the wave) starts a fresh duel.
   A duel begun between waves is a real fight (it attacks, your minions and kit work); readying up still starts the next wave, and the duel
   carries on into it. It can't be started just before a boss wave.
-- **Riot Captain** (the Warden's mini-boss, 65% of the Warden's health): a tower shield blocks the front and never breaks; it turns slowly, so get
+- **Riot Captain** (the Warden's mini-boss, 65% of the Warden's health; a moustached old officer in a navy greatcoat, gold epaulettes and a peaked cap): a tower shield blocks the front and never breaks; it turns slowly, so get
   round it. In turn: a **shield charge** along a red lane (18 damage, knocked 220 px; **into a wall it's dazed 2.2 s**: no shield, +50% damage;
   otherwise it holds the shield low 1.2 s), **buckshot** (3 fans of 7), **tear gas** (3 canisters round you) and a **whistle** (2 Taser Guards at
   the room's far corners, at most 2 up). Below half health: a quarter faster, it charges twice, 4 fans, 4 canisters. Its theme is *Riot Line* (a marching snare over

@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// A figure modelled, rigged and animated in Blender (Tools/Blender: thug.py builds the .blend, export.py writes
+    /// A figure modelled, rigged and animated in Blender (Tools/Blender: thug.py and riot_captain.py build the .blend, export.py writes
     /// Resources/Figures/<name>.bytes): its skeleton, its clips and its mesh at three levels of detail.
     /// In the body frame of Sculpt.cs: x along the facing, y the way mSide goes, z up, a person about 50 tall.
     public sealed class FigureMesh
