@@ -165,6 +165,12 @@ Assets/Resources/Views/<View>/   any textures/materials a view needs (none yet)
 - **Code:** `Views/Arena/ArenaCrash.cs` (when, and the plain walls in pieces), `Views/Arena/ArenaGlitch.cs` (how a piece looks at each stage).
   Previews: `ARGLITCH=` in `Tools/Preview/ShotGlitch.cs` (`run:5`, `run:50` and `start` play the run's own state).
 
+### Round you (previews)
+
+Status: **previews** (Dec 24), the owner picks first (https://claude.ai/artifact/MpbrzUngsMXyEnf8mCYUhP). The idea: the floor glitches under you as you walk, and a wall in
+front of you glitches open to show you, in place of your outline. The wall opens per pixel in `View.cginc` (`PvGlitch`), so any arena's walls do it; the
+floor is `Views/Arena/ArenaSteps.cs`. Teammates keep their outline. Without the graphics card's version the soft hole and the outline stay.
+
 ## Open questions (for later steps)
 
 - 3D: does the tilt follow your aim (slight lean) or stay fixed? (step 2 previews both)

@@ -7,6 +7,7 @@ partial class Shot {
   /// ARGLITCH=run:<wave>[,<s>]: the run's own state instead, so the game starts it all (ArenaCrash.cs): track wave <wave> (the one before a boss) is cleared at 0 s, its boss
   /// comes at 1.5 s and dies at 2.5 s, the next wave starts at 5.7 s. ARGLITCH=start: a new run, wave 1 at 2 s. REDUCED=1: with Reduced effects.
   /// ARGLITCH=none: everything in pieces but nothing slipping, against ARGLITCH=off (with WALLBOSS=ReaperOfDusk, the two should look the same).
+  /// ARGLITCH=walk[,<s>]: nothing glitching but round you, walking behind a wall and back (ArenaSteps.cs): WALLOPENS=Soft|Blocks|Rows|Hologram, STEPS=None|Tiles|Patch|Sparks.
   /// GLITCHCLIP=<from>:<to>:<frames a second>[:<keep every nth>]: x-000.gpu, x-001.gpu, ... for a clip (gpu.py draws them all in one go).
   static float F(string s) => float.Parse(s, CultureInfo.InvariantCulture);
   static string glitchScene; static V2[] glitchAt;
@@ -18,9 +19,12 @@ partial class Shot {
     ArenaApp.ArByHand = glitchScene != "run" && glitchScene != "start";
     var g = host.Game; g.Bullets.Clear(); g.Enemies.Clear(); g.Zones.Clear();
     if (Environment.GetEnvironmentVariable("REDUCED") != null) set("fxReduced", true);
+    var opens = Environment.GetEnvironmentVariable("WALLOPENS"); if (opens != null) ArenaApp.PvOpens = (ArenaApp.PvOpening)Enum.Parse(typeof(ArenaApp.PvOpening), opens);
+    var steps = Environment.GetEnvironmentVariable("STEPS"); if (steps != null) ArenaApp.ArSteps = (ArenaApp.ArStepLook)Enum.Parse(typeof(ArenaApp.ArStepLook), steps);
     glitchBossAt = ArenaApp.ArCrashAt = new V2(985f, 440f); ArenaApp.ArLoadFrom = new V2(800f, 440f);
     if (glitchScene == "crash") GlitchBoss(EnemyType.Warden);
     glitchAt = new V2[8]; int k = 0; foreach (var p in g.Players.Values) glitchAt[p.Id & 7] = p.Id == g.MyId ? new V2(790f, 480f) : k++ == 0 ? new V2(690f, 385f) : new V2(590f, 470f);
+    if (glitchScene == "walk") foreach (var p in g.Players.Values) if (p.Id != g.MyId) glitchAt[p.Id & 7] += new V2(420f, 0f);  // (out of the way)
     GlitchAt(part.Length > 1 ? F(part[1]) : -0.5f);
   }
 
@@ -49,7 +53,20 @@ partial class Shot {
       float a = s * 0.55f + p.Id * 2.1f; var c = glitchAt[p.Id & 7];
       p.Pos = p.Disp = c + new V2((float)Math.Sin(a) * 62f, (float)Math.Sin(a * 2f) * 16f);
       p.Aim = 0f;
+      if (glitchScene == "walk" && p.Id == g.MyId) p.Pos = p.Disp = GlitchWalk(s, out p.Aim);
     }
+  }
+
+  static readonly V2[] walkBy = WalkBy();
+  static V2[] WalkBy() {  // WALKBY=x,y;x,y;...: round these, at 230 a second
+    var l = (Environment.GetEnvironmentVariable("WALKBY") ?? "800,450;715,560;560,560;600,450").Split(';'); var r = new V2[l.Length];
+    for (int i = 0; i < l.Length; i++) { var q = l[i].Split(','); r[i] = new V2(F(q[0]), F(q[1])); }
+    return r;
+  }
+  static V2 GlitchWalk(float s, out float aim) {
+    float left = Math.Max(0f, s) * 230f; int i = 0; V2 a, b;
+    while (true) { a = walkBy[i % walkBy.Length]; b = walkBy[(i + 1) % walkBy.Length]; float l = (b - a).Length; if (left < l) break; left -= l; i++; }
+    var d = (b - a).Normalized(); aim = d.Angle; return a + d * left;
   }
 
   static void GlitchAges(Game g, float s) {
@@ -57,7 +74,7 @@ partial class Shot {
     if (glitchScene == "crash") { ArenaApp.ArCrashAge = s < 0f ? -1f : s; if (s >= 0f) g.Enemies.Clear(); }
     else if (glitchScene == "load") { ArenaApp.ArCrashAge = 99f; ArenaApp.ArLoadAge = s < 0f ? -1f : s; }
     else if (glitchScene == "none") ArenaApp.ArRippleAge = 50f;
-    else if (glitchScene != "off") { ArenaApp.ArRippleAge = s < 0f || s > 0.6f ? -1f : s; ArenaApp.ArUnstable = s < 0.6f ? 0f : glitchScene == "late" ? 1f : 0.05f; }
+    else if (glitchScene != "off" && glitchScene != "walk") { ArenaApp.ArRippleAge = s < 0f || s > 0.6f ? -1f : s; ArenaApp.ArUnstable = s < 0.6f ? 0f : glitchScene == "late" ? 1f : 0.05f; }
   }
 
   static bool GlitchClip(string name, Action frame) {

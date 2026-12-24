@@ -1338,7 +1338,7 @@ namespace Arena
             const int n = 10;  // points per round end
             foreach (var b in pvBodies)
             {
-                if (!b.On || !b.Hid || b.Ghost)
+                if (!b.On || !b.Hid || b.Ghost || b.Me && pvGpu && PvOpens != PvOpening.Soft)
                     continue;
                 float w = Mathf.Max(PvOutlineMinW * 0.5f, b.W * 0.85f), top = Mathf.Max(b.Yt, b.Yb + 2.6f * w), cx = b.Cx + pvShakeX, yb = b.Yb + pvShakeY, yt = top + pvShakeY;
                 float a = b.Me ? 0.9f : 0.8f;
