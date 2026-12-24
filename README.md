@@ -1427,7 +1427,7 @@ A Shade shows a ring where it is about to blink (half a second before it does, a
 
 **Enemy names on hover** (Settings → Gameplay, off by default): point at any enemy to see its name, and its job for the regular ones.
 
-**Name tags.** The first three times you see each kind of enemy it carries its name and job for a couple of seconds (one at a time per kind, so a squad of three costs one showing). Tags never overlap: one that would sits just above the other, and a tag over the bottom HUD fades out. Your profile remembers which ones, so you are only taught once.
+**Name tags.** The first three times you see each kind of enemy it carries its name and job for a couple of seconds (one at a time per kind, so a squad of three costs one showing). Tags never overlap: one that would sits just above the other, and a tag over the bottom HUD fades out. Your profile remembers which ones, so you are only taught once. The text sits on a dark plate with the job's colour down its left side.
 
 Shooters that fire straight at you (Sniper, Shard, Shade, Grunt, Taser Guard, Security Guard) share one **shooting line**: for the instant before they fire, a slim lane in their colour fills from the muzzle along the shot, brighter at its head, and caps off when the shot is due; the Grunt shows all three of its shots.
 
@@ -2704,7 +2704,7 @@ each kind at a time:
 | 78 | **Electric name**: warm white with a flickering blue glow and bolts jumping through the name |
 | 79 | **Petals name**: soft pink with cherry-blossom petals tumbling past |
 
-**Reactive floor design** (the Look tab's ninth slot; saved on this computer and drawn on your screen only): **Bending** (the default) or Static. The floor grid lights up in each player's class colour near In the 3D view (F8) the floor is always a plain, still grid: no bending, ripples, colour or pattern.
+**Reactive floor design** (the Look tab's ninth slot; saved on this computer and drawn on your screen only): **Bending** (the default) or Static. The floor grid lights up in each player's class colour near In the 3D view (F8) the floor is always plain, still tiles: no bending, ripples, colour or pattern. Walls and bodies cast shadows on it, and past the arena's edge the grid runs on and fades out.
 them; with Bending its lines also bow away from every player like a stretched sheet and trail a little behind them as
 they move. Static keeps the lines straight and only shows the colour. Kill ripples run through it either way, and a
 Dodge sends a small, quick ripple from where it started that lights the lines in your colour (your own dodges
@@ -2946,7 +2946,8 @@ so they never change the fight or what your friend sees):
 
 - **Visual effects** on/off. Off draws the arena exactly as before.
 - **Lighting** (on by default, needs Visual effects): shots, muzzle flashes, blasts, lightning (strikes and chains), Railgun beams, bursts (Nova, Shockwave, Frost bursts, parries, ...) and fire light the floor round them in their own colour, falling off with distance, and walls, pillars, crates, chests, barrels, turrets, players and enemies cast shadows from them; a faint haze of the same light hangs over the bodies, so light shafts show between the shadows. **Hard shadows** or **Soft shadows** (the default: the brightest 8 lights get blurred edges), and **Floor dim** Off (the default), Low or High darkens the floor so the lights stand out. Shots flying close together share one light, only the 24 brightest on screen cast shadows (the rest keep their own glow), and in a big crowd (80 to 320 enemies) the lighting steps back (fewer lights, hard edges) so it never adds lag where the frame is already heavy.
-- **Glow:** Low, **Medium** (the default), High or Full: how bright the additive glow (flashes, rings, halos) and the floor lights are.
+- **Glow:** Low, **Medium** (the default), High or Full: how bright the additive glow (flashes, rings, halos) and the floor lights are. Shots and lights crowded together share one glow, so a dense volley stays shots you can read instead of a white blob.
+- **Bloom** (on by default, needs Visual effects): bright shots, blasts and edges bleed a soft glow over what's round them, as strong as Glow says. The HUD and menus stay sharp.
 - **Screen shake:** Off, **Low** (the default) or Full. **Charge camera:** every hold-and-release weapon (Mender's Bow, Railgun, Warhammer, Golem Staff, Arc Lightning, Imp Caller, Gore Mortar) eases your view out and back against your aim as it charges, then snaps it forward past rest on release and settles, kicking by how full the charge was; the Railgun pulls back and kicks hardest, the Warhammer punches in most, the Imp Caller is lightest. A fully charged Railgun beam or Warhammer slam holds the picture for a moment on its first hit (about 2 and 3 frames). Off with Screen shake off or Reduced effects. Getting hurt, a heavy enemy's death and above all a boss's
   death kick the camera (up to 16 px on Low, 35 on Full); explosions only add a light rumble (several at once don't pile up).
   Every kill pops: the enemy's shape flashes white for a few frames as it shatters, and your own kills lean the view

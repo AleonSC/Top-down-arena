@@ -149,7 +149,7 @@ namespace Arena
                     GlowDisc(b.Pos, 9f, new Rgba(0.59f, 0.04f, 0.11f), 0.3f);  // the swarm's needles' faint red glow
                     return;
             }
-            GlowDisc(b.Pos, Mathf.Max(14f, b.Radius * 4.5f), Defs.BulletColor(b.Kind), b.Owner != 0 ? 0.47f : 0.5f);
+            GlowDisc(b.Pos, Mathf.Max(14f, b.Radius * 4.5f), Defs.BulletColor(b.Kind), (b.Owner != 0 ? 0.47f : 0.5f) * ShotGlowShare(b));  // (a crowd of them shares its glow: GlowBudget.cs)
         }
 
         /// DrawBigShot / DrawSmallShot: draws the shot its new way and says so (false: draw it as before).

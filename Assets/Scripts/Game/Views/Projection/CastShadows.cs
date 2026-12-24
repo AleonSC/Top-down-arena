@@ -1,0 +1,86 @@
+using UnityEngine;
+
+namespace Arena
+{
+    /// The 3D view's cast shadows: walls, pillars and bodies throw one across the floor, away from the figures' own light (the
+    /// camera's upper left: M3Begin), so what stands reads as standing. The walls' go on the bare floor, under every light, zone and
+    /// warning on it (`PvWallShadows`, from ThreeDFloor.cs); a body's goes in where its plain round shadow did (`PvBodyShadow`,
+    /// from PvStand). First person keeps the round one.
+    public partial class ArenaApp
+    {
+        const float PvCastLen = 0.95f;     // a wall's shadow is this much of its height long
+        const float PvCastSoft = 0.8f;     // solid this far along it, then fading out
+        const float PvCastDark = 0.62f, PvCastFar = 0.5f;  // its strength at the wall and where it starts to fade
+        const float PvBodyCastLen = 2.3f, PvBodyCastWide = 0.85f;  // a body's, against its radius
+        const int PvBodyCastSides = 10;
+
+        /// Which way shadows fall on the floor, and how far for something 1 high.
+        V2 PvShadowDir()
+        {
+            V2 away = new V2(pvFwd.x, pvFwd.y);
+            away = away.Length > 1e-4f ? away.Normalized() : V2.Zero;  // (looking straight down: sideways only)
+            return new V2(pvRight.x, pvRight.y) * 0.5f + away * 0.35f;
+        }
+
+        /// The floor behind the walls and pillars darkened, away from the light.
+        void PvWallShadows()
+        {
+            PvGatherWalls();
+            V2 cast = PvShadowDir() * (PvWallH * PvCastLen);
+            foreach (var r in pvBoxes)
+            {
+                if (PvOffScreen(Mathf.Min(r.X0, r.X0 + cast.X), Mathf.Min(r.Y0, r.Y0 + cast.Y), 0f, Mathf.Max(r.X1, r.X1 + cast.X), Mathf.Max(r.Y1, r.Y1 + cast.Y), 0f))
+                    continue;
+                // (the two sides the shadow leaves from; none where another wall joins on)
+                PvOpen(true, cast.Y < 0f ? r.Y0 : r.Y1, r.X0, r.X1, cast.Y < 0f ? -1f : 1f);
+                foreach (var iv in pvOpen)
+                    PvEdgeShadow(new V2(iv.x, cast.Y < 0f ? r.Y0 : r.Y1), new V2(iv.y, cast.Y < 0f ? r.Y0 : r.Y1), cast);
+                PvOpen(false, cast.X < 0f ? r.X0 : r.X1, r.Y0, r.Y1, cast.X < 0f ? -1f : 1f);
+                foreach (var iv in pvOpen)
+                    PvEdgeShadow(new V2(cast.X < 0f ? r.X0 : r.X1, iv.x), new V2(cast.X < 0f ? r.X0 : r.X1, iv.y), cast);
+            }
+            var d = game.ActiveLayout;
+            if (d == null || cast.Length < 1f)
+                return;
+            V2 side = cast.Normalized().Orthogonal();
+            foreach (var s in d.Solids)
+                if (s.Round && !(s.Edge && game.Walled) && !PvOffScreen(s.Pos.X - s.R - PvWallH, s.Pos.Y - s.R - PvWallH, 0f, s.Pos.X + s.R + PvWallH, s.Pos.Y + s.R + PvWallH, 0f))
+                    PvEdgeShadow(s.Pos - side * s.R, s.Pos + side * s.R, cast + cast.Normalized() * s.R);  // (a pillar: as wide as it is, from its middle)
+        }
+
+        /// The shadow a wall's edge (p to q) throws along `cast`.
+        void PvEdgeShadow(V2 p, V2 q, V2 cast)
+        {
+            Rgba near = new Rgba(0f, 0f, 0.01f, PvCastDark), far = near.WithAlpha(PvCastFar), gone = near.WithAlpha(0f);
+            V2 mid = cast * PvCastSoft;
+            VTri(p, near, q, near, q + mid, far);
+            VTri(p, near, q + mid, far, p + mid, far);
+            VTri(p + mid, far, q + mid, far, q + cast, gone);
+            VTri(p + mid, far, q + cast, gone, p + cast, gone);
+        }
+
+        /// A body's shadow on the floor (radius r at `at`): dark under its feet, a soft oval thrown away from the light.
+        void PvBodyShadow(V2 at, float r)
+        {
+            if (!Pv3D)
+            {
+                Circle(at, r * 0.9f, new Rgba(0f, 0f, 0f, 0.32f), 12);
+                return;
+            }
+            V2 dir = PvShadowDir().Normalized(), side = dir.Orthogonal();
+            float len = r * PvBodyCastLen, wide = r * PvBodyCastWide;
+            V2 mid = at + dir * (len * 0.42f), feet = mid - dir * (len * 0.3f), along = dir * ((len + wide) * 0.5f), across = side * wide;
+            Rgba dark = new Rgba(0f, 0f, 0.01f, PvCastDark), edge = dark.WithAlpha(0.42f), gone = dark.WithAlpha(0f);
+            V2 was = along;  // (the oval's point at angle 0)
+            for (int i = 1; i <= PvBodyCastSides; i++)
+            {
+                V2 turn = V2.FromAngle(MathX.Tau * i / PvBodyCastSides), now = along * turn.X + across * turn.Y;
+                V2 a = mid + was * 0.72f, b = mid + now * 0.72f, c = mid + was * 1.12f, d = mid + now * 1.12f;
+                VTri(a, edge, b, edge, feet, dark);
+                VTri(c, gone, d, gone, b, edge);
+                VTri(c, gone, b, edge, a, edge);
+                was = now;
+            }
+        }
+    }
+}

@@ -20,6 +20,9 @@ namespace Arena
     public partial class ArenaApp
     {
         const float PvNear = 3f, PvWallH = 72f, PvSeg = 48f;
+        // The walls stay darker than the bodies in front of them (the visual audit, Dec 24: they gave 62% of the picture's light).
+        const float PvLidK = 0.62f, PvLidEdgeA = 0.42f, PvLidEdgeW = 2f;  // the lid against the wall's fill, its lit edge's strength and width
+        const float PvFaceEdgeA = 0.75f, PvFaceEdgeH = 2.6f, PvFaceFootA = 0.22f, PvFaceSeamA = 0.1f;  // a face's lit top edge, its foot line and its seams
         const float PvCardClear = 52f, PvMyShotClear = 110f;  // a card fades out nearer than this (your own shots, from the eye: further, they leave from it)
         const float PvLightNear = 30f, PvLightFar = 140f;  // PvLightK: lights nearer you than this are dimmed (eye in your body)
         const float PvShotLift = 18f;
@@ -47,7 +50,7 @@ namespace Arena
         bool pvXray;
         const float PvSeeThrough = 0.22f, PvXrayPad = 10f;
         const float PvHoleIn = 1.7f, PvHoleSoft = 3.5f, PvHoleDepth = 40f;  // the hole round you: clear to this many body widths, soft over this many more; opening over this much depth in front of you
-        const float PvGhostTint = 0.6f, PvGhostA = 0.6f;  // a hidden enemy's drawing over the wall: this much toward red, at this much of its alpha (PvDrawGhost)
+        const float PvGhostTint = 0.22f, PvGhostA = 0.62f;  // a hidden enemy's drawing over the wall: this much toward red (little: its own colours tell you what it is), at this much of its alpha (PvDrawGhost)
         const float PvSplitMinPx = 12f;  // a wall triangle round the hole smaller than this on the screen isn't cut finer (PvNearHole)
         const float PvOutlineMinW = 8f;  // a hidden body's outline: at least this many pixels across (a far zoom)
         int pvMe = -1;  // your body in pvBodies (-1: not marked)
@@ -104,6 +107,7 @@ namespace Arena
             pvDepth = float.MaxValue;
             pvGlowNow = false;
             pvBad = false;
+            pvBoxesGot = false;
             recording = false;  // (no hit-pause replays: the collected frame isn't drawn through Vtx)
             recVerts.Clear(); recCols.Clear(); recGlowFrom.Clear(); recGlowTo.Clear();
             pvCam = cam;
@@ -149,7 +153,7 @@ namespace Arena
                 return;
             PvReliefEnd();
             pvMode = 0;
-            Circle(at, r * 0.9f, new Rgba(0f, 0f, 0f, 0.32f), 12);  // its shadow
+            PvBodyShadow(at, r);  // (CastShadows.cs)
             pvMode = 1;
             pvAnchor = at;
             pvLift = lift >= 0f ? lift : r + 2f;
@@ -214,9 +218,10 @@ namespace Arena
         }
 
         /// Back to a card PvStand began round `at` (radius r) after drawing something else in between: no second shadow.
+        /// (Your own body with the eye in it began none: still left out.)
         void PvCardAgain(V2 at, float r)
         {
-            if (!pvProject)
+            if (!pvProject || pvMode == 2)
                 return;
             pvMode = 1;
             pvAnchor = at;
@@ -501,7 +506,7 @@ namespace Arena
             pvC.Add(glCur);
             if (pvV.Count % 3 != 0)
                 return;
-            if (pvBad)
+            if (pvBad || pvMode == 2)  // (mode 2: your own body, whole. A quad's corners are worked out before its first triangle, so pvBad alone dropped only that one)
             {
                 pvV.RemoveRange(pvV.Count - 3, 3);
                 pvC.RemoveRange(pvC.Count - 3, 3);
@@ -527,6 +532,27 @@ namespace Arena
         /// read as one block: a side or lit lid edge against another box isn't drawn (`PvOpen`), so no seam shows between them.
         void PvWalls()
         {
+            PvGatherWalls();
+            var d = game.ActiveLayout;
+            if (d != null)
+                foreach (var s in d.Solids)
+                    if (s.Round && !(s.Edge && game.Walled))
+                        PvPillar(s.Pos, s.R);
+            PvFloorStyle();
+            for (int i = 0; i < pvBoxes.Count; i++)
+            {
+                var r = pvBoxes[i];
+                if (!PvOffScreen(r.X0, r.Y0, 0f, r.X1, r.Y1, PvWallH))
+                    PvBox(r);
+            }
+        }
+
+        /// This frame's wall boxes, into pvBoxes (once a frame: the 3D view's wall shadows ask first, CastShadows.cs).
+        void PvGatherWalls()
+        {
+            if (pvBoxesGot)
+                return;
+            pvBoxesGot = true;
             var d = game.ActiveLayout;
             pvBoxes.Clear();
             if (d != null)
@@ -543,17 +569,6 @@ namespace Arena
                 pvBoxes.Add(new PvRect(hi.X, lo.Y, hi.X + T, hi.Y));
             }
             PvOpenKeep();
-            if (d != null)
-                foreach (var s in d.Solids)
-                    if (s.Round && !(s.Edge && game.Walled))
-                        PvPillar(s.Pos, s.R);
-            PvFloorStyle();
-            for (int i = 0; i < pvBoxes.Count; i++)
-            {
-                var r = pvBoxes[i];
-                if (!PvOffScreen(r.X0, r.Y0, 0f, r.X1, r.Y1, PvWallH))
-                    PvBox(r);
-            }
         }
 
         /// Is an arena box (x0..x1, y0..y1, z0..z1) wholly off the screen, so nothing drawn inside it would show? Its eight
@@ -583,6 +598,7 @@ namespace Arena
         }
 
         readonly List<PvRect> pvBoxes = new List<PvRect>(256);  // this frame's wall boxes (x0, y0, x1, y1)
+        bool pvBoxesGot;  // they're gathered (PvGatherWalls)
         readonly List<Vector2> pvOpen = new List<Vector2>(16);
         readonly List<Vector2> pvOpenTmp = new List<Vector2>(16);
         // PvOpen's answers, kept while the wall boxes stay the same (each one tests every box: B x B a frame otherwise).
@@ -671,8 +687,8 @@ namespace Arena
             float len = alongX ? x1 - x0 : y1 - y0;
             int n = Mathf.Max(1, Mathf.CeilToInt(len / PvSeg));
             var lid = PvLidColor();
-            var ink = Ink.ToColor().WithAlpha(1f);
-            const float E = 2.5f;  // the lit edge
+            var ink = Ink.ToColor().WithAlpha(PvLidEdgeA);
+            const float E = PvLidEdgeW;  // the lit edge
             for (int i = 0; i < n; i++)
             {
                 float a = (float)i / n, b = (float)(i + 1) / n;
@@ -718,7 +734,7 @@ namespace Arena
         Color PvLidColor()
         {
             var fill = new Rgba(0.07f, 0.08f, 0.12f, 1f).Mix(WallFill, 0.3f);
-            return new Color(fill.R * 1.15f, fill.G * 1.15f, fill.B * 1.15f, 1f);
+            return new Color(fill.R * PvLidK, fill.G * PvLidK, fill.B * (PvLidK + 0.06f), 1f);
         }
 
         /// A flat rectangle on top of the walls (PvWallH up).
@@ -745,7 +761,7 @@ namespace Arena
             // Its lid (the 3D view): a fan, lit round the rim.
             PvGroupAt((c.X - pvCam.x) * pvFwd.x + (c.Y - pvCam.y) * pvFwd.y);
             var lid = PvLidColor();
-            var ink = Ink.ToColor().WithAlpha(1f);
+            var ink = Ink.ToColor().WithAlpha(PvLidEdgeA);
             Vector3 mid = PvToCam(c.X, c.Y, PvWallH);
             for (int i = 0; i < n; i++)
             {
@@ -771,9 +787,10 @@ namespace Arena
             float shade = 0.7f + 0.3f * Mathf.Abs(outward.X);
             var fill = new Rgba(0.07f, 0.08f, 0.12f, 1f).Mix(WallFill, 0.22f);
             var face = new Color(fill.R * shade, fill.G * shade, fill.B * shade, 1f);
-            var ink = Ink.ToColor().WithAlpha(1f);
-            var core = NeonCore.ToColor().WithAlpha(1f);
-            var seam = Ink.ToColor().WithAlpha(0.22f);
+            // (from the eye the bright lines are what shows where the walls run: those stay)
+            var ink = Ink.ToColor().WithAlpha(pvEye ? 1f : PvFaceEdgeA);
+            var seam = Ink.ToColor().WithAlpha(pvEye ? 0.22f : PvFaceSeamA);
+            float edgeH = pvEye ? 4f : PvFaceEdgeH, footA = pvEye ? 0.7f : PvFaceFootA;
             for (int i = 0; i < n; i++)
             {
                 V2 p = V2.Lerp(a, b, (float)i / n), q = V2.Lerp(a, b, (float)(i + 1) / n), m = (p + q) * 0.5f;
@@ -781,9 +798,10 @@ namespace Arena
                     continue;
                 PvGroupAt((m.X - pvCam.x) * pvFwd.x + (m.Y - pvCam.y) * pvFwd.y);
                 PvWallQuad(p, q, 0f, PvWallH, face);
-                PvWallQuad(p, q, PvWallH - 4f, PvWallH, ink);
-                PvWallQuad(p, q, PvWallH - 2.5f, PvWallH - 1.5f, core);
-                PvWallQuad(p, q, 0f, 2.5f, ink.WithAlpha(0.7f));
+                PvWallQuad(p, q, PvWallH - edgeH, PvWallH, ink);
+                if (pvEye)
+                    PvWallQuad(p, q, PvWallH - 2.5f, PvWallH - 1.5f, NeonCore.ToColor().WithAlpha(1f));
+                PvWallQuad(p, q, 0f, 2.5f, ink.WithAlpha(footA));
                 PvWallQuad(p, p + (q - p).Normalized() * 1.5f, 0f, PvWallH, seam);
                 PvFaceStyle(p, q);
                 PvWallLight(p, q, outward);

@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// Minions as sculpted figures in the 3D view (Docs/Models3D.md step 5; the kit: Sculpt.cs). MsMinion is called from each one's look, in
+    /// Minions as sculpted figures in the camera views (Docs/Models3D.md step 5; the kit: Sculpt.cs). MsMinion is called from each one's look, in
     /// place of its flat body: what the look draws round it (its rings, links, tells) lies on the floor, its bars over it (PvOverMinion).
     /// The parts made for enemies take an Enemy: a stand-in with the minion's id, place and facing (MsStandIn). Here the beasts, the
     /// insects and the winged ones; the golems, bones, robots, spirits and doubles in SculptedSummons.cs, the things in SculptedFamiliars.cs.
@@ -15,7 +15,7 @@ namespace Arena
         /// Whether this kind has a sculpted figure in this view.
         bool PvSculpted(MinionKind k)
         {
-            if (!msOn || !Pv3D)
+            if (!MsFigures)
                 return false;
             return k != MinionKind.None;
         }

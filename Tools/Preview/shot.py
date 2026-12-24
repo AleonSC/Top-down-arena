@@ -1,4 +1,4 @@
-import struct, sys, os
+import re, struct, sys, os
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 base=sys.argv[1]; out=sys.argv[2]
@@ -29,6 +29,8 @@ def font(size,bold,name='-'):
         else:
             fonts[k]=ImageFont.truetype('/usr/share/fonts/truetype/liberation/LiberationSans-%s.ttf'%('Bold' if bold else 'Regular'), max(6,size))
     return fonts[k]
+SYMBOLS='\u2190-\u21ff\u221e\u25a0-\u27bf'
+def symbol(ch): return re.match('['+SYMBOLS+']',ch) is not None
 def floats(s): return [float(x) for x in s.split(',')]
 for line in open(base+'.ui',encoding='utf-8'):
     p=line.rstrip('\n').split('\t')
@@ -117,7 +119,14 @@ for line in open(base+'.ui',encoding='utf-8'):
         hx=align%3; vy=min(align//3,2)  # (TextAnchor: Upper/Middle/Lower x Left/Center/Right)
         tx = x+2 if hx==0 else (x+(w-tw)/2 if hx==1 else x+w-tw-2)
         ty = y+2 if vy==0 else (y+(h-th)/2-bb[1] if vy==1 else y+h-th-bb[1]-2)
-        ld.multiline_text((tx,ty),text,font=f,fill=c8(*col),align=["left","center","right"][hx],spacing=0)
+        if p[8]!='-' and '\n' not in text and any(symbol(ch) for ch in text):  # (the game's fonts lack them: Unity takes them from another font)
+            sf=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',max(6,int(size*0.8)))
+            for run in re.findall('[%s]+|[^%s]+'%(SYMBOLS,SYMBOLS),text):
+                rf=sf if symbol(run[0]) else f
+                ld.text((tx,ty if rf is f else ty+(bb[1]+bb[3])/2-size*0.47),run,font=rf,fill=c8(*col))
+                tx+=ld.textlength(run,font=rf)
+        else:
+            ld.multiline_text((tx,ty),text,font=f,fill=c8(*col),align=["left","center","right"][hx],spacing=0)
     # clip (an empty clip area shows nothing; newer Pillow rejects drawing it)
     if cw<1 or ch<1: continue
     m=Image.new('L',(W,H),0); ImageDraw.Draw(m).rectangle([cx,cy,cx+cw-1,cy+ch-1],fill=255)

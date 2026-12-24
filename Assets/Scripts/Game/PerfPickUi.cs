@@ -108,7 +108,7 @@ namespace Arena
             // The keys.
             bool ready = perfPickA >= 0 && perfPickB >= 0 && perfPickA != perfPickB && perfPickA < perfCaps.Count && perfPickB < perfCaps.Count;
             float ky = box.yMax - 60f;
-            if (DkKey(new Rect(box.x + 24f, ky, 200f, 40f), "COMPARE A → B", false, calm, size: 15, rawSize: true, locked: !ready, accent: CrtStyle.Gold) && ready)
+            if (DkKey(new Rect(box.x + 24f, ky, 200f, 40f), "COMPARE A » B", false, calm, size: 15, rawSize: true, locked: !ready, accent: CrtStyle.Gold) && ready)
             {
                 PerfCompare(perfCaps[perfPickA].Path, perfCaps[perfPickB].Path);
                 CloseScreen(PerfPickScreen);

@@ -156,6 +156,13 @@ namespace Arena
             return w;
         }
 
+        /// The corner text's labels: brighter than CrtStyle.Dim, which is for screens with a dark glass of their own.
+        static Color MiniDim => Color.Lerp(CrtStyle.Dim, CrtStyle.Ink, 0.5f);
+
+        /// The dark behind the corner HUD's text, `pad` past it: over a lit floor, walls and crates it stays readable (6:1 and up).
+        static void MiniBack(Rect r, float a, float pad = 10f) =>
+            Ui.Fill(new Rect(r.x - pad, r.y - pad, r.width + 2f * pad, r.height + 2f * pad), CrtStyle.Bg.WithAlpha(0.74f * a));
+
         /// The glass behind a small plate: the screen colour, a thin phosphor rim and the bezel round it, scanlines over it all
         /// (call MiniScan after the content).
         static void MiniPlate(Rect r, Color ink, float a)
@@ -205,13 +212,14 @@ namespace Arena
 
         void MiniCorners(Player me, float a)
         {
-            Color ink = CrtStyle.Ink, dim = CrtStyle.Dim, red = CrtStyle.Danger;
+            Color ink = CrtStyle.Ink, dim = MiniDim, red = CrtStyle.Danger;
             float frac = Mathf.Clamp01(me.Hp / Mathf.Max(1f, me.MaxHp));
             bool low = !me.Downed && frac < MiniLow;
 
             // Health (or the revive)
             var hr = TRect("hud.health", new Rect(40f, H - 110f, 230f, 76f), true);  // (UI Editor: "hud.*")
             Color hc = me.Downed || low ? red : ink;
+            MiniBack(hr, a);
             MiniBrackets(hr, hc, a);
             if (me.Downed)
             {
@@ -275,6 +283,7 @@ namespace Arena
                 bool plow = !p.Downed && pf < MiniLow;
                 Color pc = p.Downed || plow ? red : ink;
                 var row = HudRow(mk, true, hr.x, ty, hr.width, 22f);  // (UI Editor: each teammate's row drags on its own)
+                MiniBack(new Rect(row.x, row.y, row.width, 21f), a, 3f);
                 MiniText(new Rect(row.x, row.y, 110f, 16f), p.Name.ToUpperInvariant(), 16, dim, a);
                 MiniText(new Rect(row.x + 110f, row.y, row.width - 110f, 16f),
                     p.Downed ? "DOWNED " + Mathf.RoundToInt(p.Revive * 100f) + "%" : Mathf.CeilToInt(p.Hp) + (p.OverHp > 0f ? "+" + Mathf.CeilToInt(p.OverHp) : "") + " / " + Mathf.CeilToInt(p.MaxHp), 16, pc, a, TextAnchor.MiddleRight);
@@ -301,6 +310,8 @@ namespace Arena
                 total += Mathf.Max(0, shown - 1) * gap;
                 var kb = TRect("hud.keys", new Rect(W / 2f - 200f, H - 106f, 400f, 84f), true);  // (the keys centred in it)
                 float x = kb.center.x - total / 2f, y = kb.y + 2f;
+                if (shown > 0)
+                    MiniBack(new Rect(x, y, total, 82f), a);
                 for (int i = 0; i < Upgrades.SlotCount; i++)
                 {
                     if (!MiniSlot(me, i, out bool ready, out float f))
@@ -326,6 +337,7 @@ namespace Arena
 
             // The wave and the enemies left
             var wr = TRect("hud.wave", new Rect(W - 240f, H - 110f, 200f, 76f), true);  // bottom right, level with the health: the minimap keeps the top right
+            MiniBack(wr, a);
             MiniBrackets(wr, ink, a);
             MiniText(new Rect(wr.x, wr.y, wr.width, 16f), MiniWave(), 16, dim, a, TextAnchor.MiddleRight);
             var myDrill = game.MyDrill;  // a drill counts its beacons instead (DrillGame.cs)
@@ -347,6 +359,7 @@ namespace Arena
             {
                 int max = game.LivesMax, left = game.LivesLeft, n = Mathf.Min(max, 5);
                 var lr = HudRow(1, false, wr.x, ry, wr.width, 16f);
+                MiniBack(lr, a, 3f);
                 MiniText(lr, "LIVES", 16, dim, a);
                 var heart = PixelArt.Get("mod_secondwind");
                 for (int i = 0; i < n; i++)
@@ -394,7 +407,8 @@ namespace Arena
 
         void MiniRow(Rect col, float y, string label, string value, Color c, float a, float frac)
         {
-            MiniText(new Rect(col.x, y, 110f, 16f), label, 16, CrtStyle.Dim, a);
+            MiniBack(new Rect(col.x, y, col.width, frac >= 0f ? 21f : 16f), a, 3f);
+            MiniText(new Rect(col.x, y, 110f, 16f), label, 16, MiniDim, a);
             MiniText(new Rect(col.x + 60f, y, col.width - 60f, 16f), value, 16, c, a, TextAnchor.MiddleRight);
             if (frac >= 0f)
                 MiniCells(new Rect(col.x, y + 17f, col.width, 4f), frac, 20, c, a);
@@ -415,7 +429,7 @@ namespace Arena
 
         void MiniTag(Player me, float a)
         {
-            Color ink = CrtStyle.Ink, dim = CrtStyle.Dim, red = CrtStyle.Danger;
+            Color ink = CrtStyle.Ink, dim = MiniDim, red = CrtStyle.Danger;
             V2 at = ToUi(me.Disp);
             float frac = Mathf.Clamp01(me.Hp / Mathf.Max(1f, me.MaxHp));
             bool low = frac < MiniLow;
@@ -489,10 +503,11 @@ namespace Arena
         /// The wave line, top centre: WAVE 06/50  23 LEFT
         void MiniWaveLine(float a)
         {
-            Color ink = CrtStyle.Ink, dim = CrtStyle.Dim;
+            Color ink = CrtStyle.Ink, dim = MiniDim;
             string wave = MiniWave(), left = NumText.Of(game.Remaining);
             float w1 = CrtUi.TitleWidth(wave, 20), w2 = CrtUi.TitleWidth(left, 30), w3 = CrtUi.TitleWidth("LEFT", 20);
             float total = w1 + 14f + w2 + 6f + w3, x0 = W / 2f - total / 2f, y0 = 30f;
+            MiniBack(new Rect(x0, y0, total, 30f), a);
             MiniBrackets(new Rect(x0, y0, total, 30f), ink, a);
             MiniText(new Rect(x0, y0 + 6f, w1 + 4f, 22f), wave, 20, dim, a);
             MiniText(new Rect(x0 + w1 + 14f, y0, w2 + 4f, 32f), left, 30, ink, a);

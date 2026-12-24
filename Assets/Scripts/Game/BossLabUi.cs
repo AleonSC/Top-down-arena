@@ -380,14 +380,12 @@ namespace Arena
         {
             if (!lab.Active)
                 return;
-            Ui.MenuFont = true;
             DrawLabLabels();
             DrawLabBar();
             if (labGraphs)
                 DrawLabGraphs(LabGraphRect);
             if (lab.Outcome != LabOutcome.Running && !LabBatchOn && !labCardHidden)
                 DrawLabEndCard();
-            Ui.MenuFont = false;
         }
 
         void DrawLabBar()

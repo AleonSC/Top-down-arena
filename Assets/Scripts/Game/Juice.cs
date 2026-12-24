@@ -42,6 +42,7 @@ namespace Arena
             fxOn = PlayerPrefs.GetInt("fx_on", 1) == 1;
             fxShake = Mathf.Clamp(PlayerPrefs.GetInt("fx_shake", 1), 0, 2);
             fxGlow = Mathf.Clamp(PlayerPrefs.GetInt("fx_glow", 1), 0, GlowNames.Length - 1);
+            bloomOn = PlayerPrefs.GetInt("bloom_on", 1) == 1;  // BloomLook.cs
             fxNumbers = PlayerPrefs.GetInt("fx_numbers", 1) == 1;
             fxReduced = PlayerPrefs.GetInt("fx_reduced", 0) == 1;
             fxCallouts = PlayerPrefs.GetInt("fx_callouts", 1) == 1;  // AbilityLooks.cs
@@ -66,6 +67,7 @@ namespace Arena
             PlayerPrefs.SetInt("fx_on", fxOn ? 1 : 0);
             PlayerPrefs.SetInt("fx_shake", fxShake);
             PlayerPrefs.SetInt("fx_glow", fxGlow);
+            PlayerPrefs.SetInt("bloom_on", bloomOn ? 1 : 0);
             PlayerPrefs.SetInt("fx_numbers", fxNumbers ? 1 : 0);
             PlayerPrefs.SetInt("fx_reduced", fxReduced ? 1 : 0);
             PlayerPrefs.SetInt("fx_callouts", fxCallouts ? 1 : 0);
@@ -1295,6 +1297,7 @@ namespace Arena
         void DrawGlowPass()
         {
             DrawLightHaze();  // the dynamic lights' haze over the bodies (LightingLook.cs)
+            CountShotGlows();  // (GlowBudget.cs)
             foreach (var b in game.Bullets.Values)
                 ShotGlow(b);  // ShotLooks.cs
             DrawFumaGlow();  // the Fuma Shuriken's trails and halos (FumaLook.cs)

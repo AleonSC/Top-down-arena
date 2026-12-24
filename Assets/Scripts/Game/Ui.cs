@@ -17,19 +17,18 @@ namespace Arena
         static Texture2D dotFill, dotRing;       // true circles (Dot): the 9-sliced capsule collapses when it's small
         public const float GlowSpread = 34f;
 
-        // --- Menu fonts (Assets/Resources/Fonts, the fonts of the CRT mockups) ------------------------------------------
-        // Rajdhani for the text of the menus, VT323 for the big screen titles, Permanent Marker for the names on the profile disks. The HUD keeps Unity's default font: the game
-        // turns MenuFont on for the menu screens and the pause menu only (ArenaApp.OnGUI). Missing files: the default font.
+        // --- Fonts (Assets/Resources/Fonts, the fonts of the CRT mockups) -----------------------------------------------
+        // Rajdhani for all text, in the menus and in a run (a little bigger, it runs small), VT323 for the big screen titles and the
+        // HUD's readouts, Permanent Marker for the names on the profile disks. Missing files: Unity's default font.
+        // (None of them has arrows such as →: write ».)
 
-        /// True while a menu is drawn: Label, TextWidth and TextHeight use Rajdhani (a little bigger, it runs small).
-        public static bool MenuFont;
         /// True for a moment while a big screen title is drawn (CrtUi.Title): VT323, at the size asked for.
         public static bool CrtFont;
         /// True for a moment while handwriting is drawn (the names on the profile disks): Permanent Marker, at the size asked for.
         public static bool HandFont;
-        const float MenuFontScale = 1.08f;
+        const float TextScale = 1.08f;
         /// Which font text measures in right now (for caches of measured text, such as LobbyKit.Truncate).
-        public static int FontKey => (HandFont ? 4 : 0) | (CrtFont ? 2 : 0) | (MenuFont ? 1 : 0);
+        public static int FontKey => (HandFont ? 4 : 0) | (CrtFont ? 2 : 0);
         static Font fontMedium, fontBold, fontCrt, fontHand;
         static bool fontsLoaded;
 
@@ -60,10 +59,10 @@ namespace Arena
                 st.fontSize = size;
                 st.fontStyle = FontStyle.Normal;
             }
-            else if (MenuFont && fontMedium != null)
+            else if (fontMedium != null)
             {
                 st.font = bold && fontBold != null ? fontBold : fontMedium;
-                st.fontSize = Mathf.RoundToInt(size * MenuFontScale);
+                st.fontSize = Mathf.RoundToInt(size * TextScale);
                 st.fontStyle = FontStyle.Normal;
             }
             else

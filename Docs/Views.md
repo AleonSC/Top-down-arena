@@ -115,6 +115,11 @@ Assets/Resources/Views/<View>/   any textures/materials a view needs (none yet)
    any other shape is a solid as thick as it is wide, at chest height over its shadow; lobbed shots really climb their arc.
    Your item out of a chest is an upright slab turning on its axis.
    **Detailed models (Dec 23)**: sculpted figures with a neon edge in place of the raised drawings, enemies first (Docs/Models3D.md).
+   **Visual audit (Dec 24)**, the owner's pick of all 11 fixes: the walls gave 62% of the picture's light, so lids, edges and seams are
+   quieter (`PvLidK`, `PvFaceEdgeA`; first person keeps its bright lines) and the figures brighter (`MsLight`), a hidden enemy's ghost keeps
+   its own colours; the floor is still tiles instead of near black, with cast shadows from walls and bodies, and the grid runs
+   on past the arena's edge (`ThreeDFloor.cs`, `CastShadows.cs`). Enemies, minions, props and fixtures stand as sculpted figures
+   in first person too (`MsFigures`); players and deployables there keep theirs.
 6. **First person as a mechanic**: the owner picks abilities or ults that call `RequestView(FirstPerson, s)`, with a
    short camera swoop in and out.
 

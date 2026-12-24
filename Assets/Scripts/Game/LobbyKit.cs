@@ -192,7 +192,7 @@ namespace Arena
                 var cr = new Rect(x + left, y + 9f, w - left, 24f);
                 string cap = caption.ToUpperInvariant();
                 int s = FitSize(cap, 10, 9, cr.width);
-                var dimCap = new Color(CrtStyle.Head.r * 0.55f, CrtStyle.Head.g * 0.55f, CrtStyle.Head.b * 0.6f, 0.65f);  // very dim, like the mockup's captions
+                var dimCap = Color.Lerp(CrtStyle.Head, Color.white, 0.3f);  // paler than the title, as easy to read (5:1; the mockup's dim ones were 1.4:1)
                 if (Ui.TextWidth(cap, s, true) > cr.width)
                 {
                     // Too long for one line: two small lines, cut at a word with "…" if even that is too much.
@@ -383,7 +383,7 @@ namespace Arena
         /// One letter's advance at this size, measured between two bars so the label style's padding cancels out.
         static float Adv(char ch, int size, bool bold)
         {
-            long key = ((long)ch << 32) | ((long)size << 2) | (bold ? 2L : 0L) | (Ui.MenuFont ? 1L : 0L);  // (no string: this runs per letter, per event)
+            long key = ((long)ch << 32) | ((long)size << 2) | (bold ? 2L : 0L);  // (no string: this runs per letter, per event)
             float v;
             if (advCache.TryGetValue(key, out v))
                 return v;
