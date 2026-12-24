@@ -29,5 +29,6 @@ Tools/SoundCheck/*.exe
 # Python bytecode (Tools/Preview/raster.py)
 __pycache__/
 Tools/EnemyForge/out/
+Tools/Blender/WardenLineup/out/
 Tools/EnemyForge/Enemy Forge/
 .claude/worktrees/
