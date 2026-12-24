@@ -140,6 +140,17 @@ namespace Arena
             V2 dir = V2.FromAngle(ang);
             float len = 34f * (1f - 0.45f * pose.Lift), ws = 1f + 0.35f * pose.Lift;
             V2 hand = o + V2.FromAngle(body + 0.5f) * 5f + dir * (12f - 4f * pose.Lift);
+            if (WpPose(o, 1f, "FemurClub", p))  // (the 3D view: Views/Models/WeaponBlender.cs)
+            {
+                V2 rest = o + V2.FromAngle(body - 0.75f) * 10f, onHaft = hand + dir * 7f * ws;
+                wpZ += 16f * pose.Lift;
+                WpAdd("FemurClub", hand, dir, ws, len / (34f * ws));
+                wpHot = OssuSoul.WithAlpha(step == 3 ? 1f : 0.5f);
+                WpAdd("FemurRunes", hand, dir, ws, len / (34f * ws));
+                WpArms(hand, rest + (onHaft - rest) * Mathf.Clamp01(pose.Two), dir);
+                WpDone();
+                return;
+            }
             // the club's shadow, far below it when raised
             V2 sh = new V2(3f + pose.Lift * 12f, 5f + pose.Lift * 18f);
             Line(hand + sh - dir * 5f, hand + sh + dir * len, 6f, new Rgba(0f, 0f, 0f, 0.22f - 0.08f * pose.Lift));

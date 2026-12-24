@@ -1,0 +1,174 @@
+using UnityEngine;
+
+namespace Arena
+{
+    /// The Soldier's and the Engineer's guns made in Blender (Tools/Blender/weapon_soldier.py, weapon_engineer.py), in the frame their solid ones
+    /// have (S3Frame: Soldier3D.cs), inside the body's own batch: the same poses, the pump, the drum, the coils and the spinning barrels on their
+    /// own. WeaponBlender.cs has the rest of the weapons.
+    public partial class ArenaApp
+    {
+        /// A gun's part at (x, y, z) from the hand in its frame; `roll`: turned about its bore; `pitch`: its muzzle up.
+        void GnPut(string part, float x = 0f, float y = 0f, float z = 0f, float roll = 0f, float sx = 1f, float pitch = 0f, bool mirror = false)
+        {
+            var g = WpFind(part, Kit.Soldier);
+            if (g == null)
+                return;
+            const float k = M3Scale / MsHeroU;
+            float unit = mU;
+            mU = unit / M3Scale * MsHeroU;
+            WpDraw(new WpItem { G = g, Sx = sx, Roll = roll, Tint = wpTint, Hot = wpHot, Mirror = mirror }, G(x, y, z) * k, gF + V3(0f, 0f, pitch), k);
+            mU = unit;
+        }
+
+        /// The Soldier's gun `id` from Blender; false: as before. `glow` asks for a glowing sprite, as S3Gun's does.
+        bool GnSoldier(Player p, WeaponId id, Vector3 rh, Vector3 lh, Vector3 gunR, Vector3 gunL, float yawR, float yawL, float t, float pump, float heat, int lit, float spin, ref float glow, ref Vector3 glowAt, ref Rgba glowCol)
+        {
+            if (!HeroBlender || WpFind("Scattergun", Kit.Soldier) == null)
+                return false;
+            WpPlain();
+            S3Frame(rh, yawR);
+            switch (id)
+            {
+                case WeaponId.TwinRifle: case WeaponId.TwinRifleAuto:
+                    S3Frame(gunR, yawR); GnPut("TwinRifle");
+                    S3Frame(gunL, yawL); GnPut("TwinRifle");
+                    break;
+                case WeaponId.TwinPistols:
+                    GnPut("Pistol");
+                    S3Frame(lh, yawL); GnPut("Pistol");
+                    break;
+                case WeaponId.MendersBow:
+                    S3Frame(lh, 0f);
+                    GnBow(rh, ref glow, ref glowAt);
+                    glowCol = Hx(0x9dffcf);
+                    break;
+                case WeaponId.Scattergun:
+                    GnPut("Scattergun"); GnPut("ScattergunPump", 13.5f - pump);
+                    break;
+                case WeaponId.FlakCannon:
+                    GnPut("FlakCannon");
+                    wpHot = Hx(0xff9d3a).Mix(new Rgba(1f, 0.95f, 0.75f), heat * 0.7f).WithAlpha(0.25f + 0.75f * heat);
+                    wpTint = Rgba.White.Mix(new Rgba(0.45f, 0.35f, 0.3f), 1f - Mathf.Clamp01(heat * 2f));
+                    GnPut("FlakBand", 9.4f); GnPut("FlakBand", 16.4f);
+                    if (heat > 0.1f) { glow = 0.6f + heat; glowAt = G(26.5f, 0f, 2.4f); glowCol = new Rgba(1f, 0.48f, 0.24f); }
+                    break;
+                case WeaponId.RiotRepeater:
+                    GnPut("RiotRepeater");
+                    if (lit >= 0) GnPut("RiotRib", 5.4f + 2.4f * lit);
+                    break;
+                case WeaponId.GrenadeLauncher:
+                    GnPut("GrenadeLauncher"); GnPut("GrenadeDrum", 7.5f, 0f, 2f, spin + t * 0.4f);
+                    break;
+                case WeaponId.RepulsionCannon:
+                {
+                    float pulse = 0.5f + 0.5f * Mathf.Sin(t * 6f);
+                    GnPut("RepulsionCannon");
+                    wpHot = Hx(0x9dffcf).Mix(MWhite, 0.4f * pulse).WithAlpha(1f);
+                    GnPut("RepulsionGlow");
+                    glow = 0.8f + 0.3f * pulse; glowAt = G(15f, 0f, 2.2f); glowCol = Hx(0x9dffcf);
+                    break;
+                }
+                case WeaponId.Revolver:
+                    GnPut("Revolver"); GnPut("RevolverCylinder", 4.3f, 0f, 1.6f, spin);
+                    break;
+                case WeaponId.Railgun:
+                {
+                    float ch = Mathf.Clamp01(mCharge);
+                    var coil = Hx(0x52c9ff);
+                    GnPut("Railgun");
+                    wpHot = Hx(0xbff3ff).Mix(MWhite, ch).WithAlpha(1f);
+                    GnPut("RailgunCore");
+                    for (int i = 0; i < 3; i++)
+                    {
+                        float on = Mathf.Clamp01(ch * 3f - i);
+                        wpHot = new Rgba(0f, 0f, 0f).Mix(coil.Mix(MWhite, on * 0.7f), 0.45f + 0.55f * on);
+                        GnPut("RailgunCoil", 10.4f + i * 7f);
+                    }
+                    glow = 0.5f + ch; glowAt = G(33f, 0f, 2.4f); glowCol = coil;
+                    break;
+                }
+                case WeaponId.BurstSmg:
+                    GnPut("BurstSmg"); GnPut("SmgBarrels", 14.8f, 0f, 2.2f, mSpinPhase + t * 0.5f);
+                    break;
+                case WeaponId.DoubleBarrel:
+                    GnPut("DoubleBarrel");
+                    break;
+                default:
+                    return false;
+            }
+            WpPlain();
+            return true;
+        }
+
+        /// A Twin Rifle's mechanical arm, from the shoulder pad to its mount: two segments, a joint at each end (S3MechArm).
+        bool GnMechArm(Vector3 pad, Vector3 mount, float side, float fold)
+        {
+            if (!HeroBlender || WpFind("MechArm", Kit.Soldier) == null)
+                return false;
+            WpPlain();
+            Vector3 elbow = Vector3.Lerp(pad, mount, 0.4f) + new Vector3(-1.5f - fold, side * (4.5f + fold * 0.8f), 7f), on = mount + new Vector3(0f, 0f, 1.5f);
+            GnLimb(pad, elbow); GnLimb(elbow, on);
+            S3Frame(pad, 0f); GnPut("MechJoint", 0f, 0f, 0f, 0f, 1f, 0f);
+            S3Frame(elbow, Mathf.Atan2(on.y - pad.y, on.x - pad.x)); GnPut("MechJoint");
+            S3Frame(mount, 0f); GnPut("MechMount");
+            return true;
+        }
+
+        void GnLimb(Vector3 a, Vector3 b)
+        {
+            Vector3 d = b - a;
+            float flat = Mathf.Max(0.01f, Mathf.Sqrt(d.x * d.x + d.y * d.y));
+            S3Frame(a, Mathf.Atan2(d.y, d.x));
+            GnPut("MechArm", 0f, 0f, 0f, 0f, d.magnitude / 10f, d.z / flat);
+        }
+
+        /// The Mender's Bow upright in the left hand (its frame), its limbs drawn back by the string, which the right hand has at `rh`.
+        void GnBow(Vector3 rh, ref float glow, ref Vector3 glowAt)
+        {
+            const float k = M3Scale / MsHeroU;
+            Vector3 hand = gO;
+            float draw = Mathf.Clamp01(((rh - hand).magnitude - 4f) / 12f);
+            float unit = mU;
+            mU = unit / M3Scale * MsHeroU;
+            GnBowPart("BowGrip", hand * k, Vector3.right, Vector3.forward, k, 1f);
+            wpWave = draw;
+            for (int s = -1; s <= 1; s += 2)
+            {
+                bmWarp = gnBend ?? (gnBend = GnBend);
+                GnBowPart("BowLimb", hand * k, Vector3.right, V3(0f, 0f, s), k, 1f);
+                Vector3 tip = (hand + V3(-5.3f - 3.4f * draw, 0f, s * (19f - 1.8f * draw))) * k, d = rh * k - tip;
+                GnBowPart("BowString", tip, d.normalized, Vector3.right, k, d.magnitude / (10f * k));
+            }
+            if (draw > 0.2f)  // an arrow on the string
+            {
+                Vector3 tip = hand + V3(4f, 0f, 0f), d = tip - rh;
+                GnBowPart("BowArrow", tip * k, d.normalized, Vector3.forward, k, Mathf.Clamp(d.magnitude / 19f, 0.6f, 1.3f));
+                glow = 0.7f; glowAt = tip;
+            }
+            mU = unit;
+        }
+
+        void GnBowPart(string part, Vector3 at, Vector3 x, Vector3 z, float scale, float sx)
+        {
+            var g = WpFind(part, Kit.Soldier);
+            if (g == null)
+                return;
+            var warp = bmWarp;
+            BmPlace(at, x, z);
+            bmWarp = warp;
+            bmScale = scale;
+            bmTint = Rgba.White; bmHot = default(Rgba);
+            BmDraw(g.M.Part(part, BmLevel), sx, 0f);
+            bmWarp = null;
+        }
+
+        System.Func<Vector3, float, Vector3> gnBend;
+        /// A limb bent back the more the nearer its tip.
+        Vector3 GnBend(Vector3 v, float w)
+        {
+            v.x -= wpWave * 3.4f * w * w;
+            v.z -= wpWave * 1.8f * w * w;
+            return v;
+        }
+    }
+}

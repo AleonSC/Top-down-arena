@@ -41,6 +41,8 @@ namespace Arena
         /// The whole figure in model units (its hands `rh`, `lh` in them too, if it has its own arms). `tool`: its own weapon is held some other way.
         void MsHero(Player p, int role, Vector3 rh, Vector3 lh, bool arms, bool pads, float t)
         {
+            if (BmHero(p, role, rh, lh, arms, pads, t))  // (made in Blender: HeroBlender.cs)
+                return;
             var kit = p.Kit;
             ModelPal K = ModelPals[(int)kit];
             Rgba RC = p.Def.Color, metal = K.Base.Mix(MsSteel, 0.35f);
@@ -624,38 +626,48 @@ namespace Arena
                             MsSpike(V3(0f, s * 6f, 4f), V3(-4f, s * 8f, 11f), 1.6f, role == 1 ? MBone : Hx(0xe0203a), 6);
                     }
                     m3Bias = 0f;
-                    MsWhole();
-                    float miss = p.MaxHp > 0f ? MathX.Clamp01(1f - p.Hp / p.MaxHp) : 0f;
-                    for (int k = 0; k < 3; k++)                                                                                 // motes, runes or drops of blood circling
-                    {
-                        float a = t * (leaf ? 2f : arc ? 1.4f : 1.6f) + MathX.Tau * k / 3f - Mathf.Atan2(mDir.Y, mDir.X);
-                        Vector3 m = MsRound(a, 21f, 26f + b + 3f * Mathf.Sin(t * 2f + k * 2f));
-                        if (leaf)
-                        {
-                            MsGlow(m.x, m.y, m.z, 1.4f, 1.4f, 1.4f, Rgba.White.Mix(trim, 0.4f)); MsGlow(m.x, m.y, m.z, 2.8f, 2.8f, 2.8f, trim.WithAlpha(0.35f));
-                        }
-                        else if (arc)
-                        {
-                            float sp = t * 2f + k;
-                            Vector3 x = V3(Mathf.Cos(sp), Mathf.Sin(sp), 0f), y = V3(0f, 0f, 1f);
-                            for (int q = 0; q < 4; q++)
-                                MsVein(m + (x * Mathf.Cos(q * 1.571f) + y * Mathf.Sin(q * 1.571f)) * 2.6f, m + (x * Mathf.Cos(q * 1.571f + 1.571f) + y * Mathf.Sin(q * 1.571f + 1.571f)) * 2.6f, 0.5f, MGold);
-                            MsGlow(m.x, m.y, m.z, 0.9f, 0.9f, 0.9f, ArcanistLookViolet);
-                        }
-                        else
-                        {
-                            Rgba drop = BloodRed.Mix(Rgba.White, 0.3f * miss);
-                            MsBlob(m.x, m.y, m.z, 1.7f, 1.7f, 1.9f, drop); MsSpike(m + V3(0f, 0f, 0.8f), m + V3(0f, 0f, 5f), 1.4f, drop, 7);
-                        }
-                    }
                     break;
                 }
             }
+            MsHeroAura(p, kit, role, b, t);
+        }
+
+        /// What floats round it: motes, runes or drops of blood circling, and a healer's halo.
+        void MsHeroAura(Player p, Kit kit, int role, float b, float t)
+        {
             MsWhole();
+            if (kit == Kit.Summoner || kit == Kit.Arcanist || kit == Kit.Hemomancer)
+            {
+                bool leaf = kit == Kit.Summoner, arc = kit == Kit.Arcanist;
+                Rgba trim = leaf ? Hx(0x8fdc98) : arc ? MGold : Hx(0xe0203a);
+                float miss = p.MaxHp > 0f ? MathX.Clamp01(1f - p.Hp / p.MaxHp) : 0f;
+                for (int k = 0; k < 3; k++)                                                                                 // motes, runes or drops of blood circling
+                {
+                    float a = t * (leaf ? 2f : arc ? 1.4f : 1.6f) + MathX.Tau * k / 3f - Mathf.Atan2(mDir.Y, mDir.X);
+                    Vector3 m = MsRound(a, 21f, 26f + b + 3f * Mathf.Sin(t * 2f + k * 2f));
+                    if (leaf)
+                    {
+                        MsGlow(m.x, m.y, m.z, 1.4f, 1.4f, 1.4f, Rgba.White.Mix(trim, 0.4f)); MsGlow(m.x, m.y, m.z, 2.8f, 2.8f, 2.8f, trim.WithAlpha(0.35f));
+                    }
+                    else if (arc)
+                    {
+                        float sp = t * 2f + k;
+                        Vector3 x = V3(Mathf.Cos(sp), Mathf.Sin(sp), 0f), y = V3(0f, 0f, 1f);
+                        for (int q = 0; q < 4; q++)
+                            MsVein(m + (x * Mathf.Cos(q * 1.571f) + y * Mathf.Sin(q * 1.571f)) * 2.6f, m + (x * Mathf.Cos(q * 1.571f + 1.571f) + y * Mathf.Sin(q * 1.571f + 1.571f)) * 2.6f, 0.5f, MGold);
+                        MsGlow(m.x, m.y, m.z, 0.9f, 0.9f, 0.9f, ArcanistLookViolet);
+                    }
+                    else
+                    {
+                        Rgba drop = BloodRed.Mix(Rgba.White, 0.3f * miss);
+                        MsBlob(m.x, m.y, m.z, 1.7f, 1.7f, 1.9f, drop); MsSpike(m + V3(0f, 0f, 0.8f), m + V3(0f, 0f, 5f), 1.4f, drop, 7);
+                    }
+                }
+            }
             if (role == 1)                                                                                                    // the healer's halo
             {
                 m3Bias = 3f;
-                float hz = (kit == Kit.Elementalist ? 62f : kit == Kit.Knight ? 55f : 53.5f) + b + Mathf.Sin(t * 2f) * 0.6f;
+                float hz = (kit == Kit.Elementalist ? 62f : kit == Kit.Arcanist && HeroBlender ? 58.5f : kit == Kit.Knight ? 55f : 53.5f) + b + Mathf.Sin(t * 2f) * 0.6f;
                 for (int q = 0; q < 2; q++)
                     MsBand(V3(-1f, 0f, hz), Vector3.right, Vector3.up, 6f, 7.7f, new Rgba(0.45f, 1f, 0.62f), q * MathX.Pi, MathX.Pi);
                 m3Bias = 0f;

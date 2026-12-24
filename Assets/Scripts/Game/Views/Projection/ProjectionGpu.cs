@@ -44,7 +44,9 @@ namespace Arena
                 WorldX = Shader.PropertyToID("_PvWorldX"), WorldY = Shader.PropertyToID("_PvWorldY"), WorldZ = Shader.PropertyToID("_PvWorldZ");
         }
 
-        struct PvFig { public MsKept Kept; public Vector3 At; public int Head; }  // At: its feet, in the camera's space; Head: where its pose starts in the frame's (GpuModels.cs)
+        struct PvFig { public MsKept Kept; public Vector3 At; public int Head, Join; }  // At: its feet, in the camera's space; Head: where its pose starts in the frame's (GpuModels.cs)
+        int pvJoin;  // the next figure's PvFig.Join: figures with the same one (a player's body and weapon) share a slice of the depth; 0: its own
+        readonly Dictionary<int, int> pvJoined = new Dictionary<int, int>();  // this frame's: Join, its slice
         /// Triangles drawn in one go: a figure and its look, or a stretch of pvIx. Tint: a hidden enemy's, over the wall.
         struct PvPart { public int Fig, From, Count, Slice; public Vector4 Look; public Color Tint; public bool See; }  // Slice: a posed figure's in the depth buffer; See: only its see-through parts (the rest: pvSolids)
 
@@ -102,7 +104,8 @@ namespace Arena
         void PvFigureRun(MsKept k, Vector3 at, bool prop, int head)
         {
             k.Queued = true;
-            pvFigs.Add(new PvFig { Kept = k, At = at, Head = head });
+            pvFigs.Add(new PvFig { Kept = k, At = at, Head = head, Join = pvJoin });
+            pvJoin = 0;
             pvRuns.Add(new PvRun { Group = pvGroup, Seq = pvRuns.Count, From = -1, To = -1, Fig = pvFigs.Count, Glow = pvGlowNow, Depth = pvDepth, Clear = pvClear,
                 Card = pvMode == 1 || pvMode == 4, Wall = pvWallNow, Prop = prop, Model = pvModelNow });
         }
@@ -121,6 +124,7 @@ namespace Arena
                 pvIxN = 0;
                 pvParts.Clear(); pvSolids.Clear();
                 // the depth buffer in slices from the far end: one for each posed figure (and its ghost), and what's drawn between two of them lies between their slices
+                pvJoined.Clear();
                 int slice = 0;
                 float slices = 2f * pvFigs.Count + 2f;
                 foreach (var run in pvRuns)
@@ -136,7 +140,11 @@ namespace Arena
                             pvParts.Add(part);
                         else
                         {
-                            part.Slice = ++slice;
+                            int join = pvFigs[run.Fig - 1].Join;
+                            if (join == 0)
+                                part.Slice = ++slice;
+                            else if (!pvJoined.TryGetValue(join, out part.Slice))
+                                pvJoined[join] = part.Slice = ++slice;
                             GmSort(part);
                         }
                         continue;

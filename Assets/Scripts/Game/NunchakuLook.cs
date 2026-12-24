@@ -151,6 +151,20 @@ namespace Arena
             V2 hR, aR, bR, cR, hL, aL, bL, cL;
             NunPoints(o, aim, m.R, lag.R, out hR, out aR, out bR, out cR);
             NunPoints(o, aim, m.L, lag.L, out hL, out aL, out bL, out cL);
+            if (WpPose(o, alpha, "NunStick"))  // (the 3D view: Views/Models/WeaponBlender.cs)
+            {
+                for (int k = 0; k < 2; k++)
+                {
+                    V2 h = k == 0 ? hR : hL, a = k == 0 ? aR : aL, b = k == 0 ? bR : bL, c = k == 0 ? cR : cL;
+                    V2 rod = (a - h).IsZero ? V2.FromAngle(aim) : (a - h).Normalized(), free = (c - b).IsZero ? rod : (c - b).Normalized();
+                    WpAdd("NunStick", a, rod * -1f);
+                    WpChain(a, b, 0f, 3.6f, 0.52f);
+                    WpAdd("NunStick", b, free);
+                    WpArm(k == 0 ? 1 : -1, h, rod);
+                }
+                WpDone();
+                return;
+            }
             V2 sh = new V2(3f, 5f);
             Rgba shc = new Rgba(0f, 0f, 0f, 0.26f * alpha);
             foreach (var q in new[] { new[] { hR, aR, bR, cR }, new[] { hL, aL, bL, cL } })

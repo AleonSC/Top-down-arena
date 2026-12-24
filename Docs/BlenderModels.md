@@ -45,6 +45,10 @@ default; F1, World, "Blender Larder (3D view)" switches back to the figures buil
 **The Lich's faction, the zombies, is modelled and posed too (Dec 24, the owner's ask)**: Zombie Infection's seven and his Grave Caller, on by default; F1, World,
 "Blender zombies (3D view)" switches back to the figures built in code (`ZombieBlender.cs`). His own summons (Phylactery, skeletons, graves) are still built in code.
 
+**The players and their weapons are modelled and posed (Dec 24, the owner's ask)**: eight classes, each in its three roles' build and gear, and every
+solid weapon they hold; on by default; F1, World, "Blender players and weapons (3D view)" switches back to the figures built in code. See "The heroes" and
+"The weapons".
+
 The Thug came the same day from another session by another road (Docs/Models3D.md, "Made in Blender"): a .blend with a skeleton and clips.
 The Warden is a script whose parts his pose code places, so his hands keep the exact reach of his attacks. One road for both is an open question.
 
@@ -193,6 +197,37 @@ The Penumbral Court: `penumbral.py` builds it (`build.sh penumbral [Ember ...]`:
 | Mender | a dead nurse: cap and apron with lit crosses, a stitched cheek, a satchel of vials | healing, both hands lift with a lit cross over each |
 | Grave Caller | a deep cowl and torn robe, a mossy grave cross chained to its back, a collar of finger bones, a soul lantern | calling, both hands thrown up, a soul burning over each |
 
+## The heroes
+
+`heroes.py` builds a file a class (`build.sh heroes [Knight ...]`: 15 to 35 s each, all three roles in it), from `hero_kit.py` (a body, limbs, hands, boots, straps, cloth,
+streamers) and a `hero_<class>.py` each. Every class has the same groups, so one pose does for all: `BmHero` (`HeroBlender.cs`), with the hands where the
+figures built in code have them. A role is its own build (`BmHero` widens a Tank), head, gear and trim; trim is white in the model and takes the role's colour.
+
+| Class | Dressed as | Tank / Healer / DPS |
+|---|---|---|
+| Soldier | camouflaged fatigues, a plate carrier with pouches, a helmet with a lit visor, a pack | a throat guard, shoulder slabs, a belt of shells / white medic's panels and vials / night vision, a scarf, grenades |
+| Engineer | navy coveralls, a hi-vis vest, a hard hat with a lamp, a great beard, a tool belt, a pack of lit cable | striped steel shoulders, gas bottles, a welding mask / a white repair kit / blueprints, a drill |
+| Knight | full plate over mail, a great helm with a plume, a cape with a device on it | heavy shoulders, bone horns, a fur collar / a gold crown and wings, a white tabard / a pointed visor, throwing knives |
+| Ninja | a crossed jacket over mail, a sash, wound limbs, a wrapped head, a scarf | lacquered plates, a crescent on the brow / prayer beads, paper charms / a topknot, a fang mask, throwing stars |
+| Elementalist | a violet robe with runes, a wide pointed hat, a face lost in shadow, bottles of the elements | stone and embers / a white stole, sunlight / ice crystals, a lightning strap |
+| Summoner | a forest robe, a mantle of leaves, a deep hood with lit eyes, vines, a glowing seed | antlers, bark shoulders / blossoms, gold leaf ears / thorns, a bandolier of seeds |
+| Hemomancer | a robe in tatters, ribs clasped over a beating heart, vials, clawed gauntlets, a pale mask | a crown of bone, skulls / bone horns, a white stole / crimson horns, blades of blood |
+| Arcanist | an indigo robe sown with stars, a circlet over a hood, a great book, scrolls | gold plates, a crown of spikes / a white stole, a sun behind the head / swept gold wings, a strap of crystals |
+
+## The weapons
+
+`weapons.py` builds a file a class (`build.sh weapons [Knight ...]`: 2 to 30 s each) from `weapon_kit.py` (blades, barrels, stocks, shafts, chains). A weapon's frame is the look's own from
+above (grip at 0, x along it, the same units), so its point and its muzzle are where the hit and the shot are. A part's name is unique over the eight files: a Wildcard holds any class's.
+
+- `WeaponBlender.cs`: a look with its own arms (swords, poles, whips, gauntlets) hands its poses over: `if (WpPose(o, alpha, "Katana")) { WpArms(...); WpAdd(...); WpDone(); return; }`; `false`
+  (another view, the switch off, a part that isn't there) draws it as before. `WpChain` hangs a chain, `WpWhip` the Blood Lash, `WpLoose` draws a thrown one by itself.
+- `HeldWeaponsBlender.cs`: what the model's own hands hold (`WpPut` a part in the weapon's frame), with its live cues. `GunsBlender.cs`: the Soldier's and the Engineer's guns, their pump, drum, coils and barrels moving.
+- They are built as one figure with the body (`WpFlush`), so each hides the other where it should.
+- A gun's muzzle must stay where `S3MarkTips` and `MarkCallingTip` say it is: its shots leave from there (`GunMuzzle.cs`).
+- Magic with nothing solid to it (a flame or an orb on the palm, a phantom blade's light) keeps its look.
+
+A new weapon: its part in `weapon_<class>.py`, then a `case` in `WpHeldParts`, or `WpPose` in its own look.
+
 ## Rules for a model
 
 - Frame as in `Sculpt.cs`: x ahead, z up, about 50 tall. Groups are what the game moves by itself (body, head, arm, fist, baton...).
@@ -307,6 +342,13 @@ spread by a third; where the graphics card poses and lights them, Docs/ViewGpu.m
 | 1.3 | 13 ms | 19 ms |
 | 3 | 16 ms | 24 ms |
 
+Eight players walking with their weapons, one of each class, the whole scene (4.2 ms without them; a run has three):
+
+| Zoom | Built in code | Blender |
+|---|---|---|
+| 1.6 | 17.3 ms | 29.2 ms |
+| 3 | 27.2 ms | 45.3 ms |
+
 ## Previews
 
 `VIEW=3d NINJA=0 MODELCLEAN=1 MODELSHEET=enemies:Warden MODELTURN=0.5 ZOOM=4 CAMAT=600,300 Tools/Preview/shot.sh x hud 1 -50 1`; add
@@ -325,3 +367,5 @@ Bearer's `~p<state * 8 + cracks>`), `LARDEROLD=1` for the ones built in code.
 The Squall: `MODELSHEET=enemies:Stormcaller~wind,Grounder~p7,Pylon~p3,Thunderhead~p1`, `SQUALLOLD=1` for the ones built in code.
 The zombies: `enemies:Shambler~p8,Runner~walk,Spitter~p4,Crawler~p2,Shrieker~p4,Mender~p4,GraveCaller~p4`, `ZOMBIEOLD=1` for the ones built in code.
 `MODELFINE=<0-2>` holds any of them at one fineness. As the graphics card draws them: `GPU=1` before `shot.sh`, then `SS=4 BIG=1 python3 Tools/Preview/gpu.py x -o`.
+The players: `MODELSHEET=players:Knight/Tank/Greatsword,Ninja/Dps/Katana` (class, role, weapon), `MODELPOSE=walk` walking, `HEROFIRE=<s>` holding Fire that long (mid-swing), `HEROOLD=1`
+for the ones built in code.

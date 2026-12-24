@@ -142,12 +142,27 @@ namespace Arena
             }
             // the chain: vein links from your hand, sagging when slack
             float sag = p.HfMode == Game.HfRest ? 7f : p.HfMode == Game.HfRoot ? 16f : p.HfMode == Game.HfReel ? 10f : 0f;
-            HfChain(hand, v.Pos, sag, t, v.BeatAge);
             // the heart: pointing away from your hand
             V2 away = v.Pos - hand;
             float ang = away.IsZero ? p.Aim : away.Angle;
             float size = 15f * (1f + HfPump(v.BeatAge));
-            HfHeart(v.Pos, ang, size, primed, t);
+            if (WpPose(p.Disp, 1f, "Heart", p))  // (the 3D view: Views/Models/WeaponBlender.cs)
+            {
+                V2 d = V2.FromAngle(ang);
+                float k = size / 11f, beat = v.BeatAge < 0.3f ? 1f - v.BeatAge / 0.3f : 0f;
+                wpTint = Rgba.White.Mix(new Rgba(1.4f, 1.15f, 1.1f), beat);
+                WpChain(hand, v.Pos - d * (13f * k), sag * 0.6f, 9f, 0.85f, "VeinLink");
+                WpAdd("Heart", v.Pos, d, k);
+                wpHot = (primed ? Game.HfGold : Game.HfPink.Mix(Rgba.White, 0.5f * beat)).WithAlpha(1f);
+                WpAdd("HeartGlow", v.Pos, d, k);
+                WpDone();
+                WpFlush();
+            }
+            else
+            {
+                HfChain(hand, v.Pos, sag, t, v.BeatAge);
+                HfHeart(v.Pos, ang, size, primed, t);
+            }
             // the beat round your feet: red filling to gold
             float a0 = MathX.Pi / 2f + 0.9f, sweep = MathX.Tau - 1.8f, fr = p.Def.BodyR + 6f;
             Arc(p.Disp, fr, 2.4f, new Rgba(0f, 0f, 0f, 0.35f), 24, a0, sweep);

@@ -139,7 +139,9 @@ namespace Arena
             float glow = -1f;
             Vector3 glowAt = new Vector3();
             Rgba glowCol = MWhite;
-            switch (id)
+            bool autoAim = id == WeaponId.TwinRifleAuto, pistols = id == WeaponId.TwinPistols;
+            if (!sculpt || !GnSoldier(p, id, rh, lh, gunR, gunL, autoAim ? headR : pistols ? -twist : mech ? -twist + climbR : 0f, autoAim ? headL : twist - climbL, t, pump, heat, lit, rvSpin, ref glow, ref glowAt, ref glowCol))
+            switch (id)  // (its guns from Blender: GunsBlender.cs)
             {
                 case WeaponId.TwinRifle:
                     S3Frame(gunR, -twist + climbR); S3TwinRifle(); S3Frame(gunL, twist - climbL); S3TwinRifle(); break;
@@ -509,6 +511,8 @@ namespace Arena
         /// elbow joint with a cyan light, a forearm with a piston down to the mount; the elbow folds with the gun's kick.
         void S3MechArm(Vector3 pad, Vector3 mount, float side, float fold)
         {
+            if (msCast && GnMechArm(pad, mount, side, fold))
+                return;
             Rgba metal = Hx(0x3a4250), steel = MSteel.Mix(MDark, 0.35f), light = Hx(0x7bd0ff);
             Vector3 up = mount - pad;
             Vector3 elbow = Vector3.Lerp(pad, mount, 0.4f) + new Vector3(-1.5f - fold, side * (4.5f + fold * 0.8f), 7f);

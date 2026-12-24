@@ -274,6 +274,17 @@ namespace Arena
             V2 hR, dR, hL, dL;
             TwinHand(o, aim, m, true, out hR, out dR);
             TwinHand(o, aim, m, false, out hL, out dL);
+            if (WpPose(o, alpha, "Lance"))  // (the 3D view: made in Blender, Views/Models/WeaponBlender.cs)
+            {
+                wpHot = glow ? new Rgba(1f, 0.95f, 0.8f, 1f) : default(Rgba);
+                WpAdd("Lance", hR + dR * slide, dR);
+                WpAdd("LancePennant", hR + dR * slide, dR, 1f, 1f, false, 1f);
+                WpArm(1, hR, dR);
+                WpAdd("HeaterShield", hL, dL);
+                WpArm(-1, hL, dL.Orthogonal());
+                WpDone();
+                return;
+            }
             DrawWingedLance(hR + new V2(3f, 5f) + dR * slide, dR, true, false, t, alpha);
             float body = aim + m.Sp + m.Tw;
             V2 sR = o + LnRot(new V2(1f, 11.5f), body), sL = o + LnRot(new V2(1f, -11.5f), body);

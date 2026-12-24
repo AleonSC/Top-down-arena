@@ -14,8 +14,23 @@ partial class Shot {
   /// (Game/Views/Models/Relief.cs). MODELPAGE=<n> the n-th page of MODELPER (default 24); MODELGAP=<units> between them;
   /// MODELTURN=<rad> their facing (default toward you); MODELAGE=<0-1> how far through its life a zone is.
   /// shots: every bullet kind halfway through its flight; cards: a chest card of each LootKind, turning.
+  /// HEROFIRE=<s> (with MODELSHEET=players): each of them holding Fire that long, for their weapons mid-swing; HEROALT=<s>: Alt pressed then.
   /// MODELPOSE=<walk,way<units of ground into its stride>,wind,wind<how far, 0-1>,lob<s into its throw>,stomp<s from lifting its foot>,p<phase>,into<s into that phase>,y<rad turned>,l<Larder stage>,t<its time left>,h<health 0-1>,s<SeenT>,v<variant>,<field of a boss's state>=<value>> (a list's: Rings=Warn@0.2/Radius@60/Center@0*0, one more in it),r<radius>, or one's own after its name (Colossus~Stage=LastStand~ChargeLeft=1): the enemies caught walking (step by their place in the sheet), winding up, ...
   /// e.g. MODELSHEET=enemies VIEW=3d NINJA=0 ZOOM=1.6 CAMAT=640,360 shot.sh x hud -50 9 1 (the Devourer's open arena); bosses only when named
+  static void HeroFire(Player me) {
+    if (Environment.GetEnvironmentVariable("HEROOLD") == "1") ArenaApp.HeroBlender = false;  // HEROOLD=1: the players and their weapons built in code (HeroBlender.cs)
+    string ts = Environment.GetEnvironmentVariable("HEROFIRE"), alt = Environment.GetEnvironmentVariable("HEROALT"); if (ts == null) return;
+    var ic = System.Globalization.CultureInfo.InvariantCulture; var g = host.Game; g.Bot = false; int frames = Mathf.RoundToInt(float.Parse(ts, ic) * 60f), altAt = alt == null ? -1 : Mathf.RoundToInt(float.Parse(alt, ic) * 60f);
+    var draw = typeof(ArenaApp).GetMethod("DrawWorld", f2); var at = g.Players.Values.Where(q => q.Id >= 700).ToDictionary(q => q, q => q.Pos); var weaponAct = typeof(Game).GetMethods(f2 | System.Reflection.BindingFlags.Public).FirstOrDefault(m => m.Name == "HostWeaponAction");
+    typeof(ArenaApp).GetField("juiceGame", f2).SetValue(app, g); var mat = typeof(ArenaApp).GetField("glMaterial", f2); if (mat.GetValue(app) == null) mat.SetValue(app, new Material(null));
+    for (int f = 0; f < frames; f++) {
+      foreach (var q in at) { q.Key.InvulnT = 1f; q.Key.Firing = q.Key.FiringSeen = true; q.Key.AimAt = q.Value + V2.FromAngle(q.Key.Aim) * 120f; if (f == altAt && weaponAct != null) weaponAct.Invoke(g, weaponAct.GetParameters().Length == 2 ? new object[] { q.Key.Id, q.Key.AimAt } : new object[] { q.Key.Id }); }
+      host.Poll(); g.FixedStep(1f / 60f, new PlayerInput { AimAt = me.Pos + new V2(0f, 50f) }); g.Update(1f / 60f); UnityEngine.Time.frameCount++; UnityEngine.Time.time += 1f / 60f;
+      foreach (var q in at) q.Key.Disp = q.Key.Pos;
+      int keep = GL.Tris.Count; draw.Invoke(app, null); GL.Tris.RemoveRange(keep, GL.Tris.Count - keep);
+    }
+  }
+
   static void ModelSheet(Player me) {
     string sculpt = Environment.GetEnvironmentVariable("SCULPT");  // SCULPT=<-1 off, 0 Facet, 1 Smooth, 2 Neon>: the enemies' figures (Views/Models/Sculpt.cs)
     if (sculpt != null) {
@@ -61,9 +76,9 @@ partial class Shot {
       var at = mid + new V2((i % cols - (cols - 1) / 2f) * gap, (i / cols - (rows - 1) / 2f) * gap);
       float face = MathX.Pi / 2f + num("MODELTURN", 0f);
       try {
-        if (parts[0] == "players") {  // (MODELSHEET=players[:Knight/Tank,Ninja/Dps/2]: a class, its role and weapon; MODELPOSE=walk)
+        if (parts[0] == "players") {  // (MODELSHEET=players[:Knight/Tank,Ninja/Dps/2,Ninja/Dps/Katana]: a class, its role and weapon, by number or name; MODELPOSE=walk)
           var kr = names[i].Split('/'); var role = (Role)Enum.Parse(typeof(Role), kr[1]); var kit = (Kit)Enum.Parse(typeof(Kit), kr[0]);
-          g.Players[700 + i] = new Player { Id = 700 + i, Name = "", Role = role, Def = Defs.Get(role), Kit = kit, Weapon = Defs.Weapon(role, kit, kr.Length > 2 ? int.Parse(kr[2]) : 0), Pos = at, Disp = at, Aim = face, Hp = 100f, MaxHp = 100f };
+          g.Players[700 + i] = new Player { Id = 700 + i, Name = "", Role = role, Def = Defs.Get(role), Kit = kit, Weapon = kr.Length > 2 && Enum.TryParse(kr[2], out WeaponId held) && !char.IsDigit(kr[2][0]) ? Defs.WeaponOf(held) : Defs.Weapon(role, kit, kr.Length > 2 ? int.Parse(kr[2]) : 0), Pos = at, Disp = at, Aim = face, Hp = 100f, MaxHp = 100f };
           if (Environment.GetEnvironmentVariable("MODELPOSE") == "walk") {
             var feel = Activator.CreateInstance(typeof(ArenaApp).GetNestedType("FeelState", System.Reflection.BindingFlags.NonPublic));
             Action<string, object> put = (n, v) => feel.GetType().GetField(n).SetValue(feel, v);

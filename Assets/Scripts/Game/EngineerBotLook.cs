@@ -84,6 +84,8 @@ namespace Arena
         /// The held tool in the model frame (x along the aim): `fire` is the punch (1 = just thrown), the stasis beam, or the swipe.
         void DrawEngineerTool(ModelPal K, int tool, float ry, float t, float fire)
         {
+            if (WpTool(tool, ry, t, fire))
+                return;  // (the 3D view: Views/Models/HeldWeaponsBlender.cs)
             if (tool == 1)  // Iron Fist: a steel gauntlet on the right arm that punches out; the left hand braced
             {
                 float punch = fire > 0.6f ? 1f : fire / 0.6f;

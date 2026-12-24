@@ -70,6 +70,7 @@ owner's asks) are modelled, rigged and animated in Blender; the game draws their
 5. The rest, refined with the same kit:
    - Players: SculptedPlayers.cs, all eight classes by role, their arms on the weapon's own pose; the Soldier's guns and the rivet gun
      recast (`msCast`: the solids of Solids.cs bevelled, smooth, with an edge). **Built.** (Other weapons: step 6.)
+     Since Dec 24 the players and their weapons are made in Blender (Docs/BlenderModels.md "The heroes"); these are drawn with that switched off (F1, World).
    - Minions: SculptedMinions.cs (beasts, insects, winged ones), SculptedSummons.cs (golems, bones, robots, spirits, doubles) and
      SculptedFamiliars.cs (the Sentry, walls, the Nimbus, blades, glyphs, orbs). Each look calls `MsMinion` in place of its flat body; its
      rings and links lie on the floor under every figure, its bars over it (`PvOverMinion`). **Built.**

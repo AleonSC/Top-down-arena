@@ -576,6 +576,8 @@ namespace Arena
         /// WeaponLook.Held (WeaponLooks.cs).
         void DrawHeld(Player p, float t, int hold)
         {
+            if (WpHeld(p, t))
+                return;  // (the 3D view: from Blender, Views/Models/HeldWeaponsBlender.cs)
             LookOf(p.Weapon.Id)?.Held?.Invoke(this, p, t, hold);
         }
 
@@ -1154,7 +1156,13 @@ namespace Arena
         {
             MCirc(12f, 0f, 10f, Hx(0xc81428, 0.25f), 14); MCirc(12f, 0f, 7f, Hx(0x8e0f22), 12); MArc(12f, 0f, 4.5f, t * 3f, t * 3f + 3.5f, 1.6f, Hx(0xff6b7e));
             for (int i = 0; i < 3; i++) { float a = -t * 2f + i * 2.09f; MCirc(12f + Mathf.Cos(a) * 10f, Mathf.Sin(a) * 10f, 1.6f, Hx(0xe0203a), 6); }
-            // The heal reserve: an arc round you filling as you coat enemies, glowing once there's enough to coat an ally.
+            DrawBloodReserve(p, t);
+        }
+        }
+
+        /// The Sanguine Orb's heal reserve: an arc round you filling as you coat enemies, glowing once there's enough to coat an ally.
+        void DrawBloodReserve(Player p, float t)
+        {
             float full = MathX.Clamp01(p.BloodReserve / Game.ReserveMax);
             bool ready = p.BloodReserve >= Game.AllyCoatCost;
             float r = p.Def.BodyR;
@@ -1162,7 +1170,6 @@ namespace Arena
             if (full > 0f)
                 Arc(p.Disp, r + 5f, 2.5f, Mc((ready ? new Rgba(1f, 0.35f, 0.45f) : BloodRed).WithAlpha(ready ? 0.8f + 0.2f * Mathf.Sin(t * 8f) : 0.8f)), 20,
                     MathX.Pi * 0.8f - MathX.Pi * 0.6f * full, MathX.Pi * 0.6f * full);
-        }
         }
 
         void DrawHeldVeinTether(Player p, float t, int hold)

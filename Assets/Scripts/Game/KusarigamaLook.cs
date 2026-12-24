@@ -32,6 +32,13 @@ namespace Arena
             {
                 float spin = Mathf.Clamp01(p.KusariHeld / Game.KusariSpinUp), orbit = Game.KusariOrbit(spin);
                 V2 bw = o + V2.FromAngle(p.KusariAng) * orbit, hand = o + V2.FromAngle(p.KusariAng - 0.5f) * 11f;
+                if (KusariThrown(p, hand, bw, 0f))
+                {
+                    float left = Mathf.Clamp01(1f - p.KusariHeld / Game.KusariWhirlMax);
+                    Arc(bw, 12f, 2.2f, new Rgba(1f, 1f, 1f, 0.12f), 20);
+                    Arc(bw, 12f, 2.2f, KusariLilac.WithAlpha(0.45f + 0.5f * left), 20, -MathX.Pi / 2f, MathX.Tau * left);
+                    return;
+                }
                 DrawKusariChain(hand, bw, 0f, 1f);
                 DrawKusariWeight(bw, 1f, game.AnimT * 18f, 1f - p.KusariHeld / Game.KusariWhirlMax, 0f);
                 return;
@@ -41,9 +48,27 @@ namespace Arena
                 V2 hand, pos;
                 float sag;
                 KusariThrowPose(p, out hand, out pos, out sag);
+                if (KusariThrown(p, hand, pos, sag))
+                    return;
                 DrawKusariChain(hand, pos, sag, 1f);
                 DrawKusariWeight(pos, 1f, game.AnimT * 14f, -1f, 0f);
             }
+        }
+
+        /// The weight out on its chain, from Blender (the 3D view: Views/Models/WeaponBlender.cs).
+        bool KusariThrown(Player p, V2 hand, V2 at, float sag)
+        {
+            if (!WpPose(p.Disp, 1f, "KusariWeight", p))
+                return false;
+            V2 out_ = at - hand;
+            V2 dir = out_.IsZero ? V2.FromAngle(p.Aim) : out_.Normalized();
+            WpChain(hand, at - dir * 9f, sag);
+            wpHot = KusariLilac.WithAlpha(1f);
+            wpRoll = game.AnimT * 14f;
+            WpAdd("KusariWeight", at, dir * -1f);
+            WpDone();
+            WpFlush();
+            return true;
         }
 
         /// Where the thrown weight is now: it whirls once over your hand, flies to its target, sticks in it and comes back with it.

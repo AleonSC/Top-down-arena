@@ -167,6 +167,16 @@ namespace Arena
             V2 hR, dR, hL, dL;
             TwinHand(o, aim, m, true, out hR, out dR);
             TwinHand(o, aim, m, false, out hL, out dL);
+            if (WpPose(o, alpha, "Lightbringer"))  // (the 3D view: Views/Models/WeaponBlender.cs)
+            {
+                wpHot = LbHot.WithAlpha(glow);
+                WpAdd("Lightbringer", hR, dR);
+                WpArm(1, hR, dR); WpArm(-1, hL, dL);
+                WpDone();
+                if (palm > 0f)
+                    Circle(hL, 9f * palm + 3f, LbHot.WithAlpha(0.55f * palm * alpha), 12);
+                return;
+            }
             DrawLongsword(hR + new V2(3f, 5f), dR.Angle, alpha, true, 0f, t);
             float body = aim + m.Sp + m.Tw;
             for (int k = 0; k < 2; k++)

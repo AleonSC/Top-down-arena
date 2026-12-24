@@ -35,7 +35,7 @@ namespace Arena
             int pose = MsHeroPose(figR, figL, figArms);
             if (!MsAgain(MsHeroKey(figP.Id, 0), mAim, pose))
             {
-                MsHero(figP, figRole, figR, figL, figArms, !LookDrawsPauldrons(figP), figT);
+                MsHero(figP, figRole, figR, figL, figArms, HeroOf(figP.Kit) != null || !LookDrawsPauldrons(figP), figT);
                 MsEnd(MsHeroKey(figP.Id, 0), mAim, pose);
             }
             mU = u;
@@ -56,7 +56,10 @@ namespace Arena
             int pose = MsHeroPose(figR, figL, true);
             if (!MsAgain(MsHeroKey(figP.Id, 1), mAim, pose))
             {
-                MsHeroFist(figR, Vector3.right, hand); MsHeroFist(figL, Vector3.right, hand);
+                if (!BmHeroFists(figP, figR, figL))
+                {
+                    MsHeroFist(figR, Vector3.right, hand); MsHeroFist(figL, Vector3.right, hand);
+                }
                 MsEnd(MsHeroKey(figP.Id, 1), mAim, pose);
             }
             msFinish = keep;
@@ -138,10 +141,11 @@ namespace Arena
                 return;
             if (figMs)  // (its own head came with its body)
             {
+                bool held = wpItems.Count > 0;  // (its weapon from Blender goes in the hands it has: WeaponBlender.cs)
                 PvReliefEnd();
                 if (figLast)
                     PvFigureBody();
-                else if (figArms)
+                else if (figArms && !held)
                     PvFigureFists();
                 return;
             }

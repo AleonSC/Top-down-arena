@@ -187,6 +187,15 @@ namespace Arena
                 return;
             var m = FlPoseOf(p, t);
             V2 d = V2.FromAngle(m.A), n = d.Orthogonal(), o = p.Disp + n * FlSide;
+            if (WpPose(p.Disp, 1f, "FrostLance", p))  // (the 3D view: Views/Models/WeaponBlender.cs)
+            {
+                WpAdd("FrostLance", o + d * m.Bx, d, 1f, m.Len);
+                if (m.Ext > 2f)
+                    WpAdd("FrostTip", o + d * (m.Bx + FlLen * m.Len - 12f), d, 1f, (m.Ext + 12f) / 100f);
+                WpDone();
+                DrawFlPips(p, t);
+                return;
+            }
             FlLance(o, d, m.Bx, FlLen * m.Len, m.Ext, 1f, t);
             foreach (float x in new[] { m.Bx + 13f * m.Len, m.Bx + 30f * m.Len })
             {

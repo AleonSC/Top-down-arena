@@ -4,6 +4,8 @@
 #        Tools/Blender/build.sh cult [Wisp Acolyte ...]     (the Twin Reapers' cult: those, or all eight)
 #        Tools/Blender/build.sh penumbral [Ember Nova ...] (the Eclipse's faction, the Penumbral Court: those, or all eight)
 #        Tools/Blender/build.sh infall [Debris Lens ...]   (the Singularity's faction: those, or all nine)
+#        Tools/Blender/build.sh heroes [Knight Ninja ...]  (the players' figures, a file a class: those, or all eight)
+#        Tools/Blender/build.sh weapons [Knight Ninja ...] (what each class holds: those, or all eight)
 #        Tools/Blender/build.sh court [Fencer Parrier ...] (the Duelist's faction, the Masked Court: those, or all eight)
 #        Tools/Blender/build.sh quarry [Rubble Stomper ...]  (the Colossus's faction: those, or all eight)
 #        Tools/Blender/build.sh larder [Gnawling Butcher ...] (the Devourer's faction: those, or all nine)
@@ -29,6 +31,8 @@ case "$1" in
   penumbral) "$V/bin/python" penumbral.py "$out" "${@:2}" ;;
   cult) "$V/bin/python" cult.py "$out" "${@:2}" ;;
   infall) "$V/bin/python" infall.py "$out" "${@:2}" ;;
+  heroes) "$V/bin/python" heroes.py "$out" "${@:2}" ;;
+  weapons) "$V/bin/python" weapons.py "$out" "${@:2}" ;;
   squall) "$V/bin/python" squall.py "$out" "${@:2}" ;;
   court) "$V/bin/python" court.py "$out" "${@:2}" ;;
   quarry) "$V/bin/python" quarry.py "$out" "${@:2}" ;;

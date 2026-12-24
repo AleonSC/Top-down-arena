@@ -126,6 +126,15 @@ namespace Arena
         void DrawNodBlade(V2 o, float aim, NodachiMotion.Pose m, int stance)
         {
             NodPoints(o, aim, m, out V2 grip, out V2 butt, out V2 tip, out V2 dir);
+            if (WpPose(o, 1f, "NodachiHilt"))  // (the 3D view: Views/Models/WeaponBlender.cs)
+            {
+                WpAdd("NodachiHilt", grip, dir, 1f, Mathf.Max(0.4f, m.Len));
+                wpHot = (stance == 0 ? Game.NodVermilion : Game.NodJade).WithAlpha(1f);
+                WpAdd("NodachiBlade", grip + dir * 7f, dir, 1f, Mathf.Max(0.2f, ((tip - grip).Length - 3f) / 98f));
+                WpArms(grip, grip - dir * (NodachiMotion.Handle * 0.55f * m.Len), dir);
+                WpDone();
+                return;
+            }
             V2 side = dir.Orthogonal(), sh = new V2(3f, 5f);
             Rgba shc = new Rgba(0f, 0f, 0f, 0.24f);
             Line(butt + sh, tip + sh, 4.6f * Mathf.Lerp(0.7f, 1f, m.Len), shc);  // its shadow on the floor

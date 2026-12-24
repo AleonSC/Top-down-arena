@@ -153,6 +153,8 @@ namespace Arena
             BearPose left, right;
             float glow;
             BearPoses(p, out left, out right, out glow);
+            if (WpBear(p, left, right, glow))
+                return;  // (the 3D view: Views/Models/HeldWeaponsBlender.cs)
             MFrame(0f, 0f, 0f, 1f, false);
             DrawBearMedallion(glow);
             DrawBearHand(K, -ry * 0.72f, left);
