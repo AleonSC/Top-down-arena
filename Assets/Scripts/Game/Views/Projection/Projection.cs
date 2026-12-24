@@ -595,12 +595,12 @@ namespace Arena
         }
 
         /// Is an arena box (x0..x1, y0..y1, z0..z1) wholly off the screen, so nothing drawn inside it would show? Its eight
-        /// corners all behind the near plane, or all past one edge of the screen (with half a screen's slack, so a body's
-        /// x-ray outline at the edge still sees the walls in front of it). The edges are planes through the camera, so this
+        /// corners all behind the near plane, or all past one edge of the screen (with `slack` of the screen's height to spare:
+        /// half, so a body's x-ray outline at the edge still sees the walls in front of it). The edges are planes through the camera, so this
         /// holds at any tilt, even looking at the horizon: what PvEmit would drop anyway, triangle by triangle.
-        bool PvOffScreen(float x0, float y0, float z0, float x1, float y1, float z1)
+        bool PvOffScreen(float x0, float y0, float z0, float x1, float y1, float z1, float slack = 0.5f)
         {
-            float w = UnityEngine.Screen.width, h = UnityEngine.Screen.height, m = h * 0.5f, f = pvFocal;
+            float w = UnityEngine.Screen.width, h = UnityEngine.Screen.height, m = h * slack, f = pvFocal;
             bool near = true, left = true, right = true, below = true, above = true;
             for (int i = 0; i < 8; i++)
             {

@@ -515,11 +515,11 @@ namespace Arena
         {
             if (!CamZoomed)
                 return new Rect(0f, 0f, AW, AH);
-            V2 vh = ViewHalf();  // (the turned screen's reach, CameraRotate.cs)
+            V2 vh = ViewFloor(out V2 mid);  // (the floor on the screen, turned or tipped: Views/ViewMode.cs)
             float lx = camAng == 0f ? LeanMaxX : Mathf.Max(LeanMaxX, LeanMaxY), ly = camAng == 0f ? LeanMaxY : lx;
             float hx = vh.X + lx + cell, hy = vh.Y + ly + cell;
-            float x0 = Mathf.Floor((camFocus.X - hx) / cell) * cell, y0 = Mathf.Floor((camFocus.Y - hy) / cell) * cell;
-            float x1 = Mathf.Ceil((camFocus.X + hx) / cell) * cell, y1 = Mathf.Ceil((camFocus.Y + hy) / cell) * cell;
+            float x0 = Mathf.Floor((mid.X - hx) / cell) * cell, y0 = Mathf.Floor((mid.Y - hy) / cell) * cell;
+            float x1 = Mathf.Ceil((mid.X + hx) / cell) * cell, y1 = Mathf.Ceil((mid.Y + hy) / cell) * cell;
             return new Rect(x0, y0, x1 - x0, y1 - y0);
         }
 

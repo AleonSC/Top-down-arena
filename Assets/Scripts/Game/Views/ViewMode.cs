@@ -124,6 +124,25 @@ namespace Arena
         V2 ViewCrosshair() => viewNow == ViewMode.FirstPerson ? FpvScreenMid()
             : viewNow == ViewMode.ThreeD ? ScreenToArena(MouseScreen) : MouseArena();  // (3D: right under the pointer)
 
+        /// The floor on the screen as an arena box: its middle, and half its size on each axis. World drawings outside it (and
+        /// their own reach) can be skipped. Top-down: the turned screen's box (ViewHalf). 3D: the screen's four corners on the
+        /// floor, since the tipped camera sees further up the ground than the flat view, and wider there. (Something that stands
+        /// up can show with its foot outside it: test its box with PvOffScreen, as PropInView does.)
+        V2 ViewFloor(out V2 mid)
+        {
+            float w = UnityEngine.Screen.width, h = UnityEngine.Screen.height;
+            if (Pv3D && PvScreenToFloor(new V2(0f, 0f), 0f, out V2 a) && PvScreenToFloor(new V2(w, 0f), 0f, out V2 b)
+                && PvScreenToFloor(new V2(0f, h), 0f, out V2 c) && PvScreenToFloor(new V2(w, h), 0f, out V2 d))
+            {
+                V2 lo = new V2(Mathf.Min(Mathf.Min(a.X, b.X), Mathf.Min(c.X, d.X)), Mathf.Min(Mathf.Min(a.Y, b.Y), Mathf.Min(c.Y, d.Y)));
+                V2 hi = new V2(Mathf.Max(Mathf.Max(a.X, b.X), Mathf.Max(c.X, d.X)), Mathf.Max(Mathf.Max(a.Y, b.Y), Mathf.Max(c.Y, d.Y)));
+                mid = (lo + hi) * 0.5f;
+                return (hi - lo) * 0.5f;
+            }
+            mid = camFocus;
+            return ViewHalf();
+        }
+
         /// A direction on the screen (x right, y up) as an arena direction through a camera view's camera (false: Top-down,
         /// the flat view's math applies). Arc Knuckles' wheel (ArcKnucklesWheel.cs).
         bool ViewScreenDir(V2 screen, out V2 dir)

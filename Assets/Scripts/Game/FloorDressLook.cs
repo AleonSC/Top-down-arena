@@ -353,11 +353,13 @@ namespace Arena
             if (!DressOn(DressBackdrop))
                 return;
             const float B = 210f, Road = 36f, Depth = 2f / 3f, Pad = 22f;
-            V2 vh = CamZoomed ? ViewHalf() : new V2(AW / 2f, AH / 2f);
             V2 eye = CamZoomed ? camFocus : new V2(AW / 2f, AH / 2f);
+            V2 mid = eye, vh = new V2(AW / 2f, AH / 2f);
+            if (CamZoomed || Pv3D)
+                vh = ViewFloor(out mid);  // (the floor on the screen, turned or tipped: Views/ViewMode.cs)
             V2 shift = eye * Depth;  // a world point = city point + shift: the city slides at a third of the camera's speed
-            float lx0 = eye.X - vh.X - 140f - shift.X, ly0 = eye.Y - vh.Y - 140f - shift.Y;
-            float lx1 = eye.X + vh.X + 140f - shift.X, ly1 = eye.Y + vh.Y + 140f - shift.Y;
+            float lx0 = mid.X - vh.X - 140f - shift.X, ly0 = mid.Y - vh.Y - 140f - shift.Y;
+            float lx1 = mid.X + vh.X + 140f - shift.X, ly1 = mid.Y + vh.Y + 140f - shift.Y;
             int i0 = Mathf.FloorToInt(lx0 / B), i1 = Mathf.FloorToInt(lx1 / B), j0 = Mathf.FloorToInt(ly0 / B), j1 = Mathf.FloorToInt(ly1 / B);
             var roadInk = new Rgba(0.075f, 0.08f, 0.11f);
             for (int j = j0; j <= j1; j++)
