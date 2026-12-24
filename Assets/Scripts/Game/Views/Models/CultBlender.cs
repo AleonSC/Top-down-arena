@@ -81,7 +81,7 @@ namespace Arena
         void CultSign(BmBone b, string where = "", float bias = 0f) => BmHang((cultDusk ? "moon" : "sun") + where, b, bias);
 
         /// A robed one standing: its hips and chest leaning into its walk, its robe and mantle hung on them.
-        void CultBody(Enemy e, float t, Vector3 lean, out BmBone chest, float wave = 0.7f, bool cape = true)
+        void CultBody(Enemy e, float t, Vector3 lean, out BmBone chest, float wave = 0.7f, bool cape = true, bool sign = true)
         {
             MsWalk(e, out float swing, out float amt, out V2 mv);
             float bob = Mathf.Abs(swing) * amt * 1.3f, breath = 0.25f * Mathf.Sin(t * 2.3f + e.Id * 1.3f);
@@ -91,7 +91,8 @@ namespace Arena
             BmCloth("robe", hips, V3(0f, 0f, 26f), trail, wave + amt, t + e.Id, 1f, 0.85f);
             if (cape)
                 BmCloth("mantle", chest, V3(0f, 0f, 33f), trail * 0.25f, 0.3f + 0.3f * amt, t + e.Id, 1f, 0.3f, 0f, 1.2f);
-            CultSign(chest, "", 1.2f);
+            if (sign)
+                CultSign(chest, "", 1.2f);
         }
 
         /// A hood on `chest`, nodded `nod`, turned `look`: its lit eyes follow you a little. The sign on its brow.
@@ -105,13 +106,13 @@ namespace Arena
         }
 
         /// An arm from the shoulder `sh` (`s` 1 left, -1 right), its hand closed on a rod at `at` running along `rod`.
-        void CultGrip(int s, Vector3 sh, Vector3 at, Vector3 rod, float bias = 0.4f)
+        void CultGrip(int s, Vector3 sh, Vector3 at, Vector3 rod, float bias = 0.4f, string hand = "grip")
         {
             Vector3 way = (at - sh).normalized, to = BmSleeve("sleeve", sh, at - way * 4f, V3(-0.5f, s * 0.8f, -0.8f), out Vector3 end, 24f, -1.2f);
             Vector3 back = Vector3.Cross(end, rod);
             if (back.z + back.y * s * 0.6f < 0f)
                 back = -back;
-            CultHand("grip", s, to + (at - (to + end * 4f - back.normalized * 1.6f)) * 0.6f, end, back, bias);
+            CultHand(hand, s, to + (at - (to + end * 4f - back.normalized * 1.6f)) * 0.6f, end, back, bias);
         }
 
         /// A hand with its wrist at `at`, pointing along `way`, its back to `back`: modelled left, mirrored for the right.

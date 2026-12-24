@@ -44,7 +44,9 @@ namespace Arena
         {
             var b = WallBossOverride ?? game.ApproachBossAt(Mathf.Max(1, game.Wave));
             var target = game.SurvivalOn && WallBossOverride == null ? Cyan : BossWallInk(b);  // (Survival has no boss to colour the walls and floor for: the clock's "wave" would keep changing it)
-            float k = WallBossOverride != null ? 1f : Mathf.Clamp01(Time.deltaTime * 2f);
+            if (arNow != null && ArFxOn && ArAllHolo && (ArOwn || ArCrashAge > 1.5f))
+                target = Cyan;  // (crashed to a hologram: Views/Arena/ArenaGlitch.cs)
+            float k = WallBossOverride != null ? 1f : Mathf.Clamp01(Time.deltaTime * (ArLoadAge >= 0f ? 8f : 2f));
             wallInkNow = wallInkNow.Mix(target, game.LayoutAge < 0.9f ? 1f : k);
             Ink = WallFill = wallInkNow;
             NeonCore = Ink.Mix(new Rgba(1f, 1f, 1f), 0.7f);
@@ -69,13 +71,16 @@ namespace Arena
                 DrawHoldPoint(d.HoldPos, d.HoldR, t, a);
             a *= WallBrightness;
             WallView();
-            if (arNow != null)  // (a boss's own arena stands on bare dark ground: Views/Arena)
+            if (ArOwn)  // (a boss's own arena stands on bare dark ground: Views/Arena)
             {
                 ArUnderWalls();
                 if (game.EdgesGated)
                     DrawEdgeGates(d, t, a);
                 return;
             }
+            float gates = a;
+            if (ArPlain)
+                a *= arNeon;  // (crashed: gone with its neon, Views/Arena/ArenaCrash.cs)
             foreach (var s in d.Solids)  // discs one by one; boxes merged below so corners and crossings read as one solid
                 if (s.Round && (!s.Edge || !game.Walled) && WallSeen(s.Pos.X - s.R, s.Pos.Y - s.R - lift, s.Pos.X + s.R, s.Pos.Y + s.R))
                     DrawSolid(s, s.Edge ? 0f : lift, s.Edge, a);
@@ -85,7 +90,7 @@ namespace Arena
             DrawSolidUnion(SolidUnion.For(d.Solids, false, ref wallUnion), lift, false, a);
             wallHide.Clear();
             if (game.EdgesGated)
-                DrawEdgeGates(d, t, a);
+                DrawEdgeGates(d, t, gates);
         }
 
         /// One wall, pillar or stretch of edge wall: a slate slab with a faint hologram in the wall colour, one crisp outline.

@@ -341,6 +341,8 @@ namespace Arena
         /// A Morsel: a joint of meat on its bone, glistening.
         void MsMeat(Enemy e, Rgba col, float t)
         {
+            if (BmLarder(e, t))
+                return;  // (its Blender model: LarderBlender.cs)
             float bob = Mathf.Sin(t * 5f + e.Id) * 1.4f, z = 18f + bob;
             Rgba bone = new Rgba(0.96f, 0.92f, 0.82f), fat = new Rgba(1f, 0.78f, 0.62f);
             Vector3 ax = V3(0.94f, 0f, 0.34f), up = V3(-0.34f, 0f, 0.94f), c = V3(-3f, 0f, z);
@@ -358,6 +360,8 @@ namespace Arena
         /// Ball Lightning: a white-hot heart in a shell of blue, bolts crawling round it; blinking out at the end.
         void MsBallBolt(Enemy e, Rgba col, float t)
         {
+            if (BmBallLightning(e, t))
+                return;  // (made in Blender: SquallBlender.cs)
             Vector3 c = V3(0f, 0f, 30f + Mathf.Sin(t * 2.6f + e.Id) * 2f);
             bool dying = e.T > Game.BallLife - 0.7f && Mathf.Sin(t * 40f) > 0f;
             MsGlow(c.x, c.y, c.z, 9f, 9f, 9f, Rgba.White); MsGlow(c.x, c.y, c.z, 14f, 14f, 14f, StormWhite.WithAlpha(0.45f)); MsGlow(c.x, c.y, c.z, 22f, 22f, 22f, (dying ? Rgba.White : StormBlue).WithAlpha(0.3f));

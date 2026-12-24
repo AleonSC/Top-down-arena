@@ -6,7 +6,8 @@ a person stands about 50 tall.
 
 A part belongs to a group (a thing the game places by itself: the body, a forearm, the baton) and holds faces with materials.
 Material: colour, gloss (0 cloth .. 1 metal), `bias` (drawn after what it lies on: the game sorts faces, it has no depth buffer),
-`glow` (its own flat light), `alpha` (see-through), `ink` (False: too small to matter to the lit edge round the figure's outline)."""
+`glow` (its own flat light), `alpha` (see-through), `ink` (False: too small to matter to the lit edge round the figure's outline),
+`tone(places, rgb)` (its colour at each corner, for what shades from one into another), `soft` (the crease angle between its own faces)."""
 import math, os, struct, sys
 import numpy as np
 import bpy, bmesh
@@ -15,11 +16,13 @@ from mathutils.bvhtree import BVHTree
 
 
 class Mat:
-    def __init__(self, r, g, b, gloss=0.12, bias=0.0, glow=False, ink=True, alpha=1.0):
-        self.rgb = (r, g, b); self.gloss = gloss; self.bias = bias; self.glow = glow; self.alpha = alpha; self.ink = ink  # ink: takes part in the outline
+    def __init__(self, r, g, b, gloss=0.12, bias=0.0, glow=False, ink=True, alpha=1.0, stain=False, tone=None, soft=None):
+        self.rgb = (r, g, b); self.gloss = gloss; self.bias = bias; self.glow = glow; self.alpha = alpha; self.ink = ink; self.stain = stain  # ink: takes part in the outline; stain: lies flat on something, darkening nothing under it
+        self.tone = tone; self.soft = soft
+        self.ramp = None  # its colour at x, y, z of its group instead, corner by corner: a smooth fade over a body
 
     def mix(self, other, k, **kw):
-        q = Mat(*[a + (b - a) * k for a, b in zip(self.rgb, other.rgb)], gloss=self.gloss, bias=self.bias, glow=self.glow, ink=self.ink, alpha=self.alpha)
+        q = Mat(*[a + (b - a) * k for a, b in zip(self.rgb, other.rgb)], gloss=self.gloss, bias=self.bias, glow=self.glow, ink=self.ink, alpha=self.alpha, stain=self.stain, tone=self.tone, soft=self.soft); q.ramp = self.ramp
         for n, v in kw.items(): setattr(q, n, v)
         return q
 
@@ -32,15 +35,28 @@ class Mat:
 
 
 class Part:
-    """Vertices, faces (any number of corners) and a material a face."""
+    """Vertices, faces (any number of corners) and a material a face. `t`, a corner's own, when a shape is toned or rigged: what its material's
+    red, green and blue are multiplied by, and its weight."""
     def __init__(self, v=None, f=None, m=None):
         self.v = np.zeros((0, 3)) if v is None else np.asarray(v, float).reshape(-1, 3)
         self.f = [] if f is None else [tuple(q) for q in f]
         self.m = list(m) if isinstance(m, (list, tuple)) else [m] * len(self.f)
+        self.t = None
+
+    def own(self):
+        if self.t is None: self.t = np.tile([1.0, 1.0, 1.0, 0.0], (len(self.v), 1))
+        return self.t
+    def tone(self, fn):
+        """Shaded a corner: `fn(x, y, z)` what its colour is multiplied by, one number or three."""
+        t = self.own(); t[:, :3] *= np.array([np.broadcast_to(fn(*p), 3) for p in self.v]).reshape(-1, 3); return self
+    def rig(self, w):
+        """How far each corner follows its group's bend or warp: a number, one a corner, or `w(x, y, z)`."""
+        self.own()[:, 3] = [w(*p) for p in self.v] if callable(w) else w; return self
 
     def add(self, *others):
         for o in others:
             n = len(self.v)
+            if self.t is not None or o.t is not None: self.t = np.vstack([self.own(), o.own()])
             self.v = np.vstack([self.v, o.v]); self.f += [tuple(i + n for i in q) for q in o.f]; self.m += o.m
         return self
 
@@ -63,7 +79,7 @@ class Part:
         x = np.array(x, float); x /= np.linalg.norm(x); z = np.array(z, float); y = np.cross(z, x); y /= np.linalg.norm(y); z = np.cross(x, y)
         self.v = (self.v - np.array(a, float)) @ np.array([x, y, z]).T; return self
     def warp(self, fn): self.v = np.array([fn(*p) for p in self.v], float).reshape(-1, 3); return self
-    def copy(self): return Part(self.v.copy(), list(self.f), list(self.m))
+    def copy(self): q = Part(self.v.copy(), list(self.f), list(self.m)); q.t = None if self.t is None else self.t.copy(); return q
     def mirror(self): return self.copy().scale(1, -1, 1)
     def paint(self, fn):
         """`fn(middle, material)`: each face's new material."""
@@ -77,7 +93,12 @@ class Part:
             if m not in self._mats: self._mats.append(m)
         for k in range(len(self._mats)): me.materials.append(bpy.data.materials.new('m%d' % k))
         me.polygons.foreach_set('material_index', [self._mats.index(m) for m in self.m]); me.update()
+        if self.t is not None: me.attributes.new('tone', 'FLOAT_COLOR', 'POINT').data.foreach_set('color', self.t.astype(np.float32).ravel())
         return me
+    @staticmethod
+    def toned(me):
+        a = me.attributes.get('tone')
+        return None if a is None else np.array([c.color[:] for c in a.data], float).reshape(-1, 4)
     def mod(self, *mods):
         """Blender modifiers in order, each (type, settings): SUBSURF, BEVEL, SOLIDIFY, REMESH, DECIMATE, BOOLEAN, SMOOTH ..."""
         me = self.to_mesh(); ob = bpy.data.objects.new('p', me); bpy.context.scene.collection.objects.link(ob); extra = []
@@ -90,7 +111,7 @@ class Part:
         dg = bpy.context.evaluated_depsgraph_get(); dg.update(); ev = ob.evaluated_get(dg); m2 = ev.to_mesh()
         mats = self._mats
         self.v = np.array([v.co[:] for v in m2.vertices]).reshape(-1, 3); self.f = [tuple(p.vertices) for p in m2.polygons]
-        self.m = [mats[min(p.material_index, len(mats) - 1)] for p in m2.polygons]
+        self.m = [mats[min(p.material_index, len(mats) - 1)] for p in m2.polygons]; self.t = self.toned(m2)
         ev.to_mesh_clear()
         for o in [ob] + extra: bpy.data.objects.remove(o)
         return self
@@ -242,7 +263,7 @@ class Model:
 
     @staticmethod
     def corners(part, angle, longest):
-        """Its triangles with a normal a corner (creased where faces meet sharper than `angle`), a material a triangle. Lines longer than
+        """Its triangles with a normal a corner (creased where faces meet sharper than `angle`), a material a triangle, its corners' own. Lines longer than
         `longest` are cut: the game sorts faces by their middles, so long ones would be drawn over what lies in front of them."""
         me = part.to_mesh(); bm = bmesh.new(); bm.from_mesh(me)
         for _ in range(4):
@@ -252,9 +273,15 @@ class Model:
         bmesh.ops.triangulate(bm, faces=bm.faces, quad_method='BEAUTY'); bm.to_mesh(me); bm.free()
         for p in me.polygons: p.use_smooth = True
         me.set_sharp_from_angle(angle=math.radians(angle))
+        if any(m.soft is not None for m in part._mats):
+            bm = bmesh.new(); bm.from_mesh(me); soft = [m.soft for m in part._mats]
+            for e in bm.edges:
+                s = [soft[f.material_index] for f in e.link_faces]
+                if len(s) == 2 and None not in s: e.smooth = e.calc_face_angle(0.0) < math.radians(max(s))
+            bm.to_mesh(me); bm.free()
         n = np.array([c.vector[:] for c in me.corner_normals]).reshape(-1, 3, 3)
         t = np.array([p.vertices[:] for p in me.polygons]); mi = [part._mats[p.material_index] for p in me.polygons]
-        return np.array([v.co[:] for v in me.vertices]), t, n, mi
+        return np.array([v.co[:] for v in me.vertices]), t, n, mi, part.toned(me)
 
     def shade(self, v, tris, nor, tree, rays, reach, floor, hide, free):
         """How open each corner is to the air (0 shut in .. 1 open), and whether each triangle can be seen at all from above the knees'
@@ -278,8 +305,8 @@ class Model:
 
     @staticmethod
     def solid(part):
-        """Without its see-through faces: they shade and hide nothing."""
-        k = [i for i, m in enumerate(part.m) if m.alpha >= 0.995]; return Part(part.v, [part.f[i] for i in k], [part.m[i] for i in k])
+        """Without its see-through faces and its stains: they shade and hide nothing."""
+        k = [i for i, m in enumerate(part.m) if m.alpha >= 0.995 and not m.stain]; return Part(part.v, [part.f[i] for i in k], [part.m[i] for i in k])
 
     @staticmethod
     def inside_out(v, tris):
@@ -307,7 +334,7 @@ class Model:
         for name, levels in self.groups.items():
             nb = name.encode(); blob += struct.pack('<B', len(nb)) + nb
             for li, (part, weight) in enumerate(levels):
-                v, tris, nor, mats = self.corners(part, angle, longest[li])
+                v, tris, nor, mats, own = self.corners(part, angle, longest[li])
                 bad = self.inside_out(v, tris)
                 if bad: print('INSIDE OUT: %s, level %d, at %s' % (name, li, bad))
                 around = self.solid(part)
@@ -320,14 +347,15 @@ class Model:
                     hide = hid.tree()
                 ao, seen = self.shade(v, tris, nor, tree, rays, reach, name in floor, hide, name in free)
                 if near(name) or name in free: tris, nor, ao, mats = tris[seen], nor[seen], ao[seen], [m for m, s in zip(mats, seen) if s]
-                verts, index, vb, order = {}, [], b'', []
+                verts, index, vb, order = {}, [], b'', []; tones = {m: np.clip(m.tone(v, np.array(m.rgb, float)), 0, 1) for m in set(mats) if m.tone}
                 for i, t in enumerate(tris):
                     m = mats[i]; row = []
                     for k in range(3):
                         q = 1.0 if m.glow else 1.0 - dark * (1.0 - ao[i, k]) ** 0.9
-                        rgb = [min(255, max(0, int(round(255 * c * (q if ci == 0 else q ** 0.94 if ci == 1 else q ** 0.86))))) for ci, c in enumerate(m.rgb)]
+                        at = None if own is None else own[t[k]]
+                        rgb = [min(255, max(0, int(round(255 * c * (1.0 if at is None else at[ci]) * (q if ci == 0 else q ** 0.94 if ci == 1 else q ** 0.86))))) for ci, c in enumerate(tones[m][t[k]] if m in tones else m.ramp(*v[t[k]]) if m.ramp else m.rgb)]
                         n = [int(round(127 * x)) for x in nor[i, k]]
-                        w = 0 if weight is None else int(round(255 * min(1.0, max(0.0, weight(*v[t[k]])))))
+                        w = int(round(255 * min(1.0, max(0.0, weight(*v[t[k]]) if weight is not None else 0.0 if at is None else at[3]))))
                         key = (int(t[k]), *n, *rgb, int(m.gloss * 200), w, m.light())
                         if key not in verts:
                             verts[key] = len(verts); order.append(key)

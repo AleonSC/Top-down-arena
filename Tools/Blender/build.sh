@@ -1,12 +1,16 @@
 #!/bin/bash
-# Usage: Tools/Blender/build.sh <model>   (warden, colossus, devourer, duelist, eclipse, herald, lich, queen, reapers, singularity, hive, cult, infall, court, quarry)
+# Usage: Tools/Blender/build.sh <model>   (warden, colossus, devourer, duelist, eclipse, herald, lich, queen, reapers, singularity, hive, cult, infall, court, quarry, larder, squall, zombies)
 #        Tools/Blender/build.sh hive [Worker Soldier ...]   (the Hive faction and the Queen's HiveDrone, HiveDroneGold, HiveBomber, HiveEgg: those, or all twelve)
 #        Tools/Blender/build.sh cult [Wisp Acolyte ...]     (the Twin Reapers' cult: those, or all eight)
+#        Tools/Blender/build.sh penumbral [Ember Nova ...] (the Eclipse's faction, the Penumbral Court: those, or all eight)
 #        Tools/Blender/build.sh infall [Debris Lens ...]   (the Singularity's faction: those, or all nine)
 #        Tools/Blender/build.sh heroes [Knight Ninja ...]  (the players' figures, a file a class: those, or all eight)
 #        Tools/Blender/build.sh weapons [Knight Ninja ...] (what each class holds: those, or all eight)
 #        Tools/Blender/build.sh court [Fencer Parrier ...] (the Duelist's faction, the Masked Court: those, or all eight)
 #        Tools/Blender/build.sh quarry [Rubble Stomper ...]  (the Colossus's faction: those, or all eight)
+#        Tools/Blender/build.sh larder [Gnawling Butcher ...] (the Devourer's faction: those, or all nine)
+#        Tools/Blender/build.sh squall [DustDevil ...]     (the Storm Herald's faction: those, or all eight)
+#        Tools/Blender/build.sh zombies [Shambler Runner ...]   (the Lich's horde: those, or all eight)
 #        Tools/Blender/build.sh cellblock                  (the Warden's arena in the 3D view, ArenaKit/: Assets/Resources/Arena/Cellblock.bytes, 3 minutes)
 #        Tools/Blender/build.sh comb                       (the Hive Queen's: Comb.bytes, 3 minutes)
 # QUICK=1: the finest level only, to look at a model while you work on it.
@@ -24,12 +28,16 @@ out=../../Assets/Resources/Models
 case "$1" in
   reapers) "$V/bin/python" reapers.py "$out" ;;  # (ReaperOfDusk, ReaperOfDawn, DualReaper)
   hive) "$V/bin/python" hive.py "$out" "${@:2}" ;;
+  penumbral) "$V/bin/python" penumbral.py "$out" "${@:2}" ;;
   cult) "$V/bin/python" cult.py "$out" "${@:2}" ;;
   infall) "$V/bin/python" infall.py "$out" "${@:2}" ;;
   heroes) "$V/bin/python" heroes.py "$out" "${@:2}" ;;
   weapons) "$V/bin/python" weapons.py "$out" "${@:2}" ;;
+  squall) "$V/bin/python" squall.py "$out" "${@:2}" ;;
   court) "$V/bin/python" court.py "$out" "${@:2}" ;;
   quarry) "$V/bin/python" quarry.py "$out" "${@:2}" ;;
+  larder) "$V/bin/python" larder.py "$out" "${@:2}" ;;
+  zombies) "$V/bin/pip" install -q scikit-image scipy; "$V/bin/python" zombies.py "$out" "${@:2}" ;;
   cellblock|comb) "$V/bin/pip" install -q pillow; "$V/bin/python" "ArenaKit/$1.py" ;;
   queen) "$V/bin/python" queen.py "$out/HiveQueen.bytes" ;;
   herald) "$V/bin/python" herald.py "$out/StormHerald.bytes" ;;

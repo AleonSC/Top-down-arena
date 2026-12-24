@@ -3,10 +3,11 @@ using System.Reflection;
 using Arena;
 
 partial class Shot {
-  /// MOCKFIGHT=1: three players against the Warden's faction in the core, standing still (his arena's look: VIEW=3d ZOOM=1.5 CAMAT=800,440). =hive: the Hive Queen's; =queen: herself.
+  /// MOCKFIGHT=1: three players against the Warden's faction in the core, standing still (his arena's look: VIEW=3d ZOOM=1.5 CAMAT=800,440). =hive: the Hive Queen's; =queen: herself; =cult: the Twin Reapers'; =twins: the two of them.
   static void ArenaMockScene(Player me) {
     string who = Environment.GetEnvironmentVariable("MOCKFIGHT");
     if (who == null) return;
+    ArenaApp.ArByHand = true;  // (the arena rendered in, not a new run's hologram: ArenaCrash.cs)
     var g = host.Game; g.Enemies.Clear(); g.Bullets.Clear(); g.Zones.Clear(); g.Minions.Clear(); g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear();
     var spawn = typeof(Game).GetMethod("SpawnEnemyAt", f2);
     var foe = new V2(1000f, 440f);
@@ -36,6 +37,15 @@ partial class Shot {
       put(EnemyType.HoneyLobber, 1180f, 372f); put(EnemyType.Stinger, 1140f, 460f); put(EnemyType.Needler, 1230f, 540f); put(EnemyType.Shard, 800f, 268f);
       put(EnemyType.HiveEgg, 772f, 205f); put(EnemyType.HiveEgg, 830f, 216f);
       put(EnemyType.Soldier, 320f, 650f); put(EnemyType.Worker, 420f, 690f);
+    } else if (who == "twins") {
+      put(EnemyType.ReaperOfDusk, 925f, 385f); put(EnemyType.ReaperOfDawn, 1105f, 500f);
+      put(EnemyType.Wisp, 830f, 330f); put(EnemyType.Wisp, 862f, 548f); put(EnemyType.Wisp, 1210f, 380f); put(EnemyType.Acolyte, 800f, 262f); put(EnemyType.Acolyte, 1235f, 535f);
+    } else if (who == "cult") {
+      put(EnemyType.ScytheWraith, 905f, 432f); put(EnemyType.Gravedigger, 985f, 520f); put(EnemyType.Acolyte, 935f, 345f); put(EnemyType.Acolyte, 862f, 545f);
+      put(EnemyType.Acolyte, 1090f, 560f); put(EnemyType.Wisp, 800f, 352f); put(EnemyType.Wisp, 700f, 372f); put(EnemyType.Wisp, 830f, 300f);
+      put(EnemyType.BoundWraith, 1000f, 400f); put(EnemyType.Mourner, 1140f, 460f); put(EnemyType.Lamplighter, 1230f, 540f); put(EnemyType.Lamplighter, 1190f, 365f);
+      foreach (var e in g.Enemies.Values) if (e.Type == EnemyType.BoundWraith) e.Disp = e.Pos = e.Id < e.LinkId ? new V2(1000f, 385f) : new V2(1072f, 505f);
+      put(EnemyType.Shade, 800f, 235f); put(EnemyType.Gravedigger, 320f, 650f); put(EnemyType.Acolyte, 420f, 690f);
     } else {
       put(EnemyType.RiotShield, 905f, 432f); put(EnemyType.Thug, 985f, 520f); put(EnemyType.Guard, 935f, 352f); put(EnemyType.Guard, 1040f, 400f);
       put(EnemyType.Rioter, 862f, 545f); put(EnemyType.Rioter, 1090f, 555f); put(EnemyType.Rioter, 1005f, 335f);
@@ -51,8 +61,8 @@ partial class Shot {
         g.Bullets[next] = new Bullet { Id = next, Kind = kind, Owner = owner, Pos = from + d * at, Vel = d * (owner > 0 ? 760f : 300f), Radius = r, Dmg = 8f, Life = 1f, Life0 = 1.5f }; next++;
       }
     };
-    bool bees = who != "1";
-    byte gun = bees ? Defs.DpsShot : Defs.FastShot, first = who == "queen" ? Defs.HoneyShot : bees ? Defs.StingBolt : Defs.FastShot, second = who == "queen" ? Defs.HoneyShot : bees ? Defs.TracerRound : Defs.FastShot;
+    bool bees = who == "hive" || who == "queen", cult = who == "cult" || who == "twins";
+    byte gun = bees || cult ? Defs.DpsShot : Defs.FastShot, first = who == "queen" ? Defs.HoneyShot : bees ? Defs.StingBolt : cult ? Defs.SmallShot : Defs.FastShot, second = who == "queen" ? Defs.HoneyShot : bees ? Defs.TracerRound : cult ? Defs.SmallShot : Defs.FastShot;
     volley(gun, me.Id, me.Pos, new V2(985f, 520f), 4f, 5);
     volley(first, 0, new V2(1140f, 460f), new V2(748f, 432f), 6f, 3);
     volley(second, 0, new V2(1230f, 540f), me.Pos, 6f, 4);

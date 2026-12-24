@@ -133,7 +133,8 @@ Assets/Resources/Views/<View>/   any textures/materials a view needs (none yet)
 ## Arena looks
 
 **Built for the Warden and the Hive Queen** (Dec 24): the owner picked Cellblock for him and Wild comb for her from looks mocked up in Blender
-(`Tools/Blender/ArenaMockup/`); the other bosses get theirs later and keep the plain walls until then.
+(`Tools/Blender/ArenaMockup/`). The Twin Reapers' three (cathedral, harvest, chains) are mocked up and wait for a pick; the other bosses get
+theirs later. All of them keep the plain walls until then.
 
 - **When:** 3D view only, while the walls would wear that boss's colour (his approach waves and his fight). Not in Survival, a pocket arena or the Cell Editor.
 - **How:** one picture of baked pieces a theme (`Tools/Blender/ArenaKit/`, `Assets/Resources/Arena/<Kit>.bytes`), laid by rule along the walls the map
@@ -147,6 +148,29 @@ Assets/Resources/Views/<View>/   any textures/materials a view needs (none yet)
 - **Cost:** a frame costs what the plain walls do. A changed wall costs 25-40 ms once, on the frame it changes (the preview tool, an Expanding arena).
 - **Without the graphics card's version** (Docs/ViewGpu.md) the pieces are drawn in their middle colours, without the pictures.
 - **Another boss:** a bake script, a class like `CellblockTheme` or `CombTheme` (which piece goes where, its light), its boss in `ArThemeOf` (`ArenaKit.cs`).
+
+## The sector crashes
+
+**Built** (Dec 24), 3D view, every boss: the arena is a program an old computer runs. The owner picked the hologram **Bad signal** and the render-in **Sweep**.
+
+- **A run begins** as the hologram. As wave 1 starts, the first boss's look renders in from the middle of the hub: grey shapes with their mesh, then pictures, then lamps.
+- **A wave clears:** a ripple runs out from the hub, then a panel of wall slips to the hologram now and then, more of them the nearer the boss (`ArNearBoss`,
+  at most 80% of what the previews showed: `ArSlipsMost`). The floor never slips.
+- **The boss dies:** a shockwave from where it stood takes everything down to the hologram, which glitches on until the next wave starts and the next boss's
+  look renders in.
+- **Bosses without a look of their own** get all of it too: their plain neon walls are laid in pieces for as long as something is going on (`ArPlainTheme`;
+  with nothing slipping they match the plain walls pixel for pixel), and render in with their neon last.
+- **Drawing only:** walls stand and stop shots all along. Each screen reads it from the run's state (`ArTick`), so nothing is sent.
+- **Reduced effects** (or Visual effects off): no ripple, no slips; the arena fades to a still hologram and back.
+- **Not in** Survival, a pocket arena, the Cell Editor, a drill or the Hangout.
+- **Code:** `Views/Arena/ArenaCrash.cs` (when, and the plain walls in pieces), `Views/Arena/ArenaGlitch.cs` (how a piece looks at each stage).
+  Previews: `ARGLITCH=` in `Tools/Preview/ShotGlitch.cs` (`run:5`, `run:50` and `start` play the run's own state).
+
+### Round you (previews)
+
+Status: **previews** (Dec 24), the owner picks first (https://claude.ai/artifact/MpbrzUngsMXyEnf8mCYUhP). The idea: the floor glitches under you as you walk, and a wall in
+front of you glitches open to show you, in place of your outline. The wall opens per pixel in `View.cginc` (`PvGlitch`), so any arena's walls do it; the
+floor is `Views/Arena/ArenaSteps.cs`. Teammates keep their outline. Without the graphics card's version the soft hole and the outline stay.
 
 ## Open questions (for later steps)
 

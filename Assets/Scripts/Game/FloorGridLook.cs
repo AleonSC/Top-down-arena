@@ -351,7 +351,7 @@ namespace Arena
         void DrawFloorGrid(V2 lo, V2 hi, V2 first, Rgba grid)
         {
             bool still = ViewFloorStill && !floorDemo;  // (3D: a plain, still grid)
-            if (still && arNow != null)  // (a boss's own arena: slabs in place of the lines, Views/Arena/ArenaLay.cs)
+            if (still && arNow != null && (arFloorDone || ArOwn))  // (a boss's own arena: slabs in place of the lines, Views/Arena/ArenaLay.cs)
             {
                 if (!arFloorDone)
                     ArFloor(lo, hi, first);
@@ -359,7 +359,7 @@ namespace Arena
             }
             if (!still)
                 GatherFloorPulls();
-            V2 areaLo = lo, areaHi = hi;  // (the whole area, before the cut to the view below)
+            V2 areaLo = lo, areaHi = hi, areaFirst = first;  // (the whole area, before the cut to the view below)
             bool warpAll = !still && Juicy && ripples.Count > 0, bend = !still && FloorBends;
             float reach = FloorR * 2.4f;
             if (CamZoomed && !floorDemo)
@@ -390,6 +390,8 @@ namespace Arena
                     FloorLineCut(true, x, lo.Y, hi.Y, false, false, reach, grid);
                 for (float y = first.Y; y <= hi.Y + 0.5f; y += FloorStepY)
                     FloorLineCut(false, y, lo.X, hi.X, false, false, reach, grid);
+                if (arNow != null)
+                    ArFloor(areaLo, areaHi, areaFirst);  // (crashed, or rendering in: the hologram over it, Views/Arena/ArenaCrash.cs)
                 return;
             }
             if (Juicy && FloorStyle != 0)  // Flux, Seismo, Plates or Circuit (FloorStylesLook.cs)

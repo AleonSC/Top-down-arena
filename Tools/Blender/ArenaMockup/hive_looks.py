@@ -3,38 +3,8 @@ All of them pieces a rule can lay: panels 72 along a wall, tops 36 a side, hexag
 in the game a honey puddle slows you."""
 from stage import *
 from types import SimpleNamespace
-from looks import SEAMS, cell, key, long_runs
+from looks import LAMPS, SEAMS, cell, key, lamped, tops
 from wax import *
-
-
-def lamp_places(every=216):
-    for e in SEAMS:
-        if e.len < 100:
-            continue
-        n = max(1, round(e.len / every))
-        for k in range(n):
-            yield e, round((k + .5) * e.len / n / 36) * 36
-
-
-LAMPS = list(lamp_places())
-
-
-def lamped(e, s, l):
-    """A lamp hangs in the middle of this panel (so nothing worth seeing goes behind it)."""
-    return any(q is e and s + 6 < t < s + l - 6 for q, t in LAMPS)
-
-
-def outer(p, along):
-    return along and (p.y < 10 or p.y > 890) or not along and (p.x < -90 or p.x > 1690)
-
-
-def tops():
-    """The long stretches of wall top: (from, to, direction, across, is the arena's rim)."""
-    for run, along in long_runs(6):
-        a, b = cell(*run[0]), cell(*run[-1])
-        p, q = Vector(((a[0] + a[2]) / 2, (a[1] + a[3]) / 2)), Vector(((b[0] + b[2]) / 2, (b[1] + b[3]) / 2))
-        d = (q - p).normalized()
-        yield p, q, d, Vector((-d.y, d.x)), outer(p, along)
 
 
 # --- materials --------------------------------------------------------------------------------------------------------------------------

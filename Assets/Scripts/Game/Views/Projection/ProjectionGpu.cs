@@ -40,7 +40,8 @@ namespace Arena
             internal static readonly int Lens = Shader.PropertyToID("_PvLens"), Shake = Shader.PropertyToID("_PvShake"), Haze = Shader.PropertyToID("_PvHaze"),
                 Far = Shader.PropertyToID("_PvFar"), Low = Shader.PropertyToID("_PvLow"), Body = Shader.PropertyToID("_PvBody"), Hole = Shader.PropertyToID("_PvHole"),
                 Run = Shader.PropertyToID("_PvRun"), Tint = Shader.PropertyToID("_PvTint"), Ghost = Shader.PropertyToID("_PvGhost"), Test = Shader.PropertyToID("_PvTest"),
-                Art = Shader.PropertyToID("_PvArt"), ArtCut = Shader.PropertyToID("_PvArtCut");
+                Art = Shader.PropertyToID("_PvArt"), ArtCut = Shader.PropertyToID("_PvArtCut"),
+                WorldX = Shader.PropertyToID("_PvWorldX"), WorldY = Shader.PropertyToID("_PvWorldY"), WorldZ = Shader.PropertyToID("_PvWorldZ");
         }
 
         struct PvFig { public MsKept Kept; public Vector3 At; public int Head, Join; }  // At: its feet, in the camera's space; Head: where its pose starts in the frame's (GpuModels.cs)
@@ -304,7 +305,10 @@ namespace Arena
             bool me = pvXray && pvMe >= 0;
             var b = me ? pvBodies[pvMe] : default(PvBody);
             mat.SetVector(PvId.Body, new Vector4(b.Cx, b.Yb, b.Yt, me ? pvHoleR0 : 0f));
-            mat.SetVector(PvId.Hole, new Vector4(me ? 1f / Mathf.Max(1f, pvHoleR1 - pvHoleR0) : 1f, PvSeeThrough, 0f, 0f));
+            mat.SetVector(PvId.Hole, new Vector4(me ? 1f / Mathf.Max(1f, pvHoleR1 - pvHoleR0) : 1f, PvSeeThrough, Mathf.Repeat(Time.time, 100f), (int)PvOpens));
+            mat.SetVector(PvId.WorldX, new Vector4(pvRight.x, pvUp.x, pvFwd.x, pvCam.x));
+            mat.SetVector(PvId.WorldY, new Vector4(pvRight.y, pvUp.y, pvFwd.y, pvCam.y));
+            mat.SetVector(PvId.WorldZ, new Vector4(pvRight.z, pvUp.z, pvFwd.z, pvCam.z));
         }
 
         /// What's drawn next: with this material's pass, look and tint.
