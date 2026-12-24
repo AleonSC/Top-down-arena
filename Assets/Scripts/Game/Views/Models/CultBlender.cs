@@ -105,13 +105,13 @@ namespace Arena
         }
 
         /// An arm from the shoulder `sh` (`s` 1 left, -1 right), its hand closed on a rod at `at` running along `rod`.
-        void CultGrip(int s, Vector3 sh, Vector3 at, Vector3 rod, float bias = 0.4f)
+        void CultGrip(int s, Vector3 sh, Vector3 at, Vector3 rod, float bias = 0.4f, string hand = "grip")
         {
             Vector3 way = (at - sh).normalized, to = BmSleeve("sleeve", sh, at - way * 4f, V3(-0.5f, s * 0.8f, -0.8f), out Vector3 end, 24f, -1.2f);
             Vector3 back = Vector3.Cross(end, rod);
             if (back.z + back.y * s * 0.6f < 0f)
                 back = -back;
-            CultHand("grip", s, to + (at - (to + end * 4f - back.normalized * 1.6f)) * 0.6f, end, back, bias);
+            CultHand(hand, s, to + (at - (to + end * 4f - back.normalized * 1.6f)) * 0.6f, end, back, bias);
         }
 
         /// A hand with its wrist at `at`, pointing along `way`, its back to `back`: modelled left, mirrored for the right.
