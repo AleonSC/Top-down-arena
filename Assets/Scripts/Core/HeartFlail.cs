@@ -123,13 +123,16 @@ namespace Arena
                 {
                     p.HfAng = HfSwingAng(p.HfAim0, p.HfSide, p.HfT / HfSwingDur);
                     p.HfPos = p.Pos + V2.FromAngle(p.HfAng) * HfReachOf(p);
+                    int cut = 0;
                     foreach (var e in FoesInCircle(p.HfPos, HfHeartR, by: p.Id))
                     {
                         if (h.Hit.Contains(e.Id))
                             continue;
                         h.Hit.Add(e.Id);
                         HfHitEnemy(p, h, e, dmg, HfBpmHit, true);
+                        cut++;
                     }
+                    MeleeWeightCue(p, cut, dmg);  // MeleeHit.cs
                     break;
                 }
                 case HfSpin:
@@ -137,13 +140,16 @@ namespace Arena
                     p.HfAng = MathX.Fmod(p.HfAng + HfSpinOmega * dt, MathX.Tau);
                     p.HfPos = p.Pos + V2.FromAngle(p.HfAng) * HfSpinROf(p);
                     HfTickSpinCds(h, dt);
+                    int struck = 0;
                     foreach (var e in FoesInCircle(p.HfPos, HfHeartR, by: p.Id))
                     {
                         if (h.SpinCd.ContainsKey(e.Id))
                             continue;
                         h.SpinCd[e.Id] = HfSpinEvery;
                         HfHitEnemy(p, h, e, dmg * HfSpinMult, HfBpmSpinHit, false);
+                        struck++;
                     }
+                    MeleeWeightCue(p, struck, 0f, spin: true);
                     break;
                 }
                 case HfFly:
@@ -271,6 +277,7 @@ namespace Arena
                     h.Hit.Add(e.Id);
                     HfHitEnemy(p, h, e, dmg * HfLandMult, HfBpmHit, true);
                 }
+            MeleeWeightCue(p, h.Hit.Count, dmg * HfLandMult);
             HfSetMode(p, HfRoot);
             BroadcastFx(FxKind.HeartPulse, h.To, new V2(p.Id, 1f), HfBlood, HfLandR, 0.45f, Sfx.BossSplat);
         }

@@ -70,7 +70,7 @@ namespace Arena
             new WeaponDef { Id = WeaponId.Waterball, Charge = true, BotAlt = BallBotAlt, Range = (g, p, w, x) => p.Def.BodyR + w.Speed * w.Life * p.Stats.ShotSpeedMult * PierceReach(p), Kit = Kit.Elementalist, Role = Role.Dps, Choice = 4, Speed = 540f, Life = 0.85f, Damage = 13f, BotRange = 390f, ExtraDesc = "+1 waterball, fanned out", Name = "Waterball", Variant = true, FireInterval = Game.BallRecover,
                 Desc = "Primary Fire: Tap to spam small water balls; hold to grow a big one that soaks everything it rolls through (wet enemies are slowed) and splashes at the end.\n\nAlternative Fire: Swirl: the water ball whips once round you, shoving everything out and soaking it, and eats enemy shots.",
                 Sound = Sfx.WaterballLob },
-            new WeaponDef { Id = WeaponId.Earthball, Charge = true, BotAlt = BallBotAlt, Kit = Kit.Elementalist, Role = Role.Dps, Choice = 5, Speed = 480f, Life = 0.85f, Damage = 22f, BotRange = 380f, ExtraDesc = "+1 earthball, fanned out", Name = "Earthball", Variant = true, FireInterval = Game.BallRecover,
+            new WeaponDef { Id = WeaponId.Earthball, Charge = true, BotAlt = BallBotAlt, Kit = Kit.Elementalist, Role = Role.Dps, Choice = 5, Speed = 480f, Life = 0.85f, Damage = 15f, BotRange = 380f, ExtraDesc = "+1 earthball, fanned out", Name = "Earthball", Variant = true, FireInterval = Game.BallRecover,
                 Desc = "Primary Fire: Tap to spam small rocks; hold to grow a heavy one. It stuns the first enemy it hits, longer the bigger it is, then shatters into rubble.\n\nAlternative Fire: Swirl: the rock whips once round you, stunning everything it hits, and eats enemy shots.",
                 Sound = Sfx.EarthballHurl, AreaDesc = "the rubble 25% wider" },
         };

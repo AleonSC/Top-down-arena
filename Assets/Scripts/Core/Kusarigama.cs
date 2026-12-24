@@ -221,6 +221,7 @@ namespace Arena
             }
             p.MeleeGraceT = MeleeContactGrace;
             BroadcastFx(FxKind.Ring, e.Pos, KusariColor, e.Radius + 34f, 0.3f, Sfx.KusariSnap);
+            MeleeWeightCue(p, 1, dmg);  // the weight snaps taut (MeleeHit.cs)
         }
 
         void TickKusariWhirl(Player p, float dt)
@@ -239,7 +240,7 @@ namespace Arena
             float spin = Math.Min(1f, p.KusariHeld / KusariSpinUp);
             float sweep = KusariOmega * spin * dt, prev = MathX.Fmod(p.KusariAng, MathX.Tau), orbit = KusariOrbit(spin);
             p.KusariAng = MathX.Fmod(prev + sweep, MathX.Tau);
-            bool hitAny = false;
+            int struck = 0;
             foreach (var e in AllFoes(by: p.Id))
             {
                 e.KusariCd -= dt;
@@ -269,13 +270,14 @@ namespace Arena
                     continue;
                 }
                 float dmg = p.Weapon.Damage * p.Stats.DmgMult * (1f + KusariExtraDmg * ExtraShots(p)) * KusariWhirlDmg * NinjaHitMult(p.Id, Defs.KnightSlash, e);
-                hitAny = true;
+                struck++;
                 WeaponHurt(e, dmg, p.Id);
                 Daze(e);  // Daze.cs
                 ModHit(e, p.Id, dmg, Defs.KnightSlash, rel / d);
                 BroadcastFx(FxKind.Spark, p.Pos + rel / d * Math.Min(d, orbit), new Rgba(1f, 1f, 1f), 8f, 0.15f, Sfx.None);
             }
-            if (hitAny)
+            MeleeWeightCue(p, struck, 0f, spin: true);
+            if (struck > 0)
                 p.MeleeGraceT = MeleeContactGrace;  // you're in the thick of it: the bodies you've pulled in don't hurt
         }
 

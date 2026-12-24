@@ -272,12 +272,12 @@ namespace Arena
         /// The gold ribbon the head leaves while it can hit, sampled back along the motion.
         void DrawCenserTrail(V2 o, float aim, CenserMotion.Step s, float c, float reach, bool fin)
         {
-            const int N = 12;
+            const int N = 48;
             V2 pTip = default(V2), pIn = default(V2);
             bool have = false;
             for (int i = 0; i <= N; i++)
             {
-                float ci = c - i * 0.012f, k = ci / s.Dur;
+                float ci = c - i * 0.003f, k = ci / s.Dur;
                 if (ci < 0f || k < s.Hot0 - 0.04f || k > s.Hot1 + 0.03f)
                 {
                     have = false;

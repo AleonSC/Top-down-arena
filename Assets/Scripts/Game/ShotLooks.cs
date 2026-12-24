@@ -110,6 +110,11 @@ namespace Arena
                 DrawSunriseCrescent(b);  // all light (LightbringerFxLook.cs)
                 return;
             }
+            if (b.Kind == Defs.BloodShot || b.Kind == Defs.LeechShot || b.Kind == Defs.TransfuseShot || b.Kind == Defs.SanguineShot)
+            {
+                GlowDisc(b.Pos, 22f, BloodRim(b.Owner), 0.45f);  // the owner's colour, not enemy red (HemomancerLook.cs)
+                return;
+            }
             var w = ShotWeapon(b);
             var c = Defs.BulletColor(b.Kind);
             switch (w)

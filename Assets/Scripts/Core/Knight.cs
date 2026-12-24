@@ -472,6 +472,8 @@ namespace Arena
                 HamHitCue(p, s.Ham, hits.Count, hits[0].Pos);  // a Swing stance step connected: its sound, sparks and your hit-pause (HammerSwing.cs)
             if (hits.Count > 0 && s.LanceKind > 0)
                 LanceHitCue(p, s.LanceKind, hits.Count);  // a Lance step hit something: its sound, your hit-pause and shake (Lance.cs)
+            if (hits.Count > 0 && s.FromWeapon)
+                MeleeWeightCue(p, hits.Count, s.Dmg);  // the melee weapons without a cue of their own: your hit-pause and shake (MeleeHit.cs)
             if (s.Nod && hits.Count > 0)
                 BroadcastSound(Sfx.NodHit);  // the Nodachi bit something (the step's own sound was sent at the press)
             if (s.Vg > 0 && hits.Count > 0)
@@ -699,7 +701,7 @@ namespace Arena
             new WeaponDef { Id = WeaponId.Lance, Range = (g, p, w, x) => MeleeReach(p, p.LancePrimed || TwinBladesMotion.StepOf(p.Combo) == 3 ? w.Reach + BreachExtraReach + w.Grow * x : w.Reach), BotAlt = LanceBotAlt, Kit = Kit.Knight, Role = Role.Tank, Choice = 1, Damage = 14f, Reach = 178f, Grow = 30f, Melee = true, ExtraDesc = "The Breaching Thrust: +30 px reach, 24 px wider and +60 px knockback", Name = "Lance", FireInterval = 0.24f,
                 Desc = "Primary Fire: A four-step lance combo that ends in a thrust that shoves and stuns.\n\nAlternative Fire: Hook the nearest enemy and haul it in." },
             new WeaponDef { Id = WeaponId.Halberd, BotAlt = HalberdBotAlt, BotAltHold = true, Kit = Kit.Knight, Role = Role.Tank, Choice = 2, Damage = 30f, Reach = 200f, Grow = 30f, Melee = true, ExtraDesc = "+30 px reach and +10% damage on every step and the rend", Name = "Halberd", FireInterval = 0.6f,
-                Desc = "Primary Fire: A long, thin sweep that hits each enemy once." },
+                Desc = "Primary Fire: A long, thin sweep that hits each enemy once.\n\nAlternative Fire: Hold to drag the blade and cut a crack in the ground, let go and it erupts, stunning everything on it." },
             new WeaponDef { Id = WeaponId.BulwarkBarrier, BotAlt = BulwarkBarrierBotAlt, BotAltHold = true, Kit = Kit.Knight, Role = Role.Tank, Choice = 3, Damage = 12f, Reach = 80f, Grow = 15f, Melee = true, ExtraDesc = "+15 px reach and +10% damage on the chain, and +20% Shield Bash damage", Name = "Bulwark Barrier", FireInterval = 0.3f,
                 Desc = "Primary Fire: A shield that stops every shot at your front, plus a three-hit combo that ends in a stun.\n\nAlternative Fire: Hold to brace, then bash with a dash." },
             // Healer

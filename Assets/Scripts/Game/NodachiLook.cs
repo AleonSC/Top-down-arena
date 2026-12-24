@@ -17,8 +17,8 @@ namespace Arena
     {
         static readonly Rgba NodInk = new Rgba(0.03f, 0.03f, 0.05f), NodSleeve = new Rgba(0.13f, 0.13f, 0.18f), NodWrap = new Rgba(0.16f, 0.12f, 0.2f),
             NodWrapLine = new Rgba(0.75f, 0.68f, 0.88f), NodGuardGold = Rgba.Gold, NodEdge = new Rgba(0.97f, 0.98f, 1f);
-        const float NodBlend = 0.2f, NodTrailDt = 0.012f;
-        const int NodTrailN = 12;
+        const float NodBlend = 0.2f, NodTrailDt = 0.003f;
+        const int NodTrailN = 48;
 
         class NodView { public int Key = -1; public float Since = 99f, LastAim; public NodachiMotion.Pose From, Last; }
         readonly Dictionary<int, NodView> nodViews = new Dictionary<int, NodView>();

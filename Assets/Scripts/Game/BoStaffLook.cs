@@ -223,12 +223,12 @@ namespace Arena
             {
                 // Sage ribbon: a soft sweep from the tip in toward the staff's upper half, brightest at the head and fading in 0.14 s
                 // (only while it is struck, so the wind-up and the return leave nothing behind).
-                const int N = 18;
+                const int N = 72;
                 bool ok = false;
                 V2 pTip = default(V2), pInn = default(V2);
                 for (int i = 0; i <= N; i++)
                 {
-                    float ts = tm - i * 0.008f;
+                    float ts = tm - i * 0.002f;
                     if (ts < BoTrailA[mv] || ts > BoTrailB[mv])
                     {
                         ok = false;
@@ -238,7 +238,7 @@ namespace Arena
                     V2 d = V2.FromAngle(aim + P.A), tip = o + d * (P.P + BoHalf), inn = tip - d * 52f;
                     if (ok)
                     {
-                        float a = Mathf.Pow(1f - (float)i / N, 1.5f) * Mathf.Clamp01(pTip.DistanceTo(tip) / 9f);
+                        float a = Mathf.Pow(1f - (float)i / N, 1.5f) * Mathf.Clamp01(pTip.DistanceTo(tip) / 2.25f);
                         var fill = col.WithAlpha(0.5f * a);
                         VTri(pTip, fill, tip, fill, inn, fill);
                         VTri(pTip, fill, inn, fill, pInn, fill);

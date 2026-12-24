@@ -16,8 +16,8 @@ namespace Arena
     {
         static readonly Rgba SabreHi = new Rgba(0.93f, 0.95f, 0.98f), SabreLo = new Rgba(0.62f, 0.68f, 0.78f), SabreEdge = new Rgba(0.92f, 0.96f, 1f),
             SabreGold = new Rgba(0.85f, 0.66f, 0.26f), SabreGrip = new Rgba(0.16f, 0.14f, 0.13f), TwinTrail = new Rgba(0.67f, 0.84f, 1f);
-        const int TwinTrailN = 9;
-        const float TwinTrailDt = 0.012f;
+        const int TwinTrailN = 36;
+        const float TwinTrailDt = 0.003f;
 
         /// The step effect of this player that is playing now (the newest), or null; `fang` too for Twin Fang.
         Effect TwinFxOf(int id, out Effect fang)

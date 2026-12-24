@@ -239,10 +239,11 @@ namespace Arena
         }
 
         /// A wobbling clot of blood: a dark rim, a lighter body, a bright lobe toward the light, strands across, a glint.
-        void DrawClotBlob(V2 c, float r, float t, float s, float glow)
+        void DrawClotBlob(V2 c, float r, float t, float s, float glow, Rgba rim)
         {
             if (glow > 0f)
-                Circle(c, r * 2f, new Rgba(1f, 0.2f, 0.31f, 0.18f * glow), 20);
+                Circle(c, r * 2f, rim.WithAlpha(0.18f * glow), 20);
+            ClotFan(c, r + 2.2f, t, s, rim);  // (its owner's colour: HemomancerLook.cs BloodRim)
             ClotFan(c, r, t, s, ClotDeep);
             ClotFan(c + new V2(-r * 0.08f, -r * 0.1f), r * 0.82f, t, s + 1f, ClotMid);
             ClotFan(c + new V2(-r * 0.3f, -r * 0.34f), r * 0.42f, t, s + 2f, ClotBright.WithAlpha(0.9f));
@@ -283,7 +284,7 @@ namespace Arena
             PvShotUp(z);
             for (int g = 3; g >= 1; g--)
                 ClotFan(at + back * (g * 9f), r * (1f - g * 0.12f), t, b.Id + g, ClotMid.WithAlpha(0.18f * (4 - g) / 3f));
-            DrawClotBlob(at, r, t * 1.6f, b.Id * 0.7f, 0.6f);
+            DrawClotBlob(at, r, t * 1.6f, b.Id * 0.7f, 0.6f, BloodRim(b.Owner));
         }
 
         /// The Gore Mortar's charge: a ring filling round you and the clot swelling in your hand (everyone's), and for
@@ -305,7 +306,7 @@ namespace Arena
             Arc(p.Disp, ringR, full ? 4.5f : 3f, full ? pink : red.WithAlpha(0.9f), 32, -MathX.Pi / 2f, MathX.Tau * Mathf.Max(0.02f, c));
             V2 hand = ClotHand(p), aim = V2.FromAngle(p.Aim);
             float clotR = 6f + 9f * ClotEase(c);
-            DrawClotBlob(hand + aim * (clotR * 0.5f), clotR, t, 1.3f, 0.4f + 0.6f * c * (full ? 1f : 0.5f));
+            DrawClotBlob(hand + aim * (clotR * 0.5f), clotR, t, 1.3f, 0.4f + 0.6f * c * (full ? 1f : 0.5f), BloodRim(p.Id));
             if (full && clotFullAt.TryGetValue(p.Id, out fullAt) && t - fullAt < 0.35f)  // it's full: a snap of light
             {
                 float f = (t - fullAt) / 0.35f;
@@ -412,21 +413,21 @@ namespace Arena
             // The crust first, under the wet middle that shrinks as it sets.
             if (ck > 0f)
             {
-                PoolFan(p, R, z.Id, false, t, CrustDark.WithAlpha(end));
-                PoolFan(p + lit * (R * 0.2f), R * 0.86f, z.Id, false, t, CrustBody.WithAlpha(end));
-                PoolFan(p + lit * (R * 0.4f), R * 0.45f, z.Id, false, t, CrustHi.WithAlpha(0.7f * end));
+                PoolFan(p, R, z.Id, false, t, CrustDark.WithAlpha(0.55f * end));
+                PoolFan(p + lit * (R * 0.2f), R * 0.86f, z.Id, false, t, CrustBody.WithAlpha(0.35f * end));
+                PoolFan(p + lit * (R * 0.4f), R * 0.45f, z.Id, false, t, CrustHi.WithAlpha(0.25f * end));
             }
             float w = 1f - 0.97f * crust;
             if (w > 0.03f)
             {
-                PoolFan(p, R * w, z.Id, wet, t, PoolRim.WithAlpha(end));
-                PoolFan(p + lit * (R * w * 0.15f), R * w * 0.9f, z.Id, wet, t, PoolBody.WithAlpha(end));
-                PoolFan(p + lit * (R * w * 0.35f), R * w * 0.55f, z.Id, wet, t, PoolHi.WithAlpha(0.75f * end));
-                PoolFan(p + lit * (R * w * 0.5f), R * w * 0.28f, z.Id, wet, t, PoolHi.Mix(new Rgba(0.85f, 0.25f, 0.33f), 0.5f).WithAlpha(0.5f * end));
+                PoolFan(p, R * w, z.Id, wet, t, PoolRim.WithAlpha(0.42f * end));
+                PoolFan(p + lit * (R * w * 0.15f), R * w * 0.9f, z.Id, wet, t, PoolBody.WithAlpha(0.25f * end));
+                PoolFan(p + lit * (R * w * 0.35f), R * w * 0.55f, z.Id, wet, t, PoolHi.WithAlpha(0.14f * end));
+                PoolFan(p + lit * (R * w * 0.5f), R * w * 0.28f, z.Id, wet, t, PoolHi.Mix(new Rgba(0.85f, 0.25f, 0.33f), 0.5f).WithAlpha(0.12f * end));
             }
             if (ck > 0f)  // the cracks, running out from the middle as it sets
             {
-                var dark = new Rgba(0.06f, 0.01f, 0.01f, 0.9f * end);
+                var dark = new Rgba(0.06f, 0.01f, 0.01f, 0.45f * end);
                 var edge = new Rgba(0.75f, 0.43f, 0.31f, 0.28f * end);
                 for (int i = 0; i < 8; i++)
                 {
@@ -467,7 +468,7 @@ namespace Arena
                 V2 at = p + V2.FromAngle(PoolHash(z.Id, 210 + k) * MathX.Tau) * (R * (0.15f + 0.6f * PoolHash(z.Id, 220 + k))) + new V2(0f, -26f * ph);
                 Circle(at, 1.6f + 1.2f * (1f - ph), new Rgba(1f, 0.72f, 0.76f, 0.55f * Mathf.Sin(ph * MathX.Pi) * end), 6);
             }
-            PoolOutline(p, R, z.Id, wet, t, 3f, (ck > 0f ? new Rgba(0.11f, 0.035f, 0.025f) : new Rgba(0.13f, 0.01f, 0.03f)).WithAlpha(0.95f * end));
+            PoolOutline(p, R, z.Id, wet, t, 4f, (ck > 0f ? new Rgba(0.42f, 0.13f, 0.09f) : new Rgba(0.62f, 0.05f, 0.14f)).WithAlpha(0.95f * end));
             if (wet && age > 0.15f)  // the rim arc: when it closes, the pool sets
             {
                 float f = MathX.Clamp01((age - 0.15f) / (Game.PoolCongeal - 0.15f));
