@@ -6,7 +6,7 @@ using System; using System.Collections.Generic; using System.IO; using System.Re
 //   GPULIGHT=pixel the models lit at each pixel
 //   GPUFINE=0      <name>.cpu as the game draws it without the card: Blender's shapes coarser (default: as fine, so only mistakes differ)
 static partial class Shot {
-  static readonly string[] GpuNames = { "_PvLens", "_PvShake", "_PvHaze", "_PvFar", "_PvLow", "_PvBody", "_PvHole", "_PvRun", "_PvTint", "_PvGhost", "_GmRight", "_GmUp", "_GmAhead", "_GmLight", "_GmRim" };
+  static readonly string[] GpuNames = { "_PvLens", "_PvShake", "_PvHaze", "_PvFar", "_PvLow", "_PvBody", "_PvHole", "_PvRun", "_PvTint", "_PvGhost", "_GmRight", "_GmUp", "_GmAhead", "_GmLight", "_GmRim", "_PvArtCut" };
   /// One frame as it goes to the card (or through the camera on the CPU), to <name>.gpu (.cpu).
   static void GpuRecord(string name, bool gpu, Action frame) {
     int draws = 0, view = 0, sets = 0, passes = 0, posed = 0, other = 0; Mesh whole = null; bool sheeted = false;  // (whole: the frame's own mesh, drawn first)

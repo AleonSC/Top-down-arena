@@ -73,12 +73,14 @@ namespace Arena
             {
                 if (b.Kind != Defs.FocusArrow)
                     continue;
-                V2 dir = b.Vel.Normalized(), side = dir.Orthogonal();
+                V2 dir = b.Vel.Normalized(), side = dir.Orthogonal(), shown = ShotShown(b);
+                partZ = GunShotZ(b);
                 for (int n = Mathf.Max(0, Mathf.RoundToInt(Rnd(0.2f, 1.2f) * 54f * dt)); n > 0; n--)
                 {
                     float life = Rnd(0.25f, 0.4f);
-                    AddPart(new Part { Kind = PBowWind, Pos = b.Pos + side * Rnd(-25f, 25f), Vel = dir * 260f, Rot = b.Vel.Angle, Life = life, Max = life, Col = BowWind });
+                    AddPart(new Part { Kind = PBowWind, Pos = shown + side * Rnd(-25f, 25f), Vel = dir * 260f, Rot = b.Vel.Angle, Life = life, Max = life, Col = BowWind });
                 }
+                partZ = 0f;
                 HashSet<int> hit;
                 if (!focusHit.TryGetValue(b.Id, out hit))
                     focusHit[b.Id] = hit = new HashSet<int>();
@@ -107,13 +109,14 @@ namespace Arena
                 bowSeen[owner.Id] = s = new BowSeen();
             s.Focus = true;
             float aim = b.Vel.Angle;
+            V2 at = ShotMuzzle(b);
             for (int i = 0; i < 3; i++)
             {
                 float life = 0.35f + i * 0.08f;
-                AddPart(new Part { Kind = PBowCrescent, Pos = b.Pos, Rot = aim, Life = life, Max = life, A0 = i * 0.09f, Col = BowWind });
+                AddPart(new Part { Kind = PBowCrescent, Pos = at, Rot = aim, Life = life, Max = life, A0 = i * 0.09f, Col = BowWind });
             }
-            Ring(b.Pos, 52f, 0.4f, BowGold);
-            Sparks(b.Pos, BowGoldHot, 8, 260f, 0.3f, 2.2f);
+            Ring(at, 52f, 0.4f, BowGold);
+            Sparks(at, BowGoldHot, 8, 260f, 0.3f, 2.2f);
             focusCalls.Add(new FocusCall { Pos = owner.Disp + new V2(0f, -owner.Def.BodyR - 20f), T = 0f });
             if (owner.Id == game.MyId)
             {
@@ -133,7 +136,9 @@ namespace Arena
                 bowSeen[owner.Id] = s = new BowSeen();
             s.SnapT = juiceClock; s.Focus = false;
             float aim = (b.Pos - owner.Pos).Angle;
-            AddPart(new Part { Kind = PBowFan, Pos = owner.Disp, Rot = aim, Life = 0.3f, Max = 0.3f, Col = ScatterTeal });
+            GunShotSeen gun;
+            V2 from = GunShotOf(b, out gun) ? gun.Tip - V2.FromAngle(aim) * 26f : owner.Disp;  // (in 3D round the drawn bow, Views/Models/GunMuzzle.cs)
+            AddPart(new Part { Kind = PBowFan, Pos = from, Rot = aim, Life = 0.3f, Max = 0.3f, Col = ScatterTeal });
         }
 
         /// A Focus or Scatter arrow is gone (Juice.cs ShotsGone): a gust where a Focus arrow ends, a Scatter arrow that missed sticks in the floor.

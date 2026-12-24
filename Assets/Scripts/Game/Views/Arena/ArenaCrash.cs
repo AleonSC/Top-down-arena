@@ -134,7 +134,7 @@ namespace Arena
         sealed class PlainTheme : ArTheme
         {
             public PlainTheme() { Slabs = Tops = new[] { "" }; Drain = ""; LampReach = 1f; }
-            public override string Panel(float x, float y, float run, bool whole) => "";
+            public override string Panel(ArRun r, float s, float w, bool whole) => "";
             public override void DressRun(ArenaApp a, ArRun r) { }
             public override void DressTop(ArenaApp a, ArPiece top, float x0, float y0, float x1, float y1, bool alongX, float length) { }
             public override void DressFloor(ArenaApp a) { }
@@ -184,11 +184,10 @@ namespace Arena
             var p = new ArPiece { Mid = new Vector3((x0 + x1) * 0.5f, (y0 + y1) * 0.5f, PvWallH), R = new V2(x1 - x0, y1 - y0).Length * 0.5f, Top = true, X0 = x0, Y0 = y0, X1 = x1, Y1 = y1 };
             ArPlainLid(p, x0, y0, x1, y1);
             const float E = PvLidEdgeW;
-            if (y0 == of.Y0) { PvOpen(true, y0, x0, x1, -1f); foreach (var iv in pvOpen) ArPlainLid(p, iv.x, y0, iv.y, y0 + E); }
-            if (y1 == of.Y1) { PvOpen(true, y1, x0, x1, 1f); foreach (var iv in pvOpen) ArPlainLid(p, iv.x, y1 - E, iv.y, y1); }
-            if (x0 == of.X0) { PvOpen(false, x0, y0, y1, -1f); foreach (var iv in pvOpen) ArPlainLid(p, x0, iv.x, x0 + E, iv.y); }
-            if (x1 == of.X1) { PvOpen(false, x1, y0, y1, 1f); foreach (var iv in pvOpen) ArPlainLid(p, x1 - E, iv.x, x1, iv.y); }
-            p.Bare = p.Quads.Count;
+            if (y0 == of.Y0) { PvOpen(true, y0, x0, x1, -1f); foreach (var iv in pvOpen) { ArRim(p, iv.x, y0, iv.y, y0 + E); ArPlainLid(p, iv.x, y0, iv.y, y0 + E); } }
+            if (y1 == of.Y1) { PvOpen(true, y1, x0, x1, 1f); foreach (var iv in pvOpen) { ArRim(p, iv.x, y1 - E, iv.y, y1); ArPlainLid(p, iv.x, y1 - E, iv.y, y1); } }
+            if (x0 == of.X0) { PvOpen(false, x0, y0, y1, -1f); foreach (var iv in pvOpen) { ArRim(p, x0, iv.x, x0 + E, iv.y); ArPlainLid(p, x0, iv.x, x0 + E, iv.y); } }
+            if (x1 == of.X1) { PvOpen(false, x1, y0, y1, 1f); foreach (var iv in pvOpen) { ArRim(p, x1 - E, iv.x, x1, iv.y); ArPlainLid(p, x1 - E, iv.x, x1, iv.y); } }
             arPieces.Add(p);
         }
 

@@ -1,28 +1,13 @@
 """The Warden's cellblock kit for the game's 3D view (Assets/Scripts/Game/Views/Arena/): concrete wall panels, cell doors, floor slabs, wall
-tops, crate boards and stencilled lettering, each baked flat in Blender with its own relief, dirt and soft shade, all in one picture.
+tops, crate boards and stencilled lettering, each baked flat in Blender with its own relief, dirt and soft shade, all in one picture (bake.py).
 The game lays them by rule along whatever walls a map has, and adds the light that depends on the place (sides, lamps, corners).
-Usage: ../.venv/bin/python cellblock.py [out file]     (../build.sh cellblock runs it; about 3 minutes)
-  ONLY=door0,slab1  just those, as <SHEET>.png           SHEET=<file.png>  the picture to look at           SPP  samples (48)
-File: "KIT1"; the picture's size; a count, each piece: name (a length byte, ASCII), its place in the picture x y w h (shorts, from the top left), its middle
-colour r g b (bytes), 1 if it's paint (the picture is how much of it there is); then the picture (a length and a JPEG)."""
-import io, math, os, struct, sys, tempfile
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [os.path.join(HERE, '..', 'ArenaMockup'), os.path.join(HERE, '..', 'Desk')]
-import bpy
-bpy.ops.wm.read_factory_settings(use_empty=True)
-import numpy as np
-from PIL import Image
-from kit import Mat, glow, lin
+Usage: ../.venv/bin/python cellblock.py [out file]     (../build.sh cellblock runs it; about 3 minutes)"""
+import math
+from bake import B, M, PAINT, PX, above, file, front, kit
+from kit import Mat, glow
 from materials import concrete, painted, stencil, text, wood
 from mathutils import Matrix, Vector
-from solids import Build, Edge, U, W, dice
-
-E = os.environ.get
-OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '..', '..', '..', 'Assets', 'Resources', 'Arena', 'Cellblock.bytes')
-PX, EDGE, WIDE = 4, 8, 2048    # pixels a unit, what each piece carries on past its edge, the picture's width
-M = 72.                        # a panel and a slab, in the game's units
-S = bpy.context.scene
-B = Build()
+from solids import Edge, W, dice
 
 raw = concrete('Concrete', (.44, .44, .42), stain=.55)
 dado = concrete('Painted concrete', (.17, .33, .345), stain=.45, rough=.6)
@@ -237,7 +222,7 @@ def line(k, w, h):
     return lambda: above(x, y, w, h)
 
 
-# name: how it's built, its size in units, pixels a unit, is it paint
+# name: how it's built, its size in units, pixels a unit, its kind (0: a picture)
 PIECES = {}
 for i in range(4):
     PIECES['panel%d' % i] = (lambda i=i: panel(i), M, M, PX, 0)
@@ -257,110 +242,10 @@ for i in range(2):
 PIECES['steeltop'] = (lambda: locker_top(5), M, M, 3, 0)
 PIECES['steelside'] = (lambda: locker_side(25), M, M, 3, 0)
 for i, c in enumerate('ABCD'):
-    PIECES['block%d' % i] = (lambda i=i, c=c: letters(i, 'BLOCK ' + c, 36, 156, 40), 156, 40, 3, 1)
-PIECES['noentry'] = (lambda: letters(5, 'NO ENTRY', 36, 176, 40), 176, 40, 3, 1)
-PIECES['line'] = (lambda: line(8, M, 4), M, 4, PX, 1)
-PIECES['wire'] = (lambda: wire(40), M, 22, 7, 1)
+    PIECES['block%d' % i] = (lambda i=i, c=c: letters(i, 'BLOCK ' + c, 36, 156, 40), 156, 40, 3, PAINT)
+PIECES['noentry'] = (lambda: letters(5, 'NO ENTRY', 36, 176, 40), 176, 40, 3, PAINT)
+PIECES['line'] = (lambda: line(8, M, 4), M, 4, PX, PAINT)
+PIECES['wire'] = (lambda: wire(40), M, 22, 7, PAINT)
 PIECES['lamp'] = (lambda: lampface(30), 14, 14, 9, 0)
 
-
-# --- taking them ----------------------------------------------------------------------------------------------------------------------------
-
-def look(at, way, up):
-    cam = bpy.data.objects.get('Eye')
-    if cam is None:
-        cam = bpy.data.objects.new('Eye', bpy.data.cameras.new('Eye'))
-        S.collection.objects.link(cam)
-        S.camera = cam
-        cam.data.type = 'ORTHO'
-        cam.data.clip_end = 100.
-    z = -Vector(way).normalized()
-    x = Vector(up).cross(z).normalized()
-    cam.matrix_world = Matrix.Translation(at) @ Matrix((x, z.cross(x), z)).transposed().to_4x4()
-    return cam
-
-
-def front(e, s, z, w, h):
-    look(e.at(s, 60, z), -e.n.to_3d(), (0, 0, 1))
-    light((.55, 1., -.8) if w > 20 else (.3, 1., -.5))
-
-
-def above(x, y, w, h):
-    look(W(x, y, 60), (0, 0, -1), (0, 1, 0))
-    light((.5, .35, -1.1))
-
-
-def light(way):
-    """Soft daylight from the upper left, so a white board comes out just short of white: the place's own light is the game's to add."""
-    o = bpy.data.objects.get('Sun')
-    if o is None:
-        d = bpy.data.lights.new('Sun', 'SUN')
-        d.energy, d.angle, d.color = 2.3, math.radians(14), (1., .985, .96)
-        o = bpy.data.objects.new('Sun', d)
-        S.collection.objects.link(o)
-        w = bpy.data.worlds.new('Sky')
-        S.world = w
-        w.use_nodes = True
-        b = next(n for n in w.node_tree.nodes if n.type == 'BACKGROUND')
-        b.inputs[0].default_value, b.inputs[1].default_value = (.86, .93, 1., 1), .62
-    o.matrix_world = Vector(way).to_track_quat('-Z', 'Y').to_matrix().to_4x4()
-
-
-def bake(name):
-    build, w, h, px, flat = PIECES[name]
-    for o in list(bpy.data.objects):
-        if o.name not in ('Eye', 'Sun'):
-            bpy.data.objects.remove(o, do_unlink=True)
-    aim = build()
-    B.done(name)
-    aim()
-    r = S.render
-    r.engine = 'CYCLES'
-    r.resolution_x, r.resolution_y, r.resolution_percentage = round(w * px) + 2 * EDGE, round(h * px) + 2 * EDGE, 100
-    S.camera.data.ortho_scale = max(r.resolution_x, r.resolution_y) / px * U
-    c = S.cycles
-    c.device, c.samples, c.use_denoising, c.denoiser = 'CPU', int(E('SPP', '48')), True, 'OPENIMAGEDENOISE'
-    c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.transparent_max_bounces = 4, 2, 1, 8
-    S.view_settings.view_transform = 'Standard'
-    S.world.node_tree.nodes['Background'].inputs[1].default_value = 0. if flat else .62
-    bpy.data.objects['Sun'].hide_render = bool(flat)
-    r.image_settings.file_format = 'PNG'
-    r.film_transparent = False
-    p = os.path.join(tempfile.gettempdir(), 'kit_%d.png' % os.getpid())
-    r.filepath = p
-    bpy.ops.render.render(write_still=True)
-    a = np.asarray(Image.open(p).convert('RGB')).copy()
-    os.remove(p)
-    return a
-
-
-names = [n for n in PIECES if not E('ONLY') or n in E('ONLY').split(',')]
-made = {n: bake(n) for n in names}
-# shelves, tall ones first
-x = y = high = 0
-place = {}
-for n in sorted(names, key=lambda n: (-made[n].shape[0], names.index(n))):
-    h, w = made[n].shape[:2]
-    if x + w > WIDE:
-        x, y, high = 0, y + high, 0
-    place[n] = (x, y)
-    x, high = x + w, max(high, h)
-tall = -(-(y + high) // 256) * 256
-sheet = np.zeros((tall, WIDE, 3), np.uint8)
-for n, (x, y) in place.items():
-    sheet[y:y + made[n].shape[0], x:x + made[n].shape[1]] = made[n]
-print(len(names), 'pieces,', WIDE, 'x', tall)
-if E('SHEET'):
-    Image.fromarray(sheet).save(E('SHEET'))
-if not E('ONLY'):
-    jpg = io.BytesIO()
-    Image.fromarray(sheet).save(jpg, 'JPEG', quality=92, subsampling=0, optimize=True)
-    out = [b'KIT1', struct.pack('<3i', WIDE, tall, len(names))]
-    for n in names:
-        a = made[n][EDGE:-EDGE, EDGE:-EDGE]
-        mid = a.reshape(-1, 3).mean(0).round().astype(int)
-        out.append(struct.pack('B', len(n)) + n.encode('ascii') + struct.pack('<4h4B', place[n][0] + EDGE, place[n][1] + EDGE, a.shape[1], a.shape[0], *mid, PIECES[n][4]))
-    out += [struct.pack('<i', len(jpg.getvalue())), jpg.getvalue()]
-    os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    open(OUT, 'wb').write(b''.join(out))
-    print(OUT, len(b''.join(out)) // 1024, 'KB')
+kit(PIECES, file('Cellblock'))

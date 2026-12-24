@@ -26,7 +26,7 @@ static partial class Shot {
     var gm = host.Game; gm.Bot = false;
     var flags = BindingFlags.NonPublic | BindingFlags.Instance;
     var spawn = typeof(Game).GetMethod("SpawnEnemyAt", flags);
-    var juice = typeof(ArenaApp).GetMethod("UpdateJuice", flags);
+    var juice = typeof(ArenaApp).GetMethod((Environment.GetEnvironmentVariable("VIEW") ?? "").StartsWith("3d") ? "DrawWorld" : "UpdateJuice", flags);
     foreach (var e in gm.Enemies.Values) e.Hp = 0f;
     gm.Props.Clear(); gm.Layout = LayoutId.Open;
     if (gm.Profile != null) foreach (EnemyType et in Enum.GetValues(typeof(EnemyType))) gm.Profile.TagSeen[et.ToString()] = 99;
@@ -47,7 +47,7 @@ static partial class Shot {
     int altFrames = 0;
     Action frame = () => {
       for (int i = 0; i < mobs.Count; i++) { mobs[i].FireT = 99f; if (mobs[i].KnockLeft.Length < 0.01f && phase != "focus") mobs[i].Pos = spots[i]; mobs[i].Disp = mobs[i].Pos; }
-      me.Pos = home; me.InvulnT = 1f;
+      me.Pos = home; me.InvulnT = 0f;
       host.Poll(); gm.FixedStep(1f / 60f, new PlayerInput { AimAt = home + new V2(300f, 0f), Fire = fire, WeaponAction = alt && altFrames++ < 3 }); gm.Update(1f / 60f);
       me.Disp = me.Pos;
       Time.unscaledTime += 1f / 60f;

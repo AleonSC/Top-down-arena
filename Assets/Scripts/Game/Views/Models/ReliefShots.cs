@@ -16,16 +16,19 @@ namespace Arena
         bool rlDiscOn;        // a round gradient (GradDisc, GlowDisc) of a shot: it faces the camera round rlDiscC
         V2 rlDiscC;
 
-        /// A shot (or a thing that hangs in the air like one) of radius r at `at` is drawn next; `alpha`: how faded it is.
-        void PvShotAt(V2 at, float r, float alpha = 1f)
+        float pvShotRise;     // a lobbed shot flies this much higher still: it is leaving a gun held up off the floor (GunMuzzle.cs)
+
+        /// A shot (or a thing that hangs in the air like one) of radius r at `at` is drawn next, `lift` off the floor; `alpha`: how faded it is.
+        void PvShotAt(V2 at, float r, float alpha = 1f, float lift = PvShotLift)
         {
             if (!Pv3D)
                 return;
             r = Mathf.Max(3f, r);
+            pvShotRise = 0f;
             PvReliefEnd();
             pvMode = 0;
             Circle(at, r * 0.9f, new Rgba(0f, 0f, 0f, 0.32f * alpha), 8);  // its shadow
-            PvReliefBegin(at, r, PvShotLift, 1f, 6f);
+            PvReliefBegin(at, r, lift, 1f, 6f);
             rlLong = 40f;  // (a long thin round is still a solid)
             rlShot = true;
             rlOrb = false;
@@ -38,7 +41,7 @@ namespace Arena
             if (!rlOn || !rlShot)
                 return;
             RlFlush();
-            rlZ0 = rlFlatZ = Mathf.Max(rlR, lift + rlR);
+            rlZ0 = rlFlatZ = Mathf.Max(rlR, lift + rlR) + pvShotRise;
             rlShift = new V2(0f, lift);
         }
 

@@ -181,10 +181,10 @@ namespace Arena
             for (int i = 0; i < p.Quads.Count; i++)
             {
                 var q = p.Quads[i];
-                if (p.Solid && !p.Top && q.Out.z <= 0.5f && ArBack(PvToCam(q.A.x, q.A.y, q.A.z), PvToCam(q.B.x, q.B.y, q.B.z), PvToCam(q.D.x, q.D.y, q.D.z)))
+                if ((p.Solid && !p.Top || q.Side) && q.Out.z <= 0.5f && ArBack(PvToCam(q.A.x, q.A.y, q.A.z), PvToCam(q.B.x, q.B.y, q.B.z), PvToCam(q.D.x, q.D.y, q.D.z)))
                     continue;
-                if (q.U0 < 0f)
-                    continue;  // (paint)
+                if (q.U0 < 0f || q.V0 < 0f)
+                    continue;  // (paint, a cut-out)
                 if (q.Out.x != 0f || q.Out.y != 0f || q.Out.z != 0f)
                 {
                     float k = q.U0 > 0f && pvGpu ? 1.05f : 0.55f;
@@ -240,7 +240,7 @@ namespace Arena
             ArFaceBand(p, 0f, PvWallH, 0f, ArVoid);
             foreach (var q in p.Quads)
             {
-                if (q.C.z <= q.A.z)
+                if (q.C.z <= q.A.z || q.Side)
                     continue;
                 bool shade = q.U0 == 0f;
                 int rows = shade ? 1 : 3;
@@ -249,7 +249,7 @@ namespace Arena
                     float z = Mathf.Lerp(q.A.z, q.C.z, (k + 0.5f) / rows), row = Mathf.Floor(z / 8f), d = ArBeat(row * 19f, Mathf.Floor(p.Mid.y / 72f) * 7f, 11f, 81, out _);
                     float off = shade || d < 0.35f ? 0f : (d - 0.67f) * 3f * most;
                     ArPut(ArBandOf(q, (float)k / rows, (k + 1f) / rows, off));
-                    if (Mathf.Abs(off) > most * 0.45f)
+                    if (Mathf.Abs(off) > most * 0.45f && q.V0 >= 0f)  // (once a row: not for what hangs on it)
                     {
                         float z0 = Mathf.Lerp(q.A.z, q.C.z, (float)k / rows), z1 = Mathf.Lerp(q.A.z, q.C.z, (k + 1f) / rows);
                         { bool was = ArGlow(); ArFaceBand(p, z0, z1, off * 1.6f, ArGlass.WithAlpha(0.22f)); ArFaceBand(p, z0, z1, -off, ArFringe.WithAlpha(0.18f)); pvGlowNow = was; }
@@ -326,15 +326,12 @@ namespace Arena
             for (int i = 0; i < p.Quads.Count; i++)
             {
                 var q = p.Quads[i];
-                if (q.Out.z > 0.5f && (q.U0 != 0f || i == 0 || p.Round > 0f))
+                if (i == 0 || p.Round > 0f)
                     ArTri2(PvToCam(q.A.x, q.A.y, q.A.z), PvToCam(q.B.x, q.B.y, q.B.z), PvToCam(q.C.x, q.C.y, q.C.z), PvToCam(q.D.x, q.D.y, q.D.z), fill);
             }
-            for (int i = 1; i < p.Bare; i++)  // its open edges
-            {
-                var q = p.Quads[i];
-                if (q.U0 == 0f)
-                    ArTri2(PvToCam(q.A.x, q.A.y, q.A.z), PvToCam(q.B.x, q.B.y, q.B.z), PvToCam(q.C.x, q.C.y, q.C.z), PvToCam(q.D.x, q.D.y, q.D.z), ArGlass.WithAlpha(0.6f * on));
-            }
+            if (p.Rims != null)
+                foreach (var e in p.Rims)
+                    ArFlat(e.x, e.y, e.z, e.w, PvWallH, ArGlass.WithAlpha(0.6f * on));
         }
 
         // --- The floor ----------------------------------------------------------------------------------------------------------------------

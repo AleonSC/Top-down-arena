@@ -214,10 +214,10 @@ def weigh(ob, rule):
                 groups[b].add([v.index], k / s, 'REPLACE')
 
 
-def occlusion(obs, rays=40, far=13.0, floor=0.34):
-    """Baked soft shade: how much sky each corner sees, times what `obs` were hand shaded (attribute 'Paint'), into 'Shade'."""
+def occlusion(obs, rays=40, far=13.0, floor=0.34, over=()):
+    """Baked soft shade: how much sky each corner sees (`over`: what else is in its way), times what `obs` were hand shaded (attribute 'Paint'), into 'Shade'."""
     bm = bmesh.new()
-    for o in obs: bm.from_mesh(o.data)
+    for o in (*obs, *over): bm.from_mesh(o.data)
     t = BVHTree.FromBMesh(bm); bm.free(); g = (1 + 5 ** 0.5) / 2
     dirs = [Vector((math.cos(math.tau * i / g) * math.sqrt(1 - z * z), math.sin(math.tau * i / g) * math.sqrt(1 - z * z), z)) for i in range(rays) for z in [1 - 2 * (i + 0.5) / rays]]
     for o in obs:

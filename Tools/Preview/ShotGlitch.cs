@@ -6,7 +6,7 @@ partial class Shot {
   /// NINJA=0 HUDMODE=2 MAPVIEW=2,2,1 ZOOM=1.5 CAMAT=800,440 shot.sh x hud 1 1 3, then gpu.py x -o.
   /// ARGLITCH=run:<wave>[,<s>]: the run's own state instead, so the game starts it all (ArenaCrash.cs): track wave <wave> (the one before a boss) is cleared at 0 s, its boss
   /// comes at 1.5 s and dies at 2.5 s, the next wave starts at 5.7 s. ARGLITCH=start: a new run, wave 1 at 2 s. REDUCED=1: with Reduced effects.
-  /// ARGLITCH=none: everything in pieces but nothing slipping, against ARGLITCH=off (with WALLBOSS=HiveQueen, the two should look the same).
+  /// ARGLITCH=none: everything in pieces but nothing slipping, against ARGLITCH=off (with WALLBOSS=ReaperOfDusk, the two should look the same).
   /// GLITCHCLIP=<from>:<to>:<frames a second>[:<keep every nth>]: x-000.gpu, x-001.gpu, ... for a clip (gpu.py draws them all in one go).
   static float F(string s) => float.Parse(s, CultureInfo.InvariantCulture);
   static string glitchScene; static V2[] glitchAt;

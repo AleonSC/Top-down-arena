@@ -127,7 +127,15 @@ namespace Arena
                 {
                     float gz;
                     int gph;
-                    GlowDisc(GlNadeAt(b, out gz, out gph) + new V2(0f, -gz), 12f, new Rgba(1f, 0.6f, 0.3f), 0.35f);  // a faint warm glow up on its arc
+                    V2 at = GlNadeAt(b, out gz, out gph);
+                    if (Pv3D)
+                    {
+                        PvStandSprite(at, 0f, gz + 3f + GlNadeUp(b));
+                        gz = 0f;
+                    }
+                    GlowDisc(at + new V2(0f, -gz), 12f, new Rgba(1f, 0.6f, 0.3f), 0.35f);  // a faint warm glow up on its arc
+                    if (Pv3D)
+                        PvFloor();
                     return;
                 }
                 case WeaponId.DoubleBarrel:
