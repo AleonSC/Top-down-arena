@@ -256,6 +256,8 @@ namespace Arena
         /// A Hive Egg: a waxen egg in a cup of comb, the grub's shape alight in it, shaking just before it hatches.
         void MsEgg(Enemy e, Rgba col, float t)
         {
+            if (BmEgg(e, t))
+                return;  // (its Blender model: QueenKinBlender.cs)
             float left = MsEggLeft(), wob = left < 0.25f ? Mathf.Sin(t * 30f) * 2.4f : 0f, beat = 0.5f + 0.5f * Mathf.Sin(t * (left < 0.25f ? 12f : 3f) + e.Id);
             Rgba grub = new Rgba(0.62f, 0.8f, 0.24f);
             msGloss = 0.4f;
@@ -371,6 +373,8 @@ namespace Arena
         void MsBomber(Enemy e, Rgba col, float t)
         {
             bool diving = e.Phase == 2;
+            if (BmBomber(e, diving, diving ? 34f : 14f, t))
+                return;  // (its Blender model: QueenKinBlender.cs)
             float pulse = 0.5f + 0.5f * Mathf.Sin(t * (diving ? 34f : 14f) + e.Id);
             Rgba hot = diving ? new Rgba(1f, 0.28f, 0.12f) : Rgba.Gold;
             MsBeelet(new Rgba(1f, 0.72f, 0.18f).Mix(hot, diving ? 0.4f * pulse : 0f), BeeDark, 2.6f, e.Id, t);

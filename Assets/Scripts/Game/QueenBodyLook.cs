@@ -227,7 +227,7 @@ namespace Arena
             {
                 if (egg.Type != EnemyType.HiveEgg)
                     continue;
-                for (int k = 3; k >= 0; k--)
+                for (int k = 3; k >= (EggsAreModels ? 1 : 0); k--)  // (the egg itself in the 3D view: BmEgg, QueenKinBlender.cs)
                 {
                     float u = Mathf.Max(0f, p - k * 0.06f), h = 90f * Mathf.Sin(MathX.Pi * u);
                     V2 at = V2.Lerp(queenTip, egg.Disp, u) + new V2(0f, -h);

@@ -1,23 +1,25 @@
-"""The Hive Queen's faction in Blender: eight bees in her gold, wax and dark plate, each dressed for its part.
-`Tools/Blender/build.sh hive [Worker ...]` writes Assets/Resources/Models/<Name>.bytes; posed by Game/Views/Models/HiveBlender.cs.
+"""The Hive Queen's faction in Blender: eight bees in her gold, wax and dark plate, each dressed for its part; and her own Drone, Bomber and Egg.
+`Tools/Blender/build.sh hive [Worker ...]` writes Assets/Resources/Models/<Name>.bytes; posed by Game/Views/Models/HiveBlender.cs (hers: QueenKinBlender.cs).
 
 Groups (the pose code places them; its BeeRig table says where on the thorax). Only right-hand parts: the game mirrors them.
   body         round the middle of the thorax, the abdomen behind it (its weight: how far along it, so it curls)
   head         round the neck, looking along x
   wing, hind   along x from the root, leading edge at +y, flat
   legs         the right three, hanging from the thorax (weight: how far down), or `leg`: one 24 long along x, for those that stand
-  jaw, plate, visor, lance, needle, sac, arm, fist, cell, cracked, crest: what single bees move"""
+  jaw, plate, visor, lance, needle, sac, arm, fist, cell, cracked, crest, bomb, scarf: what single bees move
+The Egg stands on the floor: cup, grub, shell, crown round its upright middle; crack: one of its cracks, on its side along x."""
 from shapes import *
 from queen import DARK, DARKLT, GOLDEN, HONEY, WAX, WAXDK
 
 BLACK = Mat(0.085, 0.060, 0.070, 0.7); AMBER = Mat(0.98, 0.60, 0.10, 0.35); YELLOW = Mat(0.93, 0.62, 0.11, 0.35); FUR = Mat(0.94, 0.74, 0.34, 0.05); FURDK = Mat(0.62, 0.38, 0.10, 0.05)
 ORANGE = Mat(0.95, 0.40, 0.08, 0.6); RUST = Mat(0.55, 0.19, 0.05, 0.5); IVORY = Mat(0.93, 0.88, 0.70, 0.45); BONEW = Mat(0.98, 0.95, 0.86, 0.9); RED = Mat(0.86, 0.16, 0.09, 0.65); REDDK = Mat(0.42, 0.06, 0.05, 0.6)
 LIME = lit(0.74, 1.0, 0.20); LIMEDK = Mat(0.42, 0.66, 0.10, 0.5); HONEYLIT = lit(1.0, 0.70, 0.20); LEATHER = Mat(0.40, 0.22, 0.10, 0.25); LEATHDK = Mat(0.22, 0.12, 0.07, 0.25); BRASS = Mat(0.80, 0.56, 0.20, 0.85); GLASS = Mat(1.0, 0.66, 0.16, 1.0, alpha=0.45)
-EYE = Mat(0.10, 0.045, 0.05, 1.0); WHITE = lit(1.0, 0.98, 0.92)
+EYE = Mat(0.10, 0.045, 0.05, 1.0); WHITE = lit(1.0, 0.98, 0.92); CROWNCAP = Mat(0.62, 0.10, 0.12, 0.6)
 
 def best(): return Q.k > 0.8
 def far(): return Q.k < 0.4  # (the level a swarm is drawn at: about 550 triangles a bee)
 def claw(path, r, m, n=7, steps=7, claw=claw): return claw(path, r, m, n=n, steps=steps) if not far() else tube(smooth_path(path, 3), r * np.array([1.0, 0.65, 0.05]), m, 3, True, False, up=np.eye(3)[int(np.argmin(np.abs(np.subtract(path[-1], path[0]))))], least=3)
+def orient_out(q, c): return orient(q, lambda p: p - np.asarray(c, float))
 def unit(v): v = np.asarray(v, float); return v / max(1e-9, np.linalg.norm(v))
 def curve(k, y):
     """A smooth line through (k, y), as a function."""
@@ -155,10 +157,10 @@ def write(out, bee):
     for li, k in enumerate(Model.LODS):
         Q.k = k; parts, weights = bee()
         for name, p in parts.items(): m.put(li, name, p, weights.get(name))
-    for name in ('body', 'head'):  # (small, only their outsides are edged: one line round a bee, not one round each of its plates)
+    for name in {'body', 'head'} & set(m.groups):  # (small, only their outsides are edged: one line round a bee, not one round each of its plates)
         for li, (p, w) in enumerate(m.groups[name]):
             if Model.LODS[li] < 0.4: p.paint(lambda c, k: k.but(ink=False) if k.bias > 0 else k)
-    m.save(out, near=lambda n: [n] if n in ('body', 'head') else [], longest=(6.0, 9.0, 24.0), rays=48, reach=8.0, dark=0.58)
+    m.save(out, near=lambda n: [n] if n in ('body', 'head', 'cup', 'bomb') else [], longest=(6.0, 9.0, 24.0), rays=48, reach=8.0, dark=0.58)
 
 
 def curl(x0, x1): return lambda x, y, z: ss(0, 1, (x0 - x) / (x0 - x1)) if x < x0 else 0.0  # (the abdomen's weight)
@@ -436,7 +438,124 @@ def hornet():
     return dict(body=body(), head=head(), lance=lance(), arm=arm(), legs=legs(), wing=wing(31, 11.5, REDDK, pane=(1.0, 0.86, 0.70), root=(1.0, 0.36, 0.16)), hind=wing(21, 8.6, REDDK, pane=(1.0, 0.86, 0.70), root=(1.0, 0.36, 0.16))), dict(body=curl(-7, -38), legs=hang(-4, -22), arm=lambda x, y, z: ss(9.0, 14.6, x))
 
 
-BEES = dict(Worker=worker, Soldier=soldier, CombShield=comb, HoneyLobber=lobber, Stinger=stinger, Needler=needler, Bumble=bumble, Hornet=hornet)
+# --- The Queen's own ---------------------------------------------------------------------------------------------------------
+
+JELLY = Mat(0.66, 0.86, 0.40, 0.6); JELLYDK = Mat(0.34, 0.50, 0.17, 0.5); JELLYLIT = lit(0.80, 1.0, 0.46); IRON = Mat(0.17, 0.175, 0.21, 0.85); STEEL = Mat(0.50, 0.52, 0.58, 0.9)
+
+
+def coronet(r, h, n=5, gem=JELLYLIT, m=GOLD, flare=1.16, thick=0.5):
+    """A small crown standing on z = 0, `n` points."""
+    k = n * (4 if best() else 2); a = np.arange(k) * tau / k; top = np.array([h if j % (k // n) == 0 else h * (0.42 if j % (k // n) == k // n // 2 else 0.55) for j in range(k)])
+    ring = lambda q, z: np.stack([r * q * np.cos(a), r * q * np.sin(a), z], 1); q = Part().add(surf([ring(flare, top), ring(1 + (flare - 1) * 0.3, top * 0 + h * 0.3), ring(1.0, top * 0)], m, thick, GOLDEN.mix(DARK, 0.3), True, (0, 0, h * 0.5), walls='tb'))
+    if fine():
+        q.add(tube(ring(1.03, top * 0 + 0.3), thick * 0.95, on(m, 0.8), 5, closed=True))
+        for j in range(n): t = tau * j / n; q.add(ball((r * flare * math.cos(t), r * flare * math.sin(t), h + thick * 0.7), thick * 1.5, on(gem, 0.8), 7, 4))
+    return q
+
+
+def drone(JELLY=JELLY, JELLYDK=JELLYDK, JELLYLIT=JELLYLIT, tint=dict(pane=(0.93, 1.0, 0.78), root=(0.80, 0.96, 0.40)), e=Mat(0.13, 0.20, 0.07, 1.0)):
+    """Her guard at court: no sting, eyes that meet over its brow, a coronet and a stiff gilt collar, a lamp of royal jelly in its tail."""
+    b = Belly([(-5, 0, 0.6), (-10, 0, 2.2), (-17, 0, 2.4), (-24, 0, 0.6), (-29.5, 0, -2.6)], (4.4, 9.6, 11.8, 10.8, 6.6), (4.2, 8.8, 10.8, 9.8, 6.0))
+    def body():
+        q = Part(); q.add(stripes(b, 4, (DARK, JELLY), under=JELLYDK, trim=GOLD, lip=0.9))
+        p, d = b.mid(1.0), b.way(1.0); q.add(ball(p + d * 1.6, (4.6, 5.8, 5.4), JELLYLIT, 13, 8))  # the lamp and its cage
+        if not far(): q.add(tube(b.ring(0.985, sides(20, 8), 0.5), 0.8, on(GOLD, 0.8), 5, closed=True, up=d))
+        if fine(): q.add(*[tube([p + (0, 5.6 * math.cos(a), 5.2 * math.sin(a)), p + d * 5.0 + (0, 4.6 * math.cos(a), 4.3 * math.sin(a)), p + d * 7.4], 0.45, on(GOLD, 1.2), 4) for a in np.arange(4) * tau / 4 + pi / 4], ball(p + d * 7.4, 1.1, on(GOLD, 1.4), 7, 5))
+        q.add(ball((0, 0, 0), (7.8, 8.0, 7.6), DARK, 14, 9), mane((7.6, 7.8, 7.4), (WAX, FUR, WAX) if fine() else (WAX,), 14, 4.4, 0.5, 1.2))
+        q.add(dome((-0.8, 0, 0.2), (8.6, 8.8, 8.7), JELLY.mix(DARK, 0.12).but(bias=1.4, gloss=0.9), (-pi, pi - 0.001), (0.55, 1.48), 20, 5, 0.7), badge((-1.8, 0, 8.7), (0, 0, 1), 3.2, GOLD, JELLYLIT, bias=3.0))
+        # the collar: a fan of gilt leaves standing behind its head
+        for i, a in enumerate(np.linspace(-1.15, 1.15, 7 if best() else 5 if fine() else 3)):
+            d = np.array([-0.30, math.sin(a), math.cos(a)]); o = np.array([1.6, 0, 1.0]) + d * 6.4; l = 7.4 - 1.5 * abs(a); w = np.array([0, math.cos(a), -math.sin(a)]) * (2.3 if fine() else 3.6)
+            leaf = np.array([[o - w * 0.7, o, o + w * 0.7], [o + d * l * 0.55 - w, o + d * l * 0.55 + (0.7, 0, 0), o + d * l * 0.55 + w], [o + d * l - w * 0.12, o + d * l, o + d * l + w * 0.12]])
+            q.add(surf(leaf, JELLY.but(bias=1.0) if i % 2 else GOLD.but(bias=1.0), 0.5, GOLDEN.but(bias=1.0), False, (-30, 0, 0), walls='s'))
+        return q
+    def head():
+        q = Part(); q.add(ball((5.2, 0, -0.8), (5.4, 5.8, 5.8), DARK, 14, 9), ball((9.4, 0, -3.0), (2.5, 3.0, 2.6), WAX.but(bias=0.8), 10, 6))
+        q.add(pair(eye((6.0, 3.5, 1.5), (4.6, 4.1, 5.5), e, tilt=-0.42, yaw=0.30, n=16)))
+        if fine(): q.add(pair(ball((8.9, 4.9, 4.0), (0.8, 1.5, 1.1), on(JELLYLIT, 1.8), 7, 4)))
+        q.add(coronet(3.3, 4.2, 5).turn('y', -0.22).move(3.4, 0, 6.4), lathe([(-1.6, 1.7), (1.4, 1.5), (2.4, 2.2), (3.4, 2.4), (3.7, 1.5)], GOLD.but(bias=0.8), 11, False, True).aim((10.6, 0, -3.6), (1, 0, -0.06)))  # its spitter
+        q.add(pair(feeler([(9.2, 1.7, 4.4), (12.4, 3.8, 7.0), (15.4, 5.6, 5.8)], 0.7, DARK, JELLYLIT))); return q
+    def legs(): return three([((3.6, 4.8, -4.6), (7.8, 9.6, -6.4), (7.6, 9.2, -12.6), (9.8, 8.6, -16.2)), ((0.0, 5.4, -5.2), (0.6, 11.8, -7.4), (-1.6, 11.6, -14.8), (-0.4, 11.0, -18.6)), ((-3.6, 5.0, -4.8), (-7.0, 11.0, -7.4), (-11.0, 10.6, -14.8), (-10.6, 10.2, -19.2))], 1.5, DARK, GOLDEN, claws=DARK, bristle=JELLYDK)
+    return dict(body=body(), head=head(), legs=legs(), wing=wing(31, 13.5, JELLYDK, **tint), hind=wing(20, 10, JELLYDK, **tint)), dict(body=curl(-5, -32), legs=hang(-4, -20))
+
+
+def golddrone(): return drone(AMBER, FURDK, HONEYLIT, dict(pane=(1.0, 0.95, 0.80), root=(1.0, 0.74, 0.26)), EYE)  # (one that flies for you)
+
+
+def bomber():
+    """A flying bomb with a pilot: flight cap and goggles, sheepskin collar, a scarf, and for a belly an iron bomb in hazard stripes, fins, fuse and all."""
+    RIND = Mat(0.92, 0.42, 0.08, 0.35); CAP = Mat(0.62, 0.15, 0.07, 0.35); SCARF = Mat(0.66, 0.57, 0.42, 0.05); HAZ = Mat(1.0, 0.70, 0.08, 0.7); LENS = lit(1.0, 0.72, 0.22)
+    def body():
+        q = Part(); q.add(ball((0, 0, 0), (7.8, 7.6, 7.4), RIND, 14, 9), mane((7.5, 7.3, 7.1), (IVORY, IVORY, FUR) if fine() else (IVORY,), 14, 4.8, 0.5, 1.15), ball((-1.6, 0, 3.6), (5.4, 5.0, 4.4), LEATHER.but(bias=1.6), 12, 7))
+        q.add(lathe([(-9.6, 4.4), (-8.6, 5.2), (-6.0, 5.4), (-5.0, 4.4)], STEEL, 14, False, False))  # the ring its bomb hangs by
+        if fine(): q.add(pair(tube([(4.0, 2.8, 6.4), (2.6, 6.2, 4.2), (-0.8, 7.9, -0.6), (-4.4, 6.0, -3.6)], 0.95, on(LEATHDK, 2.4), 5, flat=0.6), box((0.4, 7.8, 1.0), (1.0, 0.6, 1.2), on(BRASS, 3.0), 0.3)))
+        if best(): q.add(pair(*[plate([(-1.8, 0), (0, -0.7), (1.8, 0), (0, 0.7)], 0.3, on(GOLD, 3.4)).turn('x', 0.7).move(1.0 - 1.9 * k, 4.4, 6.6 - 0.1 * k) for k in (0, 1)]))  # its flying badge
+        return q
+    def head():
+        q = Part(); q.add(ball((5.2, 0, -0.6), (5.6, 6.4, 6.0), RIND, 14, 9), ball((9.4, 0, -3.0), (2.6, 3.5, 2.8), IVORY.but(bias=0.8), 10, 6))
+        q.add(dome((4.6, 0, -0.2), (6.7, 7.2, 7.0), CAP.but(bias=1.0), (-pi, pi - 0.001), (0.30, 1.50), 18, 5, 0.7), pair(ball((3.8, 6.4, -1.8), (2.4, 1.3, 3.2), CAP.but(bias=0.8), 9, 6)))  # the cap and its ear flaps
+        if fine(): q.add(sweep([(10.8, 0, 3.6), (8.6, 0, 5.9), (4.6, 0, 7.0), (0.4, 0, 5.6), (-1.8, 0, 2.4)], [1.1] * 5, [0.4] * 5, on(IVORY, 1.8), 6, up=(0, 0, 1), steps=R(9, 5)), hoop((4.6, 0, 1.0), (-0.16, 0, 1), 7.0, 0.75, on(LEATHDK, 1.6), 18, 5, ry=7.3, flat=1.6))
+        # goggles: brass rims, lenses alight
+        q.add(pair(lathe([(-1.4, 2.9), (0.8, 3.3), (1.6, 3.3), (1.8, 2.5)], BRASS.but(bias=1.6), 12, False, False).aim((8.2, 3.2, 1.4), (1, 0.46, 0.10)), ball((9.2, 3.6, 1.5), (1.0, 2.5, 2.6), on(LENS, 1.8), 10, 6).turn('z', 0)))
+        if fine(): q.add(pair(ball((10.2, 4.2, 2.7), (0.4, 0.8, 0.7), on(WHITE, 2.8), 6, 4)), box((9.7, 0, 1.6), (0.6, 0.9, 0.6), on(BRASS, 2.0), 0.2))
+        q.add(pair(claw([(9.4, 2.3, -4.6), (12.4, 2.9, -5.6), (13.8, 0.4, -6.0)], 1.25, DARK, n=6, steps=5), feeler([(7.6, 2.4, 6.0), (6.4, 5.2, 10.0), (2.6, 7.4, 11.6)], 0.75, DARK, RIND))); return q
+    def bomb():  # from where it hangs, back along -x
+        prof = [(0.4, 4.6), (-1.6, 7.4), (-5.2, 10.2), (-10.0, 11.4), (-14.8, 10.6), (-19.4, 8.0), (-23.6, 4.8), (-26.6, 3.4)]; prof = prof if best() else prof[::2] + prof[-1:] if fine() else [prof[0], prof[2], prof[4], prof[7]]
+        n = sides(24, 8); pairs = n // 4 if best() else n / 2; twist = 0.0 if far() else 0.085; q = lathe(prof[::-1], IRON, 24, True, True, least=8)
+        first = math.atan2(q.v[0][2], q.v[0][1]); q.warp(lambda x, y, z: (x, y * math.cos(twist * x) - z * math.sin(twist * x), z * math.cos(twist * x) + y * math.sin(twist * x)))  # (its rows of faces wound round it: slanting stripes)
+        q.paint(lambda c, m: HAZ if -17.8 < c[0] < -3.4 and (far() or ((math.atan2(c[2], c[1]) - twist * c[0] - first) / tau * pairs) % 1 < 0.5) else m)
+        if fine(): q.add(*[hoop((x, 0, 0), (1, 0, 0), rr, 0.65, on(STEEL, 0.9), 22, 5) for x, rr in ((-3.2, 8.95), (-18.0, 9.0))])
+        if best(): q.add(*[stud((x, rr * math.cos(a), rr * math.sin(a)), (0, math.cos(a), math.sin(a)), 0.55, STEEL, 1.8) for x, rr in ((-1.9, 7.9), (-20.2, 7.8)) for a in np.arange(8) * tau / 8])
+        for i in range(4):  # its fins, edged in orange
+            a = pi / 4 + i * pi / 2; d = np.array([0, math.cos(a), math.sin(a)]); at = lambda x, h: np.array([x, 0, 0]) + d * h
+            G = np.array([[at(-19.0, 6.6), at(-20.2, 5.6), at(-26.6, 3.0)], [at(-24.6, 9.8), at(-26.0, 9.8), at(-29.6, 9.8)], [at(-27.0, 12.6), at(-28.4, 12.6), at(-31.4, 12.6)]]); q.add(surf(G, STEEL, 0.7, STEEL.mix(IRON, 0.4), False, (-25, -9 * d[2], 9 * d[1]), walls='tbs').paint(lambda c, m: RIND if math.hypot(c[1], c[2]) > 10.6 else m))
+        q.add(lathe([(-29.6, 1.3), (-29.0, 2.2), (-26.0, 2.5)], BRASS, 9, True, False))
+        if fine(): q.add(tube([(-29.4, 0, 0), (-31.0, 0, 1.6), (-32.4, 0, 1.0), (-33.6, 0, 2.6)], 0.6, LEATHER, 5))
+        return q
+    def scarf():  # from the neck, back along -x: two tails
+        q = Part(); n = R(9, 4); U = np.linspace(0, 1, n)
+        for s, l in ((1, 21.0), (-1, 17.0)) if not far() else ((1, 21.0),): G = np.array([[(-l * u, s * (1.0 + 2.6 * u) + w * (1.5 + 1.1 * u), 0.5 * s * math.sin(5 * u + s) + 0.3 * w) for w in (-1, 0, 1)] for u in U]); q.add(surf(G, SCARF, 0.4, SCARF.mix(FUR, 0.5), False, (-l / 2, 0, -9), walls='tbs').paint(lambda c, m, l=l: CAP if fine() and (0.74 < -c[0] / l < 0.82 or 0.88 < -c[0] / l < 0.96) else m))
+        return q.add(ball((0, 0, 0), (2.0, 2.2, 1.6), SCARF, 8, 5))
+    def legs(): return three([((3.4, 4.6, -4.6), (6.6, 9.0, -7.0), (3.0, 9.0, -12.4), (1.6, 8.4, -15.8)), ((0.0, 5.2, -5.2), (-0.6, 11.0, -8.0), (-5.0, 11.0, -13.8), (-6.0, 10.4, -17.6))], 1.5, RIND, LEATHDK, claws=DARK, bristle=None)
+    tint = dict(pane=(1.0, 0.92, 0.74), root=(1.0, 0.56, 0.18)); return dict(body=body(), head=head(), bomb=bomb(), scarf=scarf(), legs=legs(), wing=wing(27, 12, RUST, **tint), hind=wing(18, 9, RUST, **tint)), dict(legs=hang(-4, -18), scarf=lambda x, y, z: ss(0.0, 1.3, -x / 21.0))
+
+
+def egg():
+    """One of hers in a cup of comb: a clear waxen shell in gold bands with a coronet, the grub curled up alight in it."""
+    SHELL = Mat(0.97, 0.93, 0.76, 1.0, alpha=0.46); GRUB = Mat(0.34, 0.60, 0.07, 0.35); GRUB2 = Mat(0.48, 0.74, 0.14, 0.4); wide = curve((0, 0.08, 0.3, 0.55, 0.8, 0.93, 1), (8.0, 13.0, 18.2, 18.2, 12.6, 6.6, 2.4)); Z = lambda u: 4.0 + 43.5 * u
+    ring = lambda u, n, off=0.0: np.array([((wide(u) + off) * math.cos(a), (wide(u) + off) * math.sin(a), Z(u)) for a in np.arange(n) * tau / n])
+    def cup():
+        q = Part(); n = 6; hx = lambda k, z, t=0.0: np.array([(k * math.cos(a + t), k * math.sin(a + t), z) for a in np.arange(n) * tau / n]); q.add(skin([hx(19.0, 0.0), hx(21.5, 2.0), hx(19.5, 6.0), hx(14.0, 7.0)], WAXDK, True, True))
+        for i in range(n):  # a cell a side, brim full
+            a = (i + 0.5) * tau / n; c = np.array([18.0 * math.cos(a), 18.0 * math.sin(a), 6.6]); d = unit((math.cos(a), math.sin(a), 0.62)); u = np.array([-math.sin(a), math.cos(a), 0]); w = np.cross(d, u); cell = lambda k, o: np.array([c + d * o + (u * math.sin(t) + w * math.cos(t)) * k for t in np.arange(6) * tau / 6 + pi / 6])
+            q.add(orient_out(skin([cell(6.6, -4.0), cell(7.6, 1.6), cell(6.2, 2.2), cell(5.4, 0.4)] if not far() else [cell(6.6, -4.0), cell(7.4, 1.8), cell(5.4, 0.8)], WAX.mix(FUR, 0.2), False, False), c - d * 8), orient_out(skin([cell(5.5, 0.6), cell(3.4, 1.5)] if fine() else [cell(5.5, 0.9)], HONEY.but(gloss=1.0, ink=False, bias=0.4), False, True), c - d * 8))
+        return q
+    def grub():  # curled up round (0, 0, 25), its back out, its head up at +x: the flat of the curl turned up to +y, where you see it from
+        q = Part(); N = 9 if best() else 8 if fine() else 5; A = np.linspace(5.25, 1.15, N); c = lambda a: np.array([9.6 * math.cos(a), 0, 9.6 * math.sin(a)]); rad = lambda k: 2.6 + 3.9 * math.sin(pi * (0.12 + 0.70 * k))
+        for i, a in enumerate(A): k = i / (N - 1); t = np.array([math.sin(a), 0, -math.cos(a)]); q.add(ball((0, 0, 0), (rad(k) * (0.80 if fine() else 1.15), rad(k) * 0.98, rad(k)), GRUB if i % 2 else GRUB2, 13, 8).aim(c(a), t, (0, 1, 0)))
+        h = c(0.62); q.add(ball(h, (4.8, 4.8, 4.6), HONEYLIT.but(glow=False, gloss=0.8), 12, 8))
+        if not far(): q.add(pair(ball(h + (1.9, 3.0, 2.2), (1.3, 1.3, 1.6), on(DARK, 2.0), 8, 5), claw([h + (1.6, 1.4, -3.4), h + (2.6, 2.2, -5.2), h + (1.4, 0.4, -6.4)], 0.9, on(DARK, 1.6), n=5, steps=4)))
+        if fine(): q.add(pair(ball(h + (2.2, 3.9, 3.1), 0.5, on(WHITE, 3.0), 5, 3)))
+        return q.turn('x', 0.62).move(0, 0, 25.0)
+    def shell():
+        n = sides(24, 8); U = np.linspace(0, 1, R(13, 5)); q = surf([ring(u, n) for u in U[::-1]], SHELL, closed=True, mid=np.array([(0, 0, Z(u)) for u in U[::-1]]))
+        q.paint(lambda c, m: m.but(alpha=round(0.46 + 0.4 * (1 - ss(6.0, 18.0, c[2])) + 0.3 * ss(36.0, 46.0, c[2]), 2)))
+        q.add(ball((0, 0, 4.8), (8.2, 8.2, 1.6), SHELL.but(alpha=0.86, ink=False), 16, 5).drop(lambda c: c[2] > 4.8))  # its foot, seen as it tumbles in
+        q.add(*[tube(ring(u, sides(24, 8), 0.3), 0.75 if fine() else 0.95, on(GOLD, 0.8), 5, closed=True, least=3) for u in ((0.20, 0.72) if fine() else (0.72,))])
+        if fine():  # gold ribs between the bands, a cell of light on each side
+            for i in range(6): a = i * tau / 6; q.add(tube([((wide(u) + 0.35) * math.cos(a + 0.26 * math.sin(pi * (u - 0.2) / 0.52)), (wide(u) + 0.35) * math.sin(a + 0.26 * math.sin(pi * (u - 0.2) / 0.52)), Z(u)) for u in np.linspace(0.2, 0.72, R(9, 5))], 0.42, on(GOLD, 0.7), 4, up=(math.cos(a), math.sin(a), 0)))
+            for i in range(4): a = i * tau / 4 + 0.6; q.add(ball((wide(0.80) * math.cos(a) * 0.96, wide(0.80) * math.sin(a) * 0.96, Z(0.80)), (1.5, 1.5, 1.9), on(WHITE.but(alpha=0.8), 1.2), 7, 4))
+        return q
+    def crown(): return Part().add(coronet(6.0, 7.4, 5), ball((0, 0, 1.6), (5.2, 5.2, 2.6), CROWNCAP, 10, 6)).move(0, 0, 43.0)
+    def crack():  # down its side from the crown at +x, a chip lifting off
+        P = [(0.86, 0.0), (0.76, 0.16), (0.68, -0.08), (0.56, 0.12), (0.46, -0.12), (0.34, 0.06)]; at = lambda u, a, off: np.array([(wide(u) + off) * math.cos(a), (wide(u) + off) * math.sin(a), Z(u)]); q = Part().add(tube([at(u, a, 0.35) for u, a in P], [0.4, 1.0, 1.1, 1.0, 0.8, 0.2], on(DARK, 2.0), 4, least=3, up=(1, 0, 0)))
+        if fine(): q.add(tube([at(0.68, -0.08, 0.35), at(0.64, -0.24, 0.35), at(0.55, -0.32, 0.3)], [0.8, 0.6, 0.15], on(DARK, 2.0), 4, least=3, up=(1, 0, 0)), tube([at(0.56, 0.12, 0.35), at(0.50, 0.28, 0.35), at(0.42, 0.34, 0.3)], [0.8, 0.6, 0.15], on(DARK, 2.0), 4, least=3, up=(1, 0, 0)))
+        if not far(): c = [at(0.74, 0.12, 1.2), at(0.68, -0.04, 1.4), at(0.60, 0.10, 2.8), at(0.66, 0.24, 2.6)]; q.add(orient_out(Part(np.array(c), [(0, 1, 2, 3)], IVORY.but(bias=2.6)), (0, 0, Z(0.66))))
+        return q
+    return dict(cup=cup(), grub=grub(), shell=shell(), crown=crown(), crack=crack()), dict(grub=lambda x, y, z: ss(-9.0, 12.0, x))
+
+
+BEES = dict(HiveDrone=drone, HiveDroneGold=golddrone, HiveBomber=bomber, HiveEgg=egg, Worker=worker, Soldier=soldier, CombShield=comb, HoneyLobber=lobber, Stinger=stinger, Needler=needler, Bumble=bumble, Hornet=hornet)
 
 if __name__ == '__main__':
     Model.LODS = Model.LODS if len(Model.LODS) == 1 else (1.0, 0.58, 0.30)

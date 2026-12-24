@@ -30,7 +30,7 @@ Eight enemies, one for each of the Warden's roles, so the Hive's ten-wave cycle 
 - The look is a direct port of the mockup's insect renderer (`HiveLook.cs`): the mockup's sizes and colours as they are, scaled so a bee is about 1.45
   radii from the middle to the head. The glow is a wider, fainter stroke under each line.
 - In the 3D view the eight are Blender models (Docs/BlenderModels.md; `Tools/Blender/hive.py`, `HiveBlender.cs`), with the insects built in code
-  (`SculptedHive.cs`) behind an F1 switch.
+  (`SculptedHive.cs`) behind an F1 switch. So are the Queen's own Drones, Bombers and Eggs (`QueenKinBlender.cs`).
 
 ## Notes
 
