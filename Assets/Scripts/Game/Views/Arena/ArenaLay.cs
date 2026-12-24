@@ -606,7 +606,7 @@ namespace Arena
                 {
                     var s = ArStageAt(p.Mid.x, p.Mid.y, false);
                     ArPutAs(p, s);
-                    made = s.Kind == ArKind.Made && s.Cut == 0f && (s.Dim > 0.6f || !p.Glow);
+                    made = s.Kind == ArKind.Made && (s.Dim > 0.6f || !p.Glow);
                 }
                 else
                     ArPutPiece(p);

@@ -2,7 +2,7 @@ using System; using System.Globalization; using System.Reflection; using Arena; 
 
 partial class Shot {
   /// ARGLITCH=early|late|crash|load[,<s>]: the Warden's arena slipping between waves (a wave cleared at 0 s), crashing as he dies at 0 s, or rendering in from
-  /// 0 s (Game/Views/Arena/ArenaGlitch.cs). HOLOLOOK=Signal|Wire|Corrupt, LOADLOOK=Sweep|Tiles|Print. Use with GPU=1 VIEW=3d WALLBOSS=Warden MOCKFIGHT=1
+  /// 0 s (Game/Views/Arena/ArenaGlitch.cs). Use with GPU=1 VIEW=3d WALLBOSS=Warden MOCKFIGHT=1
   /// NINJA=0 HUDMODE=2 MAPVIEW=2,2,1 ZOOM=1.5 CAMAT=800,440 shot.sh x hud 1 1 3, then gpu.py x -o.
   /// ARGLITCH=run:<wave>[,<s>]: the run's own state instead, so the game starts it all (ArenaCrash.cs): track wave <wave> (the one before a boss) is cleared at 0 s, its boss
   /// comes at 1.5 s and dies at 2.5 s, the next wave starts at 5.7 s. ARGLITCH=start: a new run, wave 1 at 2 s. REDUCED=1: with Reduced effects.
@@ -16,8 +16,6 @@ partial class Shot {
     var part = env.Split(','); glitchScene = part[0].Split(':')[0];
     if (glitchScene == "run") glitchWave = int.Parse(part[0].Split(':')[1]);
     ArenaApp.ArByHand = glitchScene != "run" && glitchScene != "start";
-    var hl = Environment.GetEnvironmentVariable("HOLOLOOK"); if (hl != null) ArenaApp.ArHolo = (ArenaApp.ArHoloLook)Enum.Parse(typeof(ArenaApp.ArHoloLook), hl);
-    var ll = Environment.GetEnvironmentVariable("LOADLOOK"); if (ll != null) ArenaApp.ArLoad3 = (ArenaApp.ArLoadLook)Enum.Parse(typeof(ArenaApp.ArLoadLook), ll);
     var g = host.Game; g.Bullets.Clear(); g.Enemies.Clear(); g.Zones.Clear();
     if (Environment.GetEnvironmentVariable("REDUCED") != null) set("fxReduced", true);
     glitchBossAt = ArenaApp.ArCrashAt = new V2(985f, 440f); ArenaApp.ArLoadFrom = new V2(800f, 440f);
