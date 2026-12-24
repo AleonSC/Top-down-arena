@@ -15,6 +15,14 @@ namespace Arena
         public int[] Next;          // the next corner at the same place with another normal or colour, round to itself
         public ushort[] T, E;       // corners, three a triangle; the lines between faces: two corners, two triangles (65535: none)
         public float[] Bias;        // a triangle's: how far ahead of its place it is drawn (a button on a coat)
+
+        /// The same shape, each corner's colour through `dye`.
+        public BmPart Dyed(System.Converter<Rgba, Rgba> dye)
+        {
+            var p = (BmPart)MemberwiseClone();
+            p.C = System.Array.ConvertAll(C, dye);
+            return p;
+        }
     }
 
     public sealed class BmModel
@@ -31,6 +39,28 @@ namespace Arena
             loaded[name] = m = file == null ? null : new BmModel(file.bytes);
             return m;
         }
+
+        BmModel dawn;
+
+        /// The same shapes sworn to Dawn: the cult's models are made in Dusk's rose (Tools/Blender/cult.py), and only that turns blue.
+        public BmModel Dawn()
+        {
+            if (dawn != null)
+                return dawn;
+            dawn = new BmModel();
+            foreach (var q in parts)
+                dawn.parts[q.Key] = System.Array.ConvertAll(q.Value, p => p.Dyed(DawnOf));
+            return dawn;
+        }
+
+        /// A rose (more red than blue, more blue than green) as the same shade of blue; any other colour as it is.
+        static Rgba DawnOf(Rgba c)
+        {
+            float deep = c.R - c.G;
+            return c.B <= c.G || c.R <= c.B ? c : new Rgba(c.G + 0.1f * deep, c.G + 0.3f * deep, c.G + deep, c.A);
+        }
+
+        BmModel() { }
 
         /// A group at a fineness: 0 close up, then coarser.
         public BmPart Part(string group, int level) => parts[group][Mathf.Min(level, parts[group].Length - 1)];
