@@ -33,7 +33,9 @@ namespace Arena
         }
 
         /// A group at a fineness: 0 close up, then coarser.
-        public BmPart Part(string group, int level) => parts[group][level];
+        public BmPart Part(string group, int level) => parts[group][Mathf.Min(level, parts[group].Length - 1)];
+
+        public Dictionary<string, BmPart[]>.KeyCollection Groups => parts.Keys;
 
         BmModel(byte[] file)
         {
@@ -62,7 +64,9 @@ namespace Arena
                 p.C[i] = new Rgba(r.ReadByte() / 255f, r.ReadByte() / 255f, r.ReadByte() / 255f, 1f);
                 p.Gloss[i] = r.ReadByte() / 200f;
                 p.W[i] = r.ReadByte() / 255f;
-                p.Glow[i] = r.ReadByte() != 0;
+                int light = r.ReadByte();  // (0 lit, 1 its own light; see-through: 2 to 127 lit, 128 up its own light)
+                p.Glow[i] = light == 1 || light >= 128;
+                p.C[i].A = light < 2 ? 1f : (light - (light >= 128 ? 128 : 2)) / 125f;
                 p.Next[i] = i;
                 if (first.TryGetValue(p.V[i], out int f))
                 {

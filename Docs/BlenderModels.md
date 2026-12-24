@@ -1,7 +1,9 @@
-# The Warden in Blender (trial)
+# The bosses in Blender (trial)
 
 Status: **trial built (Dec 24)**: the Warden, in the 3D view. On by default; F1, World, "Blender Warden (3D view)" switches back to
 the figure built in code. Waiting for the owner's pick. Top-down is unchanged.
+**The other nine bosses are modelled, not posed (Dec 24)**: off by default; F1, World, "Blender bosses, unposed (3D view)" shows them
+standing still. Their figures built in code show wind-ups with their bodies, so each needs its poses before it can replace one.
 
 The Thug came the same day from another session by another road (Docs/Models3D.md, "Made in Blender"): a .blend with a skeleton and clips.
 The Warden is a script whose parts his pose code places, so his hands keep the exact reach of his attacks. One road for both is an open question.
@@ -17,7 +19,8 @@ real hands and faces, and soft shadows baked into the folds, which code solids c
 2. `Tools/Blender/build.sh warden` (about 10 s; the first run installs Blender) writes `Assets/Resources/Models/Warden.bytes`.
 3. `BlenderModel.cs` loads it, places its groups by pose, and lights, sorts and edges it with the Sculpt kit: same light, neon edge,
    hit flash and tints as every other figure.
-4. `WardenBlender.cs` has his poses: the same hands and reach as before, plus a lean and turn from the waist, elbows in one piece, a coat that streams.
+4. `BossBlender.cs` stands the other bosses as modelled. `shapes.py` holds what their scripts share: cut stone, torn cloaks, hoods, bones, flames, lightning.
+5. `WardenBlender.cs` has his poses: the same hands and reach as before, plus a lean and turn from the waist, elbows in one piece, a coat that streams.
 
 ## Rules for a model
 
@@ -25,6 +28,8 @@ real hands and faces, and soft shadows baked into the folds, which code solids c
 - Three finenesses (`Q.k`): 240 px and up, 80 px and up, smaller. The Warden standing: 16,000 / 9,600 / 5,900 triangles, half of them shown.
 - No depth buffer: faces are sorted by their middles. Long faces are cut (`longest`), things lying on others get a `bias`, and trim takes
   no part in the outline (`on(...)`: `ink=False`).
+- `alpha` makes a material see-through (glows, the Queen's belly, the Singularity's disc): such faces shade and hide nothing.
+- The Singularity and the Eclipse are modelled as you see them (x toward you, z up the screen) and always face the camera.
 - `save` prints `INSIDE OUT` for a closed shape whose faces look inward.
 
 ## Cost
@@ -38,6 +43,23 @@ Drawing the Warden with `DRAWPERF=80 VIEW=3d` in the cloud container (Mono; comp
 | 3 | 5.5 ms | 8.6 ms |
 
 Fine for one boss at a time; a crowd of enemies would need a much lighter third fineness.
+
+The other bosses at zoom 1.6, the whole scene, measured the same way (8.4 ms without a boss):
+
+| Boss | Built in code | Blender |
+|---|---|---|
+| Hive Queen | 10.5 ms | 14.6 ms |
+| Reaper of Dusk | 13.1 ms | 13.6 ms |
+| Dual Reaper | 16.2 ms | 25.4 ms |
+| Singularity | 9.0 ms | 12.6 ms |
+| Colossus | 11.0 ms | 14.3 ms |
+| Duelist | 8.9 ms | 10.9 ms |
+| Lich | 9.4 ms | 14.2 ms |
+| Storm Herald | 9.6 ms | 13.8 ms |
+| Devourer | 12.0 ms | 13.3 ms |
+| Eclipse | 13.3 ms | 15.0 ms |
+
+The Dual Reaper is two whole figures: it needs a lighter middle fineness before it ships. The eleven files take 16 MB.
 
 ## Previews
 

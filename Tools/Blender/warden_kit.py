@@ -6,8 +6,8 @@ a person stands about 50 tall.
 
 A part belongs to a group (a thing the game places by itself: the body, a forearm, the baton) and holds faces with materials.
 Material: colour, gloss (0 cloth .. 1 metal), `bias` (drawn after what it lies on: the game sorts faces, it has no depth buffer),
-`glow` (its own flat light), `ink` (False: too small to matter to the lit edge round the figure's outline)."""
-import math, struct, sys
+`glow` (its own flat light), `alpha` (see-through), `ink` (False: too small to matter to the lit edge round the figure's outline)."""
+import math, os, struct, sys
 import numpy as np
 import bpy, bmesh
 from mathutils import Vector
@@ -15,13 +15,18 @@ from mathutils.bvhtree import BVHTree
 
 
 class Mat:
-    def __init__(self, r, g, b, gloss=0.12, bias=0.0, glow=False, ink=True):
-        self.rgb = (r, g, b); self.gloss = gloss; self.bias = bias; self.glow = glow; self.ink = ink  # ink: takes part in the outline
+    def __init__(self, r, g, b, gloss=0.12, bias=0.0, glow=False, ink=True, alpha=1.0):
+        self.rgb = (r, g, b); self.gloss = gloss; self.bias = bias; self.glow = glow; self.alpha = alpha; self.ink = ink  # ink: takes part in the outline
 
     def mix(self, other, k, **kw):
-        q = Mat(*[a + (b - a) * k for a, b in zip(self.rgb, other.rgb)], gloss=self.gloss, bias=self.bias, glow=self.glow, ink=self.ink)
+        q = Mat(*[a + (b - a) * k for a, b in zip(self.rgb, other.rgb)], gloss=self.gloss, bias=self.bias, glow=self.glow, ink=self.ink, alpha=self.alpha)
         for n, v in kw.items(): setattr(q, n, v)
         return q
+
+    def light(self):
+        """Its last byte: 0 lit, 1 its own light; see-through ones 2 to 127 (lit) or 128 up (own light), by how solid they are."""
+        if self.alpha >= 0.995: return 1 if self.glow else 0
+        return 2 + int(round(self.alpha * 125)) + (126 if self.glow else 0)
 
     def but(self, **kw): return self.mix(self, 0.0, **kw)
 
@@ -223,7 +228,7 @@ def cloth(tree, grid, off, thick, m, wall=None, mid=None):
 
 class Model:
     """Groups of parts at each fineness, baked (soft shadow in the folds, light on the worn edges) and written for the game."""
-    LODS = (1.0, 0.62, 0.36)
+    LODS = (1.0,) if os.environ.get('QUICK') else (1.0, 0.62, 0.36)  # (QUICK=1: the finest only, to look at it while you work)
 
     def __init__(self): self.groups = {}  # name: [ (Part, weight fn or None, shade) a level ]
 
@@ -266,6 +271,11 @@ class Model:
         return r, seen
 
     @staticmethod
+    def solid(part):
+        """Without its see-through faces: they shade and hide nothing."""
+        k = [i for i, m in enumerate(part.m) if m.alpha >= 0.995]; return Part(part.v, [part.f[i] for i in k], [part.m[i] for i in k])
+
+    @staticmethod
     def inside_out(v, tris):
         """The middles of its closed shapes whose faces look inward (dark, with no edge, in the game)."""
         spot = {}; w = np.array([spot.setdefault(tuple(np.round(q, 3)), len(spot)) for q in v]); up = list(range(len(spot)))
@@ -293,8 +303,8 @@ class Model:
                 v, tris, nor, mats = self.corners(part, angle, longest[li])
                 bad = self.inside_out(v, tris)
                 if bad: print('INSIDE OUT: %s, level %d, at %s' % (name, li, bad))
-                around = Part(part.v, part.f, part.m)
-                for o in near(name): around.add(self.groups[o][li][0])
+                around = self.solid(part)
+                for o in near(name): around.add(self.solid(self.groups[o][li][0]))
                 ao, seen = self.shade(v, tris, nor, around.tree(), rays, reach, name in floor)
                 if near(name): tris, nor, ao, mats = tris[seen], nor[seen], ao[seen], [m for m, s in zip(mats, seen) if s]
                 verts, index, vb, order = {}, [], b'', []
@@ -305,10 +315,10 @@ class Model:
                         rgb = [min(255, max(0, int(round(255 * c * (q if ci == 0 else q ** 0.94 if ci == 1 else q ** 0.86))))) for ci, c in enumerate(m.rgb)]
                         n = [int(round(127 * x)) for x in nor[i, k]]
                         w = 0 if weight is None else int(round(255 * min(1.0, max(0.0, weight(*v[t[k]])))))
-                        key = (int(t[k]), *n, *rgb, int(m.gloss * 200), w, 1 if m.glow else 0)
+                        key = (int(t[k]), *n, *rgb, int(m.gloss * 200), w, m.light())
                         if key not in verts:
                             verts[key] = len(verts); order.append(key)
-                            vb += struct.pack('<3f3b3BBBB', *v[t[k]], *n, *rgb, int(m.gloss * 200), w, 1 if m.glow else 0)
+                            vb += struct.pack('<3f3b3BBBB', *v[t[k]], *n, *rgb, int(m.gloss * 200), w, m.light())
                         row.append(verts[key])
                     index.append(row)
                 # the lines between faces, for the lit edge round its outline
