@@ -25,11 +25,11 @@ namespace Arena
 
         void MsLich(Enemy e, Rgba col, float t)
         {
-            if (BmStand("Lich"))  // (BossBlender.cs)
-                return;
             int stage = e.Lich == null ? 0 : (int)e.Lich.Stage;
             float shed = LichShed(e, t);
             Rgba glow = LichStageCol(e).WithAlpha(1f);
+            if (BmLich(e, stage, shed, glow, t))  // (LichBlender.cs)
+                return;
             if (stage != (int)LichStage.LastStand)
             {
                 MsSorcerer(e, stage, glow, 0f, t);

@@ -11,7 +11,8 @@ figure built in code (F1, World, "Blender bosses (3D view)", on by default); the
 | Warden | yes | `WardenBlender.cs` |
 | Colossus | yes | `ColossusBlender.cs` |
 | Duelist (and his decoys) | yes | `DuelistBlender.cs` |
-| Lich, Reapers, Storm Herald, Hive Queen, Devourer, Singularity, Eclipse | not yet | |
+| Lich (and the Wraith) | yes | `LichBlender.cs` |
+| Reapers, Storm Herald, Hive Queen, Devourer, Singularity, Eclipse | not yet | |
 
 The Thug came the same day from another session by another road (Docs/Models3D.md, "Made in Blender"): a .blend with a skeleton and clips.
 The Warden is a script whose parts his pose code places, so his hands keep the exact reach of his attacks. One road for both is an open question.
@@ -28,7 +29,7 @@ real hands and faces, and soft shadows baked into the folds, which code solids c
 3. `BlenderModel.cs` loads it, places its groups by pose, and lights, sorts and edges it with the Sculpt kit: same light, neon edge,
    hit flash and tints as every other figure.
 4. `BossBlender.cs` has the joints a pose turns its groups about (`BmBone.Turn`: a group modelled in its place, turned at a joint; `BmBone.Along`: a
-   limb's piece in its own frame, x along the bone, `Part.into` in Python; `BmLimb`: both pieces and the joint between them; `BmCloth`: a cape or skirt, looser the further down its weight says) and stands the unposed bosses as modelled. `shapes.py` holds what their scripts share: cut stone, torn cloaks, hoods, bones, flames, lightning.
+   limb's piece in its own frame, x along the bone, `Part.into` in Python; `BmLimb`: both pieces and the joint between them; `BmSleeve`: a sleeve in one piece that bends by its weight; `BmCloth`: a cape or skirt, looser the further down its weight says) and stands the unposed bosses as modelled. `shapes.py` holds what their scripts share: cut stone, torn cloaks, hoods, bones, flames, lightning.
 5. `WardenBlender.cs` has his poses: the same hands and reach as before, plus a lean and turn from the waist, elbows in one piece, a coat that streams.
 
 ## Rules for a model
@@ -66,7 +67,7 @@ The other bosses at zoom 1.6, the whole scene, measured the same way (8.4 ms wit
 | Singularity | 9.0 ms | 12.6 ms |
 | Colossus (posed) | 12.2 ms | 17.5 ms |
 | Duelist (posed) | 10.7 ms | 12.9 ms |
-| Lich | 9.4 ms | 14.2 ms |
+| Lich (posed) | 12.7 ms | 16.3 ms |
 | Storm Herald | 9.6 ms | 13.8 ms |
 | Devourer | 12.0 ms | 13.3 ms |
 | Eclipse | 13.3 ms | 15.0 ms |

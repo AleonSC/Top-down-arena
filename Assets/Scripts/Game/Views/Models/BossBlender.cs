@@ -151,6 +151,24 @@ namespace Arena
             return to;
         }
 
+        /// An arm in a sleeve, one piece `len` long at rest that bends at its middle by its weight, from `from` to `to`, its elbow toward
+        /// `bend`, stretched no more than a tenth. Where its wrist is; `end`: which way its far half runs.
+        Vector3 BmSleeve(string group, Vector3 from, Vector3 to, Vector3 bend, out Vector3 end, float len = 24f, float bias = 0f)
+        {
+            Vector3 d = to - from;
+            float far = d.magnitude;
+            if (far > len * 1.1f)
+                to = from + d * (len * 1.1f / far);
+            float half = len * 0.5f, stretch = Mathf.Max(1f, (to - from).magnitude / (len * 0.998f));
+            Vector3 joint = BmKnee(from, to, half * stretch, half * stretch, bend), up = (joint - from).normalized;
+            end = (to - joint).normalized;
+            BmPlace(from, up, bend);
+            bmBend = Mathf.Acos(Mathf.Clamp(Vector3.Dot(up, end), -1f, 1f));
+            bmBendX = half; bmBendZ = 0f;
+            BmDraw(bmM.Part(group, bmLv), stretch, bias);
+            return to;
+        }
+
         // A cloth hung on a bone, the further down its weight says the looser: what BmClothAt needs of it
         BmBone bmRoot = BmBone.Root, bmcOn;  // (bmRoot: the whole figure turned, for one that spins)
         Vector3 bmcPull, bmcDrift;
