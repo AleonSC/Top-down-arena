@@ -7,6 +7,7 @@ namespace Arena
     ///   Gnawling  a mouth on four stubs    Gulper  a great one, cheeks swelling      Bile Spitter  a bile sac on its back
     ///   Gutworm  a mouth on a long body    Butcher  a cleaver                       Carcass Bearer  a side of meat before it
     ///   Hook Thrower  a hook on a chain    Maw Priest  a collar of teeth, a maw in its robe
+    /// Drawn when their Blender models (LarderBlender.cs, `BmLarder`) are off.
     public partial class ArenaApp
     {
         static Vector3 MsRound(float a, float r, float z) => new Vector3(Mathf.Cos(a) * r, Mathf.Sin(a) * r, z);
@@ -67,6 +68,8 @@ namespace Arena
         /// The Gnawling: a mouth that runs at you, chomping; fed, a third bigger and darker.
         void MsGnawling(Enemy e, Rgba col, float t)
         {
+            if (BmLarder(e, t))
+                return;
             bool fed = e.LarderStage == Game.GnawFed;
             Rgba c = fed ? col.Mix(LarderBlood, 0.3f) : col;
             float R = fed ? 23f : 17.5f;
@@ -79,6 +82,8 @@ namespace Arena
         /// The Gulper: a great squat one; its cheeks swell as it winds up, then it gapes and breathes in.
         void MsGulper(Enemy e, Rgba col, float t)
         {
+            if (BmLarder(e, t))
+                return;
             float wind = Game.LarderWind(e);
             bool breathing = e.LarderStage == Game.LarderActing;
             Rgba deep = col.Mix(LarderBlood, 0.4f);
@@ -93,6 +98,8 @@ namespace Arena
         /// The Bile Spitter: a brood with a sac of green bile on its back that swells as it winds up and empties as it throws.
         void MsBileSpitter(Enemy e, Rgba col, float t)
         {
+            if (BmLarder(e, t))
+                return;
             float swell = 0f;
             if (GasLobOf(e, out float age, out float throwAt, out float flight))
                 swell = age < throwAt ? Mathf.Clamp01(age / Mathf.Max(0.01f, throwAt)) : Mathf.Clamp01(1f - (age - throwAt) / 0.25f);
@@ -119,6 +126,8 @@ namespace Arena
         /// The Gutworm: a mouth on a long ringed body that trails behind it, wriggling.
         void MsGutworm(Enemy e, Rgba col, float t)
         {
+            if (BmLarder(e, t))
+                return;
             Rgba deep = col.Mix(new Rgba(0.35f, 0.12f, 0.17f), 0.3f), band = col.Mix(LarderBlood, 0.5f);
             msGloss = 0.45f;
             Vector3 last = V3(-4f, 0f, 21f);
@@ -172,6 +181,8 @@ namespace Arena
         /// The Butcher: its cleaver out in its right hand, raised back over the wind-up, swept across the front in the chop.
         void MsButcher(Enemy e, Rgba col, float t)
         {
+            if (BmLarder(e, t))
+                return;
             float wind = Game.LarderWind(e), chop = e.LarderStage == Game.LarderActing ? 1f - Mathf.Clamp01(e.LarderT / Game.ChopFlash) : -1f;
             float b = MsLarderRobe(e, col, t);
             float a = chop >= 0f ? 1.4f - chop * 2.8f : 0.75f + wind * 0.9f, rise = chop >= 0f ? 0f : 0.35f + wind * 0.75f;
@@ -194,6 +205,8 @@ namespace Arena
         /// after. Broken, it's gone.
         void MsCarcassBearer(Enemy e, Rgba col, float t)
         {
+            if (BmLarder(e, t))
+                return;
             int crack = Game.RiotCrack(e);
             byte st = Game.RiotState(e);
             bool broken = crack >= Game.RiotCracked, low = st == Game.RiotLow, push = st == Game.RiotLunging;
@@ -230,6 +243,8 @@ namespace Arena
         /// The Hook Thrower: a meat hook swung round on a chain while it waits; its hands empty while the hook is out.
         void MsHookThrower(Enemy e, Rgba col, float t)
         {
+            if (BmLarder(e, t))
+                return;
             var body = e.Phase == 4 ? col.Mix(Rgba.White, 0.3f + 0.25f * Mathf.Sin(t * 16f)) : col;  // open after a miss
             float b = MsLarderRobe(e, body, t);
             bool swinging = e.Phase == 0;
@@ -275,6 +290,8 @@ namespace Arena
         /// The Maw Priest: a dark red robe parted by a standing maw, a collar of teeth, its hands lifted as it charges.
         void MsMawPriest(Enemy e, Rgba col, float t)
         {
+            if (BmLarder(e, t))
+                return;
             float ch = e.Winding ? 0.5f + 0.5f * Mathf.Sin(t * 14f) : 0f, gape = 0.35f + 0.65f * ch;
             Rgba flesh = new Rgba(0.86f, 0.4f, 0.46f), hot = new Rgba(1f, 0.35f, 0.42f);
             float b = MsRobe(e, col, col.Mix(MsBoot, 0.45f), flesh, t, false);
