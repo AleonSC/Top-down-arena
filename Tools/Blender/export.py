@@ -2,7 +2,8 @@
   python Tools/Blender/export.py Tools/Blender/Thug.blend     (or: blender -b Tools/Blender/Thug.blend -P Tools/Blender/export.py)
 What it reads from the file:
   one armature; its bones by name (a vertex to at most two of them)
-  the collections named '... LOD0', 'LOD1', 'LOD2': close up, at play size, far off
+  the collections named '... LOD0', 'LOD1', 'LOD2': close up, mid-size, far off; one more goes between the last two, made here from LOD1
+  (45 to 80 px tall, how most screens show a mob: `lighter`)
   each face's material by name: the game colours them (its Shade attribute: baked soft shadow)
   the timeline's markers: 'Walk loop' ... 'Walk end' is the clip Walk, played round; without 'loop', once through"""
 import os, struct, sys
@@ -19,7 +20,7 @@ def walk(b): order.append(b); [walk(c) for c in b.children]
 for b in rig.data.bones:
     if not b.parent: walk(b)
 index = {b.name: i for i, b in enumerate(order)}; heads = [G(b.head_local) for b in order]
-buf = bytearray(b'FIG1')
+buf = bytearray(b'FIG2')
 def put(fmt, *v): buf.extend(struct.pack('<' + fmt, *v))
 def text(s): put('B', len(s)); buf.extend(s.encode())
 def short(x, k): return max(-32767, min(32767, int(round(x * k))))
@@ -38,11 +39,22 @@ for first, n in clips:
             par = index[b.parent.name] if b.parent else -1; slide = at[i] - (heads[i] if par < 0 else at[par] + rot[par] @ (heads[i] - heads[par]))
             q = Matrix(r.tolist()).to_quaternion(); put('7h', *(short(x, 32767) for x in (q.x, q.y, q.z, q.w)), *(short(x, 256) for x in slide))
 
+WHOLE = ('Shield', 'Ball')  # as they are: thinned, a shield's panels swallow the stripes and cracks lying on them, and a ball goes lumpy
+def lighter(o, big=0.42, small=0.7):
+    """a copy of a piece with fewer triangles: a big one to `big` of them, a small one (a badge, a number's bar) hardly less, a tiny one as it is"""
+    o.data.calc_loop_triangles(); n = len(o.data.loop_triangles)
+    if n <= 24 or o.name.split('.')[0] in WHOLE: return o
+    c = o.copy(); c.data = o.data.copy(); sc.collection.objects.link(c); c.modifiers.clear(); c.hide_viewport = False
+    d = c.modifiers.new('Lighter', 'DECIMATE'); d.ratio = big if n > 90 else small; d.use_collapse_triangulate = True
+    deps = bpy.context.evaluated_depsgraph_get(); deps.update(); me = bpy.data.meshes.new_from_object(c.evaluated_get(deps)); c.modifiers.clear(); c.data = me
+    return c
+
 mats = []; levels = []
-for level in range(3):
-    col = next(c for c in bpy.data.collections if c.name.endswith(f'LOD{level}')); verts = []; tris = {}; weld = 0
-    for o in col.all_objects:
+for level in (0, 1, 1.5, 2):
+    col = next(c for c in bpy.data.collections if c.name.endswith(f'LOD{int(level)}')); verts = []; tris = {}; weld = 0
+    for o in list(col.all_objects):
         if o.type != 'MESH': continue
+        if level == 1.5: o = lighter(o)
         me = o.data; me.calc_loop_triangles(); shade = me.color_attributes.get('Shade'); group = {g.index: g.name for g in o.vertex_groups}; seen = {}; co = [G(o.matrix_basis @ v.co) for v in me.vertices]
         for t in me.loop_triangles:
             m = me.materials[t.material_index].name.split('.')[0]

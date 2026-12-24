@@ -80,6 +80,36 @@ namespace Arena
             n++;
         }
 
+        /// For many triangles at once: room for `count` vertices, to be written into Verts and Cols from the place returned; then Take.
+        public static int Room(int count)
+        {
+            if (n + count > verts.Length)
+            {
+                Array.Resize(ref verts, (n + count) * 2);
+                Array.Resize(ref cols, (n + count) * 2);
+            }
+            return n;
+        }
+
+        public static Vector3[] Verts => verts;
+        public static UnityEngine.Color[] Cols => cols;
+
+        /// Draws the `count` vertices written since Room.
+        public static void Take(int count)
+        {
+            if (segBatched && Silhouette == null)
+            {
+                n += count;
+                return;
+            }
+            int from = n;  // (one by one: the colour changed, or GL immediate mode)
+            for (int i = from; i < from + count; i++)
+            {
+                Color(cols[i]);
+                Vertex(verts[i]);
+            }
+        }
+
         public static void End()
         {
             if (!segBatched)
