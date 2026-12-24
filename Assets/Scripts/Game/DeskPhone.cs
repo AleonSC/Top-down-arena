@@ -43,8 +43,12 @@ namespace Arena
             float a = PhoneYaw * Mathf.Deg2Rad;
             go.transform.rotation = Quaternion.LookRotation(new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)), Vector3.up);
             var body = DeskMat(new Color(0.05f, 0.055f, 0.065f), 0.85f, 0.6f);
-            DeskPart("Phone body", DeskBox(new D3(0f, 0.012f, 0f), new D3(PhoneHw, 0.012f, PhoneHd)), body, go);
-            deskPhoneScreen = DeskTopQuad(new D3(0f, 0.0245f, 0f), PhoneHw - 0.015f, PhoneHd - 0.03f);
+            var plain = new GameObject("Phone body") { layer = DeskLayer };  // (the cream desk has its own)
+            plain.transform.SetParent(deskBuildRoot.transform, false);
+            plain.transform.position = go.transform.position;
+            plain.transform.rotation = go.transform.rotation;
+            DeskPart("Phone body", DeskBox(new D3(0f, 0.012f, 0f), new D3(PhoneHw, 0.012f, PhoneHd)), body, plain);
+            deskPhoneScreen = DeskTopQuad(new D3(0f, 0.0272f, 0f), PhoneHw - 0.015f, PhoneHd - 0.03f);
             deskPhoneScreenMat = Instantiate(deskGlassBase);  // unlit: the screen glows
             DeskPart("Phone screen", deskPhoneScreen, deskPhoneScreenMat, go);
         }

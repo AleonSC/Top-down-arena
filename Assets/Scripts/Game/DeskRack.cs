@@ -190,7 +190,7 @@ namespace Arena
             var b0 = DeskToCanvas(DeskBarAt + new D3(0f, 0.1f, 0f));
             var b1 = DeskToCanvas(DeskBarAt + new D3(0f, 0.1f + BarH, 0f));
             float bh = Mathf.Abs(b0.y - b1.y);
-            if (bh > 1f)
+            if (bh > 1f && !deskCreamOn)
             {
                 float cy = (b0.y + b1.y) / 2f;
                 Ui.RadialGlow(new Rect(b0.x - bh * 0.45f, cy - bh * 0.85f, bh * 0.9f, bh * 1.7f), BarCyan.WithAlpha(0.34f * a));

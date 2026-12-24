@@ -85,7 +85,9 @@ namespace Arena
             if (a <= 0.01f || deskSlotMat == null)
                 return;
             var led = DeskLed(0.72f);
-            float k = a * (1f + 0.6f * deskSlotRead);
+            float k = a * ((deskCreamOn ? 0f : 1f) + 0.6f * deskSlotRead);  // (the cream desk's own is in its pictures: only what a read adds)
+            if (k <= 0.01f)
+                return;
             var s = DeskSlot;
             var l0 = DeskToCanvas(new D3(s.x - SlotHalfW, s.y, DeskDriveFront - 0.03f));
             var r0 = DeskToCanvas(new D3(s.x + SlotHalfW, s.y, DeskDriveFront - 0.03f));
