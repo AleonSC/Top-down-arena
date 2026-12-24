@@ -284,6 +284,9 @@ namespace Arena
             bool wb = DkSwitch(col.Next(24f), WardenBlender, "Blender Warden (3D view)");  // WardenBlender.cs
             if (wb != WardenBlender)
                 WardenBlender = wb;
+            bool hb = DkSwitch(col.Next(24f), HiveBlender, "Blender Hive bees (3D view)");  // HiveBlender.cs
+            if (hb != HiveBlender)
+                HiveBlender = hb;
             bool bb = DkSwitch(col.Next(24f), BossBlender, "Blender bosses (3D view)");  // BossBlender.cs
             if (bb != BossBlender)
                 BossBlender = bb;

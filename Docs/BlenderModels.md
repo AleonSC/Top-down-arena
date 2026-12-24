@@ -14,6 +14,9 @@ figure built in code (F1, World, "Blender bosses (3D view)", on by default); the
 | Lich (and the Wraith) | yes | `LichBlender.cs` |
 | Reapers, Storm Herald, Hive Queen, Devourer, Singularity, Eclipse | not yet | |
 
+**The Hive Queen's faction is modelled and posed (Dec 24, the owner's ask)**: all eight bees, on by default; F1, World, "Blender Hive bees (3D view)"
+switches back to the insects built in code. Her own Drones, Bombers and Eggs are still built in code.
+
 The Thug came the same day from another session by another road (Docs/Models3D.md, "Made in Blender"): a .blend with a skeleton and clips.
 The Warden is a script whose parts his pose code places, so his hands keep the exact reach of his attacks. One road for both is an open question.
 
@@ -31,6 +34,18 @@ real hands and faces, and soft shadows baked into the folds, which code solids c
 4. `BossBlender.cs` has the joints a pose turns its groups about (`BmBone.Turn`: a group modelled in its place, turned at a joint; `BmBone.Along`: a
    limb's piece in its own frame, x along the bone, `Part.into` in Python; `BmLimb`: both pieces and the joint between them; `BmSleeve`: a sleeve in one piece that bends by its weight; `BmCloth`: a cape or skirt, looser the further down its weight says) and stands the unposed bosses as modelled. `shapes.py` holds what their scripts share: cut stone, torn cloaks, hoods, bones, flames, lightning.
 5. `WardenBlender.cs` has his poses: the same hands and reach as before, plus a lean and turn from the waist, elbows in one piece, a coat that streams.
+6. `hive.py` builds the eight bees (`build.sh hive [Worker ...]`: 6 s) from shared parts (abdomen plates, fur, veined wings, legs); `HiveBlender.cs` poses them.
+
+| Bee | Dressed as | What it shows |
+|---|---|---|
+| Worker | a tool strap, a jar of honey, pollen on its legs | - |
+| Soldier | orange plate, a crested helm, sabre jaws | jaws snap near you; charging, its visor drops and its shoulder plates close ahead |
+| Comb Shield | a cap of poured wax, a shield of seven honey cells | cells crack and fall off by its health; draws back, then thrusts; arms flail once it's gone |
+| Honey Lobber | goggles, a bandolier, a glass pot of honey for a belly, six walking legs | swings the pot up over its back, swelling and lit, and flings it |
+| Stinger | black and lime, two venom tanks, a barbed lance | tail tucks, the lance glows and crackles |
+| Needler | ivory, a brass scope, a rifle's needle | its rounds left stand on its back and slide up again as it reloads; the needle kicks |
+| Bumble | a coat of fur, a scar, a broken feeler, fists bound in wax | swings its fists as it comes, pounds when it's on you |
+| Hornet | red and black, a gold crest, a joust lance with a pennon | draws the lance back, glinting, then goes in flat |
 
 ## Rules for a model
 
@@ -43,6 +58,7 @@ real hands and faces, and soft shadows baked into the folds, which code solids c
 - `bmTint` darkens a boss's colours and `bmHot` reheats its own lights (the Colossus's lava), so a phase needs no second model.
 - `alpha` makes a material see-through (glows, the Queen's belly, the Singularity's disc): such faces shade and hide nothing.
 - The Singularity and the Eclipse are modelled as you see them (x toward you, z up the screen) and always face the camera.
+- A crowd is drawn at the smallest fineness: about 700 triangles a bee, only its outside edged (`far()` in `hive.py`).
 - `save` prints `INSIDE OUT` for a closed shape whose faces look inward.
 
 ## Cost
@@ -72,9 +88,17 @@ The other bosses at zoom 1.6, the whole scene, measured the same way (8.4 ms wit
 | Devourer | 12.0 ms | 13.3 ms |
 | Eclipse | 13.3 ms | 15.0 ms |
 
+Twenty-four Hive bees walking (ten Workers, four Soldiers, one or two of each other), the whole scene (4.7 ms without them):
+
+| Zoom | Built in code | Blender |
+|---|---|---|
+| 1.3 | 12.4 ms | 16.6 ms |
+| 3 | 19.2 ms | 23.0 ms |
+
 The Dual Reaper is two whole figures: it needs a lighter middle fineness before it ships. The eleven files take 16 MB.
 
 ## Previews
 
 `VIEW=3d NINJA=0 MODELCLEAN=1 MODELSHEET=enemies:Warden MODELTURN=0.5 ZOOM=4 CAMAT=600,300 Tools/Preview/shot.sh x hud 1 -50 1`; add
-`WARDENOLD=1` for the figure built in code.
+`WARDENOLD=1` for the figure built in code. The bees: `MODELSHEET=enemies:Worker,Soldier~p1,Hornet~p1~wind0.7,HoneyLobber~lob0.8` (each with its state:
+`MODELPOSE` in `ShotModels.cs`), `HIVEOLD=1` for the ones built in code.
