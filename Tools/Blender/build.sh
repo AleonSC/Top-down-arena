@@ -2,6 +2,7 @@
 # Usage: Tools/Blender/build.sh <model>   (warden, colossus, devourer, duelist, eclipse, herald, lich, queen, reapers, singularity, hive, cult, infall, court, quarry, larder, squall)
 #        Tools/Blender/build.sh hive [Worker Soldier ...]   (the Hive faction and the Queen's HiveDrone, HiveDroneGold, HiveBomber, HiveEgg: those, or all twelve)
 #        Tools/Blender/build.sh cult [Wisp Acolyte ...]     (the Twin Reapers' cult: those, or all eight)
+#        Tools/Blender/build.sh penumbral [Ember Nova ...] (the Eclipse's faction, the Penumbral Court: those, or all eight)
 #        Tools/Blender/build.sh infall [Debris Lens ...]   (the Singularity's faction: those, or all nine)
 #        Tools/Blender/build.sh court [Fencer Parrier ...] (the Duelist's faction, the Masked Court: those, or all eight)
 #        Tools/Blender/build.sh quarry [Rubble Stomper ...]  (the Colossus's faction: those, or all eight)
@@ -24,6 +25,7 @@ out=../../Assets/Resources/Models
 case "$1" in
   reapers) "$V/bin/python" reapers.py "$out" ;;  # (ReaperOfDusk, ReaperOfDawn, DualReaper)
   hive) "$V/bin/python" hive.py "$out" "${@:2}" ;;
+  penumbral) "$V/bin/python" penumbral.py "$out" "${@:2}" ;;
   cult) "$V/bin/python" cult.py "$out" "${@:2}" ;;
   infall) "$V/bin/python" infall.py "$out" "${@:2}" ;;
   squall) "$V/bin/python" squall.py "$out" "${@:2}" ;;
