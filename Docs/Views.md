@@ -1,5 +1,7 @@
 # Views: top-down, 3D and first person (design)
 
+**First person is retired** (the owner, Dec 24): out of F8's cycle and Settings, its code kept in `Views/FirstPerson/`, nothing new built for it. Steps 5 and 6 below are history.
+
 Status: **step 5 first pass built** (Nov 30): the seam (`Game/Views/ViewMode.cs`), the projection, first person and the 3D
 view in their folders, `Tools/Views/hooks.sh`, the 3D view's polish, the first real models (the Engineer; every class as a
 figure), and first person's first playability fixes; the Soldier as a full 3D model with its twelve guns (Dec 9, `Models/Soldier3D.cs`,
@@ -41,8 +43,8 @@ Assets/Resources/Views/<View>/   any textures/materials a view needs (none yet)
 
 - **The seam**: the hook lines in `WorldRenderer.cs`, `Juice.cs`, `PropsLook.cs`, `LightingLook.cs`, `CameraLean.cs`,
   `ArenaApp.cs`, `LaunchBlur.cs`, `WardenLook.cs`, `PickupSlateLook.cs`, `EnemyPresenceLook.cs` call only `Pv*` (projection) or
-  `View*` members (ViewMode.cs), each a no-op in Top-down; only the settings rows (`MenuDrawer.cs`, `BaySettings.cs`) and
-  the preview (`Tools/Preview/Shot.cs`) name first person's `Fpv*` directly. CODEMAP's "Views" group lists the files.
+  `View*` members (ViewMode.cs), each a no-op in Top-down; only the preview
+  (`Tools/Preview/Shot.cs`) names first person's `Fpv*` directly. CODEMAP's "Views" group lists the files.
 - **Retiring**: drop `FirstPerson/` → remove its `ViewMode` value and cases, and the lines `Tools/Views/hooks.sh Fpv`
   lists. Drop `ThreeD/` → same. Drop both → delete `Views/` and every line `Tools/Views/hooks.sh` lists.
 - **Prefixes**: `View*` the seam, `Pv*`/`pv*` the projection, `Fpv*`/`fpv*` first person (Forbidden Path keeps `Fp*`).
