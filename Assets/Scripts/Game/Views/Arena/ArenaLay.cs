@@ -20,7 +20,13 @@ namespace Arena
             public Vector3 At(float s, float z, float off = 0f) => new Vector3(P.X + Along.X * s + Out.X * off, P.Y + Along.Y * s + Out.Y * off, z);
         }
 
-        struct ArLamp { public Vector3 At; public V2 Out; }
+        /// A light. Out: the way the wall it hangs on faces (zero: it stands on top of the walls and shines over them). Light, Reach: its own (none: the
+        /// theme's); Down: how much more of its own light falls on the floor.
+        struct ArLamp
+        {
+            public Vector3 At; public V2 Out; public Color Light; public float Reach, Down;
+            public long Key => ((long)Mathf.RoundToInt(At.x * 16f) << 32) ^ (uint)(Mathf.RoundToInt(At.y * 16f) * 4 + (Light.a <= 0f ? 0 : Light.r > Light.b ? 1 : 2));  // where it is and what kind of light
+        }
 
         sealed class ArPiece
         {
@@ -36,6 +42,8 @@ namespace Arena
             public bool Lit;
             public ArWire[] Wires;   // strips that turn to the camera
             public bool Glow;        // a lamp's halo round Mid
+            public Color Halo;       // its own colour, and how far it goes (none: the theme's lamps')
+            public float HaloR;
         }
 
         /// Along the wall, turned to the camera round its length; or standing (B right over A), turned round its middle. Facing: lit there as what
@@ -81,6 +89,8 @@ namespace Arena
             foreach (var r in pvBoxes)
                 solids.Add(new Solid { Pos = new V2((r.X0 + r.X1) * 0.5f, (r.Y0 + r.Y1) * 0.5f), HW = (r.X1 - r.X0) * 0.5f, HH = (r.Y1 - r.Y0) * 0.5f });
             arUnion = SolidUnion.Build(solids);
+            ArWallsBySquare();
+            arNow.Middle = new V2((arFloors[0].X0 + arFloors[0].X1) * 0.5f, (arFloors[0].Y0 + arFloors[0].Y1) * 0.5f);
             if (ArPlain)
             {
                 ArLayPlain();  // (ArenaCrash.cs)
@@ -151,7 +161,34 @@ namespace Arena
             return false;
         }
 
-        bool ArInWall(float x, float y) => arUnion != null && InUnion(arUnion, new V2(x, y));
+        readonly Dictionary<long, List<PvRect>> arWallsNear = new Dictionary<long, List<PvRect>>();  // the union's boxes by square, ArLampCell wide
+
+        void ArWallsBySquare()
+        {
+            arWallsNear.Clear();
+            var f = arUnion.Fills;
+            for (int i = 0; i < f.Length; i += 4)
+            {
+                var r = new PvRect(f[i], f[i + 1], f[i] + f[i + 2], f[i + 1] + f[i + 3]);
+                for (float y = Mathf.Floor(r.Y0 / ArLampCell) * ArLampCell; y <= r.Y1; y += ArLampCell)
+                    for (float x = Mathf.Floor(r.X0 / ArLampCell) * ArLampCell; x <= r.X1; x += ArLampCell)
+                    {
+                        long cell = ArCell(x + 1f, y + 1f);
+                        if (!arWallsNear.TryGetValue(cell, out var near))
+                            arWallsNear[cell] = near = new List<PvRect>();
+                        near.Add(r);
+                    }
+            }
+        }
+
+        bool ArInWall(float x, float y)
+        {
+            if (arUnion != null && arWallsNear.TryGetValue(ArCell(x, y), out var near))
+                foreach (var r in near)
+                    if (x > r.X0 && x < r.X1 && y > r.Y0 && y < r.Y1)
+                        return true;
+            return false;
+        }
 
         /// Bare floor all over a box: no wall or pit in it, no room's edge.
         bool ArFree(float x0, float y0, float x1, float y1)
@@ -197,11 +234,9 @@ namespace Arena
             bool lump = rest >= 30f;  // (what's left over: one narrow panel, or a sliver at both ends)
             if (rest > 0.5f)
             {
-                float w = lump ? rest : rest * 0.5f;
-                ArLayPanel(run, 0f, w, false);
-                at = w;
+                at = run.First = lump ? rest : rest * 0.5f;
+                ArLayPanel(run, 0f, at, false);
             }
-            run.First = at;
             for (int i = 0; i < whole; i++, at += ArPanel)
                 ArLayPanel(run, at, ArPanel, true);
             if (rest > 0.5f && !lump)
@@ -365,6 +400,7 @@ namespace Arena
         readonly List<ArLamp> arLampsWere = new List<ArLamp>();
         readonly List<PvRect> arStale = new List<PvRect>();
         readonly List<long> arStaleKeys = new List<long>();
+        readonly HashSet<long> arLampKeys = new HashSet<long>();
         readonly Dictionary<long, List<ArLamp>> arLampsNear = new Dictionary<long, List<ArLamp>>();  // by square, ArLampCell wide
         const float ArLampCell = 256f;
 
@@ -386,16 +422,18 @@ namespace Arena
 
         void ArStaleLamps(List<ArLamp> a, List<ArLamp> b)
         {
-            float o = arNow.LampReach;
+            arLampKeys.Clear();
+            foreach (var m in b)
+                arLampKeys.Add(m.Key);
             foreach (var l in a)
-            {
-                bool same = false;
-                foreach (var m in b)
-                    if (m.At.x == l.At.x && m.At.y == l.At.y) { same = true; break; }
-                if (!same)
+                if (!arLampKeys.Contains(l.Key))
+                {
+                    float o = ArReach(l);
                     arStale.Add(new PvRect(l.At.x - o, l.At.y - o, l.At.x + o, l.At.y + o));
-            }
+                }
         }
+
+        float ArReach(in ArLamp l) => l.Reach > 0f ? l.Reach : arNow.LampReach;
 
         /// Forgets the light a changed wall or lamp could touch, and files the lamps by where they reach.
         void ArStaleLight()
@@ -415,8 +453,9 @@ namespace Arena
                     arLit.Remove(key);
             }
             arLampsNear.Clear();
-            float o = arNow.LampReach;
             foreach (var l in arLamps)
+            {
+                float o = ArReach(l);
                 for (float y = Mathf.Floor((l.At.y - o) / ArLampCell) * ArLampCell; y <= l.At.y + o; y += ArLampCell)
                     for (float x = Mathf.Floor((l.At.x - o) / ArLampCell) * ArLampCell; x <= l.At.x + o; x += ArLampCell)
                     {
@@ -425,6 +464,7 @@ namespace Arena
                             arLampsNear[cell] = near = new List<ArLamp>();
                         near.Add(l);
                     }
+            }
         }
 
         const long ArKeyMid = 1 << 22;
@@ -446,12 +486,12 @@ namespace Arena
         {
             var t = arNow;
             Color c = n.z > 0.5f ? p.z > 1f ? t.Up : t.Floor : ArBlend(ArBlend(t.West, t.East, n.x * 0.5f + 0.5f), n.y > 0f ? t.South : t.North, n.y * n.y);
-            float add = 0f, reach = t.LampReach;
+            float add = 0f, r = 0f, g = 0f, b = 0f;
             if (!arLampsNear.TryGetValue(ArCell(p.x, p.y), out var lamps))
                 return c;
             foreach (var l in lamps)
             {
-                float dx = l.At.x - p.x, dy = l.At.y - p.y;
+                float dx = l.At.x - p.x, dy = l.At.y - p.y, reach = ArReach(l);
                 if (dx > reach || dx < -reach || dy > reach || dy < -reach || dx * l.Out.X + dy * l.Out.Y > 14f)
                     continue;  // (out of reach, or behind the wall it's on)
                 float dz = l.At.z - p.z, d = Mathf.Sqrt(dx * dx + dy * dy + dz * dz);
@@ -462,11 +502,17 @@ namespace Arena
                 if (k < 0.015f)
                     continue;
                 float flat = Mathf.Max(1f, Mathf.Sqrt(dx * dx + dy * dy));
-                if (flat > 16f && PvLightBlocked(new V2(l.At.x, l.At.y), new V2(p.x + dx / flat * 4f + n.x * 2f, p.y + dy / flat * 4f + n.y * 2f)))
+                if (flat > 16f && (l.Out.X != 0f || l.Out.Y != 0f) && PvLightBlocked(new V2(l.At.x, l.At.y), new V2(p.x + dx / flat * 4f + n.x * 2f, p.y + dy / flat * 4f + n.y * 2f)))
                     continue;
-                add += k;
+                if (l.Light.a > 0f)
+                {
+                    if (p.z < 1f && l.Down > 0f)
+                        k *= l.Down;
+                    r += l.Light.r * k; g += l.Light.g * k; b += l.Light.b * k;
+                }
+                else add += k;
             }
-            return new Color(c.r + t.LampLight.r * add, c.g + t.LampLight.g * add, c.b + t.LampLight.b * add, 1f);
+            return new Color(c.r + t.LampLight.r * add + r, c.g + t.LampLight.g * add + g, c.b + t.LampLight.b * add + b, 1f);
         }
 
         static Color ArBlend(Color a, Color b, float k) => new Color(a.r + (b.r - a.r) * k, a.g + (b.g - a.g) * k, a.b + (b.b - a.b) * k, a.a + (b.a - a.a) * k);
@@ -560,7 +606,8 @@ namespace Arena
             float kx = ax > x + 0.5f ? ax : bx < x + sx - 0.5f ? bx : x, ky = ay > y + 0.5f ? ay : by < y + sy - 0.5f ? by : y;  // (cut at a cell's edge: the next cell's half of it is the same slab)
             float dice = ArDice(x, y, 0), mx = x + sx * 0.5f, my = y + sy * 0.5f;
             bool own = arNow.Ground != null;  // (one picture that carries on: each quarter has its place in it)
-            string pic = own ? arNow.Ground : dice < arNow.DrainShare && bx - ax > sx - 1f && by - ay > sy - 1f && ArFree(ax, ay, bx, by) ? arNow.Drain : ArOneOf(arNow.Slabs, kx, ky, 1);
+            string rare = own ? null : arNow.Rare(mx, my, dice);
+            string pic = own ? arNow.Ground : rare != null && bx - ax > sx - 1f && by - ay > sy - 1f && ArFree(ax, ay, bx, by) ? rare : ArOneOf(arNow.Slabs, kx, ky, 1);
             float across = own ? arNow.GroundOver : 1f, gx = own ? ArQuarter(x, sx) : 0f, gy = own ? ArQuarter(y, sy) : 0f;
             var p = new ArPiece();
             var up = new Vector3(0f, 0f, 1f);
@@ -660,8 +707,10 @@ namespace Arena
                     foreach (var w in p.Wires)
                         ArPutWire(w, w.A.x == w.B.x && w.A.y == w.B.y ? right : Mathf.Abs(w.B.x - w.A.x) > Mathf.Abs(w.B.y - w.A.y) ? upX : upY);
                 arDim = 1f;
-                if (p.Glow)
-                    ArHalo(c);
+                if (p.Glow && p.HaloR > 0f)
+                    ArHalo(c, p.Halo, p.HaloR, 10);
+                else if (p.Glow)
+                    ArHalo(c, arNow.LampLight.WithAlpha(0.5f), 21f, 14);
             }
             PvGroupAt(float.MaxValue);
         }
@@ -698,15 +747,12 @@ namespace Arena
         }
 
         /// A lamp's soft glow in the air round it (added light).
-        void ArHalo(Vector3 at)
+        void ArHalo(Vector3 at, Color t, float r, int n)
         {
-            const float r = 21f;
-            const int n = 14;
             bool was = pvGlowNow;
             pvGlowNow = true;
-            var t = arNow.LampLight;
             float most = Mathf.Max(t.r, Mathf.Max(t.g, t.b));
-            Color mid = new Color(t.r / most, t.g / most, t.b / most, 0.5f * arShow), part = mid.WithAlpha(0.16f * arShow), none = mid.WithAlpha(0f);
+            Color mid = new Color(t.r / most, t.g / most, t.b / most, t.a * arShow), part = mid.WithAlpha(t.a * 0.32f * arShow), none = mid.WithAlpha(0f);
             Vector3 was0 = new Vector3(1f, 0f, 0f);
             for (int i = 1; i <= n; i++)
             {

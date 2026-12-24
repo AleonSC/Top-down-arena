@@ -9,7 +9,7 @@ the sample for every class and weapon); the Holo player model for every class be
 
 How the 3D view is drawn on the graphics card: `Docs/ViewGpu.md`.
 
-The arena's own look for a boss (the Warden's Cellblock, the Hive Queen's Wild comb, Dec 24): "Arena looks" below. The 3D view's camera turns freely (Dec 24): `CameraRotate.cs`.
+The arena's own look for a boss (the Warden's Cellblock, the Hive Queen's Wild comb, the Twin Reapers' Cathedral, Dec 24): "Arena looks" below. The 3D view's camera turns freely (Dec 24): `CameraRotate.cs`.
 
 ## Goal
 
@@ -132,9 +132,8 @@ Assets/Resources/Views/<View>/   any textures/materials a view needs (none yet)
 
 ## Arena looks
 
-**Built for the Warden and the Hive Queen** (Dec 24): the owner picked Cellblock for him and Wild comb for her from looks mocked up in Blender
-(`Tools/Blender/ArenaMockup/`). The Twin Reapers' three (cathedral, harvest, chains) are mocked up and wait for a pick; the other bosses get
-theirs later. All of them keep the plain walls until then.
+**Built for the Warden, the Hive Queen and the Twin Reapers** (Dec 24): the owner picked Cellblock, Wild comb and Cathedral from looks mocked up in
+Blender (`Tools/Blender/ArenaMockup/`). The other bosses get theirs later and keep the plain walls until then.
 
 - **When:** 3D view only, while the walls would wear that boss's colour (his approach waves and his fight). Not in Survival, a pocket arena or the Cell Editor.
 - **How:** one picture of baked pieces a theme (`Tools/Blender/ArenaKit/`, `Assets/Resources/Arena/<Kit>.bytes`), laid by rule along the walls the map
@@ -143,11 +142,14 @@ theirs later. All of them keep the plain walls until then.
 - **Wild comb has no joints:** each place where two panels meet is given a kind of cell (capped, open, honey), and each of the nine panels goes from one
   kind to another, so any wall reads as one comb. The floor and the wall tops are one picture each that carries on into itself. The lip, honey, queen
   cells, lamps and the branch are cut-outs standing off the walls. No honey on the floor (a puddle slows you) and no yellow there, so her shots stand out.
-- **Light:** each side's own, plus every lamp a wall doesn't hide, worked out at the pieces' corners the first time they're seen and kept until a wall
+- **Cathedral has two sides:** west of the middle of the arena (of the room a run began in, on a map with rooms) is Dusk's, in rose under the moon, east of it
+  Dawn's, in blue under the sun: glass, banners, signs on the floor, chests. The glass and the candles are cut-outs lit by themselves over the wall
+  they're in; each pair of windows also throws its colour on the floor. The foot, cornice and half columns stand off the wall, mitred at corners.
+- **Light:** each side's own, plus every lamp a wall doesn't hide (a lamp can have its own colour and reach), worked out at the pieces' corners the first time they're seen and kept until a wall
   near them changes.
 - **Cost:** a frame costs what the plain walls do. A changed wall costs 25-40 ms once, on the frame it changes (the preview tool, an Expanding arena).
 - **Without the graphics card's version** (Docs/ViewGpu.md) the pieces are drawn in their middle colours, without the pictures.
-- **Another boss:** a bake script, a class like `CellblockTheme` or `CombTheme` (which piece goes where, its light), its boss in `ArThemeOf` (`ArenaKit.cs`).
+- **Another boss:** a bake script, a class like `CellblockTheme`, `CombTheme` or `CathedralTheme` (which piece goes where, its light), its boss in `ArThemeOf` (`ArenaKit.cs`).
 
 ## The sector crashes
 

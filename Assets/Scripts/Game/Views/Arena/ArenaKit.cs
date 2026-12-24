@@ -6,7 +6,8 @@ namespace Arena
     /// A boss's own arena in the 3D view (Docs/Views.md, "Arena looks"): its walls, floor and crates from a kit of pictures made in Blender
     /// (Tools/Blender/ArenaKit, one sheet a theme), laid by rule along whatever walls the map has, so any room gets it. `ArThemeOf` says
     /// which boss has one; the others keep the plain walls. This file: picking the theme, its sheet, and putting its pieces in the frame;
-    /// ArenaLay.cs lays walls, tops and floor and lights them; CellblockArena.cs is the Warden's theme, CombArena.cs the Hive Queen's.
+    /// ArenaLay.cs lays walls, tops and floor and lights them; CellblockArena.cs is the Warden's theme, CombArena.cs the Hive Queen's,
+    /// CathedralArena.cs the Twin Reapers'.
     public partial class ArenaApp
     {
         /// A theme: its sheet's pieces by name, what goes where (the rest is its own code: Dress, Crate), and its light.
@@ -19,11 +20,14 @@ namespace Arena
             public bool Joined;           // panels carry on into each other: what's left over at a run's start is the end of one
             public string Drain;          // now and then a slab like this
             public float DrainShare;
+            public V2 Middle;             // of the arena, or of the room a run began in (set as it's laid)
             public Color South, West, East, North, Up, Floor;  // the light with no lamp near, on each side of a wall (arena y down: South faces the unturned camera), a wall's top, the floor
             public Color LampLight;       // what a lamp adds right under it
             public float LampReach, LampZ;
             public Color Edge;            // a wall top's worn edge
             public Color Beyond;          // the ground past the arena's edge
+            /// A slab that's seldom laid, where nothing stands on it, or null for a common one (the slab's middle; its own steady 0..1).
+            public virtual string Rare(float x, float y, float dice) => dice < DrainShare ? Drain : null;
             /// The piece for the stretch of wall `w` wide from `s` (a whole panel, or what's left over at an end; a pillar's side: a run of no length).
             public abstract string Panel(ArRun r, float s, float w, bool whole);
             /// What's on a panel, s0..s1 of its run (half of one, or less).
@@ -38,10 +42,21 @@ namespace Arena
             public abstract void Crate(Prop p, out string top, out string side, out float h);
         }
 
-        static readonly ArTheme ArCellblock = new CellblockTheme(), ArComb = new CombTheme();
+        static readonly ArTheme ArCellblock = new CellblockTheme(), ArComb = new CombTheme(), ArCathedral = new CathedralTheme();
 
         /// The bosses with an arena of their own (the others: the plain walls, for now).
-        static ArTheme ArThemeOf(EnemyType boss) => boss == EnemyType.Warden ? ArCellblock : boss == EnemyType.HiveQueen ? ArComb : null;
+        static ArTheme ArThemeOf(EnemyType boss)
+        {
+            switch (boss)
+            {
+                case EnemyType.Warden: return ArCellblock;
+                case EnemyType.HiveQueen: return ArComb;
+                case EnemyType.ReaperOfDusk:
+                case EnemyType.ReaperOfDawn:
+                case EnemyType.DualReaper: return ArCathedral;
+                default: return null;
+            }
+        }
 
         /// One picture of a sheet: its corners (v runs up), its middle colour, and whether it's paint (how much of it there is, in any colour)
         /// or a cut-out (how much of it there is lies arCutDown under it).

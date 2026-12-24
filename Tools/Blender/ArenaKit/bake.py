@@ -130,17 +130,16 @@ def many(pieces, names, jobs):
     return made
 
 
-def shelves(names, made, y, kinds):
-    """Each piece's place in the picture from `y` down, tall ones first, and where they end."""
-    x = high = 0
-    place = {}
-    for n in sorted((n for n in names if n in kinds), key=lambda n: (-made[n].shape[0], names.index(n))):
+def packed(names, made, y, kinds):
+    """Each piece's place in the picture from `y` down, tall ones first, each as high up as it fits; and where they end."""
+    top, place = np.full(WIDE, y), {}  # (how far down each column of the picture is taken)
+    for n in sorted((n for n in names if n in kinds), key=lambda n: (-kinds[n], -made[n].shape[1], names.index(n))):
         w, h = made[n].shape[1], kinds[n]
-        if x + w > WIDE:
-            x, y, high = 0, y + high, 0
-        place[n] = (x, y)
-        x, high = x + w, max(high, h)
-    return place, y + high
+        down = [top[x:x + w].max() for x in range(0, WIDE - w + 1, 2)]
+        k = int(np.argmin(down))
+        place[n] = (2 * k, int(down[k]))
+        top[2 * k:2 * k + w] = down[k] + h
+    return place, int(top.max())
 
 
 def kit(pieces, out):
@@ -153,8 +152,8 @@ def kit(pieces, out):
         np.savez(E('PART'), **made)
         return
     # the cut-outs first, and right under them all how much of each there is
-    cuts, end = shelves(names, made, 0, {n: made[n].shape[0] // 2 for n in names if pieces[n][4] == CUT})
-    place, tall = shelves(names, made, 2 * end, {n: made[n].shape[0] for n in names if pieces[n][4] != CUT})
+    cuts, end = packed(names, made, 0, {n: made[n].shape[0] // 2 for n in names if pieces[n][4] == CUT})
+    place, tall = packed(names, made, 2 * end, {n: made[n].shape[0] for n in names if pieces[n][4] != CUT})
     place.update(cuts)
     tall = -(-tall // 256) * 256
     sheet = np.zeros((tall, WIDE, 3), np.uint8)

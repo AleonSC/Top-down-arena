@@ -2,51 +2,13 @@
 chains (black glass bound by chains, souls in them). West of the arena's middle is Dusk's, in rose; east of it Dawn's, in blue: the sides the two
 take in their fight. All of them pieces a rule can lay: panels 72 along a wall, tops 36 a side, slabs of 72 on the floor."""
 from stage import *
-from hive_looks import marble
+from chapel import (BLUE, FLAME, ROSE, banner, candles, chapel, chest, cloth, column, courses, cut, dish, dusk, ledger, niche, pane, pierced, ringed, roundel, sign,
+                    slab, spike, surround, timber, votives, window)
 from looks import LAMPS, SEAMS, cell, key, lamped, tops
-from wax import around, blob, moulding, on_face, on_top, soft, string
-
-ROSE, BLUE, FLAME = (1., .30, .50), (.34, .48, 1.), (1., .70, .30)
-
-
-def dusk(x):
-    return x < 800
+from wax import around, blob, moulding, on_face, on_top, string
 
 
 # --- shapes -----------------------------------------------------------------------------------------------------------------------------
-
-def cut(mat, put, pts, h0, h1):
-    """A flat shape (u, v), counter-clockwise, standing from h0 to h1."""
-    n = len(pts)
-    B.put(mat, [put(u, v, h1) for u, v in pts] + [put(u, v, h0) for u, v in pts], [tuple(range(n))] + [(k, k + n, (k + 1) % n + n, (k + 1) % n) for k in range(n)])
-
-
-def crescent(mat, put, r, h0, h1, u=0., v=0., turn=0.):
-    a0, c = math.radians(55), .42
-    r2, a1 = math.hypot(math.cos(a0) - c, math.sin(a0)), math.atan2(math.sin(a0), math.cos(a0) - c)
-    pts = [(math.cos(a), math.sin(a)) for a in (a0 + (2 * math.pi - 2 * a0) * k / 20 for k in range(21))]
-    pts += [(c + r2 * math.cos(a), r2 * math.sin(a)) for a in (-a1 - (2 * math.pi - 2 * a1) * k / 16 for k in range(1, 16))]
-    co, si = math.cos(math.radians(turn)), math.sin(math.radians(turn))
-    cut(mat, put, [(u + r * (x * co - y * si), v + r * (x * si + y * co)) for x, y in pts], h0, h1)
-
-
-def sunburst(mat, put, r, h0, h1, u=0., v=0.):
-    at_ = lambda f, a: (u + r * f * math.cos(a), v + r * f * math.sin(a))
-    cut(mat, put, [at_(.46, 2 * math.pi * k / 20) for k in range(20)], h0, h1)
-    for k in range(12):
-        a = 2 * math.pi * k / 12
-        cut(mat, put, [at_(.56, a - .16), at_(1. if k % 2 == 0 else .80, a), at_(.56, a + .16)], h0, h1)
-
-
-def ringed(mat, put, r0, r1, h, n=64):
-    vs = [put(r * math.cos(2 * math.pi * k / n), r * math.sin(2 * math.pi * k / n), h) for r in (r0, r1) for k in range(n)]
-    B.put(mat, vs, [(k, n + k, n + (k + 1) % n, (k + 1) % n) for k in range(n)])
-
-
-def sign(mat, put, x, r, h0, h1, u=0., v=0.):
-    """The sign of the side a place is on: Dusk's crescent or Dawn's sun."""
-    crescent(mat, put, r, h0, h1, u, v) if dusk(x) else sunburst(mat, put, r, h0, h1, u, v)
-
 
 def scythe(haft, blade, put, long, h=1.5, flip=1):
     """A scythe in the frame `put`, its haft along v, its blade off to one side at the top."""
@@ -87,15 +49,6 @@ def chain(mat, a, b, sag, size=6.4, fat=.95):
         link(mat, (p[k] + p[k + 1]) / 2, d, flat if k % 2 else d.cross(flat), size, size * .62, fat)
 
 
-def candles(wax_, flame, x, y, z, n, seed, spread=7.):
-    for k in range(n):
-        a, r = dice(seed, k, 5) * 6.28, spread * (dice(seed, k, 6) if n > 1 else 0)
-        h, f = 5 + 9 * dice(seed, k, 7), 1.5 + .8 * dice(seed, k, 8)
-        p = at(x + r * math.cos(a), y + r * math.sin(a), z)
-        B.lathe(wax_, p, (0, 0, 1), [(f * 1.7, 0), (f * 1.35, .5), (f, 1.4), (f * .96, h - .6), (f * .8, h), (f * .5, h - .5), (.01, h - .6)], 12)
-        B.lathe(flame, p, (0, 0, 1), [(.01, h + .1), (.62, h + 1.), (.70, h + 1.7), (.4, h + 3.1), (.01, h + 4.6)], 8)
-
-
 def lit(p, color, power, size=.15):
     L = bpy.data.lights.new('Flame', 'POINT')
     L.energy, L.color, L.shadow_soft_size = power, lin(color), size
@@ -111,43 +64,10 @@ def pads(e):
     return [(a, b) for a, b in ((0, q[0][0]), (q[-1][0] + q[-1][1], e.len)) if b - a > .5] if q else [(0, e.len)]
 
 
-def slab(mat, e, s0, s1, z0, z1, deep=4.4):
-    """Flat stone on a face. At the face's ends it stops a hair short, or it would share a plane with the next face's."""
-    B.on(mat, e, max(s0, .15), min(s1, e.len - .15), -deep, 0, z0, z1)
-
-
 SHORT = [e for e in EDGES if e.len <= 30]
 
 
 # --- materials --------------------------------------------------------------------------------------------------------------------------
-
-def timber(name, color, way='z', dark=.5, rough=.8):
-    """Old boards, the grain running along `way`."""
-    m = Mat(name, color, rough, 0., spec=.25)
-    p = m.n('ShaderNodeMapping')
-    p.inputs['Scale'].default_value = tuple(1.4 if a == way else 13. for a in 'xyz')
-    m.link(m.coords(), p.inputs[0])
-    f = m.n('ShaderNodeTexNoise', Scale=1.5, Detail=8., Roughness=.72, Distortion=.9)
-    m.link(p.outputs[0], f.inputs['Vector'])
-    c = mix(m, ramp(m, f.outputs[0], .3, .7, 0, 1), tuple(v * dark for v in color), color)
-    m.link(mix(m, ramp(m, noise(m, .7, 4.), .35, .7, 0, .6), c, tuple(v * .72 for v in color)), 'Base Color')
-    bump(m, (f.outputs[0], .35, .012))
-    return m.m
-
-
-def cloth(name, color):
-    m = Mat(name, color, .92, 0., spec=.15)
-    m.link(mix(m, ramp(m, noise(m, 1.6, 5.), .3, .7, 0, 1), tuple(v * .62 for v in color), color), 'Base Color')
-    return m.m
-
-
-def pane(name, color, power):
-    """Old glass with a light behind it: uneven, a little seedy."""
-    m = Mat(name, color, .22, 0., spec=.6)
-    f = noise(m, 3.2, 4., .6)
-    m.link(mix(m, ramp(m, f, .3, .7, 0, 1), tuple(v * .72 for v in color), color), 'Emission Color')
-    m.link(ramp(m, f, .25, .75, power * .55, power * 1.25), 'Emission Strength')
-    return m.m
 
 
 def black_glass(name, color, rough=.24):
@@ -161,206 +81,83 @@ def black_glass(name, color, rough=.24):
 
 # --- cathedral: their chapel at twilight ---------------------------------------------------------------------------------------------------
 
-def lancet_line(w, sill, spring, n=8):
-    """A pointed arch (u, v), counter-clockwise from its bottom left."""
-    right = [(-w / 2 + w * math.cos(a), spring + w * math.sin(a)) for a in (math.pi / 3 * k / n for k in range(n + 1))]
-    return [(-w / 2, sill), (w / 2, sill)] + right + [(-u, v) for u, v in right[-2::-1]]
-
-
-def clipped(poly, by):
-    """The part of a convex shape inside another."""
-    for a, b in zip(by, by[1:] + by[:1]):
-        side = lambda p: (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])
-        out = []
-        for p, q in zip(poly, poly[1:] + poly[:1]):
-            sp, sq = side(p), side(q)
-            if sp >= 0:
-                out.append(p)
-            if sp * sq < 0:
-                t = sp / (sp - sq)
-                out.append((p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t))
-        poly = out
-        if len(poly) < 3:
-            return []
-    return poly
-
-
-def pierced(mat, e, s0, s1, z0, z1, holes, deep=4.4):
-    """A slab of wall with pointed openings: holes [(middle, width, sill, spring)]."""
-    u = s0
-    for c, w, sill, spring in sorted(holes):
-        slab(mat, e, u, c - w / 2, z0, z1, deep)
-        slab(mat, e, c - w / 2, c + w / 2, z0, sill, deep)
-        top = lancet_line(w, sill, spring)[2:][::-1]
-        for (a, za), (b, zb) in zip(top, top[1:]):
-            B.put(mat, [e.at(c + a, 0, za), e.at(c + b, 0, zb), e.at(c + b, 0, z1), e.at(c + a, 0, z1)], [(0, 1, 2, 3)])
-            B.put(mat, [e.at(c + a, -deep, za), e.at(c + b, -deep, zb), e.at(c + b, 0, zb), e.at(c + a, 0, za)], [(0, 1, 2, 3)])
-        u = c + w / 2
-    slab(mat, e, u, s1, z0, z1, deep)
-
 
 def cathedral():
-    stones = [concrete('Chapel stone %d' % k, c, stain=.45, rough=.8) for k, c in enumerate(((.325, .300, .350), (.365, .338, .385), (.290, .268, .318)))]
-    pale, dark = concrete('Chapel moulding', (.47, .435, .475), stain=.4, rough=.7), concrete('Chapel plinth', (.185, .172, .215), stain=.4, rough=.7)
-    lid = [concrete('Chapel top %d' % k, c, stain=.5, rough=.85) for k, c in enumerate(((.215, .200, .245), (.245, .228, .275)))]
-    lead, iron = Mat('Lead', (.045, .042, .052), .55, .4).m, painted('Black iron', (.075, .070, .085), .42, .7, .08, (.25, .22, .24))
-    gold, brass = painted('Gilt', (.74, .53, .22), .34, .7, .05), painted('Worn brass', (.36, .29, .19), .45, .6, .12, (.18, .16, .16))
-    tallow, flame, red = Mat('Tallow', (.80, .72, .58), .45).m, glow('Candle flame', FLAME, 22.), glow('Red', RED, 14.)
-    glass = {True: [pane('Dusk pane %d' % k, c, p) for k, (c, p) in enumerate((((.90, .10, .26), 1.5), ((.66, .04, .22), 1.3), ((1., .27, .36), 1.8), ((.46, .05, .36), 1.3), ((1., .50, .22), 1.7)))],
-             False: [pane('Dawn pane %d' % k, c, p) for k, (c, p) in enumerate((((.10, .22, .92), 1.7), ((.05, .11, .68), 1.5), ((.24, .46, 1.), 1.8), ((.22, .10, .66), 1.4), ((.42, .72, 1.), 1.7)))]}
-    bright = pane('Sign pane', (1., .70, .30), 1.9)
-    drape = {True: cloth('Dusk banner', (.40, .055, .15)), False: cloth('Dawn banner', (.075, .115, .42))}
-
+    m, red, worn = chapel(), glow('Red', RED, 14.), stencil('Worn carving', (.30, .285, .335), .8)
     for pts, hole in LOOPS:
-        B.sweep(dark, pts, [(-4.6, -10), (-4.6, 64)])
-        B.sweep(dark, pts, [(2.6, -10), (2.6, 4.4), (1.8, 5.4), (1.8, 7.), (.4, 8.4), (-4.6, 8.4)])
-        B.sweep(pale, pts, [(-4.6, 58.6), (.2, 58.6), (.9, 59.6), (1.3, 61.4), (2.8, 63.2), (3.2, 64.6), (3.2, 69.6), (2.4, 71.2), (1.2, 72.)])
-        B.sweep(lid[0], pts, [(1.2, 72.), (.4, 71.4), (-3.4, 71.4)])
-    B.fill(dark, LOOPS, -3.4, 70.6)
+        B.sweep(m.dark, pts, [(-4.6, -10), (-4.6, 64)])
+        B.sweep(m.dark, pts, [(2.6, -10), (2.6, 4.4), (1.8, 5.4), (1.8, 7.), (.4, 8.4), (-4.6, 8.4)])
+        B.sweep(m.pale, pts, [(-4.6, 58.6), (.2, 58.6), (.9, 59.6), (1.3, 61.4), (2.8, 63.2), (3.2, 64.6), (3.2, 69.6), (2.4, 71.2), (1.2, 72.)])
+        B.sweep(m.lid[0], pts, [(1.2, 72.), (.4, 71.4), (-3.4, 71.4)])
+    B.fill(m.dark, LOOPS, -3.4, 70.6)
     for e in SHORT:
-        slab(stones[0], e, 0, e.len, 8, 59)
+        slab(m.stones[0], e, 0, e.len, 8, 59)
     for e in SEAMS:
         for a, b in pads(e):
-            slab(stones[1], e, a, b, 8, 59)
+            slab(m.stones[1], e, a, b, 8, 59)
         for s, l in e.modules(72.):
             x, y = e.world(s + l / 2)
-            r, mid, side = dice(x, y, 3), s + l / 2, dusk(x)
+            r, mid = dice(x, y, 3), s + l / 2
             free = l > 60 and not lamped(e, s, l)
-            if free and r < .50:  # two lancets lit from behind, a sign in each head
-                pierced(stones[int(r * 6) % 3], e, s, s + l, 8, 59, [(mid - 15, 20, 15, 36.5), (mid + 15, 20, 15, 36.5)])
+            if free and r < .50:  # two lancets lit from behind
+                pierced(m.stones[int(r * 6) % 3], e, s, s + l, 8, 59, [(mid - 15, 20, 15, 36.5), (mid + 15, 20, 15, 36.5)])
                 for q, c in enumerate((mid - 15, mid + 15)):
-                    line = lancet_line(20, 15, 36.5)
-                    put = on_face(e, c)
-                    B.put(lead, [put(u, v, -3.9) for u, v in line], [tuple(range(len(line)))])
-                    for j in range(-1, 9):
-                        for i in range(-3, 4):  # diamond panes in lead
-                            cu, cv = (i + .5 * (j % 2)) * 7.2, 15 + j * 5.
-                            p = clipped([(cu - 3.6, cv), (cu, cv - 5.), (cu + 3.6, cv), (cu, cv + 5.)], line)
-                            if len(p) < 3 or math.hypot(cu, cv - 38) < 5.4:
-                                continue
-                            mu, mv = sum(v[0] for v in p) / len(p), sum(v[1] for v in p) / len(p)
-                            p = [(mu + (u - mu) * .87, mv + (v - mv) * .87) for u, v in p]
-                            a = dice(x + i * 3, y + j * 5, 31 + q)
-                            cut(glass[side][0 if a < .34 else 1 if a < .58 else 2 if a < .76 else 3 if a < .92 else 4], put, p, -3.9, -3.3)
-                    ringed(lead, on_face(e, c, 39), 6.2, 7.4, -3.0, 28)
-                    ringed(glass[side][1], on_face(e, c, 39), 0.01, 6.2, -3.4, 28)
-                    sign(bright, on_face(e, c, 39), x, 4.9, -3.4, -2.8)
-                    B.tube(pale, [put(u, v, .5) for u, v in line[1:] + line[:1]], 1.25, 8)
-                    B.on(pale, e, c - 12.6, c + 12.6, -1, 3.2, 12.4, 15, .6)
+                    window(m, e, c, x, y, q)
+                    surround(m, e, c)
                     p = e.at(c, 6, 34)
-                    spot(p, p + e.n.to_3d() + Vector((0, 0, -1.05)), ROSE if side else BLUE, 130, 130, .35, 1.)
-            elif free and r < .66:  # a niche of candles
-                pierced(stones[int(r * 9) % 3], e, s, s + l, 8, 59, [(mid, 26, 16, 33)], 4.4)
-                line = lancet_line(26, 16, 33)
-                put = on_face(e, mid)
-                B.put(dark, [put(u, v, -4.3) for u, v in line], [tuple(range(len(line)))])
-                B.tube(pale, [put(u, v, .5) for u, v in line[1:] + line[:1]], 1.4, 8)
-                B.on(pale, e, mid - 16, mid + 16, -4, 5.4, 13, 16, .7)
-                sign(gold, on_face(e, mid, 41), x, 6.4, -4.2, -3.2)
-                for q in range(6):
-                    a, b = e.world(mid - 11 + q * 4.4, 1.4 + 1.6 * dice(x, q, 2))
-                    candles(tallow, flame, a, b, 16, 1, int(x * 3 + y + q))
+                    spot(p, p + e.n.to_3d() + Vector((0, 0, -1.05)), ROSE if dusk(x) else BLUE, 130, 130, .35, 1.)
+            elif free and r < .66:
+                niche(m, e, s, l, m.stones[int(r * 9) % 3])
+                votives(m, e, mid, x, y)
                 lit(e.at(mid, 7, 31), FLAME, 26)
-            else:  # dressed stone
-                for k in range(4):
-                    z0, z1 = 8.2 + k * 12.7, 8.2 + (k + 1) * 12.7
-                    n = max(1, round(l / 24))
-                    ends = [s] + [s + (i + (.5 if k % 2 else 0)) * l / n for i in range(1 - k % 2, n)] + [s + l]
-                    for a, b in zip(ends, ends[1:]):
-                        c = dice(a + x, k + y, 11)
-                        B.on(stones[int(c * 3)], e, a + .2, b - .2, -4.4, -.3 + .5 * dice(b + x, k + y, 12), z0 + .2, z1 - .2, .55)
-                if free and r > .78:  # a banner in the side's colour
-                    n, put = 12, on_face(e, mid)
-                    wave = lambda u, v: 2.2 + .7 * math.sin(u * .42 + x) * (1 - (v - 12) / 60)
-                    vs = [put(-11 + 22 * i / n, 58 - 41 * j / 10 - (5 * (1 - abs(i / n * 2 - 1)) if j == 10 else 0) * -1, wave(-11 + 22 * i / n, 58 - 41 * j / 10)) for j in range(11) for i in range(n + 1)]
-                    B.put(drape[side], vs, [(j * (n + 1) + i, (j + 1) * (n + 1) + i, (j + 1) * (n + 1) + i + 1, j * (n + 1) + i + 1) for j in range(10) for i in range(n)])
-                    for u in (-9.6, 9.6):
-                        B.on(gold, e, mid + u - .5, mid + u + .5, 2.6, 3.3, 18, 58)
-                    B.tube(gold, [e.at(mid - 13, 3, 58.4), e.at(mid + 13, 3, 58.4)], .9, 8)
-                    sign(gold, on_face(e, mid, 38), x, 6.6, 2.4, 3.5)
-        for s in sorted({round(v, 1) for s, l in e.modules(72.) for v in (s, s + l) if 3 < v < e.len - 3}):  # half columns on the joints
-            p = e.at(s, 0, 0)
-            B.lathe(pale, p, (0, 0, 1), [(4.2, 8), (4.2, 10), (3.2, 11), (2.4, 12.4), (2.3, 50), (2.9, 51), (2.5, 52), (3.4, 55), (4.6, 57.6), (4.6, 59)], 14, e.n.to_3d())
+            else:
+                courses(m, e, s, l, x, y)
+                if free and r > .78:
+                    banner(m, e, mid, x)
+        for s in sorted({round(v, 1) for s, l in e.modules(72.) for v in (s, s + l) if 3 < v < e.len - 3}):  # on the joints
+            column(m, e, s)
     for e, s in LAMPS:  # an iron bracket of three candles
-        B.on(iron, e, s - 2, s + 2, -1, .9, 34, 46, .5)
-        B.tube(iron, [e.at(s, .6, 37), e.at(s, 4, 34.4), e.at(s, 7.4, 36), e.at(s, 8, 39)], .6, 7)
-        B.tube(iron, [e.at(s - 8, 8, 39.4), e.at(s + 8, 8, 39.4)], .6, 7)
+        B.on(m.iron, e, s - 2, s + 2, -1, .9, 34, 46, .5)
+        B.tube(m.iron, [e.at(s, .6, 37), e.at(s, 4, 34.4), e.at(s, 7.4, 36), e.at(s, 8, 39)], .6, 7)
+        B.tube(m.iron, [e.at(s - 8, 8, 39.4), e.at(s + 8, 8, 39.4)], .6, 7)
         for u in (-8, 0, 8):
-            p = e.at(s + u, 8, 39)
-            B.lathe(iron, p, (0, 0, 1), [(.6, -.6), (2.7, .8), (2.8, 1.3), (.01, 1.3)], 12)
-            a, b = e.world(s + u, 8)
-            candles(tallow, flame, a, b, 40.2, 1, int(a * 7 + b))
+            dish(m, e, s + u, None)
         q = e.at(s, 14, 52)
         spot(q, q + e.n.to_3d() * .9 + Vector((0, 0, -1.4)), (1., .70, .40), 150, 150, .2, 1.)
 
     # the tops: slabs, candles left on them; the arena's rim in iron cresting between pinnacles
     for i, j in WALLCELLS:
         x0, y0, x1, y1 = cell(i, j)
-        B.box(lid[int(dice(x0, y0, 21) * 2)], x0 + .3, y0 + .3, 69, x1 - .3, y1 - .3, 71.9 + .3 * dice(x0, y0, 22), .5)
+        B.box(m.lid[int(dice(x0, y0, 21) * 2)], x0 + .3, y0 + .3, 69, x1 - .3, y1 - .3, 71.9 + .3 * dice(x0, y0, 22), .5)
         if dice(x0, y0, 23) < .085:
-            candles(tallow, flame, (x0 + x1) / 2, (y0 + y1) / 2, 72, 5, i * 37 + j, 8.)
+            candles(m.tallow, m.flame, (x0 + x1) / 2, (y0 + y1) / 2, 72, 5, i * 37 + j, 8.)
             lit(at((x0 + x1) / 2, (y0 + y1) / 2, 92), FLAME, 9)
     for p, q, d, n, rim in tops():
         if not rim:
             continue
         long = (q - p).length
-        B.tube(iron, [at(*p, 75), at(*q, 75)], .6, 6)
-        B.tube(iron, [at(*p, 81), at(*q, 81)], .5, 6)
+        B.tube(m.iron, [at(*p, 75), at(*q, 75)], .6, 6)
+        B.tube(m.iron, [at(*p, 81), at(*q, 81)], .5, 6)
         for k in range(int(long / 9) + 1):
             c = p + d * k * 9
             if k % 8 == 0:
-                B.box(pale, c.x - 5, c.y - 5, 71, c.x + 5, c.y + 5, 79, .7)
-                B.box(pale, c.x - 6, c.y - 6, 79, c.x + 6, c.y + 6, 81, .5)
-                B.lathe(pale, at(c.x, c.y, 81), (0, 0, 1), [(6., 0), (3.6, 5), (1.7, 13), (1.2, 14), (1.9, 15.4), (.01, 18)], 4)
+                B.box(m.pale, c.x - 5, c.y - 5, 71, c.x + 5, c.y + 5, 79, .7)
+                B.box(m.pale, c.x - 6, c.y - 6, 79, c.x + 6, c.y + 6, 81, .5)
+                B.lathe(m.pale, at(c.x, c.y, 81), (0, 0, 1), [(6., 0), (3.6, 5), (1.7, 13), (1.2, 14), (1.9, 15.4), (.01, 18)], 4)
             else:
-                B.lathe(iron, at(c.x, c.y, 72), (0, 0, 1), [(.7, 0), (.6, 9), (1.5, 10.4), (.7, 12), (.01, 16.)], 6)
+                spike(m, c)
 
     # the floor: slate ledgers, some with a sign worn into them, theirs in brass in the middle
-    slabs = [concrete('Ledger %d' % k, c, .10, .4, .62) for k, c in enumerate(((.150, .142, .178), (.176, .166, .205), (.128, .122, .156)))]
-    joint, worn = Mat('Joint', (.050, .046, .060), .9).m, stencil('Worn carving', (.30, .285, .335), .8)
-    B.box(joint, -120, -20, -4, 1720, 920, -.5)
+    B.box(m.joint, -120, -20, -4, 1720, 920, -.5)
     for x, y in TILES + [(782, y) for y in range(18, 882, 72)]:
-        r, w = dice(x, y), 36 if x == 782 else 72
+        w = 36 if x == 782 else 72
         near = math.hypot(x + w / 2 - 800, y + 36 - 450) < 130
-        parts = [(0, 0, w, 72)] if r < .42 or near else [(0, 0, w / 2, 72), (w / 2, 0, w, 72)] if r < .72 and w == 72 else [(0, 0, w, 36), (0, 36, w, 72)]
-        for k, (a, b, c, d) in enumerate(parts):
-            B.box(slabs[int(dice(x + k, y, 3) * 3)], x + a + .5, y + b + .5, -4, x + c - .5, y + d - .5, 0, .7)
-            if min(c - a, d - b) > 30 and dice(x + k, y, 4) < .5 and not near:  # a carved border
-                for u0, v0, u1, v1 in ((5, 5, c - a - 5, 6), (5, d - b - 6, c - a - 5, d - b - 5), (5, 5, 6, d - b - 5), (c - a - 6, 5, c - a - 5, d - b - 5)):
-                    B.box(worn, x + a + u0, y + b + v0, 0, x + a + u1, y + b + v1, .06)
-        if len(parts) == 1 and w == 72 and dice(x, y, 5) < .30 and not near:
+        if ledger(m, worn, x, y, w, dice(x, y), near) == 1 and w == 72 and dice(x, y, 5) < .30 and not near:
             sign(worn, on_top(x + 36, y + 36, 0), x, 17, 0, .07)
-    mid = on_top(800, 450, 0)
-    for r0, r1 in ((104, 107), (97, 98.2), (62, 63.4)):
-        ringed(brass, mid, r0, r1, .09, 96)
-    for k in range(24):
-        a = 2 * math.pi * k / 24
-        cut(brass, mid, [(r * math.cos(a + o), r * math.sin(a + o)) for r, o in ((66, 0), (80, -.045), (94, 0), (80, .045))], 0, .09)
-    crescent(brass, mid, 40, 0, .09, -6)
-    sunburst(brass, mid, 22, 0, .10, 15)
-
-    # reliquary chests in the crates' places
-    oak, plank = timber('Black oak', (.235, .165, .150), 'x'), timber('Black oak, upright', (.255, .180, .160), 'z')
+    roundel(m.brass, on_top(800, 450, 0))
     for p in D['props']:
-        x, y = p['pos']
-        h, z = p['hw'] - .8, 33
-        pts, sides = around(x, y, h)
-        B.box(plank, x - h + 1.6, y - h + 1.6, .5, x + h - 1.6, y + h - 1.6, z - 4, .4)
-        for e in sides:
-            for s in (0, 2 * h - 3.6):
-                B.on(iron, e, s, s + 3.6, -2, 0, 0, z - 3, .5)
-            for z0, z1 in ((0, 3.6), (z - 7.4, z - 4)):
-                B.on(iron, e, 0, 2 * h, -2, .2, z0, z1, .5)
-            put = on_face(e, h)
-            line = lancet_line(13, 5.4, 13)
-            B.put(lead, [put(u, v, -1.3) for u, v in line], [tuple(range(len(line)))])
-            B.tube(gold, [put(u, v, -1.) for u, v in line + line[:1]], .6, 6)
-            sign(gold, on_face(e, h, 14.4), x, 4.6, -1.3, -.6)
-        B.box(oak, x - h, y - h, z - 4, x + h, y + h, z, 1.4)
-        for u in (-h * .62, h * .62):
-            B.box(iron, x + u - 1.8, y - h - .3, z - 4.2, x + u + 1.8, y + h + .3, z + .5, .4)
-        sign(gold, on_top(x, y, z), x, 7.4, 0, .7)
-    turret_mounts(iron, brass, red)
+        chest(m, *p['pos'], p['hw'] - .8)
+    turret_mounts(m.iron, m.brass, red)
     beyond((.022, .018, .030), (.8, .4, 1.), bright=.0)
     world((.50, .42, .70), .62)
     key((1., .86, .88), 3.3, 2.6)
