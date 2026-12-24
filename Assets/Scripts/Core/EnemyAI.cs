@@ -463,7 +463,8 @@ namespace Arena
 
         // --- Bullet budget ---------------------------------------------------------------
         // A cap on enemy bullets on screen, so later waves get harder through tougher enemies rather than
-        // a wall of bullets. Regular enemies hold their fire while the screen is over budget; bosses always
+        // a wall of bullets. Regular enemies hold their fire while the screen is over budget, bursts shrink (BurstShots) and Embers
+        // leave gaps in their trails (Penumbral.cs); bosses always
         // fire, and while one is up the others only get a share (the difficulty's Adds' fire in boss fights), so the boss's patterns stay readable.
 
         int enemyShots;  // enemy bullets in flight, counted each tick (and as they're fired)
@@ -481,6 +482,10 @@ namespace Arena
                     return (int)(ShotBudget * D(DiffKnob.BossBullets));  // Normal: 60%
             return ShotBudget;
         }
+
+        /// How many of a burst's n shots go off (a Mortar bomb's, a Volatile elite's, a Death Throes one): what the budget has
+        /// room for, but never under a quarter, so its warning still means something.
+        int BurstShots(int n) => Math.Max((n + 3) / 4, Math.Min(n, RegularShotBudget() - enemyShots));
 
         void CountEnemyShots()
         {

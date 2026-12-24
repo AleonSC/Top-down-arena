@@ -392,20 +392,13 @@ static partial class Program
         var s = StartScripted(dt, 21, 6);
         s[0].Game.DevSetGod(1, true); s[0].Game.DevSetGod(2, true);
         Run(s, dt, 8, () => s[0].Game.State == MatchState.Fighting);
-        int max = 0, others = 0, budget = s[0].Game.ShotBudget;
+        int max = 0, budget = s[0].Game.ShotBudget;
         Run(s, dt, 20, () => s[0].Game.State != MatchState.Fighting, () =>
         {
             if (!s[0].Game.Enemies.Values.Any(e => e.Def.IsBoss))
-            {
-                // Only volleys ask the budget. A burst (a Volatile elite's, a Mortar bomb's) has no shooter and an Ember's sparks are its trail: both come
-                // whatever the screen holds (124 burst shots here), so they're counted apart.
-                var shots = s[0].Game.Bullets.Values.Where(b => Defs.IsEnemyShot(b.Kind)).ToList();
-                int volleys = shots.Count(b => b.ShooterId != 0 && b.Kind != Defs.EmberSpark);
-                max = Math.Max(max, volleys);
-                others = Math.Max(others, shots.Count - volleys);
-            }
+                max = Math.Max(max, s[0].Game.Bullets.Values.Count(b => Defs.IsEnemyShot(b.Kind)));
         });
-        Console.WriteLine("  wave 21: at most {0} enemy bullets on screen from volleys (budget {1}; it used to reach 800+), and {2} from bursts and trails", max, budget, others);
+        Console.WriteLine("  wave 21: at most {0} enemy bullets on screen (budget {1}; it used to reach 800+)", max, budget);
         // (A volley is let through while the screen is under the budget, so it can run a little over it.)
         Check(budget > 70 && max <= budget * 1.5f, "enemy bullets stay near the bullet budget");
         // A room full of shooters: they fill the budget and stop there.
@@ -418,6 +411,39 @@ static partial class Program
         Run(s, dt, 12, null, () => max = Math.Max(max, crowd.Bullets.Values.Count(b => Defs.IsEnemyShot(b.Kind))));
         Console.WriteLine("  40 gunners: at most {0} bullets (budget {1})", max, budget);
         Check(max >= budget * 0.6f && max <= budget * 1.5f, "a room full of shooters stops at the budget");
+        // Bursts and trails ask it too: 30 Embers want 225 sparks, 20 Volatile deaths and 20 Mortar bombs 380 shots.
+        Action clear = () => { crowd.Enemies.Clear(); crowd.Bullets.Clear(); };
+        var hold = new Action(() => { foreach (var e in crowd.Enemies.Values) { e.FireT = 99f; e.Hp = e.MaxHp; } });
+        clear();
+        for (int i = 0; i < 30; i++)
+            add.Invoke(crowd, new object[] { EnemyType.Ember, new V2(300f + 100f * (i % 10), 200f + 250f * (i / 10)), 0f, 0, false });
+        max = 0;
+        Run(s, dt, 4, null, () => { hold(); max = Math.Max(max, crowd.Bullets.Values.Count(b => b.Kind == Defs.EmberSpark)); });
+        Console.WriteLine("  30 Embers: at most {0} sparks (budget {1})", max, budget);
+        Check(max >= budget * 0.6f && max <= budget, "a pack of Embers' trails stop at the budget");
+
+        clear();
+        var killed = typeof(Game).GetMethod("VarietyKilled", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+        var make = typeof(Game).GetMethod("SpawnBullet", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+        for (int i = 0; i < 20; i++)
+        {
+            var e = (Enemy)add.Invoke(crowd, new object[] { EnemyType.Grunt, new V2(300f + 60f * i, 300f), 0f, 0, false });
+            e.Elite = true; e.Traits = (byte)EliteTrait.Volatile;
+            killed.Invoke(crowd, new object[] { e });
+            var bomb = (Bullet)make.Invoke(crowd, new object[] { Defs.MineShot, new V2(300f + 60f * i, 800f), V2.Zero, 0f, 0.8f, 1f, 0, false, 0f });
+            bomb.Burst = 7;
+        }
+        crowd.Enemies.Clear();
+        add.Invoke(crowd, new object[] { EnemyType.Grunt, new V2(1500f, 950f), 0f, 0, false });  // (or the wave would be over, and the bursts dropped)
+        max = 0;
+        Run(s, dt, 2, null, () =>
+        {
+            hold();
+            max = Math.Max(max, crowd.Bullets.Values.Count(b => b.Kind == Defs.SmallShot && b.ShooterId == 0));
+        });
+        // Under the budget they're whole; past it each still throws a quarter (3 of 12, 2 of 7).
+        Console.WriteLine("  20 Volatile bursts then 20 Mortar bombs: at most {0} shots of 380 (budget {1})", max, budget);
+        Check(max >= budget && max <= budget + 20 * 3 + 20 * 2, "bursts shrink to a quarter once the screen is full");
         s[0].Leave(""); s[1].Leave("");
 
         s = StartScripted(dt, 3, 0);

@@ -8,7 +8,8 @@ using Arena;
 // Enemies: early melee rushers, waves 11-13, Spinners, and waves 25-50.
 static partial class Program
 {
-    // Early waves are melee rushers; shooters take over until the lone melee are gone by wave 13 (squads still bring some).
+    // Early waves are melee rushers and shooters take over. From wave 13 the late recipe (WaveRecipe.cs) brings lone melee back on
+    // purpose, as its Hunters: Brutes and Lungers (and Swarmer packs), no more than that job's share of the wave.
     static void MeleeTest(float dt)
     {
         Check(Game.MeleeShare(1) == 1f && Math.Abs(Game.MeleeShare(7) - 0.5f) < 0.01f && Game.MeleeShare(13) == 0f && Game.MeleeShare(30) == 0f,
@@ -17,7 +18,7 @@ static partial class Program
         {
             var s = StartTeam(dt, wave);
             var types = new HashSet<EnemyType>();
-            int melee = 0, ranged = 0, loneMelee = 0;
+            int melee = 0, ranged = 0, hunters = 0, strays = 0;
             bool leapSeen = false;
             var counted = new HashSet<int>();
             Run(s, dt, 25, () => s[0].Game.Wave > wave, () =>
@@ -29,7 +30,10 @@ static partial class Program
                     {
                         if (e.Def.Melee) melee++; else ranged++;
                         Enemy he;
-                        if (e.Def.Melee && e.Type != EnemyType.Shard && e.Type != EnemyType.Swarmer && Approaches.Of(e.Type) == null && s[0].Game.Enemies.TryGetValue(e.Id, out he) && he.SquadId == 0) loneMelee++;  // (a boss faction's approach brings its own singles: Approaches.cs; the recipe's Swarmers come in packs of 4: WaveRecipe.cs PackOf)
+                        if (e.Def.Melee && e.Type != EnemyType.Shard && e.Type != EnemyType.Swarmer && Approaches.Of(e.Type) == null && s[0].Game.Enemies.TryGetValue(e.Id, out he) && he.SquadId == 0)
+                        {
+                            if (e.Type == EnemyType.Brute || e.Type == EnemyType.Lunger) hunters++; else strays++;
+                        }
                     }
                     leapSeen |= e.Type == EnemyType.Lunger && e.Phase == 2;
                 }
@@ -42,7 +46,8 @@ static partial class Program
             else if (wave == 7)
                 Check(melee > 0 && ranged > 0, "wave 7 mixes melee and shooters");
             else
-                Check(loneMelee == 0 && ranged > 0, "from wave 13 melee only comes in squads or Swarmer packs (" + melee + " in squads)");
+                Check(strays == 0 && ranged > 0 && hunters <= Math.Ceiling(Game.JobShares[(int)EnemyJob.Hunter] * (melee + ranged)),
+                    "from wave 13 melee comes in squads, packs or as the recipe's lone Brutes and Lungers (" + hunters + " of " + (melee + ranged) + ")");
             s[0].Leave(""); s[1].Leave("");
         }
 
@@ -104,38 +109,40 @@ static partial class Program
         }
     }
 
-    // Waves 11-13: the new enemy types and elites show up on the client, in sync.
+    // Waves 11-13: the new enemy types and elites show up on the client, in sync. Which types a run's waves bring is a weighted
+    // draw, so one run can miss one: up to three runs, each on its own seed, until they've brought them all.
     static void LateGameEnemies(float dt)
     {
-        var s = StartTeam(dt, 11, damage: 6);
+        var wanted = new[] { EnemyType.Sniper, EnemyType.Spinner, EnemyType.Mortar, EnemyType.Shielder };  // (the basic faction's shooters: BasicFaction.cs)
         var seen = new HashSet<EnemyType>();
         bool eliteSeen = false;
-        int ghosts = 0, frame = 0;
-        var wanted = new[] { EnemyType.Sniper, EnemyType.Spinner, EnemyType.Mortar, EnemyType.Shielder };  // (the basic faction's shooters: BasicFaction.cs)
-        // At least 2 minutes; up to 4 when the waves' rolls haven't brought one of them yet (it's a weighted draw, and a wave has few).
-        Run(s, dt, 240, () => s[0].Game.Wave >= 16 || s[0].Game.State == MatchState.GameOver || frame * dt >= 120f && eliteSeen && wanted.All(seen.Contains), () =>
+        int ghosts = 0;
+        for (int run = 0; run < 3 && (run == 0 || !eliteSeen || !wanted.All(seen.Contains)); run++)
         {
-            foreach (var e in s[1].Game.Enemies.Values)
+            Game.SeedForTests(1101 + run);
+            var s = StartTeam(dt, 11, damage: 6);
+            int frame = 0;
+            Run(s, dt, 120, () => s[0].Game.Wave >= 16 || s[0].Game.State == MatchState.GameOver, () =>
             {
-                seen.Add(e.Type);
-                eliteSeen |= e.Elite;
-            }
-            if (++frame % 60 == 0)
-            {
-                for (int k = 0; k < 5; k++) { Nap(2); s[1].Poll(); }
-                ghosts += Ghosts(s);
-            }
-        });
-        var names = new List<string>();
-        foreach (var t in seen)
-            names.Add(t.ToString());
-        Console.WriteLine("  reached wave {0}; client saw: {1}; elite seen: {2}", s[0].Game.Wave, string.Join(", ", names), eliteSeen);
+                foreach (var e in s[1].Game.Enemies.Values)
+                {
+                    seen.Add(e.Type);
+                    eliteSeen |= e.Elite;
+                }
+                if (++frame % 60 == 0)
+                {
+                    for (int k = 0; k < 5; k++) { Nap(2); s[1].Poll(); }
+                    ghosts += Ghosts(s);
+                }
+            });
+            Console.WriteLine("  run {0} reached wave {1}; the client has seen: {2}; elite seen: {3}", run + 1, s[0].Game.Wave, string.Join(", ", seen), eliteSeen);
+            s[0].Leave("");
+            s[1].Leave("");
+        }
         foreach (var t in wanted)
             Check(seen.Contains(t), "new enemy shows up on the client: " + t);
         Check(eliteSeen, "elite enemies appear from wave 12");
         Check(ghosts == 0, "late-game waves stay in sync (mortar bursts, splits)");
-        s[0].Leave("");
-        s[1].Leave("");
     }
 
     // Spinners spray in bursts with breathers in between (they used to spray nonstop).

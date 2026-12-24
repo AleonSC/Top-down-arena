@@ -1416,7 +1416,9 @@ Rarer cards show up a bit more often as you level. All the numbers live in
   out; it can't hurt you again for 1 s.
 - **Bullet budget:** enemy bullets on screen are capped at 40 + 3 every two waves, up to 65 from wave 17 (20% more per extra
   player; times the difficulty's Bullet budget). When the screen is over the cap, regular enemies hold their fire and
-  try again a moment later. Bosses always fire, and while a boss is up the other enemies get 60% of the cap (Normal).
+  try again a moment later, a burst (a Mortar bomb's, a Volatile elite's, Death Throes) throws only as many shots as there's
+  room for (at least a quarter), and Embers leave gaps in their trails. Bosses always fire, and while a boss is up the other
+  enemies get 60% of the cap (Normal).
   Later waves get harder through tougher enemies and harder hits, not more bullets. Enemies also fire faster as waves go on, up to 1.5x at wave 21.
 - **Taking turns:** only so many regular shooters fire at once: 4, one more every 12 waves up to 8 (wave 48), a quarter
   more for each extra player (times the difficulty's **Shooters at once**). Each gets a 5 s turn, then rests 1.5 s

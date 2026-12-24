@@ -547,7 +547,7 @@ namespace Arena
                     ExplodeGrenade(b);
                     continue;
                 }
-                SpawnRing(Defs.SmallShot, b.Pos, b.Burst, 125f, 8f, Defs.BulletDamage(Defs.SmallShot), 0, source: b.Source);  // a mortar bomb's ring (was 150)
+                SpawnRing(Defs.SmallShot, b.Pos, BurstShots(b.Burst), 125f, 8f, Defs.BulletDamage(Defs.SmallShot), 0, source: b.Source);  // a mortar bomb's ring (was 150), smaller on a full screen (EnemyAI.cs)
                 BroadcastFx(FxKind.Boom, b.Pos, Defs.BulletColor(Defs.MineShot), 30f, 0.3f, Sfx.Hit);
             }
         }
