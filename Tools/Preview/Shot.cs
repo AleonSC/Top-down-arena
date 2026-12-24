@@ -1193,6 +1193,18 @@ static partial class Shot {
     }
     var glMat = typeof(ArenaApp).GetField("glMaterial", f2);
     if (glMat.GetValue(app) == null) glMat.SetValue(app, new Material(null));  // (as OnPostRender makes it: without it, everything after the glow pass, enemy shots included, stayed additive)
+    if (Environment.GetEnvironmentVariable("BOSSLOOP") != null) {  // BOSSLOOP=<name>|<type>|<turn>|<zoom>|<x,y>|<old 0/1>[|<fineness>];...: a picture each, one run
+      var ci9 = System.Globalization.CultureInfo.InvariantCulture; var dw9 = typeof(ArenaApp).GetMethod("DrawWorld", f2);
+      foreach (var one in Environment.GetEnvironmentVariable("BOSSLOOP").Split(';')) {
+        var q = one.Split('|'); float z = float.Parse(q[3], ci9); var c9 = q[4].Split(',');
+        Environment.SetEnvironmentVariable("MODELSHEET", "enemies:" + q[1]); Environment.SetEnvironmentVariable("MODELTURN", q[2]); ArenaApp.BossBlender = ArenaApp.WardenBlender = q[5] != "1"; ArenaApp.BossTurn = float.Parse(q[2], ci9); ArenaApp.BossLevel = q.Length > 6 ? int.Parse(q[6]) : -1;
+        ModelSheet(me); me.Pos = me.Disp = new V2(0f, 9000f); typeof(ArenaApp).GetMethod("ClearJuice", f2).Invoke(app, null);
+        typeof(ArenaApp).GetField("camZoom", f2).SetValue(app, z); typeof(ArenaApp).GetField("camFocus", f2).SetValue(app, new V2(float.Parse(c9[0], ci9), float.Parse(c9[1], ci9)));
+        for (int k9 = 0; k9 < 2; k9++) { UnityEngine.Time.frameCount += 60; UnityEngine.Time.time += 9f; UnityEngine.Time.unscaledTime += 9f; host.Game.Effects.Clear(); GL.Tris.Clear(); dw9.Invoke(app, null); }
+        using (var w = new BinaryWriter(File.Create(q[0] + ".tris"))) foreach (var v in GL.Tris) w.Write(v);
+      }
+      return;
+    }
     if (Environment.GetEnvironmentVariable("DRAWPERF") != null) {  // DRAWPERF=<frames>: time DrawWorld over that many frames (and GL vertices a frame)
       int nf = int.Parse(Environment.GetEnvironmentVariable("DRAWPERF")); var dw = typeof(ArenaApp).GetMethod("DrawWorld", f2);
       dw.Invoke(app, null); var swp = System.Diagnostics.Stopwatch.StartNew(); int v0 = GL.Tris.Count;
