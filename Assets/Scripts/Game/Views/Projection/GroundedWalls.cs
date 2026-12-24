@@ -43,8 +43,8 @@ namespace Arena
             foreach (var iv in pvOpen)
             {
                 PvFloorBand(alongX, at, iv.x, iv.y, outward, PvShadowW, new Color(0f, 0f, 0f, PvShadowA), false);
-                if (arNow == null)  // (no neon round a boss's own walls)
-                    PvFloorBand(alongX, at, iv.x, iv.y, outward, PvRimW, ink.WithAlpha(PvRimA), true);
+                if (arNeon > 0.01f)  // (no neon round a boss's own walls)
+                    PvFloorBand(alongX, at, iv.x, iv.y, outward, PvRimW, ink.WithAlpha(PvRimA * arNeon), true);
             }
         }
 

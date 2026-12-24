@@ -147,13 +147,20 @@ bosses get theirs later and keep the plain walls until then.
 
 ## The sector crashes
 
-Status: **previews** (Dec 24): the drawing is in `Game/Views/Arena/ArenaGlitch.cs`, nothing in a run starts it yet; the owner picks the looks first.
+**Built** (Dec 24), 3D view, every boss: the arena is a program an old computer runs. The owner picked the hologram **Bad signal** and the render-in **Sweep**.
 
-- **Idea (owner):** the map renders in from a hologram as a boss's stretch starts, and crashes back to a glitching one when he dies, until the next wave starts
-  and the next faction's theme renders in. Between the other waves only small slips, more of them as the boss gets near.
-- **Drawing only:** walls stand and stop shots all along, and between waves the floor never changes. No network or protocol change.
-- **To pick:** the hologram (Bad signal, Wireframe, Corrupted), how it renders in (Sweep, Tile by tile, Printed), how strong the slips are.
-- **To build after:** the starts from the run's own state (wave cleared, boss dead, wave started), a plain fade with Reduced effects, bosses without a theme.
+- **A run begins** as the hologram. As wave 1 starts, the first boss's look renders in from the middle of the hub: grey shapes with their mesh, then pictures, then lamps.
+- **A wave clears:** a ripple runs out from the hub, then a panel of wall slips to the hologram now and then, more of them the nearer the boss (`ArNearBoss`,
+  at most 80% of what the previews showed: `ArSlipsMost`). The floor never slips.
+- **The boss dies:** a shockwave from where it stood takes everything down to the hologram, which glitches on until the next wave starts and the next boss's
+  look renders in.
+- **Bosses without a look of their own** get all of it too: their plain neon walls are laid in pieces for as long as something is going on (`ArPlainTheme`;
+  with nothing slipping they match the plain walls pixel for pixel), and render in with their neon last.
+- **Drawing only:** walls stand and stop shots all along. Each screen reads it from the run's state (`ArTick`), so nothing is sent.
+- **Reduced effects** (or Visual effects off): no ripple, no slips; the arena fades to a still hologram and back.
+- **Not in** Survival, a pocket arena, the Cell Editor, a drill or the Hangout.
+- **Code:** `Views/Arena/ArenaCrash.cs` (when, and the plain walls in pieces), `Views/Arena/ArenaGlitch.cs` (how a piece looks at each stage).
+  Previews: `ARGLITCH=` in `Tools/Preview/ShotGlitch.cs` (`run:5`, `run:50` and `start` play the run's own state).
 
 ## Open questions (for later steps)
 

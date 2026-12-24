@@ -61,7 +61,7 @@ namespace Arena
                 return;
             // A glow falling away from the edge: four sides and the corners between them
             const float glow = TdBeyond * 0.8f;
-            bool own = arNow != null && !ArAllHolo;  // (a boss's own arena: bare ground, no grid)
+            bool own = ArOwn && !ArAllHolo;  // (a boss's own arena: bare ground, no grid)
             Rgba ground = own ? new Rgba(arNow.Beyond.r, arNow.Beyond.g, arNow.Beyond.b) : Ink, lit = ground.WithAlpha(own ? 0.85f : TdBeyondGlow), gone = ground.WithAlpha(0f);
             V2 nx = new V2(glow, 0f), ny = new V2(0f, glow), tr = new V2(hi.X, lo.Y), bl = new V2(lo.X, hi.Y);
             TdFade(lo, tr, -ny, lit, gone);

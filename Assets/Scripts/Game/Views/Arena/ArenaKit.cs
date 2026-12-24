@@ -52,13 +52,20 @@ namespace Arena
         {
             ArTheme want = null;
             arFloorDone = false;
+            ArTick();  // is it crashed, rendering in, slipping? (ArenaCrash.cs)
             if (Pv3D && !MeInPocket && !game.CellEdOn && !(game.SurvivalOn && WallBossOverride == null))
-                want = ArThemeOf(WallBossOverride ?? game.ApproachBossAt(Mathf.Max(1, game.Wave)));
-            if (want != null && want != arHeld && !ArLoad(want))
-                want = null;
+            {
+                want = ArThemeOf(WallBossOverride ?? ArBossNext());
+                if (want != null && want != arHeld && !ArLoad(want))
+                    want = null;
+                if (want == null && ArFxOn)
+                    want = ArPlainTheme;  // (the plain walls, in pieces)
+            }
             if (want != arNow)
                 arShow = arNow == null && game.LayoutAge > 0.9f && WallBossOverride == null ? 0f : 1f;  // (a new map: lit from the start)
             arNow = want;
+            float neon = ArOwn || ArPlain && (ArAllHolo || ArLoadAge >= 0f && ArLoadAge < 1.2f) ? 0f : 1f;
+            arNeon = arNeon < 0f || !ArFxOn ? neon : Mathf.MoveTowards(arNeon, neon, Time.deltaTime * (neon > arNeon ? 1f : 3f));
             arShow = Mathf.Min(1f, arShow + Time.deltaTime / ArLightsUp);
             if (want != null)
                 ArLay();

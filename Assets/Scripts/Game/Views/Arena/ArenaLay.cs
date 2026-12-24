@@ -79,6 +79,11 @@ namespace Arena
             foreach (var r in pvBoxes)
                 solids.Add(new Solid { Pos = new V2((r.X0 + r.X1) * 0.5f, (r.Y0 + r.Y1) * 0.5f), HW = (r.X1 - r.X0) * 0.5f, HH = (r.Y1 - r.Y0) * 0.5f });
             arUnion = SolidUnion.Build(solids);
+            if (ArPlain)
+            {
+                ArLayPlain();  // (ArenaCrash.cs)
+                return;
+            }
             var g = arUnion.Edges;
             for (int i = 0; i < g.Length; i += 4)
                 ArLayRun(new V2(g[i], g[i + 1]), new V2(g[i + 2], g[i + 3]));
@@ -296,7 +301,7 @@ namespace Arena
         /// A pillar: the same panel all round it, its top cut from a tile.
         void ArLayRound(V2 c, float r)
         {
-            int n = Mathf.Clamp(Mathf.CeilToInt(MathX.Tau * r / ArHalf), 10, 40);
+            int n = Mathf.Clamp(Mathf.CeilToInt(MathX.Tau * r / (ArPlain ? PvSeg : ArHalf)), 10, ArPlain ? 32 : 40);
             float wide = Mathf.Min(1f, 2f * r * Mathf.Sin(MathX.Pi / n) / ArPanel), k = Mathf.Min(1f / ArPanel, 0.47f / r);
             string pic = arNow.Panel(c.X, c.Y, 0f, false), top = ArOneOf(arNow.Tops, c.X, c.Y, 11);
             var lid = new ArPiece { Mid = new Vector3(c.X, c.Y, PvWallH), R = r, Top = true, Round = r, X0 = c.X - r, Y0 = c.Y - r, X1 = c.X + r, Y1 = c.Y + r };
@@ -503,7 +508,7 @@ namespace Arena
                         arSlabs[key] = p = ArSlab(x, y, sx, sy, ax, ay, bx, by);
                     if (p == null)
                         continue;  // (under a wall)
-                    if (!p.Lit)
+                    if (!p.Lit && !ArPlain)
                         ArLightPiece(p);
                     if (ArFxOn)
                     {
@@ -593,7 +598,7 @@ namespace Arena
                 var c = PvToCam(p.Mid.x, p.Mid.y, p.Mid.z);
                 if (!ArSeen(c, p.R))
                     continue;
-                if (!p.Lit)
+                if (!p.Lit && !ArPlain)
                     ArLightPiece(p);
                 PvGroupAt((p.Mid.x - pvCam.x) * pvFwd.x + (p.Mid.y - pvCam.y) * pvFwd.y - p.Near);
                 bool made = true;
@@ -677,7 +682,7 @@ namespace Arena
         // --- Crates -------------------------------------------------------------------------------------------------------------------------
 
         /// Is a prop drawn as one of the theme's crates?
-        bool ArCrated(Prop p) => arNow != null && pvProject && Game.IsCrate(p) && !(ArFxOn && ArStageAt(p.Pos.X, p.Pos.Y, true).Kind == ArKind.Holo);
+        bool ArCrated(Prop p) => ArOwn && pvProject && Game.IsCrate(p) && !(ArFxOn && ArStageAt(p.Pos.X, p.Pos.Y, true).Kind == ArKind.Holo);
 
         /// A crate from the kit, `lift` off the floor; what's drawn next lies on its top (its cracks, the flash when it's hit).
         void ArCrate(Prop p, V2 at, out float h)

@@ -4,7 +4,7 @@ namespace Arena
 {
     /// A themed arena (ArenaKit.cs) as a program the old computer runs: it renders in from a hologram as a boss's stretch starts, slips a little
     /// between waves, and crashes back to a glitching hologram when the boss dies. Drawing only: the walls stand and stop shots all along.
-    /// Previews only so far (nothing in a run sets these): `ARGLITCH=... Tools/Preview/shot.sh` (ShotGlitch.cs).
+    /// This file draws a piece at its stage; ArenaCrash.cs starts it all from the run's state. Previews: `ARGLITCH=... Tools/Preview/shot.sh` (ShotGlitch.cs).
     public partial class ArenaApp
     {
         public enum ArHoloLook { Signal, Wire, Corrupt }  // the hologram: torn scanlines, bare vector lines, wrong pictures
@@ -24,7 +24,10 @@ namespace Arena
         /// The whole arena is a hologram (the ground past its edge and the props go by this).
         static bool ArAllHolo => ArLoadAge >= 0f ? ArLoadAge < 0.25f : ArCrashAge > 0.5f;
 
-        const float ArCrashSpeed = 950f, ArRippleSpeed = 1900f;
+        const float ArCrashSpeed = 950f, ArRippleSpeed = 1900f, ArSweepSpeed = 560f;
+        const float ArCrashed = 3f;  // seconds: by now all of it is down, however far
+        float arSweep = ArSweepSpeed;  // (faster over a big map: ArLoadStart)
+        bool arCalm;     // Reduced effects: a plain fade to the hologram and back, which holds still
         float arDim = 1f;  // the light on the piece being drawn
 
         static float ArSmooth(float a, float b, float v) { v = Mathf.Clamp01((v - a) / (b - a)); return v * v * (3f - 2f * v); }
@@ -42,6 +45,13 @@ namespace Arena
         {
             var s = new ArStage { Kind = ArKind.Made, Dim = 1f };
             float px = Mathf.Floor((x + 1f) / ArHalf) * ArHalf, py = Mathf.Floor((y + 1f) / ArHalf) * ArHalf, dice = ArDice(px, py, 61);
+            if (arCalm)
+            {
+                bool holo = ArLoadAge >= 0f ? ArLoadAge < 0.4f : ArCrashAge >= 0.5f;
+                s.Kind = holo ? ArKind.Holo : ArKind.Made;
+                s.Dim = ArLoadAge >= 0f ? holo ? 1f - ArLoadAge / 0.4f : ArSmooth(0.4f, 1.1f, ArLoadAge) : ArCrashAge < 0f ? 1f : holo ? ArSmooth(0.5f, 1.1f, ArCrashAge) : 1f - ArCrashAge / 0.5f;
+                return s;
+            }
             if (ArLoadAge >= 0f)
             {
                 float d = (new V2(x, y) - ArLoadFrom).Length, a;
@@ -62,18 +72,18 @@ namespace Arena
                         if (s.Cut >= 1f) { s.Cut = 0f; s.Flash = 0.5f * (1f - ArSmooth(0.62f, 0.8f, a)); }
                         return s;
                     default:
-                        a = ArLoadAge - d / 560f - dice * 0.10f;
+                        a = ArLoadAge - d / arSweep - dice * 0.10f;
                         if (a < 0f) { s.Kind = ArKind.Holo; return s; }
                         s.Flash = 1f - ArSmooth(0f, 0.16f, a);
-                        if (a < 0.42f) { s.Kind = ArKind.Clay; return s; }
-                        s.Flash = 0.35f * (1f - ArSmooth(0.42f, 0.54f, a));
+                        if (a < 0.42f && !ArPlain) { s.Kind = ArKind.Clay; return s; }
+                        if (!ArPlain) s.Flash = 0.35f * (1f - ArSmooth(0.42f, 0.54f, a));
                         s.Dim = ArLampsUp(a - 0.85f, dice);
                         return s;
                 }
             }
             if (ArCrashAge >= 0f)
             {
-                float a = ArCrashAge - (new V2(x, y) - ArCrashAt).Length / ArCrashSpeed;
+                float a = ArCrashAge > ArCrashed ? 9f : ArCrashAge - (new V2(x, y) - ArCrashAt).Length / ArCrashSpeed;
                 if (a < 0f)
                     return s;
                 s.Flash = 0.9f * (1f - ArSmooth(0f, 0.16f, a));
@@ -123,13 +133,14 @@ namespace Arena
             switch (s.Kind)
             {
                 case ArKind.Made:
-                    if (s.Cut > 0f && !p.Top) { if (!dressing) ArPutPrinted(p, s.Cut); }
-                    else if (s.Cut > 0f) ArPutHolo(p);
+                    if (ArPlain) ArPutPlain(p, s.Dim);  // (ArenaCrash.cs)
+                    else if (s.Cut > 0f && !p.Top) { if (!dressing) ArPutPrinted(p, s.Cut); }
+                    else if (s.Cut > 0f) { arDim = 1f; ArPutHolo(p); }
                     else ArPutPiece(p);
                     break;
                 case ArKind.Torn:
                     if (dressing) break;
-                    if (p.Top) ArPutPiece(p); else ArPutTorn(p, 14f);
+                    if (ArPlain) ArPutPlainTorn(p); else if (p.Top) ArPutPiece(p); else ArPutTorn(p, 14f);
                     break;
                 case ArKind.Clay: ArPutClay(p); break;
                 default:
@@ -156,9 +167,11 @@ namespace Arena
         {
             V2 t = (p.Q - p.P).Normalized();
             float ds = s1 - s, dz = z1 - z, l = Mathf.Max(0.01f, Mathf.Sqrt(ds * ds + dz * dz)), ns = -dz / l * half, nz = ds / l * half;
-            System.Func<float, float, Vector3> at = (u, v) => PvToCam(p.P.X + t.X * u + p.Out.X * 0.3f, p.P.Y + t.Y * u + p.Out.Y * 0.3f, v);
-            ArTri2(at(s - ns, z - nz), at(s1 - ns, z1 - nz), at(s1 + ns, z1 + nz), at(s + ns, z + nz), c);
+            ArTri2(ArOnFace(p, t, s - ns, z - nz), ArOnFace(p, t, s1 - ns, z1 - nz), ArOnFace(p, t, s1 + ns, z1 + nz), ArOnFace(p, t, s + ns, z + nz), c);
         }
+
+        /// Just off a wall's face, u along it (t), z up.
+        Vector3 ArOnFace(ArPiece p, V2 t, float u, float z) => PvToCam(p.P.X + t.X * u + p.Out.X * 0.3f, p.P.Y + t.Y * u + p.Out.Y * 0.3f, z);
 
         /// A band of a face, z0..z1, slid `off` along it.
         void ArFaceBand(ArPiece p, float z0, float z1, float off, Color c)
@@ -167,22 +180,23 @@ namespace Arena
             PvWallQuad(p.P + t, p.Q + t, Mathf.Max(0f, z0), Mathf.Min(PvWallH, z1), c);
         }
 
-        void ArAdd(System.Action draw)
+        /// From here what's drawn adds its light, until `pvGlowNow` is put back to what this gives.
+        bool ArGlow()
         {
             bool was = pvGlowNow;
             pvGlowNow = true;
-            draw();
-            pvGlowNow = was;
+            return was;
         }
 
         void ArPutFlash(ArPiece p, float k)
         {
             var c = Color.Lerp(ArGlass, Color.white, 0.35f).WithAlpha(0.46f * k);
-            ArAdd(() =>
             {
+                bool was = ArGlow();
                 if (p.Top) ArFlat(p.X0, p.Y0, p.X1, p.Y1, PvWallH, c.WithAlpha(c.a * 0.8f));
                 else PvWallQuad(p.P, p.Q, 0f, PvWallH, c);
-            });
+                pvGlowNow = was;
+            }
         }
 
         /// Not coloured in yet: its shape in plain grey, lit, with the mesh's lines on it.
@@ -232,13 +246,14 @@ namespace Arena
         void ArPutPrinted(ArPiece p, float cut)
         {
             float dim = arDim;
+            arDim = 1f;
             ArPutHolo(p);
             arDim = dim;
             float z = cut * PvWallH;
             foreach (var q in p.Quads)
                 if (q.C.z > q.A.z && q.A.z < z)
                     ArPut(ArBandOf(q, 0f, Mathf.Min(1f, (z - q.A.z) / (q.C.z - q.A.z)), 0f, 0f));
-            ArAdd(() => { ArFaceBand(p, z - 2f, z + 1.5f, 0f, Color.white.WithAlpha(0.9f)); ArFaceBand(p, z - 10f, z + 5f, 0f, ArGlass.WithAlpha(0.35f)); });
+            { bool was = ArGlow(); ArFaceBand(p, z - 2f, z + 1.5f, 0f, Color.white.WithAlpha(0.9f)); ArFaceBand(p, z - 10f, z + 5f, 0f, ArGlass.WithAlpha(0.35f)); pvGlowNow = was; }
         }
 
         /// A face quad's stretch f0..f1 of the way up, slid `off` along the wall, its picture slid by `du` of the sheet.
@@ -276,7 +291,7 @@ namespace Arena
                     if (Mathf.Abs(off) > most * 0.45f)
                     {
                         float z0 = Mathf.Lerp(q.A.z, q.C.z, (float)k / rows), z1 = Mathf.Lerp(q.A.z, q.C.z, (k + 1f) / rows);
-                        ArAdd(() => { ArFaceBand(p, z0, z1, off * 1.6f, ArGlass.WithAlpha(0.22f)); ArFaceBand(p, z0, z1, -off, ArFringe.WithAlpha(0.18f)); });
+                        { bool was = ArGlow(); ArFaceBand(p, z0, z1, off * 1.6f, ArGlass.WithAlpha(0.22f)); ArFaceBand(p, z0, z1, -off, ArFringe.WithAlpha(0.18f)); pvGlowNow = was; }
                     }
                 }
             }
@@ -302,58 +317,80 @@ namespace Arena
             float on = 0.88f + 0.12f * Mathf.Sin(Time.time * 5f + px * 1.7f + py * 2.3f);
             if (sag < 0.09f)
                 on *= 1f - 0.6f * ArSmooth(0f, 0.15f, v) * (1f - ArSmooth(0.6f, 0.8f, v));
+            if (arCalm)
+                on = 0.92f * arDim;
             if (p.Top) { ArHoloTop(p, on, wire); return; }
             float side = 0.75f + 0.25f * Mathf.Abs(p.Out.X), w = (p.Q - p.P).Length;
             var ink = ArGlass.WithAlpha(0.85f * on);
             if (wire)
             {
                 ArFaceBand(p, 0f, PvWallH, 0f, new Color(0.022f, 0.045f, 0.07f, 1f));
-                ArAdd(() => ArFaceBand(p, 0f, PvWallH, 0f, ArGlass.WithAlpha(0.035f * on * side)));
+                { bool was = ArGlow(); ArFaceBand(p, 0f, PvWallH, 0f, ArGlass.WithAlpha(0.035f * on * side)); pvGlowNow = was; }
                 // The mesh: its edges and one diagonal a square; now and then a corner jumps out of place, or a line drops out.
                 float jump = ArBeat(p.Mid.x, p.Mid.y, 2.4f, 97, out float j), off = jump < 0.08f && j < 0.4f ? (jump / 0.08f - 0.5f) * 60f : 0f;
                 bool gone = jump > 0.93f;
                 float mid = 36f + off;
-                ArAdd(() =>
                 {
+                    bool was = ArGlow();
                     ArFaceLine(p, 0f, PvWallH - 1f, w, PvWallH - 1f, 3.2f, ink.WithAlpha(0.16f * on));
                     ArFaceLine(p, 0f, 0f, 0f, PvWallH, 0.8f, ink.WithAlpha(0.55f * on));
-                    if (gone) return;
-                    ArFaceLine(p, 0f, mid, w, 36f, 0.7f, ink.WithAlpha(0.34f * on));
-                    ArFaceLine(p, 0f, 0f, w, 36f, 0.6f, ink.WithAlpha(0.24f * on));
-                    ArFaceLine(p, 0f, mid, w, PvWallH, 0.6f, ink.WithAlpha(0.24f * on));
-                    ArFaceLine(p, -1.6f, mid, 1.6f, mid, 1.6f, Color.white.WithAlpha(0.5f * on));
-                });
+                    if (!gone)
+                    {
+                        ArFaceLine(p, 0f, mid, w, 36f, 0.7f, ink.WithAlpha(0.34f * on));
+                        ArFaceLine(p, 0f, 0f, w, 36f, 0.6f, ink.WithAlpha(0.24f * on));
+                        ArFaceLine(p, 0f, mid, w, PvWallH, 0.6f, ink.WithAlpha(0.24f * on));
+                        ArFaceLine(p, -1.6f, mid, 1.6f, mid, 1.6f, Color.white.WithAlpha(0.5f * on));
+                    }
+                    pvGlowNow = was;
+                }
                 float apart = ArBeat(Mathf.Floor(p.Mid.x / 200f) * 23f, Mathf.Floor(p.Mid.y / 200f) * 41f, 1.6f, 107, out float ap);
                 if (apart < 0.26f && ap < 0.45f)
-                    ArAdd(() =>
                     {
+                        bool was = ArGlow();
                         var m = ArFringe.WithAlpha(0.7f);
                         ArFaceLine(p, 4f, 0f, 4f, PvWallH, 0.8f, m); ArFaceLine(p, 4f, 33f, w + 4f, 33f, 0.8f, m); ArFaceLine(p, 4f, 0f, w + 4f, 33f, 0.7f, m); ArFaceLine(p, 4f, PvWallH - 5f, w + 4f, PvWallH - 5f, 1.1f, m);
-                    });
+                        pvGlowNow = was;
+                    }
                 ArFaceLine(p, 0f, PvWallH - 1.1f, w, PvWallH - 1.1f, 1.1f, ink);
                 ArFaceLine(p, 0f, 1f, w, 1f, 0.9f, ink.WithAlpha(0.6f * on));
                 return;
             }
             ArFaceBand(p, 0f, PvWallH, 0f, new Color(ArVoid.r * 1.3f * side * (0.6f + 0.4f * on), ArVoid.g * 1.75f * side * (0.6f + 0.4f * on), ArVoid.b * 1.75f * side * (0.6f + 0.4f * on), 1f));
-            float run = Mathf.Repeat(Time.time * 9f, 6f), t = Time.time;
+            float run = arCalm ? 0f : Mathf.Repeat(Time.time * 9f, 6f), t = Time.time;
             for (float z = run - 6f; z < PvWallH; z += 6f)
                 if (z > -1f)
                     ArFaceBand(p, z, z + 1.7f, 0f, ArGlass.WithAlpha(0.2f * on * side));
+            if (!arCalm)
+                ArHoloNoise(p, on, t);
+            { bool was = ArGlow(); ArFaceBand(p, PvWallH - 5.4f, PvWallH - 3f, 0f, ArFringe.WithAlpha(0.38f * on)); pvGlowNow = was; }
+            ArFaceBand(p, PvWallH - 2.6f, PvWallH, 0f, ink);
+            ArFaceBand(p, 0f, 2.2f, 0f, ink.WithAlpha(0.4f * on));
+            ArFaceLine(p, 0f, 0f, 0f, PvWallH, 0.6f, ink.WithAlpha(0.16f * on));
+        }
+
+        /// The bad signal: a bar rolling up it, rows torn out, blocks of noise.
+        void ArHoloNoise(ArPiece p, float on, float t)
+        {
             float bar = Mathf.Repeat(t * 46f + (p.Mid.x + p.Mid.y) * 0.02f, 150f);
             if (bar < PvWallH + 14f)
-                ArAdd(() => ArFaceBand(p, bar - 14f, bar, 0f, ArGlass.WithAlpha(0.17f * on)));
+            {
+                bool was = ArGlow();
+                ArFaceBand(p, bar - 14f, bar, 0f, ArGlass.WithAlpha(0.17f * on));
+                pvGlowNow = was;
+            }
             // A row torn out along a stretch of wall, its two colours apart.
             float tear = ArBeat(Mathf.Floor(p.Mid.x / 180f) * 23f, Mathf.Floor(p.Mid.y / 180f) * 41f, 1.9f, 99, out float into);
             if (tear < 0.34f && into < 0.5f)
             {
                 float z0 = 5f + tear / 0.34f * 48f + Mathf.Floor(into * 9f) * 3f, bit = ArBeat(p.Mid.x, p.Mid.y, 9f, 101, out _), a = 0.18f + 0.5f * bit;
                 ArFaceBand(p, z0 - 1f, z0 + 10f, 0f, ArVoid);
-                ArAdd(() =>
                 {
+                    bool was = ArGlow();
                     ArFaceBand(p, z0 + 4f, z0 + 9f, 0f, ArGlass.WithAlpha(a)); ArFaceBand(p, z0, z0 + 4f, 0f, ArFringe.WithAlpha(a * 0.8f));
                     if (bit > 0.6f) ArFaceBand(p, z0 + 13f, z0 + 15f, 0f, ArGlass.WithAlpha(0.35f));
                     if (bit < 0.3f) ArFaceBand(p, z0 - 6f, z0 - 4f, 0f, ArFringe.WithAlpha(0.3f));
-                });
+                    pvGlowNow = was;
+                }
             }
             // Blocks of noise, a few at a time.
             float speck = ArBeat(p.Mid.x * 1.3f, p.Mid.y * 0.7f, 3.1f, 103, out float sp);
@@ -361,28 +398,28 @@ namespace Arena
             {
                 float z = 8f + ArDice(p.Mid.x, p.Mid.y + Mathf.Floor(Time.time * 3f), 7) * 44f;
                 V2 m = V2.Lerp(p.P, p.Q, 0.3f + speck * 6f);
-                ArAdd(() => { PvWallQuad(p.P, m, z, z + 12f, ArGlass.WithAlpha(0.30f)); PvWallQuad(m, p.Q, z - 6f, z + 4f, ArGlass.WithAlpha(0.18f)); });
+                { bool was = ArGlow(); PvWallQuad(p.P, m, z, z + 12f, ArGlass.WithAlpha(0.30f)); PvWallQuad(m, p.Q, z - 6f, z + 4f, ArGlass.WithAlpha(0.18f)); pvGlowNow = was; }
             }
-            ArAdd(() => ArFaceBand(p, PvWallH - 5.4f, PvWallH - 3f, 0f, ArFringe.WithAlpha(0.38f * on)));
-            ArFaceBand(p, PvWallH - 2.6f, PvWallH, 0f, ink);
-            ArFaceBand(p, 0f, 2.2f, 0f, ink.WithAlpha(0.4f * on));
-            ArFaceLine(p, 0f, 0f, 0f, PvWallH, 0.6f, ink.WithAlpha(0.16f * on));
         }
 
         void ArHoloTop(ArPiece p, float on, bool wire)
         {
             var fill = wire ? new Color(0.03f, 0.06f, 0.085f, 1f) : new Color(ArVoid.r * 1.25f, ArVoid.g * 1.25f, ArVoid.b * 1.3f, 1f);
-            foreach (var q in p.Quads)
-                if (q.U0 != 0f && q.Out.z > 0.5f)
+            for (int i = 0; i < p.Quads.Count; i++)
+            {
+                var q = p.Quads[i];
+                if (q.Out.z > 0.5f && (q.U0 != 0f || i == 0 || p.Round > 0f))
                     ArTri2(PvToCam(q.A.x, q.A.y, q.A.z), PvToCam(q.B.x, q.B.y, q.B.z), PvToCam(q.C.x, q.C.y, q.C.z), PvToCam(q.D.x, q.D.y, q.D.z), fill);
+            }
             if (wire && p.Round == 0f)
-                ArAdd(() =>
                 {
+                    bool was = ArGlow();
                     ArTopLines(p, ArGlass.WithAlpha(0.3f * on), 0.6f);
                     Vector3 a = PvToCam(p.X0, p.Y0, PvWallH), b = PvToCam(p.X1, p.Y1, PvWallH);
                     ArTri2(a, PvToCam(p.X0 + 1.4f, p.Y0, PvWallH), b, PvToCam(p.X1 - 1.4f, p.Y1, PvWallH), ArGlass.WithAlpha(0.2f * on));
-                });
-            for (int i = 0; i < p.Bare; i++)  // its open edges
+                    pvGlowNow = was;
+                }
+            for (int i = 1; i < p.Bare; i++)  // its open edges
             {
                 var q = p.Quads[i];
                 if (q.U0 == 0f)
@@ -405,7 +442,7 @@ namespace Arena
                 r.La = ArCold(r.La); r.Lb = ArCold(r.Lb); r.Lc = ArCold(r.Lc); r.Ld = ArCold(r.Ld);
                 ArPut(r);
             }
-            ArAdd(() => ArFaceBand(p, 0f, PvWallH, 0f, ArGlass.WithAlpha(0.07f)));
+            { bool was = ArGlow(); ArFaceBand(p, 0f, PvWallH, 0f, ArGlass.WithAlpha(0.07f)); pvGlowNow = was; }
             ArFaceBand(p, PvWallH - 2.6f, PvWallH, 0f, ArGlass.WithAlpha(0.8f));
         }
 
@@ -440,14 +477,15 @@ namespace Arena
             if (s.Kind == ArKind.Holo)
             {
                 float d = ArBeat(x0, y0, 0.9f, 113, out float u), lit = d < 0.05f ? Mathf.Sin(u * 3.14f) : 0f;
-                ArFlat(x0, y0, x1, y1, 0f, wire ? new Color(0.014f, 0.026f, 0.045f, 1f) : new Color(0.03f, 0.05f, 0.072f, 1f));
-                var line = ArGlass.WithAlpha(wire ? 0.26f : 0.15f);
+                float there = arCalm && ArPlain ? s.Dim : 1f;  // (over the plain floor)
+                ArFlat(x0, y0, x1, y1, 0f, (wire ? new Color(0.014f, 0.026f, 0.045f) : new Color(0.03f, 0.05f, 0.072f)).WithAlpha(there));
+                var line = ArGlass.WithAlpha((wire ? 0.26f : 0.15f) * s.Dim);
                 ArFlat(x0, y0, x0 + 1.2f, y1, 0f, line); ArFlat(x0, y0, x1, y0 + 1.2f, 0f, line);
                 if (wire) { ArFlat(x0 - 3f, y0 - 0.2f, x0 + 4.2f, y0 + 1.4f, 0f, ArGlass.WithAlpha(0.6f)); ArFlat(x0 - 0.2f, y0 - 3f, x0 + 1.4f, y0 + 4.2f, 0f, ArGlass.WithAlpha(0.6f)); }
-                if (lit > 0.02f)
-                    ArAdd(() => ArFlat(x0, y0, x1, y1, 0f, ArGlass.WithAlpha(0.09f * lit)));
+                if (lit > 0.02f && !arCalm)
+                    { bool was = ArGlow(); ArFlat(x0, y0, x1, y1, 0f, ArGlass.WithAlpha(0.09f * lit)); pvGlowNow = was; }
             }
-            else
+            else if (!ArPlain)  // (the plain floor is down already: DrawFloorGrid)
                 foreach (var q0 in p.Quads)
                 {
                     var q = q0;
@@ -462,7 +500,7 @@ namespace Arena
             arDim = 1f;
             if (s.Kind == ArKind.Clay) { var m = ArGlass.WithAlpha(0.26f); ArFlat(x0, y0, x0 + 1.2f, y1, 0f, m); ArFlat(x0, y0, x1, y0 + 1.2f, 0f, m); }
             if (s.Flash > 0.02f)
-                ArAdd(() => ArFlat(x0, y0, x1, y1, 0f, ArGlass.WithAlpha(0.26f * s.Flash)));
+                { bool was = ArGlow(); ArFlat(x0, y0, x1, y1, 0f, ArGlass.WithAlpha(0.26f * s.Flash)); pvGlowNow = was; }
         }
     }
 }
