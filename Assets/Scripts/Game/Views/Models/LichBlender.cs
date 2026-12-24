@@ -47,8 +47,8 @@ namespace Arena
             }
             else if (sweep)  // the staff levelled down the beam
             {
-                V2 a = V2.FromAngle(d.SweepA);
-                float x = a.X * mDir.X + a.Y * mDir.Y, y = a.X * mSide.X + a.Y * mSide.Y;
+                Vector3 a = BmToward(V2.FromAngle(d.SweepA));
+                float x = a.x, y = a.y;
                 twist = Mathf.Clamp(Mathf.Atan2(y, x), -1.5f, 1.5f) * 0.6f + 0.25f; look = twist * 0.4f - 0.2f; lean = 0.14f; jaw = 0.35f; nod = -0.10f;
                 staff = V3(x, y, 0.06f); R = V3(x * 9f + y * 5f, y * 9f - x * 5f, 29f) + shake; L = R + staff * 12f; fist = true; fire = 0f;
             }
@@ -78,6 +78,10 @@ namespace Arena
                 float k = TEase(tt / 0.5f);
                 twist = -0.18f * k; jaw = 0.25f; fist = k > 0.6f; fire = 1f - k; L = Vector3.Lerp(L, V3(18f, 9f, 38f) + V3(Mathf.Sin(t * 41f), Mathf.Cos(t * 37f), 0f) * 0.4f, k); palm = V3(0.5f, -0.1f, 0.85f);
             }
+            BmEaseFor(e.Id * 4, t, sweep ? 24f : 14f);
+            R = BmEase(0, R); L = BmEase(1, L); staff = BmEase(2, staff); palm = BmEase(3, palm); palmUp = BmEase(4, palmUp);
+            Vector3 body = BmEase(5, V3(lean, twist, roll)), face = BmEase(6, V3(nod, look, jaw));
+            lean = body.x; twist = body.y; roll = body.z; nod = face.x; look = face.y; jaw = face.z;
             var hips = bmRoot.Turn(V3(0f, 0f, 24f), lean * 0.4f, twist * 0.4f, roll * 0.5f);
             var chest = hips.Turn(V3(0f, 0f, 26f), lean * 0.6f, twist * 0.6f, roll * 0.5f);
             var head = chest.Turn(V3(0.6f, 0f, 43f), nod - lean * 0.4f, look, 0f);
@@ -95,10 +99,8 @@ namespace Arena
                 BmHang(s < 0 ? "padR" : "padL", chest.Turn(V3(0f, s * 8f, 41f), 0f, 0f, s * 0.35f * lift, V3(0f, 0f, 0.8f * lift)), 0.6f);
                 if (s < 0 || fist)
                 {
-                    Vector3 rod = s < 0 || sweep ? bmRoot.Way(staff).normalized : bmRoot.Way(V3(0f, -1f, 0.2f)), wrist = Vector3.Cross(end, rod);
-                    if (s > 0)
-                        wrist = -wrist;
-                    BmHang("grip", BmBone.Along(to, end, wrist), 0.4f);
+                    Vector3 rod = s < 0 || sweep ? bmRoot.Way(staff).normalized : bmRoot.Way(V3(0f, -1f, 0.2f));
+                    BmFist("grip", to, end, rod, s, 0.4f);
                     if (s < 0)
                         BmHang("staff", BmBone.Along(to + end * 3.6f, Vector3.Cross(Mathf.Abs(rod.z) > 0.8f ? bmRoot.Y : Vector3.forward, rod), rod), 0.3f);
                     continue;
