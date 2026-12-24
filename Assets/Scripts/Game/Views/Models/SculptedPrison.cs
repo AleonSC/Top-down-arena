@@ -4,9 +4,9 @@ namespace Arena
 {
     /// The Warden's faction as sculpted figures in the 3D view (Docs/Models3D.md; the kit: Sculpt.cs): officers in pressed uniforms, prisoners
     /// in orange. What they hold swings, points and throws as in OfficerLook.cs, WardenLook.cs, SecurityLook.cs and PrisonLook.cs.
-    ///   Guard  khaki, a nightstick (a Sergeant: gold chevrons)   Riot Shield  a slab of steel      Gas Grenadier  a gas hood, a canister
+    ///   Guard  khaki, a nightstick (a Sergeant: gold chevrons)   Gas Grenadier  a gas hood, a canister
     ///   Taser Guard  hi-vis, a taser       Security Guard  navy, a pistol       Turnkey  overalls, a ring of keys, a hammer
-    ///   Rioter  a brawler, a bottle, or a ball and chain    Shiv  a hood, or twin shanks    Thug  ThugModel.cs, Riot Captain  RiotCaptainModel.cs (made in Blender)
+    ///   Rioter  a brawler, a bottle, or a ball and chain    Shiv  a hood, or twin shanks    Thug  ThugModel.cs, Riot Captain  RiotCaptainModel.cs, Riot Shield  RiotShieldModel.cs (made in Blender)
     public partial class ArenaApp
     {
         static readonly Rgba MsNavy = new Rgba(0.2f, 0.26f, 0.44f), MsSlacks = new Rgba(0.16f, 0.19f, 0.28f), MsHiVis = new Rgba(1f, 0.86f, 0.25f);
@@ -108,58 +108,6 @@ namespace Arena
                 m3Bias = 0f;
             }
             MsPeakedCap(GuardCap, sarge ? GuardBadge : MsBoot, GuardBadge, b, GuardBodyTwist(e, wind, swing) * -0.35f);
-        }
-
-        /// The Riot Shield: riot armour and a visored helmet behind a wide slab of steel with a window; driven out in the bash, held low
-        /// after it. Broken, it's gone, and it flails its stick.
-        void MsRiotShield(Enemy e, Rgba col, float t)
-        {
-            byte st = Game.RiotState(e), crack = Game.RiotCrack(e);
-            bool broken = crack >= Game.RiotCracked, low = st == Game.RiotLow, lunge = st == Game.RiotLunging;
-            float wind = st == Game.RiotWinding ? Mathf.Max(0f, LungeWindT(e, t)) : 0f;
-            Rgba plate = new Rgba(0.19f, 0.22f, 0.31f), steel = RiotSteel;
-            float b = MsLegs(e, 17f, 6.4f, 4f, RiotFatigues.Mix(MsBoot, 0.35f), plate, MsBoot, 7f);
-            MsTorso(RiotFatigues, plate, MsBoot, b, 1.08f);
-            m3Bias = 2f;
-            MsBox(9.4f, 0f, 29f + b, 0.7f, 6f, 1.3f, 0.4f, new Rgba(0.95f, 0.95f, 0.88f));
-            m3Bias = 0f;
-            float x = lunge ? 38f : 32f - 10f * wind, y = low ? 20f : 0f, z = low ? 15f : 24f;
-            Vector3 grip = V3(9f, 17f, 24f + b);
-            MsHands(broken ? grip : V3(x - 5f, y + 11f, z + 1f), broken ? V3(13f, -12f, 21f + b) : V3(x - 5f, y - 11f, z + 1f), RiotFatigues, OfficerGlove, b, 1.08f);
-            if (broken)
-            {
-                float a = 0.9f * Mathf.Sin(t * 18f + e.Id);
-                MsBaton(grip, V3(Mathf.Cos(a) * 0.9f, Mathf.Sin(a) * 0.9f, 0.44f), 36f);
-            }
-            MsHelm(plate, new Rgba(0.65f, 0.85f, 1f), RiotSteel, b);
-            if (st == Game.RiotStaggered)
-                for (int k = 0; k < 3; k++)
-                {
-                    Vector3 p = MsRound(t * 6f + k * MathX.Tau / 3f, 11f, 53f + b);
-                    MsGlow(p.x, p.y, p.z, 1.8f, 1.8f, 1.8f, new Rgba(1f, 0.95f, 0.6f));
-                }
-            if (broken)
-                return;
-            Rgba face = steel.Mix(Rgba.White, lunge ? 0.6f : 0.5f * wind).Mix(MsBoot, 0.1f * crack);
-            MsPart(V3(x, y, z + (low ? 0f : b)), low ? 0.4f : -0.06f);
-            msGloss = 1f;
-            float over = MsFront() ? 7f : 0f;                                      // (from the front it hides the gloves on its grips)
-            m3Bias = over;
-            float half = low ? 24f : 36f;
-            MsBox(0f, 0f, 0f, 2.6f, half, 20f, 1.6f, face);
-            m3Bias = over + 3f;
-            MsBox(2.6f, 0f, 11f, 0.8f, half * 0.5f, 3.6f, 0.5f, new Rgba(0.12f, 0.17f, 0.29f));   // the window
-            MsGlow(3.4f, -half * 0.2f, 12f, 0.5f, half * 0.16f, 0.9f, new Rgba(0.75f, 0.9f, 1f));
-            MsBox(2.6f, 0f, -4f, 0.8f, half * 0.62f, 2.2f, 0.5f, col.Mix(Rgba.White, 0.35f));       // the stripe
-            m3Bias = over + 4f;
-            for (int k = 0; k < crack * 2; k++)
-            {
-                float u = -0.85f + 1.7f * (((e.Id * 37 + k * 61) % 97) / 96f), v = 16f - (k * 11) % 20;
-                MsVein(V3(3.4f, half * u, v), V3(3.4f, half * u + (k % 2 == 0 ? 5f : -5f), v - 8f), 0.8f, MsBoot);
-                MsVein(V3(3.4f, half * u + (k % 2 == 0 ? 5f : -5f), v - 8f), V3(3.4f, half * u + (k % 2 == 0 ? -2f : 2f), v - 15f), 0.8f, MsBoot);
-            }
-            m3Bias = 0f;
-            MsWhole();
         }
 
         /// The Gas Grenadier: olive fatigues, a bandolier of canisters, a rubber hood with two round lenses that light amber as it throws.

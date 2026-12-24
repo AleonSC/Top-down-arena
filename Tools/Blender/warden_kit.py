@@ -58,6 +58,10 @@ class Part:
         """From its own frame (x along it, z its up) to one at `a` with x along `x`."""
         x = np.array(x, float); x /= np.linalg.norm(x); z = np.array(z, float); y = np.cross(z, x); y /= np.linalg.norm(y); z = np.cross(x, y)
         self.v = np.array(a, float) + self.v @ np.array([x, y, z]); return self
+    def into(self, a, x, z=(0, 0, 1)):
+        """The other way: from where it stands into the frame at `a` with x along `x` (a limb's own, for a pose to place)."""
+        x = np.array(x, float); x /= np.linalg.norm(x); z = np.array(z, float); y = np.cross(z, x); y /= np.linalg.norm(y); z = np.cross(x, y)
+        self.v = (self.v - np.array(a, float)) @ np.array([x, y, z]).T; return self
     def warp(self, fn): self.v = np.array([fn(*p) for p in self.v], float).reshape(-1, 3); return self
     def copy(self): return Part(self.v.copy(), list(self.f), list(self.m))
     def mirror(self): return self.copy().scale(1, -1, 1)
@@ -230,9 +234,10 @@ class Model:
     """Groups of parts at each fineness, baked (soft shadow in the folds, light on the worn edges) and written for the game."""
     LODS = (1.0,) if os.environ.get('QUICK') else (1.0, 0.62, 0.36)  # (QUICK=1: the finest only, to look at it while you work)
 
-    def __init__(self): self.groups = {}  # name: [ (Part, weight fn or None, shade) a level ]
+    def __init__(self): self.groups = {}; self.around = {}  # name: [ (Part, weight fn or None, shade) a level ]; what else shades it as it stands, in its frame
 
-    def put(self, level, name, part, weight=None):
+    def put(self, level, name, part, weight=None, around=None):
+        if around is not None: self.around[name, level] = around
         self.groups.setdefault(name, [None] * len(self.LODS))[level] = (part, weight)
 
     @staticmethod
@@ -251,9 +256,10 @@ class Model:
         t = np.array([p.vertices[:] for p in me.polygons]); mi = [part._mats[p.material_index] for p in me.polygons]
         return np.array([v.co[:] for v in me.vertices]), t, n, mi
 
-    def shade(self, v, tris, nor, tree, rays, reach, floor):
+    def shade(self, v, tris, nor, tree, rays, reach, floor, hide, free):
         """How open each corner is to the air (0 shut in .. 1 open), and whether each triangle can be seen at all from above the knees'
-        height (one under a belt or a lapel never is: it is left out)."""
+        height (one under a belt or a lapel never is: it is left out), past what always lies against it (`hide`); from anywhere at all if it
+        turns about (`free`)."""
         out = {}; r = np.zeros((len(tris), 3)); seen = np.zeros(len(tris), bool)
         for i, t in enumerate(tris):
             for k in range(3):
@@ -263,7 +269,7 @@ class Model:
                     for (x, y, z) in rays:
                         d = a * x + b * y + nn * z
                         h = tree.ray_cast(at, d, 150.0)
-                        if h[0] is None and d.z > -0.3: sees = True
+                        if not sees and (free or d.z > -0.3) and (h[0] is None or hide is not tree and hide.ray_cast(at, d, 150.0)[0] is None): sees = True
                         if h[0] is not None and h[3] < reach: hit += 1.0 - 0.75 * h[3] / reach
                         elif floor and d.z < 0 and at.z / -d.z < reach: hit += 0.6
                     out[key] = (1.0 - hit / len(rays), sees)
@@ -292,8 +298,9 @@ class Model:
             if (np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]) * (t.mean(1) - m)).sum() < -0.5: bad.append(np.round(m, 1).tolist())
         return bad
 
-    def save(self, path, near=lambda name: [], floor=(), angle=38, rays=72, reach=11.0, dark=0.62, longest=(3.6, 5.0, 8.0), report=True):
-        """`near(name)`: the groups that also shade it (parts it always lies against)."""
+    def save(self, path, near=lambda name: [], floor=(), angle=38, rays=72, reach=11.0, dark=0.62, longest=(3.6, 5.0, 8.0), report=True, free=(), against=None):
+        """`near(name)`: the groups that also shade it, as it stands; `against(name)`: those it always lies against, which hide its faces for
+        good (all of `near` when not given); `free`: the groups a pose turns any way."""
         rnd = np.random.RandomState(7); u1, u2 = rnd.rand(rays), rnd.rand(rays); s = np.sqrt(u1)
         rays = [tuple(q) for q in np.stack([s * np.cos(2 * math.pi * u2), s * np.sin(2 * math.pi * u2), np.sqrt(1 - u1)], 1)]
         blob = struct.pack('<4sBB', b'ABM1', len(self.groups), len(self.LODS)); total = [0] * len(self.LODS); each = {}
@@ -305,8 +312,14 @@ class Model:
                 if bad: print('INSIDE OUT: %s, level %d, at %s' % (name, li, bad))
                 around = self.solid(part)
                 for o in near(name): around.add(self.solid(self.groups[o][li][0]))
-                ao, seen = self.shade(v, tris, nor, around.tree(), rays, reach, name in floor)
-                if near(name): tris, nor, ao, mats = tris[seen], nor[seen], ao[seen], [m for m, s in zip(mats, seen) if s]
+                if (name, li) in self.around: around.add(self.solid(self.around[name, li]))
+                tree = hide = around.tree()
+                if against:
+                    hid = self.solid(part)
+                    for o in against(name): hid.add(self.solid(self.groups[o][li][0]))
+                    hide = hid.tree()
+                ao, seen = self.shade(v, tris, nor, tree, rays, reach, name in floor, hide, name in free)
+                if near(name) or name in free: tris, nor, ao, mats = tris[seen], nor[seen], ao[seen], [m for m, s in zip(mats, seen) if s]
                 verts, index, vb, order = {}, [], b'', []
                 for i, t in enumerate(tris):
                     m = mats[i]; row = []

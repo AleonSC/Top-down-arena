@@ -97,6 +97,8 @@ namespace Arena
         // and its bend round its own y at (bmBendX, 0, bmBendZ), a corner by its W, radians (+x toward -z)
         float bmBend, bmBendX, bmBendZ;
         float bmScale = 1f;
+        Rgba bmTint = Rgba.White;  // on every colour of a posed boss's that isn't its own light (BmBoss clears both)
+        Rgba bmHot;                // its own lights go to this colour, as far as its A
         System.Func<Vector3, float, Vector3> bmWarp;  // (a cloth's own: rest place, W -> its place)
         // this figure's groups so far: their corners placed and lit, and the triangles shown, three corners and a depth each
         Vector3[] bmV = new Vector3[16384], bmN = new Vector3[16384];
@@ -216,7 +218,12 @@ namespace Arena
 
         void BmLight(BmPart p, int i, int v0)
         {
-            Color c = MsBase(p.C[i]);  // (with the hit flash, the ghost while it spawns)
+            Rgba own = p.C[i];
+            if (!p.Glow[i])
+                own = new Rgba(own.R * bmTint.R, own.G * bmTint.G, own.B * bmTint.B, own.A);
+            else if (bmHot.A > 0f && own.R + own.G + own.B > 0.3f)  // (not a hole's dark)
+                own = own.Mix(bmHot.WithAlpha(own.A), bmHot.A);
+            Color c = MsBase(own);  // (with the hit flash, the ghost while it spawns)
             if (!p.Glow[i])
             {
                 msGloss = p.Gloss[i];

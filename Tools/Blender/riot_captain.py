@@ -14,18 +14,10 @@ MATS = dict(Coat=(0.05, 0.08, 0.2), Lapel=(0.03, 0.045, 0.12), Lining=(0.4, 0.04
             Flash=(1.0, 0.75, 0.3), Ribbon=(0.65, 0.06, 0.08))
 SHINE = dict(Gold=(0.3, 0.9), Visor=(0.12, 0.2), Boot=(0.25, 0), Leather=(0.4, 0), Glove=(0.45, 0), Steel=(0.3, 1), Knuckle=(0.3, 1), Face=(0.35, 0.9), Rim=(0.4, 0.8), Rivet=(0.3, 1), Baton=(0.3, 0), Gun=(0.3, 0.8), Whistle=(0.2, 1), Skin=(0.5, 0), Gas=(0.4, 0.2), GasTop=(0.3, 1), Glass=(0.08, 0))
 
-SH, AD, AN = V(0, 14.4, 42.5), unit(V(0, 0.72, -0.694)), unit(V(0, 0.694, 0.72))  # the left arm at rest: its shoulder, along it, the back of the hand
-UP, FORE, HAND = 14.0, 14.0, 6.0                                                  # upper arm, forearm, wrist to the middle of the fist
+ARM = Arm(V(0, 14.4, 42.5), V(0, 0.72, -0.694), V(0, 0.694, 0.72), 14.0, 14.0, 6.0, 0.86)
+arm, on_arm, fist, AD, AN, UP, FORE, HAND = ARM.at, ARM.along, ARM.fist, ARM.ad, ARM.an, ARM.up, ARM.fore, ARM.hand
 SX, SR, SW, SZ = 7.0, 22.0, 1.05, (4.0, 46.0)                                     # the shield: its curve's middle and radius, half its sweep, its foot and top
 GX = 20.8                                                                         # its two grips, this far ahead
-
-
-def arm(s, x=0.0, n=0.0, k=1):
-    """A place on its left (k 1) or right arm at rest: s along it, x ahead, n out from the back of the hand."""
-    p = SH + AD * s + AN * n + V(x, 0, 0); return V(p[0], p[1] * k, p[2])
-
-
-def on_arm(p): q = V(p[0], abs(p[1]), p[2]) - SH; return float(np.dot(q, AD))
 
 
 def bent(a, z, r=0.0):
@@ -54,45 +46,7 @@ def head_parts():
     ] + mirrored([[(6.6, 0.8, 54, 1.2), (5.2, 4, 54.4, 1.4)], [(5.4, 3.3, 50.8, 1.8)], [(1, 5.4, 51.8, (1.3, 0.8, 2)), (0.5, 5.8, 52.6, (1.2, 0.7, 1.2))]])
 
 
-def fist(k):
-    """A gloved hand closed on a bar that runs ahead (x) through it at (34, -1)."""
-    q = lambda s, x, n: arm(29 + (s - 29) * 0.86, x * 0.86, n * 0.86, k)
-    h = [[ball(q(s, x, n), 2.3) for s in (28.8, 34.6) for x in (-3.8, 3.8) for n in (-1.5, 1.3)], [ball(arm(23.5, k=k), 3.5), ball(arm(29, k=k), 3.3)]]
-    for i in range(4):
-        x = (i - 1.5) * 3.3; o = 0.55 if i in (0, 3) else 0; pts = [(34.4 - o, 2.4, 2.1), (38.3 - o, 1.7, 1.9), (38 - o, -2.6, 1.8), (34, -3.9, 1.7)]
-        for a, b in zip(pts, pts[1:]): h.append([ball(q(a[0], x, a[1]), a[2]), ball(q(b[0], x, b[1]), b[2])])
-    th = [(29.8, 5.2, -0.6, 2.1), (33.6, 7, -2.2, 1.95), (37, 4.8, -5, 1.8), (37.2, 1.6, -5.6, 1.6)]
-    for a, b in zip(th, th[1:]): h.append([ball(q(*a[:3]), a[3]), ball(q(*b[:3]), b[3])])
-    return h
-
-
 HOLD = lambda k, x=0.0: arm(UP + FORE + HAND, x, -1.0, k)  # the middle of the bar in a fist
-
-
-def strap(bm, t, pts, half, off=0.1, thick=0.6, closed=False, steps=3):
-    """A flat strap laid over the surface t along pts (near it)."""
-    pts = [V(*p) for p in pts]; m = len(pts); path = []
-    for i in range(m if closed else m - 1): path += [lerp(pts[i], pts[(i + 1) % m], u / steps) for u in range(steps)]
-    if not closed: path.append(pts[-1])
-    hits = [t.find_nearest(B(p)) for p in path]; c = [G(h[0]) for h in hits]; nr = [unit(G(h[1])) for h in hits]; m = len(c); rows = []
-    for i in range(m):
-        a, b = (c[i - 1], c[(i + 1) % m]) if closed else (c[max(0, i - 1)], c[min(m - 1, i + 1)]); w = unit(np.cross(nr[i], b - a)) * half
-        rows.append([bm.verts.new(B(c[i] + w * s + nr[i] * o)) for s, o in ((-1, off - 0.3), (-1, off + thick), (1, off + thick), (1, off - 0.3))])
-    loft(bm, rows, closed=closed)
-
-
-def shell(bm, place, us, vs, thick, skip=lambda i, j: False):
-    """A curved slab: place(u, v, r) over the grid us x vs, `thick` deep, its open edges walled."""
-    f = [[bm.verts.new(B(place(u, v, 0))) for v in vs] for u in us]; b = [[bm.verts.new(B(place(u, v, -thick))) for v in vs] for u in us]; edge = {}
-    for i in range(len(us) - 1):
-        for j in range(len(vs) - 1):
-            if skip(i, j): continue
-            q = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]
-            bm.faces.new([f[x][y] for x, y in q]); bm.faces.new([b[x][y] for x, y in reversed(q)])
-            for a, c in zip(q, q[1:] + q[:1]): edge[(a, c)] = 1
-    for a, c in list(edge):
-        if (c, a) not in edge: bm.faces.new((f[c[0]][c[1]], f[a[0]][a[1]], b[a[0]][a[1]], b[c[0]][c[1]]))
-    bmesh.ops.delete(bm, geom=[v for r in f + b for v in r if not v.link_faces], context='VERTS')
 
 
 LETTERS = dict(R=[[(0, 0), (0, 2)], [(0, 2), (0.85, 2), (1, 1.75), (1, 1.25), (0.85, 1), (0, 1)], [(0.45, 1), (1, 0)]], I=[[(0, 0), (0, 2)]],
@@ -325,20 +279,10 @@ BONES = skeleton()
 
 
 # --- the poses ---
-def pose(root, hips, lean, yaw, roll, head, fists, elbows, bars, grips, feet, guard, tails, pump, aim):
-    """fists: where the bar in each hand is; bars: which way it points out of the thumb's side; grips: how far each hand is on the shield's
-    grip instead; guard: the shield's slide and turn; tails: the skirts blown back, sideways; aim: how far the left wrist bends to level the gun, and where at."""
-    P = Pose(BONES); P.set('pelvis', turn(*hips), root); P.set('spine', turn(lerp(hips[0], lean, 0.55), lerp(hips[1], yaw, 0.5), roll * 0.5)); P.set('chest', turn(lean, yaw, roll)); P.set('head', turn(*head))
-    P.set('shield', turn(*guard[3:]), guard[:3])
+def pose(tails, pump, **k):
+    """figure.py's person, and: tails: the skirts blown back, sideways; pump: the shotgun's, racked."""
+    P = person(BONES, ARM, [V(GX, 5, 26), V(GX, -5, 26)], **k)
     for k, t in ((1, 'L'), (-1, 'R')):
-        i = 0 if k > 0 else 1; f = lerp(fists[i], P.spot('shield', V(GX, k * 5, 26)), grips[i]); bar = unit(lerp(bars[i], P.rot['shield'] @ V(0, 0, 1), grips[i])); d = unit(f - P.spot('chest', arm(0, k=k)))
-        for _ in range(4):
-            to = unit(lerp(d, unit(V(*aim[1])), aim[0])) if k > 0 else d; h = np.cross(bar, to) * k
-            d = limb(P, 'uarm' + t, 'farm' + t, f - to * HAND + unit(h - to * np.dot(h, to)), V(*elbows[i]), V(-1, 0, 0))
-        d = unit(lerp(d, unit(V(*aim[1])), aim[0])) if k > 0 else d
-        P.set('fist' + t, frame(d, np.cross(bar, d) * k) @ frame(AD * V(1, k, 1), AN * V(1, k, 1)).T)
-        x, y, z, pitch = feet[i]; ankle = V(x, k * 7.8 + y, 4.4 + z) + (turn(pitch) @ V(-5.6, 0, 0) + V(5.6, 0, 0)) * (1 if pitch > 0 else 0)
-        limb(P, 'thigh' + t, 'shin' + t, ankle, V(1, k * 0.16, 0.1), V(1, 0, 0)); P.set('foot' + t, turn(pitch, k * 0.12))
         thigh = P.rot['thigh' + t] @ V(0, 0, -1); a = math.atan2(thigh[0], -thigh[2])
         P.set('front' + t, turn(-0.95 * max(0, a) + 0.4 * tails[0], 0, k * 0.1 + tails[1])); P.set('back' + t, turn(-0.8 * min(0, a) + tails[0], 0, k * 0.1 + tails[1]))
     P.set('pump', P.rot['fistL'], P.rot['fistL'] @ (AD * -pump * 7)); return P
