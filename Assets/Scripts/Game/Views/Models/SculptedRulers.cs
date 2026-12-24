@@ -273,7 +273,7 @@ namespace Arena
         /// staff with a crackling head, posed for each turn (HeraldPoseOf).
         void MsHerald(Enemy e, Rgba col, float t)
         {
-            if (BmStand("StormHerald"))  // (BossBlender.cs)
+            if (BmHerald(e, t))  // (HeraldBlender.cs)
                 return;
             var s = e.Herald;
             int stage = s == null ? 0 : (int)s.Stage, seed = (int)(t * 14f) + e.Id;

@@ -104,6 +104,9 @@ namespace Arena
             public Vector3 At(Vector3 p) => O + X * p.x + Y * p.y + Z * p.z;
             public Vector3 Way(Vector3 d) => X * d.x + Y * d.y + Z * d.z;
 
+            /// Its other side: what is modelled on the left, on the right.
+            public BmBone Mirror() => new BmBone { O = O, X = X, Y = -Y, Z = Z };
+
             /// What hangs on this at `joint`: nodded forward by `pitch`, turned to its left by `yaw`, tipped to its right by `roll`, moved by `by`.
             public BmBone Turn(Vector3 joint, float pitch, float yaw = 0f, float roll = 0f, Vector3 by = default(Vector3))
             {
