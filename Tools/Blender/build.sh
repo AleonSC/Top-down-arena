@@ -1,11 +1,12 @@
 #!/bin/bash
-# Usage: Tools/Blender/build.sh <model>   (warden, colossus, devourer, duelist, eclipse, herald, lich, queen, reapers, singularity, hive, cult, infall, court)
+# Usage: Tools/Blender/build.sh <model>   (warden, colossus, devourer, duelist, eclipse, herald, lich, queen, reapers, singularity, hive, cult, infall, court, quarry)
 #        Tools/Blender/build.sh hive [Worker Soldier ...]   (the Hive faction and the Queen's HiveDrone, HiveDroneGold, HiveBomber, HiveEgg: those, or all twelve)
 #        Tools/Blender/build.sh cult [Wisp Acolyte ...]     (the Twin Reapers' cult: those, or all eight)
 #        Tools/Blender/build.sh infall [Debris Lens ...]   (the Singularity's faction: those, or all nine)
 #        Tools/Blender/build.sh heroes [Knight Ninja ...]  (the players' figures, a file a class: those, or all eight)
 #        Tools/Blender/build.sh weapons [Knight Ninja ...] (what each class holds: those, or all eight)
 #        Tools/Blender/build.sh court [Fencer Parrier ...] (the Duelist's faction, the Masked Court: those, or all eight)
+#        Tools/Blender/build.sh quarry [Rubble Stomper ...]  (the Colossus's faction: those, or all eight)
 #        Tools/Blender/build.sh cellblock                  (the Warden's arena in the 3D view, ArenaKit/: Assets/Resources/Arena/Cellblock.bytes, 3 minutes)
 #        Tools/Blender/build.sh comb                       (the Hive Queen's: Comb.bytes, 3 minutes)
 # QUICK=1: the finest level only, to look at a model while you work on it.
@@ -28,6 +29,7 @@ case "$1" in
   heroes) "$V/bin/python" heroes.py "$out" "${@:2}" ;;
   weapons) "$V/bin/python" weapons.py "$out" "${@:2}" ;;
   court) "$V/bin/python" court.py "$out" "${@:2}" ;;
+  quarry) "$V/bin/python" quarry.py "$out" "${@:2}" ;;
   cellblock|comb) "$V/bin/pip" install -q pillow; "$V/bin/python" "ArenaKit/$1.py" ;;
   queen) "$V/bin/python" queen.py "$out/HiveQueen.bytes" ;;
   herald) "$V/bin/python" herald.py "$out/StormHerald.bytes" ;;
