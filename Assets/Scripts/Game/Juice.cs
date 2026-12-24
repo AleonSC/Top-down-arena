@@ -99,7 +99,8 @@ namespace Arena
         class ShotSeen
         {
             public V2 Pos, Vel;
-            public float Life, Radius;
+            public V2 Shown;  // where it was drawn: a gun's shot in the 3D view is on its way from the barrel (Views/Models/GunMuzzle.cs)
+            public float Life, Radius, Z;  // Z: how high such a shot flies (0: any other)
             public int Owner, Frame, N;
             public byte Kind;
             public readonly V2[] Trail = new V2[6];
@@ -110,6 +111,7 @@ namespace Arena
             public byte Kind;  // Spark, Shard, Ring, Flash
             public V2 Pos, Vel;
             public float Life, Max, Size, Rot, Spin, A0, A1;
+            public float Z;  // over 0: thrown off a gun, drawn this far off the floor in the 3D view (AddPart, PvStandPart in Views/Models/GunMuzzle.cs)
             public Rgba Col;
         }
 
@@ -294,6 +296,10 @@ namespace Arena
 
         void AddPart(Part p)
         {
+            if (partZ > 0f && p.Kind == PBrass)
+                p.A0 = Mathf.Max(p.A0, partZ);  // (it really falls: BrassStep)
+            else if (partZ > 0f)
+                p.Z = partZ;
             if (partN < parts.Length)
                 parts[partN++] = p;
         }
@@ -824,6 +830,7 @@ namespace Arena
                 Player owner = null;
                 float cool;
                 bool fromGun = b.Owner > 0 && game.Players.TryGetValue(b.Owner, out owner) && b.Pos.DistanceTo(owner.Pos) < owner.Def.BodyR + 40f + (Game.IsTwinRifle(owner.Weapon.Id) ? Game.TwinMuzzleOut + 30f : 0f);  // (the Twin Rifle's rounds start out at its wide-held muzzles, 30 px to each side)
+                partZ = fromGun ? GunShotZ(b) : 0f;  // (3D: what the shot throws off starts at the barrel's height)
                 if (fromGun && owner.Weapon.Id == WeaponId.Revolver && b.Kind == Defs.HealerShot)
                     OnRevolverShot(owner, b);  // the Revolver's smoke, brass and pan (GunBowLooks.cs)
                 else if (fromGun && owner.Weapon.Id == WeaponId.TwinPistols && b.Kind == Defs.HealerShot)
@@ -843,9 +850,11 @@ namespace Arena
                 if (fromGun && b.Kind != Defs.GaleShot && !(owner.Weapon.Id == WeaponId.Scattergun && b.Kind == Defs.TankShot || owner.Weapon.Id == WeaponId.FlakCannon && b.Kind == Defs.FlakShell || owner.Weapon.Id == WeaponId.RiotRepeater && b.Kind == Defs.TankShot || owner.Weapon.Id == WeaponId.GrenadeLauncher || owner.Weapon.Id == WeaponId.Revolver && b.Kind == Defs.HealerShot) && (!muzzleT.TryGetValue(b.Owner, out cool) || cool <= juiceClock))  // (a Gale Gun blows, it doesn't flash; the Tank Soldier's guns and the Revolver have none, TankGunLooks.cs)
                 {
                     muzzleT[b.Owner] = juiceClock + 0.05f;
-                    AddPart(new Part { Kind = PSpark, Pos = b.Pos, Vel = b.Vel.Normalized() * 120f, Life = 0.08f, Max = 0.08f, Size = 4.5f, Col = new Rgba(0.85f, 0.92f, 1f) });
-                    NoteMuzzleLight(b.Pos, Defs.BulletColor(b.Kind));  // a flash of light on the floor (LightingLook.cs)
+                    V2 muzzle = ShotMuzzle(b);
+                    AddPart(new Part { Kind = PSpark, Pos = muzzle, Vel = b.Vel.Normalized() * 120f, Life = 0.08f, Max = 0.08f, Size = 4.5f, Col = new Rgba(0.85f, 0.92f, 1f) });
+                    NoteMuzzleLight(muzzle, Defs.BulletColor(b.Kind));  // a flash of light on the floor (LightingLook.cs)
                 }
+                partZ = 0f;
             }
             else if (b.Kind == Defs.Caltrop || b.Kind == Defs.GrenadeShot || b.Vel.Length <= 450f)
                 s.N = 0;  // slow (or a caltrop, which draws its own streak, KatanaLook.cs): no trail, and none left behind to stretch back to later
@@ -853,9 +862,10 @@ namespace Arena
             {
                 for (int k = Math.Min(s.N, s.Trail.Length - 1); k > 0; k--)
                     s.Trail[k] = s.Trail[k - 1];
-                s.Trail[0] = s.Pos;
+                s.Trail[0] = s.Shown;
                 s.N = Math.Min(s.N + 1, s.Trail.Length);
             }
+            s.Shown = ShotShown(b); s.Z = GunShotZ(b);
             s.Pos = b.Pos; s.Vel = b.Vel; s.Life = b.Life; s.Radius = b.Radius; s.Owner = b.Owner; s.Kind = b.Kind;
             EmitFromShot(b, dt);  // smoke, embers, dust, drips (ShotLooks.cs)
             s.Frame = juiceFrame;
@@ -1228,13 +1238,18 @@ namespace Arena
                 if (s.N < 2)
                     continue;
                 var c = Defs.BulletColor(s.Kind);
-                V2 from = s.Pos;
+                V2 from = s.Shown;
+                bool up = Pv3D && s.Z > 0f;
+                if (up)
+                    PvRaise(from, s.Z, 600f);  // (a gun's shot: in the air behind it)
                 for (int i = 0; i < s.N; i++)
                 {
                     float f = 1f - (float)i / s.N;
                     Line(from, s.Trail[i], Mathf.Max(1f, s.Radius * 1.6f * f), c.WithAlpha(0.42f * f));
                     from = s.Trail[i];
                 }
+                if (up)
+                    PvFloor();
             }
         }
 
@@ -1248,6 +1263,7 @@ namespace Arena
             {
                 var p = parts[i];
                 float f = p.Life / p.Max;
+                PvStandPart(ref p, false);  // (3D: up at the gun it came off, Views/Models/GunMuzzle.cs)
                 switch (p.Kind)
                 {
                     case PShard:
@@ -1316,10 +1332,12 @@ namespace Arena
                         break;
                     }
                     default:
-                        Circle(p.Pos, p.Size * (0.5f + 0.5f * f), p.Col.WithAlpha(f), 6);
+                        Circle(p.Pos, p.Size * (0.5f + 0.5f * f), p.Col.WithAlpha(f), p.Z > 0f && p.Size > 3f ? 12 : 6);
                         break;
                 }
             }
+            if (Pv3D && pvMode != 0)
+                PvFloor();
         }
 
         /// The additive pass: halos that add light. Called between two GL batches with the additive material set.
@@ -1328,7 +1346,7 @@ namespace Arena
             DrawLightHaze();  // the dynamic lights' haze over the bodies (LightingLook.cs)
             CountShotGlows();  // (GlowBudget.cs)
             foreach (var b in game.Bullets.Values)
-                ShotGlow(b);  // ShotLooks.cs
+                StandingShotGlow(b);  // (Views/Models/GunMuzzle.cs)
             DrawFumaGlow();  // the Fuma Shuriken's trails and halos (FumaLook.cs)
             DrawArcShardGlow();  // the Orbit Shards' halos (ArcanistLook.cs)
             DrawGlyphGlow();  // the Glyph Stylus's glyphs' halos (GlyphStylusLook.cs)
@@ -1340,6 +1358,7 @@ namespace Arena
                 float f = p.Life / p.Max;
                 if (p.Kind == PDust || p.Kind == PBrass || p.Kind == PGlPuff)
                     continue;
+                PvStandPart(ref p, true);
                 if (p.Kind == PPool || p.Kind == PStreak)
                 {
                     GlowDisc(p.Pos, p.Kind == PPool ? p.Size : 10f, p.Col, (p.Kind == PPool ? 0.45f : 0.3f) * f);  // (TwinRifleFx.cs)
@@ -1360,6 +1379,8 @@ namespace Arena
                 else
                     GlowDisc(p.Pos, p.Size * (1.6f - f), p.Kind == PFlash ? Rgba.White : p.Col, 0.5f * f);
             }
+            if (Pv3D && pvMode != 0)
+                PvFloor();
             foreach (var fx in FxOf(FxKind.Boom))
                 if (fx.Kind == FxKind.Boom && !HammerBoomDrawnByMelee(fx) && !IsLeapBoom(fx))
                 {
