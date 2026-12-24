@@ -20,7 +20,7 @@ figure built in code (F1, World, "Blender bosses (3D view)", on by default); the
 
 **The Hive Queen's faction is modelled and posed (Dec 24, the owner's ask)**: all eight bees, on by default; F1, World, "Blender Hive bees (3D view)"
 switches back to the insects built in code. Her own Drones, Bombers and Eggs are too (the same day, the same switch: `QueenKinBlender.cs`), and
-the Hive Drones and Bomber Escort that fly for you; the Queen herself is modelled but not posed.
+the Hive Drones and Bomber Escort that fly for you; the Queen herself is with the bosses above (`QueenBlender.cs`).
 
 The Thug came the same day from another session by another road (Docs/Models3D.md, "Made in Blender"): a .blend with a skeleton and clips.
 The Warden is a script whose parts his pose code places, so his hands keep the exact reach of his attacks. One road for both is an open question.
