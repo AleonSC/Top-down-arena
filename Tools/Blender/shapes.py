@@ -113,7 +113,7 @@ def tatter(j, n, deep=0.3, seed=1.0, teeth=11):
 def _stone(bm, m, edge, bev, soft):
     bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(soft), verts=bm.verts, edges=bm.edges)
     if bev > 0 and Q.k > 0.45:
-        bmesh.ops.bevel(bm, geom=list(bm.edges), offset=bev, offset_type='OFFSET', segments=1, profile=0.5, affect='EDGES', clamp_overlap=True, material=1)
+        bmesh.ops.bevel(bm, geom=[e for e in bm.edges if (e.calc_face_angle(0) or 0) >= Q.sharp], offset=bev, offset_type='OFFSET', segments=1, profile=0.5, affect='EDGES', clamp_overlap=True, material=1)
     bm.verts.index_update(); q = Part([v.co[:] for v in bm.verts], [tuple(v.index for v in f.verts) for f in bm.faces], [edge if f.material_index == 1 else m for f in bm.faces]); bm.free()
     c = q.v.mean(0); return orient(q, lambda p: p - c)
 

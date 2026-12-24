@@ -100,7 +100,7 @@ A guard behind a tall riot shield who **bashes you around**. In the approach wav
 
 ## The Quarry: the Colossus's faction (built; the fight hooks below are still a proposal)
 
-Mockup: `Docs/Mockups/colossus-faction.html`. Eight enemies, each mirroring a Warden enemy's job so the lessons carry
+Mockup: `Docs/Mockups/colossus-faction.html`; in the 3D view their models are made in Blender (Docs/BlenderModels.md). Eight enemies, each mirroring a Warden enemy's job so the lessons carry
 over. **Crew** (quarry workers and cultists who woke it; squads with the crew) and **stoneborn** (chunks of the
 Colossus; squads with the stone). Numbers are first guesses at wave 21, growing like any enemy.
 
@@ -135,6 +135,7 @@ Mockup: `Docs/Mockups/devourer-faction.html` (https://claude.ai/artifact/UDdBdEF
 mirroring a Warden enemy's job like the Quarry. **Brood** (the Devourer's spawn: mouths, no eyes; squads with the
 brood) and **Larder** (hooded butchers who keep it fed; squads with the butchers). Each teaches a Devourer turn.
 Numbers are first guesses at wave 41. **Gutworm**, not Burrower: that name is the Earthquake minion (`Burrower.cs`).
+In the 3D view their models are made in Blender (Docs/BlenderModels.md).
 
 | Enemy | Side | From | Mirrors | What it does | Teaches |
 |---|---|---|---|---|---|

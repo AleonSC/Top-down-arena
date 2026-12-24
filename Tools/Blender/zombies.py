@@ -628,7 +628,7 @@ ALL = {'Shambler': shambler, 'Runner': runner, 'Spitter': spitter, 'Crawler': cr
 
 
 def write(out, make):
-    m = Model()
+    m = Model(); meshed.cache_clear()  # (kept by a part's name, and two of them may call a part the same)
     for li, k in enumerate(Model.LODS):
         Q.k = k; parts = make()
         for name, p in parts.items():
