@@ -516,7 +516,7 @@ def inside(s):
         cx = -1.9 + i * .47 + rnd.uniform(-.1, .1)
         rod('Can', (cx, cy - .02, F + .14), (cx, cy - .02, F + .07), .035, steel if i % 2 else Mat('can', (.05, .1, .2), .35).m, .006)
     traces(cy, F + .147, 2.2, .13, gold)
-    boxes('Board lights', [((x_, cy - .1, F + .13), (.012, .008, .008), i % 3 != 1, 0) for i, x_ in enumerate((-1.8, -1.05, -.2, .6, 1.2, 1.9))], [glow('bl', AMBER, 9., sample=False), glow('bl', GREEN, 9., sample=False)])
+    boxes('Board lights', [((x_, cy - .1, F + .13), (.012, .008, .008), i % 3 != 1, 0) for i, x_ in enumerate((-1.5, -1.05, -.2, .6, 1.2, 1.9))], [glow('bl', AMBER, 9., sample=False), glow('bl', GREEN, 9., sample=False)])
     light('chin light', 'AREA', (0, GBOT + .02, F + .04), (0, cy - .1, F + .16), lin((.85, .95, 1.)), 7, size=4.2, size_y=.04, glossy=False)
     light('top light', 'AREA', (0, YTOP - .04, F + .06), (0, YTOP - .3, F + .2), lin((.85, .95, 1.)), 4, size=4.2, size_y=.04, glossy=False)
     for s_ in (-1, 1):
@@ -589,14 +589,14 @@ def drive(s):
                 rod('Screw', (sx * 1.8, sy, z0), (sx * 1.8, sy, z0 - .012), .022, s['trim'], .004)
     if clearlook:  # two fans behind the front, rings lit
         for sx in (-1, 1):
-            c = (sx * 1.36, .27, z0 + .1)
-            torus('Fan ring', c, .19, .011, glow('fan', LED, 7., camera=3.2))
-            torus('Fan frame', (c[0], c[1], c[2] + .02), .215, .02, s['inner'])
-            rod('Fan hub', (c[0], c[1], c[2] + .02), (c[0], c[1], c[2] - .03), .055, Mat('hub', (.06, .07, .085), .3, .5).m, .01)
+            c = (sx * 1.36, .225, z0 + .1)  # (low and small enough to clear the badge and the ladder)
+            torus('Fan ring', c, .145, .01, glow('fan', LED, 7., camera=3.2))
+            torus('Fan frame', (c[0], c[1], c[2] + .02), .165, .016, s['inner'])
+            rod('Fan hub', (c[0], c[1], c[2] + .02), (c[0], c[1], c[2] - .03), .042, Mat('hub', (.06, .07, .085), .3, .5).m, .008)
             for b in range(7):
                 a = b * 2 * math.pi / 7 + .3
-                o = box('Blade', (0, 0, 0), (.058, .032, .004), Mat('blade', (.5, .58, .66), .3).m, .003)
-                o.matrix_world = Matrix.Translation(P(c[0] + .112 * math.cos(a), c[1] + .112 * math.sin(a), c[2])) @ Matrix.Rotation(-a, 4, 'Y') @ Matrix.Rotation(.6, 4, 'X')
+                o = box('Blade', (0, 0, 0), (.044, .025, .003), Mat('blade', (.5, .58, .66), .3).m, .002)
+                o.matrix_world = Matrix.Translation(P(c[0] + .086 * math.cos(a), c[1] + .086 * math.sin(a), c[2])) @ Matrix.Rotation(-a, 4, 'Y') @ Matrix.Rotation(.6, 4, 'X')
         box('Drive edge light', (0, .055, z0 + .05), (1.75, .005, .005), glow('dedge', LED, 7., camera=3.5))
     for sx in (-1, 1):
         rod('Foot', (sx * 1.6, .018, z0 + .25), (sx * 1.6, .045, z0 + .25), .09, s['dark'], .006)
