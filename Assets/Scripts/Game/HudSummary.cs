@@ -15,6 +15,7 @@ namespace Arena
             public string Label, Award;
             public Func<RunStats, float> Value;
             public Func<RunStats, string> Format;
+            public Func<RunStats, string> Short;  // on the narrow cards (2 or 3 players), if Format is too wide for them
         }
 
         static readonly SummaryRow[] SummaryRows =
@@ -23,6 +24,9 @@ namespace Arena
             new SummaryRow { Label = "Kills", Award = "Most kills", Value = s => s.Kills, Format = s => s.Kills + (s.EliteKills + s.BossKills > 0 ? "  (" + s.EliteKills + " elite, " + s.BossKills + " boss)" : "") },
             new SummaryRow { Label = "Biggest hit", Award = "Heavy hitter", Value = s => s.BiggestHit, Format = s => Big(s.BiggestHit) },
             new SummaryRow { Label = "Accuracy", Award = "Sharpshooter", Value = s => s.Accuracy, Format = s => Mathf.RoundToInt(s.Accuracy * 100f) + "%" },
+            new SummaryRow { Label = "Timing", Award = "Sharp reflexes", Value = s => s.PerfectDodges + s.PerfectParries + s.Counters,
+                Format = s => (s.PerfectDodges + s.PerfectParries + s.Counters).ToString() + (s.PerfectDodges + s.PerfectParries + s.Counters > 0 ? "  (" + s.PerfectDodges + " dodges, " + s.PerfectParries + " parries, " + s.Counters + " counters)" : ""),
+                Short = s => (s.PerfectDodges + s.PerfectParries + s.Counters).ToString() },
             new SummaryRow { Label = "Healing done", Award = "Best healer", Value = s => s.HealingDone, Format = s => Big(s.HealingDone) },
             new SummaryRow { Label = "Allies revived", Award = "Lifesaver", Value = s => s.Revives, Format = s => s.Revives.ToString() },
             new SummaryRow { Label = "Damage taken", Award = "Damage sponge", Value = s => s.DamageTaken, Format = s => Big(s.DamageTaken) },
@@ -322,7 +326,7 @@ namespace Arena
             Ui.Label(new Rect(x, ny + (compact ? 26f : 38f), w, 18f), cls, compact ? 11 : 13, color, TextAnchor.MiddleLeft, true);
             float y = ny + (compact ? 50f : 66f);
             Ui.Fill(new Rect(x, y - 4f, w, 1f), CrtStyle.Ink.WithAlpha(0.3f));
-            float pitch = compact ? 19f : 26f;
+            float pitch = compact ? 17f : 23.4f;  // (ten rows over the upgrades)
             int vsize = compact ? 17 : 22;
             foreach (var row in SummaryRows)
             {
@@ -330,7 +334,7 @@ namespace Arena
                 foreach (var o in all)
                     top = Mathf.Max(top, row.Value(o.Run));
                 bool leading = all.Count > 1 && row.Award != null && val > 0f && val >= top;
-                string text = row.Format(p.Run);
+                string text = compact && row.Short != null ? row.Short(p.Run) : row.Format(p.Run);
                 float lw = CrtUi.TitleWidth(row.Label, vsize), vw = CrtUi.TitleWidth(text, vsize);
                 CrtUi.Title(new Rect(x, y, lw + 10f, 22f), row.Label, vsize, Color.Lerp(CrtStyle.Dim, Color.white, 0.2f), TextAnchor.MiddleLeft, true);
                 CrtUi.Title(new Rect(x + w - vw - 10f, y, vw + 10f, 22f), text, vsize, leading ? CrtStyle.Gold : Color.white, TextAnchor.MiddleRight, fxReduced);
@@ -339,8 +343,8 @@ namespace Arena
                     Ui.Fill(new Rect(dx, y + 15f, 2f, 2f), dotCol);
                 if (!compact && top > 0f && row.Award != null && all.Count > 1)  // (a bar against the team's best: alone, every one would just be full)
                 {
-                    Ui.Fill(new Rect(x, y + 22f, w, 3f), new Color(1f, 1f, 1f, 0.05f));
-                    Ui.Fill(new Rect(x, y + 22f, w * Mathf.Clamp01(val / top), 3f), leading ? CrtStyle.Gold : color.WithAlpha(0.75f));
+                    Ui.Fill(new Rect(x, y + 20f, w, 2f), new Color(1f, 1f, 1f, 0.05f));
+                    Ui.Fill(new Rect(x, y + 20f, w * Mathf.Clamp01(val / top), 2f), leading ? CrtStyle.Gold : color.WithAlpha(0.75f));
                 }
                 y += pitch;
             }

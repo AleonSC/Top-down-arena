@@ -93,6 +93,7 @@ namespace Arena
         public int Kills, BossKills, Downs, Revives;
         public float DamageDealt, HealingDone;
         public readonly Dictionary<string, int> BossesBeaten = new Dictionary<string, int>();  // EnemyType name -> times beaten
+        public readonly Dictionary<string, int> BossGrades = new Dictionary<string, int>();  // EnemyType name -> the best BossGrade, as a number
         public readonly Dictionary<string, int> WinsAs = new Dictionary<string, int>();        // "Tank Knight" -> wins
         public readonly Dictionary<string, int> RunsAs = new Dictionary<string, int>();        // "Tank Knight" -> runs finished
         public readonly Dictionary<string, int> ModWins = new Dictionary<string, int>();       // RunMod name -> wins with it on
@@ -368,6 +369,15 @@ namespace Arena
 
         public bool WildcardUnlocked => DevAllUnlocked || WinsWithRole(Role.Tank) > 0 && WinsWithRole(Role.Healer) > 0 && WinsWithRole(Role.Dps) > 0;
 
+        /// The best grade against this boss (BossGrades.cs); None: never graded.
+        public BossGrade BestGrade(EnemyType boss) => (BossGrade)Get(BossGrades, boss.ToString());
+
+        public void BossGraded(EnemyType boss, BossGrade grade)
+        {
+            if (grade > BestGrade(boss))
+                BossGrades[boss.ToString()] = (int)grade;
+        }
+
         public void BossBeaten(EnemyType boss, int wave)
         {
             Bump(BossesBeaten, boss.ToString());
@@ -433,6 +443,7 @@ namespace Arena
             RunSave.Line(sb, "time", PlayTime);
             RunSave.Line(sb, "totals", Kills + " " + BossKills + " " + Downs + " " + Revives + " " + RunSave.F(DamageDealt) + " " + RunSave.F(HealingDone));
             foreach (var kv in BossesBeaten) RunSave.Line(sb, "boss", kv.Key + " " + kv.Value);
+            foreach (var kv in BossGrades) RunSave.Line(sb, "grade", kv.Key + " " + kv.Value);
             foreach (var kv in RunsAs) RunSave.Line(sb, "played", kv.Value + " " + kv.Key);
             foreach (var kv in WinsAs) RunSave.Line(sb, "won", kv.Value + " " + kv.Key);
             foreach (var kv in ModWins) RunSave.Line(sb, "modwin", kv.Key + " " + kv.Value);
@@ -496,6 +507,7 @@ namespace Arena
                             p.DamageDealt = RunSave.Fl(f[4]); p.HealingDone = RunSave.Fl(f[5]);
                             break;
                         case "boss": p.BossesBeaten[OldNames.Enemy(f[0])] = RunSave.I(f[1]); break;
+                        case "grade": p.BossGrades[OldNames.Enemy(f[0])] = RunSave.I(f[1]); break;
                         case "played": p.RunsAs[val.Substring(val.IndexOf(' ') + 1)] = RunSave.I(f[0]); break;
                         case "won": p.WinsAs[val.Substring(val.IndexOf(' ') + 1)] = RunSave.I(f[0]); break;
                         case "modwin": p.ModWins[f[0]] = RunSave.I(f[1]); break;

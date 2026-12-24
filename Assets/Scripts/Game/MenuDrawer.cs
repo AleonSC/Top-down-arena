@@ -755,6 +755,7 @@ namespace Arena
                         CabCard(rr, n > 0 ? 0.045f : 0.02f);
                         Ui.Label(new Rect(rr.x + 58f, rr.y, rr.width - 120f, rr.height), BossName(b), 15, n > 0 ? CrtStyle.Text : CrtStyle.Muted, TextAnchor.MiddleLeft, true);
                         Ui.Label(new Rect(rr.xMax - 90f, rr.y, 76f, rr.height), n > 0 ? "× " + n : "—", 15, n > 0 ? CrtStyle.Good : CrtStyle.Muted, TextAnchor.MiddleRight, true);
+                        DrawGradeStamp(new Vector2(rr.xMax - 104f, rr.center.y), p.BestGrade(b), p.BestGrade(b) == BossGrade.Flawless ? 11 : 16, 99f, true);  // your best (SkillLook.cs)
                         spots.Add(new KeyValuePair<EnemyType, V2>(b, new V2(rr.x + 28f, rr.center.y)));
                     }
                     if (BeginUiGl())

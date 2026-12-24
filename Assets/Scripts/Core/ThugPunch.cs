@@ -90,6 +90,7 @@ namespace Arena
                 foreach (var p in Players.Values)
                     if (Hittable(p) && p.SwallowT <= 0f && InCone(e.Pos, e.Facing, PunchHalf, PunchReach, p.Pos, p.Def.HitR))
                         Damage(p, PunchDamage, "Thug");
+                DodgedCone(e.Pos, e.Facing, PunchHalf, PunchReach);  // PerfectDodge.cs
                 BroadcastFx(FxKind.Spark, e.Pos + V2.FromAngle(e.Facing) * (e.Radius + 22f), new Rgba(1f, 0.85f, 0.6f), 20f, 0.16f, Sfx.SwingHeavy);
                 return;
             }
@@ -141,6 +142,7 @@ namespace Arena
             V2 fwd = V2.FromAngle(e.Facing);
             foreach (var p in Players.Values)
             {
+                DodgedStrike(p, e.Pos, e.Radius + p.Def.BodyR + 12f);  // PerfectDodge.cs
                 if (!Hittable(p) || p.SwallowT > 0f || p.BashGraceT > 0f)
                     continue;
                 V2 to = p.Pos - e.Pos;

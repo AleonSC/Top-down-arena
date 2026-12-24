@@ -70,6 +70,7 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # COVER=<s into the scene> (Deployable Cover like the mockup: covers thrown at 0.5, 1.5 and 2.5 s; COVERWEAR=1 wears two; COVERBREAK=<s> breaks the first then; ShotCover.cs).
 # CLAYMORE=<s into the scene> (Claymore: claymores planted at 0.2, 0.5 and 0.8 s, arming 0.6 s; CLAYTRIP=<s> walks a grunt into the first one's cone then; CLAYCAP=1 mastered; ShotClaymore.cs).
 # DECOY=<s into the scene> (Decoy Dummy: dummies thrown at 0.3, 1.0 and 1.7 s, grunts shooting the nearest; DECOYWEAR=1 wears the second; DECOYPOP=<s> pops the first then; ShotDecoy.cs).
+# SKILL=dodge,<s>|counter,<s>|open, FLOW=<0-100>[,<seen>], GRADE=<grade> (the skill rewards: a perfect dodge, a counter hit, enemies left open, the Flow bar, a boss grade; ShotSkill.cs; ZOOM=2.2 mode hud).
 # GRAZE=<s into the scene> (Graze: shots skimming past you above and below from 0.3 s, the streaks and the ultimate's tile flash; ShotGraze.cs; ZOOM=2).
 # CAUTER=1 (Cauterize on four bleeding Brutes at four stages of its look; ZOOM=2.4; ShotCauterize.cs).
 # DART=<s into the scene> (Poison Dart played through the game like the mockup: dart at 0.5 s, deaths at 2.2 and 3.9 s; DARTCAP=1 mastered; ShotPoisonDart.cs).

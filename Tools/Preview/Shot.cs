@@ -27,6 +27,7 @@ static partial class Shot {
     SaveStore.Write(a); SaveStore.Write(b);
     var pr = new Profile { RunsStarted = 14, RunsWon = 1, RunsLost = 9, BestWave = 50, BestScore = 41200, BestEndlessWave = 0, PlayTime = 41000f, Kills = 6812, BossKills = 52, Downs = 37, Revives = 21, DamageDealt = 2.3e6f, HealingDone = 81000f };
     foreach (var t in new[] { EnemyType.Warden, EnemyType.Warden, EnemyType.HiveQueen, EnemyType.ReaperOfDusk, EnemyType.Singularity, EnemyType.Colossus, EnemyType.Duelist, EnemyType.Lich, EnemyType.StormHerald, EnemyType.Devourer, EnemyType.Eclipse }) pr.BossBeaten(t, 10);
+    pr.BossGraded(EnemyType.Warden, BossGrade.Flawless); pr.BossGraded(EnemyType.HiveQueen, BossGrade.S); pr.BossGraded(EnemyType.Colossus, BossGrade.A); pr.BossGraded(EnemyType.Lich, BossGrade.B); pr.BossGraded(EnemyType.Eclipse, BossGrade.C);
     pr.RunsAs[Profile.ClassKey(Role.Tank, Kit.Knight)] = 6; pr.RunsAs[Profile.ClassKey(Role.Dps, Kit.Elementalist)] = 3; pr.RunsAs[Profile.ClassKey(Role.Healer, Kit.Ninja)] = 1; pr.WinsAs[Profile.ClassKey(Role.Tank, Kit.Knight)] = 1; pr.RoomsPlayed["Defend"] = 5; pr.RoomsWon["Defend"] = 4; pr.RoomsPlayed["MiniBoss"] = 3; pr.RoomsWon["MiniBoss"] = 2; pr.RoomsPlayed["KillRush"] = 3; pr.RoomsWon["KillRush"] = 3; pr.RoomsPlayed["HoldZones"] = 4; pr.RoomsWon["HoldZones"] = 2; pr.RoomsPlayed["Mirror"] = 2; pr.RoomsWon["Mirror"] = 1;
     // Rank (Rank.cs): rank 8 with a few runs logged, as after the run in the "gameover" preview (RANKUP=1: just ranked up).
     pr.Xp = Rank.XpAt(Environment.GetEnvironmentVariable("RANK") != null ? int.Parse(Environment.GetEnvironmentVariable("RANK")) : 9) + 115; pr.Trail = Environment.GetEnvironmentVariable("TRAIL") ?? "trail-ember"; pr.Frame = Environment.GetEnvironmentVariable("FRAME") ?? ""; pr.NameFx = Environment.GetEnvironmentVariable("NAMEFX") ?? "";  // RANK=40 TRAIL=trail-prism FRAME=frame-storm NAMEFX=name-electric for the cosmetics window
@@ -1244,6 +1245,7 @@ static partial class Shot {
       int[] wcounts = { 9, 6, 3, 2, 1 };
       int wnk = Environment.GetEnvironmentVariable("WCKINDS") != null ? int.Parse(Environment.GetEnvironmentVariable("WCKINDS")) : wkinds.Length;  // WCKINDS=<n>: that many types killed (more than fit: the "+n more" line)
       for (int k = 0; k < wnk; k++) rep.Kinds.Add(new WaveKill { Type = k < wkinds.Length ? wkinds[k] : (EnemyType)(k * 7 + 3), Count = k < wcounts.Length ? wcounts[k] : 1 });
+      GradeScene(rep);  // GRADE=<grade> (ShotSkill.cs)
       wg.WaveReport = rep;
       // WCT=<seconds>: that long since the box appeared (its 0.35 s drop-in); settled by default (the preview's clock doesn't move).
       float wct = Environment.GetEnvironmentVariable("WCT") != null ? float.Parse(Environment.GetEnvironmentVariable("WCT"), System.Globalization.CultureInfo.InvariantCulture) : 1f;

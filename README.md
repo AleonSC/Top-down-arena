@@ -6,7 +6,7 @@ A co-op top-down bullet hell for **1 to 3 players** over the network, made in **
 enemies have 120% health and waves have 25% more of them, and bosses have 150% health. Bosses also have 1.2x to 5.5x
 their base health, set per boss so each fight lasts about 60-120 s (`BossHpMult` in Balance.cs; the Warden and Hive
 Queen 2.5x), and every boss has 10% more on top (`BossHpBonus`), and every enemy bullet hits 15% harder than its
-listed damage. **Enemy damage grows about 1.5% a wave** (3% every two Campaign waves; Normal: 1.3x at wave 22, 2.5x at wave 100), on everything that hurts
+listed damage. **Enemy damage grows about 1.75% a wave** (3.5% every two Campaign waves; Normal: 1.35x at wave 22, 2.7x at wave 100), on everything that hurts
 you. The host picks a [difficulty](#difficulty) in the lobby: Easy, Normal, Hard, Nightmare or Custom. Pick a role,
 then pick a mode: **Quick Play** (ten waves and a boss), the **Campaign** (100 waves, a boss after every 10th, then
 endless), a **Boss Hunt** or **Survival**.
@@ -460,6 +460,27 @@ out to the side (8° steps, alternating sides), at 60% damage. It stacks with th
 Rifle with Multishot and Barrage fires several side-by-side barrels in a fan. One Revolver click fires the round and
 its copies.
 
+### Perfect dodge
+
+Dodge **just as a hit lands** (in the first 0.12 s of the dodge) and it's a **perfect dodge**: the dodge comes straight back and your
+**ultimate** comes 2 s sooner. Shots, leaps, charges, swords and fists all count, whether they'd have hit you or the spot you
+just left. The dodge it gives back can't be a perfect one again. Your afterimage splits where the hit went through, with
+**PERFECT** over it on your screen. The move swaps (Phase Shift, Grapple) don't have one.
+
+### Counter hits
+
+Your **first hit on an enemy that's winding up** (the glow before a shot, a lunger's coil, a raised sword, fist or foot)
+**cancels the attack**, dazes the enemy and deals **20% of its max health** on top (10% for elites and heavy enemies). Any weapon or
+ability does it; minions and lasting damage (burning, bleeding) don't. It has to be a fresh hit: an enemy hit by a player in the last
+0.5 s can't be countered, nor can the same one again for 3 s. Bosses and mini-bosses can't be countered.
+
+### Flow
+
+The **Flow** bar over the enemies left (0 to 100, each player's own) fills as you play well: a kill +0.5, a graze +1, an elite or a
+counter hit +4, a perfect dodge or perfect parry +6, a boss +20. **A hit halves it** (burning and bleeding ticks don't) and going down
+empties it; it doesn't drain by itself. It multiplies the **score** of your kills, up to **x4**, and your average over the run
+adds **rank XP** (see [Rank](#rank)). It gives no power in the fight.
+
 ### Graze
 
 An enemy shot that **skims past you** without hitting (within 16 px of your hit circle) charges your **ultimate**: 0.3 s off
@@ -479,7 +500,8 @@ s; it refills when you lower it. Raise it just as a shot arrives for a **perfect
 raising it, blocked bullets go straight back as fast white needles (900 px/s) and cost nothing (it has to have been down
 for half a second, so you can't spam it). Every character gets the same flash in its own colour: the shield's whole arc
 flashes white, a ring and sparks burst where the shot met it, your own picture holds for 50 ms, and the world (enemies and
-every shot, not the players) slows to 30% for 0.3 s on every screen, at most once every 0.6 s so a burst slows it once. A thin blue bar curving around the shield shows how much it has left, shrinking toward your aim as
+every shot, not the players) slows to 30% for 0.3 s on every screen, at most once every 0.6 s so a burst slows it once. A perfect parry also leaves the attacker **Open** (a broken gold ring round it): it
+takes **1.5x damage from everyone for 2 s**; a boss can be opened once every 6 s, and it doesn't stack with an enemy's own open window. A thin blue bar curving around the shield shows how much it has left, shrinking toward your aim as
 it wears and blinking red when it's nearly gone; when it breaks it cracks and shatters, and while it's lowered a faint
 bar shows it refilling. Against the Warden up close it holds for about 3 seconds of fire, enough to close the gap.
 
@@ -1364,7 +1386,7 @@ Rarer cards show up a bit more often as you level. All the numbers live in
   Standing back up reverses it: flecks fly in, the model returns mint-tinted under a scan line with a shockwave, and a
   **REVIVED** band flashes mint. Visual effects off keeps the old grey disc and green arc; Reduced effects drops the split
   copies, flicker and glow but keeps the fades, flecks and ring.
-- After a hit you can't be hit again for 0.25 s (Normal). Small health orbs drop from 12% of kills (Normal), large
+- After a hit you can't be hit again for 0.4 s (Normal). Small health orbs drop from 12% of kills (Normal), large
   ones from 3%.
 - If everyone is downed, it's game over. Clearing a wave revives anyone downed and heals everyone a bit.
 - **The Campaign is 100 waves, with a boss fight after every 10th.** Each wave of the old 50-wave track is fought
@@ -1392,10 +1414,10 @@ Rarer cards show up a bit more often as you level. All the numbers live in
   for 0.8 s, so steady swings can't lock it down. Bulldoze also keeps you invulnerable 0.35 s past the end of the charge.
 - **Boss bodies:** touching a boss or mini-boss doesn't hurt, so melee can stand close; only a telegraphed charge or lunge hurts on contact (the Warden's baton charge, the Colossus's Charge, the Duelist's dashes, the Devourer's lunges, the Gatekeeper's charge: 25, plus the difficulty's 3% every two waves, at most once a second). A boss still shoves you about 100 px back
   out; it can't hurt you again for 1 s.
-- **Bullet budget:** enemy bullets on screen are capped at 40 + 3 every two waves, up to 85 from wave 29 (20% more per extra
+- **Bullet budget:** enemy bullets on screen are capped at 40 + 3 every two waves, up to 65 from wave 17 (20% more per extra
   player; times the difficulty's Bullet budget). When the screen is over the cap, regular enemies hold their fire and
   try again a moment later. Bosses always fire, and while a boss is up the other enemies get 60% of the cap (Normal).
-  Later waves get harder through tougher enemies, not more bullets.
+  Later waves get harder through tougher enemies and harder hits, not more bullets. Enemies also fire faster as waves go on, up to 1.5x at wave 21.
 - **Taking turns:** only so many regular shooters fire at once: 4, one more every 12 waves up to 8 (wave 48), a quarter
   more for each extra player (times the difficulty's **Shooters at once**). Each gets a 5 s turn, then rests 1.5 s
   while whoever has waited longest takes over; the rest keep moving and hold fire. Bosses don't take turns.
@@ -2242,7 +2264,7 @@ difficulty reaches each boss at about the same level (bosses pay in full).
 | Boss health (on top) | 0.8x | **1x** | 1.2x | 1.4x | 0.25-4x |
 | Solo enemy health | 70% | **85%** | 100% | 115% | 40-150% |
 | Enemy damage (bullets, touching, hazards) | 0.75x | **1x** | 1.25x | 1.5x | 0.25-4x |
-| Damage growth per two waves | +1.5% | **+3%** | +4% | +5% | 0-10% |
+| Damage growth per two waves | +2% | **+3.5%** | +4.5% | +5.5% | 0-10% |
 | Enemy count (regular waves) | 0.85x | **1x** | 1.15x | 1.3x | 0.5-2.5x |
 | Enemy fire rate | 0.9x | **1x** | 1.1x | 1.2x | 0.5-2x |
 | Enemy speed | 1.1x | **1.1x** | 1.21x | 1.32x | 0.5-2x |
@@ -2489,7 +2511,7 @@ motion is the game's own clock, so everyone sees it; the rest is on your own scr
 ## The HUD
 
 The HUD has three modes on **H** (see Controls): **Corner** (the default: health, level, teammates, your keys with their
-mastery, the wave and enemies left, and lives, gold, vectors, path and relic in the corners), **On the player** (a small
+mastery, the wave and enemies left, your Flow, and lives, gold, vectors, path and relic in the corners), **On the player** (a small
 tag beside you) and **Hidden**; the old full bottom console is retired. Boss health bars go wide across the top middle
 (a slim one stays when the HUD is hidden), and the "Hold TAB" hint is in the top-right corner for the first three waves (it fades out sooner once
 you've opened the Tab screen twice). A player's name tag rises clear of an Aeroaegis shell round them.
@@ -2505,6 +2527,9 @@ The full report is a **Wave n cleared** box: a dark blue CRT screen like the men
 its title gold after a boss. It shows the wave's **clear time** and **score**, a row per player with **kills, damage
 dealt and damage taken** for that wave, and **awards**: **Untouched** (took no damage), **Reviver** (stood a teammate up),
 and in a party **Most damage**, **Most kills** and **Most healing** (only for a single leader with something to show); a blue **Level up** tag marks anyone who levelled on the wave.
+After a boss each player's **grade** comes first in their row, and yours is stamped on the banner and the card: **Flawless** (no health
+lost in the fight), **S** (up to 25% of your max), **A** (75%), **B** (150%) or **C**; going down caps it at B, and healing doesn't undo a loss.
+Your best against each boss is kept in Profile > Records > Bosses.
 A **Squad** row adds them up. On the right, under the clear time and score: your **vectors** earned that wave (the clear's own
 included), the **chests** opened and your **elite** kills, then **Enemies down**: the squad's kills by enemy type, most first, each with
 its job's mark and a bar against the most killed ("+n more types" when they don't all fit). Under the player rows, where they leave
@@ -2551,12 +2576,12 @@ When a run ends a results screen in the level-up picker's style says **GAME OVER
 stopped you) or **VICTORY!** (gold), with the wave reached, time, score and total kills as tiles, then a card per
 player: their class icon big on a backdrop in their colour, their role, level and awards (a trophy for each row
 where they had the best number: **Most damage**, **Best healer**, **Sharpshooter**...), and beside it their
-damage dealt, kills (elite and boss), biggest hit, accuracy, healing done, allies revived, damage taken, times
-downed and abilities used, each with a bar against the party's best (gold where they lead), and the upgrades
+damage dealt, kills (elite and boss), biggest hit, accuracy, timing (perfect dodges, perfect parries and counter hits), healing done,
+allies revived, damage taken, times downed and abilities used, each with a bar against the party's best (gold where they lead), and the upgrades
 picked by rarity. Under the cards a **rank strip** shows what the run earned towards your account rank (see **Rank**
 below), and each card carries that player's rank badge. Click the strip, or the **Rank report** key next to Leave
 (it breathes gold on a rank up), for the full **rank report**: your badge, name and XP bar with the breakdown ticking in
-line by line (waves, bosses, revives, victory, then the modifier and difficulty multipliers and the total), the bar
+line by line (waves, bosses, revives, victory, Flow, grades, then the modifier and difficulty multipliers and the total), the bar
 filling and, on a rank up, RANK UP! with a flash; your party's ranks; and the reward you've just earned (with a preview
 of the trail, frame, background or title) or the next one to go for and how much XP it needs. **Stats** goes back. **Leave** sits bottom-left; the host can play
 again, go back to the lobby, or keep going after a victory.
@@ -2607,7 +2632,8 @@ Everyone in the run sees and hears your skin. Not ability **mastery**, which is 
 |---|---|---|---|
 | **Rubber Chicken** | Twin Blades | Knight expertise 3 | Both sabres become rubber chickens held by the feet. The necks flop behind every swing and stretch with its speed (the Double Jab becomes a peck), the beaks open and squeak while they cut, the eyes go to X on the hit, and feathers come off instead of the blade trail, with a puff where each cut ends. Every Twin Blades sound becomes a squeak: an "eek" on the cuts, "bwek bwek" on the jabs, a warbling squeal on the Pirouette, a wheeze and full scream on the Crescent Shear, a rubber thwap and honk on hits, a squeal on Twin Fang. Cosmetic only: the swings, timing and hits are the Twin Blades' own. |
 
-**XP for a run:** 20 per wave cleared, 150 per boss defeated, 40 per ally revived and 500 for a win, times
+**XP for a run:** 20 per wave cleared, 150 per boss defeated, 40 per ally revived, 500 for a win, up to half the wave XP again for your average
+Flow, and for each boss grade 10 (B), 25 (A), 50 (S) or 80 (Flawless), times
 (1 + each active modifier's bonus: **Harder +25%**, **Risky +15%**, **Easier +0%**, at most x3) and the difficulty's
 step (Easy x0.75, Normal x1, Hard x1.25, Nightmare x1.5, Custom x1). A hunt counts its waves and the boss, with no
 win bonus. Runs where dev tools (F1) or the bot were used earn nothing, like Records.
@@ -2805,7 +2831,7 @@ remembers the last one):
 - **Run so far:** the wave and where you are (path and wave of it, enemies left), time played, score, the next boss
   and the run's modifiers; your totals (damage, kills, healing, accuracy, biggest hit, level, times downed, allies
   revived); the **route** (each stretch of waves with its path, then the boss that ended it, down to the one coming
-  next); your fight (damage taken, elite and boss kills, shots that hit, abilities used); and each player's share of
+  next); your fight (damage taken, elite and boss kills, shots that hit, abilities used, timing); and each player's share of
   the party's damage.
 - **Your build:** your stats, weapon, abilities (charges, cooldowns, mastery, moving them between keys) and every
   upgrade you've picked, rarest first.

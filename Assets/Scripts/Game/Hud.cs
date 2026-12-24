@@ -86,6 +86,7 @@ namespace Arena
             DrawFreezeBanner();  // Blood Freeze's count and timer (BloodFreezeLook.cs)
             DrawChallengeHud(me);  // a challenge room's portal, title, objective and result (ChallengeLook.cs)
             DrawMiniBossBars(introHidHud ? 0f : 1f - hudT);  // (not while a boss's entrance card has the HUD off: they'd sit on the card's bars)  // the HUD hidden (H): a slim bar per boss stays at the top (HealthBars.cs)
+            DrawSkillWords();   // PERFECT / COUNTER over your own (SkillLook.cs)
             DrawWardenTags();   // "EXPOSED" / "STUNNED" over the Warden (WardenLook.cs)
             DrawHoldingCellHud(me);  // the net's fade, the Holding Cell panel, a teammate's padlock (HoldingCellLook.cs)
             DrawUnlockToasts(W / 2f, HudUnlockToastY);  // SavesUi.cs

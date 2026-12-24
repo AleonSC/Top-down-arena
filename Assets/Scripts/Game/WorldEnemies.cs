@@ -834,6 +834,8 @@ namespace Arena
                 }
             if (e.Dazed && !spawning)
                 DrawDazeStars(pos + new V2(0f, -r - 7f), r, t);
+            if (e.Open && !spawning)
+                DrawOpenMark(pos, r, t);  // left open by a perfect parry (SkillLook.cs)
             if (e.CatNap > 0 && !spawning)
                 DrawCatMarks(e, pos, r, t);  // a Sleepy Cat's paw, or its sleep (SleepyCatLook.cs)
             int rows = spawning ? 0 : DrawEffectBar(e, pos, r, bar);  // EffectBar.cs

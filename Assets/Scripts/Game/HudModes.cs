@@ -347,6 +347,13 @@ namespace Arena
 
             // What you carry: one slim row each above the wave, as the teammates sit above your health (only what this run has)
             float ry = wr.y - TNum("hud.carry.gap", 30f, 0f, 400f);  // (clear of the brackets)
+            if (myDrill == null)  // Flow and the score multiplier it gives you (SkillLook.cs)
+            {
+                var fr = HudRow(5, false, wr.x, ry - 5f, wr.width, 21f);
+                MiniRow(fr, fr.y, "FLOW", FlowWord(me), FlowColor(me), a, 0f);
+                FlowCells(me, new Rect(fr.x, fr.y + 17f, fr.width, 4f), 20, a);
+                ry -= 27f;
+            }
             if (game.ExpandingOn || me.Vectors > 0 || game.CurrentPath == PathId.Bazaar)  // the one currency (Docs/OneCurrency.md)
             {
                 Color vc = Color.Lerp(new Color(0.37f, 0.94f, 1f), Color.white, 0.6f * VectorChipFlash);  // (flashes as vectors come in: VectorGainLook.cs)
@@ -391,7 +398,7 @@ namespace Arena
         /// A slim right-column row: the label left, the value right in c, and (frac >= 0) a cell bar under it.
         // The UI Editor's keys for the rows stacked over the wave and your health: each moves by its own ".x" / ".y" (made once, so
         // a frame builds no strings).
-        static readonly string[] HudCarryKeys = { "hud.vectors", "hud.lives", "hud.relic", "hud.path", "hud.sector" };
+        static readonly string[] HudCarryKeys = { "hud.vectors", "hud.lives", "hud.relic", "hud.path", "hud.sector", "hud.flow" };
         static readonly string[] HudMateKeys = { "hud.mate1", "hud.mate2", "hud.mate3" };
         static readonly string[] HudCarryX = Array.ConvertAll(HudCarryKeys, k => k + ".x"), HudCarryY = Array.ConvertAll(HudCarryKeys, k => k + ".y");
         static readonly string[] HudMateX = Array.ConvertAll(HudMateKeys, k => k + ".x"), HudMateY = Array.ConvertAll(HudMateKeys, k => k + ".y");
@@ -436,7 +443,7 @@ namespace Arena
             Color tone = low ? red : ink;
 
             // Where the tag goes: one row per ability under the health, wide enough for the longest name.
-            const float off = 52f, rowH = 18f, nameSize = 14;
+            const float off = 52f, rowH = 18f, nameSize = 14, TagFlowH = 14f;
             int rows = 0;
             float nameW = 0f;
             for (int i = 0; i < Upgrades.SlotCount; i++)
@@ -446,7 +453,7 @@ namespace Arena
                     nameW = Mathf.Max(nameW, CrtUi.TitleWidth(MiniName(me, i), (int)nameSize));
                 }
             const float capW = 44f, valW = 40f;
-            float tw = Mathf.Max(176f, 16f + capW + 6f + nameW + 6f + valW), th = 38f + rows * rowH + 2f;
+            float tw = Mathf.Max(176f, 16f + capW + 6f + nameW + 6f + valW), th = 38f + TagFlowH + rows * rowH + 2f;
             float r = me.Def.BodyR * UiWorldScale;
             bool right = at.X - off - tw < 30f, below = at.Y - th - 30f < 70f;
             float tx = right ? at.X + off : at.X - off - tw, ty = below ? at.Y + 30f : at.Y - th - 30f;
@@ -480,7 +487,9 @@ namespace Arena
 
             // The rows: the key (lit green when ready), the ability's name, then its seconds left (RDY when ready); the ultimate in gold
             // with its charge.
-            float y = ty + 36f;
+            float y = ty + 36f + TagFlowH;
+            FlowCells(me, new Rect(cx, ty + 39f, cw - 34f, 4f), 12, a);  // Flow and its score multiplier (SkillLook.cs)
+            MiniText(new Rect(cx + cw - 40f, ty + 33f, 40f, 16f), FlowWord(me), 15, FlowColor(me), a, TextAnchor.MiddleRight);
             for (int i = 0; i < Upgrades.SlotCount; i++)
             {
                 if (!MiniSlot(me, i, out bool ready, out float f))

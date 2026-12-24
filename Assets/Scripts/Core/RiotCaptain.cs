@@ -223,6 +223,7 @@ namespace Arena
             {
                 if (p.Downed || p.SwallowT > 0f || p.BashGraceT > 0f)
                     continue;
+                DodgedStrike(p, e.Pos, e.Radius + p.Def.BodyR + 16f);  // PerfectDodge.cs
                 V2 to = p.Pos - e.Pos;
                 if (to.Length > e.Radius + p.Def.BodyR + 16f || to.Normalized().Dot(fwd) < 0.3f)
                     continue;

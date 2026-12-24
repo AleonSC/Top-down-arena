@@ -28,6 +28,7 @@ namespace Arena
             if (off.X * b.Vel.X + off.Y * b.Vel.Y < 0f)
                 return;  // still closing in: wait until it's going past
             b.Grazed = true;
+            AddFlow(p, FlowGraze);  // Flow.cs
             p.GrazeGap = GrazeGapTime;
             V2 at = b.Pos;  // where it went by
             LandGraze(p, at, b.Vel);
@@ -51,17 +52,10 @@ namespace Arena
             if (p == Me || IsHost)
             {
                 p.Grazes++;  // (the host keeps a copy for remote players too; their own game takes the time off itself)
-                ApplyGrazeCut(p);
+                CutUlt(p, GrazeUltCut);  // PerfectDodge.cs
             }
             if (p == Me)
                 Sounds.Add(Sfx.Graze);
-        }
-
-        static void ApplyGrazeCut(Player p)
-        {
-            var s = p.Slots[Upgrades.UltSlot];
-            if (s.Id != AbilityId.None && s.Charges < s.MaxCharges && s.Timer > 0f)
-                s.Timer = Math.Max(0f, s.Timer - GrazeUltCut);
         }
 
         /// Host, each step: the gap between grazes runs down.

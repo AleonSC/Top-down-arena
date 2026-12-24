@@ -265,7 +265,7 @@ namespace Arena
             }
         }
 
-        /// Your fight (five numbers), then each player's share of the party's damage.
+        /// Your fight (six numbers), then each player's share of the party's damage.
         void DrawFightCard(Rect card, RunStats s)
         {
             bool calm = FxCalm;
@@ -278,9 +278,10 @@ namespace Arena
                 { "Boss kills", s.BossKills.ToString("N0") },
                 { "Shots that hit", s.ShotsHit.ToString("N0") + " of " + s.ShotsFired.ToString("N0") },
                 { "Abilities used", s.AbilitiesUsed.ToString("N0") },
+                { "Timing", s.PerfectDodges + " dodges, " + s.PerfectParries + " parries, " + s.Counters + " counters" },
             };
             HoloRows(x, y + 38f, w, rows);
-            y += 38f + 5f * 26f + 12f;
+            y += 38f + rows.GetLength(0) * 26f + 12f;
 
             float total = 0f;
             foreach (var p in game.Players.Values)

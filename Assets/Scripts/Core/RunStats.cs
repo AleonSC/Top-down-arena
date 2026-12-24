@@ -104,6 +104,7 @@ namespace Arena
                 w.Write(s.ShotsFired);
                 w.Write(s.ShotsHit);
                 w.Write(s.AbilitiesUsed);
+                WriteSkill(w, s);  // Flow.cs
             }
             if (kind == Msg.RunStats)  // the final tallies bring the breakdowns too (RunBreakdown.cs)
                 foreach (var p in Players.Values)
@@ -135,6 +136,7 @@ namespace Arena
                 s.ShotsFired = r.ReadInt32();
                 s.ShotsHit = r.ReadInt32();
                 s.AbilitiesUsed = r.ReadInt32();
+                ReadSkill(r, s);  // Flow.cs
                 Player p;
                 if (Players.TryGetValue(id, out p))
                     p.Run = s;

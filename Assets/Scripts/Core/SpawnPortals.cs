@@ -380,7 +380,7 @@ namespace Arena
             BroadcastFx(FxKind.PortalSeal, e.Pos, SpawnPortals.IsFlank(e.Phase) ? new Rgba(1f, 0.25f, 0.3f) : SpawnPortals.IsSquad(e.Phase) ? SquadWarnColor : new Rgba(0.78f, 0.35f, 1f), e.Radius, SpawnPortals.SealFx, Sfx.None);
             if (n <= 0)
                 return;
-            Score += n * SpawnPortals.SealScore;
+            Score += (int)Math.Round(n * SpawnPortals.SealScore * FlowMult(PlayerOrNull(e.LastHitBy)));  // (Flow.cs)
             if (ExpandingOn)
                 DropGold(e.Pos, n * SpawnPortals.SealGold);
             BroadcastFx(FxKind.Ring, e.Pos, new Rgba(1f, 0.85f, 0.35f), e.Radius * 3f, 0.5f, Sfx.PickupBig);

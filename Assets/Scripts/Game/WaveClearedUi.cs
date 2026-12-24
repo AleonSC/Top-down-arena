@@ -619,6 +619,16 @@ namespace Arena
 
             // Awards: inverse-video tags (gold, or the ink for the healers' ones), left to right, as many as fit.
             float ax = x + WcColAwards;
+            if (line.Grade != BossGrade.None)  // the boss's grade first, in its own colour (SkillLook.cs)
+            {
+                string gt = Game.GradeName(line.Grade).ToUpperInvariant();
+                float gw = Mathf.Max(22f, WcTagWidth(gt, 15) + 10f);
+                var gr = new Rect(ax, cy - 10f, gw, 20f);
+                Ui.Fill(gr, GradeColor(line.Grade).WithAlpha(0.14f));
+                CrtKit.Frame(gr, 2f, GradeColor(line.Grade));
+                HudCrt(gr, gt, 15, GradeColor(line.Grade), TextAnchor.MiddleCenter);
+                ax += gw + 5f;
+            }
             var awards = AwardList(TShow("wc.show.awards") ? line.Awards : WaveAward.None);
             if (line.Levels > 0 && TShow("wc.show.levels"))
                 awards.Add(System.Tuple.Create(line.Levels == 1 ? "LEVEL UP" : "LEVEL +" + line.Levels, true));  // (blue, after the awards)

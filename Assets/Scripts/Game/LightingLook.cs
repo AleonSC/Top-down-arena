@@ -329,6 +329,12 @@ namespace Arena
                 case FxKind.PerfectParry:
                     AddLight(fx.Pos, 170f, 0.5f * k2, ParryLight);
                     break;
+                case FxKind.PerfectDodge:
+                    AddLight(fx.Pos, 130f, 0.35f * k2, DodgeIce);
+                    break;
+                case FxKind.CounterHit:
+                    AddLight(fx.Pos, 130f, 0.45f * k2, CounterHot);
+                    break;
             }
         }
 

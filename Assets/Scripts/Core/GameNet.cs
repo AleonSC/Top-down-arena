@@ -495,6 +495,8 @@ namespace Arena
                     Sounds.Add(sound);
                     if (kind == FxKind.PerfectParry && color.A > 0.75f)
                         StartWorldSlow();  // the host's world slowed: this one's shots slow with it (Parry.cs)
+                    if (kind == FxKind.PerfectDodge && (int)pos2.X == MyId && Me != null)
+                        RewardDodge(Me);  // PerfectDodge.cs
                     break;
                 }
                 case Msg.Upgrades:
@@ -882,6 +884,7 @@ namespace Arena
             s.Byte(ref p.Light);
             s.Float(ref p.MercyT);  // a Lightbringer's ward (Lightbringer.cs)
             SyncNeedles(s, p);  // AcupunctureNeedles.cs
+            SyncFlow(s, p);  // Flow.cs
             s.Vec(ref p.KunaiMark);
             s.Float(ref p.KunaiMarkT);
             SyncBloodWall(s, p);  // BloodWall.cs
@@ -1069,7 +1072,8 @@ namespace Arena
             {
                 e.Brittle = e.BrittleT > 0f;
                 e.Dazzled = e.DazzleT > 0f;
-                elem = (e.Brittle ? 1 : 0) | (e.Dazzled ? 2 : 0) | (e.DomainStored >= 1f ? 4 : 0);  // Brittle (Brittle.cs), Dazzled (Dazzled.cs), 4: hits stored in My Domain (MyDomain.cs)
+                e.Open = e.OpenT > 0f;
+                elem = (e.Brittle ? 1 : 0) | (e.Dazzled ? 2 : 0) | (e.DomainStored >= 1f ? 4 : 0) | (e.Open ? 8 : 0);  // 8: left open by a perfect parry (PerfectDodge.cs); Brittle (Brittle.cs), Dazzled (Dazzled.cs), 4: hits stored in My Domain (MyDomain.cs)
             }
             int domainStored = !s.Reading ? Math.Min(30000, (int)e.DomainStored) : 0;
             int catNap = !s.Reading ? e.CatNap : 0;  // a Sleepy Cat's mark, or its sleep's tenths left (SleepyCat.cs)
@@ -1190,6 +1194,7 @@ namespace Arena
                 e.FpBrands = (byte)fpBrands;
                 e.Brittle = (elem & 1) != 0;
                 e.Dazzled = (elem & 2) != 0;
+                e.Open = (elem & 8) != 0;
                 e.DomainStored = (elem & 4) != 0 ? domainStored : 0f;
                 e.CatNap = (byte)catNap;
                 e.SigilT = sigil > 0 ? (sigil - 1) / 60f + 0.0001f : 0f;

@@ -72,6 +72,7 @@ namespace Arena
         ClaymoreBlast,  // ClaymoreBlast: a Claymore going off (Pos = the mine, Pos2 = one px along its facing, Radius = the blast's reach; Core/Claymore.cs, Game/ClaymoreLook.cs)
         CloneMedicPuff,  // Shadow Clone Medics' smoke (ShadowCloneMedics.cs): Radius 0 a clone steps out, 1 it goes, 2 a shot it stopped
         ClotShatter,  // a Clot Crystal breaking (Pos its spot, Pos2 (its owner's id, 0), Radius its size; Core/ClotCrystals.cs, Game/ClotCrystalsLook.cs)
+        CounterHit,  // CounterHit: a hit on an enemy winding up, its attack cancelled (Pos = the enemy, Pos2 = the player, Radius = its size; Core/CounterHits.cs, Game/SkillLook.cs)
         CoverBreak,
         CoverFold,
         CoverHit,
@@ -196,6 +197,7 @@ namespace Arena
         PactRise,
         PactSnap,
         PaperCrane,  // PaperCrane: a Hundred Paper Cranes moment (Radius = Game.HpcFx*; Core/HundredPaperCranes.cs, Game/HundredPaperCranesLook.cs)
+        PerfectDodge,  // PerfectDodge: a hit just missed a dodge (Pos = the spot they left, Pos2 = (player id, aim)); that player's own game takes its reward off it (Core/PerfectDodge.cs, Game/SkillLook.cs)
         PerfectParry,
         PhalanxBreak,
         PhalanxJab,
@@ -521,6 +523,7 @@ namespace Arena
         ColossusSlam,
         ColossusStomp,
         ConsecrateCross,  // Knight ability (KnightAbilitySoundBank.cs)
+        CounterHit,  // A counter hit (CounterHits.cs; SkillSoundBank.cs): a hard crack and a rising ring. Sent; the Effects volume.
         CoverBreak,
         CoverDeploy,  // Deployable Cover (CoverSoundBank.cs): the throw and build, the cover bursting, folding away, a shot ringing off it. Played by each screen from the zone and FxKind.CoverBreak/CoverFold/CoverHit, never sent.
         CoverFold,
@@ -894,6 +897,7 @@ namespace Arena
         PauseClose,
         PauseSettle,
         PauseType,  // The pause menu's sounds (WindowAnim.cs; the typing was its old glitch opening's): your own screen only, never sent.
+        PerfectDodge,  // A perfect dodge (PerfectDodge.cs; SkillSoundBank.cs): a rushing swoop and a bright chime. Sent; the Effects volume.
         PerfectParry,  // A perfect parry (Parry.cs; ParrySoundBank.cs): a bright ping and the needle leaving. Sent; the Effects volume.
         PhalanxBoneBreak,
         PhalanxCrumble,

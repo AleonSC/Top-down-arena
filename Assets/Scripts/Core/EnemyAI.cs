@@ -95,6 +95,7 @@ namespace Arena
             squadQueue.Clear();
             stragglers = 0;
             bossRewarded = false;
+            ResetFight();  // BossGrades.cs
             plan = new WavePlan(n);
             if (StageBoss())
                 return;  // a boss wave: the boss and its escort, nothing else
@@ -292,8 +293,10 @@ namespace Arena
         /// Late bosses' extra health: +10% a wave after wave 20 (x1.5 at 25, x4 at 50).
         public static float LateBossBoost(int wave) => wave > LateBossWave ? 1f + LateBossScaling * (wave - LateBossWave) : 1f;
 
-        /// How much faster enemies fire on a wave: 5% a wave, up to twice as fast (wave 21 on).
-        public static float WaveFireRate(int wave) => Math.Min(2f, 1f + 0.05f * (wave - 1));
+        /// How much faster enemies fire on a wave: 5% a wave, up to half as fast again (wave 11 on; it was twice as fast by wave 21
+        /// before the Dec 2026 skill pass: Docs/SkillRewards.md).
+        public static float WaveFireRate(int wave) => Math.Min(FireRateTop, 1f + 0.05f * (wave - 1));
+        public const float FireRateTop = 1.5f;
 
         /// A spawn point that falls outside every room of the map (a squad's line or pincer laid out along the world's box, which has holes
         /// in it when the map isn't a rectangle) moves to the nearest room, inside its walls.
@@ -465,9 +468,9 @@ namespace Arena
 
         int enemyShots;  // enemy bullets in flight, counted each tick (and as they're fired)
 
-        // 40 + 3 a wave, up to 85 (wave 15 on), 20% more for each extra player. (It was 50 + 4 a wave up to 120, 30% more
-        // a player: a duo's screen sat at 130-160 bullets from wave 11 in recorded runs.)
-        const float BudgetBase = 40f, BudgetPerWave = 3f, BudgetMax = 85f, BudgetPerPlayer = 0.2f;
+        // 40 + 3 a wave, up to 65 (wave 9 on), 20% more for each extra player. (Up to 85 before the Dec 2026 skill pass: late waves
+        // get harder through what a shot costs you, not how many there are: Docs/SkillRewards.md.)
+        const float BudgetBase = 40f, BudgetPerWave = 3f, BudgetMax = 65f, BudgetPerPlayer = 0.2f;
 
         public int ShotBudget => (int)(Math.Min(BudgetMax, BudgetBase + BudgetPerWave * Wave) * (1f + BudgetPerPlayer * (Players.Count - 1)) * D(DiffKnob.BulletBudget));
 
@@ -547,6 +550,8 @@ namespace Arena
                 TickNeedlesIn(e, dt);  // AcupunctureNeedles.cs
                 TickVenom(e, dt);   // Poison Dart (PoisonDart.cs)
                 TickDaze(e, dt);    // Daze.cs
+                TickOpen(e, dt);    // PerfectDodge.cs
+                e.CounterGapT = Math.Max(0f, e.CounterGapT - dt);  // CounterHits.cs
                 TickCatNap(e, dt);  // a Sleepy Cat's sleep (SleepyCat.cs)
                 TickBrittle(e, dt);  // Brittle.cs: frozen and brittle at once shatters
                 TickDazzle(e, dt);   // Dazzled.cs
@@ -688,8 +693,11 @@ namespace Arena
                     continue;
                 if (ThugRushing(e))
                     continue;  // a Thug's charge hits by itself (ThugBash, ThugPunch.cs)  // bosses' and mini-bosses' bodies don't hurt heroes, so melee can stand close; only their telegraphed charges do (a boss still shoves you out: Game.cs)
+                bool strikes = brainContact >= 0f || e.Def.IsBoss || e.Def.Mini;  // a leap or a charge, not just a bump
                 foreach (var p in Players.Values)
                 {
+                    if (strikes && !p.Downed)
+                        DodgedStrike(p, e.Pos, e.Radius + p.Def.HitR);  // PerfectDodge.cs
                     if (!Hittable(p) || p.SwallowT > 0f || p.MeleeGraceT > 0f)
                         continue;
                     if ((p.ParryActive || p.BbBrace) && p.Pos.CloserThan(e.Pos, e.Radius + p.Def.BodyR + ParryReachOf(p)) && ParryContact(p, e, contact))

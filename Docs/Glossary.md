@@ -24,6 +24,17 @@ Status: agreed with the owner (Nov 19 2026). One word per thing, in code comment
 | **difficulty preset** | Normal, Hard, Nightmare... (never "difficulty level") | `DifficultyLevel` |
 | **mechanics tier** | which fights and enemies a run uses (Easy..Nightmare; the Mechanics knob); "tier" for short in difficulty code | `MechTier`, `Game.MechTier` |
 
+## Skill rewards
+
+| Term | Means | Code |
+|---|---|---|
+| **perfect dodge** | a dodge in whose first 0.12 s a hit would have landed; the dodge comes back (never "just dodge") | `Game.PerfectDodgeTime`, `FxKind.PerfectDodge` |
+| **perfect parry** | a parry raised just as a shot arrives; it leaves the attacker **Open** | `Game.PerfectParry`, `FxKind.PerfectParry` |
+| **Open** | 1.5x damage from everyone for 2 s after a perfect parry | `Enemy.Open`, `Game.OpenedMult` |
+| **counter hit** | a fresh hit that cancels an enemy's wind-up; "counter" for short | `Game.CounterHit`, `RunStats.Counters` |
+| **Flow** | the 0-100 bar that multiplies your score and adds rank XP (never "combo" or "style") | `Player.Flow` |
+| **boss grade** | Flawless, S, A, B or C for one boss fight; "grade" for short | `BossGrade` |
+
 ## Abilities
 
 Abilities are named by slot, not by key (keys are rebindable; the old defaults were Space, Q, E, Shift and F).

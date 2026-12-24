@@ -13,6 +13,7 @@ namespace Arena
         public int Id, Kills;
         public float Damage, Taken, Healing;
         public WaveAward Awards;
+        public BossGrade Grade;  // the grade for the boss that fell this wave (BossGrades.cs)
         public int Elites, Vectors, Levels;  // elite kills, vectors earned (the clear's own included), levels gained
         public readonly float[] Dealt = new float[4];  // damage dealt by DealtSrc (weapon, abilities, minions, other)
         public readonly List<KeyValuePair<string, float>> HurtBy = new List<KeyValuePair<string, float>>();  // what hurt them most, most first (HurtKept at most)
@@ -215,6 +216,7 @@ namespace Arena
                     Taken = Math.Max(0f, p.Run.DamageTaken - b.DamageTaken),
                     Healing = Math.Max(0f, p.Run.HealingDone - b.HealingDone),
                     Awards = p.Run.Revives > b.Revives ? WaveAward.Reviver : WaveAward.None,
+                    Grade = p.WaveGrade,
                     Elites = Math.Max(0, p.Run.EliteKills - b.EliteKills),
                     Levels = waveLevel.TryGetValue(p.Id, out int lv) ? Math.Max(0, p.Level - lv) : 0,
                 });
@@ -281,6 +283,7 @@ namespace Arena
                 w.Write(l.Damage);
                 w.Write(l.Taken);
                 w.Write((byte)l.Awards);
+                w.Write((byte)l.Grade);
                 w.Write((ushort)Math.Min(ushort.MaxValue, l.Elites));
                 w.Write((ushort)Math.Min(ushort.MaxValue, l.Vectors));
                 w.Write((byte)Math.Min(255, l.Levels));
@@ -336,7 +339,7 @@ namespace Arena
             int n = r.ReadByte();
             for (int i = 0; i < n; i++)
             {
-                var l = new WaveLine { Id = r.ReadInt32(), Kills = r.ReadInt32(), Damage = r.ReadSingle(), Taken = r.ReadSingle(), Awards = (WaveAward)r.ReadByte(),
+                var l = new WaveLine { Id = r.ReadInt32(), Kills = r.ReadInt32(), Damage = r.ReadSingle(), Taken = r.ReadSingle(), Awards = (WaveAward)r.ReadByte(), Grade = (BossGrade)r.ReadByte(),
                     Elites = r.ReadUInt16(), Vectors = r.ReadUInt16(), Levels = r.ReadByte() };
                 for (int j = 0; j < l.Dealt.Length; j++)
                     l.Dealt[j] = r.ReadSingle();

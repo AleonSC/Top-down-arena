@@ -126,6 +126,7 @@ namespace Arena
                 {
                     foreach (var p in Players.Values)
                     {
+                        DodgedStrike(p, e.Pos, e.Radius + ScytheReap + p.Def.HitR);  // PerfectDodge.cs
                         if (!Hittable(p) || p.SwallowT > 0f || p.Pos.FartherThan(e.Pos, e.Radius + ScytheReap + p.Def.HitR))
                             continue;
                         if ((p.ParryActive || p.BbBrace) && ParryStrike(p, e, ScytheDamage))

@@ -627,6 +627,7 @@ namespace Arena
                         for (int side = -1; side <= 1; side += 2)
                         {
                             float sa = R.Heading + side * MathX.Pi / 2f;
+                            DodgedCone(d.Pos, sa, SwingHalfArc, SwingReach);  // PerfectDodge.cs
                             foreach (var p in Players.Values)
                             {
                                 if (!Hittable(p) || p.Pos.FartherThan(d.Pos, SwingReach + p.Def.HitR))
@@ -724,6 +725,7 @@ namespace Arena
                     {
                         rp.Phase = 3;
                         rp.T = 0f;
+                        DodgedCone(e.Pos, rp.A, ReapHalfArc, ReapReach);  // PerfectDodge.cs
                         foreach (var p in Players.Values)
                         {
                             if (!Hittable(p) || p.Pos.FartherThan(e.Pos, ReapReach + p.Def.HitR))
