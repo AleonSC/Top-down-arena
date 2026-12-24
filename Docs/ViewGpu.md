@@ -52,6 +52,7 @@ Not models, so drawn by step 1 with the arena: the Mystery Door's plain blocks, 
 
 The arena's own looks (Docs/Views.md "Arena looks") are the only textured part: one sheet a frame (`_PvArt`), laid on corners marked by 4 more in `look.w`
 (`PvArtLook`; under that its level in the depth buffer), their place on it as a second stream. The shader has a version with it (`PV_ART`) that's only switched on when a frame has such corners.
+A place left of 0 is paint (the picture is how much of it there is, in the corner's colour); under 0 a cut-out: how much of it there is lies `_PvArtCut` further down the sheet.
 
 ## When it isn't used
 

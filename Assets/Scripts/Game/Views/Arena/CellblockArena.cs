@@ -37,9 +37,11 @@ namespace Arena
                 Beyond = new Color(0.10f, 0.11f, 0.125f);
             }
 
-            public override string Panel(float x, float y, float run, bool whole)
+            public override string Panel(ArRun r, float s, float w, bool whole)
             {
-                if (whole && run >= DoorRun)
+                var mid = r.At(s + w * 0.5f, 0f);
+                float x = mid.x, y = mid.y;
+                if (whole && r.Len >= DoorRun)
                 {
                     int nth = Mathf.FloorToInt(x / ArPanel) + Mathf.FloorToInt(y / ArPanel) * 2;  // (counts along a wall: no door beside its twin, a sign on every third panel at most)
                     float d = ArDice(x, y, 3);

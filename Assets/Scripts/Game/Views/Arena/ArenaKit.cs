@@ -6,7 +6,7 @@ namespace Arena
     /// A boss's own arena in the 3D view (Docs/Views.md, "Arena looks"): its walls, floor and crates from a kit of pictures made in Blender
     /// (Tools/Blender/ArenaKit, one sheet a theme), laid by rule along whatever walls the map has, so any room gets it. `ArThemeOf` says
     /// which boss has one; the others keep the plain walls. This file: picking the theme, its sheet, and putting its pieces in the frame;
-    /// ArenaLay.cs lays walls, tops and floor and lights them; CellblockArena.cs is the Warden's theme.
+    /// ArenaLay.cs lays walls, tops and floor and lights them; CellblockArena.cs is the Warden's theme, CombArena.cs the Hive Queen's.
     public partial class ArenaApp
     {
         /// A theme: its sheet's pieces by name, what goes where (the rest is its own code: Dress, Crate), and its light.
@@ -14,6 +14,9 @@ namespace Arena
         {
             public string Kit;            // Assets/Resources/Arena/<Kit>.bytes
             public string[] Slabs, Tops;  // floor slabs and wall tops, one picked for each place
+            public string Ground, Crust;  // or one picture each that carries on into itself: the floor's, GroundOver slabs a side; the tops', CrustOver panels
+            public int GroundOver = 1, CrustOver = 1;
+            public bool Joined;           // panels carry on into each other: what's left over at a run's start is the end of one
             public string Drain;          // now and then a slab like this
             public float DrainShare;
             public Color South, West, East, North, Up, Floor;  // the light with no lamp near, on each side of a wall (arena y down: South faces the unturned camera), a wall's top, the floor
@@ -21,8 +24,12 @@ namespace Arena
             public float LampReach, LampZ;
             public Color Edge;            // a wall top's worn edge
             public Color Beyond;          // the ground past the arena's edge
-            /// The piece for a stretch of wall (a whole panel wide, or what's left over at an end).
-            public abstract string Panel(float x, float y, float run, bool whole);
+            /// The piece for the stretch of wall `w` wide from `s` (a whole panel, or what's left over at an end; a pillar's side: a run of no length).
+            public abstract string Panel(ArRun r, float s, float w, bool whole);
+            /// What's on a panel, s0..s1 of its run (half of one, or less).
+            public virtual void DressPanel(ArenaApp a, ArPiece p, ArRun r, float s0, float s1) { }
+            /// A top's open edge from..to on the line y (alongX) or x, the drop on its `way` side: true if the theme lays its own (else it's worn pale).
+            public virtual bool DressEdge(ArenaApp a, ArPiece top, bool alongX, float line, float from, float to, float way) => false;
             /// What else stands along a stretch of wall (lamps), on top of the walls and on the floor.
             public abstract void DressRun(ArenaApp a, ArRun r);
             public abstract void DressTop(ArenaApp a, ArPiece top, float x0, float y0, float x1, float y1, bool alongX, float length);
@@ -31,18 +38,20 @@ namespace Arena
             public abstract void Crate(Prop p, out string top, out string side, out float h);
         }
 
-        static readonly ArTheme ArCellblock = new CellblockTheme();
+        static readonly ArTheme ArCellblock = new CellblockTheme(), ArComb = new CombTheme();
 
         /// The bosses with an arena of their own (the others: the plain walls, for now).
-        static ArTheme ArThemeOf(EnemyType boss) => boss == EnemyType.Warden ? ArCellblock : null;
+        static ArTheme ArThemeOf(EnemyType boss) => boss == EnemyType.Warden ? ArCellblock : boss == EnemyType.HiveQueen ? ArComb : null;
 
-        /// One picture of a sheet: its corners (v runs up), its middle colour, and whether it's paint (how much of it there is, in any colour).
-        struct ArPic { public float U0, V0, U1, V1; public Color Mid; public bool Paint; }
+        /// One picture of a sheet: its corners (v runs up), its middle colour, and whether it's paint (how much of it there is, in any colour)
+        /// or a cut-out (how much of it there is lies arCutDown under it).
+        struct ArPic { public float U0, V0, U1, V1; public Color Mid; public bool Paint, Cut; }
 
         ArTheme arNow;    // this frame's theme (null: the plain walls)
         ArTheme arHeld;   // the one whose sheet is loaded
         Texture2D arSheet;
         readonly Dictionary<string, ArPic> arPics = new Dictionary<string, ArPic>();
+        float arCutDown;
         ArTheme arBroken;  // (its sheet can't be read)
         float arShow;      // its lights coming up (0..1) as it takes over from the plain walls
         const float ArLightsUp = 0.7f;  // seconds
@@ -64,7 +73,7 @@ namespace Arena
                 ArLay();
         }
 
-        /// A theme's sheet: "KIT1", its pieces (Tools/Blender/ArenaKit/cellblock.py says how they're written), a JPEG.
+        /// A theme's sheet: "KIT1", its pieces (Tools/Blender/ArenaKit/bake.py says how they're written), a JPEG.
         bool ArLoad(ArTheme t)
         {
             if (arBroken == t)
@@ -77,6 +86,7 @@ namespace Arena
                 return false;
             }
             arPics.Clear();
+            arCutDown = 0f;
             using (var b = new System.IO.BinaryReader(new System.IO.MemoryStream(file.bytes)))
             {
                 b.ReadInt32();
@@ -85,8 +95,13 @@ namespace Arena
                 {
                     string name = System.Text.Encoding.ASCII.GetString(b.ReadBytes(b.ReadByte()));
                     float x = b.ReadInt16(), y = b.ReadInt16(), pw = b.ReadInt16(), ph = b.ReadInt16();
-                    arPics[name] = new ArPic { U0 = x / w, V0 = 1f - (y + ph) / h, U1 = (x + pw) / w, V1 = 1f - y / h,
-                        Mid = new Color(b.ReadByte() / 255f, b.ReadByte() / 255f, b.ReadByte() / 255f, 1f), Paint = b.ReadByte() != 0 };
+                    var pic = new ArPic { U0 = x / w, V0 = 1f - (y + ph) / h, U1 = (x + pw) / w, V1 = 1f - y / h,
+                        Mid = new Color(b.ReadByte() / 255f, b.ReadByte() / 255f, b.ReadByte() / 255f, 1f) };
+                    int kind = b.ReadByte();
+                    pic.Paint = kind == 1; pic.Cut = kind == 2;
+                    arPics[name] = pic;
+                    if (name == "cut")
+                        arCutDown = ph / h;
                 }
                 arSheet = new Texture2D(2, 2, TextureFormat.RGBA32, true, true);
                 arSheet.LoadImage(b.ReadBytes(b.ReadInt32()), true);
@@ -106,8 +121,9 @@ namespace Arena
         struct ArQuad
         {
             public Vector3 A, B, C, D;
-            public float U0, V0, U1, V1;  // U0 0: plain; negative: paint
+            public float U0, V0, U1, V1;  // U0 0: plain; negative: paint; V0 negative: a cut-out
             public bool Turn;             // the picture lies on its side
+            public bool Side;             // on a wall's face, but not flat on it: left out when it turns its back
             public Color Own, La, Lb, Lc, Ld;
             public Vector3 Out;           // which way it faces; zero: its colour is what it is, whatever the light
         }
@@ -118,9 +134,9 @@ namespace Arena
             var q = new ArQuad { A = a, B = b, C = c, D = d, Out = facing, Own = own };
             if (pic == null || !arPics.TryGetValue(pic, out var p))
                 return q;
-            float s = p.Paint ? -1f : 1f;
+            float s = p.Paint ? -1f : 1f, up = p.Cut ? -1f : 1f;
             q.U0 = s * Mathf.Lerp(p.U0, p.U1, u0); q.U1 = s * Mathf.Lerp(p.U0, p.U1, u1);
-            q.V0 = Mathf.Lerp(p.V0, p.V1, v0); q.V1 = Mathf.Lerp(p.V0, p.V1, v1);
+            q.V0 = up * Mathf.Lerp(p.V0, p.V1, v0); q.V1 = up * Mathf.Lerp(p.V0, p.V1, v1);
             if (!p.Paint && !pvGpu)
                 q.Own = new Color(own.r * p.Mid.r, own.g * p.Mid.g, own.b * p.Mid.b, own.a);  // (no pictures without the graphics card: its middle colour)
             return q;
@@ -140,8 +156,8 @@ namespace Arena
         void ArPut(in ArQuad q, Vector3 a, Vector3 b, Vector3 c, Vector3 d)
         {
             bool pic = q.U0 != 0f;
-            if (pic && q.U0 < 0f && !pvGpu)
-                return;  // (paint: only the shader knows its shape)
+            if (pic && (q.U0 < 0f || q.V0 < 0f) && !pvGpu)
+                return;  // (paint, a cut-out: only the shader knows its shape)
             float k = q.Out.x == 0f && q.Out.y == 0f && q.Out.z == 0f ? 1f : 0.2f + 0.8f * arShow;
             Color ca = ArDim(q.La, k), cb = ArDim(q.Lb, k), cc = ArDim(q.Lc, k), cd = ArDim(q.Ld, k);
             glCur = ca; PvVtx(a); glCur = cb; PvVtx(b); glCur = cc; PvVtx(c);
