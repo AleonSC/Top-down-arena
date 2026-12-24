@@ -85,8 +85,11 @@ def build(level):
     for k in (-1, 1):
         boolean(top, solid('c', lambda bm: hull(bm, [(0, k * 15.4, 36, (8.4, 5.6, 9.4)), (0, k * 22, 36, (9, 6, 10)), (0, k * 17, 31, (6.4, 4.4, 5))])))
     boolean(top, solid('c', lambda bm: hull(bm, [(0, 0, -12, 30)])))
-    body = whole.copy(); body.data = whole.data.copy(); bpy.context.collection.objects.link(body)
-    drop_hidden(body, [top], 0.6); drop_where(body, lambda p: np.dot(p * V(1, np.sign(p[1]), 1) - SH, AD) > 21.6 and abs(p[1]) > 16)  # (under the vest and the tape)
+    roll = [[(1 + 8.6 * math.cos(a) + 0.3 * math.sin(5 * a), 10.4 * math.sin(a), 20 + 0.5 * math.sin(3 * a), 1.9 + 0.3 * math.sin(7 * a)),
+             (1 + 8.6 * math.cos(b) + 0.3 * math.sin(5 * b), 10.4 * math.sin(b), 20 + 0.5 * math.sin(3 * b), 1.9 + 0.3 * math.sin(7 * b))] for a, b in ((math.tau * i / 20, math.tau * (i + 1) / 20) for i in range(20))]
+    roll += [[(10.4, 0, 19.8, (1.9, 2.4, 2))], [(10.6, 1, 19.4, 1.5), (11.6, 3.6, 14, 1.7), (11, 4.8, 9.6, 1.3)], [(10.6, -1, 19.4, 1.5), (11.8, -2.6, 14.6, 1.7), (11.4, -3.4, 11, 1.3)]]
+    waist = fused('Roll', roll, 0.34, 2); vest = twin(top); trim(top, waist, 1.1)
+    body = twin(whole); trim(body, vest); drop_where(body, lambda p: np.dot(p * V(1, np.sign(p[1]), 1) - SH, AD) > 21.6 and abs(p[1]) > 16)  # (under the vest and the tape)
     decimated(body, few(1050))
     sleeve = lambda p: p[1] < -16.5
     bands = [(4.6, 5.8), (6.7, 7.2), (8.1, 10), (11, 11.5), (15.4, 15.9), (16.8, 18.4), (19.2, 19.7)] if fine else [(4.6, 6), (8, 10), (16, 18)]
@@ -95,10 +98,10 @@ def build(level):
     paint(body, lambda c, f: 'Ink' if sleeve(c) and any(a < along(c) < b for a, b in bands) else 'Skin', names)
     shaded(body, lambda p: 1.0)
     out['Body'] = body
-    drop_hidden(top, [whole], 0.3); cloth = top.copy(); cloth.data = top.data.copy(); decimated(top, few(430)); paint(top, 'Top', names); out['Top'] = top
+    drop_hidden(top, [whole], 0.3); cloth = twin(top); decimated(top, few(430)); paint(top, 'Top', names); out['Top'] = top
 
-    skull = fused('Head', head_parts(), 0.24, 4); head = skull.copy(); head.data = skull.data.copy(); bpy.context.collection.objects.link(head)
-    drop_hidden(head, [whole], 0.5); decimated(head, few(560)); paint(head, 'Skin', names)
+    skull = fused('Head', head_parts(), 0.24, 4); head = twin(skull)
+    trim(trim(head, vest), whole); decimated(head, few(560)); paint(head, 'Skin', names)
     shaded(head, lambda p: 0.72 if p[2] < 42.6 and p[0] > 1.5 and p[2] > 38.6 else 0.86 if p[2] > 47 - 0.25 * p[0] else 1.0)   # stubble, a shaved scalp
     out['Head'] = head
 
@@ -131,15 +134,12 @@ def build(level):
     # the jumpsuit, rolled down and tied, and the boots
     legs = [[(0.6, 0, 18, (7.6, 9.2, 3.6)), (0, 0, 15, (6.8, 8.4, 2.6))]] + mirrored([
         [(0, 5, 16, 5), (0.7, 7.3, 10.6, 4.4)], [(0.7, 7.3, 10.6, 4.3), (-0.2, 7.8, 5.6, 3.7)], [(0.1, 7.7, 5.6, (4.9, 4.8, 1.3)), (0.1, 7.7, 4.6, (4.6, 4.5, 0.9))], [(1.4, 7.3, 9.6, (3.8, 3.9, 1.4))]])
-    suit = decimated(fused('Suit', legs, 0.36, 3), few(360)); paint(suit, 'Suit', names); out['Suit'] = suit
-    roll = [[(1 + 8.6 * math.cos(a) + 0.3 * math.sin(5 * a), 10.4 * math.sin(a), 20 + 0.5 * math.sin(3 * a), 1.9 + 0.3 * math.sin(7 * a)),
-             (1 + 8.6 * math.cos(b) + 0.3 * math.sin(5 * b), 10.4 * math.sin(b), 20 + 0.5 * math.sin(3 * b), 1.9 + 0.3 * math.sin(7 * b))] for a, b in ((math.tau * i / 20, math.tau * (i + 1) / 20) for i in range(20))]
-    roll += [[(10.4, 0, 19.8, (1.9, 2.4, 2))], [(10.6, 1, 19.4, 1.5), (11.6, 3.6, 14, 1.7), (11, 4.8, 9.6, 1.3)], [(10.6, -1, 19.4, 1.5), (11.8, -2.6, 14.6, 1.7), (11.4, -3.4, 11, 1.3)]]
-    roll = drop_hidden(fused('Roll', roll, 0.34, 2), [whole], 0.5); decimated(roll, few(360)); paint(roll, 'Suit', names); shaded(roll, lambda p: 1.12); out['Roll'] = roll
+    trousers = fused('Suit', legs, 0.36, 3); suit = decimated(trim(twin(trousers), waist, 1.1), few(340)); paint(suit, 'Suit', names); out['Suit'] = suit
+    roll = drop_hidden(waist, [whole], 0.5); decimated(roll, few(360)); paint(roll, 'Suit', names); shaded(roll, lambda p: 1.12); out['Roll'] = roll
     for k, tag in ((-1, 'R'), (1, 'L')):
         upper = fused('Boot' + tag, [[(0, k * 7.8, 5, (3.4, 3.3, 2)), (-0.4, k * 7.8, 2.6, (3.6, 3.2, 1.8))], [(-0.6, k * 7.8, 2.6, (3.4, 3.2, 1.8)), (6.4, k * 8.2, 2.2, (3, 3.5, 1.7))], [(6.6, k * 8.2, 2.3, (3, 3.4, 2))],
                                      [(0, k * 7.8, 5.6, (3.2, 3.1, 0.9))]], 0.28, 2)
-        decimated(upper, few(180)); paint(upper, 'Boot', names); out['Boot' + tag] = upper
+        trim(upper, trousers); decimated(upper, few(170)); paint(upper, 'Boot', names); out['Boot' + tag] = upper
         sole = solid('Sole' + tag, lambda bm: (hull(bm, [(-1.8, k * 7.8, 0.7, (2.9, 3.3, 0.7)), (0.6, k * 7.8, 0.7, (2.9, 3.2, 0.7))], 12), hull(bm, [(3.6, k * 8.1, 0.7, (2.9, 3.7, 0.6)), (7, k * 8.3, 0.7, (3.1, 3.7, 0.6))], 12)))
         decimated(sole, few(80))
         if mid: paint(sole, 'Sole', names); out['Sole' + tag] = sole
@@ -153,17 +153,17 @@ def build(level):
         boolean(dome, solid('c', lambda bm: hull(bm, [ball(V(0, k * 3, 40), 6.4), ball(V(0, k * 3, 46), 6.4)], 12)))
         decimated(dome, few(130)); paint(dome, 'Plate', names); out['Plate' + tag] = dome
         if not mid: continue
-        def trim(bm):
+        def ridges(bm):
             for s, r in ((-3.2, 7.7), (1.6, 8.7), (6.2, 7.6)):                                                  # three ridges over it
                 pts = [c + al * s + (o * math.cos(a) + V(math.sin(a), 0, 0)) * r for a in np.linspace(-1.15, 1.15, n(8))]
                 loft(bm, [[bm.verts.new(B(p + al * dx + unit(p - c - al * s) * dz)) for dx, dz in ((-0.7, -0.4), (-0.5, 0.75), (0.5, 0.75), (0.7, -0.4))] for p in pts])
-        tr = solid('Trim' + tag, trim); paint(tr, 'Trim', names); out['Trim' + tag] = tr
+        tr = solid('Trim' + tag, ridges); paint(tr, 'Trim', names); out['Trim' + tag] = tr
         if not fine: continue
         rv = solid('Rivets' + tag, lambda bm: [hull(bm, [ball(c + al * s + (o * math.cos(a) + V(math.sin(a), 0, 0)) * r, 0.8)], 5) for s, r in ((-0.8, 8.5), (3.9, 8.3)) for a in (-0.85, 0, 0.85)])
         paint(rv, 'Rivet', names); out['Rivets' + tag] = rv
     if mid: out['Number'] = number(cloth, names, 4 if fine else 2)
     if fine: out['Veins'] = veins(whole, names)
-    bpy.data.objects.remove(whole); bpy.data.objects.remove(cloth)
+    for o in (whole, cloth, vest, trousers): bpy.data.objects.remove(o)
     for o in out.values():
         for f in o.data.polygons: f.use_smooth = True
         o.data.set_sharp_from_angle(angle=math.radians(38))

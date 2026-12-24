@@ -54,13 +54,13 @@ namespace Arena
             FigureCol(m, "Ink", HeavyTattoo.Mix(skin, 0.12f));
             FigureCol(m, "Lip", skin.Mix(HeavyVein, 0.55f), 1f);
             FigureCol(m, "Top", col.Mix(MsBoot, 0.24f), 1f);
-            FigureCol(m, "Suit", HeavySuit);
+            FigureCol(m, "Suit", HeavySuit, 1.6f);
             FigureCol(m, "Boot", HeavyBoot);
             FigureCol(m, "Sole", MsBoot);
-            FigureCol(m, "Tape", HeavyTape);
-            FigureCol(m, "TapeP", HeavyTape.Mix(PunchTell, hot));
-            FigureCol(m, "Knuckle", blood, 1.8f);
-            FigureCol(m, "KnuckleP", blood.Mix(PunchTell, hot), 1.8f);
+            FigureCol(m, "Tape", HeavyTape, 0.8f);
+            FigureCol(m, "TapeP", HeavyTape.Mix(PunchTell, hot), 0.8f);
+            FigureCol(m, "Knuckle", blood, 2.8f);
+            FigureCol(m, "KnuckleP", blood.Mix(PunchTell, hot), 2.8f);
             FigureCol(m, "Steel", MsSteel, 0.5f);
             FigureCol(m, "Dark", MsBoot, 1.2f);
             FigureCol(m, "Eye", Rgba.White.Mix(new Rgba(1f, 0.3f, 0.12f), rage), 1f, false);
@@ -76,7 +76,7 @@ namespace Arena
             int n = ThugInmate(e), tens = ThugSegs[n / 10 % 10], ones = ThugSegs[n % 10];
             for (int i = 0; i < 14; i++)
                 if (((i < 7 ? tens >> i : ones >> (i - 7)) & 1) != 0)
-                    FigureCol(m, ThugBars[i], RioterNumber.Mix(MsBoot, 0.25f), 1.4f);
+                    FigureCol(m, ThugBars[i], RioterNumber.Mix(MsBoot, 0.25f), 3f);
             FigureDraw(m);
         }
 

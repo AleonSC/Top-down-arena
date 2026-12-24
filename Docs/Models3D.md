@@ -29,8 +29,8 @@ kept triangles (`FigureMesh.cs`), and `ThugModel.cs` picks the clip and colours 
 
 - **To change it:** open `Tools/Blender/Thug.blend`, edit, save, then `blender -b Tools/Blender/Thug.blend -P Tools/Blender/export.py`
   (or `pip install bpy numpy pillow` and `python Tools/Blender/export.py Tools/Blender/Thug.blend`). `thug.py` built the file: running it again overwrites edits.
-- **In the file:** one armature (two bones a vertex at most); collections `... LOD0/1/2` (close up, play size, far off: about 7,700, 3,200
-  and 970 triangles; the last two are switched off in the view); materials by name, coloured by the game (`N00`-`N16`: the bars of the
+- **In the file:** one armature (two bones a vertex at most); collections `... LOD0/1/2` (close up, play size, far off: about 7,750, 3,250
+  and 950 triangles; the last two are switched off in the view); materials by name, coloured by the game (`N00`-`N16`: the bars of the
   inmate number); a `Shade` colour with the soft shadows; clips on one timeline between markers (`Walk loop` ... `Walk end`).
 - **Sizes:** 1 game unit is 4 cm, so it stands about 2 m; it faces -Y.
 - **Another figure:** a .blend laid out the same way, `export.py`, and an `Ms...` method like `MsThug` in the enemy's `MsAdd` line.

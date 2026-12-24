@@ -149,6 +149,19 @@ def drop_hidden(ob, others, deep=0.5):
     return ob
 
 
+def twin(ob):
+    c = ob.copy(); c.data = ob.data.copy(); bpy.context.collection.objects.link(c); return c
+
+
+def trim(ob, over, lap=0.2):
+    """Cuts `ob` off along the line where the closed piece `over` covers it, `lap` under its edge: no poking through (the game has no depth buffer)."""
+    c = twin(over)
+    for v, n in [(v, v.normal.copy()) for v in c.data.vertices]: v.co -= n * lap * U
+    c.data.update(); modified(c, 'REMESH', mode='VOXEL', voxel_size=0.3 * U); t = tree(c); boolean(ob, c); bm = bmesh.new(); bm.from_mesh(ob.data)
+    walls = [f for f in bm.faces if t.find_nearest(f.calc_center_median())[3] < 0.02 * U or inside(t, f.calc_center_median())]
+    bmesh.ops.delete(bm, geom=walls, context='FACES'); bm.to_mesh(ob.data); bm.free(); return ob
+
+
 def drop_where(ob, pick):
     """Leaves out the faces whose every corner `pick`s (a place in the body frame)."""
     bm = bmesh.new(); bm.from_mesh(ob.data); bmesh.ops.delete(bm, geom=[f for f in bm.faces if all(pick(G(v.co)) for v in f.verts)], context='FACES')
@@ -208,7 +221,7 @@ def occlusion(obs, rays=40, far=13.0, floor=0.34):
     t = BVHTree.FromBMesh(bm); bm.free(); g = (1 + 5 ** 0.5) / 2
     dirs = [Vector((math.cos(math.tau * i / g) * math.sqrt(1 - z * z), math.sin(math.tau * i / g) * math.sqrt(1 - z * z), z)) for i in range(rays) for z in [1 - 2 * (i + 0.5) / rays]]
     for o in obs:
-        me = o.data; me.update(); at = me.color_attributes.get('Shade') or me.color_attributes.new('Shade', 'FLOAT_COLOR', 'POINT'); own = me.attributes.get('Paint')
+        me = o.data; me.update(); at = me.color_attributes.get('Shade') or me.color_attributes.new('Shade', 'FLOAT_COLOR', 'POINT'); own = me.attributes.get('Paint'); dark = []
         for v in me.vertices:
             n = v.normal; p = v.co + n * 0.35 * U; sky = hit = 0.0
             for d in dirs:
@@ -216,8 +229,11 @@ def occlusion(obs, rays=40, far=13.0, floor=0.34):
                 if k <= 0.05: continue
                 sky += k; h = t.ray_cast(p, d, far * U)
                 if h[0] is not None: hit += k * (1 - h[3] / (far * U)) ** 0.6
-            s = max(floor, 1 - hit / max(sky, 1e-6)) * (own.data[v.index].value if own else 1)
-            at.data[v.index].color = (s, s, s, 1)
+            dark.append(max(floor, 1 - hit / max(sky, 1e-6)))
+        near = [[] for _ in dark]
+        for e in me.edges: a, b = e.vertices; near[a].append(b); near[b].append(a)
+        for _ in range(3): dark = [max(s, 0.85 * float(np.median([dark[i] for i in q]))) if q else s for s, q in zip(dark, near)]  # no lone dark corner (one under a sleeve's edge, in a dent)
+        for v, s in zip(me.vertices, dark): s *= own.data[v.index].value if own else 1; at.data[v.index].color = (s, s, s, 1)
 
 
 def shaded(ob, rule):
