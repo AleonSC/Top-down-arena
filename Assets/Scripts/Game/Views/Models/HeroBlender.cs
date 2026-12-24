@@ -1,0 +1,234 @@
+using UnityEngine;
+
+namespace Arena
+{
+    /// The players made in Blender (Docs/BlenderModels.md, "The heroes"; Tools/Blender/heroes.py: a model a class, its three roles in it) in the
+    /// 3D view, in place of the figures built in code (SculptedPlayers.cs), with their hands in the same places. F1, World: Blender heroes switches
+    /// between the two. Every class has the same groups (hero_kit.py), so one pose does for all: BmHero.
+    public partial class ArenaApp
+    {
+        static bool heroBlenderRead, heroBlender;
+
+        internal static bool HeroBlender
+        {
+            get
+            {
+                if (!heroBlenderRead)
+                {
+                    heroBlenderRead = true;
+                    heroBlender = PlayerPrefs.GetInt("hero_blender", 1) != 0;
+                }
+                return heroBlender;
+            }
+            set
+            {
+                heroBlenderRead = true;
+                heroBlender = value;
+                PlayerPrefs.SetInt("hero_blender", value ? 1 : 0);
+                PlayerPrefs.Save();
+            }
+        }
+
+        static readonly string[] HeroNames = System.Array.ConvertAll(System.Enum.GetNames(typeof(Kit)), k => "Hero" + k);
+        static readonly float[] HeroWide = { 1.2f, 1f, 0.94f };  // a role's build (hero_kit.py's WD)
+
+        /// The class's model; null: none, or switched off (its figure built in code then).
+        static BmModel HeroOf(Kit kit) => HeroBlender ? BmModel.Get(HeroNames[(int)kit]) : null;
+
+        // Which way each hand's thumb points while this figure is drawn (along what it holds, away from its butt)
+        Vector3 heroRodR = Vector3.right, heroRodL = Vector3.right;
+
+        /// The whole figure posed, in model units (MsHero's); false: none made in Blender.
+        bool BmHero(Player p, int role, Vector3 rh, Vector3 lh, bool arms, bool pads, float t)
+        {
+            var m = HeroOf(p.Kit);
+            if (m == null)
+                return false;
+            bmM = m; bmLv = BmLevel;
+            bmTint = Rgba.White; bmHot = default(Rgba); bmRoot = BmBone.Root;
+            var g = HeroGroups[role];
+            Rgba RC = p.Def.Color;
+            float wd = HeroWide[role], thick = role == 0 ? 1.14f : 1f;
+            bool robed = m.Has(g.Skirt);
+
+            // how it stands: leaning into its run, turned a little by what its hands do
+            M3Walk(p.Id, out float swing, out float amt, out V2 mv);
+            float bob = Mathf.Abs(swing) * amt * 1.3f * (robed ? 0.6f : 1f), breath = 0.3f * Mathf.Sin(t * 2.2f + p.Id);
+            float twist = arms ? Mathf.Clamp((lh.x - rh.x) * 0.018f, -0.3f, 0.3f) : 0f, lean = 0.03f + 0.10f * mv.X * amt;
+            var hips = bmRoot.Turn(V3(0f, 0f, 17.5f), 0.04f * mv.X * amt, twist * 0.35f + 0.10f * swing * amt, -0.06f * mv.Y * amt, V3(0f, 0f, bob));
+            var chest = hips.Turn(V3(0f, 0f, 18.5f), lean, twist * 0.65f - 0.14f * swing * amt, 0f, V3(0f, 0f, breath));
+            var head = chest.Turn(V3(0f, 0f, 36f), -lean * 0.8f, -twist, 0.04f * mv.Y * amt);
+
+            // legs
+            for (int s = -1; s <= 1; s += 2)
+            {
+                float k = swing * s * 9f * amt, up = Mathf.Max(0f, Mathf.Cos(swing * 1.57f)) * (s * swing > 0f ? 3.2f : 0f) * amt, gap = (robed ? 4.2f : 5.2f) * wd;
+                Vector3 foot = V3(mv.X * k - 0.4f, s * gap * 1.12f + mv.Y * k, 3.7f + up);
+                if (robed)
+                    BmHang("shin", HeroSide(BmBone.Along(foot + V3(-0.4f, 0f, 7.4f), V3(0.05f, 0f, -1f), V3(-1f, 0f, 0f)), s));
+                else
+                {
+                    Vector3 hip = hips.At(V3(0f, s * gap * 0.86f, 16.8f)), knee = BmKnee(hip, foot, 7.3f, 7.3f, V3(1f, 0.16f * s, 0f));
+                    BmHang("thigh", HeroSide(BmBone.Along(hip, knee - hip, V3(-1f, 0f, 0f)), s), 0f, thick, (knee - hip).magnitude / 7.3f / thick);
+                    BmHang("shin", HeroSide(BmBone.Along(knee, foot - knee, V3(-1f, 0f, 0f)), s), 0.2f, thick, (foot - knee).magnitude / 7.3f / thick);
+                }
+                float tip = -0.5f * Mathf.Max(0f, -k * mv.X) / 9f + 0.12f * up;  // (its heel up behind it)
+                BmHang("foot", HeroSide(BmBone.Along(foot, V3(Mathf.Cos(tip), s * 0.10f, -Mathf.Sin(-tip)), Vector3.forward), s), 0.1f, thick);
+            }
+
+            // the body and what it wears
+            Vector3 trail = V3(-mv.X, -mv.Y, 0f) * (6f * amt) + V3(0f, swing * amt * 2f, 0f);
+            HeroBody("body", hips, lean, breath, wd);
+            HeroBody(g.Gear, hips, lean, breath);
+            if (HeroTrim(g.Trim, RC))
+            {
+                HeroBody(g.Trim, hips, lean, breath);
+                bmTint = Rgba.White;
+            }
+            if (robed)
+            {
+                BmCloth(g.Skirt, hips, V3(0f, 0f, 20f), trail * 0.8f + V3(-1.5f * amt, 0f, 0f), 0.5f + 0.7f * amt, t + p.Id, 1f, 0.8f);
+                if (HeroTrim(g.SkirtT, RC))
+                {
+                    BmCloth(g.SkirtT, hips, V3(0f, 0f, 20f), trail * 0.8f + V3(-1.5f * amt, 0f, 0f), 0.5f + 0.7f * amt, t + p.Id, 1f, 0.8f, 0f, 0.2f);
+                    bmTint = Rgba.White;
+                }
+            }
+            if (m.Has(g.Cape))
+            {
+                Vector3 fly = trail * 1.3f + V3(-1f, 0f, 3.5f * amt * Mathf.Max(0f, mv.X));
+                BmCloth(g.Cape, chest, V3(0f, 0f, 33f), fly, 0.6f + 1.2f * amt, t + p.Id, 1f, 0.8f, 0f, 1f);
+                if (HeroTrim(g.CapeT, RC))
+                {
+                    BmCloth(g.CapeT, chest, V3(0f, 0f, 33f), fly, 0.6f + 1.2f * amt, t + p.Id, 1f, 0.8f, 0f, 1.3f);
+                    bmTint = Rgba.White;
+                }
+            }
+
+            // the shoulders, the arms to its hands
+            for (int s = 1; s >= -1; s -= 2)
+            {
+                Vector3 sh = chest.At(V3(0f, s * 10.4f * wd, 31.5f)), h = s > 0 ? rh : lh;
+                float shrug = arms ? Mathf.Clamp((h.z - sh.z + 6f) / 14f, 0f, 1f) : 0f;
+                if (arms)
+                    BmHeroArm(s, sh, h, s > 0 ? heroRodR : heroRodL, thick);
+                if (!pads)
+                    continue;
+                var pad = HeroSide(chest.Turn(V3(0f, s * 6f * wd, 33f), 0f, 0f, -s * 0.4f * shrug, V3(0f, 0f, 1.4f * shrug)), s);
+                BmHang(g.Pad, pad, 0.6f);
+                if (HeroTrim(g.PadT, RC))
+                {
+                    BmHang(g.PadT, pad, 0.6f);
+                    bmTint = Rgba.White;
+                }
+            }
+
+            // the head, and what streams off it and the shoulders
+            BmHang(g.Head, head, 0.2f);
+            if (HeroTrim(g.HeadT, RC))
+            {
+                BmHang(g.HeadT, head, 0.2f);
+                bmTint = Rgba.White;
+            }
+            BmStream(g.Stream, head, trail * 0.8f, 1f + 0.8f * amt, t + p.Id);
+            if (HeroTrim(g.StreamT, RC))
+            {
+                BmStream(g.StreamT, head, trail * 0.8f, 1f + 0.8f * amt, t + p.Id);
+                bmTint = Rgba.White;
+            }
+            BmStream(g.Scarf, chest, trail * 1.4f, 1.6f + amt, t + p.Id);
+            if (HeroTrim(g.ScarfT, RC))
+            {
+                BmStream(g.ScarfT, chest, trail * 1.4f, 1.6f + amt, t + p.Id);
+                bmTint = Rgba.White;
+            }
+            MsHeroAura(p, p.Kit, role, bob + breath, t);
+            return true;
+        }
+
+        /// The names of a role's own groups.
+        sealed class HeroGroup
+        {
+            public readonly string Gear, Trim, Head, HeadT, Pad, PadT, Skirt, SkirtT, Cape, CapeT, Stream, StreamT, Scarf, ScarfT;
+            public HeroGroup(int r)
+            {
+                Gear = "gear" + r; Trim = "trim" + r; Head = "head" + r; HeadT = "headT" + r; Pad = "pad" + r; PadT = "padT" + r; Skirt = "skirt" + r; SkirtT = "skirtT" + r;
+                Cape = "cape" + r; CapeT = "capeT" + r; Stream = "stream" + r; StreamT = "streamT" + r; Scarf = "scarf" + r; ScarfT = "scarfT" + r;
+            }
+        }
+        static readonly HeroGroup[] HeroGroups = { new HeroGroup(0), new HeroGroup(1), new HeroGroup(2) };
+
+        /// What is modelled for its right (+y), on its left.
+        static BmBone HeroSide(BmBone b, int s) => s > 0 ? b : b.Mirror();
+
+        /// Whether the class has that trim (white in its file); what's drawn next is in the role's colour.
+        bool HeroTrim(string group, Rgba col)
+        {
+            if (!bmM.Has(group))
+                return false;
+            bmTint = col;
+            return true;
+        }
+
+        /// A part of the torso: on the hips, bent forward from the waist by its weight, `wide` times as wide as it was made.
+        void HeroBody(string group, BmBone hips, float lean, float breath, float wide = 1f)
+        {
+            if (!bmM.Has(group))
+                return;
+            bmO = hips.At(V3(0f, 0f, breath * 0.5f)); bmX = hips.X; bmY = hips.Y * wide; bmZ = hips.Z;
+            bmBend = lean; bmBendX = 0f; bmBendZ = 18.5f;
+            bmScale = 1f; bmWarp = null;
+            BmDraw(bmM.Part(group, bmLv), 1f, 0f);
+        }
+
+        /// An arm from its shoulder to a hand closed at `at` round something that runs along `rod`: `s` 1 its right, -1 its left.
+        void BmHeroArm(int s, Vector3 sh, Vector3 at, Vector3 rod, float thick)
+        {
+            Vector3 d = at - sh;
+            if (d.magnitude > 28f)
+                at = sh + d.normalized * 28f;
+            d = d.normalized;
+            Vector3 across = d - rod * Vector3.Dot(d, rod) + V3(0f, -s * 0.18f, -0.18f);  // (the way the fist points: the arm's, square to what it holds)
+            across = (across - rod * Vector3.Dot(across, rod)).normalized;
+            Vector3 wrist = at - (across * 0.75f + d * 0.25f).normalized * (3.3f * thick), bend = V3(-0.7f, s * 0.55f, -0.9f);
+            float far = Mathf.Max(0.1f, (wrist - sh).magnitude), stretch = Mathf.Max(1f, far / 23.9f), half = 12f * stretch;
+            Vector3 joint = BmKnee(sh, wrist, half, half, bend), up = (joint - sh).normalized, end = (wrist - joint).normalized;
+            BmPlace(sh, up, (bend - up * Vector3.Dot(bend, up)).normalized);
+            if (s < 0)
+                bmY = -bmY;
+            bmBend = Mathf.Acos(Mathf.Clamp(Vector3.Dot(up, end), -1f, 1f));
+            bmBendX = 12f; bmBendZ = 0f; bmScale = thick;
+            BmDraw(bmM.Part("arm", bmLv), stretch / thick, 0f);
+            BmHang("fist", HeroSide(BmBone.Along(at, across, rod), s), 0.4f, thick);
+        }
+
+        // A streamer hung on a bone: what BmStreamAt needs of it
+        BmBone bmsOn;
+        Vector3 bmsPull;
+        float bmsWave, bmsT;
+        System.Func<Vector3, float, Vector3> bmsWarp;
+
+        /// Ribbons, a plume, a scarf: fast at one end, waving the more the further along, trailing by `pull`. Nothing when there is none.
+        void BmStream(string group, BmBone on, Vector3 pull, float wave, float t, float bias = 0f)
+        {
+            if (!bmM.Has(group))
+                return;
+            bmsOn = on; bmsPull = pull; bmsWave = wave; bmsT = t;
+            if (bmsWarp == null)
+                bmsWarp = BmStreamAt;
+            BmPlace(Vector3.zero, Vector3.right, Vector3.forward);
+            bmWarp = bmsWarp;
+            BmDraw(bmM.Part(group, bmLv), 1f, bias);
+        }
+
+        Vector3 BmStreamAt(Vector3 p, float w)
+        {
+            float side = p.y > 0f ? 0f : 1.7f;
+            p.y += Mathf.Sin(bmsT * 6f - w * 4.5f + side) * bmsWave * 2f * w;
+            p.z += Mathf.Sin(bmsT * 5f - w * 4f + side * 2f) * bmsWave * w;
+            Vector3 v = bmsOn.At(p) + bmsPull * (w * w);
+            v.z = Mathf.Max(0.6f, v.z);
+            return v;
+        }
+    }
+}

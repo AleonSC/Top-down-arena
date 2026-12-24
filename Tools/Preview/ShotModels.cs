@@ -24,6 +24,7 @@ partial class Shot {
     }
     if (Environment.GetEnvironmentVariable("BOSSOLD") == "1") ArenaApp.BossBlender = false;  // BOSSOLD=1: the other bosses built in code, not the Blender ones (BossBlender.cs)
     if (Environment.GetEnvironmentVariable("WARDENOLD") == "1") ArenaApp.WardenBlender = false;  // WARDENOLD=1: the Warden built in code, not the Blender one (WardenBlender.cs)
+    if (Environment.GetEnvironmentVariable("HEROOLD") == "1") ArenaApp.HeroBlender = false;  // HEROOLD=1: the players and their weapons built in code (HeroBlender.cs)
     if (Environment.GetEnvironmentVariable("HIVEOLD") == "1") ArenaApp.HiveBlender = false;  // HIVEOLD=1: the same for the Hive faction (HiveBlender.cs)
     if (Environment.GetEnvironmentVariable("CULTOLD") == "1") ArenaApp.CultBlender = false;  // CULTOLD=1: the same for the Twin Reapers' cult (CultBlender.cs)
     if (Environment.GetEnvironmentVariable("INFALLOLD") == "1") ArenaApp.InfallBlender = false;  // INFALLOLD=1: the same for the Singularity's faction (InfallBlender.cs)
@@ -54,9 +55,9 @@ partial class Shot {
       var at = mid + new V2((i % cols - (cols - 1) / 2f) * gap, (i / cols - (rows - 1) / 2f) * gap);
       float face = MathX.Pi / 2f + num("MODELTURN", 0f);
       try {
-        if (parts[0] == "players") {  // (MODELSHEET=players[:Knight/Tank,Ninja/Dps/2]: a class, its role and weapon; MODELPOSE=walk)
+        if (parts[0] == "players") {  // (MODELSHEET=players[:Knight/Tank,Ninja/Dps/2,Ninja/Dps/Katana]: a class, its role and weapon, by number or name; MODELPOSE=walk)
           var kr = names[i].Split('/'); var role = (Role)Enum.Parse(typeof(Role), kr[1]); var kit = (Kit)Enum.Parse(typeof(Kit), kr[0]);
-          g.Players[700 + i] = new Player { Id = 700 + i, Name = "", Role = role, Def = Defs.Get(role), Kit = kit, Weapon = Defs.Weapon(role, kit, kr.Length > 2 ? int.Parse(kr[2]) : 0), Pos = at, Disp = at, Aim = face, Hp = 100f, MaxHp = 100f };
+          g.Players[700 + i] = new Player { Id = 700 + i, Name = "", Role = role, Def = Defs.Get(role), Kit = kit, Weapon = kr.Length > 2 && Enum.TryParse(kr[2], out WeaponId held) && !char.IsDigit(kr[2][0]) ? Defs.WeaponOf(held) : Defs.Weapon(role, kit, kr.Length > 2 ? int.Parse(kr[2]) : 0), Pos = at, Disp = at, Aim = face, Hp = 100f, MaxHp = 100f };
           if (Environment.GetEnvironmentVariable("MODELPOSE") == "walk") {
             var feel = Activator.CreateInstance(typeof(ArenaApp).GetNestedType("FeelState", System.Reflection.BindingFlags.NonPublic));
             Action<string, object> put = (n, v) => feel.GetType().GetField(n).SetValue(feel, v);
