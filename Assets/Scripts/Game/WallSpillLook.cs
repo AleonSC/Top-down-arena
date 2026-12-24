@@ -28,10 +28,10 @@ namespace Arena
             V2 lo = new V2(-1e9f, -1e9f), hi = new V2(1e9f, 1e9f);
             if (CamZoomed)  // a big room: only what's near the view
             {
-                V2 vh = ViewHalf();  // (the turned screen's reach, CameraRotate.cs)
+                V2 vh = ViewFloor(out V2 mid);  // (the floor on the screen, turned or tipped: Views/ViewMode.cs)
                 float vx = vh.X + SpillWide, vy = vh.Y + SpillWide;
-                lo = new V2(camFocus.X - vx, camFocus.Y - vy);
-                hi = new V2(camFocus.X + vx, camFocus.Y + vy);
+                lo = new V2(mid.X - vx, mid.Y - vy);
+                hi = new V2(mid.X + vx, mid.Y + vy);
             }
             bool reveal = MysteryRevealOn();
             var u = SolidUnion.For(d.Solids, false, ref wallUnion);

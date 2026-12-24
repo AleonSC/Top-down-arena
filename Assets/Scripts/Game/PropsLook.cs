@@ -10,13 +10,24 @@ namespace Arena
         static readonly Rgba PropIron = new Rgba(0.5f, 0.53f, 0.58f), PropGold = new Rgba(1f, 0.8f, 0.3f);
         static readonly Rgba BarrelRed = new Rgba(0.78f, 0.17f, 0.13f);
 
+        const float PropViewPad = 50f, PropViewTall = 90f;  // what a prop draws past its box (the drop-in's lift, the dust ring), and how high it reaches in the 3D view
+
+        /// Would any of a prop show? `half`: half the flat view on each axis (ViewHalf).
+        bool PropInView(Prop p, V2 half)
+        {
+            float hw = Game.HalfW(p), hh = Game.HalfH(p);
+            if (Pv3D)  // (the tipped camera sees further up the ground: its box against the screen itself)
+                return !PvOffScreen(p.Pos.X - hw - PropViewPad, p.Pos.Y - hh - PropViewPad, 0f, p.Pos.X + hw + PropViewPad, p.Pos.Y + hh + PropViewPad, PropViewTall, 0f);
+            return Mathf.Abs(p.Pos.X - camFocus.X) <= half.X + PropViewPad + hw && Mathf.Abs(p.Pos.Y - camFocus.Y) <= half.Y + PropViewPad + hh;
+        }
+
         void DrawProps(float t)
         {
             bool cull = CamZoomed;  // zoomed in or following you (Survival's big room holds hundreds of props): only draw what is in view
-            float cx = camFocus.X, cy = camFocus.Y, chx = ViewHalf().X + 50f, chy = ViewHalf().Y + 50f;  // (past the view by the drop-in's lift and dust ring)
+            V2 half = ViewHalf();
             foreach (var p in game.Props.Values)
             {
-                if (cull && (Mathf.Abs(p.Pos.X - cx) > chx + Game.HalfW(p) || Mathf.Abs(p.Pos.Y - cy) > chy + Game.HalfH(p)))
+                if (cull && !PropInView(p, half))
                     continue;
                 // Dropping in: it falls from a little above, then a puff of dust where it lands.
                 float drop = Mathf.Clamp01(p.Age / 0.3f), lift = (1f - drop * drop) * 40f;

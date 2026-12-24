@@ -368,9 +368,9 @@ namespace Arena
             {
                 // Following you round a big room (Rooms, Survival): only the lines in view, cut on the same grid and
                 // segment marks, so what shows is drawn exactly as before (a ripple bent every line of the whole room).
-                V2 vh = ViewHalf();  // (the turned screen's reach, CameraRotate.cs)
+                V2 vh = ViewFloor(out V2 mid);  // (the floor on the screen, turned or tipped: Views/ViewMode.cs)
                 float vx = vh.X + FloorViewPad, vy = vh.Y + FloorViewPad;
-                float x0 = camFocus.X - vx, x1 = camFocus.X + vx, y0 = camFocus.Y - vy, y1 = camFocus.Y + vy;
+                float x0 = mid.X - vx, x1 = mid.X + vx, y0 = mid.Y - vy, y1 = mid.Y + vy;
                 if (x0 > first.X)
                     first.X += Mathf.Floor((x0 - first.X) / FloorStep) * FloorStep;
                 if (y0 > first.Y)
@@ -435,9 +435,9 @@ namespace Arena
             float x0 = float.MinValue, y0 = float.MinValue, x1 = float.MaxValue, y1 = float.MaxValue;
             if (CamZoomed)
             {
-                V2 vh = ViewHalf();
-                x0 = camFocus.X - vh.X - FloorViewPad; x1 = camFocus.X + vh.X + FloorViewPad;
-                y0 = camFocus.Y - vh.Y - FloorViewPad; y1 = camFocus.Y + vh.Y + FloorViewPad;
+                V2 vh = ViewFloor(out V2 mid);
+                x0 = mid.X - vh.X - FloorViewPad; x1 = mid.X + vh.X + FloorViewPad;
+                y0 = mid.Y - vh.Y - FloorViewPad; y1 = mid.Y + vh.Y + FloorViewPad;
             }
             if (game.RoomsOn && !game.HasGridCore)  // the doorways: the grid's edge lines stop at the door posts instead of running across the opening (a Grid run's cells draw their floor on over the gutter, doorways too: owner Dec 2)
             {
