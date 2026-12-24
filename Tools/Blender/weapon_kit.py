@@ -142,6 +142,11 @@ def swirl(r, turns, m, w=0.5, a0=0.0, h=0.0, c=(0, 0, 0), n=14, tilt=0.0, r1=Non
     q = tube(p, [max(0.05, w * math.sin(pi * (0.04 + 0.92 * v))) for v in u], m, 5, up=(0, 0, 1)); return (q.turn('x', tilt) if tilt else q).move(*c)
 
 
+def solid_out(q):
+    """Its faces turned outward (a closed skin whose rings may have run the other way)."""
+    v = np.asarray(q.v, float); vol = sum(np.dot(v[f[0]], np.cross(v[f[j]], v[f[j + 1]])) for f in q.f for j in range(1, len(f) - 1)); q.f = [tuple(reversed(f)) for f in q.f] if vol < 0 else q.f; return q
+
+
 def bottle(x, y, z, r, l, glass, liquid, cap=BRASS, axis='x', fill=0.7):
     """A glass flask in a metal cage; `liquid` shows in it."""
     q = turned([(-l / 2, 0.05, cap), (-l / 2, r * 0.8), (-l / 2 + 0.6, r * 1.06), (-l / 2 + 1.0, r * 1.06), (-l / 2 + 1.0, r, liquid), (l / 2 - 1.0, r), (l / 2 - 1.0, r * 1.06, cap), (l / 2 - 0.6, r * 1.06), (l / 2, r * 0.8), (l / 2, 0.05)], 14)

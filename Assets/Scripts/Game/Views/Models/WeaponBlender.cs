@@ -113,6 +113,26 @@ namespace Arena
             wpItems.Add(new WpItem { Arm = s, At = new Vector3(d.X, d.Y, wpZ), X = new Vector3(rod.X, rod.Y, wpSlope), A = wpA, Px = 1f, Sx = 1f, Tint = Rgba.White });
         }
 
+        /// A chain of the pose from `a` to `b`, `sag` px down at its middle: links `link` long, every other one on its side.
+        void WpChain(V2 a, V2 b, float sag, float link = 6.4f, float px = 1f, string part = "ChainLink")
+        {
+            V2 to = b - a;
+            float len = to.Length;
+            if (len < 2f)
+                return;
+            int n = Mathf.Clamp(Mathf.RoundToInt(len / link), 1, 44);
+            float keepZ = wpZ, keepRoll = wpRoll, keepSlope = wpSlope;
+            for (int i = 0; i < n; i++)
+            {
+                float u = (i + 0.5f) / n;
+                wpZ = keepZ - sag * 4f * u * (1f - u);
+                wpSlope = -sag * 4f * (1f - 2f * u) / len;
+                wpRoll = i % 2 * 1.57f;
+                WpAdd(part, a + to * u, to / len, px, len / n / link);
+            }
+            wpZ = keepZ; wpRoll = keepRoll; wpSlope = keepSlope;
+        }
+
         void WpArms(V2 right, V2 left, V2 rod)
         {
             WpArm(1, right, rod);
@@ -245,7 +265,7 @@ namespace Arena
         int wpLoose, wpLooseFrame = -1;
 
         /// A weapon by itself at `at`, `z` px off the floor, pointing along `ang`: thrown, or lying there. False: draw it as before.
-        bool WpLoose(string part, V2 at, float ang, float z, float alpha = 1f, float px = 1f, float roll = 0f, float slope = 0f, string more = null)
+        bool WpLoose(string part, V2 at, float ang, float z, float alpha = 1f, float px = 1f, float roll = 0f, float slope = 0f, string more = null, float spin = 0f)
         {
             var g = WpReady && !rlOn ? WpFind(part, Kit.Knight) : null;
             if (g == null || alpha <= 0.02f)
@@ -260,7 +280,7 @@ namespace Arena
             WpBegin(at, ang, MsHeroU, new Rgba(0.9f, 0.93f, 1f), out var keep);
             mAlpha = alpha;
             var w = new WpItem { G = g, Px = px, Sx = 1f, Tint = wpTint, Hot = wpHot, Roll = roll };
-            Vector3 up = V3(0f, 0f, z / mU), x = V3(1f, 0f, slope).normalized;
+            Vector3 up = V3(0f, 0f, z / mU), x = V3(Mathf.Cos(spin), Mathf.Sin(spin), slope).normalized;
             WpDraw(w, up, x, px / mU);
             if (more != null && (w.G = WpFind(more, Kit.Knight)) != null)
                 WpDraw(w, up, x, px / mU);

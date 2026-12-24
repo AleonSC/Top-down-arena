@@ -222,6 +222,13 @@ namespace Arena
         void DrawFumaBlades(V2 c, float scale, float rot, float hot, float alpha)
         {
             float R = 24f * scale;
+            wpHot = new Rgba(0f, 0f, 0f, 0f);
+            wpTint = Rgba.White.Mix(Game.FumaHot, 0.35f * hot);
+            if (WpLoose("Fuma", c, 0f, 22f, alpha, scale, 0f, 0f, null, rot))
+            {
+                Arc(c, R * 0.82f, 2.5f, (hot > 0f ? Game.FumaHot : Game.FumaInk).WithAlpha(0.3f * alpha), 20);  // the blur ring
+                return;  // (the 3D view: Views/Models/WeaponBlender.cs)
+            }
             Rgba fill = FumaBlade.Mix(Game.FumaHot, 0.35f * hot).WithAlpha(alpha), edge = FumaEdge.WithAlpha(alpha);
             Arc(c, R * 0.82f, 2.5f, (hot > 0f ? Game.FumaHot : Game.FumaInk).WithAlpha(0.3f * alpha), 20);  // the blur ring
             for (int k = 0; k < 4; k++)

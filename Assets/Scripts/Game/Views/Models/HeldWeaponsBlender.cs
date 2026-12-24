@@ -21,8 +21,14 @@ namespace Arena
             WpHeldParts(p, t);
             wpOn = false;
             WpPlain();
-            return wpItems.Count > had;
+            bool none = wpNone;
+            wpNone = false;
+            return none || wpItems.Count > had;
         }
+
+        bool wpNone;
+        /// Its hands are empty just now (what they threw is out there).
+        void WpNothing() => wpNone = true;
 
         /// An Engineer's robot tool from Blender (EngineerBotLook.cs), its hands where PvEngineerFigure has them; false: as before.
         bool WpTool(int tool, float ry, float t, float fire)
@@ -181,6 +187,51 @@ namespace Arena
                         WpPut("IceShard", 12f + Mathf.Cos(a) * 11f, Mathf.Sin(a) * 11f, Mathf.Sin(t * 3f + i * 2f), a + 1.57f, 1f, 1f, t * 3f);
                     }
                     break;
+
+                // the Ninja
+                case WeaponId.FumaShuriken:
+                    if (p.FumaStance == 0 && !FumaReturning(p))  // (circling you or on its way back it's drawn in the world: FumaLook.cs)
+                        WpPut("Fuma", 12f, 0f, 1f, t * 2f, 0.5f);
+                    else
+                        WpNothing();
+                    break;
+                case WeaponId.AcupunctureNeedles:
+                    WpPut("BloodNeedle", -1f, 3f, 0.6f, 0.11f);
+                    for (int i = -1; i <= 1; i++) WpPut("AcuNeedle", 0f, 0f, 0.8f, i * 0.3f);
+                    break;
+                case WeaponId.SpiritFan: WpPut("SpiritFan", 0f, 0f, 1f, 0.06f * Mathf.Sin(t * 2f)); break;
+                case WeaponId.Ofuda:
+                    WpPut("Ofuda", 4f, 0f, 1f, Mathf.Sin(t * 3f) * 0.1f - mAng);
+                    WpPut("Ofuda", 14f, -10.5f + Mathf.Sin(t * 2f), 3f + Mathf.Sin(t * 1.6f), -mAng + 0.3f, 0.62f, 1f, 0.3f);
+                    WpPut("Ofuda", 18f, 11.5f + Mathf.Sin(t * 2.4f), 3f + Mathf.Sin(t * 1.9f + 1f), -mAng - 0.25f, 0.62f, 1f, -0.3f);
+                    break;
+                case WeaponId.Shuriken:
+                    if (GreatStarHeld(p))  // the Great Star stance: the huge star over your shoulder (GreatStarLook.cs)
+                        WpPut("GreatStar", 2f, -15f, 4f, t * 1.6f, 0.75f);
+                    else if (!Game.InGreatStar(p))
+                        WpPut("Shuriken", 6f, 0f, 1f, t * 4f, 0.65f);
+                    else
+                        WpNothing();
+                    break;
+                case WeaponId.DragonFangKunai:
+                {
+                    float k = KunaiInHand(p);  // gone as it's thrown, flicked back into the hand when the next is ready (DragonFangLook.cs)
+                    if (k <= 0f)
+                        WpNothing();
+                    else
+                        WpPut("Kunai", 0f, 0f, 0f, k < 1f ? -(1f - EaseOut3(k)) * 1.4f : 0f, k < 1f ? 0.5f + 0.5f * EaseOut3(k) : 1f);
+                    break;
+                }
+                case WeaponId.TwinTessen:
+                {
+                    float half = Mathf.Clamp(mHeldTube == 1 ? ttOpenR : ttOpenL, 0.12f, 1.25f) * 75f * Mathf.Deg2Rad;
+                    const int leaves = 9;
+                    for (int i = 0; i < leaves; i++)  // its leaves slide open over each other
+                        WpPut("TessenLeaf", 0f, 0f, 0.14f * i, Mathf.Lerp(-half, half, (i + 0.5f) / leaves), 1.05f);
+                    WpPut("TessenGuard", 0f, 0f, 0f, -half, 1.05f); WpPut("TessenGuard", 0f, 0f, 1f, half, 1.05f);
+                    break;
+                }
+
                 case WeaponId.Stonespear: WpPut("StoneChunk", 10f, 0f, 1f, 0.2f * Mathf.Sin(t * 0.9f), 0.95f); break;
             }
         }

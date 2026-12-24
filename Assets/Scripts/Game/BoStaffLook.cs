@@ -165,6 +165,14 @@ namespace Arena
             V2 h1 = c + dir * g1, h2 = c + dir * g2;
             bool straight = s1.DistanceTo(h1) + s2.DistanceTo(h2) <= s1.DistanceTo(h2) + s2.DistanceTo(h1);
             V2 a1 = s1, b1 = straight ? h1 : h2, a2 = s2, b2 = straight ? h2 : h1;
+            if (WpPose(o, alpha, "BoStaff"))  // (the 3D view: Views/Models/WeaponBlender.cs)
+            {
+                WpAdd("BoStaff", c, dir);
+                float right = (h1 - o).X * -fwd.Y + (h1 - o).Y * fwd.X, left = (h2 - o).X * -fwd.Y + (h2 - o).Y * fwd.X;
+                WpArms(right >= left ? h1 : h2, right >= left ? h2 : h1, dir);
+                WpDone();
+                return;
+            }
             Rgba armc = arm.A > 0f ? arm : new Rgba(0.36f, 0.49f, 0.26f), dark = new Rgba(0.05f, 0.08f, 0.03f, alpha), leather = new Rgba(0.72f, 0.55f, 0.34f, alpha), hide = new Rgba(0.05f, 0.08f, 0.03f, alpha);
             Line(a1, b1, 7.4f, dark);
             Line(a2, b2, 7.4f, dark);

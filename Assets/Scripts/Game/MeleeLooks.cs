@@ -1244,6 +1244,34 @@ namespace Arena
             // draws it then), glowing lilac while the next press throws it.
             float tip = reach * 0.97f;
             V2 blade = o + dir * tip;
+            if (WpPose(o, alpha, "KusariSickle"))  // (the 3D view: Views/Models/WeaponBlender.cs)
+            {
+                bool own = arm.A > 0f;
+                V2 grip = own ? o + dir * Mathf.Min(20f, tip - 14f) - side * 3f : o + dir * 12f, off = o + dir * 6f + side * 13f, sd = V2.FromAngle(ang + 0.1f);
+                if (own)
+                    WpArms(grip, off, dir);
+                if (!own || tip - 16f > (grip - o).Length + 6f)
+                    WpChain(grip + dir * 2f, blade - sd * 18f, 0f);  // paid out to the sickle
+                WpAdd("KusariSickle", blade, sd);
+                if (own && game.Players.TryGetValue(ownerOfModel, out Player who) && who.HookT <= 0f && !who.KusariWhirl)  // the weight hangs from the other hand
+                {
+                    float sway = Mathf.Sin(game.AnimT * 3.1f) * 0.35f;
+                    V2 wt = off + V2.FromAngle(ang + MathX.Pi * 0.72f + sway) * 6f;
+                    WpChain(grip - dir * 2f, off, 5f);
+                    float keep = wpZ;
+                    wpZ = keep - 6f; wpSlope = -2f;
+                    WpAdd("ChainLink", off + (wt - off) * 0.35f, (wt - off).Normalized()); wpRoll = 1.57f; wpZ = keep - 10f;
+                    WpAdd("ChainLink", off + (wt - off) * 0.8f, (wt - off).Normalized());
+                    wpRoll = 0f; wpZ = keep - 19f; wpSlope = 4f;
+                    wpHot = KusariLilac.WithAlpha(who.KusariStep == 1 ? 1f : 0.3f);
+                    WpAdd("KusariWeight", wt, (off - wt).Normalized(), 0.8f);
+                    wpZ = keep;
+                    if (who.KusariStep == 1)
+                        GlowDisc(wt, 22f, KusariLilac, 0.45f * alpha);
+                }
+                WpDone();
+                return;
+            }
             if (arm.A > 0f)
             {
                 V2 grip = o + dir * Mathf.Min(20f, tip - 14f) - side * 3f, off = o + dir * 6f + side * 13f;

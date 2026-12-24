@@ -24,6 +24,8 @@ namespace Arena
                 Circle(c, R * 1.45f, GreatInk(0.12f * glow * alpha), 20);
                 Circle(c, R * 1.1f, GreatInk(0.16f * glow * alpha), 20);
             }
+            if (WpLoose("GreatStar", c, 0f, 22f, alpha, R / 20f, 0f, 0f, null, rot))
+                return;  // (the 3D view: Views/Models/WeaponBlender.cs)
             for (int k = 0; k < 4; k++)
             {
                 float a = rot + k * MathX.Pi / 2f, mid = a + MathX.Pi / 4f;

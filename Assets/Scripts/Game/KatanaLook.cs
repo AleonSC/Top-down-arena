@@ -104,11 +104,20 @@ namespace Arena
         }
 
         /// Both arms from the shoulders to the grip, the lead hand ahead of the rear one.
+        V2 katanaFrom;  // whose arms were drawn last: where the player is
+
         void DrawKatanaArms(Player p, V2 hand, float ang)
         {
             V2 o = p.Disp, side = V2.FromAngle(p.Aim).Orthogonal();
             V2 dir = V2.FromAngle(ang);
             Rgba arm = ArmColor(p.Id);
+            katanaFrom = o;
+            if (WpPose(o, 1f, "Katana", p))
+            {
+                WpArms(hand, hand - dir * 7f, dir);
+                WpDone();
+                return;
+            }
             DrawMeleeArms(o, side, hand, hand - dir * 7f, arm, 1f);
             DrawMeleeGloves(hand, hand - dir * 7f, new Rgba(0.04f, 0.04f, 0.06f), new Rgba(0.16f, 0.17f, 0.22f));
         }
@@ -119,6 +128,17 @@ namespace Arena
         void DrawKatanaModel(V2 o, float ang, float len, Rgba col, bool lit, float bend)
         {
             V2.Axes(ang, out V2 dir, out V2 side);
+            if (WpPose(katanaFrom, 1f, "Katana"))  // (the 3D view: Views/Models/WeaponBlender.cs)
+            {
+                float blade = Mathf.Max(13f, len + 1f);
+                WpAdd("Katana", o, dir);
+                wpHot = lit ? col.Mix(Rgba.White, 0.3f).WithAlpha(1f) : default(Rgba);
+                WpAdd("KatanaBlade", o + dir * 12.5f, dir, 1f, blade / 100f);
+                WpDone();
+                if (lit)
+                    SoftLine(o + dir * 12.5f, o + dir * (12.5f + blade), 8f, col.WithAlpha(0.3f));
+                return;
+            }
             // Grip: 14 px, dark, with diamond ties.
             V2 g0 = o - dir * 6f, g1 = o + dir * 8f;
             Line(g0, g1, 5f, KatanaWrap);
