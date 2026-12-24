@@ -36,7 +36,9 @@ namespace Arena
             public bool Glow;        // a lamp's halo round Mid
         }
 
-        struct ArWire { public Vector3 A, B; public float Half; public string Pic; public Color Col; public float U0, U1; }
+        /// Along the wall, turned to the camera round its length; or standing (B right over A), turned round its middle. Facing: lit there as what
+        /// faces that way (zero: Col as it is).
+        struct ArWire { public Vector3 A, B, Facing; public float Half; public string Pic; public Color Col; public float U0, U1; }
 
         ArTheme arLaid;  // what's laid is this theme's
         readonly List<PvRect> arBoxes = new List<PvRect>();   // the walls and rooms it was laid for
@@ -203,8 +205,8 @@ namespace Arena
         /// A panel `w` wide from `s` along a run, in halves; darker in a corner where another wall stands out from this one.
         void ArLayPanel(ArRun r, float s, float w, bool whole)
         {
-            var mid = r.At(s + w * 0.5f, 0f);
-            string pic = arNow.Panel(mid.x, mid.y, r.Len, whole);
+            string pic = arNow.Panel(r, s, w, whole);
+            float skip = arNow.Joined && s < 0.5f ? ArPanel - w : 0f;
             for (float u = 0f; u < w - 0.5f; u += ArHalf)
             {
                 float u1 = Mathf.Min(w, u + ArHalf);
@@ -215,7 +217,7 @@ namespace Arena
                 for (int k = 0; k < 3; k++)  // (three high: a lamp's light has somewhere to fall off)
                 {
                     float z0 = k == 0 ? 0f : k == 1 ? 30f : 54f, z1 = k == 0 ? 30f : k == 1 ? 54f : PvWallH;
-                    piece.Quads.Add(ArOf(pic, r.At(s + u, z0), r.At(s + u1, z0), r.At(s + u1, z1), r.At(s + u, z1), face, Color.white, u / ArPanel, z0 / PvWallH, u1 / ArPanel, z1 / PvWallH));
+                    piece.Quads.Add(ArOf(pic, r.At(s + u, z0), r.At(s + u1, z0), r.At(s + u1, z1), r.At(s + u, z1), face, Color.white, (skip + u) / ArPanel, z0 / PvWallH, (skip + u1) / ArPanel, z1 / PvWallH));
                 }
                 const float dark = 26f;
                 Color shade = new Color(0f, 0f, 0f, 0.5f), none = new Color(0f, 0f, 0f, 0f);
@@ -232,6 +234,7 @@ namespace Arena
                     piece.Quads.Add(end == 0 ? new ArQuad { A = lo, B = lo1, C = hi1, D = hi, La = shade, Lb = none, Lc = none, Ld = shade }
                         : new ArQuad { A = lo1, B = lo, C = hi, D = hi1, La = none, Lb = shade, Lc = shade, Ld = none });
                 }
+                arNow.DressPanel(this, piece, r, s + u, s + u1);
                 arPieces.Add(piece);
                 u = u1 - ArHalf;
             }
@@ -274,14 +277,28 @@ namespace Arena
             if (thin && !alongX) { float t = (x1 - x0) / ArPanel * 0.5f; u0 = 0.5f - t; u1 = 0.5f + t; }
             var up = new Vector3(0f, 0f, 1f);
             var p = new ArPiece { Mid = new Vector3(mx, my, z), R = new V2(x1 - x0, y1 - y0).Length * 0.5f + (thin ? 14f : 0f), Top = true, X0 = x0, Y0 = y0, X1 = x1, Y1 = y1 };
-            p.Quads.Add(ArOf(ArOneOf(arNow.Tops, cx, cy, 11), new Vector3(x0, y1, z), new Vector3(x1, y1, z), new Vector3(x1, y0, z), new Vector3(x0, y0, z), up, Color.white, u0, 1f - v1, u1, 1f - v0));
+            if (arNow.Crust != null)
+            {
+                u0 = ArPart(x0 - ArLatX, x1 - x0, ArPanel * arNow.CrustOver, out u1);
+                v0 = ArPart(y0 - ArLatY, y1 - y0, ArPanel * arNow.CrustOver, out v1);
+            }
+            p.Quads.Add(ArOf(arNow.Crust ?? ArOneOf(arNow.Tops, cx, cy, 11), new Vector3(x0, y1, z), new Vector3(x1, y1, z), new Vector3(x1, y0, z), new Vector3(x0, y0, z), up, Color.white, u0, 1f - v1, u1, 1f - v0));
             const float E = 2.2f;
-            PvOpen(true, y0, x0, x1, -1f); foreach (var iv in pvOpen) ArEdge(p, iv.x, y0, iv.y, y0 + E, 0.7f);
-            PvOpen(true, y1, x0, x1, 1f); foreach (var iv in pvOpen) ArEdge(p, iv.x, y1 - E, iv.y, y1, 1f);
-            PvOpen(false, x0, y0, y1, -1f); foreach (var iv in pvOpen) ArEdge(p, x0, iv.x, x0 + E, iv.y, 0.9f);
-            PvOpen(false, x1, y0, y1, 1f); foreach (var iv in pvOpen) ArEdge(p, x1 - E, iv.x, x1, iv.y, 0.8f);
+            PvOpen(true, y0, x0, x1, -1f); foreach (var iv in pvOpen) if (!arNow.DressEdge(this, p, true, y0, iv.x, iv.y, -1f)) ArEdge(p, iv.x, y0, iv.y, y0 + E, 0.7f);
+            PvOpen(true, y1, x0, x1, 1f); foreach (var iv in pvOpen) if (!arNow.DressEdge(this, p, true, y1, iv.x, iv.y, 1f)) ArEdge(p, iv.x, y1 - E, iv.y, y1, 1f);
+            PvOpen(false, x0, y0, y1, -1f); foreach (var iv in pvOpen) if (!arNow.DressEdge(this, p, false, x0, iv.x, iv.y, -1f)) ArEdge(p, x0, iv.x, x0 + E, iv.y, 0.9f);
+            PvOpen(false, x1, y0, y1, 1f); foreach (var iv in pvOpen) if (!arNow.DressEdge(this, p, false, x1, iv.x, iv.y, 1f)) ArEdge(p, x1 - E, iv.x, x1, iv.y, 0.8f);
             arNow.DressTop(this, p, x0, y0, x1, y1, alongX, length);
             arPieces.Add(p);
+        }
+
+        /// Where in a picture that carries on into itself every `over` a stretch `long_` from `at` begins and ends (0..1).
+        static float ArPart(float at, float long_, float over, out float end)
+        {
+            float from = Mathf.Repeat(at / over + 0.0005f, 1f) - 0.0005f;
+            end = from + long_ / over;
+            if (end > 1f) { from -= end - 1f; end = 1f; }  // (a wall off the lattice: moved along a little)
+            return Mathf.Max(0f, from);
         }
 
         void ArEdge(ArPiece p, float x0, float y0, float x1, float y1, float k)
@@ -294,8 +311,8 @@ namespace Arena
         void ArLayRound(V2 c, float r)
         {
             int n = Mathf.Clamp(Mathf.CeilToInt(MathX.Tau * r / ArHalf), 10, 40);
-            float wide = Mathf.Min(1f, 2f * r * Mathf.Sin(MathX.Pi / n) / ArPanel), k = Mathf.Min(1f / ArPanel, 0.47f / r);
-            string pic = arNow.Panel(c.X, c.Y, 0f, false), top = ArOneOf(arNow.Tops, c.X, c.Y, 11);
+            float wide = Mathf.Min(1f, 2f * r * Mathf.Sin(MathX.Pi / n) / ArPanel), k = Mathf.Min(1f / (ArPanel * (arNow.Crust != null ? arNow.CrustOver : 1)), 0.47f / r);
+            string pic = arNow.Panel(new ArRun { P = c }, 0f, 0f, false), top = arNow.Crust ?? ArOneOf(arNow.Tops, c.X, c.Y, 11);
             var lid = new ArPiece { Mid = new Vector3(c.X, c.Y, PvWallH), R = r, Top = true, X0 = c.X - r, Y0 = c.Y - r, X1 = c.X + r, Y1 = c.Y + r };
             arPics.TryGetValue(top, out var tp);
             for (int i = 0; i < n; i++)
@@ -451,6 +468,14 @@ namespace Arena
                 q.La = ArTone(q, q.A); q.Lb = ArTone(q, q.B); q.Lc = ArTone(q, q.C); q.Ld = ArTone(q, q.D);
                 p.Quads[i] = q;
             }
+            for (int i = 0; p.Wires != null && i < p.Wires.Length; i++)
+            {
+                ref var w = ref p.Wires[i];
+                if (w.Facing.x == 0f && w.Facing.y == 0f && w.Facing.z == 0f)
+                    continue;
+                var l = ArLight((w.A + w.B) * 0.5f, w.Facing);
+                w.Col = new Color(Mathf.Min(1f, w.Col.r * l.r * 0.5f), Mathf.Min(1f, w.Col.g * l.g * 0.5f), Mathf.Min(1f, w.Col.b * l.b * 0.5f), w.Col.a);  // (a picture: ArTone)
+            }
         }
 
         /// A quad's colour at a corner, as the shader takes it: a picture is times two, so a lamp can light it past what it was made with.
@@ -515,19 +540,25 @@ namespace Arena
                     return null;
             float kx = ax > x + 0.5f ? ax : bx < x + sx - 0.5f ? bx : x, ky = ay > y + 0.5f ? ay : by < y + sy - 0.5f ? by : y;  // (cut at a cell's edge: the next cell's half of it is the same slab)
             float dice = ArDice(x, y, 0), mx = x + sx * 0.5f, my = y + sy * 0.5f;
-            string pic = dice < arNow.DrainShare && bx - ax > sx - 1f && by - ay > sy - 1f && ArFree(ax, ay, bx, by) ? arNow.Drain : ArOneOf(arNow.Slabs, kx, ky, 1);
+            bool own = arNow.Ground != null;  // (one picture that carries on: each quarter has its place in it)
+            string pic = own ? arNow.Ground : dice < arNow.DrainShare && bx - ax > sx - 1f && by - ay > sy - 1f && ArFree(ax, ay, bx, by) ? arNow.Drain : ArOneOf(arNow.Slabs, kx, ky, 1);
+            float across = own ? arNow.GroundOver : 1f, gx = own ? ArQuarter(x, sx) : 0f, gy = own ? ArQuarter(y, sy) : 0f;
             var p = new ArPiece();
             var up = new Vector3(0f, 0f, 1f);
             for (int j = 0; j < 2; j++)
                 for (int i = 0; i < 2; i++)
                 {
                     float qx0 = Mathf.Max(ax, i == 0 ? x : mx), qx1 = Mathf.Min(bx, i == 0 ? mx : x + sx), qy0 = Mathf.Max(ay, j == 0 ? y : my), qy1 = Mathf.Min(by, j == 0 ? my : y + sy);
+                    float ox = own ? Mathf.Repeat(gx + i, across * 2f) * 0.5f - i * 0.5f : 0f, oy = own ? Mathf.Repeat(gy + j, across * 2f) * 0.5f - j * 0.5f : 0f;
                     if (qx1 - qx0 > 0.1f && qy1 - qy0 > 0.1f)
                         p.Quads.Add(ArOf(pic, new Vector3(qx0, qy1, 0f), new Vector3(qx1, qy1, 0f), new Vector3(qx1, qy0, 0f), new Vector3(qx0, qy0, 0f), up, Color.white,
-                            (qx0 - x) / sx, 1f - (qy1 - y) / sy, (qx1 - x) / sx, 1f - (qy0 - y) / sy));
+                            ((qx0 - x) / sx + ox) / across, 1f - ((qy1 - y) / sy + oy) / across, ((qx1 - x) / sx + ox) / across, 1f - ((qy0 - y) / sy + oy) / across));
                 }
             return p;
         }
+
+        /// Which half slab of the world a slab at v (s across) begins on; the same for two rooms' halves of one, and in step where the grid jumps half a slab.
+        static float ArQuarter(float v, float s) => Mathf.Floor(v / (s * 0.5f) + 0.07f);
 
         void ArFloorPaint()
         {
@@ -569,7 +600,7 @@ namespace Arena
 
         void ArWalls()
         {
-            Vector3 upX = ArFacing(new Vector3(1f, 0f, 0f)), upY = ArFacing(new Vector3(0f, 1f, 0f));
+            Vector3 upX = ArFacing(new Vector3(1f, 0f, 0f)), upY = ArFacing(new Vector3(0f, 1f, 0f)), right = new Vector3(pvRight.x, pvRight.y, 0f);
             foreach (var p in arPieces)
             {
                 if ((p.Out.X != 0f || p.Out.Y != 0f) && (pvCam.x - p.Mid.x) * p.Out.X + (pvCam.y - p.Mid.y) * p.Out.Y <= 0f)
@@ -587,7 +618,7 @@ namespace Arena
                     PvWallLight(p.P, p.Q, p.Out);
                 if (p.Wires != null)
                     foreach (var w in p.Wires)
-                        ArPutWire(w, Mathf.Abs(w.B.x - w.A.x) > Mathf.Abs(w.B.y - w.A.y) ? upX : upY);
+                        ArPutWire(w, w.A.x == w.B.x && w.A.y == w.B.y ? right : Mathf.Abs(w.B.x - w.A.x) > Mathf.Abs(w.B.y - w.A.y) ? upX : upY);
                 if (p.Glow)
                     ArHalo(c);
             }
@@ -598,7 +629,7 @@ namespace Arena
         {
             foreach (var q in p.Quads)
             {
-                if (!p.Solid && !p.Top)
+                if (!p.Solid && !p.Top && !q.Side)
                 {
                     ArPut(q);
                     continue;
@@ -616,10 +647,11 @@ namespace Arena
             return u.z < 0f ? u * -1f : u;
         }
 
-        void ArPutWire(in ArWire w, Vector3 up)
+        void ArPutWire(in ArWire w, Vector3 across)
         {
-            var o = up * w.Half;
-            var q = ArOf(w.Pic, w.A - o, w.B - o, w.B + o, w.A + o, new Vector3(0f, 0f, 1f), w.Col, w.U0, 0f, w.U1, 1f);
+            var o = across * w.Half;
+            bool stands = w.A.x == w.B.x && w.A.y == w.B.y;
+            var q = ArOf(w.Pic, w.A - o, stands ? w.A + o : w.B - o, w.B + o, stands ? w.B - o : w.A + o, new Vector3(0f, 0f, 1f), w.Col, w.U0, 0f, w.U1, 1f);
             q.La = q.Lb = q.Lc = q.Ld = w.Col;
             ArPut(q);
         }
