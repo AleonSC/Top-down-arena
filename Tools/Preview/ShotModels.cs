@@ -69,10 +69,13 @@ partial class Shot {
           var u = System.Array.FindIndex(Upgrades.All, q => (int)q.Rarity == i % 4);
           g.Loots[800 + i] = new Loot { Id = 800 + i, Owner = me.Id, Kind = (LootKind)Enum.Parse(typeof(LootKind), names[i]), Upgrade = Mathf.Max(0, u), Pos = at, Age = 3f + i * 0.37f };
         } else if (parts[0] == "enemies") {
-          var e = (Enemy)sp.Invoke(g, new object[] { Enum.Parse(typeof(EnemyType), names[i].Split('~')[0]), at, 0f, 0, false });
+          string type = names[i].Split('~')[0];  // (HiveDrone: a Shard with the Hive Queen in the room, far off)
+          if (type == "HiveDrone" && g.TheQueen() == null) { var hq = (Enemy)sp.Invoke(g, new object[] { EnemyType.HiveQueen, at, 0f, 0, false }); hq.SpawnT = 0f; hq.Spawning = false; hq.Pos = hq.Disp = new V2(-3000f, -3000f); }
+          var e = (Enemy)sp.Invoke(g, new object[] { type == "HiveDrone" ? EnemyType.Shard : Enum.Parse(typeof(EnemyType), type), at, 0f, 0, false });
           e.SpawnT = 0f; e.Spawning = false; e.Disp = e.Pos = at; e.Facing = face;
           foreach (var pose in (names[i].Contains("~") ? names[i].Substring(names[i].IndexOf('~') + 1).Replace('~', ',') : Environment.GetEnvironmentVariable("MODELPOSE") ?? "").Split(',')) {
             if (pose == "wind") e.Winding = true;
+            else if (pose == "guard") g.TheQueen().Phase = 1;  // (HiveDrone~guard: the swarm shielding her)
             else if (pose.StartsWith("wind")) {  // (so far through its wind-up: a shooter's, or a lunger's by its phase)
               float far = float.Parse(pose.Substring(4), ic); var lunge = new object[] { e, 0f, 0f, false }; e.Winding = true;
               bool lunger = (bool)typeof(ArenaApp).GetMethod("LungeInfo", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).Invoke(null, lunge);
@@ -115,8 +118,8 @@ partial class Shot {
           else if (n.EndsWith("Turret")) { ((System.Collections.Generic.List<RoomTrap>)typeof(Game).GetField("devTraps", f2).GetValue(g)).Add(new RoomTrap { Kind = TrapKind.Turret, Pos = at, Face = n == "Turret" ? V2.Zero : new V2(0f, 1f) }); var dv = typeof(Game).GetField("devTrapVer", f2); dv.SetValue(g, (int)dv.GetValue(g) + 1); }
           else g.Orbs[9000 + i] = new Orb { Id = 9000 + i, Owner = me.Id, Pos = at, Disp = at, Life = 9f, Blood = n == "BloodOrb", Med = n == "MedOrb", Vest = n == "Vest" };
         } else if (parts[0] == "minions") {
-          var m = (Minion)sm.Invoke(g, new object[] { Enum.Parse(typeof(MinionKind), names[i]), me, at, 20f, false });
-          m.Pos = m.Disp = at; m.T = 12f; if (m.Kind == MinionKind.Thrall) m.Pact = (byte)EnemyType.Grunt;
+          var m = (Minion)sm.Invoke(g, new object[] { Enum.Parse(typeof(MinionKind), names[i].Split('~')[0]), me, at, 20f, false });
+          m.Pos = m.Disp = at; m.T = 12f; if (names[i].EndsWith("~dazed")) m.GuardFrac = 0f; if (m.Kind == MinionKind.Thrall) m.Pact = (byte)EnemyType.Grunt;
           if (m.Kind == MinionKind.ClotCrystal) m.Stacks = Game.CryIdle; if (m.Kind == MinionKind.TunnelWorm || m.Kind == MinionKind.Bee) m.Wind = 1f;
         } else {
           var own = names[i].Split('~'); var k = (ZoneKind)Enum.Parse(typeof(ZoneKind), own[0]);  // (Stampede~age=1.2~Radius=80~Marched=60~Aim=0: seconds in, its own fields; bones=<n>)

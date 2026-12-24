@@ -4,7 +4,7 @@ namespace Arena
 {
     /// The Hive Queen's faction made in Blender (Docs/BlenderModels.md; Tools/Blender/hive.py, drawn by BlenderModel.cs) in the 3D view, in place
     /// of the bees built in code (MsInsect, SculptedHive.cs), with the same reach: a lance ends where its shot starts, the comb plate stands
-    /// where it blocks. F1, World: Blender Hive bees switches between the two.
+    /// where it blocks. F1, World: Blender Hive bees switches between the two. The Queen's own Drones, Bombers and Eggs: QueenKinBlender.cs.
     public partial class ArenaApp
     {
         static bool hiveBlenderRead, hiveBlender;
@@ -59,14 +59,14 @@ namespace Arena
         readonly float[] beeSpare = new float[BeeEased];
         const int BeeEased = 4;
         float[] beePose;  // this bee's eased numbers (kept with its steps), and how far they go toward the new ones this time
-        float beeK;
+        float beeK, beeDt;
 
         void BeeEaseBegin(Enemy e, float t)
         {
-            beePose = beeSpare; beeK = 1f;
+            beePose = beeSpare; beeK = 1f; beeDt = 0f;
             if (!msSteps.TryGetValue(e.Id, out var s))
                 return;
-            float dt = t - s.PoseT;
+            float dt = beeDt = t - s.PoseT;
             beeK = s.Pose != null && dt >= 0f && dt < 0.35f ? 1f - Mathf.Exp(-dt * 13f) : 1f;
             if (s.Pose == null || s.Pose.Length != BeeEased)
                 s.Pose = new float[BeeEased];
@@ -127,21 +127,8 @@ namespace Arena
                 case EnemyType.Bumble: pitch -= 0.14f * wind; roll += 0.12f * swing * fly; break;
                 case EnemyType.Hornet: x0 = -5f * wind + 3f * strike; pitch += 0.26f * strike - 0.16f * wind; curl += 0.2f * strike - 0.3f * wind; trail += 0.8f * strike; break;
             }
-            MsPart(V3(x0, 0f, z), pitch, 0f, roll);
-            BmRest(Vector3.zero);
-            bmBend = curl; bmBendX = -4f;
-            BmDraw(m.Part("body", lv));
-            float look = (wind > 0f || strike > 0f ? 0.02f : 0.1f) * Mathf.Sin(t * 1.3f + e.Id * 2.1f);
-            BmPlace(g.Neck, V3(Mathf.Cos(nod) * Mathf.Cos(look), Mathf.Sin(look), -Mathf.Sin(nod)), V3(0f, 0f, 1f));
-            Vector3 hx = bmX, hy = bmY, hz = bmZ, mouth = MsAt(g.Neck + hx * 10.6f - hz * 2f);
-            BmDraw(m.Part("head", lv), 1f, 0.5f);
-            if (e.Type != EnemyType.HoneyLobber)
-                for (int s = -1; s <= 1; s += 2)
-                {
-                    BmSide(Vector3.zero, Vector3.right, Vector3.forward, s);
-                    bmBend = trail + 0.07f * Mathf.Sin(t * 6f + s + e.Id); bmBendZ = -4f;
-                    BmDraw(m.Part("legs", lv));
-                }
+            BmBeeBody(m, g, lv, e.Id, V3(x0, 0f, z), pitch, nod, roll, curl, trail, wind > 0f || strike > 0f ? 0.02f : 0.1f, e.Type != EnemyType.HoneyLobber, t, out Vector3 hx, out Vector3 hy, out Vector3 hz);
+            Vector3 mouth = MsAt(g.Neck + hx * 10.6f - hz * 2f);
             switch (e.Type)
             {
                 case EnemyType.Soldier: BmBeeArmour(m, lv, e, g, hx, hy, hz, wind, t); break;
@@ -166,6 +153,26 @@ namespace Arena
                 case EnemyType.Hornet: BmJoust(m, lv, V3(tip - 38f - 9f * wind + 5f * strike, 0f, z - 9f + 2f * wind), shR, shL, wind, t); break;
             }
             return true;
+        }
+
+        /// A bee's body, head and hanging legs, its thorax at `at`; the parts after it are placed in the thorax's frame. `curl`: its abdomen up (+),
+        /// `trail`: its legs back, `look`: how far its head turns about; `hx`, `hy`, `hz`: the head's frame.
+        void BmBeeBody(BmModel m, BeeRig g, int lv, int id, Vector3 at, float pitch, float nod, float roll, float curl, float trail, float look, bool legs, float t, out Vector3 hx, out Vector3 hy, out Vector3 hz)
+        {
+            MsPart(at, pitch, 0f, roll);
+            BmRest(Vector3.zero);
+            bmBend = curl; bmBendX = -4f;
+            BmDraw(m.Part("body", lv));
+            look *= Mathf.Sin(t * 1.3f + id * 2.1f);
+            BmPlace(g.Neck, V3(Mathf.Cos(nod) * Mathf.Cos(look), Mathf.Sin(look), -Mathf.Sin(nod)), V3(0f, 0f, 1f));
+            hx = bmX; hy = bmY; hz = bmZ;
+            BmDraw(m.Part("head", lv), 1f, 0.5f);
+            for (int s = -1; legs && s <= 1; s += 2)
+            {
+                BmSide(Vector3.zero, Vector3.right, Vector3.forward, s);
+                bmBend = trail + 0.07f * Mathf.Sin(t * 6f + s + id); bmBendZ = -4f;
+                BmDraw(m.Part("legs", lv));
+            }
         }
 
         /// The next group as BmPlace puts it on its right side (`s` 1), or its mirror image on its left (-1).
