@@ -31,3 +31,4 @@ __pycache__/
 Tools/EnemyForge/out/
 Tools/EnemyForge/Enemy Forge/
 .claude/worktrees/
+Tools/Blender/*.blend1

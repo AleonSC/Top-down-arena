@@ -1397,7 +1397,6 @@ static partial class Shot {
     Console.WriteLine("state {0} wave {1}, tris {2}, ui items {3}", host.Game.State, host.Game.Wave, GL.Tris.Count / 18, GUI.Log.Count);
     PerfRun();
     UiPerf();  // UIPERF=<frames>: the UI's cost a frame (ShotPerf.cs)
-    ThugLookFrames();  // THUGLOOKS=<folder>: the Thug mockups (ShotThugLooks.cs)
     ClipFrames();
     host.Leave(""); foreach (var c in others) c.Leave("");
   }
