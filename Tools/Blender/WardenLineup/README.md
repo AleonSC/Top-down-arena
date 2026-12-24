@@ -23,8 +23,8 @@ Blender's Python module does the work; no Blender window needed. `python3 -m ven
 v/bin/python make.py build Guard,Thug            # Guard.blend, Thug.blend: full detail, 1-3 million triangles, 1-2 minutes each
 DRAFT=1.6 v/bin/python make.py shot Guard        # builds a coarser Guard fast and takes its portrait
 FRESH=0 YAW=2.6 v/bin/python make.py shot Guard 900 1000 24   # one already built, from behind (PITCH, ZOOM, AT=x,y,z)
-v/bin/python make.py export Guard                # Guard.glb: about 60,000 triangles, colours and shade in the vertices
-v/bin/python make.py group 2400 1100 48          # everyone built so far, together
+v/bin/python make.py export Guard                # Guard.glb: about 60,000 triangles (shield bearers 100,000), colours and shade in the vertices
+v/bin/python make.py group 2400 900 32           # everyone built so far, together
 ```
 
 ## Frame

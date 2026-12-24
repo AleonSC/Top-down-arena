@@ -497,8 +497,7 @@ def slab_shield(fig, f, steel, bars, half=36., hh=20.):
         return tint(C, mix(steel, (.3, .3, .38), .6), .3 * step(-hh * .5, -hh, q[:, 2]))
     fig.clay('Shield', plate, 'steel', steel, .2, paint, lit=1.3)
     fig.clay('ShieldGlass', lambda P: smax(np.abs(B(P)[:, 0]) - .5, poly(B(P)[:, 1:], win) - .3, .1), 'glass:.35', (.16, .27, .5), .16, lambda P, N, C: glint(B(P), C, ((9., 2.6), (3.6, .9))))
-    face = lambda P: B(P)[:, 0] - 1.0
-    fig.text('Stencil', 'RIOT  CONTROL', face, Fr(f.w(0, 0, -5.5), R=f.R), 5.2, 'paint', (.1, .14, .26), .06, STENCIL, 1.12)
+    fig.text('Stencil', 'RIOT  CONTROL', plate, Fr(f.w(0, 0, -5.5), R=f.R), 5.2, 'paint', (.1, .14, .26), .06, STENCIL, 1.12)
     rv = []
     for y in np.linspace(-half + 3.6, half - 3.6, 13):
         for z in (-hh + 3.4, hh - 3.2):
@@ -1257,7 +1256,7 @@ def warden(fig):
 
 # where each stands in the picture of them all: right, back (metres), turned
 PLACES = {
-    'Warden': (.2, 4.7, 0.), 'RiotCaptain': (5.2, 5.2, .16), 'ThugCharging': (-4.9, 5., .12),
-    'Turnkey': (-6.4, 1.9, .24), 'BottleRioter': (-3.9, 1.9, .16), 'Thug': (-1.5, 1.7, .08), 'Sergeant': (2.5, 1.9, -.06), 'SecurityGuard': (4.6, 2., -.14), 'RiotShield': (7.8, 1.6, -.42),
-    'BallAndChain': (-7.4, -1.2, .24), 'Shiv': (-4.9, -1.2, .14), 'Rioter': (-2.7, -1.4, .1), 'TwinShanks': (-.1, -1.5, .06), 'TaserGuard': (1.7, -1.4, -.1), 'Guard': (3.7, -1.2, -.12), 'GasGrenadier': (5.9, -1.1, -.2),
+    'Warden': (.2, 4.7, 0.), 'RiotCaptain': (5.3, 5., .16), 'ThugCharging': (-4.8, 5., .12),
+    'Turnkey': (-6.1, 1.9, .24), 'BottleRioter': (-3.6, 1.9, .16), 'Thug': (-1.3, 1.7, .08), 'Sergeant': (2.4, 1.9, -.06), 'SecurityGuard': (4.3, 2., -.14), 'RiotShield': (7.8, 1.9, -.3),
+    'BallAndChain': (-6.8, -1.2, .24), 'Shiv': (-4.5, -1.2, .14), 'Rioter': (-2.4, -1.4, .1), 'TwinShanks': (-.1, -1.5, .06), 'TaserGuard': (1.7, -1.4, -.1), 'Guard': (3.4, -1.2, -.12), 'GasGrenadier': (5.1, -1.2, -.2),
 }

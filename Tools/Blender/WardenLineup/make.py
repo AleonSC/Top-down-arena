@@ -65,7 +65,7 @@ def load(name, folder=None):
     return bpy.data.objects[name]
 
 
-def group(w=2400, h=1100, samples=32, yaw=0., pitch=.33, tag='', zoom=1., at=None, shift=0.):
+def group(w=2400, h=900, samples=32, yaw=0., pitch=.33, tag='', zoom=1., at=None, shift=.012):
     """The whole faction together: prisoners to one side, officers to the other, their rulers behind."""
     ns = [n for n in lineup.PLACES if os.path.exists(os.path.join(OUT, n + '.blend'))]
     for n in ns:
@@ -79,7 +79,7 @@ def group(w=2400, h=1100, samples=32, yaw=0., pitch=.33, tag='', zoom=1., at=Non
     for q in bpy.data.objects:
         if q.type == 'MESH' and q.name != 'Floor':
             lit.objects.link(q)
-    lamp('Key', (7, -13, 13), (0, 0, 1.2), 7600, 7., (1, .95, .88))
+    lamp('Key', (7, -13, 13), (0, 0, 1.2), 6700, 7., (1, .95, .88))
     lamp('Fill', (-13, -10, 5), (0, 0, 1.2), 2600, 9., (.8, .88, 1))
     only(lamp('RimL', (-9, 10, 9), (0, 0, 1.6), 2600, 3., (1, .62, .5)), lit)
     only(lamp('RimR', (9, 10, 9), (0, 0, 1.6), 2800, 3., (.6, .76, 1)), lit)
@@ -103,6 +103,37 @@ def group(w=2400, h=1100, samples=32, yaw=0., pitch=.33, tag='', zoom=1., at=Non
 GRADE = {'cloth': (0, .82), 'skin': (0, .55), 'leather': (0, .45), 'polish': (0, .16), 'metal': (1, .34), 'steel': (.4, .34), 'gold': (1, .26), 'paint': (0, .4), 'rubber': (0, .7), 'eye': (0, .08), 'glass': (0, .06), 'clear': (0, .05), 'glow': (0, .5)}
 
 
+def borders(me, step=.04):
+    """The vertices where a part's colour changes sharply: its hem."""
+    c, e = np.empty(len(me.vertices) * 4, np.float32), np.empty(len(me.edges) * 2, np.int32)
+    me.color_attributes['Col'].data.foreach_get('color', c)
+    me.edges.foreach_get('vertices', e)
+    c, e = c.reshape(-1, 4)[:, :3], e.reshape(-1, 2)
+    return np.unique(e[np.abs(c[e[:, 0]] - c[e[:, 1]]).max(1) > step]).tolist()
+
+
+def even(me, cell):
+    """A mesh with its vertices merged on a grid of cells: even triangles, so paint on a flat plate stays put."""
+    me.calc_loop_triangles()
+    P, C, T = np.empty(len(me.vertices) * 3, np.float32), np.empty(len(me.vertices) * 4, np.float32), np.empty(len(me.loop_triangles) * 3, np.int32)
+    me.vertices.foreach_get('co', P)
+    me.color_attributes['Col'].data.foreach_get('color', C)
+    me.loop_triangles.foreach_get('vertices', T)
+    P, C = P.reshape(-1, 3), C.reshape(-1, 4)
+    _, k, n = np.unique(np.floor(P / cell + .37).astype(int), axis=0, return_inverse=True, return_counts=True)
+    k = k.reshape(-1)
+    mean = lambda v: np.stack([np.bincount(k, v[:, i]) / n for i in range(v.shape[1])], 1)
+    T = k[T.reshape(-1, 3)]
+    T = T[(T[:, 0] != T[:, 1]) & (T[:, 1] != T[:, 2]) & (T[:, 2] != T[:, 0])]
+    T = T[np.unique(np.sort(T, 1), axis=0, return_index=True)[1]]
+    m = bpy.data.meshes.new(me.name)
+    m.from_pydata(mean(P).tolist(), [], T.tolist())
+    m.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT').data.foreach_set('color', mean(C).astype(np.float32).ravel())
+    m.shade_smooth()
+    m.materials.append(me.materials[0])
+    return m
+
+
 def export(name, tris=60000):
     """The figure as a light GLB for a viewer or an engine: each part thinned to its share of `tris`, its colours and shade in the vertices."""
     from mathutils.bvhtree import BVHTree
@@ -117,14 +148,23 @@ def export(name, tris=60000):
             f = np.empty(len(o.data.polygons), np.float32)
             o.data.polygons.foreach_get('area', f)
             a[i] = f.sum()
-    fine = {'Head': 3., 'Body': 3.5, 'HandL': 1.6, 'HandR': 1.6, 'Shield': 1.8, 'EyeL': 6., 'EyeR': 6.}      # where the colours carry the detail
+    fine = {'Head': 3., 'Body': 3.5, 'HandL': 1.6, 'HandR': 1.6, 'SkirtL': 3., 'SkirtR': 3.}      # where the colours carry the detail
+    least = {'EyeL': 900, 'EyeR': 900, 'Shield': 40000, 'ShieldGlass': 5000}
     w = a ** .62 * np.array([fine.get(o.name.split('.')[1], 1.) for o in parts])
-    want = np.minimum(np.maximum(w / w.sum() * tris, [900 if '.Eye' in o.name else 60 for o in parts]), n)
+    want = np.minimum(np.maximum(w / w.sum() * tris, [least.get(o.name.split('.')[1], 60) for o in parts]), n)
+    area = dict(zip(parts, a))
     for o, k, m in zip(parts, want, n):
         me = o.data
+        if o.name.split('.')[1] in ('Shield', 'ShieldGlass'):
+            o.data = even(me, (2.2 * area[o] / k) ** .5)
+            continue
         me.attributes.remove(me.attributes['custom_normal']) if 'custom_normal' in me.attributes else None
         q = o.modifiers.new('Thin', 'DECIMATE')
         q.ratio = min(1., k / m)
+        rim = borders(me) if '.Skirt' in o.name or '.Cuff' in o.name else []
+        if len(rim):                                          # where two colours meet, keep more triangles
+            o.vertex_groups.new(name='Keep').add(rim, .5, 'REPLACE')
+            q.vertex_group, q.invert_vertex_group, q.vertex_group_factor = 'Keep', True, .5
     dg = bpy.context.evaluated_depsgraph_get()
     V_, F_, at = [], [], 0
     for o in parts:
