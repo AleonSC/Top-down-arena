@@ -442,7 +442,7 @@ namespace Arena
                     foreach (var g in val.Split(','))
                     {
                         BossGrade grade;
-                        if (Enum.TryParse(g, out grade))
+                        if (System.Enum.TryParse(g, out grade))
                             s.Run.Grades.Add(grade);
                     }
                     break;
