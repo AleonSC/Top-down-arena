@@ -591,6 +591,7 @@ static partial class Shot {
       string desk = Environment.GetEnvironmentVariable("DESK");
       if (Environment.GetEnvironmentVariable("SKY") != null) set("skyPreviewT", float.Parse(Environment.GetEnvironmentVariable("SKY"), System.Globalization.CultureInfo.InvariantCulture));  // SKY=<s>: the synth sky's visitors at that clock (SynthSkyVisitors.cs)
       if (desk == "0") set("deskPref", false);
+      if (Desk3d) DeskScene3d(app, args[0]);  // DESK=3d: the scene itself too (ShotDesk.cs)
       if (desk != null && desk.StartsWith("who")) { set("deskBuilt", true); set("deskShown", true); if (desk == "who,open") set("deskRackOpen", true); if (desk == "who,hue") set("deskHueOpen", true); }  // DESK=who,open: the carousel out of the rack (DeskRack.cs)  // DESK=who shot.sh x who: Who's playing?'s overlay over the 3D desk (DeskWho.cs; the 3D scene itself doesn't render here)
       if (mode == "menu" && desk != null && desk.StartsWith("backdrop")) {  // DESK=backdrop,<0-4>: the desk's backdrop (DeskBackdrops.cs)
         var dp = desk.Split(',');

@@ -4,10 +4,20 @@ Status: **built** (`Game/DeskScene.cs`, `Game/DeskMenu.cs`), not yet seen in Uni
 unit, the floating disks, the zoom and the digital menu replaced version 1 (the whole 2D menu shown on the glass).
 Mockup of version 1 (approximate, WebGL): https://claude.ai/artifact/MdSkqHVzGvfgc2mFHp7KBT.
 
-## Blender mockup (Dec 24, waiting for a pick)
+## Cream computer, made in Blender (Dec 24)
 
-Three looks for the desk modelled in Blender at the same camera and places (graphite, cream, clear shell): `Tools/Blender/DeskMockup/README.md`.
-Nothing in the game has changed yet.
+Picked from three looks (graphite, cream, clear shell): the **cream** one, with **a real mouse on the right instead of the trackpad**.
+Built (`DeskCream.cs`, `DeskMouse.cs`, `Shaders/Desk.shader`, `Shaders/DeskLights.shader`; made by `Tools/Blender/Desk/`):
+
+- **Baked from the game's own camera.** That camera hardly moves (the sway, the zoom in), so each part (room, stand, computer, keyboard, keys, rack)
+  keeps the picture Blender rendered of it from there, laid back onto its real shape; parts stay separate, so nothing is missing behind
+  one when the view shifts. One file, `Resources/Desk/CreamDesk.bytes`: pictures and shapes.
+- **Two pictures a part**: the lamps' light, and the LEDs' in white, coloured live from the phone's hue; the bloom, haze and dark corners
+  are in them. No real-time lights are needed for it.
+- **Still live**: the glass, the disks, the phone's screen, the clicks, the zoom (their places are unchanged), keys that press and light under the
+  pointer, the servers' blinking lights, the drive's read and ready lights, the rack's rim.
+- **The mouse** slides as yours does (0.11 across and 0.09 along the desk each way, so it stays off the keyboard), its shadow and its lead with it; its left button dips as you click.
+- **F1, World: Cream 3D desk (Blender)** goes back to the desk built in code (PlayerPrefs `desk_cream`), which also shows if the file or shader can't be used.
 
 ## Shooting stars and a UFO (Nov 29)
 
@@ -33,7 +43,7 @@ The Server room's racks have glass doors (a faint teal tint, a sheen, a dark fra
 strips down both inner edges and along the top that wash the servers' faces; the doors are 128 px wide, and the racks share one
 solid perforated base running the whole row, flush with the floor's seam (`DeskBgServer`).
 
-## Trackpad (Nov 29)
+## Trackpad (Nov 29; the old desk's only since Dec 24)
 
 The keyboard has a trackpad module on its right end (`DeskTrackpad.cs`): a dark glass pad in a cyan rim and two buttons, a
 small glowing dot on it following the mouse.
@@ -85,7 +95,7 @@ fills the screen, and the **digital main menu** takes over, drawn flat. Eject pl
   power-on play as usual. Join and Continue (`LobbyEnter`) grow the card out of the digital menu instead of the machine.
 - **Keys**: Enter / Space load the middle disk, ← → turn the carousel, N new profile, Delete ejects, Esc quits. No number-key
   shortcuts for the menu's programs (owner, Nov 28: they're often ability keys); the menu's keys slide out and shine on hover.
-- **Previews**: `Tools/Preview` can't draw 3D, but the digital menu (`shot.sh x menu`; `DESK=0` the old machine) and the standby
+- **Previews**: `Tools/Preview/desk3d.sh <name> [open|hue|load,<s>|eject,<s>]` draws the 3D scene itself with the game's shaders; the digital menu (`shot.sh x menu`; `DESK=0` the old machine) and the standby
   screen (`DESK=standby[,load|eject,<s>] shot.sh x menu`) are plain UI and render.
 
 ## Version 3 (Nov 28): front-on, flat disks, backdrops

@@ -83,6 +83,7 @@ namespace Arena
             deskShown = want && deskBuilt;
             if (!deskShown)
                 return;
+            PickDeskLook();  // the cream one made in Blender, or the one built in code (DeskCream.cs)
             TickDeskMove(Time.unscaledDeltaTime);
             PlaceDeskCamera();
             PlaceDeskDisks();
@@ -92,6 +93,7 @@ namespace Arena
             TickDeskPhone(Time.unscaledDeltaTime);
             TickDeskTrackpad();
             TickDeskNeonSign();
+            TickDeskCream();
         }
 
         // --- The disk going in and out ------------------------------------------------------------------------------------------
@@ -467,7 +469,7 @@ namespace Arena
             public Color color;
             public GameObject go;
             public Mesh top;
-            public Material topMat;
+            public Material topMat, cream;  // (cream: its look on the cream desk, DeskCream.cs)
             public D3 rest, half;      // world centre of the cap at rest, its half size (for the pointer)
             public float press, hover;
             public Rect cell;          // where its face is drawn on the key atlas (UI canvas)
@@ -528,8 +530,7 @@ namespace Arena
                 bool held = k.code != KeyCode.None && Input.GetKey(k.code) && GUIUtility.keyboardControl == 0;
                 k.press = held ? 1f : Mathf.MoveTowards(k.press, 0f, dt * 9f);
                 k.hover = Mathf.MoveTowards(k.hover, deskHover == i ? 1f : 0f, dt * 8f);
-                float down = 0.045f * Mathf.Min(1f, k.press * 1.6f) - 0.012f * k.hover;
-                k.go.transform.position = new D3(k.rest.x, k.rest.y - k.half.y - down, k.rest.z).V;
+                k.go.transform.position = new D3(k.rest.x, k.rest.y - k.half.y - DeskKeyDown(k), k.rest.z).V;
                 float glow = (k.act != null ? 0.9f : 0.3f) + 0.8f * k.hover + 1.2f * k.press;
                 if (k.code == KeyCode.Return && whoOpen)
                     glow += 0.3f + 0.3f * Mathf.Sin(Time.unscaledTime * 4f);
@@ -540,12 +541,17 @@ namespace Arena
             }
         }
 
+        /// How far down a key is: pressed, or a hair up under the pointer.
+        static float DeskKeyDown(DeskKeyCap k) => 0.045f * Mathf.Min(1f, k.press * 1.6f) - 0.012f * k.hover;
+
+        bool DeskReading => deskLoad && deskT > DeskLoadMove && deskT < DeskReadEnd || deskEject && deskT > DeskUnzoomEnd && deskT < DeskOutAt;
+        bool DeskLoaded => deskLoad && deskT >= DeskReadEnd || deskEject && deskT < DeskOutAt;
+
         /// The drive's lights: the read light blinks amber while a disk goes in or out, the ready light is green with one in.
         void TickDeskLights()
         {
             float t = Time.unscaledTime;
-            bool reading = deskLoad && deskT > DeskLoadMove && deskT < DeskReadEnd || deskEject && deskT > DeskUnzoomEnd && deskT < DeskOutAt;
-            bool loaded = deskLoad && deskT >= DeskReadEnd || deskEject && deskT < DeskOutAt;
+            bool reading = DeskReading, loaded = DeskLoaded;
             var amber = reading && Mathf.FloorToInt(t * 8f) % 2 == 0 ? DriveAmber : new Color(0.16f, 0.11f, 0.04f);
             deskReadLed.color = amber;
             deskReadLed.SetColor("_EmissionColor", reading ? amber * 2f : Color.black);
@@ -718,8 +724,11 @@ namespace Arena
             if (e.type == EventType.Repaint)
             {
                 DrawDeskTextures();
-                DrawDeskNeonGlow();  // the sign's halo, under the menus (DeskNeonSign.cs)
-                DrawDeskLightCone();  // the overhead light's beam (DeskLightCone.cs)
+                if (!deskCreamOn)
+                {
+                    DrawDeskNeonGlow();  // the sign's halo, under the menus (DeskNeonSign.cs)
+                    DrawDeskLightCone();  // the overhead light's beam (DeskLightCone.cs; the cream desk's is in its pictures)
+                }
                 DrawDeskSlotRay();  // the floppy slot's ray of LED light (DeskLedGlow.cs)
                 DrawDeskRackGlow();  // the light bar's halo and the hovered rack's (DeskRack.cs)
                 DrawDeskPhoneGlow();
@@ -886,13 +895,16 @@ namespace Arena
                     for (float y = 0f; y < H; y += 3f)
                         Ui.Fill(new Rect(0f, y, W, 1f), line);
 
-                RenderTexture.active = deskKeyRt;
-                GL.Clear(true, true, new Color(0.1f, 0.11f, 0.14f));
-                DrawDeskKeyAtlas();
+                if (!deskCreamOn)  // (the cream desk's keys and room are in its own pictures)
+                {
+                    RenderTexture.active = deskKeyRt;
+                    GL.Clear(true, true, new Color(0.1f, 0.11f, 0.14f));
+                    DrawDeskKeyAtlas();
 
-                RenderTexture.active = deskBackRt;
-                GL.Clear(true, true, Color.black);
-                DrawDeskBackdrop(Time.unscaledTime);
+                    RenderTexture.active = deskBackRt;
+                    GL.Clear(true, true, Color.black);
+                    DrawDeskBackdrop(Time.unscaledTime);
+                }
 
                 RenderTexture.active = deskDiskRt;
                 var diskClear = new Color(0.05f, 0.055f, 0.07f);
@@ -1030,7 +1042,7 @@ namespace Arena
         GameObject DeskPart(string name, Mesh mesh, Material m, GameObject parent = null)
         {
             var go = new GameObject(name) { layer = DeskLayer };
-            go.transform.SetParent((parent ?? deskRoot).transform, false);
+            go.transform.SetParent((parent ?? deskBuildRoot).transform, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             go.AddComponent<MeshRenderer>().sharedMaterial = m;
             return go;
@@ -1063,10 +1075,14 @@ namespace Arena
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;  // (the default, the skybox's light, would wash it out)
             RenderSettings.ambientLight = new Color(0.07f, 0.08f, 0.12f);
 
+            deskPlainRoot = new GameObject("Desk built in code") { layer = DeskLayer };
+            deskPlainRoot.transform.SetParent(deskRoot.transform, false);
+            deskBuildRoot = deskRoot;  // (shared with the cream desk, DeskCream.cs: these lights, the glass, the disks, the phone's screen)
             deskKeyLight = DeskLight(LightType.Spot, new D3(-4.5f, 6f, -5f), new D3(0.8f, 0.3f, -2.2f), new Color(1f, 0.84f, 0.63f), 2.2f, 20f, 50f, true);
             DeskLight(LightType.Directional, new D3(5f, 4f, 3f), new D3(0f, 0f, 0f), new Color(0.44f, 0.49f, 1f), 0.25f, 0f, 0f, false);
             deskScreenLight = DeskLight(LightType.Point, new D3(DeskMon.x, DeskMon.y - 0.4f, DeskMonFront - 1.5f), default, new Color(0.31f, 0.53f, 1f), 1.4f, 7f, 0f, false);
 
+            deskBuildRoot = deskPlainRoot;
             var graphite = DeskMat(new Color(0.105f, 0.12f, 0.155f), 0.5f, 0.25f);
             var dark = DeskMat(new Color(0.012f, 0.014f, 0.02f), 0.1f, 0f);
             deskTopMat = DeskMat(new Color(0.05f, 0.058f, 0.078f), 0.2f, 0.1f);
@@ -1139,7 +1155,7 @@ namespace Arena
         Light DeskLight(LightType type, D3 pos, D3 at, Color c, float intensity, float range, float angle, bool shadows)
         {
             var go = new GameObject("Desk light") { layer = DeskLayer };
-            go.transform.SetParent(deskRoot.transform, false);
+            go.transform.SetParent(deskBuildRoot.transform, false);
             go.transform.position = pos.V;
             var l = go.AddComponent<Light>();
             l.type = type;
@@ -1198,7 +1214,7 @@ namespace Arena
             DeskPart("Glass well", DeskBox(new D3(gx, gy, f + 0.2f), new D3(DeskGlassW / 2f + 0.02f, DeskGlassH / 2f + 0.02f, 0.05f)), dark);
             // the glass: a gently curved sheet (it flattens as the camera zooms in)
             deskGlassMat = Instantiate(deskGlassBase);
-            deskGlass = DeskPart("Glass", DeskCurvedGlass(24, 14), deskGlassMat);
+            deskGlass = DeskPart("Glass", DeskCurvedGlass(24, 14), deskGlassMat, deskRoot);
             deskGlass.transform.position = new D3(gx, gy, DeskGlassZ).V;
             // the chin: the badge, a grille, the power light
             float cy = (bot + yBot) / 2f, cz = f - 0.005f;
@@ -1277,7 +1293,7 @@ namespace Arena
                 float w = k.w * DeskU - 0.022f, d = DeskU - 0.022f;
                 k.half = new D3(w / 2f, 0.05f, d / 2f);
                 var go = new GameObject("Key " + k.legend) { layer = DeskLayer };
-                go.transform.SetParent(deskRoot.transform, false);
+                go.transform.SetParent(deskBuildRoot.transform, false);
                 DeskPart("Cap", DeskBox(new D3(0f, 0.05f, 0f), new D3(w / 2f, 0.05f, d / 2f)), skirt, go);
                 k.top = DeskTopQuad(new D3(0f, 0.102f, 0f), w / 2f - 0.015f, d / 2f - 0.015f);
                 k.topMat = DeskMat(Color.white, 0.45f, 0.1f);

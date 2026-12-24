@@ -1,4 +1,4 @@
-"""MOCKUP: the 3D desk of Who's playing? (Docs/DeskMenu3D.md) as Blender could make it. The camera, the places and the sizes are DeskScene.cs's
+"""The 3D desk of Who's playing? (Docs/DeskMenu3D.md) as Blender could make it. The camera, the places and the sizes are DeskScene.cs's
 own (so its clicks, the disk's flight and the zoom would still fit); only the modelling, the materials and the light are new.
   LOOK  today | graphite | clear | cream     SHOT  main | carousel | menu | close     W, SPP, HUE   the picture's width, samples, LED hue
 Usage: LOOK=graphite SHOT=main W=960 SPP=32 python desk.py <textures> <out.exr>   (then post.py)"""
@@ -12,6 +12,10 @@ LOOK, SHOT, W, SPP, HUE = E('LOOK', 'graphite'), E('SHOT', 'main'), int(E('W', '
 T = lambda n: os.path.join(TEX, n)
 LED = colorsys.hsv_to_rgb(HUE, .72, 1)           # DeskLed()
 LEDX = lin(colorsys.hsv_to_rgb(HUE, .86, 1))     # its light on things (linear)
+PART, SCENE = E('PART', ''), E('SCENE', '')       # bake.py: only the lamps' light or only the LEDs' (in white); the scene kept, not rendered
+if PART == 'led':
+    LED, LEDX = (1., 1., 1.), (1., 1., 1. + 1e-9)
+LEDS[:] = [LED, LEDX]
 GREEN, AMBER, GOLD = (.42, 1., .6), (1., .71, .278), (1., .8, .35)
 
 # DeskScene.cs's layout
@@ -366,6 +370,7 @@ def stand():
     g = top.n('ShaderNodeMath', operation='MULTIPLY')
     g.inputs[1].default_value = 1.1
     top.link(s.outputs[1], g.inputs[0]).link(g.outputs[0], 'Emission Strength').set('Emission Color', (*LEDX, 1))
+    top.m['led'] = True
     edge = Mat('desk edge', (.2, .22, .26), .32, .8).brushed(0, .06).m
     alu = Mat('aluminium', (.55, .6, .68), .26, 1.).brushed(0, .08).m
     plate('Desk top', rrect(3.4, 1.7, .1, 6), [], .1, .02, edge, flat(0, 0, -2.2))
@@ -654,7 +659,7 @@ def keyboard(s):
         b = m.n('ShaderNodeBump', Strength=.05, Distance=.01)
         m.link(c_, f.inputs['Vector']).link(f.outputs[0], b.inputs['Height']).link(b.outputs[0], 'Normal')
         mats.append(m.m)
-    for k in json.load(open(T('keys.json'))):
+    for number, k in enumerate(json.load(open(T('keys.json')))):
         x, z = key_at(k)
         w, d = k['w'] * U / 2 - .009, U / 2 - .009
         h = .285 + (.012, .012, .006, 0, .004, .01)[k['row']]
@@ -668,15 +673,16 @@ def keyboard(s):
         full = min(w, d) - .029
         for t in (.35, .7, .97):
             g.append(ring(.029 + full * t, .029 + full * t, h - .0075 * math.sin(t * math.pi / 2), .022 * (1 - t), .004))
-        loft('Key ' + k['legend'], g, mats[1 if grey and k['w'] < 6 else 0], (False, True), 50, key_uv)
-    # the trackpad's module on its right
-    mx, top = KB[0] + hx + .3, .178
-    plate('Trackpad case', rrect(.292, hz, .08, 6, mx, 0), [], .135, .022, case if not clearlook else s['shell'], flat(0, top, cz))
-    plate('Pad rim', rrect(.216, .416, .035, 5, mx, .12), [rrect(.2, .4, .03, 5, mx, .12)], .008, .001, glow('padrim', LED, 2.4), flat(0, top + .003, cz))
-    plate('Pad', rrect(.204, .404, .03, 5, mx, .12), [], .012, .003, Mat('pad', (.014, .017, .024), .12, 0., coat=.6).m, flat(0, top + .006, cz))
-    for sx in (-1, 1):
-        plate('Pad button', rrect(.096, .062, .02, 4, mx + sx * .105, -hz + .13), [], .024, .007, s['inner'] if not cream else Mat('pb', s['cap2'], .5).m, flat(0, top + .016, cz))
-    rod('Pad dot', (mx + .06, top + .006, cz + .2), (mx + .06, top + .0085, cz + .2), .02, glow('dot', (.8, .97, 1.), 6.), 0)
+        loft('Key ' + k['legend'], g, mats[1 if grey and k['w'] < 6 else 0], (False, True), 50, key_uv)['key'] = number
+    if not cream:
+        # the trackpad's module on its right
+        mx, top = KB[0] + hx + .3, .178
+        plate('Trackpad case', rrect(.292, hz, .08, 6, mx, 0), [], .135, .022, case if not clearlook else s['shell'], flat(0, top, cz))
+        plate('Pad rim', rrect(.216, .416, .035, 5, mx, .12), [rrect(.2, .4, .03, 5, mx, .12)], .008, .001, glow('padrim', LED, 2.4), flat(0, top + .003, cz))
+        plate('Pad', rrect(.204, .404, .03, 5, mx, .12), [], .012, .003, Mat('pad', (.014, .017, .024), .12, 0., coat=.6).m, flat(0, top + .006, cz))
+        for sx in (-1, 1):
+            plate('Pad button', rrect(.096, .062, .02, 4, mx + sx * .105, -hz + .13), [], .024, .007, s['inner'] if not cream else Mat('pb', s['cap2'], .5).m, flat(0, top + .016, cz))
+        rod('Pad dot', (mx + .06, top + .006, cz + .2), (mx + .06, top + .0085, cz + .2), .02, glow('dot', (.8, .97, 1.), 6.), 0)
     # its coiled lead, from the back round to the drive
     pts = []
     n = 26
@@ -691,6 +697,56 @@ def keyboard(s):
         pts.append((x + nx * r * math.cos(a), .062 + r * math.sin(a), z + nz * r * math.cos(a)))
     tube('Lead', pts, .0125, s['dark'] if not cream else s['inner'], res=3)
     tube('Lead plug', [(-1.72, .1, -1.98), (-1.72, .08, -1.92), (-1.72, .062, -1.87)], .02, s['dark'])
+
+
+MOUSE = (2.1, .02, -2.76)  # its middle, on the mat right of the keyboard (DeskMouse.cs)
+
+
+def mouse(s):
+    """The cream computer's mouse: a boxy two-button one, its buttons cut from the same shell, and its lead round to the back of the drive."""
+    hx, hz, low = .28, .5, .1
+    x0, y0, z0 = MOUSE
+    top = lambda z: .30 + .035 * math.cos((z + .18) * 2.4) - .055 * max(0, z + .1) - .03 * max(0, -.25 - z) * 2   # its back, from palm to buttons
+    grey = Mat('mouse grey', s['cap2'], .5, 0., spec=.45).grain(420, .05, .05).m
+    def dome(name, mat, cuts, lift=0.):
+        """The upper shell, or the piece of it on the kept side of each cut ((point, normal) in x and z)."""
+        rings = [[P(a, low + .004, b) for a, b in rrect(hx, hz, .15, 10)], [P(a, .17, b) for a, b in rrect(hx - .004, hz - .006, .15, 10)]]
+        for i in range(9):  # over the shoulder
+            a = math.pi / 2 * i / 8
+            k = .085 * (1 - math.cos(a))
+            rings.append([P(q, top(w) - .085 * (1 - math.sin(a)) + lift, w) for q, w in rrect(hx - .006 - k, hz - .01 - k * 1.1, max(.02, .15 - k), 10)])
+        for f in (.8, .55, .3, .08):
+            rings.append([P(q, top(w) + .016 * (1 - f * f) + lift, w) for q, w in rrect((hx - .091) * f, (hz - .104) * f, .065 * f, 10)])
+        o = loft(name, rings, mat, (True, True), 180)
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        for (px, pz), (nx, nz) in cuts:
+            g = bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=P(px, 0, pz), plane_no=P(nx, 0, nz), clear_outer=True)
+            bmesh.ops.holes_fill(bm, edges=[e for e in g['geom_cut'] if isinstance(e, bmesh.types.BMEdge)])
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        bm.to_mesh(o.data)
+        bm.free()
+        o.modifiers.clear()
+        v = o.modifiers.new('edge', 'BEVEL')
+        v.width, v.segments, v.limit_method, v.angle_limit, v.harden_normals = .007, 2, 'ANGLE', math.radians(50), False
+        smooth(o, 40)
+        o.location = P(*MOUSE)
+        return o
+    seam, gap = .06, .007
+    dome('Mouse body', s['shell'], [((0, seam - gap), (0, 1))])
+    dome('Mouse left', grey, [((0, seam), (0, -1)), ((-gap / 2, 0), (1, 0))])
+    dome('Mouse right', grey, [((0, seam), (0, -1)), ((gap / 2, 0), (-1, 0))])
+    plate('Mouse core', rrect(hx - .03, hz - .03, .13, 8), [], .13, .01, s['dark'], flat(x0, y0 + .2, z0))
+    plate('Mouse foot', rrect(hx - .003, hz - .003, .15, 10), [], low, .012, s['shell'], flat(x0, y0 + low, z0))
+    for i, c in enumerate((GOLD, (.9, .36, .3), (.36, .55, .95), (.3, .75, .8))):   # the monitor's stripes, small
+        o = box('Mouse stripe', (0, 0, 0), (.0085, .0015, .024), Mat('stripe', c, .4).m, .001)
+        o.location = P(x0 - .03 + i * .02, y0 + top(-.3) + .0125, z0 - .3)
+        o.rotation_euler = (math.radians(-7), 0, 0)
+    tube('Mouse boot', [(x0, y0 + .1, z0 + hz - .03), (x0, y0 + .098, z0 + hz + .04), (x0, y0 + .09, z0 + hz + .1)], .026, s['inner'])
+    tube('Mouse lead', LEAD, .0165, s['inner'], res=3)
+
+
+LEAD = [(2.1, .118, -2.25), (2.1, .105, -2.12), (2.12, .05, -1.98), (2.2, .037, -1.8), (2.32, .035, -1.55), (2.33, .035, -1.28), (2.2, .035, -1.0), (2.04, .035, -.8), (1.96, .06, -.62), (1.9, .12, -.45)]
 
 
 def extras(s):
@@ -759,6 +815,7 @@ def ray():
     if SHOT not in ('main', 'carousel', 'close'):
         return
     m = bpy.data.materials.new('ray')
+    m['led'] = True
     m.use_nodes = True
     t = m.node_tree
     t.nodes.clear()
@@ -866,6 +923,13 @@ def beam():
         setattr(c, k, False)
 
 
+def group(name):
+    """Everything built since the last call is this group's (the layers bake.py renders)."""
+    for o in bpy.data.objects:
+        if 'group' not in o:
+            o['group'] = name
+
+
 # --- build and render -------------------------------------------------------------------------------------------------------------------
 
 t0 = time.time()
@@ -883,21 +947,37 @@ w.mist_settings.start, w.mist_settings.depth, w.mist_settings.falloff = 11., 14.
 if LOOK == 'today':
     today()
 else:
-    room()
-    stand()
+    group('')
+    for name, make in (('room', room), ('stand', stand), ('glass', lambda: glass_('menu' if SHOT == 'menu' else 'standby', 3.4 if SHOT != 'menu' else 1.2))):
+        make()
+        group(name)
     s = shells()
-    glass_('menu' if SHOT == 'menu' else 'standby', 3.4 if SHOT != 'menu' else 1.2)
-    monitor(s)
-    drive(s)
-    keyboard(s)
-    extras(s)
+    for name, make in (('monitor', monitor), ('drive', drive), ('keyboard', keyboard), ('mouse', mouse if cream else None), ('extras', extras)):
+        if make:
+            make(s)
+            group(name)
     lights()
+    group('lights')
 if SHOT == 'carousel':
     disks()
 if E('HIDE'):
     for o in list(bpy.data.objects):
         if any(o.name.startswith(h) for h in E('HIDE').split(',')):
             bpy.data.objects.remove(o)
+if PART:  # one kind of light only
+    for l in bpy.data.lights:
+        if bool(l.get('led')) != (PART == 'led'):
+            l.energy = 0.
+    for m in bpy.data.materials:
+        if m.node_tree and bool(m.get('led')) != (PART == 'led'):
+            for n in m.node_tree.nodes:
+                if n.type == 'EMISSION' or n.type == 'BSDF_PRINCIPLED':
+                    k = n.inputs['Strength' if n.type == 'EMISSION' else 'Emission Strength']
+                    for x in list(k.links):
+                        m.node_tree.links.remove(x)
+                    k.default_value = 0.
+    if PART == 'led':
+        bg.inputs[1].default_value = 0.
 if E('BLEND'):
     bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(E('BLEND')))
 r = S.render
@@ -914,9 +994,10 @@ r.image_settings.media_type = 'MULTI_LAYER_IMAGE'
 r.image_settings.file_format = 'OPEN_EXR_MULTILAYER'
 r.image_settings.color_depth = '16'
 r.filepath = os.path.abspath(OUT)
-if E('BORDER'):  # x0,x1,y0,y1 of the picture, y up
-    r.use_border = True
-    r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = (float(v) for v in E('BORDER').split(','))
-print('built', round(time.time() - t0, 1), 's,', len(bpy.data.objects), 'objects', flush=True)
-bpy.ops.render.render(write_still=True)
-print('rendered', round(time.time() - t0, 1), 's', flush=True)
+if not SCENE:
+    if E('BORDER'):  # x0,x1,y0,y1 of the picture, y up
+        r.use_border = True
+        r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = (float(v) for v in E('BORDER').split(','))
+    print('built', round(time.time() - t0, 1), 's,', len(bpy.data.objects), 'objects', flush=True)
+    bpy.ops.render.render(write_still=True)
+    print('rendered', round(time.time() - t0, 1), 's', flush=True)
