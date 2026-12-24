@@ -221,7 +221,7 @@ namespace Arena
         /// lattice round it. Frenzy: red, the eggs boiling, her wings torn. Last Stand: shrunken, cracked, leaking honey. Up on her wings in a dive.
         void MsQueen(Enemy e, Rgba col0, float t)
         {
-            if (BmStand("HiveQueen"))  // (BossBlender.cs)
+            if (BmQueen(e, t))  // (QueenBlender.cs)
                 return;
             const float k = MsUnits * 1.45f / 50f, tx = 29f * k;                          // (her top-down drawing's units; where her thorax is)
             var q = e.Queen;
@@ -371,7 +371,7 @@ namespace Arena
         /// who it swallowed shows in its throat. Gorging swells it with bile, Ravenous splits its skin, the Last Stand burns in the cracks.
         void MsDevourer(Enemy e, Rgba col, float t)
         {
-            if (BmStand("Devourer"))  // (BossBlender.cs)
+            if (BmDevourer(e, t))  // (DevourerBlender.cs)
                 return;
             var s = e.Devour;
             int stage = s == null ? 0 : (int)(s.TransT > 0f ? s.TransTo : s.Stage);

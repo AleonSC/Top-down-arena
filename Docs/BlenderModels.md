@@ -13,7 +13,10 @@ figure built in code (F1, World, "Blender bosses (3D view)", on by default); the
 | Duelist (and his decoys) | yes | `DuelistBlender.cs` |
 | Lich (and the Wraith) | yes | `LichBlender.cs` |
 | Twin Reapers, Dual Reaper | yes | `ReaperBlender.cs` |
-| Storm Herald, Hive Queen, Devourer, Singularity, Eclipse | not yet | |
+| Storm Herald | yes | `HeraldBlender.cs` |
+| Hive Queen | yes | `QueenBlender.cs` |
+| Devourer | yes | `DevourerBlender.cs` |
+| Singularity, Eclipse | not yet | |
 
 **The Hive Queen's faction is modelled and posed (Dec 24, the owner's ask)**: all eight bees, on by default; F1, World, "Blender Hive bees (3D view)"
 switches back to the insects built in code. Her own Drones, Bombers and Eggs are too (the same day, the same switch: `QueenKinBlender.cs`), and
@@ -82,15 +85,15 @@ The other bosses at zoom 1.6, the whole scene, measured the same way (8.4 ms wit
 
 | Boss | Built in code | Blender |
 |---|---|---|
-| Hive Queen | 10.5 ms | 14.6 ms |
+| Hive Queen (posed) | 19.7 ms | 18.9 ms |
 | Reaper of Dusk (posed) | 11.3 ms | 16.4 ms |
 | Dual Reaper (posed) | 12.3 ms | 20.1 ms |
 | Singularity | 9.0 ms | 12.6 ms |
 | Colossus (posed) | 12.2 ms | 17.5 ms |
 | Duelist (posed) | 10.7 ms | 12.9 ms |
 | Lich (posed) | 12.7 ms | 16.3 ms |
-| Storm Herald | 9.6 ms | 13.8 ms |
-| Devourer | 12.0 ms | 13.3 ms |
+| Storm Herald (posed) | 14.3 ms | 15.5 ms |
+| Devourer (posed) | 16.1 ms | 22.3 ms |
 | Eclipse | 13.3 ms | 15.0 ms |
 
 The Dual Reaper is Dusk's and Dawn's own models back to back, each drawn a fineness down; its file holds only what joins them.
