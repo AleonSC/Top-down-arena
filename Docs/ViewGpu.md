@@ -1,7 +1,7 @@
 # The 3D view on the graphics card (design)
 
 Status: **steps 1 and 2 built** (Dec 24). Step 1: the camera, the fades and the haze are a shader, and models stay on the card as triangles. Step 2: the card
-poses and lights the models itself, every one that goes through the kit, now and later. The looks were compared model by model; the light option is the owner's pick.
+poses and lights the models itself, every one that goes through the kit, now and later. Light at each corner, as before (the owner's pick, Dec 24, over light at each pixel).
 
 The 3D view was drawn on the processor: every triangle of every frame through the camera, cut, hazed and sent to the graphics card again.
 That was most of what a fight cost, for every faction, not only the Warden's.
