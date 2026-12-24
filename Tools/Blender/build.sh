@@ -1,6 +1,8 @@
 #!/bin/bash
-# Usage: Tools/Blender/build.sh <model>   (e.g. warden)
-# Runs Tools/Blender/<model>.py in Blender (the bpy package, no window) and writes Assets/Resources/Models/<Model>.bytes: about 10 s.
+# Usage: Tools/Blender/build.sh <model>   (warden, colossus, devourer, duelist, eclipse, herald, lich, queen, reapers, singularity)
+# QUICK=1: the finest level only, to look at a model while you work on it.
+# Runs Tools/Blender/<model>.py in Blender (the bpy package, no window) and writes Assets/Resources/Models/<Model>.bytes: about 10 s (the
+# reapers' three figures: 40 s).
 # The first run installs Blender into Tools/Blender/.venv (1 GB, not in git; BVENV=<folder> elsewhere). Blender 5.3 needs Python 3.13.
 set -e
 cd "$(dirname "$0")"
@@ -9,4 +11,10 @@ if [ ! -x "$V/bin/python" ]; then
   "${PYTHON:-python3.13}" -m venv "$V"
   "$V/bin/pip" install -q bpy==5.3.1 numpy
 fi
-"$V/bin/python" "$1.py" "../../Assets/Resources/Models/${1^}.bytes"
+out=../../Assets/Resources/Models
+case "$1" in
+  reapers) "$V/bin/python" reapers.py "$out" ;;  # (ReaperOfDusk, ReaperOfDawn, DualReaper)
+  queen) "$V/bin/python" queen.py "$out/HiveQueen.bytes" ;;
+  herald) "$V/bin/python" herald.py "$out/StormHerald.bytes" ;;
+  *) "$V/bin/python" "$1.py" "$out/${1^}.bytes" ;;
+esac

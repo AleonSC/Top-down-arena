@@ -25,6 +25,8 @@ namespace Arena
 
         void MsLich(Enemy e, Rgba col, float t)
         {
+            if (BmStand("Lich"))  // (BossBlender.cs)
+                return;
             int stage = e.Lich == null ? 0 : (int)e.Lich.Stage;
             float shed = LichShed(e, t);
             Rgba glow = LichStageCol(e).WithAlpha(1f);
@@ -309,6 +311,8 @@ namespace Arena
         /// white mask and a long rapier.
         void MsMaestro(Enemy e, Rgba col, float t)
         {
+            if (BmStand("Duelist"))  // (BossBlender.cs)
+                return;
             var m = MaestroPoseOf(e, t);
             var d = e.Duel;
             if (e.Type == EnemyType.Decoy && decoySeen.TryGetValue(e.Id, out var seen) && t - seen.At < DecoyEntry)
@@ -538,6 +542,8 @@ namespace Arena
 
         void MsSingularity(Enemy e, Rgba col, float t)
         {
+            if (BmStand("Singularity", 27f, true))  // (BossBlender.cs)
+                return;
             int heat = SingHeat(e);
             Vector3 c = V3(0f, 0f, 27f + Mathf.Sin(t * 1.3f) * 1.4f);
             float spin = t * (e.Phase == Game.SingPull ? 2.2f : 0.7f);
@@ -573,6 +579,8 @@ namespace Arena
         /// Totality but for a burning ring and the diamond on its far edge.
         void MsEclipse(Enemy e, Rgba col, float t)
         {
+            if (BmStand("Eclipse", 30f, true))  // (BossBlender.cs)
+                return;
             var s = e.Eclipse;
             int stage = EclipseStageOf(e);
             float swell = EclipseSwell(e), cover = Mathf.Clamp01(stage / 5f), R = 20f * (1f + 0.08f * swell);

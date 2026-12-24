@@ -273,6 +273,8 @@ namespace Arena
         /// staff with a crackling head, posed for each turn (HeraldPoseOf).
         void MsHerald(Enemy e, Rgba col, float t)
         {
+            if (BmStand("StormHerald"))  // (BossBlender.cs)
+                return;
             var s = e.Herald;
             int stage = s == null ? 0 : (int)s.Stage, seed = (int)(t * 14f) + e.Id;
             float wind = s == null || s.TransT > 0f ? 0f : s.Wind;
@@ -533,6 +535,8 @@ namespace Arena
         /// moon or sun on its back.
         void MsTwin(Enemy e, Rgba col, float t)
         {
+            if (BmStand(e.Type == EnemyType.ReaperOfDusk ? "ReaperOfDusk" : "ReaperOfDawn"))  // (BossBlender.cs)
+                return;
             bool dusk = e.Type == EnemyType.ReaperOfDusk;
             var R = game.Reapers;
             var rp = R == null ? null : dusk ? R.ReapA : R.ReapB;
@@ -589,6 +593,8 @@ namespace Arena
         /// pinwheel. It unfurls out of the merge and shakes apart as it splits.
         void MsDual(Enemy e, Rgba col, float t)
         {
+            if (BmStand("DualReaper"))  // (BossBlender.cs)
+                return;
             var R = game.Reapers;
             float birth = DualBirth(), crack = R != null && R.Trans == 2 ? Mathf.Clamp01(R.TransT / Game.SplitBurst) : 0f, b = 4f + Mathf.Sin(t * 2.4f) * 1.4f;
             mU *= 0.35f + 0.65f * EaseOutBack(birth);
