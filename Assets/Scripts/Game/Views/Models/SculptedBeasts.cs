@@ -371,7 +371,7 @@ namespace Arena
         /// who it swallowed shows in its throat. Gorging swells it with bile, Ravenous splits its skin, the Last Stand burns in the cracks.
         void MsDevourer(Enemy e, Rgba col, float t)
         {
-            if (BmStand("Devourer"))  // (BossBlender.cs)
+            if (BmDevourer(e, t))  // (DevourerBlender.cs)
                 return;
             var s = e.Devour;
             int stage = s == null ? 0 : (int)(s.TransT > 0f ? s.TransTo : s.Stage);
