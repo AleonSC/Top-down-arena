@@ -13,7 +13,8 @@ figure built in code (F1, World, "Blender bosses (3D view)", on by default); the
 | Duelist (and his decoys) | yes | `DuelistBlender.cs` |
 | Lich (and the Wraith) | yes | `LichBlender.cs` |
 | Twin Reapers, Dual Reaper | yes | `ReaperBlender.cs` |
-| Storm Herald, Hive Queen, Devourer, Singularity, Eclipse | not yet | |
+| Storm Herald | yes | `HeraldBlender.cs` |
+| Hive Queen, Devourer, Singularity, Eclipse | not yet | |
 
 **The Hive Queen's faction is modelled and posed (Dec 24, the owner's ask)**: all eight bees, on by default; F1, World, "Blender Hive bees (3D view)"
 switches back to the insects built in code. Her own Drones, Bombers and Eggs are still built in code.
@@ -85,7 +86,7 @@ The other bosses at zoom 1.6, the whole scene, measured the same way (8.4 ms wit
 | Colossus (posed) | 12.2 ms | 17.5 ms |
 | Duelist (posed) | 10.7 ms | 12.9 ms |
 | Lich (posed) | 12.7 ms | 16.3 ms |
-| Storm Herald | 9.6 ms | 13.8 ms |
+| Storm Herald (posed) | 14.3 ms | 15.5 ms |
 | Devourer | 12.0 ms | 13.3 ms |
 | Eclipse | 13.3 ms | 15.0 ms |
 
