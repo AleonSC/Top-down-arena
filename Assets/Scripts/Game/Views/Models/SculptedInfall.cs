@@ -45,6 +45,8 @@ namespace Arena
         /// Debris: a dark rock with violet in its cracks, tumbling at you, two chips drifting with it.
         void MsDebris(Enemy e, Rgba col, float t)
         {
+            if (BmDebris(e, t))  // (made in Blender: InfallBlender.cs)
+                return;
             float rot = t * 2.4f + e.Id * 1.7f, z = 21f + Mathf.Sin(t * 3f + e.Id) * 1.5f;
             Rgba stone = new Rgba(0.27f, 0.22f, 0.36f);
             msFlat = true;
@@ -73,6 +75,8 @@ namespace Arena
         /// The Void Acolyte: a hooded robe, a tiny black hole between its hands that swells as it winds up.
         void MsVoidAcolyte(Enemy e, Rgba col, float t)
         {
+            if (BmVoidAcolyte(e, t))  // (made in Blender: InfallBlender.cs)
+                return;
             float wind = e.Winding ? 0.5f + 0.5f * Mathf.Sin(t * 18f) : 0f, R = 4.6f + 3.4f * wind;
             Rgba robe = MsNight.Mix(col, 0.16f), deep = MsVoid.Mix(col, 0.08f), trim = col.Mix(InfViolet, 0.25f);
             float b = MsRobe(e, robe, deep, trim, t);
@@ -85,6 +89,8 @@ namespace Arena
         /// The Pulsar: a neutron star afloat in two turning hoops, red at its poles where the beams leave.
         void MsPulsar(Enemy e, Rgba col, float t)
         {
+            if (BmPulsar(e, t))  // (made in Blender: InfallBlender.cs)
+                return;
             bool live = e.Phase == 1 || e.Phase == 2;
             float z = 24f + Mathf.Sin(t * 2f + e.Id) * 1.4f, spin = t * (live ? 9f : 3f), pulse = live ? 0.5f + 0.5f * Mathf.Sin(t * 20f) : 0f;
             Vector3 c = V3(0f, 0f, z);
@@ -124,6 +130,8 @@ namespace Arena
         /// The Graviton: a squat hulk in void plate, a reactor on its back, a well wheeling over its right hand, lifted as it winds up.
         void MsGraviton(Enemy e, Rgba col, float t)
         {
+            if (BmGraviton(e, t))  // (made in Blender: InfallBlender.cs)
+                return;
             float lift = e.Winding ? 0.5f + 0.5f * Mathf.Sin(t * 16f) : 0f;
             Rgba cloth = MsNight, plate = MsNight.Mix(col, 0.4f), dark = MsVoid.Mix(col, 0.12f);
             float b = MsLegs(e, 16f, 7f, 4.6f, cloth, plate, dark, 7f);
@@ -143,11 +151,17 @@ namespace Arena
             MsHelm(plate, col.Mix(Rgba.White, 0.4f), dark, b, 3f);
         }
 
-        void MsSmallWell(Enemy e, Rgba col, float t) => MsHole(V3(0f, 0f, 20f), 13f, t, 0f);
+        void MsSmallWell(Enemy e, Rgba col, float t)
+        {
+            if (!BmSmallWell(e, t))  // (made in Blender: InfallBlender.cs)
+                MsHole(V3(0f, 0f, 20f), 13f, t, 0f);
+        }
 
         /// The Orbiter: a dark core with an eye, three orbs wheeling round it at the distance they hit; the one it throws flares toward you.
         void MsOrbiter(Enemy e, Rgba col, float t)
         {
+            if (BmOrbiter(e, col, t))  // (made in Blender: InfallBlender.cs)
+                return;
             float z = 23f + Mathf.Sin(t * 2.4f + e.Id) * 1.2f, R = Game.OrbiterOrbit / mU;
             msGloss = 0.9f;
             MsBlob(0f, 0f, z, 14f, 14f, 14f, MsNight.Mix(col, 0.12f));
@@ -184,6 +198,8 @@ namespace Arena
         /// The Collapsar: a pink star in broken plates that shrinks and darkens as it's hurt, its core showing through.
         void MsCollapsar(Enemy e, Rgba col, float t)
         {
+            if (BmCollapsar(e, t))  // (made in Blender: InfallBlender.cs)
+                return;
             float hp = e.MaxHp > 0f ? Mathf.Clamp01(e.Hp / e.MaxHp) : 1f, hurt = 1f - hp, R = 21f * (0.6f + 0.4f * hp), z = 28f + Mathf.Sin(t * 1.6f + e.Id);
             MsGlow(0f, 0f, z, R * 1.35f, R * 1.35f, R * 1.35f, InfPink.WithAlpha(0.1f + 0.08f * hurt));
             msGloss = 0.7f;
@@ -206,6 +222,8 @@ namespace Arena
         /// The Lens: a hooded walker holding a tall lens of cyan glass before it in both hands.
         void MsLens(Enemy e, Rgba col, float t)
         {
+            if (BmLens(e, t))  // (made in Blender: InfallBlender.cs)
+                return;
             Rgba robe = new Rgba(0.18f, 0.22f, 0.32f).Mix(col, 0.1f), deep = new Rgba(0.11f, 0.13f, 0.2f), rim = InfCyan.Mix(Rgba.White, 0.25f);
             float b = MsRobe(e, robe, deep, col.Mix(Rgba.White, 0.1f), t), x = 22f, z = 28f, ry = 27f, rz = 24f;
             MsSleeves(V3(x - 2f, 13f, 17f + b), V3(x - 2f, -13f, 17f + b), robe, new Rgba(0.6f, 0.66f, 0.76f), b);
@@ -237,6 +255,8 @@ namespace Arena
         /// The White Dwarf: a small white star, spiked; it swells and blazes before its pulse.
         void MsWhiteDwarf(Enemy e, Rgba col, float t)
         {
+            if (BmWhiteDwarf(e, t))  // (made in Blender: InfallBlender.cs)
+                return;
             float flash = e.Phase == 1 ? Mathf.Clamp01(e.SeenT / Game.WhiteFlash) : 0f, R = 14f * (0.85f + 0.3f * flash), z = 25f + Mathf.Sin(t * 3f + e.Id) * 1.4f;
             Vector3 c = V3(0f, 0f, z);
             for (int k = 0; k < 2; k++)
@@ -254,6 +274,8 @@ namespace Arena
         /// An Implosion: rings closing in on a black core that shrinks to nothing.
         void MsImplosion(Enemy e, Rgba col, float t)
         {
+            if (BmImplosion(e, t))  // (made in Blender: InfallBlender.cs)
+                return;
             float k = Mathf.Clamp01(e.SeenT / Game.ImplosionTime), u = MsUnits / e.Radius, R = Mathf.Lerp(12f, 3f, k) * u;
             Vector3 c = V3(0f, 0f, 20f);
             MsGlow(0f, 0f, 20f, 15f * u * 0.8f, 15f * u * 0.8f, 15f * u * 0.8f, Rgba.White.WithAlpha(0.12f + 0.25f * k));
