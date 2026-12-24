@@ -10,6 +10,8 @@ namespace Arena
     {
         void MsInsect(Enemy e, Rgba col, float t)
         {
+            if (BmBee(e, t))  // (made in Blender: HiveBlender.cs)
+                return;
             var o = HiveSpecOf(e.Type);
             float k = MsUnits * 1.45f / ((2f * o.AbdX + o.Th * 1.5f + 1.5f * o.Head) * 0.5f), q = k * 0.8f;  // figure units to one of the spec's: along the floor, and for the body
             bool lob = e.Type == EnemyType.HoneyLobber, plated = Game.SoldierCharging(e);
