@@ -151,14 +151,25 @@ namespace Arena
             return to;
         }
 
+        /// As near `to` as an arm `len` long gets from `from` (stretched no more than a tenth).
+        static Vector3 BmReach(Vector3 from, Vector3 to, float len)
+        {
+            float far = (to - from).magnitude;
+            return far > len * 1.1f ? from + (to - from) * (len * 1.1f / far) : to;
+        }
+
+        /// Which way along the arena's floor `d` is, in the figure's frame.
+        Vector3 BmToward(V2 d)
+        {
+            var v = V3(d.X * mDir.X + d.Y * mDir.Y, d.X * mSide.X + d.Y * mSide.Y, 0f);
+            return v.sqrMagnitude > 1e-6f ? v.normalized : Vector3.right;
+        }
+
         /// An arm in a sleeve, one piece `len` long at rest that bends at its middle by its weight, from `from` to `to`, its elbow toward
         /// `bend`, stretched no more than a tenth. Where its wrist is; `end`: which way its far half runs.
         Vector3 BmSleeve(string group, Vector3 from, Vector3 to, Vector3 bend, out Vector3 end, float len = 24f, float bias = 0f)
         {
-            Vector3 d = to - from;
-            float far = d.magnitude;
-            if (far > len * 1.1f)
-                to = from + d * (len * 1.1f / far);
+            to = BmReach(from, to, len);
             float half = len * 0.5f, stretch = Mathf.Max(1f, (to - from).magnitude / (len * 0.998f));
             Vector3 joint = BmKnee(from, to, half * stretch, half * stretch, bend), up = (joint - from).normalized;
             end = (to - joint).normalized;
@@ -167,6 +178,45 @@ namespace Arena
             bmBendX = half; bmBendZ = 0f;
             BmDraw(bmM.Part(group, bmLv), stretch, bias);
             return to;
+        }
+
+        /// A hand closed round a rod: the group's wrist at `at`, its arm coming along `end`; `s` its side (1 left, -1 right).
+        void BmFist(string group, Vector3 at, Vector3 end, Vector3 rod, int s, float bias = 0f) => BmHang(group, BmBone.Along(at, end, Vector3.Cross(end, rod) * -s), bias);
+
+        // What a pose goes to, reached smoothly, so one gesture flows into the next: a boss's own places by its key
+        class BmFlow
+        {
+            public float T;
+            public readonly Vector3[] V = new Vector3[10];
+        }
+
+        readonly System.Collections.Generic.Dictionary<int, BmFlow> bmFlows = new System.Collections.Generic.Dictionary<int, BmFlow>();
+        BmFlow bmFlow;
+        float bmFlowK, bmFlowDt;
+
+        /// Before BmEase: whose pose it is, and how fast it goes (a second's share, about 1 / `rate` s to get there).
+        void BmEaseFor(int key, float t, float rate)
+        {
+            if (!bmFlows.TryGetValue(key, out bmFlow))
+            {
+                if (bmFlows.Count > 24)
+                    bmFlows.Clear();
+                bmFlows[key] = bmFlow = new BmFlow { T = -99f };
+            }
+            bmFlowDt = t - bmFlow.T;
+            bmFlowK = bmFlowDt < 0f || bmFlowDt > 0.4f ? 1f : 1f - Mathf.Exp(-rate * bmFlowDt);  // (unseen for a while: there at once)
+            bmFlow.T = t;
+        }
+
+        Vector3 BmEase(int i, Vector3 to) => bmFlow.V[i] = Vector3.Lerp(bmFlow.V[i], to, bmFlowK);
+
+        /// -1 to 1, an attack every `every` seconds, `since` the last (below 0: before the first): drawn back, struck through in `quick`, and back.
+        static float BmStrike(float since, float every, float quick = 0.16f)
+        {
+            if (since < 0f)
+                return -TEase(1f + since / Mathf.Min(0.6f, every));
+            float c = since % every;
+            return c < quick ? -1f + 2f * TEase(c / quick) : 1f - 2f * TEase((c - quick) / (every * 0.8f - quick));
         }
 
         // A cloth hung on a bone, the further down its weight says the looser: what BmClothAt needs of it

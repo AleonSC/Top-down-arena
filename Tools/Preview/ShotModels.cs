@@ -70,15 +70,18 @@ partial class Shot {
         } else if (parts[0] == "enemies") {
           var e = (Enemy)sp.Invoke(g, new object[] { Enum.Parse(typeof(EnemyType), names[i].Split('~')[0]), at, 0f, 0, false });
           e.SpawnT = 0f; e.Spawning = false; e.Disp = e.Pos = at; e.Facing = face;
+          if (Game.IsReaper(e.Type)) g.Reapers = null;  // (staged anew below)
           foreach (var pose in (names[i].Contains("~") ? names[i].Substring(names[i].IndexOf('~') + 1).Replace('~', ',') : Environment.GetEnvironmentVariable("MODELPOSE") ?? "").Split(',')) {
             if (pose == "wind") e.Winding = true;
             else if (pose == "walk") Walking(e, 6f + 21f * (i % 2));
             else if (pose.Contains("=")) {  // (a field of the boss's own state)
-              if (e.Boss == null) {
+              bool reaper = Game.IsReaper(e.Type);  // (theirs is the game's: Game.Reapers; a twin's reap: ReapA=Phase@1/T@0.2)
+              if (reaper) g.Reapers = g.Reapers ?? new ReaperFight();
+              else if (e.Boss == null) {
                 string own = e.Type == EnemyType.HiveQueen ? "Queen" : e.Type == EnemyType.StormHerald ? "Herald" : e.Type == EnemyType.Duelist ? "Duel" : e.Type == EnemyType.Singularity ? "Sing" : e.Type == EnemyType.Devourer ? "Devour" : e.Type.ToString();
                 typeof(Enemy).GetField("Boss").SetValue(e, Activator.CreateInstance(typeof(Enemy).GetProperty(own).PropertyType));
               }
-              object own2 = e.Boss;
+              object own2 = reaper ? g.Reapers : (object)e.Boss;
               var kv = pose.Split('='); var ff = own2.GetType().GetField(kv[0]);
               Func<Type, string, object> val = (ty, v) => ty.IsEnum ? Enum.Parse(ty, v) : ty == typeof(V2) ? at + new V2(float.Parse(v.Split('*')[0], ic), float.Parse(v.Split('*')[1], ic)) : Convert.ChangeType(v, ty, ic);
               if (ff.FieldType.IsGenericType) {  // (one more in a list of its: Rings=Warn@0.2/Radius@60/Center@0*0, a place as x*y from it)
@@ -86,6 +89,7 @@ partial class Shot {
                 foreach (var f1 in kv[1].Split('/')) { var fv = f1.Split('@'); var fi = item.GetType().GetField(fv[0]); fi.SetValue(item, val(fi.FieldType, fv[1])); }
                 ((System.Collections.IList)ff.GetValue(own2)).Add(item);
               }
+              else if (ff.FieldType == typeof(ReaperReap)) foreach (var f1 in kv[1].Split('/')) { var fv = f1.Split('@'); var fi = typeof(ReaperReap).GetField(fv[0]); fi.SetValue(ff.GetValue(own2), val(fi.FieldType, fv[1])); }
               else ff.SetValue(own2, val(ff.FieldType, kv[1]));
             }
             else if (pose.StartsWith("r")) e.Radius = float.Parse(pose.Substring(1), ic);
