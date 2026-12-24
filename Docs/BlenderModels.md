@@ -24,6 +24,9 @@ the Hive Drones and Bomber Escort that fly for you; the Queen herself is with th
 **The Twin Reapers' faction, the Dusk and Dawn cult, is modelled and posed too (Dec 24, the owner's ask)**: all eight, on by default; F1, World, "Blender cult
 (3D view)" switches back to the figures built in code (`CultBlender.cs`).
 
+**The Eclipse's faction, the Penumbral Court, is modelled and posed (Dec 24, the owner's ask)**: all eight, on by default; F1, World, "Blender Penumbral
+Court (3D view)" switches back to the figures built in code (`PenumbralBlender.cs`).
+
 **The Singularity's faction, the Infall, is modelled and posed (Dec 24, the owner's ask)**: all eight enemies, the Graviton's Small Well and the
 Collapsar's Implosion, on by default; F1, World, "Blender Infall (3D view)" switches back to the figures built in code.
 
@@ -35,6 +38,9 @@ pile it leaves, and the slab a Slab Bearer drops, on by default; F1, World, "Ble
 
 **The Devourer's faction, the Larder, is modelled and posed (Dec 24, the owner's ask)**: all eight enemies and the Morsel the Carcass Bearer drops, on by
 default; F1, World, "Blender Larder (3D view)" switches back to the figures built in code.
+
+**The Storm Herald's faction, the Squall, is modelled and posed (Dec 24, the owner's ask)**: all eight enemies, on by default; F1, World,
+"Blender Squall (3D view)" switches back to the figures built in code (`SquallBlender.cs`).
 
 **The Lich's faction, the zombies, is modelled and posed too (Dec 24, the owner's ask)**: Zombie Infection's seven and his Grave Caller, on by default; F1, World,
 "Blender zombies (3D view)" switches back to the figures built in code (`ZombieBlender.cs`). His own summons (Phylactery, skeletons, graves) are still built in code.
@@ -100,6 +106,20 @@ real hands and faces, and soft shadows baked into the folds, which code solids c
 | Lens | a steel-blue pilgrim with a loupe, a clawed ring of glass carried by a bar | a glint slides over the glass; its body shows through |
 | White Dwarf | a cut diamond with six long points in a fine ring | swells white before its pulse, its points growing |
 
+The Penumbral Court: `penumbral.py` builds it (`build.sh penumbral [Ember ...]`: 12 s for all) in umber, gold and ivory for the sun's, slate, silver and violet for the moon's.
+`PenumbralBlender.cs` poses it with the sizes and reach of the figures built in code: the moon goes round where it hits, the lantern swells to its flash.
+
+| Of the Court | Dressed as | What it shows |
+|---|---|---|
+| Ember | a small face with a sun on its brow, in a flame three colours deep | streams behind it as it runs, shedding sparks |
+| Corona Priest | umber and gold, an ivory stole of suns, a halo of blades and short flames | a small sun cupped in its hands; calling, its arms go up and out, a sun in each, and the halo's rays draw out, white |
+| Heliograph | brass goggles, a sun mirror held in both fists | a glint slides over the glass; it whitens as it aims, and burns |
+| Moonward | plate the colour of the moon, a crescent-horned helm, a violet plume, tabard and cape | its cratered moon goes round it; it turns to the nearest player |
+| Gnomon | a chipped stone dial on clawed feet, a caged sun on a crook behind | its hand goes round; planted, the sun swells and light runs in its cracks |
+| Dusk Lobber | violet sewn with stars, a hood with a star at its tip | a ball of night in a broken ring over its palm: lifted overhead, thrown, then a new one gathers |
+| Sickle | slate, silver hems, bound forearms, a stole of moons | the crescent upright beside it; winding up, it lifts and shines |
+| Nova | a scowling gold star, thirteen spikes in worn sockets | the spikes wheel; lit, it swells, reddens and shakes, its mouth opening |
+
 9. `court.py` builds the Masked Court (`build.sh court [Fencer ...]`: 12 s for all) from one wardrobe: navy coats, white hose, porcelain masks with long noses, each with its own trim.
    Blades are as long as in the figures built in code (their reach shows). `CourtBlender.cs` poses it: one stance for each thing a courtier does, eased from one to the next.
 
@@ -144,7 +164,21 @@ real hands and faces, and soft shadows baked into the folds, which code solids c
 | Maw Priest | a dark red robe with a maw stood open in it, a ruff of great teeth, hands of bone | the maw chews; charging, it gapes and burns, the hands lifted |
 | Morsel | a roast on its bone, scored and tied | bobs |
 
-12. `zombies.py` builds the Lich's faction (`build.sh zombies [Shambler ...]`: 25 s for all). Flesh, hair and cloth are sculpted as distance fields (`clay`, on
+12. `squall.py` builds the Storm Herald's faction (`build.sh squall [DustDevil ...]`: 30 s for all) in his copper, porcelain and arc blue; the crews share a helmet, pauldrons, boots and
+    gauntlets, `SquallBlender.cs` poses them (`BmCrew`). `fade` colours a body smoothly from one place to another (`Mat.ramp`): the clouds, the whirlwind, the Pylon's globe.
+
+| Enemy | Made as | What it shows |
+|---|---|---|
+| Dust Devil | six whorls of wind round a dark throat, slanted eyes, dust at its foot, stones caught up in it | writhes as it spins, its foot leading as it chases |
+| Squall Gunner | an oilskin coat under steel plate, a horn of a wind cannon with a turbine in it, a vane on the tank on its back | the vane points the way its shots will curve; the turbine races as it winds up |
+| Stormcaller | a slate mantle scrolled like the edge of a cloud, a tall cowl with amber eyes, a crooked staff with a copper fork | lifts the staff; a small storm gathers over the fork and strikes it |
+| Grounder | a diver's suit and a drum of wire behind a riveted copper shield with three lightning rods | a cell of the shield lights for every shot it drinks; nearly full, arcs leap from rod to rod |
+| Pylon | a riveted housing on three piston legs, copper wound between porcelain, a globe of plasma in three claws | squats when planted; the globe flickers, then swells as the claws open and the windings burn |
+| Lineman | a hard hat with a lamp, lit goggles, bright braces, two coils on its back, a long insulated prod | sparks leap the fork, an arc joins its coils as it winds up |
+| Thunderhead | a heaped cloud, its brow drawn down over its eyes | lights up from within before its row, lightning veins on it, three bolts under it instead of one |
+| Ball Lightning | a white heart turning in a thin shell, forked bolts crawling round it | the bolts jump about; it blinks white before it bursts |
+
+13. `zombies.py` builds the Lich's faction (`build.sh zombies [Shambler ...]`: 25 s for all). Flesh, hair and cloth are sculpted as distance fields (`clay`, on
    `WardenLineup/clay.py`), meshed once and thinned by Blender to so many triangles a fineness; teeth, nails, ribs and buckles are built with the kit. Colours shade
    into each other over one material (`Mat(tone=...)`: rot, stains, acid burns), and `soft` keeps thinned flesh smooth while its edges stay sharp.
 
@@ -214,6 +248,14 @@ Twenty-four Hive bees walking (ten Workers, four Soldiers, one or two of each ot
 
 The Queen's own, twelve Drones, four Bombers and four Eggs at zoom 1.3: 10.4 ms built in code, 14.0 ms in Blender (6.0 ms without them).
 
+Twenty-four of the Penumbral Court walking (ten Embers, three Corona Priests, three Sickles, one Moonward, one Gnomon, two of each other), the whole scene (4.3 ms
+without them):
+
+| Zoom | Built in code | Blender |
+|---|---|---|
+| 1.3 | 8.8 ms | 12.0 ms |
+| 3 | 11.2 ms | 15.0 ms |
+
 Twenty-four cultists walking (eight Wisps, four Acolytes, two of each other), the whole scene (315,000 triangles a frame against 218,000):
 
 | Zoom | Built in code | Blender |
@@ -249,6 +291,14 @@ Twenty-four of the Larder walking (eight Gnawlings, four Butchers, two of each o
 | 1.3 | 13.0 ms | 15.4 ms |
 | 3 | 14.8 ms | 25.0 ms |
 
+Twenty-four of the Squall walking (ten Dust Devils, four Squall Gunners, one Thunderhead, one Ball Lightning, two of each other), the whole scene
+(390,000 triangles a frame against 254,000):
+
+| Zoom | Built in code | Blender |
+|---|---|---|
+| 1.3 | 12.9 ms | 17.2 ms |
+| 3 | 13.7 ms | 23.0 ms |
+
 Twenty-four zombies walking (eight Shamblers, four Runners, two of each other), the whole scene, drawn by the processor (the middle of four or five runs, which
 spread by a third; where the graphics card poses and lights them, Docs/ViewGpu.md, their size hardly counts):
 
@@ -264,6 +314,7 @@ spread by a third; where the graphics card poses and lights them, Docs/ViewGpu.m
 `MODELPOSE` in `ShotModels.cs`), `HIVEOLD=1` for the ones built in code. The Queen's own: `enemies:HiveDrone,HiveDrone~guard,HiveBomber~p2,HiveEgg~h0.4` (HiveDrone: a Shard with her in
 the room; `~guard`: shielding her), `minions:HiveDrone,HiveDrone~dazed,HiveBomber`, and her eggs in the air with `FLANKERS=1 QUEENHOLD=lay,0.35`.
 The cult: `enemies:Wisp,Acolyte~p1~s0.4,ScytheWraith~p2,Mourner~p1,Lamplighter~wind0.9,Gravedigger~h0.2`, `CULTOLD=1` for the ones built in code.
+The Penumbral Court: `enemies:CoronaPriest~wind0.9,Heliograph~p1~s0.6,Gnomon~p1~s0.8,DuskLobber~lob0.8,Nova~p1~s0.5`, `PENUMBRALOLD=1` for the ones built in code.
 The Infall: `MODELSHEET=enemies:VoidAcolyte~wind,Pulsar~p2,Collapsar~h0.4,WhiteDwarf~p1`, `INFALLOLD=1` for the ones built in code.
 The Masked Court: `enemies:Fencer~p1,Mummer~p2,Second~wind,Parrier~p17,BladeDancer~Dash=Dancer~DashWarn=0.3,Gallant~SaluteT=0.4` (`p` a Parrier's: its state times 8, and its
 cracks), `COURTOLD=1` for the ones built in code.
@@ -271,5 +322,6 @@ The Quarry: `MODELSHEET=enemies:Stomper~stomp0.6,RockHurler~lob0.8,SlabBearer~p1
 the pile and the slab.
 The Larder: `enemies:Gnawling~l1,Gulper~l2,Butcher~l1~t0.1,CarcassBearer~p10,HookThrower~p1,MawPriest~wind0.9,BileSpitter~lob0.8` (`~l1`: winding up, or a fed Gnawling; `~l2`: acting; a Carcass
 Bearer's `~p<state * 8 + cracks>`), `LARDEROLD=1` for the ones built in code.
+The Squall: `MODELSHEET=enemies:Stormcaller~wind,Grounder~p7,Pylon~p3,Thunderhead~p1`, `SQUALLOLD=1` for the ones built in code.
 The zombies: `enemies:Shambler~p8,Runner~walk,Spitter~p4,Crawler~p2,Shrieker~p4,Mender~p4,GraveCaller~p4`, `ZOMBIEOLD=1` for the ones built in code.
 `MODELFINE=<0-2>` holds any of them at one fineness. As the graphics card draws them: `GPU=1` before `shot.sh`, then `SS=4 BIG=1 python3 Tools/Preview/gpu.py x -o`.

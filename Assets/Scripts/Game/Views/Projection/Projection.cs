@@ -807,29 +807,35 @@ namespace Arena
                 return;  // its back
             float len = (b - a).Length;
             int n = Mathf.Max(1, Mathf.CeilToInt(len / PvSeg));
-            float shade = 0.7f + 0.3f * Mathf.Abs(outward.X);
-            var fill = new Rgba(0.07f, 0.08f, 0.12f, 1f).Mix(WallFill, 0.22f);
-            var face = new Color(fill.R * shade, fill.G * shade, fill.B * shade, 1f);
-            // (from the eye the bright lines are what shows where the walls run: those stay)
-            var ink = Ink.ToColor().WithAlpha(pvEye ? 1f : PvFaceEdgeA);
-            var seam = Ink.ToColor().WithAlpha(pvEye ? 0.22f : PvFaceSeamA);
-            float edgeH = pvEye ? 4f : PvFaceEdgeH, footA = pvEye ? 0.7f : PvFaceFootA;
             for (int i = 0; i < n; i++)
             {
                 V2 p = V2.Lerp(a, b, (float)i / n), q = V2.Lerp(a, b, (float)(i + 1) / n), m = (p + q) * 0.5f;
                 if (PvOffScreen(Mathf.Min(p.X, q.X), Mathf.Min(p.Y, q.Y), 0f, Mathf.Max(p.X, q.X), Mathf.Max(p.Y, q.Y), PvWallH))
                     continue;
                 PvGroupAt((m.X - pvCam.x) * pvFwd.x + (m.Y - pvCam.y) * pvFwd.y);
-                PvWallQuad(p, q, 0f, PvWallH, face);
-                PvWallQuad(p, q, PvWallH - edgeH, PvWallH, ink);
-                if (pvEye)
-                    PvWallQuad(p, q, PvWallH - 2.5f, PvWallH - 1.5f, NeonCore.ToColor().WithAlpha(1f));
-                PvWallQuad(p, q, 0f, 2.5f, ink.WithAlpha(footA));
-                PvWallQuad(p, p + (q - p).Normalized() * 1.5f, 0f, PvWallH, seam);
-                PvFaceStyle(p, q);
+                PvFacePart(p, q, outward);
                 PvWallLight(p, q, outward);
             }
             PvGroupAt(float.MaxValue);
+        }
+
+        /// One stretch of a face, p to q, its lines `lit` of the way up (1: full; the arena rendering in, Views/Arena/ArenaCrash.cs).
+        void PvFacePart(V2 p, V2 q, V2 outward, float lit = 1f)
+        {
+            float shade = 0.7f + 0.3f * Mathf.Abs(outward.X);
+            var fill = new Rgba(0.07f, 0.08f, 0.12f, 1f).Mix(WallFill, 0.22f);
+            var face = new Color(fill.R * shade, fill.G * shade, fill.B * shade, 1f);
+            // (from the eye the bright lines are what shows where the walls run: those stay)
+            var ink = Ink.ToColor().WithAlpha(pvEye ? 1f : PvFaceEdgeA * lit);
+            var seam = Ink.ToColor().WithAlpha(pvEye ? 0.22f : PvFaceSeamA * lit);
+            float edgeH = pvEye ? 4f : PvFaceEdgeH, footA = pvEye ? 0.7f : PvFaceFootA * lit;
+            PvWallQuad(p, q, 0f, PvWallH, face);
+            PvWallQuad(p, q, PvWallH - edgeH, PvWallH, ink);
+            if (pvEye)
+                PvWallQuad(p, q, PvWallH - 2.5f, PvWallH - 1.5f, NeonCore.ToColor().WithAlpha(1f));
+            PvWallQuad(p, q, 0f, 2.5f, ink.WithAlpha(footA));
+            PvWallQuad(p, p + (q - p).Normalized() * 1.5f, 0f, PvWallH, seam);
+            PvFaceStyle(p, q);
         }
 
         /// The 3D view: this frame's lights (shots, blasts, fire, muzzles: LightingLook.cs) on a piece of wall or a prop's side
@@ -1332,7 +1338,7 @@ namespace Arena
             const int n = 10;  // points per round end
             foreach (var b in pvBodies)
             {
-                if (!b.On || !b.Hid || b.Ghost)
+                if (!b.On || !b.Hid || b.Ghost || b.Me && pvGpu && PvOpens != PvOpening.Soft)
                     continue;
                 float w = Mathf.Max(PvOutlineMinW * 0.5f, b.W * 0.85f), top = Mathf.Max(b.Yt, b.Yb + 2.6f * w), cx = b.Cx + pvShakeX, yb = b.Yb + pvShakeY, yt = top + pvShakeY;
                 float a = b.Me ? 0.9f : 0.8f;

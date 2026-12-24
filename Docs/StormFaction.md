@@ -3,6 +3,7 @@
 **Status: built** (all four steps; protocol 340, step 4 changed nothing on the wire): all eight enemies, five squads (Squall line, Storm
 cell, Power line, Supercell, Grounding wall), the Storm front set piece and the Long Campaign's ten lessons. Code: `Core/Squall.cs`,
 `Core/Approaches.cs` (the Storm Herald `FactionDef`), `Core/Defs.cs`, `Core/LateGame.cs` (`HazardCaller` in `TickHazards`), `Game/SquallLook.cs`;
+in the 3D view their models are made in Blender (Docs/BlenderModels.md);
 mockup `Docs/Mockups/storm-herald-faction.html`; test suite `squall`; previews `SQUALL=0.4 ZOOM=1.7 Tools/Preview/shot.sh x hud 1` (step 1), `SQUALL2=0.4 ZOOM=1.7 ...` (step 2), `SQUALL3=0.4 ZOOM=1.7 ...` (step 3), `SQUALL4=0.4 ...` (the Storm front).
 
 A storm front walking ahead of the Herald, the same size as the Warden's faction: eight enemies, four squads, a set piece and a ten-wave cycle.

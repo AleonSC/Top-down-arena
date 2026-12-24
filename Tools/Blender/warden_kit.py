@@ -19,9 +19,10 @@ class Mat:
     def __init__(self, r, g, b, gloss=0.12, bias=0.0, glow=False, ink=True, alpha=1.0, stain=False, tone=None, soft=None):
         self.rgb = (r, g, b); self.gloss = gloss; self.bias = bias; self.glow = glow; self.alpha = alpha; self.ink = ink; self.stain = stain  # ink: takes part in the outline; stain: lies flat on something, darkening nothing under it
         self.tone = tone; self.soft = soft
+        self.ramp = None  # its colour at x, y, z of its group instead, corner by corner: a smooth fade over a body
 
     def mix(self, other, k, **kw):
-        q = Mat(*[a + (b - a) * k for a, b in zip(self.rgb, other.rgb)], gloss=self.gloss, bias=self.bias, glow=self.glow, ink=self.ink, alpha=self.alpha, stain=self.stain, tone=self.tone, soft=self.soft)
+        q = Mat(*[a + (b - a) * k for a, b in zip(self.rgb, other.rgb)], gloss=self.gloss, bias=self.bias, glow=self.glow, ink=self.ink, alpha=self.alpha, stain=self.stain, tone=self.tone, soft=self.soft); q.ramp = self.ramp
         for n, v in kw.items(): setattr(q, n, v)
         return q
 
@@ -352,7 +353,7 @@ class Model:
                     for k in range(3):
                         q = 1.0 if m.glow else 1.0 - dark * (1.0 - ao[i, k]) ** 0.9
                         at = None if own is None else own[t[k]]
-                        rgb = [min(255, max(0, int(round(255 * c * (1.0 if at is None else at[ci]) * (q if ci == 0 else q ** 0.94 if ci == 1 else q ** 0.86))))) for ci, c in enumerate(tones[m][t[k]] if m in tones else m.rgb)]
+                        rgb = [min(255, max(0, int(round(255 * c * (1.0 if at is None else at[ci]) * (q if ci == 0 else q ** 0.94 if ci == 1 else q ** 0.86))))) for ci, c in enumerate(tones[m][t[k]] if m in tones else m.ramp(*v[t[k]]) if m.ramp else m.rgb)]
                         n = [int(round(127 * x)) for x in nor[i, k]]
                         w = int(round(255 * min(1.0, max(0.0, weight(*v[t[k]]) if weight is not None else 0.0 if at is None else at[3]))))
                         key = (int(t[k]), *n, *rgb, int(m.gloss * 200), w, m.light())

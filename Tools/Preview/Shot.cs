@@ -1050,6 +1050,7 @@ static partial class Shot {
     ReaperLookScene(me);  // MOCKUP: REAPERLOOK= (ShotReaperLook.cs)
     ModelSheet(me);  // MODELSHEET=enemies|minions|zones|shots|cards (ShotModels.cs)
     ArenaMockScene(me);  // MOCKFIGHT=1 (ShotArenaMock.cs)
+    GlitchScene();  // ARGLITCH=... (ShotGlitch.cs)
     EnemyModelScene(me);  // ENEMYROW=1 ENEMYSTYLE=<n> (ShotEnemyModels.cs)
     if (Environment.GetEnvironmentVariable("ZOOM") != null) {  // ZOOM=<1-2>: the scroll-wheel zoom, centred on you and held inside the arena (CameraZoom.cs)
       float z = float.Parse(Environment.GetEnvironmentVariable("ZOOM"), System.Globalization.CultureInfo.InvariantCulture);
@@ -1197,8 +1198,9 @@ static partial class Shot {
       var ci9 = System.Globalization.CultureInfo.InvariantCulture; var dw9 = typeof(ArenaApp).GetMethod("DrawWorld", f2);
       foreach (var one in Environment.GetEnvironmentVariable("BOSSLOOP").Split(';')) {
         var q = one.Split('|'); float z = float.Parse(q[3], ci9); var c9 = q[4].Split(',');
-        Environment.SetEnvironmentVariable("MODELSHEET", "enemies:" + q[1]); Environment.SetEnvironmentVariable("MODELTURN", q[2]); ArenaApp.BossBlender = ArenaApp.WardenBlender = ArenaApp.HiveBlender = ArenaApp.CultBlender = ArenaApp.InfallBlender = ArenaApp.CourtBlender = ArenaApp.QuarryBlender = ArenaApp.LarderBlender = ArenaApp.ZombieBlender = q[5] != "1"; ArenaApp.BossTurn = float.Parse(q[2], ci9); ArenaApp.BossLevel = q.Length > 6 ? int.Parse(q[6]) : -1;
+        Environment.SetEnvironmentVariable("MODELSHEET", "enemies:" + q[1]); Environment.SetEnvironmentVariable("MODELTURN", q[2]); ArenaApp.BossBlender = ArenaApp.WardenBlender = ArenaApp.HiveBlender = ArenaApp.CultBlender = ArenaApp.InfallBlender = ArenaApp.CourtBlender = ArenaApp.QuarryBlender = ArenaApp.LarderBlender = ArenaApp.SquallBlender = ArenaApp.ZombieBlender = q[5] != "1"; ArenaApp.BossTurn = float.Parse(q[2], ci9); ArenaApp.BossLevel = q.Length > 6 ? int.Parse(q[6]) : -1;
         ModelSheet(me); me.Pos = me.Disp = new V2(0f, 9000f); typeof(ArenaApp).GetMethod("ClearJuice", f2).Invoke(app, null);
+        ArenaApp.PenumbralBlender = q[5] != "1";
         typeof(ArenaApp).GetField("camZoom", f2).SetValue(app, z); typeof(ArenaApp).GetField("camFocus", f2).SetValue(app, new V2(float.Parse(c9[0], ci9), float.Parse(c9[1], ci9)));
         for (int k9 = 0; k9 < 2; k9++) { UnityEngine.Time.frameCount += 60; UnityEngine.Time.time += 9f; UnityEngine.Time.unscaledTime += 9f; host.Game.Effects.RemoveAll(q9 => q9.Kind != FxKind.GasLob); GL.Tris.Clear(); dw9.Invoke(app, null); }
         using (var w = new BinaryWriter(File.Create(q[0] + ".tris"))) foreach (var v in GL.Tris) w.Write(v);

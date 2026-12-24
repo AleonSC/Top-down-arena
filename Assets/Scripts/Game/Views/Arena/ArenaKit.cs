@@ -61,13 +61,20 @@ namespace Arena
         {
             ArTheme want = null;
             arFloorDone = false;
+            ArTick();  // is it crashed, rendering in, slipping? (ArenaCrash.cs)
             if (Pv3D && !MeInPocket && !game.CellEdOn && !(game.SurvivalOn && WallBossOverride == null))
-                want = ArThemeOf(WallBossOverride ?? game.ApproachBossAt(Mathf.Max(1, game.Wave)));
-            if (want != null && want != arHeld && !ArLoad(want))
-                want = null;
+            {
+                want = ArThemeOf(WallBossOverride ?? ArBossNext());
+                if (want != null && want != arHeld && !ArLoad(want))
+                    want = null;
+                if (want == null && ArFxOn)
+                    want = ArPlainTheme;  // (the plain walls, in pieces)
+            }
             if (want != arNow)
                 arShow = arNow == null && game.LayoutAge > 0.9f && WallBossOverride == null ? 0f : 1f;  // (a new map: lit from the start)
             arNow = want;
+            float neon = ArOwn || ArPlain && (ArAllHolo || ArLoadAge >= 0f && ArLoadAge < 1.2f) ? 0f : 1f;
+            arNeon = arNeon < 0f || !ArFxOn ? neon : Mathf.MoveTowards(arNeon, neon, Time.deltaTime * (neon > arNeon ? 1f : 3f));
             arShow = Mathf.Min(1f, arShow + Time.deltaTime / ArLightsUp);
             if (want != null)
                 ArLay();
@@ -158,7 +165,7 @@ namespace Arena
             bool pic = q.U0 != 0f;
             if (pic && (q.U0 < 0f || q.V0 < 0f) && !pvGpu)
                 return;  // (paint, a cut-out: only the shader knows its shape)
-            float k = q.Out.x == 0f && q.Out.y == 0f && q.Out.z == 0f ? 1f : 0.2f + 0.8f * arShow;
+            float k = q.Out.x == 0f && q.Out.y == 0f && q.Out.z == 0f ? arDim : (0.2f + 0.8f * arShow) * arDim;
             Color ca = ArDim(q.La, k), cb = ArDim(q.Lb, k), cc = ArDim(q.Lc, k), cd = ArDim(q.Ld, k);
             glCur = ca; PvVtx(a); glCur = cb; PvVtx(b); glCur = cc; PvVtx(c);
             glCur = ca; PvVtx(a); glCur = cc; PvVtx(c); glCur = cd; PvVtx(d);
@@ -174,7 +181,7 @@ namespace Arena
             arUv.Add(ua); arUv.Add(uc); arUv.Add(ud);
         }
 
-        static Color ArDim(Color c, float k) => k >= 1f ? c : new Color(c.r * k, c.g * k, c.b * k, c.a);
+        static Color ArDim(Color c, float k) => k == 1f ? c : new Color(c.r * k, c.g * k, c.b * k, c.a);
 
         /// Does a quad in the camera's space turn its back to it?
         static bool ArBack(Vector3 a, Vector3 b, Vector3 d)
