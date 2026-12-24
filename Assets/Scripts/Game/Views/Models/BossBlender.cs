@@ -90,7 +90,7 @@ namespace Arena
                 return null;
             BmTurnTo();
             bmLv = BossLevel >= 0 ? BossLevel : BmLevel;
-            bmTint = Rgba.White; bmHot = default(Rgba);
+            bmTint = Rgba.White; bmHot = default(Rgba); bmRoot = BmBone.Root;
             return bmM;
         }
 
@@ -127,12 +127,79 @@ namespace Arena
             }
         }
 
-        /// A group of the boss's, hung on `b`.
-        void BmHang(string group, BmBone b, float bias = 0f, float scale = 1f)
+        /// A group of the boss's, hung on `b`; `sx`: stretched along its x.
+        void BmHang(string group, BmBone b, float bias = 0f, float scale = 1f, float sx = 1f)
         {
             bmO = b.O; bmX = b.X; bmY = b.Y; bmZ = b.Z;
             bmBend = 0f; bmScale = scale; bmWarp = null;
+            BmDraw(bmM.Part(group, bmLv), sx, bias);
+        }
+
+        /// A limb of two pieces, `a` and `b` long as modelled (`a1`: how far to its end, a hand's middle), from `from` to `to`, its joint
+        /// toward `bend` (each piece's z): stretched no more than a tenth. Where its end is; `end`: which way its far half runs.
+        Vector3 BmLimb(string upper, string lower, float a, float a1, Vector3 from, Vector3 to, Vector3 bend, out Vector3 end, float bias = 0f)
+        {
+            Vector3 d = to - from;
+            float far = d.magnitude, most = (a + a1) * 1.1f;
+            if (far > most)
+                to = from + d * (most / far);
+            Vector3 joint = BmKnee(from, to, a, a1, bend);
+            float s0 = (joint - from).magnitude / a, s1 = (to - joint).magnitude / a1;
+            end = (to - joint).normalized;
+            BmHang(upper, BmBone.Along(from, joint - from, bend), bias, 1f, s0);
+            BmHang(lower, BmBone.Along(joint, end, bend), bias, 1f, s1);
+            return to;
+        }
+
+        /// An arm in a sleeve, one piece `len` long at rest that bends at its middle by its weight, from `from` to `to`, its elbow toward
+        /// `bend`, stretched no more than a tenth. Where its wrist is; `end`: which way its far half runs.
+        Vector3 BmSleeve(string group, Vector3 from, Vector3 to, Vector3 bend, out Vector3 end, float len = 24f, float bias = 0f)
+        {
+            Vector3 d = to - from;
+            float far = d.magnitude;
+            if (far > len * 1.1f)
+                to = from + d * (len * 1.1f / far);
+            float half = len * 0.5f, stretch = Mathf.Max(1f, (to - from).magnitude / (len * 0.998f));
+            Vector3 joint = BmKnee(from, to, half * stretch, half * stretch, bend), up = (joint - from).normalized;
+            end = (to - joint).normalized;
+            BmPlace(from, up, bend);
+            bmBend = Mathf.Acos(Mathf.Clamp(Vector3.Dot(up, end), -1f, 1f));
+            bmBendX = half; bmBendZ = 0f;
+            BmDraw(bmM.Part(group, bmLv), stretch, bias);
+            return to;
+        }
+
+        // A cloth hung on a bone, the further down its weight says the looser: what BmClothAt needs of it
+        BmBone bmRoot = BmBone.Root, bmcOn;  // (bmRoot: the whole figure turned, for one that spins)
+        Vector3 bmcPull, bmcDrift;
+        float bmcWave, bmcT, bmcWide, bmcHang, bmcRag;
+        System.Func<Vector3, float, Vector3> bmcWarp;
+
+        /// A group of cloth hung on `on` at `top`: its loose end hangs on down however that turns (as far as `hang`), trails by `pull`,
+        /// ripples `wave` far, `wide` times as wide; `rag`: its hem torn up that far.
+        void BmCloth(string group, BmBone on, Vector3 top, Vector3 pull, float wave, float t, float wide = 1f, float hang = 0.8f, float rag = 0f, float bias = 0f)
+        {
+            bmcOn = on; bmcPull = bmRoot.Way(pull); bmcDrift = on.At(top) - bmRoot.At(top);
+            bmcWave = wave; bmcT = t; bmcWide = wide; bmcHang = hang; bmcRag = rag;
+            if (bmcWarp == null)
+                bmcWarp = BmClothAt;
+            BmPlace(Vector3.zero, Vector3.right, Vector3.forward);
+            bmWarp = bmcWarp;
             BmDraw(bmM.Part(group, bmLv), 1f, bias);
+        }
+
+        Vector3 BmClothAt(Vector3 p, float w)
+        {
+            if (w <= 0f)
+                return bmcOn.At(p);
+            p.y *= 1f + (bmcWide - 1f) * w;
+            if (bmcRag > 0f)
+                p.z += bmcRag * w * w * w * w * Mathf.Abs(Mathf.Sin(p.y * 0.7f + p.x * 0.4f) + 0.4f * Mathf.Sin(p.y * 1.9f));
+            float ripple = Mathf.Sin(bmcT * 4.5f - w * 4f + p.y * 0.28f) * bmcWave * w, far = Mathf.Pow(w, 1.5f);
+            p.x += ripple; p.y += ripple * 0.35f;
+            Vector3 v = Vector3.Lerp(bmcOn.At(p), bmRoot.At(p) + bmcDrift, Mathf.Sqrt(w) * bmcHang) + bmcPull * far;
+            v.z = Mathf.Max(0.5f, v.z);
+            return v;
         }
 
         /// The joint between two bones `a` and `b` long from `from` to `to`, toward `bend`; too far to reach: both stretched.

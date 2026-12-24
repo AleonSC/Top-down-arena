@@ -221,8 +221,8 @@ namespace Arena
             Rgba own = p.C[i];
             if (!p.Glow[i])
                 own = new Rgba(own.R * bmTint.R, own.G * bmTint.G, own.B * bmTint.B, own.A);
-            else if (bmHot.A > 0f && own.R + own.G + own.B > 0.3f)  // (not a hole's dark)
-                own = own.Mix(bmHot.WithAlpha(own.A), bmHot.A);
+            else if (bmHot.A > 0f && own.R + own.G + own.B > 0.3f)  // (not a hole's dark; a white-hot middle less)
+                own = own.Mix(bmHot.WithAlpha(own.A), bmHot.A * Mathf.Clamp01(1.75f - 1.6f * Mathf.Min(own.R, Mathf.Min(own.G, own.B))));
             Color c = MsBase(own);  // (with the hit flash, the ghost while it spawns)
             if (!p.Glow[i])
             {

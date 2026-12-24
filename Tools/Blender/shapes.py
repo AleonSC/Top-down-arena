@@ -185,8 +185,8 @@ def bonehand(m=BONE, grip=0.0, s=1.0, nail=None):
     return q.scale(s)
 
 
-def skull(m=BONE, dark=None, eye=None, jaw=0.0, s=1.0, ratio=0.10, teeth=True):
-    """Looking along x, its middle at the eyes' height; `jaw` how far it hangs open."""
+def skull(m=BONE, dark=None, eye=None, jaw=0.0, s=1.0, ratio=0.10, teeth=True, apart=False):
+    """Looking along x, its middle at the eyes' height; `jaw` how far it hangs open; `apart`: the skull and its jaw, two parts (hinged at (-1, 0, -2.4))."""
     f = lambda n: n / Q.k
     lump = ball((-0.8, 0, 1.6), (6.0, 5.2, 5.2), m, f(18), f(11)); parts = [ball((2.9, 0, 1.2), (2.9, 4.3, 3.4), m, f(14), f(9)), loft([(-4.2, 3.6, 1.9, 2.4, 2.4), (-2.6, 3.4, 2.4, 2.9, 2.4), (-0.4, 2.8, 2.6, 3.4, 2.2), (1.2, 2.2, 2.6, 3.4)], m, f(16))]
     for q in (-1, 1): parts += [ball((3.3, q * 3.5, -1.1), (1.6, 1.4, 0.95), m, f(12), f(8)), tube([(3.4, q * 3.7, -1.0), (0.4, q * 4.7, -0.6), (-1.6, q * 4.5, -0.2)], 0.6, m, f(8)), tube([(5.0, q * 0.4, 2.3), (4.7, q * 2.3, 2.9), (3.0, q * 4.1, 2.0)], [0.75, 0.9, 0.7], m, f(9))]
@@ -205,7 +205,7 @@ def skull(m=BONE, dark=None, eye=None, jaw=0.0, s=1.0, ratio=0.10, teeth=True):
             y = (i - 3) * 0.74; x = 5.75 - 0.10 * y * y
             q.add(box((x, y, -4.2), (0.34, 0.31, 0.75), on(m.mix(Mat(1, 0.98, 0.9), 0.3), 0.7), 0.12)); low.add(box((x - 0.15, y, -5.55), (0.32, 0.30, 0.55), on(m.mix(Mat(1, 0.98, 0.9), 0.15), 0.7), 0.1))
     low.turn('y', 0.0).warp(lambda x, y, z: (x + (z + 2.4) * 0.35 * jaw, y, z - max(0, x + 1) * 0.35 * jaw))
-    return q.add(low).scale(s)
+    return (q.scale(s), low.scale(s)) if apart else q.add(low).scale(s)
 
 
 # --- Cloth ----------------------------------------------------------------------------------------------------------------
@@ -272,6 +272,18 @@ def sleeve(a, b, bend, r0, r1, m, inner=None, trim=None, n=12, droop=2.6, steps=
     return q
 
 
+def straight_sleeve(r0, r1, m, inner=None, trim=None, n=12, droop=2.6, steps=11, long=24.0):
+    """The same for a pose to bend (BmSleeve): straight along x, its mouth drooping to +z, the elbow's outer side. Its weight: `past_elbow`."""
+    st = R(steps, 6); u = np.linspace(0, 1, st); n = sides(n, 7); r = np.interp(u, [0, 0.12, 0.5, 0.8, 1], [r0 * 0.8, r0, (r0 + r1) * 0.46, r1 * 0.85, r1]); rows = []; P = np.stack([u * long, 0 * u, 0 * u], 1)
+    for i in range(st): rows.append([(P[i][0] - 0.5 * max(0, math.sin(tau * j / n)) * ss(0.7, 1, u[i]), r[i] * (1 + 0.07 * math.sin(3 * tau * j / n + 11 * u[i]) * fine()) * math.cos(tau * j / n), r[i] * math.sin(tau * j / n) + max(0, math.sin(tau * j / n)) * droop * ss(0.55, 1, u[i])) for j in range(n)])
+    q = surf(rows, m, 0.55, inner or VOID, True, P, wall=trim or m, walls='b')
+    if trim is not None: q.add(tube(np.array(rows[-1]), 0.42, on(trim, 0.8), 5, closed=True, up=(1, 0, 0)))
+    return q
+
+
+def past_elbow(long=24.0): return lambda x, y, z: ss(long * 0.5 - 3.5, long * 0.5 + 3.5, x)
+
+
 # --- Light ----------------------------------------------------------------------------------------------------------------
 
 def bolt(a, b, w, m, seed=1, n=7, rag=0.16, forks=1, core=True):
@@ -303,10 +315,10 @@ def halo(x, r, m, alpha, n=30):
 
 
 def build(out, parts, near=None, **kw):
-    """`parts()` gives the groups at Q.k: {name: Part, or (Part, what else shades it as it stands)}; written as they stand."""
+    """`parts()` gives the groups at Q.k: {name: Part, or (Part, what else shades it as it stands or None, its weight at x, y, z)}; written as they stand."""
     m = Model()
     for li, k in enumerate(Model.LODS):
         Q.k = k
-        for name, p in parts().items(): m.put(li, name, *((p[0], None, p[1]) if isinstance(p, tuple) else (p,)))
+        for name, p in parts().items(): m.put(li, name, *((p[0], p[2] if len(p) > 2 else None, p[1]) if isinstance(p, tuple) else (p,)))
     names = list(m.groups); m.save(out, near=near or (lambda n: [o for o in names if o != n and 'glow' not in o and 'glow' not in n]), **kw)
     return m
