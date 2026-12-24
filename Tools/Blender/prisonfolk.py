@@ -70,13 +70,13 @@ def lighter(ob, tris):
 
 
 class Laid:
-    """A thin sheet laid on the field `base`: rows(level) gives a grid of places beside it, taken along `way` onto it and `lift` off it."""
+    """A thin sheet laid on the field `base`: rows(level) gives a grid of places beside it, taken along `way` onto it and `lift` off it (a pair: close up, further off, where what's under it is coarser)."""
     def __init__(self, base, way, rows, lift=0.3, far=40.0): self.base, self.way, self.rows, self.lift, self.far = base, way, rows, lift, far
     def at(self, level):
         P, T = [], []; n = 0
         for g in self.rows(level):
             g = np.asarray(g, np.float32); a, b = g.shape[:2]; p, nr = clay.settle(self.base, clay.cast(self.base, g.reshape(-1, 3), self.way, self.far), 3); w = np.asarray(self.way, float)
-            p = p + nr * self.lift; t = clay.quads(a, b); c = np.cross(p[t[:, 1]] - p[t[:, 0]], p[t[:, 2]] - p[t[:, 0]]); t = np.where(((c @ w) > 0)[:, None], t[:, ::-1], t); P.append(p); T.append(t + n); n += len(p)
+            p = p + nr * (self.lift if np.isscalar(self.lift) else self.lift[level > 0]); t = clay.quads(a, b); c = np.cross(p[t[:, 1]] - p[t[:, 0]], p[t[:, 2]] - p[t[:, 0]]); t = np.where(((c @ w) > 0)[:, None], t[:, ::-1], t); P.append(p); T.append(t + n); n += len(p)
         T = np.concatenate(T); P = np.concatenate(P); c = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]); return clay.Mesh(P, T[np.linalg.norm(c, axis=1) > 1e-3])
 
 
@@ -85,6 +85,27 @@ class Made:
     def __init__(self, fn): self.at = fn
 def both(*things): return Made(lambda l: clay.join([t.at(l) for t in things]))
 def turned(prof, fr, sides): return Made(lambda l: clay.turned(prof[l], fr, sides[l]))  # (a profile and its sides at each level)
+
+
+class Wrap:
+    """A field's skin as rings of corners round a line, so a limb with few triangles bends clean at its joint and never webs to the body: rows(level)
+    gives how many sides, and its rings from one end to the other: (a place on the line, the way the line goes, how far the ring's rays lean that
+    way). ends: whether each end is closed. close: the field itself at the closest level (cut down by `tris`), its folds and all."""
+    def __init__(self, f, rows, ends=(True, False), start=(1, 0, 0), close=True): self.f, self.rows, self.ends, self.start, self.close = f, rows, ends, np.asarray(start, float), close
+    def at(self, level):
+        if level == 0 and self.close: return self.f
+        n, rows = self.rows(level); P = []; q = np.arange(n) * math.tau / n; full = 1 + 0.55 * (1 / math.cos(math.pi / n) - 1)  # (out a little: flat sides cut a round thing's corners)
+        def ray(o, d):  # (in from 26 out; the line itself where it meets nothing)
+            t = np.zeros(len(d))
+            for _ in range(60): t = np.minimum(t + self.f((o + d * (26 - t[:, None])).astype(clay.F)) * 0.8, 26)
+            return o + d * (26 - t[:, None])
+        for o, u, lean in rows:
+            o, u = np.asarray(o, float), unit(u); a = unit(self.start - u * np.dot(self.start, u)); d = np.cos(q)[:, None] * a + np.sin(q)[:, None] * np.cross(u, a); d = d * math.cos(lean) + u * math.sin(lean); P.append(o + (ray(o, d) - o) * full)
+        T = [clay.quads(len(rows), n, False, True)]; k = len(rows) * n; j = np.arange(n)
+        for end, i, s in ((self.ends[0], 0, -1), (self.ends[1], len(rows) - 1, 1)):
+            if end: d = unit(rows[i][1])[None] * s; o = np.asarray(rows[i][0], float); P.append(ray(o, d)); T.append(np.stack([np.full(n, k), i * n + (j if s > 0 else (j + 1) % n), i * n + ((j + 1) % n if s > 0 else j)], 1)); k += 1
+        P, T = np.concatenate(P), np.concatenate(T); c = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]); e = np.linalg.norm(c, axis=1); o = np.array([r[0] for r in rows], float).mean(0)
+        return clay.Mesh(P, (T if np.einsum('ij,ij->', c, P[T].mean(1) - o) > 0 else T[:, ::-1])[e > 1e-3])
 
 
 def links(run, size, r, sides=((8, 4), (5, 3), (4, 3))):
@@ -132,17 +153,19 @@ def above(z): return lambda P: np.maximum(P[:, 2] - z, np.abs(P[:, 1]) - 14)  # 
 def below(z): return lambda P: z - P[:, 2]  # ...or over it
 
 
-def drawn(rows, names, level, occluders=()):
-    """rows: (name, material, source, triangles at each level, its bones, what piece() takes). Every piece, painted, weighted and shaded."""
+def drawn(rows, names, level, over=()):
+    """rows: (name, material, source, triangles at each level, its bones, what piece() takes). Every piece, painted, weighted and shaded. over: what
+    else shades them."""
     out = {}; apart = []
     for name, mat, src, tris, bones, kw in rows:
-        if not tris[level]: continue
-        kw = dict(kw); alone = kw.pop('apart', False); shade = kw.pop('shade', None); o = piece(name, src.at(level) if hasattr(src, 'at') else src, 99999 if hasattr(src, 'at') else tris[level], **kw); paint(o, mat, names); out[name] = o
+        if not tris[math.ceil(level)]: continue
+        kw = dict(kw); alone = kw.pop('apart', False); shade = kw.pop('shade', None); own = hasattr(src, 'at'); src = src.at(level) if own else src  # (own: a mesh made for this level, not cut down)
+        o = piece(name, src, 99999 if own and not callable(src) else tris[int(level)], **kw); paint(o, mat, names); out[name] = o
         if shade: shaded(o, shade)
         for f in o.data.polygons: f.use_smooth = True
         o.data.set_sharp_from_angle(angle=math.radians(42)); weigh(o, bones)
         if alone: apart.append(o)
-    occlusion([o for o in out.values() if o not in apart])
+    occlusion([o for o in out.values() if o not in apart], over=over)
     if apart: occlusion(apart, floor=0.6)
     return out
 
@@ -193,6 +216,8 @@ class Folk:
         return {'thigh' + t: 1 - b, 'shin' + t: b} if b < 1 else {'shin' + t: 1 - f, 'foot' + t: f}
     def boot(self, p): t = 'L' if p[1] > 0 else 'R'; a = smooth(self.hem - 0.4, self.hem + 2.2, p[2]); return {'foot' + t: 1 - a, 'shin' + t: a}
     def cuffs(self, p): return {'farmL' if p[1] > 0 else 'farmR': 1.0}
+    def sleeved(self, p): t = 'L' if p[1] > 0 else 'R'; e = smooth(self.arm.up - 2.6, self.arm.up + 2.6, self.arm.along(p)); return {'uarm' + t: 1 - e, 'farm' + t: e}  # (a sleeve on its own, not sewn to a shirt)
+    def legged(self, p): t = 'L' if p[1] > 0 else 'R'; b = smooth(self.knee[2] + 2.6, self.knee[2] - 2.6, p[2]); f = smooth(self.hem + 1.4, self.hem - 0.6, p[2]) * 0.4; return {'thigh' + t: 1 - b, 'shin' + t: b} if b < 1 else {'shin' + t: 1 - f, 'foot' + t: f}
     def fists(self, p): A = self.arm; t = 'L' if p[1] > 0 else 'R'; w = A.up + A.fore; h = smooth(w - 1.2, w + 1, A.along(p)); return {'farm' + t: 1 - h, 'fist' + t: h}
     def neck(self, p): a = smooth(self.hip + 14.6, self.hip + 18.6, p[2]); return dict(chest=1 - a, head=a)
 
@@ -222,26 +247,27 @@ def boot_rows(t, legs, R, tris=(250, 80, 24)):
 
 
 # --- the poses, in the body frame ---
-def grasp(P, folk, k, at, bar, elbow, free=False):
-    """An arm reaching so what its hand holds is at `at`, pointing `bar` out of its thumb's side (free: only about that way, its wrist straight)."""
-    t = 'L' if k > 0 else 'R'; m = V(1, k, 1); ca, sa = math.cos(folk.lean[k < 0]), math.sin(folk.lean[k < 0]); b = unit(V(*bar)); rest = np.stack([AD * m, AN * m, X], 1); at = np.asarray(at, float); d = unit(at - P.spot('chest', folk.arm.at(0, k=k)))
+def grasp(P, folk, k, at, bar, elbow, free=False, shrug=(0, 0, 0)):
+    """An arm reaching so what its hand holds is at `at`, pointing `bar` out of its thumb's side (free: only about that way, its wrist straight);
+    shrug: its shoulder moved off its joint."""
+    t = 'L' if k > 0 else 'R'; m = V(1, k, 1); ca, sa = math.cos(folk.lean[k < 0]), math.sin(folk.lean[k < 0]); b = unit(V(*bar)); rest = np.stack([AD * m, AN * m, X], 1); at = np.asarray(at, float); d = unit(at - P.spot('chest', folk.arm.at(0, k=k)) - shrug)
     for i in range(14):
         if free: b = unit(V(*bar) - d * np.dot(V(*bar), d))
         x = d - b * np.dot(d, b); x = unit(x) if np.linalg.norm(x) > 0.05 else unit(np.cross(b, V(0, 1, 0)))
         if not free: x, c = b * sa + x * ca, b * ca - x * sa
         else: c = b
         r = np.stack([x, np.cross(c, x) * k, c], 1) @ rest.T
-        a = P.spot('chest', folk.arm.at(0, k=k)); w = at - r @ (folk.off * m) - a; w *= max(1, 0.9 * folk.arm.up / np.linalg.norm(w)); d = unit(d + limb(P, 'uarm' + t, 'farm' + t, a + w, V(*elbow), V(-1, 0, 0)))  # (never folded up)
+        a = P.spot('chest', folk.arm.at(0, k=k)) + shrug; w = at - r @ (folk.off * m) - a; w *= max(1, 0.9 * folk.arm.up / np.linalg.norm(w)); d = unit(d + limb(P, 'uarm' + t, 'farm' + t, a + w, V(*elbow), V(-1, 0, 0), shrug))  # (never folded up)
     if free: b = unit(V(*bar) - d * np.dot(V(*bar), d)); r = np.stack([d, np.cross(b, d) * k, b], 1) @ rest.T
     P.set('fist' + t, r)
 
 
-def stand(folk, bones, root=(0, 0, 0), hips=(0, 0, 0), lean=0.0, yaw=0.0, roll=0.0, head=(0, 0, 0), hands=None, bars=None, elbows=None, feet=None, free=(False, True)):
-    """A figure in a pose. hips, head: pitch, yaw, roll; lean, yaw, roll: its chest's; hands, bars, elbows, free: left then right (grasp); feet: each
+def stand(folk, bones, root=(0, 0, 0), hips=(0, 0, 0), lean=0.0, yaw=0.0, roll=0.0, head=(0, 0, 0), hands=None, bars=None, elbows=None, feet=None, free=(False, True), shrug=((0, 0, 0), (0, 0, 0))):
+    """A figure in a pose. hips, head: pitch, yaw, roll; lean, yaw, roll: its chest's; hands, bars, elbows, free, shrug: left then right (grasp); feet: each
     one's step from its place, up, and its pitch."""
     P = Pose(bones); P.set('pelvis', turn(*hips), root); P.set('spine', turn(lerp(hips[0], lean, 0.55), lerp(hips[1], yaw, 0.5), lerp(hips[2], roll, 0.5))); P.set('chest', turn(lean, yaw, roll)); P.set('head', turn(*head)); toe = 6.4
     for i, (k, t) in enumerate(((1, 'L'), (-1, 'R'))):
-        grasp(P, folk, k, hands[i], bars[i], elbows[i], free[i]); x, y, z, pitch = feet[i]; piv = V(toe if pitch > 0 else -2.6, 0, 0) - V(folk.ankle[0], 0, 0) - V(0, 0, folk.hem)
+        grasp(P, folk, k, hands[i], bars[i], elbows[i], free[i], np.asarray(shrug[i], float)); x, y, z, pitch = feet[i]; piv = V(toe if pitch > 0 else -2.6, 0, 0) - V(folk.ankle[0], 0, 0) - V(0, 0, folk.hem)
         at = folk.ankle * V(1, k, 1) + V(x, y, z) + piv - turn(pitch) @ piv; limb(P, 'thigh' + t, 'shin' + t, at, V(1, k * 0.2, 0.1), V(1, k * 0.18, 0.1)); P.set('foot' + t, turn(pitch, k * 0.1))
     return P
 

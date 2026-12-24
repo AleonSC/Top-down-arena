@@ -318,6 +318,7 @@ namespace Arena
                 mHeldTube = 1;  // (the right hand's Twin Rifle carries the right grenade tube, DpsGunLooks.cs)
                 mHeldOwner = p;
                 DrawHeld(p, t, hold);
+                MarkCallingTip(p);  // (SoldierCallingsLook.cs)
                 if (hold == 2) { mHeldTube = 0; MFrame(lhx, lhy, auto ? headL : twist - climbL, wk, true); DrawHeld(p, t, hold); }
             }
             mAlpha = keepA;

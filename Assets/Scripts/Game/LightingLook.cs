@@ -195,7 +195,8 @@ namespace Arena
                 if (b.Kind == Defs.Caltrop || b.Kind == Defs.RodentShot || b.Kind == Defs.PaperCrane || b.Kind == Defs.GaleShot)
                     continue;  // (a Rodent Minigun rodent gives no light, nor does a Gale Gun gust: it's air)
                 bool foe = Defs.IsEnemyShot(b.Kind);
-                int cx = Mathf.FloorToInt(b.Pos.X / LightCell), cy = Mathf.FloorToInt(b.Pos.Y / LightCell);
+                V2 shown = ShotShown(b);  // (3D: a gun's shot on its way from the barrel, Views/Models/GunMuzzle.cs)
+                int cx = Mathf.FloorToInt(shown.X / LightCell), cy = Mathf.FloorToInt(shown.Y / LightCell);
                 int key = ((cx * 7919) ^ (cy * 104729)) * 2 + (foe ? 1 : 0);
                 float reach = Mathf.Min(ShotReachMax, ShotLightReach + b.Radius * ShotReachPerR);
                 var col = Defs.BulletColor(b.Kind);
@@ -204,14 +205,14 @@ namespace Arena
                 {
                     var s = lightSrc[at];  // another shot in the cell: the light moves to their middle and grows
                     s.Count++;
-                    s.Pos = s.Pos + (b.Pos - s.Pos) * (1f / s.Count);
+                    s.Pos = s.Pos + (shown - s.Pos) * (1f / s.Count);
                     s.Reach = Mathf.Max(s.Reach, reach);
                     s.Col = s.Col.Mix(col, 1f / s.Count);
                     lightSrc[at] = s;
                     continue;
                 }
                 lightCells[key] = lightSrcN;
-                AddLight(b.Pos, reach, ShotLightA, col);
+                AddLight(shown, reach, ShotLightA, col);
             }
             for (int i = 0; i < lightSrcN; i++)  // a cell of shots: brighter, a little wider, never blinding
                 if (lightSrc[i].Count > 1)

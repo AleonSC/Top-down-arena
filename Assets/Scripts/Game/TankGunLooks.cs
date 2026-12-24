@@ -37,7 +37,7 @@ namespace Arena
             if (juiceClock - s.T < 0.04f)
                 return;  // one volley (a Scattergun's pellets all appear together)
             s.T = juiceClock;
-            V2 dir = V2.FromAngle(owner.Aim), side = dir.Orthogonal(), at = b.Pos;
+            V2 dir = V2.FromAngle(owner.Aim), side = dir.Orthogonal(), at = ShotMuzzle(b);
             LookOf(owner.Weapon.Id)?.TankShot?.Invoke(this, owner, s, new GunShot { Dir = dir, Side = side, At = at });  // the weapon's own (WeaponLook.TankShot)
         }
 
@@ -116,7 +116,9 @@ namespace Arena
                     continue;
                 s.Ejected = true;
                 V2.Axes(p.Aim, out V2 dir, out V2 side);
+                partZ = GunHeight(p);
                 AddPart(new Part { Kind = PCasing, Pos = p.Disp + dir * 14f + side * 8f, Vel = side * Rnd(90f, 110f), Rot = p.Aim, Spin = 11f, Life = 0.9f, Max = 0.9f, Size = 4f, Col = ShellRed });
+                partZ = 0f;
             }
         }
 
