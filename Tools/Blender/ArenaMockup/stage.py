@@ -8,7 +8,7 @@ sys.path[:0] = [HERE, os.path.join(HERE, '..', 'Desk')]
 import bpy
 bpy.ops.wm.read_factory_settings(use_empty=True)
 from kit import Mat, glow, clear, lin, FONTS
-from solids import Build, Edge, W as at, U, MID, dice, grown, outline
+from solids import B, Edge, W as at, U, MID, dice, grown, outline
 from materials import bump, concrete, mix, noise, painted, ramp, stencil, text, wood
 from mathutils import Matrix, Vector
 
@@ -17,7 +17,6 @@ WORK, OUT = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2]) if len(sy
 LOOK, SHOT, PW, SPP = E('LOOK', 'steel'), E('SHOT', 'play'), int(E('W', '960')), int(E('SPP', '24'))
 D = json.load(open(os.path.join(WORK, ('wide' if SHOT == 'wide' else 'play') + '.json')))
 S = bpy.context.scene
-B = Build()
 H = D['wallH']
 LOOPS = outline(D['boxes'])
 EDGES = [Edge(l[i - 1], l[i]) for l, _ in LOOPS for i in range(len(l))]

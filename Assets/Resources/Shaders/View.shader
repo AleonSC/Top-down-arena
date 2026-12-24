@@ -11,6 +11,7 @@ Shader "Hidden/ArenaView"
 
     #ifdef PV_ART
     sampler2D _PvArt;  // the arena's own pictures (Views/Arena/ArenaKit.cs)
+    float4 _PvArtCut;  // x: how far under a cut-out how much of it there is
     #endif
 
     struct Corner
@@ -19,7 +20,7 @@ Shader "Hidden/ArenaView"
         float4 color : COLOR;
         float4 look : TEXCOORD0;   // (Dot's; w: its level in the depth buffer, 2 more if it's light, 4 more if there's a picture on it)
         #ifdef PV_ART
-        float2 art : TEXCOORD1;    // where in the sheet; left of 0: paint, how much of it there is
+        float2 art : TEXCOORD1;    // where in the sheet; left of 0: paint, how much of it there is; under 0: a cut-out
         #endif
     };
 
@@ -42,10 +43,11 @@ Shader "Hidden/ArenaView"
     float4 Frag(Dot i) : SV_Target
     {
         #ifdef PV_ART
-        float4 art = tex2D(_PvArt, abs(i.art.xy));
-        float paint = step(i.art.x, 0);
+        float2 at = abs(i.art.xy);
+        float4 art = tex2D(_PvArt, at), much = tex2D(_PvArt, at - float2(0, _PvArtCut.x));
+        float paint = step(i.art.x, 0), cut = step(i.art.y, 0);
         i.color.rgb *= lerp(1, art.rgb * 2, i.art.z * (1 - paint));  // (twice: its corners' light can be over what it was made in)
-        i.color.a *= lerp(1, art.g, i.art.z * paint);
+        i.color.a *= lerp(1, art.g, i.art.z * paint) * lerp(1, much.g, i.art.z * cut);
         #endif
         return PvPixel(i.color, i.look, i.at);
     }

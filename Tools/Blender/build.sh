@@ -6,6 +6,7 @@
 #        Tools/Blender/build.sh court [Fencer Parrier ...] (the Duelist's faction, the Masked Court: those, or all eight)
 #        Tools/Blender/build.sh penumbral [Ember Nova ...] (the Eclipse's faction, the Penumbral Court: those, or all eight)
 #        Tools/Blender/build.sh cellblock                  (the Warden's arena in the 3D view, ArenaKit/: Assets/Resources/Arena/Cellblock.bytes, 3 minutes)
+#        Tools/Blender/build.sh comb                       (the Hive Queen's: Comb.bytes, 3 minutes)
 # QUICK=1: the finest level only, to look at a model while you work on it.
 # Runs Tools/Blender/<model>.py in Blender (the bpy package, no window) and writes Assets/Resources/Models/<Model>.bytes: about 10 s (the
 # reapers' three figures: 40 s).
@@ -25,7 +26,7 @@ case "$1" in
   infall) "$V/bin/python" infall.py "$out" "${@:2}" ;;
   court) "$V/bin/python" court.py "$out" "${@:2}" ;;
   penumbral) "$V/bin/python" penumbral.py "$out" "${@:2}" ;;
-  cellblock) "$V/bin/pip" install -q pillow; "$V/bin/python" ArenaKit/cellblock.py ;;
+  cellblock|comb) "$V/bin/pip" install -q pillow; "$V/bin/python" "ArenaKit/$1.py" ;;
   queen) "$V/bin/python" queen.py "$out/HiveQueen.bytes" ;;
   herald) "$V/bin/python" herald.py "$out/StormHerald.bytes" ;;
   *) "$V/bin/python" "$1.py" "$out/${1^}.bytes" ;;
