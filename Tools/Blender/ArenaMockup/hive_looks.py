@@ -136,6 +136,14 @@ def lamp_places(every=216):
             yield e, round((k + .5) * e.len / n / 36) * 36
 
 
+LAMPS = list(lamp_places())
+
+
+def lamped(e, s, l):
+    """A lamp hangs in the middle of this panel (so nothing worth seeing goes behind it)."""
+    return any(q is e and s + 6 < t < s + l - 6 for q, t in LAMPS)
+
+
 def outer(p, along):
     return along and (p.y < 10 or p.y > 890) or not along and (p.x < -90 or p.x > 1690)
 
@@ -286,7 +294,7 @@ def comb():
             elif r > .50:
                 for q in range(1 + int(dice(x, y, 6) * 4)):
                     drip(run, e, s + 8 + (l - 16) * dice(x, y + q, 7), 4 + 30 * dice(x + q, y, 8) ** 1.6, 1.5 + 1.5 * dice(x, y - q, 9), 2.6, 72.2)
-    for e, s in lamp_places():  # a lit drop of honey in a wax cup
+    for e, s in LAMPS:  # a lit drop of honey in a wax cup
         p = e.at(s, 7.5, 61)
         B.lathe(lip, p, (0, 0, -1), [(1.2, -5), (3.4, -3), (5.6, 0), (6., 2.4), (5., 3)], 16)
         B.lathe(lamp, p, (0, 0, -1), [(4.9, 2), (5.4, 5), (5.1, 8.4), (3.7, 12), (1.8, 15), (.5, 17.4), (.01, 18.2)], 16)
@@ -406,7 +414,7 @@ def apiary():
             r, wide = dice(x, y, 3), l > 60
             hue = int(dice(x, y, 4) * 4.99)
             top = hue if dice(x, y, 5) < .55 else int(dice(x, y, 6) * 4.99)
-            window = wide and e.faces_you and .26 < r < .46
+            window = wide and e.faces_you and .26 < r < .46 and not lamped(e, s, l)
             for k, (z0, z1, c) in enumerate(((5.4, 35.2, hue), (35.9, 65.2, top))):
                 if k == 1 and window:  # a pane let into the box, the comb behind it
                     for a in ((s + .5, s + 10, z0, z1), (s + l - 10, s + l - .5, z0, z1), (s + 10, s + l - 10, z0, z0 + 4), (s + 10, s + l - 10, z1 - 4.4, z1)):
@@ -437,7 +445,7 @@ def apiary():
                 spot(p, p + e.n.to_3d() + Vector((0, 0, -1.)), (1., .55, .16), 40, 150, .3, 1.)
             if wide and e.faces_you and not window and r > .62:
                 text(('HIVE ' if r > .8 else 'No ') + '%d' % (1 + int(dice(x, y, 7) * 60)), 9, ink, e.frame(s + l / 2, .16, 45))
-    for e, s in lamp_places():  # a storm lantern on a hook
+    for e, s in LAMPS:  # a storm lantern on a hook
         B.on(brass, e, s - .9, s + .9, 0, 7.4, 60.4, 62, .3)
         p = e.at(s, 6.6, 45)
         B.lathe(brass, p, (0, 0, 1), [(.01, -1), (4.2, -1), (4.4, 0), (4.1, 2), (2.8, 2.6)], 16)
@@ -570,7 +578,7 @@ def royal():
         for s, l in e.modules(72.):
             x, y = e.world(s + l / 2)
             r, wide = dice(x, y, 3), l > 60
-            crest = wide and e.faces_you and r < .22
+            crest = wide and e.faces_you and r < .24 and not lamped(e, s, l)
             n = round(l / 24)
             w = l / n
             R, put = w / math.sqrt(3), on_face(e)
@@ -591,7 +599,7 @@ def royal():
                 hexa(put, rim, [(1, -1.6, gold), (1, .8, gold), (.93, .8, gold), (.92, -.6, lacquer)], lacquer)
                 bee(gold, on_face(e, s + l / 2, 34), -.4, 1.2)
     # gilt pilasters with an amber lamp, where the cellblock has its caged ones
-    for e, s in lamp_places():
+    for e, s in LAMPS:
         B.on(lacquer, e, s - 6.4, s + 6.4, -1, 2.2, 6, 62, .5, gold)
         for u in (-3.6, 0, 3.6):
             B.on(gold, e, s + u - .8, s + u + .8, 2., 2.9, 10, 40, .4)
