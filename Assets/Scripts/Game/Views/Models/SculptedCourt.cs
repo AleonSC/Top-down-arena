@@ -14,6 +14,8 @@ namespace Arena
 
         void MsCourt(Enemy e, Rgba col, float t)
         {
+            if (BmCourt(e, t))
+                return;  // (made in Blender: CourtBlender.cs)
             var type = e.Type;
             bool mummer = type == EnemyType.Mummer || type == EnemyType.MummerCopy, jester = type == EnemyType.Harlequin, big = type == EnemyType.Gallant || jester || type == EnemyType.Marshal;
             var duel = e.Duel;

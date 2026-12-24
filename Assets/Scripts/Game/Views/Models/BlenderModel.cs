@@ -68,6 +68,8 @@ namespace Arena
 
         BmModel() { }
 
+        public bool Has(string group) => parts.ContainsKey(group);
+
         /// A group at a fineness: 0 close up, then coarser.
         public BmPart Part(string group, int level) => parts[group][Mathf.Min(level, parts[group].Length - 1)];
 

@@ -55,7 +55,8 @@ namespace Arena
             if (juiceClock - s.Bar[bar] < 0.05f)
                 return;  // a barrel's pellets all appear together
             s.Bar[bar] = juiceClock;
-            V2 drawn = s.Muzzle[bar];
+            GunShotSeen gun;
+            V2 drawn = GunShotOf(b, out gun) ? gun.Tip : s.Muzzle[bar];  // (the 3D view: Views/Models/GunMuzzle.cs)
             V2 at = !drawn.IsZero && drawn.DistanceTo(owner.Disp) < 110f ? drawn : owner.Disp + dir * 40f + side * ((bar == 0 ? -1f : 1f) * 5f);
             float fl = Rnd(0.85f, 1.15f);
             AddPart(new Part { Kind = PMuzzle, Pos = at, Rot = dir.Angle, Life = 0.06f, Max = 0.06f, Size = 34f * fl, Col = TwinFlashCol });
@@ -77,6 +78,7 @@ namespace Arena
                 var s = DpsOf(p.Id);
                 float t = DbReloadAt(p), prev = s.RelT;
                 s.RelT = t;
+                partZ = GunHeight(p);
                 V2.Axes(p.Aim, out V2 dir, out V2 side);
                 if (t >= DbEject && prev < DbEject)  // the hulls flip out of the chambers, back and to each side
                     for (int i = 0; i < 2; i++)
@@ -98,9 +100,11 @@ namespace Arena
                 if (hot > 0.55f && Rnd(0f, 1f) < dt * 14f * hot)  // a wisp curls up off a barrel that just fired
                 {
                     int bar = juiceClock - s.Bar[0] < juiceClock - s.Bar[1] ? 0 : 1;
-                    if (!s.Muzzle[bar].IsZero && s.Muzzle[bar].DistanceTo(p.Disp) < 110f)
-                        AddPart(new Part { Kind = PDust, Pos = s.Muzzle[bar], Vel = dir * Rnd(6f, 16f) + side * Rnd(-5f, 5f), Life = Rnd(0.7f, 1.1f), Max = 1.1f, Size = 2.6f, Col = SmokeCol });
+                    V2 muzzle = GunMuzzleNow(p, 1 - bar, s.Muzzle[bar]);
+                    if (!muzzle.IsZero && muzzle.DistanceTo(p.Disp) < 110f)
+                        AddPart(new Part { Kind = PDust, Pos = muzzle, Vel = dir * Rnd(6f, 16f) + side * Rnd(-5f, 5f), Life = Rnd(0.7f, 1.1f), Max = 1.1f, Size = 2.6f, Col = SmokeCol });
                 }
+                partZ = 0f;
             }
         }
 

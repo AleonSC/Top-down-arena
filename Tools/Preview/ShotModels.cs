@@ -27,6 +27,7 @@ partial class Shot {
     if (Environment.GetEnvironmentVariable("HIVEOLD") == "1") ArenaApp.HiveBlender = false;  // HIVEOLD=1: the same for the Hive faction (HiveBlender.cs)
     if (Environment.GetEnvironmentVariable("CULTOLD") == "1") ArenaApp.CultBlender = false;  // CULTOLD=1: the same for the Twin Reapers' cult (CultBlender.cs)
     if (Environment.GetEnvironmentVariable("INFALLOLD") == "1") ArenaApp.InfallBlender = false;  // INFALLOLD=1: the same for the Singularity's faction (InfallBlender.cs)
+    if (Environment.GetEnvironmentVariable("COURTOLD") == "1") ArenaApp.CourtBlender = false;  // COURTOLD=1: the same for the Duelist's faction (CourtBlender.cs)
     if (Environment.GetEnvironmentVariable("PRISONOLD") == "1") ArenaApp.PrisonBlender = false;  // PRISONOLD=1: the same for the Guard, Rioter and Shiv (GuardModel.cs)
     string want = Environment.GetEnvironmentVariable("MODELSHEET");
     if (want == null) return;
@@ -96,7 +97,7 @@ partial class Shot {
               bool reaper = Game.IsReaper(e.Type);  // (theirs is the game's: Game.Reapers; a twin's reap: ReapA=Phase@1/T@0.2)
               if (reaper) g.Reapers = g.Reapers ?? new ReaperFight();
               else if (e.Boss == null) {
-                string own = e.Type == EnemyType.HiveQueen ? "Queen" : e.Type == EnemyType.StormHerald ? "Herald" : e.Type == EnemyType.Duelist ? "Duel" : e.Type == EnemyType.Singularity ? "Sing" : e.Type == EnemyType.Devourer ? "Devour" : e.Type.ToString();
+                string own = e.Type == EnemyType.HiveQueen ? "Queen" : e.Type == EnemyType.StormHerald ? "Herald" : e.Type == EnemyType.Duelist || CourtKin.Is(e.Type) ? "Duel" : e.Type == EnemyType.Singularity ? "Sing" : e.Type == EnemyType.Devourer ? "Devour" : e.Type.ToString();
                 typeof(Enemy).GetField("Boss").SetValue(e, Activator.CreateInstance(typeof(Enemy).GetProperty(own).PropertyType));
               }
               object own2 = reaper ? g.Reapers : (object)e.Boss;

@@ -55,7 +55,7 @@ namespace Arena
             return true;
         }
 
-        const int CultEased = 6;
+        const int CultEased = 11;  // (a courtier's pose takes ten: CourtBlender.cs)
         readonly Vector3[] cultSpare = new Vector3[CultEased];
         Vector3[] cultPose;  // what this one's pose goes to, reached smoothly (kept with its steps), and how far it goes this time
         float cultK;
