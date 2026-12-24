@@ -195,6 +195,13 @@ namespace Arena
         /// The rivet gun, its grip at `g`; where its emitter is.
         Vector3 EngGun3D(Vector3 g)
         {
+            if (msCast && HeroBlender && WpFind("RivetGun", Kit.Engineer) != null)  // (from Blender: GunsBlender.cs)
+            {
+                WpPlain();
+                S3Frame(g, 0f);
+                GnPut("RivetGun");
+                return G(17.8f, 0f, 2f);
+            }
             Rgba gunDark = Hx(0x1c2129), gunBody = Hx(0x5d6878);
             M3Box(g.x - 0.3f, g.y, g.z - 2.8f, 1.6f, 1.4f, 2.8f, gunDark);              // the pistol grip
             M3Box(g.x + 4f, g.y, g.z + 2f, 8.5f, 2.6f, 2.6f, gunBody);                   // the body

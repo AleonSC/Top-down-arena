@@ -43,7 +43,7 @@ namespace Arena
         readonly List<WpItem> wpItems = new List<WpItem>();
 
         /// What the last drawn body of a player leaves for its arms: its shoulders (in its own frame), and what its hands did last.
-        sealed class WpBody { public Vector3 R, L, HandR, HandL; public float Thick = 1f, Aim, Alpha = 1f, White; public int Frame = -99, Hands = -99; }
+        sealed class WpBody { public V2 At; public Vector3 R, L, HandR, HandL; public float Thick = 1f, Aim, Alpha = 1f, White; public int Frame = -99, Hands = -99; }
         readonly Dictionary<int, WpBody> wpBodies = new Dictionary<int, WpBody>();
 
         Player wpP;            // whose parts are waiting
@@ -134,9 +134,9 @@ namespace Arena
             if (!wpBodies.TryGetValue(p.Id, out var body) || Time.frameCount - body.Frame > 8)
             {
                 float wide = HeroWide[Mathf.Min((int)p.Role, 2)] * 10.4f;
-                body = new WpBody { R = V3(0f, wide, 31.5f), L = V3(0f, -wide, 31.5f), Aim = p.Aim };
+                body = new WpBody { R = V3(0f, wide, 31.5f), L = V3(0f, -wide, 31.5f), Aim = p.Aim, At = p.Disp };
             }
-            WpBegin(p.Disp, body.Aim, p.Def.BodyR / 18f * MsHeroU, MsHeroEdge(p.Def.Color), out var keep);
+            WpBegin(body.At, body.Aim, p.Def.BodyR / 18f * MsHeroU, MsHeroEdge(p.Def.Color), out var keep);
             mAlpha = body.Alpha; mWhite = body.White;
             if (gmOn)
                 gmAlpha = MsBase(Rgba.White).a;  // (a ghost among them is see-through by this)

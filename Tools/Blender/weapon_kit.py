@@ -128,6 +128,29 @@ def cage(x0, x1, r, m, n=6, t=0.35, belly=0.0):
     return Part().add(*[tube([(x0 + (x1 - x0) * u, (r + belly * math.sin(pi * u)) * math.cos(a), (r + belly * math.sin(pi * u)) * math.sin(a)) for u in np.linspace(0, 1, R(5, 3))], t, m, 4) for a in ang(R(n, 4))])
 
 
+def facet(x0, x1, r, m, lt=None, n=6, base=0.55, shoulder=0.62, at=(0, 0, 0), d=(1, 0, 0), turn=0.0):
+    """A cut crystal from x0 to x1 along `d`, `r` at its widest; its facets in turn a little lighter."""
+    l = x1 - x0; ring = lambda x, k: np.array([(x, k * r * math.cos(a + turn), k * r * math.sin(a + turn)) for a in ang(n)]); q = skin([ring(x0, base), ring(x0 + 0.22 * l, 1.0), ring(x0 + shoulder * l, 0.72), ring(x1, 0.02)], m)
+    if lt is not None:
+        for i in range(3 * n): q.m[i] = m.mix(lt, (0.0, 0.55, 0.2, 0.85, 0.1, 0.45)[(i + i // n) % n % 6], glow=m.glow)
+    return q.aim(at, d, (1, 0, 0) if abs(unit(d)[2]) > 0.97 else (0, 0, 1))
+
+
+def swirl(r, turns, m, w=0.5, a0=0.0, h=0.0, c=(0, 0, 0), n=14, tilt=0.0, r1=None):
+    """A ribbon of wind or water round a point, thin at both ends."""
+    k = R(n, 7); u = np.linspace(0, 1, k); p = np.array([((r + ((r if r1 is None else r1) - r) * v) * math.cos(a0 + turns * tau * v), (r + ((r if r1 is None else r1) - r) * v) * math.sin(a0 + turns * tau * v), h * (v - 0.5)) for v in u])
+    q = tube(p, [max(0.05, w * math.sin(pi * (0.04 + 0.92 * v))) for v in u], m, 5, up=(0, 0, 1)); return (q.turn('x', tilt) if tilt else q).move(*c)
+
+
+def bottle(x, y, z, r, l, glass, liquid, cap=BRASS, axis='x', fill=0.7):
+    """A glass flask in a metal cage; `liquid` shows in it."""
+    q = turned([(-l / 2, 0.05, cap), (-l / 2, r * 0.8), (-l / 2 + 0.6, r * 1.06), (-l / 2 + 1.0, r * 1.06), (-l / 2 + 1.0, r, liquid), (l / 2 - 1.0, r), (l / 2 - 1.0, r * 1.06, cap), (l / 2 - 0.6, r * 1.06), (l / 2, r * 0.8), (l / 2, 0.05)], 14)
+    q.add(*[tube([(-l / 2 + 0.8, r * 1.04 * math.cos(a), r * 1.04 * math.sin(a)), (l / 2 - 0.8, r * 1.04 * math.cos(a), r * 1.04 * math.sin(a))], 0.24, cap, 4) for a in ang(4) + 0.4]); q.add(box((0, 0, r * 0.99), (l * 0.3, r * 0.12, 0.08), on(glass, 0.6)))
+    if axis == 'z': q.turn('y', -pi / 2)
+    if axis == 'y': q.turn('z', pi / 2)
+    return q.move(x, y, z)
+
+
 def write_weapons(out, name, parts, **kw):
     """`parts()` gives {group: Part} at Q.k."""
     m = Model()

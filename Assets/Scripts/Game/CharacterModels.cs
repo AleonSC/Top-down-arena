@@ -575,6 +575,8 @@ namespace Arena
         /// WeaponLook.Held (WeaponLooks.cs).
         void DrawHeld(Player p, float t, int hold)
         {
+            if (WpHeld(p, t))
+                return;  // (the 3D view: from Blender, Views/Models/HeldWeaponsBlender.cs)
             LookOf(p.Weapon.Id)?.Held?.Invoke(this, p, t, hold);
         }
 

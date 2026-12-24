@@ -81,6 +81,8 @@ namespace Arena
             Vector3 trail = V3(-mv.X, -mv.Y, 0f) * (6f * amt) + V3(0f, swing * amt * 2f, 0f);
             HeroBody("body", hips, lean, breath, wd);
             HeroBody(g.Gear, hips, lean, breath);
+            if (p.Weapon != null && p.Weapon.Id == WeaponId.MendersBow)
+                HeroBody("quiver", hips, lean, breath);
             if (HeroTrim(g.Trim, RC))
             {
                 HeroBody(g.Trim, hips, lean, breath);
@@ -108,7 +110,7 @@ namespace Arena
 
             // the shoulders, the arms to its hands (kept for a weapon that brings its own arms: WeaponBlender.cs)
             body.R = chest.At(V3(0f, 10.4f * wd, 31.5f)); body.L = chest.At(V3(0f, -10.4f * wd, 31.5f));
-            body.Thick = thick; body.Aim = mDir.Angle; body.Alpha = mAlpha; body.White = mWhite; body.Frame = Time.frameCount;
+            body.At = mO; body.Thick = thick; body.Aim = mDir.Angle; body.Alpha = mAlpha; body.White = mWhite; body.Frame = Time.frameCount;
             pvJoin = p.Id + 1;
             for (int s = 1; s >= -1; s -= 2)
             {
@@ -229,7 +231,8 @@ namespace Arena
             Vector3 joint = BmKnee(sh, wrist, half, half, bend), up = (joint - sh).normalized, end = (wrist - joint).normalized;
             if (!fistOnly)
             {
-                BmPlace(sh, up, (bend - up * Vector3.Dot(bend, up)).normalized);
+                Vector3 fold = up * Vector3.Dot(end, up) - end;  // (away from the forearm: the elbow's side)
+                BmPlace(sh, up, fold.sqrMagnitude > 0.01f ? fold.normalized : (bend - up * Vector3.Dot(bend, up)).normalized);
                 if (s < 0)
                     bmY = -bmY;
                 bmBend = Mathf.Acos(Mathf.Clamp(Vector3.Dot(up, end), -1f, 1f));
