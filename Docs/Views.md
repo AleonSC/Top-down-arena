@@ -9,6 +9,8 @@ the sample for every class and weapon); the Holo player model for every class be
 
 How the 3D view is drawn on the graphics card: `Docs/ViewGpu.md`.
 
+Arena look, **mockup only** (Dec 24): the 3D view's arena modelled in Blender at the game's camera, four looks waiting for the owner's pick (`Tools/Blender/ArenaMockup/README.md`).
+
 ## Goal
 
 - Play the **whole game** in three views and switch between them at any time, to decide which one to keep:
