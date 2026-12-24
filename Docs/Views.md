@@ -145,6 +145,16 @@ bosses get theirs later and keep the plain walls until then.
 - **Without the graphics card's version** (Docs/ViewGpu.md) the pieces are drawn in their middle colours, without the pictures.
 - **Another boss:** a bake script, a class like `CellblockTheme` (which piece goes where, its light), its boss in `ArThemeOf` (`ArenaKit.cs`).
 
+## The sector crashes
+
+Status: **previews** (Dec 24): the drawing is in `Game/Views/Arena/ArenaGlitch.cs`, nothing in a run starts it yet; the owner picks the looks first.
+
+- **Idea (owner):** the map renders in from a hologram as a boss's stretch starts, and crashes back to a glitching one when he dies, until the next wave starts
+  and the next faction's theme renders in. Between the other waves only small slips, more of them as the boss gets near.
+- **Drawing only:** walls stand and stop shots all along, and between waves the floor never changes. No network or protocol change.
+- **To pick:** the hologram (Bad signal, Wireframe, Corrupted), how it renders in (Sweep, Tile by tile, Printed), how strong the slips are.
+- **To build after:** the starts from the run's own state (wave cleared, boss dead, wave started), a plain fade with Reduced effects, bosses without a theme.
+
 ## Open questions (for later steps)
 
 - 3D: does the tilt follow your aim (slight lean) or stay fixed? (step 2 previews both)

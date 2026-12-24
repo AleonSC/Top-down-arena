@@ -107,6 +107,8 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # MOCKFIGHT=1 (three players against the Warden's faction in the core, standing still: MOCKFIGHT=1 NINJA=0 HUDMODE=2 MAPVIEW=2,2,1 VIEW=3d ZOOM=1.5 CAMAT=800,440
 #   shot.sh x hud 1 1 3; CAMROTANG=<deg> turns the camera; ShotArenaMock.cs).
 # VIEW=3d[,<tilt deg>] (the 3D view, Game/Views/ThreeD/: tilt from straight down, 35-70, 50 by default).
+# ARGLITCH=early|late|crash|load[,<s>] [HOLOLOOK=Signal|Wire|Corrupt] [LOADLOOK=Sweep|Tiles|Print] (the Warden's arena slipping between waves, crashing as he dies, rendering in; with GPU=1 VIEW=3d
+#   WALLBOSS=Warden MOCKFIGHT=1 as above; GLITCHCLIP=<from>:<to>:<fps> writes x-000.gpu, ... for gpu.py; ShotGlitch.cs).
 # FPV=<yaw deg>|big[,<pitch deg>] (the first-person view looking that way, FirstPerson.cs; 0 east, 90 south; big: at the biggest enemy; <EnemyType>: at the nearest one (FPVNEAR=<units> you stand that close, FPVFACE=<deg> it turned that far from you, FPVVARIANT=<EnemyVariant>, FPVBOTTLE=1 a bottle Rioter); coin: at the nearest coin; FPVHIT=<deg>[,<age>] a hit just came from that way; FPVKICK=<1-0>[,<swings>] the weapon mid-kick; FPVWEAPON=<WeaponId> hold that weapon).
 # MAPSTYLE=<0-2> (the map's dress: 1 Holo, the default; 0 old, 2 Blueprint; MapStyleLook.cs). MAPVIEW=<from>,<to>,<t> (the Map key's switch: 0 minimap, 1 full map, 2 off, t of the way; MapView.cs), MAPCYCLE=<s> (a scripted M, M, M for clip.sh); with EXPANDMAP=6 ZOOM=1.5.
 # NADET=<s> (the Twin Rifle's Rocket assist that long after a launch), NADELOAD=<s> (a tube loading; TwinNadeLook.cs);

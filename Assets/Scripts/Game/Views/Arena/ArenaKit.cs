@@ -142,7 +142,7 @@ namespace Arena
             bool pic = q.U0 != 0f;
             if (pic && q.U0 < 0f && !pvGpu)
                 return;  // (paint: only the shader knows its shape)
-            float k = q.Out.x == 0f && q.Out.y == 0f && q.Out.z == 0f ? 1f : 0.2f + 0.8f * arShow;
+            float k = q.Out.x == 0f && q.Out.y == 0f && q.Out.z == 0f ? arDim : (0.2f + 0.8f * arShow) * arDim;
             Color ca = ArDim(q.La, k), cb = ArDim(q.Lb, k), cc = ArDim(q.Lc, k), cd = ArDim(q.Ld, k);
             glCur = ca; PvVtx(a); glCur = cb; PvVtx(b); glCur = cc; PvVtx(c);
             glCur = ca; PvVtx(a); glCur = cc; PvVtx(c); glCur = cd; PvVtx(d);
@@ -158,7 +158,7 @@ namespace Arena
             arUv.Add(ua); arUv.Add(uc); arUv.Add(ud);
         }
 
-        static Color ArDim(Color c, float k) => k >= 1f ? c : new Color(c.r * k, c.g * k, c.b * k, c.a);
+        static Color ArDim(Color c, float k) => k == 1f ? c : new Color(c.r * k, c.g * k, c.b * k, c.a);
 
         /// Does a quad in the camera's space turn its back to it?
         static bool ArBack(Vector3 a, Vector3 b, Vector3 d)

@@ -44,6 +44,8 @@ namespace Arena
         {
             var b = WallBossOverride ?? game.ApproachBossAt(Mathf.Max(1, game.Wave));
             var target = game.SurvivalOn && WallBossOverride == null ? Cyan : BossWallInk(b);  // (Survival has no boss to colour the walls and floor for: the clock's "wave" would keep changing it)
+            if (arNow != null && ArFxOn && ArAllHolo)
+                target = Cyan;  // (crashed to a hologram: Views/Arena/ArenaGlitch.cs)
             float k = WallBossOverride != null ? 1f : Mathf.Clamp01(Time.deltaTime * 2f);
             wallInkNow = wallInkNow.Mix(target, game.LayoutAge < 0.9f ? 1f : k);
             Ink = WallFill = wallInkNow;
