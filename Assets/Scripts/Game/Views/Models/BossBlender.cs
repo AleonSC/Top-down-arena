@@ -56,7 +56,7 @@ namespace Arena
                 return false;
             if (!facing)
                 BmTurnTo();
-            int lv = BossLevel >= 0 ? BossLevel : BmLevel;
+            int lv = BmLevel;
             Vector3 at = V3(0f, 0f, lift), up = Vector3.forward, to = Vector3.right;
             if (facing)
                 MsScreen(at, out _, out up, out to);
