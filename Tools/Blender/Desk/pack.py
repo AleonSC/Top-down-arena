@@ -89,7 +89,7 @@ v, t, wt = quad(*flat)
 shapes.append(('shade', 'shade', (v, t, wt + 1)))
 OFPIC = dict(stand='stand', things='things', keyboard='kb', mouse='kb', button='kb', lead='kb', panes='panes', front='front', glass='glass')
 for k in sorted({k.split('.')[0] for k in S.files if '.' in k}):
-    shapes.append((k, OFPIC.get(k, 'keys'), (S[k + '.v'], S[k + '.t'], S[k + '.w'])))
+    shapes.append((k, OFPIC.get(k, 'keys'), (S[k + '.v'], S[k + '.t'], np.ones(len(S[k + '.v'])) if k == 'glass' else S[k + '.w'])))
 out.append(struct.pack('<i', len(shapes)))
 for n, pic, (v, t, wt) in shapes:
     assert len(v) < 65536

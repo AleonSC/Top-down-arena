@@ -11,7 +11,7 @@ Built (`DeskCream.cs`, `DeskMouse.cs`, `Shaders/Desk.shader`, `Shaders/DeskLight
 
 - **Baked from the game's own camera.** That camera hardly moves (the sway, the zoom in), so each part (room, stand, computer, keyboard, keys, rack)
   keeps the picture Blender rendered of it from there, laid back onto its real shape; parts stay separate, so nothing is missing behind
-  one when the view shifts. One file, `Resources/Desk/CreamDesk.bytes`: pictures and shapes.
+  one when the view shifts. One file, `Resources/Desk/CreamDesk.bytes`: pictures and shapes. (Reading its pictures needs Unity's image conversion module, now in `Packages/manifest.json`.)
 - **Two pictures a part**: the lamps' light, and the LEDs' in white, coloured live from the phone's hue; the bloom, haze and dark corners
   are in them. No real-time lights are needed for it.
 - **Still live**: the glass, the disks, the phone's screen, the clicks, the zoom (their places are unchanged), keys that press and light under the

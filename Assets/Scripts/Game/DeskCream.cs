@@ -123,7 +123,10 @@ namespace Arena
                 else if (name == "panes" || name == "front")
                     CreamBlend(m, 1, 10, name == "panes" ? 2990 : 3000);  // the disk rack's clear sides, over its disks (One, OneMinusSrcAlpha)
                 else if (name == "glass")
+                {
                     CreamBlend(m, 1, 1, 3000);   // what the monitor's glass reflects, added to its picture
+                    m.SetVector("_Move", new Vector4(0f, 0f, -0.015f, 0f));  // (a hair in front of the glass itself)
+                }
                 creamParts[name] = m;
                 DeskPart("Cream " + name, mesh, m, deskCreamRoot);
             }
@@ -139,7 +142,7 @@ namespace Arena
             }
             creamServers = new Material(lights);
             creamServers.SetVector("_Glow", new Vector4(CreamGlow, 1f, 0f, 0f));
-            DeskPart("Cream servers' lights", spots.Mesh(), creamServers, deskCreamRoot);
+            DeskPart("Cream servers' lights", spots.Patches(), creamServers, deskCreamRoot);
             // the light bar's glow (its tube is in the pictures), the drive's read and ready lights, the rack's rim when it's pointed at
             creamBar = CreamLamp(lights, DeskBarAt + new D3(0f, 0.1f + BarH / 2f, 0f), 0.022f, BarH / 2f, new Color(0f, 0f, 0f, 0f), 7f, 0f);
             creamRead = CreamLamp(lights, new D3(-0.7f, 0.27f, DeskDriveFront - 0.01f), 0.013f, 0.013f, DriveAmber);
@@ -153,7 +156,7 @@ namespace Arena
         static Texture2D CreamTexture(byte[] file)
         {
             var t = new Texture2D(2, 2, TextureFormat.RGBA32, true, true);
-            t.LoadImage(file, true);  // (its size and mip levels come from the file)
+            t.LoadImage(file, true);  // (its size comes from the file; the image conversion module, Packages/manifest.json)
             t.wrapMode = TextureWrapMode.Clamp;
             t.filterMode = FilterMode.Trilinear;
             t.anisoLevel = 4;
@@ -177,7 +180,7 @@ namespace Arena
             var m = new Material(s);
             m.SetVector("_Gain", new Vector4(0f, 0f, 0f, 0f));
             m.SetVector("_Glow", new Vector4(glow, core, 0f, 0f));
-            DeskPart("Cream light", one.Mesh(), m, deskCreamRoot);
+            DeskPart("Cream light", one.Patches(), m, deskCreamRoot);
             return m;
         }
 
@@ -215,7 +218,7 @@ namespace Arena
                 n++;
             }
 
-            public Mesh Mesh()
+            public Mesh Patches()
             {
                 var m = new Mesh { vertices = v, colors = c, uv = off, uv2 = bar, uv3 = beat, triangles = t };
                 m.RecalculateBounds();
@@ -235,7 +238,7 @@ namespace Arena
             {
                 if (k.cream == null && !creamParts.TryGetValue("key" + k.row + "_" + Mathf.RoundToInt(k.col * 4f), out k.cream))
                     continue;
-                float lamp = 1f + 0.22f * k.hover + 0.12f * k.press, glow = 1f + 1.4f * k.hover + 2f * k.press;
+                float lamp = 1f + 0.4f * k.hover + 0.15f * k.press, glow = 1f + 1.4f * k.hover + 2f * k.press;
                 if (k.code == KeyCode.Return && whoOpen)
                 {
                     lamp += 0.16f * beat;   // the key that puts the disk in, breathing

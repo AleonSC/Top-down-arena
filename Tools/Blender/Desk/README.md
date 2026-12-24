@@ -41,7 +41,7 @@ $V Tools/Blender/Desk/post.py out.exr out.png
 After a change to the cream desk (`<work>` is any empty folder; `SCALE=.25 SPP=24` for a quick try, `ONLY=keys,kb` for some layers):
 
 ```bash
-for p in lamp led; do PART=$p SPP=48 $V Tools/Blender/Desk/bake.py <tex> <work> & done; wait   # BAKETIME on 4 cores
+for p in lamp led; do PART=$p SPP=48 $V Tools/Blender/Desk/bake.py <tex> <work> & done; wait   # 40 minutes on 4 cores
 $V Tools/Blender/Desk/shapes.py <tex> <work>
 $V Tools/Blender/Desk/pack.py <work>
 Tools/Preview/desk3d.sh cream                                                                   # the game's scene and shaders, as a PNG

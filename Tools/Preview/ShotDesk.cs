@@ -57,6 +57,7 @@ partial class Shot {
     WriteDesk(app, name);
     GL.ToUi = toUi;
     Event.current = new Event { type = EventType.Repaint, mousePosition = env("DESKMOUSE") == null ? new Vector2(-1000f, -1000f) : new Vector2(Input.mousePosition.x, UnityEngine.Screen.height - Input.mousePosition.y) };
+    GL.Tris.Clear(); GUI.Log.Clear();  // (the flat menus' background, drawn before this: the desk covers it)
     DeskCall("DeskGuiBegin");  // what it draws on the UI, under the menus
   }
 
