@@ -104,38 +104,40 @@ static partial class Program
         }
     }
 
-    // Waves 11-13: the new enemy types and elites show up on the client, in sync.
+    // Waves 11-13: the new enemy types and elites show up on the client, in sync. Which types a run's waves bring is a weighted
+    // draw, so one run can miss one: up to three runs, each on its own seed, until they've brought them all.
     static void LateGameEnemies(float dt)
     {
-        var s = StartTeam(dt, 11, damage: 6);
+        var wanted = new[] { EnemyType.Sniper, EnemyType.Spinner, EnemyType.Mortar, EnemyType.Shielder };  // (the basic faction's shooters: BasicFaction.cs)
         var seen = new HashSet<EnemyType>();
         bool eliteSeen = false;
-        int ghosts = 0, frame = 0;
-        var wanted = new[] { EnemyType.Sniper, EnemyType.Spinner, EnemyType.Mortar, EnemyType.Shielder };  // (the basic faction's shooters: BasicFaction.cs)
-        // At least 2 minutes; up to 4 when the waves' rolls haven't brought one of them yet (it's a weighted draw, and a wave has few).
-        Run(s, dt, 240, () => s[0].Game.Wave >= 16 || s[0].Game.State == MatchState.GameOver || frame * dt >= 120f && eliteSeen && wanted.All(seen.Contains), () =>
+        int ghosts = 0;
+        for (int run = 0; run < 3 && (run == 0 || !eliteSeen || !wanted.All(seen.Contains)); run++)
         {
-            foreach (var e in s[1].Game.Enemies.Values)
+            Game.SeedForTests(1101 + run);
+            var s = StartTeam(dt, 11, damage: 6);
+            int frame = 0;
+            Run(s, dt, 120, () => s[0].Game.Wave >= 16 || s[0].Game.State == MatchState.GameOver, () =>
             {
-                seen.Add(e.Type);
-                eliteSeen |= e.Elite;
-            }
-            if (++frame % 60 == 0)
-            {
-                for (int k = 0; k < 5; k++) { Nap(2); s[1].Poll(); }
-                ghosts += Ghosts(s);
-            }
-        });
-        var names = new List<string>();
-        foreach (var t in seen)
-            names.Add(t.ToString());
-        Console.WriteLine("  reached wave {0}; client saw: {1}; elite seen: {2}", s[0].Game.Wave, string.Join(", ", names), eliteSeen);
+                foreach (var e in s[1].Game.Enemies.Values)
+                {
+                    seen.Add(e.Type);
+                    eliteSeen |= e.Elite;
+                }
+                if (++frame % 60 == 0)
+                {
+                    for (int k = 0; k < 5; k++) { Nap(2); s[1].Poll(); }
+                    ghosts += Ghosts(s);
+                }
+            });
+            Console.WriteLine("  run {0} reached wave {1}; the client has seen: {2}; elite seen: {3}", run + 1, s[0].Game.Wave, string.Join(", ", seen), eliteSeen);
+            s[0].Leave("");
+            s[1].Leave("");
+        }
         foreach (var t in wanted)
             Check(seen.Contains(t), "new enemy shows up on the client: " + t);
         Check(eliteSeen, "elite enemies appear from wave 12");
         Check(ghosts == 0, "late-game waves stay in sync (mortar bursts, splits)");
-        s[0].Leave("");
-        s[1].Leave("");
     }
 
     // Spinners spray in bursts with breathers in between (they used to spray nonstop).
