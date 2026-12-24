@@ -37,13 +37,14 @@ namespace Arena
         readonly Dictionary<int, GlSeen> glSeen = new Dictionary<int, GlSeen>();
         readonly Dictionary<int, int> glPhase = new Dictionary<int, int>();  // a grenade's or canister's flight phase last seen (for the landing puffs)
         readonly Dictionary<int, V2> glLaunchOff = new Dictionary<int, V2>();  // where a grenade or canister left the drawn muzzle, off its real start (key as glPhase)
+        readonly Dictionary<int, float> glLaunchZ = new Dictionary<int, float>();  // ... and how high that was, in the 3D view (same keys)
         readonly List<int> glLaunchGone = new List<int>();
         readonly List<int> glGone = new List<int>();
 
         struct GlText { public V2 Pos; public string Text; public Rgba Col; public float T, Life; public bool Big; }
         readonly List<GlText> glTexts = new List<GlText>();
 
-        void ClearGrenadeLauncherLooks() { glSeen.Clear(); glPhase.Clear(); glTexts.Clear(); glLaunchOff.Clear(); }
+        void ClearGrenadeLauncherLooks() { glSeen.Clear(); glPhase.Clear(); glTexts.Clear(); glLaunchOff.Clear(); glLaunchZ.Clear(); }
 
         GlSeen GlOf(int id)
         {
@@ -341,10 +342,12 @@ namespace Arena
                 V2 at = GlNadeAt(b, out z, out phase);
                 if (phase == 0 && Rnd(0f, 1f) < dt / 0.018f)
                 {
-                    AddPart(new Part { Kind = PDust, Pos = at + new V2(0f, -z), Vel = new V2(Rnd(-8f, 8f), Rnd(-8f, 8f)), Life = 0.45f, Max = 0.45f, Size = 2.4f, Col = new Rgba(0.67f, 0.65f, 0.59f) });
+                    V2 puff = GlTrailAt(at, z + GlNadeUp(b));
+                    AddPart(new Part { Kind = PDust, Pos = puff, Vel = new V2(Rnd(-8f, 8f), Rnd(-8f, 8f)), Life = 0.45f, Max = 0.45f, Size = 2.4f, Col = new Rgba(0.67f, 0.65f, 0.59f) });
                     if (Rnd(0f, 1f) < 0.5f)
-                        AddPart(new Part { Kind = PSpark, Pos = at + new V2(0f, -z), Vel = new V2(Rnd(-15f, 15f), Rnd(-15f, 15f)), Life = 0.25f, Max = 0.25f, Size = 1f, Col = new Rgba(1f, 0.63f, 0.27f) });
+                        AddPart(new Part { Kind = PSpark, Pos = puff, Vel = new V2(Rnd(-15f, 15f), Rnd(-15f, 15f)), Life = 0.25f, Max = 0.25f, Size = 1f, Col = new Rgba(1f, 0.63f, 0.27f) });
                 }
+                partZ = 0f;
                 GlLandPuff(b.Id, phase, at);
             }
             foreach (var z in game.Zones.Values)
@@ -375,7 +378,19 @@ namespace Arena
                         if (k0 >= 0 ? !game.Bullets.ContainsKey(k0) : !game.Zones.ContainsKey(-k0 - 1))
                             glLaunchGone.Add(k0);
                     foreach (int k0 in glLaunchGone)
+                    {
                         glLaunchOff.Remove(k0);
+                        glLaunchZ.Remove(k0);
+                    }
+                }
+                Player p;
+                V2 tip;
+                float z;
+                if (flown < 0.15f && game.Players.TryGetValue(owner, out p) && p.Weapon.Id == WeaponId.GrenadeLauncher && GunTipOf(p, 1, out tip, out z) && tip.DistanceTo(origin) < 60f)
+                {
+                    glLaunchZ[key] = z;  // (the 3D view: out of the drawn barrel, Views/Models/GunMuzzle.cs)
+                    glLaunchOff[key] = off = tip - origin;
+                    return off * (1f - GlSmooth(flown / Mathf.Max(0.01f, flight)));
                 }
                 GlSeen s;
                 if (!glSeen.TryGetValue(owner, out s) || s.Muzzle.IsZero)
@@ -384,6 +399,13 @@ namespace Arena
                 glLaunchOff[key] = off;
             }
             return off * (1f - GlSmooth(flown / Mathf.Max(0.01f, flight)));
+        }
+
+        /// How much higher than its arc a lobbed round flies in the 3D view: it leaves at the barrel's height and comes down on the floor.
+        float GlLaunchUp(int key, float flown, float flight)
+        {
+            float z;
+            return In3D && glLaunchZ.TryGetValue(key, out z) ? z * (1f - GlSmooth(flown / Mathf.Max(0.01f, flight))) : 0f;
         }
 
         /// A puff of dust each time something lobbed comes down (key: a bullet id, or -zone id - 1).
@@ -408,7 +430,7 @@ namespace Arena
         void OnGlShot(Player p, GlSeen s, bool smoke)
         {
             V2 dir = V2.FromAngle(p.Aim), side = dir.Orthogonal(), feet = p.Disp;
-            V2 at = !s.Muzzle.IsZero && s.Muzzle.DistanceTo(p.Disp) < 110f ? s.Muzzle : p.Disp + dir * 52f;
+            V2 at = GunMuzzleNow(p, 1, !s.Muzzle.IsZero && s.Muzzle.DistanceTo(p.Disp) < 110f ? s.Muzzle : p.Disp + dir * 52f);
             float k = smoke ? 0.65f : 1f;
             for (int i = 0; i < 18; i++)  // the backblast: dust kicked up behind and round your feet
             {
@@ -416,12 +438,14 @@ namespace Arena
                 float life = Rnd(0.5f, 0.95f);
                 AddPart(new Part { Kind = PDust, Pos = feet + d * Rnd(6f, 14f), Vel = d * Rnd(70f, 175f) * k, Life = life, Max = life, Size = Rnd(5f, 10f), Col = GlBackblast });
             }
+            partZ = GunHeight(p);
             for (int j = -1; j <= 1; j += 2)  // smoke venting out of the barrel's slots, both sides
                 for (int i = 0; i < 5; i++)
                 {
                     float life = Rnd(0.4f, 0.75f);
                     AddPart(new Part { Kind = PDust, Pos = at - dir * Rnd(8f, 22f), Vel = side * (j * Rnd(55f, 125f)) + dir * Rnd(0f, 30f), Life = life, Max = life, Size = Rnd(3f, 5.5f), Col = smoke ? GlVentTeal : GlVent });
                 }
+            partZ = 0f;
             NoteMuzzleLight(at + dir * 10f, smoke ? GlTeal : GlAmber, 190f * k, 0.7f * k, 0.14f);  // the flash is light only: the floor and walls lit, shadows cast, no sprite (LightingLook.cs)
             if (p.Id == game.MyId)
                 TankGunSnap(dir, GlRecoilPx * k, GlRecoilShake * k);
@@ -449,6 +473,23 @@ namespace Arena
             return origin + dir * (dm + Game.GlHop * u);
         }
 
+        /// GlLaunchUp of an HE grenade.
+        float GlNadeUp(Bullet b)
+        {
+            float T = Mathf.Max(0.05f, b.Life0);
+            return GlLaunchUp(b.Id, Mathf.Clamp(T - b.Life, 0f, T), Mathf.Max(0.01f, T - Game.GlHopTime));
+        }
+
+        /// Where smoke comes off a lobbed round over `at`, `z` up: that much higher up the screen from above; in the 3D view really
+        /// that high (partZ; reset it after).
+        V2 GlTrailAt(V2 at, float z)
+        {
+            if (!In3D)
+                return at + new V2(0f, -z);
+            partZ = z + 3f;
+            return at;
+        }
+
         /// An HE round from the side (the mockup's drawShell): olive body, red nose, brass base, turning as it flies.
         void GlShell(V2 at, float r, float rot)
         {
@@ -474,6 +515,7 @@ namespace Arena
             V2 at = GlNadeAt(b, out z, out phase);
             Ellipse(at + new V2(1f, 2f), 5f - Mathf.Min(2f, z / 30f), 2.6f, new Rgba(0f, 0f, 0f, 0.4f - Mathf.Min(0.25f, z / 200f)));
             float sc = 1f + z / 90f;
+            pvShotRise = GlNadeUp(b);
             PvShotUp(z);
             GlShell(at + new V2(0f, -z), 3.2f * sc, b.Id * 1.7f + (b.Life0 - b.Life) * (phase == 0 ? 14f : 7f));
         }
@@ -586,6 +628,9 @@ namespace Arena
             return z.Pos;
         }
 
+        /// GlLaunchUp of a smoke canister.
+        float GlCanUp(Zone z) => GlLaunchUp(-z.Id - 1, z.Duration - z.T, Game.GlFlight(z.GuardFrac));
+
         /// The canister: grey steel, lit along the top, a teal band round its middle, dark caps at both ends.
         void GlCanister(V2 at, float rot, float sc, float a)
         {
@@ -617,6 +662,13 @@ namespace Arena
             int phase;
             V2 at = GlCanAt(z, out lift, out phase);
             float rot = GlCanRot(z);
+            if (phase < 3 && Pv3D)  // (really up its arc, over its shadow)
+            {
+                PvShotAt(at, 7f, 1f, lift + 7f + GlCanUp(z));
+                GlCanister(at, rot, 1f, 1f);
+                PvFloor();
+                return;
+            }
             if (phase < 3)
             {
                 GlCanister(at + new V2(0f, -lift), rot, 1f + lift / 90f, 1f);
@@ -701,7 +753,8 @@ namespace Arena
             int phase;
             V2 at = GlCanAt(z, out lift, out phase);
             if (phase == 0 && Rnd(0f, 1f) < dt / 0.018f)
-                AddPart(new Part { Kind = PDust, Pos = at + new V2(0f, -lift), Vel = new V2(Rnd(-8f, 8f), Rnd(-8f, 8f)), Life = 0.7f, Max = 0.7f, Size = 3f, Col = new Rgba(0.55f, 0.84f, 0.78f) });
+                AddPart(new Part { Kind = PDust, Pos = GlTrailAt(at, lift + GlCanUp(z)), Vel = new V2(Rnd(-8f, 8f), Rnd(-8f, 8f)), Life = 0.7f, Max = 0.7f, Size = 3f, Col = new Rgba(0.55f, 0.84f, 0.78f) });
+            partZ = 0f;
             int was;
             bool opened = phase == 3 && glPhase.TryGetValue(-z.Id - 1, out was) && was < 3;
             GlLandPuff(-z.Id - 1, Mathf.Min(phase, 2) + (phase == 3 ? 1 : 0), at);

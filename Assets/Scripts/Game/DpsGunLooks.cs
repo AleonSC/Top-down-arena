@@ -72,7 +72,7 @@ namespace Arena
         {
             var s = DpsOf(owner.Id);
             bool volley = juiceClock - s.T >= 0.04f;  // a volley's rounds appear together (both Twin barrels, an SMG's extra bullet)
-            V2 dir = V2.FromAngle(owner.Aim), side = dir.Orthogonal(), bd = b.Vel.IsZero ? dir : b.Vel.Normalized(), at = b.Pos;
+            V2 dir = V2.FromAngle(owner.Aim), side = dir.Orthogonal(), bd = b.Vel.IsZero ? dir : b.Vel.Normalized(), at = ShotMuzzle(b);
             LookOf(owner.Weapon.Id)?.DpsShot?.Invoke(this, owner, b, s, new GunShot { Dir = dir, Side = side, Bd = bd, At = at, Volley = volley });  // the weapon's own (WeaponLook.DpsShot)
         }
 
@@ -87,11 +87,11 @@ namespace Arena
             // seen, so the flash goes on the gun as last drawn, and a bright streak joins the gun to the round.
             float sd = (b.Pos - owner.Pos).Dot(side) >= 0f ? 1f : -1f;
             int gun = sd > 0f ? 0 : 1;
-            V2 drawn = s.Muzzle[gun];
+            V2 drawn = GunMuzzleNow(owner, gun, s.Muzzle[gun]);
             at = !drawn.IsZero && drawn.DistanceTo(owner.Disp) < 90f ? drawn : owner.Disp + dir * TwinOut(owner) + side * (b.Pos - owner.Pos).Dot(side);
             V2 bs = bd.Orthogonal(), port = at - bd * 17f + side * (sd * 1.5f);
             float fl = Rnd(0.75f, 1.15f);
-            TwinShotFx(at, b.Pos, bd, port, side * sd);  // TwinRifleFx.cs: the light on the floor, the streak, the brass
+            TwinShotFx(at, ShotShown(b), bd, port, side * sd);  // TwinRifleFx.cs: the light on the floor, the streak, the brass
             AddPart(new Part { Kind = PMuzzle, Pos = at, Rot = bd.Angle, Life = 0.04f, Max = 0.04f, Size = 18f * fl, Col = TwinFlashCol });
             AddPart(new Part { Kind = PMuzzle, Pos = at, Rot = bd.Angle, Life = 0.06f, Max = 0.06f, Size = 10f * fl, Col = TwinFlashOrange });
             AddPart(new Part { Kind = PFlash, Pos = at, Life = 0.05f, Max = 0.05f, Size = 7f, Col = TwinFlashOrange });
@@ -153,11 +153,16 @@ namespace Arena
             if (age > 0.15f && age < 1.05f && heat > 0.2f && Rnd(0f, 1f) < dt * 30f * heat)  // smoke curls out of both muzzles after a burst
             {
                 for (int k = 0; k < 2; k++)
-                    if (!s.Muzzle[k].IsZero && s.Muzzle[k].DistanceTo(p.Disp) < 90f)
+                {
+                    V2 muzzle = GunMuzzleNow(p, k, s.Muzzle[k]);
+                    if (!muzzle.IsZero && muzzle.DistanceTo(p.Disp) < 90f)
                     {
+                        partZ = GunHeight(p, k);
                         V2 dir = V2.FromAngle(p.Weapon.Id == WeaponId.TwinRifleAuto ? game.AutoHeading(p, k) : p.Aim);  // (each Auto gun smokes along its own barrel)
-                        AddPart(new Part { Kind = PDust, Pos = s.Muzzle[k], Vel = dir * Rnd(8f, 18f) + dir.Orthogonal() * Rnd(-6f, 6f), Life = Rnd(0.6f, 1f), Max = 1f, Size = 2.4f, Col = SmokeCol });
+                        AddPart(new Part { Kind = PDust, Pos = muzzle, Vel = dir * Rnd(8f, 18f) + dir.Orthogonal() * Rnd(-6f, 6f), Life = Rnd(0.6f, 1f), Max = 1f, Size = 2.4f, Col = SmokeCol });
+                        partZ = 0f;
                     }
+                }
             }
         }
 
@@ -165,7 +170,9 @@ namespace Arena
         void BurstSmgTick(Player p, DpsSeen s, float dt)
         {
             s.Phase = MathX.Fmod(s.Phase + dt * (6f + 60f * p.SpinUp), MathX.Tau);
+            partZ = GunHeight(p);
             SmgSteam(p, SmgOverheatOf(p.Id), dt);  // overheated after a Mag Dump (SmgDumpLook.cs)
+            partZ = 0f;
         }
 
         /// WeaponLook.DpsTick of the Railgun: a fired Railgun's coils steam.
@@ -175,7 +182,9 @@ namespace Arena
             {
                 V2.Axes(p.Aim, out V2 dir, out V2 side);
                 float sg = Rnd(0f, 1f) < 0.5f ? -1f : 1f;
+                partZ = GunHeight(p);
                 AddPart(new Part { Kind = PDust, Pos = p.Disp + dir * Rnd(16f, 38f) + side * (sg * 6f), Vel = side * (sg * Rnd(10f, 30f)) + dir * Rnd(-15f, 15f), Life = Rnd(0.35f, 0.6f), Max = 0.6f, Size = 3.2f, Col = SteamCol });
+                partZ = 0f;
             }
         }
 

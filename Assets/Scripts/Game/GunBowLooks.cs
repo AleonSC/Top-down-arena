@@ -43,17 +43,17 @@ namespace Arena
             bool heavy = b.Radius / size >= 5.25f;
             g.T = juiceClock; g.Heavy = heavy; g.Shots++;
 
-            V2 dir = b.Vel.Normalized(), side = dir.Orthogonal();
+            V2 dir = b.Vel.Normalized(), side = dir.Orthogonal(), at = ShotMuzzle(b);
             float k = heavy ? 1.4f : 1f;
             for (int i = 0; i < 6; i++)  // smoke drifting out and up
             {
                 float life = Rnd(0.55f, 0.85f);
-                AddPart(new Part { Kind = PDust, Pos = b.Pos + dir * Rnd(3f, 9f), Vel = dir * Rnd(60f, 150f) + side * Rnd(-35f, 35f), Life = life, Max = life, Size = Rnd(5f, 9f) * k, Col = SmokeCol });
+                AddPart(new Part { Kind = PDust, Pos = at + dir * Rnd(3f, 9f), Vel = dir * Rnd(60f, 150f) + side * Rnd(-35f, 35f), Life = life, Max = life, Size = Rnd(5f, 9f) * k, Col = SmokeCol });
             }
             // A casing flips out of the right side and tumbles.
             AddPart(new Part { Kind = PCasing, Pos = owner.Disp + dir * 8f + side * 8f, Vel = side * Rnd(60f, 100f) - dir * Rnd(0f, 30f), Rot = Rnd(0f, MathX.Tau), Spin = Rnd(-22f, 22f), Life = 0.6f, Max = 0.6f, Size = 3f, Col = BrassCol });
             if (heavy)
-                Sparks(b.Pos, new Rgba(1f, 0.7f, 0.3f), 6, 240f, 0.18f, 2f);
+                Sparks(at, new Rgba(1f, 0.7f, 0.3f), 6, 240f, 0.18f, 2f);
             if (owner == game.Me)
                 TankGunPan(dir, heavy ? 10f : 6f, heavy ? 0.1f : 0.04f);  // a quick pan along the shot, no zoom (TankGunLooks.cs)
         }
@@ -89,12 +89,14 @@ namespace Arena
                     float c = game.BowCharge(p, s.Prev);
                     bool perfect = p.Id == game.MyId && game.BowLastFocus;  // your own Focus shot (others' show when their arrow arrives: BowFocusLook.cs)
                     s.SnapT = juiceClock; s.Perfect = perfect; s.Focus = perfect;
-                    V2 at = p.Disp + V2.FromAngle(p.Aim) * (p.Def.BodyR + 14f);
+                    V2 at = GunMuzzleNow(p, 1, p.Disp + V2.FromAngle(p.Aim) * (p.Def.BodyR + 14f));
+                    partZ = GunHeight(p);  // (the 3D view: at the drawn bow, Views/Models/GunMuzzle.cs)
                     var col = perfect ? BowGold : new Rgba(0.7f, 1f, 0.8f);
                     float reach = 26f + 30f * c;
                     AddPart(new Part { Kind = PSnap, Pos = at, Rot = p.Aim, Life = BowSnapRing, Max = BowSnapRing, Size = reach, Col = col, A0 = 0f, A1 = perfect ? 4f : 2.5f });
                     if (perfect)
                         AddPart(new Part { Kind = PSnap, Pos = at, Rot = p.Aim, Life = BowSnapRing, Max = BowSnapRing, Size = reach * 0.6f, Col = Rgba.White, A0 = 1f, A1 = 2f });
+                    partZ = 0f;
                 }
                 s.Prev = p.DrawT;
             }
