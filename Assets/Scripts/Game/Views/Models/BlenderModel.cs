@@ -90,7 +90,7 @@ namespace Arena
 
     public partial class ArenaApp
     {
-        int BmLevel => msSeg >= 1.6f ? 0 : msSeg >= 0.8f ? 1 : 2;  // (by its height on the screen: 240 px and up, 80 and up)
+        int BmLevel => BossLevel >= 0 ? BossLevel : msSeg >= 1.6f ? 0 : msSeg >= 0.8f ? 1 : 2;  // (by its height on the screen: 240 px and up, 80 and up)
 
         // Where the next group goes, in the figure's frame: its origin and axes
         Vector3 bmO, bmX = Vector3.right, bmY = Vector3.up, bmZ = Vector3.forward;
@@ -282,11 +282,12 @@ namespace Arena
                 bmKeptDeep[i] = deep;
         }
 
-        /// A limb of two bones, 24 long at rest, from `from` to `to`, its elbow toward `bend`; `end`: which way its far half runs.
-        void BmArm(BmPart p, Vector3 from, Vector3 to, Vector3 bend, out Vector3 end)
+        /// A limb of two bones, 24 long at rest, from `from` to `to`, its elbow toward `bend`; `end`: which way its far half runs. `size`: a
+        /// smaller one of the same shape.
+        void BmArm(BmPart p, Vector3 from, Vector3 to, Vector3 bend, out Vector3 end, float size = 1f)
         {
             Vector3 d = to - from;
-            float dist = Mathf.Max(0.1f, d.magnitude), stretch = Mathf.Max(1f, dist / 23.9f), half = 12f * stretch;
+            float dist = Mathf.Max(0.1f, d.magnitude), stretch = Mathf.Max(1f, dist / (23.9f * size)), half = 12f * stretch * size;
             Vector3 dir = d / dist, b = (bend - dir * Vector3.Dot(bend, dir)).normalized;
             Vector3 joint = (from + to) * 0.5f + b * Mathf.Sqrt(Mathf.Max(0f, half * half - dist * dist * 0.25f));
             Vector3 up = (joint - from).normalized;
@@ -294,6 +295,7 @@ namespace Arena
             BmPlace(from, up, b);  // (its z: the elbow's outer side)
             bmBend = Mathf.Acos(Mathf.Clamp(Vector3.Dot(up, end), -1f, 1f));
             bmBendX = 12f; bmBendZ = 0f;
+            bmScale = size;
             BmDraw(p, stretch);
         }
     }
