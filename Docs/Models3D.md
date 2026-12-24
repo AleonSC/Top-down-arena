@@ -34,6 +34,8 @@ edge and kept triangles (`FigureMesh.cs`), and `ThugModel.cs` and `RiotCaptainMo
   inmate number); a `Shade` colour with the soft shadows; clips on one timeline between markers (`Walk loop` ... `Walk end`).
 - **Sizes:** 1 game unit is 4 cm, so it stands about 2 m; it faces -Y.
 - **Another figure:** a .blend laid out the same way (`figure.py` has the shared posing, rig and clips; `riot_captain.py` is the fuller example: a coat, a prop in each hand, a shield on its own bone), `export.py`, and an `Ms...` method like `MsThug` in the enemy's `MsAdd` line.
+- **Proposed: the rest of the Warden's faction.** `Tools/Blender/WardenLineup` has all sixteen of its figures as detailed models (Dec 24), one pose each, not in the game:
+  to use one it needs a light mesh, a rig and clips as above. The Thug, Riot Captain and Warden there follow the looks already in the game.
 
 ## Steps
 

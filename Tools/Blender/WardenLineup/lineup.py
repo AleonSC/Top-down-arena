@@ -510,7 +510,7 @@ def slab_shield(fig, f, steel, bars, half=36., hh=20.):
     fig.clay('ShieldGrips', lambda P: any_(*[any_(cyl(h(P), (0, 0, -3.8), (0, 0, 3.8), .95, .2), cap(h(P), (0, 0, 3.6), (4., 0, 4.2), .8), cap(h(P), (0, 0, -3.6), (4., 0, -4.2), .8)) for h in bars]), 'rubber', INK, .13)
 
 
-ORANGE, NUMBER, IRON = (1., .55, .2), (.96, .95, .9), (.28, .29, .33)
+ORANGE, NUMBER, IRON, KNUCKLE = (1., .55, .2), (.96, .95, .9), (.28, .29, .33), (.78, .17, .13)
 
 
 def jumpsuit(fig, p, wrists, col=ORANGE, number='4471', seed=30, hem=5., broad=1.1, belly=0., bend=((-.4, -1, -.4), (-.4, 1, -.4)), dirt=.5):
@@ -552,14 +552,14 @@ def jumpsuit(fig, p, wrists, col=ORANGE, number='4471', seed=30, hem=5., broad=1
     return sh, tr
 
 
-def broken_cuff(fig, name, w, elbow, n=3, r=2.95, away=(0, 0, -1), seed=0):
+def broken_cuff(fig, name, w, elbow, r=2.95, away=(0, 0, -1), seed=0, k=1.):
     """A handcuff still locked on a wrist, what's left of its chain hanging from it."""
     u = unit(w - elbow)
-    shackle(fig, name, w - u * 1.1, w + u * .9, r - .35, w=.95)
+    shackle(fig, name, w - u * 1.1 * k, w + u * .9 * k, r - .35, w=.95 * k)
     a = w + u * .1 + V(*away) * (r + .5)
     r_ = np.random.RandomState(seed)
-    pts = [a, a + V(*away) * 2.4 + V(*r_.uniform(-.5, .5, 3)), a + V(*away) * 5.2 + V(*r_.uniform(-1.2, 1.2, 3))]
-    links(fig, name + 'Chain', pts, 1.25, .36)
+    pts = [a, a + V(*away) * 2.4 * k + V(*r_.uniform(-.5, .5, 3)), a + V(*away) * 5.2 * k + V(*r_.uniform(-1.2, 1.2, 3))]
+    links(fig, name + 'Chain', pts, 1.25 * k, .36 * k)
 
 
 @figure('Rioter', (1., .55, .2))
@@ -618,7 +618,7 @@ def ball_chain(fig):
     wr = hand(fig, 'HandR', hr, 1, CON_SKIN, k=1.12)
     sh, tr = jumpsuit(fig, p, (wl, wr), number='1186', seed=50, broad=1.16, bend=((-.9, -1, .2), (-.9, 1, .2)))
     for i, w in enumerate((wl, wr)):
-        broken_cuff(fig, 'Cuff' + 'LR'[i], w, sh.arms[i].b, seed=i + 9, n=2)
+        broken_cuff(fig, 'Cuff' + 'LR'[i], w, sh.arms[i].b, seed=i + 9)
     head(fig, p.head(21.6, 1.02, 2.4), CON_SKIN, brow=.9, mouth='grit', stubble=.9, scalp=.35, jaw=1.15, brows=(.35, .33, .32), neck=1.2, lids=.4)
     ft = p.feet[1]
     a = ft.w(-1.2, 0, 7.2)
@@ -648,7 +648,7 @@ INKBLUE, TAPE = (.2, .3, .5), (.92, .9, .84)
 
 @figure('Thug', (.6, .62, .66))
 def thug(fig, armoured=False):
-    """A hunched brute in a grey tank top, his jumpsuit knotted at the waist, tattooed arms, giant taped fists. Charging, he wears spiked steel on his shoulders."""
+    """A hunched brute in a grey tank top, its jumpsuit knotted at the waist, tattooed arms, giant taped fists. A broken cuff hangs on one arm, red wraps cover the knuckles. Charging, it wears banded steel on its shoulders."""
     p = Pose(16., ((-3., -9., -.3), (4.6, 9.4, .25)), lean=.34 if not armoured else .5, twist=.12, look=(.0, .16 if not armoured else .3, 0))
     H, C = p.hip, p.chest
     for i in (0, 1):
@@ -728,6 +728,7 @@ def thug(fig, armoured=False):
     waistband(fig, H, lambda P: any_(torso(P), tr(P)), ORANGE, 1.25)
     for i, s in enumerate((-1, 1)):
         boxed(fig, 'Fist' + 'LR'[i], fr[i], s, K, el[i], w[i], skin)
+    broken_cuff(fig, 'Cuff', el[1] + (w[1] - el[1]) * .47, el[1], r=5.5, away=unit((.35, .5, -1.)), k=1.75, seed=4)
     if armoured:
         for i, s in enumerate((-1, 1)):
             f = Fr(C.w(-1., s * 16.6, 18.4), R=C.R @ Fr(roll=s * .45).R)
@@ -742,8 +743,15 @@ def thug(fig, armoured=False):
                     e = e + .3 * np.exp(-((q[:, 2] - 1.9 + 2.5 * k + .012 * q[:, 0] ** 2) / .25) ** 2)
                     d = e if d is None else np.minimum(d, e)
                 return d
-            fig.clay('Pad' + 'LR'[i], pad, 'steel', steel, .2, lambda P, N, K: tint(K, (.4, .3, .26), .4 * step(.4, 1.1, noise(P, 4., 6))), lit=1.6)
-            fig.put('Spikes' + 'LR'[i], join([turned([(2.1, -1.4), (2.1, .2), (1.7, .5), (.12, 6.4), (0, 6.6)], aim(f.w(x, s * y, z), f.d(x * .06, s * nY, nz), (1, 0, 0)), 20) for x, y, z, nY, nz in ((0, 3.2, 5.2, .5, .9), (4.8, 4.2, 3.5, .6, .7), (-4.8, 4.2, 3.5, .6, .7))]), 'steel', mix(steel, WHITE, .25))
+
+            def worn(P, N, K, f=f):                              # each band's lower edge dark, rust in the hollows
+                q = f(P)
+                z = q[:, 2] + .012 * q[:, 0] ** 2
+                e = np.max(np.stack([np.exp(-((z - 1.7 + 2.5 * k) / .55) ** 2) for k in range(3)]), 0)
+                return tint(tint(K, (.4, .3, .26), .3 * step(.4, 1.1, noise(P, 4., 6))), (.13, .14, .18), .85 * e)
+            fig.clay('Pad' + 'LR'[i], pad, 'steel', steel, .2, worn, lit=1.6)
+            rv = [(f.w(x, s * 14, z), f.d(0, -s, .12)) for x, z in ((-6.2, .2), (0, 1.1), (6.2, .2), (-5.6, -2.4), (5.6, -2.4), (-5., -4.9), (5., -4.9))]
+            buttons(fig, 'Rivets' + 'LR'[i], [on(pad, cast(pad, a[None], b)[0], out=.1) for a, b in rv], .85, mix(steel, WHITE, .35), 'metal')
     head(fig, p.head(24.6, 1.08, 6.2), CON_SKIN, brow=.95, mouth='grit' if armoured else 'scowl', stubble=.8, scalp=.62, jaw=1.24, nose=1.12, neck=1.5, brows=(.24, .17, .13), scar=True, ears=.85, lids=.5)
     # his tags
     c = [C.w(x, y, z) for x, y, z in ((3.4, -5.4, 21.4), (9., -3.2, 17.6), (11.4, 0, 14.6), (9., 3.2, 17.6), (3.4, 5.4, 21.4))]
@@ -794,7 +802,8 @@ def boxed(fig, name, fr, s, K, el, w, arm):
         C = tint(C, CON_SKIN, np.clip(bare, 0, 1))
         wrap = np.mod(Q[:, 0] * 1.05 + .32 * Q[:, 2] + 9, 1.) - .5
         C = tint(C, (.6, .55, .46), .55 * step(.40, .48, np.abs(wrap)) * (1 - np.clip(bare, 0, 1)))
-        return tint(C, (.62, .2, .16), .5 * step(.5, 1.2, noise(P, 3., 8)) * np.exp(-((Q[:, 0] - 1.2) ** 2 + (Q[:, 1] - 1.9) ** 2) / .5))
+        red = step(.9, 1.15, Q[:, 0]) * step(.2, .5, Q[:, 1] + .35 * Q[:, 0]) * step(2.75, 2.5, Q[:, 1])
+        return tint(tint(C, KNUCKLE, .92 * red), mix(KNUCKLE, INK, .5), .45 * red * step(.38, .48, np.abs(wrap)))
     fig.clay(name, hands, 'cloth', TAPE, .2, paint, lit=.6)
     u = unit(w - el)
     L = float(np.linalg.norm(w - el))
@@ -1140,14 +1149,14 @@ def captain(fig):
     x = unit(bk.R[:, 1] * .62 + bk.R[:, 2] * .8)
     shotgun(fig, Fr(bk.w(0, -5., -7.), R=np.stack([x, bk.R[:, 0], np.cross(x, bk.R[:, 0])], 1)), 28., double=True)
     h = p.head(23.6, 1.04)
-    head(fig, h, SKIN, brow=.75, mouth='scowl', jaw=1.24, hair=(.62, .56, .46), brows=(.52, .45, .34), stubble=.35, eye=(.25, .4, .6), scar=True, lids=.3, neck=1.05, moustache=((.6, .52, .4), 'tash'))
+    head(fig, h, SKIN, brow=.75, mouth='scowl', jaw=1.24, hair=(.84, .85, .88), brows=(.7, .71, .75), stubble=.35, eye=(.25, .4, .6), scar=True, lids=.3, neck=1.05, moustache=((.88, .89, .92), 'walrus'))
     cap_(fig, h, CAPNAVY, GOLD, GOLD, crest='star', bandmat='gold', strapcol=GOLD, tall=1.12, k=1.04, piping=GOLD)
     baton(fig, aim(hl.o, np.cross(d, (.2, -.2, 1)), d), 27., STICK, 1.12, turn=1.)
     tower(fig, mid, R, 1.15 * 1.6, grip)
 
 
 def tower(fig, mid, R, sweep, grip, lo=3.6, hi=43.6):
-    """The Riot Captain's tower shield: a curved plate with rolled rims, a barred window, two gold stripes of rank and a crest."""
+    """The Riot Captain's tower shield: a curved plate with rolled rims, a barred window, RIOT in white and two gold stripes of rank."""
     half, hh, zc = sweep * R / 2, (hi - lo) / 2, (lo + hi) / 2
     out = [(-half + 4, -hh), (half - 4, -hh), (half, -hh + 4), (half, hh - 6), (half * .72, hh - 1.4), (0, hh + 1.2), (-half * .72, hh - 1.4), (-half, hh - 6), (-half, -hh + 4)]
     win = [(-10.6, 6.6), (10.6, 6.6), (11.8, 7.8), (11.8, 12.4), (10.6, 13.6), (-10.6, 13.6), (-11.8, 12.4), (-11.8, 7.8)]
@@ -1185,10 +1194,10 @@ def tower(fig, mid, R, sweep, grip, lo=3.6, hi=43.6):
         C = tint(C, mix(steel, INK, .5), .65 * g * (q[:, 0] > .3))
         return tint(C, mix(steel, (.3, .3, .38), .6), .3 * step(-hh * .5, -hh, q[:, 2]))
     fig.clay('Shield', plate, 'steel', steel, .2, paint, lit=1.3)
+    fig.text('Stencil', 'RIOT', lambda P: B(P)[:, 0] - .95, fr(0, 1.3), 7., 'paint', (.92, .95, 1.), .06, STENCIL, 1.15)
     fig.clay('ShieldRim', lambda P: np.hypot(np.minimum(np.abs(poly(B(P)[:, 1:], out) + .4), 9), B(P)[:, 0]) - 1.6, 'steel', rim_c, .16, lit=1.2)
     for k, z in enumerate((-10.2, -5.2)):
         fig.clay(f'Rank{k}', lambda P, z=z: smax(smax(np.abs(B(P)[:, 0] - 1.) - .42, np.abs(B(P)[:, 2] - z - 1.6 * np.cos(np.minimum(np.abs(B(P)[:, 1]) / half, 1) * np.pi / 2) + 1.) - 1.2, .15), np.abs(B(P)[:, 1]) - half + 1.6, .15), 'gold', GOLD, .15)
-    badge(fig, 'ShieldCrest', fr(0, .6, 1.1), 3.4, GOLD, kind='star')
     fig.clay('ShieldGlass', lambda P: smax(np.abs(B(P)[:, 0]) - .4, poly(B(P)[:, 1:], win) - .3, .1), 'glass:.35', (.16, .27, .5), .16, lambda P, N, C: glint(B(P), C, ((5., 1.6), (1.6, .6))))
     fig.clay('ShieldBars', lambda P: any_(*[smax(np.hypot(B(P)[:, 0] - 1.1, B(P)[:, 1] - y) - .55, np.abs(B(P)[:, 2] - 10.1) - 3.9, .2) for y in (-7.4, -2.5, 2.5, 7.4)]), 'steel', rim_c, .12)
     rv = [(y, z) for y in np.linspace(-half + 3.4, half - 3.4, 11) for z in (-hh + 3.2, hh - 5.)] + [(s * (half - 3.4), z) for s in (-1, 1) for z in (-9.6, -3., 3.6, 9.)]
