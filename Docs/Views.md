@@ -6,6 +6,9 @@ Status: **step 5 first pass built** (Nov 30): the seam (`Game/Views/ViewMode.cs`
 view in their folders, `Tools/Views/hooks.sh`, the 3D view's polish, the first real models (the Engineer; every class as a
 figure), and first person's first playability fixes; the Soldier as a full 3D model with its twelve guns (Dec 9, `Models/Soldier3D.cs`,
 the sample for every class and weapon); the Holo player model for every class behind Settings → Gameplay → Holo models, a test (Dec 9, `Models/Holo3D.cs`, picked from the digital mockups in `Tools/Preview/ShotDigitalMock.cs`). Dec 12 audit fixes built (see step 5). Next: enemy and boss models (the owner picked both, from preview sheets), the other classes' models, step 6.
+
+Arena look, **mockup only** (Dec 24): the 3D view's arena modelled in Blender at the game's camera, four looks waiting for the owner's pick (`Tools/Blender/ArenaMockup/README.md`).
+
 ## Goal
 
 - Play the **whole game** in three views and switch between them at any time, to decide which one to keep:
