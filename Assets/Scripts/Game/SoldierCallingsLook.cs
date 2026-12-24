@@ -69,6 +69,24 @@ namespace Arena
             MLine(-6f, -8f, 20f, -8f, 1.4f, Hx(0xffa64d)); MLine(-6f, 8f, 20f, 8f, 1.4f, Hx(0xffa64d));
         }
 
+        /// Where the Calling gun just drawn ends, in the 3D view: its shots leave from there (Views/Models/GunMuzzle.cs).
+        void MarkCallingTip(Player p)
+        {
+            if (!Pv3D || !rlOn)
+                return;
+            float x;
+            switch (p.Weapon.Id)
+            {
+                case WeaponId.SiegeCannon: case WeaponId.Railspike: x = 38f; break;
+                case WeaponId.SlugBreacher: x = 32f; break;
+                case WeaponId.DefibCannon: x = 31f; break;
+                case WeaponId.RocketPod: x = 20f; break;
+                default: return;
+            }
+            V2 at = MW(x, 0f);
+            MarkGunTip(p, 1, new Vector3(at.X, at.Y, rlZ0 + 3f * mU));  // (rlZ0: what the hands hold rests there, ClassFigure.cs)
+        }
+
         // --- Shots ------------------------------------------------------------------------------------------------------
 
         /// A Soldier Calling shot (WorldShots); false: not one.

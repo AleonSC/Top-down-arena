@@ -283,7 +283,8 @@ namespace Arena
         {
             if (Pv3D)
             {
-                PvShotAt(b.Pos, b.Radius, TeammateShotAlpha(b));  // (the 3D view: solid, Models/ReliefShots.cs)
+                PvShotAt(b.Pos, b.Radius, TeammateShotAlpha(b), PvShotLift + GunRise(b, PvShotLift));  // (the 3D view: solid, Models/ReliefShots.cs; a gun's leaves its barrel, Models/GunMuzzle.cs)
+                pvShotRise = GunRise(b, Mathf.Max(3f, b.Radius));
                 return;
             }
             PvStand(b.Pos, Mathf.Max(3f, b.Radius), PvShotLift);
