@@ -1,0 +1,89 @@
+using System.Globalization;
+using System.IO;
+using System.Text;
+using UnityEngine;
+
+namespace Arena
+{
+    /// (Tools/Blender/ArenaMockup/scene.py puts this in its copy of the game: what the 3D view draws, written down for Blender.)
+    public partial class ArenaApp
+    {
+        static readonly string MockTo = System.Environment.GetEnvironmentVariable("MOCKOUT");
+        static bool MockOn => MockTo != null;
+        int MockId;
+        readonly MemoryStream MockBuf = new MemoryStream();
+
+        void MockPut(int id, float x, float y, float z, Color c)
+        {
+            foreach (float f in new[] { (float)id, x, y, z, c.r, c.g, c.b, c.a })
+                MockBuf.Write(System.BitConverter.GetBytes(f), 0, 4);
+        }
+
+        static string F(float v) => v.ToString("0.####", CultureInfo.InvariantCulture);
+        static string F(Vector3 v) => "[" + F(v.x) + "," + F(v.y) + "," + F(v.z) + "]";
+        static string F(V2 v) => "[" + F(v.X) + "," + F(v.Y) + "]";
+        static string F(Rgba c) => "[" + F(c.R) + "," + F(c.G) + "," + F(c.B) + "," + F(c.A) + "]";
+
+        void MockWrite()
+        {
+            if (!MockOn)
+                return;
+            File.WriteAllBytes(MockTo + ".tri", MockBuf.ToArray());
+            var s = new StringBuilder("{");
+            s.Append("\"cam\":{\"at\":" + F(pvCam) + ",\"fwd\":" + F(pvFwd) + ",\"right\":" + F(pvRight) + ",\"up\":" + F(pvUp) + ",\"focal\":" + F(pvFocal)
+                + ",\"cx\":" + F(pvCx) + ",\"cy\":" + F(pvCy) + ",\"w\":" + UnityEngine.Screen.width + ",\"h\":" + UnityEngine.Screen.height + "}");
+            s.Append(",\n\"ink\":" + F(Ink) + ",\"wallH\":" + F(PvWallH) + ",\"boxes\":[");
+            for (int i = 0; i < pvBoxes.Count; i++)
+                s.Append((i > 0 ? "," : "") + "[" + F(pvBoxes[i].X0) + "," + F(pvBoxes[i].Y0) + "," + F(pvBoxes[i].X1) + "," + F(pvBoxes[i].Y1) + "]");
+            s.Append("],\n\"round\":[");
+            string sep = "";
+            if (game.ActiveLayout != null)
+                foreach (var o in game.ActiveLayout.Solids)
+                    if (o.Round)
+                    {
+                        s.Append(sep + "[" + F(o.Pos.X) + "," + F(o.Pos.Y) + "," + F(o.R) + "]");
+                        sep = ",";
+                    }
+            s.Append("],\n\"areas\":["); sep = "";
+            foreach (var a in game.CurrentWorld.Areas)
+            {
+                s.Append(sep + "{\"name\":\"" + a.Name + "\",\"kind\":\"" + a.Kind + "\",\"hub\":" + (a.Hub ? "1" : "0") + ",\"min\":" + F(a.Min) + ",\"max\":" + F(a.Max) + "}");
+                sep = ",";
+            }
+            s.Append("],\n\"doors\":["); sep = "";
+            foreach (var d in game.CurrentWorld.Doors)
+            {
+                s.Append(sep + "{\"a\":" + d.A + ",\"b\":" + d.B + ",\"pos\":" + F(d.Pos) + ",\"vertical\":" + (d.Vertical ? "1" : "0") + ",\"w\":" + F(d.W) + "}");
+                sep = ",";
+            }
+            s.Append("],\n\"props\":["); sep = "";
+            foreach (var p in game.Props.Values)
+            {
+                s.Append(sep + "{\"kind\":\"" + p.Kind + "\",\"pos\":" + F(p.Pos) + ",\"hw\":" + F(Game.HalfW(p)) + ",\"hh\":" + F(Game.HalfH(p)) + "}");
+                sep = ",";
+            }
+            s.Append("],\n\"traps\":["); sep = "";
+            foreach (var t in game.RoomTrapList)
+            {
+                s.Append(sep + "{\"kind\":\"" + t.Kind + "\",\"pos\":" + F(t.Pos) + ",\"hx\":" + F(t.HalfX) + ",\"hy\":" + F(t.HalfY) + ",\"face\":" + F(t.Face) + ",\"to\":" + F(t.To) + "}");
+                sep = ",";
+            }
+            s.Append("],\n\"bodies\":["); sep = "";
+            foreach (var p in game.Players.Values)
+            {
+                s.Append(sep + "{\"id\":" + -p.Id + ",\"what\":\"" + p.Kit + " " + p.Role + "\",\"pos\":" + F(p.Disp) + ",\"r\":" + F(p.Def.BodyR) + ",\"face\":" + F(p.Aim) + ",\"col\":" + F(p.Def.Color) + "}");
+                sep = ",";
+            }
+            foreach (var e in game.Enemies.Values)
+                s.Append(",{\"id\":" + e.Id + ",\"what\":\"" + e.Type + "\",\"pos\":" + F(e.Disp) + ",\"r\":" + F(e.Radius) + ",\"face\":" + F(e.Facing) + ",\"col\":" + F(e.Def.Color) + "}");
+            s.Append("],\n\"shots\":["); sep = "";
+            foreach (var b in game.Bullets.Values)
+            {
+                s.Append(sep + "{\"pos\":" + F(b.Pos) + ",\"vel\":" + F(b.Vel) + ",\"r\":" + F(b.Radius) + ",\"col\":" + F(ShotColor(b.Kind, b.Owner)) + ",\"foe\":" + (b.Owner < 0 ? "1" : "0") + "}");
+                sep = ",";
+            }
+            s.Append("]}\n");
+            File.WriteAllText(MockTo + ".json", s.ToString());
+        }
+    }
+}
