@@ -260,3 +260,6 @@ def dice(*k):
     h ^= h >> 13
     h = h * 1274126177 & 0xffffffff
     return ((h ^ h >> 16) & 0xffff) / 65536.
+
+
+B = Build()  # what's being built: the mockup's stage, or a kit's piece

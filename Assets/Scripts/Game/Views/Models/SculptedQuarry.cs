@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Arena
 {
     /// The Colossus's faction, the Quarry, as sculpted figures in the 3D view (Docs/Models3D.md; the kit: Sculpt.cs): the crew in dusty
-    /// overalls and hard hats, living rock veined with magma, and its two priests.
+    /// overalls and hard hats, living rock veined with magma, and its two priests. Drawn when their Blender models (QuarryBlender.cs) are off.
     ///   Quarryman  a pickaxe          Slab Bearer  a stone slab before it      Driller  goggles and a jackhammer
     ///   Rubble  a rolling rock        Stomper  a golem, one foot rising        Rock Hurler  a golem with a boulder overhead
     ///   Geomancer  a crystal staff    Cinder Priest  a molten core in its hands
@@ -13,6 +13,8 @@ namespace Arena
         /// its shoulder that comes down across its front when you're close.
         void MsQuarryman(Enemy e, Rgba col, float t)
         {
+            if (BmQuarryman(e, t))  // (made in Blender: QuarryBlender.cs)
+                return;
             Rgba cloth = col, dark = col.Mix(MsBoot, 0.45f), skin = new Rgba(0.83f, 0.62f, 0.47f);
             float b = MsLegs(e, 17f, 7f, 4.2f, dark, dark, MsLeather, 8f);
             float near = HiveNearestPlayer(e.Disp), swing = near < e.Radius * 3.2f ? 0.5f + 0.5f * Mathf.Sin(t * 9f) : 0f;
@@ -101,6 +103,8 @@ namespace Arena
         /// The Slab Bearer: a digger behind a slab of stone held upright; it flashes before the bash and is held low after. Broken, it's gone.
         void MsSlabBearer(Enemy e, Rgba col, float t)
         {
+            if (BmSlabBearer(e, t))  // (made in Blender: QuarryBlender.cs)
+                return;
             int crack = Game.RiotCrack(e);
             byte st = Game.RiotState(e);
             bool broken = crack >= Game.RiotCracked, low = st == Game.RiotLow, push = st == Game.RiotLunging;
@@ -138,6 +142,8 @@ namespace Arena
         /// The Driller: a digger in goggles behind a jackhammer levelled at you, its bit chattering as it winds up and drills.
         void MsDriller(Enemy e, Rgba col, float t)
         {
+            if (BmDriller(e, t))  // (made in Blender: QuarryBlender.cs)
+                return;
             bool busy = e.Phase == 1 || e.Phase == 2;
             float jit = busy ? Mathf.Sin(t * 70f) * 1f : 0f;
             Rgba dark = col.Mix(MsBoot, 0.45f), skin = new Rgba(0.83f, 0.62f, 0.47f), body = new Rgba(0.93f, 0.62f, 0.16f);
@@ -189,6 +195,8 @@ namespace Arena
         /// Rubble: a chunk of the quarry that rolls at you, magma in its cracks, two gold eyes that never leave you.
         void MsRubble(Enemy e, Rgba col, float t)
         {
+            if (BmRubble(e, t))  // (made in Blender: QuarryBlender.cs)
+                return;
             float roll = (e.Disp.X + e.Disp.Y * 0.7f) / e.Radius, hop = Mathf.Abs(Mathf.Sin(roll * 1.5f)) * 1.5f;
             msGloss = 0.05f;
             MsPart(V3(0f, 0f, 19f + hop), roll);
@@ -267,6 +275,8 @@ namespace Arena
 
         void MsStomper(Enemy e, Rgba col, float t)
         {
+            if (BmStomper(e, t))  // (made in Blender: QuarryBlender.cs)
+                return;
             MsWalk(e, out float swing, out float amt, out V2 mv);
             float lift = Game.StomperLift(e), k = swing * amt * 6f;
             MsGolem(e, col, V3(7f - k + lift * 4f, 23f + lift * 3f, 15f + lift * 14f), V3(7f + k - lift * 6f, -23f - lift * 3f, 15f + lift * 14f), lift, t);
@@ -274,6 +284,8 @@ namespace Arena
 
         void MsRockHurler(Enemy e, Rgba col, float t)
         {
+            if (BmRockHurler(e, t))  // (made in Blender: QuarryBlender.cs)
+                return;
             float back = 0f;
             bool hold = true;
             if (GasLobOf(e, out float age, out float throwAt, out float flight))
@@ -294,6 +306,8 @@ namespace Arena
         /// The Geomancer: a hooded robe, crystals grown from its shoulders, a crystal staff that lights up as it charges.
         void MsGeomancer(Enemy e, Rgba col, float t)
         {
+            if (BmGeomancer(e, t))  // (made in Blender: QuarryBlender.cs)
+                return;
             float glow = e.Winding ? 0.6f + 0.4f * Mathf.Sin(t * 18f) : 0f;
             Rgba robe = col.Mix(MsBoot, 0.3f), deep = col.Mix(MsBoot, 0.65f), amber = new Rgba(0.83f, 0.6f, 0.29f).Mix(new Rgba(1f, 0.93f, 0.7f), glow);
             float b = MsRobe(e, robe, deep, amber, t), lean = e.Winding ? 0.5f : 0.12f;
@@ -329,6 +343,8 @@ namespace Arena
         /// The Cinder Priest: a charred robe with a burning hem, a molten core between its hands that swells as it charges.
         void MsCinderPriest(Enemy e, Rgba col, float t)
         {
+            if (BmCinderPriest(e, t))  // (made in Blender: QuarryBlender.cs)
+                return;
             float ch = e.Winding ? 0.5f + 0.5f * Mathf.Sin(t * 14f) : 0f, flick = 0.5f + 0.5f * Mathf.Sin(t * 7f + e.Id);
             Rgba robe = col.Mix(new Rgba(0.1f, 0.08f, 0.08f), 0.4f), deep = col.Mix(new Rgba(0.08f, 0.06f, 0.06f), 0.7f), ember = QuarryVein.Mix(new Rgba(1f, 0.8f, 0.4f), 0.35f * flick);
             float b = MsRobe(e, robe, deep, ember, t), cr = 4.4f + 4f * ch;

@@ -27,6 +27,12 @@ the Hive Drones and Bomber Escort that fly for you; the Queen herself is with th
 **The Singularity's faction, the Infall, is modelled and posed (Dec 24, the owner's ask)**: all eight enemies, the Graviton's Small Well and the
 Collapsar's Implosion, on by default; F1, World, "Blender Infall (3D view)" switches back to the figures built in code.
 
+**The Duelist's faction, the Masked Court, is modelled and posed (Dec 24, the owner's ask)**: all eight, on by default; F1, World, "Blender Masked Court
+(3D view)" switches back to the figures built in code (`CourtBlender.cs`). The Mummer's copies are his own model, so nothing gives them away.
+
+**The Colossus's faction, the Quarry, is modelled and posed (Dec 24, the owner's ask)**: all eight enemies, the Rock Hurler's boulder in the air and the
+pile it leaves, and the slab a Slab Bearer drops, on by default; F1, World, "Blender Quarry (3D view)" switches back to the ones built in code.
+
 **The Storm Herald's faction, the Squall, is modelled and posed (Dec 24, the owner's ask)**: all eight enemies, on by default; F1, World,
 "Blender Squall (3D view)" switches back to the figures built in code (`SquallBlender.cs`).
 
@@ -91,8 +97,36 @@ real hands and faces, and soft shadows baked into the folds, which code solids c
 | Lens | a steel-blue pilgrim with a loupe, a clawed ring of glass carried by a bar | a glint slides over the glass; its body shows through |
 | White Dwarf | a cut diamond with six long points in a fine ring | swells white before its pulse, its points growing |
 
-9. `squall.py` builds the Storm Herald's faction (`build.sh squall [DustDevil ...]`: 30 s for all) in his copper, porcelain and arc blue; the crews share a helmet, pauldrons, boots and
-   gauntlets, `SquallBlender.cs` poses them (`BmCrew`). `fade` colours a body smoothly from one place to another (`Mat.ramp`): the clouds, the whirlwind, the Pylon's globe.
+9. `court.py` builds the Masked Court (`build.sh court [Fencer ...]`: 12 s for all) from one wardrobe: navy coats, white hose, porcelain masks with long noses, each with its own trim.
+   Blades are as long as in the figures built in code (their reach shows). `CourtBlender.cs` poses it: one stance for each thing a courtier does, eased from one to the next.
+
+| Courtier | Dressed as | What it shows |
+|---|---|---|
+| Fencer | silver plastron, a wide hat pinned up under a white plume, a half cape, a foil | en garde, the free hand up behind; draws back, then lunges full length, cape flying |
+| Blade Dancer | crimson scarf hung with coins, crimson cape, slashed sleeves, a sabre | an arm out like a dancer's; the sabre goes wide of her before a dash |
+| Parrier | studded brigandine, gilt gorget, waxed moustache, a sun buckler, a main-gauche | behind the buckler, drawn in and trembling before the bash, sunk low after; the buckler cracks three times, then is gone |
+| Second | tricorne, powdered wig, the longest nose, a bandolier of daggers | a fan of three daggers goes back over the shoulder, the other hand pointing the way |
+| Marshal | bicorne with white plumes, gold cape, sash, star, epaulettes, a baton | a hand behind his back; the baton goes up to draw his circle |
+| Gallant | steel cuirass, steel-blue cape, three plumes, epaulettes, a longsword | salutes blade up before a duel; staggered, he reels and flushes crimson |
+| Harlequin | crimson and midnight lozenges, a ruff, a black mask with a gold grin, a belled cap, two falchions | arms wide and hopping; crouches, then both blades ahead |
+| Mummer | violet hood, mantle and cape, a mask with a tear, two more at his belt | creeps, a hand before him; lunges like the Fencer |
+
+10. `quarry.py` builds the Colossus's faction (`build.sh quarry [Rubble ...]`: 20 s for all) in the boss's sandstone, magma and gold runes, the crew in canvas, leather and
+    hi-vis orange; `QuarryBlender.cs` poses it. A boulder is split into plates with magma in the seams (`cracked`). Stone is flat-shaded, and `Q.sharp` keeps bevels to its sharp edges.
+
+| Enemy | Made as | What it shows |
+|---|---|---|
+| Rubble | a boulder in split plates (three kinds), gold eyes under stone brows | rolls as it goes, its eyes staying on you |
+| Quarryman | a broad bearded digger, hard hat with its lamp lit, hi-vis vest, tool belt | the pickaxe on its shoulder comes down across its front when you're close |
+| Slab Bearer | the biggest digger, leather pauldrons, a carved slab in iron corners | braces and shoves; the slab cracks in three stages, then lies as cover |
+| Driller | brass goggles, a compressor on its back, a hose to a striped drill | leans in as it winds up; the drill shakes, its bit turning white-hot |
+| Stomper | a golem of cut blocks, slab shoulders with gold runes, spires on its back | the foot rises with its leg bent, its sole lit, and comes down with its ring |
+| Rock Hurler | a hunched golem, one great arm ending in a cup, spare rocks on its back | the arm winds back and hurls; the boulder tumbles, bursts into a pile; it reaches back for the next |
+| Geomancer | a robe and a mantle of slate, a gold-hemmed hood, a crystal staff | the staff goes up and shards rise round it as it charges |
+| Cinder Priest | a robe of charred stone with fire between, coals round its hood | holds its molten core out, the crust coming off it as it swells |
+
+11. `squall.py` builds the Storm Herald's faction (`build.sh squall [DustDevil ...]`: 30 s for all) in his copper, porcelain and arc blue; the crews share a helmet, pauldrons, boots and
+    gauntlets, `SquallBlender.cs` poses them (`BmCrew`). `fade` colours a body smoothly from one place to another (`Mat.ramp`): the clouds, the whirlwind, the Pylon's globe.
 
 | Enemy | Made as | What it shows |
 |---|---|---|
@@ -171,6 +205,20 @@ Twenty-four of the Infall walking (ten Debris, three Void Acolytes, one White Dw
 | 1.3 | 11.5 ms | 13.1 ms |
 | 3 | 15.3 ms | 17.1 ms |
 
+Twenty-four of the Masked Court walking (ten Fencers, two of each other), the whole scene (503,000 triangles a frame against 354,000):
+
+| Zoom | Built in code | Blender |
+|---|---|---|
+| 1.3 | 10.7 ms | 17.9 ms |
+| 3 | 11.7 ms | 17.6 ms |
+
+Twenty-four of the Quarry walking (six Rubble, six Quarrymen, two of each other), the whole scene (6.3 ms without them):
+
+| Zoom | Built in code | Blender |
+|---|---|---|
+| 1.3 | 14.9 ms | 16.7 ms |
+| 3 | 19.0 ms | 23.0 ms |
+
 Twenty-four of the Squall walking (ten Dust Devils, four Squall Gunners, one Thunderhead, one Ball Lightning, two of each other), the whole scene
 (390,000 triangles a frame against 254,000):
 
@@ -187,4 +235,8 @@ Twenty-four of the Squall walking (ten Dust Devils, four Squall Gunners, one Thu
 the room; `~guard`: shielding her), `minions:HiveDrone,HiveDrone~dazed,HiveBomber`, and her eggs in the air with `FLANKERS=1 QUEENHOLD=lay,0.35`.
 The cult: `enemies:Wisp,Acolyte~p1~s0.4,ScytheWraith~p2,Mourner~p1,Lamplighter~wind0.9,Gravedigger~h0.2`, `CULTOLD=1` for the ones built in code.
 The Infall: `MODELSHEET=enemies:VoidAcolyte~wind,Pulsar~p2,Collapsar~h0.4,WhiteDwarf~p1`, `INFALLOLD=1` for the ones built in code.
+The Masked Court: `enemies:Fencer~p1,Mummer~p2,Second~wind,Parrier~p17,BladeDancer~Dash=Dancer~DashWarn=0.3,Gallant~SaluteT=0.4` (`p` a Parrier's: its state times 8, and its
+cracks), `COURTOLD=1` for the ones built in code.
+The Quarry: `MODELSHEET=enemies:Stomper~stomp0.6,RockHurler~lob0.8,SlabBearer~p1,Driller~p1,CinderPriest~wind`, `QUARRYOLD=1` for the ones built in code; `QUARRY2=1 QUARRY=0.2` for the boulder,
+the pile and the slab.
 The Squall: `MODELSHEET=enemies:Stormcaller~wind,Grounder~p7,Pylon~p3,Thunderhead~p1`, `SQUALLOLD=1` for the ones built in code.

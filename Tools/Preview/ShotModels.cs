@@ -14,7 +14,7 @@ partial class Shot {
   /// (Game/Views/Models/Relief.cs). MODELPAGE=<n> the n-th page of MODELPER (default 24); MODELGAP=<units> between them;
   /// MODELTURN=<rad> their facing (default toward you); MODELAGE=<0-1> how far through its life a zone is.
   /// shots: every bullet kind halfway through its flight; cards: a chest card of each LootKind, turning.
-  /// MODELPOSE=<walk,wind,wind<how far, 0-1>,lob<s into its throw>,p<phase>,into<s into that phase>,y<rad turned>,l<Larder stage>,t<its time left>,h<health 0-1>,s<SeenT>,v<variant>,<field of a boss's state>=<value>> (a list's: Rings=Warn@0.2/Radius@60/Center@0*0, one more in it),r<radius>, or one's own after its name (Colossus~Stage=LastStand~ChargeLeft=1): the enemies caught walking (step by their place in the sheet), winding up, ...
+  /// MODELPOSE=<walk,way<units of ground into its stride>,wind,wind<how far, 0-1>,lob<s into its throw>,stomp<s from lifting its foot>,p<phase>,into<s into that phase>,y<rad turned>,l<Larder stage>,t<its time left>,h<health 0-1>,s<SeenT>,v<variant>,<field of a boss's state>=<value>> (a list's: Rings=Warn@0.2/Radius@60/Center@0*0, one more in it),r<radius>, or one's own after its name (Colossus~Stage=LastStand~ChargeLeft=1): the enemies caught walking (step by their place in the sheet), winding up, ...
   /// e.g. MODELSHEET=enemies VIEW=3d NINJA=0 ZOOM=1.6 CAMAT=640,360 shot.sh x hud -50 9 1 (the Devourer's open arena); bosses only when named
   static void ModelSheet(Player me) {
     string sculpt = Environment.GetEnvironmentVariable("SCULPT");  // SCULPT=<-1 off, 0 Facet, 1 Smooth, 2 Neon>: the enemies' figures (Views/Models/Sculpt.cs)
@@ -28,6 +28,8 @@ partial class Shot {
     if (Environment.GetEnvironmentVariable("CULTOLD") == "1") ArenaApp.CultBlender = false;  // CULTOLD=1: the same for the Twin Reapers' cult (CultBlender.cs)
     if (Environment.GetEnvironmentVariable("INFALLOLD") == "1") ArenaApp.InfallBlender = false;  // INFALLOLD=1: the same for the Singularity's faction (InfallBlender.cs)
     if (Environment.GetEnvironmentVariable("SQUALLOLD") == "1") ArenaApp.SquallBlender = false;  // SQUALLOLD=1: the same for the Storm Herald's faction (SquallBlender.cs)
+    if (Environment.GetEnvironmentVariable("COURTOLD") == "1") ArenaApp.CourtBlender = false;  // COURTOLD=1: the same for the Duelist's faction (CourtBlender.cs)
+    if (Environment.GetEnvironmentVariable("QUARRYOLD") == "1") ArenaApp.QuarryBlender = false;  // QUARRYOLD=1: the same for the Colossus's faction (QuarryBlender.cs)
     if (Environment.GetEnvironmentVariable("PRISONOLD") == "1") ArenaApp.PrisonBlender = false;  // PRISONOLD=1: the same for the Guard, Rioter and Shiv (GuardModel.cs)
     string want = Environment.GetEnvironmentVariable("MODELSHEET");
     if (want == null) return;
@@ -88,7 +90,11 @@ partial class Shot {
             }
             else if (pose.StartsWith("lob"))  // (a lobber so many seconds into its throw, which it lets go after 1)
               g.Effects.Add(new Effect { Kind = FxKind.GasLob, Pos = at + V2.FromAngle(e.Facing) * 300f, Pos2 = new V2(e.Id, 1f), Radius = 50f, Dur = 2f, T = float.Parse(pose.Substring(3), ic) });
+            else if (pose.StartsWith("stomp")) {  // (a Stomper so many seconds from lifting its foot, which lands after Game.StomperWind)
+              float s9 = float.Parse(pose.Substring(5), ic); e.Stomp = new StompRing { Center = e.Pos, Radius = e.Radius + 6f + Math.Max(0f, s9 - Game.StomperWind) * Game.RingSpeed, Warn = Game.StomperWind - s9 };
+            }
             else if (pose == "walk") Walking(e, 6f + 21f * (i % 2));
+            else if (pose.StartsWith("way")) Walking(e, float.Parse(pose.Substring(3), ic));
             else if (pose.StartsWith("into")) {  // (so many seconds into its phase, for the figures that time their moves by it: FigureMesh.cs FigurePhase)
               Walking(e, 0f, 0f); var its = ((System.Collections.IDictionary)typeof(ArenaApp).GetField("msSteps", f2).GetValue(app))[e.Id];
               its.GetType().GetField("Phase").SetValue(its, (int)e.Phase); its.GetType().GetField("PhaseT").SetValue(its, g.AnimT - float.Parse(pose.Substring(4), ic));
@@ -97,7 +103,7 @@ partial class Shot {
               bool reaper = Game.IsReaper(e.Type);  // (theirs is the game's: Game.Reapers; a twin's reap: ReapA=Phase@1/T@0.2)
               if (reaper) g.Reapers = g.Reapers ?? new ReaperFight();
               else if (e.Boss == null) {
-                string own = e.Type == EnemyType.HiveQueen ? "Queen" : e.Type == EnemyType.StormHerald ? "Herald" : e.Type == EnemyType.Duelist ? "Duel" : e.Type == EnemyType.Singularity ? "Sing" : e.Type == EnemyType.Devourer ? "Devour" : e.Type.ToString();
+                string own = e.Type == EnemyType.HiveQueen ? "Queen" : e.Type == EnemyType.StormHerald ? "Herald" : e.Type == EnemyType.Duelist || CourtKin.Is(e.Type) ? "Duel" : e.Type == EnemyType.Singularity ? "Sing" : e.Type == EnemyType.Devourer ? "Devour" : e.Type.ToString();
                 typeof(Enemy).GetField("Boss").SetValue(e, Activator.CreateInstance(typeof(Enemy).GetProperty(own).PropertyType));
               }
               object own2 = reaper ? g.Reapers : (object)e.Boss;
