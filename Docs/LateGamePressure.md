@@ -1,13 +1,13 @@
 # Late-game pressure: why wave 20+ turns into face-tanking
 
-Status: **partly done.** Done: the white blob (protocol 192), enemy bullets drawn on top (F), graze (E, `Graze.cs`); C was superseded by `EnemyRoles.md`; the breathing room of B came as the timed waves' surges and lulls (`TimedWaves.cs`). Not done: A (the fire rate still caps at 2x at wave 21) and D (the budget cap is still 85).
+Status: **partly done.** Done: the white blob (protocol 192), enemy bullets drawn on top (F), graze (E, `Graze.cs`); C was superseded by `EnemyRoles.md`; the breathing room of B came as the timed waves' surges and lulls (`TimedWaves.cs`). A and D came with the skill rewards (`SkillRewards.md`, Dec 2026): the fire rate caps at 1.5x (for bosses too), the budget at 65, and damage grows 3.5% a wave. The table below is from before.
 
 Owner's feedback (Nov 2026): "after a certain point it just becomes bullets on the screen and face tanking more than
 anything. After about round 20ish it became too much to really react to." And: incendiary rounds and other effects
 stacking on enemies, bosses especially, made a blinding white blob.
 
 The white blob is fixed (protocol 192; see the bottom of this page). This page is about the first half: what the waves
-do after about wave 15, and some options to choose from. **Nothing below is built yet.**
+do after about wave 15, and some options to choose from. (Written before any of it was built; see the status above.)
 
 ## What the numbers say
 

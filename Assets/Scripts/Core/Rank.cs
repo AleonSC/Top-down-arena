@@ -347,7 +347,12 @@ namespace Arena
 
         /// The XP a run or hunt is worth: 20 a wave cleared, 150 a boss, 40 a revive and 500 for a win, times
         /// (1 + each modifier's bonus: Harder +25%, Risky +15%, Easier none; at most x3) and the difficulty's step.
-        public static XpAward Award(bool won, int wavesCleared, int bosses, int revives, RunMod mods, DifficultyLevel diff)
+        public const float FlowXp = 0.5f;  // a full Flow bar all run: this share of the wave XP again
+        static readonly int[] GradeXps = { 0, 0, 10, 25, 50, 80 };  // by BossGrade: none, C, B, A, S, Flawless
+        public static int GradeXp(BossGrade g) => GradeXps[Math.Max(0, Math.Min(GradeXps.Length - 1, (int)g))];
+
+        /// `skill`: the run's stats, for the Flow and boss grade lines (Docs/SkillRewards.md); the first `gradesPaid` grades were paid by an earlier award.
+        public static XpAward Award(bool won, int wavesCleared, int bosses, int revives, RunMod mods, DifficultyLevel diff, RunStats skill = null, int gradesPaid = 0)
         {
             var a = new XpAward();
             wavesCleared = Math.Max(0, wavesCleared);
@@ -360,6 +365,8 @@ namespace Arena
                 Add(a, "Allies revived", revives + " x " + XpPerRevive, revives * XpPerRevive);
             if (won)
                 Add(a, "Victory", "", XpWin);
+            if (skill != null)
+                AddSkill(a, wavesCleared, skill, gradesPaid);
             foreach (var l in a.Lines)
                 a.Subtotal += l.Xp;
 
@@ -380,6 +387,28 @@ namespace Arena
             a.DiffMult = DifficultyMult[Math.Max(0, Math.Min(DifficultyMult.Length - 1, (int)diff))];
             a.Total = (int)Math.Round(a.Subtotal * a.ModMult * a.DiffMult);
             return a;
+        }
+
+        static void AddSkill(XpAward a, int wavesCleared, RunStats skill, int gradesPaid)
+        {
+            int flow = (int)Math.Round(wavesCleared * XpPerWave * FlowXp * skill.FlowShare);
+            if (flow > 0)
+                Add(a, "Flow", "avg " + (int)Math.Round(skill.FlowShare * 100f) + "%", flow);
+            int xp = 0;
+            var names = new List<string>();
+            for (var g = BossGrade.Flawless; g > BossGrade.C; g--)
+            {
+                int n = 0;
+                for (int i = gradesPaid; i < skill.Grades.Count; i++)
+                    if (skill.Grades[i] == g)
+                        n++;
+                if (n == 0)
+                    continue;
+                xp += n * GradeXp(g);
+                names.Add((n > 1 ? n + " " : "") + Game.GradeName(g));
+            }
+            if (xp > 0)
+                Add(a, "Grades", string.Join(", ", names.ToArray()), xp);
         }
 
         static void Add(XpAward a, string label, string detail, int xp) => a.Lines.Add(new XpLine { Label = label, Detail = detail, Xp = xp });

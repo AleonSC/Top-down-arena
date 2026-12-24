@@ -101,6 +101,7 @@ namespace Arena
             NoteTaken(p, Math.Min(amount, Math.Max(0f, p.Hp)), source);  // by what, and where (RunBreakdown.cs)
             DamageEvent?.Invoke(p, Math.Min(amount, Math.Max(0f, p.Hp)), source);
             lastTaken = Math.Max(0f, amount);
+            NoteFightHit(p, Math.Min(amount, Math.Max(0f, p.Hp)), tickDamage);  // Flow halves; the boss grade (BossGrades.cs)
             if (!IsHemomancer(p))  // a Hemomancer never takes wounds (owner Nov 26): its health is its resource
                 p.Wound = Math.Min(p.MaxHp * WoundCap, p.Wound + WoundShare * Math.Min(amount, Math.Max(0f, p.Hp)));  // a share no heal brings back until a boss falls or a shrine, Medic or Rest clears it (capped)
             p.Hp -= amount;
@@ -142,6 +143,8 @@ namespace Arena
             p.OverHp = 0f;
             p.Downed = true;
             p.Run.Downs++;
+            p.FightDowned = true;
+            p.Flow = 0f;
             SendDownedBy(p, source);
             p.Revive = 0f;
             p.BarrierT = 0f;
@@ -911,6 +914,7 @@ namespace Arena
                 if (ShieldsStop(p, b))
                     break;
                 float r = p.Def.HitR + b.Radius;
+                DodgedShot(p, b, r);  // a perfect dodge (PerfectDodge.cs)
                 if (b.Pos.DistanceSq(p.Pos) < r * r)
                 {
                     ShotHitsPlayer(p, b);
@@ -936,6 +940,8 @@ namespace Arena
                 scratchIds.Add(b.Id);
                 MagmaParried(b);  // (no lava at your feet: QuarryFaction.cs)
                 bool perfect = PerfectNow(p);
+                if (perfect)
+                    OpenUp(ShooterOf(b));  // the shooter is left open (PerfectDodge.cs)
                 bool sentBack = ParryHit(p, b.Dmg, b.Pos);
                 if (b.Kind == Defs.BottleShot)
                     return true;  // a bottle just smashes on the shield: never sent back (it shatters as it goes)
@@ -1213,6 +1219,7 @@ namespace Arena
             bool bossReward = OnEnemyKilled(e);
             if (bossReward)
             {
+                GradeBoss();  // BossGrades.cs
                 BossRecord(e);  // everyone's profile (RunSaves.cs)
                 SoulTitheBoss();  // Soul Tithe (BossPerks2.cs)
             }
@@ -1233,7 +1240,8 @@ namespace Arena
                 Heal(killer, Paths.BloodMoonHeal(Wave), null, "Blood Moon");  // Blood Moon: the hunt keeps you alive
             else if (killer != null && e.Def.Xp > 0 && Has(RunMod.Bloodlust))
                 Heal(killer, Paths.BloodMoonHeal(Wave), null, "Bloodlust");
-            Score += (int)Math.Round(e.Score * (e.Elite ? 3 : 1) * PathBonus * FloorBonusAt(e.Pos));
+            Score += (int)Math.Round(e.Score * (e.Elite ? 3 : 1) * PathBonus * FloorBonusAt(e.Pos) * FlowMult(killer));  // (Flow.cs)
+            FlowKilled(killer, e);
             GrantXp(KillXp(e) * (e.Elite ? EliteXp : 1f) * DifficultyXpScale(e) * PathBonus * FloorBonusAt(e.Pos) * ZombieXpScale(e));  // (Zombie Infection splits it over the horde)
             MaybeRise(e, killer);  // Zombies.cs
             if (ExpandingOn)
@@ -1330,6 +1338,7 @@ namespace Arena
             if (e.MarkT > 0f)
                 dmg *= e.MarkMult;
             dmg *= BrittleDmgMult(e);  // cracked by earth (Brittle.cs)
+            dmg *= OpenedMult(e);  // left open by a perfect parry (PerfectDodge.cs)
             if (e.IceT > 0f && IceFrozen(e))
                 dmg *= e.IceMult;  // the mastered Blood Freeze (BloodFreeze.cs)
             if (attacker > 0)
@@ -1384,6 +1393,7 @@ namespace Arena
                 {
                     Slow(e, 2f, 1f - s.SlowOnHit);
                 }
+                dmg += CounterHit(p, e);  // it was winding up (CounterHits.cs)
                 e.LastHitBy = attacker;
                 CreditDealt(p, Math.Min(dmg, Math.Max(0f, e.Hp)));
                 if (e.Def.IsBoss)

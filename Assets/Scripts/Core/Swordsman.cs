@@ -81,6 +81,7 @@ namespace Arena
                     if (e.PhaseT <= 0f)
                     {
                         // The cut: everyone in the cone, once.
+                        DodgedCone(e.Pos, e.Facing, SwordHalfOf(e.Type), SwordReachOf(e.Type));  // PerfectDodge.cs
                         foreach (var p in Players.Values)
                         {
                             if (!Hittable(p) || !SwordCovers(e, p.Pos, p.Def.HitR))

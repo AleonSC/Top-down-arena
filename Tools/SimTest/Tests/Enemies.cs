@@ -111,7 +111,9 @@ static partial class Program
         var seen = new HashSet<EnemyType>();
         bool eliteSeen = false;
         int ghosts = 0, frame = 0;
-        Run(s, dt, 120, () => s[0].Game.Wave >= 16 || s[0].Game.State == MatchState.GameOver, () =>
+        var wanted = new[] { EnemyType.Sniper, EnemyType.Spinner, EnemyType.Mortar, EnemyType.Shielder };  // (the basic faction's shooters: BasicFaction.cs)
+        // At least 2 minutes; up to 4 when the waves' rolls haven't brought one of them yet (it's a weighted draw, and a wave has few).
+        Run(s, dt, 240, () => s[0].Game.Wave >= 16 || s[0].Game.State == MatchState.GameOver || frame * dt >= 120f && eliteSeen && wanted.All(seen.Contains), () =>
         {
             foreach (var e in s[1].Game.Enemies.Values)
             {
@@ -128,7 +130,7 @@ static partial class Program
         foreach (var t in seen)
             names.Add(t.ToString());
         Console.WriteLine("  reached wave {0}; client saw: {1}; elite seen: {2}", s[0].Game.Wave, string.Join(", ", names), eliteSeen);
-        foreach (var t in new[] { EnemyType.Sniper, EnemyType.Spinner, EnemyType.Mortar, EnemyType.Shielder })  // (the basic faction's shooters: BasicFaction.cs)
+        foreach (var t in wanted)
             Check(seen.Contains(t), "new enemy shows up on the client: " + t);
         Check(eliteSeen, "elite enemies appear from wave 12");
         Check(ghosts == 0, "late-game waves stay in sync (mortar bursts, splits)");

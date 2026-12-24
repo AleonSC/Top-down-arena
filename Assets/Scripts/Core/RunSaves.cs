@@ -22,6 +22,7 @@ namespace Arena
         bool devTouched;                  // host: a dev tool changed this run (its save says so; nobody's profile counts it)
         bool botTouched;                  // this game's bot played at some point (this player's profile doesn't count it)
         bool runRecorded;                 // this game has added the run's end to the profile
+        int gradesPaid;                   // boss grades an award has already paid XP for (an endless stretch after a win: Rank.cs)
         int quickCreditedWaves, quickCreditedBosses;  // Quick Play: what the profile already got (its win, before an endless stretch)
         float quickCreditedTime;
         int endlessFromWave, endlessFromCores;      // the Campaign: the waves cleared and Cores found when its win was recorded (an endless fall adds only what came after)
@@ -85,7 +86,7 @@ namespace Arena
                 {
                     Name = p.Name, Role = p.Role, Kit = p.Kit, Weapon = e != null ? e.Weapon : 0, Ability = e != null ? e.Ability : 0, Wild = e != null ? e.Wild : 0, Ult = p.UltPick,
                     Level = p.Level, Xp = p.Xp, Rerolls = p.Rerolls, Vectors = p.Vectors, Relic = p.Relic, ShrinesUsed = p.ShrinesUsed, OverHp = p.Downed ? 0f : p.OverHp, Wound = p.Wound, ReviveToken = p.ReviveToken,
-                    HpFrac = p.Downed || p.MaxHp <= 0f ? 0.4f : p.Hp / p.MaxHp, Run = p.Run,
+                    HpFrac = p.Downed || p.MaxHp <= 0f ? 0.4f : p.Hp / p.MaxHp, Run = p.Run, Flow = p.Flow,
                 };
                 foreach (var pk in p.Perks)
                     seat.Perks.Add(pk.ToString());
@@ -160,6 +161,7 @@ namespace Arena
                 p.Wound = s.Wound;
                 p.ReviveToken = s.ReviveToken;
                 p.Run = s.Run;
+                p.Flow = s.Flow;
                 RestoreSpentPerks(p, s.PerksSpent);
                 p.PendingPicks = 0;
                 p.LegendaryQueue.Clear();
@@ -213,6 +215,7 @@ namespace Arena
             Resumed = resumed;
             botTouched = Bot;
             runRecorded = false;
+            gradesPaid = 0;
             quickCreditedWaves = quickCreditedBosses = 0;
             quickCreditedTime = 0f;
             endlessFromWave = endlessFromCores = 0;
@@ -294,6 +297,12 @@ namespace Arena
             w.Write(Wave);
             w.Write(devTouched);
             w.Write(RecordWave);  // the wave as records count it (Hunts.cs: 1-100 in a Campaign)
+            w.Write((byte)Players.Count);
+            foreach (var p in Players.Values)  // everyone's grade for it (BossGrades.cs)
+            {
+                w.Write(p.Id);
+                w.Write((byte)p.WaveGrade);
+            }
             var msg = Proto.End(w);
             session.Broadcast(msg);
             ReadRecordFrom(msg);
@@ -359,8 +368,17 @@ namespace Arena
                     int wave = r.ReadInt32();
                     bool dev = r.ReadBoolean();
                     int recorded = r.ReadInt32();
+                    var grade = BossGrade.None;
+                    for (int i = r.ReadByte(); i > 0; i--)
+                    {
+                        int id = r.ReadInt32();
+                        var g = (BossGrade)r.ReadByte();
+                        if (id == MyId)
+                            grade = g;
+                    }
                     if (me == null || dev || botTouched)
                         return;
+                    Profile.BossGraded(boss, grade);
                     Profile.BossBeaten(boss, Quick ? 0 : recorded);  // (Quick Play keeps its own best wave: QuickEnded)
                     if (Quick)
                         QuickBossesBeaten++;
@@ -415,7 +433,7 @@ namespace Arena
                     {
                         AddUnlockToasts(Profile.HuntEnded(Hunt.Boss, won, time, Diff.Level == DifficultyLevel.Hard || Diff.Level == DifficultyLevel.Nightmare, HuntLength > Hunts.Length));  // Hunts.cs
                         int cleared = won ? HuntLength : Math.Max(0, HuntWave - 1);
-                        LastGain = Profile.AwardXp(Rank.Award(false, cleared, won ? 1 : 0, me.Run.Revives, Mods, Diff.Level), HuntWave, won ? 3 : 2, me.Kit);
+                        LastGain = Profile.AwardXp(Rank.Award(false, cleared, won ? 1 : 0, me.Run.Revives, Mods, Diff.Level, me.Run), HuntWave, won ? 3 : 2, me.Kit);
                         PayCores(Variants.HuntCores(won), found);
                         var hunted = Profile.Recent[0];  // (the hunt just added by AwardXp: its curve for the results screen and Recent runs)
                         hunted.Class = Arena.Profile.ClassKey(me.Role, me.Kit);
@@ -429,7 +447,8 @@ namespace Arena
                     }
                     AddUnlockToasts(Profile.RunEnded(won, recorded, score, endless, Mods, me.Role, me.Kit, me.Run, time));
                     int wavesCleared = won || runLastBossWave >= wave ? wave : Math.Max(0, wave - 1);
-                    LastGain = Profile.AwardXp(Rank.Award(won, wavesCleared, Rank.BossesIn(wavesCleared), me.Run.Revives, Mods, Diff.Level), recorded, won ? 1 : 0, me.Kit);
+                    LastGain = Profile.AwardXp(Rank.Award(won, wavesCleared, Rank.BossesIn(wavesCleared), me.Run.Revives, Mods, Diff.Level, me.Run), recorded, won ? 1 : 0, me.Kit);
+                    gradesPaid = me.Run.Grades.Count;
                     PayCores(Variants.RunCores(won, Rank.BossesIn(wavesCleared), Endless), found);
                     var logged = Profile.Recent[0];  // (the run just added by AwardXp)
                     logged.Class = Arena.Profile.ClassKey(me.Role, me.Kit);
@@ -460,7 +479,8 @@ namespace Arena
             int cleared = runLastBossWave >= wave ? wave : Math.Max(0, wave - 1);
             int newWaves = Math.Max(0, cleared - endlessFromWave);
             int newBosses = Math.Max(0, Rank.BossesIn(cleared) - Rank.BossesIn(endlessFromWave));
-            LastGain = Profile.AwardXp(Rank.Award(false, newWaves, newBosses, 0, Mods, Diff.Level), recorded, 0, me.Kit);
+            LastGain = Profile.AwardXp(Rank.Award(false, newWaves, newBosses, 0, Mods, Diff.Level, me.Run, gradesPaid), recorded, 0, me.Kit);
+            gradesPaid = me.Run.Grades.Count;
             PayCores(Variants.RunCores(false, newBosses, true), Math.Max(0, found - endlessFromCores));
             var logged = Profile.Recent[0];
             logged.Class = Arena.Profile.ClassKey(me.Role, me.Kit);
@@ -487,7 +507,8 @@ namespace Arena
             runRecorded = true;
             bool beatFirst = QuickBossesBeaten > 0;
             AddUnlockToasts(Profile.QuickEnded(first, beatFirst, wave, newBosses, time - quickCreditedTime));
-            LastGain = Profile.AwardXp(Rank.Award(first && won, Math.Max(0, newWaves), Math.Max(0, newBosses), first ? me.Run.Revives : 0, Mods, Diff.Level), wave, beatFirst ? 1 : 0, me.Kit);
+            LastGain = Profile.AwardXp(Rank.Award(first && won, Math.Max(0, newWaves), Math.Max(0, newBosses), first ? me.Run.Revives : 0, Mods, Diff.Level, me.Run, gradesPaid), wave, beatFirst ? 1 : 0, me.Kit);
+            gradesPaid = me.Run.Grades.Count;
             PayCores(Variants.RunCores(first && won, Math.Max(0, newBosses), false), first ? found : 0);
             var logged = Profile.Recent[0];
             logged.Class = Arena.Profile.ClassKey(me.Role, me.Kit);

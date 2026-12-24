@@ -62,7 +62,9 @@ static partial class Program
         Func<V2, EnemyType, Enemy> pin = (at, type) =>
         {
             var e = (Enemy)spawn.Invoke(g, new object[] { type, at, 0f, 0, false });
-            e.Hp = e.MaxHp = 1e6f; e.SpawnT = 0f; spots[e] = at; return e;
+            e.Hp = e.MaxHp = 1e6f; e.SpawnT = 0f; spots[e] = at;
+            e.CounterGapT = 1e9f;  // no counter hits (CounterHits.cs): a fifth of a million health would drown the rodents' own damage
+            return e;
         };
         V2 mePos = new V2(300f, 450f), aim = new V2(900f, 450f);
         bool fire = true, hold = true;

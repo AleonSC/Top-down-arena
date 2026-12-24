@@ -59,7 +59,7 @@ namespace Arena
             float mult = g.Award.ModMult * g.Award.DiffMult;
             if (Mathf.Abs(mult - 1f) > 0.001f)
                 how += "  ×" + mult.ToString("0.##");
-            float hw = bw * 0.52f;
+            float hw = bw * (parts.Count > 4 ? 0.64f : 0.52f);
             DrawOneLine(new Rect(bx, r.y + 50f, hw, 18f), how, 12, 10, CrtStyle.Dim, false);
             float tx = bx + hw + 8f, tw = bw - hw - 8f;
             if (up)
@@ -173,6 +173,7 @@ namespace Arena
 
             // The breakdown ticking in.
             float y = left.y + 158f;
+            float rowStep = Mathf.Min(34f, (left.yMax - 12f - y) / rows.Count);  // (a win with modifiers and grades has ten rows)
             for (int i = 0; i < rows.Count; i++)
             {
                 float a = Seg(rt, RowAt + RowGap * i, RowAt + RowGap * i + 0.3f);
@@ -180,7 +181,7 @@ namespace Arena
                     continue;
                 var row = rows[i];
                 int kind = int.Parse(row[3]);
-                var rr = new Rect(left.x + 20f + 24f * (1f - Ease(a)) * -1f, y + i * 34f, left.width - 40f, 30f);
+                var rr = new Rect(left.x + 20f + 24f * (1f - Ease(a)) * -1f, y + i * rowStep, left.width - 40f, rowStep - 4f);
                 WithAlpha(a, () =>
                 {
                     if (kind == 3)

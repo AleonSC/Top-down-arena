@@ -28,6 +28,7 @@ namespace Arena
         public bool ReviveToken;
         public readonly Dictionary<string, float> Mastery = new Dictionary<string, float>();  // ability name -> XP
         public RunStats Run = new RunStats();
+        public float Flow;  // their Flow meter (Flow.cs)
         // The seat's vectors (the one currency) and its shop room shelf (kept until the next boss cycle).
         public int Vectors = -1, MapSpent;  // MapSpent: vectors spent on this map (MapReset.cs); Vectors -1: not saved (an old save from another arena)
         public readonly List<string> Shelf = new List<string>();   // upgrade names by slot, "" for an empty slot
@@ -184,6 +185,9 @@ namespace Arena
                     r.Kills.ToString(CultureInfo.InvariantCulture), r.EliteKills.ToString(CultureInfo.InvariantCulture), r.BossKills.ToString(CultureInfo.InvariantCulture),
                     r.Downs.ToString(CultureInfo.InvariantCulture), r.Revives.ToString(CultureInfo.InvariantCulture), r.ShotsFired.ToString(CultureInfo.InvariantCulture),
                     r.ShotsHit.ToString(CultureInfo.InvariantCulture), r.AbilitiesUsed.ToString(CultureInfo.InvariantCulture) }));
+                Line(sb, "flow", string.Join(" ", new[] { F(s.Flow), F(r.FlowSum), F(r.FlowTime), r.PerfectDodges.ToString(CultureInfo.InvariantCulture),
+                    r.PerfectParries.ToString(CultureInfo.InvariantCulture), r.Counters.ToString(CultureInfo.InvariantCulture) }));  // Flow.cs
+                if (r.Grades.Count > 0) Line(sb, "grades", string.Join(",", r.Grades));  // BossGrades.cs
             }
             Line(sb, "end", 1);  // the last line: a save cut short (not all written when the power went) has none and isn't loaded
             return sb.ToString();
@@ -426,6 +430,22 @@ namespace Arena
                     r.ShotsFired = I(p[9]); r.ShotsHit = I(p[10]); r.AbilitiesUsed = I(p[11]);
                     break;
                 }
+                case "flow":
+                {
+                    var p = val.Split(' ');
+                    s.Flow = Fl(p[0]); s.Run.FlowSum = Fl(p[1]); s.Run.FlowTime = Fl(p[2]);
+                    s.Run.PerfectDodges = I(p[3]); s.Run.PerfectParries = I(p[4]); s.Run.Counters = I(p[5]);
+                    break;
+                }
+                case "grades":
+                    s.Run.Grades.Clear();
+                    foreach (var g in val.Split(','))
+                    {
+                        BossGrade grade;
+                        if (Enum.TryParse(g, out grade))
+                            s.Run.Grades.Add(grade);
+                    }
+                    break;
             }
         }
 

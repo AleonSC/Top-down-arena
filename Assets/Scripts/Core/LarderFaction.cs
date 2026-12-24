@@ -124,6 +124,7 @@ namespace Arena
             foreach (var p in Players.Values)
                 if (Hittable(p) && p.SwallowT <= 0f && InCone(e.Pos, e.Facing, MathX.Pi / 2f, ChopReach, p.Pos, p.Def.HitR))
                     Damage(p, ChopDamage, "Butcher");
+            DodgedCone(e.Pos, e.Facing, MathX.Pi / 2f, ChopReach);  // PerfectDodge.cs
             BroadcastFx(FxKind.Spark, e.Pos + V2.FromAngle(e.Facing) * (e.Radius + 14f), new Rgba(1f, 0.92f, 0.92f), 26f, 0.2f, Sfx.SwingHeavy);
         }
 

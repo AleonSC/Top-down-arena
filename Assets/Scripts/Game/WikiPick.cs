@@ -311,6 +311,7 @@ namespace Arena
             WikiStatusIf(e.Frozen, "Frozen", into);
             WikiStatusIf(e.BoneMarked, "Bone Mark", into);
             WikiStatusIf(e.Dazed, "Dazed", into);
+            WikiStatusIf(e.Open, "Open", into);
             WikiStatusIf(e.Burning, "Burning", into);
             WikiStatusIf(e.Bleeding || e.BleedStacks > 0, "Bleeding", into);
             WikiStatusIf(e.Poisoned, "Poisoned", into);

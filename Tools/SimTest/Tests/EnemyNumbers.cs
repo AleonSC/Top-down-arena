@@ -26,8 +26,8 @@ static partial class Program
             e.Hp = 0f;
         }
         Check(same, "the health at your wave matches what spawns");
-        Check(Math.Abs(Game.WaveFireRate(1) - 1f) < 1e-4f && Math.Abs(Game.WaveFireRate(11) - 1.5f) < 1e-4f && Game.WaveFireRate(40) == 2f,
-            "enemies fire 5% faster a wave, up to twice as fast");
+        Check(Math.Abs(Game.WaveFireRate(1) - 1f) < 1e-4f && Math.Abs(Game.WaveFireRate(11) - 1.5f) < 1e-4f && Game.WaveFireRate(40) == Game.FireRateTop,
+            "enemies fire 5% faster a wave, up to half as fast again");
         s[0].Leave(""); s[1].Leave("");
     }
 }

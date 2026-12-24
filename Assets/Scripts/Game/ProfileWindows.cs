@@ -182,17 +182,21 @@ namespace Arena
         {
             OpenSectionPanel("XP SOURCES", CrtStyle.Ink, "What a finished run is worth, before the difficulty and modifier bonuses.", 1f);
             float x = DrawerPanel.x + 28f, w = DrawerPanel.width - 56f, y = DrawerPanel.y + 102f;
-            InfoRow(new Rect(x, y, w, 56f), "Waves cleared", "Every wave you get through", "+" + Rank.XpPerWave + " each", CrtStyle.Ink);
-            y += 58f;
-            InfoRow(new Rect(x, y, w, 56f), "Bosses defeated", "Each boss that goes down", "+" + Rank.XpPerBoss + " each", CrtStyle.Ink);
-            y += 58f;
-            InfoRow(new Rect(x, y, w, 56f), "Allies revived", "Standing by a downed teammate", "+" + Rank.XpPerRevive + " each", CrtStyle.Ink);
-            y += 58f;
-            InfoRow(new Rect(x, y, w, 56f), "Victory", "Finishing a run alive", "+" + Rank.XpWin, CrtStyle.Ink);
-            y += 58f;
-            InfoRow(new Rect(x, y, w, 56f), "Difficulty", "Easy x0.75, Normal x1, Hard x1.25, Nightmare x1.5", "x0.75 to x1.5", CabWarm);
-            y += 58f;
-            InfoRow(new Rect(x, y, w, 56f), "Modifiers", "Each harder modifier adds " + Mathf.RoundToInt(Rank.HarderBonus * 100f) + "%, each risky one " + Mathf.RoundToInt(Rank.RiskyBonus * 100f) + "%", "up to x" + Rank.ModCap.ToString("0"), CabWarm);
+            InfoRow(new Rect(x, y, w, 47f), "Waves cleared", "Every wave you get through", "+" + Rank.XpPerWave + " each", CrtStyle.Ink);
+            y += 49f;
+            InfoRow(new Rect(x, y, w, 47f), "Bosses defeated", "Each boss that goes down", "+" + Rank.XpPerBoss + " each", CrtStyle.Ink);
+            y += 49f;
+            InfoRow(new Rect(x, y, w, 47f), "Allies revived", "Standing by a downed teammate", "+" + Rank.XpPerRevive + " each", CrtStyle.Ink);
+            y += 49f;
+            InfoRow(new Rect(x, y, w, 47f), "Flow", "Your average Flow over the run", "up to +" + Mathf.RoundToInt(Rank.FlowXp * 100f) + "% wave XP", CrtStyle.Gold);
+            y += 49f;
+            InfoRow(new Rect(x, y, w, 47f), "Grades", "Each boss: C none, B +" + Rank.GradeXp(BossGrade.B) + ", A +" + Rank.GradeXp(BossGrade.A) + ", S +" + Rank.GradeXp(BossGrade.S), "Flawless +" + Rank.GradeXp(BossGrade.Flawless), CrtStyle.Gold);
+            y += 49f;
+            InfoRow(new Rect(x, y, w, 47f), "Victory", "Finishing a run alive", "+" + Rank.XpWin, CrtStyle.Ink);
+            y += 49f;
+            InfoRow(new Rect(x, y, w, 47f), "Difficulty", "Easy x0.75, Normal x1, Hard x1.25, Nightmare x1.5", "x0.75 to x1.5", CabWarm);
+            y += 49f;
+            InfoRow(new Rect(x, y, w, 47f), "Modifiers", "Each harder modifier adds " + Mathf.RoundToInt(Rank.HarderBonus * 100f) + "%, each risky one " + Mathf.RoundToInt(Rank.RiskyBonus * 100f) + "%", "up to x" + Rank.ModCap.ToString("0"), CabWarm);
         }
 
         // --- Unlocks ---------------------------------------------------------------------------------------------------------

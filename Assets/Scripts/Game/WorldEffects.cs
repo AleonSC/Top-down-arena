@@ -71,6 +71,8 @@ namespace Arena
             d[(int)FxKind.KatanaSlash] = DrawFxKatanaHop;
             d[(int)FxKind.KatanaBurst] = DrawFxKatanaHop;
             d[(int)FxKind.PerfectParry] = (fx, f, t) => DrawPerfectParryFx(fx);  // ParryLook.cs
+            d[(int)FxKind.PerfectDodge] = (fx, f, t) => DrawPerfectDodgeFx(fx, f, t);  // SkillLook.cs
+            d[(int)FxKind.CounterHit] = (fx, f, t) => DrawCounterHitFx(fx, f);  // SkillLook.cs
             d[(int)FxKind.KatanaCut] = (fx, f, t) => DrawKatanaCutFx(fx);
             d[(int)FxKind.StaffShove] = DrawFxStaffShove;
             d[(int)FxKind.CavalryCall] = (fx, f, t) => DrawCavalryCallFx(fx);  // CavalryCallLook.cs

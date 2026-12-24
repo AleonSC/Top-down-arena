@@ -56,6 +56,7 @@ static partial class Program
             var e = (Enemy)spawn.Invoke(g, new object[] { type, home + new V2(-320f, 0f), 0f, 0, false });
             e.SpawnT = 0f;
             e.Hp = e.MaxHp = 1e6f;
+            e.CounterGapT = 1e9f;  // no counter hits (CounterHits.cs, suite counterhit): they cut its attacks short, and this traces them whole
             int first = e.Id;
             ulong h = 1469598103934665603UL;
             Action<double> mix = x => { h ^= (ulong)(long)Math.Round(x * 100.0); h *= 1099511628211UL; };

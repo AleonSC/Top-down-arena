@@ -541,6 +541,13 @@ namespace Arena
                 Hold(Game.PerfectHold, 0.12f);  // your own perfect parry: the picture holds (the world slowing is Core/Parry.cs)
                 Shake(0.16f);
             }
+            if (fx.Kind == FxKind.PerfectDodge && (int)fx.Pos2.X == game.MyId)
+                Hold(0.045f, 0.2f);  // your own perfect dodge: a short catch of breath, no shake (SkillLook.cs)
+            if (fx.Kind == FxKind.CounterHit && (int)fx.Pos2.X == game.MyId)
+            {
+                Hold(0.05f, 0.12f);  // your own counter hit
+                Shake(0.14f);
+            }
             if (fx.Kind == FxKind.KatanaHitCue && fx.Color.A > 0.75f && (int)fx.Pos2.X == game.MyId)
             {
                 Hold(0.07f, 0.12f);  // your own Momentum Burst hit something: a heavy hold and a kick (KatanaLook.cs)
@@ -1367,6 +1374,7 @@ namespace Arena
             DrawMeleeGlow();    // melee swings' energy (MeleeLooks.cs)
             DrawKatanaGlow();   // the Katana's hops and stance switch (KatanaLook.cs)
             DrawPerfectParryGlow();  // a perfect parry's burst (ParryLook.cs)
+            DrawSkillGlow();    // perfect dodges and counter hits (SkillLook.cs)
             DrawLanceGlow();    // the Lance's hits and Impacts (LanceLook.cs)
             DrawChainLightGlow();  // Chain Light's radiance (ChainLightLooks.cs)
             DrawRadiantStardust();  // the Radiant Orb's trail (RadiantOrbLooks.cs)

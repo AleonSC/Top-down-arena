@@ -479,6 +479,7 @@ namespace Arena
                 BuildRodent,  // RodentSoundBank.cs
                 BuildRioter,  // RioterSoundBank.cs
                 BuildGraze,  // GrazeSoundBank.cs
+                BuildSkill,  // SkillSoundBank.cs
                 BuildFlameStream,  // FlameStreamSoundBank.cs
                 BuildMeleeWeapons,  // MeleeWeaponSoundBank.cs
                 BuildThrowWeapons,  // ThrowWeaponSoundBank.cs

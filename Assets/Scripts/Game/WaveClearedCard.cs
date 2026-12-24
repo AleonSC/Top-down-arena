@@ -144,6 +144,7 @@ namespace Arena
             float sa = Mathf.Clamp01((it - WcSubAt) / 0.3f);
             if (sa > 0f)
                 LobbyKit.Spaced(new Rect(W / 2f - 300f, y + size * 0.62f + 6f, 600f, 18f), WcMeta(), 14, CrtStyle.Head.WithAlpha(sa), TextAnchor.MiddleCenter, 1.8f);
+            DrawGradeStamp(new Vector2(W / 2f, y + size * 0.62f + 72f), MyGrade(), 44, it - WcSubAt - 0.15f, calm);  // after a boss (SkillLook.cs)
         }
 
         /// The wave's numbers in one line ("CLEAR TIME 0:42 · SCORE +120"), or the checkpoint after a boss.
@@ -165,6 +166,7 @@ namespace Arena
             if (DkKey(mr, "", false, calm, size: 14, rawSize: true))
                 wcMin = true;
             Ui.Fill(new Rect(mr.center.x - 7f, mr.center.y + 3f, 14f, 2f), CrtStyle.Ink);
+            DrawGradeStamp(new Vector2(c.x + (MyGrade() == BossGrade.Flawless ? 62f : 38f), c.y + 28f), MyGrade(), MyGrade() == BossGrade.Flawless ? 14 : 22, 99f, calm);
             LobbyKit.Spaced(new Rect(c.x + 40f, c.y + 46f, c.width - 80f, 14f), WcMeta(), 11, CrtStyle.Head, TextAnchor.MiddleCenter, 1.56f);
 
             float kw = (c.width - 40f - 16f) / 3f, ky = c.y + 68f, kh = 50f;

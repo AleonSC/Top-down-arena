@@ -392,16 +392,32 @@ static partial class Program
         var s = StartScripted(dt, 21, 6);
         s[0].Game.DevSetGod(1, true); s[0].Game.DevSetGod(2, true);
         Run(s, dt, 8, () => s[0].Game.State == MatchState.Fighting);
-        int max = 0, budget = s[0].Game.ShotBudget;
+        int max = 0, others = 0, budget = s[0].Game.ShotBudget;
         Run(s, dt, 20, () => s[0].Game.State != MatchState.Fighting, () =>
         {
             if (!s[0].Game.Enemies.Values.Any(e => e.Def.IsBoss))
-                max = Math.Max(max, s[0].Game.Bullets.Values.Count(b => Defs.IsEnemyShot(b.Kind)));
+            {
+                // Only volleys ask the budget. A burst (a Volatile elite's, a Mortar bomb's) has no shooter and an Ember's sparks are its trail: both come
+                // whatever the screen holds (124 burst shots here), so they're counted apart.
+                var shots = s[0].Game.Bullets.Values.Where(b => Defs.IsEnemyShot(b.Kind)).ToList();
+                int volleys = shots.Count(b => b.ShooterId != 0 && b.Kind != Defs.EmberSpark);
+                max = Math.Max(max, volleys);
+                others = Math.Max(others, shots.Count - volleys);
+            }
         });
-        Console.WriteLine("  wave 21: at most {0} enemy bullets on screen (budget {1}; it used to reach 800+)", max, budget);
-        // Only volleys check the budget: a Shade's blink ring and a Mortar bomb's burst
-        // fire regardless, so the screen can run a little over it (183-214 at wave 21 over random seeds).
-        Check(budget > 100 && max <= budget * 1.5f, "enemy bullets stay near the bullet budget");
+        Console.WriteLine("  wave 21: at most {0} enemy bullets on screen from volleys (budget {1}; it used to reach 800+), and {2} from bursts and trails", max, budget, others);
+        // (A volley is let through while the screen is under the budget, so it can run a little over it.)
+        Check(budget > 70 && max <= budget * 1.5f, "enemy bullets stay near the bullet budget");
+        // A room full of shooters: they fill the budget and stop there.
+        var crowd = s[0].Game;
+        var add = typeof(Game).GetMethod("SpawnEnemyAt", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+        for (int i = 0; i < 40; i++)
+            add.Invoke(crowd, new object[] { EnemyType.SquallGunner, new V2(200f + 130f * (i % 10), 150f + 180f * (i / 10)), 0f, 0, false });
+        s[0].Game.Bot = s[1].Game.Bot = false;
+        max = 0;
+        Run(s, dt, 12, null, () => max = Math.Max(max, crowd.Bullets.Values.Count(b => Defs.IsEnemyShot(b.Kind))));
+        Console.WriteLine("  40 gunners: at most {0} bullets (budget {1})", max, budget);
+        Check(max >= budget * 0.6f && max <= budget * 1.5f, "a room full of shooters stops at the budget");
         s[0].Leave(""); s[1].Leave("");
 
         s = StartScripted(dt, 3, 0);

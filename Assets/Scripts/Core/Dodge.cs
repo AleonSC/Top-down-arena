@@ -32,7 +32,7 @@ namespace Arena
         public const float KickMinPush = 0.5f, KickFacing = 0.35f;  // a push-out this many px, this square against the dash (dot), is a wall hit
         bool kickDash;          // your own game: the dash running now is a Dodge that can still kick off a wall
         V2 kickDir;             // the Dodge's DashDir (another dash taking over changes it)
-        float kickFreeT;        // your own game: seconds left to use the free dodge a wall kick gave back
+        float kickFreeT;        // your own game: seconds left to use the free dodge a wall kick or a perfect dodge (PerfectDodge.cs) gave back
         public int WallKicks;   // your own game: wall kicks made, counted up
         public V2 WallKickAt;   // your own game: where the last one hit
         readonly System.Collections.Generic.Dictionary<int, bool> hostKickUsed = new System.Collections.Generic.Dictionary<int, bool>();  // host: each client's last dodge was a free one
@@ -109,7 +109,7 @@ namespace Arena
             dashSpeed = DodgeDistFor(me) / DodgeTime;  // (Escape Velocity: BossPerks2.cs)
             DashT = DodgeTime;
             dodgeCd = Defs.KitDodgeCd(me.Kit);
-            bool free = kickFreeT > 0f;  // the dodge a wall kick gave back: it can't kick again
+            bool free = kickFreeT > 0f;  // the dodge a wall kick or a perfect dodge gave back: it can't kick again, or be a perfect one
             kickFreeT = 0f;
             kickDash = !free;
             kickDir = dir;
@@ -120,6 +120,7 @@ namespace Arena
             me.InvulnT = Math.Max(me.InvulnT, DodgeInvuln);
             if (IsHost)
             {
+                OpenDodgeWindow(me, me.Pos, free);  // PerfectDodge.cs
                 me.GhostT = me.Stats.GhostTime;  // Ghost Step (the host resolves damage; a client's comes in OnDodge)
                 LandslideDodge(me, me.Pos);  // Landslide (BossPerks2.cs)
                 DrillDodged(me.Id);  // the Dodge drill (DrillGame.cs)
@@ -163,7 +164,7 @@ namespace Arena
         public void OnDodge(int peer, BinaryReader r)
         {
             V2 from = r.ReadV2();  // where it started
-            bool free = r.ReadBoolean();  // the free dodge from a wall kick
+            bool free = r.ReadBoolean();  // the free dodge from a wall kick or a perfect dodge
             Player p;
             if (!Players.TryGetValue(peer, out p) || p.Downed)
                 return;
@@ -186,8 +187,10 @@ namespace Arena
             DrillDodged(p.Id);  // the Dodge drill (DrillGame.cs)
             if (p.Stats.Dodge == DodgeKind.PhaseShift)
                 return;  // no dash: Landslide and the dodge legendaries don't fire (the same as the host's own Phase Shift)
+            V2 start = from.FartherThan(p.Pos, DodgeDist * 3f) ? p.Pos : from;
+            OpenDodgeWindow(p, start, free || early);  // PerfectDodge.cs
             LandslideDodge(p, from);  // Landslide (BossPerks2.cs)
-            LateLootDodge(p, from.FartherThan(p.Pos, DodgeDist * 3f) ? p.Pos : from);  // (a start far from where the host has them: theirs is stale)
+            LateLootDodge(p, start);  // (a start far from where the host has them: theirs is stale)
         }
     }
 }
