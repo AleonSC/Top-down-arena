@@ -303,10 +303,10 @@ def halo(x, r, m, alpha, n=30):
 
 
 def build(out, parts, near=None, **kw):
-    """`parts()` gives the groups at Q.k: {name: Part, or (Part, what else shades it as it stands)}; written as they stand."""
+    """`parts()` gives the groups at Q.k: {name: Part, or (Part, what else shades it as it stands or None, its weight at x, y, z)}; written as they stand."""
     m = Model()
     for li, k in enumerate(Model.LODS):
         Q.k = k
-        for name, p in parts().items(): m.put(li, name, *((p[0], None, p[1]) if isinstance(p, tuple) else (p,)))
+        for name, p in parts().items(): m.put(li, name, *((p[0], p[2] if len(p) > 2 else None, p[1]) if isinstance(p, tuple) else (p,)))
     names = list(m.groups); m.save(out, near=near or (lambda n: [o for o in names if o != n and 'glow' not in o and 'glow' not in n]), **kw)
     return m

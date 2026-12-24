@@ -311,8 +311,6 @@ namespace Arena
         /// white mask and a long rapier.
         void MsMaestro(Enemy e, Rgba col, float t)
         {
-            if (BmStand("Duelist"))  // (BossBlender.cs)
-                return;
             var m = MaestroPoseOf(e, t);
             var d = e.Duel;
             if (e.Type == EnemyType.Decoy && decoySeen.TryGetValue(e.Id, out var seen) && t - seen.At < DecoyEntry)
@@ -325,6 +323,8 @@ namespace Arena
                 }
                 mAlpha *= 0.4f + 0.6f * solid;
             }
+            if (BmDuelist(e, m, t))  // (DuelistBlender.cs)
+                return;
             bool stagger = d != null && d.StaggerT > 0f, warn = d != null && d.Dash != DuelDash.None && d.DashWarn > 0f, dash = d != null && d.Dash != DuelDash.None && d.DashWarn <= 0f;
             Rgba coat = DuelDark.Mix(Rgba.White, 0.05f), deep = DuelDark.Mix(MsBoot, 0.4f), rim = m.Worn ? DuelCrimson : DuelSteel, skin = new Rgba(0.2f, 0.16f, 0.24f);
             float b = MsLegs(e, 20f, 5f, 2.8f, deep, deep, MsBoot, 11f), lean = 0.8f * m.Bow + (stagger ? 0.35f : dash ? 0.5f : warn ? -0.22f : 0.05f);
@@ -473,7 +473,13 @@ namespace Arena
             MsGlow(tip.x, tip.y, tip.z, tw, tw, tw, Rgba.White);
             if (warn || dash)
                 MsGlow(tip.x, tip.y, tip.z, 3f, 3f, 3f, rim.WithAlpha(0.5f));
-            for (int k = 0; k < 3 && m.Ghosts > 0f; k++)                                          // the Masquerade's silhouettes round him
+            MsDuelGhosts(m, t);
+        }
+
+        /// The Masquerade's silhouettes round him.
+        void MsDuelGhosts(MaestroPose m, float t)
+        {
+            for (int k = 0; k < 3 && m.Ghosts > 0f; k++)
                 MsShape(MsRound(MathX.Pi + (k - 1) * 1.9f, 50f + 14f * m.Ghosts, 0f), m.Ghosts * (0.3f + 0.25f * Mathf.Sin(t * 22f + k * 2.1f)));
         }
 
