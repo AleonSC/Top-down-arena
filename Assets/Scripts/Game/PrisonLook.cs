@@ -19,6 +19,11 @@ namespace Arena
             float ext = j < 0f ? 0f : 1f - Mathf.Max(0f, j - 0.6f) * 1.5f;
             V2 body = pos - f * r * 0.1f;
             bool fig = PvFigureModel(e, pos, e.Facing, r, col);  // (a camera view: the figure, Views/Models/OfficerModels.cs)
+            if (!fig && ThugLook > 0)
+            {
+                DrawThugLook(e, pos, r, col, t);  // a mockup being compared (ThugLooks.cs)
+                return;
+            }
             if (!fig)
             {
                 Oval(body, r * 0.75f + 1.6f, r * 1.15f + 1.6f, e.Facing, RioterInk);
