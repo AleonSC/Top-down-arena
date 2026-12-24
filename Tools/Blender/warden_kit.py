@@ -107,8 +107,8 @@ class Part:
 # --- Shapes ---------------------------------------------------------------------------------------------------------------
 
 class Q:
-    """How fine the shapes are now: 1 close up, less for the smaller copies."""
-    k = 1.0
+    """How fine the shapes are now: 1 close up, less for the smaller copies. `sharp`: a stone's edges turned less than this (rad) aren't worn (shapes.rock, block)."""
+    k = 1.0; sharp = 0.0
 def sides(n, least=5): return max(least, int(round(n * Q.k)))
 
 

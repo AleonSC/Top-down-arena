@@ -27,6 +27,9 @@ the Hive Drones and Bomber Escort that fly for you; the Queen herself is with th
 **The Singularity's faction, the Infall, is modelled and posed (Dec 24, the owner's ask)**: all eight enemies, the Graviton's Small Well and the
 Collapsar's Implosion, on by default; F1, World, "Blender Infall (3D view)" switches back to the figures built in code.
 
+**The Colossus's faction, the Quarry, is modelled and posed (Dec 24, the owner's ask)**: all eight enemies, the Rock Hurler's boulder in the air and the
+pile it leaves, and the slab a Slab Bearer drops, on by default; F1, World, "Blender Quarry (3D view)" switches back to the ones built in code.
+
 The Thug came the same day from another session by another road (Docs/Models3D.md, "Made in Blender"): a .blend with a skeleton and clips.
 The Warden is a script whose parts his pose code places, so his hands keep the exact reach of his attacks. One road for both is an open question.
 
@@ -87,6 +90,20 @@ real hands and faces, and soft shadows baked into the folds, which code solids c
 | Collapsar | a banded star in slabs of cracked crust, loops of fire, two streams falling back | shrinks and burns dark as it's hurt, the crust coming away |
 | Lens | a steel-blue pilgrim with a loupe, a clawed ring of glass carried by a bar | a glint slides over the glass; its body shows through |
 | White Dwarf | a cut diamond with six long points in a fine ring | swells white before its pulse, its points growing |
+
+9. `quarry.py` builds the Colossus's faction (`build.sh quarry [Rubble ...]`: 20 s for all) in the boss's sandstone, magma and gold runes, the crew in canvas, leather and
+   hi-vis orange; `QuarryBlender.cs` poses it. A boulder is split into plates with magma in the seams (`cracked`). Stone is flat-shaded, and `Q.sharp` keeps bevels to its sharp edges.
+
+| Enemy | Made as | What it shows |
+|---|---|---|
+| Rubble | a boulder in split plates (three kinds), gold eyes under stone brows | rolls as it goes, its eyes staying on you |
+| Quarryman | a broad bearded digger, hard hat with its lamp lit, hi-vis vest, tool belt | the pickaxe on its shoulder comes down across its front when you're close |
+| Slab Bearer | the biggest digger, leather pauldrons, a carved slab in iron corners | braces and shoves; the slab cracks in three stages, then lies as cover |
+| Driller | brass goggles, a compressor on its back, a hose to a striped drill | leans in as it winds up; the drill shakes, its bit turning white-hot |
+| Stomper | a golem of cut blocks, slab shoulders with gold runes, spires on its back | the foot rises with its leg bent, its sole lit, and comes down with its ring |
+| Rock Hurler | a hunched golem, one great arm ending in a cup, spare rocks on its back | the arm winds back and hurls; the boulder tumbles, bursts into a pile; it reaches back for the next |
+| Geomancer | a robe and a mantle of slate, a gold-hemmed hood, a crystal staff | the staff goes up and shards rise round it as it charges |
+| Cinder Priest | a robe of charred stone with fire between, coals round its hood | holds its molten core out, the crust coming off it as it swells |
 
 ## Rules for a model
 
@@ -154,6 +171,13 @@ Twenty-four of the Infall walking (ten Debris, three Void Acolytes, one White Dw
 | 1.3 | 11.5 ms | 13.1 ms |
 | 3 | 15.3 ms | 17.1 ms |
 
+Twenty-four of the Quarry walking (six Rubble, six Quarrymen, two of each other), the whole scene (6.3 ms without them):
+
+| Zoom | Built in code | Blender |
+|---|---|---|
+| 1.3 | 14.9 ms | 16.7 ms |
+| 3 | 19.0 ms | 23.0 ms |
+
 ## Previews
 
 `VIEW=3d NINJA=0 MODELCLEAN=1 MODELSHEET=enemies:Warden MODELTURN=0.5 ZOOM=4 CAMAT=600,300 Tools/Preview/shot.sh x hud 1 -50 1`; add
@@ -162,3 +186,5 @@ Twenty-four of the Infall walking (ten Debris, three Void Acolytes, one White Dw
 the room; `~guard`: shielding her), `minions:HiveDrone,HiveDrone~dazed,HiveBomber`, and her eggs in the air with `FLANKERS=1 QUEENHOLD=lay,0.35`.
 The cult: `enemies:Wisp,Acolyte~p1~s0.4,ScytheWraith~p2,Mourner~p1,Lamplighter~wind0.9,Gravedigger~h0.2`, `CULTOLD=1` for the ones built in code.
 The Infall: `MODELSHEET=enemies:VoidAcolyte~wind,Pulsar~p2,Collapsar~h0.4,WhiteDwarf~p1`, `INFALLOLD=1` for the ones built in code.
+The Quarry: `MODELSHEET=enemies:Stomper~stomp0.6,RockHurler~lob0.8,SlabBearer~p1,Driller~p1,CinderPriest~wind`, `QUARRYOLD=1` for the ones built in code; `QUARRY2=1 QUARRY=0.2` for the boulder,
+the pile and the slab.
