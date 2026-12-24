@@ -635,6 +635,11 @@ namespace Arena
             var col = MeleeColor(seen.Weapon, fx.Color);
             if (seen.Weapon == WeaponId.Warhammer)
             {
+                if (hammerMock >= 0)  // Tools/Preview only (HammerSlamMock.cs)
+                {
+                    HmSlam(fx, seen, o, aim, reach, w, fx.Color.A, T, seed, light, fx.Pos2);
+                    return true;
+                }
                 DrawHammerSlamE(seen, o, aim, reach, w, fx.Color.A, T, seed, light, fx.Pos2);
                 return true;
             }
@@ -866,6 +871,11 @@ namespace Arena
                 Circle(h2, 4f, leather, 14);
             }
             float sc = 1f + 0.55f * h;
+            if (hammerMock >= 0)  // Tools/Preview only (HammerSlamMock.cs)
+            {
+                HmHead(head, dir, side, sc, twist, alpha, arm);
+                return;
+            }
             V2 hx = dir * 9f * sc, hy = side * 16f * sc * twist;
             SetColor(new Rgba(0.42f, 0.4f, 0.37f, alpha));  // dull stone-grey iron, nothing glowing (Quake)
             Quad(head - hx - hy, head + hx - hy, head + hx + hy, head - hx + hy);
@@ -937,6 +947,11 @@ namespace Arena
                     continue;
                 float aim = to.Angle, power = Mathf.Clamp01((fx.Color.A - 0.2f) / 0.8f), pw = 0.45f + 0.55f * power;
                 V2 c = fx.Pos2;  // where it hit, not where the player now stands
+                if (hammerMock >= 0)  // Tools/Preview only (HammerSlamMock.cs)
+                {
+                    HmFloor(fx, c, fx.Radius, power, after, MeleeSeed(fx), aim, seen.Owner);
+                    continue;
+                }
                 HammerCrater(c, fx.Radius, pw, after, MeleeSeed(fx));
                 HammerDustPuffs(fx.Radius, c, pw, after, MeleeSeed(fx));
                 DrawHammerChips(pw, c, after, MeleeSeed(fx));

@@ -182,7 +182,7 @@ namespace Arena
         void ChargeHitCheck(Enemy e)
         {
             var me = game.Me;
-            if (me == null || fxReduced || fxShake == 0)
+            if (me == null || fxReduced || fxShake == 0 || hammerMock >= 0)  // (hammerMock: Tools/Preview only, HammerSlamMock.cs)
                 return;
             WeaponId w; V2 from; float aim;
             if (game.ChargeReleases != camSeen && camSeen >= 0)

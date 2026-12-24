@@ -402,7 +402,7 @@ namespace Arena
         /// Hold the picture for a moment (at most every 0.4 s, so fast weapons don't stutter).
         void Hold(float seconds, float gap = 0.4f)
         {
-            if (fxReduced || holdGap > 0f)
+            if (fxReduced || holdGap > 0f || HmSwinging)  // (HmSwinging: Tools/Preview only, HammerSlamMock.cs)
                 return;
             holdT = Mathf.Max(holdT, seconds);
             holdGap = gap;
@@ -451,6 +451,7 @@ namespace Arena
             }
             float realDt = game.Paused ? 0f : Mathf.Min(0.05f, Time.unscaledDeltaTime), dt = realDt * EndSpeed;  // (slow motion as a run ends)
             holdGap = Mathf.Max(0f, holdGap - dt);
+            HmLand();  // Tools/Preview only (HammerSlamMock.cs)
             if (holdT > 0f)
             {
                 holdT -= dt;
@@ -591,8 +592,13 @@ namespace Arena
             if (fx.Kind == FxKind.Jab && me != null && fx.Color.R == Game.HammerBoomColor.R && fx.Color.G == Game.HammerBoomColor.G && fx.Color.B == Game.HammerBoomColor.B && me.Pos.DistanceTo(fx.Pos) < 44f)
             {
                 float hp = Mathf.Clamp01((fx.Color.A - 0.2f) / 0.8f);  // your own hammer slam: a hit-stop and a kick, harder the more it was charged
-                Hold(0.04f + 0.03f * hp);
-                Shake(0.1f + 0.26f * hp);  // Quake: the ground takes it, so it kicks harder
+                if (hammerMock >= 0)
+                    hmSwing = fx;  // Tools/Preview only (HammerSlamMock.cs): both wait for the hammer to land
+                else
+                {
+                    Hold(0.04f + 0.03f * hp);
+                    Shake(0.1f + 0.26f * hp);  // Quake: the ground takes it, so it kicks harder
+                }
             }
             if (fx.Kind == FxKind.HammerSlam && me != null && me.Pos.DistanceTo(fx.Pos2) < 40f)
             {
