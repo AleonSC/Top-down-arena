@@ -176,6 +176,7 @@ namespace Arena
         LootStreak,  // the last six bosses' legendaries (LateLoot.cs): a bright cut from Pos to Pos2, Radius its width, in Color (LateLootLook.cs)
         MagDump,  // the Burst SMG's Mag Dump running (Radius = the gunner's id; Pos2 = the muzzle's way; SoldierElementAlts.cs, Game/SmgDumpLook.cs)
         MartyrCast,
+        MeleeHit,  // MeleeHit: a swing of a melee weapon with no hit cue of its own hit something; draws nothing (Pos = the attacker, Pos2 = (their id, its weight 0-100 or -1 a whirl's), Radius = enemies hit; Core/MeleeHit.cs, Game/Juice.cs)
         Meteor,
         MountTracer,  // a Soldier Calling's shoulder mount firing (Pos = the mount, Pos2 = where; SoldierCallings.cs, Game/SoldierCallingsLook.cs)
         NeedleBurst,  // NeedleBurst: Acupuncture Needles coming out of a body at once (Pos = it, Pos2 = (0 Meridian Open on a player / 1 Pressure Point on an enemy, its id), Radius = its size, Color = jade or blood; Core/AcupunctureNeedles.cs, Game/AcupunctureLook.cs)

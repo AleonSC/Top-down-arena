@@ -377,8 +377,9 @@ namespace Arena
             BfString(hand + side * 3f, st.R - new V2(0f, (st.SR - 1f) * BfRise), t, 1);
             Circle(hand, 4f + 1.2f * Mathf.Sin(t * 8f), BsBright.WithAlpha(0.45f), 10);
             V2 face = held != null ? BsBody(held) : move != null ? BsBody(moveOn) : mark != null ? BsBody(mark) : hand + aim * 200f;
-            BfDrawFist(st.L, st.SL, st.TrailL, face);
-            BfDrawFist(st.R, st.SR, st.TrailR, face);
+            var rim = BloodRim(p.Id);
+            BfDrawFist(st.L, st.SL, st.TrailL, face, rim);
+            BfDrawFist(st.R, st.SR, st.TrailR, face, rim);
         }
 
         /// A string from the hand to a fist: it sags when slack and pulls taut at range, with beads of blood running out along it.
@@ -413,7 +414,7 @@ namespace Arena
         }
 
         /// A fist at `at` (on the ground: it's drawn BfRise px higher per unit of scale above 1), knuckles toward `face`, its streak behind it.
-        void BfDrawFist(V2 at, float s, V2[] trail, V2 face)
+        void BfDrawFist(V2 at, float s, V2[] trail, V2 face, Rgba rim)
         {
             float lift = (s - 1f) * BfRise, sz = 0.8f + 0.2f * s;
             V2 up = new V2(0f, lift);
@@ -426,21 +427,22 @@ namespace Arena
                 for (int i = 1; i < trail.Length; i++)
                 {
                     V2 pt = trail[i] - up;
-                    Line(prev, pt, 13f * sz * (1f - i * 0.2f), BsRedC.WithAlpha(Mathf.Min(0.35f, speed / 120f) * (1f - i * 0.25f)));
+                    Line(prev, pt, 13f * sz * (1f - i * 0.2f), rim.WithAlpha(Mathf.Min(0.35f, speed / 120f) * (1f - i * 0.25f)));
                     prev = pt;
                 }
             }
             V2 dir = (face - body).Normalized();
             if (dir.IsZero)
                 dir = new V2(1f, 0f);
-            Circle(body, 15f * sz, BsRedC.WithAlpha(0.16f), 14);
-            BsFist(body + dir * (6f * sz), dir, 1.05f * sz, 1f);
+            Circle(body, 15f * sz, rim.WithAlpha(0.16f), 14);
+            BsFist(body + dir * (6f * sz), dir, 1.05f * sz, 1f, rim);
         }
 
-        /// The phantom fist: knuckles along +dir at `at`, scale `s`.
-        void BsFist(V2 at, V2 dir, float s, float a)
+        /// The phantom fist: knuckles along +dir at `at`, scale `s`, edged in its owner's `rim` (HemomancerLook.cs BloodRim).
+        void BsFist(V2 at, V2 dir, float s, float a, Rgba rim)
         {
             V2 n = dir.Orthogonal();
+            Quad(at - dir * (18f * s) - n * (8.6f * s), at + dir * (4f * s) - n * (11.3f * s), at + dir * (4f * s) + n * (11.3f * s), at - dir * (18f * s) + n * (8.6f * s), rim.WithAlpha(0.9f * a));
             float ang = Mathf.Atan2(dir.Y, dir.X);
             Quad(at - dir * (16f * s) - n * (7f * s), at + dir * (3f * s) - n * (9.5f * s), at + dir * (3f * s) + n * (9.5f * s), at - dir * (16f * s) + n * (7f * s), BsDark.WithAlpha(0.95f * a));
             Quad(at - dir * (14f * s) - n * (6f * s), at + dir * (2f * s) - n * (8.5f * s), at + dir * (2f * s) + n * (8.5f * s), at - dir * (14f * s) + n * (6f * s), BsRedC.WithAlpha(0.95f * a));

@@ -38,6 +38,7 @@ static partial class Program
                 foreach (var e in keep) { if (pins.ContainsKey(e)) e.Pos = pins[e]; e.FireT = 99f; }
                 me.Pos = from;
                 ally.Pos = client.Game.Me.Pos = allyAt;
+                g.Orbs.Clear();  // (a killed dummy may drop a health orb, which would heal the ally on top of the light)
                 host.Poll(); g.FixedStep(dt, input);
                 foreach (var c in g.Sounds) heard.Add(c.Sfx);
                 g.Update(dt);

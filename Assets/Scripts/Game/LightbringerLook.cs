@@ -19,8 +19,8 @@ namespace Arena
         static readonly Rgba LbSteelHi = new Rgba(0.95f, 0.96f, 0.98f), LbSteelLo = new Rgba(0.7f, 0.74f, 0.82f), LbGold = new Rgba(0.88f, 0.71f, 0.28f),
             LbGoldDark = new Rgba(0.29f, 0.2f, 0.04f), LbGrip = new Rgba(0.95f, 0.93f, 0.87f), LbLight = new Rgba(1f, 0.84f, 0.47f), LbHot = new Rgba(1f, 0.97f, 0.87f),
             LbHeal = new Rgba(0.47f, 0.93f, 0.59f), LbArmDark = new Rgba(0.16f, 0.14f, 0.06f);
-        const int LbTrailN = 10;
-        const float LbTrailDt = 0.012f;
+        const int LbTrailN = 40;
+        const float LbTrailDt = 0.003f;
 
         /// The step or lance effect of this player whose pose is playing now (the newest), or null. (Noon's ring and the lance's
         /// light outlast the pose; once it has settled back to the guard the sword is drawn held at the ready again.)
