@@ -4,7 +4,7 @@
 Running it again overwrites Thug.blend: once that has been edited by hand, only export.py is needed."""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from kit import *
+from figure import *
 
 # --- the materials; the game gives them their colours of the moment (Game/Views/Models/ThugModel.cs) ---
 MATS = dict(Skin=(0.62, 0.36, 0.24), Lip=(0.4, 0.17, 0.13), Top=(0.42, 0.41, 0.5), Suit=(0.85, 0.3, 0.05), Boot=(0.3, 0.16, 0.08), Sole=(0.06, 0.055, 0.06),
@@ -19,9 +19,6 @@ UP, FORE = 14.0, 14.0                                                          #
 def arm(s, x=0.0, n=0.0, k=1):
     """A place on its left (k 1) or right arm at rest: s along it, x ahead, n out from the back of the hand."""
     p = SH + AD * s + AN * n + V(x, 0, 0); return V(p[0], p[1] * k, p[2])
-
-
-def ball(p, r): return (*p, r)
 
 
 def body_parts():
@@ -237,10 +234,6 @@ def leg_rule(p):
     return {'pelvis': 1 - a, 'thigh' + t: a * (1 - b), 'shin' + t: a * b}
 
 
-def smooth(a, b, x):  # (kit's, either way round)
-    x = min(1.0, max(0.0, (x - a) / (b - a))); return x * x * (3 - 2 * x)
-
-
 def bones_of(piece):
     t = piece[-1]
     if piece in ('Body', 'Veins'): return body_rule
@@ -257,39 +250,11 @@ def bones_of(piece):
 
 
 # --- the poses, in the body frame; two-bone arms and legs reach for where the fists and feet go ---
-def turn(pitch=0.0, yaw=0.0, roll=0.0):
-    """Nose down +, toward its left +, leaning to its left +: as a matrix of the body frame."""
-    cp, sp, cy, sy, cr, sr = math.cos(pitch), math.sin(pitch), math.cos(yaw), math.sin(yaw), math.cos(roll), math.sin(roll)
-    return np.array([[cy, -sy, 0], [sy, cy, 0], [0, 0, 1]]) @ np.array([[cp, 0, sp], [0, 1, 0], [-sp, 0, cp]]) @ np.array([[1, 0, 0], [0, cr, sr], [0, -sr, cr]])
-
-
-def frame(d, hint):
-    d = unit(d); h = unit(np.asarray(hint, float) - d * np.dot(hint, d)); return np.stack([d, h, np.cross(d, h)], 1)
-
-
 BONES = skeleton()
 
 
-class Pose:
-    """Each bone's turn from its rest and where its head is."""
-    def __init__(self): self.rot = {}; self.at = {}; self.slide = {}
-    def set(self, b, rot, slide=(0, 0, 0)):
-        par, head, _ = BONES[b]; self.rot[b] = rot; self.slide[b] = np.asarray(slide, float)
-        self.at[b] = (head if par is None else self.at[par] + self.rot[par] @ (head - BONES[par][1])) + self.slide[b]
-    def spot(self, b, p): return self.at[b] + self.rot[b] @ (p - BONES[b][1])
-
-
-def limb(P, up, lo, to, hint, rest_hint):
-    """Bends the two bones up, lo so that lo's tail is at `to`, the joint pushed toward hint."""
-    P.set(up, np.eye(3)); a = P.at[up]; l1 = np.linalg.norm(BONES[up][2] - BONES[up][1]); l2 = np.linalg.norm(BONES[lo][2] - BONES[lo][1])
-    d = np.asarray(to, float) - a; n = min(np.linalg.norm(d), (l1 + l2) * 0.998); d = unit(d); hint = unit(np.asarray(hint, float) - d * np.dot(hint, d))
-    c = (l1 * l1 + n * n - l2 * l2) / (2 * l1 * n); j = a + d * l1 * c + hint * l1 * math.sqrt(max(0, 1 - c * c)); e = a + d * n
-    for b, u in ((up, j - a), (lo, e - j)): P.set(b, frame(u, hint) @ frame(BONES[b][2] - BONES[b][1], rest_hint).T)
-    return unit(e - j)
-
-
 def pose(root=(0, 0, 0), hips=(0, 0, 0), lean=0.5, yaw=0.0, roll=0.0, head=(0.12, 0), fists=None, elbows=None, backs=None, feet=None, plate=1.0, chain=(0, 0)):
-    P = Pose(); P.set('pelvis', turn(*hips), root); P.set('spine', turn(lerp(hips[0], lean, 0.55), lerp(hips[1], yaw, 0.5), roll * 0.5)); P.set('chest', turn(lean, yaw, roll)); P.set('head', turn(head[0], head[1]))
+    P = Pose(BONES); P.set('pelvis', turn(*hips), root); P.set('spine', turn(lerp(hips[0], lean, 0.55), lerp(hips[1], yaw, 0.5), roll * 0.5)); P.set('chest', turn(lean, yaw, roll)); P.set('head', turn(head[0], head[1]))
     for k, t in ((1, 'L'), (-1, 'R')):
         i = 0 if k > 0 else 1; f = np.asarray(fists[i], float); h = np.asarray(elbows[i], float); d = unit(f - P.spot('chest', arm(0, k=k)))
         for _ in range(3): d = limb(P, 'uarm' + t, 'farm' + t, f - d * 5, h, V(-1, 0, 0))
@@ -305,24 +270,11 @@ def pose(root=(0, 0, 0), hips=(0, 0, 0), lean=0.5, yaw=0.0, roll=0.0, head=(0.12
 HANG = dict(fists=[(10, 22, 10.5), (10, -22, 10.5)], elbows=[(-0.8, 1, 0.1), (-0.8, -1, 0.1)], backs=[(1, 0.7, 0.2), (1, -0.7, 0.2)])
 
 
-def mix(a, b, t):
-    if isinstance(a, (list, tuple)): return [mix(p, q, t) for p, q in zip(a, b)]
-    return a + (b - a) * t
-def blend(a, b, t): return {k: mix(a[k], b[k], t) for k in a}
-
-
 STAND = dict(root=(0, 0, -1.6), hips=(0.1, 0, 0), lean=0.52, yaw=0.0, roll=0.0, head=(0.1, 0), feet=[(-1, 0.6, 0, 0), (1, -0.6, 0, 0)], plate=0.0, chain=(0, 0), **HANG)
 
 
 def idle(u):
     b = math.sin(math.tau * u); p = dict(STAND); p['lean'] += 0.02 * b; p['fists'] = [(10, 22 + 0.5 * b, 10.5 + 0.6 * b), (10, -22 - 0.5 * b, 10.5 + 0.6 * b)]; p['root'] = (0, 0, -1.6 + 0.25 * b); p['chain'] = (0.05 * b, 0); return p
-
-
-def stride(u, half, lift, push):
-    """A foot at u of its step: down and back with the ground, then lifted through."""
-    u %= 1.0
-    if u < 0.5: return (half - 4 * half * u, 0, 0, push * smooth(0.3, 0.5, u) - 0.25 * smooth(0.1, 0, u))
-    v = (u - 0.5) * 2; return (-half * math.cos(math.pi * v), 0, lift * math.sin(math.pi * v), push * (1 - smooth(0, 0.55, v)) - 0.25 * smooth(0.6, 1, v))
 
 
 def walk(u):
@@ -354,45 +306,4 @@ def rush(u):
 CLIPS = [('Idle', idle, 8, True), ('Walk', walk, 16, True), ('Wind', wind, 8, False), ('Jab', jab, 7, False), ('Brace', brace, 6, False), ('Rush', rush, 10, True)]  # name, pose(0-1), frames, loops
 
 
-# --- into Blender ---
-def rig():
-    data = bpy.data.armatures.new('ThugBones'); ob = bpy.data.objects.new('ThugRig', data); bpy.context.scene.collection.objects.link(ob); bpy.context.view_layer.objects.active = ob
-    bpy.ops.object.mode_set(mode='EDIT')
-    for n, (par, h, t) in BONES.items():
-        b = data.edit_bones.new(n); b.head = B(h); b.tail = B(t); b.parent = data.edit_bones[par] if par else None
-    bpy.ops.object.mode_set(mode='OBJECT'); data.display_type = 'STICK'; ob.show_in_front = True
-    for b in ob.pose.bones: b.rotation_mode = 'QUATERNION'
-    return ob
-
-
-def key(ob, P, frame_no):
-    world = {}
-    for n in BONES:
-        b = ob.data.bones[n]; rest = b.matrix_local; r = Matrix((GB @ P.rot[n] @ GB.T).tolist()).to_4x4(); m = Matrix.Translation(B(P.at[n])) @ r @ rest.to_3x3().to_4x4(); world[n] = m
-        base = world[b.parent.name] @ (b.parent.matrix_local.inverted() @ rest) if b.parent else rest
-        pb = ob.pose.bones[n]; pb.matrix_basis = base.inverted() @ m; pb.keyframe_insert('rotation_quaternion', frame=frame_no); pb.keyframe_insert('location', frame=frame_no)
-
-
-def animate(ob):
-    """Every clip on one timeline, its first and last frames marked: Walk 21 to 37 and so on (export.py reads the markers)."""
-    f = 1
-    for name, fn, n, loops in CLIPS:
-        for i in range(n + (1 if loops else 0)): key(ob, pose(**fn(i / n if loops else i / (n - 1))), f + i)
-        last = f + n - (0 if loops else 1); sc = bpy.context.scene; sc.timeline_markers.new(name + (' loop' if loops else ''), frame=f); sc.timeline_markers.new(name + ' end', frame=last); f = last + 4
-    bpy.context.scene.frame_start = 1; bpy.context.scene.frame_end = f
-
-
-if __name__ == '__main__':
-    out = sys.argv[-1] if sys.argv[-1].endswith('.blend') else os.path.join(os.path.dirname(os.path.abspath(__file__)), 'Thug.blend')
-    bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; ob = rig()
-    for level in range(3):
-        col = bpy.data.collections.new(f'Thug LOD{level}'); sc.collection.children.link(col); pieces = build(level); count = 0
-        for name, o in pieces.items():
-            o.name = o.data.name = name if level == 0 else f'{name}.{level}'
-            for c in list(o.users_collection): c.objects.unlink(o)
-            col.objects.link(o); o.parent = ob; m = o.modifiers.new('Bones', 'ARMATURE'); m.object = ob
-            o.data.calc_loop_triangles(); count += len(o.data.loop_triangles)
-        print(f'LOD{level}: {count} triangles', {n: len(o.data.loop_triangles) for n, o in pieces.items()})
-        if level: bpy.context.view_layer.layer_collection.children[col.name].exclude = True
-    animate(ob); sc.frame_set(1); sc.render.fps = 20
-    bpy.ops.outliner.orphans_purge(do_recursive=True); bpy.ops.wm.save_as_mainfile(filepath=out, compress=True); print('saved', out)
+if __name__ == '__main__': make('Thug', BONES, build, CLIPS, pose)
