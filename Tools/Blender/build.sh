@@ -1,6 +1,7 @@
 #!/bin/bash
-# Usage: Tools/Blender/build.sh <model>   (warden, colossus, devourer, duelist, eclipse, herald, lich, queen, reapers, singularity, hive)
+# Usage: Tools/Blender/build.sh <model>   (warden, colossus, devourer, duelist, eclipse, herald, lich, queen, reapers, singularity, hive, cult)
 #        Tools/Blender/build.sh hive [Worker Soldier ...]   (the Hive faction and the Queen's HiveDrone, HiveDroneGold, HiveBomber, HiveEgg: those, or all twelve)
+#        Tools/Blender/build.sh cult [Wisp Acolyte ...]     (the Twin Reapers' cult: those, or all eight)
 # QUICK=1: the finest level only, to look at a model while you work on it.
 # Runs Tools/Blender/<model>.py in Blender (the bpy package, no window) and writes Assets/Resources/Models/<Model>.bytes: about 10 s (the
 # reapers' three figures: 40 s).
@@ -16,6 +17,7 @@ out=../../Assets/Resources/Models
 case "$1" in
   reapers) "$V/bin/python" reapers.py "$out" ;;  # (ReaperOfDusk, ReaperOfDawn, DualReaper)
   hive) "$V/bin/python" hive.py "$out" "${@:2}" ;;
+  cult) "$V/bin/python" cult.py "$out" "${@:2}" ;;
   queen) "$V/bin/python" queen.py "$out/HiveQueen.bytes" ;;
   herald) "$V/bin/python" herald.py "$out/StormHerald.bytes" ;;
   *) "$V/bin/python" "$1.py" "$out/${1^}.bytes" ;;

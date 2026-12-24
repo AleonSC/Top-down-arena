@@ -4,6 +4,7 @@ namespace Arena
 {
     /// The Twin Reapers' cult as sculpted figures in the 3D view (Docs/Models3D.md; the kit: Sculpt.cs), each in its sworn side's
     /// colour, Dusk pink or Dawn blue. The Acolyte is in SculptedEnemies.cs; the tethers and guide lines stay ReaperCultLook.cs's.
+    /// Drawn when their Blender models (CultBlender.cs, `BmCult`) are off.
     ///   Wisp  a flame with a face        Bound Wraith  a ghost in a ring of chain    Scythe Wraith  a ghost and its scythe
     ///   Lamplighter  a lantern on a crook  Mourner  a veiled lady, two veils round her  Gravedigger  a hulk with a shovel   Shade  smoke
     public partial class ArenaApp
@@ -32,6 +33,8 @@ namespace Arena
 
         void MsWisp(Enemy e, Rgba col, float t)
         {
+            if (BmCult(e, t))
+                return;
             float z = 24f + Mathf.Sin(t * 4f + e.Id) * 2f;
             MsFlame(V3(0f, 0f, z), 16f, 40f, col, CultBone, t, e.Id);
             for (int k = 1; k <= 3; k++)                                       // embers behind it
@@ -72,6 +75,8 @@ namespace Arena
         /// The Bound Wraith: a ghost reaching for you, a ring of chain turning round it; channelling, both hands raised to its partner.
         void MsBoundWraith(Enemy e, Rgba col, float t)
         {
+            if (BmCult(e, t))
+                return;
             bool channel = e.Phase == Game.BoundChanneling;
             Rgba robe = col.Mix(MsBoot, 0.42f), deep = col.Mix(MsBoot, 0.72f);
             float b = MsShroud(e, robe, deep, t), reach = Mathf.Sin(t * 3f + e.Id) * 2f;
@@ -94,6 +99,8 @@ namespace Arena
         /// The Scythe Wraith: a taller ghost, its scythe across its front; drawn back over its shoulder as it marks you, swept as it reaps.
         void MsScytheWraith(Enemy e, Rgba col, float t)
         {
+            if (BmCult(e, t))
+                return;
             Rgba robe = col.Mix(MsBoot, 0.48f), deep = col.Mix(MsBoot, 0.76f);
             float b = MsShroud(e, robe, deep, t, 1.08f);
             bool mark = e.Phase == 1, reap = e.Phase == 2;
@@ -122,6 +129,8 @@ namespace Arena
         /// The Lamplighter: a robed cultist, a gold lantern hung before it from a crook; it flares as it winds up.
         void MsLamplighter(Enemy e, Rgba col, float t)
         {
+            if (BmCult(e, t))
+                return;
             float glow = e.Winding ? 1f : 0.3f + 0.08f * Mathf.Sin(t * 5f + e.Id);
             Rgba robe = col.Mix(MsBoot, 0.38f), deep = col.Mix(MsBoot, 0.7f), iron = CultGold.Mix(MsBoot, 0.55f);
             float b = MsRobe(e, robe, deep, CultGold.Mix(col, 0.35f), t);
@@ -156,6 +165,8 @@ namespace Arena
         /// The Mourner: a tall lady under a long veil, her face pale with tears; a Dusk and a Dawn veil turn round her, wider as she weeps.
         void MsMourner(Enemy e, Rgba col, float t)
         {
+            if (BmCult(e, t))
+                return;
             bool weep = e.Phase == 1;
             float spread = weep ? 1f : 0.4f;
             Rgba robe = col.Mix(MsBoot, 0.5f), deep = col.Mix(MsBoot, 0.74f), veil = col.Mix(Rgba.White, 0.35f);
@@ -197,6 +208,8 @@ namespace Arena
         /// The Gravedigger: a stooped hulk in a long coat and a wide hat, a shovel over its shoulder, a lantern at its belt.
         void MsGravedigger(Enemy e, Rgba col, float t)
         {
+            if (BmCult(e, t))
+                return;
             Rgba coat = col.Mix(MsBoot, 0.58f), dark = col.Mix(MsBoot, 0.8f), skin = CultBone.Mix(CultEarth, 0.5f);
             float b = MsLegs(e, 16f, 6.5f, 4.2f, dark, dark, MsLeather, 8f);
             msGloss = 0.1f;
@@ -246,6 +259,8 @@ namespace Arena
         /// The Shade: a hooded thing of smoke, long claws, puffs of it rising off its back.
         void MsShade(Enemy e, Rgba col, float t)
         {
+            if (BmCult(e, t))
+                return;
             Rgba robe = col.Mix(MsBoot, 0.68f), deep = col.Mix(MsBoot, 0.86f);
             float b = MsShroud(e, robe, deep, t), w = Mathf.Sin(t * 2.2f + e.Id) * 2f;
             Vector3 r = V3(15f + w, 14f, 22f + b), l = V3(15f - w, -14f, 22f + b);

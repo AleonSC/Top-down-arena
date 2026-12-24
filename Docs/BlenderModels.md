@@ -21,6 +21,9 @@ the figure built in code. Waiting for the owner's pick. Top-down is unchanged.
 switches back to the insects built in code. Her own Drones, Bombers and Eggs are too (the same day, the same switch: `QueenKinBlender.cs`), and
 the Hive Drones and Bomber Escort that fly for you; the Queen herself is with the bosses above (`QueenBlender.cs`).
 
+**The Twin Reapers' faction, the Dusk and Dawn cult, is modelled and posed too (Dec 24, the owner's ask)**: all eight, on by default; F1, World, "Blender cult
+(3D view)" switches back to the figures built in code (`CultBlender.cs`).
+
 The Thug came the same day from another session by another road (Docs/Models3D.md, "Made in Blender"): a .blend with a skeleton and clips.
 The Warden is a script whose parts his pose code places, so his hands keep the exact reach of his attacks. One road for both is an open question.
 
@@ -53,6 +56,20 @@ real hands and faces, and soft shadows baked into the folds, which code solids c
 | Hive Drone (hers) | the Queen's guard in royal-jelly green: a coronet, a stiff gilt collar, eyes that meet over its brow, a lamp in its tail | the lamp pulses while the swarm shields her, its shot gathers at its lips; yours is gold, and goes dark and reels when it's knocked silly |
 | Hive Bomber | a flying bomb with its pilot: a red flight cap, goggles, a scarf, an iron bomb in hazard stripes with fins and a lit fuse | it banks as it swoops round, goes red hot in its dive, its fuse beating faster |
 | Hive Egg | a clear waxen shell in gold bands, crowned, on a cup of honey cells, its grub curled up inside | it tumbles in from her and settles, cracks as you shoot it and as its time runs out, then shakes till its crown works loose |
+
+7. `cult.py` builds the cult's eight (`build.sh cult [Wisp ...]`: 5 s) in Dusk's rose, with both signs, a crescent and a sun; `BmModel.Dawn` dyes a copy blue
+   for those sworn to Dawn: every colour with more red than blue and more blue than green turns, so nothing else on them may be such a colour.
+
+| Cultist | Dressed as | What it shows |
+|---|---|---|
+| Wisp | a flame three colours deep round a weeping child's mask | licks back from where it goes, shedding embers |
+| Acolyte | a robe, a torn mantle, a rope belt, a sickle | walks with the sickle upright; raised, the blade flies out on a haft of light to its cone's rim, cuts and comes home |
+| Bound Wraith | iron collar and cuffs, a padlock with its sign, a ring of chain | reaches for you; channelling, hands to the sky, the chain whirling |
+| Scythe Wraith | ribs and a skull in its cowl, horned shoulders, a war scythe | marking you, the scythe goes back over its shoulder and shakes; reaping, it swings right round |
+| Lamplighter | gold hems, candles melted onto its shoulders, a lantern on a crook, a taper | the lantern swings as it walks, is thrust out and flares as it winds up |
+| Mourner | a porcelain face with lit tears, a lace veil, a gilt halo of thorns, a Dusk and a Dawn ribbon | hands clasped at rest; weeping, face in hands, the ribbons fly out |
+| Gravedigger | a wide hat with a crow's feather, a caped coat caked with earth, a coffin chained to its back, a spade, a lantern | hunches, breathes harder and its eyes and lantern go red as its health falls |
+| Shade | a torn cowl of night, long claws, smoke off its back | fades by going dark, never see-through; about to blink it crouches, claws up |
 
 ## Rules for a model
 
@@ -106,9 +123,17 @@ Twenty-four Hive bees walking (ten Workers, four Soldiers, one or two of each ot
 
 The Queen's own, twelve Drones, four Bombers and four Eggs at zoom 1.3: 10.4 ms built in code, 14.0 ms in Blender (6.0 ms without them).
 
+Twenty-four cultists walking (eight Wisps, four Acolytes, two of each other), the whole scene (315,000 triangles a frame against 218,000):
+
+| Zoom | Built in code | Blender |
+|---|---|---|
+| 1.3 | 11.8 ms | 15.7 ms |
+| 3 | 13.2 ms | 19.4 ms |
+
 ## Previews
 
 `VIEW=3d NINJA=0 MODELCLEAN=1 MODELSHEET=enemies:Warden MODELTURN=0.5 ZOOM=4 CAMAT=600,300 Tools/Preview/shot.sh x hud 1 -50 1`; add
 `WARDENOLD=1` for the figure built in code. The bees: `MODELSHEET=enemies:Worker,Soldier~p1,Hornet~p1~wind0.7,HoneyLobber~lob0.8` (each with its state:
 `MODELPOSE` in `ShotModels.cs`), `HIVEOLD=1` for the ones built in code. The Queen's own: `enemies:HiveDrone,HiveDrone~guard,HiveBomber~p2,HiveEgg~h0.4` (HiveDrone: a Shard with her in
 the room; `~guard`: shielding her), `minions:HiveDrone,HiveDrone~dazed,HiveBomber`, and her eggs in the air with `FLANKERS=1 QUEENHOLD=lay,0.35`.
+The cult: `enemies:Wisp,Acolyte~p1~s0.4,ScytheWraith~p2,Mourner~p1,Lamplighter~wind0.9,Gravedigger~h0.2`, `CULTOLD=1` for the ones built in code.

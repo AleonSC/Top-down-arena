@@ -207,6 +207,7 @@ namespace Arena
             public float Speed, Way;  // (Way: ground covered, in its units)
             public int Frame;
             public float[] Pose;    // a Blender figure's last pose and when (FigureEase, FigureMesh.cs)
+            public Vector3[] Places;  // the same for a cultist's (CultEase, CultBlender.cs)
             public float PoseT;
             public int Phase = -1;  // its Enemy.Phase as last drawn, and since when (FigurePhase)
             public float PhaseT;
@@ -390,6 +391,8 @@ namespace Arena
         /// The Acolyte: a cultist in a long robe, a deep hood with two lights in it, a sickle on a haft swung across its cone.
         void MsAcolyte(Enemy e, Rgba col, float t)
         {
+            if (BmCult(e, t))  // (made in Blender: CultBlender.cs)
+                return;
             Rgba robe = col.Mix(MsBoot, 0.38f), deep = col.Mix(MsBoot, 0.72f), trim = col.Mix(Rgba.White, 0.3f), bone = CultBone;
             float b = MsRobe(e, robe, deep, trim, t);
             // the sickle: its haft out along the swing, the blade's tip on the cone's rim
