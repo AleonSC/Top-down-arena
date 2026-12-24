@@ -24,18 +24,18 @@ The 3D view's models more detailed and refined, and every enemy a real figure in
 
 ## Made in Blender (`Tools/Blender`)
 
-The Thug and the Riot Captain (Dec 24, the owner's ask) are modelled, rigged and animated in Blender; the game draws their meshes with the kit's light,
-edge and kept triangles (`FigureMesh.cs`), and `ThugModel.cs` and `RiotCaptainModel.cs` pick the clip and colour the materials.
+The Thug, the Riot Captain and the Riot Shield (Dec 24, the owner's ask) are modelled, rigged and animated in Blender; the game draws their meshes with the kit's light,
+edge and kept triangles (`FigureMesh.cs`), and `ThugModel.cs`, `RiotCaptainModel.cs` and `RiotShieldModel.cs` pick the clip and colour the materials.
 
 - **To change it:** open `Tools/Blender/Thug.blend`, edit, save, then `blender -b Tools/Blender/Thug.blend -P Tools/Blender/export.py`
   (or `pip install bpy numpy pillow` and `python Tools/Blender/export.py Tools/Blender/Thug.blend`). `thug.py` built the file: running it again overwrites edits.
 - **In the file:** one armature (two bones a vertex at most); collections `... LOD0/1/2` (close up, play size, far off: about 7,750, 3,250
-  and 950 triangles for the Thug, 11,050, 5,050 and 1,800 for the Riot Captain; the last two are switched off in the view); materials by name, coloured by the game (`N00`-`N16`: the bars of the
+  and 950 triangles for the Thug, 11,050, 5,050 and 1,800 for the Riot Captain, 8,950, 3,700 and 850 for the Riot Shield; the last two are switched off in the view); materials by name, coloured by the game (`N00`-`N16`: the bars of the
   inmate number); a `Shade` colour with the soft shadows; clips on one timeline between markers (`Walk loop` ... `Walk end`).
 - **Sizes:** 1 game unit is 4 cm, so it stands about 2 m; it faces -Y.
-- **Another figure:** a .blend laid out the same way (`figure.py` has the shared posing, rig and clips; `riot_captain.py` is the fuller example: a coat, a prop in each hand, a shield on its own bone), `export.py`, and an `Ms...` method like `MsThug` in the enemy's `MsAdd` line.
+- **Another figure:** a .blend laid out the same way (`figure.py` has the shared arms, posing, rig and clips; `riot_captain.py` is the fuller example: a coat, a prop in each hand, a shield on its own bone), `export.py`, and an `Ms...` method like `MsThug` in the enemy's `MsAdd` line.
 - **Proposed: the rest of the Warden's faction.** `Tools/Blender/WardenLineup` has all sixteen of its figures as detailed models (Dec 24), one pose each, not in the game:
-  to use one it needs a light mesh, a rig and clips as above. The Thug, Riot Captain and Warden there follow the looks already in the game.
+  to use one it needs a light mesh, a rig and clips as above. The Thug, Riot Captain and Warden there follow the looks already in the game; its Riot Shield is older than the game's.
 
 ## Steps
 

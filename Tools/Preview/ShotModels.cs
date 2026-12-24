@@ -14,7 +14,7 @@ partial class Shot {
   /// (Game/Views/Models/Relief.cs). MODELPAGE=<n> the n-th page of MODELPER (default 24); MODELGAP=<units> between them;
   /// MODELTURN=<rad> their facing (default toward you); MODELAGE=<0-1> how far through its life a zone is.
   /// shots: every bullet kind halfway through its flight; cards: a chest card of each LootKind, turning.
-  /// MODELPOSE=<walk,wind,p<phase>,l<Larder stage>,t<its time left>,h<health 0-1>,s<SeenT>,v<variant>,<field of a boss's state>=<value>>, or one's own after its name (Colossus~Stage=LastStand~ChargeLeft=1): the enemies caught walking (step by their place in the sheet), winding up, ...
+  /// MODELPOSE=<walk,wind,p<phase>,l<Larder stage>,t<its time left>,h<health 0-1>,s<SeenT>,v<variant>,<field of a boss's state>=<value>> (a list's: Rings=Warn@0.2/Radius@60/Center@0*0, one more in it),r<radius>, or one's own after its name (Colossus~Stage=LastStand~ChargeLeft=1): the enemies caught walking (step by their place in the sheet), winding up, ...
   /// e.g. MODELSHEET=enemies VIEW=3d NINJA=0 ZOOM=1.6 CAMAT=640,360 shot.sh x hud -50 9 1 (the Devourer's open arena); bosses only when named
   static void ModelSheet(Player me) {
     string sculpt = Environment.GetEnvironmentVariable("SCULPT");  // SCULPT=<-1 off, 0 Facet, 1 Smooth, 2 Neon>: the enemies' figures (Views/Models/Sculpt.cs)
@@ -22,6 +22,7 @@ partial class Shot {
       typeof(ArenaApp).GetField("msOn", f2).SetValue(app, sculpt != "-1");
       typeof(ArenaApp).GetField("msFinish", f2).SetValue(app, Math.Max(0, int.Parse(sculpt)));
     }
+    if (Environment.GetEnvironmentVariable("BOSSOLD") == "1") ArenaApp.BossBlender = false;  // BOSSOLD=1: the other bosses built in code, not the Blender ones (BossBlender.cs)
     if (Environment.GetEnvironmentVariable("WARDENOLD") == "1") ArenaApp.WardenBlender = false;  // WARDENOLD=1: the Warden built in code, not the Blender one (WardenBlender.cs)
     string want = Environment.GetEnvironmentVariable("MODELSHEET");
     if (want == null) return;
@@ -79,8 +80,15 @@ partial class Shot {
               }
               object own2 = e.Boss;
               var kv = pose.Split('='); var ff = own2.GetType().GetField(kv[0]);
-              ff.SetValue(own2, ff.FieldType.IsEnum ? Enum.Parse(ff.FieldType, kv[1]) : Convert.ChangeType(kv[1], ff.FieldType, ic));
+              Func<Type, string, object> val = (ty, v) => ty.IsEnum ? Enum.Parse(ty, v) : ty == typeof(V2) ? at + new V2(float.Parse(v.Split('*')[0], ic), float.Parse(v.Split('*')[1], ic)) : Convert.ChangeType(v, ty, ic);
+              if (ff.FieldType.IsGenericType) {  // (one more in a list of its: Rings=Warn@0.2/Radius@60/Center@0*0, a place as x*y from it)
+                var item = Activator.CreateInstance(ff.FieldType.GetGenericArguments()[0]);
+                foreach (var f1 in kv[1].Split('/')) { var fv = f1.Split('@'); var fi = item.GetType().GetField(fv[0]); fi.SetValue(item, val(fi.FieldType, fv[1])); }
+                ((System.Collections.IList)ff.GetValue(own2)).Add(item);
+              }
+              else ff.SetValue(own2, val(ff.FieldType, kv[1]));
             }
+            else if (pose.StartsWith("r")) e.Radius = float.Parse(pose.Substring(1), ic);
             else if (pose.StartsWith("p")) e.Phase = byte.Parse(pose.Substring(1));
             else if (pose.StartsWith("l")) e.LarderStage = byte.Parse(pose.Substring(1));
             else if (pose.StartsWith("s")) e.SeenT = float.Parse(pose.Substring(1), ic);

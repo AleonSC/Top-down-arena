@@ -15,7 +15,7 @@ namespace Arena
         /// the Molten Core, on its knees for the Last Stand.
         void MsColossus(Enemy e, Rgba col, float t)
         {
-            if (BmStand("Colossus"))  // (BossBlender.cs)
+            if (BmColossus(e, t))  // (the one made in Blender: ColossusBlender.cs)
                 return;
             const float k = MsUnits / ColUnit;
             var c = e.Colossus;
@@ -88,12 +88,7 @@ namespace Arena
                 }
                 m3Bias = 0f;
                 if (slam > 0f || kneel && !stagger)                                  // the floor cracked round it
-                    for (int q = 0; q < 5; q++)
-                    {
-                        float a = q * 1.25f + s, f = slam > 0f ? slam : 0.8f;
-                        Vector3 o = V3(at.x, at.y, 0.8f);
-                        MsVein(o + MsRound(a, 7f, 0f), o + MsRound(a + 0.2f, 7f + 9f * f, 0f), 1f, molten ? lava : SandDark);
-                    }
+                    MsColCracks(at, s, slam > 0f ? slam : 0.8f, molten ? lava : SandDark);
                 if (st == ColStage.Awakening)                                         // the pauldron, or its socket once it's torn off
                     MsColPlate(e, c, s < 0 ? 0 : 1, sh + V3(-1f, s * 3f, 8f), 0f, -s * 0.35f, stagger, t);
                 else
@@ -145,11 +140,7 @@ namespace Arena
             m3Bias = 0f;
             MsWhole();
             if (dazed)
-                for (int q = 0; q < 3; q++)
-                {
-                    Vector3 p = head + MsRound(t * 5f + q * 2.1f, 11f, 10f);
-                    MsGlow(p.x, p.y, p.z, 1.9f, 1.9f, 1.9f, new Rgba(1f, 0.85f, 0.35f));
-                }
+                MsColDaze(head, t);
             if (holds)                                                                 // the boulder over its fist, shaking before the throw
             {
                 float held = Game.ColHoldTime - c.HoldT, grow = TEase(held / 0.35f), R = ColBoulderSize / mU * (0.5f + 0.5f * grow);
@@ -157,14 +148,51 @@ namespace Arena
                 MsRock(at, R, R, R * 0.92f, 57, BoulderLite.Mix(new Rgba(1f, 0.32f, 0.36f), held > 0.7f ? 0.25f + 0.25f * Mathf.Sin(t * 24f) : 0.1f), 11);
             }
             if (st == ColStage.Crumbling && !roaring)                                   // chips breaking off it all through Crumbling
-                for (int q = 0; q < 16; q++)
-                {
-                    float run = t * 0.75f + TH(q * 7.3f), ph = run - Mathf.Floor(run), cyc = Mathf.Floor(run), a = TH(q * 3.7f + cyc * 1.3f) * MathX.Tau;
-                    Vector3 p = MsRound(a, 16f + 24f * TEase(ph), Mathf.Max(1.4f, 12f + 28f * TH(q + cyc * 2.1f) + 14f * ph - 60f * ph * ph));
-                    float s = (1f + 1.6f * TH(q * 2.3f + cyc)) * (1f - 0.6f * ph);
-                    MsRock(p, s, s, s, q, lite, 5);
-                }
+                MsColChips(t, lite);
             msFlat = false;
+        }
+
+        /// The floor cracked round a fist on it.
+        void MsColCracks(Vector3 fist, int s, float far, Rgba col)
+        {
+            for (int q = 0; q < 5; q++)
+            {
+                float a = q * 1.25f + s;
+                Vector3 o = V3(fist.x, fist.y, 0.8f);
+                MsVein(o + MsRound(a, 7f, 0f), o + MsRound(a + 0.2f, 7f + 9f * far, 0f), 1f, col);
+            }
+        }
+
+        void MsColDaze(Vector3 head, float t)
+        {
+            for (int q = 0; q < 3; q++)
+            {
+                Vector3 p = head + MsRound(t * 5f + q * 2.1f, 11f, 10f);
+                MsGlow(p.x, p.y, p.z, 1.9f, 1.9f, 1.9f, new Rgba(1f, 0.85f, 0.35f));
+            }
+        }
+
+        void MsColChips(float t, Rgba col)
+        {
+            for (int q = 0; q < 16; q++)
+            {
+                float run = t * 0.75f + TH(q * 7.3f), ph = run - Mathf.Floor(run), cyc = Mathf.Floor(run), a = TH(q * 3.7f + cyc * 1.3f) * MathX.Tau;
+                Vector3 p = MsRound(a, 16f + 24f * TEase(ph), Mathf.Max(1.4f, 12f + 28f * TH(q + cyc * 2.1f) + 14f * ph - 60f * ph * ph));
+                float s = (1f + 1.6f * TH(q * 2.3f + cyc)) * (1f - 0.6f * ph);
+                MsRock(p, s, s, s, q, col, 5);
+            }
+        }
+
+        /// Whether its plate `i` (as ColPlateSpot) is still on it, and how loose: rattling when it staggers, more and more as it changes to Crumbling.
+        bool MsColPlateOn(Enemy e, ColossusState c, int i, bool rattle, out float loose)
+        {
+            float crumble = ColCrumbleT(c);
+            loose = rattle ? 0.5f : 0f;
+            if (crumble < 0f)
+                return true;
+            float launch = ColPlateLaunch(ColPlateFor(e.Disp, e.Facing, e.Radius / ColUnit)[i]);  // (then in the air: DrawColossusPlatesFlying)
+            loose = Mathf.Clamp01((crumble - 0.2f) / (launch - 0.2f));
+            return crumble <= launch;
         }
 
         static Vector3 MsArcYZ(float a, float r) => new Vector3(0f, Mathf.Cos(a) * r, Mathf.Sin(a) * r);
@@ -172,16 +200,10 @@ namespace Arena
         /// One of its four bolted plates (`i` as ColPlateSpot): rattling when it staggers, shaking loose as it changes to Crumbling, then gone.
         void MsColPlate(Enemy e, ColossusState c, int i, Vector3 at, float pitch, float roll, bool rattle, float t)
         {
-            float crumble = ColCrumbleT(c), shake = rattle ? 0.5f : 0f;
-            if (crumble >= 0f)
+            if (!MsColPlateOn(e, c, i, rattle, out float shake))
             {
-                float launch = ColPlateLaunch(ColPlateFor(e.Disp, e.Facing, e.Radius / ColUnit)[i]);
-                if (crumble > launch)                                                   // (in the air: DrawColossusPlatesFlying)
-                {
-                    MsRock(at, 3.4f, 3.4f, 1.6f, 70, new Rgba(0.2f, 0.14f, 0.1f), 6);
-                    return;
-                }
-                shake = Mathf.Clamp01((crumble - 0.2f) / (launch - 0.2f));
+                MsRock(at, 3.4f, 3.4f, 1.6f, 70, new Rgba(0.2f, 0.14f, 0.1f), 6);
+                return;
             }
             Vector3 jig = V3(Mathf.Sin(t * 61f + i * 2f), Mathf.Cos(t * 57f + i * 3f), 0f) * shake;
             m3Bias = 4f;
