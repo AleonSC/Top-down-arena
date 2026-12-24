@@ -32,6 +32,8 @@ partial class Shot {
     if (Environment.GetEnvironmentVariable("COURTOLD") == "1") ArenaApp.CourtBlender = false;  // COURTOLD=1: the same for the Duelist's faction (CourtBlender.cs)
     if (Environment.GetEnvironmentVariable("QUARRYOLD") == "1") ArenaApp.QuarryBlender = false;  // QUARRYOLD=1: the same for the Colossus's faction (QuarryBlender.cs)
     if (Environment.GetEnvironmentVariable("LARDEROLD") == "1") ArenaApp.LarderBlender = false;  // LARDEROLD=1: the same for the Devourer's faction (LarderBlender.cs)
+    if (Environment.GetEnvironmentVariable("ZOMBIEOLD") == "1") ArenaApp.ZombieBlender = false;  // ZOMBIEOLD=1: the same for the Lich's horde (ZombieBlender.cs)
+    if (Environment.GetEnvironmentVariable("MODELFINE") != null) ArenaApp.BossLevel = int.Parse(Environment.GetEnvironmentVariable("MODELFINE"));  // MODELFINE=<0-2>: the Blender models at that fineness, however big
     if (Environment.GetEnvironmentVariable("PRISONOLD") == "1") ArenaApp.PrisonBlender = false;  // PRISONOLD=1: the same for the Guard, Rioter and Shiv (GuardModel.cs)
     string want = Environment.GetEnvironmentVariable("MODELSHEET");
     if (want == null) return;

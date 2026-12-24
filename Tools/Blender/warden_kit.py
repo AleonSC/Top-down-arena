@@ -6,7 +6,8 @@ a person stands about 50 tall.
 
 A part belongs to a group (a thing the game places by itself: the body, a forearm, the baton) and holds faces with materials.
 Material: colour, gloss (0 cloth .. 1 metal), `bias` (drawn after what it lies on: the game sorts faces, it has no depth buffer),
-`glow` (its own flat light), `alpha` (see-through), `ink` (False: too small to matter to the lit edge round the figure's outline)."""
+`glow` (its own flat light), `alpha` (see-through), `ink` (False: too small to matter to the lit edge round the figure's outline),
+`tone(places, rgb)` (its colour at each corner, for what shades from one into another), `soft` (the crease angle between its own faces)."""
 import math, os, struct, sys
 import numpy as np
 import bpy, bmesh
@@ -15,12 +16,13 @@ from mathutils.bvhtree import BVHTree
 
 
 class Mat:
-    def __init__(self, r, g, b, gloss=0.12, bias=0.0, glow=False, ink=True, alpha=1.0, stain=False):
+    def __init__(self, r, g, b, gloss=0.12, bias=0.0, glow=False, ink=True, alpha=1.0, stain=False, tone=None, soft=None):
         self.rgb = (r, g, b); self.gloss = gloss; self.bias = bias; self.glow = glow; self.alpha = alpha; self.ink = ink; self.stain = stain  # ink: takes part in the outline; stain: lies flat on something, darkening nothing under it
+        self.tone = tone; self.soft = soft
         self.ramp = None  # its colour at x, y, z of its group instead, corner by corner: a smooth fade over a body
 
     def mix(self, other, k, **kw):
-        q = Mat(*[a + (b - a) * k for a, b in zip(self.rgb, other.rgb)], gloss=self.gloss, bias=self.bias, glow=self.glow, ink=self.ink, alpha=self.alpha, stain=self.stain); q.ramp = self.ramp
+        q = Mat(*[a + (b - a) * k for a, b in zip(self.rgb, other.rgb)], gloss=self.gloss, bias=self.bias, glow=self.glow, ink=self.ink, alpha=self.alpha, stain=self.stain, tone=self.tone, soft=self.soft); q.ramp = self.ramp
         for n, v in kw.items(): setattr(q, n, v)
         return q
 
@@ -271,6 +273,12 @@ class Model:
         bmesh.ops.triangulate(bm, faces=bm.faces, quad_method='BEAUTY'); bm.to_mesh(me); bm.free()
         for p in me.polygons: p.use_smooth = True
         me.set_sharp_from_angle(angle=math.radians(angle))
+        if any(m.soft is not None for m in part._mats):
+            bm = bmesh.new(); bm.from_mesh(me); soft = [m.soft for m in part._mats]
+            for e in bm.edges:
+                s = [soft[f.material_index] for f in e.link_faces]
+                if len(s) == 2 and None not in s: e.smooth = e.calc_face_angle(0.0) < math.radians(max(s))
+            bm.to_mesh(me); bm.free()
         n = np.array([c.vector[:] for c in me.corner_normals]).reshape(-1, 3, 3)
         t = np.array([p.vertices[:] for p in me.polygons]); mi = [part._mats[p.material_index] for p in me.polygons]
         return np.array([v.co[:] for v in me.vertices]), t, n, mi, part.toned(me)
@@ -339,13 +347,13 @@ class Model:
                     hide = hid.tree()
                 ao, seen = self.shade(v, tris, nor, tree, rays, reach, name in floor, hide, name in free)
                 if near(name) or name in free: tris, nor, ao, mats = tris[seen], nor[seen], ao[seen], [m for m, s in zip(mats, seen) if s]
-                verts, index, vb, order = {}, [], b'', []
+                verts, index, vb, order = {}, [], b'', []; tones = {m: np.clip(m.tone(v, np.array(m.rgb, float)), 0, 1) for m in set(mats) if m.tone}
                 for i, t in enumerate(tris):
                     m = mats[i]; row = []
                     for k in range(3):
                         q = 1.0 if m.glow else 1.0 - dark * (1.0 - ao[i, k]) ** 0.9
                         at = None if own is None else own[t[k]]
-                        rgb = [min(255, max(0, int(round(255 * c * (1.0 if at is None else at[ci]) * (q if ci == 0 else q ** 0.94 if ci == 1 else q ** 0.86))))) for ci, c in enumerate(m.ramp(*v[t[k]]) if m.ramp else m.rgb)]
+                        rgb = [min(255, max(0, int(round(255 * c * (1.0 if at is None else at[ci]) * (q if ci == 0 else q ** 0.94 if ci == 1 else q ** 0.86))))) for ci, c in enumerate(tones[m][t[k]] if m in tones else m.ramp(*v[t[k]]) if m.ramp else m.rgb)]
                         n = [int(round(127 * x)) for x in nor[i, k]]
                         w = int(round(255 * min(1.0, max(0.0, weight(*v[t[k]]) if weight is not None else 0.0 if at is None else at[3]))))
                         key = (int(t[k]), *n, *rgb, int(m.gloss * 200), w, m.light())

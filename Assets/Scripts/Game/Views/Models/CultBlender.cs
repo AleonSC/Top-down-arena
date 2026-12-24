@@ -81,7 +81,7 @@ namespace Arena
         void CultSign(BmBone b, string where = "", float bias = 0f) => BmHang((cultDusk ? "moon" : "sun") + where, b, bias);
 
         /// A robed one standing: its hips and chest leaning into its walk, its robe and mantle hung on them.
-        void CultBody(Enemy e, float t, Vector3 lean, out BmBone chest, float wave = 0.7f, bool cape = true)
+        void CultBody(Enemy e, float t, Vector3 lean, out BmBone chest, float wave = 0.7f, bool cape = true, bool sign = true)
         {
             MsWalk(e, out float swing, out float amt, out V2 mv);
             float bob = Mathf.Abs(swing) * amt * 1.3f, breath = 0.25f * Mathf.Sin(t * 2.3f + e.Id * 1.3f);
@@ -91,7 +91,8 @@ namespace Arena
             BmCloth("robe", hips, V3(0f, 0f, 26f), trail, wave + amt, t + e.Id, 1f, 0.85f);
             if (cape)
                 BmCloth("mantle", chest, V3(0f, 0f, 33f), trail * 0.25f, 0.3f + 0.3f * amt, t + e.Id, 1f, 0.3f, 0f, 1.2f);
-            CultSign(chest, "", 1.2f);
+            if (sign)
+                CultSign(chest, "", 1.2f);
         }
 
         /// A hood on `chest`, nodded `nod`, turned `look`: its lit eyes follow you a little. The sign on its brow.
