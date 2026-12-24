@@ -1306,6 +1306,36 @@ namespace Arena
             float tip = reach * 0.97f, root = 12f;
             // Held (bend 0) the whip sways; cracked (bend ±1) it lies in its fixed wave. A return blends from one to the other.
             float still = 1f - Mathf.Clamp01(Mathf.Abs(bend)), tw = game.AnimT * 5f;
+            if (WpPose(o, alpha, "LashGrip"))  // (the 3D view: Views/Models/WeaponBlender.cs)
+            {
+                bool own = arm.A > 0f;
+                V2 hold = own ? o + dir * 14f - side * 3f : o + dir * root;
+                if (own)
+                {
+                    WpArms(hold, o + dir * 5f + side * 14f, dir);
+                    WpAdd("LashGrip", hold, dir);
+                    root = 22f;
+                }
+                const int links = 14;
+                float zAt = 0f, keep = wpZ;
+                V2 was = own ? hold + dir * 8.5f : o + dir * root;
+                for (int i = 1; i <= links; i++)
+                {
+                    float f = i / (float)links, wave = Mathf.Lerp(Mathf.Sin(f * 6f) * 5f, Mathf.Sin(f * 5f + tw) * 3.5f, still) * f;
+                    float z = -13f * still * f * f + 2f * Mathf.Sin(f * 9f + tw * 0.8f) * f;
+                    V2 at = o + dir * (root + (tip - root) * f) + side * wave, d = at - was;
+                    float len = Mathf.Max(0.5f, d.Length), wide = 1.15f - 0.6f * f;
+                    wpZ = keep + zAt; wpSlope = (z - zAt) / len;
+                    if (i < links)
+                        WpAdd("LashLink", was, d / len, wide, len / (10f * wide));
+                    else
+                        WpAdd("LashTip", was, d / len, 0.75f, Mathf.Max(0.6f, len / 9f));
+                    was = at; zAt = z;
+                }
+                wpZ = keep; wpSlope = 0f;
+                WpDone();
+                return;
+            }
             if (arm.A > 0f)
             {
                 // In hand (the model leaves its own arms out): the lead hand on a dark grip, the off hand open at your side.

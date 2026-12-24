@@ -206,6 +206,14 @@ namespace Arena
         {
             V2 d = V2.FromAngle(ang) * scale, s = new V2(-d.Y, d.X);
             float h = Game.EsLen / 2f;
+            float long_ = Game.EsLen / 44f;
+            wpTint = Rgba.White.Mix(rim, 0.25f);
+            if (WpLoose("Embolus", at - d * (14.3f * long_), ang, 20f, alpha, scale * long_, moving ? game.AnimT * 12f : 0f))
+            {
+                Line(at - d * h, at + d * (h - 9f), (moving ? 11.5f : 9.5f) * scale, rim.WithAlpha((moving ? 0.2f : 0.12f) * alpha));
+                return;  // (the 3D view: Views/Models/WeaponBlender.cs)
+            }
+            wpTint = Rgba.White;
             System.Func<float, float, V2> P = (x, y) => at + d * x + s * y;
             Line(P(-h - 2f, 0f), P(h - 9f, 0f), (moving ? 11.5f : 9.5f) * scale, rim.WithAlpha((moving ? 0.2f : 0.12f) * alpha));  // a glow round it
             Line(P(-h - 1f, 0f), P(h - 10f, 0f), 7.6f * scale, rim.WithAlpha(0.9f * alpha));
