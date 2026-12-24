@@ -762,6 +762,13 @@ namespace Arena
                 minX = Math.Min(minX, r.X); minY = Math.Min(minY, r.Y); maxX = Math.Max(maxX, r.X1); maxY = Math.Max(maxY, r.Y1);
             }
             if (maxX - minX > MaxWidth || maxY - minY > MaxHeight) { why = "The map would get too big"; return null; }
+            // Overlaps first: most spots a search tries end here, and the connected map below is the slow part (a 37-room map's mini-boss room took 70 ms).
+            foreach (var q in pieces)
+                for (int a = 0; a <= built.Count; a++)
+                {
+                    BoxOf(built, a, out int bx0, out int by0, out int bx1, out int by1);
+                    if (Overlaps(q[0], q[1], q[0] + q[2], q[1] + q[3], bx0, by0, bx1, by1)) { why = "Overlaps a room"; return null; }
+                }
             var linked = ConnectedAreas(built);
             int root = -1, rootParent = -1, best = 0, shared = 0, perimeter = 0;
             for (int p = 0; p < pieces.Count; p++)
@@ -771,7 +778,6 @@ namespace Arena
                 for (int a = 0; a <= built.Count; a++)
                 {
                     BoxOf(built, a, out int bx0, out int by0, out int bx1, out int by1);
-                    if (Overlaps(q[0], q[1], q[0] + q[2], q[1] + q[3], bx0, by0, bx1, by1)) { why = "Overlaps a room"; return null; }
                     int run = SharedRun(q[0], q[1], q[0] + q[2], q[1] + q[3], bx0, by0, bx1, by1);
                     shared += run;
                     if (run >= MinDoorRun && linked[a] && run > best && !(a > 0 && IsHospital(built[a - 1])) && !OnShopPedestalWall(built, a, q[0], q[1], q[0] + q[2], q[1] + q[3])) { best = run; root = p; rootParent = a; }  // (never off a Field Hospital: it comes off the map)
