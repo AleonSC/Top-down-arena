@@ -1,42 +1,55 @@
 using System; using System.Collections.Generic; using System.IO; using System.Reflection; using Arena; using UnityEngine;
-// GPU=1 (with VIEW=3d): the arena once more as it goes to the graphics card (Docs/ViewGpu.md), every mesh and setting written to <name>.gpu, and
+// GPU=1 (with VIEW=3d): the arena once more as it goes to the graphics card (Docs/ViewGpu.md), every mesh, setting and pose written to <name>.gpu, and
 // the same frame through the camera on the CPU to <name>.cpu. gpu.py draws both with OpenGL (on the CPU: Mesa), the first with the game's
-// own View.shader, and says how far they are apart; the picture then shows the first.
+// own View.shader and Figures.shader, and says how far they are apart; the picture then shows the first.
+//   GPU=2          models not posed on the card, only their triangles (F1, World, "Models posed on the graphics card" off)
+//   GPULIGHT=pixel the models lit at each pixel
+//   GPUFINE=0      <name>.cpu as the game draws it without the card: Blender's shapes coarser (default: as fine, so only mistakes differ)
 static partial class Shot {
-  static readonly string[] GpuNames = { "_PvLens", "_PvShake", "_PvHaze", "_PvFar", "_PvLow", "_PvBody", "_PvHole", "_PvRun", "_PvTint", "_PvGhost" };
+  static readonly string[] GpuNames = { "_PvLens", "_PvShake", "_PvHaze", "_PvFar", "_PvLow", "_PvBody", "_PvHole", "_PvRun", "_PvTint", "_PvGhost", "_GmRight", "_GmUp", "_GmAhead", "_GmLight", "_GmRim" };
   static void GpuFrames(string name) {
-    if (Environment.GetEnvironmentVariable("GPU") != "1") return;
+    string how = Environment.GetEnvironmentVariable("GPU");
+    if (how != "1" && how != "2") return;
     var dw = typeof(ArenaApp).GetMethod("DrawWorld", f2);
     float dt = Time.deltaTime, udt = Time.unscaledDeltaTime; Time.deltaTime = Time.unscaledDeltaTime = 0f;  // (nothing moves between the two)
-    bool was = Gl.Batched; Gl.Batched = true; Resources.Shaders = true; ArenaApp.msKeepAll = true;  // (the CPU's figures whole too: it leaves out what it thinks is hidden, thin edges as well)
+    bool was = Gl.Batched; Gl.Batched = true; Resources.Shaders = true; ArenaApp.msKeepAll = true; ArenaApp.msFine = Environment.GetEnvironmentVariable("GPUFINE") != "0" && how == "1";  // (the CPU's figures whole too: it leaves out what it thinks is hidden, thin edges as well)
     Action frame = () => { Gl.Use((Material)typeof(ArenaApp).GetField("glMaterial", f2).GetValue(app)); Gl.Begin(); dw.Invoke(app, null); Gl.End(); };
-    ArenaApp.ViewGpu = true; Graphics.Card = (m, from, n, at) => { };
+    ArenaApp.ViewGpu = true; ArenaApp.ViewPose = how == "1"; ArenaApp.gmPixelLight = Environment.GetEnvironmentVariable("GPULIGHT") == "pixel"; Graphics.Card = (m, from, n, at) => { };
     for (int i = 0; i < 8; i++) { Time.time += 1f / 60f; Time.unscaledTime += 1f / 60f; Time.frameCount++; frame(); }  // (some figures are then on it from earlier frames, as in the game)
     foreach (var gpu in new[] { true, false }) {
       ArenaApp.ViewGpu = gpu;
-      int draws = 0, view = 0, sets = 0, passes = 0; long corners = 0;
+      int draws = 0, view = 0, sets = 0, passes = 0, posed = 0, other = 0; Mesh whole = null;  // (whole: the frame's own mesh, drawn first)
+      long corners = 0; Texture2D pose = null; int poseAt = -1;
       using (var w = new BinaryWriter(File.Create(name + (gpu ? ".gpu" : ".cpu")))) {
         var sent = new Dictionary<Mesh, KeyValuePair<int, int>>();  // its version and number in the file
         int meshes = 0;
+        GL.Cleared = colour => w.Write((byte)'C');
         Graphics.Card = (m, from, n, at) => {
           KeyValuePair<int, int> had;
           if (!sent.TryGetValue(m, out had) || had.Key != m.Version) {
             sent[m] = had = new KeyValuePair<int, int>(m.Version, meshes++); corners += m.V;
             w.Write((byte)'M'); w.Write(m.V); w.Write(m.I);
-            
-            for (int i = 0; i < m.V; i++) { var p = m.P[i]; var c = m.C[i]; var r = m.HasMore ? m.More[i] : default(Vector4); foreach (float f in new[] { p.x, p.y, p.z, c.r, c.g, c.b, c.a, r.x, r.y, r.z, r.w }) w.Write(f); }
+            for (int i = 0; i < m.V; i++) {
+              var p = m.P[i]; var c = m.C[i]; var r = m.HasMore ? m.More[i] : default(Vector4); var q = m.HasWay ? m.N[i] : default(Vector3); var e = m.HasWay ? m.More2[i] : default(Vector4);
+              foreach (float f in new[] { p.x, p.y, p.z, c.r, c.g, c.b, c.a, r.x, r.y, r.z, r.w, q.x, q.y, q.z, e.x, e.y, e.z, e.w }) w.Write(f);
+            }
             for (int i = 0; i < m.I; i++) w.Write(m.Ix[i]);
           }
-          bool own = Material.Now.Of == "Shaders/View"; draws++; if (own) view++; if (own && Material.Passes != passes) { passes = Material.Passes; sets++; }
-          w.Write((byte)'D'); w.Write(had.Value); w.Write(from); w.Write(n); w.Write((byte)(GL.Additive ? 1 : 0)); w.Write((byte)(own ? 1 : 0));
-          if (own) foreach (float f in new[] { at.m00, at.m01, at.m02, at.m03, at.m10, at.m11, at.m12, at.m13, at.m20, at.m21, at.m22, at.m23, at.m30, at.m31, at.m32, at.m33 }) w.Write(f);
-          if (own) foreach (var s in GpuNames) { var v = Material.Now.Vectors[s]; w.Write(v.x); w.Write(v.y); w.Write(v.z); w.Write(v.w); }
+          string of = Material.Now.Of; float test; int own = of == "Shaders/View" ? Material.Now.Floats.TryGetValue("_PvTest", out test) && test == 4f ? 9 : 1 : of == "Shaders/Figures" ? 2 + Material.PassNow : 0;
+          draws++; if (own > 0) view++; if (own > 1 && own < 9) posed++; if (own == 1 || own == 9) { whole = whole ?? m; if (m != whole) other++; } if (own > 0 && Material.Passes != passes) { passes = Material.Passes; sets++; }
+          Texture had2; if (own > 1 && own < 9 && Material.Now.Textures.TryGetValue("_GmPose", out had2) && (had2 != pose || pose.Version != poseAt)) {
+            pose = (Texture2D)had2; poseAt = pose.Version; w.Write((byte)'T'); w.Write(pose.w); w.Write(pose.h);
+            for (int i = 0; i < pose.w * pose.h; i++) { var v = pose.Data[i]; w.Write(v.x); w.Write(v.y); w.Write(v.z); w.Write(v.w); }
+          }
+          w.Write((byte)'D'); w.Write(had.Value); w.Write(from); w.Write(n); w.Write((byte)(GL.Additive ? 1 : 0)); w.Write((byte)own);
+          if (own > 0) foreach (float f in new[] { at.m00, at.m01, at.m02, at.m03, at.m10, at.m11, at.m12, at.m13, at.m20, at.m21, at.m22, at.m23, at.m30, at.m31, at.m32, at.m33 }) w.Write(f);
+          if (own > 0) foreach (var s in GpuNames) { Vector4 v; Material.Now.Vectors.TryGetValue(s, out v); w.Write(v.x); w.Write(v.y); w.Write(v.z); w.Write(v.w); }
         };
         frame();
-        Graphics.Card = null;
+        Graphics.Card = null; GL.Cleared = null;
       }
-      Console.Error.WriteLine("{0}: {1} draws ({2} through View.shader, set up {4} times), {3} corners sent", gpu ? "graphics card" : "CPU", draws, view, corners, sets);
+      Console.Error.WriteLine("{0}: {1} draws ({2} through the 3D view's shaders, set up {4} times; {5} of posed models{6}), {3} corners in meshes", gpu ? "graphics card" : "CPU", draws, view, corners, sets, posed, other > 0 ? ", " + other + " of models as triangles" : "");
     }
-    Gl.Batched = was; Resources.Shaders = false; ArenaApp.msKeepAll = false; ArenaApp.ViewGpu = true; Time.deltaTime = dt; Time.unscaledDeltaTime = udt;
+    Gl.Batched = was; Resources.Shaders = false; ArenaApp.msKeepAll = ArenaApp.msFine = false; ArenaApp.ViewGpu = true; ArenaApp.ViewPose = true; ArenaApp.gmPixelLight = false; Time.deltaTime = dt; Time.unscaledDeltaTime = udt;
   }
 }

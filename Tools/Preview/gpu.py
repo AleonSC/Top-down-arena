@@ -1,20 +1,25 @@
 """The 3D view as the graphics card draws it, without Unity: ShotGpu.cs's recordings through OpenGL (Mesa's software renderer, or a real card),
-with the game's own Assets/Resources/Shaders/View.shader compiled by glslang and spirv-cross.
-  gpu.py <name>   out/<name>.gpu (the shader) against out/<name>.cpu (the camera on the CPU): how far apart, and <name>-gpu.png, <name>-cpu.png
+with the game's own Assets/Resources/Shaders/View.shader and Figures.shader compiled by glslang and spirv-cross.
+  gpu.py <name>       out/<name>.gpu (the shaders) against out/<name>.cpu (the camera on the CPU): how far apart, and <name>-gpu.png, <name>-cpu.png
+  gpu.py <name> -o    only the first
 Needs: apt-get install glslang-tools spirv-cross libegl1 libgl1-mesa-dri; pip install moderngl numpy pillow. SS=<n>: n x n samples a pixel."""
-import json, os, struct, subprocess, sys, tempfile
+import json, os, re, struct, subprocess, sys, tempfile
 import numpy as np, moderngl
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-NAMES = ['_PvLens', '_PvShake', '_PvHaze', '_PvFar', '_PvLow', '_PvBody', '_PvHole', '_PvRun', '_PvTint', '_PvGhost']
-UNITY = 'float4x4 UNITY_MATRIX_VP, unity_ObjectToWorld;\n'  # what View.shader uses of UnityCG.cginc
+SHADERS = os.path.join(HERE, '../../Assets/Resources/Shaders')
+NAMES = ['_PvLens', '_PvShake', '_PvHaze', '_PvFar', '_PvLow', '_PvBody', '_PvHole', '_PvRun', '_PvTint', '_PvGhost', '_GmRight', '_GmUp', '_GmAhead', '_GmLight', '_GmRim']
+UNITY = 'float4x4 UNITY_MATRIX_VP, unity_ObjectToWorld;\n'  # what the shaders use of UnityCG.cginc
 PLAIN = ('#version 330\nin vec4 a0; in vec4 a1; uniform vec2 size; out vec4 c; void main(){ gl_Position = vec4(a0.xy / size * 2. - 1., 0., 1.); c = a1; }',
          '#version 330\nin vec4 c; out vec4 o; void main(){ o = c; }')
+CORNER = 18  # numbers a corner: its place, colour, first four more, way out, second four more
+LAYOUT = {'View': ('3f 4f 4f 28x', 3), 'Figures': ('3f 4f 4f 3f 4f', 5)}
+ORDER = {'View': (0, 1, 2), 'Figures': (0, 2, 3, 1, 4)}  # the recording's columns as the shader's inputs (Figures.shader: place, way, color, on, edge)
 
-def shader():
-    """View.shader's two stages as OpenGL 4.2, and where each setting stands in their settings block."""
-    src = open(os.path.join(HERE, '../../Assets/Resources/Shaders/View.shader')).read()
-    code = src[src.index('CGINCLUDE') + 9:src.index('ENDCG')].replace('#include "UnityCG.cginc"', UNITY)
+def shader(name):
+    """The shader's two stages as OpenGL 4.2, and where each setting stands in their settings block."""
+    src = open(os.path.join(SHADERS, name + '.shader')).read()
+    code = src[src.index('CGINCLUDE') + 9:src.index('ENDCG')].replace('#include "View.cginc"', open(os.path.join(SHADERS, 'View.cginc')).read()).replace('#include "UnityCG.cginc"', UNITY)
     out = []
     with tempfile.TemporaryDirectory() as d:
         open(d + '/v.hlsl', 'w').write(code)
@@ -31,52 +36,86 @@ def shader():
 def read(path):
     b, at, meshes, draws = open(path, 'rb').read(), 0, [], []
     while at < len(b):
-        if b[at:at + 1] == b'M':
+        kind = b[at:at + 1]
+        if kind == b'M':
             v, n = struct.unpack_from('<ii', b, at + 1); at += 9
-            corners = b[at:at + v * 44]; at += v * 44
+            corners = b[at:at + v * CORNER * 4]; at += v * CORNER * 4
             meshes.append((corners, b[at:at + n * 4])); at += n * 4
+        elif kind == b'T':
+            w, h = struct.unpack_from('<ii', b, at + 1); at += 9
+            draws.append(('pose', w, h, b[at:at + w * h * 16])); at += w * h * 16
+        elif kind == b'C':
+            draws.append(('clear',)); at += 1
         else:
             mesh, start, n, add, own = struct.unpack_from('<iiiBB', b, at + 1); at += 15
             sets = struct.unpack_from('<%df' % (len(NAMES) * 4 + 16), b, at) if own else None  # its matrix, then the settings
             at += len(NAMES) * 16 + 64 if own else 0
-            draws.append((mesh, start, n, add, sets))
+            draws.append(('draw', mesh, start, n, add, own, sets))
     return meshes, draws
+
+class Program:
+    def __init__(self, gl, name):
+        (v, vj), (f, fj) = shader(name)
+        self.prog = gl.program(vertex_shader=v, fragment_shader=f)
+        self.blocks = []  # each stage's settings: a buffer and the offsets in it
+        for i, (code, j) in enumerate(((v, vj), (f, fj))):
+            u = j['ubos'][0]; mem = {m['name']: m for m in j['types'][u['type']]['members']}
+            block = next(l.split()[-1] for l in code.splitlines() if 'uniform' in l and u['name'].strip('$').strip('_') in l)
+            self.blocks.append([mem, gl.buffer(reserve=u['block_size']), bytearray(u['block_size'])])
+            self.prog[block].binding = i
+        inputs = {int(i): n for i, n in re.findall(r'layout\(location = (\d+)\) in \w+ (\w+);', v)}
+        self.fmt = LAYOUT[name][0]
+        self.inputs = [inputs[i] for i in ORDER[name]]
+        for n in self.prog:
+            if 'GmPose' in n: self.prog[n].value = 0
+
+    def set(self, sets, w, h):
+        for i, (mem, buf, data) in enumerate(self.blocks):
+            for k, name in enumerate(NAMES):
+                if name in mem: struct.pack_into('<4f', data, mem[name]['offset'], *sets[k * 4 + 16:k * 4 + 20])
+            for name, m in (('unity_ObjectToWorld', np.array(sets[:16], np.float32).reshape(4, 4)), ('UNITY_MATRIX_VP', np.array([[2 / w, 0, 0, -1], [0, 2 / h, 0, -1], [0, 0, -0.02, -0.98], [0, 0, 0, 1]], np.float32))):  # GL.LoadPixelMatrix
+                if name in mem: struct.pack_into('<16f', data, mem[name]['offset'], *m.T.flatten())  # (column by column, as Unity sends it)
+            buf.write(data); buf.bind_to_uniform_block(i)
 
 class Card:
     def __init__(self, w, h, ss):
         self.w, self.h, self.ss = w, h, ss
         self.gl = moderngl.create_standalone_context(backend='egl', require=420)
-        (v, vj), (f, fj) = shader()
-        self.view = self.gl.program(vertex_shader=v, fragment_shader=f)
+        self.own = {'View': Program(self.gl, 'View'), 'Figures': Program(self.gl, 'Figures')}
         self.plain = self.gl.program(vertex_shader=PLAIN[0], fragment_shader=PLAIN[1]); self.plain['size'] = (w, h)
-        self.blocks = []  # each stage's settings: a buffer and the offsets in it
-        for i, (code, j) in enumerate(((v, vj), (f, fj))):
-            u = j['ubos'][0]; mem = {m['name']: m for m in j['types'][u['type']]['members']}
-            name = next(l.split()[-1] for l in code.splitlines() if 'uniform' in l and u['name'].strip('$').strip('_') in l)
-            self.blocks.append([name, mem, self.gl.buffer(reserve=u['block_size']), bytearray(u['block_size'])])
-            self.view[name].binding = i
-        self.inputs = [next(l for l in v.splitlines() if 'layout(location = %d) in' % i in l).split()[-1].strip(';') for i in range(3)]
-        self.fbo = self.gl.simple_framebuffer((w * ss, h * ss), 4)
+        deep = self.gl.depth_texture((w * ss, h * ss))
+        self.fbo = self.gl.framebuffer(self.gl.texture((w * ss, h * ss), 4), deep)
+        self.deep = self.gl.framebuffer([], deep)  # (to clear the depth alone)
 
     def draw(self, path, back=(10, 12, 18)):
         """The recording as a picture (H x W x 3)."""
-        gl = self.gl; self.fbo.use(); self.fbo.clear(*[c / 255 for c in back], 1); gl.enable(moderngl.BLEND); gl.disable(moderngl.DEPTH_TEST | moderngl.CULL_FACE)
-        meshes, draws = read(path); made = {}
-        for mesh, start, n, add, sets in draws:
-            gl.blend_func = (moderngl.ONE, moderngl.ONE_MINUS_SRC_ALPHA) if sets else (moderngl.SRC_ALPHA, moderngl.ONE if add else moderngl.ONE_MINUS_SRC_ALPHA)
-            key = (mesh, sets is not None)
+        gl = self.gl; self.fbo.use(); self.fbo.clear(*[c / 255 for c in back], 1); gl.enable(moderngl.BLEND); gl.disable(moderngl.CULL_FACE)
+        meshes, draws = read(path); made = {}; pose = None
+        for d in draws:
+            if d[0] == 'pose':
+                if pose: pose.release()
+                pose = gl.texture(d[1:3], 4, d[3], dtype='f4'); pose.filter = (moderngl.NEAREST, moderngl.NEAREST); pose.use(0)
+                continue
+            if d[0] == 'clear':
+                self.fbo.depth_mask = True; self.deep.use(); self.deep.clear(depth=1.0); self.fbo.use()
+                continue
+            _, mesh, start, n, add, own, sets = d
             if n == 0: continue
+            gl.blend_func = (moderngl.ONE, moderngl.ONE_MINUS_SRC_ALPHA) if own else (moderngl.SRC_ALPHA, moderngl.ONE if add else moderngl.ONE_MINUS_SRC_ALPHA)
+            if own > 1:  # hidden by the depth buffer; Figures.shader's first pass (2) writes it, its second (3) and View.shader (9) don't
+                gl.enable(moderngl.DEPTH_TEST); gl.depth_func = '<=' if own == 9 else '<'; self.fbo.depth_mask = own == 2
+            else:
+                gl.disable(moderngl.DEPTH_TEST); self.fbo.depth_mask = False
+            kind = 'Figures' if 1 < own < 9 else 'View' if own else ''
+            key = (mesh, kind)
             if key not in made:
                 vb, ib = gl.buffer(meshes[mesh][0]), gl.buffer(meshes[mesh][1])
-                made[key] = gl.vertex_array(self.view, [(vb, '3f 4f 4f', *self.inputs)], ib) if sets else gl.vertex_array(self.plain, [(vb, '3f 4f 16x', 'a0', 'a1')], ib)
-            if sets:
-                for i, (_, mem, buf, data) in enumerate(self.blocks):
-                    for k, name in enumerate(NAMES):
-                        if name in mem: struct.pack_into('<4f', data, mem[name]['offset'], *sets[k * 4 + 16:k * 4 + 20])
-                    for name, m in (('unity_ObjectToWorld', np.array(sets[:16], np.float32).reshape(4, 4)), ('UNITY_MATRIX_VP', np.array([[2 / self.w, 0, 0, -1], [0, 2 / self.h, 0, -1], [0, 0, -0.02, -0.98], [0, 0, 0, 1]], np.float32))):  # GL.LoadPixelMatrix
-                        if name in mem: struct.pack_into('<16f', data, mem[name]['offset'], *m.T.flatten())  # (column by column, as Unity sends it)
-                    buf.write(data); buf.bind_to_uniform_block(i)
+                p = self.own.get(kind)
+                made[key] = gl.vertex_array(p.prog, [(vb, p.fmt, *p.inputs)], ib) if p else gl.vertex_array(self.plain, [(vb, '3f 4f 44x', 'a0', 'a1')], ib)
+            if own:
+                self.own[kind].set(sets, self.w, self.h)
             made[key].render(moderngl.TRIANGLES, vertices=n, first=start)
+        self.fbo.depth_mask = True
         px = np.frombuffer(self.fbo.read(components=3), np.uint8).reshape(self.h, self.ss, self.w, self.ss, 3)[::-1].astype(np.float32).mean((1, 3))
         for vao in made.values(): vao.release()
         return (px + 0.5).astype(np.uint8)
@@ -84,10 +123,12 @@ class Card:
 if __name__ == '__main__':
     from PIL import Image
     ss = int(os.environ.get('SS', '2')); card = Card(1280, 720, ss)
-    for name in sys.argv[1:]:
+    names = [a for a in sys.argv[1:] if a != '-o']
+    for name in names:
         p = os.path.join(HERE, 'out', name)
-        a, b = (card.draw(p + e) for e in ('.gpu', '.cpu'))
-        Image.fromarray(a).save(p + '-gpu.png'); Image.fromarray(b).save(p + '-cpu.png')
+        a = card.draw(p + '.gpu'); Image.fromarray(a).save(p + '-gpu.png')
+        if '-o' in sys.argv: continue
+        b = card.draw(p + '.cpu'); Image.fromarray(b).save(p + '-cpu.png')
         d = np.abs(a.astype(int) - b).max(2); ys, xs = np.where(d > 24)
         print('%s: graphics card against CPU: most off by %d, off by > 8: %d, > 24: %d pixels%s' % (name, d.max(), (d > 8).sum(), len(xs),
               ' in %d,%d..%d,%d' % (xs.min(), ys.min(), xs.max(), ys.max()) if len(xs) else ''))

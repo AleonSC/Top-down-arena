@@ -284,6 +284,9 @@ namespace Arena
             bool vg = DkSwitch(col.Next(24f), ViewGpu, "3D view on the graphics card");  // ProjectionGpu.cs
             if (vg != ViewGpu)
                 ViewGpu = vg;
+            bool vp = DkSwitch(col.Next(24f), ViewPose, "Models posed on the graphics card");  // GpuModels.cs
+            if (vp != ViewPose)
+                ViewPose = vp;
             bool wb = DkSwitch(col.Next(24f), WardenBlender, "Blender Warden (3D view)");  // WardenBlender.cs
             if (wb != WardenBlender)
                 WardenBlender = wb;

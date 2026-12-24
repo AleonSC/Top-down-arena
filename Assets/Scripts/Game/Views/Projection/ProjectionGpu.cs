@@ -39,17 +39,21 @@ namespace Arena
         {
             internal static readonly int Lens = Shader.PropertyToID("_PvLens"), Shake = Shader.PropertyToID("_PvShake"), Haze = Shader.PropertyToID("_PvHaze"),
                 Far = Shader.PropertyToID("_PvFar"), Low = Shader.PropertyToID("_PvLow"), Body = Shader.PropertyToID("_PvBody"), Hole = Shader.PropertyToID("_PvHole"),
-                Run = Shader.PropertyToID("_PvRun"), Tint = Shader.PropertyToID("_PvTint"), Ghost = Shader.PropertyToID("_PvGhost");
+                Run = Shader.PropertyToID("_PvRun"), Tint = Shader.PropertyToID("_PvTint"), Ghost = Shader.PropertyToID("_PvGhost"), Test = Shader.PropertyToID("_PvTest");
         }
 
-        struct PvFig { public MsKept Kept; public Vector3 At; }  // At: its feet, in the camera's space
+        struct PvFig { public MsKept Kept; public Vector3 At; public int Head; }  // At: its feet, in the camera's space; Head: where its pose starts in the frame's (GpuModels.cs)
         /// Triangles drawn in one go: a figure and its look, or a stretch of pvIx. Tint: a hidden enemy's, over the wall.
-        struct PvPart { public int Fig, From, Count; public Vector4 Look; public Color Tint; }
+        struct PvPart { public int Fig, From, Count, Slice; public Vector4 Look; public Color Tint; public bool See; }  // Slice: a posed figure's in the depth buffer; See: only its see-through parts (the rest: pvSolids)
 
         bool pvGpu;  // the frame being collected goes to the card (PvBegin .. PvEnd)
         Material pvMat;
+        Material pvUsed;  // what's set now, while the frame is drawn
+        int pvUsedPass;
+        Vector4 pvUsedLook;
+        Color pvUsedTint;
         readonly List<PvFig> pvFigs = new List<PvFig>(128);
-        readonly List<PvPart> pvParts = new List<PvPart>(256);
+        readonly List<PvPart> pvParts = new List<PvPart>(256), pvSolids = new List<PvPart>(128);  // pvSolids: the solid figures posed on the card, drawn before all else (GpuModels.cs)
         readonly Gl.MeshPool pvMeshes = new Gl.MeshPool();
         int[] pvIx = new int[1 << 16];  // the frame's corners in the order they're drawn
         int pvIxN;
@@ -90,14 +94,19 @@ namespace Arena
                 k.Sent = true;
                 k.Low = low;
             }
+            PvFigureRun(k, at, prop, -1);
+        }
+
+        void PvFigureRun(MsKept k, Vector3 at, bool prop, int head)
+        {
             k.Queued = true;
-            pvFigs.Add(new PvFig { Kept = k, At = at });
+            pvFigs.Add(new PvFig { Kept = k, At = at, Head = head });
             pvRuns.Add(new PvRun { Group = pvGroup, Seq = pvRuns.Count, From = -1, To = -1, Fig = pvFigs.Count, Glow = pvGlowNow, Depth = pvDepth, Clear = pvClear,
                 Card = pvMode == 1 || pvMode == 4, Wall = pvWallNow, Prop = prop, Model = pvModelNow });
         }
 
         /// The look PvRunLook found, as the shader takes it: how much is gone, so nothing is 0.
-        Vector4 PvLookNow(bool glow) => new Vector4(1f - pvFade, 1f - pvRunLow, pvRunHole, glow ? 1f : 0f);
+        Vector4 PvLookNow(float w) => new Vector4(1f - pvFade, 1f - pvRunLow, pvRunHole, w);
 
         /// PvFlush's drawing: the runs, sorted already, far to near.
         void PvDrawGpu()
@@ -108,19 +117,30 @@ namespace Arena
                 if (pvLooks.Length < pvV.Count)
                     pvLooks = new Vector4[pvV.Count * 2];
                 pvIxN = 0;
-                pvParts.Clear();
+                pvParts.Clear(); pvSolids.Clear();
+                // the depth buffer in slices from the far end: one for each posed figure (and its ghost), and what's drawn between two of them lies between their slices
+                int slice = 0;
+                float slices = 2f * pvFigs.Count + 2f;
                 foreach (var run in pvRuns)
                 {
                     if (!PvRunLook(run))
                         continue;
                     if (run.Fig > 0)
                     {
-                        var look = PvLookNow(run.Glow);
-                        look.y = 0f;  // (in its triangles)
-                        pvParts.Add(new PvPart { Fig = run.Fig, Look = look });
+                        var look = PvLookNow(run.Glow ? 1f : 0f);
+                        look.y = 0f;  // (in its triangles, or its pose)
+                        var part = new PvPart { Fig = run.Fig, Look = look };
+                        if (pvFigs[run.Fig - 1].Head < 0)
+                            pvParts.Add(part);
+                        else
+                        {
+                            part.Slice = ++slice;
+                            GmSort(part);
+                        }
                         continue;
                     }
-                    Vector4 solid = PvLookNow(false), light = PvLookNow(true);
+                    Vector4 solid = PvLookNow((slice + 0.99f) / slices), light = solid;
+                    light.w += 2f;
                     for (int i = run.From; i < run.To; i++)
                         pvLooks[i * 3] = pvLooks[i * 3 + 1] = pvLooks[i * 3 + 2] = pvGlowOf[i] ? light : solid;
                     PvPartOf(run, default(Color), true);
@@ -133,13 +153,16 @@ namespace Arena
                             if (run.Fig == 0)
                                 PvPartOf(run, tint, false);
                             else if (!run.Glow)
-                                pvParts.Add(new PvPart { Fig = run.Fig, Tint = tint });
+                                pvParts.Add(new PvPart { Fig = run.Fig, Tint = tint, Slice = pvFigs[run.Fig - 1].Head < 0 ? 0 : ++slice });
                         }
-                PvSend(pvV.Count);
+                PvSend(pvV.Count, slices);
             }
             catch (System.Exception e)
             {
-                pvGpuBroken = true;  // (this frame's arena is lost; the next is drawn the other way)
+                if (gmPose)
+                    gmBroken = true;  // (this frame's arena is lost; the next is drawn the other way: figures as triangles, then all of it without the card)
+                else
+                    pvGpuBroken = true;
                 Debug.LogException(e);
             }
             finally
@@ -175,7 +198,7 @@ namespace Arena
         }
 
         /// The frame's triangles (`n` corners) onto the card, then its parts one by one.
-        void PvSend(int n)
+        void PvSend(int n, float slices)
         {
             Mesh mesh = null;
             if (pvIxN > 0)
@@ -196,19 +219,29 @@ namespace Arena
                     if (p.Fig == 0)
                         mesh.SetSubMesh(sub++, new SubMeshDescriptor(p.From, p.Count) { vertexCount = n }, plain);
             }
-            PvSetFrame();
+            PvSetFrame(pvMat);
+            pvMat.SetFloat(PvId.Test, gmPose ? 4f : 8f);
+            pvUsed = null;
+            if (gmPose)
+            {
+                GmSetFrame();
+                for (int i = pvSolids.Count - 1; i >= 0; i--)  // (near to far: what's hidden isn't worked out)
+                    GmSendSolid(pvSolids[i], slices);
+            }
             var place = Matrix4x4.identity;  // a figure's own space to the camera's: turned the same for all of them
             place.SetRow(0, new Vector4(pvRight.x, pvRight.y, pvRight.z, 0f));
             place.SetRow(1, new Vector4(pvUp.x, pvUp.y, pvUp.z, 0f));
             place.SetRow(2, new Vector4(pvFwd.x, pvFwd.y, pvFwd.z, 0f));
-            var was = default(PvPart);
             int at = 0;
             for (int i = 0; i < pvParts.Count; i++)
             {
                 var p = pvParts[i];
-                if (i == 0 || !p.Look.Equals(was.Look) || !p.Tint.Equals(was.Tint))
-                    PvSetPart(p);  // (few: most of the frame is drawn plain)
-                was = p;
+                if (p.Fig > 0 && pvFigs[p.Fig - 1].Head >= 0)
+                {
+                    GmSendRest(p, slices);
+                    continue;
+                }
+                PvUse(pvMat, 0, p.Look, p.Tint);  // (few: most of the frame is drawn plain)
                 if (p.Fig == 0)
                 {
                     Graphics.DrawMeshNow(mesh, Matrix4x4.identity, at++);
@@ -221,27 +254,30 @@ namespace Arena
         }
 
         /// What the whole frame shares.
-        void PvSetFrame()
+        void PvSetFrame(Material mat)
         {
-            pvMat.SetVector(PvId.Lens, new Vector4(pvCx, pvCy, pvFocal, 0f));
-            pvMat.SetVector(PvId.Shake, new Vector4(pvShakeX, pvShakeY, 0f, 0f));
-            pvMat.SetVector(PvId.Haze, new Vector4(PvFog.R, PvFog.G, PvFog.B, 1f));
-            pvMat.SetVector(PvId.Low, new Vector4(pvFadeY > 0f ? 1f / pvFadeY : 1f, PvFadeLow, 0f, 0f));
+            mat.SetVector(PvId.Lens, new Vector4(pvCx, pvCy, pvFocal, 0f));
+            mat.SetVector(PvId.Shake, new Vector4(pvShakeX, pvShakeY, 0f, 0f));
+            mat.SetVector(PvId.Haze, new Vector4(PvFog.R, PvFog.G, PvFog.B, 1f));
+            mat.SetVector(PvId.Low, new Vector4(pvFadeY > 0f ? 1f / pvFadeY : 1f, PvFadeLow, 0f, 0f));
             bool me = pvXray && pvMe >= 0;
             var b = me ? pvBodies[pvMe] : default(PvBody);
-            pvMat.SetVector(PvId.Body, new Vector4(b.Cx, b.Yb, b.Yt, me ? pvHoleR0 : 0f));
-            pvMat.SetVector(PvId.Hole, new Vector4(me ? 1f / Mathf.Max(1f, pvHoleR1 - pvHoleR0) : 1f, PvSeeThrough, 0f, 0f));
+            mat.SetVector(PvId.Body, new Vector4(b.Cx, b.Yb, b.Yt, me ? pvHoleR0 : 0f));
+            mat.SetVector(PvId.Hole, new Vector4(me ? 1f / Mathf.Max(1f, pvHoleR1 - pvHoleR0) : 1f, PvSeeThrough, 0f, 0f));
         }
 
-        /// What this part changes.
-        void PvSetPart(PvPart p)
+        /// What's drawn next: with this material's pass, look and tint.
+        void PvUse(Material mat, int pass, Vector4 look, Color tint)
         {
-            bool ghost = p.Tint.a > 0f;
-            pvMat.SetVector(PvId.Run, p.Look);
-            pvMat.SetVector(PvId.Tint, p.Tint);
-            pvMat.SetVector(PvId.Ghost, new Vector4(ghost ? PvGhostA : 1f, 0f, 0f, 0f));
-            pvMat.SetVector(PvId.Far, new Vector4(pvFogFrom, 1f / Mathf.Max(1f, pvFogSpan), ghost ? 0f : PvFogMost, 0f));
-            pvMat.SetPass(0);
+            if (mat == pvUsed && pass == pvUsedPass && look.Equals(pvUsedLook) && tint.Equals(pvUsedTint))
+                return;
+            pvUsed = mat; pvUsedPass = pass; pvUsedLook = look; pvUsedTint = tint;
+            bool ghost = tint.a > 0f;
+            mat.SetVector(PvId.Run, look);
+            mat.SetVector(PvId.Tint, tint);
+            mat.SetVector(PvId.Ghost, new Vector4(!ghost ? 1f : mat == gmMat ? PvGhostOnce : PvGhostA, 0f, 0f, 0f));
+            mat.SetVector(PvId.Far, new Vector4(pvFogFrom, 1f / Mathf.Max(1f, pvFogSpan), ghost ? 0f : PvFogMost, 0f));
+            mat.SetPass(pass);
         }
     }
 }

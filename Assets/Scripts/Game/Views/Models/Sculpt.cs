@@ -50,6 +50,8 @@ namespace Arena
             msEdge = edge;
             msEdgeW = 1.5f * Mathf.Max(20f, PvToCam(c.x, c.y, c.z).z) / pvFocal * Mathf.Clamp(px / 60f, 0.8f, 1.8f) * MsEdgeK;
             msGloss = 0.25f;
+            if (gmPose)
+                GmBegin();  // (posed and lit on the graphics card: GpuModels.cs)
         }
 
         bool msCast;   // the solids of Solids.cs asked for next are sculpted instead: bevelled, smooth, with an edge (between MsBegin and MsEnd)
@@ -76,6 +78,13 @@ namespace Arena
             public bool Sent;    // up to date there
             public float Low;    // how much of it fades out at the bottom of the screen (there too)
             public bool Queued;  // in the frame being collected: not to be changed until that is drawn
+            // posed there (GpuModels.cs): the meshes it is drawn with, its pose, Card's corners (Solid, then See: the see-through ones), its opacity
+            public bool Gm, Heavy, Faded, SeeAny, SeeEdge;
+            public readonly List<GmDraw> Draws = new List<GmDraw>();
+            public Vector4[] Pose = new Vector4[256];
+            public int PoseN, Solid, See;
+            public float Clear;
+            public Color Ink;    // its edge's
 
             /// Room for `more` without growing on the way.
             public void Room(int more)
@@ -100,6 +109,7 @@ namespace Arena
         readonly Stack<MsKept> msFree = new Stack<MsKept>();
 #pragma warning disable 0649
         internal static bool msKeepAll;  // no figure loses its hidden triangles (only Tools/Preview/ShotGpu.cs sets it, to compare)
+        internal static bool msFine;     // Blender's shapes as fine as the graphics card draws them (the same)
 #pragma warning restore 0649
         readonly List<MsKept> msLent = new List<MsKept>();  // built anew while still queued: free once the frame is drawn
         readonly List<int> msGone = new List<int>();
@@ -121,6 +131,7 @@ namespace Arena
                     msFree.Push(msKept[g]);
                     msKept.Remove(g);
                 }
+                GmSweep(now);
             }
             if (!msKept.TryGetValue(id, out var k))
                 return false;
@@ -130,6 +141,10 @@ namespace Arena
                 msCrowd = msDrawn;
                 msDrawn = msBuilds = 0;
             }
+            if (k.Gm != gmOn)
+                return false;
+            if (k.Gm && !k.Heavy)
+                return false;  // (the graphics card poses it: every frame)
             msDrawn++;
             // a small one every 2 to 6 frames, the more of them the fewer; no more than its share of them in one frame
             int every = msSeg < 1f ? Mathf.Clamp(Mathf.CeilToInt(msCrowd / 8f), 2, 6) : msSeg < 1.5f && id <= MsHeroIds ? 2 : 1;  // (a player at a middling size too)
@@ -141,7 +156,10 @@ namespace Arena
                     || every > 1 && msBuilds > msCrowd / every && now - k.Frame < every * 2 && turned > 0.95f);  // (a mob turning all at once: its share of them now, the rest over the next frames)
             k.Seen = now;
             if (same)
+            {
                 MsDraw(k);
+                gmOn = false;
+            }
             else
                 msBuilds++;
             return same;
@@ -158,6 +176,13 @@ namespace Arena
             }
             k.N = 0; k.Sent = false; k.Face = face; k.Phase = phase; k.White = mWhite; k.Alpha = mAlpha;
             k.Frame = k.Seen = Time.frameCount;
+            k.Gm = gmOn;
+            if (gmOn)
+            {
+                GmEnd(k);
+                MsDraw(k);
+                return;
+            }
             var at = new Vector3(mO.X, mO.Y, 0f);
             if (msInk.Count > 0)
             {
@@ -282,6 +307,8 @@ namespace Arena
 
         void MsDraw(MsKept k)
         {
+            if (k.Gm && pvMode != 2)
+                GmDrawKept(k, PvToCam(mO.X, mO.Y, 0f));
             if (k.N == 0 || pvMode == 2)
                 return;
             if (pvGpu)
@@ -323,9 +350,14 @@ namespace Arena
         /// msP and msN hold `rings` rings of `n` corners (world places, ways out): the faces between them, as one solid round `mid`.
         void MsSkin(int rings, int n, Rgba col, Vector3 mid, bool lit = true, bool flat = false)
         {
+            bool facet = flat || msFlat || msFinish == 0;
+            if (gmOn)
+            {
+                GmSkin(rings, n, col, mid, lit, facet);
+                return;
+            }
             M3Open(out int f0);
             Color own = MsBase(col);
-            bool facet = flat || msFlat || msFinish == 0;
             if (!facet)
                 for (int i = 0; i < rings * n; i++)
                     msC[i] = lit ? MsShade(own, msN[i]) : own;
@@ -616,9 +648,15 @@ namespace Arena
             Vector3 mid = MsW(c);
             for (int i = 0; i < 4; i++)
                 msN[i] = (msP[i] - mid).normalized;  // (for the edge: grown from its middle)
+            bool rim = msFinish == 2 && !msPlain && own.a > 0.8f && n.sqrMagnitude < 1.5f;  // (its six faces, not the bevels)
+            if (gmOn)
+            {
+                GmQuad(w, own, !msPlain, rim);
+                return;
+            }
             msC[0] = msC[1] = msC[2] = msC[3] = msPlain ? own : MsShade(own, w);
             MsPut(0, 1, 2, 3);
-            if (msFinish == 2 && !msPlain && own.a > 0.8f && n.sqrMagnitude < 1.5f)  // (its six faces, not the bevels)
+            if (rim)
                 MsRim4();
         }
 
@@ -644,6 +682,11 @@ namespace Arena
                 Vector3 at = (msP[0] + msP[1] + msP[2] + msP[3]) * 0.25f;
                 for (int q = 0; q < 4; q++)
                     msN[q] = edge ? (msP[q] - at).normalized : Vector3.zero;
+                if (gmOn)
+                {
+                    GmQuad(g, own, true, msFinish == 2 && edge && own.a > 0.8f);
+                    continue;
+                }
                 msC[0] = msC[1] = msC[2] = msC[3] = MsShade(own, g);
                 MsPut(0, 1, 2, 3);
                 if (msFinish == 2 && edge && own.a > 0.8f)

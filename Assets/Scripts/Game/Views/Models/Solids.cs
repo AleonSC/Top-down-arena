@@ -23,6 +23,7 @@ namespace Arena
         readonly List<M3Solid> m3Solids = new List<M3Solid>(64);
         V2 m3Up, m3Down, m3Right;   // screen up, down and right as arena directions (the camera's turn)
         Vector3 m3L;                // the light: ground part in arena axes (x, y down), z up
+        Vector3 pvLight;            // the camera view's, the same for all its models (GpuModels.cs)
         float m3Bias;               // added to the next solids' depth (a decal on a bigger solid)
         bool m3Pv;                  // this model goes through the projection (a camera view): its points in m3W, not m3Pts
         readonly List<Vector3> m3W = new List<Vector3>(512);  // (arena x, y; z up)
@@ -30,6 +31,7 @@ namespace Arena
         void M3Begin()
         {
             m3Pts.Clear(); m3W.Clear(); m3Faces.Clear(); m3Solids.Clear(); m3Bias = 0f;
+            gmOn = false;
             m3Pv = pvProject;
             if (m3Pv)  // (the light keeps to the camera: from its upper left, in front)
             {
@@ -43,6 +45,8 @@ namespace Arena
             }
             V2 lg = m3Right * -0.5f + m3Down * 0.35f;
             m3L = new Vector3(lg.X, lg.Y, 0.8f).normalized;
+            if (m3Pv)
+                pvLight = m3L;
         }
 
         /// A body point (x along the aim, y right, z up) on the screen, as an arena point.
@@ -144,10 +148,20 @@ namespace Arena
             }
         }
 
-        void M3Open(out int f0) => f0 = m3Faces.Count;
+        void M3Open(out int f0)
+        {
+            f0 = m3Faces.Count;
+            if (gmOn)
+                GmOpen();
+        }
 
         void M3Close(int f0, Vector3 centre)
         {
+            if (gmOn)
+            {
+                GmClose(centre);
+                return;
+            }
             if (m3Faces.Count > f0)
                 m3Solids.Add(new M3Solid { Depth = M3Depth(centre) + m3Bias * mU, Order = m3Solids.Count, F0 = f0, FN = m3Faces.Count - f0 });
         }
