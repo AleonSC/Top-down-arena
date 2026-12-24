@@ -2,8 +2,8 @@
 
 Status: **`cellblock` picked for the Warden and in the game (Dec 24)**, built as a kit laid by rule (`../ArenaKit/`); the other three are ideas for the
 other bosses, mockup only. **`comb` picked for the Hive Queen and in the game (Dec 24)**, the same way; `apiary` and `royal`, her other two, are mockup only.
-**The Twin Reapers' three (`cathedral`, `harvest`, `chains`) wait for a pick** (Dec 24). The 3D view (F8) as modelled walls, floor, crates
-and light instead of flat boxes. Map, sizes, camera, figures and shots are the game's own, exported from a running fight, so sight lines and
+**`cathedral` picked for the Twin Reapers and in the game (Dec 24)**; `harvest` and `chains`, their other two, are mockup only. The 3D view (F8) as
+modelled walls, floor, crates and light instead of flat boxes. Map, sizes, camera, figures and shots are the game's own, exported from a running fight, so sight lines and
 cover are today's.
 
 | `LOOK` | What it is |
@@ -38,8 +38,9 @@ shots are rose, blue and gold.
 | `stage.py` | what the looks share: figures, shots, lights, camera, the deck outside |
 | `looks.py` | the four looks |
 | `hive_looks.py` | the Hive Queen's three |
-| `reaper_looks.py` | the Twin Reapers' three: pierced walls, stained glass, scythes, chains, thatch |
 | `wax.py` | the hexagons, honey and wax they're made of, shared with her kit |
+| `reaper_looks.py` | the Twin Reapers' three: the chapel, scythes, chains, thatch |
+| `chapel.py` | the chapel's stone, stained glass, candles, banners and chests, and the two signs, shared with their kit |
 | `arena.py` | builds one look and renders it; `../Desk/post.py` finishes it |
 
 ```bash
@@ -52,5 +53,5 @@ HAZE=.05 BLOOM=.7 $V Tools/Blender/Desk/post.py out.exr out.png
 
 ## Building another one
 
-As `cellblock` and `comb` were: `../ArenaKit/README.md`. Blender only, to be faked or dropped: the floor's mirror, shots lighting the floor, see-through glass over
+As `cellblock`, `comb` and `cathedral` were: `../ArenaKit/README.md`. Blender only, to be faked or dropped: the floor's mirror, shots lighting the floor, see-through glass over
 glass (`glass` costs the most), bloom, haze.
