@@ -284,9 +284,12 @@ namespace Arena
             bool wb = DkSwitch(col.Next(24f), WardenBlender, "Blender Warden (3D view)");  // WardenBlender.cs
             if (wb != WardenBlender)
                 WardenBlender = wb;
-            bool bb = DkSwitch(col.Next(24f), BossBlender, "Blender bosses, unposed (3D view)");  // BossBlender.cs
+            bool bb = DkSwitch(col.Next(24f), BossBlender, "Blender bosses (3D view)");  // BossBlender.cs
             if (bb != BossBlender)
                 BossBlender = bb;
+            bool bu = DkSwitch(col.Next(24f), BossUnposed, "Blender bosses still unposed (3D view)");
+            if (bu != BossUnposed)
+                BossUnposed = bu;
 
             // LABS: the editors.
             DockHead(col.Next(18f), "LABS");

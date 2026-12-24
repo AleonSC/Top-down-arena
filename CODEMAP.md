@@ -686,7 +686,8 @@ Top-down and 3D (and first person, retired Dec 24: its code stays, nothing opens
 - `Game/Views/Models/SculptedInfall.cs`: the Singularity's faction as sculpted figures; `MsBand` (a flat ring) and `MsHole`
 - `Game/Views/Models/SculptedLarder.cs`: the Devourer's faction as sculpted figures, the butchers' robes, masks and hooks
 - `Game/Views/Models/SculptedPenumbral.cs`: the Eclipse's faction as sculpted figures: sun priests, stars, the Gnomon's sundial
-- `Game/Views/Models/BossBlender.cs`: the other nine bosses made in Blender, standing unposed (`BmStand`, first in each boss's figure function; `BossBlender` switch on F1, PlayerPrefs `boss_blender`, off by default)
+- `Game/Views/Models/BossBlender.cs`: the bosses made in Blender: their switches on F1 (`BossBlender`: those with poses, on by default; `BossUnposed`: the rest, standing as modelled, off), `BmBoss`, the joints a pose turns its groups about (`BmBone`, `BmHang`, `BmKnee`), `BmStand`
+- `Game/Views/Models/ColossusBlender.cs`: the Colossus made in Blender (`BmColossus`, called by `MsColossus`): its poses, slabs, charred stone and lava
 - `Game/Views/Models/SculptedPrison.cs`: the Warden's faction as sculpted figures: the officers and their gear, the Rioter and Shiv (the Thug: ThugModel.cs, the Riot Captain: RiotCaptainModel.cs)
 - `Game/Views/Models/FigureMesh.cs`: a figure made in Blender, in the 3D view: `FigureMesh.Get` reads `Resources/Figures/<name>.bytes` (skeleton, clips, three levels of detail); `FigurePose` (a clip, blended over the pose so far), `FigureEase` (no jump between clips), `FigurePaint`/`FigureCol` (a material's colour), `FigureDraw`
 - `Game/Views/Models/ThugModel.cs`: the Thug in the 3D view (`MsThug`): which of its clips plays and its colours of the moment; the model is `Tools/Blender/Thug.blend`
