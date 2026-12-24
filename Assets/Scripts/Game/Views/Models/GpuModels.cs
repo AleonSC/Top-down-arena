@@ -423,6 +423,8 @@ namespace Arena
                     edge += p.N[j];
                 if (edge.sqrMagnitude < 0.01f)
                     edge = p.N[c];
+                if (edge.sqrMagnitude < 0.01f)  // (a sliver's corner has no way of its own; without one the shader would leave it out and pull its face to the middle)
+                    edge = Vector3.forward;
                 if (!edged[i])
                     edge = Vector3.zero;
                 s.V[i] = p.V[c]; s.N[i] = p.N[c];
