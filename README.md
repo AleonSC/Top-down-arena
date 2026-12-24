@@ -1890,6 +1890,15 @@ Edge sets: **Centre gates** (one player gate in the middle of each edge, two ene
 player gates per edge, one enemy gate between them), **Sides only** (top and bottom walled, so you can only wrap left
 and right; enemy gates on all four edges).
 
+### The arena crashes and renders in
+
+In the 3D view the arena is a program (just the look: walls block as always):
+
+- **A run starts** in a glitching hologram. As wave 1 begins, the first boss's look renders in from the hub: grey shapes, then pictures, then lamps.
+- **A boss dies:** a shockwave from it takes the arena back down to the hologram, until the next wave renders in the next boss's look.
+- **Between other waves:** a ripple, then a panel of wall slips now and then, more often the nearer the boss.
+- **Reduced effects:** a plain fade and no slips.
+
 ## Paths
 
 With the Expanding arena off (Simple Arena), after each boss (and its rewards), the host picks one of **two paths** for the ten regular waves before the next

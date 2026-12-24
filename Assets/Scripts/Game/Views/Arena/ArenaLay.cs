@@ -30,6 +30,8 @@ namespace Arena
             public V2 P, Q;          // a face's two ends
             public bool Top, Solid;  // Solid: each quad checked for its back
             public float X0, Y0, X1, Y1;   // a top's box
+            public List<Vector4> Rims;     // a top's open edges, whatever the theme lays on them: the hologram's lines (ArenaGlitch.cs)
+            public float Round;      // a pillar's top: its radius
             public readonly List<ArQuad> Quads = new List<ArQuad>(8);
             public bool Lit;
             public ArWire[] Wires;   // strips that turn to the camera
@@ -79,6 +81,11 @@ namespace Arena
             foreach (var r in pvBoxes)
                 solids.Add(new Solid { Pos = new V2((r.X0 + r.X1) * 0.5f, (r.Y0 + r.Y1) * 0.5f), HW = (r.X1 - r.X0) * 0.5f, HH = (r.Y1 - r.Y0) * 0.5f });
             arUnion = SolidUnion.Build(solids);
+            if (ArPlain)
+            {
+                ArLayPlain();  // (ArenaCrash.cs)
+                return;
+            }
             var g = arUnion.Edges;
             for (int i = 0; i < g.Length; i += 4)
                 ArLayRun(new V2(g[i], g[i + 1]), new V2(g[i + 2], g[i + 3]));
@@ -284,10 +291,10 @@ namespace Arena
             }
             p.Quads.Add(ArOf(arNow.Crust ?? ArOneOf(arNow.Tops, cx, cy, 11), new Vector3(x0, y1, z), new Vector3(x1, y1, z), new Vector3(x1, y0, z), new Vector3(x0, y0, z), up, Color.white, u0, 1f - v1, u1, 1f - v0));
             const float E = 2.2f;
-            PvOpen(true, y0, x0, x1, -1f); foreach (var iv in pvOpen) if (!arNow.DressEdge(this, p, true, y0, iv.x, iv.y, -1f)) ArEdge(p, iv.x, y0, iv.y, y0 + E, 0.7f);
-            PvOpen(true, y1, x0, x1, 1f); foreach (var iv in pvOpen) if (!arNow.DressEdge(this, p, true, y1, iv.x, iv.y, 1f)) ArEdge(p, iv.x, y1 - E, iv.y, y1, 1f);
-            PvOpen(false, x0, y0, y1, -1f); foreach (var iv in pvOpen) if (!arNow.DressEdge(this, p, false, x0, iv.x, iv.y, -1f)) ArEdge(p, x0, iv.x, x0 + E, iv.y, 0.9f);
-            PvOpen(false, x1, y0, y1, 1f); foreach (var iv in pvOpen) if (!arNow.DressEdge(this, p, false, x1, iv.x, iv.y, 1f)) ArEdge(p, x1 - E, iv.x, x1, iv.y, 0.8f);
+            PvOpen(true, y0, x0, x1, -1f); foreach (var iv in pvOpen) if (ArRim(p, iv.x, y0, iv.y, y0 + E) && !arNow.DressEdge(this, p, true, y0, iv.x, iv.y, -1f)) ArEdge(p, iv.x, y0, iv.y, y0 + E, 0.7f);
+            PvOpen(true, y1, x0, x1, 1f); foreach (var iv in pvOpen) if (ArRim(p, iv.x, y1 - E, iv.y, y1) && !arNow.DressEdge(this, p, true, y1, iv.x, iv.y, 1f)) ArEdge(p, iv.x, y1 - E, iv.y, y1, 1f);
+            PvOpen(false, x0, y0, y1, -1f); foreach (var iv in pvOpen) if (ArRim(p, x0, iv.x, x0 + E, iv.y) && !arNow.DressEdge(this, p, false, x0, iv.x, iv.y, -1f)) ArEdge(p, x0, iv.x, x0 + E, iv.y, 0.9f);
+            PvOpen(false, x1, y0, y1, 1f); foreach (var iv in pvOpen) if (ArRim(p, x1 - E, iv.x, x1, iv.y) && !arNow.DressEdge(this, p, false, x1, iv.x, iv.y, 1f)) ArEdge(p, x1 - E, iv.x, x1, iv.y, 0.8f);
             arNow.DressTop(this, p, x0, y0, x1, y1, alongX, length);
             arPieces.Add(p);
         }
@@ -301,6 +308,13 @@ namespace Arena
             return Mathf.Max(0f, from);
         }
 
+        /// A top's open edge, for the hologram (true: so it can stand in a condition).
+        static bool ArRim(ArPiece p, float x0, float y0, float x1, float y1)
+        {
+            (p.Rims = p.Rims ?? new List<Vector4>(2)).Add(new Vector4(x0, y0, x1, y1));
+            return true;
+        }
+
         void ArEdge(ArPiece p, float x0, float y0, float x1, float y1, float k)
         {
             var c = arNow.Edge;
@@ -310,10 +324,10 @@ namespace Arena
         /// A pillar: the same panel all round it, its top cut from a tile.
         void ArLayRound(V2 c, float r)
         {
-            int n = Mathf.Clamp(Mathf.CeilToInt(MathX.Tau * r / ArHalf), 10, 40);
+            int n = Mathf.Clamp(Mathf.CeilToInt(MathX.Tau * r / (ArPlain ? PvSeg : ArHalf)), 10, ArPlain ? 32 : 40);
             float wide = Mathf.Min(1f, 2f * r * Mathf.Sin(MathX.Pi / n) / ArPanel), k = Mathf.Min(1f / (ArPanel * (arNow.Crust != null ? arNow.CrustOver : 1)), 0.47f / r);
             string pic = arNow.Panel(new ArRun { P = c }, 0f, 0f, false), top = arNow.Crust ?? ArOneOf(arNow.Tops, c.X, c.Y, 11);
-            var lid = new ArPiece { Mid = new Vector3(c.X, c.Y, PvWallH), R = r, Top = true, X0 = c.X - r, Y0 = c.Y - r, X1 = c.X + r, Y1 = c.Y + r };
+            var lid = new ArPiece { Mid = new Vector3(c.X, c.Y, PvWallH), R = r, Top = true, Round = r, X0 = c.X - r, Y0 = c.Y - r, X1 = c.X + r, Y1 = c.Y + r };
             arPics.TryGetValue(top, out var tp);
             for (int i = 0; i < n; i++)
             {
@@ -525,8 +539,13 @@ namespace Arena
                         arSlabs[key] = p = ArSlab(x, y, sx, sy, ax, ay, bx, by);
                     if (p == null)
                         continue;  // (under a wall)
-                    if (!p.Lit)
+                    if (!p.Lit && !ArPlain)
                         ArLightPiece(p);
+                    if (ArFxOn)
+                    {
+                        ArPutSlab(p);  // (rendering in, or crashed: ArenaGlitch.cs)
+                        continue;
+                    }
                     foreach (var q in p.Quads)
                         ArPut(q);
                 }
@@ -566,10 +585,18 @@ namespace Arena
             {
                 if (!ArSeen(PvToCam(p.Mid.x, p.Mid.y, 0f), p.R))
                     continue;
+                if (ArFxOn)
+                {
+                    var s = ArStageAt(p.Mid.x, p.Mid.y, true);
+                    if (s.Kind != ArKind.Made)
+                        continue;  // (no paint on a hologram)
+                    arDim = s.Dim;
+                }
                 if (!p.Lit)
                     ArLightPiece(p);
                 foreach (var q in p.Quads)
                     ArPut(q);
+                arDim = 1f;
             }
         }
 
@@ -608,17 +635,31 @@ namespace Arena
                 var c = PvToCam(p.Mid.x, p.Mid.y, p.Mid.z);
                 if (!ArSeen(c, p.R))
                     continue;
-                if (!p.Lit)
+                if (!p.Lit && !ArPlain)
                     ArLightPiece(p);
                 PvGroupAt((p.Mid.x - pvCam.x) * pvFwd.x + (p.Mid.y - pvCam.y) * pvFwd.y - p.Near);
-                ArPutPiece(p);
+                bool made = true;
+                float dim = 1f;
+                if (ArFxOn)
+                {
+                    var s = ArStageAt(p.Mid.x, p.Mid.y, false);
+                    ArPutAs(p, s);
+                    made = s.Kind == ArKind.Made && (s.Dim > 0.6f || !p.Glow);
+                    dim = s.Dim;
+                }
+                else
+                    ArPutPiece(p);
                 if (p.Top)
                     PvLidLight(p.X0, p.Y0, p.X1, p.Y1, PvWallH, PvWallLidLight);
                 else if (!p.Solid)
                     PvWallLight(p.P, p.Q, p.Out);
+                if (!made)
+                    continue;
+                arDim = dim;
                 if (p.Wires != null)
                     foreach (var w in p.Wires)
                         ArPutWire(w, w.A.x == w.B.x && w.A.y == w.B.y ? right : Mathf.Abs(w.B.x - w.A.x) > Mathf.Abs(w.B.y - w.A.y) ? upX : upY);
+                arDim = 1f;
                 if (p.Glow)
                     ArHalo(c);
             }
@@ -683,7 +724,7 @@ namespace Arena
         // --- Crates -------------------------------------------------------------------------------------------------------------------------
 
         /// Is a prop drawn as one of the theme's crates?
-        bool ArCrated(Prop p) => arNow != null && pvProject && Game.IsCrate(p);
+        bool ArCrated(Prop p) => ArOwn && pvProject && Game.IsCrate(p) && !(ArFxOn && ArStageAt(p.Pos.X, p.Pos.Y, true).Kind == ArKind.Holo);
 
         /// A crate from the kit, `lift` off the floor; what's drawn next lies on its top (its cracks, the flash when it's hit).
         void ArCrate(Prop p, V2 at, out float h)
