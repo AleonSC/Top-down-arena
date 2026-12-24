@@ -62,6 +62,11 @@ namespace Arena
         /// Both arms, shoulder to hand, in the owner's colour (`grip` the lead hand, `off` the other): for weapons drawn in their own hands.
         void DrawMeleeArms(V2 o, V2 side, V2 grip, V2 off, Rgba arm, float alpha)
         {
+            if (wpOn)  // (the 3D view: Views/Models/WeaponBlender.cs)
+            {
+                WpArms(grip, off, new V2(-side.Y, side.X));
+                return;
+            }
             V2 shLead = o - side * 11f, shOff = o + side * 11f;
             var dark = new Rgba(0.04f, 0.04f, 0.06f, alpha);
             Line(shOff, off, 7.2f, dark);
@@ -72,6 +77,8 @@ namespace Arena
 
         void DrawMeleeGloves(V2 a, V2 b, Rgba rim, Rgba fill)
         {
+            if (wpOn)
+                return;  // (they came with its arms: WpArms)
             Circle(a, 5f, rim, 12);
             Circle(a, 3.9f, fill, 12);
             Circle(b, 5f, rim, 12);
@@ -844,6 +851,22 @@ namespace Arena
         void HammerAt(V2 o, float a, float h, float r, float alpha, bool hands, Rgba arm, float spike, float twist)
         {
             V2.Axes(a, out V2 dir, out V2 side);
+            if (hands && WpPose(o, alpha, "Warhammer"))  // (the 3D view: Views/Models/WeaponBlender.cs)
+            {
+                float top = Mathf.Lerp(-17f, 30f, h) + 8f * h * (1f - h);  // its head's height over the hands: in the floor, raised over the shoulder
+                float slope = top / Mathf.Max(20f, r - 20f), butt = Mathf.Max(-14f, r - 88f);
+                wpSlope = slope; wpZ = slope * (butt - 20f);
+                WpAdd("WarhammerShaft", o + dir * butt, dir, 1f, (r - butt) * Mathf.Sqrt(1f + slope * slope) / 88f);
+                wpZ = slope * (r - 20f);
+                wpHot = new Rgba(1f, 0.55f, 0.2f, 0.6f);
+                WpAdd("Warhammer", o + dir * r, dir);
+                if (spike > 0f)
+                    WpAdd("WarhammerSpikes", o + dir * r, dir);
+                wpZ = 0f;
+                WpArms(o + dir * 15f, o + dir * 30f, dir);
+                WpDone();
+                return;
+            }
             V2 ground = o + dir * r, head = ground + new V2(0f, -26f * h);
             float sk = 1f - 0.5f * h;
             Circle(ground + new V2(0f, 4f), 13f * sk, new Rgba(0f, 0f, 0f, (0.22f + 0.25f * (1f - h)) * alpha), 16);
@@ -1151,6 +1174,15 @@ namespace Arena
             // Needle: the hand and arm reach with the thrust, the thin blade flexes at the end of it, a swept hilt, and the
             // off hand stays behind your back.
             float x01 = Mathf.Clamp01((reach - 26f) / 104f), flex = bend * 5f;
+            if (WpPose(o, alpha, "Rapier"))  // (the 3D view: Views/Models/WeaponBlender.cs)
+            {
+                V2 h = o + dir * (12f + 12f * x01) - side * 3f;
+                WpAdd("Rapier", h, dir);
+                WpAdd("RapierBlade", h + dir * 8f, dir, 1f, Mathf.Max(0.3f, (reach - 20f - 12f * x01) / 98f));
+                WpArm(1, h, dir); WpArm(-1, o - dir * 10f + side * 9f, side);
+                WpDone();
+                return;
+            }
             Rgba armc = arm.A > 0f ? arm : new Rgba(0.29f, 0.66f, 0.61f), leather = new Rgba(0.72f, 0.56f, 0.34f, alpha), hide = new Rgba(0.16f, 0.11f, 0.06f, alpha);
             V2 hand = o + dir * (12f + 12f * x01);
             Line(o - side * 4f, o - dir * 9f + side * 9f, 5f, armc.WithAlpha(alpha));
@@ -1272,6 +1304,15 @@ namespace Arena
             // Moonlit Crescent: a wide blade with a fuller, a big gold guard, held in two gloved hands joined to the body by arms.
             const float gx = 36f;
             float L = reach * 0.98f, w = 7.6f;
+            if (WpPose(o, alpha, "Greatsword"))  // (the 3D view: Views/Models/WeaponBlender.cs)
+            {
+                wpHot = Rgba.White.WithAlpha(bright ? 0.8f : 0f);
+                WpAdd("Greatsword", o + dir * 17f, dir);
+                WpAdd("GreatswordBlade", o + dir * gx, dir, 1f, (L - gx) / 85.5f);
+                WpArms(o + dir * 30f, o + dir * 17f, dir);
+                WpDone();
+                return;
+            }
             Rgba armc = arm.A > 0f ? arm : new Rgba(0.29f, 0.66f, 0.61f), dark = new Rgba(0.05f, 0.1f, 0.1f, alpha), leather = new Rgba(0.72f, 0.56f, 0.34f, alpha), hide = new Rgba(0.16f, 0.11f, 0.06f, alpha);
             V2 h1 = o + dir * 17f, h2 = o + dir * 31f;
             Line(o - side * 3f, h1, 7.2f, dark);

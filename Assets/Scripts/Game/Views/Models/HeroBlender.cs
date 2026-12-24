@@ -54,7 +54,8 @@ namespace Arena
             // how it stands: leaning into its run, turned a little by what its hands do
             M3Walk(p.Id, out float swing, out float amt, out V2 mv);
             float bob = Mathf.Abs(swing) * amt * 1.3f * (robed ? 0.6f : 1f), breath = 0.3f * Mathf.Sin(t * 2.2f + p.Id);
-            float twist = arms ? Mathf.Clamp((lh.x - rh.x) * 0.018f, -0.3f, 0.3f) : 0f, lean = 0.03f + 0.10f * mv.X * amt;
+            var body = WpBodyOf(p.Id);
+            float twist = arms ? Mathf.Clamp((lh.x - rh.x) * 0.018f, -0.3f, 0.3f) : HeroSwing(body), lean = 0.03f + 0.10f * mv.X * amt;
             var hips = bmRoot.Turn(V3(0f, 0f, 17.5f), 0.04f * mv.X * amt, twist * 0.35f + 0.10f * swing * amt, -0.06f * mv.Y * amt, V3(0f, 0f, bob));
             var chest = hips.Turn(V3(0f, 0f, 18.5f), lean, twist * 0.65f - 0.14f * swing * amt, 0f, V3(0f, 0f, breath));
             var head = chest.Turn(V3(0f, 0f, 36f), -lean * 0.8f, -twist, 0.04f * mv.Y * amt);
@@ -105,7 +106,10 @@ namespace Arena
                 }
             }
 
-            // the shoulders, the arms to its hands
+            // the shoulders, the arms to its hands (kept for a weapon that brings its own arms: WeaponBlender.cs)
+            body.R = chest.At(V3(0f, 10.4f * wd, 31.5f)); body.L = chest.At(V3(0f, -10.4f * wd, 31.5f));
+            body.Thick = thick; body.Aim = mDir.Angle; body.Alpha = mAlpha; body.White = mWhite; body.Frame = Time.frameCount;
+            pvJoin = p.Id + 1;
             for (int s = 1; s >= -1; s -= 2)
             {
                 Vector3 sh = chest.At(V3(0f, s * 10.4f * wd, 31.5f)), h = s > 0 ? rh : lh;
@@ -146,6 +150,36 @@ namespace Arena
             return true;
         }
 
+        WpBody WpBodyOf(int id)
+        {
+            if (!wpBodies.TryGetValue(id, out var b))
+                wpBodies[id] = b = new WpBody();
+            return b;
+        }
+
+        /// How far the chest turns after hands that swing a weapon of their own: where they were a frame ago.
+        static float HeroSwing(WpBody b)
+        {
+            if (Time.frameCount - b.Hands > 2)
+                return 0f;
+            Vector3 mid = (b.HandR + b.HandL) * 0.5f;
+            return Mathf.Clamp((b.HandL.x - b.HandR.x) * 0.012f + 0.45f * Mathf.Atan2(mid.y, Mathf.Max(6f, mid.x + 6f)), -0.6f, 0.6f);
+        }
+
+        /// Its fists again, over a weapon that lies flat in them.
+        bool BmHeroFists(Player p, Vector3 rh, Vector3 lh)
+        {
+            var m = HeroOf(p.Kit);
+            if (m == null)
+                return false;
+            bmM = m; bmLv = BmLevel;
+            bmTint = Rgba.White; bmHot = default(Rgba);
+            var b = WpBodyOf(p.Id);
+            BmHeroArm(1, b.R, rh, heroRodR, b.Thick, true);
+            BmHeroArm(-1, b.L, lh, heroRodL, b.Thick, true);
+            return true;
+        }
+
         /// The names of a role's own groups.
         sealed class HeroGroup
         {
@@ -182,7 +216,7 @@ namespace Arena
         }
 
         /// An arm from its shoulder to a hand closed at `at` round something that runs along `rod`: `s` 1 its right, -1 its left.
-        void BmHeroArm(int s, Vector3 sh, Vector3 at, Vector3 rod, float thick)
+        void BmHeroArm(int s, Vector3 sh, Vector3 at, Vector3 rod, float thick, bool fistOnly = false)
         {
             Vector3 d = at - sh;
             if (d.magnitude > 28f)
@@ -193,12 +227,15 @@ namespace Arena
             Vector3 wrist = at - (across * 0.75f + d * 0.25f).normalized * (3.3f * thick), bend = V3(-0.7f, s * 0.55f, -0.9f);
             float far = Mathf.Max(0.1f, (wrist - sh).magnitude), stretch = Mathf.Max(1f, far / 23.9f), half = 12f * stretch;
             Vector3 joint = BmKnee(sh, wrist, half, half, bend), up = (joint - sh).normalized, end = (wrist - joint).normalized;
-            BmPlace(sh, up, (bend - up * Vector3.Dot(bend, up)).normalized);
-            if (s < 0)
-                bmY = -bmY;
-            bmBend = Mathf.Acos(Mathf.Clamp(Vector3.Dot(up, end), -1f, 1f));
-            bmBendX = 12f; bmBendZ = 0f; bmScale = thick;
-            BmDraw(bmM.Part("arm", bmLv), stretch / thick, 0f);
+            if (!fistOnly)
+            {
+                BmPlace(sh, up, (bend - up * Vector3.Dot(bend, up)).normalized);
+                if (s < 0)
+                    bmY = -bmY;
+                bmBend = Mathf.Acos(Mathf.Clamp(Vector3.Dot(up, end), -1f, 1f));
+                bmBendX = 12f; bmBendZ = 0f; bmScale = thick;
+                BmDraw(bmM.Part("arm", bmLv), stretch / thick, 0f);
+            }
             BmHang("fist", HeroSide(BmBone.Along(at, across, rod), s), 0.4f, thick);
         }
 

@@ -252,6 +252,40 @@ namespace Arena
                 Arc(c, r + th / 2f - 0.8f, 1.4f, Rgba.White.WithAlpha(0.35f * ghost), N, a0, sw);
                 return;
             }
+            float k = o.Braced ? 1f : 0f, ram = Mathf.Clamp01(p.BbRam / Game.BbRamMax);
+            bool full = p.BbRam >= Game.BbRamMax - 0.01f;
+            Rgba film = full ? Game.BbGold : Game.BbGlow;
+            bool made = WpPose(c, 1f, "BulwarkPanel", p);  // (the 3D view: panels side by side along the curve, Views/Models/WeaponBlender.cs)
+            if (made)
+            {
+                int panels = Mathf.Max(3, Mathf.RoundToInt(sw * r / 11f) | 1);
+                float da = sw / panels, wide = 2f * r * Mathf.Sin(da * 0.5f);
+                wpTint = Rgba.White.Mix(new Rgba(1.6f, 1.6f, 1.6f), Mathf.Clamp01(o.Flash));
+                wpHot = film.WithAlpha(0.4f + 0.6f * ram);
+                for (int i = 0; i < panels; i++)
+                {
+                    float a = a0 + da * (i + 0.5f);
+                    V2 n = V2.FromAngle(a), along = n.Orthogonal() * -1f;
+                    WpAdd("BulwarkPanel", c + n * (r * Mathf.Cos(da * 0.5f)), along, 1f, wide / 10f);
+                }
+                for (int e = -1; e <= 1; e += 2)
+                {
+                    V2 n = V2.FromAngle(o.Ang + e * o.Half);
+                    WpAdd("BulwarkEnd", c + n * r, n.Orthogonal() * -e, 1f, 1f, e < 0);
+                }
+                V2 front = V2.FromAngle(o.Ang);
+                WpAdd("BulwarkBoss", c + front * (r + 1.5f), front, 1f + 0.12f * o.Flash + (full ? 0.05f * Mathf.Sin(t * 10f) : 0f));
+                wpTint = Rgba.White;
+                WpDone();
+                if (k > 0f)
+                {
+                    Arc(c, r + th / 2f + 5f, 7f, film.WithAlpha(0.14f), N, a0, sw);
+                    Arc(c, r + th / 2f + 3.5f, 1.2f, film.WithAlpha(0.5f + 0.2f * Mathf.Sin(t * 6f)), N, a0, sw);
+                }
+                if (fxOn && ram > 0f)
+                    GlowDisc(c + front * (r + 1f), 20f, film, 0.7f * ram);
+                return;
+            }
             Arc(c + new V2(2f, 3f), r, th + 2f, new Rgba(0f, 0f, 0f, 0.35f), N, a0, sw);  // its shadow on the floor
             V2 e0 = c + V2.FromAngle(a0) * r, e1 = c + V2.FromAngle(a0 + sw) * r;     // the rounded ends
             Circle(e0, th / 2f, BbEnamel, 10);
@@ -277,9 +311,6 @@ namespace Arena
                 if (fxOn)
                     GlowDisc(c + V2.FromAngle(o.Ang) * r, 30f, Rgba.White, 0.5f * o.Flash);
             }
-            float k = o.Braced ? 1f : 0f, ram = Mathf.Clamp01(p.BbRam / Game.BbRamMax);
-            bool full = p.BbRam >= Game.BbRamMax - 0.01f;
-            Rgba film = full ? Game.BbGold : Game.BbGlow;
             if (k > 0f)  // braced: a film of light along the face, bright motes running round it
             {
                 Arc(c, r + th / 2f + 5f, 7f, film.WithAlpha(0.14f), N, a0, sw);
@@ -306,6 +337,8 @@ namespace Arena
         /// The kite shield seen flat from above, spinning (thrown): `spin` its turn, `ghost` > 0 a faded blue copy.
         void DrawBbKite(V2 c, float spin, float scale, float ghost)
         {
+            if (ghost <= 0f && WpLoose("BulwarkKite", c, spin, 22f, 1f, scale))
+                return;  // (the 3D view: Views/Models/WeaponBlender.cs)
             var pts = BbKitePts;
             int n = pts.Length;
             var w = new V2[n];

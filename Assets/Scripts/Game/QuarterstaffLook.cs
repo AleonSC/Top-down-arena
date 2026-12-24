@@ -208,6 +208,30 @@ namespace Arena
                 rearHand = V2.Lerp(rearHand, head + new V2(-4f, 9f), upright);
                 leadHand = V2.Lerp(leadHand, head + new V2(5f, 5f), upright);
             }
+            if (WpPose(o, 1f, "Quarterstaff"))  // (the 3D view: Views/Models/WeaponBlender.cs)
+            {
+                // its two ends: through the rear hand, rising with the lift; planted, upright over its foot
+                float shine = Mathf.Max(lit * 0.75f, bright), rise = 0.5f * lift, far = (floor - o).Length;
+                Vector3 top = new Vector3(floor.X, floor.Y, (far - rearAt) * rise), foot = top - new Vector3(dir.X, dir.Y, rise).normalized * StaffLength;
+                if (upright > 0.01f)
+                {
+                    top = Vector3.Lerp(top, new Vector3(floor.X, floor.Y, 52f), upright);
+                    foot = Vector3.Lerp(foot, new Vector3(floor.X, floor.Y, -MsHeldZ), upright);
+                }
+                Vector3 along = (top - foot).normalized;
+                V2 flat = new V2(along.x, along.y);
+                wpSlope = along.z; wpZ = foot.z;
+                WpAdd("Quarterstaff", new V2(foot.x, foot.y), flat, 1f, ((top - foot).magnitude - 9f) / 149f);
+                wpZ = top.z; wpHot = StaffCold.Mix(StaffHot, Mathf.Clamp01(shine + 0.15f)).WithAlpha(1f);
+                WpAdd("StaffLantern", new V2(top.x, top.y), flat, 1.05f);
+                WpAdd("StaffFlame", new V2(top.x, top.y), flat, 0.9f + 0.35f * shine);
+                wpZ = 0f;
+                WpArms(rearHand, leadHand, flat);
+                WpDone();
+                if (shine > 0.02f)
+                    GlowDisc(head, 16f + 26f * shine, StaffGold, 0.22f + 0.4f * shine);
+                return;
+            }
             float sc = 1f + 0.32f * lift;
             // shadows on the floor: the shaft and the lantern, further off the more it's raised
             V2 sh = new V2(4f, 6f) + new V2(6f, 10f) * lift;

@@ -528,6 +528,17 @@ namespace Arena
             float a = aim + m.A, tw = 0.3f * m.A;
             V2 dir = V2.FromAngle(a), side = new V2(-dir.Y, dir.X);
             float tipR = reach * m.K, sc = 1f + 0.2f * m.Lift, cr = Mathf.Cos(m.Roll), pole = Mathf.Max(reach * 0.95f, tipR - 6f);  // (a long reach slides the pole out through the hands)
+            if (WpPose(o, alpha, "HalberdHead"))  // (the 3D view: Views/Models/WeaponBlender.cs)
+            {
+                wpZ = 16f * m.Lift; wpRoll = m.Roll;
+                V2 tip = o + dir * tipR;
+                WpAdd("HalberdHead", tip, dir);
+                WpAdd("HalberdShaft", tip - dir * pole, dir, 1f, (pole - 24f) / 166f);
+                if (!ghost)
+                    WpArms(o + dir * 16f, o + dir * 40f, dir);
+                WpDone();
+                return;
+            }
             for (int pass = 0; pass < 2; pass++)  // 0: its shadow on the floor, 1: the weapon
             {
                 bool sh = pass == 0;

@@ -123,7 +123,8 @@ namespace Arena
                 Line(rig.Rope[i] + sh, rig.Rope[i + 1] + sh, 2.2f, new Rgba(0f, 0f, 0f, 0.22f));
             Circle(head + sh + new V2(z * 14f, z * 20f), 8.5f * (1f + z * 0.3f), new Rgba(0f, 0f, 0f, 0.3f - z * 0.12f), 12);
 
-            // arms, pauldrons, the haft and both hands
+            // arms, pauldrons, the haft and both hands (the 3D view: Views/Models/WeaponBlender.cs)
+            bool made = WpPose(o, 1f, "Censer");
             float body = aim + m.Sp + m.Tw;
             float bless = m.Bless;
             if (s != null && !cast)
@@ -138,6 +139,30 @@ namespace Arena
             V2 blessAt = o + V2.FromAngle(body - 0.4f) * 20f;
             handL = handL + (blessAt - handL) * Mathf.Clamp01(bless);
             Rgba armc = p.Def.Color;
+            if (made)
+            {
+                WpAdd("CenserHaft", grip, along);
+                WpArms(handR, handL, along);
+                float drop = fx == null ? -7f : -2f;  // (at rest it hangs lower than the hand)
+                for (int i = 0; i < CenserLinks; i++)
+                {
+                    V2 a = rig.Rope[i], b = rig.Rope[i + 1], d = b - a;
+                    float u0 = (float)i / CenserLinks, u1 = (i + 1f) / CenserLinks, len = Mathf.Max(0.5f, d.Length);
+                    for (int k = 0; k < 2; k++)  // two links to a stretch, each turned on its side after the last
+                    {
+                        wpZ = Mathf.Lerp(drop * Mathf.Pow(Mathf.Lerp(u0, u1, 0.25f + 0.5f * k), 2f), 0f, 0f) + z * 26f * Mathf.Lerp(u0, u1, 0.25f + 0.5f * k);
+                        wpRoll = k * 1.57f; wpSlope = 0f;
+                        WpAdd("ChainLink", a + d * (0.25f + 0.5f * k), d / len, 1f, Mathf.Clamp(len / 6.6f, 0.4f, 1.6f));
+                    }
+                }
+                wpRoll = 0f;
+                wpZ = drop + z * 26f - 8f; wpHot = CenserGlow.Mix(Rgba.White, 0.25f).WithAlpha(s != null ? 0.8f : 0.2f);
+                float turn = t * 0.8f;
+                WpAdd("Censer", head, V2.FromAngle(turn), 1f + z * 0.2f);
+                WpDone();
+                GlowDisc(head, 24f, CenserGlow, s != null ? 0.5f : 0.25f);
+                return;
+            }
             for (int k = 0; k < 2; k++)
             {
                 V2 sPt = o + V2.FromAngle(body + (k == 0 ? 1.48f : -1.48f)) * 11.5f, hand = k == 0 ? handR : handL;

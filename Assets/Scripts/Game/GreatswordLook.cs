@@ -387,6 +387,11 @@ namespace Arena
             V2.Axes(ang, out V2 dir, out V2 side);
             const float gx = 36f;
             float L = reach, w = 7.6f;
+            if (WpLoose("Greatsword", o + dir * 17f, ang, 22f, alpha, 1f, 0f, 0f, null))
+            {
+                WpLoose("GreatswordBlade", o + dir * gx, ang, 22f, alpha);
+                return;
+            }
             Line(o - dir * 6f, o + dir * gx, 5f, new Rgba(0.23f, 0.17f, 0.12f, alpha));
             Line(o - dir * 6f, o + dir * gx, 3f, MeleeHandle.WithAlpha(alpha));
             Circle(o - dir * 7f, 3.4f, new Rgba(0.72f, 0.6f, 0.29f, alpha), 8);

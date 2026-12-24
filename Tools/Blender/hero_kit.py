@@ -362,7 +362,7 @@ def face(m=SKIN, s=1.0, nose=True, ratio=0.09, dark=None):
 
 def cabochon(at, out, r, m, ring=GOLD, bias=2.0, h=0.6):
     """A stone in a setting."""
-    k = Part().add(lathe([(0, r * 1.35), (0.35, r * 1.3), (0.5, r * 1.05)], on(ring, bias), 12, True, False), lathe([(0.3, r), (0.3 + r * h * 0.6, r * 0.8), (0.3 + r * h, 0.05)], on(m, bias + 0.4), 10, False, True)); return k.aim(at, out)
+    k = Part().add(lathe([(0, r * 1.35), (0.35, r * 1.3), (0.5, r * 1.05)], on(ring, bias), 12, True, False), lathe([(0.3, r), (0.3 + r * h * 0.6, r * 0.8), (0.3 + r * h, 0.05)], on(m, bias + 0.4), 10, False, True)); return k.aim(at, out, (1, 0, 0) if abs(unit(out)[2]) > 0.97 else (0, 0, 1))
 
 
 def gem(at, out, w, h, m, bias=2.0, ring=GOLD, up=(0, 0, 1)):

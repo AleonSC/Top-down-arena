@@ -323,6 +323,7 @@ namespace Arena
                 if (z > 0.04f)
                     Circle(ground, 9f * (1f + z * 0.4f), new Rgba(0f, 0f, 0f, 0.3f - 0.08f * z), 14);  // its shadow on the floor
             }
+            bool made = WpPose(o, 1f, "Gauntlet");  // (the 3D view: Views/Models/WeaponBlender.cs)
             // the lower fist first, so a raised one is on top
             bool rightFirst = m.Rz <= m.Lz;
             for (int n = 0; n < 2; n++)
@@ -331,6 +332,21 @@ namespace Arena
                 V2 s = o + V2.FromAngle(body + (right ? 1.48f : -1.48f)) * 12f, f = KnuckleFist(o, aim, m, right);
                 bool det = right && rDet != 0;
                 V2 hand = det ? s + dir * 12f : f;  // a fist fired off on its chain: the arm ends in a stub at the wrist
+                if (made)
+                {
+                    float lift = right ? m.Rz : m.Lz;
+                    V2 flat = o + dir * ((right ? m.Rx : m.Lx) + m.Dx) + side * (right ? m.Ry : m.Ly), on = flat - (o + V2.FromAngle(body + (right ? 1.48f : -1.48f)) * 11f);
+                    V2 aimed = det || on.IsZero ? dir : (dir * 0.6f + on.Normalized() * 0.4f).Normalized();
+                    wpZ = 14f * lift;
+                    WpArm(right ? 1 : -1, det ? hand : flat, aimed.Orthogonal() * (right ? 1f : -1f));
+                    wpHot = (gold ? KnGold : KnArc).Mix(Rgba.White, 0.35f * m.G).WithAlpha(1f);
+                    wpRoll = right ? -0.6f : 0.6f;
+                    WpAdd("Gauntlet", flat, aimed, 1f, 1f, !right);
+                    wpRoll = 0f;
+                    if (det)
+                        KnuckleCable(hand, flat - dir * 12f);
+                    continue;
+                }
                 Line(s, hand, 7.5f, KnInk);
                 Line(s, hand, 5f, armCol.Mix(KnSleeve, 0.35f));
                 Circle(s, 6.2f, KnInk, 12);
@@ -354,6 +370,7 @@ namespace Arena
                 }
                 DrawGauntlet(f, ang, right ? m.Rz : m.Lz, m.G, t, right ? 1 : -1, gold);
             }
+            WpDone();
         }
 
         /// One coiled gauntlet: the cuff with its three coils, the plated fist, the glowing knuckle band and its studs.

@@ -214,6 +214,17 @@ namespace Arena
             V2 dS = V2.FromAngle(sw), dL = V2.FromAngle(sh);
             V2 hR = o + dS * (7f + 7f * m.Reach), hL = o + dL * (m.ShieldD * 0.7f + 3f);
             V2 sR = o + LnRot(new V2(1f, 9.5f), aim + twist), sL = o + LnRot(new V2(1f, -9.5f), aim + twist);
+            if (WpPose(o, alpha, "VowSword"))  // (the 3D view: Views/Models/WeaponBlender.cs)
+            {
+                wpHot = stanceCol.WithAlpha(1f);
+                WpAdd("VowSword", hR, dS);
+                WpAdd("VowShield", hL, dL, 0.85f + 0.15f * m.ShieldS);
+                WpArm(1, hR, dS); WpArm(-1, hL, dL.Orthogonal());
+                WpDone();
+                if (guard > 0f)
+                    VgLattice(hL, dL, m.ShieldS, stanceCol, alpha, guard);
+                return;
+            }
             DrawVgSword(hR + new V2(3f, 4f), dS, true, stanceCol, alpha);  // its shadow
             LanceArm(o, sR, hR, alpha);
             DrawVgSword(hR, dS, false, stanceCol, alpha);
@@ -300,6 +311,14 @@ namespace Arena
             Circle(boss, 3f * k, LnDark.WithAlpha(alpha), 10);
             Circle(boss, 2.2f * k, VgWhite.WithAlpha(alpha), 10);
             if (guard > 0f)
+                VgLattice(hand, face, scale, col, alpha, guard);
+        }
+
+        /// The lattice of light in front of the shield while it guards.
+        void VgLattice(V2 hand, V2 face, float k, Rgba col, float alpha, float guard)
+        {
+            float ang = face.Angle, span = 2f + (k - 1f) * 1.1f, r1 = 16.5f * k;
+            V2 c = hand - face * (10f * k);
             {
                 float R = r1 + 7f, sp = span + 0.5f;
                 for (int j = 0; j < 3; j++)

@@ -255,6 +255,14 @@ namespace Arena
             V2 hR, dR, hL, dL;
             TwinHand(o, aim, m, true, out hR, out dR);
             TwinHand(o, aim, m, false, out hL, out dL);
+            if (!chickenOn && WpPose(o, alpha, "Sabre"))  // (the 3D view: Views/Models/WeaponBlender.cs)
+            {
+                if (bladeR) WpAdd("Sabre", hR, dR);
+                if (bladeL) WpAdd("Sabre", hL, dL);
+                WpArm(1, hR, dR); WpArm(-1, hL, dL);
+                WpDone();
+                return;
+            }
             V2 sh = new V2(3f, 5f);
             chickCur = chickR;
             if (bladeR) DrawSabre(hR + sh, dR.Angle, alpha, true);

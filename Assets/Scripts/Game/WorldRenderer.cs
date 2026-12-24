@@ -546,7 +546,10 @@ namespace Arena
             DrawPossessTop(t);  // Possess: the aura, time ring and runes round the enemy a player is in (PossessLook.cs)
             DrawStonespearLeftovers(t);  // spent Stonespear spears and their dust (StonespearLook.cs)
             foreach (var fx in game.Effects)
+            {
                 DrawEffect(fx, t);
+                WpFlush();  // (the 3D view: a swing's weapon and arms, Views/Models/WeaponBlender.cs)
+            }
         }
 
         // --- Per-frame buckets: the looks ask for their own kind instead of each filtering the whole list ---------------
