@@ -44,7 +44,8 @@ namespace Arena
             if (!BloomReady() || UnityEngine.Screen.width < 2 || UnityEngine.Screen.height < 2)  // (minimised: nothing to draw into)
                 return;
             bloomScreen = RenderTexture.active;
-            bloomWorld = RenderTexture.GetTemporary(UnityEngine.Screen.width, UnityEngine.Screen.height, 0, RenderTextureFormat.Default, RenderTextureReadWrite.Default, Mathf.Max(1, QualitySettings.antiAliasing));
+            // (with a depth buffer: the 3D view's models hide their own far sides by it, GpuModels.cs)
+            bloomWorld = RenderTexture.GetTemporary(UnityEngine.Screen.width, UnityEngine.Screen.height, 24, RenderTextureFormat.Default, RenderTextureReadWrite.Default, Mathf.Max(1, QualitySettings.antiAliasing));
             RenderTexture.active = bloomWorld;
             GL.Clear(false, true, ScreenGround);
         }

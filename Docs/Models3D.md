@@ -19,6 +19,7 @@ The 3D view's models more detailed and refined, and every enemy a real figure in
   (`MsAgain`; a new phase, a hit flash or a turn builds it at once), and drops the triangles nearer ones cover (`MsHidden`).
   In the mono preview (`DRAWPERF`) Neon went from +13 to +23 ms a frame over the raised drawings with 24 enemies to about
   +5 ms, and +9 ms with 64 (measured before the walk).
+- On a graphics card (the usual way) the card poses, lights and hides instead, for every model drawn with the kit: Docs/ViewGpu.md, "A new model".
 - A figure walks by the ground it covers (`MsStep`), so its feet don't slide. Its warnings lie flat on the floor under it
   (`MsLook.Tells`); winding up, all of it goes white-hot.
 
@@ -33,7 +34,7 @@ owner's asks) are modelled, rigged and animated in Blender; the game draws their
 - **In the file:** one armature (two bones a vertex at most); collections `... LOD0/1/2` (close up, mid-size, far off: about 7,750, 3,250
   and 950 triangles for the Thug, 11,050, 5,050 and 1,800 for the Riot Captain, 8,950, 3,700 and 850 for the Riot Shield; the last two are switched off in the view); materials by name, coloured by the game (`N00`-`N16`: the bars of the
   inmate number); a `Shade` colour with the soft shadows; clips on one timeline between markers (`Walk loop` ... `Walk end`).
-- **Which level is drawn** (its height on the screen; `FigureDraw`): LOD0 from 240 px, LOD1 from 80, one in between from 45, LOD2 under that. At 1080p and the usual
+- **Which level is drawn** (its height on the screen; `FigureDraw`): posed on the graphics card LOD0 from 80 px and LOD1 under that; without it LOD0 from 240 px, LOD1 from 80, one in between from 45, LOD2 under that. At 1080p and the usual
   zoom a mob is 40 to 80 px tall and the Riot Captain about 120. `export.py` makes the in-between one from LOD1 (`lighter`: big pieces cut to 42% of their triangles, small ones to
   70%, a shield and a ball kept whole): 1,341 triangles for the Guard, 2,153 Rioter, 949 Shiv, 1,077 Twin Shanks, 1,555 Thug, 2,038 Riot Shield, 2,689 Riot Captain.
 - **What they cost** (preview's CPU, 1080p, usual zoom, Dec 24): a fight with 40 of the Warden's faction draws in 29 ms, 38 before the in-between level and the rest of that change, 24 with the old

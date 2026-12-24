@@ -16,10 +16,16 @@ namespace Arena
         public ushort[] T, E;       // corners, three a triangle; the lines between faces: two corners, two triangles (65535: none)
         public float[] Bias;        // a triangle's: how far ahead of its place it is drawn (a button on a coat)
 
+        static int made;
+        public int Id = ++made;                // (GpuModels.cs: which groups a figure draws)
+        internal ArenaApp.GmShape Shape;       // as the graphics card takes it
+
         /// The same shape, each corner's colour through `dye`.
         public BmPart Dyed(System.Converter<Rgba, Rgba> dye)
         {
             var p = (BmPart)MemberwiseClone();
+            p.Id = ++made;
+            p.Shape = null;
             p.C = System.Array.ConvertAll(C, dye);
             return p;
         }
@@ -118,7 +124,7 @@ namespace Arena
 
     public partial class ArenaApp
     {
-        int BmLevel => BossLevel >= 0 ? BossLevel : msSeg >= 1.6f ? 0 : msSeg >= 0.8f ? 1 : 2;  // (by its height on the screen: 240 px and up, 80 and up)
+        int BmLevel => BossLevel >= 0 ? BossLevel : gmOn || msFine ? (msSeg >= 0.8f ? 0 : 1) : msSeg >= 1.6f ? 0 : msSeg >= 0.8f ? 1 : 2;  // (by its height on the screen: 240 px and up, 80 and up; a graphics card that poses it draws it finer)
 
         // Where the next group goes, in the figure's frame: its origin and axes
         Vector3 bmO, bmX = Vector3.right, bmY = Vector3.up, bmZ = Vector3.forward;
@@ -160,6 +166,11 @@ namespace Arena
         /// A group drawn where BmPlace put it, stretched `sx` along its x: its shown faces lit corner by corner, its outline's edge.
         void BmDraw(BmPart p, float sx = 1f, float bias = 0f)
         {
+            if (gmOn)
+            {
+                GmPart(p, sx, bias);  // (GpuModels.cs)
+                return;
+            }
             int n = p.V.Length, m = p.T.Length / 3, v0 = bmVn;
             if (bmV.Length < v0 + n)
             {
