@@ -27,6 +27,7 @@ partial class Shot {
     if (Environment.GetEnvironmentVariable("HIVEOLD") == "1") ArenaApp.HiveBlender = false;  // HIVEOLD=1: the same for the Hive faction (HiveBlender.cs)
     if (Environment.GetEnvironmentVariable("CULTOLD") == "1") ArenaApp.CultBlender = false;  // CULTOLD=1: the same for the Twin Reapers' cult (CultBlender.cs)
     if (Environment.GetEnvironmentVariable("INFALLOLD") == "1") ArenaApp.InfallBlender = false;  // INFALLOLD=1: the same for the Singularity's faction (InfallBlender.cs)
+    if (Environment.GetEnvironmentVariable("SQUALLOLD") == "1") ArenaApp.SquallBlender = false;  // SQUALLOLD=1: the same for the Storm Herald's faction (SquallBlender.cs)
     if (Environment.GetEnvironmentVariable("COURTOLD") == "1") ArenaApp.CourtBlender = false;  // COURTOLD=1: the same for the Duelist's faction (CourtBlender.cs)
     if (Environment.GetEnvironmentVariable("QUARRYOLD") == "1") ArenaApp.QuarryBlender = false;  // QUARRYOLD=1: the same for the Colossus's faction (QuarryBlender.cs)
     if (Environment.GetEnvironmentVariable("LARDEROLD") == "1") ArenaApp.LarderBlender = false;  // LARDEROLD=1: the same for the Devourer's faction (LarderBlender.cs)

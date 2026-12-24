@@ -61,6 +61,8 @@ namespace Arena
         /// The Dust Devil: ribbons of wind winding up a funnel, dust flying round it, two lit eyes in the middle.
         void MsDustDevil(Enemy e, Rgba col, float t)
         {
+            if (BmDustDevil(e, t))
+                return;  // (made in Blender: SquallBlender.cs)
             MsWalk(e, out float swing, out float amt, out V2 mv);
             Rgba wind = SqWind.Mix(col, 0.4f), pale = SqWind.Mix(Rgba.White, 0.4f);
             float wob = Mathf.Sin(t * 5f + e.Id) * 1.5f;
@@ -91,6 +93,8 @@ namespace Arena
         /// The Squall Gunner: a trooper in a slicker, a wide-mouthed wind cannon in both hands, a weather vane swaying on its back.
         void MsSquallGunner(Enemy e, Rgba col, float t)
         {
+            if (BmSquallGunner(e, t))
+                return;  // (made in Blender: SquallBlender.cs)
             float w = e.Winding ? 0.5f + 0.5f * Mathf.Sin(t * 18f) : 0f, side = e.Strafe >= 0f ? 1f : -1f;
             float b = MsLegs(e, 18f, 5.6f, 3.2f, MsSlicker, MsSlicker.Mix(MsBoot, 0.4f), MsBoot);
             MsTorso(MsSlicker, col.Mix(MsPlate, 0.5f), MsCopper, b);
@@ -124,6 +128,8 @@ namespace Arena
         /// The Grounder: a heavy behind a curved copper shield, three lightning rods on its rim; the charge it has drunk fills across it.
         void MsGrounder(Enemy e, Rgba col, float t)
         {
+            if (BmGrounder(e, t))
+                return;  // (made in Blender: SquallBlender.cs)
             float charge = Mathf.Clamp01(e.Phase / (float)Game.GrounderFull), u = MsUnits;
             Rgba cloth = new Rgba(0.2f, 0.21f, 0.27f);
             float b = MsLegs(e, 17f, 6.6f, 4f, cloth, cloth.Mix(MsBoot, 0.4f), MsBoot, 7f), cx = -0.35f * u, R = 1.55f * u;
@@ -173,6 +179,8 @@ namespace Arena
         /// The Pylon: a coil tower on three legs, copper rings up it, a globe on top that glows, flickers and fires.
         void MsPylon(Enemy e, Rgba col, float t)
         {
+            if (BmPylon(e, t))
+                return;  // (made in Blender: SquallBlender.cs)
             MsWalk(e, out float swing, out float amt, out V2 mv);
             bool hot = e.Phase == Game.PylonFiring, warm = e.Phase == Game.PylonFlicker;
             Rgba steel = new Rgba(0.3f, 0.36f, 0.46f), dark = new Rgba(0.16f, 0.2f, 0.27f);
@@ -207,6 +215,8 @@ namespace Arena
         /// The Lineman: a worker in a hard hat, a coil pack humming on its back, a long forked prod that sparks.
         void MsLineman(Enemy e, Rgba col, float t)
         {
+            if (BmLineman(e, t))
+                return;  // (made in Blender: SquallBlender.cs)
             bool spark = e.Winding || Mathf.Sin(t * 13f + e.Id) > 0.75f;
             Rgba cloth = new Rgba(0.2f, 0.27f, 0.38f), stripe = SqBlue.Mix(Rgba.White, 0.35f);
             float b = MsLegs(e, 18f, 6f, 3.5f, cloth, cloth, MsLeather);
@@ -254,6 +264,8 @@ namespace Arena
         /// The Thunderhead: a storm cloud, afloat, scowling; it goes light and bolts leap under it while its row is coming.
         void MsThunderhead(Enemy e, Rgba col, float t)
         {
+            if (BmThunderhead(e, t))
+                return;  // (made in Blender: SquallBlender.cs)
             bool flash = e.Phase == 1;
             float fl = flash ? 0.6f + 0.4f * Mathf.Sin(t * 26f + e.Id) : 0f, z = 32f + Mathf.Sin(t * 1.3f + e.Id) * 1.4f;
             Rgba dark = new Rgba(0.2f, 0.24f, 0.33f).Mix(new Rgba(0.5f, 0.6f, 0.76f), fl), top = new Rgba(0.42f, 0.49f, 0.62f).Mix(new Rgba(0.75f, 0.84f, 1f), fl);
@@ -298,6 +310,8 @@ namespace Arena
         /// The Stormcaller: a hooded robe, a staff it lifts as it winds up, amber lightning at its tip under a little cloud.
         void MsStormcaller(Enemy e, Rgba col, float t)
         {
+            if (BmStormcaller(e, t))
+                return;  // (made in Blender: SquallBlender.cs)
             float glow = e.Winding ? 0.6f + 0.4f * Mathf.Sin(t * 20f) : 0f, up = e.Winding ? 9f : 0f;
             Rgba robe = new Rgba(0.2f, 0.25f, 0.37f).Mix(col, 0.18f), deep = new Rgba(0.13f, 0.15f, 0.23f), trim = SqAmber.Mix(col, 0.3f);
             float b = MsRobe(e, robe, deep, trim, t);
