@@ -17,9 +17,10 @@ from mathutils.bvhtree import BVHTree
 class Mat:
     def __init__(self, r, g, b, gloss=0.12, bias=0.0, glow=False, ink=True, alpha=1.0):
         self.rgb = (r, g, b); self.gloss = gloss; self.bias = bias; self.glow = glow; self.alpha = alpha; self.ink = ink  # ink: takes part in the outline
+        self.ramp = None  # its colour at x, y, z of its group instead, corner by corner: a smooth fade over a body
 
     def mix(self, other, k, **kw):
-        q = Mat(*[a + (b - a) * k for a, b in zip(self.rgb, other.rgb)], gloss=self.gloss, bias=self.bias, glow=self.glow, ink=self.ink, alpha=self.alpha)
+        q = Mat(*[a + (b - a) * k for a, b in zip(self.rgb, other.rgb)], gloss=self.gloss, bias=self.bias, glow=self.glow, ink=self.ink, alpha=self.alpha); q.ramp = self.ramp
         for n, v in kw.items(): setattr(q, n, v)
         return q
 
@@ -325,7 +326,7 @@ class Model:
                     m = mats[i]; row = []
                     for k in range(3):
                         q = 1.0 if m.glow else 1.0 - dark * (1.0 - ao[i, k]) ** 0.9
-                        rgb = [min(255, max(0, int(round(255 * c * (q if ci == 0 else q ** 0.94 if ci == 1 else q ** 0.86))))) for ci, c in enumerate(m.rgb)]
+                        rgb = [min(255, max(0, int(round(255 * c * (q if ci == 0 else q ** 0.94 if ci == 1 else q ** 0.86))))) for ci, c in enumerate(m.ramp(*v[t[k]]) if m.ramp else m.rgb)]
                         n = [int(round(127 * x)) for x in nor[i, k]]
                         w = 0 if weight is None else int(round(255 * min(1.0, max(0.0, weight(*v[t[k]])))))
                         key = (int(t[k]), *n, *rgb, int(m.gloss * 200), w, m.light())

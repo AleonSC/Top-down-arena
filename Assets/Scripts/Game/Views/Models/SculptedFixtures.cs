@@ -358,6 +358,8 @@ namespace Arena
         /// Ball Lightning: a white-hot heart in a shell of blue, bolts crawling round it; blinking out at the end.
         void MsBallBolt(Enemy e, Rgba col, float t)
         {
+            if (BmBallLightning(e, t))
+                return;  // (made in Blender: SquallBlender.cs)
             Vector3 c = V3(0f, 0f, 30f + Mathf.Sin(t * 2.6f + e.Id) * 2f);
             bool dying = e.T > Game.BallLife - 0.7f && Mathf.Sin(t * 40f) > 0f;
             MsGlow(c.x, c.y, c.z, 9f, 9f, 9f, Rgba.White); MsGlow(c.x, c.y, c.z, 14f, 14f, 14f, StormWhite.WithAlpha(0.45f)); MsGlow(c.x, c.y, c.z, 22f, 22f, 22f, (dying ? Rgba.White : StormBlue).WithAlpha(0.3f));
