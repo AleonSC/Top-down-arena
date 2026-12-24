@@ -112,7 +112,6 @@ namespace Arena
                 {
                     msFree.Push(msKept[g]);
                     msKept.Remove(g);
-                    msSteps.Remove(g);
                 }
             }
             if (!msKept.TryGetValue(id, out var k))

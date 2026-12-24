@@ -2,30 +2,26 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Warden's prisoners (Docs/Approaches.md): the Thug moves like a Brute but has its own body (a hunched bruiser
-    /// with taped fists); the Shiv moves like a Lunger (its lunge lane too) but is Hooded or Twin Shanks.
+    /// The Warden's prisoners (Docs/Approaches.md): the Thug moves like a Brute but has its own body (ThugLook.cs;
+    /// here its floor tells); the Shiv moves like a Lunger (its lunge lane too) but is Hooded or Twin Shanks.
     public partial class ArenaApp
     {
         static readonly Rgba ThugJumpsuit = new Rgba(1f, 0.55f, 0.2f), ThugTattoo = new Rgba(0.25f, 0.35f, 0.55f, 0.75f),
             ThugTape = new Rgba(0.92f, 0.9f, 0.84f);
 
-        /// The Thug, in the Rioter's top-down style (WardenLook.cs): a huge hunched back in a tank top (`col`, which reddens
-        /// as it enrages) over an orange jumpsuit, bare tattooed arms, giant taped fists swinging as it lumbers, half a cuff.
+        /// The Thug: from above, ThugLook.cs. A camera view's plain figure (Views/Models/OfficerModels.cs) gets its arms and its
+        /// charging armour from here.
         void DrawThugBody(Enemy e, V2 pos, float r, Rgba col, float t)
         {
+            if (!PvFigureModel(e, pos, e.Facing, r, col))
+            {
+                DrawThugTop(e, pos, r, col, t);
+                return;
+            }
             V2.Axes(e.Facing, out V2 f, out V2 s);
             float p = Mathf.Sin(t * 5f + e.Id * 1.7f);  // a slow, heavy stride
             float w = Game.PunchWindT(e), j = Game.PunchJabT(e);  // its charged punch (ThugPunch.cs), with its right fist
             float ext = j < 0f ? 0f : 1f - Mathf.Max(0f, j - 0.6f) * 1.5f;
-            V2 body = pos - f * r * 0.1f;
-            bool fig = PvFigureModel(e, pos, e.Facing, r, col);  // (a camera view: the figure, Views/Models/OfficerModels.cs)
-            if (!fig)
-            {
-                Oval(body, r * 0.75f + 1.6f, r * 1.15f + 1.6f, e.Facing, RioterInk);
-                Oval(body, r * 0.75f, r * 1.15f, e.Facing, ThugJumpsuit);  // the jumpsuit, tied at the waist
-                Oval(body + f * r * 0.08f, r * 0.64f, r * 0.92f, e.Facing, col);  // the tank top
-                Circle(pos - f * r * 0.35f, r * 0.35f, col.Mix(RioterInk, 0.25f), 28);  // the hump of its back
-            }
             for (int k = -1; k <= 1; k += 2)
             {
                 V2 shoulder = pos + s * (k * r * 0.95f);
@@ -58,10 +54,6 @@ namespace Arena
                 }
                 Arc(pos, r * 1.3f, 2.2f, ThugPlate.WithAlpha(0.35f + 0.35f * sheen), 28);
             }
-            if (fig)
-                return;
-            RioterHead(pos + f * r * 0.4f, r * 0.3f, f, new Rgba(0.55f, 0.42f, 0.34f, 0.6f));  // shaved
-            Cap(pos + f * r * 0.62f - s * r * 0.18f, pos + f * r * 0.62f + s * r * 0.18f, 2.4f, RioterInk);  // the brow
         }
 
         static readonly Rgba PunchTell = new Rgba(1f, 0.6f, 0.25f);

@@ -1,7 +1,10 @@
-# Models made in Blender (trial)
+# The Warden in Blender (trial)
 
 Status: **trial built (Dec 24)**: the Warden, in the 3D view. On by default; F1, World, "Blender Warden (3D view)" switches back to
-the figure built in code. Waiting for the owner's pick before any other figure is converted. Top-down is unchanged.
+the figure built in code. Waiting for the owner's pick. Top-down is unchanged.
+
+The Thug came the same day from another session by another road (Docs/Models3D.md, "Made in Blender"): a .blend with a skeleton and clips.
+The Warden is a script whose parts his pose code places, so his hands keep the exact reach of his attacks. One road for both is an open question.
 
 ## Why
 
@@ -10,7 +13,7 @@ real hands and faces, and soft shadows baked into the folds, which code solids c
 
 ## How it works
 
-1. `Tools/Blender/<model>.py` builds the model with `kit.py` (Blender's Python package: no window, no `.blend` file; the script is the source).
+1. `Tools/Blender/<model>.py` builds the model with `warden_kit.py` (Blender's Python package: no window, no `.blend` file; the script is the source).
 2. `Tools/Blender/build.sh warden` (about 10 s; the first run installs Blender) writes `Assets/Resources/Models/Warden.bytes`.
 3. `BlenderModel.cs` loads it, places its groups by pose, and lights, sorts and edges it with the Sculpt kit: same light, neon edge,
    hit flash and tints as every other figure.

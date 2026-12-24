@@ -6,7 +6,7 @@ namespace Arena
     /// in orange. What they hold swings, points and throws as in OfficerLook.cs, WardenLook.cs, SecurityLook.cs and PrisonLook.cs.
     ///   Guard  khaki, a nightstick (a Sergeant: gold chevrons)   Riot Shield  a slab of steel      Gas Grenadier  a gas hood, a canister
     ///   Taser Guard  hi-vis, a taser       Security Guard  navy, a pistol       Turnkey  overalls, a ring of keys, a hammer
-    ///   Rioter  a brawler, a bottle, or a ball and chain    Shiv  a hood, or twin shanks    Thug  a hulk with taped fists    Riot Captain  a tower shield
+    ///   Rioter  a brawler, a bottle, or a ball and chain    Shiv  a hood, or twin shanks    Thug  ThugModel.cs (made in Blender)    Riot Captain  a tower shield
     public partial class ArenaApp
     {
         static readonly Rgba MsNavy = new Rgba(0.2f, 0.26f, 0.44f), MsSlacks = new Rgba(0.16f, 0.19f, 0.28f), MsHiVis = new Rgba(1f, 0.86f, 0.25f);
@@ -483,54 +483,6 @@ namespace Arena
             }
             else
                 MsConvictHead(V3(2.4f + lean, 0f, 39.6f + b), 5.8f, 0.1f, ShivRed);
-        }
-
-        /// The Thug: a hulk in a tank top, its jumpsuit tied at the waist, bare tattooed arms, giant taped fists; the right comes back and is thrown.
-        /// Braced to charge, it wears steel on its shoulders.
-        void MsThug(Enemy e, Rgba col, float t)
-        {
-            MsWalk(e, out float swing, out float amt, out V2 mv);
-            float w = Game.PunchWindT(e), j = Game.PunchJabT(e), ext = j < 0f ? 0f : 1f - Mathf.Max(0f, j - 0.6f) * 1.5f, breath = Mathf.Sin(t * 2.2f + e.Id) * 0.6f;
-            bool armoured = Game.ThugArmored(e);
-            float lean = armoured ? 0.55f : 0.32f;
-            float b = MsLegs(e, 16f, 7.4f, 5f, ThugJumpsuit, ThugJumpsuit.Mix(MsBoot, 0.25f), MsBoot, 8f) + breath * 0.5f;
-            msGloss = 0.15f;
-            MsBlob(0f, 0f, 16f + b, 9.4f, 11.4f, 6.4f, ThugJumpsuit);
-            m3Bias = 1f;
-            for (int s = -1; s <= 1; s += 2)
-                MsLimb(V3(8.6f, s * 2f, 18f + b), V3(10f, s * 5f, 8f + b), 2.4f, 1.6f, ThugJumpsuit, 7);   // its sleeves, knotted
-            m3Bias = 0f;
-            MsPart(V3(0f, 0f, 25f + b), lean);
-            MsBlob(0f, 0f, 1f, 10.4f, 14.4f, 11f, col);                             // the tank top, the shoulders out of it
-            MsBlob(-3f, 0f, 9f, 9f, 13f, 6.6f, col.Mix(MsBoot, 0.15f));
-            MsBlob(2f, 0f, 9.6f, 8f, 12f, 4.6f, RioterSkin);
-            MsWhole();
-            for (int k = -1; k <= 1; k += 2)
-            {
-                float d = k > 0 ? w : 0f, x = k > 0 ? ext : 0f, st = -swing * k * 5f * amt;
-                Vector3 sh = V3(4f, k * 15.5f, 32f + b), fist = V3(17f + st - 26f * d + 23f * x, k * (17f + 5f * d - 9f * x), 16f + b + 17f * Mathf.Max(d, x));
-                MsBlob(sh.x, sh.y, sh.z, 7.2f, 6.6f, 6.8f, RioterSkin);
-                MsArm(sh, fist, V3(-0.6f, k * 1f, 0f), 29f, 5.4f, 5f, 5.4f, RioterSkin, RioterSkin);
-                Rgba tape = k > 0 && w > 0f ? ThugTape.Mix(PunchTell, w * (0.6f + 0.4f * Mathf.Sin(t * 30f))) : ThugTape;
-                MsBlob(fist.x + 1f, fist.y, fist.z, 7f, 6.6f, 6.4f, tape);
-                for (int q = -1; q <= 1 && msSeg >= 0.6f; q++)
-                    MsBlob(fist.x + 6.4f, fist.y + q * 3.8f, fist.z + 1f, 2.3f, 2f, 2.4f, tape.Mix(MsBoot, 0.12f));
-                m3Bias = 1f;
-                if (k < 0)                                                          // the tattoo's bands
-                    for (int q = 0; q < 2; q++)
-                        MsVein(sh + V3(4f - q * 2f, -5.4f, -3f - q * 3.4f), sh + V3(-3f - q * 2f, -5.8f, -4f - q * 3.4f), 1f, new Rgba(0.25f, 0.35f, 0.6f));
-                m3Bias = 0f;
-                if (armoured)
-                {
-                    msGloss = 1f;
-                    MsPart(V3(sh.x, sh.y + k * 1.4f, sh.z + 3f), 0.1f, 0f, -k * 0.4f);
-                    MsBox(0f, 0f, 0f, 9f, 7.4f, 4.4f, 2f, ThugPlate.Mix(Rgba.White, 0.15f + 0.15f * Mathf.Sin(t * 8f + e.Id)));
-                    MsSpike(V3(0f, k * 3f, 4f), V3(0f, k * 6f, 13f), 2.6f, ThugPlate, 6);
-                    MsWhole();
-                    msGloss = 0.15f;
-                }
-            }
-            MsConvictHead(V3(13f + (armoured ? 3f : 0f), 0f, 38f + b - (armoured ? 3f : 0f)), 6.6f, 0.15f, Rgba.White.WithAlpha(0f));
         }
 
         /// The Riot Captain: a heavy officer in navy and gold behind a curved tower shield. Its other hand has the baton, the gas canister, the

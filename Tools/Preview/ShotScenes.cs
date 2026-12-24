@@ -533,6 +533,7 @@ static partial class Shot {
         var en = (Enemy)tspawn.Invoke(tgm, new object[] { EnemyType.Thug, at, 0f, 0, false });
         en.SpawnT = 0f; en.Pos = en.Disp = at; en.Facing = -MathX.Pi / 2f;
         en.LarderStage = tstages[i]; en.LarderT = tleft[i]; en.Traits = 0;
+        if (i == 0) Walking(en, 14f);
       }
     }
     if (Environment.GetEnvironmentVariable("THUGCHARGE") != null) {

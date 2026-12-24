@@ -1,7 +1,7 @@
 """The Warden in Blender: a chief jailer in a navy greatcoat, peaked cap and moustache, with his baton, riot shotgun, radio, gas can
 and keys. `Tools/Blender/build.sh warden` writes Assets/Resources/Models/Warden.bytes; drawn by Game/Views/Models/WardenBlender.cs.
 
-Groups (see kit.py for the frame; the pose code places them):
+Groups (see warden_kit.py for the frame; the pose code places them):
   body, head, skirt   where they stand at rest; the body bends from the waist (its weight), the skirt's weight is how far down it is
   arm                 along x, shoulder at 0, elbow at 12, hand at 24; +z is the elbow's outer side; its weight: past the elbow
   fistR, fistL, palmR, palmL   round the hand's middle, x along the forearm, a held thing along z
@@ -9,7 +9,7 @@ Groups (see kit.py for the frame; the pose code places them):
   baton, gun, pump    along x from the grip; radio, can, ring, key   hanging or standing on z"""
 import math, sys
 import numpy as np
-from kit import *
+from warden_kit import *
 
 pi = math.pi
 COAT = Mat(0.135, 0.185, 0.325, 0.10); LIT = Mat(0.19, 0.26, 0.43, 0.12); DEEP = Mat(0.085, 0.11, 0.19, 0.10)

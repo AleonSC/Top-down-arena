@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// Models made in Blender (Docs/BlenderModels.md): groups of triangles written by Tools/Blender/kit.py into Resources/Models/<name>.bytes,
+    /// Models made in Blender (Docs/BlenderModels.md): groups of triangles written by Tools/Blender/warden_kit.py into Resources/Models/<name>.bytes,
     /// each with a colour and shine a corner, its soft shadows baked in. Between MsBegin and MsEnd (Sculpt.cs) a group is placed, bent
     /// and lit here, then sorted, edged and drawn with the kit's own solids.
     public sealed class BmPart
