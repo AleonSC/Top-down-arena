@@ -1,11 +1,13 @@
 #!/bin/bash
-# Usage: Tools/Blender/build.sh <model>   (warden, colossus, devourer, duelist, eclipse, herald, lich, queen, reapers, singularity, hive, cult, infall)
+# Usage: Tools/Blender/build.sh <model>   (warden, colossus, devourer, duelist, eclipse, herald, lich, queen, reapers, singularity, hive, cult, infall, court)
 #        Tools/Blender/build.sh hive [Worker Soldier ...]   (the Hive faction and the Queen's HiveDrone, HiveDroneGold, HiveBomber, HiveEgg: those, or all twelve)
 #        Tools/Blender/build.sh cult [Wisp Acolyte ...]     (the Twin Reapers' cult: those, or all eight)
 #        Tools/Blender/build.sh infall [Debris Lens ...]   (the Singularity's faction: those, or all nine)
 #        Tools/Blender/build.sh heroes [Knight Ninja ...]  (the players' figures, a file a class: those, or all eight)
 #        Tools/Blender/build.sh weapons [Knight Ninja ...] (what each class holds: those, or all eight)
+#        Tools/Blender/build.sh court [Fencer Parrier ...] (the Duelist's faction, the Masked Court: those, or all eight)
 #        Tools/Blender/build.sh cellblock                  (the Warden's arena in the 3D view, ArenaKit/: Assets/Resources/Arena/Cellblock.bytes, 3 minutes)
+#        Tools/Blender/build.sh comb                       (the Hive Queen's: Comb.bytes, 3 minutes)
 # QUICK=1: the finest level only, to look at a model while you work on it.
 # Runs Tools/Blender/<model>.py in Blender (the bpy package, no window) and writes Assets/Resources/Models/<Model>.bytes: about 10 s (the
 # reapers' three figures: 40 s).
@@ -25,7 +27,8 @@ case "$1" in
   infall) "$V/bin/python" infall.py "$out" "${@:2}" ;;
   heroes) "$V/bin/python" heroes.py "$out" "${@:2}" ;;
   weapons) "$V/bin/python" weapons.py "$out" "${@:2}" ;;
-  cellblock) "$V/bin/pip" install -q pillow; "$V/bin/python" ArenaKit/cellblock.py ;;
+  court) "$V/bin/python" court.py "$out" "${@:2}" ;;
+  cellblock|comb) "$V/bin/pip" install -q pillow; "$V/bin/python" "ArenaKit/$1.py" ;;
   queen) "$V/bin/python" queen.py "$out/HiveQueen.bytes" ;;
   herald) "$V/bin/python" herald.py "$out/StormHerald.bytes" ;;
   *) "$V/bin/python" "$1.py" "$out/${1^}.bytes" ;;

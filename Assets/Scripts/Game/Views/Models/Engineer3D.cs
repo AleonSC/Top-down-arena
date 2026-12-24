@@ -76,6 +76,7 @@ namespace Arena
                     MsEnd(MsHeroKey(id, 0), aim, pose);
                 }
                 mU = unit * M3Scale;
+                MarkGunTip(me, 1, M3W(rh + new Vector3(17.8f, 0f, 2f)));  // (its rivets leave from the emitter: GunMuzzle.cs)
                 EngGlow3D(rh + new Vector3(17.8f, 0f, 2f), t, fire);
                 PvModelEnd();
                 return;

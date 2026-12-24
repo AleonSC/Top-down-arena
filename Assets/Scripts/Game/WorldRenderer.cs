@@ -312,11 +312,7 @@ namespace Arena
             DrawStaffFloor(t);  // the Quarterstaff's Slam marks and Lighthouse runes (QuarterstaffLook.cs)
             foreach (var b in game.Bullets.Values)
                 if (b.Kind < Defs.SmallShot)
-                {
-                    PvStandShot(b);  // (first person, Views/Projection)
-                    DrawBigShot(b, t);
-                    PvFloor();
-                }
+                    DrawStandingShot(b, t, true);  // (Views/Models/GunMuzzle.cs)
             DrawPathPatches(t);  // a hazard path's fire and pools (PathsUi.cs)
             DrawWardenYard(t);   // the Warden's searchlight, gates and doors (WardenLook.cs)
             DrawHoldingCells(t);  // the Warden's Holding Cells and their padlocks (HoldingCellLook.cs)
@@ -533,11 +529,7 @@ namespace Arena
             DrawFlankArrows(t);  // a flank spawn portal behind you (SpawnPortalLook.cs)
             foreach (var b in game.Bullets.Values)
                 if (b.Kind >= Defs.SmallShot && !(enemyShotsLater && Defs.IsEnemyShot(b.Kind)))
-                {
-                    PvStandShot(b);  // (first person, Views/Projection)
-                    DrawSmallShot(b, t);
-                    PvFloor();
-                }
+                    DrawStandingShot(b, t, false);
             DrawQueenSwarm(t);  // QueenLook.cs
             DrawKnightDpsTop(t);  // Caught Steel's shards, the Gauntlet lying where it hit (KnightDpsLook.cs)
             DrawKatanaMarks(t);  // the enemies a Momentum Burst marked, and its cracks (KatanaLook.cs)
@@ -629,11 +621,7 @@ namespace Arena
         {
             foreach (var b in game.Bullets.Values)
                 if (b.Kind >= Defs.SmallShot && Defs.IsEnemyShot(b.Kind))
-                {
-                    PvStandShot(b);  // (first person, Views/Projection)
-                    DrawSmallShot(b, t);
-                    PvFloor();
-                }
+                    DrawStandingShot(b, t, false);
         }
 
         /// Under a player: the healer's aura, Barrier, buffs, the parry shield and ultimates' looks.

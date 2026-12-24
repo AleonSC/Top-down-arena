@@ -36,7 +36,8 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # HERALDSHEET=1 (the Storm Herald's body in its four phases, HeraldBodyLook.cs; ZOOM=1.38 CAMAT=640,360 shot.sh x hud 3 1 1); HERALDSHEET=poses:<1-12> one of its poses (ZOOM=2.2 CAMAT=herald). CAMAT=herald: a zoom centred on the Herald.
 # BOSSOLD=1 (the bosses built in code instead of the Blender ones, in the 3D view: VIEW=3d).
 # BOSSLOOP="<name>|<enemy type>|<turn>|<zoom>|<x,y>|<1: built in code>[|<fineness>];..." (bosses in the 3D view, a <name>.tris each in one run; the type may carry a pose as in MODELSHEET, e.g. Colossus~Stage=MoltenCore~walk: BossBlender.cs; with VIEW=3d NINJA=0 MODELCLEAN=1, shot.exe loop 3 1 1 hud).
-# HEROOLD=1, WARDENOLD=1, HIVEOLD=1, CULTOLD=1, INFALLOLD=1, PRISONOLD=1 (the players and their weapons, the Warden, the Hive faction, the Twin Reapers' cult, the Singularity's faction, the Guard, Rioter and Shiv built in code instead of the Blender ones, in the 3D view: VIEW=3d).
+# HEROOLD=1, WARDENOLD=1, HIVEOLD=1, CULTOLD=1, INFALLOLD=1, COURTOLD=1, PRISONOLD=1 (the players and their weapons, the Warden, the Hive faction, the Twin Reapers' cult, the Singularity's faction, the Duelist's Masked Court, the Guard, Rioter and Shiv built in code instead of the Blender ones, in the 3D view: VIEW=3d).
+# HEROFIRE=<s> [HEROALT=<s>] (with MODELSHEET=players:<class>/<role>/<weapon>,...: each of them holding Fire that long, their weapons mid-swing; Alt pressed then; ShotModels.cs).
 # WARDENSHEET=all|<1-15> (the Warden's poses, WardenBodyLook.cs: all fifteen in a grid, or one in the middle; NINJA=0 ZOOM=2 shot.sh x hud 3 1 1).
 # TUSKER=<s since the cast> [TUSKERCAP=1] (Tidal Tusker, ShotTusker.cs; ZOOM=1.6 CAMAT=640,450 shot.sh x hud 1 6 1).
 # DOMAIN=<s since the cast, from -1.5> [DOMAINCAP=1] (My Domain, ShotMyDomain.cs; ZOOM=1.05 CAMAT=640,500 shot.sh x hud 1 6 1; clip.sh live keeps you firing).
@@ -105,7 +106,7 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # PROPSHEET=1 (every prop and pickup in front of you; with VIEW=3d ZOOM=3 or FPV=0: their models, Game/Views/Models/PropModels.cs; ShotProps.cs).
 # GPU=1 (with VIEW=3d: also records the frame as it goes to the graphics card, for gpu.py, which draws it with the real shaders; GPU=2 models as triangles, GPULIGHT=pixel, GPUFINE=0; ShotGpu.cs, Docs/ViewGpu.md).
 # MOCKFIGHT=1 (three players against the Warden's faction in the core, standing still: MOCKFIGHT=1 NINJA=0 HUDMODE=2 MAPVIEW=2,2,1 VIEW=3d ZOOM=1.5 CAMAT=800,440
-#   shot.sh x hud 1 1 3; CAMROTANG=<deg> turns the camera; ShotArenaMock.cs).
+#   shot.sh x hud 1 1 3; MOCKFIGHT=hive the Hive Queen's faction, =queen herself; CAMROTANG=<deg> turns the camera; ShotArenaMock.cs).
 # VIEW=3d[,<tilt deg>] (the 3D view, Game/Views/ThreeD/: tilt from straight down, 35-70, 50 by default).
 # FPV=<yaw deg>|big[,<pitch deg>] (the first-person view looking that way, FirstPerson.cs; 0 east, 90 south; big: at the biggest enemy; <EnemyType>: at the nearest one (FPVNEAR=<units> you stand that close, FPVFACE=<deg> it turned that far from you, FPVVARIANT=<EnemyVariant>, FPVBOTTLE=1 a bottle Rioter); coin: at the nearest coin; FPVHIT=<deg>[,<age>] a hit just came from that way; FPVKICK=<1-0>[,<swings>] the weapon mid-kick; FPVWEAPON=<WeaponId> hold that weapon).
 # MAPSTYLE=<0-2> (the map's dress: 1 Holo, the default; 0 old, 2 Blueprint; MapStyleLook.cs). MAPVIEW=<from>,<to>,<t> (the Map key's switch: 0 minimap, 1 full map, 2 off, t of the way; MapView.cs), MAPCYCLE=<s> (a scripted M, M, M for clip.sh); with EXPANDMAP=6 ZOOM=1.5.

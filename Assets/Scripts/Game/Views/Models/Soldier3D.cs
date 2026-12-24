@@ -101,6 +101,7 @@ namespace Arena
                     rh = new Vector3(10f - kick * 0.6f, 4.5f, z); lh = new Vector3(10f - kick * 0.6f + S3Fore(id) - pump * 0.6f, 1.5f, z + 1f); break;
             }
             Vector3 gunR = rh, gunL = lh;
+            S3MarkTips(p, id, gunR, gunL, twist, climbR, climbL, headR, headL);
             int pose = MsHeroPose(gunR, gunL, true);
             if (sculpt && MsAgain(MsHeroKey(p.Id, 0), p.Aim, pose))  // (a small one: as it was a frame ago)
             {
@@ -364,6 +365,33 @@ namespace Arena
 
         void GTube(float x0, float x1, float y, float z, float r0, float r1, int n, Rgba col, bool lit = true, float phase = 0f) =>
             M3Tube(G(x0, y, z), G(x1, y, z), r0, r1, n, col, lit, phase);
+
+        /// Where each gun's barrel ends (GunMuzzle.cs: its shots leave from there): the ends of S3Gun's barrels, in the frames PvSoldier3D holds them in.
+        void S3MarkTips(Player p, WeaponId id, Vector3 rh, Vector3 lh, float twist, float climbR, float climbL, float headR, float headL)
+        {
+            switch (id)
+            {
+                case WeaponId.TwinRifle: S3Tip(p, 1, rh, -twist + climbR, 20f, 0f, 2f); S3Tip(p, 0, lh, twist - climbL, 20f, 0f, 2f); break;
+                case WeaponId.TwinRifleAuto: S3Tip(p, 1, rh, headR, 20f, 0f, 2f); S3Tip(p, 0, lh, headL, 20f, 0f, 2f); break;
+                case WeaponId.TwinPistols: S3Tip(p, 1, rh, -twist, 8f, 0f, 1.8f); S3Tip(p, 0, lh, twist, 8f, 0f, 1.8f); break;
+                case WeaponId.DoubleBarrel: S3Tip(p, 1, rh, 0f, 24f, 1.3f, 2.4f); S3Tip(p, 0, rh, 0f, 24f, -1.3f, 2.4f); break;
+                case WeaponId.MendersBow: S3Tip(p, 1, lh, 0f, 4f, 0f, 0f); break;  // (the arrow's head on the string)
+                case WeaponId.Scattergun: S3Tip(p, 1, rh, 0f, 24f, 0f, 2.6f); break;
+                case WeaponId.FlakCannon: S3Tip(p, 1, rh, 0f, 26f, 0f, 2.4f); break;
+                case WeaponId.RiotRepeater: S3Tip(p, 1, rh, 0f, 25f, 0f, 1.8f); break;
+                case WeaponId.GrenadeLauncher: S3Tip(p, 1, rh, 0f, 22f, 0f, 2.6f); break;
+                case WeaponId.RepulsionCannon: S3Tip(p, 1, rh, 0f, 18f, 0f, 2.2f); break;
+                case WeaponId.Revolver: S3Tip(p, 1, rh, 0f, 15f, 0f, 2.2f); break;
+                case WeaponId.Railgun: S3Tip(p, 1, rh, 0f, 32f, 0f, 2.4f); break;
+                case WeaponId.BurstSmg: S3Tip(p, 1, rh, 0f, 19f, 0f, 2.2f); break;
+            }
+        }
+
+        void S3Tip(Player p, int gun, Vector3 grip, float yaw, float x, float y, float z)
+        {
+            S3Frame(grip, yaw);
+            MarkGunTip(p, gun, M3W(G(x, y, z)));
+        }
 
         /// A two-handed gun or the Revolver at the right hand. `glow` > 0 asks for a glowing sprite at glowAt (its size).
         void S3Gun(WeaponId id, float t, float pump, float heat, int lit, float spin, ref float glow, ref Vector3 glowAt, ref Rgba glowCol)

@@ -8,7 +8,7 @@ import numpy as np, moderngl
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SHADERS = os.path.join(HERE, '../../Assets/Resources/Shaders')
-NAMES = ['_PvLens', '_PvShake', '_PvHaze', '_PvFar', '_PvLow', '_PvBody', '_PvHole', '_PvRun', '_PvTint', '_PvGhost', '_GmRight', '_GmUp', '_GmAhead', '_GmLight', '_GmRim']
+NAMES = ['_PvLens', '_PvShake', '_PvHaze', '_PvFar', '_PvLow', '_PvBody', '_PvHole', '_PvRun', '_PvTint', '_PvGhost', '_GmRight', '_GmUp', '_GmAhead', '_GmLight', '_GmRim', '_PvArtCut']
 UNITY = 'float4x4 UNITY_MATRIX_VP, unity_ObjectToWorld;\n'  # what the shaders use of UnityCG.cginc
 SHEET = [('sampler2D _PvArt;', 'Texture2D _PvArt; SamplerState _PvArtHow;'), ('tex2D(_PvArt, ', '_PvArt.Sample(_PvArtHow, ')]  # (glslang knows only the newer way to say it)
 PLAIN = ('#version 330\nin vec4 a0; in vec4 a1; uniform vec2 size; out vec4 c; void main(){ gl_Position = vec4(a0.xy / size * 2. - 1., 0., 1.); c = a1; }',

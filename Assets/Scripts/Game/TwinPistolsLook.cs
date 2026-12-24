@@ -33,12 +33,12 @@ namespace Arena
             var s = TpOf(owner.Id);
             if (right) s.R = juiceClock; else s.L = juiceClock;
             bool laser = owner.TpLaserT > 0f;
-            V2 dir = b.Vel.Normalized();
-            AddPart(new Part { Kind = PMuzzle, Pos = b.Pos, Vel = V2.Zero, Rot = b.Vel.Angle, Life = 0.07f, Max = 0.07f, Size = laser ? 18f : 14f, Col = laser ? new Rgba(1f, 0.55f, 0.5f) : new Rgba(1f, 0.9f, 0.6f) });
+            V2 dir = b.Vel.Normalized(), at = ShotMuzzle(b);
+            AddPart(new Part { Kind = PMuzzle, Pos = at, Vel = V2.Zero, Rot = b.Vel.Angle, Life = 0.07f, Max = 0.07f, Size = laser ? 18f : 14f, Col = laser ? new Rgba(1f, 0.55f, 0.5f) : new Rgba(1f, 0.9f, 0.6f) });
             V2 outward = right ? -left : left;  // casings fly out of each gun's outer side
-            AddPart(new Part { Kind = PCasing, Pos = b.Pos - dir * 14f, Vel = outward * Rnd(55f, 90f) - dir * Rnd(0f, 25f), Rot = Rnd(0f, MathX.Tau), Spin = Rnd(-22f, 22f), Life = 0.5f, Max = 0.5f, Size = 2.4f, Col = BrassCol });
+            AddPart(new Part { Kind = PCasing, Pos = at - dir * 14f, Vel = outward * Rnd(55f, 90f) - dir * Rnd(0f, 25f), Rot = Rnd(0f, MathX.Tau), Spin = Rnd(-22f, 22f), Life = 0.5f, Max = 0.5f, Size = 2.4f, Col = BrassCol });
             if (laser)
-                Sparks(b.Pos, Game.TpLaserColor, 2, 160f, 0.12f, 1.6f);
+                Sparks(at, Game.TpLaserColor, 2, 160f, 0.12f, 1.6f);
         }
 
         /// How far gun `gun` (1 right, 0 left) is kicked back, 0..1.

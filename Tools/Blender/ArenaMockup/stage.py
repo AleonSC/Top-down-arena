@@ -8,7 +8,7 @@ sys.path[:0] = [HERE, os.path.join(HERE, '..', 'Desk')]
 import bpy
 bpy.ops.wm.read_factory_settings(use_empty=True)
 from kit import Mat, glow, clear, lin, FONTS
-from solids import Build, Edge, W as at, U, MID, dice, grown, outline
+from solids import B, Edge, W as at, U, MID, dice, grown, outline
 from materials import bump, concrete, mix, noise, painted, ramp, stencil, text, wood
 from mathutils import Matrix, Vector
 
@@ -17,7 +17,6 @@ WORK, OUT = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2]) if len(sy
 LOOK, SHOT, PW, SPP = E('LOOK', 'steel'), E('SHOT', 'play'), int(E('W', '960')), int(E('SPP', '24'))
 D = json.load(open(os.path.join(WORK, ('wide' if SHOT == 'wide' else 'play') + '.json')))
 S = bpy.context.scene
-B = Build()
 H = D['wallH']
 LOOPS = outline(D['boxes'])
 EDGES = [Edge(l[i - 1], l[i]) for l, _ in LOOPS for i in range(len(l))]
@@ -109,20 +108,21 @@ def figures():
 
 
 def shots():
-    own, foe = glow('Shot', (1., .80, .32), 34.), glow('Enemy shot', (1., .23, .13), 26.)
-    core = glow('Shot core', (1., .97, .88), 60.)
+    """The shots, each in the game's own colour for its kind, white hot in the middle."""
+    core, hues = glow('Shot core', (1., .97, .88), 60.), {}
     for s in D['shots']:
-        v = Vector((s['vel'][0], -s['vel'][1], 0)).normalized()
+        v, hue = Vector((s['vel'][0], -s['vel'][1], 0)).normalized(), tuple(s['col'][:3])
         mine = math.hypot(*s['vel']) > 500
+        if hue not in hues:
+            hues[hue] = glow('Shot %02x%02x%02x' % tuple(int(255 * c) for c in hue), hue, 24.)
         p, r = at(*s['pos'], 22), s['r'] * (.62 if mine else .92)
         n = 7
         long = 3.6 if mine else 1.
         ball = [(r * math.sin(math.pi * k / n), r * long * -math.cos(math.pi * k / n)) for k in range(n + 1)]
-        B.lathe(own if mine else foe, p, v, ball, 14)
-        if mine:
-            B.lathe(core, p + v * r * U * 1.4, v, [(a * .55, b * .6) for a, b in ball], 10)
+        B.lathe(hues[hue], p, v, ball, 14)
+        B.lathe(core, p + v * r * U * 1.4 if mine else p + Vector((0, -.6, .8)) * r * U * .55, v, [(a * .55, b * .6) for a, b in ball], 10)
         L = bpy.data.lights.new('Shot', 'POINT')
-        L.energy, L.color, L.shadow_soft_size = (30 if mine else 24), ((1., .62, .2) if mine else (1., .16, .08)), .12
+        L.energy, L.color, L.shadow_soft_size = (30 if mine else 24), lin(hue), .12
         o = bpy.data.objects.new('Shot light', L)
         o.location = p
         o.visible_camera = False

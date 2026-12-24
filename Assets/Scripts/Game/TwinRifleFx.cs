@@ -113,9 +113,14 @@ namespace Arena
                 {
                     float a = Mathf.Clamp01(p.Life / 0.35f);  // fades over its last 0.35 s
                     Circle(p.Pos + new V2(1f, 1f), 1.6f, new Rgba(0f, 0f, 0f, 0.35f * a), 6);  // its shadow on the floor
-                    V2 at = p.Pos + new V2(0f, -p.A0 * 0.6f), d = V2.FromAngle(p.Rot) * p.Size;
+                    V2 at = Pv3D ? p.Pos : p.Pos + new V2(0f, -p.A0 * 0.6f), d = V2.FromAngle(p.Rot) * p.Size;
+                    bool up = Pv3D && p.A0 > 0.5f;
+                    if (up)
+                        PvStandSprite(p.Pos, 0f, p.A0);  // (really that high)
                     Line(at - d, at + d, 1.7f, p.Col.WithAlpha(a));
                     Line(at + d * 0.3f, at + d, 1.7f, BrassShine.WithAlpha(a));
+                    if (up)
+                        PvFloor();
                     break;
                 }
                 case PStreak:
