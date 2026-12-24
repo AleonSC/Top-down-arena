@@ -15,8 +15,8 @@ namespace Arena
     ///     body and a pale point along the way it flies.
     public partial class ArenaApp
     {
-        static readonly Rgba NsGlow = new Rgba(0.59f, 0.04f, 0.11f, 0.22f), NsBody = new Rgba(0.73f, 0.06f, 0.16f, 0.95f),
-            NsTip = new Rgba(1f, 0.47f, 0.51f, 0.9f), NsHalo = new Rgba(0.55f, 0.03f, 0.09f), NsUnder = new Rgba(0.47f, 0.02f, 0.08f, 0.35f),
+        static readonly Rgba NsBody = new Rgba(0.73f, 0.06f, 0.16f, 0.95f),
+            NsHalo = new Rgba(0.55f, 0.03f, 0.09f), NsUnder = new Rgba(0.47f, 0.02f, 0.08f, 0.35f),
             NsBright = new Rgba(1f, 0.27f, 0.35f);
         const int NsOrbit = 0, NsInTendril = 1, NsBind = 2;
 
@@ -385,12 +385,13 @@ namespace Arena
                     VTri(c + a0 * r2, clear, c + a1 * r1, mid, c + a0 * r1, mid);
                 }
             }
+            Rgba rim = BloodRim(p.Id), glow = rim.WithAlpha(0.2f), tip = rim.Mix(Rgba.White, 0.35f).WithAlpha(0.95f);  // (the owner's colour: enemy shots are red too)
             foreach (var n in d.N)
-                Line(n.Pos - n.Dir * 9f, n.Pos + n.Dir * 3f, 5f, NsGlow);
+                Line(n.Pos - n.Dir * 9f, n.Pos + n.Dir * 3f, 5f, glow);
             foreach (var n in d.N)
                 Line(n.Pos - n.Dir * 9f, n.Pos + n.Dir * 2f, 2f, NsBody);
             foreach (var n in d.N)
-                Line(n.Pos, n.Pos + n.Dir * 3.5f, 1.1f, NsTip);
+                Line(n.Pos - n.Dir, n.Pos + n.Dir * 3.5f, 1.5f, tip);
             DrawNsMotes();
         }
 

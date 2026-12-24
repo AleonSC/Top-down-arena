@@ -23,8 +23,8 @@ namespace Arena
             LnDark = new Rgba(0.051f, 0.114f, 0.22f), LnArm = new Rgba(0.294f, 0.51f, 0.863f), LnGlove = new Rgba(0.608f, 0.655f, 0.722f),
             LnShield = new Rgba(0.173f, 0.361f, 0.714f), LnGold = new Rgba(0.847f, 0.69f, 0.29f), LnOutline = new Rgba(0.031f, 0.047f, 0.078f, 0.9f),
             LnPennant = new Rgba(0.239f, 0.471f, 0.863f);
-        const int LnTrailN = 8;
-        const float LnTrailDt = 0.012f, LnTrailSpan = 0.1f, LnThrustAt = 0.46f;
+        const int LnTrailN = 32;
+        const float LnTrailDt = 0.003f, LnTrailSpan = 0.1f, LnThrustAt = 0.46f;
 
         /// The step or hook effect of this player that is playing now (the newest), or null.
         Effect LanceFxOf(int id)

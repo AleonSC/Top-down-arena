@@ -605,7 +605,9 @@ namespace Arena
             if (m.Kind == MinionKind.LightOrb)  // a soft halo that pulses
                 Circle(m.Disp, rad * (2.4f + 0.3f * Mathf.Sin(t * 6f + m.Id)), c.WithAlpha(0.22f), 16);
             bool fig = MsMinion(m, t);  // (a figure in the 3D view: Models/SculptedMinions.cs)
-            if (!fig)
+            if (!fig && m.Kind == MinionKind.Imp)
+                DrawImpBody(m, rad, rot, c, t);
+            else if (!fig)
                 Polygon(m.Disp, rad, d.Sides, rot, c);
             if (d.Attack == MinionAttack.Shoot && !fig)
                 Line(m.Disp, m.Disp + V2.FromAngle(m.Aim) * (rad + 7f), 4f, c);
@@ -613,6 +615,36 @@ namespace Arena
                 Line(m.Disp - new V2(3, 0), m.Disp + new V2(3, 0), 1.5f, Rgba.White);
             if (m.T >= 0f && m.Duration > 0f)
                 Arc(m.Disp, rad + 5f, 2f, c.WithAlpha(0.5f), 24, -MathX.Pi / 2f, MathX.Tau * MathX.Clamp01(m.T / m.Duration));
+        }
+
+        static readonly Rgba ImpInk = new Rgba(0.13f, 0.02f, 0.08f), ImpHorn = new Rgba(0.96f, 0.9f, 0.8f), ImpEye = new Rgba(1f, 0.9f, 0.35f);
+
+        /// The Imp Caller's imp seen from above: a round body with horns, eyes, flapping bat wings and a flicking tail. (A plain
+        /// red triangle was a Grunt at half size.)
+        void DrawImpBody(Minion m, float rad, float rot, Rgba skin, float t)
+        {
+            V2 d = V2.FromAngle(rot), s = d.Orthogonal(), c = m.Disp;
+            float flap = 0.75f + 0.25f * Mathf.Sin(t * 22f + m.Id), r = rad * 1.15f;
+            var wing = skin.Darkened(0.35f);
+            for (int k = -1; k <= 1; k += 2)
+            {
+                V2 w = s * (k * flap);
+                SetColor(ImpInk);
+                Tri(c + w * (r * 0.3f) + d * (r * 0.7f), c + w * (r * 2.6f) + d * (r * 0.35f), c + w * (r * 0.3f) - d * (r * 0.8f));
+                SetColor(wing);
+                Tri(c + w * (r * 0.4f) + d * (r * 0.5f), c + w * (r * 2.35f) + d * (r * 0.3f), c + w * (r * 1.4f) - d * (r * 0.75f));
+                Tri(c + w * (r * 0.4f) + d * (r * 0.5f), c + w * (r * 1.4f) - d * (r * 0.1f), c + w * (r * 0.5f) - d * (r * 0.9f));
+            }
+            Line(c - d * (r * 0.8f), c - d * (r * 1.7f) + s * (r * 0.4f * Mathf.Sin(t * 9f + m.Id)), 2f, skin);
+            Circle(c, r * 0.95f, ImpInk, 14);
+            Circle(c, r * 0.78f, skin, 14);
+            for (int k = -1; k <= 1; k += 2)
+            {
+                V2 h = c + d * (r * 0.55f) + s * (k * r * 0.5f);
+                SetColor(ImpHorn);
+                Tri(h - s * (k * r * 0.2f), h + s * (k * r * 0.18f), h + d * (r * 0.85f) + s * (k * r * 0.25f));
+                Circle(c + d * (r * 0.28f) + s * (k * r * 0.3f), r * 0.17f, ImpEye, 8);
+            }
         }
 
         /// A Shadow Clone: a dark copy of its ninja, flickering, with its time running out around it.

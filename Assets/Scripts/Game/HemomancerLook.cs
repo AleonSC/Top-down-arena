@@ -379,40 +379,56 @@ namespace Arena
             Tri(c - dir * (r * 2.4f), c + side * (r * 0.9f), c - side * (r * 0.9f));
         }
 
+        static readonly Rgba BloodWine = new Rgba(0.5f, 0.01f, 0.08f), BloodGloss = new Rgba(1f, 0.55f, 0.55f, 0.85f);
+
+        /// The rim, trail and glow of a blood shot: its owner's role colour. Enemy shots are pink-red dots with a pale core, so a
+        /// red blood shot reads as one of theirs; dark blood in a role-coloured rim is a player's at a glance.
+        Rgba BloodRim(int owner) { Player o; return game.Players.TryGetValue(owner, out o) ? o.Def.Color : BloodRed; }
+
+        /// A drop of dark blood in its owner's rim, `r` the blood's own radius.
+        void RimmedDrop(V2 at, float r, V2 dir, Rgba rim)
+        {
+            DrawDrop(at, r + 1.8f, dir, rim);
+            DrawDrop(at, r, dir, BloodWine);
+            Circle(at + new V2(-r * 0.25f, -r * 0.3f), r * 0.3f, BloodGloss, 6);
+        }
+
         /// The Hemomancer's shots.
         bool DrawBloodShot(Bullet b, Rgba c, float t)  // KitLook.Shot: false for any other kind
         {
             if (b.Kind < Defs.BloodShot || b.Kind > Defs.BloodBrawlerShot)
                 return false;
             V2 dir = b.Vel.IsZero ? new V2(1f, 0f) : b.Vel.Normalized(), side = dir.Orthogonal();
+            var rim = BloodRim(b.Owner);
             switch (b.Kind)
             {
                 case Defs.ClotShot:  // the Gore Mortar's clot, lobbed over its shadow (GoreMortarLook.cs)
                     DrawClotLob(b, t);
                     break;
-                case Defs.LeechShot:  // a streak of the beam
-                    Line(b.Pos - dir * 14f, b.Pos + dir * 4f, 5f, c.WithAlpha(0.3f));
-                    Line(b.Pos - dir * 12f, b.Pos + dir * 3f, 2f, c);
+                case Defs.LeechShot:
+                case Defs.TransfuseShot:  // a long dart of blood
+                    TaperTrail(b, 9, 6f, rim, 0.55f);
+                    SetColor(rim);
+                    Quad(b.Pos + dir * 11f, b.Pos + side * 4.2f, b.Pos - dir * 11f, b.Pos - side * 4.2f);
+                    SetColor(BloodWine);
+                    Quad(b.Pos + dir * 8f, b.Pos + side * 2.6f, b.Pos - dir * 8f, b.Pos - side * 2.6f);
+                    Line(b.Pos - dir * 2f, b.Pos + dir * 5f, 1.2f, BloodGloss);
                     break;
-                case Defs.TransfuseShot:
-                    Line(b.Pos - dir * 9f, b.Pos + dir * 4f, 1.5f, c);
-                    Circle(b.Pos + dir * 4f, 1.8f, BloodRed, 6);
+                case Defs.SanguineShot:  // a glossy orb
+                    TaperTrail(b, 10, b.Radius * 1.9f, rim, 0.45f);
+                    Circle(b.Pos, b.Radius + 3.2f, rim, 16);
+                    Circle(b.Pos, b.Radius + 1f, BloodWine, 16);
+                    Circle(b.Pos + new V2(-1.8f, -2f), b.Radius * 0.3f, BloodGloss, 8);
                     break;
-                case Defs.SanguineShot:  // a glowing orb with a drop circling it
-                    Circle(b.Pos, b.Radius + 4f, c.WithAlpha(0.25f), 12);
-                    Circle(b.Pos, b.Radius, c, 12);
-                    Circle(b.Pos, b.Radius * 0.45f, BloodDark, 8);
-                    Circle(b.Pos + V2.FromAngle(t * 9f + b.Id) * (b.Radius + 4f), 1.8f, BloodRed, 6);
-                    break;
-                case Defs.BloodBrawlerShot:  // a long bone shaft, a red streak behind
-                    Line(b.Pos - dir * 30f, b.Pos - dir * 14f, 4f, BloodRed.WithAlpha(0.35f));
+                case Defs.BloodBrawlerShot:  // a long bone shaft, a streak in the owner's colour behind
+                    TaperTrail(b, 7, 7f, rim, 0.5f);
                     Line(b.Pos - dir * 16f, b.Pos + dir * 2f, 3f, c);
                     SetColor(c);
                     Tri(b.Pos + dir * 10f, b.Pos + side * 4f, b.Pos - side * 4f);
                     break;
                 default:  // BloodShot: drops of blood
-                    Circle(b.Pos, b.Radius + 2.5f, c.WithAlpha(0.25f), 10);
-                    DrawDrop(b.Pos, b.Radius, dir, c);
+                    TaperTrail(b, 6, b.Radius * 1.6f, rim, 0.45f);
+                    RimmedDrop(b.Pos, b.Radius, dir, rim);
                     break;
             }
             return true;

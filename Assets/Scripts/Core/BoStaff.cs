@@ -79,7 +79,10 @@ namespace Arena
                 }
                 Free(snap1);
                 if (any)
+                {
                     p.Run.ShotsHit++;
+                    MeleeWeightCue(p, 1, dmg);  // MeleeHit.cs
+                }
             }
         }
 

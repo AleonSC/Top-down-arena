@@ -44,15 +44,15 @@ namespace Arena
             if (fx.Dur > flash + 0.01f)  // the charged path, for as long as it hurts
             {
                 float fade = Mathf.Clamp01((fx.Dur - age) / 0.4f) * Mathf.Clamp01(age / 0.06f), bw = w * 0.75f + 4f;
-                RailBand(a, b, side, bw, col.WithAlpha(0.24f * fade));
-                Line(a, b, 1.4f, col.WithAlpha(0.5f * fade));
-                int n = Math.Max(2, (int)(len / 36f));
+                RailBand(a, b, side, bw, col.WithAlpha(0.1f * fade));
+                Line(a, b, 1.4f, col.WithAlpha(0.42f * fade));
+                int n = Math.Max(2, (int)(len / 90f));
                 for (int i = 0; i < n; i++)  // sparks jittering along it
                 {
                     float along = len * ((i + 0.5f) / n) + Mathf.Sin(age * 9f + i * 1.7f) * 10f;
                     float j = Mathf.Sin(age * 47f + i * 2.3f + seed) * bw * 0.8f;
                     V2 at = a + dir * Mathf.Clamp(along, 0f, len);
-                    Line(at + side * j, at - side * (j * 0.3f) + dir * 8f, 1.2f, Rgba.White.WithAlpha(0.55f * fade));
+                    Line(at + side * j, at - side * (j * 0.3f) + dir * 8f, 1.2f, Rgba.White.WithAlpha(0.4f * fade));
                 }
             }
             if (age >= flash)

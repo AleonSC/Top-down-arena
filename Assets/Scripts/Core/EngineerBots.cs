@@ -103,11 +103,13 @@ namespace Arena
             float reach = MeleeReach(p, w.Reach + w.Grow * x), dmg = w.Damage * p.Stats.DmgMult, face = p.Aim;
             bool fist = w.Id == WeaponId.IronFist;
             float half = fist ? FistHalf : BladeHalf;
+            int struck = 0;
             foreach (var e in AllFoes(by: p.Id))
             {
                 if (!InCone(p.Pos, face, half, reach, e.Pos, e.Radius))
                     continue;
                 HurtEnemy(e, dmg, p.Id);
+                struck++;
                 if (fist && !e.Def.IsBoss)
                 {
                     V2 away = e.Pos - p.Pos;
@@ -115,6 +117,7 @@ namespace Arena
                     KnockEnemy(e, away * FistShove * (Heavy(e) ? 0.35f : 1f));
                 }
             }
+            MeleeWeightCue(p, struck, dmg * 2f);  // (the Iron Fist: a light punch that shoves hard; MeleeHit.cs)
             if (fist)
                 BroadcastFx(FxKind.FistShove, p.Pos, p.Pos + V2.FromAngle(face) * reach, Kits.Get(MinionKind.TankBot).Color, half, 0.35f, w.Sound);
             else

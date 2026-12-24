@@ -178,7 +178,7 @@ namespace Arena
                     ang += Mathf.Sin(w * 60f) * w * 0.5f;  // it shudders as it bites
                     EsCrack(s.Crack, dir.Angle, s.Seed);
                 }
-                EsJavelin(s.Pos, ang, 1f, 1f, st != Game.EsStuck);
+                EsJavelin(s.Pos, ang, 1f, 1f, st != Game.EsStuck, BloodRim(p.Id));
                 if (st == Game.EsStuck)
                 {
                     float pulse = 0.5f + 0.5f * Mathf.Sin(t * 6f + i);  // ready to be called back
@@ -200,25 +200,27 @@ namespace Arena
             Circle(at, 3.5f, EsShaft, 10);
         }
 
-        /// One Clot Javelin, its middle at `at`, point along `ang`: a dark shaft with a red shine, a faceted ruby head, a clot at the butt.
-        void EsJavelin(V2 at, float ang, float scale, float alpha, bool moving)
+        /// One Clot Javelin, its middle at `at`, point along `ang`: a dark shaft with a red shine, a faceted ruby head, a clot at the butt,
+        /// all edged in its owner's `rim` (HemomancerLook.cs BloodRim).
+        void EsJavelin(V2 at, float ang, float scale, float alpha, bool moving, Rgba rim)
         {
             V2 d = V2.FromAngle(ang) * scale, s = new V2(-d.Y, d.X);
             float h = Game.EsLen / 2f;
             System.Func<float, float, V2> P = (x, y) => at + d * x + s * y;
-            Line(P(-h - 2f, 0f), P(h + 6f, 0f), (moving ? 12f : 9f) * scale, EsEdge.WithAlpha((moving ? 0.22f : 0.14f) * alpha));  // a wet red glow round it
-            Line(P(-h, 0f), P(h + 3f, 0f), 7f * scale, Hx(0x2a0408, 0.6f * alpha));  // a dark rim so it reads on any floor
+            Line(P(-h - 2f, 0f), P(h - 9f, 0f), (moving ? 11.5f : 9.5f) * scale, rim.WithAlpha((moving ? 0.2f : 0.12f) * alpha));  // a glow round it
+            Line(P(-h - 1f, 0f), P(h - 10f, 0f), 7.6f * scale, rim.WithAlpha(0.9f * alpha));
+            Line(P(-h, 0f), P(h - 11f, 0f), 5.6f * scale, Hx(0x2a0408, alpha));  // dark blood between the rim and the shaft
             Line(P(-h, 0f), P(h - 12f, 0f), 4.5f * scale, EsShaft.WithAlpha(alpha));
             Line(P(-h + 3f, -1.2f), P(h - 14f, -1.2f), 1.3f * scale, EsShine.WithAlpha(alpha));
             SetColor(EsHead.WithAlpha(alpha));
             Tri(P(h - 17f, 0f), P(h - 8f, -5.5f), P(h + 5f, 0f));
             Tri(P(h - 17f, 0f), P(h + 5f, 0f), P(h - 8f, 5.5f));
-            var e = EsEdge.WithAlpha(alpha);
-            Line(P(h - 17f, 0f), P(h - 8f, -5.5f), 1f, e);
-            Line(P(h - 8f, -5.5f), P(h + 5f, 0f), 1f, e);
-            Line(P(h + 5f, 0f), P(h - 8f, 5.5f), 1f, e);
-            Line(P(h - 8f, 5.5f), P(h - 17f, 0f), 1f, e);
-            Line(P(h - 17f, 0f), P(h + 5f, 0f), 0.8f * scale, e);
+            var e = rim.WithAlpha(alpha);
+            Line(P(h - 17f, 0f), P(h - 8f, -5.5f), 1.6f, e);
+            Line(P(h - 8f, -5.5f), P(h + 5f, 0f), 1.6f, e);
+            Line(P(h + 5f, 0f), P(h - 8f, 5.5f), 1.6f, e);
+            Line(P(h - 8f, 5.5f), P(h - 17f, 0f), 1.6f, e);
+            Line(P(h - 17f, 0f), P(h + 5f, 0f), 0.8f * scale, EsEdge.WithAlpha(alpha));
             Circle(P(-h, 0f), 3f * scale, EsShaft.WithAlpha(alpha), 8);
         }
 

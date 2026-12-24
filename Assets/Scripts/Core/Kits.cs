@@ -204,7 +204,7 @@ namespace Arena
                 Attack = MinionAttack.Bite, Interval = 0.5f, Damage = 12f },
             [MinionKind.Wisp] = new MinionDef { Name = "Wisp", Radius = 6f, Sides = 5, Color = new Rgba(0.85f, 1f, 0.95f), Move = MinionMove.Orbit, Speed = 2.5f, OrbitRadius = 40f,
                 Attack = MinionAttack.Shoot, Interval = 0.5f, Damage = 7f, Range = 380f },
-            [MinionKind.Imp] = new MinionDef { Name = "Imp", Radius = 8f, Sides = 3, Color = new Rgba(1f, 0.35f, 0.2f), Move = MinionMove.Chase, Speed = 240f,
+            [MinionKind.Imp] = new MinionDef { Name = "Imp", Radius = 8f, Sides = 3, Color = new Rgba(0.86f, 0.22f, 0.56f), Move = MinionMove.Chase, Speed = 240f,
                 Attack = MinionAttack.Explode, Damage = 70f, Range = 70f },
             [MinionKind.Bat] = new MinionDef { Name = "Bat", Radius = 6f, Sides = 3, Color = new Rgba(0.55f, 0.4f, 0.7f), Move = MinionMove.Chase, Speed = 320f,
                 Attack = MinionAttack.Bite, Interval = 0.4f, Damage = 1.5f },  // (was 6: a DPS Summoner with Bat Swarm out-damaged the others x14 by wave 30, Nov 30 balance audit)

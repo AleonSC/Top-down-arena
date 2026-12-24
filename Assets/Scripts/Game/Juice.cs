@@ -320,6 +320,21 @@ namespace Arena
             }
         }
 
+        /// Your own hit with a melee weapon that has no cue of its own (Core/MeleeHit.cs): a hit-pause and a kick that grow with
+        /// `weight` (0 a light hit, 100 a finisher). A whirl's hit (under 0) only kicks: a hold mid-turn reads as a stutter.
+        void MeleeWeightFeel(float weight, int hits)
+        {
+            float more = Mathf.Min(3, Mathf.Max(0, hits - 1));
+            if (weight < 0f)
+            {
+                Shake(0.04f + 0.01f * more);
+                return;
+            }
+            float w = Mathf.Clamp01(weight / 100f);
+            Hold(0.02f + 0.03f * w, 0.12f + 0.06f * w);
+            Shake(0.05f + 0.11f * w + 0.01f * more);
+        }
+
         /// An Arc Knuckles punch connected (Core/ArcKnuckles.cs, KnuckleHitCue): a burst of blue sparks and a ring where it landed on
         /// every screen; on the puncher's own, the picture holds and shakes, sized to the punch (a Flurry jab barely, the hammers,
         /// the dash and a thrown enemy landing the most). More enemies caught shake a little more.
@@ -564,6 +579,8 @@ namespace Arena
             KnightDpsFeel(fx, me);  // the DPS Knight's cut, impact and executions (KnightDpsLook.cs)
             if (fx.Kind == FxKind.TwinHit && (int)fx.Pos2.X == game.MyId)
                 TwinHitFeel((int)fx.Pos2.Y, (int)fx.Radius);  // your own Twin Blades cut something (below)
+            if (fx.Kind == FxKind.MeleeHit && (int)fx.Pos2.X == game.MyId)
+                MeleeWeightFeel(fx.Pos2.Y, (int)fx.Radius);  // your own hit with a melee weapon that has no cue of its own (below)
             if (fx.Kind == FxKind.KnuckleHit)
                 KnuckleHitFeel(fx, (int)fx.Pos2.X == game.MyId);  // an Arc Knuckles punch connected: sparks, and for your own a hit-stop and shake (below)
             HamFeel(fx, me);  // the Warhammer's stance flip and Swing stance hits (HammerSwingLook.cs)
@@ -1255,9 +1272,14 @@ namespace Arena
                             Tri(p.Pos, p.Pos + V2.FromAngle(p.Rot + MathX.Tau * k / n) * r, p.Pos + V2.FromAngle(p.Rot + MathX.Tau * (k + 1) / n) * r);
                         break;
                     }
-                    case PDust:  // a soft puff that swells as it fades
-                        Circle(p.Pos, p.Size * (1.8f - 0.8f * f), p.Col.WithAlpha(0.35f * f), 8);
+                    case PDust:  // a soft-edged puff that swells as it fades
+                    {
+                        float r = p.Size * (1.8f - 0.8f * f);
+                        var mid = p.Col.WithAlpha(0.3f * f);
+                        FanGradient(p.Pos, r * 0.6f, p.Col.WithAlpha(0.42f * f), mid, 14);
+                        BfBand(p.Pos, r * 0.6f, r * 1.25f, mid, p.Col.WithAlpha(0f), 14);  // (BloodFreezeLook.cs)
                         break;
+                    }
                     case PFade:  // a shot at the end of its range, shrinking away
                         Circle(p.Pos, p.Size * f, p.Col.WithAlpha(0.9f * f), 10);
                         break;

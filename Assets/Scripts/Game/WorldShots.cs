@@ -364,8 +364,7 @@ namespace Arena
                         DrawGaleShot(b, t);  // a shot the Spirit Gale turned (NinjaEngineerAltsLook.cs)
                         break;
                     }
-                    Circle(b.Pos, b.Radius, c.WithAlpha(0.18f), 12);
-                    Arc(b.Pos, b.Radius * 0.7f, 1.5f, c.WithAlpha(0.45f), 10, b.Vel.Angle + t * 8f, 2f);
+                    GustCrescents(b, c);
                     break;
             }
             return true;
@@ -415,8 +414,36 @@ namespace Arena
             // Your own aim line, and the Focus meter it becomes at full draw: BowFocusLook.cs DrawBowFocusUi.
         }
 
+        /// A gust of air: three crescents one behind the other, each thinner and fainter, so a fan of gusts joins into one wave.
+        void GustCrescents(Bullet b, Rgba c)
+        {
+            const int N = 12;
+            float ang = b.Vel.Angle;
+            V2 dir = V2.FromAngle(ang);
+            var air = c.Mix(Rgba.White, 0.35f);
+            for (int k = 0; k < 3; k++)
+            {
+                float r = b.Radius * (2.4f - 0.4f * k), half = 0.95f - 0.12f * k, wide = 7f - 2f * k, alpha = 0.85f - 0.27f * k;
+                V2 at = b.Pos - dir * (b.Radius * (1.1f + 0.75f * k)), d0 = V2.Zero;
+                float w0 = 0f;
+                Rgba c0 = air, clear = air.WithAlpha(0f);
+                for (int i = 0; i <= N; i++)
+                {
+                    float u = 2f * i / N - 1f, full = 1f - u * u, w1 = wide * full + 0.3f;  // fat in the middle, nothing at the horns
+                    V2 d1 = V2.FromAngle(ang + half * u);
+                    var c1 = air.WithAlpha(alpha * full);
+                    if (i > 0)
+                    {
+                        VTri(at + d0 * (r - w0), clear, at + d0 * r, c0, at + d1 * r, c1);
+                        VTri(at + d0 * (r - w0), clear, at + d1 * r, c1, at + d1 * (r - w1), clear);
+                    }
+                    d0 = d1; w0 = w1; c0 = c1;
+                }
+            }
+        }
+
         /// The Warhammer's charge: a ring filling round you (gold when full) and, in front, the circle it will slam: always the
-        /// same size, a faint outline with a disc growing inside it as the charge builds.
+        /// same size, a faint outline with a glowing ring growing inside it as the charge builds.
         void DrawHammerCharge(Player p, bool mine, float t)
         {
             float c = game.BowCharge(p, p.DrawT);
@@ -427,7 +454,7 @@ namespace Arena
             Arc(p.Disp, r, 2.5f, new Rgba(1f, 1f, 1f, 0.12f), 32);
             Arc(p.Disp, r + (fxOn && c > 0.2f ? Mathf.Sin(t * 70f) * 1.2f * c : 0f), full ? 4f : 2.5f, (full ? gold : p.Def.Color).WithAlpha(full ? 0.75f + 0.25f * Mathf.Sin(t * 20f) : 0.85f), 32, -MathX.Pi / 2f, MathX.Tau * Mathf.Max(0.02f, c));  // (Quake: the ring trembles as it fills)
             // Where the slam will land: always the same circle. A faint outline marks the area; the charge grows an
-            // inner disc from a small core out to the outline, gold and pulsing when it's full.
+            // inner ring from a small core out to the outline, gold and pulsing when it's full.
             V2 at = p.Disp + V2.FromAngle(p.Aim) * Game.HammerCentre(Game.MeleeReach(p, p.Weapon.Reach));
             float R = Game.HammerR(p);  // (Quake Hammer widens it)
             float a = mine ? 1f : 0.6f;
@@ -435,7 +462,14 @@ namespace Arena
             Arc(at, R, 2f, new Rgba(0.9f, 0.85f, 0.75f, 0.3f * a), 48);
             float inner = Mathf.Lerp(8f, R, c);
             var fill = full ? gold : new Rgba(1f, 0.7f, 0.4f);
-            Circle(at, inner, fill.WithAlpha((0.14f + 0.3f * c) * a), 40);
+            // A glow at its rim with the middle left clear, so the enemies you're aiming at show through, and four ticks that lengthen.
+            Circle(at, inner, fill.WithAlpha(0.05f * a), 40);
+            BfBand(at, inner * 0.72f, inner, fill.WithAlpha(0f), fill.WithAlpha((0.16f + 0.16f * c) * a), 40);
+            for (int k = 0; k < 4; k++)
+            {
+                V2 d = V2.FromAngle(p.Aim + MathX.Pi / 4f + k * MathX.Pi / 2f);
+                Line(at + d * (inner - 4f), at + d * (inner - 4f - 10f * c), 2.5f, fill.WithAlpha(0.8f * a));
+            }
             Arc(at, inner, full ? 4f : 2.5f, fill.WithAlpha((full ? 0.75f + 0.25f * Mathf.Sin(t * 20f) : 0.55f + 0.3f * c) * a), 40);
             if (fxOn && c > 0f)  // Quake: dust is pulled in toward the circle as the charge builds
                 for (int i = 0; i < 14; i++)
