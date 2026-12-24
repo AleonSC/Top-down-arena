@@ -6,7 +6,7 @@ namespace Arena
     /// in orange. What they hold swings, points and throws as in OfficerLook.cs, WardenLook.cs, SecurityLook.cs and PrisonLook.cs.
     ///   Guard  khaki, a nightstick (a Sergeant: gold chevrons)   Riot Shield  a slab of steel      Gas Grenadier  a gas hood, a canister
     ///   Taser Guard  hi-vis, a taser       Security Guard  navy, a pistol       Turnkey  overalls, a ring of keys, a hammer
-    ///   Rioter  a brawler, a bottle, or a ball and chain    Shiv  a hood, or twin shanks    Thug  ThugModel.cs (made in Blender)    Riot Captain  a tower shield
+    ///   Rioter  a brawler, a bottle, or a ball and chain    Shiv  a hood, or twin shanks    Thug  ThugModel.cs, Riot Captain  RiotCaptainModel.cs (made in Blender)
     public partial class ArenaApp
     {
         static readonly Rgba MsNavy = new Rgba(0.2f, 0.26f, 0.44f), MsSlacks = new Rgba(0.16f, 0.19f, 0.28f), MsHiVis = new Rgba(1f, 0.86f, 0.25f);
@@ -483,106 +483,6 @@ namespace Arena
             }
             else
                 MsConvictHead(V3(2.4f + lean, 0f, 39.6f + b), 5.8f, 0.1f, ShivRed);
-        }
-
-        /// The Riot Captain: a heavy officer in navy and gold behind a curved tower shield. Its other hand has the baton, the gas canister, the
-        /// whistle, or the shotgun over the rim; dazed, the shield hangs at its side and stars go round its cap.
-        void MsCaptain(Enemy e, Rgba col, float t)
-        {
-            byte st = e.Phase;
-            bool dazed = st == Game.CapDazed, low = st == Game.CapLow, fans = st == Game.CapFans, gas = st == Game.CapGas, whistle = st == Game.CapWhistle, charge = st == Game.CapCharging;
-            bool enraged = e.MaxHp > 0f && e.Hp < e.MaxHp * 0.5f;
-            Rgba navy = new Rgba(0.19f, 0.25f, 0.46f), gold = enraged ? new Rgba(1f, 0.5f, 0.3f) : CaptainGold;
-            float b = MsOfficer(e, navy, gold, 1.18f), R = (e.Radius + (charge ? 19f : 15f)) / mU, mid = low ? 1.1f : 0f, sway = dazed ? Mathf.Sin(t * 5f) * 0.12f : 0f;
-            msGloss = 0.3f;                                                          // the long coat's skirts, open at the front
-            for (int s = -1; s <= 1; s += 2)
-            {
-                for (int k = 0; k < 6; k++)
-                {
-                    float a = s * (0.55f + k * 0.52f);
-                    MsE(V3(Mathf.Cos(a) * 9f, Mathf.Sin(a) * 11f, 18f + b), V3(Mathf.Cos(a) * 12.4f, Mathf.Sin(a) * 14f, 6f + b));
-                }
-                MsSheet(navy.Mix(MsBoot, 0.15f));
-            }
-            msGloss = 1f;
-            m3Bias = 1.6f;
-            for (int k = 0; k < 3; k++)                                             // buttons
-                for (int s = -1; s <= 1; s += 2)
-                    MsBlob(9.6f, s * 3.4f, 21f + k * 4.4f + b, 0.8f, 1f, 1f, gold);
-            m3Bias = 0f;
-            for (int s = -1; s <= 1; s += 2)                                         // the epaulettes, fringed
-            {
-                MsBlob(0f, s * 13f, 34f + b, 5f, 4.6f, 1.9f, gold);
-                for (int k = -2; k <= 2; k++)
-                    MsLimb(V3(k * 1.9f, s * 16.6f, 33.6f + b), V3(k * 2f, s * 17.6f, 29.6f + b), 0.8f, 0.7f, gold.Mix(MsBoot, 0.2f), 5);
-            }
-            Vector3 grip = dazed ? V3(5f, 19f, 17f + b) : MsRound(mid + (fans ? -0.3f : 0.3f), R - 8f, 25f + b);
-            Vector3 item = dazed ? V3(5f, -19f, 15f + b) : fans ? V3(17f, 12f, 38f + b) : whistle ? V3(10f, -3f, 38f + b) : gas ? V3(2f, -19f, 34f + b + 4f * Mathf.Sin(t * 8f)) : V3(12f, -18f, 24f + b);
-            MsHands(fans ? item : grip, fans ? grip : item, navy, OfficerGlove, b, 1.18f);
-            if (gas)
-            {
-                MsLimb(item, item + V3(0f, 0f, 9f), 3.4f, 3.4f, GasGreen, 10);
-                MsLimb(item + V3(0f, 0f, 9f), item + V3(0f, 0f, 11f), 2.2f, 2f, MsGun, 8);
-            }
-            else if (whistle)
-            {
-                MsBlob(item.x + 1.6f, item.y + 2f, item.z + 1f, 2.4f, 1.8f, 1.8f, new Rgba(0.85f, 0.9f, 1f));
-                for (int k = 0; k < 2; k++)                                          // the call going out
-                {
-                    float u = MathX.Fmod(t * 2.2f + k * 0.5f, 1f), rr = 6f + u * 22f;
-                    MsBand(V3(12f + u * 16f, 0f, 40f + b), V3(0f, 1f, 0f), V3(0f, 0f, 1f), rr, rr + 1.6f, new Rgba(0.75f, 0.91f, 1f, 0.7f * (1f - u)));
-                }
-            }
-            else if (fans)
-            {
-                Vector3 d = V3(1f, -0.08f, -0.04f).normalized;
-                MsLimb(item - d * 10f, item + d * 4f, 2.4f, 2f, MsLeather, 7);
-                for (int s = -1; s <= 1; s += 2)
-                    MsLimb(item + d * 3f + V3(0f, s * 1.2f, 1f), item + d * 27f + V3(0f, s * 1.2f, 1f), 1.4f, 1.4f, MsGun, 7);
-                MsLimb(item + d * 10f - V3(0f, 0f, 1.6f), item + d * 17f - V3(0f, 0f, 1.6f), 2f, 2f, MsLeather, 7);
-            }
-            else if (!dazed)
-                MsBaton(item, V3(0.85f, -0.1f, 0.5f).normalized, 24f);
-            MsPeakedCap(new Rgba(0.15f, 0.19f, 0.36f), gold, gold, b, sway);
-            if (dazed)
-                for (int k = 0; k < 4; k++)
-                {
-                    Vector3 p = MsRound(t * 6f + k * MathX.Tau / 4f, 12f, 55f + b);
-                    MsGlow(p.x, p.y, p.z, 1.8f, 1.8f, 1.8f, new Rgba(1f, 0.95f, 0.6f));
-                }
-            // the tower shield, curved round it
-            float flash = st == Game.CapWinding ? 0.35f + 0.35f * Mathf.Sin(t * 30f) : charge ? 0.6f : 0f, sweep = Game.CaptainShieldArc * 1.6f;
-            Rgba face = CaptainSteel.Mix(Rgba.White, flash);
-            msGloss = 1f;
-            Vector3 o = dazed ? V3(-R + 8f, 25f, 0f) : Vector3.zero;                  // (dazed: hanging at its right side)
-            float z0 = dazed || low ? 2f : 5f, z1 = z0 + 40f;
-            if (dazed)
-                sweep *= 0.6f;
-            for (int k = 0; k <= 10; k++)
-            {
-                float a = mid - sweep / 2f + sweep * k / 10f;
-                MsE(o + MsRound(a, R + 1f, z0 + b), o + MsRound(a, R - 1f, z1 + b));
-            }
-            float over = MsFront() ? 9f : 0f;                                      // (from the front it hides the glove on its grip)
-            MsSheet(face, over);
-            m3Bias = over + 1f;
-            for (int q = 0; q < 2; q++)                                              // its rolled rims
-                for (int k = 0; k < 7; k++)
-                {
-                    float a = mid - sweep / 2f + sweep * k / 7f, z = q == 0 ? z0 : z1, rr = q == 0 ? R + 1f : R - 1f;
-                    MsLimb(o + MsRound(a, rr, z + b), o + MsRound(a + sweep / 7f, rr, z + b), 1.5f, 1.5f, new Rgba(0.3f, 0.38f, 0.58f), 6);
-                }
-            m3Bias = 0f;
-            for (int k = 0; k < 5; k++)                                              // the window, then two gold stripes of rank
-                MsE(o + MsRound(mid - 0.3f + k * 0.15f, R + 0.9f, z1 - 12f + b), o + MsRound(mid - 0.3f + k * 0.15f, R + 0.7f, z1 - 5f + b));
-            MsSheet(new Rgba(0.12f, 0.17f, 0.3f), over + 3f, false);
-            for (int q = 0; q < 2; q++)
-            {
-                for (int k = 0; k < 8; k++)
-                    MsE(o + MsRound(mid + sweep * (k / 7f - 0.5f), R + 1.4f, z0 + 9f + q * 5f + b), o + MsRound(mid + sweep * (k / 7f - 0.5f), R + 1.3f, z0 + 11.4f + q * 5f + b));
-                MsSheet(gold, over + 3f, false);
-            }
-            m3Bias = 0f;
         }
 
         /// On the floor: a rallied Rioter's amber ring, the line of a bottle about to fly; a Security Guard's spent brass.

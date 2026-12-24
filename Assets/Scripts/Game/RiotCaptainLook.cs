@@ -33,7 +33,7 @@ namespace Arena
                 for (int k = 1; k <= 3; k++)
                     Circle(pos - f * (k * 20f), r * (1f - k * 0.15f), CaptainSteel.WithAlpha(0.22f / k), 20);
             GlowDisc(pos, r * 2f, enraged ? new Rgba(1f, 0.3f, 0.2f) : CaptainSteel, enraged ? 0.32f : 0.14f);
-            if (!PvSculptModel(e, pos, r, e.Def.Color.WithAlpha(a), t))  // (the 3D view: a sculpted figure, Views/Models/SculptedPrison.cs)
+            if (!PvSculptModel(e, pos, r, e.Def.Color.WithAlpha(a), t))  // (the 3D view: a sculpted figure, Views/Models/RiotCaptainModel.cs)
                 DrawRiotCaptainBody(e, pos, r, flash, a, enraged, t);
         }
 
