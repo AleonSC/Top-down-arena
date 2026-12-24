@@ -7,6 +7,8 @@ view in their folders, `Tools/Views/hooks.sh`, the 3D view's polish, the first r
 figure), and first person's first playability fixes; the Soldier as a full 3D model with its twelve guns (Dec 9, `Models/Soldier3D.cs`,
 the sample for every class and weapon); the Holo player model for every class behind Settings → Gameplay → Holo models, a test (Dec 9, `Models/Holo3D.cs`, picked from the digital mockups in `Tools/Preview/ShotDigitalMock.cs`). Dec 12 audit fixes built (see step 5). Next: enemy and boss models (the owner picked both, from preview sheets), the other classes' models, step 6.
 
+How the 3D view is drawn on the graphics card: `Docs/ViewGpu.md`.
+
 Arena look, **mockup only** (Dec 24): the 3D view's arena modelled in Blender at the game's camera, four looks waiting for the owner's pick (`Tools/Blender/ArenaMockup/README.md`).
 
 ## Goal

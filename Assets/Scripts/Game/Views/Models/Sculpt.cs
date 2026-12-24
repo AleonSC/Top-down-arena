@@ -72,6 +72,10 @@ namespace Arena
             public Color[] C = new Color[2048];
             public int N, Frame, Seen, Phase;
             public float Face, White, Alpha;
+            public Mesh Card;    // the same on the graphics card (ProjectionGpu.cs)
+            public bool Sent;    // up to date there
+            public float Low;    // how much of it fades out at the bottom of the screen (there too)
+            public bool Queued;  // in the frame being collected: not to be changed until that is drawn
 
             /// Room for `more` without growing on the way.
             public void Room(int more)
@@ -94,6 +98,10 @@ namespace Arena
         }
         readonly Dictionary<int, MsKept> msKept = new Dictionary<int, MsKept>();
         readonly Stack<MsKept> msFree = new Stack<MsKept>();
+#pragma warning disable 0649
+        internal static bool msKeepAll;  // no figure loses its hidden triangles (only Tools/Preview/ShotGpu.cs sets it, to compare)
+#pragma warning restore 0649
+        readonly List<MsKept> msLent = new List<MsKept>();  // built anew while still queued: free once the frame is drawn
         readonly List<int> msGone = new List<int>();
         int msSwept, msBuildFrame = -1, msBuilds, msDrawn, msCrowd;  // (this frame's builds and figures; the last frame's figures)
 
@@ -142,9 +150,13 @@ namespace Arena
         /// The figure's solids far to near over its edge, kept and drawn.
         void MsEnd(int id, float face, int phase)
         {
-            if (!msKept.TryGetValue(id, out var k))
+            if (!msKept.TryGetValue(id, out var k) || k.Queued)
+            {
+                if (k != null)
+                    msLent.Add(k);
                 msKept[id] = k = msFree.Count > 0 ? msFree.Pop() : new MsKept();
-            k.N = 0; k.Face = face; k.Phase = phase; k.White = mWhite; k.Alpha = mAlpha;
+            }
+            k.N = 0; k.Sent = false; k.Face = face; k.Phase = phase; k.White = mWhite; k.Alpha = mAlpha;
             k.Frame = k.Seen = Time.frameCount;
             var at = new Vector3(mO.X, mO.Y, 0f);
             if (msInk.Count > 0)
@@ -163,7 +175,7 @@ namespace Arena
                     MsKeep(k, s, at);
             }
             m3Solids.Clear();
-            if (msSeg < 1f)
+            if (msSeg < 1f && !pvGpu && !msKeepAll)  // (the graphics card draws over them in no time)
                 MsHidden(k, blender);
             MsDraw(k);
         }
@@ -270,7 +282,12 @@ namespace Arena
 
         void MsDraw(MsKept k)
         {
-            PvFigure(k.P, k.C, k.N, PvToCam(mO.X, mO.Y, 0f));
+            if (k.N == 0 || pvMode == 2)
+                return;
+            if (pvGpu)
+                PvFigureGpu(k, PvToCam(mO.X, mO.Y, 0f));
+            else
+                PvFigure(k.P, k.C, k.N, PvToCam(mO.X, mO.Y, 0f));
         }
 
         int MsN(int full) => Mathf.Clamp(Mathf.RoundToInt(full * msSeg), 5, 24);

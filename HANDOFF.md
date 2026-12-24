@@ -317,6 +317,9 @@ The lobby fits about 8 class cards in a row before they get too small.
   copy / paste, the ARENAS tab's SELECT on core, arena and hub plans, a boss arena's zoom, MIRROR's twins, the saved
   settings line, the list's scrollbar): "CEDCHECK ok (n checks)" or each failure and exit 1. Run it after touching the
   editor's canvases or keys (`Tools/Preview/ShotCedCheck.cs`; the stubs' `Event.Use()` marks an event Used, as Unity does).
+- **The 3D view's shader:** `GPU=1 VIEW=3d Tools/Preview/shot.sh <name> hud [wave secs players]`, then `python3 Tools/Preview/gpu.py <name>`: the frame as the
+  graphics card draws it (the real `View.shader`, on Mesa) against the processor's version, pixels apart, and `out/<name>-gpu.png` / `-cpu.png` (Docs/ViewGpu.md;
+  needs `apt-get install glslang-tools spirv-cross libegl1 libgl1-mesa-dri`, `pip install moderngl numpy pillow`).
 - **The 3D desk:** `Tools/Preview/desk3d.sh <name> [open|hue|load,<s>|eject,<s>]` draws Who's playing?'s real 3D scene: `ShotDesk.cs` has the game
   build and tick it (the stubs keep objects, meshes and materials while `GameObject.Real` is on), `desk3d.js` draws it in Chromium with the
   game's own `Desk.shader` and `DeskLights.shader` (compiled from the files, so a mistake in them shows), the menu goes over it.

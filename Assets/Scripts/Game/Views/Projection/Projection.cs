@@ -29,6 +29,7 @@ namespace Arena
         const float PvWallLightReach = 1.25f, PvWallLightK = 1.5f, PvWallLightMax = 0.85f;  // the 3D view's lit walls (PvWallLight)
         const float PvLidLightReach = 0.8f, PvWallLidLight = 0.35f, PvPropLidLight = 0.8f;  // lit tops (PvLidLight): less reach and light up high
         static readonly Rgba PvFog = new Rgba(0.03f, 0.035f, 0.055f, 1f);
+        const float PvFogMost = 0.65f;  // how thick it gets
 
         bool pvProject;         // while the arena is drawn through the camera (PvBegin .. PvEnd)
         bool pvCamReady;        // the camera below was set by a frame drawn in a projected view
@@ -72,7 +73,7 @@ namespace Arena
         bool pvBad;  // a corner of the triangle being drawn lies far from its card (a body's copy across a wrap): dropped
 
         // The collected frame: three corners (camera space) and colours per triangle, and runs of triangles by group.
-        struct PvRun { public int Group, Seq, From, To; public float Depth, Clear; public bool Card, Wall, Prop, Model, Whole; }  // Model: a model's solids (PvModelBegin .. PvModelEnd)  // Whole: all of it on the screen, clear of the near plane and the haze (PvFigure)  // Clear: the depth a card shows fully at
+        struct PvRun { public int Group, Seq, From, To; public float Depth, Clear; public bool Card, Wall, Prop, Model, Whole, Glow; public int Fig; }  // Fig: a figure on the graphics card (pvFigs, from 1; no triangles here), Glow: it adds light  // Model: a model's solids (PvModelBegin .. PvModelEnd)  // Whole: all of it on the screen, clear of the near plane and the haze (PvFigure)  // Clear: the depth a card shows fully at
         readonly List<Vector3> pvV = new List<Vector3>(4096);
         readonly List<Color> pvC = new List<Color>(4096);
         readonly List<bool> pvGlowOf = new List<bool>(2048);
@@ -99,6 +100,9 @@ namespace Arena
             pvFadeY = 0f;
             pvXray = false;
             pvBodies.Clear();
+            if (pvRuns.Count > 0)
+                PvForget();  // (an error cut the last frame short)
+            pvGpu = !eye && PvGpuReady();
             pvPropNow = false;
             pvProject = true;
             pvEye = eye;
@@ -942,8 +946,6 @@ namespace Arena
         /// view, so PvFlush can put it on the screen without looking at each triangle.
         void PvFigure(Vector3[] p, Color[] c, int n, Vector3 o)
         {
-            if (n == 0 || pvMode == 2)
-                return;
             float rx = pvRight.x, ry = pvRight.y, ux = pvUp.x, uy = pvUp.y, uz = pvUp.z, wx = pvFwd.x, wy = pvFwd.y, wz = pvFwd.z;
             float x0 = float.MaxValue, x1 = float.MinValue, y0 = float.MaxValue, y1 = float.MinValue, z0 = float.MaxValue, z1 = float.MinValue;
             int from = pvV.Count / 3;
@@ -994,20 +996,57 @@ namespace Arena
             foreach (var b in pvBodies)
                 if (b.On && b.Depth > pvBodyDeepest)
                     pvBodyDeepest = b.Depth;
+            if (pvGpu)
+                PvDrawGpu();  // (ProjectionGpu.cs)
+            else
+                PvDrawRuns();
+            pvRunLow = 1f;
+            pvRunHole = 0f;
+            if (pvXray)
+                PvDrawOutlines();
+            PvForget();
+        }
+
+        /// The collected frame drawn, or given up.
+        void PvForget()
+        {
+            pvV.Clear();
+            pvC.Clear();
+            pvGlowOf.Clear();
+            pvRuns.Clear();
+            foreach (var f in pvFigs)
+                f.Kept.Queued = false;
+            pvFigs.Clear();
+            foreach (var k in msLent)
+                msFree.Push(k);
+            msLent.Clear();
+        }
+
+        /// How a run is drawn (pvFade, pvRunLow, pvRunHole); false: not at all.
+        bool PvRunLook(PvRun run)
+        {
+            pvFade = run.Card ? Mathf.Clamp01((run.Depth - 12f) / (run.Clear - 12f)) : 1f;  // a card right in your face fades out
+            pvFade *= pvFade;
+            pvRunLow = PvLowOf(run.Wall, run.Prop);
+            pvRunHole = pvXray && (run.Wall || run.Prop) ? PvRunHides(run) : 0f;  // (in front of you)
+            return pvFade > 0f;
+        }
+
+        /// How much of a wall or a prop is left at the bottom of the screen (3D: the near ones see-through, so the fight behind them and the HUD read).
+        float PvLowOf(bool wall, bool prop) => (wall || prop) && pvFadeY > 0f ? (wall ? PvWallFadeMin : PvPropFadeMin) : 1f;
+
+        /// The runs through the camera here and onto the screen, triangle by triangle.
+        void PvDrawRuns()
+        {
             bool glow = false;
             foreach (var run in pvRuns)
             {
-                pvFade = run.Card ? Mathf.Clamp01((run.Depth - 12f) / (run.Clear - 12f)) : 1f;  // a card right in your face fades out
-                pvFade *= pvFade;
                 if (run.Whole && !run.Prop && pvGlowOf[run.From] == glow)  // (a figure is all glow or none)
                 {
                     PvEmitWhole(run);
                     continue;
                 }
-                bool solid = run.Wall || run.Prop;
-                pvRunLow = solid && pvFadeY > 0f ? (run.Wall ? PvWallFadeMin : PvPropFadeMin) : 1f;  // (3D: the near walls and props see-through, so the fight behind them and the HUD read)
-                pvRunHole = pvXray && solid ? PvRunHides(run) : 0f;  // (in front of you)
-                if (pvFade <= 0f)
+                if (!PvRunLook(run))
                     continue;
                 bool split = pvRunHole > 0f;
                 for (int i = run.From; i < run.To; i++)
@@ -1026,20 +1065,16 @@ namespace Arena
                         PvEmit(pvV[k], pvV[k + 1], pvV[k + 2], pvC[k], pvC[k + 1], pvC[k + 2], glow);
                 }
             }
-            pvRunLow = 1f;
-            pvRunHole = 0f;
             if (glow)
             {
                 Gl.End();
                 Gl.Use(glMaterial);
                 Gl.Begin();
             }
-            if (pvXray)
-                PvDrawHidden();
-            pvV.Clear();
-            pvC.Clear();
-            pvGlowOf.Clear();
-            pvRuns.Clear();
+            if (PvAnyGhost())
+                foreach (var run in pvRuns)
+                    if (PvGhostOf(run, out Color tint))
+                        PvDrawGhost(run, tint);
         }
 
         /// A triangle cut in four, `levels` times (a wall round the hole: its corners are where the fade is worked out).
@@ -1150,7 +1185,7 @@ namespace Arena
                 float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((Mathf.Sqrt(dx * dx + dy * dy) - pvHoleR0) / (pvHoleR1 - pvHoleR0)));
                 c.a *= Mathf.Lerp(1f, Mathf.Lerp(PvSeeThrough, 1f, k), pvRunHole);
             }
-            float f = Mathf.Clamp01((v.z - pvFogFrom) / pvFogSpan) * 0.65f;
+            float f = Mathf.Clamp01((v.z - pvFogFrom) / pvFogSpan) * PvFogMost;
             if (f > 0f)
             {
                 if (glow)
@@ -1200,9 +1235,18 @@ namespace Arena
             if (run.Depth >= pvBodyDeepest)
                 return 0f;  // (behind every marked body, yours too: it hides none and opens no hole)
             float x0 = float.MaxValue, y0 = float.MaxValue, x1 = float.MinValue, y1 = float.MinValue;
-            for (int k = run.From * 3; k < run.To * 3; k++)
+            var fig = run.Fig > 0 ? pvFigs[run.Fig - 1] : default(PvFig);
+            int from = run.Fig > 0 ? 0 : run.From * 3, to = run.Fig > 0 ? fig.Kept.N : run.To * 3;
+            for (int k = from; k < to; k++)
             {
-                var v = pvV[k];
+                Vector3 v;
+                if (run.Fig > 0)
+                {
+                    Vector3 p = fig.Kept.P[k];
+                    v = fig.At + new Vector3(Vector3.Dot(p, pvRight), Vector3.Dot(p, pvUp), Vector3.Dot(p, pvFwd));
+                }
+                else
+                    v = pvV[k];
                 if (v.z < PvNear)
                     return 0f;  // (cut by the near plane: right in front of the camera, below the screen)
                 float sx = pvCx + v.x / v.z * pvFocal, sy = pvCy + v.y / v.z * pvFocal;
@@ -1234,24 +1278,37 @@ namespace Arena
             return hole;
         }
 
-        /// The bodies a wall hides, over everything: an enemy as its own drawing tinted red (PvDrawGhost), so a crowd behind
-        /// a wall reads as who's there (it was a red capsule each); a player as an outline (a capsule in its colour) with a
-        /// faint fill.
-        void PvDrawHidden()
+        // The bodies a wall hides, over everything: an enemy as its own drawing tinted red (PvGhostOf), so a crowd behind
+        // a wall reads as who's there (it was a red capsule each); a player as an outline (PvDrawOutlines).
+
+        bool PvAnyGhost()
+        {
+            if (pvXray)
+                foreach (var b in pvBodies)
+                    if (b.On && b.Hid && b.Ghost)
+                        return true;
+            return false;
+        }
+
+        /// Whether a run is part of an enemy a wall hides, and its tint.
+        bool PvGhostOf(PvRun run, out Color tint)
+        {
+            tint = default(Color);
+            if (!run.Card && !run.Model)
+                return false;
+            foreach (var b in pvBodies)
+                if (b.On && b.Hid && b.Ghost && run.Group >= b.Group && run.Group < b.GroupEnd)
+                {
+                    tint = b.Col;
+                    return true;
+                }
+            return false;
+        }
+
+        /// The hidden players: a capsule each in its colour with a faint fill.
+        void PvDrawOutlines()
         {
             const int n = 10;  // points per round end
-            bool any = false;
-            foreach (var b in pvBodies)
-                any |= b.On && b.Hid && b.Ghost;
-            if (any)
-                foreach (var run in pvRuns)
-                    if (run.Card || run.Model)
-                        foreach (var b in pvBodies)
-                            if (b.On && b.Hid && b.Ghost && run.Group >= b.Group && run.Group < b.GroupEnd)
-                            {
-                                PvDrawGhost(run, b.Col);
-                                break;
-                            }
             foreach (var b in pvBodies)
             {
                 if (!b.On || !b.Hid || b.Ghost)

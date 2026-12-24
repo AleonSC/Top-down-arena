@@ -28,8 +28,50 @@ namespace Arena
         static UnityEngine.Color[] cols = new UnityEngine.Color[1 << 15];
         static int[] seq = new int[0];
         static int n;
-        static readonly List<Mesh> meshes = new List<Mesh>();
-        static int meshesUsed, meshFrame = -1;
+        static readonly MeshPool meshes = new MeshPool();
+
+        /// Meshes for one frame: each asked for once, so none is changed after it was drawn that frame.
+        public sealed class MeshPool
+        {
+            readonly List<Mesh> all = new List<Mesh>();
+            int used, frame = -1;
+
+            public Mesh Next()
+            {
+                if (Time.frameCount != frame)
+                {
+                    frame = Time.frameCount;
+                    used = 0;
+                }
+                if (used == all.Count)
+                    all.Add(NewMesh());
+                return all[used++];
+            }
+        }
+
+        public static Mesh NewMesh()
+        {
+            var made = new Mesh { indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.HideAndDontSave };
+            made.MarkDynamic();
+            return made;
+        }
+
+        /// The first `count` corners as `mesh`'s triangles (`more`: four more numbers a corner, for a shader).
+        public static void Fill(Mesh mesh, Vector3[] v, UnityEngine.Color[] c, int count, Vector4[] more = null)
+        {
+            if (seq.Length < count)
+            {
+                seq = new int[Math.Max(count, seq.Length * 2)];
+                for (int i = 0; i < seq.Length; i++)
+                    seq[i] = i;
+            }
+            mesh.Clear();
+            mesh.SetVertices(v, 0, count);
+            mesh.SetColors(c, 0, count);
+            if (more != null)
+                mesh.SetUVs(0, more, 0, count);
+            mesh.SetIndices(seq, 0, count, MeshTopology.Triangles, 0, false);
+        }
 
         /// The material for what's drawn next (in place of `material.SetPass(0)`): set now, and again at End when batched.
         public static void Use(Material m)
@@ -134,28 +176,8 @@ namespace Arena
 
         static void Draw(int count)
         {
-            if (Time.frameCount != meshFrame)
-            {
-                meshFrame = Time.frameCount;
-                meshesUsed = 0;
-            }
-            if (meshesUsed == meshes.Count)
-            {
-                var made = new Mesh { indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.HideAndDontSave };
-                made.MarkDynamic();
-                meshes.Add(made);
-            }
-            var mesh = meshes[meshesUsed++];
-            if (seq.Length < count)
-            {
-                seq = new int[Math.Max(count, seq.Length * 2)];
-                for (int i = 0; i < seq.Length; i++)
-                    seq[i] = i;
-            }
-            mesh.Clear();
-            mesh.SetVertices(verts, 0, count);
-            mesh.SetColors(cols, 0, count);
-            mesh.SetIndices(seq, 0, count, MeshTopology.Triangles, 0, false);
+            var mesh = meshes.Next();
+            Fill(mesh, verts, cols, count);
             if (pass != null)
                 pass.SetPass(0);
             Graphics.DrawMeshNow(mesh, Matrix4x4.identity);
