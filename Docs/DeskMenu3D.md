@@ -4,6 +4,11 @@ Status: **built** (`Game/DeskScene.cs`, `Game/DeskMenu.cs`), not yet seen in Uni
 unit, the floating disks, the zoom and the digital menu replaced version 1 (the whole 2D menu shown on the glass).
 Mockup of version 1 (approximate, WebGL): https://claude.ai/artifact/MdSkqHVzGvfgc2mFHp7KBT.
 
+## Blender mockup (Dec 24, waiting for a pick)
+
+Three looks for the desk modelled in Blender at the same camera and places (graphite, cream, clear shell): `Tools/Blender/DeskMockup/README.md`.
+Nothing in the game has changed yet.
+
 ## Shooting stars and a UFO (Nov 29)
 
 The synthwave sky has visitors (`SynthSkyVisitors.cs`): a shooting star streaks across it every six seconds or so (some slots stay
