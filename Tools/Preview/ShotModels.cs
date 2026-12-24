@@ -30,6 +30,7 @@ partial class Shot {
     if (Environment.GetEnvironmentVariable("SQUALLOLD") == "1") ArenaApp.SquallBlender = false;  // SQUALLOLD=1: the same for the Storm Herald's faction (SquallBlender.cs)
     if (Environment.GetEnvironmentVariable("COURTOLD") == "1") ArenaApp.CourtBlender = false;  // COURTOLD=1: the same for the Duelist's faction (CourtBlender.cs)
     if (Environment.GetEnvironmentVariable("QUARRYOLD") == "1") ArenaApp.QuarryBlender = false;  // QUARRYOLD=1: the same for the Colossus's faction (QuarryBlender.cs)
+    if (Environment.GetEnvironmentVariable("LARDEROLD") == "1") ArenaApp.LarderBlender = false;  // LARDEROLD=1: the same for the Devourer's faction (LarderBlender.cs)
     if (Environment.GetEnvironmentVariable("PRISONOLD") == "1") ArenaApp.PrisonBlender = false;  // PRISONOLD=1: the same for the Guard, Rioter and Shiv (GuardModel.cs)
     string want = Environment.GetEnvironmentVariable("MODELSHEET");
     if (want == null) return;

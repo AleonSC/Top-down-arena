@@ -341,6 +341,8 @@ namespace Arena
         /// A Morsel: a joint of meat on its bone, glistening.
         void MsMeat(Enemy e, Rgba col, float t)
         {
+            if (BmLarder(e, t))
+                return;  // (its Blender model: LarderBlender.cs)
             float bob = Mathf.Sin(t * 5f + e.Id) * 1.4f, z = 18f + bob;
             Rgba bone = new Rgba(0.96f, 0.92f, 0.82f), fat = new Rgba(1f, 0.78f, 0.62f);
             Vector3 ax = V3(0.94f, 0f, 0.34f), up = V3(-0.34f, 0f, 0.94f), c = V3(-3f, 0f, z);

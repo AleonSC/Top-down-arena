@@ -33,6 +33,9 @@ Collapsar's Implosion, on by default; F1, World, "Blender Infall (3D view)" swit
 **The Colossus's faction, the Quarry, is modelled and posed (Dec 24, the owner's ask)**: all eight enemies, the Rock Hurler's boulder in the air and the
 pile it leaves, and the slab a Slab Bearer drops, on by default; F1, World, "Blender Quarry (3D view)" switches back to the ones built in code.
 
+**The Devourer's faction, the Larder, is modelled and posed (Dec 24, the owner's ask)**: all eight enemies and the Morsel the Carcass Bearer drops, on by
+default; F1, World, "Blender Larder (3D view)" switches back to the figures built in code.
+
 **The Storm Herald's faction, the Squall, is modelled and posed (Dec 24, the owner's ask)**: all eight enemies, on by default; F1, World,
 "Blender Squall (3D view)" switches back to the figures built in code (`SquallBlender.cs`).
 
@@ -125,7 +128,23 @@ real hands and faces, and soft shadows baked into the folds, which code solids c
 | Geomancer | a robe and a mantle of slate, a gold-hemmed hood, a crystal staff | the staff goes up and shards rise round it as it charges |
 | Cinder Priest | a robe of charred stone with fire between, coals round its hood | holds its molten core out, the crust coming off it as it swells |
 
-11. `squall.py` builds the Storm Herald's faction (`build.sh squall [DustDevil ...]`: 30 s for all) in his copper, porcelain and arc blue; the crews share a helmet, pauldrons, boots and
+11. `larder.py` builds the Devourer's faction (`build.sh larder [Gnawling ...]`: a minute for all): the brood in the boss's own raw pink, gums and teeth, eyeless;
+    the butchers in coarse brown, each with a bone mask, a stained apron and a pointed hood; `LarderBlender.cs` poses it. A head's jaws are one skin whose corners
+    carry how far they open, so a mouth stretches at its corners.
+
+| Enemy | Made as | What it shows |
+|---|---|---|
+| Gnawling | a head on four clawed legs, warts, a long tongue, a stub of a tail | snaps as it runs; fed, it's bigger and redder |
+| Gulper | a barrel of a head, tusks, rings of teeth down its throat, a slung belly | shut, its cheeks fill; breathing in, the jaws gape and the throat burns; full, the belly swells |
+| Bile Spitter | a small head on a low body, a clear sac of bile held in its tendrils, a skull afloat in it | the sac swells before it throws, bubbles rising |
+| Gutworm | a ringed body with spurs and a sting, earth on its rings | it bends along its path, reared up from the ground |
+| Butcher | a stained apron, a string of sausages and two knives at its belt, a nicked cleaver | the cleaver goes back and up, then sweeps its half-circle, the body turning with it |
+| Carcass Bearer | a broad porter behind a side of meat: ribs, a sawn spine, twine, a shank bone | a gash for each crack; the slab flashes and is thrust out, then hangs low; broken, bare hands |
+| Hook Thrower | a chain across its chest, spare hooks at its belt | whirls its hook on six links; thrown, its hand is empty; it glows while it's open |
+| Maw Priest | a dark red robe with a maw stood open in it, a ruff of great teeth, hands of bone | the maw chews; charging, it gapes and burns, the hands lifted |
+| Morsel | a roast on its bone, scored and tied | bobs |
+
+12. `squall.py` builds the Storm Herald's faction (`build.sh squall [DustDevil ...]`: 30 s for all) in his copper, porcelain and arc blue; the crews share a helmet, pauldrons, boots and
     gauntlets, `SquallBlender.cs` poses them (`BmCrew`). `fade` colours a body smoothly from one place to another (`Mat.ramp`): the clouds, the whirlwind, the Pylon's globe.
 
 | Enemy | Made as | What it shows |
@@ -151,6 +170,8 @@ real hands and faces, and soft shadows baked into the folds, which code solids c
 - `alpha` makes a material see-through (glows, the Queen's belly, the Singularity's disc): such faces shade and hide nothing.
 - The Singularity and the Eclipse are modelled as you see them (x toward you, z up the screen) and always face the camera.
 - A crowd is drawn at the smallest fineness: about 700 triangles a bee, only its outside edged (`far()` in `hive.py`).
+- `tone(fn)` shades a part a corner at a time (stains, a gum's flush, a mask's dark sockets) and `rig(w)` gives a corner its weight where the part is made; both ride along
+  through `add`, copies and mirrors. `stain=True`: a material that lies flat on something and throws no shade on it.
 - `save` prints `INSIDE OUT` for a closed shape whose faces look inward.
 
 ## Cost
@@ -219,6 +240,13 @@ Twenty-four of the Quarry walking (six Rubble, six Quarrymen, two of each other)
 | 1.3 | 14.9 ms | 16.7 ms |
 | 3 | 19.0 ms | 23.0 ms |
 
+Twenty-four of the Larder walking (eight Gnawlings, four Butchers, two of each other), the whole scene (4.7 ms without them):
+
+| Zoom | Built in code | Blender |
+|---|---|---|
+| 1.3 | 13.0 ms | 15.4 ms |
+| 3 | 14.8 ms | 25.0 ms |
+
 Twenty-four of the Squall walking (ten Dust Devils, four Squall Gunners, one Thunderhead, one Ball Lightning, two of each other), the whole scene
 (390,000 triangles a frame against 254,000):
 
@@ -239,4 +267,6 @@ The Masked Court: `enemies:Fencer~p1,Mummer~p2,Second~wind,Parrier~p17,BladeDanc
 cracks), `COURTOLD=1` for the ones built in code.
 The Quarry: `MODELSHEET=enemies:Stomper~stomp0.6,RockHurler~lob0.8,SlabBearer~p1,Driller~p1,CinderPriest~wind`, `QUARRYOLD=1` for the ones built in code; `QUARRY2=1 QUARRY=0.2` for the boulder,
 the pile and the slab.
+The Larder: `enemies:Gnawling~l1,Gulper~l2,Butcher~l1~t0.1,CarcassBearer~p10,HookThrower~p1,MawPriest~wind0.9,BileSpitter~lob0.8` (`~l1`: winding up, or a fed Gnawling; `~l2`: acting; a Carcass
+Bearer's `~p<state * 8 + cracks>`), `LARDEROLD=1` for the ones built in code.
 The Squall: `MODELSHEET=enemies:Stormcaller~wind,Grounder~p7,Pylon~p3,Thunderhead~p1`, `SQUALLOLD=1` for the ones built in code.

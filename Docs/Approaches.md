@@ -135,6 +135,7 @@ Mockup: `Docs/Mockups/devourer-faction.html` (https://claude.ai/artifact/UDdBdEF
 mirroring a Warden enemy's job like the Quarry. **Brood** (the Devourer's spawn: mouths, no eyes; squads with the
 brood) and **Larder** (hooded butchers who keep it fed; squads with the butchers). Each teaches a Devourer turn.
 Numbers are first guesses at wave 41. **Gutworm**, not Burrower: that name is the Earthquake minion (`Burrower.cs`).
+In the 3D view their models are made in Blender (Docs/BlenderModels.md).
 
 | Enemy | Side | From | Mirrors | What it does | Teaches |
 |---|---|---|---|---|---|
