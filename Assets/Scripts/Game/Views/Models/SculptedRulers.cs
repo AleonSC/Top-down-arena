@@ -19,8 +19,14 @@ namespace Arena
         /// The Warden: a tall officer in a navy greatcoat with crimson trim, a pose for each move.
         void MsWarden(Enemy e, Rgba col, float t)
         {
-            const float k0 = MsUnits / 30f, broad = 1.26f;
+            const float broad = 1.26f;
             var pose = WardenPose(e, t, out _, out float k, out float recoil, out float crouch, out float flare, out _);
+            var made = WardenBlender ? BmModel.Get("Warden") : null;
+            if (made != null)
+            {
+                BmWarden(made, e, pose, k, recoil, crouch, flare, t);  // (the one made in Blender: WardenBlender.cs)
+                return;
+            }
             bool kneel = pose == WdPose.Kneel;
             Rgba coat = WdCoat.Mix(Rgba.White, 0.05f), lit = WdCoatLit, deep = WdCoat.Mix(MsBoot, 0.45f);
             float b = -crouch * 9f, hip = 18f + b;
@@ -78,27 +84,7 @@ namespace Arena
                 for (int i = -2; i <= 2 && msSeg >= 0.6f; i++)
                     MsLimb(V3(i * 1.6f, s * 18.8f, 36f + b), V3(i * 1.7f, s * 20f, 32f + b), 0.8f, 0.7f, WdGold.Mix(MsBoot, 0.2f), 5);
             }
-            // the arms: where the top-down pose has his hands, at the height each move wants
-            WdHands(pose, k, recoil, t, out Vector2 hl, out Vector2 hr);
-            float zl = 19f, zr = 20f;
-            switch (pose)
-            {
-                case WdPose.Gun: zl = 25f; zr = 24f; break;
-                case WdPose.Spin: zl = zr = 31f; break;
-                case WdPose.Radio: zl = 38f; break;
-                case WdPose.Point: zr = 31f; break;
-                case WdPose.Cover: zl = 44f; zr = 17f; break;
-                case WdPose.Shield: zl = zr = 25f; break;
-                case WdPose.WindUp: zl = 27f; zr = 32f; break;
-                case WdPose.Slam: zr = Mathf.Lerp(48f, 11f - b, k); break;
-                case WdPose.Throw: zl = 27f; zr = 30f + 18f * Mathf.Sin(Mathf.Lerp(MathX.Pi * 0.85f, 0f, k)); break;
-                case WdPose.Kneel: case WdPose.Brace: zl = zr = 23f; break;
-                case WdPose.Spread: zl = zr = 30f + 8f * k; break;
-                case WdPose.Dazed: zl = zr = 16f; break;
-                case WdPose.Keys: zl = 36f; break;
-            }
-            Vector3 L = V3(hl.x * k0, hl.y * k0, zl + b), R = V3(hr.x * k0, hr.y * k0, zr + b);
-            if (pose == WdPose.Spin) { L.y *= 0.92f; R.y *= 0.92f; }
+            MsWardenHands(pose, k, recoil, b, t, out Vector3 L, out Vector3 R);
             msGloss = 0.12f;
             for (int s = -1; s <= 1; s += 2)
             {
@@ -121,6 +107,32 @@ namespace Arena
                     Vector3 p = MsRound(t * 6f + i * MathX.Tau / 4f, 12f, 57f + b);
                     MsGlow(p.x, p.y, p.z, 1.6f, 1.6f, 1.6f, new Rgba(1f, 0.95f, 0.6f));
                 }
+        }
+
+        /// Where his hands are: as the top-down pose has them, at the height each move wants.
+        void MsWardenHands(WdPose pose, float k, float recoil, float b, float t, out Vector3 L, out Vector3 R)
+        {
+            const float k0 = MsUnits / 30f;
+            WdHands(pose, k, recoil, t, out Vector2 hl, out Vector2 hr);
+            float zl = 19f, zr = 20f;
+            switch (pose)
+            {
+                case WdPose.Gun: zl = 25f; zr = 24f; break;
+                case WdPose.Spin: zl = zr = 31f; break;
+                case WdPose.Radio: zl = 38f; break;
+                case WdPose.Point: zr = 31f; break;
+                case WdPose.Cover: zl = 44f; zr = 17f; break;
+                case WdPose.Shield: zl = zr = 25f; break;
+                case WdPose.WindUp: zl = 27f; zr = 32f; break;
+                case WdPose.Slam: zr = Mathf.Lerp(48f, 11f - b, k); break;
+                case WdPose.Throw: zl = 27f; zr = 30f + 18f * Mathf.Sin(Mathf.Lerp(MathX.Pi * 0.85f, 0f, k)); break;
+                case WdPose.Kneel: case WdPose.Brace: zl = zr = 23f; break;
+                case WdPose.Spread: zl = zr = 30f + 8f * k; break;
+                case WdPose.Dazed: zl = zr = 16f; break;
+                case WdPose.Keys: zl = 36f; break;
+            }
+            L = V3(hl.x * k0, hl.y * k0, zl + b); R = V3(hr.x * k0, hr.y * k0, zr + b);
+            if (pose == WdPose.Spin) { L.y *= 0.92f; R.y *= 0.92f; }
         }
 
         /// The Warden's riot shield, standing before him: see-through, steel-rimmed, more cracks as it wears (its reach on the floor: WardenLook.cs).
@@ -172,14 +184,8 @@ namespace Arena
                 MsLimb(from + d * 12f, from + d * (reach + 1f), 1.1f, 1.1f, WdGunDark, 6);
                 Vector3 pump = from + d * (18f - 4f * k);
                 MsLimb(pump, pump + d * 6f, 2.2f, 2.2f, WdWood, 8);
-                if (gun && recoil > 0.55f)                                                       // the muzzle's flash
-                {
-                    float q = (recoil - 0.55f) / 0.45f;
-                    Vector3 m = from + d * (reach + 8f) + up * 2.4f, w = Vector3.Cross(up, d);
-                    MsGlow(m.x, m.y, m.z, 4.4f * q, 4.4f * q, 4.4f * q, Rgba.White);
-                    for (int i = 0; i < 5; i++)
-                        MsVein(m, m + (d * (i == 0 ? 1.8f : 0.8f) + w * Mathf.Cos(i * 1.57f) * (i == 0 ? 0f : 0.8f) + up * Mathf.Sin(i * 1.57f) * (i == 0 ? 0f : 0.8f)) * (9f * q), 2.4f * q, new Rgba(1f, 0.86f, 0.55f));
-                }
+                if (gun)
+                    MsMuzzle(from + d * (reach + 8f) + up * 2.4f, d, up, recoil);
             }
             if (pose == WdPose.Radio)
             {
@@ -188,11 +194,7 @@ namespace Arena
                 m3Bias = 2f;
                 MsGlow(L.x + 2.8f, L.y - 1f, L.z + 4f, 0.8f, 0.8f, 0.8f, Mathf.Sin(t * 16f) > 0f ? new Rgba(1f, 0.29f, 0.29f) : new Rgba(0.29f, 0.06f, 0.06f));
                 m3Bias = 0f;
-                for (int i = 0; i < 2; i++)                                                      // the call going out
-                {
-                    float u = MathX.Fmod(t * 1.6f + i * 0.5f, 1f), rr = 3f + u * 16f;
-                    MsBand(L + V3(1f, -2.4f, 17f), msEye.x * msEye.x > 2f ? V3(1f, 0f, 0f) : V3(0f, 1f, 0f), V3(0f, 0f, 1f), rr, rr + 1.3f, new Rgba(1f, 0.35f, 0.35f, 0.7f * (1f - u)));
-                }
+                MsRadioCall(L + V3(1f, -2.4f, 17f), t);
             }
             if (pose == WdPose.Throw && k < 0.85f)
             {
@@ -214,6 +216,28 @@ namespace Arena
             MsGlow(tip.x, tip.y, tip.z, 2.2f, 2.2f, 2.2f, WdTip);
             m3Bias = 0f;
             MsGlow(tip.x, tip.y, tip.z, 5.4f, 5.4f, 5.4f, WdTip.WithAlpha(0.28f * lit));
+        }
+
+        /// The shotgun's flash at its muzzle `m`, just after a shot.
+        void MsMuzzle(Vector3 m, Vector3 d, Vector3 up, float recoil)
+        {
+            if (recoil <= 0.55f)
+                return;
+            float q = (recoil - 0.55f) / 0.45f;
+            Vector3 w = Vector3.Cross(up, d);
+            MsGlow(m.x, m.y, m.z, 4.4f * q, 4.4f * q, 4.4f * q, Rgba.White);
+            for (int i = 0; i < 5; i++)
+                MsVein(m, m + (d * (i == 0 ? 1.8f : 0.8f) + w * Mathf.Cos(i * 1.57f) * (i == 0 ? 0f : 0.8f) + up * Mathf.Sin(i * 1.57f) * (i == 0 ? 0f : 0.8f)) * (9f * q), 2.4f * q, new Rgba(1f, 0.86f, 0.55f));
+        }
+
+        /// The radio's call going out from the top of its aerial.
+        void MsRadioCall(Vector3 at, float t)
+        {
+            for (int i = 0; i < 2; i++)
+            {
+                float u = MathX.Fmod(t * 1.6f + i * 0.5f, 1f), rr = 3f + u * 16f;
+                MsBand(at, V3(0f, 1f, 0f), V3(0f, 0f, 1f), rr, rr + 1.3f, new Rgba(1f, 0.35f, 0.35f, 0.7f * (1f - u)));
+            }
         }
 
         /// The Warden's ring of keys, `s` its size.
@@ -249,6 +273,8 @@ namespace Arena
         /// staff with a crackling head, posed for each turn (HeraldPoseOf).
         void MsHerald(Enemy e, Rgba col, float t)
         {
+            if (BmStand("StormHerald"))  // (BossBlender.cs)
+                return;
             var s = e.Herald;
             int stage = s == null ? 0 : (int)s.Stage, seed = (int)(t * 14f) + e.Id;
             float wind = s == null || s.TransT > 0f ? 0f : s.Wind;
@@ -509,6 +535,8 @@ namespace Arena
         /// moon or sun on its back.
         void MsTwin(Enemy e, Rgba col, float t)
         {
+            if (BmStand(e.Type == EnemyType.ReaperOfDusk ? "ReaperOfDusk" : "ReaperOfDawn"))  // (BossBlender.cs)
+                return;
             bool dusk = e.Type == EnemyType.ReaperOfDusk;
             var R = game.Reapers;
             var rp = R == null ? null : dusk ? R.ReapA : R.ReapB;
@@ -565,6 +593,8 @@ namespace Arena
         /// pinwheel. It unfurls out of the merge and shakes apart as it splits.
         void MsDual(Enemy e, Rgba col, float t)
         {
+            if (BmStand("DualReaper"))  // (BossBlender.cs)
+                return;
             var R = game.Reapers;
             float birth = DualBirth(), crack = R != null && R.Trans == 2 ? Mathf.Clamp01(R.TransT / Game.SplitBurst) : 0f, b = 4f + Mathf.Sin(t * 2.4f) * 1.4f;
             mU *= 0.35f + 0.65f * EaseOutBack(birth);

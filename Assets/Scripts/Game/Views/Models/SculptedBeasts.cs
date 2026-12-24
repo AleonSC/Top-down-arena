@@ -15,6 +15,8 @@ namespace Arena
         /// the Molten Core, on its knees for the Last Stand.
         void MsColossus(Enemy e, Rgba col, float t)
         {
+            if (BmStand("Colossus"))  // (BossBlender.cs)
+                return;
             const float k = MsUnits / ColUnit;
             var c = e.Colossus;
             var st = c != null ? c.Stage : ColStage.Awakening;
@@ -197,6 +199,8 @@ namespace Arena
         /// lattice round it. Frenzy: red, the eggs boiling, her wings torn. Last Stand: shrunken, cracked, leaking honey. Up on her wings in a dive.
         void MsQueen(Enemy e, Rgba col0, float t)
         {
+            if (BmStand("HiveQueen"))  // (BossBlender.cs)
+                return;
             const float k = MsUnits * 1.45f / 50f, tx = 29f * k;                          // (her top-down drawing's units; where her thorax is)
             var q = e.Queen;
             int stage = q == null ? 0 : (int)q.Stage;
@@ -345,6 +349,8 @@ namespace Arena
         /// who it swallowed shows in its throat. Gorging swells it with bile, Ravenous splits its skin, the Last Stand burns in the cracks.
         void MsDevourer(Enemy e, Rgba col, float t)
         {
+            if (BmStand("Devourer"))  // (BossBlender.cs)
+                return;
             var s = e.Devour;
             int stage = s == null ? 0 : (int)(s.TransT > 0f ? s.TransTo : s.Stage);
             bool wide = e.Phase == 1 || s != null && (s.InhaleT > 0f || s.Stage == DevourStage.Ravenous || s.Turn == DevourTurn.Vomit || s.Lunging && s.LungeWarn <= 0f);

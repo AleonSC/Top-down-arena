@@ -2,11 +2,19 @@ using System; using System.Linq; using System.Collections.Generic; using UnityEn
 using Arena;
 
 partial class Shot {
+  /// Catches an enemy mid-walk the way it faces, `way` units of ground into its stride (ArenaApp.MsStep: the 3D figures, the Thug from above).
+  static void Walking(Enemy e, float way, float speed = 200f) {
+    var step = Activator.CreateInstance(typeof(ArenaApp).GetNestedType("MsStep", System.Reflection.BindingFlags.NonPublic));
+    Action<string, object> set = (n, v) => step.GetType().GetField(n).SetValue(step, v);
+    set("Last", e.Disp); set("Speed", speed); set("Way", way); set("Dir", V2.FromAngle(e.Facing)); set("Frame", Time.frameCount);
+    ((System.Collections.IDictionary)typeof(ArenaApp).GetField("msSteps", f2).GetValue(app))[e.Id] = step;
+  }
+
   /// MODELSHEET=<enemies|players|minions|props|zones|shots|cards>[:A,B,C]: those (or all of them) in a grid with no walls, for their 3D models
   /// (Game/Views/Models/Relief.cs). MODELPAGE=<n> the n-th page of MODELPER (default 24); MODELGAP=<units> between them;
   /// MODELTURN=<rad> their facing (default toward you); MODELAGE=<0-1> how far through its life a zone is.
   /// shots: every bullet kind halfway through its flight; cards: a chest card of each LootKind, turning.
-  /// MODELPOSE=<walk,wind,p<phase>,l<Larder stage>,t<its time left>,s<SeenT>,v<variant>,<field of a boss's state>=<value>>, or one's own after its name (Colossus~Stage=LastStand~ChargeLeft=1): the enemies caught walking (step by their place in the sheet), winding up, ...
+  /// MODELPOSE=<walk,wind,p<phase>,l<Larder stage>,t<its time left>,h<health 0-1>,s<SeenT>,v<variant>,<field of a boss's state>=<value>>, or one's own after its name (Colossus~Stage=LastStand~ChargeLeft=1): the enemies caught walking (step by their place in the sheet), winding up, ...
   /// e.g. MODELSHEET=enemies VIEW=3d NINJA=0 ZOOM=1.6 CAMAT=640,360 shot.sh x hud -50 9 1 (the Devourer's open arena); bosses only when named
   static void ModelSheet(Player me) {
     string sculpt = Environment.GetEnvironmentVariable("SCULPT");  // SCULPT=<-1 off, 0 Facet, 1 Smooth, 2 Neon>: the enemies' figures (Views/Models/Sculpt.cs)
@@ -14,6 +22,7 @@ partial class Shot {
       typeof(ArenaApp).GetField("msOn", f2).SetValue(app, sculpt != "-1");
       typeof(ArenaApp).GetField("msFinish", f2).SetValue(app, Math.Max(0, int.Parse(sculpt)));
     }
+    if (Environment.GetEnvironmentVariable("WARDENOLD") == "1") ArenaApp.WardenBlender = false;  // WARDENOLD=1: the Warden built in code, not the Blender one (WardenBlender.cs)
     string want = Environment.GetEnvironmentVariable("MODELSHEET");
     if (want == null) return;
     var ic = System.Globalization.CultureInfo.InvariantCulture;
@@ -62,12 +71,7 @@ partial class Shot {
           e.SpawnT = 0f; e.Spawning = false; e.Disp = e.Pos = at; e.Facing = face;
           foreach (var pose in (names[i].Contains("~") ? names[i].Substring(names[i].IndexOf('~') + 1).Replace('~', ',') : Environment.GetEnvironmentVariable("MODELPOSE") ?? "").Split(',')) {
             if (pose == "wind") e.Winding = true;
-            else if (pose == "walk") {
-              var step = Activator.CreateInstance(typeof(ArenaApp).GetNestedType("MsStep", System.Reflection.BindingFlags.NonPublic));
-              Action<string, object> set = (n, v) => step.GetType().GetField(n).SetValue(step, v);
-              set("Last", at); set("Speed", 200f); set("Way", 6f + 21f * (i % 2)); set("Dir", V2.FromAngle(face));
-              ((System.Collections.IDictionary)typeof(ArenaApp).GetField("msSteps", f2).GetValue(app))[e.Id] = step;
-            }
+            else if (pose == "walk") Walking(e, 6f + 21f * (i % 2));
             else if (pose.Contains("=")) {  // (a field of the boss's own state)
               if (e.Boss == null) {
                 string own = e.Type == EnemyType.HiveQueen ? "Queen" : e.Type == EnemyType.StormHerald ? "Herald" : e.Type == EnemyType.Duelist ? "Duel" : e.Type == EnemyType.Singularity ? "Sing" : e.Type == EnemyType.Devourer ? "Devour" : e.Type.ToString();
@@ -81,6 +85,7 @@ partial class Shot {
             else if (pose.StartsWith("l")) e.LarderStage = byte.Parse(pose.Substring(1));
             else if (pose.StartsWith("s")) e.SeenT = float.Parse(pose.Substring(1), ic);
             else if (pose.StartsWith("t")) e.LarderT = float.Parse(pose.Substring(1), ic);
+            else if (pose.StartsWith("h")) e.Hp = e.MaxHp * float.Parse(pose.Substring(1), ic);
             else if (pose.StartsWith("v")) e.Variant = (EnemyVariant)byte.Parse(pose.Substring(1));
           }
         } else if (parts[0] == "props") {  // (MODELSHEET=props[:Crate,OpenChest,Vector,MedOrb,WallTurret]; worn: MODELAGE=0.8)

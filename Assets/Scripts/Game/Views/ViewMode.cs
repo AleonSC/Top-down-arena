@@ -6,7 +6,7 @@ namespace Arena
     /// know). This file is the seam: the rest of the game calls only the View* members here and the projection's Pv*
     /// (Projection/Projection.cs), and only these switches name a view's folder. `Tools/Views/hooks.sh` lists every hook line.
     ///   TopDown      today's view from straight above (no folder: the default drawing)
-    ///   FirstPerson  through your eyes (FirstPerson/)
+    ///   FirstPerson  through your eyes (FirstPerson/): retired (the owner, Dec 24): its code stays, nothing opens it, no new work for it
     ///   ThreeD       Top-down's framing seen from a tilted camera, with height (ThreeD/)
     /// Retiring a view: delete its folder, its enum value and its cases below.
     public enum ViewMode
@@ -18,7 +18,7 @@ namespace Arena
 
     public partial class ArenaApp
     {
-        static readonly ViewMode[] ViewCycle = { ViewMode.TopDown, ViewMode.ThreeD, ViewMode.FirstPerson };  // F8 steps through these
+        static readonly ViewMode[] ViewCycle = { ViewMode.TopDown, ViewMode.ThreeD };  // F8 steps through these (first person is retired)
 
         ViewMode viewWant = ViewMode.TopDown;  // the player's choice (F8, PlayerPrefs "view_mode")
         bool viewLoaded;
@@ -35,8 +35,6 @@ namespace Arena
                 return;
             viewLoaded = true;
             string s = PlayerPrefs.GetString("view_mode", "");
-            if (s == "" && PlayerPrefs.GetInt("first_person", 0) == 1)
-                s = nameof(ViewMode.FirstPerson);  // (the old F8 setting)
             if (!System.Enum.TryParse(s, out viewWant) || System.Array.IndexOf(ViewCycle, viewWant) < 0)
                 viewWant = ViewMode.TopDown;  // (a retired view's name)
         }
@@ -48,7 +46,7 @@ namespace Arena
             PlayerPrefs.Save();
         }
 
-        /// Show `v` for `seconds` on this screen only (e.g. an ultimate seen through your eyes), then back to the chosen view.
+        /// Show `v` for `seconds` on this screen only (no caller yet), then back to the chosen view.
         void RequestView(ViewMode v, float seconds)
         {
             viewAsk = v;

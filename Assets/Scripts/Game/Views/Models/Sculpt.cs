@@ -73,6 +73,15 @@ namespace Arena
             public int N, Frame, Seen, Phase;
             public float Face, White, Alpha;
 
+            /// Room for `more` without growing on the way.
+            public void Room(int more)
+            {
+                if (N + more <= P.Length)
+                    return;
+                System.Array.Resize(ref P, (N + more) * 2);
+                System.Array.Resize(ref C, (N + more) * 2);
+            }
+
             public void Add(Vector3 p, Color c)
             {
                 if (N == P.Length)
@@ -103,7 +112,6 @@ namespace Arena
                 {
                     msFree.Push(msKept[g]);
                     msKept.Remove(g);
-                    msSteps.Remove(g);
                 }
             }
             if (!msKept.TryGetValue(id, out var k))
@@ -143,31 +151,46 @@ namespace Arena
                 for (int i = 0; i < msInk.Count; i++)
                     k.Add(msInk[i] - at, ink);
             }
-            m3Solids.Sort(msFarFirst);
-            foreach (var s in m3Solids)
-                for (int f = s.F0; f < s.F0 + s.FN; f++)
-                {
-                    var q = m3Faces[f];
-                    for (int i = 1; i + 1 < q.N; i++)
-                    {
-                        k.Add(m3W[q.P0] - at, m3Vc[q.C0]);
-                        k.Add(m3W[q.P0 + i] - at, m3Vc[q.C0 + i]);
-                        k.Add(m3W[q.P0 + i + 1] - at, m3Vc[q.C0 + i + 1]);
-                    }
-                }
+            bool blender = bmTn > 0;
+            if (blender)
+                BmSorted(k);  // (a figure made in Blender: BlenderModel.cs)
+            else
+            {
+                m3Solids.Sort(msFarFirst);
+                foreach (var s in m3Solids)
+                    MsKeep(k, s, at);
+            }
             m3Solids.Clear();
             if (msSeg < 1f)
-                MsHidden(k);
+                MsHidden(k, blender);
             MsDraw(k);
+        }
+
+        /// One solid's triangles into `k`, from the figure's feet.
+        void MsKeep(MsKept k, M3Solid s, Vector3 at)
+        {
+            for (int f = s.F0; f < s.F0 + s.FN; f++)
+            {
+                var q = m3Faces[f];
+                for (int i = 1; i + 1 < q.N; i++)
+                {
+                    k.Add(m3W[q.P0] - at, m3Vc[q.C0]);
+                    k.Add(m3W[q.P0 + i] - at, m3Vc[q.C0 + i]);
+                    k.Add(m3W[q.P0 + i + 1] - at, m3Vc[q.C0 + i + 1]);
+                }
+            }
         }
 
         const int MsGrid = 112;  // pixels across, round the figure's middle
         readonly bool[] msCover = new bool[MsGrid * MsGrid];
+        readonly float[] msCoverDeep = new float[MsGrid * MsGrid];
         bool[] msShown = new bool[4096];
 
         /// Drops a small figure's triangles that nearer ones cover (the edge inside its outline, limbs behind its body): from the
         /// nearest back, each marks the pixels it fills, and one that fills none of its own goes (its corners on marked pixels too).
-        void MsHidden(MsKept k)
+        /// A figure from Blender has faces finer than a pixel: those go only when what covers them is well in front (`bmKeptDeep`),
+        /// not for a neighbour on the same surface, which would leave pinholes.
+        void MsHidden(MsKept k, bool blender)
         {
             System.Array.Clear(msCover, 0, msCover.Length);
             if (msShown.Length < k.N / 3)
@@ -182,7 +205,8 @@ namespace Arena
                 float ax = a.x * r.x + a.y * r.y + half, ay = a.x * u.x + a.y * u.y + a.z * u.z + lift + half;
                 float bx = b.x * r.x + b.y * r.y + half, by = b.x * u.x + b.y * u.y + b.z * u.z + lift + half;
                 float cx = c.x * r.x + c.y * r.y + half, cy = c.x * u.x + c.y * u.y + c.z * u.z + lift + half;
-                bool shown = !(MsCovered(ax, ay) && MsCovered(bx, by) && MsCovered(cx, cy)), solid = k.C[i].a >= 0.95f;
+                float deep = blender ? bmKeptDeep[i / 3] : 0f, over = blender ? deep + 3f * mU : float.MinValue;
+                bool shown = !(MsCovered(ax, ay, over) && MsCovered(bx, by, over) && MsCovered(cx, cy, over)), solid = k.C[i].a >= 0.95f;
                 float area = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
                 if (area < 0f)
                 {
@@ -203,6 +227,7 @@ namespace Arena
                         {
                             shown = true;
                             msCover[at] = solid;
+                            msCoverDeep[at] = deep;
                         }
                 }
                 msShown[i / 3] = shown;
@@ -222,7 +247,13 @@ namespace Arena
             k.N = n;
         }
 
-        bool MsCovered(float x, float y) => x >= 0f && y >= 0f && x < MsGrid && y < MsGrid && msCover[(int)y * MsGrid + (int)x];
+        bool MsCovered(float x, float y, float over)
+        {
+            if (x < 0f || y < 0f || x >= MsGrid || y >= MsGrid)
+                return false;
+            int at = (int)y * MsGrid + (int)x;
+            return msCover[at] && msCoverDeep[at] > over;
+        }
 
         static readonly System.Comparison<M3Solid> msFarFirst = (a, b) => a.Depth != b.Depth ? a.Depth.CompareTo(b.Depth) : a.Order.CompareTo(b.Order);
 
