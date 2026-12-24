@@ -351,6 +351,12 @@ namespace Arena
         void DrawFloorGrid(V2 lo, V2 hi, V2 first, Rgba grid)
         {
             bool still = ViewFloorStill && !floorDemo;  // (3D: a plain, still grid)
+            if (still && arNow != null)  // (a boss's own arena: slabs in place of the lines, Views/Arena/ArenaLay.cs)
+            {
+                if (!arFloorDone)
+                    ArFloor(lo, hi, first);
+                return;
+            }
             if (!still)
                 GatherFloorPulls();
             V2 areaLo = lo, areaHi = hi;  // (the whole area, before the cut to the view below)

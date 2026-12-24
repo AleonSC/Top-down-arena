@@ -2,7 +2,7 @@
 only the modelling, the materials and the light are new.
   LOOK  steel | cellblock | circuit | glass    SHOT  play | wide (the game's camera at zoom 1.5 and 1) | close (one the game never shows)
   W, SPP  the picture's width, samples         BLEND=<file>  save the scene, packed      ONLYBUILD=1  don't render      BORDER=x0,x1,y0,y1  a part
-Usage: LOOK=steel SHOT=play W=960 SPP=24 python arena.py <work folder of scene.py> <out.exr>   (then ../DeskMockup/post.py)"""
+Usage: LOOK=steel SHOT=play W=960 SPP=24 python arena.py <work folder of scene.py> <out.exr>   (then ../Desk/post.py)"""
 import os, time
 from stage import B, E, LOOK, OUT, PW, S, SHOT, SPP, bpy, camera, figures, shots
 import looks

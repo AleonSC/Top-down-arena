@@ -1,6 +1,6 @@
 """The arena mockup's scene, taken from the game itself: the preview tool's own build (Tools/Preview) in a copy of the source, patched so that
 the 3D view's figures come out whole, unlit and in full detail, and every wall, prop and turret is written down as data.
-Usage: scene.py <work folder> [out name]   (with Shot's own settings: VIEW=3d ZOOM=1 CAMAT=x,y ...; MOCKFIGHT=1 the fight below)
+Usage: scene.py <work folder> [out name]   (with Shot's own settings: VIEW=3d ZOOM=1 CAMAT=x,y ...; MOCKFIGHT=1 the preview tool's fight, ShotArenaMock.cs)
 Writes <work>/<out>.json (walls, props, traps, shots, camera) and <work>/<out>.tri (the figures: id, x, y, z, r, g, b, a a corner;
 a lit corner's red has 10 added and its green 10 times its shine in twentieths). Nothing in the repository changes."""
 import os, re, shutil, subprocess, sys
@@ -45,11 +45,6 @@ def build():
           ('            pvMode = 0;\n            pvWallNow = true;\n            PvWalls();', '            pvMode = 0;\n            pvWallNow = true;\n            PvWalls();\n            MockWrite();'),
           ('            pvBodies.Clear();\n            pvPropNow = false;', '            pvBodies.Clear();\n            MockBuf.SetLength(0); MockId = 0;\n            pvPropNow = false;'))
     shutil.copy(os.path.join(HERE, 'MockDump.cs.txt'), os.path.join(src, 'Assets/Scripts/Game/MockDump.cs'))
-    shutil.copy(os.path.join(HERE, 'ShotArenaMock.cs.txt'), os.path.join(src, 'Tools/Preview/ShotArenaMock.cs'))
-    p = os.path.join(src, 'Tools/Preview/ShotEnemyModels.cs')
-    s = open(p, encoding='utf-8').read()
-    s = s.replace('static void EnemyModelScene(Player me) {', 'static void EnemyModelScene(Player me) {\n    ArenaMockScene(me);', 1)
-    open(p, 'w', encoding='utf-8').write(s)
     cs = subprocess.run('shopt -s globstar; mcs -langversion:7.2 -nowarn:414,169,649,219,618,1635,168,1717 -out:out/shot.exe Stubs.cs Shot*.cs ../../Assets/Scripts/Core/*.cs '
                         '../../Assets/Scripts/Game/**/*.cs', shell=True, executable='/bin/bash', cwd=os.path.join(src, 'Tools/Preview'), capture_output=True, text=True)
     if cs.returncode:

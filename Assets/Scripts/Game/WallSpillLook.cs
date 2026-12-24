@@ -20,7 +20,7 @@ namespace Arena
         void DrawWallSpill()
         {
             var d = game.ActiveLayout;
-            if (d == null)
+            if (d == null || arNow != null)  // (a boss's own arena: no neon on its walls)
                 return;
             float a = Mathf.Clamp01(game.LayoutAge / 0.9f) * WallSpillAmt;  // comes up with the walls as they rise
             if (a <= 0.01f)

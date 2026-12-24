@@ -144,6 +144,7 @@ namespace Arena
             {
                 // The overhead stack, bottom up, clear of the body and its rings (OverheadStack.cs); the name goes over it (Hud.cs)
                 BeginOverhead(p);
+                LevelRound(p.Disp);  // (level, however the camera is turned: CameraRotate.cs)
                 if (HpBarOn(p))  // (Settings > Gameplay > Health bars)
                 {
                     float hy = OverheadRow(4f);
@@ -156,6 +157,7 @@ namespace Arena
                 DrawJuggBar(p);        // the Juggernaut Suit's armour (JuggernautLook.cs)
                 DrawTankBar(p);        // A Literal Tank's armour and time (LiteralTankLook.cs)
                 DrawArmBar(p);         // Iron Armadillo's time (IronArmadilloLook.cs)
+                LevelEnd();
                 EndOverhead(p);
                 DrawSallyRing(p, t);   // Sally Forth, out of a Trojan Horse (TrojanHorseLook.cs)
             }

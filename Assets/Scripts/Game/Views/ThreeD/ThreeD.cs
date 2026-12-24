@@ -16,7 +16,7 @@ namespace Arena
         // Looking toward your aim: the camera leans this much of the way to the pointer, at most TdLeanMax of the screen's
         // height, easing there at TdLeanRate a second.
         const float TdLeanK = 0.35f, TdLeanMax = 0.33f, TdLeanRate = 6f;
-        V2 tdLean;  // the lean now (arena units)
+        V2 tdLean;  // the lean now, across and up the screen (arena units): it turns with the camera
 
         bool tdLoaded;
         float tdTiltV = TdTiltDefault;  // degrees from straight down (PlayerPrefs "view3d_tilt")
@@ -77,14 +77,14 @@ namespace Arena
             // the flat view's middle leaned toward the pointer (eased, so the camera glides).
             float d = hw * focal / (sw * 0.5f);
             V2 toAim = ScreenToArena(MouseScreen) - look;
-            V2 want = toAim * TdLeanK;
+            V2 want = new V2(toAim.X * r.X + toAim.Y * r.Y, toAim.X * f.X + toAim.Y * f.Y) * TdLeanK;
             float most = hh * 2f * TdLeanMax;
             if (want.Length > most)
                 want = want.Normalized() * most;
             tdLean = tdLean + (want - tdLean) * Mathf.Clamp01(Time.deltaTime * TdLeanRate);
             if (!(tdLean.Length < most * 2f))
                 tdLean = want;  // (a jump: a new run, a teleport of the follow)
-            look = look + tdLean;
+            look = look + r * tdLean.X + f * tdLean.Y;
             var cam = new Vector3(look.X - fwd.x * d, look.Y - fwd.y * d, -fwd.z * d);
             PvBegin(cam, fwd, right, up, TdFov, false, d * 1.4f, d * 2f);
             pvXray = true;

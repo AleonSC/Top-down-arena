@@ -2,8 +2,8 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The 3D view's cast shadows: walls, pillars and bodies throw one across the floor, away from the figures' own light (the
-    /// camera's upper left: M3Begin), so what stands reads as standing. The walls' go on the bare floor, under every light, zone and
+    /// The 3D view's cast shadows: walls, pillars and bodies throw one across the floor, so what stands reads as standing. They lie
+    /// one way in the arena (away from the figures' own light, M3Begin, with the camera unturned), so they hold still while it turns. The walls' go on the bare floor, under every light, zone and
     /// warning on it (`PvWallShadows`, from ThreeDFloor.cs); a body's goes in where its plain round shadow did (`PvBodyShadow`,
     /// from PvStand). First person keeps the round one.
     public partial class ArenaApp
@@ -14,19 +14,13 @@ namespace Arena
         const float PvBodyCastLen = 2.3f, PvBodyCastWide = 0.85f;  // a body's, against its radius
         const int PvBodyCastSides = 10;
 
-        /// Which way shadows fall on the floor, and how far for something 1 high.
-        V2 PvShadowDir()
-        {
-            V2 away = new V2(pvFwd.x, pvFwd.y);
-            away = away.Length > 1e-4f ? away.Normalized() : V2.Zero;  // (looking straight down: sideways only)
-            return new V2(pvRight.x, pvRight.y) * 0.5f + away * 0.35f;
-        }
+        static readonly V2 PvShadowDir = new V2(0.5f, -0.35f);  // which way they fall on the floor, and how far for something 1 high
 
         /// The floor behind the walls and pillars darkened, away from the light.
         void PvWallShadows()
         {
             PvGatherWalls();
-            V2 cast = PvShadowDir() * (PvWallH * PvCastLen);
+            V2 cast = PvShadowDir * (PvWallH * PvCastLen);
             foreach (var r in pvBoxes)
             {
                 if (PvOffScreen(Mathf.Min(r.X0, r.X0 + cast.X), Mathf.Min(r.Y0, r.Y0 + cast.Y), 0f, Mathf.Max(r.X1, r.X1 + cast.X), Mathf.Max(r.Y1, r.Y1 + cast.Y), 0f))
@@ -67,7 +61,7 @@ namespace Arena
                 Circle(at, r * 0.9f, new Rgba(0f, 0f, 0f, 0.32f), 12);
                 return;
             }
-            V2 dir = PvShadowDir().Normalized(), side = dir.Orthogonal();
+            V2 dir = PvShadowDir.Normalized(), side = dir.Orthogonal();
             float len = r * PvBodyCastLen, wide = r * PvBodyCastWide;
             V2 mid = at + dir * (len * 0.42f), feet = mid - dir * (len * 0.3f), along = dir * ((len + wide) * 0.5f), across = side * wide;
             Rgba dark = new Rgba(0f, 0f, 0.01f, PvCastDark), edge = dark.WithAlpha(0.42f), gone = dark.WithAlpha(0f);

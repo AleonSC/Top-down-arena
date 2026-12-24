@@ -6,7 +6,8 @@ namespace Arena
     /// picked (Here to begin with) at your cursor; hold it for 0.2 s and a six-slice wheel opens there: move to a slice and let
     /// go to send it, let go in the middle to cancel. Each ping is a ripple, a beam of light and a glyph ring in its owner's
     /// colour with their name for a second, and lasts 4-6 s. A Focus ping rings the enemy it follows; a Help ping rings the
-    /// player who sent it. While the wheel is open a click doesn't fire.
+    /// player who sent it. While the wheel is open a click doesn't fire. With Middle click to rotate on (CameraRotate.cs) the middle
+    /// button only taps in the 3D view: a hold there turns the camera.
     public partial class ArenaApp
     {
         const float PingHoldTime = 0.2f, PingWheelR0 = 34f, PingWheelR1 = 96f;
@@ -54,7 +55,7 @@ namespace Arena
                 pingDownAt = Time.unscaledTime;
                 pingAim = MouseArena();
             }
-            if (pingHeld && !pingWheelOpen && Time.unscaledTime - pingDownAt >= PingHoldTime && Keybinds.Held(KeyAction.Ping))
+            if (pingHeld && !pingWheelOpen && Time.unscaledTime - pingDownAt >= PingHoldTime && Keybinds.Held(KeyAction.Ping) && !CamDragTakes)
             {
                 pingWheelOpen = true;
                 var m = MouseUi();

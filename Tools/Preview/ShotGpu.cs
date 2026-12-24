@@ -23,12 +23,12 @@ static partial class Shot {
           if (!sent.TryGetValue(m, out had) || had.Key != m.Version) {
             sent[m] = had = new KeyValuePair<int, int>(m.Version, meshes++); corners += m.V;
             w.Write((byte)'M'); w.Write(m.V); w.Write(m.I);
-            
-            for (int i = 0; i < m.V; i++) { var p = m.P[i]; var c = m.C[i]; var r = m.HasMore ? m.More[i] : default(Vector4); foreach (float f in new[] { p.x, p.y, p.z, c.r, c.g, c.b, c.a, r.x, r.y, r.z, r.w }) w.Write(f); }
+            for (int i = 0; i < m.V; i++) { var p = m.P[i]; var c = m.C[i]; var r = m.HasMore ? m.More[i] : default(Vector4); var u = m.HasArt ? m.Art[i] : default(Vector2); foreach (float f in new[] { p.x, p.y, p.z, c.r, c.g, c.b, c.a, r.x, r.y, r.z, r.w, u.x, u.y }) w.Write(f); }
             for (int i = 0; i < m.I; i++) w.Write(m.Ix[i]);
           }
           bool own = Material.Now.Of == "Shaders/View"; draws++; if (own) view++; if (own && Material.Passes != passes) { passes = Material.Passes; sets++; }
-          w.Write((byte)'D'); w.Write(had.Value); w.Write(from); w.Write(n); w.Write((byte)(GL.Additive ? 1 : 0)); w.Write((byte)(own ? 1 : 0));
+          w.Write((byte)'D'); w.Write(had.Value); w.Write(from); w.Write(n); w.Write((byte)(GL.Additive ? 1 : 0)); w.Write((byte)(!own ? 0 : Material.Now.Words.Contains("PV_ART") ? 2 : 1));  // 2: with the arena's own pictures (Views/Arena), their sheet beside it
+          Texture sheet; if (own && draws == 1 + (draws - view) && Material.Now.Textures.TryGetValue("_PvArt", out sheet) && sheet != null) File.WriteAllBytes(name + ".sheet", ((Texture2D)sheet).File);
           if (own) foreach (float f in new[] { at.m00, at.m01, at.m02, at.m03, at.m10, at.m11, at.m12, at.m13, at.m20, at.m21, at.m22, at.m23, at.m30, at.m31, at.m32, at.m33 }) w.Write(f);
           if (own) foreach (var s in GpuNames) { var v = Material.Now.Vectors[s]; w.Write(v.x); w.Write(v.y); w.Write(v.z); w.Write(v.w); }
         };

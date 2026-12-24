@@ -1,0 +1,190 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Arena
+{
+    /// A boss's own arena in the 3D view (Docs/Views.md, "Arena looks"): its walls, floor and crates from a kit of pictures made in Blender
+    /// (Tools/Blender/ArenaKit, one sheet a theme), laid by rule along whatever walls the map has, so any room gets it. `ArThemeOf` says
+    /// which boss has one; the others keep the plain walls. This file: picking the theme, its sheet, and putting its pieces in the frame;
+    /// ArenaLay.cs lays walls, tops and floor and lights them; CellblockArena.cs is the Warden's theme.
+    public partial class ArenaApp
+    {
+        /// A theme: its sheet's pieces by name, what goes where (the rest is its own code: Dress, Crate), and its light.
+        abstract class ArTheme
+        {
+            public string Kit;            // Assets/Resources/Arena/<Kit>.bytes
+            public string[] Slabs, Tops;  // floor slabs and wall tops, one picked for each place
+            public string Drain;          // now and then a slab like this
+            public float DrainShare;
+            public Color South, West, East, North, Up, Floor;  // the light with no lamp near, on each side of a wall (arena y down: South faces the unturned camera), a wall's top, the floor
+            public Color LampLight;       // what a lamp adds right under it
+            public float LampReach, LampZ;
+            public Color Edge;            // a wall top's worn edge
+            public Color Beyond;          // the ground past the arena's edge
+            /// The piece for a stretch of wall (a whole panel wide, or what's left over at an end).
+            public abstract string Panel(float x, float y, float run, bool whole);
+            /// What else stands along a stretch of wall (lamps), on top of the walls and on the floor.
+            public abstract void DressRun(ArenaApp a, ArRun r);
+            public abstract void DressTop(ArenaApp a, ArPiece top, float x0, float y0, float x1, float y1, bool alongX, float length);
+            public abstract void DressFloor(ArenaApp a);
+            /// A crate's pieces: its top, its side; its height.
+            public abstract void Crate(Prop p, out string top, out string side, out float h);
+        }
+
+        static readonly ArTheme ArCellblock = new CellblockTheme();
+
+        /// The bosses with an arena of their own (the others: the plain walls, for now).
+        static ArTheme ArThemeOf(EnemyType boss) => boss == EnemyType.Warden ? ArCellblock : null;
+
+        /// One picture of a sheet: its corners (v runs up), its middle colour, and whether it's paint (how much of it there is, in any colour).
+        struct ArPic { public float U0, V0, U1, V1; public Color Mid; public bool Paint; }
+
+        ArTheme arNow;    // this frame's theme (null: the plain walls)
+        ArTheme arHeld;   // the one whose sheet is loaded
+        Texture2D arSheet;
+        readonly Dictionary<string, ArPic> arPics = new Dictionary<string, ArPic>();
+        ArTheme arBroken;  // (its sheet can't be read)
+        float arShow;      // its lights coming up (0..1) as it takes over from the plain walls
+        const float ArLightsUp = 0.7f;  // seconds
+
+        /// Picks this frame's theme (DrawWorldFrame, once the view's camera is set): the coming boss's, as the walls' colour is (WallInk).
+        void ArPick()
+        {
+            ArTheme want = null;
+            arFloorDone = false;
+            if (Pv3D && !MeInPocket && !game.CellEdOn && !(game.SurvivalOn && WallBossOverride == null))
+                want = ArThemeOf(WallBossOverride ?? game.ApproachBossAt(Mathf.Max(1, game.Wave)));
+            if (want != null && want != arHeld && !ArLoad(want))
+                want = null;
+            if (want != arNow)
+                arShow = arNow == null && game.LayoutAge > 0.9f && WallBossOverride == null ? 0f : 1f;  // (a new map: lit from the start)
+            arNow = want;
+            arShow = Mathf.Min(1f, arShow + Time.deltaTime / ArLightsUp);
+            if (want != null)
+                ArLay();
+        }
+
+        /// A theme's sheet: "KIT1", its pieces (Tools/Blender/ArenaKit/cellblock.py says how they're written), a JPEG.
+        bool ArLoad(ArTheme t)
+        {
+            if (arBroken == t)
+                return false;
+            var file = Resources.Load<TextAsset>("Arena/" + t.Kit);
+            if (file == null || file.bytes == null || file.bytes.Length < 12)
+            {
+                arBroken = t;
+                Debug.LogWarning("No arena kit " + t.Kit);
+                return false;
+            }
+            arPics.Clear();
+            using (var b = new System.IO.BinaryReader(new System.IO.MemoryStream(file.bytes)))
+            {
+                b.ReadInt32();
+                float w = b.ReadInt32(), h = b.ReadInt32();
+                for (int n = b.ReadInt32(); n > 0; n--)
+                {
+                    string name = System.Text.Encoding.ASCII.GetString(b.ReadBytes(b.ReadByte()));
+                    float x = b.ReadInt16(), y = b.ReadInt16(), pw = b.ReadInt16(), ph = b.ReadInt16();
+                    arPics[name] = new ArPic { U0 = x / w, V0 = 1f - (y + ph) / h, U1 = (x + pw) / w, V1 = 1f - y / h,
+                        Mid = new Color(b.ReadByte() / 255f, b.ReadByte() / 255f, b.ReadByte() / 255f, 1f), Paint = b.ReadByte() != 0 };
+                }
+                arSheet = new Texture2D(2, 2, TextureFormat.RGBA32, true, true);
+                arSheet.LoadImage(b.ReadBytes(b.ReadInt32()), true);
+                arSheet.wrapMode = TextureWrapMode.Clamp;
+                arSheet.filterMode = FilterMode.Trilinear;
+                arSheet.anisoLevel = 8;  // (the floor is seen at a slant)
+            }
+            arHeld = t;
+            arLaid = null;
+            return true;
+        }
+
+        // --- A piece's quads ----------------------------------------------------------------------------------------------------------------
+
+        /// Four corners (as you look at it: bottom left, bottom right, top right, top left), a stretch of a picture on them (none: plain
+        /// colour), and each corner's own colour once it's lit.
+        struct ArQuad
+        {
+            public Vector3 A, B, C, D;
+            public float U0, V0, U1, V1;  // U0 0: plain; negative: paint
+            public bool Turn;             // the picture lies on its side
+            public Color Own, La, Lb, Lc, Ld;
+            public Vector3 Out;           // which way it faces; zero: its colour is what it is, whatever the light
+        }
+
+        /// A picture's stretch u0..u1, v0..v1 (each 0..1) on a quad in colour c (white: as it was made).
+        ArQuad ArOf(string pic, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 facing, Color own, float u0 = 0f, float v0 = 0f, float u1 = 1f, float v1 = 1f)
+        {
+            var q = new ArQuad { A = a, B = b, C = c, D = d, Out = facing, Own = own };
+            if (pic == null || !arPics.TryGetValue(pic, out var p))
+                return q;
+            float s = p.Paint ? -1f : 1f;
+            q.U0 = s * Mathf.Lerp(p.U0, p.U1, u0); q.U1 = s * Mathf.Lerp(p.U0, p.U1, u1);
+            q.V0 = Mathf.Lerp(p.V0, p.V1, v0); q.V1 = Mathf.Lerp(p.V0, p.V1, v1);
+            if (!p.Paint && !pvGpu)
+                q.Own = new Color(own.r * p.Mid.r, own.g * p.Mid.g, own.b * p.Mid.b, own.a);  // (no pictures without the graphics card: its middle colour)
+            return q;
+        }
+
+        readonly List<int> arAt = new List<int>(4096);            // the frame's corners with a picture on them (in pvV)
+        readonly List<Vector2> arUv = new List<Vector2>(4096);    // and where in the sheet each is
+        Vector2[] arCorner = new Vector2[0];                      // every corner's, for the card (ProjectionGpu.cs)
+
+        void ArPut(in ArQuad q)
+        {
+            Vector3 a = PvToCam(q.A.x, q.A.y, q.A.z), b = PvToCam(q.B.x, q.B.y, q.B.z), c = PvToCam(q.C.x, q.C.y, q.C.z), d = PvToCam(q.D.x, q.D.y, q.D.z);
+            ArPut(q, a, b, c, d);
+        }
+
+        /// A quad into the frame, its corners already in the camera's space.
+        void ArPut(in ArQuad q, Vector3 a, Vector3 b, Vector3 c, Vector3 d)
+        {
+            bool pic = q.U0 != 0f;
+            if (pic && q.U0 < 0f && !pvGpu)
+                return;  // (paint: only the shader knows its shape)
+            float k = q.Out.x == 0f && q.Out.y == 0f && q.Out.z == 0f ? 1f : 0.2f + 0.8f * arShow;
+            Color ca = ArDim(q.La, k), cb = ArDim(q.Lb, k), cc = ArDim(q.Lc, k), cd = ArDim(q.Ld, k);
+            glCur = ca; PvVtx(a); glCur = cb; PvVtx(b); glCur = cc; PvVtx(c);
+            glCur = ca; PvVtx(a); glCur = cc; PvVtx(c); glCur = cd; PvVtx(d);
+            if (!pic || !pvGpu)
+                return;
+            int n = pvV.Count;
+            for (int i = n - 6; i < n; i++)
+                arAt.Add(i);
+            var ua = new Vector2(q.U0, q.V0);
+            var uc = new Vector2(q.U1, q.V1);
+            Vector2 ub = q.Turn ? new Vector2(q.U0, q.V1) : new Vector2(q.U1, q.V0), ud = q.Turn ? new Vector2(q.U1, q.V0) : new Vector2(q.U0, q.V1);
+            arUv.Add(ua); arUv.Add(ub); arUv.Add(uc);
+            arUv.Add(ua); arUv.Add(uc); arUv.Add(ud);
+        }
+
+        static Color ArDim(Color c, float k) => k >= 1f ? c : new Color(c.r * k, c.g * k, c.b * k, c.a);
+
+        /// Does a quad in the camera's space turn its back to it?
+        static bool ArBack(Vector3 a, Vector3 b, Vector3 d)
+        {
+            Vector3 u = b - a, v = d - a;
+            return (u.y * v.z - u.z * v.y) * a.x + (u.z * v.x - u.x * v.z) * a.y + (u.x * v.y - u.y * v.x) * a.z <= 0f;
+        }
+
+        /// The view's four sides, for ArSeen: one over how long each side's plane is.
+        float arSideL, arSideR, arSideB, arSideT;
+
+        void ArSides()
+        {
+            float w = UnityEngine.Screen.width, h = UnityEngine.Screen.height, f = pvFocal;
+            arSideL = 1f / Mathf.Sqrt(f * f + pvCx * pvCx);
+            arSideR = 1f / Mathf.Sqrt(f * f + (w - pvCx) * (w - pvCx));
+            arSideB = 1f / Mathf.Sqrt(f * f + pvCy * pvCy);
+            arSideT = 1f / Mathf.Sqrt(f * f + (h - pvCy) * (h - pvCy));
+        }
+
+        /// Is any of a ball of radius r round c (the camera's space) on the screen?
+        bool ArSeen(Vector3 c, float r)
+        {
+            float w = UnityEngine.Screen.width, h = UnityEngine.Screen.height, f = pvFocal;
+            return c.z > PvNear - r && (f * c.x + pvCx * c.z) * arSideL > -r && ((w - pvCx) * c.z - f * c.x) * arSideR > -r
+                && (f * c.y + pvCy * c.z) * arSideB > -r && ((h - pvCy) * c.z - f * c.y) * arSideT > -r;
+        }
+    }
+}

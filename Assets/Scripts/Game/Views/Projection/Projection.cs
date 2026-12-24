@@ -350,6 +350,15 @@ namespace Arena
             if (!pvProject)
                 return;
             pvPropNow = true;  // (until PvFloor, after its top-down drawing)
+            if (ArCrated(p))  // (a boss's own arena has its own crates: Views/Arena)
+            {
+                ArCrate(p, at, out float tall);
+                PvPropLight(p, p.Pos.Y - at.Y, tall);
+                pvMode = 3;
+                pvLift = tall + p.Pos.Y - at.Y;
+                pvTopShift = new V2(0f, p.Pos.Y - at.Y);
+                return;
+            }
             if (PvPropModel(p, at))
             {
                 PvPropLight(p, p.Pos.Y - at.Y);
@@ -386,12 +395,12 @@ namespace Arena
 
         /// The 3D view: this frame's lights on a prop's sides facing the camera and its top, in a group of their own just in
         /// front of it (then back to the depth it was drawing at).
-        void PvPropLight(Prop p, float lift)
+        void PvPropLight(Prop p, float lift, float tall = 0f)
         {
             if (pvEye || lightTake == 0)
                 return;
             float hw = Game.HalfW(p), hh = Game.HalfH(p);
-            float h = p.Kind == PropKind.Chest ? 16f : p.Kind == PropKind.Crate ? 20f : 22f;
+            float h = tall > 0f ? tall : p.Kind == PropKind.Chest ? 16f : p.Kind == PropKind.Crate ? 20f : 22f;
             int mode = pvMode;
             float depth = pvDepth, clear = pvClear;
             pvMode = 0;
@@ -537,6 +546,12 @@ namespace Arena
         void PvWalls()
         {
             PvGatherWalls();
+            if (arNow != null)  // (a boss's own arena: Views/Arena)
+            {
+                PvFloorStyle();
+                ArWalls();
+                return;
+            }
             var d = game.ActiveLayout;
             if (d != null)
                 foreach (var s in d.Solids)
@@ -1013,6 +1028,8 @@ namespace Arena
             pvV.Clear();
             pvC.Clear();
             pvGlowOf.Clear();
+            arAt.Clear();
+            arUv.Clear();
             pvRuns.Clear();
             foreach (var f in pvFigs)
                 f.Kept.Queued = false;

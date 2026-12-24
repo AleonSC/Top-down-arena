@@ -82,6 +82,7 @@ namespace Arena
             BeginEndingWorld();  // a run ending: the camera eased in on the blow, the colour draining (RunEnding.cs)
             BeginLeanFrame();    // the camera lean: the arena slides, the backdrop doesn't (CameraLean.cs)
             ViewBeginWorld();      // a projected view (first person): the arena drawn through its camera from here (Views/ViewMode.cs)
+            ArPick();              // the 3D view: the coming boss's own arena, if it has one (Views/Arena/ArenaKit.cs)
             FillArenaBackdrop(new Rgba(0.05f, 0.06f, 0.09f, ArenaBgDim));
             if (Pv3D)
                 TdFloorBeyond();  // the grid running on past the arena's edge (Views/ThreeD/ThreeDFloor.cs)
@@ -103,8 +104,10 @@ namespace Arena
                 DrawFloorGrid(game.ArenaMin, game.ArenaMax, new V2(Mathf.Ceil(game.ArenaMin.X / FloorStep) * FloorStep, Mathf.Ceil(game.ArenaMin.Y / FloorStep) * FloorStep), grid);
             else  // the Pressure grid: bends round the players, ripples from blasts (FloorGridLook.cs)
                 DrawFloorGrid(V2.Zero, new V2(AW, AH), V2.Zero, grid);
+            if (arNow != null && !arFloorDone)
+                ArFloorPaint();
             var border = infected ? ZombieBorder : new Rgba(0.3f, 0.35f, 0.5f, 0.6f);
-            if (!game.RoomsOn && !game.BossArenaOn)  // (the rooms' walls, or a boss arena's rim, stand where the border was)
+            if (!game.RoomsOn && !game.BossArenaOn && arNow == null)  // (the rooms' walls, or a boss arena's rim, stand where the border was)
             {
                 Line(new V2(2, 2), new V2(AW - 2, 2), 3f, border);
                 Line(new V2(2, AH - 2), new V2(AW - 2, AH - 2), 3f, border);
@@ -1000,6 +1003,8 @@ namespace Arena
 
         Vector3 Px(V2 p)
         {
+            if (levelOn)
+                p = levelAt + UnrotateView(p - levelAt);  // a bar over a head stays level (CameraRotate.cs)
             if (pvProject)
                 return PvPx(p);  // first person: through your eyes (Views/Projection)
             if (bodyXfOn)

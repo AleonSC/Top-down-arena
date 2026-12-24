@@ -380,8 +380,10 @@ namespace Arena
                 Circle(tip, 2.5f, new Rgba(0.6f, 0.65f, 0.75f), 6);
             }
             PvOverMinion(m, r * 3.8f);
+            LevelRound(m.Disp);
             if (m.GuardFrac < 0.999f)
                 Bar(m.Disp + new V2(-15f, -r - 10f), 30f, 3.5f, Mathf.Clamp01(m.GuardFrac), mark);
+            LevelEnd();
         }
 
         /// A guard: a riot helmet's visor and a baton held out the way it's facing.

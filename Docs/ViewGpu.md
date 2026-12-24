@@ -30,6 +30,11 @@ One frame's drawing code in the preview tools (mono, 1080p, zoom 1.5): good for 
    Cloth and other bends done in code need a second way.
 3. **The figures sculpted in code**, where it still pays.
 
+## Pictures
+
+The arena's own looks (Docs/Views.md "Arena looks") are the only textured part: one sheet a frame (`_PvArt`), laid on corners marked by `look.w` = 2
+(`PvArtLook`), their place on it as a second stream. The shader has a version with it (`PV_ART`) that's only switched on when a frame has such corners.
+
 ## When it isn't used
 
 The processor's version stays (`PvDrawRuns`) and draws when there's no shader (the preview tools), with GL immediate mode (`gl_batch` 0), after an error in the
@@ -37,5 +42,5 @@ new one, or with F1, World, "3D view on the graphics card" off (PlayerPrefs `vie
 
 ## Checking it without Unity
 
-`GPU=1 VIEW=3d Tools/Preview/shot.sh <name> hud ...` writes the frame down as it goes to the card, and the processor's version of it; `python3 Tools/Preview/gpu.py <name>`
+`GPU=1 VIEW=3d Tools/Preview/shot.sh <name> hud ...` writes the frame down as it goes to the card (and the arena's sheet, `<name>.sheet`), and the processor's version of it; `python3 Tools/Preview/gpu.py <name>`
 draws both with OpenGL, the first with the real `View.shader`, and says how many pixels are apart (step 1: 0-27 of 921,600 off by more than 8 of 255 in real fights, all on thin lines or at the screen's edge).

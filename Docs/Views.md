@@ -9,7 +9,7 @@ the sample for every class and weapon); the Holo player model for every class be
 
 How the 3D view is drawn on the graphics card: `Docs/ViewGpu.md`.
 
-Arena look, **mockup only** (Dec 24): the 3D view's arena modelled in Blender at the game's camera, four looks waiting for the owner's pick (`Tools/Blender/ArenaMockup/README.md`).
+The arena's own look for a boss (the Warden's Cellblock, Dec 24): "Arena looks" below. The 3D view's camera turns freely (Dec 24): `CameraRotate.cs`.
 
 ## Goal
 
@@ -129,6 +129,21 @@ Assets/Resources/Views/<View>/   any textures/materials a view needs (none yet)
    in first person too (`MsFigures`); players and deployables there keep theirs.
 6. **First person as a mechanic**: the owner picks abilities or ults that call `RequestView(FirstPerson, s)`, with a
    short camera swoop in and out.
+
+## Arena looks
+
+**Built for the Warden** (Dec 24): the owner picked Cellblock for him from four looks mocked up in Blender (`Tools/Blender/ArenaMockup/`); the other
+bosses get theirs later and keep the plain walls until then.
+
+- **When:** 3D view only, while the walls would wear that boss's colour (his approach waves and his fight). Not in Survival, a pocket arena or the Cell Editor.
+- **How:** one picture of baked pieces a theme (`Tools/Blender/ArenaKit/`, `Assets/Resources/Arena/<Kit>.bytes`), laid by rule along the walls the map
+  has (`Game/Views/Arena/ArenaLay.cs`), so every room gets it, the ones drawn in the Cell Editor too: 72 px panels, doors on long walls, lamps on the
+  joints, wire where there's no floor behind a wall, slabs on the floor's own squares. It's drawing only: the same walls stop the same shots.
+- **Light:** each side's own, plus every lamp a wall doesn't hide, worked out at the pieces' corners the first time they're seen and kept until a wall
+  near them changes.
+- **Cost:** a frame costs what the plain walls do. A changed wall costs 25-40 ms once, on the frame it changes (the preview tool, an Expanding arena).
+- **Without the graphics card's version** (Docs/ViewGpu.md) the pieces are drawn in their middle colours, without the pictures.
+- **Another boss:** a bake script, a class like `CellblockTheme` (which piece goes where, its light), its boss in `ArThemeOf` (`ArenaKit.cs`).
 
 ## Open questions (for later steps)
 

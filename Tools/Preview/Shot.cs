@@ -1048,20 +1048,19 @@ static partial class Shot {
     }
     ReaperLookScene(me);  // MOCKUP: REAPERLOOK= (ShotReaperLook.cs)
     ModelSheet(me);  // MODELSHEET=enemies|minions|zones|shots|cards (ShotModels.cs)
+    ArenaMockScene(me);  // MOCKFIGHT=1 (ShotArenaMock.cs)
     EnemyModelScene(me);  // ENEMYROW=1 ENEMYSTYLE=<n> (ShotEnemyModels.cs)
     if (Environment.GetEnvironmentVariable("ZOOM") != null) {  // ZOOM=<1-2>: the scroll-wheel zoom, centred on you and held inside the arena (CameraZoom.cs)
       float z = float.Parse(Environment.GetEnvironmentVariable("ZOOM"), System.Globalization.CultureInfo.InvariantCulture);
-      int crot = Environment.GetEnvironmentVariable("CAMROT") != null ? int.Parse(Environment.GetEnvironmentVariable("CAMROT")) : 0;  // CAMROT=<quarter turns clockwise> (CameraRotate.cs); CAMROTANG=<deg>: a mid-swing angle instead
+      int crot = Environment.GetEnvironmentVariable("CAMROT") != null ? int.Parse(Environment.GetEnvironmentVariable("CAMROT")) : 0;  // CAMROT=<quarter turns clockwise> (CameraRotate.cs); CAMROTANG=<deg>: any angle instead (the 3D view's, or mid-swing)
       float cang = Environment.GetEnvironmentVariable("CAMROTANG") != null ? float.Parse(Environment.GetEnvironmentVariable("CAMROTANG"), System.Globalization.CultureInfo.InvariantCulture) * 0.017453292f : crot * 1.5707964f;
       typeof(ArenaApp).GetField("camRot", f2).SetValue(app, crot); typeof(ArenaApp).GetField("camAng", f2).SetValue(app, cang);
-      float ac = Math.Abs((float)Math.Cos(cang)), asn = Math.Abs((float)Math.Sin(cang));
-      float hx = (ac * Game.Width + asn * Game.Height) / (2f * z), hy = (asn * Game.Width + ac * Game.Height) / (2f * z);
       typeof(ArenaApp).GetField("camZoom", f2).SetValue(app, z);
       V2 focus = me.Disp;
       string camAt = Environment.GetEnvironmentVariable("CAMAT");  // CAMAT=x,y: centre the zoom there instead of on you
       if (camAt == "herald") { foreach (var he in host.Game.Enemies.Values) if (he.Type == EnemyType.StormHerald) focus = he.Disp; camAt = null; }  // CAMAT=herald: on the Storm Herald
       if (camAt != null) { var cp = camAt.Split(','); focus = new V2(float.Parse(cp[0], System.Globalization.CultureInfo.InvariantCulture), float.Parse(cp[1], System.Globalization.CultureInfo.InvariantCulture)); }
-      typeof(ArenaApp).GetField("camFocus", f2).SetValue(app, new V2(hx * 2 >= Game.Width ? Game.Width / 2f : Math.Max(hx, Math.Min(Game.Width - hx, focus.X)), hy * 2 >= Game.Height ? Game.Height / 2f : Math.Max(hy, Math.Min(Game.Height - hy, focus.Y))));
+      typeof(ArenaApp).GetField("camFocus", f2).SetValue(app, typeof(ArenaApp).GetMethod("HoldInView", f2).Invoke(app, new object[] { focus, V2.Zero, new V2(Game.Width, Game.Height) }));
     }
     if (Environment.GetEnvironmentVariable("MODELCLEAN") == "1") me.Pos = me.Disp = new V2(0f, 9000f);
     if (Environment.GetEnvironmentVariable("CEDWARP") != null) {  // CEDWARP=<search> (with CELLEDMODE=1): the WARP panel open with that typed (CellEditorModeUi.cs)

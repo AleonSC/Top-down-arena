@@ -66,8 +66,10 @@ namespace Arena
                 Circle(m.Disp + V2.FromAngle(a0 + 1.25f) * ring, 2.4f, FpViolet.WithAlpha(0.6f), 6);
             }
             PvOverMinion(m, r * 3.4f);
+            LevelRound(m.Disp);
             if (m.GuardFrac < 0.999f)
                 Bar(m.Disp + new V2(-18f, -r - 14f), 36f, 3.5f, Mathf.Clamp01(m.GuardFrac), FpViolet);
+            LevelEnd();
         }
 
         /// The ring of links at a player's feet that fills while a fallen thrall is on its way back.

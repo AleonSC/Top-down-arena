@@ -185,7 +185,9 @@ namespace Arena
             Arc(p, m.Def.BlockRadius * m.Scale, 2f + 2f * g, TitanLite.Mix(TitanGlow, 0.4f).WithAlpha(0.25f + 0.35f * g), 48);
             float bw = 150f * m.Scale;
             PvOverMinion(m, 64f * MsMinionUnit(m));
+            LevelRound(p);
             Bar(new V2(p.X - bw / 2f, p.Y - m.Def.BlockRadius * m.Scale - 26f), bw, 8f, g, g < 0.25f ? new Rgba(1f, 0.4f, 0.35f) : TitanLite.Mix(TitanGlow, 0.3f));
+            LevelEnd();
             PvOverMinion(m, 0f);
             // slam telegraph: where the fists will land
             if (m.Wind > 0f && m.Wind < 0.62f)

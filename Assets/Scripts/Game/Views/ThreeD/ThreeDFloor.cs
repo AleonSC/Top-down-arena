@@ -61,7 +61,8 @@ namespace Arena
                 return;
             // A glow falling away from the edge: four sides and the corners between them
             const float glow = TdBeyond * 0.8f;
-            Rgba lit = Ink.WithAlpha(TdBeyondGlow), gone = Ink.WithAlpha(0f);
+            bool own = arNow != null;  // (a boss's own arena: bare ground, no grid)
+            Rgba ground = own ? new Rgba(arNow.Beyond.r, arNow.Beyond.g, arNow.Beyond.b) : Ink, lit = ground.WithAlpha(own ? 0.85f : TdBeyondGlow), gone = ground.WithAlpha(0f);
             V2 nx = new V2(glow, 0f), ny = new V2(0f, glow), tr = new V2(hi.X, lo.Y), bl = new V2(lo.X, hi.Y);
             TdFade(lo, tr, -ny, lit, gone);
             TdFade(bl, hi, ny, lit, gone);
@@ -74,6 +75,8 @@ namespace Arena
                 for (int i = 0; i < steps; i++)
                     VTri(at, lit, at + V2.FromAngle((corner + (float)i / steps) * MathX.Pi * 0.5f) * glow, gone, at + V2.FromAngle((corner + (float)(i + 1) / steps) * MathX.Pi * 0.5f) * glow, gone);
             }
+            if (own)
+                return;
             // The grid's lines, straight out from the edge, then across them
             const float step = RoomTraps.Tile, half = 0.6f;
             Rgba line = Ink.WithAlpha(TdBeyondLine);

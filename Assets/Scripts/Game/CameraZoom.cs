@@ -147,8 +147,7 @@ namespace Arena
                 // A boss's arena bigger than the hub (BossArenaGame.cs): the camera follows you, held inside its box.
                 bool fresh = !camFollow;
                 camFollow = true;
-                V2 vh = ViewHalf(), lo = game.ArenaMin, hi = game.ArenaMax;
-                V2 want2 = new V2(lo.X + HoldInside(subject.X - lo.X, vh.X, hi.X - lo.X), lo.Y + HoldInside(subject.Y - lo.Y, vh.Y, hi.Y - lo.Y));
+                V2 want2 = HoldInView(subject, game.ArenaMin, game.ArenaMax);  // (at any turn of the camera, CameraRotate.cs)
                 if (fresh || (want2 - camFocus).Length > 1600f)
                     camFocus = want2;  // (just beamed in: a cut)
                 else
@@ -165,8 +164,7 @@ namespace Arena
                 camFocus = new V2(AW / 2f, AH / 2f);
                 return;
             }
-            V2 half = ViewHalf();  // (the turned screen's reach, CameraRotate.cs)
-            camFocus = new V2(HoldInside(camFocusRaw.X, half.X, AW), HoldInside(camFocusRaw.Y, half.Y, AH));
+            camFocus = HoldInView(camFocusRaw, V2.Zero, new V2(AW, AH));  // (at any turn of the camera, CameraRotate.cs)
         }
 
         /// The zoom that fits the box (world) on screen with a margin, the camera's turn included (below 1: further out than the arena);
