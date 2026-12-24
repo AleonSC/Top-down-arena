@@ -30,6 +30,9 @@ Collapsar's Implosion, on by default; F1, World, "Blender Infall (3D view)" swit
 **The Duelist's faction, the Masked Court, is modelled and posed (Dec 24, the owner's ask)**: all eight, on by default; F1, World, "Blender Masked Court
 (3D view)" switches back to the figures built in code (`CourtBlender.cs`). The Mummer's copies are his own model, so nothing gives them away.
 
+**The Colossus's faction, the Quarry, is modelled and posed (Dec 24, the owner's ask)**: all eight enemies, the Rock Hurler's boulder in the air and the
+pile it leaves, and the slab a Slab Bearer drops, on by default; F1, World, "Blender Quarry (3D view)" switches back to the ones built in code.
+
 The Thug came the same day from another session by another road (Docs/Models3D.md, "Made in Blender"): a .blend with a skeleton and clips.
 The Warden is a script whose parts his pose code places, so his hands keep the exact reach of his attacks. One road for both is an open question.
 
@@ -105,6 +108,20 @@ real hands and faces, and soft shadows baked into the folds, which code solids c
 | Harlequin | crimson and midnight lozenges, a ruff, a black mask with a gold grin, a belled cap, two falchions | arms wide and hopping; crouches, then both blades ahead |
 | Mummer | violet hood, mantle and cape, a mask with a tear, two more at his belt | creeps, a hand before him; lunges like the Fencer |
 
+10. `quarry.py` builds the Colossus's faction (`build.sh quarry [Rubble ...]`: 20 s for all) in the boss's sandstone, magma and gold runes, the crew in canvas, leather and
+    hi-vis orange; `QuarryBlender.cs` poses it. A boulder is split into plates with magma in the seams (`cracked`). Stone is flat-shaded, and `Q.sharp` keeps bevels to its sharp edges.
+
+| Enemy | Made as | What it shows |
+|---|---|---|
+| Rubble | a boulder in split plates (three kinds), gold eyes under stone brows | rolls as it goes, its eyes staying on you |
+| Quarryman | a broad bearded digger, hard hat with its lamp lit, hi-vis vest, tool belt | the pickaxe on its shoulder comes down across its front when you're close |
+| Slab Bearer | the biggest digger, leather pauldrons, a carved slab in iron corners | braces and shoves; the slab cracks in three stages, then lies as cover |
+| Driller | brass goggles, a compressor on its back, a hose to a striped drill | leans in as it winds up; the drill shakes, its bit turning white-hot |
+| Stomper | a golem of cut blocks, slab shoulders with gold runes, spires on its back | the foot rises with its leg bent, its sole lit, and comes down with its ring |
+| Rock Hurler | a hunched golem, one great arm ending in a cup, spare rocks on its back | the arm winds back and hurls; the boulder tumbles, bursts into a pile; it reaches back for the next |
+| Geomancer | a robe and a mantle of slate, a gold-hemmed hood, a crystal staff | the staff goes up and shards rise round it as it charges |
+| Cinder Priest | a robe of charred stone with fire between, coals round its hood | holds its molten core out, the crust coming off it as it swells |
+
 ## Rules for a model
 
 - Frame as in `Sculpt.cs`: x ahead, z up, about 50 tall. Groups are what the game moves by itself (body, head, arm, fist, baton...).
@@ -178,6 +195,13 @@ Twenty-four of the Masked Court walking (ten Fencers, two of each other), the wh
 | 1.3 | 10.7 ms | 17.9 ms |
 | 3 | 11.7 ms | 17.6 ms |
 
+Twenty-four of the Quarry walking (six Rubble, six Quarrymen, two of each other), the whole scene (6.3 ms without them):
+
+| Zoom | Built in code | Blender |
+|---|---|---|
+| 1.3 | 14.9 ms | 16.7 ms |
+| 3 | 19.0 ms | 23.0 ms |
+
 ## Previews
 
 `VIEW=3d NINJA=0 MODELCLEAN=1 MODELSHEET=enemies:Warden MODELTURN=0.5 ZOOM=4 CAMAT=600,300 Tools/Preview/shot.sh x hud 1 -50 1`; add
@@ -188,3 +212,5 @@ The cult: `enemies:Wisp,Acolyte~p1~s0.4,ScytheWraith~p2,Mourner~p1,Lamplighter~w
 The Infall: `MODELSHEET=enemies:VoidAcolyte~wind,Pulsar~p2,Collapsar~h0.4,WhiteDwarf~p1`, `INFALLOLD=1` for the ones built in code.
 The Masked Court: `enemies:Fencer~p1,Mummer~p2,Second~wind,Parrier~p17,BladeDancer~Dash=Dancer~DashWarn=0.3,Gallant~SaluteT=0.4` (`p` a Parrier's: its state times 8, and its
 cracks), `COURTOLD=1` for the ones built in code.
+The Quarry: `MODELSHEET=enemies:Stomper~stomp0.6,RockHurler~lob0.8,SlabBearer~p1,Driller~p1,CinderPriest~wind`, `QUARRYOLD=1` for the ones built in code; `QUARRY2=1 QUARRY=0.2` for the boulder,
+the pile and the slab.

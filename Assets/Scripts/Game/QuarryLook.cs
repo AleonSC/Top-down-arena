@@ -140,7 +140,8 @@ namespace Arena
                 V2 ground = V2.Lerp(from, land, u);
                 float h = 90f * Mathf.Sin(Mathf.PI * u);
                 Ellipse(ground + new V2(0f, 3f), 7f + 4f * u, 5f + 3f * u, 0f, new Rgba(0f, 0f, 0f, 0.35f), 12);
-                Rock(ground - new V2(0f, h), 9f * (1f + 0.35f * Mathf.Sin(Mathf.PI * u)), 8, u * 8f, 6, new Rgba(0.6f, 0.52f, 0.43f), 1.6f);
+                if (!BmHurledBoulder(e, ground, h, u))  // (the 3D view: its model, Views/Models/QuarryBlender.cs)
+                    Rock(ground - new V2(0f, h), 9f * (1f + 0.35f * Mathf.Sin(Mathf.PI * u)), 8, u * 8f, 6, new Rgba(0.6f, 0.52f, 0.43f), 1.6f);
             }
         }
 
@@ -152,13 +153,16 @@ namespace Arena
             {
                 V2 f = V2.FromAngle(pt.R1);
                 Quad(pt.Pos - f * 10f - f.Orthogonal() * 28f + new V2(3f, 5f), pt.Pos + f * 10f - f.Orthogonal() * 28f + new V2(3f, 5f), pt.Pos + f * 10f + f.Orthogonal() * 28f + new V2(3f, 5f), pt.Pos - f * 10f + f.Orthogonal() * 28f + new V2(3f, 5f), new Rgba(0f, 0f, 0f, 0.35f * a));
-                QuarrySlab(pt.Pos, f, Game.SlabCoverHalfW, Game.SlabCoverHalfL, 3, 0f, a);
+                if (!BmQuarryPatch(pt, a))  // (the 3D view: its model, Views/Models/QuarryBlender.cs)
+                    QuarrySlab(pt.Pos, f, Game.SlabCoverHalfW, Game.SlabCoverHalfL, 3, 0f, a);
                 return;
             }
             if (!pt.Active)
                 return;  // (the boulder is still in the air: GasLob)
             float grow = Mathf.Clamp01((pt.Age - pt.Warn) / 0.12f), r = pt.R0 * grow;
             Circle(pt.Pos + new V2(2f, 4f), r, new Rgba(0f, 0f, 0f, 0.3f * a), 20);
+            if (BmQuarryPatch(pt, a))
+                return;
             var stone = new Rgba(0.58f, 0.5f, 0.41f, a);
             Rock(pt.Pos + new V2(-r * 0.35f, r * 0.2f), r * 0.42f, 7, pt.Id, 1, stone, 1.5f);
             Rock(pt.Pos + new V2(r * 0.38f, r * 0.25f), r * 0.38f, 7, pt.Id + 1f, 2, stone, 1.5f);
