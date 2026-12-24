@@ -24,6 +24,9 @@ the Hive Drones and Bomber Escort that fly for you; the Queen herself is with th
 **The Twin Reapers' faction, the Dusk and Dawn cult, is modelled and posed too (Dec 24, the owner's ask)**: all eight, on by default; F1, World, "Blender cult
 (3D view)" switches back to the figures built in code (`CultBlender.cs`).
 
+**The Eclipse's faction, the Penumbral Court, is modelled and posed (Dec 24, the owner's ask)**: all eight, on by default; F1, World, "Blender Penumbral
+Court (3D view)" switches back to the figures built in code (`PenumbralBlender.cs`).
+
 **The Singularity's faction, the Infall, is modelled and posed (Dec 24, the owner's ask)**: all eight enemies, the Graviton's Small Well and the
 Collapsar's Implosion, on by default; F1, World, "Blender Infall (3D view)" switches back to the figures built in code.
 
@@ -33,8 +36,8 @@ Collapsar's Implosion, on by default; F1, World, "Blender Infall (3D view)" swit
 **The Colossus's faction, the Quarry, is modelled and posed (Dec 24, the owner's ask)**: all eight enemies, the Rock Hurler's boulder in the air and the
 pile it leaves, and the slab a Slab Bearer drops, on by default; F1, World, "Blender Quarry (3D view)" switches back to the ones built in code.
 
-**The Eclipse's faction, the Penumbral Court, is modelled and posed (Dec 24, the owner's ask)**: all eight, on by default; F1, World, "Blender Penumbral
-Court (3D view)" switches back to the figures built in code (`PenumbralBlender.cs`).
+**The Devourer's faction, the Larder, is modelled and posed (Dec 24, the owner's ask)**: all eight enemies and the Morsel the Carcass Bearer drops, on by
+default; F1, World, "Blender Larder (3D view)" switches back to the figures built in code.
 
 The Thug came the same day from another session by another road (Docs/Models3D.md, "Made in Blender"): a .blend with a skeleton and clips.
 The Warden is a script whose parts his pose code places, so his hands keep the exact reach of his attacks. One road for both is an open question.
@@ -97,6 +100,20 @@ real hands and faces, and soft shadows baked into the folds, which code solids c
 | Lens | a steel-blue pilgrim with a loupe, a clawed ring of glass carried by a bar | a glint slides over the glass; its body shows through |
 | White Dwarf | a cut diamond with six long points in a fine ring | swells white before its pulse, its points growing |
 
+The Penumbral Court: `penumbral.py` builds it (`build.sh penumbral [Ember ...]`: 12 s for all) in umber, gold and ivory for the sun's, slate, silver and violet for the moon's.
+`PenumbralBlender.cs` poses it with the sizes and reach of the figures built in code: the moon goes round where it hits, the lantern swells to its flash.
+
+| Of the Court | Dressed as | What it shows |
+|---|---|---|
+| Ember | a small face with a sun on its brow, in a flame three colours deep | streams behind it as it runs, shedding sparks |
+| Corona Priest | umber and gold, an ivory stole of suns, a halo of blades and short flames | a small sun cupped in its hands; calling, its arms go up and out, a sun in each, and the halo's rays draw out, white |
+| Heliograph | brass goggles, a sun mirror held in both fists | a glint slides over the glass; it whitens as it aims, and burns |
+| Moonward | plate the colour of the moon, a crescent-horned helm, a violet plume, tabard and cape | its cratered moon goes round it; it turns to the nearest player |
+| Gnomon | a chipped stone dial on clawed feet, a caged sun on a crook behind | its hand goes round; planted, the sun swells and light runs in its cracks |
+| Dusk Lobber | violet sewn with stars, a hood with a star at its tip | a ball of night in a broken ring over its palm: lifted overhead, thrown, then a new one gathers |
+| Sickle | slate, silver hems, bound forearms, a stole of moons | the crescent upright beside it; winding up, it lifts and shines |
+| Nova | a scowling gold star, thirteen spikes in worn sockets | the spikes wheel; lit, it swells, reddens and shakes, its mouth opening |
+
 9. `court.py` builds the Masked Court (`build.sh court [Fencer ...]`: 12 s for all) from one wardrobe: navy coats, white hose, porcelain masks with long noses, each with its own trim.
    Blades are as long as in the figures built in code (their reach shows). `CourtBlender.cs` poses it: one stance for each thing a courtier does, eased from one to the next.
 
@@ -125,19 +142,21 @@ real hands and faces, and soft shadows baked into the folds, which code solids c
 | Geomancer | a robe and a mantle of slate, a gold-hemmed hood, a crystal staff | the staff goes up and shards rise round it as it charges |
 | Cinder Priest | a robe of charred stone with fire between, coals round its hood | holds its molten core out, the crust coming off it as it swells |
 
-11. `penumbral.py` builds the Penumbral Court (`build.sh penumbral [Ember ...]`: 12 s for all) in umber, gold and ivory for the sun's, slate, silver and violet for the moon's.
-    `PenumbralBlender.cs` poses it with the sizes and reach of the figures built in code: the moon goes round where it hits, the lantern swells to its flash.
+11. `larder.py` builds the Devourer's faction (`build.sh larder [Gnawling ...]`: a minute for all): the brood in the boss's own raw pink, gums and teeth, eyeless;
+    the butchers in coarse brown, each with a bone mask, a stained apron and a pointed hood; `LarderBlender.cs` poses it. A head's jaws are one skin whose corners
+    carry how far they open, so a mouth stretches at its corners.
 
-| Of the Court | Dressed as | What it shows |
+| Enemy | Made as | What it shows |
 |---|---|---|
-| Ember | a small face with a sun on its brow, in a flame three colours deep | streams behind it as it runs, shedding sparks |
-| Corona Priest | umber and gold, an ivory stole of suns, a halo of blades and short flames | a small sun cupped in its hands; calling, its arms go up and out, a sun in each, and the halo's rays draw out, white |
-| Heliograph | brass goggles, a sun mirror held in both fists | a glint slides over the glass; it whitens as it aims, and burns |
-| Moonward | plate the colour of the moon, a crescent-horned helm, a violet plume, tabard and cape | its cratered moon goes round it; it turns to the nearest player |
-| Gnomon | a chipped stone dial on clawed feet, a caged sun on a crook behind | its hand goes round; planted, the sun swells and light runs in its cracks |
-| Dusk Lobber | violet sewn with stars, a hood with a star at its tip | a ball of night in a broken ring over its palm: lifted overhead, thrown, then a new one gathers |
-| Sickle | slate, silver hems, bound forearms, a stole of moons | the crescent upright beside it; winding up, it lifts and shines |
-| Nova | a scowling gold star, thirteen spikes in worn sockets | the spikes wheel; lit, it swells, reddens and shakes, its mouth opening |
+| Gnawling | a head on four clawed legs, warts, a long tongue, a stub of a tail | snaps as it runs; fed, it's bigger and redder |
+| Gulper | a barrel of a head, tusks, rings of teeth down its throat, a slung belly | shut, its cheeks fill; breathing in, the jaws gape and the throat burns; full, the belly swells |
+| Bile Spitter | a small head on a low body, a clear sac of bile held in its tendrils, a skull afloat in it | the sac swells before it throws, bubbles rising |
+| Gutworm | a ringed body with spurs and a sting, earth on its rings | it bends along its path, reared up from the ground |
+| Butcher | a stained apron, a string of sausages and two knives at its belt, a nicked cleaver | the cleaver goes back and up, then sweeps its half-circle, the body turning with it |
+| Carcass Bearer | a broad porter behind a side of meat: ribs, a sawn spine, twine, a shank bone | a gash for each crack; the slab flashes and is thrust out, then hangs low; broken, bare hands |
+| Hook Thrower | a chain across its chest, spare hooks at its belt | whirls its hook on six links; thrown, its hand is empty; it glows while it's open |
+| Maw Priest | a dark red robe with a maw stood open in it, a ruff of great teeth, hands of bone | the maw chews; charging, it gapes and burns, the hands lifted |
+| Morsel | a roast on its bone, scored and tied | bobs |
 
 ## Rules for a model
 
@@ -151,6 +170,8 @@ real hands and faces, and soft shadows baked into the folds, which code solids c
 - `alpha` makes a material see-through (glows, the Queen's belly, the Singularity's disc): such faces shade and hide nothing.
 - The Singularity and the Eclipse are modelled as you see them (x toward you, z up the screen) and always face the camera.
 - A crowd is drawn at the smallest fineness: about 700 triangles a bee, only its outside edged (`far()` in `hive.py`).
+- `tone(fn)` shades a part a corner at a time (stains, a gum's flush, a mask's dark sockets) and `rig(w)` gives a corner its weight where the part is made; both ride along
+  through `add`, copies and mirrors. `stain=True`: a material that lies flat on something and throws no shade on it.
 - `save` prints `INSIDE OUT` for a closed shape whose faces look inward.
 
 ## Cost
@@ -191,6 +212,14 @@ Twenty-four Hive bees walking (ten Workers, four Soldiers, one or two of each ot
 
 The Queen's own, twelve Drones, four Bombers and four Eggs at zoom 1.3: 10.4 ms built in code, 14.0 ms in Blender (6.0 ms without them).
 
+Twenty-four of the Penumbral Court walking (ten Embers, three Corona Priests, three Sickles, one Moonward, one Gnomon, two of each other), the whole scene (4.3 ms
+without them):
+
+| Zoom | Built in code | Blender |
+|---|---|---|
+| 1.3 | 8.8 ms | 12.0 ms |
+| 3 | 11.2 ms | 15.0 ms |
+
 Twenty-four cultists walking (eight Wisps, four Acolytes, two of each other), the whole scene (315,000 triangles a frame against 218,000):
 
 | Zoom | Built in code | Blender |
@@ -219,13 +248,12 @@ Twenty-four of the Quarry walking (six Rubble, six Quarrymen, two of each other)
 | 1.3 | 14.9 ms | 16.7 ms |
 | 3 | 19.0 ms | 23.0 ms |
 
-Twenty-four of the Penumbral Court walking (ten Embers, three Corona Priests, three Sickles, one Moonward, one Gnomon, two of each other), the whole scene (4.3 ms
-without them):
+Twenty-four of the Larder walking (eight Gnawlings, four Butchers, two of each other), the whole scene (4.7 ms without them):
 
 | Zoom | Built in code | Blender |
 |---|---|---|
-| 1.3 | 8.8 ms | 12.0 ms |
-| 3 | 11.2 ms | 15.0 ms |
+| 1.3 | 13.0 ms | 15.4 ms |
+| 3 | 14.8 ms | 25.0 ms |
 
 ## Previews
 
@@ -234,9 +262,11 @@ without them):
 `MODELPOSE` in `ShotModels.cs`), `HIVEOLD=1` for the ones built in code. The Queen's own: `enemies:HiveDrone,HiveDrone~guard,HiveBomber~p2,HiveEgg~h0.4` (HiveDrone: a Shard with her in
 the room; `~guard`: shielding her), `minions:HiveDrone,HiveDrone~dazed,HiveBomber`, and her eggs in the air with `FLANKERS=1 QUEENHOLD=lay,0.35`.
 The cult: `enemies:Wisp,Acolyte~p1~s0.4,ScytheWraith~p2,Mourner~p1,Lamplighter~wind0.9,Gravedigger~h0.2`, `CULTOLD=1` for the ones built in code.
+The Penumbral Court: `enemies:CoronaPriest~wind0.9,Heliograph~p1~s0.6,Gnomon~p1~s0.8,DuskLobber~lob0.8,Nova~p1~s0.5`, `PENUMBRALOLD=1` for the ones built in code.
 The Infall: `MODELSHEET=enemies:VoidAcolyte~wind,Pulsar~p2,Collapsar~h0.4,WhiteDwarf~p1`, `INFALLOLD=1` for the ones built in code.
 The Masked Court: `enemies:Fencer~p1,Mummer~p2,Second~wind,Parrier~p17,BladeDancer~Dash=Dancer~DashWarn=0.3,Gallant~SaluteT=0.4` (`p` a Parrier's: its state times 8, and its
 cracks), `COURTOLD=1` for the ones built in code.
 The Quarry: `MODELSHEET=enemies:Stomper~stomp0.6,RockHurler~lob0.8,SlabBearer~p1,Driller~p1,CinderPriest~wind`, `QUARRYOLD=1` for the ones built in code; `QUARRY2=1 QUARRY=0.2` for the boulder,
 the pile and the slab.
-The Penumbral Court: `enemies:CoronaPriest~wind0.9,Heliograph~p1~s0.6,Gnomon~p1~s0.8,DuskLobber~lob0.8,Nova~p1~s0.5`, `PENUMBRALOLD=1` for the ones built in code.
+The Larder: `enemies:Gnawling~l1,Gulper~l2,Butcher~l1~t0.1,CarcassBearer~p10,HookThrower~p1,MawPriest~wind0.9,BileSpitter~lob0.8` (`~l1`: winding up, or a fed Gnawling; `~l2`: acting; a Carcass
+Bearer's `~p<state * 8 + cracks>`), `LARDEROLD=1` for the ones built in code.

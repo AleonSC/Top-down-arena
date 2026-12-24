@@ -1677,7 +1677,8 @@ with Mummers, Parriers, Marshals, Gallants, every squad, then the exam (the Ring
 
 The **Devourer's faction**, The Larder, leads up to its fight: its brood (mouths with no eyes, the Devourer in miniature)
 and the hooded butchers who keep it fed (design: `Docs/Approaches.md`, "The Larder"; mockup:
-`Docs/Mockups/devourer-faction.html`). All eight are built, each teaching a turn of the fight.
+`Docs/Mockups/devourer-faction.html`). All eight are built, each teaching a turn of the fight. In the 3D view they and
+the Morsel are Blender models (`Tools/Blender/larder.py`); F1, World, "Blender Larder (3D view)" switches back.
 Squads: **Feeding Frenzy** (a Butcher and six Gnawlings) and, from step 3 of the approach, **Larder Wall** (two Carcass
 Bearers with four Gnawlings), **Meat Hooks** (two Hook Throwers behind two Butchers), **Gullet** (a Gulper, three
 Gnawlings and a Gutworm) and **Bile Rain** (three Bile Spitters, so their pools overlap). XP: Gnawling 7, Butcher 15,
