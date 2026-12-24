@@ -3,9 +3,10 @@ using System.Reflection;
 using Arena;
 
 partial class Shot {
-  /// MOCKFIGHT=1: three players against the Warden's faction in the core, standing still (his arena's look: VIEW=3d ZOOM=1.5 CAMAT=800,440).
+  /// MOCKFIGHT=1: three players against the Warden's faction in the core, standing still (his arena's look: VIEW=3d ZOOM=1.5 CAMAT=800,440). =hive: the Hive Queen's; =queen: herself.
   static void ArenaMockScene(Player me) {
-    if (Environment.GetEnvironmentVariable("MOCKFIGHT") == null) return;
+    string who = Environment.GetEnvironmentVariable("MOCKFIGHT");
+    if (who == null) return;
     var g = host.Game; g.Enemies.Clear(); g.Bullets.Clear(); g.Zones.Clear(); g.Minions.Clear(); g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear();
     var spawn = typeof(Game).GetMethod("SpawnEnemyAt", f2);
     var foe = new V2(1000f, 440f);
@@ -24,11 +25,24 @@ partial class Shot {
       var to = x < 820f ? me.Pos : new V2(748f, 432f);
       e.Facing = (float)Math.Atan2(to.Y - y, to.X - x);
     };
-    put(EnemyType.RiotShield, 905f, 432f); put(EnemyType.Thug, 985f, 520f); put(EnemyType.Guard, 935f, 352f); put(EnemyType.Guard, 1040f, 400f);
-    put(EnemyType.Rioter, 862f, 545f); put(EnemyType.Rioter, 1090f, 555f); put(EnemyType.Rioter, 1005f, 335f);
-    put(EnemyType.Shiv, 800f, 352f); put(EnemyType.Shiv, 700f, 372f);
-    put(EnemyType.GasGrenadier, 1180f, 372f); put(EnemyType.TaserGuard, 1140f, 460f); put(EnemyType.SecurityGuard, 1230f, 540f); put(EnemyType.Turnkey, 800f, 250f);
-    put(EnemyType.Guard, 320f, 650f); put(EnemyType.Rioter, 420f, 690f);
+    if (who == "queen") {
+      put(EnemyType.HiveQueen, 985f, 440f);
+      put(EnemyType.HiveEgg, 800f, 560f); put(EnemyType.HiveEgg, 1175f, 500f); put(EnemyType.HiveEgg, 1105f, 345f); put(EnemyType.HiveEgg, 800f, 240f);
+      put(EnemyType.Shard, 830f, 360f); put(EnemyType.Shard, 875f, 500f); put(EnemyType.Shard, 1180f, 420f); put(EnemyType.HiveBomber, 725f, 540f); put(EnemyType.HiveBomber, 905f, 335f);
+    } else if (who == "hive") {
+      put(EnemyType.CombShield, 905f, 432f); put(EnemyType.Bumble, 985f, 520f); put(EnemyType.Soldier, 935f, 352f); put(EnemyType.Soldier, 1040f, 400f);
+      put(EnemyType.Worker, 862f, 545f); put(EnemyType.Worker, 1090f, 555f); put(EnemyType.Worker, 1005f, 335f); put(EnemyType.Worker, 1060f, 505f);
+      put(EnemyType.Hornet, 800f, 352f); put(EnemyType.Hornet, 700f, 372f);
+      put(EnemyType.HoneyLobber, 1180f, 372f); put(EnemyType.Stinger, 1140f, 460f); put(EnemyType.Needler, 1230f, 540f); put(EnemyType.Shard, 800f, 268f);
+      put(EnemyType.HiveEgg, 772f, 205f); put(EnemyType.HiveEgg, 830f, 216f);
+      put(EnemyType.Soldier, 320f, 650f); put(EnemyType.Worker, 420f, 690f);
+    } else {
+      put(EnemyType.RiotShield, 905f, 432f); put(EnemyType.Thug, 985f, 520f); put(EnemyType.Guard, 935f, 352f); put(EnemyType.Guard, 1040f, 400f);
+      put(EnemyType.Rioter, 862f, 545f); put(EnemyType.Rioter, 1090f, 555f); put(EnemyType.Rioter, 1005f, 335f);
+      put(EnemyType.Shiv, 800f, 352f); put(EnemyType.Shiv, 700f, 372f);
+      put(EnemyType.GasGrenadier, 1180f, 372f); put(EnemyType.TaserGuard, 1140f, 460f); put(EnemyType.SecurityGuard, 1230f, 540f); put(EnemyType.Turnkey, 800f, 250f);
+      put(EnemyType.Guard, 320f, 650f); put(EnemyType.Rioter, 420f, 690f);
+    }
     int next = 9500;  // (theirs from the front, the players' own back at them)
     Action<byte, int, V2, V2, float, int> volley = (kind, owner, from, to, r, count) => {
       var d = to - from; float len = d.Length; d = d / len;
@@ -37,9 +51,11 @@ partial class Shot {
         g.Bullets[next] = new Bullet { Id = next, Kind = kind, Owner = owner, Pos = from + d * at, Vel = d * (owner > 0 ? 760f : 300f), Radius = r, Dmg = 8f, Life = 1f, Life0 = 1.5f }; next++;
       }
     };
-    volley(Defs.FastShot, me.Id, me.Pos, new V2(985f, 520f), 4f, 5);
-    volley(Defs.FastShot, 0, new V2(1140f, 460f), new V2(748f, 432f), 6f, 3);
-    volley(Defs.FastShot, 0, new V2(1230f, 540f), me.Pos, 6f, 4);
+    bool bees = who != "1";
+    byte gun = bees ? Defs.DpsShot : Defs.FastShot, first = who == "queen" ? Defs.HoneyShot : bees ? Defs.StingBolt : Defs.FastShot, second = who == "queen" ? Defs.HoneyShot : bees ? Defs.TracerRound : Defs.FastShot;
+    volley(gun, me.Id, me.Pos, new V2(985f, 520f), 4f, 5);
+    volley(first, 0, new V2(1140f, 460f), new V2(748f, 432f), 6f, 3);
+    volley(second, 0, new V2(1230f, 540f), me.Pos, 6f, 4);
     volley(Defs.FastShot, 0, new V2(238f, 342f), new V2(545f, 440f), 6f, 2);
     volley(Defs.FastShot, 0, new V2(1362f, 558f), new V2(1000f, 470f), 6f, 1);
   }
