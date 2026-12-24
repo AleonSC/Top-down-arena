@@ -12,6 +12,7 @@ namespace Arena
     {
         public static readonly string[] Extensions = { ".wav", ".mp3", ".ogg" };
         public const string IdPrefix = "file:";
+        public const int Rate = 44100;  // what every file is resampled to
 
         public static bool IsSupported(string path) => Array.IndexOf(Extensions, Path.GetExtension(path).ToLowerInvariant()) >= 0;
         public static bool NeedsUnity(string path) => Path.GetExtension(path).ToLowerInvariant() != ".wav";
@@ -39,7 +40,7 @@ namespace Arena
             return found;
         }
 
-        /// Library entries for those files (appended to the music player's list after the built-in tracks).
+        /// Library entries for those files (at the end of the music player's list).
         public static List<MusicLibrary.Entry> Entries(List<string> files)
         {
             var list = new List<MusicLibrary.Entry>();
@@ -72,7 +73,7 @@ namespace Arena
             {
                 decoded.TryGetValue(id, out var s);
                 decoded.Remove(id);  // (the clip keeps the audio; this frees the copy)
-                return s ?? new float[MenuMusic.Rate];
+                return s ?? new float[Rate];
             }
         }
 
@@ -87,7 +88,7 @@ namespace Arena
             {
                 if (id != null)
                     MarkFailed(id);   // (e.g. a compressed WAV)
-                return new float[MenuMusic.Rate];
+                return new float[Rate];
             }
             return s;
         }
@@ -148,8 +149,8 @@ namespace Arena
             return Finish(all, channels, rate);
         }
 
-        /// Interleaved samples at any rate -> mono at MenuMusic.Rate, quiet ends so it loops without a click, and the
-        /// peak set like the built-in tracks (0.8) so tracks sit at a similar loudness.
+        /// Interleaved samples at any rate -> mono at Rate, quiet ends so it loops without a click, and the
+        /// peak set to 0.8 so tracks sit at a similar loudness.
         public static float[] Finish(float[] interleaved, int channels, int rate)
         {
             int frames = interleaved.Length / Math.Max(1, channels);
@@ -162,11 +163,11 @@ namespace Arena
                 mono[f] = sum / channels;
             }
             float[] outp = mono;
-            if (rate != MenuMusic.Rate)
+            if (rate != Rate)
             {
-                int n = (int)((long)frames * MenuMusic.Rate / rate);
+                int n = (int)((long)frames * Rate / rate);
                 outp = new float[Math.Max(1, n)];
-                double step = (double)rate / MenuMusic.Rate;
+                double step = (double)rate / Rate;
                 for (int i = 0; i < outp.Length; i++)
                 {
                     double src = i * step;
@@ -180,7 +181,7 @@ namespace Arena
             foreach (float v in outp)
                 peak = Math.Max(peak, Math.Abs(v));
             float gain = peak > 0.0001f ? 0.8f / peak : 1f;
-            int fade = Math.Min(outp.Length / 2, MenuMusic.Rate / 50);  // 20 ms
+            int fade = Math.Min(outp.Length / 2, Rate / 50);  // 20 ms
             for (int i = 0; i < outp.Length; i++)
             {
                 float edge = i < fade ? (float)i / fade : outp.Length - 1 - i < fade ? (float)(outp.Length - 1 - i) / fade : 1f;

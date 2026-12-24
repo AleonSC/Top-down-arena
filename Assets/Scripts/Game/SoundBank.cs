@@ -118,19 +118,19 @@ namespace Arena
         public float Master = 1f, Weapons = 1f, Enemies = 1f, Effects = 1f, Music = 0.7f;
 
         // --- Music ---------------------------------------------------------------
-        // Tracks are synthesized on background threads (a second or few each) the first time
-        // they're asked for, then turned into clips here on the main thread. Two sources
-        // crossfade between tracks. Boss tracks are released again once they're not needed.
+        // All of it is yours (MusicLibrary.cs): clips from the Unity project play as they are; files from the music folder are
+        // decoded on background threads the first time they're asked for, turned into clips here on the main thread, and
+        // released again once they're not needed. Two sources crossfade between tracks. With no track for a moment: silence.
         class Track
         {
             public string Id;
             public float Gain;
-            public volatile float[] Samples;  // the render, until it's all copied into Clip
+            public volatile float[] Samples;  // the decoded file, until it's all copied into Clip
             public AudioClip Clip;
             public int Uploaded;              // samples copied into Clip so far (UploadMusic)
             public float Length;    // seconds
             public bool External;   // a clip from the Unity project: never destroyed or dropped
-            public float ResumeAt;  // where to pick up next time (menu and battle tracks)
+            public float ResumeAt;  // where to pick up next time (MusicLibrary.IsTransient tracks start over)
         }
 
         readonly System.Collections.Generic.Dictionary<string, Track> tracks = new System.Collections.Generic.Dictionary<string, Track>();
@@ -146,17 +146,14 @@ namespace Arena
                 musicVoices[v] = NewSource(owner, 0, true);
                 musicVoices[v].volume = 0f;
             }
-            RequestTrack("menu", MenuMusic.Render, 0.6f);
-            RequestTrack("lobby", () => GameMusic.Render(MusicLibrary.LobbyMix), 0.5f);
-            RequestTrack("battle", () => GameMusic.Render(GameMusic.Battle), 0.42f);  // soft, under the gunfire
         }
 
-        /// Start rendering a track if it isn't already. Safe to call every frame.
-        /// Clips assigned in Unity (MusicPack.cs) that play in place of a generated track: id -> (clip, volume).
+        /// Clips from the Unity project (MusicPack.cs, Assets/Resources/Music): id -> (clip, volume).
         public readonly System.Collections.Generic.Dictionary<string, System.Collections.Generic.KeyValuePair<AudioClip, float>> Overrides =
             new System.Collections.Generic.Dictionary<string, System.Collections.Generic.KeyValuePair<AudioClip, float>>();
 
-        public void RequestTrack(string id, Func<float[]> render, float gain)
+        /// Start loading a track if it isn't already: its clip from the Unity project, or a file `render` decodes. Safe to call every frame.
+        void RequestTrack(string id, Func<float[]> render, float gain)
         {
             if (tracks.ContainsKey(id))
                 return;
@@ -165,6 +162,8 @@ namespace Arena
                 tracks[id] = new Track { Id = id, Gain = own.Value, Clip = own.Key, Length = own.Key.length, External = true };
                 return;
             }
+            if (render == null)
+                return;
             var track = new Track { Id = id, Gain = gain };
             tracks[id] = track;
             System.Threading.ThreadPool.QueueUserWorkItem(_ => track.Samples = render());
@@ -173,21 +172,23 @@ namespace Arena
         // Track ids per enemy type, made once (UpdateMusic asks for them every frame of a run: no string building per frame).
         static readonly string[] bossIds = new string[256], factionIds = new string[256];
 
-        public static string BossTrackId(EnemyType boss) => bossIds[(int)boss] ?? (bossIds[(int)boss] = "boss:" + boss);
-        /// A faction's own wave battle track (only from a Music Pack, MusicPack.Factions; no generated version).
-        public static string FactionTrackId(EnemyType boss) => factionIds[(int)boss] ?? (factionIds[(int)boss] = "faction:" + boss);
+        static EnemyType OneReaper(EnemyType boss) => Game.IsReaper(boss) ? EnemyType.ReaperOfDusk : boss;  // (the Twin Reapers share a slot)
 
-        /// The faction's battle track when you gave it one (null otherwise), loaded and ready to switch to.
-        public string RequestFactionTrack(EnemyType boss)
+        /// The Music Pack slot of a boss (or a faction's mini-boss), playing while it's on the field.
+        public static string BossTrackId(EnemyType boss) => bossIds[(int)boss] ?? (bossIds[(int)boss] = "boss:" + OneReaper(boss));
+        /// The Music Pack slot of a faction's own wave battle track (MusicPack.Factions).
+        public static string FactionTrackId(EnemyType boss) => factionIds[(int)boss] ?? (factionIds[(int)boss] = "faction:" + OneReaper(boss));
+
+        /// A Music Pack slot's clip, ready to switch to: the slot's id, or null when you gave it no clip.
+        public string PackTrack(string id)
         {
-            string id = FactionTrackId(Game.IsReaper(boss) ? EnemyType.ReaperOfDusk : boss);
-            if (!Overrides.ContainsKey(id))
+            if (!Overrides.TryGetValue(id, out var own) || own.Key == null)
                 return null;
-            RequestTrack(id, null, 0.42f);
+            RequestTrack(id, null, own.Value);
             return id;
         }
 
-        /// Start rendering any track of the music player's library (MusicLibrary.cs) if it isn't already.
+        /// Start loading any track of the music player's library (MusicLibrary.cs) if it isn't already.
         public void RequestLibraryTrack(string id)
         {
             var e = id == null ? null : MusicLibrary.Find(id);
@@ -217,14 +218,14 @@ namespace Arena
             return true;
         }
 
-        /// True once the track has been synthesised (a few seconds for the first play of a track).
+        /// True once the track can play (a file from the music folder takes a moment the first time).
         public bool IsTrackReady(string id) => id != null && tracks.TryGetValue(id, out var t) && Loaded(t);
 
         static bool Loaded(Track t) => t.Clip != null && t.Samples == null;
 
-        // A finished render goes into its clip a couple of seconds of samples a frame, not all at once (a 45 s track is
+        // A decoded file goes into its clip a couple of seconds of samples a frame, not all at once (45 s of it is
         // 8 MB: one SetData of that is a visible hitch).
-        const int UploadChunk = 2 * MenuMusic.Rate;
+        const int UploadChunk = 2 * CustomMusic.Rate;
         readonly float[] uploadBuffer = new float[UploadChunk];
 
         void UploadMusic()
@@ -236,8 +237,8 @@ namespace Arena
                     continue;
                 if (t.Clip == null)
                 {
-                    t.Clip = AudioClip.Create(t.Id, samples.Length, 1, MenuMusic.Rate, false);
-                    t.Length = samples.Length / (float)MenuMusic.Rate;
+                    t.Clip = AudioClip.Create(t.Id, samples.Length, 1, CustomMusic.Rate, false);
+                    t.Length = samples.Length / (float)CustomMusic.Rate;
                 }
                 int n = Math.Min(UploadChunk, samples.Length - t.Uploaded);
                 var chunk = n == UploadChunk ? uploadBuffer : new float[n];
@@ -257,21 +258,14 @@ namespace Arena
                 t.ResumeAt = 0f;
         }
 
-        public void RequestBossTrack(EnemyType boss)
-        {
-            string id = BossTrackId(boss);
-            if (!tracks.ContainsKey(id))  // (checked first: the render closure is only made when it's needed, not every frame)
-                RequestTrack(id, () => GameMusic.Render(GameMusic.ForBoss(boss)), 0.55f);
-        }
-
         /// Call every frame. wanted: the track that should be playing (null for silence);
-        /// keep: another track to hold on to (the next boss's), so it's ready in time.
-        public void UpdateMusic(string wanted, string keep, float dt, string keep2 = null)
+        /// keep: another track to hold on to (the music player's, under a boss's or coming up next), so it's ready in time.
+        public void UpdateMusic(string wanted, string keep, float dt)
         {
             if (musicVoices[0] == null)
                 return;
             PumpClips();    // sound effects built at startup become clips, a few a frame
-            UploadMusic();  // finished renders go into their clips
+            UploadMusic();  // decoded files go into their clips
 
             if (MusicPaused != pauseApplied)
             {
@@ -316,10 +310,10 @@ namespace Arena
                     Release(v);
             }
 
-            // Let go of boss tracks nobody needs any more (they're a few MB each).
+            // Let go of the music folder's tracks nobody needs any more (they're a few MB each).
             string drop = null;
             foreach (var t in tracks.Values)
-                if (MusicLibrary.IsTransient(t.Id) && Loaded(t) && t.Id != wanted && t.Id != keep && t.Id != keep2 && !t.External && t != voiceTrack[0] && t != voiceTrack[1])
+                if (MusicLibrary.IsTransient(t.Id) && Loaded(t) && t.Id != wanted && t.Id != keep && !t.External && t != voiceTrack[0] && t != voiceTrack[1])
                     drop = t.Id;
             if (drop != null)
             {
@@ -332,7 +326,7 @@ namespace Arena
         {
             var t = voiceTrack[v];
             if (t != null && !MusicLibrary.IsTransient(t.Id))
-                t.ResumeAt = musicVoices[v].time;  // pick the menu / battle music up where it left off
+                t.ResumeAt = musicVoices[v].time;  // pick it up where it left off
             musicVoices[v].Stop();
             voiceTrack[v] = null;
             voiceFade[v] = 0f;

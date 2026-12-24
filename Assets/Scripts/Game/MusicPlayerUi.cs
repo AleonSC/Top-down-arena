@@ -5,8 +5,8 @@ using UnityEngine.Networking;
 
 namespace Arena
 {
-    /// The music player in Settings > Audio: pick any track (menu theme, wave battle, boss themes and the extra
-    /// moods in MusicLibrary.cs) to play everywhere instead of the automatic music, with play / pause, previous /
+    /// The music player in Settings > Audio: pick any of your tracks (MusicLibrary.cs: the Music Pack's, Assets/Resources/Music's and the
+    /// music folder's) to play everywhere instead of the automatic music, with play / pause, previous /
     /// next, shuffle, repeat one / all and a bar for how far into the track you are. The choice is saved.
     public partial class ArenaApp
     {
@@ -14,12 +14,11 @@ namespace Arena
         int audioTab;              // Settings > Audio: 0 volumes, 1 music player
         float jukeScroll;          // the track list's scroll offset
         float jukeLastTime;        // where the track was last frame (a jump back = it looped round)
-        bool lobbyPlaysMenu;       // a Music Pack menu clip and no lobby clip: the menu clip plays on into the lobby (UpdateMusic)
 
         // --- Your own tracks (CustomMusic.cs) ---------------------------------------------------------------------------
 
         /// Clips you assigned in Unity: everything in Assets/Resources/Music becomes a track in the player, and a Music Pack
-        /// asset (Resources/MusicPack, see MusicPack.cs) can also replace the menu, battle and boss music. Call before StartMusic.
+        /// asset (Resources/MusicPack, see MusicPack.cs) gives the menus, runs and bosses their music. Call before StartMusic.
         void LoadMusicPack()
         {
             var entries = new List<MusicLibrary.Entry>();
@@ -28,21 +27,18 @@ namespace Arena
             var pack = Resources.Load<MusicPack>("MusicPack");
             if (pack != null)
             {
+                AddSlot(entries, MusicLibrary.Menu, pack.MainMenu, "Main Menu", "Chill");
+                AddSlot(entries, MusicLibrary.Lobby, pack.Lobby, "Lobby", "Chill");
+                AddSlot(entries, MusicLibrary.Battle, pack.WaveBattle, "Wave Battle", "Action");
+                foreach (var fs in pack.Factions)
+                    if (fs != null)
+                        AddSlot(entries, SoundBank.FactionTrackId(fs.Boss), fs.Music);
                 foreach (var t in pack.Tracks)
                     if (t != null)
                         AddProjectClip(entries, ids, used, t.Title, t.Clip, t.Mood.ToString(), VolumeOf(t.Volume));
-                ReplaceTrack(MusicLibrary.Menu, pack.MainMenu);
-                ReplaceTrack(MusicLibrary.Lobby, pack.Lobby);
-                // Your menu clip and no lobby clip: keep yours playing in the lobby, not the generated lobby theme (a mix
-                // of the Lo-fi Lounge, Crystal Caves and Deep Freeze extra tracks, so it sounds like a music player pick).
-                lobbyPlaysMenu = pack.MainMenu != null && pack.MainMenu.Clip != null && (pack.Lobby == null || pack.Lobby.Clip == null);
-                ReplaceTrack(MusicLibrary.Battle, pack.WaveBattle);
                 foreach (var bs in pack.Bosses)
                     if (bs != null)
-                        ReplaceTrack(SoundBank.BossTrackId(bs.Boss == EnemyType.ReaperOfDawn ? EnemyType.ReaperOfDusk : bs.Boss), bs.Music);
-                foreach (var fs in pack.Factions)
-                    if (fs != null)
-                        ReplaceTrack(SoundBank.FactionTrackId(fs.Boss == EnemyType.ReaperOfDawn ? EnemyType.ReaperOfDusk : fs.Boss), fs.Music);
+                        AddSlot(entries, SoundBank.BossTrackId(bs.Boss), bs.Music, Defs.ListName(Game.IsReaper(bs.Boss) ? EnemyType.ReaperOfDusk : bs.Boss), "Boss");
             }
             foreach (var clip in Resources.LoadAll<AudioClip>("Music"))
                 AddProjectClip(entries, ids, used, null, clip, "Custom", 0.6f);
@@ -67,14 +63,18 @@ namespace Arena
         /// would play the clip silently: 0 means "not set" (leave the slot out, or the clip empty, to have no music).
         static float VolumeOf(float v) => v > 0.001f ? v : 0.6f;
 
-        void ReplaceTrack(string id, MusicPack.Slot slot)
+        /// A Music Pack slot's clip: what the game plays there on its own (UpdateMusic), and a track in the player too when it has a title.
+        void AddSlot(List<MusicLibrary.Entry> entries, string id, MusicPack.Slot slot, string title = null, string mood = null)
         {
             if (slot == null || slot.Clip == null)
                 return;
-            sounds.Overrides[id] = new KeyValuePair<AudioClip, float>(slot.Clip, VolumeOf(slot.Volume));
-            var e = MusicLibrary.Find(id);
-            if (e != null)
-                e.Blurb = "Your clip: " + slot.Clip.name;
+            float volume = VolumeOf(slot.Volume);
+            sounds.Overrides[id] = new KeyValuePair<AudioClip, float>(slot.Clip, volume);
+            if (title != null)
+            {
+                entries.RemoveAll(e => e.Id == id);  // (a boss listed twice: the later one)
+                entries.Add(new MusicLibrary.Entry { Id = id, Title = title, Mood = mood, Gain = volume, Clip = slot.Clip, Blurb = "Your clip: " + slot.Clip.name });
+            }
         }
 
         static string MusicFolder => Path.Combine(Application.persistentDataPath, "music");
@@ -253,12 +253,12 @@ namespace Arena
             DkSub(card, new Color(1f, 1f, 1f, 0.03f));
             string title = entry != null ? entry.Title : "Automatic";
             string line = entry != null ? entry.Mood + "  ·  " + entry.Blurb
-                : "The game picks: menu theme, wave battle, and each boss's own theme" + (playing != null ? "  ·  now: " + playing.Title : "");
+                : "Your Music Pack's menu, battle and boss clips" + (playing != null ? "  ·  now: " + playing.Title : "");
             Ui.Label(new Rect(card.x + 18f, card.y + 8f, w - 160f, 32f), title, 22, Color.white, TextAnchor.MiddleLeft, true);
             Ui.Label(new Rect(card.x + 18f, card.y + 38f, w - 36f, 18f), line, 13, CrtStyle.Desc);
             bool failed = juke.Selected != null && CustomMusic.IsFailed(juke.Selected);
             bool loading = juke.Selected != null && !failed && !sounds.IsTrackReady(juke.Selected);
-            string state = failed ? "CAN'T PLAY THIS FILE" : sounds.MusicPaused ? "PAUSED" : loading ? (entry != null && entry.NeedsUnity ? "LOADING THE FILE…" : "RENDERING THE TRACK…") : sounds.Muted ? "MUTED" : "PLAYING";
+            string state = failed ? "CAN'T PLAY THIS FILE" : sounds.MusicPaused ? "PAUSED" : loading ? "LOADING THE FILE…" : sounds.Muted ? "MUTED" : shown == null ? "NO MUSIC" : "PLAYING";
             Ui.Label(new Rect(card.xMax - 230f, card.y + 10f, 212f, 20f), state, 11, failed || sounds.MusicPaused || loading || sounds.Muted ? CrtStyle.Warn : CrtStyle.Good, TextAnchor.MiddleRight, true);
             float len = sounds.PlayingLength, pos = sounds.PlayingTime;
             DkBar(new Rect(card.x + 18f, card.y + 66f, w - 36f, 8f), len > 0f ? pos / len : 0f, accent);
@@ -294,7 +294,7 @@ namespace Arena
             }
             y += 144f;
 
-            bool boss = SwitchRow(new Rect(x, y, w - 250f, 40f), juke.BossThemes, "Boss themes still play", "A boss fight plays its own theme, then yours returns");
+            bool boss = SwitchRow(new Rect(x, y, w - 250f, 40f), juke.BossThemes, "Boss themes still play", "A boss with its own clip plays it, then yours returns");
             if (DkKey(new Rect(x + w - 240f, y + 5f, 132f, 30f), "Open folder", false, 13))
                 OpenMusicFolder();
             if (DkKey(new Rect(x + w - 100f, y + 5f, 100f, 30f), "Rescan", false, 13))

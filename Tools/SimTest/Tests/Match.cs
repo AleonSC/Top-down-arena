@@ -281,7 +281,6 @@ static partial class Program
         WrapTest(dt);
         ThreePlayerTest(dt);
         MeleeTest(dt);
-        MusicTest();
         PauseTest(dt);
         RunStatsTest(dt);
         // The late bosses are fought by simple bots, and some rolls leave the Storm Herald or the Eclipse standing at the

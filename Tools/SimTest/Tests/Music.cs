@@ -5,96 +5,62 @@ using System.Collections.Generic;
 using System.Threading;
 using Arena;
 
-// Every music track renders cleanly.
+// The music player's list and jukebox, and your own tracks.
 static partial class Program
 {
-    // Every music track renders: a sensible length, no clipping or NaNs, and a seamless loop.
-    static void MusicTest()
+    // The jukebox steps sensibly through your tracks, past files that couldn't be read, and rests on automatic with none.
+    static void JukeboxTest()
     {
-        var recipes = new List<KeyValuePair<string, Func<float[]>>>();
-        recipes.Add(new KeyValuePair<string, Func<float[]>>("menu", MenuMusic.Render));
-        recipes.Add(new KeyValuePair<string, Func<float[]>>("battle", () => GameMusic.Render(GameMusic.Battle)));
-        var bosses = new HashSet<EnemyType>();
-        for (int wave = 5; wave <= Game.MaxWave; wave += 5)
-            bosses.Add(BossSchedule.Campaign.BossAt(wave));
-        foreach (var boss in bosses)
-        {
-            var b = boss;
-            recipes.Add(new KeyValuePair<string, Func<float[]>>(b.ToString(), () => GameMusic.Render(GameMusic.ForBoss(b))));
-        }
-        recipes.Add(new KeyValuePair<string, Func<float[]>>("RiotCaptain", () => GameMusic.Render(GameMusic.ForBoss(EnemyType.RiotCaptain))));
-        bool ok = true;
-        var lengths = new List<string>();
-        foreach (var kv in recipes)
-        {
-            var s = kv.Value();
-            float peak = 0f;
-            bool nan = false;
-            foreach (var v in s)
-            {
-                nan |= float.IsNaN(v) || float.IsInfinity(v);
-                peak = Math.Max(peak, Math.Abs(v));
-            }
-            float secs = s.Length / (float)MenuMusic.Rate;
-            bool good = !nan && peak <= 0.81f && peak > 0.2f && secs > 20f && secs < 60f && Math.Abs(s[0] - s[s.Length - 1]) < 0.1f;
-            lengths.Add(kv.Key + " " + secs.ToString("0") + "s");
-            if (!good) Console.WriteLine("  bad track: " + kv.Key + " peak " + peak + " length " + secs + " nan " + nan);
-            ok &= good;
-        }
-        Console.WriteLine("  music: " + string.Join(", ", lengths.ToArray()));
-        Check(ok && bosses.Count == 10, "menu, battle, all 10 boss tracks and the Riot Captain's render cleanly and loop");
-    }
-
-    // The music player's library: unique ids, every extra mood renders cleanly and loops, and the Jukebox steps sensibly.
-    static void MusicLibraryTest()
-    {
-        var ids = new HashSet<string>();
-        bool unique = true;
-        foreach (var e in MusicLibrary.All)
-            unique &= ids.Add(e.Id) && e.Title.Length > 0 && Array.IndexOf(MusicLibrary.Moods, e.Mood) >= 0;
-        Check(unique && MusicLibrary.All.Count == 24, "music library: 24 tracks, unique ids, known moods");
-
-        bool ok = true;
-        foreach (var e in MusicLibrary.All)
-        {
-            if (!e.Id.StartsWith("juke:"))
-                continue;  // (menu, battle and the bosses are rendered by MusicTest)
-            var s = e.Render();
-            float peak = 0f;
-            bool nan = false;
-            foreach (var v in s)
-            {
-                nan |= float.IsNaN(v) || float.IsInfinity(v);
-                peak = Math.Max(peak, Math.Abs(v));
-            }
-            float secs = s.Length / (float)MenuMusic.Rate;
-            bool good = !nan && peak <= 0.81f && peak > 0.2f && secs > 20f && secs < 60f && Math.Abs(s[0] - s[s.Length - 1]) < 0.1f;
-            if (!good) Console.WriteLine("  bad track: " + e.Id + " peak " + peak + " length " + secs);
-            ok &= good;
-        }
-        Check(ok, "music library: every extra mood renders cleanly and loops");
-
-        var j = new Jukebox();
-        j.Select(MusicLibrary.All[0].Id);
-        j.Next();
-        string second = j.Selected;
+        var j = new Jukebox { BossThemes = false };
         j.Next();
         j.Previous();
-        bool order = second == MusicLibrary.All[1].Id && j.Selected == second;
-        j.Select(MusicLibrary.All[MusicLibrary.All.Count - 1].Id);
-        j.Next();
-        order &= j.Selected == MusicLibrary.All[0].Id;  // wraps round
         j.Shuffle = true;
-        bool shuffled = true;
-        for (int i = 0; i < 40; i++)
+        j.Next();
+        Check(MusicLibrary.All.Count == 0 && j.Selected == null && j.PickNext() == null && j.Upcoming == null, "jukebox: the game has no music of its own, and an empty list stays on automatic");
+
+        var mine = new List<MusicLibrary.Entry>();
+        foreach (var id in new[] { "menu", "clip:a", "clip:b", "boss:Lich" })
+            mine.Add(new MusicLibrary.Entry { Id = id, Title = id, Mood = "Custom", Gain = 0.6f, Clip = new object() });
+        MusicLibrary.SetProject(mine);
+        try
         {
-            string before = j.Selected;
+            j = new Jukebox();
+            j.Select("menu");
             j.Next();
-            shuffled &= j.Selected != before && MusicLibrary.IndexOf(j.Selected) >= 0;
+            string second = j.Selected;
+            j.Next();
+            j.Previous();
+            bool order = second == "clip:a" && j.Selected == second && j.Upcoming == "clip:b";
+            j.Select("boss:Lich");
+            j.Next();
+            order &= j.Selected == "menu";  // wraps round
+            j.Shuffle = true;
+            bool shuffled = true;
+            for (int i = 0; i < 40; i++)
+            {
+                string before = j.Selected;
+                j.Next();
+                shuffled &= j.Selected != before && MusicLibrary.IndexOf(j.Selected) >= 0;
+            }
+            j.Select("no-such-track");
+            Check(order && shuffled && j.Selected == null, "jukebox: next / previous / wrap, shuffle never repeats a track, bad ids fall back to automatic");
+
+            j.Shuffle = false;
+            j.Select("menu");
+            CustomMusic.MarkFailed("clip:a");
+            bool skips = j.Upcoming == "clip:b" && j.PickNext() == "clip:b";
+            foreach (var e in mine)
+                CustomMusic.MarkFailed(e.Id);
+            bool none = j.PickNext() == null && j.Upcoming == null;
+            j.Shuffle = true;
+            Check(skips && none && j.PickNext() == null, "jukebox: files that couldn't be read are passed over, and it gives up when none can be");
+            Check(MusicLibrary.IsTransient("boss:Lich") && !MusicLibrary.IsTransient("menu"), "jukebox: a boss's track starts from the top each time, the menu's picks up where it left off");
         }
-        j.Select("no-such-track");
-        Check(order && shuffled && j.Selected == null, "jukebox: next / previous / wrap, shuffle never repeats a track, bad ids fall back to automatic");
-        Check(MusicLibrary.IsTransient("juke:neon") && MusicLibrary.IsTransient("boss:Lich") && !MusicLibrary.IsTransient("menu"), "jukebox: extra and boss tracks are released when unused");
+        finally
+        {
+            CustomMusic.ClearFailed();
+            MusicLibrary.SetProject(new List<MusicLibrary.Entry>());
+        }
     }
 
     static byte[] MakeWav(int format, int bits, int channels, int rate, double seconds, double hz)
@@ -129,7 +95,7 @@ static partial class Program
             float peak = 0f;
             if (s != null)
                 foreach (var v in s) peak = Math.Max(peak, Math.Abs(v));
-            bool good = s != null && Math.Abs(s.Length - 2 * MenuMusic.Rate) <= 2 && Math.Abs(peak - 0.8f) < 0.02f && Math.Abs(s[0]) < 0.05f && Math.Abs(s[s.Length - 1]) < 0.05f;
+            bool good = s != null && Math.Abs(s.Length - 2 * CustomMusic.Rate) <= 2 && Math.Abs(peak - 0.8f) < 0.02f && Math.Abs(s[0]) < 0.05f && Math.Abs(s[s.Length - 1]) < 0.05f;
             if (!good) Console.WriteLine("  bad wav: format " + spec[0] + " bits " + spec[1] + " ch " + spec[2] + " rate " + spec[3] + (s == null ? " (null)" : " len " + s.Length + " peak " + peak));
             ok &= good;
         }
@@ -147,27 +113,28 @@ static partial class Program
             var files = CustomMusic.Scan(dir);
             Check(files.Count == 2 && CustomMusic.TitleOf(files[0]) == "A Song" && CustomMusic.TitleOf(files[1]) == "b song", "custom music: scan finds .wav / .mp3 / .ogg (any case), skips the rest, sorted by name");
 
-            int builtIn = MusicLibrary.All.Count;
+            MusicLibrary.SetProject(new List<MusicLibrary.Entry> { new MusicLibrary.Entry { Id = "clip:first", Title = "First", Mood = "Custom", Gain = 0.6f, Clip = new object() } });
             MusicLibrary.SetCustom(CustomMusic.Entries(files));
             var wav = MusicLibrary.Find("file:b_song.wav");
             var mp3 = MusicLibrary.Find("file:A Song.MP3");
             var played = wav == null ? null : wav.Render();
-            bool lib = MusicLibrary.All.Count == builtIn + 2 && wav != null && mp3 != null && !wav.NeedsUnity && mp3.NeedsUnity && wav.Mood == "Custom"
-                && played != null && Math.Abs(played.Length - (int)(1.5 * MenuMusic.Rate)) <= 2 && MusicLibrary.IsTransient("file:x");
-            Check(lib, "custom music: files appear in the music player's list after the built-in tracks and a WAV renders");
+            bool lib = MusicLibrary.All.Count == 3 && wav != null && mp3 != null && !wav.NeedsUnity && mp3.NeedsUnity && wav.Mood == "Custom"
+                && played != null && Math.Abs(played.Length - (int)(1.5 * CustomMusic.Rate)) <= 2 && MusicLibrary.IsTransient("file:x");
+            Check(lib, "custom music: files appear in the music player's list after the Unity project's tracks and a WAV renders");
 
             var j = new Jukebox();
-            j.Select(MusicLibrary.All[builtIn - 1].Id);
+            j.Select("clip:first");
             j.Next();
             bool reaches = j.Selected == "file:A Song.MP3";
             CustomMusic.Give("file:A Song.MP3", new float[1000]);
             reaches &= mp3.Render().Length == 1000 && !CustomMusic.HasDecoded("file:A Song.MP3");  // handed over once, then freed
-            MusicLibrary.SetCustom(new System.Collections.Generic.List<MusicLibrary.Entry>());
-            Check(reaches && MusicLibrary.All.Count == builtIn && MusicLibrary.Find("file:b_song.wav") == null, "custom music: the jukebox steps into your tracks, Unity-decoded audio is handed over once, and a rescan drops removed files");
+            MusicLibrary.SetCustom(new List<MusicLibrary.Entry>());
+            Check(reaches && MusicLibrary.All.Count == 1 && MusicLibrary.Find("file:b_song.wav") == null, "custom music: the jukebox steps into your tracks, Unity-decoded audio is handed over once, and a rescan drops removed files");
         }
         finally
         {
-            MusicLibrary.SetCustom(new System.Collections.Generic.List<MusicLibrary.Entry>());
+            MusicLibrary.SetCustom(new List<MusicLibrary.Entry>());
+            MusicLibrary.SetProject(new List<MusicLibrary.Entry>());
             try { Directory.Delete(dir, true); } catch (Exception) { }
         }
     }
@@ -175,20 +142,19 @@ static partial class Program
     // Clips assigned in Unity join the player's list before any tracks from the music folder, and can be swapped out.
     static void ProjectClipsTest()
     {
-        int builtIn = MusicLibrary.All.Count;
-        MusicLibrary.SetCustom(CustomMusic.Entries(new System.Collections.Generic.List<string> { "/x/zed.wav" }));
-        var mine = new System.Collections.Generic.List<MusicLibrary.Entry>
+        MusicLibrary.SetCustom(CustomMusic.Entries(new List<string> { "/x/zed.wav" }));
+        var mine = new List<MusicLibrary.Entry>
         {
             new MusicLibrary.Entry { Id = "clip:a", Title = "A", Mood = "Custom", Gain = 0.6f, Clip = new object() },
             new MusicLibrary.Entry { Id = "clip:b", Title = "B", Mood = "Epic", Gain = 0.6f, Clip = new object() },
         };
         MusicLibrary.SetProject(mine);
-        bool order = MusicLibrary.All.Count == builtIn + 3 && MusicLibrary.IndexOf("clip:a") == builtIn && MusicLibrary.IndexOf("clip:b") == builtIn + 1
-            && MusicLibrary.IndexOf("file:zed.wav") == builtIn + 2 && !MusicLibrary.IsTransient("clip:a");
-        MusicLibrary.SetProject(new System.Collections.Generic.List<MusicLibrary.Entry> { mine[1] });
-        order &= MusicLibrary.Find("clip:a") == null && MusicLibrary.Find("clip:b") != null && MusicLibrary.All.Count == builtIn + 2;
-        MusicLibrary.SetProject(new System.Collections.Generic.List<MusicLibrary.Entry>());
-        MusicLibrary.SetCustom(new System.Collections.Generic.List<MusicLibrary.Entry>());
-        Check(order && MusicLibrary.All.Count == builtIn, "unity clips: they join the list before the music folder's tracks, and a reload swaps them out");
+        bool order = MusicLibrary.All.Count == 3 && MusicLibrary.IndexOf("clip:a") == 0 && MusicLibrary.IndexOf("clip:b") == 1
+            && MusicLibrary.IndexOf("file:zed.wav") == 2 && !MusicLibrary.IsTransient("clip:a");
+        MusicLibrary.SetProject(new List<MusicLibrary.Entry> { mine[1] });
+        order &= MusicLibrary.Find("clip:a") == null && MusicLibrary.Find("clip:b") != null && MusicLibrary.All.Count == 2;
+        MusicLibrary.SetProject(new List<MusicLibrary.Entry>());
+        MusicLibrary.SetCustom(new List<MusicLibrary.Entry>());
+        Check(order && MusicLibrary.All.Count == 0, "unity clips: they join the list before the music folder's tracks, and a reload swaps them out");
     }
 }

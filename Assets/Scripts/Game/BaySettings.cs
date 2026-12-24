@@ -301,7 +301,7 @@ namespace Arena
         {
             float m = sounds.Master, mu = sounds.Music, wp = sounds.Weapons, en = sounds.Enemies, ef = sounds.Effects;
             y = SetBar(y, w, "Master", "Everything", ref m, live, calm);
-            y = SetBar(y, w, "Music", "Menu, battle and boss tracks", ref mu, live, calm);
+            y = SetBar(y, w, "Music", "Your own tracks", ref mu, live, calm);
             y = SetBar(y, w, "Your weapons", "Your and your teammates' shots and hits", ref wp, live, calm);
             y = SetBar(y, w, "Enemies", "Their shots, the bosses", ref en, live, calm);
             y = SetBar(y, w, "Effects", "Explosions, abilities, the menus", ref ef, live, calm);
@@ -522,10 +522,10 @@ namespace Arena
             var playing = sounds.PlayingId == null ? null : MusicLibrary.Find(sounds.PlayingId);
             bool failed = juke.Selected != null && CustomMusic.IsFailed(juke.Selected);
             bool loading = juke.Selected != null && !failed && !sounds.IsTrackReady(juke.Selected);
-            string state = failed ? "CAN'T PLAY" : sounds.MusicPaused ? "PAUSED" : loading ? "LOADING…" : sounds.Muted ? "MUTED" : "PLAYING";
+            string state = failed ? "CAN'T PLAY" : sounds.MusicPaused ? "PAUSED" : loading ? "LOADING…" : sounds.Muted ? "MUTED" : sounds.PlayingId == null ? "NO MUSIC" : "PLAYING";
             Ui.Label(new Rect(4f, y, w - 90f, 18f), entry != null ? entry.Title : "Automatic", 12, CrtStyle.Ink, TextAnchor.MiddleLeft, true);
             Ui.Label(new Rect(w - 90f, y, 90f, 18f), state, 9, failed || loading || sounds.MusicPaused || sounds.Muted ? DriveAmber : CrtStyle.Ink, TextAnchor.MiddleRight, true);
-            Ui.Label(new Rect(4f, y + 17f, w - 8f, 14f), entry != null ? entry.Mood + " · " + entry.Blurb : "The game picks" + (playing != null ? " · now: " + playing.Title : ""), 9, CrtStyle.Dim, TextAnchor.MiddleLeft);
+            Ui.Label(new Rect(4f, y + 17f, w - 8f, 14f), entry != null ? entry.Mood + " · " + entry.Blurb : "Your Music Pack's clips" + (playing != null ? " · now: " + playing.Title : ""), 9, CrtStyle.Dim, TextAnchor.MiddleLeft);
             float len = sounds.PlayingLength, pos = sounds.PlayingTime;
             Ui.Fill(new Rect(0f, y + 36f, w, 3f), CrtStyle.Ink.WithAlpha(0.14f));
             Ui.Fill(new Rect(0f, y + 36f, w * (len > 0f ? Mathf.Clamp01(pos / len) : 0f), 3f), CrtStyle.Ink);
@@ -556,7 +556,7 @@ namespace Arena
                 SetSaved();
             }
             y = SetRule(y + 60f, w);
-            bool boss = SetToggle(ref y, w, "Boss themes still play", "A boss fight plays its own theme, then yours returns", juke.BossThemes, live, calm);
+            bool boss = SetToggle(ref y, w, "Boss themes still play", "A boss with its own clip plays it, then yours returns", juke.BossThemes, live, calm);
             if (boss != juke.BossThemes)
             {
                 juke.BossThemes = boss;

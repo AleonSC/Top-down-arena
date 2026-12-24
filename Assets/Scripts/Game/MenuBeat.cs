@@ -8,7 +8,7 @@ namespace Arena
     ///               loud tracks, and any volume setting, move the same)
     ///   BeatPulse   1 on a kick or bass hit, fading over about half a second
     ///   beatWaves   when the last few beats landed (a bright line runs down the floor from each)
-    /// Works on any track (the generated ones and your own); with no music, paused, muted, effects off or the background STILL,
+    /// Works on any track (they're all your own); with no music, paused, muted, effects off or the background STILL,
     /// everything rests at 0 and the floor looks as it always did. Local only.
     public partial class ArenaApp
     {

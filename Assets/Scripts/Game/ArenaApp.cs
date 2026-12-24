@@ -128,7 +128,7 @@ namespace Arena
             game.Log = msg => Debug.Log(msg);
             Diag.Sink = msg => Debug.LogWarning("Arena: " + msg);  // (recovered file, save and sound failures, Diag.cs)
             sounds = new SoundBank(gameObject);
-            LoadMusicPack();  // clips you assigned in Unity replace / join the generated music (MusicPack.cs)
+            LoadMusicPack();  // the clips you assigned in Unity: the game's music (MusicPack.cs)
             sounds.StartMusic(gameObject);
             LoadAudioSettings();
             ScanCustomMusic();
@@ -689,57 +689,51 @@ namespace Arena
 
         static readonly KeyCode[] CardKeys = { KeyCode.Alpha1, KeyCode.Alpha2, KeyCode.Alpha3, KeyCode.Alpha4, KeyCode.Alpha5, KeyCode.Alpha6, KeyCode.Alpha7, KeyCode.Alpha8 };
 
-        /// Menu theme on the main menu, the lobby theme in the lobby; the soft battle track in a run (or the coming boss's
-        /// faction's track from the Music Pack); each boss's own track while
-        /// it's on the field. The next boss's track is rendered ahead of time.
+        /// The Music Pack's clips (there's no other music): its menu clip on the main menu; its lobby clip in the lobby, or the menu
+        /// clip playing on; in a run, a boss's (or faction mini-boss's) own while it's on the field, else the coming boss's faction's
+        /// track, else the wave battle one. Silence where you gave it none.
         void UpdateMusic()
         {
             TickDecodes();
-            string wanted = session.Screen == AppScreen.Lobby && !lobbyPlaysMenu ? MusicLibrary.Lobby : MusicLibrary.Menu, keep = null;  // (your Music Pack menu clip carries on in the lobby when it has no lobby clip)
+            string wanted, bossTrack = null;
             if (session.Screen == AppScreen.Game && game.State != MatchState.GameOver && game.State != MatchState.Victory)
             {
-                wanted = "battle";
                 bool bossOn = false;
                 foreach (var e in game.Enemies.Values)
                     if (e.Def.IsBoss)
                     {
-                        var key = Game.IsReaper(e.Type) ? EnemyType.ReaperOfDusk : e.Type;
-                        sounds.RequestBossTrack(key);
-                        wanted = SoundBank.BossTrackId(key);
+                        bossTrack = sounds.PackTrack(SoundBank.BossTrackId(e.Type));
                         bossOn = true;
                         break;
                     }
-                if (!bossOn)  // a faction mini-boss (the Riot Captain) has its own theme too
+                if (!bossOn)  // a faction mini-boss (the Riot Captain) can have its own too
                     foreach (var e in game.Enemies.Values)
                         if (FactionMinis.Is(e.Type) && e.Hp > 0f)
                         {
-                            sounds.RequestBossTrack(e.Type);
-                            wanted = SoundBank.BossTrackId(e.Type);
+                            bossTrack = sounds.PackTrack(SoundBank.BossTrackId(e.Type));
                             break;
                         }
-                int next = game.NextBossWave(game.Wave, game.State == MatchState.Fighting);
-                var upcoming = game.BossAt(next);
-                if (wanted == "battle")  // regular waves: the coming boss's faction's own track, if the Music Pack has one
-                    wanted = sounds.RequestFactionTrack(upcoming) ?? wanted;
-                sounds.RequestBossTrack(upcoming);
-                keep = SoundBank.BossTrackId(upcoming);
+                var upcoming = game.BossAt(game.NextBossWave(game.Wave, game.State == MatchState.Fighting));
+                wanted = bossTrack ?? sounds.PackTrack(SoundBank.FactionTrackId(upcoming)) ?? sounds.PackTrack(MusicLibrary.Battle);
             }
-            // The music player's choice replaces the automatic music (a boss still gets its own theme if that's on).
-            string keep2 = null;
+            else
+                wanted = (session.Screen == AppScreen.Lobby ? sounds.PackTrack(MusicLibrary.Lobby) : null) ?? sounds.PackTrack(MusicLibrary.Menu);
+            // The music player's choice replaces the automatic music (a boss still gets its own clip if that's on).
+            string keep = null;
             if (juke.Selected != null)
             {
-                if (juke.BossThemes && wanted.StartsWith("boss:", StringComparison.Ordinal))
-                    keep2 = juke.Selected;
+                if (juke.BossThemes && bossTrack != null)
+                    keep = juke.Selected;
                 else
                 {
                     wanted = juke.Selected;
                     RequestMusic(wanted);
-                    keep2 = juke.Upcoming;
-                    RequestMusic(keep2);
+                    keep = juke.Upcoming;
+                    RequestMusic(keep);
                 }
                 AdvanceJukebox();
             }
-            sounds.UpdateMusic(wanted, keep, Time.unscaledDeltaTime, keep2);
+            sounds.UpdateMusic(wanted, keep, Time.unscaledDeltaTime);
         }
 
         void FixedUpdate()
