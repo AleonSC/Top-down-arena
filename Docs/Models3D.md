@@ -24,8 +24,9 @@ The 3D view's models more detailed and refined, and every enemy a real figure in
 
 ## Made in Blender (`Tools/Blender`)
 
-The Thug, the Riot Captain and the Riot Shield (Dec 24, the owner's ask) are modelled, rigged and animated in Blender; the game draws their meshes with the kit's light,
-edge and kept triangles (`FigureMesh.cs`), and `ThugModel.cs`, `RiotCaptainModel.cs` and `RiotShieldModel.cs` pick the clip and colour the materials.
+The Thug, the Riot Captain, the Riot Shield, the Guard (with its Sergeant), the Rioter (with its Ball and Chain) and both kinds of Shiv (Dec 24, the
+owner's asks) are modelled, rigged and animated in Blender; the game draws their meshes with the kit's light, edge and kept triangles
+(`FigureMesh.cs`), and each one's `...Model.cs` picks the clip and colours the materials.
 
 - **To change it:** open `Tools/Blender/Thug.blend`, edit, save, then `blender -b Tools/Blender/Thug.blend -P Tools/Blender/export.py`
   (or `pip install bpy numpy pillow` and `python Tools/Blender/export.py Tools/Blender/Thug.blend`). `thug.py` built the file: running it again overwrites edits.
@@ -34,8 +35,14 @@ edge and kept triangles (`FigureMesh.cs`), and `ThugModel.cs`, `RiotCaptainModel
   inmate number); a `Shade` colour with the soft shadows; clips on one timeline between markers (`Walk loop` ... `Walk end`).
 - **Sizes:** 1 game unit is 4 cm, so it stands about 2 m; it faces -Y.
 - **Another figure:** a .blend laid out the same way (`figure.py` has the shared arms, posing, rig and clips; `riot_captain.py` is the fuller example: a coat, a prop in each hand, a shield on its own bone), `export.py`, and an `Ms...` method like `MsThug` in the enemy's `MsAdd` line.
-- **Proposed: the rest of the Warden's faction.** `Tools/Blender/WardenLineup` has all sixteen of its figures as detailed models (Dec 24), one pose each, not in the game:
-  to use one it needs a light mesh, a rig and clips as above. The Thug, Riot Captain and Warden there follow the looks already in the game; its Riot Shield is older than the game's.
+- **From the lineup:** `Tools/Blender/WardenLineup` has the whole Warden's faction as detailed models (Dec 24), one pose each. `guard.py`, `rioter.py` and `shiv.py` take
+  theirs from it: `prisonfolk.py` stands its sculpted parts at rest with the arms out, cuts away what the next piece covers, brings each down to a set number of triangles, and
+  has the skeleton, the poses (`stand`: where the hands and feet go) and the run they share. Triangles shown close up, at play size and far off: about 7,700, 2,300 and
+  540 (Guard), 6,600, 2,150 and 500 (Rioter), 5,500, 1,750 and 510 (Shiv), 6,600, 1,950 and 530 (Twin Shanks). A mob of 40 costs about what the figures built in code did.
+  Variants are materials the game leaves out when they aren't there (`Chevron`, `Glass`, `Iron`, ...). `PRISONOLD=1` in the preview shows the old ones.
+- **A clip on part of the body:** `FigurePose(m, clip, at, k, "spine")` moves only that bone and what hangs on it, so it can swing or throw while its legs run on.
+- **Proposed: the rest of the lineup** (Taser Guard, Security Guard, Gas Grenadier, Turnkey) the same way. Its Thug, Riot Captain and Warden follow the looks already in the game;
+  its Riot Shield is older than the game's, and its hooded Shiv has a tall pale hood where the game's is round and grey.
 
 ## Steps
 

@@ -76,7 +76,8 @@ namespace Arena
             MsLimb(hand + d * 2.6f, hand + d * 2.6f - q * 8f, 1.5f, 1.5f, GuardBaton, 7);
         }
 
-        void MsGuard(Enemy e, Rgba col, float t)
+        /// The Guard built in code: drawn if its Blender figure (GuardModel.cs) can't be.
+        void MsGuardSolid(Enemy e, Rgba col, float t)
         {
             float ba = e.Facing - GuardBatonAngle(e, t, out float wind, out float swing), ready = GuardReady(e);
             bool sarge = e.Variant == EnemyVariant.Sergeant, idle = e.LarderStage == Game.LarderIdle;
@@ -321,9 +322,9 @@ namespace Arena
             MsWhole();
         }
 
-        /// The Rioter: a prisoner in an orange jumpsuit, cuffs broken, throwing haymakers in turn; one in some has a bottle to throw; the Ball and
+        /// The Rioter built in code (else RioterModel.cs): a prisoner in an orange jumpsuit, cuffs broken, throwing haymakers in turn; one in some has a bottle to throw; the Ball and
         /// Chain is stooped, an iron ball dragging behind it.
-        void MsRioter(Enemy e, Rgba col, float t)
+        void MsRioterSolid(Enemy e, Rgba col, float t)
         {
             bool chain = e.Variant == EnemyVariant.BallAndChain, bottle = !chain && Game.BottleRioter(e), throwing = e.Phase == 1;
             float p = Mathf.Sin(t * 9f + e.Id * 1.7f), stoop = chain ? 5f : 0f;
@@ -388,9 +389,9 @@ namespace Arena
             MsSpike(hand + d * 3f, hand + d * (len + 3f), 2.2f, ShivBlade, 5);
         }
 
-        /// The Shiv: hooded, one shank held low; or wiry and shirtless, a red headband and a shank in each hand. The arm draws back as it winds
+        /// The Shiv built in code (else ShivModel.cs): hooded, one shank held low; or wiry and shirtless, a red headband and a shank in each hand. The arm draws back as it winds
         /// up and thrusts out in the lunge.
-        void MsShiv(Enemy e, Rgba col, float t)
+        void MsShivSolid(Enemy e, Rgba col, float t)
         {
             float p = Mathf.Sin(t * 11f + e.Id * 1.7f), draw = Mathf.Max(0f, LungeWindT(e, t)), jab = e.Phase == 2 ? 1f : 0f;
             bool hooded = e.Id % 2 == 0;

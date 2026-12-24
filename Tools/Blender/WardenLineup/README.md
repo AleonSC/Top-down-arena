@@ -2,8 +2,9 @@
 
 Status: **models only (Dec 24)**. Sixteen Blender figures of the Warden's faction, sculpted by these scripts in the look of the 3D view's
 own figures (`Game/Views/Models/SculptedPrison.cs`, `ThugModel.cs`, `RiotCaptainModel.cs`, `WardenBlender.cs`): same proportions, colours,
-weapons and neon edge. The game doesn't use them yet: they have one pose each and no rig. The Blender models the game does draw (Thug, Riot
-Captain, Riot Shield, Warden) are the other scripts in `Tools/Blender` (Docs/Models3D.md "Made in Blender", Docs/BlenderModels.md).
+weapons and neon edge. They have one pose each and no rig, so the game doesn't draw these; its Guard, Rioter and Shiv are light, rigged ones made
+from the same parts (`../prisonfolk.py`), so a change to `parts.py` or `lineup.py` reaches them the next time they're built. The other Blender models
+it draws (Thug, Riot Captain, Riot Shield, Warden) are the other scripts in `Tools/Blender` (Docs/Models3D.md "Made in Blender", Docs/BlenderModels.md).
 
 | File | What's in it |
 |---|---|

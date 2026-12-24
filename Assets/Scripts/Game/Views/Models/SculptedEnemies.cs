@@ -205,6 +205,8 @@ namespace Arena
             public int Frame;
             public float[] Pose;    // a Blender figure's last pose and when (FigureEase, FigureMesh.cs)
             public float PoseT;
+            public int Phase = -1;  // its Enemy.Phase as last drawn, and since when (FigurePhase)
+            public float PhaseT;
         }
         readonly Dictionary<int, MsStep> msSteps = new Dictionary<int, MsStep>();
         readonly List<int> msStepsGone = new List<int>();

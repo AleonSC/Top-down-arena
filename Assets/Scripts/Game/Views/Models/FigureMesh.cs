@@ -14,6 +14,7 @@ namespace Arena
         public sealed class Level
         {
             public Corner[] Corners;
+            public int[] Of;  // the one material each corner is on (-1: several)
             public int[] Tri, Mat;    // three corners a triangle, its material
             public int[] Edge;        // the edges: corner, corner, triangle, the triangle across it (-1: an open edge)
             public Vector3[] Out;     // each corner's way out for the outline: the mean normal of the corners at its place
@@ -28,6 +29,20 @@ namespace Arena
 
         public int MatOf(string name) => System.Array.IndexOf(Mats, name);
         public int BoneOf(string name) => System.Array.IndexOf(BoneNames, name);
+
+        readonly Dictionary<string, bool[]> from = new Dictionary<string, bool[]>();
+
+        /// Which bones are `root` or hang on it (FigurePose: a clip for those alone).
+        public bool[] From(string root)
+        {
+            if (from.TryGetValue(root, out var on))
+                return on;
+            on = new bool[Bones];
+            int top = BoneOf(root);
+            for (int b = 0; b < Bones; b++)  // (a bone comes after its parent)
+                on[b] = b == top || Parent[b] >= 0 && on[Parent[b]];
+            return from[root] = on;
+        }
 
         static readonly Dictionary<string, FigureMesh> loaded = new Dictionary<string, FigureMesh>();
 
@@ -98,7 +113,9 @@ namespace Arena
                         for (int k = 0; k < 3; k++) tri.Add(r.ReadUInt16());
                     }
                 }
-                v.Tri = tri.ToArray(); v.Mat = mat.ToArray();
+                v.Tri = tri.ToArray(); v.Mat = mat.ToArray(); v.Of = new int[v.Corners.Length];
+                for (int i = 0; i < v.Of.Length; i++) v.Of[i] = -2;
+                for (int i = 0; i < v.Tri.Length; i++) { int c = v.Tri[i], g = v.Mat[i / 3]; v.Of[c] = v.Of[c] == -2 || v.Of[c] == g ? g : -1; }
                 var first = new Dictionary<long, int>(); var edge = new List<int>();
                 for (int i = 0; i < v.Tri.Length; i++)
                 {
@@ -125,11 +142,12 @@ namespace Arena
         Vector3[] fgP = new Vector3[0], fgN = new Vector3[0];
         bool[] fgShown = new bool[0];
         Color[] fgCol = new Color[0];
-        float[] fgBias = new float[0];
+        float[] fgBias = new float[0], fgGloss = new float[0];
         bool[] fgLit = new bool[0];
 
-        /// The clip's pose `at` of the way through it (0-1), over the one so far by `k`.
-        void FigurePose(FigureMesh m, string clip, float at, float k = 1f)
+        /// The clip's pose `at` of the way through it (0-1), over the one so far by `k`; `root`: only that bone and what hangs on it (from the
+        /// spine up it strikes while its legs run on).
+        void FigurePose(FigureMesh m, string clip, float at, float k = 1f, string root = null)
         {
             if (k <= 0f || !m.Clips.TryGetValue(clip, out var c))
                 return;
@@ -140,8 +158,11 @@ namespace Arena
             float f = c.Loops ? Mathf.Repeat(at, 1f) * c.Frames : Mathf.Clamp01(at) * (c.Frames - 1);
             int f0 = Mathf.Min((int)f, c.Frames - 1), f1 = c.Loops ? (f0 + 1) % c.Frames : Mathf.Min(f0 + 1, c.Frames - 1);
             f -= f0;
+            var on = root == null ? null : m.From(root);
             for (int b = 0; b < m.Bones; b++)
             {
+                if (on != null && !on[b])
+                    continue;
                 int p = (f0 * m.Bones + b) * 4, q = (f1 * m.Bones + b) * 4, o = b * 4;
                 float x = c.Rot[p], y = c.Rot[p + 1], z = c.Rot[p + 2], w = c.Rot[p + 3], s = x * c.Rot[q] + y * c.Rot[q + 1] + z * c.Rot[q + 2] + w * c.Rot[q + 3] < 0f ? -f : f;
                 x = x * (1f - f) + c.Rot[q] * s; y = y * (1f - f) + c.Rot[q + 1] * s; z = z * (1f - f) + c.Rot[q + 2] * s; w = w * (1f - f) + c.Rot[q + 3] * s;
@@ -191,19 +212,19 @@ namespace Arena
         {
             if (fgCol.Length < m.Mats.Length)
             {
-                fgCol = new Color[m.Mats.Length]; fgBias = new float[m.Mats.Length]; fgLit = new bool[m.Mats.Length];
+                fgCol = new Color[m.Mats.Length]; fgBias = new float[m.Mats.Length]; fgGloss = new float[m.Mats.Length]; fgLit = new bool[m.Mats.Length];
             }
             for (int i = 0; i < m.Mats.Length; i++)
                 fgCol[i] = default(Color);
         }
 
-        /// `bias`: lies on what's under it by that much; `lit` false: a light of its own.
+        /// `bias`: lies on what's under it by that much; `lit` false: a light of its own. It shines by the msGloss of now.
         void FigureCol(FigureMesh m, string mat, Rgba col, float bias = 0f, bool lit = true)
         {
             int i = m.MatOf(mat);
             if (i < 0)
                 return;
-            fgCol[i] = MsBase(col); fgBias[i] = bias; fgLit[i] = lit;
+            fgCol[i] = MsBase(col); fgBias[i] = bias; fgLit[i] = lit; fgGloss[i] = msGloss;
         }
 
         /// The figure in the pose made, its triangles into this model's solids and its outline into its edge.
@@ -217,6 +238,8 @@ namespace Arena
             var M = fgBone;
             for (int i = 0; i < nc; i++)
             {
+                if (l.Of[i] >= 0 && fgCol[l.Of[i]].a <= 0f)
+                    continue;  // (hidden now)
                 var c = l.Corners[i];
                 int a = c.A * 12, b = c.B * 12;
                 float u = c.W, v = 1f - u;
@@ -230,12 +253,16 @@ namespace Arena
             }
             for (int t = 0; t < nt; t++)
             {
-                int g = l.Mat[t], i = l.Tri[t * 3], j = l.Tri[t * 3 + 1], k = l.Tri[t * 3 + 2];
+                int g = l.Mat[t];
+                fgShown[t] = false;
+                if (fgCol[g].a <= 0f)
+                    continue;
+                int i = l.Tri[t * 3], j = l.Tri[t * 3 + 1], k = l.Tri[t * 3 + 2];
                 Vector3 a = fgP[i], b = fgP[j], c = fgP[k];
                 float ux = b.x - a.x, uy = b.y - a.y, uz = b.z - a.z, vx = c.x - a.x, vy = c.y - a.y, vz = c.z - a.z;
                 float front = (uy * vz - uz * vy) * (pvCam.x - a.x) + (uz * vx - ux * vz) * (pvCam.y - a.y) + (ux * vy - uy * vx) * (pvCam.z - a.z);
                 fgShown[t] = front < 0f;  // (the body frame is the other hand of the arena's axes: y down)
-                if (!fgShown[t] || fgCol[g].a <= 0f)
+                if (!fgShown[t])
                     continue;
                 var mid = PvToCam((a.x + b.x + c.x) / 3f, (a.y + b.y + c.y) / 3f, (a.z + b.z + c.z) / 3f);
                 m3Solids.Add(new M3Solid { Depth = -mid.z + fgBias[g] * mU, Order = m3Solids.Count, F0 = m3Faces.Count, FN = 1 });
@@ -247,12 +274,40 @@ namespace Arena
                 for (int i = 0; i < l.Edge.Length; i += 4)
                 {
                     int t = l.Edge[i + 2], other = l.Edge[i + 3];
-                    if (fgShown[t] == (other >= 0 && fgShown[other]) || fgCol[l.Mat[t]].a <= 0f)
+                    if (fgShown[t] == (other >= 0 && fgShown[other]))
                         continue;
                     int a = l.Edge[i], b = l.Edge[i + 1];
                     Vector3 p = fgP[a], q = fgP[b], r = q + FigureOut(l, b) * msEdgeW, s = p + FigureOut(l, a) * msEdgeW;
                     msInk.Add(p); msInk.Add(q); msInk.Add(r); msInk.Add(p); msInk.Add(r); msInk.Add(s);
                 }
+        }
+
+        /// How far an enemy's figure is into its run (0 standing, 1 at pace), and its steps so far.
+        float FigureStep(Enemy e, out MsStep step)
+        {
+            if (!msSteps.TryGetValue(e.Id, out step))
+                msSteps[e.Id] = step = new MsStep { Last = e.Disp, Frame = Time.frameCount };
+            return step.Speed >= 6f ? Mathf.Clamp01(step.Speed / 40f) : 0f;
+        }
+
+        /// How long an enemy has been in its Phase, for a move that starts with it (one first seen in it: long).
+        static float FigurePhase(Enemy e, MsStep step, float t)
+        {
+            if (step.Phase != e.Phase || t < step.PhaseT)
+            {
+                step.PhaseT = step.Phase < 0 ? t - 9f : t;
+                step.Phase = e.Phase;
+            }
+            return t - step.PhaseT;
+        }
+
+        /// Where the place `at` (at rest) on a bone of the figure just drawn is, in the body frame (for a light on it).
+        Vector3 FigureSpot(FigureMesh m, string bone, Vector3 at)
+        {
+            int o = m.BoneOf(bone) * 12;
+            float x = fgBone[o] * at.x + fgBone[o + 1] * at.y + fgBone[o + 2] * at.z + fgBone[o + 3] - mO.X, y = fgBone[o + 4] * at.x + fgBone[o + 5] * at.y + fgBone[o + 6] * at.z + fgBone[o + 7] - mO.Y;
+            float z = fgBone[o + 8] * at.x + fgBone[o + 9] * at.y + fgBone[o + 10] * at.z + fgBone[o + 11] - m3Rise;
+            return new Vector3((x * mDir.X + y * mDir.Y) / mU, (x * mSide.X + y * mSide.Y) / mU, z / mU);
         }
 
         Vector3 FigureOut(FigureMesh.Level l, int i)
@@ -269,6 +324,7 @@ namespace Arena
             if (!fgLit[mat])
                 return c;
             c.r *= shade; c.g *= shade; c.b *= shade;
+            msGloss = fgGloss[mat];
             return MsShade(c, n);
         }
 
