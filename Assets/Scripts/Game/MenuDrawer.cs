@@ -558,36 +558,22 @@ namespace Arena
                     float mate = Mathf.Max(0.25f, WinSlider(new Rect(x + halfW - 216f, y + 6f, 216f, 48f), mateShotAlpha));
                     if (Mathf.Abs(mate - mateShotAlpha) > 0.0001f)
                         SetMateShotAlpha(mate);
-                    WinLabel(new Rect(hx, y + 6f, halfW - 236f, 48f), "First-person", "Mouse speed (F8)");  // (Views/FirstPerson)
-                    float sens2 = FpvSensSlider(new Rect(hx + halfW - 226f, y + 9f, 226f, 48f), FpvSensSetting);
-                    if (Mathf.Abs(sens2 - FpvSensSetting) > 0.0001f)
-                        SetFpvSens(sens2);
-                    DashLine(x, y + 60f, w);
-                    y += 64f;
-                    WinLabel(new Rect(x, y + 6f, halfW - 226f, 48f), "3D view", "Camera tilt (F8 view): " + TdTiltText(TdTiltToBar(TdTiltSetting)));  // (Views/ThreeD)
-                    float tilt2 = WinSlider(new Rect(x + halfW - 216f, y + 6f, 216f, 48f), TdTiltToBar(TdTiltSetting));
+                    WinLabel(new Rect(hx, y + 6f, halfW - 226f, 48f), "3D view", "Camera tilt (F8 view): " + TdTiltText(TdTiltToBar(TdTiltSetting)));  // (Views/ThreeD)
+                    float tilt2 = WinSlider(new Rect(hx + halfW - 216f, y + 6f, 216f, 48f), TdTiltToBar(TdTiltSetting));
                     if (Mathf.Abs(TdTiltFromBar(tilt2) - TdTiltSetting) > 0.01f)
                         SetTdTilt(TdTiltFromBar(tilt2));
-                    bool inv2 = SwitchRow(new Rect(x + halfW + 36f, y, halfW, 54f), FpvInvertSetting, "Invert mouse Y", "First person: mouse forward looks down");  // (Views/FirstPerson)
-                    if (inv2 != FpvInvertSetting)
-                        SetFpvInvert(inv2);
                     DashLine(x, y + 60f, w);
                     y += 64f;
-                    WinLabel(new Rect(x, y + 6f, halfW - 226f, 48f), "Field of view", "First person (F8 view): " + FpvFovText(FpvFovToBar(FpvFovSetting)));  // (Views/FirstPerson)
-                    float fov2 = WinSlider(new Rect(x + halfW - 216f, y + 6f, 216f, 48f), FpvFovToBar(FpvFovSetting));
-                    if (Mathf.Abs(FpvFovFromBar(fov2) - FpvFovSetting) > 0.01f)
-                        SetFpvFov(FpvFovFromBar(fov2));
-                    bool aims2 = SwitchRow(new Rect(x + halfW + 36f, y, halfW, 54f), aimPicks, "Aim abilities first", "A ghost first: click casts, right click or Esc cancels");  // (AimPickLook.cs)
+                    bool aims2 = SwitchRow(new Rect(x, y, halfW, 54f), aimPicks, "Aim abilities first", "A ghost first: click casts, right click or Esc cancels");  // (AimPickLook.cs)
                     if (aims2 != aimPicks)
                         SetAimPicks(aims2);
-                    DashLine(x, y + 60f, w);
-                    y += 64f;
-                    bool holo2 = SwitchRow(new Rect(x, y, halfW, 54f), PvHoloOn, "Holo models", "3D view: every player as a hologram (test)");  // (Views/Models/Holo3D.cs)
+                    bool holo2 = SwitchRow(new Rect(hx, y, halfW, 54f), PvHoloOn, "Holo models", "3D view: every player as a hologram (test)");  // (Views/Models/Holo3D.cs)
                     if (holo2 != PvHoloOn)
                         SetPvHolo(holo2);
-                    // The network port beside it (it used to sit on the main menu): hosting and joining both use it.
-                    WinLabel(new Rect(x + halfW + 36f, y, halfW - 140f, 54f), "Network port", "Everyone in a game uses the same one");
-                    var pr = new Rect(x + w - 120f, y + 9f, 120f, 36f);
+                    y += 64f;
+                    // The network port under them (it used to sit on the main menu): hosting and joining both use it.
+                    WinLabel(new Rect(x, y, halfW - 140f, 54f), "Network port", "Everyone in a game uses the same one");
+                    var pr = new Rect(x + halfW - 120f, y + 9f, 120f, 36f);
                     Ui.Fill(pr, CrtStyle.Ink.WithAlpha(0.08f));
                     CrtKit.Frame(pr, 2f, CrtStyle.Ink);
                     string port = Ui.BareField(new Rect(pr.x + 8f, pr.y, pr.width - 16f, pr.height), portText, 5, 22);
