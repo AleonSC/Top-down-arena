@@ -114,7 +114,7 @@ namespace Arena
                 case MinionKind.Imp: return 1.5f * m.Scale;
                 case MinionKind.Demon: return r / 9f;
                 case MinionKind.Bee: case MinionKind.Butterfly: return 1f;
-                case MinionKind.HiveBomber: case MinionKind.HiveDrone: return r / 7f;
+                case MinionKind.HiveBomber: case MinionKind.HiveDrone: return HiveBlender ? r * 1.2f / MsUnits : r / 7f;
                 case MinionKind.BasaltGolem: return r * m.Scale / 27f;
                 case MinionKind.Phoenix: case MinionKind.Hydra: case MinionKind.Octopus: case MinionKind.Burrower: case MinionKind.TunnelWorm: case MinionKind.WailingSpirit: case MinionKind.Echo:
                 case MinionKind.Turret: case MinionKind.VectorBlock: case MinionKind.Nimbus: case MinionKind.SoulLantern: case MinionKind.OrbitShard: case MinionKind.DancingBlade: case MinionKind.Glyph: case MinionKind.Grimoire:
@@ -129,6 +129,8 @@ namespace Arena
         /// About how tall it is, in its units (how fine it's built).
         static float MsMinionTall(MinionKind k)
         {
+            if (HiveBlender && (k == MinionKind.HiveDrone || k == MinionKind.HiveBomber))
+                return 40f;  // (their Blender models: QueenKinBlender.cs)
             switch (k)
             {
                 case MinionKind.Bee: case MinionKind.HiveDrone: case MinionKind.HiveBomber: case MinionKind.Butterfly: case MinionKind.Bat: case MinionKind.Fairy: case MinionKind.Imp: case MinionKind.BloodImp:
@@ -176,6 +178,8 @@ namespace Arena
 
         void MsMinionBody(Minion m, Enemy e, float t)
         {
+            if (m.Kind == MinionKind.HiveDrone && BmDrone("HiveDroneGold", e, m.GuardFrac <= 0f, false, t) || m.Kind == MinionKind.HiveBomber && BmBomber(e, false, 25f, t))
+                return;  // (their Blender models: QueenKinBlender.cs)
             switch (m.Kind)
             {
                 case MinionKind.Bear: MsBear(m, t); break;

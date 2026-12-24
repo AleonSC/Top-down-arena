@@ -136,6 +136,8 @@ namespace Arena
                 MsAdd(MsGatekeeper, 52f, MsGateTells, EnemyType.Gatekeeper);
                 MsAdd(MsCamera, 56f, MsCameraTells, EnemyType.SecurityCamera);  // (the rest: SculptedFixtures.cs)
                 MsAdd(MsEgg, 50f, MsEggTells, EnemyType.HiveEgg);
+                msLooks[(int)EnemyType.HiveEgg].Face = (e, t) => EggFacing(e);
+                MsAdd(MsHiveDrone, 40f, null, EnemyType.Shard);  // (the Hive Queen's: IsHiveDrone, QueenKinBlender.cs)
                 MsAdd(MsPillar, 94f, null, EnemyType.ReaperPillar);
                 MsAdd(MsMeat, 34f, null, EnemyType.Morsel);
                 MsAdd(MsBallBolt, 54f, null, EnemyType.BallLightning);
@@ -149,7 +151,7 @@ namespace Arena
             || type == EnemyType.GasGrenadier || type == EnemyType.TaserGuard || Game.IsReaperCult(type);
 
         /// Whether `e` has a sculpted figure in this view.
-        bool PvSculpted(Enemy e) => MsFigures && MsLookOf(e.Type) != null && !(e.Type == EnemyType.Warden && WardenIntroOn && game.IsSpawning(e));  // (the Warden's entrance: a silhouette in its cell)
+        bool PvSculpted(Enemy e) => MsFigures && MsLookOf(e.Type) != null && (e.Type != EnemyType.Shard || IsHiveDrone(e)) && !(e.Type == EnemyType.Warden && WardenIntroOn && game.IsSpawning(e));  // (the Warden's entrance: a silhouette in its cell)
 
         /// The figure in place of the enemy's drawing; false: none for it. What's drawn next lies on its head.
         bool PvSculptModel(Enemy e, V2 pos, float r, Rgba col, float t)
@@ -184,10 +186,11 @@ namespace Arena
             mWhite = e.Flash > 0f || JuiceFlash(e) ? 0.7f * HitFlashMix(e) : e.Winding ? 0.12f + 0.12f * Mathf.Sin(t * 30f) : 0f;
             mAlpha = col.A;  // (spawning: a ghost of itself)
             col = col.WithAlpha(1f);
-            if (!MsAgain(e.Id, face, e.Phase))
+            int stage = e.Type == EnemyType.HiveEgg && EggFlown(e) < 1f ? 256 + Time.frameCount : e.Phase;  // (an egg in the air: built anew each frame)
+            if (!MsAgain(e.Id, face, stage))
             {
                 look.Draw(e, col, t);
-                MsEnd(e.Id, face, e.Phase);
+                MsEnd(e.Id, face, stage);
             }
             PvModelEnd();
             pvMode = 3;

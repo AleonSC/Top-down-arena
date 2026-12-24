@@ -2,9 +2,8 @@
 
 Status: **trial built (Dec 24)**: the Warden, in the 3D view. On by default; F1, World, "Blender Warden (3D view)" switches back to
 the figure built in code. Waiting for the owner's pick. Top-down is unchanged.
-**The other nine bosses are modelled (Dec 24) and get their poses one at a time** (the owner's ask). A boss with its poses stands in for the
-figure built in code (F1, World, "Blender bosses (3D view)", on by default); the rest only stand still, so they are off by default
-("Blender bosses still unposed (3D view)").
+**The other bosses are modelled and posed too (Dec 24)**, the owner's ask: each stands in for the figure built in code (F1, World,
+"Blender bosses (3D view)", on by default).
 
 | Boss | Posed | Its poses |
 |---|---|---|
@@ -13,10 +12,14 @@ figure built in code (F1, World, "Blender bosses (3D view)", on by default); the
 | Duelist (and his decoys) | yes | `DuelistBlender.cs` |
 | Lich (and the Wraith) | yes | `LichBlender.cs` |
 | Twin Reapers, Dual Reaper | yes | `ReaperBlender.cs` |
-| Storm Herald, Hive Queen, Devourer, Singularity, Eclipse | not yet | |
+| Storm Herald | yes | `HeraldBlender.cs` |
+| Hive Queen | yes | `QueenBlender.cs` |
+| Devourer | yes | `DevourerBlender.cs` |
+| Singularity, Eclipse | yes | `OmenBlender.cs` |
 
 **The Hive Queen's faction is modelled and posed (Dec 24, the owner's ask)**: all eight bees, on by default; F1, World, "Blender Hive bees (3D view)"
-switches back to the insects built in code. Her own Drones, Bombers and Eggs are still built in code.
+switches back to the insects built in code. Her own Drones, Bombers and Eggs are too (the same day, the same switch: `QueenKinBlender.cs`), and
+the Hive Drones and Bomber Escort that fly for you; the Queen herself is with the bosses above (`QueenBlender.cs`).
 
 The Thug came the same day from another session by another road (Docs/Models3D.md, "Made in Blender"): a .blend with a skeleton and clips.
 The Warden is a script whose parts his pose code places, so his hands keep the exact reach of his attacks. One road for both is an open question.
@@ -33,9 +36,9 @@ real hands and faces, and soft shadows baked into the folds, which code solids c
 3. `BlenderModel.cs` loads it, places its groups by pose, and lights, sorts and edges it with the Sculpt kit: same light, neon edge,
    hit flash and tints as every other figure.
 4. `BossBlender.cs` has the joints a pose turns its groups about (`BmBone.Turn`: a group modelled in its place, turned at a joint; `BmBone.Along`: a
-   limb's piece in its own frame, x along the bone, `Part.into` in Python; `BmLimb`: both pieces and the joint between them; `BmSleeve`: a sleeve in one piece that bends by its weight; `BmFist`: a hand round a rod; `BmEase`: gestures flowing into each other; `BmCloth`: a cape or skirt, looser the further down its weight says) and stands the unposed bosses as modelled. `shapes.py` holds what their scripts share: cut stone, torn cloaks, hoods, bones, flames, lightning.
+   limb's piece in its own frame, x along the bone, `Part.into` in Python; `BmLimb`: both pieces and the joint between them; `BmSleeve`: a sleeve in one piece that bends by its weight; `BmFist`: a hand round a rod; `BmEase`: gestures flowing into each other; `BmCloth`: a cape or skirt, looser the further down its weight says). `shapes.py` holds what their scripts share: cut stone, torn cloaks, hoods, bones, flames, lightning.
 5. `WardenBlender.cs` has his poses: the same hands and reach as before, plus a lean and turn from the waist, elbows in one piece, a coat that streams.
-6. `hive.py` builds the eight bees (`build.sh hive [Worker ...]`: 6 s) from shared parts (abdomen plates, fur, veined wings, legs); `HiveBlender.cs` poses them.
+6. `hive.py` builds the eight bees (`build.sh hive [Worker ...]`: 6 s) from shared parts (abdomen plates, fur, veined wings, legs) and the Queen's own (`HiveDrone`, `HiveDroneGold` for yours, `HiveBomber`, `HiveEgg`); `HiveBlender.cs` and `QueenKinBlender.cs` pose them.
 
 | Bee | Dressed as | What it shows |
 |---|---|---|
@@ -47,6 +50,9 @@ real hands and faces, and soft shadows baked into the folds, which code solids c
 | Needler | ivory, a brass scope, a rifle's needle | its rounds left stand on its back and slide up again as it reloads; the needle kicks |
 | Bumble | a coat of fur, a scar, a broken feeler, fists bound in wax | swings its fists as it comes, pounds when it's on you |
 | Hornet | red and black, a gold crest, a joust lance with a pennon | draws the lance back, glinting, then goes in flat |
+| Hive Drone (hers) | the Queen's guard in royal-jelly green: a coronet, a stiff gilt collar, eyes that meet over its brow, a lamp in its tail | the lamp pulses while the swarm shields her, its shot gathers at its lips; yours is gold, and goes dark and reels when it's knocked silly |
+| Hive Bomber | a flying bomb with its pilot: a red flight cap, goggles, a scarf, an iron bomb in hazard stripes with fins and a lit fuse | it banks as it swoops round, goes red hot in its dive, its fuse beating faster |
+| Hive Egg | a clear waxen shell in gold bands, crowned, on a cup of honey cells, its grub curled up inside | it tumbles in from her and settles, cracks as you shoot it and as its time runs out, then shakes till its crown works loose |
 
 ## Rules for a model
 
@@ -78,16 +84,16 @@ The other bosses at zoom 1.6, the whole scene, measured the same way (8.4 ms wit
 
 | Boss | Built in code | Blender |
 |---|---|---|
-| Hive Queen | 10.5 ms | 14.6 ms |
+| Hive Queen (posed) | 19.7 ms | 18.9 ms |
 | Reaper of Dusk (posed) | 11.3 ms | 16.4 ms |
 | Dual Reaper (posed) | 12.3 ms | 20.1 ms |
-| Singularity | 9.0 ms | 12.6 ms |
+| Singularity (posed) | 9.3 ms | 13.2 ms |
 | Colossus (posed) | 12.2 ms | 17.5 ms |
 | Duelist (posed) | 10.7 ms | 12.9 ms |
 | Lich (posed) | 12.7 ms | 16.3 ms |
-| Storm Herald | 9.6 ms | 13.8 ms |
-| Devourer | 12.0 ms | 13.3 ms |
-| Eclipse | 13.3 ms | 15.0 ms |
+| Storm Herald (posed) | 14.3 ms | 15.5 ms |
+| Devourer (posed) | 16.1 ms | 22.3 ms |
+| Eclipse (posed) | 13.4 ms | 16.0 ms |
 
 The Dual Reaper is Dusk's and Dawn's own models back to back, each drawn a fineness down; its file holds only what joins them.
 
@@ -98,8 +104,11 @@ Twenty-four Hive bees walking (ten Workers, four Soldiers, one or two of each ot
 | 1.3 | 12.4 ms | 16.6 ms |
 | 3 | 19.2 ms | 23.0 ms |
 
+The Queen's own, twelve Drones, four Bombers and four Eggs at zoom 1.3: 10.4 ms built in code, 14.0 ms in Blender (6.0 ms without them).
+
 ## Previews
 
 `VIEW=3d NINJA=0 MODELCLEAN=1 MODELSHEET=enemies:Warden MODELTURN=0.5 ZOOM=4 CAMAT=600,300 Tools/Preview/shot.sh x hud 1 -50 1`; add
 `WARDENOLD=1` for the figure built in code. The bees: `MODELSHEET=enemies:Worker,Soldier~p1,Hornet~p1~wind0.7,HoneyLobber~lob0.8` (each with its state:
-`MODELPOSE` in `ShotModels.cs`), `HIVEOLD=1` for the ones built in code.
+`MODELPOSE` in `ShotModels.cs`), `HIVEOLD=1` for the ones built in code. The Queen's own: `enemies:HiveDrone,HiveDrone~guard,HiveBomber~p2,HiveEgg~h0.4` (HiveDrone: a Shard with her in
+the room; `~guard`: shielding her), `minions:HiveDrone,HiveDrone~dazed,HiveBomber`, and her eggs in the air with `FLANKERS=1 QUEENHOLD=lay,0.35`.
