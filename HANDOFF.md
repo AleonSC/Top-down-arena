@@ -80,7 +80,7 @@ Tools/CompileCheck/    fast compile check with Unity stubs                      
 Tools/CodeMap/         check.py: CODEMAP.md names every source file once, and no deleted one (CI) [added Nov 2026]
                        board.py + board.html: the Code Map Board (https://claude.ai/artifact/JRaz16RYqk9LKsiVg5LyoT): every file and type by group; the owner drags, links, marks and notes how code should be organized; `board.py seed` refreshes its board.json (republish the page with it), the saved edits are the artifact's db doc `board/state` (read it with ArtifactData), `board.py plan <state.json>` turns them into a Markdown plan [added Dec 2026]
 Tools/RenderCheck/     proves a refactor left the arena's drawing byte-identical      [added Oct 2026]
-Tools/Blender/         the Blender models of the Thug, the Riot Captain and the Riot Shield, and their exporter (Docs/Models3D.md "Made in Blender"); the scripts that build the Warden's, the bosses', the Hive faction's and the Reapers' cult's (Docs/BlenderModels.md)
+Tools/Blender/         the Blender models of the Thug, the Riot Captain and the Riot Shield, and their exporter (Docs/Models3D.md "Made in Blender"); the scripts that build the Warden's, the bosses', the Hive faction's, the Reapers' cult's and the Singularity's faction's (Docs/BlenderModels.md)
 Tools/SoundCheck/      renders the synthesized sounds to WAV to listen without Unity  [added Nov 2026]
 Tools/SoundForge/      browser synth that exports WAVs named after game sounds (replace any Sfx)
 Docs/                  design docs, mockups, history

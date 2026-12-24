@@ -24,6 +24,9 @@ the Hive Drones and Bomber Escort that fly for you; the Queen herself is with th
 **The Twin Reapers' faction, the Dusk and Dawn cult, is modelled and posed too (Dec 24, the owner's ask)**: all eight, on by default; F1, World, "Blender cult
 (3D view)" switches back to the figures built in code (`CultBlender.cs`).
 
+**The Singularity's faction, the Infall, is modelled and posed (Dec 24, the owner's ask)**: all eight enemies, the Graviton's Small Well and the
+Collapsar's Implosion, on by default; F1, World, "Blender Infall (3D view)" switches back to the figures built in code.
+
 The Thug came the same day from another session by another road (Docs/Models3D.md, "Made in Blender"): a .blend with a skeleton and clips.
 The Warden is a script whose parts his pose code places, so his hands keep the exact reach of his attacks. One road for both is an open question.
 
@@ -70,6 +73,20 @@ real hands and faces, and soft shadows baked into the folds, which code solids c
 | Mourner | a porcelain face with lit tears, a lace veil, a gilt halo of thorns, a Dusk and a Dawn ribbon | hands clasped at rest; weeping, face in hands, the ribbons fly out |
 | Gravedigger | a wide hat with a crow's feather, a caped coat caked with earth, a coffin chained to its back, a spade, a lantern | hunches, breathes harder and its eyes and lantern go red as its health falls |
 | Shade | a torn cowl of night, long claws, smoke off its back | fades by going dark, never see-through; about to blink it crouches, claws up |
+
+8. `infall.py` builds the Singularity's faction (`build.sh infall [Debris ...]`: 18 s for all) in the boss's void metal, thin gold and heat from white to violet, cyan steel for the
+   Pulsar, the Lens and the White Dwarf; `InfallBlender.cs` poses it. One black hole (`SmallWell`, `BmHole`) serves the well, both hands that hold one and the Implosion.
+
+| Enemy | Made as | What it shows |
+|---|---|---|
+| Debris | three broken boulders with crystals, fire where they split | tumbles, its fire flickering |
+| Void Acolyte | a ragged robe hemmed in pink, a black sun for a clasp, long pale hands | the hole swells between its hands as it winds up |
+| Pulsar | a banded star in two steel hoops, a lamp at each pole | lamps go red and its field stands out before the beams |
+| Graviton | squat void plate, coiled forearms, a reactor and two pylons on its back | lifts the well on its open hand, the reactor racing |
+| Orbiter | an eye in a horned iron shell, three ringed little worlds | blinks; wide open and white as it slings one |
+| Collapsar | a banded star in slabs of cracked crust, loops of fire, two streams falling back | shrinks and burns dark as it's hurt, the crust coming away |
+| Lens | a steel-blue pilgrim with a loupe, a clawed ring of glass carried by a bar | a glint slides over the glass; its body shows through |
+| White Dwarf | a cut diamond with six long points in a fine ring | swells white before its pulse, its points growing |
 
 ## Rules for a model
 
@@ -130,6 +147,13 @@ Twenty-four cultists walking (eight Wisps, four Acolytes, two of each other), th
 | 1.3 | 11.8 ms | 15.7 ms |
 | 3 | 13.2 ms | 19.4 ms |
 
+Twenty-four of the Infall walking (ten Debris, three Void Acolytes, one White Dwarf, two of each other), the whole scene (5.4 ms without them):
+
+| Zoom | Built in code | Blender |
+|---|---|---|
+| 1.3 | 11.5 ms | 13.1 ms |
+| 3 | 15.3 ms | 17.1 ms |
+
 ## Previews
 
 `VIEW=3d NINJA=0 MODELCLEAN=1 MODELSHEET=enemies:Warden MODELTURN=0.5 ZOOM=4 CAMAT=600,300 Tools/Preview/shot.sh x hud 1 -50 1`; add
@@ -137,3 +161,4 @@ Twenty-four cultists walking (eight Wisps, four Acolytes, two of each other), th
 `MODELPOSE` in `ShotModels.cs`), `HIVEOLD=1` for the ones built in code. The Queen's own: `enemies:HiveDrone,HiveDrone~guard,HiveBomber~p2,HiveEgg~h0.4` (HiveDrone: a Shard with her in
 the room; `~guard`: shielding her), `minions:HiveDrone,HiveDrone~dazed,HiveBomber`, and her eggs in the air with `FLANKERS=1 QUEENHOLD=lay,0.35`.
 The cult: `enemies:Wisp,Acolyte~p1~s0.4,ScytheWraith~p2,Mourner~p1,Lamplighter~wind0.9,Gravedigger~h0.2`, `CULTOLD=1` for the ones built in code.
+The Infall: `MODELSHEET=enemies:VoidAcolyte~wind,Pulsar~p2,Collapsar~h0.4,WhiteDwarf~p1`, `INFALLOLD=1` for the ones built in code.

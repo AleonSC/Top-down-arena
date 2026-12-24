@@ -26,6 +26,7 @@ partial class Shot {
     if (Environment.GetEnvironmentVariable("WARDENOLD") == "1") ArenaApp.WardenBlender = false;  // WARDENOLD=1: the Warden built in code, not the Blender one (WardenBlender.cs)
     if (Environment.GetEnvironmentVariable("HIVEOLD") == "1") ArenaApp.HiveBlender = false;  // HIVEOLD=1: the same for the Hive faction (HiveBlender.cs)
     if (Environment.GetEnvironmentVariable("CULTOLD") == "1") ArenaApp.CultBlender = false;  // CULTOLD=1: the same for the Twin Reapers' cult (CultBlender.cs)
+    if (Environment.GetEnvironmentVariable("INFALLOLD") == "1") ArenaApp.InfallBlender = false;  // INFALLOLD=1: the same for the Singularity's faction (InfallBlender.cs)
     if (Environment.GetEnvironmentVariable("PRISONOLD") == "1") ArenaApp.PrisonBlender = false;  // PRISONOLD=1: the same for the Guard, Rioter and Shiv (GuardModel.cs)
     string want = Environment.GetEnvironmentVariable("MODELSHEET");
     if (want == null) return;
