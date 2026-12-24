@@ -7,7 +7,7 @@ partial class Shot {
   /// ARGLITCH=run:<wave>[,<s>]: the run's own state instead, so the game starts it all (ArenaCrash.cs): track wave <wave> (the one before a boss) is cleared at 0 s, its boss
   /// comes at 1.5 s and dies at 2.5 s, the next wave starts at 5.7 s. ARGLITCH=start: a new run, wave 1 at 2 s. REDUCED=1: with Reduced effects.
   /// ARGLITCH=none: everything in pieces but nothing slipping, against ARGLITCH=off (with WALLBOSS=ReaperOfDusk, the two should look the same).
-  /// ARGLITCH=walk[,<s>]: nothing glitching but round you, walking behind a wall and back (ArenaSteps.cs): WALLOPENS=Soft|Blocks|Rows|Hologram, STEPS=None|Tiles|Patch|Sparks.
+  /// ARGLITCH=walk[,<s>]: nothing glitching but round you (ArenaRound.cs), walking behind a wall and back; below 0 s you stand still. WALKBY=x,y;x,y;...: round these instead.
   /// GLITCHCLIP=<from>:<to>:<frames a second>[:<keep every nth>]: x-000.gpu, x-001.gpu, ... for a clip (gpu.py draws them all in one go).
   static float F(string s) => float.Parse(s, CultureInfo.InvariantCulture);
   static string glitchScene; static V2[] glitchAt;
@@ -19,8 +19,6 @@ partial class Shot {
     ArenaApp.ArByHand = glitchScene != "run" && glitchScene != "start";
     var g = host.Game; g.Bullets.Clear(); g.Enemies.Clear(); g.Zones.Clear();
     if (Environment.GetEnvironmentVariable("REDUCED") != null) set("fxReduced", true);
-    var opens = Environment.GetEnvironmentVariable("WALLOPENS"); if (opens != null) ArenaApp.PvOpens = (ArenaApp.PvOpening)Enum.Parse(typeof(ArenaApp.PvOpening), opens);
-    var steps = Environment.GetEnvironmentVariable("STEPS"); if (steps != null) ArenaApp.ArSteps = (ArenaApp.ArStepLook)Enum.Parse(typeof(ArenaApp.ArStepLook), steps);
     glitchBossAt = ArenaApp.ArCrashAt = new V2(985f, 440f); ArenaApp.ArLoadFrom = new V2(800f, 440f);
     if (glitchScene == "crash") GlitchBoss(EnemyType.Warden);
     glitchAt = new V2[8]; int k = 0; foreach (var p in g.Players.Values) glitchAt[p.Id & 7] = p.Id == g.MyId ? new V2(790f, 480f) : k++ == 0 ? new V2(690f, 385f) : new V2(590f, 470f);

@@ -305,7 +305,7 @@ namespace Arena
             bool me = pvXray && pvMe >= 0;
             var b = me ? pvBodies[pvMe] : default(PvBody);
             mat.SetVector(PvId.Body, new Vector4(b.Cx, b.Yb, b.Yt, me ? pvHoleR0 : 0f));
-            mat.SetVector(PvId.Hole, new Vector4(me ? 1f / Mathf.Max(1f, pvHoleR1 - pvHoleR0) : 1f, PvSeeThrough, Mathf.Repeat(Time.time, 100f), (int)PvOpens));
+            mat.SetVector(PvId.Hole, new Vector4(me ? 1f / Mathf.Max(1f, pvHoleR1 - pvHoleR0) : 1f, FxCalm ? 0f : Mathf.Repeat(Time.time, 100f), 0f, 0f));
             mat.SetVector(PvId.WorldX, new Vector4(pvRight.x, pvUp.x, pvFwd.x, pvCam.x));
             mat.SetVector(PvId.WorldY, new Vector4(pvRight.y, pvUp.y, pvFwd.y, pvCam.y));
             mat.SetVector(PvId.WorldZ, new Vector4(pvRight.z, pvUp.z, pvFwd.z, pvCam.z));
