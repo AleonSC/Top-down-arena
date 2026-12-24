@@ -3,7 +3,7 @@
 Status: **trial built (Dec 24)**: the Warden, in the 3D view. On by default; F1, World, "Blender Warden (3D view)" switches back to
 the figure built in code. Waiting for the owner's pick. Top-down is unchanged.
 **The other bosses are modelled and posed too (Dec 24)**, the owner's ask: each stands in for the figure built in code (F1, World,
-"Blender bosses (3D view)", on by default). "Blender bosses still unposed (3D view)" is for a model with no poses yet: none at the moment.
+"Blender bosses (3D view)", on by default).
 
 | Boss | Posed | Its poses |
 |---|---|---|
@@ -35,7 +35,7 @@ real hands and faces, and soft shadows baked into the folds, which code solids c
 3. `BlenderModel.cs` loads it, places its groups by pose, and lights, sorts and edges it with the Sculpt kit: same light, neon edge,
    hit flash and tints as every other figure.
 4. `BossBlender.cs` has the joints a pose turns its groups about (`BmBone.Turn`: a group modelled in its place, turned at a joint; `BmBone.Along`: a
-   limb's piece in its own frame, x along the bone, `Part.into` in Python; `BmLimb`: both pieces and the joint between them; `BmSleeve`: a sleeve in one piece that bends by its weight; `BmFist`: a hand round a rod; `BmEase`: gestures flowing into each other; `BmCloth`: a cape or skirt, looser the further down its weight says) and stands the unposed bosses as modelled. `shapes.py` holds what their scripts share: cut stone, torn cloaks, hoods, bones, flames, lightning.
+   limb's piece in its own frame, x along the bone, `Part.into` in Python; `BmLimb`: both pieces and the joint between them; `BmSleeve`: a sleeve in one piece that bends by its weight; `BmFist`: a hand round a rod; `BmEase`: gestures flowing into each other; `BmCloth`: a cape or skirt, looser the further down its weight says). `shapes.py` holds what their scripts share: cut stone, torn cloaks, hoods, bones, flames, lightning.
 5. `WardenBlender.cs` has his poses: the same hands and reach as before, plus a lean and turn from the waist, elbows in one piece, a coat that streams.
 6. `hive.py` builds the eight bees (`build.sh hive [Worker ...]`: 6 s) from shared parts (abdomen plates, fur, veined wings, legs); `HiveBlender.cs` poses them.
 

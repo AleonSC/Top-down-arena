@@ -2,12 +2,11 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The bosses made in Blender (Docs/BlenderModels.md; Tools/Blender/), in the 3D view. Those with their poses stand in for the figures
-    /// built in code (F1, World: Blender bosses, on by default); the rest are models to look at, standing as they were modelled
-    /// (F1, World: those still unposed, off by default). Here: the switches, and the joints a pose turns its groups about.
+    /// The bosses made in Blender (Docs/BlenderModels.md; Tools/Blender/), in the 3D view, in place of the figures built in code (F1, World:
+    /// Blender bosses, on by default). Here: the switch, and the joints a pose turns its groups about.
     public partial class ArenaApp
     {
-        static bool bossBlenderRead, bossBlender, bossUnposed;
+        static bool bossBlenderRead, bossBlender;
 
         static void BossBlenderRead()
         {
@@ -15,10 +14,8 @@ namespace Arena
                 return;
             bossBlenderRead = true;
             bossBlender = PlayerPrefs.GetInt("boss_posed", 1) != 0;
-            bossUnposed = PlayerPrefs.GetInt("boss_blender", 0) != 0;
         }
 
-        /// The bosses with their poses.
         internal static bool BossBlender
         {
             get { BossBlenderRead(); return bossBlender; }
@@ -31,42 +28,8 @@ namespace Arena
             }
         }
 
-        /// The bosses still without.
-        internal static bool BossUnposed
-        {
-            get { BossBlenderRead(); return bossUnposed; }
-            set
-            {
-                BossBlenderRead();
-                bossUnposed = value;
-                PlayerPrefs.SetInt("boss_blender", value ? 1 : 0);
-                PlayerPrefs.Save();
-            }
-        }
-
         internal static float BossTurn = float.NaN;  // (previews: their facing, whatever the figure's own)
         internal static int BossLevel = -1;          // (previews: their fineness, whatever their size)
-
-        /// The boss's model in place of its figure, all its groups as modelled; false: none, or switched off. `facing`: it was modelled as
-        /// you see it (x toward you, z up the screen), `lift` its middle's height.
-        bool BmStand(string name, float lift = 0f, bool facing = false)
-        {
-            var m = BossUnposed ? BmModel.Get(name) : null;
-            if (m == null)
-                return false;
-            if (!facing)
-                BmTurnTo();
-            int lv = BmLevel;
-            Vector3 at = V3(0f, 0f, lift), up = Vector3.forward, to = Vector3.right;
-            if (facing)
-                MsScreen(at, out _, out up, out to);
-            foreach (string g in m.Groups)
-            {
-                BmPlace(at, to, up);
-                BmDraw(m.Part(g, lv));
-            }
-            return true;
-        }
 
         void BmTurnTo()
         {

@@ -687,7 +687,7 @@ Top-down and 3D (and first person, retired Dec 24: its code stays, nothing opens
 - `Game/Views/Models/SculptedInfall.cs`: the Singularity's faction as sculpted figures; `MsBand` (a flat ring) and `MsHole`
 - `Game/Views/Models/SculptedLarder.cs`: the Devourer's faction as sculpted figures, the butchers' robes, masks and hooks
 - `Game/Views/Models/SculptedPenumbral.cs`: the Eclipse's faction as sculpted figures: sun priests, stars, the Gnomon's sundial
-- `Game/Views/Models/BossBlender.cs`: the bosses made in Blender: their switches on F1 (`BossBlender`: those with poses, on by default; `BossUnposed`: the rest, standing as modelled, off), `BmBoss`, the joints a pose turns its groups about (`BmBone`, `BmHang`, `BmLimb`, `BmSleeve`, `BmFist`), poses easing into each other (`BmEaseFor`, `BmEase`), cloth that trails (`BmCloth`), `BmStand`
+- `Game/Views/Models/BossBlender.cs`: the bosses made in Blender: their switch on F1 (`BossBlender`, on by default), `BmBoss`, the joints a pose turns its groups about (`BmBone`, `BmHang`, `BmLimb`, `BmSleeve`, `BmFist`), poses easing into each other (`BmEaseFor`, `BmEase`), cloth that trails (`BmCloth`)
 - `Game/Views/Models/ColossusBlender.cs`: the Colossus made in Blender (`BmColossus`, called by `MsColossus`): its poses, slabs, charred stone and lava
 - `Game/Views/Models/SculptedPrison.cs`: the Warden's faction as sculpted figures: the officers and their gear, the Rioter and Shiv (the Thug: ThugModel.cs, the Riot Captain: RiotCaptainModel.cs, the Riot Shield: RiotShieldModel.cs)
 - `Game/Views/Models/DuelistBlender.cs`: the Duelist and his decoys made in Blender (`BmDuelist`, called by `MsMaestro`): his guard, lunge, salute, bow, his cape and his mask lifted, cracked or half gone

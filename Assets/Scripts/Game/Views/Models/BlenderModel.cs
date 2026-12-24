@@ -35,8 +35,6 @@ namespace Arena
         /// A group at a fineness: 0 close up, then coarser.
         public BmPart Part(string group, int level) => parts[group][Mathf.Min(level, parts[group].Length - 1)];
 
-        public Dictionary<string, BmPart[]>.KeyCollection Groups => parts.Keys;
-
         BmModel(byte[] file)
         {
             var r = new System.IO.BinaryReader(new System.IO.MemoryStream(file));
