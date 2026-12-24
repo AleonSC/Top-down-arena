@@ -118,10 +118,10 @@ static partial class Program
         Run(s, dt, 0.5f, () => cg.Players[2].OverHp > 0f && cg.Players[2].ShrinesUsed != 0, noPicks);
         Check(cg.Players[2].OverHp > 0f && cg.ShrineUsed(cg.Players[2], si), "the client sees the health past max and the use");
         p1.Pos = p1.Disp = spot + new V2(600f, 0f);
-        p1.OverHp = 30f; p1.ShieldHp = 0f; p1.InvulnT = 0f;
+        p1.OverHp = 60f; p1.ShieldHp = 0f; p1.InvulnT = 0f;
         float hpBefore = p1.Hp;
         typeof(Game).GetMethod("Damage", flags).Invoke(g, new object[] { p1, 20f, "test" });
-        Check(p1.Hp == hpBefore && p1.OverHp < 30f, "damage takes the health past max first (" + p1.OverHp + " left, health " + p1.Hp + ")");
+        Check(p1.Hp == hpBefore && p1.OverHp > 0f && p1.OverHp < 60f, "damage takes the health past max first (" + p1.OverHp + " left, health " + p1.Hp + ")");
         p2.OverHp = 40f; p2.Hp = 0f;
         typeof(Game).GetMethod("DownIfDead", flags).Invoke(g, new object[] { p2, "test" });
         Check(p2.Downed && p2.OverHp == 0f, "going down loses it");

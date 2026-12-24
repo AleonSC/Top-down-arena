@@ -653,10 +653,10 @@ namespace Arena
                         e.FireT = Math.Max(e.FireT, SecurityEvery);  // it opens fire a full gap after it gets close, not at once
                     else
                         e.FireT -= edt * mult * (1f - e.Suppress) * (e.FsgSmokeT > 0f ? 1f - FsgSmokeSlow : 1f);  // the Riot Repeater's suppression (Weapons.cs); Five Shadow Gong's smoke (FiveShadowGong.cs)
-                    // A regular shooter glows just before it fires (Readability.cs).
+                    // A regular shooter glows just before it fires (Readability.cs); one that never shoots (a Pylon, a Decoy) doesn't.
                     float rateNow = mult * (1f - e.Suppress);
-                    e.Winding = (IsSecurity(e.Type) ? e.Phase > 0 : TakesTurns(e) && (HasTurn(e))) && rateNow > 0f && e.FireT / rateNow <= WindUpOf(e.Type) && e.FireT > -0.5f;
                     var fb = BrainOf(e.Type);
+                    e.Winding = !(fb != null && fb.Fire is HoldFire) && (IsSecurity(e.Type) ? e.Phase > 0 : TakesTurns(e) && (HasTurn(e))) && rateNow > 0f && e.FireT / rateNow <= WindUpOf(e.Type) && e.FireT > -0.5f;
                     if (fb != null && fb.Fire != null)
                         fb.Fire.Wind(this, e, tpos, rateNow);  // a lobber locks its lob when the wind-up starts (LobBrains.cs)
                     if ((held || target == null && psAny) && e.FireT <= 0f)

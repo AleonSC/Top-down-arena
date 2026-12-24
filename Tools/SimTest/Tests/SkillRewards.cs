@@ -230,6 +230,19 @@ static partial class Program
         el.Elite = true; el.Winding = true;
         Check(Math.Abs(r.Hit(el) - plain - el.MaxHp * Game.CounterShare * 0.5f) < 2f, "an elite takes half that");
 
+        // One that never shoots doesn't glow as its fire timer runs out, so there's nothing to counter; a shooter does.
+        foreach (var kind in new[] { EnemyType.Grunt, EnemyType.Pylon, EnemyType.Grounder, EnemyType.GravityWell })
+        {
+            r.Clear();
+            var o = r.Put(kind, r.MePos + new V2(260f, 0f));
+            bool glowed = false;
+            r.Each = () => { foreach (var x in g.Enemies.Values) glowed |= x.Winding; };
+            o.FireT = 0.8f;
+            r.Step(1.2f);
+            Check(glowed == (kind == EnemyType.Grunt), kind + (kind == EnemyType.Grunt ? " glows before its volley" : " never shoots, so it never glows"));
+        }
+        r.Each = () => { keep.Hp = keep.MaxHp; keep.Pos = new V2(1500f, 950f); keep.FireT = 99f; };
+
         // Every melee wind-up goes back to rest, and none of them lands.
         var kinds = new Dictionary<EnemyType, Action<Enemy>>
         {
