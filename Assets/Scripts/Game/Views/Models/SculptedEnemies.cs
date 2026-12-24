@@ -203,12 +203,27 @@ namespace Arena
             public V2 Last, Dir = new V2(1f, 0f);
             public float Speed, Way;  // (Way: ground covered, in its units)
             public int Frame;
+            public float[] Pose;    // a Blender figure's last pose and when (FigureEase, FigureMesh.cs)
+            public float PoseT;
         }
         readonly Dictionary<int, MsStep> msSteps = new Dictionary<int, MsStep>();
+        readonly List<int> msStepsGone = new List<int>();
+        int msStepsSwept;
 
-        /// Once a frame, before it's drawn: what it covered since the last.
+        /// Once a frame, before it's drawn: what it covered since the last. (Also for the boots of the Thug from above, ThugLook.cs.)
         void MsStepOn(Enemy e, float unit)
         {
+            int now = Time.frameCount;
+            if (now - msStepsSwept > 120)  // forget those not drawn lately
+            {
+                msStepsSwept = now;
+                msStepsGone.Clear();
+                foreach (var q in msSteps)
+                    if (now - q.Value.Frame > 120)
+                        msStepsGone.Add(q.Key);
+                foreach (int g in msStepsGone)
+                    msSteps.Remove(g);
+            }
             if (!msSteps.TryGetValue(e.Id, out var s))
                 msSteps[e.Id] = s = new MsStep { Last = e.Disp, Frame = -1 };
             if (s.Frame == Time.frameCount)

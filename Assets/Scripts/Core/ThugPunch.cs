@@ -13,7 +13,7 @@ namespace Arena
     /// ChargeLock s before it goes the line stops on where you were (ThugLocked), then it rushes along it (ThugRushStage,
     /// ThugChargeSpeed px/s): ChargeDamage and a ChargeKnock shove to anyone it meets, stopped early by a wall. Move as the line
     /// locks to dodge it. Then ChargeEvery s before the next, with a speed boost (ChargeRush) fading over them.
-    /// Look: Game/PrisonLook.cs (DrawThugFloor, the fist and the braced armour in DrawThugBody).
+    /// Look: Game/ThugLook.cs (the fist, the braced armour), its floor tells in Game/PrisonLook.cs (DrawThugFloor).
     public partial class Enemy
     {
         public float ChargeCd;   // host: a Thug's charge cooldown (its speed boost fades with it)
