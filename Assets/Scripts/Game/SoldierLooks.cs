@@ -141,7 +141,7 @@ namespace Arena
         {
             float u = b.Life0 > 0f ? Mathf.Clamp01(1f - b.Life / b.Life0) : 0.5f;
             float R = (b.Splash > 0f ? b.Splash : Game.GrenadeRadius) * EaseOut3(u);  // (only the host knows a mastered radius)
-            V2 land = b.Pos + b.Vel * b.Life;
+            V2 land = b.Pos - shotShift + b.Vel * b.Life;
             int dashes = Mathf.Max(6, (int)(MathX.Tau * R / 12f));
             for (int i = 0; i < dashes; i++)
                 Arc(land, R, 1.5f, FragOrange.WithAlpha(0.28f), 2, MathX.Tau * i / dashes, MathX.Tau / dashes * 0.5f);
