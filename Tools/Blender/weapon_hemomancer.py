@@ -78,10 +78,20 @@ def brawler():
     f = Part().add(tube([(-0.6, 0, 0.2), (2.0, 0, 0.9), (4.0, 0, 0.7)], [1.25, 1.1, 1.0], BLOOD, 8), ball((4.0, 0, 0.8), 1.15, FLESHLT, 8, 5), tube([(4.0, 0, 0.7), (6.4, 0, -0.1)], [1.0, 0.8], BLOOD, 7), claw([(6.0, 0, 0.2), (8.4, 0, 0.0), (10.8, 0, -2.0)], 0.85, BLOODLT), tube([(0, 0, 1.5), (3.8, 0, 2.0)], [0.3, 0.2], on(BLOODG, 0.5), 4)); return dict(BrawlPalm=p, BrawlFinger=f)
 
 
+def phantom_fist():
+    """A clenched fist of blood on its own, its knuckles bone, ahead along x, its wrist torn off in streamers."""
+    q = loft([(-15, 0, 4.6, 5.2), (-12.4, 0, 5.6, 6.4), (-9, 0, 5.0, 5.6), (-4.6, 0, 6.2, 7.8), (1.4, 0, 6.8, 9.2), (4.6, 0, 6.0, 8.8), (5.6, 0, 4.6, 7.4)], BLOOD, 20, p=2.5); v = q.v; q.v = np.stack([v[:, 2], v[:, 1], -v[:, 0]], 1); q = solid_out(q)
+    for i, y in enumerate((-6.9, -2.3, 2.3, 6.9)):
+        r = 2.55 if i in (1, 2) else 2.3; f = 0.6 if i in (0, 3) else 0.0; q.add(tube([(2.4 - f, y * 0.95, 4.4), (8.6 - f, y, 3.6)], r, BLOOD, 9), tube([(9.0 - f, y, 3.4), (10.2 - f, y * 0.98, -1.0), (8.4 - f, y * 0.94, -3.6)], [r * 1.02, r * 0.96, r * 0.9], BLOODLT, 9), tube([(8.2 - f, y * 0.94, -4.0), (3.6, y * 0.9, -4.6)], [r * 0.92, r * 0.8], BLOODDK, 8))
+        q.add(ball((9.2 - f, y, 4.4), (2.1, 1.9, 1.7), BONEC, 9, 6), claw([(8.8 - f, y, 5.0), (9.8 - f, y, 7.0), (12.6 - f, y, 8.0)], 1.0, BONEC), tube([(-2.0, y * 0.72, 6.3), (3.4 - f, y * 0.9, 6.7), (7.4 - f, y, 5.8)], [0.25, 0.7, 0.4], on(BLOODG, 0.4), 5))
+    for s in (-1,): q.add(tube([(-3.4, s * 7.4, -1.4), (2.6, s * 10.2, -2.0), (7.4, s * 8.0, -3.6), (9.6, s * 3.6, -4.8)], [2.7, 2.5, 2.2, 1.7], BLOODLT, 9), ball((9.8, s * 2.8, -5.0), (1.5, 1.6, 1.3), BONES, 7, 5))
+    q.add(hoop((-11.6, 0, 0), X, 6.3, 1.1, IRONLT, 24, 6), *[stud((-11.6, 6.6 * math.cos(a), 5.9 * math.sin(a)), (0, math.cos(a), math.sin(a)), 0.9, BONEC, 0.6) for a in ang(8)], *[claw([(-13.6, 4.6 * math.cos(a), 4.2 * math.sin(a)), (-18.4, 5.4 * math.cos(a + 0.3), 4.8 * math.sin(a + 0.3)), (-22.0 - 4.0 * rnd(i, 3), 4.2 * math.cos(a + 0.7), 4.0 * math.sin(a + 0.7))], 1.9, BLOODLT if i % 2 else BLOODDK) for i, a in enumerate(ang(8))]); return dict(PhantomFist=q)
+
+
 def embolus():
     t = np.linspace(-8, 24, R(17, 8)); q = Part().add(*[tube([(x, 0.85 * math.cos(x * 0.42 + p), 0.85 * math.sin(x * 0.42 + p)) for x in t], np.interp(t, [-8, -3, 18, 24], [0.3, 1.25, 1.2, 0.7]), m, 6) for p, m in ((0, BLOOD), (tau / 3, BLOODDK), (2 * tau / 3, FLESH))])
     q.add(*[ball((x, 1.5 * math.cos(a), 1.5 * math.sin(a)), 0.95, BLOODLT, 7, 5) for x, a in ((-4, 1), (4, 2.6), (9.4, 0.4), (15, 4.2))], hoop((20.6, 0, 0), X, 1.9, 0.7, BONEC, 14, 5)); b = blade([(20.6, -1.8, 1.8, 1.2), (23.6, -4.4, 4.4, 1.3), (28.6, -3.0, 3.0, 1.1), (36.6, -0.05, 0.05, 0.05)], BLOOD, BLOODLT, 0.34); q.add(b)
     q.add(*[claw([(22.6, s * 3.4, 0), (20.4, s * 5.6, 0), (17.0, s * 6.0, 0)], 0.9, BLOODLT) for s in (-1, 1)], *[tube([(22, 0, s * 1.45), (28, 0, s * 1.3), (34, 0, s * 0.5)], [0.5, 0.42, 0.1], on(BLOODG, 0.6), 4) for s in (-1, 1)]); return dict(Embolus=q)
 
 
-def parts(): return dict(GrabDrop=drop(2.6, 0.9, BLOODG), **lash(), **heart(), **gore_mortar(), **leech(), **syringe(), **orbs(), **brawler(), **embolus())
+def parts(): return dict(GrabDrop=drop(2.6, 0.9, BLOODG), **lash(), **heart(), **gore_mortar(), **leech(), **syringe(), **orbs(), **brawler(), **phantom_fist(), **embolus())

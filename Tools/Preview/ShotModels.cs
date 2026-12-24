@@ -15,7 +15,21 @@ partial class Shot {
   /// MODELTURN=<rad> their facing (default toward you); MODELAGE=<0-1> how far through its life a zone is.
   /// shots: every bullet kind halfway through its flight; cards: a chest card of each LootKind, turning.
   /// MODELPOSE=<walk,wind,wind<how far, 0-1>,lob<s into its throw>,p<phase>,into<s into that phase>,y<rad turned>,l<Larder stage>,t<its time left>,h<health 0-1>,s<SeenT>,v<variant>,<field of a boss's state>=<value>> (a list's: Rings=Warn@0.2/Radius@60/Center@0*0, one more in it),r<radius>, or one's own after its name (Colossus~Stage=LastStand~ChargeLeft=1): the enemies caught walking (step by their place in the sheet), winding up, ...
+  /// HEROFIRE=<s> (with MODELSHEET=players): each of them holding Fire that long, for their weapons mid-swing; HEROALT=<s>: Alt pressed then.
   /// e.g. MODELSHEET=enemies VIEW=3d NINJA=0 ZOOM=1.6 CAMAT=640,360 shot.sh x hud -50 9 1 (the Devourer's open arena); bosses only when named
+  static void HeroFire(Player me) {
+    string ts = Environment.GetEnvironmentVariable("HEROFIRE"), alt = Environment.GetEnvironmentVariable("HEROALT"); if (ts == null) return;
+    var ic = System.Globalization.CultureInfo.InvariantCulture; var g = host.Game; g.Bot = false; int frames = Mathf.RoundToInt(float.Parse(ts, ic) * 60f), altAt = alt == null ? -1 : Mathf.RoundToInt(float.Parse(alt, ic) * 60f);
+    var draw = typeof(ArenaApp).GetMethod("DrawWorld", f2); var at = g.Players.Values.Where(q => q.Id >= 700).ToDictionary(q => q, q => q.Pos); var weaponAct = typeof(Game).GetMethods(f2 | System.Reflection.BindingFlags.Public).FirstOrDefault(m => m.Name == "HostWeaponAction");
+    typeof(ArenaApp).GetField("juiceGame", f2).SetValue(app, g); var mat = typeof(ArenaApp).GetField("glMaterial", f2); if (mat.GetValue(app) == null) mat.SetValue(app, new Material(null));
+    for (int f = 0; f < frames; f++) {
+      foreach (var q in at) { q.Key.InvulnT = 1f; q.Key.Firing = q.Key.FiringSeen = true; q.Key.AimAt = q.Value + V2.FromAngle(q.Key.Aim) * 120f; if (f == altAt && weaponAct != null) weaponAct.Invoke(g, weaponAct.GetParameters().Length == 2 ? new object[] { q.Key.Id, q.Key.AimAt } : new object[] { q.Key.Id }); }
+      host.Poll(); g.FixedStep(1f / 60f, new PlayerInput { AimAt = me.Pos + new V2(0f, 50f) }); g.Update(1f / 60f); UnityEngine.Time.frameCount++; UnityEngine.Time.time += 1f / 60f;
+      foreach (var q in at) q.Key.Disp = q.Key.Pos;
+      int keep = GL.Tris.Count; draw.Invoke(app, null); GL.Tris.RemoveRange(keep, GL.Tris.Count - keep);
+    }
+  }
+
   static void ModelSheet(Player me) {
     string sculpt = Environment.GetEnvironmentVariable("SCULPT");  // SCULPT=<-1 off, 0 Facet, 1 Smooth, 2 Neon>: the enemies' figures (Views/Models/Sculpt.cs)
     if (sculpt != null) {

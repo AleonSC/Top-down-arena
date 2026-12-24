@@ -183,6 +183,18 @@ namespace Arena
             }
             seen.ModelEnd = endT + SwingRecover;
             LashPose(o, aim, half, s, reach, u, snap);
+            if (WpPose(o, 1f, "LashGrip"))  // (the 3D view: Views/Models/WeaponBlender.cs)
+            {
+                int k = 0;
+                while (k < LashSegs - 2 && lashPts[k].DistanceTo(o) < 22f)
+                    k++;
+                V2 dir = (lashPts[k] - o).Normalized(), hold = o + dir * 14f - new V2(-dir.Y, dir.X) * 3f;
+                WpArms(hold, o + V2.FromAngle(aim) * 5f + new V2(-Mathf.Sin(aim), Mathf.Cos(aim)) * -13f, dir);
+                lashPts[k] = hold + dir * 8.5f;
+                WpWhip(hold, dir, true, lashPts, k, LashSegs, 0f, T >= crackT && T < crackT + 0.06f);
+                WpDone();
+                return true;
+            }
             DrawLashBody(lashPts, T >= crackT && T < crackT + 0.06f);
             return true;
         }

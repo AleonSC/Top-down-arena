@@ -133,6 +133,33 @@ namespace Arena
             wpZ = keepZ; wpRoll = keepRoll; wpSlope = keepSlope;
         }
 
+        /// The Blood Lash of the pose: its grip at `hold` along `dir`, its joints from point to point, thinner to the barbed tip, hanging `droop`
+        /// px at its end.
+        void WpWhip(V2 hold, V2 dir, bool grip, V2[] pts, int from, int to, float droop, bool cracking)
+        {
+            if (grip)
+                WpAdd("LashGrip", hold, dir);
+            float keep = wpZ, zAt = 0f;
+            for (int i = from + 1; i <= to; i++)
+            {
+                float f = (i - from) / (float)(to - from), z = -droop * f * f + 1.5f * Mathf.Sin(f * 9f), wide = 1.15f - 0.6f * f;
+                V2 d = pts[i] - pts[i - 1];
+                float len = d.Length;
+                if (len < 0.3f)
+                    continue;
+                wpZ = keep + zAt; wpSlope = (z - zAt) / len;
+                wpRoll = i * 1.1f;
+                if (cracking && i > to - 4)
+                    wpHot = Rgba.White;
+                if (i < to)
+                    WpAdd("LashLink", pts[i - 1], d / len, wide, len / (10f * wide));
+                else
+                    WpAdd("LashTip", pts[i - 1], d / len, 0.75f, Mathf.Max(0.6f, len / 9f));
+                zAt = z;
+            }
+            wpZ = keep; wpSlope = wpRoll = 0f;
+        }
+
         void WpArms(V2 right, V2 left, V2 rod)
         {
             WpArm(1, right, rod);

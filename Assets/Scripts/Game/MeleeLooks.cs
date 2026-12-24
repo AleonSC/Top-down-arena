@@ -1309,30 +1309,16 @@ namespace Arena
             if (WpPose(o, alpha, "LashGrip"))  // (the 3D view: Views/Models/WeaponBlender.cs)
             {
                 bool own = arm.A > 0f;
-                V2 hold = own ? o + dir * 14f - side * 3f : o + dir * root;
+                V2 hold = o + dir * 14f - side * 3f;
+                float from = own ? 22f : root;
+                for (int i = 0; i <= LashSegs; i++)
+                {
+                    float f = i / (float)LashSegs, wave = Mathf.Lerp(Mathf.Sin(f * 6f) * 5f, Mathf.Sin(f * 5f + tw) * 3.5f, still) * f;
+                    lashPts[i] = i == 0 && own ? hold + dir * 8.5f : o + dir * (from + (tip - from) * f) + side * wave;
+                }
                 if (own)
-                {
                     WpArms(hold, o + dir * 5f + side * 14f, dir);
-                    WpAdd("LashGrip", hold, dir);
-                    root = 22f;
-                }
-                const int links = 14;
-                float zAt = 0f, keep = wpZ;
-                V2 was = own ? hold + dir * 8.5f : o + dir * root;
-                for (int i = 1; i <= links; i++)
-                {
-                    float f = i / (float)links, wave = Mathf.Lerp(Mathf.Sin(f * 6f) * 5f, Mathf.Sin(f * 5f + tw) * 3.5f, still) * f;
-                    float z = -13f * still * f * f + 2f * Mathf.Sin(f * 9f + tw * 0.8f) * f;
-                    V2 at = o + dir * (root + (tip - root) * f) + side * wave, d = at - was;
-                    float len = Mathf.Max(0.5f, d.Length), wide = 1.15f - 0.6f * f;
-                    wpZ = keep + zAt; wpSlope = (z - zAt) / len;
-                    if (i < links)
-                        WpAdd("LashLink", was, d / len, wide, len / (10f * wide));
-                    else
-                        WpAdd("LashTip", was, d / len, 0.75f, Mathf.Max(0.6f, len / 9f));
-                    was = at; zAt = z;
-                }
-                wpZ = keep; wpSlope = 0f;
+                WpWhip(own ? hold : V2.Zero, dir, own, lashPts, 0, LashSegs, 13f * still, false);
                 WpDone();
                 return;
             }

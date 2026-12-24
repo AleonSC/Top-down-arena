@@ -417,6 +417,16 @@ namespace Arena
         void BfDrawFist(V2 at, float s, V2[] trail, V2 face, Rgba rim)
         {
             float lift = (s - 1f) * BfRise, sz = 0.8f + 0.2f * s;
+            V2 toward = face - at;
+            wpTint = Rgba.White.Mix(rim, 0.15f);
+            if (WpLoose("PhantomFist", at, toward.IsZero ? 0f : toward.Angle, 17f + lift * 1.6f, 1f, 1.05f * sz))
+            {
+                if ((trail[0] - trail[trail.Length - 1]).Length > 6f)  // the streak
+                    for (int i = 1; i < trail.Length; i++)
+                        Line(trail[i - 1], trail[i], 13f * sz * (1f - i * 0.2f), rim.WithAlpha(0.3f * (1f - i * 0.25f)));
+                return;  // (the 3D view: Views/Models/WeaponBlender.cs)
+            }
+            wpTint = Rgba.White;
             V2 up = new V2(0f, lift);
             Ellipse(at + new V2(0f, 3f), 10f * Mathf.Max(0.55f, 1f - lift * 0.02f), 4.5f * Mathf.Max(0.55f, 1f - lift * 0.02f), 0f, new Rgba(0f, 0f, 0f, 0.4f), 14);
             V2 body = at - up;

@@ -1192,6 +1192,7 @@ static partial class Shot {
     }
     var glMat = typeof(ArenaApp).GetField("glMaterial", f2);
     if (glMat.GetValue(app) == null) glMat.SetValue(app, new Material(null));  // (as OnPostRender makes it: without it, everything after the glow pass, enemy shots included, stayed additive)
+    HeroFire(me);  // HEROFIRE=<s> (ShotModels.cs)
     if (Environment.GetEnvironmentVariable("BOSSLOOP") != null) {  // BOSSLOOP=<name>|<type>|<turn>|<zoom>|<x,y>|<old 0/1>[|<fineness>];...: a picture each, one run
       var ci9 = System.Globalization.CultureInfo.InvariantCulture; var dw9 = typeof(ArenaApp).GetMethod("DrawWorld", f2);
       foreach (var one in Environment.GetEnvironmentVariable("BOSSLOOP").Split(';')) {
