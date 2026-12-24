@@ -69,6 +69,13 @@ namespace Arena
                 DrawHoldPoint(d.HoldPos, d.HoldR, t, a);
             a *= WallBrightness;
             WallView();
+            if (arNow != null)  // (a boss's own arena stands on bare dark ground: Views/Arena)
+            {
+                ArUnderWalls();
+                if (game.EdgesGated)
+                    DrawEdgeGates(d, t, a);
+                return;
+            }
             foreach (var s in d.Solids)  // discs one by one; boxes merged below so corners and crossings read as one solid
                 if (s.Round && (!s.Edge || !game.Walled) && WallSeen(s.Pos.X - s.R, s.Pos.Y - s.R - lift, s.Pos.X + s.R, s.Pos.Y + s.R))
                     DrawSolid(s, s.Edge ? 0f : lift, s.Edge, a);

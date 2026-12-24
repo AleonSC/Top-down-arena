@@ -39,7 +39,8 @@ namespace Arena
         {
             internal static readonly int Lens = Shader.PropertyToID("_PvLens"), Shake = Shader.PropertyToID("_PvShake"), Haze = Shader.PropertyToID("_PvHaze"),
                 Far = Shader.PropertyToID("_PvFar"), Low = Shader.PropertyToID("_PvLow"), Body = Shader.PropertyToID("_PvBody"), Hole = Shader.PropertyToID("_PvHole"),
-                Run = Shader.PropertyToID("_PvRun"), Tint = Shader.PropertyToID("_PvTint"), Ghost = Shader.PropertyToID("_PvGhost"), Test = Shader.PropertyToID("_PvTest");
+                Run = Shader.PropertyToID("_PvRun"), Tint = Shader.PropertyToID("_PvTint"), Ghost = Shader.PropertyToID("_PvGhost"), Test = Shader.PropertyToID("_PvTest"),
+                Art = Shader.PropertyToID("_PvArt");
         }
 
         struct PvFig { public MsKept Kept; public Vector3 At; public int Head; }  // At: its feet, in the camera's space; Head: where its pose starts in the frame's (GpuModels.cs)
@@ -155,6 +156,9 @@ namespace Arena
                             else if (!run.Glow)
                                 pvParts.Add(new PvPart { Fig = run.Fig, Tint = tint, Slice = pvFigs[run.Fig - 1].Head < 0 ? 0 : ++slice });
                         }
+                foreach (int i in arAt)
+                    if (pvLooks[i].w < PvArtLook)
+                        pvLooks[i].w += PvArtLook;  // (on top of its level)
                 PvSend(pvV.Count, slices);
             }
             catch (System.Exception e)
@@ -209,6 +213,7 @@ namespace Arena
                 mesh.SetVertices(pvV, 0, n);
                 mesh.SetColors(pvC, 0, n);
                 mesh.SetUVs(0, pvLooks, 0, n);
+                PvSendArt(mesh, n);
                 mesh.SetIndexBufferParams(pvIxN, IndexFormat.UInt32);
                 mesh.SetIndexBufferData(pvIx, 0, 0, pvIxN, plain);
                 int subs = 0, sub = 0;
@@ -251,6 +256,33 @@ namespace Arena
                 place.m03 = f.At.x; place.m13 = f.At.y; place.m23 = f.At.z;
                 Graphics.DrawMeshNow(f.Kept.Card, place);
             }
+        }
+
+        const float PvArtLook = 4f;  // on top of a corner's look.w: it has a picture on it (View.shader)
+        bool pvArtOn;                // the shader's pictures are on
+        Texture2D pvArtSheet;
+
+        /// Where in the arena's sheet each corner's picture is (Views/Arena/ArenaKit.cs). Without any, the shader leaves pictures out altogether.
+        void PvSendArt(Mesh mesh, int n)
+        {
+            bool on = arAt.Count > 0;
+            if (on != pvArtOn)
+            {
+                pvArtOn = on;
+                if (on) pvMat.EnableKeyword("PV_ART"); else pvMat.DisableKeyword("PV_ART");
+            }
+            if (!on)
+                return;
+            if (pvArtSheet != arSheet)
+            {
+                pvArtSheet = arSheet;
+                pvMat.SetTexture(PvId.Art, arSheet);
+            }
+            if (arCorner.Length < n)
+                arCorner = new Vector2[n * 2];  // (only the marked corners' are looked at)
+            for (int i = 0; i < arAt.Count; i++)
+                arCorner[arAt[i]] = arUv[i];
+            mesh.SetUVs(1, arCorner, 0, n);
         }
 
         /// What the whole frame shares.

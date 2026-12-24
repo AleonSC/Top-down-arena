@@ -41,7 +41,9 @@ namespace Arena
                 {
                     case PropKind.Crate:
                     case PropKind.HeavyCrate:
-                        if (fxOn)
+                        if (ArCrated(p))
+                            DrawCrateCracks(p, at, a);  // (a boss's own arena: a crate from its kit, Views/Arena)
+                        else if (fxOn)
                             DrawCrateHolo(p, at, a, t);  // PropsLook.cs: look A "Hologram" of Docs/Mockups/digital-props.html
                         else
                             DrawCrate(p, at, a);
@@ -302,7 +304,13 @@ namespace Arena
                     Circle(new V2(cx + 6f, cy + 6f), 2f, new Rgba(0.85f, 0.88f, 0.92f, a), 6);
                 }
             }
-            // Cracks as it's worn down.
+            DrawCrateCracks(p, c, a);
+        }
+
+        /// Cracks in a crate's top as it's worn down.
+        void DrawCrateCracks(Prop p, V2 c, float a)
+        {
+            float h = Game.HalfW(p), s = h * 2f, x = c.X - h, y = c.Y - h;
             float hp = p.MaxHp > 0f ? p.Hp / p.MaxHp : 1f;
             var crack = new Rgba(0.12f, 0.07f, 0.03f, 0.9f * a);
             if (hp < 0.67f)

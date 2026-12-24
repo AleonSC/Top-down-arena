@@ -18,7 +18,7 @@ static partial class Shot {
     for (int i = 0; i < 8; i++) { Time.time += 1f / 60f; Time.unscaledTime += 1f / 60f; Time.frameCount++; frame(); }  // (some figures are then on it from earlier frames, as in the game)
     foreach (var gpu in new[] { true, false }) {
       ArenaApp.ViewGpu = gpu;
-      int draws = 0, view = 0, sets = 0, passes = 0, posed = 0, other = 0; Mesh whole = null;  // (whole: the frame's own mesh, drawn first)
+      int draws = 0, view = 0, sets = 0, passes = 0, posed = 0, other = 0; Mesh whole = null; bool sheeted = false;  // (whole: the frame's own mesh, drawn first)
       long corners = 0; Texture2D pose = null; int poseAt = -1;
       using (var w = new BinaryWriter(File.Create(name + (gpu ? ".gpu" : ".cpu")))) {
         var sent = new Dictionary<Mesh, KeyValuePair<int, int>>();  // its version and number in the file
@@ -30,8 +30,8 @@ static partial class Shot {
             sent[m] = had = new KeyValuePair<int, int>(m.Version, meshes++); corners += m.V;
             w.Write((byte)'M'); w.Write(m.V); w.Write(m.I);
             for (int i = 0; i < m.V; i++) {
-              var p = m.P[i]; var c = m.C[i]; var r = m.HasMore ? m.More[i] : default(Vector4); var q = m.HasWay ? m.N[i] : default(Vector3); var e = m.HasWay ? m.More2[i] : default(Vector4);
-              foreach (float f in new[] { p.x, p.y, p.z, c.r, c.g, c.b, c.a, r.x, r.y, r.z, r.w, q.x, q.y, q.z, e.x, e.y, e.z, e.w }) w.Write(f);
+              var p = m.P[i]; var c = m.C[i]; var r = m.HasMore ? m.More[i] : default(Vector4); var q = m.HasWay ? m.N[i] : default(Vector3); var e = m.HasWay ? m.More2[i] : default(Vector4); var u = m.HasArt ? m.Art[i] : default(Vector2);
+              foreach (float f in new[] { p.x, p.y, p.z, c.r, c.g, c.b, c.a, r.x, r.y, r.z, r.w, q.x, q.y, q.z, e.x, e.y, e.z, e.w, u.x, u.y }) w.Write(f);
             }
             for (int i = 0; i < m.I; i++) w.Write(m.Ix[i]);
           }
@@ -42,6 +42,8 @@ static partial class Shot {
             for (int i = 0; i < pose.w * pose.h; i++) { var v = pose.Data[i]; w.Write(v.x); w.Write(v.y); w.Write(v.z); w.Write(v.w); }
           }
           w.Write((byte)'D'); w.Write(had.Value); w.Write(from); w.Write(n); w.Write((byte)(GL.Additive ? 1 : 0)); w.Write((byte)own);
+          bool art = (own == 1 || own == 9) && Material.Now.Words.Contains("PV_ART"); Texture sheet; w.Write((byte)(art ? 1 : 0));  // (with the arena's own pictures, Views/Arena: their sheet beside it)
+          if (art && !sheeted && Material.Now.Textures.TryGetValue("_PvArt", out sheet) && sheet != null) { File.WriteAllBytes(name + ".sheet", ((Texture2D)sheet).File); sheeted = true; }
           if (own > 0) foreach (float f in new[] { at.m00, at.m01, at.m02, at.m03, at.m10, at.m11, at.m12, at.m13, at.m20, at.m21, at.m22, at.m23, at.m30, at.m31, at.m32, at.m33 }) w.Write(f);
           if (own > 0) foreach (var s in GpuNames) { Vector4 v; Material.Now.Vectors.TryGetValue(s, out v); w.Write(v.x); w.Write(v.y); w.Write(v.z); w.Write(v.w); }
         };

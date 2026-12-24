@@ -836,9 +836,12 @@ namespace Arena
                 DrawLungeGlint(e, pos, r, lungeWind);
             if (e.Venomed)
                 DrawVenomOver(e, pos, r, t);  // Poison Dart: the rim, bubbles and the stuck dart (PoisonDartLook.cs)
+            LevelRound(pos);
             DrawJobMarker(e, pos, r);  // JobMarkerLook.cs
+            LevelEnd();
             DrawVarietyOnEnemy(e, pos, r, t);  // bubbles, trait markers (VarietyLook.cs)
             PvOverhead(pos, r);  // (a camera view: what's next stands over its head, Views/Models/Relief.cs)
+            LevelRound(pos);  // (and level, however the camera is turned: CameraRotate.cs)
             // Bosses get a bar at the top of the screen instead.
             bool bar = e.Hp < e.MaxHp && !e.Def.IsBoss && !spawning && !Game.IsTrap(e.Type) && EnemyHpBarsOn;  // (Settings > Gameplay > Health bars)
             if (bar)
@@ -854,6 +857,7 @@ namespace Arena
                 DrawBleedDrops(e, pos, r, t);  // HemomancerLook.cs
             if (e.BlastStacks > 0 && !spawning)
                 DrawBlastStacks(e, pos, r, t);  // BloodBlastLook.cs
+            LevelEnd();
             if (e.NeedlesIn > 0)
                 DrawNeedlesInEnemy(e, pos, r);  // Bloodletting needles (AcupunctureLook.cs)
             for (int k = 0; k < e.StarsStuck && k < 8; k++)  // Shuriken stars stuck in it, waiting to be recalled
@@ -864,6 +868,7 @@ namespace Arena
                     DrawPreyMark(pos, r, t);  // the Wolf Whistle's pack is hunting it
                     break;
                 }
+            LevelRound(pos);
             if (e.Dazed && !spawning)
                 DrawDazeStars(pos + new V2(0f, -r - 7f), r, t);
             if (e.Open && !spawning)
@@ -872,6 +877,7 @@ namespace Arena
                 DrawCatMarks(e, pos, r, t);  // a Sleepy Cat's paw, or its sleep (SleepyCatLook.cs)
             int rows = spawning ? 0 : DrawEffectBar(e, pos, r, bar);  // EffectBar.cs
             DrawStatusIcons(e, pos + new V2(0f, -r - (bar ? 25f : 17f) - rows * 5f), t);
+            LevelEnd();
         }
 
         /// Dazed by a close-in hit (Core/Daze.cs): three little yellow stars wheel round over its head.

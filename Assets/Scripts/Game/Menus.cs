@@ -165,7 +165,7 @@ namespace Arena
             { "Stats & upgrades", "hold · just for you, doesn't pause" },
             { "Aim line, HUD", "aim line on / off · HUD: corner, on you, off" },
             { "Map, mute", "map: mini, full, off · mute: bind it" },
-            { "Rotate camera", "a quarter turn · the mouse wheel zooms" },
+            { "Rotate camera", "hold in 3D, a quarter turn top-down · the wheel zooms" },
             { "Wiki", "tap: look up · hold: click anything" },
             { "Pause menu", "settings, how to play, wiki, quit" },
             { "After a run (host)", "R again · L lobby · C keep going" },

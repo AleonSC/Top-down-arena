@@ -140,6 +140,8 @@ namespace Arena
             var wd = game.CurrentWorld;
             V2 lo = wd.Min, hi = wd.Max;
             WallView();  // only the rooms near the view, when the camera follows you round a grown map (LayoutLook.cs)
+            if (arNow != null && game.ArenaKind == ArenaLayout.Expanding)
+                ArRoomsFloor(wd, grid);  // (a boss's own arena: its slabs first, under every room's marks, Views/Arena)
             for (int i = 0; i < wd.Areas.Length; i++)
             {
                 var a = wd.Areas[i];

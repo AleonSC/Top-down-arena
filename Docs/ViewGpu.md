@@ -48,6 +48,11 @@ It is posed on the card without a line of its own if it's drawn between `MsBegin
 A new kind of shape for the kit needs a line in both ways: beside `if (gmOn)` in `Sculpt.cs`, and in `GpuModels.cs`. A change to the light goes in `MsShade` and in `Figures.shader`'s `Shade`.
 Not models, so drawn by step 1 with the arena: the Mystery Door's plain blocks, weapons and shots drawn as reliefs (`Relief.cs`, `Turned.cs`).
 
+## Pictures
+
+The arena's own looks (Docs/Views.md "Arena looks") are the only textured part: one sheet a frame (`_PvArt`), laid on corners marked by 4 more in `look.w`
+(`PvArtLook`; under that its level in the depth buffer), their place on it as a second stream. The shader has a version with it (`PV_ART`) that's only switched on when a frame has such corners.
+
 ## When it isn't used
 
 Models as triangles (step 1): F1, World, "Models posed on the graphics card" off (PlayerPrefs `view_pose`), after an error while posing, or with no depth buffer.
@@ -57,7 +62,7 @@ new one, or with F1, World, "3D view on the graphics card" off (PlayerPrefs `vie
 
 ## Checking it without Unity
 
-`GPU=1 VIEW=3d Tools/Preview/shot.sh <name> hud ...` writes the frame down as it goes to the card, and the processor's version of it; `python3 Tools/Preview/gpu.py <name>`
+`GPU=1 VIEW=3d Tools/Preview/shot.sh <name> hud ...` writes the frame down as it goes to the card (and the arena's sheet, `<name>.sheet`), and the processor's version of it; `python3 Tools/Preview/gpu.py <name>`
 draws both with OpenGL, the first with the real `View.shader` and `Figures.shader`, and says how many pixels are apart. The recorder's line names any model that still goes
 as triangles. `GPU=2`: step 1 (0-8 of 921,600 pixels off by more than 8 of 255). `GPULIGHT=pixel`: light at each pixel. `GPUFINE=0`: the processor's version as coarse as in the game.
 Step 2 differs along edges by a pixel (no triangle order), and where it's more right than the old way.

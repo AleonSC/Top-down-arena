@@ -15,12 +15,12 @@ boot-read         whotr     PROFTR=2.3,0
 boot-land         whotr     PROFTR=3.4,0
 boot-power        whotr     PROFTR=4.2,0
 eject-pop         whotr     PROFEJ=0.9,0
-menu-join         menu      JOINOPEN=1
-menu-settings     menu      MENUSET=-1
-menu-set-audio    menu      MENUSET=0
-menu-set-fx       menu      MENUSET=1
-menu-set-gameplay menu      MENUSET=2
-menu-set-keys     menu      MENUSET=3
+menu-join         menu      DESK=0 JOINOPEN=1
+menu-settings     menu      DESK=0 MENUSET=-1
+menu-set-audio    menu      DESK=0 MENUSET=0
+menu-set-fx       menu      DESK=0 MENUSET=1
+menu-set-gameplay menu      DESK=0 MENUSET=2
+menu-set-keys     menu      DESK=0 MENUSET=3
 profile           profile
 cosmetics         cosmetics
 cosmetics-skin    cosmetics SECTION=7

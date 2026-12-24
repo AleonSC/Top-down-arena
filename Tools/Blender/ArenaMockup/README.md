@@ -1,6 +1,7 @@
 # The 3D view's arena in Blender (mockup)
 
-Status: **mockup only (Dec 24)**, waiting for the owner's pick; the game doesn't use any of it. The 3D view (F8) as modelled walls, floor, crates
+Status: **`cellblock` picked for the Warden and in the game (Dec 24)**, built as a kit laid by rule (`../ArenaKit/`); the other three are ideas for the
+other bosses, mockup only. The 3D view (F8) as modelled walls, floor, crates
 and light instead of flat boxes. Map, sizes, camera, figures and shots are the game's own, exported from a running fight, so sight lines and
 cover are today's.
 
@@ -17,21 +18,22 @@ cover are today's.
 | File | What's in it |
 |---|---|
 | `scene.py` | builds the preview tool in a patched copy of the source and writes one frame down: walls, props, turrets, shots, camera, whole figures |
-| `MockDump.cs.txt`, `ShotArenaMock.cs.txt` | what it adds to that copy: the writer, and the fight (three players against the Warden's faction) |
+| `MockDump.cs.txt` | what it adds to that copy: the writer (the fight, three players against the Warden's faction, is the preview tool's own: `MOCKFIGHT=1`, `Tools/Preview/ShotArenaMock.cs`) |
 | `solids.py` | wall outlines from the game's boxes, places along a wall face, bevelled solids |
-| `stage.py` | what the looks share: materials, figures, shots, lights, camera, the deck outside |
+| `materials.py` | paint, concrete, stencils, wood and lettering, shared with the game's kit (`../ArenaKit/`) |
+| `stage.py` | what the looks share: figures, shots, lights, camera, the deck outside |
 | `looks.py` | the four looks |
-| `arena.py` | builds one look and renders it; `../DeskMockup/post.py` finishes it |
+| `arena.py` | builds one look and renders it; `../Desk/post.py` finishes it |
 
 ```bash
 V=Tools/Blender/.venv/bin/python; A=Tools/Blender/ArenaMockup      # made by Tools/Blender/build.sh; also: $V -m pip install pillow OpenEXR
 export MOCKFIGHT=1 NINJA=0 HUDMODE=2 MAPVIEW=2,2,1
 ZOOM=1.5 CAMAT=800,440 $V $A/scene.py <work> play; ZOOM=1 $V $A/scene.py <work> wide     # PICTURE=1: the game's own picture instead
 LOOK=steel SHOT=play W=960 SPP=12 $V $A/arena.py <work> out.exr            # 15-20 s
-HAZE=.05 BLOOM=.7 $V Tools/Blender/DeskMockup/post.py out.exr out.png
+HAZE=.05 BLOOM=.7 $V Tools/Blender/Desk/post.py out.exr out.png
 ```
 
-## If it's built
+## Building another one
 
-Wall pieces per 36-unit cell (straight, corner, end, door, vent) and floor plates as meshes, light baked per map. Blender only, to be faked or
-dropped in the built-in pipeline: the floor's mirror, shots lighting the floor, see-through glass over glass (`glass` costs the most), bloom, haze.
+As `cellblock` was: `../ArenaKit/README.md`. Blender only, to be faked or dropped: the floor's mirror, shots lighting the floor, see-through glass over
+glass (`glass` costs the most), bloom, haze.

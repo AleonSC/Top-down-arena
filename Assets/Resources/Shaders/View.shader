@@ -9,21 +9,46 @@ Shader "Hidden/ArenaView"
     CGINCLUDE
     #include "View.cginc"
 
+    #ifdef PV_ART
+    sampler2D _PvArt;  // the arena's own pictures (Views/Arena/ArenaKit.cs)
+    #endif
+
     struct Corner
     {
         float4 place : POSITION;   // unity_ObjectToWorld takes it to the camera's space: right, up, distance
         float4 color : COLOR;
-        float4 look : TEXCOORD0;   // (Dot's; w: its level in the depth buffer, and 2 more if it's light)
+        float4 look : TEXCOORD0;   // (Dot's; w: its level in the depth buffer, 2 more if it's light, 4 more if there's a picture on it)
+        #ifdef PV_ART
+        float2 art : TEXCOORD1;    // where in the sheet; left of 0: paint, how much of it there is
+        #endif
     };
 
     Dot Vert(Corner v)
     {
-        float light = step(1.5, v.look.w), level = v.look.w - 2 * light;
+        float w = v.look.w;
+        #ifdef PV_ART
+        float on = step(3.5, w);
+        w -= 4 * on;
+        #endif
+        float light = step(1.5, w), level = w - 2 * light;
         Dot o = PvDot(mul(unity_ObjectToWorld, float4(v.place.xyz, 1)).xyz, v.color, float4(v.look.xyz, light));
         o.pos.z = PvDeep(level) * o.pos.w;
+        #ifdef PV_ART
+        o.art = float3(v.art * on, on);
+        #endif
         return o;
     }
-    float4 Frag(Dot i) : SV_Target { return PvPixel(i.color, i.look, i.at); }
+
+    float4 Frag(Dot i) : SV_Target
+    {
+        #ifdef PV_ART
+        float4 art = tex2D(_PvArt, abs(i.art.xy));
+        float paint = step(i.art.x, 0);
+        i.color.rgb *= lerp(1, art.rgb * 2, i.art.z * (1 - paint));  // (twice: its corners' light can be over what it was made in)
+        i.color.a *= lerp(1, art.g, i.art.z * paint);
+        #endif
+        return PvPixel(i.color, i.look, i.at);
+    }
     ENDCG
     SubShader
     {
@@ -36,6 +61,7 @@ Shader "Hidden/ArenaView"
             #pragma target 3.0
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_local _ PV_ART
             ENDCG
         }
     }

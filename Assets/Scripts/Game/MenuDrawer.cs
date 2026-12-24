@@ -582,6 +582,9 @@ namespace Arena
                         portText = port;
                         SaveMenuFields();
                     }
+                    bool drag2 = SwitchRow(new Rect(hx, y, halfW, 54f), CamDragOn, "Middle click to rotate", "3D view: hold it and drag to turn the camera");  // (CameraRotate.cs)
+                    if (drag2 != CamDragOn)
+                        SetCamDrag(drag2);
                     DashLine(x, y + 54f, w);
                     break;
                 }

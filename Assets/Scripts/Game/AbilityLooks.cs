@@ -189,9 +189,11 @@ namespace Arena
                         float f = MathX.Fmod(t * (5f + 3f * heat) + k * 0.33f + m.Id * 0.1f, 1f);
                         Line(m.Disp + d * (rad + 6f * f), m.Disp + d * (rad + 4f + (6f + 8f * heat) * f), 1.5f, new Rgba(c.R, c.G, c.B, 1f - f));
                     }
+                    LevelRound(m.Disp);
                     if (st > 0)
                         for (int k = 0; k < Game.ScentMax; k++)
                             FillRect(m.Disp.X - 12f + k * 5.5f, m.Disp.Y - rad - 7f, 4f, 3f, k < st ? new Rgba(c.R, c.G, c.B, 1f) : new Rgba(1f, 1f, 1f, 0.2f));
+                    LevelEnd();
                 }
             }
         }

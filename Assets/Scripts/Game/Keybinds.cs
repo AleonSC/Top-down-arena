@@ -41,8 +41,8 @@ namespace Arena
             "Cycles the minimap, the full map and no map",
             "Hold to open the gadget wheel: let go on a gadget to swap it into your hand, in the middle to cancel",
             "Tap: look anything up. Hold and click something on screen (an enemy, a card, a name) to open its page",
-            "Turn the view a quarter turn anticlockwise, to see above or below you",
-            "Turn the view a quarter turn clockwise, to see above or below you",
+            "Turn the view anticlockwise: hold it in the 3D view (any angle), a quarter turn a press in Top-down",
+            "Turn the view clockwise: hold it in the 3D view (any angle), a quarter turn a press in Top-down",
             "With a Soldier Calling's second weapon (Slug Breacher, Nano Sprayer, Rocket Pod): switch to it, or back",
         };
         /// The groups on the Keybinds page: heading and the actions in each, in page order (every action in exactly one, except PushWall

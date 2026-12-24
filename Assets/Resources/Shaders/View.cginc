@@ -20,6 +20,9 @@ struct Dot
     float4 color : TEXCOORD0;
     float4 look : TEXCOORD1;  // how much is gone: of all of it, toward the bottom of the screen; how far the hole opens; 1: light
     float3 at : TEXCOORD2;    // on the screen in pixels, times the distance; the distance
+    #ifdef PV_ART
+    float3 art : TEXCOORD3;   // where in the arena's sheet; 1: there is a picture (View.shader)
+    #endif
 };
 
 /// How deep the depth buffer is at `level`: 0 its far end, 1 its near one.
@@ -40,6 +43,9 @@ Dot PvDot(float3 c, float4 color, float4 look)
     o.pos = mul(UNITY_MATRIX_VP, float4(o.at.xy + _PvShake.xy * c.z, 0, c.z));  // (the pixel matrix; the card divides by the distance)
     o.color = color;
     o.look = look + _PvRun;
+    #ifdef PV_ART
+    o.art = 0;
+    #endif
     return o;
 }
 
