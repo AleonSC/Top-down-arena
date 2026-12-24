@@ -230,8 +230,13 @@ namespace Arena
         /// The figure in the pose made, its triangles into this model's solids and its outline into its edge.
         void FigureDraw(FigureMesh m)
         {
-            var l = m.Levels[msSeg >= 1.5f ? 0 : msSeg >= 0.7f ? 1 : msSeg >= 0.5f ? 2 : 3];  // (by its height on the screen: MsBegin)
+            var l = m.Levels[gmOn || msFine ? (msSeg >= 0.7f ? 0 : 1) : msSeg >= 1.5f ? 0 : msSeg >= 0.7f ? 1 : msSeg >= 0.5f ? 2 : 3];  // (by its height on the screen: MsBegin)
             FigureBones(m);
+            if (gmOn)
+            {
+                GmFigure(m, l);  // (GpuModels.cs)
+                return;
+            }
             int nc = l.Corners.Length, nt = l.Mat.Length;
             if (fgP.Length < nc) { fgP = new Vector3[nc]; fgN = new Vector3[nc]; }
             if (fgShown.Length < nt) fgShown = new bool[nt];

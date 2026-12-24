@@ -51,6 +51,7 @@ namespace Arena
         bool pvXray;
         const float PvSeeThrough = 0.22f, PvXrayPad = 10f;
         const float PvHoleIn = 1.7f, PvHoleSoft = 3.5f, PvHoleDepth = 40f;  // the hole round you: clear to this many body widths, soft over this many more; opening over this much depth in front of you
+        const float PvGhostOnce = 0.76f;  // (PvGhostA where only the nearest of its faces shows, as the graphics card draws it: as strong as several over one another)
         const float PvGhostTint = 0.22f, PvGhostA = 0.62f;  // a hidden enemy's drawing over the wall: this much toward red (little: its own colours tell you what it is), at this much of its alpha (PvDrawGhost)
         const float PvSplitMinPx = 12f;  // a wall triangle round the hole smaller than this on the screen isn't cut finer (PvNearHole)
         const float PvOutlineMinW = 8f;  // a hidden body's outline: at least this many pixels across (a far zoom)
@@ -103,6 +104,8 @@ namespace Arena
             if (pvRuns.Count > 0)
                 PvForget();  // (an error cut the last frame short)
             pvGpu = !eye && PvGpuReady();
+            gmPose = pvGpu && GmReady();  // (GpuModels.cs)
+            gmFrameN = 0;
             pvPropNow = false;
             pvProject = true;
             pvEye = eye;
