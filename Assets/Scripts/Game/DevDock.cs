@@ -299,6 +299,9 @@ namespace Arena
             bool bb = DkSwitch(col.Next(24f), BossBlender, "Blender bosses (3D view)");  // BossBlender.cs
             if (bb != BossBlender)
                 BossBlender = bb;
+            bool cd = DkSwitch(col.Next(24f), DeskCream, "Cream 3D desk (Blender)");  // DeskCream.cs
+            if (cd != DeskCream)
+                DeskCream = cd;
 
             // LABS: the editors.
             DockHead(col.Next(18f), "LABS");

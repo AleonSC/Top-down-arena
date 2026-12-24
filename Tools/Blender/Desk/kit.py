@@ -3,6 +3,7 @@ and the solids the parts are built from (rounded boxes, plates with holes, lofts
 import bpy, bmesh, math, os
 from mathutils import Matrix, Vector
 
+LEDS = []   # the LED light's colours (desk.py's own tuples): what's lit by them follows the picker in the game, so bake.py renders it apart
 HERE = os.path.dirname(os.path.abspath(__file__))
 FONTS = os.path.join(HERE, '..', '..', '..', 'Assets', 'Resources', 'Fonts')
 
@@ -130,6 +131,7 @@ class Mat:
 def glow(name, color, strength, srgb=True, camera=None, sample=True):
     """A light's face. camera: how bright the camera sees it (its light on things stays `strength`)."""
     m = bpy.data.materials.new(name)
+    m['led'] = any(color is c for c in LEDS)
     m.use_nodes = True
     t = m.node_tree
     t.nodes.clear()
@@ -356,6 +358,7 @@ def copy(o, name, M):
 
 def light(name, kind, pos, at, color, power, size=1., size_y=None, angle=60., blend=.5, camera=False, glossy=True):
     d = bpy.data.lights.new(name, kind)
+    d['led'] = any(color is c for c in LEDS)
     d.color = color
     d.energy = power
     if kind == 'AREA':
