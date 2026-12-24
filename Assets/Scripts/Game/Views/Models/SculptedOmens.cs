@@ -548,7 +548,7 @@ namespace Arena
 
         void MsSingularity(Enemy e, Rgba col, float t)
         {
-            if (BmStand("Singularity", 27f, true))  // (BossBlender.cs)
+            if (BmSingularity(e, t))  // (OmenBlender.cs)
                 return;
             int heat = SingHeat(e);
             Vector3 c = V3(0f, 0f, 27f + Mathf.Sin(t * 1.3f) * 1.4f);
@@ -585,7 +585,7 @@ namespace Arena
         /// Totality but for a burning ring and the diamond on its far edge.
         void MsEclipse(Enemy e, Rgba col, float t)
         {
-            if (BmStand("Eclipse", 30f, true))  // (BossBlender.cs)
+            if (BmEclipse(e, t))  // (OmenBlender.cs)
                 return;
             var s = e.Eclipse;
             int stage = EclipseStageOf(e);
@@ -631,20 +631,26 @@ namespace Arena
                 Vector3 n = ((right * Mathf.Cos(a) + up * Mathf.Sin(a)) * rr + to * Mathf.Sqrt(Mathf.Max(0f, mr * mr - rr * rr))) / mr, x = Vector3.Cross(n, up).normalized;
                 MsBlob(moon + n * (mr - 0.3f), n, x, Vector3.Cross(n, x), 0.6f, mr * 0.13f, mr * 0.13f, new Rgba(0.05f, 0.05f, 0.08f));
             }
-            if (cover > 0.5f)                                                                             // the ring of fire and its diamond
-            {
-                Rgba fire = (stage >= 5 ? TotalityRed : SunWhite).Mix(Rgba.White, 0.25f);
-                for (int q = 0; q < 2; q++)
-                    MsBand(c + to * (R * 0.4f), right, up, R * 0.98f, R * 1.07f, fire.WithAlpha(0.5f + 0.5f * cover), q * MathX.Pi, MathX.Pi);
-                m3Bias = 10f;
-                Vector3 bead = c + to * (R * 0.5f) - (right * EclipseCoverDir.X - up * EclipseCoverDir.Y) * (R * 1.02f);
-                float bl = (stage >= 5 ? 13f : 9f) * (1f + 0.25f * Mathf.Sin(t * 7f)) + swell * 14f;
-                MsGlow(bead.x, bead.y, bead.z, 3f, 3f, 3f, Rgba.White);
-                MsGlow(bead.x, bead.y, bead.z, 8f, 8f, 8f, SunWhite.WithAlpha(0.3f));
-                for (int k = 0; k < 4; k++)
-                    MsSpike(bead, bead + (k < 2 ? right : up) * ((k & 1) == 0 ? bl : -bl), 1.1f, SunWhite, 5);
-            }
+            MsDiamond(c, R, stage, cover, swell, t);
             m3Bias = 0f;
+        }
+
+        /// The ring of fire round the moon once it's over halfway across, and the diamond on its far edge.
+        void MsDiamond(Vector3 c, float R, int stage, float cover, float swell, float t)
+        {
+            if (cover <= 0.5f)
+                return;
+            MsScreen(c, out Vector3 right, out Vector3 up, out Vector3 to);
+            Rgba fire = (stage >= 5 ? TotalityRed : SunWhite).Mix(Rgba.White, 0.25f);
+            for (int q = 0; q < 2; q++)
+                MsBand(c + to * (R * 0.4f), right, up, R * 0.98f, R * 1.07f, fire.WithAlpha(0.5f + 0.5f * cover), q * MathX.Pi, MathX.Pi);
+            m3Bias = 10f;
+            Vector3 bead = c + to * (R * 0.5f) - (right * EclipseCoverDir.X - up * EclipseCoverDir.Y) * (R * 1.02f);
+            float bl = (stage >= 5 ? 13f : 9f) * (1f + 0.25f * Mathf.Sin(t * 7f)) + swell * 14f;
+            MsGlow(bead.x, bead.y, bead.z, 3f, 3f, 3f, Rgba.White);
+            MsGlow(bead.x, bead.y, bead.z, 8f, 8f, 8f, SunWhite.WithAlpha(0.3f));
+            for (int k = 0; k < 4; k++)
+                MsSpike(bead, bead + (k < 2 ? right : up) * ((k & 1) == 0 ? bl : -bl), 1.1f, SunWhite, 5);
         }
 
         // ---- the Gatekeeper ----
