@@ -27,6 +27,9 @@ the Hive Drones and Bomber Escort that fly for you; the Queen herself is with th
 **The Singularity's faction, the Infall, is modelled and posed (Dec 24, the owner's ask)**: all eight enemies, the Graviton's Small Well and the
 Collapsar's Implosion, on by default; F1, World, "Blender Infall (3D view)" switches back to the figures built in code.
 
+**The Devourer's faction, the Larder, is modelled and posed (Dec 24, the owner's ask)**: all eight enemies and the Morsel the Carcass Bearer drops, on by
+default; F1, World, "Blender Larder (3D view)" switches back to the figures built in code.
+
 The Thug came the same day from another session by another road (Docs/Models3D.md, "Made in Blender"): a .blend with a skeleton and clips.
 The Warden is a script whose parts his pose code places, so his hands keep the exact reach of his attacks. One road for both is an open question.
 
@@ -88,6 +91,22 @@ real hands and faces, and soft shadows baked into the folds, which code solids c
 | Lens | a steel-blue pilgrim with a loupe, a clawed ring of glass carried by a bar | a glint slides over the glass; its body shows through |
 | White Dwarf | a cut diamond with six long points in a fine ring | swells white before its pulse, its points growing |
 
+9. `larder.py` builds the Devourer's faction (`build.sh larder [Gnawling ...]`: a minute for all): the brood in the boss's own raw pink, gums and teeth, eyeless;
+   the butchers in coarse brown, each with a bone mask, a stained apron and a pointed hood; `LarderBlender.cs` poses it. A head's jaws are one skin whose corners
+   carry how far they open, so a mouth stretches at its corners.
+
+| Enemy | Made as | What it shows |
+|---|---|---|
+| Gnawling | a head on four clawed legs, warts, a long tongue, a stub of a tail | snaps as it runs; fed, it's bigger and redder |
+| Gulper | a barrel of a head, tusks, rings of teeth down its throat, a slung belly | shut, its cheeks fill; breathing in, the jaws gape and the throat burns; full, the belly swells |
+| Bile Spitter | a small head on a low body, a clear sac of bile held in its tendrils, a skull afloat in it | the sac swells before it throws, bubbles rising |
+| Gutworm | a ringed body with spurs and a sting, earth on its rings | it bends along its path, reared up from the ground |
+| Butcher | a stained apron, a string of sausages and two knives at its belt, a nicked cleaver | the cleaver goes back and up, then sweeps its half-circle, the body turning with it |
+| Carcass Bearer | a broad porter behind a side of meat: ribs, a sawn spine, twine, a shank bone | a gash for each crack; the slab flashes and is thrust out, then hangs low; broken, bare hands |
+| Hook Thrower | a chain across its chest, spare hooks at its belt | whirls its hook on six links; thrown, its hand is empty; it glows while it's open |
+| Maw Priest | a dark red robe with a maw stood open in it, a ruff of great teeth, hands of bone | the maw chews; charging, it gapes and burns, the hands lifted |
+| Morsel | a roast on its bone, scored and tied | bobs |
+
 ## Rules for a model
 
 - Frame as in `Sculpt.cs`: x ahead, z up, about 50 tall. Groups are what the game moves by itself (body, head, arm, fist, baton...).
@@ -100,6 +119,8 @@ real hands and faces, and soft shadows baked into the folds, which code solids c
 - `alpha` makes a material see-through (glows, the Queen's belly, the Singularity's disc): such faces shade and hide nothing.
 - The Singularity and the Eclipse are modelled as you see them (x toward you, z up the screen) and always face the camera.
 - A crowd is drawn at the smallest fineness: about 700 triangles a bee, only its outside edged (`far()` in `hive.py`).
+- `tone(fn)` shades a part a corner at a time (stains, a gum's flush, a mask's dark sockets) and `rig(w)` gives a corner its weight where the part is made; both ride along
+  through `add`, copies and mirrors. `stain=True`: a material that lies flat on something and throws no shade on it.
 - `save` prints `INSIDE OUT` for a closed shape whose faces look inward.
 
 ## Cost
@@ -154,6 +175,13 @@ Twenty-four of the Infall walking (ten Debris, three Void Acolytes, one White Dw
 | 1.3 | 11.5 ms | 13.1 ms |
 | 3 | 15.3 ms | 17.1 ms |
 
+Twenty-four of the Larder walking (eight Gnawlings, four Butchers, two of each other), the whole scene (4.7 ms without them):
+
+| Zoom | Built in code | Blender |
+|---|---|---|
+| 1.3 | 13.0 ms | 15.4 ms |
+| 3 | 14.8 ms | 25.0 ms |
+
 ## Previews
 
 `VIEW=3d NINJA=0 MODELCLEAN=1 MODELSHEET=enemies:Warden MODELTURN=0.5 ZOOM=4 CAMAT=600,300 Tools/Preview/shot.sh x hud 1 -50 1`; add
@@ -162,3 +190,5 @@ Twenty-four of the Infall walking (ten Debris, three Void Acolytes, one White Dw
 the room; `~guard`: shielding her), `minions:HiveDrone,HiveDrone~dazed,HiveBomber`, and her eggs in the air with `FLANKERS=1 QUEENHOLD=lay,0.35`.
 The cult: `enemies:Wisp,Acolyte~p1~s0.4,ScytheWraith~p2,Mourner~p1,Lamplighter~wind0.9,Gravedigger~h0.2`, `CULTOLD=1` for the ones built in code.
 The Infall: `MODELSHEET=enemies:VoidAcolyte~wind,Pulsar~p2,Collapsar~h0.4,WhiteDwarf~p1`, `INFALLOLD=1` for the ones built in code.
+The Larder: `enemies:Gnawling~l1,Gulper~l2,Butcher~l1~t0.1,CarcassBearer~p10,HookThrower~p1,MawPriest~wind0.9,BileSpitter~lob0.8` (`~l1`: winding up, or a fed Gnawling; `~l2`: acting; a Carcass
+Bearer's `~p<state * 8 + cracks>`), `LARDEROLD=1` for the ones built in code.
