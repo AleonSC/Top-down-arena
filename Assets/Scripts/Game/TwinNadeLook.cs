@@ -77,7 +77,14 @@ namespace Arena
             int tube = (b.Pos - owner.Pos).Dot(left) >= 0f ? 0 : 1;  // TwinTubeMuzzle: tube 0 sits to your left
             s.Launch[tube] = juiceClock;
             V2 mouth = s.Mouth[tube], back = s.Back[tube];
-            if (mouth.IsZero || mouth.DistanceTo(owner.Disp) > 80f)  // never drawn (off screen): use the real start
+            GunShotSeen gun;
+            bool in3D = GunShotOf(b, out gun);
+            if (in3D)  // (the 3D view: out of the drawn rifle, Views/Models/GunMuzzle.cs)
+            {
+                mouth = gun.Tip;
+                back = gun.Tip - dir * 24f;
+            }
+            else if (mouth.IsZero || mouth.DistanceTo(owner.Disp) > 80f)  // never drawn (off screen): use the real start
             {
                 mouth = b.Pos;
                 back = b.Pos - dir * 12f;
@@ -100,7 +107,7 @@ namespace Arena
             NadeSeen n;
             if (!nadeSeen.TryGetValue(b.Id, out n))
                 nadeSeen[b.Id] = n = new NadeSeen();
-            n.Off = mouth - b.Pos;
+            n.Off = in3D ? V2.Zero : mouth - b.Pos;  // (in 3D ShotShown has it)
             n.T = juiceClock;
             n.Puff = 0f;
             if (owner.Id == game.MyId)
@@ -142,7 +149,9 @@ namespace Arena
                 if (n.Puff <= 0f)
                 {
                     n.Puff = 0.018f;
-                    AddPart(new Part { Kind = PDust, Pos = NadeDrawPos(b), Vel = new V2(Rnd(-8f, 8f), Rnd(-8f, 8f)), Life = 0.6f, Max = 0.6f, Size = Rnd(2.6f, 3.6f), Col = SmokeCol });
+                    partZ = GunShotZ(b);
+                    AddPart(new Part { Kind = PDust, Pos = NadeDrawPos(b) + (ShotShown(b) - b.Pos), Vel = new V2(Rnd(-8f, 8f), Rnd(-8f, 8f)), Life = 0.6f, Max = 0.6f, Size = Rnd(2.6f, 3.6f), Col = SmokeCol });
+                    partZ = 0f;
                 }
             }
             foreach (int id in nadeGone)
@@ -165,9 +174,11 @@ namespace Arena
                 if (!s.Snapped[tube] && juiceClock - s.Load[tube] >= NadeSnap)
                 {
                     s.Snapped[tube] = true;
-                    V2 at = s.Mouth[tube].IsZero ? p.Disp : s.Mouth[tube];
+                    V2 at = GunMuzzleNow(p, tube, s.Mouth[tube].IsZero ? p.Disp : s.Mouth[tube]);
+                    partZ = GunHeight(p, tube);
                     AddPart(new Part { Kind = PRing, Pos = at, Life = 0.35f, Max = 0.35f, Size = 15f, Col = TubeLit });
                     Sparks(at, NadeFlameCore, 4, 120f, 0.08f, 1.2f);
+                    partZ = 0f;
                 }
         }
 

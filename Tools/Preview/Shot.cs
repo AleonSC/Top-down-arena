@@ -332,6 +332,7 @@ static partial class Shot {
     me.Slots[1].Charges = 0; me.Slots[1].Timer = 4.2f;
     PlayerScenes();
     app = new ArenaApp();
+    if ((Environment.GetEnvironmentVariable("VIEW") ?? "").StartsWith("3d")) typeof(ArenaApp).GetField("viewNow", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(app, ViewMode.ThreeD);  // (the scenes' own warm-up frames too: a gun's shots leave its 3D barrel, GunMuzzle.cs)
     f2 = BindingFlags.NonPublic | BindingFlags.Instance;
     if (laneSincePending.Count > 0) {  // GUARD=3: the lungers' wind-up clocks (ShotScenes.cs)
       var lane = (System.Collections.Generic.Dictionary<int, float>)typeof(ArenaApp).GetField("laneSince", f2).GetValue(app);

@@ -30,25 +30,86 @@ namespace Arena
             VTri(a - side * half, edge, b, mid, a, mid);
         }
 
+        struct RailFrom { public V2 At; public float Z; public bool First; }
+        readonly Dictionary<Effect, RailFrom> railFrom = new Dictionary<Effect, RailFrom>();  // each stretch's start and height in the 3D view
+        readonly List<Effect> railGone = new List<Effect>();
+        const float RailPiece = 90f;  // the 3D view: the beam is drawn in pieces this long, so bodies stand in front of it and behind it
+
+        /// The 3D view: where a stretch of the beam starts and how high it runs, worked out as it is first drawn: the first one
+        /// at the rails' end (GunMuzzle.cs), the ones after its bounces as high as the one before.
+        RailFrom RailFromOf(Effect fx)
+        {
+            RailFrom r;
+            if (railFrom.TryGetValue(fx, out r))
+                return r;
+            r = new RailFrom { At = fx.Pos, Z = PvShotLift };
+            foreach (var p in game.Players.Values)
+            {
+                V2 tip;
+                float z;
+                if (p.Weapon.Id != WeaponId.Railgun || fx.Pos.DistanceTo(p.Pos) > p.Def.BodyR + 50f || !GunTipOf(p, 1, out tip, out z))
+                    continue;
+                r.Z = z;
+                r.First = true;
+                if ((fx.Pos2 - tip).Dot(fx.Pos2 - fx.Pos) > 0f)  // (a wall right in front: the beam ends before the barrel does)
+                    r.At = tip;
+                break;
+            }
+            if (!r.First)
+                foreach (var kv in railFrom)
+                    if (kv.Key.Pos2.DistanceTo(fx.Pos) < 4f && Mathf.Abs(kv.Key.T - fx.T) < 0.05f)
+                        r.Z = kv.Value.Z;
+            railGone.Clear();
+            foreach (var was in railFrom.Keys)
+                if (was.T >= was.Dur)
+                    railGone.Add(was);
+            foreach (var was in railGone)
+                railFrom.Remove(was);
+            railFrom[fx] = r;
+            return r;
+        }
+
         /// FxKind.RailBeam: one stretch of the beam, its flash and then its charged path.
         void DrawRailBeamFx(Effect fx)
         {
-            V2 a = fx.Pos, b = fx.Pos2, d = b - a;
+            if (!Pv3D)
+            {
+                DrawRailStretch(fx, fx.Pos, 0f, 1f);
+                return;
+            }
+            var from = RailFromOf(fx);
+            V2 run = fx.Pos2 - from.At;
+            int n = Mathf.Clamp(Mathf.CeilToInt(run.Length / RailPiece), 1, 24);
+            for (int i = 0; i < n; i++)
+            {
+                PvRaise(from.At + run * ((i + 0.5f) / n), from.Z, 4000f);
+                DrawRailStretch(fx, from.At, (float)i / n, (i + 1f) / n);
+            }
+            PvFloor();
+        }
+
+        /// The stretch from `a` to the effect's end, or only the piece of it from u0 to u1 (0 to 1 along it).
+        void DrawRailStretch(Effect fx, V2 a, float u0, float u1)
+        {
+            V2 b = fx.Pos2, d = b - a;
             float len = d.Length;
             if (len < 1f)
                 return;
-            V2 dir = d / len, side = dir.Orthogonal();
+            bool whole = u0 <= 0f && u1 >= 1f;
+            V2 dir = d / len, side = dir.Orthogonal(), pa = whole ? a : a + d * u0, pb = whole ? b : a + d * u1;
             float age = fx.T, w = fx.Radius, c = Mathf.Clamp01((fx.Color.A - 0.5f) * 2f), flash = Game.RailBeamFx;
             var col = fx.Color.WithAlpha(1f);
             float seed = a.X * 0.37f + a.Y * 0.11f;
             if (fx.Dur > flash + 0.01f)  // the charged path, for as long as it hurts
             {
                 float fade = Mathf.Clamp01((fx.Dur - age) / 0.4f) * Mathf.Clamp01(age / 0.06f), bw = w * 0.75f + 4f;
-                RailBand(a, b, side, bw, col.WithAlpha(0.1f * fade));
-                Line(a, b, 1.4f, col.WithAlpha(0.42f * fade));
+                RailBand(pa, pb, side, bw, col.WithAlpha(0.1f * fade));
+                Line(pa, pb, 1.4f, col.WithAlpha(0.42f * fade));
                 int n = Math.Max(2, (int)(len / 90f));
                 for (int i = 0; i < n; i++)  // sparks jittering along it
                 {
+                    if (!whole && ((i + 0.5f) / n < u0 || (i + 0.5f) / n >= u1))
+                        continue;
                     float along = len * ((i + 0.5f) / n) + Mathf.Sin(age * 9f + i * 1.7f) * 10f;
                     float j = Mathf.Sin(age * 47f + i * 2.3f + seed) * bw * 0.8f;
                     V2 at = a + dir * Mathf.Clamp(along, 0f, len);
@@ -58,9 +119,9 @@ namespace Arena
             if (age >= flash)
                 return;
             float q = 1f - age / flash, e = q * q, ww = w * (0.6f + 0.4f * q);
-            Line(a, b, ww * 2.6f + 6f, col.WithAlpha(0.28f * e));  // the glow
-            Line(a, b, ww, col.WithAlpha(0.9f * e));                // the beam
-            Line(a, b, Mathf.Max(1.2f, ww * 0.35f), Rgba.White.WithAlpha(e));  // its white-hot core
+            Line(pa, pb, ww * 2.6f + 6f, col.WithAlpha(0.28f * e));  // the glow
+            Line(pa, pb, ww, col.WithAlpha(0.9f * e));                // the beam
+            Line(pa, pb, Mathf.Max(1.2f, ww * 0.35f), Rgba.White.WithAlpha(e));  // its white-hot core
             if (c > 0.4f)  // arcs crackling down its sides
             {
                 int arcs = 2 + (int)(c * 3f), steps = Math.Max(4, (int)(len / 40f));
@@ -72,11 +133,14 @@ namespace Arena
                     {
                         float u = (float)i / steps, jit = i == steps ? 0f : (Hash01(seed + k * 31f + i * 7.3f + Mathf.Floor(age * 30f)) * 2f - 1f) * amp;
                         V2 next = a + dir * (len * u) + side * (off + jit);
-                        Line(prev, next, 1.3f, col.Mix(Rgba.White, 0.4f).WithAlpha(0.8f * e));
+                        if (whole || (i - 0.5f) / steps >= u0 && (i - 0.5f) / steps < u1)
+                            Line(prev, next, 1.3f, col.Mix(Rgba.White, 0.4f).WithAlpha(0.8f * e));
                         prev = next;
                     }
                 }
             }
+            if (u1 < 1f)
+                return;
             Circle(b, ww * 1.1f + 7f, col.WithAlpha(0.35f * e), 12);  // where it struck
             Circle(b, ww * 0.5f + 3f, Rgba.White.WithAlpha(0.8f * e), 10);
         }
@@ -172,7 +236,10 @@ namespace Arena
             {
                 if (p.Weapon.Id != WeaponId.Railgun || fx.Pos.DistanceTo(p.Pos) > p.Def.BodyR + 50f)
                     continue;
-                OnRailgunShot(p, fx.Pos, (fx.Pos2 - fx.Pos).Normalized(), Mathf.Clamp01((fx.Color.A - 0.5f) * 2f));  // DpsGunLooks.cs
+                V2 tip;
+                bool up = GunTipOf(p, 1, out tip, out partZ);  // (the 3D view: at the rails' end)
+                OnRailgunShot(p, up ? tip : fx.Pos, (fx.Pos2 - fx.Pos).Normalized(), Mathf.Clamp01((fx.Color.A - 0.5f) * 2f));  // DpsGunLooks.cs
+                partZ = 0f;
                 if (p == me)
                     Shake(0.05f + 0.25f * (fx.Color.A - 0.5f) * 2f);
                 return;
