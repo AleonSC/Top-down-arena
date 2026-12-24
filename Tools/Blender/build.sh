@@ -1,9 +1,10 @@
 #!/bin/bash
-# Usage: Tools/Blender/build.sh <model>   (warden, colossus, devourer, duelist, eclipse, herald, lich, queen, reapers, singularity, hive, cult, infall, court)
+# Usage: Tools/Blender/build.sh <model>   (warden, colossus, devourer, duelist, eclipse, herald, lich, queen, reapers, singularity, hive, cult, infall, court, penumbral)
 #        Tools/Blender/build.sh hive [Worker Soldier ...]   (the Hive faction and the Queen's HiveDrone, HiveDroneGold, HiveBomber, HiveEgg: those, or all twelve)
 #        Tools/Blender/build.sh cult [Wisp Acolyte ...]     (the Twin Reapers' cult: those, or all eight)
 #        Tools/Blender/build.sh infall [Debris Lens ...]   (the Singularity's faction: those, or all nine)
 #        Tools/Blender/build.sh court [Fencer Parrier ...] (the Duelist's faction, the Masked Court: those, or all eight)
+#        Tools/Blender/build.sh penumbral [Ember Nova ...] (the Eclipse's faction, the Penumbral Court: those, or all eight)
 #        Tools/Blender/build.sh cellblock                  (the Warden's arena in the 3D view, ArenaKit/: Assets/Resources/Arena/Cellblock.bytes, 3 minutes)
 # QUICK=1: the finest level only, to look at a model while you work on it.
 # Runs Tools/Blender/<model>.py in Blender (the bpy package, no window) and writes Assets/Resources/Models/<Model>.bytes: about 10 s (the
@@ -23,6 +24,7 @@ case "$1" in
   cult) "$V/bin/python" cult.py "$out" "${@:2}" ;;
   infall) "$V/bin/python" infall.py "$out" "${@:2}" ;;
   court) "$V/bin/python" court.py "$out" "${@:2}" ;;
+  penumbral) "$V/bin/python" penumbral.py "$out" "${@:2}" ;;
   cellblock) "$V/bin/pip" install -q pillow; "$V/bin/python" ArenaKit/cellblock.py ;;
   queen) "$V/bin/python" queen.py "$out/HiveQueen.bytes" ;;
   herald) "$V/bin/python" herald.py "$out/StormHerald.bytes" ;;

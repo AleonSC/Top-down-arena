@@ -30,6 +30,9 @@ Collapsar's Implosion, on by default; F1, World, "Blender Infall (3D view)" swit
 **The Duelist's faction, the Masked Court, is modelled and posed (Dec 24, the owner's ask)**: all eight, on by default; F1, World, "Blender Masked Court
 (3D view)" switches back to the figures built in code (`CourtBlender.cs`). The Mummer's copies are his own model, so nothing gives them away.
 
+**The Eclipse's faction, the Penumbral Court, is modelled and posed (Dec 24, the owner's ask)**: all eight, on by default; F1, World, "Blender Penumbral
+Court (3D view)" switches back to the figures built in code (`PenumbralBlender.cs`).
+
 The Thug came the same day from another session by another road (Docs/Models3D.md, "Made in Blender"): a .blend with a skeleton and clips.
 The Warden is a script whose parts his pose code places, so his hands keep the exact reach of his attacks. One road for both is an open question.
 
@@ -105,6 +108,20 @@ real hands and faces, and soft shadows baked into the folds, which code solids c
 | Harlequin | crimson and midnight lozenges, a ruff, a black mask with a gold grin, a belled cap, two falchions | arms wide and hopping; crouches, then both blades ahead |
 | Mummer | violet hood, mantle and cape, a mask with a tear, two more at his belt | creeps, a hand before him; lunges like the Fencer |
 
+10. `penumbral.py` builds the Penumbral Court (`build.sh penumbral [Ember ...]`: 12 s for all) in umber, gold and ivory for the sun's, slate, silver and violet for the moon's.
+    `PenumbralBlender.cs` poses it with the sizes and reach of the figures built in code: the moon goes round where it hits, the lantern swells to its flash.
+
+| Of the Court | Dressed as | What it shows |
+|---|---|---|
+| Ember | a small face with a sun on its brow, in a flame three colours deep | streams behind it as it runs, shedding sparks |
+| Corona Priest | umber and gold, an ivory stole of suns, a halo of blades and short flames | a small sun cupped in its hands; calling, its arms go up and out, a sun in each, and the halo's rays draw out, white |
+| Heliograph | brass goggles, a sun mirror held in both fists | a glint slides over the glass; it whitens as it aims, and burns |
+| Moonward | plate the colour of the moon, a crescent-horned helm, a violet plume, tabard and cape | its cratered moon goes round it; it turns to the nearest player |
+| Gnomon | a chipped stone dial on clawed feet, a caged sun on a crook behind | its hand goes round; planted, the sun swells and light runs in its cracks |
+| Dusk Lobber | violet sewn with stars, a hood with a star at its tip | a ball of night in a broken ring over its palm: lifted overhead, thrown, then a new one gathers |
+| Sickle | slate, silver hems, bound forearms, a stole of moons | the crescent upright beside it; winding up, it lifts and shines |
+| Nova | a scowling gold star, thirteen spikes in worn sockets | the spikes wheel; lit, it swells, reddens and shakes, its mouth opening |
+
 ## Rules for a model
 
 - Frame as in `Sculpt.cs`: x ahead, z up, about 50 tall. Groups are what the game moves by itself (body, head, arm, fist, baton...).
@@ -178,6 +195,14 @@ Twenty-four of the Masked Court walking (ten Fencers, two of each other), the wh
 | 1.3 | 10.7 ms | 17.9 ms |
 | 3 | 11.7 ms | 17.6 ms |
 
+Twenty-four of the Penumbral Court walking (ten Embers, three Corona Priests, three Sickles, one Moonward, one Gnomon, two of each other), the whole scene (4.3 ms
+without them):
+
+| Zoom | Built in code | Blender |
+|---|---|---|
+| 1.3 | 8.8 ms | 12.0 ms |
+| 3 | 11.2 ms | 15.0 ms |
+
 ## Previews
 
 `VIEW=3d NINJA=0 MODELCLEAN=1 MODELSHEET=enemies:Warden MODELTURN=0.5 ZOOM=4 CAMAT=600,300 Tools/Preview/shot.sh x hud 1 -50 1`; add
@@ -188,3 +213,5 @@ The cult: `enemies:Wisp,Acolyte~p1~s0.4,ScytheWraith~p2,Mourner~p1,Lamplighter~w
 The Infall: `MODELSHEET=enemies:VoidAcolyte~wind,Pulsar~p2,Collapsar~h0.4,WhiteDwarf~p1`, `INFALLOLD=1` for the ones built in code.
 The Masked Court: `enemies:Fencer~p1,Mummer~p2,Second~wind,Parrier~p17,BladeDancer~Dash=Dancer~DashWarn=0.3,Gallant~SaluteT=0.4` (`p` a Parrier's: its state times 8, and its
 cracks), `COURTOLD=1` for the ones built in code.
+
+The Penumbral Court: `enemies:CoronaPriest~wind0.9,Heliograph~p1~s0.6,Gnomon~p1~s0.8,DuskLobber~lob0.8,Nova~p1~s0.5`, `PENUMBRALOLD=1` for the ones built in code.

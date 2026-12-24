@@ -7,10 +7,13 @@ namespace Arena
     ///   Ember  a living flame          Corona Priest  a sun crown behind its head   Heliograph  a sun mirror held out
     ///   Moonward  a pale knight and its moon   Gnomon  a stone dial and its lantern  Dusk Lobber  a ball of night
     ///   Sickle  a crescent blade       Nova  a spiked star that swells and reddens
+    /// Drawn when F1, World: Blender Penumbral Court is off; the ones made in Blender (PenumbralBlender.cs) stand in for them otherwise.
     public partial class ArenaApp
     {
         void MsEmber(Enemy e, Rgba col, float t)
         {
+            if (BmEmber(e, t))  // (made in Blender: PenumbralBlender.cs)
+                return;
             float z = 24f + Mathf.Sin(t * 5f + e.Id) * 1.6f;
             MsFlame(V3(0f, 0f, z), 16f, 42f, PenOrange, PenSun, t, e.Id);
         }
@@ -37,6 +40,8 @@ namespace Arena
         /// The Corona Priest: a crown of rays standing behind its head that lengthens and blazes as it winds up.
         void MsCoronaPriest(Enemy e, Rgba col, float t)
         {
+            if (BmCoronaPriest(e, t))  // (made in Blender: PenumbralBlender.cs)
+                return;
             float wind = e.Winding ? 0.5f + 0.5f * Mathf.Sin(t * 16f) : 0f, spin = t * 0.8f + e.Id;
             Rgba gold = PenGold.Mix(Rgba.White, 0.5f * wind);
             float b = MsSunRobe(e, MsSunCloth, PenGold, t);
@@ -59,6 +64,8 @@ namespace Arena
         /// The Heliograph: a great gold mirror held out in both hands; it whitens as it aims.
         void MsHeliograph(Enemy e, Rgba col, float t)
         {
+            if (BmHeliograph(e, t))  // (made in Blender: PenumbralBlender.cs)
+                return;
             bool aiming = e.Phase == 1, burn = e.Phase == 2;
             float heat = aiming ? Mathf.Clamp01(e.SeenT / Game.HelioWarn) : burn ? 1f : 0f;
             float b = MsSunRobe(e, MsSunCloth, PenGold.Mix(col, 0.3f), t);
@@ -86,6 +93,8 @@ namespace Arena
         /// The Moonward: a knight in pale plate turned to the nearest player, its cratered moon going round it where it hits.
         void MsMoonward(Enemy e, Rgba col, float t)
         {
+            if (BmMoonward(e, t))  // (made in Blender: PenumbralBlender.cs)
+                return;
             V2 keepDir = mDir, keepSide = mSide, f = FacingNearest(e.Disp);
             mDir = f; mSide = f.Orthogonal();
             Rgba steel = PenMoon.Mix(new Rgba(0.45f, 0.48f, 0.6f), 0.45f), dark = new Rgba(0.2f, 0.21f, 0.3f), trim = PenDusk.Mix(Rgba.White, 0.25f);
@@ -131,6 +140,8 @@ namespace Arena
         /// The Gnomon: a slab of a sundial walking on stone feet, its hours lit, a sun lantern on a pole behind it that swells as it plants.
         void MsGnomon(Enemy e, Rgba col, float t)
         {
+            if (BmGnomon(e, t))  // (made in Blender: PenumbralBlender.cs)
+                return;
             bool planted = e.Phase == 1 || e.Phase == 2;
             float swell = e.Phase == 1 ? Mathf.Clamp01(e.SeenT / Game.GnomonSwell) : e.Phase == 2 ? 1f - Mathf.Clamp01(e.SeenT / Game.GnomonRecover) : 0f;
             MsWalk(e, out float swing, out float amt, out V2 mv);
@@ -184,6 +195,8 @@ namespace Arena
         /// The Dusk Lobber: a violet robe, a ball of night in its right hand, lifted overhead as it throws.
         void MsDuskLobber(Enemy e, Rgba col, float t)
         {
+            if (BmDuskLobber(e, t))  // (made in Blender: PenumbralBlender.cs)
+                return;
             float back = 0f;
             bool hold = true;
             if (GasLobOf(e, out float age, out float throwAt, out float flight))
@@ -210,6 +223,8 @@ namespace Arena
         /// The Sickle: a grey robe, a great pale crescent in its right hand, drawn up and shining as it winds up.
         void MsSickle(Enemy e, Rgba col, float t)
         {
+            if (BmSickle(e, t))  // (made in Blender: PenumbralBlender.cs)
+                return;
             float wind = e.Winding ? 0.5f + 0.5f * Mathf.Sin(t * 18f) : 0f;
             Rgba robe = new Rgba(0.33f, 0.34f, 0.45f), trim = col;
             float b = MsRobe(e, robe, robe.Mix(MsBoot, 0.5f), trim, t);
@@ -234,6 +249,8 @@ namespace Arena
         /// The Nova: a white-hot star with an angry face; lit, it swells and reddens, shaking.
         void MsNova(Enemy e, Rgba col, float t)
         {
+            if (BmNova(e, t))  // (made in Blender: PenumbralBlender.cs)
+                return;
             bool lit = e.Phase == 1;
             float hot = lit ? Mathf.Clamp01(e.SeenT / Game.NovaFuse) : 0f, R = 14.5f * (1f + 0.5f * hot) + (lit ? Mathf.Sin(t * 30f) * hot * 1.6f : 0f);
             float z = 25f + Mathf.Sin(t * 3f + e.Id) * 1.4f + 5f * hot;
