@@ -27,6 +27,9 @@ the Hive Drones and Bomber Escort that fly for you; the Queen herself is with th
 **The Singularity's faction, the Infall, is modelled and posed (Dec 24, the owner's ask)**: all eight enemies, the Graviton's Small Well and the
 Collapsar's Implosion, on by default; F1, World, "Blender Infall (3D view)" switches back to the figures built in code.
 
+**The Duelist's faction, the Masked Court, is modelled and posed (Dec 24, the owner's ask)**: all eight, on by default; F1, World, "Blender Masked Court
+(3D view)" switches back to the figures built in code (`CourtBlender.cs`). The Mummer's copies are his own model, so nothing gives them away.
+
 **The Devourer's faction, the Larder, is modelled and posed (Dec 24, the owner's ask)**: all eight enemies and the Morsel the Carcass Bearer drops, on by
 default; F1, World, "Blender Larder (3D view)" switches back to the figures built in code.
 
@@ -91,9 +94,23 @@ real hands and faces, and soft shadows baked into the folds, which code solids c
 | Lens | a steel-blue pilgrim with a loupe, a clawed ring of glass carried by a bar | a glint slides over the glass; its body shows through |
 | White Dwarf | a cut diamond with six long points in a fine ring | swells white before its pulse, its points growing |
 
-9. `larder.py` builds the Devourer's faction (`build.sh larder [Gnawling ...]`: a minute for all): the brood in the boss's own raw pink, gums and teeth, eyeless;
-   the butchers in coarse brown, each with a bone mask, a stained apron and a pointed hood; `LarderBlender.cs` poses it. A head's jaws are one skin whose corners
-   carry how far they open, so a mouth stretches at its corners.
+9. `court.py` builds the Masked Court (`build.sh court [Fencer ...]`: 12 s for all) from one wardrobe: navy coats, white hose, porcelain masks with long noses, each with its own trim.
+   Blades are as long as in the figures built in code (their reach shows). `CourtBlender.cs` poses it: one stance for each thing a courtier does, eased from one to the next.
+
+| Courtier | Dressed as | What it shows |
+|---|---|---|
+| Fencer | silver plastron, a wide hat pinned up under a white plume, a half cape, a foil | en garde, the free hand up behind; draws back, then lunges full length, cape flying |
+| Blade Dancer | crimson scarf hung with coins, crimson cape, slashed sleeves, a sabre | an arm out like a dancer's; the sabre goes wide of her before a dash |
+| Parrier | studded brigandine, gilt gorget, waxed moustache, a sun buckler, a main-gauche | behind the buckler, drawn in and trembling before the bash, sunk low after; the buckler cracks three times, then is gone |
+| Second | tricorne, powdered wig, the longest nose, a bandolier of daggers | a fan of three daggers goes back over the shoulder, the other hand pointing the way |
+| Marshal | bicorne with white plumes, gold cape, sash, star, epaulettes, a baton | a hand behind his back; the baton goes up to draw his circle |
+| Gallant | steel cuirass, steel-blue cape, three plumes, epaulettes, a longsword | salutes blade up before a duel; staggered, he reels and flushes crimson |
+| Harlequin | crimson and midnight lozenges, a ruff, a black mask with a gold grin, a belled cap, two falchions | arms wide and hopping; crouches, then both blades ahead |
+| Mummer | violet hood, mantle and cape, a mask with a tear, two more at his belt | creeps, a hand before him; lunges like the Fencer |
+
+10. `larder.py` builds the Devourer's faction (`build.sh larder [Gnawling ...]`: a minute for all): the brood in the boss's own raw pink, gums and teeth, eyeless;
+    the butchers in coarse brown, each with a bone mask, a stained apron and a pointed hood; `LarderBlender.cs` poses it. A head's jaws are one skin whose corners
+    carry how far they open, so a mouth stretches at its corners.
 
 | Enemy | Made as | What it shows |
 |---|---|---|
@@ -175,6 +192,13 @@ Twenty-four of the Infall walking (ten Debris, three Void Acolytes, one White Dw
 | 1.3 | 11.5 ms | 13.1 ms |
 | 3 | 15.3 ms | 17.1 ms |
 
+Twenty-four of the Masked Court walking (ten Fencers, two of each other), the whole scene (503,000 triangles a frame against 354,000):
+
+| Zoom | Built in code | Blender |
+|---|---|---|
+| 1.3 | 10.7 ms | 17.9 ms |
+| 3 | 11.7 ms | 17.6 ms |
+
 Twenty-four of the Larder walking (eight Gnawlings, four Butchers, two of each other), the whole scene (4.7 ms without them):
 
 | Zoom | Built in code | Blender |
@@ -190,5 +214,7 @@ Twenty-four of the Larder walking (eight Gnawlings, four Butchers, two of each o
 the room; `~guard`: shielding her), `minions:HiveDrone,HiveDrone~dazed,HiveBomber`, and her eggs in the air with `FLANKERS=1 QUEENHOLD=lay,0.35`.
 The cult: `enemies:Wisp,Acolyte~p1~s0.4,ScytheWraith~p2,Mourner~p1,Lamplighter~wind0.9,Gravedigger~h0.2`, `CULTOLD=1` for the ones built in code.
 The Infall: `MODELSHEET=enemies:VoidAcolyte~wind,Pulsar~p2,Collapsar~h0.4,WhiteDwarf~p1`, `INFALLOLD=1` for the ones built in code.
+The Masked Court: `enemies:Fencer~p1,Mummer~p2,Second~wind,Parrier~p17,BladeDancer~Dash=Dancer~DashWarn=0.3,Gallant~SaluteT=0.4` (`p` a Parrier's: its state times 8, and its
+cracks), `COURTOLD=1` for the ones built in code.
 The Larder: `enemies:Gnawling~l1,Gulper~l2,Butcher~l1~t0.1,CarcassBearer~p10,HookThrower~p1,MawPriest~wind0.9,BileSpitter~lob0.8` (`~l1`: winding up, or a fed Gnawling; `~l2`: acting; a Carcass
 Bearer's `~p<state * 8 + cracks>`), `LARDEROLD=1` for the ones built in code.

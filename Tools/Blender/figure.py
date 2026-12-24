@@ -59,12 +59,12 @@ class Pose:
     def spot(self, b, p): return self.at[b] + self.rot[b] @ (p - self.bones[b][1])
 
 
-def limb(P, up, lo, to, hint, rest_hint):
-    """Bends the two bones up, lo so that lo's tail is at `to`, the joint pushed toward hint."""
-    B_ = P.bones; P.set(up, np.eye(3)); a = P.at[up]; l1 = np.linalg.norm(B_[up][2] - B_[up][1]); l2 = np.linalg.norm(B_[lo][2] - B_[lo][1])
+def limb(P, up, lo, to, hint, rest_hint, slide=(0, 0, 0)):
+    """Bends the two bones up, lo so that lo's tail is at `to`, the joint pushed toward hint; slide: a shoulder shrugged or thrust forward."""
+    B_ = P.bones; P.set(up, np.eye(3), slide); a = P.at[up]; l1 = np.linalg.norm(B_[up][2] - B_[up][1]); l2 = np.linalg.norm(B_[lo][2] - B_[lo][1])
     d = np.asarray(to, float) - a; n = min(np.linalg.norm(d), (l1 + l2) * 0.998); d = unit(d); hint = unit(np.asarray(hint, float) - d * np.dot(hint, d))
     c = (l1 * l1 + n * n - l2 * l2) / (2 * l1 * n); j = a + d * l1 * c + hint * l1 * math.sqrt(max(0, 1 - c * c)); e = a + d * n
-    for b, u in ((up, j - a), (lo, e - j)): P.set(b, frame(u, hint) @ frame(B_[b][2] - B_[b][1], rest_hint).T)
+    for b, u, q in ((up, j - a, slide), (lo, e - j, (0, 0, 0))): P.set(b, frame(u, hint) @ frame(B_[b][2] - B_[b][1], rest_hint).T, q)
     return unit(e - j)
 
 
@@ -149,11 +149,12 @@ def animate(ob, clips, pose):
     bpy.context.scene.frame_start = 1; bpy.context.scene.frame_end = f
 
 
-def make(name, bones, build, clips, pose):
-    """The whole .blend: build(level) -> name -> object, for each level of detail. Saved beside this script, or where the last argument says."""
+def make(name, bones, build, clips, pose, levels=(0, 1, 2)):
+    """The whole .blend: build(level) -> name -> object, for each level of detail (1.5: those pieces that have one of their own between 1 and 2;
+    export.py thins the rest). Saved beside this script, or where the last argument says."""
     out = sys.argv[-1] if sys.argv[-1].endswith('.blend') else os.path.join(os.path.dirname(os.path.abspath(__file__)), name + '.blend')
     bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; ob = rig(name, bones)
-    for level in range(1 if 'quick' in sys.argv else 3):  # ('quick': only the close-up one, to look at while working)
+    for level in levels[:1 if 'quick' in sys.argv else None]:  # ('quick': only the close-up one, to look at while working)
         col = bpy.data.collections.new(f'{name} LOD{level}'); sc.collection.children.link(col); pieces = build(level); count = 0
         for piece, o in pieces.items():
             o.name = o.data.name = piece if level == 0 else f'{piece}.{level}'
