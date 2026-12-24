@@ -5,7 +5,8 @@ using UnityEngine;
 namespace Arena
 {
     /// A figure modelled, rigged and animated in Blender (Tools/Blender: thug.py, riot_captain.py and riot_shield.py build the .blend, export.py writes
-    /// Resources/Figures/<name>.bytes): its skeleton, its clips and its mesh at three levels of detail.
+    /// Resources/Figures/<name>.bytes): its skeleton, its clips and its mesh at four levels of detail: 0 close up (240 px tall and up),
+    /// 1 at 80 px, 2 at 45 px (play size on most screens: made from 1 by export.py), 3 far off.
     /// In the body frame of Sculpt.cs: x along the facing, y the way mSide goes, z up, a person about 50 tall.
     public sealed class FigureMesh
     {
@@ -25,7 +26,8 @@ namespace Arena
         public Vector3[] Head;
         public string[] BoneNames, Mats;
         public readonly Dictionary<string, Clip> Clips = new Dictionary<string, Clip>();
-        public readonly Level[] Levels = new Level[3];
+        public readonly Level[] Levels = new Level[4];
+        public float[] Rot, Slide, Bone;  // the pose being made (ArenaApp.fgRot, fgSlide, fgBone: one figure's at a time)
 
         public int MatOf(string name) => System.Array.IndexOf(Mats, name);
         public int BoneOf(string name) => System.Array.IndexOf(BoneNames, name);
@@ -64,7 +66,7 @@ namespace Arena
         static FigureMesh Read(byte[] bytes)
         {
             var r = new BinaryReader(new MemoryStream(bytes));
-            if (System.Text.Encoding.ASCII.GetString(r.ReadBytes(4)) != "FIG1")
+            if (System.Text.Encoding.ASCII.GetString(r.ReadBytes(4)) != "FIG2")
                 return null;
             var m = new FigureMesh { Bones = r.ReadByte() };
             m.Parent = new int[m.Bones]; m.Head = new Vector3[m.Bones]; m.BoneNames = new string[m.Bones];
@@ -89,7 +91,8 @@ namespace Arena
             m.Mats = new string[r.ReadByte()];
             for (int i = 0; i < m.Mats.Length; i++)
                 m.Mats[i] = Text(r);
-            for (int l = 0; l < 3; l++)
+            m.Rot = new float[m.Bones * 4]; m.Slide = new float[m.Bones * 3]; m.Bone = new float[m.Bones * 12];
+            for (int l = 0; l < m.Levels.Length; l++)
             {
                 var v = m.Levels[l] = new Level { Corners = new Corner[r.ReadUInt16()] };
                 int groups = r.ReadByte();
@@ -151,10 +154,7 @@ namespace Arena
         {
             if (k <= 0f || !m.Clips.TryGetValue(clip, out var c))
                 return;
-            if (fgRot.Length != m.Bones * 4)
-            {
-                fgRot = new float[m.Bones * 4]; fgSlide = new float[m.Bones * 3]; fgBone = new float[m.Bones * 12];
-            }
+            fgRot = m.Rot; fgSlide = m.Slide; fgBone = m.Bone;
             float f = c.Loops ? Mathf.Repeat(at, 1f) * c.Frames : Mathf.Clamp01(at) * (c.Frames - 1);
             int f0 = Mathf.Min((int)f, c.Frames - 1), f1 = c.Loops ? (f0 + 1) % c.Frames : Mathf.Min(f0 + 1, c.Frames - 1);
             f -= f0;
@@ -230,7 +230,7 @@ namespace Arena
         /// The figure in the pose made, its triangles into this model's solids and its outline into its edge.
         void FigureDraw(FigureMesh m)
         {
-            var l = m.Levels[msSeg >= 1.1f ? 0 : msSeg >= 0.5f ? 1 : 2];
+            var l = m.Levels[msSeg >= 1.5f ? 0 : msSeg >= 0.7f ? 1 : msSeg >= 0.5f ? 2 : 3];  // (by its height on the screen: MsBegin)
             FigureBones(m);
             int nc = l.Corners.Length, nt = l.Mat.Length;
             if (fgP.Length < nc) { fgP = new Vector3[nc]; fgN = new Vector3[nc]; }

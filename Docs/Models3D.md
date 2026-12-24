@@ -30,15 +30,20 @@ owner's asks) are modelled, rigged and animated in Blender; the game draws their
 
 - **To change it:** open `Tools/Blender/Thug.blend`, edit, save, then `blender -b Tools/Blender/Thug.blend -P Tools/Blender/export.py`
   (or `pip install bpy numpy pillow` and `python Tools/Blender/export.py Tools/Blender/Thug.blend`). `thug.py` built the file: running it again overwrites edits.
-- **In the file:** one armature (two bones a vertex at most); collections `... LOD0/1/2` (close up, play size, far off: about 7,750, 3,250
+- **In the file:** one armature (two bones a vertex at most); collections `... LOD0/1/2` (close up, mid-size, far off: about 7,750, 3,250
   and 950 triangles for the Thug, 11,050, 5,050 and 1,800 for the Riot Captain, 8,950, 3,700 and 850 for the Riot Shield; the last two are switched off in the view); materials by name, coloured by the game (`N00`-`N16`: the bars of the
   inmate number); a `Shade` colour with the soft shadows; clips on one timeline between markers (`Walk loop` ... `Walk end`).
+- **Which level is drawn** (its height on the screen; `FigureDraw`): LOD0 from 240 px, LOD1 from 80, one in between from 45, LOD2 under that. At 1080p and the usual
+  zoom a mob is 40 to 80 px tall and the Riot Captain about 120. `export.py` makes the in-between one from LOD1 (`lighter`: big pieces cut to 42% of their triangles, small ones to
+  70%, a shield and a ball kept whole): 1,341 triangles for the Guard, 2,153 Rioter, 949 Shiv, 1,077 Twin Shanks, 1,555 Thug, 2,038 Riot Shield, 2,689 Riot Captain.
+- **What they cost** (preview's CPU, 1080p, usual zoom, Dec 24): a fight with 40 of the Warden's faction draws in 29 ms, 38 before the in-between level and the rest of that change, 24 with the old
+  figures built in code. A small figure keeps its pose 2 to 6 frames (`MsAgain`), and a mob turning at once takes turns to be made anew. Building and sorting triangles costs most, so watch LOD1 (under about 3,000).
 - **Sizes:** 1 game unit is 4 cm, so it stands about 2 m; it faces -Y.
 - **Another figure:** a .blend laid out the same way (`figure.py` has the shared arms, posing, rig and clips; `riot_captain.py` is the fuller example: a coat, a prop in each hand, a shield on its own bone), `export.py`, and an `Ms...` method like `MsThug` in the enemy's `MsAdd` line.
 - **From the lineup:** `Tools/Blender/WardenLineup` has the whole Warden's faction as detailed models (Dec 24), one pose each. `guard.py`, `rioter.py` and `shiv.py` take
   theirs from it: `prisonfolk.py` stands its sculpted parts at rest with the arms out, cuts away what the next piece covers, brings each down to a set number of triangles, and
-  has the skeleton, the poses (`stand`: where the hands and feet go) and the run they share. Triangles shown close up, at play size and far off: about 7,700, 2,300 and
-  540 (Guard), 6,600, 2,150 and 500 (Rioter), 5,500, 1,750 and 510 (Shiv), 6,600, 1,950 and 530 (Twin Shanks). A mob of 40 draws in up to a tenth more time than the figures built in code.
+  has the skeleton, the poses (`stand`: where the hands and feet go) and the run they share. Triangles close up, mid-size and far off: about 7,700, 2,300 and
+  540 (Guard), 6,600, 2,150 and 500 (Rioter), 5,500, 1,750 and 510 (Shiv), 6,600, 1,950 and 530 (Twin Shanks).
   Variants are materials the game leaves out when they aren't there (`Chevron`, `Glass`, `Iron`, ...). `PRISONOLD=1` in the preview shows the old ones.
 - **A clip on part of the body:** `FigurePose(m, clip, at, k, "spine")` moves only that bone and what hangs on it, so it can swing or throw while its legs run on.
 - **Proposed: the rest of the lineup** (Taser Guard, Security Guard, Gas Grenadier, Turnkey) the same way. Its Thug, Riot Captain and Warden follow the looks already in the game;
