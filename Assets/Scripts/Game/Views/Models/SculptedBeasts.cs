@@ -221,7 +221,7 @@ namespace Arena
         /// lattice round it. Frenzy: red, the eggs boiling, her wings torn. Last Stand: shrunken, cracked, leaking honey. Up on her wings in a dive.
         void MsQueen(Enemy e, Rgba col0, float t)
         {
-            if (BmStand("HiveQueen"))  // (BossBlender.cs)
+            if (BmQueen(e, t))  // (QueenBlender.cs)
                 return;
             const float k = MsUnits * 1.45f / 50f, tx = 29f * k;                          // (her top-down drawing's units; where her thorax is)
             var q = e.Queen;
