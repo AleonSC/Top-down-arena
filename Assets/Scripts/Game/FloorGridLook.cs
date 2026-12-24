@@ -350,8 +350,6 @@ namespace Arena
         /// The grid inside lo..hi, lines starting at first (then every 64 px).
         void DrawFloorGrid(V2 lo, V2 hi, V2 first, Rgba grid)
         {
-            if (pvXray)
-                ArRoundFloor(lo, hi, first);  // (the circle round you lies on its squares: Views/Arena/ArenaRound.cs)
             bool still = ViewFloorStill && !floorDemo;  // (3D: a plain, still grid)
             if (still && arNow != null && (arFloorDone || ArOwn))  // (a boss's own arena: slabs in place of the lines, Views/Arena/ArenaLay.cs)
             {

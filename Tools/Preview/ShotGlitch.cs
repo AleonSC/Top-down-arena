@@ -7,7 +7,7 @@ partial class Shot {
   /// ARGLITCH=run:<wave>[,<s>]: the run's own state instead, so the game starts it all (ArenaCrash.cs): track wave <wave> (the one before a boss) is cleared at 0 s, its boss
   /// comes at 1.5 s and dies at 2.5 s, the next wave starts at 5.7 s. ARGLITCH=start: a new run, wave 1 at 2 s. REDUCED=1: with Reduced effects.
   /// ARGLITCH=none: everything in pieces but nothing slipping, against ARGLITCH=off (with WALLBOSS=ReaperOfDusk, the two should look the same).
-  /// ARGLITCH=walk[,<s>]: nothing glitching but round you (ArenaRound.cs), walking behind a wall and back; below 0 s you stand still. WALKBY=x,y;x,y;...: round these instead.
+  /// ARGLITCH=walk[,<s>]: nothing glitching but the walls in front of you (PvGlitch, View.cginc), walking behind a wall and back; below 0 s you stand still. WALKBY=x,y;x,y;...: round these instead.
   /// GLITCHCLIP=<from>:<to>:<frames a second>[:<keep every nth>]: x-000.gpu, x-001.gpu, ... for a clip (gpu.py draws them all in one go).
   static float F(string s) => float.Parse(s, CultureInfo.InvariantCulture);
   static string glitchScene; static V2[] glitchAt;
