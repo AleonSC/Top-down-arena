@@ -75,8 +75,9 @@ this shows the balance holds, not what the rules are worth to a player who goes 
 - **The rewards alone** (new bullets on both sides) are worth +0.3 ± 0.6 min to the expert and +0.4 ± 0.3 to the casual bot: no snowball.
 - **Flow** first gave +1 a kill; casual bots then averaged x2.4 against the expert's x3.2, so a kill is worth half that (these two Flow figures: 8 seeds).
 
-Not held by the bullet budget, before or now: an Ember's hanging sparks and a burst (a Mortar bomb's, a Volatile elite's), which
-can put over 100 shots on the screen by themselves at wave 21.
+**Bursts and trails** ask the bullet budget too (the owner's call, Dec 24): a Mortar bomb, a Volatile elite and a Death Throes burst throw
+what there's room for, at least a quarter, and an Ember drops no spark on a full screen. At internal wave 21 with two players
+(budget 78) they used to put 128-153 shots up in 3 of 12 seeds; the most is now 92. The other nine seeds didn't change.
 
 ## Where it shows
 

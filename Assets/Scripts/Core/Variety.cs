@@ -382,7 +382,7 @@ namespace Arena
                 V2 at = volatilePos[i];
                 int n = Math.Abs(volatileN[i]);
                 bool throes = volatileN[i] < 0;  // (a Death Throes burst is stored negative)
-                SpawnRing(Defs.SmallShot, at, n, throes ? Modifiers.ThroesSpeed : 125f, 8f, Defs.BulletDamage(Defs.SmallShot), 0, 12f, volatileType[i]);
+                SpawnRing(Defs.SmallShot, at, BurstShots(n), throes ? Modifiers.ThroesSpeed : 125f, 8f, Defs.BulletDamage(Defs.SmallShot), 0, 12f, volatileType[i]);
                 BroadcastFx(FxKind.Boom, at, throes ? new Rgba(0.75f, 0.3f, 0.35f) : new Rgba(1f, 0.55f, 0.23f), throes ? 34f : 60f, 0.3f, throes ? Sfx.None : Sfx.Explode);
                 volatileN.RemoveAt(i);
                 volatileT.RemoveAt(i);

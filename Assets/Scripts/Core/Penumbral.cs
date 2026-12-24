@@ -254,6 +254,8 @@ namespace Arena
                 return;  // one every EmberSparkEvery s of its life
             if (tpos.FartherThan(e.Pos, EmberSparkRange) || tpos.CloserThan(e.Pos, 1f))
                 return;
+            if (enemyShots >= RegularShotBudget())
+                return;  // the screen is full: a gap in the trail (EnemyAI.cs)
             V2 back = (e.Pos - tpos).Normalized();
             var b = SpawnBullet(Defs.EmberSpark, e.Pos + back * e.Radius, back * EmberSparkDrift, 0f, EmberSparkLife, Defs.BulletDamage(Defs.EmberSpark), 0, false);
             b.Source = e.Type;
