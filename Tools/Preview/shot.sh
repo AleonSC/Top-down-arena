@@ -36,7 +36,7 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # HERALDSHEET=1 (the Storm Herald's body in its four phases, HeraldBodyLook.cs; ZOOM=1.38 CAMAT=640,360 shot.sh x hud 3 1 1); HERALDSHEET=poses:<1-12> one of its poses (ZOOM=2.2 CAMAT=herald). CAMAT=herald: a zoom centred on the Herald.
 # BOSSOLD=1 (the bosses built in code instead of the Blender ones, in the 3D view: VIEW=3d).
 # BOSSLOOP="<name>|<enemy type>|<turn>|<zoom>|<x,y>|<1: built in code>[|<fineness>];..." (bosses in the 3D view, a <name>.tris each in one run; the type may carry a pose as in MODELSHEET, e.g. Colossus~Stage=MoltenCore~walk: BossBlender.cs; with VIEW=3d NINJA=0 MODELCLEAN=1, shot.exe loop 3 1 1 hud).
-# WARDENOLD=1, HIVEOLD=1, CULTOLD=1, INFALLOLD=1, PRISONOLD=1 (the Warden, the Hive faction, the Twin Reapers' cult, the Singularity's faction, the Guard, Rioter and Shiv built in code instead of the Blender ones, in the 3D view: VIEW=3d).
+# WARDENOLD=1, HIVEOLD=1, CULTOLD=1, INFALLOLD=1, ZOMBIEOLD=1, PRISONOLD=1 (the Warden, the Hive faction, the Twin Reapers' cult, the Singularity's faction, the Lich's horde, the Guard, Rioter and Shiv built in code instead of the Blender ones, in the 3D view: VIEW=3d). MODELFINE=<0-2>: the Blender models at that fineness.
 # WARDENSHEET=all|<1-15> (the Warden's poses, WardenBodyLook.cs: all fifteen in a grid, or one in the middle; NINJA=0 ZOOM=2 shot.sh x hud 3 1 1).
 # TUSKER=<s since the cast> [TUSKERCAP=1] (Tidal Tusker, ShotTusker.cs; ZOOM=1.6 CAMAT=640,450 shot.sh x hud 1 6 1).
 # DOMAIN=<s since the cast, from -1.5> [DOMAINCAP=1] (My Domain, ShotMyDomain.cs; ZOOM=1.05 CAMAT=640,500 shot.sh x hud 1 6 1; clip.sh live keeps you firing).

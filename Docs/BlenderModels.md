@@ -27,6 +27,9 @@ the Hive Drones and Bomber Escort that fly for you; the Queen herself is with th
 **The Singularity's faction, the Infall, is modelled and posed (Dec 24, the owner's ask)**: all eight enemies, the Graviton's Small Well and the
 Collapsar's Implosion, on by default; F1, World, "Blender Infall (3D view)" switches back to the figures built in code.
 
+**The Lich's faction, the zombies, is modelled and posed too (Dec 24, the owner's ask)**: Zombie Infection's seven and his Grave Caller, on by default; F1, World,
+"Blender zombies (3D view)" switches back to the figures built in code (`ZombieBlender.cs`). His own summons (Phylactery, skeletons, graves) are still built in code.
+
 The Thug came the same day from another session by another road (Docs/Models3D.md, "Made in Blender"): a .blend with a skeleton and clips.
 The Warden is a script whose parts his pose code places, so his hands keep the exact reach of his attacks. One road for both is an open question.
 
@@ -88,6 +91,21 @@ real hands and faces, and soft shadows baked into the folds, which code solids c
 | Lens | a steel-blue pilgrim with a loupe, a clawed ring of glass carried by a bar | a glint slides over the glass; its body shows through |
 | White Dwarf | a cut diamond with six long points in a fine ring | swells white before its pulse, its points growing |
 
+9. `zombies.py` builds the Lich's faction (`build.sh zombies [Shambler ...]`: 25 s for all). Flesh, hair and cloth are sculpted as distance fields (`clay`, on
+   `WardenLineup/clay.py`), meshed once and thinned by Blender to so many triangles a fineness; teeth, nails, ribs and buckles are built with the kit. Colours shade
+   into each other over one material (`Mat(tone=...)`: rot, stains, acid burns), and `soft` keeps thinned flesh smooth while its edges stay sharp.
+
+| Enemy | Made as | What it shows |
+|---|---|---|
+| Shambler | a big dead man in a torn shirt and jeans, one boot left, an arm eaten to the bone, spore caps on its back | drags a foot, arms out ahead; called from a grave, its eyes and spores go cyan |
+| Runner | starved, ribs and backbone out, a ragged hood with a tail, bandaged arms and shins | sprints bent double, arms and tail streaming behind it |
+| Spitter | a hunched brute, fins down its back, a jaw split in two over a sac of acid, holes burnt in its vest | the sac swells, its head rears, the jaw spreads and a glob gathers |
+| Crawler | half a body, its back laid open to the spine, thorned roots where its legs were | hauls along on its hands, roots writhing; rears up to hold you |
+| Bloater | a belly sewn shut, lit boils, a burst shirt on one button, its tongue out | belly and boils swell and sink |
+| Shrieker | a gown she was buried in, black hair to the waist, a dead wreath, black tears | adrift, hands limp; screaming, arms fly out, jaw down to its chest, a light in its throat |
+| Mender | a dead nurse: cap and apron with lit crosses, a stitched cheek, a satchel of vials | healing, both hands lift with a lit cross over each |
+| Grave Caller | a deep cowl and torn robe, a mossy grave cross chained to its back, a collar of finger bones, a soul lantern | calling, both hands thrown up, a soul burning over each |
+
 ## Rules for a model
 
 - Frame as in `Sculpt.cs`: x ahead, z up, about 50 tall. Groups are what the game moves by itself (body, head, arm, fist, baton...).
@@ -97,6 +115,7 @@ real hands and faces, and soft shadows baked into the folds, which code solids c
 - A posed model gives `build` what shades a group as it stands (`near`, or a second Part in its frame; a third gives its weight), what always lies against it (`against`:
   the faces between are left out) and which groups turn any way (`free`: only faces shut in on every side are left out).
 - `bmTint` darkens a boss's colours and `bmHot` reheats its own lights (the Colossus's lava), so a phase needs no second model.
+- `tone(places, rgb)` gives a material's colour corner by corner; `soft` is the crease angle between its own faces (instead of the model's 38°).
 - `alpha` makes a material see-through (glows, the Queen's belly, the Singularity's disc): such faces shade and hide nothing.
 - The Singularity and the Eclipse are modelled as you see them (x toward you, z up the screen) and always face the camera.
 - A crowd is drawn at the smallest fineness: about 700 triangles a bee, only its outside edged (`far()` in `hive.py`).
@@ -154,6 +173,14 @@ Twenty-four of the Infall walking (ten Debris, three Void Acolytes, one White Dw
 | 1.3 | 11.5 ms | 13.1 ms |
 | 3 | 15.3 ms | 17.1 ms |
 
+Twenty-four zombies walking (eight Shamblers, four Runners, two of each other), the whole scene, drawn by the processor (the middle of four or five runs, which
+spread by a third; where the graphics card poses and lights them, Docs/ViewGpu.md, their size hardly counts):
+
+| Zoom | Built in code | Blender |
+|---|---|---|
+| 1.3 | 13 ms | 19 ms |
+| 3 | 16 ms | 24 ms |
+
 ## Previews
 
 `VIEW=3d NINJA=0 MODELCLEAN=1 MODELSHEET=enemies:Warden MODELTURN=0.5 ZOOM=4 CAMAT=600,300 Tools/Preview/shot.sh x hud 1 -50 1`; add
@@ -162,3 +189,5 @@ Twenty-four of the Infall walking (ten Debris, three Void Acolytes, one White Dw
 the room; `~guard`: shielding her), `minions:HiveDrone,HiveDrone~dazed,HiveBomber`, and her eggs in the air with `FLANKERS=1 QUEENHOLD=lay,0.35`.
 The cult: `enemies:Wisp,Acolyte~p1~s0.4,ScytheWraith~p2,Mourner~p1,Lamplighter~wind0.9,Gravedigger~h0.2`, `CULTOLD=1` for the ones built in code.
 The Infall: `MODELSHEET=enemies:VoidAcolyte~wind,Pulsar~p2,Collapsar~h0.4,WhiteDwarf~p1`, `INFALLOLD=1` for the ones built in code.
+The zombies: `enemies:Shambler~p8,Runner~walk,Spitter~p4,Crawler~p2,Shrieker~p4,Mender~p4,GraveCaller~p4`, `ZOMBIEOLD=1` for the ones built in code.
+`MODELFINE=<0-2>` holds any of them at one fineness. As the graphics card draws them: `GPU=1` before `shot.sh`, then `SS=4 BIG=1 python3 Tools/Preview/gpu.py x -o`.

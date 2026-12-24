@@ -49,6 +49,8 @@ namespace Arena
         /// ribs, a slack jaw, lit eyes and spore caps grown from its back.
         void MsShambler(Enemy e, Rgba col, float t)
         {
+            if (BmZombie(e, t))
+                return;
             float sway = Mathf.Sin(t * 1.7f + e.Id * 1.3f), k = 0.7f + 0.06f * ((e.Id * 7) % 5);
             bool soul = (e.Phase & Zombies.PhCalled) != 0;
             MsDead(col, out Rgba flesh, out Rgba dark);
@@ -88,6 +90,8 @@ namespace Arena
         /// The Runner: starved and quick, bent into its sprint, its hands flung out behind it, a hood in rags.
         void MsRunner(Enemy e, Rgba col, float t)
         {
+            if (BmZombie(e, t))
+                return;
             MsWalk(e, out float swing, out float amt, out V2 mv);
             MsDead(col, out Rgba flesh, out Rgba dark);
             Rgba rag = new Rgba(0.3f, 0.32f, 0.3f).Mix(col, 0.15f), shorts = new Rgba(0.24f, 0.2f, 0.26f);
@@ -119,6 +123,8 @@ namespace Arena
         /// The Crawler: half a body, hauling itself along on its hands, roots trailing where its legs were; it rears up to hold you.
         void MsCrawler(Enemy e, Rgba col, float t)
         {
+            if (BmZombie(e, t))
+                return;
             MsWalk(e, out float swing, out float amt, out V2 mv);
             bool grab = (e.Phase & Zombies.PhGrab) != 0;
             MsDead(col, out Rgba flesh, out Rgba dark);
@@ -152,6 +158,8 @@ namespace Arena
         /// The Bloater: a belly blown up tight and pulsing, boils lit from inside, small limbs and a head sunk into it.
         void MsBloater(Enemy e, Rgba col, float t)
         {
+            if (BmZombie(e, t))
+                return;
             MsDead(col, out Rgba flesh, out Rgba dark);
             float b = MsLegs(e, 13f, 7f, 4f, dark, flesh, dark, 5f), k = 1f + 0.09f * Mathf.Sin(t * 2.6f + e.Id);
             Rgba boil = new Rgba(0.93f, 1f, 0.45f);
@@ -180,6 +188,8 @@ namespace Arena
         /// The Spitter: hunched over a throat sac of lit acid that swells as it spits, its jaw split wide, acid dripping.
         void MsSpitter(Enemy e, Rgba col, float t)
         {
+            if (BmZombie(e, t))
+                return;
             bool spit = (e.Phase & Zombies.PhAct) != 0;
             MsDead(col, out Rgba flesh, out Rgba dark);
             Rgba acid = new Rgba(0.72f, 1f, 0.48f), rag = new Rgba(0.33f, 0.35f, 0.44f).Mix(col, 0.15f);
@@ -214,6 +224,8 @@ namespace Arena
         /// The Shrieker: a wasted thing in a burial gown, hair to its waist, a mouth far too wide; it throws its arms out and its head back to scream.
         void MsShrieker(Enemy e, Rgba col, float t)
         {
+            if (BmZombie(e, t))
+                return;
             MsWalk(e, out float swing, out float amt, out V2 mv);
             bool cry = (e.Phase & Zombies.PhAct) != 0;
             MsDead(col, out Rgba flesh, out Rgba dark);
@@ -250,6 +262,8 @@ namespace Arena
         /// The Mender: a dead nurse in a gown with a lit cross on its chest and its cap; its hands glow as it heals the horde.
         void MsMender(Enemy e, Rgba col, float t)
         {
+            if (BmZombie(e, t))
+                return;
             bool heal = (e.Phase & Zombies.PhAct) != 0;
             MsDead(col, out Rgba flesh, out Rgba dark);
             float pulse = 0.5f + 0.5f * Mathf.Sin(t * 4f + e.Id);
@@ -286,6 +300,8 @@ namespace Arena
         /// The Grave Caller: a hooded robe, a stone cross chained to its back, a soul lantern; it lifts both hands, soul light in them, to call.
         void MsGraveCaller(Enemy e, Rgba col, float t)
         {
+            if (BmZombie(e, t))
+                return;
             bool call = (e.Phase & Zombies.PhAct) != 0;
             Rgba soul = Game.CallerSoul, robe = col.Mix(MsBoot, 0.5f), deep = col.Mix(MsBoot, 0.75f), stone = new Rgba(0.56f, 0.58f, 0.6f);
             float b = MsRobe(e, robe, deep, soul.Mix(MsBoot, 0.35f), t), beat = Mathf.Sin(t * 14f);

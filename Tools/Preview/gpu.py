@@ -2,7 +2,7 @@
 with the game's own Assets/Resources/Shaders/View.shader and Figures.shader compiled by glslang and spirv-cross.
   gpu.py <name>       out/<name>.gpu (the shaders) against out/<name>.cpu (the camera on the CPU): how far apart, and <name>-gpu.png, <name>-cpu.png
   gpu.py <name> -o    only the first
-Needs: apt-get install glslang-tools spirv-cross libegl1 libgl1-mesa-dri; pip install moderngl numpy pillow. SS=<n>: n x n samples a pixel."""
+Needs: apt-get install glslang-tools spirv-cross libegl1 libgl1-mesa-dri; pip install moderngl numpy pillow. SS=<n>: n x n samples a pixel; BIG=1: a picture twice the size (SS even)."""
 import json, os, re, struct, subprocess, sys, tempfile
 import numpy as np, moderngl
 
@@ -83,7 +83,7 @@ class Program:
 
 class Card:
     def __init__(self, w, h, ss):
-        self.w, self.h, self.ss = w, h, ss
+        self.w, self.h, self.ss, self.big = w, h, ss, 2 if os.environ.get('BIG') and ss % 2 == 0 else 1
         self.gl = moderngl.create_standalone_context(backend='egl', require=420)
         self.own = {'View': Program(self.gl, 'View'), 'Art': Program(self.gl, 'View', True), 'Figures': Program(self.gl, 'Figures')}
         self.plain = self.gl.program(vertex_shader=PLAIN[0], fragment_shader=PLAIN[1]); self.plain['size'] = (w, h)
@@ -126,7 +126,7 @@ class Card:
                 self.own[kind].set(sets, self.w, self.h)
             made[key].render(moderngl.TRIANGLES, vertices=n, first=start)
         self.fbo.depth_mask = True
-        px = np.frombuffer(self.fbo.read(components=3), np.uint8).reshape(self.h, self.ss, self.w, self.ss, 3)[::-1].astype(np.float32).mean((1, 3))
+        px = np.frombuffer(self.fbo.read(components=3), np.uint8).reshape(self.h * self.big, self.ss // self.big, self.w * self.big, self.ss // self.big, 3)[::-1].astype(np.float32).mean((1, 3))
         for vao in made.values(): vao.release()
         return (px + 0.5).astype(np.uint8)
 
