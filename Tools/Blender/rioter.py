@@ -132,16 +132,6 @@ def pose(ball=(0, 0, 0), wobble=(0, 0, 0), swing=((0, 0), (0, 0)), **k):
     return P
 
 
-def wave(u, at): return math.cos(math.tau * (u - at))  # (1 at `at` of a cycle, -1 half a cycle later)
-def eased(u, keys, loops=True):
-    """A curve through keys (when, a number or several), round a cycle that starts over if it `loops`: smooth, and still where two neighbours are alike."""
-    t = [k[0] for k in keys]; v = [np.asarray(k[1], float) for k in keys]; n = len(keys); u = u % 1.0 if loops else u; i = max([j for j in range(n) if t[j] <= u], default=n - 1); at = lambda j: t[j % n] + j // n
-    if i == n - 1 and u < t[0]: u += 1
-    a, b, c, d = (v[(i + j) % n] for j in (-1, 0, 1, 2)); ta, tb, tc, td = (at(i + j) for j in (-1, 0, 1, 2)); h = tc - tb; x = (u - tb) / h; slope = lambda p, q, r, tp, tq, tr: np.where((q - p) * (r - q) > 0, (r - p) / (tr - tp), 0.0)
-    return b * (1 + 2 * x) * (1 - x) ** 2 + c * x * x * (3 - 2 * x) + h * (slope(a, b, c, ta, tb, tc) * x * (1 - x) ** 2 - slope(b, c, d, tb, tc, td) * x * x * (1 - x))
-def sides(l, r): return [tuple(l), tuple(r * V(1, -1, 1))]  # (his left and right, both given as if they were his left)
-
-
 STAND = dict(root=(0, 0, -1.7), hips=(0.05, -0.18, 0), hands=[(17.5, 8, 33.5), (10.5, -9.5, 31)], bars=[(0.1, -0.45, 0.88), (0.1, 0.45, 0.88)], elbows=[(-0.35, 0.55, -1), (-0.45, -0.7, -1)], feet=[(5.2, 0.2, 0, 0), (-5.4, -1.0, 0.0, 0.3)], lean=0.2, yaw=-0.26, head=(-0.04, -0.03, 0), shrug=((0.8, 0, 0.9), (0.4, 0, 0.9)))
 
 

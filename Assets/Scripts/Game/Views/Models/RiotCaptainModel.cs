@@ -10,6 +10,8 @@ namespace Arena
         static readonly Rgba CapCoat = new Rgba(0.17f, 0.23f, 0.45f), CapHat = new Rgba(0.13f, 0.17f, 0.35f), CapSkin = new Rgba(0.72f, 0.48f, 0.36f), CapHair = new Rgba(0.68f, 0.68f, 0.72f),
             CapLining = new Rgba(0.55f, 0.1f, 0.13f), CapBlack = new Rgba(0.1f, 0.1f, 0.13f), CapWood = new Rgba(0.46f, 0.27f, 0.14f), CapPlate = new Rgba(0.5f, 0.61f, 0.86f), CapRim = new Rgba(0.27f, 0.35f, 0.56f);
 
+        static readonly Vector3 CapPea = new Vector3(6.4f, -38.19f, 18.18f);  // his whistle in his right fist, at rest (riot_captain.py: HOLD(-1) + PEA)
+
         void MsCaptain(Enemy e, Rgba col, float t)
         {
             var m = FigureMesh.Get("RiotCaptain");
@@ -106,7 +108,11 @@ namespace Arena
                     FigureCol(m, "Flash", new Rgba(1f, 0.86f, 0.5f), over + 7f, false);
             }
             else if (whistle)
-                FigureCol(m, "Whistle", new Rgba(0.85f, 0.9f, 1f), 1f);
+            {
+                msGloss = 1f;
+                FigureCol(m, "Whistle", KeyBrass.Mix(Rgba.White, 0.2f + 0.2f * Mathf.Sin(t * 40f)), 3f);
+                msGloss = 0.2f;
+            }
             else
                 FigureCol(m, "Baton", CapBlack, 0.4f);
             FigureDraw(m);
@@ -117,12 +123,16 @@ namespace Arena
                     Vector3 p = MsRound(t * 6f + k * MathX.Tau / 4f, 13f, 60f);
                     MsGlow(p.x + 12f, p.y, p.z, 1.8f, 1.8f, 1.8f, new Rgba(1f, 0.95f, 0.6f));
                 }
-            else if (whistle)  // the call going out
-                for (int k = 0; k < 2; k++)
+            else if (whistle)  // the call going out over the top of the shield
+            {
+                Vector3 at = FigureSpot(m, "fistR", CapPea);
+                MsGlow(at.x, at.y, at.z, 4.4f + 0.8f * Mathf.Sin(t * 40f), 4.4f, 4.4f, new Rgba(1f, 0.96f, 0.75f, 0.35f));
+                for (int k = 0; k < 3; k++)
                 {
-                    float u = MathX.Fmod(t * 2.2f + k * 0.5f, 1f), r = 6f + u * 22f;
-                    MsBand(V3(14f + u * 16f, 0f, 47f), V3(0f, 1f, 0f), V3(0f, 0f, 1f), r, r + 1.6f, new Rgba(0.75f, 0.91f, 1f, 0.7f * (1f - u)));
+                    float u = MathX.Fmod(t * 2.2f + k / 3f, 1f), r = 9f + u * 34f, wide = 0.95f - 0.25f * u;
+                    MsBand(V3(at.x, at.y, at.z + 3f), V3(1f, 0f, 0.12f), V3(0f, 1f, 0f), r, r + 2.6f + 1.4f * u, new Rgba(0.8f, 0.94f, 1f, 0.95f * (1f - u * u)), -wide, 2f * wide);
                 }
+            }
         }
     }
 }

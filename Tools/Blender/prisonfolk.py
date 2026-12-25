@@ -1,4 +1,4 @@
-"""What guard.py, rioter.py and shiv.py share. Their pieces are the lineup's own (WardenLineup/parts.py), sculpted standing at rest with the
+"""What guard.py, officers.py, turnkey.py, rioter.py and shiv.py share. Their pieces are the lineup's own (WardenLineup/parts.py), sculpted standing at rest with the
 arms out, then cut down to the game's budget and cut off where the next piece covers them; here too are the skeleton, the poses and the gaits.
 Needs scikit-image and scipy beside bpy and numpy. A field: a function of places (n x 3) that is below 0 inside the thing."""
 import os
@@ -139,6 +139,32 @@ def digits(base, places, n=2, thick=0.2, show=None):
     return {f'N{d}{i}': both(*[rows(d, i, *p) for p in places]) for d in range(n) for i in range(7)}
 
 
+STROKES = dict(S='afgcd', E='adefg', C='adef', U='bcdef', I='m', T='am', F='aefg', O='abcdef', Y='fbgn', R='abefgk')  # which of a letter's strokes it has
+LINES = dict(a=(0, 1, 1, 1), b=(1, 1, 1, 0.5), c=(1, 0.5, 1, 0), d=(0, 0, 1, 0), e=(0, 0.5, 0, 0), f=(0, 1, 0, 0.5), g=(0, 0.5, 1, 0.5), k=(0.3, 0.5, 1, 0), m=(0.5, 1, 0.5, 0), n=(0.5, 0.5, 0.5, 0))
+def letters(base, word, way, at, right, tall, wide, gap, thick=0.35, w=0.3):
+    """A word on `base` in plain strokes, about its middle `at`, `right` the reader's right; each letter `tall` and `wide`, `gap` between."""
+    at, right = np.asarray(at, float), np.asarray(right, float); up = V(0, 0, 1); n = len(word); g = []
+    for i, ch in enumerate(word):
+        for q in STROKES[ch]:
+            x0, z0, x1, z1 = LINES[q]; a, b = (right * ((i - (n - 1) / 2) * (wide + gap) + (x - 0.5) * wide) + up * (z - 0.5) * tall for x, z in ((x0, z0), (x1, z1))); d = unit(b - a); g.append(bar([at + a - d * w * 0.9, at + b + d * w * 0.9], w, np.cross(d, way)))
+    return Laid(base, way, lambda l: g, thick)
+
+
+class Hoop:
+    """Bands laid right round the field about the upright line at `x`: rows(level) -> (height, half how tall, how many sides) of each."""
+    def __init__(self, f, rows, lift=0.3, x=0.0): self.f, self.rows, self.lift, self.x = f, rows, lift, x
+    def at(self, level):
+        P, T = [], []; k = 0
+        for z, half, n in self.rows(level):
+            q = np.arange(n) * math.tau / n; d = np.stack([np.cos(q), np.sin(q), 0 * q], 1); lift = self.lift + 9 * (1 / math.cos(math.pi / n) - 1) * 0.6
+            for s in (-1, 1):
+                o = V(self.x, 0, z + s * half); t = np.zeros(n)
+                for _ in range(60): t = np.minimum(t + self.f((o + d * (26 - t[:, None])).astype(clay.F)) * 0.8, 26)
+                P.append(o + d * (26 - t[:, None] + lift))
+            j = np.arange(n); i = (j + 1) % n; T += [np.stack([k + j, k + i, k + n + i], 1), np.stack([k + j, k + n + i, k + n + j], 1)]; k += 2 * n
+        return clay.Mesh(np.concatenate(P), np.concatenate(T))
+
+
 def bar(pts, half, across):
     """A strip's grid: along pts, `half` (or one a point) to each side the way `across`."""
     pts = np.asarray(pts, float); h = np.broadcast_to(np.asarray(half, float), (len(pts),))[:, None]; return np.stack([pts - h * np.asarray(across, float), pts + h * np.asarray(across, float)], 1)
@@ -172,22 +198,22 @@ def drawn(rows, names, level, over=()):
 
 # --- the body ---
 class Folk:
-    """One's sizes: hip height, shoulders, reach, hands; y + is its left ('L')."""
+    """One's sizes: hip height, shoulders, reach, hands; y + is its left ('L'). grip: how thick what it holds is (a pair: in its left, its right)."""
     def __init__(self, hip, broad=1.0, reach=23.0, hand=1.0, grip=0.45, foot=6.4, hem=4.4, gap=4.6, wide=1.0, lean=(0.0, 0.0)):
         self.lean = lean  # (how far what's in its left and right hand leans from square in the fist toward the knuckles)
-        self.hip, self.broad, self.hand, self.grip, self.foot, self.hem = hip, broad, hand, grip, foot, hem
+        self.grips = (grip, grip) if np.isscalar(grip) else tuple(grip); self.hip, self.broad, self.hand, self.foot, self.hem = hip, broad, hand, foot, hem
         self.p = parts.Pose(hip, ((0, -foot, -0.12), (0, foot, 0.12))); self.arm = Arm(V(0, 10.6 * broad, hip + 13), AD, AN, reach / 2, reach / 2, 5 * hand, hand)
-        self.off = self.offset(grip)  # from its wrist to the middle of what it holds
+        self.offs = tuple(self.offset(g) for g in self.grips)  # from its wrists to the middle of what they hold
         self.ankle = V(-0.6, foot, hem); a = np.array((0, gap * wide, hip - 0.5)); self.thigh = a; self.knee = np.array(clay.ik(a, self.ankle, (1, 0.18, 0.1), float(np.linalg.norm(a - self.ankle)) * 1.03 + 0.3), float)
 
     def offset(self, grip): return AD * 5 * self.hand - AN * (grip + 0.85 * self.hand)
     def wrist(self, k): return self.arm.at(self.arm.up + self.arm.fore, k=k)
     def wrists(self): return self.wrist(-1), self.wrist(1)  # (the lineup's order)
-    def held(self, k, grip=None): return self.wrist(k) + self.offset(grip or self.grip) * V(1, k, 1)
+    def held(self, k, grip=None): return self.wrist(k) + self.offset(grip or self.grips[k < 0]) * V(1, k, 1)
     def hold(self, k, lean=0.0, grip=None):
         """A frame where its hand closes: z along the hole in its fist (or along what it holds, `lean`ing), x toward the knuckles."""
         d = X * math.cos(lean) + AD * V(1, k, 1) * math.sin(lean); return clay.aim(self.held(k, grip), d, AD * V(1, k, 1))
-    def fist(self, k, grip=None): q = self.hold(k, 0, grip); g = grip or self.grip; return lambda P: parts.fist(q(P) / self.hand, k, g / self.hand) * self.hand
+    def fist(self, k, grip=None, trigger=False): q = self.hold(k, 0, grip); g = grip or self.grips[k < 0]; return lambda P: parts.fist(q(P) / self.hand, k, g / self.hand, trigger) * self.hand
 
     def palm(self, k, curl=0.42, spread=0.2):
         """An open hand, its thumb ahead at rest."""
@@ -224,7 +250,7 @@ class Folk:
 
 # --- what a prisoner is made of: rows for drawn() ---
 def face_rows(t, h, R, buzz=True, stubble=True, mouth='shout', tris=(840, 210, 60), cover=()):
-    """A head (parts.head's fields in t, in its frame h): the skin, cropped hair, stubble, its eyes, a mouth (shouting, or a crooked line). cover: what lies over it."""
+    """A head (parts.head's fields in t, in its frame h): the skin, cropped hair, stubble, its eyes, a mouth (shouting, worried, or a crooked line). cover: what lies over it."""
     face = t.f['Head']; ahead = V(-1, 0, 0); eye = lambda P: np.minimum(t.f['EyeL'](P), t.f['EyeR'](P)); s = h.s
     def crop(P):
         q = h(P); y = np.abs(q[:, 1]); up = 3.3 + 0.16 * (q[:, 0] - 3) - 0.75 * clay.step(3.4, 5, y); lim = np.where(q[:, 0] > 0, up, np.maximum(-3.6, up + 1.15 * q[:, 0])); return np.maximum(np.maximum(face(P) - 0.3, lim - q[:, 2]), y - 5.4)
@@ -234,10 +260,11 @@ def face_rows(t, h, R, buzz=True, stubble=True, mouth='shout', tris=(840, 210, 6
     if buzz: cuts.append((crop, 0.12)); extra.append(('Buzz', 'Buzz', crop, (190, 56, 18), 'head', dict(h=0.2, cuts=[(face, 0.6)] + [(c, 0.3) for c in cover])))
     if stubble: cuts.append((beard, 0.08)); extra.append(('Stubble', 'Stubble', beard, (170, 44, 0), 'head', dict(h=0.17, cuts=[(face, 0.5)])))
     lip = lambda P: clay.ell(np.stack([h(P)[:, 0], np.abs(h(P)[:, 1]), h(P)[:, 2]], 1), (4.4, 0, -4.1), (1.75, 2.75, 2.5)) * s
+    line = ((-1.7, -4.45), (-0.6, -3.8), (0.6, -3.8), (1.7, -4.45)) if mouth == 'worry' else ((-1.7, -3.95), (-0.6, -3.85), (0.7, -3.65), (2.1, -3.15))
     if mouth == 'shout':
         extra.append(('Mouth', 'Mouth', Laid(lip, ahead, lambda l: [disc(h.w(12, 0, -3.95), lambda q: s / math.hypot(math.cos(q) / 2.05, math.sin(q) / 1.4), (10, 6, 4)[l])], 0.12), (9, 9, 9), 'head', {}))
         extra.append(('Teeth', 'Teeth', Laid(lip, ahead, lambda l: [bar([h.w(12, y, -3.95 + 0.98 * math.sqrt(max(0, 1 - (y / 2.05) ** 2)) - 0.12) for y in np.linspace(-1.55, 1.55, 5 if l == 0 else 3)], 0.36 * s, (0, 0, 1))] + ([bar([h.w(12, y, -3.95 - 0.98 * math.sqrt(max(0, 1 - (y / 2.05) ** 2)) + 0.05) for y in np.linspace(-1.4, 1.4, 5)], 0.27 * s, (0, 0, 1))] if l == 0 else []), 0.24), (9, 9, 0), 'head', {}))
-    else: extra.append(('Mouth', 'Mouth', Laid(face, ahead, lambda l: [bar([h.w(12, y, z) for y, z in ((-1.7, -3.95), (-0.6, -3.85), (0.7, -3.65), (2.1, -3.15))[:: 1 if l == 0 else 3]], (0.1, 0.26, 0.26, 0.12)[:: 1 if l == 0 else 3], (0, 0, 1))], 0.25), (9, 9, 0), 'head', {}))
+    else: extra.append(('Mouth', 'Mouth', Laid(face, ahead, lambda l: [bar([h.w(12, y, z) for y, z in line[:: 1 if l == 0 else 3]], (0.1, 0.26, 0.26, 0.12)[:: 1 if l == 0 else 3], (0, 0, 1))], 0.25), (9, 9, 0), 'head', {}))
     return [('Head', 'Skin', face, tris, R.neck, dict(h=0.18, cuts=cuts)), *extra, ('Eyes', 'Eye', eye, (80, 16, 0), 'head', dict(h=0.14, cuts=[(face, -0.02)])),
             ('Pupils', 'Pupil', Laid(eye, ahead, lambda l: [disc(h.w(12, k * 2.0, 0.2), 0.62, 8 if l == 0 else 4) for k in (-1, 1)], 0.05), (9, 9, 0), 'head', {}), ('Brows', 'Brow', t.f['Brows'], (60, 16, 6), 'head', dict(h=0.14, cuts=[(face, 0.1)]))]
 
@@ -247,29 +274,42 @@ def boot_rows(t, legs, R, tris=(250, 80, 24)):
 
 
 # --- the poses, in the body frame ---
-def grasp(P, folk, k, at, bar, elbow, free=False, shrug=(0, 0, 0)):
+def grasp(P, folk, k, at, bar, elbow, free=False, shrug=(0, 0, 0), point=None):
     """An arm reaching so what its hand holds is at `at`, pointing `bar` out of its thumb's side (free: only about that way, its wrist straight);
-    shrug: its shoulder moved off its joint."""
+    shrug: its shoulder moved off its joint; point: where its knuckles point, whatever its forearm does (a gun's barrel)."""
     t = 'L' if k > 0 else 'R'; m = V(1, k, 1); ca, sa = math.cos(folk.lean[k < 0]), math.sin(folk.lean[k < 0]); b = unit(V(*bar)); rest = np.stack([AD * m, AN * m, X], 1); at = np.asarray(at, float); d = unit(at - P.spot('chest', folk.arm.at(0, k=k)) - shrug)
     for i in range(14):
         if free: b = unit(V(*bar) - d * np.dot(V(*bar), d))
-        x = d - b * np.dot(d, b); x = unit(x) if np.linalg.norm(x) > 0.05 else unit(np.cross(b, V(0, 1, 0)))
+        x = d if point is None else unit(V(*point)); x = x - b * np.dot(x, b); x = unit(x) if np.linalg.norm(x) > 0.05 else unit(np.cross(b, V(0, 1, 0)))
         if not free: x, c = b * sa + x * ca, b * ca - x * sa
         else: c = b
         r = np.stack([x, np.cross(c, x) * k, c], 1) @ rest.T
-        a = P.spot('chest', folk.arm.at(0, k=k)) + shrug; w = at - r @ (folk.off * m) - a; w *= max(1, 0.9 * folk.arm.up / np.linalg.norm(w)); d = unit(d + limb(P, 'uarm' + t, 'farm' + t, a + w, V(*elbow), V(-1, 0, 0), shrug))  # (never folded up)
+        a = P.spot('chest', folk.arm.at(0, k=k)) + shrug; w = at - r @ (folk.offs[k < 0] * m) - a; w *= max(1, 0.9 * folk.arm.up / np.linalg.norm(w)); d = unit(d + limb(P, 'uarm' + t, 'farm' + t, a + w, V(*elbow), V(-1, 0, 0), shrug))  # (never folded up)
     if free: b = unit(V(*bar) - d * np.dot(V(*bar), d)); r = np.stack([d, np.cross(b, d) * k, b], 1) @ rest.T
     P.set('fist' + t, r)
 
 
-def stand(folk, bones, root=(0, 0, 0), hips=(0, 0, 0), lean=0.0, yaw=0.0, roll=0.0, head=(0, 0, 0), hands=None, bars=None, elbows=None, feet=None, free=(False, True), shrug=((0, 0, 0), (0, 0, 0))):
-    """A figure in a pose. hips, head: pitch, yaw, roll; lean, yaw, roll: its chest's; hands, bars, elbows, free, shrug: left then right (grasp); feet: each
-    one's step from its place, up, and its pitch."""
+def stand(folk, bones, root=(0, 0, 0), hips=(0, 0, 0), lean=0.0, yaw=0.0, roll=0.0, head=(0, 0, 0), hands=None, bars=None, elbows=None, feet=None, free=(False, True), shrug=((0, 0, 0), (0, 0, 0)), point=(None, None), toes=(0.0, 0.0)):
+    """A figure in a pose. hips, head: pitch, yaw, roll; lean, yaw, roll: its chest's; hands, bars, elbows, free, shrug, point: left then right (grasp);
+    feet: each one's step from its place, up, and its pitch; toes: how far each is turned to its left."""
     P = Pose(bones); P.set('pelvis', turn(*hips), root); P.set('spine', turn(lerp(hips[0], lean, 0.55), lerp(hips[1], yaw, 0.5), lerp(hips[2], roll, 0.5))); P.set('chest', turn(lean, yaw, roll)); P.set('head', turn(*head)); toe = 6.4
     for i, (k, t) in enumerate(((1, 'L'), (-1, 'R'))):
-        grasp(P, folk, k, hands[i], bars[i], elbows[i], free[i], np.asarray(shrug[i], float)); x, y, z, pitch = feet[i]; piv = V(toe if pitch > 0 else -2.6, 0, 0) - V(folk.ankle[0], 0, 0) - V(0, 0, folk.hem)
-        at = folk.ankle * V(1, k, 1) + V(x, y, z) + piv - turn(pitch) @ piv; limb(P, 'thigh' + t, 'shin' + t, at, V(1, k * 0.2, 0.1), V(1, k * 0.18, 0.1)); P.set('foot' + t, turn(pitch, k * 0.1))
+        grasp(P, folk, k, hands[i], bars[i], elbows[i], free[i], np.asarray(shrug[i], float), point[i]); x, y, z, pitch = feet[i]; piv = V(toe if pitch > 0 else -2.6, 0, 0) - V(folk.ankle[0], 0, 0) - V(0, 0, folk.hem)
+        at = folk.ankle * V(1, k, 1) + V(x, y, z) + turn(0, toes[i]) @ piv - turn(pitch, toes[i]) @ piv; limb(P, 'thigh' + t, 'shin' + t, at, turn(0, toes[i]) @ V(1, k * 0.2, 0.1), V(1, k * 0.18, 0.1)); P.set('foot' + t, turn(pitch, k * 0.1 + toes[i]))
     return P
+
+
+class Held:
+    """A gun in two hands: `main`, `other`: where the left and the right hand close on it, in its own frame (x the way it points, z up; clay.aim's), as the lineup's do."""
+    def __init__(self, folk, main, other): self.folk, self.main, self.other = folk, main, other
+    def rest(self):
+        """Its frame at rest, in the left fist."""
+        q = self.folk.hold(1); R = q.R @ self.main.R.T; s = self.folk.hand; return clay.Fr(q.o - R @ self.main.o * s, R=R, s=s)
+    def at(self, o, pitch=0.0, yaw=0.0, roll=0.0, hand=None):
+        """What stand() takes to hold it at `o`, turned so; hand: the right one elsewhere (its place, bar, point) instead."""
+        R = turn(pitch, yaw, roll); o = np.asarray(o, float); g = [(o + R @ h.o * self.folk.hand, R @ h.R[:, 2], R @ h.R[:, 0]) for h in (self.main, self.other)]
+        if hand is not None: g[1] = tuple(np.asarray(q, float) for q in hand)
+        return dict(hands=[tuple(q[0]) for q in g], bars=[tuple(q[1]) for q in g], point=tuple(tuple(q[2]) for q in g), free=(False, False))
 
 
 def with_(p, **k): return {**p, **k}
@@ -280,3 +320,14 @@ def step(u, half, lift, push, stance=0.5):
     u %= 1.0
     if u < stance: v = u / stance; return (half * (1 - 2 * v), 0, 0, push * smooth(0.62, 1, v) - 0.3 * smooth(0.22, 0, v))
     v = (u - stance) / (1 - stance); return (-half * math.cos(math.pi * v), 0, lift * (math.sin(math.pi * v) ** 0.8), push * (1 + 0.35 * math.sin(math.pi * min(1, v * 1.6))) * (1 - smooth(0.1, 0.72, v)) - 0.3 * smooth(0.7, 1, v))
+
+
+def wave(u, at): return math.cos(math.tau * (u - at))  # (1 at `at` of a cycle, -1 half a cycle later)
+def eased(u, keys, loops=True):
+    """A curve through keys (when, a number or several), round a cycle that starts over if it `loops`: smooth, and still where two neighbours are alike."""
+    t = [k[0] for k in keys]; v = [np.asarray(k[1], float) for k in keys]; n = len(keys); u = u % 1.0 if loops else u; i = max([j for j in range(n) if t[j] <= u], default=n - 1); at = lambda j: t[j % n] + j // n
+    if i == n - 1 and not loops: return v[-1]
+    if i == n - 1 and u < t[0]: u += 1
+    a, b, c, d = (v[(i + j) % n] for j in (-1, 0, 1, 2)); ta, tb, tc, td = (at(i + j) for j in (-1, 0, 1, 2)); h = tc - tb; x = (u - tb) / h; slope = lambda p, q, r, tp, tq, tr: np.where((q - p) * (r - q) > 0, (r - p) / (tr - tp), 0.0)
+    return b * (1 + 2 * x) * (1 - x) ** 2 + c * x * x * (3 - 2 * x) + h * (slope(a, b, c, ta, tb, tc) * x * (1 - x) ** 2 - slope(b, c, d, tb, tc, td) * x * x * (1 - x))
+def sides(l, r): return [tuple(l), tuple(r * V(1, -1, 1))]  # (his left and right, both given as if they were his left)

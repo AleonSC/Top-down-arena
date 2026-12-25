@@ -139,6 +139,8 @@ namespace Arena
                 V2 rp = GasHandAt(body, face, r, 1.9f, 0.5f);
                 V2 ground = V2.Lerp(rp, land, u);
                 float z = Mathf.Lerp(GasLobLift, 0f, u) + GasLobArc * 4f * u * (1f - u);
+                if (MsFlyingCanister(e, ground, (land - rp).Angle, z, u, (land - rp).Length))
+                    return;  // (the 3D view: its model, Views/Models/GrenadierModel.cs)
                 for (int k = 5; k >= 1; k--)
                 {
                     float ut = Mathf.Max(0f, u - k * 0.04f), zt = Mathf.Lerp(GasLobLift, 0f, ut) + GasLobArc * 4f * ut * (1f - ut);
