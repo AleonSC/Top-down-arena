@@ -12,6 +12,8 @@ namespace Arena
     {
         float WardenFacing(Enemy e, float t)
         {
+            if (WdMoves)
+                return WdMotionOf(e, t).Face;  // (WardenMoves.cs)
             WardenPose(e, t, out float face, out _, out _, out _, out _, out float tilt);
             return face + tilt;
         }
@@ -20,6 +22,11 @@ namespace Arena
         void MsWarden(Enemy e, Rgba col, float t)
         {
             const float broad = 1.26f;
+            if (WdMoves)
+            {
+                BmWardenMove(BmModel.Get("Warden"), e, WdMotionOf(e, t), t);  // (moves animated in Blender: WardenMoves.cs, WardenBlender.cs)
+                return;
+            }
             var pose = WardenPose(e, t, out _, out float k, out float recoil, out float crouch, out float flare, out _);
             var made = WardenBlender ? BmModel.Get("Warden") : null;
             if (made != null)
@@ -136,10 +143,10 @@ namespace Arena
         }
 
         /// The Warden's riot shield, standing before him: see-through, steel-rimmed, more cracks as it wears (its reach on the floor: WardenLook.cs).
-        void MsWardenShield(Enemy e, float b)
+        void MsWardenShield(Enemy e, float b, float lift = 0f)
         {
             int crack = Game.WardenShieldCrack(e.Warden);
-            float mid = WardenFacing(e, 0f) - e.Warden.Aux, R = 23.5f + 7f, wide = 1f, z0 = 4f, z1 = 47f + b;
+            float mid = WardenFacing(e, 0f) - e.Warden.Aux, R = 23.5f + 7f, wide = 1f, z0 = 4f + lift, z1 = 47f + b + lift;
             Rgba steel = new Rgba(0.8f, 0.88f, 1f), rim = steel.Mix(MsBoot, 0.45f);
             msGloss = 1f;
             for (int i = 0; i <= 10; i++)

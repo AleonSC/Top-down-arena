@@ -7,7 +7,7 @@ the figure built in code. Waiting for the owner's pick. Top-down is unchanged.
 
 | Boss | Posed | Its poses |
 |---|---|---|
-| Warden | yes | `WardenBlender.cs` |
+| Warden | yes | `WardenBlender.cs`, his moves animated (`WardenMoves.cs`) |
 | Colossus | yes | `ColossusBlender.cs` |
 | Duelist (and his decoys) | yes | `DuelistBlender.cs` |
 | Lich (and the Wraith) | yes | `LichBlender.cs` |
@@ -65,7 +65,7 @@ real hands and faces, and soft shadows baked into the folds, which code solids c
    hit flash and tints as every other figure.
 4. `BossBlender.cs` has the joints a pose turns its groups about (`BmBone.Turn`: a group modelled in its place, turned at a joint; `BmBone.Along`: a
    limb's piece in its own frame, x along the bone, `Part.into` in Python; `BmLimb`: both pieces and the joint between them; `BmSleeve`: a sleeve in one piece that bends by its weight; `BmFist`: a hand round a rod; `BmEase`: gestures flowing into each other; `BmCloth`: a cape or skirt, looser the further down its weight says). `shapes.py` holds what their scripts share: cut stone, torn cloaks, hoods, bones, flames, lightning.
-5. `WardenBlender.cs` has his poses: the same hands and reach as before, plus a lean and turn from the waist, elbows in one piece, a coat that streams.
+5. `WardenBlender.cs` puts his parts together: a lean and turn from the waist, elbows in one piece, a coat that streams. What he does is animated in Blender too ("The Warden's moves" below).
 6. `hive.py` builds the eight bees (`build.sh hive [Worker ...]`: 6 s) from shared parts (abdomen plates, fur, veined wings, legs) and the Queen's own (`HiveDrone`, `HiveDroneGold` for yours, `HiveBomber`, `HiveEgg`); `HiveBlender.cs` and `QueenKinBlender.cs` pose them.
 
 | Bee | Dressed as | What it shows |
@@ -196,6 +196,33 @@ The Penumbral Court: `penumbral.py` builds it (`build.sh penumbral [Ember ...]`:
 | Shrieker | a gown she was buried in, black hair to the waist, a dead wreath, black tears | adrift, hands limp; screaming, arms fly out, jaw down to its chest, a light in its throat |
 | Mender | a dead nurse: cap and apron with lit crosses, a stitched cheek, a satchel of vials | healing, both hands lift with a lit cross over each |
 | Grave Caller | a deep cowl and torn robe, a mossy grave cross chained to its back, a collar of finger bones, a soul lantern | calling, both hands thrown up, a soul burning over each |
+
+## The Warden's moves
+
+Status: **built (Dec 25)**, 3D view only; top-down is unchanged. His attacks are animations: a wind-up, the hit, the follow-through, with planted feet and his coat simulated as cloth.
+
+- `Tools/Blender/warden_moves.py` has the 26 clips, `moves_kit.py` the rig, its controls and the export. `Tools/Blender/build.sh wardenmoves` (20 s) writes `Assets/Resources/Models/WardenMoves.bytes`
+  (740 KB): 60 poses a second, the coat 30. `CLOTH=0` skips the cloth, `BLEND=<file.blend>` saves the scene to look at.
+  The poses come out the same each time; the coat of a clip or two can fall a little differently (Blender's cloth solver), so look at them after a rebuild.
+- `WardenMoves.cs` picks the clip and its time from what the fight says, and `BmWardenMove` (`WardenBlender.cs`) puts his parts there. Without the file he's posed in code as before (`BmWarden`).
+- **On the shot, always**: each clip has the frame its shot leaves on, and the host tells how long until his next volley (`WardenState.ShotIn`, `ShotEvery`; `WardenBeat` in `Core/Warden.cs`; suite `wardenbeat`),
+  so the frame falls on the shot at any fire rate, for a client too. With little time between volleys only the wind-up and the settling get shorter.
+- Between turns he draws and puts away what the next one needs (`WardenTurnBeside`).
+
+| Turn | What he does |
+|---|---|
+| Rings | crosses his arms, draws up a boot, stamps and flings his arms wide: the ring goes out (left and right boot by turns) |
+| Fan | shotgun at the shoulder: the shot, the kick, the pump racked (a shell flies), sighted again |
+| Spiral | shotgun and baton held out opposite ways, one along each arm of the spiral, stepping round |
+| Searchlight | radios the tower, points out the light with his baton; the net is swung overhead and thrown |
+| Cross | runs up, leaps, slams the baton into the floor: the cross goes out from it |
+| Gas | tears the cans off his belt and lobs them; they fly to their marks |
+| Rioters | slams a riot shield down and fires over its rim |
+| Charge | paws the floor, sprints slashing, skids to a stop |
+| Last stand | stomps each ring out, weapons crossed, then thrusts them along the streams |
+| Else | staggered and dazed, an arm over his eyes in the light, his three phase changes |
+
+A new clip: `m.clip(name, length, loops)` in `warden_moves.py`, keyed control by control, then a case in `WdClip` (`WardenMoves.cs`).
 
 ## The heroes
 
@@ -352,7 +379,7 @@ Eight players walking with their weapons, one of each class, the whole scene (4.
 ## Previews
 
 `VIEW=3d NINJA=0 MODELCLEAN=1 MODELSHEET=enemies:Warden MODELTURN=0.5 ZOOM=4 CAMAT=600,300 Tools/Preview/shot.sh x hud 1 -50 1`; add
-`WARDENOLD=1` for the figure built in code. The bees: `MODELSHEET=enemies:Worker,Soldier~p1,Hornet~p1~wind0.7,HoneyLobber~lob0.8` (each with its state:
+`WARDENOLD=1` for the figure built in code. His moves, through the real fight: `WARDENMOVE=Fan,0 NINJA=0 VIEW=3d ZOOM=3 CAMAT=warden FRAMES=60 CLIPSTEP=2 FPS=30 Tools/Preview/clip.sh fan hud -50 9 1`. The bees: `MODELSHEET=enemies:Worker,Soldier~p1,Hornet~p1~wind0.7,HoneyLobber~lob0.8` (each with its state:
 `MODELPOSE` in `ShotModels.cs`), `HIVEOLD=1` for the ones built in code. The Queen's own: `enemies:HiveDrone,HiveDrone~guard,HiveBomber~p2,HiveEgg~h0.4` (HiveDrone: a Shard with her in
 the room; `~guard`: shielding her), `minions:HiveDrone,HiveDrone~dazed,HiveBomber`, and her eggs in the air with `FLANKERS=1 QUEENHOLD=lay,0.35`.
 The cult: `enemies:Wisp,Acolyte~p1~s0.4,ScytheWraith~p2,Mourner~p1,Lamplighter~wind0.9,Gravedigger~h0.2`, `CULTOLD=1` for the ones built in code.

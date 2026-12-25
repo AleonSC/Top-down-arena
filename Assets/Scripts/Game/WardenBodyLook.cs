@@ -397,7 +397,7 @@ namespace Arena
                 return;
             if (w.Turn == WardenTurn.Cross && !w.Dashing)
             {
-                float q = (MathX.Fmod(w.TurnT, 3f) - 1.15f) / 0.6f;
+                float q = (MathX.Fmod(w.TurnT, 3f) - (WdMoves ? 1f : 1.15f)) / 0.6f;
                 if (q >= 0f && q < 1f)
                 {
                     Arc(pos, r + 6f + q * 80f, 4f * (1f - q), new Rgba(1f, 0.78f, 0.47f, 1f - q), 40);
