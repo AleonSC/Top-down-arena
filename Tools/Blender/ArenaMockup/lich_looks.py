@@ -4,37 +4,16 @@ green walls they were lost. All of them pieces a rule can lay: panels 72 along a
 graves, hands and bones (his attacks come out of them) and anything green (acid) or red (his shots); no soul jars on a wall (a Phylactery is one)."""
 from stage import *
 from types import SimpleNamespace
-from bones import (SOUL, Model, flame, knuckles, long_bone, lying, mossy, old_bone, rib, shrouded, skulls, soul_fire, standing, turned, vertebra)
+from bones import SOUL, Model, flame, knuckles, long_bone, lying, old_bone, rib, shrouded, skulls, soul_fire, standing, turned, vertebra
 from chapel import cloth, cut, lancet_line, ledger, pierced, ringed, timber
+from churchyard import (COPING, PLINTH, chest_tomb, climb, courses, fall, finial, flags, framed, grow, lantern, pick, pier, rune, setts, spear, stone, strokes,
+                        tomb_front, tomb_frame, tomb_gate, tree, yard)
 from looks import LAMPS, SEAMS, cell, key, lamped, tops
 from reaper_looks import SHORT, lit, pads
-from wax import around, on_face, on_top, string
+from wax import around, on_face, on_top
 
 
 # --- shared --------------------------------------------------------------------------------------------------------------------------------
-
-RUNES = ([(0, 1.6), (1.2, 0), (0, -1.6), (-1.2, 0), (0, 1.6)], [(-1.1, 1.4), (1.1, 1.4), (-1.1, -1.4), (1.1, -1.4)], [(0, -1.7), (0, 1.7), (1.2, .5), (0, -.2), (-1.2, .5)])  # (the ones on his stole)
-
-
-def pick(models, *k):
-    return models[int(dice(*k) * len(models)) % len(models)]
-
-
-def framed(M):
-    return lambda u, v, h: M @ (Vector((u, v, h)) * U)
-
-
-def strokes(mat, put, line, w, h0, h1):
-    for (a, b), (c, d) in zip(line, line[1:]):
-        l = math.hypot(c - a, d - b)
-        u, v = (c - a) / l * w, (d - b) / l * w
-        cut(mat, put, [(a - u + v, b - v - u), (c + u + v, d + v - u), (c + u - v, d + v + u), (a - u - v, b - v + u)], h0, h1)
-
-
-def rune(mat, put, k, r, h0, h1, u=0., v=0., turn=0.):
-    c, s = math.cos(turn), math.sin(turn)
-    strokes(mat, put, [(u + r * (x * c - y * s), v + r * (x * s + y * c)) for x, y in RUNES[k % 3]], r * .14, h0, h1)
-
 
 def seal(ink, hollow, mid):
     """His seal in the middle of the floor: a skull in a ring of runes, worn flat."""
@@ -238,140 +217,27 @@ def ossuary():
     return .45
 
 
-# --- graveyard: mossy stone and iron by moonlight ---------------------------------------------------------------------------------------------
-
-def headstone(k, w, h):
-    """A headstone's outline (u, v), counter-clockwise: rounded, pointed, shouldered or a cross."""
-    arc = lambda r, v, a0=0, a1=180, n=12: [(r * math.cos(math.radians(a0 + (a1 - a0) * i / n)), v + r * math.sin(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n + 1)]
-    if k == 0:
-        return [(-w, 0), (w, 0)] + arc(w, h - w)
-    if k == 1:
-        return lancet_line(2 * w, 0, h - 1.73 * w)
-    if k == 2:
-        return [(-w, 0), (w, 0), (w, h - w * .8), (w * .72, h - w * .72)] + arc(w * .72, h - w * .72)[1:-1] + [(-w * .72, h - w * .72), (-w, h - w * .8)]
-    t = w * .30
-    return [(-t, 0), (t, 0), (t, h * .56), (w * .86, h * .56), (w * .86, h * .56 + 2 * t), (t, h * .56 + 2 * t), (t, h), (-t, h), (-t, h * .56 + 2 * t), (-w * .86, h * .56 + 2 * t), (-w * .86, h * .56), (-t, h * .56)]
-
-
-def mist(name):
-    """His light through a fog: brightest at the ground."""
-    m = Mat(name, (.02, .04, .03), .9, spec=.1)
-    z = m.n('ShaderNodeSeparateXYZ')
-    m.link(m.coords(), z.inputs[0])
-    m.link(mix(m, ramp(m, z.outputs[2], .15, 1.5, 0, 1), (.55, 1., .74), (.10, .40, .27)), 'Emission Color')
-    k = m.n('ShaderNodeMath', operation='MULTIPLY')
-    m.link(ramp(m, z.outputs[2], .1, 1.9, 1.15, .10), k.inputs[0])
-    m.link(ramp(m, noise(m, 1.3, 4., .6, .8), .34, .64, .45, 1.2), k.inputs[1])
-    m.link(k.outputs[0], 'Emission Strength')
-    return m.m
-
+# --- graveyard: outdoors, by moonlight --------------------------------------------------------------------------------------------------------
 
 def graveyard():
-    walls = [mossy('Wall stone %d' % k, c, much=.42) for k, c in enumerate(((.262, .272, .290), (.300, .308, .322), (.226, .238, .260)))]
-    cope, dark, slab_ = mossy('Coping', (.335, .342, .350), much=.72), concrete('Mortar', (.100, .102, .112)), mossy('Tomb lid', (.315, .322, .332), much=.18)
-    graves = [mossy('Headstone %d' % k, c, much=.34, stain=.6) for k, c in enumerate(((.46, .455, .45), (.36, .375, .40), (.42, .40, .375)))]
-    cut_, turf = Mat('Lettering', (.125, .130, .140), .9).m, mossy('Turf', (.120, .098, .070), (.105, .135, .060), .95, .6, .95)
-    paving = [mossy('Paving %d' % k, c, (.085, .110, .055), .10, .55, .74) for k, c in enumerate(((.176, .180, .192), (.202, .205, .215), (.154, .160, .174)))]
-    iron, red, fire = painted('Railing', (.070, .074, .084), .45, .7, .14, (.30, .18, .12)), glow('Red', RED, 14.), flame(soul_fire())
-    behind, glass_ = mist('Light in the tomb'), clear('Lantern pane', (.86, 1., .92), .08, .92)
-    bark, rng = timber('Dead bark', (.330, .300, .290), 'z', .55, .92), np.random.default_rng(4)
-
-    def tint(name, a, b, rough=.8):
-        m = Mat(name, a, rough, 0., spec=.2)
-        m.link(mix(m, m.n('ShaderNodeObjectInfo').outputs['Random'], a, b), 'Base Color')
-        return m.m
-    grass, ivy, fallen = tint('Grass', (.120, .165, .065), (.235, .225, .105)), tint('Ivy', (.070, .130, .062), (.140, .195, .085), .5), tint('Fallen leaf', (.30, .175, .085), (.185, .115, .075))
-    tufts = []
-    for q in range(4):  # a tuft of grass, x right, y away, z up
-        vs, fs = [], []
-        for k in range(15):
-            a, r, high = rng.uniform(0, 6.28), rng.uniform(0, 1.8), rng.uniform(2.6, 6.2)
-            c, o = np.array((r * math.cos(a), r * math.sin(a), 0)), np.array((math.cos(a), math.sin(a), 0)) * rng.uniform(.4, 2.6)
-            w, i = np.array((-math.sin(a), math.cos(a), 0)) * .34, len(vs)
-            vs += [c - w, c + w, c + o * .35 + w * .8 + (0, 0, high * .6), c + o * .35 - w * .8 + (0, 0, high * .6), c + o + (0, 0, high)]
-            fs += [(i, i + 1, i + 2, i + 3), (i + 3, i + 2, i + 4)]
-        tufts.append(Model('Tuft %d' % q, (grass, np.array(vs), fs, None)))
-    leaf = np.array([(0, 0, 0), (.9, .35, .12), (.62, 1.05, .10), (0, 1.75, 0), (-.62, 1.05, .10), (-.9, .35, .12), (0, .85, .24)], float)
-    fan = [(6, 0, 1), (6, 1, 2), (6, 2, 3), (6, 3, 4), (6, 4, 5), (6, 5, 0)]
-    creeper, litter = Model('Ivy leaf', (ivy, leaf, fan, None)), Model('Fallen leaf', (fallen, leaf * (.8, 1, 1.6), fan, None))
-
-    def grow(x, y, z, size=1.):
-        tufts[int(rng.integers(4))].put(lying(x, y, z, rng.uniform(0, 360)), size * rng.uniform(.75, 1.25))
-
-    def climb(e, s, z, up, length):
-        """A strand of ivy along a face, up from the ground or down from the top."""
-        way = 90. * up + rng.uniform(-20, 20)
-        path = []
-        for k in range(int(length / 2.2)):
-            path.append(e.at(s, .9, z))
-            for q in range(3):
-                creeper.put(e.frame(s + rng.normal(0, 1.6), 1.2 + rng.uniform(0, 1.3), z + rng.normal(0, 1.6)) @ turned(z=rng.uniform(100, 260), x=rng.uniform(-35, 10), y=rng.uniform(-25, 25)), rng.uniform(1.7, 3.1))
-            way += rng.normal(0, 15) + (90 * up - way) * .12
-            s, z = s + 2.2 * math.cos(math.radians(way)), z + 2.2 * math.sin(math.radians(way))
-            if not (2 < s < e.len - 2 and 3 < z < 71):
-                break
-        if len(path) > 2:
-            string(bark, path, [.55] * len(path), 5)
-
-    def stone(e, s, d, w, h, k, lean, tilt):
-        """A headstone let into the ground, leaning back against the wall."""
-        x, y = e.world(s)
-        put, line = framed(e.frame(s, d, -1) @ turned(z=tilt, x=lean)), headstone(k, w, h)
-        body = pick(graves, x, y, 11)
-        cut(body, put, line, -1.6, 1.4)
-        if k < 3:
-            my = sum(v for _, v in line) / len(line)
-            cut(body, put, [(u * .86, my + (v - my) * .90) for u, v in line], 1.4, 2.0)
-            strokes(cut_, put, [(0, h * .56), (0, h * .86)], .5, 1.9, 2.08)
-            strokes(cut_, put, [(-w * .30, h * .76), (w * .30, h * .76)], .5, 1.9, 2.08)
-            for q in range(3):
-                l = w * (.62 - .12 * q - .1 * dice(x, q, 3))
-                strokes(cut_, put, [(-l, h * (.45 - .10 * q)), (l, h * (.45 - .10 * q))], .36, 1.9, 2.08)
-        else:
-            ringed(body, lambda u, v, q: put(u, v + h * .56 + w * .30, q), w * .42, w * .64, 1.2, 28)
-
+    m = yard()
+    rng, iron, red = m.rng, m.iron, glow('Red', RED, 14.)
     for pts, hole in LOOPS:
-        B.sweep(dark, pts, [(-3, -10), (-3, 66)])
-        B.sweep(walls[2], pts, [(2.6, -10), (2.6, 5.), (1.6, 6.4), (-3, 6.8)])
-        B.sweep(cope, pts, [(-3, 60.), (1.4, 60.), (3.6, 61.2), (3.8, 65.2), (.6, 70.6), (-4, 72.2)])
-    B.fill(turf, LOOPS, -4, 72.2)
-    for e in EDGES:  # rough courses
-        z = 6.6
-        for k in range(5):
-            high = (10.6, 12.4, 9.6, 11.4, 9.6)[k]
-            s = 0.
-            while s < e.len - .5:
-                x, y = e.world(s)
-                w = min(11 + 13 * dice(x + k * 9, y, 13 + k), e.len - s)
-                if e.len - s - w < 7:
-                    w = e.len - s
-                B.on(walls[int(dice(x, y + k * 5, 14) * 3)], e, s + .4, s + w - .4, -3, -.7 + 1.5 * dice(x, y, 15 + k), z + .35, min(z + high, 60) - .35, 1.1)
-                s += w
-            z += high
+        B.sweep(m.dark, pts, [(-3, -10), (-3, 66)])
+        B.sweep(m.walls[2], pts, PLINTH)
+        B.sweep(m.cope, pts, COPING)
+    B.fill(m.turf, LOOPS, -4, 72.2)
+    for e in EDGES:
+        courses(m, e, 0, e.len)
     for e in SEAMS:
         for s, l in e.modules(72.):
             x, y = e.world(s + l / 2)
             r, mid = dice(x, y, 3), s + l / 2
             free = l > 60 and not lamped(e, s, l)
-            if free and r < .20:  # a tomb's front: his light behind its bars
-                B.on(cope, e, mid - 31, mid + 31, -1, 6.4, 0, 3.4, .8)
-                line, put = lancet_line(27, 3.4, 26), on_face(e, mid)
-                cut(behind, put, line, .8, 1.3)
-                B.tube(graves[0], [put(u, v, 1.8) for u, v in line[1:] + line[:1]], 1.7, 8)
-                for k in range(-3, 4):
-                    top = 26 + math.sqrt(max(0, 27 ** 2 - (13.5 + abs(k) * 3.9) ** 2)) - 1
-                    B.tube(iron, [put(k * 3.9, 3.4, 2.4), put(k * 3.9, top, 2.4)], .62, 6)
-                for z in (13, 26):
-                    B.on(iron, e, mid - 13, mid + 13, 1.8, 3.2, z - .8, z + .8, .3)
-                B.on(iron, e, mid - 2.4, mid + 2.4, 2.6, 4.2, 15, 21, .5)
-                for u in (-23, 23):
-                    B.on(graves[0], e, mid + u - 4.6, mid + u + 4.6, 0, 6., 3.4, 7, .6)
-                    B.lathe(graves[0], e.at(mid + u, 2.4, 0), (0, 0, 1), [(3.4, 7), (3., 8.4), (2.7, 40), (3.4, 41.6), (4.4, 44)], 16)
-                    B.on(graves[0], e, mid + u - 4.6, mid + u + 4.6, 0, 6., 43.6, 46, .5)
-                B.on(graves[1], e, mid - 30, mid + 30, 0, 5.8, 46, 50.4, .7)
-                cut(graves[1], put, [(-31, 50.4), (31, 50.4), (0, 65)], -1, 5.2)
-                cut(graves[0], put, [(-24, 52.4), (24, 52.4), (0, 63)], 5.2, 5.7)
-                rune(cut_, put, int(x), 2.6, 5.7, 5.85, 0, 56.2)
+            if free and r < .20:
+                tomb_frame(m, e, mid)
+                tomb_gate(m, e, mid)
+                tomb_front(m, e, mid, int(x))
                 lit(e.at(mid, 9, 18), SOUL, 24)
                 continue
             if free and r < .62:  # headstones put out of the way, and the grass they stand in
@@ -379,27 +245,19 @@ def graveyard():
                 for k in range(n):
                     u = mid + (k - (n - 1) / 2) * (52 / n) + 5 * (dice(x, k, 8) - .5)
                     kind = int(dice(x + k * 31, y, 9) * 4) % 4
-                    stone(e, u, 6.2 + 1.6 * dice(x, k, 12), 8 + 2.4 * dice(x, k, 5), 28 + 12 * dice(y + k, x, 6), kind, -7 - 3 * dice(k, x, 10), -9 + 18 * dice(x, y + k, 13))
+                    stone(m, e, u, 6.2 + 1.6 * dice(x, k, 12), 8 + 2.4 * dice(x, k, 5), 28 + 12 * dice(y + k, x, 6), kind, -7 - 3 * dice(k, x, 10), -9 + 18 * dice(x, y + k, 13))
                 for k in range(16):
-                    grow(*e.world(s + 6 + (l - 12) * rng.random(), rng.uniform(3, 11)), 0, 1.15)
+                    grow(m, *e.world(s + 6 + (l - 12) * rng.random(), rng.uniform(3, 11)), 0, 1.15)
             for k in range(1 + int(dice(x, y, 16) * 3.4)):
                 if dice(x, k, 17) < .5:
-                    climb(e, s + l * rng.random(), 70, -1, 20 + 44 * rng.random())
+                    climb(m, e, s + l * rng.random(), 70, -1, 20 + 44 * rng.random())
                 elif r > .62 or not free:
-                    climb(e, s + l * rng.random(), 5, 1, 26 + 44 * rng.random())
-        for s in sorted({round(v, 1) for s, l in e.modules(72.) for v in (s, s + l) if 6 < v < e.len - 6}):  # piers on the joints
-            for k, (z0, z1) in enumerate(((0, 18), (18, 31), (31, 46), (46, 60.6))):
-                B.on(walls[(k + int(s)) % 3], e, s - 5.2 + .5 * (k % 2), s + 5.2 - .5 * (k % 2), -2, 3. + .4 * (k % 2), z0 + .3, z1 - .3, 1.)
-    for e, s in LAMPS:  # his fire in an iron lantern
+                    climb(m, e, s + l * rng.random(), 5, 1, 26 + 44 * rng.random())
+        for s in sorted({round(v, 1) for s, l in e.modules(72.) for v in (s, s + l) if 6 < v < e.len - 6}):
+            pier(m, e, s)
+    for e, s in LAMPS:
         B.tube(iron, [e.at(s, 2, 40), e.at(s, 2.6, 52), e.at(s, 7, 56), e.at(s, 11, 54), e.at(s, 11, 50.6)], .85, 7)
-        p = e.at(s, 11, 33)
-        B.lathe(iron, p, (0, 0, 1), [(.01, -1.4), (5.6, -1.2), (6.2, 0), (5.2, 1.2), (.01, 1.2)], 6)
-        B.lathe(glass_, p, (0, 0, 1), [(4.2, 1.2), (5.2, 12.6)], 6)
-        B.lathe(iron, p, (0, 0, 1), [(6.6, 12.6), (5.4, 14), (2.2, 16.4), (1.4, 17.6), (.01, 17.8)], 6)
-        for k in range(6):
-            c = Vector((math.cos(k * math.pi / 3), math.sin(k * math.pi / 3), 0)) * U
-            B.tube(iron, [p + c * 4.6 + Vector((0, 0, U)), p + c * 5.6 + Vector((0, 0, 12.8 * U))], .46, 5)
-        fire.put(e.frame(s, 11, 34), .95)
+        lantern(m, e, s)
         q = e.at(s, 17, 50)
         spot(q, q + e.n.to_3d() * .9 + Vector((0, 0, -1.4)), SOUL, 185, 150, .2, 1.)
 
@@ -407,9 +265,9 @@ def graveyard():
     for i, j in WALLCELLS:
         x0, y0, x1, y1 = cell(i, j)
         for k in range(3 + int(6 * dice(x0, y0, 21))):
-            grow(rng.uniform(x0 + 2, x1 - 2), rng.uniform(y0 + 2, y1 - 2), 72, .95)
+            grow(m, rng.uniform(x0 + 2, x1 - 2), rng.uniform(y0 + 2, y1 - 2), 72, .95)
         for k in range(5):
-            litter.put(lying(rng.uniform(x0, x1), rng.uniform(y0, y1), 72.5, rng.uniform(0, 360)) @ turned(x=rng.uniform(-20, 20)), rng.uniform(1.3, 2.3))
+            fall(m, rng.uniform(x0, x1), rng.uniform(y0, y1), 72.5)
     for p, q, d, n, far in rimmed():
         lean = lambda t: .07 * math.sin(t * .021) + .04 * math.sin(t * .057)
         spot_ = lambda t, z: at(p.x + d.x * t + n.x * lean(t) * (z - 72), p.y + d.y * t + n.y * lean(t) * (z - 72), z)
@@ -419,87 +277,35 @@ def graveyard():
             t = k * 9.
             if k % 16 == 0:
                 c = p + d * t
-                B.box(walls[1], c.x - 7, c.y - 7, 71, c.x + 7, c.y + 7, 95, 1.)
-                B.box(cope, c.x - 8.6, c.y - 8.6, 95, c.x + 8.6, c.y + 8.6, 98.4, .9)
-                if k % 32:
-                    B.lathe(graves[0], at(c.x, c.y, 98.4), (0, 0, 1), [(5, 0), (4.4, 1.4), (2, 3), (1.8, 4.4), (4.6, 8.4), (5.6, 12), (5.2, 13.6), (5.9, 14.4), (3.4, 16), (1.2, 18.4), (.01, 19)], 16)
-                else:
-                    cut(graves[1], framed(standing(c.x, c.y, 98.4)), headstone(3, 9, 23), -1.7, 1.7)
+                B.box(m.walls[1], c.x - 7, c.y - 7, 71, c.x + 7, c.y + 7, 95, 1.)
+                B.box(m.cope, c.x - 8.6, c.y - 8.6, 95, c.x + 8.6, c.y + 8.6, 98.4, .9)
+                finial(m, c.x, c.y, 98.4, k % 32 == 0)
             elif dice(k, far, 5) > .05:
-                B.tube(iron, [spot_(t, 72), spot_(t, 98)], .66, 6)
-                B.lathe(iron, spot_(t, 98), (0, 0, 1), [(.7, 0), (1.9, 2.4), (1.1, 5), (.01, 8.4)], 4)
-
-    def branch(p, way, long, fat, depth):
-        path, r = [p], [fat]
-        for k in range(3):
-            way = (way + Vector((rng.normal(0, .20), rng.normal(0, .20), rng.normal(.05, .13)))).normalized()
-            path.append(path[-1] + way * long / 3 * U)
-            r.append(fat * (1 - .15 * (k + 1)))
-        string(bark, path, r, 8 if fat > 2 else 5)
-        if depth:
-            for k in range(2 + (rng.random() < .55)):
-                branch(path[-1 - (k > 1)], (way + Vector((rng.normal(0, .75), rng.normal(0, .5), rng.uniform(-.15, .5)))).normalized(), long * rng.uniform(.62, .84), r[-1] * rng.uniform(.56, .8), depth - 1)
+                spear(iron, spot_(t, 72), spot_(t, 98))
     for x, y in ((62, -14), (470, -12), (905, -14), (1290, -12), (1560, -14), (-108, 300), (1708, 520)):
-        branch(at(x, y, 70), Vector((rng.normal(0, .12), rng.normal(.05, .08), 1)), rng.uniform(34, 44), rng.uniform(5.6, 7.4), 5)
+        tree(m, at(x, y, 70), Vector((rng.normal(0, .12), rng.normal(.05, .08), 1)), rng.uniform(34, 44), rng.uniform(5.6, 7.4), 5)
 
-    # the floor: old paving, no two flags alike, grass in its joints; a ring of setts in the middle
-    B.box(turf, -120, -20, -4, 1720, 920, -.7)
-
-    def flags(x, y, w, h, seed):
-        a = dice(x, y, seed)
-        if max(w, h) > 40 or max(w, h) > 26 and a < .62:
-            f = .36 + .28 * dice(y, x, seed)
-            if w >= h:
-                flags(x, y, w * f, h, seed + 1), flags(x + w * f, y, w * (1 - f), h, seed + 2)
-            else:
-                flags(x, y, w, h * f, seed + 1), flags(x, y + h * f, w, h * (1 - f), seed + 2)
-        elif math.hypot(x + w / 2 - 800, y + h / 2 - 450) > 104:
-            B.box(paving[int(dice(x + 1, y, 3) * 3)], x + .7, y + .7, -4, x + w - .7, y + h - .7, -.25 + .3 * dice(x, y, 4), .9)
-            if dice(x, y, 6) < .30:
-                grow(x + rng.uniform(-1, 1), y + rng.uniform(0, h), -.4, .55)
+    # the floor: old paving, a ring of setts in the middle, grass and leaves drifted at the walls' feet
+    B.box(m.turf, -120, -20, -4, 1720, 920, -.7)
     for x, y in TILES + [(782, y) for y in range(18, 882, 72)]:
-        flags(x, y, 36 if x == 782 else 72, 72, 31)
-    ringed(turf, on_top(800, 450, -.4), .01, 118, 0, 64)
-    for k in range(9):
-        r0, n = 9 + k * 12, max(5, round(2 * math.pi * (15 + k * 12) / 17))
-        for i in range(n):
-            a0, a1 = (i + .5 * (k % 2)) * 2 * math.pi / n, (i + 1 + .5 * (k % 2)) * 2 * math.pi / n
-            g = .8 / (r0 + 6)
-            ring = [(r, a) for r, a in ((r0 + .7, a0 + g), (r0 + 11.3, a0 + g), (r0 + 11.3, (a0 + a1) / 2), (r0 + 11.3, a1 - g), (r0 + .7, a1 - g), (r0 + .7, (a0 + a1) / 2))]
-            cut(paving[0 if k == 7 else 2 if k == 4 else int(dice(i, k, 7) * 3)], on_top(800, 450, 0), [(r * math.cos(a), r * math.sin(a)) for r, a in ring], -.6, .05 + .22 * dice(i, k, 8))
-    cut(paving[1], on_top(800, 450, 0), [(8.4 * math.cos(a), 8.4 * math.sin(a)) for a in (2 * math.pi * k / 20 for k in range(20))], -.6, .2)
-    for e in EDGES:  # grass and leaves drifted at the walls' feet
+        flags(m, x, y, 36 if x == 782 else 72, 72, 31, lambda x, y: math.hypot(x - 800, y - 450) > 104)
+    setts(m, 800, 450)
+    for e in EDGES:
         for k in range(int(e.len / 5)):
             if rng.random() < .55:
-                grow(*e.world(rng.uniform(0, e.len), 2.6 + abs(rng.normal(0, 2.4))), -.3, .85)
+                grow(m, *e.world(rng.uniform(0, e.len), 2.6 + abs(rng.normal(0, 2.4))), -.3, .85)
             if rng.random() < .8:
-                litter.put(lying(*e.world(rng.uniform(0, e.len), 4 + abs(rng.normal(0, 11))), .5, rng.uniform(0, 360)) @ turned(x=rng.uniform(-25, 25), y=rng.uniform(-25, 25)), rng.uniform(1.3, 2.4))
+                fall(m, *e.world(rng.uniform(0, e.len), 4 + abs(rng.normal(0, 11))), .5, 1.3, 2.4, 25)
     for k in range(700):
-        litter.put(lying(rng.uniform(-80, 1680), rng.uniform(22, 878), .4, rng.uniform(0, 360)) @ turned(x=rng.uniform(-14, 14)), rng.uniform(1.1, 1.9))
+        fall(m, rng.uniform(-80, 1680), rng.uniform(22, 878), .4, 1.1, 1.9, 14)
 
-    # the crates: chest tombs, some with the lid pushed aside
+    # the crates: chest tombs, some with the lid pushed aside, the heavy ones shut with iron
     for c in D['props']:
         x, y, h = *c['pos'], c['hw'] - 1.4
-        B.box(walls[2], x - h - .6, y - h - .6, 0, x + h + .6, y + h + .6, 4.4, .9)
-        B.box(cut_, x - h + 2.4, y - h + 2.4, 4, x + h - 2.4, y + h - 2.4, 25)
-        for e in around(x, y, h - 1.)[1]:
-            w = e.len
-            B.on(graves[2], e, 5, w - 5, -2.4, -1.2, 4.4, 26, .3)
-            for u in (0, w - 5.4):
-                B.on(graves[1], e, u, u + 5.4, -3, 0, 4.4, 26.4, .7)
-            strokes(cut_, on_face(e, w / 2, 15), [(0, -6), (0, 7)], .8, -1.25, -1.1)
-            strokes(cut_, on_face(e, w / 2, 15), [(-4, 2.6), (4, 2.6)], .8, -1.25, -1.1)
-        turn = math.radians(-13 + 26 * dice(x, y, 5)) if dice(x, y, 4) < .34 else 0.
-        co, si = math.cos(turn), math.sin(turn)
-        top = lambda u, v, q, x=x, y=y, co=co, si=si: at(x + (u * co - v * si), y - (u * si + v * co), q)
-        k = h - 2.4 if turn else h + .8
-        B.hexa(slab_, top, (-k, -k, 26.2), (k, k, 30.6), 1.2)
-        B.hexa(slab_, top, (-k + 4, -k + 4, 30.4), (k - 4, k - 4, 32.4), 1.)
-        for a in ((-2.2, -12, 2.2, 13), (-8, 2.6, 8, 7)):
-            B.hexa(slab_, top, (a[0], a[1], 32), (a[2], a[3], 34), .6)
+        chest_tomb(m, x, y, h, -13 + 26 * dice(x, y, 5) if dice(x, y, 4) < .34 else 0.)
         for q in range(5):
-            grow(x + rng.uniform(-h, h), y + h + rng.uniform(.5, 2.5), -.2, .8)
-    turret_mounts(iron, walls[1], red)
+            grow(m, x + rng.uniform(-h, h), y + h + rng.uniform(.5, 2.5), -.2, .8)
+    turret_mounts(iron, m.walls[1], red)
     beyond((.018, .022, .026), SOUL, bright=.0)
     world((.36, .47, .66), .70)
     key((.76, .87, 1.), 4.3, 2.4)

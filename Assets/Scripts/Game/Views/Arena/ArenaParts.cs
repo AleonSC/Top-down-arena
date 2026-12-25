@@ -4,8 +4,8 @@ using UnityEngine;
 namespace Arena
 {
     /// What the built arena looks share (ArenaKit.cs has the theme itself): a picture hung on a wall, half columns, mouldings that stand off it and are
-    /// mitred at its corners, a wall top's slabs and edge, spires, and room for something round near the middle of the floor. Cathedral, Opera
-    /// stage, Sun and moon temple and Basalt deep use it.
+    /// mitred at its corners, lamps' joints and brackets, a wall top's slabs and edge, ironwork along the rim, spires, and room for something round
+    /// near the middle of the floor. Every theme but Cellblock and Wild comb uses it.
     public partial class ArenaApp
     {
         abstract partial class ArTheme
@@ -22,11 +22,12 @@ namespace Arena
 
             // --- On a wall --------------------------------------------------------------------------------------------------------------------
 
-            /// A picture `w` wide and z0..z1 high round `mid` on the wall, `off` it: what of it lies in s0..s1. `flip`: turned left to right.
-            protected static ArQuad Hung(ArenaApp a, string pic, ArRun r, float mid, float w, float z0, float z1, float off, float s0, float s1, bool flip = false)
+            /// A picture `w` wide and z0..z1 high round `mid` on the wall, `off` it: what of it lies in s0..s1. `flip`: turned left to right; `back`: its top
+            /// that much nearer the wall.
+            protected static ArQuad Hung(ArenaApp a, string pic, ArRun r, float mid, float w, float z0, float z1, float off, float s0, float s1, bool flip = false, float back = 0f)
             {
                 float a0 = Mathf.Max(s0, mid - w * 0.5f), a1 = Mathf.Min(s1, mid + w * 0.5f), u0 = (a0 - mid) / w + 0.5f, u1 = (a1 - mid) / w + 0.5f;
-                return a.ArOf(pic, r.At(a0, z0, off), r.At(a1, z0, off), r.At(a1, z1, off), r.At(a0, z1, off), new Vector3(r.Out.X, r.Out.Y, 0f), Color.white, flip ? 1f - u0 : u0, 0f, flip ? 1f - u1 : u1, 1f);
+                return a.ArOf(pic, r.At(a0, z0, off), r.At(a1, z0, off), r.At(a1, z1, off - back), r.At(a0, z1, off - back), new Vector3(r.Out.X, r.Out.Y, 0f), Color.white, flip ? 1f - u0 : u0, 0f, flip ? 1f - u1 : u1, 1f);
             }
 
             /// Do two panels meet at `s`?
@@ -64,6 +65,37 @@ namespace Arena
                 p.Quads.Add(a.ArOf(pic, r.At(s0 - e0 * d0, z0, d0), r.At(s1 + e1 * d0, z0, d0), r.At(s1 + e1 * d1, z1, d1), r.At(s0 - e0 * d1, z1, d1), new Vector3(r.Out.X, r.Out.Y, 0f), Color.white, u, v0, u1, v1));
             }
 
+            /// The joints a lamp hangs on: one about every `every` along a run, none on one shorter than `least`.
+            protected static IEnumerable<float> LampJoints(ArRun r, float every, float least)
+            {
+                if (r.Len < least)
+                    yield break;
+                int n = Mathf.Max(1, Mathf.RoundToInt(r.Len / every));
+                for (int i = 0; i < n; i++)
+                {
+                    float s = r.First + Mathf.Round(((i + 0.5f) * r.Len / n - r.First) / ArPanel) * ArPanel;
+                    if (s >= 14f && s <= r.Len - 14f)
+                        yield return s;
+                }
+            }
+
+            /// A thin bar of a bracket, `half` thick each way round z: what's seen of it from above, its top and its front.
+            protected static void Bar(ArPiece p, ArRun r, float s0, float s1, float d0, float d1, float z, float half, Color c)
+            {
+                float lo = z - half, hi = z + half;
+                p.Quads.Add(new ArQuad { A = r.At(s0, hi, d1), B = r.At(s1, hi, d1), C = r.At(s1, hi, d0), D = r.At(s0, hi, d0), Out = Sky, Own = c });
+                p.Quads.Add(new ArQuad { A = r.At(s0, lo, d1), B = r.At(s1, lo, d1), C = r.At(s1, hi, d1), D = r.At(s0, hi, d1), Out = new Vector3(r.Out.X, r.Out.Y, 0f), Own = c });
+            }
+
+            /// A picture standing on `foot`, turned to the camera, `lit` as it is; without the graphics card a plain box in its place.
+            protected static void Stand(ArenaApp a, ArPiece p, string pic, Vector3 foot, float half, float high, Color lit, Color plain)
+            {
+                if (a.pvGpu)
+                    p.Wires = new[] { new ArWire { A = foot, B = foot + new Vector3(0f, 0f, high), Half = half, Pic = pic, Col = lit, U1 = 1f } };
+                else
+                    a.ArBoxQuads(p.Quads, foot.x - half * 0.4f, foot.y - half * 0.4f, foot.z, foot.x + half * 0.4f, foot.y + half * 0.4f, foot.z + high * 0.6f, plain);
+            }
+
             // --- On top -----------------------------------------------------------------------------------------------------------------------
 
             /// `t` along the line y = `line` (alongX) or x = `line`.
@@ -79,11 +111,14 @@ namespace Arena
             /// How far past a top edge's end it reaches, `o` out from the wall.
             static float Mitre(float end, float o) => o > 0f || end > 0f ? end * o : 0f;
 
-            /// The cornice from above, from `outer` over the wall's face (at `low`) to `inner` in from its edge: v0..v1 of its picture.
-            protected static void Cope(ArenaApp a, ArPiece top, string pic, bool alongX, float line, float from, float to, float way, float outer, float low, float inner, float v0, float v1)
+            /// The cornice from above, from `outer` over the wall's face (at `low`) to `inner` in from its edge: v0..v1 of its picture; `lap`: how far each
+            /// length of it reaches over the next.
+            protected static void Cope(ArenaApp a, ArPiece top, string pic, bool alongX, float line, float from, float to, float way, float outer, float low, float inner, float v0, float v1, float lap = 0f)
             {
                 float e0 = Ends(a, alongX, line, way, from - 2f), e1 = Ends(a, alongX, line, way, to + 2f);
                 float u = ArPart(from - (alongX ? ArLatX : ArLatY), to - from, ArPanel, out float u1);
+                from -= e0 == 0f ? lap : 0f;
+                to += e1 == 0f ? lap : 0f;
                 bool turned = alongX == way < 0f, corner = e0 < 0f || e1 < 0f;  // turned: left to right as you look at it from outside
                 for (int i = 0; i < (corner ? 2 : 1); i++)  // (into an inner corner: mitred as far as the wall's face, then straight; CopeCorners fills the corner)
                 {
@@ -134,6 +169,32 @@ namespace Arena
             {
                 const float off = 44f;
                 return alongX ? !a.ArOnFloor(mx, my - off) || !a.ArOnFloor(mx, my + off) : !a.ArOnFloor(mx - off, my) || !a.ArOnFloor(mx + off, my);
+            }
+
+            /// Ironwork down the middle of an outer wall's top, seen from both sides: a picture `high`, beginning again every panel from `first`; its rail from
+            /// above, `rail` up, for a wall that runs away from you.
+            protected static void Fence(ArenaApp a, ArPiece top, string pic, float high, float rail, float half, Color c, float x0, float y0, float x1, float y1, bool alongX, float first)
+            {
+                float s0 = alongX ? x0 : y0, s1 = alongX ? x1 : y1, line = (alongX ? y0 + y1 : x0 + x1) * 0.5f;
+                top.R += high + 7f;
+                for (float s = s0; s < s1 - 0.05f;)
+                {
+                    float next = Mathf.Min(s1, (Mathf.Floor((s - first) / ArPanel + 0.001f) + 1f) * ArPanel + first), from = Mathf.Repeat((s - first) / ArPanel + 0.0005f, 1f), to = Mathf.Min(1f, from + (next - s) / ArPanel);
+                    Vector3 l0 = Along(alongX, line, s, PvWallH), r0 = Along(alongX, line, next, PvWallH), l1 = Along(alongX, line, s, PvWallH + high), r1 = Along(alongX, line, next, PvWallH + high), way = alongX ? new Vector3(0f, 1f, 0f) : new Vector3(-1f, 0f, 0f);
+                    top.Quads.Add(a.ArOf(pic, l0, r0, r1, l1, way, c, from, 0f, to, 1f));
+                    top.Quads.Add(a.ArOf(pic, r0, l0, l1, r1, way * -1f, c, to, 0f, from, 1f));
+                    s = next;
+                }
+                float hx = alongX ? (x1 - x0) * 0.5f : half, hy = alongX ? half : (y1 - y0) * 0.5f, mx = (x0 + x1) * 0.5f, my = (y0 + y1) * 0.5f, z = PvWallH + rail;
+                top.Quads.Add(new ArQuad { A = new Vector3(mx - hx, my + hy, z), B = new Vector3(mx + hx, my + hy, z), C = new Vector3(mx + hx, my - hy, z), D = new Vector3(mx - hx, my - hy, z), Out = Sky, Own = c });
+            }
+
+            /// Does one of the posts `every` from `first` stand on this stretch of a wall's top, `room` off its ends? Where.
+            protected static bool Post(float x0, float y0, float x1, float y1, bool alongX, float first, float every, float room, out Vector3 c)
+            {
+                float s0 = alongX ? x0 : y0, s1 = alongX ? x1 : y1, at = Mathf.Ceil((s0 - first) / every - 0.001f) * every + first;
+                c = Along(alongX, (alongX ? y0 + y1 : x0 + x1) * 0.5f, at, 0f);
+                return at >= s0 + room && at <= s1 - room;
             }
 
             /// Four sides leaning in from `r0` at z0 to `r1` at z1, a picture on each (or none: plain).

@@ -18,6 +18,7 @@
 #        Tools/Blender/build.sh sunmoon                    (the Eclipse's: SunMoon.bytes, 3 minutes)
 #        Tools/Blender/build.sh basalt                     (the Colossus's: Basalt.bytes, 3 minutes)
 #        Tools/Blender/build.sh horizon                    (the Singularity's: Horizon.bytes, 20 seconds)
+#        Tools/Blender/build.sh graveyard                  (the Lich's: Graveyard.bytes, 3 minutes)
 # QUICK=1: the finest level only, to look at a model while you work on it.
 # Runs Tools/Blender/<model>.py in Blender (the bpy package, no window) and writes Assets/Resources/Models/<Model>.bytes: about 10 s (the
 # reapers' three figures: 40 s).
@@ -43,7 +44,7 @@ case "$1" in
   quarry) "$V/bin/python" quarry.py "$out" "${@:2}" ;;
   larder) "$V/bin/python" larder.py "$out" "${@:2}" ;;
   zombies) "$V/bin/pip" install -q scikit-image scipy; "$V/bin/python" zombies.py "$out" "${@:2}" ;;
-  cellblock|comb|cathedral|opera|sunmoon|basalt|horizon) "$V/bin/pip" install -q pillow; "$V/bin/python" "ArenaKit/$1.py" ;;
+  cellblock|comb|cathedral|opera|sunmoon|basalt|graveyard|horizon) "$V/bin/pip" install -q pillow scikit-image scipy; "$V/bin/python" "ArenaKit/$1.py" ;;
   queen) "$V/bin/python" queen.py "$out/HiveQueen.bytes" ;;
   herald) "$V/bin/python" herald.py "$out/StormHerald.bytes" ;;
   *) "$V/bin/python" "$1.py" "$out/${1^}.bytes" ;;

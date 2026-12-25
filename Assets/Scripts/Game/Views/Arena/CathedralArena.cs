@@ -107,45 +107,22 @@ namespace Arena
                     else if (on == Dress.Shrine)
                         a.arLamps.Add(new ArLamp { At = r.At(s + ArHalf, 30f, 12f), Out = r.Out, Light = Candle, Reach = 130f });
                 }
-                if (r.Len < LampRun)
-                    return;
-                int n = Mathf.Max(1, Mathf.RoundToInt(r.Len / LampEvery));
-                for (int i = 0; i < n; i++)
+                foreach (float s in LampJoints(r, LampEvery, LampRun))
                 {
-                    float s = r.First + Mathf.Round(((i + 0.5f) * r.Len / n - r.First) / ArPanel) * ArPanel;
-                    if (s < 14f || s > r.Len - 14f)
-                        continue;
                     a.arLamps.Add(new ArLamp { At = r.At(s, LampZ, 14f), Out = r.Out });
                     for (int k = -1; k <= 1; k++)  // (each candle its own piece: the wall beside a joint is drawn after the joint when it's nearer)
                     {
                         float at = s + k * 8f;
                         var p = new ArPiece { Mid = r.At(at, LampZ, ArmOut), R = 24f, Near = 4.5f, Out = r.Out, Solid = true, Glow = k == 0 };
                         if (k == 0)
-                            Bar(p, r, s - 0.8f, s + 0.8f, 0f, ArmOut);
+                            Bar(p, r, s - 0.8f, s + 0.8f, 0f, ArmOut, ArmZ, 0.7f, Iron);
                         else
-                            Bar(p, r, Mathf.Min(s, at), Mathf.Max(s, at), ArmOut - 0.6f, ArmOut + 0.6f);
+                            Bar(p, r, Mathf.Min(s, at), Mathf.Max(s, at), ArmOut - 0.6f, ArmOut + 0.6f, ArmZ, 0.7f, Iron);
                         Vector3 foot = r.At(at, ArmZ - 1.4f, ArmOut);
-                        Stand(a, p, ArOneOf(Tapers, foot.x, foot.y, 7), foot, 4f, 22f);
+                        Stand(a, p, ArOneOf(Tapers, foot.x, foot.y, 7), foot, 4f, 22f, Flame, Tallow);
                         a.arPieces.Add(p);
                     }
                 }
-            }
-
-            /// A thin bar of a bracket: what's seen of it from above, its top and its front.
-            static void Bar(ArPiece p, ArRun r, float s0, float s1, float d0, float d1)
-            {
-                const float lo = ArmZ - 0.7f, hi = ArmZ + 0.7f;
-                p.Quads.Add(new ArQuad { A = r.At(s0, hi, d1), B = r.At(s1, hi, d1), C = r.At(s1, hi, d0), D = r.At(s0, hi, d0), Out = Sky, Own = Iron });
-                p.Quads.Add(new ArQuad { A = r.At(s0, lo, d1), B = r.At(s1, lo, d1), C = r.At(s1, hi, d1), D = r.At(s0, hi, d1), Out = new Vector3(r.Out.X, r.Out.Y, 0f), Own = Iron });
-            }
-
-            /// Candles from `foot` up, turned to the camera.
-            static void Stand(ArenaApp a, ArPiece p, string pic, Vector3 foot, float half, float high)
-            {
-                if (a.pvGpu)
-                    p.Wires = new[] { new ArWire { A = foot, B = foot + new Vector3(0f, 0f, high), Half = half, Pic = pic, Col = Flame, U1 = 1f } };
-                else
-                    a.ArBoxQuads(p.Quads, foot.x - half * 0.4f, foot.y - half * 0.4f, foot.z, foot.x + half * 0.4f, foot.y + half * 0.4f, foot.z + high * 0.6f, Tallow);
             }
 
             // --- On top -----------------------------------------------------------------------------------------------------------------------
@@ -172,29 +149,17 @@ namespace Arena
                     return;
                 a.arLamps.Add(new ArLamp { At = new Vector3(mx, my, PvWallH + 22f), Light = Candle, Reach = 100f });
                 var p = new ArPiece { Mid = new Vector3(mx, my, PvWallH + 15f), R = 30f, Near = 4f, Solid = true, Glow = true };
-                Stand(a, p, ArOneOf(Clusters, mx, my, 24), new Vector3(mx, my, PvWallH - 1f), 14f, 22f);
+                Stand(a, p, ArOneOf(Clusters, mx, my, 24), new Vector3(mx, my, PvWallH - 1f), 14f, 22f, Flame, Tallow);
                 a.arPieces.Add(p);
             }
 
             /// Iron cresting down the middle of an outer wall, a stone pinnacle on every second slab.
             static void Crest(ArenaApp a, ArPiece top, float x0, float y0, float x1, float y1, bool alongX)
             {
-                float s0 = alongX ? x0 : y0, s1 = alongX ? x1 : y1, line = (alongX ? y0 + y1 : x0 + x1) * 0.5f, first = (alongX ? ArLatX : ArLatY) + ArHalf * 0.5f;
-                top.R += 24f;
-                for (float s = s0; s < s1 - 0.05f;)  // (the picture begins again at each pinnacle)
-                {
-                    float next = Mathf.Min(s1, (Mathf.Floor((s - first) / ArPanel + 0.001f) + 1f) * ArPanel + first), from = Mathf.Repeat((s - first) / ArPanel + 0.0005f, 1f), to = Mathf.Min(1f, from + (next - s) / ArPanel);
-                    Vector3 l0 = Along(alongX, line, s, PvWallH), r0 = Along(alongX, line, next, PvWallH), l1 = Along(alongX, line, s, PvWallH + CrestHigh), r1 = Along(alongX, line, next, PvWallH + CrestHigh), way = alongX ? new Vector3(0f, 1f, 0f) : new Vector3(-1f, 0f, 0f);
-                    top.Quads.Add(a.ArOf("crest", l0, r0, r1, l1, way, Iron, from, 0f, to, 1f));
-                    top.Quads.Add(a.ArOf("crest", r0, l0, l1, r1, way * -1f, Iron, to, 0f, from, 1f));
-                    s = next;
-                }
-                float hx = alongX ? (x1 - x0) * 0.5f : 0.8f, hy = alongX ? 0.8f : (y1 - y0) * 0.5f, mx = (x0 + x1) * 0.5f, my = (y0 + y1) * 0.5f, rail = PvWallH + 9f;  // (its rail from above, for a wall that runs away from you)
-                top.Quads.Add(new ArQuad { A = new Vector3(mx - hx, my + hy, rail), B = new Vector3(mx + hx, my + hy, rail), C = new Vector3(mx + hx, my - hy, rail), D = new Vector3(mx - hx, my - hy, rail), Out = Sky, Own = Iron });
-                float at = Mathf.Ceil((s0 - first) / ArPanel - 0.001f) * ArPanel + first;
-                if (at < s0 + 7f || at > s1 - 7f)
+                float first = (alongX ? ArLatX : ArLatY) + ArHalf * 0.5f;
+                Fence(a, top, "crest", CrestHigh, 9f, 0.8f, Iron, x0, y0, x1, y1, alongX, first);
+                if (!Post(x0, y0, x1, y1, alongX, first, ArPanel, 7f, out var c))
                     return;
-                var c = Along(alongX, line, at, 0f);
                 a.ArBoxQuads(top.Quads, c.x - 5f, c.y - 5f, PvWallH, c.x + 5f, c.y + 5f, PvWallH + 7f, Stone);
                 a.ArBoxQuads(top.Quads, c.x - 6f, c.y - 6f, PvWallH + 7f, c.x + 6f, c.y + 6f, PvWallH + 9f, Stone);
                 Spire(a, top, c, 4.6f, PvWallH + 9f, 1.5f, PvWallH + 21f, Stone);
