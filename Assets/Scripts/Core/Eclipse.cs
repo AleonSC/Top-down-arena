@@ -50,13 +50,15 @@ namespace Arena
         public float DiskT = -1f;       // the Singularity echo's disk: seconds since it started (< 0: none)
         public float Inset;             // Last Light's burning edge: how far in from each side
         public float NovaT;             // Totality: seconds until the nova
+        public float Arm;               // which way the first of its spiral's streams leaves, for its animated moves
+        public float MoonFireT;         // Echoes: until its moon shoots back
         public float NovaHp;            // host: its health right after the last nova (or as Totality began): the nova heals back at most half of what it lost since
         public readonly List<EclipseFlare> Flares = new List<EclipseFlare>();
         public readonly List<EclipseRing> Rings = new List<EclipseRing>();
         public readonly List<Sunspot> Spots = new List<Sunspot>();
 
         // Host only.
-        public float Orbit, SweepT, DrainT, MoonFireT, BurnT;
+        public float Orbit, SweepT, DrainT, BurnT;
     }
 
     /// The Eclipse (wave 50, the final boss): five phases by its health, then a last stand. A sun and its moon line up
@@ -110,6 +112,69 @@ namespace Arena
             new[] { 6f, 1f, 6f, 1f, 6f, 1f },
             new[] { 999f },
         };
+
+        public const float EclipseFirst = 0.3f, EclipseMoonFire = 2f;  // from a turn's start to its first attack; between the Echoes' moon's shots
+
+        /// Between a turn's attacks (0: it has one, or goes by its own clock: the flashes, the Lich echo's beams, the Singularity echo's disk).
+        public static float EclipseEvery(EclipseTurn turn)
+        {
+            switch (turn)
+            {
+                case EclipseTurn.Spiral: return 0.07f;
+                case EclipseTurn.CoronaRings: return 1f;
+                case EclipseTurn.Flares: return 2f;
+                case EclipseTurn.LunarWake: return 0.12f;
+                case EclipseTurn.Gravity: return 0.5f;
+                case EclipseTurn.Crescents: return 1.2f;
+                case EclipseTurn.ClosingUmbra: return 3.4f;
+                case EclipseTurn.DarkSpiral: return 0.09f;
+                case EclipseTurn.EchoColossus: return 1.6f;
+                case EclipseTurn.EchoHerald: return 0.6f;
+                case EclipseTurn.FranticSpiral: return 0.06f;
+                case EclipseTurn.SolarStorm: return 0.8f;  // (flares, then crescents)
+                case EclipseTurn.Totality: return 1.4f;
+                default: return 0f;
+            }
+        }
+
+        /// How far its spiral's streams turn from one volley to the next, `turnT` into the turn (0: not a spiral).
+        public static float EclipseSpiralTurn(EclipseTurn turn, float turnT) =>
+            turn == EclipseTurn.Spiral ? 0.21f : turn == EclipseTurn.DarkSpiral ? 0.17f : turn == EclipseTurn.FranticSpiral ? ((int)(turnT / 3f) % 2 == 0 ? 0.19f : -0.19f)
+            : turn == EclipseTurn.Gravity ? 0.3f : 0f;
+
+        /// The turn before (-1) or after (+1) this one in its phase's round.
+        public static EclipseTurn EclipseTurnBeside(EclipseState s, int by) => s.Beside(EclipseTurns, by);
+
+        /// Every host tick: when its next attack comes, for its moves (EclipseMoves.cs): a turn's own by its clock (`flow`: seconds of it a second), the breathers'
+        /// volley by its fire rate (`pace`: seconds of FireT a second); a Solar storm's are its flares; and which way its spiral's streams leave, in the breather
+        /// before one too.
+        void EclipseBeat(Enemy e, float pace, float flow)
+        {
+            var s = e.Eclipse;
+            if (s == null || flow <= 0f)
+                return;
+            s.ShotIn = s.ShotEvery = 0f;
+            if (s.TransT > 0f || s.Step < 0)
+                return;
+            bool rest = s.Turn == EclipseTurn.Rest;
+            var turn = rest ? EclipseTurnBeside(s, 1) : s.Turn;
+            float every = EclipseEvery(turn), step = EclipseSpiralTurn(turn, rest ? 0f : s.TurnT);
+            if (step != 0f)
+                s.Arm = e.Ang + step * (rest ? 1f : Math.Min(1f, Math.Max(0f, 1f - s.ActT / every)));
+            if (rest)
+            {
+                if (pace <= 0f || s.Stage == EclipseStage.Umbra)  // (no volley in the dark)
+                    return;
+                s.ShotIn = Math.Max(0f, e.FireT) / pace;
+                s.ShotEvery = EclipseBreath / pace;
+            }
+            else if (every > 0f)
+            {
+                bool storm = turn == EclipseTurn.SolarStorm;
+                s.ShotIn = Math.Max(0f, s.ActT + (storm && s.Fired % 2 == 1 ? every : 0f)) / flow;
+                s.ShotEvery = (storm ? every * 2f : every) / flow;
+            }
+        }
 
         EclipseState EclipseOf(Enemy e) => BossOf<EclipseState>(e);
 
@@ -221,17 +286,17 @@ namespace Arena
                 switch (s.Turn)
                 {
                     case EclipseTurn.Spiral:  // as before: four arms
-                        s.ActT = 0.07f;
-                        e.Ang += 0.21f;
+                        s.ActT = EclipseEvery(s.Turn);
+                        e.Ang += EclipseSpiralTurn(s.Turn, s.TurnT);
                         EnemyRing(e, 4, e.Ang, 150f, Defs.SmallShot);
                         break;
                     case EclipseTurn.CoronaRings:  // as before: 24 big shots
-                        s.ActT = 1f;
+                        s.ActT = EclipseEvery(s.Turn);
                         e.Ang += 0.13f;
                         EnemyRing(e, 24, e.Ang, 110f, Defs.BigShot);
                         break;
                     case EclipseTurn.Flares:  // one at each player and one at random
-                        s.ActT = 2f;
+                        s.ActT = EclipseEvery(s.Turn);
                         foreach (var p in alive)
                             AddFlare(e, s, (p.Pos - e.Pos).Angle);
                         AddFlare(e, s, RandAngle());
@@ -239,18 +304,18 @@ namespace Arena
                         break;
                     case EclipseTurn.LunarWake:  // the moon drops a slow shot behind it
                     {
-                        s.ActT = 0.12f;
+                        s.ActT = EclipseEvery(s.Turn);
                         V2 m = MoonPos(e, e.Pos), dir = V2.FromAngle(s.MoonA);
                         SpawnBullet(Defs.SmallShot, m + dir * MoonRadius, dir * 60f, 0f, 10f, Defs.BulletDamage(Defs.SmallShot), 0, true).Source = e.Type;
                         break;
                     }
                     case EclipseTurn.Gravity:  // as before: the pull, with 4-way triple shots
-                        s.ActT = 0.5f;
-                        e.Ang += 0.3f;
+                        s.ActT = EclipseEvery(s.Turn);
+                        e.Ang += EclipseSpiralTurn(s.Turn, s.TurnT);
                         EnemyRingLayers(e, 4, e.Ang, 120f, 50f, 3, Defs.SmallShot);
                         break;
                     case EclipseTurn.Crescents:
-                        s.ActT = 1.2f;
+                        s.ActT = EclipseEvery(s.Turn);
                         for (int i = 0; i < alive.Count; i++)
                             ThrowCrescent(e, alive[i].Pos, i % 2 == 0 ? 1 : -1);
                         BroadcastSound(Sfx.BossScythe);
@@ -259,7 +324,7 @@ namespace Arena
                         if (s.Fired < 2)
                         {
                             s.Fired++;
-                            s.ActT = 3.4f;
+                            s.ActT = EclipseEvery(s.Turn);
                             float g = RandAngle();
                             s.Rings.Add(new EclipseRing { Center = e.Pos, R = UmbraRingStart, Gap1 = g, Gap2 = MathX.Fmod(g + Rand(2f, 4f), MathX.Tau) });
                             BroadcastSound(Sfx.BossWarp);  // the shadow closing in
@@ -268,13 +333,13 @@ namespace Arena
                             s.ActT = 99f;
                         break;
                     case EclipseTurn.DarkSpiral:
-                        s.ActT = 0.09f;
-                        e.Ang += 0.17f;
+                        s.ActT = EclipseEvery(s.Turn);
+                        e.Ang += EclipseSpiralTurn(s.Turn, s.TurnT);
                         EnemyRing(e, 3, e.Ang, 130f, Defs.SmallShot);
                         break;
                     case EclipseTurn.EchoColossus:  // a stomp: a ring of 30 big shots with one gap
                     {
-                        s.ActT = 1.6f;
+                        s.ActT = EclipseEvery(s.Turn);
                         float gap = (at - e.Pos).Angle + Rand(-1.2f, 1.2f), off = Rand(0f, 1f);
                         EnemyRing(e, 30, off, 180f, Defs.BigShot, gap, 1.5f * MathX.Tau / 30f);
                         BroadcastFx(FxKind.Ring, e.Pos, new Rgba(0.85f, 0.63f, 0.4f), 120f, 0.4f, Sfx.BossSlam);  // the Colossus's stomp
@@ -292,7 +357,7 @@ namespace Arena
                         s.ActT = 99f;
                         break;
                     case EclipseTurn.EchoHerald:  // strike rain
-                        s.ActT = 0.6f;
+                        s.ActT = EclipseEvery(s.Turn);
                         if (s.Fired++ == 0)
                             BroadcastSound(Sfx.BossThunder);  // the Herald's storm rolls in
                         for (int i = 0; i < 3; i++)
@@ -309,12 +374,12 @@ namespace Arena
                         s.ActT = 99f;
                         break;
                     case EclipseTurn.FranticSpiral:  // its old final spiral: five arms, switching every 3 s
-                        s.ActT = 0.06f;
-                        e.Ang += (int)(s.TurnT / 3f) % 2 == 0 ? 0.19f : -0.19f;
+                        s.ActT = EclipseEvery(s.Turn);
+                        e.Ang += EclipseSpiralTurn(s.Turn, s.TurnT);
                         EnemyRing(e, 5, e.Ang, 170f, Defs.SmallShot);
                         break;
                     case EclipseTurn.SolarStorm:  // flares at everyone, then crescents, by turns
-                        s.ActT = 0.8f;
+                        s.ActT = EclipseEvery(s.Turn);
                         if (s.Fired++ % 2 == 0)
                         {
                             foreach (var p in alive)
@@ -329,7 +394,7 @@ namespace Arena
                         }
                         break;
                     case EclipseTurn.Totality:  // slow rings of big shots
-                        s.ActT = 1.4f;
+                        s.ActT = EclipseEvery(s.Turn);
                         e.Ang += 0.16f;
                         EnemyRing(e, 20, e.Ang, 100f, Defs.BigShot);
                         break;
@@ -340,7 +405,7 @@ namespace Arena
             // The Echoes: the moon shoots back, three shots at the nearest player every 2 s.
             if (s.Stage == EclipseStage.Echoes && s.MoonD > 0f && (s.MoonFireT -= dt) <= 0f)
             {
-                s.MoonFireT = 2f;
+                s.MoonFireT = EclipseMoonFire;
                 V2 m = MoonPos(e, e.Pos);
                 Player near = null;
                 foreach (var p in alive)
@@ -624,7 +689,7 @@ namespace Arena
             s.FlashT = 0f;
             s.SweepOn = 0;
             s.DiskT = -1f;
-            s.MoonFireT = 2f;
+            s.MoonFireT = EclipseMoonFire;
             if (stage == EclipseStage.Penumbra || stage == EclipseStage.Umbra || stage == EclipseStage.Echoes || stage == EclipseStage.LastLight)
             {
                 s.MoonD = stage == EclipseStage.LastLight ? MoonDistLast : MoonDist;
@@ -681,7 +746,7 @@ namespace Arena
         void NextEclipseTurn(Enemy e, EclipseState s)
         {
             s.NextTurn(this, EclipseTurns, EclipseTimes);
-            s.ActT = 0.3f;
+            s.ActT = EclipseFirst;
             s.Fired = 0;
             s.SweepOn = 0;
             s.DiskT = -1f;
@@ -702,6 +767,8 @@ namespace Arena
             e.FireT = 0.3f;
         }
 
+        const float EclipseBreath = 1f;
+
         /// Its breathers: an aimed volley (or a ring) between turns.
         void EclipseFire(Enemy e, float aim)
         {
@@ -711,7 +778,7 @@ namespace Arena
                 e.FireT = 0.2f;
                 return;
             }
-            e.FireT = 1f;
+            e.FireT = EclipseBreath;
             switch (s.Stage)
             {
                 case EclipseStage.Corona:  // three sun shots
@@ -753,6 +820,9 @@ namespace Arena
             s.Float(ref q.DiskT);
             s.Float(ref q.Inset);
             s.Float(ref q.NovaT);
+            q.SyncBeat(s);
+            s.Float(ref q.Arm);
+            s.Float(ref q.MoonFireT);
             SyncList(s, q.Flares, (n, f) => { n.Vec(ref f.From); n.Float(ref f.Ang); n.Float(ref f.T); });
             SyncList(s, q.Rings, (n, r) => { n.Vec(ref r.Center); n.Float(ref r.R); n.Float(ref r.Gap1); n.Float(ref r.Gap2); });
             SyncList(s, q.Spots, (n, sp) => { n.Vec(ref sp.Pos); n.Float(ref sp.Dir); });
@@ -780,6 +850,10 @@ namespace Arena
                         continue;
                     }
                     s.TurnT += dt;
+                    s.CountDown(dt);
+                    if (s.ShotEvery > 0f)
+                        s.Arm += EclipseSpiralTurn(s.Turn, s.TurnT) / s.ShotEvery * dt;
+                    s.MoonFireT = Math.Max(0f, s.MoonFireT - dt);
                     if (s.MoonD > 0f)
                         s.MoonA += MoonSpinNow(s) * dt;
                     s.FlashT = Math.Max(0f, s.FlashT - dt);

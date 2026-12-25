@@ -16,7 +16,7 @@ the figure built in code. Waiting for the owner's pick. Top-down is unchanged.
 | Hive Queen | yes | `QueenBlender.cs`, her moves animated (`QueenMoves.cs`) |
 | Devourer | yes | `DevourerBlender.cs`, its moves animated (`DevourMoves.cs`) |
 | Singularity | yes | `OmenBlender.cs`, its moves animated (`SingMoves.cs`) |
-| Eclipse | yes | `OmenBlender.cs` |
+| Eclipse | yes | `OmenBlender.cs`, its moves animated (`EclipseMoves.cs`) |
 
 **The Hive Queen's faction is modelled and posed (Dec 24, the owner's ask)**: all eight bees, on by default; F1, World, "Blender Hive bees (3D view)"
 switches back to the insects built in code. Her own Drones, Bombers and Eggs are too (the same day, the same switch: `QueenKinBlender.cs`), and
@@ -451,6 +451,39 @@ Status: **built (Dec 25)**, 3D view only; top-down is unchanged.
 
 A new clip: `m.clip(name, length, loops)` in `devourer_moves.py`, then a case in `DvAttack` (`DevourMoves.cs`).
 
+## The Eclipse's moves
+
+Status: **built (Dec 25)**, 3D view only; top-down is unchanged. With it every boss's moves are animated.
+
+- `Tools/Blender/eclipse_moves.py` has the 29 clips: its place, its head, its face (eyes, brow, mouth, cheeks), its moon, and its crown: a hoop of eight blades it can drop round its chin, lay flat over the floor, whirl, gather up,
+  shut over its face like a bud or burst open. Each blade is on a spring, so it bends back as the crown whips round; its flames and loops are fifteen strips of cloth, blown about and dragged round after it. `Tools/Blender/build.sh eclipsemoves`
+  writes `Assets/Resources/Models/EclipseMoves.bytes` (1.1 MB). `ONLY=<clip>` builds one, `CLOTH=0` leaves the flames out, `BLEND=<file.blend>` saves the scene.
+- `EclipseMoves.cs` picks the clip and its time (`EcClip`) and draws the figure from it (`EcFigure`). The game turns the crown so a blade is at each stream of its spirals (`EclipseState.Arm`), a loop lashes along each flare, and its longest blade
+  points at the moon on the floor. What goes with a move is in `EcEffects`: the rein of fire to that moon (`EcRein`), the Lich echo's beams gathering between two pairs of blades and poured down to the floor (`EcBarrels`), the Herald echo's
+  sparks (`EcSparks`), the air it drags in (`EcDrawn`), the shock, dust and rays of its blows. Without the file it's posed in code as before (`OmenBlender.cs`).
+- **On the shot, always**: `EclipseBeat` in `Core/Eclipse.cs` counts down to its next shots, flares, rings of shadow and strikes (`ShotIn`, `ShotEvery`; `Game.EclipseEvery(turn)`), the flashes go by `FlashT`, its moon's shots by `MoonFireT`
+  (suite `eclipsebeat`).
+
+| Turn | What it does |
+|---|---|
+| Spiral, Dark spiral, Frantic spiral | lifts its crown over its brow, drops it flat round its chin and whirls it, a blade at each stream; the Frantic one's flung the other way round every 3 s |
+| Corona rings, Totality's rings | gathers its crown up over its head and slams it down flat with a shout as the ring leaves |
+| Solar flares | lays its crown out, shuts its eyes and draws all its light in while the lines show; a loop of fire lashes out along each |
+| Lunar wake | throws a rein of fire round the moon on the floor and hauls it round, leaning back against it |
+| Eclipse flash, Shadow nova | folds its blades shut over its face, light swelling through the seams, and bursts open |
+| Gravity | gapes and drags the air in, coughing its shots out between breaths |
+| Crescents | winds its crown up like a scythe and flings each blade of light off it |
+| Closing umbra | throws its crown wide, takes hold of the dark and pulls it in, heave by heave |
+| Echo of the Colossus | climbs up and drops with its whole weight: dust, and the ring |
+| Echo of the Lich | makes two barrels of its blades, light gathering in them, and pours the beams out, turning with them |
+| Echo of the Storm Herald | stabs its blades at the sky by turns, four and four, lightning from tip to tip |
+| Echo of the Singularity | draws its moon right over its face and wheels its crown round it, a disc of light spiralling in |
+| Solar storm | a lash of flares, then a fling of crescents, by turns |
+| Breathers | puffs its cheeks and spits its volley |
+| Change of phase, the nova | its moon grinds a step further over it as it heaves against it; at the last it folds into a red bud and bursts |
+
+A new clip: `m.clip(name, length, loops)` in `eclipse_moves.py`, then a case in `EcClip` (`EclipseMoves.cs`).
+
 ## The heroes
 
 `heroes.py` builds a file a class (`build.sh heroes [Knight ...]`: 15 to 35 s each, all three roles in it), from `hero_kit.py` (a body, limbs, hands, boots, straps, cloth,
@@ -606,7 +639,7 @@ Eight players walking with their weapons, one of each class, the whole scene (4.
 ## Previews
 
 `VIEW=3d NINJA=0 MODELCLEAN=1 MODELSHEET=enemies:Warden MODELTURN=0.5 ZOOM=4 CAMAT=600,300 Tools/Preview/shot.sh x hud 1 -50 1`; add
-`WARDENOLD=1` for the figure built in code. His moves, through the real fight: `WARDENMOVE=Fan,0 NINJA=0 VIEW=3d ZOOM=3 CAMAT=warden FRAMES=60 CLIPSTEP=2 FPS=30 Tools/Preview/clip.sh fan hud -50 9 1`; the Queen's: `QUEENMOVE=Bombers,0,20 CAMAT=queen` the same way, the Reapers': `REAPERMOVE=Lines,0 CAMAT=dusk` (or `dawn`, `reapers`), the Singularity's: `SINGMOVE=-Slingshot,0.4 CAMAT=sing` (`-`: from the breather before that turn), the Colossus's: `COLMOVE=-Stomps CAMAT=col`, the Duelist's: `DUELMOVE=-Lunge CAMAT=duel` (also `Parried`, `ToMasquerade`, `ToToTheDeath`, `ToLastStand`), the Lich's: `LICHMOVE=-Sweep CAMAT=lich` (also `Open`, `ToHarvest`, `ToUndeath`, `ToLastStand`); the Storm Herald's: `HERALDMOVE=-Rods CAMAT=herald` (also `Mark`, the Conductor's, `ToGale`, `ToSupercell`, `ToLastStand`; `HERALDWIND=1`: the wind the other way), the Devourer's: `DEVOURMOVE=-Burrow CAMAT=devourer` (also `Swallow`, you inside it, `ToGorging`, `ToRavenous`, `ToLastMeal`). The bees: `MODELSHEET=enemies:Worker,Soldier~p1,Hornet~p1~wind0.7,HoneyLobber~lob0.8` (each with its state:
+`WARDENOLD=1` for the figure built in code. His moves, through the real fight: `WARDENMOVE=Fan,0 NINJA=0 VIEW=3d ZOOM=3 CAMAT=warden FRAMES=60 CLIPSTEP=2 FPS=30 Tools/Preview/clip.sh fan hud -50 9 1`; the Queen's: `QUEENMOVE=Bombers,0,20 CAMAT=queen` the same way, the Reapers': `REAPERMOVE=Lines,0 CAMAT=dusk` (or `dawn`, `reapers`), the Singularity's: `SINGMOVE=-Slingshot,0.4 CAMAT=sing` (`-`: from the breather before that turn), the Colossus's: `COLMOVE=-Stomps CAMAT=col`, the Duelist's: `DUELMOVE=-Lunge CAMAT=duel` (also `Parried`, `ToMasquerade`, `ToToTheDeath`, `ToLastStand`), the Lich's: `LICHMOVE=-Sweep CAMAT=lich` (also `Open`, `ToHarvest`, `ToUndeath`, `ToLastStand`); the Storm Herald's: `HERALDMOVE=-Rods CAMAT=herald` (also `Mark`, the Conductor's, `ToGale`, `ToSupercell`, `ToLastStand`; `HERALDWIND=1`: the wind the other way), the Devourer's: `DEVOURMOVE=-Burrow CAMAT=devourer` (also `Swallow`, you inside it, `ToGorging`, `ToRavenous`, `ToLastMeal`), the Eclipse's: `ECLIPSEMOVE=-Flash CAMAT=eclipse` (also `Nova`, `ToPenumbra`, `ToUmbra`, `ToEchoes`, `ToLastLight`, `ToTotality`). The bees: `MODELSHEET=enemies:Worker,Soldier~p1,Hornet~p1~wind0.7,HoneyLobber~lob0.8` (each with its state:
 `MODELPOSE` in `ShotModels.cs`), `HIVEOLD=1` for the ones built in code. The Queen's own: `enemies:HiveDrone,HiveDrone~guard,HiveBomber~p2,HiveEgg~h0.4` (HiveDrone: a Shard with her in
 the room; `~guard`: shielding her), `minions:HiveDrone,HiveDrone~dazed,HiveBomber`, and her eggs in the air with `FLANKERS=1 QUEENHOLD=lay,0.35`.
 The cult: `enemies:Wisp,Acolyte~p1~s0.4,ScytheWraith~p2,Mourner~p1,Lamplighter~wind0.9,Gravedigger~h0.2`, `CULTOLD=1` for the ones built in code.
