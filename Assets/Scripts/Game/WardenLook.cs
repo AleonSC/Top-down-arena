@@ -27,6 +27,7 @@ namespace Arena
                 if (!MsYardGate(w.Gates[i], i, t))  // (barred steel in the 3D view: Views/Models/WardenYard.cs)
                     DrawGate(w.Gates[i], t);
             DrawWardenCages(w, t);  // WardenCageLook.cs
+            DrawNetShadow(w, t);  // WardenNetLook.cs
         }
 
         // --- The watchtower and its searchlight ---------------------------------------------------------
@@ -850,6 +851,7 @@ namespace Arena
                 return;
             var w = e.Warden;
             DrawCageTags(w);  // WardenCageLook.cs
+            DrawNetTag(w);  // WardenNetLook.cs
             string tag = w.StunT > 0f ? "STUNNED" : w.ExposedT > 0f ? "EXPOSED  ·  +" + Mathf.RoundToInt((Game.ExposedMult - 1f) * 100f) + "% DAMAGE" : null;
             if (tag == null)
                 return;
