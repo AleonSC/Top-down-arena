@@ -364,6 +364,11 @@ The lobby fits about 8 class cards in a row before they get too small.
   (`CLIP=<frames>` in `ShotClip.cs`; `FRAMES=30`, `CLIPSTEP=3` fixed steps a frame = 20 fps, `CLIPHURT=1`), or with
   `VAR=from:to:step` draws one frame per value of a scene's time flag (`CASTT`, `THRUST`, `KDT`, ...). Writes
   `out/<name>.gif` and `out/<name>-strip.png` (six frames). About 3 s a frame on 4 cores; `CROP` keeps GIFs small.
+- **Boss attack videos:** `Tools/Preview/bossclip.sh <boss> [turn ...]` makes `out/<boss>-attacks.mp4`: each attack of a boss's as a captioned
+  clip of a live fight in the 3D view (bots playing, kept alive; the boss's health held in the attack's phase), drawn with the real shaders like
+  `gpu.py` (same installs, plus ffmpeg). `BOARD=1` makes `out/<boss>-board.png` instead, a frame a second of each attack, to choose settings with;
+  `bossclip.sh <boss> list` prints its turns. Titles, times and camera per clip go in `Tools/Preview/bossclips/<boss>.txt` (the Warden has one);
+  without it, every turn, 3 to 7 s each. The settings (`zoom`, `mid`, `nofire`, ...) are at the top of `ShotBossClip.cs`.
 - **Balance grid:** `Tools/BalanceGrid/grid.sh [waves=10,20,30] [runs=2] [roles=DTH] [skill=2] [classes]` runs the
   `grid` report (`Tests/BalanceGrid.cs`: each role, class and weapon fights each listed boss in the Boss Lab, through
   `LabFight`) on every core (`GRIDSHARD`, `PORTBASE`), writes `out/grid.csv` and draws `out/grid.png`: win rate, fight time

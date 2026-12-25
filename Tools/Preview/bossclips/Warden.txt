@@ -1,0 +1,12 @@
+# The Warden's attacks for bossclip.sh, in fight order: title | what to do | turn,from s,to s | settings (ShotBossClip.cs)
+Orb rings | Slow rings: slip through the gaps | Rings,0,5 | zoom=1.4
+Aimed fans | Red lanes show each volley just before it fires | Fan,0,4.2 | zoom=1.4
+Searchlight | Outrun it. Taser Guards stun you, Riot Shields push you in | Light,0,12 | zoom=1.25 net=3 boss=0.35 pos=760:600;1130:640 stop=cell
+Net + Holding Cell | Caught in the light: survive the Riot Guards for 30 s | Light,0,4 | zoom=1.25 net=3 boss=0.35 pos=760:600;1130:640 start=cell cell=1.5
+Spiral | Four arms, and he holds still | Spiral,0,5.5 | zoom=1.4
+Cross + gates | Line up a door, or break the gold lock | Cross,0,8.6 | zoom=1.15 low=460 mid
+Tear gas barrage | Two volleys: stay in the clear lanes | Gas,0,7 | zoom=1.15 low=460 mid
+Rioters | They pour from the cell doors while he fires his shotgun | Rioters,0,7 | zoom=1.15 low=460 mid
+Guards | Rioters left after 10 s bring Guards with batons | Rioters,9.6,13.8 | zoom=1.15 low=460 mid nofire
+Baton charge | An orange lane shows his path, then he charges | Charge,-0.5,2.8 |
+Cross bursts | + then x, a ring between, lights out | LastStand,0,7.6 | low=460 mid
