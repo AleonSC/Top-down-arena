@@ -30,6 +30,7 @@ namespace Arena
             if (glMaterial == null)
                 glMaterial = ColoredMaterial(BlendMode.OneMinusSrcAlpha);
             UpdateLayout();
+            PwDrawPanes();  // the menus' 3D previews, each into a picture of its own (Views/ThreeD/PreviewPane.cs)
             bool world = game.Running && session.Screen == AppScreen.Game;  // (Practice runs behind the lobby, drawn in its window: HangoutUi.cs)
             if (world)
                 BloomBegin();  // (into a picture of its own: BloomLook.cs)
@@ -484,50 +485,10 @@ namespace Arena
                 PvStandPlayer(p);  // first person: stood up, or your view model (Views/Projection)
                 DrawPlayerWrapped(p, t);
                 DrawHeldGadget(p, t);  // GadgetLook.cs
-                bool holoP = PvHoloShown(p);  // a hologram holds its own weapon (Views/Models/Holo3D.cs)
-                if (!Game.ExcOn(p) && !holoP)  // Excalibur puts the weapon away (ExcaliburLook.cs draws the giant sword); a hologram holds its own (Holo3D.cs)
-                {
-                    PvReliefWeapon(p);  // (a camera view: solid, at chest height, Views/Models/Relief.cs)
-                    DrawHalberdIdle(p, t);  // the Halberd held at the ready (HalberdLook.cs)
-                    DrawRapierIdle(p, t);  // the Rapier held at the ready (MeleeLooks.cs)
-                    DrawKatanaIdle(p, t);  // the Katana held at the ready (KatanaLook.cs)
-                    DrawGreatswordIdle(p, t);  // the Greatsword held at the ready (GreatswordLook.cs)
-                    DrawQuarterstaff(p, t);  // the Quarterstaff held, swung and planted (QuarterstaffLook.cs)
-                    DrawBoStaffIdle(p, t);  // the Bo Staff held at the ready (BoStaffLook.cs)
-                    DrawMeleeHeldIdle(p);  // the Kusarigama and Blood Lash held at the ready (MeleeLooks.cs)
-                    DrawTwinIdle(p, t);  // the Twin Blades' sabres held at the ready (TwinBladesLook.cs)
-                    DrawKnuckleIdle(p, t);  // the Arc Knuckles up in a guard (ArcKnucklesLook.cs)
-                    DrawNunIdle(p, t);  // the Nunchaku tucked, swung or spinning its guard (NunchakuLook.cs)
-                    DrawNodIdle(p, t);  // the Nodachi at the ready or mid-step (NodachiLook.cs)
-                    DrawVgIdle(p, t);  // the Vowguard's sword and shield at the ready or mid-step (VowguardLook.cs)
-                }
-                PvCardAgain(p.Disp, p.Def.BodyR);
-                DrawKnucklePrompt(p, t);  // the Arc Knuckles' dash chain: Fire now (ArcKnucklesLook.cs)
-                DrawKnuckleLock(p, t);  // the Arc Knuckles' target reticle (ArcKnucklesLook.cs)
-                DrawKnuckleWheel(p, t);  // your own Arc Knuckles' click wheel (ArcKnucklesWheel.cs)
-                PvReliefWeapon(p);
-                if (!holoP) DrawLightIdle(p, t);  // the Lightbringer held at the ready (LightbringerLook.cs)
-                if (!holoP) DrawLanceIdle(p, t);  // the Lance and shield held at the ready (LanceLook.cs)
-                if (!holoP) DrawFrostLanceHeld(p, t);  // the Frost Lance held and swung, its chain pips (FrostLanceLook.cs)
-                DrawBulwarkHeld(p, t);  // the Bulwark Barrier round your front half, and its Ram pips (BulwarkBarrierLook.cs)
-                PvCardAgain(p.Disp, p.Def.BodyR);
-                DrawMercyWard(p, t);  // a Lightbringer's ward on anyone (LightbringerLook.cs)
-                PvReliefWeapon(p);
-                if (!holoP) DrawCenser(p, t);  // the Censer held, swung and thrown (CenserLook.cs)
-                if (!holoP) DrawBoneGuard(p, t);  // the Bone Guard's femur club held and swung (BoneGuardLook.cs)
-                if (!holoP) DrawHammerIdle(p, t);  // the Warhammer held at the ready (MeleeLooks.cs)
-                PvCardAgain(p.Disp, p.Def.BodyR);
-                DrawStunned(p, t);  // WardenLook.cs
-                DrawRodSparks(p, t);  // Lightning Rod's arcs on the body (LightningRodLook.cs)
-                DrawLivingBoltSparks(p, t);  // Living Bolt's arcs on the body (LivingBoltLook.cs)
-                PvReliefWeapon(p);
-                DrawRockGlovesOver(p, t);  // Rock Gloves' gathering shards and floating fists (RockGlovesLook.cs)
-                DrawExcaliburOver(p, t);  // Excalibur's swing and the giant sword (ExcaliburLook.cs)
-                DrawRavagerOver(p, t);  // Blood Ravager's front legs and lash pips (BloodRavagerLook.cs)
-                DrawHeldStunGun(p, t);
+                DrawHeld(p, t);  // the weapon at the ready or mid-swing
                 PvFloor();
             }
-            DrawWardenNet(t);  // the Warden's net, thrown and wrapped round someone, over the bodies (HoldingCellLook.cs)
+            DrawWardenNet(t);  // the Warden's net, thrown and wrapped round someone, over the bodies (WardenNetLook.cs)
             DrawFlankArrows(t);  // a flank spawn portal behind you (SpawnPortalLook.cs)
             foreach (var b in game.Bullets.Values)
                 if (b.Kind >= Defs.SmallShot && !(enemyShotsLater && Defs.IsEnemyShot(b.Kind)))
@@ -950,6 +911,53 @@ namespace Arena
             if (o.Life < 3f && MathX.Fmod(t, 0.25f) < 0.1f)
                 return;
             DrawPlainOrb(o, t);  // OrbLook.cs
+        }
+
+        /// What a player holds, over the body: each weapon at the ready or mid-swing, and what an ability puts round it. The run, and the
+        /// menus' 3D previews (Views/ThreeD/PreviewFigures.cs).
+        void DrawHeld(Player p, float t)
+        {
+            bool holoP = PvHoloShown(p);  // a hologram holds its own weapon (Views/Models/Holo3D.cs)
+            if (!Game.ExcOn(p) && !holoP)  // Excalibur puts the weapon away (ExcaliburLook.cs draws the giant sword); a hologram holds its own (Holo3D.cs)
+            {
+                PvReliefWeapon(p);  // (a camera view: solid, at chest height, Views/Models/Relief.cs)
+                DrawHalberdIdle(p, t);  // the Halberd held at the ready (HalberdLook.cs)
+                DrawRapierIdle(p, t);  // the Rapier held at the ready (MeleeLooks.cs)
+                DrawKatanaIdle(p, t);  // the Katana held at the ready (KatanaLook.cs)
+                DrawGreatswordIdle(p, t);  // the Greatsword held at the ready (GreatswordLook.cs)
+                DrawQuarterstaff(p, t);  // the Quarterstaff held, swung and planted (QuarterstaffLook.cs)
+                DrawBoStaffIdle(p, t);  // the Bo Staff held at the ready (BoStaffLook.cs)
+                DrawMeleeHeldIdle(p);  // the Kusarigama and Blood Lash held at the ready (MeleeLooks.cs)
+                DrawTwinIdle(p, t);  // the Twin Blades' sabres held at the ready (TwinBladesLook.cs)
+                DrawKnuckleIdle(p, t);  // the Arc Knuckles up in a guard (ArcKnucklesLook.cs)
+                DrawNunIdle(p, t);  // the Nunchaku tucked, swung or spinning its guard (NunchakuLook.cs)
+                DrawNodIdle(p, t);  // the Nodachi at the ready or mid-step (NodachiLook.cs)
+                DrawVgIdle(p, t);  // the Vowguard's sword and shield at the ready or mid-step (VowguardLook.cs)
+            }
+            PvCardAgain(p.Disp, p.Def.BodyR);
+            DrawKnucklePrompt(p, t);  // the Arc Knuckles' dash chain: Fire now (ArcKnucklesLook.cs)
+            DrawKnuckleLock(p, t);  // the Arc Knuckles' target reticle (ArcKnucklesLook.cs)
+            DrawKnuckleWheel(p, t);  // your own Arc Knuckles' click wheel (ArcKnucklesWheel.cs)
+            PvReliefWeapon(p);
+            if (!holoP) DrawLightIdle(p, t);  // the Lightbringer held at the ready (LightbringerLook.cs)
+            if (!holoP) DrawLanceIdle(p, t);  // the Lance and shield held at the ready (LanceLook.cs)
+            if (!holoP) DrawFrostLanceHeld(p, t);  // the Frost Lance held and swung, its chain pips (FrostLanceLook.cs)
+            DrawBulwarkHeld(p, t);  // the Bulwark Barrier round your front half, and its Ram pips (BulwarkBarrierLook.cs)
+            PvCardAgain(p.Disp, p.Def.BodyR);
+            DrawMercyWard(p, t);  // a Lightbringer's ward on anyone (LightbringerLook.cs)
+            PvReliefWeapon(p);
+            if (!holoP) DrawCenser(p, t);  // the Censer held, swung and thrown (CenserLook.cs)
+            if (!holoP) DrawBoneGuard(p, t);  // the Bone Guard's femur club held and swung (BoneGuardLook.cs)
+            if (!holoP) DrawHammerIdle(p, t);  // the Warhammer held at the ready (MeleeLooks.cs)
+            PvCardAgain(p.Disp, p.Def.BodyR);
+            DrawStunned(p, t);  // WardenLook.cs
+            DrawRodSparks(p, t);  // Lightning Rod's arcs on the body (LightningRodLook.cs)
+            DrawLivingBoltSparks(p, t);  // Living Bolt's arcs on the body (LivingBoltLook.cs)
+            PvReliefWeapon(p);
+            DrawRockGlovesOver(p, t);  // Rock Gloves' gathering shards and floating fists (RockGlovesLook.cs)
+            DrawExcaliburOver(p, t);  // Excalibur's swing and the giant sword (ExcaliburLook.cs)
+            DrawRavagerOver(p, t);  // Blood Ravager's front legs and lash pips (BloodRavagerLook.cs)
+            DrawHeldStunGun(p, t);
         }
 
         /// A player, plus, near an edge, the part of them already coming in on the far side.

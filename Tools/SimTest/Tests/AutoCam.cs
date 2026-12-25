@@ -63,6 +63,20 @@ static partial class Program
                 }
         Check(off == 0 && widest >= 1f && closest <= AutoCamera.Fight + 0.03f && closest > 1.15f, "auto camera: " + runs + " fights, 1.2 s in everyone near is on the screen (" + off + " off it), at " + widest.ToString("0.00") + " to " + closest.ToString("0.00"));
 
+        // The 3D view's closer zoom: closer calm and with an enemy near, still out for one at the edge.
+        var td = new AutoCamera { Closer = 1.35f };
+        Func<float, float> at3d = far =>
+        {
+            td.Reset(1f);
+            for (float t = 0f; t < 10f; t += dt)
+                if (far > 0f) AutoCamFrame(td, dt, you, 0f, Tilted, false, V2.Zero, (you + new V2(far, 0f), 18f, false));
+                else AutoCamFrame(td, dt, you, 0f, Tilted, false, V2.Zero);
+            return td.Zoom;
+        };
+        float tdCalm = at3d(0f), tdNear = at3d(150f), tdFar = at3d(660f);
+        Check(Math.Abs(tdCalm - AutoCamera.Calm * 1.35f) < 0.03f && Math.Abs(tdNear - AutoCamera.Fight * 1.35f) < 0.03f && tdFar < 1.2f && AutoCamSees(AutoCamOnScreen(td, you, you + new V2(660f, 0f), 0f, Tilted, false, V2.Zero), 18f),
+            "auto camera: closer in the 3D view (calm " + tdCalm.ToString("0.00") + ", an enemy near " + tdNear.ToString("0.00") + "), still out for one at the edge (" + tdFar.ToString("0.00") + ")");
+
         // It holds still while enemies come and go, and goes back in a while after the last.
         cam.Reset(1f);
         float lo = 9f, hi = 0f;

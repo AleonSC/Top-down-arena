@@ -299,8 +299,8 @@ namespace Arena
             }
         }
 
-        /// One minion drawn as in a run, fitted into a box `size` across (between BeginUiGl and EndUiGl), turning slowly.
-        void DrawMinionPreview(MinionKind kind, V2 center, float size, float t)
+        /// The minion of a kind the previews draw, as summoned.
+        Minion PreviewMinion(MinionKind kind)
         {
             Minion m;
             if (!previewMinions.TryGetValue(kind, out m))
@@ -308,13 +308,25 @@ namespace Arena
                 m = new Minion { Id = 980 + (int)kind, Kind = kind, Owner = -1, Hp = 1f, MaxHp = 1f, Companion = true };
                 previewMinions[kind] = m;
             }
-            var def = Kits.Get(kind);
             if (kind == MinionKind.Golem)
                 m.Scale = Game.GolemScale;  // a small Titan, as summoned
             if (Game.IsTitanLike(kind))
                 m.T = 99f;  // (T < 0 reads as crumbling away: TitanLook.cs)
             if (kind == MinionKind.Thrall)
                 m.Pact = (byte)EnemyType.Grunt;  // a thrall wears the enemy it was
+            return m;
+        }
+
+        /// One minion drawn as in a run, fitted into a box `size` across (between BeginUiGl and EndUiGl), turning slowly.
+        void DrawMinionPreview(MinionKind kind, V2 center, float size, float t)
+        {
+            var m = PreviewMinion(kind);
+            if (PwOn && !pvProject)  // (standing up: Views/ThreeD/PreviewFigures.cs)
+            {
+                PwMinion(m, center, size, t);
+                return;
+            }
+            var def = Kits.Get(kind);
             float extent = Game.IsTitanLike(kind) ? 200f * m.Scale : (def != null && def.Radius > 0f ? def.Radius : 10f) + 6f;
             if (def != null && def.BlockRadius > extent && kind != MinionKind.HiveDrone)
                 extent = def.BlockRadius + 4f;  // its guard field fits too

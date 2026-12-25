@@ -188,39 +188,14 @@ namespace Arena
             practiceView = view;
             if (BeginUiGl())
             {
-                UiModelAt(new V2(view.center.x, view.center.y) - focus * zoom, zoom);
                 UiClip(view);
-                float gw = hw + 64f, gh = hh + 64f;
-                FillRect(focus.X - gw, focus.Y - gh, gw * 2f, gh * 2f, CrtStyle.PracticeVoid.ToRgba(1f));
-                FillRect(0f, 0f, Game.Width, Game.Height, CrtStyle.PracticeFloor.ToRgba(1f));
-                var grid = new Rgba(1f, 1f, 1f, 0.04f);
-                for (float gx = 0f; gx <= Game.Width; gx += 64f)
-                    Line(new V2(gx, 0f), new V2(gx, Game.Height), 1f / zoom, grid);
-                for (float gy = 0f; gy <= Game.Height; gy += 64f)
-                    Line(new V2(0f, gy), new V2(Game.Width, gy), 1f / zoom, grid);
-                var border = CrtStyle.PracticeBorder.ToRgba(0.8f);
-                Line(new V2(0f, 0f), new V2(Game.Width, 0f), 3f, border);
-                Line(new V2(0f, Game.Height), new V2(Game.Width, Game.Height), 3f, border);
-                Line(new V2(0f, 0f), new V2(0f, Game.Height), 3f, border);
-                Line(new V2(Game.Width, 0f), new V2(Game.Width, Game.Height), 3f, border);
-                bool fx = fxOn;
-                if (fx)
+                if (PwOn)  // (through the 3D view's camera: Views/ThreeD/PreviewPane.cs)
+                    PwShow("practice", PracticeShot(), view, () => DrawPracticeScene(focus, hw, hh / Mathf.Cos(TdTiltSetting * Mathf.Deg2Rad), zoom));
+                else
                 {
-                    UpdateJuice();
-                    DrawJuiceFloor();
+                    UiModelAt(new V2(view.center.x, view.center.y) - focus * zoom, zoom);
+                    DrawPracticeScene(focus, hw, hh, zoom);
                 }
-                DrawArenaContents(game.AnimT);
-                if (fx)
-                    DrawJuiceParts();
-                DrawArenaOver(game.AnimT);  // the Deployable Turret, the Attack Helicopter... (WorldRenderer.cs)
-                if (fx)
-                {
-                    SwitchToGlow(true);
-                    DrawGlowPass();
-                    SwitchToGlow(false);
-                }
-                DrawEnemyShots(game.AnimT);
-                DrawPlayerOverlays(game.AnimT, PracticeMouseWorld(), aimLine && PracticeLive);  // your aim line, and each weapon's pips, meters and charges (WorldRenderer.cs)
                 UiModelAt(V2.Zero, 1f);
                 UiNoClip();
                 var ed = CrtStyle.Head.ToRgba(0.5f);
@@ -240,11 +215,46 @@ namespace Arena
                 Ui.Label(new Rect(view.x, view.yMax - 30f, view.width, 18f), "MOUSE OVER THE WINDOW TO PLAY", 11, CrtStyle.Dim, TextAnchor.MiddleCenter, true);
         }
 
+        /// The Practice window's camera in 3D: over what the flat window shows, tipped back as in a run.
+        PwShot PracticeShot() => new PwShot { At = practiceFocus, On = new V2(practiceView.center.x, practiceView.center.y), Zoom = practiceZoom, Tilt = TdTiltSetting };
+
+        /// The Practice room and what goes on in it, `hw` by `hh` each way of `focus`.
+        void DrawPracticeScene(V2 focus, float hw, float hh, float zoom)
+        {
+            float gw = hw + 64f, gh = hh + 64f;
+            FillRect(focus.X - gw, focus.Y - gh, gw * 2f, gh * 2f, CrtStyle.PracticeVoid.ToRgba(1f));
+            FillRect(0f, 0f, Game.Width, Game.Height, CrtStyle.PracticeFloor.ToRgba(1f));
+            var grid = new Rgba(1f, 1f, 1f, 0.04f);
+            for (float gx = 0f; gx <= Game.Width; gx += 64f)
+                Line(new V2(gx, 0f), new V2(gx, Game.Height), 1f / zoom, grid);
+            for (float gy = 0f; gy <= Game.Height; gy += 64f)
+                Line(new V2(0f, gy), new V2(Game.Width, gy), 1f / zoom, grid);
+            var border = CrtStyle.PracticeBorder.ToRgba(0.8f);
+            Line(new V2(0f, 0f), new V2(Game.Width, 0f), 3f, border);
+            Line(new V2(0f, Game.Height), new V2(Game.Width, Game.Height), 3f, border);
+            Line(new V2(0f, 0f), new V2(0f, Game.Height), 3f, border);
+            Line(new V2(Game.Width, 0f), new V2(Game.Width, Game.Height), 3f, border);
+            bool fx = fxOn;
+            if (fx)
+            {
+                UpdateJuice();
+                DrawJuiceFloor();
+            }
+            DrawArenaContents(game.AnimT);
+            if (fx)
+                DrawJuiceParts();
+            DrawArenaOver(game.AnimT);  // the Deployable Turret, the Attack Helicopter... (WorldRenderer.cs)
+            if (fx)
+                AddGlow();
+            DrawEnemyShots(game.AnimT);
+            DrawPlayerOverlays(game.AnimT, PracticeMouseWorld(), aimLine && PracticeLive);  // your aim line, and each weapon's pips, meters and charges (WorldRenderer.cs)
+        }
+
         /// The mouse in the Practice arena (the window's point under it).
-        V2 PracticeMouseWorld() => practiceFocus + new V2(practiceMouse.x - practiceView.center.x, practiceMouse.y - practiceView.center.y) / practiceZoom;
+        V2 PracticeMouseWorld() => PwOn ? PwToFloor(PracticeShot(), new V2(practiceMouse.x, practiceMouse.y), 0f) : practiceFocus + new V2(practiceMouse.x - practiceView.center.x, practiceMouse.y - practiceView.center.y) / practiceZoom;
 
         /// A world point in the Practice window (UI canvas).
-        V2 PracticeToUi(V2 world) => new V2(practiceView.center.x, practiceView.center.y) + (world - practiceFocus) * practiceZoom;
+        V2 PracticeToUi(V2 world) => PwOn ? PwToUi(PracticeShot(), world, 0f) : new V2(practiceView.center.x, practiceView.center.y) + (world - practiceFocus) * practiceZoom;
 
         /// FixedUpdate, while the room runs behind the lobby: your keys and mouse (mapped through the window) when it's live, otherwise
         /// your character stands, facing where it faced.

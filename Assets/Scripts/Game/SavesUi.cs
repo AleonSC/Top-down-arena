@@ -254,6 +254,8 @@ namespace Arena
                 Ui.Pill(face, new Color(color.r * 0.25f, color.g * 0.25f, color.b * 0.25f, 0.9f));
                 if (BeginUiGl())
                 {
+                    if (PwOn)
+                        UiClip(face);
                     UiModelAt(new V2(face.center.x, face.center.y), 1.05f);
                     DrawPreviewPlayer(seat.Role, seat.Kit, seat.Weapon, t + i * 1.7f);
                     EndUiGl();

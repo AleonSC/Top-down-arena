@@ -191,7 +191,7 @@ namespace Arena
         /// A Holding Cell's bars: a rail low and one on top along each half wall, a bar every 22 px, a post on each corner.
         void PvCellBars(V2 c, float h, float gap, float slide, float lit)
         {
-            const float top = 58f;
+            const float top = CellBarH;
             for (int side = 0; side < 4; side++)
             {
                 bool flat = side == 0 || side == 2;

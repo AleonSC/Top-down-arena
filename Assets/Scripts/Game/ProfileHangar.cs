@@ -260,11 +260,13 @@ namespace Arena
             if (BeginUiGl())
             {
                 UiClip(HbScope);
-                UiModelAt(HbStand, 2.5f);
-                DrawTrailSample(trail, 95f, t, 14f);
-                if (kind == CosmeticKind.AimLine)
-                    DrawAimLook(aim, new V2(18f, 0f), new V2(1f, 0f), 60f, t, AimSampleColor, true);
-                DrawGenericPlayer(t);
+                UiScene("hangar", HbStand, 2.5f, HbScope, () =>
+                {
+                    DrawTrailSample(trail, 95f, t, 14f);
+                    if (kind == CosmeticKind.AimLine)
+                        DrawAimLook(aim, new V2(18f, 0f), new V2(1f, 0f), 60f, t, AimSampleColor, true);
+                    DrawGenericPlayer(t, trail != 0 || kind == CosmeticKind.AimLine ? (float?)PwAcross : null);
+                });
                 if (kind == CosmeticKind.Cursor)
                     DrawCursorSample(cursor, new V2(HbStand.X + 160f, HbStand.Y), t);
                 EndUiGl();
