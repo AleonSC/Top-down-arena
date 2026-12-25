@@ -46,6 +46,7 @@ def head_parts():
     ] + mirrored([[(6.6, 0.8, 54, 1.2), (5.2, 4, 54.4, 1.4)], [(5.4, 3.3, 50.8, 1.8)], [(1, 5.4, 51.8, (1.3, 0.8, 2)), (0.5, 5.8, 52.6, (1.2, 0.7, 1.2))]])
 
 
+PEA, LIP = V(6.4, 0, 0), -AN * V(1, -1, 1)  # his whistle, from the middle of his right fist: its barrel, and the way to its mouthpiece (out of the back of his fingers, to his lips)
 HOLD = lambda k, x=0.0: arm(UP + FORE + HAND, x, -1.0, k)  # the middle of the bar in a fist
 
 
@@ -208,7 +209,7 @@ def build(level):
     add('Baton', solid('Baton', baton), 'Baton')
     add('Canister', solid('Canister', lambda bm: tube(bm, h - V(7.6, 0, 0), h + V(9.4, 0, 0), [(0, 2.7), (0.06, 3.2), (0.94, 3.2), (1, 2.6)], n(11, 6))), 'Gas')
     add('Cap2', solid('Cap2', lambda bm: (tube(bm, h + V(9.2, 0, 0), h + V(12.2, 0, 0), [(0, 1.9), (1, 1.7)], n(8)), hull(bm, [ball(h + V(12, 0, 0), 0.7), ball(h + V(11.4, 0, 3) , 0.55), ball(h + V(6.4, 0, 4.4), 0.5)], 4))), 'GasTop')
-    if mid: add('Whistle', solid('Whistle', lambda bm: (hull(bm, [ball(h + V(6, 0, 0), 1.9)], n(8)), hull(bm, [ball(h + V(6.6, 0, 0.8), 0.9), ball(h + V(6.6, 0, 0.8) + AD * V(1, -1, 1) * 3.4, 0.75)], 5))), 'Whistle')
+    if mid: add('Whistle', solid('Whistle', lambda bm: (hull(bm, [ball(h + PEA, 2.9)], n(10)), hull(bm, [ball(h + PEA + V(1.5, 0, 0), 1.35), ball(h + PEA + V(1.5, 0, 0) + LIP * 6.2, (0.75, 1.3, 1.3))], n(7)))), 'Whistle')
     g = lambda s, x, nn=-1.0: arm(s, x, nn, 1)
     def gun(bm):
         tube(bm, g(37, 7.4), g(63, 7.4), [(0, 1.35), (0.96, 1.3), (0.965, 1.65), (1, 1.6)] if fine else [(0, 1.4), (1, 1.4)], n(8)); tube(bm, g(37, 4.9), g(59, 4.9), [(0, 1.1), (1, 1.1)], n(7)); hull(bm, [ball(g(s, x, -1 + q), 0.8) for s in (28, 38.4) for x in (5, 8) for q in (-1, 1)], 5)
@@ -318,7 +319,7 @@ PIN = with_(STAND, lean=0.06, yaw=0.12, head=(0.22, -0.08), fists=[(16, 8, 26), 
 LOBBED = with_(STAND, root=(3, 0, -2.6), hips=(0.1, 0.15, 0), lean=0.42, yaw=0.45, roll=0, head=(0.12, 0), fists=[(16, 8, 26), (22, -12, 51)], elbows=[(-0.5, 1, -0.5), (0, -1, -0.4)], bars=[(0, 0, 1), (0.7, 0.2, 0.6)], feet=[(5, 0.8, 0, 0), (-7, -1.2, 0, 0.6)], guard=(1, 0, -0.6, 0.05, 0, 0))
 AIMED = with_(STAND, root=(-0.6, 0, -1.6), hips=(0.04, 0.05, 0), lean=0.14, yaw=-0.3, roll=-0.03, head=(0.14, 0.04), fists=[(18, 11, 45), (14, -8, 27)], elbows=[(-0.4, 1, -0.5), (-0.6, -1, -0.4)], bars=[(0.1, 0, 1), (0, 0, 1)], aim=(1.0, (1, -0.04, -0.12)), grips=[0.0, 1.0], feet=[(5, 1, 0, 0), (-6, -1.2, 0, 0.1)], guard=(0, 0, -1.2, 0, 0, 0))
 KICKED = with_(AIMED, root=(-2.8, 0, -1.8), lean=-0.04, yaw=0.0, roll=0.05, head=(0.0, 0.02), fists=[(11, 12.5, 48), (14, -8, 27)], bars=[(-0.5, 0, 0.85), (0, 0, 1)], aim=(1.0, (1, 0, 0.5)), guard=(-1.4, 0, -1, -0.05, 0, 0))
-BLOWN = with_(STAND, root=(0.4, 0, -0.6), lean=-0.02, yaw=0.16, head=(-0.12, 0), fists=[(16, 8, 26), (14.6, -4, 45.4)], elbows=[(-0.5, 1, -0.5), (-0.1, -1, -0.3)], bars=[(0, 0, 1), (0.1, 0.5, 0.85)])
+BLOWN = with_(STAND, root=(-0.8, 0, 0.3), hips=(-0.04, 0, 0), lean=-0.12, yaw=-0.14, head=(-0.34, 0.04), fists=[(16, 8, 26), (12, 0, 45)], elbows=[(-0.5, 1, -0.5), (0.25, -1, 0.45)], bars=[(0, 0, 1), (0.1, -0.2, 1)], feet=[(3.4, 0.8, 0, 0), (-3.0, -0.8, 0, 0)], guard=(1.0, 2.2, -1.6, 0.14, 0.1, 0))  # chest out, chin up, his elbow high, the shield before him
 
 
 def coil(u):
@@ -338,7 +339,11 @@ def lob(u):
 def fire(u):
     """From the shot: the kick up, the pump racked with a jerk, level again."""
     k = smooth(0, 0.08, u) * (1 - smooth(0.12, 0.5, u)); p = blend(AIMED, KICKED, k); p['pump'] = smooth(0.34, 0.5, u) * (1 - smooth(0.56, 0.72, u)); p['bars'] = [tuple(V(*p['bars'][0]) + V(-0.2, 0, 0) * p['pump']), p['bars'][1]]; return p
-def blow(u): b = math.sin(math.tau * u); p = dict(BLOWN); p['lean'] += 0.03 * b; p['head'] = (-0.12 + 0.04 * b, 0); p['root'] = (0.4, 0, -0.6 + 0.3 * b); return p
+def blow(u):
+    """One long blast: his whole chest in it, the whistle at his lips wherever his head goes."""
+    b = math.sin(math.tau * u); p = dict(BLOWN); p['lean'] += 0.04 * b; p['head'] = (-0.34 - 0.05 * b, 0.04); p['root'] = (-0.8, 0, 0.3 + 0.5 * b); p['fists'] = list(p['fists']); full = lambda q: {**q, 'head': (*q['head'], 0.0)}
+    for _ in range(6): P = pose(**full(p)); p['fists'][1] = tuple(V(*p['fists'][1]) + P.spot('head', V(8.4, 0, 47.4)) - P.spot('fistR', HOLD(-1) + PEA + V(1.5, 0, 0) + LIP * 6.2))
+    return p
 
 
 for q in (STAND, LOW, DAZED, COCKED, PIN, LOBBED, AIMED, KICKED, BLOWN, COILED, CHARGE): q['head'] = tuple(q['head']) + (0.0,) * (3 - len(q['head']))

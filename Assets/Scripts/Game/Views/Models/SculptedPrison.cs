@@ -7,6 +7,7 @@ namespace Arena
     ///   Guard  khaki, a nightstick (a Sergeant: gold chevrons)   Gas Grenadier  a gas hood, a canister
     ///   Taser Guard  hi-vis, a taser       Security Guard  navy, a pistol       Turnkey  overalls, a ring of keys, a hammer
     ///   Rioter  a brawler, a bottle, or a ball and chain    Shiv  a hood, or twin shanks    Thug  ThugModel.cs, Riot Captain  RiotCaptainModel.cs, Riot Shield  RiotShieldModel.cs (made in Blender)
+    /// The game draws all of them from their Blender models (GuardModel.cs, SecurityGuardModel.cs, ...); those here are the fallback.
     public partial class ArenaApp
     {
         static readonly Rgba MsNavy = new Rgba(0.2f, 0.26f, 0.44f), MsSlacks = new Rgba(0.16f, 0.19f, 0.28f), MsHiVis = new Rgba(1f, 0.86f, 0.25f);
@@ -111,8 +112,8 @@ namespace Arena
             MsPeakedCap(GuardCap, sarge ? GuardBadge : MsBoot, GuardBadge, b, GuardBodyTwist(e, wind, swing) * -0.35f);
         }
 
-        /// The Gas Grenadier: olive fatigues, a bandolier of canisters, a rubber hood with two round lenses that light amber as it throws.
-        void MsGrenadier(Enemy e, Rgba col, float t)
+        /// The Gas Grenadier built in code (else GrenadierModel.cs): olive fatigues, a bandolier of canisters, a rubber hood with two round lenses that light amber as it throws.
+        void MsGrenadierSolid(Enemy e, Rgba col, float t)
         {
             Rgba hood = new Rgba(0.33f, 0.37f, 0.33f), lens = GasGreen;
             float b = MsOfficer(e, GrenOlive.Mix(MsBoot, 0.15f), GasGreen, 1.04f), glow = 0f;
@@ -159,8 +160,8 @@ namespace Arena
             MsWhole();
         }
 
-        /// The Taser Guard: slate shirt, a hi-vis vest, both hands on a yellow-banded taser that crackles as it charges.
-        void MsTaserGuard(Enemy e, Rgba col, float t)
+        /// The Taser Guard built in code (else TaserGuardModel.cs): slate shirt, a hi-vis vest, both hands on a yellow-banded taser that crackles as it charges.
+        void MsTaserGuardSolid(Enemy e, Rgba col, float t)
         {
             float k2 = 0f;
             if (e.Winding)
@@ -198,8 +199,8 @@ namespace Arena
             MsPeakedCap(new Rgba(0.17f, 0.2f, 0.29f), MsBoot, TaserCharge, b);
         }
 
-        /// The Security Guard: a navy uniform, a silver badge, a pistol: levelled, kicking with each shot, dropped to its hip for a new magazine.
-        void MsSecurity(Enemy e, Rgba col, float t)
+        /// The Security Guard built in code (else SecurityGuardModel.cs): a navy uniform, a silver badge, a pistol: levelled, kicking with each shot, dropped to its hip for a new magazine.
+        void MsSecuritySolid(Enemy e, Rgba col, float t)
         {
             bool reloading = e.Phase == 0;
             float rk = reloading ? Mathf.Clamp01(e.SeenT / Game.SecurityReload) : 0f, recoil = !reloading && e.Phase < Game.SecurityMag ? Mathf.Clamp01(1f - e.SeenT * 7f) : 0f;
@@ -237,8 +238,8 @@ namespace Arena
             MsPeakedCap(new Rgba(0.13f, 0.17f, 0.3f), silver.Mix(MsBoot, 0.5f), silver, b);
         }
 
-        /// The Turnkey: mustard overalls and a beanie, a great ring of keys at its hip; bent over its trap as it plants, hammering as it builds.
-        void MsTurnkey(Enemy e, Rgba col, float t)
+        /// The Turnkey built in code (else TurnkeyModel.cs): mustard overalls and a beanie, a great ring of keys at its hip; bent over its trap as it plants, hammering as it builds.
+        void MsTurnkeySolid(Enemy e, Rgba col, float t)
         {
             bool planting = e.Phase == 2, building = e.Phase == 3;
             float lift = Mathf.Abs(Mathf.Sin(t * 9f)), sway = Mathf.Sin(t * (planting || building ? 3f : 11f) + e.Id) * 0.5f;

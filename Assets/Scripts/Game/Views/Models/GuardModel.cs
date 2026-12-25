@@ -7,7 +7,7 @@ namespace Arena
     /// GuardBatonAngle (WardenLook.cs) says all through a swing, as its arc on the floor does.
     public partial class ArenaApp
     {
-        public static bool PrisonBlender = true;  // (false: the Guard, Rioter and Shiv built in code, as before: the preview's PRISONOLD=1)
+        public static bool PrisonBlender = true;  // (false: the officers, Turnkey, Rioter and Shiv built in code, as before: the preview's PRISONOLD=1)
         static readonly Rgba OfficerHair = new Rgba(0.24f, 0.15f, 0.1f);
         static readonly Vector3 GuardTip = new Vector3(30.5f, 45.9f, -4f);  // the end of its stick, at rest
 
