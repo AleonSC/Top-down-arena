@@ -804,6 +804,12 @@ namespace Arena
                         // Bosses don't get shoved around by small fry.
                         float wa = Heavy(a) ? 0f : (Heavy(b) ? 1f : 0.5f);
                         float wb = Heavy(b) ? 0f : (Heavy(a) ? 1f : 0.5f);
+                        int first = Heavy(a) || Heavy(b) ? 0 : GapFirst(a, b);  // at a narrow door one goes first (EnemySpacing.cs)
+                        if (first != 0)
+                        {
+                            wa = first > 0 ? 0f : 1f;
+                            wb = 1f - wa;
+                        }
                         V2 push = dir * (minD - l);
                         a.Pos -= push * wa;
                         b.Pos += push * wb;

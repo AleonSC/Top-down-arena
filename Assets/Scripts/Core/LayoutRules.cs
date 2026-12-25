@@ -471,8 +471,11 @@ namespace Arena
             return GapCorners(m.Def)[m.Wp] && e.Pos.CloserThan(m.Def.Waypoints[m.Wp], near);
         }
 
-        /// Which of a plan's corners sit in a narrow gap (walls both sides within GapRoom), worked out once per plan (SteerDir).
-        const float GapRoom = 40f;
+        /// Which of a plan's corners sit in or just outside a narrow gap (walls both sides within GapRoom), worked out once per plan
+        /// (SteerDir). A gap's outer spots stand WayPad out from its mouth (Layouts.MakeWaypoints), so the look goes GapIn further:
+        /// at WayPad it fell right on the walls' faces, which don't count as inside them, and the outer spots were never marked
+        /// (Dec 25: two Guards coming to one from either side held each other off it by personal space, for good).
+        const float GapRoom = 40f, GapIn = 4f;
         static readonly Dictionary<LayoutDef, bool[]> gapCorners = new Dictionary<LayoutDef, bool[]>();
         static bool[] GapCorners(LayoutDef d)
         {
@@ -484,16 +487,19 @@ namespace Arena
                 if (gapCorners.Count > 64)
                     gapCorners.Clear();
                 g = new bool[d.Waypoints.Length];
+                const float look = Layouts.WayPad + GapIn;
                 for (int i = 0; i < g.Length; i++)
                 {
-                    V2 w = d.Waypoints[i];  // (a gap's spots stand WayPad out from its middle: look there too)
-                    g[i] = WallsBothSides(d, w, GapRoom) || WallsBothSides(d, w + new V2(Layouts.WayPad, 0f), GapRoom) || WallsBothSides(d, w - new V2(Layouts.WayPad, 0f), GapRoom)
-                        || WallsBothSides(d, w + new V2(0f, Layouts.WayPad), GapRoom) || WallsBothSides(d, w - new V2(0f, Layouts.WayPad), GapRoom);
+                    V2 w = d.Waypoints[i];
+                    g[i] = GapAt(d, w) || GapAt(d, w + new V2(look, 0f)) || GapAt(d, w - new V2(look, 0f)) || GapAt(d, w + new V2(0f, look)) || GapAt(d, w - new V2(0f, look));
                 }
                 gapCorners[d] = g;
             }
             return g;
         }
+
+        /// Is q open floor between two walls GapRoom away or nearer (inside one, a wall lies on both sides too, but that's no gap)?
+        static bool GapAt(LayoutDef d, V2 q) => !SolidAt(d, q) && WallsBothSides(d, q, GapRoom);
 
         static bool SolidAt(LayoutDef d, V2 q)
         {

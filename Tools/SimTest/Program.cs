@@ -467,7 +467,7 @@ static partial class Program
         Test("corelayouts", "core layouts (Docs/Mockups/core-layouts.html): ten floor plans for the Grid core, door lanes and the gate floor clear, one a run, a new one each Campaign map, synced and saved", () => CoreLayoutsTest(Dt)),
         Test("corridorcrowd", "a pack squeezing into a narrow corridor, a crate at your back, heads straight at you and comes up to you", () => CorridorCrowdTest(Dt)),
         Test("guardsteer", "Rioters and veteran Guards chasing you round the hand-made rooms reach you; a Guard flanks only with you in sight (WardenFaction.cs GuardFlank)", () => GuardSteerTest(Dt)),
-        Test("channelsteer", "a Rioter pack comes into a half-square (36 px) channel after you: corners hug tight gaps, slim walkers take narrow lines (Layouts.cs TightPad, LayoutRules.cs NarrowR)", () => ChannelSteerTest(Dt)),
+        Test("channelsteer", "a Rioter pack comes into a half-square (36 px) channel after you: corners hug tight gaps, slim walkers take narrow lines (Layouts.cs TightPad, LayoutRules.cs NarrowR); packs come through a door as narrow at two heights (EnemySpacing.cs GapFirst)", () => ChannelSteerTest(Dt)),
         Test("cratesteer", "enemies walk round the core plans' walls and crates together and reach you, none stuck at a crate or corner", () => CrateSteerTest(Dt)),
         Test("cratedoor", "slim enemies thread the slots of a crate block in front of a door (the Core plan's top door) and reach you", () => CrateDoorTest(Dt)),
         Test("floorgrid", "the 50 px floor grid: the arena floor plans, cell layouts and pit variants, rolled room cover, the Survival room and the Wall Kick panels all sit on it", () => FloorGridTest()),
