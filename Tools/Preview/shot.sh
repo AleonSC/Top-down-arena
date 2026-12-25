@@ -31,6 +31,7 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # NONSHOOT=1 (the Hook Thrower caught mid-move: aiming, harpoon out, spinning, open after a miss).
 # PORTALS=1 (spawn portals: opening, letting a burst out, a flank behind you with its arrow, closing; SpawnPortalLook.cs; PORTALSURGE=1 in a surge, PORTALSEAL=<0-1> a sealed flash that far through).
 # CULT=1 (the Twin Reapers' cult mid-move: Wisps, Acolyte, Gravedigger, Shade, Bound pairs (tether, revive), Scythe Wraith, Lamplighters, Mourner).
+# BOSSCLIP=<EnemyType>,<turn>,<from s>,<to s> (a live fight from that turn, a .gpu file a frame: bossclip.sh runs it and makes the video; ShotBossClip.cs).
 # HOLDCELL=<s> [HOLDCELLS=2] | HOLDLOCK=1 | HOLDNET=<s> (the Warden's net and Holding Cells, ShotHoldingCell.cs; mode hud, wave 10, 2 players).
 # DEVOURAT=x,y[,deg] (pin the Devourer there facing deg, default 90, and clear shots: its Lamprey body, DevourerBodyLook.cs; with DEVOUR=<health> [DEVOURTURN=<turn>] ZOOM=3 CAMAT=640,345 shot.sh x hud -50 9 1).
 # PENUMBRALOLD=1 (the Eclipse's Penumbral Court built in code instead of the Blender ones, in the 3D view: VIEW=3d).
