@@ -44,8 +44,8 @@ def flame(name, middle, rim, light):
 
 def cells(make):
     """The cells' materials."""
-    return SimpleNamespace(wax=make(wax('Wax', (.62, .375, .115), .40, .55, .05)), cap=make(wax('Capped cell', (.66, .43, .17), .46, .35, .02)),
-                           deep=Mat('Deep cell', (.175, .085, .030), .95, spec=.1).m, honey=make(amber('Honey cell', .14, (.94, .630, .070), (.82, .455, .025))), grub=Mat('Grub', (.86, .80, .66), .35).m)
+    return SimpleNamespace(wax=make(wax('Wax', (.62, .375, .045), .40, .55, .05)), cap=make(wax('Capped cell', (.66, .43, .065), .46, .35, .02)),
+                           deep=Mat('Deep cell', (.175, .085, .030), .95, spec=.1).m, honey=make(amber('Honey cell', .14, (.94, .630, .030), (.82, .455, .010))), grub=Mat('Grub', (.86, .80, .66), .35).m)
 
 
 on_wall = lambda m: rounded(m, M, False)

@@ -20,8 +20,8 @@ namespace Arena
             static readonly string[] Drapes = { "drape0", "drape1", "drape2" }, Watchers = { "watchers0", "watchers1", "watchers2" }, Flies = { "fly0", "fly1", "fly2", "fly3" }, Ropes = { "ropes0", "ropes1" }, Bags = { "bags0", "bags1" };
             static readonly string[] Traps = { "trap0", "trap1" }, Tapes = { "tape0", "tape1", "tape2" }, TrunkTops = { "trunktop0", "trunktop1", "trunktop2" }, TrunkSides = { "trunkside0", "trunkside1", "trunkside2" };
             static readonly Color Iron = new Color(0.19f, 0.175f, 0.195f), Wine = new Color(0.30f, 0.07f, 0.11f), Chalk = new Color(0.62f, 0.58f, 0.55f, 0.6f), Spot = new Color(1f, 0.86f, 0.66f, 0.07f);
-            static readonly Color Dim = new Color(0.46f, 0.46f, 0.46f, 1f), Lit = new Color(0.44f, 0.38f, 0.34f, 1f);  // (lit by themselves; a half is as they were made)
-            static readonly Color Box = new Color(0.40f, 0.22f, 0.11f), Warm = new Color(1f, 0.46f, 0.16f), Brass = new Color(0.40f, 0.26f, 0.12f), Follow = new Color(0.62f, 0.52f, 0.40f);
+            static readonly Color Dim = new Color(0.46f, 0.46f, 0.46f, 1f), Lit = new Color(0.58f, 0.39f, 0.29f, 1f);  // (lit by themselves; a half is as they were made)
+            static readonly Color Box = new Color(0.40f, 0.26f, 0.16f), Warm = new Color(1.00f, 0.59f, 0.28f), Brass = new Color(0.40f, 0.26f, 0.12f), Follow = new Color(0.62f, 0.55f, 0.46f);
 
             enum Dress { None, Box, Faces, Lights }
 
@@ -31,16 +31,18 @@ namespace Arena
                 EaveLow = LedgeLow; EaveOut = LedgeOut; FootStands = FootOut;
                 Slabs = new[] { "boards0", "boards1", "boards2", "boards3", "boards4", "boards5", "boards6", "boards7" };
                 Tops = Flies;
-                South = new Color(0.98f, 0.86f, 0.86f);
-                West = new Color(0.84f, 0.73f, 0.76f);
-                East = new Color(0.70f, 0.61f, 0.66f);
-                North = new Color(0.64f, 0.56f, 0.62f);
-                Up = new Color(0.86f, 0.80f, 0.86f);
-                Floor = new Color(0.58f, 0.57f, 0.67f);
-                LampLight = new Color(1.70f, 0.86f, 0.36f);
+                South = new Color(0.84f, 0.74f, 0.64f);
+                West = new Color(0.66f, 0.60f, 0.58f);
+                East = new Color(0.52f, 0.46f, 0.42f);
+                North = new Color(0.48f, 0.42f, 0.40f);
+                Up = new Color(0.95f, 0.92f, 0.93f);
+                Floor = new Color(0.85f, 0.80f, 0.83f);
+                LampLight = new Color(1.70f, 1.06f, 0.58f);
                 LampReach = 150f;
                 LampZ = 12f;
                 Beyond = new Color(0.050f, 0.034f, 0.042f);
+                foreach (var gilt in new[] { "cope", "cornice", "foot", "column", "faces", "parapet" })
+                    Tints[gilt] = new Color(0.90f, 0.92f, 0.85f);
             }
 
             // --- Along a wall -----------------------------------------------------------------------------------------------------------------
@@ -101,12 +103,12 @@ namespace Arena
             /// The footlights' light on the velvet over them, strongest at the hem.
             static void Glow(ArPiece p, ArRun r, float mid, float s0, float s1)
             {
-                const float most = 0.42f, low = FootHigh, half = 24f, high = 52f;
+                const float most = 0.5f, low = FootHigh, half = 24f, high = 52f;
                 float k0 = Mathf.Clamp01(1.25f - Mathf.Abs(s0 - mid) / ArHalf), k1 = Mathf.Clamp01(1.25f - Mathf.Abs(s1 - mid) / ArHalf);
                 for (int i = 0; i < 2; i++)
                 {
                     float z0 = i == 0 ? low : half, z1 = i == 0 ? half : high, a0 = i == 0 ? most : most * 0.42f, a1 = i == 0 ? most * 0.42f : 0f;
-                    p.Quads.Add(new ArQuad { A = r.At(s0, z0, 0.1f), B = r.At(s1, z0, 0.1f), C = r.At(s1, z1, 0.1f), D = r.At(s0, z1, 0.1f),
+                    p.Quads.Add(new ArQuad { A = r.At(s0, z0, 0.1f), B = r.At(s1, z0, 0.1f), C = r.At(s1, z1, 0.1f), D = r.At(s0, z1, 0.1f), Glow = true,
                         La = Warm.WithAlpha(a0 * k0), Lb = Warm.WithAlpha(a0 * k1), Lc = Warm.WithAlpha(a1 * k1), Ld = Warm.WithAlpha(a1 * k0) });
                 }
             }
@@ -114,13 +116,12 @@ namespace Arena
             /// `n` footlights from `s` on.
             static void Footlights(ArenaApp a, ArPiece p, ArRun r, float s, int n)
             {
-                if (a.pvGpu)
-                    p.Wires = new ArWire[n];
-                for (int i = 0; i < n; i++)
+                const float half = 5.8f, low = LightOut + 4.6f, high = LightOut - 2f;  // (leaning back, so it isn't squashed from up here)
+                for (int i = 0; i < n; i++, s += LightEvery)
                 {
-                    Vector3 foot = r.At(s + i * LightEvery, 0f, LightOut);
+                    Vector3 foot = r.At(s, 0f, LightOut);
                     if (a.pvGpu)
-                        p.Wires[i] = new ArWire { A = foot + new Vector3(0f, 0f, -1.6f), B = foot + new Vector3(0f, 0f, 11.4f), Half = 5.5f, Pic = "footlight", Col = Lit, U1 = 1f };
+                        p.Quads.Add(SelfLit(a.ArOf("footlight", r.At(s - half, 0.3f, low), r.At(s + half, 0.3f, low), r.At(s + half, 11.6f, high), r.At(s - half, 11.6f, high), Vector3.zero, Color.white), Lit));
                     else
                         a.ArBoxQuads(p.Quads, foot.x - 3f, foot.y - 3f, 0f, foot.x + 3f, foot.y + 3f, 7f, Brass);
                 }
@@ -154,7 +155,8 @@ namespace Arena
                     if (on != Dress.Lights)
                         continue;
                     a.arLamps.Add(new ArLamp { At = r.At(mid, LampZ, 15f), Out = r.Out });
-                    a.arPieces.Add(new ArPiece { Mid = r.At(mid, 20f, 1f), R = 48f, Near = 1.5f, Out = r.Out, Solid = true, Glow = true, Halo = LampLight.WithAlpha(0.20f), HaloR = 44f });
+                    for (int i = -1; i < 2; i += 2)
+                        a.arPieces.Add(new ArPiece { Mid = r.At(mid + i * 13f, 9f, LightOut), R = 48f, Near = 24f, Out = r.Out, Solid = true, Glow = true, Halo = new Color(1f, 0.70f, 0.38f, 0.38f), HaloR = 24f });
                 }
             }
 
@@ -187,7 +189,8 @@ namespace Arena
                         if (!(thin && alongX)) v = ArPart(y - ArLatY, ny - y, ArHalf, out v1);
                         float d = ArDice(x, y, 23);
                         bool whole = roped && (alongX ? nx - x : ny - y) > ArHalf - 1f;
-                        string pic = !roped ? ArOneOf(Flies, x, y, 11) : whole && d < 0.16f ? "coil" : whole && d < 0.38f ? ArOneOf(Bags, x, y, 12) : ArOneOf(Ropes, x, y, 11);
+                        bool laden = whole && Mathf.FloorToInt(((alongX ? x - ArLatX : y - ArLatY) + 1f) / ArHalf) % 2 == 0;  // (every other place)
+                        string pic = !roped ? ArOneOf(Flies, x, y, 11) : !laden ? ArOneOf(Ropes, x, y, 11) : d < 0.35f ? "coil" : ArOneOf(Bags, x, y, 12);
                         Vector3 sw = new Vector3(x, ny, PvWallH), se = new Vector3(nx, ny, PvWallH), ne = new Vector3(nx, y, PvWallH), nw = new Vector3(x, y, PvWallH);
                         ArQuad q;
                         if (alongX)

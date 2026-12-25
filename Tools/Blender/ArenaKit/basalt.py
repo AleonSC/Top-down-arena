@@ -9,7 +9,7 @@ down on a little (DOWN) and drawn pulled up to their full height again, so a bro
 import math
 from types import SimpleNamespace
 from bake import B, CUT, LIT, M, above, file, kit, light, look
-from columns import amber, black_rock, crystals, magma, shares, stone, trimmed, worn
+from columns import black_rock, crystals, magma, shares, stone, trimmed, worn
 from kit import Mat
 from materials import painted, rounded
 from mathutils import Vector
@@ -24,7 +24,8 @@ IN, OUT = 12., 4.              # how far a head's picture goes in over the wall 
 LOW = 5.                       # how far under its foot a standing cluster's picture begins
 
 tones = (.146, .146, .168), (.206, .204, .230), (.106, .107, .126), (.188, .172, .184)  # (further apart than the mockup's: seen small)
-rock, gems = [black_rock('Column %d' % k, c) for k, c in enumerate(tones)], SimpleNamespace(crystal=amber(.5, .82))
+rock, gems = [black_rock('Column %d' % k, c) for k, c in enumerate(tones)], SimpleNamespace(crystal=[Mat('Pale amber %d' % k, c, .14, 0., spec=.6, coat=.8).set('Emission Color', (*[v ** 2.2 for v in c], 1)).set('Emission Strength', .5).m
+                                                                                                   for k, c in enumerate(((1., .70, .36), (1., .56, .24)))])  # (paler than the mockup's: it's seen by its own light alone)
 dark, joint = Mat('Dark', (.022, .017, .018), .95).m, Mat('Joint', (.034, .034, .043), .9).m
 deep, vein = magma('Magma', (1., .33, .02), (.88, .07, .004), 1.7, .56, 1.6), magma('Magma in the joints', (1., .36, .03), (.95, .14, .01), 1.7, .62, .8)
 
@@ -208,9 +209,9 @@ def crust():
     """The walls' tops: columns packed side by side, no two as high."""
     mats = [rounded(black_rock('Top %d' % k, c), CRUST, True) for k, c in enumerate(tones)]
     B.box(dark, X - 40, Y - 40, -9, X + CRUST + 40, Y + CRUST + 40, -4)
-    for i, j, p in packing(CRUST, 10, 12, .56, 5):
-        z = 1.9 * (dice(i, j, 81) - .6)
-        stone(mats[int(dice(i, j, 82) * 4)], on_top(X, Y + CRUST, 0), trimmed(p, 2.2), [(.2, -8), (.2, z - 1.4), (1., z)])
+    for i, j, p in packing(CRUST, 7, 9, .56, 5):
+        z = 3.2 * (dice(i, j, 81) - .6)
+        stone(mats[int(dice(i, j, 82) * 4)], on_top(X, Y + CRUST, 0), trimmed(p, 2.6), [(.1, -8), (.1, z - 2.8), (.6, z - 1.2), (1.9, z)])
     return lambda: above(X + CRUST / 2, Y + CRUST / 2, CRUST, CRUST)
 
 

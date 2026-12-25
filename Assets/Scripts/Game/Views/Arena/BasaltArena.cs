@@ -20,8 +20,8 @@ namespace Arena
             static readonly string[] Posts = { "post0", "post1" }, Knobs = { "knob0", "knob1" }, WallAmber = { "amberwall0", "amberwall1", "amberwall2" }, TopAmber = { "ambertop0", "ambertop1", "ambertop2" };
             static readonly string[] Geodes = { "geodetop0", "geodetop1" }, GeodeSides = { "geodeside0", "geodeside1" };
             static readonly string[] Walls = new string[Plain + Vents], Lights = new string[Plain + Vents], Heads = new string[Plain + Vents];
-            static readonly Color Shine = new Color(0.60f, 0.60f, 0.60f, 1f), Gem = new Color(0.52f, 0.52f, 0.52f, 1f);  // (lit by themselves; a half is as they were made)
-            static readonly Color Magma = new Color(1.22f, 0.42f, 0.07f), Amber = new Color(0.42f, 0.27f, 0.08f);
+            static readonly Color Shine = new Color(0.56f, 0.48f, 0.60f, 1f), Gem = new Color(0.37f, 0.34f, 0.31f, 1f);  // (lit by themselves; a half is as they were made)
+            static readonly Color Magma = new Color(2.0f, 0.98f, 0.52f), Amber = new Color(0.42f, 0.31f, 0.13f);
 
             public BasaltTheme()
             {
@@ -32,17 +32,18 @@ namespace Arena
                 CrustOver = 2;
                 Joined = true;
                 for (int i = 0; i < Walls.Length; i++) { Walls[i] = "wall" + i; Lights[i] = "lit" + i; Heads[i] = "head" + i; }
-                South = new Color(0.70f, 0.71f, 0.80f);
-                West = new Color(0.62f, 0.63f, 0.72f);
-                East = new Color(0.52f, 0.53f, 0.62f);
-                North = new Color(0.47f, 0.48f, 0.57f);
-                Up = new Color(0.84f, 0.86f, 0.98f);
-                Floor = new Color(0.60f, 0.62f, 0.72f);
+                South = new Color(0.72f, 0.77f, 0.86f);
+                West = new Color(0.64f, 0.69f, 0.78f);
+                East = new Color(0.46f, 0.46f, 0.50f);
+                North = new Color(0.41f, 0.41f, 0.45f);
+                Up = new Color(1.14f, 1.24f, 1.32f);
+                Floor = new Color(1.00f, 1.04f, 1.09f);
                 LampLight = Magma;
                 LampReach = 150f;
                 LampZ = 40f;
                 Edge = new Color(0.30f, 0.30f, 0.34f, 0.8f);
                 Beyond = new Color(0.030f, 0.028f, 0.034f);
+                Tints["knob"] = Tints["head"] = new Color(0.84f, 0.85f, 0.87f);
             }
 
             // --- Along a wall -----------------------------------------------------------------------------------------------------------------
@@ -91,7 +92,7 @@ namespace Arena
                 var p = r.At((s0 + s1) * 0.5f, 0f);
                 gem = ArOneOf(WallAmber, p.x, p.y, 13);
                 z = 4f + 16f * ArDice(p.x, p.y, 14);
-                size = 0.72f + 0.34f * ArDice(p.x, p.y, 15);
+                size = 0.88f + 0.34f * ArDice(p.x, p.y, 15);
                 return wall < Plain && r.Len > 60f && s1 - s0 > ArHalf - 1f && s0 > 14f && s1 < r.Len - 14f && ArDice(p.x, p.y, 12) < AmberShare * 0.5f;
             }
 
@@ -137,7 +138,7 @@ namespace Arena
                     int wall = Wall(r, s);
                     if (wall >= Plain && s > -0.1f && s + ArPanel < r.Len + 0.1f)
                     {
-                        a.arLamps.Add(new ArLamp { At = r.At(s + ArHalf, LampZ, 13f), Out = r.Out });
+                        a.arLamps.Add(new ArLamp { At = r.At(s + ArHalf, 34f, 50f), Out = r.Out, Light = Magma, Reach = 112f });  // (it falls on the floor before it: the rock beside it is lit in its own picture)
                         a.arPieces.Add(new ArPiece { Mid = r.At(s + ArHalf, 38f, 1f), R = 48f, Near = 1.5f, Out = r.Out, Solid = true, Glow = true, Halo = new Color(1f, 0.32f, 0.08f, 0.16f), HaloR = 46f });
                     }
                     for (int half = 0; half < 2; half++)
@@ -201,12 +202,12 @@ namespace Arena
                         float d = ArDice(s, line, 31), e = ArDice(s, line, 32), t = s + RimStep * 0.5f, at = line + open * (2f + 6f * ArDice(s, line, 33));
                         var c = alongX ? new Vector3(t, at, PvWallH) : new Vector3(at, t, PvWallH);
                         if (e < AmberRim && ArDice(s - RimStep, line, 32) >= AmberRim)
-                            Standing(a, c, 1.05f, 34);
+                            Standing(a, c, 1.25f, 34);
                         else
                             Stub(a, c, 7.4f + 2.4f * e, 4f + 22f * d * Mathf.Sqrt(d));
                     }
                 else if (Mathf.Min(x1 - x0, y1 - y0) >= 34f && ArDice(mx, my, 21) < AmberTops)
-                    Standing(a, new Vector3(mx + 8f * (ArDice(mx, my, 23) - 0.5f), my + 8f * (ArDice(mx, my, 24) - 0.5f), PvWallH), 0.62f + 0.3f * ArDice(mx, my, 25), 26);
+                    Standing(a, new Vector3(mx + 8f * (ArDice(mx, my, 23) - 0.5f), my + 8f * (ArDice(mx, my, 24) - 0.5f), PvWallH), 0.86f + 0.3f * ArDice(mx, my, 25), 26);
             }
 
             static bool Open(ArenaApp a, bool alongX, float x, float y, float off) => alongX ? !a.ArOnFloor(x, y + off) : !a.ArOnFloor(x + off, y);
@@ -261,7 +262,7 @@ namespace Arena
                 if (p.Kind == PropKind.HeavyCrate || !a.pvGpu)
                     return;
                 float size = Game.HalfW(p) / 23f;
-                k.Wires = new[] { new ArWire { A = new Vector3(p.Pos.X, p.Pos.Y, z - 10f * size), B = new Vector3(p.Pos.X, p.Pos.Y, z + 16f * size), Half = 20f * size, Pic = "ambergeode", Col = Gem.WithAlpha(Mathf.Clamp01(p.Age / 0.15f)), U1 = 1f } };
+                k.Wires = new[] { new ArWire { A = new Vector3(p.Pos.X, p.Pos.Y, z - 12f * size), B = new Vector3(p.Pos.X, p.Pos.Y, z + 20f * size), Half = 24f * size, Pic = "ambergeode", Col = Gem.WithAlpha(Mathf.Clamp01(p.Age / 0.15f)), U1 = 1f } };
             }
         }
     }

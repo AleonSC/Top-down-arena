@@ -11,6 +11,7 @@ floor, wall tops, crates, what hangs on the walls. The game lays the pieces by r
 Tools/Blender/build.sh comb                        # writes Assets/Resources/Arena/Comb.bytes, about 5 minutes; or cellblock, cathedral, opera, sunmoon, basalt, graveyard; horizon, 20 seconds
 cd Tools/Blender/ArenaKit; V=../.venv/bin/python
 ONLY=door0,slab1 SHEET=look.png $V cellblock.py    # just those pieces, to look at while you work on one; SPP=10: rough and quick
+FROM=../../../Assets/Resources/Arena/Cellblock.bytes ONLY=door0,slab1 $V cellblock.py    # bakes only those anew, the rest as in that kit, and writes the whole kit
 ```
 
 | A piece is | |
@@ -35,5 +36,7 @@ Tools/Preview/shot.sh x hud 1 1 3`, then `python3 Tools/Preview/gpu.py x` (the H
 `WALLBOSS=ReaperOfDusk MOCKFIGHT=cult`, or `=twins`; the Duelist's: `WALLBOSS=Duelist MOCKFIGHT=court`, or `=duel`;
 the Eclipse's: `WALLBOSS=Eclipse MOCKFIGHT=penumbral`, or `=eclipse`; the Colossus's: `WALLBOSS=Colossus MOCKFIGHT=quarry`, or `=colossus`; the Lich's: `WALLBOSS=Lich MOCKFIGHT=horde`, or `=lich`;
 the Singularity's: `WALLBOSS=Singularity MOCKFIGHT=infall`, or `=hole`). `MOCKHEAVY=1`: every other crate a heavy one.
+
+The game puts a contrast curve on the lit pictures (`ArTheme.Deep`, `Gain`), so bake paler and less saturated than you want to see it: what is 0.7 of white here comes out as white.
 
 A new theme: a script like these, a class like `CombTheme`, `SunMoonTheme`, `BasaltTheme` or `HorizonTheme` (which piece goes where, its light; what they share is in `ArenaParts.cs`), and its boss in `ArThemeOf` (`ArenaKit.cs`).

@@ -20,7 +20,7 @@ namespace Arena
             static readonly string[] Glass = { "glass0_moon", "glass1_moon", "glass0_sun", "glass1_sun" };
             static readonly Color Iron = new Color(0.15f, 0.14f, 0.17f), Stone = new Color(0.50f, 0.465f, 0.51f), Brass = new Color(0.50f, 0.40f, 0.26f, 0.9f), Tallow = new Color(0.95f, 0.84f, 0.62f);
             static readonly Color Shine = new Color(0.64f, 0.64f, 0.64f, 1f), Flame = new Color(0.58f, 0.55f, 0.48f, 1f);  // (lit by themselves; a half is as they were made)
-            static readonly Color Rose = new Color(0.44f, 0.11f, 0.22f), Blue = new Color(0.13f, 0.21f, 0.50f), Candle = new Color(0.62f, 0.38f, 0.16f);
+            static readonly Color Rose = new Color(0.44f, 0.17f, 0.27f), Blue = new Color(0.20f, 0.27f, 0.50f), Candle = new Color(0.62f, 0.44f, 0.24f);
 
             enum Dress { None, Glass, Shrine, Banner }
 
@@ -30,16 +30,20 @@ namespace Arena
                 EaveLow = LedgeLow; EaveOut = LedgeOut; FootStands = FootOut;
                 Slabs = new[] { "slate0", "slate1", "slate2", "slate3", "slate4", "slate5", "slate6", "slate7", "slate8", "slate9" };
                 Tops = Lids;
-                South = new Color(0.61f, 0.58f, 0.67f);
-                West = new Color(0.54f, 0.51f, 0.60f);
-                East = new Color(0.46f, 0.43f, 0.52f);
-                North = new Color(0.41f, 0.39f, 0.48f);
-                Up = new Color(0.70f, 0.67f, 0.78f);
-                Floor = new Color(0.60f, 0.59f, 0.70f);
-                LampLight = new Color(0.93f, 0.57f, 0.28f);
+                South = new Color(0.51f, 0.51f, 0.54f);
+                West = new Color(0.45f, 0.45f, 0.48f);
+                East = new Color(0.28f, 0.23f, 0.33f);
+                North = new Color(0.25f, 0.21f, 0.31f);
+                Up = new Color(0.83f, 0.88f, 0.94f);
+                Floor = new Color(0.97f, 0.98f, 1.04f);
+                LampLight = new Color(0.74f, 0.55f, 0.40f);
                 LampReach = 190f;
                 LampZ = 50f;
                 Beyond = new Color(0.055f, 0.048f, 0.072f);
+                Tints["cope"] = new Color(0.80f, 0.79f, 0.80f);
+                Tints["lid"] = new Color(1.12f, 1.12f, 1.07f);
+                Tints["chesttop_moon"] = Tints["chesttop_sun"] = Tints["chestside_moon"] = Tints["chestside_sun"] = new Color(1.22f, 1.18f, 1.12f);
+                Tints["shrine_moon"] = Tints["shrine_sun"] = new Color(0.86f, 0.82f, 1.15f);
             }
 
             bool Dusk(float x) => x < Middle.X;

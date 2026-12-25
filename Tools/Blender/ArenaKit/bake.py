@@ -1,7 +1,7 @@
 """Takes the pieces of an arena kit for the game's 3D view (Assets/Scripts/Game/Views/Arena/): each built on its own, seen straight on with its own
 relief, dirt and soft shade, all on one picture. A kit's script (cellblock.py, comb.py, ...) says how each is built and calls kit(); one that
 paints its pictures itself (horizon.py) gives them with their margin.
-Settings:  ONLY=door0,slab1  just those, nothing written     SHEET=<file.png>  the picture to look at (and <file>-relief.png)     SPP  samples (48)     JOBS  at once (4)
+Settings:  ONLY=door0,slab1  just those, nothing written     FROM=<kit file>  with ONLY: the rest as they are in there, and the kit written     SHEET=<file.png>  the picture to look at (and <file>-relief.png)     SPP  samples (48)     JOBS  at once (4)
 File: "KIT1"; the picture's size; a count, each piece: name (a length byte, ASCII), its place in the picture x y w h (shorts, from the top left), its middle
 colour r g b (bytes), its kind (PICTURE; PAINT, the picture is how much of it there is; CUT, cut out: how much is below it, by the height of the
 piece named "cut"); then the picture (a length and a JPEG), and its relief the same way, half as big: which way each place faces (red: right, green: up, a
@@ -202,6 +202,29 @@ def many(pieces, names, jobs):
     return {n: (made[n], made[n + '~']) for n in names}
 
 
+def taken(path, pieces, but):
+    """A finished kit's pieces and their relief, as bake() gives them, all but those named."""
+    b = open(path, 'rb').read()
+    w, h, n = struct.unpack_from('<3i', b, 4)
+    at, place, end, sheets = 16, {}, 0, []
+    for _ in range(n):
+        name = b[at + 1:at + 1 + b[at]].decode('ascii')
+        x, y, pw, ph = struct.unpack_from('<4h', b, at + 1 + b[at])
+        at += 13 + b[at]
+        if name == 'cut':
+            end = ph
+        elif name in pieces and name not in but:
+            place[name] = x - EDGE, y - EDGE, pw + 2 * EDGE, ph + 2 * EDGE
+    while at < len(b):
+        size, = struct.unpack_from('<i', b, at)
+        sheets.append(np.asarray(Image.open(io.BytesIO(b[at + 4:at + 4 + size])).convert('RGB').resize((w, h), Image.NEAREST)))
+        at += 4 + size
+    if len(sheets) < 2:
+        sheets.append(np.full((h, w, 3), 128, np.uint8))
+    cut = lambda a, x, y, pw, ph, two: np.concatenate((a[y:y + ph, x:x + pw], a[y + end:y + end + ph, x:x + pw])) if two else a[y:y + ph, x:x + pw]
+    return {k: tuple(cut(a, *v, pieces[k][4] in (CUT, LIT)) for a in sheets) for k, v in place.items()}
+
+
 def packed(names, made, y, kinds):
     """Each piece's place in the picture from `y` down, tall ones first, each as high up as it fits; and where they end."""
     top, place = np.full(WIDE, y), {}  # (how far down each column of the picture is taken)
@@ -223,6 +246,9 @@ def kit(pieces, out):
     if E('PART'):
         np.savez(E('PART'), **{n: v[0] for n, v in made.items()}, **{n + '~': v[1] for n, v in made.items()})
         return
+    if only and E('FROM'):
+        made.update(taken(E('FROM'), pieces, names))
+        only, names = None, [n for n in pieces if n in made]
     made, bumps = {n: v[0] for n, v in made.items()}, {n: v[1] for n, v in made.items()}
     # the cut-outs first, and right under them all how much of each there is
     cuts, end = packed(names, made, 0, {n: made[n].shape[0] // 2 for n in names if pieces[n][4] in (CUT, LIT)})

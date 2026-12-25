@@ -11,7 +11,7 @@ namespace Arena
     {
         sealed class GraveyardTheme : ArTheme
         {
-            const float TombShare = 0.20f, GraveShare = 0.42f, IvyShare = 0.62f, HungShare = 0.26f;  // of whole panels; of half panels with nothing on, and with graves
+            const float TombShare = 0.34f, GraveShare = 0.36f, IvyShare = 0.62f, HungShare = 0.26f;  // of every other whole panel, of the rest; of half panels with nothing on, and with graves
             const float FootOut = 2.6f, FootIn = 1.7f, FootHigh = 6.6f, LedgeOut = 3.8f, LedgeLow = 60f, LedgeHigh = 65.4f, CopeIn = 4f;
             const float PierHalf = 4.8f, PierOut = 3.2f, LampEvery = 216f, LampRun = 100f, ArmOut = 11f, LampLow = 30.8f;
             const float RimRun = 108f, FenceHigh = 25f, PostEvery = 144f, PostHalf = 7f, PostHigh = 21f, TuftShare = 0.7f;
@@ -22,7 +22,7 @@ namespace Arena
             static readonly string[] Climbing = { "ivy0", "ivy1" }, Hanging = { "ivy2", "ivy3" }, Verges = { "verge0", "verge1", "verge2" }, Clumps = { "clump0", "clump1", "clump2", "clump3" }, Trees = { "tree0", "tree1", "tree2" };
             static readonly string[] Shut = { "lid0", "lid2" }, Ajar = { "lid1", "lid3" }, Sides = { "side0", "side1" };
             static readonly Color Iron = new Color(0.085f, 0.085f, 0.095f), Marble = new Color(0.31f, 0.33f, 0.345f), Behind = new Color(0.45f, 0.45f, 0.47f), Bark = new Color(0.62f, 0.64f, 0.70f, 1f);
-            static readonly Color Shine = new Color(0.62f, 0.62f, 0.62f, 1f), Soul = new Color(0.09f, 0.45f, 0.26f);  // (lit by itself; a half is as it was made)
+            static readonly Color Shine = new Color(0.62f, 0.62f, 0.62f, 1f), Soul = new Color(0.15f, 0.45f, 0.31f);  // (lit by itself; a half is as it was made)
 
             enum Dress { None, Tomb, Graves }
 
@@ -34,16 +34,19 @@ namespace Arena
                 CrustOver = 2;
                 FaceHigh = 58.5f;
                 EaveLow = LedgeLow; EaveOut = LedgeOut; FootStands = FootOut;
-                South = new Color(0.71f, 0.77f, 0.83f);
-                West = new Color(0.63f, 0.69f, 0.75f);
-                East = new Color(0.50f, 0.56f, 0.62f);
-                North = new Color(0.44f, 0.50f, 0.57f);
-                Up = new Color(1.02f, 1.12f, 1.20f);
-                Floor = new Color(0.74f, 0.82f, 0.89f);
-                LampLight = new Color(0.17f, 0.52f, 0.34f);
+                South = new Color(0.61f, 0.73f, 0.70f);
+                West = new Color(0.54f, 0.66f, 0.64f);
+                East = new Color(0.15f, 0.26f, 0.24f);
+                North = new Color(0.14f, 0.23f, 0.22f);
+                Up = new Color(1.10f, 1.20f, 1.30f);
+                Floor = new Color(0.91f, 1.04f, 1.10f);
+                LampLight = new Color(0.24f, 0.52f, 0.39f);
                 LampReach = 170f;
                 LampZ = 40f;
                 Beyond = new Color(0.045f, 0.055f, 0.066f);
+                Tints["lid"] = Tints["boundlid"] = new Color(0.86f, 0.87f, 0.85f);
+                Tints["tomb"] = Tints["pier"] = new Color(1.06f, 1.02f, 1.02f);
+                Tints["graves"] = new Color(1.04f, 1f, 1.06f);
             }
 
             // --- Along a wall -----------------------------------------------------------------------------------------------------------------
@@ -55,7 +58,8 @@ namespace Arena
                     return Dress.None;  // (what's left over at an end)
                 var at = r.At(s + ArHalf, 0f);
                 float d = ArDice(at.x, at.y, 3);
-                return d < TombShare ? Dress.Tomb : d < TombShare + GraveShare ? Dress.Graves : Dress.None;
+                bool next = Mathf.RoundToInt((s - r.First) / ArPanel) % 2 == 1;  // (no two tombs side by side)
+                return d < TombShare ? next ? Dress.None : Dress.Tomb : d < TombShare + GraveShare ? Dress.Graves : Dress.None;
             }
 
             public override string Panel(ArRun r, float s, float w, bool whole)
@@ -146,7 +150,7 @@ namespace Arena
                 foreach (float s in LampJoints(r, LampEvery, LampRun))
                 {
                     a.arLamps.Add(new ArLamp { At = r.At(s, LampZ, 15f), Out = r.Out });
-                    var p = new ArPiece { Mid = r.At(s, LampZ, ArmOut), R = 24f, Near = 4.5f, Out = r.Out, Solid = true, Glow = true };
+                    var p = new ArPiece { Mid = r.At(s, LampZ, ArmOut), R = 24f, Near = 4.5f, Out = r.Out, Solid = true, Glow = true, Halo = new Color(0.42f, 1f, 0.70f, 0.5f), HaloR = 21f };
                     Bar(p, r, s - 0.9f, s + 0.9f, PierOut, PierOut + 1f, 47f, 7f, Iron);
                     Bar(p, r, s - 0.9f, s + 0.9f, PierOut, ArmOut + 0.8f, 53.4f, 0.8f, Iron);
                     Stand(a, p, "lantern", r.At(s, LampLow, ArmOut), 7.5f, 21f, Shine, LampLight);

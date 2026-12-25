@@ -102,7 +102,8 @@ def painted(name, color, rough=.42, metal=.35, wear=.12, worn=(.42, .47, .52)):
     return m.m
 
 
-def concrete(name, color, wet=0., stain=.5, rough=.86):
+def concrete(name, color, wet=0., stain=.5, rough=.86, pool_=.58):
+    """Poured concrete, stained; wet: puddles, `pool_` as bright as the rest (they mirror the night on top of it)."""
     m = Mat(name, color, rough, 0., spec=.35)
     big, mid, fine = noise(m, .45, 5., .62, .4), noise(m, 2.6, 6., .68), noise(m, 34., 3.)
     dark, light = tuple(v * (1 - .42 * stain) for v in color), tuple(min(1, v * 1.13) for v in color)
@@ -113,7 +114,7 @@ def concrete(name, color, wet=0., stain=.5, rough=.86):
     pit = ramp(m, pits.outputs[0], .05, .16, 0, 1)
     if wet:  # puddles where the big blotches run low
         pool = ramp(m, big, .385 - .06 * (1 - wet), .47 - .06 * (1 - wet), 1, 0)
-        c = mix(m, pool, c, tuple(v * .58 for v in color))
+        c = mix(m, pool, c, tuple(v * pool_ for v in color))
         r = m.n('ShaderNodeMix')
         r.inputs[2].default_value, r.inputs[3].default_value = rough, .16
         m.link(pool, r.inputs[0])

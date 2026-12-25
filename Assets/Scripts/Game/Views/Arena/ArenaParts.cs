@@ -4,19 +4,47 @@ using UnityEngine;
 namespace Arena
 {
     /// What the built arena looks share (ArenaKit.cs has the theme itself): a picture hung on a wall, half columns, mouldings that stand off it and are
-    /// mitred at its corners, lamps' joints and brackets, a wall top's slabs and edge, ironwork along the rim, spires, and room for something round
-    /// near the middle of the floor. Every theme but Cellblock and Wild comb uses it.
+    /// mitred at its corners, lamps' joints and brackets, a wall top's slabs and edge, ironwork along the rim, spires, room for something round near
+    /// the middle of the floor, and where the crates stand in groups.
     public partial class ArenaApp
     {
         abstract partial class ArTheme
         {
             protected static readonly Vector3 Sky = new Vector3(0f, 0f, 1f);
 
+            /// Where the floor plan keeps its crates: a box round each group of three or more, `pad` out from their middles.
+            protected static List<PvRect> Bays(ArenaApp a, float pad)
+            {
+                var found = new List<PvRect>();
+                var left = new List<V2>();
+                foreach (var c in a.game.ActiveLayout?.Crates ?? new LayoutCrate[0])
+                    left.Add(c.Pos);
+                while (left.Count > 0)
+                {
+                    var group = new List<V2> { left[left.Count - 1] };
+                    left.RemoveAt(left.Count - 1);
+                    for (int i = 0; i < group.Count; i++)
+                        for (int k = left.Count - 1; k >= 0; k--)
+                            if ((left[k] - group[i]).Length < 90f)
+                            {
+                                group.Add(left[k]);
+                                left.RemoveAt(k);
+                            }
+                    if (group.Count < 3)
+                        continue;
+                    var b = new PvRect { X0 = float.MaxValue, Y0 = float.MaxValue, X1 = float.MinValue, Y1 = float.MinValue };
+                    foreach (var c in group)
+                        b = new PvRect { X0 = Mathf.Min(b.X0, c.X - pad), Y0 = Mathf.Min(b.Y0, c.Y - pad), X1 = Mathf.Max(b.X1, c.X + pad), Y1 = Mathf.Max(b.Y1, c.Y + pad) };
+                    found.Add(b);
+                }
+                return found;
+            }
+
             /// Lit by itself: its colour is `c`, whatever the light.
             protected static ArQuad SelfLit(ArQuad q, Color c)
             {
                 q.Out = Vector3.zero;
-                q.La = q.Lb = q.Lc = q.Ld = c;
+                q.La = q.Lb = q.Lc = q.Ld = new Color(c.r * q.Own.r, c.g * q.Own.g, c.b * q.Own.b, c.a);
                 return q;
             }
 

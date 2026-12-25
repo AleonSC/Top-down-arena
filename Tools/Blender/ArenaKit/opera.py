@@ -10,11 +10,11 @@ import bpy
 from bake import B, CUT, M, PAINT, above, file, front, kit, light, look
 from chapel import ringed
 from kit import Mat
-from materials import mix, ramp, stencil
+from materials import mix, painted, ramp, stencil
 from mathutils import Vector
 from solids import Edge, W
 from theatre import (PARAPET, arch, audience, box_wall, coil, curtain, footlight, grid, grimace, house, pelmet, pillar, planks, sandbags, stage, tape, trap,
-                     trunk, turned)
+                     trunk, turned, velvet)
 from wax import around, blob, on_face, on_top
 
 X, Y = 800., 450.     # where everything is built: Blender's own middle
@@ -30,7 +30,10 @@ def hot(name, middle, rim, power):
 
 
 m = house()
-m.bulb = hot('Footlight', (1., .95, .78), (1., .66, .24), 1.)
+# (daylight from everywhere flattens gilt and velvet: worn into its hollows, and deeper)
+m.gold = painted('Gilt, worn', (.90, .62, .20), .34, .5, .34, (.30, .15, .045))
+m.crimson, m.wine = velvet('Crimson velvet, deep', (.50, .015, .018)), velvet('Wine velvet, deep', (.25, .010, .020))
+m.bulb = hot('Footlight', (1., .97, .90), (1., .66, .36), 1.)
 paint = Mat('Paint', (0, 0, 0), 1.)
 paint.set('Emission Color', (1, 1, 1, 1)).set('Emission Strength', 1.)
 
@@ -154,15 +157,12 @@ def gilt():
 
 
 def shell_of():
-    """A footlight as you see it from the stage's height: its shell, the bulb over its edge."""
+    """A footlight as you see it from the house: its shell, white hot where its bulb shines through and over its edge."""
     e = wall_of()
     footlight(m, e, 1.5 * M)
-    lamp(e.at(1.5 * M, 4.6, 7.5), 5., (1., .66, .30), .05)
-
-    def aim():
-        look(e.at(1.5 * M, 5.6, 3.2) + (e.n.to_3d() + Vector((0, 0, 1.))).normalized() * 40, -(e.n.to_3d() + Vector((0, 0, 1.))), (0, 0, 1))
-        light((.3, 1., -.5))
-    return aim
+    blob(m.bulb, on_face(e, 1.5 * M, 6.9), (0, 0, 8.6), (2.5, 2.7, 1.), 0, 14, 7, 0)
+    lamp(e.at(1.5 * M, 11.5, 11.), 9., (1., .74, .50), .1)
+    return lambda: front(e, 1.5 * M, 4.6, 11, 11)
 
 
 # --- tops, rim, floor -------------------------------------------------------------------------------------------------------------------------

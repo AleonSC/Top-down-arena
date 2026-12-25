@@ -15,23 +15,24 @@ namespace Arena
             const float WireZ = 82f, WireHalf = 11f, PostEvery = 108f;
             static readonly string[] Plain = { "panel0", "panel1", "panel2", "panel3" }, Doors = { "door0", "door1", "door2", "door3", "door4", "door5" }, Signs = { "sign0", "sign1" };
             static readonly string[] Blocks = { "block0", "block1", "block2", "block3" }, Crates = { "cratetop0", "cratetop1", "cratetop2" }, Sides = { "crateside0", "crateside1" };
-            static readonly Color Iron = new Color(0.13f, 0.135f, 0.14f), Wire = new Color(0.60f, 0.64f, 0.69f), Yellow = new Color(0.80f, 0.56f, 0.10f, 0.8f), Letter = new Color(0.80f, 0.80f, 0.77f, 0.8f);
+            static readonly Color Iron = new Color(0.13f, 0.135f, 0.14f), Wire = new Color(0.50f, 0.53f, 0.57f), Yellow = new Color(0.80f, 0.50f, 0.13f, 0.85f), Letter = new Color(0.68f, 0.68f, 0.66f, 0.72f);
 
             public CellblockTheme()
             {
                 Kit = "Cellblock";
-                Slabs = new[] { "slab0", "slab1", "slab2", "slab3", "slab4", "slab5" };
-                Tops = new[] { "top0", "top1" };
+                Slabs = new[] { "slab0", "slab1", "slab2", "slab3", "slab4", "slab5", "slab6", "slab7", "slab8", "slab9" };
+                Crust = "crust";
+                CrustOver = 3;
                 Drain = "drain";
                 DrainShare = 0.045f;
-                South = new Color(0.56f, 0.61f, 0.71f);
-                West = new Color(0.51f, 0.56f, 0.66f);
-                East = new Color(0.42f, 0.47f, 0.56f);
-                North = new Color(0.39f, 0.43f, 0.51f);
-                Up = new Color(0.60f, 0.66f, 0.77f);
-                Floor = new Color(0.51f, 0.59f, 0.73f);
-                LampLight = new Color(1.06f, 0.69f, 0.33f);
-                LampReach = 230f;
+                South = new Color(0.45f, 0.49f, 0.52f);
+                West = new Color(0.41f, 0.45f, 0.48f);
+                East = new Color(0.36f, 0.31f, 0.33f);
+                North = new Color(0.34f, 0.28f, 0.31f);
+                Up = new Color(0.75f, 0.83f, 0.91f);
+                Floor = new Color(0.84f, 0.88f, 0.93f);
+                LampLight = new Color(1.06f, 0.79f, 0.47f);
+                LampReach = 175f;
                 LampZ = 53f;
                 Edge = new Color(0.78f, 0.80f, 0.80f, 0.55f);
                 Beyond = new Color(0.10f, 0.11f, 0.125f);
@@ -71,7 +72,7 @@ namespace Arena
                     Vector3 lo = r.At(s - w, 0f), hi = r.At(s + w, 0f, d);
                     a.ArBoxQuads(p.Quads, Mathf.Min(lo.x, hi.x), Mathf.Min(lo.y, hi.y), LampZ - w, Mathf.Max(lo.x, hi.x), Mathf.Max(lo.y, hi.y), LampZ + w, Iron);
                     var glass = a.ArOf("lamp", r.At(s - w, LampZ - w, d + 0.1f), r.At(s + w, LampZ - w, d + 0.1f), r.At(s + w, LampZ + w, d + 0.1f), r.At(s - w, LampZ + w, d + 0.1f), Vector3.zero, Color.white);
-                    glass.La = glass.Lb = glass.Lc = glass.Ld = a.pvGpu ? new Color(0.62f, 0.58f, 0.5f, 1f) : glass.Own;  // (lit by itself)
+                    glass.La = glass.Lb = glass.Lc = glass.Ld = a.pvGpu ? new Color(0.58f, 0.56f, 0.52f, 1f) : glass.Own;  // (lit by itself)
                     p.Quads.Add(glass);
                     a.arPieces.Add(p);
                 }
@@ -100,16 +101,22 @@ namespace Arena
                 }
                 if (length < 216f || ArDice(line, alongX ? 1f : 2f, 2) > 0.6f)
                     return;
+                // a pair of pipes down its middle, on brackets; they stop short of its ends
+                const float Short = 20f;
+                float p0 = Mathf.Max(s0, (alongX ? LidBox.X0 : LidBox.Y0) + Short), p1 = Mathf.Min(s1, (alongX ? LidBox.X1 : LidBox.Y1) - Short);
+                if (p1 - p0 < 1f)
+                    return;
                 top.Solid = true;
-                for (int i = 0; i < 2; i++)
-                {
-                    float at = line + (i == 0 ? -4.5f : 3f), w = i == 0 ? 1.8f : 1.2f, h = i == 0 ? 3.6f : 2.6f;
-                    a.ArBoxQuads(top.Quads, alongX ? x0 : at - w, alongX ? at - w : y0, PvWallH, alongX ? x1 : at + w, alongX ? at + w : y1, PvWallH + h, Iron);
-                }
-                float clamp = Mathf.Ceil((s0 - ArLatX) / ArPanel) * ArPanel + ArLatX;
-                if (clamp > s0 + 1f && clamp < s1 - 1f || clamp == s0)
-                    a.ArBoxQuads(top.Quads, (alongX ? clamp : line) - (alongX ? 2.5f : 8f), (alongX ? line : clamp) - (alongX ? 8f : 2.5f), PvWallH, (alongX ? clamp : line) + (alongX ? 2.5f : 6f), (alongX ? line : clamp) + (alongX ? 6f : 2.5f), PvWallH + 4.4f, Iron);
+                float bracket = s0 + ArHalf * 0.5f;
+                if (bracket < p1 - 4f && bracket > p0 + 4f && Mathf.FloorToInt((s0 - ArLatX) / ArHalf + 0.1f) % 2 == 0)
+                    Bar(a, top, alongX, line, bracket - 4f, bracket + 4f, -8f, 7f, 2.6f);
+                Bar(a, top, alongX, line, p0, p1, -5.9f, -2.1f, 4.2f);
+                Bar(a, top, alongX, line, p0, p1, 1.7f, 4.3f, 3.2f);
             }
+
+            /// A black bar on a wall's top: from..to along it, a..b across it.
+            static void Bar(ArenaApp a, ArPiece top, bool alongX, float line, float from, float to, float x, float y, float h) =>
+                a.ArBoxQuads(top.Quads, alongX ? from : line + x, alongX ? line + x : from, PvWallH, alongX ? to : line + y, alongX ? line + y : to, PvWallH + h, Iron);
 
             public override void DressFloor(ArenaApp a)
             {
@@ -127,8 +134,15 @@ namespace Arena
                         float n0 = Mathf.Min(at + way * 3f, at + way * 100f), n1 = Mathf.Max(at + way * 3f, at + way * 100f);
                         if (!(alongX ? a.ArFree(s, n0, s + ArHalf, n1) : a.ArFree(n0, s, n1, s + ArHalf)))
                             continue;
-                        a.ArPaintAt("line", alongX ? s + ArHalf * 0.5f : y, alongX ? y : s + ArHalf * 0.5f, ArHalf, 3f, Yellow, !alongX);
+                        a.ArPaintAt("line", alongX ? s + ArHalf * 0.5f : y, alongX ? y : s + ArHalf * 0.5f, ArHalf, 3.4f, Yellow, !alongX);
                     }
+                }
+                foreach (var b in Bays(a, 30f))  // (and round where crates are kept)
+                {
+                    a.ArPaintRow("line", b.X0, b.X1, b.Y0 + 1.7f, true, 3.4f, Yellow);
+                    a.ArPaintRow("line", b.X0, b.X1, b.Y1 - 1.7f, true, 3.4f, Yellow);
+                    a.ArPaintRow("line", b.Y0, b.Y1, b.X0 + 1.7f, false, 3.4f, Yellow);
+                    a.ArPaintRow("line", b.Y0, b.Y1, b.X1 - 1.7f, false, 3.4f, Yellow);
                 }
                 // One piece of lettering a cell's worth of floor, in its most open place
                 const float cell = 900f, w = 156f, h = 40f, pad = 16f;

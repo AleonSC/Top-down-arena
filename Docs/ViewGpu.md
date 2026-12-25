@@ -52,7 +52,7 @@ Not models, so drawn by step 1 with the arena: the Mystery Door's plain blocks, 
 
 The arena's own looks (Docs/Views.md "Arena looks") are the only textured part: one sheet a frame (`_PvArt`), laid on corners marked by 4 more in `look.w`
 (`PvArtLook`; under that its level in the depth buffer), their place on it as a second stream. The shader has a version with it (`PV_ART`) that's only switched on when a frame has such corners.
-A place left of 0 is paint (the picture is how much of it there is, in the corner's colour); under 0 a cut-out: how much of it there is lies `_PvArtCut` further down the sheet.
+A place left of 0 is paint (the picture is how much of it there is, in the corner's colour); under 0 a cut-out: how much of it there is lies `_PvArtCut.x` further down the sheet (its y and z: the pictures' contrast, put on once they're lit).
 
 Each sheet has a second one for its **relief** (`_PvArtBumps`, half as big, the same places): which way each pixel faces, and how bright a hard moon leaves it against the soft light the
 sheet was baked in. A corner's colour is then the arena's own light only; the lamps' light and the way it comes from travel beside its place on the sheet, three numbers to a float
