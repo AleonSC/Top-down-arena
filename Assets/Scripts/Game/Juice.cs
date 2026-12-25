@@ -1182,8 +1182,8 @@ namespace Arena
         }
 
         /// How far a hit turns an enemy white: all the way for a fresh hit, down to a light tint once it has been under
-        /// steady fire for a moment (Enemy.FlashHeat), and never past 70% on a boss, so it keeps its colour and shape.
-        static float HitFlashMix(Enemy e) => Mathf.Min(e.Def.IsBoss ? 0.7f : 1f, 1f - 0.7f * e.FlashHeat);
+        /// steady fire for a moment (Enemy.FlashHeat), and never past 70% on a boss, so it keeps its colour and shape. Softer in 3D.
+        float HitFlashMix(Enemy e) => (Pv3D ? TdHitFlashK : 1f) * Mathf.Min(e.Def.IsBoss ? 0.7f : 1f, 1f - 0.7f * e.FlashHeat);
 
         bool JuiceFlash(Enemy e)
         {
@@ -1345,8 +1345,10 @@ namespace Arena
         {
             DrawLightHaze();  // the dynamic lights' haze over the bodies (LightingLook.cs)
             CountShotGlows();  // (GlowBudget.cs)
+            TdGlow(TdHaloK);
             foreach (var b in game.Bullets.Values)
                 StandingShotGlow(b);  // (Views/Models/GunMuzzle.cs)
+            TdGlow(1f);
             DrawFumaGlow();  // the Fuma Shuriken's trails and halos (FumaLook.cs)
             DrawArcShardGlow();  // the Orbit Shards' halos (ArcanistLook.cs)
             DrawGlyphGlow();  // the Glyph Stylus's glyphs' halos (GlyphStylusLook.cs)
@@ -1425,10 +1427,13 @@ namespace Arena
             DrawVgGlow();     // the Vowguard's blade, gem and shield core (VowguardLook.cs)
             DrawStaffGlow();  // the Quarterstaff's Slam and Lighthouse (QuarterstaffLook.cs)
             DrawLightGlow();  // the Lightbringer's Sundial, Sunrise crescents, Spear, ward plates and marks (LightbringerFxLook.cs)
+            TdGlow(TdHaloK);
             foreach (var e in game.Enemies.Values)
                 if (e.Def.IsBoss && !game.IsSpawning(e))
                     GlowDisc(e.Disp, e.Radius * 2.6f, e.Def.Color, 0.22f + 0.05f * Mathf.Sin(game.AnimT * 3f));
+            TdGlow(1f);
             DrawWallSpill();  // the walls' and pillars' light on the floor (WallSpillLook.cs)
+            TdGlow(TdHaloK);
             DrawOfficerGlow();  // the Warden's officers: halo and lit kit (OfficerGlowLook.cs)
             DrawEnemyPresenceGlow();  // a soft glow round regular enemies (EnemyPresenceLook.cs)
             foreach (var p in game.Players.Values)

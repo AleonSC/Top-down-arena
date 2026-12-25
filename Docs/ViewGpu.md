@@ -69,5 +69,5 @@ new one, or with F1, World, "3D view on the graphics card" off (PlayerPrefs `vie
 
 `GPU=1 VIEW=3d Tools/Preview/shot.sh <name> hud ...` writes the frame down as it goes to the card (and the arena's sheet, `<name>.sheet`), and the processor's version of it; `python3 Tools/Preview/gpu.py <name>`
 draws both with OpenGL, the first with the real `View.shader` and `Figures.shader`, and says how many pixels are apart. The recorder's line names any model that still goes
-as triangles. `GPU=2`: step 1 (0-8 of 921,600 pixels off by more than 8 of 255). `GPULIGHT=pixel`: light at each pixel. `GPUFINE=0`: the processor's version as coarse as in the game.
+as triangles. `<name>-bloom.png` has the game's bloom over it (the real `Bloom.shader`). `GPU=2`: step 1 (0-8 of 921,600 pixels off by more than 8 of 255). `GPULIGHT=pixel`: light at each pixel. `GPUFINE=0`: the processor's version as coarse as in the game.
 Step 2 differs along edges by a pixel (no triangle order), and where it's more right than the old way.

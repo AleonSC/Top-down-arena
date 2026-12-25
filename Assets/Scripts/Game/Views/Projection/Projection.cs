@@ -26,7 +26,7 @@ namespace Arena
         const float PvCardClear = 52f, PvMyShotClear = 110f;  // a card fades out nearer than this (your own shots, from the eye: further, they leave from it)
         const float PvLightNear = 30f, PvLightFar = 140f;  // PvLightK: lights nearer you than this are dimmed (eye in your body)
         const float PvShotLift = 18f;
-        const float PvWallLightReach = 1.25f, PvWallLightK = 1.5f, PvWallLightMax = 0.85f;  // the 3D view's lit walls (PvWallLight)
+        const float PvWallLightReach = 1.25f, PvWallLightK = 0.9f, PvWallLightMax = 0.85f;  // the 3D view's lit walls (PvWallLight)
         const float PvLidLightReach = 0.8f, PvWallLidLight = 0.35f, PvPropLidLight = 0.8f;  // lit tops (PvLidLight): less reach and light up high
         static readonly Rgba PvFog = new Rgba(0.03f, 0.035f, 0.055f, 1f);
         const float PvFogMost = 0.65f;  // how thick it gets

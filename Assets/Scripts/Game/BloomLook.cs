@@ -84,7 +84,8 @@ namespace Arena
         {
             var format = SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.ARGBHalf) ? RenderTextureFormat.ARGBHalf : RenderTextureFormat.Default;  // (finer steps: a wide faint glow doesn't band)
             int w = world.width, h = world.height, n = Mathf.Clamp(Mathf.RoundToInt(Mathf.Log(h / BloomSmallest, 2f)), 1, BloomMost);
-            bloomMat.SetFloat("_From", BloomFrom);
+            bool td = viewNow == ViewMode.ThreeD;  // (calmer there: Views/ThreeD/ThreeDLight.cs)
+            bloomMat.SetFloat("_From", td ? TdBloomFrom : BloomFrom);
             for (int i = 0; i < n; i++)
             {
                 w = Mathf.Max(1, w / 2);
@@ -106,7 +107,7 @@ namespace Arena
                 glow = next;
             }
             bloomMat.SetTexture("_BloomTex", glow);
-            bloomMat.SetFloat("_Amount", BloomStrength * GlowK);
+            bloomMat.SetFloat("_Amount", (td ? TdBloomStrength : BloomStrength) * GlowK);
             Graphics.Blit(world, bloomScreen, bloomMat, 3);
             RenderTexture.ReleaseTemporary(glow);
         }

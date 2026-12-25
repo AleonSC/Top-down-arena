@@ -127,6 +127,10 @@ Assets/Resources/Views/<View>/   any textures/materials a view needs (none yet)
    its own colours; the floor is still tiles instead of near black, with cast shadows from walls and bodies, and the grid runs
    on past the arena's edge (`ThreeDFloor.cs`, `CastShadows.cs`). Enemies, minions, props and fixtures stand as sculpted figures
    in first person too (`MsFigures`); players and deployables there keep theirs.
+   **Calmer light (Dec 25)**, the owner's pick "B: Calm" of three: bloom, brighter figures, wider outlines and halos all came with the visual audit, and
+   together washed out about 20% of the picture in a boss fight (bloom 40% of the added light, outlines 16%, shots' floor light 16%); a boss under fire is
+   mid hit flash a third of the time, which bloom blew out to white. The 3D view now has its own, lower numbers (`ThreeD/ThreeDLight.cs`, `MsLight` and
+   `MsEdgeA` in Sculpt.cs): 3-4% washed out. The previews had no bloom, so looks were judged darker than the game: use `gpu.py`'s `<name>-bloom.png`.
 6. **First person as a mechanic**: the owner picks abilities or ults that call `RequestView(FirstPerson, s)`, with a
    short camera swoop in and out.
 
