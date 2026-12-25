@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Arena
 {
     /// Where each number of a Reaper's poses is (Tools/Blender/reaper_moves.py, CHANNELS; BossMoves.cs plays them): places and ways in the figure's
-    /// frame, the scythe in its left hand (Dusk: all of it mirrored). What's loose is its robe, then its cape, on its chest.
+    /// frame, the scythe in its left hand (Dusk, and the Dual Reaper's halves: all of it mirrored). What's loose is its robe, then its cape, on its chest.
     static class ReaperClips
     {
         public const int At = 0, Hip = 3, Chest = 6, Head = 9, Grip = 12, Rod = 15, Blade = 18, Free = 21, Palm = 24, PalmUp = 27, GripElbow = 30, FreeElbow = 33, Jaw = 36, Orb = 37, Glow = 38, Whirl = 39;

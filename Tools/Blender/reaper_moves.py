@@ -1,6 +1,6 @@
 """The Twin Reapers' moves, animated in Blender: every attack from its wind-up to its follow-through, robe and cape simulated as cloth. `Tools/Blender/build.sh
 reapermoves` writes Assets/Resources/Models/ReaperMoves.bytes, played by Game/Views/Models/ReaperMoves.cs on the parts of reapers.py. One Reaper is animated, his
-scythe in his left hand: Dawn, and either half of the Dual Reaper; Dusk is his mirror image. BLEND=<file.blend> saves the rig, its keys and the cloth too, to look at.
+scythe in his left hand: Dawn; Dusk and both halves of the Dual Reaper are his mirror image. BLEND=<file.blend> saves the rig, its keys and the cloth too, to look at.
 
 An attack lands on a set frame, and the game plays each clip so that frame falls on it (ReaperMoves.cs has the same times):
   Lines, Chase at 0 and halfway (one swing, then the other way)   Cross, Hurl at 0 (= the end: they go round)
