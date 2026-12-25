@@ -258,7 +258,7 @@ namespace Arena
                 var piece = new ArPiece { Mid = (p + q) * 0.5f + new Vector3(0f, 0f, ArPanel * 0.5f), R = 42f, Out = r.Out, P = new V2(p.x, p.y), Q = new V2(q.x, q.y) };
                 for (int k = 0; k < 3; k++)  // (three high: a lamp's light has somewhere to fall off)
                 {
-                    float z0 = k == 0 ? 0f : k == 1 ? 30f : 54f, z1 = k == 0 ? 30f : k == 1 ? 54f : PvWallH;
+                    float z0 = k == 0 ? 0f : k == 1 ? 30f : 54f, z1 = k == 0 ? 30f : k == 1 ? 54f : arNow.FaceHigh;
                     piece.Quads.Add(ArOf(pic, r.At(s + u, z0), r.At(s + u1, z0), r.At(s + u1, z1), r.At(s + u, z1), face, Color.white, (skip + u) / ArPanel, z0 / PvWallH, (skip + u1) / ArPanel, z1 / PvWallH));
                 }
                 const float dark = 26f;

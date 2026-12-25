@@ -7,7 +7,7 @@ namespace Arena
     /// (Tools/Blender/ArenaKit, one sheet a theme), laid by rule along whatever walls the map has, so any room gets it. `ArThemeOf` says
     /// which boss has one; the others keep the plain walls. This file: picking the theme, its sheet, and putting its pieces in the frame;
     /// ArenaLay.cs lays walls, tops and floor and lights them; CellblockArena.cs is the Warden's theme, CombArena.cs the Hive Queen's,
-    /// CathedralArena.cs the Twin Reapers'.
+    /// CathedralArena.cs the Twin Reapers', GraveyardArena.cs the Lich's (StoneArena.cs: what those two share).
     public partial class ArenaApp
     {
         /// A theme: its sheet's pieces by name, what goes where (the rest is its own code: Dress, Crate), and its light.
@@ -17,6 +17,7 @@ namespace Arena
             public string[] Slabs, Tops;  // floor slabs and wall tops, one picked for each place
             public string Ground, Crust;  // or one picture each that carries on into itself: the floor's, GroundOver slabs a side; the tops', CrustOver panels
             public int GroundOver = 1, CrustOver = 1;
+            public float FaceHigh = PvWallH;  // how high a wall's face is drawn: lower where a cornice hides the rest of it anyway (it'd show at the joints, over the next panel's)
             public bool Joined;           // panels carry on into each other: what's left over at a run's start is the end of one
             public string Drain;          // now and then a slab like this
             public float DrainShare;
@@ -42,7 +43,7 @@ namespace Arena
             public abstract void Crate(Prop p, out string top, out string side, out float h);
         }
 
-        static readonly ArTheme ArCellblock = new CellblockTheme(), ArComb = new CombTheme(), ArCathedral = new CathedralTheme();
+        static readonly ArTheme ArCellblock = new CellblockTheme(), ArComb = new CombTheme(), ArCathedral = new CathedralTheme(), ArGraveyard = new GraveyardTheme();
 
         /// The bosses with an arena of their own (the others: the plain walls, for now).
         static ArTheme ArThemeOf(EnemyType boss)
@@ -54,6 +55,7 @@ namespace Arena
                 case EnemyType.ReaperOfDusk:
                 case EnemyType.ReaperOfDawn:
                 case EnemyType.DualReaper: return ArCathedral;
+                case EnemyType.Lich: return ArGraveyard;
                 default: return null;
             }
         }
