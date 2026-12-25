@@ -7,6 +7,7 @@ using Arena;
 // GATEIN=0 ZOOM=2: the gate off screen, its arrow at the edge. HUD: the wave box's gate bar; WCMIN=1 for the top-left chip.
 static partial class Shot {
   static void BossGateScene() {
+    if (Environment.GetEnvironmentVariable("SKIPBOSS") != null) app.gateAgeOverride = 5f;  // (Shot.cs: the gate opened by itself; no sounds in a preview)
     string gs = Environment.GetEnvironmentVariable("GATE");
     if (gs == null) return;
     var ci = System.Globalization.CultureInfo.InvariantCulture;

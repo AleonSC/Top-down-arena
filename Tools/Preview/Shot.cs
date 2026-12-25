@@ -150,6 +150,7 @@ static partial class Shot {
       others = new System.Collections.Generic.List<Session>();
       string[] names = { "Aleon", "Sam" }; Role[] roles = { Role.Dps, Role.Healer }; Kit[] kits = melee != null ? new[] { meleeKit, meleeKit } : new[] { Kit.Soldier, Kit.Summoner };
       for (int i = 1; i < players; i++) { var c = new Session(); c.Game.Bot = true; c.Join("127.0.0.1", host.Port, names[i-1], roles[i-1], 0, 0, kits[i-1]); others.Add(c); }
+      if (Environment.GetEnvironmentVariable("CAMPAIGNRUN") != null) host.Mode = GameMode.Campaign;  // CAMPAIGNRUN=1: a Campaign, not Quick Play; SKIPBOSS=<s>[,bot] with it: F1's SKIP TO BOSS that long before the shot (bot: the picks taken)
       if (Environment.GetEnvironmentVariable("CELLEDMODE") != null) host.Mode = GameMode.CellEditor;  // CELLEDMODE=1: the Cell Editor mode's map (CellEditorMode.cs); CELLEDAT=x,y where you stand, CAMAT/ZOOM to look
       if (players == 1) host.StartMatch();
       for (int i = 0; i < 600 && !host.Game.Running; i++) { Step(host); foreach (var c in others) Step(c); Thread.Sleep(2); }
@@ -162,6 +163,8 @@ static partial class Shot {
     for (int f = 0; f < seconds * 60; f++) {
       Step(host); foreach (var c in others) Step(c); if (f % 4 == 0) Thread.Sleep(1);
       LabShotWatch();  // (ShotBossLab.cs)
+      var skipEnv = (Environment.GetEnvironmentVariable("SKIPBOSS") ?? "").Split(',');
+      if (skipEnv[0] != "" && f == Math.Max(0, (int)((seconds - float.Parse(skipEnv[0])) * 60))) { host.Game.Bot = skipEnv.Length > 1; host.Game.DevSkipToBoss(); }
       foreach (var p in host.Game.Players.Values) { p.InvulnT = 1f; }
       var rainEnv = Environment.GetEnvironmentVariable("RAIN");  // RAIN=<seconds since the cast>: a Bullet Rain zone in the middle of the arena
       if (rainEnv != null && f == Math.Max(0, (int)((seconds - float.Parse(rainEnv)) * 60)) && host.Game.Players.ContainsKey(1))

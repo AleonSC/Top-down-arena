@@ -224,6 +224,14 @@ namespace Arena
                 GUI.enabled = was && host;
                 if (DkDangerKey(a[3], "KILL ALL", false, 12))
                     game.DevKillAll(game.MyId);
+                if (game.Mode == GameMode.Campaign)
+                {
+                    int boss = game.DevNextBoss;
+                    GUI.enabled = was && host && boss > 0;
+                    if (DkKey(col.Next(40f), "SKIP TO BOSS", false, FxCalm, size: 12, minSize: 9, accent: CrtStyle.Gold, locked: !GUI.enabled, rawSize: true,
+                            sub: boss > 0 ? Defs.ListName(game.BossAt(boss)) + " after wave " + game.ShownEnd(boss) + "  ·  everyone to level " + Game.TypicalBossLevel(boss) : "no boss left"))
+                        game.DevSkipToBoss();
+                }
                 GUI.enabled = was && host && game.State == MatchState.Intermission && game.ChallengePhase == RoomPhase.None;
                 var gates = DkStack.Cells(col.Next(24f), Challenges.All.Length, 4f);
                 string[] gateNames = { "Crystal", "Gatekeeper", "Kill Rush", "Zones", "Mirror" };
