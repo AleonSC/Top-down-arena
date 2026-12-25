@@ -357,6 +357,10 @@ namespace Arena
             for (int i = 0; i < n; i++)
             {
                 Vector3 v = bmWarp(s.V[i], s.On[i].z), k = s.N[i], e = s.Edge[i];
+                if (bmWarpWay != null)
+                {
+                    k = bmWarpWay(k); e = bmWarpWay(e);
+                }
                 float a = v.x * sx * big, b = v.y * big, h = v.z * big;
                 GmCorner(new Vector3(o.x + x.x * a + y.x * b + z.x * h, o.y + x.y * a + y.y * b + z.y * h, o.z + x.z * a + y.z * b + z.z * h), x * k.x + y * k.y + z * k.z,
                     GmTurned(s.On[i].y < -1.5f ? set + GmTexels : set, s.C[i]), x * e.x + y * e.y + z * e.z, s.Edge[i].w);

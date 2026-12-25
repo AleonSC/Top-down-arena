@@ -166,7 +166,7 @@ namespace Arena
         // --- Played from Blender's moves (WardenMoves.cs) -----------------------------------------------------------------------
 
         WdMotion wbMove;  // (the one being drawn, for its coat)
-        WardenClips wbClips;
+        BossClips wbClips;
         System.Func<Vector3, float, Vector3> wbCoat;
         Vector3 wbHipO, wbHipX, wbHipY, wbHipZ;  // his hips' frame: where a point of him at rest goes
 
@@ -311,7 +311,7 @@ namespace Arena
         {
             if (row < 0)
                 return Vector3.zero;  // (the belt)
-            var d = wbMove.Coat;
+            var d = wbMove.Loose;
             int i = (row * wbClips.Columns + col) * 3;
             return V3(d[i] + (d[i + 3] - d[i]) * k, d[i + 1] + (d[i + 4] - d[i + 1]) * k, d[i + 2] + (d[i + 5] - d[i + 2]) * k);
         }

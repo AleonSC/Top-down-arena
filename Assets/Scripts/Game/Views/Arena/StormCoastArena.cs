@@ -35,6 +35,7 @@ namespace Arena
                 Slabs = new[] { "quay0", "quay1", "quay2", "quay3", "quay4", "quay5", "quay6", "quay7", "quay8", "quay9" };
                 Tops = Lids;
                 FaceHigh = 61f;
+                EaveLow = LedgeLow; EaveOut = LedgeOut; FootStands = FootOut;
                 South = new Color(0.36f, 0.45f, 0.49f);
                 West = new Color(0.38f, 0.48f, 0.54f);
                 East = new Color(0.28f, 0.36f, 0.41f);

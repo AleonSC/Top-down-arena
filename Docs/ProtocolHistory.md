@@ -5,6 +5,7 @@ One line per bump, newest first. When you bump `Session.ProtocolVersion`, add yo
 Before bumping, `git fetch origin main` and take main's number + 1, so two sessions don't ship the same number.
 New ids and cards need no bump (Session.IdsHash covers them): only a change to what is read or written does.
 
+- 619: the Hive Queen's part of the snapshot: her turn's place in its round is an sbyte `Step` (was a byte, one more), followed by `TurnLen`, `ShotIn` and `ShotEvery` (floats, as the Warden's in 618) and `FlingSide` (sbyte: which side her next bombers go out on), for her animated moves; `Aux` also has which way the last stand's spiral points.
 - 618: the Warden's part of the snapshot has the turn's place in its round (`Step`, sbyte), its length (`TurnLen`), and `ShotIn`/`ShotEvery` (floats: seconds to his next volley and between volleys) after `FanWarn`, for his animated moves.
 - 617: skill rewards (Docs/SkillRewards.md): each player's part of the snapshot has a byte Flow after the needles, and an enemy's element flags a bit for Open (left open by a perfect parry); `RunStats` ends with the perfect dodges, perfect parries, counters, Flow totals and boss grades (byte count, then bytes); a wave summary's line has a byte boss grade after its awards; the boss record (`Msg.Record`, kind Boss) ends with everyone's grade (byte count, then int id and byte grade)
 - 616: relic pedestals are taken with Interact (Core/Relics.cs): new `Msg.RelicTake` (client -> host: ushort node index) after `Msg.BuildAll`

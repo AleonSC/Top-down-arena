@@ -136,6 +136,7 @@ namespace Arena
         Rgba bmTint = Rgba.White;  // on every colour of a posed boss's that isn't its own light (BmBoss clears both)
         Rgba bmHot;                // its own lights go to this colour, as far as its A
         System.Func<Vector3, float, Vector3> bmWarp;  // (a cloth's own: rest place, W -> its place)
+        System.Func<Vector3, Vector3> bmWarpWay;      // (and which way a direction goes at the corner bmWarp has just placed, when it turns that far; cleared once it's drawn)
         // this figure's groups so far: their corners placed and lit, and the triangles shown, three corners and a depth each
         Vector3[] bmV = new Vector3[16384], bmN = new Vector3[16384];
         Color[] bmC = new Color[16384];
@@ -204,7 +205,11 @@ namespace Arena
                     k.x = dx * c + dz * s; k.z = dz * c - dx * s;
                 }
                 if (bmWarp != null)
+                {
                     v = bmWarp(v, w);
+                    if (bmWarpWay != null)
+                        k = bmWarpWay(k);
+                }
                 float a = v.x * sx * big, b = v.y * big, h = v.z * big;
                 int at = v0 + i;
                 bmV[at].x = o.x + X.x * a + Y.x * b + Z.x * h; bmV[at].y = o.y + X.y * a + Y.y * b + Z.y * h; bmV[at].z = o.z + X.z * a + Y.z * b + Z.z * h;

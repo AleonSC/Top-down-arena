@@ -40,7 +40,7 @@ namespace Arena
             internal static readonly int Lens = Shader.PropertyToID("_PvLens"), Shake = Shader.PropertyToID("_PvShake"), Haze = Shader.PropertyToID("_PvHaze"),
                 Far = Shader.PropertyToID("_PvFar"), Low = Shader.PropertyToID("_PvLow"), Body = Shader.PropertyToID("_PvBody"), Hole = Shader.PropertyToID("_PvHole"),
                 Run = Shader.PropertyToID("_PvRun"), Tint = Shader.PropertyToID("_PvTint"), Ghost = Shader.PropertyToID("_PvGhost"), Test = Shader.PropertyToID("_PvTest"),
-                Art = Shader.PropertyToID("_PvArt"), ArtCut = Shader.PropertyToID("_PvArtCut"),
+                Art = Shader.PropertyToID("_PvArt"), ArtBumps = Shader.PropertyToID("_PvArtBumps"), ArtCut = Shader.PropertyToID("_PvArtCut"),
                 WorldX = Shader.PropertyToID("_PvWorldX"), WorldY = Shader.PropertyToID("_PvWorldY"), WorldZ = Shader.PropertyToID("_PvWorldZ");
         }
 
@@ -271,7 +271,7 @@ namespace Arena
         bool pvArtOn;                // the shader's pictures are on
         Texture2D pvArtSheet;
 
-        /// Where in the arena's sheet each corner's picture is (Views/Arena/ArenaKit.cs). Without any, the shader leaves pictures out altogether.
+        /// Where in the arena's sheet each corner's picture is, and the lamps' light on it (Views/Arena/ArenaKit.cs). Without any, the shader leaves pictures out altogether.
         void PvSendArt(Mesh mesh, int n)
         {
             bool on = arAt.Count > 0;
@@ -286,13 +286,15 @@ namespace Arena
             {
                 pvArtSheet = arSheet;
                 pvMat.SetTexture(PvId.Art, arSheet);
+                if (arBumps != null)  // (without: no corner asks for it)
+                    pvMat.SetTexture(PvId.ArtBumps, arBumps);
                 pvMat.SetVector(PvId.ArtCut, new Vector4(arCutDown, 0f, 0f, 0f));
             }
             if (arCorner.Length < n)
-                arCorner = new Vector2[n * 2];  // (only the marked corners' are looked at)
+                arCorner = new Vector4[n * 2];  // (only the marked corners' are looked at)
             for (int i = 0; i < arAt.Count; i++)
                 arCorner[arAt[i]] = arUv[i];
-            mesh.SetUVs(1, arCorner, 0, n);
+            mesh.SetUVs(2, arCorner, 0, n);
         }
 
         /// What the whole frame shares.

@@ -25,6 +25,8 @@ struct Dot
     float3 at : TEXCOORD2;    // on the screen in pixels, times the distance; the distance
     #ifdef PV_ART
     float3 art : TEXCOORD3;   // where in the arena's sheet; 1: there is a picture (View.shader)
+    float4 lamp : TEXCOORD4;  // the lamps' light on it; 1: it has relief for it
+    float3 way : TEXCOORD5;   // where that comes from: to the picture's right, up, straight out of it
     #endif
 };
 
@@ -48,6 +50,8 @@ Dot PvDot(float3 c, float4 color, float4 look)
     o.look = look + _PvRun;
     #ifdef PV_ART
     o.art = 0;
+    o.lamp = 0;
+    o.way = 0;
     #endif
     return o;
 }

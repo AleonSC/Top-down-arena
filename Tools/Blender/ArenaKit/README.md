@@ -8,7 +8,7 @@ floor, wall tops, crates, what hangs on the walls. The game lays the pieces by r
 (`Assets/Scripts/Game/Views/Arena/`), so a room drawn in the Cell Editor gets the look with nothing to set up.
 
 ```bash
-Tools/Blender/build.sh comb                        # writes Assets/Resources/Arena/Comb.bytes, about 3 minutes; or cellblock, cathedral, opera, sunmoon, basalt, graveyard, stormcoast; horizon, 20 seconds
+Tools/Blender/build.sh comb                        # writes Assets/Resources/Arena/Comb.bytes, about 5 minutes; or cellblock, cathedral, opera, sunmoon, basalt, graveyard, stormcoast (8 minutes); horizon, 20 seconds
 cd Tools/Blender/ArenaKit; V=../.venv/bin/python
 ONLY=door0,slab1 SHEET=look.png $V cellblock.py    # just those pieces, to look at while you work on one; SPP=10: rough and quick
 ```
@@ -19,6 +19,10 @@ ONLY=door0,slab1 SHEET=look.png $V cellblock.py    # just those pieces, to look 
 | `PAINT` | how much of it there is, in any colour (lettering, wire) |
 | `CUT` | cut out, in its own colours (honey, leaves, lamps, stained glass, masks): how much there is lies under it on the sheet |
 | `LIT` | only what shines in it (magma), and what that throws on the rest: a cut-out, there as far as it shines; laid lit by itself over the same piece as a `PICTURE` |
+
+Beside each picture goes its **relief**, half as big, baked at the same time: which way every place on it faces, and how dark a hard moon would leave it. The game lights the picture with it
+(Docs/ViewGpu.md "Pictures"), so build real depth into a piece (joints, bevels, tilted stones), not just its colour. Metal is as bright as the way it faces says (a moon alone
+leaves it nothing to mirror). Flat for `PAINT` and `LIT`; a kit that paints its pictures itself (`horizon.py`) has none. `SHEET=look.png` writes `look-relief.png` too.
 
 `bake.py` takes the pieces (four at once) and writes the sheet; a kit's script says how each is built. Pieces that carry on into each other with no
 joint, and pictures that repeat with no seam: `rounded` (`../ArenaMockup/materials.py`). A wall seen a little from above and drawn pulled up again: `basalt.py`, `slant`.

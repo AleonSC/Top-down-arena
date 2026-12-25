@@ -27,15 +27,16 @@ namespace Arena
             public CathedralTheme()
             {
                 Kit = "Cathedral";
+                EaveLow = LedgeLow; EaveOut = LedgeOut; FootStands = FootOut;
                 Slabs = new[] { "slate0", "slate1", "slate2", "slate3", "slate4", "slate5", "slate6", "slate7", "slate8", "slate9" };
                 Tops = Lids;
-                South = new Color(0.72f, 0.68f, 0.78f);
-                West = new Color(0.64f, 0.60f, 0.70f);
-                East = new Color(0.54f, 0.51f, 0.61f);
-                North = new Color(0.49f, 0.46f, 0.56f);
-                Up = new Color(0.78f, 0.75f, 0.86f);
-                Floor = new Color(0.66f, 0.65f, 0.76f);
-                LampLight = new Color(0.86f, 0.53f, 0.26f);
+                South = new Color(0.61f, 0.58f, 0.67f);
+                West = new Color(0.54f, 0.51f, 0.60f);
+                East = new Color(0.46f, 0.43f, 0.52f);
+                North = new Color(0.41f, 0.39f, 0.48f);
+                Up = new Color(0.70f, 0.67f, 0.78f);
+                Floor = new Color(0.60f, 0.59f, 0.70f);
+                LampLight = new Color(0.93f, 0.57f, 0.28f);
                 LampReach = 190f;
                 LampZ = 50f;
                 Beyond = new Color(0.055f, 0.048f, 0.072f);
