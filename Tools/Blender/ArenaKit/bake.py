@@ -1,5 +1,6 @@
 """Takes the pieces of an arena kit for the game's 3D view (Assets/Scripts/Game/Views/Arena/): each built on its own, seen straight on with its own
-relief, dirt and soft shade, all on one picture. A kit's script (cellblock.py, comb.py, ...) says how each is built and calls kit().
+relief, dirt and soft shade, all on one picture. A kit's script (cellblock.py, comb.py, ...) says how each is built and calls kit(); one that
+paints its pictures itself (horizon.py) gives them with their margin.
 Settings:  ONLY=door0,slab1  just those, nothing written     SHEET=<file.png>  the picture to look at     SPP  samples (48)     JOBS  at once (4)
 File: "KIT1"; the picture's size; a count, each piece: name (a length byte, ASCII), its place in the picture x y w h (shorts, from the top left), its middle
 colour r g b (bytes), its kind (PICTURE; PAINT, the picture is how much of it there is; CUT, cut out: how much is below it, by the height of the
@@ -72,6 +73,8 @@ def bake(name, piece):
         if o.name not in ('Eye', 'Sun'):
             bpy.data.objects.remove(o, do_unlink=True)
     aim = build()
+    if isinstance(aim, np.ndarray):
+        return aim  # (painted, not modelled: horizon.py)
     B.done(name)
     aim()
     r = S.render
