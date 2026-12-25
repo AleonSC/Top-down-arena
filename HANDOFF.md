@@ -318,7 +318,8 @@ The lobby fits about 8 class cards in a row before they get too small.
   settings line, the list's scrollbar): "CEDCHECK ok (n checks)" or each failure and exit 1. Run it after touching the
   editor's canvases or keys (`Tools/Preview/ShotCedCheck.cs`; the stubs' `Event.Use()` marks an event Used, as Unity does).
 - **The 3D view's shaders:** `GPU=1 VIEW=3d Tools/Preview/shot.sh <name> hud [wave secs players]`, then `python3 Tools/Preview/gpu.py <name>`: the frame as the
-  graphics card draws it (the real `View.shader` and `Figures.shader`, on Mesa) against the processor's version, pixels apart, and `out/<name>-gpu.png` / `-cpu.png`; `-bloom.png` is as bright as the game shows it, so judge looks by that one (Docs/ViewGpu.md;
+  graphics card draws it (the real `View.shader` and `Figures.shader`, on Mesa) against the processor's version, pixels apart, and `out/<name>-gpu.png` / `-cpu.png`; `-bloom.png` is as bright as the game shows it, so judge looks by that one (Docs/ViewGpu.md);
+  in a menu mode (`lobby`, `cosmetics`...) the menu's 3D previews instead, with `gpu.py <name> -o` (
   needs `apt-get install glslang-tools spirv-cross libegl1 libgl1-mesa-dri`, `pip install moderngl numpy pillow`). `GPU=2`: models as triangles. A new model: `Tools/Models/check.py` says if it goes around the kit.
 - **The 3D desk:** `Tools/Preview/desk3d.sh <name> [open|hue|load,<s>|eject,<s>]` draws Who's playing?'s real 3D scene: `ShotDesk.cs` has the game
   build and tick it (the stubs keep objects, meshes and materials while `GameObject.Real` is on), `desk3d.js` draws it in Chromium with the
@@ -375,7 +376,8 @@ The lobby fits about 8 class cards in a row before they get too small.
   and the seat's boss DPS per cell, coloured by `METRIC=wins|dps|time` (dps and time against the role's median), plus
   the biggest DPS outliers. `GRIDTEAM=auto` (default) gives every row the same two partners (Soldier Tank / Soldier
   DPS / Elementalist Healer for the other roles); `GRIDTEAM=` fights alone. 330 fights (three bosses, two runs) take ~3 min.
-- **Screenshots without Unity:** `Tools/Preview/shot.sh <name> <mode>` → `Tools/Preview/out/<name>.png`. The arena's
+- **Screenshots without Unity:** `Tools/Preview/shot.sh <name> <mode>` → `Tools/Preview/out/<name>.png`, in the 3D view as
+  the game is by default (`VIEW=top`: Top-down, with the menus' previews flat). The arena's
   triangles are drawn like the GPU (`Tools/Preview/raster.py`: colour blended across each triangle, alpha blending, the
   glow pass adding light, 2x supersampled; about 7 s); `FAST=1` gives the old quick look (each triangle flat in its
   first vertex's colour, no glow), which can't show gradients or glows, so don't judge effects with it. Text is drawn

@@ -65,7 +65,7 @@ namespace Arena
                 {
                     // In the pass, the enemies crowd together between the walls.
                     float fx = d.Id == PathId.NarrowPass ? 0.3f + 0.2f * k : (k + 0.5f) / d.Showcase.Length;
-                    DrawEnemyPreview(d.Showcase[k], new V2(stage.x + stage.width * fx, stage.center.y + (k % 2 == 0 ? -10f : 12f)), 46f, t + k + index, true);
+                    DrawEnemyPreview(d.Showcase[k], new V2(stage.x + stage.width * fx, stage.center.y + (k % 2 == 0 ? -10f : 12f)), PwOn ? 96f : 46f, t + k + index, true);  // (in 3D the whole figure fits the size, not only its body)
                 }
                 if (d.Id == PathId.Fogbound)
                 {

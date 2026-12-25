@@ -43,14 +43,29 @@ static partial class Shot {
     }
     Console.Error.WriteLine("{0}: {1} draws ({2} through the 3D view's shaders, set up {4} times; {5} of posed models{6}), {3} corners in meshes", gpu ? "graphics card" : "CPU", draws, view, corners, sets, posed, other > 0 ? ", " + other + " of models as triangles" : "");
   }
-  static void GpuFrames(string name) {
+  /// GPU=1 in a menu: its previews are asked for as pictures (Views/ThreeD/PreviewPane.cs) instead of drawn into it, before DrawMode; GpuFrames then
+  /// records those, each at its place on the screen.
+  static bool GpuMenu(string mode) {
+    string how = Environment.GetEnvironmentVariable("GPU");
+    if (how != "1" && how != "2" || mode == "hud") return false;
+    Gl.Batched = Resources.Shaders = true;
+    return true;
+  }
+  static void GpuPanes() {
+    var all = (System.Collections.IDictionary)typeof(ArenaApp).GetField("pwPanes", f2).GetValue(app);
+    foreach (var p in all.Values) p.GetType().GetField("Wanted").SetValue(p, true);
+    typeof(ArenaApp).GetMethod("PwDrawPanes", f2).Invoke(app, null);
+    foreach (System.Collections.DictionaryEntry p in all) if ((int)p.Value.GetType().GetField("Bad").GetValue(p.Value) > 0) throw new Exception("the menu preview \"" + p.Key + "\" failed");
+  }
+  static void GpuFrames(string name, bool menu = false) {
     string how = Environment.GetEnvironmentVariable("GPU");
     if (how != "1" && how != "2") return;
     var dw = typeof(ArenaApp).GetMethod("DrawWorld", f2);
     float dt = Time.deltaTime, udt = Time.unscaledDeltaTime; Time.deltaTime = Time.unscaledDeltaTime = 0f;  // (nothing moves between the two)
     bool was = Gl.Batched; Gl.Batched = true; Resources.Shaders = true; ArenaApp.msKeepAll = true; ArenaApp.msFine = Environment.GetEnvironmentVariable("GPUFINE") != "0" && how == "1";  // (the CPU's figures whole too: it leaves out what it thinks is hidden, thin edges as well)
-    Action frame = () => { Gl.Use((Material)typeof(ArenaApp).GetField("glMaterial", f2).GetValue(app)); Gl.Begin(); dw.Invoke(app, null); Gl.End(); };
+    Action frame = menu ? (Action)GpuPanes : () => { Gl.Use((Material)typeof(ArenaApp).GetField("glMaterial", f2).GetValue(app)); Gl.Begin(); dw.Invoke(app, null); Gl.End(); };
     ArenaApp.ViewGpu = true; ArenaApp.ViewPose = how == "1"; ArenaApp.gmPixelLight = Environment.GetEnvironmentVariable("GPULIGHT") == "pixel"; Graphics.Card = (m, from, n, at) => { };
+    if (menu) { for (int i = 0; i < 6; i++) { Time.frameCount++; frame(); } var sw = System.Diagnostics.Stopwatch.StartNew(); for (int i = 0; i < 20; i++) { Time.frameCount++; Time.time += 1f / 60f; frame(); } Console.Error.WriteLine("menu previews: {0:0.0} ms a frame on the processor", sw.Elapsed.TotalMilliseconds / 20); }
     for (int i = 0; i < 8; i++) { Time.time += 1f / 60f; Time.unscaledTime += 1f / 60f; Time.frameCount++; frame(); }  // (some figures are then on it from earlier frames, as in the game)
     if (BossClip(name, frame) || GlitchClip(name, frame)) { }  // BOSSCLIP=... (ShotBossClip.cs), GLITCHCLIP=... (ShotGlitch.cs): a frame after another instead
     else foreach (var gpu in new[] { true, false }) { ArenaApp.ViewGpu = gpu; GpuRecord(name, gpu, frame); }

@@ -7,6 +7,8 @@ view in their folders, `Tools/Views/hooks.sh`, the 3D view's polish, the first r
 figure), and first person's first playability fixes; the Soldier as a full 3D model with its twelve guns (Dec 9, `Models/Soldier3D.cs`,
 the sample for every class and weapon); the Holo player model for every class behind Settings → Gameplay → Holo models, a test (Dec 9, `Models/Holo3D.cs`, picked from the digital mockups in `Tools/Preview/ShotDigitalMock.cs`). Dec 12 audit fixes built (see step 5). Next: enemy and boss models (the owner picked both, from preview sheets), the other classes' models, step 6.
 
+**The 3D view is the default** (the owner, Dec 25), and the menus' previews stand up with it (step 5, "Menu previews"). F8 still goes to Top-down.
+
 How the 3D view is drawn on the graphics card: `Docs/ViewGpu.md`.
 
 The arena's own look for a boss (the Warden's Cellblock, the Hive Queen's Wild comb, the Twin Reapers' Cathedral, the Duelist's Opera stage, Dec 24; the Eclipse's Sun and moon temple, the Colossus's Basalt deep, the Lich's Graveyard, the Singularity's Event horizon, the Storm Herald's Storm coast and the Devourer's Throat, Dec 25): "Arena looks" below. The 3D view's camera turns freely (Dec 24): `CameraRotate.cs`; by the middle button by default (Dec 25, Ping moved to G). **Auto camera** (Dec 25, a setting, off by default): it zooms and frames a boss by itself, `Core/AutoCamera.cs`.
@@ -33,7 +35,7 @@ Views are drawing and input only: Core, the network and snapshots never know whi
 
 ```
 Assets/Scripts/Game/Views/
-  ViewMode.cs          the seam: ViewMode { TopDown, ThreeD, FirstPerson }, the chosen view (PlayerPrefs "view_mode"),
+  ViewMode.cs          the seam: ViewMode { TopDown, ThreeD, FirstPerson }, the chosen view (PlayerPrefs "view_choice"; 3D by default),
                        F8 cycles; RequestView(mode, seconds) for abilities; viewNow this frame; the hooks below
   Projection/          shared by 3D and first person (Pv*): a camera (eye, forward, fov), Px/Vtx collected and drawn far
                        to near, near-plane cut, bodies stood up as cards (PvStand/PvFloor/PvStandShot/...), walls and props
@@ -131,6 +133,13 @@ Assets/Resources/Views/<View>/   any textures/materials a view needs (none yet)
    together washed out about 20% of the picture in a boss fight (bloom 40% of the added light, outlines 16%, shots' floor light 16%); a boss under fire is
    mid hit flash a third of the time, which bloom blew out to white. The 3D view now has its own, lower numbers (`ThreeD/ThreeDLight.cs`, `MsLight` and
    `MsEdgeA` in Sculpt.cs): 3-4% washed out. The previews had no bloom, so looks were judged darker than the game: use `gpu.py`'s `<name>-bloom.png`.
+   **Menu previews (Dec 25)**, with 3D made the default: every live figure in a menu follows the chosen view (`PwOn`), so nothing is drawn flat that a run shows
+   standing. `ThreeD/PreviewPane.cs` gives a preview its own 3D camera (`PwShot`: what it looks at, tilt, zoom) and draws the scene with the arena's own code into a
+   picture on the graphics card (OnPostRender, before the world), which OnGUI lays on the menu (`Pane.shader`); the preview tools have no card and draw it straight
+   into the menu, cut to its box. `ThreeD/PreviewFigures.cs` has the figures: players face you, enemies and minions are measured once and fitted to their box.
+   A lone figure is seen at 66°, the loadout's stage at 54°, Practice at the player's own tilt (its mouse aims through the same camera: `PwToFloor`).
+   Lists' small portraits are drawn again every fourth frame, a boss you haven't met is one picture laid five times in the scope's colours. Still flat: the
+   ability loops under the loadout's stage (schematics) and the Reactive floor design (the 3D floor doesn't move).
 6. **First person as a mechanic**: the owner picks abilities or ults that call `RequestView(FirstPerson, s)`, with a
    short camera swoop in and out.
 

@@ -8,9 +8,8 @@ namespace Arena
     {
         readonly Dictionary<EnemyType, Enemy> previewEnemies = new Dictionary<EnemyType, Enemy>();
 
-        /// One enemy, drawn as in a run and fitted into a box `size` across (call between BeginUiGl and EndUiGl).
-        /// With `facing` it holds that heading (radians) instead of turning over time.
-        void DrawEnemyPreview(EnemyType type, V2 center, float size, float t, bool lively, float? facing = null)
+        /// The enemy of a type the previews draw.
+        Enemy PreviewEnemy(EnemyType type)
         {
             Enemy e;
             if (!previewEnemies.TryGetValue(type, out e))
@@ -19,6 +18,19 @@ namespace Arena
                 e = new Enemy { Id = 900 + (int)type, Type = type, Def = def, Radius = def.Radius, Hp = 1f, MaxHp = 1f };
                 previewEnemies[type] = e;
             }
+            return e;
+        }
+
+        /// One enemy, drawn as in a run and fitted into a box `size` across (call between BeginUiGl and EndUiGl).
+        /// With `facing` it holds that heading (radians) instead of turning over time.
+        void DrawEnemyPreview(EnemyType type, V2 center, float size, float t, bool lively, float? facing = null)
+        {
+            if (PwOn && !pvProject)  // (standing up: Views/ThreeD/PreviewFigures.cs)
+            {
+                PwEnemy(type, center, size, t, lively, facing);
+                return;
+            }
+            var e = PreviewEnemy(type);
             float r = e.Radius;
             float extent = type == EnemyType.Singularity ? r * 1.65f : e.Def.IsBoss ? r + 16f : r + (e.Def.Melee ? 7f : 4f);
             float zoom = Mathf.Min(1.25f, size * 0.5f / extent);
@@ -28,13 +40,7 @@ namespace Arena
             V2 bob = new V2(0f, (lively ? 2.5f : 1f) * Mathf.Sin(t * 2.2f + e.Id));
             if (type == EnemyType.ReaperOfDusk)  // the pair, side by side
             {
-                Enemy b;
-                if (!previewEnemies.TryGetValue(EnemyType.ReaperOfDawn, out b))
-                {
-                    var def = Defs.Get(EnemyType.ReaperOfDawn);
-                    b = new Enemy { Id = 950, Type = EnemyType.ReaperOfDawn, Def = def, Radius = def.Radius, Hp = 1f, MaxHp = 1f };
-                    previewEnemies[EnemyType.ReaperOfDawn] = b;
-                }
+                var b = PreviewEnemy(EnemyType.ReaperOfDawn);
                 zoom *= 0.62f;
                 b.Facing = -e.Facing;
                 UiModelAt(center, zoom);
