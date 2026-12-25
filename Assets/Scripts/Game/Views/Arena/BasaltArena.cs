@@ -95,38 +95,12 @@ namespace Arena
                 return wall < Plain && r.Len > 60f && s1 - s0 > ArHalf - 1f && s0 > 14f && s1 < r.Len - 14f && ArDice(p.x, p.y, 12) < AmberShare * 0.5f;
             }
 
-            /// Does a run end on an outer corner?
-            static bool Corner(ArenaApp a, ArRun r, float end, float into)
-            {
-                Vector3 past = r.At(end - into * 3f, 0f, 3f), under = r.At(end - into * 3f, 0f, -3f);
-                return !a.ArInWall(past.x, past.y) && !a.ArInWall(under.x, under.y);
-            }
-
             static int PostOf(Vector3 corner) => ArDice(corner.x, corner.y, 9) < 0.5f ? 0 : 1;
 
-            /// This face's side of the column on an outer corner (end: where along the run, `into` it which way): half the corner it shares, its front, and back to the wall.
             static void Post(ArenaApp a, ArPiece p, ArRun r, float end, float into)
             {
-                if (!Corner(a, r, end, into))
-                    return;  // (the wall goes on, or another meets it)
-                const float o = PostHalf - PostAt;  // (how far it stands out)
-                string pic = Posts[PostOf(r.At(end, 0f))];
-                for (int i = 0; i < 3; i++)
-                {
-                    float s0 = i == 0 ? 0f : i == 1 ? PostCut - o : 2f * PostAt + o - PostCut, d0 = i == 0 ? 0f : o, s1 = i == 0 ? PostCut - o : i == 1 ? 2f * PostAt + o - PostCut : 2f * PostAt + 2f * o - PostCut, d1 = i == 2 ? 0f : o;
-                    float own = i == 0 ? 0.9f : i == 1 ? 1.08f : 0.72f;
-                    if (into < 0f) { (s0, s1) = (s1, s0); (d0, d1) = (d1, d0); }
-                    float u0 = (s0 + o) / (2f * PostHalf), u1 = (s1 + o) / (2f * PostHalf);
-                    if (into < 0f) { u0 = 1f - u0; u1 = 1f - u1; }
-                    s0 = end + into * s0; s1 = end + into * s1;
-                    for (int j = 0; j < 3; j++)
-                    {
-                        float z0 = j * 24f, z1 = z0 + 24f;
-                        var q = a.ArOf(pic, r.At(s0, z0, d0), r.At(s1, z0, d1), r.At(s1, z1, d1), r.At(s0, z1, d0), new Vector3(r.Out.X, r.Out.Y, 0f), new Color(own, own, own, 1f), u0, z0 / PvWallH, u1, z1 / PvWallH);
-                        q.Side = true;
-                        p.Quads.Add(q);
-                    }
-                }
+                if (Corner(a, r, end, into))
+                    CornerPost(a, p, r, Posts[PostOf(r.At(end, 0f))], end, into, PostAt, PostHalf, PostCut);
             }
 
             /// The magma's light; the columns' tops out over the wall's edge.
