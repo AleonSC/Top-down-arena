@@ -5,6 +5,7 @@ blue rings on the floor, so floors stay dark and dull, with no light in them; li
 from stage import *
 from types import SimpleNamespace
 from chapel import cloth, cut, pane, ringed, timber
+from harbour import ring_of
 from looks import LAMPS, SEAMS, cell, key, lamped, tops
 from reaper_looks import SHORT, black_glass, lit, pads
 from wax import around, blob, moulding, on_face, on_top, soft, string
@@ -19,11 +20,6 @@ ZAG = [(-.2, 2.), (-1.1, -.25), (-.15, -.1), (-.55, -2.2), (1.1, .45), (.1, .3),
 def zag(mat, put, size, h0, h1, u=0., v=0.):
     """The storm's sign, about four times `size` high."""
     cut(mat, put, [(u + x * size, v + y * size) for x, y in ZAG], h0, h1)
-
-
-def ring_of(mat, p, axis, r, fat, n=32, m=10):
-    """A hoop round `axis`."""
-    B.lathe(mat, p, axis, [(r + fat * math.cos(2 * math.pi * k / m), fat * math.sin(2 * math.pi * k / m)) for k in range(m + 1)], n)
 
 
 def winding(mat, p, axis, r, long, turns, fat, n=28):

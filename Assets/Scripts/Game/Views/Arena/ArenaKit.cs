@@ -8,7 +8,8 @@ namespace Arena
     /// which boss has one; the others keep the plain walls. This file: picking the theme, its sheet, and putting its pieces in the frame;
     /// ArenaLay.cs lays walls, tops and floor and lights them; ArenaParts.cs has what the built themes share; CellblockArena.cs is the Warden's
     /// theme, CombArena.cs the Hive Queen's, CathedralArena.cs the Twin Reapers', SunMoonArena.cs the Eclipse's, OperaArena.cs
-    /// the Duelist's, BasaltArena.cs the Colossus's, GraveyardArena.cs the Lich's, HorizonArena.cs the Singularity's.
+    /// the Duelist's, BasaltArena.cs the Colossus's, GraveyardArena.cs the Lich's, HorizonArena.cs the Singularity's, StormCoastArena.cs the Storm Herald's
+    /// (its storm: StormCoastWeather.cs).
     public partial class ArenaApp
     {
         /// A theme: its sheet's pieces by name, what goes where (the rest is its own code: Dress, Crate), and its light.
@@ -52,7 +53,7 @@ namespace Arena
             public virtual void DressCrate(ArenaApp a, ArPiece k, Prop p, float z) { }
         }
 
-        static readonly ArTheme ArCellblock = new CellblockTheme(), ArComb = new CombTheme(), ArCathedral = new CathedralTheme(), ArSunMoon = new SunMoonTheme(), ArOpera = new OperaTheme(), ArBasalt = new BasaltTheme(), ArGraveyard = new GraveyardTheme(), ArHorizon = new HorizonTheme();
+        static readonly ArTheme ArCellblock = new CellblockTheme(), ArComb = new CombTheme(), ArCathedral = new CathedralTheme(), ArSunMoon = new SunMoonTheme(), ArOpera = new OperaTheme(), ArBasalt = new BasaltTheme(), ArGraveyard = new GraveyardTheme(), ArHorizon = new HorizonTheme(), ArStormCoast = new StormCoastTheme();
 
         /// The bosses with an arena of their own (the others: the plain walls, for now).
         static ArTheme ArThemeOf(EnemyType boss)
@@ -69,6 +70,7 @@ namespace Arena
                 case EnemyType.Lich: return ArGraveyard;
                 case EnemyType.Eclipse: return ArSunMoon;
                 case EnemyType.Singularity: return ArHorizon;
+                case EnemyType.StormHerald: return ArStormCoast;
                 default: return null;
             }
         }

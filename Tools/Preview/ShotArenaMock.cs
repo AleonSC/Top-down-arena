@@ -8,6 +8,8 @@ partial class Shot {
     string who = Environment.GetEnvironmentVariable("MOCKFIGHT");
     if (who == null) return;
     ArenaApp.ArByHand = true;  // (the arena rendered in, not a new run's hologram: ArenaCrash.cs)
+    var clock = Environment.GetEnvironmentVariable("MOCKTIME");  // MOCKTIME=<seconds>: how far what moves by itself in his arena is (rain, waves, lightning)
+    if (clock != null) UnityEngine.Time.time = float.Parse(clock, System.Globalization.CultureInfo.InvariantCulture);
     var g = host.Game; g.Enemies.Clear(); g.Bullets.Clear(); g.Zones.Clear(); g.Minions.Clear(); g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); g.Hazards.Clear();
     var spawn = typeof(Game).GetMethod("SpawnEnemyAt", f2);
     var foe = new V2(1000f, 440f);

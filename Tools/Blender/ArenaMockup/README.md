@@ -5,6 +5,7 @@ other bosses, mockup only. **`comb` picked for the Hive Queen and in the game (D
 **`cathedral` picked for the Twin Reapers and in the game (Dec 24)**; `harvest` and `chains`, their other two, are mockup only.
 **`horizon` picked for the Singularity and in the game (Dec 25)**; `moon`, `orrery`, `torn` and `collider`, its other four, are mockup only.
 **`opera` picked for the Duelist and in the game (Dec 24)**; `ballroom` and `maze`, his other two, are mockup only.
+**`stormcoast` picked for the Storm Herald and in the game (Dec 25)**; his other six are mockup only.
 **`graveyard` picked for the Lich and in the game (Dec 25)**; `ossuary` and `library`, his other two, are mockup only.
 **`basalt` picked for the Colossus and in the game (Dec 25)**; `colossus_temple` and `quarry`, its other two, are mockup only.
 **`temple` picked for the Eclipse and in the game (Dec 25)**; `observatory` and `totality`, its other two, are mockup only.
@@ -60,7 +61,7 @@ For the Reapers: west of the middle is Dusk's (rose, a crescent), east of it Daw
 the two alternate instead, panel by panel. No gravestones (the Lich's) and no stars or orbits (the Eclipse's). Floors stay dark and neutral: their
 shots are rose, blue and gold.
 
-For the Storm Herald (waiting for the owner's pick, Dec 25): the first three (`powerhouse`, `shrine`, `struck`) were "not stormy enough", so the next four
+For the Storm Herald (`stormcoast` picked, Dec 25): the first three (`powerhouse`, `shrine`, `struck`) were "not stormy enough", so the next four
 (`stormpalace`, `galleon`, `stormcoast`, `cyclone`) have rain, wind, cloud and lightning in the arena itself (`weather.py`). His strikes are amber and pale blue rings on the floor, so floors stay dark and dull with no light, brass or lightning in them; arcs jump only
 along the rim (between rods on the floor an arc hurts). The rings are drawn too, to check they show (`stage.py`, `strikes`).
 
@@ -101,6 +102,7 @@ dark and cool with none of those on them, and no lamp is green.
 | `reaper_looks.py` | the Twin Reapers' three: the chapel, scythes, chains, thatch |
 | `storm_looks.py` | the Storm Herald's three: coils and gauges, drums and cloud scrolls, lightning's branching figures (`branching`) and fulgurites |
 | `gale_looks.py` | the Storm Herald's next four, weather first: marble and gold, ship's gear, breaking waves, wind-cut stone |
+| `harbour.py` | the storm coast's pieces, for the mockup and the game's kit: wet blocks, weed, piles, lamps, horns, drains, ladders, bollards, quay slabs, lobster pots, the lighthouse, a wave thrown up (`thrown`) |
 | `weather.py` | rain and splashes, blown cloud (`scud`, `band`, `ground_mist`), heaped cloud (`cloud_face`, `puff`, `thunderhead`), lightning (`bolt`, `strike_tops`) and cloth in the wind; what hangs in the air throws no shadow |
 | `chapel.py` | the chapel's stone, stained glass, candles, banners and chests, and the two signs, shared with their kit |
 | `hole_looks.py` | the Singularity's three: portholes, gears and hoops; broken stone, grass and trees; coils and magnets |
@@ -127,5 +129,5 @@ HAZE=.05 BLOOM=.7 $V Tools/Blender/Desk/post.py out.exr out.png
 
 ## Building another one
 
-As `cellblock`, `comb`, `cathedral`, `opera`, `temple`, `basalt`, `graveyard` and `horizon` were: `../ArenaKit/README.md`. Blender only, to be faked or dropped: the floor's mirror, shots lighting the floor, see-through glass over
+As `cellblock`, `comb`, `cathedral`, `opera`, `temple`, `basalt`, `graveyard`, `horizon` and `stormcoast` were: `../ArenaKit/README.md`. Blender only, to be faked or dropped: the floor's mirror, shots lighting the floor, see-through glass over
 glass (`glass` costs the most), bloom, haze.
