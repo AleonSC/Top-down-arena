@@ -58,6 +58,7 @@ namespace Arena
         bool arLaidGpu;
         readonly List<ArPiece> arPieces = new List<ArPiece>();     // walls, tops, lamps
         readonly List<ArPiece> arPaint = new List<ArPiece>();      // on the floor, over the slabs
+        readonly List<ArPiece> arOutside = new List<ArPiece>();    // past the walls, under everything
         readonly List<ArLamp> arLamps = new List<ArLamp>();
         readonly Dictionary<long, ArPiece> arSlabs = new Dictionary<long, ArPiece>();
         readonly Dictionary<int, ArPiece> arCrates = new Dictionary<int, ArPiece>();
@@ -84,7 +85,7 @@ namespace Arena
             ArStaleBoxes(pvBoxes, arBoxes);
             arBoxes.Clear(); arBoxes.AddRange(pvBoxes);
             arFloors.Clear(); arFloors.AddRange(arFloorsNow);
-            arPieces.Clear(); arPaint.Clear(); arLamps.Clear(); arSlabs.Clear(); arCrates.Clear();
+            arPieces.Clear(); arPaint.Clear(); arOutside.Clear(); arLamps.Clear(); arSlabs.Clear(); arCrates.Clear();
             var solids = new List<Solid>(pvBoxes.Count);
             foreach (var r in pvBoxes)
                 solids.Add(new Solid { Pos = new V2((r.X0 + r.X1) * 0.5f, (r.Y0 + r.Y1) * 0.5f), HW = (r.X1 - r.X0) * 0.5f, HH = (r.Y1 - r.Y0) * 0.5f });
@@ -259,7 +260,7 @@ namespace Arena
                 var piece = new ArPiece { Mid = (p + q) * 0.5f + new Vector3(0f, 0f, ArPanel * 0.5f), R = 42f, Out = r.Out, P = new V2(p.x, p.y), Q = new V2(q.x, q.y) };
                 for (int k = 0; k < 3; k++)  // (three high: a lamp's light has somewhere to fall off)
                 {
-                    float z0 = k == 0 ? 0f : k == 1 ? 30f : 54f, z1 = k == 0 ? 30f : k == 1 ? 54f : PvWallH;
+                    float z0 = k == 0 ? 0f : k == 1 ? 30f : 54f, z1 = k == 0 ? 30f : k == 1 ? 54f : arNow.FaceHigh;
                     piece.Quads.Add(ArOf(pic, r.At(s + u, z0), r.At(s + u1, z0), r.At(s + u1, z1), r.At(s + u, z1), face, Color.white, (skip + u) / ArPanel, z0 / PvWallH, (skip + u1) / ArPanel, z1 / PvWallH));
                 }
                 const float dark = 26f;
@@ -380,6 +381,7 @@ namespace Arena
                 // its slice of the top: a strip of the tile, near enough to a wedge
                 var q = ArOf(top, new Vector3(c.X, c.Y, PvWallH), new Vector3(a.X, a.Y, PvWallH), new Vector3(b.X, b.Y, PvWallH), new Vector3(c.X, c.Y, PvWallH), new Vector3(0f, 0f, 1f), Color.white, 0.5f, 0.5f, 0.5f + r * k, 0.5f + wide * r * k);
                 lid.Quads.Add(q);
+                arNow.DressPillar(this, p, lid, c, r, i);
             }
             arPieces.Add(lid);
         }
@@ -631,8 +633,8 @@ namespace Arena
         {
             foreach (var p in arPaint)
             {
-                if (!ArSeen(PvToCam(p.Mid.x, p.Mid.y, 0f), p.R))
-                    continue;
+                if (!ArSeen(PvToCam(p.Mid.x, p.Mid.y, 0f), p.R) || (p.Out.X != 0f || p.Out.Y != 0f) && (pvCam.x - p.Mid.x) * p.Out.X + (pvCam.y - p.Mid.y) * p.Out.Y <= 0f)
+                    continue;  // (or it goes with a wall's face, and that's its back)
                 if (ArFxOn)
                 {
                     var s = ArStageAt(p.Mid.x, p.Mid.y, true);
@@ -646,6 +648,15 @@ namespace Arena
                     ArPut(q);
                 arDim = 1f;
             }
+        }
+
+        /// What's past the walls (TdFloorBeyond, under everything).
+        void ArOutside()
+        {
+            foreach (var p in arOutside)
+                if (ArSeen(PvToCam(p.Mid.x, p.Mid.y, p.Mid.z), p.R))
+                    foreach (var q in p.Quads)
+                        ArPut(q);
         }
 
         /// Paint on the floor: a picture w by h round x, y, `turn` a quarter turn.
@@ -726,7 +737,7 @@ namespace Arena
                     continue;
                 }
                 Vector3 a = PvToCam(q.A.x, q.A.y, q.A.z), b = PvToCam(q.B.x, q.B.y, q.B.z), c = PvToCam(q.C.x, q.C.y, q.C.z), d = PvToCam(q.D.x, q.D.y, q.D.z);
-                if (q.Out.z > 0.5f || !ArBack(a, b, d))
+                if (q.Out.z > 0.5f || p.Top && q.Glow || !ArBack(a, b, d))
                     ArPut(q, a, b, c, d);
             }
         }
@@ -809,6 +820,9 @@ namespace Arena
             }
             PvGroupAt((p.Pos.X - pvCam.x) * pvFwd.x + (p.Pos.Y - pvCam.y) * pvFwd.y);
             ArPutPiece(k);
+            if (k.Wires != null)
+                foreach (var w in k.Wires)
+                    ArPutWire(w, new Vector3(pvRight.x, pvRight.y, 0f));
         }
     }
 }

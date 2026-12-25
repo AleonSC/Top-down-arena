@@ -52,7 +52,7 @@ static partial class Shot {
     Action frame = () => { Gl.Use((Material)typeof(ArenaApp).GetField("glMaterial", f2).GetValue(app)); Gl.Begin(); dw.Invoke(app, null); Gl.End(); };
     ArenaApp.ViewGpu = true; ArenaApp.ViewPose = how == "1"; ArenaApp.gmPixelLight = Environment.GetEnvironmentVariable("GPULIGHT") == "pixel"; Graphics.Card = (m, from, n, at) => { };
     for (int i = 0; i < 8; i++) { Time.time += 1f / 60f; Time.unscaledTime += 1f / 60f; Time.frameCount++; frame(); }  // (some figures are then on it from earlier frames, as in the game)
-    if (GlitchClip(name, frame)) { }  // GLITCHCLIP=... (ShotGlitch.cs): a frame after another instead
+    if (BossClip(name, frame) || GlitchClip(name, frame)) { }  // BOSSCLIP=... (ShotBossClip.cs), GLITCHCLIP=... (ShotGlitch.cs): a frame after another instead
     else foreach (var gpu in new[] { true, false }) { ArenaApp.ViewGpu = gpu; GpuRecord(name, gpu, frame); }
     Gl.Batched = was; Resources.Shaders = false; ArenaApp.msKeepAll = ArenaApp.msFine = false; ArenaApp.ViewGpu = true; ArenaApp.ViewPose = true; ArenaApp.gmPixelLight = false; Time.deltaTime = dt; Time.unscaledDeltaTime = udt;
   }

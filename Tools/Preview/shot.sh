@@ -31,6 +31,7 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # NONSHOOT=1 (the Hook Thrower caught mid-move: aiming, harpoon out, spinning, open after a miss).
 # PORTALS=1 (spawn portals: opening, letting a burst out, a flank behind you with its arrow, closing; SpawnPortalLook.cs; PORTALSURGE=1 in a surge, PORTALSEAL=<0-1> a sealed flash that far through).
 # CULT=1 (the Twin Reapers' cult mid-move: Wisps, Acolyte, Gravedigger, Shade, Bound pairs (tether, revive), Scythe Wraith, Lamplighters, Mourner).
+# BOSSCLIP=<EnemyType>,<turn>,<from s>,<to s> (a live fight from that turn, a .gpu file a frame: bossclip.sh runs it and makes the video; ShotBossClip.cs).
 # HOLDCELL=<s> [HOLDCELLS=2] | HOLDLOCK=1 | HOLDNET=<s> (the Warden's net and Holding Cells, ShotHoldingCell.cs; mode hud, wave 10, 2 players).
 # DEVOURAT=x,y[,deg] (pin the Devourer there facing deg, default 90, and clear shots: its Lamprey body, DevourerBodyLook.cs; with DEVOUR=<health> [DEVOURTURN=<turn>] ZOOM=3 CAMAT=640,345 shot.sh x hud -50 9 1).
 # PENUMBRALOLD=1 (the Eclipse's Penumbral Court built in code instead of the Blender ones, in the 3D view: VIEW=3d).
@@ -107,7 +108,7 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # PROPSHEET=1 (every prop and pickup in front of you; with VIEW=3d ZOOM=3 or FPV=0: their models, Game/Views/Models/PropModels.cs; ShotProps.cs).
 # GPU=1 (with VIEW=3d: also records the frame as it goes to the graphics card, for gpu.py, which draws it with the real shaders; GPU=2 models as triangles, GPULIGHT=pixel, GPUFINE=0; ShotGpu.cs, Docs/ViewGpu.md).
 # MOCKFIGHT=1 (three players against the Warden's faction in the core, standing still: MOCKFIGHT=1 NINJA=0 HUDMODE=2 MAPVIEW=2,2,1 VIEW=3d ZOOM=1.5 CAMAT=800,440
-#   shot.sh x hud 1 1 3; MOCKFIGHT=hive the Hive Queen's faction, =queen herself, =cult the Twin Reapers', =twins the two of them, =court the Duelist's, =duel himself with his decoys, =horde the Lich's, =lich himself, =penumbral the Eclipse's, =eclipse itself, =quarry the Colossus's, =colossus itself (MOCKSTAGE=0-3 its phase, 1 by default), =larder the Devourer's, =devourer itself, =squall the Storm Herald's, =herald himself; CAMROTANG=<deg> turns the camera; ShotArenaMock.cs).
+#   shot.sh x hud 1 1 3; MOCKFIGHT=hive the Hive Queen's faction, =queen herself, =cult the Twin Reapers', =twins the two of them, =court the Duelist's, =duel himself with his decoys, =horde the Lich's, =lich himself, =penumbral the Eclipse's, =eclipse itself, =infall the Singularity's, =hole itself, =quarry the Colossus's, =colossus itself (MOCKSTAGE=0-3 its phase, 1 by default), =larder the Devourer's, =devourer itself, =squall the Storm Herald's, =herald himself; MOCKHEAVY=1 every other crate heavy; CAMROTANG=<deg> turns the camera; ShotArenaMock.cs).
 # VIEW=3d[,<tilt deg>] (the 3D view, Game/Views/ThreeD/: tilt from straight down, 35-70, 50 by default).
 # ARGLITCH=run:5|run:50|start|early|late|crash|load[,<s>] (the Warden's arena slipping between waves, crashing as he dies, rendering in; run and start: the run's own state starts it all; with GPU=1 VIEW=3d
 #   WALLBOSS=Warden MOCKFIGHT=1 as above; GLITCHCLIP=<from>:<to>:<fps> writes x-000.gpu, ... for gpu.py; ShotGlitch.cs).

@@ -3,7 +3,7 @@ using System.Reflection;
 using Arena;
 
 partial class Shot {
-  /// MOCKFIGHT=1: three players against the Warden's faction in the core, standing still (his arena's look: VIEW=3d ZOOM=1.5 CAMAT=800,440). =hive: the Hive Queen's; =queen: herself; =cult: the Twin Reapers'; =twins: the two of them; =court: the Duelist's; =duel: himself with his decoys; =horde: the Lich's; =lich: himself; =penumbral: the Eclipse's; =eclipse: itself; =quarry: the Colossus's; =colossus: itself, in Crumbling (MOCKSTAGE=0-3 another phase); =larder: the Devourer's; =devourer: itself; =squall: the Storm Herald's; =herald: himself.
+  /// MOCKFIGHT=1: three players against the Warden's faction in the core, standing still (his arena's look: VIEW=3d ZOOM=1.5 CAMAT=800,440). =hive: the Hive Queen's; =queen: herself; =cult: the Twin Reapers'; =twins: the two of them; =court: the Duelist's; =duel: himself with his decoys; =horde: the Lich's; =lich: himself; =penumbral: the Eclipse's; =eclipse: itself; =infall: the Singularity's; =hole: itself with its wells; =quarry: the Colossus's; =colossus: itself, in Crumbling (MOCKSTAGE=0-3 another phase); =larder: the Devourer's; =devourer: itself; =squall: the Storm Herald's; =herald: himself.
   static void ArenaMockScene(Player me) {
     string who = Environment.GetEnvironmentVariable("MOCKFIGHT");
     if (who == null) return;
@@ -11,6 +11,10 @@ partial class Shot {
     var g = host.Game; g.Enemies.Clear(); g.Bullets.Clear(); g.Zones.Clear(); g.Minions.Clear(); g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); g.Hazards.Clear();
     var spawn = typeof(Game).GetMethod("SpawnEnemyAt", f2);
     var foe = new V2(1000f, 440f);
+    if (Environment.GetEnvironmentVariable("MOCKHEAVY") != null) {  // every other crate a heavy one
+      var crates = new System.Collections.Generic.List<Prop>(g.Props.Values);
+      for (int i = 0; i < crates.Count; i += 2) if (crates[i].Kind == PropKind.Crate) { g.Props.Remove(crates[i].Id); g.AddProp(PropKind.HeavyCrate, crates[i].Pos).Age = 5f; }
+    }
     int n = 0;
     foreach (var p in g.Players.Values) {
       var at = p == me ? new V2(655f, 505f) : n++ == 0 ? new V2(748f, 432f) : new V2(545f, 440f);
@@ -77,6 +81,15 @@ partial class Shot {
       foreach (var e in g.Enemies.Values) if (e.Type == EnemyType.Pylon) e.Disp = e.Pos = e.Id < e.LinkId ? new V2(1010f, 300f) : new V2(800f, 225f);
       strike(Game.HazardCaller, me.Pos.X, me.Pos.Y, Game.CallerRadius, 0.55f);
       for (int k = 0; k < 3; k++) strike(Game.HazardDownburst, 1000f - 80f - 55f * k, 525f - 8f * k, 30f, 0.75f - 0.2f * k);
+    } else if (who == "hole") {
+      put(EnemyType.Singularity, 985f, 440f);
+      put(EnemyType.GravityWell, 1235f, 535f); put(EnemyType.GravityWell, 800f, 240f);
+      put(EnemyType.Debris, 830f, 350f); put(EnemyType.Debris, 868f, 520f); put(EnemyType.Debris, 1150f, 385f); put(EnemyType.Debris, 800f, 590f); put(EnemyType.VoidAcolyte, 1175f, 470f); put(EnemyType.Orbiter, 1090f, 555f);
+    } else if (who == "infall") {
+      put(EnemyType.Lens, 905f, 432f); put(EnemyType.Collapsar, 1000f, 515f); put(EnemyType.VoidAcolyte, 935f, 345f); put(EnemyType.VoidAcolyte, 1055f, 400f); put(EnemyType.VoidAcolyte, 1110f, 555f);
+      put(EnemyType.Debris, 862f, 545f); put(EnemyType.Debris, 800f, 340f); put(EnemyType.Debris, 700f, 372f); put(EnemyType.Debris, 845f, 300f); put(EnemyType.Debris, 1010f, 335f);
+      put(EnemyType.Orbiter, 1180f, 372f); put(EnemyType.Pulsar, 1140f, 460f); put(EnemyType.Graviton, 1230f, 540f); put(EnemyType.SmallWell, 640f, 405f); put(EnemyType.WhiteDwarf, 800f, 235f);
+      put(EnemyType.Collapsar, 320f, 650f); put(EnemyType.Debris, 420f, 690f);
     } else if (who == "lich") {
       put(EnemyType.Lich, 985f, 425f); put(EnemyType.Phylactery, 1172f, 342f);
       put(EnemyType.Shambler, 838f, 352f); put(EnemyType.Shambler, 880f, 548f); put(EnemyType.Shambler, 1195f, 520f); put(EnemyType.Shambler, 800f, 250f); put(EnemyType.Runner, 700f, 372f);
@@ -128,10 +141,10 @@ partial class Shot {
         g.Bullets[next] = new Bullet { Id = next, Kind = kind, Owner = owner, Pos = from + d * at, Vel = d * (owner > 0 ? 760f : 300f), Radius = r, Dmg = 8f, Life = 1f, Life0 = 1.5f }; next++;
       }
     };
-    bool bees = who == "hive" || who == "queen", cult = who == "cult" || who == "twins" || who == "larder" || who == "devourer" || who == "squall" || who == "herald", court = who == "court" || who == "duel", suns = who == "penumbral" || who == "eclipse", stone = who == "quarry" || who == "colossus", dead = who == "horde" || who == "lich";
-    byte gun = bees || cult || court || suns || stone || dead ? Defs.DpsShot : Defs.FastShot;
-    byte first = dead ? Defs.PierceShot : who == "queen" ? Defs.HoneyShot : bees ? Defs.StingBolt : cult || suns ? Defs.SmallShot : who == "court" ? Defs.ThrownDagger : court ? Defs.PierceShot : who == "quarry" ? Defs.MagmaBolt : stone ? Defs.BigShot : Defs.FastShot;
-    byte second = who == "queen" ? Defs.HoneyShot : who == "devourer" ? Defs.BileShot : bees ? Defs.TracerRound : cult || stone || dead || who == "court" ? Defs.SmallShot : court ? Defs.HollowShot : suns ? Defs.CrescentShot : Defs.FastShot;
+    bool bees = who == "hive" || who == "queen", cult = who == "cult" || who == "twins" || who == "larder" || who == "devourer" || who == "squall" || who == "herald", court = who == "court" || who == "duel", suns = who == "penumbral" || who == "eclipse", stone = who == "quarry" || who == "colossus", dead = who == "horde" || who == "lich", hole = who == "infall" || who == "hole";
+    byte gun = bees || cult || court || suns || stone || dead || hole ? Defs.DpsShot : Defs.FastShot;
+    byte first = dead ? Defs.PierceShot : who == "queen" ? Defs.HoneyShot : bees ? Defs.StingBolt : cult || suns || hole ? Defs.SmallShot : who == "court" ? Defs.ThrownDagger : court ? Defs.PierceShot : who == "quarry" ? Defs.MagmaBolt : stone ? Defs.BigShot : Defs.FastShot;
+    byte second = who == "queen" ? Defs.HoneyShot : who == "devourer" ? Defs.BileShot : who == "hole" ? Defs.BigShot : bees ? Defs.TracerRound : cult || stone || dead || who == "court" ? Defs.SmallShot : court ? Defs.HollowShot : suns ? Defs.CrescentShot : Defs.FastShot;
     volley(gun, me.Id, me.Pos, new V2(985f, 520f), 4f, 5);
     volley(first, 0, new V2(1140f, 460f), new V2(748f, 432f), first == Defs.MagmaBolt ? 8f : first == Defs.BigShot ? 10f : 6f, 3);
     volley(second, 0, new V2(1230f, 540f), me.Pos, 6f, 4);

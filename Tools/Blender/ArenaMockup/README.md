@@ -3,10 +3,12 @@
 Status: **`cellblock` picked for the Warden and in the game (Dec 24)**, built as a kit laid by rule (`../ArenaKit/`); the other three are ideas for the
 other bosses, mockup only. **`comb` picked for the Hive Queen and in the game (Dec 24)**, the same way; `apiary` and `royal`, her other two, are mockup only.
 **`cathedral` picked for the Twin Reapers and in the game (Dec 24)**; `harvest` and `chains`, their other two, are mockup only.
+**`horizon` picked for the Singularity and in the game (Dec 25)**; `moon`, `orrery`, `torn` and `collider`, its other four, are mockup only.
 **`opera` picked for the Duelist and in the game (Dec 24)**; `ballroom` and `maze`, his other two, are mockup only.
-**`graveyard` picked for the Lich (Dec 25)**, not in the game yet; `ossuary` and `library`, his other two, are mockup only.
+**`graveyard` picked for the Lich and in the game (Dec 25)**; `ossuary` and `library`, his other two, are mockup only.
+**`basalt` picked for the Colossus and in the game (Dec 25)**; `colossus_temple` and `quarry`, its other two, are mockup only.
 **`temple` picked for the Eclipse and in the game (Dec 25)**; `observatory` and `totality`, its other two, are mockup only.
-**Waiting for the owner's pick (Dec 25): the Colossus's `colossus_temple`, `quarry` and `basalt`; the Devourer's
+**Waiting for the owner's pick (Dec 25): the Devourer's
 `throat`, `coldroom` and `warren`.** The 3D view (F8) as
 modelled walls, floor, crates and light instead of flat boxes. Map, sizes, camera, figures and shots are the game's own, exported from a running fight, so sight lines and
 cover are today's.
@@ -33,6 +35,11 @@ cover are today's.
 | `galleon` | Storm Herald, a flying ship in a gale: planked hull, swinging lanterns, portholes, torn canvas, coiled rope and anchors, pennants, masts, wet deck boards, lashed cargo |
 | `stormcoast` | Storm Herald, a harbour the sea is breaking over: waves thrown over the rim, water running off the tops, drains pouring, weed, fender piles, foghorns, lobster pots, a lighthouse |
 | `cyclone` | Storm Herald, the eye of the storm: stone the wind has cut in layers, his wind sign lit in it, blocks held off the floor, and the storm's inner wall turning over the arena's edge |
+| `orrery` | Singularity, the observatory whose great orrery caught it: violet enamel bound in brass, portholes onto deep space, clockwork, dials, panels ripped open, gears down the wall tops, broken hoops of its cage along the rim, a brass dial in the floor, instrument cases |
+| `torn` | Singularity, the world it pulls apart: layered rock bursting open with light, turf and roots over it, the grass, bent trees and splinters all leaning to the middle, sods lifting off, cracked basalt, blocks held by a band of force |
+| `collider` | Singularity, the machine that made it: a violet beam running round every wall through copper coils, magnets seen end on, pale casings, copper bars down the tops, a grid in the floor that bends into the middle, capacitors |
+| `horizon` | Singularity, inside the hole: walls as black as its shadow, each edged in bent light that sinks down its face, stars and thin cloud under a dark glass floor, rings where space bends round the middle, black blocks with star trails turning in their tops, its disc burning all round outside |
+| `moon` | Singularity, a piece of a moon it has broken, adrift: grey rock and pale dust in hard sunlight, craters, a few splits with violet light in them, crags along the rim, a lander's cargo in gold foil, black sky |
 | `ossuary` | Lich, walls of his dead: stacked bones and rows of skulls, some with his fire in their eyes, shrines, the shrouded on shelves, a backbone with its ribs up along the rim, bone boxes, worn flagstones with his seal |
 | `graveyard` | Lich, a graveyard by moonlight: rough mossy stone, ivy, headstones against the walls, tombs lit from inside, lanterns, railings and dead trees along the rim, chest tombs, old paving with grass in its joints |
 | `library` | Lich, the books he outlived death with: black oak shelves, scrolls in lattices, his book open in curtained alcoves, ladders, candles of his fire, a balustrade with skulls on it, crate-sized grimoires, parquet with his seal |
@@ -57,6 +64,10 @@ For the Storm Herald (waiting for the owner's pick, Dec 25): the first three (`p
 (`stormpalace`, `galleon`, `stormcoast`, `cyclone`) have rain, wind, cloud and lightning in the arena itself (`weather.py`). His strikes are amber and pale blue rings on the floor, so floors stay dark and dull with no light, brass or lightning in them; arcs jump only
 along the rim (between rods on the floor an arc hurts). The rings are drawn too, to check they show (`stage.py`, `strikes`).
 
+For the Singularity: its shots are pink, violet and yellow and its wells are small black holes, so floors stay dark and nothing on one looks like a well;
+a black hole is only ever seen through a porthole. The first three were too busy (assumed; the owner only said no): the second round keeps the floors and wall tops
+plain, so the boss is the brightest and most detailed thing there. No sun or moon (the Eclipse's), and nothing round and lit on a wall top (its disc's orbs).
+
 For the Lich: green is only ever light (his soul fire), because his zombies are green and were lost on green walls. Kept off the floors: graves, hands and
 bones (his attacks come out of them), anything green (a Spitter's acid) or red (his shots). No soul jars on a wall (a Phylactery is one).
 
@@ -80,7 +91,7 @@ dark and cool with none of those on them, and no lamp is green.
 | File | What's in it |
 |---|---|
 | `scene.py` | builds the preview tool in a patched copy of the source and writes one frame down: walls, props, turrets, shots, camera, whole figures |
-| `MockDump.cs.txt` | what it adds to that copy: the writer (the fight, three players against the Warden's faction, is the preview tool's own: `MOCKFIGHT=1`, `Tools/Preview/ShotArenaMock.cs`; `=hive` the Hive Queen's faction, `=queen` herself with her eggs and drones, `=cult` the Twin Reapers' faction, `=twins` the two of them, `=horde` the Lich's faction, `=lich` himself with a Phylactery, `=penumbral` the Eclipse's faction, `=eclipse` itself, `=court` the Duelist's faction, `=duel` himself with his decoys, `=quarry` the Colossus's crew, `=colossus` itself with its Rubble (`MOCKSTAGE=0-3` another phase), `=larder` the Devourer's faction, `=devourer` itself with its morsels, `=squall` the Storm Herald's faction, `=herald` himself, calling strikes) |
+| `MockDump.cs.txt` | what it adds to that copy: the writer (the fight, three players against the Warden's faction, is the preview tool's own: `MOCKFIGHT=1`, `Tools/Preview/ShotArenaMock.cs`; `=hive` the Hive Queen's faction, `=queen` herself with her eggs and drones, `=cult` the Twin Reapers' faction, `=twins` the two of them, `=horde` the Lich's faction, `=lich` himself with a Phylactery, `=penumbral` the Eclipse's faction, `=eclipse` itself, `=court` the Duelist's faction, `=duel` himself with his decoys, `=quarry` the Colossus's crew, `=colossus` itself with its Rubble (`MOCKSTAGE=0-3` another phase), `=infall` the Singularity's faction, `=hole` itself with two of its wells, `=larder` the Devourer's faction, `=devourer` itself with its morsels, `=squall` the Storm Herald's faction, `=herald` himself, calling strikes) |
 | `solids.py` | wall outlines from the game's boxes, places along a wall face, bevelled solids |
 | `materials.py` | paint, concrete, stencils, wood and lettering, shared with the game's kit (`../ArenaKit/`) |
 | `stage.py` | what the looks share: figures, shots, strike rings, lights, camera, the deck outside |
@@ -92,11 +103,15 @@ dark and cool with none of those on them, and no lamp is green.
 | `gale_looks.py` | the Storm Herald's next four, weather first: marble and gold, ship's gear, breaking waves, wind-cut stone |
 | `weather.py` | rain and splashes, blown cloud (`scud`, `band`, `ground_mist`), heaped cloud (`cloud_face`, `puff`, `thunderhead`), lightning (`bolt`, `strike_tops`) and cloth in the wind; what hangs in the air throws no shadow |
 | `chapel.py` | the chapel's stone, stained glass, candles, banners and chests, and the two signs, shared with their kit |
+| `hole_looks.py` | the Singularity's three: portholes, gears and hoops; broken stone, grass and trees; coils and magnets |
+| `void_looks.py` | the Singularity's second two: walls and floors as one mesh with the light and colour painted on its corners; broken rock, craters, the sky |
 | `lich_looks.py` | the Lich's three |
 | `bones.py` | the skulls, long bones, vertebrae, shrouded dead and soul fire they're made of, sculpted once and stood as copies, and mossy stone |
+| `churchyard.py` | the graveyard's pieces, for the mockup and the game's kit: rough courses, piers, tombs, headstones, ivy, lanterns, railings, dead trees, paving, chest tombs |
 | `duelist_looks.py` | the Duelist's three: masks, rapiers, velvet, hedges and roses |
 | `theatre.py` | the Court's masks, velvet, boxes, footlights, stage boards, the fly floor's gear and trunks, shared with his kit |
-| `colossus_looks.py` | the Colossus's three: fitted stone, its carved face and signs, the quarry's gear, basalt columns, magma and crystals |
+| `colossus_looks.py` | the Colossus's three: fitted stone, its carved face and signs, the quarry's gear |
+| `columns.py` | the basalt columns, magma and amber crystals, shared with its kit |
 | `eclipse_looks.py` | the Eclipse's three: how far the moon stands from the sun (`off`), orreries and star charts, the temple's two halves (`bands`), broken rock and craters |
 | `temple.py` | the sun and moon (`crescent_sun`, `moon`), the temple's stone, mouldings, writing, wings, fire, obelisks and sundials, shared with its kit |
 | `devourer_looks.py` | the Devourer's three: faces of wall modelled by a function (`relief`), teeth, carcasses, bored rock |
@@ -106,11 +121,11 @@ dark and cool with none of those on them, and no lamp is green.
 V=Tools/Blender/.venv/bin/python; A=Tools/Blender/ArenaMockup      # made by Tools/Blender/build.sh; also: $V -m pip install pillow OpenEXR scikit-image scipy
 export MOCKFIGHT=1 NINJA=0 HUDMODE=2 MAPVIEW=2,2,1
 ZOOM=1.5 CAMAT=800,440 $V $A/scene.py <work> play; ZOOM=1 $V $A/scene.py <work> wide     # PICTURE=1: the game's own picture instead
-LOOK=steel SHOT=play W=960 SPP=12 $V $A/arena.py <work> out.exr            # 15-20 s; the Hive Queen's: MOCKFIGHT=hive WALLBOSS=HiveQueen above, the Reapers' cult and ReaperOfDusk, the Duelist's court and Duelist, the Lich's horde and Lich (60-75 s), the Eclipse's penumbral and Eclipse, the Colossus's quarry and Colossus, the Devourer's larder and Devourer, the Storm Herald's squall and StormHerald
+LOOK=steel SHOT=play W=960 SPP=12 $V $A/arena.py <work> out.exr            # 15-20 s; the Hive Queen's: MOCKFIGHT=hive WALLBOSS=HiveQueen above, the Reapers' cult and ReaperOfDusk, the Duelist's court and Duelist, the Lich's horde and Lich (60-75 s), the Eclipse's penumbral and Eclipse, the Colossus's quarry and Colossus, the Devourer's larder and Devourer, the Singularity's infall and Singularity, the Storm Herald's squall and StormHerald
 HAZE=.05 BLOOM=.7 $V Tools/Blender/Desk/post.py out.exr out.png
 ```
 
 ## Building another one
 
-As `cellblock`, `comb`, `cathedral`, `opera` and `temple` were: `../ArenaKit/README.md`. Blender only, to be faked or dropped: the floor's mirror, shots lighting the floor, see-through glass over
+As `cellblock`, `comb`, `cathedral`, `opera`, `temple`, `basalt`, `graveyard` and `horizon` were: `../ArenaKit/README.md`. Blender only, to be faked or dropped: the floor's mirror, shots lighting the floor, see-through glass over
 glass (`glass` costs the most), bloom, haze.

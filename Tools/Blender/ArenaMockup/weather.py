@@ -105,8 +105,8 @@ def rain(n=2600, hue=(.70, .82, 1.), much=.34, slant=.55, long=(24, 60), wide=.6
 
 def splashes(n=2200, hue=(.74, .85, 1.), much=.5, floor_z=.3, top_z=72.6, seed=2, size=1.):
     """Where drops land: three drops of spray thrown up, on the floor and the wall tops."""
-    near = SHOT == 'close'  # (finer there, or they read as tufts of grass)
-    rng, m, size = np.random.default_rng(seed), film('Splash', hue, .9, much * (.7 if near else 1.)), size * (.42 if near else 1.)
+    near = SHOT == 'close'  # (small, or they read as tufts of grass)
+    rng, m, size = np.random.default_rng(seed), film('Splash', hue, .9, much * .7), size * (.42 if near else .6)
     for i in range(int(n * MANY)):
         x, y = rng.uniform(max(-100, X0), min(1700, X1)), rng.uniform(max(-10, Y0), min(910, Y1))
         p, k = at(x, y, top_z if solid(x, y) else floor_z), rng.uniform(.6, 1.25) * size
