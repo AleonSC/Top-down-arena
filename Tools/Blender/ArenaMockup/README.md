@@ -2,7 +2,8 @@
 
 Status: **`cellblock` picked for the Warden and in the game (Dec 24)**, built as a kit laid by rule (`../ArenaKit/`); the other three are ideas for the
 other bosses, mockup only. **`comb` picked for the Hive Queen and in the game (Dec 24)**, the same way; `apiary` and `royal`, her other two, are mockup only.
-**`cathedral` picked for the Twin Reapers and in the game (Dec 24)**; `harvest` and `chains`, their other two, are mockup only. The 3D view (F8) as
+**`cathedral` picked for the Twin Reapers and in the game (Dec 24)**; `harvest` and `chains`, their other two, are mockup only.
+**`ballroom`, `opera` and `maze` mocked up for the Duelist (Dec 24)**, waiting for the owner's pick. The 3D view (F8) as
 modelled walls, floor, crates and light instead of flat boxes. Map, sizes, camera, figures and shots are the game's own, exported from a running fight, so sight lines and
 cover are today's.
 
@@ -17,6 +18,9 @@ cover are today's.
 | `royal` | Hive Queen, her hall: black lacquer in a gold honeycomb, amber panes, gilt bees, honey in glass pipes, stingers along the rim, aubergine marble |
 | `cathedral` | Twin Reapers, their chapel at twilight: dressed stone, stained-glass lancets lit from behind, niches of candles, banners, iron cresting, slate ledgers with a brass moon and sun in the middle, reliquary chests |
 | `harvest` | Twin Reapers, the barn they reap from: old boards on fieldstone, thatch, crossed scythes, wheat in sheaves and wreaths and along the rim, rose and blue lanterns, hay bales, furrowed earth |
+| `ballroom` | Duelist, the masked ball: midnight silk and gilt panelling, mirrors, the Court's masks in oval frames, looped velvet, candle sconces, a crimson runner along the tops, a balustrade round the rim, parquet with the fencing masters' circle in brass, cushioned chests |
+| `opera` | Duelist, the stage he fights on: velvet in deep folds over brass footlights, gilt columns, boxes where two masks watch from the dark, the laughing and weeping masks, a fly floor of boards, ropes and sandbags along the tops, stage boards with traps under one follow spot, costume trunks |
+| `maze` | Duelist, the palace garden by night: clipped hedges, roses and trellises, masked marble busts, iron lanterns, balls and cones round the rim, flagstones and a round of setts, the orangery's white tubs |
 | `chains` | Twin Reapers, black glass bound in iron and chain, cracked where a soul pushes at it, their tether wound down the wall tops, crystals in cages, hooked blades along the rim, strongboxes, cut slate |
 
 For the bees: their shots are yellow, amber and lime (drawn in the game's own colours), so the floors stay dark or cool; no honey on a floor (a
@@ -26,13 +30,16 @@ For the Reapers: west of the middle is Dusk's (rose, a crescent), east of it Daw
 the two alternate instead, panel by panel. No gravestones (the Lich's) and no stars or orbits (the Eclipse's). Floors stay dark and neutral: their
 shots are rose, blue and gold.
 
+For the Duelist: his shots are red, steel, gold and white, so floors stay dark and plain, and nothing round and glowing hangs anywhere (strings of paper
+lanterns and coloured stage lamps were tried: from above they read as shots). No loose masks on the crates or the floor (they read as the Court).
+
 `SHOT`: `play` (the game's camera, zoom 1.5), `wide` (zoom 1), `close` (a low angle the game never shows). `W` width, `SPP` samples,
 `BLEND=<file>` saves the scene to open in Blender (4-8 MB), `ONLYBUILD=1` skips the render, `BORDER=x0,x1,y0,y1` renders a part.
 
 | File | What's in it |
 |---|---|
 | `scene.py` | builds the preview tool in a patched copy of the source and writes one frame down: walls, props, turrets, shots, camera, whole figures |
-| `MockDump.cs.txt` | what it adds to that copy: the writer (the fight, three players against the Warden's faction, is the preview tool's own: `MOCKFIGHT=1`, `Tools/Preview/ShotArenaMock.cs`; `=hive` the Hive Queen's faction, `=queen` herself with her eggs and drones, `=cult` the Twin Reapers' faction, `=twins` the two of them) |
+| `MockDump.cs.txt` | what it adds to that copy: the writer (the fight, three players against the Warden's faction, is the preview tool's own: `MOCKFIGHT=1`, `Tools/Preview/ShotArenaMock.cs`; `=hive` the Hive Queen's faction, `=queen` herself with her eggs and drones, `=cult` the Twin Reapers' faction, `=twins` the two of them, `=court` the Duelist's faction, `=duel` himself with his decoys) |
 | `solids.py` | wall outlines from the game's boxes, places along a wall face, bevelled solids |
 | `materials.py` | paint, concrete, stencils, wood and lettering, shared with the game's kit (`../ArenaKit/`) |
 | `stage.py` | what the looks share: figures, shots, lights, camera, the deck outside |
@@ -41,13 +48,14 @@ shots are rose, blue and gold.
 | `wax.py` | the hexagons, honey and wax they're made of, shared with her kit |
 | `reaper_looks.py` | the Twin Reapers' three: the chapel, scythes, chains, thatch |
 | `chapel.py` | the chapel's stone, stained glass, candles, banners and chests, and the two signs, shared with their kit |
+| `duelist_looks.py` | the Duelist's three: masks, rapiers, velvet, hedges and roses |
 | `arena.py` | builds one look and renders it; `../Desk/post.py` finishes it |
 
 ```bash
 V=Tools/Blender/.venv/bin/python; A=Tools/Blender/ArenaMockup      # made by Tools/Blender/build.sh; also: $V -m pip install pillow OpenEXR
 export MOCKFIGHT=1 NINJA=0 HUDMODE=2 MAPVIEW=2,2,1
 ZOOM=1.5 CAMAT=800,440 $V $A/scene.py <work> play; ZOOM=1 $V $A/scene.py <work> wide     # PICTURE=1: the game's own picture instead
-LOOK=steel SHOT=play W=960 SPP=12 $V $A/arena.py <work> out.exr            # 15-20 s; the Hive Queen's: MOCKFIGHT=hive WALLBOSS=HiveQueen above, the Reapers' cult and ReaperOfDusk
+LOOK=steel SHOT=play W=960 SPP=12 $V $A/arena.py <work> out.exr            # 15-20 s; the Hive Queen's: MOCKFIGHT=hive WALLBOSS=HiveQueen above, the Reapers' cult and ReaperOfDusk, the Duelist's court and Duelist
 HAZE=.05 BLOOM=.7 $V Tools/Blender/Desk/post.py out.exr out.png
 ```
 
