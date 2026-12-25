@@ -11,7 +11,7 @@ namespace Arena
         // Host only, but for a boss whose moves are animated (SyncBeat).
         public int Step = -1;        // the turn's place in its stage's list (-1: the phase hasn't started)
         public float TurnLen;        // how long the turn lasts
-        public float ShotIn, ShotEvery;  // seconds to its next volley, and between one and the next (0: this turn hasn't any), whatever its fire rate: what its animated moves are timed by (WardenBeat, QueenBeat, SingBeat, ColBeat, DuelBeat, LichBeat, HeraldBeat, DevourBeat; BossMoves.cs; the Twin Reapers have one each: ReaperBeat)
+        public float ShotIn, ShotEvery;  // seconds to its next volley, and between one and the next (0: this turn hasn't any), whatever its fire rate: what its animated moves are timed by (WardenBeat, QueenBeat, SingBeat, ColBeat, DuelBeat, LichBeat, HeraldBeat, DevourBeat, EclipseBeat; BossMoves.cs; the Twin Reapers have one each: ReaperBeat)
 
         // Host only.
         public int Fired;            // the turn's attacks done so far

@@ -9,6 +9,7 @@
 #        Tools/Blender/build.sh lichmoves                  (the Lich's animations, his robe's, mantle's and the Wraith's shroud's cloth: LichMoves.bytes, 1 minute)
 #        Tools/Blender/build.sh heraldmoves                (the Storm Herald's animations, his robe's and cape's cloth in the wind: HeraldMoves.bytes, 1 minute)
 #        Tools/Blender/build.sh devourermoves              (the Devourer's animations, its flesh as a soft body, the floor it breaks: DevourerMoves.bytes, 1 minute)
+#        Tools/Blender/build.sh eclipsemoves               (the Eclipse's animations, its flames' cloth: EclipseMoves.bytes, 1 minute)
 #        Tools/Blender/build.sh hive [Worker Soldier ...]   (the Hive faction and the Queen's HiveDrone, HiveDroneGold, HiveBomber, HiveEgg: those, or all twelve)
 #        Tools/Blender/build.sh cult [Wisp Acolyte ...]     (the Twin Reapers' cult: those, or all eight)
 #        Tools/Blender/build.sh penumbral [Ember Nova ...] (the Eclipse's faction, the Penumbral Court: those, or all eight)
@@ -67,5 +68,6 @@ case "$1" in
   lichmoves) "$V/bin/python" lich_moves.py "$out/LichMoves.bytes" ;;
   heraldmoves) "$V/bin/python" herald_moves.py "$out/HeraldMoves.bytes" ;;
   devourermoves) "$V/bin/python" devourer_moves.py "$out/DevourerMoves.bytes" ;;
+  eclipsemoves) "$V/bin/python" eclipse_moves.py "$out/EclipseMoves.bytes" ;;
   *) "$V/bin/python" "$1.py" "$out/${1^}.bytes" ;;
 esac

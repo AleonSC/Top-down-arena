@@ -165,11 +165,16 @@ namespace Arena
         }
 
         /// The golden sun: its face speaks for each turn, its crown of blades and fire turns and lashes, and the dead moon comes a step
-        /// further over it each phase, until at Totality only its burning eyes show through.
+        /// further over it each phase, until at Totality only its burning eyes show through. Its moves are animated (EclipseMoves.cs); posed here when their file is missing.
         bool BmEclipse(Enemy e, float t)
         {
             if (BmBoss("Eclipse") == null)
                 return false;
+            if (EcMoves)
+            {
+                EcFigure(e, t);
+                return true;
+            }
             var s = e.Eclipse;
             int stage = EclipseStageOf(e);
             bool shift = s != null && s.TransT > 0f;
