@@ -21,7 +21,7 @@
 #        Tools/Blender/build.sh basalt                     (the Colossus's: Basalt.bytes, 3 minutes)
 #        Tools/Blender/build.sh horizon                    (the Singularity's: Horizon.bytes, 20 seconds)
 #        Tools/Blender/build.sh graveyard                  (the Lich's: Graveyard.bytes, 3 minutes)
-#        Tools/Blender/build.sh throat                     (the Devourer's: Throat.bytes, 6 minutes)
+#        Tools/Blender/build.sh throat                     (the Devourer's: Throat.bytes, 11 minutes)
 # QUICK=1: the finest level only, to look at a model while you work on it.
 # Runs Tools/Blender/<model>.py in Blender (the bpy package, no window) and writes Assets/Resources/Models/<Model>.bytes: about 10 s (the
 # reapers' three figures: 40 s).

@@ -96,10 +96,13 @@ namespace Arena
                 return a.ArInWall(past.x, past.y) ? -1f : a.ArInWall(under.x, under.y) ? 0f : 1f;
             }
 
-            /// A moulding along s0..s1, from `d0` off the wall at z0 to `d1` off it at z1: v0..v1 of its picture. Its ends turn by e0 and e1 (Turns).
-            protected static void Mould(ArenaApp a, ArPiece p, ArRun r, string pic, float s0, float s1, float e0, float e1, float d0, float z0, float d1, float z1, float v0, float v1)
+            /// A moulding along s0..s1, from `d0` off the wall at z0 to `d1` off it at z1: v0..v1 of its picture. Its ends turn by e0 and e1 (Turns); where the
+            /// wall goes on it reaches `lap` over the next length of it.
+            protected static void Mould(ArenaApp a, ArPiece p, ArRun r, string pic, float s0, float s1, float e0, float e1, float d0, float z0, float d1, float z1, float v0, float v1, float lap = 0f)
             {
                 float u = ArPart(s0 - r.First, s1 - s0, ArPanel, out float u1);
+                s0 -= e0 == 0f ? lap : 0f;
+                s1 += e1 == 0f ? lap : 0f;
                 p.Quads.Add(a.ArOf(pic, r.At(s0 - e0 * d0, z0, d0), r.At(s1 + e1 * d0, z0, d0), r.At(s1 + e1 * d1, z1, d1), r.At(s0 - e0 * d1, z1, d1), new Vector3(r.Out.X, r.Out.Y, 0f), Color.white, u, v0, u1, v1));
             }
 

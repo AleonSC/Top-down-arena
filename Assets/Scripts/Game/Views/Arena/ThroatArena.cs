@@ -25,7 +25,7 @@ namespace Arena
             static readonly string[] Molars = { "molartop0", "molartop1" }, MolarSides = { "molarside0", "molarside1" };
             static readonly float[] FangHigh = { 24f, 27f, 42f };                          // (throat.py, TALL)
             static readonly Color Shine = new Color(0.62f, 0.62f, 0.62f, 1f);              // (lit by itself; a half is as it was made)
-            static readonly Color Bile = new Color(0.40f, 0.21f, 0.06f), Belly = new Color(0.46f, 0.18f, 0.06f), Enamel = new Color(1.32f, 1.62f, 1.56f), Bone = new Color(1.30f, 1.56f, 1.36f), Spit = new Color(1.1f, 1.1f, 1.1f, 0.6f), Bevel = new Color(1.42f, 1.72f, 1.66f);
+            static readonly Color Bile = new Color(0.40f, 0.21f, 0.06f), Belly = new Color(0.46f, 0.18f, 0.06f), Enamel = new Color(1.32f, 1.56f, 1.54f), Bone = new Color(1.30f, 1.56f, 1.36f), Spit = new Color(1.1f, 1.1f, 1.1f, 0.6f), Bevel = new Color(1.32f, 1.60f, 1.56f), Chewed = new Color(1.44f, 1.78f, 1.62f);
 
             enum Dress { None, Raw, Blisters, Gills, Mouth }
 
@@ -89,9 +89,7 @@ namespace Arena
                 // the lip
                 Turns(a, r, s0, s1, out float e0, out float e1);
                 var place = r.At(mid, 0f);
-                e0 = Mathf.Min(e0, 0.3f); e1 = Mathf.Min(e1, 0.3f);  // (blunt: the corner's own flesh is there)
-                Mould(a, p, r, ArOneOf(Feet, place.x, place.y, 31), s0, s1, e0, e1, FootOut, 0f, 0.4f, FootHigh, 0.01f, 1f);
-                Mould(a, p, r, ArOneOf(Lips, place.x, place.y, 32), s0, s1, e0, e1, 0.8f, LipLow, LipOut, LipHigh, 0f, LipMid);
+                Mould(a, p, r, ArOneOf(Lips, place.x, place.y, 32), s0, s1, Mathf.Min(e0, 0.3f), Mathf.Min(e1, 0.3f), 0.8f, LipLow, LipOut, LipHigh, 0f, LipMid, 0.8f);  // (blunt: the corner's own flesh is there)
                 var here = r.At((s0 + s1) * 0.5f, 0f);
                 if (s1 - s0 > 30f && ArDice(here.x, here.y, 12) < DroolShare)
                 {
@@ -104,6 +102,7 @@ namespace Arena
                     CornerPost(a, p, r, Posts[PostOf(r.At(0f, 0f))], 0f, 1f, PostAt, PostHalf, PostCut, 0.3f);
                 if (s1 > r.Len - 0.5f && Corner(a, r, r.Len, -1f))
                     CornerPost(a, p, r, Posts[PostOf(r.At(r.Len, 0f))], r.Len, -1f, PostAt, PostHalf, PostCut, 0.3f);
+                Mould(a, p, r, ArOneOf(Feet, place.x, place.y, 31), s0, s1, e0, e1, FootOut, 0f, 0.4f, FootHigh, 0.01f, 1f, 0.8f);
             }
 
             /// Which rib lies over a joint: the same for the panels on both sides of it.
@@ -219,7 +218,7 @@ namespace Arena
             {
                 float hw = Game.HalfW(p), hh = Game.HalfH(p), low = z - 31f;
                 bool crown = p.Kind == PropKind.HeavyCrate;
-                float worn = crown ? 1.8f : 5f, down = crown ? 1.4f : 4.4f, foot = crown ? 1f : 3f, uw = worn / hw * 0.5f, vw = worn / hh * 0.5f;
+                float worn = crown ? 1.8f : 5f, down = crown ? 1.4f : 4.4f, foot = crown ? 1f : 0.6f, edge = crown ? 0f : 0.075f, uw = edge + (0.5f - edge) * worn / hw, vw = edge + (0.5f - edge) * worn / hh;
                 Crate(p, out string top, out string sides, out _);
                 k.Quads.Clear();
                 for (int i = 0; i < 4; i++)
@@ -229,14 +228,14 @@ namespace Arena
                     System.Func<float, float, float, Vector3> at = (t, d, up) => new Vector3(p.Pos.X + tx * t + ox * (off + d), p.Pos.Y + ty * t + oy * (off + d), low + up);
                     var face = new Vector3(ox, oy, 0f);
                     k.Quads.Add(a.ArOf(sides, at(-w + foot, -foot, 0f), at(w - foot, -foot, 0f), at(w, 0f, 31f - down), at(-w, 0f, 31f - down), face, Enamel, 0f, 0f, 1f, 1f - down / 31f));
-                    k.Quads.Add(a.ArOf(top, at(-w, 0f, 31f - down), at(w, 0f, 31f - down), at(w - worn, -worn, 31f), at(-w + worn, -worn, 31f), new Vector3(ox * 0.87f, oy * 0.87f, 0.49f), Bevel, 0f, 0f, 1f, vw));
+                    k.Quads.Add(a.ArOf(top, at(-w, 0f, 31f - down), at(w, 0f, 31f - down), at(w - worn, -worn, 31f), at(-w + worn, -worn, 31f), new Vector3(ox * 0.87f, oy * 0.87f, 0.49f), crown ? Enamel : Bevel, edge, edge, 1f - edge, vw));
                     k.Quads.Add(a.ArOf("cuff", at(-w - 4.4f, 4.4f, 0f), at(w + 4.4f, 4.4f, 0f), at(w, 0f, 15f), at(-w, 0f, 15f), face, Color.white, 0.12f, 0.03f, 0.88f, 0.98f));
                 }
                 const int n = 4;  // (its top: a point in the middle of each quarter, a groove between them)
-                System.Func<int, int, Vector3> up2 = (i, j) => new Vector3(p.Pos.X + (hw - worn) * (i / 2f - 1f), p.Pos.Y + (hh - worn) * (j / 2f - 1f), z + (crown ? 0f : i % 4 == 0 || j % 4 == 0 ? 0f : i == 2 || j == 2 ? -1.4f : 2.8f));
+                System.Func<int, int, Vector3> up2 = (i, j) => new Vector3(p.Pos.X + (hw - worn) * (i / 2f - 1f), p.Pos.Y + (hh - worn) * (j / 2f - 1f), z + (crown ? 0f : i % 4 == 0 || j % 4 == 0 ? 0f : i == 2 || j == 2 ? -0.8f : 1.6f));
                 for (int j = 0; j < n; j++)
                     for (int i = 0; i < n; i++)
-                        k.Quads.Add(a.ArOf(top, up2(i, j + 1), up2(i + 1, j + 1), up2(i + 1, j), up2(i, j), Sky, Enamel, Mathf.Lerp(uw, 1f - uw, i / 4f), Mathf.Lerp(1f - vw, vw, (j + 1) / 4f), Mathf.Lerp(uw, 1f - uw, (i + 1) / 4f), Mathf.Lerp(1f - vw, vw, j / 4f)));
+                        k.Quads.Add(a.ArOf(top, up2(i, j + 1), up2(i + 1, j + 1), up2(i + 1, j), up2(i, j), Sky, crown ? Enamel : Chewed, Mathf.Lerp(uw, 1f - uw, i / 4f), Mathf.Lerp(1f - vw, vw, (j + 1) / 4f), Mathf.Lerp(uw, 1f - uw, (i + 1) / 4f), Mathf.Lerp(1f - vw, vw, j / 4f)));
             }
         }
     }
