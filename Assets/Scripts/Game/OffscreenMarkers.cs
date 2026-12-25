@@ -11,7 +11,7 @@ namespace Arena
     ///   enemies    a small red arrow each (elites orange, a little bigger); bosses a big crimson arrow with a ring.
     ///              The nearest MarkEnemyCap show; the farther one is, the smaller and fainter its arrow.
     ///   area       arrows sit inside the view, below the boss bars and clear of the bottom console (MarkArea); they fade in with the zoom, so
-    ///              there are none at 1x.
+    ///              there are none at 1x. In a Holding Cell or a pocket arena: only what's in there with you.
     /// Local drawing only; no setting of its own (it follows Settings → Gameplay → Scroll-wheel zoom).
     public partial class ArenaApp
     {
@@ -38,7 +38,7 @@ namespace Arena
         {
             if (!CamZoomed || !game.Running)
                 return;
-            float fade = camFollow ? 1f : Mathf.Clamp01((camZoom - 1f) / 0.12f);  // (the rooms' camera hides things at any zoom: Rooms.cs)
+            float fade = camFollow && !camCell ? 1f : Mathf.Clamp01((camZoom - 1f) / 0.12f);  // (the rooms' camera hides things at any zoom: Rooms.cs)
             if (fade <= 0.01f)
                 return;
             V2 mid = new V2(MarkArea.center.x, MarkArea.center.y);
@@ -48,7 +48,7 @@ namespace Arena
             markDist.Clear();
             foreach (var e in game.Enemies.Values)
             {
-                if (e.Hp <= 0f || Game.IsHidden(e))
+                if (e.Hp <= 0f || Game.IsHidden(e) || !MarkHere(e.Disp))
                     continue;
                 float d = OffBy(ToUi(e.Disp), e.Radius * UiWorldScale);
                 if (d <= 0f)
@@ -117,7 +117,7 @@ namespace Arena
                 }
                 foreach (var c in game.Props.Values)  // unopened treasure chests: an arrow with a ring in the chest kind's ink (ChestLooks.cs)
                 {
-                    if (c.Kind != PropKind.Chest || c.Open || c.Hp <= 0f || OffBy(ToUi(c.Pos), Game.ChestW * 0.5f * UiWorldScale) <= 0f)
+                    if (c.Kind != PropKind.Chest || c.Open || c.Hp <= 0f || !MarkHere(c.Pos) || OffBy(ToUi(c.Pos), Game.ChestW * 0.5f * UiWorldScale) <= 0f)
                         continue;
                     V2 at = ToUi(c.Pos), dir = (at - mid).Normalized(), tip = EdgePoint(mid, at);
                     float pulse = 0.75f + 0.25f * Mathf.Sin(Time.unscaledTime * 5f);
@@ -127,7 +127,7 @@ namespace Arena
                 }
                 foreach (var fx in game.Effects)  // a squad forming up out of view (FxKind.SquadWarn): a double orange arrow, its ring filling with the spawn-in
                 {
-                    if (fx.Kind != FxKind.SquadWarn || fx.Dur <= 0f || fx.T >= fx.Dur || OffBy(ToUi(fx.Pos), fx.Radius * UiWorldScale) <= 0f)
+                    if (fx.Kind != FxKind.SquadWarn || fx.Dur <= 0f || fx.T >= fx.Dur || !MarkHere(fx.Pos) || OffBy(ToUi(fx.Pos), fx.Radius * UiWorldScale) <= 0f)
                         continue;
                     V2 at = ToUi(fx.Pos), dir = (at - mid).Normalized(), tip = EdgePoint(mid, at);
                     float f = Mathf.Clamp01(fx.T / fx.Dur), pulse = 0.7f + 0.3f * Mathf.Sin(Time.unscaledTime * 10f);
@@ -138,11 +138,12 @@ namespace Arena
                     Arc(c, 11f, 1.5f, fx.Color.WithAlpha(fade * 0.3f), 24);
                     Arc(c, 11f, 3f, fx.Color.Mix(Rgba.White, 0.4f).WithAlpha(fade * 0.9f), 24, -MarkTau / 4f, MarkTau * f);
                 }
-                DrawGateMarker(mid, fade);  // the boss gate (BossGateLook.cs)
+                if (!camCell)
+                    DrawGateMarker(mid, fade);  // the boss gate (BossGateLook.cs)
                 byte stashKind = (byte)(1 + (int)SurpriseShape.Stash);
                 foreach (var r in game.Expanded)  // an unclaimed Stash cache: a teal arrow with a ring
                 {
-                    if (r.Surprise != stashKind || r.Claimed)
+                    if (r.Surprise != stashKind || r.Claimed || camCell)
                         continue;
                     V2 at = ToUi(new V2((r.X + r.X1) / 2f, (r.Y + r.Y1) / 2f));
                     if (OffBy(at, 30f * UiWorldScale) <= 0f)
@@ -154,7 +155,7 @@ namespace Arena
                 }
                 foreach (var p in game.Players.Values)
                 {
-                    if (p.Id == game.MyId || OffBy(ToUi(p.Disp), p.Def.BodyR * UiWorldScale) <= 0f)
+                    if (p.Id == game.MyId || !MarkHere(p.Disp) || OffBy(ToUi(p.Disp), p.Def.BodyR * UiWorldScale) <= 0f)
                         continue;
                     V2 at = ToUi(p.Disp);
                     var col = p.Downed ? new Rgba(1f, 0.3f, 0.3f) : p.Def.Color;
@@ -174,7 +175,7 @@ namespace Arena
             // Their names, just inside each teammate's arrow.
             foreach (var p in game.Players.Values)
             {
-                if (p.Id == game.MyId || OffBy(ToUi(p.Disp), p.Def.BodyR * UiWorldScale) <= 0f)
+                if (p.Id == game.MyId || !MarkHere(p.Disp) || OffBy(ToUi(p.Disp), p.Def.BodyR * UiWorldScale) <= 0f)
                     continue;
                 V2 at = ToUi(p.Disp);
                 V2 dir = (at - mid).Normalized();
@@ -192,6 +193,9 @@ namespace Arena
                     Ui.Label(new Rect(e.X - 90f, dir.Y < 0f ? e.Y + 26f : e.Y - 44f, 180f, 18f), name, 11, col, TextAnchor.MiddleCenter, true);
             }
         }
+
+        /// Worth an arrow from where you are: while the view is on a place apart from the arena (camCell), only what's in there too.
+        bool MarkHere(V2 at) => !camCell || (apartCell ? Game.CellSlotAt(at, Game.CellZone) >= 0 && Game.CellSlotAt(at, Game.CellZone) == Game.CellSlotAt(game.Me.Pos, Game.CellZone) : Game.InPocket(at));
 
         /// How far a HUD-canvas point (with radius r) lies outside the view, in canvas units (0 or less: on screen).
         static float OffBy(V2 at, float r)

@@ -8,7 +8,9 @@ using Arena;
 //                  so the fight is paused. HOLDCELL=0.2: the fade in.
 //   HOLDLOCK=1     you still fighting, your friend locked up: their padlock out in the arena, a shot on its way,
 //                  the strip naming them at the top.
-//   HOLDNET=<s>    the Warden's net that far after the throw (0.25: flying, 0.8: wrapped round you, 1.3: the fade).
+//                  HOLDZOOM=<z>: that close (otherwise the view's own: CellZoom, HoldingCellLook.cs), HOLDAT=<x>,<y> where you stand in it.
+//   HOLDNET=<s>    the Warden's net that far after the throw (0.4: flying, 0.9: about to land, 1.3: round you, 1.8: the fade);
+//                  HOLDNET=<s>,miss: you got out of its shadow. HOLDZOOM=<z>: that close, HOLDAT=<x>,<y>: where it lands.
 // e.g. HOLDCELL=6 HOLDCELLS=2 Tools/Preview/shot.sh cell hud 10 1 2
 static partial class Shot {
   static void HoldingCellScene() {
@@ -42,7 +44,8 @@ static partial class Shot {
       var cell = gm.CellOf(me);
       cell.Age = age; cell.Left = Math.Max(1f, Game.CellTime - age - 3f); cell.Skills = 3; cell.LockHits = 2;
       V2 c = Game.CellCentre(cell.Slot);
-      me.Pos = me.Disp = c + new V2(30f, 60f); me.Aim = -0.6f; me.WarpT = 0f;
+      string stand = Environment.GetEnvironmentVariable("HOLDAT");
+      me.Pos = me.Disp = c + (stand == null ? new V2(30f, 60f) : new V2(F(stand.Split(',')[0]), F(stand.Split(',')[1]))); me.Aim = -0.6f; me.WarpT = 0f;
       if (age >= Game.CellFadeIn) {
         V2[] spots = { c + new V2(-150f, -40f), c + new V2(140f, -110f), c + new V2(-60f, 170f), c + new V2(190f, 120f), c + new V2(0f, -Game.CellHalf + 26f) };
         for (int k = 0; k < spots.Length; k++) {
@@ -62,7 +65,8 @@ static partial class Shot {
         friend.Pos = friend.Disp = new V2(1150f, 640f);
       }
       typeof(ArenaApp).GetField("camCell", f2).SetValue(app, true);
-      typeof(ArenaApp).GetField("camZoom", f2).SetValue(app, 1f);
+      typeof(ArenaApp).GetField("apartCell", f2).SetValue(app, true);
+      typeof(ArenaApp).GetField("camZoom", f2).SetValue(app, HoldZoom((float)typeof(ArenaApp).GetProperty("CellZoom", f2).GetValue(app)));
       typeof(ArenaApp).GetField("camFocus", f2).SetValue(app, typeof(ArenaApp).GetMethod("CellViewFocus", f2).Invoke(app, new object[] { me }));
     }
     if (ls != null && friend != null) {
@@ -76,11 +80,20 @@ static partial class Shot {
       for (int k = 0; k < 3; k++) sb.Invoke(gm, new object[] { Defs.TankShot, me.Pos + dir * (40f + 80f * k), dir * 600f, 0f, 1f, 10f, me.Id, false, 0f });
     }
     if (ns != null && ws != null) {
-      float t = float.Parse(ns, System.Globalization.CultureInfo.InvariantCulture);
-      me.Pos = me.Disp = new V2(620f, 640f); me.Aim = -0.4f;
-      ws.LightMode = WardenLight.Net; ws.NetId = me.Id; ws.NetT = t; ws.NetFrom = w.Pos;
+      float t = F(ns.Split(',')[0]);
+      string spot = Environment.GetEnvironmentVariable("HOLDAT");
+      V2 at = spot == null ? new V2(620f, 640f) : new V2(F(spot.Split(',')[0]), F(spot.Split(',')[1]));
+      bool miss = ns.EndsWith(",miss");
+      me.Pos = me.Disp = at + (miss ? new V2(-150f, 40f) : t < Game.NetFlight ? new V2(-60f, 14f) : new V2(18f, -8f)); me.Aim = miss || t < Game.NetFlight ? 2.9f : -0.4f;
+      ws.LightMode = WardenLight.Net; ws.LightT = t; ws.Net = new WardenNet { From = w.Pos, At = at, T = t };
+      if (t >= Game.NetFlight && !miss) ws.Net.Caught.Add(me.Id);
       ws.Light = ws.LightDisp = me.Pos;
       if (friend != null) friend.Pos = friend.Disp = new V2(1150f, 640f);
+      float z = HoldZoom((float)typeof(ArenaApp).GetProperty("ViewZoom", f2).GetValue(app));
+      typeof(ArenaApp).GetField("camZoom", f2).SetValue(app, z);
+      typeof(ArenaApp).GetField("camFocus", f2).SetValue(app, z > 1f ? me.Disp + new V2(60f, -40f) : new V2(800f, 450f));
     }
   }
+
+  static float HoldZoom(float own) { var z = Environment.GetEnvironmentVariable("HOLDZOOM"); return z == null ? own : F(z); }
 }
