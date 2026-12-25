@@ -118,6 +118,9 @@ namespace Arena
 
             public Vector3 this[int i] => new Vector3(V[i], V[i + 1], V[i + 2]);
 
+            /// How far the clip it's in has come in over the pose before it (0 to 1).
+            public float Settled => Mathf.Clamp01(fade / fadeLen);
+
             /// Whether this frame's pose is still to be made.
             public bool Tick(float t)
             {
@@ -221,6 +224,62 @@ namespace Arena
                 at = MathX.Fmod(at, Clips[clip].Len);
                 return clip;
             }
+        }
+
+        // --- Its cloth, hung on its chest (a Reaper's robe and cape, the Lich's robe, mantle and shroud) ---
+
+        BossMotion bcOf;  // whose it is: how its clip has the cloth, its chest, its side, how it trails
+        BmBone bcOn;
+        int bcSide, bcRow;
+        float[] bcAt;
+        float bcGap, bcTrails;
+        Vector3 bcTrail;
+        System.Func<Vector3, float, Vector3> bcCloth;
+        System.Func<Vector3, Vector3> bcWay;
+
+        /// A cloth group of the figure's as the clip has it: its place on `on`, moved as far as Blender's cloth has gone from there. Its rows in the file start at `row`, each
+        /// `at` that much of its way down (the first where it's fastened); its columns run round it from `gap` off straight ahead to `gap` short of it again. `side`: 1, or -1
+        /// for a mirrored figure. `trail`: how far its hem streams besides, by `trails`.
+        void BmHungCloth(string group, BossMotion s, BmBone on, int side, int row, float[] at, float gap, Vector3 trail, float trails, float bias)
+        {
+            bcOf = s; bcOn = on; bcSide = side; bcRow = row; bcAt = at; bcGap = gap; bcTrail = trail; bcTrails = trails;
+            if (bcCloth == null)
+            {
+                bcCloth = BmHungAt; bcWay = d => bcOn.Way(d);
+            }
+            BmPlace(Vector3.zero, Vector3.right, Vector3.forward);
+            bmWarp = bcCloth; bmWarpWay = bcWay;
+            BmDraw(bmM.Part(group, bmLv), 1f, bias);
+            bmWarp = null; bmWarpWay = null;
+        }
+
+        /// Where a corner of it is, between the nearest columns and rows.
+        Vector3 BmHungAt(Vector3 p, float w)
+        {
+            if (w <= 0f)
+                return bcOn.At(p);
+            float a = Mathf.Atan2(p.y * bcSide, p.x);
+            if (a < 0f)
+                a += MathX.Tau;
+            int cols = bcOf.Clips.Columns, r = 0;
+            float u = Mathf.Clamp01((a - bcGap) / (MathX.Tau - 2f * bcGap)) * (cols - 1);
+            int c = Mathf.Min((int)u, cols - 2);
+            while (r < bcAt.Length - 2 && w > bcAt[r + 1])
+                r++;
+            Vector3 off = Vector3.LerpUnclamped(BmHungBy(r - 1, c, u - c), BmHungBy(r, c, u - c), (w - bcAt[r]) / (bcAt[r + 1] - bcAt[r]));
+            off.y *= bcSide;
+            Vector3 v = bcOn.At(p + off) + bcTrail * Mathf.Pow(w, 1.5f) * bcTrails;
+            v.z = Mathf.Max(0.5f, v.z);
+            return v;
+        }
+
+        Vector3 BmHungBy(int row, int col, float k)
+        {
+            if (row < 0)
+                return Vector3.zero;  // (where it's fastened)
+            var d = bcOf.Loose;
+            int i = ((bcRow + row) * bcOf.Clips.Columns + col) * 3;
+            return new Vector3(d[i] + (d[i + 3] - d[i]) * k, d[i + 1] + (d[i + 4] - d[i + 1]) * k, d[i + 2] + (d[i + 5] - d[i + 2]) * k);
         }
 
         readonly Dictionary<int, BossMotion> bossMotions = new Dictionary<int, BossMotion>();

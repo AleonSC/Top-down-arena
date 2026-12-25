@@ -139,6 +139,8 @@ namespace Arena
             float half = len * 0.5f, stretch = Mathf.Max(1f, (to - from).magnitude / (len * 0.998f));
             Vector3 joint = BmKnee(from, to, half * stretch, half * stretch, bend), up = (joint - from).normalized;
             end = (to - joint).normalized;
+            if (Vector3.Dot(bend - up * Vector3.Dot(bend, up), end) > 0.01f)  // (folded so far that `bend` is on the forearm's side of the upper arm: it would bend the wrong way)
+                bend = -bend;
             BmPlace(from, up, bend);
             bmBend = Mathf.Acos(Mathf.Clamp(Vector3.Dot(up, end), -1f, 1f));
             bmBendX = half; bmBendZ = 0f;

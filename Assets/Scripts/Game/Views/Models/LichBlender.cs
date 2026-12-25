@@ -4,7 +4,7 @@ namespace Arena
 {
     /// The Lich made in Blender (Docs/BlenderModels.md; Tools/Blender/lich.py) in the 3D view, in place of the figure built in code (MsLich,
     /// SculptedOmens.cs): the dead king in his cloak, a gesture for each turn of his fight, then the Wraith he sheds it for. His lights take
-    /// the phase's colour.
+    /// the phase's colour. He plays the moves animated in Blender (LichMoves.cs); without their file he's posed in code here.
     public partial class ArenaApp
     {
         bool BmLich(Enemy e, int stage, float shed, Rgba glow, float t)
@@ -12,13 +12,18 @@ namespace Arena
             if (BmBoss("Lich") == null)
                 return false;
             bmHot = stage == 0 ? default(Rgba) : glow.WithAlpha(0.9f);
-            if (stage != (int)LichStage.LastStand)
-                BmSorcerer(e, stage, glow, 0f, t);
-            else if (shed >= 0f && shed < LichSplit)
-                BmSorcerer(e, 3, glow, shed / LichSplit, t);
+            bool cloaked = stage != (int)LichStage.LastStand || shed >= 0f && shed < LichSplit;
+            float strain = stage != (int)LichStage.LastStand ? 0f : shed / LichSplit;
+            if (cloaked && LiMoves)
+                LiSorcerer(e, stage, glow, strain, t);
+            else if (cloaked)
+                BmSorcerer(e, stage, glow, strain, t);
             else
             {
-                BmWraith(e, stage, glow, t);
+                if (LiMoves)
+                    LiWraith(e, stage, glow, t);
+                else
+                    BmWraith(e, stage, glow, t);
                 if (shed >= 0f && shed < 1f)
                     BmLichBurst((shed - LichSplit) / (1f - LichSplit), t);
             }
@@ -121,13 +126,19 @@ namespace Arena
             bmHot = hot;
 
             BmSouls(3 + stage, open ? 34f : 30f, open ? 0.8f : 1.6f, t);
-            if (strain > 0f)  // rose light splitting the cloak open
-                for (int i = 0; i < 9; i++)
-                {
-                    float a = MathX.Tau * i / 9f + 0.4f;
-                    MsVein(MsRound(a, 10f, 31f) + shake, MsRound(a + 0.2f, 14f, 18f) + shake, 0.4f + 1.4f * strain, Rgba.White.Mix(glow, 0.3f));
-                    MsVein(MsRound(a + 0.2f, 14f, 18f) + shake, MsRound(a, 17.5f, 5f) + shake, 0.4f + 1.2f * strain, Rgba.White.Mix(glow, 0.3f));
-                }
+            if (strain > 0f)
+                BmLichSplits(strain, glow, shake);
+        }
+
+        /// Rose light splitting his cloak open.
+        void BmLichSplits(float strain, Rgba glow, Vector3 shake)
+        {
+            for (int i = 0; i < 9; i++)
+            {
+                float a = MathX.Tau * i / 9f + 0.4f;
+                MsVein(MsRound(a, 10f, 31f) + shake, MsRound(a + 0.2f, 14f, 18f) + shake, 0.4f + 1.4f * strain, Rgba.White.Mix(glow, 0.3f));
+                MsVein(MsRound(a + 0.2f, 14f, 18f) + shake, MsRound(a, 17.5f, 5f) + shake, 0.4f + 1.2f * strain, Rgba.White.Mix(glow, 0.3f));
+            }
         }
 
         /// The souls circling him, a fineness down: `n` of them, `r` out.
