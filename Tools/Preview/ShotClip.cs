@@ -20,6 +20,7 @@ static partial class Shot {
       if (movesOf != null && (reaperMoves || Array.IndexOf(new[] { "warden", "queen", "sing", "col", "duel", "lich", "herald", "devourer", "eclipse" }, Environment.GetEnvironmentVariable("CAMAT")) >= 0)) {  // (WARDENMOVE, QUEENMOVE, REAPERMOVE, SINGMOVE, COLMOVE, DUELMOVE, LICHMOVE, HERALDMOVE, DEVOURMOVE, ECLIPSEMOVE: the camera goes with the boss, not leaning toward the pointer)
         typeof(ArenaApp).GetField("camFocus", f2).SetValue(app, reaperMoves ? ReaperCam() : movesOf.Disp); typeof(ArenaApp).GetField("tdLean", f2).SetValue(app, V2.Zero);
       }
+      AutoCamStep(step / 60f);  // AUTOCAM (ShotAutoCam.cs)
       draw.Invoke(app, null);
       DrawMode();
       Event.current.type = EventType.Repaint; edges.Invoke(app, null);

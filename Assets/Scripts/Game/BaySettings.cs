@@ -356,9 +356,12 @@ namespace Arena
             bool lean = SetToggle(ref y, w, "Camera lean", "The view eases toward where you aim and move", camLean, live, calm);
             if (lean != camLean)
                 SetCamLean(lean);
-            bool zoom = SetToggle(ref y, w, "Scroll-wheel zoom", "Scroll up to zoom in on yourself (up to 2x)", scrollZoom, live, calm);
+            bool zoom = SetToggle(ref y, w, "Scroll-wheel zoom", "Scroll up to zoom in on yourself (up to 2.5x)", scrollZoom, live, calm);
             if (zoom != scrollZoom)
                 SetCamZoom(zoom);
+            bool auto = SetToggle(ref y, w, "Auto camera", "Zooms in when it's calm, out in a fight, and keeps a boss in view", CamAutoOn, live, calm);
+            if (auto != CamAutoOn)
+                SetCamAuto(auto);  // (AutoCameraView.cs)
             bool hover = SetToggle(ref y, w, "Enemy names on hover", "Point at an enemy for its name and job", hoverNames, live, calm);
             if (hover != hoverNames)
                 SetHoverNames(hover);

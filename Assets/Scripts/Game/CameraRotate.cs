@@ -4,8 +4,8 @@ namespace Arena
 {
     /// Camera rotation: the Rotate camera left / right keys ([ and ] by default, Keybinds) turn the view anticlockwise / clockwise,
     /// so you can look at what sits above or below you. In the 3D view the view turns for as long as a key is held and stays at any
-    /// angle; Top-down turns a quarter at a time. Settings > Gameplay > Middle click to rotate: in the 3D view, hold the middle button
-    /// and drag. Purely local drawing like the zoom: ZoomPoint/UnzoomPoint (CameraZoom.cs) turn the screen about its centre, so Px,
+    /// angle; Top-down turns a quarter at a time. In the 3D view, holding the middle button and dragging turns it too (Settings >
+    /// Gameplay > Middle click to rotate, on by default). Purely local drawing like the zoom: ZoomPoint/UnzoomPoint (CameraZoom.cs) turn the screen about its centre, so Px,
     /// ToUi and MouseArena (aiming) follow it.
     ///   camAng   the drawn angle in radians clockwise
     ///   3D       held keys bring camSpin (radians a second) up to CamTurnRate and back to rest (CamTurnEase), a drag turns it straight
@@ -26,7 +26,7 @@ namespace Arena
         int camRot;       // wanted quarter turns clockwise
         float camAng;     // drawn angle, radians clockwise
         float camSpin;    // 3D: how fast the keys turn it now, radians a second
-        bool camDragOn, camDragLoaded;  // the setting (PlayerPrefs "cam_drag", off by default)
+        bool camDragOn, camDragLoaded;  // the setting (PlayerPrefs "cam_drag_on", on by default; its old name, "cam_drag", was off by default)
         bool camDragHeld, camDragging;  // the middle button went down in the fight; it has moved since: turning
         float camDragX, camDragFrom;    // the pointer's x last frame and where the button went down
 
@@ -38,7 +38,7 @@ namespace Arena
                 if (!camDragLoaded)
                 {
                     camDragLoaded = true;
-                    camDragOn = PlayerPrefs.GetInt("cam_drag", 0) == 1;
+                    camDragOn = PlayerPrefs.GetInt("cam_drag_on", 1) == 1;
                 }
                 return camDragOn;
             }
@@ -48,11 +48,11 @@ namespace Arena
         {
             camDragLoaded = true;
             camDragOn = on;
-            PlayerPrefs.SetInt("cam_drag", on ? 1 : 0);
+            PlayerPrefs.SetInt("cam_drag_on", on ? 1 : 0);
             PlayerPrefs.Save();
         }
 
-        /// The middle button is the camera's now: a Ping on it is a tap only (its wheel opens on a hold), and none once you drag (PingLooks.cs).
+        /// The middle button is the camera's now: a Ping bound to it is a tap only (its wheel opens on a hold), and none once you drag (PingLooks.cs).
         bool CamDragTakes => CamDragOn && viewNow == ViewMode.ThreeD && Input.GetKey(KeyCode.Mouse2);
 
         /// Once a frame (UpdateCameraZoom): the keys and the drag turn the view; leaving the run resets it.
@@ -179,16 +179,7 @@ namespace Arena
             return new V2((c * AW + s * AH) / (2f * camZoom), (s * AW + c * AH) / (2f * camZoom));
         }
 
-        /// The focus nearest `want` that keeps the turned screen in the box lo..hi, held along the screen's own axes: at a quarter turn no
-        /// further than the box's edges, in between no further than its corners, so whatever stands in the box can be on the screen.
-        /// Along an axis the screen covers whole, the box is centred.
-        V2 HoldInView(V2 want, V2 lo, V2 hi)
-        {
-            V2 mid = (lo + hi) * 0.5f, size = hi - lo;
-            float c = Mathf.Abs(Mathf.Cos(camAng)), s = Mathf.Abs(Mathf.Sin(camAng));
-            float across = Mathf.Max(0f, (c * size.X + s * size.Y - AW / camZoom) * 0.5f), down = Mathf.Max(0f, (s * size.X + c * size.Y - AH / camZoom) * 0.5f);
-            V2 d = RotateView(want - mid);
-            return mid + UnrotateView(new V2(Mathf.Clamp(d.X, -across, across), Mathf.Clamp(d.Y, -down, down)));
-        }
+        /// The focus nearest `want` that keeps the turned screen in the box lo..hi (AutoCamera.Hold).
+        V2 HoldInView(V2 want, V2 lo, V2 hi) => AutoCamera.Hold(want, lo, hi, camAng, camZoom);
     }
 }
