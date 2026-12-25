@@ -110,6 +110,8 @@ namespace Arena
                         }
                     return WdPose.Gun;  // the slow aimed bursts through the gas
                 }
+                case WardenTurn.Cage:
+                    return tt < 1.2f ? WdPose.Radio : WdPose.Gun;  // calls the cages down, then the same slow bursts
                 case WardenTurn.Rioters:
                     return Game.WardenShieldCrack(w) >= 4 ? WdPose.Walk : WdPose.Shield;
                 case WardenTurn.Charge:

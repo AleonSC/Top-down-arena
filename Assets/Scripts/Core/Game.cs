@@ -1245,6 +1245,8 @@ namespace Arena
             if (Bot && HoldingCells.Count > 0)
                 CellBot(me, ref move, ref aimAt, ref firing, held);  // in a Holding Cell, or a teammate in one (HoldingCell.cs)
             if (Bot)
+                CageBot(me, ref move, ref aimAt, ref firing, held);  // the Warden's cage, the same (WardenCage.cs)
+            if (Bot)
             {
                 // Both bots: level-up picks (reroll once per pick while rerolls last, then take the best-scored card: BotPicks.cs) and the Bazaar.
                 if (me.Offer != null && MathX.Fmod(botT, 0.5f) < dt)
@@ -1385,6 +1387,7 @@ namespace Arena
                 DashT = 0f;
             }
             WardenGatePush(me, before);  // the Warden's gates shove you back (Warden.cs)
+            WardenCageHold(me);          // locked in his cage (WardenCage.cs)
             ColossusPush(me, before);    // the Colossus's stomp rings, plates and pillars (Colossus.cs)
             StomperPush(me);             // a Stomper's small rings (QuarryFaction.cs)
             if (IsHost && Props.Count > 0 && !me.Downed)
@@ -2000,6 +2003,7 @@ namespace Arena
                 TickFlow(p, dt);  // Flow.cs
                 p.BarrierT = Math.Max(0f, p.BarrierT - dt);
                 p.InvulnT = Math.Max(0f, p.InvulnT - dt);
+                p.HitGraceT = Math.Max(0f, p.HitGraceT - dt);
                 p.PhaseShiftT = Math.Max(0f, p.PhaseShiftT - dt);  // Phase Shift (MoveSwaps.cs)
                 TickRiot(p, dt);
                 p.OverdriveT = Math.Max(0f, p.OverdriveT - dt);

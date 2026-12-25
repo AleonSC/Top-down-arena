@@ -504,7 +504,7 @@ static partial class Program
 
         // Each gate has a gold lock: six of your shots break it, opening a third door in the middle.
         {
-            Run(s, dt, 12f, () => w.Warden.Turn == WardenTurn.Cross && w.Warden.Gates.Any(gt => gt.Warn <= 0f), () => { Clear(); me.Pos = new V2(60f, 60f); });
+            Run(s, dt, 26f, () => w.Warden.Turn == WardenTurn.Cross && w.Warden.Gates.Any(gt => gt.Warn <= 0f), () => { Clear(); me.Pos = new V2(60f, 60f); });  // (the cage drop comes between: wardencage)
             var gate = w.Warden.Gates.First(gt => gt.Warn <= 0f);
             var spawnShot = typeof(Game).GetMethod("SpawnBullet", flags);
             bool blockedBefore = !Game.InGateGap(gate, gate.LockX);

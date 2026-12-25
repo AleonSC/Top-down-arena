@@ -20,9 +20,9 @@ static partial class Program
         foreach (float rate in new[] { 1f, 1.6f })
         {
             g.Diff.Set(DiffKnob.FireRate, rate);
-            foreach (var turn in new[] { WardenTurn.Rings, WardenTurn.Fan, WardenTurn.Spiral, WardenTurn.Gas, WardenTurn.Rioters })
+            foreach (var turn in new[] { WardenTurn.Rings, WardenTurn.Fan, WardenTurn.Spiral, WardenTurn.Gas, WardenTurn.Cage, WardenTurn.Rioters })
             {
-                int stage = turn == WardenTurn.Gas ? 1 : turn == WardenTurn.Rioters ? 2 : 0, at = Array.IndexOf(rounds[stage], turn), n = rounds[stage].Length;
+                int stage = turn == WardenTurn.Gas || turn == WardenTurn.Cage ? 1 : turn == WardenTurn.Rioters ? 2 : 0, at = Array.IndexOf(rounds[stage], turn), n = rounds[stage].Length;
                 w.Stage = (WardenStage)stage; w.Step = (at + n - 1) % n; w.Turn = rounds[stage][w.Step]; w.TurnT = 0f; w.TurnLen = 0.8f; w.TransT = w.StunT = w.ExposedT = 0f; w.LightMode = WardenLight.Off;
                 e.Hp = e.MaxHp * (stage == 0 ? 0.9f : stage == 1 ? 0.6f : 0.25f);
                 foreach (var b in g.Bullets.Values.ToList()) b.Life = 0f;

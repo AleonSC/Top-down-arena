@@ -1274,6 +1274,7 @@ namespace Arena
         public float IronLost, IronWait;  // the Tank role passive (Ironhide.cs): shield taken off, seconds until it refills (replicated)
         public float IronCap;  // the most that shield holds now (Ironhide.cs: the host works it out each tick; replicated)
         public float Revive, FireCd, BarrierT, InvulnT, OverdriveT, AdrenalineT, SwiftT, Flash, LevelFlash;  // AdrenalineT: the Healer's Adrenaline Shot (Adrenaline.cs)
+        public float HitGraceT;   // host: how much of InvulnT is only the grace after a hit (a dodge ends it): the Warden's cage still catches you through that (WardenCage.cs)
         public float TauntT;  // Roar: enemies target this player
         public float DashT;   // replicated: the Ninja's Healing Dash, seconds of sprint left (Ninja.cs)
         public byte Sprint;   // replicated: the Dodge's held sprint, how much is left (255 fresh, 0 none; Dodge.cs); its owner's game sends it in Msg.Input

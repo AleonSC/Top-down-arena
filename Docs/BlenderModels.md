@@ -218,8 +218,9 @@ Status: **built (Dec 25)**, 3D view only; top-down is unchanged. His attacks are
 | Searchlight | radios the tower, points out the light with his baton; the net is swung overhead and thrown |
 | Cross | runs up, leaps, slams the baton into the floor: the cross goes out from it |
 | Gas | tears the cans off his belt and lobs them; they fly to their marks |
+| Cage | radios the tower, then the shotgun as in Fan |
 | Rioters | slams a riot shield down and fires over its rim |
-| Charge | paws the floor, sprints slashing, skids to a stop |
+| Charge | paws the floor, sprints slashing, skids to a stop; into a wall: dazed |
 | Last stand | stomps each ring out, weapons crossed, then thrusts them along the streams |
 | Else | staggered and dazed, an arm over his eyes in the light, his three phase changes |
 

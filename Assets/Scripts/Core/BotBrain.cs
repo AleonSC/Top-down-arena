@@ -734,6 +734,7 @@ namespace Arena
             public EclipseState es;
             public Player conductor;
             public List<WardenGate> gates;   // the Warden's gates (Lockdown), or null
+            public List<WardenCage> cages;   // his cages (WardenCage.cs), or null
             public float gateX, gateUrg;     // the door to wait in for the next gate, and how much it matters now (0-1)
         }
         readonly MoveScene moveScene = new MoveScene();
@@ -911,6 +912,7 @@ namespace Arena
             ms.gates = null;
             ms.gateUrg = 0f;
             var wd = TheWarden();
+            ms.cages = wd != null && wd.Warden != null && wd.Warden.Cages.Count > 0 ? wd.Warden.Cages : null;
             if (wd == null || wd.Warden == null || wd.Warden.Gates.Count == 0 || me.Downed)
                 return;
             ms.gates = wd.Warden.Gates;
@@ -1030,6 +1032,8 @@ namespace Arena
                 foreach (var g in ms.gates)
                     if (GateDanger(g, p, t, GateBulletR + hitR + sk.Margin + 4f, sk.Margin + Math.Abs(ms.misjudge) * 0.5f))
                         d += w * 3f;  // the Warden's gates: only a door lets you through
+            if (ms.cages != null && CageDanger(ms.cages, p, t, hitR + sk.Margin + 6f, sk.Reaction))
+                d += w * 3f;  // his cage about to land (WardenCage.cs)
             foreach (var ck in quarryCracks)
                 if (p.DistanceToSegment(ck.From, ck.From + V2.FromAngle(ck.Ang) * ck.Max) < hitR + CrackHalfW + 4f)
                     d += w * 1.5f;

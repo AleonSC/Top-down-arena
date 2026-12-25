@@ -38,6 +38,7 @@ namespace Arena
         {
             me.PhaseShiftT = PhaseTime;
             me.InvulnT = Math.Max(me.InvulnT, PhaseTime);
+            me.HitGraceT = 0f;
             AddFx(FxKind.Ring, me.Pos, PhaseInk, 30f, 0.3f);
             Sounds.Add(Sfx.PhaseShift);  // your own screen only, like the Dodge's swish
         }

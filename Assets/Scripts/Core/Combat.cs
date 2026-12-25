@@ -105,7 +105,7 @@ namespace Arena
             if (!IsHemomancer(p))  // a Hemomancer never takes wounds (owner Nov 26): its health is its resource
                 p.Wound = Math.Min(p.MaxHp * WoundCap, p.Wound + WoundShare * Math.Min(amount, Math.Max(0f, p.Hp)));  // a share no heal brings back until a boss falls or a shrine, Medic or Rest clears it (capped)
             p.Hp -= amount;
-            p.InvulnT = D(DiffKnob.HitGrace);
+            p.InvulnT = p.HitGraceT = D(DiffKnob.HitGrace);
             p.Flash = 0.1f;
             if (p.Hp <= 0f && InLantern(p))
                 p.Hp = 1f;  // a Soul Lantern keeps you standing
@@ -718,7 +718,7 @@ namespace Arena
         /// A player's shot: Warden gate locks, healing an ally, or the first enemy it touches.
         void PlayerShotHits(Bullet b)
         {
-            if (GateLockHit(b) || CellLockHit(b))
+            if (GateLockHit(b) || CellLockHit(b) || CageHit(b))
             {
                 scratchIds.Add(b.Id);  // a Warden gate's gold lock, or a Holding Cell's padlock, takes it (Warden.cs, HoldingCell.cs)
                 return;
@@ -1031,7 +1031,7 @@ namespace Arena
                 {
                     Damage(p, b.Dmg, ShotSource(b));
                     if (b.Kind == Defs.PierceShot && lastTaken > 0f)
-                        p.InvulnT = Math.Max(p.InvulnT, D(DiffKnob.HitGrace) * RedShotGrace);  // a red shot's hit: longer grace, so a second red shot of the volley can't follow it straight in
+                        p.InvulnT = p.HitGraceT = Math.Max(p.InvulnT, D(DiffKnob.HitGrace) * RedShotGrace);  // a red shot's hit: longer grace, so a second red shot of the volley can't follow it straight in
                 }
                 scratchIds.Add(b.Id);
                 if (grounded)
