@@ -44,7 +44,7 @@ namespace Arena
                     p.Quads.Insert(at++, cast);
             // where the light comes from the side a wall stands out on, that throws its edge down this one
             float wide = ArAcross(r, out bool start) * PvWallH;
-            if (wide > 1f && ArStandsOut(r, start) && (start ? s0 : r.Len - s1) < wide)
+            if (!arNow.Shining && wide > 1f && ArStandsOut(r, start) && (start ? s0 : r.Len - s1) < wide)
             {
                 int at = shines ? from : p.Quads.Count;  // (never over what shines)
                 float a = start ? s0 : Mathf.Max(s0, r.Len - wide), b = start ? Mathf.Min(s1, wide) : s1, soft = 5f;

@@ -28,6 +28,7 @@ namespace Arena
             public Color LampLight;       // what a lamp adds right under it
             public float EaveLow, EaveOut;  // what stands out along the top of its walls throws a shadow down them: how high its underside is, how far out it reaches (0: nothing does)
             public float FootStands;      // how far their foot stands out
+            public bool Shining;          // its walls are all light: none throws a shadow on another
             public float LampReach, LampZ;
             public Color Edge;            // a wall top's worn edge
             public Color Beyond;          // the ground past the arena's edge
