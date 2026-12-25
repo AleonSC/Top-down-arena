@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Arena
 {
     /// A boss's moves animated in Blender (Tools/Blender/moves_kit.py writes Resources/Models/<file>.bytes; Docs/BlenderModels.md, "Moves made in
-    /// Blender"): 60 poses a second for each clip, and at 30 what hangs loose on it (the Warden's coat, the Hive Queen's egg sac).
+    /// Blender"): 60 poses a second for each clip, and at 30 what hangs loose on it (the Warden's coat, the Hive Queen's egg sac, a Reaper's robe).
     public sealed class BossClips
     {
         public sealed class Clip
@@ -75,6 +75,16 @@ namespace Arena
             bits = c.Bits[Mathf.Clamp((int)(at * 60f), 0, c.Frames - 1)];
         }
 
+        /// One place (or way) of it, the `i`th number and the two after, `at` seconds into a clip.
+        public Vector3 At(Clip c, float at, int i)
+        {
+            float f = c.Loops ? MathX.Fmod(at * 60f, c.Frames) : Mathf.Clamp(at * 60f, 0f, c.Frames - 1f);
+            int a = Mathf.Min((int)f, c.Frames - 1), b = a + 1 < c.Frames ? a + 1 : c.Loops ? 0 : a;
+            float k = f - a;
+            a = a * Numbers + i; b = b * Numbers + i;
+            return new Vector3(c.V[a] + (c.V[b] - c.V[a]) * k, c.V[a + 1] + (c.V[b + 1] - c.V[a + 1]) * k, c.V[a + 2] + (c.V[b + 2] - c.V[a + 2]) * k);
+        }
+
         static void Mix(float[] from, int frames, int n, float f, bool loops, float[] to)
         {
             f = Mathf.Clamp(f, 0f, loops ? frames - 0.001f : frames - 1f);
@@ -89,7 +99,7 @@ namespace Arena
     public partial class ArenaApp
     {
         /// One boss's motion: the clip it's in, the pose that gives, and the one it takes over from; which way it faces; its volleys, counted. Each
-        /// frame: Tick, Count, then Look and Play what it does now (WardenMoves.cs, QueenMoves.cs).
+        /// frame: Tick, Count, then Look and Play what it does now (WardenMoves.cs, QueenMoves.cs, ReaperMoves.cs).
         class BossMotion
         {
             public BossClips Clips;
@@ -102,7 +112,7 @@ namespace Arena
             public float Shot = 99f;     // seconds since the last one (99: none yet this turn)
             float[] fromV, fromLoose;
             byte fromBits;
-            float fade, fadeLen = 1f, last = -1f, shotIn;
+            float fade, fadeLen = 1f, last = -1f, wasIn;
             int frame = -1, turn;
             bool cut;
 
@@ -126,8 +136,11 @@ namespace Arena
                 return true;
             }
 
-            /// Counts its volleys, from the fight's countdown to the next one starting again (BossFight.ShotIn). True: one left just now.
-            public bool Count(BossFight w, int now, bool rest)
+            /// Counts its volleys, from the fight's countdown to the next one starting again (BossFight.ShotIn; `left`, `every`: its own, for one of the
+            /// Twin Reapers). True: one left just now.
+            public bool Count(BossFight w, int now, bool rest) => Count(w.ShotIn, w.ShotEvery, now, rest);
+
+            public bool Count(float left, float every, int now, bool rest)
             {
                 if (now != turn)
                 {
@@ -135,26 +148,28 @@ namespace Arena
                         Shot = 99f;
                     turn = now;
                 }
-                else if (w.ShotEvery > 0f && !rest && w.ShotIn > shotIn + w.ShotEvery * 0.3f && Shot > w.ShotEvery * 0.4f)
+                else if (every > 0f && !rest && left > wasIn + every * 0.3f && Shot > every * 0.4f)
                 {
-                    Shot = Mathf.Max(0f, w.ShotEvery - w.ShotIn);
+                    Shot = Mathf.Max(0f, every - left);
                     Shots++;
-                    shotIn = w.ShotIn;
+                    wasIn = left;
                     return true;
                 }
-                shotIn = w.ShotIn;
+                wasIn = left;
                 Shot += Dt;
                 return false;
             }
 
             /// How far into a clip that goes round with its volleys it is, a volley at 0 and at its end: what follows a shot runs from the last one, what
             /// leads up to one ends on the next, quicker when they come faster than the clip; between the two it waits at `settled`.
-            public float ShotAt(BossFight w, bool rest, float settled, string clip, out bool winding)
+            public float ShotAt(BossFight w, bool rest, float settled, string clip, out bool winding) =>
+                ShotAt(w.ShotIn, w.ShotEvery, rest || w.TurnT + w.ShotIn < w.TurnLen, settled, Clips[clip].Len, out winding);  // (the turn may be over before the next)
+
+            public float ShotAt(float left, float every, bool more, float settled, float len, out bool winding)
             {
-                float len = Clips[clip].Len, quick = w.ShotEvery > 0f ? Mathf.Max(1f, len / w.ShotEvery) : 1f;
-                bool more = w.ShotEvery > 0f && (rest || w.TurnT + w.ShotIn < w.TurnLen);  // (the turn may be over before the next)
-                winding = more && w.ShotIn * quick <= len - settled;
-                return winding ? len - w.ShotIn * quick - 0.0001f : Mathf.Min(settled, Shot * quick);
+                float quick = every > 0f ? Mathf.Max(1f, len / every) : 1f;
+                winding = more && every > 0f && left * quick <= len - settled;
+                return winding ? len - left * quick - 0.0001f : Mathf.Min(settled, Shot * quick);
             }
 
             /// Turns it toward `face`, `quick` times a second; `along`: going round with it as it moves.

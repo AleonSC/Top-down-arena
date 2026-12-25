@@ -19,6 +19,13 @@ namespace Arena
         public int Done;          // host: reaps done this turn
     }
 
+    /// One Reaper's countdown to its next volley (ReaperBeat), which its animated moves are timed by (Views/Models/ReaperMoves.cs).
+    public class VolleyBeat
+    {
+        public float ShotIn, ShotEvery;  // as BossFight's: seconds to it, and between one and the next (0: none this turn)
+        public float Arm;                // the spiral: which way one of its three streams leaves now
+    }
+
     /// Everything about the Reapers' fight; the host runs it, clients get it in the snapshot (SyncReapers).
     public class ReaperFight : BossFight<ReaperStage, ReaperTurn>  // TransT: seconds into the phase change (TransTo unused)
     {
@@ -34,6 +41,7 @@ namespace Arena
         public float Leap;               // > 0: leaping back to the middle (seconds left)
         public readonly List<V2> Holes = new List<V2>();
         public readonly ReaperReap ReapA = new ReaperReap(), ReapB = new ReaperReap();
+        public readonly VolleyBeat BeatA = new VolleyBeat(), BeatB = new VolleyBeat();  // (Dusk's, Dawn's)
 
         // Host only.
         public float MaxA, MaxB, Shield, ShieldMax;
@@ -51,14 +59,20 @@ namespace Arena
         public const float FuseMerge = 1.6f, SplitBurst = 1.2f;  // the fusion merges this far in; the split bursts apart this far in
         const float BlastsAt = 2f, BlastWarn = 1.6f, BlastRadius = 120f, BlastDamage = 40f;
         // Twilight's tether sweep: the pair spins round a point that follows its target.
-        const float SweepFollow = 110f, SweepSpin = 0.7f, SweepRadius = 280f, SweepWarm = 0.6f;
+        const float SweepFollow = 110f, SweepSpin = 0.7f, SweepRadius = 280f;
+        public const float SweepWarm = 0.6f;
+        // Their guns: the first volley this far into a turn (Dawn's crossfire half a beat after Dusk's), then one every so often.
+        const float ReaperShotsAt = 0.6f, DawnCrossfireAt = 1.2f, LinesEvery = 1.4f, CrossEvery = 0.9f, ReaperSpiralEvery = 0.1f, ReaperSpiralTurn = 0.2f, CrossfireEvery = 1.2f, CrossfireFrom = 0.8f;
         // The Dual Reaper.
         public const float DualLaserWarm = 1f;
         const float DualLaserSpin = 0.45f, DualLaserWidth = 7f, DualLaserDamage = 15f, DualLaserTime = 12f;
-        const float SuckTime = 2f, SuckPull = 300f, SuckRadius = 260f, SuckDamage = 40f;
-        const float ChaseSpeed = 150f, ChaseTime = 15f, SwingEvery = 1.1f, SwingReach = 140f, SwingHalfArc = 1.05f, SwingDamage = 26f;
+        public const float SuckTime = 2f;
+        const float SuckPull = 300f, SuckRadius = 260f, SuckDamage = 40f;
+        public const float SwingEvery = 1.1f;
+        const float ChaseSpeed = 150f, ChaseTime = 15f, SwingReach = 140f, SwingHalfArc = 1.05f, SwingDamage = 26f;
         public const float SwingWarn = 0.35f, HoleRadius = 60f;
-        const float HoleCatch = 50f, ShieldShareDual = 0.05f, OpenTime = 4f, DualLeapTime = 1f;
+        public const float OpenTime = 4f, DualLeapTime = 1f;
+        const float HoleCatch = 50f, ShieldShareDual = 0.05f;
         const float DualArmor = 0.35f, DualOpenMult = 1.5f;
         /// The Dual Reaper's four pillars: 110 px in from each corner of the boss's box (BossLo..BossHi: a stretched arena's corners).
         V2[] PillarSpots()
@@ -68,8 +82,8 @@ namespace Arena
         }
         // Sundered.
         const int ReapsEach = 3;
-        public const float ReapMark = 0.6f;
-        const float ReapDash = 650f, ReapMaxLen = 420f, ReapSwing = 0.5f, ReapReach = 120f, ReapHalfArc = 1.4f, ReapDamage = 22f;
+        public const float ReapMark = 0.6f, ReapDash = 650f, ReapSwing = 0.5f;
+        const float ReapMaxLen = 420f, ReapReach = 120f, ReapHalfArc = 1.4f, ReapDamage = 22f;
 
         static readonly ReaperTurn[][] ReaperTurns =
         {
@@ -197,9 +211,9 @@ namespace Arena
             Enemy a = FindEnemy(EnemyType.ReaperOfDusk), b = FindEnemy(EnemyType.ReaperOfDawn), d = FindEnemy(EnemyType.DualReaper);
             foreach (var e in new[] { a, b, d })
                 if (e != null)
-                    e.FireT = 0.6f;
+                    e.FireT = ReaperShotsAt;
             if (b != null && R.Turn == ReaperTurn.Crossfire)
-                b.FireT = 1.2f;  // half a beat after Dusk
+                b.FireT = DawnCrossfireAt;
             switch (R.Turn)
             {
                 case ReaperTurn.Sweep:
@@ -449,7 +463,7 @@ namespace Arena
             switch (R.Turn)
             {
                 case ReaperTurn.Lines:  // three lines of rising-speed shots, the middle one red
-                    e.FireT = 1.4f;
+                    e.FireT = LinesEvery;
                     if (R.TurnT < 1f)
                         BroadcastSound(Sfx.BossScythe);  // the first lines of the turn: a flick of the scythe
                     for (int l = -1; l <= 1; l++)
@@ -457,23 +471,23 @@ namespace Arena
                             WarnedShot(e, aim + l * 0.5f, 140f + k * 35f, l == 0 ? Defs.PierceShot : Defs.SmallShot);
                     break;
                 case ReaperTurn.Cross:  // a rotating cross
-                    e.FireT = 0.9f;
+                    e.FireT = CrossEvery;
                     e.Ang += 0.35f;
                     EnemyRingLayers(e, 4, e.Ang, 120f, 50f, 3, Defs.SmallShot);
                     break;
                 case ReaperTurn.Spiral:  // from its spot: Dusk clockwise, Dawn the other way
                 {
-                    e.FireT = 0.1f;
+                    e.FireT = ReaperSpiralEvery;
                     float side = e.Type == EnemyType.ReaperOfDusk ? -1f : 1f;
                     if (e.Pos.FartherThan(new V2(Width / 2f + side * 300f, Height / 2f), 8f))
                         break;
-                    e.Ang += e.Type == EnemyType.ReaperOfDusk ? 0.2f : -0.2f;
+                    e.Ang -= side * ReaperSpiralTurn;
                     EnemyRing(e, 3, e.Ang, 140f, Defs.SmallShot);
                     break;
                 }
                 case ReaperTurn.Crossfire:  // a 7-shot fan from the wall
-                    e.FireT = 1.2f;
-                    if (R.TurnT > 0.8f)
+                    e.FireT = CrossfireEvery;
+                    if (R.TurnT > CrossfireFrom)
                         for (int i = 0; i < 7; i++)
                             EnemyShot(e, aim + (i - 3) * 0.245f, 200f, Defs.SmallShot);
                     break;
@@ -482,6 +496,34 @@ namespace Arena
                     break;
             }
         }
+
+        /// Every host tick: when this Reaper's next volley leaves, whatever its fire rate (`pace`: seconds of FireT a second), in the breather
+        /// before a turn too, for its moves (ReaperMoves.cs).
+        void ReaperBeat(Enemy e, float pace)
+        {
+            var R = Reapers;
+            if (R == null || pace <= 0f)
+                return;
+            bool dusk = e.Type == EnemyType.ReaperOfDusk, rest = R.Turn == ReaperTurn.Rest;
+            var beat = dusk ? R.BeatA : R.BeatB;
+            var turn = R.Trans != 0 || R.Step < 0 ? ReaperTurn.Rest : rest ? ReaperTurnBeside(R, 1) : R.Turn;
+            float every = (turn == ReaperTurn.Lines ? LinesEvery : turn == ReaperTurn.Cross ? CrossEvery : turn == ReaperTurn.Spiral ? ReaperSpiralEvery : turn == ReaperTurn.Crossfire ? CrossfireEvery : 0f) / pace;
+            float left = (rest ? turn == ReaperTurn.Crossfire && !dusk ? DawnCrossfireAt : ReaperShotsAt : Math.Max(0f, e.FireT)) / pace, tt = rest ? 0f : R.TurnT;
+            if (turn == ReaperTurn.Lines)
+            {
+                float warned = rest ? -1f : WarnedLeft(e);
+                left = warned >= 0f ? warned : left + RedWarnTime;
+            }
+            else if (turn == ReaperTurn.Crossfire && tt + left <= CrossfireFrom)
+                left += (float)Math.Ceiling((CrossfireFrom - tt - left) / every) * every;  // (its first comes too soon, and isn't thrown)
+            else if (turn == ReaperTurn.Spiral && !rest)
+                beat.Arm = e.Ang - (dusk ? -1f : 1f) * ReaperSpiralTurn * Math.Min(1f, Math.Max(0f, 1f - e.FireT / ReaperSpiralEvery));
+            beat.ShotEvery = every;
+            beat.ShotIn = every <= 0f ? 0f : left + (rest ? Math.Max(0f, R.TurnLen - R.TurnT) : 0f);
+        }
+
+        /// The turn before (-1) or after (+1) this one in their phase's round.
+        public static ReaperTurn ReaperTurnBeside(ReaperFight R, int by) => R.Beside(ReaperTurns, by);
 
         // --- The Dual Reaper ---------------------------------------------------------------------------
 
@@ -781,6 +823,8 @@ namespace Arena
             s.Float(ref R.ShieldFrac);
             s.Float(ref R.Open);
             s.Float(ref R.Leap);
+            s.SByte(ref R.Step);
+            s.Float(ref R.TurnLen);
             s.Byte(ref holes);
             if (s.Reading)
             {
@@ -803,6 +847,12 @@ namespace Arena
                 s.Float(ref rp.Len);
                 s.Float(ref rp.T);
             }
+            foreach (var beat in new[] { R.BeatA, R.BeatB })
+            {
+                s.Float(ref beat.ShotIn);
+                s.Float(ref beat.ShotEvery);
+                s.Float(ref beat.Arm);
+            }
         }
 
         /// Clients: run the clocks between snapshots.
@@ -817,6 +867,13 @@ namespace Arena
             R.SwingT -= dt;
             R.ReapA.T += dt;
             R.ReapB.T += dt;
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var beat = side < 0 ? R.BeatA : R.BeatB;
+                BossFight.CountDown(ref beat.ShotIn, beat.ShotEvery, dt);
+                if (R.Turn == ReaperTurn.Spiral && R.Trans == 0 && beat.ShotEvery > 0f)
+                    beat.Arm -= side * ReaperSpiralTurn * dt / beat.ShotEvery;
+            }
         }
     }
 }
