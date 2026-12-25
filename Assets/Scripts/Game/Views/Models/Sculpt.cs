@@ -55,7 +55,7 @@ namespace Arena
         }
 
         bool msCast;   // the solids of Solids.cs asked for next are sculpted instead: bevelled, smooth, with an edge (between MsBegin and MsEnd)
-        bool msPlain;  // the next boxes are lights: one flat colour, no edge
+        bool msPlain;  // the next boxes and sheets are lights: one flat colour, no edge
 
         /// A tube or cone with flat ends (a barrel).
         void MsTube(Vector3 a, Vector3 b, Vector3 ax, Vector3 u, Vector3 v, float ra, float rb, int sides, Rgba col, bool lit)
@@ -684,10 +684,10 @@ namespace Arena
                     msN[q] = edge ? (msP[q] - at).normalized : Vector3.zero;
                 if (gmOn)
                 {
-                    GmQuad(g, own, true, msFinish == 2 && edge && own.a > 0.8f);
+                    GmQuad(g, own, !msPlain, msFinish == 2 && edge && own.a > 0.8f);
                     continue;
                 }
-                msC[0] = msC[1] = msC[2] = msC[3] = MsShade(own, g);
+                msC[0] = msC[1] = msC[2] = msC[3] = msPlain ? own : MsShade(own, g);
                 MsPut(0, 1, 2, 3);
                 if (msFinish == 2 && edge && own.a > 0.8f)
                     MsRim4();

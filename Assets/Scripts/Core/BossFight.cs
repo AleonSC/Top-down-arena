@@ -11,7 +11,7 @@ namespace Arena
         // Host only, but for a boss whose moves are animated (SyncBeat).
         public int Step = -1;        // the turn's place in its stage's list (-1: the phase hasn't started)
         public float TurnLen;        // how long the turn lasts
-        public float ShotIn, ShotEvery;  // seconds to its next volley, and between one and the next (0: this turn hasn't any), whatever its fire rate: what its animated moves are timed by (WardenBeat, QueenBeat; BossMoves.cs)
+        public float ShotIn, ShotEvery;  // seconds to its next volley, and between one and the next (0: this turn hasn't any), whatever its fire rate: what its animated moves are timed by (WardenBeat, QueenBeat; BossMoves.cs; the Twin Reapers have one each: ReaperBeat)
 
         // Host only.
         public int Fired;            // the turn's attacks done so far
@@ -27,11 +27,13 @@ namespace Arena
         }
 
         /// A client's countdown between snapshots, round to the next volley after each.
-        public void CountDown(float dt)
+        public void CountDown(float dt) => CountDown(ref ShotIn, ShotEvery, dt);
+
+        public static void CountDown(ref float left, float every, float dt)
         {
-            ShotIn -= dt;
-            if (ShotIn < 0f)
-                ShotIn = ShotEvery > 0f ? ShotEvery - (-ShotIn % ShotEvery) : 0f;
+            left -= dt;
+            if (left < 0f)
+                left = every > 0f ? every - (-left % every) : 0f;
         }
     }
 

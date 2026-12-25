@@ -82,6 +82,13 @@ namespace Arena
                 s.Append(sep + "{\"pos\":" + F(b.Pos) + ",\"vel\":" + F(b.Vel) + ",\"r\":" + F(b.Radius) + ",\"col\":" + F(ShotColor(b.Kind, b.Owner)) + ",\"foe\":" + (b.Owner < 0 ? "1" : "0") + "}");
                 sep = ",";
             }
+            s.Append("],\n\"strikes\":["); sep = "";
+            foreach (var h in game.Hazards.Values)
+            {
+                bool amber = h.Kind == Game.HazardCaller || h.Kind == Game.HazardDownburst;  // (as DrawHazard)
+                s.Append(sep + "{\"pos\":" + F(h.Pos) + ",\"r\":" + F(h.Radius) + ",\"done\":" + F(1f - h.T / h.Duration) + ",\"col\":" + F(amber ? SqAmber : new Rgba(0.7f, 0.85f, 1f)) + "}");
+                sep = ",";
+            }
             s.Append("]}\n");
             File.WriteAllText(MockTo + ".json", s.ToString());
         }

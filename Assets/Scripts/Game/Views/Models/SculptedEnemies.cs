@@ -122,9 +122,9 @@ namespace Arena
                 msLooks[(int)EnemyType.Warden].Face = WardenFacing;
                 MsAdd(MsHerald, 58f, null, EnemyType.StormHerald);
                 MsAdd(MsTwin, 56f, null, EnemyType.ReaperOfDusk, EnemyType.ReaperOfDawn);
-                msLooks[(int)EnemyType.ReaperOfDusk].Face = msLooks[(int)EnemyType.ReaperOfDawn].Face = TwinFacing;
+                msLooks[(int)EnemyType.ReaperOfDusk].Face = msLooks[(int)EnemyType.ReaperOfDawn].Face = ReaperFacing;
                 MsAdd(MsDual, 58f, null, EnemyType.DualReaper);
-                msLooks[(int)EnemyType.DualReaper].Face = DualFacing;
+                msLooks[(int)EnemyType.DualReaper].Face = ReaperFacing;
                 MsAdd(MsLich, 60f, null, EnemyType.Lich);
                 msLooks[(int)EnemyType.Lich].Face = (e, t) => LichFacing(e.Disp);
                 MsAdd(MsPhylactery, 46f, null, EnemyType.Phylactery);
