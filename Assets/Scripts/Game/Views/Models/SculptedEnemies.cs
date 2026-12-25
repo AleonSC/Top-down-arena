@@ -121,6 +121,7 @@ namespace Arena
                 MsAdd(MsWarden, 58f, WardenFloorFx, EnemyType.Warden);
                 msLooks[(int)EnemyType.Warden].Face = WardenFacing;
                 MsAdd(MsHerald, 58f, null, EnemyType.StormHerald);
+                msLooks[(int)EnemyType.StormHerald].Face = HeraldFaces;
                 MsAdd(MsTwin, 56f, null, EnemyType.ReaperOfDusk, EnemyType.ReaperOfDawn);
                 msLooks[(int)EnemyType.ReaperOfDusk].Face = msLooks[(int)EnemyType.ReaperOfDawn].Face = ReaperFacing;
                 MsAdd(MsDual, 58f, null, EnemyType.DualReaper);
