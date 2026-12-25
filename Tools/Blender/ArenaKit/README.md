@@ -1,14 +1,14 @@
 # Arena kits: a boss's own look for the 3D view
 
 Status: **in the game** (Dec 24): `cellblock.py`, the Warden's, `comb.py`, the Hive Queen's, `cathedral.py`, the Twin Reapers', `opera.py`, the Duelist's, and (Dec 25) `sunmoon.py`,
-the Eclipse's, `basalt.py`, the Colossus's, and `graveyard.py`, the Lich's. The other bosses keep the plain walls until they get a theme (Docs/Views.md "Arena looks").
+the Eclipse's, `basalt.py`, the Colossus's, `graveyard.py`, the Lich's, and `horizon.py`, the Singularity's. The other bosses keep the plain walls until they get a theme (Docs/Views.md "Arena looks").
 
 A kit is one picture with every piece on it, baked flat in Blender from the mockup's materials (`../ArenaMockup/materials.py`, `wax.py`, `chapel.py`, `theatre.py`, `temple.py`, `columns.py`, `churchyard.py`): wall panels,
 floor, wall tops, crates, what hangs on the walls. The game lays the pieces by rule along whatever walls a map has
 (`Assets/Scripts/Game/Views/Arena/`), so a room drawn in the Cell Editor gets the look with nothing to set up.
 
 ```bash
-Tools/Blender/build.sh comb                        # writes Assets/Resources/Arena/Comb.bytes, about 3 minutes; or cellblock, cathedral, opera, sunmoon, basalt, graveyard
+Tools/Blender/build.sh comb                        # writes Assets/Resources/Arena/Comb.bytes, about 3 minutes; or cellblock, cathedral, opera, sunmoon, basalt, graveyard; horizon, 20 seconds
 cd Tools/Blender/ArenaKit; V=../.venv/bin/python
 ONLY=door0,slab1 SHEET=look.png $V cellblock.py    # just those pieces, to look at while you work on one; SPP=10: rough and quick
 ```
@@ -23,9 +23,13 @@ ONLY=door0,slab1 SHEET=look.png $V cellblock.py    # just those pieces, to look 
 `bake.py` takes the pieces (four at once) and writes the sheet; a kit's script says how each is built. Pieces that carry on into each other with no
 joint, and pictures that repeat with no seam: `rounded` (`../ArenaMockup/materials.py`). A wall seen a little from above and drawn pulled up again: `basalt.py`, `slant`.
 
+`horizon.py` models nothing: each piece is painted by numpy and given to `bake.py` as it is, its 8 px margin included. Its strips of light repeat every 504 units and go on for
+36 more, so the game can slide them along without a joint (`ArQuad.Flow`).
+
 To see it in the game's own drawing: `GPU=1 VIEW=3d WALLBOSS=Warden MOCKFIGHT=1 NINJA=0 HUDMODE=2 MAPVIEW=2,2,1 ZOOM=1.5 CAMAT=800,440 [CAMROTANG=<deg>]
 Tools/Preview/shot.sh x hud 1 1 3`, then `python3 Tools/Preview/gpu.py x` (the Hive Queen's: `WALLBOSS=HiveQueen MOCKFIGHT=hive`, or `=queen`; the Twin Reapers':
 `WALLBOSS=ReaperOfDusk MOCKFIGHT=cult`, or `=twins`; the Duelist's: `WALLBOSS=Duelist MOCKFIGHT=court`, or `=duel`;
-the Eclipse's: `WALLBOSS=Eclipse MOCKFIGHT=penumbral`, or `=eclipse`; the Colossus's: `WALLBOSS=Colossus MOCKFIGHT=quarry`, or `=colossus`; the Lich's: `WALLBOSS=Lich MOCKFIGHT=horde`, or `=lich`). `MOCKHEAVY=1`: every other crate a heavy one.
+the Eclipse's: `WALLBOSS=Eclipse MOCKFIGHT=penumbral`, or `=eclipse`; the Colossus's: `WALLBOSS=Colossus MOCKFIGHT=quarry`, or `=colossus`; the Lich's: `WALLBOSS=Lich MOCKFIGHT=horde`, or `=lich`;
+the Singularity's: `WALLBOSS=Singularity MOCKFIGHT=infall`, or `=hole`). `MOCKHEAVY=1`: every other crate a heavy one.
 
-A new theme: a script like these, a class like `CombTheme`, `SunMoonTheme` or `BasaltTheme` (which piece goes where, its light; what they share is in `ArenaParts.cs`), and its boss in `ArThemeOf` (`ArenaKit.cs`).
+A new theme: a script like these, a class like `CombTheme`, `SunMoonTheme`, `BasaltTheme` or `HorizonTheme` (which piece goes where, its light; what they share is in `ArenaParts.cs`), and its boss in `ArThemeOf` (`ArenaKit.cs`).
