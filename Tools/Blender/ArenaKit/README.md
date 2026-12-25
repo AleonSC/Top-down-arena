@@ -1,14 +1,14 @@
 # Arena kits: a boss's own look for the 3D view
 
-Status: **in the game** (Dec 24): `cellblock.py`, the Warden's, `comb.py`, the Hive Queen's, `cathedral.py`, the Twin Reapers', and (Dec 25) `graveyard.py`,
-the Lich's. The other bosses keep the plain walls until they get a theme (Docs/Views.md "Arena looks").
+Status: **in the game** (Dec 24): `cellblock.py`, the Warden's, `comb.py`, the Hive Queen's, `cathedral.py`, the Twin Reapers', and (Dec 25) `sunmoon.py`,
+the Eclipse's, and `graveyard.py`, the Lich's. The other bosses keep the plain walls until they get a theme (Docs/Views.md "Arena looks").
 
-A kit is one picture with every piece on it, baked flat in Blender from the mockup's materials (`../ArenaMockup/materials.py`, `wax.py`, `chapel.py`, `churchyard.py`): wall panels,
+A kit is one picture with every piece on it, baked flat in Blender from the mockup's materials (`../ArenaMockup/materials.py`, `wax.py`, `chapel.py`, `temple.py`, `churchyard.py`): wall panels,
 floor, wall tops, crates, what hangs on the walls. The game lays the pieces by rule along whatever walls a map has
 (`Assets/Scripts/Game/Views/Arena/`), so a room drawn in the Cell Editor gets the look with nothing to set up.
 
 ```bash
-Tools/Blender/build.sh comb                        # writes Assets/Resources/Arena/Comb.bytes, about 3 minutes; or cellblock, cathedral, graveyard
+Tools/Blender/build.sh comb                        # writes Assets/Resources/Arena/Comb.bytes, about 3 minutes; or cellblock, cathedral, sunmoon, graveyard
 cd Tools/Blender/ArenaKit; V=../.venv/bin/python
 ONLY=door0,slab1 SHEET=look.png $V cellblock.py    # just those pieces, to look at while you work on one; SPP=10: rough and quick
 ```
@@ -24,6 +24,6 @@ joint, and pictures that repeat with no seam: `rounded`.
 
 To see it in the game's own drawing: `GPU=1 VIEW=3d WALLBOSS=Warden MOCKFIGHT=1 NINJA=0 HUDMODE=2 MAPVIEW=2,2,1 ZOOM=1.5 CAMAT=800,440 [CAMROTANG=<deg>]
 Tools/Preview/shot.sh x hud 1 1 3`, then `python3 Tools/Preview/gpu.py x` (the Hive Queen's: `WALLBOSS=HiveQueen MOCKFIGHT=hive`, or `=queen`; the Twin Reapers':
-`WALLBOSS=ReaperOfDusk MOCKFIGHT=cult`, or `=twins`; the Lich's: `WALLBOSS=Lich MOCKFIGHT=horde`, or `=lich`).
+`WALLBOSS=ReaperOfDusk MOCKFIGHT=cult`, or `=twins`; the Eclipse's: `WALLBOSS=Eclipse MOCKFIGHT=penumbral`, or `=eclipse`; the Lich's: `WALLBOSS=Lich MOCKFIGHT=horde`, or `=lich`).
 
-A new theme: a script like these, a class like `CellblockTheme`, `CombTheme` or `GraveyardTheme` (which piece goes where, its light; one of stone: from `StoneTheme`), and its boss in `ArThemeOf` (`ArenaKit.cs`).
+A new theme: a script like these, a class like `CombTheme` or `SunMoonTheme` (which piece goes where, its light; what they share is in `ArenaParts.cs`), and its boss in `ArThemeOf` (`ArenaKit.cs`).

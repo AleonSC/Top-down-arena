@@ -8,12 +8,13 @@ namespace Arena
     /// West of the middle is Dusk's, in rose under the moon; east of it Dawn's, in blue under the sun: the sides the two take in their fight.
     public partial class ArenaApp
     {
-        sealed class CathedralTheme : StoneTheme
+        sealed class CathedralTheme : ArTheme
         {
             const float GlassShare = 0.44f, ShrineShare = 0.16f, BannerShare = 0.16f, SignShare = 0.09f;  // of whole panels; of the floor's slabs
-            const float ArmZ = 38.4f, ArmOut = 8f;
+            const float LampEvery = 216f, LampRun = 100f, ArmZ = 38.4f, ArmOut = 8f;
+            const float FootOut = 2.6f, FootIn = 0.4f, FootHigh = 8.4f, LedgeOut = 3.2f, LedgeLow = 62.6f, LedgeHigh = 70.4f, CopeIn = 4.6f;
             const float ColumnHalf = 5.5f, ColumnLow = 7f, ColumnHigh = 60f;
-            const float CrestHigh = 17f, ClusterShare = 0.07f;
+            const float RimRun = 108f, CrestHigh = 17f, ClusterShare = 0.07f;
             const float RoundelR = 108f;
             static readonly string[] Bricks = { "brick0", "brick1", "brick2" }, Lids = { "lid0", "lid1", "lid2", "lid3" }, Tapers = { "taper0", "taper1", "taper2" }, Clusters = { "cluster0", "cluster1", "cluster2" };
             static readonly string[] Glass = { "glass0_moon", "glass1_moon", "glass0_sun", "glass1_sun" };
@@ -64,38 +65,31 @@ namespace Arena
 
             public override void DressPanel(ArenaApp a, ArPiece p, ArRun r, float s0, float s1)
             {
-                float at = PanelAt(r, s0), mid = at + ArHalf, x = r.At(mid, 0f).x;
+                float at = Mathf.Floor((s0 - r.First) / ArPanel + 0.01f) * ArPanel + r.First, mid = at + ArHalf, x = r.At(mid, 0f).x;
                 // what the panel bears
                 switch (On(r, at))
                 {
                     case Dress.Glass:
                         float c = s0 < mid - 1f ? mid - 15f : mid + 15f;
                         var place = r.At(c, 0f);
-                        p.Quads.Add(Lit(Hung(a, Glass[(Dusk(x) ? 0 : 2) + (ArDice(place.x, place.y, 5) < 0.5f ? 0 : 1)], r, c, 22f, 14f, 55f, 0.1f, s0, s1), Shine));
+                        p.Quads.Add(SelfLit(Hung(a, Glass[(Dusk(x) ? 0 : 2) + (ArDice(place.x, place.y, 5) < 0.5f ? 0 : 1)], r, c, 22f, 14f, 55f, 0.1f, s0, s1), Shine));
                         break;
                     case Dress.Shrine:
-                        p.Quads.Add(Lit(Hung(a, Sided("shrine", x), r, mid, 28f, 15f, 57f, 0.1f, s0, s1), Shine));
+                        p.Quads.Add(SelfLit(Hung(a, Sided("shrine", x), r, mid, 28f, 15f, 57f, 0.1f, s0, s1), Shine));
                         break;
                     case Dress.Banner:
                         p.Quads.Add(Hung(a, Sided("banner", x), r, mid, 30f, 15f, 61f, 2.4f, s0, s1));
                         break;
                 }
-                Mouldings(a, p, r, s0, s1);
+                // the foot and the cornice, standing out from it
+                Turns(a, r, s0, s1, out float e0, out float e1);
+                Mould(a, p, r, "foot", s0, s1, e0, e1, FootOut, 0f, FootIn, FootHigh, 0f, 1f);
+                Mould(a, p, r, "cornice", s0, s1, e0, e1, LedgeOut, LedgeLow, LedgeOut, LedgeHigh, (LedgeLow - 59f) / 13f, (LedgeHigh - 59f) / 13f);
                 // half columns on the joints, each side of one with its own panel, so neither is drawn over
                 if (Joint(r, s0))
-                    Column(a, p, r, s0, 1f);
+                    Column(a, p, r, "column", s0, 1f, ColumnHalf, ColumnLow, ColumnHigh);
                 if (Joint(r, s1))
-                    Column(a, p, r, s1, -1f);
-            }
-
-            static void Column(ArenaApp a, ArPiece p, ArRun r, float s, float way)
-            {
-                float own = (way < 0f ? 1.1f : 0.9f), end = s + way * ColumnHalf;
-                Vector3 m0 = r.At(s, ColumnLow, 4f), m1 = r.At(s, ColumnHigh, 4f), e0 = r.At(end, ColumnLow, 0.8f), e1 = r.At(end, ColumnHigh, 0.8f), face = new Vector3(r.Out.X, r.Out.Y, 0f);
-                var c = new Color(own, own, own, 1f);
-                var q = way < 0f ? a.ArOf("column", e0, m0, m1, e1, face, c, 0f, 0f, 0.5f, 1f) : a.ArOf("column", m0, e0, e1, m1, face, c, 0.5f, 0f, 1f, 1f);
-                q.Side = true;
-                p.Quads.Add(q);
+                    Column(a, p, r, "column", s1, -1f, ColumnHalf, ColumnLow, ColumnHigh);
             }
 
             /// The light of the glass and the niches; iron brackets of three candles over the joints.
@@ -113,7 +107,7 @@ namespace Arena
                     else if (on == Dress.Shrine)
                         a.arLamps.Add(new ArLamp { At = r.At(s + ArHalf, 30f, 12f), Out = r.Out, Light = Candle, Reach = 130f });
                 }
-                foreach (float s in LampJoints(r))
+                foreach (float s in LampJoints(r, LampEvery, LampRun))
                 {
                     a.arLamps.Add(new ArLamp { At = r.At(s, LampZ, 14f), Out = r.Out });
                     for (int k = -1; k <= 1; k++)  // (each candle its own piece: the wall beside a joint is drawn after the joint when it's nearer)
@@ -133,27 +127,18 @@ namespace Arena
 
             // --- On top -----------------------------------------------------------------------------------------------------------------------
 
+            /// The cornice from above, its edge out over the wall's face.
+            public override bool DressEdge(ArenaApp a, ArPiece top, bool alongX, float line, float from, float to, float way)
+            {
+                Cope(a, top, "cope", alongX, line, from, to, way, LedgeOut, LedgeHigh, CopeIn, 0f, 0.94f);
+                return true;
+            }
+
             /// Slabs of slate, candles left on them here and there; the cresting where there's no floor behind the wall.
             public override void DressTop(ArenaApp a, ArPiece top, float x0, float y0, float x1, float y1, bool alongX, float length)
             {
-                bool thin = length > 0f;
-                top.Quads.RemoveAt(0);
-                int n = 0;
-                for (float y = y0; y < y1 - 0.5f;)
-                {
-                    float ny = thin && alongX ? y1 : ArNext(y, y1, ArHalf);
-                    for (float x = x0; x < x1 - 0.5f;)
-                    {
-                        float nx = thin && !alongX ? x1 : ArNext(x, x1, ArHalf), u = 0f, v = 0f, u1 = 1f, v1 = 1f;
-                        if (!(thin && !alongX)) u = ArPart(x - ArLatX, nx - x, ArHalf, out u1);
-                        if (!(thin && alongX)) v = ArPart(y - ArLatY, ny - y, ArHalf, out v1);
-                        const float z = PvWallH;
-                        top.Quads.Insert(n++, a.ArOf(ArOneOf(Lids, x, y, 11), new Vector3(x, ny, z), new Vector3(nx, ny, z), new Vector3(nx, y, z), new Vector3(x, y, z), Sky, Color.white, u, 1f - v1, u1, 1f - v));
-                        x = nx;
-                    }
-                    y = ny;
-                }
-                CopeCorners(a, top, x0, y0, x1, y1);
+                Slabbed(a, top, Lids, Color.white, x0, y0, x1, y1, alongX, length > 0f);
+                CopeCorners(a, top, "cope", x0, y0, x1, y1, CopeIn, 0.45f, 0.94f);
                 float mx = (x0 + x1) * 0.5f, my = (y0 + y1) * 0.5f;
                 if (length >= RimRun && Outer(a, mx, my, alongX))
                 {
@@ -177,20 +162,8 @@ namespace Arena
                     return;
                 a.ArBoxQuads(top.Quads, c.x - 5f, c.y - 5f, PvWallH, c.x + 5f, c.y + 5f, PvWallH + 7f, Stone);
                 a.ArBoxQuads(top.Quads, c.x - 6f, c.y - 6f, PvWallH + 7f, c.x + 6f, c.y + 6f, PvWallH + 9f, Stone);
-                Spire(top, c, 4.6f, PvWallH + 9f, 1.5f, PvWallH + 21f);
-                Spire(top, c, 2.3f, PvWallH + 21f, 0f, PvWallH + 27f);
-            }
-
-            /// Four sides leaning in from `r0` at z0 to `r1` at z1.
-            static void Spire(ArPiece top, Vector3 c, float r0, float z0, float r1, float z1)
-            {
-                for (int i = 0; i < 4; i++)
-                {
-                    float ox = i == 0 ? 0f : i == 1 ? 1f : i == 2 ? 0f : -1f, oy = i == 0 ? 1f : i == 1 ? 0f : i == 2 ? -1f : 0f;  // (south, east, north, west)
-                    float tx = oy, ty = -ox;  // (left to right as you look at it)
-                    top.Quads.Add(new ArQuad { A = new Vector3(c.x + (ox - tx) * r0, c.y + (oy - ty) * r0, z0), B = new Vector3(c.x + (ox + tx) * r0, c.y + (oy + ty) * r0, z0),
-                        C = new Vector3(c.x + (ox + tx) * r1, c.y + (oy + ty) * r1, z1), D = new Vector3(c.x + (ox - tx) * r1, c.y + (oy - ty) * r1, z1), Out = new Vector3(ox, oy, 0f), Own = Stone });
-                }
+                Spire(a, top, c, 4.6f, PvWallH + 9f, 1.5f, PvWallH + 21f, Stone);
+                Spire(a, top, c, 2.3f, PvWallH + 21f, 0f, PvWallH + 27f, Stone);
             }
 
             // --- The floor --------------------------------------------------------------------------------------------------------------------
@@ -199,7 +172,11 @@ namespace Arena
             public override string Rare(float x, float y, float dice) => dice < SignShare ? Sided("slate", x) : null;
 
             /// The moon and the sun in brass, as near the middle as there's room.
-            public override void DressFloor(ArenaApp a) => InMiddle(a, "roundel", RoundelR, Brass);
+            public override void DressFloor(ArenaApp a)
+            {
+                if (Hub(a, RoundelR, out float x, out float y))
+                    a.arPaint.Add(Round(a, "roundel", x, y, RoundelR, Brass));
+            }
 
             public override void Crate(Prop p, out string top, out string side, out float h)
             {

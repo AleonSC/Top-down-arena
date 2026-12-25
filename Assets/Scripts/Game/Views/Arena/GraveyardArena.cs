@@ -9,14 +9,16 @@ namespace Arena
     /// the middle, chest tombs for crates (heavy ones: strapped with iron). Green is only ever light here, as his zombies are green.
     public partial class ArenaApp
     {
-        sealed class GraveyardTheme : StoneTheme
+        sealed class GraveyardTheme : ArTheme
         {
             const float TombShare = 0.20f, GraveShare = 0.42f, IvyShare = 0.62f, HungShare = 0.26f;  // of whole panels; of half panels with nothing on, and with graves
-            const float PierHalf = 4.8f, PierOut = 3.2f, ArmOut = 11f, LampLow = 30.8f;
-            const float FenceHigh = 25f, PostEvery = 144f, PostHalf = 7f, PostHigh = 21f, TuftShare = 0.7f;
+            const float FootOut = 2.6f, FootIn = 1.7f, FootHigh = 6.6f, LedgeOut = 3.8f, LedgeLow = 60f, LedgeHigh = 65.4f, CopeIn = 4f;
+            const float PierHalf = 4.8f, PierOut = 3.2f, LampEvery = 216f, LampRun = 100f, ArmOut = 11f, LampLow = 30.8f;
+            const float RimRun = 108f, FenceHigh = 25f, PostEvery = 144f, PostHalf = 7f, PostHigh = 21f, TuftShare = 0.7f;
             const float TreeEvery = 324f, TreeHigh = 112f, TreeRoom = 160f;
             const float SettsR = 118f;
             static readonly string[] Stones = { "stone0", "stone1", "stone2", "stone3", "stone4" }, Graves = { "graves0", "graves1", "graves2", "graves3", "graves4", "graves5" }, Tombs = { "tomb0", "tomb1" };
+            static readonly string[] Feet = { "foot0", "foot1" }, Cornices = { "cornice0", "cornice1", "cornice2" }, Copes = { "cope0", "cope1", "cope2" };
             static readonly string[] Climbing = { "ivy0", "ivy1" }, Hanging = { "ivy2", "ivy3" }, Verges = { "verge0", "verge1", "verge2" }, Clumps = { "clump0", "clump1", "clump2", "clump3" }, Trees = { "tree0", "tree1", "tree2" };
             static readonly string[] Shut = { "lid0", "lid2" }, Ajar = { "lid1", "lid3" }, Sides = { "side0", "side1" };
             static readonly Color Iron = new Color(0.085f, 0.085f, 0.095f), Marble = new Color(0.31f, 0.33f, 0.345f), Behind = new Color(0.45f, 0.45f, 0.47f), Bark = new Color(0.62f, 0.64f, 0.70f, 1f);
@@ -30,12 +32,7 @@ namespace Arena
                 Slabs = new[] { "flags0", "flags1", "flags2", "flags3", "flags4", "flags5", "flags6", "flags7", "flags8", "flags9" };
                 Crust = "turf";
                 CrustOver = 2;
-                FootIn = 1.7f; FootHigh = 6.6f;
-                LedgeOut = 3.8f; LedgeLow = 60f; LedgeHigh = 65.4f; CorniceZ = 59.7f; CorniceTall = 6.6f; CopeIn = 4f; CopeV = 1f; CopeLap = 1.2f;
                 FaceHigh = 58.5f;
-                Feet = new[] { "foot0", "foot1" };
-                Cornices = new[] { "cornice0", "cornice1", "cornice2" };
-                Copes = new[] { "cope0", "cope1", "cope2" };
                 South = new Color(0.71f, 0.77f, 0.83f);
                 West = new Color(0.63f, 0.69f, 0.75f);
                 East = new Color(0.50f, 0.56f, 0.62f);
@@ -68,16 +65,18 @@ namespace Arena
 
             public override void DressPanel(ArenaApp a, ArPiece p, ArRun r, float s0, float s1)
             {
-                float at = PanelAt(r, s0), mid = at + ArHalf;
+                float at = Mathf.Floor((s0 - r.First) / ArPanel + 0.01f) * ArPanel + r.First, mid = at + ArHalf;
                 Vector3 place = r.At(mid, 0f), here = r.At((s0 + s1) * 0.5f, 0f);
                 var on = On(r, at);
                 float dice = ArDice(here.x, here.y, 5);
                 if (on == Dress.Tomb)
-                    p.Quads.Add(Lit(Hung(a, "gate", r, mid, 27f, 3.4f, 49.8f, 0.8f, s0, s1), Shine));
+                    p.Quads.Add(SelfLit(Hung(a, "gate", r, mid, 27f, 3.4f, 49.8f, 0.8f, s0, s1), Shine));
                 bool climbs = on == Dress.None && dice < IvyShare * 0.5f, hangs = !climbs && dice < (on == Dress.None ? IvyShare : on == Dress.Graves ? HungShare : 0f);
                 if (climbs && s1 - s0 > 30f)
                     p.Quads.Add(Ivy(a, r, Climbing, here, s0, s1, 3f, 2f));
-                Mouldings(a, p, r, s0, s1);
+                Turns(a, r, s0, s1, out float e0, out float e1);
+                Mould(a, p, r, ArOneOf(Feet, place.x, place.y, 31), s0, s1, e0, e1, FootOut, 0f, FootIn, FootHigh, 0f, 1f);
+                Mould(a, p, r, ArOneOf(Cornices, place.x, place.y, 32), s0, s1, e0, e1, LedgeOut, LedgeLow, LedgeOut, LedgeHigh, (LedgeLow - 59.7f) / 6.6f, (LedgeHigh - 59.7f) / 6.6f);
                 if (hangs && s1 - s0 > 30f)
                     p.Quads.Add(Ivy(a, r, Hanging, here, s0, s1, 1.2f, -3f));
                 // the piers on the joints, each side of one with its own panel, so neither is drawn over
@@ -93,7 +92,7 @@ namespace Arena
                 if (on == Dress.Graves)  // (their backs first: how thick they are)
                     for (int i = 2; i >= 0; i--)
                     {
-                        var q = Hung(a, ArOneOf(Graves, place.x, place.y, 6), r, mid, 62f, 0f, 42f, 8.2f - i * 1.3f, s0, s1, 5.4f);
+                        var q = Hung(a, ArOneOf(Graves, place.x, place.y, 6), r, mid, 62f, 0f, 42f, 8.2f - i * 1.3f, s0, s1, false, 5.4f);
                         if (i > 0)
                             q.Own *= Behind;
                         p.Quads.Add(q);
@@ -104,17 +103,8 @@ namespace Arena
             }
 
             /// Ivy over half a panel, turned round now and then so no two hang alike.
-            static ArQuad Ivy(ArenaApp a, ArRun r, string[] of, Vector3 here, float s0, float s1, float off, float back)
-            {
-                var q = Hung(a, ArOneOf(of, here.x, here.y, 7), r, (s0 + s1) * 0.5f, 36f, 2f, 70f, off, s0, s1, back);
-                if (ArDice(here.x, here.y, 9) < 0.5f)
-                {
-                    float u = q.U0;
-                    q.U0 = q.U1;
-                    q.U1 = u;
-                }
-                return q;
-            }
+            static ArQuad Ivy(ArenaApp a, ArRun r, string[] of, Vector3 here, float s0, float s1, float off, float back) =>
+                Hung(a, ArOneOf(of, here.x, here.y, 7), r, (s0 + s1) * 0.5f, 36f, 2f, 70f, off, s0, s1, ArDice(here.x, here.y, 9) < 0.5f, back);
 
             static void Pier(ArenaApp a, ArPiece p, ArRun r, float s, float way)
             {
@@ -149,7 +139,7 @@ namespace Arena
                         a.arLamps.Add(new ArLamp { At = r.At(s + ArHalf, 20f, 14f), Out = r.Out, Light = Soul, Reach = 130f, Down = 1.6f });
                         a.arPieces.Add(new ArPiece { Mid = r.At(s + ArHalf, 22f, 1f), R = 40f, Near = 1.5f, Out = r.Out, Solid = true, Glow = true, Halo = Soul.WithAlpha(0.20f), HaloR = 42f });
                     }
-                foreach (float s in LampJoints(r))
+                foreach (float s in LampJoints(r, LampEvery, LampRun))
                 {
                     a.arLamps.Add(new ArLamp { At = r.At(s, LampZ, 15f), Out = r.Out });
                     var p = new ArPiece { Mid = r.At(s, LampZ, ArmOut), R = 24f, Near = 4.5f, Out = r.Out, Solid = true, Glow = true };
@@ -162,10 +152,17 @@ namespace Arena
 
             // --- On top -----------------------------------------------------------------------------------------------------------------------
 
+            /// The coping from above, a stone of it each half panel.
+            public override bool DressEdge(ArenaApp a, ArPiece top, bool alongX, float line, float from, float to, float way)
+            {
+                Cope(a, top, ArOneOf(Copes, Mathf.Floor((from - (alongX ? ArLatX : ArLatY)) / ArPanel + 0.001f), line, 33), alongX, line, from, to, way, LedgeOut, LedgeHigh, CopeIn, 0f, 1f, 1.2f);
+                return true;
+            }
+
             /// Grass on the turf; where there's no floor behind the wall railings between posts, and dead trees at your far side.
             public override void DressTop(ArenaApp a, ArPiece top, float x0, float y0, float x1, float y1, bool alongX, float length)
             {
-                CopeCorners(a, top, x0, y0, x1, y1);
+                CopeCorners(a, top, Copes[0], x0, y0, x1, y1, CopeIn, 0.45f, 1f);
                 float mx = (x0 + x1) * 0.5f, my = (y0 + y1) * 0.5f;
                 var up = new List<ArWire>(3);
                 bool outer = length >= RimRun && Outer(a, mx, my, alongX);
@@ -223,7 +220,11 @@ namespace Arena
             // --- The floor --------------------------------------------------------------------------------------------------------------------
 
             /// A ring of setts, as near the middle as there's room.
-            public override void DressFloor(ArenaApp a) => InMiddle(a, "setts", SettsR, Color.white);
+            public override void DressFloor(ArenaApp a)
+            {
+                if (Hub(a, SettsR, out float x, out float y))
+                    a.arPaint.Add(Round(a, "setts", x, y, SettsR, Color.white));
+            }
 
             public override void Crate(Prop p, out string top, out string side, out float h)
             {

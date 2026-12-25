@@ -91,6 +91,7 @@ namespace Arena
             arUnion = SolidUnion.Build(solids);
             ArWallsBySquare();
             arNow.Middle = new V2((arFloors[0].X0 + arFloors[0].X1) * 0.5f, (arFloors[0].Y0 + arFloors[0].Y1) * 0.5f);
+            arNow.Wide = (arFloors[0].X1 - arFloors[0].X0) * 0.5f;
             if (ArPlain)
             {
                 ArLayPlain();  // (ArenaCrash.cs)
@@ -324,7 +325,7 @@ namespace Arena
                 u0 = ArPart(x0 - ArLatX, x1 - x0, ArPanel * arNow.CrustOver, out u1);
                 v0 = ArPart(y0 - ArLatY, y1 - y0, ArPanel * arNow.CrustOver, out v1);
             }
-            p.Quads.Add(ArOf(arNow.Crust ?? ArOneOf(arNow.Tops, cx, cy, 11), new Vector3(x0, y1, z), new Vector3(x1, y1, z), new Vector3(x1, y0, z), new Vector3(x0, y0, z), up, Color.white, u0, 1f - v1, u1, 1f - v0));
+            p.Quads.Add(ArOf(arNow.Crust ?? arNow.TopAt(mx, my, cx, cy), new Vector3(x0, y1, z), new Vector3(x1, y1, z), new Vector3(x1, y0, z), new Vector3(x0, y0, z), up, Color.white, u0, 1f - v1, u1, 1f - v0));
             const float E = 2.2f;
             PvOpen(true, y0, x0, x1, -1f); foreach (var iv in pvOpen) if (ArRim(p, iv.x, y0, iv.y, y0 + E) && !arNow.DressEdge(this, p, true, y0, iv.x, iv.y, -1f)) ArEdge(p, iv.x, y0, iv.y, y0 + E, 0.7f);
             PvOpen(true, y1, x0, x1, 1f); foreach (var iv in pvOpen) if (ArRim(p, iv.x, y1 - E, iv.y, y1) && !arNow.DressEdge(this, p, true, y1, iv.x, iv.y, 1f)) ArEdge(p, iv.x, y1 - E, iv.y, y1, 1f);
@@ -361,7 +362,7 @@ namespace Arena
         {
             int n = Mathf.Clamp(Mathf.CeilToInt(MathX.Tau * r / (ArPlain ? PvSeg : ArHalf)), 10, ArPlain ? 32 : 40);
             float wide = Mathf.Min(1f, 2f * r * Mathf.Sin(MathX.Pi / n) / ArPanel), k = Mathf.Min(1f / (ArPanel * (arNow.Crust != null ? arNow.CrustOver : 1)), 0.47f / r);
-            string pic = arNow.Panel(new ArRun { P = c }, 0f, 0f, false), top = arNow.Crust ?? ArOneOf(arNow.Tops, c.X, c.Y, 11);
+            string pic = arNow.Panel(new ArRun { P = c }, 0f, 0f, false), top = arNow.Crust ?? arNow.TopAt(c.X, c.Y, c.X, c.Y);
             var lid = new ArPiece { Mid = new Vector3(c.X, c.Y, PvWallH), R = r, Top = true, Round = r, X0 = c.X - r, Y0 = c.Y - r, X1 = c.X + r, Y1 = c.Y + r };
             arPics.TryGetValue(top, out var tp);
             for (int i = 0; i < n; i++)
@@ -787,16 +788,22 @@ namespace Arena
                 for (int i = 0; i < 5; i++)
                 {
                     var q = k.Quads[i];
-                    k.Quads[i] = q = ArOf(i == 4 ? top : side, q.A, q.B, q.C, q.D, q.Out, q.Own);
-                    if (moved)
-                        continue;
-                    var o = had.Quads[i];  // (pushed a little: the light it had)
-                    q.La = o.La; q.Lb = o.Lb; q.Lc = o.Lc; q.Ld = o.Ld;
+                    k.Quads[i] = ArOf(i == 4 ? top : side, q.A, q.B, q.C, q.D, q.Out, q.Own);
+                }
+                arNow.DressCrate(this, k, p, z1);
+                if (moved)
+                    ArLightPiece(k);
+                for (int i = 0; i < k.Quads.Count; i++)
+                {
+                    var q = k.Quads[i];
+                    if (!moved && i < had.Quads.Count)
+                    {
+                        var o = had.Quads[i];  // (pushed a little: the light it had)
+                        q.La = o.La; q.Lb = o.Lb; q.Lc = o.Lc; q.Ld = o.Ld;
+                    }
                     q.La.a = q.Lb.a = q.Lc.a = q.Ld.a = a;
                     k.Quads[i] = q;
                 }
-                if (moved)
-                    ArLightPiece(k);
                 k.Lit = true;
                 arCrates[p.Id] = k;
             }

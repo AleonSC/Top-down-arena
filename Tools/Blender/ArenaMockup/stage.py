@@ -140,7 +140,7 @@ def camera():
         eye, look = at(*[float(v) for v in E('EYE', '452,566,74').split(',')]), at(*[float(v) for v in E('AT', '860,428,14').split(',')])
         o.matrix_world = Matrix.Translation(eye) @ (look - eye).to_track_quat('-Z', 'Y').to_matrix().to_4x4()
         c.angle = math.radians(float(E('FOV', '30')))
-        c.dof.use_dof, c.dof.focus_distance, c.dof.aperture_fstop = True, (at(760, 455, 20) - eye).length, 1.1
+        c.dof.use_dof, c.dof.focus_distance, c.dof.aperture_fstop = True, (at(*[float(v) for v in E('FOCUS', '760,455,20').split(',')]) - eye).length, 1.1
         c.clip_end = 400
         return
     k = D['cam']
