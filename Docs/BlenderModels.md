@@ -15,7 +15,8 @@ the figure built in code. Waiting for the owner's pick. Top-down is unchanged.
 | Storm Herald | yes | `HeraldBlender.cs` |
 | Hive Queen | yes | `QueenBlender.cs`, her moves animated (`QueenMoves.cs`) |
 | Devourer | yes | `DevourerBlender.cs` |
-| Singularity, Eclipse | yes | `OmenBlender.cs` |
+| Singularity | yes | `OmenBlender.cs`, its moves animated (`SingMoves.cs`) |
+| Eclipse | yes | `OmenBlender.cs` |
 
 **The Hive Queen's faction is modelled and posed (Dec 24, the owner's ask)**: all eight bees, on by default; F1, World, "Blender Hive bees (3D view)"
 switches back to the insects built in code. Her own Drones, Bombers and Eggs are too (the same day, the same switch: `QueenKinBlender.cs`), and
@@ -278,6 +279,33 @@ Status: **built (Dec 25)**, 3D view only; top-down is unchanged. As the Warden's
 
 A new clip: `m.clip(name, length, loops)` in `reaper_moves.py`, then a case in `RpClip` or `RpDualClip` (`ReaperMoves.cs`).
 
+## The Singularity's moves
+
+Status: **built (Dec 25)**, 3D view only; top-down is unchanged. It has no limbs, so what is left of its cage became them: six arcs of dark metal, each its own part, that reach, clench, aim and whip. Its disc of light is simulated as cloth.
+
+- `Tools/Blender/singularity_moves.py` has the 21 clips: the hole (its middle, size, which way it's stretched, how far into three), the six arms, the disc's pole, width and spin, its rocks on springs. `Tools/Blender/build.sh singularitymoves`
+  (10 s) writes `Assets/Resources/Models/SingularityMoves.bytes` (810 KB). `CLOTH=0` skips the cloth, `BLEND=<file.blend>` saves the scene.
+- `SingMoves.cs` picks the clip and its time (`SgClip`) and draws the figure from it (`SgFigure`): the hole pulled about (`SgHoleAt`), the disc an eighth at a time laid on its cloth (`SgDiscAt`), the light its arms leave (`SgSweep`), the
+  lasers' mouths (`SgMuzzles`). Without the file it's posed in code as before (`BmSingularity`).
+- **On the shot, always**: `SingState.ShotIn`, `ShotEvery` and `Arm`, which way its spiral's streams leave (`SingBeat` in `Core/Singularity.cs`; suite `singbeat`). The Slingshot's are its throws, the last stand's its rings of orbs; lasers,
+  cages, the white hole and the shards go by the turn's own clock.
+
+| Turn | What it does |
+|---|---|
+| Pull | rears up with every arm wide, slams them on the floor and hauls it in, pair after pair between the spiral's streams, the disc a whirlpool under it |
+| Collapse | crushed into itself with its arms clenched round it, then thrown wide open as the ring leaves |
+| Lasers | a gulp and a kick for each orb; its arms swing down and lock in pairs astride the beams, which pour out of it over the disc and down to the floor |
+| Cage | a hand opened wide, snapped shut as the cages do; its fist tightens as they shrink and springs open when they're gone |
+| Slingshot | two arms of three, whirled: one lashes out to the debris with each throw, toward whoever is nearest |
+| Twin lasers | the same as the lasers, three arms to a beam |
+| Hawking | boils, jolts and bristles with each ring of shots; a ring of light runs out over the black and is at its edge as they leave |
+| White hole | hugs everything in and glows, turns inside out in white, strains to push, sags and is black again |
+| Split | three pairs of arms take hold and tear it in three; the cinder left keeps a pair on each shard; a gulp makes it whole |
+| Last stand | thrashes, torn wide open with each ring of orbs |
+| Change of phase | falls in on itself for two seconds, then bursts out as the next |
+
+A new clip: `m.clip(name, length, loops)` in `singularity_moves.py`, then a case in `SgClip` (`SingMoves.cs`).
+
 ## The heroes
 
 `heroes.py` builds a file a class (`build.sh heroes [Knight ...]`: 15 to 35 s each, all three roles in it), from `hero_kit.py` (a body, limbs, hands, boots, straps, cloth,
@@ -433,7 +461,7 @@ Eight players walking with their weapons, one of each class, the whole scene (4.
 ## Previews
 
 `VIEW=3d NINJA=0 MODELCLEAN=1 MODELSHEET=enemies:Warden MODELTURN=0.5 ZOOM=4 CAMAT=600,300 Tools/Preview/shot.sh x hud 1 -50 1`; add
-`WARDENOLD=1` for the figure built in code. His moves, through the real fight: `WARDENMOVE=Fan,0 NINJA=0 VIEW=3d ZOOM=3 CAMAT=warden FRAMES=60 CLIPSTEP=2 FPS=30 Tools/Preview/clip.sh fan hud -50 9 1`; the Queen's: `QUEENMOVE=Bombers,0,20 CAMAT=queen` the same way, the Reapers': `REAPERMOVE=Lines,0 CAMAT=dusk` (or `dawn`, `reapers`). The bees: `MODELSHEET=enemies:Worker,Soldier~p1,Hornet~p1~wind0.7,HoneyLobber~lob0.8` (each with its state:
+`WARDENOLD=1` for the figure built in code. His moves, through the real fight: `WARDENMOVE=Fan,0 NINJA=0 VIEW=3d ZOOM=3 CAMAT=warden FRAMES=60 CLIPSTEP=2 FPS=30 Tools/Preview/clip.sh fan hud -50 9 1`; the Queen's: `QUEENMOVE=Bombers,0,20 CAMAT=queen` the same way, the Reapers': `REAPERMOVE=Lines,0 CAMAT=dusk` (or `dawn`, `reapers`), the Singularity's: `SINGMOVE=-Slingshot,0.4 CAMAT=sing` (`-`: from the breather before that turn). The bees: `MODELSHEET=enemies:Worker,Soldier~p1,Hornet~p1~wind0.7,HoneyLobber~lob0.8` (each with its state:
 `MODELPOSE` in `ShotModels.cs`), `HIVEOLD=1` for the ones built in code. The Queen's own: `enemies:HiveDrone,HiveDrone~guard,HiveBomber~p2,HiveEgg~h0.4` (HiveDrone: a Shard with her in
 the room; `~guard`: shielding her), `minions:HiveDrone,HiveDrone~dazed,HiveBomber`, and her eggs in the air with `FLANKERS=1 QUEENHOLD=lay,0.35`.
 The cult: `enemies:Wisp,Acolyte~p1~s0.4,ScytheWraith~p2,Mourner~p1,Lamplighter~wind0.9,Gravedigger~h0.2`, `CULTOLD=1` for the ones built in code.

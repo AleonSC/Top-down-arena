@@ -478,6 +478,7 @@ static partial class Program
         Test("wardenbeat", "the Warden's countdown to his next volley, which his moves are timed by: right at any fire rate, the same on a client", () => WardenBeatTest(Dt)),
         Test("queenbeat", "the Hive Queen's countdown to her next volley and which side her bombers take, which her moves are timed by: right at any fire rate, the same on a client", () => QueenBeatTest(Dt)),
         Test("reaperbeat", "each Twin Reaper's countdown to its next volley and which way the spiral's streams leave, which their moves are timed by: right at any fire rate, the same on a client", () => ReaperBeatTest(Dt)),
+        Test("singbeat", "the Singularity's countdown to its next volley and which way its spirals' streams leave, which its moves are timed by: right at any fire rate, the same on a client", () => SingBeatTest(Dt)),
         Test("wardencycle", "the Campaign's Warden cycle: one lesson a wave (Rioters, guards, shields, gas, tasers, squads, the Riot line) (one guaranteed star enemy each)", () => WardenCycleTest(Dt)),
         Test("checkpoints", "checkpoints and lives: a boss leaves a checkpoint, a wipe with a life left retries from it (score cut), Play again or no lives end the run", () => CheckpointsTest(Dt)),
         Test("variants", "enemy variants: the Rioter's Ball and Chain spawns in its place, slower, and the client sees it", () => EnemyVariantsTest(Dt)),

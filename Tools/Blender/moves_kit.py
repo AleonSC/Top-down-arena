@@ -20,7 +20,7 @@ def unit(v): v = np.asarray(v, float); return v / max(1e-9, np.linalg.norm(v))
 
 class Clip:
     def __init__(self, name, length, loops=False, spin=0.0, run=None):
-        self.name = name; self.length = length; self.loops = loops; self.keys = []; self.shakes = []; self.spin = spin; self.run = run
+        self.name = name; self.length = length; self.loops = loops; self.keys = []; self.shakes = []; self.spin = spin; self.run = run; self.round = {}  # (a loop's controls that have gone on by this much each time round)
     def __call__(self, t, ease=None, **kw): self.keys.append((t, ease, kw)); return self
     def shake(self, t0, t1, chan, amp, period=0.09):
         """Trembling: Blender's noise on a control between two times."""
@@ -71,7 +71,7 @@ class Rig:
             marks.append((at, None, self.rest)); n = int(round(c.length * FPS)); c.lead = at; c.start = start = at + 40 + (n if c.loops else 0); c.end = start + n; c.frames = n if c.loops else n + 1
             at = c.end + 6 + (n if c.loops else 0); c.keys.sort(key=lambda k: k[0]); used = set(k for _, _, kw in c.keys for k in kw)
             if c.loops:
-                for off in (-n, 0, n): marks.append((start + off, None, {k: v for k, v in self.rest.items() if k not in used})); marks += [(start + off + t * FPS, ease, kw) for t, ease, kw in c.keys if t < c.length]
+                for off in (-n, 0, n): marks.append((start + off, None, {k: v for k, v in self.rest.items() if k not in used})); marks += [(start + off + t * FPS, ease, {k: tuple(np.add(v, np.multiply(c.round[k], off // n))) if k in c.round else v for k, v in kw.items()}) for t, ease, kw in c.keys if t < c.length]
             else:
                 first = dict(self.rest)
                 for t, _, kw in c.keys:

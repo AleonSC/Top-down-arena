@@ -660,13 +660,15 @@ namespace Arena
                         e.FireT -= edt * mult * (1f - e.Suppress) * (e.FsgSmokeT > 0f ? 1f - FsgSmokeSlow : 1f);  // the Riot Repeater's suppression (Weapons.cs); Five Shadow Gong's smoke (FiveShadowGong.cs)
                     // A regular shooter glows just before it fires (Readability.cs); one that never shoots (a Pylon, a Decoy) doesn't.
                     float rateNow = mult * (1f - e.Suppress);
-                    if (e.Type == EnemyType.Warden || e.Type == EnemyType.HiveQueen || IsTwin(e.Type))  // (what their animated moves are timed by: Warden.cs, Queen.cs, Reapers.cs)
+                    if (e.Type == EnemyType.Warden || e.Type == EnemyType.HiveQueen || e.Type == EnemyType.Singularity || IsTwin(e.Type))  // (what their animated moves are timed by: Warden.cs, Queen.cs, Singularity.cs, Reapers.cs)
                     {
                         float pace = rateNow * (e.FsgSmokeT > 0f ? 1f - FsgSmokeSlow : 1f) * edt / dt;
                         if (e.Type == EnemyType.Warden)
                             WardenBeat(e, pace);
                         else if (e.Type == EnemyType.HiveQueen)
                             QueenBeat(e, pace);
+                        else if (e.Type == EnemyType.Singularity)
+                            SingBeat(e, pace, edt / dt, dt);
                         else
                             ReaperBeat(e, pace);
                     }

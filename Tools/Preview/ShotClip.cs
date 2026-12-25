@@ -17,7 +17,7 @@ static partial class Shot {
       Time.deltaTime = Time.unscaledDeltaTime = step / 60f; Time.frameCount++;
       GL.Tris.Clear(); GUI.Log.Clear();
       Event.current = new Event { mousePosition = Event.current.mousePosition };
-      if (movesOf != null && (reaperMoves || Environment.GetEnvironmentVariable("CAMAT") == "warden" || Environment.GetEnvironmentVariable("CAMAT") == "queen")) {  // (WARDENMOVE, QUEENMOVE, REAPERMOVE: the camera goes with the boss, not leaning toward the pointer)
+      if (movesOf != null && (reaperMoves || Array.IndexOf(new[] { "warden", "queen", "sing" }, Environment.GetEnvironmentVariable("CAMAT")) >= 0)) {  // (WARDENMOVE, QUEENMOVE, REAPERMOVE, SINGMOVE: the camera goes with the boss, not leaning toward the pointer)
         typeof(ArenaApp).GetField("camFocus", f2).SetValue(app, reaperMoves ? ReaperCam() : movesOf.Disp); typeof(ArenaApp).GetField("tdLean", f2).SetValue(app, V2.Zero);
       }
       draw.Invoke(app, null);

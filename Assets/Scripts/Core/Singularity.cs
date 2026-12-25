@@ -27,6 +27,7 @@ namespace Arena
         public float Horizon;            // the event horizon's radius (Spaghettify and the last stand), else 0
         public float DiskT;              // the accretion disk's clock: where its orbs are
         public int DiskGone;             // outer-ring slots flung off by the Slingshot (bit per slot)
+        public float Arm;                // which way the first of its spiral's three streams leaves (Pull, the last stand), for its animated moves
 
         // Host only.
         public float StageT, Orbit, RingT, RefillT;
@@ -48,8 +49,8 @@ namespace Arena
         // Phase (replicated) tells clients what to draw.
         public const byte SingNormal = 0, SingPull = 1, SingCollapse = 2, SingCage = 3, SingLaserWarn = 4, SingLasers = 5,
             SingRest = 6, SingSlingshot = 7, SingHawking = 8, SingWhiteHole = 9, SingSplit = 10, SingLast = 11, SingShift = 12;
-        const float SingLockdownAt = 0.65f, SingSpaghettiAt = 0.3f, SingLastAt = 0.1f, SingTransTime = 2f;
-        const float LaserWarnAt = 1.5f, LaserOnAt = 2.3f;  // seconds into the Lasers turn
+        const float SingLockdownAt = 0.65f, SingSpaghettiAt = 0.3f, SingLastAt = 0.1f;
+        public const float SingTransTime = 2f, LaserWarnAt = 1.5f, LaserOnAt = 2.3f;  // (the lasers': seconds into their turn)
         public const int LaserCount = 3;
         public const float LaserWidth = 10f, LaserSpin = 0.32f;  // radians per second, always counter-clockwise
         public const float TwinLaserSpin = 0.45f, TwinLaserWarn = 0.8f;
@@ -63,6 +64,9 @@ namespace Arena
         const float HorizonStart = 70f, HorizonEnd = 170f, HorizonGrow = 20.5f, HorizonLast = 190f;
         const float SpaghettiPull = 60f, LastPull = 110f, WhitePush = 260f;
         public const float ShardOrbit = 220f, ShardSpin = 0.7f;
+        // Its volleys: the first this long into a turn, then each this long after the last (seconds of FireT), a spiral's turned this far
+        const float SingShotsAt = 0.3f, SingPullEvery = 0.13f, SingPullTurn = 0.21f, CollapseEvery = 0.9f, SingOrbsEvery = 0.65f, HawkingEvery = 0.6f, SingShardsEvery = 0.22f,
+            SingLastEvery = 0.1f, SingLastTurn = 0.19f, SingLastRingEvery = 1.6f;
 
         // Corner wells
         public const float WellPullRange = 420f;      // players' shots this close bend into a corner well
@@ -288,7 +292,7 @@ namespace Arena
             s.NextTurn(this, SingTurns, SingTimes);
             s.RingT = 0f;
             s.Reversed = false;
-            e.FireT = 0.3f;
+            e.FireT = SingShotsAt;
             if (s.Turn == SingTurn.Cage)
                 SpawnCages(e);
             if (s.Turn == SingTurn.Pull || s.Turn == SingTurn.Collapse || s.Turn == SingTurn.WhiteHole)
@@ -405,27 +409,27 @@ namespace Arena
             switch (s.Turn)
             {
                 case SingTurn.Pull:  // gravity pull: slow three-armed spiral
-                    e.FireT = 0.13f;
-                    e.Ang += 0.21f;
+                    e.FireT = SingPullEvery;
+                    e.Ang += SingPullTurn;
                     EnemyRing(e, 3, e.Ang, 110f, Defs.SmallShot);
                     break;
                 case SingTurn.Collapse:  // rings, each turned half a gap
-                    e.FireT = 0.9f;
+                    e.FireT = CollapseEvery;
                     e.Ang += MathX.Pi / 26f;
                     EnemyRing(e, 26, e.Ang, 170f, Defs.SmallShot);
                     break;
                 case SingTurn.Lasers:  // the purple spiral (the lasers are separate)
-                    e.FireT = 0.65f;
+                    e.FireT = SingOrbsEvery;
                     e.Ang += 0.3f;
                     EnemyRing(e, 4, e.Ang, 150f, Defs.BigShot);
                     break;
                 case SingTurn.Hawking:  // radiation off the horizon's edge
-                    e.FireT = 0.6f;
+                    e.FireT = HawkingEvery;
                     e.Ang += 0.17f;
                     EnemyRing(e, 18, e.Ang, 160f, Defs.SmallShot);
                     break;
                 case SingTurn.Split:  // each shard a two-armed spiral
-                    e.FireT = 0.22f;
+                    e.FireT = SingShardsEvery;
                     e.Ang += 0.35f;
                     foreach (var o in Enemies.Values)
                         if (o.Type == EnemyType.SingularityShard && o.ParentId == e.Id && !IsSpawning(o))
@@ -436,13 +440,13 @@ namespace Arena
                             }
                     break;
                 case SingTurn.Last:  // a three-armed spiral and a ring of big orbs every 1.6 s
-                    e.FireT = 0.1f;
-                    e.Ang += 0.19f;
+                    e.FireT = SingLastEvery;
+                    e.Ang += SingLastTurn;
                     EnemyRing(e, 3, e.Ang, 150f, Defs.SmallShot);
-                    s.RingT -= 0.1f;
+                    s.RingT -= SingLastEvery;
                     if (s.RingT <= 0f)
                     {
-                        s.RingT = 1.6f;
+                        s.RingT = SingLastRingEvery;
                         EnemyRing(e, 18, e.Ang * 0.5f, 110f, Defs.BigShot);
                     }
                     break;
@@ -450,6 +454,48 @@ namespace Arena
                     e.FireT = 0.2f;
                     break;
             }
+        }
+
+        /// The turn before (-1) or after (+1) this one in its phase's round.
+        public static SingTurn SingTurnBeside(SingState s, int by) => s.Beside(SingTurns, by);
+
+        /// How many of the last stand's volleys until its next ring of orbs, that volley with it (RingT, as SingularityFire counts it down).
+        static int SingLastVolleys(float ringT)
+        {
+            int n = 1;
+            for (ringT -= SingLastEvery; ringT > 0f; ringT -= SingLastEvery)
+                n++;
+            return n;
+        }
+        static readonly int SingLastRound = SingLastVolleys(SingLastRingEvery);
+
+        /// Every host tick: when its next volley leaves, whatever its fire rate (`pace`: seconds of FireT a second), in the breather before a turn too,
+        /// for its moves (SingMoves.cs): the Slingshot's are its flings, in its own time (`flow`: seconds of it a second), the last stand's its rings
+        /// of orbs; and which way its spiral's streams leave.
+        void SingBeat(Enemy e, float pace, float flow, float dt)
+        {
+            var s = e.Sing;
+            if (s == null || pace <= 0f)
+                return;
+            bool rest = s.Turn == SingTurn.Rest;
+            var turn = s.TransT > 0f || s.Step < 0 ? SingTurn.Rest : rest ? SingTurnBeside(s, 1) : s.Turn;
+            float every = turn == SingTurn.Pull ? SingPullEvery : turn == SingTurn.Collapse ? CollapseEvery : turn == SingTurn.Lasers ? SingOrbsEvery : turn == SingTurn.Hawking ? HawkingEvery : 0f;
+            float left = (rest ? SingShotsAt : Math.Max(0f, e.FireT)) / pace, gone = Math.Min(1f, Math.Max(0f, 1f - e.FireT / (turn == SingTurn.Last ? SingLastEvery : SingPullEvery)));
+            s.ShotEvery = every / pace;
+            if (turn == SingTurn.Slingshot)
+            {
+                s.ShotEvery = SlingEvery / flow;
+                left = rest ? 0f : Math.Max(0f, s.RingT) / flow;
+            }
+            else if (turn == SingTurn.Last)
+            {
+                float step = (float)Math.Ceiling(SingLastEvery / (pace * dt) - 0.001f) * dt;  // (it fires on a tick, and that short a wait is only a few)
+                s.ShotEvery = SingLastRound * step;
+                left += (SingLastVolleys(s.RingT) - 1) * step;
+            }
+            s.ShotIn = s.ShotEvery <= 0f ? 0f : left + (rest ? Math.Max(0f, s.TurnLen - s.TurnT) / flow : 0f);
+            if (!rest && (turn == SingTurn.Pull || turn == SingTurn.Last))
+                s.Arm = e.Ang + (turn == SingTurn.Pull ? SingPullTurn : SingLastTurn) * gone;
         }
 
         void SpawnCages(Enemy boss)
@@ -608,6 +654,8 @@ namespace Arena
             s.Float(ref q.Horizon);
             s.Float(ref q.DiskT);
             s.Int(ref q.DiskGone);
+            q.SyncBeat(s);
+            s.Float(ref q.Arm);
             if (s.Reading)
             {
                 q.Stage = (SingStage)stage;
@@ -616,7 +664,7 @@ namespace Arena
             }
         }
 
-        /// Clients, each frame: the disk keeps turning and the turn clock runs between snapshots.
+        /// Clients, each frame: the disk keeps turning, and the turn's clock and its countdowns run between snapshots.
         void UpdateSingView(float dt)
         {
             if (IsHost)
@@ -624,8 +672,14 @@ namespace Arena
             foreach (var e in Enemies.Values)
                 if (e.Type == EnemyType.Singularity && e.Sing != null)
                 {
-                    e.Sing.DiskT += dt;
-                    e.Sing.TurnT += dt;
+                    var q = e.Sing;
+                    q.DiskT += dt;
+                    q.TurnT += dt;
+                    if (q.TransT > 0f)
+                        q.TransT = Math.Max(0.001f, q.TransT - dt);  // (the host says when it's over)
+                    q.CountDown(dt);
+                    if (q.ShotEvery > 0f && (q.Turn == SingTurn.Pull || q.Turn == SingTurn.Last))
+                        q.Arm += (q.Turn == SingTurn.Pull ? SingPullTurn : SingLastTurn * SingLastRound) * dt / q.ShotEvery;
                 }
         }
 
