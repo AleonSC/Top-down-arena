@@ -41,7 +41,7 @@ namespace Arena
             const float RainHigh = 190f, RainFast = 640f, RainSlant = 0.95f, RainPer = 0.0026f, RainWide = 0.95f;  // how high it starts, how fast it falls, how far east for each unit down, streaks for each square unit
             const int RainMost = 2600, Lands = 340, Scuds = 7;
             const float LandFor = 0.17f, ScudFast = 95f, ScudZ = 100f;
-            const float WaveFor = 1.35f, WaveRest = 2.2f, HangFor = 2.6f;   // seconds: a wave in the air, the most between two, its spray after
+            const float WaveFor = 1.35f, WaveRest = 1.6f, HangFor = 3.1f;   // seconds: a wave in the air, the most between two, its spray after
             const float StrikeEvery = 6.5f, StrikeFor = 0.5f, BoltHigh = 300f, BoltWide = 120f;
             const int Moments = 6;                                          // a wave's pictures (stormcoast.py, MOMENTS)
             static readonly string[,] Waves = Named("wave", 2, Moments);
@@ -175,12 +175,12 @@ namespace Arena
                 float hang = (age - 0.35f) / HangFor;
                 if (hang > 0f && hang < 1f)
                 {
-                    float much = Mathf.Clamp01(hang * 6f) * (1f - hang) * 0.80f * k, grown = big * (0.62f + 0.55f * hang);
+                    float much = Mathf.Clamp01(hang * 6f) * (1f - hang) * 0.70f * k, grown = big * (0.62f + 0.55f * hang);
                     for (int i = 0; i < 2; i++)
                     {
                         var p = at + new Vector3(r.In.X, r.In.Y, 0f) * (10f + 44f * hang) + right * ((26f + 20f * i) * hang + (i * 34f - 17f) * big) + new Vector3(0f, 0f, 32f * big + 12f * hang);
                         Near(a, p, 6f);
-                        a.ArPutWire(Standing(Puffs[(seed >> 2 & 3 ^ i) & 3], p, 132f * grown, 96f * grown, Vector3.zero, Mist.WithAlpha(much)), right);
+                        a.ArPutWire(Standing(Puffs[(seed >> 2 & 3 ^ i) & 3], p, 158f * grown, 104f * grown, Vector3.zero, Mist.WithAlpha(much)), right);
                     }
                 }
                 float f = age / WaveFor * Moments - 0.5f;
@@ -248,7 +248,7 @@ namespace Arena
                 a.ArHalo(foot, new Color(0.80f, 0.90f, 1f, 0.7f * e), 26f, 12);
                 bool was = a.pvGlowNow, turned = Of(n + 7300) < 0.5f;
                 a.pvGlowNow = true;
-                a.ArPutWire(new ArWire { A = strikeAt, B = strikeAt + new Vector3(0f, 0f, BoltHigh), Half = BoltWide * 0.5f, Pic = Bolts[(int)(Of(n + 7200) * Bolts.Length)], Col = new Color(0.62f * e, 0.62f * e, 0.62f * e, 1f), U0 = turned ? 1f : 0f, U1 = turned ? 0f : 1f },
+                a.ArPutWire(new ArWire { A = strikeAt, B = strikeAt + new Vector3(0f, 0f, BoltHigh), Half = BoltWide * 0.5f, Pic = Bolts[(int)(Of(n + 7200) * Bolts.Length)], Col = new Color(0.95f * e, 0.95f * e, 0.95f * e, 1f), U0 = turned ? 1f : 0f, U1 = turned ? 0f : 1f },
                     new Vector3(a.pvRight.x, a.pvRight.y, 0f));
                 a.pvGlowNow = was;
             }

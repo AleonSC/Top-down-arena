@@ -16,10 +16,10 @@ namespace Arena
             const float RingShare = 0.24f, DrainShareOf = 0.42f, LadderShare = 0.62f, HornShare = 0.80f;  // of whole panels without a lamp, one after the other
             const float RimRun = 108f, PostEvery = 144f, WaveEvery = 72f;
             const float Run = 504f, RunLong = 580f, Spill = 252f, SpillLong = 296f;  // foam and sea, falling water: how much before it begins again, and how much there is (stormcoast.py: RUN, LAP, SPILL, SLIP)
-            const float SeaZ = -46f, SeaBig = 1.5f, SeaCell = 108f, SeaFar = 760f;
+            const float SeaZ = -46f, SeaCell = 108f, SeaBig = 11f * SeaCell / Run, SeaFar = 760f;
             static readonly string[] Stones = { "stone0", "stone1", "stone2", "stone3", "stone4" }, Feet = { "foot0", "foot1" }, Cornices = { "cornice0", "cornice1", "cornice2" }, Copes = { "cope0", "cope1", "cope2" };
             static readonly string[] Lids = { "lid0", "lid1", "lid2", "lid3", "lid4", "lid5" }, Weeds = { "weed0", "weed1", "weed2" }, Falls = { "fall0", "fall1", "fall2" }, Laces = { "lace0", "lace1", "lace2" }, Floats = { "floats0", "floats1", "floats2", "floats3" };
-            static readonly Color Shine = new Color(0.50f, 0.50f, 0.50f, 1f), Water = new Color(0.44f, 0.50f, 0.54f, 1f), Mist = new Color(0.72f, 0.81f, 0.86f, 1f);  // (lit by themselves: a half is as it was made; the mist is only a colour)
+            static readonly Color Water = new Color(0.44f, 0.50f, 0.54f, 1f), Mist = new Color(0.72f, 0.81f, 0.86f, 1f);  // (lit by itself: a half is as it was made; the mist is only a colour)
 
             enum On { Nothing, Ring, Drain, Ladder, Horn, Lamp }
 
@@ -56,9 +56,9 @@ namespace Arena
             /// The same flat on a wall, `d` off it: what of it lies in s0..s1.
             static ArQuad OnWall(ArenaApp a, string pic, ArRun r, float mid, float wide, float z, float high, float d, float s0, float s1) => Hung(a, pic, r, mid, wide, z - high * 0.5f, z + high * 0.5f, d, s0, s1);
 
-            static ArQuad Brighter(ArQuad q, float k)
+            static ArQuad Tinted(ArQuad q, float r, float g, float b)
             {
-                q.Own = new Color(q.Own.r * k, q.Own.g * k, q.Own.b * k, q.Own.a);
+                q.Own = new Color(q.Own.r * r, q.Own.g * g, q.Own.b * b, q.Own.a);
                 return q;
             }
 
@@ -116,10 +116,10 @@ namespace Arena
                 Mould(a, p, r, ArOneOf(Feet, place.x, place.y, 31), s0, s1, e0, e1, FootOut, 0f, FootIn, FootHigh, 0f, 1f);
                 if (on == On.Drain) p.Quads.Add(OnWall(a, "drain", r, mid, 34f, 37f, 38f, 1f, s0, s1));
                 if (on == On.Ring) p.Quads.Add(OnWall(a, "ring", r, mid, 76f, 24f, 52f, 5f, s0, s1));
-                if (on == On.Horn) p.Quads.Add(Brighter(OnWall(a, "horn", r, mid, 32f, 37f, 44f, 3f, s0, s1), 1.7f));
+                if (on == On.Horn) p.Quads.Add(Tinted(OnWall(a, "horn", r, mid, 32f, 37f, 44f, 3f, s0, s1), 1.7f, 1.4f, 1.3f));
                 Mould(a, p, r, ArOneOf(Cornices, place.x, place.y, 32), s0, s1, e0, e1, LedgeOut, LedgeLow, LedgeOut, LedgeHigh, 0f, 1f);
                 if (on == On.Ladder) p.Quads.Add(OnWall(a, "ladder", r, mid, 18f, 38f, 80f, 5.4f, s0, s1));
-                p.Quads.Add(OnWall(a, ArOneOf(Weeds, place.x, place.y, 6), r, mid, ArPanel, 12f, 34f, 5f, s0, s1));
+                p.Quads.Add(Tinted(OnWall(a, ArOneOf(Weeds, place.x, place.y, 6), r, mid, ArPanel, 13.5f, 38f, 5f, s0, s1), 1.15f, 1.4f, 0.9f));
             }
 
             /// The piles on the joints, the lamps, the drains' water, what runs off the tops, and the foam along the foot.
@@ -130,7 +130,7 @@ namespace Arena
                 bool gpu = a.pvGpu, inside = a.ArOnFloor(ahead.x, ahead.y);
                 for (float s = r.First; gpu && s < r.Len - 3f; s += ArPanel)
                     if (s > 3f)
-                        a.arPieces.Add(new ArPiece { Mid = r.At(s, 38f, 4.6f), R = 50f, Near = 5f, Solid = true, Wires = new[] { Standing("pile", r.At(s, 38.5f, 4.6f), 14f, 88f, face, new Color(1.5f, 1.5f, 1.5f, 1f)) } });
+                        a.arPieces.Add(new ArPiece { Mid = r.At(s, 38f, 4.6f), R = 50f, Near = 5f, Solid = true, Wires = new[] { Standing("pile", r.At(s, 38.5f, 4.6f), 14f, 88f, face, new Color(1.18f, 1.02f, 0.92f, 1f)) } });
                 for (float s = r.First; s + ArPanel < r.Len + 0.1f; s += ArPanel)
                 {
                     float mid = s + ArHalf;
@@ -138,13 +138,13 @@ namespace Arena
                     if (on == On.Lamp)
                     {
                         if (inside)
-                            {
+                        {
                             a.arLamps.Add(new ArLamp { At = r.At(mid, LampZ, 20f), Out = r.Out, Light = LampLight, Down = 1.7f });
                             a.arPaint.Add(Pool(a, r, mid));
                         }
-                        var p = new ArPiece { Mid = r.At(mid, 41f, 10f), R = 26f, Near = 4f, Out = r.Out, Solid = true, Glow = true, Halo = new Color(1f, 0.80f, 0.50f, 0.20f), HaloR = 22f };
-                        if (gpu) p.Wires = new[] { Standing("lamp", r.At(mid, 45f, 10f), 19f, 26f, Vector3.zero, Shine) };
-                        else a.ArBoxQuads(p.Quads, p.Mid.x - 4f, p.Mid.y - 4f, 36f, p.Mid.x + 4f, p.Mid.y + 4f, 48f, LampLight);
+                        var p = new ArPiece { Mid = r.At(mid, 36f, 11f), R = 28f, Near = 4f, Out = r.Out, Solid = true, Glow = true, Halo = new Color(1f, 0.82f, 0.48f, 0.42f), HaloR = 11f };
+                        if (gpu) p.Wires = new[] { Standing("lamp", r.At(mid, 45f, 10f), 19f, 26f, Vector3.zero, new Color(0.46f, 0.36f, 0.36f, 1f)) };
+                        else a.ArBoxQuads(p.Quads, p.Mid.x - 4f, p.Mid.y - 4f, 32f, p.Mid.x + 4f, p.Mid.y + 4f, 44f, LampLight);
                         a.arPieces.Add(p);
                     }
                     else if (on == On.Drain)
@@ -266,7 +266,7 @@ namespace Arena
                 if (Post(x0, y0, x1, y1, alongX, first + ArHalf, WaveEvery, -0.1f, out c))
                 {
                     V2 into = alongX ? new V2(0f, a.ArOnFloor(mx, my + 44f) ? 1f : -1f) : new V2(a.ArOnFloor(mx + 44f, my) ? 1f : -1f, 0f);
-                    rimsNow.Add(new Rim { At = new Vector3(c.x, c.y, PvWallH), In = into, Big = into.Y > 0f ? 1.5f : into.Y < 0f ? 1.05f : 1.1f, Share = into.Y > 0f ? 0.7f : into.Y < 0f ? 0.62f : 0.5f });
+                    rimsNow.Add(new Rim { At = new Vector3(c.x, c.y, PvWallH), In = into, Big = into.Y > 0f ? 1.5f : into.Y < 0f ? 1.05f : 1.1f, Share = into.Y > 0f ? 0.86f : into.Y < 0f ? 0.80f : 0.62f });
                 }
             }
 

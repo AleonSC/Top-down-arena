@@ -23,7 +23,7 @@ LOW = math.cos(DOWN)           # so much of an upright thing's height is left, s
 RUN, LAP = 504., 76.          # how far foam and sea go before they begin again, and what they have more
 SPILL, SLIP = 252., 44.        # the same of falling water
 m = h.harbour()
-m.lid = [concrete('Top %d' % k, c, 1., .85, .46) for k, c in enumerate(((.290, .350, .355), (.335, .396, .398), (.250, .306, .315)))]  # (blotchier: there's no sky in them here)
+m.lid = [concrete('Top %d' % k, c, 1., .85, .46) for k, c in enumerate(((.285, .342, .346), (.340, .402, .402), (.232, .284, .292)))]  # (blotchier: there's no sky in them here)
 m.slat = [timber('Pot slat %s' % w, (.45, .31, .205), w, .5, .6) for w in 'xy']  # (brighter than the mockup's: no lamp shines on them here)
 
 
@@ -265,17 +265,21 @@ def pool():
 
 
 def sea():
-    """The sea from above: steep crests with foam torn off them, the same again every RUN both ways."""
+    """The sea from above: long dark swells, foam on their crests and drawn out along the wind, the same again every RUN both ways."""
     x, y = grid(RUN + LAP, RUN, 1.6)
     o = (RUN, RUN)
-    wx, wy = x + 26 * noise(x, y, o, (4, 4), 11), y + 22 * noise(x, y, o, (5, 4), 12)
-    tall = sum(a * (1 - np.abs(noise(wx, wy, o, c, 20 + i)) * 1.9) for i, (a, c) in enumerate(((1., (3, 7)), (.55, (6, 13)), (.30, (13, 25)), (.16, (26, 48))))) / 2.01
+    wx, wy = x + 34 * noise(x, y, o, (3, 3), 11), y + 26 * noise(x, y, o, (4, 3), 12)
+    crest = lambda c, s: 1 - np.abs(noise(wx, wy, o, c, s)) * 1.9
+    tall = (crest((2, 5), 20) + .42 * crest((4, 9), 21) + .16 * crest((9, 20), 22) + .07 * crest((20, 44), 23)) / 1.65
     gy, gx = np.gradient(tall, 1 / 1.6)
-    lit = np.clip(.5 - 6.5 * gy - 3. * gx, 0, 1.4)
-    lace = 1 - np.abs(cloud(wx, wy, o, (18, 24), 31, 4, .62)) * 2.2
-    white = step(tall + .30 * (lace - .6), .74, .98) * step(lace, .15, .85) + .30 * step(lace, .78, 1.) * step(tall, .45, .8)
-    c = np.array((.050, .098, .126)) + (np.array((.200, .325, .365)) - np.array((.050, .098, .126))) * (step(tall, .2, .95) * (.35 + .75 * lit))[..., None]
-    return (np.clip(c + (np.array((.74, .83, .88)) - c) * np.clip(white, 0, 1)[..., None], 0, 1) * 255).round().astype(np.uint8)
+    lit = np.clip(.42 - 9. * gy - 4. * gx, 0, 1.5)
+    drawn = .5 + .5 * cloud(wx, wy, o, (5, 34), 31, 3, .55)  # (foam drawn out along the wind)
+    lace = 1 - np.abs(cloud(wx, wy, o, (12, 20), 35, 4, .62)) * 2.
+    cap = step(tall, .70, .97)
+    white = 1.05 * step(tall, .62, .94) * step(drawn, .28, .72) + .42 * step(tall, .42, .85) * step(drawn, .55, .9) + .35 * cap * step(lace, .4, .95)
+    deep, high = np.array((.036, .076, .098)), np.array((.270, .420, .470))
+    c = deep + (high - deep) * (step(tall, .12, .95) * (.25 + .85 * lit))[..., None]
+    return (np.clip(c + (np.array((.70, .80, .85)) - c) * np.clip(white, 0, 1)[..., None], 0, 1) * 255).round().astype(np.uint8)
 
 
 def bolt(seed):
