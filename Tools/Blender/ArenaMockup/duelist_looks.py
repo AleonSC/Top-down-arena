@@ -10,6 +10,12 @@ from reaper_looks import SHORT, lit, pads
 from wax import around, blob, on_face, on_top, soft, string
 
 
+def within(e, s):
+    """This lamp hangs inside the arena (outside, its light only pools on the dark deck below the last wall)."""
+    x, y = e.world(s, 4)
+    return -118 < x < 1718 and -18 < y < 918
+
+
 # --- shapes -----------------------------------------------------------------------------------------------------------------------------
 
 def turned(put, deg, u0=0., v0=0.):
@@ -371,7 +377,8 @@ def ballroom():
             for f in (-1.9, 1.9):
                 B.lathe(crystal, e.at(s + u + f, d, 38), (0, 0, -1), [(.01, 0), (.35, 1), (.9, 3.4), (.01, 5)], 5)
         c = e.at(s, 15, 53)
-        spot(c, c + e.n.to_3d() * .9 + Vector((0, 0, -1.4)), (1., .72, .42), 210, 150, .2, 1.)
+        if within(e, s):
+            spot(c, c + e.n.to_3d() * .9 + Vector((0, 0, -1.4)), (1., .72, .42), 210, 150, .2, 1.)
 
     # the tops: a crimson runner down every long wall; a gilt balustrade round the arena
     for p, q, d, n, rim in tops():
@@ -565,7 +572,8 @@ def opera():
         for u in (-15, 15):
             p = e.at(s + u, 8.5, 3)
             spot(p, e.at(s + u, -1, 40), (1., .70, .40), 120, 140, .12, 1.)
-        lit(e.at(s, 15, 9), (1., .70, .42), 22, .2)
+        if within(e, s):
+            lit(e.at(s, 15, 9), (1., .70, .42), 22, .2)
 
     # the tops: the fly floor, boards and ropes, sandbags; stage lamps round the rim
     have = set(WALLCELLS)
@@ -824,7 +832,8 @@ def maze():
         B.tube(m.iron, [e.at(s, 2.4, 8), e.at(s, 2.4, 54), e.at(s, 3.6, 59.6), e.at(s, 7, 61.6), e.at(s, 10, 60), e.at(s, 10.6, 56)], .95, 7)
         garden_lantern(m, lamp, e.at(s, 10.6, 44), 4.8)
         c = e.at(s, 19, 52)
-        spot(c, c + e.n.to_3d() * .8 + Vector((0, 0, -1.4)), (1., .70, .38), 420, 150, .25, 1.)
+        if within(e, s):
+            spot(c, c + e.n.to_3d() * .8 + Vector((0, 0, -1.4)), (1., .70, .38), 420, 150, .25, 1.)
         lit(e.at(s, 18, 42), (1., .70, .38), 24, .25)
     for p, q, d, n, rim in tops():  # the rim: balls and cones on stone feet, in turn
         if rim:
