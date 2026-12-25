@@ -94,30 +94,70 @@ static partial class Program
         return outcomes;
     }
 
-    // Level (upgrade picks) a team of Good bots has when each boss wave starts.
-    static void LevelReport(float dt)
+    // The level a party has as each Campaign boss arrives (the F1 dock's SKIP TO BOSS goes by it: Game.TypicalBossLevel): Good bots
+    // build and pick, every enemy dies as it spawns, so it's the level of a team that kills everything. run.sh 1 1 levels [players 1-3] [bosses] [first seed]
+    static void LevelReport(float dt, int players, int bosses, int seed)
     {
-        var host = new Session { AutoStart = 2, StartWave = 1 };
-        host.Game.Bot = true; host.Game.BotLevel = BotSkill.Good; host.Game.BotRerolls = false;
+        bool keepLong = Game.LongRunDefault, keepQuick = Session.QuickDefault;
+        Game.LongRunDefault = true;    // the Campaign's 100 waves (a report doesn't get a test's defaults: Program.Seeded)...
+        Session.QuickDefault = false;  // ...and not Quick Play, a new profile's default mode
+        Game.SeedForTests(seed);
         int port = nextPort++;
+        var host = new Session { AutoStart = players, StartWave = 1 };
         host.Host(port, "A", Role.Tank, 0);
-        var c = new Session(); c.Game.Bot = true; c.Game.BotLevel = BotSkill.Good; c.Game.BotRerolls = false;
-        c.Join("127.0.0.1", port, "B", Role.Dps, 0);
-        WaitForGame(host, c, dt);
-        int lastWave = 0;
-        for (int f = 0; f < 60 * 60 * 40 && host.Game.State != MatchState.GameOver && host.Game.Wave <= 30; f++)
+        host.Diff.Set(DiffKnob.Campaign, 1f);
+        var all = new List<Session> { host };
+        for (int i = 1; i < players; i++)
         {
-            Step(host, dt); Step(c, dt);
-            if (host.Game.Wave != lastWave && host.Game.State == MatchState.Fighting)
+            var c = new Session();
+            c.Join("127.0.0.1", port, "Friend " + i, i == 1 ? Role.Dps : Role.Healer, 0);
+            all.Add(c);
+        }
+        if (players == 1)
+            host.StartMatch();
+        for (int i = 0; i < 300 && !all.All(x => x.Screen == AppScreen.Game); i++)
+            foreach (var x in all) Step(x, dt);
+        var g = host.Game;
+        foreach (var x in all) { x.Game.BotLevel = BotSkill.Good; x.Game.BotRerolls = false; }
+        bool keepTimed = TimedWaves.Enabled, wasBoss = false;
+        TimedWaves.Enabled = false;  // (nobody has to fight them: the whole wave comes at once)
+        int seen = 0;
+        float idle = 0f, rest = 0f;
+        for (int f = 0; f < 60 * 60 * 200 && g.State != MatchState.GameOver && g.State != MatchState.Victory && seen < bosses; f++)
+        {
+            rest = g.State == MatchState.Intermission ? rest + dt : 0f;
+            bool bots = rest > 0f && (rest < 2f || g.AnyonePicking());  // (they only pick and build, then ready up: bots walking a big map are most of a step's cost)
+            foreach (var x in all)
             {
-                lastWave = host.Game.Wave;
-                var ps = host.Game.Players.Values.ToList();
-                Console.WriteLine("  wave {0,2} at {1,4:0}s: levels {2}, picks taken {3}, downs {4}", lastWave, host.Game.RunTime,
-                    string.Join("/", ps.Select(p => p.Level)), string.Join("/", ps.Select(p => p.Taken.Count)), string.Join("/", ps.Select(p => p.Run.Downs)));
+                x.Game.Bot = bots;
+                if (rest > 0f && !bots && x.Game.Me != null && !x.Game.Me.Ready)
+                    x.Game.SetMyReady(true);
+                Step(x, dt);
+            }
+            foreach (var p in g.Players.Values) p.DevGod = true;
+            bool boss = g.State == MatchState.Fighting && g.BossSlot;
+            if (boss && !wasBoss)
+            {
+                seen++;
+                Console.WriteLine("  {0} player(s), seed {1}: {2,-13} after wave {3,3}: level {4}  (SKIP TO BOSS {5}, Boss Lab {6}), rooms {7}", players, seed, Defs.Get(g.BossAt(g.Wave)).Name, g.ShownWave,
+                    string.Join("/", g.Players.Values.Select(p => p.Level)), Game.TypicalBossLevel(g.Wave), 1 + BossLab.TypicalPicks(g.Wave), g.Expanded.Count);
+            }
+            wasBoss = boss;
+            g.DevKillAll(1);
+            idle = g.State == MatchState.Fighting && g.Foes() == 0 ? idle + dt : 0f;
+            if (idle > 5f)  // (an unopened chest holds the wave: take it away, as ArenaBalance does)
+            {
+                foreach (var pr in g.Props.Values.Where(pr => pr.Kind == PropKind.Chest).ToList()) g.Props.Remove(pr.Id);
+                g.Loots.Clear();
+                idle = 0f;
             }
         }
-        Console.WriteLine("  ended: state {0} wave {1}", host.Game.State, host.Game.Wave);
-        host.Leave(""); c.Leave("");
+        if (seen < bosses)
+            Console.WriteLine("  {0} player(s), seed {1}: stopped at {2}, wave {3}", players, seed, g.State, g.ShownWave);
+        foreach (var x in all) x.Leave("");
+        TimedWaves.Enabled = keepTimed;
+        Game.LongRunDefault = keepLong;
+        Session.QuickDefault = keepQuick;
     }
 
     // Boss Lab: a party of smart bots fights the Warden, and the lab keeps score.

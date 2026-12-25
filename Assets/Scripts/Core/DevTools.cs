@@ -306,6 +306,7 @@ namespace Arena
             Cages.Clear();
             RemoveTemporaryMinions();
             HostClearEnemyBullets();
+            CloseUnusedPortal();  // (a wave cut short never opens its locked Data Gate)
             foreach (var p in Players.Values)
                 if (p.Downed)
                     RevivePlayer(p, 1f);
@@ -314,7 +315,53 @@ namespace Arena
             BossSlot = !boss && Bosses.Slotted && IsBossWave(Wave);  // (jumping to wave n lands on regular wave n, not the boss before it; boss: the boss after wave n)
             State = MatchState.Intermission;
             StateTimer = 2f;
+            foreach (var p in Players.Values)
+                if (p.Offer == null && !InChallenge(p))
+                    NextOffer(p);  // (levels won in the fight that was cut short: the break waits on their picks, so they are offered now)
             DoLog("dev: jumping to " + (boss ? "the boss after " : "") + "wave " + wave);
+        }
+
+        /// The boss wave SKIP TO BOSS goes to, in a Campaign: the next boss, or the one after it while that one is up already (its break
+        /// or its fight). 0: none.
+        public int DevNextBoss
+        {
+            get
+            {
+                if (Mode != GameMode.Campaign || State != MatchState.Intermission && State != MatchState.Fighting)
+                    return 0;
+                bool there = BossSlot || BossNext && State == MatchState.Intermission;
+                int wave = Bosses.NextBossWaveFrom(there ? Wave + 1 : Math.Max(1, Wave));
+                return Endless || wave <= MaxWave ? wave : 0;
+            }
+        }
+
+        /// The level a player typically has as each Campaign boss arrives, measured (Tools/SimTest/run.sh 1 1 levels: solo and duo alike, a trio
+        /// about 2 ahead); past the last (endless), 3 more a boss.
+        static readonly int[] BossLevels = { 8, 14, 18, 24, 29, 33, 36, 39, 43, 46 };
+
+        /// The level SKIP TO BOSS brings everyone to for the boss after track wave `wave`.
+        public static int TypicalBossLevel(int wave)
+        {
+            int boss = Math.Max(0, wave / CampaignBosses.Every - 1), last = BossLevels.Length - 1;
+            return BossLevels[Math.Min(boss, last)] + 3 * Math.Max(0, boss - last);
+        }
+
+        /// SKIP TO BOSS: straight to the break before the next boss (DevNextBoss), with everyone levelled up to what they'd typically have by
+        /// then. It is the usual break: the picks first, then the wave box and the boss gate, so the fight waits until the team goes.
+        public void DevSkipToBoss()
+        {
+            int wave = DevNextBoss;
+            if (!IsHost || wave == 0 || beamClock >= 0f)  // (not halfway through a beam)
+                return;
+            DevJumpToWave(wave, true);
+            int level = TypicalBossLevel(wave);
+            foreach (var p in Players.Values)
+                while (p.Level < level)
+                    LevelUpPlayer(p);
+            SummariseWave();  // (the wave box and the boss gate come with a wave's report: WaveReady.cs, BossGate.cs)
+            SendWaveSummary();
+            ClearReady();
+            SendSnapshot();
         }
 
         void BroadcastDevStats(Player p)

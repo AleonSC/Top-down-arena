@@ -65,7 +65,7 @@ There is no to-do file; the owner sends requests per session. Design docs in `Do
 - **Lobby settings:** Difficulty tab (Easy/Normal/Hard/Nightmare/Custom, lives, Campaign buildup), Modifiers tab
   (Glass Cannon, Tough Crowd, Frenzy, Swift Foes, Famine, Lucky, Simple Arena, ...).
 - **Profile:** rank XP and Cores, records per mode, **Recent runs** with graphs, saved loadouts.
-- **Dev tools (F1):** a movable, sizable window over the live game (`DevDock.cs`: God / Full heal / Skip wave / Kill all, WAVE / PARTY /
+- **Dev tools (F1):** a movable, sizable window over the live game (`DevDock.cs`: God / Full heal / Skip wave / Skip to boss / Kill all, WAVE / PARTY /
   VIEW / LABS tabs, stat editor, run snapshots; `DevWindow.cs`: drag, size, fold, AUTO HIDE). Bots fight any boss from the command line (`run.sh 1 1 lab`, `Core/BossLab.cs`).
 
 ## 2. How the code is organised

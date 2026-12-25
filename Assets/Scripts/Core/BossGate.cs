@@ -18,7 +18,7 @@ namespace Arena
         public V2 GatePos;
         public float GateFill; // 0-1: the fight starts at 1
 
-        /// The break before a boss, after a wave's results (not the run's opening, or a dev jump).
+        /// The break before a boss, after a wave's results (not the run's opening, or a dev jump, but for SKIP TO BOSS).
         bool GateWanted => GatesOn && State == MatchState.Intermission && BossStartsNext && ModeRules.Extras && !ShowcaseMode
             && WaveReport != null && WaveReport.Wave == Wave;
 
@@ -56,6 +56,8 @@ namespace Arena
             }
             if (!GateUp)
             {
+                if (arenaFought || beamClock >= 0f)
+                    return true;  // (skipped here out of a boss fight, DevSkipToBoss: the gate opens once the team is beamed back)
                 GateUp = true;
                 GatePos = GateSpot();
                 GateFill = 0f;
