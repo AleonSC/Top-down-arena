@@ -203,6 +203,7 @@ Status: **built (Dec 25)**, 3D view only; top-down is unchanged. His attacks are
 
 - `Tools/Blender/warden_moves.py` has the 26 clips, `moves_kit.py` the rig, its controls and the export. `Tools/Blender/build.sh wardenmoves` (20 s) writes `Assets/Resources/Models/WardenMoves.bytes`
   (740 KB): 60 poses a second, the coat 30. `CLOTH=0` skips the cloth, `BLEND=<file.blend>` saves the scene to look at.
+  The poses come out the same each time; the coat of a clip or two can fall a little differently (Blender's cloth solver), so look at them after a rebuild.
 - `WardenMoves.cs` picks the clip and its time from what the fight says, and `BmWardenMove` (`WardenBlender.cs`) puts his parts there. Without the file he's posed in code as before (`BmWarden`).
 - **On the shot, always**: each clip has the frame its shot leaves on, and the host tells how long until his next volley (`WardenState.ShotIn`, `ShotEvery`; `WardenBeat` in `Core/Warden.cs`; suite `wardenbeat`),
   so the frame falls on the shot at any fire rate, for a client too. With little time between volleys only the wind-up and the settling get shorter.
