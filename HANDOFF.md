@@ -366,7 +366,7 @@ The lobby fits about 8 class cards in a row before they get too small.
   `out/<name>.gif` and `out/<name>-strip.png` (six frames). About 3 s a frame on 4 cores; `CROP` keeps GIFs small.
 - **Boss attack videos:** `Tools/Preview/bossclip.sh <boss> [turn ...]` makes `out/<boss>-attacks.mp4`: each attack of a boss's as a captioned
   clip of a live fight in the 3D view (bots playing, kept alive; the boss's health held in the attack's phase), drawn with the real shaders like
-  `gpu.py` (same installs, plus ffmpeg). `BOARD=1` makes `out/<boss>-board.png` instead, a frame a second of each attack, to choose settings with;
+  `gpu.py` (same installs, plus ffmpeg); a minute of video takes about 12 on 4 cores. `BOARD=1` (1 to 4 minutes) makes `out/<boss>-board.png` instead, a frame a second of each attack, to choose settings with;
   `bossclip.sh <boss> list` prints its turns. Titles, times and camera per clip go in `Tools/Preview/bossclips/<boss>.txt` (the Warden has one);
   without it, every turn, 3 to 7 s each. The settings (`zoom`, `mid`, `nofire`, ...) are at the top of `ShotBossClip.cs`.
 - **Balance grid:** `Tools/BalanceGrid/grid.sh [waves=10,20,30] [runs=2] [roles=DTH] [skill=2] [classes]` runs the
