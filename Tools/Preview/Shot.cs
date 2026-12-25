@@ -1065,6 +1065,7 @@ static partial class Shot {
     LichMoveScene(me);  // LICHMOVE=<turn>,<s> (ShotLichMoves.cs)
     HeraldMoveScene(me);  // HERALDMOVE=<turn>,<s> (ShotHeraldMoves.cs)
     DevourMoveScene(me);  // DEVOURMOVE=<turn>,<s> (ShotDevourMoves.cs)
+    EclipseMoveScene(me);  // ECLIPSEMOVE=<turn>,<s> (ShotEclipseMoves.cs)
     GlitchScene();  // ARGLITCH=... (ShotGlitch.cs)
     EnemyModelScene(me);  // ENEMYROW=1 ENEMYSTYLE=<n> (ShotEnemyModels.cs)
     if (Environment.GetEnvironmentVariable("ZOOM") != null) {  // ZOOM=<1-2>: the scroll-wheel zoom, centred on you and held inside the arena (CameraZoom.cs)
@@ -1076,7 +1077,7 @@ static partial class Shot {
       V2 focus = me.Disp;
       string camAt = Environment.GetEnvironmentVariable("CAMAT");  // CAMAT=x,y: centre the zoom there instead of on you
       if (reaperMoves) { focus = ReaperCam(); camAt = null; }  // CAMAT=reapers|dusk|dawn (REAPERMOVE)
-      if ((camAt == "warden" || camAt == "queen" || camAt == "sing" || camAt == "col" || camAt == "duel" || camAt == "lich" || camAt == "devourer") && movesOf != null) { focus = movesOf.Disp; camAt = null; }  // CAMAT=warden|queen|sing|col|duel|lich|devourer: on the boss of WARDENMOVE, QUEENMOVE, SINGMOVE, COLMOVE, DUELMOVE or LICHMOVE
+      if ((camAt == "warden" || camAt == "queen" || camAt == "sing" || camAt == "col" || camAt == "duel" || camAt == "lich" || camAt == "devourer" || camAt == "eclipse") && movesOf != null) { focus = movesOf.Disp; camAt = null; }  // CAMAT=warden|queen|sing|col|duel|lich|devourer|eclipse: on the boss of WARDENMOVE, QUEENMOVE, SINGMOVE, COLMOVE, DUELMOVE or LICHMOVE
       if (camAt == "herald") { foreach (var he in host.Game.Enemies.Values) if (he.Type == EnemyType.StormHerald) focus = he.Disp; camAt = null; }  // CAMAT=herald: on the Storm Herald (HERALDMOVE's, or HERALDSHEET's)
       if (camAt != null) { var cp = camAt.Split(','); focus = new V2(float.Parse(cp[0], System.Globalization.CultureInfo.InvariantCulture), float.Parse(cp[1], System.Globalization.CultureInfo.InvariantCulture)); }
       typeof(ArenaApp).GetField("camFocus", f2).SetValue(app, typeof(ArenaApp).GetMethod("HoldInView", f2).Invoke(app, new object[] { focus, V2.Zero, new V2(Game.Width, Game.Height) }));
