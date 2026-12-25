@@ -475,6 +475,7 @@ static partial class Program
         Test("devcells", "Dev Kit DELETE CELL: a cell cut from its box, a line cut in two rooms, a one-cell room off with the rooms after it moved down, every map left sound, host only, players put on floor, the client in step", () => DevCellsTest(Dt)),
         Test("mapreset", "the Campaign map resets after each boss: kits kept, half the spent vectors back, saved", () => MapResetTest(Dt)),
         Test("longrun", "the 100-wave Campaign: two legs a track wave, the boss after every tenth, half XP, saves and continuing, the party's level at the first boss", () => LongRunTest(Dt), () => LongRunPaceTest(Dt)),
+        Test("wardenbeat", "the Warden's countdown to his next volley, which his moves are timed by: right at any fire rate, the same on a client", () => WardenBeatTest(Dt)),
         Test("wardencycle", "the Campaign's Warden cycle: one lesson a wave (Rioters, guards, shields, gas, tasers, squads, the Riot line) (one guaranteed star enemy each)", () => WardenCycleTest(Dt)),
         Test("checkpoints", "checkpoints and lives: a boss leaves a checkpoint, a wipe with a life left retries from it (score cut), Play again or no lives end the run", () => CheckpointsTest(Dt)),
         Test("variants", "enemy variants: the Rioter's Ball and Chain spawns in its place, slower, and the client sees it", () => EnemyVariantsTest(Dt)),
