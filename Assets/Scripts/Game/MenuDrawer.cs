@@ -517,6 +517,7 @@ namespace Arena
                 default:
                 {
                     OpenSectionPanel("GAMEPLAY", col, "Aim, the HUD, the view and the network", 1f);
+                    const float row = 58f;
                     float halfA = (w - 36f) / 2f;
                     bool l2 = SwitchRow(new Rect(x, y, halfA, 54f), aimLine, "Aim line", "A line toward the cursor, as far as you reach", Keybinds.KeyName(Keybinds.Get(KeyAction.AimLine)));
                     if (l2 != aimLine)
@@ -524,26 +525,33 @@ namespace Arena
                     bool labels2 = SwitchRow(new Rect(x + halfA + 36f, y, halfA, 54f), nameLabels, "Name labels", "A name over you and every enemy", "N");
                     if (labels2 != nameLabels)
                         SetNameLabels(labels2);
-                    y += 66f;
+                    y += row;
                     WinLabel(new Rect(x, y, w, 24f), "HUD", Keybinds.KeyName(Keybinds.Get(KeyAction.ToggleHud)) + " cycles it; a slim boss bar stays when it's hidden");
-                    int hudPick = WinChoices(new Rect(x, y + 46f, w, 34f), HudModeNames, hudMode);  // (under the line, not over it)
+                    int hudPick = WinChoices(new Rect(x, y + 44f, w, 34f), HudModeNames, hudMode);  // (under the line, not over it)
                     if (hudPick != hudMode)
                         SetHudMode(hudPick);
-                    DashLine(x, y + 88f, w);
-                    y += 96f;
+                    DashLine(x, y + 85f, w);
+                    y += 90f;
                     float halfW = (w - 36f) / 2f;  // (camera lean and zoom share a row)
                     bool lean2 = SwitchRow(new Rect(x, y, halfW, 54f), camLean, "Camera lean", "The view eases toward where you aim and move");
                     if (lean2 != camLean)
                         SetCamLean(lean2);
-                    bool zoom2 = SwitchRow(new Rect(x + halfW + 36f, y, halfW, 54f), scrollZoom, "Scroll-wheel zoom", "Scroll up to zoom in on yourself (up to 2x)");
+                    bool zoom2 = SwitchRow(new Rect(x + halfW + 36f, y, halfW, 54f), scrollZoom, "Scroll-wheel zoom", "Scroll up to zoom in on yourself (up to 2.5x)");
                     if (zoom2 != scrollZoom)
                         SetCamZoom(zoom2);
-                    y += 66f;
+                    y += row;
+                    float hx = x + halfW + 36f;
+                    bool auto2 = SwitchRow(new Rect(x, y, halfW, 54f), CamAutoOn, "Auto camera", "In when calm, out to fight, keeps a boss in view");  // (AutoCameraView.cs)
+                    if (auto2 != CamAutoOn)
+                        SetCamAuto(auto2);
+                    bool drag2 = SwitchRow(new Rect(hx, y, halfW, 54f), CamDragOn, "Middle click to rotate", "3D view: hold it and drag to turn the camera");  // (CameraRotate.cs)
+                    if (drag2 != CamDragOn)
+                        SetCamDrag(drag2);
+                    y += row;
                     bool hover2 = SwitchRow(new Rect(x, y, halfW, 54f), hoverNames, "Enemy names on hover", "Point at an enemy for its name and job");
                     if (hover2 != hoverNames)
                         SetHoverNames(hover2);
                     // Health bars: which bodies show one (OverheadStack.cs), three lamp keys
-                    float hx = x + halfW + 36f;
                     WinLabel(new Rect(hx, y, halfW - 252f, 54f), "Health bars", "Over whom");
                     string[] hbShort = { "YOU", "TEAM", "ENEMY" };
                     for (int i = 0; i < hbShort.Length; i++)
@@ -553,25 +561,25 @@ namespace Arena
                             SetHpBars(hpBars ^ 1 << i);
                     }
                     DashLine(hx, y + 54f, halfW);
-                    y += 66f;
-                    WinLabel(new Rect(x, y + 6f, halfW - 226f, 48f), "Teammate shots", "Their bullets' opacity");
-                    float mate = Mathf.Max(0.25f, WinSlider(new Rect(x + halfW - 216f, y + 6f, 216f, 48f), mateShotAlpha));
+                    y += row;
+                    WinLabel(new Rect(x, y + 3f, halfW - 226f, 48f), "Teammate shots", "Their bullets' opacity");
+                    float mate = Mathf.Max(0.25f, WinSlider(new Rect(x + halfW - 216f, y + 3f, 216f, 48f), mateShotAlpha));
                     if (Mathf.Abs(mate - mateShotAlpha) > 0.0001f)
                         SetMateShotAlpha(mate);
-                    WinLabel(new Rect(hx, y + 6f, halfW - 226f, 48f), "3D view", "Camera tilt (F8 view): " + TdTiltText(TdTiltToBar(TdTiltSetting)));  // (Views/ThreeD)
-                    float tilt2 = WinSlider(new Rect(hx + halfW - 216f, y + 6f, 216f, 48f), TdTiltToBar(TdTiltSetting));
+                    WinLabel(new Rect(hx, y + 3f, halfW - 226f, 48f), "3D view", "Camera tilt (F8 view): " + TdTiltText(TdTiltToBar(TdTiltSetting)));  // (Views/ThreeD)
+                    float tilt2 = WinSlider(new Rect(hx + halfW - 216f, y + 3f, 216f, 48f), TdTiltToBar(TdTiltSetting));
                     if (Mathf.Abs(TdTiltFromBar(tilt2) - TdTiltSetting) > 0.01f)
                         SetTdTilt(TdTiltFromBar(tilt2));
-                    DashLine(x, y + 60f, w);
-                    y += 64f;
+                    DashLine(x, y + 54f, w);
+                    y += row;
                     bool aims2 = SwitchRow(new Rect(x, y, halfW, 54f), aimPicks, "Aim abilities first", "A ghost first: click casts, right click or Esc cancels");  // (AimPickLook.cs)
                     if (aims2 != aimPicks)
                         SetAimPicks(aims2);
                     bool holo2 = SwitchRow(new Rect(hx, y, halfW, 54f), PvHoloOn, "Holo models", "3D view: every player as a hologram (test)");  // (Views/Models/Holo3D.cs)
                     if (holo2 != PvHoloOn)
                         SetPvHolo(holo2);
-                    y += 64f;
-                    // The network port under them (it used to sit on the main menu): hosting and joining both use it.
+                    y += row;
+                    // The network port under them: hosting and joining both use it.
                     WinLabel(new Rect(x, y, halfW - 140f, 54f), "Network port", "Everyone in a game uses the same one");
                     var pr = new Rect(x + halfW - 120f, y + 9f, 120f, 36f);
                     Ui.Fill(pr, CrtStyle.Ink.WithAlpha(0.08f));
@@ -582,9 +590,6 @@ namespace Arena
                         portText = port;
                         SaveMenuFields();
                     }
-                    bool drag2 = SwitchRow(new Rect(hx, y, halfW, 54f), CamDragOn, "Middle click to rotate", "3D view: hold it and drag to turn the camera");  // (CameraRotate.cs)
-                    if (drag2 != CamDragOn)
-                        SetCamDrag(drag2);
                     DashLine(x, y + 54f, w);
                     break;
                 }

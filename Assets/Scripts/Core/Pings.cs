@@ -6,7 +6,7 @@ namespace Arena
     /// What a ping says. The wheel lists them clockwise from the top in this order (Game/PingLooks.cs draws them).
     public enum PingKind : byte { Here, Focus, Danger, Help, Loot, Go }
 
-    /// Pings (Docs/Mockups/ping-system.html): tap the Ping key (middle mouse by default) to mark a spot for the party, hold it
+    /// Pings (Docs/Mockups/ping-system.html): tap the Ping key (G by default) to mark a spot for the party, hold it
     /// for a six-slice wheel. Matches only. Everyone sees it in the pinger's colour for a few seconds. A Focus ping snaps to the
     /// nearest enemy and follows it until it dies. The host keeps the pause and the cap for everyone.
     public partial class Session

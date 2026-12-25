@@ -9,7 +9,7 @@ the sample for every class and weapon); the Holo player model for every class be
 
 How the 3D view is drawn on the graphics card: `Docs/ViewGpu.md`.
 
-The arena's own look for a boss (the Warden's Cellblock, the Hive Queen's Wild comb, the Twin Reapers' Cathedral, the Duelist's Opera stage, Dec 24; the Eclipse's Sun and moon temple, the Colossus's Basalt deep, the Lich's Graveyard, the Singularity's Event horizon, the Storm Herald's Storm coast and the Devourer's Throat, Dec 25): "Arena looks" below. The 3D view's camera turns freely (Dec 24): `CameraRotate.cs`.
+The arena's own look for a boss (the Warden's Cellblock, the Hive Queen's Wild comb, the Twin Reapers' Cathedral, the Duelist's Opera stage, Dec 24; the Eclipse's Sun and moon temple, the Colossus's Basalt deep, the Lich's Graveyard, the Singularity's Event horizon, the Storm Herald's Storm coast and the Devourer's Throat, Dec 25): "Arena looks" below. The 3D view's camera turns freely (Dec 24): `CameraRotate.cs`; by the middle button by default (Dec 25, Ping moved to G). **Auto camera** (Dec 25, a setting, off by default): it zooms and frames a boss by itself, `Core/AutoCamera.cs`.
 
 ## Goal
 

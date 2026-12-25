@@ -1174,6 +1174,7 @@ static partial class Shot {
       if (vw.Length > 1) typeof(ArenaApp).GetField("tdTiltV", f2).SetValue(app, float.Parse(vw[1], System.Globalization.CultureInfo.InvariantCulture));
       GL.Tris.Clear();  // (a scene's warm-up frame, e.g. CULT or LUNGE, was drawn flat: not under the 3D one)
     }
+    AutoCamScene();  // AUTOCAM=<s> (ShotAutoCam.cs)
     if (Environment.GetEnvironmentVariable("FPV") != null) {  // FPV=<yaw deg>[,<pitch deg>]: the first-person view, looking that way (FirstPerson.cs)
       var fp = Environment.GetEnvironmentVariable("FPV").Split(',');
       typeof(ArenaApp).GetField("viewNow", f2).SetValue(app, ViewMode.FirstPerson);

@@ -23,7 +23,7 @@ namespace Arena
         {
             KeyCode.W, KeyCode.S, KeyCode.A, KeyCode.D, KeyCode.LeftControl, KeyCode.Alpha1, KeyCode.Q, KeyCode.Alpha2, KeyCode.Alpha3, KeyCode.Alpha4,
             KeyCode.Mouse0, KeyCode.Mouse1, KeyCode.LeftAlt,
-            KeyCode.F, KeyCode.B, KeyCode.X, KeyCode.None, KeyCode.R, KeyCode.V, KeyCode.H, KeyCode.None, KeyCode.T, KeyCode.Mouse2, KeyCode.Y, KeyCode.None, KeyCode.M, KeyCode.C, KeyCode.I, KeyCode.LeftBracket, KeyCode.RightBracket, KeyCode.E,
+            KeyCode.F, KeyCode.B, KeyCode.X, KeyCode.None, KeyCode.R, KeyCode.V, KeyCode.H, KeyCode.None, KeyCode.T, KeyCode.G, KeyCode.Y, KeyCode.None, KeyCode.M, KeyCode.C, KeyCode.I, KeyCode.LeftBracket, KeyCode.RightBracket, KeyCode.E,
         };
         static readonly string[] Titles =
         {
@@ -37,12 +37,12 @@ namespace Arena
             "Picked in the lobby", "Picked in the lobby, one per role and class", "Filled by a very rare upgrade card (or the Wildcard's pick)", "Filled by a very rare upgrade card (or the Wildcard's pick)",
             "Filled by a very rare upgrade card (or the Wildcard's pick)", "Hold to shoot (left click by default)", "Hold for the shield toward your cursor (right click by default)",
             "Your weapon's Alt: its own second attack (its card says what)",
-            "Take a chest item, pick up a gadget, open a mystery door, shut a gate, open a room shop again, climb into a Trojan Horse", "Scrap the chest item or gadget you stand by for vectors", "Tap: use your gadget (switch it on or off, cast it, lob a charge). Hold and let go: throw it to a teammate where you aim", "Between waves, by a wall (Expanding arena): push it out a tile at a time", "In the upgrade picker", "A line from you toward the cursor", "Corner, on the player, hidden (a slim boss bar stays)", "Everything off at once (no key until you give it one)", "Hold to open the emote bar: scroll or click to pick one", "Tap to ping your cursor, hold for the wheel (middle mouse by default)", "Between waves: say you are ready (the wave starts once everyone is)", "Between waves (Expanding arena): open the door picker",
+            "Take a chest item, pick up a gadget, open a mystery door, shut a gate, open a room shop again, climb into a Trojan Horse", "Scrap the chest item or gadget you stand by for vectors", "Tap: use your gadget (switch it on or off, cast it, lob a charge). Hold and let go: throw it to a teammate where you aim", "Between waves, by a wall (Expanding arena): push it out a tile at a time", "In the upgrade picker", "A line from you toward the cursor", "Corner, on the player, hidden (a slim boss bar stays)", "Everything off at once (no key until you give it one)", "Hold to open the emote bar: scroll or click to pick one", "Tap to ping your cursor, hold for the wheel", "Between waves: say you are ready (the wave starts once everyone is)", "Between waves (Expanding arena): open the door picker",
             "Cycles the minimap, the full map and no map",
             "Hold to open the gadget wheel: let go on a gadget to swap it into your hand, in the middle to cancel",
             "Tap: look anything up. Hold and click something on screen (an enemy, a card, a name) to open its page",
-            "Turn the view anticlockwise: hold it in the 3D view (any angle), a quarter turn a press in Top-down",
-            "Turn the view clockwise: hold it in the 3D view (any angle), a quarter turn a press in Top-down",
+            "Turn the view anticlockwise: hold it in the 3D view (or middle click and drag), a quarter turn a press in Top-down",
+            "Turn the view clockwise: hold it in the 3D view (or middle click and drag), a quarter turn a press in Top-down",
             "With a Soldier Calling's second weapon (Slug Breacher, Nano Sprayer, Rocket Pod): switch to it, or back",
         };
         /// The groups on the Keybinds page: heading and the actions in each, in page order (every action in exactly one, except PushWall
@@ -292,6 +292,22 @@ namespace Arena
                 Save();
         }
 
+        /// Dec 25: the middle button turns the 3D view (CameraRotate.cs), so a save with Ping still on it, its old default, moves Ping to G,
+        /// or to the first of these letters nothing uses.
+        static void MovePingOffMiddle()
+        {
+            PlayerPrefs.SetInt("key_ping_g", 1);
+            if (keys[(int)KeyAction.Ping] != KeyCode.Mouse2)
+                return;
+            foreach (var k in new[] { KeyCode.G, KeyCode.Z, KeyCode.J, KeyCode.U, KeyCode.L })
+                if (!KeyUsed(k))
+                {
+                    keys[(int)KeyAction.Ping] = k;
+                    Save();
+                    return;
+                }
+        }
+
         static bool KeyUsed(KeyCode k)
         {
             for (int j = 0; j < keys.Length; j++)
@@ -324,6 +340,8 @@ namespace Arena
             }
             if (!PlayerPrefs.HasKey("key_interact_f"))  // a save from before Nov 21's layout: abilities on 1-4, Q the Ultimate, F Interact
                 MoveOldDefaults();
+            if (!PlayerPrefs.HasKey("key_ping_g"))  // a save from before the middle button turned the camera
+                MovePingOffMiddle();
             keys[(int)KeyAction.PushWall] = keys2[(int)KeyAction.PushWall] = KeyCode.None;  // (retired: its old C goes to the Gadget wheel)
             keys[(int)KeyAction.OpenDoors] = keys2[(int)KeyAction.OpenDoors] = KeyCode.None;  // (retired with the door picker: its old Z is free)
             for (int i = 0; i < keys.Length; i++)  // a hand-edited save with a key on two actions: the later one goes back
