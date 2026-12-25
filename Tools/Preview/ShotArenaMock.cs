@@ -3,7 +3,7 @@ using System.Reflection;
 using Arena;
 
 partial class Shot {
-  /// MOCKFIGHT=1: three players against the Warden's faction in the core, standing still (his arena's look: VIEW=3d ZOOM=1.5 CAMAT=800,440). =hive: the Hive Queen's; =queen: herself; =cult: the Twin Reapers'; =twins: the two of them; =horde: the Lich's; =lich: himself; =penumbral: the Eclipse's; =eclipse: itself; =quarry: the Colossus's; =colossus: itself, in Crumbling (MOCKSTAGE=0-3 another phase).
+  /// MOCKFIGHT=1: three players against the Warden's faction in the core, standing still (his arena's look: VIEW=3d ZOOM=1.5 CAMAT=800,440). =hive: the Hive Queen's; =queen: herself; =cult: the Twin Reapers'; =twins: the two of them; =court: the Duelist's; =duel: himself with his decoys; =horde: the Lich's; =lich: himself; =penumbral: the Eclipse's; =eclipse: itself; =quarry: the Colossus's; =colossus: itself, in Crumbling (MOCKSTAGE=0-3 another phase).
   static void ArenaMockScene(Player me) {
     string who = Environment.GetEnvironmentVariable("MOCKFIGHT");
     if (who == null) return;
@@ -67,6 +67,16 @@ partial class Shot {
       put(EnemyType.Shambler, 1090f, 560f); put(EnemyType.Runner, 800f, 352f); put(EnemyType.Runner, 700f, 372f); put(EnemyType.Crawler, 836f, 478f);
       put(EnemyType.Mender, 1062f, 480f); put(EnemyType.Spitter, 1140f, 460f); put(EnemyType.GraveCaller, 1230f, 540f); put(EnemyType.Shrieker, 1190f, 365f);
       put(EnemyType.Shambler, 800f, 240f); put(EnemyType.Shambler, 320f, 650f); put(EnemyType.Runner, 420f, 690f);
+    } else if (who == "duel") {
+      put(EnemyType.Duelist, 965f, 440f); put(EnemyType.Decoy, 1150f, 505f); put(EnemyType.Decoy, 1080f, 330f); put(EnemyType.Decoy, 880f, 560f);
+      put(EnemyType.Fencer, 800f, 262f); put(EnemyType.Fencer, 1235f, 400f); put(EnemyType.Fencer, 700f, 350f);
+      typeof(ArenaApp).GetMethod("DrawWorld", f2).Invoke(app, null);  // (a new game's first frame forgets whom it has seen)
+      foreach (var e in g.Enemies.Values) if (e.Type == EnemyType.Decoy) SeenDecoy(e.Id, -9f, 99f, -1f, e.Pos, e.Facing, e.Radius);  // (their entrance over: solid)
+    } else if (who == "court") {
+      put(EnemyType.Parrier, 905f, 432f); put(EnemyType.Harlequin, 985f, 520f); put(EnemyType.BladeDancer, 935f, 345f); put(EnemyType.BladeDancer, 1040f, 400f);
+      put(EnemyType.Fencer, 862f, 545f); put(EnemyType.Fencer, 1090f, 555f); put(EnemyType.Fencer, 1005f, 335f); put(EnemyType.Fencer, 800f, 352f); put(EnemyType.Fencer, 700f, 372f);
+      put(EnemyType.Marshal, 1180f, 372f); put(EnemyType.Second, 1140f, 460f); put(EnemyType.Gallant, 1230f, 540f); put(EnemyType.Mummer, 800f, 250f);
+      put(EnemyType.BladeDancer, 320f, 650f); put(EnemyType.Fencer, 420f, 690f);
     } else if (who == "eclipse") {
       put(EnemyType.Eclipse, 985f, 430f);
       foreach (var e in g.Enemies.Values) if (e.Type == EnemyType.Eclipse) { e.Hp = e.MaxHp * 0.35f; e.Eclipse = new EclipseState { Step = 0, Stage = EclipseStage.Echoes, Turn = EclipseTurn.Rest }; }
@@ -91,10 +101,10 @@ partial class Shot {
         g.Bullets[next] = new Bullet { Id = next, Kind = kind, Owner = owner, Pos = from + d * at, Vel = d * (owner > 0 ? 760f : 300f), Radius = r, Dmg = 8f, Life = 1f, Life0 = 1.5f }; next++;
       }
     };
-    bool bees = who == "hive" || who == "queen", cult = who == "cult" || who == "twins", suns = who == "penumbral" || who == "eclipse", stone = who == "quarry" || who == "colossus", dead = who == "horde" || who == "lich";
-    byte gun = bees || cult || suns || stone || dead ? Defs.DpsShot : Defs.FastShot;
-    byte first = dead ? Defs.PierceShot : who == "queen" ? Defs.HoneyShot : bees ? Defs.StingBolt : cult || suns ? Defs.SmallShot : who == "quarry" ? Defs.MagmaBolt : stone ? Defs.BigShot : Defs.FastShot;
-    byte second = who == "queen" ? Defs.HoneyShot : bees ? Defs.TracerRound : cult || stone || dead ? Defs.SmallShot : suns ? Defs.CrescentShot : Defs.FastShot;
+    bool bees = who == "hive" || who == "queen", cult = who == "cult" || who == "twins", court = who == "court" || who == "duel", suns = who == "penumbral" || who == "eclipse", stone = who == "quarry" || who == "colossus", dead = who == "horde" || who == "lich";
+    byte gun = bees || cult || court || suns || stone || dead ? Defs.DpsShot : Defs.FastShot;
+    byte first = dead ? Defs.PierceShot : who == "queen" ? Defs.HoneyShot : bees ? Defs.StingBolt : cult || suns ? Defs.SmallShot : who == "court" ? Defs.ThrownDagger : court ? Defs.PierceShot : who == "quarry" ? Defs.MagmaBolt : stone ? Defs.BigShot : Defs.FastShot;
+    byte second = who == "queen" ? Defs.HoneyShot : bees ? Defs.TracerRound : cult || stone || dead || who == "court" ? Defs.SmallShot : court ? Defs.HollowShot : suns ? Defs.CrescentShot : Defs.FastShot;
     volley(gun, me.Id, me.Pos, new V2(985f, 520f), 4f, 5);
     volley(first, 0, new V2(1140f, 460f), new V2(748f, 432f), first == Defs.MagmaBolt ? 8f : first == Defs.BigShot ? 10f : 6f, 3);
     volley(second, 0, new V2(1230f, 540f), me.Pos, 6f, 4);
