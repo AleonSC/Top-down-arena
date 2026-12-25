@@ -3,7 +3,7 @@
 Status: **`cellblock` picked for the Warden and in the game (Dec 24)**, built as a kit laid by rule (`../ArenaKit/`); the other three are ideas for the
 other bosses, mockup only. **`comb` picked for the Hive Queen and in the game (Dec 24)**, the same way; `apiary` and `royal`, her other two, are mockup only.
 **`cathedral` picked for the Twin Reapers and in the game (Dec 24)**; `harvest` and `chains`, their other two, are mockup only.
-**The Singularity's three (`orrery`, `torn`, `collider`) wait for the owner's pick.** The 3D view (F8) as
+**The Singularity's second round, `horizon` and `moon`, waits for the owner's pick**; the first three (`orrery`, `torn`, `collider`) were turned down (Dec 25). The 3D view (F8) as
 modelled walls, floor, crates and light instead of flat boxes. Map, sizes, camera, figures and shots are the game's own, exported from a running fight, so sight lines and
 cover are today's.
 
@@ -22,6 +22,8 @@ cover are today's.
 | `orrery` | Singularity, the observatory whose great orrery caught it: violet enamel bound in brass, portholes onto deep space, clockwork, dials, panels ripped open, gears down the wall tops, broken hoops of its cage along the rim, a brass dial in the floor, instrument cases |
 | `torn` | Singularity, the world it pulls apart: layered rock bursting open with light, turf and roots over it, the grass, bent trees and splinters all leaning to the middle, sods lifting off, cracked basalt, blocks held by a band of force |
 | `collider` | Singularity, the machine that made it: a violet beam running round every wall through copper coils, magnets seen end on, pale casings, copper bars down the tops, a grid in the floor that bends into the middle, capacitors |
+| `horizon` | Singularity, inside the hole: walls as black as its shadow, each edged in bent light that sinks down its face, stars and thin cloud under a dark glass floor, rings where space bends round the middle, black blocks with star trails turning in their tops, its disc burning all round outside |
+| `moon` | Singularity, a piece of a moon it has broken, adrift: grey rock and pale dust in hard sunlight, craters, a few splits with violet light in them, crags along the rim, a lander's cargo in gold foil, black sky |
 
 For the bees: their shots are yellow, amber and lime (drawn in the game's own colours), so the floors stay dark or cool; no honey on a floor (a
 honey puddle slows you in the game) and no bee drawn on one (it reads as an enemy).
@@ -31,7 +33,8 @@ the two alternate instead, panel by panel. No gravestones (the Lich's) and no st
 shots are rose, blue and gold.
 
 For the Singularity: its shots are pink, violet and yellow and its wells are small black holes, so floors stay dark and nothing on one looks like a well;
-a black hole is only ever seen through a porthole. No sun or moon (the Eclipse's), and nothing round and lit on a wall top (its disc's orbs).
+a black hole is only ever seen through a porthole. The first three were too busy (assumed; the owner only said no): the second round keeps the floors and wall tops
+plain, so the boss is the brightest and most detailed thing there. No sun or moon (the Eclipse's), and nothing round and lit on a wall top (its disc's orbs).
 
 `SHOT`: `play` (the game's camera, zoom 1.5), `wide` (zoom 1), `close` (a low angle the game never shows). `W` width, `SPP` samples,
 `BLEND=<file>` saves the scene to open in Blender (4-8 MB), `ONLYBUILD=1` skips the render, `BORDER=x0,x1,y0,y1` renders a part.
@@ -49,6 +52,7 @@ a black hole is only ever seen through a porthole. No sun or moon (the Eclipse's
 | `reaper_looks.py` | the Twin Reapers' three: the chapel, scythes, chains, thatch |
 | `chapel.py` | the chapel's stone, stained glass, candles, banners and chests, and the two signs, shared with their kit |
 | `hole_looks.py` | the Singularity's three: portholes, gears and hoops; broken stone, grass and trees; coils and magnets |
+| `void_looks.py` | the Singularity's second two: walls and floors as one mesh with the light and colour painted on its corners; broken rock, craters, the sky |
 | `arena.py` | builds one look and renders it; `../Desk/post.py` finishes it |
 
 ```bash
