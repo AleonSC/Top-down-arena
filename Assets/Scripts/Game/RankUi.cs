@@ -93,8 +93,13 @@ namespace Arena
 
         /// GL (inside BeginUiGl, after UiModelAt): a neutral top-down figure for the menu chip: no role, class or weapon, just a
         /// body, shoulders, two hands out front and a head, turning slowly. The costume colours come from cosmetics later.
-        void DrawGenericPlayer(float t)
+        void DrawGenericPlayer(float t, float? aim = null)
         {
+            if (PwOn)  // (standing up: Views/ThreeD/PreviewFigures.cs)
+            {
+                PwGeneric(t, aim);
+                return;
+            }
             float a = -0.5f + 0.9f * Mathf.Sin(t * 0.7f), c = Mathf.Cos(a), s = Mathf.Sin(a);
             System.Func<float, float, V2> at = (x, y) => new V2(x * c - y * s, x * s + y * c);  // along the aim, to the right
             var skin = new Rgba(0.86f, 0.88f, 0.95f);
@@ -284,12 +289,15 @@ namespace Arena
                     FrameOutline(new Rect(b.x + b.width * 0.3f, b.y + 14f, b.width * 0.4f, b.height - 28f), (Rank.FrameColor(Rank.FrameIndex(row.Cosmetic.Id))).ToColor());
                 if (BeginUiGl())
                 {
-                    UiModelAt(new V2(b.center.x + (row.Cosmetic.Kind == CosmeticKind.Trail ? 40f : row.Cosmetic.Kind == CosmeticKind.AimLine ? -b.width * 0.3f : 0f), b.center.y), 1.3f);
-                    if (row.Cosmetic.Kind == CosmeticKind.Trail)
-                        DrawTrailSample(Rank.TrailIndex(row.Cosmetic.Id), 80f, t, 12f);
-                    else if (row.Cosmetic.Kind == CosmeticKind.AimLine)
-                        DrawAimLook(Rank.AimLineIndex(row.Cosmetic.Id), new V2(14f, 0f), new V2(1f, 0f), 110f, t, AimSampleColor, true);
-                    DrawGenericPlayer(t);
+                    var kind = row.Cosmetic.Kind;
+                    UiScene("reward", new V2(b.center.x + (kind == CosmeticKind.Trail ? 40f : kind == CosmeticKind.AimLine ? -b.width * 0.3f : 0f), b.center.y), 1.3f, b, () =>
+                    {
+                        if (kind == CosmeticKind.Trail)
+                            DrawTrailSample(Rank.TrailIndex(row.Cosmetic.Id), 80f, t, 12f);
+                        else if (kind == CosmeticKind.AimLine)
+                            DrawAimLook(Rank.AimLineIndex(row.Cosmetic.Id), new V2(14f, 0f), new V2(1f, 0f), 110f, t, AimSampleColor, true);
+                        DrawGenericPlayer(t, kind == CosmeticKind.Trail || kind == CosmeticKind.AimLine ? (float?)PwAcross : null);
+                    });
                     if (row.Cosmetic.Kind == CosmeticKind.Cursor)
                         DrawCursorSample(Rank.CursorIndex(row.Cosmetic.Id), new V2(b.center.x + b.width * 0.22f, b.center.y), t);
                     EndUiGl();

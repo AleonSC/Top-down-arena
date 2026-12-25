@@ -45,15 +45,18 @@ namespace Arena
 
         /// The Twin Blades' preview: the Crescent Waltz on a loop (each step, then its settle), with the sabres or the chickens
         /// (model space, facing right).
-        void DrawTwinSkinPreview(bool chicken, float t)
+        void DrawTwinSkinPreview(bool chicken, float t, float aim = 0f)
         {
             float loop = 0f;
             foreach (var st in TwinBladesMotion.Steps)
                 loop += st.Dur + TwinBladesMotion.Recover;
             float c = Mathf.Repeat(t, loop + 0.4f);
             var arm = new Rgba(0.5f, 0.58f, 0.76f);
-            Circle(V2.Zero, 17f, arm, 24);  // the body and head (the pose draws the arms and shoulders)
-            Circle(new V2(1f, 0f), 9f, new Rgba(0.86f, 0.88f, 0.95f), 16);
+            if (!pvProject)  // (3D: a figure of its own under it, PwDrawSkin)
+            {
+                Circle(V2.Zero, 17f, arm, 24);  // the body and head (the pose draws the arms and shoulders)
+                Circle(new V2(1f, 0f), 9f, new Rgba(0.86f, 0.88f, 0.95f), 16);
+            }
             chickenOn = chicken;
             foreach (var st in TwinBladesMotion.Steps)
             {
@@ -63,12 +66,12 @@ namespace Arena
                     float sc = Mathf.Min(c, st.Dur);
                     if (chicken)
                     {
-                        DrawChickenTrail(st, V2.Zero, 0f, c, true);
-                        DrawChickenTrail(st, V2.Zero, 0f, c, false);
+                        DrawChickenTrail(st, V2.Zero, aim, c, true);
+                        DrawChickenTrail(st, V2.Zero, aim, c, false);
                         chickR = ChickAt(st, sc, true);
                         chickL = ChickAt(st, sc, false);
                     }
-                    DrawTwinPose(V2.Zero, 0f, TwinBladesMotion.At(st, sc), arm, true, true, 1f);
+                    DrawTwinPose(V2.Zero, aim, TwinBladesMotion.At(st, sc), arm, true, true, 1f);
                     chickenOn = false;
                     return;
                 }
@@ -76,7 +79,7 @@ namespace Arena
             }
             chickR = ChickIdle(t, true);  // a breath at the ready before it starts again
             chickL = ChickIdle(t, false);
-            DrawTwinPose(V2.Zero, 0f, TwinBladesMotion.Ready, arm, true, true, 1f);
+            DrawTwinPose(V2.Zero, aim, TwinBladesMotion.Ready, arm, true, true, 1f);
             chickenOn = false;
         }
 
@@ -122,6 +125,14 @@ namespace Arena
         /// The skin preview on a stage (model space at `at`): the Twin Blades' waltz, or you firing a stream in the skin's tint.
         void DrawSkinOnStage(V2 at, float zoom, WeaponDef weapon, WeaponSkinDef shown, float t)
         {
+            if (PwOn)  // (whoever holds it, standing up: Views/ThreeD/PreviewFigures.cs)
+            {
+                Role role = skinRole;
+                Kit kit = skinKit;
+                int choice = skinWeapon;
+                PwShow("skin", new PwShot { On = at, Zoom = zoom * 1.1f, Up = PwHeroUp, Tilt = PwTiltFigure }, HbScope, () => PwDrawSkin(weapon, shown, role, kit, choice, t));
+                return;
+            }
             if (weapon != null && weapon.Id == WeaponId.TwinBlades)
             {
                 UiModelAt(at, zoom * 1.35f);

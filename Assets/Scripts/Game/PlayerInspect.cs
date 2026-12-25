@@ -137,6 +137,8 @@ namespace Arena
             Ui.Rim(art, roleCol, 0.5f);
             if (BeginUiGl())
             {
+                if (PwOn)
+                    UiClip(art);
                 UiModelAt(new V2(art.center.x, art.center.y), 2.6f);
                 DrawPreviewPlayer(e.Role, e.Kit, e.Weapon, t);
                 EndUiGl();

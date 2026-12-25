@@ -5,9 +5,9 @@ namespace Arena
     /// The views (Docs/Views.md): how the arena is seen, drawing and input only (Core, the network and snapshots never
     /// know). This file is the seam: the rest of the game calls only the View* members here and the projection's Pv*
     /// (Projection/Projection.cs), and only these switches name a view's folder. `Tools/Views/hooks.sh` lists every hook line.
-    ///   TopDown      today's view from straight above (no folder: the default drawing)
+    ///   TopDown      from straight above (no folder: the plain drawing)
     ///   FirstPerson  through your eyes (FirstPerson/): retired (the owner, Dec 24): its code stays, nothing opens it, no new work for it
-    ///   ThreeD       Top-down's framing seen from a tilted camera, with height (ThreeD/)
+    ///   ThreeD       the default: Top-down's framing seen from a tilted camera, with height (ThreeD/). The menus' previews follow it (ThreeD/PreviewPane.cs)
     /// Retiring a view: delete its folder, its enum value and its cases below.
     public enum ViewMode
     {
@@ -20,7 +20,8 @@ namespace Arena
     {
         static readonly ViewMode[] ViewCycle = { ViewMode.TopDown, ViewMode.ThreeD };  // F8 steps through these (first person is retired)
 
-        ViewMode viewWant = ViewMode.TopDown;  // the player's choice (F8, PlayerPrefs "view_mode")
+        ViewMode viewWant = ViewMode.ThreeD;  // the player's choice (F8, PlayerPrefs ViewPref); 3D until they pick
+        const string ViewPref = "view_choice";  // (it was "view_mode" while Top-down was the default: everyone starts in 3D once)
         bool viewLoaded;
         ViewMode viewAsk;     // RequestView: a view an ability asked for, for viewAskT more seconds
         float viewAskT;
@@ -34,15 +35,15 @@ namespace Arena
             if (viewLoaded)
                 return;
             viewLoaded = true;
-            string s = PlayerPrefs.GetString("view_mode", "");
+            string s = PlayerPrefs.GetString(ViewPref, "");
             if (!System.Enum.TryParse(s, out viewWant) || System.Array.IndexOf(ViewCycle, viewWant) < 0)
-                viewWant = ViewMode.TopDown;  // (a retired view's name)
+                viewWant = ViewMode.ThreeD;  // (none saved, or a retired view's name)
         }
 
         void SetView(ViewMode v)
         {
             viewWant = v;
-            PlayerPrefs.SetString("view_mode", v.ToString());
+            PlayerPrefs.SetString(ViewPref, v.ToString());
             PlayerPrefs.Save();
         }
 
