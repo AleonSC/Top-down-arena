@@ -713,6 +713,8 @@ def cyclone():
         x, y = x0 + (x1 - x0) * u / e.len, y0 + (y1 - y0) * u / e.len
         warp = 5 * np.sin(x / 61 + y / 47) + 3 * np.sin(x / 23 - y / 31 + 2) + 1.2 * np.sin(x / 9.1 + y / 8.3)
         d = np.interp(v + warp, zs, ds) + .7 * np.sin(x / 13 + y / 17 + v / 11)
+        for col, end, way in ((0, 0, -1), (n, e.len, 1)):  # (the layers turn the corner: out round one that juts, in at one that doesn't)
+            u[:, col] += d[:, col] * way * (-1 if solid(*e.world(end + 3 * way, 3)) else 1)
         grid(m.wall, [e.at(a, b, c) for a, b, c in zip(u.ravel(), d.ravel(), v.ravel())], n, k)
     B.fill(m.top[0], LOOPS, -3, 72.)
     lids(m.top, 72.2, .28, .7, .9)
