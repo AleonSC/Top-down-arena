@@ -13,7 +13,7 @@ namespace Arena
     /// Parts wait in `wpItems` until the relief or the effect they came from is done (WpFlush).
     public partial class ArenaApp
     {
-        sealed class WpGroup { public BmModel M; public string Name; }
+        sealed class WpGroup { public BmModel M; public string Name; public float Reach = -1f; }  // (Reach: WpReachOf, Bodies.cs)
         static readonly Dictionary<string, WpGroup> wpGroups = new Dictionary<string, WpGroup>();
         static readonly string[] WpFiles = System.Array.ConvertAll(System.Enum.GetNames(typeof(Kit)), k => "Weapons" + k);
 
@@ -178,12 +178,14 @@ namespace Arena
                 wpItems.Clear();
                 return;
             }
-            if (!wpBodies.TryGetValue(p.Id, out var body) || Time.frameCount - body.Frame > 8)
+            if (!wpBodies.TryGetValue(p.Id, out var body) || DrawnFrame - body.Frame > 8)
             {
                 float wide = HeroWide[Mathf.Min((int)p.Role, 2)] * 10.4f;
                 body = new WpBody { R = V3(0f, wide, 31.5f), L = V3(0f, -wide, 31.5f), Aim = p.Aim, At = p.Disp };
             }
+            SeeSwing(p);  // (which way it swings: Bodies.cs)
             WpBegin(body.At, body.Aim, p.Def.BodyR / 18f * MsHeroU, MsHeroEdge(p.Def.Color), out var keep);
+            HeroLean(p);
             mAlpha = body.Alpha; mWhite = body.White;
             if (gmOn)
                 gmAlpha = MsBase(Rgba.White).a;  // (a ghost among them is see-through by this)
@@ -209,7 +211,7 @@ namespace Arena
             }
             if (arms == 3)
             {
-                body.HandR = hr; body.HandL = hl; body.Hands = Time.frameCount;
+                body.HandR = hr; body.HandL = hl; body.Hands = DrawnFrame;
             }
             pvJoin = p.Id + 1;
             MsEnd(MsHeroKey(p.Id, 2), body.Aim, 0);

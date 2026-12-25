@@ -473,6 +473,8 @@ namespace Arena
             if (hits.Count > 0 && s.LanceKind > 0)
                 LanceHitCue(p, s.LanceKind, hits.Count);  // a Lance step hit something: its sound, your hit-pause and shake (Lance.cs)
             if (hits.Count > 0 && s.FromWeapon)
+                MeleeBiteCue(p);  // the ones whose hits sounded like a miss (MeleeHit.cs)
+            if (hits.Count > 0 && s.FromWeapon)
                 MeleeWeightCue(p, hits.Count, s.Dmg);  // the melee weapons without a cue of their own: your hit-pause and shake (MeleeHit.cs)
             if (s.Nod && hits.Count > 0)
                 BroadcastSound(Sfx.NodHit);  // the Nodachi bit something (the step's own sound was sent at the press)

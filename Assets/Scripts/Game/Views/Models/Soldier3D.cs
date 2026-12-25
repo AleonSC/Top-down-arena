@@ -73,7 +73,10 @@ namespace Arena
             float ry = ModelBuild[role][1];
             float wide = role == 0 ? 1.12f : role == 1 ? 1f : 0.92f;
             if (sculpt)
+            {
                 MsBeginHere(mU, MsHeroEdge(RC));
+                HeroLean(p);  // Bodies.cs
+            }
             else
             {
                 M3Begin();

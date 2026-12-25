@@ -64,6 +64,7 @@ namespace Arena
                 float unit = mU / M3Scale;
                 rh = new Vector3(11f - fire * 3f, 5f, 18.5f); lh = new Vector3(18f - fire * 3f, 2.5f, 19f);
                 MsBeginHere(unit * MsHeroU, MsHeroEdge(RC));
+                HeroLean(me);  // Bodies.cs
                 int pose = MsHeroPose(rh, lh, true);
                 if (!MsAgain(MsHeroKey(id, 0), aim, pose))
                 {

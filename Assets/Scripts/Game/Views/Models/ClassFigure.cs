@@ -32,6 +32,7 @@ namespace Arena
             pvMode = 0;
             pvModelNow = true;
             MsBeginHere(u * MsHeroU, MsHeroEdge(figP.Def.Color));
+            HeroLean(figP);  // Bodies.cs
             int pose = MsHeroPose(figR, figL, figArms);
             if (!MsAgain(MsHeroKey(figP.Id, 0), mAim, pose))
             {
@@ -50,6 +51,7 @@ namespace Arena
             pvMode = 0;
             pvModelNow = true;
             MsBeginHere(u * MsHeroU, MsHeroEdge(figP.Def.Color));
+            HeroLean(figP);  // Bodies.cs
             Rgba hand = ModelPals[(int)figP.Kit].Glove;
             int keep = msFinish;
             msFinish = Mathf.Min(1, keep);  // (no edge of their own: they're in front of the body)

@@ -39,9 +39,9 @@ namespace Arena
 
         public static readonly Step[] Steps =
         {
-            new Step { Name = "Sweep", Dur = 0.36f, Next = 0.72f, Hot0 = 0.3f, Hot1 = 0.7f, Land = 0.5f, Keys = new[] {
+            new Step { Name = "Sweep", Dur = 0.36f, Next = 0.72f, Hot0 = 0.3f, Hot1 = 0.7f, Land = 0.38f, Keys = new[] {
                 K(0.28f, P(2.05f, 50f, 0.38f)), K(0.68f, P(-1.7f, 88f, -0.32f), 1), K(1f, P(-1.95f, 64f, -0.25f), 1) } },
-            new Step { Name = "Return Sweep", Dur = 0.36f, Next = 0.72f, Hot0 = 0.3f, Hot1 = 0.7f, Land = 0.5f, Keys = new[] {
+            new Step { Name = "Return Sweep", Dur = 0.36f, Next = 0.72f, Hot0 = 0.3f, Hot1 = 0.7f, Land = 0.38f, Keys = new[] {
                 K(0.28f, P(-2.05f, 50f, -0.38f)), K(0.68f, P(1.7f, 88f, 0.32f), 1), K(1f, P(1.95f, 64f, 0.25f), 1) } },
             new Step { Name = "Benediction", Dur = 0.74f, Next = 1f, Hot0 = 0.22f, Hot1 = 0.82f, Land = 0.6f, Keys = new[] {
                 K(0.2f, P(2.5f, 44f, 0.55f, 0f, 0.5f)), K(0.82f, P(2.5f + MathX.Tau, 118f, 0.2f, MathX.Tau, 0.5f), 2), K(1f, P(2.8f + MathX.Tau, 66f, 0f, MathX.Tau, 0f), 1) } },

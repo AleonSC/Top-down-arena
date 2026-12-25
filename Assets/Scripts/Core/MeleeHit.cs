@@ -13,8 +13,7 @@ namespace Arena
         /// The push a swing uses: its own if it has one, else the standard shove.
         static float MeleeKnockOf(Swing s) => s.NoKnock ? 0f : s.Knock != 0f ? s.Knock : MeleeKnock;
 
-        /// The melee weapons whose hits get their weight from MeleeWeightCue (the others have a hit cue or a feel of their own; the
-        /// Bulwark Barrier is a shield and has none).
+        /// The melee weapons whose hits get their weight from MeleeWeightCue (the others have a hit cue or a feel of their own).
         public static bool PlainMeleeFeel(WeaponId w)
         {
             switch (w)
@@ -23,7 +22,44 @@ namespace Arena
                 case WeaponId.Kusarigama: case WeaponId.Lightbringer: case WeaponId.Nodachi: case WeaponId.Quarterstaff:
                     return true;
             }
+            return LightMeleeFeel(w);
+        }
+
+        /// Those of them that hit fast, or are a shield: the same cue, felt lighter (Game/Juice.cs, MeleeWeightFeel).
+        public static bool LightMeleeFeel(WeaponId w)
+        {
+            switch (w)
+            {
+                case WeaponId.BearTotem: case WeaponId.BloodBlast: case WeaponId.BloodLash: case WeaponId.BoneGuard: case WeaponId.BulwarkBarrier:
+                case WeaponId.Nunchaku: case WeaponId.TwinTessen: case WeaponId.VectorBlade: case WeaponId.Vowguard:
+                    return true;
+            }
             return false;
+        }
+
+        /// What a weapon's hits sound like when neither its swing nor a cue of its own says so (Sfx.None: they do).
+        public static Sfx MeleeBite(WeaponId w)
+        {
+            switch (w)
+            {
+                case WeaponId.Greatsword: case WeaponId.Halberd: return Sfx.NodHit;   // a heavy blade biting
+                case WeaponId.Rapier: case WeaponId.TwinTessen: return Sfx.TwinHit;   // a light cut
+                case WeaponId.Quarterstaff: return Sfx.BoneClubHit;                   // wood on bone
+                case WeaponId.BearTotem: case WeaponId.BloodLash: return Sfx.BlastHit;  // a wet rake
+            }
+            return Sfx.None;
+        }
+
+        const float MeleeBiteGap = 0.09f;  // one bite for a sweep that lands in steps
+
+        /// Host: a swing of the weapon in hand hit something: its bite, if it has none of its own.
+        void MeleeBiteCue(Player p)
+        {
+            var bite = p.Weapon == null ? Sfx.None : MeleeBite(p.Weapon.Id);
+            if (bite == Sfx.None || AnimT - p.MeleeBiteAt < MeleeBiteGap && AnimT >= p.MeleeBiteAt)
+                return;
+            p.MeleeBiteAt = AnimT;
+            BroadcastSound(bite);
         }
 
         /// Host: a move of one of those weapons hit `hits` enemies for `dmg` each. Sent as an effect that draws nothing: the
