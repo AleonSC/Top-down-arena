@@ -129,7 +129,7 @@ namespace Arena
                 msLooks[(int)EnemyType.Lich].Face = (e, t) => LichFacing(e.Disp);
                 MsAdd(MsPhylactery, 46f, null, EnemyType.Phylactery);
                 MsAdd(MsMaestro, 52f, MsMaestroTells, EnemyType.Duelist, EnemyType.Decoy);
-                msLooks[(int)EnemyType.Duelist].Face = msLooks[(int)EnemyType.Decoy].Face = (e, t) => MaestroPoseOf(e, t).Face;
+                msLooks[(int)EnemyType.Duelist].Face = msLooks[(int)EnemyType.Decoy].Face = DuelFacing;
                 MsAdd(MsSingularity, 50f, null, EnemyType.Singularity);
                 msLooks[(int)EnemyType.Singularity].Face = SingFacing;
                 MsAdd(MsSingSmall, 46f, null, EnemyType.SingularityShard, EnemyType.GravityWell, EnemyType.CageWell);

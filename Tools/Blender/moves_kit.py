@@ -4,7 +4,7 @@ it as one small file, played by Assets/Scripts/Game/Views/Models/BossMoves.cs. w
 import math, os, struct, subprocess, sys, tempfile
 import numpy as np
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 FPS = 60; UNIT = 0.04
 EASES = {None: ('BEZIER', 'AUTO'), 'hit': ('EXPO', 'EASE_IN'), 'fall': ('QUAD', 'EASE_IN'), 'out': ('CUBIC', 'EASE_OUT'), 'kick': ('EXPO', 'EASE_OUT'), 'over': ('BACK', 'EASE_OUT'), 'line': ('LINEAR', 'AUTO'), 'hold': ('CONSTANT', 'AUTO')}
@@ -64,19 +64,20 @@ class Rig:
 
     def lay(self):
         """Every clip's keys on the timeline: a moment to come into it from rest, then it (a loop: once before and once after too, so it runs on and its
-        cloth is in its swing). What a clip doesn't key is at rest. ONLY=<names> keeps just those clips, to work on them."""
+        cloth is in its swing). What a clip doesn't key is at rest; a key before 0 (to -0.6) is on the way in. ONLY=<names> keeps just those clips, to work on them."""
         at = 1; marks = []
         if os.environ.get('ONLY'): self.clips = [c for c in self.clips if c.name in os.environ['ONLY'].split(',')]
         for c in self.clips:
             marks.append((at, None, self.rest)); n = int(round(c.length * FPS)); c.lead = at; c.start = start = at + 40 + (n if c.loops else 0); c.end = start + n; c.frames = n if c.loops else n + 1
             at = c.end + 6 + (n if c.loops else 0); c.keys.sort(key=lambda k: k[0]); used = set(k for _, _, kw in c.keys for k in kw)
+            into = [k for k in c.keys if k[0] < 0]; c.keys = c.keys[len(into):]; marks += [(c.lead + 40 + t * FPS, ease, kw) for t, ease, kw in into]
             if c.loops:
                 for off in (-n, 0, n): marks.append((start + off, None, {k: v for k, v in self.rest.items() if k not in used})); marks += [(start + off + t * FPS, ease, {k: tuple(np.add(v, np.multiply(c.round[k], off // n))) if k in c.round else v for k, v in kw.items()}) for t, ease, kw in c.keys if t < c.length]
             else:
                 first = dict(self.rest)
                 for t, _, kw in c.keys:
                     if t <= 0: first.update(kw)
-                marks += [(c.lead + 20, None, first), (start, None, first)] + [(start + t * FPS, ease, kw) for t, ease, kw in c.keys]
+                marks += ([] if into else [(c.lead + 20, None, first)]) + [(start, None, first)] + [(start + t * FPS, ease, kw) for t, ease, kw in c.keys]
         for fr, ease, kw in marks:
             for k in self.FIRST:
                 if k in kw: self.key(k, fr, kw[k], ease)
@@ -95,20 +96,37 @@ class Rig:
         self.scene.frame_start = 1; self.scene.frame_end = self.last = at
         for c in self.clips: self.scene.timeline_markers.new(c.name, frame=c.start); self.scene.timeline_markers.new(c.name + ' end', frame=c.end)
 
-    def travel(self):
-        """How the figure goes over the ground (a clip's `run`, units a second over its time) and turns (`spin`, radians a second): what makes the coat stream."""
+    def travel(self, turn=0.0):
+        """How the figure goes over the ground (a clip's `run`, units a second over its time) and turns (`spin`, radians a second; `turn`: how far on every frame,
+        besides): what makes the coat stream."""
         n = self.last; go = np.zeros(n); spin = np.zeros(n)
         for c in self.clips:
             a = c.lead - 1; b = c.start - 1; e = min(n, c.end)
             if c.run is not None:
                 for i in range(a, e): t = (i - b) / FPS; go[i] = c.run((t % c.length) if c.loops else max(0.0, t)) * min(1.0, (i - a) / 25)
             for i in range(a, e): spin[i] = c.spin * min(1.0, (i - a) / 25)
-        x = np.cumsum(go) / FPS; z = np.cumsum(spin) / FPS
+        x = np.cumsum(go) / FPS; z = np.cumsum(spin) / FPS + turn
         for chan, val in ((('location', 0), x * UNIT), (('rotation_euler', 2), z)): self.lay_dense(self.world, chan, val)
 
     def lay_dense(self, o, chan, val):
         fc = self.curve(o, *chan); fc.keyframe_points.add(len(val)); co = np.empty(2 * len(val)); co[0::2] = np.arange(1, len(val) + 1); co[1::2] = val
         fc.keyframe_points.foreach_set('co', co); fc.keyframe_points.foreach_set('interpolation', [1] * len(val)); fc.update()
+
+    def capsule(self, name, radius, line):
+        """Something round for a cloth to hang over (a leg, an arm): `line`: where it runs from and to in the figure's frame, every frame."""
+        line = np.asarray(line); mid = line.mean(1); d = line[:, 1] - line[:, 0]; far = np.linalg.norm(d, axis=1)
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=1); o = bpy.context.object; o.name = name; o.parent = self.world; o.rotation_mode = 'QUATERNION'
+        q = np.array([Vector(k).to_track_quat('Z', 'Y')[:] for k in d])
+        for i in range(1, len(q)):
+            if q[i] @ q[i - 1] < 0: q[i] = -q[i]
+        for i in range(3): self.lay_dense(o, ('location', i), mid[:, i])
+        for i in range(4): self.lay_dense(o, ('rotation_quaternion', i), q[:, i])
+        for i in range(3): self.lay_dense(o, ('scale', i), np.full(len(d), radius) if i < 2 else far / 2 + radius)
+        self.solid(o); return o
+
+    def solid(self, o, friction=2):
+        """What cloth can't go through."""
+        o.modifiers.new('Collision', 'COLLISION'); o.collision.thickness_outer = 0.01; o.collision.cloth_friction = friction; o.display_type = 'WIRE'
 
     def simulate(self, ob, md, count):
         """Every frame's corners of `ob` (`count` of them, in its own frame) as its modifier `md` simulates them, each clip from rest; the clips are shared out

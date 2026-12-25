@@ -5,7 +5,7 @@ using System; using System.Linq; using Arena;
 // and plays it that far; clip.sh carries on from there. WARDENLOG=1: when in the turn each volley leaves. CAMAT=warden: the camera on him.
 // e.g. WARDENMOVE=Fan,0 WARDENLOG=1 NINJA=0 VIEW=3d ZOOM=3 CAMAT=warden FRAMES=60 CLIPSTEP=2 FPS=30 Tools/Preview/clip.sh fan hud -50 9 1
 static partial class Shot {
-  static Enemy movesOf;  // (the Warden of that scene, or ShotQueenMoves.cs's Hive Queen, a Reaper of ShotReaperMoves.cs, ShotSingMoves.cs's Singularity, or ShotColMoves.cs's Colossus)
+  static Enemy movesOf;  // (the Warden of that scene, or ShotQueenMoves.cs's Hive Queen, a Reaper of ShotReaperMoves.cs, ShotSingMoves.cs's Singularity, ShotColMoves.cs's Colossus, or ShotDuelMoves.cs's Duelist)
   static readonly System.Collections.Generic.HashSet<int> movesSeen = new System.Collections.Generic.HashSet<int>();
 
   static void WardenMoveScene(Player me) {

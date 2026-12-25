@@ -660,7 +660,7 @@ namespace Arena
                         e.FireT -= edt * mult * (1f - e.Suppress) * (e.FsgSmokeT > 0f ? 1f - FsgSmokeSlow : 1f);  // the Riot Repeater's suppression (Weapons.cs); Five Shadow Gong's smoke (FiveShadowGong.cs)
                     // A regular shooter glows just before it fires (Readability.cs); one that never shoots (a Pylon, a Decoy) doesn't.
                     float rateNow = mult * (1f - e.Suppress);
-                    if (e.Type == EnemyType.Warden || e.Type == EnemyType.HiveQueen || e.Type == EnemyType.Singularity || e.Type == EnemyType.Colossus || IsTwin(e.Type))  // (what their animated moves are timed by: Warden.cs, Queen.cs, Singularity.cs, Colossus.cs, Reapers.cs)
+                    if (e.Type == EnemyType.Warden || e.Type == EnemyType.HiveQueen || e.Type == EnemyType.Singularity || e.Type == EnemyType.Colossus || e.Type == EnemyType.Duelist || IsTwin(e.Type))  // (what their animated moves are timed by: Warden.cs, Queen.cs, Singularity.cs, Duelist.cs, Colossus.cs, Reapers.cs)
                     {
                         float pace = rateNow * (e.FsgSmokeT > 0f ? 1f - FsgSmokeSlow : 1f) * edt / dt;
                         if (e.Type == EnemyType.Warden)
@@ -671,6 +671,8 @@ namespace Arena
                             SingBeat(e, pace, edt / dt, dt);
                         else if (e.Type == EnemyType.Colossus)
                             ColBeat(e, edt / dt);
+                        else if (e.Type == EnemyType.Duelist)
+                            DuelBeat(e, pace, edt / dt);
                         else
                             ReaperBeat(e, pace);
                     }
@@ -856,6 +858,11 @@ namespace Arena
             if (e.Type == EnemyType.Warden && e.Warden != null)
             {
                 WearWardenShield(e, amount);  // the Warden's riot shield (Warden.cs)
+                return;
+            }
+            if (e.Type == EnemyType.Duelist)
+            {
+                DuelParried(e);  // his guard doesn't wear: he parries (Duelist.cs)
                 return;
             }
         }

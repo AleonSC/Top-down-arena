@@ -39,17 +39,18 @@ def body():
     return q.add(surf(G, COAT.but(bias=0.4), 0.6, RED, False, (0, 0, 38), wall=GOLD, walls='st'), tube(np.array(G[-1]), 0.36, on(GOLD, 1.0), 5))
 
 
+def tail_at(u, a, slit=9.0):
+    """A spot of the coat's skirts, `u` of the way down and `a` round him (from 0.62 at his left, by his back, to tau - 0.62)."""
+    b = abs(a - pi); L = 5.0 + 14.0 * ss(2.6, 1.0, b) - slit * math.exp(-(b / 0.12) ** 2); f = 1 + 0.05 * math.sin(a * 9) * u
+    return ((6.5 + 6.0 * u * (0.4 + 0.6 * ss(2.2, 0.8, b))) * f * math.cos(a) - 2.0 * u * u, (7.7 + 4.4 * u) * f * math.sin(a), 17.8 - L * u)
+
+
 def tails():
     q = Part()
     for k, (dx, l) in enumerate(((1.0, 11.0), (-1.6, 8.4))):  # (the sash's ends)
         G = [[(2.0 + dx * v + (w - 0.5) * (1.6 + 1.6 * v), 8.4 + 1.6 * math.sin(v * 2.2 + k), 19.4 - l * v) for w in np.linspace(0, 1, 4)] for v in np.linspace(0, 1, R(6, 4))]; q.add(surf(G, RED.but(bias=1.4), 0.5, REDDK, False, (0, 0, 15), walls='bs'), tube(np.array(G[-1]) - (0, 0, 0.2), 0.5, on(GOLD, 1.8), 5))
     # the coat's skirts: cut away in front, two long tails behind, lined crimson
-    n = R(34, 16); r = R(9, 5); A = np.linspace(0.62, tau - 0.62, n); G = []
-    for u in np.linspace(0, 1, r):
-        row = []
-        for a in A:
-            b = abs(a - pi); L = 6.5 + 15.5 * ss(2.5, 1.2, b) * (1 - 0.8 * math.exp(-(b / 0.10) ** 2) * u) if b < 2.5 else 6.5; L = 5.0 + 14.0 * ss(2.6, 1.0, b) - 9.0 * math.exp(-(b / 0.12) ** 2); f = 1 + 0.05 * math.sin(a * 9) * u; row.append(((6.5 + 6.0 * u * (0.4 + 0.6 * ss(2.2, 0.8, b))) * f * math.cos(a) - 2.0 * u * u, (7.7 + 4.4 * u) * f * math.sin(a), 17.8 - L * u))
-        G.append(row)
+    n = R(34, 16); r = R(9, 5); G = [[tail_at(u, a) for a in np.linspace(0.62, tau - 0.62, n)] for u in np.linspace(0, 1, r)]
     G = np.array(G); q.add(surf(G, COAT, 0.6, REDDK, False, (0, 0, 14), wall=on(GOLD, 0.6), walls='sb'), hem(G, 0.3, on(GOLD, 0.8), out=0.1))
     for e in (0, -1): q.add(tube(G[:, e], 0.3, on(GOLD, 0.8), 5))
     return q
@@ -66,14 +67,15 @@ def pad(s):
     return e.turn('x', -s * 0.22).move(-0.2, s * 11.0, 34.8)
 
 
+def cape_at(u, w, folds=1.5):
+    """A spot of the cape, `u` of the way down it and `w` across, -1 at his sword's side to 1. (Without its folds: where duelist_moves.py measures its cloth from.)"""
+    a = pi + w * (1.25 - 0.35 * u); wide = 11.0 + 9.0 * u; fold = folds * math.sin(w * 9.5 + 2.2 * u + 0.6) * ss(0.05, 0.8, u)
+    return (-1.2 + (6.6 + 8.0 * u + fold) * math.cos(a) * (1 + 0.55 * u) - 3.0 * u * u, wide * math.sin(a) * -1 * 1.0 + 5.0 * u * u, 36.6 - 32.0 * u ** 1.05 + 1.0 * math.sin(w * 7 + 1) * u - 1.6 * (1 - u) * abs(w) + 2.4 * u * u * (w > 0) * w)
+
+
 def cape():
     """From both shoulders, blown back and to his left: crimson, darker inside, a broad gold hem."""
-    n = R(30, 14); r = R(15, 8); G = []
-    for u in np.linspace(0, 1, r):
-        row = []
-        for w in np.linspace(-1, 1, n):
-            a = pi + w * (1.25 - 0.35 * u); wide = 11.0 + 9.0 * u; fold = 1.5 * math.sin(w * 9.5 + 2.2 * u + 0.6) * ss(0.05, 0.8, u); row.append((-1.2 + (6.6 + 8.0 * u + fold) * math.cos(a) * (1 + 0.55 * u) - 3.0 * u * u, wide * math.sin(a) * -1 * 1.0 + 5.0 * u * u, 36.6 - 32.0 * u ** 1.05 + 1.0 * math.sin(w * 7 + 1) * u - 1.6 * (1 - u) * abs(w) + 2.4 * u * u * (w > 0) * w))
-        G.append(row)
+    n = R(30, 14); r = R(15, 8); G = [[cape_at(u, w) for w in np.linspace(-1, 1, n)] for u in np.linspace(0, 1, r)]
     G = np.array(G); q = surf(G, RED, 0.7, REDDK, False, (4, 0, 24), wall=on(GOLD, 0.4), walls='sb'); q.add(hem(G, 0.6, on(GOLD, 0.9), out=0.1)); inn = G[max(1, int(r * 0.88))]; q.add(tube(inn + (inn - np.array([4, 0, inn[:, 2].mean()])) * 0.012, 0.32, on(GOLD, 1.0), 4))
     for e in (0, -1): q.add(tube(G[:, e], 0.5, on(GOLD, 0.9), 5))
     c = np.array([spot_c for spot_c in ((3.4, -9.4, 35.4), (6.4, -5.2, 32.9), (7.4, 0, 32.0), (6.4, 5.2, 32.9), (3.4, 9.4, 35.4))]); q.add(tube(smooth_path(c, R(17, 9)), [0.45 + 0.13 * (i % 2) for i in range(R(17, 9))], on(GOLD, 3.0), 5)); return q
