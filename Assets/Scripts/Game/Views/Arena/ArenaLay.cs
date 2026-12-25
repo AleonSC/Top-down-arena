@@ -765,6 +765,7 @@ namespace Arena
                 else if (p.Glow)
                     ArHalo(c, arNow.LampLight.WithAlpha(0.5f), 21f, 14);
             }
+            ArLive();  // (StormCoastWeather.cs)
             PvGroupAt(float.MaxValue);
         }
 
