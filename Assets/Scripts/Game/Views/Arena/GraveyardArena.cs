@@ -33,7 +33,7 @@ namespace Arena
                 Crust = "turf";
                 CrustOver = 2;
                 FaceHigh = 58.5f;
-                EaveLow = LedgeLow; EaveOut = LedgeOut;
+                EaveLow = LedgeLow; EaveOut = LedgeOut; FootStands = FootOut;
                 South = new Color(0.71f, 0.77f, 0.83f);
                 West = new Color(0.63f, 0.69f, 0.75f);
                 East = new Color(0.50f, 0.56f, 0.62f);

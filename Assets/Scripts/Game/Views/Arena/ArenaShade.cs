@@ -9,7 +9,7 @@ namespace Arena
     {
         const float ArCornerDark = 0.55f, ArCornerFar = 26f;  // a corner where another wall stands out: dark in it, and gone this far along
         const float ArThrown = 0.76f, ArThrownFar = 0.35f;    // how dark a shadow is (on the floor too), and at a narrow one's far edge
-        const float ArThrownX = 0.62f, ArThrownZ = 0.85f;     // on a wall, for each unit something stands out: how far to the right, how far down
+        const float ArThrownX = 0.80f, ArThrownZ = 0.85f;     // on a wall, for each unit something stands out: how far to the right, how far down
         const float ArLeastOut = 3f;                          // a picture hung on a wall throws one as if it stood this far out, at least
 
         /// The shadows on a stretch s0..s1 of a wall, and what hangs on it, in the order they're drawn.
@@ -21,7 +21,7 @@ namespace Arena
                     continue;
                 float a = end == 0 ? s0 : Mathf.Max(s0, r.Len - ArCornerFar), b = end == 0 ? Mathf.Min(s1, ArCornerFar) : s1;
                 float da = 1f - (end == 0 ? a : r.Len - a) / ArCornerFar, db = 1f - (end == 0 ? b : r.Len - b) / ArCornerFar;
-                ArDark(p, r, a, b, 0f, 0f, PvWallH, PvWallH, ArCornerDark * da, ArCornerDark * db, ArCornerDark * db, ArCornerDark * da);
+                ArDark(p, r, a, b, 0f, 0f, PvWallH, PvWallH, ArCornerDark * da, ArCornerDark * db, ArCornerDark * db, ArCornerDark * da, arNow.FootStands);
             }
             if (arNow.EaveOut > 0f)
             {
@@ -50,7 +50,7 @@ namespace Arena
                 float a = start ? s0 : Mathf.Max(s0, r.Len - wide), b = start ? Mathf.Min(s1, wide) : s1, soft = 5f;
                 float za = PvWallH * (1f - (start ? a : r.Len - a) / wide), zb = PvWallH * (1f - (start ? b : r.Len - b) / wide);
                 int n = p.Quads.Count;
-                ArDark(p, r, a, b, 0f, 0f, Mathf.Max(0f, zb - soft), Mathf.Max(0f, za - soft), ArThrown, ArThrown, ArThrown, ArThrown);
+                ArDark(p, r, a, b, 0f, 0f, Mathf.Max(0f, zb - soft), Mathf.Max(0f, za - soft), ArThrown, ArThrown, ArThrown, ArThrown, arNow.FootStands);
                 ArDark(p, r, a, b, Mathf.Max(0f, za - soft), Mathf.Max(0f, zb - soft), zb, za, ArThrown, ArThrown, 0f, 0f);
                 for (int i = n; at < n && i < p.Quads.Count; i++)
                 {
@@ -76,13 +76,13 @@ namespace Arena
             return PvShadowDir.X * r.Out.X + PvShadowDir.Y * r.Out.Y < 0f ? Mathf.Abs(along) : 0f;
         }
 
-        /// Darkness on a wall between a and b, each corner's height and strength (bottom left, bottom right, top right, top left).
-        static void ArDark(ArPiece p, ArRun r, float a, float b, float za, float zb, float zc, float zd, float ka, float kb, float kc, float kd)
+        /// Darkness on a wall between a and b, each corner's height and strength (bottom left, bottom right, top right, top left); `foot`: over its foot too, that far out.
+        static void ArDark(ArPiece p, ArRun r, float a, float b, float za, float zb, float zc, float zd, float ka, float kb, float kc, float kd, float foot = 0f)
         {
             if (b - a < 0.05f || zc - zb < 0.05f && zd - za < 0.05f)
                 return;
             const float off = 0.2f;
-            p.Quads.Add(new ArQuad { A = r.At(a, za, off), B = r.At(b, zb, off), C = r.At(b, zc, off), D = r.At(a, zd, off),
+            p.Quads.Add(new ArQuad { A = r.At(a, za, off + foot), B = r.At(b, zb, off + foot), C = r.At(b, zc, off), D = r.At(a, zd, off),
                 La = new Color(0f, 0f, 0.01f, ka), Lb = new Color(0f, 0f, 0.01f, kb), Lc = new Color(0f, 0f, 0.01f, kc), Ld = new Color(0f, 0f, 0.01f, kd) });
         }
 

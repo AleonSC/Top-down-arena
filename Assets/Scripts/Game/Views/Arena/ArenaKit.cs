@@ -27,6 +27,7 @@ namespace Arena
             public Color South, West, East, North, Up, Floor;  // the light with no lamp near, on each side of a wall (arena y down: South faces the unturned camera), a wall's top, the floor
             public Color LampLight;       // what a lamp adds right under it
             public float EaveLow, EaveOut;  // what stands out along the top of its walls throws a shadow down them: how high its underside is, how far out it reaches (0: nothing does)
+            public float FootStands;      // how far their foot stands out
             public float LampReach, LampZ;
             public Color Edge;            // a wall top's worn edge
             public Color Beyond;          // the ground past the arena's edge
