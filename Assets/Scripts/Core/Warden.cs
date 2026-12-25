@@ -35,11 +35,12 @@ namespace Arena
         public V2 Light, LightDisp;      // the searchlight's pool (LightDisp is smoothed for drawing)
         public WardenLight LightMode;
         public float LightT;             // seconds in the current light mode
-        public float Aux;                // the riot shield's facing, or the baton charge's direction
+        public float Aux;                // the riot shield's facing, the baton charge's direction, or where the spiral's first arm points
         public bool Dashing;             // the cross: moving to its next plant (not firing)
         public float ExposedT;           // > 0: caught in its own searchlight: blinded, not firing, taking more damage
         public float StunT;              // > 0: hit by its own stun shot, parried back: frozen
         public float FanAim, FanWarn;    // the aimed fan: where the next volley goes, and its warning time left
+        public float ShotIn, ShotEvery;  // replicated, with Step and TurnLen: seconds to its next volley, and between one and the next (0: this turn hasn't any), for its moves (WardenBeat, WardenMoves.cs)
         public readonly List<WardenGate> Gates = new List<WardenGate>();
 
         // Host only.
@@ -86,6 +87,7 @@ namespace Arena
         // fires, so stepping aside dodges it); a volley every FanEvery seconds.
         public const float FanWarnTime = 0.35f;
         const float FanEvery = 0.8f;
+        const float RingEvery = 1f, SpiralEvery = 0.07f, SpiralTurn = 0.19f, RiotShotEvery = 1.4f;
         // The searchlight (Count): follows its target at 150 px/s (slower than every class), the Warden fires a stun
         // shot every 0.75 s; standing in the bright middle for 0.25 s gets you caught: 0.6 s lock-on, then the Warden
         // throws a net at whoever is in the light: it flies NetFlight, wraps them (held, can't be hurt) and at NetMoveAt
@@ -105,7 +107,9 @@ namespace Arena
         public const int LockHits = 6;
         // The tear gas barrage (Lockdown): two volleys of canisters in a pattern with clear lanes between, while it
         // fires slow aimed bursts.
-        const float GasVolley2 = 4.3f, GasBurstEvery = 1.2f;
+        public const float GasVolley1 = 0.3f, GasVolley2 = 4.3f;
+        const float GasBurstEvery = 1.2f, GasBurstsAt = 1f, RiotShotsAt = 0.6f;
+        const float GasArm = 0.55f;  // no burst this long either side of the second volley: that hand is throwing
         // Gas canisters: with the 1st and 3rd gate, near the target; a cloud 90 px wide for 5 s, 8 damage a second.
         const float GasRadius = 90f, GasFlight = 1f, GasLife = 5f, GasDps = 8f;
         // The riot: doors burst open, rioters pour out (nine a door); any left after RiotTime bring the guards, who
@@ -296,7 +300,7 @@ namespace Arena
                 }
                 case WardenTurn.Gas:
                     // Two volleys of canisters in a pattern (a different one each time), with lanes of clear air between.
-                    if ((w.GatesSent == 0 && w.TurnT >= 0.3f) || (w.GatesSent == 1 && w.TurnT >= GasVolley2))
+                    if ((w.GatesSent == 0 && w.TurnT >= GasVolley1) || (w.GatesSent == 1 && w.TurnT >= GasVolley2))
                     {
                         GasBarrage(e, w.GatesSent == 0 ? -1 : lastGasPattern);
                         w.GatesSent++;
@@ -484,13 +488,13 @@ namespace Arena
             switch (w.Turn)
             {
                 case WardenTurn.Rings:  // slow rings of big orbs
-                    e.FireT = 1f;
+                    e.FireT = RingEvery;
                     e.Ang += 0.12f;
                     EnemyRing(e, 26, e.Ang, 110f, Defs.BigShot);
                     break;
                 case WardenTurn.Spiral:  // four-armed spiral, standing still
-                    e.FireT = 0.07f;
-                    e.Ang += 0.19f;
+                    e.FireT = SpiralEvery;
+                    e.Ang += SpiralTurn;
                     EnemyRing(e, 4, e.Ang, 150f, Defs.SmallShot);
                     break;
                 case WardenTurn.Fan:  // aimed fan: red lines first (aimed then), the volley FanWarnTime later
@@ -513,8 +517,13 @@ namespace Arena
                     e.FireT = StunEvery;
                     break;
                 case WardenTurn.Gas:  // slow aimed bursts through the gas
+                    if (Math.Abs(w.TurnT - GasVolley2) < GasArm)
+                    {
+                        e.FireT = 0.02f;  // (once it's thrown)
+                        break;
+                    }
                     e.FireT = GasBurstEvery;
-                    if (w.TurnT > 1f)
+                    if (w.TurnT > GasBurstsAt)
                         for (int i = -1; i <= 1; i++)
                             EnemyShot(e, aim + i * 0.14f, 200f, Defs.SmallShot);
                     break;
@@ -524,8 +533,8 @@ namespace Arena
                         EnemyRing(e, 4, 0f, 240f, Defs.SmallShot);
                     break;
                 case WardenTurn.Rioters:  // a slow shotgun from behind the shield
-                    e.FireT = 1.4f;
-                    if (w.TurnT > 0.6f)
+                    e.FireT = RiotShotEvery;
+                    if (w.TurnT > RiotShotsAt)
                         for (int i = 0; i < 7; i++)
                             EnemyShot(e, w.Aux + (i - 3) * 0.11f, 230f, Defs.SmallShot);
                     break;
@@ -560,6 +569,39 @@ namespace Arena
         }
 
         bool fanPending;  // host: a fan volley has been warned of and fires next
+
+        /// The turn before (-1) or after (+1) this one in its phase's round.
+        public static WardenTurn WardenTurnBeside(WardenState w, int by)
+        {
+            var list = StageTurns[(int)w.Stage];
+            return list[((w.Step + by) % list.Length + list.Length) % list.Length];
+        }
+
+        /// Every host tick: when its next volley leaves. It fires faster the later the wave and the harder the difficulty (`pace`: seconds of
+        /// FireT a second), so its moves are timed by this (WardenMoves.cs), in the breather before a turn too.
+        void WardenBeat(Enemy e, float pace)
+        {
+            var w = e.Warden;
+            if (w == null || pace <= 0f)
+                return;
+            bool rest = w.Turn == WardenTurn.Rest;
+            var turn = rest ? WardenTurnBeside(w, 1) : w.Turn;
+            float every = turn == WardenTurn.Rings ? RingEvery : turn == WardenTurn.Fan ? FanEvery : turn == WardenTurn.Spiral ? SpiralEvery
+                : turn == WardenTurn.Gas ? GasBurstEvery : turn == WardenTurn.Rioters ? RiotShotEvery : 0f;
+            float at = rest ? 0f : w.TurnT, left = rest ? 0.3f : Math.Max(0f, e.FireT);  // (NextWardenTurn: its first is 0.3 in)
+            if (turn == WardenTurn.Fan && (rest || !fanPending))
+                left += FanWarnTime;
+            w.ShotEvery = every / pace;
+            left /= pace;
+            float from = turn == WardenTurn.Gas ? GasBurstsAt : turn == WardenTurn.Rioters ? RiotShotsAt : 0f;
+            while (every > 0f && at + left <= from)
+                left += w.ShotEvery;  // (that one is held back)
+            if (turn == WardenTurn.Gas && Math.Abs(at + left - GasVolley2) < GasArm)
+                left = GasVolley2 + GasArm - at;
+            w.ShotIn = every <= 0f ? 0f : left + (rest ? Math.Max(0f, w.TurnLen - w.TurnT) : 0f);
+            if (w.Turn == WardenTurn.Spiral)
+                w.Aux = e.Ang + SpiralTurn * Math.Min(1f, Math.Max(0f, 1f - e.FireT / SpiralEvery));
+        }
 
         // --- The searchlight ------------------------------------------------------------------------
 
@@ -1193,6 +1235,10 @@ namespace Arena
             s.Float(ref w.StunT);
             s.Float(ref w.FanAim);
             s.Float(ref w.FanWarn);
+            s.SByte(ref w.Step);
+            s.Float(ref w.TurnLen);
+            s.Float(ref w.ShotIn);
+            s.Float(ref w.ShotEvery);
             s.Int(ref w.NetId);
             s.Float(ref w.NetT);
             s.Vec(ref w.NetFrom);
@@ -1234,6 +1280,11 @@ namespace Arena
                 w.ExposedT = Math.Max(0f, w.ExposedT - dt);
                 w.StunT = Math.Max(0f, w.StunT - dt);
                 w.FanWarn = Math.Max(0f, w.FanWarn - dt);
+                w.ShotIn -= dt;
+                if (w.ShotIn < 0f)
+                    w.ShotIn = w.ShotEvery > 0f ? w.ShotEvery - (-w.ShotIn % w.ShotEvery) : 0f;
+                if (w.Turn == WardenTurn.Spiral && w.ShotEvery > 0f)
+                    w.Aux += SpiralTurn * dt / w.ShotEvery;
                 if (w.NetId != 0)
                     w.NetT += dt;
             }
