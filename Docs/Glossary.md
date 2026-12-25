@@ -120,7 +120,7 @@ Abilities are named by slot, not by key (keys are rebindable; the old defaults w
 | **arena** | the whole play space | `CurrentWorld` |
 | **hub** | the Expanding arena's starting box, where bosses are fought | `Expansion` |
 | **boss arena** | a boss's own arena (11; the Twin Reapers share one): a box round the hub grown or shrunk per side, with its own walls, pits, traps and crates, drawn in the Cell Editor's BOSS ARENAS tab; the boss wave's beam-in takes the team into it when it's drawn (a plain one is just the hub) | `BossArena`, `BossArenas`, `Game.BossArenaUp` |
-| **arena look** | a boss's own walls, floor and light in the 3D view (the Warden's: **Cellblock**; the Hive Queen's: **Wild comb**; the Twin Reapers': **Cathedral**; the Colossus's: **Basalt deep**); drawing only (Docs/Views.md) | `ArTheme`, `ArThemeOf` (Game/Views/Arena/) |
+| **arena look** | a boss's own walls, floor and light in the 3D view (the Warden's: **Cellblock**; the Hive Queen's: **Wild comb**; the Twin Reapers': **Cathedral**; the Eclipse's: **Sun and moon temple**; the Colossus's: **Basalt deep**); drawing only (Docs/Views.md) | `ArTheme`, `ArThemeOf` (Game/Views/Arena/) |
 | **room** | a walled section the arena grows into | `ExpansionRoom`, `RoomKind` |
 | **content set** | one of a cell layout's other contents (traps, enemies, loot) for the same walls, tagged PLAIN / COMBAT / LOOT (placed pieces, by their modifiers) or TIER I-III (mystery rooms), several at once (COMBAT + LOOT), and weighted; a cell's own contents are its **base** | `CellSet`, `CellLayout.Sets`, `CellSets.cs` |
 | **rule room** | a room whose ground has a path's rule (was "Floor room") | `RoomToken.Floor` |

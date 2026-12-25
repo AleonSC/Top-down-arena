@@ -22,7 +22,6 @@ namespace Arena
             static readonly string[] Walls = new string[Plain + Vents], Lights = new string[Plain + Vents], Heads = new string[Plain + Vents];
             static readonly Color Shine = new Color(0.60f, 0.60f, 0.60f, 1f), Gem = new Color(0.52f, 0.52f, 0.52f, 1f);  // (lit by themselves; a half is as they were made)
             static readonly Color Magma = new Color(1.22f, 0.42f, 0.07f), Amber = new Color(0.42f, 0.27f, 0.08f);
-            static readonly Vector3 Sky = new Vector3(0f, 0f, 1f);
 
             public BasaltTheme()
             {
@@ -71,21 +70,13 @@ namespace Arena
 
             public override string Panel(ArRun r, float s, float w, bool whole) => r.Len <= 0f ? Walls[(int)(ArDice(r.P.X, r.P.Y, 4) * Plain)] : Walls[Wall(r, Start(r, s))];
 
-            /// Lit by itself.
-            static ArQuad Lit(ArQuad q, Color c)
-            {
-                q.Out = Vector3.zero;
-                q.La = q.Lb = q.Lc = q.Ld = c;
-                return q;
-            }
-
             public override void DressPanel(ArenaApp a, ArPiece p, ArRun r, float s0, float s1)
             {
                 var face = new Vector3(r.Out.X, r.Out.Y, 0f);
                 float at = Start(r, s0), u0 = (s0 - at) / ArPanel, u1 = (s1 - at) / ArPanel, mid = (s0 + s1) * 0.5f;
                 int wall = Wall(r, at);
                 if (Alight(r, at, wall))
-                    p.Quads.Add(Lit(a.ArOf(Lights[wall], r.At(s0, 0f, 0.1f), r.At(s1, 0f, 0.1f), r.At(s1, PvWallH, 0.1f), r.At(s0, PvWallH, 0.1f), face, Color.white, u0, 0f, u1, 1f), Shine));
+                    p.Quads.Add(SelfLit(a.ArOf(Lights[wall], r.At(s0, 0f, 0.1f), r.At(s1, 0f, 0.1f), r.At(s1, PvWallH, 0.1f), r.At(s0, PvWallH, 0.1f), face, Color.white, u0, 0f, u1, 1f), Shine));
                 if (Grown(r, s0, s1, wall, out string gem, out float z, out float size))
                     p.Wires = new[] { new ArWire { A = r.At(mid, z, 5f), B = r.At(mid, z + 30f * size, 5f), Half = 17f * size, Pic = gem, Col = Gem, U1 = 1f } };
                 if (s0 < 0.5f)
@@ -265,12 +256,12 @@ namespace Arena
             }
 
             /// An open geode's crystals.
-            public override ArWire[] OnCrate(Prop p, float z)
+            public override void DressCrate(ArenaApp a, ArPiece k, Prop p, float z)
             {
-                if (p.Kind == PropKind.HeavyCrate)
-                    return null;
-                float size = Game.HalfW(p) / 23f, a = Mathf.Clamp01(p.Age / 0.15f);
-                return new[] { new ArWire { A = new Vector3(p.Pos.X, p.Pos.Y, z - 10f * size), B = new Vector3(p.Pos.X, p.Pos.Y, z + 16f * size), Half = 20f * size, Pic = "ambergeode", Col = Gem.WithAlpha(a), U1 = 1f } };
+                if (p.Kind == PropKind.HeavyCrate || !a.pvGpu)
+                    return;
+                float size = Game.HalfW(p) / 23f;
+                k.Wires = new[] { new ArWire { A = new Vector3(p.Pos.X, p.Pos.Y, z - 10f * size), B = new Vector3(p.Pos.X, p.Pos.Y, z + 16f * size), Half = 20f * size, Pic = "ambergeode", Col = Gem.WithAlpha(Mathf.Clamp01(p.Age / 0.15f)), U1 = 1f } };
             }
         }
     }

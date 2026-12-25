@@ -6,12 +6,12 @@ namespace Arena
     /// A boss's own arena in the 3D view (Docs/Views.md, "Arena looks"): its walls, floor and crates from a kit of pictures made in Blender
     /// (Tools/Blender/ArenaKit, one sheet a theme), laid by rule along whatever walls the map has, so any room gets it. `ArThemeOf` says
     /// which boss has one; the others keep the plain walls. This file: picking the theme, its sheet, and putting its pieces in the frame;
-    /// ArenaLay.cs lays walls, tops and floor and lights them; CellblockArena.cs is the Warden's theme, CombArena.cs the Hive Queen's,
-    /// CathedralArena.cs the Twin Reapers', BasaltArena.cs the Colossus's.
+    /// ArenaLay.cs lays walls, tops and floor and lights them; ArenaParts.cs has what the built themes share; CellblockArena.cs is the Warden's
+    /// theme, CombArena.cs the Hive Queen's, CathedralArena.cs the Twin Reapers', SunMoonArena.cs the Eclipse's, BasaltArena.cs the Colossus's.
     public partial class ArenaApp
     {
         /// A theme: its sheet's pieces by name, what goes where (the rest is its own code: Dress, Crate), and its light.
-        abstract class ArTheme
+        abstract partial class ArTheme
         {
             public string Kit;            // Assets/Resources/Arena/<Kit>.bytes
             public string[] Slabs, Tops;  // floor slabs and wall tops, one picked for each place
@@ -21,6 +21,7 @@ namespace Arena
             public string Drain;          // now and then a slab like this
             public float DrainShare;
             public V2 Middle;             // of the arena, or of the room a run began in (set as it's laid)
+            public float Wide;            // from there to its side wall
             public Color South, West, East, North, Up, Floor;  // the light with no lamp near, on each side of a wall (arena y down: South faces the unturned camera), a wall's top, the floor
             public Color LampLight;       // what a lamp adds right under it
             public float LampReach, LampZ;
@@ -28,6 +29,8 @@ namespace Arena
             public Color Beyond;          // the ground past the arena's edge
             /// A slab that's seldom laid, where nothing stands on it, or null for a common one (the slab's middle; its own steady 0..1).
             public virtual string Rare(float x, float y, float dice) => dice < DrainShare ? Drain : null;
+            /// The tile of a top whose middle is x, y (cx, cy: its own place for the dice).
+            public virtual string TopAt(float x, float y, float cx, float cy) => ArOneOf(Tops, cx, cy, 11);
             /// The piece for the stretch of wall `w` wide from `s` (a whole panel, or what's left over at an end; a pillar's side: a run of no length).
             public abstract string Panel(ArRun r, float s, float w, bool whole);
             /// What's on a panel, s0..s1 of its run (half of one, or less).
@@ -40,11 +43,12 @@ namespace Arena
             public abstract void DressFloor(ArenaApp a);
             /// A crate's pieces: its top, its side; its height.
             public abstract void Crate(Prop p, out string top, out string side, out float h);
-            /// What stands up out of a crate whose top is at `z`, turned to the camera (none: null).
-            public virtual ArWire[] OnCrate(Prop p, float z) => null;
+            /// What else is on a crate, whose top is at z: always as many quads for one crate (pushed a little, each keeps its light);
+            /// what stands up out of it, turned to the camera, is its Wires.
+            public virtual void DressCrate(ArenaApp a, ArPiece k, Prop p, float z) { }
         }
 
-        static readonly ArTheme ArCellblock = new CellblockTheme(), ArComb = new CombTheme(), ArCathedral = new CathedralTheme(), ArBasalt = new BasaltTheme();
+        static readonly ArTheme ArCellblock = new CellblockTheme(), ArComb = new CombTheme(), ArCathedral = new CathedralTheme(), ArSunMoon = new SunMoonTheme(), ArBasalt = new BasaltTheme();
 
         /// The bosses with an arena of their own (the others: the plain walls, for now).
         static ArTheme ArThemeOf(EnemyType boss)
@@ -57,6 +61,7 @@ namespace Arena
                 case EnemyType.ReaperOfDawn:
                 case EnemyType.DualReaper: return ArCathedral;
                 case EnemyType.Colossus: return ArBasalt;
+                case EnemyType.Eclipse: return ArSunMoon;
                 default: return null;
             }
         }
