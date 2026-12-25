@@ -2,6 +2,7 @@
 with the game's own Assets/Resources/Shaders/View.shader and Figures.shader compiled by glslang and spirv-cross.
   gpu.py <name>       out/<name>.gpu (the shaders) against out/<name>.cpu (the camera on the CPU): how far apart, and <name>-gpu.png, <name>-cpu.png
   gpu.py <name> -o    only the first
+Either also makes <name>-bloom.png: the first with the game's bloom over it (Bloom.shader, the 3D view's settings, Glow at Medium), as bright as the game shows it.
 Needs: apt-get install glslang-tools spirv-cross libegl1 libgl1-mesa-dri; pip install moderngl numpy pillow. SS=<n>: n x n samples a pixel; BIG=1: a picture twice the size (SS even)."""
 import json, os, re, struct, subprocess, sys, tempfile
 import numpy as np, moderngl
@@ -17,16 +18,12 @@ CORNER = 22  # numbers a corner: its place, colour, first four more, way out, se
 LAYOUT = {'View': ('3f 4f 4f 44x', 3), 'Art': ('3f 4f 4f 28x 4f', 4), 'Figures': ('3f 4f 4f 3f 4f 16x', 5)}
 ORDER = {'View': (0, 1, 2), 'Art': (0, 1, 2, 3), 'Figures': (0, 2, 3, 1, 4)}  # the recording's columns as the shader's inputs (Figures.shader: place, way, color, on, edge)
 
-def shader(name, art=False):
-    """The shader's two stages as OpenGL 4.2 (art: View.shader with the arena's own pictures, its PV_ART), and where each setting stands in their settings block."""
-    src = open(os.path.join(SHADERS, name + '.shader')).read()
-    code = src[src.index('CGINCLUDE') + 9:src.index('ENDCG')].replace('#include "View.cginc"', open(os.path.join(SHADERS, 'View.cginc')).read()).replace('#include "UnityCG.cginc"', UNITY)
-    for a, b in SHEET: code = code.replace(a, b)
-    if art: code = '#define PV_ART\n' + code
+def compile_stages(code, stages):
+    """HLSL as OpenGL 4.2: (its code, what's in it) for each (stage, entry)."""
     out = []
     with tempfile.TemporaryDirectory() as d:
         open(d + '/v.hlsl', 'w').write(code)
-        for stage, entry in (('vert', 'Vert'), ('frag', 'Frag')):
+        for stage, entry in stages:
             for c in (['glslangValidator', '-D', '-V', '-S', stage, '-e', entry, '--auto-map-bindings', '-o', d + '/' + stage, d + '/v.hlsl'],
                       ['spirv-cross', d + '/' + stage, '--version', '420', '--no-es', '--output', d + '/' + stage + '.glsl'],
                       ['spirv-cross', d + '/' + stage, '--reflect', '--output', d + '/' + stage + '.json']):
@@ -35,6 +32,14 @@ def shader(name, art=False):
                     sys.exit(' '.join(c[:2]) + '\n' + r.stdout + r.stderr)
             out.append((open(d + '/' + stage + '.glsl').read(), json.load(open(d + '/' + stage + '.json'))))
     return out
+
+def shader(name, art=False):
+    """The shader's two stages as OpenGL 4.2 (art: View.shader with the arena's own pictures, its PV_ART), and where each setting stands in their settings block."""
+    src = open(os.path.join(SHADERS, name + '.shader')).read()
+    code = src[src.index('CGINCLUDE') + 9:src.index('ENDCG')].replace('#include "View.cginc"', open(os.path.join(SHADERS, 'View.cginc')).read()).replace('#include "UnityCG.cginc"', UNITY)
+    for a, b in SHEET: code = code.replace(a, b)
+    if art: code = '#define PV_ART\n' + code
+    return compile_stages(code, (('vert', 'Vert'), ('frag', 'Frag')))
 
 def read(path):
     b, at, meshes, draws = open(path, 'rb').read(), 0, [], []
@@ -131,13 +136,75 @@ class Card:
         for vao in made.values(): vao.release()
         return (px + 0.5).astype(np.uint8)
 
+def setting(path, name):
+    """A const of the game's code (Assets/Scripts/Game/<path>): a number, or a list of them."""
+    v = re.search(r'\b%s = (\{[^}]*\}|[\d.]+f?)' % name, open(os.path.join(HERE, '../../Assets/Scripts/Game', path)).read()).group(1)
+    n = [float(x) for x in re.findall(r'[\d.]+', v)]
+    return n if v[0] == '{' else n[0]
+
+class Bloom:
+    """The game's bloom over a picture, step by step as BloomLook.cs does it, with its Bloom.shader and the 3D view's settings (ThreeDLight.cs), Glow at Medium."""
+    HEAD = """struct v2f_img { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; };
+v2f_img vert_img(uint i : SV_VertexID) { v2f_img o; o.uv = float2((i << 1) & 2, i & 2); o.pos = float4(o.uv * 2 - 1, 0, 1); return o; }
+#define half3 float3
+#define half4 float4
+#define half float
+"""  # (one triangle over the picture; what the shader uses of UnityCG.cginc)
+
+    def __init__(self, gl):
+        self.gl = gl; self.steps = {}
+        td = 'Views/ThreeD/ThreeDLight.cs'
+        self.start, self.amount = setting(td, 'TdBloomFrom'), setting(td, 'TdBloomStrength') * setting('Juice.cs', 'GlowLevels')[1]
+        self.smallest, self.share = setting('BloomLook.cs', 'BloomSmallest'), setting('BloomLook.cs', 'BloomShare')
+        src = open(os.path.join(SHADERS, 'Bloom.shader')).read()
+        code = src[src.index('CGINCLUDE') + 9:src.index('ENDCG')].replace('#include "UnityCG.cginc"', self.HEAD)
+        code = code.replace('sampler2D _MainTex, _BloomTex;', 'Texture2D _MainTex; SamplerState _MainTexHow; Texture2D _BloomTex; SamplerState _BloomTexHow;')
+        for n in ('_MainTex', '_BloomTex'): code = code.replace('tex2D(%s, ' % n, '%s.Sample(%sHow, ' % (n, n))
+        for step in ('FragBright', 'FragDown', 'FragUp', 'FragJoin'):
+            (v, _), (f, j) = compile_stages(code, (('vert', 'vert_img'), ('frag', step)))
+            prog = gl.program(vertex_shader=v, fragment_shader=f); u = j['ubos'][0]
+            for n in prog:
+                if isinstance(prog[n], moderngl.UniformBlock): prog[n].binding = 7
+                elif 'MainTex' in n: prog[n].value = 0
+                elif 'BloomTex' in n: prog[n].value = 1
+            self.steps[step] = gl.vertex_array(prog, []), {m['name']: m['offset'] for m in j['types'][u['type']]['members']}, gl.buffer(reserve=u['block_size']), u['block_size']
+
+    def blit(self, src, to, step, glow, **sets):
+        vao, at, buf, size = self.steps[step]; data = bytearray(size)
+        for n, t in (('_MainTex_TexelSize', src), ('_BloomTex_TexelSize', glow)): sets[n] = (1 / t.width, 1 / t.height, t.width, t.height)
+        for n, v in sets.items():
+            if n in at: struct.pack_into('<%df' % np.size(v), data, at[n], *np.atleast_1d(v))
+        buf.write(data); buf.bind_to_uniform_block(7)
+        to.use(); self.gl.disable(moderngl.BLEND); self.gl.disable(moderngl.DEPTH_TEST); src.use(0); glow.use(1)
+        vao.render(moderngl.TRIANGLES, vertices=3)
+
+    def picture(self, w, h, data=None, **how):
+        t = self.gl.texture((w, h), 3 if data else 4, data, alignment=1, **how); t.filter = (moderngl.LINEAR, moderngl.LINEAR); t.repeat_x = t.repeat_y = False
+        return t, self.gl.framebuffer([t])
+
+    def draw(self, px):
+        """A picture (H x W x 3) with its glow."""
+        h, w = px.shape[:2]; world = self.picture(w, h, px[::-1].tobytes()); none = self.picture(2, 2, bytes(12)); made, sizes = [world, none], []
+        n = min(8, max(1, round(float(np.log2(h / self.smallest)))))
+        for i in range(n):  # halved again and again
+            made.append(self.picture(max(1, w >> (i + 1)), max(1, h >> (i + 1)), dtype='f2')); sizes.append(made[-1])
+            self.blit(sizes[i - 1][0] if i else world[0], sizes[i][1], 'FragDown' if i else 'FragBright', none[0], _From=self.start)
+        glow = none
+        for k in range(n):  # and back up from the smallest
+            t = sizes[n - 1 - k][0]; made.append(self.picture(t.width, t.height, dtype='f2'))
+            self.blit(t, made[-1][1], 'FragUp', glow[0], _Weight=self.share[k] if k < len(self.share) else 0.); glow = made[-1]
+        made.append(self.picture(w, h)); self.blit(world[0], made[-1][1], 'FragJoin', glow[0], _Amount=self.amount)
+        out = np.frombuffer(made[-1][1].read(components=3, alignment=1), np.uint8).reshape(h, w, 3)[::-1].copy()
+        for t, fb in made: fb.release(); t.release()
+        return out
+
 if __name__ == '__main__':
     from PIL import Image
-    ss = int(os.environ.get('SS', '2')); card = Card(1280, 720, ss)
+    ss = int(os.environ.get('SS', '2')); card = Card(1280, 720, ss); bloom = Bloom(card.gl)
     names = [a for a in sys.argv[1:] if a != '-o']
     for name in names:
         p = os.path.join(HERE, 'out', name)
-        a = card.draw(p + '.gpu'); Image.fromarray(a).save(p + '-gpu.png')
+        a = card.draw(p + '.gpu'); Image.fromarray(a).save(p + '-gpu.png'); Image.fromarray(bloom.draw(a)).save(p + '-bloom.png')
         if '-o' in sys.argv: continue
         b = card.draw(p + '.cpu'); Image.fromarray(b).save(p + '-cpu.png')
         d = np.abs(a.astype(int) - b).max(2); ys, xs = np.where(d > 24)

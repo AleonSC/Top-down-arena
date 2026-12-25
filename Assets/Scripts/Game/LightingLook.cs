@@ -142,8 +142,9 @@ namespace Arena
             if (recording) recGlowFrom.Add(recVerts.Count);  // (a held frame replays it with the glow material: Juice.cs)
             SwitchToGlow(true);
             var rings = lightRays > rayBudget || crowd > 0.5f ? HazeRings : FloorRings;  // (a busy frame: fewer bands)
+            float floorK = Pv3D ? TdFloorLightK : 1f;  // (Views/ThreeD/ThreeDLight.cs)
             for (int i = 0; i < lightFanN; i++)
-                DrawLightFan(lightFans[i], lightFanCol[i], lightFanA[i], rings);
+                DrawLightFan(lightFans[i], lightFanCol[i], lightFanA[i] * floorK, rings);
             SwitchToGlow(false);
             if (recording) recGlowTo.Add(recVerts.Count);
         }
@@ -164,10 +165,11 @@ namespace Arena
         void DrawLightHaze()
         {
             var rings = lightRays > rayBudget / 2 ? CheapRings : HazeRings;
+            float haze = LightHazeK * (Pv3D ? TdHazeK : 1f);
             for (int i = 0; i < lightFanN; i++)
                 if (lightFanHaze[i])
                 {
-                    float a = lightFanA[i] * LightHazeK;
+                    float a = lightFanA[i] * haze;
                     if (i + 1 < lightFanN && !lightFanHaze[i + 1])
                         a *= SoftSamples;  // (a soft light: its samples share its strength)
                     DrawLightFan(lightFans[i], lightFanCol[i], a, rings);

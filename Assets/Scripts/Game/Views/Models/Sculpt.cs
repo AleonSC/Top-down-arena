@@ -26,7 +26,7 @@ namespace Arena
         float msGloss = 0.25f;   // how hard the next solids shine (0 cloth .. 1 metal)
         Vector3 msH;             // halfway between the light and the eye
         Vector3 msEye;           // toward the camera, from the figure
-        const float MsLight = 1.42f, MsRimLight = 0.42f, MsEdgeK = 1.45f;  // how brightly figures are lit, their cold rim and their lit edge's width: brighter than the walls behind them (the visual audit, Dec 24)
+        const float MsLight = 1.2f, MsRimLight = 0.3f, MsEdgeA = 0.75f;  // how brightly figures are lit, their cold rim and how solid their lit edge is: over the walls behind them, short of washing out their colours (Views/ThreeD/ThreeDLight.cs)
         const int MsCap = 40 * 25;
         readonly Vector3[] msP = new Vector3[MsCap], msN = new Vector3[MsCap];
         readonly Color[] msC = new Color[MsCap];
@@ -47,8 +47,8 @@ namespace Arena
             float px = pvFocal / Mathf.Max(20f, PvToCam(c.x, c.y, c.z).z) * u * tall;  // its height in pixels
             msSeg = px < 45f ? 0.42f : px < 80f ? 0.55f : px < 140f ? 0.8f : px < 240f ? 1.1f : 1.6f;
             msTiny = 0.022f * tall * 45f / Mathf.Max(20f, px);  // (under about a pixel across)
-            msEdge = edge;
-            msEdgeW = 1.5f * Mathf.Max(20f, PvToCam(c.x, c.y, c.z).z) / pvFocal * Mathf.Clamp(px / 60f, 0.8f, 1.8f) * MsEdgeK;
+            msEdge = edge.WithAlpha(edge.A * MsEdgeA);
+            msEdgeW = 1.5f * Mathf.Max(20f, PvToCam(c.x, c.y, c.z).z) / pvFocal * Mathf.Clamp(px / 60f, 0.8f, 1.8f);
             msGloss = 0.25f;
             if (gmPose)
                 GmBegin();  // (posed and lit on the graphics card: GpuModels.cs)
