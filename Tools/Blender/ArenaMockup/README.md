@@ -42,7 +42,7 @@ cover are today's.
 | `observatory` | Eclipse, night-blue enamel and brass: suns in bezels with a moon on an arm, star charts, astrolabes, moon phases, old copper tops with an orrery's rail, armillaries and telescopes along the rim, celestial globes, planets' paths in blue-black slate |
 | `temple` | Eclipse, the Penumbral Court's: north of the middle limestone, gold and fire, south of it basalt, silver and pale fire; carved suns, winged discs, glyphs, obelisks, sundials, the hours running out over the floor |
 | `totality` | Eclipse, on the dead moon: broken moon rock, the sun's ring burning behind black discs, fire looping out of the cracks, its crown of blades and flames along the rim, craters, stars outside |
-| `throat` | Devourer, inside it: muscle in folds under ribs, round mouths of teeth, lit gills, blisters, a spine down the wall tops, fangs round the rim, molars for crates, dark scutes for a floor |
+| `throat` | Devourer, inside it: one wet hide in swollen folds over walls and tops, marbled with fat, torn open on raw muscle, ribs half sunk in it, round mouths of teeth, lit gills, blisters, slime, a spine down the tops, fangs round the rim, molars for crates, a stomach's dark veined lining for a floor |
 | `coldroom` | Devourer, where its butchers hang what it eats: glazed tiles over oxblood, ribs, hams and sausages on a rail, cold-store doors, cleavers, icicles, coolers on the tops, chopping blocks and tubs of ice, slate quarry tiles with drains |
 | `warren` | Devourer, the rock it bores through: tunnels ringed by its teeth, gnawed grooves, skulls and ribs in the beds, roots, glowing fungus, skins it shed on the tops, stone spires and great ribs round the rim, bitten boulders, flags of bedrock |
 
@@ -72,7 +72,7 @@ a wall tells you where you are. Floors dark, with no light in them: its shots ar
 a floor (that's a pit) and no shadow painted on one (the moon's shadow is a rule of the fight).
 
 For the Devourer: its bites and pulls are drawn red on the floor, its acid green, its Jaws as rows of teeth, its morsels as meat, so the floors are
-dark and cool with none of those on them, and no lamp is green.
+dark with none of those on them, and no lamp is green.
 
 `SHOT`: `play` (the game's camera, zoom 1.5), `wide` (zoom 1), `close` (a low angle the game never shows; `EYE`, `AT`, `FOCUS` places as x,y,z, `FOV`). `W` width, `SPP` samples,
 `BLEND=<file>` saves the scene to open in Blender (4-15 MB), `ONLYBUILD=1` skips the render, `BORDER=x0,x1,y0,y1` renders a part.
@@ -100,7 +100,7 @@ dark and cool with none of those on them, and no lamp is green.
 | `columns.py` | the basalt columns, magma and amber crystals, shared with its kit |
 | `eclipse_looks.py` | the Eclipse's three: how far the moon stands from the sun (`off`), orreries and star charts, the temple's two halves (`bands`), broken rock and craters |
 | `temple.py` | the sun and moon (`crescent_sun`, `moon`), the temple's stone, mouldings, writing, wings, fire, obelisks and sundials, shared with its kit |
-| `devourer_looks.py` | the Devourer's three: faces of wall modelled by a function (`relief`), teeth, carcasses, bored rock |
+| `devourer_looks.py` | the Devourer's three: a hide over whole walls (`skin`) and wet tissue (`meat`), faces of wall modelled by a function (`relief`), teeth, carcasses, bored rock |
 | `arena.py` | builds one look and renders it; `../Desk/post.py` finishes it |
 
 ```bash

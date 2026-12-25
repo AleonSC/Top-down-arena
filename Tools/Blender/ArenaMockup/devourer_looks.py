@@ -1,7 +1,7 @@
-"""The arena mockup's looks for the Devourer: throat (inside it: muscle, gills, mouths, fangs round the rim), coldroom (where its butchers hang what it
+"""The arena mockup's looks for the Devourer: throat (inside it: folds of wet hide, muscle, gills, mouths, fangs round the rim), coldroom (where its butchers hang what it
 eats) and warren (the rock it bores through, and what it left there). All of them pieces a rule can lay: panels 72 along a wall, tops 36 a side,
 slabs of 72 on the floor. In the game its bites and pulls are drawn red on the floor, its acid green, its Jaws as rows of teeth, and its morsels lie
-there as meat: so the floors stay dark and cool, with none of those on them."""
+there as meat: so the floors stay dark, with none of those on them."""
 from stage import *
 from types import SimpleNamespace
 from chapel import clipped, cut, pane, ringed, timber
@@ -101,29 +101,142 @@ def bone(name, color, dark=(.24, .15, .11), rough=.48):
 
 # --- throat: inside it --------------------------------------------------------------------------------------------------------------------
 
+def line(m, src, mid, wide):
+    """1 where a socket is `mid`, gone `wide` away from it: a noise's contour, drawn as a vein."""
+    a = m.n('ShaderNodeMath', operation='SUBTRACT')
+    m.link(src, a.inputs[0])
+    a.inputs[1].default_value = mid
+    b = m.n('ShaderNodeMath', operation='ABSOLUTE')
+    m.link(a.outputs[0], b.inputs[0])
+    return ramp(m, b.outputs[0], 0, wide, 1, 0)
+
+
+def meat(name, color, fat=(.80, .52, .42), fats=.75, bruise=(.23, .045, .15), vein=(.16, .03, .13), wet=.20, fibre=None, under=.30, coat=.85, spec=.5, veins=.012):
+    """Raw tissue: the light goes into it, fat marbles it, veins run under it, and it's wet. fibre: its grain, a stretch on (x, y, z)."""
+    m = Mat(name, color, wet, 0., spec=spec, coat=coat)
+    m.set('Coat Roughness', .10).set('Subsurface Weight', under).set('Subsurface Radius', (1., .30, .18)).set('Subsurface Scale', .10)
+    big, mid, fine = noise(m, .62, 4., .55, .9), noise(m, 1.7, 3., .5, .9), noise(m, 21., 3., .6)
+    marble, run = noise(m, .8, 2., .45, 1.1), noise(m, .7, 2., .45, .8)
+    c = mix(m, ramp(m, mid, .34, .66, 0, 1), tuple(v * .66 for v in color), tuple(min(1, v * 1.22) for v in color))
+    c = mix(m, ramp(m, big, .54, .72, 0, .75), c, bruise)
+    grain = None
+    if fibre:
+        at_ = m.n('ShaderNodeMapping')
+        at_.inputs['Scale'].default_value = fibre
+        m.link(m.coords(), at_.inputs[0])
+        grain = m.n('ShaderNodeTexNoise', Scale=1., Detail=3., Roughness=.6, Distortion=.4)
+        m.link(at_.outputs[0], grain.inputs['Vector'])
+        grain = grain.outputs[0]
+        c = mix(m, ramp(m, grain, .50, .70, 0, .75), c, fat)
+        c = mix(m, ramp(m, grain, .30, .44, .8, 0), c, tuple(v * .35 for v in color))
+    streak = m.n('ShaderNodeMath', operation='MULTIPLY')  # fat, in soft seams that come and go
+    m.link(line(m, marble, .5, .045), streak.inputs[0])
+    m.link(ramp(m, noise(m, .5, 2.), .44, .60, 0, 1), streak.inputs[1])
+    streak = streak.outputs[0]
+    c = mix(m, ramp(m, streak, 0, 1, 0, fats), c, fat)
+    blue = line(m, run, .47, veins)
+    c = mix(m, ramp(m, blue, 0, 1, 0, .8), c, vein)
+    m.link(c, 'Base Color')
+    m.link(ramp(m, mid, .3, .7, wet * .6, wet * 1.5), 'Roughness')
+    bump(m, (mid, .25, .03), (streak, .35, .012), (blue, .6, .016), (grain or fine, .5 if grain else .16, .012 if grain else .005))
+    m.dirt((.075, .008, .022), .22, .85)
+    return m.m
+
+
+SWELLS = [(dice(k, 1, 77) * 2 - 1, dice(k, 2, 77) * 2 - 1, dice(k, 3, 77) * 2 - 1, dice(k, 4, 77) * 6.283) for k in range(11)]
+
+
+def swell(x, y, z, size):
+    """Smooth, unrepeating, about -1..1 over space (arrays): lumps about `size` across."""
+    t = 0.
+    for a, b, c, o in SWELLS:
+        k = math.pi / size / math.sqrt(a * a + b * b + c * c)
+        t = t + np.cos(k * (a * x + b * y + c * z) + o)
+    return t / 3.3
+
+
+def folds(x, y, z, size, tight=.5):
+    """Plump lobes 0..1 with tight creases between them, one field over the walls, their corners and their tops."""
+    return np.minimum(1, np.abs(swell(x + 5 * swell(y, z, x, size * 1.7), y, z, size)) * 1.5) ** tight
+
+
+SIDE = [(8.8, -2), (7.4, 1.5), (4.8, 5), (2.2, 10), (.5, 17), (-.4, 26), (-.2, 36), (1.2, 46), (3.4, 54), (5.6, 60), (6.6, 65), (5.8, 69.6), (3.4, 72.8), (0, 74.4), (-4, 74.8), (-8, 73.4), (-11, 70)]
+
+
+def skin(mat, pts, edges, out, step=2., R=9.):
+    """One hide over a wall: up its face, over its edge, on to its top, round its corners. out(e, s, x, y, d, z): how far it swells (arrays)."""
+    path = [Vector(q) for q in SIDE]
+    far = np.cumsum([0] + [(b - a).length for a, b in zip(path, path[1:])])
+    t = np.linspace(0, far[-1], int(far[-1] / step))
+    d, z = np.interp(t, far, [q.x for q in path]), np.interp(t, far, [q.y for q in path])
+    for _ in range(3):
+        d[1:-1], z[1:-1] = (d[:-2] + 2 * d[1:-1] + d[2:]) / 4, (z[:-2] + 2 * z[1:-1] + z[2:]) / 4
+    dd, dz = np.gradient(d), np.gradient(z)
+    k = np.hypot(dd, dz)
+    nd, nz = dz / k, -dd / k  # (the way out of the profile: bottom to top, so to its right)
+    n, ring, spans = len(pts), [], []
+    cut = [min(R, edges[i].len / 2 - .2, edges[(i + 1) % n].len / 2 - .2) for i in range(n)]
+    for i, e in enumerate(edges):
+        r0, r1, nxt = cut[i - 1], cut[i], edges[(i + 1) % n]
+        s = np.linspace(r0, e.len - r1, max(2, int((e.len - r0 - r1) / step) + 1))
+        spans.append((e, len(ring), len(s) + 5))
+        ring += [(e.a + e.t * v, e.n, v) for v in s]
+        turn, b = e.t.x * nxt.t.y - e.t.y * nxt.t.x, pts[i]
+        side = -1 if turn > 0 else 1  # (a corner that sticks out turns round a middle inside the wall)
+        mid = b - e.t * r1 + e.n * r1 * side
+        for q in range(1, 6):
+            a = math.pi / 2 * q / 6
+            w = (e.n * math.cos(a) + nxt.n * math.sin(a)).normalized()
+            ring.append((mid - w * r1 * side, w, e.len))
+    vs = []
+    for e, at0, count in spans:
+        some = ring[at0:at0 + count]
+        px, py, nx, ny, s = (np.array(v)[:, None] for v in zip(*[(p.x, p.y, w.x, w.y, v) for p, w, v in some]))
+        D_, Z = np.broadcast_to(d, (count, len(d))), np.broadcast_to(z, (count, len(d)))
+        x, y = px + nx * D_, py + ny * D_
+        o = out(e, np.broadcast_to(s, D_.shape), x, -y, D_, Z)
+        x, y, z_ = x + nx * nd * o, y + ny * nd * o, Z + nz * o
+        vs.append(np.stack(((x - MID[0]) * U, (y + MID[1]) * U, z_ * U), -1))
+    vs = np.concatenate(vs)
+    a, m = len(vs), len(d)
+    B.put(mat, vs.reshape(-1, 3).tolist(), [(i * m + j, (i + 1) % a * m + j, (i + 1) % a * m + j + 1, i * m + j + 1) for i in range(a) for j in range(m - 1)])
+
+
+def ridge(t, wide):
+    return np.exp(-(t / wide) ** 2)
+
+
 def mouth(m, e, s, z, R, x):
-    """A round mouth in the wall: a lip, rings of teeth, a glow far down."""
+    """A round mouth in the wall: swollen lips, rings of teeth, a glow far down."""
     axis = e.n.to_3d()
     B.lathe(m.gum, e.at(s, 0, z), axis, [(R + 1, .6), (R - 1.4, -.6), (R * .80, -3.6)], 30)
     B.lathe(m.deep, e.at(s, 0, z), axis, [(R * .80, -3.6), (R * .56, -7.4), (R * .34, -11), (R * .20, -13)], 30)
     B.lathe(m.ember, e.at(s, 0, z), axis, [(R * .20, -13), (.01, -13.2)], 16)
-    torus(m.gum, e.at(s, .8, z), axis, R + .4, 3.6, 36, 9, .16)
-    torus(m.lip, e.at(s, -3.6, z), axis, R * .80, 1.5, 30, 7, .2)
-    torus(m.lip, e.at(s, -7.4, z), axis, R * .54, 1.2, 26, 6, .2)
+    n = 44  # the lip: lumps of it, pinched between one another
+    for r, d, fat, many, o in ((R + 1.6, 1.2, 4.6, 13, x), (R * .80, -3.4, 2.3, 11, x + 1), (R * .54, -7.4, 1.7, 9, x + 2)):
+        path = []
+        for k in range(n + 1):
+            a = 2 * math.pi * k / n
+            path.append(e.at(s + (r + .8 * math.sin(3 * a + o)) * math.cos(a), d + .5 * math.sin(2 * a + o), z + (r + .8 * math.sin(3 * a + o)) * math.sin(a)))
+        string(m.gum if r > R else m.lip, path, [fat * (.70 + .36 * abs(math.sin(math.pi * k * many / n + o)) ** .6) for k in range(n)] + [fat * (.70 + .36 * abs(math.sin(o)) ** .6)], 9)
     for n, r, d, long, fat, turn in ((11, R - .6, .8, 10.5, 2.7, .25), (9, R * .76, -3.6, 7., 2., .0), (7, R * .50, -7.4, 4.4, 1.4, .3)):
         for k in range(n):
             a = 2 * math.pi * (k + turn) / n
             out = e.t.to_3d() * math.cos(a) + UP * math.sin(a)
             p = e.at(s + r * math.cos(a), d, z + r * math.sin(a))
             fang(m.tooth, p, -out + axis * .75, -axis, long * (.78 + .44 * dice(k, x, n)), fat, 8, .42)
+    for k in range(3):  # spit strung across it
+        a, b = 1.1 + .5 * k + dice(x, k, 4) * .5, -1.2 - .45 * k - dice(x, k, 5) * .5
+        p, q = ((s + (R - 2) * math.cos(v) * (1 if k % 2 else -1), z + (R - 2) * math.sin(v)) for v in (a, b))
+        string(m.slime, [e.at(p[0] + (q[0] - p[0]) * t, 3.4 + .8 * math.sin(math.pi * t), p[1] + (q[1] - p[1]) * t) for t in (0, .15, .4, .6, .85, 1)], [1.1, .5, .26, .24, .5, 1.1], 6)
 
 
 def gill(m, e, s, z, tall, wide):
     """A gill: a slit held open by its lip, lit from inside, as the beast's own are."""
-    put, n = on_face(e, s, z), 18
-    ring = [(wide * math.cos(2 * math.pi * k / n), tall * math.sin(2 * math.pi * k / n)) for k in range(n)]
+    put, n = on_face(e, s, z), 20
+    ring = [(wide * math.cos(2 * math.pi * k / n) + .35 * math.sin(4 * math.pi * k / n + s), tall * math.sin(2 * math.pi * k / n)) for k in range(n)]
     B.put(m.gill, [put(u * .8, v * .9, .1) for u, v in ring] + [put(0, 0, -.8)], [(k, (k + 1) % n, n) for k in range(n)])
-    string(m.gum, [put(u, v, .9) for u, v in ring + ring[:1]], [1.7 + .4 * math.sin(k * 1.9) for k in range(n + 1)], 7)
+    string(m.lip, [put(u, v, .7) for u, v in ring + ring[:1]], [2.0 + .55 * math.sin(k * 1.9 + s) for k in range(n)] + [2.0 + .55 * math.sin(s)], 8)
 
 
 def molar(m, x, y, h):
@@ -134,51 +247,93 @@ def molar(m, x, y, h):
         cusp = 5.6 * math.exp(-((u - h * .50) ** 2 + (v - h * .50) ** 2) / 52) - 3.4 * math.exp(-min(u, v) ** 2 / 5.) * (1 if max(u, v) < h * .82 else .5)
         return Vector((q.x, q.y, q.z + cusp * (1 if q.z > 27 else 0)))
     block(m.enamel, x, y, [(h * .84, 0), (h * .90, 7), (h * .99, 15), (h, 21), (h * .97, 25.6), (h * .92, 28.6)] + [(h * f, 29.6 + turn) for f in (.86, .76, .66, .56, .46, .36, .27, .18, .09, .02)], 48, 4.6, top)
-    block(m.gum, x, y, [(h * 1.05, -1), (h * 1.08, 2), (h * 1.04, 5.4), (h * .95, 7.6), (h * .86, 7.8)], 48, 4.6,
-          lambda q: q + Vector((0, 0, 2.2 * math.sin(math.atan2(q.y, q.x) * 4 + math.pi) if q.z > 1 else 0)))
+
+    def swollen(q):  # the gum climbs between the roots, in lumps
+        a = math.atan2(q.y, q.x)
+        k = 1 + .045 * math.sin(7 * a + x) + .03 * math.sin(11 * a + y)
+        return Vector((q.x * k, q.y * k, q.z * (1 + .34 * math.sin(a * 4 + math.pi) + .12 * math.sin(9 * a + x)) if q.z > 1 else q.z))
+    block(m.gum, x, y, [(h * 1.20, -2.4), (h * 1.17, 1.5), (h * 1.12, 5), (h * 1.05, 8.4), (h * .97, 10.4), (h * .86, 10.6)], 56, 4.2, swollen)
+
+
+def lining(mat, x0, y0, x1, y1, step=3.):
+    """The floor: a stomach's lining, low soft folds running down the gullet. It repeats every 288, so slabs can lay it."""
+    waves = [(i, j, dice(i, j, 55) * 6.283) for i, j in ((1, 3), (2, 3), (1, 4), (3, 2), (1, -3), (2, -4), (3, -3), (0, 4), (2, -2), (3, 4))]
+    xs, ys = np.arange(x0, x1 + step, step), np.arange(y0, y1 + step, step)
+    x, y = np.meshgrid(xs, ys)
+    k = 2 * math.pi / 288
+    warp = 7 * np.sin(2 * k * x + 1.4 * np.sin(k * y)) + 4 * np.sin(5 * k * x + 3 * k * y)
+    t = sum(np.cos(k * (i * x + j * (y + warp)) + o) for i, j, o in waves) / 3
+    h = -5.2 + 4.9 * np.minimum(1, np.abs(t) * 2.) ** .42 + .25 * np.sin(9 * k * x + 2 * np.sin(6 * k * y)) * np.sin(8 * k * y)
+    h = np.minimum(h, -.25)
+    n = len(xs)
+    vs = np.stack(((x - MID[0]) * U, (MID[1] - y) * U, h * U), -1).reshape(-1, 3).tolist()
+    B.put(mat, vs, [(j * n + i, (j + 1) * n + i, (j + 1) * n + i + 1, j * n + i + 1) for j in range(len(ys) - 1) for i in range(n - 1)])
 
 
 def throat():
-    m = SimpleNamespace(gum=flesh('Gum', (.43, .085, .145), .24), lip=flesh('Inner lip', (.52, .15, .19), .24),
-                        deep=flesh('Gullet', (.12, .016, .040), .34), tooth=bone('Tooth', (.80, .73, .58), (.36, .20, .13), .34), enamel=bone('Enamel', (.70, .63, .50), (.30, .19, .12), .30),
-                        ember=glow('Belly fire', (1., .36, .10), 5.), gill=pane('Gill light', (1., .46, .12), 8.))
-    muscle, back, vein = flesh('Muscle', (.31, .066, .125)), flesh('Back', (.235, .058, .110), .36, (.12, .03, .08)), flesh('Vein', (.20, .035, .150), .26)
-    ribs, sac, red = bone('Rib', (.66, .58, .46)), glow('Sac', (1., .60, .26), 11.), glow('Red', RED, 14.)
-    blister = Mat('Blister', (.66, .20, .16), .12, 0., coat=1.).set('Emission Color', (*lin((1., .34, .16)), 1)).set('Emission Strength', .22).m
+    m = SimpleNamespace(gum=meat('Gum', (.60, .16, .19), fats=.35, wet=.16, under=.35), lip=meat('Inner lip', (.66, .22, .24), fats=.3, wet=.16, under=.35),
+                        deep=flesh('Gullet', (.12, .016, .040), .34), tooth=bone('Tooth', (.80, .73, .58), (.42, .16, .12), .30), enamel=bone('Enamel', (.70, .63, .50), (.36, .17, .12), .28),
+                        ember=glow('Belly fire', (1., .36, .10), 5.), gill=pane('Gill light', (1., .46, .12), 8.),
+                        slime=Mat('Slime', (.86, .74, .66), .06, 0., coat=1.).set('Alpha', .55).m)
+    hide = meat('Hide', (.52, .150, .170), fats=.75, bruise=(.36, .060, .13), wet=.27, coat=.42, spec=.4, under=.4)
+    back = meat('Back', (.36, .095, .125), (.58, .30, .28), .5, (.22, .050, .125), (.12, .02, .09), .42, coat=.14, spec=.3, under=.35)
+    raw = meat('Raw muscle', (.52, .075, .085), fats=.2, fibre=(9., 9., .8), wet=.18)
+    sinew, floor_ = meat('Sinew', (.74, .46, .40), fats=.5, wet=.2), meat('Lining', (.200, .058, .098), (.27, .11, .145), .3, (.130, .042, .095), (.33, .115, .175), .55, under=.12, coat=.05, spec=.16, veins=.022)
+    ribs, sac, red = bone('Rib', (.70, .58, .46), (.45, .10, .09), .34), glow('Sac', (1., .60, .26), 11.), glow('Red', RED, 14.)
+    blister = Mat('Blister', (.72, .26, .19), .10, 0., coat=1.).set('Subsurface Weight', .5).set('Subsurface Scale', .1).set('Emission Color', (*lin((1., .36, .17)), 1)).set('Emission Strength', .22).m
 
-    lip = [(-6, 57), (-1, 57.4), (2.4, 58.6), (4.4, 61.4), (4.9, 65), (3.8, 69), (1., 71.8), (-4, 73.), (-7.5, 73.2)]
-    for pts, hole in LOOPS:
-        moulding(m.gum, pts, lip, 3., 6.)
-        moulding(m.gum, pts, [(5.2, -4), (5., 1.4), (3.6, 4.4), (1., 6.2), (-5, 7)], 3., 6.)
-    B.fill(back, LOOPS, -7.5, 72.4)
-    for e in EDGES:
-        panels, holes = [], []
+    inside_ = {}
+    for e in EDGES:  # what each stretch of wall holds: panels, and the ribs between them
+        panels = []
         if e in SEAMS:
             for s, l in e.modules(72.):
                 x, y = e.world(s + l / 2)
                 r, free = dice(x, y, 3), l > 60 and not lamped(e, s, l)
-                kind = 'mouth' if free and r < .34 and e.faces_you else 'gills' if free and r < .62 else 'blisters' if free and r < .74 else ''
-                panels.append((s, l, x, y, kind))
-                if kind == 'mouth':
-                    holes.append((s + l / 2, 33, 21.6))
+                panels.append((s, l, x, y, 'mouth' if free and r < .34 and e.faces_you else 'gills' if free and r < .58 else 'blisters' if free and r < .70 else 'raw' if l > 60 and r < .90 else ''))
+        guns = [(Vector((q['pos'][0], -q['pos'][1])) - e.a).dot(e.t) for q in D['traps'] if abs((Vector((q['pos'][0], -q['pos'][1])) - e.a).dot(e.n) - 18) < 14]
+        inside_[id(e)] = panels, sorted({round(v, 1) for s, l, *_ in panels for v in (s, s + l) if 3 < v < e.len - 3}), [g for g in guns if 0 < g < e.len]
 
-        calm = [s + l / 2 for s, l, x, y, kind in panels if kind == 'gills']
+    def swells(e, s, x, y, d, z):
+        """How far the hide stands out of the plain wall."""
+        panels, joints, guns = inside_[id(e)]
+        face = np.clip((66 - z) / 14, 0, 1)
+        sag = np.zeros_like(s)
+        for a, l, *_ in panels:  # it hangs between the ribs
+            u = np.clip((s - a) / l, 0, 1)
+            sag = sag + 9 * 4 * u * (1 - u)
+        o = 1.7 * swell(x, y, z, 44) + 5.4 * folds(x * .62, y * .62, z + sag, 14.) - 3.6
+        o = o + .5 * swell(x, y, z, 8)
+        for a, l, px, py, kind in panels:
+            mid = a + l / 2
+            if kind == 'gills':  # flatter round the gills
+                k = np.clip((34 - np.abs(s - mid)) / 7, 0, 1) * np.clip((17 - np.abs(z - 34)) / 6, 0, 1)
+                o = o + (-.6 + .25 * o - o) * k
+            elif kind == 'raw':  # torn open: the hide's edge rolls back from the muscle under it
+                an = np.arctan2(z - 33, s - mid)
+                q = np.hypot((s - mid) / 25, (z - 33) / 17) - 1 - .10 * np.sin(5 * an + px) - .07 * np.sin(8 * an + py)
+                q = q * 19
+                o = np.where(q < 0, -9, np.where(q < 3, -9 + 12.4 * np.clip(q / 3, 0, 1) ** .5, o + (3.4 - o) * np.clip(1 - (q - 3) / 7, 0, 1)))
+            elif kind == 'mouth':  # puckered toward the mouth
+                q, an = np.hypot(s - mid, z - 33) - 22, np.arctan2(z - 33, s - mid)
+                k = np.clip(1 - q / 13, 0, 1)
+                o = np.where(q < .5, -18, o * (1 - k) + (1.6 + 2.0 * np.abs(np.sin(an * 11 + .4 * np.sin(q))) ** .6 - 1) * k)
+        for a in joints:  # a rib: it shows in the middle, the flesh grown over its two ends
+            t, open_ = np.abs(s - a), np.clip((z - 7) / 6, 0, 1) * np.clip((60 - z) / 6, 0, 1)
+            if dice(a, e.len, 4) < .6:  # and over some of them once more on the way
+                open_ = open_ * (1 - ridge(z - 18 - 26 * dice(a, e.len, 5), 5.))
+            k = ridge(t, 9)
+            o = o * (1 - .7 * k) + open_ * (2.8 * ridge(t - 7.2, 2.6) - 2.6 * ridge(t, 3.8)) + (1 - open_) * 6.6 * ridge(t, 6.4)
+        for g in guns:
+            k = np.clip((34 - np.abs(s - g)) / 8, 0, 1) * face
+            o = o * (1 - k) - 6 * k
+        return o
 
-        def fold(s, z, e=e, holes=holes, calm=calm):
-            x, y = e.world(s)
-            h = x + y
-            w = s / 12 + .30 * math.sin(z * .085 + h * .011) + .16 * math.sin(z * .19 + h * .05)
-            d = 5.4 * abs(math.sin(math.pi * w)) ** .6 - 4.4 + 1.5 * soft(h, z, 9, 4) + .5 * math.sin(z * .62 + 2. * math.sin(h * .03))
-            for a in calm:  # it lies flatter round the gills
-                k = min(1, max(0, 34 - abs(s - a)) / 6) * min(1, max(0, 17 - abs(z - 34)) / 5)
-                d += (-1.6 + .22 * (d + 1.6) - d) * k
-            for a, b, r in holes:  # it gathers toward a mouth
-                q = math.hypot(s - a, z - b) - r
-                if q < 9:
-                    k = max(0, 1 - q / 9)
-                    d = d * (1 - k) + (1.1 + .9 * math.cos(math.atan2(z - b, s - a) * 17)) * k
-            return d
-        relief(muscle, e, 2, 61, fold, holes)
+    off = 0
+    for pts, hole in LOOPS:
+        skin(hide, pts, EDGES[off:off + len(pts)], swells)
+        off += len(pts)
+    for e in EDGES:
+        panels, joints, guns = inside_[id(e)]
         for s, l, x, y, kind in panels:
             mid = s + l / 2
             if kind == 'mouth':
@@ -191,42 +346,44 @@ def throat():
                 p = e.at(mid, 8, 36)
                 spot(p, p + e.n.to_3d() + Vector((0, 0, -1.05)), (1., .46, .18), 120, 150, .4, 1.)
             elif kind == 'blisters':
-                for q in range(11):
-                    a, f = q * 2.4, 4.6 * math.sqrt(q)
-                    g = 5.4 * (1 - f / 24) * (.75 + .5 * dice(x, q, 8))
-                    blob(blister, on_face(e, mid + f * 1.3 * math.cos(a), 35 + f * math.sin(a)), (0, 0, .6), (g, g, g * .8), n=14, m=7, low=-.2)
-            if l > 60:  # veins over the folds
-                for q in range(1 + int(dice(x, y, 6) * 2)):
-                    z, path = 14 + 36 * dice(x, y + q, 7), []
-                    for k in range(19):
-                        u = s + l * k / 18
-                        zz = z + 6 * math.sin(k * .55 + x + q) + 3 * math.sin(k * 1.3 + y)
-                        if holes and any(math.hypot(u - a, zz - b) < r + 3 for a, b, r in holes):
-                            break
-                        path.append(e.at(u, fold(u, zz) * min(1., min(u, e.len - u) / 7) ** .5 + .3, zz))
-                    if len(path) > 4:
-                        string(vein, path, [1.25 - .9 * k / len(path) for k in range(len(path))], 6)
-        joints = sorted({round(v, 1) for s, l, *_ in panels for v in (s, s + l) if 3 < v < e.len - 3})
-        for s in joints:  # a rib on every joint, over the lip and into the wall's back
-            string(ribs, [e.at(s, d, z) for d, z in ((4.6, -2), (4.2, 10), (3.6, 24), (3.8, 40), (5., 54), (6.8, 63), (5.8, 71), (1., 76), (-5.5, 77.6), (-12, 75.4))],
-                   [4.6, 3.9, 3.2, 3.1, 3.4, 3.8, 3.7, 3.3, 2.5, .8], 10)
-    for e, s in LAMPS:  # a sac of glowing bile, amber, in three claws
+                for q in range(15):
+                    a, f = q * 2.4, 5. * math.sqrt(q)
+                    g = 6.2 * (1 - f / 26) * (.7 + .6 * dice(x, q, 8))
+                    blob(blister, on_face(e, mid + f * 1.4 * math.cos(a), 35 + f * math.sin(a)), (0, 0, 1.4), (g, g, g * .85), n=14, m=7, low=-.4)
+            elif kind == 'raw':  # bundles of it, slanting, under the torn hide
+                put = on_face(e, mid, 33)
+                grid(raw, put, lambda u, v: -2.2 + 3.4 * abs(math.sin(math.pi * (u + v * .22 + 1.6 * math.sin(v * .09 + x)) / 7.5)) ** .6 - .0032 * (u * u * .5 + v * v), -29, 29, -20, 20, 58, 20)
+                for q in range(3):  # sinews still holding it shut
+                    u, h = -15 + 14 * q + 6 * dice(x, q, 2), 4 + 3 * dice(y, q, 2)
+                    string(sinew, [put(u + 3 * math.sin(q * 2 + x), 20, 2.4), put(u + 1, 12, h * .7), put(u, 0, h), put(u - 2, -12, h * .7), put(u - 3 * math.sin(q + x), -20, 2.4)], [2.4, .9, .55, .9, 2.4], 7)
+        for s in joints:  # a rib on every joint, half sunk
+            k = 1 + .16 * (dice(s, e.len, 2) - .5)
+            string(ribs, [e.at(s + 1.3 * math.sin(z * .07 + s), d, z) for d, z in ((1., 4), (1.4, 11), (1.6, 20), (1.6, 30), (1.8, 40), (2.8, 49), (4.4, 56), (4.4, 62))], [3.6 * k, 4.3 * k, 4.4 * k, 4.1 * k, 4.1 * k, 4.4 * k, 4.2 * k, 3.4 * k], 12)
+        if e in SEAMS:  # slime run down from the edge
+            for q in range(int(e.len / 46)):
+                s = 14 + (e.len - 28) * dice(e.a.x, e.a.y, q)
+                if not any(abs(s - g) < 34 for g in guns):
+                    long = 7 + 15 * dice(e.a.y, q, 3)
+                    string(m.slime, [e.at(s, 6.6, 67), e.at(s, 7.4, 62), e.at(s, 6.8, 60 - long * .4), e.at(s, 6.4, 60 - long * .85), e.at(s, 6.3, 60 - long), e.at(s, 6.3, 58.6 - long)], [2., 1.2, .42, .5, 1.0, .2], 8)
+    for e, s in LAMPS:  # a sac of glowing bile, hung in tendrils
         for a in (-1, 0, 1):
-            string(ribs, [e.at(s + a * 2, 5, 62), e.at(s + a * 6.4, 8.5 + (a == 0) * 5, 57), e.at(s + a * 6.8, 9 + (a == 0) * 6, 48), e.at(s + a * 3, 9 + (a == 0) * 3, 39)], [1.8, 1.5, 1.1, .25], 7)
-        B.lathe(m.gum, e.at(s, 8.5, 61), (0, 0, -1), [(.01, -2), (3.4, 0), (2.8, 3), (3.4, 5)], 14)
+            string(m.gum, [e.at(s + a * 3.4, 4, 65), e.at(s + a * 6.6, 8.5 + (a == 0) * 5, 58), e.at(s + a * 6.6, 9 + (a == 0) * 5.6, 50), e.at(s + a * 4.4, 9 + (a == 0) * 4, 42), e.at(s + a * 1.6, 9 + (a == 0) * 1.5, 38)], [3.4, 2.0, 1.25, 1., .4], 8)
+        B.lathe(m.gum, e.at(s, 8.5, 63), (0, 0, -1), [(.01, -3), (5.4, 0), (4.4, 3), (4.6, 6), (3.2, 8)], 16)
         B.lathe(sac, e.at(s, 8.5, 57), (0, 0, -1), [(3., 0), (4.6, 3), (5.5, 7), (5.2, 11), (3.4, 14.6), (.01, 16)], 16)
         q = e.at(s, 16, 50)
-        spot(q, q + e.n.to_3d() * .9 + Vector((0, 0, -1.4)), (1., .66, .38), 210, 150, .2, 1.)
+        spot(q, q + e.n.to_3d() * .9 + Vector((0, 0, -1.4)), (1., .66, .40), 165, 150, .2, 1.)
 
-    # the tops: its back, a spine down each long wall, fangs all round the rim
+    # the tops: the same hide, a spine sunk in it down each long wall, fangs all round the rim
     have = set(WALLCELLS)
-    for i, j in WALLCELLS:  # ringed, as its body is, the rings running on from the walls' folds
+    for i, j in WALLCELLS:
         x0, y0, x1, y1 = cell(i, j)
-        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
-        ew, ns = (i - 1, j) in have or (i + 1, j) in have, (i, j - 1) in have or (i, j + 1) in have
-        ring = lambda t: abs(math.sin(math.pi * t / 12)) ** .6
-        over = lambda t: max(0, 1 - (t / 18.6) ** 4)
-        grid(back, on_top(cx, cy, 71.8), lambda u, v: 1. + 1.1 * soft(cx + u, cy + v, 11, 6) + 2.7 * (min(ring(u + 18), ring(v + 18)) if ew and ns else ring(u + 18) * over(v) if ew else ring(v + 18) * over(u)), -18, 18, -18, 18, 18, 18)
+        gx, gy = np.meshgrid(np.linspace(x0, x1, 19), np.linspace(y0, y1, 19))
+        far = np.full_like(gx, 99.)  # how far in from an open side
+        for near, step in ((gx - x0, (-1, 0)), (x1 - gx, (1, 0)), (gy - y0, (0, -1)), (y1 - gy, (0, 1))):
+            if (i + step[0], j + step[1]) not in have:
+                far = np.minimum(far, near)
+        z = 70.6 + 1.7 * swell(gx, gy, 74., 44) + 4.4 * folds(gx * .62, gy * .62, 74., 14.) + .5 * swell(gx, gy, 74., 8) - 7 * np.clip(1 - (far - 2) / 6, 0, 1) ** 1.5
+        B.put(back, np.stack(((gx - MID[0]) * U, (MID[1] - gy) * U, z * U), -1).reshape(-1, 3).tolist(), [(b * 19 + a, (b + 1) * 19 + a, (b + 1) * 19 + a + 1, b * 19 + a + 1) for b in range(18) for a in range(18)])
     for p, q, d, n, rim in tops():
         long, way = (q - p).length, Vector((d.x, -d.y, 0))
         side = Vector((n.x, -n.y, 0))
@@ -235,38 +392,27 @@ def throat():
             for k in range(int(long / 24) + 1):
                 c, big = p + d * k * 24, k % 3 == 0
                 tall, foot = (40 if big else 22) * (.88 + .24 * dice(c.x, c.y, 5)), at(c.x, c.y, 73) - in_ * 3.6 * U
-                torus(m.gum, foot + UP * 1.6 * U, (0, 0, 1), 7.6 if big else 5., 3.3, 18, 7, .2)
+                r = 8. if big else 5.4
+                B.lathe(m.gum, foot, (0, 0, 1), [(r * 1.75, -2), (r * 1.55, 1.6), (r * 1.25, 4.2), (r * .98, 5.4), (r * .8, 4.8)], 18)
                 fang(m.tooth, foot - UP * U, UP + way * .16 * (dice(c.x, c.y, 6) - .5), in_, tall, 8.2 if big else 5.4, 14, .5)
             continue
         for k in range(1, int(long / 13)):
             c = p + d * (k * 13)
             f = .8 + .35 * math.sin(math.pi * k * 13 / long)
-            blob(ribs, lambda u, v, h: at(c.x, c.y, 75.4) + (way * u + side * v + UP * h) * U, (0, 0, 0), (5.8, 4.4 * f, 4. * f), n=12, m=6, low=-.6)
+            put = lambda u, v, h: at(c.x, c.y, 75.4) + (way * u + side * v + UP * h) * U
+            blob(m.gum, put, (0, 0, -1.6), (7.4, 8.4 * f, 4.2 * f), n=16, m=6, low=-.3)
+            blob(ribs, put, (0, 0, .8), (4.8, 3.8 * f, 3.6 * f), n=12, m=6, low=-.6)
             fang(ribs, at(c.x, c.y, 78), UP, -way, 9.5 * f, 2.2 * f, 7, .7)
             for o in (-1, 1):
-                fang(ribs, at(c.x, c.y, 76) + side * o * 3 * U, side * o + UP * .12, -way * .5 - UP * .5, 9. * f, 1.7 * f, 6, .5)
+                fang(ribs, at(c.x, c.y, 76.6) + side * o * 3 * U, side * o + UP * .2, -way * .5 - UP * .5, 9. * f, 1.7 * f, 6, .5)
 
-    # the floor: dark scutes, each row lapping over the next
-    plates = [flesh('Scute %d' % k, c, .44, tuple(v * .7 for v in c), .25) for k, c in enumerate(((.118, .098, .140), (.142, .117, .163), (.098, .083, .120)))]
-    worn = Mat('Scute edge', (.225, .190, .245), .42).m
-    B.box(plates[2], -120, -20, -6, 1720, 920, -3.)
-    half = [(17.6 * math.sin(a), 20 * math.cos(a)) for a in (math.pi / 2 * k / 9 for k in range(10))]
-    shape = [(-17.6, -26)] + [(-u, 8 + v) for u, v in half[::-1]] + [(u, 8 + v) for u, v in half[1:]] + [(17.6, -26)]
-    for j in range(-1, 27):
-        for i in range(52):
-            x, y = -118 + 36 * i + 18 * (j % 2), 36 * j - 6
-            t = plates[0 if (r := dice(x, y)) < .5 else 1 if r < .78 else 2]
-            z = lambda v, o=0.: -2.5 + 2.5 * (v + 26) / 54 + o
-            up, vs, n = shape[::-1], [], len(shape)
-            for f, o in ((1., 0.), (.90, .30), (.60, .85), (.25, 1.05), (.01, 1.1)):
-                vs += [at(x + u * .955 * f, y - 4 + (v + 4 - .9 * (v > 0)) * f, z(-4 + (v + 4) * f, o)) for u, v in up]
-            B.put(t, vs, [(j * n + k, j * n + (k + 1) % n, (j + 1) * n + (k + 1) % n, (j + 1) * n + k) for j in range(4) for k in range(n)])
-            B.put(worn, [at(x + u * .955, y + v - .9 * (v > 0), z(v)) for u, v in up] + [at(x + u, y + v, z(v, -1.1)) for u, v in up], [(k, n + k, n + k + 1, k + 1) for k in range(n - 1)])
+    B.box(floor_, -120, -20, -9, 1720, 920, -6.)
+    lining(floor_, -120, -20, 1720, 920)
     for p in D['props']:
         molar(m, *p['pos'], p['hw'] - 1.4)
     turret_mounts(m.gum, ribs, red)
     beyond((.024, .012, .018), (1., .3, .4), bright=.0)
-    world((.50, .42, .68), .72)
+    world((.56, .44, .60), .72)
     key((1., .87, .84), 3.7, 2.8)
     return .5
 
