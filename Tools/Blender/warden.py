@@ -331,13 +331,26 @@ def key():
     return q
 
 
+def net():
+    """The net gathered to be thrown, along x: the knot his hand is near at -12, its mouth spread by the weights at 6."""
+    rope = Mat(0.82, 0.74, 0.55, 0.05); n = 8; prof = [(-12.0, 0.5), (-8.0, 1.1), (-4.0, 2.6), (0.0, 4.2), (3.5, 5.4), (6.0, 5.6)]; q = Part()
+    for i in range(n):
+        for way in (1, -1):
+            pts = [(x, r * math.cos(2 * pi * i / n + way * 0.10 * (x + 12)), r * math.sin(2 * pi * i / n + way * 0.10 * (x + 12))) for x, r in prof]
+            q.add(tube(smooth_path(pts, max(4, int(9 * Q.k))), 0.34, rope, 4, up=(0.2, math.cos(i), math.sin(i))))
+        a = 2 * pi * i / n + 1.8
+        if i % 2 == 0 or Q.k > 0.5: q.add(ball((6.4, 5.7 * math.cos(a), 5.7 * math.sin(a)), (1.35, 1.35, 1.35), on(GUNDK.mix(STEEL, 0.4), 0.4), 8, 5))
+    q.add(tube([(6.0, 5.6 * math.cos(t), 5.6 * math.sin(t)) for t in np.linspace(0, 2 * pi, sides(20, 8), endpoint=False)], 0.42, rope.mix(HIDE2, 0.3), 4, closed=True, up=(1, 0, 0)), ball((-12.0, 0, 0), (1.5, 1.2, 1.2), rope.mix(HIDE2, 0.4), 8, 5))
+    return q
+
+
 def main(out):
     m = Model()
     for li, k in enumerate(Model.LODS):
         Q.k = k; f, p, ft = fist(), palm(), foot()
         for name, part, w in (('body', body(), lambda x, y, z: ss(19.5, 31.0, z)), ('head', head(), None), ('skirt', skirt(), lambda x, y, z: (18.6 - z) / 14.2), ('arm', arm(), lambda x, y, z: ss(9.0, 14.6, x)),
                               ('fistR', f, None), ('fistL', f.mirror(), None), ('palmR', p, None), ('palmL', p.mirror(), None), ('thigh', thigh(), None), ('shin', shin(), None), ('footR', ft, None), ('footL', ft.mirror(), None),
-                              ('baton', baton(), None), ('gun', gun(), None), ('pump', pump(), None), ('radio', radio(), None), ('can', can(), None), ('ring', ring(), None), ('key', key(), None)):
+                              ('baton', baton(), None), ('gun', gun(), None), ('pump', pump(), None), ('radio', radio(), None), ('can', can(), None), ('ring', ring(), None), ('key', key(), None), ('net', net(), None)):
             m.put(li, name, part, w)
     m.save(out, near=lambda n: {'body': ['head', 'skirt'], 'head': ['body'], 'skirt': ['body']}.get(n, []))
 

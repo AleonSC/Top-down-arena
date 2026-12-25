@@ -3,8 +3,8 @@ using UnityEngine;
 namespace Arena
 {
     /// The Warden made in Blender (Docs/BlenderModels.md; Tools/Blender/warden.py, drawn by BlenderModel.cs) in the 3D view, a trial in place
-    /// of the figure built in code (MsWarden, SculptedRulers.cs), with the same poses and reach. Beside those poses: he leans and turns
-    /// from the waist into each move, his elbows bend in one piece, his coat streams. F1, World: Blender Warden switches between the two.
+    /// of the figure built in code (MsWarden, SculptedRulers.cs). His moves are animated in Blender too: BmWardenMove draws the pose WardenMoves.cs
+    /// plays; without those clips, BmWarden has the code's poses. F1, World: Blender Warden switches between the two figures.
     public partial class ArenaApp
     {
         static bool wardenBlenderRead, wardenBlender;
@@ -162,6 +162,190 @@ namespace Arena
                     MsGlow(p.x, p.y, p.z, 1.6f, 1.6f, 1.6f, new Rgba(1f, 0.95f, 0.6f));
                 }
         }
+
+        // --- Played from Blender's moves (WardenMoves.cs) -----------------------------------------------------------------------
+
+        WdMotion wbMove;  // (the one being drawn, for its coat)
+        WardenClips wbClips;
+        System.Func<Vector3, float, Vector3> wbCoat;
+        Vector3 wbHipO, wbHipX, wbHipY, wbHipZ;  // his hips' frame: where a point of him at rest goes
+
+        Vector3 WbHip(Vector3 p) => wbHipO + wbHipX * p.x + wbHipY * p.y + wbHipZ * p.z;
+
+        /// A point of his chest at rest: bent forward from the waist too.
+        Vector3 WbChest(Vector3 p)
+        {
+            float c = Mathf.Cos(wbLean), s = Mathf.Sin(wbLean), dz = p.z - 19f;
+            return WbHip(V3(p.x * c + dz * s, p.y, 19f + dz * c - p.x * s));
+        }
+
+        /// The Warden in a pose from Blender: every part where the clip has it, his own steps in his legs as he walks.
+        void BmWardenMove(BmModel m, Enemy e, WdMotion s, float t)
+        {
+            int lv = BmLevel, held = s.Bits & WardenClips.InHand;
+            var w = e.Warden;
+            float yaw = s.V[WardenClips.Yaw], roll = s.V[WardenClips.Roll], cy = Mathf.Cos(yaw), sy = Mathf.Sin(yaw), cr = Mathf.Cos(roll), sr = Mathf.Sin(roll);
+            Vector3 hips = s[WardenClips.Hips], up = V3(0f, 0f, 1f);
+            float step = WbLegsUnder(m, lv, e, s, hips);
+            hips.z += step;
+            wbLean = s.V[WardenClips.Lean]; wbMove = s; wbClips = WardenClips.Get();
+            wbHipX = V3(cy, sy, 0f); wbHipY = V3(-sy * cr, cy * cr, sr); wbHipZ = V3(sy * sr, -cy * sr, cr);
+            wbHipO = hips + up * 19f - wbHipZ * 19f;
+
+            if (wbCoat == null)
+                wbCoat = WbCoat;
+            BmPlace(wbHipO, wbHipX, wbHipZ); bmWarp = wbCoat;
+            BmDraw(m.Part("skirt", lv));
+            BmPlace(wbHipO, wbHipX, wbHipZ);
+            bmBend = wbLean; bmBendX = 0f; bmBendZ = 19f;
+            BmDraw(m.Part("body", lv));
+            // his head keeps to what he's looking at, whatever his back does
+            Vector3 head = s[WardenClips.Head], neck = WbChest(V3(0.2f, 0f, 37f));
+            float cp = Mathf.Cos(head.x), hy = Mathf.Cos(head.y), hs = Mathf.Sin(head.y), tip = Mathf.Sin(head.z);
+            BmPlace(neck, V3(cp * hy, cp * hs, -Mathf.Sin(head.x)), V3(-hs * tip, hy * tip, Mathf.Cos(head.z)));
+            bmO = neck - (bmX * 0.2f + bmZ * 37f);
+            BmDraw(m.Part("head", lv), 1f, 0.6f);
+
+            for (int i = 0; i < 2; i++)
+            {
+                bool right = i == 0, open = (s.Bits & (right ? WardenClips.OpenR : WardenClips.OpenL)) != 0;
+                Vector3 h = s[right ? WardenClips.R : WardenClips.L] + up * step, grip = s[right ? WardenClips.RRod : WardenClips.LRod].normalized;
+                BmArm(m.Part("arm", lv), WbChest(V3(0f, right ? 13f : -13f, 32f)), h, s[right ? WardenClips.RElbow : WardenClips.LElbow], out Vector3 end);
+                if (open)
+                    BmPlace(h, end, up);
+                else
+                {
+                    Vector3 ahead = end - grip * Vector3.Dot(end, grip);
+                    if (ahead.sqrMagnitude < 0.04f)
+                        ahead = V3(0f, 0f, -1f) + grip * grip.z;
+                    BmPlace(h, ahead, grip);
+                }
+                BmDraw(m.Part((open ? "palm" : "fist") + (right ? "R" : "L"), lv), 1f, 0.4f);
+            }
+
+            // both his weapons, in hand or on him
+            bool firm = w != null && w.TransT <= 0f && w.StunT <= 0f && w.ExposedT <= 0f;
+            bool streams = firm && (w.Turn == WardenTurn.Spiral || w.Turn == WardenTurn.LastStand && s.At >= Game.LastStandGap), planted = firm && w.Turn == WardenTurn.Cross && s.At >= 1f && s.At < 2.9f;
+            float beat = 0.72f + 0.28f * Mathf.Sin(t * 74f);
+            Vector3 gun = s[WardenClips.Gun] + up * step, aim = s[WardenClips.Aim].normalized, gup = s[WardenClips.GunUp];
+            gup = (gup - aim * Vector3.Dot(gup, aim)).normalized;
+            BmPlace(gun, aim, gup); BmDraw(m.Part("gun", lv));
+            BmPlace(gun + aim * (18.6f - 5.2f * s.V[WardenClips.Pump]), aim, gup); BmDraw(m.Part("pump", lv));
+            bool shoots = firm && (s.Clip == "Fan" || s.Clip == "Guard");
+            MsMuzzle(gun + aim * 35f + gup * 2.6f, aim, gup, streams ? beat : shoots ? Mathf.Exp(-s.Shot * 7f) : 0f);
+            Vector3 bat = s[WardenClips.Baton] + up * step, way = s[WardenClips.BatonWay].normalized, lamp = bat + way * 20f;
+            BmPlace(bat, way, up); BmDraw(m.Part("baton", lv));
+            float lit = s.V[WardenClips.Glow], big = streams || planted ? 6f + 4f * beat : 5f;
+            MsGlow(lamp.x, lamp.y, lamp.z, big, big, big, WdTip.WithAlpha((streams || planted ? 0.4f : 0.26f) * lit));
+            if (streams)
+                MsMuzzle(lamp + way * 2f, way, up, 0.6f + 0.3f * beat);
+            if (shoots)
+                WbShell(s, w);
+
+            // what else he takes in hand
+            Vector3 prop = s[WardenClips.Prop] + up * step, out1 = s[WardenClips.PropWay].normalized;
+            if (held == WardenClips.Radio)
+            {
+                BmPlace(prop, out1, V3(0f, -0.12f, 1f)); BmDraw(m.Part("radio", lv));
+                if (s.V[WardenClips.L + 2] > 36f)
+                    MsRadioCall(prop + V3(0.4f, -2.8f, 15.4f), t);
+            }
+            else if (held == WardenClips.Net)
+            {
+                BmPlace(prop, out1, up); BmDraw(m.Part("net", lv));
+            }
+            else if (held == WardenClips.Cans)
+                for (int i = -1; i <= 1; i++)
+                {
+                    BmPlace(prop + V3(0f, i * 3.6f, i == 0 ? 1.6f : 0f), Vector3.Cross(up, out1), out1); bmScale = 0.72f; BmDraw(m.Part("can", lv));
+                }
+            float swing = Mathf.Sin(t * 3.1f) * 0.3f + Mathf.Exp(-s.Shot * 4f) * Mathf.Sin(t * 21f) * 0.5f;
+            if (held == WardenClips.Keys)
+                BmWardenKeys(m, lv, prop, 1.6f, Mathf.Sin(t * 14f) * 0.3f);
+            else
+                BmWardenKeys(m, lv, WbHip(V3(-8.8f, 11.8f, 15.8f)), 0.9f, swing);
+            WbCansFlying(m, lv, e);
+            if (firm && w.Turn == WardenTurn.Rioters)
+                MsWardenShield(e, Mathf.Min(0f, hips.z * 0.6f), s.V[WardenClips.Lift]);
+            if (w != null && w.StunT > 0f)
+                for (int i = 0; i < 4; i++)
+                {
+                    Vector3 p = MsRound(t * 6f + i * MathX.Tau / 4f, 13f, 60f + hips.z);
+                    MsGlow(p.x, p.y, p.z, 1.6f, 1.6f, 1.6f, new Rgba(1f, 0.95f, 0.6f));
+                }
+        }
+
+        /// His legs as the clip has them, with the steps of his walk on top; how far those bob him.
+        float WbLegsUnder(BmModel m, int lv, Enemy e, WdMotion s, Vector3 hips)
+        {
+            const float stride = 9f;
+            MsWalk(e, out float swing, out float amt, out V2 mv);
+            amt *= s.V[WardenClips.Walk];
+            float bob = Mathf.Abs(swing) * amt * 1.3f;
+            for (int d = -1; d <= 1; d += 2)
+            {
+                int f = d > 0 ? WardenClips.FootR : WardenClips.FootL;
+                float k = swing * d * stride * amt, up = Mathf.Max(0f, Mathf.Cos(swing * 1.57f)) * (d * swing > 0f ? 3f : 0f) * amt;
+                BmLeg(m, lv, V3(hips.x, hips.y + d * 5.3f, hips.z + bob + 18f), s[f] + V3(mv.X * k, mv.Y * k, up), d, s.V[f + 3] + up * 0.09f, s.V[f + 4]);
+            }
+            return bob;
+        }
+
+        /// The greatcoat's skirts, as Blender's cloth has them: how far each spot is from where it hangs, between the nearest of its columns and rows.
+        Vector3 WbCoat(Vector3 p, float w)
+        {
+            if (w <= 0f)
+                return p;
+            int cols = wbClips.Columns, rows = wbClips.Rows;
+            float edge = 0.10f + 0.26f * w, a = Mathf.Atan2(p.y, p.x);  // (open in front: warden.py's skirt)
+            if (a < 0f)
+                a += MathX.Tau;
+            float u = Mathf.Clamp01((a - edge) / (MathX.Tau - 2f * edge)) * (cols - 1), v = Mathf.Clamp01(w) * rows;
+            int c = Mathf.Min((int)u, cols - 2), r = Mathf.Min((int)v, rows - 1);
+            Vector3 at = p + Vector3.Lerp(WbCoatAt(r - 1, c, u - c), WbCoatAt(r, c, u - c), v - r);
+            at.z = Mathf.Max(at.z, 0.6f - wbHipO.z);  // (never through the floor)
+            return at;
+        }
+
+        Vector3 WbCoatAt(int row, int col, float k)
+        {
+            if (row < 0)
+                return Vector3.zero;  // (the belt)
+            var d = wbMove.Coat;
+            int i = (row * wbClips.Columns + col) * 3;
+            return V3(d[i] + (d[i + 3] - d[i]) * k, d[i + 1] + (d[i + 4] - d[i + 1]) * k, d[i + 2] + (d[i + 5] - d[i + 2]) * k);
+        }
+
+        /// The spent shell, thrown out of the shotgun's side as he racks it.
+        void WbShell(WdMotion s, WardenState w)
+        {
+            bool guard = s.Clip == "Guard";
+            float quick = Mathf.Max(1f, (guard ? 1.4f : 0.8f) / Mathf.Max(0.1f, w.ShotEvery)), q = s.Shot * quick - (guard ? 0.52f : 0.25f), z = 31f + 46f * q - 122f * q * q;
+            if (q <= 0f || q > 0.75f || z < 0.8f)
+                return;
+            Vector3 p = V3(12f - 3f * q, 13f + 30f * q, z), d = V3(Mathf.Cos(q * 17f), 0.3f, Mathf.Sin(q * 17f)).normalized;
+            MsLimb(p - d * 0.4f, p + d * 1.9f, 0.85f, 0.85f, new Rgba(0.82f, 0.16f, 0.14f), 7);
+            MsLimb(p - d * 1.5f, p - d * 0.4f, 0.95f, 0.95f, WdGold, 7);
+        }
+
+        /// The gas he has thrown, in the air on its way to where it lands.
+        void WbCansFlying(BmModel m, int lv, Enemy e)
+        {
+            foreach (var g in game.Patches.Values)
+            {
+                if (g.Kind != PatchKind.Gas || g.Active || g.Warn <= 0f || e.Warden == null || e.Warden.Stage != WardenStage.Lockdown)
+                    continue;
+                float k = Mathf.Clamp01(g.Age / g.Warn), spin = g.Age * 11f + g.Id;
+                V2 d = (g.Pos - e.Disp) / mU;
+                Vector3 to = V3(d.X * mDir.X + d.Y * mDir.Y, d.X * mSide.X + d.Y * mSide.Y, 3f), from = V3(15f, 11f, 51f), p = Vector3.Lerp(from, to, k);
+                p.z += 190f * k * (1f - k);
+                BmPlace(p, V3(0f, 1f, 0f), V3(Mathf.Cos(spin), 0f, Mathf.Sin(spin))); bmScale = 0.8f;
+                BmDraw(m.Part("can", lv));
+                MsGlow(p.x, p.y, p.z, 3.4f, 3.4f, 3.4f, new Rgba(0.6f, 0.95f, 0.4f, 0.22f));
+            }
+        }
+
+        // --- Posed in code (without WardenMoves.bytes) ----------------------------------------------------------------------------
 
         /// The greatcoat's skirts: from the belt to the shins, stirring, streaming back as he dashes, folded lower as he crouches.
         Vector3 BmWardenSkirt(Vector3 p, float w)
