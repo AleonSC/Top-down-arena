@@ -8,8 +8,8 @@ other bosses, mockup only. **`comb` picked for the Hive Queen and in the game (D
 **`graveyard` picked for the Lich and in the game (Dec 25)**; `ossuary` and `library`, his other two, are mockup only.
 **`basalt` picked for the Colossus and in the game (Dec 25)**; `colossus_temple` and `quarry`, its other two, are mockup only.
 **`temple` picked for the Eclipse and in the game (Dec 25)**; `observatory` and `totality`, its other two, are mockup only.
-**Waiting for the owner's pick (Dec 25): the Devourer's
-`throat`, `coldroom` and `warren`.** The 3D view (F8) as
+**`throat` picked for the Devourer and in the game (Dec 25)**; `coldroom` and `warren`, its other two, are mockup only.
+The 3D view (F8) as
 modelled walls, floor, crates and light instead of flat boxes. Map, sizes, camera, figures and shots are the game's own, exported from a running fight, so sight lines and
 cover are today's.
 
@@ -100,7 +100,8 @@ dark with none of those on them, and no lamp is green.
 | `columns.py` | the basalt columns, magma and amber crystals, shared with its kit |
 | `eclipse_looks.py` | the Eclipse's three: how far the moon stands from the sun (`off`), orreries and star charts, the temple's two halves (`bands`), broken rock and craters |
 | `temple.py` | the sun and moon (`crescent_sun`, `moon`), the temple's stone, mouldings, writing, wings, fire, obelisks and sundials, shared with its kit |
-| `devourer_looks.py` | the Devourer's three: a hide over whole walls (`skin`) and wet tissue (`meat`), faces of wall modelled by a function (`relief`), teeth, carcasses, bored rock |
+| `devourer_looks.py` | the Devourer's three: a hide over whole walls (`skin`), faces of wall modelled by a function (`relief`), carcasses, bored rock |
+| `tissue.py` | the throat's wet tissue (`meat`), folds, muscle, gills, mouths, blisters, sacs, teeth and lining, shared with its kit |
 | `arena.py` | builds one look and renders it; `../Desk/post.py` finishes it |
 
 ```bash
@@ -113,5 +114,5 @@ HAZE=.05 BLOOM=.7 $V Tools/Blender/Desk/post.py out.exr out.png
 
 ## Building another one
 
-As `cellblock`, `comb`, `cathedral`, `opera`, `temple`, `basalt`, `graveyard` and `horizon` were: `../ArenaKit/README.md`. Blender only, to be faked or dropped: the floor's mirror, shots lighting the floor, see-through glass over
+As `cellblock`, `comb`, `cathedral`, `opera`, `temple`, `basalt`, `graveyard`, `throat` and `horizon` were: `../ArenaKit/README.md`. Blender only, to be faked or dropped: the floor's mirror, shots lighting the floor, see-through glass over
 glass (`glass` costs the most), bloom, haze.

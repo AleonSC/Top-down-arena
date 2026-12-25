@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// What the built arena looks share (ArenaKit.cs has the theme itself): a picture hung on a wall, half columns, mouldings that stand off it and are
+    /// What the built arena looks share (ArenaKit.cs has the theme itself): a picture hung on a wall, half columns, a column on a corner, mouldings that stand off it and are
     /// mitred at its corners, lamps' joints and brackets, a wall top's slabs and edge, ironwork along the rim, spires, and room for something round
     /// near the middle of the floor. Every theme but Cellblock and Wild comb uses it.
     public partial class ArenaApp
@@ -33,15 +33,53 @@ namespace Arena
             /// Do two panels meet at `s`?
             protected static bool Joint(ArRun r, float s) => s > 6f && s < r.Len - 6f && Mathf.Abs(Mathf.Repeat(s - r.First + ArHalf, ArPanel) - ArHalf) < 0.5f;
 
-            /// Half of a half column over a joint, on its `way` side; the panel beyond the joint has the other half, so neither is drawn over.
-            protected static void Column(ArenaApp a, ArPiece p, ArRun r, string pic, float s, float way, float half, float low, float high)
+            /// Half of a half column over a joint, on its `way` side; the panel beyond the joint has the other half, so neither is drawn over. `shade`: how much
+            /// lighter and darker its two sides are than its picture; `past`: how far it goes past the joint, but for `clear` at its foot and its head (the wall beside
+            /// it is further back, and drawn over it).
+            protected static void Column(ArenaApp a, ArPiece p, ArRun r, string pic, float s, float way, float half, float low, float high, float shade = 0.1f, float past = 0f, float clear = 0f)
             {
-                float own = way < 0f ? 1.1f : 0.9f, end = s + way * half;
+                float own = way < 0f ? 1f + shade : 1f - shade, end = s + way * half;
                 Vector3 m0 = r.At(s, low, 4f), m1 = r.At(s, high, 4f), e0 = r.At(end, low, 0.8f), e1 = r.At(end, high, 0.8f), face = new Vector3(r.Out.X, r.Out.Y, 0f);
                 var c = new Color(own, own, own, 1f);
                 var q = way < 0f ? a.ArOf(pic, e0, m0, m1, e1, face, c, 0f, 0f, 0.5f, 1f) : a.ArOf(pic, m0, e0, e1, m1, face, c, 0.5f, 0f, 1f, 1f);
                 q.Side = true;
                 p.Quads.Add(q);
+                if (past <= 0f)
+                    return;
+                float s0 = way < 0f ? s : s - past, u = 0.5f * past / half, u0 = way < 0f ? 0.5f : 0.5f - u, v = clear / (high - low);
+                q = a.ArOf(pic, r.At(s0, low + clear, 4f), r.At(s0 + past, low + clear, 4f), r.At(s0 + past, high - clear, 4f), r.At(s0, high - clear, 4f), face, c, u0, v, u0 + u, 1f - v);
+                q.Side = true;
+                p.Quads.Add(q);
+            }
+
+            /// Does a run end on an outer corner (end: where along it, `into` it which way)?
+            protected static bool Corner(ArenaApp a, ArRun r, float end, float into)
+            {
+                Vector3 past = r.At(end - into * 3f, 0f, 3f), under = r.At(end - into * 3f, 0f, -3f);
+                return !a.ArInWall(past.x, past.y) && !a.ArInWall(under.x, under.y);
+            }
+
+            /// This face's side of a column on an outer corner, its middle `at` in from both walls, `half` wide each way, its own corners cut by `cut`: half the
+            /// corner it shares, its front, and back to the wall. `shade`: how unlike the three are lit.
+            protected static void CornerPost(ArenaApp a, ArPiece p, ArRun r, string pic, float end, float into, float at, float half, float cut, float shade = 1f)
+            {
+                float o = half - at;  // (how far it stands out)
+                for (int i = 0; i < 3; i++)
+                {
+                    float s0 = i == 0 ? 0f : i == 1 ? cut - o : 2f * at + o - cut, d0 = i == 0 ? 0f : o, s1 = i == 0 ? cut - o : i == 1 ? 2f * at + o - cut : 2f * at + 2f * o - cut, d1 = i == 2 ? 0f : o;
+                    float own = 1f + shade * (i == 0 ? -0.1f : i == 1 ? 0.08f : -0.28f);
+                    if (into < 0f) { (s0, s1) = (s1, s0); (d0, d1) = (d1, d0); }
+                    float u0 = (s0 + o) / (2f * half), u1 = (s1 + o) / (2f * half);
+                    if (into < 0f) { u0 = 1f - u0; u1 = 1f - u1; }
+                    s0 = end + into * s0; s1 = end + into * s1;
+                    for (int j = 0; j < 3; j++)
+                    {
+                        float z0 = j * 24f, z1 = z0 + 24f;
+                        var q = a.ArOf(pic, r.At(s0, z0, d0), r.At(s1, z0, d1), r.At(s1, z1, d1), r.At(s0, z1, d0), new Vector3(r.Out.X, r.Out.Y, 0f), new Color(own, own, own, 1f), u0, z0 / PvWallH, u1, z1 / PvWallH);
+                        q.Side = true;
+                        p.Quads.Add(q);
+                    }
+                }
             }
 
             /// How a moulding ends at the start and the end of a run, for the stretch s0..s1: 1 it goes round an outer corner, -1 into an inner one, 0 the wall goes on.
@@ -112,10 +150,11 @@ namespace Arena
             static float Mitre(float end, float o) => o > 0f || end > 0f ? end * o : 0f;
 
             /// The cornice from above, from `outer` over the wall's face (at `low`) to `inner` in from its edge: v0..v1 of its picture; `lap`: how far each
-            /// length of it reaches over the next.
-            protected static void Cope(ArenaApp a, ArPiece top, string pic, bool alongX, float line, float from, float to, float way, float outer, float low, float inner, float v0, float v1, float lap = 0f)
+            /// length of it reaches over the next. `blunt`: it doesn't go round the wall's outer corners, but stops at them.
+            protected static void Cope(ArenaApp a, ArPiece top, string pic, bool alongX, float line, float from, float to, float way, float outer, float low, float inner, float v0, float v1, float lap = 0f, bool blunt = false)
             {
                 float e0 = Ends(a, alongX, line, way, from - 2f), e1 = Ends(a, alongX, line, way, to + 2f);
+                if (blunt) { e0 = Mathf.Min(0f, e0); e1 = Mathf.Min(0f, e1); }
                 float u = ArPart(from - (alongX ? ArLatX : ArLatY), to - from, ArPanel, out float u1);
                 from -= e0 == 0f ? lap : 0f;
                 to += e1 == 0f ? lap : 0f;
