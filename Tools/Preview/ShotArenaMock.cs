@@ -3,12 +3,12 @@ using System.Reflection;
 using Arena;
 
 partial class Shot {
-  /// MOCKFIGHT=1: three players against the Warden's faction in the core, standing still (his arena's look: VIEW=3d ZOOM=1.5 CAMAT=800,440). =hive: the Hive Queen's; =queen: herself; =cult: the Twin Reapers'; =twins: the two of them.
+  /// MOCKFIGHT=1: three players against the Warden's faction in the core, standing still (his arena's look: VIEW=3d ZOOM=1.5 CAMAT=800,440). =hive: the Hive Queen's; =queen: herself; =cult: the Twin Reapers'; =twins: the two of them; =squall: the Storm Herald's; =herald: himself.
   static void ArenaMockScene(Player me) {
     string who = Environment.GetEnvironmentVariable("MOCKFIGHT");
     if (who == null) return;
     ArenaApp.ArByHand = true;  // (the arena rendered in, not a new run's hologram: ArenaCrash.cs)
-    var g = host.Game; g.Enemies.Clear(); g.Bullets.Clear(); g.Zones.Clear(); g.Minions.Clear(); g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear();
+    var g = host.Game; g.Enemies.Clear(); g.Bullets.Clear(); g.Zones.Clear(); g.Minions.Clear(); g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); g.Hazards.Clear();
     var spawn = typeof(Game).GetMethod("SpawnEnemyAt", f2);
     var foe = new V2(1000f, 440f);
     int n = 0;
@@ -25,6 +25,10 @@ partial class Shot {
       e.SpawnT = 0f; e.Spawning = false; e.Disp = e.Pos = at;
       var to = x < 820f ? me.Pos : new V2(748f, 432f);
       e.Facing = (float)Math.Atan2(to.Y - y, to.X - x);
+    };
+    Action<byte, float, float, float, float> strike = (kind, x, y, r, done) => {  // (a ring that lightning is about to land in, `done` of it filled)
+      int id = 9000 + g.Hazards.Count;
+      g.Hazards[id] = new Hazard { Id = id, Kind = kind, Pos = new V2(x, y), Radius = r, Duration = 1.1f, T = 1.1f * (1f - done) };
     };
     if (who == "queen") {
       put(EnemyType.HiveQueen, 985f, 440f);
@@ -46,6 +50,20 @@ partial class Shot {
       put(EnemyType.BoundWraith, 1000f, 400f); put(EnemyType.Mourner, 1140f, 460f); put(EnemyType.Lamplighter, 1230f, 540f); put(EnemyType.Lamplighter, 1190f, 365f);
       foreach (var e in g.Enemies.Values) if (e.Type == EnemyType.BoundWraith) e.Disp = e.Pos = e.Id < e.LinkId ? new V2(1000f, 385f) : new V2(1072f, 505f);
       put(EnemyType.Shade, 800f, 235f); put(EnemyType.Gravedigger, 320f, 650f); put(EnemyType.Acolyte, 420f, 690f);
+    } else if (who == "herald") {
+      put(EnemyType.StormHerald, 985f, 430f);
+      foreach (var e in g.Enemies.Values) if (e.Type == EnemyType.StormHerald) e.Herald = new HeraldState { Turn = HeraldTurn.Strikes, TurnT = 2.15f };
+      put(EnemyType.BallLightning, 835f, 325f); put(EnemyType.BallLightning, 1165f, 470f); put(EnemyType.DustDevil, 862f, 552f); put(EnemyType.DustDevil, 1205f, 372f);
+      foreach (var p in g.Players.Values) strike(Game.HazardLightning, p.Pos.X, p.Pos.Y, Game.StrikeRadius, 0.55f);
+      strike(Game.HazardLightning, 1090f, 330f, Game.StrikeRadius, 0.55f); strike(Game.HazardLightning, 880f, 600f, Game.StrikeRadius, 0.55f);
+    } else if (who == "squall") {
+      put(EnemyType.Grounder, 905f, 432f); put(EnemyType.Thunderhead, 1000f, 525f); put(EnemyType.SquallGunner, 935f, 345f); put(EnemyType.SquallGunner, 1200f, 365f);
+      put(EnemyType.DustDevil, 862f, 560f); put(EnemyType.DustDevil, 1095f, 505f); put(EnemyType.DustDevil, 800f, 352f); put(EnemyType.DustDevil, 700f, 372f);
+      put(EnemyType.Stormcaller, 1060f, 405f); put(EnemyType.Stormcaller, 1235f, 535f); put(EnemyType.Lineman, 1140f, 460f);
+      put(EnemyType.BallLightning, 832f, 292f); put(EnemyType.Pylon, 1000f, 300f); put(EnemyType.SquallGunner, 320f, 650f); put(EnemyType.DustDevil, 420f, 690f);
+      foreach (var e in g.Enemies.Values) if (e.Type == EnemyType.Pylon) e.Disp = e.Pos = e.Id < e.LinkId ? new V2(1010f, 300f) : new V2(800f, 225f);
+      strike(Game.HazardCaller, me.Pos.X, me.Pos.Y, Game.CallerRadius, 0.55f);
+      for (int k = 0; k < 3; k++) strike(Game.HazardDownburst, 1000f - 80f - 55f * k, 525f - 8f * k, 30f, 0.75f - 0.2f * k);
     } else {
       put(EnemyType.RiotShield, 905f, 432f); put(EnemyType.Thug, 985f, 520f); put(EnemyType.Guard, 935f, 352f); put(EnemyType.Guard, 1040f, 400f);
       put(EnemyType.Rioter, 862f, 545f); put(EnemyType.Rioter, 1090f, 555f); put(EnemyType.Rioter, 1005f, 335f);
@@ -61,7 +79,7 @@ partial class Shot {
         g.Bullets[next] = new Bullet { Id = next, Kind = kind, Owner = owner, Pos = from + d * at, Vel = d * (owner > 0 ? 760f : 300f), Radius = r, Dmg = 8f, Life = 1f, Life0 = 1.5f }; next++;
       }
     };
-    bool bees = who == "hive" || who == "queen", cult = who == "cult" || who == "twins";
+    bool bees = who == "hive" || who == "queen", cult = who == "cult" || who == "twins" || who == "squall" || who == "herald";  // (the storm's shots are the cult's)
     byte gun = bees || cult ? Defs.DpsShot : Defs.FastShot, first = who == "queen" ? Defs.HoneyShot : bees ? Defs.StingBolt : cult ? Defs.SmallShot : Defs.FastShot, second = who == "queen" ? Defs.HoneyShot : bees ? Defs.TracerRound : cult ? Defs.SmallShot : Defs.FastShot;
     volley(gun, me.Id, me.Pos, new V2(985f, 520f), 4f, 5);
     volley(first, 0, new V2(1140f, 460f), new V2(748f, 432f), 6f, 3);

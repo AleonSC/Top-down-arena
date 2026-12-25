@@ -129,6 +129,28 @@ def shots():
         S.collection.objects.link(o)
 
 
+def strikes():
+    """The rings lightning is about to land in (WorldRenderer.cs, DrawHazard): a line round each, its middle filling."""
+    def film(name, hue, power, much):
+        m = bpy.data.materials.new(name)
+        m.use_nodes = True
+        n = m.node_tree
+        n.nodes.clear()
+        o, e, tr, mx = (n.nodes.new('ShaderNode' + x) for x in ('OutputMaterial', 'Emission', 'BsdfTransparent', 'MixShader'))
+        e.inputs[0].default_value, e.inputs[1].default_value, mx.inputs[0].default_value = (*lin(hue), 1), power, much
+        for a, b in ((tr.outputs[0], mx.inputs[1]), (e.outputs[0], mx.inputs[2]), (mx.outputs[0], o.inputs[0])):
+            n.links.new(a, b)
+        return m
+    hues = {}
+    for q in D.get('strikes', []):
+        hue = tuple(q['col'][:3])
+        if hue not in hues:
+            hues[hue] = film('Strike ring', hue, 1.5, .9), film('Strike filling', hue, .8, .3)
+        line, fill = hues[hue]
+        B.lathe(line, at(*q['pos'], .6), (0, 0, 1), [(q['r'] - 1.3, 0), (q['r'] + 1.3, 0)], 64)
+        B.lathe(fill, at(*q['pos'], .5), (0, 0, 1), [(.01, 0), (q['r'] * q['done'], 0)], 48)
+
+
 def camera():
     c = bpy.data.cameras.new('Camera')
     o = bpy.data.objects.new('Camera', c)
