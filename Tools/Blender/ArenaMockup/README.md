@@ -3,7 +3,8 @@
 Status: **`cellblock` picked for the Warden and in the game (Dec 24)**, built as a kit laid by rule (`../ArenaKit/`); the other three are ideas for the
 other bosses, mockup only. **`comb` picked for the Hive Queen and in the game (Dec 24)**, the same way; `apiary` and `royal`, her other two, are mockup only.
 **`cathedral` picked for the Twin Reapers and in the game (Dec 24)**; `harvest` and `chains`, their other two, are mockup only.
-**`ballroom`, `opera` and `maze` mocked up for the Duelist (Dec 24)**, waiting for the owner's pick. The 3D view (F8) as
+**`ballroom`, `opera` and `maze` mocked up for the Duelist (Dec 24)**, waiting for the owner's pick.
+**`observatory`, `temple` and `totality` are the Eclipse's three: waiting for the owner's pick (Dec 25).** The 3D view (F8) as
 modelled walls, floor, crates and light instead of flat boxes. Map, sizes, camera, figures and shots are the game's own, exported from a running fight, so sight lines and
 cover are today's.
 
@@ -22,6 +23,9 @@ cover are today's.
 | `opera` | Duelist, the stage he fights on: velvet in deep folds over brass footlights, gilt columns, boxes where two masks watch from the dark, the laughing and weeping masks, a fly floor of boards, ropes and sandbags along the tops, stage boards with traps under one follow spot, costume trunks |
 | `maze` | Duelist, the palace garden by night: clipped hedges, roses and trellises, masked marble busts, iron lanterns, balls and cones round the rim, flagstones and a round of setts, the orangery's white tubs |
 | `chains` | Twin Reapers, black glass bound in iron and chain, cracked where a soul pushes at it, their tether wound down the wall tops, crystals in cages, hooked blades along the rim, strongboxes, cut slate |
+| `observatory` | Eclipse, night-blue enamel and brass: suns in bezels with a moon on an arm, star charts, astrolabes, moon phases, old copper tops with an orrery's rail, armillaries and telescopes along the rim, celestial globes, planets' paths in blue-black slate |
+| `temple` | Eclipse, the Penumbral Court's: north of the middle limestone, gold and fire, south of it basalt, silver and pale fire; carved suns, winged discs, glyphs, obelisks, sundials, the hours running out over the floor |
+| `totality` | Eclipse, on the dead moon: broken moon rock, the sun's ring burning behind black discs, fire looping out of the cracks, its crown of blades and flames along the rim, craters, stars outside |
 
 For the bees: their shots are yellow, amber and lime (drawn in the game's own colours), so the floors stay dark or cool; no honey on a floor (a
 honey puddle slows you in the game) and no bee drawn on one (it reads as an enemy).
@@ -32,6 +36,9 @@ shots are rose, blue and gold.
 
 For the Duelist: his shots are red, steel, gold and white, so floors stay dark and plain, and nothing round and glowing hangs anywhere (strings of paper
 lanterns and coloured stage lamps were tried: from above they read as shots). No loose masks on the crates or the floor (they read as the Court).
+For the Eclipse: on every sign the moon stands over the sun as far as the place is from the middle (`off`): clear of it at the arena's ends, total at the hub, so
+a wall tells you where you are. Floors dark, with no light in them: its shots are gold, rose and pale violet, and a lit circle reads as a sunspot. No black disc on
+a floor (that's a pit) and no shadow painted on one (the moon's shadow is a rule of the fight).
 
 `SHOT`: `play` (the game's camera, zoom 1.5), `wide` (zoom 1), `close` (a low angle the game never shows). `W` width, `SPP` samples,
 `BLEND=<file>` saves the scene to open in Blender (4-8 MB), `ONLYBUILD=1` skips the render, `BORDER=x0,x1,y0,y1` renders a part.
@@ -39,7 +46,7 @@ lanterns and coloured stage lamps were tried: from above they read as shots). No
 | File | What's in it |
 |---|---|
 | `scene.py` | builds the preview tool in a patched copy of the source and writes one frame down: walls, props, turrets, shots, camera, whole figures |
-| `MockDump.cs.txt` | what it adds to that copy: the writer (the fight, three players against the Warden's faction, is the preview tool's own: `MOCKFIGHT=1`, `Tools/Preview/ShotArenaMock.cs`; `=hive` the Hive Queen's faction, `=queen` herself with her eggs and drones, `=cult` the Twin Reapers' faction, `=twins` the two of them, `=court` the Duelist's faction, `=duel` himself with his decoys) |
+| `MockDump.cs.txt` | what it adds to that copy: the writer (the fight, three players against the Warden's faction, is the preview tool's own: `MOCKFIGHT=1`, `Tools/Preview/ShotArenaMock.cs`; `=hive` the Hive Queen's faction, `=queen` herself with her eggs and drones, `=cult` the Twin Reapers' faction, `=twins` the two of them, `=penumbral` the Eclipse's faction, `=eclipse` itself, `=court` the Duelist's faction, `=duel` himself with his decoys) |
 | `solids.py` | wall outlines from the game's boxes, places along a wall face, bevelled solids |
 | `materials.py` | paint, concrete, stencils, wood and lettering, shared with the game's kit (`../ArenaKit/`) |
 | `stage.py` | what the looks share: figures, shots, lights, camera, the deck outside |
@@ -49,13 +56,14 @@ lanterns and coloured stage lamps were tried: from above they read as shots). No
 | `reaper_looks.py` | the Twin Reapers' three: the chapel, scythes, chains, thatch |
 | `chapel.py` | the chapel's stone, stained glass, candles, banners and chests, and the two signs, shared with their kit |
 | `duelist_looks.py` | the Duelist's three: masks, rapiers, velvet, hedges and roses |
+| `eclipse_looks.py` | the Eclipse's three: the sun and moon (`crescent_sun`, `moon`, `off`), orreries and star charts, the temple's two halves (`bands`), broken rock and craters |
 | `arena.py` | builds one look and renders it; `../Desk/post.py` finishes it |
 
 ```bash
 V=Tools/Blender/.venv/bin/python; A=Tools/Blender/ArenaMockup      # made by Tools/Blender/build.sh; also: $V -m pip install pillow OpenEXR
 export MOCKFIGHT=1 NINJA=0 HUDMODE=2 MAPVIEW=2,2,1
 ZOOM=1.5 CAMAT=800,440 $V $A/scene.py <work> play; ZOOM=1 $V $A/scene.py <work> wide     # PICTURE=1: the game's own picture instead
-LOOK=steel SHOT=play W=960 SPP=12 $V $A/arena.py <work> out.exr            # 15-20 s; the Hive Queen's: MOCKFIGHT=hive WALLBOSS=HiveQueen above, the Reapers' cult and ReaperOfDusk, the Duelist's court and Duelist
+LOOK=steel SHOT=play W=960 SPP=12 $V $A/arena.py <work> out.exr            # 15-20 s; the Hive Queen's: MOCKFIGHT=hive WALLBOSS=HiveQueen above, the Reapers' cult and ReaperOfDusk, the Duelist's court and Duelist, the Eclipse's penumbral and Eclipse
 HAZE=.05 BLOOM=.7 $V Tools/Blender/Desk/post.py out.exr out.png
 ```
 
