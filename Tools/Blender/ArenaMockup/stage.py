@@ -44,7 +44,8 @@ def figures():
     fixture = np.zeros(len(t), bool)  # (the turrets, drawn with the crates before any figure)
     for q in D['traps']:
         fixture |= (np.abs(where[:, 0] - q['pos'][0]) < 34) & (np.abs(where[:, 1] - q['pos'][1]) < 40)
-    keep = (t[:, 0, 0] != 0) | fixture
+    sun_ = [b['id'] for b in D['bodies'] if b['what'] == 'Eclipse']  # (its painted glow: the look lights the arena from it instead)
+    keep = ((t[:, 0, 0] != 0) | fixture) & ~(np.isin(who, sun_) & (t[:, 0, 4] < 9) & (t[:, 0, 7] < .19))
     t, who = t[keep], who[keep]
     lit = t[:, :, 4] >= 9.
     rgb = t[:, :, 4:7].copy()
