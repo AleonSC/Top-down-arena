@@ -421,7 +421,7 @@ namespace Arena
         /// The light the ends of its arms leave where they are flung: from the clip's last tenth of a second, the brighter the faster.
         void SgSweep(SgMotion s, Rgba lit)
         {
-            if (s.Clip != "Sling" && s.Clip != "Collapse" && s.Clip != "White" && s.Clip != "Throes" && s.Clip != "Reborn" && s.Clip != "Seize")
+            if (s.Clip != "Sling" && s.Clip != "Collapse" && s.Clip != "White" && s.Clip != "Throes" && s.Clip != "Seize")
                 return;
             const int Steps = 9;
             const float Step = 0.011f;
@@ -489,7 +489,7 @@ namespace Arena
             Rgba red = new Rgba(1f, 0.2f, 0.25f), core = new Rgba(1f, 0.88f, 0.86f);
             for (int k = 0; k < (two ? 2 : 3); k++)
             {
-                float a = k * MathX.Tau / (two ? 2f : 3f) + (fires ? MathX.WrapPi(laserAngle - s.Face) : 0f);
+                float a = k * MathX.Tau / (two ? 2f : 3f) + (fires ? MathX.WrapPi(s.Face - laserAngle) : 0f);  // (the arena's y runs down)
                 Vector3 d = V3(Mathf.Cos(a), Mathf.Sin(a), 0f);
                 Vector3 root = sgC + d * (18f * big) + V3(0f, 0f, 3f), over = V3(d.x * 48f, d.y * 48f, sgC.z + 9f), low = V3(d.x * 54f, d.y * 54f, 1.5f), end = V3(d.x * SgPour, d.y * SgPour, 1.5f), flat = V3(-d.y, d.x, 0f);
                 float throb = 1f + 0.12f * Mathf.Sin(t * 47f + k * 2f);
