@@ -96,6 +96,7 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # WARDENMOVE=<turn, -<turn>: from the breather before it, ToLockdown|ToRiot|ToLastStand, Blind or Dazed>[,<s into it>[,<deg you stand from him>[,<how far>]]] (the Warden playing that turn of his through the real fight, on an empty floor; WARDENLOG=1 when each volley leaves; CAMAT=warden; ShotWardenMoves.cs;
 #   NINJA=0 VIEW=3d ZOOM=3 CAMAT=warden shot.sh x hud -50 9 1, or clip.sh to play on).
 # QUEENMOVE=<turn, -<turn>, or ToHoneycomb|ToFrenzy>[,...] (the same for the Hive Queen's; QUEENLOG=1; CAMAT=queen; ShotQueenMoves.cs).
+# REAPERMOVE=<turn, -<turn>, or Fuse|Split|Suck|Trap|Open|Leap>[,...] (the same for the Twin Reapers'; REAPERLOG=1; CAMAT=reapers|dusk|dawn; ShotReaperMoves.cs).
 # WARDENTRANS=<to 1-3>,<s> (the Warden's 5 s phase change into Lockdown/Riot/Last Stand that far in; a negative s: in that phase; WARDENHP=<health>[,<armor>]; KNIGHT=1 ZOOM=2.6 CAMAT=800,470 shot.sh x hud 3 1 1).
 # RIOTERS=1 (a pack of Rioters with a Guard and a Thug; mode hud, ZOOM=3 for a close look).
 # THUGRAGE=1 (four Thugs at full, 2/3, 1/3 and 5% health: the red halo growing; NINJA=0 ZOOM=3).

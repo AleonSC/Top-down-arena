@@ -3,8 +3,8 @@ using UnityEngine;
 namespace Arena
 {
     /// The Twin Reapers and the Dual Reaper made in Blender (Docs/BlenderModels.md; Tools/Blender/reapers.py) in the 3D view, in place of
-    /// the figures built in code (MsTwin, MsDual, SculptedRulers.cs). One figure, posed for each turn of their fight: Dusk with his scythe
-    /// in his right hand, Dawn in his left; the Dual Reaper is both of them back to back.
+    /// the figures built in code (MsTwin, MsDual, SculptedRulers.cs). One figure, Dusk with his scythe in his right hand, Dawn in his left; the
+    /// Dual Reaper is both of them back to back. How it moves is ReaperMoves.cs; the poses here are for without its file.
     public partial class ArenaApp
     {
         /// How a Reaper stands, in its own frame: the scythe's hand, its shaft and which way its blade points, the other hand; Body: lean,
@@ -49,6 +49,11 @@ namespace Arena
             bool dusk = e.Type == EnemyType.ReaperOfDusk;
             if (BmBoss(dusk ? "ReaperOfDusk" : "ReaperOfDawn") == null)
                 return false;
+            if (RpMoves)
+            {
+                RpTwin(e, t);  // (ReaperMoves.cs)
+                return true;
+            }
             var R = game.Reapers;
             var rp = R == null ? null : dusk ? R.ReapA : R.ReapB;
             int h = dusk ? -1 : 1;
@@ -202,6 +207,11 @@ namespace Arena
             BmModel dawn = BmBoss("ReaperOfDawn"), dusk = BmBoss("ReaperOfDusk"), join = BmBoss("DualReaper");
             if (dawn == null || dusk == null || join == null)
                 return false;
+            if (RpMoves)
+            {
+                RpDual(e, birth, crack, t, dawn, dusk, join);
+                return true;
+            }
             var R = game.Reapers;
             MsWalk(e, out _, out float amt, out V2 mv);
             bool still = R == null || R.Trans != 0, trapped = !still && R.Trapped, open = trapped && R.ShieldFrac <= 0f, leap = !still && R.Leap > 0f, chase = !still && !trapped && !leap && R.Turn == ReaperTurn.Chase, lasers = !still && !trapped && !leap && R.Turn == ReaperTurn.Lasers;

@@ -11,7 +11,7 @@ the figure built in code. Waiting for the owner's pick. Top-down is unchanged.
 | Colossus | yes | `ColossusBlender.cs` |
 | Duelist (and his decoys) | yes | `DuelistBlender.cs` |
 | Lich (and the Wraith) | yes | `LichBlender.cs` |
-| Twin Reapers, Dual Reaper | yes | `ReaperBlender.cs` |
+| Twin Reapers, Dual Reaper | yes | `ReaperBlender.cs`, their moves animated (`ReaperMoves.cs`) |
 | Storm Herald | yes | `HeraldBlender.cs` |
 | Hive Queen | yes | `QueenBlender.cs`, her moves animated (`QueenMoves.cs`) |
 | Devourer | yes | `DevourerBlender.cs` |
@@ -250,6 +250,34 @@ Status: **built (Dec 25)**, 3D view only; top-down is unchanged. As the Warden's
 
 A new clip: `m.clip(name, length, loops)` in `queen_moves.py`, then a case in `QnClip` (`QueenMoves.cs`). Another boss's moves: a rig of its own on `moves_kit.py`'s `Rig`, `SyncBeat` in its state, a `BossMotion` of its own.
 
+## The Twin Reapers' moves
+
+Status: **built (Dec 25)**, 3D view only; top-down is unchanged. As the Warden's: a wind-up, the hit, the follow-through, with robe and cape simulated as cloth.
+
+- `Tools/Blender/reaper_moves.py` has the 28 clips and one Reaper's rig, his scythe in his left hand: Dawn plays it so, Dusk and both halves of the Dual Reaper mirrored. `Tools/Blender/build.sh reapermoves` (25 s) writes
+  `Assets/Resources/Models/ReaperMoves.bytes` (720 KB). `CLOTH=0` skips the cloth, `BLEND=<file.blend>` saves the scene.
+- `ReaperMoves.cs` picks the clip and its time (`RpClip`, `RpDualClip`) and draws the figure from it (`RpFigure`), the light its blade leaves behind (`RpSweep`) and the chain up to his fist (`RpChain`). Without the file they're posed in
+  code as before (`BmTwin`, `BmDual`).
+- **On the shot, always**: `ReaperFight.BeatA` and `BeatB` (Dusk's, Dawn's), `ShotIn`, `ShotEvery`, and `Arm`, which way the spiral's streams leave (`ReaperBeat` in `Core/Reapers.cs`; suite `reaperbeat`). Reaps and the Dual Reaper's swings
+  go by the fight's own clocks.
+
+| Turn | What they do |
+|---|---|
+| Sweep | bends for the chain, hauls it taut and hangs his whole weight back on it as they circle |
+| Lines | a two-handed cut from one side, the next from the other: the volley leaves off the blade |
+| Cross | whirls the scythe over his hood, then slams its butt on the floor: the cross goes out |
+| Reap | winds right back, flies flat over the floor and cuts through; the next one back the other way |
+| Spiral | robe spread, the scythe held out along one stream, his light along the next, turning with them |
+| Crossfire | the light swells in his palm, is drawn back over his shoulder and hurled |
+| Fusing | drawn in reaching for each other; the Dual Reaper unfolds, then slams both scythes down as the floor blows |
+| Lasers | gathers the light and thrusts it out as the beam fires, shaking against it |
+| The pull | arms wide, then hauling it all in to a light at his chest; flung open as it blows |
+| Chase | both halves cut to their own side at once, the whole of it wheeling with the blow, forehand and backhand |
+| The hole | falls in, braces on both shafts and heaves; the shield breaks and it hangs there open; leaps out and lands on both scythes |
+| Splitting | strains apart till the seam gives; each flung backward, robe streaming, catching himself on a hand |
+
+A new clip: `m.clip(name, length, loops)` in `reaper_moves.py`, then a case in `RpClip` or `RpDualClip` (`ReaperMoves.cs`).
+
 ## The heroes
 
 `heroes.py` builds a file a class (`build.sh heroes [Knight ...]`: 15 to 35 s each, all three roles in it), from `hero_kit.py` (a body, limbs, hands, boots, straps, cloth,
@@ -405,7 +433,7 @@ Eight players walking with their weapons, one of each class, the whole scene (4.
 ## Previews
 
 `VIEW=3d NINJA=0 MODELCLEAN=1 MODELSHEET=enemies:Warden MODELTURN=0.5 ZOOM=4 CAMAT=600,300 Tools/Preview/shot.sh x hud 1 -50 1`; add
-`WARDENOLD=1` for the figure built in code. His moves, through the real fight: `WARDENMOVE=Fan,0 NINJA=0 VIEW=3d ZOOM=3 CAMAT=warden FRAMES=60 CLIPSTEP=2 FPS=30 Tools/Preview/clip.sh fan hud -50 9 1`; the Queen's: `QUEENMOVE=Bombers,0,20 CAMAT=queen` the same way. The bees: `MODELSHEET=enemies:Worker,Soldier~p1,Hornet~p1~wind0.7,HoneyLobber~lob0.8` (each with its state:
+`WARDENOLD=1` for the figure built in code. His moves, through the real fight: `WARDENMOVE=Fan,0 NINJA=0 VIEW=3d ZOOM=3 CAMAT=warden FRAMES=60 CLIPSTEP=2 FPS=30 Tools/Preview/clip.sh fan hud -50 9 1`; the Queen's: `QUEENMOVE=Bombers,0,20 CAMAT=queen` the same way, the Reapers': `REAPERMOVE=Lines,0 CAMAT=dusk` (or `dawn`, `reapers`). The bees: `MODELSHEET=enemies:Worker,Soldier~p1,Hornet~p1~wind0.7,HoneyLobber~lob0.8` (each with its state:
 `MODELPOSE` in `ShotModels.cs`), `HIVEOLD=1` for the ones built in code. The Queen's own: `enemies:HiveDrone,HiveDrone~guard,HiveBomber~p2,HiveEgg~h0.4` (HiveDrone: a Shard with her in
 the room; `~guard`: shielding her), `minions:HiveDrone,HiveDrone~dazed,HiveBomber`, and her eggs in the air with `FLANKERS=1 QUEENHOLD=lay,0.35`.
 The cult: `enemies:Wisp,Acolyte~p1~s0.4,ScytheWraith~p2,Mourner~p1,Lamplighter~wind0.9,Gravedigger~h0.2`, `CULTOLD=1` for the ones built in code.
