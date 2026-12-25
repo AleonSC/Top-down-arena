@@ -1038,6 +1038,8 @@ namespace Arena
                     RodShot(p, b, p.DevGod ? b.Dmg * EnemyDamageScale(Math.Max(1, Wave)) * (1f - RodCut) : lastTaken);  // (the preview's god mode takes nothing: show what it would have)
                 if (b.Kind == Defs.BottleShot && !p.Downed && lastTaken > 0f)
                     BleedCut(p);  // the glass cuts: a short bleed (WardenFaction.cs)
+                if (NetInAir != null)
+                    return;  // (nothing stuns you while the Warden's net is on its way: WardenNet.cs)
                 if (b.Kind == Defs.StunShot && !p.Downed)
                 {
                     p.StunT = StunTime;  // the Warden's stun shot: stuck for 1 s (Warden.cs)
@@ -1273,10 +1275,10 @@ namespace Arena
             return before.DistanceSq(center) >= r * r;
         }
 
-        /// A boss that takes no damage right now (changing phase, the Queen up in a dive, the Lich guarded...);
+        /// A boss that takes no damage right now (making its entrance, changing phase, the Queen up in a dive, the Lich guarded...);
         /// the Singularity's split is checked on its own (SingImmune), since its shards pass hits to the core.
         bool BossImmune(Enemy e) =>
-            WardenImmune(e) || QueenImmune(e) || ReaperImmune(e) || ColossusImmune(e) || LichImmune(e) || DuelImmune(e) || HeraldImmune(e) || DevourImmune(e) || EclipseImmune(e);
+            e.Def.IsBoss && e.SpawnT > 0f || WardenImmune(e) || QueenImmune(e) || ReaperImmune(e) || ColossusImmune(e) || LichImmune(e) || DuelImmune(e) || HeraldImmune(e) || DevourImmune(e) || EclipseImmune(e);
 
         /// All damage to enemies goes through here so marks and other modifiers apply.
         void HurtEnemy(Enemy e, float dmg, int attacker)

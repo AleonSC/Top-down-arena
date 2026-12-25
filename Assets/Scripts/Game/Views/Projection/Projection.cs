@@ -85,8 +85,8 @@ namespace Arena
         bool pvGlowNow;
         float pvFade = 1f;  // the run being drawn: its opacity
         float pvClear = PvCardClear;  // the card being collected: how far ahead it shows fully (nearer, it fades out)
-        readonly Vector3[] pvPolyV = new Vector3[5], pvClipV = new Vector3[5];
-        readonly Color[] pvPolyC = new Color[5], pvClipC = new Color[5];
+        readonly Vector3[] pvPolyV = new Vector3[10], pvClipV = new Vector3[10];
+        readonly Color[] pvPolyC = new Color[10], pvClipC = new Color[10];
 
         /// Start drawing the arena through a camera at `cam` looking along `fwd` (`right`, `up` its screen axes; z up, arena
         /// y down) with a vertical field of view of `fov` degrees; `eye`: the camera is in your body; `fogFrom`/`fogSpan`:
@@ -314,7 +314,8 @@ namespace Arena
         {
             if (!pvProject)
                 return;
-            PvStand(e.Disp, e.Def.Radius);
+            var stood = ShowPoseOf(BossShowOf(e));  // (a boss coming or falling: its shadow by how much of it is there, and how high; BossShow.cs)
+            PvStand(e.Disp, e.Def.Radius * stood.A * stood.K * Mathf.Clamp01(1f - Mathf.Abs(stood.Z) / 420f));
             PvMarkBody(e.Disp, e.Def.Radius, CrtStyle.HudDanger, false, true);
             PvReliefEnemy(e);  // (its drawing raised into solids: Models/Relief.cs)
         }
@@ -991,7 +992,7 @@ namespace Arena
             for (int i = 0; i < n; i += 3)
                 pvGlowOf.Add(pvGlowNow);
             bool card = pvMode == 1 || pvMode == 4;
-            bool whole = !card && !pvWallNow && !pvPropNow && z0 >= PvNear && z1 <= pvFogFrom
+            bool whole = !pwCuts && !card && !pvWallNow && !pvPropNow && z0 >= PvNear && z1 <= pvFogFrom
                 && pvCx + x0 / (x0 < 0f ? z0 : z1) * pvFocal >= 0f && pvCx + x1 / (x1 > 0f ? z0 : z1) * pvFocal <= UnityEngine.Screen.width
                 && pvCy + y0 / (y0 < 0f ? z0 : z1) * pvFocal >= 0f && pvCy + y1 / (y1 > 0f ? z0 : z1) * pvFocal <= UnityEngine.Screen.height;
             pvRuns.Add(new PvRun { Group = pvGroup, Seq = pvRuns.Count, From = from, To = from + n / 3, Depth = pvDepth, Clear = pvClear, Card = card, Wall = pvWallNow, Prop = pvPropNow || (pvMode == 3 && !pvEnemyLid), Model = pvModelNow, Whole = whole });
@@ -1192,6 +1193,8 @@ namespace Arena
             }
             if (left || right || below || above)
                 return;
+            if (pwCuts)
+                n = PwCutTo(n);  // (a menu preview: Views/ThreeD/PreviewPane.cs)
             for (int i = 1; i + 1 < n; i++)
             {
                 PvOut(0, glow);
@@ -1205,7 +1208,7 @@ namespace Arena
         {
             var v = pvPolyV[i];
             var c = pvPolyC[i];
-            c.a *= pvFade;
+            c.a *= pvFade * pwFade;
             if (pvRunLow < 1f)  // toward the bottom of the screen
                 c.a *= Mathf.Lerp(pvRunLow, 1f, Mathf.Clamp01((v.y / pvFadeY - PvFadeLow) / (1f - PvFadeLow)));
             if (pvRunHole > 0f)  // round you: how far this corner is from your body's middle line on the screen

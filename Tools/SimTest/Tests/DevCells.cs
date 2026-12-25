@@ -70,7 +70,7 @@ static partial class Program
         map.AddRange(Expansion.PlacementsFor(map, PieceShape.TetO)[0].Rooms);
         bool allSound = true;
         int cuts = 0;
-        for (int guard = 0; guard < 20 && map.Count > 2; guard++)
+        for (int guard = 0; guard < 20 && map.Count > CoreBoxes; guard++)
         {
             var r = map[map.Count - 1];
             if (!Expansion.CutCell(map, MidOfCell(r, 0, 0), out removed)) break;
@@ -78,7 +78,7 @@ static partial class Program
             if (!MapSound(map, out why)) { allSound = false; break; }
         }
         Console.WriteLine("  a square cut cell by cell: {0} cuts, {1}", cuts, allSound ? "sound each time" : why);
-        Check(allSound && map.Count == 2 && cuts == 4, "a square's four cells cut one by one leave the core, sound at each step");
+        Check(allSound && map.Count == CoreBoxes && cuts == 4, "a square's four cells cut one by one leave the core, sound at each step");
 
         // In a game: the host cuts the cell a player stands in; they step onto floor, the client gets the same map.
         int port = nextPort++;

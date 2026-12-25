@@ -267,6 +267,28 @@ def clips(m):
     c(1.16, None, at=(-3, 0, 14)); c.shake(0.92, 1.18, 'head', 0.04, 0.05); c(1.5, None, **WREST)
 
 
+    # --- How he comes (3.2 s, BossShow.cs: a hand out of the grave at 0.95, on his feet at 1.95, his staff brought down at 2.3) ---
+    c = m.clip('Spawn', 3.2); GRAVE = dict(on=OPEN, at=(0, 0, 0), hip=(0.05, 0, 0), chest=(-0.05, 0.25, -0.12), head=(-0.55, 0, 0), free=(6, 13, 60), palm=(0.2, 0.1, 0.98), pup=(0.9, 0, -0.2), eF=(-0.3, 1, 0.2), st=(-90, 88, 12), c=(3, -17, 14), jaw=0.3, orb=0, lit=0, glow=0.2, flare=0.7)
+    c(0.0, **GRAVE); c(1.05, None, **GRAVE); c.shake(0.8, 1.2, 'free', (0.8, 0.8, 1.2), 0.06); c(1.24, None, free=(17, 19, 50), palm=(0.7, 0.1, -0.7), pup=(-0.7, 0, -0.7), glow=1)           # (the hand finds the edge)
+    c(1.52, 'fall', free=(19, 19, 16), palm=(0.6, 0.1, -0.8), chest=(0.42, 0.10, 0), hip=(0.28, 0, 0), head=(-0.10, 0, 0), eF=(-0.5, 1, 0.4), jaw=0.6, c=(8, -18, 20), st=(-70, 84, 4)); c(1.84, None, at=(0, 0, 0.5), chest=(0.46, 0, 0), head=(0.40, 0, 0), flare=1.1, lit=0.2)
+    c(2.00, None, on=OPEN, at=(-1, 0, 8), hip=(-0.05, 0, 0), chest=(-0.20, 0, 0), head=(-0.30, 0, 0), free=(12, 2, 46), palm=(0, -0.8, 0.5), pup=(-0.9, 0, 0), eF=(0.1, 1, -0.2), st=(-20, 86, 0), c=(13, -8, 42), eG=(-0.2, -1, -0.4), jaw=0.9, lit=1); c(2.04, None, on=SHAFT, slide=8)
+    c(2.18, 'hit', at=(-1, 0, 10), st=(0, 88, 0), c=(13, -5, 47), chest=(-0.24, 0, 0), lit=1.6); SLAM = dict(BOTH, slide=8, st=(0, 88, 0), c=(16, -5, 25.2), at=(3, 0, 0.6), hip=(0.24, 0, 0), chest=(0.26, -0.06, 0), head=(0.14, 0, 0), jaw=0.8, lit=1.8, glow=1, eG=(0, -1, -0.4), eF=(0, 1, 0.1), flare=1.25)
+    c(2.30, 'fall', **dict(SLAM, lit=2.4, flare=1.5)); c(2.38, None, at=(3, 0, -1), chest=(0.34, 0, 0)); c(2.52, None, on=OPEN); c(2.74, None, **dict(WIDE, at=(-1, 0, 7), orb=2.0)); c.shake(2.6, 2.95, 'head', 0.04, 0.05); c(3.2, None, at=(0, 0, 5), jaw=0.5, free=(8, 27, 40), c=(7, -22, 31), st=(-75, 74, 0), chest=(-0.12, 0, 0), head=(-0.16, 0, 0), orb=1.3)
+
+    # --- How he goes (3.2 s: struck, held up by his staff at 0.9, drawn up as the souls leave him from 1.5, the green fire at 2.2); `WDeath`: as the Wraith, which is how it mostly ends ---
+    c = m.clip('Death', 3.2)
+    c(0.0, 'kick', orb=0); c(0.10, None, on=OPEN, at=(-8, 0, 5), hip=(-0.24, 0.10, 0.08), chest=(-0.42, 0.22, 0.12), head=(-0.55, 0.15, 0.15), free=(0, 28, 42), palm=(0.4, 0.7, 0.5), pup=(0.3, -0.2, 0.9), st=(-104, 58, 0), c=(1, -25, 35), jaw=1, glow=1, lit=1.6, flare=1.2); c(0.36, None, at=(-7, 1.5, 2), hip=(-0.10, 0, -0.08), chest=(-0.15, 0.10, -0.12), head=(-0.2, 0, -0.1), st=(-90, 66, 0), c=(5, -22, 32), jaw=0.7, lit=0.5)
+    c(0.64, None, at=(0, 0, 0), hip=(0.25, 0, 0.05), chest=(0.32, 0, 0.05), head=(0.2, 0, 0.1), free=(15, 2, 28), palm=(-0.3, -0.85, 0.3), pup=(-0.9, 0.3, 0), eF=(0.1, 0.9, -0.6), st=(-10, 84, 0), c=(18, -11, 30)); c(0.90, 'fall', **dict(BOWED, at=(2, 0, -6), chest=(0.60, 0, 0.05), glow=0.1)); c(0.98, None, at=(2, 0, -7), chest=(0.66, 0, 0.05), head=(0.5, 0, 0.1)); c(1.30, None, at=(1, 0, -4), chest=(0.40, 0, 0), head=(0.1, 0, 0), jaw=0.5, glow=-1)
+    c(1.52, 'kick', at=(-2, 0, 4), hip=(-0.10, 0, 0), chest=(-0.40, 0, 0), head=(-0.62, 0, 0.08), free=(-3, 27, 46), palm=(0.1, 0.5, 0.85), pup=(0.9, 0, -0.1), eF=(-0.6, 0.6, -0.6), st=(-100, 62, 0), c=(-1, -25, 40), eG=(-0.6, -0.6, -0.6), jaw=1, glow=1, lit=2.2, flare=0.8); c(2.05, None, at=(-3, 0, 12), chest=(-0.50, 0, 0), head=(-0.72, 0, -0.08), free=(-4, 26, 49), c=(-2, -24, 43), flare=0.55)
+    c.shake(1.5, 2.2, 'at', (0.7, 0.7, 0.4), 0.045); c.shake(1.5, 2.2, 'free', 0.7, 0.05); c.shake(1.5, 2.2, 'head', 0.05, 0.05); c(2.30, None, at=(-3, 0, 16), flare=0.3, glow=1.5, lit=3); c(3.2, None, at=(-3, 0, 18))
+    c = m.clip('WDeath', 3.2); c(0.0, 'kick', **WREST)
+    c(0.10, None, at=(-8, 0, 10), hip=(-0.20, 0.10, 0.08), chest=(-0.45, 0.2, 0.12), head=(-0.55, 0.1, 0.15), **claws(free=(0, 30, 46), palm=(0.2, 0.6, 0.7), pup=(0.3, -0.7, 0.5), eF=(-0.6, 0.6, -0.6)), jaw=1, glow=1, orb=0); c.shake(0.05, 0.5, 'head', 0.07, 0.05)
+    c(0.52, None, at=(1, 0, 3), hip=(0.20, 0, -0.05), chest=(0.42, 0, -0.08), head=(0.15, 0, 0), **claws(free=(15, 7, 30), palm=(-0.3, -0.85, 0.3), pup=(-0.9, 0.3, 0), eF=(0.1, 1, -0.5)), jaw=0.6); c(0.76, None, at=(0, 0, 7), chest=(0.20, 0, 0.05), head=(-0.1, 0, 0), **claws(free=(18, 21, 40), palm=(0.6, 0.2, 0.7), pup=(-0.3, -0.6, 0.6), eF=(-0.4, 1, 0)))      # (both claws on its soul)
+    c(0.92, 'fall', at=(3, 0, -3), hip=(0.34, 0, 0), chest=(0.52, 0, 0), head=(-0.20, 0, 0), **claws(free=(19, 23, 7), palm=(0.5, 0.2, -0.85), pup=(-0.8, -0.3, -0.4), eF=(-0.5, 1, 0.5)), jaw=0.9); c(1.30, None, at=(2, 0, 0), chest=(0.42, 0, 0), head=(-0.45, 0, 0.1)); c.shake(1.0, 1.55, 'at', (0.6, 0.6, 0.4), 0.05)      # (dug into the floor, holding on)
+    c(1.66, 'fall', at=(-2, 0, 15), hip=(-0.10, 0, 0), chest=(-0.10, 0, 0), head=(-0.62, 0, -0.1), **claws(free=(10, 22, 16), palm=(0.3, 0.2, -0.9), pup=(-0.8, -0.3, -0.3), eF=(-0.6, 0.9, 0.2)), jaw=1); c(1.94, None, at=(-3, 0, 20), chest=(-0.52, 0, 0), head=(-0.80, 0, 0.08), **claws(free=(-4, 31, 50), palm=(-0.1, 0.6, 0.75), pup=(0.5, -0.6, 0.4), eF=(-0.6, 0.4, -0.7)))
+    c.shake(1.66, 2.3, 'free', 0.8, 0.05); c.shake(1.66, 2.3, 'c', 0.8, 0.05); c.shake(1.66, 2.3, 'head', 0.06, 0.05); c(2.30, None, at=(-3, 0, 26)); c(3.2, None, at=(-3, 0, 28))
+
+
 def main(out):
     m = Lich(REST); clips(m); m.lay(); v = m.pose(); m.travel(v['whirl'][:, 0]); n = m.last
     COLS = 24; robe = m.sheet(m.ROBE, 29.0, 1.0, 9, np.arange(COLS) * 2 * pi / COLS); mantle = m.sheet(m.MANTLE, 37.0, 27.5, 3, np.linspace(0.52, 2 * pi - 0.52, 25)); shroud = m.sheet(m.SHROUD, 40.0, -3.0, 12, np.linspace(1.10, 2 * pi - 1.10, 25))

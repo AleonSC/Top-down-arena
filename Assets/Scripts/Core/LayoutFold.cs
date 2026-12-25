@@ -424,10 +424,10 @@ namespace Arena
         }
 
         /// Core plan lines into CoreLayouts.cs's text (each replaces that plan's `Pieces`; a file from before Dec 2 holds quarters
-        /// or halves, unfolded into whole rooms here).
+        /// or halves, unfolded into whole rooms here; one from before the 2 x 2 core has its pieces moved to the middle, `CoreLayouts.Lift`).
         public static string Cores(string code, string edits, out string rest, List<string> folded)
         {
-            bool whole = edits.Contains(CoreLayoutEdits.Whole);
+            bool whole = edits.Contains(CoreLayoutEdits.Whole), square = edits.Contains(CoreLayoutEdits.Square);
             var keep = new StringBuilder();
             foreach (var line in Lines(edits))
             {
@@ -436,16 +436,8 @@ namespace Arena
                 bool found = f.Length == 2 && PiecesSpan(code, f[0], out from, out to);
                 if (!found && f.Length == 2 && whole && f[0].Trim().Length > 0 && code.IndexOf("Name = \"" + f[0] + "\",", StringComparison.Ordinal) < 0)
                 {
-                    var made = new List<string>();  // (a plan of yours: a new entry at the end of `all`)
-                    bool fine = true;
-                    foreach (var p in f[1].Split(';'))
-                        if (p.Length > 0)
-                        {
-                            var nums = p.Split(',');
-                            fine &= Array.TrueForAll(nums, v => int.TryParse(v.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out _));
-                            made.Add("P(" + string.Join(", ", Array.ConvertAll(nums, v => v.Trim())) + ")");
-                        }
-                    if (fine && AppendCore(ref code, CoreEntry(f[0], "", made)))
+                    var made = CorePieces(f[1]);  // (a plan of yours: a new entry at the end of `all`)
+                    if (made != null && AppendCore(ref code, CoreEntry(f[0], "", CoreCalls(made, square))))
                     {
                         folded.Add(f[0]);
                         continue;
@@ -456,36 +448,43 @@ namespace Arena
                     keep.Append(line).Append('\n');
                     continue;
                 }
-                var calls = new List<string>();
-                bool ok = true;
-                foreach (var p in f[1].Split(';'))
-                    if (p.Length > 0)
-                    {
-                        var nums = p.Split(',');
-                        ok &= Array.TrueForAll(nums, v => int.TryParse(v.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out _));
-                        calls.Add("P(" + string.Join(", ", Array.ConvertAll(nums, v => v.Trim())) + ")");
-                    }
-                if (!ok)
+                var parsed = CorePieces(f[1]);
+                if (parsed == null)
                 {
                     keep.Append(line).Append('\n');
                     continue;
                 }
-                if (!whole)  // (a file from before Dec 2: the quarter or half, unfolded into the whole room)
-                {
-                    var parsed = new List<int[]>();
-                    foreach (var p in f[1].Split(';'))
-                        if (p.Length > 0)
-                            parsed.Add(Array.ConvertAll(p.Split(','), v => int.Parse(v.Trim(), CultureInfo.InvariantCulture)));
-                    calls.Clear();
-                    foreach (var p in CoreLayouts.Unfold(f[0], parsed.ToArray()))
-                        calls.Add("P(" + string.Join(", ", Array.ConvertAll(p, v => v.ToString(CultureInfo.InvariantCulture))) + ")");
-                }
+                var calls = CoreCalls(whole ? parsed : CoreLayouts.Unfold(f[0], parsed), square);  // (a file from before Dec 2: the quarter or half, unfolded into the whole room)
                 string pieces = calls.Count == 0 ? "new int[0][]" : NewArray(calls);  // (`new[] { }` has no type to infer: it wouldn't compile)
                 code = code.Substring(0, from) + pieces + " " + code.Substring(to);
                 folded.Add(f[0]);
             }
             rest = keep.ToString();
             return code;
+        }
+
+        /// A core plan line's pieces, or null when one isn't numbers.
+        static int[][] CorePieces(string text)
+        {
+            var parsed = new List<int[]>();
+            foreach (var p in text.Split(';'))
+                if (p.Length > 0)
+                {
+                    var nums = p.Split(',');
+                    if (!Array.TrueForAll(nums, v => int.TryParse(v.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out _)))
+                        return null;
+                    parsed.Add(Array.ConvertAll(nums, v => int.Parse(v.Trim(), CultureInfo.InvariantCulture)));
+                }
+            return parsed.ToArray();
+        }
+
+        /// The pieces as code (`P(...)` calls), moved to the middle of today's core unless they were drawn for it.
+        static List<string> CoreCalls(int[][] pieces, bool square)
+        {
+            var calls = new List<string>();
+            foreach (var p in pieces)
+                calls.Add("P(" + string.Join(", ", Array.ConvertAll(square ? p : CoreLayouts.Lift(p), v => v.ToString(CultureInfo.InvariantCulture))) + ")");
+            return calls;
         }
 
         /// Boss arena lines (BossArenaEdits.txt) into BossArenas.cs's text: each replaces that arena's margins and `Pieces`.

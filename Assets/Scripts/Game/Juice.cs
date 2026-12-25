@@ -173,7 +173,7 @@ namespace Arena
         string introName = "";
 
         /// A boss's entrance card holds the HUD off screen (it slides away as the card comes in, and back as it fades).
-        bool BossIntroHoldsHud => introT > 0.35f || WardenIntroHoldsHud;
+        bool BossIntroHoldsHud => introT > 0.35f || BossShowHoldsHud;
 
         /// The card has the HUD off, from when it comes in until the HUD is fully back (the slim boss bars stay away meanwhile).
         bool introHidHud;
@@ -208,7 +208,6 @@ namespace Arena
             ClearLookCaches();  // the rest of them (below)
             trauma = holdT = holdGap = hurtTint = introT = 0f;
             ClearChargeCam();  // ChargeCameraFx.cs
-            wardenIntroT = -1f;
             myHp = -1f; myLevel = -1; myLegendaries = -1;
             heldFrame = holdOwed = false;
             radiantTrails.Clear();
@@ -708,13 +707,7 @@ namespace Arena
                 s.Hp = e.Hp; s.Squash = s.Flash = s.Dmg = s.DmgT = s.Owed = 0f;
                 s.HitFlash = e.Flash;
                 seenEnemies[e.Id] = s;
-                if (e.Type == EnemyType.Warden && game.IsSpawning(e) && game.State == MatchState.Fighting && introWave != game.Wave)
-                {
-                    introWave = game.Wave;
-                    StartWardenIntro(e);  // the Warden's own entrance in place of the card (WardenIntro.cs)
-                }
-                else if ((e.Def.IsBoss || e.Def.Mini) && e.Type != EnemyType.ReaperOfDawn && e.Type != EnemyType.DualReaper && (introWave != game.Wave || e.Def.Mini) && game.State == MatchState.Fighting
-                    && !(e.Def.Mini && game.RoomsOn))  // (the Rooms arena's vault mini-boss is optional: no fanfare)
+                if (e.Def.Mini && game.State == MatchState.Fighting && !game.RoomsOn)  // (the Rooms arena's vault mini-boss is optional: no fanfare; a boss makes its own entrance: BossShow.cs)
                 {
                     introWave = game.Wave;
                     introT = IntroTime;
@@ -793,7 +786,8 @@ namespace Arena
                     FlushNumber(s);  // (its Impact damage already shown is left out)
                 if (!s.Spawning && !s.Portal)  // (a portal shutting is no kill: no shatter, shake or hit-stop)
                 {
-                    Shatter(s, s.Boss && !bossLeft);
+                    if (!BossFalling(id))  // (a boss falls its own way: BossShow.cs)
+                        Shatter(s, s.Boss && !bossLeft);
                     frameKills.Add(new KillSeen { Pos = s.Pos, R = s.R, Boss = s.Boss, Mid = s.R >= 16f || s.Max >= 120f });  // whose it was: KillMoments (JuiceMoments.cs)
                 }
                 enemyPool.Push(s);
@@ -983,7 +977,6 @@ namespace Arena
             ChargeCamStep(game.Me, realDt);  // a charge weapon's draw pull-back and release kick (ChargeCameraFx.cs)
             hurtTint = Mathf.Max(0f, hurtTint - realDt * 2.2f);
             introT = Mathf.Max(0f, introT - realDt);
-            TickWardenIntro(realDt);  // WardenIntro.cs
         }
 
         // --- Bullet endings: what a shot does as it goes, by why it went ---------------------------------------------------
@@ -1693,12 +1686,18 @@ namespace Arena
             if (!Juicy)
                 return;
             if (recording || blurRec) recGlowFrom.Add(recVerts.Count);
+            AddGlow();
+            if (recording || blurRec) recGlowTo.Add(recVerts.Count);
+        }
+
+        /// The added light alone (the menus' stages: the loadout's and Practice's).
+        void AddGlow()
+        {
             SwitchToGlow(true);
             glGlowK = GlowK;  // the Glow setting dims everything drawn in the glow pass (SetColor, WorldRenderer.cs)
             DrawGlowPass();
             glGlowK = 1f;
             SwitchToGlow(false);
-            if (recording || blurRec) recGlowTo.Add(recVerts.Count);
         }
 
         void EndRecording()
@@ -1708,16 +1707,15 @@ namespace Arena
             recording = blurRec = false;
         }
 
-        /// The damage numbers: on the HUD (zoom 0), or on the loadout preview's stage (the world drawn at shift + pos * zoom,
-        /// only those inside `clip`; ShowcaseDeck.cs).
-        void DrawJuiceNumbers(Rect clip, V2 shift, float zoom)
+        /// The damage numbers: on the HUD, or on the loadout preview's stage (`stage`: how it's framed, LobbyUi.cs; only those inside `clip`).
+        void DrawJuiceNumbers(Rect clip = default(Rect), PwShot? stage = null)
         {
             foreach (var n in numbers)
             {
                 float f = n.T / NumberLife, pop = Mathf.Min(1f, n.T * 12f);
                 int size = Mathf.RoundToInt((n.Big ? 17f : 12f) * (0.6f + 0.4f * pop));
-                V2 at = zoom > 0f ? shift + n.Pos * zoom : ToUi(n.Pos);
-                if (zoom > 0f && !clip.Contains(new Vector2(at.X, at.Y)))
+                V2 at = stage is PwShot s ? PwOn ? PwToUi(s, n.Pos, 20f) : s.On + (n.Pos - s.At) * s.Zoom : ToUi(n.Pos);
+                if (stage != null && !clip.Contains(new Vector2(at.X, at.Y)))
                     continue;
                 var col = n.Tag != null ? new Color(1f, 0.65f, 0.28f, 1f - f * f) : n.Big ? new Color(1f, 0.84f, 0.35f, 1f - f * f) : new Color(0.92f, 0.94f, 1f, 1f - f * f);
                 Ui.Shadowed(new Rect(at.X - 40f, at.Y - 10f, 80f, 20f), n.Value.ToString(), size, col);
@@ -1734,7 +1732,7 @@ namespace Arena
                 return;
             DrawGlHud();  // the Grenade Launcher's drum names, dry clicks and SLOWED tags (GrenadeLauncherLook.cs)
             DrawBowFocusHud();  // FOCUS! over a Focus shot (BowFocusLook.cs)
-            DrawJuiceNumbers(default(Rect), V2.Zero, 0f);
+            DrawJuiceNumbers();
             if (introT > 0f)
             {
                 float f = 1f - introT / IntroTime, inn = Mathf.Min(1f, f * 5f), outT = Mathf.Min(1f, introT * 2.5f), k = Mathf.Min(inn, outT);
@@ -1748,7 +1746,7 @@ namespace Arena
                 Ui.Label(new Rect(0f, H / 2f + 12f, W, 26f), "WAVE " + game.ShownWave, 17, new Color(0.9f, 0.93f, 0.97f, 0.9f), TextAnchor.MiddleCenter, true);
                 GUI.color = old;
             }
-            DrawWardenIntroBand();  // WardenIntro.cs
+            DrawBossShowBand();  // a boss's name after its entrance (BossShow.cs)
             DrawMultiKill();  // JuiceMoments.cs
         }
     }

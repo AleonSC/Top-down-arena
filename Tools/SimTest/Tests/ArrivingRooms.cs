@@ -23,7 +23,7 @@ static partial class Program
             gg.Diff.Set(DiffKnob.ArenaExpanding, 1f);
             gg.Expanded.Clear(); gg.Nodes.Clear(); gg.ExpandOpen = true;
         }
-        Run(s, dt, 0.6f, () => cg.Expanded.Count == 2, noPicks);
+        Run(s, dt, 0.6f, () => cg.Expanded.Count == CoreBoxes, noPicks);
         var open = typeof(Game).GetMethod("OpenArrivingRooms", flags);
         WithPlacedEnemies(() =>  // (every cell places a group: a room's sleepers)
         {
@@ -32,8 +32,8 @@ static partial class Program
             friend.Hand[0] = (int)Expansion.MakePieceCardMods(PieceShape.Mono, 0);
             var pm = Expansion.PlacementsFor(g.Expanded, PieceShape.Mono).Last();
             cg.PlayPieceCard(0, pm.Orient, pm.X, pm.Y);
-            Run(s, dt, 1f, () => cg.Expanded.Count > 2, noPicks);
-            Check(g.Expanded.Count == 3 && !g.Expanded[2].Arriving && g.CurrentWorld.Arrivals.Length == 0, "a piece placed mid-wave opens at once");
+            Run(s, dt, 1f, () => cg.Expanded.Count > CoreBoxes, noPicks);
+            Check(g.Expanded.Count == CoreBoxes + 1 && !g.Expanded[CoreBoxes].Arriving && g.CurrentWorld.Arrivals.Length == 0, "a piece placed mid-wave opens at once");
 
             // In the break: a Combat domino goes up sealed.
             Action brk = () => { noPicks(); g.State = MatchState.Intermission; g.StateTimer = 30f; g.ExpandOpen = true; };

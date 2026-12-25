@@ -295,6 +295,24 @@ def clips(m):
     c(1.60, None, **lie((4, 0, 34), (-3, 0, 30), (-13, 0, 24), 3), mouth=(1, 0, 0.1), open=0.9, grab=(0.2, 0.2)); c(1.78, 'kick', **lie((14, 0, 52), (6, 0, 41), (-4, 0, 28), (-19, 1, 20), 4), mouth=(0.75, 0, 0.8), open=1.7, grab=(-1.1, -1.1), fat=0.12); c.shake(1.76, 1.95, 's0', (1.2, 1.4, 1.0), 0.05); c(1.92, None, open=1.55); c(2.0, 'hit', **lie((18, 0, 25), (6, 0, 25), 2), mouth=(1, 0, 0.15), open=1.1, fat=0.0, grab=(-0.5, -0.5))
 
 
+    # --- How it comes (2.9 s, BossShow.cs, which lifts it out of the floor from 1.0, to the top of its leap at 1.45 and down at 1.67; it roars at 1.95) ---
+    c = m.clip('Spawn', 2.9); PIKE = lie((6, 0, 52), (4, 0, 40), (1, 0, 24), (-1, 0, 4), (-2, 0, -20), (-2, 0, -60)); DROOP = lie((26, 0, 34), (15, 0, 42), (0, 0, 40), (-13, 0, 26), (-20, 0, 6), (-21, 0, -16), (-16, 0, -40))
+    c(0, None, **PIKE, mouth=(0.25, 0, 1), open=1.5, grab=FLUNG, grind=4, hot=1, crawl=0, lag=0); c(1.22, None, **PIKE, mouth=(0.25, 0, 1), open=1.5, grab=FLUNG); c(1.46, None, **DROOP, mouth=(1, 0, -0.1), open=0.8, grab=(-0.3, -0.3), lag=0.4)
+    c(1.67, 'fall', **lie((20, 0, 19), (8, 0, 21), (-8, 0, 20), (-25, 0, 18), (-42, 0, 15), (-58, 0, 10), (-72, 0, 6), (-84, 0, 6)), mouth=(1, 0, -0.25), open=0.15, grab=(0.3, 0.3), fat=0.16); c(1.76, 'kick', fat=-0.03, open=0.4, grind=2); c(1.86, None, **lie((4, 0, 22), (-3, 0, 24), (-13, 0, 22), (-26, 4, 19), 4), mouth=(1, 0, -0.1), open=0.1, grab=SHUT, fat=0.08)
+    c(1.98, 'kick', **lie((12, 0, 53), (5, 0, 41), (-5, 0, 28), (-20, 1, 20), 4), mouth=(0.8, 0, 0.75), open=1.7, grab=(-1.1, -1.1), fat=0.0, hot=1, grind=4); c.shake(1.96, 2.5, 's0', (1.3, 1.6, 1.1), 0.05); c.shake(1.96, 2.5, 'mouth', (0.02, 0.05, 0.05), 0.05); c(2.46, None, **lie((13, 0, 50), (6, 0, 39), (-5, 0, 27), (-20, 1, 20), 4), open=1.5, grab=(-0.9, -0.9))
+    c(2.9, None, **lie(0), mouth=(1, 0, 0.42), open=0.5, grab=(0, 0), grind=0.8, hot=0.4, fat=0, crawl=1, lag=1)
+
+    # --- How it goes (3.1 s): struck, it writhes; it swells (1.0) with what it has eaten, and turns its mouth on itself (1.6 to 2.3: the game shrinks it into its hole) ---
+    c = m.clip('Death', 3.1); c(0, 'kick', crawl=0, lag=0.4)
+    c(0.12, None, **lie((2, 6, 48), (-3, 4, 38), (-10, 0, 27), (-23, -8, 20), (-37, -3, 17), (-50, 9, 14), (-61, 8, 12), (-71, -4, 12), (-78, -14, 18)), mouth=(0.6, 0.3, 0.9), open=1.5, grab=(-1, -1), hot=1, fat=0.08); c.shake(0.05, 0.4, 's0', (1.4, 1.6, 1.0), 0.05)
+    for i, t in enumerate((0.36, 0.62, 0.86)):
+        s = 1 if i % 2 else -1; c(t, None, **lie((14, 13 * s, 24 + 6 * i), (6, 9 * s, 25 + 2 * i), (-6, 2 * s, 21), (-22, -11 * s, 19), (-37, -5 * s, 17), (-50, 11 * s, 14), (-61, 11 * s, 11), (-71, -5 * s, 12), (-78, -17 * s, 18)), mouth=(1, 0.6 * s, 0.1 + 0.2 * i), open=0.5 + 0.4 * (i % 2), grab=(-0.2, -0.2), fat=0.05 + 0.06 * i, green=0.3 * i)
+        runs(c, 'lump' if i % 2 == 0 else 'bulge', t, t + 0.5, 0.6, 0.05, 0.40, 0.10)
+    c(1.05, 'kick', **lie((4, 0, 30), (-3, 0, 28), (-12, 0, 24), (-25, 3, 20), 4), mouth=(1, 0, 0.1), open=0.15, grab=SHUT, fat=0.34, green=0.6, grind=0); c.shake(0.95, 1.6, 's0', (0.8, 1.0, 0.8), 0.045); c(1.30, None, fat=0.26); c(1.44, 'kick', fat=0.46, open=0.3, green=1); c(1.58, None, fat=0.38)
+    RING = lambda r, z: [(r * math.cos(a), r * math.sin(a), z0) for a, z0 in zip(np.linspace(0.15, 5.6, 9), np.linspace(z + 10, z - 4, 9))]
+    c(1.80, 'hit', **lie((20, -8, 28), (14, 4, 26), *RING(22, 19)[1:]), mouth=(-0.1, -1, -0.2), open=1.6, grab=(-1, -1), fat=0.2, grind=4, green=0.3); c(1.94, 'kick', open=0.5, grab=SHUT); c(2.24, None, **lie((12, -4, 22), (8, 3, 21), *RING(12, 16)[1:], long=0.8), mouth=(-0.2, -1, -0.2), open=1.2, grab=(-0.6, -0.6), fat=0.1); c(3.1, None, fat=0)
+
+
 def far_to(P, p):
     """How far along a line through `P` the place nearest `p` is."""
     d = np.linspace(0, 700, 2801); q = curve_at(P, d); return float(d[np.linalg.norm(q - W(*p), axis=1).argmin()])

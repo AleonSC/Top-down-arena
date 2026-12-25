@@ -705,8 +705,20 @@ namespace Arena
             V2 pos = e.Disp - new V2(0f, lift);
             float r = (e.Type == EnemyType.Singularity ? e.Def.Radius : e.Radius) * JuiceScale(e);  // its Radius grows with the event horizon (SingularityLook.cs); JuiceScale: a hit's bulge (Juice.cs)
             bool spawning = game.IsSpawning(e);
-            if (spawning && e.Type == EnemyType.Warden && WardenIntroOn)
-                col = WardenIntroBody(col);  // a silhouette in its cell, lit as the lock shuts (WardenIntro.cs)
+            var show = spawning ? BossShowOf(e) : null;
+            var stood = ShowPoseOf(show);  // a boss's entrance: how much of it is there yet, how high, how big (BossShow.cs)
+            if (show != null)
+            {
+                if (!PvSculpted(e))
+                    stood = ShowFlat(stood);
+                if (stood.A <= 0.02f)
+                    return;
+                col = col.Mix(stood.Ink, stood.Tint);
+                if (!PvSculpted(e))
+                {
+                    pos -= new V2(0f, stood.Z); r *= stood.K;
+                }
+            }
             else if (spawning)
             {
                 Arc(pos, r + 6f + 4f * Mathf.Sin(t * 12f), 2f, col.WithAlpha(0.6f), 32);
@@ -745,7 +757,13 @@ namespace Arena
             if (Zombies.Is(e.Type))
                 DrawZombieUnder(e, pos, r, t);  // its spore haze, frenzy streaks and the Crawler's hold (ZombieLook.cs)
             DrawEnemyShadow(e, pos + new V2(0f, lift), r * (1f - lift / 120f));  // EnemyPresenceLook.cs (on the ground under a lifted one)
-            col = DrawEnemyUnderlay(e, pos, r, col, spawning, t);
+            float under = show == null ? 1f : stood.A * Smooth(ShowT(show), Game.EntranceTime(e.Type) - 0.7f, Game.EntranceTime(e.Type));  // (a boss's own glow on the floor: as its entrance ends)
+            if (under > 0.02f)
+            {
+                glAlpha = under;
+                col = DrawEnemyUnderlay(e, pos, r, col, spawning, t);
+                glAlpha = 1f;
+            }
             float lungeWind = spawning ? -1f : LungeCoil(e, ref pos, ref r, t);  // a lunger coiling back over its wind-up (LungeLaneLook.cs)
             if (Game.IsReaperCult(e.Type) && !pac)
                 DrawCultUnder(e, pos, r, col, spawning, t);  // a tether, a revive's ghost, a lantern's lanes (ReaperCultLook.cs)
@@ -762,6 +780,7 @@ namespace Arena
             col = DrawEnemyStatus(e, pos, r, col, t);
             if (e.Flash > 0f || JuiceFlash(e))
                 col = col.Mix(Rgba.White, HitFlashMix(e));  // softer under steady fire (Juice.cs)
+            glAlpha = stood.A;
             if (pac)
                 DrawPacGhost(e, pos, r, col, t);
             else if (PvSculptModel(e, pos, r, col, t)) { }  // (the 3D view: a sculpted figure, Views/Models/SculptedEnemies.cs)
@@ -807,7 +826,7 @@ namespace Arena
                 DrawGuardBody(e, pos, r, col, t);  // WardenLook.cs: the corrections officer and its nightstick swing
             else if (e.Type == EnemyType.Warden)
                 DrawWardenBody(e, pos, r, col, spawning, t);  // WardenBodyLook.cs: the Chief Warden, posed for each move
-            else if (e.Type == EnemyType.StormHerald && !spawning)
+            else if (e.Type == EnemyType.StormHerald && (!spawning || show != null))
                 DrawHeraldBody(e, pos, r, col, t);  // HeraldBodyLook.cs: the Tempest Herald
             else if (e.Type == EnemyType.Colossus)
                 DrawColossusBody(e, pos, r, t);  // ColossusBodyLook.cs: the Quarry Golem, posed for each move
@@ -854,6 +873,9 @@ namespace Arena
                 DrawTombShatter(e, pos, r, t);  // the spires breaking as the freeze ends (GlacialTombLook.cs)
             if (!pac && !(PvSculpted(e) && MsHoldsAll(e.Type)))  // (a sculpted figure has its own face and weapon)
                 DrawEnemyDetails(e, pos, r, col, t);
+            glAlpha = 1f;
+            if (show != null)
+                return;  // (nothing on it yet)
             if (lungeWind > 0.45f)
                 DrawLungeGlint(e, pos, r, lungeWind);
             if (e.Venomed)

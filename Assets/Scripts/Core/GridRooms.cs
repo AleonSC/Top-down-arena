@@ -6,21 +6,40 @@ namespace Arena
     public static partial class Expansion
     {
         public const int GridCell = 900;  // one cell: a 9 x 9 tile room (owner Dec 1: was 600; the layouts drawn for 600 are scaled in, CellLayouts.ToWorld)
-        public const int GridX0 = -100, GridY0 = 0;  // the lattice origin: the core's top-left corner. Every grid room's walls sit on lines GridCell apart from here.
+        public const int GridX0 = -100, GridY0 = -450;  // the lattice origin: the core's top-left corner. Every grid room's walls sit on lines GridCell apart from here.
 
-        /// The core (Docs/GridRooms.md): the start room made 2 x 1 cells (1800 x 900) by a 100 px room each side of it, built free when a Grid run
-        /// begins, with the walls between them and the start room open. Every wall of the core has a door spot on each cell.
+        /// The core (Docs/GridRooms.md): the start room made 2 x 2 cells (1800 x 1800, owner Dec 25: was 2 x 1) by a free room each side of it, built when
+        /// a Grid run begins, with the walls between them open. The start room stays in the middle (the start spot, the boss gate), and the side rooms run
+        /// the core's whole height, so every outer wall has a door spot in the middle of each cell: 8 of them.
         public static List<ExpansionRoom> GridCore() => new List<ExpansionRoom>
         {
-            new ExpansionRoom { Parent = 0, X = -100, Y = 0, W = 100, H = 900, Kind = RoomKind.Combat },
-            new ExpansionRoom { Parent = 0, X = 1600, Y = 0, W = 100, H = 900, Kind = RoomKind.Combat },
+            new ExpansionRoom { Parent = 0, X = -100, Y = -450, W = 100, H = 1800, Kind = RoomKind.Combat },
+            new ExpansionRoom { Parent = 0, X = 1600, Y = -450, W = 100, H = 1800, Kind = RoomKind.Combat },
+            new ExpansionRoom { Parent = 0, X = 0, Y = -450, W = 1600, H = 450, Kind = RoomKind.Combat },
+            new ExpansionRoom { Parent = 0, X = 0, Y = 900, W = 1600, H = 450, Kind = RoomKind.Combat },
         };
 
-        /// The walls inside the core opened up, so the core is one open room.
+        /// The walls inside the core opened up, so the core is one open room (a cut is between two rooms: a side room meets three).
         public static List<WallCut> GridCoreCuts() => new List<WallCut>
         {
-            new WallCut { Vertical = true, At = 0, From = 0, Till = 900 }, new WallCut { Vertical = true, At = 1600, From = 0, Till = 900 },
+            new WallCut { Vertical = true, At = 0, From = -450, Till = 0 }, new WallCut { Vertical = true, At = 0, From = 0, Till = 900 }, new WallCut { Vertical = true, At = 0, From = 900, Till = 1350 },
+            new WallCut { Vertical = true, At = 1600, From = -450, Till = 0 }, new WallCut { Vertical = true, At = 1600, From = 0, Till = 900 }, new WallCut { Vertical = true, At = 1600, From = 900, Till = 1350 },
+            new WallCut { At = 0, From = 0, Till = 1600 }, new WallCut { At = 900, From = 0, Till = 1600 },
         };
+
+        /// The core's box in the world.
+        public static readonly V2 CoreMin = new V2(GridX0, GridY0), CoreMax = new V2(GridX0 + CoreLayouts.WorldW, GridY0 + CoreLayouts.WorldH);
+
+        public static bool InCore(V2 p, float pad = 0f) => p.X >= CoreMin.X - pad && p.X <= CoreMax.X + pad && p.Y >= CoreMin.Y - pad && p.Y <= CoreMax.Y + pad;
+
+        /// A saved map from before the core was 2 x 2 cells (Dec 25): its core's side room is only a cell high, and its rooms stand on the old lattice.
+        public static bool OldCore(IList<ExpansionRoom> rooms)
+        {
+            foreach (var r in rooms)
+                if (r.Price == 0 && r.Owner == 0 && r.Piece == 0 && !r.Floating && r.X == GridX0 && r.Y == 0 && r.W == -GridX0 && r.H == GridCell)
+                    return true;
+            return false;
+        }
 
         /// One of the core's four rooms (they cost nothing and don't count towards the room cap).
         public static bool IsGridCore(ExpansionRoom r)
@@ -145,7 +164,7 @@ namespace Arena
 
     public partial class Game
     {
-        /// Host, every frame: a Grid run's bare map (a new run, or after a map reset) gets its core: a free room each side of the start room, the walls between opened.
+        /// Host, every frame: a Grid run's bare map (a new run, or after a map reset) gets its core: its four free rooms round the start room, the walls between opened.
         void TickGridCore()
         {
             if (!IsHost || !ExpandingOn || Expanded.Count > 0 || CellEdOn)  // (the Cell Editor mode's canvas has no core rooms: CellEditorMode.cs)

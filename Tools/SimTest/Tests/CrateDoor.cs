@@ -20,13 +20,14 @@ static partial class Program
         for (int f = 0; f < 60 * 8 && g.State != MatchState.Fighting; f++) Step(host, dt);
         g.Bot = false;
         g.Diff.Set(DiffKnob.ArenaExpanding, 1f); g.Expanded.Clear(); g.Nodes.Clear(); g.ExpandOpen = true;
-        for (int f = 0; f < 60 * 3 && g.Expanded.Count != 4; f++) Step(host, dt);
+        for (int f = 0; f < 60 * 3; f++) Step(host, dt);  // (the core goes up, the first enemies come)
         g.DevSetGod(g.MyId, true);
         // The owner's clip as a wall across the core with a door (Rooms.DoorW, 278 frame units) in it, a wall down from the door's
         // right, 2 x 4 crates one to a square in front of the door, half a square off both walls (14 px slots): the slots between
         // the crates (28 px) are the only way through.
         var plan = new CoreLayout { Name = "Crate door", Blurb = "", Pieces = new[] { new[] { 0, 0, 200, 461, 100 }, new[] { 0, 739, 200, 1661, 100 }, new[] { 0, 800, 300, 50, 250 } }
-            .Concat(from cx in new[] { 450, 550, 650, 750 } from cy in new[] { 350, 450 } select new[] { 2, cx, cy }).ToArray() };
+            .Concat(from cx in new[] { 450, 550, 650, 750 } from cy in new[] { 350, 450 } select new[] { 2, cx, cy })
+            .Select(CoreLayouts.Lift).ToArray() };
         var kept = CoreLayouts.All;
         CoreLayouts.All = new[] { plan };
         try { CrateDoorRun(host, g, dt, flags, spawnEnemyAt); }
@@ -41,9 +42,9 @@ static partial class Program
         var squadQueue = (IList)typeof(Game).GetField("squadQueue", flags).GetValue(g);
         var d = g.ActiveLayout;
         Func<V2, float, bool> free = (q, pad) => d.Solids.All(s => !Layouts.Inside(s, q, pad)) && g.Props.Values.All(p => !Game.PropCovers(p, q, pad));
-        int crates = g.Props.Values.Count(p => p.Kind == PropKind.Crate && p.Pos.CloserThan(CoreLayouts.ToWorld(600, 400), 260f));
+        int crates = g.Props.Values.Count(p => p.Kind == PropKind.Crate && p.Pos.CloserThan(CoreLayouts.ToWorld(600, 1000), 260f));
         Check(crates == 8, "the Core plan's 2 x 4 crates stand in front of its top-left door (" + crates + ")");
-        V2 at = CoreLayouts.ToWorld(600, 590);
+        V2 at = CoreLayouts.ToWorld(600, 1190);
         int fat = ((Solid[])typeof(Game).GetField("sealBoxes", flags).GetValue(g)).Length, slim = ((Solid[])typeof(Game).GetField("sealSlim", flags).GetValue(g)).Length;
         Check(fat == 8 && slim <= 1, "the block seals the door for a fat walker; for a slim one at most its corner crate counts (" + fat + " / " + slim + " crates)");
         int tried = 0, reached = 0;
@@ -54,7 +55,7 @@ static partial class Program
                 spawnQueue.Clear(); squadQueue.Clear();
                 foreach (var e in g.Enemies.Values) e.Hp = 0f;
                 Step(host, dt);
-                V2 from = CoreLayouts.ToWorld(x, 60);
+                V2 from = CoreLayouts.ToWorld(x, 660);
                 if (!free(from, 20f)) { Check(false, "floor outside the top door at " + (int)from.X + "," + (int)from.Y); return; }
                 var w = (Enemy)spawnEnemyAt.Invoke(g, new object[] { type, from, 0f, 0, false });
                 w.SpawnT = 0f; w.Hp = w.MaxHp = 99999f;
@@ -80,7 +81,7 @@ static partial class Program
         var pack = new List<Enemy>();
         for (int i = 0; i < 8; i++)
         {
-            var w = (Enemy)spawnEnemyAt.Invoke(g, new object[] { i % 4 == 0 ? EnemyType.Guard : EnemyType.Rioter, CoreLayouts.ToWorld(480 + 40 * i, 40 + 30 * (i % 2)), 0f, 0, false });
+            var w = (Enemy)spawnEnemyAt.Invoke(g, new object[] { i % 4 == 0 ? EnemyType.Guard : EnemyType.Rioter, CoreLayouts.ToWorld(480 + 40 * i, 640 + 30 * (i % 2)), 0f, 0, false });
             w.SpawnT = 0f; w.Hp = w.MaxHp = 99999f;
             pack.Add(w);
         }

@@ -23,7 +23,7 @@ namespace Arena
             }
         }
 
-        /// From wave BottleFromWave (the Campaign: from its first wave), some Rioters (BottleChance of them, by id: every game can tell) carry one bottle and throw it at a
+        /// From wave BottleFromWave (the wave number the player sees, in every mode), some Rioters (BottleChance of them, by id: every game can tell) carry one bottle and throw it at a
         /// player BottleMin to BottleMax px away: a BottleWind s wind-up (Enemy.Phase 1: it raises its arm and a dashed line marks the
         /// throw, WardenLook.cs), then a bottle that spins out BottleLife s. Phase 2: no bottle (spawned before BottleFromWave, or
         /// thrown; it doesn't get another). Its first throw waits Enemy.LarderCd. It only throws with a clear line to you (no wall, pillar or

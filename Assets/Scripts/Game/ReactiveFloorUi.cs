@@ -58,7 +58,7 @@ namespace Arena
                 if (walker)
                 {
                     UiModelAt(new V2(r.x, r.y) + me * zoom, zoom * 0.8f);
-                    DrawGenericPlayer(t);
+                    DrawGenericPlayer(t);  // (the floor itself stays flat: it only moves in Top-down)
                 }
             }
             finally

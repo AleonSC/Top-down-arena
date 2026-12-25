@@ -120,9 +120,11 @@ namespace Arena
                 Ui.Pill(r, CrtStyle.PanelShade.WithAlpha(0.95f));
                 if (BeginUiGl())
                 {
-                    UiModelAt(new V2(r.x + 12f, r.center.y), 0.5f);
-                    DrawAimLook(c != null ? Rank.AimLineIndex(c.Id) : 0, new V2(12f, 0f), new V2(1f, 0f), 92f, t, AimSampleColor, true);
-                    DrawGenericPlayer(t);
+                    UiScene("aim line " + (c != null ? c.Id : ""), new V2(r.x + 12f, r.center.y), 0.5f, r, () =>
+                    {
+                        DrawAimLook(c != null ? Rank.AimLineIndex(c.Id) : 0, new V2(12f, 0f), new V2(1f, 0f), 92f, t, AimSampleColor, true);
+                        DrawGenericPlayer(t, PwAcross);
+                    });
                     EndUiGl();
                 }
             }
@@ -142,10 +144,13 @@ namespace Arena
                     FrameOutline(new Rect(r.x + 12f, r.y + 7f, r.width - 24f, r.height - 14f), c != null ? (Rank.FrameColor(Rank.FrameIndex(c.Id))).ToColor() : CrtStyle.Corner.WithAlpha(0.8f));
                 if (BeginUiGl())
                 {
-                    UiModelAt(new V2(r.center.x + (kind == CosmeticKind.Trail ? 10f : 0f), r.center.y), kind == CosmeticKind.Trail ? 0.45f : 0.5f);
-                    if (kind == CosmeticKind.Trail && c != null)
-                        DrawTrailSample(Rank.TrailIndex(c.Id), 56f, t, 6f);
-                    DrawGenericPlayer(t);
+                    bool trail = kind == CosmeticKind.Trail;
+                    UiScene(trail && c != null ? "trail " + c.Id : "cosmetic", new V2(r.center.x + (trail ? 10f : 0f), r.center.y), trail ? 0.45f : 0.5f, r, () =>
+                    {
+                        if (trail && c != null)
+                            DrawTrailSample(Rank.TrailIndex(c.Id), 56f, t, 6f);
+                        DrawGenericPlayer(t, trail ? (float?)PwAcross : null);
+                    });
                     EndUiGl();
                 }
             }

@@ -10,7 +10,7 @@ static partial class Shot {
     var draw = typeof(ArenaApp).GetMethod("DrawWorld", f2); var edges = typeof(ArenaApp).GetMethod("DrawCabEdges", f2);
     for (int i = 1; i < frames; i++) {
       for (int k = 0; k < step; k++) {
-        ColBreaks(); DuelMeets(); LichMeets(); HeraldMeets(); DevourMeets(); EclipseMeets(); Step(host); foreach (var c in others) Step(c);
+        ColBreaks(); DuelMeets(); LichMeets(); HeraldMeets(); DevourMeets(); EclipseMeets(); Step(host); BossShowTick(); foreach (var c in others) Step(c);
         if (hold) foreach (var p in host.Game.Players.Values) p.InvulnT = 1f;
         Time.time += 1f / 60f; Time.unscaledTime += 1f / 60f;
       }

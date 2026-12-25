@@ -163,12 +163,22 @@ class Rig:
         for _ in range(2): D = np.concatenate([D[:1], (D[:-2] + 2 * D[1:-1] + D[2:]) / 4, D[-1:]])  # (its flutter faster than its 30 frames a second can show)
         q = lambda a: np.clip(np.round(a * 256), -32767, 32767).astype('<i2').tobytes()
         blob = (b'WMV1' if rest is None else b'WMV2') + struct.pack('<BBBB', pose.shape[1], D.shape[2], D.shape[1], len(self.clips)) + (b'' if rest is None else q(rest))
+        head = len(blob); kept = self.kept(path, blob) if os.environ.get('KEEP') else {}
         for c in self.clips:
-            a = c.start - 1; f = c.frames; name = c.name.encode(); rows = np.arange(0, f, 2)
+            blob = blob[:head]; a = c.start - 1; f = c.frames; name = c.name.encode(); rows = np.arange(0, f, 2)
             D1 = D[a:a + f].copy()
             if c.loops:  # (its last frames eased into its first)
                 for i in range(min(12, f // 3)): k = (i + 1) / (min(12, f // 3) + 1); j = f - min(12, f // 3) + i; D1[j] = D1[j] * (1 - k) + D[a - (f - j)] * k
-            blob += struct.pack('<B', len(name)) + name + struct.pack('<fBHH', c.length, 1 if c.loops else 0, f, len(rows)) + q(pose[a:a + f]) + bits[a:a + f].tobytes() + q(D1[rows])
+            kept[c.name] = struct.pack('<B', len(name)) + name + struct.pack('<fBHH', c.length, 1 if c.loops else 0, f, len(rows)) + q(pose[a:a + f]) + bits[a:a + f].tobytes() + q(D1[rows])
             print('  %-13s %.2f s%s%s' % (c.name, c.length, ' loop' if c.loops else '', self.warn(a, a + f)))
-        open(path, 'wb').write(blob); print('%s: %d KB, %d clips, %.1f s' % (path.split('/')[-1], len(blob) // 1024, len(self.clips), sum(c.length for c in self.clips)))
+        blob = blob[:7] + struct.pack('<B', len(kept)) + blob[8:head] + b''.join(kept.values())
+        open(path, 'wb').write(blob); print('%s: %d KB, %d clips (%d written now)' % (path.split('/')[-1], len(blob) // 1024, len(kept), len(self.clips)))
+    def kept(self, path, head):
+        """The clips the file has, byte for byte. KEEP=1 with ONLY=<names>: just those are made anew (or added), the rest stay as they are."""
+        old = open(path, 'rb').read(); at = len(head); numbers, cols, rows, n = struct.unpack('<BBBB', old[4:8]); out = {}
+        if old[:7] != head[:7] or old[8:at] != head[8:]: raise SystemExit('KEEP: the numbers of a pose have changed: make every clip anew')
+        for _ in range(n):
+            a = at; k = old[at]; name = old[at + 1:at + 1 + k].decode(); f, r = struct.unpack('<HH', old[at + k + 6:at + k + 10]); at += k + 10 + f * (2 * numbers + 1) + r * rows * cols * 6; out[name] = old[a:at]
+        if at != len(old): raise SystemExit('KEEP: the file is not as expected')
+        return out
     def warn(self, a, b): return ''

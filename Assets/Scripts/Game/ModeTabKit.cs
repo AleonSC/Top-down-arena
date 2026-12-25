@@ -57,16 +57,28 @@ namespace Arena
         {
             if (e == EnemyType.ReaperOfDawn)
                 e = EnemyType.ReaperOfDusk;
+            var black = new Color(0.008f, 0.01f, 0.016f, 1f);
+            if (dark && PwOn)  // (3D: the five of them from one picture, Views/ThreeD/PreviewPane.cs)
+            {
+                pwRim = rim;
+                pwRimLit = ScopeGlow().WithAlpha(0.35f);
+                pwRimIn = black;
+                DrawEnemyPreview(e, at, size, t, lively, facing);
+                pwRim = 0f;
+                return;
+            }
             if (dark)
             {
                 Gl.Silhouette = ScopeGlow().WithAlpha(0.35f);
-                foreach (var d in new[] { new V2(rim, 0f), new V2(-rim, 0f), new V2(0f, rim), new V2(0f, -rim) })
-                    DrawEnemyPreview(e, at + d, size, t, lively, facing);
-                Gl.Silhouette = new Color(0.008f, 0.01f, 0.016f, 1f);
+                foreach (var d in RimSides)
+                    DrawEnemyPreview(e, at + d * rim, size, t, lively, facing);
+                Gl.Silhouette = black;
             }
             DrawEnemyPreview(e, at, size, t, lively, facing);
             Gl.Silhouette = null;
         }
+
+        static readonly V2[] RimSides = { new V2(1f, 0f), new V2(-1f, 0f), new V2(0f, 1f), new V2(0f, -1f) };
 
         /// The scope: the loadout preview's spotlight (LobbyUi.cs DrawShowcaseFloor): a dark floor and a soft pool of light in the
         /// preview's colour (your role's, or the hue picked on its colour wheel: ShowcaseGlow), a thin frame in it, and its labels.

@@ -3,10 +3,15 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 base=sys.argv[1]; out=sys.argv[2]
 W,H=1280,720
+SCALE=int(os.environ.get('SCALE','1'))  # SCALE=<n> (with NOHUD=1): the world drawn n times as big, for a picture to look closely at
+NOHUD=os.environ.get('NOHUD') == '1'  # NOHUD=1: only the world, no HUD or text
+if NOHUD: W,H=W*SCALE,H*SCALE
 img=Image.new('RGB',(W,H),(10,12,18))
 d=ImageDraw.Draw(img,'RGBA')
 data=open(base+'.tris','rb').read()
 v=struct.unpack('<%df'%(len(data)//4),data)
+if NOHUD and SCALE>1:
+    v=np.array(v,dtype=np.float32); v[0::6]*=SCALE; v[1::6]*=SCALE
 def c8(r,g,b,a): return tuple(int(max(0,min(1,x))*255) for x in (r,g,b,a))
 if os.environ.get('FAST') == '1':  # the old quick look: each triangle flat in its first vertex's colour
     for i in range(0,len(v),18):
@@ -33,7 +38,7 @@ def font(size,bold,name='-'):
 SYMBOLS='\u2190-\u21ff\u221e\u25a0-\u27bf'
 def symbol(ch): return re.match('['+SYMBOLS+']',ch) is not None
 def floats(s): return [float(x) for x in s.split(',')]
-for line in open(base+'.ui',encoding='utf-8'):
+for line in [] if NOHUD else open(base+'.ui',encoding='utf-8'):
     p=line.rstrip('\n').split('\t')
     kind=p[0]; x,y,w,h=floats(p[1]); cx,cy,cw,ch=floats(p[2])
     layer=Image.new('RGBA',(W,H),(0,0,0,0)); ld=ImageDraw.Draw(layer,'RGBA')

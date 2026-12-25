@@ -177,6 +177,8 @@ namespace Arena
                     // While the pause menu is up these full-screen choices stay out of its way: they're drawn first, so their click
                     // areas would take the clicks that belong to the menu (Leave to lobby did nothing while a pick was on screen).
                     bool pauseUp = PauseMenuWanted;
+                    if (BossFallHolds)
+                        break;  // (the boss is still falling: the cards and the rest wait, BossShow.cs)
                     if (me != null && game.PickHeld(me))
                     {
                         if (!tabHeld && !pauseUp)

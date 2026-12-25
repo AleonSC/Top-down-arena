@@ -33,10 +33,10 @@ static partial class Program
         Run(s, dt, 6f, () => g.HoldingCells.Count > 0, () =>
         {
             quiet(); park();
-            if (!Game.InCellZone(friend.Pos) && ws.NetId == 0) friend.Pos = new V2(1200f, 700f);
+            if (!Game.InCellZone(friend.Pos) && ws.Net == null) friend.Pos = new V2(1200f, 700f);
             w.TargetId = 2; w.RetargetT = 99f;
-            sawNet |= ws.LightMode == WardenLight.Net && ws.NetId == 2;
-            clientNet |= cg.Enemies.ContainsKey(w.Id) && cg.Enemies[w.Id].Warden != null && cg.Enemies[w.Id].Warden.NetId == 2;
+            sawNet |= ws.LightMode == WardenLight.Net && ws.Net != null && ws.Net.Holds(2);
+            clientNet |= cg.Enemies.ContainsKey(w.Id) && cg.Enemies[w.Id].Warden != null && cg.Enemies[w.Id].Warden.Net != null && cg.Enemies[w.Id].Warden.Net.Holds(2);
         });
         var cell = g.CellOf(friend);
         Run(s, dt, 0.3f, null, () => { quiet(); park(); });

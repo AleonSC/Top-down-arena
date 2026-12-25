@@ -45,7 +45,7 @@ namespace Arena
             if ((e.Disp - s.Last).LengthSq > 90f * 90f)
                 s.Face = s.Aim = face;
             s.Last = e.Disp;
-            string was = s.Clip, clip = e.Herald == null || game.IsSpawning(e) ? s.Round("Stand", ref at) : HeClip(e, e.Herald, s, ref at, ref face, ref quick, ref along);
+            string was = s.Clip, clip = BossShowClip(e, ref at, ref face) ?? (e.Herald == null || game.IsSpawning(e) ? s.Round("Stand", ref at) : HeClip(e, e.Herald, s, ref at, ref face, ref quick, ref along));
             s.Look(face, quick, along);
             s.Play(clip, at, clip == "Eyeborn" || clip.StartsWith("To") ? 0.06f : clip.StartsWith("Stand") ? 0.32f : clip == "Arcs" && was == "Rods" || clip.StartsWith("Down") || clip.StartsWith("Front") ? 0.24f : 0.16f);
             HeArm(e.Herald, s);

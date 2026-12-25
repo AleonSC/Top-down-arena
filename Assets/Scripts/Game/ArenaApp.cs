@@ -302,6 +302,7 @@ namespace Arena
                 TickFootsteps(Time.deltaTime);  // footsteps from everyone's speed (Footsteps.cs)
             UpdateMusic();
             UpdateLayout();
+            TickBossShows();  // a boss coming, or falling (BossShow.cs)
             TickBossSlow(Time.unscaledDeltaTime);  // a boss's death: a moment of slow motion (JuiceMoments.cs)
             TickEnding(Time.unscaledDeltaTime);  // the run ending: slow motion, then the results come in (RunEnding.cs)
             UpdateCameraLean(Time.unscaledDeltaTime);  // the picture eases toward your aim (CameraLean.cs)
@@ -366,7 +367,7 @@ namespace Arena
             if (tabHeld && !wasTab)
                 tabOpens++;  // (the TAB hint in the corner retires once you've used it: Hud.cs)
             Keybinds.SetPickerNumbers(choosing && !tabHeld ? Mathf.Min(me.Offer.Length, CardKeys.Length) : 0);  // its card keys win over a bound number key
-            bool pathChoice = session.Screen == AppScreen.Game && (game.PathOffer != null || game.HuntMapVoting || ExpandWindowUp);
+            bool pathChoice = session.Screen == AppScreen.Game && (game.PathOffer != null || game.HuntMapVoting || ExpandWindowUp) && !BossFallHolds;
             bool shopping = session.Screen == AppScreen.Game && (ShopScreenUp(me) || PedestalSellUp(me));  // the Bazaar's shop covers the arena (ShopUi.cs)
             bool overlay = menuUp || wikiPicking || choosing || tabHeld || pathChoice || shopping || game.State == MatchState.GameOver || game.State == MatchState.Victory || MouseOnDock() || MouseOnLabBar() || WaveBoxShown(me) || MouseOnWcChip(me);  // (the Wave cleared box has buttons: a click on Ready must not fire, ping or emote)
             TickEmoteBar(session.Screen == AppScreen.Game && me != null && !me.Downed && !overlay);  // EmoteBar.cs: while it's open a click picks an emote

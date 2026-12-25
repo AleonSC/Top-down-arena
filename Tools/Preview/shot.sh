@@ -5,6 +5,8 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 #   Tools/Preview/shot.sh <out-name> <mode> [wave] [seconds] [players]
 # picker: GOLDINSTEAD=1 (on the Bazaar: the "Gold instead" key under the row).
 # Modes (see ShotModes.cs; flags in ShotScenes.cs): hud, dev, bg, lobby, tab, picker, legendary, ...
+# NOHUD=1 [SCALE=<n>] (only the world, no HUD or text, n times as big: any mode).
+# CORELAYOUT=<n> [COREDRAFTS=<file>] (a Grid run's core floor plan, the file's plans after the shipped ones; EXPANDMAP=0 GRIDCORE=1 NINJA=0 ZOOM=0.44 CAMAT=800,450 shot.sh x hud 3 0.1 1).
 # MODWEAPON=<WeaponId> (the weapon mod pick, any mode not listed e.g. 'mods': the cards for that weapon, e.g. Katana).
 # Env flags tweak the scene, e.g. KNIGHT=1 (Knights), POSE=1 (fixed pose), THRUST=0.3 (Lance jab frame),
 # DAZE=1 (three enemies dazed round you; mode hud), ELEMSTATUS=1 (Brittle and Dazzled enemies round you, ElementStatusLook.cs; mode hud, ZOOM=2), BOW=0.9, MASTERY=1, BG=3 (background number for 'bg'), MOUSE=x,y (hover for lobby modes), SOLO=1,
@@ -33,7 +35,7 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # PORTALS=1 (spawn portals: opening, letting a burst out, a flank behind you with its arrow, closing; SpawnPortalLook.cs; PORTALSURGE=1 in a surge, PORTALSEAL=<0-1> a sealed flash that far through).
 # CULT=1 (the Twin Reapers' cult mid-move: Wisps, Acolyte, Gravedigger, Shade, Bound pairs (tether, revive), Scythe Wraith, Lamplighters, Mourner).
 # BOSSCLIP=<EnemyType>,<turn>,<from s>,<to s> (a live fight from that turn, a .gpu file a frame: bossclip.sh runs it and makes the video; ShotBossClip.cs).
-# HOLDCELL=<s> [HOLDCELLS=2] | HOLDLOCK=1 | HOLDNET=<s> (the Warden's net and Holding Cells, ShotHoldingCell.cs; mode hud, wave 10, 2 players).
+# HOLDCELL=<s> [HOLDCELLS=2] | HOLDLOCK=1 | HOLDNET=<s>[,miss], with HOLDZOOM=<z> HOLDAT=<x>,<y> (the Warden's net and Holding Cells, ShotHoldingCell.cs; mode hud, wave 10, 2 players).
 # DEVOURAT=x,y[,deg] (pin the Devourer there facing deg, default 90, and clear shots: its Lamprey body, DevourerBodyLook.cs; with DEVOUR=<health> [DEVOURTURN=<turn>] ZOOM=3 CAMAT=640,345 shot.sh x hud -50 9 1).
 # PENUMBRALOLD=1 (the Eclipse's Penumbral Court built in code instead of the Blender ones, in the 3D view: VIEW=3d).
 # HERALDSHEET=1 (the Storm Herald's body in its four phases, HeraldBodyLook.cs; ZOOM=1.38 CAMAT=640,360 shot.sh x hud 3 1 1); HERALDSHEET=poses:<1-12> one of its poses (ZOOM=2.2 CAMAT=herald). CAMAT=herald: a zoom centred on the Herald.
@@ -124,7 +126,7 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 #   shot.sh x hud 1 1 3; MOCKFIGHT=hive the Hive Queen's faction, =queen herself, =cult the Twin Reapers', =twins the two of them, =court the Duelist's, =duel himself with his decoys, =horde the Lich's, =lich himself, =penumbral the Eclipse's, =eclipse itself, =infall the Singularity's, =hole itself, =quarry the Colossus's, =colossus itself (MOCKSTAGE=0-3 its phase, 1 by default), =larder the Devourer's, =devourer itself, =squall the Storm Herald's, =herald himself; MOCKHEAVY=1 every other crate heavy; MOCKTIME=<s> the game's clock, for what moves by itself (the Storm Herald's weather); CAMROTANG=<deg> turns the camera; ShotArenaMock.cs).
 # AUTOCAM=<s>[,off] [AUTOPOS=x,y] [AUTOFOE=x,y] (the auto camera that long into the scene, or the same with it off; you and the first boss put there; AutoCameraView.cs, ShotAutoCam.cs;
 #   e.g. BOSSARENA=0 ARENABOSS=0 VIEW=3d NINJA=0 AUTOCAM=4 AUTOPOS=500,760 AUTOFOE=1050,330 shot.sh x hud 10 1 1; MOCKFIGHT=1 VIEW=3d AUTOCAM=4 shot.sh x hud 6 1 3).
-# VIEW=3d[,<tilt deg>] (the 3D view, Game/Views/ThreeD/: tilt from straight down, 35-70, 50 by default).
+# The arena shows in the 3D view, as the game does by default (Game/Views/ThreeD/). VIEW=top: Top-down, with the menus' previews flat too. VIEW=3d,<tilt deg>: tipped another way (from straight down, 35-70, 50 by default).
 # ARGLITCH=run:5|run:50|start|early|late|crash|load[,<s>] (the Warden's arena slipping between waves, crashing as he dies, rendering in; run and start: the run's own state starts it all; with GPU=1 VIEW=3d
 #   WALLBOSS=Warden MOCKFIGHT=1 as above; GLITCHCLIP=<from>:<to>:<fps> writes x-000.gpu, ... for gpu.py; ShotGlitch.cs).
 # FPV=<yaw deg>|big[,<pitch deg>] (the first-person view looking that way, FirstPerson.cs; 0 east, 90 south; big: at the biggest enemy; <EnemyType>: at the nearest one (FPVNEAR=<units> you stand that close, FPVFACE=<deg> it turned that far from you, FPVVARIANT=<EnemyVariant>, FPVBOTTLE=1 a bottle Rioter); coin: at the nearest coin; FPVHIT=<deg>[,<age>] a hit just came from that way; FPVKICK=<1-0>[,<swings>] the weapon mid-kick; FPVWEAPON=<WeaponId> hold that weapon).
@@ -190,7 +192,7 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # PERFPICK=1|one|none (Shift+F3's Compare captures window with made-up captures, ShotPerfPick.cs; mode hud).
 # LAG=pill|chart|guest LAGFROZEN=1 (the lag chart with made-up numbers, ShotLag.cs; mode hud, 3 players).
 # FUMA=orbit|lash|cyclone|steal FUMAT=<clock s> (with NINJA=2: the Fuma Shuriken's Orbit stance; FumaLook.cs).
-# WARDENINTRO=<s> (the Warden's entrance that far in: the cell closing, the padlock, the break, the scan band; WardenIntro.cs; e.g. shot.sh x hud 5 3 2).
+# BOSSSHOW=<Warden|HiveQueen|Reapers|DualReaper|Singularity|Colossus|Duelist|Lich|StormHerald|Devourer|Eclipse>,in|out[,<s into it>] (a boss coming in or falling, ShotBossShow.cs; mode hud; ZOOM= puts the camera on it).
 # NINJA=n / BLOOD=n (everyone plays that class, with weapon n), CAST="Blood Wall" (cast an ability; CASTT=<seconds after>).
 # WALLTOUCH=1 [WALLT=<s>] (you touching the nearest long wall, crackling; with LAYOUT=3; WallTouchLook.cs).
 # Needs mono (mcs) and python3 with Pillow. Output: Tools/Preview/out/<out-name>.png

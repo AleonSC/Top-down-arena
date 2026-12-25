@@ -89,7 +89,7 @@ static partial class Program
             var southOpt = Expansion.PlacementsFor(g.Expanded, PieceShape.Mono).First(o => o.Side == 1);
             g.Expanded.AddRange(southOpt.Rooms);
             var roomBoxes = new List<ExpansionRoom>(g.Expanded);
-            int domAt = 2, monoAt = 2 + room.Count;  // (the two rooms' first boxes: what the keepsake vote names)
+            int domAt = CoreBoxes, monoAt = CoreBoxes + room.Count;  // (the two rooms' first boxes: what the keepsake vote names)
             g.Nodes.Add(new MapNode { X = (short)(Game.Width + 2000), Y = 450, Kind = NodeKind.Chest });
             g.RoomTokens.Clear();
             g.RoomTokens.Add(new RoomToken { Kind = RoomKind.Shop });
@@ -130,7 +130,7 @@ static partial class Program
             Check(cg.MapRefunds.TryGetValue(2, out int cback) && cback == 7 && cg.MapRefunds.TryGetValue(1, out int hback) && hback == 20, "the client knows what each player got back");
             Check(g.MapsInRun == 10, "a Campaign plays ten maps (" + g.MapsInRun + ")");
             Check(!g.KeepsakeOpen && !cg.KeepsakeOpen && g.ExpandOpen && cg.ExpandOpen, "the vote is over once everyone voted; the build round opens on the new map");
-            Check(g.Expanded.Count == 3 && cg.Expanded.Count == 3 && g.Expanded.Take(2).All(Expansion.IsGridCore) && g.Expanded[2].W * g.Expanded[2].H == Expansion.GridCell * Expansion.GridCell && g.KeptHead == 2 && cg.KeptHead == 2,
+            Check(g.Expanded.Count == CoreBoxes + 1 && cg.Expanded.Count == CoreBoxes + 1 && g.Expanded.Take(CoreBoxes).All(Expansion.IsGridCore) && g.Expanded[CoreBoxes].W * g.Expanded[CoreBoxes].H == Expansion.GridCell * Expansion.GridCell && g.KeptHead == CoreBoxes && cg.KeptHead == CoreBoxes,
                 "a tie keeps the host's pick: the single cell, rebuilt against the fresh core on every game");
             Check(g.Nodes.Count == 0 && cg.Nodes.Count == 0, "the old map's other rooms and nodes are gone on every game");
             Check(g.RoomTokens.Count >= 1 && g.RoomTokens.Exists(t => t.Kind == RoomKind.Shop) && cg.RoomTokens.Count == g.RoomTokens.Count, "the team's room kits are kept");

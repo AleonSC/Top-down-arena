@@ -102,8 +102,14 @@ namespace Arena
                 foreach (var q in f.Squads)
                     if (q.From <= step)
                         SquadTypes(q, all);
-                if (f.Finale != null && f.Finale.From <= step && Bosses.FinaleWave(n))
-                    SquadTypes(f.Finale, all);
+                var finale = FinaleNow(f, n);
+                if (finale != null)
+                {
+                    SquadTypes(finale, all);
+                    foreach (var m in f.Members)
+                        if (m.From > step && Array.IndexOf(finale.Members, m.Type) >= 0)
+                            Add(fresh, m.Type);  // (an early set piece brings a member before its step: the Lich's Grave Callers in Quick Play's wave 5)
+                }
                 return;
             }
             if (l.Star.HasValue)

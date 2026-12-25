@@ -32,7 +32,7 @@ Shader "Hidden/ArenaFigures"
         float3 at : TEXCOORD2;
         float4 way : TEXCOORD3;    // out of its surface; how hard it shines (-1: not lit any more)
         float4 eye : TEXCOORD4;    // toward the camera; 1: only its front shows (the solids built in code have no others)
-        float3 mid : TEXCOORD5;    // halfway between the light and the eye
+        float4 mid : TEXCOORD5;    // halfway between the light and the eye; 1: cut off at the floor (a boss climbing out of it)
     };
 
     float4 Texel(int i) { return _GmPose.Load(int3(i & 511, i >> 9, 0)); }
@@ -51,7 +51,7 @@ Shader "Hidden/ArenaFigures"
     {
         float4 feet = unity_ObjectToWorld[0];   // in the camera's space; w: 0 itself, 1 its edge, 2 its shape alone; 3, 4, 5 its see-through parts, their shape alone, their edge
         float4 where = unity_ObjectToWorld[1];  // where its pose and this model's groups start in _GmPose; its slice of the depth: from, how much
-        float4 deep = unity_ObjectToWorld[2];   // y, z: the depths it spans (one over the far end's, one over the difference); w: 0 it's faint
+        float4 deep = unity_ObjectToWorld[2];   // x: 1, only what's over the floor shows; y, z: the depths it spans (one over the far end's, one over the difference); w: 0 it's faint
         float mode = feet.w;
         int head = (int)where.x;
         float4 look = Texel(head), ink = Texel(head + 1), shine = Texel(head + 2);  // toward the camera and its edge's width; its edge's colour; halfway to the light and how much it fades at the bottom
@@ -127,7 +127,7 @@ Shader "Hidden/ArenaFigures"
         Lit o;
         Dot d = PvDot(c1, color, float4(0, shine.w, 0, 0));
         o.pos = d.pos; o.color = d.color; o.look = d.look; o.at = d.at;
-        o.way = float4(n, gloss); o.eye = float4(eye, v.on.x < 0 ? 0 : 1); o.mid = shine.xyz;
+        o.way = float4(n, gloss); o.eye = float4(eye, v.on.x < 0 ? 0 : 1); o.mid = float4(shine.xyz, deep.x);
         float level = where.z + where.w * (0.05 + 0.94 * saturate((1 / max(1, far1) - deep.y) * deep.z));  // 0 the far end of the depth buffer, 1 the near one
         if (mode == 1 || mode == 5)
         {
@@ -159,6 +159,8 @@ Shader "Hidden/ArenaFigures"
 
     float4 Frag(Lit i) : SV_Target
     {
+        if (i.mid.w > 0)
+            clip(dot(_PvWorldZ, float4((i.at.xy - _PvLens.xy * i.at.z) / _PvLens.z, i.at.z, 1)));
         if (i.eye.w > 0)
         {
             // the face's own way, turned to the camera: against the way out of the surface, it's seen from behind (told so and not by the
@@ -169,7 +171,7 @@ Shader "Hidden/ArenaFigures"
         }
         float4 c = i.color;
         if (i.way.w >= 0)
-            c.rgb = Shade(c.rgb, normalize(i.way.xyz), i.way.w, i.eye.xyz, i.mid);
+            c.rgb = Shade(c.rgb, normalize(i.way.xyz), i.way.w, i.eye.xyz, i.mid.xyz);
         return PvPixel(c, i.look, i.at);
     }
     ENDCG

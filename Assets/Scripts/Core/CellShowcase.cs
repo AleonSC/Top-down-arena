@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace Arena
 {
     /// The Cell Editor mode's canvas (`GameMode.CellEditor`, dev builds only; CellEditorMode.cs): a blank floor on the Grid lattice
-    /// (`ColMin`..`ColMax`, `RowMin`..`RowMax`; the core's two cells are the start pad, kept empty) where the host spawns rooms from the
+    /// (`ColMin`..`ColMax`, `RowMin`..`RowMax`; the core's cells are the start pad, kept empty) where the host spawns rooms from the
     /// `Catalog`: every cell layout (plain, then each content set), every piece shape and every hand-made room (RoomDesigns.cs). Only the
     /// spawned rooms have walls (`Canvas`), each opened at every cell's door spot so you walk in and out. The catalog is worked out from
     /// the layout lists alone; a room is known by its `Id` (its cell's or room's name, never a place in a list), which is what goes out.
@@ -13,8 +13,8 @@ namespace Arena
         public const int Gap = 1;          // the catalog page's packing: empty lattice cells between two rooms (and between two shelves)
         public const int RowCells = 20;    // a shelf's width in lattice cells before the next shelf starts
         public const int Left = -9;        // the shelves' first lattice column (the core is columns 0 and 1)
-        public const int Top = 2;          // the first shelf's lattice row (the core is row 0, row 1 the gap under it)
-        public const int ColMin = -12, ColMax = 14, RowMin = -9, RowMax = 10;  // the canvas in lattice cells (max exclusive)
+        public const int Top = CoreLayouts.Rows + 1;  // the first shelf's lattice row (the core is rows 0 and 1, then a gap)
+        public const int ColMin = -12, ColMax = 12 + CoreLayouts.Cols, RowMin = -9, RowMax = 9 + CoreLayouts.Rows;  // the canvas in lattice cells (max exclusive)
 
         public enum Group : byte { Layouts, Shapes, Rooms }
 
@@ -73,13 +73,13 @@ namespace Arena
         }
 
         /// Whether a room of these cells fits with its top-left at lattice cell `x`, `y`: every cell on the canvas, off the start pad
-        /// (the core's cells 0,0 and 1,0) and in no other room's cells (`skip`: a room not to count, -1 none). Rooms may touch.
+        /// (the core's cells, from 0,0) and in no other room's cells (`skip`: a room not to count, -1 none). Rooms may touch.
         public static bool Fits(List<Entry> list, int[][] cells, int x, int y, int skip)
         {
             foreach (var c in cells)
             {
                 int cx = x + c[0], cy = y + c[1];
-                if (cx < ColMin || cx >= ColMax || cy < RowMin || cy >= RowMax || (cy == 0 && (cx == 0 || cx == 1)))
+                if (cx < ColMin || cx >= ColMax || cy < RowMin || cy >= RowMax || OnPad(cx, cy))
                     return false;
                 for (int i = 0; i < list.Count; i++)
                     if (i != skip && HasCell(list[i], cx, cy))
@@ -87,6 +87,9 @@ namespace Arena
             }
             return true;
         }
+
+        /// Is this lattice cell the start pad's (the core's cells)?
+        public static bool OnPad(int cx, int cy) => cx >= 0 && cx < CoreLayouts.Cols && cy >= 0 && cy < CoreLayouts.Rows;
 
         static bool HasCell(Entry e, int cx, int cy)
         {

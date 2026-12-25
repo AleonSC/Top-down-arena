@@ -416,6 +416,40 @@ def clips(m):
     c(0.75, None, bat=(8, 16, 13), dir=(0.75, 0.0, -0.6), L=(2, -18, 13), glow=0.5)
 
     phase_changes(m, POINT, BOTH, STAND)
+    shows(m)
+
+
+def shows(m):
+    """How he comes (2.9 s, WardenIntro.cs: the cell shuts by 1.3, the padlock at 1.65, it bursts at 2.6) and how he goes (3 s, BossShow.cs: the cell shuts on him at 1.45, crushed at 2.3)."""
+    c = m.clip('Spawn', 2.9)
+    c(0.0, None, hips=(0, 0, -1.5), lean=0.30, head=(0.50, 0, 0), bat=(3, 17, 17), dir=(0.45, 0.1, -0.88), L=(3, -17, 17), Lo=0, glow=0.0, yaw=0, fR=fr(0, 8), fL=fl(0, 8), walk=0)
+    c(1.25, None, hips=(0, 0, -1.2), lean=0.26, head=(0.46, 0, 0))
+    c(1.36, 'kick', hips=(0, 0, -2.2), lean=0.34, head=(0.52, 0, 0))                                       # (the door slams)
+    c(1.66, None, head=(0.30, 0, 0), lean=0.22, hips=(0, 0, -1.2))
+    c(1.84, None, head=(-0.12, 0.0, 0.16), lean=0.10, glow=0.7, bat=(11, 10, 26), dir=(0.45, -0.45, 0.8), L=(13.5, -5.5, 20.5), Lo=1, eL=(-0.3, -1, -0.3), hips=(0, 0, 0))   # (he looks up: a slap into his palm)
+    c(1.98, 'kick', bat=(11.5, 9.5, 23), dir=(0.12, -0.98, -0.02), L=(13.5, -6, 19.6), head=(-0.16, 0, 0.16), hips=(0, 0, -0.6))
+    c(2.14, None, bat=(11.5, 9.5, 23), dir=(0.12, -0.98, 0.0), L=(13.5, -6, 20.4))
+    c(2.46, 'hit', bat=(13, -6, 26), dir=(0.15, -0.55, 0.82), L=(14.5, 6, 24), Lo=0, lean=0.56, hips=(-1, 0, -9), head=(0.40, 0, 0), eR=(-0.2, 1, -0.4), eL=(-0.2, -1, -0.4), glow=0.8, fR=fr(-3, 10), fL=fl(3, 10))  # (wound up, arms crossed)
+    c(2.60, 'kick', bat=(-2, 34, 39), dir=(0.05, 0.72, 0.69), L=(-2, -34, 39), Lo=1, lean=-0.32, hips=(1.5, 0, 1.5), head=(-0.55, 0, 0), eR=(-0.5, 0.2, -0.8), eL=(-0.5, -0.2, -0.8), glow=1, fR=fr(-3, 12, out=0.4), fL=fl(5, 12, out=0.4))
+    c(2.90, None, bat=(-1, 33, 37), L=(-1, -33, 37), lean=-0.24, hips=(1, 0, -2), head=(-0.48, 0, 0))
+    c.shake(2.62, 2.9, 'head', (0.06, 0.12, 0), 0.05); c.shake(2.62, 2.9, 'hips', (0.4, 0.4, 0.2), 0.06)
+
+    c = m.clip('Death', 3.0)
+    c(0.0, 'kick', head=(-0.2, 0, 0), lean=0.1)
+    c(0.10, None, lean=-0.46, yaw=0.5, roll=0.14, hips=(-6, 0, -3), head=(0.3, 0.6, 0.2), bat=(-6, 25, 34), dir=(-0.2, 0.8, 0.55), L=(8, -25, 36), Lo=1, fR=fr(-10, 8, 3, -0.2), fL=fl(3, 7, 2, -0.2), walk=0, glow=1)
+    c(0.24, None, fR=fr(-12, 8), fL=fl(3, 7), hips=(-7, 0, -6), lean=-0.12)
+    c(0.52, None, lean=0.30, yaw=-0.25, roll=-0.12, hips=(-3, -1, -5), head=(0.35, -0.3, -0.1), bat=(6, 21, 18), dir=(0.7, 0.4, -0.3), L=(12, 2, 24), glow=0.3)
+    KNEEL = dict(hips=(0, 0, -10), lean=0.40, head=(0.34, 0, 0), eR=(-0.1, 1, 0), eL=(-0.1, -1, 0), fL=fl(11, 8), fR=(-13, 8, 5.4, 1.1, 0.1), roll=0, yaw=0)
+    c(0.86, 'fall', **KNEEL, L=(12, 2, 22), Lo=0, bat=F(13, 17, 13), dir=F(0.9, 0.4, 0.15), glow=0.1)
+    c(0.94, None, hips=(0, 0, -11.5), lean=0.55, head=(0.5, 0, 0))
+    c(1.10, None, hips=(0, 0, -10), lean=0.38, head=(0.2, 0, 0), bat=F(14, 18, 9), dir=F(0.85, 0.5, 0.0), glow=0)
+    c(1.40, 'hit', head=(-0.30, 0, 0), lean=0.16, L=(14, -8, 24), Lo=1)                                  # (he looks up: the cell's coming down)
+    c(1.50, 'kick', head=(-0.10, 0, 0), lean=0.05, hips=(-1.5, 0, -10.5))
+    c(1.53, None, Rh=FREE, Ro=1, R=F(15, 17, 14))
+    c(1.72, None, R=F(17, 8, 31), L=F(17, -8, 31), Ro=0, Lo=0, eR=(-0.2, 1, -0.5), eL=(-0.2, -1, -0.5), lean=0.18, head=(-0.25, 0, 0), bat=F(14, 18, 5), dir=F(0.85, 0.5, 0.0))   # (both hands at the bars, shaking them)
+    for i in range(5): t = 1.80 + i * 0.09; k = (-1) ** i; c(t, None, R=F(17 - 1.5 * k, 8, 31), L=F(17 - 1.5 * k, -8, 31), lean=0.18 - 0.08 * k, hips=(1.2 * k, 0, -10), head=(-0.25 + 0.1 * k, 0.2 * k, 0))
+    c(2.30, 'hit', R=F(6, 6, 34), L=F(6, -6, 34), lean=0.42, hips=(0, 0, -11), head=(0.5, 0, 0), eR=(0, 0.8, 0.6), eL=(0, -0.8, 0.6))   # (it closes: he covers his head)
+    c(3.0, None, hips=(0, 0, -11.5), lean=0.5)
 
 
 def phase_changes(m, POINT, BOTH, STAND):

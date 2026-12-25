@@ -132,6 +132,21 @@ static partial class Program
         int wave0 = g.Wave; g.Wave = 1;
         for (int i = 0; i < total; i++) { var e = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Rioter, new V2(100f, 100f), 0f, 0, false }); if (Game.BottleRioter(e)) early++; e.Hp = 0f; }
         Check(early == 0, "no Rioter carries a bottle on wave 1 (" + early + " of " + total + ")");
+        // The Campaign counts the wave the player sees: its waves 1 and 2 are both the track's wave 1.
+        Func<int> campaignBottlers = () =>
+        {
+            int with = 0;
+            for (int i = 0; i < total; i++) { var e = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Rioter, new V2(100f, 100f), 0f, 0, false }); if (Game.BottleRioter(e)) with++; e.Hp = 0f; }
+            return with;
+        };
+        bool long0 = g.LongRun; int leg0 = g.Leg;
+        g.LongRun = true; g.Leg = 0;
+        Check(g.LongLegs && g.ShownWave == 1, "the bottle test's Campaign is on wave 1");
+        int camp1 = campaignBottlers();
+        g.Leg = 1;
+        int camp2 = campaignBottlers();
+        Check(camp1 == 0 && camp2 > 0, "a Campaign's Rioters have no bottles on wave 1, some from wave 2 (" + camp1 + ", " + camp2 + " of " + total + ")");
+        g.LongRun = long0; g.Leg = leg0;
         g.Wave = Math.Max(2, wave0);
         for (int i = 0; i < total; i++) { var e = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Rioter, new V2(100f, 100f), 0f, 0, false }); if (Game.BottleRioter(e)) bottlers++; e.Hp = 0f; }
         Run(s, dt, 0.3f);

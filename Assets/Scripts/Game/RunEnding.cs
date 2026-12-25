@@ -37,7 +37,7 @@ namespace Arena
         {
             get
             {
-                if (!EndingOn)
+                if (!EndingOn || endT == 0f)
                     return BossSlowSpeed;  // (a boss's death slows it a moment: JuiceMoments.cs)
                 if (endT < EndSlowIn)
                     return Mathf.Lerp(1f, EndSlow, Ease(endT / EndSlowIn));
@@ -74,6 +74,8 @@ namespace Arena
                     endShots.AddRange(endShotsSeen);
                 return;
             }
+            if (endWin && BossFallHolds)
+                return;  // (the last boss is still falling: BossShow.cs)
             endT += dt;
             if (game.RetryReady && !endWin)
                 endT = Mathf.Min(endT, LifeHoldAt);  // the respawn choice is up: no title and no results until it's made (LivesUi.cs)
@@ -127,7 +129,7 @@ namespace Arena
         /// DrawWorld, over the arena's contents (still zoomed): the victory's rays, ring and sparks, the game over's ring.
         void DrawEndingWorld()
         {
-            if (!EndingOn)
+            if (!EndingOn || endT == 0f)
                 return;
             if (endWin)
             {
@@ -182,7 +184,7 @@ namespace Arena
             glZoom = 1f;
             glShift = V2.Zero;
             glDesat = 0f;
-            if (!EndingOn)
+            if (!EndingOn || endT == 0f)
                 return;
             float v = Ease(Seg(endT, 0.2f, 1.4f)) * (endWin ? 0.45f : 0.9f);
             if (v > 0f)  // a vignette closing in: dark red, or dark gold

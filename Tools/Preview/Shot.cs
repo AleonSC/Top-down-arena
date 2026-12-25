@@ -134,8 +134,15 @@ static partial class Shot {
   static float launchAt, recallAt, endingAt;
   static readonly System.Collections.Generic.HashSet<int> rodMine = new System.Collections.Generic.HashSet<int>();  // ROD=: the scene's grunts
   static readonly V2 RodHome = new V2(Game.Width / 2f - 300f, Game.Height / 2f + 190f);
+  /// The view: the game's own default, the 3D view, where a run shows (VIEW unset; 3d,<tilt> to tip it another way), or VIEW=top: Top-down, and the menus' previews
+  /// flat with it. The menus' own modes have no run to show: only their previews follow. FPV= keeps its own.
+  static readonly string[] MenuModes = { "lobby", "menu", "records", "cosmetics", "profile", "who", "whotr", "pacman", "celled", "bg", "bosscards", "drafts", "kitgrid", "englook" };
+  static void PickView(string mode) {
+    if (Environment.GetEnvironmentVariable("VIEW") == null && Environment.GetEnvironmentVariable("FPV") == null && Array.IndexOf(MenuModes, mode) < 0) Environment.SetEnvironmentVariable("VIEW", "3d");
+  }
   static void Main(string[] args) {
     if (Environment.GetEnvironmentVariable("RANDOM") == null) Game.SeedForTests(1);  // the same rolls every run, so uishots.sh -r can compare pixels (RANDOM=1: as random as the game)
+    PickView(args.Length > 4 ? args[4] : "hud");
     Shot.args = args; wave = int.Parse(args[1]); seconds = float.Parse(args[2]); players = int.Parse(args[3]);
     UnityEngine.Screen.width = 1280; UnityEngine.Screen.height = 720;
     Gl.Batched = false;  // GL immediate mode (GlBatch.cs): the tools call DrawWorld without OnPostRender's Gl.Begin..End, so a batch still open at its end (the first-person frame's near cards, enemy bodies) was never drawn
@@ -335,6 +342,7 @@ static partial class Shot {
     me.Slots[1].Charges = 0; me.Slots[1].Timer = 4.2f;
     PlayerScenes();
     app = new ArenaApp();
+    if (Environment.GetEnvironmentVariable("VIEW") == "top") { typeof(ArenaApp).GetField("viewLoaded", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(app, true); typeof(ArenaApp).GetField("viewWant", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(app, ViewMode.TopDown); }
     if ((Environment.GetEnvironmentVariable("VIEW") ?? "").StartsWith("3d")) typeof(ArenaApp).GetField("viewNow", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(app, ViewMode.ThreeD);  // (the scenes' own warm-up frames too: a gun's shots leave its 3D barrel, GunMuzzle.cs)
     f2 = BindingFlags.NonPublic | BindingFlags.Instance;
     if (laneSincePending.Count > 0) {  // GUARD=3: the lungers' wind-up clocks (ShotScenes.cs)
@@ -380,17 +388,6 @@ static partial class Shot {
     DevPathsScene();  // DEVPATHS=<hub plan> [DEVPATHST=<s>] (ShotDevPaths.cs)
     ArcanistScene();  // ARCANIST=tank|healer|dps (ShotArcanist.cs)
     ColossusSheetScene();  // COLSHEET=1 COLLOOK=0-3 (ShotColossusLook.cs)
-    // WARDENINTRO=<s>: the Warden's entrance that far in (WardenIntro.cs): a clean arena, the Warden held in the middle (still "spawning", so it gets the entrance, not the card).
-    if (Environment.GetEnvironmentVariable("WARDENINTRO") != null)
-    {
-      float wi = float.Parse(Environment.GetEnvironmentVariable("WARDENINTRO"), System.Globalization.CultureInfo.InvariantCulture);
-      host.Game.Enemies.Clear(); host.Game.Bullets.Clear();
-      var wsp = typeof(Game).GetMethod("SpawnEnemyAt", BindingFlags.NonPublic | BindingFlags.Instance);
-      var wd = (Enemy)wsp.Invoke(host.Game, new object[] { EnemyType.Warden, new V2(Game.Width / 2f, Game.Height / 2f), Math.Max(0.05f, Game.WardenIntroTime - wi), 0, false });
-      wd.Spawning = wd.SpawnT > 0f;
-      int pk = 0; foreach (var wp in host.Game.Players.Values) { wp.Pos = wp.Disp = new V2(Game.Width / 2f + (pk++ == 0 ? -140f : 140f), Game.Height / 2f + 260f); wp.Aim = -MathX.Pi / 2f; }
-      set("wardenIntroFrom", wi);
-    }
     // WARDENTRANS=<to 1-3>,<s into the change>: the Warden's 5 s phase change (1 Lockdown, 2 Riot, 3 Last Stand) in the middle,
     // two players nearby (WardenBodyLook.cs WardenShiftPose). A negative time: in that phase, not changing. WARDENHP=<health>[,<armor>]
     // sets its health (and last-stand armor) fractions, for the Cell Blocks bar (HudBossBars.cs). Use with KNIGHT=1 ZOOM=2.6 CAMAT=800,470 shot.sh x hud 3 1 1.
@@ -1069,6 +1066,7 @@ static partial class Shot {
     HeraldMoveScene(me);  // HERALDMOVE=<turn>,<s> (ShotHeraldMoves.cs)
     DevourMoveScene(me);  // DEVOURMOVE=<turn>,<s> (ShotDevourMoves.cs)
     EclipseMoveScene(me);  // ECLIPSEMOVE=<turn>,<s> (ShotEclipseMoves.cs)
+    BossShowScene(me);  // BOSSSHOW=<boss>,in|out[,<s>] (ShotBossShow.cs)
     GlitchScene();  // ARGLITCH=... (ShotGlitch.cs)
     EnemyModelScene(me);  // ENEMYROW=1 ENEMYSTYLE=<n> (ShotEnemyModels.cs)
     if (Environment.GetEnvironmentVariable("ZOOM") != null) {  // ZOOM=<1-2>: the scroll-wheel zoom, centred on you and held inside the arena (CameraZoom.cs)
@@ -1424,6 +1422,7 @@ static partial class Shot {
       typeof(ArenaApp).GetMethod("PickBeginGui", f2).Invoke(app, null); DrawMode(); typeof(ArenaApp).GetMethod("PickEndGui", f2).Invoke(app, null);
       GL.Tris.RemoveRange(tris0, GL.Tris.Count - tris0); GUI.Log.RemoveRange(log0, GUI.Log.Count - log0);
       typeof(ArenaApp).GetMethod("PickBeginGui", f2).Invoke(app, null); Event.current.type = EventType.Repaint; typeof(ArenaApp).GetMethod("WikiPickBeginGui", f2).Invoke(app, null); }
+    bool gpuMenu = GpuMenu(mode);  // (ShotGpu.cs)
     DrawMode();
     if (wikiPickEnv != null) typeof(ArenaApp).GetMethod("PickEndGui", f2).Invoke(app, null);
     if (Environment.GetEnvironmentVariable("WIKISCREEN") != null) { Event.current.type = EventType.Repaint; set("glMaterial", new Material(null)); GL.ToUi = true; typeof(ArenaApp).GetMethod("DrawScreens", f2).Invoke(app, null); GL.ToUi = false; }  // (GL.ToUi: a page's live model, WikiDossier.cs)
@@ -1431,7 +1430,7 @@ static partial class Shot {
     UiEdPreview();  // UIED=: the UI Editor over the mode (ShotUiEditor.cs)
     if (vtxBy.Count > 0) { Console.WriteLine("vertices {0}", System.Linq.Enumerable.Sum(vtxBy.Values)); foreach (var kv in System.Linq.Enumerable.Take(System.Linq.Enumerable.OrderByDescending(vtxBy, k => k.Value), 14)) Console.WriteLine("  {0,7} {1}", kv.Value, kv.Key); }
     Event.current.type = EventType.Repaint; typeof(ArenaApp).GetMethod("DrawCabEdges", f2).Invoke(app, null);  // the cabinet menus' soft edges, as ArenaApp.OnGUI draws them (CrtWindows.cs)
-    GpuFrames(args[0]);  // GPU=1 (ShotGpu.cs)
+    GpuFrames(args[0], gpuMenu);  // GPU=1 (ShotGpu.cs)
     using (var w = new BinaryWriter(File.Create(args[0] + ".tris"))) foreach (var v in GL.Tris) w.Write(v);
     File.WriteAllLines(args[0] + ".ui", GUI.Log.ToArray());
     Console.WriteLine("state {0} wave {1}, tris {2}, ui items {3}", host.Game.State, host.Game.Wave, GL.Tris.Count / 18, GUI.Log.Count);

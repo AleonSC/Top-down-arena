@@ -23,24 +23,26 @@ static partial class Program
         for (int f = 0; f < 60 * 8 && g.State != MatchState.Fighting; f++) Step(host, dt);
         g.Bot = false;
         g.Diff.Set(DiffKnob.ArenaExpanding, 1f); g.Expanded.Clear(); g.Nodes.Clear(); g.ExpandOpen = true;
-        for (int f = 0; f < 60 * 3 && g.Expanded.Count != 4; f++) Step(host, dt);
+        for (int f = 0; f < 60 * 3; f++) Step(host, dt);  // (the core goes up, the first enemies come)
         g.DevSetGod(g.MyId, true);
         var spawnQueue = (IList)typeof(Game).GetField("spawnQueue", flags).GetValue(g);
         var squadQueue = (IList)typeof(Game).GetField("squadQueue", flags).GetValue(g);
         var rng = new Random(5);
         int corridors = 0, heading = 0, turned = 0, near = 0, walkers = 0;
+        var middle = CoreLayouts.All;
+        CoreLayouts.All = Array.ConvertAll(middle, l => new CoreLayout { Name = l.Name, Blurb = "", Pieces = Array.ConvertAll(l.Pieces, CoreLayouts.Lift) });  // (the retired plans, down on the core's bottom wall: the corridors run along it)
         foreach (var l in CoreLayouts.All)
         {
-            if (g.DevTestCore(l.Id) != "") { Check(false, "TEST puts down core plan " + l.Name); return; }
+            if (g.DevTestCore(l.Id) != "") { CoreLayouts.All = middle; Check(false, "TEST puts down core plan " + l.Name); return; }
             Step(host, dt);
             var d = g.ActiveLayout;
             V2 lo = CoreLayouts.InnerMin, hi = CoreLayouts.InnerMax;
             // The corridor: under a wall block standing one square off the core's bottom wall (the owner's clip).
             V2? found = null;
             foreach (var s in d.Solids)
-                if (!s.Edge && !s.Round && s.HW >= 70f && Math.Abs(hi.Y - (s.Pos.Y + s.HH) - CoreLayouts.SquareH) < 4f && s.Pos.X > lo.X + 200f && s.Pos.X < hi.X - 200f)
+                if (!s.Edge && !s.Round && s.HW >= 70f && Math.Abs(hi.Y - (s.Pos.Y + s.HH) - CoreLayouts.Square) < 4f && s.Pos.X > lo.X + 200f && s.Pos.X < hi.X - 200f)
                 {
-                    found = new V2(s.Pos.X, hi.Y - CoreLayouts.SquareH / 2f);
+                    found = new V2(s.Pos.X, hi.Y - CoreLayouts.Square / 2f);
                     break;
                 }
             if (found == null) continue;
@@ -83,6 +85,7 @@ static partial class Program
             walkers += pack.Count;
             near += pack.Count(e => e.Pos.CloserThan(at, 160f));
         }
+        CoreLayouts.All = middle;
         Check(corridors >= 5, "core plans with a one-square corridor under a wall block (" + corridors + ")");
         Check(heading > 200 && turned <= heading / 100, "a crate at your back doesn't turn the pack heading straight at you away (" + turned + " of " + heading + " turned)");
         Check(near >= walkers * 9 / 10, "the pack comes up the corridor to you (" + near + " of " + walkers + ")");

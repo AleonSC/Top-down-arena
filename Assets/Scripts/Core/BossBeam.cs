@@ -17,7 +17,7 @@ namespace Arena
     {
         public const float BeamMoveAt = 1.0f, BeamTotal = 1.9f;
         /// After the boss falls, this long before the beam back (its fall plays out first).
-        public const float BeamBackDelay = 1.5f;
+        public const float BeamBackDelay = 3.2f;
 
         sealed class BeamJob { public Player P; public V2 To; }
 
