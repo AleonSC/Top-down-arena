@@ -27,8 +27,11 @@ namespace Arena
         public readonly List<HeraldRod> Rods = new List<HeraldRod>();
         public readonly List<HeraldArc> Arcs = new List<HeraldArc>();
 
+        // Its moves in the 3D view are timed by these too (HeraldBeat; HeraldMoves.cs), with BossFight's ShotIn and ShotEvery and the clock of its strikes, rods and balls (ActT).
+        public int FrontSide = -1;   // the storm front: 1 rolling from the left wall to the right, -1 back
+
         // Host only.
-        public int FrontSide = -1, FrontStep, FrontGap, CageOpen, CondNext;
+        public int FrontStep, FrontGap, CageOpen, CondNext;
         public float CondWait, BoomT;  // BoomT: > 0, counting down to the thunder of strikes it marked
     }
 
@@ -45,8 +48,9 @@ namespace Arena
     /// Built from the mockup in Docs/Mockups/storm-herald-3-phase.html. Drawn in HeraldLook.cs.
     public partial class Game
     {
-        const float HeraldGaleAt = 0.65f, HeraldSupercellAt = 0.3f, HeraldLastAt = 0.1f, HeraldTransTime = 2f;
-        public const float StrikeRadius = 70f, StrikeWarn = 1.1f;
+        const float HeraldGaleAt = 0.65f, HeraldSupercellAt = 0.3f, HeraldLastAt = 0.1f, HeraldVolleyEvery = 1f, HeraldClapEvery = 1.5f, HeraldCrossEvery = 0.8f;
+        public const float HeraldTransTime = 2f, HeraldFirst = 0.3f;  // (into a turn, before its first attack)
+        public const float StrikeRadius = 70f, StrikeWarn = 1.1f, RowWarn = 0.8f, RowStep = 0.25f, HeraldFrontWarn = 0.7f, RainWarn = 0.9f, HeraldCageTwo = 3.5f;  // (the downburst's row: the first of its six, and each after it)
         public const float RodFall = 1f, ArcWarn = 0.6f, CageArcWarn = 0.5f, ArcLive = 0.25f, RodArcWidth = 16f;
         public const float WindPush = 70f, WindDrift = 60f, BallWind = 40f, BallSpeed = 80f, BallLife = 6f, BallArcRange = 200f, BallArcWidth = 12f;
         public const float ConductorRadius = 180f, ConductorTime = 3f;
@@ -68,6 +72,43 @@ namespace Arena
             new[] { 7f, 1f, 6f, 1f, 7f, 1.5f },
             new[] { 999f },
         };
+
+        /// Seconds between a turn's attacks, in its own time (0: this one's shots go by its fire rate, or there are none).
+        public static float HeraldEvery(HeraldTurn turn)
+        {
+            switch (turn)
+            {
+                case HeraldTurn.Strikes: return 1.8f;
+                case HeraldTurn.Rods: return 1.4f;
+                case HeraldTurn.BallLightning: return 3.5f;
+                case HeraldTurn.Downburst: case HeraldTurn.Eye: return 2f;
+                case HeraldTurn.StormFront: return 0.5f;
+                case HeraldTurn.StrikeRain: return 0.6f;
+                case HeraldTurn.RodCage: return 1.2f;
+                default: return 0f;
+            }
+        }
+
+        /// The turn before (-1) or after (+1) the one it's in, round its phase's list.
+        public static HeraldTurn HeraldTurnBeside(HeraldState s, int by) => s.Beside(HeraldTurns, by);
+
+        /// Every host tick: when its next volley leaves, for its moves (HeraldMoves.cs): the breathers' and the last stand's three shots, a thunderclap, the crosswind's
+        /// next five (once their lanes have shown). `pace`: seconds of FireT a second. The rest go by its own clock (ActT).
+        void HeraldBeat(Enemy e, float pace)
+        {
+            var s = e.Herald;
+            if (s == null)
+                return;
+            s.ShotIn = s.ShotEvery = 0f;
+            float every = s.TransT > 0f || s.Step < 0 ? 0f : s.Turn == HeraldTurn.Rest || s.Turn == HeraldTurn.Eye ? HeraldVolleyEvery
+                : s.Turn == HeraldTurn.Thunderclap ? HeraldClapEvery : s.Turn == HeraldTurn.Crosswind ? HeraldCrossEvery : 0f;
+            if (every <= 0f || pace <= 0f)
+                return;
+            bool clap = s.Turn == HeraldTurn.Thunderclap;
+            float warned = clap ? -1f : WarnedLeft(e);
+            s.ShotIn = warned >= 0f ? warned : Math.Max(0f, e.FireT) / pace + (clap ? 0f : RedWarnTime);
+            s.ShotEvery = every / pace;
+        }
 
         HeraldState HeraldOf(Enemy e) => BossOf<HeraldState>(e);
 
@@ -139,7 +180,7 @@ namespace Arena
                 switch (s.Turn)
                 {
                     case HeraldTurn.Strikes:
-                        s.ActT = 1.8f;
+                        s.ActT = HeraldEvery(s.Turn);
                         StrikeEveryone(StrikeRadius, StrikeWarn);
                         for (int i = 0; i < 2; i++)
                             AddHazard(RandomInArena(80f), StrikeRadius, StrikeWarn);
@@ -147,7 +188,7 @@ namespace Arena
                         s.BoomT = StrikeWarn;
                         break;
                     case HeraldTurn.Rods:
-                        s.ActT = 1.4f;
+                        s.ActT = HeraldEvery(s.Turn);
                         if (s.Fired == 0)
                         {
                             s.Rods.Clear();
@@ -168,7 +209,7 @@ namespace Arena
                         s.Fired++;
                         break;
                     case HeraldTurn.BallLightning:
-                        s.ActT = 3.5f;
+                        s.ActT = HeraldEvery(s.Turn);
                         for (int k = 0; k < 3; k++)
                         {
                             var b = SpawnEnemyAt(EnemyType.BallLightning, ClampToArena(e.Pos + new V2((k - 1) * 260f, 70f), 20f), 0.3f, e.Id);
@@ -178,31 +219,31 @@ namespace Arena
                         break;
                     case HeraldTurn.Downburst:
                     {
-                        s.ActT = 2f;
+                        s.ActT = HeraldEvery(s.Turn);
                         int from = s.Wind > 0 ? 0 : 5;
                         V2 lo = BossLo, hi = BossHi;
                         float y = Math.Max(lo.Y + 60f, Math.Min(hi.Y - 60f, at.Y)), step = (hi.X - lo.X - 300f) / 5f;  // (260 in the hub)
                         for (int i = 0; i < 6; i++)
-                            AddHazard(new V2(lo.X + 150f + i * step, y), 110f, 0.8f + 0.25f * Math.Abs(i - from));
+                            AddHazard(new V2(lo.X + 150f + i * step, y), 110f, RowWarn + RowStep * Math.Abs(i - from));
                         BroadcastSound(Sfx.BossLaserWarn);
-                        s.BoomT = 0.8f;  // the first of the row
+                        s.BoomT = RowWarn;  // the first of the row
                         break;
                     }
                     case HeraldTurn.StormFront:
                     {
-                        s.ActT = 0.5f;
+                        s.ActT = HeraldEvery(s.Turn);
                         V2 lo = BossLo, hi = BossHi;
                         float x = s.FrontSide > 0 ? lo.X + 70f + s.FrontStep * 110f : hi.X - 70f - s.FrontStep * 110f;
                         if (s.FrontStep == 0)
                         {
                             BroadcastSound(Sfx.BossRumble);  // the front rolls in
-                            s.BoomT = 0.7f;
+                            s.BoomT = HeraldFrontWarn;
                         }
                         if (x > lo.X + 30f && x < hi.X - 30f)
                         {
                             for (int i = 0; i < 7; i++)
                                 if (i != s.FrontGap && i != s.FrontGap + 1)
-                                    AddHazard(new V2(x, 70f + i * 127f), 65f, 0.7f);
+                                    AddHazard(new V2(x, 70f + i * 127f), 65f, HeraldFrontWarn);
                             s.FrontGap = Math.Max(0, Math.Min(5, s.FrontGap + (rng.NextDouble() < 0.5 ? -1 : 1)));
                         }
                         s.FrontStep++;
@@ -210,21 +251,21 @@ namespace Arena
                     }
                     case HeraldTurn.StrikeRain:
                     {
-                        s.ActT = 0.6f;
+                        s.ActT = HeraldEvery(s.Turn);
                         if (s.Fired++ == 0)  // the first volley of the rain
                         {
                             BroadcastSound(Sfx.BossLaserWarn);
-                            s.BoomT = 0.9f;
+                            s.BoomT = RainWarn;
                         }
                         for (int i = 0; i < 3; i++)
-                            AddHazard(RandomInArena(80f), 50f, 0.9f);
+                            AddHazard(RandomInArena(80f), 50f, RainWarn);
                         var alive = AlivePlayersList();
                         if (alive.Count > 0)
-                            AddHazard(alive[rng.Next(alive.Count)].Pos, 50f, 0.9f);
+                            AddHazard(alive[rng.Next(alive.Count)].Pos, 50f, RainWarn);
                         break;
                     }
                     case HeraldTurn.RodCage:
-                        if (s.Fired == 0 || (s.Fired == 1 && s.TurnT >= 3.5f))
+                        if (s.Fired == 0 || (s.Fired == 1 && s.TurnT >= HeraldCageTwo))
                         {
                             s.Fired++;
                             s.ActT = RodFall;
@@ -237,7 +278,7 @@ namespace Arena
                         }
                         else
                         {
-                            s.ActT = 1.2f;
+                            s.ActT = HeraldEvery(s.Turn);
                             for (int k = 0; k < 6; k++)
                                 if (k != s.CageOpen)
                                     AddArc(s, k, (k + 1) % 6, CageArcWarn);
@@ -245,7 +286,7 @@ namespace Arena
                         }
                         break;
                     case HeraldTurn.Eye:
-                        s.ActT = 2f;
+                        s.ActT = HeraldEvery(s.Turn);
                         StrikeEveryone(StrikeRadius, StrikeWarn);
                         BroadcastSound(Sfx.BossLaserWarn);
                         s.BoomT = StrikeWarn;
@@ -466,7 +507,7 @@ namespace Arena
         void NextHeraldTurn(Enemy e, HeraldState s)
         {
             s.NextTurn(this, HeraldTurns, HeraldTimes);
-            s.ActT = 0.3f;
+            s.ActT = HeraldFirst;
             s.Fired = 0;
             s.Rods.Clear();
             s.Arcs.Clear();
@@ -481,7 +522,7 @@ namespace Arena
                 s.FrontStep = 0;
                 s.FrontGap = 1 + rng.Next(4);
             }
-            e.FireT = 0.3f;
+            e.FireT = HeraldFirst;
         }
 
         void ClearBallLightning() => RemoveAll(EnemyType.BallLightning);
@@ -505,13 +546,13 @@ namespace Arena
             {
                 case HeraldTurn.Rest:
                 case HeraldTurn.Eye:  // its old volley: 3 piercing shots
-                    e.FireT = 1f;
+                    e.FireT = HeraldVolleyEvery;
                     for (int i = -1; i <= 1; i++)
                         WarnedShot(e, aim + i * 0.15f, 330f, Defs.PierceShot);
                     break;
                 case HeraldTurn.Thunderclap:  // rings of 36 with two gaps, each turned 25 degrees
                 {
-                    e.FireT = 1.5f;
+                    e.FireT = HeraldClapEvery;
                     e.Ang += 25f * MathX.Pi / 180f;
                     const int n = 36;
                     const float step = MathX.Tau / n;
@@ -521,7 +562,7 @@ namespace Arena
                 }
                 case HeraldTurn.Crosswind:  // 5 piercing shots aimed upwind, so the wind carries them onto you
                 {
-                    e.FireT = 0.8f;
+                    e.FireT = HeraldCrossEvery;
                     float flight = tpos.DistanceTo(e.Pos) / 260f;
                     V2 at = tpos - HeraldWind(WindDrift) * flight;
                     float a = (at - e.Pos).Angle;
@@ -587,6 +628,12 @@ namespace Arena
                 q.TransTo = (HeraldStage)transTo;
                 q.Wind = wind - 1;
             }
+            // What its moves are timed by (HeraldBeat).
+            q.SyncBeat(s);
+            s.Float(ref q.ActT);
+            bool right = q.FrontSide > 0;
+            s.Bool(ref right);
+            q.FrontSide = right ? 1 : -1;
         }
 
         /// Clients, each frame: the clocks run between snapshots (the turn, rods falling, arcs, the Conductor, the spokes).
@@ -599,6 +646,9 @@ namespace Arena
                 {
                     var s = e.Herald;
                     s.TurnT += dt;
+                    s.TransT = Math.Max(0f, s.TransT - dt);
+                    s.CountDown(dt);
+                    BossFight.CountDown(ref s.ActT, HeraldEvery(s.Turn), dt);
                     if (s.CondId != 0)
                         s.CondT = Math.Max(0f, s.CondT - dt);
                     if (s.Stage == HeraldStage.LastStand && s.TransT <= 0f)

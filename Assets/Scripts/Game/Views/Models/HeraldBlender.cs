@@ -20,6 +20,11 @@ namespace Arena
                 bmTint = new Rgba(0.98f, 0.72f, 1.05f);
                 bmHot = (stage == 2 ? new Rgba(0.72f, 0.52f, 1f) : new Rgba(0.95f, 0.62f, 1f)).WithAlpha(0.8f);
             }
+            if (HeMoves)
+            {
+                HeFigure(e, stage, core, seed, t);  // (his moves animated in Blender: HeraldMoves.cs; without their file, posed here)
+                return true;
+            }
             var pose = HeraldPoseOf(s, out float k, out float flash);
             MsWalk(e, out _, out float amt, out V2 mv);
             float bob = Mathf.Sin(t * 2.2f);

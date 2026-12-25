@@ -294,7 +294,7 @@ namespace Arena
             LiSkull(s, head, eyes, glow, t);
             float ring = s.Clip != "ToHarvest" ? 1f : s.At < 1f ? 1f - 0.6f * s.At : 1f + 0.5f * Mathf.Exp(-3f * (s.At - 1f)) - 0.9f * Mathf.Exp(-14f * (s.At - 1f));  // (he takes the souls in, and bursts with them)
             BmSouls(3 + stage, 30f * ring, 1.6f, t);
-            LiTrail(s, "staff", LichClips.Grip, LichClips.Rod, 33f, 44f, glow, 330f);
+            BmTrail(s, "staff", LichClips.Grip, LichClips.Rod, 33f, 44f, glow, 330f);
             if (strain > 0f)
                 BmLichSplits(strain, glow, V3(Mathf.Sin(t * 61f), Mathf.Cos(t * 53f), 0f) * (1.7f * strain * strain));
         }
@@ -334,50 +334,8 @@ namespace Arena
                 float ph = MathX.Fmod(t * 0.9f + k * 0.37f, 1f), r = 1.9f * (1f - ph);
                 MsGlow(-8f - ph * 26f, Mathf.Sin(k * 2.3f) * 13f + Mathf.Sin(t * 3f + k) * 2f, 10f + 26f * TH(k * 1.7f) + ph * 12f, r, r, r, glow);
             }
-            LiTrail(s, "claw", LichClips.Free, LichClips.Palm, 4f, 13f, glow, 220f);
-            LiTrail(s, "claw", LichClips.Grip, LichClips.Rod, 4f, 13f, glow, 220f);
-        }
-
-        /// The light left where his staff's head, or a claw's tips, have just been: between `near` and `far` along the way at `way` from the place at `from`, over its clip's
-        /// last tenth of a second, narrowing to its tail; from `slow` units a second up, the brighter the faster.
-        void LiTrail(BossMotion s, string what, int from, int way, float near, float far, Rgba glow, float slow)
-        {
-            const int Steps = 11;
-            const float Step = 0.009f;
-            var clip = s.Clips[s.Clip];
-            Rgba lit = glow.Mix(Rgba.White, 0.35f);
-            Vector3 wasIn = Vector3.zero, wasOut = Vector3.zero;
-            int lines = what == "claw" ? 3 : 1;  // (a claw's three middle fingers: a stripe each)
-            float whole = s.Settled * s.Settled;  // (coming in over another pose, he isn't where the clip has him yet)
-            msPlain = true;
-            for (int k = 0; k <= Steps; k++)
-            {
-                float at = s.At - k * Step, slim = lines == 1 ? (far - near) * 0.5f * k / Steps : 0f;
-                if (at < 0f && !clip.Loops)
-                    break;
-                Vector3 o = s.Clips.At(clip, at, from), d = s.Clips.At(clip, at, way), a = o + d * (near + slim), b = o + d * (far - slim);
-                if (k > 0)
-                {
-                    float hot = Mathf.Clamp01(((b - wasOut).magnitude / Step - slow) / 500f) * (1f - (k - 0.5f) / Steps) * whole;
-                    if (hot > 0.03f && lines == 1)  // (soft, and brighter along its middle)
-                    {
-                        Vector3 m = (wasIn + wasOut) * 0.5f, n = (a + b) * 0.5f;
-                        MsE(bmRoot.At(wasIn), bmRoot.At(wasOut)); MsE(bmRoot.At(a), bmRoot.At(b));
-                        MsSheet(lit.WithAlpha(0.20f * hot), 0f, false);
-                        MsE(bmRoot.At(Vector3.Lerp(m, wasIn, 0.35f)), bmRoot.At(Vector3.Lerp(m, wasOut, 0.35f))); MsE(bmRoot.At(Vector3.Lerp(n, a, 0.35f)), bmRoot.At(Vector3.Lerp(n, b, 0.35f)));
-                        MsSheet(lit.WithAlpha(0.38f * hot), 0f, false);
-                    }
-                    else if (hot > 0.03f)
-                        for (int i = 0; i < lines; i++)
-                        {
-                            Vector3 up = V3(0f, 0f, (i - 1) * 4.5f);
-                            MsE(bmRoot.At(wasIn + up), bmRoot.At(wasOut + up)); MsE(bmRoot.At(a + up), bmRoot.At(b + up));
-                            MsSheet(lit.WithAlpha(0.42f * hot), 0f, false);
-                        }
-                }
-                wasIn = a; wasOut = b;
-            }
-            msPlain = false;
+            BmTrail(s, "claw", LichClips.Free, LichClips.Palm, 4f, 13f, glow, 220f);
+            BmTrail(s, "claw", LichClips.Grip, LichClips.Rod, 4f, 13f, glow, 220f);
         }
     }
 }

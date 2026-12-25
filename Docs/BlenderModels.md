@@ -12,7 +12,7 @@ the figure built in code. Waiting for the owner's pick. Top-down is unchanged.
 | Duelist (and his decoys) | yes | `DuelistBlender.cs`, his moves animated (`DuelMoves.cs`) |
 | Lich (and the Wraith) | yes | `LichBlender.cs`, his moves animated (`LichMoves.cs`) |
 | Twin Reapers, Dual Reaper | yes | `ReaperBlender.cs`, their moves animated (`ReaperMoves.cs`) |
-| Storm Herald | yes | `HeraldBlender.cs` |
+| Storm Herald | yes | `HeraldBlender.cs`, his moves animated (`HeraldMoves.cs`) |
 | Hive Queen | yes | `QueenBlender.cs`, her moves animated (`QueenMoves.cs`) |
 | Devourer | yes | `DevourerBlender.cs` |
 | Singularity | yes | `OmenBlender.cs`, its moves animated (`SingMoves.cs`) |
@@ -369,7 +369,7 @@ Status: **built (Dec 25)**, 3D view only; top-down is unchanged.
   how bright the staff and the flame in his hand burn, and his robe, mantle and the Wraith's shroud simulated as cloth. `Tools/Blender/build.sh lichmoves` writes `Assets/Resources/Models/LichMoves.bytes` (0.9 MB).
   `ONLY=<clip>` builds one, `CLOTH=0` leaves the cloth out, `BLEND=<file.blend>` saves the scene.
 - `LichMoves.cs` picks the clip and its time (`LiClip`; the Final Rite's `LiRiteClip`), solves the arms and draws the figure (`LiSorcerer`, `LiWraith`), hangs the model's cloth on the simulated sheets (`BmHungCloth`, `BossMoves.cs`: the
-  Reapers' too), sends the soul beam out of his staff's head (`LiBeamFrom`) and draws the light his staff and claws leave (`LiTrail`). Without the file he's posed in code as before (`LichBlender.cs`).
+  Reapers' too), sends the soul beam out of his staff's head (`LiBeamFrom`) and draws the light his staff and claws leave (`BmTrail`, `BossMoves.cs`). Without the file he's posed in code as before (`LichBlender.cs`).
 - **On the shot, always**: `LichState.ShotIn`, `ShotEvery`, `Arm` and `RiseIn` (`LichBeat` in `Core/Lich.cs`; suite `lichbeat`). The sweep, prisons, spirits, his fading and the broken phylacteries go by the fight's own clocks; `SweepDir`
   says which way he heaves the beam before it fires.
 
@@ -389,6 +389,37 @@ Status: **built (Dec 25)**, 3D view only; top-down is unchanged.
 | Final Rite | tears his cloak off as the Wraith: both claws down for each ring, a claw slashed for each fan, the dead hauled up in both |
 
 A new clip: `m.clip(name, length, loops)` in `lich_moves.py`, then a case in `LiClip` (`LichMoves.cs`).
+
+## The Storm Herald's moves
+
+Status: **built (Dec 25)**, 3D view only; top-down is unchanged.
+
+- `Tools/Blender/herald_moves.py` has the 27 clips: the hips, chest and head, each hand (open, a fist or round the staff), his staff's way, its place and how far it has spun, the spark, the ball and the lightning between his hands, bolts from the
+  sky and cracks along the floor, and his robe and half cape simulated as cloth. In the Gale a clip has two versions, the wind to his right (`R`) and to his left (`L`). `Tools/Blender/build.sh heraldmoves` writes
+  `Assets/Resources/Models/HeraldMoves.bytes` (1.2 MB). `ONLY=<clip>` builds one, `CLOTH=0` leaves the cloth out, `BLEND=<file.blend>` saves the scene, `GALE=<strength>` the wind's.
+- `HeraldMoves.cs` picks the clip and its time (`HeClip`, `HeAttack`), what his left arm does over the rest of him (`HeArm`: pointing out the Conductor, hurling the last stand's volleys), solves the arms and draws the figure (`HeFigure`) and
+  its lightning (`HeLightning`). Without the file he's posed in code as before (`HeraldBlender.cs`).
+- **On the strike, always**: his strikes, rods, arcs, balls, rows and front go by the fight's own clock (`HeraldState.ActT`, every `Game.HeraldEvery(turn)`), his shots by `ShotIn` and `ShotEvery` (`HeraldBeat` in `Core/Herald.cs`; suite
+  `heraldbeat`); `FrontSide` says which way the storm front rolls.
+
+| Turn | What he does |
+|---|---|
+| Breathers | draws the staff back and thrusts it at you, three shots off its head |
+| Strikes | thrusts the staff at the sky, which answers; strains under the charge, then wrenches it down as they strike |
+| Lightning rods | heaves the staff up in both hands as they're marked, and drives it into the floor as they land |
+| Their arcs | holds the staff level like a great switch, straining, and throws it over as they fire; back again for the next |
+| Thunderclap | lets go of the staff (it hangs on his coils' lightning), draws his arms wide with lightning strung between them, and claps |
+| Crosswind | leans into the wind, his robes streaming, and scythes the staff into it, one way and then the other |
+| Ball lightning | kneads a ball between his palms until it's as big as his chest, and tears it apart into the three |
+| Downburst | swings the staff up over his head, hammers it down upwind and drags it downwind, a thud for each strike of the row |
+| Storm front | turns to where it strikes and hauls it across the arena by the staff, a heave a column |
+| Strike rain | the staff spins before him like a wheel, and he beats each volley out of it with a palm |
+| Rod cage | flings both hands up at its rods, closes them and hauls the rods down; then crushes the air between his hands as the arcs fire |
+| The Conductor | his left arm points them out for as long as they're marked, and clenches as the charge goes off |
+| Change of phase | wraps his cape round the wind until it bursts out of him; calls three bolts down on himself |
+| The last stand | hangs in the eye with a bolt standing on his raised staff, wrenches it down for each strike, and hurls the volleys with his left hand |
+
+A new clip: `m.clip(name, length, loops)` in `herald_moves.py`, then a case in `HeAttack` (`HeraldMoves.cs`).
 
 ## The heroes
 
@@ -545,7 +576,7 @@ Eight players walking with their weapons, one of each class, the whole scene (4.
 ## Previews
 
 `VIEW=3d NINJA=0 MODELCLEAN=1 MODELSHEET=enemies:Warden MODELTURN=0.5 ZOOM=4 CAMAT=600,300 Tools/Preview/shot.sh x hud 1 -50 1`; add
-`WARDENOLD=1` for the figure built in code. His moves, through the real fight: `WARDENMOVE=Fan,0 NINJA=0 VIEW=3d ZOOM=3 CAMAT=warden FRAMES=60 CLIPSTEP=2 FPS=30 Tools/Preview/clip.sh fan hud -50 9 1`; the Queen's: `QUEENMOVE=Bombers,0,20 CAMAT=queen` the same way, the Reapers': `REAPERMOVE=Lines,0 CAMAT=dusk` (or `dawn`, `reapers`), the Singularity's: `SINGMOVE=-Slingshot,0.4 CAMAT=sing` (`-`: from the breather before that turn), the Colossus's: `COLMOVE=-Stomps CAMAT=col`, the Duelist's: `DUELMOVE=-Lunge CAMAT=duel` (also `Parried`, `ToMasquerade`, `ToToTheDeath`, `ToLastStand`), the Lich's: `LICHMOVE=-Sweep CAMAT=lich` (also `Open`, `ToHarvest`, `ToUndeath`, `ToLastStand`). The bees: `MODELSHEET=enemies:Worker,Soldier~p1,Hornet~p1~wind0.7,HoneyLobber~lob0.8` (each with its state:
+`WARDENOLD=1` for the figure built in code. His moves, through the real fight: `WARDENMOVE=Fan,0 NINJA=0 VIEW=3d ZOOM=3 CAMAT=warden FRAMES=60 CLIPSTEP=2 FPS=30 Tools/Preview/clip.sh fan hud -50 9 1`; the Queen's: `QUEENMOVE=Bombers,0,20 CAMAT=queen` the same way, the Reapers': `REAPERMOVE=Lines,0 CAMAT=dusk` (or `dawn`, `reapers`), the Singularity's: `SINGMOVE=-Slingshot,0.4 CAMAT=sing` (`-`: from the breather before that turn), the Colossus's: `COLMOVE=-Stomps CAMAT=col`, the Duelist's: `DUELMOVE=-Lunge CAMAT=duel` (also `Parried`, `ToMasquerade`, `ToToTheDeath`, `ToLastStand`), the Lich's: `LICHMOVE=-Sweep CAMAT=lich` (also `Open`, `ToHarvest`, `ToUndeath`, `ToLastStand`); the Storm Herald's: `HERALDMOVE=-Rods CAMAT=herald` (also `Mark`, the Conductor's, `ToGale`, `ToSupercell`, `ToLastStand`; `HERALDWIND=1`: the wind the other way). The bees: `MODELSHEET=enemies:Worker,Soldier~p1,Hornet~p1~wind0.7,HoneyLobber~lob0.8` (each with its state:
 `MODELPOSE` in `ShotModels.cs`), `HIVEOLD=1` for the ones built in code. The Queen's own: `enemies:HiveDrone,HiveDrone~guard,HiveBomber~p2,HiveEgg~h0.4` (HiveDrone: a Shard with her in
 the room; `~guard`: shielding her), `minions:HiveDrone,HiveDrone~dazed,HiveBomber`, and her eggs in the air with `FLANKERS=1 QUEENHOLD=lay,0.35`.
 The cult: `enemies:Wisp,Acolyte~p1~s0.4,ScytheWraith~p2,Mourner~p1,Lamplighter~wind0.9,Gravedigger~h0.2`, `CULTOLD=1` for the ones built in code.

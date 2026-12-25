@@ -131,25 +131,29 @@ class Rig:
     def simulate(self, ob, md, count):
         """Every frame's corners of `ob` (`count` of them, in its own frame) as its modifier `md` simulates them, each clip from rest; the clips are shared out
         among a few Blenders at once (this script again, with PART)."""
-        n = self.last
-        part = os.environ.get('PART'); parts = 4; keep = lambda i: os.path.join(tempfile.gettempdir(), 'moves-%d-%d.npy' % (os.getppid() if part else os.getpid(), i)); out = np.zeros((n, count, 3))
+        return self.simulate_all([(ob, md, count)])[0]
+
+    def simulate_all(self, cloths):
+        """The same for several at once: [(ob, md, count)], on whatever each hangs on. Once in a script."""
+        n = self.last; ends = np.cumsum([0] + [k for _, _, k in cloths])
+        part = os.environ.get('PART'); parts = 4; keep = lambda i: os.path.join(tempfile.gettempdir(), 'moves-%d-%d.npy' % (os.getppid() if part else os.getpid(), i)); out = np.zeros((n, ends[-1], 3))
         if part is None:
             crew = [subprocess.Popen([sys.executable] + sys.argv, env=dict(os.environ, PART=str(i)), stdout=subprocess.DEVNULL) for i in range(parts)]
             for i, one in enumerate(crew):
                 if one.wait() != 0: raise SystemExit('the simulation: part %d failed' % i)
                 out += np.load(keep(i)); os.remove(keep(i))
         else:
-            load = [0] * parts; dg = bpy.context.evaluated_depsgraph_get(); ends = [c.lead for c in self.clips[1:]] + [n + 1]
-            for c, end in sorted(zip(self.clips, ends), key=lambda k: k[0].lead - k[1]):
+            load = [0] * parts; dg = bpy.context.evaluated_depsgraph_get(); stops = [c.lead for c in self.clips[1:]] + [n + 1]
+            for c, end in sorted(zip(self.clips, stops), key=lambda k: k[0].lead - k[1]):
                 i = int(np.argmin(load)); load[i] += end - c.lead
                 if i != int(part): continue
-                md.point_cache.frame_start = c.lead; md.point_cache.frame_end = end
+                for _, md, _ in cloths: md.point_cache.frame_start = c.lead; md.point_cache.frame_end = end
                 for f in range(c.lead, end):
-                    self.scene.frame_set(f); m2 = ob.evaluated_get(dg).data; co = np.empty(len(m2.vertices) * 3); m2.vertices.foreach_get('co', co)
-                    out[f - 1] = co.reshape(-1, 3)
+                    self.scene.frame_set(f)
+                    for j, (ob, _, k) in enumerate(cloths): m2 = ob.evaluated_get(dg).data; co = np.empty(len(m2.vertices) * 3); m2.vertices.foreach_get('co', co); out[f - 1, ends[j]:ends[j + 1]] = co.reshape(-1, 3)
             np.save(keep(int(part)), out); sys.exit(0)
-        md.point_cache.frame_start = 1; md.point_cache.frame_end = n
-        return out
+        for _, md, _ in cloths: md.point_cache.frame_start = 1; md.point_cache.frame_end = n
+        return [out[:, ends[j]:ends[j + 1]] for j in range(len(cloths))]
 
     # --- Out ---
     def save(self, path, pose, bits, loose, rest=None):

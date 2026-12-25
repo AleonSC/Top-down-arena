@@ -101,6 +101,7 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # COLMOVE=<turn, -<turn>, Scars, Dazed, or ToCrumbling|ToMoltenCore|ToLastStand>[,...] (the same for the Colossus's; COLLOG=1; CAMAT=col; ShotColMoves.cs).
 # DUELMOVE=<turn, -<turn>, Last, Parried, or ToMasquerade|ToToTheDeath|ToLastStand>[,...] (the same for the Duelist's; DUELLOG=1; CAMAT=duel; ShotDuelMoves.cs).
 # LICHMOVE=<turn, -<turn>, Open, or ToHarvest|ToUndeath|ToLastStand>[,...] (the same for the Lich's; LICHLOG=1; CAMAT=lich; ShotLichMoves.cs).
+# HERALDMOVE=<turn, -<turn>, Mark (the Conductor), or ToGale|ToSupercell|ToLastStand>[,...] (the same for the Storm Herald's; HERALDWIND=1: the Gale the other way; HERALDLOG=1; CAMAT=herald; ShotHeraldMoves.cs).
 # WARDENTRANS=<to 1-3>,<s> (the Warden's 5 s phase change into Lockdown/Riot/Last Stand that far in; a negative s: in that phase; WARDENHP=<health>[,<armor>]; KNIGHT=1 ZOOM=2.6 CAMAT=800,470 shot.sh x hud 3 1 1).
 # RIOTERS=1 (a pack of Rioters with a Guard and a Thug; mode hud, ZOOM=3 for a close look).
 # THUGRAGE=1 (four Thugs at full, 2/3, 1/3 and 5% health: the red halo growing; NINJA=0 ZOOM=3).
