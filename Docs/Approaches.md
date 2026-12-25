@@ -258,8 +258,7 @@ Shields. The two sides only share a wave through the random mix or by one squad 
 (The Shiv, a lunger reskin, is in the pool and the Yard squad but has no intro wave yet: wave 6 or 7 is the slot.)
 
 **Difficulty pass (owner's picks, November 2026).** The bots (`wardenbal`) measured waves 1-2 as nearly free (0-5% of
-max health taken) and waves 6-9 as light, so: Rioters carry bottles from wave 1 in the Campaign (`BottleFromWave`
-elsewhere); the Turnkey gives up running after 25 s or as the wave's last foe (`TurnkeyCornered`); from wave 6 the officers are veterans (`WardenSharp`): Security Guards lead you by half
+max health taken) and waves 6-9 as light, so: Rioters carry bottles from wave 2 (`BottleFromWave`; the Campaign had them from wave 1 until Dec 25); the Turnkey gives up running after 25 s or as the wave's last foe (`TurnkeyCornered`); from wave 6 the officers are veterans (`WardenSharp`): Security Guards lead you by half
 (`SecurityAimAt`) and Guards curl round your side, a squad's from both (`GuardFlank`); on waves 8-10 the first Guard is a
 **Sergeant** (`EnemyVariant.Sergeant`: 1.5x health, gold chevrons). Report `run.sh 1 1 wardenbal [runs] [seed]` measures
 each wave with a bot duo.
