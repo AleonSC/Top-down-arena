@@ -3,8 +3,7 @@
 Status: **`cellblock` picked for the Warden and in the game (Dec 24)**, built as a kit laid by rule (`../ArenaKit/`); the other three are ideas for the
 other bosses, mockup only. **`comb` picked for the Hive Queen and in the game (Dec 24)**, the same way; `apiary` and `royal`, her other two, are mockup only.
 **`cathedral` picked for the Twin Reapers and in the game (Dec 24)**; `harvest` and `chains`, their other two, are mockup only.
-**`observatory`, `temple` and `totality` are the Eclipse's three: waiting for the owner's pick (Dec 25).**
-**`powerhouse`, `shrine` and `struck` for the Storm Herald (Dec 25)** wait for the owner's pick. The 3D view (F8) as
+**Waiting for the owner's pick (Dec 25): the Colossus's `colossus_temple`, `quarry` and `basalt`; the Eclipse's `observatory`, `temple` and `totality`; the Storm Herald's `powerhouse`, `shrine` and `struck`.** The 3D view (F8) as
 modelled walls, floor, crates and light instead of flat boxes. Map, sizes, camera, figures and shots are the game's own, exported from a running fight, so sight lines and
 cover are today's.
 
@@ -23,6 +22,9 @@ cover are today's.
 | `powerhouse` | Storm Herald, the storm put to work: riveted iron, copper coils, discharge tubes, gauges and knife switches, busbars on porcelain down the wall tops, lightning between the coils on the rim, transformers |
 | `shrine` | Storm Herald, his mountain-top shrine: dark wet stone under a green copper roof, thunder drums, his sign cut in the wall and lit, streamers blown east, St. Elmo's fire in copper bowls, forked rods and flags on the rim, a wind rose, a sea of storm cloud below |
 | `struck` | Storm Herald, sand that lightning fused: black glass with its branching figures still lit, a few places still molten, drifts of sand, fulgurites along the rim, glass blocks with a strike caught in each |
+| `colossus_temple` | Colossus, the temple it guards: red fitted stone, its own face carved in the walls, gold-edged slabs with its four signs lit, heart-stone lamps, stepped battlements, blown sand, dark flags |
+| `quarry` | Colossus, the pit its crew works: bedded rock with drill marks, a giant half dug out behind scaffolding, floodlights, ore carts on rails along the wall tops, numbered blocks on pallets, grit |
+| `basalt` | Colossus, the deep it was cut from: black columns broken off over magma, amber crystals, a jagged rim, geodes, a worn column floor with no light in it |
 | `observatory` | Eclipse, night-blue enamel and brass: suns in bezels with a moon on an arm, star charts, astrolabes, moon phases, old copper tops with an orrery's rail, armillaries and telescopes along the rim, celestial globes, planets' paths in blue-black slate |
 | `temple` | Eclipse, the Penumbral Court's: north of the middle limestone, gold and fire, south of it basalt, silver and pale fire; carved suns, winged discs, glyphs, obelisks, sundials, the hours running out over the floor |
 | `totality` | Eclipse, on the dead moon: broken moon rock, the sun's ring burning behind black discs, fire looping out of the cracks, its crown of blades and flames along the rim, craters, stars outside |
@@ -37,17 +39,21 @@ shots are rose, blue and gold.
 For the Storm Herald: his strikes are amber and pale blue rings on the floor, so floors stay dark and dull with no light, brass or lightning in them; arcs jump only
 along the rim (between rods on the floor an arc hurts). The rings are drawn too, to check they show (`stage.py`, `strikes`).
 
+For the Colossus: it and its Rubble are pale sandstone and gold, so the walls are redder, greyer or blacker than they are and the floors stay dark.
+Nothing on a floor that means something in its fight: no lava, no glowing crack, no rubble, no loose slab, no ring. Magma stays inside the walls
+(`basalt`), and nothing there is purple or rose, the colours of its shots.
+
 For the Eclipse: on every sign the moon stands over the sun as far as the place is from the middle (`off`): clear of it at the arena's ends, total at the hub, so
 a wall tells you where you are. Floors dark, with no light in them: its shots are gold, rose and pale violet, and a lit circle reads as a sunspot. No black disc on
 a floor (that's a pit) and no shadow painted on one (the moon's shadow is a rule of the fight).
 
 `SHOT`: `play` (the game's camera, zoom 1.5), `wide` (zoom 1), `close` (a low angle the game never shows). `W` width, `SPP` samples,
-`BLEND=<file>` saves the scene to open in Blender (4-8 MB), `ONLYBUILD=1` skips the render, `BORDER=x0,x1,y0,y1` renders a part.
+`BLEND=<file>` saves the scene to open in Blender (4-15 MB), `ONLYBUILD=1` skips the render, `BORDER=x0,x1,y0,y1` renders a part.
 
 | File | What's in it |
 |---|---|
 | `scene.py` | builds the preview tool in a patched copy of the source and writes one frame down: walls, props, turrets, shots, camera, whole figures |
-| `MockDump.cs.txt` | what it adds to that copy: the writer (the fight, three players against the Warden's faction, is the preview tool's own: `MOCKFIGHT=1`, `Tools/Preview/ShotArenaMock.cs`; `=hive` the Hive Queen's faction, `=queen` herself with her eggs and drones, `=cult` the Twin Reapers' faction, `=twins` the two of them, `=penumbral` the Eclipse's faction, `=eclipse` itself, `=squall` the Storm Herald's faction, `=herald` himself, calling strikes) |
+| `MockDump.cs.txt` | what it adds to that copy: the writer (the fight, three players against the Warden's faction, is the preview tool's own: `MOCKFIGHT=1`, `Tools/Preview/ShotArenaMock.cs`; `=hive` the Hive Queen's faction, `=queen` herself with her eggs and drones, `=cult` the Twin Reapers' faction, `=twins` the two of them, `=penumbral` the Eclipse's faction, `=eclipse` itself, `=quarry` the Colossus's crew, `=colossus` itself with its Rubble (`MOCKSTAGE=0-3` another phase), `=squall` the Storm Herald's faction, `=herald` himself, calling strikes) |
 | `solids.py` | wall outlines from the game's boxes, places along a wall face, bevelled solids |
 | `materials.py` | paint, concrete, stencils, wood and lettering, shared with the game's kit (`../ArenaKit/`) |
 | `stage.py` | what the looks share: figures, shots, strike rings, lights, camera, the deck outside |
@@ -57,6 +63,7 @@ a floor (that's a pit) and no shadow painted on one (the moon's shadow is a rule
 | `reaper_looks.py` | the Twin Reapers' three: the chapel, scythes, chains, thatch |
 | `storm_looks.py` | the Storm Herald's three: coils and gauges, drums and cloud scrolls, lightning's branching figures (`branching`) and fulgurites |
 | `chapel.py` | the chapel's stone, stained glass, candles, banners and chests, and the two signs, shared with their kit |
+| `colossus_looks.py` | the Colossus's three: fitted stone, its carved face and signs, the quarry's gear, basalt columns, magma and crystals |
 | `eclipse_looks.py` | the Eclipse's three: the sun and moon (`crescent_sun`, `moon`, `off`), orreries and star charts, the temple's two halves (`bands`), broken rock and craters |
 | `arena.py` | builds one look and renders it; `../Desk/post.py` finishes it |
 
@@ -64,7 +71,7 @@ a floor (that's a pit) and no shadow painted on one (the moon's shadow is a rule
 V=Tools/Blender/.venv/bin/python; A=Tools/Blender/ArenaMockup      # made by Tools/Blender/build.sh; also: $V -m pip install pillow OpenEXR
 export MOCKFIGHT=1 NINJA=0 HUDMODE=2 MAPVIEW=2,2,1
 ZOOM=1.5 CAMAT=800,440 $V $A/scene.py <work> play; ZOOM=1 $V $A/scene.py <work> wide     # PICTURE=1: the game's own picture instead
-LOOK=steel SHOT=play W=960 SPP=12 $V $A/arena.py <work> out.exr            # 15-20 s; the Hive Queen's: MOCKFIGHT=hive WALLBOSS=HiveQueen above, the Reapers' cult and ReaperOfDusk, the Eclipse's penumbral and Eclipse, the Storm Herald's squall and StormHerald
+LOOK=steel SHOT=play W=960 SPP=12 $V $A/arena.py <work> out.exr            # 15-20 s; the Hive Queen's: MOCKFIGHT=hive WALLBOSS=HiveQueen above, the Reapers' cult and ReaperOfDusk, the Eclipse's penumbral and Eclipse, the Colossus's quarry and Colossus, the Storm Herald's squall and StormHerald
 HAZE=.05 BLOOM=.7 $V Tools/Blender/Desk/post.py out.exr out.png
 ```
 
