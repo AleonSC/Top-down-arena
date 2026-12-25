@@ -23,7 +23,7 @@ namespace Arena
 
         /// A room's floor grid: a grid piece's cells each get their own (owner Dec 1: CellLayouts.Square px squares from Inset in off the
         /// lattice lines, so the walls stand in the gutter between cells and never across a square); anything else the world's 50 px grid.
-        /// Lattice cells' floors (a grid piece's, or the core's two): each cell's own CellLayouts.Square grid from Inset in off its lattice
+        /// Lattice cells' floors (a grid piece's, or the core's): each cell's own CellLayouts.Square grid from Inset in off its lattice
         /// lines, drawn over the whole cell (owner Dec 2: the pattern runs on over the gutters, so an open seam between two cells, or
         /// the core's middle, shows a half-square strip of floor between their grids instead of a bare band).
         void DrawCellFloors(System.Collections.Generic.IEnumerable<V2> origins, Rgba grid)

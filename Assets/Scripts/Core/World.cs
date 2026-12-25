@@ -222,12 +222,18 @@ namespace Arena
             }
             gaps.Sort((p, q) => p[0].CompareTo(q[0]));
             float a = s.From, t = Rooms.WallT / 2f;
-            if (Corner(s, s.From))  // (a wall meeting another at a corner runs on half a wall to fill the corner's outside square)
+            bool openFrom = false, openTill = false;  // (a wall opened right up to its end has no corner to fill: the core's seams cross in the open)
+            foreach (var g in gaps)
+            {
+                openFrom |= g[0] - g[1] <= s.From + 0.5f;
+                openTill |= g[0] + g[1] >= s.Till - 0.5f;
+            }
+            if (!openFrom && Corner(s, s.From))  // (a wall meeting another at a corner runs on half a wall to fill the corner's outside square)
                 a -= t;
             gaps.Add(null);
             foreach (var g in gaps)
             {
-                float b = g == null ? s.Till + (Corner(s, s.Till) ? t : 0f) : g[0] - g[1];
+                float b = g == null ? s.Till + (!openTill && Corner(s, s.Till) ? t : 0f) : g[0] - g[1];
                 if (b - a > 1f)
                     to.Add(s.Vertical ? Box(s.At - t, a, s.At + t, b) : Box(a, s.At - t, b, s.At + t));
                 if (g != null)

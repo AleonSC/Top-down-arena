@@ -278,7 +278,7 @@ namespace Arena
 
         // --- Node tiers (owner Nov 18): the farther a prize node sits from the hub, the better what it holds ---
 
-        public const int TierMid = 1800, TierOuter = 3600;  // a node this far (18 / 36 tiles) or more off the hub's wall is middle / outer tier: the third / fifth ring of 900 px cells out (was 1500 / 2500 with 600 px cells)
+        public const int TierMid = 1800, TierOuter = 3600;  // a node this far (18 / 36 tiles) or more off the core's wall is middle / outer tier: the third / fifth ring of 900 px cells out (was 1500 / 2500 with 600 px cells)
 
         /// A point's tier from its distance to the hub's box (square zones: the farther axis): 0 inner (gold and vector chests), 1 middle (gadget, piece and buildables chests),
         /// 2 outer (upgrade chests and relics). A pure function of the point, so it needs nothing on the wire or in saves.
@@ -288,8 +288,8 @@ namespace Arena
             return d >= TierOuter ? 2 : d >= TierMid ? 1 : 0;
         }
 
-        /// How far a point is off the hub's box, in square zones (owner Nov 19): the farther of the two axes.
-        public static float HubDistance(float x, float y) => Math.Max(Math.Max(0f, Math.Max(-x, x - Game.Width)), Math.Max(0f, Math.Max(-y, y - Game.Height)));
+        /// How far a point is off the core's box, in square zones (owner Nov 19): the farther of the two axes, so a ring of cells is one tier all round.
+        public static float HubDistance(float x, float y) => Math.Max(Math.Max(0f, Math.Max(CoreMin.X - x, x - CoreMax.X)), Math.Max(0f, Math.Max(CoreMin.Y - y, y - CoreMax.Y)));
 
         public static int NodeTier(MapNode n) => NodeTier(n.X, n.Y);
 
@@ -1151,7 +1151,7 @@ namespace Arena
                 areas[a] = new RoomArea
                 {
                     Name = a == 0 ? "Hub" : kind == RoomKind.Node ? NodeRoomName(rooms[a - 1], nodes) : rooms[a - 1].Floating ? (kind == RoomKind.Shop ? "Shop" : kind == RoomKind.BlackMarket ? "Black Market" : FactionMinis.Name((EnemyType)rooms[a - 1].Mini)) : rooms[a - 1].Shape + (kind == RoomKind.Shop ? " (shop)" : kind == RoomKind.BlackMarket ? " (Black Market)" : kind == RoomKind.Arms ? " (Arms Dealer)" : kind == RoomKind.Medic ? " (Medic)" : kind == RoomKind.Hospital ? " (Field Hospital)" : kind == RoomKind.SafeRoom ? " (Safe Room)" : kind == RoomKind.Builder ? " (builder shop)" : kind == RoomKind.Floor ? " (" + rooms[a - 1].Floor + ")" : ""),
-                    Min = new V2(x0, y0), Max = new V2(x1, y1), Hub = a == 0,
+                    Min = new V2(x0, y0), Max = new V2(x1, y1), Hub = a == 0, Core = a > 0 && IsGridCore(rooms[a - 1]),
                     Kind = kind, Floor = a == 0 ? PathId.None : rooms[a - 1].Floor, Owner = a == 0 ? 0 : rooms[a - 1].Owner, Floating = a > 0 && rooms[a - 1].Floating, Surprise = a == 0 ? (byte)0 : rooms[a - 1].Surprise,
                 };
                 if (a > 0)

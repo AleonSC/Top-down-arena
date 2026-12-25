@@ -9,14 +9,20 @@ static partial class Program
 {
     static void GridRoomsTest()
     {
-        var empty = Expansion.GridCore();  // (the start room with its core: 2 x 1 cells)
-        Check(empty.All(Expansion.IsGridCore) && Expansion.BoughtCount(empty) == 0, "the core is two free rooms that don't count towards the room cap");
+        var empty = Expansion.GridCore();  // (the start room with its core: 2 x 2 cells)
+        Check(empty.All(Expansion.IsGridCore) && empty.Min(r => r.X) == Expansion.CoreMin.X && empty.Max(r => r.X1) == Expansion.CoreMax.X && empty.Min(r => r.Y) == Expansion.CoreMin.Y && empty.Max(r => r.Y1) == Expansion.CoreMax.Y
+            && Expansion.CoreMax.X - Expansion.CoreMin.X == 1800f && Expansion.CoreMax.Y - Expansion.CoreMin.Y == 1800f && Expansion.BoughtCount(empty) == 0, "the core is free rooms, a square of 1800, that don't count towards the room cap");
         var cw = Expansion.Build(empty, Expansion.GridCoreCuts());
-        Check(cw.Doors.Count(d => d.Width >= 100) == 2 && cw.Doors.All(d => d.Width < 100 || d.Width == 900), "the core's inner walls are opened: the hub's two sides full height (" + string.Join(",", cw.Doors.Select(d => d.Width)) + ")");
+        Check(cw.Doors.Length == Expansion.GridCoreCuts().Count && cw.Doors.All(d => d.Width == 450 || d.Width == 900 || d.Width == 1600), "the core's inner walls are opened all along: the hub's four sides and the strips above and below it (" + string.Join(",", cw.Doors.Select(d => d.Width)) + ")");
         Func<float, float, bool> walled = (px, py) => cw.Walls().Any(c => Math.Abs(c.Pos.X - px) <= c.HW && Math.Abs(c.Pos.Y - py) <= c.HH);
-        Check(!walled(0f, 450f) && !walled(1600f, 450f) && walled(800f, 0f) && walled(800f, 900f) && walled(-100f, 450f), "no wall stands across the middle of the hub's sides, but the core's outer walls (the hub's top and bottom) do: one open room");
+        int inside = 0;
+        for (float px = Expansion.CoreMin.X + 20f; px < Expansion.CoreMax.X - 19f; px += 10f)
+            for (float py = Expansion.CoreMin.Y + 20f; py < Expansion.CoreMax.Y - 19f; py += 10f)
+                if (walled(px, py)) inside++;
+        Check(inside == 0 && walled(800f, Expansion.CoreMin.Y) && walled(800f, Expansion.CoreMax.Y) && walled(Expansion.CoreMin.X, 450f) && walled(Expansion.CoreMax.X, 450f),
+            "no bit of wall stands inside the core, not even where its rooms' walls cross, but its outer walls do: one open room (" + inside + " walled)");
         var rooms = Expansion.PlacementsFor(empty, PieceShape.Mono);
-        Check(rooms.Count == 6, "six door spots round the core: two top, two bottom, one each side (" + rooms.Count + ")");
+        Check(rooms.Count == 8 && Enumerable.Range(0, 4).All(sd => rooms.Count(o => o.Side == sd) == 2), "eight door spots round the core, two a side (" + rooms.Count + ")");
         int gc = Expansion.GridCell;
         Check(rooms.All(o => (o.Rooms[0].X - Expansion.GridX0) % gc == 0 && (o.Rooms[0].Y - Expansion.GridY0) % gc == 0 && o.Rooms[0].W == gc && o.Rooms[0].H == gc), "every one is a 9 x 9 cell on the one lattice");
         var right = rooms.First(o => o.Side == 3);
@@ -55,18 +61,19 @@ static partial class Program
         var kinds = new[] { NodeKind.Chest, NodeKind.Relic, NodeKind.Chest, NodeKind.Chest, NodeKind.Relic, NodeKind.Chest };
         for (int i = 0; i < kinds.Length; i++)
         {
-            var n = Expansion.GridNodeFor(7, 0, empty, nodes, kinds[i], i);
+            var n = Expansion.GridNodeFor(7, 0, empty, nodes, kinds[i], i, Expansion.RingTier(i));
             Check(n.HasValue, "ring node " + i + " found a cell");
             if (!n.HasValue) continue;
             Check(!Expansion.NodeClaimed(empty, n.Value) && nodes.All(o => o.Pos.DistanceTo(n.Value.Pos) >= Expansion.NodeApart), "  it is outside the map and " + Expansion.NodeApart / 100 + " tiles from the others");
+            nodes.Add(n.Value);
+            if (Expansion.RingTier(i) > 0) continue;  // (the middle and outer ones are more rooms out: the tiers below)
             List<ExpansionRoom> chain = GridChainTo(empty, n.Value, 3);
-            Check(chain != null && chain.Count - empty.Count <= 2, "  two rooms along the door spots claim it (" + (chain == null ? "none" : chain.Count - empty.Count + " rooms") + ")");
+            Check(chain != null && chain.Count - empty.Count <= 2, "  an inner one: two rooms along the door spots claim it (" + (chain == null ? "none" : chain.Count - empty.Count + " rooms") + ")");
             if (chain != null)
             {
                 var w = Expansion.Build(chain, null, null, new List<MapNode> { n.Value });
                 Check(Expansion.NodeClaimed(chain, n.Value) && w.NodeSpots[0].Equals(n.Value.Pos), "  claimed, the fixture stands at the node: the middle of its room");
             }
-            nodes.Add(n.Value);
         }
 
         // Node tiers: the ring is two inner, two middle and two outer nodes, and a later cycle's relic is outer (they used to all land inner).
@@ -127,8 +134,8 @@ static partial class Program
             gg.Diff.Set(DiffKnob.ArenaExpanding, 1f);
             gg.Expanded.Clear(); gg.Nodes.Clear(); gg.ExpandOpen = true;
         }
-        Run(s, dt, 0.6f, () => cg.Expanded.Count == 2, noPicks);
-        Check(g.Expanded.Count == 2 && cg.Expanded.Count == 2 && g.Expanded.All(Expansion.IsGridCore) && g.Openings.Count == 2 && cg.Openings.Count == 2, "a Grid run's bare map gets its core, with the walls inside open, on both screens");
+        Run(s, dt, 0.6f, () => cg.Expanded.Count == CoreBoxes, noPicks);
+        Check(g.Expanded.Count == CoreBoxes && cg.Expanded.Count == CoreBoxes && g.Expanded.All(Expansion.IsGridCore) && g.Openings.Count == Expansion.GridCoreCuts().Count && cg.Openings.Count == Expansion.GridCoreCuts().Count, "a Grid run's bare map gets its core, with the walls inside open, on both screens");
         Check(g.ExpandingOn && cg.ExpandingOn, "the Expanding arena is a Grid run");
     }
 }

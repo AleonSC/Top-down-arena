@@ -755,6 +755,7 @@ static partial class Shot {
           new[] { CoreLayouts.Chest, 450, 950, (int)ChestKind.Upgrade + 1 }, new[] { CoreLayouts.Chest, 1750, 350, (int)ChestKind.Relic + 1 },
           new[] { CoreLayouts.Shifter, 1150, 900, 200, 50, 0, 900, 1100, 1, 0, 0, 0, 90 }, new[] { CoreLayouts.Shifter, 1900, 600, 50, 200, 0, 800, 1200, 1, 500, 2, 150, 0 },
         };
+        for (int k = CoreLayouts.All[ki].Pieces.Length; k < list.Count; k++) list[k] = CoreLayouts.Lift(list[k]);  // (laid out on the 2 x 1 core)
         if (Environment.GetEnvironmentVariable("COREENEMY") != null)  // (enemy pieces: a faction role and an ASLEEP kind with its radius, COREENEMY=<radius in design px>)
         {
           list.Add(CoreLayouts.EnemyPiece(SetSpawn.RoleAt(FactionRole.Guard, 300, 200, 3)));

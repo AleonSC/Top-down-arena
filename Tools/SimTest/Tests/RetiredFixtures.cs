@@ -9,8 +9,10 @@ using Arena;
 // `BareSlate` runs a check on the game as it ships (no cells, bare core, only the Default hub).
 static partial class Program
 {
+    static readonly int CoreBoxes = Expansion.GridCore().Count;  // a Grid run's core in `Game.Expanded`: the first room built is Expanded[CoreBoxes]
     static CellLayout[] retiredCells;
     static int[][][] retiredCore;
+    static CoreLayout[] shippedCore;  // the core plans in the code (before the retired ones took their place)
 
     /// Retired/ in the repository (walking up from the working folder).
     static string RetiredDir()
@@ -41,9 +43,10 @@ static partial class Program
                 continue;
             var pieces = new List<int[]>();
             foreach (var item in f[1].Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries))
-                pieces.Add(Array.ConvertAll(item.Split(','), int.Parse));
+                pieces.Add(CoreLayouts.Lift(Array.ConvertAll(item.Split(','), int.Parse)));  // (drawn on the 2 x 1 core: its middle now)
             core.Add(new CoreLayout { Name = f[0], Blurb = "", Pieces = pieces.ToArray() });
         }
+        shippedCore = CoreLayouts.All;
         CoreLayouts.All = core.ToArray();  // (the ten old plans, in their old order: Colonnade 0 ... Pinball 9)
         retiredCore = Array.ConvertAll(CoreLayouts.All, c => c.Pieces);
         Layouts.ClearAdded();
@@ -170,12 +173,12 @@ static partial class Program
             Check(g.Layout == LayoutId.Default && cg.Layout == LayoutId.Default && g.ActiveLayout != null && g.ActiveLayout.Solids.All(x => x.Edge || !Layouts.Get(LayoutId.Default).Solids.Contains(x)),
                 "with no Hunt hub plans a regular wave's plan is the bare Default hub, on both machines (" + g.Layout + ")");
             foreach (var gg in new[] { g, cg }) { gg.Diff.Set(DiffKnob.ArenaExpanding, 1f); gg.Expanded.Clear(); gg.Nodes.Clear(); gg.ExpandOpen = true; }
-            Run(s, dt, 0.6f, () => cg.Expanded.Count == 2, noPicks);
+            Run(s, dt, 0.6f, () => cg.Expanded.Count == CoreBoxes, noPicks);
             g.Players[g.MyId].Hand[0] = (int)Expansion.MakePieceCard(PieceShape.Mono);
             var spot = Expansion.PlacementsFor(g.Expanded, PieceShape.Mono).First();
             g.PlayPieceCard(0, spot.Orient, spot.X, spot.Y);
-            Run(s, dt, 1f, () => cg.Expanded.Count == 3, noPicks);
-            Check(g.Expanded.Count == 3 && cg.Expanded.Count == 3 && g.State == MatchState.Fighting, "a run on the bare slate builds a piece on both machines");
+            Run(s, dt, 1f, () => cg.Expanded.Count == CoreBoxes + 1, noPicks);
+            Check(g.Expanded.Count == CoreBoxes + 1 && cg.Expanded.Count == CoreBoxes + 1 && g.State == MatchState.Fighting, "a run on the bare slate builds a piece on both machines");
         });
     }
 }

@@ -152,7 +152,7 @@ static partial class Program
             gg.Diff.Set(DiffKnob.ArenaExpanding, 1f);
             gg.Expanded.Clear(); gg.Nodes.Clear(); gg.ExpandOpen = true;
         }
-        Run(s, dt, 0.6f, () => cg.Expanded.Count == 2, noPicks);
+        Run(s, dt, 0.6f, () => cg.Expanded.Count == CoreBoxes, noPicks);
         var place = typeof(Game).GetMethod("PlaceFloatingRooms", flags);
         var cycleField = typeof(Game).GetField("floatCycle", flags);
         cycleField.SetValue(g, -1);

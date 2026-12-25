@@ -349,6 +349,8 @@ namespace Arena
                         foreach (var w in ways)
                             d = Math.Min(d, from.DistanceTo(w) + w.DistanceTo(m));
                         d = ways.Count == 0 ? m.DistanceTo(from) : d;
+                        if (Math.Min(Math.Min(m.X - a.Min.X, a.Max.X - m.X), Math.Min(m.Y - a.Min.Y, a.Max.Y - m.Y)) < Rooms.WallT)
+                            d += 100000f;  // (a cell along the walls shows only from the side: after all the others, or a bot stands by the door staring at the one beside it)
                         if (d < bd)
                         {
                             bd = d;

@@ -1192,7 +1192,9 @@ namespace Arena
                     if (NearSolid(p, hitR + 6f))
                         d += 1f;
                     var ar = CurrentWorld.Areas[CurrentWorld.AreaAt(p)];
-                    float edge = Math.Min(Math.Min(p.X - ar.Min.X, ar.Max.X - p.X), Math.Min(p.Y - ar.Min.Y, ar.Max.Y - p.Y));
+                    bool core = ar.Core || ar.Hub && CurrentWorld.GridCore;  // (a Grid run's core is one open room: its outer walls)
+                    V2 arLo = core ? Expansion.CoreMin : ar.Min, arHi = core ? Expansion.CoreMax : ar.Max;
+                    float edge = Math.Min(Math.Min(p.X - arLo.X, arHi.X - p.X), Math.Min(p.Y - arLo.Y, arHi.Y - p.Y));
                     if (edge < 50f && !ar.Hall)
                         d += 0.3f * (50f - edge) / 50f;
                 }

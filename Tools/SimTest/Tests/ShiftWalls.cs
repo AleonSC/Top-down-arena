@@ -133,7 +133,7 @@ static partial class Program
         for (int f = 0; f < 60 * 8 && g.State != MatchState.Fighting; f++) Step(host, dt);
         g.Bot = false;
         g.Diff.Set(DiffKnob.ArenaExpanding, 1f); g.Expanded.Clear(); g.Nodes.Clear(); g.ExpandOpen = true;
-        for (int f = 0; f < 60 * 3 && g.Expanded.Count != 4; f++) Step(host, dt);
+        for (int f = 0; f < 60 * 3; f++) Step(host, dt);  // (the core goes up, the first enemies come)
         var me = g.Me;
         {
             var edit = CellLayoutEdits.Clone(CellLayoutEdits.Original(0));
