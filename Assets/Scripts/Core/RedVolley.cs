@@ -62,6 +62,15 @@ namespace Arena
             }
         }
 
+        /// Host: seconds until the shots `e` has warned of leave; below 0 when there are none.
+        float WarnedLeft(Enemy e)
+        {
+            foreach (var s in pendingShots)
+                if (s.Enemy == e.Id && s.Step == (e.Boss?.Step ?? -1))
+                    return s.T;
+            return -1f;
+        }
+
         /// Host: drop the warned shots still waiting (a wave or a match ending).
         void ClearRedVolleys() => pendingShots.Clear();
     }

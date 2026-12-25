@@ -24,7 +24,8 @@ namespace Arena
     public class QueenState : BossFight<QueenStage, QueenTurn>  // TransT: > 0 changing phase (can't be hurt), counting down
     {
         public QueenState() { Step = 0; }
-        public float Aux;                // the nectar spray's sweep, 0..1 across its 140 degrees
+        public float Aux;                // the nectar spray's sweep, 0..1 across its 140 degrees; in the last stand, which way the spiral's first arm points
+        public int FlingSide = -1;       // which side her next bombers go out on (1: to the right of the way to you), for her moves (QueenMoves.cs)
         public readonly List<QueenCell> Cells = new List<QueenCell>();
         public bool CloudOn, CloudHome;  // the swarm cloud, and whether it's flying back to her
         public V2 Cloud, CloudDisp;
@@ -46,7 +47,7 @@ namespace Arena
     {
         // Health at which each phase starts (the same as the Warden's).
         const float HoneycombAt = 0.65f, FrenzyAt = 0.3f, QueenLastStandAt = 0.1f;
-        const float QueenTransTime = 2f;
+        public const float QueenTransTime = 2f;
         // Swarm: drones (shield), bombers, fan, rings.
         const float QueenSwarmHp = 3f;      // her drones have 3x normal shard health
         const int QueenSwarmCap = 8;
@@ -61,7 +62,8 @@ namespace Arena
         const float EggHatch = 6f;
         public const float HiveCell = 70f;  // the hex cells' size (centre to corner)
         public const float CellWarn = 0.9f, CellLife = 1.4f;
-        const float CellEvery = 1.5f, CellDamage = 18f, CellShare = 0.26f;
+        public const float CellEvery = 1.5f;
+        const float CellDamage = 18f, CellShare = 0.26f;
         const float SprayEvery = 0.1f, SpraySpeed = 230f, SpraySweep = 1.1f;
         public const float HoneyRadius = 40f, HoneySlow = 0.55f;
         const float HoneyLife = 3f;
@@ -71,8 +73,11 @@ namespace Arena
         const float CloudSpeed = 170f, CloudHomeSpeed = 320f, CloudTime = 6f, BeeDamage = 8f;
         public const float DiveRadius = 110f;
         public const float DiveLand = 1.3f;
-        const float DiveTime = 2f, DiveTrack = 0.5f, DiveDamage = 25f;
-        const int Dives = 3;
+        public const float DiveTime = 2f;
+        const float DiveTrack = 0.5f, DiveDamage = 25f;
+        public const int Dives = 3;
+        // Her guns: seconds between volleys, and before a turn's first (Swarm's bombers, fan and rings; Frenzy's barrage; the last stand's spiral and bombers).
+        const float QueenShotsAt = 0.6f, BombersEvery = 0.9f, QueenFanEvery = 0.9f, QueenRingEvery = 1.6f, BarrageEvery = 0.9f, SwirlEvery = 0.09f, SwirlTurn = 0.21f, LastBombsEvery = 2f, LastStandFly = 300f;
 
         static readonly QueenTurn[][] QueenTurns =
         {
@@ -237,7 +242,7 @@ namespace Arena
             if (q.TransT > 0f || q.Turn == QueenTurn.LastStand)
             {
                 V2 to = q.TransT > 0f ? new V2(Width / 2f, q.TransTo >= QueenStage.Frenzy ? 400f : 150f) : ArenaMid;
-                speed = q.TransT > 0f ? 380f : 300f;
+                speed = q.TransT > 0f ? 380f : LastStandFly;
                 return e.Pos.FartherThan(to, 6f) ? (to - e.Pos).Normalized() : V2.Zero;
             }
             if (q.Turn == QueenTurn.Cells || q.Turn == QueenTurn.Spray || q.Turn == QueenTurn.Dive)
@@ -410,7 +415,7 @@ namespace Arena
             q.WaveT = 0f;
             q.Dives = 0;
             q.DiveT = 0f;
-            e.FireT = 0.6f;  // a beat before each turn starts firing
+            e.FireT = QueenShotsAt;  // a beat before each turn starts firing
             switch (q.Turn)
             {
                 case QueenTurn.Drones:
@@ -468,7 +473,7 @@ namespace Arena
             switch (q.Turn)
             {
                 case QueenTurn.Bombers:  // one explosive drone per player, swooping round to come at them from the side
-                    e.FireT = 0.9f;
+                    e.FireT = BombersEvery;
                     BroadcastSound(Sfx.BossBuzz);
                     q.FlankSide = -q.FlankSide;
                     foreach (var p in Players.Values)
@@ -476,12 +481,12 @@ namespace Arena
                             LaunchFlanker(e, p, q.FlankSide);
                     break;
                 case QueenTurn.Fan:  // aimed fan, with gaps wide enough to slip through even up close
-                    e.FireT = 0.9f;
+                    e.FireT = QueenFanEvery;
                     for (int i = 0; i < 5; i++)
                         WarnedShot(e, aim + (i - 2) * 0.22f, 200f, Defs.PierceShot);
                     break;
                 case QueenTurn.Rings:
-                    e.FireT = 1.6f;
+                    e.FireT = QueenRingEvery;
                     e.Ang += 0.15f;
                     EnemyRing(e, 20, e.Ang, 100f, Defs.BigShot);
                     break;
@@ -503,7 +508,7 @@ namespace Arena
                     break;
                 }
                 case QueenTurn.Barrage:  // two per player: where you are, and where you're heading
-                    e.FireT = 0.9f;
+                    e.FireT = BarrageEvery;
                     BroadcastSound(Sfx.BossBuzz);
                     foreach (var p in Players.Values)
                     {
@@ -516,14 +521,14 @@ namespace Arena
                     }
                     break;
                 case QueenTurn.LastStand:  // in the middle: a three-armed spiral, and a bomber at everyone every 2 s
-                    e.FireT = 0.09f;
+                    e.FireT = SwirlEvery;
                     if (e.Pos.FartherThan(ArenaMid, 8f))
                         break;
-                    e.Ang += 0.21f;
+                    e.Ang += SwirlTurn;
                     EnemyRing(e, 3, e.Ang, 150f, Defs.SmallShot);
                     if (q.BombT <= 0f)
                     {
-                        q.BombT = 2f;
+                        q.BombT = LastBombsEvery;
                         BroadcastSound(Sfx.BossBuzz);
                         foreach (var p in Players.Values)
                             if (!p.Downed)
@@ -534,6 +539,44 @@ namespace Arena
                     e.FireT = 0.1f;
                     break;
             }
+        }
+
+        /// The turn before (-1) or after (+1) this one in its phase's round.
+        public static QueenTurn QueenTurnBeside(QueenState q, int by) => q.Beside(QueenTurns, by);
+
+        /// Every host tick: when her next volley leaves, whatever her fire rate (`pace`: seconds of FireT a second), in the breather before a turn
+        /// too, for her moves (QueenMoves.cs); her last stand's volleys are its bombers.
+        void QueenBeat(Enemy e, float pace)
+        {
+            var q = e.Queen;
+            if (q == null || pace <= 0f)
+                return;
+            bool rest = q.Turn == QueenTurn.Rest;
+            var turn = q.TransT > 0f || q.Step < 0 ? QueenTurn.Rest : rest ? QueenTurnBeside(q, 1) : q.Turn;
+            float every = turn == QueenTurn.Bombers ? BombersEvery : turn == QueenTurn.Fan ? QueenFanEvery : turn == QueenTurn.Rings ? QueenRingEvery : turn == QueenTurn.Barrage ? BarrageEvery : 0f;
+            float left = (rest ? QueenShotsAt : Math.Max(0f, e.FireT)) / pace;
+            q.ShotEvery = every / pace;
+            if (turn == QueenTurn.Fan)
+            {
+                float warned = rest ? -1f : WarnedLeft(e);
+                left = warned >= 0f ? warned : left + RedWarnTime;
+            }
+            else if (turn == QueenTurn.Bombers)
+            {
+                float side = -q.FlankSide;
+                var p = PlayerOrNull(e.TargetId);
+                if (p != null)
+                    FlankPoint(e, p, ref side);
+                q.FlingSide = side < 0f ? -1 : 1;
+            }
+            else if (turn == QueenTurn.LastStand)  // they go with the spiral's first shots once their own time is up and she's in the middle
+            {
+                q.ShotEvery = every = LastBombsEvery;
+                q.Aux = e.Ang + SwirlTurn * Math.Min(1f, Math.Max(0f, 1f - e.FireT / SwirlEvery));
+                float bombs = Math.Max(q.BombT, (e.Pos.DistanceTo(ArenaMid) - 8f) / LastStandFly), step = SwirlEvery / pace;
+                left += Math.Max(0f, (float)Math.Ceiling((bombs - left) / step)) * step;
+            }
+            q.ShotIn = every <= 0f ? 0f : left + (rest ? Math.Max(0f, q.TurnLen - q.TurnT) : 0f);
         }
 
         void TrackPlayerSpeeds(QueenState q, float dt)
@@ -627,38 +670,36 @@ namespace Arena
         /// onto where they stand and dives in from the side, so shooting at the Queen doesn't catch it on the way.
         void LaunchFlanker(Enemy queen, Player p, float side)
         {
-            V2 u = (p.Pos - queen.Pos).Normalized();
-            if (u.IsZero)
-                u = new V2(0f, 1f);
-            // The flank point: FlankOut from the player, square to their side of the Queen (90 degrees round from her); near
-            // an edge it tries 75, 105, 60 and 120 degrees, then the other side, before settling for the nearest that fits.
-            V2 flank = default(V2);
-            bool found = false;
-            foreach (float s2 in new[] { side, -side })
-            {
-                foreach (float deg in new[] { 90f, 75f, 105f, 60f, 120f })
-                {
-                    V2 at = p.Pos + (-u).Rotated(s2 * deg * MathX.Pi / 180f) * FlankOut;
-                    if (ClampToArena(at, 40f).DistanceTo(at) < 1f)
-                    {
-                        flank = at;
-                        side = s2;
-                        found = true;
-                        break;
-                    }
-                }
-                if (found)
-                    break;
-            }
-            if (!found)
-                flank = ClampToArena(p.Pos + u.Orthogonal() * (side * FlankOut), 40f);
-            float heading = u.Angle + side * 1.2f;  // out to that side first
+            V2 flank = FlankPoint(queen, p, ref side), u = (p.Pos - queen.Pos).Normalized();
+            float heading = (u.IsZero ? new V2(0f, 1f) : u).Angle + side * 1.2f;  // out to that side first
             var b = SpawnEnemyAt(EnemyType.HiveBomber, queen.Pos + V2.FromAngle(heading) * (queen.Radius + 8f), 0.15f, queen.Id);
             b.Phase = 1;
             b.Waypoint = flank;
             b.Facing = heading;
             b.TargetId = p.Id;
             b.RetargetT = 99f;  // it keeps to the player it was sent at (unless they go down)
+        }
+
+        static readonly float[] FlankTries = { 90f, 75f, 105f, 60f, 120f };
+
+        /// The flank point: FlankOut from the player, square to their side of the Queen (90 degrees round from her); near an edge it tries 75, 105, 60
+        /// and 120 degrees, then the other side (`side` turns over), before settling for the nearest that fits.
+        V2 FlankPoint(Enemy queen, Player p, ref float side)
+        {
+            V2 u = (p.Pos - queen.Pos).Normalized();
+            if (u.IsZero)
+                u = new V2(0f, 1f);
+            for (int k = 1; k >= -1; k -= 2)
+                foreach (float deg in FlankTries)
+                {
+                    V2 at = p.Pos + (-u).Rotated(k * side * deg * MathX.Pi / 180f) * FlankOut;
+                    if (ClampToArena(at, 40f).DistanceTo(at) < 1f)
+                    {
+                        side *= k;
+                        return at;
+                    }
+                }
+            return ClampToArena(p.Pos + u.Orthogonal() * (side * FlankOut), 40f);
         }
 
         /// A flanking bomber's flight (EnemyAI's movement): it steers at a limited turn rate, so it swoops round.
@@ -822,7 +863,7 @@ namespace Arena
             if (!has)
                 return;
             var q = e.Queen ?? (e.Queen = new QueenState());
-            int stage = (int)q.Stage, turn = (int)q.Turn, transTo = (int)q.TransTo, dives = q.Dives, step = q.Step + 1;
+            int stage = (int)q.Stage, turn = (int)q.Turn, transTo = (int)q.TransTo, dives = q.Dives;
             bool wasOn = q.CloudOn;
             s.Byte(ref stage);
             s.Byte(ref turn);
@@ -836,10 +877,10 @@ namespace Arena
             s.Vec(ref q.Shadow);
             s.Float(ref q.DiveT);
             s.Byte(ref dives);
-            s.Byte(ref step);  // (for the Brood Mother's swell before her eggs: QueenSwell)
+            q.SyncBeat(s);  // (BossFight.cs; and for the Brood Mother's swell before her eggs: QueenSwell)
+            s.SByte(ref q.FlingSide);
             if (s.Reading)
             {
-                q.Step = step - 1;
                 q.Stage = (QueenStage)stage;
                 q.Turn = (QueenTurn)turn;
                 q.TransTo = (QueenStage)transTo;
@@ -877,6 +918,9 @@ namespace Arena
                 if (q.Turn == QueenTurn.Dive && q.Dives < Dives)
                     q.DiveT += dt;
                 TickQueenCells(q, dt);
+                q.CountDown(dt);
+                if (q.Turn == QueenTurn.LastStand)
+                    q.Aux += SwirlTurn / SwirlEvery * dt;
             }
             q.CloudDisp = V2.Lerp(q.CloudDisp, q.Cloud, 1f - (float)Math.Exp(-14.0 * dt));
         }

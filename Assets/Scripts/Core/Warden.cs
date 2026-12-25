@@ -40,7 +40,6 @@ namespace Arena
         public float ExposedT;           // > 0: caught in its own searchlight: blinded, not firing, taking more damage
         public float StunT;              // > 0: hit by its own stun shot, parried back: frozen
         public float FanAim, FanWarn;    // the aimed fan: where the next volley goes, and its warning time left
-        public float ShotIn, ShotEvery;  // replicated, with Step and TurnLen: seconds to its next volley, and between one and the next (0: this turn hasn't any), for its moves (WardenBeat, WardenMoves.cs)
         public readonly List<WardenGate> Gates = new List<WardenGate>();
 
         // Host only.
@@ -571,11 +570,7 @@ namespace Arena
         bool fanPending;  // host: a fan volley has been warned of and fires next
 
         /// The turn before (-1) or after (+1) this one in its phase's round.
-        public static WardenTurn WardenTurnBeside(WardenState w, int by)
-        {
-            var list = StageTurns[(int)w.Stage];
-            return list[((w.Step + by) % list.Length + list.Length) % list.Length];
-        }
+        public static WardenTurn WardenTurnBeside(WardenState w, int by) => w.Beside(StageTurns, by);
 
         /// Every host tick: when its next volley leaves. It fires faster the later the wave and the harder the difficulty (`pace`: seconds of
         /// FireT a second), so its moves are timed by this (WardenMoves.cs), in the breather before a turn too.
@@ -1235,10 +1230,7 @@ namespace Arena
             s.Float(ref w.StunT);
             s.Float(ref w.FanAim);
             s.Float(ref w.FanWarn);
-            s.SByte(ref w.Step);
-            s.Float(ref w.TurnLen);
-            s.Float(ref w.ShotIn);
-            s.Float(ref w.ShotEvery);
+            w.SyncBeat(s);  // (BossFight.cs)
             s.Int(ref w.NetId);
             s.Float(ref w.NetT);
             s.Vec(ref w.NetFrom);
@@ -1280,9 +1272,7 @@ namespace Arena
                 w.ExposedT = Math.Max(0f, w.ExposedT - dt);
                 w.StunT = Math.Max(0f, w.StunT - dt);
                 w.FanWarn = Math.Max(0f, w.FanWarn - dt);
-                w.ShotIn -= dt;
-                if (w.ShotIn < 0f)
-                    w.ShotIn = w.ShotEvery > 0f ? w.ShotEvery - (-w.ShotIn % w.ShotEvery) : 0f;
+                w.CountDown(dt);
                 if (w.Turn == WardenTurn.Spiral && w.ShotEvery > 0f)
                     w.Aux += SpiralTurn * dt / w.ShotEvery;
                 if (w.NetId != 0)

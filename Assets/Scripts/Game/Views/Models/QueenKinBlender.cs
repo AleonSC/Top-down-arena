@@ -71,13 +71,18 @@ namespace Arena
             float rate = beeDt > 0f && beeDt < 0.35f && beePose[3] != 0f ? Mathf.Clamp(MathX.WrapPi(e.Facing - beePose[2]) / beeDt / 4f, -1f, 1f) : 0f;
             beePose[2] = e.Facing; beePose[3] = 1f;
             float down = BeeEase(0, dive ? 1f : 0f), bank = BeeEase(1, rate), dash = Mathf.Max(down, BmDash(e)), pulse = 0.5f + 0.5f * Mathf.Sin(t * fuse + e.Id);
-            float pitch = g.Pitch + 0.2f * dash + 0.2f * down, nod = g.Nod - 0.16f * dash - 0.14f * down, z = g.Z + g.Bob * Mathf.Sin(t * 6f + e.Id) * (1f - down), tint = mTintA;
+            float pitch = g.Pitch + 0.2f * dash + 0.2f * down, nod = g.Nod - 0.16f * dash - 0.14f * down, z = g.Z + g.Bob * Mathf.Sin(t * 6f + e.Id) * (1f - down), tint = mTintA, unit = mU;
+            if (QnSlung(e, t, out Vector3 slung, out float size))  // (flung off the tip of her sac: QueenMoves.cs)
+            {
+                mAlpha = 1f; mU *= size;
+                pitch -= 0.9f * (1f - size) / 0.55f;
+            }
             var was = mTintCol;
             if (down > 0f)
             {
                 mTintCol = new Rgba(1f, 0.2f, 0.06f); mTintA = Mathf.Max(tint, (0.1f + 0.26f * pulse) * down);
             }
-            BmBeeBody(m, g, lv, e.Id, V3(0f, 0f, z), pitch, nod, 0.75f * bank, 0f, 0.35f + 0.6f * dash, dash > 0.5f ? 0.02f : 0.12f, true, t, out _, out _, out _);
+            BmBeeBody(m, g, lv, e.Id, slung + V3(0f, 0f, z), pitch, nod, 0.75f * bank, 0f, 0.35f + 0.6f * dash, dash > 0.5f ? 0.02f : 0.12f, true, t, out _, out _, out _);
             // its bomb, hanging from the ring at its waist: it trails level as it flies, swings out as it turns
             float hang = 0.40f - 0.26f * dash - 0.1f * down + 0.05f * Mathf.Sin(t * 4.3f + e.Id), aside = -0.25f * bank;
             BmPlace(V3(-8.6f, 0f, -0.2f), V3(Mathf.Cos(hang), aside, Mathf.Sin(hang)), Vector3.forward);
@@ -102,6 +107,7 @@ namespace Arena
                     float k = (t * 14f + i * 0.25f) % 1f, a = HHash(n) * MathX.Tau;
                     MsArcing(spark, spark + V3(-3f - 7f * HHash(n + 9), Mathf.Cos(a) * 6f, Mathf.Sin(a) * 6f) * (0.4f + 0.6f * k), 0.45f * (1.2f - k), hot.Mix(Rgba.White, 0.4f), n, 2);
                 }
+            mU = unit;
             MsWhole();
             return true;
         }
@@ -138,7 +144,7 @@ namespace Arena
                 mAlpha = 1f;  // (it's there already: no ghost of itself)
                 size = 0.6f + 0.4f * flown;
                 tilt = -5.2f * back;
-                at = V3((from.X * mDir.X + from.Y * mDir.Y) / mU * back, (from.X * mSide.X + from.Y * mSide.Y) / mU * back, 90f / mU * Mathf.Sin(Mathf.PI * flown) + 30f * back);
+                at = V3((from.X * mDir.X + from.Y * mDir.Y) / mU * back, (from.X * mSide.X + from.Y * mSide.Y) / mU * back, 90f / mU * Mathf.Sin(Mathf.PI * flown) + (queenTipHigh > 0f ? queenTipHigh / mU - 25f * size : 30f) * back);
                 at += V3(-Mathf.Sin(tilt), 0f, 1f - Mathf.Cos(tilt)) * (25f * size);  // (round its middle)
             }
             else

@@ -1,6 +1,7 @@
 #!/bin/bash
 # Usage: Tools/Blender/build.sh <model>   (warden, colossus, devourer, duelist, eclipse, herald, lich, queen, reapers, singularity, hive, cult, infall, court, quarry, larder, squall, zombies)
 #        Tools/Blender/build.sh wardenmoves                (the Warden's animations and his coat's cloth: WardenMoves.bytes, 20 s; BLEND=<file.blend> saves the scene too)
+#        Tools/Blender/build.sh queenmoves                 (the Hive Queen's animations and her egg sac's soft body: QueenMoves.bytes, 50 s)
 #        Tools/Blender/build.sh hive [Worker Soldier ...]   (the Hive faction and the Queen's HiveDrone, HiveDroneGold, HiveBomber, HiveEgg: those, or all twelve)
 #        Tools/Blender/build.sh cult [Wisp Acolyte ...]     (the Twin Reapers' cult: those, or all eight)
 #        Tools/Blender/build.sh penumbral [Ember Nova ...] (the Eclipse's faction, the Penumbral Court: those, or all eight)
@@ -49,5 +50,6 @@ case "$1" in
   queen) "$V/bin/python" queen.py "$out/HiveQueen.bytes" ;;
   herald) "$V/bin/python" herald.py "$out/StormHerald.bytes" ;;
   wardenmoves) "$V/bin/python" warden_moves.py "$out/WardenMoves.bytes" ;;
+  queenmoves) "$V/bin/python" queen_moves.py "$out/QueenMoves.bytes" ;;
   *) "$V/bin/python" "$1.py" "$out/${1^}.bytes" ;;
 esac
