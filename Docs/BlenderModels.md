@@ -14,7 +14,7 @@ the figure built in code. Waiting for the owner's pick. Top-down is unchanged.
 | Twin Reapers, Dual Reaper | yes | `ReaperBlender.cs`, their moves animated (`ReaperMoves.cs`) |
 | Storm Herald | yes | `HeraldBlender.cs`, his moves animated (`HeraldMoves.cs`) |
 | Hive Queen | yes | `QueenBlender.cs`, her moves animated (`QueenMoves.cs`) |
-| Devourer | yes | `DevourerBlender.cs` |
+| Devourer | yes | `DevourerBlender.cs`, its moves animated (`DevourMoves.cs`) |
 | Singularity | yes | `OmenBlender.cs`, its moves animated (`SingMoves.cs`) |
 | Eclipse | yes | `OmenBlender.cs` |
 
@@ -421,6 +421,36 @@ Status: **built (Dec 25)**, 3D view only; top-down is unchanged.
 
 A new clip: `m.clip(name, length, loops)` in `herald_moves.py`, then a case in `HeAttack` (`HeraldMoves.cs`).
 
+## The Devourer's moves
+
+Status: **built (Dec 25)**, 3D view only; top-down is unchanged.
+
+- `Tools/Blender/devourer_moves.py` has the 29 clips: its spine in ten places (laid along a path, always as long as it is), its mouth's way, how wide it is, its hooks and how fast its teeth go round, the lumps going down it, bile and fire in its
+  throat; its flesh is a soft body that drags after its head, wobbles and spreads on the floor, and the floor it breaks is two bursts of rigid bodies (`bIn`, `bOut`). In and out of the floor it follows a track (`c.line`), so the body goes
+  through where its head did. `Tools/Blender/build.sh devourermoves` writes `Assets/Resources/Models/DevourerMoves.bytes` (1 MB). `ONLY=<clip>` builds one, `CLOTH=0` leaves the flesh out, `BLEND=<file.blend>` saves the scene.
+- `DevourMoves.cs` picks the clip and its time (`DvClip`, `DvAttack`; `DvLunge`, `DvBurrow` and `DvFull` go first), and lays the worm, its skin and its maw out from it (`DvPose`); what's under the floor isn't drawn (`DvFloor`). The game adds
+  its crawl, and the body coming round after its head as it turns. Underground its back shows over the ripple (`DrawDevourerUnder`, the clip `Swim`, along the way it has come), and holes, rubble and dust stay where it broke the floor
+  (`DvHoles`, `DrawDevourerAir`). Bile and morsels fly out of its mouth to where they land (`DvThrown`). Without the file it's posed in code as before (`DevourerBlender.cs`).
+- **On the strike, always**: its lunges, lobs and jaws go by the fight's own clock (`DevourState.ActT`, every `Game.DevourEvery(turn)`), its shots by `ShotIn` and `ShotEvery` (`DevourBeat` in `Core/Devourer.cs`; suite `devourbeat`); `Arm` says
+  which way its spiral's streams leave.
+
+| Turn | What it does |
+|---|---|
+| Spiral, and the breather after | curls up, then lies along its two streams, one out of each end, and spins like a wheel, spitting; staggers off giddy |
+| Snap | draws back into a spring while the line shows, is let go flat out, bites shut on the spot, worries it and gulps |
+| Hungry | brings its morsels up, crawls after them on its belly, heaving a ring of shots off its body, and pounces on each |
+| Inhale | breathes out, braces its tail and drags the air in, gasp after gasp, swelling from the throat back; claps shut and belches |
+| Swallowed | gulps whoever it caught, who goes down it and kicks as a lump in its side; hurls them out in a gush of bile |
+| Bile | brings a lump up from its belly into its throat, rears back and lobs it |
+| Burrow | rears and goes over into the floor head first, all of it after its head; its back rolls over the ripple; bursts out with its mouth wide under you, once over in an arch and straight down again, once to fall on its belly |
+| Frenzy | the same spring, and hammers its mouth into the floor: the ring of shots comes off the blow |
+| Jaws | hooks its own lips and tears its mouth wide as the teeth show, claps it shut as they fly, and grinds them together |
+| Vomit | retches twice, then heave after heave of it, a lump up its neck for each |
+| Change of phase | gulps down three great lumps, each leaves it fatter, and roars bile; tears its own mouth wider three times and roars fire |
+| The last meal | winds itself into a nest in the middle, its maw turned up in the midst of it, turning with its spiral, and swallows the air |
+
+A new clip: `m.clip(name, length, loops)` in `devourer_moves.py`, then a case in `DvAttack` (`DevourMoves.cs`).
+
 ## The heroes
 
 `heroes.py` builds a file a class (`build.sh heroes [Knight ...]`: 15 to 35 s each, all three roles in it), from `hero_kit.py` (a body, limbs, hands, boots, straps, cloth,
@@ -576,7 +606,7 @@ Eight players walking with their weapons, one of each class, the whole scene (4.
 ## Previews
 
 `VIEW=3d NINJA=0 MODELCLEAN=1 MODELSHEET=enemies:Warden MODELTURN=0.5 ZOOM=4 CAMAT=600,300 Tools/Preview/shot.sh x hud 1 -50 1`; add
-`WARDENOLD=1` for the figure built in code. His moves, through the real fight: `WARDENMOVE=Fan,0 NINJA=0 VIEW=3d ZOOM=3 CAMAT=warden FRAMES=60 CLIPSTEP=2 FPS=30 Tools/Preview/clip.sh fan hud -50 9 1`; the Queen's: `QUEENMOVE=Bombers,0,20 CAMAT=queen` the same way, the Reapers': `REAPERMOVE=Lines,0 CAMAT=dusk` (or `dawn`, `reapers`), the Singularity's: `SINGMOVE=-Slingshot,0.4 CAMAT=sing` (`-`: from the breather before that turn), the Colossus's: `COLMOVE=-Stomps CAMAT=col`, the Duelist's: `DUELMOVE=-Lunge CAMAT=duel` (also `Parried`, `ToMasquerade`, `ToToTheDeath`, `ToLastStand`), the Lich's: `LICHMOVE=-Sweep CAMAT=lich` (also `Open`, `ToHarvest`, `ToUndeath`, `ToLastStand`); the Storm Herald's: `HERALDMOVE=-Rods CAMAT=herald` (also `Mark`, the Conductor's, `ToGale`, `ToSupercell`, `ToLastStand`; `HERALDWIND=1`: the wind the other way). The bees: `MODELSHEET=enemies:Worker,Soldier~p1,Hornet~p1~wind0.7,HoneyLobber~lob0.8` (each with its state:
+`WARDENOLD=1` for the figure built in code. His moves, through the real fight: `WARDENMOVE=Fan,0 NINJA=0 VIEW=3d ZOOM=3 CAMAT=warden FRAMES=60 CLIPSTEP=2 FPS=30 Tools/Preview/clip.sh fan hud -50 9 1`; the Queen's: `QUEENMOVE=Bombers,0,20 CAMAT=queen` the same way, the Reapers': `REAPERMOVE=Lines,0 CAMAT=dusk` (or `dawn`, `reapers`), the Singularity's: `SINGMOVE=-Slingshot,0.4 CAMAT=sing` (`-`: from the breather before that turn), the Colossus's: `COLMOVE=-Stomps CAMAT=col`, the Duelist's: `DUELMOVE=-Lunge CAMAT=duel` (also `Parried`, `ToMasquerade`, `ToToTheDeath`, `ToLastStand`), the Lich's: `LICHMOVE=-Sweep CAMAT=lich` (also `Open`, `ToHarvest`, `ToUndeath`, `ToLastStand`); the Storm Herald's: `HERALDMOVE=-Rods CAMAT=herald` (also `Mark`, the Conductor's, `ToGale`, `ToSupercell`, `ToLastStand`; `HERALDWIND=1`: the wind the other way), the Devourer's: `DEVOURMOVE=-Burrow CAMAT=devourer` (also `Swallow`, you inside it, `ToGorging`, `ToRavenous`, `ToLastMeal`). The bees: `MODELSHEET=enemies:Worker,Soldier~p1,Hornet~p1~wind0.7,HoneyLobber~lob0.8` (each with its state:
 `MODELPOSE` in `ShotModels.cs`), `HIVEOLD=1` for the ones built in code. The Queen's own: `enemies:HiveDrone,HiveDrone~guard,HiveBomber~p2,HiveEgg~h0.4` (HiveDrone: a Shard with her in
 the room; `~guard`: shielding her), `minions:HiveDrone,HiveDrone~dazed,HiveBomber`, and her eggs in the air with `FLANKERS=1 QUEENHOLD=lay,0.35`.
 The cult: `enemies:Wisp,Acolyte~p1~s0.4,ScytheWraith~p2,Mourner~p1,Lamplighter~wind0.9,Gravedigger~h0.2`, `CULTOLD=1` for the ones built in code.

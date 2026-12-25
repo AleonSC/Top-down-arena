@@ -430,6 +430,7 @@ namespace Arena
             DrawBambooGroveBack(t);  // Bamboo Grove's far stalks, behind the enemies (BambooGroveLook.cs)
             DrawFlashFireBack(t);  // Flash Fire's far flames, behind the enemies (FlashFireLook.cs)
             DrawCollapseUnder(t);  // the reworked Implosion: dark cores, the collapse, Hemorrhage's thorns (ImplosionLook.cs)
+            DrawDevourerUnder(t);  // the Devourer under the floor, its back out of it (the 3D view: DevourMoves.cs)
             segTol = CrowdTol();
             foreach (var e in game.Enemies.Values)
                 if (!Game.IsHidden(e) && !Game.DevourUnder(e) && !Game.GutwormUnder(e) && !(game.DrillTargetOf(e, out int drillOwner) && drillOwner != game.MyId) && !game.FogHidesEnemy(e))  // (room fog: hidden in an unseen room unless a player is close, RoomFog.cs); the Devourer or a Gutworm underground is just its ripple (DevourerLook.cs, LarderLook.cs)
@@ -469,6 +470,7 @@ namespace Arena
             DrawRuinOver(t);  // Sigil of Ruin's marks (SigilOfRuinLook.cs)
             DrawDomainOver(t);  // My Domain: held enemies and frozen shots, under the players (MyDomainLook.cs)
             DrawColossusAir(t);  // what the Colossus threw, in flight (ColossusLook.cs)
+            DrawDevourerAir(t);  // the floor the Devourer broke, and what it threw (the 3D view: DevourMoves.cs)
             DrawClotAir(t);      // the Gore Mortar's drops falling (GoreMortarLook.cs)
             DrawBulletRainAir(t);  // Bullet Rain's rounds falling, landing rings and sparks (BulletRainLook.cs)
             DrawGadgetAim(t);  // GadgetLook.cs: the throw's arc while the Gadget key is held

@@ -118,6 +118,7 @@ namespace Arena
                 MsAdd(MsQueen, 44f, null, EnemyType.HiveQueen);
                 msLooks[(int)EnemyType.HiveQueen].Face = MsQueenFacing;
                 MsAdd(MsDevourer, 48f, null, EnemyType.Devourer);
+                msLooks[(int)EnemyType.Devourer].Face = DevourFaces;
                 MsAdd(MsWarden, 58f, WardenFloorFx, EnemyType.Warden);
                 msLooks[(int)EnemyType.Warden].Face = WardenFacing;
                 MsAdd(MsHerald, 58f, null, EnemyType.StormHerald);

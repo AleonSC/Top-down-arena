@@ -25,6 +25,9 @@ namespace Arena
         public float Spin;           // the last stand's ring of teeth
         public int SwallowId;        // the player inside it (0 for none)
 
+        // Its moves in the 3D view are timed by these too (DevourBeat; DevourMoves.cs), with BossFight's ShotIn and ShotEvery, the clock of its lunges, lobs and jaws (ActT) and how many it has done (Fired).
+        public float Arm;            // which way the first of its double spiral's two streams leaves
+
         // Host only.
         public int Who;
         public float LungeDone, SwallowT, SwallowTaken, StomachT, BileTickT;
@@ -52,7 +55,8 @@ namespace Arena
         const float DevourGorgeAt = 0.65f, DevourRavenAt = 0.3f, DevourLastAt = 0.1f, DevourTransTime = 2f;
         public const float BiteReach = 110f, DevourLungeSpeed = 1000f, SnapWarn = 0.7f, FrenzyWarn = 0.55f;
         public const float MorselEat = 0.01f;  // of its health, for each morsel it eats
-        const float MorselCrawl = 90f, DevourKeep = 260f;
+        public const float MorselCrawl = 90f;
+        const float DevourKeep = 260f;
         public const float InhaleTime = 2f, InhaleReach = 600f, InhaleHalf = 0.61f, InhalePullNear = 200f, InhalePullFar = 80f;
         public const float SwallowTime = 3f, SwallowFreeAt = 300f;
         public const float BileRadius = 90f, BileFlight = 1f, BileLife = 6f, BileDps = 12f;
@@ -60,6 +64,8 @@ namespace Arena
         public const float MawHalf = MathX.Pi / 4f, MawTurn = MathX.Pi / 3f, MawTurnSolo = 35f * MathX.Pi / 180f, MawBackMult = 1.25f;
         public const float JawsWarn = 0.6f, JawsReach = 320f, JawsSpeed = 140f;
         public const float TeethRadius = 170f, TeethSpin = 1f, ToothHit = 22f, LastMealPull = 55f;
+        public const float DevourFirst = 0.3f, InhaleTwo = 2.5f, BurrowTwo = 3.5f;  // (into a turn: before its first attack; its second breath in, its second dive)
+        const float DevourSpiralEvery = 0.08f, LastMealEvery = 0.16f, DevourSpiralTurn = 0.17f, HungryEvery = 1.2f, VomitEvery = 0.07f;
 
         static readonly DevourTurn[][] DevourTurns =
         {
@@ -75,6 +81,30 @@ namespace Arena
             new[] { 6f, 1f, 6f, 1f, 5f, 1.5f },
             new[] { 999f },
         };
+
+        /// Seconds between one of a turn's attacks and its next, by its own clock (ActT): its lunges, lobs and jaws; 0: none.
+        public static float DevourEvery(DevourTurn turn) => turn == DevourTurn.Snap ? 1.6f : turn == DevourTurn.Frenzy ? 1.4f : turn == DevourTurn.Bile ? 1.5f : turn == DevourTurn.Jaws ? 3f : 0f;
+
+        /// How many of those a turn has.
+        public static int DevourBites(DevourTurn turn) => turn == DevourTurn.Snap ? 3 : turn == DevourTurn.Frenzy ? 4 : 0;
+
+        /// The turn before (-1) or after (+1) this one in its phase's round, for its moves.
+        public static DevourTurn DevourTurnBeside(DevourState s, int by) => s.Beside(DevourTurns, by);
+
+        /// Every host tick: when its next shots leave, whatever its fire rate (`pace`: seconds of FireT a second), in the breather before a turn too, for its
+        /// moves (DevourMoves.cs); and which way its spiral's streams leave.
+        void DevourBeat(Enemy e, float pace, float flow)
+        {
+            var s = e.Devour;
+            if (s == null || pace <= 0f || flow <= 0f)
+                return;
+            bool rest = s.Turn == DevourTurn.Rest;
+            var turn = s.TransT > 0f || s.Step < 0 ? DevourTurn.Rest : rest ? DevourTurnBeside(s, 1) : s.Turn;
+            float every = turn == DevourTurn.Spiral ? DevourSpiralEvery : turn == DevourTurn.LastMeal ? LastMealEvery : turn == DevourTurn.Hungry ? HungryEvery : turn == DevourTurn.Vomit ? VomitEvery : 0f;
+            s.ShotEvery = every / pace;
+            s.ShotIn = every <= 0f ? 0f : (rest ? DevourFirst : Math.Max(0f, e.FireT)) / pace + (rest ? Math.Max(0f, s.TurnLen - s.TurnT) / flow : 0f);
+            s.Arm = e.Ang + (rest || every <= 0f ? DevourSpiralTurn : DevourSpiralTurn * Math.Min(1f, Math.Max(0f, 1f - e.FireT / every)));
+        }
 
         DevourState DevourOf(Enemy e) => BossOf<DevourState>(e);
 
@@ -261,18 +291,18 @@ namespace Arena
                 switch (s.Turn)
                 {
                     case DevourTurn.Snap:
-                        s.ActT = 1.6f;
-                        if (s.Fired++ < 3)
+                        s.ActT = DevourEvery(s.Turn);
+                        if (s.Fired++ < DevourBites(s.Turn))
                             StartLunge(e, s, NextDevourTarget(s), SnapWarn, false);
                         break;
                     case DevourTurn.Frenzy:
-                        s.ActT = 1.4f;
-                        if (s.Fired++ < 4)
+                        s.ActT = DevourEvery(s.Turn);
+                        if (s.Fired++ < DevourBites(s.Turn))
                             StartLunge(e, s, NextDevourTarget(s), FrenzyWarn, true);
                         break;
                     case DevourTurn.Inhale:
                         s.ActT = 0.1f;
-                        if (s.InhaleT <= 0f && s.SwallowId == 0 && (s.Fired == 0 || s.Fired == 1 && s.TurnT >= 2.5f))
+                        if (s.InhaleT <= 0f && s.SwallowId == 0 && (s.Fired == 0 || s.Fired == 1 && s.TurnT >= InhaleTwo))
                         {
                             s.Fired++;
                             var q = NextDevourTarget(s);
@@ -283,7 +313,7 @@ namespace Arena
                         }
                         break;
                     case DevourTurn.Bile:
-                        s.ActT = 1.5f;
+                        s.ActT = DevourEvery(s.Turn);
                         foreach (var p in AlivePlayersList())
                             if (p.SwallowT <= 0f)
                                 SpawnPatchAt(PatchKind.Bile, ClampToArena(p.Pos, 60f), BileFlight, BileFlight + BileLife, BileRadius, BileRadius);
@@ -292,7 +322,7 @@ namespace Arena
                         break;
                     case DevourTurn.Burrow:
                         s.ActT = 0.1f;
-                        if (s.BurrowT <= 0f && (s.Fired == 0 || s.Fired == 1 && s.TurnT >= 3.5f))
+                        if (s.BurrowT <= 0f && (s.Fired == 0 || s.Fired == 1 && s.TurnT >= BurrowTwo))
                         {
                             s.Fired++;
                             var q = NextDevourTarget(s);
@@ -302,7 +332,7 @@ namespace Arena
                         }
                         break;
                     case DevourTurn.Jaws:
-                        s.ActT = 3f;
+                        s.ActT = DevourEvery(s.Turn);
                         {
                             var q = NextDevourTarget(s);
                             if (q != null)
@@ -694,12 +724,12 @@ namespace Arena
             if (s.Turn == DevourTurn.Hungry)
                 RemoveAll(EnemyType.Morsel);  // what it didn't eat rots away
             s.NextTurn(this, DevourTurns, DevourTimes);
-            s.ActT = 0.3f;
+            s.ActT = DevourFirst;
             s.Fired = 0;
             e.Phase = (byte)(s.Turn == DevourTurn.Hungry ? 1 : 0);  // Hungry(e): your shots heal it
             if (s.Turn == DevourTurn.Hungry)
                 SpitMorsels(e);
-            e.FireT = 0.3f;
+            e.FireT = DevourFirst;
         }
 
         void DevourFire(Enemy e, V2 tpos, float aim)
@@ -714,19 +744,19 @@ namespace Arena
             {
                 case DevourTurn.Spiral:  // its old double spiral
                 case DevourTurn.LastMeal:  // the same, at half the rate
-                    e.FireT = s.Turn == DevourTurn.Spiral ? 0.08f : 0.16f;
-                    e.Ang += 0.17f;
+                    e.FireT = s.Turn == DevourTurn.Spiral ? DevourSpiralEvery : LastMealEvery;
+                    e.Ang += DevourSpiralTurn;
                     EnemyShot(e, e.Ang, 140f, Defs.SmallShot);
                     EnemyShot(e, e.Ang + MathX.Pi, 140f, Defs.SmallShot);
                     break;
                 case DevourTurn.Hungry:  // its old hungry rings of big shots
-                    e.FireT = 1.2f;
+                    e.FireT = HungryEvery;
                     s.Fired++;
                     EnemyRing(e, 20, MathX.Tau * ((s.Fired % 2) * 0.5f) / 20f, 90f, Defs.BigShot);  // (every other one half a slot round)
                     break;
                 case DevourTurn.Vomit:  // a spray from its mouth, sweeping 70 degrees either side of you and back
                 {
-                    e.FireT = 0.07f;
+                    e.FireT = VomitEvery;
                     if (s.Fired == 0)
                     {
                         s.Fired = 1;
@@ -778,6 +808,10 @@ namespace Arena
             }
             s.Float(ref q.Spin);
             s.Int(ref q.SwallowId);
+            q.SyncBeat(s);
+            s.Float(ref q.ActT);
+            s.Byte(ref q.Fired);
+            s.Float(ref q.Arm);
             if (s.Reading)
             {
                 q.Stage = (DevourStage)stage;
@@ -796,6 +830,11 @@ namespace Arena
                 {
                     var s = e.Devour;
                     s.TurnT += dt;
+                    s.TransT = Math.Max(0f, s.TransT - dt);
+                    s.CountDown(dt);
+                    BossFight.CountDown(ref s.ActT, DevourEvery(s.Turn), dt);
+                    if (s.ShotEvery > 0f && s.TransT <= 0f && (s.Turn == DevourTurn.Spiral || s.Turn == DevourTurn.LastMeal))
+                        s.Arm += DevourSpiralTurn / s.ShotEvery * dt;
                     s.LungeWarn = Math.Max(0f, s.LungeWarn - dt);
                     s.InhaleT = Math.Max(0f, s.InhaleT - dt);
                     s.JawsT = Math.Max(0f, s.JawsT - dt);

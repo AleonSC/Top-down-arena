@@ -420,7 +420,7 @@ namespace Arena
                 if (BmBoss("Colossus") != null)
                 {
                     if (b.Clip == null)
-                        CoDust(V3(0f, 0f, 0f), 7f, b.T / 0.7f, 5, i, b.Hot);
+                        CoDust(V3(0f, 0f, 0f), 7f, b.T / 0.7f, 5, i, CoSand(b.Hot));
                     else
                         CoBroken(s, b, coLoose, coV);
                 }
@@ -465,25 +465,31 @@ namespace Arena
         {
             var clip = s.Clips[b.Clip];
             s.Clips.Pose(clip, Mathf.Min(b.T, clip.Len), v, loose, out _);
-            float sink = CoSink(b);
-            int n = s.Clips.Columns;
             foreach (var q in CoSpots[b.Clip])
-                CoDust(V3(q.x, q.y * b.Side, 0.6f), q.z, b.T / 0.95f, 9, (int)(q.y + 40f), b.Hot);
+                CoDust(V3(q.x, q.y * b.Side, 0.6f), q.z, b.T / 0.95f, 9, (int)(q.y + 40f), CoSand(b.Hot));
+            bmHot = b.Hot ? ColLava.WithAlpha(0.75f * (1f - Mathf.Clamp01(b.T / 1.2f))) : default(Rgba);
+            CoPieces(s.Clips.Columns, loose, v, b.Side, CoSink(b), b.Hot ? ColChar : Rgba.White);
+            bmHot = default(Rgba); bmTint = Rgba.White;
+        }
+
+        /// The `n` pieces of a burst of rubble as its clip has them: their places, then two of their axes; `v`: how big each is; `sink`: how far gone into the floor.
+        void CoPieces(int n, float[] loose, float[] v, int side, float sink, Rgba tint)
+        {
             for (int j = 0; j < n; j++)
             {
                 int i = j * 3, x = i + n * 3, z = x + n * 3;
                 float big = v[j] * (1f - sink * 0.5f);
-                Vector3 X = V3(loose[x], loose[x + 1] * b.Side, loose[x + 2]).normalized, Z = V3(loose[z], loose[z + 1] * b.Side, loose[z + 2]);
+                Vector3 X = V3(loose[x], loose[x + 1] * side, loose[x + 2]).normalized, Z = V3(loose[z], loose[z + 1] * side, loose[z + 2]);
                 Vector3 Y = Vector3.Cross(Z, X).normalized;
-                bmHot = b.Hot ? ColLava.WithAlpha(0.75f * (1f - Mathf.Clamp01(b.T / 1.2f))) : default(Rgba);
-                bmTint = b.Hot ? ColChar : Rgba.White;
-                BmHang(CoChunks[j % 3], new BmBone { O = V3(loose[i], loose[i + 1] * b.Side, loose[i + 2] - 3f * sink), X = X, Y = Y, Z = Vector3.Cross(X, Y) }, 0f, big);
+                bmTint = tint;
+                BmHang(CoChunks[j % 3], new BmBone { O = V3(loose[i], loose[i + 1] * side, loose[i + 2] - 3f * sink), X = X, Y = Y, Z = Vector3.Cross(X, Y) }, 0f, big);
             }
-            bmHot = default(Rgba); bmTint = Rgba.White;
         }
 
+        static Rgba CoSand(bool hot) => hot ? SandDark : SandBase.Mix(SandLite, 0.5f);
+
         /// Dust rolling out from a blow, `k` of its time gone.
-        void CoDust(Vector3 at, float wide, float k, int puffs, int seed, bool hot)
+        void CoDust(Vector3 at, float wide, float k, int puffs, int seed, Rgba dust)
         {
             if (k >= 1f)
                 return;
@@ -492,7 +498,7 @@ namespace Arena
                 float a = (q + TH(seed * 1.3f + q)) * MathX.Tau / puffs, out_ = wide * (0.35f + 0.9f * TEase(k)) * (0.8f + 0.4f * TH(q * 2.7f + seed)), r = wide * (0.16f + 0.24f * TEase(k)) * (0.7f + 0.6f * TH(q * 4.3f + seed));
                 Vector3 p = at + MsRound(a, out_, 0f);
                 r *= 1f - k * k;
-                MsBlob(p.x, p.y, r * 0.5f + 3f * k, r, r, r * 0.8f, (hot ? SandDark : SandBase.Mix(SandLite, 0.5f)).WithAlpha(0.55f * (1f - 0.6f * k)));
+                MsBlob(p.x, p.y, r * 0.5f + 3f * k, r, r, r * 0.8f, dust.WithAlpha(0.55f * (1f - 0.6f * k)));
             }
         }
 
