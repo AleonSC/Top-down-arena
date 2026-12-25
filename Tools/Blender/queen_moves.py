@@ -105,12 +105,18 @@ class QueenRig(Rig):
         out = self.simulate(ob, md, rows * cols).reshape(n, rows, cols, 3)
         if 'BLEND' not in os.environ: os.remove(path)
         print('  the sac swings at most %.1f units from its pose' % np.abs(out - want).max())
-        return self.floored(out)
+        return self.floored(self.taut(out))
 
     def mesh(self, name, sheet):
         rows, cols = sheet.shape[:2]; me = bpy.data.meshes.new(name); q = lambda r, c: r * cols + c % cols
         me.from_pydata([tuple(p) for p in sheet.reshape(-1, 3)], [], [(q(r, c), q(r, c + 1), q(r + 1, c + 1), q(r + 1, c)) for r in range(rows - 1) for c in range(cols)] + [tuple(q(rows - 1, c) for c in range(cols))])
         ob = bpy.data.objects.new(name, me); self.scene.collection.objects.link(ob); ob.parent = self.world; return ob
+
+    def taut(self, out, short=0.88, long=1.08):
+        """The solver lets a whip draw the sac out like dough: each ring's no further from the last than she's built."""
+        mid = out.mean(2); link = np.diff(mid, axis=1); far = np.linalg.norm(link, axis=2); own = np.linalg.norm(np.diff(self.mid, axis=0), axis=1)
+        held = link * (np.clip(far, own * short, own * long) / np.maximum(1e-6, far))[..., None]
+        return out + (np.concatenate([mid[:, :1], mid[:, :1] + np.cumsum(held, 1)], 1) - mid)[:, :, None]
 
     @staticmethod
     def floored(out, floor=0.8):

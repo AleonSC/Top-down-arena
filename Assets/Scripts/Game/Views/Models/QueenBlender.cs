@@ -280,7 +280,13 @@ namespace Arena
             if (round < 0f)
                 round += QnRound;
             qnWx = Vector3.LerpUnclamped(qnX[r], qnX[r + 1], g); qnWy = Vector3.LerpUnclamped(qnY[r], qnY[r + 1], g); qnWz = Vector3.LerpUnclamped(qnZ[r], qnZ[r + 1], g);
-            p += Vector3.LerpUnclamped(QnMoved(r, round, far), QnMoved(r + 1, round, far), f);
+            Vector3 off = Vector3.LerpUnclamped(QnMoved(r, round, far), QnMoved(r + 1, round, far), g);
+            if (f > 1f)  // (her stinger, past the last ring: stiff, on from it)
+            {
+                float past = p.x - qnMid[r + 1].x;
+                off += qnWx * past; off.x -= past;
+            }
+            p += off;
             p.z = Mathf.Max(0.4f, p.z);
             return p;
         }
