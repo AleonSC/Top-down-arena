@@ -773,14 +773,14 @@ def cyclone():
     na, nr = 340, 78
     a, t = np.meshgrid(np.linspace(0, 2 * math.pi, na + 1), np.linspace(0, 1, nr + 1))
     r = 1. + 1.9 * t ** 1.25
-    edge = (np.abs(np.cos(a) / 985) ** 4 + np.abs(np.sin(a) / 520) ** 4) ** -.25
+    edge = (np.abs(np.cos(a) / 945) ** 6 + np.abs(np.sin(a) / 482) ** 6) ** (-1 / 6)
     edge = edge * (1 - np.minimum(1, t * 1.6)) + np.minimum(1, t * 1.6) * (np.abs(np.cos(a) / 1060) ** 2 + np.abs(np.sin(a) / 700) ** 2) ** -.5
     x, y = 800 + edge * r * np.cos(a), 450 + edge * r * np.sin(a)
     wind = a - 1.5 * np.log(r)  # (bands trail behind the turn)
     k = 6.283185 / 14
     h = heap((np.mod(wind, 2 * math.pi)) / k * 100, r * 420, ((230, 62), (110, 34), (52, 15)), 9) + 26 * np.sin(wind * 5 + 4 * r)
     seam = np.minimum(1, np.minimum(np.mod(wind, 2 * math.pi), 2 * math.pi - np.mod(wind, 2 * math.pi)) / .12)
-    z = -128 + 380 * t ** 1.1 + h * (.35 + .65 * seam)
+    z = -112 + 370 * t ** 1.1 + h * (.35 + .65 * seam)
     grid(cloud('Cyclone', (.040, .050, .085), (.270, .305, .400), (.42, .58, 1.), 1.3, .10, .57, .72), [at(p, q, s) for p, q, s in zip(x.ravel(), y.ravel(), z.ravel())], na, nr)
     B.box(Mat('Under', (.055, .070, .120), 1.).m, -3000, -2400, -260, 4600, 3300, -250)
     for t0, a0 in ((4.1, 1350), (4.9, 1300), (5.6, 1420)):
@@ -792,11 +792,11 @@ def cyclone():
             a = a0 * (1 - thin * q)
             return [at(*ellipse(t0 + long * q, a + f * w), z0 + (z1 - z0) * q + (12 if f > 0 else 0)) for f in (-1, 1)]
         return path
-    wall_ = [vapour('Storm wall, dark', (.095, .122, .205), .80, .62, (4.5, 1.8), .22, .56, bent=True), vapour('Storm wall, pale', (.50, .58, .76), .60, .88, (5., 2.6), .38, .62, bent=True),
+    wall_ = [vapour('Storm wall, dark', (.095, .122, .205), .80, .78, (4.5, 1.8), .20, .54, bent=True), vapour('Storm wall, pale', (.50, .58, .76), .60, .88, (5., 2.6), .38, .62, bent=True),
              vapour('Wind', (.70, .81, .98), .72, .85, (3.2, 3.4), .40, .64, bent=True)]
     for k in range(63):  # the storm's inner wall, turning over the arena's edge: thin at the eye, thick further out
         q, far = dice(k, 1, 91), (k % 9) / 8
-        band(wall_[1 if k % 9 in (0, 3) else 0], round_(6.283 * k / 63 * 7 + .5 * q, 640 + 440 * far + 50 * dice(k, 2, 91), 1. + .9 * q, 40 + 90 * far * (.6 + .6 * dice(k, 3, 91)), 92 + 60 * q, 82 + 60 * dice(k, 4, 91), .10))
+        band(wall_[1 if k % 9 in (0, 3) else 0], round_(2.39996 * k, 640 + 440 * far + 50 * dice(k, 2, 91), 1. + .9 * q, 40 + 90 * far * (.6 + .6 * dice(k, 3, 91)), 92 + 60 * q, 82 + 60 * dice(k, 4, 91), .10))
     for k in range(40):  # and the wind in the eye
         q = dice(k, 1, 92)
         band(wall_[2], round_(6.283 * k / 40 + q, 440 + 420 * dice(k, 2, 92), .6 + .9 * q, 4 + 13 * dice(k, 3, 92) ** 2, 80 + 40 * q, 80 + 50 * dice(k, 4, 92), .16))

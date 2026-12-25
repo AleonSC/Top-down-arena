@@ -97,7 +97,7 @@ def rain(n=2600, hue=(.70, .82, 1.), much=.34, slant=.55, long=(24, 60), wide=.6
     for i in range(int(n * MANY)):
         p = at(rng.uniform(X0 - 60, X1), rng.uniform(Y0, Y1), rng.uniform(3, high))
         x, y = p.x / U + MID[0], MID[1] - p.y / U
-        if (p - at_).length < 3. or keep and not keep(x, y):
+        if (p - at_).length < (5. if SHOT == 'close' else 3.) or keep and not keep(x, y):
             continue
         side = way.cross(p - at_).normalized() * wide * U * .5 * rng.uniform(.6, 1.3)
         AIR.put(mats[i % 2], [p - way * rng.uniform(*long) * U, p - side, p + side], [(0, 1, 2)])
@@ -105,7 +105,8 @@ def rain(n=2600, hue=(.70, .82, 1.), much=.34, slant=.55, long=(24, 60), wide=.6
 
 def splashes(n=2200, hue=(.74, .85, 1.), much=.5, floor_z=.3, top_z=72.6, seed=2, size=1.):
     """Where drops land: three drops of spray thrown up, on the floor and the wall tops."""
-    rng, m = np.random.default_rng(seed), film('Splash', hue, .9, much)
+    near = SHOT == 'close'  # (finer there, or they read as tufts of grass)
+    rng, m, size = np.random.default_rng(seed), film('Splash', hue, .9, much * (.7 if near else 1.)), size * (.42 if near else 1.)
     for i in range(int(n * MANY)):
         x, y = rng.uniform(max(-100, X0), min(1700, X1)), rng.uniform(max(-10, Y0), min(910, Y1))
         p, k = at(x, y, top_z if solid(x, y) else floor_z), rng.uniform(.6, 1.25) * size
