@@ -172,6 +172,7 @@ namespace Arena
                     float a = t * 0.8f + k;
                     Arc(pos, horizon + 8f + k * 5f, 2f, HorizonGlow.WithAlpha(0.35f), 24, a, 1.2f);
                 }
+                SgWave(e, pos);  // (its animated radiation: SingMoves.cs)
             }
             if (e.Phase == Game.SingSplit)
                 for (int k = 0; k < 16; k++)  // a dashed shell: it can't be hurt, the shards can

@@ -36,6 +36,12 @@ namespace Arena
                         Line(from, to, 2f, new Rgba(1f, 0.25f, 0.25f, 0.35f + 0.3f * Mathf.Sin(t * 30f)));
                     else
                     {
+                        if (SgDrawn)  // (they pour down to the floor from its middle: SgMuzzles; their light on the floor under that, where they hurt all the same)
+                        {
+                            V2 down = sing.Disp + dir * (sing.Def.Radius / MsUnits * (SgPour - 3f));
+                            Line(from, down, Game.LaserWidth, new Rgba(1f, 0.2f, 0.25f, 0.32f));
+                            from = down;
+                        }
                         Line(from, to, Game.LaserWidth + 12f, new Rgba(1f, 0.15f, 0.2f, 0.18f));
                         Line(from, to, Game.LaserWidth, new Rgba(1f, 0.2f, 0.25f, 0.9f));
                         Line(from, to, 2.5f, new Rgba(1f, 0.85f, 0.85f, 0.95f));

@@ -25,11 +25,20 @@ namespace Arena
         static readonly float[] SingRockAt = { 0.75f, 1.95f, 2.72f, 3.95f, 4.95f, 5.70f, 6.15f, 3.40f, 1.35f, 4.45f }, SingRockFar = { 38f, 40f, 35f, 39f, 33f, 38f, 45f, 46f, 45f, 45f },
             SingRockBig = { 4.4f, 3.2f, 5.2f, 4f, 3.4f, 5.6f, 2.4f, 2.2f, 2.4f, 2f }, SingRockNear = { 5f, -6f, 8f, 4f, 12f, 6f, -3f, -4f, 2f, 5f };
 
-        /// The black sun, the disc burning round it, what's left of its cage and the rocks it holds: all of it turning, faster as it pulls.
+        // What's left of its cage (singularity.py, ARCS): how far round its hoop each piece's middle is, and how far out; the first three are of one hoop
+        static readonly float[] SingArcAt = { 0.79f, 1.71f, 3.925f, 3.25f, 0f, 5.35f }, SingArcFar = { 32.5f, 32.5f, 32.5f, 38.5f, 38.5f, 38.5f };
+
+        /// The black sun, the disc burning round it, what's left of its cage and the rocks it holds, as Blender animated them (SingMoves.cs); without
+        /// those moves, all of it turning, faster as it pulls.
         bool BmSingularity(Enemy e, float t)
         {
             if (BmBoss("Singularity") == null)
                 return false;
+            if (SgMoves)
+            {
+                SgFigure(e, t);
+                return true;
+            }
             var s = e.Sing;
             int heat = SingHeat(e);
             bool shift = s != null && s.TransT > 0f, last = s != null && !shift && s.Stage == SingStage.LastStand;
@@ -100,13 +109,18 @@ namespace Arena
                 float a = round + i * MathX.Tau / 8f, near = Mathf.Cos(a), coming = 0.5f - 0.5f * Mathf.Sin(a);
                 float l = Mathf.Clamp01(flare * 0.7f + 0.42f * coming * coming);
                 bmHot = hue.Mix(bright, l).WithAlpha(Mathf.Max(dye, l * 0.8f));
-                BmHang("disc", plane.Turn(Vector3.zero, 0f, a), near > 0f ? 2f : -2f, size * (heat == 2 ? 1f + 0.05f * Mathf.Sin(i * 2.4f + t * 3f) : 1f));
+                foreach (string part in SgDisc)
+                    BmHang(part, plane.Turn(Vector3.zero, 0f, a), near > 0f ? 2f : -2f, size * (heat == 2 ? 1f + 0.05f * Mathf.Sin(i * 2.4f + t * 3f) : 1f));
             }
             bmHot = hue.Mix(bright, flare * 0.6f).WithAlpha(Mathf.Max(dye, flare * 0.6f));
             bmTint = heat == 0 ? Rgba.White : heat == 1 ? new Rgba(1.15f, 0.92f, 0.78f) : new Rgba(1.10f, 0.66f, 0.66f);
             float rock = Mathf.Sin(t * 2.3f) * tumble, roll = Mathf.Cos(t * 1.9f) * tumble;  // (the cage, rocking as it whirls)
-            BmHang("hoopa", on.Turn(Vector3.zero, 0.55f + 0.75f * rock, 0.6f * roll).Turn(Vector3.zero, 0f, 0f, 0.25f + turned), 0f, cage);
-            BmHang("hoopb", on.Turn(Vector3.zero, -0.80f - 0.55f * roll, 0.7f * rock).Turn(Vector3.zero, 0f, 0f, -0.50f - turned * 0.8f), 0f, cage * (last ? 1.08f : 1f));
+            BmBone near0 = on.Turn(Vector3.zero, 0.55f + 0.75f * rock, 0.6f * roll).Turn(Vector3.zero, 0f, 0f, 0.25f + turned), near1 = on.Turn(Vector3.zero, -0.80f - 0.55f * roll, 0.7f * rock).Turn(Vector3.zero, 0f, 0f, -0.50f - turned * 0.8f);
+            for (int i = 0; i < 6; i++)
+            {
+                float k = cage * (i > 2 && last ? 1.08f : 1f);
+                BmHang(SgArms[i], BmOnRim(i < 3 ? near0 : near1, SingArcAt[i], SingArcFar[i] * k), 0f, k);
+            }
             for (int i = 0; i < 10; i++)  // the rocks: round it, or down into it one after another
             {
                 float down = fall > 0.02f ? MathX.Fmod(went * 0.55f + i * 0.373f, 1f) * fall : 0f, a = SingRockAt[i] + went * (0.7f + 7f / SingRockFar[i]) + 2.6f * down * down, far = Mathf.Lerp(SingRockFar[i] * (1f + 0.35f * fall), 15f, down * down) * orbit, big = SingRockBig[i] * (1f - 0.75f * down * down * down);

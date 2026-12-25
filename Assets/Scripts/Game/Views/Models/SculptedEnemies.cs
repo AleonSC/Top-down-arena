@@ -131,6 +131,7 @@ namespace Arena
                 MsAdd(MsMaestro, 52f, MsMaestroTells, EnemyType.Duelist, EnemyType.Decoy);
                 msLooks[(int)EnemyType.Duelist].Face = msLooks[(int)EnemyType.Decoy].Face = (e, t) => MaestroPoseOf(e, t).Face;
                 MsAdd(MsSingularity, 50f, null, EnemyType.Singularity);
+                msLooks[(int)EnemyType.Singularity].Face = SingFacing;
                 MsAdd(MsSingSmall, 46f, null, EnemyType.SingularityShard, EnemyType.GravityWell, EnemyType.CageWell);
                 MsAdd(MsEclipse, 54f, null, EnemyType.Eclipse);
                 MsAdd(MsGatekeeper, 52f, MsGateTells, EnemyType.Gatekeeper);
