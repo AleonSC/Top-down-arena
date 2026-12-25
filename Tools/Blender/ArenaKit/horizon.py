@@ -183,27 +183,26 @@ def lines(x, y, w, h, wide):
 
 
 def block(w, h, seed, heavy, lid):
-    """A side, or the top with a night's stars turning in it; a heavy one bound in the hole's own light."""
+    """A side, or the top with a night's stars turning in it; a heavy one bound in the hole's own light (no hole in it: that would read as a well)."""
     x, y = grid(w, h, 6)
     rim, glow = lines(x, y, w, h, 2. if heavy else 1.3)
     out = np.ones(x.shape + (3,)) * np.array((.0014, .0016, .0042)) * (1.6 if lid else 1.)
     tint = heat(np.array(.13)) if heavy else lin((.50, .68, 1.))
     out += (rim * (1.7 if heavy else 1.05) + glow * (.05 if heavy else .018))[..., None] * tint
+    if heavy:  # bound twice
+        far = np.minimum(np.minimum(x, w - x), np.minimum(y, h - y))
+        out += ((np.exp(-((far - 5.2) / .55) ** 2) * 1.1 + np.exp(-np.abs(far - 5.2) / 1.6) * .05) * (far < 20))[..., None] * tint
     if not lid:
         arcs(x, y, out, 5, w, h, seed, .5)
         return shown(out)
     rng = np.random.default_rng(seed)
     r, a = np.hypot(x - w / 2, y - h / 2), np.arctan2(y - h / 2, x - w / 2)
     for k in range(15):
-        q, at, long = (7.6 if heavy else 2.4) + (10.5 if heavy else 15.6) * (k + .6 * rng.random()) / 15, rng.uniform(0, 2 * math.pi), rng.uniform(.65, 1.25)
+        q, at, long = 2.4 + (13. if heavy else 15.6) * (k + .6 * rng.random()) / 15, rng.uniform(0, 2 * math.pi), rng.uniform(.65, 1.25)
         d = np.abs((a - at + math.pi) % (2 * math.pi) - math.pi)
         line = np.exp(-((r - q) / rng.uniform(.26, .44)) ** 2) * step(d, long, long * .55)
         out += (line * rng.uniform(.8, 2.2))[..., None] * lin([(.86, .92, 1.), (.62, .76, 1.), (1., .84, .72)][int(rng.integers(3))])
-    if heavy:  # a hole of its own, ringed
-        out *= step(r, 3.6, 4.6)[..., None]
-        out += (np.exp(-((r - 5.) / .75) ** 2) * 2.4 + .10 * np.exp(-np.abs(r - 5.) / 2.2))[..., None] * heat(np.array(.10))
-    else:
-        out += (np.exp(-(r / .7) ** 2) * 1.1)[..., None] * lin((.86, .92, 1.))
+    out += (np.exp(-(r / .7) ** 2) * 1.1)[..., None] * lin((.86, .92, 1.))
     return shown(out)
 
 

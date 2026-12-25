@@ -44,7 +44,8 @@ def figures():
     fixture = np.zeros(len(t), bool)  # (the turrets, drawn with the crates before any figure)
     for q in D['traps']:
         fixture |= (np.abs(where[:, 0] - q['pos'][0]) < 34) & (np.abs(where[:, 1] - q['pos'][1]) < 40)
-    keep = (t[:, 0, 0] != 0) | fixture
+    sun_ = [b['id'] for b in D['bodies'] if b['what'] == 'Eclipse']  # (its painted glow: the look lights the arena from it instead)
+    keep = ((t[:, 0, 0] != 0) | fixture) & ~(np.isin(who, sun_) & (t[:, 0, 4] < 9) & (t[:, 0, 7] < .19))
     t, who = t[keep], who[keep]
     lit = t[:, :, 4] >= 9.
     rgb = t[:, :, 4:7].copy()
@@ -139,7 +140,7 @@ def camera():
         eye, look = at(*[float(v) for v in E('EYE', '452,566,74').split(',')]), at(*[float(v) for v in E('AT', '860,428,14').split(',')])
         o.matrix_world = Matrix.Translation(eye) @ (look - eye).to_track_quat('-Z', 'Y').to_matrix().to_4x4()
         c.angle = math.radians(float(E('FOV', '30')))
-        c.dof.use_dof, c.dof.focus_distance, c.dof.aperture_fstop = True, (at(760, 455, 20) - eye).length, 1.1
+        c.dof.use_dof, c.dof.focus_distance, c.dof.aperture_fstop = True, (at(*[float(v) for v in E('FOCUS', '760,455,20').split(',')]) - eye).length, 1.1
         c.clip_end = 400
         return
     k = D['cam']

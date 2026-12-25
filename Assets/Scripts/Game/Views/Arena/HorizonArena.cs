@@ -117,7 +117,7 @@ namespace Arena
             // --- On top -----------------------------------------------------------------------------------------------------------------------
 
             /// How far in over a top its edge's light goes: from the floor's side of an outer wall (no floor behind it) all the way.
-            static float Wide(ArenaApp a, bool alongX, float line, float way, float at)
+            static float Reach(ArenaApp a, bool alongX, float line, float way, float at)
             {
                 var front = alongX ? new V2(at, line + way * 6f) : new V2(line + way * 6f, at);
                 if (!a.ArOnFloor(front.X, front.Y))
@@ -135,7 +135,7 @@ namespace Arena
 
             public override bool DressEdge(ArenaApp a, ArPiece top, bool alongX, float line, float from, float to, float way)
             {
-                float wide = Wide(a, alongX, line, way, (from + to) * 0.5f), t0 = Along(alongX, way, from), t1 = Along(alongX, way, to);
+                float wide = Reach(a, alongX, line, way, (from + to) * 0.5f), t0 = Along(alongX, way, from), t1 = Along(alongX, way, to);
                 if (t0 > t1)
                     (t0, t1) = (t1, t0);
                 const float z = PvWallH;
@@ -165,14 +165,14 @@ namespace Arena
                             if (i == 0 && dx < 0f || i == 2 && dx > 0f || j == 0 && dy < 0f || j == 2 && dy > 0f)
                                 continue;  // (not over this tile)
                             if (!a.ArInWall(x - dx * 2f, y - dy * 2f) && a.ArInWall(x + dx * 2f, y - dy * 2f) && a.ArInWall(x - dx * 2f, y + dy * 2f) && a.ArInWall(x + dx * 2f, y + dy * 2f))
-                                Round(a, top, x, y, dx, dy);
+                                Bend(a, top, x, y, dx, dy);
                         }
                     }
             }
 
-            static void Round(ArenaApp a, ArPiece top, float x, float y, float dx, float dy)
+            static void Bend(ArenaApp a, ArPiece top, float x, float y, float dx, float dy)
             {
-                float w0 = Wide(a, true, y, -dy, x - dx * 8f), w1 = Wide(a, false, x, -dx, y - dy * 8f), way = -dx * dy, most = Mathf.Max(w0, w1);
+                float w0 = Reach(a, true, y, -dy, x - dx * 8f), w1 = Reach(a, false, x, -dx, y - dy * 8f), way = -dx * dy, most = Mathf.Max(w0, w1);
                 const int n = 5;
                 const float z = PvWallH;
                 var c = new Vector3(x, y, z);

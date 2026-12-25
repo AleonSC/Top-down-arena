@@ -24,7 +24,6 @@ namespace Arena
             static readonly float[] PostFlare = { 1.8f, 0.2f, 0f, 1f };         // how much wider the wax on a corner is at 0, 24, 48 and 72
             static readonly float[] QueenTop = { 67.7f, 63.8f };               // the top of each one's picture, its cup up under the lip
             static readonly Color Honey = new Color(1.22f, 1.2f, 1.14f), Lit = new Color(1.15f, 1.15f, 1.15f);  // (wet: it catches more light than wax does)
-            static readonly Vector3 Sky = new Vector3(0f, 0f, 1f);
 
             public CombTheme()
             {
