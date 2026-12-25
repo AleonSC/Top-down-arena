@@ -98,8 +98,9 @@ namespace Arena
                         DashedLine(sun, tip, 3f, soul.WithAlpha(0.5f));
                     else
                     {
+                        V2 from = sun + V2.FromAngle(s.SweepA + k * MathX.Pi) * EcPourDown(e);  // (the 3D view: down from between its blades, Views/Models/EclipseMoves.cs)
                         Line(sun, tip, 34f, soul.WithAlpha(0.28f));
-                        Line(sun, tip, 10f, new Rgba(0.79f, 1f, 0.89f));
+                        Line(from, tip, 10f, new Rgba(0.79f, 1f, 0.89f));
                     }
                 }
             // The Singularity echo: its disk of orbs spinning out, gold embers like its Accretion disk (SingularityLook.cs),

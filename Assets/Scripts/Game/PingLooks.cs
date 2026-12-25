@@ -2,12 +2,12 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// Pings (Docs/Mockups/ping-system.html, Core/Pings.cs). Tap the Ping key (middle mouse by default) to drop the last kind you
+    /// Pings (Docs/Mockups/ping-system.html, Core/Pings.cs). Tap the Ping key (G by default) to drop the last kind you
     /// picked (Here to begin with) at your cursor; hold it for 0.2 s and a six-slice wheel opens there: move to a slice and let
     /// go to send it, let go in the middle to cancel. Each ping is a ripple, a beam of light and a glyph ring in its owner's
     /// colour with their name for a second, and lasts 4-6 s. A Focus ping rings the enemy it follows; a Help ping rings the
-    /// player who sent it. While the wheel is open a click doesn't fire. With Middle click to rotate on (CameraRotate.cs) the middle
-    /// button only taps in the 3D view: a hold there turns the camera.
+    /// player who sent it. While the wheel is open a click doesn't fire. With Ping bound to the middle button and Middle
+    /// click to rotate on (CameraRotate.cs), it only taps in the 3D view: a hold there turns the camera.
     public partial class ArenaApp
     {
         const float PingHoldTime = 0.2f, PingWheelR0 = 34f, PingWheelR1 = 96f;

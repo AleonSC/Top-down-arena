@@ -16,6 +16,8 @@ namespace Arena
     ///            area you're in (the hub, a room or a hallway; an area smaller than the view is centred) and inside the
     ///            world, and slides (dt * RoomEase) when you step through a door. At zoom 1 in the hub it shows the whole
     ///            hub, as without the rooms.
+    ///   auto     with the auto camera on (AutoCameraView.cs) it sets the zoom between your turns of the wheel, and the view looks past you
+    ///            toward a boss (its Slide, added to what the camera follows).
     /// Setting: Settings → Gameplay → Scroll-wheel zoom (PlayerPrefs "cam_zoom", on by default). Off keeps zoom 1.
     public partial class ArenaApp
     {
@@ -63,6 +65,7 @@ namespace Arena
                 camFocus = camFocusRaw = new V2(AW / 2f, AH / 2f);
                 camFollow = false;
                 camCell = false;
+                autoCam.Reset(1f);
                 return;
             }
             if (game.Paused)
@@ -72,6 +75,7 @@ namespace Arena
                 camCell = true;  // through a Data Gate: the view moves to the pocket arena, whole, at the normal zoom (Challenges.cs)
                 camZoom = 1f;
                 camFocus = camFocusRaw = Challenges.PocketMid;
+                autoCam.Reset(camZoomBase);
                 return;
             }
             if (Game.InCellZone(me.Pos) && !me.Downed)
@@ -79,6 +83,7 @@ namespace Arena
                 camCell = true;  // locked in a Holding Cell: the view moves to the cell block, at the normal zoom (HoldingCellLook.cs)
                 camZoom = 1f;
                 camFocus = camFocusRaw = CellViewFocus(me);
+                autoCam.Reset(camZoomBase);
                 return;
             }
             if (camCell)
@@ -87,6 +92,7 @@ namespace Arena
                 camFocusRaw = CamSubject(me);
                 camFocus = new V2(AW / 2f, AH / 2f);
             }
+            bool auto = CamAutoOn && !EndingOn;
             int pad = game.SpawnerNear(me.Pos);
             float padWheel = Input.mouseScrollDelta.y;
             if (game.CoverPickSlot >= 0 && (padWheel > 0.01f || padWheel < -0.01f) && GUIUtility.keyboardControl == 0 && !devMenuOpen && !InventoryUp)
@@ -97,9 +103,21 @@ namespace Arena
             {
                 float wheel = Input.mouseScrollDelta.y;
                 if (wheel > 0.01f || wheel < -0.01f)
+                {
                     zoomWant = Mathf.Clamp(zoomWant * Mathf.Pow(ZoomStep, Mathf.Clamp(wheel, -3f, 3f)), 1f, ZoomMax);
+                    if (auto)
+                        autoCam.Hand(zoomWant);  // (from where the auto camera had it: it keeps zoomWant, below)
+                }
             }
-            float want = scrollZoom && !EndingOn ? zoomWant : 1f;
+            V2 subject = CamSubject(me);
+            if (auto)
+            {
+                StepAutoCam(subject, dt);  // AutoCameraView.cs
+                zoomWant = autoCam.Zoom;
+            }
+            else
+                autoCam.Home(dt);
+            float want = (scrollZoom || auto) && !EndingOn ? zoomWant : 1f;
             camZoomBase += (want - camZoomBase) * Mathf.Min(1f, dt * ZoomEase);
             if (Mathf.Abs(camZoomBase - want) < 0.0005f)
                 camZoomBase = want;
@@ -107,7 +125,6 @@ namespace Arena
                 camZoomBase = 1f;
             camZoom = camZoomBase;
 
-            V2 subject = CamSubject(me);
             V2 to = subject - camFocusRaw;
             if (!CamZoomed || to.Length > 200f)
                 camFocusRaw = subject;  // (zoomed out it already follows you; a wrap or a teleport is a cut, not a pan)
@@ -117,16 +134,19 @@ namespace Arena
             {
                 bool fresh = !camFollow;
                 camFollow = true;
-                if (fresh && scrollZoom && !game.SurvivalOn)  // (Survival's big room starts at the normal zoom)
+                if (fresh && (scrollZoom || auto) && !game.SurvivalOn)  // (Survival's big room starts at the normal zoom)
                 {
                     zoomWant = camZoom = camZoomBase = Rooms.StartZoom;  // room rounds start zoomed in, with a prompt to zoom out (DrawZoomHint)
-                    zoomHintT = ZoomHintTime;
+                    if (auto)
+                        autoCam.Reset(Rooms.StartZoom);  // (it zooms out by itself: no prompt)
+                    else
+                        zoomHintT = ZoomHintTime;
                 }
                 if (zoomHintT > 0f)
                     zoomHintT = zoomWant <= 1.02f ? 0f : zoomHintT - dt;
                 if (CedBuildCam(dt))
                     return;  // the Cell Editor mode's BUILD view: its own pan and zoom (CellEditorBuildUi.cs)
-                V2 want2 = subject;
+                V2 want2 = subject + autoCam.Slide;
                 if (fresh || (want2 - camFocus).Length > 1600f)
                     camFocus = want2;  // (the rooms just came up, or a teleport: a cut)
                 else
@@ -147,7 +167,7 @@ namespace Arena
                 // A boss's arena bigger than the hub (BossArenaGame.cs): the camera follows you, held inside its box.
                 bool fresh = !camFollow;
                 camFollow = true;
-                V2 want2 = HoldInView(subject, game.ArenaMin, game.ArenaMax);  // (at any turn of the camera, CameraRotate.cs)
+                V2 want2 = HoldInView(subject + autoCam.Slide, game.ArenaMin, game.ArenaMax);  // (at any turn of the camera, CameraRotate.cs)
                 if (fresh || (want2 - camFocus).Length > 1600f)
                     camFocus = want2;  // (just beamed in: a cut)
                 else
@@ -164,7 +184,7 @@ namespace Arena
                 camFocus = new V2(AW / 2f, AH / 2f);
                 return;
             }
-            camFocus = HoldInView(camFocusRaw, V2.Zero, new V2(AW, AH));  // (at any turn of the camera, CameraRotate.cs)
+            camFocus = HoldInView(camFocusRaw + autoCam.Slide, V2.Zero, new V2(AW, AH));  // (at any turn of the camera, CameraRotate.cs)
         }
 
         /// The zoom that fits the box (world) on screen with a margin, the camera's turn included (below 1: further out than the arena);
