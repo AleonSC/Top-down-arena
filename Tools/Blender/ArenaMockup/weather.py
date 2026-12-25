@@ -258,7 +258,7 @@ def cloud_face(mat, e, layers, z0=0., z1=62., d=-2., step=2.6, seed=3, squash=1.
     n, k = max(3, round(e.len / step)), max(4, round((z1 - z0) / step))
     s, z = np.meshgrid(np.linspace(0, e.len, n + 1), np.linspace(z0, z1, k + 1))
     h = d + heap(s + x0 * 1.31 + y0 * 2.17, z * squash + 200, layers, seed)
-    h = np.where((s <= .01) | (s >= e.len - .01), np.minimum(h, 1.), h)
+    h = np.where((s <= .01) | (s >= e.len - .01), 0., h)  # (two faces meet at a corner)
     grid(mat, [e.at(a, b, c) for a, b, c in zip(s.ravel(), h.ravel(), z.ravel())], n, k)
 
 
