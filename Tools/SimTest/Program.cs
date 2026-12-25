@@ -488,7 +488,7 @@ static partial class Program
         Test("checkpoints", "checkpoints and lives: a boss leaves a checkpoint, a wipe with a life left retries from it (score cut), Play again or no lives end the run", () => CheckpointsTest(Dt)),
         Test("variants", "enemy variants: the Rioter's Ball and Chain spawns in its place, slower, and the client sees it", () => EnemyVariantsTest(Dt)),
         Test("coredrops", "weapon variants: what runs and hunts pay in Cores, the glowing Core Carrier", () => CoreDropsTest(Dt)),
-        Test("jukebox", "the music player: stepping through your tracks, the music folder and its WAV decoder, clips from the Unity project", JukeboxTest, CustomMusicTest, ProjectClipsTest),
+        Test("jukebox", "the music player: stepping through your tracks, the music folder and its WAV decoder, clips from the Unity project, the Music Pack's boss slots", JukeboxTest, AutoTracksTest, MusicBossTest, CustomMusicTest, ProjectClipsTest),
         Test("saves", "saved runs (continuing them, in co-op) and the profile; recovered save and file failures reach the log (Diag.cs)", () => SavesTest(Dt), () => ProfileTest(Dt), DiagTest),
         Test("favorites", "saved favourite loadouts: slots, names, the profile's fav lines, loading one over the network, perks", () => FavoritesTest(Dt)),
         Test("colossus", "the Colossus's three phases, stomp rings, plates and last stand", () => ColossusTest(Dt)),

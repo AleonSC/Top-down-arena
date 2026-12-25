@@ -3037,8 +3037,8 @@ Shielder's or Riot Shield's front) ricochets off, tumbling, with a bright spark;
 its own colour with a small ring (its name and the wave, the arena dimming for a moment). A boss's death bursts in
 waves. Mocked up first in [`Docs/Mockups/visual-flair.html`](Docs/Mockups/visual-flair.html).
 
-**Music:** the game has **no music of its own**: it plays the tracks you add, and is silent (sound effects aside) where you gave
-it none. Add them in Unity or from files (both below). The **Music** slider controls all of it.
+**Music:** the game has **no music of its own**: it plays the tracks you add, and is silent (sound effects aside) with none.
+Add them in Unity or from files (both below). The **Music** slider controls all of it.
 
 **Your own music in Unity:** make a **Music Pack** (Assets > Create > Arena > Music Pack, saved as `Assets/Resources/MusicPack`)
 and assign clips, with a volume each:
@@ -3049,6 +3049,10 @@ and assign clips, with a volume each:
 - **Bosses:** a boss's own track (or the Riot Captain's), which crossfades in while it's on the field. A boss you leave out
   keeps the waves' music.
 - **Tracks:** extra songs for the music player, with your own title and mood.
+
+A slot you leave empty is silent. With no Main Menu, Lobby, Wave Battle or Faction clip at all, **Automatic** plays your loose tracks (Tracks,
+`Assets/Resources/Music` and the music folder) one after another instead, everywhere but under a boss with its own clip.
+The Console says at start what was found (`Arena music: ...`).
 
 Or just drop audio files into `Assets/Resources/Music`: they appear in the music player as *Custom* tracks, no setup (for long
 songs set the clip's Load Type to Streaming). Code: `Game/MusicPack.cs`, `LoadMusicPack` in `MusicPlayerUi.cs`.
