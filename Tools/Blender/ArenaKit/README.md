@@ -21,7 +21,8 @@ ONLY=door0,slab1 SHEET=look.png $V cellblock.py    # just those pieces, to look 
 | `LIT` | only what shines in it (magma), and what that throws on the rest: a cut-out, there as far as it shines; laid lit by itself over the same piece as a `PICTURE` |
 
 Beside each picture goes its **relief**, half as big, baked at the same time: which way every place on it faces, and how dark a hard moon would leave it. The game lights the picture with it
-(Docs/ViewGpu.md "Pictures"), so build real depth into a piece (joints, bevels, tilted stones), not just its colour. Flat for `PAINT` and `LIT`; a kit that paints its pictures itself (`horizon.py`) has none. `SHEET=look.png` writes `look-relief.png` too.
+(Docs/ViewGpu.md "Pictures"), so build real depth into a piece (joints, bevels, tilted stones), not just its colour. Metal is as bright as the way it faces says (a moon alone
+leaves it nothing to mirror). Flat for `PAINT` and `LIT`; a kit that paints its pictures itself (`horizon.py`) has none. `SHEET=look.png` writes `look-relief.png` too.
 
 `bake.py` takes the pieces (four at once) and writes the sheet; a kit's script says how each is built. Pieces that carry on into each other with no
 joint, and pictures that repeat with no seam: `rounded` (`../ArenaMockup/materials.py`). A wall seen a little from above and drawn pulled up again: `basalt.py`, `slant`.

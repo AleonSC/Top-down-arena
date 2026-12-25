@@ -36,12 +36,12 @@ namespace Arena
                 Kit = "SunMoon";
                 EaveLow = HollowLow; EaveOut = 2.4f; FootStands = FootOut;
                 Slabs = new[] { "flag0", "flag1", "flag2", "flag3", "flag4", "flag5", "flag6", "flag7", "flag8", "flag9" };
-                South = new Color(0.74f, 0.70f, 0.74f);
-                West = new Color(0.66f, 0.62f, 0.67f);
-                East = new Color(0.55f, 0.52f, 0.58f);
-                North = new Color(0.50f, 0.48f, 0.54f);
-                Up = new Color(1.02f, 0.97f, 1.00f);
-                Floor = new Color(0.82f, 0.79f, 0.86f);
+                South = new Color(0.66f, 0.62f, 0.66f);
+                West = new Color(0.59f, 0.55f, 0.60f);
+                East = new Color(0.49f, 0.46f, 0.52f);
+                North = new Color(0.44f, 0.42f, 0.48f);
+                Up = new Color(0.92f, 0.88f, 0.92f);
+                Floor = new Color(0.76f, 0.73f, 0.81f);
                 LampLight = Fire[0];
                 LampReach = 200f;
                 LampZ = 54f;

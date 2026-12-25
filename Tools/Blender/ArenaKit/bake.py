@@ -106,7 +106,8 @@ def bake(name, piece):
     r.film_transparent = kind == CUT
     p = os.path.join(tempfile.gettempdir(), 'kit_%d.png' % os.getpid())
     r.filepath = p
-    bpy.context.view_layer.use_pass_normal = True
+    v = bpy.context.view_layer
+    v.use_pass_normal = v.use_pass_diffuse_color = v.use_pass_glossy_color = True
     bpy.ops.render.render(write_still=True)
     a = np.asarray(Image.open(p).convert('RGBA' if kind == CUT else 'RGB')).copy()
     os.remove(p)
@@ -121,7 +122,7 @@ def bake(name, piece):
 
 
 def layers():
-    """What was just rendered, before it became a picture: its colours and which way each place faces."""
+    """What was just rendered, before it became a picture: its colours, which way each place faces, and its own colour as far as it's dull and as far as it shines."""
     p = os.path.join(tempfile.gettempdir(), 'kit_%d.exr' % os.getpid())
     f = S.render.image_settings
     was = f.color_mode
@@ -133,17 +134,17 @@ def layers():
     with OpenEXR.File(p, separate_channels=True) as x:
         c = {n.split('.', 1)[1]: v.pixels for part in x.parts for n, v in part.channels.items()}
     os.remove(p)
-    return [np.stack([c[k + '.' + z] for z in of], 2) for k, of in (('Combined', 'RGBA'), ('Normal', 'XYZ'))]
+    return [np.stack([c[k + '.' + z] for z in of], 2) for k, of in (('Combined', 'RGBA'), ('Normal', 'XYZ'), ('Diffuse Color', 'RGB'), ('Glossy Color', 'RGB'))]
 
 
 def relief(a):
     """Which way each place of the piece just rendered faces, and how bright it is under a hard moon against the picture's soft light."""
-    soft, faces = layers()
+    soft, faces, dull, shiny = layers()
     c = S.cycles
     c.samples = max(4, c.samples // 2)
     shine(HARD)
     bpy.ops.render.render()
-    hard, _ = layers()
+    hard = layers()[0]
     shine(SOFT)
     there = np.maximum(soft[..., 3:], 1e-3)
     m = S.camera.matrix_world.to_3x3()
@@ -158,6 +159,11 @@ def relief(a):
     way = -bpy.data.objects['Sun'].matrix_world.to_3x3().col[2]
     flat = [k[0] * max(.05, -way.dot(m.col[2])) / math.pi + k[1] * BLUISH for k in (HARD, SOFT)]  # (straight on, a white one)
     k = (see(lum(hard)) + .01) / (see(lum(soft)) + .01) * (flat[1] / flat[0]) ** (1 / 2.2)
+    # metal has next to nothing to mirror under a moon alone, and would go black: it's as bright as the way it faces says
+    turn = np.maximum(0, n @ np.array([-way.dot(v) for v in (x, up, out)], np.float32))
+    by = [s[0] * turn / math.pi + s[1] * BLUISH for s in (HARD, SOFT)]
+    metal = np.clip((lum(shiny) / np.maximum(lum(shiny) + lum(dull), 1e-3) - .3) / .4, 0, 1)
+    k += (see(by[0]) / see(by[1]) * (flat[1] / flat[0]) ** (1 / 2.2) - k) * metal
     return np.clip(np.dstack((n[..., :2] * 127 + 128, k * 128)), 0, 255).round().astype(np.uint8)
 
 
