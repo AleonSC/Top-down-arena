@@ -9,7 +9,7 @@ the figure built in code. Waiting for the owner's pick. Top-down is unchanged.
 |---|---|---|
 | Warden | yes | `WardenBlender.cs`, his moves animated (`WardenMoves.cs`) |
 | Colossus | yes | `ColossusBlender.cs`, its moves animated (`ColMoves.cs`) |
-| Duelist (and his decoys) | yes | `DuelistBlender.cs` |
+| Duelist (and his decoys) | yes | `DuelistBlender.cs`, his moves animated (`DuelMoves.cs`) |
 | Lich (and the Wraith) | yes | `LichBlender.cs` |
 | Twin Reapers, Dual Reaper | yes | `ReaperBlender.cs`, their moves animated (`ReaperMoves.cs`) |
 | Storm Herald | yes | `HeraldBlender.cs` |
@@ -334,6 +334,32 @@ Status: **built (Dec 25)**, 3D view only; top-down is unchanged. Its fists are n
 
 A new clip: `m.clip(name, length, loops)` in `colossus_moves.py`, then a case in `CoClip` (`ColMoves.cs`).
 
+## The Duelist's moves
+
+Status: **built (Dec 25)**, 3D view only; top-down is unchanged. His decoys play the same clips, so the Masquerade's four look alike.
+
+- `Tools/Blender/duelist_moves.py` has the 26 clips: the hips, chest and head, each hand, the blade's way, which way the elbows and the free palm go, the feet, the mask, and his cape and coat tails simulated as cloth
+  (his left hand takes hold of the cape's edge, wraps it round him, draws it across him or throws it off). `Tools/Blender/build.sh duelistmoves` writes `Assets/Resources/Models/DuelistMoves.bytes` (0.9 MB).
+  `ONLY=<clip>` builds one, `CLOTH=0` leaves the cloth out, `BLEND=<file.blend>` saves the scene.
+- `DuelMoves.cs` picks the clip and its time (`DlClip`; a decoy's `DlDecoyClip`, the Masquerade's `DlMaskClip`), solves the arms and legs and draws the figure (`DlFigure`), hangs the model's cape and tails on the simulated sheets
+  (`DlHung`) and draws the light his blade leaves (`DlSweep`). Without the file he's posed in code as before (`DuelistBlender.cs`).
+- **On the shot, always**: `DuelState.ShotIn`, `ShotEvery`, `Fan`, `Arm` and `MaskShot` (`DuelBeat` in `Core/Duelist.cs`; suite `duelbeat`). His dashes, the salute and the stagger go by the fight's own clocks, his parries by `Parried` and `ParryAt`.
+
+| Turn | What he does |
+|---|---|
+| Volleys | a full thrust to each red volley; every third, a wide slash that throws the fan |
+| Lunge, lunge chain | coils back on his rear leg behind the blade, flies out flat, lands and recovers |
+| Guard | takes the cape's edge and draws it across him, blade over it; a parry for each shot it turns aside, never the same twice running |
+| Blink | spins himself into his cape and is gone; throws it open where he comes out |
+| Masquerade | the four part with a whirl; each whips his blade over and out as his own shot leaves |
+| Crossing | spins away, crouches at the corner, sprints across with the blade trailing, skids to a stop |
+| Salute | blade up before his face, sweeps it down, strikes; misses, and rakes the spot; parried, his blade is knocked away and he drops to a knee |
+| Flurry | ten slashes, each on its shots |
+| Last stand | rips his cape off and flings it, then turns and turns on the spot, the blade leading his spiral |
+| Change of phase | runs in; bows and lifts his mask, or carves the dueling circle round him with the point of his blade |
+
+A new clip: `m.clip(name, length, loops)` in `duelist_moves.py`, then a case in `DlClip` (`DuelMoves.cs`).
+
 ## The heroes
 
 `heroes.py` builds a file a class (`build.sh heroes [Knight ...]`: 15 to 35 s each, all three roles in it), from `hero_kit.py` (a body, limbs, hands, boots, straps, cloth,
@@ -489,7 +515,7 @@ Eight players walking with their weapons, one of each class, the whole scene (4.
 ## Previews
 
 `VIEW=3d NINJA=0 MODELCLEAN=1 MODELSHEET=enemies:Warden MODELTURN=0.5 ZOOM=4 CAMAT=600,300 Tools/Preview/shot.sh x hud 1 -50 1`; add
-`WARDENOLD=1` for the figure built in code. His moves, through the real fight: `WARDENMOVE=Fan,0 NINJA=0 VIEW=3d ZOOM=3 CAMAT=warden FRAMES=60 CLIPSTEP=2 FPS=30 Tools/Preview/clip.sh fan hud -50 9 1`; the Queen's: `QUEENMOVE=Bombers,0,20 CAMAT=queen` the same way, the Reapers': `REAPERMOVE=Lines,0 CAMAT=dusk` (or `dawn`, `reapers`), the Singularity's: `SINGMOVE=-Slingshot,0.4 CAMAT=sing` (`-`: from the breather before that turn), the Colossus's: `COLMOVE=-Stomps CAMAT=col`. The bees: `MODELSHEET=enemies:Worker,Soldier~p1,Hornet~p1~wind0.7,HoneyLobber~lob0.8` (each with its state:
+`WARDENOLD=1` for the figure built in code. His moves, through the real fight: `WARDENMOVE=Fan,0 NINJA=0 VIEW=3d ZOOM=3 CAMAT=warden FRAMES=60 CLIPSTEP=2 FPS=30 Tools/Preview/clip.sh fan hud -50 9 1`; the Queen's: `QUEENMOVE=Bombers,0,20 CAMAT=queen` the same way, the Reapers': `REAPERMOVE=Lines,0 CAMAT=dusk` (or `dawn`, `reapers`), the Singularity's: `SINGMOVE=-Slingshot,0.4 CAMAT=sing` (`-`: from the breather before that turn), the Colossus's: `COLMOVE=-Stomps CAMAT=col`, the Duelist's: `DUELMOVE=-Lunge CAMAT=duel` (also `Parried`, `ToMasquerade`, `ToToTheDeath`, `ToLastStand`). The bees: `MODELSHEET=enemies:Worker,Soldier~p1,Hornet~p1~wind0.7,HoneyLobber~lob0.8` (each with its state:
 `MODELPOSE` in `ShotModels.cs`), `HIVEOLD=1` for the ones built in code. The Queen's own: `enemies:HiveDrone,HiveDrone~guard,HiveBomber~p2,HiveEgg~h0.4` (HiveDrone: a Shard with her in
 the room; `~guard`: shielding her), `minions:HiveDrone,HiveDrone~dazed,HiveBomber`, and her eggs in the air with `FLANKERS=1 QUEENHOLD=lay,0.35`.
 The cult: `enemies:Wisp,Acolyte~p1~s0.4,ScytheWraith~p2,Mourner~p1,Lamplighter~wind0.9,Gravedigger~h0.2`, `CULTOLD=1` for the ones built in code.

@@ -32,10 +32,18 @@ namespace Arena
         public float Ring;               // the dueling circle's radius round the middle (0: none)
         public readonly List<DuelBlade> Blades = new List<DuelBlade>();
 
+        // Its moves in the 3D view are timed by these too (DuelBeat; DuelMoves.cs), with BossFight's ShotIn and ShotEvery.
+        public bool Fan;                 // its next volley is a fan
+        public float Arm;                // the last stand: which way its spiral's streams leave now
+        public bool Connected;           // the salute's strike touched someone (or was parried): it doesn't rake the spot
+        public int Parried;              // shots and swings its guard has turned aside (0-255, round again), and which way off its facing the last one came
+        public float ParryAt;
+        public int RealSlot, MaskShot;   // the Masquerade: its own place of the four, and whose turn it is to fire (% 4)
+        public readonly int[] Masks = new int[4];  // and which decoy has each of the others
+
         // Host only.
-        public int Volley, RealSlot, MaskShot, Diagonal;
+        public int Volley, Diagonal;     // its volleys so far: every third a fan
         public float MaskAng, MaskT, FlourishT;
-        public bool Connected;           // the salute's strike reached someone (so no rake at the end)
     }
 
     /// The Duelist (wave 30): a duel in three phases by its health, like the Warden's, then a last stand.
@@ -49,21 +57,28 @@ namespace Arena
     ///   Last stand (below 10%): the circle closes to 280 px; a spiral, and a salute every 2.5 s.
     public partial class Game
     {
-        const float DuelMasqueradeAt = 0.65f, DuelDeathAt = 0.3f, DuelLastAt = 0.1f, DuelTransTime = 2f;
+        const float DuelMasqueradeAt = 0.65f, DuelDeathAt = 0.3f, DuelLastAt = 0.1f;
+        public const float DuelTransTime = 2f;
         const float DuelKeep = 280f;
+        // Its fire: between volleys (every third a fan), the first of a turn; the last stand's spiral, and how far that turns between shots.
+        const float DuelVolleyEvery = 0.9f, DuelFirstShot = 0.4f, DuelSpiralEvery = 0.12f, DuelSpiralTurn = 0.25f;
+        const int DuelFanEach = 3;
         // Lunges and crossings: warning, speed, length; blades dropped every so far, firing after so long.
-        const float DuelLungeWarn = 0.6f, ChainWarn = 0.4f, DuelLungeSpeed = 1400f, DuelLungeLength = 520f, LungeBladeEvery = 85f, LungeBladeHang = 0.3f, LungeBladeSpeed = 180f;
-        const float CrossWarn = 0.5f, CrossSpeed = 1300f, CrossInset = 120f, CrossBladeEvery = 70f, CrossBladeHang = 0.8f, CrossBladeSpeed = 200f;
+        public const float DuelLungeWarn = 0.6f, ChainWarn = 0.4f, CrossWarn = 0.5f;
+        const float DuelLungeSpeed = 1400f, DuelLungeLength = 520f, LungeBladeEvery = 85f, LungeBladeHang = 0.3f, LungeBladeSpeed = 180f;
+        const float CrossSpeed = 1300f, CrossInset = 120f, CrossBladeEvery = 70f, CrossBladeHang = 0.8f, CrossBladeSpeed = 200f;
         // The guard: its front, and how fast it turns to face you.
         public const float GuardHalfArc = 70f * MathX.Pi / 180f;
         const float GuardTurn = 90f * MathX.Pi / 180f, GuardTurnFast = 140f * MathX.Pi / 180f, GuardBounceSpeed = 320f;
         // The masquerade: four of them round you, firing in turn.
         public const float MaskRadius = 320f, MaskSquash = 0.8f;
-        const float MaskSpin = 0.5f, MaskEvery = 0.5f, MaskShotSpeed = 300f;
+        const float MaskSpin = 0.5f, MaskShotSpeed = 300f, MaskFrom = 0.6f;  // (MaskFrom: into the turn, before the first)
+        public const float MaskEvery = 0.5f;
         // The dueling circle, the salute and the stagger.
         public const float DuelRingRadius = 360f, DuelRingLast = 280f;
         const float RingDamage = 15f, RingClose = 400f;
-        const float SaluteTell = 0.8f, SaluteTellLast = 0.5f, SaluteSpeed = 1500f, FlourishEvery = 2.5f;
+        public const float SaluteTell = 0.8f, SaluteTellLast = 0.5f;
+        const float SaluteSpeed = 1500f, FlourishEvery = 2.5f;
         public const float StaggerTime = 2.5f, DuelOpenMult = 1.5f;
 
         static readonly DuelTurn[][] DuelTurns =
@@ -81,7 +96,7 @@ namespace Arena
             new[] { 999f },
         };
         // When each turn's moves happen (seconds into the turn).
-        static readonly float[] LungeAt = { 0f, 1.3f, 2.6f }, ChainAt = { 0f, 1f, 2f }, CrossAt = { 0f, 2.4f }, SaluteAt = { 0f, 2.2f },
+        public static readonly float[] LungeAt = { 0f, 1.3f, 2.6f }, ChainAt = { 0f, 1f, 2f }, CrossAt = { 0f, 2.4f }, SaluteAt = { 0f, 2.2f },
             FlurryAt = { 0f, 0.2f, 0.4f, 0.6f, 0.8f, 2f, 2.2f, 2.4f, 2.6f, 2.8f }, BlinkAt = { 0f }, NoMoves = new float[0];
 
         DuelState DuelOf(Enemy e) => BossOf<DuelState>(e);
@@ -96,6 +111,44 @@ namespace Arena
         /// Its raised blade stops shots (and swings) from in front of it.
         bool DuelGuardBlocks(Enemy e, V2 from) =>
             DuelGuarding(e) && MathX.AngleWithin((from - e.Pos).Angle, e.Facing, GuardHalfArc);
+
+        /// The turn before (-1) or after (+1) the one it's in, round its phase's list.
+        public static DuelTurn DuelTurnBeside(DuelState s, int by) => s.Beside(DuelTurns, by);
+
+        /// Every host tick: when its next shots leave, in the breather before a turn too, for its moves (DuelMoves.cs). Its volleys and its spiral go by its
+        /// fire rate (`pace`: seconds of FireT a second), a red volley leaving once its lane has shown; the Masquerade goes by its own time (`flow`: seconds of
+        /// that a second). Its lunges, slashes and salutes come at set times in their turns.
+        void DuelBeat(Enemy e, float pace, float flow)
+        {
+            var s = e.Duel;
+            if (s == null || flow <= 0f)
+                return;
+            bool rest = s.Turn == DuelTurn.Rest;
+            var turn = s.TransT > 0f || s.Step < 0 ? DuelTurn.Rest : rest ? DuelTurnBeside(s, 1) : s.Turn;
+            float wait = rest ? Math.Max(0f, s.TurnLen - s.TurnT) / flow : 0f;
+            s.ShotIn = s.ShotEvery = 0f;
+            if (turn == DuelTurn.Masquerade)
+            {
+                s.ShotIn = wait + (rest ? MaskFrom : Math.Max(s.MaskT, MaskFrom - s.TurnT)) / flow;
+                s.ShotEvery = MaskEvery / flow;
+            }
+            else if (pace <= 0f)
+                return;
+            else if (turn == DuelTurn.Volleys)
+            {
+                float warned = rest ? -1f : WarnedLeft(e);
+                int next = s.Volley + (warned < 0f ? 1 : 0);  // (one that has shown its lane is counted already)
+                s.Fan = next % DuelFanEach == 0;
+                s.ShotIn = warned >= 0f ? warned : wait + (rest ? DuelFirstShot : Math.Max(0f, e.FireT)) / pace + (s.Fan ? 0f : RedWarnTime);
+                s.ShotEvery = Math.Max(0.05f, DuelVolleyEvery / pace + (s.Fan ? -RedWarnTime : next % DuelFanEach == 1 ? RedWarnTime : 0f));
+            }
+            else if (turn == DuelTurn.Flourish)
+            {
+                s.ShotIn = Math.Max(0f, e.FireT) / pace;
+                s.ShotEvery = DuelSpiralEvery / pace;
+                s.Arm = e.Ang + DuelSpiralTurn * Math.Min(1f, Math.Max(0f, 1f - e.FireT / DuelSpiralEvery));
+            }
+        }
 
         static float[] DuelMoves(DuelTurn t)
         {
@@ -230,7 +283,7 @@ namespace Arena
                         d.Pos = ClampToArena(d.Pos + (goal - d.Pos).LimitLength(400f * dt), d.Radius);
                         d.Facing = (tpos - d.Pos).Angle;
                     }
-                if ((s.MaskT -= dt) <= 0f && s.TurnT > 0.6f)
+                if ((s.MaskT -= dt) <= 0f && s.TurnT > MaskFrom)
                 {
                     s.MaskT = MaskEvery;
                     int k = s.MaskShot++ % 4;
@@ -464,7 +517,7 @@ namespace Arena
                 ClearDuelDecoys(e, true);
             s.NextTurn(this, DuelTurns, DuelTimes);
             s.Fired = 0;
-            e.FireT = 0.4f;
+            e.FireT = DuelFirstShot;
             if (s.Turn == DuelTurn.Guard)
                 BroadcastSound(Sfx.Clang);  // blade up
             if (s.Turn == DuelTurn.Masquerade)
@@ -479,6 +532,7 @@ namespace Arena
                 BroadcastFx(FxKind.Ring, e.Pos, new Rgba(0.71f, 0.61f, 1f), 70f, 0.35f, Sfx.Summon);
                 for (int k = 0; k < 4; k++)
                 {
+                    s.Masks[k] = 0;
                     if (k == s.RealSlot)
                         continue;
                     var d = SpawnEnemyAt(EnemyType.Decoy, e.Pos, 0.4f, e.Id);
@@ -486,6 +540,7 @@ namespace Arena
                     d.PhaseT = 99f;
                     d.FireT = 99f;
                     d.Ang = k;
+                    s.Masks[k] = d.Id;
                 }
             }
             e.Phase = (byte)s.Turn;
@@ -520,6 +575,15 @@ namespace Arena
                 DecoyRing(d, 12, 150f);
         }
 
+        /// Its guard turned a shot or a swing aside (WearShield, EnemyAI.cs): which way it came from, near enough, for the parry (DuelMoves.cs).
+        void DuelParried(Enemy e)
+        {
+            Player p = NearestPlayer(e.Pos);
+            var s = DuelOf(e);
+            s.Parried = (s.Parried + 1) % 256;
+            s.ParryAt = p != null ? MathX.WrapPi((p.Pos - e.Pos).Angle - e.Facing) : 0f;
+        }
+
         /// Its guard sends a blocked shot back at whoever fired it.
         void DuelGuardBounce(Enemy e, Bullet b)
         {
@@ -550,9 +614,9 @@ namespace Arena
             switch (s.Turn)
             {
                 case DuelTurn.Volleys:  // as it always has: three red aimed shots, every third volley a fan of 11
-                    e.FireT = 0.9f;
+                    e.FireT = DuelVolleyEvery;
                     s.Volley++;
-                    if (s.Volley % 3 == 0)
+                    if (s.Volley % DuelFanEach == 0)
                         for (int i = 0; i < 11; i++)
                             EnemyShot(e, aim + (i - 5) * 0.1f, 230f, Defs.SmallShot);
                     else
@@ -560,8 +624,8 @@ namespace Arena
                             WarnedShot(e, aim, 260f + k * 40f, Defs.PierceShot);
                     break;
                 case DuelTurn.Flourish:  // a three-armed spiral of blades
-                    e.FireT = 0.12f;
-                    e.Ang += 0.25f;
+                    e.FireT = DuelSpiralEvery;
+                    e.Ang += DuelSpiralTurn;
                     EnemyRing(e, 3, e.Ang, 150f, Defs.SmallShot);
                     break;
                 default:  // the rest are timed moves (DuelistSpecial)
@@ -612,6 +676,41 @@ namespace Arena
                 s.Float(ref bl.Ang);
                 s.Float(ref bl.T);
             }
+            if (e.Type != EnemyType.Duelist)
+                return;
+            // What its own moves are timed by (DuelBeat).
+            q.SyncBeat(s);
+            s.Bool(ref q.Fan);
+            s.Bool(ref q.Connected);
+            s.Float(ref q.Arm);
+            s.Byte(ref q.Parried);
+            s.Float(ref q.ParryAt);
+            if (q.Turn != DuelTurn.Masquerade)
+                return;
+            int next = q.MaskShot % 4;
+            s.Byte(ref next);
+            if (s.Reading)
+                q.MaskShot = next;
+            s.Byte(ref q.RealSlot);
+            for (int i = 0; i < 4; i++)
+                s.Int(ref q.Masks[i]);
+        }
+
+        /// Which of the Masquerade's four places a decoy has, or the Duelist itself: -1 when it isn't in one.
+        public int MaskSlotOf(Enemy e, out DuelState s)
+        {
+            s = e.Type == EnemyType.Duelist ? e.Duel : null;
+            if (s != null)
+                return s.Turn == DuelTurn.Masquerade && s.TransT <= 0f ? s.RealSlot : -1;
+            foreach (var o in Enemies.Values)
+                if (o.Type == EnemyType.Duelist && o.Duel != null && o.Duel.Turn == DuelTurn.Masquerade && o.Duel.TransT <= 0f)
+                    for (int k = 0; k < 4; k++)
+                        if (o.Duel.Masks[k] == e.Id)
+                        {
+                            s = o.Duel;
+                            return k;
+                        }
+            return -1;
         }
 
         /// Clients, each frame: the clocks run between snapshots.
@@ -628,6 +727,7 @@ namespace Arena
                     s.SaluteT = Math.Max(0f, s.SaluteT - dt);
                     s.StaggerT = Math.Max(0f, s.StaggerT - dt);
                     s.TransT = Math.Max(0f, s.TransT - dt);
+                    s.ShotIn = Math.Max(0f, s.ShotIn - dt);  // (it waits there for the host to say what comes next: a thrust or a fan, whose turn it is of the four)
                     TickDuelBlades(s, dt, false);
                 }
         }

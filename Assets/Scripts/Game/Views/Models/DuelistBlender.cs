@@ -4,13 +4,18 @@ namespace Arena
 {
     /// The Duelist and his decoys made in Blender (Docs/BlenderModels.md; Tools/Blender/duelist.py) in the 3D view, in place of the figure
     /// built in code (MsMaestro, SculptedOmens.cs), posed from the same MaestroPose: a fencer, side on behind his sword, his free hand up
-    /// behind him, who coils, lunges, guards, salutes, bows and loses half his mask.
+    /// behind him, who coils, lunges, guards, salutes, bows and loses half his mask. (Without his moves' file: with it, DuelMoves.cs poses him.)
     public partial class ArenaApp
     {
         bool BmDuelist(Enemy e, MaestroPose m, float t)
         {
             if (BmBoss("Duelist") == null)
                 return false;
+            if (DlMoves)
+            {
+                DlFigure(e, m, t);  // (Blender's moves: DuelMoves.cs)
+                return true;
+            }
             var d = e.Duel;
             bool shift = d != null && d.TransT > 0f, stagger = d != null && d.StaggerT > 0f && !shift, line = d != null && d.Dash != DuelDash.None && !shift;
             bool warn = line && d.DashWarn > 0f, dash = line && !warn, guard = !line && !shift && Game.DuelGuarding(e), salute = m.Up && !dash;

@@ -107,17 +107,8 @@ class Moves(Rig):
         me = bpy.data.meshes.new('coat'); wide = cols + 1
         faces = [(r * wide + c, r * wide + c + 1, (r + 1) * wide + c + 1, (r + 1) * wide + c) for r in range(rows) for c in range(cols)]
         me.from_pydata([tuple(p - W) for p in sheet.reshape(-1, 3)], [], faces); coat = self.cloth = bpy.data.objects.new('coat', me); self.scene.collection.objects.link(coat); coat.parent = self.hips
-        for name, radius, line in legs:
-            line = np.asarray(line); mid = line.mean(1); d = line[:, 1] - line[:, 0]; far = np.linalg.norm(d, axis=1)
-            bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=1); leg = bpy.context.object; leg.name = name; leg.parent = self.world; leg.rotation_mode = 'QUATERNION'
-            q = np.array([Vector(k).to_track_quat('Z', 'Y')[:] for k in d]); 
-            for i in range(1, len(q)):
-                if q[i] @ q[i - 1] < 0: q[i] = -q[i]
-            for i in range(3): self.lay_dense(leg, ('location', i), mid[:, i])
-            for i in range(4): self.lay_dense(leg, ('rotation_quaternion', i), q[:, i])
-            for i in range(3): self.lay_dense(leg, ('scale', i), np.full(n, radius) if i < 2 else far / 2 + radius)
-            leg.modifiers.new('Collision', 'COLLISION'); leg.collision.thickness_outer = 0.01; leg.collision.cloth_friction = 2; leg.display_type = 'WIRE'
-        bpy.ops.mesh.primitive_plane_add(size=600); floor = bpy.context.object; floor.name = 'floor'; floor.modifiers.new('Collision', 'COLLISION'); floor.collision.thickness_outer = 0.01; floor.display_type = 'WIRE'
+        for name, radius, line in legs: self.capsule(name, radius, line)
+        bpy.ops.mesh.primitive_plane_add(size=600); floor = bpy.context.object; floor.name = 'floor'; self.solid(floor, 5)
         g = coat.vertex_groups.new(name='belt'); g.add(list(range(wide)), 1.0, 'REPLACE'); g.add(list(range(wide, 2 * wide)), 0.35, 'REPLACE')
         md = coat.modifiers.new('Cloth', 'CLOTH'); s = md.settings; s.vertex_group_mass = 'belt'
         for k, val in dict(dict(quality=6, mass=0.35, air_damping=1.0, tension_stiffness=25, compression_stiffness=25, shear_stiffness=8, bending_stiffness=1.2, tension_damping=8, compression_damping=8, shear_damping=6, bending_damping=1.0, pin_stiffness=6), **settings).items(): setattr(s, k, val)
