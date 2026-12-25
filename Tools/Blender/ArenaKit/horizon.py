@@ -131,15 +131,15 @@ def wall():
     """A face without its edge's light: black glass, a few stars smeared across it, the thin line it stands on."""
     x, y = grid(LONG, 72, 4)
     k = .5 + .5 * cloud(x, y, (LONG, 144.), (5, 3), 51, 4)
-    out = np.stack([.0008 + .0014 * k, .0006 + .0010 * k, .0020 + .0042 * k], -1)
+    out = np.stack([.0006 + .0008 * k, .0004 + .0006 * k, .0011 + .0026 * k], -1)
     arcs(x, y, out, 17, LONG, 72, 5, .62, LONG)
-    out += (np.exp(-((y - 71.2) / .7) ** 2) * 1.1 + np.exp(-(72 - y).clip(0) / 3.) * .02)[..., None] * lin((.56, .40, 1.))
+    out += (np.exp(-((y - 71.2) / .7) ** 2) * 1.1 + np.exp(-(72 - y).clip(0) / 3.) * .02)[..., None] * lin((.52, .46, 1.))
     return shown(out)
 
 
 def top():
     x, y = grid(72, 72, 1)
-    return shown(np.ones(x.shape + (3,)) * np.array((.0009, .0007, .0022)))
+    return shown(np.ones(x.shape + (3,)) * np.array((.0007, .0005, .0011)))
 
 
 def ground():
@@ -149,7 +149,7 @@ def ground():
     big, band = .5 + .5 * cloud(x + 22 * noise(x, y, o, (5, 5), 71), y + 22 * noise(x, y, o, (5, 5), 72), o, (3, 3), 61, 6), .5 + .5 * noise(x, y, o, (2, 2), 73)
     rose = step(noise(x, y, o, (3, 2), 74), .0, .55)[..., None]
     k = (step(big, .40, .92) * (.25 + .9 * step(band, .25, .75)))[..., None]
-    out = lin((.036, .046, .096)) * .95 + k * (lin((.13, .29, .48)) * (1 - rose) + lin((.36, .20, .50)) * rose) * .62
+    out = lin((.052, .078, .138)) * .95 + k * (lin((.06, .27, .48)) * (1 - rose) + lin((.15, .15, .40)) * rose) * .58
     rng = np.random.default_rng(7)
     px = 2.5
     for n, size, power in ((95, .62, 1.5), (380, .46, .62), (900, .40, .20)):
@@ -185,23 +185,22 @@ def lines(x, y, w, h, wide):
 def block(w, h, seed, heavy, lid):
     """A side, or the top with a night's stars turning in it; a heavy one bound in the hole's own light (no hole in it: that would read as a well)."""
     x, y = grid(w, h, 6)
-    rim, glow = lines(x, y, w, h, 2. if heavy else 1.3)
-    out = np.ones(x.shape + (3,)) * np.array((.0014, .0016, .0042)) * (1.6 if lid else 1.)
-    tint = heat(np.array(.13)) if heavy else lin((.50, .68, 1.))
-    out += (rim * (1.7 if heavy else 1.05) + glow * (.05 if heavy else .018))[..., None] * tint
+    rim, glow = lines(x, y, w, h, 2. if heavy else 1.7)
+    out = np.ones(x.shape + (3,)) * np.array((.0007, .0008, .0016)) * (1.6 if lid else 1.)
+    tint = heat(np.array(.13)) if heavy else lin((.50, .70, 1.))
+    out += (rim * (1.7 if heavy else 1.35) + glow * (.05 if heavy else .010))[..., None] * tint
     if heavy:  # bound twice
         far = np.minimum(np.minimum(x, w - x), np.minimum(y, h - y))
         out += ((np.exp(-((far - 5.2) / .55) ** 2) * 1.1 + np.exp(-np.abs(far - 5.2) / 1.6) * .05) * (far < 20))[..., None] * tint
     if not lid:
-        arcs(x, y, out, 5, w, h, seed, .5)
         return shown(out)
     rng = np.random.default_rng(seed)
     r, a = np.hypot(x - w / 2, y - h / 2), np.arctan2(y - h / 2, x - w / 2)
-    for k in range(15):
-        q, at, long = 2.4 + (13. if heavy else 15.6) * (k + .6 * rng.random()) / 15, rng.uniform(0, 2 * math.pi), rng.uniform(.65, 1.25)
+    for k in range(17):
+        q, at, long = 2.4 + (13. if heavy else 15.6) * (k + .6 * rng.random()) / 17, rng.uniform(0, 2 * math.pi), rng.uniform(.65, 1.25)
         d = np.abs((a - at + math.pi) % (2 * math.pi) - math.pi)
-        line = np.exp(-((r - q) / rng.uniform(.26, .44)) ** 2) * step(d, long, long * .55)
-        out += (line * rng.uniform(.8, 2.2))[..., None] * lin([(.86, .92, 1.), (.62, .76, 1.), (1., .84, .72)][int(rng.integers(3))])
+        line = np.exp(-((r - q) / rng.uniform(.34, .56)) ** 2) * step(d, long, long * .55)
+        out += (line * rng.uniform(1.2, 2.4))[..., None] * lin([(.80, .90, 1.), (.60, .76, 1.), (1., .72, .52)][k % 3])
     out += (np.exp(-(r / .7) ** 2) * 1.1)[..., None] * lin((.86, .92, 1.))
     return shown(out)
 

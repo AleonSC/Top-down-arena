@@ -171,6 +171,9 @@ Opera stage, Sun and moon temple, Basalt deep, Graveyard, Event horizon, Storm c
   so the floor is wine-dark lining with none of those on it, and no lamp is green. The walls have no joints you can see: every panel's folds and marbling
   end alike, and a rib lies over the place. The lip is two cut-outs, its front and its top, so the wall's edge is lumpy from any side. The fangs are pictures
   that turn to the camera round their feet and still lean into the arena (`ArWire.Stands`).
+- **As the mockups look** (Dec 25): the lit pictures go through a contrast curve like Blender's film look (`ArTheme.Deep`, `Gain`; in `View.shader`), and every theme's light was
+  fitted to its mockup by comparing the same frame, surface by surface. A piece's own share of the light, where the mockup's differs: `ArTheme.Tints`. Event horizon and Storm coast go without the curve:
+  their pictures were made to look right as they are.
 - **Light:** each side's own, plus every lamp a wall doesn't hide (a lamp can have its own colour and reach), worked out at the pieces' corners the first time they're seen and kept until a wall
   near them changes. Every picture has its bumps with it, so the lamps light each brick's edge on its own and the joints go dark (Docs/ViewGpu.md "Pictures").
 - **Shadows** (Dec 25; `ArenaShade.cs`): what hangs or stands on a wall throws its own shape on it, a cornice a dark line under it, a wall that stands out its edge down the next one (not in Event horizon, whose walls are light), crates one on the

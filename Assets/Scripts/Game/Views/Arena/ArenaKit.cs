@@ -23,10 +23,13 @@ namespace Arena
             public bool Joined;           // panels carry on into each other: what's left over at a run's start is the end of one
             public string Drain;          // now and then a slab like this
             public float DrainShare;
+            public PvRect LidBox;         // the wall whose top is being laid (DressTop)
             public V2 Middle;             // of the arena, or of the room a run began in (set as it's laid)
             public float Wide;            // from there to its side wall
             public Color South, West, East, North, Up, Floor;  // the light with no lamp near, on each side of a wall (arena y down: South faces the unturned camera), a wall's top, the floor
             public Color LampLight;       // what a lamp adds right under it
+            public readonly Dictionary<string, Color> Tints = new Dictionary<string, Color>();  // a piece's (its name without its number) own share of the light, where it isn't all of it
+            public float Deep = 1.45f, Gain = 1.7f;  // its pictures' contrast, once they're lit (to that power, times that: View.shader; ArFilm)
             public float EaveLow, EaveOut;  // what stands out along the top of its walls throws a shadow down them: how high its underside is, how far out it reaches (0: nothing does)
             public float FootStands;      // how far their foot stands out
             public bool Shining;          // its walls are all light: none throws a shadow on another
@@ -81,7 +84,7 @@ namespace Arena
 
         /// One picture of a sheet: its corners (v runs up), its middle colour, and whether it's paint (how much of it there is, in any colour)
         /// or a cut-out (how much of it there is lies arCutDown under it).
-        struct ArPic { public float U0, V0, U1, V1; public Color Mid; public bool Paint, Cut; }
+        struct ArPic { public float U0, V0, U1, V1; public Color Mid, Tint; public bool Paint, Cut; }
 
         ArTheme arNow;    // this frame's theme (null: the plain walls)
         ArTheme arHeld;   // the one whose sheet is loaded
@@ -144,6 +147,7 @@ namespace Arena
                         Mid = new Color(b.ReadByte() / 255f, b.ReadByte() / 255f, b.ReadByte() / 255f, 1f) };
                     int kind = b.ReadByte();
                     pic.Paint = kind == 1; pic.Cut = kind == 2;
+                    pic.Tint = t.Tints.TryGetValue(name.TrimEnd('0', '1', '2', '3', '4', '5', '6', '7', '8', '9'), out var tint) ? tint : Color.white;
                     arPics[name] = pic;
                     if (name == "cut")
                         arCutDown = ph / h;
@@ -196,6 +200,7 @@ namespace Arena
             q.U0 = s * Mathf.Lerp(p.U0, p.U1, u0); q.U1 = s * Mathf.Lerp(p.U0, p.U1, u1);
             q.V0 = up * Mathf.Lerp(p.V0, p.V1, v0); q.V1 = up * Mathf.Lerp(p.V0, p.V1, v1);
             q.UA = p.U0; q.UB = p.U1;
+            q.Own = own = new Color(own.r * p.Tint.r, own.g * p.Tint.g, own.b * p.Tint.b, own.a);
             if (!p.Paint && !pvGpu)
                 q.Own = new Color(own.r * p.Mid.r, own.g * p.Mid.g, own.b * p.Mid.b, own.a);  // (no pictures without the graphics card: its middle colour)
             return q;

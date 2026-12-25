@@ -12,7 +12,7 @@ Shader "Hidden/ArenaView"
     #ifdef PV_ART
     sampler2D _PvArt;  // the arena's own pictures (Views/Arena/ArenaKit.cs)
     sampler2D _PvArtBumps;  // their relief: which way each place faces (red right, green up), and how bright a hard moon leaves it (blue; a half: as it is)
-    float4 _PvArtCut;  // x: how far under a cut-out how much of it there is
+    float4 _PvArtCut;  // x: how far under a cut-out how much of it there is; y, z: its contrast (ArenaKit.cs, ArTheme.Deep, Gain)
 
     /// Three numbers 0..1 packed in one (ArenaKit.cs, ArPack).
     float3 PvThree(float v)
@@ -62,6 +62,7 @@ Shader "Hidden/ArenaView"
         face.z = sqrt(saturate(1 - dot(face, face)));
         i.color.rgb = i.color.rgb * lerp(1, bumps.z * bumps.z, i.lamp.w) + i.lamp.rgb * (0.12 + 0.88 * max(0, dot(face, i.way)));  // (the moon twice over: its shadows deep, as in the mockups; the lamps as ArLightNow has them, ArenaLay.cs)
         i.color.rgb *= lerp(1, art.rgb * 2, i.art.z * (1 - paint));  // (twice: its corners' light can be over what it was made in)
+        i.color.rgb = lerp(i.color.rgb, pow(max(0.0001, i.color.rgb), _PvArtCut.y) * _PvArtCut.z, i.art.z);  // (the mockups' film look: dark places deeper, colours fuller)
         i.color.a *= lerp(1, art.g, i.art.z * paint) * lerp(1, much.g, i.art.z * cut);
         #endif
         return PvPixel(i.color, i.look, i.at);

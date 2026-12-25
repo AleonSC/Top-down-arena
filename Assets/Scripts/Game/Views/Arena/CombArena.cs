@@ -21,7 +21,7 @@ namespace Arena
             static readonly float[] DripHigh = { 20f, 28f, 36f, 46f };         // (comb.py, DRIPS)
             static readonly string[] Queens = { "queen0", "queen1" }, Burrs = { "burr0", "burr1", "burr2" }, Pools = { "pool0", "pool1", "pool2" };
             static readonly string[] Branches = { "branch0", "branch1" }, BlockTops = { "blocktop0", "blocktop1" }, BlockSides = { "blockside0", "blockside1" };
-            static readonly float[] PostFlare = { 1.8f, 0.2f, 0f, 1f };         // how much wider the wax on a corner is at 0, 24, 48 and 72
+            static readonly float[] PostFlare = { 0.6f, 0.1f, 0f, 1f };         // how much wider the wax on a corner is at 0, 24, 48 and 72
             static readonly float[] QueenTop = { 67.7f, 63.8f };               // the top of each one's picture, its cup up under the lip
             static readonly Color Honey = new Color(1.22f, 1.2f, 1.14f), Lit = new Color(1.15f, 1.15f, 1.15f);  // (wet: it catches more light than wax does)
 
@@ -34,16 +34,27 @@ namespace Arena
                 Crust = "crust";
                 CrustOver = 2;
                 Joined = true;
-                South = new Color(0.66f, 0.62f, 0.60f);
-                West = new Color(0.60f, 0.57f, 0.57f);
-                East = new Color(0.50f, 0.47f, 0.48f);
-                North = new Color(0.46f, 0.44f, 0.46f);
-                Up = new Color(0.62f, 0.60f, 0.64f);
-                Floor = new Color(0.62f, 0.68f, 0.84f);
-                LampLight = new Color(1.04f, 0.77f, 0.38f);
-                LampReach = 230f;
+                South = new Color(0.68f, 0.66f, 0.42f);
+                West = new Color(0.60f, 0.58f, 0.40f);
+                East = new Color(0.34f, 0.35f, 0.36f);
+                North = new Color(0.31f, 0.32f, 0.34f);
+                Up = new Color(1.02f, 0.95f, 0.88f);
+                Floor = new Color(0.83f, 0.74f, 0.72f);
+                LampLight = new Color(0.84f, 0.50f, 0.36f);
+                LampReach = 185f;
                 LampZ = 50f;
                 Beyond = new Color(0.075f, 0.060f, 0.055f);
+                Tints["driptop"] = Tints["pool"] = new Color(0.68f, 0.70f, 0.9f);
+                Tints["drip"] = new Color(0.68f, 0.70f, 0.5f);
+                Tints["burr"] = new Color(0.72f, 0.72f, 0.8f);
+                Tints["knob"] = Tints["liptop"] = new Color(0.68f, 0.74f, 0.78f);
+                Tints["lip"] = new Color(0.80f, 0.78f, 0.5f);
+                Tints["queen"] = new Color(0.9f, 0.9f, 0.6f);
+                Tints["branch"] = new Color(0.62f, 0.60f, 0.72f);
+                Tints["crust"] = new Color(1.10f, 1.14f, 1.04f);
+                Tints["post"] = new Color(1f, 0.92f, 0.6f);
+                Tints["blocktop"] = Tints["sealedtop"] = new Color(0.70f, 0.78f, 0.75f);
+                Tints["blockside"] = Tints["sealedside"] = new Color(1.3f, 1.3f, 0.8f);
             }
 
             // --- Along a wall -----------------------------------------------------------------------------------------------------------------
@@ -52,7 +63,7 @@ namespace Arena
             static int Store(Vector3 at)
             {
                 float d = ArDice(at.x, at.y, 3);
-                return d < 0.27f ? 0 : d < 0.62f ? 1 : 2;
+                return d < 0.2f ? 0 : d < 0.52f ? 1 : 2;
             }
 
             public override string Panel(ArRun r, float s, float w, bool whole)
@@ -71,7 +82,7 @@ namespace Arena
             {
                 int side = (alongX ? 0 : 2) + (way > 0f ? 0 : 1);
                 at = cell * ArHalf + (nth == 0 ? 5f : 20f) + 11f * ArDice(cell * ArHalf, line, 40 + side + nth * 4);
-                return ArDice(cell * ArHalf, line, 20 + side) > (nth == 0 ? 0.52f : 0.2f) ? -1 : Mathf.Min(3, (int)(ArDice(cell * ArHalf, line, 50 + side + nth * 4) * 4f));
+                return ArDice(cell * ArHalf, line, 20 + side) > (nth == 0 ? 0.72f : 0.36f) ? -1 : Mathf.Min(3, (int)(ArDice(cell * ArHalf, line, 50 + side + nth * 4) * 4f));
             }
 
             static int Lamps(ArRun r) => r.Len < LampRun ? 0 : Mathf.Max(1, Mathf.RoundToInt(r.Len / LampEvery));

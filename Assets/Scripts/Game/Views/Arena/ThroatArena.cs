@@ -24,8 +24,8 @@ namespace Arena
             static readonly string[] Posts = { "post0", "post1" }, Knobs = { "knob0", "knob1" }, Papillae = { "papillae0", "papillae1" }, Glands = { "gland0", "gland1" };
             static readonly string[] Molars = { "molartop0", "molartop1" }, MolarSides = { "molarside0", "molarside1" };
             static readonly float[] FangHigh = { 24f, 27f, 42f };                          // (throat.py, TALL)
-            static readonly Color Shine = new Color(0.62f, 0.62f, 0.62f, 1f);              // (lit by itself; a half is as it was made)
-            static readonly Color Bile = new Color(0.40f, 0.21f, 0.06f), Belly = new Color(0.46f, 0.18f, 0.06f), Enamel = new Color(1.32f, 1.56f, 1.54f), Bone = new Color(1.30f, 1.56f, 1.36f), Spit = new Color(1.1f, 1.1f, 1.1f, 0.6f), Bevel = new Color(1.32f, 1.60f, 1.56f), Chewed = new Color(1.44f, 1.78f, 1.62f);
+            static readonly Color Shine = new Color(0.33f, 0.29f, 0.30f, 1f), Lamp = new Color(0.52f, 0.34f, 0.23f, 1f);  // (lit by itself; a half is as it was made)
+            static readonly Color Bile = new Color(0.36f, 0.20f, 0.09f), Belly = new Color(0.40f, 0.19f, 0.09f), Enamel = new Color(0.98f, 1.27f, 1.26f), Bone = new Color(1.00f, 1.26f, 1.12f), Spit = new Color(1.1f, 1.1f, 1.1f, 0.6f), Bevel = new Color(0.96f, 1.27f, 1.28f), Chewed = new Color(0.97f, 1.37f, 1.34f);
 
             enum Dress { None, Raw, Blisters, Gills, Mouth }
 
@@ -37,14 +37,14 @@ namespace Arena
                 Crust = "crust";
                 CrustOver = 2;
                 Joined = true;
-                South = new Color(1.02f, 0.74f, 0.76f);
+                South = new Color(1.04f, 0.76f, 0.70f);
                 West = new Color(0.88f, 0.64f, 0.68f);
                 East = new Color(0.70f, 0.52f, 0.58f);
                 North = new Color(0.62f, 0.47f, 0.54f);
-                Up = new Color(0.92f, 0.66f, 0.72f);
-                Floor = new Color(0.70f, 0.64f, 0.74f);
-                LampLight = new Color(0.98f, 0.56f, 0.26f);
-                LampReach = 190f;
+                Up = new Color(0.96f, 0.70f, 0.80f);
+                Floor = new Color(1.06f, 1.10f, 1.05f);
+                LampLight = new Color(0.72f, 0.46f, 0.27f);
+                LampReach = 170f;
                 FootStands = FootOut;  // (no Eave: the lip is a cut-out and throws its own lumpy shadow)
                 LampZ = 48f;
                 Beyond = new Color(0.045f, 0.016f, 0.024f);
@@ -125,7 +125,7 @@ namespace Arena
                 {
                     a.arLamps.Add(new ArLamp { At = r.At(s, LampZ, 15f), Out = r.Out });
                     var p = new ArPiece { Mid = r.At(s, LampZ, LampOut), R = 26f, Near = 4.5f, Out = r.Out, Solid = true, Glow = true };
-                    Stand(a, p, "lamp", r.At(s, 34.6f, LampOut), 15f, 40f, Shine, LampLight);
+                    Stand(a, p, "lamp", r.At(s, 34.6f, LampOut), 15f, 40f, Lamp, LampLight);
                     a.arPieces.Add(p);
                 }
             }

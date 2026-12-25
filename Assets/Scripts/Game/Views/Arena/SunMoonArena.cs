@@ -23,9 +23,9 @@ namespace Arena
             static readonly float[] Steps = { 0f, 0.38f, 0.68f, 1f, 1.35f };  // how far the moon stands from the sun, in its radii (sunmoon.py)
             static readonly string[][] Signs = Both("sign", 5), Blocks = Both("block", 3), Written = Both("written", 2), Lids = Both("lid", 3), Bowls = Both("bowl", 2);
             static readonly string[] Wanes = { "wane0", "wane1", "wane2", "wane3", "wane4", "wane5", "wane6", "wane7", "wane8", "wane9", "wane10", "wane11" };
-            static readonly Color[] Leaf = { new Color(0.92f, 0.66f, 0.27f), new Color(0.70f, 0.75f, 0.86f) }, Trim = { new Color(0.62f, 0.52f, 0.39f), new Color(0.29f, 0.30f, 0.38f) };
-            static readonly Color[] Fire = { new Color(1.0f, 0.56f, 0.22f), new Color(0.40f, 0.55f, 0.98f) }, Shine = { new Color(0.62f, 0.44f, 0.19f), new Color(0.30f, 0.41f, 0.68f) };
-            static readonly Color[] Glow = { new Color(0.62f, 0.51f, 0.43f, 1f), new Color(0.55f, 0.58f, 0.62f, 1f) };  // lit by itself; a half is as it was made
+            static readonly Color[] Leaf = { new Color(0.84f, 0.56f, 0.28f), new Color(0.70f, 0.75f, 0.86f) }, Trim = { new Color(0.62f, 0.52f, 0.39f), new Color(0.29f, 0.30f, 0.38f) };
+            static readonly Color[] Fire = { new Color(1.00f, 0.62f, 0.42f), new Color(0.53f, 0.66f, 0.98f) }, Shine = { new Color(0.52f, 0.38f, 0.28f), new Color(0.42f, 0.50f, 0.66f) };
+            static readonly Color[] Glow = { new Color(0.42f, 0.41f, 0.44f, 1f), new Color(0.55f, 0.58f, 0.62f, 1f) };  // lit by itself; a half is as it was made
             static readonly Color[] Lid = { Color.white, new Color(1.25f, 1.27f, 1.30f, 1f) };                           // (the basalt's tops: paler than its walls)
             static readonly Color Gilt = new Color(0.54f, 0.43f, 0.27f, 0.85f), Dark = new Color(0.12f, 0.115f, 0.14f);
 
@@ -36,16 +36,22 @@ namespace Arena
                 Kit = "SunMoon";
                 EaveLow = HollowLow; EaveOut = 2.4f; FootStands = FootOut;
                 Slabs = new[] { "flag0", "flag1", "flag2", "flag3", "flag4", "flag5", "flag6", "flag7", "flag8", "flag9" };
-                South = new Color(0.66f, 0.62f, 0.66f);
-                West = new Color(0.59f, 0.55f, 0.60f);
-                East = new Color(0.49f, 0.46f, 0.52f);
-                North = new Color(0.44f, 0.42f, 0.48f);
-                Up = new Color(0.92f, 0.88f, 0.92f);
-                Floor = new Color(0.76f, 0.73f, 0.81f);
+                South = new Color(0.72f, 0.70f, 0.59f);
+                West = new Color(0.64f, 0.62f, 0.53f);
+                East = new Color(0.35f, 0.31f, 0.22f);
+                North = new Color(0.32f, 0.29f, 0.21f);
+                Up = new Color(0.91f, 0.95f, 0.99f);
+                Floor = new Color(1.02f, 1.00f, 1.00f);
                 LampLight = Fire[0];
                 LampReach = 200f;
                 LampZ = 54f;
                 Beyond = new Color(0.050f, 0.044f, 0.056f);
+                for (int i = 0; i < 3; i++) { Tints["lid" + i + "_sun"] = new Color(0.98f, 1f, 1.12f); Tints["lid" + i + "_moon"] = new Color(1f, 0.97f, 0.87f); }
+                foreach (var gold in new[] { "cope_sun", "cornice_sun", "rail_sun", "wings_sun", "bezel_sun" })
+                    Tints[gold] = new Color(0.95f, 0.95f, 1.02f);
+                Tints["cope_moon"] = Tints["cornice_moon"] = new Color(1f, 0.98f, 0.88f);
+                Tints["standtop_sun"] = Tints["altartop_sun"] = new Color(0.83f, 0.87f, 1.05f);
+                Tints["standside_moon"] = Tints["altarside_moon"] = new Color(1.4f, 1.45f, 1.42f);
             }
 
             /// The names of a piece's sorts, the sun's and the moon's.

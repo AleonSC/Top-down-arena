@@ -16,15 +16,16 @@ namespace Arena
             const float BandWide = 13f, RimWide = 36f;      // how far in over a top it goes; the same on an outer wall
             const float DiscGap = 84f, DiscWide = 560f, DiscZ = -60f, DiscBig = 4f, DiscLit = 0.7f;
             const int DiscRows = 4, DiscTurn = 12;          // its quads across it, and round a corner
-            const float RingsWide = 350f, RingsCell = 70f;
+            const float RingsWide = 350f, RingsCell = 50f;
             const int Walls = 7;
             static readonly string[] Faces = { "wall0", "wall1", "wall2", "wall3", "wall4", "wall5", "wall6" };
             static readonly string[] BlockTops = { "blocktop0", "blocktop1" }, BlockSides = { "blockside0", "blockside1" };
-            static readonly Color Spill = new Color(0.34f, 0.19f, 0.66f, 0.17f), Bent = new Color(0.52f, 0.68f, 1f, 0.72f);
+            static readonly Color Spill = new Color(0.30f, 0.22f, 0.66f, 0.10f), Bent = new Color(0.62f, 0.76f, 1f, 0.72f), Deeper = new Color(0.12f, 0.40f, 1f, 0.9f);
 
             public HorizonTheme()
             {
                 Kit = "Horizon";
+                Deep = 1f; Gain = 1f;  // (painted as it should look)
                 Shining = true;
                 Ground = "ground";
                 GroundOver = Walls;
@@ -196,6 +197,9 @@ namespace Arena
                 Disc(a);
             }
 
+            /// The rings' colour at x, y: the innermost pale, those round it deep blue.
+            Color Ring(float x, float y) => Color.Lerp(Bent, Deeper, (new V2(x - Middle.X, y - Middle.Y).Length - 104f) / 40f);
+
             /// Space bent round the middle: thin rings, wherever there's floor.
             void Rings(ArenaApp a)
             {
@@ -208,7 +212,7 @@ namespace Arena
                                 continue;
                             var q = a.ArOf("rings", new Vector3(x0, y1, 0f), new Vector3(x1, y1, 0f), new Vector3(x1, y0, 0f), new Vector3(x0, y0, 0f), Vector3.zero, Bent,
                                 Mathf.Abs(x0 - Middle.X) / RingsWide, 1f - Mathf.Abs(y1 - Middle.Y) / RingsWide, Mathf.Abs(x1 - Middle.X) / RingsWide, 1f - Mathf.Abs(y0 - Middle.Y) / RingsWide);  // (its picture is one quarter, the middle at its top left)
-                            q.La = q.Lb = q.Lc = q.Ld = Bent;
+                            q.La = Ring(x0, y1); q.Lb = Ring(x1, y1); q.Lc = Ring(x1, y0); q.Ld = Ring(x0, y0);
                             q.Glow = true;
                             var p = new ArPiece { Mid = new Vector3((x0 + x1) * 0.5f, (y0 + y1) * 0.5f, 0f), R = RingsCell * 0.71f };
                             p.Quads.Add(q);

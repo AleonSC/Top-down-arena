@@ -32,16 +32,17 @@ namespace Arena
             public StormCoastTheme()
             {
                 Kit = "StormCoast";
+                Deep = Gain = 1f;  // (its pictures and its water were fitted to the mockup as they are)
                 Slabs = new[] { "quay0", "quay1", "quay2", "quay3", "quay4", "quay5", "quay6", "quay7", "quay8", "quay9" };
                 Tops = Lids;
                 FaceHigh = 61f;
                 EaveLow = LedgeLow; EaveOut = LedgeOut; FootStands = FootOut;
-                South = new Color(0.36f, 0.45f, 0.49f);
-                West = new Color(0.38f, 0.48f, 0.54f);
+                South = new Color(0.47f, 0.58f, 0.61f);
+                West = new Color(0.46f, 0.57f, 0.62f);
                 East = new Color(0.28f, 0.36f, 0.41f);
                 North = new Color(0.25f, 0.32f, 0.37f);
-                Up = new Color(1.20f, 1.33f, 1.42f);
-                Floor = new Color(0.72f, 1.02f, 1.12f);
+                Up = new Color(1.27f, 1.43f, 1.52f);
+                Floor = new Color(0.94f, 1.18f, 1.27f);
                 LampLight = new Color(1.10f, 0.84f, 0.52f);
                 LampReach = 124f;
                 LampZ = 40f;

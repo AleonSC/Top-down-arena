@@ -34,9 +34,9 @@ def flame(name, middle, rim):
 
 
 m = T.palette()
-m.face = {True: flat('Sun', (1., .74, .33)), False: flat('Moonlight', (.68, .80, 1.))}
-m.hot = {True: flame('Fire heart', (1., .97, .78), (1., .76, .30)), False: flame('Pale fire heart', (.95, .98, 1.), (.62, .78, 1.))}
-m.warm = {True: flame('Fire', (1., .72, .28), (.96, .36, .07)), False: flame('Pale fire', (.60, .78, 1.), (.20, .40, .96))}
+m.face = {True: flat('Sun', (1., .80, .54)), False: flat('Moonlight', (.68, .80, 1.))}
+m.hot = {True: flame('Fire heart', (1., .97, .88), (1., .74, .46)), False: flame('Pale fire heart', (.95, .98, 1.), (.62, .78, 1.))}
+m.warm = {True: flame('Fire', (1., .66, .36), (.96, .34, .12)), False: flame('Pale fire', (.60, .78, 1.), (.20, .40, .96))}
 paint = flat('Paint', (1, 1, 1))
 joint = Mat('Joint', (.050, .046, .050), .9).m
 

@@ -273,6 +273,7 @@ namespace Arena
         void ArLayTop(float x0, float y0, float x1, float y1)
         {
             float w = x1 - x0, h = y1 - y0;
+            arNow.LidBox = new PvRect { X0 = x0, Y0 = y0, X1 = x1, Y1 = y1 };
             bool alongX = w >= h, thin = Mathf.Min(w, h) <= ArThin;
             float step = thin ? ArHalf : ArPanel;
             for (float y = y0; y < y1 - 0.5f;)
@@ -502,7 +503,7 @@ namespace Arena
                 if (d >= reach)
                     continue;
                 float face = Mathf.Max(0f, (dx * n.x + dy * n.y + dz * n.z) / Mathf.Max(1f, d)), k = 1f - d / reach;
-                k *= k * 2f / (1f + d * d / 5500f);
+                k *= k * 2f / (1f + d * d / 2200f);
                 if (k * (0.12f + 0.88f * face) < 0.015f)
                     continue;
                 float flat = Mathf.Max(1f, Mathf.Sqrt(dx * dx + dy * dy));
@@ -562,8 +563,12 @@ namespace Arena
         {
             var l = ArLight(at, q.Out).On(q.Out);
             float k = q.U0 > 0f && pvGpu ? 0.5f : 1f;
-            return new Color(Mathf.Min(1f, q.Own.r * l.r * k), Mathf.Min(1f, q.Own.g * l.g * k), Mathf.Min(1f, q.Own.b * l.b * k), q.Own.a);
+            var c = new Color(Mathf.Min(1f, q.Own.r * l.r * k), Mathf.Min(1f, q.Own.g * l.g * k), Mathf.Min(1f, q.Own.b * l.b * k), q.Own.a);
+            return pvGpu || q.UB <= 0f ? c : new Color(ArFilm(c.r), ArFilm(c.g), ArFilm(c.b), c.a);
         }
+
+        /// The pictures' contrast, as View.shader puts it on (without the graphics card there's only their middle colour to put it on).
+        float ArFilm(float v) => Mathf.Min(1f, Mathf.Pow(Mathf.Max(0.0001f, v), arNow.Deep) * arNow.Gain);
 
         /// A picture's corners lit for its relief: the side's own light, and apart from it the lamps', as the picture sees it come (View.shader).
         void ArRelief(ref ArQuad q)
@@ -711,6 +716,17 @@ namespace Arena
             arPaint.Add(p);
         }
 
+        /// A line of paint from..to in half panels, where there's floor for it (`wide` across; the picture a half panel long).
+        void ArPaintRow(string pic, float from, float to, float line, bool alongX, float wide, Color c)
+        {
+            for (float s = from; s < to - 0.5f; s += ArHalf)
+            {
+                float e = Mathf.Min(to, s + ArHalf), mid = (s + e) * 0.5f, o = wide * 0.5f;
+                if (alongX ? ArFree(s, line - o, e, line + o) : ArFree(line - o, s, line + o, e))
+                    ArPaintAt(pic, alongX ? mid : line, alongX ? line : mid, e - s, wide, c, !alongX);
+            }
+        }
+
         /// The ground under the walls, seen where they fade (over the HUD, round you).
         void ArUnderWalls()
         {
@@ -763,7 +779,7 @@ namespace Arena
                 if (p.Glow && p.HaloR > 0f)
                     ArHalo(c, p.Halo, p.HaloR, 10);
                 else if (p.Glow)
-                    ArHalo(c, arNow.LampLight.WithAlpha(0.5f), 21f, 14);
+                    ArHalo(c, ArBlend(arNow.LampLight, Color.white, 0.3f).WithAlpha(0.6f), 20f, 14);
             }
             ArLive();  // (StormCoastWeather.cs)
             PvGroupAt(float.MaxValue);
@@ -796,7 +812,7 @@ namespace Arena
             var o = across * w.Half;
             bool stands = w.Stands || w.A.x == w.B.x && w.A.y == w.B.y;
             var q = ArOf(w.Pic, w.A - o, stands ? w.A + o : w.B - o, w.B + o, stands ? w.B - o : w.A + o, new Vector3(0f, 0f, 1f), w.Col, w.U0, 0f, w.U1, 1f);
-            q.La = q.Lb = q.Lc = q.Ld = w.Col;
+            q.La = q.Lb = q.Lc = q.Ld = q.Own;
             ArPut(q);
         }
 

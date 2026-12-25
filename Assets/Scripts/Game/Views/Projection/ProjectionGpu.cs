@@ -288,7 +288,7 @@ namespace Arena
                 pvMat.SetTexture(PvId.Art, arSheet);
                 if (arBumps != null)  // (without: no corner asks for it)
                     pvMat.SetTexture(PvId.ArtBumps, arBumps);
-                pvMat.SetVector(PvId.ArtCut, new Vector4(arCutDown, 0f, 0f, 0f));
+                pvMat.SetVector(PvId.ArtCut, new Vector4(arCutDown, arHeld.Deep, arHeld.Gain, 0f));
             }
             if (arCorner.Length < n)
                 arCorner = new Vector4[n * 2];  // (only the marked corners' are looked at)
