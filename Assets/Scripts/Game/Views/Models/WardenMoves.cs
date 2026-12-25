@@ -143,6 +143,14 @@ namespace Arena
                         return "GasThrow";
                     at = s.ShotAt(w, false, 0.54f, "Fan", out _);
                     return "Fan";
+                case WardenTurn.Cage:  // radios the cages down, then the shotgun
+                    if (tt < 1.95f)
+                    {
+                        at = tt < 1.2f ? tt : tt - 1.2f;
+                        return tt < 1.2f ? "Radio" : "GunOut";
+                    }
+                    at = s.ShotAt(w, false, 0.54f, "Fan", out _);
+                    return "Fan";
                 case WardenTurn.Rioters:
                     face = w.Aux; quick = 14f; along = true;
                     if (Game.WardenShieldCrack(w) >= 4)  // his shield's gone: from the shoulder
@@ -242,7 +250,7 @@ namespace Arena
             }
             switch (was)
             {
-                case WardenTurn.Fan: case WardenTurn.Gas: case WardenTurn.Rioters:
+                case WardenTurn.Fan: case WardenTurn.Gas: case WardenTurn.Cage: case WardenTurn.Rioters:
                     if (tt < 0.75f)
                     {
                         at = tt;

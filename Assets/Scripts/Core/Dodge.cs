@@ -118,6 +118,7 @@ namespace Arena
             dodgeHoldT = 0f;
             SprintT = 0f;
             me.InvulnT = Math.Max(me.InvulnT, DodgeInvuln);
+            me.HitGraceT = 0f;
             if (IsHost)
             {
                 OpenDodgeWindow(me, me.Pos, free);  // PerfectDodge.cs
@@ -183,6 +184,7 @@ namespace Arena
             }
             else
                 p.InvulnT = Math.Max(p.InvulnT, DodgeInvuln);
+            p.HitGraceT = 0f;
             p.GhostT = p.Stats.GhostTime;  // Ghost Step
             DrillDodged(p.Id);  // the Dodge drill (DrillGame.cs)
             if (p.Stats.Dodge == DodgeKind.PhaseShift)

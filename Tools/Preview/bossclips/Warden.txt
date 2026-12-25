@@ -6,7 +6,8 @@ Net + Holding Cell | Caught in the light: survive the Riot Guards for 30 s | Lig
 Spiral | Four arms, and he holds still | Spiral,0,5.5 | zoom=1.4
 Cross + gates | Line up a door, or break the gold lock | Cross,0,8.6 | zoom=1.15 low=460 mid
 Tear gas barrage | Two volleys: stay in the clear lanes | Gas,0,7 | zoom=1.15 low=460 mid
+Cage drop | Keep moving until the shadow stops, then step out. Caught? Shoot the cage | Cage,0,8 | zoom=1.5 net=0 pos=720:600;1040:640 at=840:480
 Rioters | They pour from the cell doors while he fires his shotgun | Rioters,0,7 | zoom=1.15 low=460 mid
 Guards | Rioters left after 10 s bring Guards with batons | Rioters,9.6,13.8 | zoom=1.15 low=460 mid nofire
-Baton charge | An orange lane shows his path, then he charges | Charge,-0.5,2.8 |
+Baton charge | An orange lane shows his path: bait him into a wall and he's dazed | Charge,-0.5,4 | net=0 foe=1080:380 pos=1480:430;1060:640 at=1300:430
 Cross bursts | + then x, a ring between, lights out | LastStand,0,7.6 | low=460 mid

@@ -404,6 +404,12 @@ static partial class Shot {
       we.Hp = we.MaxHp * (to == 1 ? 0.645f : to == 2 ? 0.295f : 0.095f);
       we.Warden = into < 0f ? new WardenState { Stage = (WardenStage)to, Turn = WardenTurn.Rest }
         : new WardenState { Stage = (WardenStage)(to - 1), TransTo = (WardenStage)to, TransT = Math.Max(0.001f, Game.WardenTransTime - into) };
+      if (Environment.GetEnvironmentVariable("WARDENCAGE") != null) {  // WARDENCAGE=1 (with WARDENTRANS=1,-1): his cages (WardenCageLook.cs): one with you in it, a shadow standing still, one falling
+        var pp = host.Game.Players[1]; pp.Pos = pp.Disp = at + new V2(0f, 170f);
+        we.Warden.Turn = WardenTurn.Cage; we.Warden.TurnT = 5f;
+        we.Warden.Cages.Add(new WardenCage { Pos = pp.Pos + new V2(6f, 0f), T = 2.6f, Left = 2.7f, Prisoner = 1 });
+        we.Warden.Cages.Add(new WardenCage { Pos = pp.Pos + new V2(200f, 0f), T = Game.CageWarn - 0.5f }); we.Warden.Cages.Add(new WardenCage { Pos = pp.Pos + new V2(-200f, 0f), T = Game.CageWarn - 0.07f });
+      }
       var whp = Environment.GetEnvironmentVariable("WARDENHP");  // WARDENHP=<health fraction>[,<armor fraction>]
       if (whp != null) { var hp = whp.Split(','); we.Hp = we.MaxHp * float.Parse(hp[0], System.Globalization.CultureInfo.InvariantCulture);
         if (hp.Length > 1) { we.Warden.ArmorMax = we.MaxHp * Game.WardenArmorFrac; we.Warden.Armor = we.Warden.ArmorMax * float.Parse(hp[1], System.Globalization.CultureInfo.InvariantCulture); } }

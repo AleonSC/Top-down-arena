@@ -19,12 +19,14 @@ namespace Arena
                 return;
             var w = e.Warden;
             bool riot = w.TransT > 0f ? w.TransTo >= WardenStage.Riot : w.Stage >= WardenStage.Riot;
-            DrawRiotDoors(riot, t);
+            DrawRiotDoors(w, riot, t);
             if ((w.Turn == WardenTurn.Light || w.Turn == WardenTurn.LastStand) && w.TransT <= 0f)
                 DrawSearchlight(w, t);
             DrawWatchtower(w, t);
-            foreach (var g in w.Gates)
-                DrawGate(g, t);
+            for (int i = 0; i < w.Gates.Count; i++)
+                if (!MsYardGate(w.Gates[i], i, t))  // (barred steel in the 3D view: Views/Models/WardenYard.cs)
+                    DrawGate(w.Gates[i], t);
+            DrawWardenCages(w, t);  // WardenCageLook.cs
         }
 
         // --- The watchtower and its searchlight ---------------------------------------------------------
@@ -33,6 +35,8 @@ namespace Arena
         {
             bool lit = (w.Turn == WardenTurn.Light || w.Turn == WardenTurn.LastStand) && w.TransT <= 0f && (w.LightMode == WardenLight.Follow || w.LightMode == WardenLight.Lock);
             bool locked = lit && w.LightMode == WardenLight.Lock;
+            if (MsWatchtower(lit ? w.LightDisp : (game.BossLo + game.BossHi) * 0.5f, lit, locked, w.Stage == WardenStage.LastStand && w.TransT <= 0f))
+                return;  // (it stands: Views/Models/WardenYard.cs)
             var trim = new Rgba(1f, 0.9f, 0.62f, 0.5f);  // a corner tower, its lamp in the middle
             FillRect(0f, 0f, 80f, 80f, new Rgba(0.1f, 0.12f, 0.2f, 0.95f));
             Line(new V2(80f, 0f), new V2(80f, 80f), 2f, trim);
@@ -70,17 +74,22 @@ namespace Arena
             V2 pool = w.LightDisp, from = Tower, d = pool - from;
             float r = Game.LightRadius;
             V2 side = d.Normalized().Orthogonal();
-            // The beam: widening from the lamp to the pool, a soft outer layer and a brighter core.
-            SetColor(c.WithAlpha(0.07f * on));
-            Quad(from - side * 6f, from + side * 6f, pool + side * r * 0.95f, pool - side * r * 0.95f);
-            SetColor(c.WithAlpha(0.06f * on));
-            Quad(from - side * 3f, from + side * 3f, pool + side * r * 0.5f, pool - side * r * 0.5f);
-            // Dust drifting through it.
-            for (int k = 0; k < 16; k++)
+            if (MsFigures)
+                PvLightCone(pool, r * 0.97f, c, on, t);  // (down from the tower's lamp: Views/Models/WardenYard.cs)
+            else
             {
-                float f = MathX.Fmod(k * 0.137f + t * 0.06f, 1f), s = Mathf.Sin(k * 7.3f + t * 0.7f) * 0.8f;
-                V2 p = from + d * f + side * (s * r * f * 0.85f);
-                Circle(p, 1.6f + (k % 3) * 0.5f, c.WithAlpha(0.35f * on * (0.5f + 0.5f * Mathf.Sin(t * 3f + k))), 6);
+                // The beam: widening from the lamp to the pool, a soft outer layer and a brighter core.
+                SetColor(c.WithAlpha(0.07f * on));
+                Quad(from - side * 6f, from + side * 6f, pool + side * r * 0.95f, pool - side * r * 0.95f);
+                SetColor(c.WithAlpha(0.06f * on));
+                Quad(from - side * 3f, from + side * 3f, pool + side * r * 0.5f, pool - side * r * 0.5f);
+                // Dust drifting through it.
+                for (int k = 0; k < 16; k++)
+                {
+                    float f = MathX.Fmod(k * 0.137f + t * 0.06f, 1f), s = Mathf.Sin(k * 7.3f + t * 0.7f) * 0.8f;
+                    V2 p = from + d * f + side * (s * r * f * 0.85f);
+                    Circle(p, 1.6f + (k % 3) * 0.5f, c.WithAlpha(0.35f * on * (0.5f + 0.5f * Mathf.Sin(t * 3f + k))), 6);
+                }
             }
             // The pool: brighter towards the middle, a soft edge and a thin rim.
             for (int k = 0; k < 5; k++)
@@ -197,22 +206,31 @@ namespace Arena
 
         // --- The riot's doors -----------------------------------------------------------------------------
 
-        void DrawRiotDoors(bool open, float t)
+        void DrawRiotDoors(WardenState w, bool open, float t)
         {
+            // In the 3D view they stand on the walls, thrown open as the riot breaks out (with its booms: StartWardenTransition), rattling to a stop.
+            float since = w.TransT > 0f && w.TransTo == WardenStage.Riot ? Game.WardenTransTime - w.TransT : 9f;
+            float swung = !open ? 0f : Mathf.Clamp01(since / 0.22f) - (since > 0.22f && since < 0.9f ? 0.12f * Mathf.Abs(Mathf.Sin((since - 0.22f) * 14f)) * (1f - (since - 0.22f) / 0.68f) : 0f);
             for (int k = 0; k < Game.RiotDoors.Length; k++)
             {
+                if (MsRiotDoor(k, swung, t))
+                {
+                    if (open)
+                        PvRiotGlow(k, swung, t);
+                    continue;
+                }
                 V2 d = game.RiotDoorAt(k), inward = Game.RiotDoorInward(k);  // (on the walls of a stretched arena)
                 bool bottom = inward.Y < 0f;
                 float x = bottom ? d.X - 55f : inward.X > 0f ? d.X : d.X - 16f, y = bottom ? d.Y - 16f : d.Y - 55f;
-                float w = bottom ? 110f : 16f, h = bottom ? 16f : 110f;
-                FillRect(x, y, w, h, open ? new Rgba(1f, 0.5f, 0.15f, 0.3f + 0.08f * Mathf.Sin(t * 4f)) : new Rgba(0.6f, 0.65f, 0.78f, 0.22f));
+                float wide = bottom ? 110f : 16f, h = bottom ? 16f : 110f;
+                FillRect(x, y, wide, h, open ? new Rgba(1f, 0.5f, 0.15f, 0.3f + 0.08f * Mathf.Sin(t * 4f)) : new Rgba(0.6f, 0.65f, 0.78f, 0.22f));
                 var bar = open ? new Rgba(1f, 0.6f, 0.3f, 0.8f) : new Rgba(0.75f, 0.8f, 0.9f, 0.5f);
                 for (int i = 1; i < 5; i++)
                 {
                     if (bottom)
                         Line(new V2(x + i * 22f, y), new V2(x + i * 22f, y + h), 2f, bar);
                     else
-                        Line(new V2(x, y + i * 22f), new V2(x + w, y + i * 22f), 2f, bar);
+                        Line(new V2(x, y + i * 22f), new V2(x + wide, y + i * 22f), 2f, bar);
                 }
             }
         }
@@ -692,6 +710,7 @@ namespace Arena
             var w = e.Warden;
             V2 pos = e.Disp;
             float r = e.Radius;
+            DrawCageTops(w);  // WardenCageLook.cs
             if (w.ExposedT > 0f)
             {
                 float flick = 0.55f + 0.25f * Mathf.Sin(t * 22f);
@@ -830,6 +849,7 @@ namespace Arena
             if (e == null || e.Warden == null || e.Warden.TransT > 0f)
                 return;
             var w = e.Warden;
+            DrawCageTags(w);  // WardenCageLook.cs
             string tag = w.StunT > 0f ? "STUNNED" : w.ExposedT > 0f ? "EXPOSED  ·  +" + Mathf.RoundToInt((Game.ExposedMult - 1f) * 100f) + "% DAMAGE" : null;
             if (tag == null)
                 return;

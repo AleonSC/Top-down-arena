@@ -475,6 +475,7 @@ static partial class Program
         Test("devcells", "Dev Kit DELETE CELL: a cell cut from its box, a line cut in two rooms, a one-cell room off with the rooms after it moved down, every map left sound, host only, players put on floor, the client in step", () => DevCellsTest(Dt)),
         Test("mapreset", "the Campaign map resets after each boss: kits kept, half the spent vectors back, saved", () => MapResetTest(Dt)),
         Test("longrun", "the 100-wave Campaign: two legs a track wave, the boss after every tenth, half XP, saves and continuing, the party's level at the first boss", () => LongRunTest(Dt), () => LongRunPaceTest(Dt)),
+        Test("wardencage", "the Warden's cage drop (the shadow, the cage, getting out, bots) and his baton charge baited into a wall", () => WardenCageTest(Dt)),
         Test("wardenbeat", "the Warden's countdown to his next volley, which his moves are timed by: right at any fire rate, the same on a client", () => WardenBeatTest(Dt)),
         Test("queenbeat", "the Hive Queen's countdown to her next volley and which side her bombers take, which her moves are timed by: right at any fire rate, the same on a client", () => QueenBeatTest(Dt)),
         Test("reaperbeat", "each Twin Reaper's countdown to its next volley and which way the spiral's streams leave, which their moves are timed by: right at any fire rate, the same on a client", () => ReaperBeatTest(Dt)),

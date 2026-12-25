@@ -9,7 +9,7 @@ namespace Arena
 
     /// What the Warden is doing right now. Each phase loops through its turns, one mechanic at a time,
     /// with a short breather (Rest) between them.
-    public enum WardenTurn : byte { Rest, Rings, Spiral, Fan, Light, Cross, Rioters, Charge, LastStand, Gas }  // Gas: the Lockdown's tear gas barrage
+    public enum WardenTurn : byte { Rest, Rings, Spiral, Fan, Light, Cross, Rioters, Charge, LastStand, Gas, Cage }  // Gas: the Lockdown's tear gas barrage; Cage: its cage drop (WardenCage.cs)
 
     /// The searchlight: off, hunting a player, locked on, or dark while its net flies and the one it caught is
     /// taken to a Holding Cell (HoldingCell.cs).
@@ -41,6 +41,7 @@ namespace Arena
         public float StunT;              // > 0: hit by its own stun shot, parried back: frozen
         public float FanAim, FanWarn;    // the aimed fan: where the next volley goes, and its warning time left
         public readonly List<WardenGate> Gates = new List<WardenGate>();
+        public readonly List<WardenCage> Cages = new List<WardenCage>();  // WardenCage.cs
 
         // Host only.
         public int Plant = -1, GatesSent, DoorsOpened;
@@ -124,19 +125,21 @@ namespace Arena
         const float WardenShieldFrac = 0.07f;
         const float ShieldHalfArc = 1.05f, ShieldTurn = 1.05f;
         const float ChargeWarn = 0.9f, ChargeSpeed = 700f, ChargeLength = 620f;
+        // Baited into a wall, the charge ends there: he's dazed for WardenCrashTime (StunT: no moving, no shots).
+        public const float WardenCrashTime = 1.5f;
 
         // Each phase's loop of turns (seconds). A Rest is a breather between mechanics.
         static readonly WardenTurn[][] StageTurns =
         {
             new[] { WardenTurn.Rings, WardenTurn.Rest, WardenTurn.Fan, WardenTurn.Rest, WardenTurn.Light, WardenTurn.Rest, WardenTurn.Spiral, WardenTurn.Rest },
-            new[] { WardenTurn.Cross, WardenTurn.Rest, WardenTurn.Gas, WardenTurn.Rest },
+            new[] { WardenTurn.Cross, WardenTurn.Rest, WardenTurn.Gas, WardenTurn.Rest, WardenTurn.Cage, WardenTurn.Rest },
             new[] { WardenTurn.Rioters, WardenTurn.Rest, WardenTurn.Charge, WardenTurn.Rest },
             new[] { WardenTurn.LastStand },
         };
         static readonly float[][] StageTimes =
         {
             new[] { 5f, 1f, 4f, 2f, 18f, 1f, 6f, 1f },  // the light early (12 s in), so a strong party still sees it before the Lockdown; the fast fan just before it, so the arena is clear when it comes on; it hunts for 18 s
-            new[] { 12f, 2f, 8f, 2f },
+            new[] { 12f, 2f, 8f, 2f, 9f, 2f },  // (the last cage is open again by the next cross: CageFirst .. CageHold)
             new[] { 10f, 1f, ChargeWarn + ChargeLength / ChargeSpeed + 0.3f, 1f },
             new[] { 999f },
         };
@@ -210,7 +213,7 @@ namespace Arena
             if (w.Stage == WardenStage.Count)  // sways back and forth through the middle of the arena
                 goal = new V2(Width / 2f + (float)Math.Sin(e.T * 0.5f) * Width * 0.3f, Height / 2f + (float)Math.Sin(e.T * 0.8f) * 40f);
             else if (w.Stage == WardenStage.Lockdown)  // between crosses, near the middle
-                goal = new V2(Width / 2f + (float)Math.Cos(e.T * 0.4f) * 120f, Height / 2f + (float)Math.Sin(e.T * 0.4f) * 80f);
+                goal = CageRoom(w, e.Pos, new V2(Width / 2f + (float)Math.Cos(e.T * 0.4f) * 120f, Height / 2f + (float)Math.Sin(e.T * 0.4f) * 80f));
             else  // the riot: works its way round its target, about 320 px out
                 goal = tpos + V2.FromAngle(e.T * 0.25f) * 320f;
             return (goal - e.Pos) / 60f;
@@ -227,10 +230,13 @@ namespace Arena
 
             TickWardenGates(w, dt);
             TickWardenGas(w, dt);
+            TickWardenCages(w, dt);
             w.ExposedT = Math.Max(0f, w.ExposedT - dt);
             w.ExposeCd = Math.Max(0f, w.ExposeCd - dt);
             w.FanWarn = Math.Max(0f, w.FanWarn - dt);
-            if (w.StunT > 0f)
+            BossStage to;  // its stage table (BossStages.cs)
+            bool crashed = w.StunT > 0f && w.Turn == WardenTurn.Charge && w.ChargeLeft <= 0f;  // dazed at a wall: that charge is over, so a phase change doesn't wait
+            if (w.StunT > 0f && !(crashed && NextStage(e.Type, (byte)w.Stage, frac, out to)))
             {
                 w.StunT = Math.Max(0f, w.StunT - dt);  // frozen: no turns, no light, no guns
                 e.Phase = (byte)w.Turn;
@@ -254,8 +260,7 @@ namespace Arena
                 e.Phase = (byte)w.Turn;
                 return;
             }
-            BossStage to;  // its stage table (BossStages.cs)
-            if (NextStage(e.Type, (byte)w.Stage, frac, out to) && (to.Stage != (byte)WardenStage.LastStand || w.Turn != WardenTurn.Charge))
+            if (NextStage(e.Type, (byte)w.Stage, frac, out to) && (to.Stage != (byte)WardenStage.LastStand || w.Turn != WardenTurn.Charge || crashed))
             {
                 StartWardenTransition(e, (WardenStage)to.Stage);  // (into the Last Stand it puts on its armor, a charge finishing first; the rioters scatter)
                 return;
@@ -305,6 +310,9 @@ namespace Arena
                         w.GatesSent++;
                     }
                     break;
+                case WardenTurn.Cage:
+                    TickCageTurn(w);
+                    break;
                 case WardenTurn.Rioters:
                 {
                     // Two doors burst open at once, two more 3 s later; the Warden holds its shield toward its target.
@@ -335,8 +343,7 @@ namespace Arena
                         V2 next = e.Pos + V2.FromAngle(w.Aux) * ChargeSpeed * dt;
                         if (ClampToArena(next, e.Radius).DistanceTo(next) > 1f)
                         {
-                            w.ChargeLeft = 0f;
-                            BroadcastSound(Sfx.BossSlam);  // into the wall
+                            CrashWarden(e, w);
                         }
                     }
                     break;
@@ -411,6 +418,7 @@ namespace Arena
             w.LightMode = WardenLight.Off;
             w.ExposedT = w.StunT = w.FanWarn = 0f;
             w.Gates.Clear();
+            w.Cages.Clear();
             w.NetId = 0;  // a net in the air drops (HoldNetted lets them go)
             ClearRioters();
             ClearWardenShields(e);  // WardenFaction.cs
@@ -526,6 +534,12 @@ namespace Arena
                         for (int i = -1; i <= 1; i++)
                             EnemyShot(e, aim + i * 0.14f, 200f, Defs.SmallShot);
                     break;
+                case WardenTurn.Cage:  // the same between the cages
+                    e.FireT = GasBurstEvery;
+                    if (w.TurnT > CageShotsAt)
+                        for (int i = -1; i <= 1; i++)
+                            EnemyShot(e, aim + i * 0.14f, 200f, Defs.SmallShot);
+                    break;
                 case WardenTurn.Cross:  // planted: straight streams up, down, left and right
                     e.FireT = 0.075f;
                     if (!w.Dashing)
@@ -582,13 +596,13 @@ namespace Arena
             bool rest = w.Turn == WardenTurn.Rest;
             var turn = rest ? WardenTurnBeside(w, 1) : w.Turn;
             float every = turn == WardenTurn.Rings ? RingEvery : turn == WardenTurn.Fan ? FanEvery : turn == WardenTurn.Spiral ? SpiralEvery
-                : turn == WardenTurn.Gas ? GasBurstEvery : turn == WardenTurn.Rioters ? RiotShotEvery : 0f;
+                : turn == WardenTurn.Gas || turn == WardenTurn.Cage ? GasBurstEvery : turn == WardenTurn.Rioters ? RiotShotEvery : 0f;
             float at = rest ? 0f : w.TurnT, left = rest ? 0.3f : Math.Max(0f, e.FireT);  // (NextWardenTurn: its first is 0.3 in)
             if (turn == WardenTurn.Fan && (rest || !fanPending))
                 left += FanWarnTime;
             w.ShotEvery = every / pace;
             left /= pace;
-            float from = turn == WardenTurn.Gas ? GasBurstsAt : turn == WardenTurn.Rioters ? RiotShotsAt : 0f;
+            float from = turn == WardenTurn.Gas ? GasBurstsAt : turn == WardenTurn.Cage ? CageShotsAt : turn == WardenTurn.Rioters ? RiotShotsAt : 0f;
             while (every > 0f && at + left <= from)
                 left += w.ShotEvery;  // (that one is held back)
             if (turn == WardenTurn.Gas && Math.Abs(at + left - GasVolley2) < GasArm)
@@ -682,6 +696,15 @@ namespace Arena
             fanPending = false;
             BroadcastFx(FxKind.Spark, e.Pos, Defs.BulletColor(Defs.StunShot), e.Radius + 30f, 0.5f, Sfx.SpellZap);
             DoLog("the Warden is stunned by its own shot");
+        }
+
+        /// His baton charge ran into a wall: he's dazed.
+        void CrashWarden(Enemy e, WardenState w)
+        {
+            w.ChargeLeft = 0f;
+            w.StunT = WardenCrashTime;
+            BroadcastFx(FxKind.Boom, e.Pos + V2.FromAngle(w.Aux) * e.Radius, new Rgba(0.85f, 0.82f, 0.78f), e.Radius + 40f, 0.4f, Sfx.BossSlam);
+            DoLog("the Warden charges into a wall");
         }
 
         void TickSearchlight(Enemy e, WardenState w, Player target, float dt)
@@ -867,8 +890,9 @@ namespace Arena
             if (HoldingCells.Count > 0)
                 CellLockStrike(reaches);  // a Holding Cell's padlock too (HoldingCell.cs)
             var e = TheWarden();
-            if (e == null || e.Warden == null || e.Warden.Gates.Count == 0)
+            if (e == null || e.Warden == null)
                 return;
+            CageStrike(e.Warden, reaches);  // a teammate's cage (WardenCage.cs)
             foreach (var g in e.Warden.Gates)
             {
                 if (g.Warn > 0f || g.LockOpen)
@@ -1255,6 +1279,7 @@ namespace Arena
                 s.Byte(ref g.LockHp);
                 s.Bool(ref g.LockOpen);
             }
+            SyncCages(s, w);  // (WardenCage.cs)
         }
 
         /// Every game, each frame: smooth the searchlight and (on clients) move the gates between snapshots.
@@ -1267,6 +1292,8 @@ namespace Arena
             if (!IsHost)
             {
                 AdvanceGates(w, dt);
+                foreach (var c in w.Cages)
+                    AdvanceCage(c, dt);
                 w.TurnT += dt;
                 w.LightT += dt;
                 w.ExposedT = Math.Max(0f, w.ExposedT - dt);

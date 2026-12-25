@@ -3,8 +3,8 @@ using System; using System.Collections.Generic; using System.Linq; using System.
 // turn's phase; each frame (30 a second) as it goes to the graphics card: x-000.gpu, ... (GPU=1 VIEW=3d; bossclip.sh runs it, draws them and makes the video).
 // BOSSCLIP=<EnemyType>,list: its turns instead, a line each: phase, turn, seconds, and the health the phase starts and ends at. BOSSCLIPSET="...", settings with spaces between:
 //   zoom=<z> (left out: by the boss's size), low=<y> (the camera's middle no lower than that), mid (the camera still, on the arena's middle), boss=<0-1> (how much it follows the boss, the rest you),
-//   pos=<x>:<y>;<x>:<y> (where the players start), nofire (the players' shots taken away), net=<s> (you walk off slowly until then, then stand still: the
-//   Warden's searchlight catches you), stop=cell (ends as you're locked in a Holding Cell), start=cell (starts then), cell=<z> (the zoom in there), every=<n> (every nth frame only)
+//   at=<x>:<y> (the camera still, there), pos=<x>:<y>;<x>:<y> (where the players start), foe=<x>:<y> (where the boss does), nofire (the players' shots taken away), net=<s> (you walk off slowly until then, then stand still: the
+//   Warden's searchlight, a cage or his charge catches you), stop=cell (ends as you're locked in a Holding Cell), start=cell (starts then), cell=<z> (the zoom in there), every=<n> (every nth frame only)
 static partial class Shot {
   static bool BossClip(string name, Action frame) {
     var env = Environment.GetEnvironmentVariable("BOSSCLIP"); if (env == null) return false;
@@ -49,7 +49,9 @@ static partial class Shot {
 
     // The players: at full health, never down for long, no card picks.
     float net = num("net", -1f), t = Math.Min(from, 0f) - 0.8f; bool begun = false; int k = 0;
-    var spots = (o.ContainsKey("pos") ? o["pos"] : "620:640;1010:660;800:720").Split(';').Select(s => { var c = s.Split(':'); return new V2(F(c[0]), F(c[1])); }).ToArray();
+    Func<string, V2> spotOf = s => { var c = s.Split(':'); return new V2(F(c[0]), F(c[1])); };
+    var spots = (o.ContainsKey("pos") ? o["pos"] : "620:640;1010:660;800:720").Split(';').Select(spotOf).ToArray();
+    if (o.ContainsKey("foe")) boss.Pos = boss.Disp = spotOf(o["foe"]);
     foreach (var p in g.Players.Values) { p.Pos = p.Disp = spots[k++ % spots.Length]; p.Hp = p.MaxHp; p.InvulnT = 0f; }
     foreach (var c in others) foreach (var p in c.Game.Players.Values) if (g.Players.ContainsKey(p.Id)) p.Pos = p.Disp = g.Players[p.Id].Pos;
     g.Bot = true; g.BotLevel = BotSkill.Good; foreach (var c in others) { c.Game.Bot = true; c.Game.BotLevel = BotSkill.Good; }
@@ -83,16 +85,16 @@ static partial class Shot {
       }
       bool jailed = Game.InCellZone(me.Pos);
       if (jailed && !wasIn) { wasIn = true; if (o.ContainsKey("stop")) break; if (o.ContainsKey("start")) { to = t + to - from; from = t; } }
-      if (net >= 0f) { boss.TargetId = me.Id; g.Bot = jailed; float at = t; HostInput = () => new PlayerInput { AimAt = boss.Pos, Fire = at < net + 1.2f, Move = at < net ? new V2(-0.42f, 0.1f) : V2.Zero }; }
+      if (net >= 0f) { if (g.CageOf(me) == null) boss.TargetId = me.Id; g.Bot = jailed; float at = t; HostInput = () => new PlayerInput { AimAt = boss.Pos, Fire = at < net + 1.2f, Move = at < net ? new V2(-0.42f, 0.1f) : V2.Zero }; }
       Step(host); foreach (var c in others) Step(c);
       hold();
       t += tick; Time.time += tick; Time.unscaledTime += tick;
       if (++ticks % per != 0) continue;
       Time.deltaTime = Time.unscaledDeltaTime = tick * per; Time.frameCount++;
       var foe = g.Enemies.ContainsKey(boss.Id) ? boss : g.Enemies.Values.FirstOrDefault(e => reapers && Game.IsReaper(e.Type)) ?? boss;  // (fused: the Dual Reaper)
-      var want = o.ContainsKey("mid") ? new V2(Game.Width / 2f, low) : foe.Disp * follow + me.Disp * (1f - follow);
+      var want = o.ContainsKey("at") ? spotOf(o["at"]) : o.ContainsKey("mid") ? new V2(Game.Width / 2f, low) : foe.Disp * follow + me.Disp * (1f - follow);
       if (!g.BossArenaOn && want.Y > low) want = new V2(want.X, low);
-      cam = first || o.ContainsKey("mid") ? want : cam + (want - cam) * Math.Min(1f, tick * per * 2.2f); first = false;
+      cam = first || o.ContainsKey("mid") || o.ContainsKey("at") ? want : cam + (want - cam) * Math.Min(1f, tick * per * 2.2f); first = false;
       set("holdT", 0f); set("cursorWantPointer", true); set("camCell", jailed); set("camFollow", g.BossArenaOn);
       set("camZoom", jailed ? num("cell", 1f) : zoom > 0f ? zoom : Math.Min(1.3f, 78f / foe.Radius));  // (a big one from further off)
       set("camFocus", jailed ? typeof(ArenaApp).GetMethod("CellViewFocus", f2).Invoke(app, new object[] { me }) : typeof(ArenaApp).GetMethod("HoldInView", f2).Invoke(app, new object[] { cam, lo, hi }));

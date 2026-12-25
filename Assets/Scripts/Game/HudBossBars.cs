@@ -241,6 +241,11 @@ namespace Arena
                 c = new Color(0.45f, 0.88f, 1f);
                 return WardenStageName(w.Stage) + " — STUNNED!";
             }
+            if (game.CageOf(me) != null)
+            {
+                c = new Color(1f, 0.8f, 0.35f);
+                return WardenStageName(w.Stage) + " — CAGED!";
+            }
             foreach (var g in game.Enemies.Values)
                 if (g.Type == EnemyType.Guard)
                 {

@@ -109,6 +109,7 @@ namespace Arena
             p.Run.AbilitiesUsed++;
             NoteCast(p, p.Slots[slot].Id);  // the ability timeline (RunBreakdown.cs)
             CellSkillUsed(p);  // in a Holding Cell: a second off its clock (HoldingCell.cs)
+            CageSkillUsed(p);  // in the Warden's cage: the same (WardenCage.cs)
             var id0 = p.Slots[slot].Id;
             bool hadTargets = Battle && AnyTarget();
             PayAbilityCost(p, slot, id0);  // Hemomancer abilities cost health (Hemomancer.cs)
