@@ -50,6 +50,9 @@ namespace Arena
         string WdClip(Enemy e, WardenState w, WdMotion s, float t, out float at, out float face, out float quick, out bool along)
         {
             face = e.Facing; quick = 9f; along = false; at = t;
+            string show = BossShowClip(e, ref at, ref face);  // (coming in, or falling: BossShow.cs)
+            if (show != null)
+                return show;
             if (w == null || game.IsSpawning(e))
                 return s.Round("Stand", ref at);
             float tt = w.TurnT, light = (w.LightDisp - e.Disp).Angle;

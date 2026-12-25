@@ -52,7 +52,7 @@ namespace Arena
                 return s;
             float at = t, face = 0f, quick = 4f;
             bool along = false;
-            string clip = e.Sing == null || game.IsSpawning(e) ? s.Round("Stand", ref at) : SgClip(e, e.Sing, s, ref at, ref face, ref quick, ref along);
+            string clip = BossShowClip(e, ref at, ref face) ?? (e.Sing == null || game.IsSpawning(e) ? s.Round("Stand", ref at) : SgClip(e, e.Sing, s, ref at, ref face, ref quick, ref along));
             s.Look(face, quick, along);
             s.Play(clip, at, clip == "Stand" ? 0.35f : clip == "Reborn" || clip == "Sprung" ? 0.05f : clip == "Beam" || clip == "BeamTwo" ? 0.08f : 0.14f);
             bool floor = clip == "Open" || clip == "Haul" || clip.StartsWith("Aim") || clip.StartsWith("Beam") || clip == "Sling" || clip == "Tear" || clip == "Husk" || clip == "Throes";

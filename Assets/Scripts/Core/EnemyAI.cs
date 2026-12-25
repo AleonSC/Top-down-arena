@@ -226,11 +226,10 @@ namespace Arena
                 elite = true;
             }
             spawnHome = home;
-            // Bosses take longer to appear, so you can step out of the middle. The Warden's entrance (its Lockdown cell,
-            // Game/WardenIntro.cs) holds it, and the escort behind it, until the cell breaks open.
-            SpawnEnemyAt(type, pos, type == EnemyType.Warden ? WardenIntroTime : d.IsBoss ? 1.5f : 0.9f, 0, elite);
-            if (type == EnemyType.Warden)
-                spawnTimer = Math.Max(spawnTimer, WardenIntroTime);
+            // Bosses take longer to appear, so you can step out of the middle: each its own entrance, which holds it and the
+            // escort behind it (BossEntrances.cs, Game/BossShow.cs).
+            SpawnEnemyAt(type, pos, EntranceTime(type), 0, elite);
+            HoldEscort(type);
             spawnHome = -1;
         }
 
@@ -366,6 +365,8 @@ namespace Arena
                 e.Phase = 2;  // no bottle yet (RiotBrains.cs; every mode's from the second wave the player sees)
             if (d.IsBoss)
                 ScaleBoss(e);
+            if (type == EnemyType.Colossus)
+                e.Radius = ColRadius(e);  // (its whole size from the start of its entrance, as the clients have it)
             e.Hp = e.MaxHp;
             if (d.IsBoss && HuntRoute != null && HuntRoute.Clues > 0)
                 e.Hp = e.MaxHp * HuntRoute.ClueHpScale;  // a hunt map's boss clues: each health clue starts the fight with the boss hurt (Docs/HuntMap.md)
@@ -772,7 +773,7 @@ namespace Arena
                 if (TwinReviveT <= 0f)
                 {
                     twinPending = false;
-                    var twin = SpawnEnemyAt(deadTwinType, deadTwinPos, 0.6f, 0);
+                    var twin = SpawnEnemyAt(deadTwinType, deadTwinPos, TwinReviveSpawn, 0);
                     twin.MaxHp = deadTwinMaxHp;
                     twin.Hp = deadTwinMaxHp * TwinReviveHp;
                     foreach (var other in Enemies.Values)

@@ -388,17 +388,6 @@ static partial class Shot {
     DevPathsScene();  // DEVPATHS=<hub plan> [DEVPATHST=<s>] (ShotDevPaths.cs)
     ArcanistScene();  // ARCANIST=tank|healer|dps (ShotArcanist.cs)
     ColossusSheetScene();  // COLSHEET=1 COLLOOK=0-3 (ShotColossusLook.cs)
-    // WARDENINTRO=<s>: the Warden's entrance that far in (WardenIntro.cs): a clean arena, the Warden held in the middle (still "spawning", so it gets the entrance, not the card).
-    if (Environment.GetEnvironmentVariable("WARDENINTRO") != null)
-    {
-      float wi = float.Parse(Environment.GetEnvironmentVariable("WARDENINTRO"), System.Globalization.CultureInfo.InvariantCulture);
-      host.Game.Enemies.Clear(); host.Game.Bullets.Clear();
-      var wsp = typeof(Game).GetMethod("SpawnEnemyAt", BindingFlags.NonPublic | BindingFlags.Instance);
-      var wd = (Enemy)wsp.Invoke(host.Game, new object[] { EnemyType.Warden, new V2(Game.Width / 2f, Game.Height / 2f), Math.Max(0.05f, Game.WardenIntroTime - wi), 0, false });
-      wd.Spawning = wd.SpawnT > 0f;
-      int pk = 0; foreach (var wp in host.Game.Players.Values) { wp.Pos = wp.Disp = new V2(Game.Width / 2f + (pk++ == 0 ? -140f : 140f), Game.Height / 2f + 260f); wp.Aim = -MathX.Pi / 2f; }
-      set("wardenIntroFrom", wi);
-    }
     // WARDENTRANS=<to 1-3>,<s into the change>: the Warden's 5 s phase change (1 Lockdown, 2 Riot, 3 Last Stand) in the middle,
     // two players nearby (WardenBodyLook.cs WardenShiftPose). A negative time: in that phase, not changing. WARDENHP=<health>[,<armor>]
     // sets its health (and last-stand armor) fractions, for the Cell Blocks bar (HudBossBars.cs). Use with KNIGHT=1 ZOOM=2.6 CAMAT=800,470 shot.sh x hud 3 1 1.
@@ -1077,6 +1066,7 @@ static partial class Shot {
     HeraldMoveScene(me);  // HERALDMOVE=<turn>,<s> (ShotHeraldMoves.cs)
     DevourMoveScene(me);  // DEVOURMOVE=<turn>,<s> (ShotDevourMoves.cs)
     EclipseMoveScene(me);  // ECLIPSEMOVE=<turn>,<s> (ShotEclipseMoves.cs)
+    BossShowScene(me);  // BOSSSHOW=<boss>,in|out[,<s>] (ShotBossShow.cs)
     GlitchScene();  // ARGLITCH=... (ShotGlitch.cs)
     EnemyModelScene(me);  // ENEMYROW=1 ENEMYSTYLE=<n> (ShotEnemyModels.cs)
     if (Environment.GetEnvironmentVariable("ZOOM") != null) {  // ZOOM=<1-2>: the scroll-wheel zoom, centred on you and held inside the arena (CameraZoom.cs)

@@ -44,6 +44,7 @@ namespace Arena
                         boss = true;
                         arBossAt = e.Pos;
                     }
+            boss |= BossFallStands;  // (it stands until the boss has gone up: BossShow.cs)
             bool down = ArCrashAge >= 0f && ArLoadAge < 0f;  // crashed, and not on its way back
             if (down && game.BossArenaOn != arInArena)
                 ArCrashAge = 99f;  // (beamed back out of the boss's arena: nothing left standing out here either)

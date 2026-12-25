@@ -1275,10 +1275,10 @@ namespace Arena
             return before.DistanceSq(center) >= r * r;
         }
 
-        /// A boss that takes no damage right now (changing phase, the Queen up in a dive, the Lich guarded...);
+        /// A boss that takes no damage right now (making its entrance, changing phase, the Queen up in a dive, the Lich guarded...);
         /// the Singularity's split is checked on its own (SingImmune), since its shards pass hits to the core.
         bool BossImmune(Enemy e) =>
-            WardenImmune(e) || QueenImmune(e) || ReaperImmune(e) || ColossusImmune(e) || LichImmune(e) || DuelImmune(e) || HeraldImmune(e) || DevourImmune(e) || EclipseImmune(e);
+            e.Def.IsBoss && e.SpawnT > 0f || WardenImmune(e) || QueenImmune(e) || ReaperImmune(e) || ColossusImmune(e) || LichImmune(e) || DuelImmune(e) || HeraldImmune(e) || DevourImmune(e) || EclipseImmune(e);
 
         /// All damage to enemies goes through here so marks and other modifiers apply.
         void HurtEnemy(Enemy e, float dmg, int attacker)

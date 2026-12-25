@@ -713,7 +713,7 @@ namespace Arena
             var m = Matrix4x4.identity;
             m.m00 = f.At.x; m.m01 = f.At.y; m.m02 = f.At.z;
             m.m10 = f.Head; m.m12 = p.Slice / slices; m.m13 = 1f / slices;
-            m.m20 = 0f; m.m21 = far; m.m22 = 1f / (near - far); m.m23 = faint ? 0f : 1f;
+            m.m20 = f.Kept.Cut ? 1f : 0f; m.m21 = far; m.m22 = 1f / (near - far); m.m23 = faint ? 0f : 1f;
             return m;
         }
 

@@ -4,67 +4,21 @@ namespace Arena
 {
     /// The Warden's entrance, Lockdown (option B of the Warden intro mockup): push-bullet walls close in from all four
     /// sides into a cell round it, a red padlock snaps shut and the silhouette inside lights up pink, then it blows the
-    /// cell open and a CRT scan band types THE WARDEN. It plays in place of the boss card (Juice.cs) on everyone's
-    /// screen from when they first see it; the host holds the Warden and its escort for Game.WardenIntroTime
-    /// (EnemyAI.SpawnEnemy), which is when the cell breaks. Preview: WARDENINTRO=<s> Tools/Preview/shot.sh x hud.
+    /// cell open. Its clock, sounds and name are every boss's (BossShow.cs; the bars that drop round it: BossShowIn.cs).
     public partial class ArenaApp
     {
         // The timeline, in seconds since the Warden appeared.
         const float WiClose0 = 0.2f, WiClose1 = 1.3f, WiLock = 1.3f, WiShut = 1.65f, WiSeen = 1.35f, WiLit = 1.7f;
-        const float WiBreak = Game.WardenIntroTime - 0.3f, WiBlow = 0.7f, WiBand0 = 3f, WiType0 = 3.25f, WiTypeLen = 0.6f, WiSub = 3.9f, WiBand1 = 4.8f, WiEnd = 5f;
+        const float WiBreak = Game.WardenIntroTime - 0.3f, WiBlow = 0.7f;
         const float WiHalfW = 170f, WiHalfH = 140f, WiFar = 440f, WiStep = 34f;
-        const string WiTitle = "THE WARDEN";
         static readonly Rgba WiInk = new Rgba(1f, 0.42f, 0.55f);
 
-#pragma warning disable 0649  // set only by Tools/Preview (reflection)
-        float wardenIntroT = -1f, wardenIntroFrom;  // (From: where it starts, 0 but in the preview tool)
-#pragma warning restore 0649
-        V2 wardenIntroAt;
-
-        bool WardenIntroOn => wardenIntroT >= 0f && wardenIntroT < WiEnd;
-        bool WardenIntroHoldsHud => wardenIntroT >= 0.3f && wardenIntroT < WiBand1;
-
-        void StartWardenIntro(Enemy e)
-        {
-            wardenIntroT = wardenIntroFrom;
-            wardenIntroAt = e.Disp;
-            sounds?.Play(Sfx.BossSiren, 0.55f, Time.unscaledTime);
-        }
-
-        static bool Crossed(float a, float b, float at) => a < at && b >= at;
-        static int WiTyped(float s) => Mathf.FloorToInt(Mathf.Clamp01((s - WiType0) / WiTypeLen) * WiTitle.Length);
-
-        /// Its cues: the cell clanging shut, the lock, the break, the band's sweep and typing.
-        void TickWardenIntro(float dt)
-        {
-            if (wardenIntroT < 0f)
-                return;
-            float a = wardenIntroT, b = a + dt, now = Time.unscaledTime;
-            wardenIntroT = b;
-            if (Crossed(a, b, WiClose1)) { sounds?.Play(Sfx.BossCage, 0.7f, now); Shake(0.25f); }
-            if (Crossed(a, b, WiShut)) sounds?.Play(Sfx.BossChime, 0.45f, now);
-            if (Crossed(a, b, WiBreak)) { sounds?.Play(Sfx.BossCrack, 0.8f, now); Shake(0.45f); }
-            if (Crossed(a, b, WiBand0)) sounds?.Play(Sfx.CrtSweep, 0.5f, now);
-            for (int i = 0, n = Mathf.Min(2, WiTyped(b) - WiTyped(a)); i < n; i++)
-                sounds?.Play(Sfx.CrtType, 0.5f, now);
-            if (b >= WiEnd)
-                wardenIntroT = -1f;
-        }
-
-        /// The Warden's body while it waits in the cell: unseen, then a dark silhouette, then lit as the lock shuts.
-        Rgba WardenIntroBody(Rgba col)
-        {
-            float s = wardenIntroT, seen = Mathf.Clamp01((s - WiSeen) / 0.65f), lit = Mathf.Clamp01((s - WiLit) / 0.4f);
-            return new Rgba(0.16f, 0.08f, 0.13f).Mix(col, lit).WithAlpha(seen);
-        }
-
         /// The cell, its lock and the blast (over the enemies).
-        void DrawWardenIntro(float t)
+        void DrawWardenIntro(BossShow b, float s)
         {
-            if (!WardenIntroOn || wardenIntroT >= WiBreak + WiBlow)
+            if (s >= WiBreak + WiBlow)
                 return;
-            float s = wardenIntroT;
-            V2 c = wardenIntroAt;
+            V2 c = b.At;
             float close = Mathf.Clamp01((s - WiClose0) / (WiClose1 - WiClose0)), blow = Mathf.Clamp01((s - WiBreak) / WiBlow);
             float inset = WiFar * (1f - close * close * close), fade = 1f - blow;
             float l = -WiHalfW - inset, r = WiHalfW + inset, top = -WiHalfH - inset, bot = WiHalfH + inset;
@@ -141,21 +95,6 @@ namespace Arena
             V2 tip = p + dir * 2.5f;
             Line(p - dir * 2f - side * 4f, tip, 2f, dark);
             Line(tip, p - dir * 2f + side * 4f, 2f, dark);
-        }
-
-        /// The CRT scan band, low on the screen, typing its name (HUD layer, over the world).
-        void DrawWardenIntroBand()
-        {
-            if (!WardenIntroOn || wardenIntroT < WiBand0)
-                return;
-            float s = wardenIntroT;
-            float open = Mathf.Clamp01((s - WiBand0) / 0.3f) * (1f - Mathf.Clamp01((s - (WiBand1 - 0.3f)) / 0.3f));
-            int n = WiTyped(s);
-            string title = WiTitle.Substring(0, n) + (n < WiTitle.Length && Mathf.FloorToInt(s * 8f) % 2 == 0 ? "_" : "");
-            string sub = s >= WiSub ? "LOCKDOWN IN EFFECT  ·  ALL INMATES TO CELLS" : "";
-            string wave = "WAVE " + game.ShownWave;
-            DrawScanBand(title, sub, "SYS> CELL BLOCK " + game.ShownWave + "\nSYS> DOORS SEALED", wave, -1f,
-                WiInk.ToColor(), open, false, H / 2f + 90f);
         }
     }
 }

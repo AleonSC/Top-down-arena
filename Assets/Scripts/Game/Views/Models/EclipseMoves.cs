@@ -43,7 +43,7 @@ namespace Arena
                 return s;
             var q = e.Eclipse;
             float at = t, target = 0f, step = 0f, way = SgPrey(e, s.Way);
-            string clip = q == null || game.IsSpawning(e) ? s.Round("Stand", ref at) : EcClip(e, q, s, ref at, ref target, ref step, ref way);
+            string clip = BossShowClip(e, ref at, ref target) ?? (q == null || game.IsSpawning(e) ? s.Round("Stand", ref at) : EcClip(e, q, s, ref at, ref target, ref step, ref way));
             if (clip == "Catch" || clip == "Haul")
                 s.Way = way;
             else

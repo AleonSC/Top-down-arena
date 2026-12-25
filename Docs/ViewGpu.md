@@ -46,6 +46,7 @@ every frame (before: every 2 to 6 for a small one). The Infall's gain is spent o
 It is posed on the card without a line of its own if it's drawn between `MsBegin` and `MsEnd` (or `MsAgain`) with the kit: `BmDraw`, `FigureDraw`, `MsBlob`, `MsLimb`, `MsBox`,
 ... `Tools/Models/check.py` (CI) fails on model code that goes around it: triangles or meshes of its own, or `M3Begin` and `M3Flush` (first person's plain solids).
 A new kind of shape for the kit needs a line in both ways: beside `if (gmOn)` in `Sculpt.cs`, and in `GpuModels.cs`. A change to the light goes in `MsShade` and in `Figures.shader`'s `Shade`.
+A model partly under the floor (`m3Rise` below 0: a boss climbing out of it) is cut off there: `MsKept.Cut`, in `GmPlace` for `Figures.shader`, and `MsCut` for the way without it.
 Not models, so drawn by step 1 with the arena: the Mystery Door's plain blocks, weapons and shots drawn as reliefs (`Relief.cs`, `Turned.cs`).
 
 ## Pictures

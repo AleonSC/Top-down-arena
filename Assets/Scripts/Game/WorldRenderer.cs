@@ -432,6 +432,7 @@ namespace Arena
             DrawFlashFireBack(t);  // Flash Fire's far flames, behind the enemies (FlashFireLook.cs)
             DrawCollapseUnder(t);  // the reworked Implosion: dark cores, the collapse, Hemorrhage's thorns (ImplosionLook.cs)
             DrawDevourerUnder(t);  // the Devourer under the floor, its back out of it (the 3D view: DevourMoves.cs)
+            DrawBossShowsUnder(t);  // a boss coming or falling: the floor under it (BossShowIn.cs, BossShowOut.cs)
             segTol = CrowdTol();
             foreach (var e in game.Enemies.Values)
                 if (!Game.IsHidden(e) && !Game.DevourUnder(e) && !Game.GutwormUnder(e) && !(game.DrillTargetOf(e, out int drillOwner) && drillOwner != game.MyId) && !game.FogHidesEnemy(e))  // (room fog: hidden in an unseen room unless a player is close, RoomFog.cs); the Devourer or a Gutworm underground is just its ripple (DevourerLook.cs, LarderLook.cs)
@@ -443,6 +444,8 @@ namespace Arena
                     PvEnemyDone();
                 }
             segTol = SegTol;
+            DrawBossFalls(t);  // bosses still falling (BossShow.cs)
+            DrawBossShowsOver(t);  // and the air round one coming or falling
             DrawDormantMarks(t);  // sleeping groups in unseen rooms: drifting z's (RoomFogLook.cs)
             DrawDevPaths(t);  // F1 PATHS: each enemy's route (DevPathsLook.cs)
             DrawFogBlobs(t);  // enemies in unseen rooms: a blob of light per type, sized by how many (FogBlobLook.cs)
@@ -456,7 +459,6 @@ namespace Arena
             DrawHiveOver(t);  // the Hive Censer: wrapped enemies darkened, plain insects (HiveCenserLook.cs)
             DrawGlSmokeOver(t);  // the Grenade Launcher's clouds over the enemies, jammed ones greyed (GrenadeLauncherLook.cs)
             DrawWardenOver(t);  // the Warden blinded or stunned (WardenLook.cs)
-            DrawWardenIntro(t);  // the Warden's entrance: its Lockdown cell (WardenIntro.cs)
             DrawVeinBeams(t);  // HemomancerLook.cs
             DrawRadiantOrbs(t);
             DrawFlameStreams(t);  // the Flamethrower's (and its variants') streams, balls and particles (FlameStreamLook.cs)

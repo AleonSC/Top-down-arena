@@ -173,7 +173,7 @@ namespace Arena
         string introName = "";
 
         /// A boss's entrance card holds the HUD off screen (it slides away as the card comes in, and back as it fades).
-        bool BossIntroHoldsHud => introT > 0.35f || WardenIntroHoldsHud;
+        bool BossIntroHoldsHud => introT > 0.35f || BossShowHoldsHud;
 
         /// The card has the HUD off, from when it comes in until the HUD is fully back (the slim boss bars stay away meanwhile).
         bool introHidHud;
@@ -208,7 +208,6 @@ namespace Arena
             ClearLookCaches();  // the rest of them (below)
             trauma = holdT = holdGap = hurtTint = introT = 0f;
             ClearChargeCam();  // ChargeCameraFx.cs
-            wardenIntroT = -1f;
             myHp = -1f; myLevel = -1; myLegendaries = -1;
             heldFrame = holdOwed = false;
             radiantTrails.Clear();
@@ -708,13 +707,7 @@ namespace Arena
                 s.Hp = e.Hp; s.Squash = s.Flash = s.Dmg = s.DmgT = s.Owed = 0f;
                 s.HitFlash = e.Flash;
                 seenEnemies[e.Id] = s;
-                if (e.Type == EnemyType.Warden && game.IsSpawning(e) && game.State == MatchState.Fighting && introWave != game.Wave)
-                {
-                    introWave = game.Wave;
-                    StartWardenIntro(e);  // the Warden's own entrance in place of the card (WardenIntro.cs)
-                }
-                else if ((e.Def.IsBoss || e.Def.Mini) && e.Type != EnemyType.ReaperOfDawn && e.Type != EnemyType.DualReaper && (introWave != game.Wave || e.Def.Mini) && game.State == MatchState.Fighting
-                    && !(e.Def.Mini && game.RoomsOn))  // (the Rooms arena's vault mini-boss is optional: no fanfare)
+                if (e.Def.Mini && game.State == MatchState.Fighting && !game.RoomsOn)  // (the Rooms arena's vault mini-boss is optional: no fanfare; a boss makes its own entrance: BossShow.cs)
                 {
                     introWave = game.Wave;
                     introT = IntroTime;
@@ -793,7 +786,8 @@ namespace Arena
                     FlushNumber(s);  // (its Impact damage already shown is left out)
                 if (!s.Spawning && !s.Portal)  // (a portal shutting is no kill: no shatter, shake or hit-stop)
                 {
-                    Shatter(s, s.Boss && !bossLeft);
+                    if (!BossFalling(id))  // (a boss falls its own way: BossShow.cs)
+                        Shatter(s, s.Boss && !bossLeft);
                     frameKills.Add(new KillSeen { Pos = s.Pos, R = s.R, Boss = s.Boss, Mid = s.R >= 16f || s.Max >= 120f });  // whose it was: KillMoments (JuiceMoments.cs)
                 }
                 enemyPool.Push(s);
@@ -983,7 +977,6 @@ namespace Arena
             ChargeCamStep(game.Me, realDt);  // a charge weapon's draw pull-back and release kick (ChargeCameraFx.cs)
             hurtTint = Mathf.Max(0f, hurtTint - realDt * 2.2f);
             introT = Mathf.Max(0f, introT - realDt);
-            TickWardenIntro(realDt);  // WardenIntro.cs
         }
 
         // --- Bullet endings: what a shot does as it goes, by why it went ---------------------------------------------------
@@ -1713,7 +1706,7 @@ namespace Arena
                 Ui.Label(new Rect(0f, H / 2f + 12f, W, 26f), "WAVE " + game.ShownWave, 17, new Color(0.9f, 0.93f, 0.97f, 0.9f), TextAnchor.MiddleCenter, true);
                 GUI.color = old;
             }
-            DrawWardenIntroBand();  // WardenIntro.cs
+            DrawBossShowBand();  // a boss's name after its entrance (BossShow.cs)
             DrawMultiKill();  // JuiceMoments.cs
         }
     }
