@@ -1,5 +1,5 @@
 """Takes the pieces of an arena kit for the game's 3D view (Assets/Scripts/Game/Views/Arena/): each built on its own, seen straight on with its own
-relief, dirt and soft shade, all on one picture. A kit's script (cellblock.py, comb.py) says how each is built and calls kit().
+relief, dirt and soft shade, all on one picture. A kit's script (cellblock.py, comb.py, ...) says how each is built and calls kit().
 Settings:  ONLY=door0,slab1  just those, nothing written     SHEET=<file.png>  the picture to look at     SPP  samples (48)     JOBS  at once (4)
 File: "KIT1"; the picture's size; a count, each piece: name (a length byte, ASCII), its place in the picture x y w h (shorts, from the top left), its middle
 colour r g b (bytes), its kind (PICTURE; PAINT, the picture is how much of it there is; CUT, cut out: how much is below it, by the height of the
@@ -17,7 +17,7 @@ from solids import B, U, W
 E = os.environ.get
 PX, EDGE, WIDE = 4, 8, 2048    # pixels a unit, what each piece carries on past its edge, the picture's width
 M = 72.                        # a panel and a slab, in the game's units
-PICTURE, PAINT, CUT = 0, 1, 2
+PICTURE, PAINT, CUT, LIT = 0, 1, 2, 3  # LIT: only what shines by itself, and what it throws on the rest; in the file a cut-out, as much of it as it shines
 S = bpy.context.scene
 
 
@@ -82,8 +82,8 @@ def bake(name, piece):
     c.device, c.samples, c.use_denoising, c.denoiser = 'CPU', int(E('SPP', '48')), True, 'OPENIMAGEDENOISE'
     c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.transparent_max_bounces = 4, 2, 1, 8
     S.view_settings.view_transform = 'Standard'
-    S.world.node_tree.nodes['Background'].inputs[1].default_value = 0. if kind == PAINT else .62
-    bpy.data.objects['Sun'].hide_render = kind == PAINT
+    S.world.node_tree.nodes['Background'].inputs[1].default_value = 0. if kind in (PAINT, LIT) else .62
+    bpy.data.objects['Sun'].hide_render = kind in (PAINT, LIT)
     r.image_settings.file_format = 'PNG'
     r.image_settings.color_mode = 'RGBA' if kind == CUT else 'RGB'
     r.film_transparent = kind == CUT
@@ -92,7 +92,10 @@ def bake(name, piece):
     bpy.ops.render.render(write_still=True)
     a = np.asarray(Image.open(p).convert('RGBA' if kind == CUT else 'RGB')).copy()
     os.remove(p)
-    return a if kind != CUT else np.concatenate((spread(a), a[..., 3:].repeat(3, 2)))
+    if kind == LIT:
+        k = a.max(2, keepdims=True)
+        a = np.concatenate((np.clip(a / np.maximum(k, 1) * 255., 0, 255).round().astype(np.uint8), k), 2)
+    return a if kind not in (CUT, LIT) else np.concatenate((spread(a), a[..., 3:].repeat(3, 2)))
 
 
 def near(v, r):
@@ -152,8 +155,8 @@ def kit(pieces, out):
         np.savez(E('PART'), **made)
         return
     # the cut-outs first, and right under them all how much of each there is
-    cuts, end = packed(names, made, 0, {n: made[n].shape[0] // 2 for n in names if pieces[n][4] == CUT})
-    place, tall = packed(names, made, 2 * end, {n: made[n].shape[0] for n in names if pieces[n][4] != CUT})
+    cuts, end = packed(names, made, 0, {n: made[n].shape[0] // 2 for n in names if pieces[n][4] in (CUT, LIT)})
+    place, tall = packed(names, made, 2 * end, {n: made[n].shape[0] for n in names if pieces[n][4] not in (CUT, LIT)})
     place.update(cuts)
     tall = -(-tall // 256) * 256
     sheet = np.zeros((tall, WIDE, 3), np.uint8)
@@ -178,7 +181,7 @@ def kit(pieces, out):
             a, how = a[:len(a) // 2], a[len(a) // 2:][EDGE:-EDGE, EDGE:-EDGE, 0].reshape(-1) + 1e-3
         a = a[EDGE:-EDGE, EDGE:-EDGE]
         mid = np.average(a.reshape(-1, 3), 0, how).round().astype(int)
-        b.append(say(n, place[n][0] + EDGE, place[n][1] + EDGE, a.shape[1], a.shape[0], mid, pieces[n][4]))
+        b.append(say(n, place[n][0] + EDGE, place[n][1] + EDGE, a.shape[1], a.shape[0], mid, min(pieces[n][4], CUT)))
     b += [struct.pack('<i', len(jpg.getvalue())), jpg.getvalue()]
     os.makedirs(os.path.dirname(out), exist_ok=True)
     open(out, 'wb').write(b''.join(b))

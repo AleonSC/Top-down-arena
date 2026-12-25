@@ -121,4 +121,4 @@ def main():
     shutil.rmtree(work, ignore_errors=True)
     print(os.path.relpath(dest, os.path.join(HERE, '..', '..')))
 
-main()
+if __name__ == "__main__": main()

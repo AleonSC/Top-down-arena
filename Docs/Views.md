@@ -9,7 +9,7 @@ the sample for every class and weapon); the Holo player model for every class be
 
 How the 3D view is drawn on the graphics card: `Docs/ViewGpu.md`.
 
-The arena's own look for a boss (the Warden's Cellblock, the Hive Queen's Wild comb, the Twin Reapers' Cathedral, Dec 24): "Arena looks" below. The 3D view's camera turns freely (Dec 24): `CameraRotate.cs`.
+The arena's own look for a boss (the Warden's Cellblock, the Hive Queen's Wild comb, the Twin Reapers' Cathedral, the Duelist's Opera stage, Dec 24; the Eclipse's Sun and moon temple, the Colossus's Basalt deep and the Lich's Graveyard, Dec 25): "Arena looks" below. The 3D view's camera turns freely (Dec 24): `CameraRotate.cs`.
 
 ## Goal
 
@@ -132,9 +132,9 @@ Assets/Resources/Views/<View>/   any textures/materials a view needs (none yet)
 
 ## Arena looks
 
-**Built for the Warden, the Hive Queen and the Twin Reapers** (Dec 24): the owner picked Cellblock, Wild comb and Cathedral from looks mocked up in
-Blender (`Tools/Blender/ArenaMockup/`). The other bosses get theirs later and keep the plain walls until then
-(the Colossus and the Eclipse: three looks each mocked up in Blender, Dec 25, waiting for the owner's pick; the Duelist: Opera stage picked, Dec 24; the Lich: Graveyard picked, Dec 25).
+**Built for the Warden, the Hive Queen, the Twin Reapers, the Duelist** (Dec 24)**, the Eclipse, the Colossus and the Lich** (Dec 25): the owner picked Cellblock, Wild comb, Cathedral,
+Opera stage, Sun and moon temple, Basalt deep and Graveyard from looks mocked up in Blender (`Tools/Blender/ArenaMockup/`). The other bosses get theirs later and keep the plain walls until then
+(the Devourer: three looks mocked up in Blender, Dec 25, waiting for the owner's pick).
 
 - **When:** 3D view only, while the walls would wear that boss's colour (his approach waves and his fight). Not in Survival, a pocket arena or the Cell Editor.
 - **How:** one picture of baked pieces a theme (`Tools/Blender/ArenaKit/`, `Assets/Resources/Arena/<Kit>.bytes`), laid by rule along the walls the map
@@ -146,11 +146,25 @@ Blender (`Tools/Blender/ArenaMockup/`). The other bosses get theirs later and ke
 - **Cathedral has two sides:** west of the middle of the arena (of the room a run began in, on a map with rooms) is Dusk's, in rose under the moon, east of it
   Dawn's, in blue under the sun: glass, banners, signs on the floor, chests. The glass and the candles are cut-outs lit by themselves over the wall
   they're in; each pair of windows also throws its colour on the floor. The foot, cornice and half columns stand off the wall, mitred at corners.
+- **Opera stage is dark where you fight:** the floor is black-brown boards with no light in them but one warm follow spot, on a chalk ring as near the middle as
+  there's room, so the Duelist's red, steel, gold and white shots stand out. Nothing round and glowing hangs anywhere (it reads as a shot). A panel bears
+  footlights (every 216 px or so; their glow lies on the velvet over them), a box, the two masks or bare velvet. The masks watching from a box are a cut-out
+  lit by itself; its parapet is one flat picture bent round.
+- **Sun and moon temple has two halves:** north of the middle is the sun's (limestone, gold, fire), south of it the moon's (basalt, silver, pale fire); nearly
+  every piece is baked twice, `_sun` and `_moon`. On every sign the moon stands over the sun as far as the place is from the middle (`SunMoonTheme.Off`):
+  clear of it at the side walls, over it at the hub, so a wall tells you where you are. The dial goes as near the middle as it fits; its hours stop at walls.
+- **Graveyard is green only where there's light:** his zombies are green, so the stone, paving and turf stay grey, dark and brown, and the soul fire in tombs and lanterns
+  is all the green there is. No graves, bones or hands on the floor. Headstones lean on the walls, a third of the panels bear ivy; the railings along the rim are dark and thin,
+  and the dead trees behind it show only at your far side, never over a floor.
+- **Basalt deep** is darker than the Colossus and its Rubble (pale sandstone and gold), its magma redder than its crew's bolts, and nothing on its floor
+  glows, lies loose or makes a ring: those are its attacks. A wall's columns part at both ends and in the middle of every panel, so any panel stands beside any
+  other; about every third has columns broken off. The magma is a picture of its own lit by itself over the wall, with what it throws on the rock beside it.
+  The columns' tops are laid over the wall's edge panel by panel, corners get a column of their own, and the taller ones are real eight-sided solids.
 - **Light:** each side's own, plus every lamp a wall doesn't hide (a lamp can have its own colour and reach), worked out at the pieces' corners the first time they're seen and kept until a wall
   near them changes.
 - **Cost:** a frame costs what the plain walls do. A changed wall costs 25-40 ms once, on the frame it changes (the preview tool, an Expanding arena).
 - **Without the graphics card's version** (Docs/ViewGpu.md) the pieces are drawn in their middle colours, without the pictures.
-- **Another boss:** a bake script, a class like `CellblockTheme`, `CombTheme` or `CathedralTheme` (which piece goes where, its light), its boss in `ArThemeOf` (`ArenaKit.cs`).
+- **Another boss:** a bake script, a class like `CombTheme`, `SunMoonTheme` or `BasaltTheme` (which piece goes where, its light; what they share is in `ArenaParts.cs`), its boss in `ArThemeOf` (`ArenaKit.cs`).
 
 ## The sector crashes
 

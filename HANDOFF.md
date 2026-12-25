@@ -80,7 +80,7 @@ Tools/CompileCheck/    fast compile check with Unity stubs                      
 Tools/CodeMap/         check.py: CODEMAP.md names every source file once, and no deleted one (CI) [added Nov 2026]
                        board.py + board.html: the Code Map Board (https://claude.ai/artifact/JRaz16RYqk9LKsiVg5LyoT): every file and type by group; the owner drags, links, marks and notes how code should be organized; `board.py seed` refreshes its board.json (republish the page with it), the saved edits are the artifact's db doc `board/state` (read it with ArtifactData), `board.py plan <state.json>` turns them into a Markdown plan [added Dec 2026]
 Tools/RenderCheck/     proves a refactor left the arena's drawing byte-identical      [added Oct 2026]
-Tools/Blender/         the Blender models of the Thug, the Riot Captain and the Riot Shield, and their exporter (Docs/Models3D.md "Made in Blender"); the scripts that build the Warden's, the bosses', the Hive faction's, the Reapers' cult's, the Singularity's faction's, the Masked Court's, the Colossus's faction's, the Devourer's faction's, the Storm Herald's faction's, the Lich's horde's, the players' and their weapons' (Docs/BlenderModels.md); ArenaKit/ the Warden's, the Hive Queen's and the Twin Reapers' arenas in the 3D view (Docs/Views.md "Arena looks")
+Tools/Blender/         the Blender models of the Thug, the Riot Captain and the Riot Shield, and their exporter (Docs/Models3D.md "Made in Blender"); the scripts that build the Warden's, the bosses', the Hive faction's, the Reapers' cult's, the Singularity's faction's, the Masked Court's, the Colossus's faction's, the Devourer's faction's, the Storm Herald's faction's, the Lich's horde's, the players' and their weapons' (Docs/BlenderModels.md); ArenaKit/ the Warden's, the Hive Queen's, the Twin Reapers', the Duelist's, the Eclipse's, the Colossus's and the Lich's arenas in the 3D view (Docs/Views.md "Arena looks")
 Tools/SoundCheck/      renders the synthesized sounds to WAV to listen without Unity  [added Nov 2026]
 Tools/SoundForge/      browser synth that exports WAVs named after game sounds (replace any Sfx)
 Docs/                  design docs, mockups, history
@@ -364,6 +364,11 @@ The lobby fits about 8 class cards in a row before they get too small.
   (`CLIP=<frames>` in `ShotClip.cs`; `FRAMES=30`, `CLIPSTEP=3` fixed steps a frame = 20 fps, `CLIPHURT=1`), or with
   `VAR=from:to:step` draws one frame per value of a scene's time flag (`CASTT`, `THRUST`, `KDT`, ...). Writes
   `out/<name>.gif` and `out/<name>-strip.png` (six frames). About 3 s a frame on 4 cores; `CROP` keeps GIFs small.
+- **Boss attack videos:** `Tools/Preview/bossclip.sh <boss> [turn ...]` makes `out/<boss>-attacks.mp4`: each attack of a boss's as a captioned
+  clip of a live fight in the 3D view (bots playing, kept alive; the boss's health held in the attack's phase), drawn with the real shaders like
+  `gpu.py` (same installs, plus ffmpeg); a minute of video takes about 12 on 4 cores. `BOARD=1` (1 to 4 minutes) makes `out/<boss>-board.png` instead, a frame a second of each attack, to choose settings with;
+  `bossclip.sh <boss> list` prints its turns. Titles, times and camera per clip go in `Tools/Preview/bossclips/<boss>.txt` (the Warden has one);
+  without it, every turn, 3 to 7 s each. The settings (`zoom`, `mid`, `nofire`, ...) are at the top of `ShotBossClip.cs`.
 - **Balance grid:** `Tools/BalanceGrid/grid.sh [waves=10,20,30] [runs=2] [roles=DTH] [skill=2] [classes]` runs the
   `grid` report (`Tests/BalanceGrid.cs`: each role, class and weapon fights each listed boss in the Boss Lab, through
   `LabFight`) on every core (`GRIDSHARD`, `PORTBASE`), writes `out/grid.csv` and draws `out/grid.png`: win rate, fight time
