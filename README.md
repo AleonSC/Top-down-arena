@@ -3037,7 +3037,7 @@ Shielder's or Riot Shield's front) ricochets off, tumbling, with a bright spark;
 its own colour with a small ring (its name and the wave, the arena dimming for a moment). A boss's death bursts in
 waves. Mocked up first in [`Docs/Mockups/visual-flair.html`](Docs/Mockups/visual-flair.html).
 
-**Music:** the game generates none: it plays the songs in the project (so far the lobby's, `Assets/Resources/Music/Lobby.mp3`) and the tracks you add,
+**Music:** the game generates none: it plays the songs in the project (so far the main menu's and the lobby's: `Menu.mp3` and `Lobby.mp3` in `Assets/Resources/Music`) and the tracks you add,
 and is silent (sound effects aside) where there's none. Add them in Unity or from files (both below). The **Music** slider controls all of it.
 
 **Your own music by file name (simplest):** put songs in `Assets/Resources/Music`, named after where they play. Capitals, spaces, dashes and a
