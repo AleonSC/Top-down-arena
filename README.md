@@ -1748,6 +1748,24 @@ team into it: walled on every side (no wrapping), the rooms down, the camera fol
 use its edges (the Colossus's rock slide, the Duelist's crossing, the Eclipse's burning edge, the Warden's gates, ...).
 A moment after the boss falls, each player is beamed back to the spot they left and the arena goes.
 
+**Every boss makes an entrance, and a scene of its end.** Each boss comes in its own way for about 3 s. It can't act or be hurt until
+that's over, nothing else spawns during it, and the HUD slides away while its name types out on a band. When it's beaten it falls its own way for
+about 3 s, and the cards, the wave report, the beam back and the victory wait for it. In the 3D view the boss acts it all out, animated in Blender.
+With visual effects off, a beaten boss is just gone.
+
+| Boss | Comes in | Falls |
+|---|---|---|
+| The Warden | the Lockdown cell slams shut and bursts with him in it | locked in his own cell, which crushes and blows |
+| Hive Queen | flies down through her swarm; the floor turns to comb | drops, splits open and her bees flee in a burst of honey |
+| Twin Reapers | rise a beat apart out of two moonlit gates | kneel and are drawn back down as souls; so does the Dual Reaper, in gold |
+| The Singularity | light falls to a point, which tears open | swallows its own arms, goes out, then a white burst |
+| The Colossus | the floor cracks into a molten pit; it climbs out and slams down | cracks through with lava and blows into boulders |
+| The Duelist | a spotlight and roses; he drops in on his blade and bows | one last bow in the spotlight, then petals |
+| The Lich | a circle of candles, a grave opens and he rises | the circle takes his soul back up in a pillar of green |
+| Storm Herald | lightning strikes, and it stands where it hit | struck again and again until it goes up in the bolt |
+| The Devourer | rings of tremors, then it bursts up through the floor | swells, thrashes and is eaten by its own maw |
+| The Eclipse | a sun gathers and the moon crosses it: totality | light breaks through its face; it shrinks, then goes nova |
+
 **Every boss sounds like itself.** Each mechanic has a sound for its warning and for its strike, from a palette of
 synthesized boss sounds: a rising whine before lasers and aimed attacks and a buzzing beam when they fire, a crack and
 deep thud for slams and landings, a rush for charges and dives, the Warden's prison siren, the Queen's swarm buzz
@@ -3017,8 +3035,8 @@ host's slow reaches everyone; off with Reduced effects); enemies **shatter** int
 shots; the **grid ripples** out from big blasts; a light tint for the path you're on or the boss you're
 fighting; a faint **red tint in the corners** when you're
 hurt, and below 30% health a **heartbeat** there (two beats, quicker and redder the lower you are); a gold **level-up** burst (bigger for a legendary)
-with a white ring and gold ripple out from you that makes nearby enemies flinch; and a boss's **entrance card** (3.2 s,
-with the HUD slid out of the way until it's done); the **ability bar's tiles react** (a tile pops with a white rim
+with a white ring and gold ripple out from you that makes nearby enemies flinch; and a mini-boss's **entrance card** (3.2 s,
+with the HUD slid out of the way until it's done; a boss makes its own entrance, see Bosses); the **ability bar's tiles react** (a tile pops with a white rim
 when its cooldown finishes, bigger and gold for your ultimate; a returning second charge pops its pip; a used ability
 presses its tile in; pressing one that's still recharging shakes it with a red rim and timer; Reduced effects keeps a
 smaller pop and the red, without the shake or white flash); a health orb flying to you leaves a **trail** and a faint

@@ -154,7 +154,7 @@ namespace Arena
             || type == EnemyType.GasGrenadier || type == EnemyType.TaserGuard || Game.IsReaperCult(type);
 
         /// Whether `e` has a sculpted figure in this view.
-        bool PvSculpted(Enemy e) => MsFigures && MsLookOf(e.Type) != null && (e.Type != EnemyType.Shard || IsHiveDrone(e)) && !(e.Type == EnemyType.Warden && WardenIntroOn && game.IsSpawning(e));  // (the Warden's entrance: a silhouette in its cell)
+        bool PvSculpted(Enemy e) => MsFigures && MsLookOf(e.Type) != null && (e.Type != EnemyType.Shard || IsHiveDrone(e));
 
         /// The figure in place of the enemy's drawing; false: none for it. What's drawn next lies on its head.
         bool PvSculptModel(Enemy e, V2 pos, float r, Rgba col, float t)
@@ -162,7 +162,10 @@ namespace Arena
             if (!PvSculpted(e))
                 return false;
             var look = MsLookOf(e.Type);
-            if (look.Tells != null || WindGlows(e))  // (first, flat on the floor: under it)
+            var show = BossShowOf(e);
+            var stood = ShowPoseOf(show);  // (a boss coming or falling: BossShow.cs)
+            r *= stood.K;
+            if (show == null && (look.Tells != null || WindGlows(e)))  // (first, flat on the floor: under it)
             {
                 int keepMode = pvMode;
                 float keepLift = pvLift;
@@ -187,14 +190,16 @@ namespace Arena
             float face = look.Face != null ? look.Face(e, t) : e.Facing;
             MsBegin(pos, face, r / MsUnits, edge);
             mWhite = e.Flash > 0f || JuiceFlash(e) ? 0.7f * HitFlashMix(e) : e.Winding ? 0.12f + 0.12f * Mathf.Sin(t * 30f) : 0f;
-            mAlpha = col.A;  // (spawning: a ghost of itself)
+            mAlpha = col.A * stood.A;  // (spawning: a ghost of itself)
             col = col.WithAlpha(1f);
-            int stage = e.Type == EnemyType.HiveEgg && EggFlown(e) < 1f ? 256 + Time.frameCount : e.Phase;  // (an egg in the air: built anew each frame)
+            m3Rise = stood.Z; mTintCol = stood.Ink; mTintA = stood.Tint;
+            int stage = show != null || e.Type == EnemyType.HiveEgg && EggFlown(e) < 1f ? 256 + Time.frameCount : e.Phase;  // (a boss coming or falling, an egg in the air: built anew each frame)
             if (!MsAgain(e.Id, face, stage))
             {
                 look.Draw(e, col, t);
                 MsEnd(e.Id, face, stage);
             }
+            m3Rise = 0f; mTintA = 0f; mAlpha = 1f;
             PvModelEnd();
             pvMode = 3;
             pvLift = look.Top * mU;

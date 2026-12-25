@@ -51,7 +51,7 @@ namespace Arena
             if ((e.Disp - s.Last).LengthSq > 90f * 90f)  // (he's elsewhere: not turning there)
                 s.Face = s.Aim = face;
             s.Last = e.Disp;
-            string clip = e.Type == EnemyType.Decoy ? DlDecoyClip(e, s, t, ref at) : e.Duel == null || game.IsSpawning(e) ? s.Round("Stand", ref at) : DlClip(e, e.Duel, s, t, ref at, ref face, ref quick, ref along);
+            string clip = e.Type == EnemyType.Decoy ? DlDecoyClip(e, s, t, ref at) : BossShowClip(e, ref at, ref face) ?? (e.Duel == null || game.IsSpawning(e) ? s.Round("Stand", ref at) : DlClip(e, e.Duel, s, t, ref at, ref face, ref quick, ref along));
             s.Look(face, quick, along);
             s.Spun = clip == "Whirl" ? s.Spun + Mathf.Clamp(MathX.WrapPi(s.Face - was), 0f, 0.5f) : 0f;
             s.Play(clip, at, clip == "Stand" ? 0.24f : clip.StartsWith("Parry") ? 0.03f : clip == "Flight" || clip == "Cross" || clip == "Land" || clip == "Skid" || clip == "Rake" || clip == "Reel" ? 0.04f

@@ -495,6 +495,7 @@ static partial class Program
         Test("favorites", "saved favourite loadouts: slots, names, the profile's fav lines, loading one over the network, perks", () => FavoritesTest(Dt)),
         Test("colossus", "the Colossus's three phases, stomp rings, plates and last stand", () => ColossusTest(Dt)),
         Test("bosssound", "boss sound cues", () => BossSoundTest(Dt)),
+        Test("bossentrances", "each boss's entrance: alone, unhurt, at its own length, the same on a client", () => BossEntrancesTest(Dt)),
         Test("bosses", "every late boss's mechanics, victory and endless", () => BossMechanics(Dt)),
         Test("latewaves", "waves 25-50: each late boss beaten, victory and endless", () => LateWaves(Dt)),
         Test("exploit", "parking a blocker on a boss", () => ExploitTest(Dt)),

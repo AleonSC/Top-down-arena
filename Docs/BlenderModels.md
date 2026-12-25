@@ -484,6 +484,17 @@ Status: **built (Dec 25)**, 3D view only; top-down is unchanged. With it every b
 
 A new clip: `m.clip(name, length, loops)` in `eclipse_moves.py`, then a case in `EcClip` (`EclipseMoves.cs`).
 
+## Entrances and deaths
+
+Status: **built (Dec 25)**. Every boss's file has two more clips, `Spawn` and `Death` (the Lich's also `WDeath`, for the Wraith). They play in the 3D view only; what's drawn round them
+(`BossShowIn.cs`, `BossShowOut.cs`) is the same in both views.
+
+- A clip's length is the scene's: `Spawn` is `Game.EntranceTime` (`Core/BossEntrances.cs`), `Death` the boss's `Fall` in `ShowDefs` (`BossShow.cs`). Change both together.
+- The clip only acts. Where the body is (falling in, under the floor), how big, how see-through and what colour it goes is `PoseIn`/`PoseOut`, so top-down has it too.
+- `Death` has its last beat at `Climax`: the body is gone in the flash there.
+- `ONLY=Spawn,Death KEEP=1 Tools/Blender/build.sh <boss>moves` makes just those anew and keeps the file's other clips byte for byte.
+- To see one: `BOSSSHOW=Colossus,in VIEW=3d ZOOM=1.7 CAMAT=warden FRAMES=20 CLIPSTEP=10 Tools/Preview/clip.sh col hud -20 9 1`.
+
 ## The heroes
 
 `heroes.py` builds a file a class (`build.sh heroes [Knight ...]`: 15 to 35 s each, all three roles in it), from `hero_kit.py` (a body, limbs, hands, boots, straps, cloth,

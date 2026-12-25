@@ -70,7 +70,7 @@ namespace Arena
             if (bossSlowT < 0f)
                 return;
             bossSlowT += realDt;
-            if (bossSlowT > BossSlowIn + BossSlowHold + BossSlowOut || EndingOn)
+            if (bossSlowT > BossSlowIn + BossSlowHold + BossSlowOut || endT > 0f)
                 bossSlowT = -1f;
         }
 

@@ -81,7 +81,7 @@ namespace Arena
             if ((e.Disp - s.Last).LengthSq > 90f * 90f)
                 s.Face = s.Aim = face;
             s.Last = e.Disp;
-            string was = s.Clip, clip = e.Devour == null || game.IsSpawning(e) ? s.Round("Stand", ref at) : DvClip(e, e.Devour, s, ref at, ref face, ref quick, ref along);
+            string was = s.Clip, clip = BossShowClip(e, ref at, ref face) ?? (e.Devour == null || game.IsSpawning(e) ? s.Round("Stand", ref at) : DvClip(e, e.Devour, s, ref at, ref face, ref quick, ref along));
             s.Look(face, quick, along);
             s.Play(clip, at, DvOver(clip, was));
             float full = e.Devour != null && e.Devour.SwallowId != 0 && clip != "Gulp" && clip != "Full" && clip != "Hurl" ? 1f : 0f;

@@ -78,6 +78,7 @@ namespace Arena
             public bool Sent;    // up to date there
             public float Low;    // how much of it fades out at the bottom of the screen (there too)
             public bool Queued;  // in the frame being collected: not to be changed until that is drawn
+            public bool Cut;     // it's partly under the floor (m3Rise below 0: a boss climbing out of it): only what's over it shows
             // posed there (GpuModels.cs): the meshes it is drawn with, its pose, Card's corners (Solid, then See: the see-through ones), its opacity
             public bool Gm, Heavy, Faded, SeeAny, SeeEdge;
             public readonly List<GmDraw> Draws = new List<GmDraw>();
@@ -177,6 +178,7 @@ namespace Arena
             k.N = 0; k.Sent = false; k.Face = face; k.Turn = camAng; k.Phase = phase; k.White = mWhite; k.Alpha = mAlpha;
             k.Frame = k.Seen = Time.frameCount;
             k.Gm = gmOn;
+            k.Cut = m3Rise < 0f;
             if (gmOn)
             {
                 GmEnd(k);
@@ -200,9 +202,50 @@ namespace Arena
                     MsKeep(k, s, at);
             }
             m3Solids.Clear();
+            if (k.Cut)
+                MsCut(k);
             if (msSeg < 1f && !pvGpu && !msKeepAll)  // (the graphics card draws over them in no time)
                 MsHidden(k, blender);
             MsDraw(k);
+        }
+
+        /// Cuts a figure's triangles off at the floor, as Figures.shader does for one posed on the graphics card.
+        static void MsCut(MsKept k)
+        {
+            int n = k.N, kept = 0;
+            var p = new Vector3[4]; var c = new Color[4];
+            var over = new List<KeyValuePair<Vector3, Color>>();  // (what's left of the ones that are cut)
+            for (int i = 0; i + 2 < n; i += 3)
+            {
+                int up = (k.P[i].z >= 0f ? 1 : 0) + (k.P[i + 1].z >= 0f ? 1 : 0) + (k.P[i + 2].z >= 0f ? 1 : 0);
+                if (up == 0)
+                    continue;
+                int m = 0;
+                for (int j = 0; j < 3; j++)
+                {
+                    int a = i + j, b = i + (j + 1) % 3;
+                    if (k.P[a].z >= 0f)
+                    {
+                        p[m] = k.P[a]; c[m++] = k.C[a];
+                    }
+                    if (k.P[a].z >= 0f != k.P[b].z >= 0f)
+                    {
+                        float f = k.P[a].z / (k.P[a].z - k.P[b].z);
+                        p[m] = Vector3.Lerp(k.P[a], k.P[b], f); c[m++] = Color.Lerp(k.C[a], k.C[b], f);
+                    }
+                }
+                for (int j = 1; j + 1 < m; j++)
+                {
+                    over.Add(new KeyValuePair<Vector3, Color>(p[0], c[0])); over.Add(new KeyValuePair<Vector3, Color>(p[j], c[j])); over.Add(new KeyValuePair<Vector3, Color>(p[j + 1], c[j + 1]));
+                }
+            }
+            k.N = 0;
+            k.Room(over.Count);
+            foreach (var q in over)
+            {
+                k.P[kept] = q.Key; k.C[kept++] = q.Value;
+            }
+            k.N = kept;
         }
 
         /// One solid's triangles into `k`, from the figure's feet.

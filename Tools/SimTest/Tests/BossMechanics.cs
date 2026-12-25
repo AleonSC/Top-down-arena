@@ -361,10 +361,10 @@ static partial class Program
             var s = StartScripted(dt, 20, 0);
             Run(s, dt, 15, () => s[0].Game.State == MatchState.Fighting && Find(s[0], EnemyType.Singularity) != null && Find(s[0], EnemyType.Singularity).SpawnT <= 0f);
             s[1].Game.Bot = false;  // the friend stands still; only the pull should move them
-            V2 start = s[1].Game.Players[2].Pos;
             bool pullSeen = false;
             float closest = float.MaxValue;
             V2 center = new V2(Game.Width / 2f, Game.Height / 2f);
+            V2 start = s[1].Game.Players[2].Pos = center + new V2(-320f, 0f);  // (well off it, wherever the bot had wandered during its entrance)
             Run(s, dt, 13, null, () =>
             {
                 pullSeen |= s[1].Game.PullStrength > 0f;

@@ -85,7 +85,7 @@ namespace Arena
                 return s;
             string was = s.Clip;
             float wasAt = s.At, at = t, face = e.Facing, quick = 5f;
-            string clip = e.Colossus == null || game.IsSpawning(e) ? s.Round("Stand", ref at) : CoClip(e, e.Colossus, s, ref at, ref face, ref quick);
+            string clip = BossShowClip(e, ref at, ref face) ?? (e.Colossus == null || game.IsSpawning(e) ? s.Round("Stand", ref at) : CoClip(e, e.Colossus, s, ref at, ref face, ref quick));
             s.Look(face, quick, false);
             s.Play(clip, at, clip == "Stand" ? 0.30f : clip == "Gallop" || clip == "Crash" || clip == "Daze" ? 0.07f : clip.StartsWith("To") || clip == "Buckle" ? 0.05f : 0.16f);
             CoFeet(e, s);

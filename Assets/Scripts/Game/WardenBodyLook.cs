@@ -264,7 +264,7 @@ namespace Arena
             wdPos = pos;
             wdU = r / 30f;
             V2.Axes(face + tilt, out wdF, out wdS);
-            wdSil = spawning && e.Type == EnemyType.Warden && WardenIntroOn;  // a silhouette in its cell (WardenIntro.cs)
+            wdSil = spawning && e.Type == EnemyType.Warden && BossShowOf(e) is BossShow show && ShowT(show) < WiBreak;  // a silhouette in its cell (WardenIntro.cs)
             wdSilCol = col;
             wdFlash = e.Flash > 0f || JuiceFlash(e) ? HitFlashMix(e) : 0f;
             float fa = face + tilt, sh = 1f - crouch * 0.12f, br = Mathf.Sin(t * 2.2f) * 0.7f;

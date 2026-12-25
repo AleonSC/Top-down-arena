@@ -19,7 +19,7 @@ namespace Arena
             PillarLand = 0.3f, LaunchHudAt = 1.7f, LaunchBannerAt = 2.0f, LaunchPickAt = LaunchBannerAt - 0.05f;
 
         /// The launch is still before its pick point: the picker waits for the beam-in and the HUD (Hud.cs).
-        bool LaunchHoldsPicker => LaunchActive && launchT < LaunchPickAt;
+        bool LaunchHoldsPicker => LaunchActive && launchT < LaunchPickAt || BossFallHolds;  // (or a boss is still falling: BossShow.cs)
 
         float launchT = -1f;  // seconds since the run launched; below 0 when there's no launch going on
         bool launchFromLobby, launchRippled, uiGlBlocked;

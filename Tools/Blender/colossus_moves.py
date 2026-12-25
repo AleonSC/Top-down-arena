@@ -373,6 +373,24 @@ def clips(m):
     c(1.46, 'hit', hips=(-2, 0, -7.5), hip=(0, 0, 0), chest=(0.0, 0, 0), head=(-0.60, 0, 0), jaw=0.6, heart=1.8, **two(R=(2, 25, 50), e=WIDE)); swing(c, 1, 1.46, 1.64, 2.0, R=((2, 25, 50), (38, 26, 58), (25, 15, 6.6)), L=((2, -25, 50), (38, -26, 58), (25, -15, 6.6)))
     c(1.64, 'kick', hips=(-1, 0, -10), hip=(0.10, 0, 0), chest=(0.60, 0, 0), head=(-0.70, 0, 0), jaw=0.9, heart=2.4, **two(e=(-0.6, 1, 0.3))); c(1.74, None, hips=(-1, 0, -10.6), chest=(0.66, 0, 0)); c(2.0, None, hips=(-2, 0, -9), chest=(0.44, 0, 0), jaw=0.3, heart=1.6, heat=0.8, **two(R=(23, 16, 7)))
 
+    # --- How it comes (3.2 s, BossShow.cs: up out of the floor from 0.55 to 1.75, both fists down at 2.62) and how it goes (3.2 s: cracked, a knee down at 0.8, rubble at 2.2) ---
+    c = m.clip('Spawn', 3.2); CURLED = dict(hips=(-1, 0, -9), hip=(0.30, 0, 0), chest=(0.85, 0, 0), head=(0.30, 0, 0), jaw=0, heart=0.4, heat=0, walk=0, **two(R=(19, 13, 9), e=(0.1, 1, 0.2), f=(-2, 1.5, 0, 0, 0.1)))
+    c(0.0, None, **CURLED); c(0.70, None, **CURLED); c.shake(0.5, 1.7, 'chest', (0.03, 0.03, 0.04), 0.06)
+    c(1.10, None, hips=(-1, 1, -7), hip=(0.20, 0, 0.05), chest=(0.62, 0.10, 0.06), head=(0.10, 0, 0), heart=1.0, R=(17, 30, 24), L=(18, -20, 9), eR=WIDE, jaw=0.2); c(1.45, 'fall', hips=(0, -1, -6), chest=(0.52, -0.10, -0.06), R=(24, 22, 7), L=(15, -31, 26), eL=flip(WIDE), jaw=0.4)      # (a hand over the edge, then the other)
+    c(1.72, 'fall', hips=(0, 0, -5), hip=(0.12, 0, 0), chest=(0.46, 0, 0), L=(24, -22, 7), head=(-0.20, 0, 0), heart=1.4)
+    c(2.06, None, hips=(-1, 0, 1), hip=(-0.08, 0, 0), chest=(-0.22, 0, 0), head=(-0.75, 0, 0), jaw=0.9, heart=2.0, heat=1, **two(R=(6, 37, 34), e=WIDE, f=(-1, 2.5, 0, 0, 0.2))); c(2.30, None, hips=(-2, 0, 2.5), chest=(-0.34, 0, 0), head=(-0.85, 0, 0), **two(R=(2, 28, 52), e=(-0.6, 0.8, -0.2)))
+    c(2.44, 'hit', hips=(-2.5, 0, 3), hip=(-0.12, 0, 0), chest=(-0.40, 0, 0), **two(R=(-1, 13, 60))); swing(c, 1, 2.44, 2.62 - 1 / FPS, 2.2, R=((-1, 13, 60), (46, 14, 70), (28, 13, 8)), L=((-1, -13, 60), (46, -14, 70), (28, -13, 8)))
+    c(2.62, 'kick', hips=(3, 0, -9.5), hip=(0.20, 0, 0), chest=(0.66, 0, 0), head=(-0.70, 0, 0), jaw=1, heart=2.4, **two(R=(28, 13, 6.6), e=(-0.4, 1, 0.4), f=(1, 3, 0, 0, 0.2))); c(2.71, None, hips=(3, 0, -10.4), chest=(0.74, 0, 0)); c(3.2, None, hips=(1.5, 0, -6), hip=(0.12, 0, 0), chest=(0.42, 0, 0), jaw=0.3, heart=1.4, heat=0, **two(R=(23, 18, 9)))
+    c.shake(2.06, 2.42, 'head', (0.03, 0.08, 0.03), 0.05)
+
+    c = m.clip('Death', 3.2)
+    c(0.0, 'kick', walk=0, heat=1); c(0.10, None, hips=(-4, 1, 1), hip=(-0.14, 0.05, 0.05), chest=(-0.34, 0.20, 0.10), head=(-0.90, 0.3, 0.15), jaw=1, heart=2.2, R=(8, 38, 40), L=(12, -36, 24), eR=WIDE, eL=flip(WIDE), oR=1, oL=1, fR=(-5, 2, 0, 0, 0.2), fL=(2, 1, 0, 0, 0.1))
+    c(0.34, None, hips=(-2, -2, -2), hip=(0.05, -0.05, -0.05), chest=(0.20, -0.25, -0.12), head=(-0.3, -0.2, -0.1), R=(17, 4, 32), L=(6, -36, 30), eR=(0, 1, 0), jaw=0.6); c(0.56, None, hips=(-1, 2, -1), chest=(0.10, 0.10, 0.14), head=(-0.5, 0.1, 0.1), R=(18, 7, 32), L=(14, -32, 22))     # (a hand to the heart that's failing)
+    c(0.80, 'kick', hips=(-2, 0, -9.8), hip=(0.08, 0, 0), chest=(0.42, 0, 0), head=(0.0, 0, 0), jaw=0.3, heart=1.2, fR=KNEEL, fL=(5, 2, 0, 0, 0.2), R=(18, 6, 28), L=(23, -20, 6.8), eL=flip((-0.6, 1, 0.1)), oL=0); c(0.89, None, hips=(-2, 0, -10.8), chest=(0.54, 0, 0), head=(0.12, 0, 0))
+    c(1.22, None, hips=(-1, 1, -7), chest=(0.30, 0.10, 0.08), head=(-0.30, 0.1, 0), R=(24, 21, 6.8), oR=0, heart=2.0, jaw=0.5); c(1.42, 'fall', hips=(-2, 0, -9.6), hip=(0.10, 0, 0), chest=(0.56, 0, 0), head=(0.1, 0, 0), fL=KNEEL, heart=1.4)                      # (tries to rise, and can't)
+    c(1.78, 'hit', hips=(-2, 0, -7.5), hip=(-0.02, 0, 0), chest=(-0.20, 0, 0), head=(-0.95, 0, 0), jaw=1, heart=2.6, heat=1, **two(R=(6, 36, 34), e=WIDE, o=1)); c.shake(1.50, 2.2, 'chest', (0.04, 0.05, 0.05), 0.05); c.shake(1.50, 2.2, 'hips', (0.8, 0.9, 0.4), 0.045)
+    c(2.06, None, hips=(-2, 0, -7.5), chest=(-0.26, 0, 0), heart=3.0); c(2.24, 'fall', hips=(0, 0, -13), hip=(0.20, 0, 0), chest=(0.90, 0, 0), head=(0.5, 0, 0), jaw=0.2, heart=0.2, heat=-1, **two(R=(20, 24, 6.8), o=0)); c(3.2, None, hips=(0, 0, -15))
+
 
 def main(out):
     m = Golem(REST); clips(m); m.lay(); own = list(m.clips); m.rubble = None

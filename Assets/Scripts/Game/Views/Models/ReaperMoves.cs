@@ -43,7 +43,7 @@ namespace Arena
             var R = game.Reapers;
             float at = t, face = e.Facing, quick = 9f;
             bool along = false;
-            string clip = R == null || game.IsSpawning(e) ? s.Round("Stand", ref at) : e.Type == EnemyType.DualReaper ? RpDualClip(e, R, s, ref at, ref face, ref quick, ref along) : RpClip(e, R, s, ref at, ref face, ref quick, ref along);
+            string clip = BossShowClip(e, ref at, ref face) ?? (R == null || game.IsSpawning(e) ? s.Round("Stand", ref at) : e.Type == EnemyType.DualReaper ? RpDualClip(e, R, s, ref at, ref face, ref quick, ref along) : RpClip(e, R, s, ref at, ref face, ref quick, ref along));
             s.Look(face, quick, along);
             float over = clip.StartsWith("Reap") || clip.StartsWith("Dash") ? 0.05f : clip == "Blast" || clip == "Broken" || clip == "Leap" || clip == "FallIn" ? 0.08f : clip == "Stand" ? 0.26f : 0.16f;
             s.Play(clip, at, over);

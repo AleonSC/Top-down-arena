@@ -47,8 +47,8 @@ namespace Arena
             if ((e.Disp - s.Last).LengthSq > 90f * 90f)  // (he's elsewhere: not turning there)
                 s.Face = s.Aim = face;
             s.Last = e.Disp;
-            string was = s.Clip, clip = e.Lich == null || game.IsSpawning(e) ? s.Round("Stand", ref at) : e.Lich.Stage == LichStage.LastStand ? LiRiteClip(e, e.Lich, s, t, ref at, ref quick)
-                : LiClip(e, e.Lich, s, ref at, ref face, ref quick, ref along);
+            string was = s.Clip, show = BossShowClip(e, ref at, ref face), clip = show == "Death" && e.Lich != null && e.Lich.Stage == LichStage.LastStand ? "WDeath" : show ?? (e.Lich == null || game.IsSpawning(e) ? s.Round("Stand", ref at) : e.Lich.Stage == LichStage.LastStand ? LiRiteClip(e, e.Lich, s, t, ref at, ref quick)
+                : LiClip(e, e.Lich, s, ref at, ref face, ref quick, ref along));
             s.Look(face, quick, along);
             s.Play(clip, at, clip == "Appear" || clip == "WBorn" ? 0f : clip == "Broken" ? 0.04f : clip == "Shed" ? 0.06f : clip == "Stand" ? was == "Bowed" ? 0.5f : 0.26f : clip == "Bowed" ? 0.3f : clip.StartsWith("Storm") ? 0.22f : 0.14f);
             return s;

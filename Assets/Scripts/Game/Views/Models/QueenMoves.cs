@@ -53,6 +53,9 @@ namespace Arena
         string QnClip(Enemy e, QueenState q, QnMotion s, float t, out float at, out float face, out float quick, out bool along)
         {
             face = QueenFacing(e, e.Disp); quick = 7f; along = false; at = t;
+            string show = BossShowClip(e, ref at, ref face);  // (coming in, or falling: BossShow.cs)
+            if (show != null)
+                return show;
             if (q == null || game.IsSpawning(e))
                 return s.Round("Stand", ref at);
             float tt = q.TurnT;

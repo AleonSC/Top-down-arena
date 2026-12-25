@@ -313,7 +313,8 @@ namespace Arena
         {
             if (!pvProject)
                 return;
-            PvStand(e.Disp, e.Def.Radius);
+            var stood = ShowPoseOf(BossShowOf(e));  // (a boss coming or falling: its shadow by how much of it is there, and how high; BossShow.cs)
+            PvStand(e.Disp, e.Def.Radius * stood.A * stood.K * Mathf.Clamp01(1f - Mathf.Abs(stood.Z) / 420f));
             PvMarkBody(e.Disp, e.Def.Radius, CrtStyle.HudDanger, false, true);
             PvReliefEnemy(e);  // (its drawing raised into solids: Models/Relief.cs)
         }
