@@ -14,6 +14,7 @@ namespace Arena
         int audioTab;              // Settings > Audio: 0 volumes, 1 music player
         float jukeScroll;          // the track list's scroll offset
         float jukeLastTime;        // where the track was last frame (a jump back = it looped round)
+        bool packPicks;            // the Music Pack has a clip for the menus, lobby or waves: Automatic plays those, and only those
 
         // --- Your own tracks (CustomMusic.cs) ---------------------------------------------------------------------------
 
@@ -25,24 +26,34 @@ namespace Arena
             var ids = new HashSet<string>();
             var used = new HashSet<AudioClip>();
             var pack = Resources.Load<MusicPack>("MusicPack");
+            int unpicked = 0;
             if (pack != null)
             {
+                pack.FixOldNumbers();
                 AddSlot(entries, MusicLibrary.Menu, pack.MainMenu, "Main Menu", "Chill");
                 AddSlot(entries, MusicLibrary.Lobby, pack.Lobby, "Lobby", "Chill");
                 AddSlot(entries, MusicLibrary.Battle, pack.WaveBattle, "Wave Battle", "Action");
                 foreach (var fs in pack.Factions)
-                    if (fs != null)
-                        AddSlot(entries, SoundBank.FactionTrackId(fs.Boss), fs.Music);
+                    if (fs != null && MusicBosses.TryEnemy(fs.Boss, out var boss))
+                        AddSlot(entries, SoundBank.FactionTrackId(boss), fs.Music);
+                    else
+                        unpicked++;
+                packPicks = sounds.Overrides.Count > 0;  // (before the bosses' own clips, which play over whatever is on)
                 foreach (var t in pack.Tracks)
                     if (t != null)
                         AddProjectClip(entries, ids, used, t.Title, t.Clip, t.Mood.ToString(), VolumeOf(t.Volume));
                 foreach (var bs in pack.Bosses)
-                    if (bs != null)
-                        AddSlot(entries, SoundBank.BossTrackId(bs.Boss), bs.Music, Defs.ListName(Game.IsReaper(bs.Boss) ? EnemyType.ReaperOfDusk : bs.Boss), "Boss");
+                    if (bs != null && MusicBosses.TryEnemy(bs.Boss, out var boss))
+                        AddSlot(entries, SoundBank.BossTrackId(boss), bs.Music, Defs.ListName(boss), "Boss");
+                    else
+                        unpicked++;
             }
-            foreach (var clip in Resources.LoadAll<AudioClip>("Music"))
+            var loose = Resources.LoadAll<AudioClip>("Music");
+            foreach (var clip in loose)
                 AddProjectClip(entries, ids, used, null, clip, "Custom", 0.6f);
             MusicLibrary.SetProject(entries);
+            Debug.Log("Arena music: " + (pack == null ? "no Music Pack at Assets/Resources/MusicPack" : "Music Pack found, " + sounds.Overrides.Count + " slots with a clip"
+                + (unpicked > 0 ? ", " + unpicked + " with no boss picked" : "")) + "; " + loose.Length + " clips in Assets/Resources/Music");
         }
 
         static void AddProjectClip(List<MusicLibrary.Entry> entries, HashSet<string> ids, HashSet<AudioClip> used, string title, AudioClip clip, string mood, float volume)
@@ -97,6 +108,7 @@ namespace Arena
             CustomMusic.ClearFailed();
             if (juke.Selected != null && MusicLibrary.Find(juke.Selected) == null)
                 juke.Selected = null;  // its file is gone
+            Debug.Log("Arena music: " + customCount + " files in " + MusicFolder);
         }
 
         /// Ask for a track to be made ready. WAVs decode on a background thread (SoundBank); mp3 and ogg are decoded by
@@ -222,14 +234,23 @@ namespace Arena
                 PlayTrack(juke.PickNext());  // a file that can't be read: on to the next one
                 return;
             }
-            if (juke.Selected == null || sounds.MusicPaused || sounds.PlayingId != juke.Selected)
+            if (juke.Current == null || sounds.MusicPaused || sounds.PlayingId != juke.Current)
             {
                 jukeLastTime = 0f;
                 return;
             }
             float t = sounds.PlayingTime;
             if (!juke.RepeatOne && jukeLastTime > 2f && t < jukeLastTime - 1f)
-                PlayTrack(juke.PickNext());
+            {
+                if (juke.Selected != null)
+                    PlayTrack(juke.PickNext());
+                else
+                {
+                    juke.NextAuto();  // (still Automatic: nothing chosen, nothing saved)
+                    sounds.RestartTrack(juke.Auto);
+                    jukeLastTime = 0f;
+                }
+            }
             else
                 jukeLastTime = t;
         }
@@ -253,11 +274,11 @@ namespace Arena
             DkSub(card, new Color(1f, 1f, 1f, 0.03f));
             string title = entry != null ? entry.Title : "Automatic";
             string line = entry != null ? entry.Mood + "  ·  " + entry.Blurb
-                : "Your Music Pack's menu, battle and boss clips" + (playing != null ? "  ·  now: " + playing.Title : "");
+                : (packPicks ? "Your Music Pack's menu, battle and boss clips" : "Your own tracks, one after another") + (playing != null ? "  ·  now: " + playing.Title : "");
             Ui.Label(new Rect(card.x + 18f, card.y + 8f, w - 160f, 32f), title, 22, Color.white, TextAnchor.MiddleLeft, true);
             Ui.Label(new Rect(card.x + 18f, card.y + 38f, w - 36f, 18f), line, 13, CrtStyle.Desc);
-            bool failed = juke.Selected != null && CustomMusic.IsFailed(juke.Selected);
-            bool loading = juke.Selected != null && !failed && !sounds.IsTrackReady(juke.Selected);
+            bool failed = juke.Current != null && CustomMusic.IsFailed(juke.Current);
+            bool loading = juke.Current != null && !failed && !sounds.IsTrackReady(juke.Current);
             string state = failed ? "CAN'T PLAY THIS FILE" : sounds.MusicPaused ? "PAUSED" : loading ? "LOADING THE FILE…" : sounds.Muted ? "MUTED" : shown == null ? "NO MUSIC" : "PLAYING";
             Ui.Label(new Rect(card.xMax - 230f, card.y + 10f, 212f, 20f), state, 11, failed || sounds.MusicPaused || loading || sounds.Muted ? CrtStyle.Warn : CrtStyle.Good, TextAnchor.MiddleRight, true);
             float len = sounds.PlayingLength, pos = sounds.PlayingTime;

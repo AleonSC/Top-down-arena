@@ -63,6 +63,82 @@ static partial class Program
         }
     }
 
+    // On automatic with nothing in the Music Pack's menu and wave slots, your loose tracks take turns (nothing chosen).
+    static void AutoTracksTest()
+    {
+        var mine = new List<MusicLibrary.Entry>();
+        foreach (var id in new[] { "clip:a", "boss:Lich", "clip:b" })
+            mine.Add(new MusicLibrary.Entry { Id = id, Title = id, Mood = "Custom", Gain = 0.6f, Clip = new object() });
+        try
+        {
+            var j = new Jukebox();
+            j.StartAuto();
+            bool empty = j.Current == null;
+            MusicLibrary.SetProject(mine);
+            MusicLibrary.SetCustom(CustomMusic.Entries(new List<string> { "/x/zed.wav" }));
+            j.StartAuto();
+            bool turns = j.Current == "clip:a" && j.Upcoming == "clip:b";
+            j.StartAuto();
+            turns &= j.Current == "clip:a";  // (called every frame: it stays on)
+            j.NextAuto();
+            turns &= j.Current == "clip:b" && j.Upcoming == "file:zed.wav";  // past the boss's own clip
+            j.NextAuto();
+            j.NextAuto();
+            Check(empty && turns && j.Current == "clip:a" && j.Selected == null, "automatic: your loose tracks play in turn, never a boss's clip, and nothing is chosen");
+
+            CustomMusic.MarkFailed("clip:a");
+            j.StartAuto();
+            bool skips = j.Current == "clip:b";
+            MusicLibrary.SetCustom(new List<MusicLibrary.Entry>());
+            MusicLibrary.SetProject(new List<MusicLibrary.Entry> { mine[1] });
+            j.StartAuto();
+            Check(skips && j.Current == null && j.PickNext() == "boss:Lich", "automatic: a file that can't be read or is gone is passed over, silence with no loose track; Next still reaches every track");
+        }
+        finally
+        {
+            CustomMusic.ClearFailed();
+            MusicLibrary.SetCustom(new List<MusicLibrary.Entry>());
+            MusicLibrary.SetProject(new List<MusicLibrary.Entry>());
+        }
+    }
+
+    // The Music Pack's boss slots: every boss has a number of its own, and slots saved with EnemyType's old numbers find their boss again.
+    static void MusicBossTest()
+    {
+        var known = new HashSet<EnemyType>();
+        bool named = !MusicBosses.TryEnemy(MusicBoss.None, out _) && !MusicBosses.TryEnemy((MusicBoss)50, out _);
+        foreach (MusicBoss b in Enum.GetValues(typeof(MusicBoss)))
+            if (b != MusicBoss.None)
+                named &= MusicBosses.TryEnemy(b, out var enemy) && known.Add(enemy) && (int)b > 1000;
+        string missing = "";
+        foreach (EnemyType t in Enum.GetValues(typeof(EnemyType)))
+            if ((Defs.Get(t).IsBoss || FactionMinis.Is(t)) && !Defs.BossParts.Contains(t) && !known.Contains(t))  // (BossParts: the Twin Reapers' one slot)
+                missing += " " + t;
+        Check(named && missing == "", "music pack: every boss and mini-boss has a MusicBoss of its own" + (missing == "" ? "" : " (missing:" + missing + ")"));
+
+        var all = new[] { MusicBoss.Warden, MusicBoss.HiveQueen, MusicBoss.TwinReapers, MusicBoss.Singularity, MusicBoss.Colossus, MusicBoss.Duelist,
+            MusicBoss.Lich, MusicBoss.StormHerald, MusicBoss.Devourer, MusicBoss.Eclipse, MusicBoss.RiotCaptain };
+        bool every = true;
+        foreach (var numbers in new[]
+        {
+            new[] { 119, 49, 77, 99, 14, 23, 56, 112, 20, 26, 79 }, new[] { 118, 49, 77, 98, 14, 23, 56, 111, 20, 26, 79 }, new[] { 117, 49, 77, 97, 14, 23, 56, 110, 20, 26, 79 },
+            new[] { 3, 7, 8, 10, 11, 12, 14, 16, 17, 18, 83 }, new[] { 4, 11, 12, 14, 19, 20, 22, 24, 25, 26, 107 },
+        })
+            every &= Fixed(numbers).SequenceEqual(all);
+        Check(every, "music pack: a full set of boss slots saved in any of the five old numberings comes back on the right bosses");
+        Check(Fixed(3, 14).SequenceEqual(new[] { MusicBoss.Warden, MusicBoss.Lich }) && Fixed(4, 14).SequenceEqual(new[] { MusicBoss.Warden, MusicBoss.Singularity })
+            && Fixed(119, 14).SequenceEqual(new[] { MusicBoss.Warden, MusicBoss.Colossus }), "music pack: a number that meant different bosses is read by the slots beside it");
+        Check(Fixed(0, 50, (int)MusicBoss.Lich, 117).SequenceEqual(new[] { MusicBoss.None, MusicBoss.None, MusicBoss.Lich, MusicBoss.Warden }),
+            "music pack: slots already picked stay, and one that was never a boss is left unpicked");
+    }
+
+    static List<MusicBoss> Fixed(params int[] numbers)
+    {
+        var slots = numbers.Select(n => (MusicBoss)n).ToList();
+        MusicBosses.FixOldNumbers(slots);
+        return slots;
+    }
+
     static byte[] MakeWav(int format, int bits, int channels, int rate, double seconds, double hz)
     {
         int frames = (int)(rate * seconds), bytes = bits / 8;

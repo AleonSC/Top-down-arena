@@ -523,12 +523,12 @@ namespace Arena
             y += 22f;
             var entry = juke.Selected == null ? null : MusicLibrary.Find(juke.Selected);
             var playing = sounds.PlayingId == null ? null : MusicLibrary.Find(sounds.PlayingId);
-            bool failed = juke.Selected != null && CustomMusic.IsFailed(juke.Selected);
-            bool loading = juke.Selected != null && !failed && !sounds.IsTrackReady(juke.Selected);
+            bool failed = juke.Current != null && CustomMusic.IsFailed(juke.Current);
+            bool loading = juke.Current != null && !failed && !sounds.IsTrackReady(juke.Current);
             string state = failed ? "CAN'T PLAY" : sounds.MusicPaused ? "PAUSED" : loading ? "LOADING…" : sounds.Muted ? "MUTED" : sounds.PlayingId == null ? "NO MUSIC" : "PLAYING";
             Ui.Label(new Rect(4f, y, w - 90f, 18f), entry != null ? entry.Title : "Automatic", 12, CrtStyle.Ink, TextAnchor.MiddleLeft, true);
             Ui.Label(new Rect(w - 90f, y, 90f, 18f), state, 9, failed || loading || sounds.MusicPaused || sounds.Muted ? DriveAmber : CrtStyle.Ink, TextAnchor.MiddleRight, true);
-            Ui.Label(new Rect(4f, y + 17f, w - 8f, 14f), entry != null ? entry.Mood + " · " + entry.Blurb : "Your Music Pack's clips" + (playing != null ? " · now: " + playing.Title : ""), 9, CrtStyle.Dim, TextAnchor.MiddleLeft);
+            Ui.Label(new Rect(4f, y + 17f, w - 8f, 14f), entry != null ? entry.Mood + " · " + entry.Blurb : (packPicks ? "Your Music Pack's clips" : "Your own tracks in turn") + (playing != null ? " · now: " + playing.Title : ""), 9, CrtStyle.Dim, TextAnchor.MiddleLeft);
             float len = sounds.PlayingLength, pos = sounds.PlayingTime;
             Ui.Fill(new Rect(0f, y + 36f, w, 3f), CrtStyle.Ink.WithAlpha(0.14f));
             Ui.Fill(new Rect(0f, y + 36f, w * (len > 0f ? Mathf.Clamp01(pos / len) : 0f), 3f), CrtStyle.Ink);

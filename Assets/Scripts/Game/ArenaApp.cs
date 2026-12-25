@@ -691,7 +691,7 @@ namespace Arena
 
         /// The Music Pack's clips (there's no other music): its menu clip on the main menu; its lobby clip in the lobby, or the menu
         /// clip playing on; in a run, a boss's (or faction mini-boss's) own while it's on the field, else the coming boss's faction's
-        /// track, else the wave battle one. Silence where you gave it none.
+        /// track, else the wave battle one. Silence where you gave it none; with none for any of those, your loose tracks in turn.
         void UpdateMusic()
         {
             TickDecodes();
@@ -720,13 +720,17 @@ namespace Arena
                 wanted = (session.Screen == AppScreen.Lobby ? sounds.PackTrack(MusicLibrary.Lobby) : null) ?? sounds.PackTrack(MusicLibrary.Menu);
             // The music player's choice replaces the automatic music (a boss still gets its own clip if that's on).
             string keep = null;
-            if (juke.Selected != null)
+            if (juke.Selected != null || packPicks)
+                juke.Auto = null;
+            else
+                juke.StartAuto();
+            if (juke.Current != null)
             {
-                if (juke.BossThemes && bossTrack != null)
-                    keep = juke.Selected;
+                if ((juke.BossThemes || juke.Selected == null) && bossTrack != null)
+                    keep = juke.Current;
                 else
                 {
-                    wanted = juke.Selected;
+                    wanted = juke.Current;
                     RequestMusic(wanted);
                     keep = juke.Upcoming;
                     RequestMusic(keep);
