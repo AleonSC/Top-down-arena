@@ -3,17 +3,17 @@ only the modelling, the materials and the light are new.
   LOOK  steel | cellblock | circuit | glass, for the Hive Queen comb | apiary | royal, for the Twin Reapers cathedral | harvest | chains,
         for the Duelist ballroom | opera | maze, for the Lich ossuary | graveyard | library,
         for the Eclipse observatory | temple | totality, for the Colossus colossus_temple | quarry | basalt,
-        for the Devourer throat | coldroom | warren, for the Storm Herald powerhouse | shrine | struck
+        for the Devourer throat | coldroom | warren, for the Storm Herald powerhouse | shrine | struck | stormpalace | galleon | stormcoast | cyclone
   SHOT  play | wide (the game's camera at zoom 1.5 and 1) | close (one the game never shows)
   W, SPP  the picture's width, samples         BLEND=<file>  save the scene, packed      ONLYBUILD=1  don't render      BORDER=x0,x1,y0,y1  a part
 Usage: LOOK=steel SHOT=play W=960 SPP=24 python arena.py <work folder of scene.py> <out.exr>   (then ../Desk/post.py)"""
 import os, time
 from stage import B, E, LOOK, OUT, PW, S, SHOT, SPP, bpy, camera, figures, shots, strikes
-import colossus_looks, devourer_looks, duelist_looks, eclipse_looks, hive_looks, lich_looks, looks, reaper_looks, storm_looks
+import colossus_looks, devourer_looks, duelist_looks, eclipse_looks, hive_looks, lich_looks, looks, reaper_looks, storm_looks, gale_looks
 
 t0 = time.time()
 camera()
-EXPO = next(getattr(m, LOOK) for m in (looks, hive_looks, reaper_looks, duelist_looks, lich_looks, eclipse_looks, colossus_looks, devourer_looks, storm_looks) if hasattr(m, LOOK))()
+EXPO = next(getattr(m, LOOK) for m in (looks, hive_looks, reaper_looks, duelist_looks, lich_looks, eclipse_looks, colossus_looks, devourer_looks, storm_looks, gale_looks) if hasattr(m, LOOK))()
 figures()
 shots()
 strikes()
@@ -24,7 +24,7 @@ r.resolution_x, r.resolution_y, r.resolution_percentage = PW, PW * 9 // 16, 100
 c = S.cycles
 c.device, c.samples, c.use_adaptive_sampling, c.adaptive_threshold = 'CPU', SPP, True, .02
 c.use_denoising, c.denoiser = True, 'OPENIMAGEDENOISE'
-c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.transparent_max_bounces, c.transmission_bounces = 6, 2, 3, 24, 4
+c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.transparent_max_bounces, c.transmission_bounces = 6, 2, 3, 48, 4
 c.sample_clamp_indirect, c.caustics_reflective, c.caustics_refractive, c.use_light_tree = 5., False, False, True
 S.view_layers[0].use_pass_mist = True
 S.view_settings.view_transform, S.view_settings.look = 'AgX', 'AgX - Medium High Contrast'

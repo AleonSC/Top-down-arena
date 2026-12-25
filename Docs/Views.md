@@ -156,7 +156,7 @@ Opera stage and Sun and moon temple from looks mocked up in Blender (`Tools/Blen
 - **Light:** each side's own, plus every lamp a wall doesn't hide (a lamp can have its own colour and reach), worked out at the pieces' corners the first time they're seen and kept until a wall
   near them changes.
 - **Cost:** a frame costs what the plain walls do. A changed wall costs 25-40 ms once, on the frame it changes (the preview tool, an Expanding arena).
-- **Waiting for a pick:** the Storm Herald's three looks (powerhouse, shrine, struck), mocked up in Blender on Dec 25.
+- **Waiting for a pick:** the Storm Herald's looks, mocked up in Blender on Dec 25: stormpalace, galleon, stormcoast and cyclone (the first three, powerhouse, shrine and struck, weren't stormy enough).
 - **Without the graphics card's version** (Docs/ViewGpu.md) the pieces are drawn in their middle colours, without the pictures.
 - **Another boss:** a bake script, a class like `CombTheme` or `SunMoonTheme` (which piece goes where, its light; what they share is in `ArenaParts.cs`), its boss in `ArThemeOf` (`ArenaKit.cs`).
 

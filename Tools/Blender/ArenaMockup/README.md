@@ -29,6 +29,10 @@ cover are today's.
 | `powerhouse` | Storm Herald, the storm put to work: riveted iron, copper coils, discharge tubes, gauges and knife switches, busbars on porcelain down the wall tops, lightning between the coils on the rim, transformers |
 | `shrine` | Storm Herald, his mountain-top shrine: dark wet stone under a green copper roof, thunder drums, his sign cut in the wall and lit, streamers blown east, St. Elmo's fire in copper bowls, forked rods and flags on the rim, a wind rose, a sea of storm cloud below |
 | `struck` | Storm Herald, sand that lightning fused: black glass with its branching figures still lit, a few places still molten, drifts of sand, fulgurites along the rim, glass blocks with a strike caught in each |
+| `stormpalace` | Storm Herald, his palace in the sky: walls of thundercloud between marble columns, gold edges, lightning crawling in the cloud and between gold bolts on the rim, storms kept in gold and glass for crates |
+| `galleon` | Storm Herald, a flying ship in a gale: planked hull, swinging lanterns, portholes, torn canvas, coiled rope and anchors, pennants, masts, wet deck boards, lashed cargo |
+| `stormcoast` | Storm Herald, a harbour the sea is breaking over: waves thrown over the rim, water running off the tops, drains pouring, weed, fender piles, foghorns, lobster pots, a lighthouse |
+| `cyclone` | Storm Herald, the eye of the storm: stone the wind has cut in layers, his wind sign lit in it, blocks held off the floor, and the storm's inner wall turning over the arena's edge |
 | `ossuary` | Lich, walls of his dead: stacked bones and rows of skulls, some with his fire in their eyes, shrines, the shrouded on shelves, a backbone with its ribs up along the rim, bone boxes, worn flagstones with his seal |
 | `graveyard` | Lich, a graveyard by moonlight: rough mossy stone, ivy, headstones against the walls, tombs lit from inside, lanterns, railings and dead trees along the rim, chest tombs, old paving with grass in its joints |
 | `library` | Lich, the books he outlived death with: black oak shelves, scrolls in lattices, his book open in curtained alcoves, ladders, candles of his fire, a balustrade with skulls on it, crate-sized grimoires, parquet with his seal |
@@ -49,7 +53,8 @@ For the Reapers: west of the middle is Dusk's (rose, a crescent), east of it Daw
 the two alternate instead, panel by panel. No gravestones (the Lich's) and no stars or orbits (the Eclipse's). Floors stay dark and neutral: their
 shots are rose, blue and gold.
 
-For the Storm Herald (`powerhouse`, `shrine`, `struck`: waiting for the owner's pick, Dec 25): his strikes are amber and pale blue rings on the floor, so floors stay dark and dull with no light, brass or lightning in them; arcs jump only
+For the Storm Herald (waiting for the owner's pick, Dec 25): the first three (`powerhouse`, `shrine`, `struck`) were "not stormy enough", so the next four
+(`stormpalace`, `galleon`, `stormcoast`, `cyclone`) have rain, wind, cloud and lightning in the arena itself (`weather.py`). His strikes are amber and pale blue rings on the floor, so floors stay dark and dull with no light, brass or lightning in them; arcs jump only
 along the rim (between rods on the floor an arc hurts). The rings are drawn too, to check they show (`stage.py`, `strikes`).
 
 For the Lich: green is only ever light (his soul fire), because his zombies are green and were lost on green walls. Kept off the floors: graves, hands and
@@ -84,6 +89,8 @@ dark and cool with none of those on them, and no lamp is green.
 | `wax.py` | the hexagons, honey and wax they're made of, shared with her kit |
 | `reaper_looks.py` | the Twin Reapers' three: the chapel, scythes, chains, thatch |
 | `storm_looks.py` | the Storm Herald's three: coils and gauges, drums and cloud scrolls, lightning's branching figures (`branching`) and fulgurites |
+| `gale_looks.py` | the Storm Herald's next four, weather first: marble and gold, ship's gear, breaking waves, wind-cut stone |
+| `weather.py` | rain and splashes, blown cloud (`scud`, `band`, `ground_mist`), heaped cloud (`cloud_face`, `puff`, `thunderhead`), lightning (`bolt`, `strike_tops`) and cloth in the wind; what hangs in the air throws no shadow |
 | `chapel.py` | the chapel's stone, stained glass, candles, banners and chests, and the two signs, shared with their kit |
 | `lich_looks.py` | the Lich's three |
 | `bones.py` | the skulls, long bones, vertebrae, shrouded dead and soul fire they're made of, sculpted once and stood as copies, and mossy stone |
