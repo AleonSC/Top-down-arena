@@ -67,10 +67,27 @@ namespace Arena
             CavTri(f0, f1, tail - fall * 2f - side * 5f, VolFletch.WithAlpha(alpha));
         }
 
+        /// The same arrow in the 3D view, its tip at `tip`: a round shaft, a burning head, its fletching.
+        void VolArrow3D(Vector3 tip, V2 dir, float lean, float len, float alpha, bool head)
+        {
+            float s = Mathf.Sin(lean), k = Mathf.Cos(lean);
+            Vector3 fall = new Vector3(dir.X * k, dir.Y * k, -s), tail = tip - fall * len;
+            EfStick(tail, tip, 2.2f, 2.2f, VolShaft.WithAlpha(alpha), VolShaft.WithAlpha(alpha));
+            if (head)
+                EfStick(tip, tip + fall * 8f, 6f, 0.4f, VolHead.WithAlpha(alpha), VolHead.WithAlpha(alpha));
+            EfStick(tail - fall * 2f, tail + fall * 8f, 4.8f, 1.6f, VolFletch.Mix(Rgba.White, 0.2f).WithAlpha(alpha), VolFletch.WithAlpha(alpha));
+        }
+        static readonly float VolLean = Mathf.Atan2(VolSkyUp, VolSkyBack);  // how steeply they come down
+
         void VolFlame(V2 at, float t, int seed, float alpha)
         {
             if (alpha <= 0.01f)
                 return;
+            if (Ef3D)
+            {
+                EfFlame(at, 0f, 9f, 20f, VolFireCore.WithAlpha(0.9f * alpha), VolFire.WithAlpha(0.85f * alpha), t, seed);
+                return;
+            }
             float fl = 0.75f + 0.25f * Mathf.Sin(t * 31f + seed * 7f) + 0.12f * Mathf.Sin(t * 53f + seed);
             V2 up = new V2(0f, -1f), x = new V2(1f, 0f);
             CavTri(at - x * 4f, at + up * 15f * fl + x * 0.6f, at + x * 4f, VolFire.WithAlpha(0.85f * alpha));
@@ -81,6 +98,7 @@ namespace Arena
         {
             var f = VolFrameOf(fx);
             float age = fx.T, t = game.AnimT;
+            EfDown();
 
             // The volley's shadow: a dark band riding just ahead of where the arrows land.
             if (age > Game.VolLandT - Game.VolFallT && age < Game.VolEndT + 0.2f)
@@ -131,6 +149,15 @@ namespace Arena
                 float wob = Mathf.Sin(since * 46f) * 0.22f * Mathf.Exp(-since * 7f) + (CavHash(f.Seed + i) - 0.5f) * 0.25f;
                 V2 fall = f.Fall.Rotated(wob);
                 Line(at, at - f.Dir * VolStuckLen * 0.9f + new V2(0f, 1.5f), 2f, VolInk.WithAlpha(0.25f * al));  // its shadow
+                if (Ef3D)
+                {
+                    EfUp();
+                    VolArrow3D(EfV(at, 0f), f.Dir.Rotated(wob * 0.6f), VolLean + wob, VolArrowLen * 0.8f, al, false);
+                    if (i % 3 == 0 && since < 0.9f)
+                        VolFlame(at, t, i, 0.85f * (1f - since / 0.9f));
+                    EfDown();
+                    continue;
+                }
                 VolArrowShape(at, fall, VolStuckLen, al, false);
                 Circle(at, 1.8f, VolInk.WithAlpha(0.6f * al), 6);
                 if (i % 3 == 0 && since < 0.9f)
@@ -156,6 +183,7 @@ namespace Arena
         {
             var f = VolFrameOf(fx);
             float age = fx.T;
+            EfAir();
 
             // The horn, in the knight's hand from the hip up to the helm.
             float raise = VolRaise(age);
@@ -171,6 +199,7 @@ namespace Arena
                     if (a < 0f || a > 0.8f)
                         continue;
                     float g = a / 0.8f, r = 16f + 330f * CavEaseOut(g);
+                    EfUp(44f);
                     Arc(bell, r, 1f + 3.5f * (1f - g), VolHornBand.WithAlpha(0.45f * (1f - g)), 40, kn.Aim - 1.05f, 2.1f);
                 }
             }
@@ -188,10 +217,19 @@ namespace Arena
                 if (since >= 0f)
                     continue;
                 float g = 1f + since / Game.VolFallT, sc = 1f + 0.55f * (1f - g), al = Mathf.Clamp01(g / 0.12f);
+                if (Ef3D)
+                {
+                    float z = VolSkyUp * (1f - g);
+                    V2 head = at - f.Dir * (VolSkyBack * (1f - g)), back = f.Dir * (VolSkyBack / VolSkyUp);
+                    EfStick(EfV(head - back * (40f * sc), z + 40f * sc), EfV(head - back * 12f, z + 12f), 0.4f, 3f, VolFire.WithAlpha(0f), VolFire.WithAlpha(0.4f * al));  // its ember trail
+                    VolArrow3D(EfV(head, z), f.Dir, VolLean, VolArrowLen, al, true);
+                    continue;
+                }
                 V2 tip = at + f.Sky * (1f - g);
                 Line(tip - f.Fall * 50f * sc, tip - f.Fall * 18f, 1.8f, VolFire.WithAlpha(0.18f * al));  // its ember trail
                 VolArrowShape(tip, f.Fall, VolArrowLen * sc, al, true);
             }
+            EfEnd();
         }
 
         /// The black war horn in the knight's off hand: mouthpiece at the helm, bell out ahead and to the left. Returns the bell.
@@ -203,6 +241,19 @@ namespace Arena
             V2 B = c + fwd * Mathf.Lerp(-2f, 31f, raise) + left * Mathf.Lerp(-30f, -14f, raise);
             float alpha = Mathf.Clamp01(raise * 1.5f);
             const int n = 12;
+            if (Ef3D)
+            {
+                float z = Mathf.Lerp(24f, 42f, raise);
+                for (int i = 0; i < n; i++)
+                {
+                    float s0 = (float)i / n, s1 = (float)(i + 1) / n, w0 = (3.2f + 10.4f * Mathf.Pow(s0, 1.7f)) * VolHornScale, w1 = (3.2f + 10.4f * Mathf.Pow(s1, 1.7f)) * VolHornScale;
+                    bool band = i == 4 || i == 8 || i == n - 1;
+                    Rgba c0 = VolHornDark.Mix(VolHornLight, s0), c1 = VolHornDark.Mix(VolHornLight, s1);
+                    EfStick(EfV(VolBezier(A, C, B, s0), z + 7f * s0 * s0), EfV(VolBezier(A, C, B, s1), z + 7f * s1 * s1), w0, w1, (band ? VolHornBand : c0).WithAlpha(alpha), (band ? VolHornBand : c1).WithAlpha(alpha));
+                }
+                EfBall(A, z, 3.4f * VolHornScale, VolGlove.WithAlpha(alpha), 8);  // the gloved hand at the mouthpiece
+                return B;
+            }
             for (int i = 0; i < n; i++)
             {
                 float s0 = (float)i / n, s1 = (float)(i + 1) / n;
@@ -255,7 +306,15 @@ namespace Arena
                         if (i % 2 == 0)
                         {
                             float g = 1f + since / Game.VolFallT;
-                            GlowDisc(at + f.Sky * (1f - g), 16f, VolFire, 0.5f * Mathf.Clamp01(g / 0.12f));
+                            if (Ef3D)
+                            {
+                                EfAir();
+                                EfUp(VolSkyUp * (1f - g));
+                                GlowDisc(at - f.Dir * (VolSkyBack * (1f - g)), 16f, VolFire, 0.5f * Mathf.Clamp01(g / 0.12f));
+                                EfEnd();
+                            }
+                            else
+                                GlowDisc(at + f.Sky * (1f - g), 16f, VolFire, 0.5f * Mathf.Clamp01(g / 0.12f));
                         }
                     }
                     else if (i % 3 == 0 && since < 0.9f)

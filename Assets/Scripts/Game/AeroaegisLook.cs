@@ -45,7 +45,20 @@ namespace Arena
                     continue;
                 hot = 1f;
                 float ang = Mathf.Atan2(off.Y, off.X);
+                if (Ef3D)  // (where it leans on the shell)
+                {
+                    EfWave(c, r, 34f, Rgba.White.WithAlpha(0.7f * a), 10, ang - 0.5f, 1f, -0.2f);
+                    continue;
+                }
                 Arc(c, r, 6f, Rgba.White.WithAlpha(0.85f * a), 8, ang - 0.5f, 1f);
+            }
+
+            if (Ef3D)
+            {
+                DrawAeroaegis3D(c, r, a, hot, t);
+                Arc(c, r + 10f, 3f, AirPale.WithAlpha(0.15f * a), 48);
+                Arc(c, r + 10f, 3f, AirPale.WithAlpha(0.9f * a), 48, -MathX.Pi / 2f, MathX.Tau * rem);
+                return;
             }
 
             // the glass: brighter toward the wall
@@ -79,6 +92,28 @@ namespace Arena
             // time left, draining clockwise from the top
             Arc(c, r + 10f, 3f, AirPale.WithAlpha(0.15f * a), 48);
             Arc(c, r + 10f, 3f, AirPale.WithAlpha(0.9f * a), 48, -MathX.Pi / 2f, MathX.Tau * rem);
+        }
+
+        /// The gust shell as a dome (the 3D view): glass, three belts of wind running round it at their own height, leaves carried between them.
+        void DrawAeroaegis3D(V2 c, float r, float a, float hot, float t)
+        {
+            float h = r * 0.8f;
+            Circle(c, r, AirMint.WithAlpha(0.07f * a), 48);
+            EfDome(c, r, h, AirMint.WithAlpha((0.3f + 0.12f * hot) * a));
+            for (int i = 0; i < 26; i++)
+            {
+                float up = 0.06f + 0.24f * (i % 4) + 0.05f * Mathf.Sin(t * 1.7f + i), s = (i % 2 == 0 ? 1f : -0.8f) * (1.5f + 0.5f * (i % 4)), a0 = i * 1.37f + t * s;
+                EfDomeLine(c, r, h, a0, up, a0 + 0.55f, up + 0.05f, 1.6f + (i % 3), AirPale.WithAlpha((0.4f + 0.2f * (i % 3)) * a));
+            }
+            EfZone(c);
+            for (int k = 0; k < 18; k++)  // leaves, twigs and dust
+            {
+                float w = (1.6f + Hash01(k) * 2.6f) * (k % 2 == 0 ? -1f : 1f), up = 0.75f * Hash01(k + 11f), an = t * w + Hash01(k + 3f) * MathX.Tau;
+                Vector3 at = EfDomeAt(c, r * 0.94f, h * 0.94f, an, up);
+                Rgba col = k % 3 == 0 ? new Rgba(0.47f, 0.75f, 0.39f, 0.95f * a) : k % 3 == 1 ? new Rgba(0.71f, 0.58f, 0.36f, 0.95f * a) : Rgba.White.WithAlpha(0.8f * a);
+                EfShard(at, k % 3 == 2 ? 1.8f : 4f, an * 3f, col, 0.45f, 0.2f);
+            }
+            EfEnd();
         }
 
         void DashRing(V2 c, float rad, float dash, float gap, float offset, float width, Rgba col)

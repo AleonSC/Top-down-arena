@@ -80,6 +80,9 @@ namespace Arena
             float from = p.GaleAim - span * reach, sweep = span * 2f * reach;
 
             GlowDisc(GaleAt(p, 0f, 0f), 105f + 50f * k, col, (0.12f + 0.22f * k) * a);
+            EfRim(c, R, band, 58f * boot);  // (the 3D view: the lens stands on its line)
+            if (Ef3D)
+                EfWave(c, R, 62f * boot, col.WithAlpha((0.32f + 0.25f * k) * a), 32, from, sweep, 0f);
             for (int i = 0; i < 3; i++)  // the soft body under the skins
                 Arc(c, R, 22f - i * 6f, col.WithAlpha((0.08f + 0.12f * k) * (1f - i * 0.2f) * a), 32, from, sweep);
 
@@ -133,9 +136,11 @@ namespace Arena
                     GlowDisc(GaleAt(p, s * reach, 0f), 26f, Rgba.White, 0.9f * (1f - boot));
             for (int s = -1; s <= 1; s += 2)  // end caps
                 Line(GaleAt(p, s * reach, -band), GaleAt(p, s * reach, band), 2f, rimCol.WithAlpha(0.9f * a));
+            EfDown();
             float left = Mathf.Clamp01(p.GaleT / Game.GaleTime);  // time left: a line along the outer edge, from the middle out
             Arc(c, R + band + 5f, 1.8f, GaleRim.Mix(Rgba.White, 0.4f).WithAlpha(0.75f * a), 28, p.GaleAim - span * left * reach, span * 2f * left * reach);
 
+            EfUp();
             for (int i = 0; i < p.GaleDots.Count; i++)  // the held shots
             {
                 V2 d = GaleDotAt(p, i, t);
@@ -156,14 +161,17 @@ namespace Arena
                 }
             }
 
+            EfEnd();
             if (p.Downed)
                 return;
+            EfBegin(p.Disp, 22f);
             for (int s = -1; s <= 1; s += 2)  // the caster's hands, raised to it
             {
                 V2 h = p.Disp + V2.FromAngle(p.Aim) * 12f + V2.FromAngle(p.Aim + MathX.Pi / 2f) * (s * 10f);
                 GlowDisc(h, 10f, GaleRim, 0.5f + 0.2f * Mathf.Sin(t * 9f + s));
                 Circle(h, 2.4f, GaleCore, 8);
             }
+            EfEnd();
             V2 under = p.Disp + new V2(0f, p.Def.BodyR + 14f);  // the charge bar under the caster
             float bw = 54f;
             Line(under - new V2(bw * 0.5f, 0f), under + new V2(bw * 0.5f, 0f), 5f, new Rgba(0.1f, 0.12f, 0.16f, 0.85f));
@@ -211,8 +219,16 @@ namespace Arena
             if (q <= 0f)
                 return;
             float grow = Mathf.Clamp01(q / 0.18f), fade = q < 0.18f ? 1f : Mathf.Clamp01(1f - (q - 0.18f) / Mathf.Max(0.01f, fx.Dur - 0.23f)), r = reach * grow;
+            EfDown();
             FanGradient(o, r, GaleCore.WithAlpha(0.5f * fade), col.WithAlpha(0f), 18, face - half, half * 2f);
             Wedge(o, r, face, half, col.WithAlpha(0.2f * fade), 18);
+            EfUp();
+            for (int i = 0; i < 3; i++)  // (3D: the gale's fronts, standing)
+            {
+                float rr = reach * Mathf.Min(1f, q * 1.8f + i * 0.04f) - i * 42f;
+                if (rr > 20f)
+                    EfWave(o, rr * 0.94f, 52f - 10f * i, (i == 0 ? Rgba.White : GaleRim).WithAlpha(fade * (0.6f - i * 0.14f)), 24, face - half, half * 2f, 0.5f);
+            }
             for (int i = 0; i < 5; i++)
             {
                 float rr = reach * Mathf.Min(1f, q * 1.8f + i * 0.04f) - i * 18f;

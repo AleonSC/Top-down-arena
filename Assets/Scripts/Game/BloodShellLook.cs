@@ -15,6 +15,37 @@ namespace Arena
         /// How much health the shell has left to spend before it bursts, 0..1.
         static float ShellReserve(Player p) => p.MaxHp > 0f ? Mathf.Clamp01((p.Hp - p.MaxHp * Game.ShellPopFrac) / (p.MaxHp * (1f - Game.ShellPopFrac))) : 0f;
 
+        /// The shell as a dome of blood (the 3D view): veins climbing it with a pulse in each, dented where bullets hit, its rim beating.
+        void DrawBloodShell3D(V2 c, float r, float al, float beat, float reserve, float t)
+        {
+            float h = r * 0.72f + beat * 3f, R = r + beat * 2.4f;
+            Circle(c, R, BloodDark.WithAlpha(0.22f * al), 48);
+            EfDome(c, R, h, BloodRed.WithAlpha((0.4f + 0.12f * beat) * al));
+            for (int v = 0; v < 9; v++)
+            {
+                float a = v / 9f * MathX.Tau + 0.3f, prev = a, ph = (t * 0.7f + v * 0.13f) % 1f;
+                for (int s = 1; s <= 6; s++)
+                {
+                    float u = s / 6f, next = a + 0.3f * Mathf.Sin(v * 2f + s * 1.3f) * u;
+                    EfDomeLine(c, R, h, prev, (s - 1) / 6f * 0.86f, next, u * 0.86f, 3.4f - 2.2f * u, new Rgba(1f, 0.27f, 0.37f, 0.6f * al), 1);
+                    if (s % 2 == 0)
+                        EfDomeLine(c, R, h, next, u * 0.86f, next + (v % 2 == 0 ? 0.26f : -0.26f), Mathf.Min(1f, u * 0.86f + 0.09f), 1.3f, new Rgba(1f, 0.35f, 0.43f, 0.45f * al), 2);
+                    prev = next;
+                }
+                Vector3 at = EfDomeAt(c, R, h, a + 0.3f * Mathf.Sin(v * 2f + ph * 7.8f) * ph, ph * 0.86f);
+                EfBall(new V2(at.x, at.y), at.z, 2.4f + beat * 1.5f, new Rgba(1f, 0.75f, 0.8f, 0.9f * al), 8);
+            }
+            foreach (var d in shellDents)
+            {
+                float f = d.y;
+                Vector3 at = EfDomeAt(c, R, h, d.x, 0.25f);
+                EfPuff(new V2(at.x, at.y), at.z, 13f + 10f * (1f - f), new Rgba(1f, 0.6f, 0.65f, 0.6f * f));
+            }
+            float flick = reserve < 0.35f ? 0.65f + 0.35f * Mathf.Sin(t * 38f) : 1f;
+            EfWave(c, R, 9f + beat * 5f, new Rgba(1f, 0.36f, 0.44f, 0.8f * al * flick), 48);
+            Arc(c, R, 2f + beat * 2f, new Rgba(1f, 0.36f, 0.44f, 0.9f * al * flick), 64);
+        }
+
         void DrawBloodShell(Player p, float t)
         {
             float R = Game.ShellRadius;
@@ -44,6 +75,10 @@ namespace Arena
                     dents.Add(new Vector2(Mathf.Atan2(off.Y, off.X), 1f - fx.T / fx.Dur));
                 }
 
+            if (Ef3D)
+                DrawBloodShell3D(c, r0, al, beat, reserve, t);
+            else
+            {
             // the skin: filled in layers, dark at the heart and bright at the wall
             for (int k = 0; k < 6; k++)
                 Circle(c, r0 * (1f - k * 0.06f), BloodRed.WithAlpha((0.05f + 0.05f * k) * al), 48);
@@ -100,6 +135,8 @@ namespace Arena
             Arc(c, r0 - 12f, 4f, Rgba.White.WithAlpha(0.8f * al), 8, MathX.Pi * 1.1f, MathX.Pi * 0.28f);  // a glint
             Arc(c, r0 - 12f, 2.5f, Rgba.White.WithAlpha(0.8f * al), 4, MathX.Pi * 1.45f, MathX.Pi * 0.05f);
 
+            }
+
             // the health you can still spend before it bursts: a ring from the top, with the wall's sigil ticks inside it
             for (int i = 0; i < 36; i++)
             {
@@ -115,7 +152,9 @@ namespace Arena
                     for (int k = 0; k < 4; k++)
                     {
                         float u = (t * 0.8f + k * 0.25f) % 1f;
+                        EfZone(c);
                         GlowDisc(V2.Lerp(c, q.Disp, u), 2.4f, new Rgba(1f, 0.45f, 0.55f), 0.45f);
+                        EfEnd();
                     }
         }
 

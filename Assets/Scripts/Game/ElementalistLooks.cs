@@ -91,8 +91,10 @@ namespace Arena
                     VTri(at(u0, v0), col(u0, v0), at(u1, v0), col(u1, v0), at(u0, v1), col(u0, v1));
                     VTri(at(u1, v0), col(u1, v0), at(u1, v1), col(u1, v1), at(u0, v1), col(u0, v1));
                 }
+            EfBegin(z.Pos);
             for (int k = 0; k < 52; k++)
             {
+                EfUp(3f + 62f * Hash01(k + 6f));  // (3D: snow blowing at every height)
                 float v = (Hash01(k + 2f) - 0.5f) * 2f * W * 0.98f;
                 float len = 30f + 44f * Hash01(k + 3f), speed = 420f + 460f * Hash01(k);
                 float u = -L + MathX.Fmod(Hash01(k + 1f) * 2f * L + t * speed, 2f * L);
@@ -108,12 +110,60 @@ namespace Arena
                         Line(at(ua, v + (ua - u) * 0.12f), at(ub, v + (ub - u) * 0.12f), w, Rgba.White.WithAlpha(a * m * fade));
                 }
             }
+            if (Ef3D)
+                for (int k = 0; k < 26; k++)  // the drifts of it, rolling along the ground
+                {
+                    float v = (Hash01(k + 12f) - 0.5f) * 1.7f * W, u = -L + MathX.Fmod(Hash01(k + 11f) * 2f * L + t * (150f + 130f * Hash01(k + 14f)), 2f * L), s = 24f + 22f * Hash01(k + 13f);
+                    EfPuff(at(u, v), s * (0.4f + 0.7f * Hash01(k + 15f)), s, new Rgba(0.86f, 0.93f, 1f, 0.12f * mask(u, v) * fade));
+                }
+            EfEnd();
         }
 
         // --- Tsunami ---------------------------------------------------------------------------------------------------
 
         /// FxKind.Tsunami: a wave from Pos to Pos2 (Radius = half its width). It travels at Game.TsunamiSpeed from the moment it
         /// appears (so everyone sees it where the host has it), leaving a wet shine on the ground behind it.
+        static readonly float[] TsuS = { -150f, -96f, -58f, -30f, -10f, 6f, 16f, 17f, 8f, 4f, 12f }, TsuZ = { 0f, 7f, 22f, 44f, 60f, 64f, 56f, 46f, 34f, 14f, 0f };
+
+        /// The wave as a wall of water (the 3D view): its long back, a crest curling over, and its hollow face, with foam along its lip and at its foot.
+        void DrawTsunami3D(V2 o, V2 dir, V2 side, float half, float front, float a, float t)
+        {
+            const int n = 20;
+            int m = TsuS.Length;
+            bool own = EfOwn(o);
+            EfDown();
+            VQuad(o - side * half, WaveColor.WithAlpha(0f), o + side * half, WaveColor.WithAlpha(0f), o + dir * front + side * half, WaveColor.WithAlpha(0.14f * a), o + dir * front - side * half, WaveColor.WithAlpha(0.14f * a));
+            EfUp();
+            Rgba deep = new Rgba(0.07f, 0.34f, 0.56f, 0.9f * a), lit = WaveColor.WithAlpha(0.92f * a), pale = WaveColor.Mix(Rgba.White, 0.55f).WithAlpha(0.95f * a);
+            System.Func<float, float> tall = y => (0.45f + 0.55f * Mathf.Sqrt(Mathf.Max(0f, 1f - y * y * 0.92f))) * (1f + 0.06f * Mathf.Sin(t * 5f + y * 7f));
+            System.Func<int, float, Vector3> at = (k, y) => { float h = tall(y); return EfV(o + dir * Mathf.Max(0f, front + 55f * (1f - y * y) + TsuS[k] * (0.6f + 0.4f * h)) + side * (y * half), TsuZ[k] * h); };
+            System.Func<int, Rgba> ink = k => k == 0 ? deep.WithAlpha(0f) : k < 3 ? deep.Mix(lit, 0.2f * k) : k < 5 ? lit : k < 7 ? pale : k < 9 ? lit.Mix(deep, 0.35f) : deep.Mix(lit, 0.25f);
+            for (int k = 0; k + 1 < m; k++)
+                for (int i = 0; i < n; i++)
+                {
+                    float y0 = -1f + 2f * i / n, y1 = -1f + 2f * (i + 1) / n, s0 = 0.86f + 0.14f * Mathf.Sin(y0 * 11f + t * 3f), s1 = 0.86f + 0.14f * Mathf.Sin(y1 * 11f + t * 3f);
+                    Vector3 p0 = at(k, y0), p1 = at(k, y1), q0 = at(k + 1, y0), q1 = at(k + 1, y1), g = (p0 + q1) * 0.5f;
+                    EfSliceAt(new V2(g.x, g.y));
+                    EfQuadCam(EfCam(p0), EfCam(p1), EfCam(q1), EfCam(q0), EfInk(EfShade(ink(k), s0)), EfInk(EfShade(ink(k), s1)), EfInk(EfShade(ink(k + 1), s1)), EfInk(EfShade(ink(k + 1), s0)));
+                    if (k == 2 || k == 3 || k == 8)  // streaks of foam running up it
+                        EfBar((p0 + p1) * 0.5f, (q0 + q1) * 0.5f, 1.6f, 1.2f, Rgba.White.WithAlpha(0.25f * a), Rgba.White.WithAlpha(0.4f * a));
+                }
+            for (int k = 0; k < 34; k++)  // foam along the lip, and churning at its foot
+            {
+                float y = -0.97f + 1.94f * k / 33f, j = Hash01(k + (float)System.Math.Floor(t * 7f));
+                Vector3 lip = at(6, y), foot = at(m - 1, y);
+                EfBall(new V2(lip.x, lip.y), lip.z + 1f, 5f + 4f * j, Rgba.White.WithAlpha(0.92f * a), 8);
+                EfPuff(new V2(foot.x, foot.y) + dir * (4f + 7f * j), 5f, 10f + 6f * j, Rgba.White.WithAlpha(0.6f * a));
+            }
+            for (int k = 0; k < 30; k++)  // spray blown back off the crest
+            {
+                float ph = MathX.Fmod(t * 1.6f + Hash01(k), 1f), y = (Hash01(k + 9f) - 0.5f) * 1.9f;
+                Vector3 c = at(5, y);
+                EfBall(new V2(c.x, c.y) - dir * (ph * 70f), c.z + 30f * Mathf.Sin(ph * MathX.Pi) * (0.5f + Hash01(k + 3f)) - 30f * ph * ph, 2.4f * (1.1f - ph), Rgba.White.WithAlpha(0.85f * (1f - ph) * a), 6);
+            }
+            EfOwnDone(own);
+        }
+
         void DrawTsunamiFx(Effect fx, float t)
         {
             V2 path = fx.Pos2 - fx.Pos;
@@ -127,6 +177,11 @@ namespace Arena
                 return;
             System.Func<float, float> bulge = y => 55f * (1f - (y / half) * (y / half));
             System.Func<float, float, V2> at = (s, y) => fx.Pos + dir * s + side * y;
+            if (Ef3D)
+            {
+                DrawTsunami3D(fx.Pos, dir, side, half, front, a, t);
+                return;
+            }
             const int n = 16;
             // The shine it leaves, then the glassy body: clear at the back, bright at the crest.
             var clear = WaveColor.WithAlpha(0f);

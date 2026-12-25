@@ -1232,9 +1232,22 @@ namespace Arena
                     continue;
                 var c = Defs.BulletColor(s.Kind);
                 V2 from = s.Shown;
-                bool up = Pv3D && s.Z > 0f;
+                bool up = Pv3D;
+                float z = s.Z > 0f ? s.Z : PvShotLift;  // (a gun's shot starts at its barrel)
+                if (Ef3D && s.Radius >= 8f)  // (a big one's: a round tail thinning out)
+                {
+                    EfBegin(from, z);
+                    for (int i = 0; i < s.N; i++)
+                    {
+                        float f = 1f - (float)i / s.N, g = 1f - (i + 1f) / s.N;
+                        EfBar(EfV(from, z), EfV(s.Trail[i], z), Mathf.Max(1f, s.Radius * 1.5f * f), Mathf.Max(0.5f, s.Radius * 1.5f * g), c.WithAlpha(0.36f * f), c.WithAlpha(0.36f * g));
+                        from = s.Trail[i];
+                    }
+                    EfEnd();
+                    continue;
+                }
                 if (up)
-                    PvRaise(from, s.Z, 600f);  // (a gun's shot: in the air behind it)
+                    PvRaise(from, z, 600f);  // (in the air behind it)
                 for (int i = 0; i < s.N; i++)
                 {
                     float f = 1f - (float)i / s.N;
@@ -1261,8 +1274,13 @@ namespace Arena
                 {
                     case PShard:
                     {
-                        SetColor(p.Col.WithAlpha(Mathf.Min(1f, f * 1.6f)));
                         float r = p.Size * f;
+                        if (pvMode == PvAir)
+                        {
+                            EfShard(EfV(p.Pos), r * 0.8f, p.Rot + p.A0, p.Col.WithAlpha(Mathf.Min(1f, f * 1.6f)));  // (3D: a splinter, turning)
+                            break;
+                        }
+                        SetColor(p.Col.WithAlpha(Mathf.Min(1f, f * 1.6f)));
                         Tri(p.Pos, p.Pos + V2.FromAngle(p.Rot + p.A0) * r, p.Pos + V2.FromAngle(p.Rot + p.A1) * r);
                         break;
                     }
@@ -1329,6 +1347,7 @@ namespace Arena
                         break;
                 }
             }
+            EfEnd();
             if (Pv3D && pvMode != 0)
                 PvFloor();
         }
@@ -1342,10 +1361,12 @@ namespace Arena
             foreach (var b in game.Bullets.Values)
                 StandingShotGlow(b);  // (Views/Models/GunMuzzle.cs)
             TdGlow(1f);
+            EfBegin(game.Me != null ? game.Me.Disp : V2.Zero, PvShotLift);  // (3D: in the air, Views/Models/EffectsAir.cs)
             DrawFumaGlow();  // the Fuma Shuriken's trails and halos (FumaLook.cs)
             DrawArcShardGlow();  // the Orbit Shards' halos (ArcanistLook.cs)
             DrawGlyphGlow();  // the Glyph Stylus's glyphs' halos (GlyphStylusLook.cs)
             DrawFlameStreamGlow();  // the streams', balls' and fire waves' light (FlameStreamLook.cs)
+            EfEnd();
             bool crowded = partN > PartCalm;
             for (int i = 0; i < partN; i++)
             {
@@ -1374,8 +1395,10 @@ namespace Arena
                 else
                     GlowDisc(p.Pos, p.Size * (1.6f - f), p.Kind == PFlash ? Rgba.White : p.Col, 0.5f * f);
             }
+            EfEnd();
             if (Pv3D && pvMode != 0)
                 PvFloor();
+            EfBegin(game.Me != null ? game.Me.Disp : V2.Zero, PvShotLift);  // (3D: the effects' light hangs in the air with them, Views/Models/EffectsAir.cs)
             foreach (var fx in FxOf(FxKind.Boom))
                 if (fx.Kind == FxKind.Boom && !HammerBoomDrawnByMelee(fx) && !IsLeapBoom(fx))
                 {
@@ -1420,6 +1443,7 @@ namespace Arena
             DrawVgGlow();     // the Vowguard's blade, gem and shield core (VowguardLook.cs)
             DrawStaffGlow();  // the Quarterstaff's Slam and Lighthouse (QuarterstaffLook.cs)
             DrawLightGlow();  // the Lightbringer's Sundial, Sunrise crescents, Spear, ward plates and marks (LightbringerFxLook.cs)
+            EfEnd();
             TdGlow(TdHaloK);
             foreach (var e in game.Enemies.Values)
                 if (e.Def.IsBoss && !game.IsSpawning(e))
@@ -1464,7 +1488,7 @@ namespace Arena
             var mid = col.WithAlpha(a * 0.38f);
             var rim = col.WithAlpha(0f);
             var core = col.WithAlpha(a);
-            bool disc = RlDiscBegin(c);  // (a shot in the 3D view: it faces the camera, Views/Models/ReliefShots.cs)
+            bool disc = RlDiscBegin(c), ball = EfDiscBegin(c, r, Rgba.White);  // (a shot or an effect in the 3D view: it faces the camera, Views/Models/ReliefShots.cs, EffectsAir.cs)
             for (int i = 0; i < segs; i++)
             {
                 V2 d0 = V2.FromAngle(MathX.Tau * i / segs), d1 = V2.FromAngle(MathX.Tau * (i + 1) / segs);
@@ -1474,16 +1498,30 @@ namespace Arena
             }
             if (disc)
                 rlDiscOn = false;
+            EfCardEnd(ball);
         }
 
         /// A disc fading from `inner` at its centre to `outer` at its rim (scorch marks, corner tints).
         void FanGradient(V2 c, float r, Rgba inner, Rgba outer, int segs, float start = 0f, float sweep = MathX.Tau)
         {
+            bool ball = false;
+            if (pvMode == PvAir && !efFace)  // (3D: an effect in the air)
+            {
+                if (EfDark(inner))
+                {
+                    PvFloor();
+                    FanGradient(c, r, inner, outer, segs, start, sweep);
+                    EfUp();
+                    return;
+                }
+                ball = sweep > 6.2f && EfDiscBegin(c, r, inner);
+            }
             for (int i = 0; i < segs; i++)
             {
                 V2 d0 = V2.FromAngle(start + sweep * i / segs), d1 = V2.FromAngle(start + sweep * (i + 1) / segs);
                 VTri(c + d0 * r, outer, c + d1 * r, outer, c, inner);
             }
+            EfCardEnd(ball);
         }
 
         /// A triangle with its own colour at each corner (world coordinates, no clipping).
@@ -1496,6 +1534,8 @@ namespace Arena
             }
             if (rlOn)
                 RlGradient(a, b, c);  // (a camera view: on the body or the floor, Views/Models/Relief.cs)
+            if (pvMode == PvAir && !efFace)
+                EfSliceAt(EfFoot((a + b + c) / 3f));  // (an effect in the air, Views/Models/EffectsAir.cs)
             Vector3 pa = Px(a), pb = Px(b), pc = Px(c);
             if (OffScreen(pa, pb, pc))
                 return;

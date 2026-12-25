@@ -16,6 +16,13 @@ namespace Arena
         static readonly Rgba EyeCloud = new Rgba(0.27f, 0.5f, 0.6f), EyeWhite = new Rgba(0.88f, 0.97f, 1f);
 
         /// Under the player (DrawPlayerAuras): the whole storm.
+        /// How high the hurricane's wind blows at `rr`: tallest just outside the eye, falling away to its edge.
+        static float EyeUp(float rr, float eye, float R, int i)
+        {
+            float k = Mathf.Clamp01((rr - eye) / Mathf.Max(1f, R - eye));
+            return 3f + (14f + 60f * (1f - k) * (1f - k)) * Hash01(i * 4.7f + 0.3f);
+        }
+
         void DrawEyeOfCalm(Player p, float t)
         {
             if (!Game.EyeOn(p) || p.EyeWallR <= 0f || LaunchHides(p))
@@ -61,7 +68,8 @@ namespace Arena
                 }
             }
 
-            // wind and rain streaks: faster near the eye
+            // wind and rain streaks: faster near the eye (3D: a wall of cloud round the eye)
+            EfBegin(c, EfHand, 0f, R, true);
             int lines = fxReduced ? 60 : 140;
             for (int i = 0; i < lines; i++)
             {
@@ -69,6 +77,7 @@ namespace Arena
                 float w = 340f / rr, len = (0.12f + 0.3f * Hash01(i * 3.7f)) * (90f / rr + 0.4f);
                 float a = t * w + Hash01(i * 7.3f) * MathX.Tau;
                 bool rain = i % 4 == 0;
+                EfUp(EyeUp(rr, eye, R, i));
                 Arc(c, rr, rain ? 1f : 0.8f + 1.4f * Hash01(i * 5.1f),
                     (rain ? new Rgba(0.7f, 0.85f, 1f) : EyeWhite).WithAlpha((0.15f + 0.45f * Hash01(i * 1.7f)) * A), 6, a - len, len);
             }
@@ -79,6 +88,7 @@ namespace Arena
                 float rr = eye + 20f + (R - eye - 20f) * Hash01(i * 2.9f + 1f), a = t * 300f / rr + i * 1.9f;
                 V2 at = c + V2.FromAngle(a) * rr, dir = V2.FromAngle(t * 7f + i);
                 Rgba col = i % 3 == 0 ? new Rgba(0.45f, 0.62f, 0.38f, 0.8f * A) : new Rgba(0.6f, 0.55f, 0.46f, 0.8f * A);
+                EfUp(EyeUp(rr, eye, R, i + 60));
                 Line(at - dir * 2.5f, at + dir * 2.5f, i % 3 == 0 ? 3f : 2f, col);
             }
 
@@ -86,8 +96,20 @@ namespace Arena
             for (int i = 0; i < 34; i++)
             {
                 float an = i / 34f * MathX.Tau + t * 0.9f, pr = R + Mathf.Sin(t * 2.6f + i * 2f) * 5f;
-                GlowDisc(c + V2.FromAngle(an) * pr, 14f + 4f * Mathf.Sin(t * 3f + i), EyeWhite, 0.24f * A);
+                for (int k = 0; k < (Ef3D ? 2 : 1); k++)
+                {
+                    EfUp(8f + 22f * k);
+                    GlowDisc(c + V2.FromAngle(an + k * 0.5f) * (pr - k * 16f), 14f + 4f * Mathf.Sin(t * 3f + i) + k * 4f, EyeWhite, (0.24f - 0.05f * k) * A);
+                }
             }
+            if (Ef3D)  // the eyewall: tall cloud turning just outside the calm
+                for (int i = 0; i < 22; i++)
+                {
+                    float an = i / 22f * MathX.Tau + t * 1.5f, up = 14f + 52f * (i % 4) / 3f;
+                    EfUp(up);
+                    GlowDisc(c + V2.FromAngle(an) * (eye + 14f + up * 0.35f), 20f, EyeCloud.Mix(EyeWhite, 0.35f), 0.2f * A);
+                }
+            EfEnd();
             DashRing(c, R, 26f, 12f, t * 70f, 2.5f, EyeWhite.WithAlpha(0.45f * A));
 
             // the calm eye: a slow dashed rim, green light, healing motes rising
@@ -97,8 +119,10 @@ namespace Arena
             {
                 float ph = Mathf.Repeat(t * 0.6f + Hash01(i * 4.3f), 1f);
                 float a = Hash01(i * 9.1f) * MathX.Tau, rr = eye * 0.8f * Mathf.Sqrt(Hash01(i * 6.7f + 2f));
-                V2 at = c + V2.FromAngle(a) * rr + new V2(0f, -18f * ph);
+                V2 at = c + V2.FromAngle(a) * rr + new V2(0f, Ef3D ? 0f : -18f * ph);
+                EfBegin(at, 3f + 30f * ph);
                 Circle(at, 1.8f, Game.EyeCalm.WithAlpha(0.8f * A * Mathf.Sin(Mathf.PI * ph)), 6);
+                EfEnd();
             }
 
             // the time left, draining from the top

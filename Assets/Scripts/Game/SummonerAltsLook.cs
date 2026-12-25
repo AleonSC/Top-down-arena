@@ -159,6 +159,8 @@ namespace Arena
                 V2 dir = V2.FromAngle(spin + i * MathX.Tau / 6f), side = dir.Orthogonal();
                 float len = R * open, wdt = R * 0.32f * open;
                 V2 c0 = fx.Pos + dir * (fx.Radius * 0.3f);
+                if (EfCrystal(EfV(c0, 5f), EfV(c0 + dir * (len * 0.8f), 5f + len * (1.15f - 0.6f * open)), wdt * 0.62f, BloomPetal.Darkened(0.25f).WithAlpha(0.9f * fade), BloomPetal.WithAlpha(0.9f * fade), 0.55f, 0.35f, 0.45f, 4))
+                    continue;  // (3D: they open from a bud)
                 SetColor(BloomPetal.WithAlpha(0.85f * fade));
                 Tri(c0, c0 + dir * (len * 0.55f) + side * wdt, c0 + dir * len);
                 Tri(c0, c0 + dir * (len * 0.55f) - side * wdt, c0 + dir * len);
@@ -170,13 +172,20 @@ namespace Arena
             {
                 float a = SaH(i + fx.Pos.Y) * MathX.Tau, sp = 20f + 40f * SaH(i * 2.3f + fx.Pos.X);
                 V2 p = fx.Pos + V2.FromAngle(a) * (sp * bk + R * 0.6f) + new V2(Mathf.Sin(t * 4f + i) * 3f, -35f * bk);
+                if (Ef3D)
+                {
+                    EfBall(p + new V2(0f, 35f * bk), 8f + 40f * bk, 2f, BloomPollen.WithAlpha(0.9f * fade), 6);
+                    continue;
+                }
                 Circle(p, 1.8f, BloomPollen.WithAlpha(0.9f * fade), 6);
             }
             // the freed sprite rises out of it
             V2 sprite = fx.Pos + new V2(Mathf.Sin(b * 9f) * 6f, -(10f + 46f * SaEase(b / 0.5f)));
+            EfStand(fx.Pos);
             Circle(sprite, 9f, Kits.Get(MinionKind.Sprite).Color.WithAlpha(0.25f * fade), 12);
             Polygon(sprite, 5f, 4, b * 4f, Kits.Get(MinionKind.Sprite).Color.WithAlpha(fade));
             Line(sprite - new V2(3f, 0f), sprite + new V2(3f, 0f), 1.5f, Rgba.White.WithAlpha(fade));
+            EfStandEnd();
         }
 
         // --- Treant Rod: Replant ---------------------------------------------------------------------------------------------------

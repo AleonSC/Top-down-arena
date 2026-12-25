@@ -154,9 +154,12 @@ namespace Arena
                 Arc(z.Pos, z.Radius, 2f, GasPale.WithAlpha(0.25f + 0.35f * k), 32);
                 Arc(z.Pos, z.Radius * (1f - k), 1.5f, GasPale.WithAlpha(0.5f), 32);
                 Circle(at, 4f, new Rgba(0f, 0f, 0f, 0.25f), 8);
+                EfZone(at);
+                EfStand(at, 3f);
                 V2 u = V2.FromAngle(t * 16f) * 5f;
                 Line(at + new V2(0f, -lift) - u, at + new V2(0f, -lift) + u, 5f, CanisterGrey);
-                return;
+                EfEnd();
+                        return;
             }
             float grow = Mathf.Clamp01((age - Game.TearGasFlight) / 0.45f), fade = Mathf.Clamp01(z.T / 0.8f);
             float r = z.Radius * (0.4f + 0.6f * grow);
@@ -166,14 +169,18 @@ namespace Arena
             {
                 float a = t * (0.4f + 0.07f * k) * (k % 2 == 0 ? 1f : -1f) + k * 0.7f + z.Id, d = r * (0.2f + 0.07f * k);
                 V2 at = z.Pos + V2.FromAngle(a) * Mathf.Min(d, r * 0.62f) + new V2(0f, -3f * Mathf.Sin(t * 1.3f + k));
-                Circle(at, r * (0.32f + 0.05f * Mathf.Sin(t * 2f + k)), GasPale.WithAlpha(0.11f * fade), 18);
+                if (Ef3D)
+                    EfPuff(at, r * (0.16f + 0.05f * (k % 4)) + 3f * Mathf.Sin(t * 1.3f + k), r * (0.34f + 0.05f * Mathf.Sin(t * 2f + k)), GasPale.WithAlpha(0.26f * fade));
+                else
+                    Circle(at, r * (0.32f + 0.05f * Mathf.Sin(t * 2f + k)), GasPale.WithAlpha(0.11f * fade), 18);
             }
             Arc(z.Pos, r, 1.5f, GasPale.WithAlpha(0.3f * fade), 40);
             // The canister: a small bounce as it lands, then spinning slowly on the ground as it vents from both ends.
             float since = age - Game.TearGasFlight, hop = fxOn && since < 0.35f ? 10f * Mathf.Sin(since / 0.35f * MathX.Pi) : 0f;
             float spin = fxOn ? z.Aim + since * 2.2f / (1f + since * 0.4f) : 0f;
-            V2 cn = z.Pos + new V2(0f, -hop), ax = V2.FromAngle(spin) * 6f;
+            V2 cn = z.Pos + new V2(0f, Ef3D ? 0f : -hop), ax = V2.FromAngle(spin) * 6f;
             Circle(z.Pos + new V2(1f, 2f), 5f, new Rgba(0f, 0f, 0f, 0.25f * fade), 8);
+            EfZone(cn, 3.5f + hop);
             Line(cn - ax, cn + ax, 5f, CanisterGrey.WithAlpha(fade));
             Line(cn + ax * 0.6f, cn + ax, 5.4f, (toxic ? new Rgba(0.72f, 0.42f, 1f, fade) : new Rgba(0.85f, 0.75f, 0.3f, fade)));  // the yellow band (a Gas Grenade's: purple)
             if (fxOn)
@@ -184,6 +191,7 @@ namespace Arena
                         V2 jet = cn + ax * end * (1f + 3.5f * f) + ax.Orthogonal() * (0.6f * f * Mathf.Sin(t * 9f + k));
                         Circle(jet, 2f + 6f * f, (toxic ? ToxicPale : Rgba.White).WithAlpha(0.4f * (1f - f) * fade), 8);
                     }
+            EfEnd();
         }
 
         static readonly Rgba ToxicPale = new Rgba(0.74f, 0.5f, 1f);

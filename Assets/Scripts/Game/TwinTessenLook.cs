@@ -179,7 +179,10 @@ namespace Arena
                     if (wk <= 0f)
                         break;
                     float front = reach * Game.TtEase(wk), al = 1f - wk * wk;
+                    EfDown();
                     TtCone(c, aim, half, front, Game.TtPetal.WithAlpha(0.26f * al));
+                    EfUp();
+                    EfWave(c, front * 0.92f, 16f + 28f * al, Game.TtPetal.WithAlpha(0.6f * al), 20, aim - half, 2f * half, 0.6f);
                     Arc(c, front, 7f * al + 2f, Game.TtPaper.WithAlpha(0.95f * al), 24, aim - half, 2f * half);
                     Arc(c, front - 10f, 4f, Game.TtSun.WithAlpha(0.55f * al), 24, aim - half * 0.9f, 1.8f * half);
                     for (int i = 0; i < 26; i++)
@@ -276,7 +279,10 @@ namespace Arena
             V2 c = fx.Pos;
             Rgba col = fx.Color;
             float seed = fx.Pos.X * 0.53f + fx.Pos.Y * 0.91f;
+            EfDown();
             TtCone(c, aim, half, front, col.WithAlpha(0.13f * al));
+            EfUp();
+            EfWave(c, front * 0.9f, 20f + 38f * al, col.WithAlpha(0.6f * al), 30, aim - half, 2f * half, 0.6f);  // (3D: the gust's front, standing)
             Arc(c, front, 9f * al + 2f, col.WithAlpha(0.85f * al), 36, aim - half, 2f * half);
             Arc(c, front - 12f, 4f, Rgba.White.WithAlpha(0.5f * al), 30, aim - half * 0.85f, 1.7f * half);
             Line(c + V2.FromAngle(aim - half) * 20f, c + V2.FromAngle(aim - half) * front, 1.5f, col.WithAlpha(0.4f * al));

@@ -152,7 +152,11 @@ namespace Arena
                     Circle(pos, 2600f, OrbInk.WithAlpha(0.38f * lk * lk), 48);
                 // The spotting line from the satellite.
                 float u = CavEaseOut(age / Game.OrbLockT);
+                EfZone(pos);
+                EfStand(pos);  // (3D: straight up from the point)
                 Line(top, OrbLerp(top, pos, u), 2.5f, OrbRed.WithAlpha(0.85f));
+                EfStandEnd();
+                EfEnd();
                 if (u >= 1f)
                     Circle(pos, 5f + 1.5f * Mathf.Sin(t * 20f), OrbRed, 10);
                 // Marked: gold corners on every enemy inside the circle.
@@ -162,6 +166,8 @@ namespace Arena
                         if (game.IsSpawning(e) || !e.Disp.CloserThan(pos, r + e.Radius))
                             continue;
                         float m = e.Radius + 7f, s = 6f;
+                        EfZone(e.Disp);
+                        EfStand(e.Disp, 20f);  // (3D: round its body)
                         var col = OrbGold.WithAlpha(Mathf.Clamp01((age - Game.OrbLockT) * 4f));
                         for (int q = 0; q < 4; q++)
                         {
@@ -170,6 +176,8 @@ namespace Arena
                             Line(corner, corner - new V2(0f, sy * s), 2f, col);
                             Line(corner, corner - new V2(sx * s, 0f), 2f, col);
                         }
+                        EfStandEnd();
+                        EfEnd();
                     }
                 // Spinning gold brackets on the rim.
                 if (age > Game.OrbLockT)
@@ -182,7 +190,11 @@ namespace Arena
                 if (age > Game.OrbChargeT)
                 {
                     float q = (age - Game.OrbChargeT) / (Game.OrbHitT - Game.OrbChargeT);
+                    EfZone(pos);
+                    EfStand(pos);
                     Line(top, pos, 2f + 7f * q, OrbWhite.WithAlpha(0.45f + 0.5f * q));
+                    EfStandEnd();
+                    EfEnd();
                     Circle(pos, 10f + 22f * q, OrbWhite.WithAlpha(0.5f * q), 16);
                 }
                 return;
@@ -201,6 +213,10 @@ namespace Arena
                 V2 c = Game.OrbCentre(fx.Pos, fx.Pos2, age), ctop = c + up * OrbSkyUp;
                 float wob = 1f + 0.05f * Mathf.Sin(t * 60f);
                 OrbBand(c, 1f, r * 1.3f, OrbWhite.WithAlpha(0.8f * env), OrbBlue.WithAlpha(0f), 40);
+                if (Ef3D)
+                    OrbColumn3D(c, r * wob * env, env, t, seed);
+                else
+                {
                 OrbColumn(c, ctop, r * 1.0f * wob * env, OrbBlue, 0.4f * env);
                 OrbColumn(c, ctop, r * 0.7f * wob * env, OrbCyan, 0.6f * env);
                 OrbColumn(c, ctop, r * 0.42f * wob * env, new Rgba(0.92f, 0.98f, 1f), 0.9f * env);
@@ -221,12 +237,14 @@ namespace Arena
                     V2 at = from + new V2((h2 - 0.5f) * 80f * life, -life * (160f + 240f * h1));
                     Line(at, at + new V2(0f, 18f), 2f, OrbCyan.WithAlpha(env * (1f - life)));
                 }
+                }
             }
 
             // The shockwave rolling out from the point.
             float sw = (age - Game.OrbHitT) / 0.7f;
             if (sw < 1f)
             {
+                EfWave(pos, r * (0.4f + 1.6f * sw), 90f * (1f - sw) + 8f, new Rgba(1f, 0.95f, 0.8f, 0.8f * (1f - sw)), 48, 0f, MathX.Tau, 0.5f);  // (3D: standing)
                 Arc(pos, r * (0.4f + 1.6f * sw), 18f * (1f - sw) + 2f, new Rgba(1f, 0.95f, 0.8f, 1f - sw), 64);
                 Arc(pos, r * (0.3f + 2.2f * sw), 4f, OrbCyan.WithAlpha(0.6f * (1f - sw)), 64);
             }
@@ -237,6 +255,28 @@ namespace Arena
         }
 
         /// One layer of the column: a trapezoid from the sky (narrower) down to the ground, bright down its middle, clear at its sides, with a round foot.
+        /// The column in the 3D view: shafts of light one in the other, hoops running down it and sparks flying up round it.
+        void OrbColumn3D(V2 c, float r, float env, float t, int seed)
+        {
+            EfZone(c);
+            EfPillar(c, r * 2f, OrbSkyUp, OrbBlue.WithAlpha(0.4f * env), 0.5f);
+            EfPillar(c, r * 1.4f, OrbSkyUp, OrbCyan.WithAlpha(0.6f * env), 0.5f);
+            EfPillar(c, r * 0.84f, OrbSkyUp, new Rgba(0.92f, 0.98f, 1f, 0.9f * env), 0.6f);
+            EfPillar(c, r * 0.4f, OrbSkyUp, OrbWhite.WithAlpha(env), 0.7f);
+            for (int i = 0; i < 7; i++)
+            {
+                float f = (t * 2.5f + i / 7f) % 1f;
+                EfHoop(c, 10f + 520f * (1f - f), r * (0.5f + 0.35f * f), 3f, OrbCyan.WithAlpha(0.7f * env * (1f - Mathf.Abs(f - 0.5f) * 2f)), 24);
+            }
+            for (int i = 0; i < OrbSparks; i++)
+            {
+                float h1 = CavHash(seed + i * 7 + 1), h2 = CavHash(seed + i * 3 + 5), life = (t * 2.2f + h1) % 1f, z = life * (160f + 240f * h1);
+                V2 at = c + V2.FromAngle(h2 * MathX.Tau) * (r * (Mathf.Sqrt(CavHash(seed + i * 19)) + 0.9f * life));
+                EfStick(EfV(at, z), EfV(at, z + 20f), 0.6f, 2.4f, OrbCyan.WithAlpha(0f), OrbCyan.WithAlpha(env * (1f - life)));
+            }
+            EfEnd();
+        }
+
         void OrbColumn(V2 c, V2 top, float half, Rgba col, float a)
         {
             if (half < 1f || a <= 0f)

@@ -146,8 +146,9 @@ namespace Arena
             if (side == 0f)
                 side = 1f;
             float ka = a - side * Mathf.Acos(Mathf.Clamp(c, -1f, 1f));
-            V2 knee = hip + V2.FromAngle(ka) * RavagerGait.L1 - new V2(0f, 10f + lift * 14f);
-            return new RvJoints { Hip = hip, Knee = knee, Foot = foot - new V2(0f, lift * 16f), Ground = foot, Lift = lift, Lash = lash };
+            float up = Ef3D ? 0f : 1f;  // (up the screen; the 3D view lifts them for real, DrawRavagerLeg)
+            V2 knee = hip + V2.FromAngle(ka) * RavagerGait.L1 - new V2(0f, (10f + lift * 14f) * up);
+            return new RvJoints { Hip = hip, Knee = knee, Foot = foot - new V2(0f, lift * 16f * up), Ground = foot, Lift = lift, Lash = lash };
         }
 
         /// A tapered limb segment: half-width w1 at a, w2 at b.
@@ -162,6 +163,25 @@ namespace Arena
         void DrawRavagerLeg(Player p, RavagerGait g, int i)
         {
             var j = RavagerJoints(p, g, i);
+            if (Ef3D)  // (a jointed leg: off the back, up to the knee, down to its claw)
+            {
+                Vector3 hip = EfV(j.Hip, 24f), knee = EfV(j.Knee, 40f + j.Lift * 14f), foot = EfV(j.Foot, 1f + j.Lift * 20f);
+                EfDown();
+                Ellipse(j.Ground, 10f - j.Lift * 3f, 5f - j.Lift * 1.5f, RvShadow);
+                EfUp();
+                EfStick(hip, knee, 10f, 7f, Game.RvBloodDk, Game.RvBlood);
+                EfStick(knee, foot, 7f, 1f, Game.RvBlood, Game.RvBloodDk);
+                EfStick(hip + new Vector3(0f, 0f, 2f), knee + new Vector3(0f, 0f, 1.5f), 2.6f, 2f, RvSheen.WithAlpha(0.55f), RvSheen.WithAlpha(0.55f));
+                for (int s = 0; s < 2; s++)  // two barbs on the thigh
+                {
+                    Vector3 at = Vector3.Lerp(hip, knee, s == 0 ? 0.4f : 0.75f);
+                    EfStick(at, at + new Vector3(0f, 0f, 9f) + (knee - hip) * 0.1f, 3f, 0.2f, Game.RvBloodDk, Game.RvBloodHi);
+                }
+                EfBall(j.Knee, knee.z, 4.2f, Game.RvBlood, 10);
+                if (j.Lash != null)  // the streak it leaves
+                    EfStick(EfV(j.Lash.Pos, 3f), foot, 0.5f, 3f, Game.RvBloodHi.WithAlpha(0f), Game.RvBloodHi.WithAlpha((1f - Mathf.Clamp01(j.Lash.T / j.Lash.Dur)) * 0.5f));
+                return;
+            }
             if (!fxOn)
             {
                 Line(j.Hip, j.Knee, 3f, Game.RvBlood);

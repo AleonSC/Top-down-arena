@@ -1,0 +1,75 @@
+using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Reflection; using Arena; using UnityEngine;
+// FXAUDIT=<file> (with VIEW=3d, mode hud): the effects of the 3D view, one after another in one run, each in an open arena with grunts round you. A line each:
+//   <picture>|fire|<WeaponId>|<seconds>,<seconds>,..[|<zoom>]     Fire held from 0
+//   <picture>|alt|<WeaponId>|..                                   Alt pressed at 0 (held 0.3 s, then let go)
+//   <picture>|cast|<ability's name>|..                            it goes off at 0 (its weapon: the class's first)
+//   <picture>|fx|<FxKind>|..                                      that effect alone, from you to 160 px ahead, radius 90, 0.6 s long
+// A frame each at those times, as it goes to the graphics card, to <picture>-<n>.gpu (fxaudit.py draws them). FXFLAT=<file>: how much of each FxKind's
+// drawing lies on the floor, from every frame of the run: kind, frames, share of its light (area x opacity) at z = 0, height of its top.
+static partial class Shot {
+  sealed class FlatOf { public int Frames; public double Floor, Air; public float Top; }
+  static readonly SortedDictionary<string, FlatOf> fxFlat = new SortedDictionary<string, FlatOf>();
+  static bool FxAudit(Player me0) {
+    string list = Environment.GetEnvironmentVariable("FXAUDIT"); if (list == null) return false;
+    var ci = System.Globalization.CultureInfo.InvariantCulture; var gm = host.Game; gm.Bot = false; string flat = Environment.GetEnvironmentVariable("FXFLAT");
+    Func<string, FieldInfo> F = n => typeof(ArenaApp).GetField(n, f2 | BindingFlags.Static);
+    var spawnAt = typeof(Game).GetMethod("SpawnEnemyAt", f2); var draw = typeof(ArenaApp).GetMethod("DrawWorld", f2); var clearJuice = typeof(ArenaApp).GetMethod("ClearJuice", f2);
+    if (flat != null) FxFlatWrap();
+    Resources.Shaders = true; Gl.Batched = true; ArenaApp.ViewGpu = true; ArenaApp.ViewPose = true; Graphics.Card = (m, from, n, at) => { };
+    Action frame = () => { Gl.Use((Material)F("glMaterial").GetValue(app)); Gl.Begin(); draw.Invoke(app, null); Gl.End(); GL.Tris.Clear(); GUI.Log.Clear(); };
+    var home = new V2(640f, 380f); var cursor = home + new V2(190f, -40f);
+    foreach (var line in File.ReadAllLines(list)) {
+      if (line.Trim() == "" || line[0] == '#') continue;
+      var q = line.Split('|'); var times = q[3].Split(',').Select(s => float.Parse(s, ci)).OrderBy(s => s).ToArray(); float zoom = q.Length > 4 ? float.Parse(q[4], ci) : 2f;
+      try {
+        gm.Enemies.Clear(); gm.Bullets.Clear(); gm.Effects.Clear(); gm.Zones.Clear(); gm.Minions.Clear(); gm.Props.Clear(); gm.Layout = LayoutId.Open; gm.RoomsUp = false; gm.LayoutAge = 99f; clearJuice.Invoke(app, null);
+        foreach (int id in gm.Players.Keys.ToList()) if (id != me0.Id) gm.Players.Remove(id);
+        var me = new Player { Id = me0.Id, Name = me0.Name, Role = Role.Dps, Def = Defs.Get(Role.Dps), Kit = Kit.Soldier, Weapon = Defs.Weapon(Role.Dps, Kit.Soldier, 0) }; gm.Players[me.Id] = me;
+        AbilityDef cast = null; int slot = 0;
+        if (q[1] == "fire" || q[1] == "alt") { var w = Defs.WeaponOf((WeaponId)Enum.Parse(typeof(WeaponId), q[2])); me.Weapon = w; me.Role = w.Role; me.Kit = w.Kit; }
+        else if (q[1] == "cast") { cast = Upgrades.Abilities.First(a => a != null && a.Name == q[2]); slot = cast.Choice == AbilityDef.Ult ? Upgrades.UltSlot : 0; if (cast.Choice != AbilityDef.CardOnly) { me.Kit = cast.Kit; me.Role = cast.Role; me.Weapon = Defs.Weapon(cast.Role, cast.Kit, 0); } }
+        me.Def = Defs.Get(me.Role); me.MaxHp = me.Hp = me.Def.Hp * Defs.KitHpMult(me.Kit); me.Pos = me.Disp = home; me.Aim = (cursor - home).Angle; me.AimAt = cursor;
+        var ally = new Player { Id = 77, Name = "", Role = Role.Tank, Def = Defs.Get(Role.Tank), Kit = Kit.Knight, Weapon = Defs.Weapon(Role.Tank, Kit.Knight, 0), MaxHp = 100f, Hp = 50f }; ally.Pos = ally.Disp = home + new V2(-110f, 40f); gm.Players[77] = ally;
+        var foes = new Dictionary<Enemy, V2>();
+        foreach (var o in new[] { new V2(95f, -35f), new V2(130f, 40f), new V2(190f, -40f), new V2(60f, 95f), new V2(-90f, -60f), new V2(20f, -120f), new V2(240f, 60f) }) {
+          var e = (Enemy)spawnAt.Invoke(gm, new object[] { EnemyType.Grunt, home + o, 0f, 0, false }); e.SpawnT = 0f; e.Spawning = false; e.MaxHp = e.Hp = 1e6f; e.Speed = 0f; e.FireT = 99f; e.Disp = e.Pos = home + o; foes[e] = home + o; }
+        F("camZoom").SetValue(app, zoom); F("camFocus").SetValue(app, home + new V2(60f, 10f)); Input.mousePosition = new Vector3(640f, 360f, 0f);
+        if (cast != null) { me.Slots[slot].Id = cast.Id; me.Slots[slot].Charges = 1; typeof(Game).GetMethod("HostAbility", f2).Invoke(gm, new object[] { me.Id, slot, cursor, false }); }
+        if (q[1] == "fx") gm.Effects.Add(new Effect { Kind = (FxKind)Enum.Parse(typeof(FxKind), q[2]), Pos = home, Pos2 = home + V2.FromAngle(me.Aim) * 160f, Color = new Rgba(0.5f, 0.8f, 1f), Radius = 90f, Dur = 0.6f });
+        int f = 0, at0 = 0;
+        for (; at0 < times.Length; f++) {
+          float t = f / 60f; bool shot = t >= times[at0] - 0.001f;
+          Time.deltaTime = Time.unscaledDeltaTime = 1f / 60f; Time.unscaledTime += 1f / 60f; Time.time += 1f / 60f; Time.frameCount++;
+          if (f > 0) { gm.State = MatchState.Fighting; gm.FixedStep(1f / 60f, new PlayerInput { AimAt = cursor, Fire = q[1] == "fire", WeaponAction = q[1] == "alt" && t < 0.3f }); gm.Update(1f / 60f); }
+          bool own = (me.Pos - home).Length < 220f; if (!own) me.Pos = home; me.Disp = me.Pos; me.Hp = me.MaxHp; me.InvulnT = 0f; me.AimAt = cursor; ally.Hp = Math.Max(20f, ally.Hp); ally.Disp = ally.Pos;
+          foreach (var id in gm.Enemies.Keys.ToList()) if (!foes.ContainsKey(gm.Enemies[id])) gm.Enemies.Remove(id);
+          foreach (var e in foes.Keys) { e.FireT = 99f; if ((e.Pos - foes[e]).Length > 90f) e.Pos = foes[e]; e.Disp = e.Pos; e.Hp = e.MaxHp; }
+          if (shot) { GpuRecord(q[0] + "-" + at0, true, frame); Graphics.Card = (m, from, n, at) => { }; at0++; }
+          else frame();
+        }
+      } catch (Exception ex) { Console.WriteLine("FAILED " + q[0] + " " + q[2] + ": " + (ex.InnerException ?? ex).ToString().Split('\n').Take(4).Aggregate((a, b) => a + " / " + b)); }
+    }
+    if (flat != null) File.WriteAllLines(flat, fxFlat.Select(k => string.Format(ci, "{0}\t{1}\t{2:0.00}\t{3:0}", k.Key, k.Value.Frames, k.Value.Floor / Math.Max(1e-6, k.Value.Floor + k.Value.Air), k.Value.Top)));
+    return true;
+  }
+  /// Every effect's look measured as it draws: what it adds to the frame's triangles, on the floor or over it.
+  static void FxFlatWrap() {
+    var draws = typeof(ArenaApp).GetFields(f2 | BindingFlags.Static).First(k => k.Name == "fxDraws"); var d = (Array)draws.GetValue(app); if (d == null) { d = (Array)typeof(ArenaApp).GetMethod("BuildFxDraws", f2).Invoke(app, null); draws.SetValue(app, d); }
+    var V = (List<Vector3>)typeof(ArenaApp).GetField("pvV", f2).GetValue(app); var C = (List<Color>)typeof(ArenaApp).GetField("pvC", f2).GetValue(app);
+    Func<string, Vector3> vec = n => (Vector3)typeof(ArenaApp).GetField(n, f2).GetValue(app);
+    for (int i = 0; i < d.Length; i++) {
+      var was = (Delegate)d.GetValue(i); if (was == null) continue; string kind = ((FxKind)i).ToString();
+      Action<Effect, float, float> now = (fx, k, t) => {
+        int from = V.Count; was.DynamicInvoke(fx, k, t); if (V.Count == from) return;
+        FlatOf o; if (!fxFlat.TryGetValue(kind, out o)) fxFlat[kind] = o = new FlatOf(); o.Frames++;
+        Vector3 cam = vec("pvCam"), r = vec("pvRight"), u = vec("pvUp"), w = vec("pvFwd");
+        for (int j = from; j + 2 < V.Count; j += 3) {
+          float hi = 0f; for (int c = 0; c < 3; c++) { var v = V[j + c]; hi = Math.Max(hi, cam.z + v.x * r.z + v.y * u.z + v.z * w.z); }
+          double area = Vector3.Cross(V[j + 1] - V[j], V[j + 2] - V[j]).magnitude * 0.5 * (C[j].a + C[j + 1].a + C[j + 2].a) / 3.0;
+          if (hi > 1.2f) o.Air += area; else o.Floor += area; o.Top = Math.Max(o.Top, hi);
+        }
+      };
+      d.SetValue(Delegate.CreateDelegate(d.GetType().GetElementType(), now.Target, now.Method), i);
+    }
+  }
+}

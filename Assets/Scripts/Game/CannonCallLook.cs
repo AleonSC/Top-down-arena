@@ -24,6 +24,15 @@ namespace Arena
         static int CcSeed(Effect fx) => ((int)(fx.Pos2.X * 7.1f) ^ (int)(fx.Pos2.Y * 13.3f)) & 0xffff;
 
         /// Where the falling ball is at this age, how big it's drawn (2.6 high up, 1 on the floor) and how far through its fall (0-1).
+        /// The ball `lift` px over the floor in the 3D view (0 in Top-down, where it comes down the screen).
+        V2 CcBallAt(Effect fx, float age, out float scale, out float f, out float lift)
+        {
+            V2 p = CcBallAt(fx, age, out scale, out f);
+            float g = f * f * 0.85f + f * 0.15f;
+            lift = Ef3D ? CcSkyUp * (1f - g) : 0f;
+            return p + new V2(0f, lift);
+        }
+
         static V2 CcBallAt(Effect fx, float age, out float scale, out float f)
         {
             float land = CcLandOf(fx);
@@ -163,7 +172,8 @@ namespace Arena
             {
                 if (fx.Kind != FxKind.CannonCall)
                     continue;
-                float age = fx.T;
+                float age = fx.T, z;
+                EfBegin(fx.Pos2);
                 if (age > 0.08f && age < Game.CcFlareT + 0.05f)
                 {
                     V2 from = CcKnightAt(fx);
@@ -173,20 +183,37 @@ namespace Arena
                     Circle(head, 2.6f, Rgba.White, 8);
                 }
                 float sc, ff;
-                V2 p = CcBallAt(fx, age, out sc, out ff);
+                V2 p = CcBallAt(fx, age, out sc, out ff, out z);
                 if (ff <= 0f || ff >= 1f)
+                {
+                    EfEnd();
                     continue;
+                }
                 float size = sc * Mathf.Sqrt(CcRadiusOf(fx) / Game.CcRadius);
                 for (int i = 13; i >= 1; i--)
                 {
-                    float qs, qf;
-                    V2 q = CcBallAt(fx, age - i * 0.035f, out qs, out qf);
+                    float qs, qf, qz;
+                    V2 q = CcBallAt(fx, age - i * 0.035f, out qs, out qf, out qz);
                     if (qf <= 0f)
                         continue;
                     float al = 1f - i / 14f;
+                    if (Ef3D)
+                    {
+                        EfPuff(q, qz + CcBallR, 11f * qs * (0.7f + 0.3f * al), CcSmoke.WithAlpha(0.4f * al));
+                        continue;
+                    }
                     Circle(q, 9f * qs * (0.7f + 0.3f * al), CcSmoke.WithAlpha(0.3f * al), 12);
                 }
                 float r = CcBallR * size;
+                if (Ef3D)  // (an iron ball with its band and burning fuse)
+                {
+                    EfBall(p, z + r, r * 1.15f, CcIron.Mix(CcIronLit, 0.35f), 14);
+                    EfHoop(p, z + r, r * 1.16f, 3f * size, CcBand, 20);
+                    EfStick(EfV(p + new V2(r * 0.3f, 0f), z + r * 2f), EfV(p + new V2(r * 0.6f, 0f), z + r * 2.7f), 2f, 2f, new Rgba(0.23f, 0.16f, 0.1f), new Rgba(0.23f, 0.16f, 0.1f));
+                    EfBall(p + new V2(r * 0.6f, 0f), z + r * 2.7f, 2.4f + 0.8f * Mathf.Sin(game.AnimT * 50f), CcEmber, 6);
+                    EfEnd();
+                    continue;
+                }
                 Circle(p, r + 1.5f, CcInk.WithAlpha(0.7f), 20);
                 Circle(p, r, CcIron, 20);
                 Circle(p + new V2(-r * 0.35f, -r * 0.35f), r * 0.45f, CcIronLit.WithAlpha(0.55f), 12);
@@ -195,6 +222,7 @@ namespace Arena
                 V2 fuse = p + new V2(r * 0.65f, -r * 0.75f);
                 Line(p + new V2(r * 0.45f, -r * 0.55f), fuse, 2f, new Rgba(0.23f, 0.16f, 0.1f));
                 Circle(fuse, 1.8f + 0.6f * Mathf.Sin(game.AnimT * 50f), CcEmber, 8);
+                EfEnd();
             }
         }
 

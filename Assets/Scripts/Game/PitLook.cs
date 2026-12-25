@@ -248,7 +248,10 @@ namespace Arena
             {
                 float v = (s - (land - PitDropTime)) / PitDropTime, e = v * v;
                 Circle(fx.Pos2, r * (0.5f + 0.5f * e), new Rgba(0f, 0f, 0f, 0.45f * e), 16);
-                Circle(fx.Pos2, r * (1.9f - 0.9f * e), col.WithAlpha(0.25f + 0.6f * e), 20);
+                if (Ef3D)
+                    EfBall(fx.Pos2, r + 200f * (1f - e), r, col.WithAlpha(0.45f + 0.5f * e), 14);
+                else
+                    Circle(fx.Pos2, r * (1.9f - 0.9f * e), col.WithAlpha(0.25f + 0.6f * e), 20);
             }
             if (s >= land)  // landed: a ring and a puff of dust
             {

@@ -28,7 +28,7 @@ namespace Arena
             for (int q = 0; q < 3; q++)  // rings beating out from you
             {
                 float f = MathX.Fmod(t * 1.3f + q / 3f, 1f);
-                Arc(p.Disp, p.Def.BodyR + 6f + f * 70f, 2f, BlBright.WithAlpha(0.35f * (1f - f)), 32);
+                EfHoop(p.Disp, 20f, p.Def.BodyR + 6f + f * 70f, 2f, BlBright.WithAlpha(0.35f * (1f - f)), 32);
             }
             Arc(p.Disp, p.Def.BodyR + 10f, 3.5f, BlDark.WithAlpha(0.7f), 32);
             Arc(p.Disp, p.Def.BodyR + 10f, 3.5f, BlBright.WithAlpha(0.95f), 32, -MathX.Pi / 2f, MathX.Tau * (1f - u));
@@ -52,6 +52,11 @@ namespace Arena
             float fade = !taut && len > Game.LashBreak * 0.5f ? (Mathf.Sin(t * 30f) > 0f ? 0.45f : 1f) : 1f;
             int n = Mathf.Max(6, (int)(len / 9f));
             float w = 2.4f + links * 0.7f, lw = 1.5f + links * 0.35f;
+            if (Ef3D)
+            {
+                LashChain3D(from, e, d, n, w, lw, sag * (taut ? 0f : 0.8f), taut, fade, links, taut ? MathX.Fmod(leashT * 1.6f + e.Id * 0.23f, 1f) : -1f);
+                return;
+            }
             // a glow under the links
             V2 prev = from;
             for (int i = 1; i <= n; i++)
@@ -97,6 +102,44 @@ namespace Arena
                 SetColor(BlRed);
                 Quad(c + new V2(0f, -3f), c + new V2(3f, 0f), c + new V2(0f, 3f), c + new V2(-3f, 0f));
             }
+        }
+
+        /// The chain in the 3D view: links lying and standing in turn, from the hand to the enemy's middle, hanging by `sag`; the pulse at `run` (0..1) along it.
+        void LashChain3D(V2 from, Enemy e, V2 d, int n, float w, float lw, float sag, bool taut, float fade, int links, float run)
+        {
+            float z0 = 27f, z1 = Mathf.Clamp(e.Radius * 1.1f, 12f, 60f), len = d.Length;
+            n = Mathf.Clamp((int)(len / 11f), 3, 60);
+            V2 dir = d / len, side = dir.Orthogonal();
+            System.Func<float, Vector3> At = u => EfV(from + d * u, Mathf.Max(3f, Mathf.Lerp(z0, z1, u) - sag * 4f * u * (1f - u)));
+            Rgba lit = (taut ? BlBright : BlRed).WithAlpha(fade), dim = (taut ? BlRed : BlDark).WithAlpha(fade), glow = (taut ? BlBright : BlRed).WithAlpha((taut ? 0.3f : 0.14f) * fade);
+            Vector3 flat = new Vector3(side.X, side.Y, 0f);
+            EfAir(20f);
+            for (int i = 0; i < n; i++)
+            {
+                Vector3 a = At(i / (float)n), b = At((i + 1f) / n), along = b - a, up = new Vector3(0f, 0f, 1f), m = (a + b) * 0.5f;
+                Vector3 h = along * 0.62f, s = (i % 2 == 0 ? flat : up) * (w + 0.8f);
+                EfBar(a, b, 5f + links * 3f, 5f + links * 3f, glow, glow);
+                Rgba c = i % 2 == 0 ? lit : dim;
+                Vector3 p0 = m - h, p1 = m - h * 0.45f + s, p2 = m + h * 0.45f + s, p3 = m + h, p4 = m + h * 0.45f - s, p5 = m - h * 0.45f - s;
+                EfBar(p0, p1, lw, lw, c, c); EfBar(p1, p2, lw, lw, c, c); EfBar(p2, p3, lw, lw, c, c);
+                EfBar(p3, p4, lw, lw, c, c); EfBar(p4, p5, lw, lw, c, c); EfBar(p5, p0, lw, lw, c, c);
+            }
+            if (run >= 0f)
+            {
+                Vector3 q = At(run);
+                EfPuff(new V2(q.x, q.y), q.z, 9f, BlHot.WithAlpha(0.85f));
+            }
+            bool card = EfCard(e.Disp, e.Radius * 2f + 20f);  // a diamond over the enemy for each link
+            for (int i = 0; i < links; i++)
+            {
+                V2 c = e.Disp + new V2(-(links - 1) * 5f + i * 10f, 0f);
+                SetColor(BlHot);
+                Quad(c + new V2(0f, -4.2f), c + new V2(4.2f, 0f), c + new V2(0f, 4.2f), c + new V2(-4.2f, 0f));
+                SetColor(BlRed);
+                Quad(c + new V2(0f, -3f), c + new V2(3f, 0f), c + new V2(0f, 3f), c + new V2(-3f, 0f));
+            }
+            EfCardEnd(card);
+            EfEnd();
         }
 
         // --- The swing (MeleeLooks.cs hands every Blood Lash Slash effect here) ----------------------------------------------

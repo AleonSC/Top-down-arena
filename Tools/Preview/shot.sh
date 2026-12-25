@@ -119,6 +119,7 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # GASLOB=<s into the wind-up> (the Gas Grenadier's overhand lob: ring, arm, canister; mode hud; GasLobLook.cs).
 # ZOOM=1.8 (the scroll-wheel zoom on you, CameraZoom.cs).
 # MYKIT=<Kit>[,<Role>] (you as that class and role, holding its first weapon; with VIEW=3d ZOOM=6: its figure, Game/Views/Models/ClassFigure.cs).
+# FXAUDIT=<file> [FXFLAT=<file>] (with VIEW=3d: the effects of the 3D view one by one, as the graphics card gets them; run it with fxaudit.py; ShotFxAudit.cs).
 # PROPSHEET=1 (every prop and pickup in front of you; with VIEW=3d ZOOM=3 or FPV=0: their models, Game/Views/Models/PropModels.cs; ShotProps.cs).
 # GPU=1 (with VIEW=3d: also records the frame as it goes to the graphics card, for gpu.py, which draws it with the real shaders; GPU=2 models as triangles, GPULIGHT=pixel, GPUFINE=0; ShotGpu.cs, Docs/ViewGpu.md).
 # MOCKFIGHT=1 (three players against the Warden's faction in the core, standing still: MOCKFIGHT=1 NINJA=0 HUDMODE=2 MAPVIEW=2,2,1 VIEW=3d ZOOM=1.5 CAMAT=800,440

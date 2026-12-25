@@ -21,9 +21,11 @@ namespace Arena
                 if (e.SpawnT > 0f || e.Disp.DistanceTo(c) > R + e.Radius)
                     continue;
                 float r = e.Radius + 5f;
+                EfBegin(e.Disp, 8f, 0f, r, true);
                 for (int j = 0; j < 3; j++)  // three curls turning slowly round it
                 {
                     float a = age * 1.1f + j * MathX.Tau / 3f + e.Id;
+                    EfUp(6f + j * 9f);
                     Arc(e.Disp, r + j * 2.5f, 2.5f, SmokeLit.WithAlpha((0.55f - 0.12f * j) * k), 10, a, 1.2f);
                 }
                 Circle(e.Disp + new V2(0f, e.Radius * 0.5f), e.Radius * 1.1f, SmokeBody.WithAlpha(0.35f * k), 14);  // weight pooled at its feet
@@ -32,6 +34,7 @@ namespace Arena
                     float f = MathX.Fmod(age * 0.9f + j * 0.33f + e.Id * 0.17f, 1f);
                     Circle(e.Disp + new V2(Mathf.Sin(f * 6f + j) * 6f, e.Radius * 0.3f + f * 14f), 2.2f * (1f - f), SmokeLit.WithAlpha(0.6f * (1f - f) * k), 6);
                 }
+                EfEnd();
             }
         }
 
@@ -63,6 +66,11 @@ namespace Arena
                 V2 at = c + V2.FromAngle(ang) * (rad * R0 * e * (1f + (1f - fade) * 0.18f))
                     + new V2(Mathf.Sin(age * 0.7f + ph) * 3f, Mathf.Cos(age * 0.6f + ph) * 3f - (1f - fade) * 14f);
                 float a = Mathf.Clamp01(e * 1.6f) * fade;
+                if (Ef3D)  // (a ball of it off the floor, lower toward the edge)
+                {
+                    EfPuff(at, size * (0.4f + 0.45f * Hash01(seed + k * 4.7f)) * (1.3f - rad * 0.6f) + (1f - fade) * 20f, size * 0.95f, SmokeBody.Mix(SmokeLit, 0.25f).WithAlpha(0.28f * a));
+                    continue;
+                }
                 Circle(at, size, SmokeBody.WithAlpha(0.2f * a), 16);
                 Circle(at, size * 0.72f, SmokeBody.WithAlpha(0.28f * a), 16);
                 Circle(at, size * 0.4f, SmokeBody.WithAlpha(0.3f * a), 12);
@@ -72,12 +80,16 @@ namespace Arena
             }
 
             // thin wisps circling
+            EfBegin(c, 12f, 0f, R, true);
             for (int k = 0; k < 9; k++)
             {
                 float a0 = Hash01(seed + k * 4.4f) * MathX.Tau + age * (0.2f + Hash01(seed + k) * 0.35f);
                 float r = (0.25f + Hash01(seed + k * 6.6f) * 0.65f) * R;
+                EfUp(10f + 26f * Hash01(seed + k * 3.3f));
                 Arc(c, r, 2f, SmokeLit.WithAlpha(0.18f * fade * grow), 20, a0, 0.5f + Hash01(seed + k * 8.8f) * 0.9f);
             }
+
+            EfEnd();
 
             // seal ring: a dashed base and an amber arc that drains with the time left
             float frac = Mathf.Clamp01(z.T / Mathf.Max(0.01f, z.Duration));
@@ -99,6 +111,7 @@ namespace Arena
             if (age < 0.55f)
             {
                 float f = 1f - age / 0.55f;
+                EfBegin(c, 14f, 20f, R0);
                 if (age < 0.3f)
                     Circle(c, R0 * 0.5f * (0.5f + age * 3f), new Rgba(0.94f, 0.93f, 1f, 0.55f * (1f - age / 0.3f)), 32);
                 for (int k = 0; k < 14; k++)
@@ -108,6 +121,7 @@ namespace Arena
                     Line(c + d * Mathf.Max(0f, d1 - 12f), c + d * d1, 2f, SmokeAmber.WithAlpha(f));
                 }
                 Arc(c, R0 * 1.08f * EaseOut3(Mathf.Clamp01(age / 0.45f)), 3f * f + 1f, new Rgba(0.86f, 0.84f, 1f, 0.8f * f), 64);
+                EfEnd();
             }
         }
     }

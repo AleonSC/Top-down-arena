@@ -187,12 +187,14 @@ namespace Arena
         /// A ring of colour fading from `c0` at radius `r0` to `c1` at `r1`.
         void BfBand(V2 c, float r0, float r1, Rgba c0, Rgba c1, int segs)
         {
+            bool ball = EfDiscBegin(c, r1, c0.A > c1.A ? c0 : c1);  // (a small one of an effect in the 3D view faces the camera: Views/Models/EffectsAir.cs)
             for (int i = 0; i < segs; i++)
             {
                 V2 d0 = V2.FromAngle(MathX.Tau * i / segs), d1 = V2.FromAngle(MathX.Tau * (i + 1) / segs);
                 VTri(c + d0 * r0, c0, c + d0 * r1, c1, c + d1 * r1, c1);
                 VTri(c + d0 * r0, c0, c + d1 * r1, c1, c + d1 * r0, c0);
             }
+            EfCardEnd(ball);
         }
 
         void DrawBfWave(Effect fx, float age, float wr)
@@ -296,7 +298,7 @@ namespace Arena
         /// An ice shard: a thin arrowhead pointing along `heading`.
         void BfShard(V2 p, float heading, float size, float alpha)
         {
-            if (alpha <= 0.02f)
+            if (alpha <= 0.02f || EfChip(p, size, heading, new Rgba(0.78f, 0.96f, 1f, 0.95f * alpha)))  // (3D: thrown up, Views/Models/EffectsAir.cs)
                 return;
             V2.Axes(heading, out V2 d, out V2 o);
             V2 tip = p + d * size, l = p - d * (size * 0.5f) + o * (size * 0.32f), r = p - d * (size * 0.5f) - o * (size * 0.32f);
@@ -348,6 +350,25 @@ namespace Arena
             if (warn && !fxReduced)
                 at += new V2(Mathf.Sin(t * 90f + s.Seed), Mathf.Cos(t * 77f + s.Seed)) * 1.3f;
             float k = Mathf.Clamp(TombBack(age / 0.28f), 0f, 1.15f), R = (r + 8f * BfZ) * k;
+            float total = Mathf.Max(0.1f, s.End - s.Start);
+            bool air = pvMode == PvAir;  // (the 3D view: a block of ice with the blood in it, its timer on the floor, Views/Models/EffectsIce.cs)
+            if (air)
+            {
+                EfIceBlock(at, r, e.Id, k, flick, new Rgba(0.78f, 0.9f, 1f).Mix(BfBlood, 0.12f));
+                IceTimer(pos, r + 16f, Mathf.Clamp01(remain / total), warn ? BfBlood : BfIce);
+                for (int j = 0; j < 4; j++)  // the blood in it
+                {
+                    float a = Hash01(s.Seed + j * 3.1f) * MathX.Tau, z = 5f;
+                    V2 q = at + V2.FromAngle(a) * (r * 0.5f);
+                    for (int i = 0; i < 4; i++)
+                    {
+                        V2 n = at + V2.FromAngle(a + BfRnd(s.Seed + j * 7f + i, -0.8f, 0.8f)) * (r * BfRnd(s.Seed + j * 5f + i, 0.55f, 1.05f));
+                        float up = z + r * 0.55f * k;
+                        EfBar(EfV(q, z), EfV(n, up), 1.8f, 1.4f, new Rgba(BfBlood.R, BfBlood.G, BfBlood.B, 0.75f), new Rgba(BfBlood.R, BfBlood.G, BfBlood.B, 0.5f));
+                        q = n; z = up;
+                    }
+                }
+            }
             float rot = s.Seed;
             // the hexagon, shaded from pale top-left to pale bottom-right
             Rgba c0 = new Rgba(0.82f, 0.96f, 1f, 0.62f * flick), c1 = new Rgba(0.43f, 0.78f, 0.94f, 0.3f * flick), c2 = new Rgba(0.67f, 0.92f, 1f, 0.55f * flick);
@@ -360,17 +381,17 @@ namespace Arena
                 float proj = (d.X + d.Y) / 1.4142f * 0.5f + 0.5f;  // 0 top-left .. 1 bottom-right
                 vc[i] = proj < 0.5f ? c0.Mix(c1, proj * 2f) : c1.Mix(c2, (proj - 0.5f) * 2f);
             }
-            for (int i = 0; i < 6; i++)
+            for (int i = 0; i < 6 && !air; i++)
                 VTri(v[i], vc[i], v[(i + 1) % 6], vc[(i + 1) % 6], at, c1);
             Rgba edge = new Rgba(0.92f, 0.99f, 1f, 0.9f * flick);
-            for (int i = 0; i < 6; i++)
+            for (int i = 0; i < 6 && !air; i++)
             {
                 Line(v[i], v[(i + 1) % 6], 1.6f * BfZ * 0.8f, edge);
                 Line(at, v[i], 1f, new Rgba(1f, 1f, 1f, 0.28f * flick));
             }
             // the blood in the ice
             Rgba vein = new Rgba(BfBlood.R, BfBlood.G, BfBlood.B, 0.45f + 0.3f * Mathf.Sin(t * 3f + s.Seed));
-            for (int j = 0; j < 3; j++)
+            for (int j = 0; j < 3 && !air; j++)
             {
                 float a = Hash01(s.Seed + j * 3.1f) * MathX.Tau;
                 V2 prev = at;
@@ -381,7 +402,7 @@ namespace Arena
                     prev = nx;
                 }
             }
-            if (warn)  // the crack across it
+            if (warn && !air)  // the crack across it
             {
                 Rgba w = new Rgba(1f, 1f, 1f, 0.9f);
                 V2[] z = { new V2(-0.7f, -0.2f), new V2(-0.1f, 0.05f), new V2(0.1f, -0.25f), new V2(0.7f, 0.3f) };
@@ -395,8 +416,8 @@ namespace Arena
             Line(g - new V2(0f, gs), g + new V2(0f, gs), 1.3f * BfZ * 0.7f, Rgba.White);
             // the timer ring
             Rgba tc = warn ? new Rgba(BfBlood.R, BfBlood.G, BfBlood.B, flick) : new Rgba(BfIce.R, BfIce.G, BfIce.B, 0.9f);
-            float total = Mathf.Max(0.1f, s.End - s.Start);
-            Arc(pos, r + 14f * BfZ * 0.8f, 2.2f * BfZ * 0.8f, tc, 40, -MathX.Pi / 2f, MathX.Tau * Mathf.Clamp01(remain / total));
+            if (!air)
+                Arc(pos, r + 14f * BfZ * 0.8f, 2.2f * BfZ * 0.8f, tc, 40, -MathX.Pi / 2f, MathX.Tau * Mathf.Clamp01(remain / total));
             // the burst as it freezes: flash, shards and sparks
             if (age < 0.25f)
                 GlowDisc(pos, r + 16f * BfZ * 0.8f + 12f, new Rgba(0.9f, 0.98f, 1f), 0.9f * (1f - age / 0.25f));

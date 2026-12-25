@@ -57,6 +57,19 @@ namespace Arena
             Arc(z.Pos, z.Radius, 2.5f, Magma.WithAlpha(0.85f * blink), 32);
             V2 from = V2.FromAngle(z.Aim) * 340f;
             float fall = 1f - k * k;  // slow high up, fast at the end
+            if (Ef3D)  // (down out of the sky, a little from the side)
+            {
+                float high = 14f + 420f * fall;
+                V2 lean = from * (0.3f / 420f);
+                for (int q = 1; q <= 7; q++)
+                    EfPuff(z.Pos + lean * (high + q * 17f) + new V2(TH(q * 3.1f + z.Id) - 0.5f, TH(q * 5.3f) - 0.5f) * 12f, high + 10f + q * 17f, 21f - q * 1.6f, q < 3 ? Magma.WithAlpha(0.5f - q * 0.12f) : new Rgba(0.35f, 0.3f, 0.28f, 0.55f - q * 0.06f));
+                V2 at = z.Pos + lean * high;
+                EfUp(high + 10f);
+                EfPuff(at, high + 10f, 40f, Magma.WithAlpha(0.3f));
+                EfRock(at, 21f, t * 0.6f + z.Id, new Rgba(0.2f, 0.09f, 0.06f), new Rgba(0.38f, 0.17f, 0.1f), new Rgba(0.62f, 0.27f, 0.12f), new Rgba(1f, 0.67f, 0.27f, 0.8f + 0.2f * Mathf.Sin(t * 20f)), 1f);
+                EfUp(EfHand);
+                return;
+            }
             V2 rock = z.Pos + from * fall;
             for (int q = 1; q <= 5; q++)  // smoke and embers behind it
             {

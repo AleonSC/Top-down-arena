@@ -117,6 +117,11 @@ namespace Arena
             // the mask: drops from above and shrinks onto the face over the cast
             float s = r / 17f * (1f + 0.6f * (1f - e));
             V2 at = c + new V2(0f, -55f * (1f - e));
+            if (Ef3D)  // (a mask on the face: Views/Models/SculptedForms.cs)
+            {
+                MsOniForm(p, r / 18f * MsHeroU * (1f + 0.35f * (1f - e)), 55f * (1f - e), 0.5f + 0.5f * Mathf.Sin(t * 8f), p.OmT < 2f && age > Game.OmCastT, alpha * Mathf.Clamp01(k * 1.6f));
+                return;
+            }
             float lean = 0.3f * Mathf.Cos(p.Aim);  // (upright, so it reads as a face; leaning a little toward the aim)
             DrawOniFace(at, -Mathf.PI / 2f + lean, s, alpha * Mathf.Clamp01(k * 1.6f), t, p.OmT < 2f && age > Game.OmCastT);
         }

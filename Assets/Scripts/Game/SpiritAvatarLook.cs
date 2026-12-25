@@ -82,6 +82,12 @@ namespace Arena
             GlowDisc(f.O, 105f * f.S, SpSealC, 0.12f * a);
             if (p.SpWind > 0f && p.SpWind <= 1f)
                 DrawSpiritArc(p, f.O, p.SpAng, p.SpWind);
+            if (Ef3D)  // (a figure in the 3D view, arms, brush and all: Views/Models/SculptedForms.cs)
+            {
+                MsSpiritForm(p, f.O, f.X.Angle, f.S, SpBlade(p, t), t, a);
+                DrawSpiritDrops(p);
+                return;
+            }
             // the brushed body: a few rough loops, then the ink fill and a paper edge
             for (int k = 0; k < 6; k++)
             {
@@ -108,7 +114,13 @@ namespace Arena
                 Circle(f.At(-4f, s * 52f), 17f * f.S, SpInkC.WithAlpha(0.86f * a), 16);
                 Arc(f.At(-4f, s * 52f), 17f * f.S, 1.2f, SpPaperC.WithAlpha(0.5f * a), 16);
             }
-            if (p.SpAge < Game.SpRise)  // the rise: ink drops pulling in
+            DrawSpiritDrops(p);
+        }
+
+        /// The rise: ink drops pulling in.
+        void DrawSpiritDrops(Player p)
+        {
+            if (p.SpAge < Game.SpRise)
                 for (int i = 0; i < 14; i++)
                 {
                     float dly = TH(i * 4.7f) * 0.35f, ck = Mathf.Clamp01((p.SpAge - dly) / (Game.SpRise * 0.6f));
@@ -143,7 +155,7 @@ namespace Arena
         /// Over the model: the two arms, the brush and the mask.
         void DrawSpiritFront(Player p, float t)
         {
-            if (!Game.SpOn(p))
+            if (!Game.SpOn(p) || Ef3D)
                 return;
             float a = SpForm(p), wa = SpBlade(p, t);
             var f = SpFrameOf(p, t);

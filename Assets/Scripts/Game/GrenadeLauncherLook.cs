@@ -697,7 +697,7 @@ namespace Arena
             if (!any)
                 return;
             foreach (var e in game.Enemies.Values)  // smothered: a grey film over each enemy in a cloud (the puffs go over it)
-                if (game.InGlSmoke(e, true))
+                if (game.InGlSmoke(e, true) && !Ef3D)
                     Circle(e.Disp, e.Radius + 1f, new Rgba(0.73f, 0.81f, 0.8f, 0.25f), 18);
             foreach (var z in game.Zones.Values)
             {
@@ -714,7 +714,10 @@ namespace Arena
                     float a = h1 * MathX.Tau + (h4 - 0.5f) * 0.44f * since, d = Mathf.Sqrt(0.02f + 0.98f * h2) * R * 0.78f, sz = 0.55f + 0.45f * h3;
                     V2 at = z.Pos + V2.FromAngle(a) * d + new V2(0f, -since * 2f * sz);
                     float r = R * 0.34f * sz * (1f + 0.1f * Mathf.Sin(since * 1.4f + h4 * MathX.Tau));
-                    FanGradient(at, r, new Rgba(0.76f, 0.84f, 0.82f, 0.13f * A), new Rgba(0.63f, 0.75f, 0.73f, 0f), 14);
+                    if (Ef3D)
+                        EfPuff(z.Pos + V2.FromAngle(a) * d, r * 0.6f + (4f + 30f * h3) * (1f - d / R) + since * 1.5f * sz, r * 0.85f, new Rgba(0.68f, 0.78f, 0.76f, 0.2f * A));
+                    else
+                        FanGradient(at, r, new Rgba(0.76f, 0.84f, 0.82f, 0.13f * A), new Rgba(0.63f, 0.75f, 0.73f, 0f), 14);
                 }
             }
             if (!any)
@@ -728,10 +731,13 @@ namespace Arena
                     continue;  // (a boss's SLOWED tag is text: DrawGlHud)
                 float iy = e.Disp.Y - e.Radius - 18f + Mathf.Sin(t * 5f + e.Id) * 1.5f;
                 V2 ic = new V2(e.Disp.X, iy);
+                EfBegin(e.Disp);
+                EfStand(e.Disp);
                 Circle(ic, 6.5f, new Rgba(0.06f, 0.08f, 0.07f, 0.85f), 14);
                 SetColor(Hx(0xd9a441)); Quad(ic + new V2(-3.5f, -1.4f), ic + new V2(2.5f, -1.4f), ic + new V2(2.5f, 1.4f), ic + new V2(-3.5f, 1.4f));
                 Arc(ic, 5.6f, 1.4f, Hx(0xff6a4d), 16);
                 Line(ic + new V2(-4f, 4f), ic + new V2(4f, -4f), 1.4f, Hx(0xff6a4d));
+                EfEnd();
             }
         }
 

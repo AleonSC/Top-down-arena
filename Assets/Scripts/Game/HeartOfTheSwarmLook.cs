@@ -153,6 +153,12 @@ namespace Arena
                 float s = 36f * fade * (1f + 0.03f * Mathf.Sin(t * 4f) - 0.16f * sq + swell);
                 if (s < 1f)
                     continue;
+                if (Ef3D)  // (solid in the 3D view: Views/Models/SculptedForms.cs)
+                {
+                    MsHeartForm(p.Id, HsAt(p), s, 16f + 4f * Mathf.Sin(t * 1.7f), sq > 0.25f ? Game.HbBlood.Mix(Game.HbCrest, Mathf.Clamp01(sq)) : Game.HbBlood, sq, t, 1f);
+                    PvFloor();
+                    continue;
+                }
                 PvThingUp(HsAt(p) + new V2(0f, s), s, 14f, 0.9f);  // (the 3D view: it stands up, Views/Models/ReliefThings.cs)
                 DrawBigHeart(HsAt(p), s, sq);
                 PvFloor();

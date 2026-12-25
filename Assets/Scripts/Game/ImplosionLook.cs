@@ -39,6 +39,7 @@ namespace Arena
                 SoftDot(im.Pos, 330f, Void, 0.25f + 0.5f * Mathf.Min(1f, k * 3f));  // the world darkens round it
                 float R = MathX.Lerp(im.Radius + 40f, 14f, ease);
                 SoftDot(im.Pos, R * 1.5f, new Rgba(0.25f, 0f, 0.06f), 0.7f);
+                EfZone(im.Pos);
                 for (int a = 0; a < 6; a++)  // spiral arms winding in
                 {
                     V2 prev = im.Pos;
@@ -46,11 +47,15 @@ namespace Arena
                     {
                         float u = s / 18f, ang = a * MathX.Tau / 6f + t * 6f + u * 3.2f, rr = R * 1.5f * (1f - u) + 4f;
                         V2 q = im.Pos + V2.FromAngle(ang) * rr;
+                        EfUp(4f + 30f * u * u);  // (3D: up into its heart)
                         if (s > 0)
                             Line(prev, q, 2f * (1f - u) + 0.6f, CollapseHot.WithAlpha((0.25f + 0.35f * k) * (1f - u * 0.6f)));
                         prev = q;
                     }
                 }
+                if (Ef3D)
+                    EfHoop(im.Pos, 18f, R, 2f + 3f * k, CollapseHot.WithAlpha(0.45f + 0.55f * k), 40);
+                EfEnd();
                 GlowArc(im.Pos, R, 2f + 3f * k, CollapseHot.WithAlpha(0.45f + 0.55f * k), 40);
             }
             foreach (var h in FxOf(FxKind.Hemorrhage))
@@ -193,6 +198,12 @@ namespace Arena
                     continue;
                 V2 dir = V2.FromAngle(ang), side = dir.Orthogonal();
                 float w = 7f + 2f * Hash(i + 3, seed);
+                if (Ef3D)  // (thorns of clotted blood, up and out of the body)
+                {
+                    V2 foot = h.Pos + dir * (h.Radius * 0.3f);
+                    EfCrystal(EfV(foot, 12f), EfV(foot + dir * len, 14f + len * (0.16f + 0.3f * Hash(i + 9, seed))), w * 0.85f, BloodDark, BloodRed, 0.3f, 0.8f, 0.45f);
+                    continue;
+                }
                 V2 b = h.Pos + dir * (h.Radius * 0.4f), tip = b + dir * len, bend = side * (w * 0.5f);
                 V2 midL = b + dir * (len * 0.5f) + side * (w * 0.55f) + bend, midR = b + dir * (len * 0.5f) - side * (w * 0.45f) + bend;
                 SoftLine(b, tip, w * 3.2f, BloodRed.WithAlpha(0.22f));

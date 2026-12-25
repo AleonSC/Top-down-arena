@@ -322,6 +322,9 @@ namespace Arena
             float al = 1f - Mathf.Clamp01(u / 0.35f), w = 3f + 0.8f * fx.Radius;
             V2 dir = (fx.Pos2 - fx.Pos).Normalized(), side = dir.Orthogonal();
             V2 a = fx.Pos + dir * 14f, b = fx.Pos2;
+            if (Ef3D)
+                EfStick(EfV(a, 18f), EfV(b, 18f), w * 1.7f, 0.4f, NunBand.WithAlpha(0.75f * al), NunBand.WithAlpha(0f));
+            else
             VTri(a + side * w, NunBand.WithAlpha(0.75f * al), a - side * w, NunBand.WithAlpha(0.75f * al), b, NunBand.WithAlpha(0f));
             Line(a, a + (b - a) * (0.4f + 0.6f * Mathf.Clamp01(u / 0.08f)), 1.2f, new Rgba(1f, 1f, 1f, al));
             if (fx.Radius >= 1f)

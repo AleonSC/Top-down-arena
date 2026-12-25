@@ -34,6 +34,32 @@ namespace Arena
                 DrawRush(p, t);
         }
 
+        /// The bubble as a dome of static (the 3D view): bolts from you to its inside, sparks crawling over it.
+        void DrawBubShell3D(V2 c, float R, Rgba col, float pulse, float fill, int id, float t)
+        {
+            float h = R * 0.95f;
+            EfDome(c, R, h, col.WithAlpha(0.3f + 0.1f * pulse + 0.12f * fill));
+            int strike = Mathf.FloorToInt(t * 16f), st = Mathf.FloorToInt(t * 20f);
+            for (int j = 0; j < 3 + Mathf.RoundToInt(fill * 4f); j++)
+            {
+                int seed = strike * 7 + j * 13 + id * 31;
+                EfBolt(EfV(c, EfHand), EfDomeAt(c, R * 0.97f, h * 0.97f, RodHash(seed) * MathX.Tau, 0.7f * RodHash(seed + 5)), 1f, 5f, col.WithAlpha(0.25f), col.Mix(Rgba.White, 0.4f).WithAlpha(0.7f), seed, 5);
+            }
+            for (int j = 0; j < 9 + Mathf.RoundToInt(fill * 9f); j++)
+            {
+                int seed = st * 5 + j * 17 + id * 13;
+                float a = RodHash(seed) * MathX.Tau, up = 0.02f + 0.75f * RodHash(seed + 9), p = up;
+                for (int k = 0; k < 4; k++)
+                {
+                    float q = Mathf.Clamp01(p + (RodHash(seed + k * 3 + 1) - 0.5f) * 0.16f);
+                    EfDomeLine(c, R, h, a + k * 0.09f, p, a + (k + 1) * 0.09f, q, 4f, col.WithAlpha(0.2f), 1);
+                    EfDomeLine(c, R, h, a + k * 0.09f, p, a + (k + 1) * 0.09f, q, 1.3f, Game.BoltWhite.WithAlpha(0.85f), 1);
+                    p = q;
+                }
+            }
+            EfWave(c, R, 6f + 5f * fill, col.WithAlpha(0.5f), 40);
+        }
+
         void DrawBubShell(V2 c, float radius, float fill, float age, float left, int id, float t)
         {
             float open = EaseOut3(Mathf.Clamp01(age / 0.25f)), R = radius * open;
@@ -46,6 +72,14 @@ namespace Arena
             {
                 Arc(c, R, 2f, col.WithAlpha(0.7f), 40);
                 Arc(c, R + 9f, 2.5f, Game.StaticRushGold.WithAlpha(0.9f), 40, -MathX.Pi / 2f, MathX.Tau * fill);
+                return;
+            }
+            if (Ef3D)
+            {
+                DrawBubShell3D(c, R, col, pulse, fill, id, t);
+                Arc(c, R + 9f, 2.5f, Game.StaticRushGold.WithAlpha(0.15f), 48);
+                Arc(c, R + 9f, 2.5f, Game.StaticRushGold.WithAlpha(0.95f), 48, -MathX.Pi / 2f, MathX.Tau * fill);
+                Arc(c, R + 14f, 1.2f, new Rgba(0.63f, 0.71f, 0.82f, 0.45f), 48, -MathX.Pi / 2f, MathX.Tau * time);
                 return;
             }
             // the body: clear in the middle, brighter toward the rim

@@ -228,10 +228,20 @@ namespace Arena
                 flash = Mathf.Clamp01(flash);
                 float a0 = ca - BulwarkSpan / 2f + rot, sweep = BulwarkSpan, rr = R - 4f * k + offr;
                 var mid = new Rgba(0.26f, 0.49f, 0.78f).Mix(Rgba.White, flash);
-                Arc(o, rr, 13f * k, new Rgba(0.12f, 0.26f, 0.46f, alpha), 8, a0, sweep);
-                Arc(o, rr, 8f * k, mid.WithAlpha(alpha), 8, a0 + 0.02f, sweep - 0.04f);
-                Arc(o, rr + 5.5f * k, 2f, new Rgba(0.78f, 0.89f, 1f, alpha * 0.9f), 8, a0 + 0.02f, sweep - 0.04f);
-                if (alive)
+                if (Ef3D)  // (a real plate, standing round you)
+                {
+                    float lift = Mathf.Max(0f, offr) * 0.35f, hk = 30f * k;
+                    EfPlate(o, rr - 4f * k, 7f * k, a0 + 0.02f, sweep - 0.04f, 3f + lift, 3f + lift + hk, new Rgba(0.24f, 0.46f, 0.76f).Mix(Rgba.White, flash * 0.8f).WithAlpha(alpha * 0.92f), new Rgba(0.78f, 0.89f, 1f, alpha), 4, 4f * k);
+                    for (int s = -1; s <= 1; s += 2)
+                        EfBall(o + V2.FromAngle(ca + s * BulwarkSpan * 0.36f + rot) * (rr + 4f * k), 3f + lift + hk * 0.72f, 1.8f, new Rgba(0.86f, 0.93f, 1f, alpha * 0.9f), 6);
+                }
+                else
+                    Arc(o, rr, 13f * k, new Rgba(0.12f, 0.26f, 0.46f, alpha), 8, a0, sweep);
+                if (!Ef3D)
+                    Arc(o, rr, 8f * k, mid.WithAlpha(alpha), 8, a0 + 0.02f, sweep - 0.04f);
+                if (!Ef3D)
+                    Arc(o, rr + 5.5f * k, 2f, new Rgba(0.78f, 0.89f, 1f, alpha * 0.9f), 8, a0 + 0.02f, sweep - 0.04f);
+                if (alive && !Ef3D)
                 {
                     float gl = MathX.Fmod(t * 0.9f, MathX.Tau), gd = Mathf.Abs(BulwarkDiff(gl, ca));
                     if (gd < BulwarkSpan / 2f)
@@ -240,7 +250,7 @@ namespace Arena
                         Arc(o, rr + 5.5f * k, 3f, new Rgba(1f, 1f, 1f, alpha * 0.9f), 1, ga - 0.05f, 0.1f);
                     }
                 }
-                for (int s = -1; s <= 1; s += 2)
+                for (int s = -1; s <= 1 && !Ef3D; s += 2)
                     Circle(o + V2.FromAngle(ca + s * BulwarkSpan * 0.36f + rot) * rr, 1.6f, new Rgba(0.86f, 0.93f, 1f, alpha * 0.9f), 6);
                 if (lostAge >= 0f && lostAge < 0.25f)
                 {
@@ -249,7 +259,9 @@ namespace Arena
                     for (int j = 0; j < 5; j++)
                     {
                         V2 d = V2.FromAngle(ca + (j - 2) * 0.5f);
+                        EfBegin(at, 18f);
                         Line(at, at + d * (8f + 26f * f), 2f, new Rgba(1f, 0.86f, 0.63f, 1f - f));
+                        EfEnd();
                     }
                 }
             }
@@ -263,13 +275,18 @@ namespace Arena
                         continue;
                     V2 at = o + V2.FromAngle(h.Ang) * R;
                     float sz = 12f * (1f - ha / 0.2f);
+                    EfBegin(at, 20f);
+                    EfCard(at);
                     Line(at - new V2(sz, 0f), at + new V2(sz, 0f), 2.4f, new Rgba(1f, 1f, 1f, 0.95f));
                     Line(at - new V2(0f, sz), at + new V2(0f, sz), 2.4f, new Rgba(1f, 1f, 1f, 0.95f));
+                    EfEnd();
                 }
                 if (age < 0.45f && age > 0.15f)
                 {
                     float f = (age - 0.15f) / 0.3f;
+                    EfBegin(o, 6f);
                     Arc(o, R * (0.4f + 0.75f * f), 4f, new Rgba(0.59f, 0.82f, 1f, 0.5f * (1f - f)), 40);
+                    EfEnd();
                 }
             }
         }

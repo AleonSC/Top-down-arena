@@ -153,6 +153,7 @@ namespace Arena
             var v = TankState(p, t);
             if (v == null)
                 return false;
+            int was = FormFloor();
             foreach (var m in v.Marks)  // the tread marks, fading
             {
                 float a = 0.32f * (1f - (t - m.Born) / TankMarkLife) * alpha;
@@ -160,6 +161,7 @@ namespace Arena
                 TankBox(m.At + side * 30f, fw, side, 3f, 6f, new Rgba(0f, 0f, 0f, a));
                 TankBox(m.At - side * 30f, fw, side, 3f, 6f, new Rgba(0f, 0f, 0f, a));
             }
+            FormDone(p.Disp, was);
             if (!v.Up)
             {
                 float k = (t - v.OffAt) / TankWreckLife;
@@ -167,6 +169,21 @@ namespace Arena
                 {
                     V2.Axes(v.WreckHull, out V2 fw, out V2 side);
                     float a = alpha * (1f - k * k);
+                    if (Ef3D)  // (its hulk: Views/Models/SculptedForms.cs)
+                    {
+                        LtkWarn = false;
+                        MsTankForm(p, v.WreckAt, v.WreckHull, 1f, a, 0f, 0f, 0f, true);
+                        int mode = pvMode;
+                        EfBegin(v.WreckAt);
+                        for (int i = 0; i < 6 && fxOn; i++)
+                        {
+                            float q = Mathf.Repeat(t * 0.6f + i / 6f, 1f);
+                            EfPuff(v.WreckAt + new V2(Mathf.Sin(i * 2.4f + q * 3f) * 10f, 0f), 40f + 90f * q, 12f + 18f * q, new Rgba(0.35f, 0.33f, 0.3f, 0.4f * (1f - q) * (1f - k)));
+                        }
+                        EfEnd();
+                        FormDone(v.WreckAt, mode);
+                        return false;
+                    }
                     TankBox(v.WreckAt, fw, side, 50f, 30f, new Rgba(0.09f, 0.09f, 0.08f, 0.9f * a));
                     Circle(v.WreckAt, 18f, new Rgba(0.13f, 0.12f, 0.11f, a), 18);
                     if (fxOn)
@@ -180,6 +197,7 @@ namespace Arena
             if (since < Game.TankDrop)  // falling onto you: a growing shadow, the tank dropping out of the sky
             {
                 float k = since / Game.TankDrop;
+                was = FormFloor();
                 GlowDisc(p.Disp, 30f + 34f * k, new Rgba(0f, 0f, 0f), 0.25f + 0.35f * k);
                 float rr = 90f - 40f * TankEase(k), spin = k * 1.6f;  // a target reticle closing in where it lands
                 Rgba rc = TankWarn.WithAlpha((0.35f + 0.5f * k) * alpha);
@@ -190,13 +208,25 @@ namespace Arena
                     V2 d = V2.FromAngle(spin + i * MathX.Pi / 2f);
                     Line(p.Disp + d * (rr - 12f), p.Disp + d * (rr + 10f), 2.5f, rc);
                 }
-                DrawTankBody(p, v, p.Disp + new V2(0f, -TankFallPx * (1f - k) * (1f - k)), 1f + 0.35f * (1f - k), alpha, 0f, false);
+                FormDone(p.Disp, was);
+                DrawTankBody(p, v, p.Disp + new V2(0f, Ef3D ? 0f : -TankFallPx * (1f - k) * (1f - k)), Ef3D ? 1f : 1f + 0.35f * (1f - k), alpha, 0f, false, TankFallPx * (1f - k) * (1f - k));
                 return false;
             }
             if (since < Game.TankDrop + 0.35f && fxOn)  // the dust as it lands
             {
                 float k = (since - Game.TankDrop) / 0.35f;
-                Arc(p.Disp, 50f + 80f * TankEase(k), 6f * (1f - k) + 1f, new Rgba(0.75f, 0.7f, 0.58f, 0.6f * (1f - k) * alpha), 36);
+                Rgba dust = new Rgba(0.75f, 0.7f, 0.58f, 0.6f * (1f - k) * alpha);
+                if (Ef3D)
+                {
+                    EfBegin(p.Disp);
+                    EfWave(p.Disp, 50f + 80f * TankEase(k), 26f * (1f - k), dust, 36);
+                    for (int i = 0; i < 10; i++)
+                        EfPuff(p.Disp + V2.FromAngle(i * MathX.Tau / 10f) * (52f + 74f * TankEase(k)), 8f + 22f * k, 13f + 8f * k, dust.WithAlpha(dust.A * 0.7f));
+                    EfEnd();
+                    FormDone(p.Disp, was);
+                }
+                else
+                    Arc(p.Disp, 50f + 80f * TankEase(k), 6f * (1f - k) + 1f, dust, 36);
             }
             bool warn = p.TankT < 3f && Mathf.Repeat(t * 6f, 1f) < 0.5f;
             DrawTankBody(p, v, p.Disp, 1f, alpha, TankKick(p), warn);
@@ -270,7 +300,7 @@ namespace Arena
         /// The "Heavy Steel" tank: treads with rolling cleats and sprockets, a chamfered bevelled hull with an engine grille,
         /// exhausts (puffing as it drives), headlights, toolboxes and a tow cable; the angular turret on your aim with its
         /// mantlet, fume extractor, slotted muzzle brake, cupola, hatch, periscope, antenna and star; recoil and muzzle flash.
-        void DrawTankBody(Player p, TankVis v, V2 at, float sc, float alpha, float kick, bool warn)
+        void DrawTankBody(Player p, TankVis v, V2 at, float sc, float alpha, float kick, bool warn, float up = 0f)
         {
             float t = game.AnimT;
             LtkAlpha = alpha;
@@ -290,6 +320,23 @@ namespace Arena
                         GlowDisc(LTk(-52f - 30f * k, e * 14f + 6f * Mathf.Sin(i * 2.3f + e * 14f)), (6f + 12f * k) * sc,
                             new Rgba(0.55f, 0.53f, 0.5f), 0.35f * (1f - k) * v.Rev * alpha);
                 }
+            if (Ef3D)  // (a model in the 3D view: Views/Models/SculptedForms.cs)
+            {
+                MsTankForm(p, at, v.Hull, sc, alpha, kick, up, Mathf.Sin(t * 3f) * 2.5f * (0.3f + v.Rev), false);
+                if (kick > 0.5f && fxOn)
+                {
+                    float f = (kick - 0.5f) * 2f;
+                    V2 fire = V2.FromAngle(p.Aim), m = at + fire * (76f * sc);
+                    int mode = pvMode;
+                    EfBegin(m, 36f * sc);
+                    GlowDisc(m, 30f * f + 8f, TankFlash, 0.9f * f * alpha);
+                    EfBar(EfV(m, 36f * sc), EfV(m + fire * (46f * f), 36f * sc), 20f * f, 2f, TankFlash.WithAlpha(f * alpha), TankFlash.WithAlpha(0f));
+                    EfBar(EfV(m, 36f * sc), EfV(m + fire * (26f * f), 36f * sc), 10f * f, 2f, Rgba.White.WithAlpha(f * alpha), Rgba.White.WithAlpha(0f));
+                    EfEnd();
+                    FormDone(at, mode);
+                }
+                return;
+            }
             // treads: rim, base, cleats rolling as it drives, sprockets at both ends
             float roll = Mathf.Repeat((p.Disp.X * LtkFw.X + p.Disp.Y * LtkFw.Y) / (sc * sc), 8f);
             for (int e = -1; e <= 1; e += 2)

@@ -47,6 +47,20 @@ namespace Arena
                 return;
             }
             Arc(at, R, 1.6f, Game.WyvColor.WithAlpha(0.2f), 36);
+            if (Ef3D)  // (the wind: hoops climbing round the wyvern, streaks blowing out over the floor)
+            {
+                for (int i = 0; i < 9; i++)
+                    Arc(at, R, 1.8f, Game.WyvColor.WithAlpha(0.5f), 6, t * 0.7f + i * MathX.Tau / 9f, 0.38f);
+                for (int i = 0; i < 6; i++)
+                    EfHoop(at, 8f + 11f * i, R * (0.78f - 0.09f * i), 2.4f, Game.WyvColor.WithAlpha(0.5f - 0.05f * i), 12, -t * (2.4f - i * 0.25f) + i * 2.1f + seed, 1.7f);
+                for (int i = 0; i < 10; i++)
+                {
+                    float ph = (t * 1.3f + i / 10f) % 1f, a = BeeHash(i * 2.7f + seed) * MathX.Tau, z = 34f * (1f - ph) + 5f;
+                    V2 d = V2.FromAngle(a + ph * 0.6f), p = at + d * (R * (0.25f + 0.65f * ph));
+                    EfStick(EfV(p, z + 3f), EfV(p + d * 14f, z), 0.5f, 2.2f, WyvMembrane.WithAlpha(0f), WyvMembrane.WithAlpha(0.6f * (1f - ph)));
+                }
+                return;
+            }
             for (int i = 0; i < 9; i++)  // the dashed rim, turning
             {
                 float a0 = t * 0.7f + i * MathX.Tau / 9f;
@@ -66,6 +80,8 @@ namespace Arena
         }
 
         /// The fire stream: flames flying from its mouth to the spot it faces (Game.BreathStand ahead), a glow where they land.
+        const float WyvBreathZ = 58f;  // how high its jaws are in the 3D view
+
         void DrawWyvernBreath(Minion m, float t)
         {
             V2 f = V2.FromAngle(m.Aim), mouth = m.Disp + f * 38f, hit = m.Disp + f * Game.BreathStand;
@@ -76,6 +92,21 @@ namespace Arena
             if (!fxOn)
             {
                 Line(mouth, hit, Game.BreathWidth * 1.2f, WyvFlame.WithAlpha(0.5f));
+                return;
+            }
+            if (Ef3D)  // (from its jaws down onto the floor)
+            {
+                EfBegin(hit);
+                for (int i = 0; i < 26; i++)
+                {
+                    float ph = (t * 3.4f + i / 26f) % 1f, turn = Mathf.Floor(t * 3.4f + i / 26f) * 1.7f, jit = (BeeHash(i * 3.1f + turn) - 0.5f) * 2f, jut = (BeeHash(i * 5.3f + turn) - 0.5f) * 2f;
+                    V2 p = mouth + fa * (len * ph) + sd * (jit * (3f + Game.BreathWidth * 0.8f * ph));
+                    float z = Mathf.Lerp(WyvBreathZ, 9f, ph) + jut * 9f * ph;
+                    EfPuff(p, z, 5f + 11f * ph, WyvHot.Mix(WyvFlame, ph).WithAlpha(0.8f * (1f - ph * 0.55f)));
+                }
+                for (int i = 0; i < 7; i++)
+                    EfFlame(hit + V2.FromAngle(i * 0.9f + 0.4f) * (Game.BreathWidth * (0.4f + 0.16f * (i % 4))), 0f, 12f, 24f + 5f * (i % 3), WyvHot.WithAlpha(0.8f), WyvFlame.WithAlpha(0.7f), t, i);
+                EfEnd();
                 return;
             }
             for (int i = 0; i < 26; i++)
@@ -162,16 +193,20 @@ namespace Arena
             Arc(fx.Pos, r * 0.82f, 2f, Game.WyvColor.WithAlpha(0.6f * fade), 30);
             if (!fxOn)
                 return;
+            EfDown();
             for (int i = 0; i < 9; i++)  // cracks running out of the point
             {
                 float a = i * MathX.Tau / 9f + BeeHash(i * 1.9f) * 0.4f, len = fx.Radius * (0.45f + 0.35f * BeeHash(i * 5.3f)) * ease;
                 V2 d = V2.FromAngle(a);
                 Line(fx.Pos + d * 8f, fx.Pos + d * len, 2f, WyvDark.WithAlpha(0.8f * fade));
             }
+            EfUp();
             for (int i = 0; i < 18; i++)  // dust thrown up
             {
                 float a = BeeHash(i * 3.7f) * MathX.Tau, sp = 40f + 120f * BeeHash(i * 8.1f);
-                V2 p = fx.Pos + V2.FromAngle(a) * (sp * age) + new V2(0f, -40f * age + 90f * age * age);
+                V2 p = fx.Pos + V2.FromAngle(a) * (sp * age) + new V2(0f, Ef3D ? 0f : -40f * age + 90f * age * age);
+                if (Ef3D)
+                    EfUp(Mathf.Max(1.5f, 3f + (90f + 90f * BeeHash(i * 2.3f)) * age - 380f * age * age));
                 Circle(p, 2.4f * (1f - k * 0.5f), new Rgba(0.95f, 0.8f, 0.5f, 0.7f * fade), 6);
             }
         }

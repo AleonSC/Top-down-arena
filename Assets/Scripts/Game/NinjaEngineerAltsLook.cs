@@ -24,8 +24,12 @@ namespace Arena
             V2 c = fx.Pos;
             Rgba col = fx.Color;
             float seed = fx.Pos.X * 0.37f + fx.Pos.Y * 0.71f;
+            EfDown();
             TtCone(c, aim, half, front, col.WithAlpha(0.12f * al));
             TtCone(c, aim, half, front * 0.55f, col.WithAlpha(0.08f * al));
+            EfUp();
+            EfWave(c, front * 0.92f, 22f + 44f * al, col.WithAlpha(0.6f * al), 40, aim - half, 2f * half, 0.6f);  // (3D: the gale's front, standing)
+            EfWave(c, front * 0.66f, 14f + 24f * al, col.WithAlpha(0.3f * al), 32, aim - half * 0.8f, 1.6f * half, 0.6f);
             Arc(c, front, 10f * al + 2f, col.WithAlpha(0.8f * al), 40, aim - half, 2f * half);
             Arc(c, front - 13f, 3.5f, Rgba.White.WithAlpha(0.6f * al), 36, aim - half * 0.92f, 1.84f * half);
             Arc(c, front * 0.72f, 2f, col.WithAlpha(0.45f * al), 30, aim - half * 0.8f, 1.6f * half);

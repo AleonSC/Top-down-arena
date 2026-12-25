@@ -142,6 +142,8 @@ namespace Arena
         /// stacked discs' count); kept so the callers read the same.
         void SoftGlow(V2 at, float r, Rgba c, int rings = 4)
         {
+            if (EfGlow(at, r, c))
+                return;  // (3D: an effect in the air, Views/Models/EffectsAir.cs)
             const int segs = 32, bands = 8;
             for (int b = 0; b < bands; b++)
             {

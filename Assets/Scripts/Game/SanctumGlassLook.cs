@@ -49,6 +49,7 @@ namespace Arena
                 Quad(GlassAt(p, v0, -band), GlassAt(p, v1, -band), GlassAt(p, v1 * 1.25f, -band - 70f), GlassAt(p, v0 * 1.25f, -band - 70f), c);
             }
             GlowDisc(p.GlassPos, half * 0.9f, Game.GlassGold, 0.10f);
+            EfWall(p.GlassPos, Game.GlassAcross(p), band, 62f * boot);  // (the 3D view: it stands)
             for (int i = 0; i < Game.GlassPanels; i++)  // the panes
             {
                 float v0 = -half + i * seg, v1 = v0 + seg, vm = (v0 + v1) * 0.5f, fl = glassFlash[i];
@@ -87,6 +88,7 @@ namespace Arena
                 GlowDisc(GlassAt(p, s * half, 0f), 12f, Game.GlassGold, 0.5f);
                 Circle(GlassAt(p, s * half, 0f), 4.5f, Game.GlassGold, 12);
             }
+            EfEnd();
             float left = Mathf.Clamp01(p.GlassT / Game.GlassTime), heal = 1f - crack;  // time left and healing left, from the middle out
             Line(GlassAt(p, -half * left, -band - 5f), GlassAt(p, half * left, -band - 5f), 1.8f, Game.GlassGold.WithAlpha(0.8f));
             Line(GlassAt(p, -half * heal, -band - 9f), GlassAt(p, half * heal, -band - 9f), 1.8f, Game.GlassHealColor.WithAlpha(0.8f));

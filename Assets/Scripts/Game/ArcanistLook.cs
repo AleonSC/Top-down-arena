@@ -978,9 +978,16 @@ namespace Arena
                     Arc(c - vel * (0.02f * k), R, 2f, main.WithAlpha(0.2f * (1f - k / 4f) * flick * Mathf.Clamp01((sp - 150f) / 400f)), 40);
             GlowDisc(c, R * 1.7f, main, 0.3f * flick);
             Circle(c, R, main.WithAlpha(0.08f), 40);
+            if (Ef3D)
+                EfDome(c, R, R * 0.8f, main.WithAlpha(0.16f * flick));
             for (int i = 0; i < 3; i++)  // ripples closing on the middle (the old crush rings, now running all the time)
             {
                 float ph = Mathf.Repeat(t * 0.8f + i / 3f, 1f);
+                if (Ef3D)  // (up the inside of the dome)
+                {
+                    EfHoop(c, 2f + R * 0.76f * ph, R * Mathf.Sqrt(1f - ph * ph * 0.96f), 2f, main.WithAlpha(0.6f * ph * (1f - ph * ph) * 1.6f * flick), 36);
+                    continue;
+                }
                 Arc(c, R * (1f - ph), 1.5f, main.WithAlpha(0.45f * ph * flick), 36);
             }
             for (int k = 0; k < 3; k++)  // three swirling arms
@@ -1002,23 +1009,33 @@ namespace Arena
             for (int k = 0; k < 6; k++)  // six runes riding the halo
             {
                 float a = -t * 0.7f + MathX.Tau * k / 6f;
-                DrawRune(c + V2.FromAngle(a) * (R + 20f), 5f * (1f + 0.15f * Mathf.Sin(t * 5f + k)), a + t, ArcGold.WithAlpha(0.9f * flick));
+                bool up = EfCard(c + V2.FromAngle(a) * (R + 20f), 20f + 4f * Mathf.Sin(t * 2f + k * 1.7f));
+                DrawRune(c + V2.FromAngle(a) * (R + 20f), 5f * (1f + 0.15f * Mathf.Sin(t * 5f + k)), up ? Mathf.Sin(t + k) * 0.3f : a + t, ArcGold.WithAlpha(0.9f * flick));
+                EfCardEnd(up);
             }
             Arc(c, R + 30f, 2f, main.WithAlpha(0.15f), 48);  // the force meter, hugging the grip
             Arc(c, R + 30f, 2.5f, (low ? CrushRed : ArcGold).WithAlpha(0.85f), 48, -MathX.Pi / 2f, MathX.Tau * Mathf.Clamp01(meter));
+            bool core = EfCard(c, R * 0.8f + 12f);
             DrawRune(c, 7f + 1.5f * Mathf.Sin(t * 6f), t * 3f, ArcGold.WithAlpha(flick));
+            EfCardEnd(core);
             for (int k = 0; k < 10; k++)  // motes drifting round
             {
                 float a = t * (1.2f + k * 0.13f) + k, rr = R * (0.3f + 0.06f * ((k * 37) % 10));
+                if (Ef3D)
+                    EfUp(6f + R * 0.5f * Mathf.Repeat(k * 0.618f + t * 0.12f, 1f));
                 Circle(c + V2.FromAngle(a) * rr, 1.4f, ArcPale.WithAlpha(0.7f * flick), 6);
             }
             int shots = (int)z.Aim;
             for (int k = 0; k < shots; k++)  // the shots it has caught, orbiting inside
             {
                 V2 at = c + V2.FromAngle(t * 4f + MathX.Tau * k / shots) * (R * (0.25f + 0.035f * ((k * 37) % 10)));
+                if (Ef3D)
+                    EfUp(14f + R * 0.4f * Mathf.Repeat(k * 0.618f, 1f) + 4f * Mathf.Sin(t * 3f + k));
                 GlowDisc(at, 9f, ArcGold, 0.7f);
                 Circle(at, 3f, ArcGold, 8);
             }
+            if (Ef3D)
+                EfUp(EfHand);
             if (game == null)
                 return;
             foreach (var e in game.Enemies.Values)  // what it holds, wrapped in force
@@ -1027,7 +1044,7 @@ namespace Arena
                     continue;
                 GlowDisc(e.Disp, e.Radius * 2.2f, ArcViolet, 0.35f);
                 for (int k = 0; k < 8; k++)
-                    Arc(e.Disp, e.Radius + 5f, 1.2f, ArcViolet.WithAlpha(0.8f), 3, t * 3f + MathX.Tau * k / 8f, MathX.Tau / 20f);
+                    EfHoop(e.Disp, e.Radius * (k % 2 == 0 ? 0.7f : 1.5f), e.Radius + 5f, 1.2f, ArcViolet.WithAlpha(0.8f), 3, t * 3f + MathX.Tau * k / 8f, MathX.Tau / 20f);
             }
         }
 

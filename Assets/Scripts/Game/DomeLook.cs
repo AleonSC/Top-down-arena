@@ -26,10 +26,17 @@ namespace Arena
             V2 c = p.DomePos;
             float R = Game.DomeRadius;
 
+            if (Ef3D)  // (a real dome over its rampart of plates)
+            {
+                Circle(c, R, new Rgba(1f, 0.78f, 0.35f, 0.06f * a), 48);
+                EfDome(c, R - 2f, R * 0.5f, new Rgba(1f, 0.78f, 0.35f, 0.2f * a), 16f);
+            }
             // the glass: brighter toward the wall
+            else
             for (int k = 0; k < 4; k++)
                 Circle(c, R * (1f - k * 0.04f), new Rgba(1f, 0.78f, 0.35f, 0.035f * a), 48);
-            Arc(c, R - 10f, 20f, Rgba.Gold.WithAlpha(0.10f * a), 48);
+            if (!Ef3D)
+                Arc(c, R - 10f, 20f, Rgba.Gold.WithAlpha(0.10f * a), 48);
 
             // plates, flashing where an enemy shot is close to the rim
             float step = MathX.Tau / DomePlates, gap = 0.012f;
@@ -43,6 +50,8 @@ namespace Arena
                         flash = 1f;
                 Rgba body = flash > 0f ? new Rgba(1f, 0.94f, 0.78f, 0.95f * a) : new Rgba(0.47f, 0.35f, 0.11f, 0.9f * a);
                 Rgba rim = flash > 0f ? new Rgba(1f, 1f, 1f, a) : new Rgba(0.88f, 0.66f, 0.25f, a);
+                if (EfPlate(c, R - 6f, 9f, a0, sweep, 60f * (1f - drop), 60f * (1f - drop) + 30f, body.Mix(rim, 0.25f), rim, 2, 5f))
+                    continue;
                 Arc(c, R + 1f, 18f, body, 2, a0, sweep);
                 Arc(c, R - 7f, 2f, rim, 2, a0, sweep);
                 Arc(c, R + 9f, 2f, rim, 2, a0, sweep);

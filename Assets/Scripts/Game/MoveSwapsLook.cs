@@ -35,6 +35,7 @@ namespace Arena
             var mc = Game.MaelstromInk;
             float pull = Game.MaelstromPull;
             Arc(p.Disp, pull, 1.2f, mc.WithAlpha(0.22f), 48);
+            EfZone(p.Disp);
             for (int i = 0; i < 10; i++)  // dashes drifting in toward you
             {
                 float f = Mathf.Repeat(t * 0.9f + i * 0.1f, 1f);
@@ -59,6 +60,7 @@ namespace Arena
                 Circle(at, 5f, mc.Mix(Rgba.White, 0.4f), 12);
                 Circle(at, 2.5f, Rgba.White, 8);
             }
+            EfEnd();
         }
 
         /// The Bubble: a soft dome round you, its rim brighter where it's thin, with slow ripples; the gauge runs round the
@@ -68,11 +70,15 @@ namespace Arena
             float rr = Game.BubbleRadius;
             var bc = Game.BubbleInk;
             float hp = Mathf.Clamp01(p.ParryHp / Game.ParryMax(p));
+            EfDome(p.Disp, rr, rr * 0.95f, bc.WithAlpha(0.26f + 0.12f * hp));
             Circle(p.Disp, rr, bc.WithAlpha(0.07f), 40);                                       // the dome's tint
             Arc(p.Disp, rr - 3f, 6f, bc.WithAlpha(0.14f), 40);                                 // inner glow
             Arc(p.Disp, rr, 2f, bc.Mix(Rgba.White, 0.5f).WithAlpha(0.55f + 0.35f * hp), 40);   // the rim
             float hl = p.Aim - 2.2f;  // a highlight arc, as if lit from above-left of your aim
-            Arc(p.Disp, rr - 7f, 3f, Rgba.White.WithAlpha(0.25f), 12, hl, 0.9f);
+            if (Ef3D)
+                EfDomeLine(p.Disp, rr * 0.97f, rr * 0.92f, hl, 0.45f, hl + 0.9f, 0.55f, 3f, Rgba.White.WithAlpha(0.35f), 6);
+            else
+                Arc(p.Disp, rr - 7f, 3f, Rgba.White.WithAlpha(0.25f), 12, hl, 0.9f);
             for (int i = 0; i < 2; i++)  // ripples running out to the rim
             {
                 float f = Mathf.Repeat(t * 0.7f + i * 0.5f, 1f);

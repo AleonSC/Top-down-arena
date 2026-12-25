@@ -81,23 +81,34 @@ namespace Arena
             float el = p.HarvestClock, R = Game.HarvestBallR(p.HarvestBlood);
             bool holding = el >= Game.HarvestRip;
             V2 ball = HarvestBallAt(p, t);
+            float high = Ef3D ? p.Disp.Y - ball.Y : 0f;  // (3D: it hangs over you)
             Circle(p.Disp, R * 0.7f, new Rgba(0f, 0f, 0f, 0.25f), 16);  // its shadow on the floor
             if (!holding)
-                DrawHarvestThreads(ball, el, t);
+                DrawHarvestThreads(ball, high, el, t);
             else if (p.Id == game.MyId)
-                DrawHarvestAim(p, ball);
+                DrawHarvestAim(p, Ef3D ? p.Disp : ball);
+            if (Ef3D)
+            {
+                EfStand(p.Disp, high);  // (the rest is a picture of it, facing you)
+                ball = p.Disp;
+            }
             DrawHarvestBall(ball, R, t, holding ? Mathf.Clamp01((el - Game.HarvestRip) / Mathf.Max(0.1f, p.HarvestHold)) : Mathf.Clamp01(p.HarvestBlood / 30f) * 0.6f);
             if (holding)  // the time left to throw it, a ring from the top
             {
                 float left = Mathf.Clamp01(Game.HarvestLeft(p) / Mathf.Max(0.1f, p.HarvestHold));
                 Arc(ball, R + 22f, 6f, HvAmber.WithAlpha(0.95f), 48, -MathX.Pi / 2f, MathX.Tau * left);
             }
+            EfStandEnd();
         }
 
         /// Look B's tendrils: a faint dotted thread from the ball to each enemy (reaching out, then drawing back), and ten big drops
         /// with trails running down it to the ball. The timing is Game.HarvestStart, so every screen agrees with the host.
-        void DrawHarvestThreads(V2 ball, float el, float t)
+        /// How high a thread is in the 3D view, `u` of the way from the ball down to an enemy.
+        static float HvZ(float high, float u) => 18f + Mathf.Max(0f, high - 18f) * (1f - u) * (1f - u * 0.35f);
+
+        void DrawHarvestThreads(V2 ball, float high, float el, float t)
         {
+            V2 from = ball + new V2(0f, high);  // (3D: the floor under it, the threads coming down from `high`)
             foreach (var e in game.Enemies.Values)
             {
                 if (e.SpawnT > 0f || e.Hp <= 0f)
@@ -106,14 +117,14 @@ namespace Arena
                 float start = Game.HarvestStart(e.Pos.DistanceTo(ball), e.Id);
                 float ext = Mathf.Clamp01((el - start) / 0.3f), ret = Mathf.Clamp01((el - (start + 1.1f)) / 0.3f), reach = ext * (1f - ret);
                 float w = e.Def.IsBoss ? 2f : e.Def.Heavy ? 1.6f : 1f;
-                V2 d = to - ball;
+                V2 d = to - from;
                 float len = Mathf.Max(1f, d.Length), side = e.Id % 2 == 0 ? -1f : 1f;
-                V2 ctrl = (ball + to) * 0.5f + d.Orthogonal() * ((side * len * 0.2f + Mathf.Sin(t * 3f + e.Id * 0.7f) * 16f) / len);
+                V2 ctrl = (from + to) * 0.5f + d.Orthogonal() * ((side * len * 0.2f + Mathf.Sin(t * 3f + e.Id * 0.7f) * 16f) / len);
                 if (reach > 0f)
                 {
                     int dots = Mathf.Clamp((int)(len * reach / 16f), 1, 60);
-                    for (int i = 0; i <= dots; i++)
-                        Circle(HvBez(ball, ctrl, to, reach * i / dots), 2.2f * w, HvThread.WithAlpha(0.55f), 6);
+                    for (int i = 0; i <= dots; i++, EfUp(HvZ(high, reach * i / dots)))
+                        Circle(HvBez(from, ctrl, to, reach * i / dots), 2.2f * w, HvThread.WithAlpha(0.55f), 6);
                 }
                 for (int i = 0; i < Game.HarvestDrops; i++)
                 {
@@ -124,7 +135,8 @@ namespace Arena
                     for (int k = 4; k >= 0; k--)
                     {
                         float u = 1f - Mathf.Clamp01(eq - k * 0.035f);
-                        Circle(HvBez(ball, ctrl, to, u), sz * (1f - k * 0.12f), HvDrop.WithAlpha(k == 0 ? 1f : 0.35f - k * 0.07f), 8);
+                        EfUp(HvZ(high, u));
+                        Circle(HvBez(from, ctrl, to, u), sz * (1f - k * 0.12f), HvDrop.WithAlpha(k == 0 ? 1f : 0.35f - k * 0.07f), 8);
                     }
                 }
             }
@@ -141,14 +153,24 @@ namespace Arena
                     Arc(e.Disp, e.Radius + 6f, 3f, HvAmber.WithAlpha(0.9f), 16);
         }
 
+        static float HvThrowZ(float p) => Game.HarvestLift * (1f - p) + 440f * p * (1f - p);
+
         void DrawHarvestReticle(V2 at, float R, V2 from, float a)
         {
+            EfDown();
             Circle(at, R, new Rgba(1f, 0.24f, 0.35f, 0.08f * a), 48);
             for (int k = 0; k < 40; k += 2)  // the dashed edge
                 Arc(at, R, 3f, new Rgba(1f, 0.47f, 0.55f, 0.85f * a), 3, MathX.Tau * k / 40f, MathX.Tau / 40f);
             Arc(at, R * 0.5f, 2.5f, new Rgba(1f, 0.82f, 0.84f, 0.55f * a), 40);  // the core
             Line(at + new V2(-14f, 0f), at + new V2(14f, 0f), 2.5f, new Rgba(1f, 0.82f, 0.84f, 0.7f * a));
             Line(at + new V2(0f, -14f), at + new V2(0f, 14f), 2.5f, new Rgba(1f, 0.82f, 0.84f, 0.7f * a));
+            EfUp();
+            if (Ef3D)  // (from over your head, up and down onto it)
+            {
+                for (int i = 1; i < 24; i += 2)
+                    EfBall(V2.Lerp(from, at, i / 24f), HvThrowZ(i / 24f), 2.4f, new Rgba(1f, 0.82f, 0.84f, 0.6f * a), 6);
+                return;
+            }
             V2 ctrl = new V2((from.X + at.X) * 0.5f, Mathf.Min(from.Y, at.Y) - 140f);
             for (int i = 1; i < 24; i += 2)  // the lob's path, dotted
                 Circle(HvBez(from, ctrl, at, i / 24f), 2.2f, new Rgba(1f, 0.82f, 0.84f, 0.45f * a), 6);
@@ -164,15 +186,26 @@ namespace Arena
                 float p = age / Game.HarvestThrowT;
                 V2 g = V2.Lerp(fx.Pos, land, p);
                 V2 at = g + new V2(0f, -Game.HarvestLift * (1f - p) - 440f * p * (1f - p));
-                DrawHarvestReticle(land, R, fx.Pos + new V2(0f, -Game.HarvestLift), 0.8f);
+                DrawHarvestReticle(land, R, fx.Pos + new V2(0f, Ef3D ? 0f : -Game.HarvestLift), 0.8f);
                 Circle(g, ballR * 0.8f, new Rgba(0f, 0f, 0f, 0.3f), 16);
                 for (int k = 6; k >= 1; k--)  // a trail of drops
                 {
                     float q = Mathf.Max(0f, p - k * 0.04f);
                     V2 gq = V2.Lerp(fx.Pos, land, q);
+                    if (Ef3D)
+                    {
+                        EfBall(gq, HvThrowZ(q), Mathf.Max(3f, ballR * 0.3f - k * 1.5f), HvDrop.WithAlpha(0.8f - k * 0.1f), 8);
+                        continue;
+                    }
                     Circle(gq + new V2(0f, -Game.HarvestLift * (1f - q) - 440f * q * (1f - q)), Mathf.Max(3f, ballR * 0.3f - k * 1.5f), HvDrop.WithAlpha(0.5f - k * 0.07f), 8);
                 }
+                if (Ef3D)
+                {
+                    EfStand(g, HvThrowZ(p));  // (a picture of it, facing you)
+                    at = g;
+                }
                 DrawHarvestBall(at, ballR * (1f + 0.12f * Mathf.Sin(p * MathX.Pi)), age * 1.5f, 1f);
+                EfStandEnd();
                 return;
             }
             float a = age - Game.HarvestThrowT;
@@ -190,9 +223,11 @@ namespace Arena
                 for (int k = 0; k < 28; k++)
                 {
                     float ang = CavHash(k * 3) * MathX.Tau, dist = R * (0.35f + 0.65f * CavHash(k * 7 + 1)) * (1f - Mathf.Pow(1f - a / 0.7f, 2f));
+                    EfUp(EfArcUp(a / 0.7f, 8f, 26f + 50f * CavHash(k * 11 + 5)));
                     Circle(land + V2.FromAngle(ang) * dist, 4f * (1f - a / 0.7f) + 1f, HvDrop.WithAlpha(1f - a / 0.7f), 6);
                 }
             float al = Mathf.Clamp01(a / 0.2f) * Mathf.Clamp01((4.5f - a) / 1.2f);  // the stain
+            EfDown();
             if (al > 0.01f)
             {
                 for (int k = 0; k < 9; k++)
