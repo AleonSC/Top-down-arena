@@ -1,7 +1,7 @@
 """The Devourer's throat kit for the game's 3D view (Assets/Scripts/Game/Views/Arena/ThroatArena.cs): walls of wet hide with muscle, gills, blisters and
 mouths in it, ribs, the lip it rolls over the wall's edge in, fangs and a spine for the tops, a stomach's lining for a floor and back teeth for crates,
 each baked in Blender from the mockup's own flesh (../ArenaMockup/tissue.py), all on one picture (bake.py).
-Usage: ../.venv/bin/python throat.py [out file]     (../build.sh throat runs it; about 11 minutes)
+Usage: ../.venv/bin/python throat.py [out file]     (../build.sh throat runs it; about 18 minutes)
 
 Every panel is alike at its two ends, its folds and its marbling both, so any fits beside any other; a rib lies over each joint. lit<name>: only what glows
 in that panel, and what it throws on the flesh round it. The walls are looked down on a little (DOWN) and drawn pulled up to their full height again."""
