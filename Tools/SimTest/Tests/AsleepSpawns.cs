@@ -28,12 +28,12 @@ static partial class Program
         Action noPicks = () => { foreach (var p in g.Players.Values) { p.PendingPicks = p.PendingLegendary = p.PendingMods = p.PendingCards = 0; p.LegendaryQueue.Clear(); p.Offer = null; p.InvulnT = 1f; } };
         Run(s, dt, 20f, () => g.State == MatchState.Fighting && g.Wave == 6, noPicks);
         foreach (var gg in new[] { g, cg }) { gg.Diff.Set(DiffKnob.ArenaExpanding, 1f); gg.Expanded.Clear(); gg.Nodes.Clear(); gg.ExpandOpen = true; }
-        Run(s, dt, 0.6f, () => cg.Expanded.Count == 2, noPicks);
+        Run(s, dt, 0.6f, () => cg.Expanded.Count == CoreBoxes, noPicks);
         g.Players[2].Hand[0] = (int)Expansion.MakePieceCardMods(PieceShape.Mono, 0);
         var opt = Expansion.PlacementsFor(g.Expanded, PieceShape.Mono).First();
         cg.PlayPieceCard(0, opt.Orient, opt.X, opt.Y);
-        Run(s, dt, 1f, () => cg.Expanded.Count > 2, noPicks);
-        var room = g.Expanded[2];
+        Run(s, dt, 1f, () => cg.Expanded.Count > CoreBoxes, noPicks);
+        var room = g.Expanded[CoreBoxes];
         var before = new HashSet<int>(g.Enemies.Keys);
         var keep = CellLayouts.All;
         CellLayouts.All = new[] { lay };
@@ -55,7 +55,7 @@ static partial class Program
             foreach (var p in g.Players.Values) { p.Hp = p.MaxHp; p.Downed = false; p.Pos = at + new V2(off, 0f); }
             foreach (var e in asleep) if (e.Dormant) e.Pos = at;
         };
-        room.Unseen = false; g.Expanded[2] = room;  // (a struct: put it back)
+        room.Unseen = false; g.Expanded[CoreBoxes] = room;  // (a struct: put it back)
         Run(s, dt, 1.5f, null, holdAt(reach + 120f));
         Check(plain.All(e => !e.Dormant) && asleep.All(e => e.Dormant), "with the room seen the plain sleepers wake but the asleep ones sleep on outside their radius (" + plain.Count(e => !e.Dormant) + " woke, " + asleep.Count(e => e.Dormant) + " asleep, room unseen " + room.Unseen + ")");
         var hurt = typeof(Game).GetMethod("HurtEnemy", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);

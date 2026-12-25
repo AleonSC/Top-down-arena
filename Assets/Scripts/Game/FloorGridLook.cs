@@ -18,7 +18,7 @@ namespace Arena
 
         const float FloorViewPad = 96f;  // DrawFloorGrid's cut round the view: more than a line ever bends
         const float FloorSeg = 25f, FloorR = 120f, FloorPush = 9f, FloorDrag = 0.035f;
-        float FloorStepY = RoomTraps.Tile;  // the square's height (the core's squares are a hair off square: CoreLayouts.SquareW/SquareH)
+        float FloorStepY = RoomTraps.Tile;  // the square's height
         float FloorStep = RoomTraps.Tile;  // the grid's square: the world's 50 px, or a grid piece's cell's own (CellLayouts.Square) while DrawRoomFloor draws one
 
         struct FloorPull { public V2 Pos, Vel; public Rgba Col; }

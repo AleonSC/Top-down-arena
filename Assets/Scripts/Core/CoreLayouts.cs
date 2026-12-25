@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace Arena
 {
     /// The core's floor plans (Docs/Mockups/core-layouts.html): hand-made layouts for the
-    /// Grid run's 2 x 1 cell core (1800 x 900, owner Dec 1: redrawn for it). Each keeps the 6 door spots and the boss gate's floor in the middle clear.
+    /// Grid run's core, 2 x 2 cells (1800 x 1800, owner Dec 25: was 2 x 1). Each keeps the 8 door spots and the boss gate's floor in the middle clear.
     /// Walls are the only hard obstacles (a pillar is a square wall block, one or two squares); every other obstacle is crates, always a
     /// pair, a 2 x 2 block, or a heavy pair. Everything sits on the core's own grid (CoreLayouts.Sq squares, the cells' size in the world): walls
     /// one square thick with their edges on grid lines, crates one to a square on its middle.
@@ -16,7 +16,7 @@ namespace Arena
     {
         public CoreLayoutId Id;
         public string Name, Blurb;
-        /// The whole room (owner Dec 2: no mirroring), in the core's own frame (0..2400 x 0..1200, CoreLayouts.Sq squares): {0, x, y, w, h} wall,
+        /// The whole room (owner Dec 2: no mirroring), in the core's own frame (0..2400 x 0..2400, CoreLayouts.Sq squares): {0, x, y, w, h} wall,
         /// {1, x, y, r} pillar, {2, x, y} crate, {3, x, y} heavy crate; and since Dec 3 the Cell Editor's other things (`CoreLayouts.Chest` ...;
         /// 4 and 5, the sleeper and loot spots, are retired: `Kept`): {6, x, y, chest} chest (a `ChestKind` + 1), {7, x, y, w, h} pit, {8, x, y, r} round pit,
         /// {9, trap...} a set trap laid out as a `CellLayout.SetTraps` row (kind, x, y, w, h, phase[, motion, amount]) in the core's frame;
@@ -27,31 +27,36 @@ namespace Arena
 
     public static class CoreLayouts
     {
-        /// The plans' frame (owner Dec 1: the core on the cells' grid): 24 x 12 squares of Sq units, a wall at least one square thick,
+        /// The core in lattice cells, across and down (its rooms: GridRooms.cs GridCore).
+        public const int Cols = 2, Rows = 2;
+        /// The plans' frame (owner Dec 1: the core on the cells' grid): 24 x 24 squares of Sq units, a wall at least one square thick,
         /// crates on square middles. The frame's edges are the core walls' faces.
-        public const int W = 2400, H = 1200, Sq = 100;
-        /// The core in the world: 2 x 1 cells.
-        public const int WorldW = 2 * Expansion.GridCell, WorldH = Expansion.GridCell;
-        /// Laid out as its two cells are (owner Dec 2): each half of the frame is a cell's 12 x 12 squares (CellLayouts.Square, Inset px
+        public const int W = Cols * CellFrame, H = Rows * CellFrame, Sq = 100, CellFrame = 1200;
+        /// The core in the world.
+        public const int WorldW = Cols * Expansion.GridCell, WorldH = Rows * Expansion.GridCell;
+        /// Laid out as its cells are (owner Dec 2): each quarter of the frame is a cell's 12 x 12 squares (CellLayouts.Square, Inset px
         /// in off its lattice lines), with the gutter between the cells (two Insets, half a square) in the middle, so the core's floor
         /// lines up with every other cell's.
         public const float Inset = CellLayouts.Inset;
-        public const float SquareW = CellLayouts.Square, SquareH = CellLayouts.Square;
         public static V2 InnerMin => new V2(Expansion.GridX0 + Inset, Expansion.GridY0 + Inset);
         public static V2 InnerMax => new V2(Expansion.GridX0 + WorldW - Inset, Expansion.GridY0 + WorldH - Inset);
 
-        /// A point of the core's frame (0..W x 0..H) in the world.
-        /// The left half goes in the left cell, the right half in the right one; the frame's middle line is the cells' lattice line
-        /// (so anything across it spans the gutter).
-        public static V2 ToWorld(float x, float y) => new V2(XToWorld(x), Expansion.GridY0 + Inset + y * SquareH / Sq);
+        /// A point of the core's frame (0..W x 0..H) in the world. Each quarter goes in its own cell; the frame's middle lines are the cells'
+        /// lattice lines (so anything across one spans the gutter).
+        public static V2 ToWorld(float x, float y) => new V2(Along(x, Expansion.GridX0), Along(y, Expansion.GridY0));
 
-        public static float XToWorld(float x)
+        /// A frame coordinate in the world along one axis, `origin` the core's edge there.
+        static float Along(float v, float origin)
         {
-            const float half = W / 2f;
-            if (Math.Abs(x - half) < 0.01f)
-                return Expansion.GridX0 + Expansion.GridCell;
-            return x < half ? Expansion.GridX0 + Inset + x * SquareW / Sq : Expansion.GridX0 + Expansion.GridCell + Inset + (x - half) * SquareW / Sq;
+            for (int k = 1; k < Cols || k < Rows; k++)
+                if (Math.Abs(v - k * CellFrame) < 0.01f)
+                    return origin + k * Expansion.GridCell;
+            int cell = Math.Max(0, Math.Min(Math.Max(Cols, Rows) - 1, (int)Math.Floor(v / CellFrame)));
+            return origin + cell * Expansion.GridCell + Inset + (v - cell * CellFrame) * Square / Sq;
         }
+
+        /// A square of the plans in px (the cells' own).
+        public const float Square = CellLayouts.Square;
 
         public const int GateClear = 350;      // nothing within this of the core's middle (the boss gate and the boss fight's floor), in the frame
         public const int LaneHalf = 150, LaneDeep = 350;  // each door spot's lane (the middle of each cell's side): this wide either side, this deep into the room
@@ -153,15 +158,15 @@ namespace Arena
             return new[] { p[1] - r, p[2] - r, p[1] + r, p[2] + r };
         }
 
-        /// The core frame's units in the world (a square is Sq, SquareW px).
-        public const float FrameToWorld = SquareW / Sq;
+        /// The core frame's units in the world (a square is Sq units, Square px).
+        public const float FrameToWorld = Square / Sq;
 
         // The plans (owner Dec 4, Docs/CleanSlate.md: the ten old ones retired to Retired/CoreLayouts.txt; yours are made with the Grid Core
         // tab's NEW and SAVE adds them here). Their `Id` is their place in the list (`Reindex`).
         static CoreLayout[] all =
         {
             new CoreLayout { Name = "Core", Blurb = "",
-                Pieces = new[] { P(0, 350, 350, 50, 150), P(0, 350, 700, 50, 100), P(0, 2000, 400, 50, 100), P(0, 2000, 700, 50, 100), P(0, 2000, 1000, 50, 200), P(0, 350, 1000, 50, 200), P(0, 350, 0, 50, 200), P(0, 2000, 0, 50, 200), P(0, 100, 100, 100, 100), P(0, 100, 1000, 100, 100), P(0, 2200, 1000, 100, 100), P(0, 2200, 100, 100, 100), P(0, 2200, 300, 100, 100), P(0, 2200, 800, 100, 100), P(0, 100, 800, 100, 100), P(0, 100, 300, 100, 100), P(2, 450, 50), P(2, 450, 150), P(2, 550, 150), P(2, 550, 50), P(2, 650, 50), P(2, 650, 150), P(2, 1950, 50), P(2, 1950, 150), P(2, 1850, 150), P(2, 1750, 50), P(2, 1750, 150), P(2, 1950, 1050), P(2, 1950, 1150), P(2, 1850, 1050), P(2, 1850, 1150), P(2, 1750, 1050), P(2, 1750, 1150), P(2, 450, 1050), P(2, 450, 1150), P(2, 550, 1050), P(2, 650, 1050), P(2, 650, 1150), P(2, 750, 1050), P(2, 750, 1150), P(2, 1650, 1050), P(2, 1650, 1150), P(2, 1650, 50), P(2, 1650, 150), P(2, 750, 50), P(2, 750, 150), P(0, 1050, 850, 50, 50), P(0, 1300, 850, 50, 50), P(0, 1050, 300, 50, 50), P(0, 1300, 300, 50, 50), P(0, 1850, 600, 50, 200), P(0, 500, 400, 50, 200), P(9, 0, 450, 450, 0, 0, 0), P(9, 0, 1950, 750, 0, 0, 0), P(0, 900, 1000, 600, 50), P(0, 350, 800, 750, 50), P(0, 1300, 800, 750, 50), P(0, 400, 350, 700, 50), P(0, 1300, 350, 750, 50), P(0, 1050, 250, 100, 50), P(0, 1250, 250, 100, 50), P(0, 1050, 900, 100, 50), P(0, 1250, 900, 100, 50), P(0, 1450, 950, 50, 50), P(0, 900, 950, 50, 50), P(0, 900, 150, 600, 50), P(0, 900, 200, 50, 50), P(0, 1450, 200, 50, 50), P(0, 800, 300, 50, 50), P(0, 1550, 300, 50, 50), P(0, 1550, 850, 50, 50), P(0, 800, 850, 50, 50), P(2, 1850, 50), P(2, 550, 1150) } },
+                Pieces = new[] { P(0, 350, 350, 50, 150), P(0, 350, 1900, 50, 100), P(0, 2000, 400, 50, 100), P(0, 2000, 1900, 50, 100), P(0, 2000, 2200, 50, 200), P(0, 350, 2200, 50, 200), P(0, 350, 0, 50, 200), P(0, 2000, 0, 50, 200), P(2, 450, 50), P(2, 450, 150), P(2, 550, 150), P(2, 550, 50), P(2, 650, 50), P(2, 650, 150), P(2, 1950, 50), P(2, 1950, 150), P(2, 1850, 150), P(2, 1750, 50), P(2, 1750, 150), P(2, 1950, 2250), P(2, 1950, 2350), P(2, 1850, 2250), P(2, 1850, 2350), P(2, 1750, 2250), P(2, 1750, 2350), P(2, 450, 2250), P(2, 450, 2350), P(2, 550, 2250), P(2, 650, 2250), P(2, 650, 2350), P(2, 750, 2250), P(2, 750, 2350), P(2, 1650, 2250), P(2, 1650, 2350), P(2, 1650, 50), P(2, 1650, 150), P(2, 750, 50), P(2, 750, 150), P(0, 1050, 2050, 50, 50), P(0, 1300, 2050, 50, 50), P(0, 1050, 300, 50, 50), P(0, 1300, 300, 50, 50), P(0, 1850, 1800, 50, 200), P(0, 500, 400, 50, 200), P(9, 0, 450, 450, 0, 0, 0), P(9, 0, 1950, 1950, 0, 0, 0), P(0, 900, 2200, 600, 50), P(0, 350, 2000, 750, 50), P(0, 1300, 2000, 750, 50), P(0, 400, 350, 700, 50), P(0, 1300, 350, 750, 50), P(0, 1050, 250, 100, 50), P(0, 1250, 250, 100, 50), P(0, 1050, 2100, 100, 50), P(0, 1250, 2100, 100, 50), P(0, 1450, 2150, 50, 50), P(0, 900, 2150, 50, 50), P(0, 900, 150, 600, 50), P(0, 900, 200, 50, 50), P(0, 1450, 200, 50, 50), P(0, 800, 300, 50, 50), P(0, 1550, 300, 50, 50), P(0, 1550, 2050, 50, 50), P(0, 800, 2050, 50, 50), P(2, 1850, 50), P(2, 550, 2350), P(0, 100, 100, 100, 100), P(0, 100, 300, 100, 100), P(0, 100, 800, 100, 100), P(0, 100, 1000, 100, 100), P(0, 100, 1300, 100, 100), P(0, 100, 1500, 100, 100), P(0, 100, 2000, 100, 100), P(0, 100, 2200, 100, 100), P(0, 2200, 100, 100, 100), P(0, 2200, 300, 100, 100), P(0, 2200, 800, 100, 100), P(0, 2200, 1000, 100, 100), P(0, 2200, 1300, 100, 100), P(0, 2200, 1500, 100, 100), P(0, 2200, 2000, 100, 100), P(0, 2200, 2200, 100, 100), P(0, 350, 700, 50, 350), P(0, 2000, 700, 50, 350), P(0, 350, 1350, 50, 350), P(0, 2000, 1350, 50, 350), P(0, 400, 1000, 50, 50), P(0, 1950, 1000, 50, 50), P(0, 400, 1350, 50, 50), P(0, 1950, 1350, 50, 50), P(0, 700, 750, 150, 50), P(0, 1550, 750, 150, 50), P(0, 700, 1600, 150, 50), P(0, 1550, 1600, 150, 50), P(0, 700, 800, 50, 100), P(0, 1650, 800, 50, 100), P(0, 700, 1500, 50, 100), P(0, 1650, 1500, 50, 100), P(2, 800, 850), P(2, 1600, 850), P(2, 800, 1550), P(2, 1600, 1550) } },
         };
 
         /// The plans, in order (an id is a place in the list). Most this many: `Game.CoreLayoutsUsed` keeps a bit each.
@@ -219,7 +224,23 @@ namespace Arena
             return l == null ? new List<int[]>() : new List<int[]>(l.Pieces);
         }
 
-        /// An edit made before Dec 2 (the quarter, or the half for Shattered Plaza and Trenches) as the whole room it stood for.
+        /// The frame's height when the core was one cell high (until Dec 25): a plan from then stands in the middle of today's (`Lift`).
+        public const int OldH = CellFrame;
+
+        /// A piece of a plan drawn when the core was one cell high, moved to the middle of today's frame.
+        public static int[] Lift(int[] p)
+        {
+            var q = (int[])p.Clone();
+            const int up = (H - OldH) / 2;
+            int y = p[0] == Trap || p[0] == Floor ? 3 : 2;  // (a trap's and a moving floor's kind comes before their place)
+            if (q.Length > y)
+                q[y] += up;
+            if (p[0] == Trap && p.Length > 5 && p[1] == (int)TrapKind.Laser)
+                q[5] += up;  // (a laser's other end)
+            return q;
+        }
+
+        /// An edit made before Dec 2 (the quarter, or the half for Shattered Plaza and Trenches) as the whole room it stood for (in the frame of then: `Lift` it).
         public static int[][] Unfold(string name, int[][] pieces)
         {
             bool turned = name == "Shattered Plaza" || name == "Trenches";
@@ -251,7 +272,7 @@ namespace Arena
             if (acrossX)
                 q[1] = p[0] == 0 ? W - p[1] - p[3] : W - p[1];
             else
-                q[2] = p[0] == 0 ? H - p[2] - p[4] : H - p[2];
+                q[2] = p[0] == 0 ? OldH - p[2] - p[4] : OldH - p[2];
             return q;
         }
 

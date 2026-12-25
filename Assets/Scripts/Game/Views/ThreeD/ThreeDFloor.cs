@@ -49,8 +49,9 @@ namespace Arena
             if (game.RoomsOn)
             {
                 var hub = System.Array.Find(game.CurrentWorld.Areas, a => a.Hub);
-                lo = hub.Min;
-                hi = hub.Max;
+                bool core = game.CurrentWorld.GridCore;  // (a Grid run's hub is only the middle of its core)
+                lo = core ? Expansion.CoreMin : hub.Min;
+                hi = core ? Expansion.CoreMax : hub.Max;
             }
             else if (game.BossArenaOn)
             {

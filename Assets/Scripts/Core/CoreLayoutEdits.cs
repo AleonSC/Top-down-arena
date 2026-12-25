@@ -13,6 +13,10 @@ namespace Arena
         public const string FileName = "CoreLayoutEdits.txt";
         /// The header line that marks a file of whole-room edits (Dec 2); a file without it is unfolded (`CoreLayouts.Unfold`).
         public const string Whole = "#! whole rooms";
+        /// The header line that marks a file drawn for the 2 x 2 cell core (Dec 25); an older file's plans go to its middle (`CoreLayouts.Lift`).
+        public const string Square = "#! 2 x 2 cells";
+        /// Both header lines, as today's files have them.
+        public const string Header = Whole + "\n" + Square;
 
         static Dictionary<string, int[][]> original;  // (by name: the code's plans; a plan of yours not in the code yet has none)
 
@@ -126,12 +130,12 @@ namespace Arena
         {
             const int W = CoreLayouts.W, H = CoreLayouts.H;
             var doors = new List<int[]>();
-            for (int x = W / 4; x < W; x += W / 2)  // (a door spot in the middle of each cell along a wall: two cells across, one down)
+            for (int x = CoreLayouts.CellFrame / 2; x < W; x += CoreLayouts.CellFrame)  // (a door spot in the middle of each cell along a wall)
             {
                 doors.Add(new[] { x - CoreLayouts.LaneHalf, 0, x + CoreLayouts.LaneHalf, CoreLayouts.LaneDeep });
                 doors.Add(new[] { x - CoreLayouts.LaneHalf, H - CoreLayouts.LaneDeep, x + CoreLayouts.LaneHalf, H });
             }
-            for (int y = H / 2; y < H; y += H)
+            for (int y = CoreLayouts.CellFrame / 2; y < H; y += CoreLayouts.CellFrame)
             {
                 doors.Add(new[] { 0, y - CoreLayouts.LaneHalf, CoreLayouts.LaneDeep, y + CoreLayouts.LaneHalf });
                 doors.Add(new[] { W - CoreLayouts.LaneDeep, y - CoreLayouts.LaneHalf, W, y + CoreLayouts.LaneHalf });
@@ -191,7 +195,7 @@ namespace Arena
             var sb = new StringBuilder();
             sb.Append("#! Core floor plans edited in the game (F1 > LABS > CELL EDITOR > GRID CORE). One line per layout: name, pieces (kind,x,y,w,h / 1,x,y,r / 2,x,y / 3,x,y) separated by ;, tab separated.\n");
             sb.Append("#! SAVE in the Cell Editor (Unity editor, this file in the project folder) writes them into the code\n");
-            sb.Append(Whole).Append('\n');
+            sb.Append(Header).Append('\n');
             for (int i = 0; i < CoreLayouts.All.Length; i++)
                 if (IsEdited(i))
                     sb.Append(Line(CoreLayouts.All[i].Name, CoreLayouts.All[i].Pieces)).Append('\n');
@@ -202,7 +206,7 @@ namespace Arena
         {
             Snapshot();
             int n = 0;
-            bool whole = content.Contains(Whole);
+            bool whole = content.Contains(Whole), square = content.Contains(Square);
             foreach (var raw in content.Split('\n'))
             {
                 string line = raw.TrimEnd('\r');
@@ -231,7 +235,8 @@ namespace Arena
                             if (CoreLayouts.Kept(v))  // (a retired sleeper or loot spot is dropped, Docs/CleanSlate.md)
                                 pieces.Add(v);
                         }
-                    Set(index, whole ? pieces.ToArray() : CoreLayouts.Unfold(f[0], pieces.ToArray()));
+                    var drawn = whole ? pieces.ToArray() : CoreLayouts.Unfold(f[0], pieces.ToArray());
+                    Set(index, square ? drawn : Array.ConvertAll(drawn, CoreLayouts.Lift));
                     n++;
                 }
                 catch (FormatException)

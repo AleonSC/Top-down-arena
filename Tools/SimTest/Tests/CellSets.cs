@@ -86,15 +86,15 @@ static partial class Program
                 gg.Diff.Set(DiffKnob.ArenaExpanding, 1f);
                 gg.Expanded.Clear(); gg.Nodes.Clear(); gg.ExpandOpen = true;
             }
-            Run(s, dt, 0.6f, () => cg.Expanded.Count == 2, noPicks);
+            Run(s, dt, 0.6f, () => cg.Expanded.Count == CoreBoxes, noPicks);
             int mods = PieceMods.Combat.Set(PieceMods.Loot.Set(0, (int)ChestKind.Relic + 1), 1);
             g.Players[g.MyId].Hand[0] = (int)Expansion.MakePieceCardMods(PieceShape.Mono, mods);
             var opt = Expansion.PlacementsFor(g.Expanded, PieceShape.Mono).First();
             int nodes = g.Nodes.Count;
             g.PlayPieceCard(0, opt.Orient, opt.X, opt.Y);
-            Run(s, dt, 1f, () => cg.Expanded.Count == 3, noPicks);
-            var built = g.Expanded[2];
-            Check(built.Sets == (CellSets.RoomCombat | CellSets.RoomLoot) && cg.Expanded.Count == 3 && cg.Expanded[2].Sets == built.Sets, "the piece's room carries its Combat and Loot bits, on the friend's screen too");
+            Run(s, dt, 1f, () => cg.Expanded.Count == CoreBoxes + 1, noPicks);
+            var built = g.Expanded[CoreBoxes];
+            Check(built.Sets == (CellSets.RoomCombat | CellSets.RoomLoot) && cg.Expanded.Count == CoreBoxes + 1 && cg.Expanded[CoreBoxes].Sets == built.Sets, "the piece's room carries its Combat and Loot bits, on the friend's screen too");
             int slowHost = RoomTraps.For(g.Expanded).Count(t => t.Kind == TrapKind.Slow), slowFriend = RoomTraps.For(cg.Expanded).Count(t => t.Kind == TrapKind.Slow);
             Check(slowHost == 1 && slowFriend == 1, "both games build the Combat set's slow field (" + slowHost + ", " + slowFriend + ")");
             var mid = new V2(built.X + Expansion.GridCell / 2, built.Y + Expansion.GridCell / 2);

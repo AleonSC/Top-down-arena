@@ -25,21 +25,21 @@ static partial class Program
             Check(opts.Count > 0 && aligned && free && openRoom, Expansion.PieceShapeName(kv.Key) + ": " + opts.Count + " places round the core, every box on the lattice, free, one open room");
         }
 
-        Check(Expansion.PieceShapeRooms(core, PieceShape.Domino, 0, 2100, 0, out why) == null && why == "Off the grid", "a piece off the lattice is refused (" + why + ")");
-        Check(Expansion.PieceShapeRooms(core, PieceShape.Mono, 0, 8000 - 100, 0, out why) == null, "far from the map is refused (" + why + ")");
-        Check(Expansion.PieceShapeRooms(core, PieceShape.Mono, 0, -100, 0, out why) == null && why.StartsWith("Overlaps"), "on top of the core is refused (" + why + ")");
-        Check(Expansion.PieceShapeRooms(core, PieceShape.Mono, 99, 1700, 0, out why) == null && why == "No such turn", "no such turn is refused");
+        Check(Expansion.PieceShapeRooms(core, PieceShape.Domino, 0, 2100, Expansion.GridY0, out why) == null && why == "Off the grid", "a piece off the lattice is refused (" + why + ")");
+        Check(Expansion.PieceShapeRooms(core, PieceShape.Mono, 0, 9 * Expansion.GridCell - 100, Expansion.GridY0, out why) == null, "far from the map is refused (" + why + ")");
+        Check(Expansion.PieceShapeRooms(core, PieceShape.Mono, 0, -100, Expansion.GridY0, out why) == null && why.StartsWith("Overlaps"), "on top of the core is refused (" + why + ")");
+        Check(Expansion.PieceShapeRooms(core, PieceShape.Mono, 99, 1700, Expansion.GridY0, out why) == null && why == "No such turn", "no such turn is refused");
 
         // Gaps: a single on the core's top left and one up the right side leave one cell between them over the core; a piece fits in it if it
         // fits, and nothing overlaps what is built.
         var map = new List<ExpansionRoom>(core);
-        foreach (var at in new[] { new[] { -100, -900 }, new[] { 1700, 0 }, new[] { 1700, -900 } })
+        foreach (var at in new[] { new[] { -100, -1350 }, new[] { 1700, -450 }, new[] { 1700, -1350 } })
         {
             var r = Expansion.PieceShapeRooms(map, PieceShape.Mono, 0, at[0], at[1], out why);
             Check(r != null, "a single at (" + at[0] + ", " + at[1] + ") (" + why + ")");
             if (r != null) map.AddRange(r);
         }
-        Func<PieceShape, bool> coversGap = p => Expansion.PlacementsFor(map, p).Any(o => o.Rooms.Any(r => 1250 > r.X && 1250 < r.X1 && -450 > r.Y && -450 < r.Y1));
+        Func<PieceShape, bool> coversGap = p => Expansion.PlacementsFor(map, p).Any(o => o.Rooms.Any(r => 1250 > r.X && 1250 < r.X1 && -900 > r.Y && -900 < r.Y1));
         Check(coversGap(PieceShape.Mono) && coversGap(PieceShape.Domino) && coversGap(PieceShape.TriI) && coversGap(PieceShape.TetI) && coversGap(PieceShape.TetL), "the gap takes a single, a domino, a line of 3, a line of 4 and an L");
         bool clean = true;
         foreach (PieceShape p in Enum.GetValues(typeof(PieceShape)))
@@ -252,8 +252,8 @@ static partial class Program
             gg.Diff.Set(DiffKnob.ArenaExpanding, 1f);
             gg.Expanded.Clear(); gg.Nodes.Clear(); gg.ExpandOpen = true;
         }
-        Run(s, dt, 0.6f, () => cg.Expanded.Count == 2, noPicks);
-        Check(g.Expanded.Count == 2 && cg.Expanded.Count == 2, "the core is up first");
+        Run(s, dt, 0.6f, () => cg.Expanded.Count == CoreBoxes, noPicks);
+        Check(g.Expanded.Count == CoreBoxes && cg.Expanded.Count == CoreBoxes, "the core is up first");
 
         // The first build round deals the hand: the starting pick (one of two pieces), then a wave card pick (the round's basic piece or a dropped card), and the friend's game has them.
         Check(!Game.WaveCardRound(4) && Game.WaveCardRound(5) && !Game.WaveCardRound(6) && Game.WaveCardRound(10) && !Game.WaveCardRound(0), "a wave card pick comes every five waves (5, 10, ...)");
@@ -290,8 +290,8 @@ static partial class Program
         var card = (PieceCard)friend.Hand[0];
         var opt = Expansion.PlacementsFor(g.Expanded, Expansion.ShapeOfPieceCard(card)).First();
         cg.PlayPieceCard(0, opt.Orient, opt.X, opt.Y);
-        Run(s, dt, 1f, () => cg.Expanded.Count == 2 + opt.Rooms.Count, noPicks);
-        Check(g.Expanded.Count == 2 + opt.Rooms.Count && cg.Expanded.Count == g.Expanded.Count && g.Expanded.Skip(2).All(r => r.Owner == 2 && r.Kind == Arena.RoomKind.Combat), "the friend's piece is built at once on both screens, all its boxes theirs");
+        Run(s, dt, 1f, () => cg.Expanded.Count == CoreBoxes + opt.Rooms.Count, noPicks);
+        Check(g.Expanded.Count == CoreBoxes + opt.Rooms.Count && cg.Expanded.Count == g.Expanded.Count && g.Expanded.Skip(CoreBoxes).All(r => r.Owner == 2 && r.Kind == Arena.RoomKind.Combat), "the friend's piece is built at once on both screens, all its boxes theirs");
         Run(s, dt, 0.5f, () => Game.HandCount(cg.Players[2]) == 1, noPicks);
         Check(Game.HandCount(friend) == 1 && Game.HandCount(cg.Players[2]) == 1 && friend.Vectors == vec && Expansion.BoughtCount(g.Expanded) == 1, "the card leaves the hand, it cost nothing, and the open room counts as one room");
 

@@ -9,6 +9,7 @@ namespace Arena
         public string Name;
         public V2 Min, Max;
         public bool Hub, Hall, Vault;
+        public bool Core;       // one of a Grid run's free core rooms round the hub (GridRooms.cs): with it they are one open room
         public bool Floating, Sealed;  // a floating room off the map, and one nobody has connected yet (Expansion.cs)
         public bool Arriving;   // a piece placed this break: walled shut till the next wave starts (ArrivingRooms.cs)
         public byte Surprise;   // a surprise room: 1 + its SurpriseShape (Docs/SurpriseRooms.md); 0: none

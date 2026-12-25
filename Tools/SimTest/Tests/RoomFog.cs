@@ -72,8 +72,8 @@ static partial class Program
             gg.Diff.Set(DiffKnob.ArenaExpanding, 1f);
             gg.Expanded.Clear(); gg.Nodes.Clear(); gg.ExpandOpen = true;
         }
-        Run(s, dt, 0.6f, () => cg.Expanded.Count == 2, noPicks);
-        Check(g.Expanded.Count == 2 && g.Expanded.All(r => !r.Unseen) && cg.Expanded.All(r => !r.Unseen), "the core starts seen");
+        Run(s, dt, 0.6f, () => cg.Expanded.Count == CoreBoxes, noPicks);
+        Check(g.Expanded.Count == CoreBoxes && g.Expanded.All(r => !r.Unseen) && cg.Expanded.All(r => !r.Unseen), "the core starts seen");
 
         // Two pieces: both go up unseen on both screens.
         var friend = g.Players[2];
@@ -81,13 +81,13 @@ static partial class Program
         friend.Hand[1] = (int)Expansion.MakePieceCard(PieceShape.Mono);
         var a = Expansion.PlacementsFor(g.Expanded, PieceShape.Domino).First();
         cg.PlayPieceCard(0, a.Orient, a.X, a.Y);
-        Run(s, dt, 1f, () => cg.Expanded.Count == 2 + a.Rooms.Count, noPicks);
-        int aHead = 2, bHead = g.Expanded.Count;
+        Run(s, dt, 1f, () => cg.Expanded.Count == CoreBoxes + a.Rooms.Count, noPicks);
+        int aHead = CoreBoxes, bHead = g.Expanded.Count;
         var b = Expansion.PlacementsFor(g.Expanded, PieceShape.Mono).First(o => !o.Rooms.Any(r => r.X < g.Expanded[aHead].X1 + 100 && r.X1 > g.Expanded[aHead].X - 100 && r.Y < g.Expanded[aHead].Y1 + 100 && r.Y1 > g.Expanded[aHead].Y - 100));
         int slot = Array.FindIndex(friend.Hand, h => h == (int)Expansion.MakePieceCard(PieceShape.Mono));
         cg.PlayPieceCard(slot, b.Orient, b.X, b.Y);
         Run(s, dt, 1f, () => cg.Expanded.Count == bHead + b.Rooms.Count, noPicks);
-        Check(g.Expanded.Count == bHead + b.Rooms.Count && g.Expanded.Skip(2).All(r => r.Unseen) && cg.Expanded.Skip(2).All(r => r.Unseen), "new pieces go up unseen, every box, on both screens");
+        Check(g.Expanded.Count == bHead + b.Rooms.Count && g.Expanded.Skip(CoreBoxes).All(r => r.Unseen) && cg.Expanded.Skip(CoreBoxes).All(r => r.Unseen), "new pieces go up unseen, every box, on both screens");
         Check(RoomFog.UnseenCount(g.Expanded) == 2, "two unseen rooms");
         Run(s, dt, 0.3f, null, noPicks);
 
@@ -169,16 +169,16 @@ static partial class Program
         g.BotLevel = BotSkill.Good;
         g.Diff.Set(DiffKnob.ArenaExpanding, 1f);
         g.Expanded.Clear(); g.Nodes.Clear(); g.ExpandOpen = true;
-        Run(s, dt, 0.6f, () => g.Expanded.Count == 2, noPicks);
+        Run(s, dt, 0.6f, () => g.Expanded.Count == CoreBoxes, noPicks);
         var me = g.Players.Values.First();
         me.Hand[0] = (int)Expansion.MakePieceCard(PieceShape.Mono);
         var opt = Expansion.PlacementsFor(g.Expanded, PieceShape.Mono).First();
         g.PlayPieceCard(0, opt.Orient, opt.X, opt.Y);
-        Run(s, dt, 1f, () => g.Expanded.Count == 3, noPicks);
-        Check(g.Expanded.Count == 3 && g.Expanded[2].Unseen, "the bot's room goes up unseen");
+        Run(s, dt, 1f, () => g.Expanded.Count == CoreBoxes + 1, noPicks);
+        Check(g.Expanded.Count == CoreBoxes + 1 && g.Expanded[CoreBoxes].Unseen, "the bot's room goes up unseen");
         Action calm = () => { noPicks(); g.Enemies.Clear(); };
-        Run(s, dt, 25f, () => !g.Expanded[2].Unseen, calm);
-        Check(!g.Expanded[2].Unseen, "with nothing to fight the bot scouts it");
+        Run(s, dt, 25f, () => !g.Expanded[CoreBoxes].Unseen, calm);
+        Check(!g.Expanded[CoreBoxes].Unseen, "with nothing to fight the bot scouts it");
         host.Leave("");
     }
 
@@ -199,7 +199,7 @@ static partial class Program
             gg.Diff.Set(DiffKnob.ArenaExpanding, 1f);
             gg.Expanded.Clear(); gg.Nodes.Clear(); gg.ExpandOpen = true;
         }
-        Run(s, dt, 0.6f, () => cg.Expanded.Count == 2, noPicks);
+        Run(s, dt, 0.6f, () => cg.Expanded.Count == CoreBoxes, noPicks);
         WithPlacedEnemies(() =>  // (every cell places a group of three of the faction's basic enemy)
         {
             var friend = g.Players[2];
@@ -207,7 +207,7 @@ static partial class Program
             var a = Expansion.PlacementsFor(g.Expanded, PieceShape.Domino).First();
             var before = new HashSet<int>(g.Enemies.Keys);
             cg.PlayPieceCard(0, a.Orient, a.X, a.Y);
-            Run(s, dt, 1f, () => cg.Expanded.Count > 2, noPicks);
+            Run(s, dt, 1f, () => cg.Expanded.Count > CoreBoxes, noPicks);
             var sleepers = g.Enemies.Values.Where(e => !before.Contains(e.Id) && e.Dormant).ToList();
             const int size = 3;  // (the placed group's count)
             var basic = g.FactionRoleType(FactionRole.Basic);

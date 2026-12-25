@@ -22,10 +22,10 @@ static partial class Program
         }
         Check(seen.SetEquals(new[] { ChestKind.Vector, ChestKind.Piece, ChestKind.Buildable, ChestKind.Gadget, ChestKind.Upgrade }) && unstable == 0 && wrongTier == 0,
             "a chest node's kind follows its tier: Vector inner (no Gold: Docs/OneCurrency.md), Piece chest, Buildables or Gadget chest middle, Upgrade outer, the same each time (" + string.Join(",", seen) + ")");
-        Check(Expansion.NodeTier((int)Game.Width + Expansion.TierMid - 10, 450) == 0 && Expansion.NodeTier((int)Game.Width + Expansion.TierMid, 450) == 1
-            && Expansion.NodeTier(800, -Expansion.TierOuter) == 2 && Expansion.NodeTier(800, 450) == 0, "tiers by distance from the hub's wall (15 and 25 tiles)");
-        Check(Expansion.NodeTier((int)Game.Width + Expansion.TierMid, -Expansion.TierMid) == 1 && Expansion.NodeTier(-Expansion.TierOuter, -Expansion.TierMid) == 2
-            && Expansion.NodeTier((int)Game.Width + Expansion.TierMid - 1, -Expansion.TierMid + 1) == 0, "tier zones are square: a corner counts by its farther axis");
+        Check(Expansion.NodeTier((int)Expansion.CoreMax.X + Expansion.TierMid - 10, 450) == 0 && Expansion.NodeTier((int)Expansion.CoreMax.X + Expansion.TierMid, 450) == 1
+            && Expansion.NodeTier(800, (int)Expansion.CoreMin.Y - Expansion.TierOuter) == 2 && Expansion.NodeTier(800, 450) == 0, "tiers by distance from the core's wall (18 and 36 tiles)");
+        Check(Expansion.NodeTier((int)Expansion.CoreMax.X + Expansion.TierMid, (int)Expansion.CoreMin.Y - Expansion.TierMid) == 1 && Expansion.NodeTier((int)Expansion.CoreMin.X - Expansion.TierOuter, (int)Expansion.CoreMin.Y - Expansion.TierMid) == 2
+            && Expansion.NodeTier((int)Expansion.CoreMax.X + Expansion.TierMid - 1, (int)Expansion.CoreMin.Y - Expansion.TierMid + 1) == 0, "tier zones are square: a corner counts by its farther axis");
         Check(cardsOff == 0, "no Piece chest with cards off");
         int tieredOk = 0;
         for (int i = 0; i < 300; i++)

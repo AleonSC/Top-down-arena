@@ -76,6 +76,8 @@ namespace Arena
         /// More floor means more enemies (Rooms.EnemyDamageMult also makes its enemies hit harder).
         /// A lattice cell counts as the old 600 px cell's floor towards the crowd (owner Dec 1: the cells grew to 900 px for room to move, not for more enemies).
         const float LatticeCrowdShare = 600f * 600f / (Expansion.GridCell * Expansion.GridCell);
+        /// The core's free rooms count as the two 100 px sides it had as 2 x 1 cells (owner Dec 25: it grew to 2 x 2 for room, not for more enemies).
+        const float CoreCrowdShare = 0.1f;
 
         public float ExpansionScale
         {
@@ -87,7 +89,7 @@ namespace Arena
                 var areas = ExpansionWorld.Areas;
                 for (int i = 0; i < areas.Length; i++)
                     if (!areas[i].Sealed)  // (a sealed floating room adds no crowd)
-                        area += areas[i].Size.X * areas[i].Size.Y * (i > 0 && i <= Expanded.Count && CellLayouts.OnLattice(Expanded[i - 1]) ? LatticeCrowdShare : 1f);
+                        area += areas[i].Size.X * areas[i].Size.Y * (areas[i].Core ? CoreCrowdShare : i > 0 && i <= Expanded.Count && CellLayouts.OnLattice(Expanded[i - 1]) ? LatticeCrowdShare : 1f);
                 float ratio = area / (Width * Height) - 1f;
                 if (Wave <= EarlyWaves)  // the first ten waves: the crowd was thin on a big map, rooms stayed empty
                     return Math.Min(MaxExpandScaleEarly, 1f + ExpandScaleRateEarly * ratio);
@@ -747,6 +749,9 @@ namespace Arena
             var playerOf = new Dictionary<int, int>();  // seat -> the player id now in it
             foreach (var kv in ResumeSeats)
                 playerOf[kv.Value] = kv.Key;
+            bool oldMap = Expansion.OldCore(save.Rooms);  // (saved before the core was 2 x 2 cells: its rooms don't fit round it, so the map starts again and what it cost comes back)
+            if (oldMap)
+                DropOldMap(save);
             expandSeed = save.ExpandSeed;
             floatCycle = save.FloatCycle;
             miniCycle = save.MiniCycle != -2 ? save.MiniCycle : Bosses.LastBossWave(save.Wave);  // (an older save: its cycle's room counts as placed)
@@ -790,6 +795,11 @@ namespace Arena
                     continue;
                 var s = save.Seats[idx];
                 p.MapSpent = Math.Max(0, s.MapSpent);  // (the vectors themselves: RunSaves.cs)
+                if (oldMap)
+                {
+                    p.Vectors = Math.Min(short.MaxValue, p.Vectors + p.MapSpent);  // (all of it: they never chose to lose the rooms)
+                    p.MapSpent = 0;
+                }
                 for (int i = 0; i < MaxShelf; i++)
                 {
                     string name = i < s.Shelf.Count ? s.Shelf[i] : "";
@@ -812,6 +822,19 @@ namespace Arena
             if (save.KeepsakePending)
                 OpenKeepsake();  // the run was left mid keepsake vote: it opens again (MapReset.cs)
             BroadcastExpansion();
+        }
+
+        /// A saved map that no longer fits the core (`Expansion.OldCore`): everything built on it goes, TickGridCore puts the bare core back and the cycle's node and mini-boss rooms are placed again.
+        static void DropOldMap(RunSave save)
+        {
+            save.Rooms.Clear();
+            save.Cuts.Clear();
+            save.Portals.Clear();
+            save.Builds.Clear();
+            save.Nodes.Clear();
+            save.Fog.Clear();
+            save.KeepsakePending = false;
+            save.FloatCycle = save.MiniCycle = -1;
         }
 
         // --- Net ---------------------------------------------------------------------------------------------------

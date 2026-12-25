@@ -5,6 +5,8 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 #   Tools/Preview/shot.sh <out-name> <mode> [wave] [seconds] [players]
 # picker: GOLDINSTEAD=1 (on the Bazaar: the "Gold instead" key under the row).
 # Modes (see ShotModes.cs; flags in ShotScenes.cs): hud, dev, bg, lobby, tab, picker, legendary, ...
+# NOHUD=1 [SCALE=<n>] (only the world, no HUD or text, n times as big: any mode).
+# CORELAYOUT=<n> [COREDRAFTS=<file>] (a Grid run's core floor plan, the file's plans after the shipped ones; EXPANDMAP=0 GRIDCORE=1 NINJA=0 ZOOM=0.44 CAMAT=800,450 shot.sh x hud 3 0.1 1).
 # MODWEAPON=<WeaponId> (the weapon mod pick, any mode not listed e.g. 'mods': the cards for that weapon, e.g. Katana).
 # Env flags tweak the scene, e.g. KNIGHT=1 (Knights), POSE=1 (fixed pose), THRUST=0.3 (Lance jab frame),
 # DAZE=1 (three enemies dazed round you; mode hud), ELEMSTATUS=1 (Brittle and Dazzled enemies round you, ElementStatusLook.cs; mode hud, ZOOM=2), BOW=0.9, MASTERY=1, BG=3 (background number for 'bg'), MOUSE=x,y (hover for lobby modes), SOLO=1,

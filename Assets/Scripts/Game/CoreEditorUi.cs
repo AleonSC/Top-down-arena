@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Cell Editor's core plans (the ARENAS tab, CellEditorArenas.cs): your floor plans (NEW adds one) of the Grid run's 2 x 1 cell core (`CoreLayouts`), each the whole room
+    /// The Cell Editor's core plans (the ARENAS tab, CellEditorArenas.cs): your floor plans (NEW adds one) of the Grid run's 2 x 2 cell core (`CoreLayouts`), each the whole room
     /// (owner Dec 2: no mirroring). Drag walls, click pillars and crates in, drag to move, right click removes; since Dec 3 also the Cell
     /// Editor's other things (chests, pits, spike plates, slow fields, turrets, lasers: `CoreLayouts.Chest` ...) and COPY CODE;
     /// SAVE writes CoreLayoutEdits.txt (`CoreLayoutEdits`; in the Unity editor `LayoutFold` puts it in the code); TEST puts the plan down in your run.
@@ -484,7 +484,7 @@ namespace Arena
             return parts.Count == 0 ? "empty" : string.Join(" · ", parts.ToArray());
         }
 
-        /// The core's grid lines: faint, the line between its two cells a little brighter (at, vertical).
+        /// The core's grid lines: faint, the lines between its cells a little brighter (at, vertical).
         static float CoreGridAlpha(int at, bool vertical) => at == (vertical ? CoreLayouts.W / 2 : CoreLayouts.H / 2) ? 0.16f : 0.05f;
 
         /// The plan's canvas: `area` (frame units) drawn into cv at k px a unit, a grid line a square (`gridAlpha`), `under` drawn under
