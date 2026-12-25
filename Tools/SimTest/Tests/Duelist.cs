@@ -67,6 +67,25 @@ static partial class Program
         Console.WriteLine("  guard: a shot on its front did {0:0} and {1} came back; one from behind did {2:0}", front, bounced, back);
         Check(front == 0f && bounced >= 1 && back > 20f, "Guard: shots on its front bounce back at you; from behind they hurt");
 
+        // It turns to face you slowly, so you can get behind it: 90 degrees a second, 140 in To the Death (and a client sees it turn as slowly).
+        Action<string, float> TurnsSlowly = (when, want) =>
+        {
+            float was = duel.Facing;
+            V2 behind = duel.Pos - V2.FromAngle(was) * 120f;
+            me.Pos = behind; PutFriend(behind);
+            Run(s, dt, 0.4f, null, () => { safe(); me.Pos = behind; PutFriend(behind); });
+            float turned = Math.Abs(MathX.WrapPi(duel.Facing - was)) * 180f / MathX.Pi;
+            float hp = duel.Hp;
+            shoot.Invoke(g, new object[] { Defs.TankShot, duel.Pos + (behind - duel.Pos) * 0.6f, (duel.Pos - behind).Normalized() * 600f, 0f, 1f, 40f, 1, false, 0f });
+            Run(s, dt, 0.1f, null, () => { safe(); me.Pos = behind; PutFriend(behind); });
+            var seen = c.Enemies.Values.FirstOrDefault(e => e.Type == EnemyType.Duelist);
+            float apart = seen != null ? Math.Abs(MathX.WrapPi(seen.Facing - duel.Facing)) * 180f / MathX.Pi : 999f;
+            Console.WriteLine("  guard, {0}: turned {1:0} degrees in 0.4 s toward somebody behind it (their shot did {2:0}); the client {3:0} degrees off", when, turned, hp - duel.Hp, apart);
+            Check(ds.Turn == DuelTurn.Guard && Math.Abs(turned - want * 0.4f) < 5f && hp - duel.Hp > 20f, "Guard, " + when + ": it turns at " + want + " degrees a second, so a shot from behind gets through");
+            Check(apart < 25f, "Guard, " + when + ": a client sees it facing the same way");
+        };
+        TurnsSlowly("En Garde", 90f);
+
         // 65%: it changes phase (can't be hurt), then the Masquerade: three decoys round you; only its shots are solid.
         duel.Hp = duel.MaxHp * 0.6f;
         Run(s, dt, 1f, () => ds.TransT > 0f, safe);
@@ -151,6 +170,10 @@ static partial class Program
         Check(parried && Game.DuelOpen(duel) && cd != null && cd.Duel.StaggerT > 0f, "a perfect parry of the Salute's strike knocks it off balance (seen on the client)");
         Check(Math.Abs(openHit - 100f * Game.DuelOpenMult) < 1f, "while it's open it takes 50% more damage");
         g.HoldParry = false;
+
+        // Its guard again, quicker to turn now.
+        Run(s, dt, 20f, () => ds.Turn == DuelTurn.Guard && ds.StaggerT <= 0f && ds.TurnT > 0.4f, () => { safe(); duel.Hp = duel.MaxHp * 0.25f; });
+        TurnsSlowly("To the Death", 140f);
 
         // Last stand: the circle closes to 280, a spiral, and salutes.
         duel.Hp = duel.MaxHp * 0.08f;

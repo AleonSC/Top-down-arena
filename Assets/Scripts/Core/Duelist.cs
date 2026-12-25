@@ -262,7 +262,7 @@ namespace Arena
             if (s.Dash != DuelDash.None)
                 TickDuelDash(e, s, dt);
 
-            // The guard turns to face you, slowly.
+            // The guard turns to face you, slowly (Face, EnemyAI.cs, leaves it to this).
             if (DuelGuarding(e))
             {
                 float lim = (s.Stage == DuelStage.ToTheDeath ? GuardTurnFast : GuardTurn) * dt;
