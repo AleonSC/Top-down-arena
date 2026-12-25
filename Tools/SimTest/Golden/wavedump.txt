@@ -101,7 +101,7 @@ hunt w1: Rioter*12
 hunt w2: Guard*3 | Guard Rioter*6
 hunt w3: GasGrenadier SecurityGuard Rioter GasGrenadier Rioter RiotShield Turnkey | SecurityGuard*3 Rioter*2
 hunt w4: RiotShield Rioter*2 GasGrenadier | SecurityGuard*3 Rioter*2 | SecurityGuard*3 Rioter*2
-hunt w5: RiotShield Rioter*4 Shiv GasGrenadier Rioter SecurityGuard Rioter | RiotShield*2 Rioter*4
+hunt w5:  | RiotShield*4 Guard*5 | RiotShield*2 Rioter*4
 hunt w6: Guard | SecurityGuard*3 Rioter*2 | Thug Rioter*3 Shiv | SecurityGuard*3 Rioter*2
 hunt w7: Shiv SecurityGuard TaserGuard | SecurityGuard*4 Rioter*2 | SecurityGuard*4 Rioter*2 | Thug Rioter*4 Shiv
 hunt w8: Guard Rioter Turnkey Rioter*2 TaserGuard Rioter | Guard Rioter*7 | RiotShield*2 Rioter*5
