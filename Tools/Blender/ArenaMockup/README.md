@@ -2,7 +2,8 @@
 
 Status: **`cellblock` picked for the Warden and in the game (Dec 24)**, built as a kit laid by rule (`../ArenaKit/`); the other three are ideas for the
 other bosses, mockup only. **`comb` picked for the Hive Queen and in the game (Dec 24)**, the same way; `apiary` and `royal`, her other two, are mockup only.
-**`cathedral` picked for the Twin Reapers and in the game (Dec 24)**; `harvest` and `chains`, their other two, are mockup only. The 3D view (F8) as
+**`cathedral` picked for the Twin Reapers and in the game (Dec 24)**; `harvest` and `chains`, their other two, are mockup only.
+**`throat`, `coldroom` and `warren` (Dec 25) are the Devourer's three, mockup only, waiting for a pick.** The 3D view (F8) as
 modelled walls, floor, crates and light instead of flat boxes. Map, sizes, camera, figures and shots are the game's own, exported from a running fight, so sight lines and
 cover are today's.
 
@@ -18,6 +19,9 @@ cover are today's.
 | `cathedral` | Twin Reapers, their chapel at twilight: dressed stone, stained-glass lancets lit from behind, niches of candles, banners, iron cresting, slate ledgers with a brass moon and sun in the middle, reliquary chests |
 | `harvest` | Twin Reapers, the barn they reap from: old boards on fieldstone, thatch, crossed scythes, wheat in sheaves and wreaths and along the rim, rose and blue lanterns, hay bales, furrowed earth |
 | `chains` | Twin Reapers, black glass bound in iron and chain, cracked where a soul pushes at it, their tether wound down the wall tops, crystals in cages, hooked blades along the rim, strongboxes, cut slate |
+| `throat` | Devourer, inside it: muscle in folds under ribs, round mouths of teeth, lit gills, blisters, a spine down the wall tops, fangs round the rim, molars for crates, dark scutes for a floor |
+| `coldroom` | Devourer, where its butchers hang what it eats: glazed tiles over oxblood, ribs, hams and sausages on a rail, cold-store doors, cleavers, icicles, coolers on the tops, chopping blocks and tubs of ice, slate quarry tiles with drains |
+| `warren` | Devourer, the rock it bores through: tunnels ringed by its teeth, gnawed grooves, skulls and ribs in the beds, roots, glowing fungus, skins it shed on the tops, stone spires and great ribs round the rim, bitten boulders, flags of bedrock |
 
 For the bees: their shots are yellow, amber and lime (drawn in the game's own colours), so the floors stay dark or cool; no honey on a floor (a
 honey puddle slows you in the game) and no bee drawn on one (it reads as an enemy).
@@ -26,13 +30,16 @@ For the Reapers: west of the middle is Dusk's (rose, a crescent), east of it Daw
 the two alternate instead, panel by panel. No gravestones (the Lich's) and no stars or orbits (the Eclipse's). Floors stay dark and neutral: their
 shots are rose, blue and gold.
 
-`SHOT`: `play` (the game's camera, zoom 1.5), `wide` (zoom 1), `close` (a low angle the game never shows). `W` width, `SPP` samples,
+For the Devourer: its bites and pulls are drawn red on the floor, its acid green, its Jaws as rows of teeth, its morsels as meat, so the floors are
+dark and cool with none of those on them, and no lamp is green.
+
+`SHOT`: `play` (the game's camera, zoom 1.5), `wide` (zoom 1), `close` (a low angle the game never shows; `EYE`, `AT`, `FOCUS` places as x,y,z, `FOV`). `W` width, `SPP` samples,
 `BLEND=<file>` saves the scene to open in Blender (4-8 MB), `ONLYBUILD=1` skips the render, `BORDER=x0,x1,y0,y1` renders a part.
 
 | File | What's in it |
 |---|---|
 | `scene.py` | builds the preview tool in a patched copy of the source and writes one frame down: walls, props, turrets, shots, camera, whole figures |
-| `MockDump.cs.txt` | what it adds to that copy: the writer (the fight, three players against the Warden's faction, is the preview tool's own: `MOCKFIGHT=1`, `Tools/Preview/ShotArenaMock.cs`; `=hive` the Hive Queen's faction, `=queen` herself with her eggs and drones, `=cult` the Twin Reapers' faction, `=twins` the two of them) |
+| `MockDump.cs.txt` | what it adds to that copy: the writer (the fight, three players against the Warden's faction, is the preview tool's own: `MOCKFIGHT=1`, `Tools/Preview/ShotArenaMock.cs`; `=hive` the Hive Queen's faction, `=queen` herself with her eggs and drones, `=cult` the Twin Reapers' faction, `=twins` the two of them, `=larder` the Devourer's faction, `=devourer` itself with its morsels) |
 | `solids.py` | wall outlines from the game's boxes, places along a wall face, bevelled solids |
 | `materials.py` | paint, concrete, stencils, wood and lettering, shared with the game's kit (`../ArenaKit/`) |
 | `stage.py` | what the looks share: figures, shots, lights, camera, the deck outside |
@@ -41,13 +48,14 @@ shots are rose, blue and gold.
 | `wax.py` | the hexagons, honey and wax they're made of, shared with her kit |
 | `reaper_looks.py` | the Twin Reapers' three: the chapel, scythes, chains, thatch |
 | `chapel.py` | the chapel's stone, stained glass, candles, banners and chests, and the two signs, shared with their kit |
+| `devourer_looks.py` | the Devourer's three: faces of wall modelled by a function (`relief`), teeth, carcasses, bored rock |
 | `arena.py` | builds one look and renders it; `../Desk/post.py` finishes it |
 
 ```bash
 V=Tools/Blender/.venv/bin/python; A=Tools/Blender/ArenaMockup      # made by Tools/Blender/build.sh; also: $V -m pip install pillow OpenEXR
 export MOCKFIGHT=1 NINJA=0 HUDMODE=2 MAPVIEW=2,2,1
 ZOOM=1.5 CAMAT=800,440 $V $A/scene.py <work> play; ZOOM=1 $V $A/scene.py <work> wide     # PICTURE=1: the game's own picture instead
-LOOK=steel SHOT=play W=960 SPP=12 $V $A/arena.py <work> out.exr            # 15-20 s; the Hive Queen's: MOCKFIGHT=hive WALLBOSS=HiveQueen above, the Reapers' cult and ReaperOfDusk
+LOOK=steel SHOT=play W=960 SPP=12 $V $A/arena.py <work> out.exr            # 15-20 s; the Hive Queen's: MOCKFIGHT=hive WALLBOSS=HiveQueen above, the Reapers' cult and ReaperOfDusk, the Devourer's larder and Devourer
 HAZE=.05 BLOOM=.7 $V Tools/Blender/Desk/post.py out.exr out.png
 ```
 

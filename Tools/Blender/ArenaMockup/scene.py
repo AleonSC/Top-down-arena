@@ -1,6 +1,6 @@
 """The arena mockup's scene, taken from the game itself: the preview tool's own build (Tools/Preview) in a copy of the source, patched so that
 the 3D view's figures come out whole, unlit and in full detail, and every wall, prop and turret is written down as data.
-Usage: scene.py <work folder> [out name]   (with Shot's own settings: VIEW=3d ZOOM=1 CAMAT=x,y ...; MOCKFIGHT=1 the preview tool's fight against the Warden's faction, =hive the Hive Queen's, =cult the Twin Reapers': ShotArenaMock.cs)
+Usage: scene.py <work folder> [out name]   (with Shot's own settings: VIEW=3d ZOOM=1 CAMAT=x,y ...; MOCKFIGHT=1 the preview tool's fight against the Warden's faction, =hive the Hive Queen's, =cult the Twin Reapers', =larder the Devourer's: ShotArenaMock.cs)
 Writes <work>/<out>.json (walls, props, traps, shots, camera) and <work>/<out>.tri (the figures: id, x, y, z, r, g, b, a a corner;
 a lit corner's red has 10 added and its green 10 times its shine in twentieths). Nothing in the repository changes."""
 import os, re, shutil, subprocess, sys

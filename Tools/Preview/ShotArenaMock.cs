@@ -3,7 +3,7 @@ using System.Reflection;
 using Arena;
 
 partial class Shot {
-  /// MOCKFIGHT=1: three players against the Warden's faction in the core, standing still (his arena's look: VIEW=3d ZOOM=1.5 CAMAT=800,440). =hive: the Hive Queen's; =queen: herself; =cult: the Twin Reapers'; =twins: the two of them.
+  /// MOCKFIGHT=1: three players against the Warden's faction in the core, standing still (his arena's look: VIEW=3d ZOOM=1.5 CAMAT=800,440). =hive: the Hive Queen's; =queen: herself; =cult: the Twin Reapers'; =twins: the two of them; =larder: the Devourer's; =devourer: itself.
   static void ArenaMockScene(Player me) {
     string who = Environment.GetEnvironmentVariable("MOCKFIGHT");
     if (who == null) return;
@@ -46,6 +46,15 @@ partial class Shot {
       put(EnemyType.BoundWraith, 1000f, 400f); put(EnemyType.Mourner, 1140f, 460f); put(EnemyType.Lamplighter, 1230f, 540f); put(EnemyType.Lamplighter, 1190f, 365f);
       foreach (var e in g.Enemies.Values) if (e.Type == EnemyType.BoundWraith) e.Disp = e.Pos = e.Id < e.LinkId ? new V2(1000f, 385f) : new V2(1072f, 505f);
       put(EnemyType.Shade, 800f, 235f); put(EnemyType.Gravedigger, 320f, 650f); put(EnemyType.Acolyte, 420f, 690f);
+    } else if (who == "devourer") {
+      put(EnemyType.Devourer, 985f, 440f);
+      put(EnemyType.Morsel, 838f, 352f); put(EnemyType.Morsel, 868f, 552f); put(EnemyType.Morsel, 1150f, 545f); put(EnemyType.Morsel, 1140f, 345f);
+      put(EnemyType.Gnawling, 800f, 268f); put(EnemyType.Gnawling, 1225f, 430f);
+    } else if (who == "larder") {
+      put(EnemyType.CarcassBearer, 905f, 432f); put(EnemyType.Gulper, 985f, 520f); put(EnemyType.Butcher, 935f, 345f); put(EnemyType.Butcher, 1040f, 400f);
+      put(EnemyType.Gnawling, 862f, 548f); put(EnemyType.Gnawling, 1090f, 558f); put(EnemyType.Gnawling, 1005f, 335f); put(EnemyType.Gnawling, 800f, 352f); put(EnemyType.Gnawling, 700f, 372f);
+      put(EnemyType.BileSpitter, 1185f, 372f); put(EnemyType.MawPriest, 1140f, 460f); put(EnemyType.HookThrower, 1230f, 540f); put(EnemyType.Gutworm, 800f, 235f);
+      put(EnemyType.Butcher, 320f, 650f); put(EnemyType.Gnawling, 420f, 690f);
     } else {
       put(EnemyType.RiotShield, 905f, 432f); put(EnemyType.Thug, 985f, 520f); put(EnemyType.Guard, 935f, 352f); put(EnemyType.Guard, 1040f, 400f);
       put(EnemyType.Rioter, 862f, 545f); put(EnemyType.Rioter, 1090f, 555f); put(EnemyType.Rioter, 1005f, 335f);
@@ -61,8 +70,8 @@ partial class Shot {
         g.Bullets[next] = new Bullet { Id = next, Kind = kind, Owner = owner, Pos = from + d * at, Vel = d * (owner > 0 ? 760f : 300f), Radius = r, Dmg = 8f, Life = 1f, Life0 = 1.5f }; next++;
       }
     };
-    bool bees = who == "hive" || who == "queen", cult = who == "cult" || who == "twins";
-    byte gun = bees || cult ? Defs.DpsShot : Defs.FastShot, first = who == "queen" ? Defs.HoneyShot : bees ? Defs.StingBolt : cult ? Defs.SmallShot : Defs.FastShot, second = who == "queen" ? Defs.HoneyShot : bees ? Defs.TracerRound : cult ? Defs.SmallShot : Defs.FastShot;
+    bool bees = who == "hive" || who == "queen", cult = who == "cult" || who == "twins" || who == "larder" || who == "devourer";  // (the Devourer's shoot the same round)
+    byte gun = bees || cult ? Defs.DpsShot : Defs.FastShot, first = who == "queen" ? Defs.HoneyShot : bees ? Defs.StingBolt : cult ? Defs.SmallShot : Defs.FastShot, second = who == "queen" ? Defs.HoneyShot : who == "devourer" ? Defs.BileShot : bees ? Defs.TracerRound : cult ? Defs.SmallShot : Defs.FastShot;
     volley(gun, me.Id, me.Pos, new V2(985f, 520f), 4f, 5);
     volley(first, 0, new V2(1140f, 460f), new V2(748f, 432f), 6f, 3);
     volley(second, 0, new V2(1230f, 540f), me.Pos, 6f, 4);
