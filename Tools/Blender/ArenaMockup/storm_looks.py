@@ -468,7 +468,7 @@ def clouds():
     m.link(m.coords(), sep.inputs[0])
     m.link(mix(m, ramp(m, sep.outputs[2], -56 * U, -20 * U, 0, 1), (.020, .026, .045), (.185, .210, .285)), 'Base Color')
     m.set('Emission Color', (*lin((.40, .50, 1.)), 1))
-    m.link(ramp(m, noise(m, .11, 2., .5), .60, .74, 0, .85), 'Emission Strength')
+    m.link(ramp(m, noise(m, .06, 1., .4), .52, .86, 0, .30), 'Emission Strength')
     z = (z - z.min()) / (z.max() - z.min()) * 64
     vs = [at(a, b, c - 78) for a, b, c in zip(gx.ravel(), gy.ravel(), z.ravel())]
     B.put(m.m, vs, [(j * nx + i, (j + 1) * nx + i, (j + 1) * nx + i + 1, j * nx + i + 1) for j in range(ny - 1) for i in range(nx - 1)])
