@@ -197,7 +197,22 @@ namespace Arena
                         much *= Mathf.Clamp01(Moments - f);
                     if (m < 0 || m >= Moments || much <= 0.01f)
                         continue;
-                    a.ArPutWire(Standing(Waves[s, m], at + right * (8f * big) + new Vector3(0f, 0f, 36f * big), 126f * big, 104f * big, Vector3.zero, new Color(0.58f * k, 0.58f * k, 0.58f * k, much)), right);
+                    Wave(a, Waves[s, m], at + right * (8f * big) + new Vector3(0f, 0f, 36f * big), 126f * big, 104f * big, new Color(0.58f * k, 0.58f * k, 0.58f * k, much), right);
+                }
+            }
+
+            /// One of a wave's pictures, turned to the camera, thinner toward its sides: its drops fly out of the picture there.
+            static void Wave(ArenaApp a, string pic, Vector3 mid, float wide, float high, Color c, Vector3 right)
+            {
+                const float edge = 0.16f;
+                for (int i = 0; i < 3; i++)
+                {
+                    float u0 = i == 0 ? 0f : i == 1 ? edge : 1f - edge, u1 = i == 0 ? edge : i == 1 ? 1f - edge : 1f;
+                    Vector3 l = mid + right * ((u0 - 0.5f) * wide), r = mid + right * ((u1 - 0.5f) * wide), up = new Vector3(0f, 0f, high * 0.5f);
+                    var q = a.ArOf(pic, l - up, r - up, r + up, l + up, new Vector3(0f, 0f, 1f), c, u0, 0f, u1, 1f);
+                    q.La = q.Ld = c.WithAlpha(i == 0 ? 0f : c.a);
+                    q.Lb = q.Lc = c.WithAlpha(i == 2 ? 0f : c.a);
+                    a.ArPut(q);
                 }
             }
 
