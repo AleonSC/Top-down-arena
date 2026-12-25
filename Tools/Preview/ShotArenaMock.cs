@@ -3,7 +3,7 @@ using System.Reflection;
 using Arena;
 
 partial class Shot {
-  /// MOCKFIGHT=1: three players against the Warden's faction in the core, standing still (his arena's look: VIEW=3d ZOOM=1.5 CAMAT=800,440). =hive: the Hive Queen's; =queen: herself; =cult: the Twin Reapers'; =twins: the two of them; =horde: the Lich's; =lich: himself.
+  /// MOCKFIGHT=1: three players against the Warden's faction in the core, standing still (his arena's look: VIEW=3d ZOOM=1.5 CAMAT=800,440). =hive: the Hive Queen's; =queen: herself; =cult: the Twin Reapers'; =twins: the two of them; =horde: the Lich's; =lich: himself; =penumbral: the Eclipse's; =eclipse: itself; =quarry: the Colossus's; =colossus: itself, in Crumbling (MOCKSTAGE=0-3 another phase).
   static void ArenaMockScene(Player me) {
     string who = Environment.GetEnvironmentVariable("MOCKFIGHT");
     if (who == null) return;
@@ -37,6 +37,19 @@ partial class Shot {
       put(EnemyType.HoneyLobber, 1180f, 372f); put(EnemyType.Stinger, 1140f, 460f); put(EnemyType.Needler, 1230f, 540f); put(EnemyType.Shard, 800f, 268f);
       put(EnemyType.HiveEgg, 772f, 205f); put(EnemyType.HiveEgg, 830f, 216f);
       put(EnemyType.Soldier, 320f, 650f); put(EnemyType.Worker, 420f, 690f);
+    } else if (who == "colossus") {
+      put(EnemyType.Colossus, 1010f, 430f);
+      foreach (var e in g.Enemies.Values) if (e.Type == EnemyType.Colossus) {
+        var stage = (ColStage)int.Parse(Environment.GetEnvironmentVariable("MOCKSTAGE") ?? "1");
+        e.Colossus = new ColossusState { Stage = stage, TurnT = 999f }; e.Hp = e.MaxHp * new[] { 0.9f, 0.5f, 0.2f, 0.05f }[(int)stage]; e.Radius = Game.ColRadius(e);
+      }
+      put(EnemyType.Rubble, 800f, 300f); put(EnemyType.Rubble, 842f, 566f); put(EnemyType.Rubble, 1215f, 560f);
+    } else if (who == "quarry") {
+      put(EnemyType.SlabBearer, 905f, 432f); put(EnemyType.Stomper, 1000f, 525f); put(EnemyType.Quarryman, 935f, 345f); put(EnemyType.Quarryman, 1045f, 405f);
+      put(EnemyType.Rubble, 862f, 548f); put(EnemyType.Rubble, 1095f, 560f); put(EnemyType.Rubble, 1010f, 320f); put(EnemyType.Rubble, 800f, 262f);
+      put(EnemyType.Driller, 795f, 352f); put(EnemyType.Driller, 700f, 372f);
+      put(EnemyType.RockHurler, 1190f, 368f); put(EnemyType.CinderPriest, 1140f, 460f); put(EnemyType.Geomancer, 1230f, 540f);
+      put(EnemyType.Quarryman, 320f, 650f); put(EnemyType.Rubble, 420f, 690f);
     } else if (who == "twins") {
       put(EnemyType.ReaperOfDusk, 925f, 385f); put(EnemyType.ReaperOfDawn, 1105f, 500f);
       put(EnemyType.Wisp, 830f, 330f); put(EnemyType.Wisp, 862f, 548f); put(EnemyType.Wisp, 1210f, 380f); put(EnemyType.Acolyte, 800f, 262f); put(EnemyType.Acolyte, 1235f, 535f);
@@ -54,6 +67,15 @@ partial class Shot {
       put(EnemyType.Shambler, 1090f, 560f); put(EnemyType.Runner, 800f, 352f); put(EnemyType.Runner, 700f, 372f); put(EnemyType.Crawler, 836f, 478f);
       put(EnemyType.Mender, 1062f, 480f); put(EnemyType.Spitter, 1140f, 460f); put(EnemyType.GraveCaller, 1230f, 540f); put(EnemyType.Shrieker, 1190f, 365f);
       put(EnemyType.Shambler, 800f, 240f); put(EnemyType.Shambler, 320f, 650f); put(EnemyType.Runner, 420f, 690f);
+    } else if (who == "eclipse") {
+      put(EnemyType.Eclipse, 985f, 430f);
+      foreach (var e in g.Enemies.Values) if (e.Type == EnemyType.Eclipse) { e.Hp = e.MaxHp * 0.35f; e.Eclipse = new EclipseState { Step = 0, Stage = EclipseStage.Echoes, Turn = EclipseTurn.Rest }; }
+      put(EnemyType.CoronaPriest, 800f, 262f); put(EnemyType.CoronaPriest, 1235f, 535f); put(EnemyType.Ember, 830f, 345f); put(EnemyType.Ember, 862f, 548f); put(EnemyType.Ember, 1190f, 372f);
+    } else if (who == "penumbral") {
+      put(EnemyType.Moonward, 905f, 432f); put(EnemyType.Gnomon, 985f, 520f); put(EnemyType.CoronaPriest, 935f, 345f); put(EnemyType.CoronaPriest, 1090f, 560f);
+      put(EnemyType.Sickle, 1040f, 400f); put(EnemyType.Sickle, 862f, 545f); put(EnemyType.Ember, 800f, 352f); put(EnemyType.Ember, 700f, 372f); put(EnemyType.Ember, 830f, 300f);
+      put(EnemyType.Heliograph, 1140f, 460f); put(EnemyType.DuskLobber, 1190f, 365f); put(EnemyType.Nova, 1230f, 540f);
+      put(EnemyType.CoronaPriest, 800f, 235f); put(EnemyType.Gnomon, 320f, 650f); put(EnemyType.Sickle, 420f, 690f);
     } else {
       put(EnemyType.RiotShield, 905f, 432f); put(EnemyType.Thug, 985f, 520f); put(EnemyType.Guard, 935f, 352f); put(EnemyType.Guard, 1040f, 400f);
       put(EnemyType.Rioter, 862f, 545f); put(EnemyType.Rioter, 1090f, 555f); put(EnemyType.Rioter, 1005f, 335f);
@@ -69,10 +91,12 @@ partial class Shot {
         g.Bullets[next] = new Bullet { Id = next, Kind = kind, Owner = owner, Pos = from + d * at, Vel = d * (owner > 0 ? 760f : 300f), Radius = r, Dmg = 8f, Life = 1f, Life0 = 1.5f }; next++;
       }
     };
-    bool bees = who == "hive" || who == "queen", cult = who == "cult" || who == "twins", dead = who == "horde" || who == "lich";
-    byte gun = bees || cult || dead ? Defs.DpsShot : Defs.FastShot, first = dead ? Defs.PierceShot : who == "queen" ? Defs.HoneyShot : bees ? Defs.StingBolt : cult ? Defs.SmallShot : Defs.FastShot, second = dead ? Defs.SmallShot : who == "queen" ? Defs.HoneyShot : bees ? Defs.TracerRound : cult ? Defs.SmallShot : Defs.FastShot;
+    bool bees = who == "hive" || who == "queen", cult = who == "cult" || who == "twins", suns = who == "penumbral" || who == "eclipse", stone = who == "quarry" || who == "colossus", dead = who == "horde" || who == "lich";
+    byte gun = bees || cult || suns || stone || dead ? Defs.DpsShot : Defs.FastShot;
+    byte first = dead ? Defs.PierceShot : who == "queen" ? Defs.HoneyShot : bees ? Defs.StingBolt : cult || suns ? Defs.SmallShot : who == "quarry" ? Defs.MagmaBolt : stone ? Defs.BigShot : Defs.FastShot;
+    byte second = who == "queen" ? Defs.HoneyShot : bees ? Defs.TracerRound : cult || stone || dead ? Defs.SmallShot : suns ? Defs.CrescentShot : Defs.FastShot;
     volley(gun, me.Id, me.Pos, new V2(985f, 520f), 4f, 5);
-    volley(first, 0, new V2(1140f, 460f), new V2(748f, 432f), 6f, 3);
+    volley(first, 0, new V2(1140f, 460f), new V2(748f, 432f), first == Defs.MagmaBolt ? 8f : first == Defs.BigShot ? 10f : 6f, 3);
     volley(second, 0, new V2(1230f, 540f), me.Pos, 6f, 4);
     volley(Defs.FastShot, 0, new V2(238f, 342f), new V2(545f, 440f), 6f, 2);
     volley(Defs.FastShot, 0, new V2(1362f, 558f), new V2(1000f, 470f), 6f, 1);
