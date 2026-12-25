@@ -226,10 +226,18 @@ namespace Arena
         {
             if (!Pv3D)
                 return;
-            if (p.Z <= 0f)
+            if (p.Z <= 0f)  // (off a body or a blast: up and down again, EffectShapes.cs)
             {
-                if (pvMode != 0)
-                    PvFloor();
+                float up = EfPartZ(ref p);
+                if (up <= 0f)
+                {
+                    if (pvMode != 0)
+                        PvFloor();
+                    return;
+                }
+                if (!efIn)
+                    EfBegin(game.Me != null ? game.Me.Disp : p.Pos, up);
+                EfUp(up);
                 return;
             }
             float z = p.Z;

@@ -66,6 +66,13 @@ namespace Arena
                     V2.Axes(a, out V2 d, out V2 side);
                     float r0 = r + 8f + 14f * (1f - EaseOut3(plant)), r1 = r0 + 18f * EaseOut3(plant);
                     V2 b0 = p.Disp + d * r0;
+                    if (Ef3D)  // (a stake, driven in at a slant)
+                    {
+                        var steel = new Rgba(0.34f, 0.42f, 0.52f, fade);
+                        EfStick(EfV(p.Disp + d * (r0 + 2f), 26f - 6f * EaseOut3(plant)), EfV(p.Disp + d * r1, 0f), 7f, 3f, steel, EfShade(steel, 0.6f));
+                        EfBall(p.Disp + d * (r0 + 2f), 26f - 6f * EaseOut3(plant), 4.5f, StandRim.WithAlpha(fade), 8);
+                        continue;
+                    }
                     Quad(b0 - side * 4f, b0 + side * 4f, p.Disp + d * r1 + side * 0.5f, p.Disp + d * r1 - side * 0.5f, new Rgba(0.1f, 0.14f, 0.19f, fade));
                     Line(b0 - side * 4f, p.Disp + d * r1, 1.2f, StandRim.WithAlpha(0.5f * fade));
                     Line(b0 + side * 4f, p.Disp + d * r1, 1.2f, StandRim.WithAlpha(0.5f * fade));
@@ -87,7 +94,8 @@ namespace Arena
                 }
 
             // the sheltered pocket and the plates' rail
-            Arc(p.Disp, R, 17f, new Rgba(0.55f, 0.78f, 1f, 0.12f * fade), 24, aim - half, 2f * half);
+            if (!Ef3D)
+                Arc(p.Disp, R, 17f, new Rgba(0.55f, 0.78f, 1f, 0.12f * fade), 24, aim - half, 2f * half);
             Arc(p.Disp, R * 0.6f, 1f, new Rgba(0.55f, 0.78f, 1f, 0.16f * fade), 20, aim - half, 2f * half);
             Line(p.Disp + V2.FromAngle(aim) * (r + 2f), p.Disp + V2.FromAngle(aim) * (R - 10f), 2f, StandRim.WithAlpha(0.3f * fade * plant));
 
@@ -116,6 +124,9 @@ namespace Arena
                 float pw = 2f * half / Game.StandPlates;
                 float wOut = R * pw * 0.5f - 0.8f, wIn = wOut * 0.86f;
                 Rgba lo = MixWhite(WallLo, flash).WithAlpha(fade), hi = MixWhite(WallHi, flash).WithAlpha(fade);
+                Rgba edge = (wear > 0.5f ? new Rgba(1f, Mathf.Lerp(0.92f, 0.55f, (wear - 0.5f) * 2f), Mathf.Lerp(0.98f, 0.3f, (wear - 0.5f) * 2f)) : new Rgba(0.82f, 0.92f, 1f)).Mix(Rgba.White, flash).WithAlpha(fade);
+                if (EfPlate3D(c, radial, tang, ca, sa, wIn, wOut, lo.Mix(hi, 0.6f), edge, i == Game.StandPlates / 2, i, wear, wear - 0.14f - 0.08f * (i % 4), Mathf.Abs(slam)))
+                    continue;  // (the 3D view: ShieldWallLook.cs)
                 Quad(PlatePt(c, radial, tang, ca, sa, -8f, -wIn), PlatePt(c, radial, tang, ca, sa, -8f, wIn), PlatePt(c, radial, tang, ca, sa, 0f, wIn * 1.04f), PlatePt(c, radial, tang, ca, sa, 0f, -wIn * 1.04f), lo);
                 Quad(PlatePt(c, radial, tang, ca, sa, 0f, -wIn * 1.04f), PlatePt(c, radial, tang, ca, sa, 0f, wIn * 1.04f), PlatePt(c, radial, tang, ca, sa, 8f, wOut), PlatePt(c, radial, tang, ca, sa, 8f, -wOut), lo.Mix(hi, 0.7f));
                 Rgba rim = (wear > 0.5f ? new Rgba(1f, Mathf.Lerp(0.92f, 0.55f, (wear - 0.5f) * 2f), Mathf.Lerp(0.98f, 0.3f, (wear - 0.5f) * 2f)) : new Rgba(0.82f, 0.92f, 1f)).Mix(Rgba.White, flash).WithAlpha(fade);

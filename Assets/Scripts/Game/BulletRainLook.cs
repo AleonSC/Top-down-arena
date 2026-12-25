@@ -188,6 +188,12 @@ namespace Arena
                 float seed = k * 5.3f + cyc * 11.9f + 900f, lf = 1f - lt / 0.55f;
                 V2 o = at + fwd * 40f + side * (Hash01(seed) < 0.5f ? -7f : 7f);
                 V2 v = new V2(-30f + 60f * Hash01(seed + 1f), -1100f);
+                if (Ef3D)
+                {
+                    float h = 26f + 1100f * lt;
+                    EfStick(EfV(at + new V2(o.X - at.X + v.X * lt, 0f), h), EfV(at + new V2(o.X - at.X + v.X * lt, 0f), h + 38f), 2.5f, 2.5f, RainLaunch.WithAlpha(0f), RainLaunch.WithAlpha(lf));
+                    continue;
+                }
                 V2 p = o + v * lt;
                 Line(p, p - v * 0.035f, 2.5f, RainLaunch.WithAlpha(lf));
             }
@@ -213,6 +219,14 @@ namespace Arena
                     float fall = z0 / vz;
                     if (tau < fall)
                     {
+                        if (Ef3D)  // (straight down out of the sky onto its dot)
+                        {
+                            float h = z0 - vz * tau;
+                            EfStick(EfV(land, h + 52f), EfV(land, h), 1f, 6f, RainTrail.WithAlpha(0f), RainTrail.WithAlpha(0.35f));
+                            EfStick(EfV(land, h + 46f), EfV(land, h), 0.6f, 2.4f, RainCore.WithAlpha(0.2f), RainCore.WithAlpha(1f));
+                            EfBall(land, Mathf.Max(1.5f, h), 1.8f, Rgba.White.WithAlpha(0.98f), 6);
+                            continue;
+                        }
                         V2 head = land - new V2(0f, z0 - vz * tau), tail = head - new V2(0f, 48f);
                         Line(tail, head, 5f, RainTrail.WithAlpha(0.2f));
                         Line(tail, head, 1.8f, RainCore.WithAlpha(0.95f));
@@ -224,6 +238,7 @@ namespace Arena
                     {
                         float lf = 1f - a / 0.35f;
                         Arc(land, 2f + 20f * (1f - lf), 2.5f * lf + 0.5f, RainLand.WithAlpha(lf * 0.9f), 16);
+                        EfWave(land, 2f + 14f * (1f - lf), 9f * lf, RainLand.WithAlpha(lf * 0.6f), 12);
                     }
                     if (a < 0.22f)  // two sparks
                     {
@@ -232,7 +247,9 @@ namespace Arena
                         {
                             V2 v = V2.FromAngle(Hash01(seed + 5f + s) * MathX.Tau) * (80f + 120f * Hash01(seed + 7f + s));
                             V2 p = land + v * a;
+                            EfBegin(p, EfArcUp(1f - lf, 2f, 14f));
                             Line(p, p - v * 0.035f, 1.6f, RainLand.WithAlpha(lf));
+                            EfEnd();
                         }
                     }
                 }

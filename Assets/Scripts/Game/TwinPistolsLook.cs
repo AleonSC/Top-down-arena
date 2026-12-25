@@ -98,6 +98,7 @@ namespace Arena
             float fade = Mathf.Clamp01(p.TpLaserT / 0.3f);  // eases out as it runs dry
             float flick = 0.85f + 0.15f * Mathf.Sin(t * 47f + p.Id);
             var col = Game.TpLaserColor;
+            EfAir(19f);  // (3D: level with the pistols)
             for (int gun = 0; gun < 2; gun++)
             {
                 V2 from = Game.TpMuzzle(p, aim, gun) + (p.Disp - p.Pos);
@@ -107,6 +108,7 @@ namespace Arena
             }
             Circle(meet, 3f, col.WithAlpha(fade), 10);
             Arc(meet, 7f, 1.2f, col.WithAlpha(0.5f * fade), 16);
+            EfEnd();
         }
 
         /// Over your head: while the lasers are on, a red bar draining; while the key cools down, a faint arc filling.

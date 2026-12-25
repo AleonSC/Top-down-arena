@@ -53,6 +53,7 @@ namespace Arena
                 Player p;
                 if (game.Players.TryGetValue((int)fx.Pos2.X, out p))
                     feet = p.Disp;
+                EfZone(feet, 5f);
                 for (int i = 0; i < 28; i++)
                 {
                     float ph = Mathf.Repeat(FfHash(seed + i) + k * 1.6f, 1f), a = FfHash(seed + i * 3.3f) * MathX.Tau + ph * 1.2f;
@@ -60,6 +61,7 @@ namespace Arena
                     Circle(at, 1.6f + 1.6f * ph, FfEmber.WithAlpha(0.8f * k), 6);
                 }
                 SoftGlow(feet, 22f + 30f * k, FireYellow, 0.5f + 0.4f * k);
+                EfEnd();
             }
             float roll = (since - Game.FfWindup) / Game.FfRoll;
             if (roll >= 0f && roll < 1.6f)  // the flash: a white-hot ring rolling out over an orange wash
@@ -68,6 +70,8 @@ namespace Arena
                 Circle(c, front, FireOrange.WithAlpha(0.22f * (1f - q * 0.6f) * fade), 48);
                 Arc(c, front, 16f * s, FireOrange.WithAlpha(0.45f * fade), 56);
                 Arc(c, front, 6f * s, FireWhite.WithAlpha(0.95f * fade), 56);
+                EfWave(c, front, 54f * s * fade, FireOrange.WithAlpha(0.7f * fade), 48);
+                EfWave(c, front, 26f * s * fade, FireWhite.WithAlpha(0.8f * fade), 48);
             }
             float pk = FfFireK(fx);
             if (pk <= 0f)
@@ -87,7 +91,8 @@ namespace Arena
                 if (h < 1f)
                     continue;
                 V2 at = c + V2.FromAngle(a) * rr;
-                Circle(at, h * 0.8f, FireOrange.WithAlpha(0.14f * pk * life), 10);
+                if (!Ef3D)
+                    Circle(at, h * 0.8f, FireOrange.WithAlpha(0.14f * pk * life), 10);
                 DrawFlame(at, new V2(0f, -1f), h, 4.5f * s, seed + i * 4.1f, t, 0.9f * pk);
             }
             if (since > Game.FfFireStart + fx.Pos2.Y)  // going out: smoke puffs up
@@ -96,15 +101,20 @@ namespace Arena
                 for (int i = 0; i < 18; i++)
                 {
                     float a = FfHash(seed + i * 4.9f) * MathX.Tau, rr = Mathf.Sqrt(FfHash(seed + i * 7.7f)) * R;
-                    V2 at = c + V2.FromAngle(a) * rr + new V2(0f, -k * 26f * s);
+                    V2 at = c + V2.FromAngle(a) * rr + new V2(0f, Ef3D ? 0f : -k * 26f * s);
+                    if (Ef3D)
+                        EfPuff(at, (10f + k * 46f) * s, (8f + 8f * FfHash(seed + i)) * s * (0.6f + k), FireSmoke.WithAlpha(0.45f * Mathf.Sin(k * Mathf.PI)));
+                    else
                     Circle(at, (8f + 8f * FfHash(seed + i)) * s * (0.6f + k), FireSmoke.WithAlpha(0.35f * Mathf.Sin(k * Mathf.PI)), 10);
                 }
             }
             for (int i = 0; i < 26; i++)  // embers rising inside
             {
                 float ph = Mathf.Repeat(FfHash(seed + i * 1.9f) + t * 0.45f, 1f), a = FfHash(seed + i * 5.3f) * MathX.Tau;
-                V2 at = c + V2.FromAngle(a) * (Mathf.Sqrt(FfHash(seed + i * 8.7f)) * R * 0.9f) + new V2(Mathf.Sin(t * 2f + i) * 3f, -ph * 36f * s);
+                V2 at = c + V2.FromAngle(a) * (Mathf.Sqrt(FfHash(seed + i * 8.7f)) * R * 0.9f) + new V2(Mathf.Sin(t * 2f + i) * 3f, Ef3D ? 0f : -ph * 36f * s);
+                EfBegin(at, 4f + ph * 60f * s);
                 Circle(at, 1.8f, FfEmber.WithAlpha(0.75f * pk * (1f - ph)), 6);
+                EfEnd();
             }
         }
 

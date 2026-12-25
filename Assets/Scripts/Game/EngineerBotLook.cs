@@ -161,10 +161,11 @@ namespace Arena
                 float a = i * MathX.Pi * 0.5f + MathX.Pi * 0.25f, k = 1.08f + 0.06f * Mathf.Sin(t * 10f);
                 Arc(c, r * k, 2.5f, MWhite.WithAlpha(0.7f), 6, a - 0.25f, 0.5f);
             }
+            EfDome(c, r, r * 0.42f, StasisInk.WithAlpha(0.14f + 0.03f * Mathf.Sin(t * 8f)));
             foreach (var e in game.Enemies.Values)  // the enemies held: a frost glaze on each
                 if (e.Disp.CloserThan(c, r + e.Radius * 0.5f))
                 {
-                    Arc(e.Disp, e.Radius + 4f, 2f, StasisInk.WithAlpha(0.8f), 24, t * 3f, MathX.Tau * 0.7f);
+                    EfHoop(e.Disp, e.Radius * 1.1f, e.Radius + 4f, 2f, StasisInk.WithAlpha(0.8f), 24, t * 3f, MathX.Tau * 0.7f);
                     Circle(e.Disp, e.Radius + 2f, StasisInk.WithAlpha(0.18f), 20);
                 }
         }

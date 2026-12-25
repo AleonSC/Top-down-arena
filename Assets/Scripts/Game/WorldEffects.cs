@@ -17,8 +17,11 @@ namespace Arena
         {
             var draws = fxDraws ?? (fxDraws = BuildFxDraws());
             int k = (int)fx.Kind;
-            if (k < draws.Length)
-                draws[k]?.Invoke(fx, fx.T / fx.Dur, t);
+            if (k >= draws.Length || draws[k] == null)
+                return;
+            EfBegin(fx.Pos, EfShapeOf(fx.Kind), fx.Radius, (fx.Pos2 - fx.Pos).Angle);  // (3D: up off the floor, Views/Models/EffectsAir.cs)
+            draws[k](fx, fx.T / fx.Dur, t);
+            EfEnd();
         }
 
         /// Every FxKind's draw (f: how far through the effect it is, 0-1; t: the animation clock).
@@ -450,10 +453,19 @@ namespace Arena
             if ((h - tl).Length > 1f && fade > 0f)
             {
                 var col = fx.Color.Mix(Rgba.White, 0.5f);
-                SetColor(col.WithAlpha(0.32f * fade));
-                Tri(tl, h + side * r * 0.8f, h - side * r * 0.8f);
-                for (int i = -1; i <= 1; i += 2)  // two thin speed lines at its edges
-                    Line(tl + side * (i * r * 0.35f), h + side * (i * r * 0.7f), 1.5f, Rgba.White.WithAlpha(0.35f * fade));
+                if (Ef3D)  // (streaks all round the body, from thin tails)
+                    for (int i = 0; i < 7; i++)
+                    {
+                        float ang = 0.35f + i * MathX.Tau / 7f, o = Mathf.Cos(ang) * r * 0.7f, z = 20f + Mathf.Sin(ang) * Mathf.Min(17f, r * 0.8f), back = 0.12f * (i % 3);
+                        EfStick(EfV(V2.Lerp(tl, h, back) + side * (o * 0.35f), 18f), EfV(h + side * o, z), 0.3f, 2.6f, col.WithAlpha(0f), col.WithAlpha(0.42f * fade));
+                    }
+                else
+                {
+                    SetColor(col.WithAlpha(0.32f * fade));
+                    Tri(tl, h + side * r * 0.8f, h - side * r * 0.8f);
+                    for (int i = -1; i <= 1; i += 2)  // two thin speed lines at its edges
+                        Line(tl + side * (i * r * 0.35f), h + side * (i * r * 0.7f), 1.5f, Rgba.White.WithAlpha(0.35f * fade));
+                }
             }
             // Dust kicked up behind it: each puff starts when the enemy passes, grows and fades.
             for (int i = 0; i < 4; i++)
@@ -766,6 +778,7 @@ namespace Arena
             float fade = f < 0.35f ? 1f : 1f - (f - 0.35f) / 0.65f;
             float front = reach * g;
             // The box, from your body to its sliding front edge.
+            EfDown();
             V2 a0 = fx.Pos + side * w, a1 = fx.Pos - side * w, b0 = a0 + dir * front, b1 = a1 + dir * front;
             SetColor(fx.Color.WithAlpha(0.2f * fade));
             Tri(a0, b0, b1);
@@ -773,6 +786,7 @@ namespace Arena
             Line(a0, b0, 1.5f, fx.Color.WithAlpha(0.6f * fade));
             Line(a1, b1, 1.5f, fx.Color.WithAlpha(0.6f * fade));
             Line(b0, b1, 4f, Rgba.White.WithAlpha(0.9f * fade));  // the leading edge
+            EfUp();
             // Speed streaks riding along inside it.
             for (int k = 0; k < 4; k++)
             {
@@ -783,6 +797,8 @@ namespace Arena
             // The lance itself, slid out with its tip at the front edge.
             V2 tipAt = fx.Pos + dir * front, tail = fx.Pos + dir * Mathf.Max(0f, front - reach * 0.8f);
             Line(tail, tipAt - dir * 10f, 4f, Rgba.White.WithAlpha(0.85f * fade));
+            if (EfCrystal(EfV(tipAt - dir * 14f, 17f), EfV(tipAt + dir * 8f, 17f), 5f, Rgba.White.WithAlpha(0.95f * fade), 0.25f, 0.5f))
+                return;
             SetColor(Rgba.White.WithAlpha(0.95f * fade));
             Tri(tipAt + dir * 6f, tipAt - dir * 14f + side * 7f, tipAt - dir * 14f - side * 7f);
         }

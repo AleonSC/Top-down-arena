@@ -129,6 +129,23 @@ namespace Arena
             float rise = Mathf.Clamp01((p.SacAge - Game.SacRite) / 0.4f);
             V2 c = p.Disp + new V2(0f, 10f * (1f - rise));
             float a = alpha * rise;
+            if (Ef3D)  // (3D: a heart afloat in a swarm of drops)
+            {
+                int mode = pvMode;
+                float up = 26f * rise + 3f * Mathf.Sin(t * 2.4f), throb = 1f + 0.18f * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(t * 9f)), 8f);
+                MsHeartForm(4000 + p.Id, p.Disp, 15f * throb, up, new Rgba(1f, 0.2f, 0.33f), throb - 1f, t, a);
+                EfBegin(p.Disp, up + 12f);
+                GlowDisc(p.Disp, 34f, SacBlood, 0.32f * a);
+                for (int d = 0; d < 30 && fxOn; d++)
+                {
+                    float r = 11f + SacH(d) * 18f, spin = (1.5f + SacH(d + 9) * 2f) * (d % 2 == 1 ? 1f : -1f), ang = t * spin + d, tilt = (SacH(d + 6) - 0.5f) * 2.4f;
+                    V2 at = p.Disp + V2.FromAngle(ang) * (r * (1f - 0.25f * Mathf.Abs(tilt))) - vel * (0.06f * SacH(d + 4));
+                    EfBall(at, Mathf.Max(2f, up + 12f + Mathf.Sin(ang + d) * tilt * r * 0.8f), 1.5f + SacH(d + 3) * 2.5f, new Rgba(0.7f + SacH(d + 2) * 0.28f, 0.08f, 0.18f, (0.6f + SacH(d + 1) * 0.4f) * a), 7);
+                }
+                EfEnd();
+                FormDone(p.Disp, mode);
+                return;
+            }
             if (fxOn)
             {
                 GlowDisc(c, 34f, SacBlood, 0.32f * a);
@@ -161,6 +178,8 @@ namespace Arena
             float a0 = ang - half, a1 = a0 + 2f * half * k;
             V2 c = fx.Pos, inner = c + V2.FromAngle(ang) * reach * 0.13f;
             float ro = reach, ri = reach * 0.62f;
+            if (EfSweep(c, reach * 0.5f, reach, a0, a1, 16f, 26f, new Rgba(1f, 0.24f, 0.36f, 0.75f * fade), SacPale.WithAlpha(fade), 7f))
+                return;
             const int n = 18;
             var fill = new Rgba(1f, 0.24f, 0.36f, 0.8f * fade);
             for (int i = 0; i < n; i++)

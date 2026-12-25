@@ -64,6 +64,30 @@ namespace Arena
                 Line(gate - perp * h, gate + perp * h, 3f, StampedeGreen.WithAlpha(0.8f * fade));
                 return;
             }
+            if (Ef3D && h > 1f)  // (a doorway of light the herd charges out of)
+            {
+                float tall = 74f * open;
+                V2 g0 = gate - perp * h, g1 = gate + perp * h;
+                const int cuts = 8;
+                for (int i = 0; i < cuts; i++)
+                {
+                    float w = 0.75f + 0.25f * Mathf.Sin(age * 9f + i * 1.9f);
+                    V2 a = V2.Lerp(g0, g1, (float)i / cuts), b = V2.Lerp(g0, g1, (i + 1f) / cuts);
+                    EfSheet(a, b, 0f, tall, StampedeLight.WithAlpha(0.55f * w * fade), StampedeGreen.WithAlpha(0.12f * fade));
+                    EfStick(EfV(V2.Lerp(a, b, 0.5f), 2f), EfV(V2.Lerp(a, b, 0.5f), tall * (0.4f + 0.4f * w)), 2.4f, 0.8f, StampedeLight.WithAlpha(0.6f * fade), StampedeLight.WithAlpha(0f));
+                }
+                for (int s = 0; s < 2; s++)
+                {
+                    V2 g = s == 0 ? g0 : g1;
+                    EfStick(EfV(g, 0f), EfV(g, tall + 6f), 7f, 5f, StampedeGreen.WithAlpha(0.95f * fade), StampedeLight.WithAlpha(0.95f * fade));
+                    EfPuff(g, tall + 8f, 11f, StampedeLight.WithAlpha(0.7f * fade));
+                }
+                for (int i = 0; i < 6; i++)  // the lintel, bowed
+                {
+                    float u = i / 6f, v = (i + 1f) / 6f;
+                    EfStick(EfV(V2.Lerp(g0, g1, u), tall + 10f * Mathf.Sin(u * Mathf.PI)), EfV(V2.Lerp(g0, g1, v), tall + 10f * Mathf.Sin(v * Mathf.PI)), 4f, 4f, StampedeLight.WithAlpha(0.9f * fade), StampedeLight.WithAlpha(0.9f * fade));
+                }
+            }
             Line(gate - perp * h, gate + perp * h, 14f, StampedeGreen.WithAlpha(0.14f * fade));
             Line(gate - perp * h, gate + perp * h, 5f, StampedeLight.WithAlpha(0.9f * fade));
             for (int r = 1; r <= 3; r++)  // rune arcs on the herd's side

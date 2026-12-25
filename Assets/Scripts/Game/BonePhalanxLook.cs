@@ -183,6 +183,8 @@ namespace Arena
                     var rim = BoneSoul.WithAlpha(0f);
                     VTri(a0, core, a1, core, b1, rim);
                     VTri(a0, core, b1, rim, b0, rim);
+                    for (int i = 0; i < 6 && sd < 0; i++)  // (the 3D view: soul light pouring up out of it)
+                        EfSheet(V2.Lerp(a0, a1, i / 6f), V2.Lerp(a0, a1, (i + 1f) / 6f), 0f, (30f + 12f * Mathf.Sin(age * 7f + i * 2.1f)) * open, BoneSoul.WithAlpha(0.5f * open), rim);
                 }
             const int steps = 24;  // the slit, jagged
             for (int k = 0; k < steps; k++)
@@ -202,6 +204,19 @@ namespace Arena
                 for (int sd = -1; sd <= 1; sd += 2)
                 {
                     float L = (15f + KHash(r + sd) * 5f) * rise;
+                    if (Ef3D)  // (a rib curling up out of the slit)
+                    {
+                        V2 foot = f.P(sd * gw * 0.6f, yy), lean = f.P(sd * (gw * 0.6f + L), yy + 4f) - foot;
+                        Vector3 b0 = EfV(foot, 0f);
+                        for (int i = 1; i <= 5; i++)
+                        {
+                            float u = i / 5f;
+                            Vector3 b1 = EfV(foot + lean * Mathf.Sin(u * 2.6f), 38f * rise * u);
+                            EfStick(b0, b1, 4.6f - 3f * (u - 0.2f), 4.6f - 3f * u, BoneWhite.WithAlpha(1f), BoneWhite.WithAlpha(1f));
+                            b0 = b1;
+                        }
+                        continue;
+                    }
                     V2 p0 = f.P(sd * gw * 0.6f, yy), c = f.P(sd * (gw * 0.6f + L * 0.7f), yy - 6f), p1 = f.P(sd * (gw * 0.6f + L), yy + 4f);
                     BoneCurve(p0, c, p1, 3.2f, BoneDark);
                     BoneCurve(p0, c, p1, 1.8f, BoneWhite);

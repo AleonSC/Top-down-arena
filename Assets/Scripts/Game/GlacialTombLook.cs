@@ -117,6 +117,11 @@ namespace Arena
         {
             if (h < 1f || al <= 0.01f)
                 return;
+            if (pvMode == PvAir)  // (the 3D view: a crystal standing on the floor, Views/Models/EffectsAir.cs)
+            {
+                EfCrystal(EfV(b, -2f), EfV(b + new V2(lean, 0f), h * 0.8f + tip), r * 0.95f, TombCol(0.3f * tone, al), TombCol(0.72f * tone, al), h * 0.8f / (h * 0.8f + tip), 1.1f, 0.8f, 6);
+                return;
+            }
             V2[] v = tombBase, tp = tombTop;
             for (int i = 0; i < 6; i++)
             {

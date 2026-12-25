@@ -199,8 +199,14 @@ namespace Arena
             DrawShieldWall(p, r, t);  // ShieldWallLook.cs (also runs when it's down, to notice it going up)
             if (p.UnbreakT > 0f)  // Cavalry Call's guard: a golden octagon of plates, its edges bright
             {
-                Polygon(p.Disp, r + 9f, 8, t * 0.5f, new Rgba(0.9f, 0.8f, 0.5f, 0.3f));
-                for (int k = 0; k < 8; k++)
+                for (int k = 0; k < 8 && Ef3D; k++)  // (the 3D view: eight plates hanging round you)
+                {
+                    float g = 0.75f + 0.2f * Mathf.Sin(t * 6f + k);
+                    EfPlate(p.Disp, r + 9f, 3f, t * 0.5f + MathX.Tau * k / 8f + 0.12f, MathX.Tau / 8f - 0.24f, 7f, 20f, new Rgba(0.95f, 0.8f, 0.42f, 0.42f), new Rgba(1f, 0.88f, 0.55f, g), 2);
+                }
+                if (!Ef3D)
+                    Polygon(p.Disp, r + 9f, 8, t * 0.5f, new Rgba(0.9f, 0.8f, 0.5f, 0.3f));
+                for (int k = 0; k < 8 && !Ef3D; k++)
                     Line(p.Disp + V2.FromAngle(t * 0.5f + MathX.Tau * k / 8f) * (r + 11f), p.Disp + V2.FromAngle(t * 0.5f + MathX.Tau * (k + 1) / 8f) * (r + 11f), 2.5f,
                          new Rgba(1f, 0.88f, 0.55f, 0.75f + 0.2f * Mathf.Sin(t * 6f + k)));
             }

@@ -88,6 +88,7 @@ namespace Arena
             V2 last;
             bool moving = p.FpStage == 3 || p.FpStage == 1 || fpLastDisp.TryGetValue(p.Id, out last) && (p.Disp - last).Length > 0.3f;
             fpLastDisp[p.Id] = p.Disp;
+            fpRuns = moving;
             float run;
             fpGait.TryGetValue(p.Id, out run);
             if (moving)
@@ -98,6 +99,8 @@ namespace Arena
             return true;
         }
 
+        bool fpRuns;  // (the beast drawn now is on the move)
+
         /// A beast seen from above, facing `ang`; `shade`: Shadow Rend's see-through copy.
         void DrawBeastBody(V2 c, float ang, float z, float ph, float alpha, float t, bool shade, int seed)
         {
@@ -105,6 +108,24 @@ namespace Arena
                 return;
             float sz = 0.85f;
             float sh = 1f / (1f + z * 0.6f);
+            if (Ef3D)  // (a figure in the 3D view: Views/Models/SculptedForms.cs)
+            {
+                MsBeastForm(shade ? FormCopy() : FormThings + seed * 16 + 6, c, ang, sz * (1f + z * 0.1f), z * 55f, ph, shade || fpRuns, shade, t, alpha);
+                if (fxOn)  // the smoke it trails
+                {
+                    int mode = pvMode;
+                    V2 back = V2.FromAngle(ang);
+                    EfBegin(c);
+                    for (int i = 0; i < 9; i++)
+                    {
+                        float q = Mathf.Repeat(t * 0.9f + i / 9f, 1f);
+                        EfPuff(c - back * (sz * (18f + 62f * q)) + V2.FromAngle(i * 2.4f) * (9f * q), z * 55f + sz * (28f + 12f * q), sz * (9f + 7f * q), Game.FpInk.Mix(BeastRim, 0.35f).WithAlpha(0.4f * (1f - q) * alpha));
+                    }
+                    EfEnd();
+                    FormDone(c, mode);
+                }
+                return;
+            }
             Ellipse(c + new V2(0f, 5f), 40f * sz * sh, 20f * sz * sh, ang, new Rgba(0f, 0f, 0f, 0.35f * alpha), 16);
             V2 o = c + new V2(0f, -z * 55f);
             float s = sz * (1f + z * 0.28f);

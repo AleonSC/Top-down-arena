@@ -28,7 +28,7 @@ namespace Arena
         {
             if (rx <= 0.2f || ry <= 0.2f)
                 return;
-            bool disc = ry > rx * 0.6f && RlDiscBegin(c);  // (a shot in the 3D view: it faces the camera, Views/Models/ReliefShots.cs)
+            bool disc = ry > rx * 0.6f && RlDiscBegin(c), ball = ry > rx * 0.6f && EfDiscBegin(c, Mathf.Max(rx, ry), inner);  // (a shot or an effect in the 3D view: it faces the camera, Views/Models/ReliefShots.cs, EffectsAir.cs)
             V2 ax = V2.FromAngle(rot), ay = ax.Orthogonal();
             V2 prev = c + ax * rx;
             for (int i = 1; i <= segs; i++)
@@ -40,6 +40,7 @@ namespace Arena
             }
             if (disc)
                 rlDiscOn = false;
+            EfCardEnd(ball);
         }
 
         // --- the balls ---
@@ -357,6 +358,8 @@ namespace Arena
             float e = 1f - (1f - f) * (1f - f);
             if (big)
                 GradDisc(fx.Pos, R * e, col.WithAlpha(0.3f * (1f - f)), col.WithAlpha(0.08f * (1f - f)), 28);
+            if (big)  // (3D: a bubble of it over the floor)
+                EfDome(fx.Pos, R * e, R * 0.6f * e, col.WithAlpha(0.3f * (1f - f)));
             Arc(fx.Pos, Mathf.Lerp(big ? 8f : R, big ? R : R + 24f, e), (3f + 3f * c) * (1f - f * 0.5f), col.WithAlpha(0.9f * (1f - f)), 32);
             if (big && kind == Defs.FireballShot && f < 0.3f)
                 GradDisc(fx.Pos, R * 0.5f, new Rgba(1f, 0.95f, 0.8f, 0.8f * (1f - f / 0.3f)), FbMid.WithAlpha(0f), 20);  // the flash
@@ -372,6 +375,11 @@ namespace Arena
             {
                 float ang = i * MathX.Tau / 18f + 0.15f * Mathf.Sin(t * 3f + i), fl = 0.5f + 0.5f * Mathf.Sin(t * 14f + i * 2.7f);
                 V2 at = z.Pos + V2.FromAngle(ang) * z.Radius;
+                if (Ef3D)
+                {
+                    EfFlame(at, 0f, 11f + 6f * fl, 20f + 16f * fl, new Rgba(1f, 0.86f, 0.45f, 0.95f * a), FbEdge.WithAlpha(0.8f * a), t, i);
+                    continue;
+                }
                 GradDisc(at + new V2(0f, -4f * fl), 6f + 5f * fl, new Rgba(1f, 0.8f, 0.35f, 0.55f * a), FbEdge.WithAlpha(0f), 10);
             }
             if (fxOn && Rnd(0f, 1f) < a)

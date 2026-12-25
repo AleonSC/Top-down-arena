@@ -465,6 +465,21 @@ namespace Arena
             float T = fx.T, fa = 1f - Mathf.Clamp01((T - 0.3f) / 0.2f);
             float head = Mathf.Min(len, 60f + 1500f * T), tl = Mathf.Min(head, 420f);
             V2 a = fx.Pos + dir * (head - tl), b = fx.Pos + dir * head;
+            if (Ef3D)  // (a wave of light standing on its edge, its shine on the floor under it)
+            {
+                float r0 = 34f + n * 5f, face = dir.Angle, tall = 58f + n * 5f;
+                EfDown();
+                Line(a, b, fx.Radius * 1.4f, col.WithAlpha(0.14f * fa));
+                Line(a, b, Mathf.Max(4f, fx.Radius * 0.4f), col.WithAlpha(0.3f * fa));
+                EfUp();
+                EfStick(EfV(a, 18f), EfV(b, 18f), 0.5f, 3f + n * 0.5f, Rgba.White.WithAlpha(0f), Rgba.White.WithAlpha(0.9f * fa));
+                for (int k = 8; k >= 0; k -= 2)
+                    EfWave(b - dir * (r0 + 14f * k), r0, tall * (1f - k * 0.07f), col.WithAlpha((k == 0 ? 0.95f : 0.4f - k * 0.04f) * fa), 14, face - 0.95f, 1.9f, 0.1f);
+                for (int s = 0; s < 2; s++)
+                    EfHoop(b - dir * r0, 3f + 22f * s, r0 + 1f, 3f, Rgba.White.WithAlpha((1f - 0.45f * s) * fa), 14, face - 0.95f, 1.9f);
+                EfGlow(b, 30f + n * 3f, col.WithAlpha(0.4f * fa));
+                return;
+            }
             Line(a, b, fx.Radius * 1.4f, col.WithAlpha(0.16f * fa));
             Line(a, b, Mathf.Max(4f, fx.Radius * 0.5f), col.WithAlpha(0.45f * fa));
             Line(fx.Pos + dir * (head - tl * 0.7f), b, 2f + n * 0.4f, Rgba.White.WithAlpha(0.9f * fa));

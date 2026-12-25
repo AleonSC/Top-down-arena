@@ -155,6 +155,7 @@ namespace Arena
             float aim = to.Angle, half = Game.DumpHalf, h = Mathf.Clamp01(fx.Radius / Game.RailHeatMax), age = fx.T, f = Mathf.Clamp01(age / fx.Dur);
             float grow = Mathf.Clamp01(age / 0.3f), r = reach * (0.3f + 0.7f * Mathf.Sqrt(grow)), fade = 1f - Mathf.Clamp01((f - 0.3f) / 0.7f);
             const int segs = 14;
+            EfDown();
             for (int k = 0; k < segs; k++)  // the cone: white-yellow at the gun, orange, then clear at its edge
             {
                 V2 d0 = V2.FromAngle(aim - half + 2f * half * k / segs), d1 = V2.FromAngle(aim - half + 2f * half * (k + 1) / segs);
@@ -163,6 +164,9 @@ namespace Arena
                 VTri(o + d0 * (r * 0.55f), mid, o + d0 * r, edge, o + d1 * r, edge);
                 VTri(o + d0 * (r * 0.55f), mid, o + d1 * r, edge, o + d1 * (r * 0.55f), mid);
             }
+            EfUp();
+            EfWave(o, r * 0.9f, 18f + 30f * fade, DumpMid.WithAlpha(0.75f * fade), segs, aim - half, 2f * half, 0.5f);  // (3D: the blast's front, standing)
+            EfWave(o, r * 0.6f, 14f + 22f * fade, DumpCore.WithAlpha(0.5f * fade), segs, aim - half * 0.9f, 1.8f * half, 0.5f);
             Arc(o, r, 2f + 5f * fade, DumpMid.WithAlpha(0.9f * fade), segs, aim - half, 2f * half);  // the front of the blast
             Arc(o, r * 0.78f, 1.5f, DumpCore.WithAlpha(0.5f * fade), segs, aim - half * 0.9f, 1.8f * half);
             int tongues = 14 + (int)(26f * h);
@@ -174,6 +178,11 @@ namespace Arena
                 float size = (3f + 6f * h) * (0.6f + 0.6f * hc) * (1f - 0.6f * f);
                 Rgba col = hc < 0.33f ? DumpCore : hc < 0.66f ? DumpMid : DumpEdge;
                 V2 at = o + V2.FromAngle(an) * dist;
+                if (Ef3D)
+                {
+                    EfFlame(at, 0f, size * 1.6f, size * (3f + 2.4f * hs), DumpCore.WithAlpha(0.85f * fade), col.WithAlpha(0.7f * fade), age, i);
+                    continue;
+                }
                 Circle(at, size, col.WithAlpha(0.75f * fade), 8);
                 Line(at, at - V2.FromAngle(an) * (size * 2.5f), size * 0.8f, col.WithAlpha(0.35f * fade));  // its tail
             }

@@ -97,6 +97,7 @@ namespace Arena
                     continue;
                 float reach = Game.MdReach(z), fin = Mathf.Clamp01(z.T / 0.2f);
                 Circle(z.Pos, reach, MdMute.WithAlpha(0.14f * fin), 72);  // everything in it looks stopped
+                EfAir(EfHand);  // (3D: on the shots and the enemies themselves)
                 foreach (var b in game.Bullets.Values)
                 {
                     if (!Defs.IsEnemyShot(b.Kind) || !Game.InDomain(z, b.Pos))
@@ -116,9 +117,10 @@ namespace Arena
                     if (e.Def.IsBoss)  // a boss only slows: a dashed violet ring
                     {
                         for (int k = 0; k < 10; k++)
-                            Arc(e.Disp, r + 10f, 2f, ArcViolet.WithAlpha(0.7f * fin), 3, k * MathX.Tau / 10f + t * 0.2f, MathX.Tau / 20f);
+                            EfHoop(e.Disp, r, r + 10f, 2f, ArcViolet.WithAlpha(0.7f * fin), 3, k * MathX.Tau / 10f + t * 0.2f, MathX.Tau / 20f);
                         continue;
                     }
+                    bool card = EfCard(e.Disp, r * 1.25f);
                     Circle(e.Disp, r + 1.5f, MdStone.WithAlpha(0.58f * fin), 20);  // washed to grey stone
                     for (int k = 0; k < 4; k++)  // a small clock ring, stopped
                         Arc(e.Disp, r + 6f, 1.4f, ArcGold.WithAlpha(0.55f * fin), 4, -MathX.Pi * 0.5f + k * MathX.Pi * 0.5f - 0.2f, 0.4f);
@@ -128,7 +130,9 @@ namespace Arena
                         SoftGlow(e.Disp, r + 10f + 14f * full, ArcGold.WithAlpha((0.12f + 0.18f * full) * fin));
                         Arc(e.Disp, r + 6f + 2f * pulse, 1.6f + 1.4f * full, ArcGold.WithAlpha((0.45f + 0.35f * pulse) * fin), 20);
                     }
+                    EfCardEnd(card);
                 }
+                EfEnd();
             }
         }
 

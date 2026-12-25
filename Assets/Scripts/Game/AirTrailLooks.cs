@@ -108,6 +108,7 @@ namespace Arena
                 for (int side = -1; side <= 1; side += 2)
                 {
                     bool have = false;
+                    float z = 20f + side * 9f;  // (3D: one streak off its shoulder, one off its hip)
                     V2 prev = default(V2);
                     float prevW = 0f, prevA = 0f;
                     for (int i = 0; i < pts.Count; i++)
@@ -116,14 +117,16 @@ namespace Arena
                         if (age > life)
                             continue;
                         V2 a = pts[Mathf.Max(0, i - 1)].Pos, b = pts[Mathf.Min(pts.Count - 1, i + 1)].Pos, d = b - a;
-                        if (d.Length < 0.01f)
+                        if (d.Length < (Ef3D ? 3f : 0.01f))  // (3D: none where it stood still, turning the streak across it)
                             continue;
                         V2 n = new V2(-d.Y, d.X) / d.Length;
                         float f = 1f - age / life;
                         float off = side * tr.R * 0.7f + Mathf.Sin(age * 14f + (side > 0 ? 0f : 2f)) * tr.R * 0.3f * k * (age / life);
                         V2 at = pts[i].Pos + n * off;
                         float w = 0.6f + tr.R * 0.16f * f * k, al = 0.65f * k * f;
-                        if (have && al > 0.01f)
+                        if (have && al > 0.01f && Ef3D)
+                            EfBar(EfV(prev, z), EfV(at, z), prevW, w, tint.WithAlpha(prevA * 0.8f), tint.WithAlpha(al * 0.8f));
+                        else if (have && al > 0.01f)
                             Line(prev, at, (w + prevW) * 0.5f, tint.WithAlpha((al + prevA) * 0.5f));
                         prev = at; prevW = w; prevA = al; have = true;
                     }

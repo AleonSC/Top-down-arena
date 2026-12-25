@@ -289,6 +289,21 @@ namespace Arena
         {
             if (al <= 0.01f || Mathf.Abs(a1 - a0) < 0.02f)
                 return;
+            if (pvMode == PvAir)  // (3D: a slanting cut in the air with frost falling under it, Views/Models/EffectsAir.cs)
+            {
+                float from = Mathf.Abs(a1 - a0) > 4f ? a1 - Mathf.Sign(a1 - a0) * 4f : a0, z0 = EfHand + 15f, z1 = EfHand - 7f;
+                EfSweep(c, r0, r1, from, a1, z0, z1, FlIce.WithAlpha(al * 0.6f), FlRim.WithAlpha(al), 6f, 28);
+                EfSweep(c, Mathf.Lerp(r0, r1, 0.35f), r1 * 0.86f, a0 + (a1 - a0) * 0.35f, a1, z0 + 5f, z1 + 6f, FlMid.WithAlpha(al * 0.35f), FlIce.WithAlpha(al * 0.6f), 2.5f, 20);
+                EfDown();
+                for (int i = 0; i < 16; i++)  // its frost on the floor under it
+                {
+                    float u0 = i / 16f, u1 = (i + 1) / 16f;
+                    V2 d0 = V2.FromAngle(a0 + (a1 - a0) * u0), d1 = V2.FromAngle(a0 + (a1 - a0) * u1);
+                    VQuad(c + d0 * r1, FlIce.WithAlpha(al * 0.22f * u0), c + d1 * r1, FlIce.WithAlpha(al * 0.22f * u1), c + d1 * (r1 * 0.72f), FlIce.WithAlpha(0f), c + d0 * (r1 * 0.72f), FlIce.WithAlpha(0f));
+                }
+                EfUp();
+                return;
+            }
             const int N = 30;
             for (int i = 0; i < N; i++)
             {
@@ -308,7 +323,7 @@ namespace Arena
         /// A cluster of crystals bursting up from the floor, seen from above.
         void FlSpike(V2 at, float h, float ang, float a, int seed)
         {
-            if (h <= 0.5f || a <= 0.01f)
+            if (h <= 0.5f || a <= 0.01f || EfIceSpike(at, h * 1.55f, ang, a, seed, FlDeep, FlMid))  // (3D: crystals standing on the floor, Views/Models/EffectsIce.cs)
                 return;
             FlEllipse(at + new V2(3f, 4f), h * 0.6f, h * 0.32f, ang, new Rgba(0f, 0.03f, 0.06f, 0.35f * a));
             float s1 = 0.75f + (seed % 3) * 0.08f, s2 = -0.68f - (seed % 5) * 0.05f;
@@ -322,6 +337,7 @@ namespace Arena
         {
             if (a <= 0.01f)
                 return;
+            EfDown();
             FanGradient(c, r, new Rgba(0.8f, 0.95f, 1f, 0.26f * a), new Rgba(0.47f, 0.78f, 0.94f, 0f), 16);
             float cs = Mathf.Min(r, 50f) * 0.28f;
             for (int i = 0; i < 6; i++)
@@ -336,6 +352,7 @@ namespace Arena
                     p = q;
                 }
             }
+            EfUp();
         }
 
         /// Shards flung from `at`: n of them, each leaving at its own angle and speed and slowing, spinning, fading.
@@ -353,6 +370,11 @@ namespace Arena
                 float a = dir + (WcHash(seed + k * 2.9f) - 0.5f) * spread, v = speed * (0.35f + 0.65f * WcHash(seed + k * 4.1f));
                 float dist = v / 3.2f * (1f - Mathf.Exp(-3.2f * age)), f = 1f - age / life, s = size * (0.5f + 0.75f * WcHash(seed + k * 5.3f));
                 V2 p = at + V2.FromAngle(a) * dist;
+                if (pvMode == PvAir)  // (3D: thrown up, turning, and down again)
+                {
+                    EfShard(EfV(p, EfArcUp(age / life, 14f, 14f + 40f * WcHash(seed + k * 7.9f))), s * 1.1f, WcHash(seed + k) * MathX.Tau + age * 14f * (WcHash(seed + k * 6.1f) - 0.5f), FlMid.Mix(FlTip, 0.5f).WithAlpha(Mathf.Min(1f, f * 1.8f)));
+                    continue;
+                }
                 FlDiamond(p, V2.FromAngle(WcHash(seed + k) * MathX.Tau + age * 12f * (WcHash(seed + k * 6.1f) - 0.5f)), s, s * 0.42f,
                     (age / life < 0.3f ? new Rgba(1f, 1f, 1f) : new Rgba(0.75f, 0.94f, 1f)).WithAlpha(f), f * 0.6f);
             }
@@ -362,6 +384,7 @@ namespace Arena
         {
             if (a <= 0.01f)
                 return;
+            EfDown();
             Arc(c, r, 1.5f, FlIce.WithAlpha(a), 40);
             Arc(c, r * 0.8f, 1.5f, FlIce.WithAlpha(a), 36);
             for (int i = 0; i < 6; i++)
@@ -373,6 +396,10 @@ namespace Arena
                 Line(b2, b2 + d * (r * 0.1f) + n * (r * 0.08f), 1.2f, FlIce.WithAlpha(a)); Line(b2, b2 + d * (r * 0.1f) - n * (r * 0.08f), 1.2f, FlIce.WithAlpha(a));
                 Circle(c + d * (r * 0.9f), 2.2f, FlRim.WithAlpha(a), 8);
             }
+            EfUp();
+            if (pvMode == PvAir)  // (3D: ice standing up at its points)
+                for (int i = 0; i < 6; i++)
+                    EfIceSpike(c + V2.FromAngle(rot + i * MathX.Tau / 6f) * (r * 0.9f), r * 0.26f * Mathf.Min(1f, a * 1.6f), rot + i * MathX.Tau / 6f, Mathf.Min(1f, a * 1.6f), i, FlDeep, FlMid);
         }
 
         // --- the effects ----------------------------------------------------------------------------------------
@@ -438,7 +465,16 @@ namespace Arena
                     {
                         float st = 0.06f + Mathf.Abs(i - 2) * 0.03f, L = FlEo(FlSeg(c, st, st + 0.07f)) * 155f * s, fa = 1f - FlSeg(c, 0.42f, 0.5f);
                         V2 rd = V2.FromAngle(aim + Game.FlRays[i]);
-                        if (L > 2f && fa > 0f)
+                        if (pvMode == PvAir)  // (3D: a row of crystals breaking out of the floor, taller the farther it runs)
+                        {
+                            for (int k = 0; k < 5; k++)
+                            {
+                                float x = 50f + k * 33f, up = FlEo(FlSeg(c, st + k * 0.016f, st + k * 0.016f + 0.07f));
+                                if (up > 0f && fa > 0f)
+                                    EfIceSpike(g + rd * (x * s) + rd.Orthogonal() * (5f * s * EfNoise(i * 7 + k)), (20f + k * 5.5f) * s * up * Mathf.Min(1f, fa * 1.5f), aim + Game.FlRays[i], 1f, i * 9 + k, FlDeep, FlMid);
+                            }
+                        }
+                        else if (L > 2f && fa > 0f)
                         {
                             FlEllipse(g + rd * (40f * s + L * 0.55f) + new V2(2f, 5f), L * 0.5f, 6f, aim + Game.FlRays[i], new Rgba(0f, 0.03f, 0.06f, 0.3f * fa));
                             FlCrystal(g, rd, 40f * s, 40f * s + L, 9f, fa);
@@ -456,6 +492,7 @@ namespace Arena
                     {
                         float la = 1f - FlSeg(c, 1.8f, 2.8f);
                         FlRime(at, 120f * s, la, seed);
+                        EfDown();
                         FanGradient(at, 44f * s, new Rgba(0.01f, 0.04f, 0.07f, 0.4f * la), new Rgba(0.01f, 0.04f, 0.07f, 0.1f * la), 18);
                         Arc(at, 44f * s, 1.5f, FlRim.WithAlpha(0.4f * la), 28);
                         for (int i = 0; i < 9; i++)
@@ -464,6 +501,7 @@ namespace Arena
                             V2 p0 = at + V2.FromAngle(an) * (40f * s), p1 = at + V2.FromAngle(an + 0.12f) * (62f * s), p2 = at + V2.FromAngle(an - 0.05f) * (78f * s);
                             Line(p0, p1, 1.3f, FlRim.WithAlpha(0.45f * la)); Line(p1, p2, 1.1f, FlRim.WithAlpha(0.35f * la));
                         }
+                        EfUp();
                     }
                     if (broken && c < 0.25f)
                         break;
@@ -550,8 +588,10 @@ namespace Arena
             V2 o = fx.Pos;
             float ch = FlEo(FlSeg(c, 0f, 0.66f)), runeA = ch * (1f - FlSeg(c, 0.8f, 1.2f));
             float gr = 1f - FlSeg(c, 1.4f, 1.95f);
+            EfDown();
             if (c > 0.78f)
                 FanGradient(o, R, new Rgba(0.8f, 0.95f, 1f, 0.22f * gr), new Rgba(0.6f, 0.86f, 1f, 0.04f * gr), 40);
+            EfUp();
             FlRune(o, 30f + ch * 60f, runeA, c * 1.4f);
             FlRune(o, (30f + ch * 60f) * 0.55f, runeA * 0.6f, -c * 2f);
             if (c < 0.7f && !fxReduced)  // frost motes gathering in
@@ -562,12 +602,21 @@ namespace Arena
                         continue;
                     V2 from = o + V2.FromAngle(WcHash(seed + k * 3.1f) * MathX.Tau) * (80f + 160f * WcHash(seed + k * 5.7f));
                     V2 at = from + (o - from) * (tau * tau);
+                    if (pvMode == PvAir)  // (3D: spiralling down out of the air)
+                    {
+                        EfShard(EfV(at, 14f + 70f * WcHash(seed + k * 9.1f) * (1f - tau)), 3.2f, tau * 6f + k, FlRim.WithAlpha(Mathf.Sin(Mathf.PI * tau)));
+                        continue;
+                    }
                     Circle(at, 1.8f, FlRim.WithAlpha(0.9f * Mathf.Sin(Mathf.PI * tau)), 6);
                 }
+            if (pvMode == PvAir)
+                DrawAbsoluteZeroIce(o, R, c, seed);
             float w = FlSeg(c, 0.7f, 1.08f);
             if (w > 0f && w < 1f)
             {
                 float r = FlEo(w) * R;
+                EfWave(o, r, pvMode == PvAir ? 14f + 40f * (1f - w) : 0f, FlRim.WithAlpha(0.75f * (1f - w * 0.7f)), 56);
+                EfDown();
                 for (int i = 0; i < 56; i++)
                 {
                     V2 d0 = V2.FromAngle(i * MathX.Tau / 56f), d1 = V2.FromAngle((i + 1) * MathX.Tau / 56f);
@@ -575,7 +624,9 @@ namespace Arena
                     VQuad(o + d0 * r0, FlIce.WithAlpha(0f), o + d1 * r0, FlIce.WithAlpha(0f), o + d1 * r, FlRim.WithAlpha(0.5f * (1f - w)), o + d0 * r, FlRim.WithAlpha(0.5f * (1f - w)));
                 }
                 Arc(o, r, 3f, new Rgba(1f, 1f, 1f, 1f - w * 0.6f), 64);
+                EfUp();
             }
+            EfDown();
             float f = 1f - FlSeg(c, 1.2f, 1.7f), grow = FlSeg(c, 0.78f, 1f);
             if (c > 0.78f && f > 0f)  // frost cracks racing out across the floor
                 for (int i = 0; i < 14; i++)
@@ -589,12 +640,30 @@ namespace Arena
                         prev = q;
                     }
                 }
+            EfUp();
             float sk = FlSeg(c, 1.5f, 1.85f);
             if (sk > 0f && sk < 1f)
             {
                 Arc(o, 60f + sk * (R - 40f), 2.4f, new Rgba(1f, 1f, 1f, 1f - sk), 64);
                 for (int i = 0; i < 18; i++)
                     FlShards(o + V2.FromAngle(i * MathX.Tau / 18f) * (R * 0.6f), c - 1.5f, 2, 200f, seed + i * 3f, 4f, i * MathX.Tau / 18f, 0.6f);
+            }
+        }
+
+        /// Absolute Zero in the 3D view: crystals the wave leaves standing round the caster, till they shatter (Views/Models/EffectsIce.cs).
+        void DrawAbsoluteZeroIce(V2 o, float R, float c, float seed)
+        {
+            for (int ring = 0; ring < 3; ring++)
+            {
+                int n = 9 + ring * 6;
+                float r = R * (0.4f + 0.26f * ring), at = 0.7f + 0.38f * (1f - Mathf.Pow(1f - r / R, 1f / 3f)), up = TombBack(FlSeg(c, at, at + 0.14f)) * (1f - FlSeg(c, 1.5f, 1.58f));
+                if (up <= 0f)
+                    continue;
+                for (int i = 0; i < n; i++)
+                {
+                    float an = (i + 0.5f * (ring & 1) + 0.3f * WcHash(seed + ring * 20f + i)) * MathX.Tau / n;
+                    EfIceSpike(o + V2.FromAngle(an) * (r * (0.94f + 0.12f * WcHash(seed + ring * 31f + i * 3f))), (20f + 16f * WcHash(seed + ring * 7f + i * 5f)) * up, an, 1f, ring * 40 + i, FlDeep, FlMid);
+                }
             }
         }
 

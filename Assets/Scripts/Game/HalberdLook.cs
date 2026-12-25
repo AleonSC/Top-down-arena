@@ -494,6 +494,8 @@ namespace Arena
                     V2 baseP = a + d * at, l0 = baseP - d * bw, r0 = baseP + d * bw, top = baseP + n * (side * hgt) + d * lean;
                     if (hgt <= 0.5f)
                         continue;
+                    if (EfCrystal(EfV(baseP, -2f), EfV(baseP + n * (side * hgt * 0.35f) + d * lean, hgt * 1.5f), bw * 0.7f, new Rgba(0.3f, 0.25f, 0.2f), new Rgba(0.55f, 0.48f, 0.4f), 0.35f, 1f, 0.6f))
+                        continue;
                     VTri(l0, new Rgba(0.42f, 0.36f, 0.3f), top, new Rgba(0.62f, 0.55f, 0.47f), baseP, new Rgba(0.5f, 0.43f, 0.36f));
                     VTri(baseP, new Rgba(0.3f, 0.25f, 0.2f), top, new Rgba(0.45f, 0.39f, 0.32f), r0, new Rgba(0.26f, 0.21f, 0.17f));
                     Line(baseP, top, 1.2f, HalberdOrange.WithAlpha(0.6f * (1f - u)));
@@ -501,9 +503,14 @@ namespace Arena
                 for (int i = 0; i < 5; i++)  // debris thrown out to the sides, falling back
                 {
                     float at = Rand01(ref r) * len, side = Rand01(ref r) < 0.5f ? -1f : 1f, sp = 60f + 120f * Rand01(ref r), up = 90f + 80f * Rand01(ref r);
-                    V2 pos = a + d * at + n * (side * sp * q) + new V2(0f, -(up * q - 420f * q * q));
+                    float high = up * q - 420f * q * q;
+                    V2 pos = a + d * at + n * (side * sp * q) + new V2(0f, Ef3D ? 0f : -high);
+                    if (Ef3D)
+                        EfUp(Mathf.Max(1f, 3f + high * 1.4f));
                     Circle(pos, 1.6f + 1.6f * Rand01(ref r), new Rgba(0.35f, 0.29f, 0.24f, 1f - u), 6);
                 }
+                if (Ef3D)
+                    EfUp(9f);
                 for (int i = 0; i < 2; i++)  // dust rolling out either side
                 {
                     float at = Rand01(ref r) * len, side = i == 0 ? 1f : -1f;

@@ -57,10 +57,21 @@ namespace Arena
                         float an = a0 + (TH(i + 21f) < 0.5f ? -1f : 1f) * 0.9f * (1f - ek), dd = Mathf.Lerp(d0, 14f, ek);
                         V2 cp = pos + V2.FromAngle(an) * dd + new V2(0f, -Mathf.Sin(ck * MathX.Pi) * 40f);
                         Circle(pos + V2.FromAngle(an) * dd + new V2(3f, 4f), 7f, new Rgba(0f, 0f, 0f, 0.3f * alpha), 10);
+                        if (Ef3D)  // (over its shadow, up on to you)
+                        {
+                            int mode = pvMode;
+                            EfBegin(pos, 6f + Mathf.Sin(ck * MathX.Pi) * 40f + 34f * TH(i + 5f) * ek);
+                            TitanStone(pos + V2.FromAngle(an) * dd, 6f + TH(i + 3f) * 6f, i * 7.1f + 50f, 6, 0f, Mathf.Clamp01(ck * 3f) * alpha);
+                            EfEnd();
+                            FormDone(pos, mode);
+                            continue;
+                        }
                         TitanStone(cp, 6f + TH(i + 3f) * 6f, i * 7.1f + 50f, 6, 0f, Mathf.Clamp01(ck * 3f) * alpha);
                     }
                     float al = Mathf.Clamp01(k * 1.8f - 0.55f);
-                    if (al > 0f)
+                    if (al > 0f && Ef3D)
+                        MsColossusForm(p, pos, sc * 1.8f * (0.55f + 0.45f * TEase(k)), 0f, 0f, al * alpha);
+                    else if (al > 0f)
                         TitanBody(pos, sc * (0.55f + 0.45f * TEase(k)), p.Aim, 0f, 0f, k * 0.7f, al * alpha);
                     return;
                 }
@@ -72,7 +83,10 @@ namespace Arena
                     glow *= 0.7f + 0.3f * Mathf.Sin(t * 40f);
                 }
                 GlowDisc(pos, 56f, EarthGlow, 0.12f * glow * alpha);
-                TitanBody(pos, sc, p.Aim, step, p.ColWind, glow, alpha);
+                if (Ef3D)  // (a figure in the 3D view: Views/Models/SculptedForms.cs)
+                    MsColossusForm(p, pos, sc * 1.8f, step, p.ColWind, alpha);
+                else
+                    TitanBody(pos, sc, p.Aim, step, p.ColWind, glow, alpha);
                 // where the fists land: a hint ring on your own golem, the wind-up for everyone
                 V2 at = pos + V2.FromAngle(p.Aim) * Game.ColSlamAhead;
                 if (p.ColWind > 0f && p.ColWind < 0.62f)

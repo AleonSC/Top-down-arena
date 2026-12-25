@@ -101,6 +101,7 @@ namespace Arena
             // In the air: the landing marker closing in, a glow round the knight and sparks off the back of it.
             if (a < Game.LeapTime)
             {
+                EfDown();
                 float p = a / Game.LeapTime;
                 Circle(at, R, LeapSteel.WithAlpha(0.07f + 0.12f * p), 40);
                 Arc(at, R, 1.8f, LeapSteel.WithAlpha(0.35f + 0.4f * p), 48);
@@ -114,7 +115,8 @@ namespace Arena
                 if (game.Players.TryGetValue(owner, out pl))
                 {
                     float h = Mathf.Sin(Mathf.PI * p);
-                    V2 kp = pl.Disp + new V2(0f, -LeapLiftPx * h);
+                    V2 kp = pl.Disp + new V2(0f, Ef3D ? 0f : -LeapLiftPx * h);
+                    EfUp(EfHand + LeapLiftPx * h);
                     GlowDisc(kp, 62f, LeapHot, 0.2f + 0.3f * h);
                     int step = (int)(a * 45f);
                     for (int i = 0; i < 5; i++)
@@ -131,6 +133,7 @@ namespace Arena
                 return;
 
             // The impact.
+            EfUp(EfHand);
             if (m < 0.2f)
                 GlowDisc(at, R * 0.9f, Rgba.White, 0.55f * (1f - m / 0.2f));
             if (m < 0.6f)
@@ -177,6 +180,7 @@ namespace Arena
 
             // The rune left on the floor, and (mastered) the ring where the capstone erases bullets.
             float rise = Mathf.Clamp01(m / 0.35f), fall = 1f - Mathf.Clamp01((m - (stun - 0.1f)) / 0.5f);
+            EfDown();
             if (fall > 0.01f)
             {
                 LeapHex(at, R * 0.97f, 0f, 2.6f, LeapSteel.WithAlpha(0.8f * rise * fall));
@@ -195,7 +199,13 @@ namespace Arena
                     if (!e.Frozen || e.Def.IsBoss || e.Disp.DistanceTo(at) > R + e.Radius + 6f)
                         continue;
                     float rr = e.Radius + 13f;
+                    EfDown();
                     Arc(e.Disp, rr + 4f, 3f, LeapSteel.WithAlpha(0.95f), 28, -MathX.Pi / 2f, MathX.Tau * left);
+                    if (Ef3D)
+                    {
+                        EfCage(e.Disp, rr + 6f, 46f + e.Radius * 0.5f, 2.2f, LeapSteel.WithAlpha(0.35f + 0.6f * left), LeapHot.WithAlpha(0.35f + 0.6f * left));
+                        continue;
+                    }
                     LeapHex(e.Disp, rr + 10f, 0f, 2f, LeapSteel.WithAlpha(0.25f + 0.7f * left));
                     for (int i = 0; i < 6; i++)
                     {

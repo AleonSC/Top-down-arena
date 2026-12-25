@@ -186,6 +186,19 @@ Opera stage, Sun and moon temple, Basalt deep, Graveyard, Event horizon, Storm c
 - **Without the graphics card's version** (Docs/ViewGpu.md) the pieces are drawn in their middle colours, without the pictures.
 - **Another boss:** a bake script, a class like `CombTheme`, `SunMoonTheme`, `BasaltTheme`, `ThroatTheme`, `HorizonTheme` or `StormCoastTheme` (which piece goes where, its light; what they share is in `ArenaParts.cs`), its boss in `ArThemeOf` (`ArenaKit.cs`).
 
+## Effects
+
+**Built** (Dec 25), 3D view: swings, blasts, bolts, sparks, ice and what a player turns into stand in the arena instead of lying on its floor. Top-down draws exactly what it did.
+
+- **On its own:** an effect's look draws as ever (`Line`, `Arc`, `Circle`, `GlowDisc`, ...) and between `EfBegin` and `EfEnd` it stands: strokes at hand height, whole rings as
+  waves, big soft discs as domes, small ones as balls. `DrawEffect` does this for every `FxKind`; `EfShapeOf` (`EffectShapes.cs`) says which stand differently. Zones and auras use `EfZone`:
+  their rings and pools stay on the floor, the rest stands.
+- **Still on the floor, on purpose:** warnings, lanes, aim lines, runes and sigils, cracks, scorches, puddles, shadows, buff rings. In an effect: `EfDown()` before, `EfUp()` after.
+- **With a shape of its own:** the solids in `EffectSolids.cs` (`EfCrystal`, `EfSweep`, `EfWave`, `EfDome`, `EfFlame`, `EfBolt`, `EfPlate`, `EfPillar`, `EfHoop`, ...): each does nothing, or is false, in Top-down.
+- **Top-down's "up":** a look that moves something up the screen (`-y`) to say it is high needs a real height in the 3D view: leave the `-y` out when `Ef3D` and use `EfUp(z)`.
+- **What a player turns into** (golems, the tank, the beast, the ball, the ink giant) is a figure from the kit: `SculptedForms.cs`.
+- **See them all:** `python3 Tools/Preview/fxaudit.py cast` (or `fire`, `alt`, `fx`, `all`): labelled sheets, and how much of each effect still lies on the floor.
+
 ## The sector crashes
 
 **Built** (Dec 24), 3D view, every boss: the arena is a program an old computer runs. The owner picked the hologram **Bad signal** and the render-in **Sweep**.

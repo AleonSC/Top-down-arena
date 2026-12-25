@@ -178,7 +178,7 @@ namespace Arena
 
             float since = full - left, k = (since % 1f) / 0.7f;  // a soft pulse a second apart, after the cast's own wave
             if (since > 1f && k < 1f)
-                Arc(at, 34f + 66f * EaseOut3(k), 2f, RoarOrange.WithAlpha(0.35f * (1f - k)), 40);
+                EfHoop(at, 8f, 34f + 66f * EaseOut3(k), 2f, RoarOrange.WithAlpha(0.35f * (1f - k)), 40);
 
             // Dashed tethers to the ten nearest enemies.
             int n = 0;
@@ -202,6 +202,7 @@ namespace Arena
                     n++;
             }
             var tc = RoarHot.WithAlpha(0.38f * Mathf.Min(1f, left));
+            EfAir(20f);
             for (int i = 0; i < n; i++)
             {
                 V2 a = tetherNear[i].Disp, b = at, dir = (b - a).Normalized();
@@ -214,10 +215,13 @@ namespace Arena
                 }
             }
 
+            EfEnd();
             float rr = R + 15f, rot = t * 1.6f;  // six plates turning round the body
             for (int i = 0; i < 6; i++)
             {
                 float a0 = rot + i * MathX.Tau / 6f;
+                if (EfPlate(at, rr - 1f, 4f, a0, 0.72f, 5f + 2f * Mathf.Sin(t * 3f + i), 31f + 2f * Mathf.Sin(t * 3f + i), RoarOrange.WithAlpha(0.6f * fl), RoarPale.WithAlpha(0.85f * fl), 4, 2f))
+                    continue;
                 Arc(at, rr, 5f, RoarOrange.WithAlpha(0.92f * fl), 8, a0, 0.72f);
                 Arc(at, rr - 5f, 1.5f, RoarPale.WithAlpha(0.55f * fl), 8, a0 + 0.08f, 0.56f);
             }

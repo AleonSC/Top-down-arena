@@ -76,12 +76,16 @@ namespace Arena
             // the wave itself, and the shard-tipped rim it leaves
             if (age < 0.7f)
                 Arc(c, w, 10f * (1f - age / 0.7f) + 2f, NovaIce.WithAlpha(0.95f * (1f - age / 0.7f)), 64);
+            if (age < 0.7f)
+                EfWave(c, w, 30f * (1f - age / 0.7f), NovaPale.WithAlpha(0.7f * (1f - age / 0.7f)), 56);
             for (int i = 0; i < 34; i++)
             {
                 float a = i / 34f * MathX.Tau, hv = Hash01(i);
                 float h = (age < 0.9f ? 26f + hv * 22f : 9f + hv * 5f) * (age < 0.9f ? Mathf.Clamp01(1.3f - age / 0.9f) : 1f);
                 float al = (age < 0.9f ? Mathf.Clamp01(1.2f - age / 0.9f) + 0.4f : 0.8f) * fd;
                 V2 dir = V2.FromAngle(a), b0 = c + dir * w, n = dir.Orthogonal() * 5.5f;
+                if (EfIceSpike(b0 - dir * 4f, h * 0.95f, a, Mathf.Clamp01(al), i, EfShade(NovaIce, 0.75f), i % 2 == 0 ? NovaPale : NovaIce))
+                    continue;
                 SetColor((i % 2 == 0 ? NovaPale : NovaIce).WithAlpha(Mathf.Clamp01(al)));
                 Tri(b0 + n, b0 - n, b0 + dir * h);
                 Line(b0, b0 + dir * h, 1.2f, Rgba.White.WithAlpha(0.5f * al));

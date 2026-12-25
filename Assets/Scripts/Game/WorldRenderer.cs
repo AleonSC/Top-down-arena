@@ -282,15 +282,19 @@ namespace Arena
             DrawTuskers(t);  // the Tank Summoner's Tidal Tusker: the elephant and its streams (TidalTuskerLook.cs)
             DrawWarhornSky();  // Warhorn Volley's horn and the arrows in the air (WarhornVolleyLook.cs)
             DrawCannonSky();  // Cannon Call's flare and the iron balls dropping in (CannonCallLook.cs)
+            EfAir();
             DrawMountTracers();  // the Flak Mount's tracers (SoldierCallingsLook.cs)
+            EfEnd();
             DrawOrbitalSky();  // Orbital Laser's lock-on, beam, shockwave and flash (OrbitalLaserLook.cs)
             DrawLanceRainSky();  // Holy Lance Rain's spears dropping in and their flash (HolyLanceRainLook.cs)
             DrawDragonsDogma();  // Dragon's Dogma, the Tank Ninja's spirit dragon (DragonsDogmaLook.cs)
             DrawShadowGongs(t);  // Five Shadow Gong: the gong, the shadows, their cuts and the splits (FiveShadowGongLook.cs)
+            EfAir();
             DrawRavagerDrops();  // Blood Ravager's drops (BloodRavagerLook.cs)
             DrawBoilOver();  // Blood Boil's bubbles and steam (BloodBoilLook.cs)
             DrawHeartbeatOver();  // Heartbeat's flung drops and the heart on the chest (HeartbeatLook.cs)
             DrawSwarmHeartOver(t);  // Heart of the Swarm's giant heart (HeartOfTheSwarmLook.cs)
+            EfEnd();
             DrawRodentAfter(t);  // the Rodent Minigun's rodents scampering off and its cheese crumbs (RodentMinigunLook.cs)
         }
 
@@ -380,7 +384,9 @@ namespace Arena
             DrawRoomTraps(t);  // a room's spike plates, slow fields and turrets (RoomTrapLook.cs)
             DrawMysteryInside();  // a mystery room just opened: its outline tracing in, its inside built tile by tile (MysteryDoorLook.cs)
             DrawKnightDpsUnder(t);  // the Gauntlet's rings and dust, the Drawbridge's slam (KnightDpsLook.cs)
+            EfAir();
             DrawAirTrails();  // the air behind fast movers, under every body (AirTrailLooks.cs)
+            EfEnd();
             foreach (var p in game.Players.Values)
                 DrawPlayerLinks(p, t);
             foreach (var p in game.Players.Values)
@@ -442,6 +448,7 @@ namespace Arena
                     PvEnemyDone();
                 }
             segTol = SegTol;
+            DrawFrozen3D(t);  // (the 3D view: the ice round frozen enemies, Views/Models/EffectsIce.cs)
             DrawDormantMarks(t);  // sleeping groups in unseen rooms: drifting z's (RoomFogLook.cs)
             DrawDevPaths(t);  // F1 PATHS: each enemy's route (DevPathsLook.cs)
             DrawFogBlobs(t);  // enemies in unseen rooms: a blob of light per type, sized by how many (FogBlobLook.cs)
@@ -450,24 +457,32 @@ namespace Arena
             DrawSiegeBellOver(t);  // Siege Bell's bell and its stun marks (SiegeBellLook.cs)
             DrawBloodTotemsOver(t);  // Blood Totems and their veins to the enemies they hold (BloodTotemLook.cs)
             DrawFlashFireFront(t);  // Flash Fire's near flames, in front of the enemies (FlashFireLook.cs)
+            EfAir();
             DrawSprayOver(t);  // Arterial Spray's soaked enemies and drops in flight (ArterialSprayLook.cs)
             DrawBloodbathOver(t);  // enemies wading in a Bloodbath: tinted, bleeding drops (BloodbathLook.cs)
+            EfEnd();
             DrawHiveOver(t);  // the Hive Censer: wrapped enemies darkened, plain insects (HiveCenserLook.cs)
             DrawGlSmokeOver(t);  // the Grenade Launcher's clouds over the enemies, jammed ones greyed (GrenadeLauncherLook.cs)
             DrawWardenOver(t);  // the Warden blinded or stunned (WardenLook.cs)
             DrawWardenIntro(t);  // the Warden's entrance: its Lockdown cell (WardenIntro.cs)
+            EfAir();
             DrawVeinBeams(t);  // HemomancerLook.cs
             DrawRadiantOrbs(t);
             DrawFlameStreams(t);  // the Flamethrower's (and its variants') streams, balls and particles (FlameStreamLook.cs)
             DrawLeechTendrils(t);
             DrawImplodeMark(t);
+            EfEnd();
+            EfAir();
             DrawCollapseOver(t);  // the reworked Implosion: threads, sigils, the blast (ImplosionLook.cs)
             DrawTauntMarks(t);  // enemies a taunt has turned on its caster (AbilityLooks.cs)
+            EfEnd();
             DrawKnightDpsOver(t);  // the Drawbridge falling, the Gauntlet's crests (KnightDpsLook.cs)
+            EfAir();
             DrawArcBladesOver(t);  // the Dancing Blades' dance, over what they cut (ArcanistLook.cs)
             DrawGlyphsOver(t);  // the Glyph Stylus's stuck glyphs and their brands (GlyphStylusLook.cs)
             DrawSigilBindsOver(t);  // the Grand Sigil's rune binds (ArcanistLook.cs)
             DrawRuinOver(t);  // Sigil of Ruin's marks (SigilOfRuinLook.cs)
+            EfEnd();
             DrawDomainOver(t);  // My Domain: held enemies and frozen shots, under the players (MyDomainLook.cs)
             DrawColossusAir(t);  // what the Colossus threw, in flight (ColossusLook.cs)
             DrawDevourerAir(t);  // the floor the Devourer broke, and what it threw (the 3D view: DevourMoves.cs)
@@ -484,7 +499,7 @@ namespace Arena
                 PvStandPlayer(p);  // first person: stood up, or your view model (Views/Projection)
                 DrawPlayerWrapped(p, t);
                 DrawHeldGadget(p, t);  // GadgetLook.cs
-                bool holoP = PvHoloShown(p);  // a hologram holds its own weapon (Views/Models/Holo3D.cs)
+                bool holoP = PvHoloShown(p) || FormHides(p);  // a hologram holds its own weapon (Views/Models/Holo3D.cs); what a player turned into, none (SculptedForms.cs)
                 if (!Game.ExcOn(p) && !holoP)  // Excalibur puts the weapon away (ExcaliburLook.cs draws the giant sword); a hologram holds its own (Holo3D.cs)
                 {
                     PvReliefWeapon(p);  // (a camera view: solid, at chest height, Views/Models/Relief.cs)
@@ -521,10 +536,10 @@ namespace Arena
                 DrawRodSparks(p, t);  // Lightning Rod's arcs on the body (LightningRodLook.cs)
                 DrawLivingBoltSparks(p, t);  // Living Bolt's arcs on the body (LivingBoltLook.cs)
                 PvReliefWeapon(p);
-                DrawRockGlovesOver(p, t);  // Rock Gloves' gathering shards and floating fists (RockGlovesLook.cs)
+                if (!FormHides(p)) DrawRockGlovesOver(p, t);  // Rock Gloves' gathering shards and floating fists (RockGlovesLook.cs)
                 DrawExcaliburOver(p, t);  // Excalibur's swing and the giant sword (ExcaliburLook.cs)
                 DrawRavagerOver(p, t);  // Blood Ravager's front legs and lash pips (BloodRavagerLook.cs)
-                DrawHeldStunGun(p, t);
+                if (!FormHides(p)) DrawHeldStunGun(p, t);
                 PvFloor();
             }
             DrawWardenNet(t);  // the Warden's net, thrown and wrapped round someone, over the bodies (HoldingCellLook.cs)
@@ -633,38 +648,66 @@ namespace Arena
                 return;  // not landed yet (LaunchIntro.cs)
             if (p.Downed)
                 return;
+            EfZone(p.Disp);
             LookOf(p.Kit).Auras?.Invoke(this, p, t);  // the class's own auras (ClassLooks.cs)
+            EfEnd();
             DrawBuffTimers(p, t);  // a shrinking arc under them for each timed buff (AbilityLooks.cs)
             DrawBannerAura(p, t);  // the Knight banners on the allies in them (KnightBannersLook.cs)
             DrawRocketAura(p, t);  // Rocket Drop's time ring, the ∞ chip and your blast reach (RocketDropLook.cs)
+            EfZone(p.Disp);
             DrawSoldierCallingUnder(p, t);  // the Nano Sprayer's mist, the Lifeline Tether's beam, Defib pips (SoldierCallingsLook.cs)
+            EfEnd();
             DrawFoamAura(p, t);    // Hazard Foam's time ring, tank bar and where your foam lands (HazardFoamLook.cs)
+            EfZone(p.Disp);
             DrawRodAura(p, t);     // Lightning Rod's charge (LightningRodLook.cs)
+            EfEnd();
             DrawConduitWeb(p, t);  // Conduit Web's time ring, and the plain web with Visual effects off (ConduitWebLook.cs)
             DrawEyeOfCalm(p, t);   // Eye of Calm's hurricane (EyeOfCalmLook.cs)
             DrawVortex(p, t);      // the Vortex ultimate's storm (VortexLook.cs)
+            EfZone(p.Disp);
             DrawLivingBoltAura(p, t);  // Living Bolt's channel, halo and time ring (LivingBoltLook.cs)
+            EfEnd();
             DrawRockGlovesUnder(p, t);  // Rock Gloves' cracks, fist shadows, time ring and Haymaker pips (RockGlovesLook.cs)
             DrawExcaliburUnder(p, t);  // Excalibur's pool of light, time ring and Judgement pips (ExcaliburLook.cs)
             DrawRodentPortal(p, t);  // the Rodent Minigun's portal (RodentMinigunLook.cs)
+            EfZone(p.Disp);
             DrawRavagerUnder(p, t);  // Blood Ravager's glow, reach ring and back legs (BloodRavagerLook.cs)
+            EfEnd();
             DrawBoilUnder(p, t);  // Blood Boil's glow, heat rings and time arc (BloodBoilLook.cs)
             DrawForbiddenAura(p, t);  // Forbidden Path's time ring, lock chain, Spiral trail and Gate runes (ForbiddenPathLook.cs)
             DrawHeartbeatUnder(p, t);  // Heartbeat's veins, waves, reach ring and pips (HeartbeatLook.cs)
             DrawSacrificeUnder(p, t);  // Sacrificial Ritual's sigil, spikes, body, cord, time ring and pips (SacrificialRitualLook.cs)
+            EfZone(p.Disp);
             DrawSwarmHeartUnder(p, t);  // Heart of the Swarm's reach, beat arc, tether, tendrils, rings and heal veins (HeartOfTheSwarmLook.cs)
+            EfEnd();
             DrawStaticBubble(p, t);  // Static Bubble round its caster, Static Rush on anyone (StaticBubbleLook.cs)
+            EfZone(p.Disp);
             DrawPossessUnder(p, t);  // Possess's tether from the statue to the enemy you're in (PossessLook.cs)
+            EfEnd();
+            EfZone(p.Disp);
             DrawAstralUnder(p, t);  // Astral Projection's ward, silver cord, tether ring and beam (AstralProjectionLook.cs)
+            EfEnd();
             DrawStonespearUnder(p, t);  // the hovering spears' shadows (StonespearLook.cs)
             DrawTempest(p, t);  // Wind Clash's Tempest (WindClashLook.cs)
+            EfZone(p.Disp);
             DrawTessenUnder(p, t);  // the Twin Tessen's charging cone, Tailwind and Breeze arc (TwinTessenLook.cs)
+            EfEnd();
+            EfZone(p.Disp);
             DrawChitin(p, t);  // Hive Censer chitin (HiveCenserLook.cs)
+            EfEnd();
             DrawStaticShockUnder(p, t);  // Overcharge's gold ring; the plain cone (StaticShockLook.cs)
             if (p.CoatT > 0f)
+            {
+                EfZone(p.Disp);
                 DrawHealingCoat(p, t);  // a Sanguine Orb's healing blood (HemomancerLook.cs)
+                EfEnd();
+            }
             if (p.NeedleN > 0)
+            {
+                EfZone(p.Disp);
                 DrawNeedlesInPlayer(p, t);  // Acupuncture Needles in you, healing (AcupunctureLook.cs)
+                EfEnd();
+            }
             if (p.Weapon.Id == WeaponId.Katana)  // both stances' combo pips over your head (KatanaLook.cs)
                 DrawKatanaHud(p, t);
             if (p.Weapon.Id == WeaponId.BoStaff)  // where you are in the slash, jab, spin chain (BoStaffLook.cs)
@@ -692,7 +735,11 @@ namespace Arena
                 Line(m + new V2(-8f, -3f), m + new V2(-3f, -8f), 2f, shade.WithAlpha(0.8f));
             }
             if (p.Weapon.Id == WeaponId.IceShards && p.Orbiters > 0)  // Ice Shards waiting in orbit, or spinning (IceShardSpinLook.cs)
+            {
+                EfZone(p.Disp);
                 DrawIceOrbit(p, t);
+                EfEnd();
+            }
             if (p.Weapon.Id == WeaponId.Lightbringer && p.Light > 0)  // the light gauge: pips filling round you, a halo once it's full
             {
                 bool full = p.Light >= Game.LightMax;
@@ -746,32 +793,54 @@ namespace Arena
                 Arc(p.Disp, p.BarrierRadius, 1.5f + 2.5f * strength, new Rgba(0.5f, 0.8f, 1f, a), 64);
             }
             if (p.OverdriveT > 0f)
-                Arc(p.Disp, p.Def.BodyR + 7f + 2f * Mathf.Sin(t * 20f), 2.5f, new Rgba(1f, 0.4f, 0.3f, 0.8f), 32);
+                EfHoop(p.Disp, 14f + 10f * Mathf.Sin(t * 5f), p.Def.BodyR + 7f + 2f * Mathf.Sin(t * 20f), 2.5f, new Rgba(1f, 0.4f, 0.3f, 0.8f), 32);
             if (p.SwiftT > 0f)
+            {
+                EfZone(p.Disp);
                 DrawSwiftness(p, t);  // cyan ring and speed streaks (HolyCrossLook.cs)
+                EfEnd();
+            }
             if (p.MomentumStacks > 0 || p.MomentumKills > 0 || p.MomentumShow > 0.01f)
                 DrawMomentum(p, t);  // a gold power-up aura under you, easing up with each kill (MomentumLook.cs)
             if (p.AdrenalineT > 0f)
+            {
+                EfZone(p.Disp);
                 DrawAdrenaline(p, t);  // heartbeat rings and a thumping heart (AdrenalineLook.cs)
+                EfEnd();
+            }
             if (p.AegisT > 0f)  // Aeroaegis: the gust shell (AeroaegisLook.cs)
                 DrawAeroaegis(p, t);
             if (p.WardT > 0f && !p.Downed)  // Martyr's ward: a halo of twelve beads, one a second (MartyrLook.cs)
+            {
+                EfZone(p.Disp);
                 DrawMartyrHalo(p, t);
+                EfEnd();
+            }
+            EfZone(p.Disp);
             DrawGustBoost(p, t);  // a Gust Gate boost: speed lines and a swirl (GustGateLook.cs)
+            EfEnd();
             if (p.ShellOn)  // Blood Shell: the bubble (BloodShellLook.cs)
                 DrawBloodShell(p, t);
             if (p.ShieldHp > 0f && p.Kit == Kit.Hemomancer)  // Blood Gift alone: plates of blood (HemomancerLook.cs)
+            {
+                EfZone(p.Disp);
                 DrawBloodShellOn(p, t);
+                EfEnd();
+            }
             else if (p.ShieldHp > 0f && p.MercyT <= 0f)  // a shield, the plain ring (a Lightbringer's ward draws its own plates)
-                Arc(p.Disp, p.Def.BodyR + 5f, 3f, new Rgba(0.5f, 0.7f, 1f, 0.4f + 0.5f * Mathf.Min(1f, p.ShieldHp / 60f)), 32);
+                EfHoop(p.Disp, 15f, p.Def.BodyR + 5f, 3f, new Rgba(0.5f, 0.7f, 1f, 0.4f + 0.5f * Mathf.Min(1f, p.ShieldHp / 60f)), 32);
             if (Game.Armored(p))  // an Armor Drop vest's armor: a steel half-shell (ArmorDropLook.cs)
+            {
+                EfZone(p.Disp);
                 DrawArmorShell(p, t);
+                EfEnd();
+            }
             if (p.OverHp > 0f && !p.Downed)  // a health shrine's health past max: a gold ring with turning ticks (ShrineLook.cs)
                 DrawOverHealth(p, t);
             if (p.LegionT > 0f)  // Legion: the blood moon (LegionLook.cs)
                 DrawBloodMoon(p, t);
             if (p.FrenzyT > 0f)  // Alpha Call
-                Arc(p.Disp, p.Def.BodyR + 9f, 2f, new Rgba(1f, 0.5f, 0.3f, 0.7f), 16, t * 6f, MathX.Pi);
+                EfHoop(p.Disp, 14f, p.Def.BodyR + 9f, 2f, new Rgba(1f, 0.5f, 0.3f, 0.7f), 16, t * 6f, MathX.Pi);
             if (p.ParryActive && Game.InMaelstrom(p))
                 DrawMaelstrom(p, t);  // the Maelstrom swap card (MoveSwapsLook.cs)
             else if (p.ParryActive && Game.Bubbled(p))
@@ -785,34 +854,74 @@ namespace Arena
                 DrawParryGauge(p, t, 0.4f);
             if (p.DomeT > 0f)  // Fortress: the dome (DomeLook.cs)
                 DrawFortressDome(p, t);
+            EfZone(p.Disp);
             DrawRiotGear(p, t);  // Riot Gear's plate (RiotGearLook.cs)
+            EfEnd();
             DrawVanishSmoke(p, t);  // Vanish (NinjaLooks.cs)
+            EfZone(p.Disp);
             DrawOniUnder(p, t);  // Oni Mask's flame aura and afterimages (OniMaskLook.cs)
+            EfEnd();
             DrawCeremonialFloor(p, t);  // Ceremonial Armor's aura, rings and sigil (CeremonialArmorLook.cs)
+            EfZone(p.Disp);
             DrawSpiritBack(p, t);  // Spirit Avatar's ink body, seal, mask and the cleave's floor arc, under the model (SpiritAvatarLook.cs)
+            EfEnd();
             if (p.CrSurgeT > 0f)  // a Chakra Surge: its ring and jade wake (ChakraReservesLook.cs)
+            {
+                EfZone(p.Disp);
                 DrawChakraSurge(p, t);
+                EfEnd();
+            }
             if (p.DashT > 0f)  // Healing Dash's sprint: speed lines and a mint wake (NinjaLooks.cs)
+            {
+                EfZone(p.Disp);
                 DrawDashWake(p, t);
+                EfEnd();
+            }
             else if (p.Id == game.MyId ? game.SprintT > 0f : p.Sprint > 0)  // the Dodge's held sprint (NinjaLooks.cs)
+            {
+                EfZone(p.Disp);
                 DrawSprintWake(p, t, p.Id == game.MyId ? game.SprintFade : p.Sprint / 255f);
+                EfEnd();
+            }
             if (p.Chains.Count > 0 || p.LeashOn)  // the Blood Lash's chains and Martyr's Leash (BloodLashLook.cs)
                 DrawLashChains(p, t);
             if (p.Weapon.Id == WeaponId.BloodBrawler)  // the Blood Brawler's fists, strings, mark and grip (BloodBrawlerLook.cs)
+            {
+                EfZone(p.Disp);
                 DrawBsFists(p, t);
+                EfEnd();
+            }
             if (p.TitheClock > 0f)  // Vein Tithe: heart, arteries, cuffs (VeinTitheLook.cs)
+            {
+                EfZone(p.Disp);
                 DrawTithe(p, t);
+                EfEnd();
+            }
             if (p.RainClock > 0f)  // Sanguine Rain: siphon, seeds, rings, tether (SanguineRainLook.cs)
+            {
+                EfZone(p.Disp);
                 DrawRain(p, t);
+                EfEnd();
+            }
             if (p.GaleT > 0f)  // Gale Wall's lens and the shots hung in it (GaleWallLook.cs)
                 DrawGaleWall(p, t);
             if (p.GlassT > 0f)  // Sanctum Glass's pane (SanctumGlassLook.cs)
                 DrawSanctumGlass(p, t);
             if (p.HarvestHold > 0f)  // Crimson Harvest's ball and tendrils (CrimsonHarvestLook.cs)
+            {
+                EfZone(p.Disp);
                 DrawHarvest(p, t);
+                EfEnd();
+            }
             if (p.OrbitT > 0f)  // Blade Fan's circling kunai (NinjaLooks.cs)
+            {
+                EfZone(p.Disp);
                 DrawBladeOrbit(p, t);
+                EfEnd();
+            }
+            EfZone(p.Disp);
             DrawWaterWard(p, t);  // Water Ward's circling drops (WaterWardLook.cs; returns at once without any)
+            EfEnd();
         }
 
         /// The parry shield: an arc toward the cursor, with its durability gauge around the outside.
@@ -821,6 +930,12 @@ namespace Arena
             float rr = p.Def.BodyR + Game.ParryReachOf(p) * 0.55f;
             var sc = new Rgba(0.55f, 0.9f, 1f);
             float from = p.Aim - Game.ParryArc(p), span = Game.ParryArc(p) * 2f;
+            if (Ef3D)  // (it stands: Views/Models/EffectSolids.cs)
+            {
+                EfShield(p.Disp, rr + 2f, from, span, 4f, 38f, sc.WithAlpha(0.4f), sc.Mix(Rgba.White, 0.6f).WithAlpha(0.95f));
+                DrawParryGauge(p, t, 1f);
+                return;
+            }
             Arc(p.Disp, rr, 14f, sc.WithAlpha(0.45f), 20, from, span);                          // the shield's face
             Arc(p.Disp, rr + 7f, 4f, sc.Mix(Rgba.White, 0.6f).WithAlpha(0.95f), 20, from, span);  // bright rim
             for (int k = 0; k <= 1; k++)  // end caps
@@ -1161,6 +1276,8 @@ namespace Arena
             }
             if (!glClipOn)
             {
+                if (pvMode == PvAir && !efFace)
+                    EfSliceAt(EfFoot((a + b + c) / 3f));  // (3D: an effect in the air, Views/Models/EffectsAir.cs, as in the shapes below)
                 Vector3 pa = Px(a), pb = Px(b), pc = Px(c);
                 if (OffScreen(pa, pb, pc))
                     return;
@@ -1276,6 +1393,8 @@ namespace Arena
             }
             // The same two triangles as Tri(a, b, c), Tri(a, c, d), with each corner put on screen once (4 Px, not 6):
             // every Line and FillRect comes through here.
+            if (pvMode == PvAir && !efFace)
+                EfSliceAt(EfFoot((a + c) / 2f));
             Vector3 pa = Px(a), pb = Px(b), pc = Px(c), pd = Px(d);
             if (!OffScreen(pa, pb, pc))
             {
@@ -1299,6 +1418,8 @@ namespace Arena
 
         void Line(V2 a, V2 b, float width, Rgba c)
         {
+            if (pvMode == PvAir && EfLine(a, b, width, c))
+                return;
             V2 n = (b - a).Normalized().Orthogonal() * (width / 2f);
             SetColor(c);
             Quad(a + n, b + n, b - n, a - n);
@@ -1361,6 +1482,8 @@ namespace Arena
 
         void Circle(V2 center, float r, Rgba c, int segs)
         {
+            if (pvMode == PvAir && EfCircle(center, r, c, segs))
+                return;
             segs = SegsFor(center, r, MathX.Tau, segs);
             SetColor(c);
             V2 prev = center + new V2(r, 0);
@@ -1391,6 +1514,8 @@ namespace Arena
 
         void Arc(V2 center, float r, float width, Rgba c, int segs, float start = 0f, float sweep = MathX.Tau)
         {
+            if (pvMode == PvAir && EfArc(center, r, width, c, segs, start, sweep))
+                return;
             SetColor(c);
             float r0 = Mathf.Max(0f, r - width / 2f), r1 = r + width / 2f;
             segs = SegsFor(center, r1, sweep, segs);

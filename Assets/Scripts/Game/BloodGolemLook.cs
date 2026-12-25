@@ -78,7 +78,15 @@ namespace Arena
             if (!fxOn)
                 return;
             float shake = coats > 8 ? Mathf.Sin(t * 60f) * 0.8f : 0f;
-            for (int i = 0; i < coats; i++)
+            for (int i = 0; i < coats && Ef3D; i++)  // (3D: they wind up round you)
+            {
+                int mode = pvMode;
+                EfBegin(c, 5f + i * 4.6f + 2f * Mathf.Sin(t * 5f + i));
+                GolBlobEdge(c, modelR + 5f - 0.05f * (i - 5f) * (i - 5f), i * 1.7f, t * 2f, 1.6f, 22, 4.4f, GolCoat[Game.GolCoatsMax - 1 - i].WithAlpha(0.9f * alpha));
+                EfEnd();
+                FormDone(c, mode);
+            }
+            for (int i = 0; i < coats && !Ef3D; i++)
                 GolBlobEdge(c + new V2(shake, 0f), modelR + 2f + i * 1.9f, i * 1.7f, t * 2f, 1.6f, 22, 3f, GolCoat[Game.GolCoatsMax - 1 - i].WithAlpha(0.9f * alpha));
         }
 
@@ -97,6 +105,12 @@ namespace Arena
             {
                 Circle(c, R, GolCoat[5].WithAlpha(alpha), 32);
                 Arc(c, R, 2.5f, GolEdge.WithAlpha(alpha), 32);
+                GolemCoatMarks(c, R, p.GolCoats, alpha);
+                return;
+            }
+            if (Ef3D)  // (a figure in the 3D view: Views/Models/SculptedForms.cs)
+            {
+                MsBloodGolemForm(p, c, R, coats, 0.6f * Mathf.Clamp01(1f - since / 0.5f), t, alpha);
                 GolemCoatMarks(c, R, p.GolCoats, alpha);
                 return;
             }

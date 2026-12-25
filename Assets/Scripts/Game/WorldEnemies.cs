@@ -106,6 +106,7 @@ namespace Arena
                     float rad = z.Radius * (0.3f + 0.7f * grow);
                     Circle(z.Pos, rad, c.WithAlpha(0.14f * fade), 40);
                     Arc(z.Pos, rad - 1f, 2f, c.WithAlpha(0.7f * fade), 48);
+                    EfZone(z.Pos);
                     for (int k = 0; k < 36; k++)  // plants, each born at its own moment
                     {
                         float born = MathX.Fmod(k * 0.173f, 0.8f);
@@ -114,17 +115,22 @@ namespace Arena
                         float sp = MathX.Clamp01((lush - born) / 0.15f);
                         float pa = MathX.Fmod(z.Id * 1.3f + k * 2.399f, MathX.Tau), pr = z.Radius * 0.92f * Mathf.Sqrt(MathX.Fmod(k * 0.381f + z.Id * 0.17f, 1f));
                         V2 at = z.Pos + V2.FromAngle(pa) * pr;
+                        EfStand(at);
                         for (int b = -1; b <= 1; b++)
                             Line(at, at + new V2(b * 3.5f, -8f * sp), 1.6f, new Rgba(0.35f, 0.9f, 0.43f, 0.9f * fade));
                         if (k % 4 == 0 && sp > 0.7f)
                             Circle(at + new V2(0f, -9f), 2.4f, (k % 8 == 0 ? new Rgba(1f, 0.94f, 0.6f) : Rgba.White).WithAlpha(fade), 6);
+                        EfStandEnd();
                     }
                     for (int k = 0; k < 12; k++)  // motes drifting up
                     {
                         float f = MathX.Fmod(t * 0.35f + k * 0.37f + z.Id * 0.11f, 1f);
                         float ma = MathX.Fmod(k * 2.1f + z.Id, MathX.Tau), mr = z.Radius * 0.85f * Mathf.Sqrt(MathX.Fmod(k * 0.29f + z.Id * 0.13f, 1f));
+                        EfStand(z.Pos + V2.FromAngle(ma) * mr, 3f);
                         Circle(z.Pos + V2.FromAngle(ma) * mr + new V2(Mathf.Sin(t * 2f + k) * 3f, -26f * f), 2f, new Rgba(0.35f, 1f, 0.55f, 0.8f * (1f - f) * fade), 6);
+                        EfStandEnd();
                     }
+                    EfDown();
                     int drops = (int)(20f * fade);
                     for (int k = 0; k < drops; k++)  // falling drops, splashing at the end of the fall
                     {
@@ -134,11 +140,16 @@ namespace Arena
                         if (f < 0.86f)
                         {
                             V2 top = ground + new V2(0f, -46f + 46f * f / 0.86f);
-                            Line(top + new V2(-3f, -8f), top, 1.6f, new Rgba(0.67f, 1f, 0.78f, 0.85f * fade));
+                            float h = 90f * (1f - f / 0.86f);
+                            if (Ef3D)
+                                EfStick(EfV(ground + new V2(-4f, 0f), h + 15f), EfV(ground, h), 0.8f, 1.8f, new Rgba(0.67f, 1f, 0.78f, 0.3f * fade), new Rgba(0.67f, 1f, 0.78f, 0.95f * fade));
+                            else
+                                Line(top + new V2(-3f, -8f), top, 1.6f, new Rgba(0.67f, 1f, 0.78f, 0.85f * fade));
                         }
                         else
                             Arc(ground, 3f + 9f * (f - 0.86f) / 0.14f, 1.2f, new Rgba(0.67f, 1f, 0.78f, 0.6f * fade * (1f - (f - 0.86f) / 0.14f)), 12);
                     }
+                    EfEnd();
                     break;
                 }
                 case ZoneKind.Incense:  // the Censer's incense: soft puffs of smoke drifting up and thinning
@@ -147,7 +158,10 @@ namespace Arena
                     {
                         float f = MathX.Fmod(t * 0.4f + k * 0.33f + z.Id * 0.21f, 1f);
                         V2 at = z.Pos + new V2(Mathf.Sin(z.Id * 2.1f + k * 2.3f) * z.Radius * 0.4f, -f * 18f);
-                        Circle(at, z.Radius * (0.45f + 0.3f * f), c.WithAlpha(0.13f * timeLeft * (1f - 0.5f * f)), 14);
+                        if (Ef3D)
+                            EfPuff(z.Pos + new V2(at.X - z.Pos.X, Mathf.Cos(z.Id * 1.3f + k * 1.9f) * z.Radius * 0.35f), 6f + f * 24f, z.Radius * (0.4f + 0.25f * f), c.WithAlpha(0.2f * timeLeft * (1f - 0.7f * f)));
+                        else
+                            Circle(at, z.Radius * (0.45f + 0.3f * f), c.WithAlpha(0.13f * timeLeft * (1f - 0.5f * f)), 14);
                     }
                     return;  // no timer ring: it's a trail
                 }
@@ -821,7 +835,8 @@ namespace Arena
                 DrawDualBody(e, pos, r, col, t);  // ReaperBodyLook.cs
             else if (!PvEnemyModel(e, pos, r, col, EnemyRotation(e, t), t))  // (a camera view: a basic enemy's model, Views/Models/EnemyModels.cs)
                 Polygon(pos, r, e.Def.Sides, EnemyRotation(e, t), col);
-            if (e.Frozen && !LeapCaged(e))  // (a Leap Slam's stun draws its own cage: LeapSlamLook.cs)
+            bool ice3D = EfFreeze(e, pos, r);  // (the 3D view: the ice goes round it, DrawFrozen3D, Views/Models/EffectsIce.cs)
+            if (!ice3D && e.Frozen && !LeapCaged(e))  // (a Leap Slam's stun draws its own cage: LeapSlamLook.cs)
             {
                 if (fxOn)
                 {
@@ -831,10 +846,11 @@ namespace Arena
                 else
                     DrawIceBlock(e, pos, r, t);
             }
-            DrawFrostChill(e, pos, r);  // the Frost Lance's chill pips (FrostLanceLook.cs)
-            if (bfStates.Count > 0)
+            if (!ice3D)
+                DrawFrostChill(e, pos, r);  // the Frost Lance's chill pips (FrostLanceLook.cs)
+            if (!ice3D && bfStates.Count > 0)
                 DrawBloodShatter(e, pos, r, t);  // the crystal breaking as the freeze ends (BloodFreezeLook.cs)
-            if (tombStates.Count > 0)
+            if (!ice3D && tombStates.Count > 0)
                 DrawTombShatter(e, pos, r, t);  // the spires breaking as the freeze ends (GlacialTombLook.cs)
             if (!pac && !(PvSculpted(e) && MsHoldsAll(e.Type)))  // (a sculpted figure has its own face and weapon)
                 DrawEnemyDetails(e, pos, r, col, t);

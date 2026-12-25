@@ -42,6 +42,8 @@ namespace Arena
         /// A soft glow: discs stacked from wide and faint to small and strong.
         void SoftGlow(V2 c, float r, Rgba col, float alpha, int steps = 4)
         {
+            if (EfGlow(c, r, col.WithAlpha(alpha)))
+                return;
             for (int i = 0; i < steps; i++)
             {
                 float k = (float)(i + 1) / steps;

@@ -35,9 +35,13 @@ namespace Arena
 
             // wind streaks: three rings of arcs, each a bright head with a fading tail (drawn as stepped arcs)
             float spin = age * 3.2f;
+            EfBegin(z.Pos, 10f, 0f, r, true);
             DrawGustLayer(z.Pos, r * 0.86f, spin * 1.0f, 6, 1.6f, a, t);
+            EfUp(24f);
             DrawGustLayer(z.Pos, r * 1.0f, spin * 1.35f, 7, 2.6f, a, t);
+            EfUp(40f);
             DrawGustLayer(z.Pos, r * 1.12f, spin * 0.8f, 5, 1.6f, a, t);
+            EfEnd();
 
             if (MsThings)
                 MsGust(z, r, a, age);  // (the 3D view: ribbons of wind climbing its rim, Views/Models/SculptedDeployables.cs)
@@ -50,7 +54,9 @@ namespace Arena
                 float sp = 1.5f + 2.5f * Mathf.Repeat(Mathf.Sin(seed * 1.7f) * 24634.6f, 1f);
                 float an = i * 2.39996f + age * sp;
                 Rgba mc = i % 7 == 0 ? GustGold : GustPale;
+                EfBegin(z.Pos, 3f + 48f * Hash01(i * 2.7f));
                 Circle(z.Pos + V2.FromAngle(an) * rr, 1.3f, mc.WithAlpha(0.75f * a), 6);
+                EfEnd();
             }
 
             // the rim: a dashed line drifting round

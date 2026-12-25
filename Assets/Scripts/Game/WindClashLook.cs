@@ -21,6 +21,22 @@ namespace Arena
         void WcBand(V2 c, float r, float start, float span, float th, float lead, Rgba col)
         {
             const int N = 24;
+            if (Ef3D)  // (a crescent of wind standing on the floor, curling out at its top)
+            {
+                V2 was = c;
+                for (int i = 0; i <= N; i++)
+                {
+                    float u = i / (float)N, tp = Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * u)), 0.7f), h = 4f + th * 1.5f * tp;
+                    V2 d = V2.FromAngle(start + span * u), at = c + d * Mathf.Max(0f, r - th * (1f - lead) * tp);
+                    if (i > 0)
+                    {
+                        EfSheet(was, at, 1f, h * 0.55f, col, col, d * (th * 0.25f * tp));
+                        EfSheet(was + d * (th * 0.25f * tp), at + d * (th * 0.25f * tp), h * 0.55f, h, col, col.WithAlpha(col.A * 0.25f), d * (th * 0.65f * tp));
+                    }
+                    was = at;
+                }
+                return;
+            }
             SetColor(col);
             V2 po = c, pi = c;
             for (int i = 0; i <= N; i++)
@@ -40,6 +56,13 @@ namespace Arena
             if (t1 - t0 <= 1f)
                 return;
             const int N = 12;
+            if (Ef3D)  // (a lance of wind: round, thin at its tail, pointed)
+            {
+                V2 tail = o + dir * t0, neck = o + dir * t1;
+                EfStick(EfV(tail, 17f), EfV(neck, 17f), w * 0.2f, w * 0.85f, col.WithAlpha(col.A * 0.3f), col);
+                EfStick(EfV(neck, 17f), EfV(neck + dir * (w * (tip + 0.6f)), 17f), w * 0.85f, 0.4f, col, col);
+                return;
+            }
             V2 nrm = dir.Orthogonal();
             SetColor(col);
             V2 pl = o, pr = o;
@@ -120,6 +143,8 @@ namespace Arena
                 if (al <= 0f)
                     return;
                 float p = Mathf.Clamp01(age / Game.WcRingDur), spin = WcHash(seed) * MathX.Tau;
+                EfWave(c, r - 6f, 34f, WcMid.WithAlpha(0.7f * al), 48, 0f, MathX.Tau, 0.55f);  // (3D: standing, curling out)
+                EfWave(c, r * 0.72f, 18f, WcDeep.WithAlpha(0.5f * al), 40, 0f, MathX.Tau, 0.5f);
                 Arc(c, r - 6f, 18f, WcDeep.WithAlpha(0.22f * al), 48);
                 Arc(c, r - 2f, 8f, WcMid.WithAlpha(0.5f * al), 48);
                 Arc(c, r, 2.6f, WcCore.WithAlpha(al), 48);
@@ -196,15 +221,19 @@ namespace Arena
                 VTri(c + d0 * (r * 0.25f), mid, c + d0 * r, rim, c + d1 * r, rim);
                 VTri(c + d0 * (r * 0.25f), mid, c + d1 * r, rim, c + d1 * (r * 0.25f), mid);
             }
-            // three bands of wind going round, the middle one the other way
+            // three bands of wind going round, the middle one the other way (3D: one above the other)
+            EfBegin(c, EfHand, 0f, r, true);
             for (int i = 0; i < 22; i++)
             {
                 int band = i % 3;
+                EfUp(7f + band * 13f + (i * 7 % 10));
                 float rr = r * (0.42f + band * 0.2f + ((i * 37) % 10) / 100f), sp = (2.2f + band * 1.3f) * (band == 1 ? -1f : 1f);
                 float s = i * 1.7f + t * sp, len = 0.5f + ((i * 13) % 7) / 8f;
                 Arc(c, rr, 1f + band * 0.6f, (band == 2 ? WcCore : WcMid).WithAlpha((0.35f + band * 0.18f) * A), 16, s, len);
             }
+            EfEnd();
             // the rim
+            EfWave(c, r, 26f, WcMid.WithAlpha(0.45f * A), 48);
             Arc(c, r - 3f, 6f, WcMid.WithAlpha(0.35f * A), 48);
             Rgba edge = WcCore.WithAlpha((0.7f + 0.2f * Mathf.Sin(t * 30f)) * A);
             Arc(c, r, 2f, edge, 24, t * 5f, MathX.Tau * 0.42f);
@@ -217,7 +246,9 @@ namespace Arena
                     float a0 = WcHash(k * 7.1f + cyc) * MathX.Tau, rr = r * (0.5f + 0.5f * WcHash(k * 3.3f + cyc));
                     float a = a0 + 260f / rr * ph * life;
                     V2 at = c + V2.FromAngle(a) * rr, tang = V2.FromAngle(a + MathX.Pi / 2f);
+                    EfBegin(c, 5f + 40f * WcHash(k * 5.9f + cyc));
                     Line(at - tang * 12f, at, 1.4f, WcMid.WithAlpha(0.8f * (1f - ph) * A));
+                    EfEnd();
                 }
         }
 

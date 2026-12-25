@@ -93,11 +93,18 @@ namespace Arena
             var v = ArmState(p, t);
             if (v == null)
                 return false;
+            int mode = FormFloor();
             foreach (var d in v.Dust)  // the dust trail, puffing out and fading
             {
                 float k = (t - d.Born) / ArmDustLife;
-                Circle(d.At, d.Size * (1f + k), ArmDustCol.WithAlpha(0.28f * (1f - k) * alpha), 14);
+                Rgba dc = ArmDustCol.WithAlpha(0.28f * (1f - k) * alpha);
+                if (Ef3D)
+                    EfPuff(d.At, 5f + 16f * k, d.Size * (1f + k), dc);
+                else
+                    Circle(d.At, d.Size * (1f + k), dc, 14);
             }
+            FormDone(p.Disp, mode);
+            armBallOf = p.Id;
             if (!v.Up)
             {
                 float k = (t - v.OffAt) / Game.ArmUncurl;
@@ -113,7 +120,7 @@ namespace Arena
                 float k = since / Game.ArmCurl;
                 if (fxOn)
                     for (int i = 0; i < 3; i++)
-                        Arc(p.Disp, Game.ArmR + 50f * (1f - k) + i * 12f, 3f, Game.ArmSpirit.WithAlpha(0.7f * (1f - k) * alpha), 24, k * 6f + i * 2.1f, 2.2f);
+                        EfHoop(p.Disp, 18f + i * 22f, Game.ArmR + 50f * (1f - k) + i * 12f, 3f, Game.ArmSpirit.WithAlpha(0.7f * (1f - k) * alpha), 24, k * 6f + i * 2.1f, 2.2f);
                 if (k < 0.35f)
                     return false;
                 float g = ArmBack((k - 0.35f) / 0.65f);
@@ -129,21 +136,28 @@ namespace Arena
                 {
                     float l = 50f + Mathf.Repeat(i * 37f + t * 125f, 60f);
                     V2 from = p.Disp + side * (i * 20f) - fw * (Game.ArmR + 10f);
-                    Line(from, from - fw * l, 2f, lc);
+                    if (Ef3D)
+                        EfBar(EfV(from + fw * 30f, 28f + 26f * Mathf.Repeat(i * 0.618f, 1f) * 2f), EfV(from - fw * l, 28f + 26f * Mathf.Repeat(i * 0.618f, 1f) * 2f), 2.6f, 0.6f, lc, lc.WithAlpha(0f));
+                    else
+                        Line(from, from - fw * l, 2f, lc);
                 }
             }
             DrawArmBall(p.Disp, Game.ArmR, v.Head, v.Dist, alpha, true);
             if (p == game.Me && game.ArmRevNow > 0f)  // your rev: the launch arrow and a ring filling round the ball
             {
+                mode = FormFloor();
                 float rev = game.ArmRevNow;
                 V2 dir = V2.FromAngle(game.ArmHeading);
                 float from = Game.ArmR + 8f, to = Game.ArmR + 40f + 140f * rev;
                 for (float s = from; s < to; s += 18f)
                     Line(p.Disp + dir * s, p.Disp + dir * Mathf.Min(to, s + 10f), 3f, Game.ArmGold.WithAlpha(0.9f * alpha));
                 Arc(p.Disp, Game.ArmR + 12f, 3f, Game.ArmGold.WithAlpha(0.9f * alpha), 40, -MathX.Pi / 2f, MathX.Tau * rev);
+                FormDone(p.Disp, mode);
             }
             return true;
         }
+
+        int armBallOf;  // (whose ball is drawn)
 
         static float ArmBack(float x) { x = Mathf.Clamp01(x); const float c = 1.7f; float u = x - 1f; return 1f + (c + 1f) * u * u * u + c * u * u; }
 
@@ -157,6 +171,11 @@ namespace Arena
             Circle(c + new V2(8f, R * 0.2f), R * 1.02f, new Rgba(0f, 0f, 0f, 0.35f * alpha), 32);  // the shadow
             if (glow && fxOn)
                 GlowDisc(c, R * 1.3f, Game.ArmSpirit, 0.3f * alpha);
+            if (Ef3D)  // (a ball in the 3D view: Views/Models/SculptedForms.cs)
+            {
+                MsArmBallForm(armBallOf, c, R, head, dist, glow, alpha);
+                return;
+            }
             Circle(c, R, ArmShade(ArmCore, 1f, alpha), 40);
             // The plates: band k spans the angles a..a+D round the rolling axis; seen from above, x = R sin(angle) along the way
             // it rolls, lit by cos(angle). They come over the top as it rolls, so their order is kept from how far it went.

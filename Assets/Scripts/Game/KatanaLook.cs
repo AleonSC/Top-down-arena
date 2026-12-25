@@ -282,7 +282,9 @@ namespace Arena
             {
                 float spin = s * (1.2f + 1.4f * Hash01(fx.Pos.X * 0.13f + s)) * (1f - Mathf.Pow(0.05f, age)) / 3f;
                 V2 c = fx.Pos + n * (off * s) + dir * (14f * age);
+                bool card = EfCard(c, 20f + 10f * q * s);  // (3D: facing you, one up, one down)
                 KatanaHalfPoly(c, fx.Radius, sides, dir.Angle + spin, s, col, alpha);
+                EfCardEnd(card);
             }
         }
 

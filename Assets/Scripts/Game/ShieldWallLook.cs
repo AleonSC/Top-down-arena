@@ -22,6 +22,47 @@ namespace Arena
         /// The plate's angle across the arc, relative to the aim (0 = dead ahead).
         static float PlateAngle(int i, float half) => -half + (i + 0.5f) * (2f * half / Player.WallPlates);
 
+        /// A plate of Shield Wall or Last Stand standing on the floor: its rim, the crest on its face, and cracks (`cracked` over 0: how far past the
+        /// first one it is) glowing as it wears (`worn`). `off`: how far out it still is as it slams in from above. False outside the 3D view.
+        bool EfPlate3D(V2 c, V2 radial, V2 tang, float ca, float sa, float wIn, float wOut, Rgba col, Rgba rim, bool crest, int i, float worn, float cracked, float off)
+        {
+            if (!Ef3D)
+                return false;
+            const float tall = 34f;
+            float z = Mathf.Max(0f, off) * 0.5f;
+            c = c - radial * (off * 0.6f);
+            EfBlock(PlatePt(c, radial, tang, ca, sa, -1.5f, -wIn), PlatePt(c, radial, tang, ca, sa, -1.5f, wIn), PlatePt(c, radial, tang, ca, sa, 5f, wOut), PlatePt(c, radial, tang, ca, sa, 5f, -wOut), z, z + tall, V2.Zero, V2.Zero, col, rim, true, true);
+            var up = new Vector3(0f, 0f, z);
+            for (int sd = -1; sd <= 1; sd += 2)  // a darker border and its rivets
+            {
+                EfStick(EfOnPlate(c, radial, tang, ca, sa, -7f, sd * (wOut - 2f), tall) + up, EfOnPlate(c, radial, tang, ca, sa, 6f, sd * (wOut - 2f), tall) + up, 1.4f, 1.4f, EfShade(col, 0.6f), EfShade(col, 0.6f));
+                EfStick(EfOnPlate(c, radial, tang, ca, sa, sd * 5.5f, 1f - wOut, tall) + up, EfOnPlate(c, radial, tang, ca, sa, sd * 5.5f, wOut - 1f, tall) + up, 1.4f, 1.4f, EfShade(col, 0.6f), EfShade(col, 0.6f));
+            }
+            if (crest)
+            {
+                var gold = new Rgba(1f, 0.71f, 0.28f, col.A);
+                EfStick(EfOnPlate(c, radial, tang, ca, sa, -3.5f, 0f, tall) + up, EfOnPlate(c, radial, tang, ca, sa, 3.5f, 0f, tall) + up, 3f, 3f, gold, gold);
+                EfStick(EfOnPlate(c, radial, tang, ca, sa, 1.2f, -4f, tall) + up, EfOnPlate(c, radial, tang, ca, sa, 1.2f, 4f, tall) + up, 3f, 3f, gold, gold);
+            }
+            if (cracked <= 0f)
+                return true;
+            int n = 1 + Mathf.RoundToInt(Mathf.Clamp01(cracked / 0.5f) * 3f);
+            for (int cr = 0; cr < 2; cr++)
+            {
+                float x = 7f, y = (Hash01(i * 5f + cr) - 0.5f) * 10f;
+                for (int m = 0; m < n; m++)
+                {
+                    Vector3 a = EfOnPlate(c, radial, tang, ca, sa, x, y, tall) + up;
+                    x -= 3.2f;
+                    y += (Hash01(i * 11f + cr * 7f + m) - 0.5f) * 6f;
+                    Vector3 b = EfOnPlate(c, radial, tang, ca, sa, x, y, tall) + up;
+                    EfStick(a, b, 3f, 3f, new Rgba(1f, 0.55f, 0.24f, 0.6f * worn * col.A), new Rgba(1f, 0.55f, 0.24f, 0.6f * worn * col.A));
+                    EfStick(a, b, 1.1f, 1.1f, new Rgba(0.05f, 0.07f, 0.09f, 0.95f * col.A), new Rgba(0.05f, 0.07f, 0.09f, 0.95f * col.A));
+                }
+            }
+            return true;
+        }
+
         void DrawShieldWall(Player p, float r, float t)
         {
             if (!wallVis.TryGetValue(p.Id, out var v))
@@ -62,7 +103,8 @@ namespace Arena
                 sheet += p.WallPlate[i] / 255f;
             if (sheet <= 0f)
                 return;
-            Arc(p.Disp, reach, 17f, new Rgba(0.55f, 0.78f, 1f, 0.13f * sheet / Player.WallPlates), 20, p.Aim - half, 2f * half);
+            if (!Ef3D)
+                Arc(p.Disp, reach, 17f, new Rgba(0.55f, 0.78f, 1f, 0.13f * sheet / Player.WallPlates), 20, p.Aim - half, 2f * half);
 
             for (int i = 0; i < Player.WallPlates; i++)
             {
@@ -89,9 +131,11 @@ namespace Arena
 
                 float wOut = reach * pw * 0.5f - 0.8f, wIn = wOut * 0.86f;  // a little narrower on the inside, so the fan locks
                 Rgba lo = MixWhite(WallLo, flash), hi = MixWhite(WallHi, flash);
+                Rgba rim = s > 0.5f ? new Rgba(1f, Mathf.Lerp(0.92f, 0.55f, (s - 0.5f) * 2f), Mathf.Lerp(0.98f, 0.3f, (s - 0.5f) * 2f)) : new Rgba(0.93f, 0.96f, 1f);
+                if (EfPlate3D(c, radial, tang, ca, sa, wIn, wOut, lo.Mix(hi, 0.6f), rim, i == Player.WallPlates / 2, i, s, s - 0.18f - 0.1f * (i % 3), slam))
+                    continue;  // (the 3D view: a real plate, standing)
                 Quad(PlatePt(c, radial, tang, ca, sa, -8f, -wIn), PlatePt(c, radial, tang, ca, sa, -8f, wIn), PlatePt(c, radial, tang, ca, sa, 0f, wIn * 1.04f), PlatePt(c, radial, tang, ca, sa, 0f, -wIn * 1.04f), lo);  // inner half, darker
                 Quad(PlatePt(c, radial, tang, ca, sa, 0f, -wIn * 1.04f), PlatePt(c, radial, tang, ca, sa, 0f, wIn * 1.04f), PlatePt(c, radial, tang, ca, sa, 8f, wOut), PlatePt(c, radial, tang, ca, sa, 8f, -wOut), lo.Mix(hi, 0.7f));  // outer half, brighter
-                Rgba rim = s > 0.5f ? new Rgba(1f, Mathf.Lerp(0.92f, 0.55f, (s - 0.5f) * 2f), Mathf.Lerp(0.98f, 0.3f, (s - 0.5f) * 2f)) : new Rgba(0.93f, 0.96f, 1f);
                 Line(PlatePt(c, radial, tang, ca, sa, 8f, -wOut), PlatePt(c, radial, tang, ca, sa, 8f, wOut), 1.6f, rim);
                 Line(PlatePt(c, radial, tang, ca, sa, -8f, -wIn), PlatePt(c, radial, tang, ca, sa, -8f, wIn), 1.2f, rim.WithAlpha(0.7f));
                 Line(PlatePt(c, radial, tang, ca, sa, -8f, -wIn), PlatePt(c, radial, tang, ca, sa, 8f, -wOut), 1.2f, rim.WithAlpha(0.8f));

@@ -52,10 +52,18 @@ namespace Arena
             }
             foreach (var fx in game.Effects)
                 if (fx.Kind == FxKind.GongShow)
+                {
+                    EfBegin(fx.Pos);
                     DrawGongShow(fx, t);
+                    EfEnd();
+                }
             foreach (var fx in game.Effects)
                 if (fx.Kind == FxKind.GongSplit)
+                {
+                    EfBegin(fx.Pos);
                     DrawGongSplit(fx);
+                    EfEnd();
+                }
             // each shadow's newest cut says where it stands
             fsgLatest.Clear();
             foreach (var fx in game.Effects)
@@ -84,15 +92,35 @@ namespace Arena
             float drop = age < Game.FsgLand ? -420f * (1f - k * k) : 0f;
             float bounce = age > Game.FsgLand ? Mathf.Sin((age - Game.FsgLand) * 30f) * 6f * Mathf.Exp(-(age - Game.FsgLand) * 10f) : 0f;
             V2 at = g + new V2(0f, drop + bounce);
+            if (Ef3D)
+                at = g - new V2(0f, 48f);  // (its feet on the floor)
+            float high = Mathf.Max(0f, -drop - bounce);
             // the shadow on the floor, growing as it falls
-            Ellipse(g + new V2(0f, 46f), 50f * (0.4f + 0.6f * k), 9f, new Rgba(0f, 0f, 0f, 0.35f * fade * Mathf.Clamp01(age * 4f)));
+            Ellipse(g + new V2(0f, Ef3D ? 0f : 46f), 50f * (0.4f + 0.6f * k), 9f, new Rgba(0f, 0f, 0f, 0.35f * fade * Mathf.Clamp01(age * 4f)));
             // the frame: two posts, the curved crossbar, red feet
+            if (Ef3D)  // (solid; the disc is a picture facing you, in it)
+            {
+                for (int s = -1; s <= 1; s += 2)
+                {
+                    V2 x = g + new V2(s * 42f, 0f);
+                    EfStick(EfV(x, high), EfV(x, high + 104f), 9f, 8f, FsgWood.WithAlpha(fade), FsgWood.WithAlpha(fade));
+                    EfStick(EfV(x, high), EfV(x, high + 9f), 15f, 13f, FsgRed.WithAlpha(fade), FsgRed.WithAlpha(fade));
+                    EfStick(EfV(x - new V2(0f, 14f), high + 2f), EfV(x + new V2(0f, 14f), high + 2f), 6f, 6f, FsgRed.WithAlpha(fade), FsgRed.WithAlpha(fade));
+                }
+                EfStick(EfV(g - new V2(58f, 0f), high + 104f), EfV(g + new V2(58f, 0f), high + 104f), 11f, 11f, FsgLacquer.WithAlpha(fade), FsgLacquer.WithAlpha(fade));
+                EfStick(EfV(g - new V2(66f, 0f), high + 112f), EfV(g, high + 110f), 6f, 8f, FsgRed.WithAlpha(fade), FsgRed.WithAlpha(fade));
+                EfStick(EfV(g, high + 110f), EfV(g + new V2(66f, 0f), high + 112f), 8f, 6f, FsgRed.WithAlpha(fade), FsgRed.WithAlpha(fade));
+                EfStand(g, high);
+            }
+            else
+            {
             Quad(at + new V2(-46f, -54f), at + new V2(-38f, -54f), at + new V2(-38f, 46f), at + new V2(-46f, 46f), FsgWood.WithAlpha(fade));
             Quad(at + new V2(38f, -54f), at + new V2(46f, -54f), at + new V2(46f, 46f), at + new V2(38f, 46f), FsgWood.WithAlpha(fade));
             Quad(at + new V2(-60f, -62f), at + new V2(60f, -62f), at + new V2(56f, -50f), at + new V2(-56f, -50f), FsgLacquer.WithAlpha(fade));
             Quad(at + new V2(-64f, -68f), at + new V2(64f, -68f), at + new V2(60f, -62f), at + new V2(-60f, -62f), FsgRed.WithAlpha(fade));
             Quad(at + new V2(-49f, 40f), at + new V2(-35f, 40f), at + new V2(-35f, 48f), at + new V2(-49f, 48f), FsgRed.WithAlpha(fade));
             Quad(at + new V2(35f, 40f), at + new V2(49f, 40f), at + new V2(49f, 48f), at + new V2(35f, 48f), FsgRed.WithAlpha(fade));
+            }
             // the disc swinging on its cords after the strike
             float since = age - Game.FsgStrike;
             float swing = since > 0f ? Mathf.Sin(since * 14f) * 0.35f * Mathf.Exp(-since * 2.2f) : 0f;
@@ -113,7 +141,10 @@ namespace Arena
             Circle(disc, 7f, FsgBronze.WithAlpha(fade), 14);
             if (glow > 0f)
                 Circle(disc, 30f, Rgba.White.WithAlpha(0.5f * glow * glow * fade), 28);
+            EfStandEnd();
             // the Ninja's mallet: wound back, then snapped into the disc
+            if (Ef3D)
+                disc = g;
             Player p;
             if (game.Players.TryGetValue(Mathf.RoundToInt(fx.Radius), out p) && !p.Downed && age > Game.FsgLand - 0.1f && age < Game.FsgSpawn + 0.2f
                 && p.Disp.CloserThan(disc, 200f))
@@ -123,9 +154,17 @@ namespace Arena
                 float a = age < s1 ? -1.6f * (age - s0) / (s1 - s0) : age < Game.FsgStrike ? -1.6f + 1.75f * (age - s1) / 0.12f : 0.15f;
                 V2 dir = V2.FromAngle(toward + a), perp = new V2(-dir.Y, dir.X);
                 V2 grip = p.Disp + perp * 10f, head = grip + dir * 46f;
+                if (Ef3D)
+                {
+                    EfStick(EfV(grip, 26f), EfV(head, 38f), 4f, 4f, new Rgba(0.48f, 0.29f, 0.16f), new Rgba(0.48f, 0.29f, 0.16f));
+                    EfStick(EfV(head - dir * 4f, 38f), EfV(head + dir * 12f, 39f), 14f, 14f, FsgRed, new Rgba(0.91f, 0.86f, 0.77f));
+                }
+                else
+                {
                 Line(grip, head, 4f, new Rgba(0.48f, 0.29f, 0.16f));
                 Ellipse(head + dir * 4f, 9f, 7f, toward + a, new Rgba(0.91f, 0.86f, 0.77f));
                 Arc(head + dir * 4f, 8f, 2f, FsgRed, 14);
+                }
             }
             // the shockwave: three gold rings off the gong, and a flash at the strike
             if (since > 0f)
@@ -165,12 +204,21 @@ namespace Arena
             if (left > Game.FsgDepartGap + Game.FsgPop)
             {
                 V2 c = b - dir * Game.FsgOver;
-                Line(c - dir * 22f, c + dir * 22f, 2.5f, Game.FsgGold.WithAlpha(0.9f));
+                if (Ef3D)
+                    EfStick(EfV(c - dir * 22f, 18f), EfV(c + dir * 22f, 24f), 2.5f, 2.5f, Game.FsgGold.WithAlpha(0.9f), Game.FsgGold.WithAlpha(0.9f));
+                else
+                    Line(c - dir * 22f, c + dir * 22f, 2.5f, Game.FsgGold.WithAlpha(0.9f));
             }
         }
 
         void DrawGongBlade(V2 a, V2 mid, V2 tip, V2 perp, float w, Rgba col)
         {
+            if (Ef3D)
+            {
+                EfStick(EfV(a, 17f), EfV(mid, 21f), 0.3f, w * 1.5f, col, col);
+                EfStick(EfV(mid, 21f), EfV(tip, 17f), w * 1.5f, 0.3f, col, col);
+                return;
+            }
             SetColor(col);
             Tri(a, mid + perp * w, tip);
             Tri(a, tip, mid - perp * (w * 0.4f));
@@ -199,6 +247,11 @@ namespace Arena
         /// A shadow ninja facing `face`: an ink body with a lilac rim, a red band across it, eye slits and headband tails.
         void DrawShadowFigure(V2 at, float face, float a, float r, bool ghost)
         {
+            if (Ef3D)  // (a figure in the 3D view: Views/Models/SculptedForms.cs)
+            {
+                MsShadowForm(at, face, a, ghost, game.AnimT);
+                return;
+            }
             V2 f = V2.FromAngle(face), s = new V2(-f.Y, f.X);
             float sway = Mathf.Sin(game.AnimT * 11f + at.X * 0.05f) * 4f;
             V2 knot = at - f * (r * 0.8f);
@@ -224,6 +277,7 @@ namespace Arena
             for (int side = -1; side <= 1; side += 2)
             {
                 V2 c = fx.Pos + n * (side * spread);
+                bool card = EfCard(c, 20f + 12f * f * side);  // (3D: facing you, one up, one down)
                 float rot = cut.Angle + side * spin;
                 SetColor(fx.Color.WithAlpha(a));
                 const int segs = 10;
@@ -233,6 +287,7 @@ namespace Arena
                     Tri(c, c + V2.FromAngle(a0) * r, c + V2.FromAngle(a1) * r);
                 }
                 Line(c - V2.FromAngle(rot) * r, c + V2.FromAngle(rot) * r, 3f, FsgRed.WithAlpha(a));
+                EfCardEnd(card);
             }
             if (fx.T < 0.25f)
                 Line(fx.Pos - cut * (r + 26f), fx.Pos + cut * (r + 26f), 3f * (1f - fx.T / 0.25f) + 1f, FsgPale.WithAlpha(1f - fx.T / 0.25f));
@@ -255,11 +310,18 @@ namespace Arena
                 // the canister tumbling down with its fuse sparking
                 float k = age / Game.FsgPop;
                 V2 at = z.Pos + new V2(0f, -14f * Mathf.Sin(k * MathX.Pi) + 10f * k);
+                if (Ef3D)  // (really falling, onto the spot)
+                {
+                    at = z.Pos;
+                    EfBegin(at, 6f + 44f * (1f - k * k));
+                    EfCard(at);
+                }
                 float rot = age * 14f;
                 V2 u = V2.FromAngle(rot) * 5f, v = V2.FromAngle(rot + MathX.Pi / 2f) * 7f;
                 Quad(at - u - v, at + u - v, at + u + v, at - u + v, new Rgba(0.17f, 0.16f, 0.2f));
                 Quad(at - u - v * 0.15f, at + u - v * 0.15f, at + u + v * 0.25f, at - u + v * 0.25f, FsgRed);
                 Circle(at - v * 1.3f, 2.5f + Mathf.Sin(t * 60f) * 1f, FsgPale, 8);
+                EfEnd();
                 return;
             }
             float e = age - Game.FsgPop, grow = 1f - Mathf.Exp(-e * 7f), fade = Mathf.Clamp01(z.T / 1f);
@@ -274,6 +336,11 @@ namespace Arena
                 float ang = i * 2.39996f + z.Id * 1.7f, dist = (i * 29 % 26) * scale;
                 float pr = (18f + (i * 13 % 12)) * scale * (0.4f + grow * 1.1f) + Mathf.Sin(t * 1.5f + i) * 2f;
                 V2 c = z.Pos + V2.FromAngle(ang) * dist * (0.5f + grow) + new V2(Mathf.Sin(t * 0.7f + i) * 4f * grow, -e * 5f);
+                if (Ef3D)
+                {
+                    EfPuff(z.Pos + V2.FromAngle(ang) * dist * (0.5f + grow), pr * 0.5f + (i * 7 % 5) * 4f * grow + e * 4f, pr, FsgSmokeDark.Mix(FsgSmokeLight, 0.3f).WithAlpha(0.17f * fade));
+                    continue;
+                }
                 Circle(c, pr, FsgSmokeDark.WithAlpha(0.32f * fade), 18);
                 Circle(c + new V2(-pr * 0.2f, -pr * 0.2f), pr * 0.62f, FsgSmokeLight.WithAlpha(0.3f * fade), 16);
             }

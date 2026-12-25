@@ -46,6 +46,7 @@ namespace Arena
             {
                 float since = peak - p.VanishT, fade = Mathf.Clamp01(p.VanishT / 0.5f);
                 V2 spot = p.VanishFrom;
+                EfZone(spot, 12f);
                 for (int i = 0; i < 5; i++)  // the smoke bank on the vanish spot
                 {
                     float an = i * 1.26f + (fxReduced ? 0f : since * 0.5f);
@@ -54,7 +55,10 @@ namespace Arena
                 for (int i = 0; i < 8; i++)  // the dashed "last seen" ring
                     Arc(spot, 26f, 1.5f, VanishSmokeCol.WithAlpha(0.5f * fade), 4, i * MathX.Tau / 8f, MathX.Tau / 16f);
                 if (fxReduced)
+                {
+                    EfEnd();
                     return;
+                }
                 if (since < 1f)  // the ring of puffs as you go
                     for (int i = 0; i < 9; i++)
                     {
@@ -67,14 +71,17 @@ namespace Arena
                     V2 at = p.Disp + V2.FromAngle(an) * (6f + ph * 18f) - new V2(0f, ph * 14f);
                     GlowDisc(at, 7f + ph * 10f, VanishSmokeCol, 0.22f * (1f - ph));
                 }
+                EfEnd();
             }
             float sinceEnd;
+            EfZone(p.Disp, 14f);
             if (!fxReduced && vanishEnd.TryGetValue(p.Id, out sinceEnd) && (sinceEnd = t - sinceEnd) < 0.8f && vanishLast.ContainsKey(p.Id))
                 for (int i = 0; i < 7; i++)  // the puff as you come back
                 {
                     float k = sinceEnd / 0.8f, an = i * MathX.Tau / 7f + SmokeHash(i + 3f) * 0.6f, d = 30f * (1f - (1f - k) * (1f - k)) * (0.7f + SmokeHash(i + 8f) * 0.5f);
                     SmokePuff(p.Disp + V2.FromAngle(an) * d, 12f, k, 0.5f);
                 }
+            EfEnd();
         }
 
         /// Blade Fan's circling kunai: a faint ring, then each kunai point-first along its circle with a short streak behind.
@@ -92,6 +99,11 @@ namespace Arena
                 V2 dir = V2.FromAngle(ang);
                 if (!fxReduced)
                     Arc(p.Disp, rel.Length, 2f, OrbitCol.WithAlpha(0.3f * flick), 5, Mathf.Atan2(rel.Y, rel.X) - 0.4f, 0.4f);
+                if (Ef3D)
+                {
+                    EfKunai(b, 20f, dir, SteelCol.WithAlpha(flick), OrbitCol.WithAlpha(flick));
+                    continue;
+                }
                 Line(b - dir * 9f, b + dir * 9f, 3.2f, SteelCol.WithAlpha(flick));
                 Line(b + dir * 4f, b + dir * 10f, 2f, OrbitCol.WithAlpha(flick));
                 Circle(b - dir * 10f, 2.2f, OrbitCol.WithAlpha(flick), 6);

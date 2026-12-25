@@ -44,6 +44,7 @@ namespace Arena
             float la = age < Game.CavGoT ? CavEaseOut(age / 0.3f) : 1f - Mathf.Clamp01((age - Game.CavGoT) / 0.6f);
             if (la > 0.01f)
             {
+                EfDown();
                 float far = Mathf.Min(len, 900f);
                 V2 f0 = origin + dir * far;
                 var near = CavGold.WithAlpha(0.2f * la);
@@ -62,6 +63,7 @@ namespace Arena
                     V2 c = origin + dir * s;
                     CavTri(c + side * 12f - dir * 6f, c + dir * 14f, c - side * 12f - dir * 6f, CavIvory.WithAlpha(a * 0.5f));
                 }
+                EfUp();
             }
 
             for (int j = 0; j < lancers; j++)
@@ -80,6 +82,11 @@ namespace Arena
                         continue;
                     V2 at = spawn + dir * Game.CavReach(ts) - dir * 14f;
                     float jx = (CavHash(k * 5 + j * 70) - 0.5f) * 20f * (1f + 1.5f * f), jy = (CavHash(k * 11 + j * 70) - 0.5f) * 20f * (1f + 1.5f * f);
+                    if (Ef3D)
+                    {
+                        EfPuff(at + dir * jx + side * jy, 6f + f * 20f, 8f + f * 18f, CavDust.WithAlpha(0.4f * (1f - f)));
+                        continue;
+                    }
                     Circle(at + dir * jx + side * jy + up * (f * 8f), 8f + f * 18f, CavDust.WithAlpha(0.28f * (1f - f)), 10);
                 }
                 if (age >= Game.CavSpawnT && outT < 1f)
@@ -99,7 +106,8 @@ namespace Arena
                     for (int q = 0; q < 10; q++)
                     {
                         float a = CavHash(q + j * 13) * MathX.Tau, r = outT * (32f + CavHash(q * 3) * 44f);
-                        Circle(at + V2.FromAngle(a) * r + up * (outT * 22f), 2.6f * (1f - outT), CavIvory.WithAlpha(1f - outT), 6);
+                        EfUp(16f + outT * (20f + 40f * CavHash(q * 7)));
+                        Circle(at + V2.FromAngle(a) * r + up * (Ef3D ? 0f : outT * 22f), 2.6f * (1f - outT), CavIvory.WithAlpha(1f - outT), 6);
                     }
                 }
             }
@@ -114,6 +122,7 @@ namespace Arena
             float sa = age < Game.CavGoT + 0.2f ? 1f : 1f - Mathf.Clamp01((age - Game.CavGoT - 0.2f) / 0.4f);
             if (sa <= 0.01f)
                 return;
+            EfDown();
             float r = 42f * CavEaseOut(sp), spin = age * 1.4f * (j % 2 == 0 ? 1f : -1f);
             Circle(p, r, CavGold.WithAlpha(0.12f * sa), 24);
             Arc(p, r, 2.5f, CavGold.WithAlpha(0.9f * sa), 28);
@@ -123,18 +132,27 @@ namespace Arena
                 V2 d = V2.FromAngle(spin + MathX.Tau * k / 8f);
                 Line(p + d * r * 0.72f, p + d * r * 0.98f, 2f, CavGold.WithAlpha(0.9f * sa));
             }
+            EfUp();
             float h = Mathf.Clamp01((age - 0.15f) / 0.35f), fade = 1f - Mathf.Clamp01((age - Game.CavSpawnT - 0.1f) / 0.5f);
             if (fade > 0f)
             {
                 float w = 16f + 7f * fade;
                 var bright = CavIvory.WithAlpha(0.65f * fade);
                 var gone = CavGold.WithAlpha(0f);
+                if (Ef3D)
+                    EfPillar(p, w * 3.2f, 210f * h, bright);
+                else
                 VQuad(p - side * w, bright, p + side * w, bright, p + side * w + up * (190f * h), gone, p - side * w + up * (190f * h), gone);
             }
             for (int m = 0; m < 14; m++)
             {
                 float ph = (CavHash(m + j * 30) + age * 0.9f) % 1f;
                 V2 at = p + side * ((CavHash(m * 3 + j) - 0.5f) * 56f) + up * (ph * 130f);
+                if (Ef3D)
+                {
+                    EfBall(p + V2.FromAngle(m * 2.4f + j) * (30f * Mathf.Sqrt(CavHash(m * 3 + j))), 4f + ph * 110f, 2f, CavIvory.WithAlpha((1f - ph) * 0.9f * sp * sa), 6);
+                    continue;
+                }
                 Circle(at, 2f, CavIvory.WithAlpha((1f - ph) * 0.9f * sp * sa), 6);
             }
         }
@@ -142,7 +160,9 @@ namespace Arena
         /// Three arcs curling ahead of a lance (the bow wave) and speed streaks along the sides.
         void DrawCavBowWave(V2 c, V2 dir, float ang, float alpha, int j)
         {
-            for (int w = 0; w < 3; w++)
+            for (int w = 0; w < 3; w++)  // (3D: standing)
+                EfWave(c - dir * (w * 15f), 38f + w * 7f, 34f - w * 6f, CavGold.WithAlpha((0.6f - w * 0.17f) * alpha), 12, ang - 1.05f, 2.1f, 0.2f);
+            for (int w = 0; w < 3 && !Ef3D; w++)
                 Arc(c - dir * (w * 15f), 38f + w * 7f, 3.2f - w * 0.8f, CavGold.WithAlpha((0.85f - w * 0.25f) * alpha), 12, ang - 1.05f, 2.1f);
             V2 side = dir.Orthogonal();
             for (int s = 0; s < 6; s++)
@@ -160,6 +180,11 @@ void DrawCavLancer(V2 pos, V2 dir, V2 side, float ridden, float alpha, float sc,
         {
             if (alpha <= 0.01f)
                 return;
+            if (Ef3D && MsThings)
+            {
+                MsCavLancer(pos, dir.Angle, ridden, alpha, j, age);  // (Views/Models/SculptedLancer.cs)
+                return;
+            }
             float gait = Mathf.Sin(ridden * 0.2f + j * 1.7f) * 5f;
             CavCapsule(CavL(pos, dir, side, sc, -20f, 5f), CavL(pos, dir, side, sc, 20f, 5f), 22f * sc, new Rgba(0f, 0f, 0f, 0.28f * alpha));
             for (int k = 0; k < 4; k++)

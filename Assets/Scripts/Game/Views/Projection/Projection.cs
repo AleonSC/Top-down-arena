@@ -66,7 +66,8 @@ namespace Arena
         float pvCx, pvCy, pvFocal;
         // What Px is drawing now: 0 the floor, 1 a standing card round pvAnchor, 2 your own body (left out), 3 a prop's top
         // (flat at pvLift, moved down by pvTopShift: the drop-in's lift), 4 an upright sprite round pvAnchor (the drawing as
-        // the top-down view shows it, its x across and its y down, whichever way you look: coins, drops, the Rioter's figure).
+        // the top-down view shows it, its x across and its y down, whichever way you look: coins, drops, the Rioter's figure),
+        // 5 a relief (Models/Relief.cs), 6 an effect in the air (Models/EffectsAir.cs).
         int pvMode;
         V2 pvAnchor;
         float pvLift, pvReach2, pvBend;  // pvBend: how far from its middle a card stands; past that it lies flat at its height
@@ -481,6 +482,8 @@ namespace Arena
                 var w = rlDiscOn ? RlOnDisc(p + rlShift) : RlWorld(p + rlShift, rlFlatZ);  // (a relief's glow: Models/Relief.cs)
                 return PvToCam(w.x, w.y, w.z);
             }
+            if (pvMode == PvAir)
+                return EfPx(p);  // (an effect off the floor: Models/EffectsAir.cs)
             float dx = p.X - pvAnchor.X, dy = p.Y - pvAnchor.Y;
             if (pvMode == 4)
             {

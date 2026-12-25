@@ -60,7 +60,10 @@ namespace Arena
                 float a = ang + (h1 - 0.5f) * spread, s = sp * (0.4f + 0.6f * h2), d = s * dur * (f - f * f / 2f);
                 V2 at = c + V2.FromAngle(a) * d + new V2(0f, -rise * f);
                 float rr = r * (0.6f + 0.8f * h3) * (0.45f + f * 1.1f), al = Mathf.Pow(1f - f, 1.4f) * alpha;
-                FanGradient(at, rr, col.WithAlpha(al), col.WithAlpha(0f), 12);
+                if (Ef3D)
+                    EfPuff(c + V2.FromAngle(a) * d, rr * 0.55f + rise * f, rr * 0.8f, col.WithAlpha(al * 0.8f));
+                else
+                    FanGradient(at, rr, col.WithAlpha(al), col.WithAlpha(0f), 12);
             }
         }
 

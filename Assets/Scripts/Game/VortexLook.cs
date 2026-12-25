@@ -12,6 +12,13 @@ namespace Arena
         static readonly Rgba VxPale = new Rgba(0.86f, 1f, 0.98f), VxMint = new Rgba(0.56f, 0.88f, 0.86f);
 
         /// Under the player (DrawPlayerAuras): the whole storm.
+        /// How high wind goes `rr` from the eye of a storm `R` wide: a bowl of it, low in the middle.
+        static float VortexUp(float rr, float R, int i)
+        {
+            float k = rr / Mathf.Max(1f, R);
+            return 3f + (10f + 62f * k * k) * Hash01(i * 4.7f + 0.3f);
+        }
+
         void DrawVortex(Player p, float t)
         {
             if (p.VortexT <= 0f || p.VortexR <= 0f)
@@ -57,11 +64,13 @@ namespace Arena
                 }
             }
 
-            // wind lines: faster near the eye, as the enemies go
+            // wind lines: faster near the eye, as the enemies go (3D: a funnel, higher toward its rim)
+            EfBegin(c, EfHand, 0f, R, true);
             int lines = fxReduced ? 40 : 90;
             for (int i = 0; i < lines; i++)
             {
                 float rr = eye + Hash01(i + 0.37f) * (R + 12f - eye);
+                EfUp(VortexUp(rr, R, i));
                 float w = Game.VortexSwirl * 1.25f / rr, len = 0.25f + 0.45f * Hash01(i * 3.1f);
                 float a = t * w + Hash01(i * 7.7f) * MathX.Tau;
                 Arc(c, rr, 0.8f + 1.6f * Hash01(i * 5.3f), Rgba.White.WithAlpha((0.15f + 0.4f * Hash01(i * 1.9f)) * A), 6, a - len, len);
@@ -72,6 +81,7 @@ namespace Arena
             {
                 float rr = R * (0.55f + 0.45f * Hash01(i * 2.3f + 1f)), a = t * Game.VortexSwirl * 1.1f / rr + i * 1.7f;
                 V2 at = c + V2.FromAngle(a) * rr, dir = V2.FromAngle(t * 6f + i);
+                EfUp(VortexUp(rr, R, i + 40));
                 Rgba col = i % 3 == 0 ? new Rgba(0.47f, 0.62f, 0.36f, 0.85f * A) : new Rgba(0.67f, 0.62f, 0.53f, 0.85f * A);
                 Line(at - dir * 2.5f, at + dir * 2.5f, i % 3 == 0 ? 3f : 2f, col);
             }
@@ -80,8 +90,13 @@ namespace Arena
             for (int i = 0; i < 28; i++)
             {
                 float an = i / 28f * MathX.Tau + t * 1.4f, pr = R + Mathf.Sin(t * 3f + i * 2f) * 4f;
-                GlowDisc(c + V2.FromAngle(an) * pr, 12f + 3f * Mathf.Sin(t * 4f + i), VxPale, 0.3f * A);
+                for (int k = 0; k < (Ef3D ? 3 : 1); k++)
+                {
+                    EfUp(6f + k * 24f);
+                    GlowDisc(c + V2.FromAngle(an + k * 0.4f) * (pr + k * 9f), 12f + 3f * Mathf.Sin(t * 4f + i) + k * 3f, VxPale, (0.3f - k * 0.07f) * A);
+                }
             }
+            EfEnd();
             DashRing(c, R, 22f, 10f, t * 90f, 2.5f, VxPale.WithAlpha(0.55f * A));
             DashRing(c, R - 12f, 10f, 14f, t * 130f, 2f, VxPale.WithAlpha(0.35f * A));
             Arc(c, eye, 1.2f, VxPale.WithAlpha(0.22f * A), 32);
@@ -105,7 +120,9 @@ namespace Arena
             for (int i = 0; i < 24; i++)
             {
                 float a = i / 24f * MathX.Tau + t * 3f, rr = r * (1f - 0.15f * Mathf.Sin(i));
+                EfBegin(c, 3f + 26f * k * Hash01(i * 3.1f));
                 Circle(c + V2.FromAngle(a) * rr, 1.6f, new Rgba(0.78f, 0.75f, 0.63f, 0.6f * k), 6);
+                EfEnd();
             }
         }
 

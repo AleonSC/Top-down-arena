@@ -20,6 +20,8 @@ namespace Arena
         /// One lump of carved stone: a shaded, lumpy polygon with a dark rim and, if lit, a glowing crack.
         void TitanStone(V2 c, float r, float seed, int n, float glow, float alpha)
         {
+            if ((pvMode == PvAir && !efFace || efAsRock) && EfRock(c, r, seed, TitanDark, TitanBase, TitanLite, glow > 0.02f ? TitanGlow.WithAlpha(glow) : new Rgba(0f, 0f, 0f, 0f), alpha))
+                return;  // (loose, in the 3D view: a solid one, Views/Models/EffectsThrown.cs)
             float rot = TH(seed) * MathX.Tau;
             var pts = new V2[n];
             for (int i = 0; i < n; i++)
@@ -152,8 +154,10 @@ namespace Arena
                     float a0 = i / 12f * MathX.Tau + TH(i) * 0.4f, d0 = (300f + TH(i + 9f) * 80f) * m.Scale;
                     float sw = (TH(i + 21f) < 0.5f ? -1f : 1f) * (1.2f + TH(i + 7f));
                     float an = a0 + sw * (1f - ek), dd = Mathf.Lerp(d0, 44f * m.Scale, ek);
-                    V2 cp = p + V2.FromAngle(an) * dd + new V2(0f, -Mathf.Sin(ck * MathX.Pi) * 50f);
+                    V2 cp = p + V2.FromAngle(an) * dd + new V2(0f, Ef3D ? 0f : -Mathf.Sin(ck * MathX.Pi) * 50f);
+                    EfBegin(cp, 8f + Mathf.Sin(ck * MathX.Pi) * 60f + 70f * TH(i + 5f) * ek * m.Scale);  // (3D: up on to the rest)
                     TitanStone(cp, (12f + TH(i + 3f) * 12f) * m.Scale, i * 7.1f, 6, 0f, Mathf.Clamp01(ck * 3f));
+                    EfEnd();
                 }
                 float al = Mathf.Clamp01(k * 1.8f - 0.3f);
                 if (al > 0f && !MsMinion(m, t, al, 0.55f + 0.45f * TEase(k)))  // (a figure in the 3D view: Models/SculptedMinions.cs)
@@ -231,12 +235,14 @@ namespace Arena
                 {
                     float fade = 1f - Mathf.Clamp01((age - 1f) / (fx.Dur - 1f));
                     Circle(fx.Pos, fx.Radius * 1.05f, new Rgba(0f, 0f, 0f, 0.3f * fade), 28);
+                    efAsRock = Ef3D;
                     for (int i = 0; i < 26; i++)
                     {
                         float a = TH(seed + i) * MathX.Tau, d = Mathf.Sqrt(TH(seed + i + 31f)) * fx.Radius * 0.95f;
                         float burst = TEase(age / 0.5f);
                         TitanStone(fx.Pos + V2.FromAngle(a) * d * burst, (6f + TH(seed + i + 7f) * 14f), seed + i * 2.9f, 6, 0f, fade);
                     }
+                    efAsRock = false;
                     return;
                 }
                 if (age < 0.8f)
@@ -258,6 +264,7 @@ namespace Arena
                 for (int i = 0; i < chunks; i++)
                 {
                     float a = TH(seed + i * 2.3f) * MathX.Tau, d = TEase(age / 0.9f) * (0.3f + TH(seed + i) * 0.7f) * fx.Radius * 1.1f;
+                    EfUp(EfArcUp(age / 0.9f, 4f, 24f + 46f * TH(seed + i * 4.7f)));  // (3D: thrown up, falling back)
                     TitanStone(fx.Pos + V2.FromAngle(a) * d, 6f + TH(seed + i + 5f) * 10f, seed + i * 3.7f, 5, 0f, 1f - age / 0.9f);
                 }
             }

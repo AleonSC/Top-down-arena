@@ -48,6 +48,20 @@ namespace Arena
             float half = Game.HolyHalfMin + (Game.HolyHalfMax - Game.HolyHalfMin) * reach;
             if (glow)
                 Circle(c, arm * 0.55f, HolyGold.WithAlpha(0.12f * a), 24);
+            if (Ef3D)  // (a solid cross of light flying at waist height, its shine on the floor)
+            {
+                float z = 9f, th = glow ? 9f : 4f;
+                EfSlab(c - dir * arm, c + dir * arm, half * 2f, z, z + th, HolyGold.WithAlpha(0.8f * a), HolyCore.WithAlpha(a));
+                EfSlab(c - side * arm, c - side * half, half * 2f, z, z + th, HolyGold.WithAlpha(0.8f * a), HolyCore.WithAlpha(a));
+                EfSlab(c + side * half, c + side * arm, half * 2f, z, z + th, HolyGold.WithAlpha(0.8f * a), HolyCore.WithAlpha(a));
+                if (glow)
+                {
+                    EfStick(EfV(c - dir * arm * 0.9f, z + th + 1f), EfV(c + dir * arm * 0.9f, z + th + 1f), half * 0.5f, half * 0.5f, HolyCore.WithAlpha(a), HolyCore.WithAlpha(a));
+                    EfStick(EfV(c - side * arm * 0.9f, z + th + 1f), EfV(c + side * arm * 0.9f, z + th + 1f), half * 0.5f, half * 0.5f, HolyCore.WithAlpha(a), HolyCore.WithAlpha(a));
+                }
+                EfHoop(c, z + th, half * 2.6f, glow ? 3f : 2f, new Rgba(1f, 0.95f, 0.77f, a), 28);
+                return;
+            }
             var edge = HolyGold.WithAlpha(0.55f * a);
             var mid = new Rgba(1f, 0.93f, 0.67f, 0.95f * a);
             Bar(c, dir, side, arm, half, edge, mid);

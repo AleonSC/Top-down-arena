@@ -57,6 +57,7 @@ namespace Arena
             dir = dir * (1f / Mathf.Max(0.001f, dir.Length));
             V2 n = new V2(-dir.Y, dir.X);
             float sway = Mathf.Sin(t * 9f + i * 1.7f) * 0.35f;
+            bool own = EfUpright(b);
             for (int j = 0; j < 4; j++)
             {
                 float hk = j == 0 ? 1f : j == 1 ? 0.78f : j == 2 ? 0.52f : 0.26f, wk = j == 0 ? 1f : j == 1 ? 0.74f : j == 2 ? 0.48f : 0.24f;
@@ -69,6 +70,7 @@ namespace Arena
                 Tri(tip, bl, br);
                 Tri(tip, br, mr);
             }
+            EfUprightDone(own);
         }
 
         void DrawFlameRing(Zone z, float t)
@@ -87,14 +89,22 @@ namespace Arena
 
             // smoke, more of it as the fire dies
             int puffs = end < 1f ? 12 : 5;
+            EfZone(c);
             for (int k = 0; k < puffs; k++)
             {
                 float p = MathX.Fmod(t * 0.8f + Hash01(k + 40f), 1f), a = Hash01(k + 44f) * MathX.Tau;
                 if (RingLit(a, age) <= 0f)
                     continue;
                 V2 at = c + V2.FromAngle(a) * R + new V2(Mathf.Sin(t + k) * 4f, (-10f - p * 30f) * s);
+                if (Ef3D)
+                {
+                    EfPuff(c + V2.FromAngle(a) * R, (18f + p * 44f) * s, (7f + Hash01(k + 48f) * 5f) * s * (0.6f + p * 1.3f), FireSmoke.WithAlpha(0.45f * (1f - p) * (met ? 1f : 0.5f)));
+                    continue;
+                }
                 Circle(at, (7f + Hash01(k + 48f) * 5f) * s * (0.6f + p * 1.3f), FireSmoke.WithAlpha(0.35f * (1f - p) * (met ? 1f : 0.5f)), 10);
             }
+
+            EfEnd();
 
             // scorched ground, the red band and the hot line, lit as the fuse passes
             const int N = 44;
@@ -136,6 +146,7 @@ namespace Arena
             }
 
             PvFloor();
+            EfZone(c, 9f);
             // embers rising off the ring
             for (int k = 0; k < 18; k++)
             {
@@ -144,8 +155,10 @@ namespace Arena
                     continue;
                 float size = (1.4f + Hash01(k + 28f) * 1.2f) * (1f - p * 0.6f) * s;
                 V2 at = c + V2.FromAngle(a) * R + new V2(Mathf.Sin(t * 3f + k) * 6f, (-8f - p * 55f) * s);
+                EfStand(c + V2.FromAngle(a) * R);
                 Circle(at, size * 2f, FireOrange.WithAlpha(0.3f * (1f - p) * end), 8);
                 Circle(at, size, FireWhite.WithAlpha((1f - p) * end), 6);
+                EfStandEnd();
             }
 
             // the cast spark at the centre
@@ -200,6 +213,7 @@ namespace Arena
                     Circle(at, size, FireWhite.WithAlpha(1f - k), 6);
                 }
             }
+            EfEnd();
         }
     }
 }

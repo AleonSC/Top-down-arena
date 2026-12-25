@@ -110,7 +110,9 @@ namespace Arena
                 if (fk > 0f && fk < 1f)
                 {
                     float lift = (1f - fk * fk) * LrSky;
-                    V2 tip = fx.Pos + new V2(0f, -lift);
+                    V2 tip = fx.Pos + new V2(0f, Ef3D ? 0f : -lift);
+                    EfBegin(fx.Pos);
+                    EfStand(fx.Pos, lift);  // (3D: straight down onto its mark)
                     if (fxOn)
                         for (int i = 0; i < 4; i++)  // the trail
                         {
@@ -118,6 +120,8 @@ namespace Arena
                             Line(tip + new V2(0f, -LrSpearLen - u0 * 90f), tip + new V2(0f, -LrSpearLen - u1 * 90f), 5f - i, LrGold.WithAlpha(0.55f * (1f - u0)));
                         }
                     DrawLanceSpear(tip, 1f, 1f);
+                    EfStandEnd();
+                    EfEnd();
                 }
                 float land = age - Game.LrWarn;
                 if (land >= 0f && land < 0.08f && !fxReduced)

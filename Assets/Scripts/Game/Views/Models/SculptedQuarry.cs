@@ -229,6 +229,11 @@ namespace Arena
         void MsGolem(Enemy e, Rgba col, Vector3 right, Vector3 left, float lift, float t, Rgba light = default(Rgba))
         {
             MsWalk(e, out float swing, out float amt, out V2 mv);
+            MsGolemBody(swing, amt, mv, col, right, left, lift, light);
+        }
+
+        void MsGolemBody(float swing, float amt, V2 mv, Rgba col, Vector3 right, Vector3 left, float lift, Rgba light)
+        {
             Rgba stone = col.Mix(MsStone, 0.25f), deep = col.Mix(MsStone, 0.65f), pale = col.Mix(Rgba.White, 0.08f), vein = light.A > 0f ? light : QuarryVein.Mix(new Rgba(1f, 0.9f, 0.6f), lift).WithAlpha(1f);  // (`light`: a minion golem's own glow)
             float b = Mathf.Abs(swing) * amt * 1.5f + lift * 3f;
             msGloss = 0.05f;

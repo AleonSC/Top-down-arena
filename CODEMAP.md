@@ -707,6 +707,13 @@ Top-down and 3D (and first person, retired Dec 24: its code stays, nothing opens
 - `Game/Views/Models/SculptedSummons.cs`: minions as sculpted figures: golems, skeletons and the Bone Colossus, the Engineer's robots, clones, spirits, and those in an enemy's figure (Thrall, Warden's Guard)
 - `Game/Views/Models/SculptedFamiliars.cs`: minions that are things, sculpted: the Sentry, Vector blocks, basalt golems, the Nimbus, lantern, shards, blades, glyphs, the Grimoire, scythes, crystals, orbs
 - `Game/Views/Models/SculptedDeployables.cs`: deployables and placed abilities sculpted in the 3D view: the Trojan Horse, Deployable Cover, Decoy Dummy, Claymore, Caltrop, Rod Cage's rod, World Tree, Blood Wall and saplings, Bone Prison, graves, Cave-In, the Gust Gate; `MsThingBegin`/`MsThingEnd` (one zone's model), `MsThingBars` (what's over it)
+- `Game/Views/Models/SculptedForms.cs`: what a player turns into, as figures in the 3D view: the Stone Colossus, the Blood Golem, the Iron Armadillo's ball, A Literal Tank, Spirit Avatar's ink giant, Forbidden Path's beast, the Oni Mask; the gong's shadows and the beating hearts too. `FormHides`: nothing in its hands
+- `Game/Views/Models/SculptedLancer.cs`: Cavalry Call's lancers sculpted in the 3D view: horse, knight, couched lance
+- `Game/Views/Models/EffectsAir.cs`: effects off the floor in the 3D view (`Docs/Views.md`, "Effects"): from `EfBegin` (`EfZone`, `EfWall`, `EfRim`, `EfAir`) to `EfEnd` what a look draws stands up; `EfUp`/`EfDown`, `EfCard`, `EfHoop`, `EfBar`, their order by depth
+- `Game/Views/Models/EffectShapes.cs`: how each `FxKind` stands (`EfShapeOf`) and how high its particles fly (`EfPartZ`)
+- `Game/Views/Models/EffectSolids.cs`: the solids effects are built from in the 3D view: crystals, swings, waves, domes, flames, bolts, pillars, plates, cages, sheets
+- `Game/Views/Models/EffectsIce.cs`: ice in the 3D view: spikes out of the floor (Frost Lance, Frost Nova, Absolute Zero, Glacial Tomb) and the block round a frozen enemy
+- `Game/Views/Models/EffectsThrown.cs`: loose solid things in the 3D view's effects: a rock, a kunai
 - `Game/Views/Models/SculptedHerd.cs`: the creatures an ability calls in, sculpted: the Mammoth, Tidal Tusker, Tortoise Oracle, Land Shark, Stampede, Honey Raid's bee, Bone Phalanx
 - `Game/Views/Models/SculptedFixtures.cs`: props (crates, barrels, chests), pickups, the Security Camera, Hive Egg, Reaper Pillar, Morsel, Ball Lightning, Hive Bomber and the Cell Door as sculpted figures
 - `Game/Views/Models/SculptedCourt.cs`: the Duelist's faction as sculpted figures (Fencer to Mummer), their swords and hats (built in code: drawn when `CourtBlender` is off), and their warnings on the floor (`MsCourtTells`, either way)
