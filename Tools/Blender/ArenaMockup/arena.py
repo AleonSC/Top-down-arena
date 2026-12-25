@@ -1,17 +1,17 @@
 """MOCKUP: the 3D view's arena as Blender could make it. The walls, crates, turrets, figures, shots and the camera are the game's own (scene.py);
 only the modelling, the materials and the light are new.
   LOOK  steel | cellblock | circuit | glass, for the Hive Queen comb | apiary | royal, for the Twin Reapers cathedral | harvest | chains,
-        for the Eclipse observatory | temple | totality, for the Colossus colossus_temple | quarry | basalt
+        for the Duelist ballroom | opera | maze, for the Eclipse observatory | temple | totality, for the Colossus colossus_temple | quarry | basalt
   SHOT  play | wide (the game's camera at zoom 1.5 and 1) | close (one the game never shows)
   W, SPP  the picture's width, samples         BLEND=<file>  save the scene, packed      ONLYBUILD=1  don't render      BORDER=x0,x1,y0,y1  a part
 Usage: LOOK=steel SHOT=play W=960 SPP=24 python arena.py <work folder of scene.py> <out.exr>   (then ../Desk/post.py)"""
 import os, time
 from stage import B, E, LOOK, OUT, PW, S, SHOT, SPP, bpy, camera, figures, shots
-import colossus_looks, eclipse_looks, hive_looks, looks, reaper_looks
+import colossus_looks, duelist_looks, eclipse_looks, hive_looks, looks, reaper_looks
 
 t0 = time.time()
 camera()
-EXPO = next(getattr(m, LOOK) for m in (looks, hive_looks, reaper_looks, eclipse_looks, colossus_looks) if hasattr(m, LOOK))()
+EXPO = next(getattr(m, LOOK) for m in (looks, hive_looks, reaper_looks, duelist_looks, eclipse_looks, colossus_looks) if hasattr(m, LOOK))()
 figures()
 shots()
 B.done('Arena')

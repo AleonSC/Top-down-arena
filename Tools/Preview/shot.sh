@@ -107,7 +107,7 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # PROPSHEET=1 (every prop and pickup in front of you; with VIEW=3d ZOOM=3 or FPV=0: their models, Game/Views/Models/PropModels.cs; ShotProps.cs).
 # GPU=1 (with VIEW=3d: also records the frame as it goes to the graphics card, for gpu.py, which draws it with the real shaders; GPU=2 models as triangles, GPULIGHT=pixel, GPUFINE=0; ShotGpu.cs, Docs/ViewGpu.md).
 # MOCKFIGHT=1 (three players against the Warden's faction in the core, standing still: MOCKFIGHT=1 NINJA=0 HUDMODE=2 MAPVIEW=2,2,1 VIEW=3d ZOOM=1.5 CAMAT=800,440
-#   shot.sh x hud 1 1 3; MOCKFIGHT=hive the Hive Queen's faction, =queen herself, =cult the Twin Reapers', =twins the two of them, =penumbral the Eclipse's, =eclipse itself, =quarry the Colossus's, =colossus itself (MOCKSTAGE=0-3 its phase, 1 by default); CAMROTANG=<deg> turns the camera; ShotArenaMock.cs).
+#   shot.sh x hud 1 1 3; MOCKFIGHT=hive the Hive Queen's faction, =queen herself, =cult the Twin Reapers', =twins the two of them, =court the Duelist's, =duel himself with his decoys, =penumbral the Eclipse's, =eclipse itself, =quarry the Colossus's, =colossus itself (MOCKSTAGE=0-3 its phase, 1 by default); CAMROTANG=<deg> turns the camera; ShotArenaMock.cs).
 # VIEW=3d[,<tilt deg>] (the 3D view, Game/Views/ThreeD/: tilt from straight down, 35-70, 50 by default).
 # ARGLITCH=run:5|run:50|start|early|late|crash|load[,<s>] (the Warden's arena slipping between waves, crashing as he dies, rendering in; run and start: the run's own state starts it all; with GPU=1 VIEW=3d
 #   WALLBOSS=Warden MOCKFIGHT=1 as above; GLITCHCLIP=<from>:<to>:<fps> writes x-000.gpu, ... for gpu.py; ShotGlitch.cs).
