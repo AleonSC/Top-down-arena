@@ -7,7 +7,7 @@ namespace Arena
     /// (Tools/Blender/ArenaKit, one sheet a theme), laid by rule along whatever walls the map has, so any room gets it. `ArThemeOf` says
     /// which boss has one; the others keep the plain walls. This file: picking the theme, its sheet, and putting its pieces in the frame;
     /// ArenaLay.cs lays walls, tops and floor and lights them; CellblockArena.cs is the Warden's theme, CombArena.cs the Hive Queen's,
-    /// CathedralArena.cs the Twin Reapers'.
+    /// CathedralArena.cs the Twin Reapers', OperaArena.cs the Duelist's.
     public partial class ArenaApp
     {
         /// A theme: its sheet's pieces by name, what goes where (the rest is its own code: Dress, Crate), and its light.
@@ -42,7 +42,7 @@ namespace Arena
             public abstract void Crate(Prop p, out string top, out string side, out float h);
         }
 
-        static readonly ArTheme ArCellblock = new CellblockTheme(), ArComb = new CombTheme(), ArCathedral = new CathedralTheme();
+        static readonly ArTheme ArCellblock = new CellblockTheme(), ArComb = new CombTheme(), ArCathedral = new CathedralTheme(), ArOpera = new OperaTheme();
 
         /// The bosses with an arena of their own (the others: the plain walls, for now).
         static ArTheme ArThemeOf(EnemyType boss)
@@ -54,6 +54,7 @@ namespace Arena
                 case EnemyType.ReaperOfDusk:
                 case EnemyType.ReaperOfDawn:
                 case EnemyType.DualReaper: return ArCathedral;
+                case EnemyType.Duelist: return ArOpera;
                 default: return null;
             }
         }
