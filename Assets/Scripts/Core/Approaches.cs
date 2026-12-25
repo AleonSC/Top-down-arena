@@ -698,7 +698,7 @@ namespace Arena
                             PickFrom(left, new SquadDef[0], null, 0f, ref count, themed);
                     }
                     else if (themed > 0)
-                        PickFaction(sl.Faction, sl.Current ? step : 99, sl.Current && Bosses.FinaleWave(n), ref count, themed);  // (older factions are in full; only the next boss's builds up)
+                        PickFaction(sl.Faction, sl.Current ? step : 99, sl.Current ? FinaleNow(sl.Faction, n, step) : null, ref count, themed);  // (older factions are in full; only the next boss's builds up)
                 }
                 return;
             }
@@ -716,7 +716,7 @@ namespace Arena
                 PickLesson(f, LessonNow(f), ref count, themed1);
                 return;
             }
-            PickFaction(f, reach, Bosses.FinaleWave(n), ref count, themed1);
+            PickFaction(f, reach, FinaleNow(f, n, reach), ref count, themed1);
         }
 
         /// Which wave of its boss's approach wave n is: from 1 after the last boss (a Campaign lesson cycle's own count in the Long Campaign).
@@ -742,16 +742,20 @@ namespace Arena
             }
         }
 
+        /// The faction's set piece, if regular wave `n` brings it (null: it doesn't), `reach` steps into the faction. Quick Play's
+        /// fifth wave of each ten brings it early, a step before its From.
+        SquadDef FinaleNow(FactionDef f, int n, int reach) =>
+            f.Finale != null && Bosses.FinaleWave(n) && (Quick || f.Finale.From <= reach) ? f.Finale : null;
+
         /// Takes `themed` enemies off `count` and picks them from a faction: squads where they fit, singles for the rest.
-        /// `reach` is how far into the faction's members and squads the wave goes (their From); the finale comes in when
-        /// asked for, whatever the share.
-        void PickFaction(FactionDef f, int reach, bool withFinale, ref int count, int themed)
+        /// `reach` is how far into the faction's members and squads the wave goes (their From); the finale (null: none)
+        /// comes in whatever the share.
+        void PickFaction(FactionDef f, int reach, SquadDef finale, ref int count, int themed)
         {
             bool first = Wave <= 1;  // the first round: no NotFirst members, nor squads holding one
             var members = Array.FindAll(f.Members, m => m.From <= reach && !(first && m.NotFirst));
             var squads = Array.FindAll(f.Squads, s => s.From <= reach && !(first && Array.Exists(s.Members, t => Array.Exists(f.Members, m => m.NotFirst && m.Type == t))));
-            PickFrom(members, squads,
-                withFinale && f.Finale != null && f.Finale.From <= reach ? f.Finale : null, 0.5f, ref count, themed);
+            PickFrom(members, squads, finale, 0.5f, ref count, themed);
         }
 
         static SquadDef[] Concat(SquadDef[] a, SquadDef[] b)

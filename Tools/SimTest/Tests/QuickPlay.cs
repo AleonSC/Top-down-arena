@@ -166,6 +166,40 @@ static partial class Program
         }
     }
 
+    /// Every boss's set piece is in the waves built for the fifth and tenth wave of ten, and in no other; the next-wave list names its enemies.
+    static void QuickSetPieceTest()
+    {
+        var np = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+        var build = typeof(Game).GetMethod("BuildWave", np);
+        var squadQ = typeof(Game).GetField("squadQueue", np);
+        var wrong = new List<string>();
+        var unlisted = new List<string>();
+        foreach (var f in Approaches.All)
+        {
+            var g = new Session().Game;
+            g.Quick = true;
+            g.QuickOrder = new[] { f.Boss, f.Boss };
+            for (int n = 1; n <= 20; n++)
+            {
+                g.Wave = n; g.BossSlot = false;
+                build.Invoke(g, new object[] { n });
+                int sets = ((List<SquadDef>)squadQ.GetValue(g)).Count(q => q.Name == f.Finale.Name);
+                if (sets != (n % 5 == 0 ? 1 : 0))
+                    wrong.Add(f.Boss + " " + n + ": " + sets);
+                if (n % 5 != 0)
+                    continue;
+                var all = new List<EnemyType>();
+                var fresh = new List<EnemyType>();
+                g.FightTypes(n, 0, all, fresh);
+                int step = g.ApproachStepAt(n);
+                if (!f.Finale.Members.All(all.Contains) || f.Members.Any(m => m.From > step && f.Finale.Members.Contains(m.Type) && !fresh.Contains(m.Type)))
+                    unlisted.Add(f.Boss + " " + n);
+            }
+        }
+        Check(wrong.Count == 0, "every boss's set piece comes once on waves 5, 10, 15 and 20 of a Quick Play, on no other" + (wrong.Count > 0 ? " (" + string.Join(", ", wrong) + ")" : ""));
+        Check(unlisted.Count == 0, "the next-wave list has the set piece's enemies, new ones called new" + (unlisted.Count > 0 ? " (" + string.Join(", ", unlisted) + ")" : ""));
+    }
+
     /// Quick Play's room building (step 2): the Expanding arena, a build round after every wave, and what bots build in ten waves.
     static void QuickBuildTest(float dt)
     {
