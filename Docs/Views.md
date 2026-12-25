@@ -9,7 +9,7 @@ the sample for every class and weapon); the Holo player model for every class be
 
 How the 3D view is drawn on the graphics card: `Docs/ViewGpu.md`.
 
-The arena's own look for a boss (the Warden's Cellblock, the Hive Queen's Wild comb, the Twin Reapers' Cathedral, Dec 24): "Arena looks" below. The 3D view's camera turns freely (Dec 24): `CameraRotate.cs`.
+The arena's own look for a boss (the Warden's Cellblock, the Hive Queen's Wild comb, the Twin Reapers' Cathedral, Dec 24; the Colossus's Basalt deep, Dec 25): "Arena looks" below. The 3D view's camera turns freely (Dec 24): `CameraRotate.cs`.
 
 ## Goal
 
@@ -132,9 +132,9 @@ Assets/Resources/Views/<View>/   any textures/materials a view needs (none yet)
 
 ## Arena looks
 
-**Built for the Warden, the Hive Queen and the Twin Reapers** (Dec 24): the owner picked Cellblock, Wild comb and Cathedral from looks mocked up in
-Blender (`Tools/Blender/ArenaMockup/`). The other bosses get theirs later and keep the plain walls until then
-(the Colossus and the Eclipse: three looks each mocked up in Blender, Dec 25, waiting for the owner's pick).
+**Built for the Warden, the Hive Queen, the Twin Reapers** (Dec 24) **and the Colossus** (Dec 25): the owner picked Cellblock, Wild comb, Cathedral and
+Basalt deep from looks mocked up in Blender (`Tools/Blender/ArenaMockup/`). The other bosses get theirs later and keep the plain walls until then
+(the Eclipse and the Devourer: three looks each mocked up in Blender, Dec 25, waiting for the owner's pick; the Duelist: Opera stage picked, Dec 24; the Lich: Graveyard picked, Dec 25).
 
 - **When:** 3D view only, while the walls would wear that boss's colour (his approach waves and his fight). Not in Survival, a pocket arena or the Cell Editor.
 - **How:** one picture of baked pieces a theme (`Tools/Blender/ArenaKit/`, `Assets/Resources/Arena/<Kit>.bytes`), laid by rule along the walls the map
@@ -146,11 +146,15 @@ Blender (`Tools/Blender/ArenaMockup/`). The other bosses get theirs later and ke
 - **Cathedral has two sides:** west of the middle of the arena (of the room a run began in, on a map with rooms) is Dusk's, in rose under the moon, east of it
   Dawn's, in blue under the sun: glass, banners, signs on the floor, chests. The glass and the candles are cut-outs lit by themselves over the wall
   they're in; each pair of windows also throws its colour on the floor. The foot, cornice and half columns stand off the wall, mitred at corners.
+- **Basalt deep** is darker than the Colossus and its Rubble (pale sandstone and gold), its magma redder than its crew's bolts, and nothing on its floor
+  glows, lies loose or makes a ring: those are its attacks. A wall's columns part at both ends and in the middle of every panel, so any panel stands beside any
+  other; about every third has columns broken off. The magma is a picture of its own lit by itself over the wall, with what it throws on the rock beside it.
+  The columns' tops are laid over the wall's edge panel by panel, corners get a column of their own, and the taller ones are real eight-sided solids.
 - **Light:** each side's own, plus every lamp a wall doesn't hide (a lamp can have its own colour and reach), worked out at the pieces' corners the first time they're seen and kept until a wall
   near them changes.
 - **Cost:** a frame costs what the plain walls do. A changed wall costs 25-40 ms once, on the frame it changes (the preview tool, an Expanding arena).
 - **Without the graphics card's version** (Docs/ViewGpu.md) the pieces are drawn in their middle colours, without the pictures.
-- **Another boss:** a bake script, a class like `CellblockTheme`, `CombTheme` or `CathedralTheme` (which piece goes where, its light), its boss in `ArThemeOf` (`ArenaKit.cs`).
+- **Another boss:** a bake script, a class like `CellblockTheme`, `CombTheme`, `CathedralTheme` or `BasaltTheme` (which piece goes where, its light), its boss in `ArThemeOf` (`ArenaKit.cs`).
 
 ## The sector crashes
 

@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace Arena
@@ -16,7 +15,7 @@ namespace Arena
             const float VentEvery = 216f, VentRun = 100f, GlowShare = 0.62f;   // plain panels whose joints glow
             const float HeadIn = 12f, HeadOut = 4f, HeadZ = PvWallH + 0.2f;
             const float PostAt = 5.6f, PostHalf = 7.6f, PostCut = 4.4f, KnobHalf = 8.5f, KnobZ = PvWallH + 0.6f;
-            const float AmberShare = 0.36f, AmberTops = 0.2f, AmberRim = 0.4f;
+            const float AmberShare = 0.36f, AmberTops = 0.2f, AmberRim = 0.2f;     // of half panels, of the tops' tiles, of the rim's places
             const float RimRun = 108f, RimStep = 18f, TallShare = 0.34f;
             static readonly string[] Posts = { "post0", "post1" }, Knobs = { "knob0", "knob1" }, WallAmber = { "amberwall0", "amberwall1", "amberwall2" }, TopAmber = { "ambertop0", "ambertop1", "ambertop2" };
             static readonly string[] Geodes = { "geodetop0", "geodetop1" }, GeodeSides = { "geodeside0", "geodeside1" };
@@ -203,21 +202,23 @@ namespace Arena
             /// Amber here and there; along the outer walls columns that stand taller.
             public override void DressTop(ArenaApp a, ArPiece top, float x0, float y0, float x1, float y1, bool alongX, float length)
             {
-                float mx = (x0 + x1) * 0.5f, my = (y0 + y1) * 0.5f, off = 44f;
-                float out_ = length < RimRun ? 0f : alongX ? !a.ArOnFloor(mx, my - off) ? -1f : !a.ArOnFloor(mx, my + off) ? 1f : 0f : !a.ArOnFloor(mx - off, my) ? -1f : !a.ArOnFloor(mx + off, my) ? 1f : 0f;
-                if (out_ != 0f)
-                    for (float s = alongX ? x0 : y0, end = (alongX ? x1 : y1) - 8f; s < end; s += RimStep)
+                float mx = (x0 + x1) * 0.5f, my = (y0 + y1) * 0.5f, line = alongX ? my : mx, end = (alongX ? x1 : y1) - 8f;
+                int open = length < RimRun ? 0 : Open(a, alongX, mx, my, -44f) ? -1 : Open(a, alongX, mx, my, 44f) ? 1 : 0;  // (the side with no floor behind it)
+                if (open != 0)
+                    for (float s = alongX ? x0 : y0; s < end; s += RimStep)
                     {
-                        float d = ArDice(s, alongX ? my : mx, 31), e = ArDice(s, alongX ? my : mx, 32), high = 4f + 22f * d * Mathf.Sqrt(d), half = 7.4f + 2.4f * e, t = s + RimStep * 0.5f, o = out_ * (2f + 6f * ArDice(s, alongX ? my : mx, 33));
-                        var c = alongX ? new Vector3(t, my + o, PvWallH) : new Vector3(mx + o, t, PvWallH);
-                        if (e < 0.2f && ArDice(s - RimStep, alongX ? my : mx, 32) >= 0.2f)
+                        float d = ArDice(s, line, 31), e = ArDice(s, line, 32), t = s + RimStep * 0.5f, at = line + open * (2f + 6f * ArDice(s, line, 33));
+                        var c = alongX ? new Vector3(t, at, PvWallH) : new Vector3(at, t, PvWallH);
+                        if (e < AmberRim && ArDice(s - RimStep, line, 32) >= AmberRim)
                             Standing(a, c, 1.05f, 34);
                         else
-                            Stub(a, c, half, high);
+                            Stub(a, c, 7.4f + 2.4f * e, 4f + 22f * d * Mathf.Sqrt(d));
                     }
                 else if (Mathf.Min(x1 - x0, y1 - y0) >= 34f && ArDice(mx, my, 21) < AmberTops)
                     Standing(a, new Vector3(mx + 8f * (ArDice(mx, my, 23) - 0.5f), my + 8f * (ArDice(mx, my, 24) - 0.5f), PvWallH), 0.62f + 0.3f * ArDice(mx, my, 25), 26);
             }
+
+            static bool Open(ArenaApp a, bool alongX, float x, float y, float off) => alongX ? !a.ArOnFloor(x, y + off) : !a.ArOnFloor(x + off, y);
 
             /// A cluster of amber on a wall, turned to the camera.
             static void Standing(ArenaApp a, Vector3 at, float size, int salt)

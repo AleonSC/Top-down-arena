@@ -1,7 +1,7 @@
 """The Colossus's basalt kit for the game's 3D view (Assets/Scripts/Game/Views/Arena/BasaltArena.cs): walls of packed black columns, magma behind the
 broken ones and in the joints, amber crystals, a floor of the same columns worn flat and geodes for crates, each baked in Blender from the mockup's
 own rock (../ArenaMockup/columns.py), all on one picture (bake.py).
-Usage: ../.venv/bin/python basalt.py [out file]     (../build.sh basalt runs it; about 2 minutes)
+Usage: ../.venv/bin/python basalt.py [out file]     (../build.sh basalt runs it; about 3 minutes)
 
 Every panel's columns part at its two ends and in its middle, so any half panel fits beside any other. Three pictures of each: wall<n>, as daylight
 shows it, its magma dark; lit<n>, only the magma and what it throws on the rock beside it; head<n>, its columns' tops from above. The walls are looked
