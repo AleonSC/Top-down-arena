@@ -364,13 +364,6 @@ namespace Arena
             msPlain = false;
         }
 
-        BossMotion rpS;  // whose robe is being hung: its cloth, its chest, its side, how it trails
-        BmBone rpChest;
-        int rpSide, rpRow;
-        Vector3 rpTrail;
-        System.Func<Vector3, float, Vector3> rpCloth;
-        System.Func<Vector3, Vector3> rpClothWay;
-
         /// A place or a way in its pose, on its own side; `RpTurn`: how far a part is turned.
         static Vector3 RpAt(BossMotion s, int i, int h) => V3(s.V[i], s.V[i + 1] * h, s.V[i + 2]);
         static Vector3 RpTurn(BossMotion s, int i, int h) => V3(s.V[i], s.V[i + 1] * h, s.V[i + 2] * h);
@@ -383,10 +376,10 @@ namespace Arena
             var chest = bmRoot.Turn(V3(0f, 0f, 23f), hip.x, hip.y, hip.z, RpAt(s, ReaperClips.At, h)).Turn(V3(0f, 0f, 25f), rib.x, rib.y, rib.z);
             var head = bmRoot.Turn(Vector3.zero, look.x, look.y, look.z);  // (its own way to look, whatever its back does)
             head.O = chest.At(V3(0.6f, 0f, 41f)) - head.Way(V3(0.6f, 0f, 41f));
-            rpS = s; rpChest = chest; rpSide = h; rpTrail = bmRoot.Way(trail);
-            RpHung("robe", 0, 0f);
+            trail = bmRoot.Way(trail);
+            BmHungCloth("robe", s, chest, h, 0, RpRobeAt, 0f, trail, 1f, 0f);
             BmHang("chest", chest);
-            RpHung("cape", 4, 1.2f);
+            BmHungCloth("cape", s, chest, h, 4, RpCapeAt, 0.57f, trail, 0.3f, 1.2f);
             Vector3 rod = bmRoot.Way(RpAt(s, ReaperClips.Rod, h)).normalized;
             for (int d = -1; d <= 1; d += 2)
             {
@@ -428,52 +421,7 @@ namespace Arena
             bmHot = hot;
         }
 
-        /// Its robe, or its cape, as the clip's cloth has it from `row` on.
-        void RpHung(string group, int row, float bias)
-        {
-            rpRow = row;
-            if (rpCloth == null)
-            {
-                rpCloth = RpClothAt; rpClothWay = d => rpChest.Way(d);
-            }
-            BmPlace(Vector3.zero, Vector3.right, Vector3.forward);
-            bmWarp = rpCloth; bmWarpWay = rpClothWay;
-            BmDraw(bmM.Part(group, bmLv), 1f, bias);
-            bmWarp = null; bmWarpWay = null;
-        }
-
         static readonly float[] RpRobeAt = { 0f, 0.226f, 0.451f, 0.677f, 1.01f }, RpCapeAt = { 0f, 0.617f, 0.925f };  // (how far down each kept row of it hangs: reaper_moves.py, `loose`)
-
-        /// Where a corner of it is: its place on his chest, moved as far as Blender's cloth has gone from there, between the nearest columns and rows.
-        Vector3 RpClothAt(Vector3 p, float w)
-        {
-            if (w <= 0f)
-                return rpChest.At(p);
-            bool cape = rpRow > 0;
-            var at = cape ? RpCapeAt : RpRobeAt;
-            float a = Mathf.Atan2(p.y * rpSide, p.x);
-            if (a < 0f)
-                a += MathX.Tau;
-            int cols = rpS.Clips.Columns, r = 0;
-            float u = cape ? Mathf.Clamp01((a - 0.57f) / (MathX.Tau - 1.14f)) * (cols - 1) : a / MathX.Tau * (cols - 1);
-            int c = Mathf.Min((int)u, cols - 2);
-            while (r < at.Length - 2 && w > at[r + 1])
-                r++;
-            Vector3 off = Vector3.LerpUnclamped(RpClothBy(r - 1, c, u - c), RpClothBy(r, c, u - c), (w - at[r]) / (at[r + 1] - at[r]));
-            off.y *= rpSide;
-            Vector3 v = rpChest.At(p + off) + rpTrail * Mathf.Pow(w, 1.5f) * (cape ? 0.3f : 1f);
-            v.z = Mathf.Max(0.5f, v.z);
-            return v;
-        }
-
-        Vector3 RpClothBy(int row, int col, float k)
-        {
-            if (row < 0)
-                return Vector3.zero;  // (where it's fastened)
-            var d = rpS.Loose;
-            int i = ((rpRow + row) * rpS.Clips.Columns + col) * 3;
-            return V3(d[i] + (d[i + 3] - d[i]) * k, d[i + 1] + (d[i + 4] - d[i + 1]) * k, d[i + 2] + (d[i + 5] - d[i + 2]) * k);
-        }
 
         /// The chain between the two, up off the floor to his fist: its last links, taut.
         void RpChain(Enemy e, bool dusk, Rgba soul, float t)

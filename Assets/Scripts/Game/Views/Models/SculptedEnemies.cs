@@ -126,7 +126,7 @@ namespace Arena
                 MsAdd(MsDual, 58f, null, EnemyType.DualReaper);
                 msLooks[(int)EnemyType.DualReaper].Face = ReaperFacing;
                 MsAdd(MsLich, 60f, null, EnemyType.Lich);
-                msLooks[(int)EnemyType.Lich].Face = (e, t) => LichFacing(e.Disp);
+                msLooks[(int)EnemyType.Lich].Face = LichFaces;
                 MsAdd(MsPhylactery, 46f, null, EnemyType.Phylactery);
                 MsAdd(MsMaestro, 52f, MsMaestroTells, EnemyType.Duelist, EnemyType.Decoy);
                 msLooks[(int)EnemyType.Duelist].Face = msLooks[(int)EnemyType.Decoy].Face = DuelFacing;

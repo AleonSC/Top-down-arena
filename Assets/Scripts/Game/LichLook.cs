@@ -56,8 +56,9 @@ namespace Arena
                 else
                 {
                     Line(lich.Disp, end, Game.LichSweepWidth * 2f + 4f, SpiritCol.WithAlpha(0.22f));
-                    Line(lich.Disp, end, 10f, SpiritCol.WithAlpha(0.85f));
-                    Line(lich.Disp, end, 3f, new Rgba(0.91f, 0.98f, 1f, 1f));
+                    V2 from = lich.Disp + V2.FromAngle(sweepAngle) * LiBeamFrom(lich);  // (the 3D view: down from his staff, Views/Models/LichMoves.cs)
+                    Line(from, end, 10f, SpiritCol.WithAlpha(0.85f));
+                    Line(from, end, 3f, new Rgba(0.91f, 0.98f, 1f, 1f));
                 }
             }
             else

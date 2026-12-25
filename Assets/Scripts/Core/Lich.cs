@@ -38,9 +38,14 @@ namespace Arena
         public readonly List<BonePrison> Prisons = new List<BonePrison>();
         public readonly List<LichSpirit> Spirits = new List<LichSpirit>();
 
+        // Its moves in the 3D view are timed by these too (LichBeat; LichMoves.cs), with BossFight's ShotIn and ShotEvery.
+        public float Arm;                // the storm: which way its spiral's streams leave now (and right behind it)
+        public float RiseIn;             // the Final Rite: seconds until the dead rise again
+        public float SweepDir;           // the soul sweep: 1 to its right, -1 to its left
+
         // Host only.
         public int PhylLeft;  // PhylLeft: phylacteries standing last tick (a drop cracks)
-        public float Rebuild, SweepFrom, SweepDir, SweepT, FanT, RingT, RiseT, HandT, HopT;
+        public float Rebuild, SweepFrom, SweepT, FanT, RingT, RiseT, HandT, HopT;
     }
 
     /// The Lich (wave 35): a fight in three phases by its health, like the Warden's, then a last stand.
@@ -56,17 +61,25 @@ namespace Arena
     {
         // Phase (replicated) tells clients what to draw and the HUD what to say.
         public const byte LichNormal = 0, LichGuarded = 1, LichFaded = 2, LichShift = 3;
-        const float LichHarvestAt = 0.65f, LichUndeathAt = 0.3f, LichLastAt = 0.1f, LichTransTime = 2f;
+        const float LichHarvestAt = 0.65f, LichUndeathAt = 0.3f, LichLastAt = 0.1f;
+        public const float LichTransTime = 2f;
         public const float LichWindow = 12f;                       // how long it can be hurt once its phylacteries break
         const float TriangleR = 380f, TriangleSquash = 0.8f, TrianglePhylHp = 0.75f;  // phase 2's phylacteries: where, and 450 of 600 health
         public const float SoulBeamWidth = 12f;                    // the beams between them
         public const float LichSweepLen = 900f, LichSweepWarn = 0.8f, LichSweepArc = 2.1f, LichSweepSpin = 1.22f, LichSweepWidth = 16f;  // 120 degrees at 70 a second
         public const float PrisonR = 110f, PrisonRise = 1.2f, PrisonLast = 1.6f;
         public const int PrisonSpikes = 14;
+        // When each turn's moves happen (seconds into the turn): its beam's warnings, its prisons, its spirits' dives.
+        public const float LichSweepFirst = 0.3f, LichSweepEvery = 3f, LichPrisonFirst = 0.3f, LichPrisonEvery = 2.5f, SpiritFirst = 1.3f, SpiritEvery = 0.4f;
         public const float SpiritOrbit = 220f, SpiritSpin = 1.6f, SpiritSpeed = 520f, SpiritR = 10f;
-        const float HopFade = 0.5f, GraveStand = 90f;              // a blink's fade; how far from its grave the spectre stands
+        public const float HopFade = 0.5f;                         // a blink's fade
+        const float GraveStand = 90f;                              // how far from its grave the spectre stands
         public const float HandRadius = 50f, HandDelay = 0.8f;
         public const byte HazardLightning = 0, HazardHand = 1;
+        // Its fire: the first shot of a turn, then between fans, rings and the storm's shots (which turn that much each); the blinks and the hands; in the
+        // Final Rite a tick, by which its fans and rings come, and between risings of the dead.
+        public const float LichStormFirst = LichFirstShot;  // (its arms are out by then)
+        const float LichFirstShot = 0.3f, LichFanEvery = 0.8f, LichRingEvery = 1.5f, LichStormEvery = 0.09f, LichStormTurn = 0.244f, HopEvery = 2f, HandEvery = 0.9f, RiteTick = 0.1f, RiteFanEvery = 1f, RiteRingEvery = 2f, RiteRiseEvery = 6f;
 
         static readonly LichTurn[][] LichTurns =
         {
@@ -106,6 +119,74 @@ namespace Arena
                     list.Add(o);
             list.Sort((a, b) => a.Id.CompareTo(b.Id));
             return list;
+        }
+
+        /// The turn before (-1) or after (+1) the one it's in, round its phase's list.
+        public static LichTurn LichTurnBeside(LichState s, int by) => s.Beside(LichTurns, by);
+
+        /// Every host tick: when its next volley leaves, in the breather before a turn too, for its moves (LichMoves.cs): a fan (once its lanes have shown), a ring, the
+        /// storm's next shot, the ring it comes back from a blink with, the next hands to stir, the Final Rite's next ring. Its fire goes by its fire rate (`pace`:
+        /// seconds of FireT a second), blinks and hands by its own time (`flow`: seconds of that a second). Its beams, prisons and spirits come at set times in their turns.
+        void LichBeat(Enemy e, float pace, float flow, float dt)
+        {
+            var s = e.Lich;
+            if (s == null || flow <= 0f)
+                return;
+            bool rest = s.Turn == LichTurn.Rest;
+            var turn = s.TransT > 0f || s.Step < 0 ? LichTurn.Rest : rest ? LichTurnBeside(s, 1) : s.Turn;
+            float wait = rest ? Math.Max(0f, s.TurnLen - s.TurnT) / flow : 0f, fire = rest ? LichFirstShot : Math.Max(0f, e.FireT);
+            s.ShotIn = s.ShotEvery = 0f;
+            if (turn == LichTurn.Hop)
+            {
+                s.ShotIn = s.FadeT > 0f ? s.FadeT / flow : wait + ((rest ? 0f : Math.Max(0f, s.HopT)) + HopFade) / flow;
+                s.ShotEvery = HopEvery / flow;
+            }
+            else if (turn == LichTurn.Hands)
+            {
+                s.ShotIn = wait + (rest ? 0f : Math.Max(0f, s.HandT)) / flow;
+                s.ShotEvery = HandEvery / flow;
+            }
+            if (s.Turn == LichTurn.Rite)
+                s.RiseIn = Math.Max(0f, s.RiseT) / flow;
+            if (pace <= 0f)
+                return;
+            if (turn == LichTurn.Fans)
+            {
+                float warned = rest ? -1f : WarnedLeft(e);
+                s.ShotIn = warned >= 0f ? warned : wait + fire / pace + RedWarnTime;
+                s.ShotEvery = LichFanEvery / pace;
+            }
+            else if (turn == LichTurn.Rings)
+            {
+                s.ShotIn = wait + fire / pace;
+                s.ShotEvery = LichRingEvery / pace;
+            }
+            else if (turn == LichTurn.Storm)
+            {
+                s.ShotIn = wait + fire / pace;
+                s.ShotEvery = LichStormEvery / pace;
+                float then = s.TurnT + Math.Max(1f, (float)Math.Ceiling(s.ShotIn / dt - 0.001f)) * dt * flow;  // (as that shot leaves: it may have turned back by then)
+                s.Arm = e.Ang + (rest ? 0f : (then < s.TurnLen / 2f ? LichStormTurn : -LichStormTurn) * Math.Min(1f, Math.Max(0f, 1f - e.FireT / LichStormEvery)));
+            }
+            else if (turn == LichTurn.Rite)
+            {
+                float tick = (float)Math.Ceiling(RiteTick / (pace * dt) - 0.001f) * dt;  // (it fires on a tick, and that short a wait is only a few)
+                s.ShotIn = fire / pace + (RiteTicks(s.RingT) - 1) * tick;
+                s.ShotEvery = RiteTicks(RiteRingEvery) * tick;
+            }
+        }
+
+        /// How many of the Final Rite's ticks until a countdown is done.
+        static int RiteTicks(float left)
+        {
+            int n = 0;
+            do
+            {
+                left -= RiteTick;
+                n++;
+            }
+            while (left > 0f);
+            return n;
         }
 
         void LichSpecial(Enemy e, float dt)
@@ -301,8 +382,8 @@ namespace Arena
             s.Fired = 0;
             s.SweepOn = 0;
             s.HandT = s.HopT = 0f;
-            s.FanT = 1f; s.RingT = 2f; s.RiseT = 1f;
-            e.FireT = 0.3f;
+            s.FanT = RiteFanEvery; s.RingT = RiteRingEvery; s.RiseT = 1f;
+            e.FireT = LichFirstShot;
             if (s.Turn == LichTurn.Raise)
             {
                 BroadcastSound(Sfx.BossGong);
@@ -321,7 +402,7 @@ namespace Arena
                 BroadcastSound(Sfx.BossWarp);  // the spirits gather
                 int spirits = BossAdds(6);  // (the tier's summons: BossRules.cs)
                 for (int k = 0; k < spirits; k++)
-                    s.Spirits.Add(new LichSpirit { Pos = e.Pos, A = MathX.Tau * k / spirits, Delay = 1.3f + 0.4f * k });
+                    s.Spirits.Add(new LichSpirit { Pos = e.Pos, A = MathX.Tau * k / spirits, Delay = SpiritFirst + SpiritEvery * k });
             }
         }
 
@@ -340,7 +421,7 @@ namespace Arena
             {
                 case LichTurn.Sweep:
                     // Twice: a warning line, then a draining beam swung 120 degrees across toward the nearest player.
-                    if (s.SweepOn == 0 && s.Fired < 2 && s.TurnT >= 0.3f + 3f * s.Fired)
+                    if (s.SweepOn == 0 && s.Fired < 2 && s.TurnT >= LichSweepFirst + LichSweepEvery * s.Fired)
                     {
                         s.Fired++;
                         var p = NearestPlayer(e.Pos);
@@ -369,7 +450,7 @@ namespace Arena
                     break;
                 case LichTurn.Prison:
                     // Twice: a ring of spikes rises round each player, the gap facing away from the Lich.
-                    if (s.Fired < 2 && s.TurnT >= 0.3f + 2.5f * s.Fired)
+                    if (s.Fired < 2 && s.TurnT >= LichPrisonFirst + LichPrisonEvery * s.Fired)
                     {
                         s.Fired++;
                         foreach (var p in Players.Values)
@@ -382,7 +463,7 @@ namespace Arena
                     s.HopT -= dt;
                     if (s.HopT <= 0f && s.FadeT <= 0f)
                     {
-                        s.HopT = 2f;
+                        s.HopT = HopEvery;
                         int at = 0;
                         float best = float.MaxValue;
                         for (int i = 0; i < GraveCount; i++)
@@ -397,8 +478,8 @@ namespace Arena
                     s.HandT -= dt;
                     if (s.HandT <= 0f)
                     {
-                        s.HandT = 0.9f;
-                    BroadcastSound(Sfx.BossRumble);  // hands stir under you
+                        s.HandT = HandEvery;
+                        BroadcastSound(Sfx.BossRumble);  // hands stir under you
                         foreach (var p in Players.Values)
                             if (!p.Downed)
                                 AddHazard(p.Pos, HandRadius, HandDelay).Kind = HazardHand;
@@ -408,7 +489,7 @@ namespace Arena
                     s.RiseT -= dt;
                     if (s.RiseT <= 0f)
                     {
-                        s.RiseT = 6f;
+                        s.RiseT = RiteRiseEvery;
                         BroadcastSound(Sfx.BossGong);
                         for (int i = 0; i < GraveCount; i++)
                             RaiseDead(e, i, 2, 10);
@@ -544,30 +625,30 @@ namespace Arena
             switch (s.Turn)
             {
                 case LichTurn.Fans:  // a fan of 5 aimed piercing shots
-                    e.FireT = 0.8f;
+                    e.FireT = LichFanEvery;
                     LichFan(e, aim);
                     break;
                 case LichTurn.Rings:  // a slow ring of 16 big orbs, each turned 12 degrees
-                    e.FireT = 1.5f;
+                    e.FireT = LichRingEvery;
                     LichRing(e);
                     break;
                 case LichTurn.Storm:  // a two-armed spiral that reverses halfway
-                    e.FireT = 0.09f;
+                    e.FireT = LichStormEvery;
                     if (s.Fired == 0 && s.TurnT >= s.TurnLen / 2f)
                     {
                         s.Fired = 1;
                         BroadcastSound(Sfx.BossWhoosh);  // the spiral reverses
                     }
-                    e.Ang += (s.TurnT < s.TurnLen / 2f ? 1f : -1f) * 0.244f;
+                    e.Ang += (s.TurnT < s.TurnLen / 2f ? 1f : -1f) * LichStormTurn;
                     EnemyShot(e, e.Ang, 150f, Defs.SmallShot);
                     EnemyShot(e, e.Ang + MathX.Pi, 150f, Defs.SmallShot);
                     break;
                 case LichTurn.Rite:  // fans every second, rings every two (the dead rise in TickLichTurn)
-                    e.FireT = 0.1f;
-                    s.FanT -= 0.1f;
-                    s.RingT -= 0.1f;
-                    if (s.FanT <= 0f) { s.FanT = 1f; LichFan(e, aim); }
-                    if (s.RingT <= 0f) { s.RingT = 2f; LichRing(e); }
+                    e.FireT = RiteTick;
+                    s.FanT -= RiteTick;
+                    s.RingT -= RiteTick;
+                    if (s.FanT <= 0f) { s.FanT = RiteFanEvery; LichFan(e, aim); }
+                    if (s.RingT <= 0f) { s.RingT = RiteRingEvery; LichRing(e); }
                     break;
                 default:  // it holds fire (raising, the sweep, prisons, spirits, hops, hands, breathers)
                     e.FireT = 0.2f;
@@ -630,9 +711,16 @@ namespace Arena
                 s.Vec(ref sp.Pos);
                 s.Bool(ref sp.Diving);
             }
+            // What its moves are timed by (LichBeat).
+            q.SyncBeat(s);
+            s.Float(ref q.Arm);
+            s.Float(ref q.RiseIn);
+            bool right = q.SweepDir > 0f;
+            s.Bool(ref right);
+            q.SweepDir = right ? 1f : -1f;
         }
 
-        /// Clients, each frame: the turn clock and the prisons' rise run between snapshots.
+        /// Clients, each frame: the clocks run between snapshots.
         void UpdateLichView(float dt)
         {
             if (IsHost)
@@ -640,8 +728,13 @@ namespace Arena
             foreach (var e in Enemies.Values)
                 if (e.Type == EnemyType.Lich && e.Lich != null)
                 {
-                    e.Lich.TurnT += dt;
-                    foreach (var p in e.Lich.Prisons)
+                    var s = e.Lich;
+                    s.TurnT += dt;
+                    s.TransT = Math.Max(0f, s.TransT - dt);
+                    s.FadeT = Math.Max(0f, s.FadeT - dt);
+                    s.RiseIn = Math.Max(0f, s.RiseIn - dt);
+                    s.CountDown(dt);
+                    foreach (var p in s.Prisons)
                         p.T += dt;
                 }
         }
