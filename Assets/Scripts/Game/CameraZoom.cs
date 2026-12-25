@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// Scroll-wheel zoom: scroll up to zoom in on yourself (up to ZoomMax), down to zoom back out to the whole arena.
+    /// Scroll-wheel zoom: scroll up to zoom in on yourself (up to ZoomMost), down to zoom back out to the whole arena.
     /// Purely local drawing, like the camera lean: the arena, the game and the network are unchanged.
     ///   zoom     each notch multiplies the wanted zoom by ZoomStep; the drawn zoom eases toward it (dt * ZoomEase).
     ///   focus    the view centres on you, eased (dt * FocusEase), and is held inside the arena so the zoomed view never
@@ -16,17 +16,22 @@ namespace Arena
     ///            area you're in (the hub, a room or a hallway; an area smaller than the view is centred) and inside the
     ///            world, and slides (dt * RoomEase) when you step through a door. At zoom 1 in the hub it shows the whole
     ///            hub, as without the rooms.
+    ///   3D       the 3D view sits TdCloser times closer than Top-down (ViewZoom: its own normal zoom, the rooms' start on top of it) and the
+    ///            wheel goes in further (TdZoomMax); F8 mid-run keeps your zoom, closer or back by as much.
+    ///   apart    a Holding Cell and a pocket arena have a zoom of their own (ApartView): the wheel works there too, the view is held round the
+    ///            cell's bars or the pocket's walls, and your zoom in the fight is as you left it when you're back.
     ///   auto     with the auto camera on (AutoCameraView.cs) it sets the zoom between your turns of the wheel, and the view looks past you
     ///            toward a boss (its Slide, added to what the camera follows).
     /// Setting: Settings → Gameplay → Scroll-wheel zoom (PlayerPrefs "cam_zoom", on by default). Off keeps zoom 1.
     public partial class ArenaApp
     {
-        const float ZoomMax = 2.5f, ZoomStep = 1.12f, ZoomEase = 10f, FocusEase = 8f, RoomEase = 6f;
+        const float ZoomMax = 2.5f, TdZoomMax = 4f, ZoomStep = 1.12f, ZoomEase = 10f, FocusEase = 8f, RoomEase = 6f;
 
         bool scrollZoom = true;
         float camZoom = 1f;      // the drawn zoom (1: the whole arena)
         float zoomWant = 1f;     // where the scroll wheel put it
         float camZoomBase = 1f;  // your own zoom, eased toward the wheel's; camZoom is this unless a room tour zooms out (FitZoom)
+        float camViewZoom = 1f;  // the ViewZoom the zoom above was set under
         V2 camFocusRaw;          // eased toward you, not yet held inside the arena
         V2 camFocus = new V2(AW / 2f, AH / 2f);  // the arena point at the centre of the screen
         bool camZoomOn;          // while the world is drawn and zoomed (set in BeginLeanFrame, cleared in EndLeanFrame)
@@ -37,6 +42,10 @@ namespace Arena
         /// Any zoom at all this frame, or the rooms' following camera (false keeps every transform exactly as before).
         bool CamZoomed => camZoom > 1.0001f || camFollow || camCell || camAng != 0f;  // (camCell: locked in a Holding Cell, HoldingCellLook.cs)
 
+        /// The view's normal zoom: Top-down shows the whole arena, the 3D view starts closer.
+        float ViewZoom => viewNow == ViewMode.ThreeD ? TdCloser : 1f;
+        float ZoomMost => viewNow == ViewMode.ThreeD ? TdZoomMax : ZoomMax;
+
         /// Arena units -> HUD canvas units for sizes around world things (rings, label offsets), with the zoom.
         float UiWorldScale => CamZoomed ? WorldToUi * camZoom : WorldToUi;
 
@@ -46,13 +55,59 @@ namespace Arena
         {
             scrollZoom = on;
             if (!on)
-                zoomWant = 1f;
+                zoomWant = ViewZoom;
             PlayerPrefs.SetInt("cam_zoom", on ? 1 : 0);
             PlayerPrefs.Save();
         }
 
         /// What the camera follows: you, or your spirit while it's out (Astral Projection, AstralProjection.cs).
         static V2 CamSubject(Player me) => Game.ApAway(me) ? me.ApPos : me.Disp;
+
+        /// This frame's turn of the wheel for the zoom (0: none, or something else has the wheel).
+        float ZoomWheel(Player me)
+        {
+            float wheel = Input.mouseScrollDelta.y;
+            if (wheel > -0.01f && wheel < 0.01f)
+                return 0f;
+            bool free = GUIUtility.keyboardControl == 0 && !devMenuOpen && !InventoryUp;
+            int pad = game.SpawnerNear(me.Pos);
+            if (game.CoverPickSlot >= 0 && free)
+                game.CoverTurn(wheel > 0f ? -1 : 1);  // placing a Deployable Cover: the wheel turns the ghost instead of zooming (DeployableCover.cs)
+            else if (pad >= 0 && free)
+                game.UseSpawner(pad, wheel > 0f ? -1 : 1);  // on a Hangout spawner the wheel changes its enemy instead of zooming (HangoutSpawners.cs)
+            else if (scrollZoom && !EndingOn && !devMenuOpen && !ShopScreenUp(me) && !InventoryUp)  // (the Tab screen's Inventory page: the wheel scrolls its lists, InventoryUi.cs)  // (the shop and Black Market cover the screen: no zoom behind them)
+                return wheel;
+            return 0f;
+        }
+
+        float WheelZoom(float zoom, float wheel) => Mathf.Clamp(zoom * Mathf.Pow(ZoomStep, Mathf.Clamp(wheel, -3f, 3f)), 1f, ZoomMost);
+
+        float apartWant, apartZoom;  // the zoom of a view apart from the arena (0: not set yet): where the wheel put it, and as drawn
+        bool apartCell;              // it's the cell block's, not a pocket arena's
+        ViewMode apartView;
+
+        /// The view on a place apart from the arena: the cell block (locked in a Holding Cell, HoldingCellLook.cs) or a challenge's pocket arena
+        /// (through a Data Gate, Challenges.cs). A cut there; the wheel's zoom is this place's own, kept for the next time in the run.
+        void ApartView(Player me, bool cell, float dt)
+        {
+            bool cut = !camCell || apartCell != cell || apartView != viewNow;
+            float normal = cell ? CellZoom : ViewZoom;
+            if (apartWant <= 0f || apartCell != cell || apartView != viewNow)
+                apartWant = normal;
+            camCell = true;
+            apartCell = cell;
+            apartView = viewNow;
+            float wheel = ZoomWheel(me);
+            if (wheel != 0f)
+                apartWant = WheelZoom(apartWant, wheel);
+            float want = scrollZoom ? apartWant : normal;
+            apartZoom = cut ? want : apartZoom + (want - apartZoom) * Mathf.Min(1f, dt * ZoomEase);
+            camZoom = apartZoom;
+            V2 to = cell ? CellViewFocus(me) : HoldInView(CamSubject(me), Challenges.PocketMin, Challenges.PocketMax);
+            camFocus = cut || (to - camFocus).Length > 600f ? to : camFocus + (to - camFocus) * Mathf.Min(1f, dt * RoomEase);
+            camFocusRaw = camFocus;
+            autoCam.Reset(camZoomBase);
+        }
 
         /// Once a frame (from UpdateCameraLean): read the wheel, ease the zoom and the focus.
         void UpdateCameraZoom(float dt)
@@ -61,7 +116,9 @@ namespace Arena
             var me = game.Me;
             if (!(session.Screen == AppScreen.Game && game.Running) || me == null)
             {
-                camZoom = camZoomBase = zoomWant = 1f;
+                camZoom = camZoomBase = zoomWant = camViewZoom = 1f;
+                apartWant = 0f;
+                autoCam.Closer = 1f;
                 camFocus = camFocusRaw = new V2(AW / 2f, AH / 2f);
                 camFollow = false;
                 camCell = false;
@@ -70,44 +127,35 @@ namespace Arena
             }
             if (game.Paused)
                 return;  // (the picture holds still behind a pause menu, and the wheel is the menu's)
-            if (Game.InPocket(me.Pos))
+            if (ViewZoom != camViewZoom)
             {
-                camCell = true;  // through a Data Gate: the view moves to the pocket arena, whole, at the normal zoom (Challenges.cs)
-                camZoom = 1f;
-                camFocus = camFocusRaw = Challenges.PocketMid;
+                float k = ViewZoom / camViewZoom;  // a run just began, or F8: as much closer (or further off) as the views' normal zooms are
+                camViewZoom = ViewZoom;
+                zoomWant = Mathf.Clamp(zoomWant * k, 1f, ZoomMost);
+                camZoom = camZoomBase = Mathf.Clamp(camZoomBase * k, 1f, ZoomMost);
+                autoCam.Closer = ViewZoom;
                 autoCam.Reset(camZoomBase);
+            }
+            bool pocket = Game.InPocket(me.Pos);
+            if (pocket || Game.InCellZone(me.Pos) && !me.Downed)
+            {
+                ApartView(me, !pocket, dt);
                 return;
             }
-            if (Game.InCellZone(me.Pos) && !me.Downed)
-            {
-                camCell = true;  // locked in a Holding Cell: the view moves to the cell block, at the normal zoom (HoldingCellLook.cs)
-                camZoom = 1f;
-                camFocus = camFocusRaw = CellViewFocus(me);
-                autoCam.Reset(camZoomBase);
-                return;
-            }
-            if (camCell)
+            bool back = camCell;
+            if (back)
             {
                 camCell = false;  // back in the fight: a cut back to the arena
                 camFocusRaw = CamSubject(me);
                 camFocus = new V2(AW / 2f, AH / 2f);
             }
             bool auto = CamAutoOn && !EndingOn;
-            int pad = game.SpawnerNear(me.Pos);
-            float padWheel = Input.mouseScrollDelta.y;
-            if (game.CoverPickSlot >= 0 && (padWheel > 0.01f || padWheel < -0.01f) && GUIUtility.keyboardControl == 0 && !devMenuOpen && !InventoryUp)
-                game.CoverTurn(padWheel > 0f ? -1 : 1);  // placing a Deployable Cover: the wheel turns the ghost instead of zooming (DeployableCover.cs)
-            else if (pad >= 0 && (padWheel > 0.01f || padWheel < -0.01f) && GUIUtility.keyboardControl == 0 && !devMenuOpen && !InventoryUp)
-                game.UseSpawner(pad, padWheel > 0f ? -1 : 1);  // on a Hangout spawner the wheel changes its enemy instead of zooming (HangoutSpawners.cs)
-            else if (scrollZoom && !EndingOn && !devMenuOpen && !ShopScreenUp(me) && !InventoryUp)  // (the Tab screen's Inventory page: the wheel scrolls its lists, InventoryUi.cs)  // (the shop and Black Market cover the screen: no zoom behind them)
+            float wheel = ZoomWheel(me);
+            if (wheel != 0f)
             {
-                float wheel = Input.mouseScrollDelta.y;
-                if (wheel > 0.01f || wheel < -0.01f)
-                {
-                    zoomWant = Mathf.Clamp(zoomWant * Mathf.Pow(ZoomStep, Mathf.Clamp(wheel, -3f, 3f)), 1f, ZoomMax);
-                    if (auto)
-                        autoCam.Hand(zoomWant);  // (from where the auto camera had it: it keeps zoomWant, below)
-                }
+                zoomWant = WheelZoom(zoomWant, wheel);
+                if (auto)
+                    autoCam.Hand(zoomWant);  // (from where the auto camera had it: it keeps zoomWant, below)
             }
             V2 subject = CamSubject(me);
             if (auto)
@@ -117,7 +165,7 @@ namespace Arena
             }
             else
                 autoCam.Home(dt);
-            float want = (scrollZoom || auto) && !EndingOn ? zoomWant : 1f;
+            float want = EndingOn ? 1f : scrollZoom || auto ? zoomWant : ViewZoom;
             camZoomBase += (want - camZoomBase) * Mathf.Min(1f, dt * ZoomEase);
             if (Mathf.Abs(camZoomBase - want) < 0.0005f)
                 camZoomBase = want;
@@ -136,18 +184,18 @@ namespace Arena
                 camFollow = true;
                 if (fresh && (scrollZoom || auto) && !game.SurvivalOn)  // (Survival's big room starts at the normal zoom)
                 {
-                    zoomWant = camZoom = camZoomBase = Rooms.StartZoom;  // room rounds start zoomed in, with a prompt to zoom out (DrawZoomHint)
+                    zoomWant = camZoom = camZoomBase = Rooms.StartZoom * ViewZoom;  // room rounds start zoomed in, with a prompt to zoom out (DrawZoomHint)
                     if (auto)
-                        autoCam.Reset(Rooms.StartZoom);  // (it zooms out by itself: no prompt)
+                        autoCam.Reset(camZoomBase);  // (it zooms out by itself: no prompt)
                     else
                         zoomHintT = ZoomHintTime;
                 }
                 if (zoomHintT > 0f)
-                    zoomHintT = zoomWant <= 1.02f ? 0f : zoomHintT - dt;
+                    zoomHintT = zoomWant <= ViewZoom * 1.02f ? 0f : zoomHintT - dt;
                 if (CedBuildCam(dt))
                     return;  // the Cell Editor mode's BUILD view: its own pan and zoom (CellEditorBuildUi.cs)
                 V2 want2 = subject + autoCam.Slide;
-                if (fresh || (want2 - camFocus).Length > 1600f)
+                if (fresh || back || (want2 - camFocus).Length > 1600f)
                     camFocus = want2;  // (the rooms just came up, or a teleport: a cut)
                 else
                     camFocus += (want2 - camFocus) * Mathf.Min(1f, dt * RoomEase);
@@ -168,8 +216,8 @@ namespace Arena
                 bool fresh = !camFollow;
                 camFollow = true;
                 V2 want2 = HoldInView(subject + autoCam.Slide, game.ArenaMin, game.ArenaMax);  // (at any turn of the camera, CameraRotate.cs)
-                if (fresh || (want2 - camFocus).Length > 1600f)
-                    camFocus = want2;  // (just beamed in: a cut)
+                if (fresh || back || (want2 - camFocus).Length > 1600f)
+                    camFocus = want2;  // (just beamed in, or let out of a cell: a cut)
                 else
                     camFocus += (want2 - camFocus) * Mathf.Min(1f, dt * RoomEase);
                 return;

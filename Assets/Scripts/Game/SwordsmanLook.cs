@@ -41,6 +41,8 @@ namespace Arena
         /// On the floor under it: the cone.
         void DrawSwordsmanUnder(Enemy e, V2 pos, float r, float t)
         {
+            if (menuPreview && pvProject)
+                return;  // (a menu's figure in 3D: only itself, sized to fit)
             float R = Game.SwordReachOf(e.Type), I = Game.SwordInnerOf(e.Type), H = Game.SwordHalfOf(e.Type), f = e.Facing;
             const int rings = 6;
             float step = (R - I) / rings;

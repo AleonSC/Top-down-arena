@@ -166,6 +166,76 @@ static partial class Program
         }
     }
 
+    /// Every boss's set piece is in the waves built for the fifth and tenth wave of ten, and in no other; the next-wave list names its enemies.
+    static void QuickSetPieceTest()
+    {
+        var np = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+        var build = typeof(Game).GetMethod("BuildWave", np);
+        var squadQ = typeof(Game).GetField("squadQueue", np);
+        var wrong = new List<string>();
+        var unlisted = new List<string>();
+        foreach (var f in Approaches.All)
+        {
+            var g = new Session().Game;
+            g.Quick = true;
+            g.QuickOrder = new[] { f.Boss, f.Boss };
+            for (int n = 1; n <= 20; n++)
+            {
+                g.Wave = n; g.BossSlot = false;
+                build.Invoke(g, new object[] { n });
+                int sets = ((List<SquadDef>)squadQ.GetValue(g)).Count(q => q.Name == f.Finale.Name);
+                if (sets != (n % 5 == 0 ? 1 : 0))
+                    wrong.Add(f.Boss + " " + n + ": " + sets);
+                if (n % 5 != 0)
+                    continue;
+                var all = new List<EnemyType>();
+                var fresh = new List<EnemyType>();
+                g.FightTypes(n, 0, all, fresh);
+                int step = g.ApproachStepAt(n);
+                if (!f.Finale.Members.All(all.Contains) || f.Members.Any(m => m.From > step && f.Finale.Members.Contains(m.Type) && !fresh.Contains(m.Type)))
+                    unlisted.Add(f.Boss + " " + n);
+            }
+        }
+        Check(wrong.Count == 0, "every boss's set piece comes once on waves 5, 10, 15 and 20 of a Quick Play, on no other" + (wrong.Count > 0 ? " (" + string.Join(", ", wrong) + ")" : ""));
+        Check(unlisted.Count == 0, "the next-wave list has the set piece's enemies, new ones called new" + (unlisted.Count > 0 ? " (" + string.Join(", ", unlisted) + ")" : ""));
+    }
+
+    /// The same in a Boss Hunt: every boss's set piece comes on each Elite node, however early, on the Miniboss's step 10 and on step 19.
+    static void HuntSetPieceTest()
+    {
+        var np = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+        var build = typeof(Game).GetMethod("BuildWave", np);
+        var squadQ = typeof(Game).GetField("squadQueue", np);
+        var wrong = new List<string>();
+        int elites = 0;
+        foreach (var h in Hunts.All)
+            for (int odd = 0; odd < 2; odd++)  // Elites on every other step, then on the ones between
+            {
+                var finale = Approaches.For(h.Boss).Finale;
+                var g = new Session().Game;
+                g.Hunt = h;
+                g.HuntLength = Hunts.LongLength;
+                g.HuntRoute = HuntMap.Generate(7, Hunts.LongLength);
+                for (int n = 1; n < Hunts.LongLength; n++)
+                {
+                    g.HuntRoute.Pick(g.HuntRoute.Choices()[0]);
+                    var node = g.HuntRoute.Current;
+                    if (node.Type != HuntNodeType.MiniBoss)
+                        node.Type = n > 1 && n % 2 == odd ? HuntNodeType.Elite : HuntNodeType.Skirmish;
+                    if (node.Type == HuntNodeType.Elite)
+                        elites++;
+                    g.Wave = n;
+                    build.Invoke(g, new object[] { n });
+                    int sets = ((List<SquadDef>)squadQ.GetValue(g)).Count(q => q.Name == finale.Name);
+                    if (sets != (node.Type != HuntNodeType.Skirmish || n == 10 || n == 19 ? 1 : 0))
+                        wrong.Add(h.Boss + " step " + n + " " + node.Type + ": " + sets);
+                    g.HuntRoute.Clear();
+                }
+            }
+        Check(elites >= 17 * Hunts.All.Length, "the hunts tried an Elite on every step they can have one (" + elites + ")");
+        Check(wrong.Count == 0, "every boss's set piece comes once on a hunt's Elite nodes, its step 10 and 19, on no other" + (wrong.Count > 0 ? " (" + wrong.Count + ": " + string.Join(", ", wrong.Take(12)) + ")" : ""));
+    }
+
     /// Quick Play's room building (step 2): the Expanding arena, a build round after every wave, and what bots build in ten waves.
     static void QuickBuildTest(float dt)
     {

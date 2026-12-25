@@ -398,13 +398,13 @@ namespace Arena
 
         // --- ARENAS on the START pad --------------------------------------------------------------------------------------------
 
-        /// The START pad's world box (the grid core's two cells).
+        /// The START pad's world box (the grid core's cells).
         static void PadBox(out float x0, out float y0, out float x1, out float y1)
         {
             x0 = Expansion.GridX0;
             y0 = Expansion.GridY0;
-            x1 = x0 + 2 * Expansion.GridCell;
-            y1 = y0 + Expansion.GridCell;
+            x1 = x0 + CoreLayouts.WorldW;
+            y1 = y0 + CoreLayouts.WorldH;
         }
 
         static bool OnPad(V2 p)
@@ -428,7 +428,7 @@ namespace Arena
             cedBuildZoom = Mathf.Clamp(Mathf.Min((W - 400f) / (x1 - x0 + 600f), (H - 160f) / (y1 - y0 + 300f)), CedBuildZoomMin, CedBuildZoomMax);
         }
 
-        /// The plan over the pad at the world's scale: the hub's 1600 x 900 where the hub is, the core's plan on the pad's two cells,
+        /// The plan over the pad at the world's scale: the hub's 1600 x 900 where the hub is, the core's plan on the pad's cells,
         /// a boss arena round the hub as it is fought.
         void DrawCedPad()
         {

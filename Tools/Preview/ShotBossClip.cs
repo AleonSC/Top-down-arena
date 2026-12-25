@@ -95,7 +95,7 @@ static partial class Shot {
       var want = o.ContainsKey("at") ? spotOf(o["at"]) : o.ContainsKey("mid") ? new V2(Game.Width / 2f, low) : foe.Disp * follow + me.Disp * (1f - follow);
       if (!g.BossArenaOn && want.Y > low) want = new V2(want.X, low);
       cam = first || o.ContainsKey("mid") || o.ContainsKey("at") ? want : cam + (want - cam) * Math.Min(1f, tick * per * 2.2f); first = false;
-      set("holdT", 0f); set("cursorWantPointer", true); set("camCell", jailed); set("camFollow", g.BossArenaOn);
+      set("holdT", 0f); set("cursorWantPointer", true); set("camCell", jailed); set("apartCell", jailed); set("camFollow", g.BossArenaOn);
       set("camZoom", jailed ? num("cell", 1f) : zoom > 0f ? zoom : Math.Min(1.3f, 78f / foe.Radius));  // (a big one from further off)
       set("camFocus", jailed ? typeof(ArenaApp).GetMethod("CellViewFocus", f2).Invoke(app, new object[] { me }) : typeof(ArenaApp).GetMethod("HoldInView", f2).Invoke(app, new object[] { cam, lo, hi }));
       if (t < from || o.ContainsKey("start") && !wasIn || n++ % every != 0) { if (every - (n + every - 1) % every <= 6) unseen(frame); }  // (only the last few before one that's kept)

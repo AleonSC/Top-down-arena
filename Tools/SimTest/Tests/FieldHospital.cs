@@ -43,7 +43,7 @@ static partial class Program
 
         // A Grid run: the core.
         foreach (var gg in new[] { g, cg }) { gg.Diff.Set(DiffKnob.ArenaExpanding, 1f); gg.Expanded.Clear(); gg.Nodes.Clear(); gg.MysteryDoors.Clear(); gg.ExpandOpen = true; }
-        Run(s, dt, 0.6f, () => cg.Expanded.Count == 2, noPicks);
+        Run(s, dt, 0.6f, () => cg.Expanded.Count == CoreBoxes, noPicks);
         Check(g.HospOnGrid && cg.HospOnGrid, "a Grid run: the hospital opens a cell");
         var me = g.Players[1];
         var ally = g.Players[client.MyId];
@@ -63,12 +63,12 @@ static partial class Program
         };
 
         // --- The pick: free spots and taken ones -------------------------------------------------------------------------
-        V2 stand = new V2(350f, 20f);  // by the core's top wall, under its left cell (the core: -100..1700 x 0..900)
+        V2 stand = new V2(350f, Expansion.CoreMin.Y + 20f);  // by the core's top wall, in its top left cell
         me.Pos = stand;
         var spots = g.HospSpots(me);
         Check(spots.Count > 0 && spots.All(q => q.Door.CloserThan(me.Pos, Game.HospReach)), "the pick lists the door spots in reach (" + spots.Count + ")");
-        var top = spots.FirstOrDefault(q => q.Door.X == 350f && q.Door.Y == 0f);
-        Check(top.Free && top.X == -100 && top.Y == -900, "the spot on the wall above is free: a cell straight above it");
+        var top = spots.FirstOrDefault(q => q.Door.X == 350f && q.Door.Y == Expansion.CoreMin.Y);
+        Check(top.Free && top.X == Expansion.GridX0 && top.Y == Expansion.GridY0 - Expansion.GridCell, "the spot on the wall above is free: a cell straight above it");
         var side = spots.First(q => q.Free && !(q.X == top.X && q.Y == top.Y));
         g.MysteryDoors.Add(new MysteryDoor { X = (short)side.Door.X, Y = (short)side.Door.Y, Vertical = side.Side >= 2, Price = 9 });
         g.Nodes.Add(new MapNode { X = (short)(top.X + Expansion.GridCell / 2), Y = (short)(top.Y + Expansion.GridCell / 2), Kind = NodeKind.Shrine });

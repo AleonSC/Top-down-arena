@@ -621,7 +621,7 @@ namespace Arena
             }
             if (p.Gadget == GadgetId.Cloak && !p.GadgetOn)
                 p.VanishFrom = p.Pos;  // (enemies search where they last saw you)
-            if (p.Gadget == GadgetId.Lodestone && !p.GadgetOn && (InHub(p.Pos, -1f) || p.WarpT > 0f))
+            if (p.Gadget == GadgetId.Lodestone && !p.GadgetOn && (InHub(p.Pos, -1f) || RoomsOn && HasGridCore && Expansion.InCore(p.Pos) || p.WarpT > 0f))
                 return;  // (already home)
             p.GadgetOn = !p.GadgetOn;
             if (p.Gadget == GadgetId.Lodestone && !p.GadgetOn)

@@ -120,9 +120,9 @@ namespace Arena
             foreach (var a in w.Areas)
                 seed = seed * 31 + (int)(a.Min.X * 3f + a.Min.Y * 7f + a.Max.X * 11f + a.Max.Y * 13f);
             var rng = new DetRandom(seed);
-            int built = 0;
+            int built = w.GridCore ? 2 : 0;  // (the core counts as two rooms, however many boxes it's made of)
             foreach (var a in w.Areas)
-                if (!a.Hub && !a.Floating)
+                if (!a.Hub && !a.Core && !a.Floating)
                     built++;
             int want = CountFor(built);
             var picked = new List<Breach>();

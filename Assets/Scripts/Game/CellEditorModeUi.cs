@@ -582,20 +582,21 @@ namespace Arena
         static readonly Rgba CellEdPlaneTint = new Rgba(0.45f, 0.6f, 1f, 0.025f), CellEdPlaneLine = new Rgba(0.6f, 0.75f, 1f, 0.05f), CellEdPlaneCell = new Rgba(0.6f, 0.75f, 1f, 0.1f);
 
         /// The blank canvas's floor (RoomsLook.cs, under the rooms' own): a faint tint over the whole canvas and lines every half
-        /// cell, the lattice's brighter, only where the camera looks; the start pad (the core's two cells) a dashed outline.
+        /// cell, the lattice's brighter, only where the camera looks; the start pad (the core's cells) a dashed outline.
         void DrawCellEdPlane(V2 lo, V2 hi)
         {
-            float pc = Expansion.GridCell, px0 = Expansion.GridX0, py0 = Expansion.GridY0;
+            const float px0 = Expansion.GridX0, py0 = Expansion.GridY0;
             Rgba padC = CellEdPlaneCell.WithAlpha(0.35f);
-            for (float d = 0f; d < 2f * pc; d += 60f)
+            const float pw = CoreLayouts.WorldW, ph = CoreLayouts.WorldH;
+            for (float d = 0f; d < pw; d += 60f)
             {
                 FillRect(px0 + d, py0 - 3f, 30f, 6f, padC);
-                FillRect(px0 + d, py0 + pc - 3f, 30f, 6f, padC);
+                FillRect(px0 + d, py0 + ph - 3f, 30f, 6f, padC);
             }
-            for (float d = 0f; d < pc; d += 60f)
+            for (float d = 0f; d < ph; d += 60f)
             {
                 FillRect(px0 - 3f, py0 + d, 6f, 30f, padC);
-                FillRect(px0 + 2f * pc - 3f, py0 + d, 6f, 30f, padC);
+                FillRect(px0 + pw - 3f, py0 + d, 6f, 30f, padC);
             }
             float x0 = Mathf.Max(lo.X, wvX0), y0 = Mathf.Max(lo.Y, wvY0), x1 = Mathf.Min(hi.X, wvX1), y1 = Mathf.Min(hi.Y, wvY1);
             if (x1 <= x0 || y1 <= y0)
@@ -614,7 +615,6 @@ namespace Arena
             }
         }
 
-        static bool CellEdOnCore(Player me) =>
-            me != null && me.Pos.X >= Expansion.GridX0 && me.Pos.X <= Expansion.GridX0 + 2 * Expansion.GridCell && me.Pos.Y >= Expansion.GridY0 && me.Pos.Y <= Expansion.GridY0 + Expansion.GridCell;
+        static bool CellEdOnCore(Player me) => me != null && Expansion.InCore(me.Pos);
     }
 }

@@ -10,18 +10,18 @@ static partial class Program
     static void CoreLayoutsTest(float dt)
     {
         const int W = CoreLayouts.W, H = CoreLayouts.H;
+        // The ten retired plans stand in the middle of today's square core (`CoreLayouts.Lift`), and keep the rules of the room they were drawn for.
+        const int top = (H - CoreLayouts.OldH) / 2, bottom = top + CoreLayouts.OldH;
         var doors = new List<int[]>();  // each door spot's lane: x0, y0, x1, y1 in the core's frame
         foreach (int x in new[] { W / 4, W * 3 / 4 })
         {
-            doors.Add(new[] { x - CoreLayouts.LaneHalf, 0, x + CoreLayouts.LaneHalf, CoreLayouts.LaneDeep });
-            doors.Add(new[] { x - CoreLayouts.LaneHalf, H - CoreLayouts.LaneDeep, x + CoreLayouts.LaneHalf, H });
+            doors.Add(new[] { x - CoreLayouts.LaneHalf, top, x + CoreLayouts.LaneHalf, top + CoreLayouts.LaneDeep });
+            doors.Add(new[] { x - CoreLayouts.LaneHalf, bottom - CoreLayouts.LaneDeep, x + CoreLayouts.LaneHalf, bottom });
         }
-        foreach (int y in new[] { H / 2 })
-        {
-            doors.Add(new[] { 0, y - CoreLayouts.LaneHalf, CoreLayouts.LaneDeep, y + CoreLayouts.LaneHalf });
-            doors.Add(new[] { W - CoreLayouts.LaneDeep, y - CoreLayouts.LaneHalf, W, y + CoreLayouts.LaneHalf });
-        }
+        doors.Add(new[] { 0, H / 2 - CoreLayouts.LaneHalf, CoreLayouts.LaneDeep, H / 2 + CoreLayouts.LaneHalf });
+        doors.Add(new[] { W - CoreLayouts.LaneDeep, H / 2 - CoreLayouts.LaneHalf, W, H / 2 + CoreLayouts.LaneHalf });
         Func<int[], int[]> boxOf = CoreLayouts.BoxOf;
+        ShippedCoreTest(boxOf);
 
         // Every layout: inside the core, off the door lanes and the gate's floor, and every open spot reachable from the middle.
         int bad = 0;
@@ -34,7 +34,7 @@ static partial class Program
             {
                 var b = boxOf(p);
                 string why = null;
-                if (b[0] < 0 || b[1] < 0 || b[2] > W || b[3] > H) why = "leaves the core";
+                if (b[0] < 0 || b[1] < top || b[2] > W || b[3] > bottom) why = "leaves the core";
                 else if (!CoreLayouts.Blocks(p)) { }  // (a sleeper, loot, chest or trap may stand in a lane)
                 else if (doors.Any(d => b[0] < d[2] && b[2] > d[0] && b[1] < d[3] && b[3] > d[1])) why = "is in a door lane";
                 else
@@ -75,7 +75,7 @@ static partial class Program
                     if (p[0] >= 2 && !seen.Add(p[1] + "," + p[2])) twice++;
                 }
             }
-            Check(Expansion.GridX0 % T == 0 && Expansion.GridY0 % T == 0 && off == 0 && twice == 0,
+            Check(Expansion.GridX0 % RoomTraps.Tile == 0 && Expansion.GridY0 % RoomTraps.Tile == 0 && off == 0 && twice == 0,
                 "every core plan is on the floor grid: wall edges on its lines, crates on square middles, one a square (" + off + " off, " + twice + " doubled)");
         }
 
@@ -87,12 +87,15 @@ static partial class Program
             var keep = CoreLayoutEdits.CopyOf(CoreLayouts.All[ti].Pieces);
             CoreLayoutEdits.Parse("Trenches\t2,150,250");
             int oldFile = CoreLayouts.All[ti].Pieces.Length;
-            CoreLayoutEdits.Parse(CoreLayoutEdits.Whole + "\nTrenches\t2,150,250");
+            CoreLayoutEdits.Parse(CoreLayoutEdits.Header + "\nTrenches\t2,150,250");
             int newFile = CoreLayouts.All[ti].Pieces.Length;
+            CoreLayoutEdits.Parse(CoreLayoutEdits.Whole + "\nTrenches\t2,150,250;9,3,100,200,300,400,0");  // (drawn on the 2 x 1 core: its pieces, a laser's both ends, go to the middle)
+            string lifted = string.Join(";", CoreLayouts.All[ti].Pieces.Select(p => string.Join(",", p)));
             CoreLayoutEdits.Set(ti, keep);
             Check(string.Join(" ", mirrored) == "0,100,100,100,200 0,100,900,100,200 0,2200,100,100,200 0,2200,900,100,200"
-                  && string.Join(" ", turned) == "2,150,250 2,2250,950" && oldFile == 2 && newFile == 1,
-                "core plans are whole rooms: an old quarter edit unfolds four ways, an old turned half two, a new file loads as drawn");
+                  && string.Join(" ", turned) == "2,150,250 2,2250,950" && oldFile == 2 && newFile == 1
+                  && lifted == "2,150,850;9,3,100,800,300,1000,0",
+                "core plans are whole rooms: an old quarter edit unfolds four ways, an old turned half two, a new file loads as drawn, one from the 2 x 1 core stands in its middle (" + lifted + ")");
         }
 
         // The world: a layout's walls and pillars stand in the core in place of its rooms' random cover, the same on every build.
@@ -135,12 +138,13 @@ static partial class Program
             bool same = CoreLayouts.Crates(CoreLayouts.IdOf("Reactor")).Length == crates0 && wx.Cover.Length == solids && wx.Pits.Length == 2;
             var inLane = new List<int[]>(extra) { new[] { CoreLayouts.Pit, 500, 0, 200, 100 }, new[] { CoreLayouts.Chest, 600, 50, 1 } };
             var lanes = CoreLayoutEdits.Problems(CoreLayouts.All[ci], inLane.ToArray());
-            bool problemsOk = CoreLayoutEdits.Problems(CoreLayouts.All[ci], extra.ToArray()).Count == 0 && lanes.Count == 1 && lanes[0].StartsWith("1 pieces are in a door lane");
+            Func<int[][], int> inLanes = ps => CoreLayoutEdits.Problems(CoreLayouts.All[ci], ps).Where(x => x.Contains("in a door lane")).Sum(x => int.Parse(x.Split(' ')[0]));  // (the lifted plan may stand in the square core's side lanes already)
+            bool problemsOk = inLanes(extra.ToArray()) == inLanes(keep) && lanes.Count == 1 && inLanes(inLane.ToArray()) == inLanes(keep) + 1;
             string text = CoreLayoutEdits.Line("Reactor", extra.ToArray());
-            CoreLayoutEdits.Parse(CoreLayoutEdits.Whole + "\n" + text);
+            CoreLayoutEdits.Parse(CoreLayoutEdits.Header + "\n" + text);
             bool roundTrip = CoreLayoutEdits.Line("Reactor", CoreLayouts.All[ci].Pieces) == text;
             // (an old line's sleeper and loot spots, retired Dec 4, are dropped as it loads)
-            CoreLayoutEdits.Parse(CoreLayoutEdits.Whole + "\n" + CoreLayoutEdits.Line("Reactor", extra.Concat(new[] { new[] { CoreLayouts.RetiredSleeper, 450, 250 }, new[] { CoreLayouts.RetiredLoot, 1950, 950 } }).ToArray()));
+            CoreLayoutEdits.Parse(CoreLayoutEdits.Header + "\n" + CoreLayoutEdits.Line("Reactor", extra.Concat(new[] { new[] { CoreLayouts.RetiredSleeper, 450, 250 }, new[] { CoreLayouts.RetiredLoot, 1950, 950 } }).ToArray()));
             roundTrip &= CoreLayoutEdits.Line("Reactor", CoreLayouts.All[ci].Pieces) == text;
             CoreLayoutEdits.Set(ci, keep);
             Check(trapsOk && spotsOk && same && problemsOk && roundTrip,
@@ -191,8 +195,8 @@ static partial class Program
             bool loaded = back2 != CoreLayoutId.None && CoreLayoutEdits.IsNew((int)back2) && CoreLayouts.Expanded(back2).Count == 2;
             string code = File.ReadAllText(Path.Combine(RetiredDir(), "..", LayoutFold.CoreCode));
             var foldedNames = new List<string>();
-            string folded = LayoutFold.Cores(code, CoreLayoutEdits.Whole + "\nMy Ring\t2,450,250;0,100,100,200,100", out string rest2, foldedNames);
-            string again = LayoutFold.Cores(folded, CoreLayoutEdits.Whole + "\nMy Ring\t2,450,250", out string rest3, new List<string>());
+            string folded = LayoutFold.Cores(code, CoreLayoutEdits.Header + "\nMy Ring\t2,450,250;0,100,100,200,100", out string rest2, foldedNames);
+            string again = LayoutFold.Cores(folded, CoreLayoutEdits.Header + "\nMy Ring\t2,450,250", out string rest3, new List<string>());
             bool foldOk = rest2 == "" && foldedNames.Contains("My Ring") && folded.Contains("new CoreLayout { Name = \"My Ring\", Blurb = \"\",") && folded.Contains("P(2, 450, 250), P(0, 100, 100, 200, 100)")
                 && rest3 == "" && again.Contains("P(2, 450, 250) }") && !again.Contains("P(0, 100, 100, 200, 100)")
                 && System.Text.RegularExpressions.Regex.Matches(again, "Name = \"My Ring\"").Count == 1;
@@ -268,6 +272,42 @@ static partial class Program
         }
     }
 
+    /// The core and the plans the game ships, and the ones waiting for the owner's pick (Docs/CoreDrafts.txt): a square of 2 x 2 cells with
+    /// 8 door spots; each plan inside it, no slot too narrow to walk, no walled-off pocket, and the door lanes and the gate's floor clear
+    /// (but for "Core", the owner's own, and "Inner Keep", the same one with its keep unstretched: crates stand before the doors on purpose).
+    static void ShippedCoreTest(Func<int[], int[]> boxOf)
+    {
+        var lanes = CoreLayoutEdits.DoorLanes();
+        Check(CoreLayouts.WorldW == 1800 && CoreLayouts.WorldH == 1800 && lanes.Count == 8 && CoreLayouts.ToWorld(CoreLayouts.W / 2, CoreLayouts.H / 2).CloserThan(Game.ArenaMid, 1f)
+              && Expansion.GridCore().All(Expansion.IsGridCore) && CoreLayouts.InnerMin.CloserThan(Expansion.CoreMin, 30f) && CoreLayouts.InnerMax.CloserThan(Expansion.CoreMax, 30f),
+            "the core is a square of 2 x 2 cells round the arena's middle, with 8 door spots (" + lanes.Count + ")");
+        var plans = new List<CoreLayout>(shippedCore);
+        string drafts = Path.Combine(RetiredDir(), "..", "Docs", "CoreDrafts.txt");
+        if (File.Exists(drafts))
+            foreach (var raw in File.ReadAllLines(drafts).Where(x => !x.StartsWith("#") && x.Contains("\t")))
+                plans.Add(new CoreLayout { Name = raw.Split('\t')[0], Pieces = Array.ConvertAll(raw.Split('\t')[1].Split(';'), v => Array.ConvertAll(v.Split(','), int.Parse)) });
+        var bad = new List<string>();
+        foreach (var l in plans)
+        {
+            var solid = l.Pieces.Where(p => p[0] < 2).ToList();
+            for (int i = 0; i < solid.Count; i++)
+                for (int j = i + 1; j < solid.Count; j++)
+                {
+                    float gap = Gap(solid[i], solid[j], boxOf);
+                    if (gap > 0.5f && gap < 50f) bad.Add(l.Name + ": a slot of " + (int)gap + " at " + solid[i][1] + "," + solid[i][2]);
+                }
+            Flood(l.Pieces.Where(CoreLayouts.Blocks).ToList(), boxOf, out int open, out int reached);
+            if (reached < open) bad.Add(l.Name + ": " + (open - reached) + " of " + open + " open spots are walled off");
+            var all = CoreLayouts.All;
+            CoreLayouts.All = new[] { l };
+            foreach (var p in CoreLayoutEdits.Problems(l, l.Pieces))
+                if (p.Contains("leave the core") || l.Name != "Core" && l.Name != "Inner Keep")
+                    bad.Add(l.Name + ": " + p);
+            CoreLayouts.All = all;
+        }
+        Check(shippedCore.Length > 0 && shippedCore[0].Name == "Core" && bad.Count == 0, plans.Count + " square core plans: inside the core, no narrow slot, no walled-off pocket, lanes and the gate's floor clear (" + string.Join("; ", bad.Take(6)) + ")");
+    }
+
     static float Gap(int[] a, int[] b, Func<int[], int[]> boxOf)
     {
         if (a[0] == 1 && b[0] == 1)
@@ -285,7 +325,7 @@ static partial class Program
     }
 
 
-    /// Flood the core's floor on a 20 px grid for a body 18 px round, from the middle; counts the open spots and those reached.
+    /// Flood the core's floor on a 25 unit grid for a body 18 px round, from the middle; counts the open spots and those reached.
     static void Flood(List<int[]> pieces, Func<int[], int[]> boxOf, out int open, out int reached)
     {
         const int step = 25, body = 25, cw = CoreLayouts.W / step, ch = CoreLayouts.H / step;  // (an 18 px body in the frame's units)
@@ -300,7 +340,7 @@ static partial class Program
                 {
                     if (!ok) break;
                     if (p[0] == 1) ok = Math.Sqrt((x - p[1]) * (x - p[1]) + (y - p[2]) * (y - p[2])) > p[3] + body;
-                    else { var b = boxOf(p); ok = x < b[0] - body || x > b[2] + body || y < b[1] - body || y > b[3] + body; }
+                    else { var b = boxOf(p); float dx = Math.Max(0f, Math.Max(b[0] - x, x - b[2])), dy = Math.Max(0f, Math.Max(b[1] - y, y - b[3])); ok = dx * dx + dy * dy > body * body; }  // (a round body: it slips past two corners set 50 apart both ways)
                 }
                 free[i, j] = ok;
                 if (ok) open++;
@@ -313,7 +353,7 @@ static partial class Program
         {
             int k = q.Dequeue(), ci = k / ch, cj = k % ch;
             reached++;
-            foreach (var d in new[] { new[] { 1, 0 }, new[] { -1, 0 }, new[] { 0, 1 }, new[] { 0, -1 } })
+            foreach (var d in new[] { new[] { 1, 0 }, new[] { -1, 0 }, new[] { 0, 1 }, new[] { 0, -1 }, new[] { 1, 1 }, new[] { 1, -1 }, new[] { -1, 1 }, new[] { -1, -1 } })  // (a slanted step is 35 units, too short to jump a wall two bodies wide)
             {
                 int ni = ci + d[0], nj = cj + d[1];
                 if (ni < 0 || nj < 0 || ni >= cw || nj >= ch || seen[ni, nj] || !free[ni, nj]) continue;

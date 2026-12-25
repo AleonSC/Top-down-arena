@@ -519,6 +519,8 @@ namespace Arena
             Ui.Pill(face, (color * 0.25f).WithAlpha(0.9f));
             if (BeginUiGl())
             {
+                if (PwOn)
+                    UiClip(face);  // (a long blade ends at the portrait's edge)
                 UiModelAt(new V2(face.center.x, face.center.y), 0.76f);
                 DrawPreviewPlayer(e.Role, e.Kit, e.Weapon, t + slot * 1.7f);
                 EndUiGl();
@@ -733,6 +735,11 @@ namespace Arena
         /// Call between BeginUiGl and EndUiGl, after UiModelAt.
         void DrawPreviewPlayer(Role role, Kit kit, int weapon, float t)
         {
+            if (PwOn && !pvProject)  // (standing up: Views/ThreeD/PreviewFigures.cs)
+            {
+                PwPlayer(role, kit, weapon, t);
+                return;
+            }
             var p = previewPlayer;
             p.Role = role;
             p.Def = Defs.Get(role);
@@ -1548,12 +1555,51 @@ namespace Arena
                 return;
             var rc = roleColor.ToRgba(1f);
             var sg = showcase.Game;
-            float zoom = Mathf.Min(1.1f, view.height / (showcase.Extent + 120f)) * showcaseZoom;  // (the stage is shorter than the old window: framed a little tighter)
-            V2 focus = Showcase.Home + new V2(0f, -showcase.Extent / 2f);
-            V2 centre = new V2(view.center.x, view.center.y);
-            UiModelAt(centre - focus * zoom, zoom);
+            var shot = ShowcaseShot(view);
             UiClip(view);
-            DrawShowcaseFloor(focus, view, zoom, glow.ToRgba(1f));
+            if (PwOn)  // (through the 3D view's camera: Views/ThreeD/PreviewPane.cs)
+                PwShow("showcase", shot, view, () => DrawShowcaseScene(sg, shot, view, glow.ToRgba(1f), rc));
+            else
+            {
+                UiModelAt(shot.On - shot.At * shot.Zoom, shot.Zoom);
+                DrawShowcaseScene(sg, shot, view, glow.ToRgba(1f), rc);
+            }
+            UiModelAt(V2.Zero, 1f);
+            UiClip(view);
+            // A thin frame in the role's colour round the whole window, and a fainter line between the stage and the strip.
+            UiNoClip();
+            var edge = rc.WithAlpha(0.45f);
+            Line(new V2(whole.x, whole.y), new V2(whole.xMax, whole.y), 1.5f, edge);
+            Line(new V2(whole.x, whole.yMax), new V2(whole.xMax, whole.yMax), 1.5f, edge);
+            Line(new V2(whole.x, whole.y), new V2(whole.x, whole.yMax), 1.5f, edge);
+            Line(new V2(whole.xMax, whole.y), new V2(whole.xMax, whole.yMax), 1.5f, edge);
+            Line(new V2(view.x, view.yMax), new V2(view.xMax, view.yMax), 1f, rc.WithAlpha(0.3f));
+            EndUiGl();
+            if (fxOn && fxNumbers)
+                DrawJuiceNumbers(new Rect(view.x, view.y + 40f, view.width, view.height - 72f), shot);  // the run's damage numbers off the dummies (Juice.cs), clear of the caption and the keys
+        }
+
+        /// How the stage is framed: from where you stand to the furthest dummy.
+        PwShot ShowcaseShot(Rect view)
+        {
+            float far = showcase.Extent;
+            var shot = new PwShot { At = Showcase.Home + new V2(0f, -far / 2f), On = new V2(view.center.x, view.center.y) };
+            if (PwOn)
+            {
+                shot.Tilt = PwTiltStage;
+                shot.Up = 22f;
+                float tilt = PwTiltStage * Mathf.Deg2Rad;
+                shot.Zoom = Mathf.Min(1.6f, (view.height - 56f) / ((far + 50f) * Mathf.Cos(tilt) + 60f * Mathf.Sin(tilt))) * showcaseZoom;  // (clear of the caption and the keys)
+            }
+            else
+                shot.Zoom = Mathf.Min(1.1f, view.height / (far + 120f)) * showcaseZoom;  // (the stage is shorter than the old window: framed a little tighter)
+            return shot;
+        }
+
+        /// The stage itself: its floor and the little fight on it (`sg`), as a run draws them.
+        void DrawShowcaseScene(Game sg, PwShot shot, Rect view, Rgba glow, Rgba rc)
+        {
+            DrawShowcaseFloor(shot.At, view, shot.Zoom, glow);
             Circle(Showcase.Home, 46f, rc.WithAlpha(0.08f), 32);  // where you stand
             var real = game;
             game = sg;  // the drawing code reads `game`
@@ -1584,11 +1630,7 @@ namespace Arena
                     DrawJuiceParts();
                 DrawArenaOver(sg.AnimT);  // the Deployable Turret, the Attack Helicopter... (WorldRenderer.cs)
                 if (fx)
-                {
-                    SwitchToGlow(true);  // the added light, as in the arena (Juice.GlowPass)
-                    DrawGlowPass();
-                    SwitchToGlow(false);
-                }
+                    AddGlow();  // the added light, as in the arena (Juice.cs)
                 DrawPlayerOverlays(sg.AnimT, V2.Zero, false);  // each weapon's pips, meters and charges, as in a run (WorldRenderer.cs; no aim line: the preview aims itself)
             }
             finally
@@ -1600,27 +1642,18 @@ namespace Arena
                     sounds.Hush = hush;
                 }
             }
-            UiModelAt(V2.Zero, 1f);
-            UiClip(view);
-            // A thin frame in the role's colour round the whole window, and a fainter line between the stage and the strip.
-            UiNoClip();
-            var edge = rc.WithAlpha(0.45f);
-            Line(new V2(whole.x, whole.y), new V2(whole.xMax, whole.y), 1.5f, edge);
-            Line(new V2(whole.x, whole.yMax), new V2(whole.xMax, whole.yMax), 1.5f, edge);
-            Line(new V2(whole.x, whole.y), new V2(whole.x, whole.yMax), 1.5f, edge);
-            Line(new V2(whole.xMax, whole.y), new V2(whole.xMax, whole.yMax), 1.5f, edge);
-            Line(new V2(view.x, view.yMax), new V2(view.xMax, view.yMax), 1f, rc.WithAlpha(0.3f));
-            EndUiGl();
-            if (fxOn && fxNumbers)
-                DrawJuiceNumbers(new Rect(view.x, view.y + 40f, view.width, view.height - 72f), centre - focus * zoom, zoom);  // the run's damage numbers off the dummies (Juice.cs), clear of the caption and the keys
         }
 
-        /// The preview window's floor: dark, no grid, a soft pool of light round where you stand in `glow`
+        /// The preview window's floor: dark, no grid (3D: a faint one, so it reads as a floor), a soft pool of light round where you stand in `glow`
         /// (the role's colour, or the hue picked with the wheel key: ShowcaseGlow).
         void DrawShowcaseFloor(V2 focus, Rect view, float zoom, Rgba glow)
         {
             float hw = view.width / 2f / zoom + 64f, hh = view.height / 2f / zoom + 64f;
+            if (Pv3D)  // (a tipped camera sees further up the floor)
+                hh = hh / Mathf.Cos(PwTiltStage * Mathf.Deg2Rad) * 1.4f;
             FillRect(focus.X - hw, focus.Y - hh, hw * 2f, hh * 2f, CrtStyle.ShowcaseFloor.ToRgba(0.95f));
+            if (Pv3D)
+                PwFloorGrid(focus, hw, hh, glow);
             FanGradient(Showcase.Home, 300f, glow.WithAlpha(0.24f), glow.WithAlpha(0f), 48);
             FanGradient(Showcase.Home, 130f, new Rgba(1f, 1f, 1f, 0.05f), new Rgba(1f, 1f, 1f, 0f), 32);
         }

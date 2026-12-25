@@ -735,6 +735,7 @@ namespace Arena
             public Player conductor;
             public List<WardenGate> gates;   // the Warden's gates (Lockdown), or null
             public List<WardenCage> cages;   // his cages (WardenCage.cs), or null
+            public WardenNet net;            // his net in the air (WardenNet.cs), or null
             public float gateX, gateUrg;     // the door to wait in for the next gate, and how much it matters now (0-1)
         }
         readonly MoveScene moveScene = new MoveScene();
@@ -912,6 +913,7 @@ namespace Arena
             ms.gates = null;
             ms.gateUrg = 0f;
             var wd = TheWarden();
+            ms.net = NetInAir;
             ms.cages = wd != null && wd.Warden != null && wd.Warden.Cages.Count > 0 ? wd.Warden.Cages : null;
             if (wd == null || wd.Warden == null || wd.Warden.Gates.Count == 0 || me.Downed)
                 return;
@@ -1034,6 +1036,9 @@ namespace Arena
                         d += w * 3f;  // the Warden's gates: only a door lets you through
             if (ms.cages != null && CageDanger(ms.cages, p, t, hitR + sk.Margin + 6f, sk.Reaction))
                 d += w * 3f;  // his cage about to land (WardenCage.cs)
+            float under = NetDepth(ms.net, p, hitR + sk.Margin, sk.Reaction);
+            if (under > 0f)
+                d += w * (1f + 2f * under);  // his net's shadow: the shortest way out of it (WardenNet.cs)
             foreach (var ck in quarryCracks)
                 if (p.DistanceToSegment(ck.From, ck.From + V2.FromAngle(ck.Ang) * ck.Max) < hitR + CrackHalfW + 4f)
                     d += w * 1.5f;
@@ -1192,7 +1197,9 @@ namespace Arena
                     if (NearSolid(p, hitR + 6f))
                         d += 1f;
                     var ar = CurrentWorld.Areas[CurrentWorld.AreaAt(p)];
-                    float edge = Math.Min(Math.Min(p.X - ar.Min.X, ar.Max.X - p.X), Math.Min(p.Y - ar.Min.Y, ar.Max.Y - p.Y));
+                    bool core = ar.Core || ar.Hub && CurrentWorld.GridCore;  // (a Grid run's core is one open room: its outer walls)
+                    V2 arLo = core ? Expansion.CoreMin : ar.Min, arHi = core ? Expansion.CoreMax : ar.Max;
+                    float edge = Math.Min(Math.Min(p.X - arLo.X, arHi.X - p.X), Math.Min(p.Y - arLo.Y, arHi.Y - p.Y));
                     if (edge < 50f && !ar.Hall)
                         d += 0.3f * (50f - edge) / 50f;
                 }

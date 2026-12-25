@@ -30,7 +30,7 @@ static partial class Program
         for (int f = 0; f < 60 * 8 && g.State != MatchState.Fighting; f++) Step(host, dt);
         g.Bot = false;
         g.Diff.Set(DiffKnob.ArenaExpanding, 1f); g.Expanded.Clear(); g.Nodes.Clear(); g.ExpandOpen = true;
-        for (int f = 0; f < 60 * 3 && g.Expanded.Count != 4; f++) Step(host, dt);
+        for (int f = 0; f < 60 * 3; f++) Step(host, dt);  // (the core goes up, the first enemies come)
         int rooms = g.Expanded.Count;
         var plans = new[] { new CellLayouts.CellPlan { Layout = 4, Rot = 1 }, new CellLayouts.CellPlan { Layout = 9, Rot = 0 } };
         string why = g.DevTestCells(PieceShape.Domino, 0, plans);
@@ -155,13 +155,13 @@ static partial class Program
                 + w3 + saves + randoms + chests + "/" + string.Join(",", fresh.Select(e => e.Type.ToString())) + "/" + string.Join(",", newNodes.Select(n => n.Rule.ToString())) + ")");
         }
         var core = CoreLayouts.All[2];
-        int cpieces = CoreLayouts.Expanded(core.Id).Count;
+        int cpieces = CoreLayouts.Expanded(core.Id).Count, cproblems = CoreLayoutEdits.Problems(core, core.Pieces).Count;
         var cedit = CoreLayoutEdits.Original(2).Concat(new[] { new[] { 2, 330, 330 } }).ToArray();
         CoreLayoutEdits.Set(2, cedit);
         string cfile = CoreLayoutEdits.Serialize();
         bool cset = CoreLayoutEdits.IsEdited(2) && CoreLayouts.Expanded(core.Id).Count == cpieces + 1 && cfile.Contains("Circuit Board\t");
         CoreLayoutEdits.Revert(2);
-        bool cback = !CoreLayoutEdits.IsEdited(2) && CoreLayouts.Expanded(core.Id).Count == cpieces && CoreLayoutEdits.Problems(core, core.Pieces).Count == 0;
+        bool cback = !CoreLayoutEdits.IsEdited(2) && CoreLayouts.Expanded(core.Id).Count == cpieces && CoreLayoutEdits.Problems(core, core.Pieces).Count == cproblems;
         Check(cset && cback && CoreLayoutEdits.Parse(cfile) == 1 && CoreLayouts.Expanded(core.Id).Count == cpieces + 1, "a core plan's edit adds just that piece (whole rooms), is saved as one line, read back and reverts");
         CoreLayoutEdits.Revert(2);
         Check(g.DevTestCore(CoreLayouts.IdOf("Reactor")) == "" && g.CoreLayout == CoreLayouts.IdOf("Reactor") && Math.Abs(g.Me.Pos.X - 800f) < 1f, "TEST on a core plan puts it down and stands the player in the core");

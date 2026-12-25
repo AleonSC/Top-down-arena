@@ -24,7 +24,7 @@ namespace Arena
         }
 
         const float WdChargeWind = 0.9f, WdChargeEnd = WdChargeWind + 620f / 700f;  // (Game.ChargeWarn, ChargeLength / ChargeSpeed)
-        const float WdSkidTime = 0.8f, WdThrowAt = 0.45f, WdLeapAt = 0.66f;         // (warden_moves.py)
+        const float WdSkidTime = 0.8f, WdThrowAt = 0.45f, WdLeapAt = 0.66f, WdHaulAt = 0.44f;         // (warden_moves.py)
 
         /// Whether he plays Blender's moves, in the 3D view.
         static bool WdMoves => WardenBlender && WardenClips.Get() != null && BmModel.Get("Warden") != null;
@@ -107,13 +107,13 @@ namespace Arena
                     }
                     if (w.LightMode == WardenLight.Net)
                     {
-                        if (w.NetId != 0 && game.Players.TryGetValue(w.NetId, out var caught))
-                            face = (caught.Disp - e.Disp).Angle;
-                        if (w.LightT < 0.9f)
-                        {
-                            at = w.LightT;
+                        if (w.Net != null)
+                            face = (w.Net.At - e.Disp).Angle;
+                        // (the clip's haul starts WdHaulAt in: he holds the throw's end until the net is down)
+                        float held = w.LightT - Mathf.Max(0f, Game.NetFlight - WdHaulAt);
+                        at = Mathf.Max(held, Mathf.Min(w.LightT, WdHaulAt));
+                        if (at < 0.9f)
                             return "NetThrow";
-                        }
                         return s.Round("Stand", ref at);
                     }
                     if (w.LightT < 1.2f)

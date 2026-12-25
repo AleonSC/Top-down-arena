@@ -11,8 +11,8 @@ namespace Arena
     /// with a short breather (Rest) between them.
     public enum WardenTurn : byte { Rest, Rings, Spiral, Fan, Light, Cross, Rioters, Charge, LastStand, Gas, Cage }  // Gas: the Lockdown's tear gas barrage; Cage: its cage drop (WardenCage.cs)
 
-    /// The searchlight: off, hunting a player, locked on, or dark while its net flies and the one it caught is
-    /// taken to a Holding Cell (HoldingCell.cs).
+    /// The searchlight: off, hunting a player, locked on, or dark while his net is out (WardenNet.cs) and whoever it
+    /// lands on is taken to a Holding Cell (HoldingCell.cs).
     public enum WardenLight : byte { Off, Follow, Lock, Net }
 
     /// A gate in the Lockdown: two rows of push bullets sweeping across the arena with two door gaps.
@@ -42,6 +42,7 @@ namespace Arena
         public float FanAim, FanWarn;    // the aimed fan: where the next volley goes, and its warning time left
         public readonly List<WardenGate> Gates = new List<WardenGate>();
         public readonly List<WardenCage> Cages = new List<WardenCage>();  // WardenCage.cs
+        public WardenNet Net;            // his net, while it's out (WardenNet.cs)
 
         // Host only.
         public int Plant = -1, GatesSent, DoorsOpened;
@@ -52,9 +53,6 @@ namespace Arena
         public float RiotShield, RiotShieldMax;  // replicated: the riot shield's strength this riot turn (0 = broken: it's exposed)
         public float RioterDealt;        // host: what rioters have taken off it this riot turn (capped at RioterCap)
         public float GateSide = -1f;     // which edge this cross turn's gates all come from (+1 the top, -1 the bottom; flipped as each starts, so the first is the top)
-        public int NetId;                // replicated: the player its net is on (0: none)...
-        public float NetT;               // ...seconds since it was thrown...
-        public V2 NetFrom;               // ...and where from
     }
 
     public partial class Game
@@ -90,12 +88,11 @@ namespace Arena
         const float RingEvery = 1f, SpiralEvery = 0.07f, SpiralTurn = 0.19f, RiotShotEvery = 1.4f;
         // The searchlight (Count): follows its target at 150 px/s (slower than every class), the Warden fires a stun
         // shot every 0.75 s; standing in the bright middle for 0.25 s gets you caught: 0.6 s lock-on, then the Warden
-        // throws a net at whoever is in the light: it flies NetFlight, wraps them (held, can't be hurt) and at NetMoveAt
-        // they're in a Holding Cell (HoldingCell.cs). The light is dark until then.
+        // throws his net at whoever is in the light (WardenNet.cs): get out of its shadow, or it's a Holding Cell. The
+        // light is dark until that's over.
         public const float LightRadius = 105f;
         const float LightSpeed = 150f, LightCatch = 0.25f, LightLock = 0.6f, StunEvery = 0.75f, StunShotSpeed = 280f;
         public const float StunTime = 1f;
-        public const float NetFlight = 0.45f, NetMoveAt = 1.5f;
         // The gates (Lockdown): three per cross turn, 4 s apart, alternating top and bottom.
         public const int GateRows = 2;
         public const float GateRowGap = 16f, GateBulletR = 7f, GateSpeed = 180f, GateDoor = 90f, GateWarn = 0.8f;
@@ -419,7 +416,7 @@ namespace Arena
             w.ExposedT = w.StunT = w.FanWarn = 0f;
             w.Gates.Clear();
             w.Cages.Clear();
-            w.NetId = 0;  // a net in the air drops (HoldNetted lets them go)
+            w.Net = null;  // a net in the air drops (HoldNetted lets go of whoever is in it)
             ClearRioters();
             ClearWardenShields(e);  // WardenFaction.cs
             HostClearEnemyBullets();  // (and the gas)
@@ -748,41 +745,12 @@ namespace Arena
                             w.LightMode = WardenLight.Follow;  // they slipped out of it
                             break;
                         }
-                        w.LightMode = WardenLight.Net;
-                        w.NetId = caught.Id;
-                        w.NetT = 0f;
-                        w.NetFrom = e.Pos;
-                        caught.InvulnT = Math.Max(caught.InvulnT, NetMoveAt + 0.2f);  // wrapped up: nothing else lands on them
-                        BroadcastSound(Sfx.Throw);
-                        DoLog("the Warden throws its net at player " + caught.Id);
+                        ThrowNet(e, w, caught);  // WardenNet.cs
                     }
                     break;
                 case WardenLight.Net:
-                {
-                    // Dark while the net flies and wraps them; then they're taken to a Holding Cell (HoldingCell.cs).
-                    Player p;
-                    float was = w.NetT;
-                    w.NetT += dt;
-                    if (!Players.TryGetValue(w.NetId, out p) || p.Downed)
-                        w.NetId = 0;
-                    else
-                    {
-                        if (was < NetFlight && w.NetT >= NetFlight)
-                            BroadcastFx(FxKind.Ring, p.Pos, new Rgba(0.82f, 0.74f, 0.55f), 46f, 0.3f, Sfx.BossCage);  // it wraps round them
-                        if (w.NetT >= NetMoveAt)
-                        {
-                            JailPlayer(p, p.Pos);
-                            w.NetId = 0;
-                        }
-                    }
-                    if (w.NetId == 0)
-                    {
-                        w.LightMode = WardenLight.Follow;
-                        w.LightT = 0f;
-                        w.Light = TowerLightStart;
-                    }
+                    TickNet(w, dt);
                     break;
-                }
             }
         }
 
@@ -1255,9 +1223,7 @@ namespace Arena
             s.Float(ref w.FanAim);
             s.Float(ref w.FanWarn);
             w.SyncBeat(s);  // (BossFight.cs)
-            s.Int(ref w.NetId);
-            s.Float(ref w.NetT);
-            s.Vec(ref w.NetFrom);
+            SyncNet(s, w);  // (WardenNet.cs)
             int n = w.Gates.Count;
             s.Byte(ref n);
             if (s.Reading)
@@ -1302,8 +1268,8 @@ namespace Arena
                 w.CountDown(dt);
                 if (w.Turn == WardenTurn.Spiral && w.ShotEvery > 0f)
                     w.Aux += SpiralTurn * dt / w.ShotEvery;
-                if (w.NetId != 0)
-                    w.NetT += dt;
+                if (w.Net != null)
+                    w.Net.T += dt;
             }
             w.LightDisp = V2.Lerp(w.LightDisp, w.Light, 1f - (float)Math.Exp(-14.0 * dt));
         }

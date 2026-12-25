@@ -20,7 +20,7 @@ static partial class Program
         for (int f = 0; f < 60 * 8 && g.State != MatchState.Fighting; f++) Step(host, dt);
         g.Bot = false;
         g.Diff.Set(DiffKnob.ArenaExpanding, 1f); g.Expanded.Clear(); g.Nodes.Clear(); g.ExpandOpen = true;
-        for (int f = 0; f < 60 * 3 && g.Expanded.Count != 4; f++) Step(host, dt);
+        for (int f = 0; f < 60 * 3; f++) Step(host, dt);  // (the core goes up, the first enemies come)
         var keep = CoreLayouts.All;
         try
         {
@@ -38,7 +38,7 @@ static partial class Program
             int total = 0, reached = 0;
             foreach (float px in new[] { 615f, 650f, 700f, 760f, 800f, 840f, 900f, 950f, 985f })
             {
-                V2 at = new V2(px, 180f);
+                V2 at = new V2(px, 162f);
                 if (!free(at, 12f)) continue;
                 spawnQueue.Clear(); squadQueue.Clear();
                 foreach (var e in g.Enemies.Values) e.Hp = 0f;
@@ -59,8 +59,8 @@ static partial class Program
             Check(why == "" && total >= 60 && reached >= total * 9 / 10, "a Rioter pack comes into a half-square channel after you (" + reached + " of " + total + ")");
 
             // A room shut off but for a half-square door (owner Dec 5, second video: two Guards in the next room stood still):
-            // a wall down the core, its one gap 36 px at the bottom. Guards and Rioters come through.
-            CoreLayouts.All = new[] { new CoreLayout { Name = "Door test", Blurb = "", Pieces = new[] { CoreP(0, 1150, 0, 50, 1000), CoreP(0, 1150, 1050, 50, 150) } } };
+            // a wall down the core, its one gap 36 px, low down (738 to 774, where the clip had it). Guards and Rioters come through.
+            CoreLayouts.All = new[] { new CoreLayout { Name = "Door test", Blurb = "", Pieces = new[] { CoreP(0, 1150, -600, 50, 1575), CoreP(0, 1150, 1025, 50, 775) } } };
             string why2 = g.DevTestCore(CoreLayouts.IdOf("Door test"));
             for (int f = 0; f < 10; f++) Step(host, dt);
             d = g.ActiveLayout;
@@ -92,5 +92,5 @@ static partial class Program
 
 static partial class Program
 {
-    static int[] CoreP(params int[] v) => v;  // (a core piece, as CoreLayouts.cs writes them)
+    static int[] CoreP(params int[] v) => CoreLayouts.Lift(v);  // (a core piece in the 2 x 1 core's frame, in the middle of today's)
 }

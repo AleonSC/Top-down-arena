@@ -7,10 +7,11 @@ namespace Arena
     ///   MsRiotDoor     the six barred double doors on the walls, shut until the riot bursts them open
     ///   MsYardGate     the Lockdown's gates: barred steel on rails with lit door posts, and the gold padlock
     ///   MsYardCage     the cage that drops on you, on its chain
-    /// Only the look: where they are, what they hit and when is Core/Warden.cs's and Core/WardenCage.cs's. Each returns false when it isn't drawn this way.
+    ///   MsYardNet      his net: flying, lying where it missed, or tight round the ones it caught
+    /// Only the look: where they are, what they hit and when is Core/Warden.cs's, Core/WardenCage.cs's and Core/WardenNet.cs's. Each returns false when it isn't drawn this way.
     public partial class ArenaApp
     {
-        const int MsYardIds = 1950000000;  // (theirs, for the kept triangles: the tower, + 10 the doors, + 100 the cages, + 1000 the gates)
+        const int MsYardIds = 1950000000;  // (theirs, for the kept triangles: the tower, + 10 the doors, + 100 the cages, + 200 the net, + 1000 the gates)
         const float YardLampZ = 126f, YardLampOut = 25f;  // the tower's lamp: how high, and how far from its middle toward the pool
         const float YardGateH = 34f, YardGateRun = 104f;  // a gate's height, and the longest piece of it built as one
         const float YardCageH = 66f, YardCageSky = 560f, YardCageFall = 0.34f;  // a cage's height to its shoulder; how far up it comes from, in how long
@@ -397,6 +398,64 @@ namespace Arena
                 PvModelEnd();
             }
             return true;
+        }
+
+        // --- The net -----------------------------------------------------------------------------------------------------------
+
+        /// On the floor, toward the camera.
+        V2 YardToMe => new V2(-pvFwd.x, -pvFwd.y).Normalized();
+
+        /// The net `z` over the floor, `r` wide to each side and `tall` in the middle, so it hangs like a bell (or lies flat): rows of diamond meshes from
+        /// its middle out to a rope with a lead weight at each knot. `clock`: what its rim ripples by (0: it lies still). In two halves, the near one
+        /// drawn after whoever is under it; both over the walls while it's higher than they are.
+        bool MsYardNet(int nth, V2 c, float z, float r, float tall, float turn, float alpha, float clock)
+        {
+            if (!MsFigures)
+                return false;
+            if (PvOffScreen(c.X - r, c.Y - r, 0f, c.X + r, c.Y + r, z + tall))
+                return true;
+            V2 toMe = YardToMe;
+            float first = toMe.Angle, ripple = clock == 0f ? 0f : 0.05f * r, thick = Mathf.Lerp(0.8f, 1.35f, Mathf.Clamp01(r / Game.NetR));
+            for (int half = 0; half < 2; half++)
+            {
+                if (!PvModelBegin(c + toMe * ((half == 0 ? -r * 0.6f : r * 0.8f) + z * 3f)))
+                    return false;
+                int id = MsYardIds + 200 + (nth & 7) * 2 + half, phase = Time.frameCount;
+                MsBegin(c, 0f, 1f, NetCol, 90f);
+                mAlpha = alpha;
+                m3Rise = z;
+                if (!MsAgain(id, 0f, phase))
+                {
+                    msGloss = 0.15f;
+                    // (the knots go along with the net as it turns: this half has the ones on its side of it)
+                    int k0 = Mathf.CeilToInt((first + (half == 0 ? 0.5f : -0.5f) * MathX.Pi - turn) / (MathX.Tau / NetKnots));
+                    for (int row = 1; row <= NetRows; row++)
+                        for (int k = k0; k < k0 + NetKnots / 2; k++)
+                        {
+                            Vector3 knot = NetKnot(turn, row, k, r, tall, ripple, clock);
+                            if (row == 1)
+                                MsLimb(V3(0f, 0f, tall + 1f), knot, thick, thick * 0.8f, NetCol, 4);
+                            else
+                                for (int s = 0; s < 2; s++)  // to the two it hangs from
+                                    MsLimb(NetKnot(turn, row - 1, k + s - ((row & 1) == 0 ? 1 : 0), r, tall, ripple, clock), knot, thick, thick, NetCol, 4);
+                            if (row < NetRows)
+                                continue;
+                            MsLimb(knot, NetKnot(turn, row, k + 1, r, tall, ripple, clock), thick * 1.5f, thick * 1.5f, NetCol.Darkened(0.25f), 5);
+                            MsBlob(knot, Vector3.right, Vector3.up, Vector3.forward, thick * 2.6f, thick * 2.6f, thick * 2.6f, NetLead);
+                        }
+                    MsEnd(id, 0f, phase);
+                }
+                m3Rise = 0f;
+                PvModelEnd();
+            }
+            return true;
+        }
+
+        /// Where knot `k` of row `row` is.
+        static Vector3 NetKnot(float turn, int row, int k, float r, float tall, float ripple, float clock)
+        {
+            float f = NetOut(row), a = NetAngle(turn, row, k), outward = r * Mathf.Sin(f * MathX.Pi / 2f), wave = ripple * f * Mathf.Sin(clock * 15f + a * 3f);
+            return V3(Mathf.Cos(a) * outward, Mathf.Sin(a) * outward, Mathf.Max(1.5f, tall * (1f - Mathf.Pow(f, 2.3f)) + wave + ripple * f));
         }
     }
 }

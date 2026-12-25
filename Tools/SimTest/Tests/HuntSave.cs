@@ -88,6 +88,8 @@ static partial class Program
             var c2 = new Session(); c2.Game.Bot = true; c2.Game.BotLevel = (BotSkill)2; c2.Game.BotRerolls = false;
             c2.Game.ProfileOverride = new Profile();
             c2.Join("127.0.0.1", port, "B", Role.Dps, 0);
+            // The bots hold their votes until the resumed hunt has been looked at: a Rest or Shop on step 11 is cleared the moment they agree on it.
+            h2.Game.Bot = c2.Game.Bot = false;
             WaitForGame(h2, c2, dt);
             Check(c2.PlayMode == GameMode.Hunt && c2.HuntMode, "the friend's lobby plays the hunt too");
             var g2 = h2.Game; var cg = c2.Game;
@@ -97,6 +99,8 @@ static partial class Program
             Check(g2.Running && g2.Resumed && g2.Hunt != null && g2.HuntLength == 20 && g2.HuntRoute != null && g2.HuntRoute.Step == 10 && g2.HuntRoute.Clues == wantClues && g2.Wave == 10 && cg.HuntRoute != null && cg.HuntRoute.Step == 10 && cg.HuntRoute.Clues == wantClues,
                 "the hunt resumes at the vote for step 11, with its map and clues, on both games");
             Check(a2.Level == wantLevel && a2.Vectors == wantGold, "the build and gold come back");
+            Check(g2.HuntRoute.Path.SequenceEqual(after.HuntPath) && cg.HuntRoute.Path.SequenceEqual(after.HuntPath), "both games have the path that was cleared before the save");
+            h2.Game.Bot = c2.Game.Bot = true;
             Run(s2, dt, 60f * 40f, () => g2.State == MatchState.GameOver || g2.State == MatchState.Victory, () =>
             {
                 if (g2.State == MatchState.Fighting && g2.Foes() == 0) { foreach (var pr in g2.Props.Values.Where(pr => pr.Kind == PropKind.Chest).ToList()) g2.Props.Remove(pr.Id); g2.Loots.Clear(); }

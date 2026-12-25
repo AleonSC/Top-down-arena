@@ -755,7 +755,7 @@ namespace Arena
                     if (BeginUiGl())
                     {
                         foreach (var s in spots)
-                            DrawEnemyPreview(s.Key, s.Value, 34f, t, false);
+                            DrawEnemyPreview(s.Key, s.Value, PwOn ? 48f : 34f, t, false);
                         EndUiGl();
                     }
                     break;

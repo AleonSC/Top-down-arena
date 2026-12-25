@@ -119,6 +119,8 @@ namespace Arena
         /// Whether the figure `id`, placed by MsBegin, can be drawn as it was last built (and is). Else build it, then MsEnd.
         bool MsAgain(int id, float face, int phase)
         {
+            bool hero = id <= MsHeroIds;
+            id += pwSalt;  // (a menu preview's: Views/ThreeD/PreviewPane.cs)
             int now = Time.frameCount;
             if (now - msSwept > 120)  // forget the figures not drawn lately
             {
@@ -148,7 +150,7 @@ namespace Arena
                 return false;  // (the graphics card poses it: every frame)
             msDrawn++;
             // a small one every 2 to 6 frames, the more of them the fewer; no more than its share of them in one frame
-            int every = msSeg < 1f ? Mathf.Clamp(Mathf.CeilToInt(msCrowd / 8f), 2, 6) : msSeg < 1.5f && id <= MsHeroIds ? 2 : 1;  // (a player at a middling size too)
+            int every = msSeg < 1f ? Mathf.Clamp(Mathf.CeilToInt(msCrowd / 8f), 2, 6) : msSeg < 1.5f && hero ? 2 : 1;  // (a player at a middling size too)
             if (every > 1 && msBuilds > msCrowd / every + 1)
                 every *= 2;
             float turned = Mathf.Min(Mathf.Cos(k.Face - face), Pv3D ? Mathf.Cos(k.Turn - camAng) : 1f);  // (either way round you see another side of it)
@@ -169,6 +171,7 @@ namespace Arena
         /// The figure's solids far to near over its edge, kept and drawn.
         void MsEnd(int id, float face, int phase)
         {
+            id += pwSalt;
             if (!msKept.TryGetValue(id, out var k) || k.Queued)
             {
                 if (k != null)
