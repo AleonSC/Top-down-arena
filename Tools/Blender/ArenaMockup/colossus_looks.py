@@ -1,4 +1,4 @@
-"""The arena mockup's looks for the Colossus: temple (the red stone temple it guarded, half buried in sand), quarry (the pit where the crew dug it
+"""The arena mockup's looks for the Colossus: colossus_temple (the red stone temple it guarded, half buried in sand), quarry (the pit where the crew dug it
 up) and basalt (the deep it was cut from: black columns, magma behind them). It is pale sandstone and gold, and so are its Rubble, so the walls
 are redder, greyer or blacker than it and the floors dark. Nothing on a floor that means something in its fight: no lava, no glowing crack, no
 rubble, no loose slab, no ring. All of them pieces a rule can lay: panels 72 along a wall, tops 36 a side, slabs of 72 on the floor."""
@@ -183,7 +183,7 @@ def black_rock(name, color, rough=.55):
     return m.m
 
 
-# --- temple: what it guarded --------------------------------------------------------------------------------------------------------------
+# --- colossus_temple: what it guarded --------------------------------------------------------------------------------------------------------------
 
 def tablet(m, e, mid, kind):
     """A slab bolted to the wall like the ones on its shoulders: gold edge, four bolts, a lit sign."""
@@ -225,7 +225,7 @@ def fret(mat, p, q, d, n, z):
             bar(mat, at_(t + a * w, b), at_(t + c * w, f), 1.3, z, z + .5)
 
 
-def temple():
+def colossus_temple():
     m = SimpleNamespace()
     m.reds = [concrete('Red stone %d' % k, c, stain=.5, rough=.85) for k, c in enumerate(((.335, .190, .150), (.375, .222, .172), (.295, .165, .135), (.350, .212, .178)))]
     m.stone, m.pale, m.dark = m.reds[1], concrete('Red stone, dressed', (.455, .285, .215), stain=.4, rough=.75), concrete('Red stone, shadowed', (.150, .088, .080), stain=.4)

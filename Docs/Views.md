@@ -133,8 +133,8 @@ Assets/Resources/Views/<View>/   any textures/materials a view needs (none yet)
 ## Arena looks
 
 **Built for the Warden, the Hive Queen and the Twin Reapers** (Dec 24): the owner picked Cellblock, Wild comb and Cathedral from looks mocked up in
-Blender (`Tools/Blender/ArenaMockup/`). The Colossus's three (Temple, Quarry, Basalt deep)
-are mocked up there and wait for the owner's pick (Dec 25). The other bosses get theirs later and keep the plain walls until then.
+Blender (`Tools/Blender/ArenaMockup/`). The other bosses get theirs later and keep the plain walls until then
+(the Colossus and the Eclipse: three looks each mocked up in Blender, Dec 25, waiting for the owner's pick).
 
 - **When:** 3D view only, while the walls would wear that boss's colour (his approach waves and his fight). Not in Survival, a pocket arena or the Cell Editor.
 - **How:** one picture of baked pieces a theme (`Tools/Blender/ArenaKit/`, `Assets/Resources/Arena/<Kit>.bytes`), laid by rule along the walls the map
