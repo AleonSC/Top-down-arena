@@ -105,6 +105,17 @@ namespace Arena
         const float WallRoom = 24f, GapNear = 80f;
         bool InGap(Enemy e) => WallsBothSides(e.Pos, e.Radius + WallRoom) || HeadsIntoGap(e, GapNear);
 
+        /// Right of way at a narrow gap: of two touching walkers both heading into one, a goes first (1), b does (-1), or neither (0,
+        /// no gap: they share the push). The first isn't pushed aside, the other makes room: shoved apart evenly, two at a door's
+        /// jambs held each other off its middle line, the only way in, and stood there for good (Dec 25: Guards at a one-square
+        /// door). By id, so the order never flips and somebody always gets in.
+        int GapFirst(Enemy a, Enemy b)
+        {
+            if (!HeadsIntoGap(a, GapNear) || !HeadsIntoGap(b, GapNear))
+                return 0;
+            return a.Id < b.Id ? 1 : -1;
+        }
+
         /// Its strafe is its own: Security Guards, Debris, a Pulsar's sweep and the like keep their side on their own timers.
         bool StrafeFree(Enemy e) => !IsSecurity(e.Type) && !PulsarLocked(e) && !HelioLocked(e) && e.Type != EnemyType.Debris && e.Type != EnemyType.SquallGunner;
 
