@@ -27,6 +27,7 @@ namespace Arena
             public CathedralTheme()
             {
                 Kit = "Cathedral";
+                EaveLow = LedgeLow; EaveOut = LedgeOut;
                 Slabs = new[] { "slate0", "slate1", "slate2", "slate3", "slate4", "slate5", "slate6", "slate7", "slate8", "slate9" };
                 Tops = Lids;
                 South = new Color(0.72f, 0.68f, 0.78f);

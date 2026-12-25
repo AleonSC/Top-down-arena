@@ -262,22 +262,7 @@ namespace Arena
                     float z0 = k == 0 ? 0f : k == 1 ? 30f : 54f, z1 = k == 0 ? 30f : k == 1 ? 54f : arNow.FaceHigh;
                     piece.Quads.Add(ArOf(pic, r.At(s + u, z0), r.At(s + u1, z0), r.At(s + u1, z1), r.At(s + u, z1), face, Color.white, (skip + u) / ArPanel, z0 / PvWallH, (skip + u1) / ArPanel, z1 / PvWallH));
                 }
-                const float dark = 26f;
-                Color shade = new Color(0f, 0f, 0f, 0.5f), none = new Color(0f, 0f, 0f, 0f);
-                for (int end = 0; end < 2; end++)
-                {
-                    float at = end == 0 ? 0f : r.Len, to = end == 0 ? dark : r.Len - dark;
-                    if ((end == 0 ? s + u : r.Len - s - u1) > 0.5f)
-                        continue;  // (not this run's end)
-                    var past = r.At(end == 0 ? -3f : r.Len + 3f, 0f, 3f);
-                    if (!ArInWall(past.x, past.y))
-                        continue;
-                    to = end == 0 ? Mathf.Min(to, s + u1) : Mathf.Max(to, s + u);
-                    Vector3 lo = r.At(at, 0f), hi = r.At(at, PvWallH), lo1 = r.At(to, 0f), hi1 = r.At(to, PvWallH);
-                    piece.Quads.Add(end == 0 ? new ArQuad { A = lo, B = lo1, C = hi1, D = hi, La = shade, Lb = none, Lc = none, Ld = shade }
-                        : new ArQuad { A = lo1, B = lo, C = hi, D = hi1, La = none, Lb = shade, Lc = shade, Ld = none });
-                }
-                arNow.DressPanel(this, piece, r, s + u, s + u1);
+                ArShade(piece, r, s + u, s + u1);
                 arPieces.Add(piece);
                 u = u1 - ArHalf;
             }
@@ -397,7 +382,7 @@ namespace Arena
         // --- Light --------------------------------------------------------------------------------------------------------------------------
 
         // Each corner's light, kept from one laying to the next: only what a changed wall or lamp could touch is worked out again.
-        readonly Dictionary<long, Color> arLit = new Dictionary<long, Color>(8192);
+        readonly Dictionary<long, ArLights> arLit = new Dictionary<long, ArLights>(8192);
         readonly List<ArLamp> arLampsWere = new List<ArLamp>();
         readonly List<PvRect> arStale = new List<PvRect>();
         readonly List<long> arStaleKeys = new List<long>();
@@ -470,8 +455,22 @@ namespace Arena
 
         const long ArKeyMid = 1 << 22;
 
+        /// The light at a place: the side's own, and the lamps' as bright as it is on what faces them; Way: where from, on the whole (as long as they agree).
+        struct ArLights
+        {
+            public Color Own, Lamps;
+            public Vector3 Way;
+
+            /// All of it on what faces `n`.
+            public Color On(Vector3 n)
+            {
+                float k = 0.12f + 0.88f * Mathf.Max(0f, Way.x * n.x + Way.y * n.y + Way.z * n.z);
+                return new Color(Own.r + Lamps.r * k, Own.g + Lamps.g * k, Own.b + Lamps.b * k, 1f);
+            }
+        }
+
         /// The light at a place facing `n` (ArLightNow), kept.
-        Color ArLight(Vector3 p, Vector3 n)
+        ArLights ArLight(Vector3 p, Vector3 n)
         {
             int side = n.z > 0.5f ? 0 : n.x > 0.99f ? 1 : n.x < -0.99f ? 2 : n.y > 0.99f ? 3 : n.y < -0.99f ? 4 : -1;
             if (side < 0)
@@ -483,13 +482,15 @@ namespace Arena
         }
 
         /// The side's own light, and every lamp near it that no wall hides.
-        Color ArLightNow(Vector3 p, Vector3 n)
+        ArLights ArLightNow(Vector3 p, Vector3 n)
         {
             var t = arNow;
             Color c = n.z > 0.5f ? p.z > 1f ? t.Up : t.Floor : ArBlend(ArBlend(t.West, t.East, n.x * 0.5f + 0.5f), n.y > 0f ? t.South : t.North, n.y * n.y);
-            float add = 0f, r = 0f, g = 0f, b = 0f;
+            var all = new ArLights { Own = c };
+            float r = 0f, g = 0f, b = 0f, sure = 0f;
+            Vector3 way = Vector3.zero;
             if (!arLampsNear.TryGetValue(ArCell(p.x, p.y), out var lamps))
-                return c;
+                return all;
             foreach (var l in lamps)
             {
                 float dx = l.At.x - p.x, dy = l.At.y - p.y, reach = ArReach(l);
@@ -499,21 +500,33 @@ namespace Arena
                 if (d >= reach)
                     continue;
                 float face = Mathf.Max(0f, (dx * n.x + dy * n.y + dz * n.z) / Mathf.Max(1f, d)), k = 1f - d / reach;
-                k *= k * (0.12f + 0.88f * face) * 2f / (1f + d * d / 5500f);
-                if (k < 0.015f)
+                k *= k * 2f / (1f + d * d / 5500f);
+                if (k * (0.12f + 0.88f * face) < 0.015f)
                     continue;
                 float flat = Mathf.Max(1f, Mathf.Sqrt(dx * dx + dy * dy));
                 if (flat > 16f && (l.Out.X != 0f || l.Out.Y != 0f) && PvLightBlocked(new V2(l.At.x, l.At.y), new V2(p.x + dx / flat * 4f + n.x * 2f, p.y + dy / flat * 4f + n.y * 2f)))
                     continue;
-                if (l.Light.a > 0f)
+                bool own = l.Light.a > 0f;
+                if (own && p.z < 1f && l.Down > 0f)
+                    k *= l.Down;
+                var lit = own ? l.Light : t.LampLight;
+                if (face <= 0f)
                 {
-                    if (p.z < 1f && l.Down > 0f)
-                        k *= l.Down;
-                    r += l.Light.r * k; g += l.Light.g * k; b += l.Light.b * k;
+                    k *= 0.12f;  // (from behind: only what's scattered)
+                    all.Own.r += lit.r * k; all.Own.g += lit.g * k; all.Own.b += lit.b * k;
+                    continue;
                 }
-                else add += k;
+                r += lit.r * k; g += lit.g * k; b += lit.b * k;
+                float much = k * (lit.r + lit.g + lit.b);
+                sure += much;
+                way += new Vector3(dx, dy, dz) * (much / Mathf.Max(1f, d));
             }
-            return new Color(c.r + t.LampLight.r * add + r, c.g + t.LampLight.g * add + g, c.b + t.LampLight.b * add + b, 1f);
+            if (sure > 0f)
+            {
+                all.Lamps = new Color(r, g, b, 1f);
+                all.Way = way * (1f / sure);
+            }
+            return all;
         }
 
         static Color ArBlend(Color a, Color b, float k) => new Color(a.r + (b.r - a.r) * k, a.g + (b.g - a.g) * k, a.b + (b.b - a.b) * k, a.a + (b.a - a.a) * k);
@@ -526,7 +539,10 @@ namespace Arena
                 var q = p.Quads[i];
                 if (q.Out.x == 0f && q.Out.y == 0f && q.Out.z == 0f)
                     continue;  // (its colours are set)
-                q.La = ArTone(q, q.A); q.Lb = ArTone(q, q.B); q.Lc = ArTone(q, q.C); q.Ld = ArTone(q, q.D);
+                if (q.U0 > 0f && pvGpu && arBumps != null)
+                    ArRelief(ref q);
+                else
+                    { q.La = ArTone(q, q.A); q.Lb = ArTone(q, q.B); q.Lc = ArTone(q, q.C); q.Ld = ArTone(q, q.D); }
                 p.Quads[i] = q;
             }
             for (int i = 0; p.Wires != null && i < p.Wires.Length; i++)
@@ -534,7 +550,7 @@ namespace Arena
                 ref var w = ref p.Wires[i];
                 if (w.Facing.x == 0f && w.Facing.y == 0f && w.Facing.z == 0f)
                     continue;
-                var l = ArLight((w.A + w.B) * 0.5f, w.Facing);
+                var l = ArLight((w.A + w.B) * 0.5f, w.Facing).On(w.Facing);
                 w.Col = new Color(Mathf.Min(1f, w.Col.r * l.r * 0.5f), Mathf.Min(1f, w.Col.g * l.g * 0.5f), Mathf.Min(1f, w.Col.b * l.b * 0.5f), w.Col.a);  // (a picture: ArTone)
             }
         }
@@ -542,9 +558,34 @@ namespace Arena
         /// A quad's colour at a corner, as the shader takes it: a picture is times two, so a lamp can light it past what it was made with.
         Color ArTone(in ArQuad q, Vector3 at)
         {
-            var l = ArLight(at, q.Out);
+            var l = ArLight(at, q.Out).On(q.Out);
             float k = q.U0 > 0f && pvGpu ? 0.5f : 1f;
             return new Color(Mathf.Min(1f, q.Own.r * l.r * k), Mathf.Min(1f, q.Own.g * l.g * k), Mathf.Min(1f, q.Own.b * l.b * k), q.Own.a);
+        }
+
+        /// A picture's corners lit for its relief: the side's own light, and apart from it the lamps', as the picture sees it come (View.shader).
+        void ArRelief(ref ArQuad q)
+        {
+            Vector3 right = (q.B - q.A).normalized, up = (q.D - q.A).normalized;
+            if (q.Turn)
+                (right, up) = (up, right);
+            if (q.U1 < q.U0)
+                right = right * -1f;
+            if (Mathf.Abs(q.V1) < Mathf.Abs(q.V0))
+                up = up * -1f;
+            ArReliefAt(q, q.A, right, up, out q.La, out q.Ga);
+            ArReliefAt(q, q.B, right, up, out q.Lb, out q.Gb);
+            ArReliefAt(q, q.C, right, up, out q.Lc, out q.Gc);
+            ArReliefAt(q, q.D, right, up, out q.Ld, out q.Gd);
+        }
+
+        void ArReliefAt(in ArQuad q, Vector3 at, Vector3 right, Vector3 up, out Color own, out Vector2 lamps)
+        {
+            var l = ArLight(at, q.Out);
+            Vector3 n = q.Out, w = l.Way;
+            own = new Color(Mathf.Min(1f, q.Own.r * l.Own.r * 0.5f), Mathf.Min(1f, q.Own.g * l.Own.g * 0.5f), Mathf.Min(1f, q.Own.b * l.Own.b * 0.5f), q.Own.a);
+            lamps = new Vector2(ArPack(Mathf.Sqrt(q.Own.r * l.Lamps.r * 0.5f), Mathf.Sqrt(q.Own.g * l.Lamps.g * 0.5f), Mathf.Sqrt(q.Own.b * l.Lamps.b * 0.5f)),
+                1f + ArPack((w.x * right.x + w.y * right.y + w.z * right.z) * 0.5f + 0.5f, (w.x * up.x + w.y * up.y + w.z * up.z) * 0.5f + 0.5f, (w.x * n.x + w.y * n.y + w.z * n.z) * 0.5f + 0.5f));
         }
 
         // --- The floor ----------------------------------------------------------------------------------------------------------------------
@@ -800,6 +841,7 @@ namespace Arena
                     {
                         var o = had.Quads[i];  // (pushed a little: the light it had)
                         q.La = o.La; q.Lb = o.Lb; q.Lc = o.Lc; q.Ld = o.Ld;
+                        q.Ga = o.Ga; q.Gb = o.Gb; q.Gc = o.Gc; q.Gd = o.Gd;
                     }
                     q.La.a = q.Lb.a = q.Lc.a = q.Ld.a = a;
                     k.Quads[i] = q;

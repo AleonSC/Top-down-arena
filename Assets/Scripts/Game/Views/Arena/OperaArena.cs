@@ -28,6 +28,7 @@ namespace Arena
             public OperaTheme()
             {
                 Kit = "Opera";
+                EaveLow = LedgeLow; EaveOut = LedgeOut;
                 Slabs = new[] { "boards0", "boards1", "boards2", "boards3", "boards4", "boards5", "boards6", "boards7" };
                 Tops = Flies;
                 South = new Color(0.98f, 0.86f, 0.86f);

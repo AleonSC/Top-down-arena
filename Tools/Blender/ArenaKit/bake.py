@@ -1,12 +1,14 @@
 """Takes the pieces of an arena kit for the game's 3D view (Assets/Scripts/Game/Views/Arena/): each built on its own, seen straight on with its own
 relief, dirt and soft shade, all on one picture. A kit's script (cellblock.py, comb.py, ...) says how each is built and calls kit().
-Settings:  ONLY=door0,slab1  just those, nothing written     SHEET=<file.png>  the picture to look at     SPP  samples (48)     JOBS  at once (4)
+Settings:  ONLY=door0,slab1  just those, nothing written     SHEET=<file.png>  the picture to look at (and <file>-relief.png)     SPP  samples (48)     JOBS  at once (4)
 File: "KIT1"; the picture's size; a count, each piece: name (a length byte, ASCII), its place in the picture x y w h (shorts, from the top left), its middle
 colour r g b (bytes), its kind (PICTURE; PAINT, the picture is how much of it there is; CUT, cut out: how much is below it, by the height of the
-piece named "cut"); then the picture (a length and a JPEG)."""
+piece named "cut"); then the picture (a length and a JPEG), and its relief the same way, half as big: which way each place faces (red: right, green: up, a
+half: straight out) and how bright it is under a hard moon against the soft light of the picture (blue, a half: the same)."""
 import io, math, os, struct, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..', 'ArenaMockup'), os.path.join(HERE, '..', 'Desk')]
+import OpenEXR
 import bpy
 bpy.ops.wm.read_factory_settings(use_empty=True)
 import numpy as np
@@ -16,6 +18,9 @@ from solids import B, U, W
 
 E = os.environ.get
 PX, EDGE, WIDE = 4, 8, 2048    # pixels a unit, what each piece carries on past its edge, the picture's width
+HALF = 2                       # pixels of the picture to one of its relief, each way
+SOFT, HARD = (2.3, .62, 14.), (4.3, .12, 2.5)  # the picture's light and the relief's moon: the sun's strength, the sky's, how wide the sun is
+BLUISH = .919                  # how bright the sky's colour is
 M = 72.                        # a panel and a slab, in the game's units
 PICTURE, PAINT, CUT, LIT = 0, 1, 2, 3  # LIT: only what shines by itself, and what it throws on the rest; in the file a cut-out, as much of it as it shines
 S = bpy.context.scene
@@ -48,19 +53,27 @@ def above(x, y, w, h):
 
 
 def light(way):
-    """Soft daylight from the upper left, so a white board comes out just short of white: the place's own light is the game's to add."""
+    """Soft daylight from the upper left, so a white board comes out just short of white: the place's own light is the game's to add (relief: a hard
+    moon from the same place, for how dark a place is that it doesn't reach)."""
     o = bpy.data.objects.get('Sun')
     if o is None:
         d = bpy.data.lights.new('Sun', 'SUN')
-        d.energy, d.angle, d.color = 2.3, math.radians(14), (1., .985, .96)
+        d.color = 1., .985, .96
         o = bpy.data.objects.new('Sun', d)
         S.collection.objects.link(o)
         w = bpy.data.worlds.new('Sky')
         S.world = w
         w.use_nodes = True
         b = next(n for n in w.node_tree.nodes if n.type == 'BACKGROUND')
-        b.inputs[0].default_value, b.inputs[1].default_value = (.86, .93, 1., 1), .62
+        b.inputs[0].default_value = .86, .93, 1., 1
+    shine(SOFT)
     o.matrix_world = Vector(way).to_track_quat('-Z', 'Y').to_matrix().to_4x4()
+
+
+def shine(how):
+    o = bpy.data.objects['Sun']
+    o.data.energy, o.data.angle = how[0], math.radians(how[2])
+    S.world.node_tree.nodes['Background'].inputs[1].default_value = how[1]
 
 
 # --- taking them ----------------------------------------------------------------------------------------------------------------------------
@@ -82,20 +95,67 @@ def bake(name, piece):
     c.device, c.samples, c.use_denoising, c.denoiser = 'CPU', int(E('SPP', '48')), True, 'OPENIMAGEDENOISE'
     c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.transparent_max_bounces = 4, 2, 1, 8
     S.view_settings.view_transform = 'Standard'
-    S.world.node_tree.nodes['Background'].inputs[1].default_value = 0. if kind in (PAINT, LIT) else .62
+    if kind in (PAINT, LIT):
+        S.world.node_tree.nodes['Background'].inputs[1].default_value = 0.
     bpy.data.objects['Sun'].hide_render = kind in (PAINT, LIT)
     r.image_settings.file_format = 'PNG'
     r.image_settings.color_mode = 'RGBA' if kind == CUT else 'RGB'
     r.film_transparent = kind == CUT
     p = os.path.join(tempfile.gettempdir(), 'kit_%d.png' % os.getpid())
     r.filepath = p
+    bpy.context.view_layer.use_pass_normal = True
     bpy.ops.render.render(write_still=True)
     a = np.asarray(Image.open(p).convert('RGBA' if kind == CUT else 'RGB')).copy()
     os.remove(p)
+    bumps = relief(a) if kind in (PICTURE, CUT) else np.full((*a.shape[:2], 3), 128, np.uint8)
     if kind == LIT:
         k = a.max(2, keepdims=True)
         a = np.concatenate((np.clip(a / np.maximum(k, 1) * 255., 0, 255).round().astype(np.uint8), k), 2)
-    return a if kind not in (CUT, LIT) else np.concatenate((spread(a), a[..., 3:].repeat(3, 2)))
+    if kind in (CUT, LIT):
+        bumps = np.concatenate((spread(np.concatenate((bumps, a[..., 3:]), 2)), np.zeros_like(bumps)))
+        a = np.concatenate((spread(a), a[..., 3:].repeat(3, 2)))
+    return a, bumps
+
+
+def layers():
+    """What was just rendered, before it became a picture: its colours and which way each place faces."""
+    p = os.path.join(tempfile.gettempdir(), 'kit_%d.exr' % os.getpid())
+    f = S.render.image_settings
+    was = f.color_mode
+    f.media_type = 'MULTI_LAYER_IMAGE'
+    f.color_depth = '32'
+    bpy.data.images['Render Result'].save_render(p, scene=S)
+    f.media_type = 'IMAGE'
+    f.file_format, f.color_mode, f.color_depth = 'PNG', was, '8'
+    with OpenEXR.File(p, separate_channels=True) as x:
+        c = {n.split('.', 1)[1]: v.pixels for part in x.parts for n, v in part.channels.items()}
+    os.remove(p)
+    return [np.stack([c[k + '.' + z] for z in of], 2) for k, of in (('Combined', 'RGBA'), ('Normal', 'XYZ'))]
+
+
+def relief(a):
+    """Which way each place of the piece just rendered faces, and how bright it is under a hard moon against the picture's soft light."""
+    soft, faces = layers()
+    c = S.cycles
+    c.samples = max(4, c.samples // 2)
+    shine(HARD)
+    bpy.ops.render.render()
+    hard, _ = layers()
+    shine(SOFT)
+    there = np.maximum(soft[..., 3:], 1e-3)
+    m = S.camera.matrix_world.to_3x3()
+    x, out = m.col[0].copy(), m.col[2].copy()
+    if abs(out.z) < .9:  # (a wall, maybe seen a little from above: up is up)
+        out = Vector((out.x, out.y, 0)).normalized()
+    up = out.cross(x)
+    n = faces / there @ np.array((x, up, out), np.float32).T
+    n /= np.maximum(np.linalg.norm(n, axis=2, keepdims=True), 1e-3)
+    see = lambda v: np.where(v < .0031308, v * 12.92, 1.055 * np.maximum(v, .0031308) ** (1 / 2.4) - .055)  # (as the picture is: the game multiplies those)
+    lum = lambda v: np.clip(v[..., :3] / there @ np.array((.2126, .7152, .0722), np.float32), 0, 4)
+    way = -bpy.data.objects['Sun'].matrix_world.to_3x3().col[2]
+    flat = [k[0] * max(.05, -way.dot(m.col[2])) / math.pi + k[1] * BLUISH for k in (HARD, SOFT)]  # (straight on, a white one)
+    k = (see(lum(hard)) + .01) / (see(lum(soft)) + .01) * (flat[1] / flat[0]) ** (1 / 2.2)
+    return np.clip(np.dstack((n[..., :2] * 127 + 128, k * 128)), 0, 255).round().astype(np.uint8)
 
 
 def near(v, r):
@@ -130,7 +190,7 @@ def many(pieces, names, jobs):
         for n, p in runs:
             if n:
                 made.update(np.load(p))
-    return made
+    return {n: (made[n], made[n + '~']) for n in names}
 
 
 def packed(names, made, y, kinds):
@@ -152,25 +212,26 @@ def kit(pieces, out):
     jobs = min(int(E('JOBS', '4')), len(names)) if not E('PART') else 1
     made = many(pieces, names, jobs) if jobs > 1 else {n: bake(n, pieces[n]) for n in names}
     if E('PART'):
-        np.savez(E('PART'), **made)
+        np.savez(E('PART'), **{n: v[0] for n, v in made.items()}, **{n + '~': v[1] for n, v in made.items()})
         return
+    made, bumps = {n: v[0] for n, v in made.items()}, {n: v[1] for n, v in made.items()}
     # the cut-outs first, and right under them all how much of each there is
     cuts, end = packed(names, made, 0, {n: made[n].shape[0] // 2 for n in names if pieces[n][4] in (CUT, LIT)})
     place, tall = packed(names, made, 2 * end, {n: made[n].shape[0] for n in names if pieces[n][4] not in (CUT, LIT)})
     place.update(cuts)
     tall = -(-tall // 256) * 256
-    sheet = np.zeros((tall, WIDE, 3), np.uint8)
+    sheet, under = (np.zeros((tall, WIDE, 3), np.uint8) for _ in range(2))
     for n, (x, y) in place.items():
-        a = made[n]
-        for part, at in ((a[:len(a) // 2], y), (a[len(a) // 2:], y + end)) if n in cuts else ((a, y),):
-            sheet[at:at + len(part), x:x + part.shape[1]] = part
+        for a, to in ((made[n], sheet), (bumps[n], under)):
+            for part, at in ((a[:len(a) // 2], y), (a[len(a) // 2:], y + end)) if n in cuts else ((a, y),):
+                to[at:at + len(part), x:x + part.shape[1]] = part
+    under = under.reshape(tall // HALF, HALF, WIDE // HALF, HALF, 3).astype(np.float32).mean((1, 3)).round().astype(np.uint8)
     print(len(names), 'pieces,', WIDE, 'x', tall)
     if E('SHEET'):
         Image.fromarray(sheet).save(E('SHEET'))
+        Image.fromarray(under).save(os.path.splitext(E('SHEET'))[0] + '-relief.png')
     if only:
         return
-    jpg = io.BytesIO()
-    Image.fromarray(sheet).save(jpg, 'JPEG', quality=92, subsampling=0, optimize=True)
     say = lambda n, x, y, w, h, mid, kind: struct.pack('B', len(n)) + n.encode('ascii') + struct.pack('<4h4B', x, y, w, h, *mid, kind)
     b = [b'KIT1', struct.pack('<3i', WIDE, tall, len(names) + bool(cuts))]
     if cuts:
@@ -182,7 +243,10 @@ def kit(pieces, out):
         a = a[EDGE:-EDGE, EDGE:-EDGE]
         mid = np.average(a.reshape(-1, 3), 0, how).round().astype(int)
         b.append(say(n, place[n][0] + EDGE, place[n][1] + EDGE, a.shape[1], a.shape[0], mid, min(pieces[n][4], CUT)))
-    b += [struct.pack('<i', len(jpg.getvalue())), jpg.getvalue()]
+    for a, q in ((sheet, 92), (under, 90)):
+        jpg = io.BytesIO()
+        Image.fromarray(a).save(jpg, 'JPEG', quality=q, subsampling=0, optimize=True)
+        b += [struct.pack('<i', len(jpg.getvalue())), jpg.getvalue()]
     os.makedirs(os.path.dirname(out), exist_ok=True)
     open(out, 'wb').write(b''.join(b))
     print(out, len(b''.join(b)) // 1024, 'KB')

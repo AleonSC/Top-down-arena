@@ -10,11 +10,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SHADERS = os.path.join(HERE, '../../Assets/Resources/Shaders')
 NAMES = ['_PvLens', '_PvShake', '_PvHaze', '_PvFar', '_PvLow', '_PvBody', '_PvHole', '_PvRun', '_PvTint', '_PvGhost', '_GmRight', '_GmUp', '_GmAhead', '_GmLight', '_GmRim', '_PvArtCut', '_PvWorldX', '_PvWorldY', '_PvWorldZ']
 UNITY = 'float4x4 UNITY_MATRIX_VP, unity_ObjectToWorld;\n'  # what the shaders use of UnityCG.cginc
-SHEET = [('sampler2D _PvArt;', 'Texture2D _PvArt; SamplerState _PvArtHow;'), ('tex2D(_PvArt, ', '_PvArt.Sample(_PvArtHow, ')]  # (glslang knows only the newer way to say it)
+SHEET = [x for n in ('_PvArtBumps', '_PvArt') for x in (('sampler2D %s;' % n, 'Texture2D %s; SamplerState %sHow;' % (n, n)), ('tex2D(%s, ' % n, '%s.Sample(%sHow, ' % (n, n)))]  # (glslang knows only the newer way to say it)
 PLAIN = ('#version 330\nin vec4 a0; in vec4 a1; uniform vec2 size; out vec4 c; void main(){ gl_Position = vec4(a0.xy / size * 2. - 1., 0., 1.); c = a1; }',
          '#version 330\nin vec4 c; out vec4 o; void main(){ o = c; }')
-CORNER = 20  # numbers a corner: its place, colour, first four more, way out, second four more, where on the arena's sheet
-LAYOUT = {'View': ('3f 4f 4f 36x', 3), 'Art': ('3f 4f 4f 28x 2f', 4), 'Figures': ('3f 4f 4f 3f 4f 8x', 5)}
+CORNER = 22  # numbers a corner: its place, colour, first four more, way out, second four more, where on the arena's sheet and the lamps' light on it
+LAYOUT = {'View': ('3f 4f 4f 44x', 3), 'Art': ('3f 4f 4f 28x 4f', 4), 'Figures': ('3f 4f 4f 3f 4f 16x', 5)}
 ORDER = {'View': (0, 1, 2), 'Art': (0, 1, 2, 3), 'Figures': (0, 2, 3, 1, 4)}  # the recording's columns as the shader's inputs (Figures.shader: place, way, color, on, edge)
 
 def shader(name, art=False):
@@ -71,7 +71,7 @@ class Program:
         self.inputs = [inputs[i] for i in ORDER[name]]
         for n in self.prog:
             if 'GmPose' in n: self.prog[n].value = 0
-            if 'PvArt' in n and isinstance(self.prog[n], moderngl.Uniform): self.prog[n].value = 3  # the sheet
+            if 'PvArt' in n and isinstance(self.prog[n], moderngl.Uniform): self.prog[n].value = 4 if 'Bumps' in n else 3  # the sheet, its relief
 
     def set(self, sets, w, h):
         for i, (mem, buf, data) in enumerate(self.blocks):
@@ -91,16 +91,17 @@ class Card:
         self.fbo = self.gl.framebuffer(self.gl.texture((w * ss, h * ss), 4), deep)
         self.deep = self.gl.framebuffer([], deep)  # (to clear the depth alone)
 
-    def sheet(self, path):
+    def sheet(self, path, at):  # (at: the texture unit; bossclip.py has its own)
         from PIL import Image
         im = Image.open(path).convert('RGB').transpose(Image.FLIP_TOP_BOTTOM); t = self.gl.texture(im.size, 3, im.tobytes()); t.build_mipmaps()
-        t.filter = (moderngl.LINEAR_MIPMAP_LINEAR, moderngl.LINEAR); t.anisotropy = 8.; t.repeat_x = t.repeat_y = False; t.use(3)
+        t.filter = (moderngl.LINEAR_MIPMAP_LINEAR, moderngl.LINEAR); t.anisotropy = 8.; t.repeat_x = t.repeat_y = False; t.use(at)
 
     def draw(self, path, back=(10, 12, 18)):
         """The recording as a picture (H x W x 3)."""
         gl = self.gl; self.fbo.use(); self.fbo.clear(*[c / 255 for c in back], 1); gl.enable(moderngl.BLEND); gl.disable(moderngl.CULL_FACE)
         meshes, draws = read(path); made = {}; pose = None
-        if os.path.exists(path[:-4] + '.sheet'): self.sheet(path[:-4] + '.sheet')
+        for end, at in (('.sheet', 3), ('.bumps', 4)):
+            if os.path.exists(path[:-4] + end): self.sheet(path[:-4] + end, at)
         for d in draws:
             if d[0] == 'pose':
                 if pose: pose.release()
@@ -121,7 +122,7 @@ class Card:
             if key not in made:
                 vb, ib = gl.buffer(meshes[mesh][0]), gl.buffer(meshes[mesh][1])
                 p = self.own.get(kind)
-                made[key] = gl.vertex_array(p.prog, [(vb, p.fmt, *p.inputs)], ib) if p else gl.vertex_array(self.plain, [(vb, '3f 4f 52x', 'a0', 'a1')], ib)
+                made[key] = gl.vertex_array(p.prog, [(vb, p.fmt, *p.inputs)], ib) if p else gl.vertex_array(self.plain, [(vb, '3f 4f 60x', 'a0', 'a1')], ib)
             if own:
                 self.own[kind].set(sets, self.w, self.h)
             made[key].render(moderngl.TRIANGLES, vertices=n, first=start)

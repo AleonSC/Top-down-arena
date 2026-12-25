@@ -28,6 +28,7 @@ namespace Arena
             public CombTheme()
             {
                 Kit = "Comb";
+                EaveLow = LipLow; EaveOut = LipOut;
                 Ground = "ground";
                 GroundOver = 4;
                 Crust = "crust";
@@ -39,7 +40,7 @@ namespace Arena
                 North = new Color(0.46f, 0.44f, 0.46f);
                 Up = new Color(0.62f, 0.60f, 0.64f);
                 Floor = new Color(0.62f, 0.68f, 0.84f);
-                LampLight = new Color(0.92f, 0.68f, 0.34f);
+                LampLight = new Color(1.04f, 0.77f, 0.38f);
                 LampReach = 230f;
                 LampZ = 50f;
                 Beyond = new Color(0.075f, 0.060f, 0.055f);

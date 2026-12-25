@@ -33,12 +33,13 @@ namespace Arena
                 Crust = "turf";
                 CrustOver = 2;
                 FaceHigh = 58.5f;
+                EaveLow = LedgeLow; EaveOut = LedgeOut;
                 South = new Color(0.71f, 0.77f, 0.83f);
                 West = new Color(0.63f, 0.69f, 0.75f);
                 East = new Color(0.50f, 0.56f, 0.62f);
                 North = new Color(0.44f, 0.50f, 0.57f);
-                Up = new Color(1.02f, 1.10f, 1.16f);
-                Floor = new Color(0.66f, 0.74f, 0.80f);
+                Up = new Color(1.02f, 1.12f, 1.20f);
+                Floor = new Color(0.74f, 0.82f, 0.89f);
                 LampLight = new Color(0.17f, 0.52f, 0.34f);
                 LampReach = 170f;
                 LampZ = 40f;
@@ -95,6 +96,7 @@ namespace Arena
                         var q = Hung(a, ArOneOf(Graves, place.x, place.y, 6), r, mid, 62f, 0f, 42f, 8.2f - i * 1.3f, s0, s1, false, 5.4f);
                         if (i > 0)
                             q.Own *= Behind;
+                        q.Bare = i < 2;
                         p.Quads.Add(q);
                     }
                 else
@@ -115,6 +117,8 @@ namespace Arena
                 var side = new Vector3(r.Along.X * way, r.Along.Y * way, 0f);
                 var q = way < 0f ? a.ArOf("pier", b0, e0, e1, b1, side, Color.white, 0f, 0f, 0.3f, 1f) : a.ArOf("pier", e0, b0, b1, e1, side, Color.white, 0.7f, 0f, 1f, 1f);
                 q.Side = true;
+                if (way > 0f)
+                    ArBeside(p, r, end, 5f, 6f, 60f);
                 p.Quads.Add(q);
                 p.Quads.Add(way < 0f ? a.ArOf("pier", e0, m0, m1, e1, face, Color.white, 0f, 0f, 0.5f + u, 1f) : a.ArOf("pier", m0, e0, e1, m1, face, Color.white, 0.5f - u, 0f, 1f, 1f));
             }
@@ -180,6 +184,7 @@ namespace Arena
                     if (Post(x0, y0, x1, y1, alongX, first + ArHalf * 0.5f, PostEvery, 9f, out var c))
                     {
                         float z = PvWallH + PostHigh;
+                        ArTopShadow(top, c.x, c.y, PostHalf, PostHalf, PostHigh * 1.5f);
                         for (int i = top.Quads.Count, k = 0; k < 5; k++)
                         {
                             if (k == 0)

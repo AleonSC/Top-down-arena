@@ -226,6 +226,8 @@ namespace Arena
             r.B = Vector3.Lerp(q.B, q.C, f0) + way; r.C = Vector3.Lerp(q.B, q.C, f1) + way;
             r.La = Color.Lerp(q.La, q.Ld, f0); r.Ld = Color.Lerp(q.La, q.Ld, f1);
             r.Lb = Color.Lerp(q.Lb, q.Lc, f0); r.Lc = Color.Lerp(q.Lb, q.Lc, f1);
+            r.Ga = ArBetween(q.Ga, q.Gd, f0); r.Gd = ArBetween(q.Ga, q.Gd, f1);
+            r.Gb = ArBetween(q.Gb, q.Gc, f0); r.Gc = ArBetween(q.Gb, q.Gc, f1);
             if (q.U0 > 0f)
             {
                 r.V0 = Mathf.Lerp(q.V0, q.V1, f0); r.V1 = Mathf.Lerp(q.V0, q.V1, f1);

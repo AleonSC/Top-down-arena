@@ -41,6 +41,8 @@ namespace Arena
                 var c = new Color(own, own, own, 1f);
                 var q = way < 0f ? a.ArOf(pic, e0, m0, m1, e1, face, c, 0f, 0f, 0.5f, 1f) : a.ArOf(pic, m0, e0, e1, m1, face, c, 0.5f, 0f, 1f, 1f);
                 q.Side = true;
+                if (way > 0f)
+                    ArBeside(p, r, end - 1f, 6f, low, high);
                 p.Quads.Add(q);
             }
 

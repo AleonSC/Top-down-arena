@@ -34,6 +34,7 @@ namespace Arena
             public SunMoonTheme()
             {
                 Kit = "SunMoon";
+                EaveLow = HollowLow; EaveOut = 2.4f;
                 Slabs = new[] { "flag0", "flag1", "flag2", "flag3", "flag4", "flag5", "flag6", "flag7", "flag8", "flag9" };
                 South = new Color(0.74f, 0.70f, 0.74f);
                 West = new Color(0.66f, 0.62f, 0.67f);
