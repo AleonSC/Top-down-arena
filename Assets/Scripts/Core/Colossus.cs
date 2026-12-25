@@ -79,9 +79,11 @@ namespace Arena
         public readonly List<ColSlab> Slabs = new List<ColSlab>();
         public readonly List<ColPillar> Pillars = new List<ColPillar>();
 
+        public int SlideEdge;  // replicated: where the last rockslide came from (0: the top edge, 1: the left)
+        public bool Cycling;   // replicated: a Fissures turn waking the five scars on the floor in turn
+
         // Host only.
-        public int SlideEdge, SlideGap, NextTarget, StompSide = 1, HoldTarget;
-        public bool Cycling;  // a Fissures turn waking the five scars on the floor in turn
+        public int SlideGap, NextTarget, StompSide = 1, HoldTarget;
         public float GapA, ShockA, MeteorT, LavaTickT;
         public readonly Dictionary<int, V2> LastPos = new Dictionary<int, V2>(), Vel = new Dictionary<int, V2>();
     }
@@ -109,6 +111,7 @@ namespace Arena
         // ColOpenHalf radians to each side (never under ColOpenMinArc across).
         public const int ColRingOrbs = 120;
         public const float ColOrbR = 9f, ColOrbSpeed = 125f, ColOpenHalf = 0.12f, ColOpenMinArc = 70f;
+        public const float ColFirstAct = 0.3f;  // a turn's first attack, this long after it begins
         public const float ColHoldTime = 1.2f, ColBoulderFlight = 1.35f, ColBoulderR = 70f;  // a boulder: held over its head, then lobbed
         public const int ColMaxCracks = 5;
         public const float CrackErupt = 1.2f, CrackHurtR = 24f, ColCrackDamage = 22f;
@@ -201,6 +204,34 @@ namespace Arena
         }
 
         // --- The fight (host) -----------------------------------------------------------------------
+
+        /// The turn before (-1) or after (+1) the one it's in, round its phase's list.
+        public static ColTurn ColTurnBeside(ColossusState c, int by) => c.Beside(ColTurns, by);
+
+        /// How long between two blows of a turn (0: it hasn't any to count down to). Its meteors come in threes, 2.4 s apart (ColAct).
+        static float ColEvery(ColTurn turn, bool cycling) => turn == ColTurn.Stomps ? 2f : turn == ColTurn.Boulders ? ColHoldTime + 0.6f : turn == ColTurn.Fissures ? (cycling ? 0.45f : 2.5f)
+            : turn == ColTurn.Rockslide ? 1.4f : turn == ColTurn.Aftershocks ? 0.7f : turn == ColTurn.LavaStomps ? 1.5f : turn == ColTurn.Meteors ? 0.5f : turn == ColTurn.Last ? 1.6f : 0f;
+
+        /// Every host tick: when its next blow lands, in the breather before a turn too, for its moves (ColMoves.cs): a stomp's ring spreads, a boulder leaves
+        /// its hands, a fissure opens, a row of rocks or a ring of shots comes, a meteor's flung. `flow`: seconds of its time a second.
+        void ColBeat(Enemy e, float flow)
+        {
+            var c = e.Colossus;
+            if (c == null || flow <= 0f)
+                return;
+            bool rest = c.Turn == ColTurn.Rest;
+            var turn = c.TransT > 0f || c.Stagger || c.Step < 0 ? ColTurn.Rest : rest ? ColTurnBeside(c, 1) : c.Turn;
+            float lead = turn == ColTurn.Stomps || turn == ColTurn.LavaStomps || turn == ColTurn.Last ? RingWarn : turn == ColTurn.Boulders ? ColHoldTime : 0f;
+            float left = rest ? Math.Max(0f, c.TurnLen - c.TurnT) + ColFirstAct + lead : Math.Max(0f, c.ActT) + lead;
+            if (!rest && c.HoldT > 0f)
+                left = c.HoldT;
+            else if (!rest && turn != ColTurn.Boulders)
+                foreach (var r in c.Rings)
+                    if (lead > 0f && r.Warn > 0f)
+                        left = r.Warn;
+            c.ShotEvery = ColEvery(turn, rest ? c.Cracks.Count >= ColMaxCracks : c.Cycling) / flow;
+            c.ShotIn = c.ShotEvery <= 0f ? 0f : left / flow;
+        }
 
         void ColossusSpecial(Enemy e, V2 tpos, float dt)
         {
@@ -344,7 +375,7 @@ namespace Arena
         void NextColTurn(Enemy e, ColossusState c)
         {
             c.NextTurn(this, ColTurns, ColTimes);
-            c.ActT = 0.3f;
+            c.ActT = ColFirstAct;
             c.Fired = 0;
             if (c.Turn == ColTurn.Stomps || c.Turn == ColTurn.Last)
                 c.GapA = RandAngle();
@@ -1037,6 +1068,9 @@ namespace Arena
             s.Vec(ref c.HoldAim);
             int side = c.HoldSide > 0 ? 1 : 0;
             s.Byte(ref side);
+            s.Byte(ref c.SlideEdge);
+            s.Bool(ref c.Cycling);
+            c.SyncBeat(s);  // (BossFight.cs)
             if (s.Reading)
             {
                 c.Stage = (ColStage)stage;
@@ -1097,6 +1131,7 @@ namespace Arena
                 foreach (var p in c.Pillars)
                     p.T = Math.Max(0f, p.T - dt);
                 c.TurnT += dt;
+                c.CountDown(dt);
                 c.TransT = Math.Max(0f, c.TransT - dt);
                 c.DazeT = Math.Max(0f, c.DazeT - dt);
                 c.ChargeWarn = Math.Max(0f, c.ChargeWarn - dt);

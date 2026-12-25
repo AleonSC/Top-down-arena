@@ -1054,6 +1054,7 @@ static partial class Shot {
     QueenMoveScene(me);  // QUEENMOVE=<turn>,<s> (ShotQueenMoves.cs)
     ReaperMoveScene(me);  // REAPERMOVE=<turn>,<s> (ShotReaperMoves.cs)
     SingMoveScene(me);  // SINGMOVE=<turn>,<s> (ShotSingMoves.cs)
+    ColMoveScene(me);  // COLMOVE=<turn>,<s> (ShotColMoves.cs)
     GlitchScene();  // ARGLITCH=... (ShotGlitch.cs)
     EnemyModelScene(me);  // ENEMYROW=1 ENEMYSTYLE=<n> (ShotEnemyModels.cs)
     if (Environment.GetEnvironmentVariable("ZOOM") != null) {  // ZOOM=<1-2>: the scroll-wheel zoom, centred on you and held inside the arena (CameraZoom.cs)
@@ -1065,7 +1066,7 @@ static partial class Shot {
       V2 focus = me.Disp;
       string camAt = Environment.GetEnvironmentVariable("CAMAT");  // CAMAT=x,y: centre the zoom there instead of on you
       if (reaperMoves) { focus = ReaperCam(); camAt = null; }  // CAMAT=reapers|dusk|dawn (REAPERMOVE)
-      if ((camAt == "warden" || camAt == "queen" || camAt == "sing") && movesOf != null) { focus = movesOf.Disp; camAt = null; }  // CAMAT=warden|queen|sing: on the boss of WARDENMOVE, QUEENMOVE or SINGMOVE
+      if ((camAt == "warden" || camAt == "queen" || camAt == "sing" || camAt == "col") && movesOf != null) { focus = movesOf.Disp; camAt = null; }  // CAMAT=warden|queen|sing|col: on the boss of WARDENMOVE, QUEENMOVE, SINGMOVE or COLMOVE
       if (camAt == "herald") { foreach (var he in host.Game.Enemies.Values) if (he.Type == EnemyType.StormHerald) focus = he.Disp; camAt = null; }  // CAMAT=herald: on the Storm Herald
       if (camAt != null) { var cp = camAt.Split(','); focus = new V2(float.Parse(cp[0], System.Globalization.CultureInfo.InvariantCulture), float.Parse(cp[1], System.Globalization.CultureInfo.InvariantCulture)); }
       typeof(ArenaApp).GetField("camFocus", f2).SetValue(app, typeof(ArenaApp).GetMethod("HoldInView", f2).Invoke(app, new object[] { focus, V2.Zero, new V2(Game.Width, Game.Height) }));

@@ -9,7 +9,7 @@ namespace Arena
     public partial class ArenaApp
     {
         /// Which way the Colossus stands: along its charge, else as it faces.
-        float ColFacing(Enemy e) => e.Colossus != null && (e.Colossus.ChargeLeft > 0f || e.Colossus.ChargeWarn > 0f) ? e.Colossus.ChargeDir : e.Facing;
+        float ColFacing(Enemy e, float t) => CoMoves ? CoMotionOf(e, t).Face : e.Colossus != null && (e.Colossus.ChargeLeft > 0f || e.Colossus.ChargeWarn > 0f) ? e.Colossus.ChargeDir : e.Facing;
 
         /// The Colossus: a sandstone giant on two stub legs, fists like boulders; four slabs bolted on till Crumbling, charred with lava seams from
         /// the Molten Core, on its knees for the Last Stand.
