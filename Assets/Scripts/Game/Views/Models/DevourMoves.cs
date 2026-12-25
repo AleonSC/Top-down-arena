@@ -135,7 +135,7 @@ namespace Arena
             if (d.Stage == DevourStage.LastStand)  // coiled up in the middle, going round with its streams
             {
                 s.Had = d.SwallowId;
-                face = d.Arm; along = s.Clip == "Feast"; quick = 4f;
+                face = d.Arm; along = s.Clip == "Feast"; quick = tt < 1f ? 2.6f : 4f;
                 at = tt < 1f ? tt : tt - 1f;
                 return tt < 1f ? "Wind" : s.Round("Feast", ref at);
             }
@@ -186,8 +186,8 @@ namespace Arena
                     }
                     if (to > DvCurl)
                         return null;
-                    face = d.Arm; quick = 9f;
                     at = DvCurl - to;
+                    face = d.Arm; quick = 1.5f + 9f * at / DvCurl;  // (heaves itself round, slow to start)
                     return "Curl";
                 case DevourTurn.Hungry:
                     if (now && s.Meal >= 90f)
@@ -199,9 +199,10 @@ namespace Arena
                         at = DvSpit - (to - Game.DevourFirst);  // (its morsels leave it as the turn begins)
                         return begun || at < 0f ? null : "Cough";
                     }
-                    quick = 7f;
-                    if (s.Shot > 90f)
+                    quick = 5f;
+                    if (s.Shot > 90f)  // (it looks after them before it goes for one)
                     {
+                        quick = 0.6f;
                         at = DvSpit + Game.DevourFirst * tt / Mathf.Max(0.01f, tt + d.ShotIn);  // (its first ring as it lands)
                         return "Cough";
                     }
