@@ -5,7 +5,7 @@ namespace Arena
 {
     /// What the built arena looks share (ArenaKit.cs has the theme itself): a picture hung on a wall, half columns, mouldings that stand off it and are
     /// mitred at its corners, a wall top's slabs and edge, spires, and room for something round near the middle of the floor. Cathedral, Opera
-    /// stage and Sun and moon temple use it.
+    /// stage, Sun and moon temple and Basalt deep use it.
     public partial class ArenaApp
     {
         abstract partial class ArTheme

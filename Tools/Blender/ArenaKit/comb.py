@@ -11,56 +11,16 @@ from types import SimpleNamespace
 import numpy as np
 from bake import B, CUT, M, above, file, front, kit, light, look
 from kit import Mat
-from materials import mix, noise, ramp, wood
+from materials import FACES, mix, noise, ramp, rounded, wood
 from mathutils import Vector
 from solids import Edge, U, W, dice
 from wax import SIX, around, blob, comb_cell, comb_face, drip, hexa, honey, moulding, on_face, on_top, shake, soft, spill, string, wax
 
 X, Y = 800., 450.              # where everything is built: Blender's own middle, so a place there is a place on the piece
 GROUND, CRUST = 4 * M, 2 * M   # how far the floor's and the tops' pictures reach before they repeat
-FACES = []                     # each wall material's dial: turned a little for another panel (its ends stay the same)
 
 
-# --- materials that repeat ------------------------------------------------------------------------------------------------------------------
-
-def rounded(m, period, flat):
-    """Makes a material's noises repeat every `period` units: looked up round a circle that long instead of along a line. On a wall (not `flat`)
-    only along it, each circle through the same place, so all panels are alike at their ends; on the floor both ways (in four dimensions)."""
-    t = m.node_tree
-    r = period * U / (2 * math.pi)
-
-    def do(op, a, b=None):
-        n = t.nodes.new('ShaderNodeMath')
-        n.operation = op
-        for i, v in enumerate((a, b)):
-            if isinstance(v, (int, float)):
-                n.inputs[i].default_value = v
-            elif v is not None:
-                t.links.new(v, n.inputs[i])
-        return n.outputs[0]
-    xyz, join = t.nodes.new('ShaderNodeSeparateXYZ'), t.nodes.new('ShaderNodeCombineXYZ')
-    where = next(n for n in t.nodes if n.type == 'TEX_COORD')
-    t.links.new(where.outputs['Object'], xyz.inputs[0])
-    a = do('DIVIDE', xyz.outputs[0], r)
-    w = None
-    if flat:
-        b = do('DIVIDE', xyz.outputs[1], r)
-        parts = [do('MULTIPLY', do('SINE', a), r), do('MULTIPLY', do('COSINE', a), r), do('MULTIPLY', do('SINE', b), r)]
-        w = do('MULTIPLY', do('COSINE', b), r)
-    else:
-        dial = t.nodes.new('ShaderNodeValue')
-        FACES.append(dial.outputs[0])
-        a1, a0 = do('ADD', a, dial.outputs[0]), dial.outputs[0]
-        parts = [do('MULTIPLY', do('SUBTRACT', do('SINE', a1), do('SINE', a0)), r), do('MULTIPLY', do('SUBTRACT', do('COSINE', a1), do('COSINE', a0)), r), do('ADD', xyz.outputs[2], xyz.outputs[1])]
-    for i, v in enumerate(parts):
-        t.links.new(v, join.inputs[i])
-    for n in [n for n in t.nodes if n.type == 'TEX_NOISE']:
-        if w is not None:
-            n.noise_dimensions = '4D'
-            t.links.new(w, n.inputs['W'])
-        t.links.new(join.outputs[0], n.inputs['Vector'])
-    return m
-
+# --- materials --------------------------------------------------------------------------------------------------------------------------
 
 def amber(name, light, thin, thick):
     """Honey in a cell: deeper in some places than others."""

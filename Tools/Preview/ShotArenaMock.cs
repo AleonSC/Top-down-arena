@@ -11,6 +11,10 @@ partial class Shot {
     var g = host.Game; g.Enemies.Clear(); g.Bullets.Clear(); g.Zones.Clear(); g.Minions.Clear(); g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear();
     var spawn = typeof(Game).GetMethod("SpawnEnemyAt", f2);
     var foe = new V2(1000f, 440f);
+    if (Environment.GetEnvironmentVariable("MOCKHEAVY") != null) {  // every other crate a heavy one
+      var crates = new System.Collections.Generic.List<Prop>(g.Props.Values);
+      for (int i = 0; i < crates.Count; i += 2) if (crates[i].Kind == PropKind.Crate) { g.Props.Remove(crates[i].Id); g.AddProp(PropKind.HeavyCrate, crates[i].Pos).Age = 5f; }
+    }
     int n = 0;
     foreach (var p in g.Players.Values) {
       var at = p == me ? new V2(655f, 505f) : n++ == 0 ? new V2(748f, 432f) : new V2(545f, 440f);

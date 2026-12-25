@@ -1,6 +1,6 @@
 """The arena looks' materials: concrete, painted steel, stencilled paint, wood, and letters cut from the game's fonts. Used by the mockup's looks
 (looks.py) and by the kit the game itself draws with (../ArenaKit)."""
-import os, sys
+import math, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', 'Desk'))
 import bpy
@@ -44,6 +44,48 @@ def bump(m, *layers):
             m.link(last, b.inputs['Normal'])
         last = b.outputs[0]
     m.link(last, 'Normal')
+
+
+FACES = []  # each wall material's dial (rounded): turned a little for another panel, its ends stay the same
+
+
+def rounded(m, period, flat):
+    """Makes a material's noises repeat every `period` units: looked up round a circle that long instead of along a line. On a wall (not `flat`)
+    only along it, each circle through the same place, so all panels are alike at their ends; on the floor both ways (in four dimensions)."""
+    t = m.node_tree
+    r = period * U / (2 * math.pi)
+
+    def do(op, a, b=None):
+        n = t.nodes.new('ShaderNodeMath')
+        n.operation = op
+        for i, v in enumerate((a, b)):
+            if isinstance(v, (int, float)):
+                n.inputs[i].default_value = v
+            elif v is not None:
+                t.links.new(v, n.inputs[i])
+        return n.outputs[0]
+    xyz, join = t.nodes.new('ShaderNodeSeparateXYZ'), t.nodes.new('ShaderNodeCombineXYZ')
+    where = next(n for n in t.nodes if n.type == 'TEX_COORD')
+    t.links.new(where.outputs['Object'], xyz.inputs[0])
+    a = do('DIVIDE', xyz.outputs[0], r)
+    w = None
+    if flat:
+        b = do('DIVIDE', xyz.outputs[1], r)
+        parts = [do('MULTIPLY', do('SINE', a), r), do('MULTIPLY', do('COSINE', a), r), do('MULTIPLY', do('SINE', b), r)]
+        w = do('MULTIPLY', do('COSINE', b), r)
+    else:
+        dial = t.nodes.new('ShaderNodeValue')
+        FACES.append(dial.outputs[0])
+        a1, a0 = do('ADD', a, dial.outputs[0]), dial.outputs[0]
+        parts = [do('MULTIPLY', do('SUBTRACT', do('SINE', a1), do('SINE', a0)), r), do('MULTIPLY', do('SUBTRACT', do('COSINE', a1), do('COSINE', a0)), r), do('ADD', xyz.outputs[2], xyz.outputs[1])]
+    for i, v in enumerate(parts):
+        t.links.new(v, join.inputs[i])
+    for n in [n for n in t.nodes if n.type == 'TEX_NOISE']:
+        if w is not None:
+            n.noise_dimensions = '4D'
+            t.links.new(w, n.inputs['W'])
+        t.links.new(join.outputs[0], n.inputs['Vector'])
+    return m
 
 
 def painted(name, color, rough=.42, metal=.35, wear=.12, worn=(.42, .47, .52)):
