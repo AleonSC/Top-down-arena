@@ -1,5 +1,6 @@
 #!/bin/bash
 # Usage: Tools/Blender/build.sh <model>   (warden, colossus, devourer, duelist, eclipse, herald, lich, queen, reapers, singularity, hive, cult, infall, court, quarry, larder, squall, zombies)
+#        Tools/Blender/build.sh wardenmoves                (the Warden's animations and his coat's cloth: WardenMoves.bytes, 20 s; BLEND=<file.blend> saves the scene too)
 #        Tools/Blender/build.sh hive [Worker Soldier ...]   (the Hive faction and the Queen's HiveDrone, HiveDroneGold, HiveBomber, HiveEgg: those, or all twelve)
 #        Tools/Blender/build.sh cult [Wisp Acolyte ...]     (the Twin Reapers' cult: those, or all eight)
 #        Tools/Blender/build.sh penumbral [Ember Nova ...] (the Eclipse's faction, the Penumbral Court: those, or all eight)
@@ -17,6 +18,7 @@
 #        Tools/Blender/build.sh opera                      (the Duelist's: Opera.bytes, 5 minutes)
 #        Tools/Blender/build.sh sunmoon                    (the Eclipse's: SunMoon.bytes, 5 minutes)
 #        Tools/Blender/build.sh basalt                     (the Colossus's: Basalt.bytes, 5 minutes)
+#        Tools/Blender/build.sh horizon                    (the Singularity's: Horizon.bytes, 20 seconds)
 #        Tools/Blender/build.sh graveyard                  (the Lich's: Graveyard.bytes, 5 minutes)
 # QUICK=1: the finest level only, to look at a model while you work on it.
 # Runs Tools/Blender/<model>.py in Blender (the bpy package, no window) and writes Assets/Resources/Models/<Model>.bytes: about 10 s (the
@@ -43,8 +45,9 @@ case "$1" in
   quarry) "$V/bin/python" quarry.py "$out" "${@:2}" ;;
   larder) "$V/bin/python" larder.py "$out" "${@:2}" ;;
   zombies) "$V/bin/pip" install -q scikit-image scipy; "$V/bin/python" zombies.py "$out" "${@:2}" ;;
-  cellblock|comb|cathedral|opera|sunmoon|basalt|graveyard) "$V/bin/pip" install -q pillow scikit-image scipy OpenEXR; "$V/bin/python" "ArenaKit/$1.py" ;;
+  cellblock|comb|cathedral|opera|sunmoon|basalt|graveyard|horizon) "$V/bin/pip" install -q pillow scikit-image scipy OpenEXR; "$V/bin/python" "ArenaKit/$1.py" ;;
   queen) "$V/bin/python" queen.py "$out/HiveQueen.bytes" ;;
   herald) "$V/bin/python" herald.py "$out/StormHerald.bytes" ;;
+  wardenmoves) "$V/bin/python" warden_moves.py "$out/WardenMoves.bytes" ;;
   *) "$V/bin/python" "$1.py" "$out/${1^}.bytes" ;;
 esac

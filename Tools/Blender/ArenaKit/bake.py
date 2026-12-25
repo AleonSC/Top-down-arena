@@ -1,10 +1,11 @@
 """Takes the pieces of an arena kit for the game's 3D view (Assets/Scripts/Game/Views/Arena/): each built on its own, seen straight on with its own
-relief, dirt and soft shade, all on one picture. A kit's script (cellblock.py, comb.py, ...) says how each is built and calls kit().
+relief, dirt and soft shade, all on one picture. A kit's script (cellblock.py, comb.py, ...) says how each is built and calls kit(); one that
+paints its pictures itself (horizon.py) gives them with their margin.
 Settings:  ONLY=door0,slab1  just those, nothing written     SHEET=<file.png>  the picture to look at (and <file>-relief.png)     SPP  samples (48)     JOBS  at once (4)
 File: "KIT1"; the picture's size; a count, each piece: name (a length byte, ASCII), its place in the picture x y w h (shorts, from the top left), its middle
 colour r g b (bytes), its kind (PICTURE; PAINT, the picture is how much of it there is; CUT, cut out: how much is below it, by the height of the
 piece named "cut"); then the picture (a length and a JPEG), and its relief the same way, half as big: which way each place faces (red: right, green: up, a
-half: straight out) and how bright it is under a hard moon against the soft light of the picture (blue, a half: the same)."""
+half: straight out) and how bright it is under a hard moon against the soft light of the picture (blue, a half: the same); a kit that's all painted has none."""
 import io, math, os, struct, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..', 'ArenaMockup'), os.path.join(HERE, '..', 'Desk')]
@@ -85,6 +86,8 @@ def bake(name, piece):
         if o.name not in ('Eye', 'Sun'):
             bpy.data.objects.remove(o, do_unlink=True)
     aim = build()
+    if isinstance(aim, np.ndarray):
+        return aim, np.full((*aim.shape[:2], 3), 128, np.uint8)  # (painted, not modelled: horizon.py)
     B.done(name)
     aim()
     r = S.render
@@ -243,7 +246,7 @@ def kit(pieces, out):
         a = a[EDGE:-EDGE, EDGE:-EDGE]
         mid = np.average(a.reshape(-1, 3), 0, how).round().astype(int)
         b.append(say(n, place[n][0] + EDGE, place[n][1] + EDGE, a.shape[1], a.shape[0], mid, min(pieces[n][4], CUT)))
-    for a, q in ((sheet, 92), (under, 90)):
+    for a, q in ((sheet, 92), (under, 90)) if any((v != 128).any() for v in bumps.values()) else ((sheet, 92),):
         jpg = io.BytesIO()
         Image.fromarray(a).save(jpg, 'JPEG', quality=q, subsampling=0, optimize=True)
         b += [struct.pack('<i', len(jpg.getvalue())), jpg.getvalue()]

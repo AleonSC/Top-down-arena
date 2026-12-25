@@ -8,7 +8,7 @@ namespace Arena
     /// which boss has one; the others keep the plain walls. This file: picking the theme, its sheet, and putting its pieces in the frame;
     /// ArenaLay.cs lays walls, tops and floor and lights them; ArenaParts.cs has what the built themes share; CellblockArena.cs is the Warden's
     /// theme, CombArena.cs the Hive Queen's, CathedralArena.cs the Twin Reapers', SunMoonArena.cs the Eclipse's, OperaArena.cs
-    /// the Duelist's, BasaltArena.cs the Colossus's, GraveyardArena.cs the Lich's.
+    /// the Duelist's, BasaltArena.cs the Colossus's, GraveyardArena.cs the Lich's, HorizonArena.cs the Singularity's.
     public partial class ArenaApp
     {
         /// A theme: its sheet's pieces by name, what goes where (the rest is its own code: Dress, Crate), and its light.
@@ -45,6 +45,8 @@ namespace Arena
             public abstract void DressRun(ArenaApp a, ArRun r);
             public abstract void DressTop(ArenaApp a, ArPiece top, float x0, float y0, float x1, float y1, bool alongX, float length);
             public abstract void DressFloor(ArenaApp a);
+            /// What else is on a pillar's ith side and on its lid (its middle, how wide).
+            public virtual void DressPillar(ArenaApp a, ArPiece side, ArPiece lid, V2 c, float r, int i) { }
             /// A crate's pieces: its top, its side; its height.
             public abstract void Crate(Prop p, out string top, out string side, out float h);
             /// What else is on a crate, whose top is at z: always as many quads for one crate (pushed a little, each keeps its light);
@@ -52,7 +54,7 @@ namespace Arena
             public virtual void DressCrate(ArenaApp a, ArPiece k, Prop p, float z) { }
         }
 
-        static readonly ArTheme ArCellblock = new CellblockTheme(), ArComb = new CombTheme(), ArCathedral = new CathedralTheme(), ArSunMoon = new SunMoonTheme(), ArOpera = new OperaTheme(), ArBasalt = new BasaltTheme(), ArGraveyard = new GraveyardTheme();
+        static readonly ArTheme ArCellblock = new CellblockTheme(), ArComb = new CombTheme(), ArCathedral = new CathedralTheme(), ArSunMoon = new SunMoonTheme(), ArOpera = new OperaTheme(), ArBasalt = new BasaltTheme(), ArGraveyard = new GraveyardTheme(), ArHorizon = new HorizonTheme();
 
         /// The bosses with an arena of their own (the others: the plain walls, for now).
         static ArTheme ArThemeOf(EnemyType boss)
@@ -68,6 +70,7 @@ namespace Arena
                 case EnemyType.Duelist: return ArOpera;
                 case EnemyType.Lich: return ArGraveyard;
                 case EnemyType.Eclipse: return ArSunMoon;
+                case EnemyType.Singularity: return ArHorizon;
                 default: return null;
             }
         }
@@ -174,6 +177,9 @@ namespace Arena
             public Color Own, La, Lb, Lc, Ld;
             public Vector2 Ga, Gb, Gc, Gd;  // each corner's light from the lamps, for the picture's relief: its colour, and where it comes from (ArPack); 0: no relief, L is all its light
             public Vector3 Out;           // which way it faces; zero: its colour is what it is, whatever the light
+            public bool Glow;             // it adds its light to what's there
+            public float Base, Loop, Flow;    // Loop over 0: its picture runs along, Flow of the sheet a second, from Base on round again every Loop
+            public float Lean0, Lean1;    // how much further along the picture its corners D and C are than A and B
         }
 
         /// A picture's stretch u0..u1, v0..v1 (each 0..1) on a quad in colour c (white: as it was made).
@@ -232,20 +238,24 @@ namespace Arena
             bool pic = q.U0 != 0f;
             if (pic && (q.U0 < 0f || q.V0 < 0f) && !pvGpu)
                 return;  // (paint, a cut-out: only the shader knows its shape)
-            float k = q.Out.x == 0f && q.Out.y == 0f && q.Out.z == 0f ? arDim : (0.2f + 0.8f * arShow) * arDim;
+            float k = q.Glow ? arShow * arDim : q.Out.x == 0f && q.Out.y == 0f && q.Out.z == 0f ? arDim : (0.2f + 0.8f * arShow) * arDim;
+            bool was = pvGlowNow;
+            pvGlowNow |= q.Glow;
             Color ca = ArDim(q.La, k), cb = ArDim(q.Lb, k), cc = ArDim(q.Lc, k), cd = ArDim(q.Ld, k);
             glCur = ca; PvVtx(a); glCur = cb; PvVtx(b); glCur = cc; PvVtx(c);
             glCur = ca; PvVtx(a); glCur = cc; PvVtx(c); glCur = cd; PvVtx(d);
+            pvGlowNow = was;
             if (!pic || !pvGpu)
                 return;
             int n = pvV.Count;
             for (int i = n - 6; i < n; i++)
                 arAt.Add(i);
+            float u = q.Loop > 0f && !arCalm ? Mathf.Repeat(q.U0 - q.Base + Time.time * q.Flow, q.Loop) - (q.U0 - q.Base) : 0f;
             bool dim = k != 1f && q.Ga.y != 0f;
-            var ua = new Vector4(q.U0, q.V0, dim ? ArDim(q.Ga.x, k) : q.Ga.x, q.Ga.y);
-            var ub = new Vector4(q.Turn ? q.U0 : q.U1, q.Turn ? q.V1 : q.V0, dim ? ArDim(q.Gb.x, k) : q.Gb.x, q.Gb.y);
-            var uc = new Vector4(q.U1, q.V1, dim ? ArDim(q.Gc.x, k) : q.Gc.x, q.Gc.y);
-            var ud = new Vector4(q.Turn ? q.U1 : q.U0, q.Turn ? q.V0 : q.V1, dim ? ArDim(q.Gd.x, k) : q.Gd.x, q.Gd.y);
+            var ua = new Vector4(q.U0 + u, q.V0, dim ? ArDim(q.Ga.x, k) : q.Ga.x, q.Ga.y);
+            var ub = new Vector4(q.Turn ? q.U0 : q.U1 + u, q.Turn ? q.V1 : q.V0, dim ? ArDim(q.Gb.x, k) : q.Gb.x, q.Gb.y);
+            var uc = new Vector4(q.U1 + q.Lean1 + u, q.V1, dim ? ArDim(q.Gc.x, k) : q.Gc.x, q.Gc.y);
+            var ud = new Vector4(q.Turn ? q.U1 : q.U0 + q.Lean0 + u, q.Turn ? q.V0 : q.V1, dim ? ArDim(q.Gd.x, k) : q.Gd.x, q.Gd.y);
             arUv.Add(ua); arUv.Add(ub); arUv.Add(uc);
             arUv.Add(ua); arUv.Add(uc); arUv.Add(ud);
         }

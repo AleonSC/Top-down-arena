@@ -93,6 +93,8 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # NIMBUS=<s since a strike, -1 none> [NIMBUSSTORM=<s into the Eye of the Storm> NIMBUSBOLT=1] (the Nimbus, Anvil look; mode hud).
 # pacman (mode): PACKEYS=l1.7,u0.6 (steer left then up), PACFRIGHT=5 (ghosts blue), PACDIE=0.7, PACOVER=1, PACPAUSE=1 (PacmanUi.cs).
 # MECH=Easy|Normal|Hard|Nightmare (the run's mechanics tier, Docs/DifficultyTiers.md; e.g. the Warden's bar has no Last Stand cell on Easy).
+# WARDENMOVE=<turn, -<turn>: from the breather before it, ToLockdown|ToRiot|ToLastStand, Blind or Dazed>[,<s into it>[,<deg you stand from him>[,<how far>]]] (the Warden playing that turn of his through the real fight, on an empty floor; WARDENLOG=1 when each volley leaves; CAMAT=warden; ShotWardenMoves.cs;
+#   NINJA=0 VIEW=3d ZOOM=3 CAMAT=warden shot.sh x hud -50 9 1, or clip.sh to play on).
 # WARDENTRANS=<to 1-3>,<s> (the Warden's 5 s phase change into Lockdown/Riot/Last Stand that far in; a negative s: in that phase; WARDENHP=<health>[,<armor>]; KNIGHT=1 ZOOM=2.6 CAMAT=800,470 shot.sh x hud 3 1 1).
 # RIOTERS=1 (a pack of Rioters with a Guard and a Thug; mode hud, ZOOM=3 for a close look).
 # THUGRAGE=1 (four Thugs at full, 2/3, 1/3 and 5% health: the red halo growing; NINJA=0 ZOOM=3).
@@ -108,7 +110,7 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # PROPSHEET=1 (every prop and pickup in front of you; with VIEW=3d ZOOM=3 or FPV=0: their models, Game/Views/Models/PropModels.cs; ShotProps.cs).
 # GPU=1 (with VIEW=3d: also records the frame as it goes to the graphics card, for gpu.py, which draws it with the real shaders; GPU=2 models as triangles, GPULIGHT=pixel, GPUFINE=0; ShotGpu.cs, Docs/ViewGpu.md).
 # MOCKFIGHT=1 (three players against the Warden's faction in the core, standing still: MOCKFIGHT=1 NINJA=0 HUDMODE=2 MAPVIEW=2,2,1 VIEW=3d ZOOM=1.5 CAMAT=800,440
-#   shot.sh x hud 1 1 3; MOCKFIGHT=hive the Hive Queen's faction, =queen herself, =cult the Twin Reapers', =twins the two of them, =court the Duelist's, =duel himself with his decoys, =horde the Lich's, =lich himself, =penumbral the Eclipse's, =eclipse itself, =quarry the Colossus's, =colossus itself (MOCKSTAGE=0-3 its phase, 1 by default), =larder the Devourer's, =devourer itself; MOCKHEAVY=1 every other crate heavy; CAMROTANG=<deg> turns the camera; ShotArenaMock.cs).
+#   shot.sh x hud 1 1 3; MOCKFIGHT=hive the Hive Queen's faction, =queen herself, =cult the Twin Reapers', =twins the two of them, =court the Duelist's, =duel himself with his decoys, =horde the Lich's, =lich himself, =penumbral the Eclipse's, =eclipse itself, =infall the Singularity's, =hole itself, =quarry the Colossus's, =colossus itself (MOCKSTAGE=0-3 its phase, 1 by default), =larder the Devourer's, =devourer itself; MOCKHEAVY=1 every other crate heavy; CAMROTANG=<deg> turns the camera; ShotArenaMock.cs).
 # VIEW=3d[,<tilt deg>] (the 3D view, Game/Views/ThreeD/: tilt from straight down, 35-70, 50 by default).
 # ARGLITCH=run:5|run:50|start|early|late|crash|load[,<s>] (the Warden's arena slipping between waves, crashing as he dies, rendering in; run and start: the run's own state starts it all; with GPU=1 VIEW=3d
 #   WALLBOSS=Warden MOCKFIGHT=1 as above; GLITCHCLIP=<from>:<to>:<fps> writes x-000.gpu, ... for gpu.py; ShotGlitch.cs).

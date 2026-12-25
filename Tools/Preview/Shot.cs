@@ -1050,6 +1050,7 @@ static partial class Shot {
     ReaperLookScene(me);  // MOCKUP: REAPERLOOK= (ShotReaperLook.cs)
     ModelSheet(me);  // MODELSHEET=enemies|minions|zones|shots|cards (ShotModels.cs)
     ArenaMockScene(me);  // MOCKFIGHT=1 (ShotArenaMock.cs)
+    WardenMoveScene(me);  // WARDENMOVE=<turn>,<s> (ShotWardenMoves.cs)
     GlitchScene();  // ARGLITCH=... (ShotGlitch.cs)
     EnemyModelScene(me);  // ENEMYROW=1 ENEMYSTYLE=<n> (ShotEnemyModels.cs)
     if (Environment.GetEnvironmentVariable("ZOOM") != null) {  // ZOOM=<1-2>: the scroll-wheel zoom, centred on you and held inside the arena (CameraZoom.cs)
@@ -1060,6 +1061,7 @@ static partial class Shot {
       typeof(ArenaApp).GetField("camZoom", f2).SetValue(app, z);
       V2 focus = me.Disp;
       string camAt = Environment.GetEnvironmentVariable("CAMAT");  // CAMAT=x,y: centre the zoom there instead of on you
+      if (camAt == "warden" && movesOf != null) { focus = movesOf.Disp; camAt = null; }  // CAMAT=warden: on the Warden of WARDENMOVE
       if (camAt == "herald") { foreach (var he in host.Game.Enemies.Values) if (he.Type == EnemyType.StormHerald) focus = he.Disp; camAt = null; }  // CAMAT=herald: on the Storm Herald
       if (camAt != null) { var cp = camAt.Split(','); focus = new V2(float.Parse(cp[0], System.Globalization.CultureInfo.InvariantCulture), float.Parse(cp[1], System.Globalization.CultureInfo.InvariantCulture)); }
       typeof(ArenaApp).GetField("camFocus", f2).SetValue(app, typeof(ArenaApp).GetMethod("HoldInView", f2).Invoke(app, new object[] { focus, V2.Zero, new V2(Game.Width, Game.Height) }));

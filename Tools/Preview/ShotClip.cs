@@ -17,6 +17,9 @@ static partial class Shot {
       Time.deltaTime = Time.unscaledDeltaTime = step / 60f; Time.frameCount++;
       GL.Tris.Clear(); GUI.Log.Clear();
       Event.current = new Event { mousePosition = Event.current.mousePosition };
+      if (movesOf != null && Environment.GetEnvironmentVariable("CAMAT") == "warden") {  // (WARDENMOVE: the camera goes with him, not leaning toward the pointer)
+        typeof(ArenaApp).GetField("camFocus", f2).SetValue(app, movesOf.Disp); typeof(ArenaApp).GetField("tdLean", f2).SetValue(app, V2.Zero);
+      }
       draw.Invoke(app, null);
       DrawMode();
       Event.current.type = EventType.Repaint; edges.Invoke(app, null);
