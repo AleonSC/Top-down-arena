@@ -151,7 +151,11 @@ static partial class Program
                 if (!e.Def.IsBoss) e.Hp = 0f;
             var w = Find(s[0], EnemyType.Warden);
             if (w != null)
+            {
                 me.Pos = w.Pos + new V2(0f, 170f);
+                if (w.Warden.Turn == WardenTurn.Light)
+                    w.Warden.TurnT = w.Warden.TurnLen;  // (his 18 s searchlight turn fires nothing to parry, and ends in his net: on to the next)
+            }
             s[1].Game.Players[2].Pos = new V2(60f, Game.Height - 60f);
             foreach (var b in s[0].Game.Bullets.Values)
                 if (b.Owner == 1 && (b.Kind == Defs.ArcaneShot || b.Kind == Defs.ParryNeedle) && seen.Add(b.Id))
@@ -164,7 +168,7 @@ static partial class Program
         Run(s, dt, 1f, null, pin);  // shield down long enough that raising it is a fresh parry
         s[0].Game.Bot = true;       // aims at the Warden
         s[0].Game.HoldParry = true;
-        Run(s, dt, 40f, () => reflected > 10 && counter, pin);  // up to 40 s: the Warden rests between its attacks, and fires nothing in its 18 s searchlight turn (12 s in; its entrance shifts when they fall)
+        Run(s, dt, 40f, () => reflected > 10 && counter, pin);  // up to 40 s: the Warden rests between its attacks (its entrance shifts when they fall)
         s[0].Game.HoldParry = false;
         float plain = 12f * me.Stats.DmgMult;
         Console.WriteLine("  mirror/riposte: {0} shots reflected, strongest {1:0.0} (plain reflect {2:0.0}), counterstance {3}", reflected, biggestReflect, plain, counter);
