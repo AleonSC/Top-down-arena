@@ -46,9 +46,9 @@ namespace Arena
             public float HaloR;
         }
 
-        /// Along the wall, turned to the camera round its length; or standing (B right over A), turned round its middle. Facing: lit there as what
+        /// Along the wall, turned to the camera round its length; or standing (B right over A, or Stands: it leans), turned round its middle. Facing: lit there as what
         /// faces that way (zero: Col as it is).
-        struct ArWire { public Vector3 A, B, Facing; public float Half; public string Pic; public Color Col; public float U0, U1; }
+        struct ArWire { public Vector3 A, B, Facing; public float Half; public string Pic; public Color Col; public float U0, U1; public bool Stands; }
 
         ArTheme arLaid;  // what's laid is this theme's
         readonly List<PvRect> arBoxes = new List<PvRect>();   // the walls and rooms it was laid for
@@ -758,7 +758,7 @@ namespace Arena
                 arDim = dim;
                 if (p.Wires != null)
                     foreach (var w in p.Wires)
-                        ArPutWire(w, w.A.x == w.B.x && w.A.y == w.B.y ? right : Mathf.Abs(w.B.x - w.A.x) > Mathf.Abs(w.B.y - w.A.y) ? upX : upY);
+                        ArPutWire(w, w.Stands || w.A.x == w.B.x && w.A.y == w.B.y ? right : Mathf.Abs(w.B.x - w.A.x) > Mathf.Abs(w.B.y - w.A.y) ? upX : upY);
                 arDim = 1f;
                 if (p.Glow && p.HaloR > 0f)
                     ArHalo(c, p.Halo, p.HaloR, 10);
@@ -794,7 +794,7 @@ namespace Arena
         void ArPutWire(in ArWire w, Vector3 across)
         {
             var o = across * w.Half;
-            bool stands = w.A.x == w.B.x && w.A.y == w.B.y;
+            bool stands = w.Stands || w.A.x == w.B.x && w.A.y == w.B.y;
             var q = ArOf(w.Pic, w.A - o, stands ? w.A + o : w.B - o, w.B + o, stands ? w.B - o : w.A + o, new Vector3(0f, 0f, 1f), w.Col, w.U0, 0f, w.U1, 1f);
             q.La = q.Lb = q.Lc = q.Ld = w.Col;
             ArPut(q);
@@ -857,6 +857,12 @@ namespace Arena
                     }
                     q.La.a = q.Lb.a = q.Lc.a = q.Ld.a = a;
                     k.Quads[i] = q;
+                }
+                for (int i = 0; !moved && k.Wires != null && had.Wires != null && i < k.Wires.Length && i < had.Wires.Length; i++)
+                {
+                    var f = k.Wires[i].Facing;
+                    if (f.x != 0f || f.y != 0f || f.z != 0f)
+                        k.Wires[i].Col = had.Wires[i].Col.WithAlpha(a);
                 }
                 k.Lit = true;
                 arCrates[p.Id] = k;

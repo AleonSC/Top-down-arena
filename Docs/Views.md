@@ -9,7 +9,7 @@ the sample for every class and weapon); the Holo player model for every class be
 
 How the 3D view is drawn on the graphics card: `Docs/ViewGpu.md`.
 
-The arena's own look for a boss (the Warden's Cellblock, the Hive Queen's Wild comb, the Twin Reapers' Cathedral, the Duelist's Opera stage, Dec 24; the Eclipse's Sun and moon temple, the Colossus's Basalt deep, the Lich's Graveyard, the Singularity's Event horizon and the Storm Herald's Storm coast, Dec 25): "Arena looks" below. The 3D view's camera turns freely (Dec 24): `CameraRotate.cs`.
+The arena's own look for a boss (the Warden's Cellblock, the Hive Queen's Wild comb, the Twin Reapers' Cathedral, the Duelist's Opera stage, Dec 24; the Eclipse's Sun and moon temple, the Colossus's Basalt deep, the Lich's Graveyard, the Singularity's Event horizon, the Storm Herald's Storm coast and the Devourer's Throat, Dec 25): "Arena looks" below. The 3D view's camera turns freely (Dec 24): `CameraRotate.cs`.
 
 ## Goal
 
@@ -132,9 +132,8 @@ Assets/Resources/Views/<View>/   any textures/materials a view needs (none yet)
 
 ## Arena looks
 
-**Built for the Warden, the Hive Queen, the Twin Reapers, the Duelist** (Dec 24)**, the Eclipse, the Colossus, the Lich, the Singularity and the Storm Herald** (Dec 25): the owner picked Cellblock, Wild comb, Cathedral,
-Opera stage, Sun and moon temple, Basalt deep, Graveyard, Event horizon and Storm coast from looks mocked up in Blender (`Tools/Blender/ArenaMockup/`). The other bosses get theirs later and keep the plain walls until then
-(the Devourer: three looks mocked up in Blender, Dec 25, waiting for the owner's pick).
+**Built for the Warden, the Hive Queen, the Twin Reapers, the Duelist** (Dec 24)**, the Eclipse, the Colossus, the Lich, the Singularity, the Storm Herald and the Devourer** (Dec 25): the owner picked Cellblock, Wild comb, Cathedral,
+Opera stage, Sun and moon temple, Basalt deep, Graveyard, Event horizon, Storm coast and Throat from looks mocked up in Blender (`Tools/Blender/ArenaMockup/`). The other bosses get theirs later and keep the plain walls until then.
 
 - **When:** 3D view only, while the walls would wear that boss's colour (his approach waves and his fight). Not in Survival, a pocket arena or the Cell Editor.
 - **How:** one picture of baked pieces a theme (`Tools/Blender/ArenaKit/`, `Assets/Resources/Arena/<Kit>.bytes`), laid by rule along the walls the map
@@ -168,13 +167,17 @@ Opera stage, Sun and moon temple, Basalt deep, Graveyard, Event horizon and Stor
   from the clock (`StormCoastWeather.cs`, `ArTheme.Live`); water off the tops and out of the drains, foam and the sea are pictures that slide (`Flow`). His strikes are amber and pale
   blue rings, so the floor has nothing round on it, lightning keeps to the wall tops, and the rain is thin enough to read shots through. Reduced effects: no rain, cloud or
   lightning, and the waves stand still. What stands out from a wall was baked looking down 40 degrees, as the game's camera does, so it matches the mockup at the default tilt.
+- **Throat keeps its floor dark:** the Devourer's bites and pulls are drawn red on the floor, its acid is green, its Jaws are rows of teeth and its morsels lie there as meat,
+  so the floor is wine-dark lining with none of those on it, and no lamp is green. The walls have no joints you can see: every panel's folds and marbling
+  end alike, and a rib lies over the place. The lip is two cut-outs, its front and its top, so the wall's edge is lumpy from any side. The fangs are pictures
+  that turn to the camera round their feet and still lean into the arena (`ArWire.Stands`).
 - **Light:** each side's own, plus every lamp a wall doesn't hide (a lamp can have its own colour and reach), worked out at the pieces' corners the first time they're seen and kept until a wall
   near them changes. Every picture has its bumps with it, so the lamps light each brick's edge on its own and the joints go dark (Docs/ViewGpu.md "Pictures").
 - **Shadows** (Dec 25; `ArenaShade.cs`): what hangs or stands on a wall throws its own shape on it, a cornice a dark line under it, a wall that stands out its edge down the next one (not in Event horizon, whose walls are light), crates one on the
   floor. All fall the way the walls' own do on the floor, and are darker than on the plain arena (`ArThrown`). Shadows on the walls are laid with the pieces, so they cost nothing to work out each frame.
 - **Cost:** a frame costs the processor what the plain walls do. A changed wall costs 25-40 ms once, on the frame it changes (the preview tool, an Expanding arena).
 - **Without the graphics card's version** (Docs/ViewGpu.md) the pieces are drawn in their middle colours, without the pictures.
-- **Another boss:** a bake script, a class like `CombTheme`, `SunMoonTheme`, `BasaltTheme`, `HorizonTheme` or `StormCoastTheme` (which piece goes where, its light; what they share is in `ArenaParts.cs`), its boss in `ArThemeOf` (`ArenaKit.cs`).
+- **Another boss:** a bake script, a class like `CombTheme`, `SunMoonTheme`, `BasaltTheme`, `ThroatTheme`, `HorizonTheme` or `StormCoastTheme` (which piece goes where, its light; what they share is in `ArenaParts.cs`), its boss in `ArThemeOf` (`ArenaKit.cs`).
 
 ## The sector crashes
 
