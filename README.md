@@ -3037,11 +3037,25 @@ Shielder's or Riot Shield's front) ricochets off, tumbling, with a bright spark;
 its own colour with a small ring (its name and the wave, the arena dimming for a moment). A boss's death bursts in
 waves. Mocked up first in [`Docs/Mockups/visual-flair.html`](Docs/Mockups/visual-flair.html).
 
-**Music:** the game has **no music of its own**: it plays the tracks you add, and is silent (sound effects aside) with none.
-Add them in Unity or from files (both below). The **Music** slider controls all of it.
+**Music:** the game generates none: it plays the songs in the project (in `Assets/Resources/Music`; so far the main menu, the lobby, the Warden's waves and the Warden) and the tracks you add,
+and is silent (sound effects aside) where there's none. Add them in Unity or from files (both below). The **Music** slider controls all of it.
 
-**Your own music in Unity:** make a **Music Pack** (Assets > Create > Arena > Music Pack, saved as `Assets/Resources/MusicPack`)
-and assign clips, with a volume each:
+**Your own music by file name (simplest):** put songs in `Assets/Resources/Music`, named after where they play. Capitals, spaces, dashes and a
+last "music" or "theme" don't matter (`main_menu.mp3`, `Hive Queen theme.ogg`):
+
+| File name | Plays |
+|---|---|
+| `Menu` (or `Main Menu`) | on the main menu, and in the lobby when there's no `Lobby` |
+| `Lobby` | in the lobby |
+| `Battle` (or `Gameplay`, `Waves`) | during a run's waves |
+| `Boss` (or `Boss Fight`) | under every boss without a song of its own |
+| a boss's name: `Warden`, `Hive Queen`, `Twin Reapers`, ... (or `Riot Captain`) | under that boss |
+| a boss's name and `Waves`: `Warden Waves`, ... | during the waves leading up to that boss |
+
+Any other name is a loose *Custom* track for the music player. The Console says at start which were found (`Arena music: ...`).
+
+**Or with a Music Pack:** make one (Assets > Create > Arena > Music Pack, saved as `Assets/Resources/MusicPack`)
+and assign clips, with a volume each. A clip in the pack goes before a file named for the same place:
 
 - **Main Menu**, and **Lobby** (left empty, the menu clip plays on in the lobby).
 - **Wave Battle** for a run's waves, or a track per faction (**Factions**: pick the boss; it plays during the regular waves
@@ -3050,15 +3064,13 @@ and assign clips, with a volume each:
   keeps the waves' music.
 - **Tracks:** extra songs for the music player, with your own title and mood.
 
-A slot you leave empty is silent. With no Main Menu, Lobby, Wave Battle or Faction clip at all, **Automatic** plays your loose tracks (Tracks,
+A place with no song is silent. With none at all for the menu, lobby and waves, **Automatic** plays your loose tracks (Tracks,
 `Assets/Resources/Music` and the music folder) one after another instead, everywhere but under a boss with its own clip.
-The Console says at start what was found (`Arena music: ...`).
 
-Or just drop audio files into `Assets/Resources/Music`: they appear in the music player as *Custom* tracks, no setup (for long
-songs set the clip's Load Type to Streaming). Code: `Game/MusicPack.cs`, `LoadMusicPack` in `MusicPlayerUi.cs`.
+For long songs set the clip's Load Type to Streaming. Code: `MusicNames` in `Game/MusicLibrary.cs`, `Game/MusicPack.cs`, `LoadMusicPack` in `MusicPlayerUi.cs`.
 
 **Music player** (Settings > Audio > *Music player*): every track you added, to play everywhere (menus and matches) instead of the
-Music Pack's own choices until you pick **Automatic** again. Controls: Prev / Play-Pause / Next, Shuffle, Repeat (all, or this
+automatic music until you pick **Automatic** again. Controls: Prev / Play-Pause / Next, Shuffle, Repeat (all, or this
 one), a progress bar, and "Boss themes still play" (on by default: a boss with a clip of its own swaps it in, then your track
 returns). Wheel scrolls the list. Your pick, shuffle, repeat and boss themes are saved per profile (a new profile starts on
 Automatic with the defaults).

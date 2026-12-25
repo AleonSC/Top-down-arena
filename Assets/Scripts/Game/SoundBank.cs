@@ -175,9 +175,9 @@ namespace Arena
         static EnemyType OneReaper(EnemyType boss) => Game.IsReaper(boss) ? EnemyType.ReaperOfDusk : boss;  // (the Twin Reapers share a slot)
 
         /// The Music Pack slot of a boss (or a faction's mini-boss), playing while it's on the field.
-        public static string BossTrackId(EnemyType boss) => bossIds[(int)boss] ?? (bossIds[(int)boss] = "boss:" + OneReaper(boss));
+        public static string BossTrackId(EnemyType boss) => bossIds[(int)boss] ?? (bossIds[(int)boss] = MusicLibrary.BossPrefix + OneReaper(boss));
         /// The Music Pack slot of a faction's own wave battle track (MusicPack.Factions).
-        public static string FactionTrackId(EnemyType boss) => factionIds[(int)boss] ?? (factionIds[(int)boss] = "faction:" + OneReaper(boss));
+        public static string FactionTrackId(EnemyType boss) => factionIds[(int)boss] ?? (factionIds[(int)boss] = MusicLibrary.FactionPrefix + OneReaper(boss));
 
         /// A Music Pack slot's clip, ready to switch to: the slot's id, or null when you gave it no clip.
         public string PackTrack(string id)
