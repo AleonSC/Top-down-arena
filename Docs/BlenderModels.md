@@ -10,7 +10,7 @@ the figure built in code. Waiting for the owner's pick. Top-down is unchanged.
 | Warden | yes | `WardenBlender.cs`, his moves animated (`WardenMoves.cs`) |
 | Colossus | yes | `ColossusBlender.cs`, its moves animated (`ColMoves.cs`) |
 | Duelist (and his decoys) | yes | `DuelistBlender.cs`, his moves animated (`DuelMoves.cs`) |
-| Lich (and the Wraith) | yes | `LichBlender.cs` |
+| Lich (and the Wraith) | yes | `LichBlender.cs`, his moves animated (`LichMoves.cs`) |
 | Twin Reapers, Dual Reaper | yes | `ReaperBlender.cs`, their moves animated (`ReaperMoves.cs`) |
 | Storm Herald | yes | `HeraldBlender.cs` |
 | Hive Queen | yes | `QueenBlender.cs`, her moves animated (`QueenMoves.cs`) |
@@ -360,6 +360,35 @@ Status: **built (Dec 25)**, 3D view only; top-down is unchanged. His decoys play
 
 A new clip: `m.clip(name, length, loops)` in `duelist_moves.py`, then a case in `DlClip` (`DuelMoves.cs`).
 
+## The Lich's moves
+
+Status: **built (Dec 25)**, 3D view only; top-down is unchanged.
+
+- `Tools/Blender/lich_moves.py` has the 24 clips, 20 for the sorcerer and 4 for the Wraith he becomes: the hips, chest, head and jaw, each hand, his staff's way and where along it he holds it, which way the elbows and the open palm go,
+  how bright the staff and the flame in his hand burn, and his robe, mantle and the Wraith's shroud simulated as cloth. `Tools/Blender/build.sh lichmoves` writes `Assets/Resources/Models/LichMoves.bytes` (0.9 MB).
+  `ONLY=<clip>` builds one, `CLOTH=0` leaves the cloth out, `BLEND=<file.blend>` saves the scene.
+- `LichMoves.cs` picks the clip and its time (`LiClip`; the Final Rite's `LiRiteClip`), solves the arms and draws the figure (`LiSorcerer`, `LiWraith`), hangs the model's cloth on the simulated sheets (`BmHungCloth`, `BossMoves.cs`: the
+  Reapers' too), sends the soul beam out of his staff's head (`LiBeamFrom`) and draws the light his staff and claws leave (`LiTrail`). Without the file he's posed in code as before (`LichBlender.cs`).
+- **On the shot, always**: `LichState.ShotIn`, `ShotEvery`, `Arm` and `RiseIn` (`LichBeat` in `Core/Lich.cs`; suite `lichbeat`). The sweep, prisons, spirits, his fading and the broken phylacteries go by the fight's own clocks; `SweepDir`
+  says which way he heaves the beam before it fires.
+
+| Turn | What he does |
+|---|---|
+| Soul fans | flings a handful of green fire down each red lane, one hand's throw and then the other way |
+| Rings | heaves the staff up in both hands and stamps it down as the ring leaves |
+| Raise dead | plunges his claw to the floor and drags the dead up out of it, then points the staff at you |
+| Soul sweep | throws the staff down before him in both hands, braces, and heaves the beam round |
+| Bone prisons | sows the spikes with an open hand, raises them, shuts his fist and wrenches it down as they close |
+| Wailing spirits | curls round the souls and flings them out, stirs them, then sends each one off, by staff and by hand |
+| Grave hop | folds up round his staff and fades; rises arms wide out of the next grave as its ring leaves |
+| Dead hands | plunges his claw into the floor for one stir, stamps his staff on it for the next, and heaves up as the hands burst out |
+| Soul storm | arms flung out, turns and turns on the spot with the staff leading a stream; turns back at half way |
+| Phylacteries broken | knocked back, then bowed over his staff for as long as he can be hurt |
+| Change of phase | drinks the souls in and bursts with them; folds down and comes up a spectre |
+| Final Rite | tears his cloak off as the Wraith: both claws down for each ring, a claw slashed for each fan, the dead hauled up in both |
+
+A new clip: `m.clip(name, length, loops)` in `lich_moves.py`, then a case in `LiClip` (`LichMoves.cs`).
+
 ## The heroes
 
 `heroes.py` builds a file a class (`build.sh heroes [Knight ...]`: 15 to 35 s each, all three roles in it), from `hero_kit.py` (a body, limbs, hands, boots, straps, cloth,
@@ -515,7 +544,7 @@ Eight players walking with their weapons, one of each class, the whole scene (4.
 ## Previews
 
 `VIEW=3d NINJA=0 MODELCLEAN=1 MODELSHEET=enemies:Warden MODELTURN=0.5 ZOOM=4 CAMAT=600,300 Tools/Preview/shot.sh x hud 1 -50 1`; add
-`WARDENOLD=1` for the figure built in code. His moves, through the real fight: `WARDENMOVE=Fan,0 NINJA=0 VIEW=3d ZOOM=3 CAMAT=warden FRAMES=60 CLIPSTEP=2 FPS=30 Tools/Preview/clip.sh fan hud -50 9 1`; the Queen's: `QUEENMOVE=Bombers,0,20 CAMAT=queen` the same way, the Reapers': `REAPERMOVE=Lines,0 CAMAT=dusk` (or `dawn`, `reapers`), the Singularity's: `SINGMOVE=-Slingshot,0.4 CAMAT=sing` (`-`: from the breather before that turn), the Colossus's: `COLMOVE=-Stomps CAMAT=col`, the Duelist's: `DUELMOVE=-Lunge CAMAT=duel` (also `Parried`, `ToMasquerade`, `ToToTheDeath`, `ToLastStand`). The bees: `MODELSHEET=enemies:Worker,Soldier~p1,Hornet~p1~wind0.7,HoneyLobber~lob0.8` (each with its state:
+`WARDENOLD=1` for the figure built in code. His moves, through the real fight: `WARDENMOVE=Fan,0 NINJA=0 VIEW=3d ZOOM=3 CAMAT=warden FRAMES=60 CLIPSTEP=2 FPS=30 Tools/Preview/clip.sh fan hud -50 9 1`; the Queen's: `QUEENMOVE=Bombers,0,20 CAMAT=queen` the same way, the Reapers': `REAPERMOVE=Lines,0 CAMAT=dusk` (or `dawn`, `reapers`), the Singularity's: `SINGMOVE=-Slingshot,0.4 CAMAT=sing` (`-`: from the breather before that turn), the Colossus's: `COLMOVE=-Stomps CAMAT=col`, the Duelist's: `DUELMOVE=-Lunge CAMAT=duel` (also `Parried`, `ToMasquerade`, `ToToTheDeath`, `ToLastStand`), the Lich's: `LICHMOVE=-Sweep CAMAT=lich` (also `Open`, `ToHarvest`, `ToUndeath`, `ToLastStand`). The bees: `MODELSHEET=enemies:Worker,Soldier~p1,Hornet~p1~wind0.7,HoneyLobber~lob0.8` (each with its state:
 `MODELPOSE` in `ShotModels.cs`), `HIVEOLD=1` for the ones built in code. The Queen's own: `enemies:HiveDrone,HiveDrone~guard,HiveBomber~p2,HiveEgg~h0.4` (HiveDrone: a Shard with her in
 the room; `~guard`: shielding her), `minions:HiveDrone,HiveDrone~dazed,HiveBomber`, and her eggs in the air with `FLANKERS=1 QUEENHOLD=lay,0.35`.
 The cult: `enemies:Wisp,Acolyte~p1~s0.4,ScytheWraith~p2,Mourner~p1,Lamplighter~wind0.9,Gravedigger~h0.2`, `CULTOLD=1` for the ones built in code.
