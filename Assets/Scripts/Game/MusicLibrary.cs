@@ -62,11 +62,78 @@ namespace Arena
         }
     }
 
+    /// The boss (or faction mini-boss) a Music Pack slot is for. The Music Pack asset stores the number, so each keeps its own for good
+    /// and a new boss takes the next one (EnemyType's numbers move whenever an enemy is added, which left slots on the wrong enemy).
+    public enum MusicBoss
+    {
+        None = 0,  // not picked yet (what Unity gives a slot added to the list)
+        Warden = 1001, HiveQueen = 1002, TwinReapers = 1003, Singularity = 1004, Colossus = 1005, Duelist = 1006, Lich = 1007,
+        StormHerald = 1008, Devourer = 1009, Eclipse = 1010, RiotCaptain = 1011,
+    }
+
+    public static class MusicBosses
+    {
+        /// The enemy whose music it is (ReaperOfDusk stands for both Twin Reapers). False for None.
+        public static bool TryEnemy(MusicBoss boss, out EnemyType enemy)
+        {
+            enemy = EnemyType.ReaperOfDusk;
+            return boss == MusicBoss.TwinReapers || boss != MusicBoss.None && Enum.IsDefined(typeof(MusicBoss), boss) && Enum.TryParse(boss.ToString(), out enemy);
+        }
+
+        // Slots saved before MusicBoss hold EnemyType's number of the day: every numbering there was, newest first. (History: never add to it.)
+        static readonly Dictionary<int, MusicBoss>[] old =
+        {
+            Numbering(119, 49, 77, 76, 99, 14, 23, 56, 112, 20, 26, 79),   // Dec 5, 2026
+            Numbering(118, 49, 77, 76, 98, 14, 23, 56, 111, 20, 26, 79),   // Nov 30
+            Numbering(117, 49, 77, 76, 97, 14, 23, 56, 110, 20, 26, 79),   // Nov 26 (name order)
+            Numbering(3, 7, 8, 9, 10, 11, 12, 14, 16, 17, 18, 83),         // Nov 18
+            Numbering(4, 11, 12, 13, 14, 19, 20, 22, 24, 25, 26, 107),     // Nov 4
+        };
+
+        static Dictionary<int, MusicBoss> Numbering(int warden, int queen, int dusk, int dawn, int singularity, int colossus, int duelist, int lich, int herald, int devourer, int eclipse, int captain) =>
+            new Dictionary<int, MusicBoss>
+            {
+                { warden, MusicBoss.Warden }, { queen, MusicBoss.HiveQueen }, { dusk, MusicBoss.TwinReapers }, { dawn, MusicBoss.TwinReapers },
+                { singularity, MusicBoss.Singularity }, { colossus, MusicBoss.Colossus }, { duelist, MusicBoss.Duelist }, { lich, MusicBoss.Lich },
+                { herald, MusicBoss.StormHerald }, { devourer, MusicBoss.Devourer }, { eclipse, MusicBoss.Eclipse }, { captain, MusicBoss.RiotCaptain },
+            };
+
+        static bool IsOld(MusicBoss b) => b > MusicBoss.None && b < MusicBoss.Warden;
+
+        /// Turns a slot list's old numbers into bosses, in place. The same number meant different bosses over time (14 was the Singularity,
+        /// the Lich, then the Colossus), so the list is read in the numbering that makes the most of its slots bosses (the newest, on a
+        /// tie), and a slot that isn't one there in the newest where it is. One that never was a boss becomes None.
+        public static void FixOldNumbers(List<MusicBoss> slots)
+        {
+            Dictionary<int, MusicBoss> best = null;
+            int most = 0;
+            foreach (var numbering in old)
+            {
+                int fits = slots.FindAll(b => IsOld(b) && numbering.ContainsKey((int)b)).Count;
+                if (fits > most)
+                {
+                    most = fits;
+                    best = numbering;
+                }
+            }
+            for (int i = 0; i < slots.Count; i++)
+            {
+                if (!IsOld(slots[i]))
+                    continue;
+                int number = (int)slots[i];
+                var from = best != null && best.ContainsKey(number) ? best : Array.Find(old, n => n.ContainsKey(number));
+                slots[i] = from == null ? MusicBoss.None : from[number];
+            }
+        }
+    }
+
     /// What the music player has chosen: a track that plays everywhere in place of the automatic music (null =
-    /// automatic), plus shuffle and repeat. Pure logic; the UI (MusicPlayerUi.cs) and SoundBank do the rest.
+    /// automatic), plus shuffle and repeat. On automatic it can also take your loose tracks in turn (Auto). Pure logic; the UI (MusicPlayerUi.cs) and SoundBank do the rest.
     public class Jukebox
     {
         public string Selected;            // a MusicLibrary id, or null for "Automatic: the game picks"
+        public string Auto;                // on Automatic, the loose track that's on (StartAuto); null when the Music Pack picks
+        public string Current => Selected ?? Auto;
         public bool Shuffle;
         public bool RepeatOne;             // false: go on to the next track when one ends
         public bool BossThemes = true;     // a boss with a clip of its own in the Music Pack still plays it
@@ -85,14 +152,32 @@ namespace Arena
             Selected = MusicLibrary.IndexOf(id) >= 0 ? id : null;
         }
 
-        /// The track after number `at` in the list, round to `at` itself: past any file that couldn't be read. Null if there's none.
-        static string After(int at)
+        /// Automatic with a Music Pack that has nothing for the menus and waves (or no pack): your loose tracks (Assets/Resources/Music,
+        /// the pack's Tracks and the music folder) play in turn, so music you only dropped in a folder is heard. Call every frame of it.
+        public void StartAuto()
+        {
+            if (MusicLibrary.All.Count == 0)
+                Auto = null;
+            else if (Auto == null || MusicLibrary.IndexOf(Auto) < 0 || CustomMusic.IsFailed(Auto))
+                NextAuto();
+        }
+
+        /// Automatic's next loose track (null with none to play).
+        public void NextAuto() => Auto = PickNext(true);
+
+        static bool IsLoose(string id) => id.StartsWith(MusicLibrary.ClipPrefix, StringComparison.Ordinal) || id.StartsWith(CustomMusic.IdPrefix, StringComparison.Ordinal);
+
+        /// Whether a track can come up next: not a file that couldn't be read, and only a loose track when automatic picks it.
+        static bool CanPlay(string id, bool auto) => !CustomMusic.IsFailed(id) && (!auto || IsLoose(id));
+
+        /// The track after number `at` in the list, round to `at` itself: past any that can't play. Null if there's none.
+        static string After(int at, bool auto)
         {
             int n = MusicLibrary.All.Count;
             for (int i = 1; i <= n; i++)
             {
                 string id = MusicLibrary.All[(at + i) % n].Id;
-                if (!CustomMusic.IsFailed(id))
+                if (CanPlay(id, auto))
                     return id;
             }
             return null;
@@ -100,16 +185,16 @@ namespace Arena
 
         /// The track after the current one: random with shuffle (never the same one twice in a row, if there's another), else the
         /// next in the list. Null (back to automatic) with nothing to play.
-        public string PickNext()
+        public string PickNext(bool auto = false)
         {
-            int cur = MusicLibrary.IndexOf(Selected);
+            int cur = MusicLibrary.IndexOf(Current);
             if (Shuffle)
             {
-                var others = MusicLibrary.All.FindAll(e => e.Id != Selected && !CustomMusic.IsFailed(e.Id));
+                var others = MusicLibrary.All.FindAll(e => e.Id != Current && CanPlay(e.Id, auto));
                 if (others.Count > 0)
                     return others[rng.Next(others.Count)].Id;
             }
-            return After(cur);
+            return After(cur, auto);
         }
 
         public void Next() => Select(PickNext());
@@ -123,12 +208,12 @@ namespace Arena
                 Select(id, false);
                 return;
             }
-            int n = MusicLibrary.All.Count, cur = MusicLibrary.IndexOf(Selected);
+            int n = MusicLibrary.All.Count, cur = MusicLibrary.IndexOf(Current);
             if (n > 0)
                 Select(MusicLibrary.All[(cur <= 0 ? n : cur) - 1].Id, false);
         }
 
-        /// The track that will follow this one, loaded ahead of time (null when it repeats or nothing is chosen).
-        public string Upcoming => Selected == null || RepeatOne || Shuffle ? null : After(MusicLibrary.IndexOf(Selected));
+        /// The track that will follow this one, loaded ahead of time (null when it repeats or nothing is on).
+        public string Upcoming => Current == null || RepeatOne || Shuffle ? null : After(MusicLibrary.IndexOf(Current), Selected == null);
     }
 }

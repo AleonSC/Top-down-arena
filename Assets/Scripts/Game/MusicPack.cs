@@ -12,7 +12,8 @@ namespace Arena
     ///  - Main Menu / Lobby / Wave Battle / Bosses: what plays there.
     ///  - Factions: a battle track for the regular waves of each boss's faction (the waves leading up to that boss).
     ///  - Tracks: extra songs for the music player (Settings > Audio > Music player), with your own title and mood.
-    /// Even simpler: drop audio files into Assets/Resources/Music and they appear in the music player on their own.
+    /// Even simpler: drop audio files into Assets/Resources/Music and they appear in the music player on their own, and play in turn
+    /// on Automatic while the pack has no clip for the menus or waves (Jukebox.StartAuto).
     [CreateAssetMenu(fileName = "MusicPack", menuName = "Arena/Music Pack")]
     public class MusicPack : ScriptableObject
     {
@@ -26,7 +27,7 @@ namespace Arena
         [Serializable]
         public class BossSlot
         {
-            [Tooltip("The Twin Reapers share one slot: pick ReaperOfDusk.")] public EnemyType Boss = EnemyType.Warden;
+            [Tooltip("Whose music it is. The Twin Reapers share one slot.")] public MusicBoss Boss = MusicBoss.None;
             public Slot Music = new Slot();
         }
 
@@ -45,5 +46,20 @@ namespace Arena
         [Tooltip("Plays instead of Wave Battle during the regular waves before this boss (its faction's waves).")] public List<BossSlot> Factions = new List<BossSlot>();
         [Tooltip("Plays while this boss is on the field. Left out, the waves' music plays on.")] public List<BossSlot> Bosses = new List<BossSlot>();
         [Tooltip("Extra songs for the music player.")] public List<Extra> Tracks = new List<Extra>();
+
+        void OnValidate() => FixOldNumbers();  // (so the Inspector shows the right bosses, and saves them, too)
+
+        /// Slots saved while they still held an EnemyType number: back on the boss you picked (MusicBosses.FixOldNumbers).
+        public void FixOldNumbers()
+        {
+            foreach (var list in new[] { Factions, Bosses })
+            {
+                var bosses = list.ConvertAll(s => s == null ? MusicBoss.None : s.Boss);
+                MusicBosses.FixOldNumbers(bosses);
+                for (int i = 0; i < list.Count; i++)
+                    if (list[i] != null)
+                        list[i].Boss = bosses[i];
+            }
+        }
     }
 }
