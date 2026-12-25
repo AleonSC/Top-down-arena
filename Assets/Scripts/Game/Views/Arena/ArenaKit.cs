@@ -8,7 +8,7 @@ namespace Arena
     /// which boss has one; the others keep the plain walls. This file: picking the theme, its sheet, and putting its pieces in the frame;
     /// ArenaLay.cs lays walls, tops and floor and lights them; ArenaParts.cs has what the built themes share; CellblockArena.cs is the Warden's
     /// theme, CombArena.cs the Hive Queen's, CathedralArena.cs the Twin Reapers', SunMoonArena.cs the Eclipse's, OperaArena.cs
-    /// the Duelist's, GraveyardArena.cs the Lich's.
+    /// the Duelist's, BasaltArena.cs the Colossus's, GraveyardArena.cs the Lich's.
     public partial class ArenaApp
     {
         /// A theme: its sheet's pieces by name, what goes where (the rest is its own code: Dress, Crate), and its light.
@@ -45,11 +45,12 @@ namespace Arena
             public abstract void DressFloor(ArenaApp a);
             /// A crate's pieces: its top, its side; its height.
             public abstract void Crate(Prop p, out string top, out string side, out float h);
-            /// What else is on a crate, whose top is at z: always as many quads for one crate (pushed a little, each keeps its light).
+            /// What else is on a crate, whose top is at z: always as many quads for one crate (pushed a little, each keeps its light);
+            /// what stands up out of it, turned to the camera, is its Wires.
             public virtual void DressCrate(ArenaApp a, ArPiece k, Prop p, float z) { }
         }
 
-        static readonly ArTheme ArCellblock = new CellblockTheme(), ArComb = new CombTheme(), ArCathedral = new CathedralTheme(), ArSunMoon = new SunMoonTheme(), ArOpera = new OperaTheme(), ArGraveyard = new GraveyardTheme();
+        static readonly ArTheme ArCellblock = new CellblockTheme(), ArComb = new CombTheme(), ArCathedral = new CathedralTheme(), ArSunMoon = new SunMoonTheme(), ArOpera = new OperaTheme(), ArBasalt = new BasaltTheme(), ArGraveyard = new GraveyardTheme();
 
         /// The bosses with an arena of their own (the others: the plain walls, for now).
         static ArTheme ArThemeOf(EnemyType boss)
@@ -61,6 +62,7 @@ namespace Arena
                 case EnemyType.ReaperOfDusk:
                 case EnemyType.ReaperOfDawn:
                 case EnemyType.DualReaper: return ArCathedral;
+                case EnemyType.Colossus: return ArBasalt;
                 case EnemyType.Duelist: return ArOpera;
                 case EnemyType.Lich: return ArGraveyard;
                 case EnemyType.Eclipse: return ArSunMoon;

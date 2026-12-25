@@ -4,13 +4,14 @@ crates, each baked in Blender from the mockup's own graveyard (../ArenaMockup/ch
 Usage: ../.venv/bin/python graveyard.py [out file]     (../build.sh graveyard runs it; about 3 minutes)
 
 What gives light (the tombs' gates, the lantern) is a cut-out of its own, so the game can keep it bright where the wall is dark. The plinth's and the
-coping's moss carries on from panel to panel, and the turf from one 144 to the next (bake.py, rounded)."""
+coping's moss carries on from panel to panel, and the turf from one 144 to the next (materials.py, rounded)."""
 import numpy as np
-from bake import B, CUT, FACES, M, PAINT, above, file, front, kit, light, look, rounded
+from bake import B, CUT, M, PAINT, above, file, front, kit, light, look
 from churchyard import (COPING, PLINTH, chest_tomb, climb, courses, fall, finial, flags, grow, pier, setts, spear, stone, tomb_front, tomb_frame,
                         tomb_gate, tree, yard, arch, lantern)
 from chapel import cut
 from kit import Mat
+from materials import FACES, rounded
 from mathutils import Vector
 from solids import Edge, W, dice
 from wax import on_face

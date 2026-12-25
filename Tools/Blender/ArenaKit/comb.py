@@ -9,9 +9,9 @@ by 4 and 2 panels by 2, its far edge the same as its near one."""
 import math
 from types import SimpleNamespace
 import numpy as np
-from bake import B, CUT, FACES, M, above, file, front, kit, light, look, rounded
+from bake import B, CUT, M, above, file, front, kit, light, look
 from kit import Mat
-from materials import mix, noise, ramp, wood
+from materials import FACES, mix, noise, ramp, rounded, wood
 from mathutils import Vector
 from solids import Edge, U, W, dice
 from wax import SIX, around, blob, comb_cell, comb_face, drip, hexa, honey, moulding, on_face, on_top, shake, soft, spill, string, wax
@@ -20,7 +20,7 @@ X, Y = 800., 450.              # where everything is built: Blender's own middle
 GROUND, CRUST = 4 * M, 2 * M   # how far the floor's and the tops' pictures reach before they repeat
 
 
-# --- materials that repeat ------------------------------------------------------------------------------------------------------------------
+# --- materials --------------------------------------------------------------------------------------------------------------------------
 
 def amber(name, light, thin, thick):
     """Honey in a cell: deeper in some places than others."""
