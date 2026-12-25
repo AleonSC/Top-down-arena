@@ -10,7 +10,7 @@ namespace Arena
     {
         const float PvCastLen = 0.95f;     // a wall's shadow is this much of its height long
         const float PvCastSoft = 0.8f;     // solid this far along it, then fading out
-        const float PvCastDark = 0.62f, PvCastFar = 0.5f;  // its strength at the wall and where it starts to fade
+        const float PvCastDark = 0.62f, PvCastFar = 0.81f;  // its strength at the wall (an arena look has its own: ArThrown), and how much of that is left where it starts to fade
         const float PvBodyCastLen = 2.3f, PvBodyCastWide = 0.85f;  // a body's, against its radius
         const int PvBodyCastSides = 10;
 
@@ -33,6 +33,8 @@ namespace Arena
                 foreach (var iv in pvOpen)
                     PvEdgeShadow(new V2(cast.X < 0f ? r.X0 : r.X1, iv.x), new V2(cast.X < 0f ? r.X0 : r.X1, iv.y), cast);
             }
+            if (ArOwn)
+                ArCrateShadows();  // (Views/Arena/ArenaShade.cs)
             var d = game.ActiveLayout;
             if (d == null || cast.Length < 1f)
                 return;
@@ -45,7 +47,7 @@ namespace Arena
         /// The shadow a wall's edge (p to q) throws along `cast`.
         void PvEdgeShadow(V2 p, V2 q, V2 cast)
         {
-            Rgba near = new Rgba(0f, 0f, 0.01f, PvCastDark), far = near.WithAlpha(PvCastFar), gone = near.WithAlpha(0f);
+            Rgba near = new Rgba(0f, 0f, 0.01f, ArOwn ? ArThrown : PvCastDark), far = near.WithAlpha(near.A * PvCastFar), gone = near.WithAlpha(0f);
             V2 mid = cast * PvCastSoft;
             VTri(p, near, q, near, q + mid, far);
             VTri(p, near, q + mid, far, p + mid, far);

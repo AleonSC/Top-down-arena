@@ -25,6 +25,7 @@ namespace Arena
             public HorizonTheme()
             {
                 Kit = "Horizon";
+                Shining = true;
                 Ground = "ground";
                 GroundOver = Walls;
                 Tops = new[] { "top" };

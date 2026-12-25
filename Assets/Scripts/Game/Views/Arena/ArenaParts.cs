@@ -43,12 +43,14 @@ namespace Arena
                 var c = new Color(own, own, own, 1f);
                 var q = way < 0f ? a.ArOf(pic, e0, m0, m1, e1, face, c, 0f, 0f, 0.5f, 1f) : a.ArOf(pic, m0, e0, e1, m1, face, c, 0.5f, 0f, 1f, 1f);
                 q.Side = true;
+                if (way > 0f && q.V0 >= 0f)  // (a cut-out throws its own shape: ArShade)
+                    ArBeside(p, r, end - 1f, 6f, low, high);
                 p.Quads.Add(q);
                 if (past <= 0f)
                     return;
                 float s0 = way < 0f ? s : s - past, u = 0.5f * past / half, u0 = way < 0f ? 0.5f : 0.5f - u, v = clear / (high - low);
                 q = a.ArOf(pic, r.At(s0, low + clear, 4f), r.At(s0 + past, low + clear, 4f), r.At(s0 + past, high - clear, 4f), r.At(s0, high - clear, 4f), face, c, u0, v, u0 + u, 1f - v);
-                q.Side = true;
+                q.Side = q.Bare = true;
                 p.Quads.Add(q);
             }
 
@@ -76,7 +78,7 @@ namespace Arena
                     {
                         float z0 = j * 24f, z1 = z0 + 24f;
                         var q = a.ArOf(pic, r.At(s0, z0, d0), r.At(s1, z0, d1), r.At(s1, z1, d1), r.At(s0, z1, d0), new Vector3(r.Out.X, r.Out.Y, 0f), new Color(own, own, own, 1f), u0, z0 / PvWallH, u1, z1 / PvWallH);
-                        q.Side = true;
+                        q.Side = q.Bare = true;  // (its sides would throw shadows on each other)
                         p.Quads.Add(q);
                     }
                 }

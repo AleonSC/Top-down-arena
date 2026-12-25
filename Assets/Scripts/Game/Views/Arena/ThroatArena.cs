@@ -45,6 +45,7 @@ namespace Arena
                 Floor = new Color(0.70f, 0.64f, 0.74f);
                 LampLight = new Color(0.98f, 0.56f, 0.26f);
                 LampReach = 190f;
+                FootStands = FootOut;  // (no Eave: the lip is a cut-out and throws its own lumpy shadow)
                 LampZ = 48f;
                 Beyond = new Color(0.045f, 0.016f, 0.024f);
             }
@@ -96,6 +97,7 @@ namespace Arena
                     float s = Mathf.Lerp(s0 + 6f, s1 - 6f, ArDice(here.x, here.y, 13));
                     var q = Hung(a, ArOneOf(Drools, here.x, here.y, 14), r, s, 8f, 37.5f, 73.5f, 7.6f, s0, s1);
                     q.Own = Spit;
+                    q.Bare = true;
                     p.Quads.Add(q);
                 }
                 if (s0 < 0.5f && Corner(a, r, 0f, 1f))

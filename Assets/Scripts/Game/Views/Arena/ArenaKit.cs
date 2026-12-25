@@ -27,6 +27,9 @@ namespace Arena
             public float Wide;            // from there to its side wall
             public Color South, West, East, North, Up, Floor;  // the light with no lamp near, on each side of a wall (arena y down: South faces the unturned camera), a wall's top, the floor
             public Color LampLight;       // what a lamp adds right under it
+            public float EaveLow, EaveOut;  // what stands out along the top of its walls throws a shadow down them: how high its underside is, how far out it reaches (0: nothing does)
+            public float FootStands;      // how far their foot stands out
+            public bool Shining;          // its walls are all light: none throws a shadow on another
             public float LampReach, LampZ;
             public Color Edge;            // a wall top's worn edge
             public Color Beyond;          // the ground past the arena's edge
@@ -81,7 +84,7 @@ namespace Arena
 
         ArTheme arNow;    // this frame's theme (null: the plain walls)
         ArTheme arHeld;   // the one whose sheet is loaded
-        Texture2D arSheet;
+        Texture2D arSheet, arBumps;  // its pictures; their relief
         readonly Dictionary<string, ArPic> arPics = new Dictionary<string, ArPic>();
         float arCutDown;
         ArTheme arBroken;  // (its sheet can't be read)
@@ -112,7 +115,7 @@ namespace Arena
                 ArLay();
         }
 
-        /// A theme's sheet: "KIT1", its pieces (Tools/Blender/ArenaKit/bake.py says how they're written), a JPEG.
+        /// A theme's sheet: "KIT1", its pieces (Tools/Blender/ArenaKit/bake.py says how they're written), a JPEG and its relief, another.
         bool ArLoad(ArTheme t)
         {
             if (arBroken == t)
@@ -126,6 +129,8 @@ namespace Arena
             }
             arPics.Clear();
             arCutDown = 0f;
+            if (arSheet != null) Destroy(arSheet);  // (the last boss's: tens of MB)
+            if (arBumps != null) Destroy(arBumps);
             using (var b = new System.IO.BinaryReader(new System.IO.MemoryStream(file.bytes)))
             {
                 b.ReadInt32();
@@ -142,15 +147,22 @@ namespace Arena
                     if (name == "cut")
                         arCutDown = ph / h;
                 }
-                arSheet = new Texture2D(2, 2, TextureFormat.RGBA32, true, true);
-                arSheet.LoadImage(b.ReadBytes(b.ReadInt32()), true);
-                arSheet.wrapMode = TextureWrapMode.Clamp;
-                arSheet.filterMode = FilterMode.Trilinear;
-                arSheet.anisoLevel = 8;  // (the floor is seen at a slant)
+                arSheet = ArPicture(b);
+                arBumps = b.BaseStream.Position < b.BaseStream.Length ? ArPicture(b) : null;  // (an older sheet has none)
             }
             arHeld = t;
             arLaid = null;
             return true;
+        }
+
+        static Texture2D ArPicture(System.IO.BinaryReader b)
+        {
+            var t = new Texture2D(2, 2, TextureFormat.RGBA32, true, true);
+            t.LoadImage(b.ReadBytes(b.ReadInt32()), true);
+            t.wrapMode = TextureWrapMode.Clamp;
+            t.filterMode = FilterMode.Trilinear;
+            t.anisoLevel = 8;  // (the floor is seen at a slant)
+            return t;
         }
 
         // --- A piece's quads ----------------------------------------------------------------------------------------------------------------
@@ -163,7 +175,10 @@ namespace Arena
             public float U0, V0, U1, V1;  // U0 0: plain; negative: paint; V0 negative: a cut-out
             public bool Turn;             // the picture lies on its side
             public bool Side;             // on a wall's face, but not flat on it: left out when it turns its back
+            public bool Bare;             // a cut-out that throws no shadow on the wall (ArenaShade.cs)
+            public float UA, UB;          // where on the sheet the whole of its picture begins and ends
             public Color Own, La, Lb, Lc, Ld;
+            public Vector2 Ga, Gb, Gc, Gd;  // each corner's light from the lamps, for the picture's relief: its colour, and where it comes from (ArPack); 0: no relief, L is all its light
             public Vector3 Out;           // which way it faces; zero: its colour is what it is, whatever the light
             public bool Glow;             // it adds its light to what's there
             public float Base, Loop, Flow;    // Loop over 0: its picture runs along, Flow of the sheet a second, from Base on round again every Loop
@@ -179,14 +194,40 @@ namespace Arena
             float s = p.Paint ? -1f : 1f, up = p.Cut ? -1f : 1f;
             q.U0 = s * Mathf.Lerp(p.U0, p.U1, u0); q.U1 = s * Mathf.Lerp(p.U0, p.U1, u1);
             q.V0 = up * Mathf.Lerp(p.V0, p.V1, v0); q.V1 = up * Mathf.Lerp(p.V0, p.V1, v1);
+            q.UA = p.U0; q.UB = p.U1;
             if (!p.Paint && !pvGpu)
                 q.Own = new Color(own.r * p.Mid.r, own.g * p.Mid.g, own.b * p.Mid.b, own.a);  // (no pictures without the graphics card: its middle colour)
             return q;
         }
 
         readonly List<int> arAt = new List<int>(4096);            // the frame's corners with a picture on them (in pvV)
-        readonly List<Vector2> arUv = new List<Vector2>(4096);    // and where in the sheet each is
-        Vector2[] arCorner = new Vector2[0];                      // every corner's, for the card (ProjectionGpu.cs)
+        readonly List<Vector4> arUv = new List<Vector4>(4096);    // and where in the sheet each is, and its lamps' light (ArQuad.G)
+        Vector4[] arCorner = new Vector4[0];                      // every corner's, for the card (ProjectionGpu.cs)
+
+        /// Three numbers 0..1 in one, as the shader takes them (View.shader, PvThree).
+        static float ArPack(float x, float y, float z) => Mathf.Round(Mathf.Clamp01(x) * 255f) * 65536f + Mathf.Round(Mathf.Clamp01(y) * 255f) * 256f + Mathf.Round(Mathf.Clamp01(z) * 255f);
+
+        static Vector3 ArUnpack(float v)
+        {
+            float r = Mathf.Floor(v / 65536f), g = Mathf.Floor((v - r * 65536f) / 256f);
+            return new Vector3(r, g, v - r * 65536f - g * 256f) * (1f / 255f);
+        }
+
+        /// The lamps' light, k times as bright.
+        static float ArDim(float lamps, float k)
+        {
+            var c = ArUnpack(lamps) * Mathf.Sqrt(k);  // (packed as its root)
+            return ArPack(c.x, c.y, c.z);
+        }
+
+        /// Between two corners' light from the lamps.
+        static Vector2 ArBetween(Vector2 a, Vector2 b, float f)
+        {
+            if (a.y == 0f)
+                return a;
+            Vector3 c = Vector3.Lerp(ArUnpack(a.x), ArUnpack(b.x), f), w = Vector3.Lerp(ArUnpack(a.y - 1f), ArUnpack(b.y - 1f), f);
+            return new Vector2(ArPack(c.x, c.y, c.z), ArPack(w.x, w.y, w.z) + 1f);
+        }
 
         void ArPut(in ArQuad q)
         {
@@ -213,9 +254,11 @@ namespace Arena
             for (int i = n - 6; i < n; i++)
                 arAt.Add(i);
             float u = q.Loop > 0f && !arCalm ? Mathf.Repeat(q.U0 - q.Base + Time.time * q.Flow, q.Loop) - (q.U0 - q.Base) : 0f;
-            var ua = new Vector2(q.U0 + u, q.V0);
-            var uc = new Vector2(q.U1 + q.Lean1 + u, q.V1);
-            Vector2 ub = q.Turn ? new Vector2(q.U0, q.V1) : new Vector2(q.U1 + u, q.V0), ud = q.Turn ? new Vector2(q.U1, q.V0) : new Vector2(q.U0 + q.Lean0 + u, q.V1);
+            bool dim = k != 1f && q.Ga.y != 0f;
+            var ua = new Vector4(q.U0 + u, q.V0, dim ? ArDim(q.Ga.x, k) : q.Ga.x, q.Ga.y);
+            var ub = new Vector4(q.Turn ? q.U0 : q.U1 + u, q.Turn ? q.V1 : q.V0, dim ? ArDim(q.Gb.x, k) : q.Gb.x, q.Gb.y);
+            var uc = new Vector4(q.U1 + q.Lean1 + u, q.V1, dim ? ArDim(q.Gc.x, k) : q.Gc.x, q.Gc.y);
+            var ud = new Vector4(q.Turn ? q.U1 : q.U0 + q.Lean0 + u, q.Turn ? q.V0 : q.V1, dim ? ArDim(q.Gd.x, k) : q.Gd.x, q.Gd.y);
             arUv.Add(ua); arUv.Add(ub); arUv.Add(uc);
             arUv.Add(ua); arUv.Add(uc); arUv.Add(ud);
         }
