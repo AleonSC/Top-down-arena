@@ -499,7 +499,7 @@ def lighthouse(m, x, y, z, g=.6):
     turned(m.beam, 216, [(12, 0), (12, 22)], 20)
     turned(m.red, 238, [(17, 0), (16, 3), (8, 15), (2, 19), (.01, 26)], 24)
     head = put(227)
-    for way, far in (((-1., -.10), 1200), ((1., -.16), 900)):
+    for way, far in (((-1., .12), 1200), ((1., .08), 900)):  # (out to sea: over the arena it was a tan haze)
         d = Vector((way[0], way[1], -.02)).normalized()
         for k in range(5):
             side = UP * (.012 + .012 * k) * far
