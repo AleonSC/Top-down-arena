@@ -4,7 +4,8 @@ using UnityEngine;
 namespace Arena
 {
     /// What the built arena looks share (ArenaKit.cs has the theme itself): a picture hung on a wall, half columns, mouldings that stand off it and are
-    /// mitred at its corners, a wall top's slabs and edge, spires, and room for something round near the middle of the floor. Cathedral, Sun and moon temple and Basalt deep use it.
+    /// mitred at its corners, a wall top's slabs and edge, spires, and room for something round near the middle of the floor. Cathedral, Opera
+    /// stage, Sun and moon temple and Basalt deep use it.
     public partial class ArenaApp
     {
         abstract partial class ArTheme
@@ -75,15 +76,23 @@ namespace Arena
                 return a.ArInWall(past.x, past.y) ? -1f : a.ArInWall(under.x, under.y) ? 0f : 1f;
             }
 
+            /// How far past a top edge's end it reaches, `o` out from the wall.
+            static float Mitre(float end, float o) => o > 0f || end > 0f ? end * o : 0f;
+
             /// The cornice from above, from `outer` over the wall's face (at `low`) to `inner` in from its edge: v0..v1 of its picture.
             protected static void Cope(ArenaApp a, ArPiece top, string pic, bool alongX, float line, float from, float to, float way, float outer, float low, float inner, float v0, float v1)
             {
-                float e0 = Ends(a, alongX, line, way, from - 2f), e1 = Ends(a, alongX, line, way, to + 2f), i0 = Mathf.Max(0f, e0), i1 = Mathf.Max(0f, e1);
+                float e0 = Ends(a, alongX, line, way, from - 2f), e1 = Ends(a, alongX, line, way, to + 2f);
                 float u = ArPart(from - (alongX ? ArLatX : ArLatY), to - from, ArPanel, out float u1);
-                Vector3 a0 = Along(alongX, line + outer * way, from - e0 * outer, low), a1 = Along(alongX, line + outer * way, to + e1 * outer, low);
-                Vector3 b0 = Along(alongX, line - inner * way, from + i0 * inner, PvWallH + 0.3f), b1 = Along(alongX, line - inner * way, to - i1 * inner, PvWallH + 0.3f);
-                bool turned = alongX == way < 0f;  // (left to right as you look at it from outside)
-                top.Quads.Add(turned ? a.ArOf(pic, a1, a0, b0, b1, Sky, Color.white, u, v0, u1, v1) : a.ArOf(pic, a0, a1, b1, b0, Sky, Color.white, u, v0, u1, v1));
+                bool turned = alongX == way < 0f, corner = e0 < 0f || e1 < 0f;  // turned: left to right as you look at it from outside
+                for (int i = 0; i < (corner ? 2 : 1); i++)  // (into an inner corner: mitred as far as the wall's face, then straight; CopeCorners fills the corner)
+                {
+                    float o0 = i == 0 ? outer : 0f, o1 = corner && i == 0 ? 0f : -inner, k0 = (outer - o0) / (outer + inner), k1 = (outer - o1) / (outer + inner);
+                    float z0 = Mathf.Lerp(low, PvWallH + 0.3f, k0), z1 = Mathf.Lerp(low, PvWallH + 0.3f, k1), p0 = Mathf.Lerp(v0, v1, k0), p1 = Mathf.Lerp(v0, v1, k1);
+                    Vector3 a0 = Along(alongX, line + o0 * way, from - Mitre(e0, o0), z0), a1 = Along(alongX, line + o0 * way, to + Mitre(e1, o0), z0);
+                    Vector3 b0 = Along(alongX, line + o1 * way, from - Mitre(e0, o1), z1), b1 = Along(alongX, line + o1 * way, to + Mitre(e1, o1), z1);
+                    top.Quads.Add(turned ? a.ArOf(pic, a1, a0, b0, b1, Sky, Color.white, u, p0, u1, p1) : a.ArOf(pic, a0, a1, b1, b0, Sky, Color.white, u, p0, u1, p1));
+                }
             }
 
             /// The cornice's own corners, where two walls meet round one: a plain bit of its picture.

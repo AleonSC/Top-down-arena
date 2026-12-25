@@ -1,14 +1,14 @@
 # Arena kits: a boss's own look for the 3D view
 
-Status: **in the game** (Dec 24): `cellblock.py`, the Warden's, `comb.py`, the Hive Queen's, `cathedral.py`, the Twin Reapers', and (Dec 25) `sunmoon.py`,
+Status: **in the game** (Dec 24): `cellblock.py`, the Warden's, `comb.py`, the Hive Queen's, `cathedral.py`, the Twin Reapers', `opera.py`, the Duelist's, and (Dec 25) `sunmoon.py`,
 the Eclipse's, and `basalt.py`, the Colossus's. The other bosses keep the plain walls until they get a theme (Docs/Views.md "Arena looks").
 
-A kit is one picture with every piece on it, baked flat in Blender from the mockup's materials (`../ArenaMockup/materials.py`, `wax.py`, `chapel.py`, `temple.py`, `columns.py`): wall panels,
+A kit is one picture with every piece on it, baked flat in Blender from the mockup's materials (`../ArenaMockup/materials.py`, `wax.py`, `chapel.py`, `theatre.py`, `temple.py`, `columns.py`): wall panels,
 floor, wall tops, crates, what hangs on the walls. The game lays the pieces by rule along whatever walls a map has
 (`Assets/Scripts/Game/Views/Arena/`), so a room drawn in the Cell Editor gets the look with nothing to set up.
 
 ```bash
-Tools/Blender/build.sh comb                        # writes Assets/Resources/Arena/Comb.bytes, about 3 minutes; or cellblock, cathedral, sunmoon, basalt
+Tools/Blender/build.sh comb                        # writes Assets/Resources/Arena/Comb.bytes, about 3 minutes; or cellblock, cathedral, opera, sunmoon, basalt
 cd Tools/Blender/ArenaKit; V=../.venv/bin/python
 ONLY=door0,slab1 SHEET=look.png $V cellblock.py    # just those pieces, to look at while you work on one; SPP=10: rough and quick
 ```
@@ -17,7 +17,7 @@ ONLY=door0,slab1 SHEET=look.png $V cellblock.py    # just those pieces, to look 
 |---|---|
 | `PICTURE` | a square of wall or floor, all of it |
 | `PAINT` | how much of it there is, in any colour (lettering, wire) |
-| `CUT` | cut out, in its own colours (honey, leaves, lamps, stained glass): how much there is lies under it on the sheet |
+| `CUT` | cut out, in its own colours (honey, leaves, lamps, stained glass, masks): how much there is lies under it on the sheet |
 | `LIT` | only what shines in it (magma), and what that throws on the rest: a cut-out, there as far as it shines; laid lit by itself over the same piece as a `PICTURE` |
 
 `bake.py` takes the pieces (four at once) and writes the sheet; a kit's script says how each is built. Pieces that carry on into each other with no
@@ -25,7 +25,7 @@ joint: `rounded` (`../ArenaMockup/materials.py`; `comb.py`, `basalt.py`). A wall
 
 To see it in the game's own drawing: `GPU=1 VIEW=3d WALLBOSS=Warden MOCKFIGHT=1 NINJA=0 HUDMODE=2 MAPVIEW=2,2,1 ZOOM=1.5 CAMAT=800,440 [CAMROTANG=<deg>]
 Tools/Preview/shot.sh x hud 1 1 3`, then `python3 Tools/Preview/gpu.py x` (the Hive Queen's: `WALLBOSS=HiveQueen MOCKFIGHT=hive`, or `=queen`; the Twin Reapers':
-`WALLBOSS=ReaperOfDusk MOCKFIGHT=cult`, or `=twins`; the Eclipse's: `WALLBOSS=Eclipse MOCKFIGHT=penumbral`, or `=eclipse`; the Colossus's:
-`WALLBOSS=Colossus MOCKFIGHT=quarry`, or `=colossus`). `MOCKHEAVY=1`: every other crate a heavy one.
+`WALLBOSS=ReaperOfDusk MOCKFIGHT=cult`, or `=twins`; the Duelist's: `WALLBOSS=Duelist MOCKFIGHT=court`, or `=duel`;
+the Eclipse's: `WALLBOSS=Eclipse MOCKFIGHT=penumbral`, or `=eclipse`; the Colossus's: `WALLBOSS=Colossus MOCKFIGHT=quarry`, or `=colossus`). `MOCKHEAVY=1`: every other crate a heavy one.
 
 A new theme: a script like these, a class like `CombTheme`, `SunMoonTheme` or `BasaltTheme` (which piece goes where, its light; what they share is in `ArenaParts.cs`), and its boss in `ArThemeOf` (`ArenaKit.cs`).
