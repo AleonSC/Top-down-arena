@@ -18,6 +18,7 @@ namespace Arena
     public sealed class AutoCamera
     {
         public const float Calm = 1.5f, Fight = 1.3f, BossFight = 1.2f, Wide = 1f;
+        public float Closer = 1f;  // times the first three: the 3D view's normal zoom is closer (CameraZoom.cs)
         public const float SideClear = 100f, TopClear = 120f, FootClear = 150f;  // screen units (the arena's at zoom 1)
         public const float Slack = 1.15f;
         public const float OutTime = 0.5f, InTime = 1f, SlideTime = 0.7f;
@@ -215,8 +216,8 @@ namespace Arena
                 boss |= f.Boss;
             }
             if (!fight)
-                return Calm;
-            float near = boss ? BossFight : Fight, far = Wide;
+                return Calm * Closer;
+            float near = (boss ? BossFight : Fight) * Closer, far = Wide;
             if (Fits(near))
                 return near;
             for (int i = 0; i < 9; i++)

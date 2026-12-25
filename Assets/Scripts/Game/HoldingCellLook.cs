@@ -3,14 +3,14 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// How the Warden's net and Holding Cells look (Core/HoldingCell.cs; mockup Docs/Mockups/warden-net-cell.html).
+    /// How the Warden's Holding Cells look (Core/HoldingCell.cs; mockup Docs/Mockups/warden-net-cell.html). His net: WardenNetLook.cs.
     ///   world   the cell block far below the arena: three cells side by side, each a 600 px floor of worn tiles with a
     ///           cot, a steel toilet and a hanging lamp, ringed by bars with a lit gap in every wall where the guards
     ///           squeeze in; an empty cell is dark. The bottom bars slide apart when the door opens.
     ///   padlock where someone was netted, out in the arena: a little barred square, a red padlock that flashes white
     ///           on each hit, and a ring that empties as their clock runs down.
-    ///   net     thrown from the Warden, spinning open on its way, then wrapped tight round the one it caught.
-    ///   camera  locked in a cell, your view moves to the cell block (CellViewFocus): the occupied cells, yours always whole.
+    ///   camera  locked in a cell, your view moves to the cell block, close on your cell in the 3D view (CellZoom, CellViewFocus): held round
+    ///           its bars as you move, leaning toward an occupied cell next door when there's room; the wheel zooms (ApartView, CameraZoom.cs).
     ///   HUD     the HOLDING CELL panel (clock, bar, what speeds it up, how the fight stands), the "-1 S" pops, the fades
     ///           in and out, and for those still fighting a strip naming who's locked up and the padlock to shoot.
     /// Preview: HOLDCELL=<s> [HOLDCELLS=2] [HOLDLOCK=1] shot.sh x hud 10 1 2 (ShotScenes.cs).
@@ -18,15 +18,22 @@ namespace Arena
     {
         static readonly Rgba CellFloor = new Rgba(0.075f, 0.1f, 0.13f), CellTile = new Rgba(0.11f, 0.14f, 0.18f);
         static readonly Rgba CellBar = new Rgba(0.5f, 0.57f, 0.64f), CellBarHi = new Rgba(0.78f, 0.84f, 0.9f), CellRail = new Rgba(0.28f, 0.33f, 0.4f);
-        static readonly Rgba CellGapGlow = new Rgba(1f, 0.68f, 0.28f), PadlockCol = new Rgba(0.95f, 0.28f, 0.25f), NetCol = new Rgba(0.82f, 0.74f, 0.55f);
+        static readonly Rgba CellGapGlow = new Rgba(1f, 0.68f, 0.28f), PadlockCol = new Rgba(0.95f, 0.28f, 0.25f);
         static readonly Color CellInk = CrtStyle.Gold;
 
         bool camCell;  // your view is on the cell block (CameraZoom.cs)
 
-        /// Where the camera looks while you're locked in: the middle of the occupied cells, holding yours whole on screen.
+        const float TdCellZoom = 1.8f, CellBarH = 58f;  // (the 3D view: the bars stand this high)
+        /// How close the view is while you're locked in, until the wheel says otherwise: Top-down has the cell whole between the bars of the HUD.
+        float CellZoom => viewNow == ViewMode.ThreeD ? TdCellZoom : 1f;
+
+        /// Where the camera looks while you're locked in. Along each of the screen's axes: with room for your whole cell between the HUD's bars,
+        /// the middle of the occupied cells as far as that room goes; closer than that, from the cell's middle to its bars as you walk there.
         V2 CellViewFocus(Player me)
         {
+            const float side = 40f, top = 162f, foot = 138f;  // kept clear at the screen's edges (arena units at zoom 1): the panel and the console
             int mine = Game.CellSlotAt(me.Pos, Game.CellZone);
+            V2 own = Game.CellCentre(mine);
             float sum = 0f;
             int n = 0;
             for (int s = 0; s < 3; s++)
@@ -35,10 +42,19 @@ namespace Arena
                     sum += Game.CellCentre(s).X;
                     n++;
                 }
-            float x = n > 0 ? sum / n : Game.CellCentre(mine).X, own = Game.CellCentre(mine).X, room = AW / 2f - Game.CellHalf - 40f;
-            x = Mathf.Clamp(x, own - room, own + room);
-            return new V2(x, Game.CellY - 12f);
+            float tilt = viewNow == ViewMode.ThreeD ? TdTiltSetting * Mathf.Deg2Rad : 0f, up = camZoom * Mathf.Cos(tilt);  // (tipped back: more floor up the screen, and the far bars stand up it)
+            float half = Game.CellHalf * (Mathf.Abs(Mathf.Cos(camAng)) + Mathf.Abs(Mathf.Sin(camAng)));
+            V2 rest = RotateView(new V2(sum / n - own.X, 0f)), you = RotateView(me.Disp - own);
+            float across = half - (AW / 2f - side) / camZoom;
+            V2 at = new V2(
+                CellAxis(-across, across, rest.X, you.X / half),
+                CellAxis((AH / 2f - top - CellBarH * Mathf.Sin(tilt) * camZoom) / up - half, half - (AH / 2f - foot) / up, rest.Y, you.Y / half));
+            return own + UnrotateView(at);
         }
+
+        /// lo..hi: how far off the cell's middle the view looks from one side of it to the other (`you`: -1..1) with it filling the screen; the other
+        /// way round, it fits with that much to spare.
+        static float CellAxis(float lo, float hi, float rest, float you) => lo > hi ? Mathf.Clamp(rest, hi, lo) : Mathf.Lerp(lo, hi, 0.5f + 0.5f * Mathf.Clamp(you * 1.15f, -1f, 1f));
 
         // --- The world ------------------------------------------------------------------------------------
 
@@ -170,47 +186,6 @@ namespace Arena
             Arc(at, 40f + 3f * Mathf.Sin(t * 4f), 1.5f, CellGapGlow.WithAlpha(0.35f), 36);  // "shoot me"
         }
 
-        /// The net, over the bodies: spinning open on its way from the Warden, then wrapped tight round them.
-        void DrawWardenNet(float t)
-        {
-            var e = game.TheWarden();
-            if (e == null || e.Warden == null || e.Warden.NetId == 0)
-                return;
-            var w = e.Warden;
-            Player p;
-            if (!game.Players.TryGetValue(w.NetId, out p))
-                return;
-            float k = w.NetT / Game.NetFlight;
-            if (k < 1f)
-            {
-                V2 from = w.NetFrom, to = p.Disp, at = V2.Lerp(from, to, k) + new V2(0f, -Mathf.Sin(k * MathX.Pi) * 70f);
-                for (float f = 0f; f < k; f += 0.06f)  // the rope trailing back to its hand
-                {
-                    V2 q = V2.Lerp(from, to, f) + new V2(0f, -Mathf.Sin(f * MathX.Pi) * 70f);
-                    Circle(q, 1.6f, NetCol.WithAlpha(0.45f), 6);
-                }
-                DrawNetMesh(at, 10f + 10f * k, w.NetT * 12f, 1f);
-                return;
-            }
-            float wrap = Mathf.Clamp01((w.NetT - Game.NetFlight) / 0.15f), r = Mathf.Lerp(38f, p.Def.BodyR + 7f, wrap);
-            DrawNetMesh(p.Disp, r, 0.3f + Mathf.Sin(t * 14f) * 0.04f * wrap, 1f);
-            if (wrap < 1f)
-                Arc(p.Disp, r + 16f * (1f - wrap), 3f, NetCol.WithAlpha(1f - wrap), 24);
-        }
-
-        void DrawNetMesh(V2 c, float r, float rot, float a)
-        {
-            V2 ux = V2.FromAngle(rot) * r, uy = V2.FromAngle(rot + MathX.Pi / 2f) * r;
-            for (int i = -3; i <= 3; i++)
-            {
-                float f = i / 3f;
-                Line(c + ux * f - uy, c + ux * f + uy, 1.4f, NetCol.WithAlpha(0.85f * a));
-                Line(c + uy * f - ux, c + uy * f + ux, 1.4f, NetCol.WithAlpha(0.85f * a));
-            }
-            foreach (var s in new[] { ux + uy, ux - uy, -ux - uy, -ux + uy })
-                Circle(c + s, 3.6f, new Rgba(0.56f, 0.54f, 0.48f, a), 8);  // the weights
-        }
-
         // --- The HUD --------------------------------------------------------------------------------------
 
         sealed class CellPop { public string Text; public float At; public Vector2 Pos; public bool Big; }
@@ -266,8 +241,8 @@ namespace Arena
             if (me == null)
                 return 0f;
             var e = game.TheWarden();
-            if (e != null && e.Warden != null && e.Warden.NetId == me.Id)
-                return Mathf.Clamp01((e.Warden.NetT - (Game.NetMoveAt - 0.6f)) / 0.5f);
+            if (e != null && e.Warden != null && e.Warden.Net != null && e.Warden.Net.Holds(me.Id))
+                return Mathf.Clamp01((e.Warden.Net.T - (Game.NetMoveAt - 0.6f)) / 0.5f);
             var cell = game.CellOf(me);
             if (cell == null)
                 return Game.InCellZone(me.Pos) && !me.Downed ? 1f : 0f;  // (moved in, the snapshot with the cell still on its way)
@@ -284,7 +259,7 @@ namespace Arena
             if (fade > 0f)
                 Ui.Fill(new Rect(0f, 0f, W, H), new Color(0f, 0f, 0f, fade));
             var e = game.TheWarden();
-            if (me != null && e != null && e.Warden != null && e.Warden.NetId == me.Id && fade > 0.3f)
+            if (me != null && e != null && e.Warden != null && e.Warden.Net != null && e.Warden.Net.Holds(me.Id) && fade > 0.3f)
                 Ui.Title(new Rect(0f, H / 2f - 40f, W, 80f), "NETTED", 54, new Color(0.95f, 0.3f, 0.3f, Mathf.Clamp01((fade - 0.3f) * 2f)));
             var mine = game.CellOf(me);
             if (mine != null && !mine.Out)
@@ -326,7 +301,13 @@ namespace Arena
                 if (c == cell || c.Out)
                     continue;
                 V2 ui = ToUi(Game.CellCentre(c.Slot) + new V2(0f, -Game.CellHalf - 56f));
-                Ui.Shadowed(new Rect(ui.X - 30f, ui.Y - 10f, 60f, 20f), Mathf.CeilToInt(c.Left).ToString(), 15, Color.white);
+                string left = Mathf.CeilToInt(c.Left).ToString();
+                if (ui.X < 60f || ui.X > W - 60f || ui.Y < 60f || ui.Y > H - 160f)  // (close in, the next cell is off the screen: its clock at the edge, on its side)
+                {
+                    ui = new V2(Mathf.Clamp(ui.X, 60f, W - 60f), Mathf.Clamp(ui.Y, 130f, H - 200f));
+                    left = Game.CellName(c.Slot) + "  " + left;
+                }
+                Ui.Shadowed(new Rect(ui.X - 50f, ui.Y - 10f, 100f, 20f), left, 15, Color.white);
             }
         }
 

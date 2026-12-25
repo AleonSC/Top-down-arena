@@ -159,5 +159,6 @@ Abilities are named by slot, not by key (keys are rebindable; the old defaults w
 | Term | Means | Code |
 |---|---|---|
 | **phase** | one part of a boss fight; a **phase change** moves to the next (never "stage") | the boss's `Stage`, `StageShift` (`Enemy.Phase` is per-enemy state, not a boss phase) |
-| **Holding Cell** | the room off the arena the Warden's **net** locks a player in (one grid cell; three side by side); its **padlock** is out in the arena where they were netted | `HoldingCell`, `HoldingCell.cs`, `WardenState.NetId` |
+| **net** | what the Warden throws at a player his searchlight caught; it lands on its **shadow** 0.95 s later, and whoever is still under it goes to a Holding Cell | `WardenNet`, `WardenState.Net` |
+| **Holding Cell** | the room off the arena the Warden's **net** locks a player in (one grid cell; three side by side); its **padlock** is out in the arena where they were netted | `HoldingCell`, `HoldingCell.cs` |
 | **cage** | what the Warden's **cage drop** (Lockdown) brings down on a player in the arena: its **shadow** first, then the bars, broken by teammates (never a Holding Cell, which is off the arena, nor the Lich's bone prison) | `WardenCage`, `WardenCage.cs`, `WardenTurn.Cage` |
