@@ -1,4 +1,4 @@
-"""The arena mockup's looks for the Storm Herald: powerhouse (coils, discharge tubes and busbars, the storm put to work), temple (his mountain-top
+"""The arena mockup's looks for the Storm Herald: powerhouse (coils, discharge tubes and busbars, the storm put to work), shrine (his mountain-top
 shrine in the wind: wet stone, green copper, thunder drums, streamers) and struck (sand that lightning has fused to glass, its branching figures
 still lit). All of them pieces a rule can lay: panels 72 along a wall, tops 36 a side, slabs of 72 on the floor. His strikes land as amber and pale
 blue rings on the floor, so floors stay dark and dull, with no light in them; lightning is only drawn on walls and along the rim."""
@@ -388,7 +388,7 @@ def powerhouse():
     return .5
 
 
-# --- temple: his shrine on the mountain -------------------------------------------------------------------------------------------------
+# --- shrine: his shrine on the mountain -------------------------------------------------------------------------------------------------
 
 def drum(m, p, axis, r, deep, put, studs=18):
     """A thunder drum facing `axis`: lacquer, two rows of copper studs, his sign on the skin. `put` is its face's frame at the skin."""
@@ -474,7 +474,7 @@ def clouds():
     B.put(m.m, vs, [(j * nx + i, (j + 1) * nx + i, (j + 1) * nx + i + 1, j * nx + i + 1) for j in range(ny - 1) for i in range(nx - 1)])
 
 
-def temple():
+def shrine():
     m, rng = SimpleNamespace(), np.random.default_rng(5)
     m.stones = [concrete('Temple stone %d' % k, c, stain=.5, rough=.62) for k, c in enumerate(((.205, .232, .285), (.238, .266, .318), (.178, .203, .255)))]
     m.pale, m.dark = concrete('Temple moulding', (.325, .355, .405), stain=.45, rough=.6), concrete('Temple plinth', (.120, .138, .176), stain=.4, rough=.55)
