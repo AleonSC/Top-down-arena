@@ -58,6 +58,7 @@ namespace Arena
                 V2 lo = game.BossLo, hi = game.BossHi;  // over the arena's box (the hub's when none is up)
                 FillRect(lo.X, lo.Y, hi.X - lo.X, hi.Y - lo.Y, new Rgba(0.35f, 0.02f, 0.08f, a));
             }
+            DvHoles(e);  // where it went into the floor and out of it (the 3D view: Views/Models/DevourMoves.cs)
             if (s.TransT > 0f)
                 return;
             // The inhale: a cone with air rushing into its mouth.
@@ -160,6 +161,8 @@ namespace Arena
                 Circle(pt.Pos, r * (0.4f + 0.6f * k), new Rgba(0f, 0f, 0f, 0.2f + 0.25f * k), 24);
                 for (int i = 0; i < 16; i += 2)  // a dashed rim
                     Arc(pt.Pos, r, 2f, BileGreen.WithAlpha(0.7f), 3, MathX.Tau * i / 16f, MathX.Tau / 16f);
+                if (DvLobbed)
+                    return;  // (the 3D view: over from its mouth, DrawDevourerAir)
                 V2 glob = pt.Pos - new V2(0f, (1f - k) * 260f);
                 Circle(glob, 13f, BileGreen, 12);
                 Circle(glob - new V2(3f, 3f), 5f, new Rgba(0.94f, 1f, 0.7f), 8);

@@ -18,7 +18,8 @@ namespace Arena
         readonly BmBone[] bmdLaid = new BmBone[DevourSteps + 1];
         BmBone bmdMouth;
         float bmdOpen, bmdSpin, bmdT, bmdFat, bmdGulp, bmdGulpBig, bmdBreath;  // (the maw's opening and a ring's turn; the body's girth, a lump in it 0-1 down it)
-        System.Func<Vector3, float, Vector3> bmdBodyWarp, bmdMawWarp;
+        System.Func<Vector3, float, Vector3> bmdBodyWarp, bmdMawWarp, bmdWormAt, bmdMawAt;
+        System.Func<Vector3, Vector3> bmdBodyWay, bmdMawWay;  // (which way a corner's side faces there: null, as it was modelled)
 
         /// The spine's frame `u` (0-9) down it: x toward its head, y its left.
         BmBone BmSpine(float u)
@@ -46,7 +47,7 @@ namespace Arena
                 side = (side - x * Vector3.Dot(side, x)).normalized;
                 Vector3 level = Vector3.Cross(Vector3.forward, x);  // (its back stays up, but where it stands on end)
                 if (level.sqrMagnitude > 0.04f)
-                    side = Vector3.Lerp(side, level.normalized * (Vector3.Dot(side, level) < 0f && i > 0 ? -1f : 1f), 0.6f).normalized;
+                    side = Vector3.Lerp(side, level.normalized * (Vector3.Dot(side, level) < 0f && (i > 0 || Mathf.Abs(x.z) > 0.6f) ? -1f : 1f), 0.6f).normalized;
                 bmdLaid[i].X = x; bmdLaid[i].Y = side; bmdLaid[i].Z = Vector3.Cross(x, side);
             }
         }
@@ -74,17 +75,34 @@ namespace Arena
             return bmdMouth.At(V3(x, Mathf.Sin(a) * r, Mathf.Cos(a) * r));
         }
 
-        void BmWarped(string group, System.Func<Vector3, float, Vector3> warp, float bias = 0f)
+        void BmWarped(string group, System.Func<Vector3, float, Vector3> warp, System.Func<Vector3, Vector3> way = null, float bias = 0f)
         {
             BmPlace(Vector3.zero, Vector3.right, Vector3.forward);
-            bmWarp = warp;
+            bmWarp = warp; bmWarpWay = way;
             BmDraw(bmM.Part(group, bmLv), 1f, bias);
+            bmWarp = null; bmWarpWay = null;
         }
+
+        bool bmdMouthUnder;  // (under the floor: DevourMoves.cs)
+        float bmdGreen, bmdRound, bmdHot, bmdUpper, bmdLower;  // (bile in its throat; how far its teeth have gone round; its throat's fire; its upper and lower hooks shut over it)
 
         bool BmDevourer(Enemy e, float t)
         {
             if (BmBoss("Devourer") == null)
                 return false;
+            if (DvMoves)
+                DvPose(e, DvMotionOf(e, t), t);  // (DevourMoves.cs)
+            else
+                BmDevourPose(e, t);
+            BmDevourParts(e, t);
+            if (DvMoves)
+                DvBreathes(e, DvMotionOf(e, t), t);
+            return true;
+        }
+
+        /// Posed in code, when Blender's moves aren't there.
+        void BmDevourPose(Enemy e, float t)
+        {
             var s = e.Devour;
             bool shift = s != null && s.TransT > 0f;
             int stage = s == null ? 0 : (int)(shift ? s.TransTo : s.Stage);
@@ -168,10 +186,11 @@ namespace Arena
             BmEaseFor(e.Id * 4, t, rate);
             Vector3 v0 = BmEase(0, V3(ahead, left, up)), v1 = BmEase(1, V3(look, turnTo, open)), v2 = BmEase(2, V3(bunch, coil, fat)), v3 = BmEase(3, V3(gulpBig, green, breath));
             look = v1.x; turnTo = v1.y; bunch = v2.x; coil = v2.y;
-            bmdT = t; bmdOpen = Mathf.Max(0f, v1.z); bmdFat = v2.z; bmdBreath = v3.z; bmdGulp = gulp; bmdGulpBig = gulp < 0f ? 0f : v3.x; green = v3.y;
+            bmdT = t; bmdOpen = Mathf.Max(0f, v1.z); bmdFat = v2.z; bmdBreath = v3.z; bmdGulp = gulp; bmdGulpBig = gulp < 0f ? 0f : v3.x; bmdGreen = v3.y;
             if (bmFlowDt > 0f && bmFlowDt < 0.4f)
                 bmFlow.V[9].x += grind * bmFlowDt;  // (how far its teeth have gone round)
-            float round = bmFlow.V[9].x, flicker = 0.6f + 0.4f * Mathf.Sin(t * 7f);
+            bmdRound = bmFlow.V[9].x; bmdHot = bmdExtra = 0f; bmdMouthUnder = false;
+            bmdUpper = bmdLower = Mathf.Lerp(0.42f, -0.38f, bmdOpen);
 
             // its spine: the head's move fading down its neck, a crawl's wave behind it
             float squeeze = Mathf.Max(0f, bunch), taut = Mathf.Max(0f, -bunch);
@@ -196,71 +215,93 @@ namespace Arena
             float tilt = 0.40f + look + 0.45f * (Mathf.Atan2(neck.X.z, Mathf.Sqrt(neck.X.x * neck.X.x + neck.X.y * neck.X.y)) - 0.32f), yaw = Mathf.Atan2(neck.X.y, Mathf.Max(0.2f, neck.X.x)) * 0.5f + turnTo;
             Vector3 fore = V3(Mathf.Cos(yaw) * Mathf.Cos(tilt), Mathf.Sin(yaw) * Mathf.Cos(tilt), Mathf.Sin(tilt));
             bmdMouth = BmBone.Along(neck.O + (neck.X + fore) * 1.3f, fore, V3(-Mathf.Cos(yaw) * Mathf.Sin(tilt), -Mathf.Sin(yaw) * Mathf.Sin(tilt), Mathf.Cos(tilt)));
-            if (bmdBodyWarp == null)
+            if (bmdWormAt == null)
             {
-                bmdBodyWarp = BmWormAt; bmdMawWarp = BmMawAt;
+                bmdWormAt = BmWormAt; bmdMawAt = BmMawAt;
             }
+            bmdBodyWarp = bmdWormAt; bmdMawWarp = bmdMawAt; bmdBodyWay = bmdMawWay = null;
+        }
 
+        /// Its parts, laid along its spine and round its mouth as they are now.
+        void BmDevourParts(Enemy e, float t)
+        {
+            var s = e.Devour;
+            bool shift = s != null && s.TransT > 0f, full = s != null && s.SwallowId != 0;
+            int stage = s == null ? 0 : (int)(shift ? s.TransTo : s.Stage);
+            var turn = s == null || shift ? DevourTurn.Rest : s.Turn;
+            float tt = s != null ? s.TurnT : 0f, flicker = 0.6f + 0.4f * Mathf.Sin(t * 7f);
             Rgba skin = stage == 0 ? Rgba.White : stage == 1 ? new Rgba(1.12f, 1.22f, 0.62f) : stage == 2 ? new Rgba(0.98f, 0.62f, 0.72f) : new Rgba(0.80f, 0.42f, 0.55f);
             if (shift)  // (from the last phase's skin to the next's)
                 skin = Rgba.White.Mix(skin, 1f - Mathf.Clamp01(s.TransT * 0.5f));
             Rgba own = stage == 1 ? BileGreen.WithAlpha(0.75f) : stage >= 2 ? new Rgba(1f, 0.22f + 0.16f * flicker, 0.14f, stage == 3 ? 0.55f + 0.35f * flicker : 0.7f) : default(Rgba);
             bmTint = skin; bmHot = own;
-            BmWarped("body", bmdBodyWarp);
+            BmWarped("body", bmdBodyWarp, bmdBodyWay);
             Rgba ivory = Rgba.White.Mix(skin, 0.3f);
             bmTint = ivory;
-            BmWarped("spines", bmdBodyWarp);
+            BmWarped("spines", bmdBodyWarp, bmdBodyWay);
             bmTint = skin;
             if (stage >= 2)
             {
                 bmHot = stage == 3 ? new Rgba(1f, 0.55f + 0.3f * flicker, 0.25f, 0.6f) : default(Rgba);
-                BmWarped("cracks", bmdBodyWarp, 0.8f);
+                BmWarped("cracks", bmdBodyWarp, bmdBodyWay, 0.8f);
             }
             bmHot = own; bmdSpin = 0f;
-            BmWarped("maw", bmdMawWarp);
-            if (full && game.Players.TryGetValue(s.SwallowId, out var eaten))
-                bmHot = eaten.Def.Color.WithAlpha(0.9f);
-            else if (green > 0.05f)
-                bmHot = BileGreen.WithAlpha(0.95f * green);
-            BmWarped("throat", bmdMawWarp);
-            bmHot = own; bmTint = ivory;
-            for (int i = 0; i < 3; i++)
-            {
-                bmdSpin = (i == 1 ? -0.55f : i == 2 ? 0.9f : 0.30f) * round;
-                BmWarped(i == 0 ? "teeth0" : i == 1 ? "teeth1" : "teeth2", bmdMawWarp);
-            }
-            float grab = Mathf.Lerp(0.42f, -0.38f, bmdOpen) + 0.05f * Mathf.Sin(t * 4f);
-            for (int i = 0; i < 4; i++)  // the four hooks: spread with it, closing over it
-            {
-                float a = (i < 2 ? 0.78f : 2.36f) * (i % 2 == 0 ? 1f : -1f), sn = Mathf.Sin(a), cs = Mathf.Cos(a), rr = 17.5f * Mathf.Lerp(0.88f, 1.03f, bmdOpen);
-                Vector3 o = bmdMouth.Way(V3(0f, sn, cs));
-                var hook = new BmBone { O = bmdMouth.At(V3(-3.5f, sn * rr, cs * rr)), X = bmdMouth.X, Z = o, Y = Vector3.Cross(o, bmdMouth.X) };
-                BmHang("hook", hook.Turn(Vector3.zero, grab + 0.06f * Mathf.Sin(t * 3f + i * 1.7f)), 0.3f);
-            }
+            if (!bmdMouthUnder)
+                BmDevourMaw(s, stage, turn, full, own, skin, ivory, t);
 
             if (full && game.Players.TryGetValue(s.SwallowId, out var inside))  // who it swallowed, shining through its side
             {
-                var lump = BmSpine(gulp * 9f);
+                var lump = BmSpine(bmdGulp * 9f);
                 m3Bias = 26f;
                 for (int i = 0; i < 3; i++)
                     MsGlow(lump.O.x, lump.O.y, lump.O.z, 14f - 4f * i, 15f - 4f * i, 14f - 4f * i, inside.Def.Color.WithAlpha(0.13f + 0.05f * Mathf.Sin(t * 8f)));
                 m3Bias = 0f;
             }
-            if (turn == DevourTurn.Vomit && tt > 0.1f)  // bile leaving it
+            if (turn == DevourTurn.Vomit && tt > (DvMoves ? Game.DevourFirst : 0.1f))  // bile leaving it
                 for (int i = 0; i < 9; i++)
                 {
                     float p = MathX.Fmod(t * 3.2f + i / 9f, 1f), g = 2.2f + 2.4f * p, a = i * 2.4f;
                     Vector3 m = bmdMouth.At(V3(-3f + 30f * p, Mathf.Sin(a) * (3f + 5f * p), Mathf.Cos(a) * (3f + 5f * p))) + V3(0f, 0f, -12f * p * p);
                     MsGlow(m.x, m.y, Mathf.Max(1f, m.z), g, g, g, BileGreen.WithAlpha(0.95f - 0.6f * p));
                 }
-            if (stage == 1)  // and running from its lip
+            if (stage == 1 && !bmdMouthUnder)  // and running from its lip
                 for (int i = 0; i < 5; i++)
                 {
                     float u = MathX.Fmod(t * 0.8f + i * 0.37f, 1f);
                     Vector3 lip = bmdMouth.At(V3(3f, (i - 2f) * 5f, -14f * Mathf.Lerp(0.66f, 1.1f, bmdOpen)));
                     MsGlow(lip.x, lip.y, Mathf.Max(1f, lip.z * (1f - u * u)), 1.3f, 1.3f, 2.6f - u, BileGreen.WithAlpha(1f - 0.4f * u));
                 }
-            return true;
+        }
+
+        /// Its maw: the lips, the throat with whatever is in it, the rings of teeth going round against each other, and the hooks round it.
+        void BmDevourMaw(DevourState s, int stage, DevourTurn turn, bool full, Rgba own, Rgba skin, Rgba ivory, float t)
+        {
+            BmWarped("maw", bmdMawWarp, bmdMawWay);
+            if (full && game.Players.TryGetValue(s.SwallowId, out var eaten))
+                bmHot = eaten.Def.Color.WithAlpha(0.9f);
+            else if (bmdGreen > 0.05f)
+                bmHot = BileGreen.WithAlpha(0.95f * bmdGreen);
+            else if (bmdHot > 0.05f)
+                bmHot = MawRed.WithAlpha(0.5f * bmdHot);
+            BmWarped("throat", bmdMawWarp, bmdMawWay);
+            bmHot = own; bmTint = ivory;
+            for (int i = 0; i < 3; i++)
+            {
+                bmdSpin = (i == 1 ? -0.55f : i == 2 ? 0.9f : 0.30f) * bmdRound;
+                BmWarped(i == 0 ? "teeth0" : i == 1 ? "teeth1" : "teeth2", bmdMawWarp, bmdMawWay);
+            }
+            float hang = 0.05f * Mathf.Sin(t * 4f);
+            for (int i = 0; i < 4; i++)  // the four hooks: spread with it, closing over it
+            {
+                float a = (i < 2 ? 0.78f : 2.36f) * (i % 2 == 0 ? 1f : -1f), sn = Mathf.Sin(a), cs = Mathf.Cos(a), rr = 17.5f * (Mathf.Lerp(0.88f, 1.03f, bmdOpen) + bmdExtra);
+                Vector3 o = bmdMouth.Way(V3(0f, sn, cs));
+                var hook = new BmBone { O = bmdMouth.At(V3(-3.5f, sn * rr, cs * rr)), X = bmdMouth.X, Z = o, Y = Vector3.Cross(o, bmdMouth.X) };
+                hook = hook.Turn(Vector3.zero, (i < 2 ? bmdUpper : bmdLower) + hang + 0.06f * Mathf.Sin(t * 3f + i * 1.7f));
+                if (hook.O.z < 2f && DvMoves)
+                    DvHook(hook);  // (as much of it as is out of the floor)
+                else
+                    BmHang("hook", hook, 0.3f);
+            }
         }
     }
 }
