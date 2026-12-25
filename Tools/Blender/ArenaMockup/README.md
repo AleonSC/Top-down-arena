@@ -4,7 +4,7 @@ Status: **`cellblock` picked for the Warden and in the game (Dec 24)**, built as
 other bosses, mockup only. **`comb` picked for the Hive Queen and in the game (Dec 24)**, the same way; `apiary` and `royal`, her other two, are mockup only.
 **`cathedral` picked for the Twin Reapers and in the game (Dec 24)**; `harvest` and `chains`, their other two, are mockup only.
 **`opera` picked for the Duelist and in the game (Dec 24)**; `ballroom` and `maze`, his other two, are mockup only.
-**`graveyard` picked for the Lich (Dec 25)**, not in the game yet; `ossuary` and `library`, his other two, are mockup only.
+**`graveyard` picked for the Lich and in the game (Dec 25)**; `ossuary` and `library`, his other two, are mockup only.
 **`basalt` picked for the Colossus and in the game (Dec 25)**; `colossus_temple` and `quarry`, its other two, are mockup only.
 **`temple` picked for the Eclipse and in the game (Dec 25)**; `observatory` and `totality`, its other two, are mockup only.
 **Waiting for the owner's pick (Dec 25): the Devourer's
@@ -81,6 +81,7 @@ dark and cool with none of those on them, and no lamp is green.
 | `chapel.py` | the chapel's stone, stained glass, candles, banners and chests, and the two signs, shared with their kit |
 | `lich_looks.py` | the Lich's three |
 | `bones.py` | the skulls, long bones, vertebrae, shrouded dead and soul fire they're made of, sculpted once and stood as copies, and mossy stone |
+| `churchyard.py` | the graveyard's pieces, for the mockup and the game's kit: rough courses, piers, tombs, headstones, ivy, lanterns, railings, dead trees, paving, chest tombs |
 | `duelist_looks.py` | the Duelist's three: masks, rapiers, velvet, hedges and roses |
 | `theatre.py` | the Court's masks, velvet, boxes, footlights, stage boards, the fly floor's gear and trunks, shared with his kit |
 | `colossus_looks.py` | the Colossus's three: fitted stone, its carved face and signs, the quarry's gear |
@@ -100,5 +101,5 @@ HAZE=.05 BLOOM=.7 $V Tools/Blender/Desk/post.py out.exr out.png
 
 ## Building another one
 
-As `cellblock`, `comb`, `cathedral`, `opera`, `temple` and `basalt` were: `../ArenaKit/README.md`. Blender only, to be faked or dropped: the floor's mirror, shots lighting the floor, see-through glass over
+As `cellblock`, `comb`, `cathedral`, `opera`, `temple`, `basalt` and `graveyard` were: `../ArenaKit/README.md`. Blender only, to be faked or dropped: the floor's mirror, shots lighting the floor, see-through glass over
 glass (`glass` costs the most), bloom, haze.
