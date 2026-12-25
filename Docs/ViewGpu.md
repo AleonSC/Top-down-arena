@@ -54,6 +54,10 @@ The arena's own looks (Docs/Views.md "Arena looks") are the only textured part: 
 (`PvArtLook`; under that its level in the depth buffer), their place on it as a second stream. The shader has a version with it (`PV_ART`) that's only switched on when a frame has such corners.
 A place left of 0 is paint (the picture is how much of it there is, in the corner's colour); under 0 a cut-out: how much of it there is lies `_PvArtCut` further down the sheet.
 
+Each sheet has a second one for its **relief** (`_PvArtBumps`, half as big, the same places): which way each pixel faces, and how bright a hard moon leaves it against the soft light the
+sheet was baked in. A corner's colour is then the arena's own light only; the lamps' light and the way it comes from travel beside its place on the sheet, three numbers to a float
+(`ArPack`, `PvThree`), and the shader lights every pixel with them. So a brick's edge catches the lamp next to it, at one more texture read a pixel. 0 for the way: no relief, all the light is in the corner's colour.
+
 ## When it isn't used
 
 Models as triangles (step 1): F1, World, "Models posed on the graphics card" off (PlayerPrefs `view_pose`), after an error while posing, or with no depth buffer.

@@ -19,13 +19,13 @@ def draw(src, name, dest, size):
         def __init__(s):
             super().__init__(1280, 720, 1); g = s.gl; g.gc_mode = 'auto'
             deep = g.depth_texture(size, samples=4); s.real = g.framebuffer(g.texture(size, 4, samples=4), deep); s.deep = g.framebuffer([], deep)
-            s.flat = g.framebuffer(g.texture(size, 4)); s.had = None
-        def sheet(s, path):  # (kept, or it would be freed before it's drawn with; loaded again when it changes)
+            s.flat = g.framebuffer(g.texture(size, 4)); s.had = {}
+        def sheet(s, path, at):  # (kept, or it would be freed before it's drawn with; loaded again when it changes)
             b = open(path, 'rb').read()
-            if b != s.had:
+            if b != s.had.get(at, (None, 0))[0]:
                 im = Image.open(path).convert('RGB').transpose(Image.FLIP_TOP_BOTTOM); t = s.gl.texture(im.size, 3, im.tobytes()); t.build_mipmaps()
-                t.filter = (moderngl.LINEAR_MIPMAP_LINEAR, moderngl.LINEAR); t.anisotropy = 8.; t.repeat_x = t.repeat_y = False; s.art, s.had = t, b
-            s.art.use(3)
+                t.filter = (moderngl.LINEAR_MIPMAP_LINEAR, moderngl.LINEAR); t.anisotropy = 8.; t.repeat_x = t.repeat_y = False; s.had[at] = b, t
+            s.had[at][1].use(at)
         def shot(s, path):
             real = s.real
             class Resolved:  # (draw() ends by reading the picture and averaging it in numpy: done on the card instead)
@@ -43,7 +43,7 @@ def draw(src, name, dest, size):
         im = card.shot(f)
         if video: video.stdin.write(im.tobytes())
         else: Image.fromarray(im).save(os.path.join(dest, os.path.basename(f)[:-4] + '.png'))
-        for old in (f, f[:-4] + '.sheet'):
+        for old in (f, f[:-4] + '.sheet', f[:-4] + '.bumps'):
             if os.path.exists(old): os.remove(old)
     if video:
         video.stdin.close()
