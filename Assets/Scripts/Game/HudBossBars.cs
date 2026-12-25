@@ -267,6 +267,11 @@ namespace Arena
                 c = CrtStyle.StatDamage;
                 return WardenStageName(w.Stage) + " — SPOTTED!";
             }
+            if (w.Net != null && !Game.NetDown(w.Net))
+            {
+                c = CrtStyle.StatDamage;
+                return WardenStageName(w.Stage) + " — NET! GET OUT OF ITS SHADOW";
+            }
             var stages = game.StagesOf(EnemyType.Warden);
             var cellAt = WardenCellAt(game.MechTier);
             int st = Game.StageIndex(stages, (byte)w.Stage);

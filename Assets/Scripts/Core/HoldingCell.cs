@@ -22,8 +22,8 @@ namespace Arena
         public float LockAt = -9f;  // host: when its padlock last took a hit
     }
 
-    /// The Warden's net and Holding Cells (Docs/Mockups/warden-net-cell.html). Caught by the searchlight, a player
-    /// is netted (WardenState.NetId, Warden.cs), the screen fades and they're locked in a cell the size of one grid
+    /// The Warden's Holding Cells (Docs/Mockups/warden-net-cell.html). Caught by the searchlight and still under the
+    /// Warden's net as it lands (WardenNet.cs), the screen fades and a player is locked in a cell the size of one grid
     /// cell, far off the arena (CellCentre: three side by side, so a second player netted lands next door, in view).
     /// Riot Guards pile in through a gap in each wall, faster and faster; the door opens after CellTime, every
     /// ability cast inside takes CellSkillCut off, and a teammate shooting the padlock (at the spot they were netted)
@@ -271,7 +271,7 @@ namespace Arena
             foreach (var p in Players.Values)
             {
                 bool hold = false;
-                if (w != null && w.NetId == p.Id && w.NetT >= NetFlight && !p.Downed)
+                if (w != null && w.Net != null && w.Net.Holds(p.Id) && !p.Downed)
                     hold = true;
                 var cell = CellOf(p);
                 if (cell != null && !p.Downed && (cell.Age < CellFadeIn || cell.Out))

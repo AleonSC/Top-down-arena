@@ -299,7 +299,7 @@ static partial class Program
         var me = g.Players[1]; var friend = g.Players[2];
         Action Clear = () => { foreach (var e in g.Enemies.Values) if (e.Type == EnemyType.Grunt) e.Hp = 0f; };
         // A light turn can net someone (Holding Cells, suite holdingcell); the checks here move players about, so let them out first.
-        Action Unjail = () => { foreach (var c in g.HoldingCells) c.Left = 0f; Run(s, dt, 3f, () => g.HoldingCells.Count == 0 && w.Warden.NetId == 0, Clear); };
+        Action Unjail = () => { foreach (var c in g.HoldingCells) c.Left = 0f; Run(s, dt, 3f, () => g.HoldingCells.Count == 0 && w.Warden.Net == null, Clear); };
         Check(w != null && Math.Abs(w.Pos.X - Game.Width / 2f) < 5f && Math.Abs(w.Pos.Y - Game.Height / 2f) < 5f, "the Warden appears in the middle of the arena");
 
         // Count: its turns in order, holding still for the spiral.
@@ -339,7 +339,7 @@ static partial class Program
             guardsUp = Math.Max(guardsUp, g.Enemies.Values.Count(o => o.Type == EnemyType.TaserGuard && o.ParentId == w.Id));
             if (cg.Players[t.Id].StunT > 0f && t.Id == 2) { clientStunned = true; }
             caught |= w.Warden.LightMode == WardenLight.Lock;
-            netted |= w.Warden.LightMode == WardenLight.Net && w.Warden.NetId == 2;
+            netted |= w.Warden.LightMode == WardenLight.Net && w.Warden.Net != null && w.Warden.Net.Holds(2);
         });
         var cellF = g.CellOf(friend);
         Console.WriteLine("  warden searchlight: stunned {0}, caught {1}, netted {2}, in a cell {3}, target {4}", stunned, caught, netted, cellF != null, w.TargetId);
