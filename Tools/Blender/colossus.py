@@ -34,6 +34,21 @@ def fist(s):
     q.add(block((4.0, -s * 5.6, -1.4), (3.4, 1.7, 1.9), PALE, 80, 0.5, 3, 0.1, WORN).turn('z', 0)); return q
 
 
+def palm(s):
+    """The same hand open, to take hold of things: a slab of a palm, four fingers a little bent (toward -x, where the palm looks) and a thumb inside."""
+    q = Part().add(block((-0.4, 0, 0.2), (2.9, 6.0, 4.6), STONE, 200 + s, 0.8, 5, 0.08, WORN, top=(0.9, 0.86)), block((2.3, 0, -1.6), (1.1, 5.4, 2.4), PALE, 202 + s, 0.4, 3, 0.1, WORN))
+    for i in range(4):
+        y = (i - 1.5) * 3.25; f = Part().add(block((0, 0, -2.3), (1.75, 1.42, 2.6), PALE, 210 + i, 0.4, 2, 0.1, WORN), block((0, 0, -2.2), (1.5, 1.28, 2.4), STONE, 220 + i, 0.4, 2, 0.1, WORN).turn('y', 0.42).move(-0.2, 0, -4.7))
+        q.add(f.turn('y', 0.16).turn('x', y * 0.028).move(-0.3, y, -4.0 + 0.10 * y * y * 0.3))
+    t = Part().add(block((0, 0, -2.0), (1.7, 1.7, 2.6), PALE, 230 + s, 0.4, 2, 0.1, WORN), block((0, 0, -1.9), (1.45, 1.45, 2.1), STONE, 232 + s, 0.4, 2, 0.1, WORN).turn('x', -s * 0.35).move(0, 0, -4.2))
+    return q.add(t.turn('x', -s * 0.75).turn('y', 0.35).move(-1.4, -s * 5.2, 0.6))
+
+
+def chunk(i):
+    """A piece of the floor thrown up by a blow, 1 across from its middle out."""
+    r = [(1.0, 0.86, 0.62), (0.8, 1.0, 0.5), (0.9, 0.7, 0.82)][i]; return rock((0, 0, 0), r, DARK.mix(STONE, 0.7), 240 + i, 11, 0.24, 0.1, None, p=2.8, dent=0.2)
+
+
 SH, EL, HAND = np.array([-1.0, 21.5, 38.0]), np.array([-2.0, 26.5, 28.5]), np.array([8.2, 27.0, 9.2])  # its left arm's joints as it stands (the game's: ColossusBlender.cs)
 
 
@@ -49,18 +64,28 @@ def upper(s):
 
 def fore(s, lava=False):
     f = Part().add(block((0, 0, 0), (6.2, 5.9, 7.2), STONE, 21 + s, 0.8, 6, 0.06, WORN, top=(0.78, 0.8)))
-    if lava:  # (the molten core: seams down it and between its fingers)
+    if lava:  # (the molten core: seams down it; between its fingers: seams)
         T = f.tree(); q = Part()
         for l in ([(-2.5, 6), (0.5, 2.5), (-1.5, -1), (1.8, -4), (0.5, -6.6)], [(3.6, 3.4), (2.2, 0.8), (3.9, -2.6)]): q.add(crack(T, l, LIGHT, 0.75, 3.4, (90, 0, 6), 0.6, 3 + s))
         q.add(crack(T, [(0.5, 0, 6), (-1.8, 0, 2), (1.2, 0, -2), (-1, 0, -6)], LIGHT, 0.7, 3.4, (0, s * 90, 6), 0.6, 9))
-        q.turn('y', -0.28).move(3.6, s * 27.2, 20.5); h = Part()
-        for i in range(3): y = (i - 1) * 3.15; h.add(tube([(7.0, y, 4.4), (7.7, y, 1.0), (8.2, y, -1.4), (7.4, y, -4.4)], [0.35, 0.7, 0.7, 0.3], on(LIGHT, 3.4), 4))
-        q.add(h.turn('y', 0.12).move(8.2, s * 27.0, 9.2)); return limb(q, s, EL, HAND)
+        return limb(q.turn('y', -0.28).move(3.6, s * 27.2, 20.5), s, EL, HAND)
     for z, k in ((4.6, 0.90), (-4.9, 1.02)):
         f.add(band(z, 6.2 * k, 5.9 * k, 1.05, 0.75, GOLD.but(bias=1.0), 8))
         for y in (-1, 1): f.add(stud((6.2 * k + 0.75, y * 3.6 * k, z), (1, 0, 0), 0.75, IRONB), stud((y * 3.6 * k, s * (5.9 * k + 0.75), z), (0, s, 0), 0.75, IRONB))
     f.add(runes(1 if s < 0 else 2, 1.55).turn('y', -0.06).move(6.35, 0, -0.2)); f.add(runes(3, 1.4).turn('z', s * pi / 2).move(0, s * 6.05, -0.2))
-    q = Part().add(f.turn('y', -0.28).move(3.6, s * 27.2, 20.5), fist(s).turn('y', 0.12).move(8.2, s * 27.0, 9.2)); return limb(q, s, EL, HAND)
+    q = Part().add(f.turn('y', -0.28).move(3.6, s * 27.2, 20.5), rock((6.6, s * 27.0, 14.2), (4.3, 4.2, 4.0), DARK, 25 + s, 14, 0.18, 0.2, STONE)); return limb(q, s, EL, HAND)
+
+
+def hand(s, open):
+    """What its forearm ends in, in the forearm's frame: a fist, or its hand open."""
+    return limb((palm(s) if open else fist(s)).turn('y', 0.12).move(8.2, s * 27.0, 9.2), s, EL, HAND)
+
+
+def seams(s):
+    """The molten core's light between a fist's fingers."""
+    h = Part()
+    for i in range(3): y = (i - 1) * 3.15; h.add(tube([(7.0, y, 4.4), (7.7, y, 1.0), (8.2, y, -1.4), (7.4, y, -4.4)], [0.35, 0.7, 0.7, 0.3], on(LIGHT, 3.4), 4))
+    return limb(h.turn('y', 0.12).move(8.2, s * 27.0, 9.2), s, EL, HAND)
 
 
 def thigh(s): return rock((0.0, s * 9.6, 15.2), (6.6, 6.2, 6.2), DARK.mix(STONE, 0.5), 91 + s, 20, 0.2, 0.28, STONE.mix(WORN, 0.22))
@@ -142,6 +167,14 @@ def boulder():
     return q
 
 
+def meteor():
+    """The molten rock it digs out of its chest: a burning ball under a broken crust, as big as the boulder."""
+    q = Part().add(ball((0, 0, 0), (8.6, 8.6, 8.6), on(lit(1.0, 0.50, 0.13), 0.0), 12, 8)); n = 17
+    for i in range(n):
+        z = 1 - (2 * i + 1) / n; a = i * 2.39996; h = math.sqrt(1 - z * z); q.add(rock((6.7 * h * math.cos(a), 6.7 * h * math.sin(a), 6.7 * z), (3.5 + 0.7 * (i % 3), 3.6, 3.1 + 0.4 * (i % 2)), DARK.mix(LIGHT, 0.10), 260 + i, 10, 0.22, 0.12, None, p=2.6, dent=0.15))
+    return q
+
+
 def head():
     """Its head, looking along x, its neck's joint at 0."""
     q = Part().add(block((-1.6, 0, 1.0), (5.4, 5.6, 5.6), STONE, 31, 0.8, 5, 0.08, WORN, top=(0.86, 0.84)), rock((-3, 0, -4), (5.4, 6.4, 4.0), DARK, 32, 16, 0.2, 0.28, STONE))
@@ -164,15 +197,15 @@ NECK, NOD = np.array([9.1, 0, 42.2]), -0.40  # its neck's joint and how it holds
 
 
 def parts():
-    q = {'hips': hips(), 'heart': heart(), 'rift': rift(False), 'lava': rift(True), 'jaw': jaw(), 'boulder': boulder()}; c = chest(); h = head()
+    q = {'hips': hips(), 'heart': heart(), 'rift': rift(False), 'lava': rift(True), 'jaw': jaw(), 'boulder': boulder(), 'meteor': meteor(), **{'chunk%d' % i: chunk(i) for i in range(3)}}; c = chest(); h = head()
     way = np.array([math.cos(NOD), 0, -math.sin(NOD)]); near = Part().add(h.copy().aim(NECK, way), q['jaw'].copy().aim(NECK, way))
     for s, n in ((-1, 'L'), (1, 'R')):
-        q.update({'upper' + n: upper(s), 'fore' + n: fore(s), 'veins' + n: fore(s, True), 'thigh' + n: thigh(s), 'shin' + n: shin(s), 'slab' + n: slabs(s, False), 'back' + n: slabs(s, True)}); m = np.array([1, s, 1])
-        near.add(q['upper' + n].copy().aim(SH * m, (EL - SH) * m, (-1.0, s * 0.35, -0.2)), q['fore' + n].copy().aim(EL * m, (HAND - EL) * m, (-1.0, s * 0.35, -0.2)))
+        q.update({'upper' + n: upper(s), 'fore' + n: fore(s), 'veins' + n: fore(s, True), 'fist' + n: hand(s, False), 'palm' + n: hand(s, True), 'seams' + n: seams(s), 'thigh' + n: thigh(s), 'shin' + n: shin(s), 'slab' + n: slabs(s, False), 'back' + n: slabs(s, True)}); m = np.array([1, s, 1])
+        near.add(q['upper' + n].copy().aim(SH * m, (EL - SH) * m, (-1.0, s * 0.35, -0.2)), *(q[k + n].copy().aim(EL * m, (HAND - EL) * m, (-1.0, s * 0.35, -0.2)) for k in ('fore', 'fist')))
     q['chest'] = (c, near); q['head'] = (h, Part().add(q['jaw'].copy(), c.copy().into(NECK, way))); return q
 
 
 AGAINST = {'hips': ['chest'], 'chest': ['hips']}  # (what always lies on what: the faces between are left out)
-FREE = [a + b for a in ('upper', 'fore', 'thigh', 'shin', 'slab', 'back') for b in 'LR'] + ['head', 'jaw', 'boulder']
-near = lambda n: AGAINST.get(n) or ([n.replace('thigh', 'shin'), 'hips'] if 'thigh' in n else [n.replace('shin', 'thigh'), 'hips'] if 'shin' in n else [])
+FREE = [a + b for a in ('upper', 'fore', 'fist', 'palm', 'thigh', 'shin', 'slab', 'back') for b in 'LR'] + ['head', 'jaw', 'boulder', 'meteor', 'chunk0', 'chunk1', 'chunk2']
+near = lambda n: AGAINST.get(n) or ([n.replace('thigh', 'shin'), 'hips'] if 'thigh' in n else [n.replace('shin', 'thigh'), 'hips'] if 'shin' in n else ['fore' + n[-1]] if n[:4] in ('fist', 'palm') else ['fist' + n[-1]] if 'fore' in n else [])
 if __name__ == '__main__': build(sys.argv[1], parts, near=near, against=lambda n: AGAINST.get(n, []), reach=11, free=FREE)

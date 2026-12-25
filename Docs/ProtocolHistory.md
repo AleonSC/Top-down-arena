@@ -5,6 +5,7 @@ One line per bump, newest first. When you bump `Session.ProtocolVersion`, add yo
 Before bumping, `git fetch origin main` and take main's number + 1, so two sessions don't ship the same number.
 New ids and cards need no bump (Session.IdsHash covers them): only a change to what is read or written does.
 
+- 622: the Colossus's part of the snapshot: after the hand its boulder is in, `SlideEdge` (byte: where its rockslide comes from) and `Cycling` (bool: its scars waking in turn), then its turn's place in its round (`Step`, sbyte), `TurnLen`, `ShotIn` and `ShotEvery` (floats, as the Warden's in 618), for its animated moves.
 - 621: the Singularity's part of the snapshot ends with its turn's place in its round (`Step`, sbyte), `TurnLen`, `ShotIn` and `ShotEvery` (floats, as the Warden's in 618) and `Arm` (float: which way its spiral's streams leave), for its animated moves.
 - 620: the Twin Reapers' part of the snapshot: after `Leap`, their turn's place in its round (`Step`, an sbyte) and `TurnLen` (float); after the reaps, for Dusk then Dawn, `ShotIn`, `ShotEvery` and `Arm` (floats: the countdown to its next volley and which way the spiral's streams leave), for their animated moves.
 - 619: the Hive Queen's part of the snapshot: her turn's place in its round is an sbyte `Step` (was a byte, one more), followed by `TurnLen`, `ShotIn` and `ShotEvery` (floats, as the Warden's in 618) and `FlingSide` (sbyte: which side her next bombers go out on), for her animated moves; `Aux` also has which way the last stand's spiral points.

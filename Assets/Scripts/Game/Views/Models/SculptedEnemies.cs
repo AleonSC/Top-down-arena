@@ -114,7 +114,7 @@ namespace Arena
                 MsAdd(MsThug, 50f, null, EnemyType.Thug);
                 MsAdd(MsCaptain, 66f, null, EnemyType.RiotCaptain);
                 MsAdd(MsColossus, 58f, null, EnemyType.Colossus);
-                msLooks[(int)EnemyType.Colossus].Face = (e, t) => ColFacing(e);
+                msLooks[(int)EnemyType.Colossus].Face = ColFacing;
                 MsAdd(MsQueen, 44f, null, EnemyType.HiveQueen);
                 msLooks[(int)EnemyType.HiveQueen].Face = MsQueenFacing;
                 MsAdd(MsDevourer, 48f, null, EnemyType.Devourer);

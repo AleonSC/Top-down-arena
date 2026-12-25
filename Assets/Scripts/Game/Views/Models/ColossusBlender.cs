@@ -12,6 +12,11 @@ namespace Arena
         {
             if (BmBoss("Colossus") == null)
                 return false;
+            if (CoMoves)  // (animated in Blender: ColMoves.cs)
+            {
+                CoFigure(e, t);
+                return true;
+            }
             var c = e.Colossus;
             var st = c != null ? c.Stage : ColStage.Awakening;
             bool stagger = c != null && c.Stagger, kneel = st == ColStage.LastStand || stagger, molten = st >= ColStage.MoltenCore;
@@ -120,8 +125,12 @@ namespace Arena
                 var fore = BmBone.Along(elbow, fist - elbow, bend);
                 BmHang("upper" + n, BmBone.Along(sh, elbow - sh, bend));
                 BmHang("fore" + n, fore);
+                BmHang("fist" + n, fore);
                 if (melt > 0.4f)
+                {
                     BmHang("veins" + n, fore);
+                    BmHang("seams" + n, fore);
+                }
                 if (slam > 0f || kneel && !stagger && up <= 0f && !held)  // the floor cracked round it
                     MsColCracks(fist, s, slam > 0f ? slam : 0.8f, molten ? ColLava.Mix(LavaCore, 0.4f) : SandDark);
                 // its slabs: tipped up by a lifted arm, rattling while it staggers, off as it starts to crumble

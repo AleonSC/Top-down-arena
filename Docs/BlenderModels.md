@@ -8,7 +8,7 @@ the figure built in code. Waiting for the owner's pick. Top-down is unchanged.
 | Boss | Posed | Its poses |
 |---|---|---|
 | Warden | yes | `WardenBlender.cs`, his moves animated (`WardenMoves.cs`) |
-| Colossus | yes | `ColossusBlender.cs` |
+| Colossus | yes | `ColossusBlender.cs`, its moves animated (`ColMoves.cs`) |
 | Duelist (and his decoys) | yes | `DuelistBlender.cs` |
 | Lich (and the Wraith) | yes | `LichBlender.cs` |
 | Twin Reapers, Dual Reaper | yes | `ReaperBlender.cs`, their moves animated (`ReaperMoves.cs`) |
@@ -306,6 +306,34 @@ Status: **built (Dec 25)**, 3D view only; top-down is unchanged. It has no limbs
 
 A new clip: `m.clip(name, length, loops)` in `singularity_moves.py`, then a case in `SgClip` (`SingMoves.cs`).
 
+## The Colossus's moves
+
+Status: **built (Dec 25)**, 3D view only; top-down is unchanged. Its fists are now their own parts, with an open hand for the boulders and the meteors, and it leaves broken floor behind it.
+
+- `Tools/Blender/colossus_moves.py` has the 34 clips: the hips, chest, head and jaw, where each hand and foot goes and how it's turned, the fists' opening, its heat, its slabs on springs, and seven bursts of rubble as rigid bodies
+  (26 chips each, dropped on the floor by Blender). `Tools/Blender/build.sh colossusmoves` writes `Assets/Resources/Models/ColossusMoves.bytes` (1.2 MB). `ONLY=<clip>` builds one, `BLEND=<file.blend>` saves the scene.
+- `ColMoves.cs` picks the clip and its time (`CoClip`), plants the feet on the floor and steps them as it turns (`CoFeet`), solves the arms and legs and draws the figure (`CoFigure`). Each blow leaves cracks (`CoCracks`), dust (`CoDust`) and
+  the clip's rubble (`CoRubble`) where the fist or foot landed. A boulder or a meteor is the same model in its hands and in the air (`CoRock`). Without the file it's posed in code as before (`ColossusBlender.cs`).
+- **On the blow, always**: `ColossusState.ShotIn` and `ShotEvery` (`ColBeat` in `Core/Colossus.cs`; suite `colbeat`): a ring spreading, a boulder let go, a fissure opening, a row of rocks, a ring of shots, a meteor flung. The charge, the
+  cave-in and the daze go by the fight's own clocks; its rock volley between turns by its warning.
+
+| Turn | What it does |
+|---|---|
+| Stomps | a foot hauled up high and driven down, then the other; the third is both fists together from over its head |
+| Boulders | digs both hands into the floor, tears a boulder out of it, presses it overhead and hurls it |
+| Fissures | winds a fist right back and punches it through the floor; five scars: both fists hammer, one a scar |
+| Charge | down on its knuckles, pawing; gallops on all fours; hits the wall or a plate head first and reels |
+| Rockslide | reaches high for the edge the rocks come from and hauls each row down |
+| Aftershocks | pounds the floor, fist after fist, one to a ring |
+| Lava stomps | crouches, jumps and lands on feet and fists together |
+| Meteors | digs a molten rock out of its own chest and flings it up, one hand then the other |
+| Cave-in | punches the roof with both hands, holds it, then hauls it down |
+| Last stand | on its knees, both fists over its head for each ring; hurls a meteor between two |
+| Rock volley | a backhand that throws the three shots |
+| Change of phase | buckles, kneels reeling; broken, it wraps itself up and bursts out as the next |
+
+A new clip: `m.clip(name, length, loops)` in `colossus_moves.py`, then a case in `CoClip` (`ColMoves.cs`).
+
 ## The heroes
 
 `heroes.py` builds a file a class (`build.sh heroes [Knight ...]`: 15 to 35 s each, all three roles in it), from `hero_kit.py` (a body, limbs, hands, boots, straps, cloth,
@@ -461,7 +489,7 @@ Eight players walking with their weapons, one of each class, the whole scene (4.
 ## Previews
 
 `VIEW=3d NINJA=0 MODELCLEAN=1 MODELSHEET=enemies:Warden MODELTURN=0.5 ZOOM=4 CAMAT=600,300 Tools/Preview/shot.sh x hud 1 -50 1`; add
-`WARDENOLD=1` for the figure built in code. His moves, through the real fight: `WARDENMOVE=Fan,0 NINJA=0 VIEW=3d ZOOM=3 CAMAT=warden FRAMES=60 CLIPSTEP=2 FPS=30 Tools/Preview/clip.sh fan hud -50 9 1`; the Queen's: `QUEENMOVE=Bombers,0,20 CAMAT=queen` the same way, the Reapers': `REAPERMOVE=Lines,0 CAMAT=dusk` (or `dawn`, `reapers`), the Singularity's: `SINGMOVE=-Slingshot,0.4 CAMAT=sing` (`-`: from the breather before that turn). The bees: `MODELSHEET=enemies:Worker,Soldier~p1,Hornet~p1~wind0.7,HoneyLobber~lob0.8` (each with its state:
+`WARDENOLD=1` for the figure built in code. His moves, through the real fight: `WARDENMOVE=Fan,0 NINJA=0 VIEW=3d ZOOM=3 CAMAT=warden FRAMES=60 CLIPSTEP=2 FPS=30 Tools/Preview/clip.sh fan hud -50 9 1`; the Queen's: `QUEENMOVE=Bombers,0,20 CAMAT=queen` the same way, the Reapers': `REAPERMOVE=Lines,0 CAMAT=dusk` (or `dawn`, `reapers`), the Singularity's: `SINGMOVE=-Slingshot,0.4 CAMAT=sing` (`-`: from the breather before that turn), the Colossus's: `COLMOVE=-Stomps CAMAT=col`. The bees: `MODELSHEET=enemies:Worker,Soldier~p1,Hornet~p1~wind0.7,HoneyLobber~lob0.8` (each with its state:
 `MODELPOSE` in `ShotModels.cs`), `HIVEOLD=1` for the ones built in code. The Queen's own: `enemies:HiveDrone,HiveDrone~guard,HiveBomber~p2,HiveEgg~h0.4` (HiveDrone: a Shard with her in
 the room; `~guard`: shielding her), `minions:HiveDrone,HiveDrone~dazed,HiveBomber`, and her eggs in the air with `FLANKERS=1 QUEENHOLD=lay,0.35`.
 The cult: `enemies:Wisp,Acolyte~p1~s0.4,ScytheWraith~p2,Mourner~p1,Lamplighter~wind0.9,Gravedigger~h0.2`, `CULTOLD=1` for the ones built in code.

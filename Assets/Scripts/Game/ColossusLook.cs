@@ -31,6 +31,7 @@ namespace Arena
             if (c == null)
                 return;
             DrawColossusShell(boss, c, t, false);  // shards of its shell lying where they landed (ColossusShellLook.cs)
+            CoCracks(boss);  // where its blows broke it (the 3D view: Views/Models/ColMoves.cs)
             foreach (var k in c.Cracks)
                 DrawColCrack(k, t);
             if (c.ChargeWarn > 0f)  // where it's about to charge: a wide red lane and a dashed centre line
@@ -52,7 +53,7 @@ namespace Arena
                 if (d.Kind == ColDrop.Boulder)  // its shadow on the floor under it, all along the throw
                 {
                     float up = Mathf.Sin(k * Mathf.PI);
-                    Circle(V2.Lerp(d.From, d.Pos, k), ColBoulderSize * (1f - 0.35f * up), new Rgba(0f, 0f, 0f, 0.4f - 0.2f * up), 20);
+                    Circle(CoThrown(boss, d, out V2 under, out _) ? under : V2.Lerp(d.From, d.Pos, k), ColBoulderSize * (1f - 0.35f * up), new Rgba(0f, 0f, 0f, 0.4f - 0.2f * up), 20);
                     Circle(d.Pos, d.Radius * k, new Rgba(1f, 0.25f, 0.3f, 0.08f + 0.14f * k), 28);
                     Arc(d.Pos, d.Radius, 2.5f, new Rgba(1f, 0.35f, 0.38f, 0.9f * blink), 32);
                     continue;
@@ -91,9 +92,13 @@ namespace Arena
                 return;
             DrawColossusPlatesFlying(boss, c, t, true);  // its plates flying off to become cover (ColossusBodyLook.cs)
             DrawColossusShell(boss, c, t, true);  // its shell blasting off (ColossusShellLook.cs)
+            CoRubble(boss);  // the floor it broke (Views/Models/ColMoves.cs)
+            int thrown = 0;
             foreach (var d in c.Drops)
             {
                 float k = Mathf.Clamp01(d.T / d.Dur);
+                if (CoRock(boss, d, thrown++, t))  // (the 3D view: out of its hands)
+                    continue;
                 if (d.Kind == ColDrop.Pillar)
                 {
                     PvDrawnUp(d.Pos, 22f, (1f - k) * 260f, 2.4f);

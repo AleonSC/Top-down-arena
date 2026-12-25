@@ -4,6 +4,7 @@
 #        Tools/Blender/build.sh queenmoves                 (the Hive Queen's animations and her egg sac's soft body: QueenMoves.bytes, 50 s)
 #        Tools/Blender/build.sh reapermoves                (the Twin Reapers' animations, their robes' cloth: ReaperMoves.bytes, 1 minute)
 #        Tools/Blender/build.sh singularitymoves           (the Singularity's animations, its disc's cloth: SingularityMoves.bytes, 10 s)
+#        Tools/Blender/build.sh colossusmoves              (the Colossus's animations, the rubble it throws up as rigid bodies: ColossusMoves.bytes, 10 s)
 #        Tools/Blender/build.sh hive [Worker Soldier ...]   (the Hive faction and the Queen's HiveDrone, HiveDroneGold, HiveBomber, HiveEgg: those, or all twelve)
 #        Tools/Blender/build.sh cult [Wisp Acolyte ...]     (the Twin Reapers' cult: those, or all eight)
 #        Tools/Blender/build.sh penumbral [Ember Nova ...] (the Eclipse's faction, the Penumbral Court: those, or all eight)
@@ -57,5 +58,6 @@ case "$1" in
   queenmoves) "$V/bin/python" queen_moves.py "$out/QueenMoves.bytes" ;;
   reapermoves) "$V/bin/python" reaper_moves.py "$out/ReaperMoves.bytes" ;;
   singularitymoves) "$V/bin/python" singularity_moves.py "$out/SingularityMoves.bytes" ;;
+  colossusmoves) "$V/bin/python" colossus_moves.py "$out/ColossusMoves.bytes" ;;
   *) "$V/bin/python" "$1.py" "$out/${1^}.bytes" ;;
 esac
