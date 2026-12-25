@@ -22,7 +22,6 @@ namespace Arena
             static readonly Color Iron = new Color(0.19f, 0.175f, 0.195f), Wine = new Color(0.30f, 0.07f, 0.11f), Chalk = new Color(0.62f, 0.58f, 0.55f, 0.6f), Spot = new Color(1f, 0.86f, 0.66f, 0.07f);
             static readonly Color Dim = new Color(0.46f, 0.46f, 0.46f, 1f), Lit = new Color(0.44f, 0.38f, 0.34f, 1f);  // (lit by themselves; a half is as they were made)
             static readonly Color Box = new Color(0.40f, 0.22f, 0.11f), Warm = new Color(1f, 0.46f, 0.16f), Brass = new Color(0.40f, 0.26f, 0.12f), Follow = new Color(0.62f, 0.52f, 0.40f);
-            static readonly Vector3 Sky = new Vector3(0f, 0f, 1f);
 
             enum Dress { None, Box, Faces, Lights }
 
@@ -68,37 +67,13 @@ namespace Arena
                 return whole && On(r, s) == Dress.Box ? "box" : ArOneOf(Drapes, at.x, at.y, 4);
             }
 
-            /// How a moulding ends at a run's end: 1 it goes round an outer corner, -1 into an inner one, 0 the wall goes on.
-            static float Turn(ArenaApp a, ArRun r, bool start)
-            {
-                float s = start ? -3f : r.Len + 3f;
-                Vector3 past = r.At(s, 0f, 3f), under = r.At(s, 0f, -3f);
-                return a.ArInWall(past.x, past.y) ? -1f : a.ArInWall(under.x, under.y) ? 0f : 1f;
-            }
-
-            /// Lit by itself.
-            static ArQuad Shining(ArQuad q, Color c)
-            {
-                q.Out = Vector3.zero;
-                q.La = q.Lb = q.Lc = q.Ld = c;
-                return q;
-            }
-
-            /// A picture `w` wide and z0..z1 high round `mid` on the wall, `off` it: what of it lies in s0..s1.
-            static ArQuad Hung(ArenaApp a, string pic, ArRun r, float mid, float w, float z0, float z1, float off, float s0, float s1)
-            {
-                float a0 = Mathf.Max(s0, mid - w * 0.5f), a1 = Mathf.Min(s1, mid + w * 0.5f);
-                return a.ArOf(pic, r.At(a0, z0, off), r.At(a1, z0, off), r.At(a1, z1, off), r.At(a0, z1, off), new Vector3(r.Out.X, r.Out.Y, 0f), Color.white, (a0 - mid) / w + 0.5f, 0f, (a1 - mid) / w + 0.5f, 1f);
-            }
-
             public override void DressPanel(ArenaApp a, ArPiece p, ArRun r, float s0, float s1)
             {
-                var face = new Vector3(r.Out.X, r.Out.Y, 0f);
                 float at = Mathf.Floor((s0 - r.First) / ArPanel + 0.01f) * ArPanel + r.First, mid = at + ArHalf;
                 var on = On(r, at);
                 var place = r.At(mid, 0f);
                 if (on == Dress.Box)
-                    p.Quads.Add(Shining(Hung(a, ArOneOf(Watchers, place.x, place.y, 5), r, mid, 42f, ArchMid - 17.5f, ArchMid + 17.5f, 0.1f, s0, s1), Dim));
+                    p.Quads.Add(SelfLit(Hung(a, ArOneOf(Watchers, place.x, place.y, 5), r, mid, 42f, ArchMid - 17.5f, ArchMid + 17.5f, 0.1f, s0, s1), Dim));
                 else if (on == Dress.Lights)
                     Glow(p, r, mid, s0, s1);
                 else if (on == Dress.Faces)
@@ -106,19 +81,20 @@ namespace Arena
                 // what stands out from it, a piece of its own: else the next panel is drawn over its end
                 p = new ArPiece { Mid = r.At((s0 + s1) * 0.5f, ArHalf, 3f), R = 48f, Near = 7f, Out = r.Out, Solid = true };
                 a.arPieces.Add(p);
-                float e0 = s0 < 0.5f ? Turn(a, r, true) : 0f, e1 = s1 > r.Len - 0.5f ? Turn(a, r, false) : 0f, u = ArPart(s0 - r.First, s1 - s0, ArPanel, out float u1);
-                p.Quads.Add(a.ArOf("foot", r.At(s0 - e0 * FootOut, 0f, FootOut), r.At(s1 + e1 * FootOut, 0f, FootOut), r.At(s1 + e1 * FootIn, FootHigh, FootIn), r.At(s0 - e0 * FootIn, FootHigh, FootIn), face, Color.white, u, 0f, u1, 1f));
-                p.Quads.Add(a.ArOf("cornice", r.At(s0 - e0 * LedgeIn, LedgeLow, LedgeIn), r.At(s1 + e1 * LedgeIn, LedgeLow, LedgeIn), r.At(s1 + e1 * LedgeOut, PvWallH, LedgeOut), r.At(s0 - e0 * LedgeOut, PvWallH, LedgeOut), face, Color.white, u, 0f, u1, 1f));
-                p.Quads.Add(a.ArOf("cope", r.At(s0 - e0 * FootIn, FootHigh, FootIn), r.At(s1 + e1 * FootIn, FootHigh, FootIn), r.At(s1, FootHigh, 0f), r.At(s0, FootHigh, 0f), Sky, Color.white, u, 0.4f, u1, 0.7f));  // (its top)
+                Turns(a, r, s0, s1, out float e0, out float e1);
+                Mould(a, p, r, "foot", s0, s1, e0, e1, FootOut, 0f, FootIn, FootHigh, 0f, 1f);
+                Mould(a, p, r, "cornice", s0, s1, e0, e1, LedgeIn, LedgeLow, LedgeOut, PvWallH, 0f, 1f);
+                float u = ArPart(s0 - r.First, s1 - s0, ArPanel, out float u1);
+                p.Quads.Add(a.ArOf("cope", r.At(s0 - e0 * FootIn, FootHigh, FootIn), r.At(s1 + e1 * FootIn, FootHigh, FootIn), r.At(s1, FootHigh, 0f), r.At(s0, FootHigh, 0f), Sky, Color.white, u, 0.4f, u1, 0.7f));  // (the foot's top)
                 if (on == Dress.Lights)
                     Footlights(a, p, r, s0 < mid - 1f ? mid - 2f * LightEvery : mid, s0 < mid - 1f ? 2 : 3);
                 if (on == Dress.Box)
                     Parapet(a, p, r, mid, s0 < mid - 1f);
                 // half columns on the joints
                 if (Joint(r, s0))
-                    Column(a, p, r, s0, 1f);
+                    Column(a, p, r, "column", s0, 1f, ColumnHalf, ColumnLow, ColumnHigh);
                 if (Joint(r, s1))
-                    Column(a, p, r, s1, -1f);
+                    Column(a, p, r, "column", s1, -1f, ColumnHalf, ColumnLow, ColumnHigh);
             }
 
             /// The footlights' light on the velvet over them, strongest at the hem.
@@ -147,16 +123,6 @@ namespace Arena
                     else
                         a.ArBoxQuads(p.Quads, foot.x - 3f, foot.y - 3f, 0f, foot.x + 3f, foot.y + 3f, 7f, Brass);
                 }
-            }
-
-            static bool Joint(ArRun r, float s) => s > 6f && s < r.Len - 6f && Mathf.Abs(Mathf.Repeat(s - r.First + ArHalf, ArPanel) - ArHalf) < 0.5f;
-
-            static void Column(ArenaApp a, ArPiece p, ArRun r, float s, float way)
-            {
-                float own = (way < 0f ? 1.1f : 0.9f), end = s + way * ColumnHalf;
-                Vector3 m0 = r.At(s, ColumnLow, 4f), m1 = r.At(s, ColumnHigh, 4f), e0 = r.At(end, ColumnLow, 0.8f), e1 = r.At(end, ColumnHigh, 0.8f), face = new Vector3(r.Out.X, r.Out.Y, 0f);
-                var c = new Color(own, own, own, 1f);
-                p.Quads.Add(way < 0f ? a.ArOf("column", e0, m0, m1, e1, face, c, 0f, 0f, 0.5f, 1f) : a.ArOf("column", m0, e0, e1, m1, face, c, 0.5f, 0f, 1f, 1f));
             }
 
             /// Half of a box's parapet, bowed out from the wall, velvet over its rail: `left` of its middle or right of it.
@@ -193,33 +159,10 @@ namespace Arena
 
             // --- On top -----------------------------------------------------------------------------------------------------------------------
 
-            /// `t` along the line y = `line` (alongX) or x = `line`.
-            static Vector3 Along(bool alongX, float line, float t, float z) => alongX ? new Vector3(t, line, z) : new Vector3(line, t, z);
-
-            /// How a top's edge ends, 2 past its end at `t`: 1 the wall ends there, -1 another stands out from it, 0 it goes on.
-            static float Ends(ArenaApp a, bool alongX, float line, float way, float t)
-            {
-                Vector3 past = Along(alongX, line + 2f * way, t, 0f), under = Along(alongX, line - 2f * way, t, 0f);
-                return a.ArInWall(past.x, past.y) ? -1f : a.ArInWall(under.x, under.y) ? 0f : 1f;
-            }
-
-            /// How far past a top edge's end it reaches, `o` out from the wall.
-            static float Mitre(float end, float o) => o > 0f || end > 0f ? end * o : 0f;
-            static float CopeZ(float o) => PvWallH + (LedgeOut - o) * 0.05f;
-
             /// The gilt cornice from above, its edge out over the wall's face.
             public override bool DressEdge(ArenaApp a, ArPiece top, bool alongX, float line, float from, float to, float way)
             {
-                float e0 = Ends(a, alongX, line, way, from - 2f), e1 = Ends(a, alongX, line, way, to + 2f);
-                float u = ArPart(from - (alongX ? ArLatX : ArLatY), to - from, ArPanel, out float u1);
-                bool turned = alongX == way < 0f, inner = e0 < 0f || e1 < 0f;  // turned: left to right as you look at it from outside
-                for (int i = 0; i < (inner ? 2 : 1); i++)  // (into an inner corner: mitred up to the wall's own edge, then straight; DressTop fills the corner)
-                {
-                    float o0 = i == 0 ? LedgeOut : 0f, o1 = inner && i == 0 ? 0f : -CopeIn, v0 = (LedgeOut - o0) / (LedgeOut + CopeIn), v1 = (LedgeOut - o1) / (LedgeOut + CopeIn);
-                    Vector3 a0 = Along(alongX, line + o0 * way, from - Mitre(e0, o0), CopeZ(o0)), a1 = Along(alongX, line + o0 * way, to + Mitre(e1, o0), CopeZ(o0));
-                    Vector3 b0 = Along(alongX, line + o1 * way, from - Mitre(e0, o1), CopeZ(o1)), b1 = Along(alongX, line + o1 * way, to + Mitre(e1, o1), CopeZ(o1));
-                    top.Quads.Add(turned ? a.ArOf("cope", a1, a0, b0, b1, Sky, Color.white, u, v0, u1, v1) : a.ArOf("cope", a0, a1, b1, b0, Sky, Color.white, u, v0, u1, v1));
-                }
+                Cope(a, top, "cope", alongX, line, from, to, way, LedgeOut, PvWallH, CopeIn, 0f, 1f);
                 return true;
             }
 
@@ -228,8 +171,8 @@ namespace Arena
             public override void DressTop(ArenaApp a, ArPiece top, float x0, float y0, float x1, float y1, bool alongX, float length)
             {
                 bool thin = length > 0f;
-                float mx = (x0 + x1) * 0.5f, my = (y0 + y1) * 0.5f, off = 44f;
-                bool rim = length >= RimRun && (alongX ? !a.ArOnFloor(mx, my - off) || !a.ArOnFloor(mx, my + off) : !a.ArOnFloor(mx - off, my) || !a.ArOnFloor(mx + off, my));
+                float mx = (x0 + x1) * 0.5f, my = (y0 + y1) * 0.5f;
+                bool rim = length >= RimRun && Outer(a, mx, my, alongX);
                 bool roped = thin && !rim && length >= ArPanel;
                 top.Quads.RemoveAt(0);
                 int n = 0;
@@ -258,16 +201,9 @@ namespace Arena
                     }
                     y = ny;
                 }
-                for (int i = 0; i < 4; i++)  // the cornice's own corner, where two walls meet
-                {
-                    float sx = i % 2 == 0 ? -1f : 1f, sy = i < 2 ? -1f : 1f, cx = sx < 0f ? x0 : x1, cy = sy < 0f ? y0 : y1;
-                    if (a.ArInWall(cx + sx * 2f, cy + sy * 2f) || !a.ArInWall(cx + sx * 2f, cy - sy * 2f) || !a.ArInWall(cx - sx * 2f, cy + sy * 2f))
-                        continue;
-                    float ax = Mathf.Min(cx, cx - sx * CopeIn), ay = Mathf.Min(cy, cy - sy * CopeIn), z = PvWallH + 0.3f;
-                    top.Quads.Add(a.ArOf("cope", new Vector3(ax, ay + CopeIn, z), new Vector3(ax + CopeIn, ay + CopeIn, z), new Vector3(ax + CopeIn, ay, z), new Vector3(ax, ay, z), Sky, Color.white, 0.1f, 0.7f, 0.13f, 1f));
-                }
+                CopeCorners(a, top, "cope", x0, y0, x1, y1, CopeIn, 0.7f, 1f);
                 if (rim)
-                    Rim(a, top, x0, y0, x1, y1, alongX, a.ArOnFloor(alongX ? mx : mx + off, alongX ? my + off : my) ? 1f : -1f);
+                    Rim(a, top, x0, y0, x1, y1, alongX, a.ArOnFloor(alongX ? mx : mx + 44f, alongX ? my + 44f : my) ? 1f : -1f);
             }
 
             /// Iron rails down the middle of an outer wall, a post on every second slab and a stage lamp between two, turned to the floor (`way`).
@@ -304,7 +240,7 @@ namespace Arena
                 top.Quads.Add(new ArQuad { A = at(-1f, -1f, -1f), B = at(-1f, -1f, 1f), C = at(-1f, 1f, 1f), D = at(-1f, 1f, -1f), Out = right * -1f, Own = Iron });
                 top.Quads.Add(new ArQuad { A = at(1f, -1f, 1f), B = at(1f, -1f, -1f), C = at(1f, 1f, -1f), D = at(1f, 1f, 1f), Out = right, Own = Iron });
                 top.Quads.Add(new ArQuad { A = at(-1f, -1f, 1f), B = at(1f, -1f, 1f), C = at(1f, 1f, 1f), D = at(-1f, 1f, 1f), Out = way, Own = Iron });
-                top.Quads.Add(Shining(a.ArOf("lens", at(-1.1f, -1.1f, 1.01f), at(1.1f, -1.1f, 1.01f), at(1.1f, 1.1f, 1.01f), at(-1.1f, 1.1f, 1.01f), Vector3.zero, Color.white), Dim));
+                top.Quads.Add(SelfLit(a.ArOf("lens", at(-1.1f, -1.1f, 1.01f), at(1.1f, -1.1f, 1.01f), at(1.1f, 1.1f, 1.01f), at(-1.1f, 1.1f, 1.01f), Vector3.zero, Color.white), Dim));
                 top.Quads.Add(new ArQuad { A = at(-1f, 1f, 1f), B = at(1f, 1f, 1f), C = at(1f, 1f, -1f), D = at(-1f, 1f, -1f), Out = Sky, Own = Iron });
             }
 
@@ -322,38 +258,11 @@ namespace Arena
             /// The chalk ring and the follow spot on it, as near the middle as there's room.
             public override void DressFloor(ArenaApp a)
             {
-                float bx = 0f, by = 0f, best = 320f;
-                for (int j = -8; j <= 8; j++)
-                    for (int i = -8; i <= 8; i++)
-                    {
-                        float x = Middle.X + i * ArHalf, y = Middle.Y + j * ArHalf, far = Mathf.Sqrt(i * i + j * j) * ArHalf;
-                        if (far < best && Clear(a, x, y)) { best = far; bx = x; by = y; }
-                    }
-                if (best >= 320f)
+                if (!Hub(a, RingR, out float x, out float y))
                     return;
-                a.arLamps.Add(new ArLamp { At = new Vector3(bx, by, 80f), Light = Follow, Reach = 210f });
-                foreach (string pic in new[] { "pool", "ring" })
-                {
-                    var p = new ArPiece { Mid = new Vector3(bx, by, 0f), R = RingR * 1.42f };
-                    for (int j = 0; j < 6; j++)
-                        for (int i = 0; i < 6; i++)  // (in squares: the lamps' light falls off across it)
-                        {
-                            float x = bx - RingR + i * ArHalf, y = by - RingR + j * ArHalf;
-                            p.Quads.Add(a.ArOf(pic, new Vector3(x, y + ArHalf, 0f), new Vector3(x + ArHalf, y + ArHalf, 0f), new Vector3(x + ArHalf, y, 0f), new Vector3(x, y, 0f), Sky, pic == "pool" ? Spot : Chalk, i / 6f, 1f - (j + 1) / 6f, (i + 1) / 6f, 1f - j / 6f));
-                        }
-                    a.arPaint.Add(p);
-                }
-            }
-
-            static bool Clear(ArenaApp a, float x, float y)
-            {
-                for (int i = 0; i < 3; i++)
-                {
-                    float w = i == 0 ? RingR : i == 1 ? RingR * 0.71f : RingR * 0.4f, h = i == 0 ? RingR * 0.4f : i == 1 ? RingR * 0.71f : RingR;
-                    if (!a.ArFree(x - w, y - h, x + w, y + h))
-                        return false;
-                }
-                return true;
+                a.arLamps.Add(new ArLamp { At = new Vector3(x, y, 80f), Light = Follow, Reach = 210f });
+                a.arPaint.Add(Round(a, "pool", x, y, RingR, Spot));
+                a.arPaint.Add(Round(a, "ring", x, y, RingR, Chalk));
             }
 
             public override void Crate(Prop p, out string top, out string side, out float h)
