@@ -14,12 +14,13 @@ namespace Arena
         int audioTab;              // Settings > Audio: 0 volumes, 1 music player
         float jukeScroll;          // the track list's scroll offset
         float jukeLastTime;        // where the track was last frame (a jump back = it looped round)
-        bool packPicks;            // the Music Pack has a clip for the menus, lobby or waves: Automatic plays those, and only those
+        bool slotMusic;            // the menus, lobby or waves have a clip (Music Pack or by name): Automatic plays those, and only those
 
         // --- Your own tracks (CustomMusic.cs) ---------------------------------------------------------------------------
 
-        /// Clips you assigned in Unity: everything in Assets/Resources/Music becomes a track in the player, and a Music Pack
-        /// asset (Resources/MusicPack, see MusicPack.cs) gives the menus, runs and bosses their music. Call before StartMusic.
+        /// Your clips in the Unity project: a Music Pack asset (Resources/MusicPack, see MusicPack.cs) and clips in Assets/Resources/Music
+        /// named after a slot (MusicNames) give the menus, runs and bosses their music; every other clip there becomes a track in the
+        /// player. Call before StartMusic.
         void LoadMusicPack()
         {
             var entries = new List<MusicLibrary.Entry>();
@@ -38,7 +39,6 @@ namespace Arena
                         AddSlot(entries, SoundBank.FactionTrackId(boss), fs.Music);
                     else
                         unpicked++;
-                packPicks = sounds.Overrides.Count > 0;  // (before the bosses' own clips, which play over whatever is on)
                 foreach (var t in pack.Tracks)
                     if (t != null)
                         AddProjectClip(entries, ids, used, t.Title, t.Clip, t.Mood.ToString(), VolumeOf(t.Volume));
@@ -48,12 +48,31 @@ namespace Arena
                     else
                         unpicked++;
             }
-            var loose = Resources.LoadAll<AudioClip>("Music");
-            foreach (var clip in loose)
-                AddProjectClip(entries, ids, used, null, clip, "Custom", 0.6f);
+            int packed = sounds.Overrides.Count;
+            var files = Resources.LoadAll<AudioClip>("Music");
+            var named = new List<string>();
+            foreach (var clip in files)
+            {
+                string slot = MusicNames.SlotOf(clip.name);
+                if (slot == null || sounds.Overrides.ContainsKey(slot))  // (the pack's clip goes first)
+                {
+                    AddProjectClip(entries, ids, used, null, clip, "Custom", 0.6f);
+                    continue;
+                }
+                string mood = slot.StartsWith(MusicLibrary.BossPrefix) ? "Boss" : slot == MusicLibrary.Menu || slot == MusicLibrary.Lobby ? "Chill" : "Action";
+                AddSlot(entries, slot, new MusicPack.Slot { Clip = clip }, CustomMusic.TitleOf(clip.name), mood);
+                named.Add(clip.name);
+            }
+            if (sounds.Overrides.TryGetValue(MusicNames.AnyBoss, out var any))
+                foreach (var boss in Defs.Bosses)
+                    if (!sounds.Overrides.ContainsKey(SoundBank.BossTrackId(boss)))
+                        sounds.Overrides[SoundBank.BossTrackId(boss)] = any;
+            foreach (var id in sounds.Overrides.Keys)
+                slotMusic |= !id.StartsWith(MusicLibrary.BossPrefix);  // (a boss's clip plays over whatever is on)
             MusicLibrary.SetProject(entries);
-            Debug.Log("Arena music: " + (pack == null ? "no Music Pack at Assets/Resources/MusicPack" : "Music Pack found, " + sounds.Overrides.Count + " slots with a clip"
-                + (unpicked > 0 ? ", " + unpicked + " with no boss picked" : "")) + "; " + loose.Length + " clips in Assets/Resources/Music");
+            Debug.Log("Arena music: " + (pack == null ? "no Music Pack at Assets/Resources/MusicPack" : "Music Pack found, " + packed + " slots with a clip"
+                + (unpicked > 0 ? ", " + unpicked + " with no boss picked" : "")) + "; " + files.Length + " clips in Assets/Resources/Music"
+                + (named.Count > 0 ? ", playing by name: " + string.Join(", ", named) : files.Length > 0 ? ", none named after a slot (Menu, Lobby, Battle, Boss, Warden, ...)" : ""));
         }
 
         static void AddProjectClip(List<MusicLibrary.Entry> entries, HashSet<string> ids, HashSet<AudioClip> used, string title, AudioClip clip, string mood, float volume)
@@ -274,7 +293,7 @@ namespace Arena
             DkSub(card, new Color(1f, 1f, 1f, 0.03f));
             string title = entry != null ? entry.Title : "Automatic";
             string line = entry != null ? entry.Mood + "  ·  " + entry.Blurb
-                : (packPicks ? "Your Music Pack's menu, battle and boss clips" : "Your own tracks, one after another") + (playing != null ? "  ·  now: " + playing.Title : "");
+                : (slotMusic ? "Your menu, lobby, battle and boss clips" : "Your own tracks, one after another") + (playing != null ? "  ·  now: " + playing.Title : "");
             Ui.Label(new Rect(card.x + 18f, card.y + 8f, w - 160f, 32f), title, 22, Color.white, TextAnchor.MiddleLeft, true);
             Ui.Label(new Rect(card.x + 18f, card.y + 38f, w - 36f, 18f), line, 13, CrtStyle.Desc);
             bool failed = juke.Current != null && CustomMusic.IsFailed(juke.Current);

@@ -132,6 +132,26 @@ static partial class Program
             "music pack: slots already picked stay, and one that was never a boss is left unpicked");
     }
 
+    // Clips in Assets/Resources/Music fill the slot they're named after, with no Music Pack.
+    static void MusicNamesTest()
+    {
+        string wrong = "";
+        foreach (var p in new[]
+        {
+            new[] { "Menu", "menu" }, new[] { "main_menu", "menu" }, new[] { "Main Menu Theme", "menu" }, new[] { "LOBBY", "lobby" }, new[] { "lobby-music", "lobby" },
+            new[] { "Battle", "battle" }, new[] { "gameplay", "battle" }, new[] { "Waves", "battle" }, new[] { "Boss", MusicNames.AnyBoss }, new[] { "Boss Fight", MusicNames.AnyBoss },
+            new[] { "The Warden", "boss:Warden" }, new[] { "hive queen", "boss:HiveQueen" }, new[] { "Twin Reapers", "boss:ReaperOfDusk" }, new[] { "Riot Captain", "boss:RiotCaptain" },
+            new[] { "Storm Herald theme", "boss:StormHerald" }, new[] { "Warden Waves", "faction:Warden" }, new[] { "lich_waves", "faction:Lich" },
+            new[] { "my song", null }, new[] { "Menu 2", null }, new[] { "None", null }, new[] { "music", null }, new[] { "The", null }, new[] { "", null }, new string[] { null, null },
+        })
+            if (MusicNames.SlotOf(p[0]) != p[1])
+                wrong += " " + p[0] + "=" + MusicNames.SlotOf(p[0]);
+        foreach (var boss in Defs.Bosses)
+            if (MusicNames.SlotOf(Defs.ListName(boss)) != MusicLibrary.BossPrefix + boss)
+                wrong += " " + Defs.ListName(boss);
+        Check(wrong == "", "music by name: Menu, Lobby, Battle, Boss, every boss's in-game name and its waves fill their slot, anything else is a loose track" + (wrong == "" ? "" : " (wrong:" + wrong + ")"));
+    }
+
     static List<MusicBoss> Fixed(params int[] numbers)
     {
         var slots = numbers.Select(n => (MusicBoss)n).ToList();

@@ -12,8 +12,9 @@ namespace Arena
     ///  - Main Menu / Lobby / Wave Battle / Bosses: what plays there.
     ///  - Factions: a battle track for the regular waves of each boss's faction (the waves leading up to that boss).
     ///  - Tracks: extra songs for the music player (Settings > Audio > Music player), with your own title and mood.
-    /// Even simpler: drop audio files into Assets/Resources/Music and they appear in the music player on their own, and play in turn
-    /// on Automatic while the pack has no clip for the menus or waves (Jukebox.StartAuto).
+    /// Simpler, with no pack: audio files in Assets/Resources/Music named after a slot ("Menu", "Lobby", "Battle", "Boss", "Warden", ...)
+    /// play there (MusicNames; a clip in the pack goes first). The others join the music player's list, and play in turn on Automatic
+    /// while there's no clip for the menus or waves (Jukebox.StartAuto).
     [CreateAssetMenu(fileName = "MusicPack", menuName = "Arena/Music Pack")]
     public class MusicPack : ScriptableObject
     {

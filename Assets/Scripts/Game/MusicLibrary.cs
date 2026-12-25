@@ -18,12 +18,12 @@ namespace Arena
             public bool NeedsUnity;    // mp3 / ogg: Unity decodes it (MusicPlayerUi.cs)
         }
 
-        // The Music Pack's slots (a boss's or faction's: SoundBank.BossTrackId, FactionTrackId).
-        public const string Menu = "menu", Lobby = "lobby", Battle = "battle";
+        // The music's slots, filled by the Music Pack or a clip's name (MusicNames). A boss's or faction's: SoundBank.BossTrackId, FactionTrackId.
+        public const string Menu = "menu", Lobby = "lobby", Battle = "battle", BossPrefix = "boss:", FactionPrefix = "faction:";
 
         /// Tracks that start from the top each time they come on (the others pick up where they left off): a boss's clip, and the
         /// music folder's files, which are decoded on demand and let go again when nothing needs them (a few MB each).
-        public static bool IsTransient(string id) => id != null && (id.StartsWith("boss:", StringComparison.Ordinal) || id.StartsWith(CustomMusic.IdPrefix, StringComparison.Ordinal));
+        public static bool IsTransient(string id) => id != null && (id.StartsWith(BossPrefix, StringComparison.Ordinal) || id.StartsWith(CustomMusic.IdPrefix, StringComparison.Ordinal));
 
         /// The list the music player shows, in order (empty until you add music).
         public static readonly List<Entry> All = new List<Entry>();
@@ -127,12 +127,51 @@ namespace Arena
         }
     }
 
+    /// Clips in Assets/Resources/Music that fill a slot by their name alone: "Menu", "Lobby", "Battle", "Boss" (every boss without its
+    /// own), a boss ("Warden", "Hive Queen") or its faction's waves ("Warden Waves"). No Music Pack, so no links to break.
+    public static class MusicNames
+    {
+        public const string AnyBoss = MusicLibrary.BossPrefix + "any";
+
+        /// The slot a clip of this name fills, or null (a loose track). Case, spaces, dashes, a leading "The" and a last word
+        /// "music", "theme", "track" or "song" don't matter.
+        public static string SlotOf(string name)
+        {
+            string n = "";
+            foreach (char c in name ?? "")
+                if (char.IsLetterOrDigit(c))
+                    n += char.ToLowerInvariant(c);
+            foreach (var end in new[] { "music", "theme", "track", "song" })
+                if (n.Length > end.Length && n.EndsWith(end, StringComparison.Ordinal))
+                {
+                    n = n.Substring(0, n.Length - end.Length);
+                    break;
+                }
+            if (n.StartsWith("the", StringComparison.Ordinal))
+                n = n.Substring(3);
+            switch (n)
+            {
+                case "menu": case "mainmenu": return MusicLibrary.Menu;
+                case "lobby": return MusicLibrary.Lobby;
+                case "battle": case "wavebattle": case "waves": case "gameplay": return MusicLibrary.Battle;
+                case "boss": case "bosses": case "bossfight": case "bossbattle": return AnyBoss;
+            }
+            bool waves = n.EndsWith("waves", StringComparison.Ordinal);
+            if (waves)
+                n = n.Substring(0, n.Length - 5);
+            foreach (MusicBoss b in Enum.GetValues(typeof(MusicBoss)))
+                if (n == b.ToString().ToLowerInvariant() && MusicBosses.TryEnemy(b, out var enemy))
+                    return (waves ? MusicLibrary.FactionPrefix : MusicLibrary.BossPrefix) + enemy;
+            return null;
+        }
+    }
+
     /// What the music player has chosen: a track that plays everywhere in place of the automatic music (null =
     /// automatic), plus shuffle and repeat. On automatic it can also take your loose tracks in turn (Auto). Pure logic; the UI (MusicPlayerUi.cs) and SoundBank do the rest.
     public class Jukebox
     {
         public string Selected;            // a MusicLibrary id, or null for "Automatic: the game picks"
-        public string Auto;                // on Automatic, the loose track that's on (StartAuto); null when the Music Pack picks
+        public string Auto;                // on Automatic, the loose track that's on (StartAuto); null when the slots' clips play
         public string Current => Selected ?? Auto;
         public bool Shuffle;
         public bool RepeatOne;             // false: go on to the next track when one ends
@@ -152,7 +191,7 @@ namespace Arena
             Selected = MusicLibrary.IndexOf(id) >= 0 ? id : null;
         }
 
-        /// Automatic with a Music Pack that has nothing for the menus and waves (or no pack): your loose tracks (Assets/Resources/Music,
+        /// Automatic with no clip for the menus and waves (from the Music Pack or by name): your loose tracks (Assets/Resources/Music,
         /// the pack's Tracks and the music folder) play in turn, so music you only dropped in a folder is heard. Call every frame of it.
         public void StartAuto()
         {
