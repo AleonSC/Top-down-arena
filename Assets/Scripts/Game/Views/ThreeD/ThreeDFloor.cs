@@ -76,7 +76,10 @@ namespace Arena
                     VTri(at, lit, at + V2.FromAngle((corner + (float)i / steps) * MathX.Pi * 0.5f) * glow, gone, at + V2.FromAngle((corner + (float)(i + 1) / steps) * MathX.Pi * 0.5f) * glow, gone);
             }
             if (own)
+            {
+                ArOutside();
                 return;
+            }
             // The grid's lines, straight out from the edge, then across them
             const float step = RoomTraps.Tile, half = 0.6f;
             Rgba line = Ink.WithAlpha(TdBeyondLine);

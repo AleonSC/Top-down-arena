@@ -9,7 +9,7 @@ the sample for every class and weapon); the Holo player model for every class be
 
 How the 3D view is drawn on the graphics card: `Docs/ViewGpu.md`.
 
-The arena's own look for a boss (the Warden's Cellblock, the Hive Queen's Wild comb, the Twin Reapers' Cathedral, Dec 24): "Arena looks" below. The 3D view's camera turns freely (Dec 24): `CameraRotate.cs`.
+The arena's own look for a boss (the Warden's Cellblock, the Hive Queen's Wild comb, the Twin Reapers' Cathedral, Dec 24; the Singularity's Event horizon, Dec 25): "Arena looks" below. The 3D view's camera turns freely (Dec 24): `CameraRotate.cs`.
 
 ## Goal
 
@@ -132,9 +132,8 @@ Assets/Resources/Views/<View>/   any textures/materials a view needs (none yet)
 
 ## Arena looks
 
-**Built for the Warden, the Hive Queen and the Twin Reapers** (Dec 24): the owner picked Cellblock, Wild comb and Cathedral from looks mocked up in
-Blender (`Tools/Blender/ArenaMockup/`). The Singularity's two (Event horizon,
-Shattered moon) are mocked up there and wait for the pick; its first three were turned down. The other bosses get theirs later; until then they keep the plain walls.
+**Built for the Warden, the Hive Queen, the Twin Reapers** (Dec 24) **and the Singularity** (Dec 25): the owner picked Cellblock, Wild comb, Cathedral and
+Event horizon from looks mocked up in Blender (`Tools/Blender/ArenaMockup/`). The other bosses get theirs later; until then they keep the plain walls.
 
 - **When:** 3D view only, while the walls would wear that boss's colour (his approach waves and his fight). Not in Survival, a pocket arena or the Cell Editor.
 - **How:** one picture of baked pieces a theme (`Tools/Blender/ArenaKit/`, `Assets/Resources/Arena/<Kit>.bytes`), laid by rule along the walls the map
@@ -146,11 +145,15 @@ Shattered moon) are mocked up there and wait for the pick; its first three were 
 - **Cathedral has two sides:** west of the middle of the arena (of the room a run began in, on a map with rooms) is Dusk's, in rose under the moon, east of it
   Dawn's, in blue under the sun: glass, banners, signs on the floor, chests. The glass and the candles are cut-outs lit by themselves over the wall
   they're in; each pair of windows also throws its colour on the floor. The foot, cornice and half columns stand off the wall, mitred at corners.
+- **Event horizon is all light:** the walls are black; what you see is the light along their edges, added to the frame (`ArQuad.Glow`) and running slowly
+  round each wall (`Flow`; it holds still with Reduced effects). It's mitred at outer corners, goes round inner ones, and is as wide as the wall on the arena's outer
+  walls. The floor gives the edges back faintly (the same strip as far under the floor as it stands over it). Past the walls the disc goes once round
+  everything, under it all (`arOutside`). No lamps, so nothing is lit by them. Its pictures are painted by a script, not modelled (`horizon.py`).
 - **Light:** each side's own, plus every lamp a wall doesn't hide (a lamp can have its own colour and reach), worked out at the pieces' corners the first time they're seen and kept until a wall
   near them changes.
 - **Cost:** a frame costs what the plain walls do. A changed wall costs 25-40 ms once, on the frame it changes (the preview tool, an Expanding arena).
 - **Without the graphics card's version** (Docs/ViewGpu.md) the pieces are drawn in their middle colours, without the pictures.
-- **Another boss:** a bake script, a class like `CellblockTheme`, `CombTheme` or `CathedralTheme` (which piece goes where, its light), its boss in `ArThemeOf` (`ArenaKit.cs`).
+- **Another boss:** a bake script, a class like `CellblockTheme`, `CombTheme`, `CathedralTheme` or `HorizonTheme` (which piece goes where, its light), its boss in `ArThemeOf` (`ArenaKit.cs`).
 
 ## The sector crashes
 

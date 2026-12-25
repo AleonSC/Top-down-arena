@@ -3,7 +3,7 @@
 Status: **`cellblock` picked for the Warden and in the game (Dec 24)**, built as a kit laid by rule (`../ArenaKit/`); the other three are ideas for the
 other bosses, mockup only. **`comb` picked for the Hive Queen and in the game (Dec 24)**, the same way; `apiary` and `royal`, her other two, are mockup only.
 **`cathedral` picked for the Twin Reapers and in the game (Dec 24)**; `harvest` and `chains`, their other two, are mockup only.
-**The Singularity's second round, `horizon` and `moon`, waits for the owner's pick**; the first three (`orrery`, `torn`, `collider`) were turned down (Dec 25). The 3D view (F8) as
+**`horizon` picked for the Singularity and in the game (Dec 25)**; `moon`, `orrery`, `torn` and `collider`, its other four, are mockup only. The 3D view (F8) as
 modelled walls, floor, crates and light instead of flat boxes. Map, sizes, camera, figures and shots are the game's own, exported from a running fight, so sight lines and
 cover are today's.
 
