@@ -4,7 +4,7 @@ panels, reeds, bowls of fire, obelisks, sundials and the dial on the floor. Used
 from types import SimpleNamespace
 import math
 from chapel import cut, pane, ringed, slab
-from kit import Mat, glow
+from kit import glow
 from materials import concrete, painted
 from mathutils import Vector
 from solids import B, U, W, dice

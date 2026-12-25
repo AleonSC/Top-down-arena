@@ -5,7 +5,8 @@ other bosses, mockup only. **`comb` picked for the Hive Queen and in the game (D
 **`cathedral` picked for the Twin Reapers and in the game (Dec 24)**; `harvest` and `chains`, their other two, are mockup only.
 **`opera` picked for the Duelist (Dec 24)**, not in the game yet; `ballroom` and `maze`, his other two, are mockup only.
 **`graveyard` picked for the Lich (Dec 25)**, not in the game yet; `ossuary` and `library`, his other two, are mockup only.
-**Waiting for the owner's pick (Dec 25): the Colossus's `colossus_temple`, `quarry` and `basalt`; the Eclipse's `observatory`, `temple` and `totality`.** The 3D view (F8) as
+**`temple` picked for the Eclipse and in the game (Dec 25)**; `observatory` and `totality`, its other two, are mockup only.
+**Waiting for the owner's pick (Dec 25): the Colossus's `colossus_temple`, `quarry` and `basalt`.** The 3D view (F8) as
 modelled walls, floor, crates and light instead of flat boxes. Map, sizes, camera, figures and shots are the game's own, exported from a running fight, so sight lines and
 cover are today's.
 
@@ -74,7 +75,8 @@ a floor (that's a pit) and no shadow painted on one (the moon's shadow is a rule
 | `bones.py` | the skulls, long bones, vertebrae, shrouded dead and soul fire they're made of, sculpted once and stood as copies, and mossy stone |
 | `duelist_looks.py` | the Duelist's three: masks, rapiers, velvet, hedges and roses |
 | `colossus_looks.py` | the Colossus's three: fitted stone, its carved face and signs, the quarry's gear, basalt columns, magma and crystals |
-| `eclipse_looks.py` | the Eclipse's three: the sun and moon (`crescent_sun`, `moon`, `off`), orreries and star charts, the temple's two halves (`bands`), broken rock and craters |
+| `eclipse_looks.py` | the Eclipse's three: how far the moon stands from the sun (`off`), orreries and star charts, the temple's two halves (`bands`), broken rock and craters |
+| `temple.py` | the sun and moon (`crescent_sun`, `moon`), the temple's stone, mouldings, writing, wings, fire, obelisks and sundials, shared with its kit |
 | `arena.py` | builds one look and renders it; `../Desk/post.py` finishes it |
 
 ```bash
@@ -87,5 +89,5 @@ HAZE=.05 BLOOM=.7 $V Tools/Blender/Desk/post.py out.exr out.png
 
 ## Building another one
 
-As `cellblock`, `comb` and `cathedral` were: `../ArenaKit/README.md`. Blender only, to be faked or dropped: the floor's mirror, shots lighting the floor, see-through glass over
+As `cellblock`, `comb`, `cathedral` and `temple` were: `../ArenaKit/README.md`. Blender only, to be faked or dropped: the floor's mirror, shots lighting the floor, see-through glass over
 glass (`glass` costs the most), bloom, haze.
