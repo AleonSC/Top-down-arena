@@ -124,8 +124,8 @@ static partial class Program
         // A shot on his guard is parried: counted, with the side it came from, on the client too.
         var shoot = typeof(Game).GetMethod("SpawnBullet", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
         int parried = q.Parried;
-        V2 front = V2.FromAngle((g.Players[2].Pos - e.Pos).Angle);
-        Action stand = () => { health(0); e.TargetId = 2; g.Players[1].Pos = e.Pos + front.Rotated(0.5f) * 200f; };  // (he faces the client; the host, nearer, is to his right)
+        V2 front = V2.FromAngle(e.Facing);  // (his guard turns slowly: the client stands where he's already facing)
+        Action stand = () => { health(0); e.TargetId = 2; g.Players[2].Pos = cg.Players[2].Pos = e.Pos + front * 260f; g.Players[1].Pos = e.Pos + front.Rotated(0.5f) * 200f; };  // (the host, nearer, is to his right)
         stand();
         shoot.Invoke(g, new object[] { Defs.TankShot, e.Pos + front * 90f, front * -600f, 0f, 1f, 40f, 1, false, 0f });
         Run(s, dt, 0.25f, null, stand);

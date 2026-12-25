@@ -848,6 +848,8 @@ namespace Arena
             float want = (tpos - e.Pos).Angle;
             if (LarderFaceLocked(e))
                 return;  // a Butcher's chop, a Gulper's cone (LarderFaction.cs)
+            if (DuelGuarding(e))
+                return;  // the Duelist's guard turns slowly, by itself (DuelistSpecial, Duelist.cs)
             var brain = BrainOf(e.Type);
             if (brain != null && brain.Move != null && brain.Move.Turn(this, e, want, tpos, dt))
                 return;  // its own turning, e.g. a shield bearer's (Brain.cs)
