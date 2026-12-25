@@ -13,7 +13,7 @@ the figure built in code. Waiting for the owner's pick. Top-down is unchanged.
 | Lich (and the Wraith) | yes | `LichBlender.cs` |
 | Twin Reapers, Dual Reaper | yes | `ReaperBlender.cs` |
 | Storm Herald | yes | `HeraldBlender.cs` |
-| Hive Queen | yes | `QueenBlender.cs` |
+| Hive Queen | yes | `QueenBlender.cs`, her moves animated (`QueenMoves.cs`) |
 | Devourer | yes | `DevourerBlender.cs` |
 | Singularity, Eclipse | yes | `OmenBlender.cs` |
 
@@ -201,10 +201,10 @@ The Penumbral Court: `penumbral.py` builds it (`build.sh penumbral [Ember ...]`:
 
 Status: **built (Dec 25)**, 3D view only; top-down is unchanged. His attacks are animations: a wind-up, the hit, the follow-through, with planted feet and his coat simulated as cloth.
 
-- `Tools/Blender/warden_moves.py` has the 26 clips, `moves_kit.py` the rig, its controls and the export. `Tools/Blender/build.sh wardenmoves` (20 s) writes `Assets/Resources/Models/WardenMoves.bytes`
+- `Tools/Blender/warden_moves.py` has the 26 clips and his rig, `moves_kit.py` what every boss's moves share (clips, keys, the solver's run, the export). `Tools/Blender/build.sh wardenmoves` (20 s) writes `Assets/Resources/Models/WardenMoves.bytes`
   (740 KB): 60 poses a second, the coat 30. `CLOTH=0` skips the cloth, `BLEND=<file.blend>` saves the scene to look at.
   The poses come out the same each time; the coat of a clip or two can fall a little differently (Blender's cloth solver), so look at them after a rebuild.
-- `WardenMoves.cs` picks the clip and its time from what the fight says, and `BmWardenMove` (`WardenBlender.cs`) puts his parts there. Without the file he's posed in code as before (`BmWarden`).
+- `BossMoves.cs` loads and blends any boss's clips; `WardenMoves.cs` picks the clip and its time from what the fight says, and `BmWardenMove` (`WardenBlender.cs`) puts his parts there. Without the file he's posed in code as before (`BmWarden`).
 - **On the shot, always**: each clip has the frame its shot leaves on, and the host tells how long until his next volley (`WardenState.ShotIn`, `ShotEvery`; `WardenBeat` in `Core/Warden.cs`; suite `wardenbeat`),
   so the frame falls on the shot at any fire rate, for a client too. With little time between volleys only the wind-up and the settling get shorter.
 - Between turns he draws and puts away what the next one needs (`WardenTurnBeside`).
@@ -223,6 +223,32 @@ Status: **built (Dec 25)**, 3D view only; top-down is unchanged. His attacks are
 | Else | staggered and dazed, an arm over his eyes in the light, his three phase changes |
 
 A new clip: `m.clip(name, length, loops)` in `warden_moves.py`, keyed control by control, then a case in `WdClip` (`WardenMoves.cs`).
+
+## The Hive Queen's moves
+
+Status: **built (Dec 25)**, 3D view only; top-down is unchanged. As the Warden's: a wind-up, the hit, the follow-through, with her egg sac simulated as a soft body that whips, sloshes and slaps the floor.
+
+- `Tools/Blender/queen_moves.py` has the 21 clips and her rig. `Tools/Blender/build.sh queenmoves` (50 s) writes `Assets/Resources/Models/QueenMoves.bytes` (615 KB). `CLOTH=0` skips the sac, `BLEND=<file.blend>` saves the scene.
+- `QueenMoves.cs` picks the clip and its time, `BmQueenMove` (`QueenBlender.cs`) puts her parts there and bends the sac (`QnSacPose`). Without the file she's posed in code as before (`BmQueen`).
+- **On the shot, always**: `QueenState.ShotIn`, `ShotEvery` (`QueenBeat` in `Core/Queen.cs`; suite `queenbeat`). `FlingSide` says which side her next bombers take, so she winds up the right way.
+- Her bombers leave from the sac's tip, where the fling lets go of them (`QnSlung`); the host's bombers are where they always were.
+
+| Turn | What she does |
+|---|---|
+| Drones | rears up and screams with her forelegs spread, wings wide: they come; hides behind them after |
+| Bombers | whips her sac to one side and the other, one off its tip each time |
+| Fan | rears back, then lunges and spits it from her jaws |
+| Rings | hauls herself up and drops her weight on the floor: the ring goes out |
+| Barrage | curls her sac over her back like a scorpion's tail and lobs them |
+| Cells | drums the floor with her forelegs as they light up, then slams as they seal |
+| Spray | draws her head back, then pours it out, leaning into it as she sweeps round |
+| Eggs | strains, her sac bulging, then throws it over her back: the eggs fly from it |
+| Cloud | rears and sweeps both forelegs at you: the swarm goes |
+| Dive | leaps, hovers over you with her legs drawn up, drops: the sac slaps the floor |
+| Last stand | reels round with the spiral pouring from her, lobbing bombers over her back |
+| Else | calls the hive on, staggers when broken, her two phase changes |
+
+A new clip: `m.clip(name, length, loops)` in `queen_moves.py`, then a case in `QnClip` (`QueenMoves.cs`). Another boss's moves: a rig of its own on `moves_kit.py`'s `Rig`, `SyncBeat` in its state, a `BossMotion` of its own.
 
 ## The heroes
 
@@ -379,7 +405,7 @@ Eight players walking with their weapons, one of each class, the whole scene (4.
 ## Previews
 
 `VIEW=3d NINJA=0 MODELCLEAN=1 MODELSHEET=enemies:Warden MODELTURN=0.5 ZOOM=4 CAMAT=600,300 Tools/Preview/shot.sh x hud 1 -50 1`; add
-`WARDENOLD=1` for the figure built in code. His moves, through the real fight: `WARDENMOVE=Fan,0 NINJA=0 VIEW=3d ZOOM=3 CAMAT=warden FRAMES=60 CLIPSTEP=2 FPS=30 Tools/Preview/clip.sh fan hud -50 9 1`. The bees: `MODELSHEET=enemies:Worker,Soldier~p1,Hornet~p1~wind0.7,HoneyLobber~lob0.8` (each with its state:
+`WARDENOLD=1` for the figure built in code. His moves, through the real fight: `WARDENMOVE=Fan,0 NINJA=0 VIEW=3d ZOOM=3 CAMAT=warden FRAMES=60 CLIPSTEP=2 FPS=30 Tools/Preview/clip.sh fan hud -50 9 1`; the Queen's: `QUEENMOVE=Bombers,0,20 CAMAT=queen` the same way. The bees: `MODELSHEET=enemies:Worker,Soldier~p1,Hornet~p1~wind0.7,HoneyLobber~lob0.8` (each with its state:
 `MODELPOSE` in `ShotModels.cs`), `HIVEOLD=1` for the ones built in code. The Queen's own: `enemies:HiveDrone,HiveDrone~guard,HiveBomber~p2,HiveEgg~h0.4` (HiveDrone: a Shard with her in
 the room; `~guard`: shielding her), `minions:HiveDrone,HiveDrone~dazed,HiveBomber`, and her eggs in the air with `FLANKERS=1 QUEENHOLD=lay,0.35`.
 The cult: `enemies:Wisp,Acolyte~p1~s0.4,ScytheWraith~p2,Mourner~p1,Lamplighter~wind0.9,Gravedigger~h0.2`, `CULTOLD=1` for the ones built in code.

@@ -1,0 +1,224 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Arena
+{
+    /// A boss's moves animated in Blender (Tools/Blender/moves_kit.py writes Resources/Models/<file>.bytes; Docs/BlenderModels.md, "Moves made in
+    /// Blender"): 60 poses a second for each clip, and at 30 what hangs loose on it (the Warden's coat, the Hive Queen's egg sac).
+    public sealed class BossClips
+    {
+        public sealed class Clip
+        {
+            public string Name;
+            public float Len;
+            public bool Loops;
+            public int Frames, LooseFrames;
+            public float[] V;      // Frames x Numbers
+            public byte[] Bits;    // a frame's switches
+            public float[] Loose;  // LooseFrames x Rows x Columns x 3: how far each spot of it is from its place at rest
+        }
+
+        public readonly int Numbers, Columns, Rows;
+        public readonly Vector3[] Rest;  // each spot's place at rest, Rows x Columns (null: the file doesn't say)
+        readonly Dictionary<string, Clip> clips = new Dictionary<string, Clip>();
+        static readonly Dictionary<string, BossClips> files = new Dictionary<string, BossClips>();
+
+        /// Null when the file isn't there (the boss is posed in code instead).
+        public static BossClips Get(string name)
+        {
+            if (!files.TryGetValue(name, out var c))
+            {
+                var file = Resources.Load<TextAsset>("Models/" + name);
+                files[name] = c = file == null ? null : new BossClips(file.bytes);
+            }
+            return c;
+        }
+
+        public Clip this[string name] => clips[name];
+
+        BossClips(byte[] file)
+        {
+            var r = new System.IO.BinaryReader(new System.IO.MemoryStream(file));
+            bool rest = r.ReadBytes(4)[3] == '2';  // ("WMV1", or "WMV2" with the places at rest)
+            Numbers = r.ReadByte(); Columns = r.ReadByte(); Rows = r.ReadByte();
+            int n = r.ReadByte();
+            if (rest)
+            {
+                var v = Read(r, Rows * Columns * 3);
+                Rest = new Vector3[Rows * Columns];
+                for (int i = 0; i < Rest.Length; i++)
+                    Rest[i] = new Vector3(v[i * 3], v[i * 3 + 1], v[i * 3 + 2]);
+            }
+            for (; n > 0; n--)
+            {
+                var c = new Clip { Name = System.Text.Encoding.ASCII.GetString(r.ReadBytes(r.ReadByte())), Len = r.ReadSingle(), Loops = r.ReadByte() != 0, Frames = r.ReadUInt16(), LooseFrames = r.ReadUInt16() };
+                c.V = Read(r, c.Frames * Numbers);
+                c.Bits = r.ReadBytes(c.Frames);
+                c.Loose = Read(r, c.LooseFrames * Rows * Columns * 3);
+                clips[c.Name] = c;
+            }
+        }
+
+        static float[] Read(System.IO.BinaryReader r, int n)
+        {
+            var v = new float[n];
+            for (int i = 0; i < n; i++)
+                v[i] = r.ReadInt16() / 256f;
+            return v;
+        }
+
+        /// The pose `at` seconds into a clip.
+        public void Pose(Clip c, float at, float[] v, float[] loose, out byte bits)
+        {
+            Mix(c.V, c.Frames, Numbers, at * 60f, c.Loops, v);
+            Mix(c.Loose, c.LooseFrames, Rows * Columns * 3, at * 30f, c.Loops, loose);
+            bits = c.Bits[Mathf.Clamp((int)(at * 60f), 0, c.Frames - 1)];
+        }
+
+        static void Mix(float[] from, int frames, int n, float f, bool loops, float[] to)
+        {
+            f = Mathf.Clamp(f, 0f, loops ? frames - 0.001f : frames - 1f);
+            int a = (int)f, b = a + 1 < frames ? a + 1 : loops ? 0 : a;
+            float k = f - a;
+            a *= n; b *= n;
+            for (int i = 0; i < n; i++)
+                to[i] = from[a + i] + (from[b + i] - from[a + i]) * k;
+        }
+    }
+
+    public partial class ArenaApp
+    {
+        /// One boss's motion: the clip it's in, the pose that gives, and the one it takes over from; which way it faces; its volleys, counted. Each
+        /// frame: Tick, Count, then Look and Play what it does now (WardenMoves.cs, QueenMoves.cs).
+        class BossMotion
+        {
+            public BossClips Clips;
+            public string Clip;
+            public float At;
+            public float[] V, Loose;
+            public byte Bits;
+            public float Face, Aim, Dt;  // which way it faces; which way it was to face last frame; the frame's time
+            public int Shots;            // its volleys so far this fight
+            public float Shot = 99f;     // seconds since the last one (99: none yet this turn)
+            float[] fromV, fromLoose;
+            byte fromBits;
+            float fade, fadeLen = 1f, last = -1f, shotIn;
+            int frame = -1, turn;
+            bool cut;
+
+            public Vector3 this[int i] => new Vector3(V[i], V[i + 1], V[i + 2]);
+
+            /// Whether this frame's pose is still to be made.
+            public bool Tick(float t)
+            {
+                if (frame == Time.frameCount)
+                    return false;
+                frame = Time.frameCount;
+                if (V == null)
+                {
+                    V = new float[Clips.Numbers]; fromV = new float[Clips.Numbers];
+                    Loose = new float[Clips.Rows * Clips.Columns * 3]; fromLoose = new float[Loose.Length];
+                }
+                Dt = last < 0f ? 1f : Mathf.Max(0f, t - last);
+                cut = Dt > 0.4f;  // (first seen, or not for a while: straight into it)
+                last = t;
+                Dt = Mathf.Min(Dt, 0.4f);
+                return true;
+            }
+
+            /// Counts its volleys, from the fight's countdown to the next one starting again (BossFight.ShotIn). True: one left just now.
+            public bool Count(BossFight w, int now, bool rest)
+            {
+                if (now != turn)
+                {
+                    if (!rest)
+                        Shot = 99f;
+                    turn = now;
+                }
+                else if (w.ShotEvery > 0f && !rest && w.ShotIn > shotIn + w.ShotEvery * 0.3f && Shot > w.ShotEvery * 0.4f)
+                {
+                    Shot = Mathf.Max(0f, w.ShotEvery - w.ShotIn);
+                    Shots++;
+                    shotIn = w.ShotIn;
+                    return true;
+                }
+                shotIn = w.ShotIn;
+                Shot += Dt;
+                return false;
+            }
+
+            /// How far into a clip that goes round with its volleys it is, a volley at 0 and at its end: what follows a shot runs from the last one, what
+            /// leads up to one ends on the next, quicker when they come faster than the clip; between the two it waits at `settled`.
+            public float ShotAt(BossFight w, bool rest, float settled, string clip, out bool winding)
+            {
+                float len = Clips[clip].Len, quick = w.ShotEvery > 0f ? Mathf.Max(1f, len / w.ShotEvery) : 1f;
+                bool more = w.ShotEvery > 0f && (rest || w.TurnT + w.ShotIn < w.TurnLen);  // (the turn may be over before the next)
+                winding = more && w.ShotIn * quick <= len - settled;
+                return winding ? len - w.ShotIn * quick - 0.0001f : Mathf.Min(settled, Shot * quick);
+            }
+
+            /// Turns it toward `face`, `quick` times a second; `along`: going round with it as it moves.
+            public void Look(float face, float quick, bool along)
+            {
+                if (cut)
+                    Face = face;
+                else
+                {
+                    if (along)
+                        Face += MathX.WrapPi(face - Aim);
+                    Face += MathX.WrapPi(face - Face) * (1f - Mathf.Exp(-quick * Dt));
+                }
+                Aim = face;
+            }
+
+            /// The pose `at` seconds into a clip; a new clip, or a jump in the same one, comes in over `over` seconds.
+            public void Play(string clip, float at, float over)
+            {
+                var to = Clips[clip];
+                float jump = at - At;
+                if (to.Loops)
+                    jump -= Mathf.Round(jump / to.Len) * to.Len;
+                if (cut)
+                    fade = fadeLen;
+                else if (clip != Clip || Mathf.Abs(jump) > 0.12f + Dt * 2f)
+                {
+                    V.CopyTo(fromV, 0); Loose.CopyTo(fromLoose, 0); fromBits = Bits;
+                    fade = 0f;
+                    fadeLen = over;
+                }
+                Clip = clip; At = at;
+                Clips.Pose(to, at, V, Loose, out Bits);
+                fade += Dt;
+                if (fade >= fadeLen)
+                    return;
+                float k = Mathf.SmoothStep(0f, 1f, fade / fadeLen);
+                for (int i = 0; i < V.Length; i++)
+                    V[i] = Mathf.Lerp(fromV[i], V[i], k);
+                for (int i = 0; i < Loose.Length; i++)
+                    Loose[i] = Mathf.Lerp(fromLoose[i], Loose[i], k);
+                if (k < 0.5f)
+                    Bits = fromBits;
+            }
+
+            /// A clip that goes round by itself, `at` seconds from its start.
+            public string Round(string clip, ref float at)
+            {
+                at = MathX.Fmod(at, Clips[clip].Len);
+                return clip;
+            }
+        }
+
+        readonly Dictionary<int, BossMotion> bossMotions = new Dictionary<int, BossMotion>();
+
+        /// A boss's motion, made the first time it's asked for.
+        T BossMotionOf<T>(Enemy e, BossClips c) where T : BossMotion, new()
+        {
+            if (bossMotions.TryGetValue(e.Id, out var had) && had is T s)
+                return s;
+            if (bossMotions.Count > 8)
+                bossMotions.Clear();
+            bossMotions[e.Id] = s = new T { Clips = c };
+            return s;
+        }
+    }
+}

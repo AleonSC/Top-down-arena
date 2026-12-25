@@ -36,6 +36,12 @@ namespace Arena
         {
             if (BmBoss("HiveQueen") == null)
                 return false;
+            if (QnMoves)
+            {
+                BmQueenMove(e, QnMotionOf(e, t), t);  // (moves animated in Blender: QueenMoves.cs)
+                return true;
+            }
+            queenTipHigh = 0f;
             var q = e.Queen;
             int stage = q == null ? 0 : (int)q.Stage;
             bool frz = stage >= (int)QueenStage.Frenzy, last = stage == (int)QueenStage.LastStand, boil = stage == (int)QueenStage.Frenzy, shift = q != null && q.TransT > 0f;
@@ -168,34 +174,236 @@ namespace Arena
                 BmHang("antenna", f.Turn(Vector3.zero, 0.14f * Mathf.Sin(t * 3f + s) - 0.35f * rear + 0.3f * air, 0.12f * Mathf.Sin(t * 2.3f + s * 1.4f), 0f, V3(5f, 1.8f, 4.2f) * 1.12f), 0.3f);
             }
 
-            if (laying)  // honey running with the eggs
+            BmQueenFx(e, t, face, tip, bmqWarp, up);
+            return true;
+        }
+
+        /// What runs, drips and burns off her: honey with her eggs, the spray leaving her jaws, the leaks of her last stand, the Frenzy's embers.
+        void BmQueenFx(Enemy e, float t, BmBone face, Vector3 tip, System.Func<Vector3, float, Vector3> belly, float up)
+        {
+            var q = e.Queen;
+            if (q == null)
+                return;
+            var turn = q.TransT > 0f ? QueenTurn.Rest : q.Turn;
+            float swell = Game.QueenSwell(q);
+            if (swell > 0f && turn == QueenTurn.Eggs)  // honey running with the eggs
             {
                 float p = 1f - swell, g = 4f + 4f * swell;
                 MsGlow(tip.x, tip.y, tip.z, g, g, g, QHoney.WithAlpha(0.4f * swell));
                 for (int i = 0; i < 4; i++)
                     MsGlow(tip.x - 2f - p * 20f, tip.y + (i - 1.5f) * 4f * p, Mathf.Max(1f, tip.z - 12f * p * p), 1.8f - p, 1.8f - p, 1.8f - p, QHoney);
             }
-            if (turn == QueenTurn.Spray && tt > 0.4f)  // the stream leaving her jaws
+            if (turn == QueenTurn.Spray && q.TurnT > 0.4f)  // the stream leaving her jaws
                 for (int i = 0; i < 6; i++)
                 {
                     float p = MathX.Fmod(t * 3.4f + i / 6f, 1f), g = 1.4f + 1.6f * p;
                     Vector3 m = face.At(V3(9f, 0.8f * Mathf.Sin(i * 2.4f + t * 7f), -5.5f)) + V3(18f * p, 0f, -9f * p * p);
                     MsGlow(m.x, m.y, Mathf.Max(1f, m.z), g, g, g, QHoney.WithAlpha(1f - 0.6f * p));
                 }
-            if (last)
+            if (q.Stage == QueenStage.LastStand)
                 for (int i = 0; i < 6; i++)
                 {
                     float p = MathX.Fmod(t * 0.5f + i / 6f, 1f);
-                    Vector3 m = BmBellyAt(V3(-12f - 5f * i, Mathf.Sin(i * 2.1f) * 12f, 8f), 0.3f + 0.1f * i);
+                    Vector3 m = belly(V3(-12f - 5f * i, Mathf.Sin(i * 2.1f) * 12f, 8f), 0.3f + 0.1f * i);
                     MsGlow(m.x, m.y, Mathf.Max(1f, m.z - 14f * p), 2f - p, 2f - p, 1.6f - p * 0.6f, QHoney.WithAlpha(1f - 0.6f * p));
                 }
-            if (boil)  // embers rising off her
+            if (q.Stage == QueenStage.Frenzy)  // embers rising off her
                 for (int i = 0; i < 14; i++)
                 {
                     float p = MathX.Fmod(t * 0.6f + QRnd(i), 1f), a = QRnd(i + 9) * MathX.Tau, rr = 30f * (0.3f + 0.7f * QRnd(i + 3));
                     MsGlow(Mathf.Cos(a) * rr - 10f, Mathf.Sin(a) * rr, 12f + p * 44f + up, 1f, 1f, 1f, QOrange.WithAlpha(1f - p * 0.7f));
                 }
-            return true;
+        }
+
+        // --- Played from Blender's moves (QueenMoves.cs) ------------------------------------------------------------------------
+
+        // Her egg sac as Blender's soft body has it: each ring's middle and how far it has come, and its axes at rest and now
+        const int QnRings = 10, QnRound = 8;
+        readonly Vector3[] qnMid = new Vector3[QnRings], qnOff = new Vector3[QnRings], qnX = new Vector3[QnRings], qnY = new Vector3[QnRings], qnZ = new Vector3[QnRings];
+        readonly float[] qnWide = new float[QnRings], qnTall = new float[QnRings];
+        BmBone qnBody;          // her thorax, which the sac hangs on
+        float qnBig, qnHigh;    // as she breathes and swells: how wide, how high
+        float[] qnLoose;
+        System.Func<Vector3, float, Vector3> qnSac;
+        System.Func<Vector3, Vector3> qnSacWay;
+        Vector3 qnWx, qnWy, qnWz;  // where the three directions go at the corner just placed
+
+        void QnSacPose(BossClips c, float[] loose)
+        {
+            qnLoose = loose;
+            for (int r = 0; r < QnRings; r++)
+            {
+                Vector3 off = Vector3.zero;
+                for (int k = 0; k < QnRound; k++)
+                    off += QnOff(r, k);
+                qnOff[r] = off * (1f / QnRound);
+                Vector3 top = c.Rest[r * QnRound], low = c.Rest[r * QnRound + QnRound / 2], left = c.Rest[r * QnRound + QnRound / 4];
+                qnMid[r] = (top + low) * 0.5f; qnWide[r] = left.y; qnTall[r] = (top.z - low.z) * 0.5f;
+            }
+            for (int r = 0; r < QnRings; r++)
+            {
+                int a = Mathf.Max(0, r - 1), b = Mathf.Min(QnRings - 1, r + 1), left = QnRound / 4, right = left * 3;
+                var was = BmBone.Along(Vector3.zero, qnMid[a] - qnMid[b], Vector3.forward);
+                Vector3 x = (qnMid[a] + qnOff[a] - qnMid[b] - qnOff[b]).normalized, y = Vector3.up * (2f * qnWide[r]) + QnOff(r, left) - QnOff(r, right);
+                y = (y - x * Vector3.Dot(x, y)).normalized;
+                Vector3 z = Vector3.Cross(x, y);
+                qnX[r] = x * was.X.x + y * was.Y.x + z * was.Z.x; qnY[r] = x * was.X.y + y * was.Y.y + z * was.Z.y; qnZ[r] = x * was.X.z + y * was.Y.z + z * was.Z.z;
+            }
+        }
+
+        Vector3 QnOff(int ring, int k)
+        {
+            int i = (ring * QnRound + (k & QnRound - 1)) * 3;
+            return new Vector3(qnLoose[i], qnLoose[i + 1], qnLoose[i + 2]);
+        }
+
+        /// How far a spot `out` of the way from a ring's middle to its rim (1), `round` it, has come.
+        Vector3 QnMoved(int ring, float round, float far)
+        {
+            int k = (int)round;
+            return Vector3.LerpUnclamped(qnOff[ring], Vector3.LerpUnclamped(QnOff(ring, k), QnOff(ring, k + 1), round - k), far);
+        }
+
+        /// A point of her sac (what's inside it too), from where it was modelled to where it is.
+        Vector3 QnSacAt(Vector3 p, float w)
+        {
+            if (p.x >= 6f)  // her waist
+            {
+                qnWx = qnBody.X; qnWy = qnBody.Y; qnWz = qnBody.Z;
+                return qnBody.At(p);
+            }
+            float along = (qnMid[0].x - p.x) / (qnMid[0].x - qnMid[QnRings - 1].x) * (QnRings - 1);
+            int r = Mathf.Min((int)along, QnRings - 2);
+            float f = along - r, g = Mathf.Min(f, 1f), k = Mathf.Min(1f, along * 0.55f), mid = Mathf.LerpUnclamped(qnMid[r].z, qnMid[r + 1].z, g);
+            p.y *= Mathf.Lerp(1f, qnBig, k); p.z = mid + (p.z - mid) * Mathf.Lerp(1f, qnHigh, k);
+            float y = p.y / Mathf.Lerp(qnWide[r], qnWide[r + 1], g), z = (p.z - mid) / Mathf.Lerp(qnTall[r], qnTall[r + 1], g), far = Mathf.Sqrt(y * y + z * z), round = far > 1e-4f ? Mathf.Atan2(y, z) / MathX.Tau * QnRound : 0f;
+            if (round < 0f)
+                round += QnRound;
+            qnWx = Vector3.LerpUnclamped(qnX[r], qnX[r + 1], g); qnWy = Vector3.LerpUnclamped(qnY[r], qnY[r + 1], g); qnWz = Vector3.LerpUnclamped(qnZ[r], qnZ[r + 1], g);
+            Vector3 off = Vector3.LerpUnclamped(QnMoved(r, round, far), QnMoved(r + 1, round, far), g);
+            if (f > 1f)  // (her stinger, past the last ring: stiff, on from it)
+            {
+                float past = p.x - qnMid[r + 1].x;
+                off += qnWx * past; off.x -= past;
+            }
+            p += off;
+            p.z = Mathf.Max(0.4f, p.z);
+            return p;
+        }
+
+        Vector3 QnSacWay(Vector3 d) => qnWx * d.x + qnWy * d.y + qnWz * d.z;
+
+        /// The Hive Queen in a pose from Blender: every part where the clip has it, her own steps in her legs as she walks.
+        void BmQueenMove(Enemy e, QnMotion s, float t)
+        {
+            var q = e.Queen;
+            var stage = q == null ? QueenStage.Swarm : q.Stage;
+            bool boil = stage == QueenStage.Frenzy, last = stage == QueenStage.LastStand, own = q == null || q.TransT > 0f || q.Turn != QueenTurn.Spray && q.Turn != QueenTurn.LastStand;
+            float up = s.V[QueenClips.Up], glow = s.V[QueenClips.Glow], swell = Game.QueenSwell(q), spent = last ? Mathf.SmoothStep(0f, 1f, q.TurnT / 0.26f) : 0f;
+            if (boil || last)
+            {
+                bmTint = last ? new Rgba(0.92f, 0.56f, 0.46f) : new Rgba(1.05f, 0.66f, 0.48f);
+                bmHot = QRed.WithAlpha(Mathf.Min(1f, last ? 0.5f + 0.25f * Mathf.Sin(t * 5f) + 0.25f * glow : 0.75f + 0.2f * glow));
+            }
+            else if (glow > 0.01f)
+                bmHot = (q != null && q.TransT > 0f && q.TransTo == QueenStage.Frenzy ? QRed : QHoney).WithAlpha(0.8f * Mathf.Min(1f, glow));
+            if (q != null && q.TransT > 0f && q.TransTo == QueenStage.Frenzy)  // reddening as the scream leaves her
+                bmTint = Rgba.White.Mix(new Rgba(1.05f, 0.66f, 0.48f), Mathf.Min(1f, glow));
+
+            MsWalk(e, out _, out float amt, out V2 mv);
+            amt *= s.V[QueenClips.Walk] * Mathf.Clamp01(1f - up / 8f);
+            float way = msSteps.TryGetValue(e.Id, out var walked) ? walked.Way * MathX.Tau / 42f : 0f;
+            // the whole of her sways as she walks; she looks where her prey is before the rest of her has turned there
+            var sway = BmBone.Root.Turn(V3(9f, 0f, 0f), 0f, 0.04f * Mathf.Sin(way) * amt, 0f, V3(0f, 0f, 0.8f * amt * Mathf.Abs(Mathf.Sin(way))));
+            Vector3 turn = s[QueenClips.Turn], look = s[QueenClips.Head];
+            float watch = own ? Mathf.Clamp(MathX.WrapPi(s.Face - QueenFacing(e, e.Disp)), -0.6f, 0.6f) * 0.7f : 0f;
+            var body = sway.Turn(V3(9f, 0f, 21f), turn.x, turn.y, turn.z, s[QueenClips.At] + V3(0f, 0f, up));
+            var head = body.Turn(V3(24f, 0f, 24f), look.x, look.y + watch, look.z);
+            var face = head.Turn(Vector3.zero, -0.52f, 0f, 0f, V3(31.5f, 0f, 24.5f));
+            bmRoot = body;
+
+            // the sac
+            float beat = 1f + (0.02f + 0.02f * glow) * Mathf.Sin(t * (boil ? 7f : 2.6f + 7f * swell));
+            qnBig = beat * (1f + 0.16f * swell) * (1f - 0.20f * spent); qnHigh = beat * (1f + 0.11f * swell) * (1f - 0.14f * spent);
+            qnBody = body;
+            QnSacPose(s.Clips, s.Loose);
+            if (qnSac == null)
+            {
+                qnSac = QnSacAt; qnSacWay = QnSacWay;
+            }
+            BmPlace(sway.O, sway.X, sway.Z);
+            qnBody = BmBone.Root.Turn(V3(9f, 0f, 21f), turn.x, turn.y, turn.z, s[QueenClips.At] + V3(0f, 0f, up));  // (in the sway's own frame)
+            bmWarp = qnSac; bmWarpWay = qnSacWay;
+            BmDraw(bmM.Part("belly", bmLv));
+            bmWarp = null; bmWarpWay = null;
+            Vector3 tip = sway.At(QnSacAt(V3(-54f, 0f, 10f), 1f));
+            queenTip = e.Disp + (mDir * tip.x + mSide * tip.y) * mU; queenTipHigh = tip.z * mU;
+            BmHang("thorax", body);
+
+            for (int i = 0; i < 6; i++)  // the legs: where the clip has each foot, three planted while three step as she walks
+            {
+                int k = i % 3, d = i < 3 ? 1 : -1;
+                BmBone b = d > 0 ? body : body.Mirror(), floor = d > 0 ? BmBone.Root : BmBone.Root.Mirror();
+                float ph = way + ((k + (d > 0 ? 0 : 1)) % 2) * MathX.Pi, la = (QueenKnee[k] - QueenHip[k]).magnitude, lb = (QueenFoot[k] - QueenKnee[k]).magnitude;
+                Vector3 hip = b.At(QueenHip[k]), foot = s[(d > 0 ? QueenClips.FootL : QueenClips.FootR) + 3 * k];
+                if (foot.z < 3f)
+                    foot += V3(mv.X * 6f * Mathf.Sin(ph), mv.Y * 6f * Mathf.Sin(ph), 5f * Mathf.Max(0f, Mathf.Cos(ph))) * amt;
+                foot = hip + (foot - hip) * Mathf.Min(1f, 1.12f * (la + lb) / Mathf.Max(1f, (foot - hip).magnitude));
+                Vector3 bend = (up > 1f ? b : floor).Way(V3((k - 1) * -0.3f, 0.55f, 1f)), knee = BmKnee(hip, foot, la, lb, bend);
+                BmHang("thigh", BmBone.Along(hip, knee - hip, bend), 0f, 1f, (knee - hip).magnitude / 20f);
+                BmHang("shin", BmBone.Along(knee, foot - knee, bend), 0f, 1f, (foot - knee).magnitude / 27.5f);
+            }
+            float buzz = Mathf.Clamp01(s.V[QueenClips.Buzz]), span = s.V[QueenClips.Span], beats = 0.20f + 0.25f * Mathf.Clamp01(up / 40f);
+            for (int i = 0; i < 4; i++)  // the wings: where the clip has them, beating
+            {
+                int d = i < 2 ? 1 : -1, j = i % 2, n = (d > 0 ? QueenClips.WingL : QueenClips.WingR) + 2 * j;
+                BmBone b = d > 0 ? body : body.Mirror();
+                float back = s.V[n], rise = s.V[n + 1] + beats * buzz * Mathf.Sin(t * (up > 1f ? 80f : 57f) + j * 0.7f);
+                Vector3 v = V3(-Mathf.Sin(back), Mathf.Cos(back), rise).normalized, ahead = V3(Mathf.Cos(back), Mathf.Sin(back), 0f);
+                BmHang(j == 0 ? "wing" : "hindwing", new BmBone { O = b.At(V3(13.5f - 2f * j, 6.4f, 28f - 1.4f * j)), X = b.Way(v), Y = b.Way(ahead), Z = b.Way(Vector3.Cross(ahead, v)) }, 0.5f, span);
+            }
+            BmHang("head", head, 0.3f);
+            BmHang("crown", spent > 0f ? head.Turn(V3(30f, 0f, 32f), 0.05f * spent, 0f, 0.28f * spent, V3(0f, 0f, 9f * Mathf.Sin(Mathf.PI * spent))) : head, 0.5f);  // (knocked askew as her last stand begins)
+            for (int d = -1; d <= 1; d += 2)
+            {
+                var f = d > 0 ? face : face.Mirror();
+                int a = d > 0 ? QueenClips.FeelerL : QueenClips.FeelerR;
+                BmHang("mandible", f.Turn(Vector3.zero, 0f, s.V[QueenClips.Jaw + (d > 0 ? 0 : 1)], 0f, V3(4.6f, 3f, -4.4f) * 1.12f), 0.3f);
+                BmHang("antenna", f.Turn(Vector3.zero, s.V[a] + 0.08f * Mathf.Sin(t * 3f + d), 0.08f * Mathf.Sin(t * 2.3f + d * 1.4f) - s.V[a + 1], 0f, V3(5f, 1.8f, 4.2f) * 1.12f), 0.3f);
+            }
+            BmQueenFx(e, t, face, tip, qnSac, up);
+            if (q != null && q.TransT <= 0f)
+                QnFlecks(q, s, face, tip);
+        }
+
+        /// What flies as something lands or leaves her: wax off the floor where her forelegs come down, honey off her jaws and the tip of her sac.
+        void QnFlecks(QueenState q, QnMotion s, BmBone face, Vector3 tip)
+        {
+            Vector3 paw = V3(39f, 19f, 1f), other = V3(39f, -19f, 1f);
+            switch (s.Clip)
+            {
+                case "Slam": QnBurst(paw, s.Shot, 9, 26f, HiveWax, s.Shots); QnBurst(other, s.Shot, 9, 26f, HiveWax, s.Shots + 7); break;
+                case "Drum": QnBurst(paw, s.At - Game.CellWarn, 8, 20f, HiveWax, 3); QnBurst(other, s.At - Game.CellWarn, 8, 20f, HiveWax, 5); break;
+                case "Dive": QnBurst(V3(-6f, 0f, 1f), q.DiveT - Game.DiveLand, 16, 48f, HiveWax, q.Dives); break;
+                case "Spit": QnBurst(face.At(V3(9f, 0f, -5f)), s.Shot, 7, 16f, QHoney, s.Shots); break;
+                case "FlingR": case "FlingL": case "Mortar": QnBurst(tip, s.Shot, 7, 15f, QHoney, s.Shots); break;
+                case "Reel": QnBurst(tip, s.Shot, 9, 20f, QHoney, s.Shots); break;
+            }
+        }
+
+        /// Flecks thrown out of `at`, `since` seconds ago, `far` at most, falling.
+        void QnBurst(Vector3 at, float since, int n, float far, Rgba c, int seed)
+        {
+            float u = since / 0.42f;
+            if (u < 0f || u >= 1f)
+                return;
+            for (int i = 0; i < n; i++)
+            {
+                float a = MathX.Tau * (i + QRnd(seed * 13 + i)) / n, r = far * (0.4f + 0.6f * QRnd(seed * 7 + i + 40)) * (1f - (1f - u) * (1f - u)), g = (1.5f + QRnd(seed + i * 3)) * (1f - 0.6f * u);
+                float z = at.z + (14f + 18f * QRnd(seed * 5 + i)) * 4f * u * (0.6f - u);
+                if (z > 0.3f)
+                    MsGlow(at.x + Mathf.Cos(a) * r, at.y + Mathf.Sin(a) * r, z, g, g, g, c.WithAlpha(1f - u * u));
+            }
         }
     }
 }
