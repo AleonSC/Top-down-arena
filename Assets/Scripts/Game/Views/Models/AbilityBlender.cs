@@ -7,7 +7,8 @@ namespace Arena
     /// figures built in code (SculptedMinions.cs, SculptedDeployables.cs, SculptedHerd.cs, SculptedForms.cs) and of the flat drawings raised off the floor
     /// (ReliefThings.cs), with the same sizes, reach and tells. F1, World: Blender abilities switches between the two. Here the switch and what the poses
     /// share; the poses, each with its script in Tools/Blender: AbilityBeasts.cs (beasts.py), AbilityHerd.cs (herd.py), AbilityWilds.cs (wilds.py),
-    /// AbilityStones.cs (stones.py), AbilityRelics.cs (relics.py), AbilityEngines.cs (engines.py), AbilitySpirits.cs (spirits.py).
+    /// AbilityStones.cs (stones.py), AbilityRelics.cs (relics.py), AbilityEngines.cs (engines.py), AbilitySpirits.cs (spirits.py),
+    /// and what weapons, passives and cards bring: AbilityCreatures.cs (creatures.py), AbilityBots.cs (bots.py), AbilityFamiliars.cs (familiars.py).
     public partial class ArenaApp
     {
         static bool abilityBlenderRead, abilityBlender;

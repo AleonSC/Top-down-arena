@@ -38,6 +38,18 @@ namespace Arena
                 case MinionKind.Bee: return BmBee(m, t);
                 case MinionKind.Treant: return BmTreant(m, t);
                 case MinionKind.StoneSentinel: return BmStoneSentinel(m, e);
+                case MinionKind.OrbitShard: return BmShard(m, t);  // (AbilityFamiliars.cs, with those below)
+                case MinionKind.DancingBlade: return BmDancer(m, t);
+                case MinionKind.Glyph: return BmGlyph(m, t);
+                case MinionKind.Grimoire: return BmTome(m, t);
+                case MinionKind.Nimbus: return BmNimbus(m, t);
+                case MinionKind.StormOrb: return BmStormOrb(m, t);
+                case MinionKind.LightOrb: return BmLightOrb(m, t);
+                case MinionKind.Sprite: return BmSprite(m, t);
+                case MinionKind.Wisp: return BmLanternWisp(m, t);
+                case MinionKind.BileBall: return BmBile(m, t);
+                case MinionKind.Echo: return BmEcho(m, t);
+                case MinionKind.WailingSpirit: return BmWailer(m, t);
             }
             return false;
         }
