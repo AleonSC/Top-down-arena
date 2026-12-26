@@ -2913,7 +2913,7 @@ static partial class Shot {
       host.Game.Effects.Add(new Effect { Kind = FxKind.Repulse, Pos = me.Pos, Pos2 = me.Pos + V2.FromAngle(me.Aim) * 253f, Color = new Rgba(0.55f, 0.95f, 1f), Radius = 0.61f, Dur = Game.RepulseFxTime, T = rt });
     }
     if (Environment.GetEnvironmentVariable("HAMMERFX") != null) {
-      // The Storm Hammer's throw and slam (StormHammerLook.cs). HAMMERFX=throw:<s since the click> | slam:<s since the click> | wave:<s since the impact>, each with :<aim, rad> after it
+      // The Storm Hammer's throw and slam (StormHammerLook.cs). HAMMERFX=throw:<s since the click> | slam:<s since the click> | wave:<s since the impact>, each with :<aim, rad> after it, then (wave) :<px walked back since>:<rad turned since>
       var hp = Environment.GetEnvironmentVariable("HAMMERFX").Split(':');
       float ha = float.Parse(hp[1], System.Globalization.CultureInfo.InvariantCulture);
       var gm = host.Game; gm.Bot = false; gm.Effects.Clear(); gm.Bullets.Clear();
@@ -2933,6 +2933,7 @@ static partial class Shot {
       } else {
         gm.Effects.Add(new Effect { Kind = FxKind.HammerThrow, Pos = me.Pos, Pos2 = new V2(1f, 0f), Color = Game.HammerStormColor, Radius = me.Id, T = ha + Game.HammerSlamWind, Dur = Game.HammerSlamBack });
         gm.Effects.Add(new Effect { Kind = FxKind.HammerSlam, Pos = crater, Pos2 = me.Pos, Color = Game.HammerStormColor, Radius = Game.HammerSlamRadius, T = ha, Dur = 2.4f });
+        if (hp.Length > 3) { me.Pos = me.Disp = me.Pos - V2.FromAngle(me.Aim) * float.Parse(hp[3], System.Globalization.CultureInfo.InvariantCulture); if (hp.Length > 4) me.Aim += float.Parse(hp[4], System.Globalization.CultureInfo.InvariantCulture); }
       }
     }
     if (Environment.GetEnvironmentVariable("HAMMER") != null) {
