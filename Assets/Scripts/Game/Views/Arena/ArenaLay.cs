@@ -604,7 +604,8 @@ namespace Arena
             for (int i = 0; i < wd.Areas.Length; i++)
             {
                 var a = wd.Areas[i];
-                if (!PvOffScreen(a.Min.X, a.Min.Y, 0f, a.Max.X, a.Max.Y, 0f))
+                RoomFloorBox(a, out V2 floorLo, out V2 floorHi);
+                if (!PvOffScreen(floorLo.X, floorLo.Y, 0f, floorHi.X, floorHi.Y, 0f))
                     DrawRoomFloor(a, i > 0 && i <= game.Expanded.Count ? game.Expanded[i - 1] : (ExpansionRoom?)null, grid);
             }
             ArFloorPaint();

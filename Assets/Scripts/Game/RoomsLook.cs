@@ -38,6 +38,14 @@ namespace Arena
             FloorStep = FloorStepY = RoomTraps.Tile;
         }
 
+        /// The box an area's floor fills (DrawRoomFloor), to skip one out of view: a Grid run's hub draws the whole core's, not only its own middle.
+        void RoomFloorBox(RoomArea a, out V2 lo, out V2 hi)
+        {
+            bool core = a.Hub && game.HasGridCore;
+            lo = core ? Expansion.CoreMin : a.Min;
+            hi = core ? Expansion.CoreMax : a.Max;
+        }
+
         void DrawRoomFloor(RoomArea a, ExpansionRoom? room, Rgba grid)
         {
             if (game.HasGridCore && (a.Hub || room.HasValue && Expansion.IsGridCore(room.Value)))  // a Grid run's core: one grid inside its outer walls (the hub draws it, its side rooms nothing)
@@ -184,7 +192,8 @@ namespace Arena
                     var a = wd.Areas[ai];
                     if (ai == 0 && game.CellEdOn)
                         continue;  // (the Cell Editor mode: the core's box is the canvas's start pad, no room)
-                    if (WallSeen(a.Min.X, a.Min.Y, a.Max.X, a.Max.Y))
+                    RoomFloorBox(a, out V2 floorLo, out V2 floorHi);
+                    if (WallSeen(floorLo.X, floorLo.Y, floorHi.X, floorHi.Y))
                         DrawRoomFloor(a, ai > 0 && ai <= game.Expanded.Count ? game.Expanded[ai - 1] : (ExpansionRoom?)null, grid);
                 }
             }
