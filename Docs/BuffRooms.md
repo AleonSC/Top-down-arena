@@ -22,6 +22,7 @@ Building costs more than it gives today:
 | Random shapes | **Only behind mystery doors.** |
 | Who gets the buff | **The whole team, everywhere** (boss fight included), until the map resets. |
 | What makes it a choice | **Every buff has a downside** for the team. No limit on buff rooms besides the map's cells. |
+| Stacking | **Copies of the same room stack**, and the base numbers are set so that stacking is a real plan (owner, Dec 26). |
 | When it turns on | **After its fight**: the room opens as the next wave starts with guards inside; clear them and it's on. |
 | Map size | **12 cells a map** (one full ring round the 2 x 2 core). Shrine, relic and mini-boss rooms don't count. |
 | Spare cards | Can be **scrapped for vectors**. |
@@ -30,18 +31,36 @@ Building costs more than it gives today:
 
 ## The rooms (first guesses)
 
+Every copy counts in full: no diminishing returns and no limit per room. One copy:
+
 | Room | Gives | Downside |
 |---|---|---|
-| **Foundry** | +30% damage | You take 15% more damage |
-| **Server Room** | Ability cooldowns 30% shorter | Weapons fire 10% slower |
-| **Bunker** | You take 25% less damage | You move 10% slower |
-| **Infirmary** | Each cleared wave heals your wound and 30% of your health | No health orbs drop |
-| **Mint** | +50% vectors from every source | Elites come twice as often |
-| **Academy** | +40% XP | Enemies have 15% more health |
-| **Treasury** | A free chest after every second cleared wave | One extra squad each wave |
+| **Foundry** | +20% damage | You take 8% more damage |
+| **Server Room** | Abilities recharge 20% faster | Weapons fire 5% slower |
+| **Bunker** | +20% toughness | You move 3% slower |
+| **Infirmary** | Each cleared wave heals 20% of your max health, your wound first | Health orbs heal less (÷1.25) |
+| **Mint** | +25% vectors from every source | One extra elite each wave |
+| **Academy** | +25% XP | Enemies have 6% more health |
+| **Treasury** | A free chest after every second cleared wave | Waves are 10% bigger |
 | **Loot Room** | Three chests, one always an Upgrade chest; pays once | Its fight is the hard one (two elites) |
 
-The owner picked the rooms, what they give and the rule that each has a downside; the downsides themselves are proposals.
+Stacked:
+
+| Copies | Foundry: damage / damage taken | Server Room: cooldowns / fire rate | Bunker: damage taken / speed | Academy: XP / enemy health |
+|---|---|---|---|---|
+| 1 | 1.2x / 1.08x | 83% / 95% | 83% / 97% | 1.25x / 1.06x |
+| 3 | 1.6x / 1.24x | 63% / 87% | 63% / 92% | 1.75x / 1.18x |
+| 5 | 2x / 1.4x | 50% / 80% | 50% / 87% | 2.25x / 1.3x |
+
+How the numbers stay safe to stack:
+
+- **Copies add up; they never multiply each other.** Three Foundries are +60%.
+- **Reductions divide**: toughness, recharge and every "slower" or "less" are 1 / (1 + share x copies), so no stack reaches zero.
+- **Each copy gives more than it costs**, at any count, and no downside is all or nothing (a second "no health orbs" would be free).
+- **Rooms cover each other's downsides**: a Bunker makes up for a Foundry's extra damage taken.
+- **Boss health ignores buff rooms**: it grows with strong builds (`BuildPower.cs`), which would cancel out part of a Foundry.
+
+The owner picked the rooms, what they give, that each has a downside and that they stack; the numbers and downsides are proposals.
 
 ## How it plays
 
@@ -49,12 +68,11 @@ The owner picked the rooms, what they give and the rule that each has a downside
 2. In the break you place it on a door spot. It goes up sealed, like any arriving room.
 3. The wave starts, the doors burst open and the guards come out: 15 of the faction's basic enemy, as in a tier I mystery room.
 4. The last guard falls: the machine in the middle starts up, and the buff **and** its downside turn on together.
-5. A row of chips on the HUD shows what's on. The build map shows cells used (**7 / 12**).
+5. A row of chips on the HUD shows what's on, with its count (**FOUNDRY x3**). The build map shows cells used (**7 / 12**).
 6. The boss falls and the map resets. A **kept** buff room (KEEP ONE ROOM) stays on, with no new fight.
 
 ## Rules to settle (used unless the owner says otherwise)
 
-- **Two of the same room**: the second copy gives 80% of the buff, the third 67% (the upgrade cards' diminishing returns), each with its full downside.
 - **What uses cells**: placed rooms, vendors, mystery rooms and the kept room. A mystery door never offers a room bigger than the cells left.
 - **Free rooms** (breach Stashes, surprise rooms, the Engineer's Breach) use no cells, but a map gets at most 3 Stashes.
 - **The break before a boss**: a placed room opens at once, so its fight can be won before the boss.
@@ -67,6 +85,9 @@ The owner picked the rooms, what they give and the rule that each has a downside
 The sources stay (starting pick, a pick every 5 waves, wave drops, Piece chests, the shop room, the boss pick); each now rolls a named room
 instead of a shape: buff rooms 65%, vendors 20%, Loot Room 15%. A pick never shows the same room twice. Shop price: 45 vectors.
 
+**So you can find the copies**: a given buff room is only about 1 card in 11, so a player with 4 or 5 cards a map would rarely see two. Once you've
+built a buff room, one card in every pick and one of the shop's four is always a copy of a room on your map: stack it, or take something new.
+
 ## Steps
 
 1. **Map rules**: the 12-cell limit and its counter, no 1.3x damage, the clear chest spot (tier III mystery rooms use it now, the Loot Room later).
@@ -74,4 +95,4 @@ instead of a shape: buff rooms 65%, vendors 20%, Loot Room 15%. A pick never sho
 3. **The fight and the switch**: guards, turning on, the buffs and downsides, a kept room staying on.
 4. **The look**: a machine per room, card art with both lines, HUD chips, the turn-on moment. Options on a pick page first.
 5. **Your own insides**: a **BUFF** job on the Cell Editor's ROOMS tab, as NODE has. Until then a buff room is a bare cell with its machine.
-6. **Balance and clean-up**: the bot report with and without each room; then a list of the unused shape-card and modifier code for the owner to approve deleting.
+6. **Balance and clean-up**: the bot report with 1, 3, 5 and 12 copies of each room; then a list of the unused shape-card and modifier code for the owner to approve deleting.
