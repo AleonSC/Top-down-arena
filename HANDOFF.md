@@ -79,6 +79,7 @@ Tools/Preview/         renders screens to PNG without Unity (stubs + Pillow)    
 Tools/CompileCheck/    fast compile check with Unity stubs                           [added in the audit]
 Tools/CodeMap/         check.py: CODEMAP.md names every source file once, and no deleted one (CI) [added Nov 2026]
                        board.py + board.html: the Code Map Board (https://claude.ai/artifact/JRaz16RYqk9LKsiVg5LyoT): every file and type by group; the owner drags, links, marks and notes how code should be organized; `board.py seed` refreshes its board.json (republish the page with it), the saved edits are the artifact's db doc `board/state` (read it with ArtifactData), `board.py plan <state.json>` turns them into a Markdown plan [added Dec 2026]
+Tools/CardArt/         draws every upgrade card's 24 x 24 picture (Python, numpy + Pillow) into CardPictures.Generated.cs [added Dec 2026]
 Tools/RenderCheck/     proves a refactor left the arena's drawing byte-identical      [added Oct 2026]
 Tools/Blender/         the Blender models of the Thug, the Riot Captain and the Riot Shield, and their exporter (Docs/Models3D.md "Made in Blender"); the scripts that build the Warden's, the bosses', the Hive faction's, the Reapers' cult's, the Singularity's faction's, the Masked Court's, the Colossus's faction's, the Devourer's faction's, the Storm Herald's faction's, the Lich's horde's, the players' and their weapons' (Docs/BlenderModels.md); ArenaKit/ the Warden's, the Hive Queen's, the Twin Reapers', the Duelist's, the Eclipse's, the Colossus's, the Lich's, the Singularity's and the Devourer's arenas in the 3D view (Docs/Views.md "Arena looks")
 Tools/SoundCheck/      renders the synthesized sounds to WAV to listen without Unity  [added Nov 2026]
@@ -207,9 +208,10 @@ A class is mostly two new files plus a line in each registry. Templates: `Docs/C
    line per weapon in `Game/WeaponLooks.cs` (held model, grip, arms/pauldrons, melee colour and rest pose). Per-class player
    fields (timers, buffs) go on `Player` in `Game.cs`, and in `SyncPlayer` (`GameNet.cs`) if clients draw them.
 5. **Icons** in `PixelArt.cs`: the class card (`class_<name>`, named by `KitDef.Icon`) and one per 1st ability
-   (named by its `AbilityDef.Icon`). Ultimates have none.
+   with no upgrade card of its name (named by its `AbilityDef.Icon`). Ultimates have none.
    **Upgrade cards** for the class (its 1st abilities' Rare cards, weapon or class cards) go in `Game.<Class>Cards`
-   beside its abilities, added to `Upgrades.All`'s `Gather` (Docs/UpgradePools.md).
+   beside its abilities, added to `Upgrades.All`'s `Gather` (Docs/UpgradePools.md). Each needs its own picture, drawn in
+   `Tools/CardArt/pics_<class>.py` (`Tools/CardArt/README.md`), which an ability with a card shows too.
 6. **Check:** `Tools/SimTest/run.sh 1 1 classes` lists every missing piece (weapon cases, ability casts, icons, blurb,
    look). Then a sim test file for the class (`Tests/<Class>.cs`, see `Tests/Ninja.cs`), `run.sh 1 1 extra` and `aim`
    (every weapon's extra projectiles and range), a Boss Lab run (`run.sh 1 1 lab 5 2 3 D/<Name>/0`), previews

@@ -27,20 +27,21 @@ for x in(.8,15.8): p.add(rect(x,5.6,7.4,15.8,1),'steel',bev=1.6,mid=1.4); p.add(
 p.add(rect(6,1.6,12,21,1.2),'steel',bev=1.8,mid=2.5); p.add(rect(9.2,5,5.6,14.4,.6),'blue',bev=1.6,mid=2.2); p.add(rect(6.4,10.4,11.2,3),'steel',bev=1.4,mid=2.6)
 p.px('gold',3,(7,3),(16,3),(7,20),(16,20)); p.px('gold',4,(8,11),(15,11)); P['Shield Wall']=p
 
-# Leap Slam: an armoured boot dropping from the sky, the floor bursting under its sole
-p=Pic(); p.add(line(4.2,1,4.2,8,1.4)|line(19.4,1.6,19.4,8.6,1.4),'ice',flat=3)
-b=poly((0,22.8),(1.6,12.6),(5.4,17.6),(8,15),(18,15),(20,17.4),(23.2,11.4),(24,22.8)); p.add(b,'fire',flat=1); p.add(poly((1.6,22.8),(2.8,16.4),(6,20),(20,20),(22,15.6),(22.8,22.8)),'fire',flat=2,sep=False); p.add(rect(5,20.6,15,2.2),'fire',flat=3,sep=False)
-p.add(poly((7.4,1.4),(14.6,1.4),(14.4,9.6),(19.6,13),(20.4,18),(6.6,18)),'steel',bev=3)
+# Leap Slam: an armoured boot dropping from the sky, the floor bursting out from under it
+def blast(rx,ry,k,x=12,y=20,n=12): return poly(*[(x+(rx if i%2==0 else rx*k)*math.cos(math.radians(i*180/n-90)),y+(ry if i%2==0 else ry*k)*math.sin(math.radians(i*180/n-90))) for i in range(2*n)])&(Y<23.3)
+p=Pic(); p.add(line(4.6,1,4.6,7,1.4)|line(19.4,1.6,19.4,7.6,1.4),'ice',flat=3)
+for q,i in((((.4,23),(.6,18.6),(3,19.4),(1.4,11.6),(6.4,16.4),(17.6,16.4),(22.8,10.6),(21,19.4),(23.6,18),(23.6,23)),1),(((2,23),(4.4,20),(3.6,15.8),(7,18.4),(17.4,18.4),(20.8,14.8),(19.8,20),(22,23)),2),(((5,23),(6.4,20),(17.8,20),(19,23)),3)): p.add(poly(*q),'fire',flat=i,sep=False)
+p.add(poly((7.4,1.4),(14.6,1.4),(14.4,9.6),(18.8,13),(19.4,18),(6.6,18)),'steel',bev=3)
 p.add(rect(6.6,1,8.8,2.8,.8),'gold',bev=1.2); p.add(line(7.4,10.4,14.2,10,1),'steel',flat=0,sep=False); p.add(line(13.6,14.6,15.6,11.4,.9),'steel',flat=0,sep=False)
-p.add(rect(5.6,17,15.6,2.4,.6),'coal',bev=1,mid=2.4); P['Leap Slam']=p
+p.add(rect(5.8,17,14.4,2.4,.6),'coal',bev=1,mid=2.4); P['Leap Slam']=p
 
 # Cavalry Call: a war horse's head at the charge, steel over its face, a red mane
 p=Pic(); horse(p,'wood','steel','red'); p.add(line(3,18.4,14,20,2.2),'blue',bev=1.1); p.px('gold',3,(8,19),(9,19)); P['Cavalry Call']=p
 
-# Consecrate: a flared Holy Cross in flight, light streaming behind
-p=Pic(); c=poly((10.2,10.2),(8.4,2.4),(15.6,2.4),(13.8,10.2),(21.6,8.4),(21.6,15.6),(13.8,13.8),(15.6,21.6),(8.4,21.6),(10.2,13.8),(2.4,15.6),(2.4,8.4))
-p.add(line(5.6,15,1,20.6,.8,1)|line(8.6,17.4,3,23,.8,1),'gold',flat=3); p.add(line(3.6,13,1,16,1.2)|line(12.6,20.6,9.8,23.4,1.2)|line(8.4,17.4,4.4,21.4,1.6),'fire',flat=3)
-p.add(shift(scale(rot(c,20),.92),1.4,-1.6),'gold',bev=2.4,mid=2.5); p.add(circ(13.4,10.4,1.7),'green',flat=3); p.px('green',4,(12,9)); P['Consecrate']=p
+# Consecrate: the Holy Cross in flight, light streaming behind
+p=Pic(); g=lambda m: shift(rot(m,32,12,11),1,.4)
+p.add(line(2,14.4,5.4,12.4,1.4)|line(1.2,19,4.4,17,1.4)|line(9,23,11,19.6,1.4)|line(14,22.4,15.4,19.8,1.4),'fire',flat=3)
+p.add(g(poly((9.2,22.4),(10.2,12.6),(3.4,13.8),(3.4,6.6),(10.2,7.8),(9,.6),(15,.6),(13.8,7.8),(20.6,6.6),(20.6,13.8),(13.8,12.6),(14.8,22.4))),'gold',bev=2.4,mid=2.5); p.add(g(circ(12,10.2,1.8)),'green',flat=3); p.px('green',4,(12,10)); P['Consecrate']=p
 
 # Guardian's Oath: a knight with his arm round a smaller ally, a ring of light about them
 p=Pic(); p.add(ring(12,12,10.6,1.9),'gold',bev=1.1,mid=2.7)
@@ -57,10 +58,11 @@ p.add(rect(7.4,20,10,2.8,.6),'gold',bev=1.2); p.add(rect(10.8,11.6,3,8,.4)|rect(
 p=Pic(); p.add(arc(12,12,9.8,-170,-62,.6,3.4),'ice',bev=1.4,mid=2.6); p.add(arc(12,12,9.8,10,118,.6,3.4),'ice',bev=1.4,mid=2.6)
 p.add(poly((9.4,11.4),(16.6,4.4),(20,4),(19.6,7.4),(12.6,14.6)),'steel',bev=1.7,mid=2.5); p.add(line(7,10.4,13.6,17,2.4),'gold',bev=1.1); p.add(line(5,19,9,15,2.4),'red',bev=1.1); P['Bladed Dive']=p
 
-# The Gauntlet: a steel glove thrown down as a challenge, fingers first
-p=Pic(); g=lambda m: shift(rot(vflip(m),-14),-.2,1.2)
-for x,y,w,x1,i in((7.6,12.6,3,5.2,1.9),(10.6,13,3,9.8,2.6),(13.6,13,3,14.4,1.9),(16.6,12.4,2.8,18.8,2.6)): p.add(g(line(x+.4,y,x1+.4,2.6 if i>2 else 4,w)),'steel',bev=1.5,mid=i)
-p.add(g(line(7,17,2.6,11.4,3.2)),'steel',bev=1.5,mid=2.4); p.add(g(rect(6,10.6,12.8,8,2.4)),'steel',bev=2.6,mid=2.5); p.add(g(poly((6.8,18),(17.8,18),(20.4,24),(4.2,24))),'red',bev=2.2,mid=2.2); p.add(g(rect(6,17,12.8,2,.6)),'gold',bev=1.1); P['The Gauntlet']=p
+# The Gauntlet: a steel glove thrown down as a challenge, fingers spread
+p=Pic()
+for q,i in((line(7,9.4,2.4,14.4,3.8,3),2.7),(line(8.8,13,5.8,20.6,3.4,2.8),2.0),(line(17,13,20.2,19.4,3.2,2.6),1.9),(line(11.4,14,10.6,22,3.4,2.8),2.7),(line(14.4,14,15.6,21.6,3.4,2.8),2.4)): p.add(q,'steel',bev=1.7,mid=i)
+p.add(poly((6.4,7.6),(17.6,7.6),(19,13),(17.4,15.6),(8,15.6),(6,12.4)),'steel',bev=2.8,mid=2.6); p.add(poly((3.4,.8),(20.6,.8),(17.8,7.6),(6.2,7.6)),'red',bev=2.4,mid=2.3); p.add(rect(2.8,.6,18.4,2.2,.6)|rect(5.6,6.6,12.8,2.2,.6),'gold',bev=1.1)
+p.add(line(8.4,12.4,16.8,12.4,.9),'steel',flat=1,sep=False); P['The Gauntlet']=p
 
 # Caltrop Run: a boot sprinting off, iron caltrops scattered behind
 p=Pic(); p.put(BOOT,15,8.4,k=.78,a=-18); p.px('ice',3,(5,3),(6,3),(7,3),(3,7),(4,7),(5,7),(6,7)); caltrop(p,5.6,17.6,.62); caltrop(p,17,20,.46); P['Caltrop Run']=p
@@ -124,19 +126,21 @@ p.add(circ(12,12,2.7),'gold',bev=1.8,mid=2.8); P['Rose Window']=p
 p=Pic(); p.add(arc(12,12,10.6,-75,35,.6,3.2),'red',bev=1.4,mid=2.6); p.add(arc(12,12,10.6,105,215,.6,3.2),'red',bev=1.4,mid=2.6)
 p.put(SKULL,12,16.2,k=.76); p.add(poly((9.8,5.4),(14.2,5.4),(13.8,11),(12,13.4),(10.2,11)),'steel',bev=1.7,mid=2.5); p.add(rect(6.8,4,10.4,2.4,.8),'gold',bev=1.2); p.add(rect(10.9,.6,2.2,3.8),'wood',bev=1.1); P['Coup de Grace']=p
 
-# Iron Grip: the steel fist seen head on, knuckles spiked, bursting at you
+# Iron Grip: a steel fist raised and clenched tight, the force of it bursting off the knuckles
+def fist(p,mat,f=lambda m:m):
+    p.add(f(rect(4,8,16,9,3)),mat,bev=2.4,mid=1.5)
+    for i,h in enumerate((5.4,4.2,4.2,5.6)): p.add(f(rect(4+i*4,h,4,12.6-h,1.7)),mat,bev=1.8,mid=2.6); p.add(f(rect(4.4+i*4,h+3.4,3.2,.9)),mat,flat=1,sep=False)
+    p.add(f(line(5.4,15.6,15,12.6,3.8)),mat,bev=2,mid=2.7)
 p=Pic()
-p.add(star(12,12,12,8,10,-90),'fire',flat=1); p.add(star(12,12,10.4,7.4,10,-90),'fire',flat=2,sep=False)
-p.add(rect(7,17,10,6,.8),'red',bev=1.6); p.add(rect(4,6,16,12,3),'steel',bev=2.4,mid=1.8)
-for i in range(4): p.add(rect(4+i*4,5.2,4,7.6,1.4),'steel',bev=1.6,mid=2.6); p.add(poly((4.8+i*4,7),(6+i*4,2.2),(7.2+i*4,7)),'gold',bev=1)
-p.add(rect(5.6,12.4,11,4,1.8),'steel',bev=1.6,mid=2.4); P['Iron Grip']=p
+for q in((12,.6,12,2.4),(5,1.4,6.2,3.4),(19,1.4,17.8,3.4),(1,6,2.6,7.4),(23,6,21.4,7.4)): p.add(line(*q,1.5),'fire',flat=3)
+p.add(poly((7.6,15),(16.4,15),(17.6,23),(6.4,23)),'steel',bev=2,mid=2); p.add(rect(5.6,20.6,12.8,2.4,.5),'gold',bev=1.1); fist(p,'steel'); P['Iron Grip']=p
 
-# Barbed Iron: a great barbed caltrop with bloodied points, two more behind it
-p=Pic(); caltrop(p,4,6,.42); caltrop(p,20,6,.42)
-for a in(-90,30,150):
-    f=lambda m: shift(rot(m,a+90),0,1.4)
-    p.add(f(poly((9.6,12),(11.4,3),(12,.6),(12.6,3),(14.4,12))|poly((11,8.6),(7.6,9.6),(11.4,4.6))|poly((13,8.6),(16.4,9.6),(12.6,4.6))),'steel',bev=1.6,mid=2.4,sep=a!=150); p.add(f(poly((10.9,5.4),(12,.4),(13.1,5.4))),'red',flat=2,sep=False)
-p.add(circ(12,13.4,2.9),'steel',bev=2.2,mid=2.8,sep=False); P['Barbed Iron']=p
+# Barbed Iron: a heap of caltrops, the great one in front, every point bloodied
+p=Pic()
+for x,y,k in((4.4,5.8,.5),(19.6,5.8,.5),(12,14.4,1.14)):
+    caltrop(p,x,y,k)
+    for a in(-90,35,145): c,s=math.cos(math.radians(a)),math.sin(math.radians(a)); p.add(line(x+c*6.4*k,y+s*6.4*k,x+c*9.4*k,y+s*9.4*k,1.8*k+.7,.9),'red',flat=2,sep=False)
+p.px('red',3,(4,16),(20,16),(12,22)); p.px('red',2,(4,17),(20,17),(12,23)); P['Barbed Iron']=p
 
 # Siege Powder: the cannonball falling in flames, a bigger blast about to break the boards
 p=Pic(); p.add(poly((21.5,.5),(8,8),(16,16)),'fire',flat=1); p.add(poly((19.5,3),(9.5,9.5),(14.5,14.5)),'fire',flat=2,sep=False); p.add(poly((17,6),(11,10),(14,13)),'fire',flat=3,sep=False); p.add(circ(9.6,13.6,5.6),'coal',bev=4,mid=2.2,amp=2)
@@ -144,9 +148,9 @@ p.px('steel',4,(7,10),(8,10),(7,11)); p.add(rect(1,20.6,22,2),'wood',mid=1.6); p
 
 # Bodkin Points: three burning arrows raining down, long square steel points first
 p=Pic()
-for x,y in((4.6,-3),(19.4,-4),(12,1.4)):
-    p.add(poly((x-3,y+9),(x-2.6,y+3),(x-.6,y+5),(x+.6,y-1),(x+2.4,y+4.6),(x+3.2,y+9),(x,y+13)),'fire',flat=2); p.add(poly((x-1.6,y+9),(x,y+3),(x+1.6,y+9),(x,y+11.6)),'fire',flat=3,sep=False)
-    p.add(rect(x-.9,y+7,1.8,6),'wood',bev=1); p.add(poly((x-2.4,y+12),(x+2.4,y+12),(x+1.9,y+15),(x,y+21.4),(x-1.9,y+15)),'steel',bev=1.8,mid=2.4)
+for x,y in((4.4,1.2),(19.6,.2),(12,3)):
+    p.add(poly((x-3,y+11.4),(x-3,y+7),(x-1.4,y+8.4),(x-.4,y+4.6),(x+1.4,y+7.4),(x+3,y+5.6),(x+3,y+11.4)),'fire',flat=2); p.add(rect(x-1,y+1,2,11),'wood',bev=1,mid=2.4)
+    p.add(poly((x-3,y-.4),(x-.8,y+1.6),(x+.8,y+1.6),(x+3,y-.4),(x+3,y+2.6),(x,y+5),(x-3,y+2.6)),'red',bev=1.4,mid=2.3); p.add(poly((x-3,y+11),(x+3,y+11),(x+2.2,y+14.4),(x,y+20.6),(x-2.2,y+14.4)),'steel',bev=2,mid=2.5)
 P['Bodkin Points']=p
 
 # Windlass: the ballista from above, its string wound back by a big winch wheel
@@ -160,39 +164,41 @@ p=Pic(); p.add(ell(4.6,6.6,4.2,4,-20)|ell(19.4,6.6,4.2,4,20),'steel',bev=2.6,mid
 b=poly((6.6,3.4),(9.6,2.4),(10.4,5),(13.6,5),(14.4,2.4),(17.4,3.4),(19,8),(18.4,14),(16.4,17),(18.6,22),(5.4,22),(7.6,17),(5.6,14),(5,8)); p.add(b,'steel',bev=3,mid=2.5)
 p.add(rect(11.5,6,1,10),'steel',flat=1,sep=False); p.add(poly((6.8,16),(17.2,16),(17.4,18.2),(6.6,18.2)),'gold',bev=1.1); p.add(path([(9.2,2.8),(10.4,5.4),(13.6,5.4),(14.8,2.8)],1.4),'gold',bev=1); p.add(circ(12,10,1.7),'blue',bev=1.3,mid=2.6); P['Plate Armour']=p
 
-# Quake Hammer: the warhammer's head buried in the floor, cracks and rubble flying
-p=Pic(); p.add(poly((0,23),(1.4,18),(8,19.6),(20,18),(23.4,15.6),(24,23)),'wood',bev=1.8,mid=1.9); p.add(path([(11,18),(8.6,20.4),(9.6,23)],1.6)|path([(16,18),(19,20),(18.4,23)],1.6)|path([(6,19),(3,21)],1.2),'fire',flat=2,sep=False)
-g=lambda m: rot(m,32,12,14); p.add(g(rect(10.8,-4,2.8,15,.8)),'wood',bev=1.3,mid=2.6); p.add(g(rect(4,9.4,16,8.6,1.2)),'steel',bev=2.6,mid=2.3); p.add(g(rect(3.4,8.8,3,9.8,.6)|rect(17.6,8.8,3,9.8,.6)),'gold',bev=1.2); p.add(rect(2,8,2,2)|rect(4,13,2,2)|rect(20.6,11.6,2,2),'wood',flat=3); P['Quake Hammer']=p
+# Quake Hammer: the warhammer's face driven into the floor, splitting it
+p=Pic(); p.add(star(9,17.4,10.4,5.4,9,-90)&(Y<18.6),'fire',flat=2); p.add(rect(0,18,24,5.4,.6),'wood',bev=1.8,mid=1.8); p.add(path([(8.6,18),(6,20.4),(8,24)],2.2)|path([(13,18),(17.4,20),(16,24)],2)|path([(6,20.4),(1.6,21.6)],1.2)|path([(17,20),(22,21)],1.2),'fire',flat=3,sep=False)
+g=lambda m: rot(m,-10,9,18); p.add(g(line(12,9.4,24.6,5,3)),'wood',bev=1.4,mid=2.6); p.add(g(rect(4.8,3,8.4,14)),'steel',bev=3,mid=1.9); p.add(g(rect(3,1.4,12,3.6,1)),'steel',bev=1.7,mid=2.5); p.add(g(rect(3,13.6,12,4.2,1)),'steel',bev=1.8,mid=2.6); p.add(g(rect(11.6,7,3.4,4.6,.6)),'gold',bev=1.3,mid=2.5); p.add(rect(19.4,12.6,2.4,2.4)|rect(17,9.8,1.4,1.4),'wood',flat=3); P['Quake Hammer']=p
 
 # Breacher: the war lance punching through a brick wall
-p=Pic(); w=rect(13,.8,8,22.4)&~circ(12,11.6,3); p.add(w,'red',bev=1.4,mid=1.6)
-for y in(4.4,8,15.6,19.2): p.add(rect(13,y,8,.9),'coal',flat=1,sep=False)
-for x,y in((16.6,.8),(18.6,5),(15.4,5),(18,16),(15.4,20)): p.add(rect(x,y,.9,3.4)&w,'coal',flat=1,sep=False)
-p.add(star(15.4,11.8,7,3.6,9),'fire',flat=3); p.add(rect(0,10.6,11,2.6),'wood',bev=1.2,mid=2.4); p.add(poly((3,12.6),(9,12.6),(9,18),(6,16),(3,18)),'blue',bev=1.4,mid=2.4); p.add(poly((8.6,7.4),(13,8.4),(23.4,11.9),(13,15.4),(8.6,16.4),(10.4,11.9)),'steel',bev=2.2,mid=2.5); P['Breacher']=p
+p=Pic(); w=rect(12.6,.6,8,22.8)&~circ(12,11.6,3); p.add(w,'red',bev=1.4,mid=1.7)
+for y in(5,18): p.add(rect(12,y,9,.9),'coal',flat=0,sep=False)
+for x,y in((16.2,.8),(16.2,19)): p.add(rect(x,y,.9,4.2)&w,'coal',flat=0,sep=False)
+p.add(star(16.4,11.6,6.4,4.2,8,-70),'fire',flat=3); p.add(rect(22,6,1.8,1.8)|rect(21.6,16.4,2,2),'red',flat=3); p.add(rect(0,10.4,11,2.8),'wood',bev=1.2,mid=2.4); p.add(poly((2.4,12.8),(9,12.8),(9,18.6),(5.7,16.4),(2.4,18.6)),'blue',bev=1.4,mid=2.4)
+p.add(poly((8,7),(12.6,7.4),(23.8,11.8),(12.6,16.2),(8,16.6),(10,11.8)),'steel',bev=2.4,mid=2.5); P['Breacher']=p
 
-# Long Haft: a halberd on a very long pole, the sweep of its blade behind it
-p=Pic(); p.add(arc(4,21,18.6,-84,-6,1.2,2.6),'ice',bev=1.2,mid=2.6)
-g=lambda m: rot(m,42,12,12); p.add(g(rect(11,1,2.2,28)),'wood',bev=1.1,mid=2.5); p.add(g(poly((10.4,1),(12,-4),(13.8,1)))  ,'steel',bev=1.4,mid=2.6); p.add(g(poly((12.8,1.6),(18.6,-1),(20.4,4.6),(18.6,10),(12.8,7.6))),'steel',bev=2,mid=2.5); p.add(g(poly((11.4,2.6),(6.4,3.4),(5.4,7),(8.4,6),(11.4,6.6))),'steel',bev=1.4,mid=2.2); p.add(g(rect(10.4,1.4,3.2,1.6)|rect(10.4,6.6,3.2,1.6)),'gold',bev=1); P['Long Haft']=p
+# Long Haft: a halberd held upright on a very long pole, the sweep of its blade behind it
+p=Pic(); p.add(arc(13.4,10,10,100,172,.8,3),'ice',bev=1.4,mid=2.7)
+p.add(rect(12.6,1,2.6,22.6),'wood',bev=1.3,mid=2.4); p.add(poly((11.8,4.4),(13.9,-.6),(16,4.4)),'steel',bev=1.6,mid=2.7)
+p.add(poly((13,5),(9,5),(6,1.4),(3.2,4.4),(2.4,8.4),(3.2,12.4),(6,15.4),(9,11.6),(13,11)),'steel',bev=2.2,mid=2.6); p.add(poly((14.8,5.6),(18.6,5.4),(22.4,10.6),(18.4,9.4),(14.8,10)),'steel',bev=1.6,mid=2.1); p.add(rect(11.8,4,4.2,2,.4)|rect(11.8,10,4.2,2,.4),'gold',bev=1.1); p.add(rect(12,20.8,3.8,2.6,.6),'gold',bev=1.1); P['Long Haft']=p
 
-# Iron Boss: a leaning kite shield, its huge spiked boss ringing from the blow
-p=Pic(); k_=poly((5,4.6),(8.4,2),(12,1.2),(15.6,2),(19,4.6),(18.4,11),(15.6,17.4),(12,23),(8.4,17.4),(5.6,11)); g=lambda m: rot(m,-14)
-p.add(g(k_),'steel',bev=1.4,mid=2.2); p.add(g(scale(k_,.76,12,10.6)),'red',bev=2.2,mid=2); p.add(g(circ(12,9,5)),'steel',bev=1.4,mid=1.6); p.add(g(circ(12,9,3.8)),'steel',bev=3.4,mid=2.7); p.add(g(circ(12,9,1.2)),'gold',flat=3)
-p.px('gold',3,(20,3),(21,2),(22,8),(23,8),(2,3),(1,2),(1,9)); P['Iron Boss']=p
+# Iron Boss: the blue kite shield, its great domed boss ringing from a blow
+p=Pic(); k_=poly((3.8,4.4),(7.8,1.8),(12,1),(16.2,1.8),(20.2,4.4),(19.4,11),(16.4,17.4),(12,23.2),(7.6,17.4),(4.6,11))
+p.add(k_,'steel',bev=1.5,mid=2.4); p.add(scale(k_,.78,12,10.6),'blue',bev=2.4,mid=2); p.add(rect(11.2,13,1.6,8)&scale(k_,.78,12,10.6),'gold',flat=2,sep=False); p.add(circ(12,9.6,5),'steel',bev=1.5,mid=1.7); p.add(circ(12,9.6,3.7),'gold',bev=3.6,mid=2.7,amp=2)
+p.add(arc(12,9.6,11,-28,28,1.4)|arc(12,9.6,11,152,208,1.4),'gold',flat=3); P['Iron Boss']=p
 
 # Pilgrim's Staff: the lantern-headed staff, its light green with healing
 p=Pic(); p.add(line(3,22.4,13.4,9.6,2.6),'wood',bev=1.3,mid=2.4); p.add(line(6.4,15.4,10.4,18.6,1.6),'gold',bev=1)
 g=lambda m: rot(m,39,15.6,7); p.add(g(rect(11.4,1.6,8.4,2.4,.8)|rect(11.4,10,8.4,2.4,.8)|poly((13,2),(15.6,-1),(18.2,2))),'gold',bev=1.2); p.add(g(rect(12.2,3.8,6.8,6.4)),'green',bev=3,mid=3,amp=1.4); p.add(g(rect(12,3.8,1.1,6.4)|rect(18,3.8,1.1,6.4)),'gold',flat=1,sep=False)
 p.add(rect(3.6,3,2.2,6.6,.3)|rect(1.4,5.2,6.6,2.2,.3),'green',bev=1.1,mid=2.8); P["Pilgrim's Staff"]=p
 
-# Daybreak: the longsword planted before a rising sun
-p=Pic()
-for a in range(-172,0,32): c,s=math.cos(math.radians(a)),math.sin(math.radians(a)); p.add(poly((12+c*8.6-s*1.5,16+s*8.6+c*1.5),(12+c*12.6,16+s*12.6),(12+c*8.6+s*1.5,16+s*8.6-c*1.5)),'fire',flat=2)
-p.add(circ(12,16,8.4)&(Y<18.4),'gold',bev=4,mid=2.8); p.add(rect(.8,18,22.4,2,.6),'fire',flat=2); p.add(rect(3.6,20.6,16.8,1.4,.4),'fire',flat=1)
-p.add(poly((10.6,9.4),(13.4,9.4),(13.2,20),(12,22.8),(10.8,20)),'steel',bev=1.3,mid=2.8); p.add(rect(7.4,7.2,9.2,2.2,.8),'blue',bev=1.1); p.add(rect(11,2.4,2,5),'wood',bev=1); p.add(circ(12,2.4,1.6),'blue',bev=1.1); P['Daybreak']=p
+# Daybreak: the longsword laid level as the horizon, the sun rising over its blade
+p=Pic(); C=(14,16)
+for a in range(-180,1,30): c,s=math.cos(math.radians(a)),math.sin(math.radians(a)); r=11.6 if a in(-150,-90,-30) else 10; p.add(line(C[0]+c*7.8,C[1]+s*7.8,C[0]+c*r,C[1]+s*r,2.2,1.2)&(Y<15.4)&(X<23.4),'fire',flat=2)
+p.add(circ(*C,6.8)&(Y<17),'gold',bev=5,mid=3); p.add(poly((7,16),(20.6,16),(23.6,17.8),(20.6,19.6),(7,19.6)),'steel',bev=1.7,mid=2.6); p.add(rect(5.6,12.6,2.6,10.4,.9),'gold',bev=1.3); p.add(rect(1.6,16.7,4.4,2.2),'blue',bev=1.1); p.add(circ(1.8,17.8,1.7),'gold',bev=1.2); p.add(rect(10,21,11,1.2,.4),'fire',flat=2); P['Daybreak']=p
 
-# Thick Incense: a gold censer on its chain, drowned in rolling smoke
-p=Pic(); p.add(line(11,0,12,8,1.5),'steel',bev=.8); p.add(poly((8,9),(12,5.6),(16,9)),'gold',bev=1.4); p.add(ell(12,13,5.4,4.8),'gold',bev=3.4,mid=2.4); p.add(rect(6.4,10.4,11.2,1.4),'gold',flat=0,sep=False); p.add(circ(9.6,14,.9)|circ(12.4,14.4,.9)|circ(15,14,.9),'fire',flat=1,sep=False)
-p.add(circ(4.2,6.6,3)|circ(20,5,2.4),'pink',bev=2.4,mid=2.8); p.add(circ(4.4,18.4,4)|circ(10.4,20,3.6)|circ(16.4,19,4)|circ(20.6,15.6,3)|circ(2.6,13.6,2.4)|rect(3,19,17,4,1.6),'pink',bev=3,mid=2.8); P['Thick Incense']=p
+# Thick Incense: a gold censer on its chains, drowned in rolling smoke
+p=Pic(); p.add(circ(4.4,5.6,3.4)|circ(8.6,3.6,2.6)|circ(3.4,10.4,2.6)|circ(19.8,6.4,3.2)|circ(20.6,11,2.6)|circ(16,3.8,2.4),'bone',bev=3,mid=2.1)
+p.add(line(12,.4,12,6,1.6),'steel',bev=.8,mid=2.8); p.add(poly((6.4,11),(8,8),(10.6,6.6),(12,4.4),(13.4,6.6),(16,8),(17.6,11)),'gold',bev=1.8,mid=2.6); p.add((circ(12,12.4,6.2)&(Y>11.6))|rect(9.6,18,4.8,3),'gold',bev=3,mid=2.3); p.add(rect(5.2,10.6,13.6,1.8,.4),'gold',bev=1,mid=3)
+p.add(rect(8.4,14,1.6,2)|rect(11.2,14.4,1.6,2)|rect(14,14,1.6,2),'fire',flat=2,sep=False); p.add(circ(3.8,18.6,3.4)|circ(8.6,20.4,2.8)|circ(20.2,18.8,3.2)|circ(15.6,20.6,2.6)|rect(3.8,19,16.4,4,1.6),'bone',bev=3,mid=2.5); P['Thick Incense']=p
 
 # Whirling Sabres: two curved sabres chasing each other round
 p=Pic()
@@ -204,22 +210,19 @@ P['Whirling Sabres']=p
 p=Pic(); p.add(circ(10.6,12.6,10.2)&~circ(15.4,8.6,8.6),'ice',bev=2.6,mid=2.6); p.add(poly((9.6,11.6),(18.6,2.4),(22.8,1.2),(21.6,5.4),(12.4,14.4)),'steel',bev=1.9,mid=2.5); p.add(line(11.4,12.6,19.6,4.4,.8),'steel',flat=1,sep=False); p.add(line(6.8,9.8,14.2,17.2,2.6),'gold',bev=1.2); p.add(line(5.6,18.4,9.4,14.6,2.6),'violet',bev=1.2); p.add(circ(5,19,1.8),'gold',bev=1.2); P['Lunar Arc']=p
 
 # Duelist's Edge: a rapier's thin blade through two enemy shots
-p=Pic(); p.add(line(2,22,6.4,17.6,2.4),'wood',bev=1.1); p.add(line(8,16,22.4,1.6,2.2,1),'steel',bev=1.1,mid=2.8); p.add(rot(ell(8.2,15.8,5,2.2),45,8.2,15.8),'gold',bev=1.8,mid=2.5); p.add(curve((9.8,18.8),(7.4,22),(3.4,21.2),1.3),'gold',bev=.8)
-for x,y,r in((12.4,11.6,2.9),(18,6,2.9)): p.add(circ(x,y,r),'red',bev=2.4,mid=2.6)
-p.add(line(11,13,13.4,10.6,1)|line(17,7,19.2,4.8,1),'steel',flat=4,sep=False); P["Duelist's Edge"]=p
+p=Pic(); p.add(line(1.8,22.2,6.4,17.6,2.4),'wood',bev=1.1); p.add(curve((9.6,19),(8,23),(2.8,21.8),1.4),'gold',bev=.9,mid=1.8); p.add(line(8,16,22.8,1.2,2.4,1.2),'steel',bev=1.1,mid=2.8); p.add(rot(rect(3.4,14.6,9.8,2.8,1.3),45,8.3,16),'gold',bev=1.5,mid=2.6)
+for x,y in((12.5,11.5),(18.5,5.5)): p.add(circ(x,y,2.5),'red',bev=2.2,mid=2.6)
+P["Duelist's Edge"]=p
 
-# Counter Hammer: a gold fist slammed straight down, the blue coils of its cuff alight
-p=Pic(); p.add(poly((0,23),(3,14.4),(6.4,18),(17.6,18),(21,14.4),(24,23)),'fire',flat=2); p.add(poly((3,23),(4.6,18.6),(8,20.4),(16,20.4),(19.4,18.6),(21,23)),'fire',flat=4,sep=False)
-p.add(rect(7.4,.8,9.2,6,.8),'blue',bev=2,mid=2.2); p.add(rect(7.4,2.6,9.2,1)|rect(7.4,5,9.2,1),'ice',flat=3,sep=False); p.add(rect(5,6.4,14,8,2.4),'gold',bev=2.6,mid=2.4)
-for i in range(4): p.add(rect(4.4+i*3.8,12,3.8,7.6,1.4),'gold',bev=1.5,mid=2.5)
-p.add(line(4.8,9,8.4,14.6,3.4),'gold',bev=1.6,mid=2.6); P['Counter Hammer']=p
+# Counter Hammer: a gold fist in a blue coiled cuff, slammed down into a burst
+p=Pic(); p.add(blast(12.2,9,.66,12,18.6,11),'fire',flat=2); p.add(blast(10,6.6,.66,12,19,11),'fire',flat=3,sep=False)
+p.add(rect(6.6,.4,10.8,7,.8),'blue',bev=2.4,mid=2.2); p.add(rect(6.6,1.6,10.8,1.1)|rect(6.6,4,10.8,1.1),'ice',flat=3,sep=False); fist(p,'gold',lambda m: shift(vflip(m),0,.4)); P['Counter Hammer']=p
 
 # Steadfast Faith: the heater shield brimming with gold light, a white sword held before it
 p=Pic(); s_=poly((2.4,4.4),(12,2.6),(21.6,4.4),(21,12.4),(18,18),(12,22.6),(6,18),(3,12.4)); p.add(s_,'steel',bev=1.4,mid=2.6); p.add(scale(s_,.78,12,11.6),'gold',bev=4,mid=3,amp=1.5)
 p.add(poly((10.6,11),(10.6,2.4),(12,.2),(13.4,2.4),(13.4,11)),'steel',bev=1.3,mid=3); p.add(rect(7.4,10.4,9.2,2.4,.8),'blue',bev=1.2,mid=2.4); p.add(rect(11,12.6,2,4.4),'blue',bev=1,mid=1.8); p.add(circ(12,17.6,1.6),'blue',bev=1.1,mid=2.6); P['Steadfast Faith']=p
 
-# Live Wire: a coiled blue gauntlet rocketing forward, lightning off its knuckles
-p=Pic(); p.add(path([(0,5),(3.4,7.4),(1.4,9),(5,11)],1.6)|path([(0,20),(3,17.4),(1.4,16),(5,14.4)],1.6),'gold',flat=3)
-p.add(rect(3.6,7.2,4.6,9.8,.8),'steel',bev=1.6); p.add(rect(7.4,6.6,8,11,2.4),'blue',bev=2.6,mid=2.2)
-for i in range(4): p.add(rect(12.4,5.2+i*3.4,6.2-(.8 if i in(0,3) else 0),3.4,1.5),'blue',bev=1.5,mid=2.5)
-p.add(rect(8.6,10.2,6.2,3.4,1.5),'ice',bev=1.4,mid=2.4); p.add(path([(17.4,1),(20.6,4),(19,6),(23,8.4)],1.6)|path([(23,14.4),(20,16.8),(21.4,18.6),(17.6,22.4)],1.6),'gold',flat=3); P['Live Wire']=p
+# Live Wire: a coiled blue gauntlet clenched round a live bolt of lightning
+p=Pic(); p.add(poly((21.6,.2),(14.6,.2),(9.6,9),(9.6,14.6),(13,15),(8.4,23.8),(21,13.4),(21,9.4),(16.4,8.6)),'gold',bev=1.8,mid=2.8)
+p.put(FIST,11.6,12,k=.92,mat={'skin':'blue'}); p.add(rect(8.6,10.6,5.4,2.7,1.3),'ice',bev=1.3,mid=2.4); p.add(rect(0,9,4.2,6,.6),'steel',bev=1.5,mid=1.8); p.add(rect(3.4,7.8,2.4,8.4,.8),'ice',bev=1.2,mid=2.2)
+p.px('gold',4,(22,6),(23,5),(22,17),(23,18),(6,3),(7,4),(3,20),(4,19)); P['Live Wire']=p

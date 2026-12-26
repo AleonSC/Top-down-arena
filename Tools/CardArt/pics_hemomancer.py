@@ -36,14 +36,14 @@ HOOK=arc(9.6,12,3.4,0,180,2.6)|line(13,12.4,13,7,2.6)|poly((3.8,12.8),(5.8,6.6),
 p=Pic(); p.add(ring(11.4,12.4,9,2.6),'red',bev=1.5,mid=2.2); p.add(arc(11.4,12.4,6.8,-170,-130,1.3),'red',flat=4)
 p.add(circ(11.4,9.4,2.6),'bone',bev=2,mid=2.6); p.add(poly((6.6,15),(8.6,12.4),(14.2,12.4),(16.2,15),(15,18.6),(7.8,18.6)),'steel',bev=1.6,mid=2.2)
 p.add(poly((23.4,3),(20.8,.6),(17,4.4),(17.6,6.4),(19.6,7)),'gold',bev=1.4,mid=2.4); p.px('gold',4,(15,1),(23,8)); P['Blood Shell']=p
-# Blood Wall: a wall of blood bricks topped with bone thorns, dripping
+# Blood Wall: a wall of blood bricks topped with bone thorns
 p=Pic(); t=np.zeros((M,M),bool)
 for x in(3.6,9.2,14.8,20.4): t|=spike(x,9,-90,7.8,4.8)
 p.add(t,'bone',bev=1.7,mid=2.4); bricks(p,7.6,4); P['Blood Wall']=p
 # Exsanguinate: a big barbed hook on a rope of vein, a drop falling off its point
-p=Pic(); p.add(curve((22,4),(17,-1),(14.8,6),2.8),'red',bev=1.5,mid=2.3)
-p.add(line(14.6,7,14.6,14.6,3)|arc(9.2,14.6,5.4,0,170,3,2.6),'steel',bev=1.6,mid=2.4); p.add(poly((1,15.8),(3,7.2),(10.2,13.6),(5.6,14.4)),'steel',bev=1.4,mid=2.6)
-p.add(ring(14.6,7,2.7,1.9),'steel',bev=1,mid=2.2); p.add(drop(20,17.2,.5),'red',bev=2); P['Exsanguinate']=p
+p=Pic(); p.add(curve((22.4,7),(21.4,-1.4),(15,5.6),3),'red',bev=1.5,mid=2.3)
+p.add(line(14.2,7.4,14.2,14.6,3)|arc(8.8,14.6,5.4,0,170,3,2.8),'steel',bev=1.6,mid=2.4); p.add(poly((.8,15.8),(2.6,6.8),(10,13.6),(5.4,14.4)),'steel',bev=1.4,mid=2.6)
+p.add(ring(14.2,7,2.7,1.9),'steel',bev=1,mid=2.2); p.add(drop(19.6,17,.54),'red',bev=2); P['Exsanguinate']=p
 # Blood Gift: a wrapped present with a heart for its bow
 p=Pic(); giftbox(p,11,11); p.add(rect(2.8,8.6,18.4,4,.8),'red',bev=1.6,mid=2.6); p.add(rect(10.2,8.6,3.6,4),'gold',bev=1,mid=2.7,sep=False)
 p.add(shift(scale(ell(12,12,8,4.6,28),.62),-5.2,-6.6)|shift(scale(ell(12,12,8,4.6,-28),.62),5.2,-6.6),'gold',bev=1.8,mid=2.2); p.put(HEART,12,6.4,k=.44); P['Blood Gift']=p
@@ -56,16 +56,16 @@ p=Pic(); p.add(line(21.6,6.4,17.4,9.2,2),'steel',bev=1); p.put(HEART,11.6,13.4,k
 p.add(line(1.4,20,6,17,2.2,2.2)|poly((1,18.4),(0,22),(3.8,21.2)),'steel',bev=1,mid=2.4); p.add(line(17,6,20.4,11.4,2),'gold',bev=1); p.add(line(20.6,6.8,23,5.2,2.2),'wood',bev=1)
 p.add(ell(10.6,3,6.6,2.3)&~ell(10.6,3,4.2,.9),'gold',bev=.9,mid=2.8); P['Martyr']=p
 # Arterial Spray: someone holding out an opened wrist, a wide jet of blood blasting from it
-p=Pic(); p.add(poly((9.6,10.4),(19,1.6),(20,20.6),(9.6,13))|circ(19.4,4.4,3.4)|circ(20.2,11.2,3.4)|circ(19.4,17.8,3.4),'red',bev=2.6,mid=2.1); p.add(line(11.4,11,18.4,5.4,1)|line(11.4,11.7,19.6,11.4,1)|line(11.4,12.3,18.4,17,1),'red',flat=3,sep=False)
-p.add(circ(4,6.8,2.9),'bone',bev=2,mid=2.6); p.add(poly((1,11.4),(2.4,10),(6.4,10),(7.4,11.6),(6.8,20.4),(1.2,20.4)),'steel',bev=1.8,mid=2.1); p.add(line(5,12,9.6,11.7,2.4),'bone',bev=1.2,mid=2.4); P['Arterial Spray']=p
+p=Pic(); p.add(line(9,11.6,18.6,4.4,1.8,3.6)|line(9,11.6,20.4,11.8,1.8,4)|line(9,11.6,18.6,19,1.8,3.6),'red',bev=1.6,mid=2.3)
+p.add(circ(4,6.8,2.9),'bone',bev=2,mid=2.6); p.add(poly((1,11.4),(2.4,10),(6.4,10),(7.4,11.6),(6.8,20.4),(1.2,20.4)),'steel',bev=1.8,mid=2.1); p.add(line(5,12,9.6,11.7,2.4),'bone',bev=1.2,mid=2.4)
+p.px('red',3,(22,2),(23,2),(22,3),(21,21),(22,21),(22,22)); p.px('red',2,(21,8),(20,1),(23,15),(18,22),(14,4),(14,20)); P['Arterial Spray']=p
 # Blood Debt: a contract sealed with a drop of blood
 p=Pic(); p.add(poly((3.4,3.4),(18,1.4),(20.4,19),(5.8,21)),'bone',bev=1.6,mid=2.7); 
 for i,l in enumerate((9.4,9.4,8,3.6)): p.add(shift(line(6.4,6.6,6.4+l,6.6-l*.137,1.1),i*.45,i*3.3),'coal',flat=2,sep=False)
 p.add(circ(16.6,16.8,5.6)|circ(12.6,20,1.8)|circ(21.4,13.4,1.6)|circ(20.6,20.6,1.7),'red',bev=1.6,mid=1.9); p.add(drop(16.6,16.8,.42),'red',flat=4,sep=False); P['Blood Debt']=p
 # Vein Rush: a runner of blood leaning into the dash, trailing streaks
-def runner(p,mat='red',mid=2.4):
-    p.add(circ(17.8,5,2.9)|poly((11.2,9.6),(15,7),(18.6,9.4),(14.4,15.8),(9.6,14.4))|path([(17,9.4),(19.4,12.6),(22.4,11.2)],2.3)|path([(12.6,9),(9,10),(7.6,12.8)],2.3)|path([(13,14.4),(17.4,16.4),(16.4,21.6)],2.8,2.4)|path([(10.8,14),(8.4,18),(3.6,19)],2.8,2.3),mat,bev=1.8,mid=mid)
-p=Pic(); p.add(line(.6,4.6,11,4.6,1.4,2)|line(1.6,8.4,8,8.4,1.4,1.8)|line(.4,14,5.4,14,1.2,1.8),'bone',bev=1,mid=2); runner(p); p.px('bone',4,(18,4),(19,4)); P['Vein Rush']=p
+RUNNER=circ(17.8,5,2.9)|poly((11.2,9.6),(15,7),(18.6,9.4),(14.4,15.8),(9.6,14.4))|path([(17,9.4),(19.4,12.6),(22.4,11.2)],2.3)|path([(12.6,9),(9,10),(7.6,12.8)],2.3)|path([(13,14.4),(17.4,16.4),(16.4,21.6)],2.8,2.4)|path([(10.8,14),(8.4,18),(3.6,19)],2.8,2.3)
+p=Pic(); p.add(line(.6,4.6,11,4.6,1.4,2)|line(1.6,8.4,8,8.4,1.4,1.8)|line(.4,14,5.4,14,1.2,1.8),'bone',bev=1,mid=2); p.add(RUNNER,'red',bev=1.8,mid=2.4); p.px('bone',4,(18,4),(19,4)); P['Vein Rush']=p
 # Blood Totem: a bone skull on a stake with a beating heart, veins reaching out of it
 p=Pic(); p.add(curve((12,14),(5,9),(1.6,14.4),2,1.2)|curve((12,14),(19,9),(22.4,14.4),2,1.2)|curve((12,17),(6,16),(4,21.4),2,1.2)|curve((12,17),(18,16),(20,21.4),2,1.2),'red',bev=1.1,mid=1.9)
 p.add(poly((9.4,10),(14.6,10),(14,18),(12,23),(10,18)),'wood',bev=1.8); p.put(SKULL,12,6.6,k=.58); p.put(HEART,12,14.8,k=.46); P['Blood Totem']=p
@@ -103,8 +103,8 @@ p.add(circ(9,8.5,7.5),'steel',bev=1.5); p.add(circ(9,8.5,5.7),'bone',bev=1,mid=2
 p=Pic()
 for i,x in enumerate((3,4.6,3.4)): p.add(rect(x,19-i*3.5,16.4,3.4,1.3),'gold',bev=1.3,mid=2)
 p.add(circ(12,7.4,6.6),'gold',bev=1.4,mid=2.4); p.add(circ(12,7.4,4.6),'gold',flat=1,sep=False); p.add(drop(12,7,.5),'red',bev=2.4,sep=False); P['Usury']=p
-# Crimson Tide: a great red wave with foam of bone, the runner riding its crest
-p=Pic(); p.put(WAVE,12,12.4,mat='red'); p.add(curve((2.4,10),(8,1.6),(15.6,3.8),1.8)|curve((15.6,3.8),(20,5),(20.6,9.6),1.8),'bone',flat=3,sep=False); p.px('bone',4,(21,12),(23,14),(4,4),(1,7)); P['Crimson Tide']=p
+# Crimson Tide: the rush grown into a great red wave with foam of bone
+p=Pic(); p.put(WAVE,12,12.4,mat='red'); p.add(curve((2.4,10),(8,1.6),(15.6,3.8),1.8)|curve((15.6,3.8),(20,5),(20.6,9.6),1.8),'bone',flat=3,sep=False); p.px('bone',4,(21,12),(19,14),(4,4),(1,7)); P['Crimson Tide']=p
 # Thornwork: a green thorn vine leaping from point to point, a bloom of blood at its head
 p=Pic(); v=curve((2.6,21),(5.4,1.6),(10,12.4),2.8)|curve((10,12.4),(14,22.4),(18,8),2.8); p.add(spike(4,15,195,4.6,3.6)|spike(6.4,8.6,-110,5.6,3.6)|spike(9.4,11,-25,5,3.6)|spike(13.6,17,95,5.4,3.6)|spike(16.4,13.6,15,5,3.6)|spike(3,19,20,5,3.4),'bone',bev=1.3,mid=2.4); p.add(v,'green',bev=1.4,mid=2.1)
 t=np.zeros((M,M),bool)
@@ -151,9 +151,9 @@ for i in range(6):
     a=i*60+10; c=math.radians(a); d=math.radians(a+100); p.add(spike(12+9*math.cos(c)-4.4*math.cos(d),12+9*math.sin(c)-4.4*math.sin(d),a+100,9.4,3.8),'steel',bev=1.2,mid=2.6)
 p.add(star(12,12,6.4,3.8,7),'red',bev=2.4,mid=2.2); p.add(circ(12,12,1.7),'red',flat=4,sep=False); P['Hemophilia']=p
 # Event Horizon: a black hole swallowing a whirl of blood
-p=Pic(); 
-for i in range(3): p.add(path([(12+(5+t*5.6)*math.cos(math.radians(i*120+t*140)),12+(5+t*5.6)*math.sin(math.radians(i*120+t*140))) for t in np.linspace(0,1,16)],5.4,1.8),'red',bev=1.8,mid=2.2)
-p.add(circ(12,12,5.8),'gold',flat=3); p.add(circ(12,12,4.6),'coal',flat=0,sep=False); P['Event Horizon']=p
+p=Pic()
+for i in range(2): p.add(path([(12+(6+t*4.8)*math.cos(math.radians(i*180-60+t*215)),12+(6+t*4.8)*math.sin(math.radians(i*180-60+t*215))) for t in np.linspace(0,1,24)],6,1.4),'red',bev=2,mid=2.2)
+p.add(circ(12,12,5.6),'gold',flat=3); p.add(circ(12,12,4.4),'coal',flat=0,sep=False); p.px('bone',4,(20,3),(3,20)); P['Event Horizon']=p
 # Puppeteer: a blood fist working a wooden cross, a green grunt dangling limp from its strings
 p=Pic(); p.add(line(4,5,4.6,14,1.1)|line(20,5,19.4,14,1.1)|line(12,5,12,10,1.1),'red',flat=3)
 p.add(path([(12,15),(7.6,16.4),(4.6,13.4)],2.4)|path([(12,15),(16.4,16.4),(19.4,13.4)],2.4)|line(10.8,18,9.4,22.4,2.6)|line(13.2,18,15,22.4,2.6)|rect(9.4,13.4,5.2,6.2,1.4),'green',bev=1.4,mid=1.9); p.add(circ(12,11.6,3),'green',bev=2.2,mid=2.4); p.px('coal',0,(11,11),(13,11),(11,12),(13,12))
@@ -162,5 +162,5 @@ p.add(line(2.6,4.4,21.4,4.4,2.6),'wood',bev=1.3,mid=2.3); p.add(rect(7.4,1,9.2,6
 p=Pic(); p.add(curve((18.6,22.8),(18,14),(16.6,8),1.8),'gold',bev=1,mid=2.4); p.add(drop(16,4.6,.46,-6)|drop(12.6,11,.42,-48)|drop(20.4,9.8,.42,40),'red',bev=2,mid=2.4)
 p.add(circ(8.8,12.6,8.4)&~circ(11.6,10.2,7),'steel',bev=1.6,mid=2.5); p.add(line(12,19.8,15.8,22.2,3),'wood',bev=1.3); P['Blood Harvest']=p
 # Burst Vessels: a spear stuck in, blood bursting out round its head
-p=Pic(); p.add(star(14.6,9.4,9.2,5.2,9),'red',flat=1); p.add(star(14.6,9.4,7.6,4.4,9),'red',flat=2,sep=False); p.add(star(14.6,9.4,5.4,3.2,9),'red',flat=3,sep=False)
-p.add(line(1.6,22.4,12,12,2.4),'wood',bev=1.2,mid=2.3); p.add(poly((19.8,4.2),(17.6,11.4),(13.4,13.2),(10.8,10.6),(12.6,6.4)),'steel',bev=1.8,mid=2.5); p.add(line(9,11.8,12.2,15,2.4),'gold',bev=1,mid=2.4); p.px('red',3,(3,8),(6,3),(23,15),(19,20)); P['Burst Vessels']=p
+p=Pic(); p.add(star(14,10,9.8,5.4,9,-70),'red',flat=1); p.add(star(14,10,8,4.6,9,-70),'red',flat=2,sep=False); p.add(star(14,10,5.8,3.4,9,-70),'red',flat=3,sep=False)
+p.add(line(1.6,22.4,11,13,2.4),'wood',bev=1.2,mid=2.3); p.add(poly((22.8,1.2),(18.8,10),(12.8,14),(10,11.2),(14,5.2)),'steel',bev=1.8,mid=2.5); p.add(line(12.6,11.4,19.6,4.4,.8),'steel',flat=1,sep=False); p.add(line(8.4,12,12,15.6,2.4),'gold',bev=1,mid=2.4); p.px('red',3,(3,8),(6,3),(23,13),(20,20)); P['Burst Vessels']=p

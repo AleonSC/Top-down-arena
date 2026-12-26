@@ -9,7 +9,7 @@ def speed(p,*lines,mat='ice',i=3):
     return p
 def heater(x=12,y=12,k=1): return shift(scale(poly((3.6,4.6),(12,2.2),(20.4,4.6),(20,12.4),(17,18),(12,21.8),(7,18),(4,12.4)),k),x-12,y-12)
 # Sharpened Rounds: one round, its tip ground to a gleaming point
-p=Pic(); p.put(BULLET,11,12.4,k=1.02); p.add(poly((7.4,9),(11,.6),(14.6,9)),'steel',bev=2.4,mid=2.8); p.add(line(16.4,17.6,20.6,4,2.6,3.4),'bone',bev=1.3,mid=1.8); p.px('gold',4,(15,5),(16,3),(17,6)); p.px('gold',3,(14,3),(18,2)); P['Sharpened Rounds']=p
+p=Pic(); p.put(BULLET,12,13.2,k=1.04,mat={'steel':'gold'}); p.add(poly((7.6,11.4),(8.4,7),(12,.6),(15.6,7),(16.4,11.4)),'steel',bev=2.2,mid=3); p.spark('ice',18,4,3); p.px('ice',4,(5,7),(20,10)); P['Sharpened Rounds']=p
 # Quick Trigger: a trigger being squeezed, two streaks behind
 p=Pic(); p.add(poly((1.6,3),(22.4,3),(22.4,9),(18,9.4),(1.6,9.4)),'steel',bev=2.2); p.add(path([(4.4,9),(5,15.4),(9,18.6),(15,18.6),(18.6,15),(19,9)],2.2),'steel',bev=1.1,mid=1.7); p.add(path([(12.6,8.6),(12.8,12),(10,15)],3,2),'gold',bev=1.4,mid=2.6); p.px('steel',1,(4,5),(5,5),(6,5),(8,5),(9,5),(10,5)); p.px('gold',3,(1,14),(2,17),(5,20),(22,14),(21,17)); P['Quick Trigger']=p
 # Hair Trigger: three rounds leaving nose to tail
@@ -108,17 +108,19 @@ p=Pic(); p.put(BURST,13.4,13,k=1); p.put(ROUND,8.6,8.4,k=.84,a=135,mat='red'); P
 p=Pic(); g=ell(12,9.6,7.6,7.8)|(rect(4.4,9.6,15.2,10)|circ(6.9,19.4,2.5)|circ(12,19.4,2.5)|circ(17.1,19.4,2.5)); p.add(g,'ice',bev=3,mid=2.4); p.add(ell(9,9.8,1.7,2.4)|ell(15,9.8,1.7,2.4),'coal',flat=0,sep=False)
 d=((np.floor(X)+np.floor(Y))%2==0)&(X>14.6); p.cut(g&d); p.px('violet',3,(21,5),(22,10),(21,15),(23,18),(22,2)); P['Phase Shift']=p
 # Grapple: a three-pronged hook on its rope
-p=Pic(); p.add(path([(1.6,22),(4.6,17.4),(3.8,13.6),(8,13),(10.6,13.8)],1.8),'wood',bev=.9,mid=2.6)
-hk=line(12,17,12,6,2.6)|arc(7.4,8.4,4.8,0,150,2.4,1.5)|arc(16.6,8.4,4.8,180,30,2.4,1.5)|poly((9.8,6.6),(12,1),(14.2,6.6)); p.add(shift(rot(hk,45),1.4,-1.2),'steel',bev=1.3,mid=2.4); p.add(circ(9.6,14.6,1.7),'gold',bev=1.2); P['Grapple']=p
+p=Pic(); p.add(path([(1.4,22.6),(3.4,18.6),(6.6,19.4),(8,15.4)],1.9),'wood',bev=.9,mid=2.6)
+hk=line(12,19.6,12,5,2.6)|curve((12,8.4),(3,1),(2.6,12),2.8,1.3)|curve((12,8.4),(21,1),(21.4,12),2.8,1.3); p.add(shift(rot(hk,40),1.6,-.4),'steel',bev=1.4,mid=2.4); p.add(shift(rot(poly((9.8,7),(12,.4),(14.2,7)),40),1.6,-.4),'steel',bev=1.2,mid=3); p.add(circ(8.8,15.4,1.9),'gold',bev=1.2); P['Grapple']=p
 # Maelstrom: shots caught in a violet whirl
 p=Pic(); sp=path([(12+(1.4+a/76)*math.cos(math.radians(a)),12+(1.4+a/76)*math.sin(math.radians(a))) for a in range(0,660,14)],2); p.add(sp,'violet',bev=1.1,mid=2.3); p.add(sp|rot(sp,180),'violet',bev=1.1,mid=2.2)
 for x,y in((4,5),(20,6),(5.4,19.4),(18.8,18.6)): p.add(circ(x,y,1.9),'gold',bev=1.4,mid=2.6)
 p.add(circ(12,12,1.8),'violet',flat=4); P['Maelstrom']=p
 # Bubble: a glassy dome with a slowed shot hanging in it
 p=Pic(); p.add((ell(12,19,10.6,16))&(Y<19.4),'blue',bev=2,mid=1.2,amp=1.4); p.add((ell(12,19,10.6,16)&~ell(12,19.4,9.2,14.4))&(Y<19.4),'ice',bev=1,mid=2.6); p.add(arc(12,17.4,7.4,-160,-122,1.5),'ice',flat=4,sep=False); p.add(circ(13,13,2.3),'gold',bev=2,mid=2.4); p.add(rect(.8,19.2,22.4,2.6,.8),'steel',bev=1.2); P['Bubble']=p
-# Swarm Rounds: a round splitting into three little ones
-p=Pic(); p.put(SHOT,6.4,12,k=.74); BUG=[m(ell(12,9,6,3.2,24)|ell(12,15,6,3.2,-24),'ice',bev=1.4,mid=2.8),m(ell(12.6,12,7.4,3.6),'gold',True,bev=2.4),m(rect(9.6,8.6,1.8,7)|rect(13.2,8.6,1.8,7),'coal',flat=1,sep=False)]
-for x,y,a in((17.4,4.6,-26),(19,12,0),(17.4,19.4,26)): p.put(BUG,x,y,k=.52,a=a); P['Swarm Rounds']=p
+# Swarm Rounds: a round striped and winged like a bee, two little ones splitting off
+p=Pic(); p.add(ell(8.6,5.6,2.6,4.8,-32)|ell(13.8,5.4,2.6,4.8,14),'ice',bev=1.4,mid=2.9); p.add(poly((1.6,8.4),(13,8.4),(18,10),(21,13),(18,16),(13,17.6),(1.6,17.6)),'gold',bev=3,mid=2.3)
+p.add(rect(5.4,8.4,2.4,9.2)|rect(10,8.4,2.4,9.2),'coal',flat=1,sep=False); p.add(rect(1.6,8.4,1.8,9.2),'steel',bev=1.2)
+for y in(4.6,20.8): p.add(poly((17,y-1.5),(20.4,y-1.5),(23,y),(20.4,y+1.5),(17,y+1.5)),'gold',bev=1.2,mid=2.5); p.px('coal',1,(18,int(y-1)),(18,int(y)),(18,int(y+1)))
+p.add(circ(17,12,.8),'coal',flat=0,sep=False); P['Swarm Rounds']=p
 # Royal Jelly: a jar of golden jelly wearing a crown
 p=Pic(); p.add(rect(4.6,8.4,14.8,13.4,3),'ice',bev=1.4,mid=2); p.add(rect(6.2,12,11.6,8.6,2),'gold',bev=3,mid=2.4); p.add(rect(5.6,6.6,12.8,2.8,.8),'wood',bev=1.2); p.put(CROWN,12,4.4,k=.5); p.px('ice',4,(6,11),(6,12)); P['Royal Jelly']=p
 # Brood Mother: a cracking egg with a turret barrel poking out

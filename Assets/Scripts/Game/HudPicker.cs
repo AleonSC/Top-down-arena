@@ -735,7 +735,7 @@ namespace Arena
                 var frame = new Rect(r.x + 12f, r.y + 14f, 52f, 52f);
                 DrawCardPanel(frame, u, rc, 48f, selected, 1f, index, now);
                 Ui.Label(new Rect(r.x + 74f, r.y + 14f, r.width - 82f, 16f), note, 10, rc, TextAnchor.MiddleLeft, true);
-                CrtUi.Title(new Rect(r.x + 74f, r.y + 28f, r.width - 82f, 36f), u.Name, u.Name.Length > 14 ? 19 : 22, Color.white, TextAnchor.UpperLeft, fxReduced);
+                CrtUi.Title(new Rect(r.x + 74f, r.y + 28f, r.width - 82f, 36f), u.Name, u.Name.Length > 16 ? 17 : u.Name.Length > 14 ? 19 : 22, Color.white, TextAnchor.UpperLeft, fxReduced);
                 Ui.Label(new Rect(r.x + 12f, r.y + 74f, r.width - 24f, 52f), Upgrades.DescFor(u, me.Weapon), 11, CrtStyle.Text, TextAnchor.UpperLeft, false, true);
                 if (selected && pickParts != null)  // (a strip would cover the text on these small cards: one green line instead)
                     Ui.Label(new Rect(r.x + 10f, r.yMax - 22f, r.width - 20f, 16f), pickParts[0], 10, CrtStyle.Good, TextAnchor.MiddleRight, true);

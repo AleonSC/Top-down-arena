@@ -125,17 +125,19 @@ p.add(rect(6.4,3.6,14.6,6.2,.8),'steel',bev=3,mid=2); p.add(rect(11,3.6,1.8,6.2)
 p.put(SHELL,14.6,18.2,k=.62,a=90); P['Call the Slug Breacher']=p
 
 # Door Kicker: a slug smashing out through a plank door
-p=Pic(); p.add(rect(1.4,.8,14,22.4,.4),'wood',bev=1.6,mid=2); p.add(rect(5.6,.8,.9,22.4)|rect(10.4,.8,.9,22.4),'wood',flat=0,sep=False); p.add(rect(.8,2.8,15,2.2,.3)|rect(.8,19,15,2.2,.3),'steel',bev=1.1,mid=1.8)
-p.add(star(9.6,12,8,4.8,9,10),'coal',flat=0); p.put(SLUG,14.6,12,k=.84)
-p.add(poly((16,5.4),(20.4,1.4),(19,6))|poly((19.4,18.4),(22.6,22),(17,19.4)),'wood',flat=3); P['Door Kicker']=p
+p=Pic(); p.add(rect(1.2,.8,13.4,22.4,.4),'wood',bev=1.6,mid=2.1); p.add(rect(5.2,.8,.9,22.4)|rect(10,.8,.9,22.4),'wood',flat=0,sep=False); p.add(rect(.6,2.8,14.6,2.4,.3)|rect(.6,18.8,14.6,2.4,.3),'steel',bev=1.1,mid=1.8)
+p.add(star(11,12,6,3.4,8,22),'coal',flat=0); p.put(SLUG,16.6,12,k=.62)
+p.add(poly((15.4,7.4),(20,2),(18.6,7))|poly((15.4,16.6),(20,22),(18.6,17)),'wood',flat=3); P['Door Kicker']=p
 
 # Concussive: the slug driving a shock wave ahead of it
 p=Pic(); p.put(SLUG,7.6,12,k=.68)
-p.add(arc(6,12,10,-52,52,2.2),'ice',flat=4); p.add(arc(4.4,12,15,-46,46,2),'ice',flat=2); p.add(arc(3,12,19.4,-32,32,1.6),'blue',flat=2)
+p.add(arc(6,12,10,-50,50,2.4),'ice',flat=4); p.add(arc(4.4,12,14.4,-44,44,2.2),'ice',flat=2); p.add(arc(3,12,18.8,-30,30,2),'blue',flat=2)
 p.add(star(4,3.8,3.2,1.4),'gold',bev=1.2,mid=2.8); p.add(star(4,20.4,3.2,1.4),'gold',bev=1.2,mid=2.8); P['Concussive']=p
 
-# Breach and Clear: three shells fanned over the blast they make
-p=Pic(); p.put(BURST,12,10,k=1); p.put(SHELL,4.8,15.6,k=.62,a=-22); p.put(SHELL,19.2,15.6,k=.62,a=22); p.put(SHELL,12,14.6,k=.68); P['Breach and Clear']=p
+# Breach and Clear: three shells lined up, the first already blowing
+p=Pic(); p.put(BURST,12,8.4,k=.9)
+for x_,y_ in((4.4,16),(19.6,16),(12,16.6)): p.put(SHELL,x_,y_,k=.62)
+P['Breach and Clear']=p
 
 # ---- Flak Mount: twin barrels with flared gold muzzles on a turning shoulder mount ----
 def barrels(cx,cy,a,k=1): T=lambda *q: poly(*turn(a,cx,cy,*[(x*k,y*k) for x,y in q])); return T((2,-4.8),(12,-4.8),(12,-1.2),(2,-1.2))|T((2,1.2),(12,1.2),(12,4.8),(2,4.8)),T((10.6,-5.8),(14.6,-6.2),(14.6,-.5),(10.6,-.7))|T((10.6,.7),(14.6,.5),(14.6,6.2),(10.6,5.8))
@@ -144,80 +146,138 @@ def flak(p,cx,cy,a,k=1):
 # Call the Flak Mount: the twin guns aimed up off the shoulder plate
 p=Pic(); p.add(poly((.8,23),(2,19.4),(7,17.4),(12,17.4),(17,19.4),(18.2,23)),'steel',bev=2,mid=1.7); flak(p,9.4,13.6,-48); P['Call the Flak Mount']=p
 
-# Quick Traverse: the guns swung round so fast they leave ghosts behind
-p=Pic(); 
-for a_,i_ in((-152,1),(-100,2)): b,z=barrels(11.4,15.6,a_,.86); p.add(b|z,'blue',flat=i_)
-flak(p,11.4,15.6,-46,.9); P['Quick Traverse']=p
+# Quick Traverse: the guns whipping round, a turning arrow behind them
+p=Pic(); p.add(arc(11,14.4,9.4,150,262,3),'ice',bev=1.4,mid=2.5); p.add(poly((9.4,.4),(16,4.6),(9.6,9.4)),'ice',bev=1.6,mid=2.6); flak(p,11,16,-24,.84); P['Quick Traverse']=p
 
-# Wide Arc: the guns under a wide fan of cover, a shot stopped at its edge
-p=Pic(); p.add(arc(12,20,18.6,-155,-25,2.2),'ice',bev=1.2,mid=2.9); p.add(arc(12,20,14,-150,-30,1.4),'blue',flat=2); flak(p,12,19,-90,.66)
-for x_,y_ in((3.4,13),(20.6,13)): p.add(circ(x_,y_,2.2),'red',bev=1.8,mid=2.6)
-P['Wide Arc']=p
+# Wide Arc: the guns in the corner, their cover reaching far out, a shot stopped at its edge
+p=Pic(); p.add(arc(3,21,18.4,-90,0,2.8),'ice',bev=1.4,mid=2.8); flak(p,6,18,-45,.66); p.add(circ(18.6,5.4,3.6),'red',bev=3,mid=2.5); p.px('gold',4,(14,3),(21,10)); p.px('gold',3,(13,1),(23,11)); P['Wide Arc']=p
 
 # Return Fire: an enemy shot turned round into a flak round
-p=Pic(); p.add(path([(17,4.6),(8,4.6)],3)|arc(8,11.4,6.8,-90,-270,3)|line(8,18.2,13,18.2,3),'gold',bev=1.6,mid=2); p.add(circ(18.4,4.8,4),'red',bev=3.4,mid=2.4); p.put(BULLET,16.6,18.2,k=.62,a=90); P['Return Fire']=p
+p=Pic(); p.add(line(17,5,9,5,3.2)|arc(9,11.6,6.6,-90,-180,3.2),'red',bev=1.6,mid=1.9); p.add(arc(9,11.6,6.6,-176,-270,3.2)|line(9,18.2,13,18.2,3.2),'gold',bev=1.6,mid=2.3,sep=False); p.add(circ(18.2,5,4.2),'red',bev=3.4,mid=2.5); p.add(circ(18,4.8,1.7),'red',flat=4,sep=False); p.put(BULLET,16,18.2,k=.72,a=90); P['Return Fire']=p
 
 # ---- Defib Cannon: a teal gun, two prongs and an arc between them ----
 def zig(*q): return path(q,1.9,1.1)
-# Call the Defib Cannon
-p=Pic(); p.add(poly((4,14),(9.4,14),(8,22.4),(2.4,22.4)),'coal',bev=2,mid=2.9); p.add(rect(12,3.6,8.4,3,1)|rect(12,14.4,8.4,3,1),'steel',bev=1.4,mid=2.3); p.add(poly((1.4,5),(3.4,3.4),(11.6,3.4),(14.6,6),(14.6,15),(11.6,17.6),(3.4,17.6),(1.4,16)),'teal',bev=3,mid=2)
+# Call the Defib Cannon: a fat teal gun with a heart on it, a spark between its prongs
+p=Pic(); p.add(poly((4,14),(10,14),(8.6,23),(2.6,23)),'coal',bev=2,mid=3.2); p.add(rect(12,3.6,8.4,3,1)|rect(12,14.4,8.4,3,1),'steel',bev=1.4,mid=2.3); p.add(poly((1.4,5),(3.4,3.4),(11.6,3.4),(14.6,6),(14.6,14.6),(11.6,17),(3.4,17),(1.4,15.4)),'teal',bev=3,mid=2)
 p.put(HEART,7.6,10.4,k=.42); p.add(circ(20.4,5,2.4)|circ(20.4,16,2.4),'steel',bev=2,mid=2.7); p.add(zig((20.4,7),(18,9.6),(22,11.2),(20,14)),'gold',flat=3); P['Call the Defib Cannon']=p
 
 # Overvolt: a voltmeter pinned in the red, spitting sparks
 p=Pic(); p.add(rect(1.4,4.4,20,17.6,3),'teal',bev=2,mid=1.8); p.add((circ(11.4,17,9)&(Y<17.4)),'bone',bev=1.2,mid=2.7); p.add(arc(11.4,17,6.8,-178,-72,2),'green',flat=2,sep=False); p.add(arc(11.4,17,6.8,-62,-2,2.2),'red',flat=2,sep=False)
 p.add(line(11.4,17,17.8,12,2.2,1.2),'coal',flat=0,sep=False); p.add(circ(11.4,17.4,2.3),'steel',bev=1.8,mid=2.4); p.add(zig((17.4,5.4),(19.6,4),(19,2.4),(21.4,.8))|zig((19.4,8),(21.4,7.4),(21.6,5.8),(23.4,5.2)),'gold',flat=3); P['Overvolt']=p
 
-# Quick Paddles: the two paddles, handles out, slammed together over a spark
-p=Pic()
-for k_ in(0,1):
-    F=flip if k_ else (lambda q: q)
-    p.add(F(rot(rect(3.6,1.2,4,9.4,1.6),-14,6,8)),'teal',bev=2,mid=2.1); p.add(F(rot(rect(1.6,8.6,8.4,9.4,1.8),-14,6,12)),'steel',bev=2,mid=2.3)
-p.put(BOLT,12,14,k=.8); P['Quick Paddles']=p
+# Quick Paddles: the two paddles brought face to face, the charge jumping between them
+p=Pic(); p.add(both(poly((.8,8),(5.4,6.4),(5.4,17.6),(.8,16))),'teal',bev=2.2,mid=2.2); p.add(both(rect(4.8,3,3.8,18,1.4)),'steel',bev=1.8,mid=2.4); p.px('red',3,(2,11),(2,12),(21,11),(21,12))
+p.add(path([(8.6,8),(11.4,6.4),(12.6,9.6),(15.4,8)],1.7)|path([(8.6,15.6),(11.4,14),(12.6,17.4),(15.4,15.6)],1.7),'gold',flat=3); p.add(line(8.6,12,15.4,12,1),'gold',flat=4); P['Quick Paddles']=p
 
-# Clear!: a green heart with a jolt across it, arcing out to three foes
-p=Pic(); E_=((3,3),(21,3),(12,22))
-for q in(((8,9),(5,8.4),(6.4,5.6),(3,3)),((16,9),(19,8.4),(17.6,5.6),(21,3)),((12,16),(10.4,18),(13.6,19.4),(12,22))): p.add(zig(*q),'ice',flat=3)
-p.put(HEART,12,11.4,k=.74,mat='green'); p.add(path([(5,11.6),(8.6,11.6),(10.4,8.4),(12.8,15),(14.6,11.6),(19,11.6)],1.3),'bone',flat=4,sep=False)
-for x_,y_ in E_: p.add(circ(x_,y_,2.4),'red',bev=2,mid=2.4)
-P['Clear!']=p
+# Clear!: a green heart with a pulse across it, the jolt leaping off it three ways
+p=Pic(); p.add(zig((12,8),(10.4,4.6),(13.8,3.6),(12,0))|zig((7,15),(5.6,18.6),(3.4,17.4),(1,22.4))|zig((17,15),(18.4,18.6),(20.6,17.4),(23,22.4)),'ice',flat=3)
+p.put(HEART,12,12.4,k=1.06,mat='green'); p.add(path([(2.6,12.4),(8.4,12.4),(10.4,8),(13,17.4),(15,12.4),(21.4,12.4)],1.5),'bone',flat=4); P['Clear!']=p
 
-# ---- Nano Sprayer: a green tank under a pistol with a wide bell nozzle; its mist is teal-green ----
-def mist(*c):
-    a=c[0]*0 if hasattr(c[0],'shape') else None
-    for x,y,r in c: a=circ(x,y,r) if a is None else a|circ(x,y,r)
-    return a
-def sprayer(p,x=0,y=0):
-    A_=lambda q,*o,**w: p.add(shift(q,x,y),*o,**w)
-    A_(poly((3.6,10),(8,10),(7,17),(2.4,17)),'coal',bev=1.8,mid=2.9); A_(rect(2,6.4,11,4.8,1),'steel',bev=2,mid=2.1); A_(poly((12,7),(17,4),(17,13.6),(12,10.6)),'steel',bev=2,mid=2.6)
-    A_(rect(8.4,11,6,9.6,2.4),'green',bev=2.6,mid=2.5); A_(rect(8,10.6,6.8,2,.6),'steel',bev=1.2,mid=1.8)
-# Call the Nano Sprayer: the sprayer puffing mist
-p=Pic(); sprayer(p,-1,-.4); p.add(circ(18.6,8.4,2.6)|circ(21,5.4,2)|circ(21,11.4,2.2),'teal',bev=2.2,mid=2.9); P['Call the Nano Sprayer']=p
+# ---- Nano Sprayer: a paint-gun with a big green tank on top; its mist is pale teal ----
+def mist(p,*c,lo=1):
+    a=circ(*c[0])
+    for q in c[1:]: a=a|circ(*q)
+    p.add(a,'teal',flat=lo)
+    for i,(dx,dy,dr) in((2,(-.2,-.4,.6)),(3,(-.7,-.9,1.5)),(4,(-1.5,-1.7,3.1))):
+        for x,y,r in c:
+            if r>dr+.8: p.add(circ(x+dx,y+dy,r-dr)&a,'teal',flat=i,sep=False)
+# Call the Nano Sprayer: tank, trigger and bell nozzle, puffing mist
+p=Pic(); p.add(poly((3.4,14),(8.6,14),(7.4,23),(2.2,23)),'coal',bev=2,mid=3.1); p.add(rect(2.4,3,9.6,9,2.6),'green',bev=3,mid=2.4); p.add(rect(3.6,1,7.2,2.6,.8),'steel',bev=1.2,mid=2.2)
+p.add(rect(1.4,10.8,12,4.8,1.2),'steel',bev=2,mid=2.1); p.add(poly((12.4,11.4),(16,8.8),(16,17.6),(12.4,15)),'steel',bev=2,mid=2.5); p.add(arc(9.6,16,2,0,180,1.2),'steel',flat=1); mist(p,(19,13.2,3),(20.6,8.8,2.8),(20.6,17.6,2.8)); P['Call the Nano Sprayer']=p
 
 # Dense Mist: a great bank of mist rolling out of the nozzle
-p=Pic(); p.add(mist((9,12,4),(13,7.6,5),(13.4,16.4,5),(18.6,11.6,5),(18.6,5.4,3.4),(18.8,18.4,3.4)),'teal',bev=4,mid=2.6); p.add(poly((.4,9.6),(3,9.6),(7.4,5.6),(7.4,18),(3,14.4),(.4,14.4)),'steel',bev=2.4,mid=2.1); P['Dense Mist']=p
+p=Pic(); mist(p,(18.4,5,3.8),(18.6,18.8,3.8),(12,7.8,4.4),(12,16.4,4.4),(18.6,12,4.6),(13,12,5),lo=2); p.add(poly((.4,9),(2.6,9),(7,5),(7,18.8),(2.6,14.8),(.4,14.8)),'steel',bev=2.4,mid=2.1); P['Dense Mist']=p
 
 # Nanite Boost: one nanite, a little round robot with a healing cross on its shell
 p=Pic(); p.add(both(path([(7,9),(3,6.6),(1.6,9.6)],1.7)|path([(6,13),(1.8,13.4),(1.4,17)],1.7)|path([(7.4,17),(4.4,19.6),(4.8,22.6)],1.7)),'steel',bev=1,mid=2)
 p.add(both(line(10,5,8,1.4,1.3)|circ(8,1.8,1.3)),'steel',bev=1,mid=2.6); p.add(ell(12,13,7.4,8.4),'teal',bev=4.6,mid=2.1); p.add(rect(7.4,5.6,9.2,3.6,1.8),'coal',flat=0); p.px('green',4,(9,7),(10,7),(13,7),(14,7)); p.put(PLUS,12,14.6,k=.46); P['Nanite Boost']=p
 
-# Gray Goo: a grey blob bursting open on the healing it leaves
-p=Pic(); g=circ(12,13,6.6)
-for x0,y0,r_ in((3.4,6,2.2),(20.4,5.6,2.4),(2.6,17.6,2),(21.4,18,2.2),(12,2.8,2.2),(8,21.4,1.8),(16.4,21.6,1.7)): g=g|circ(x0,y0,r_)|line(12,13,x0,y0,3.4,1.6)
-p.add(g,'steel',bev=3.4,mid=1.9); p.put(PLUS,12,13,k=.56); P['Gray Goo']=p
+# Gray Goo: a dead foe melting into grey goo, healing popping out of it
+p=Pic(); p.add(ell(12,20.6,11.2,2.8)|circ(3.6,19.4,2)|circ(20.6,19.2,2.2),'steel',bev=2.2,mid=1.4); p.put(SKULL,12,10.6,k=1,mat={'bone':'steel'})
+p.add(line(9,17,9,21.4,2.2)|line(14.6,17,14.6,22,2.2),'steel',bev=1.4,mid=2.2,sep=False); p.add(line(5.6,12,5.2,16,2,2.6),'steel',bev=1.4,mid=2.2,sep=False); p.add(circ(18.8,16,1.2),'steel',bev=1,mid=2.4)
+p.put(PLUS,20.6,4.4,k=.36); p.put(PLUS,3,5,k=.3); P['Gray Goo']=p
 
 # ---- Lifeline Tether: a white pod with a green lens, its beam bright green ----
 def pod(p,x,y,k=1):
     p.add(circ(x,y,5.6*k),'steel',bev=3*k,mid=2.6); p.add(circ(x,y,3.4*k),'green',bev=2.4*k,mid=2.6)
 def beam(p,m0,m1): p.add(m0,'green',flat=1); p.add(m1,'green',flat=4,sep=False)
 # Call the Lifeline Tether: the pod on its shoulder clamp, its beam on a heart
-p=Pic(); p.add(poly((1,22.8),(2.4,18.4),(11,18.4),(12.4,22.8)),'steel',bev=2,mid=1.6); p.add(rect(4.6,14,4.4,5),'steel',bev=1.4,mid=1.4); beam(p,line(8,12,18,6,3.6),line(8,12,18,6,1.4)); pod(p,6.8,12.4); p.put(HEART,17.8,6.6,k=.56); P['Call the Lifeline Tether']=p
+p=Pic(); p.add(poly((.6,23.4),(1.6,20),(10,20),(11.2,23.4)),'steel',bev=1.8,mid=1.6); p.add(rect(3.8,17,4,4),'steel',bev=1.4,mid=1.4); beam(p,line(6,15,18.4,6,4.6,3.4),line(6,15,18.4,6,2,1.3)); pod(p,5.8,14.8,.92); p.put(HEART,18.4,5.6,k=.5); P['Call the Lifeline Tether']=p
 
-# Strong Link: three heavy green links
-p=Pic(); K=lambda x,y: (ell(x,y,5.4,3.9,-45)&~ell(x,y,2.8,1.5,-45))
-p.add(K(5.6,18.4),'green',bev=1.8,mid=2.2); p.add(K(18.4,5.6),'green',bev=1.8,mid=2.2); p.add(line(8.4,15.6,15.6,8.4,3.4),'green',bev=1.8,mid=2.8); P['Strong Link']=p
+# Strong Link: two heavy green links locked together
+p=Pic(); K=lambda x,y: ell(x,y,8.4,5.6,-45)&~ell(x,y,5,2.3,-45)
+p.add(K(8,16),'green',bev=1.8,mid=2.1); p.add(K(16,8),'green',bev=1.8,mid=2.6); p.add(K(8,16)&(X-Y>-.4)&(X+Y>20),'green',bev=1.8,mid=2.1); P['Strong Link']=p
 
-# Long Line: a drum of the beam paying out across the card
-p=Pic(); P['Long Line']=p
+# Long Line: a reel of the beam, its line snaking far out to a heart
+p=Pic(); p.add(curve((3.6,14),(1,2),(8,2.8),2.2)|curve((8,2.8),(13.4,3.4),(13,10),2.2)|curve((13,10),(13,18),(18,16),2.2)|curve((18,16),(21.6,14),(19.4,7),2.2),'green',bev=1.2,mid=2.9)
+p.add(circ(6.8,17,5.8),'steel',bev=1.6,mid=2.2); p.add(circ(6.8,17,4),'green',bev=1.4,mid=2); p.add(circ(6.8,17,1.7),'steel',bev=1.4,mid=2.8); p.put(HEART,18.8,5.8,k=.56); P['Long Line']=p
 
-# Second Chance: a hand hauled up by the beam
-p=Pic(); beam(p,curve((13,0),(10,8),(13,14),4),curve((13,0),(10,8),(13,14),1.6)); p.put(FIST,11.6,14.4,k=.92,a=-90); P['Second Chance']=p
+# Second Chance: a broken heart laced back together with the beam
+p=Pic(); H=HEART[0][0]; z=poly((12,0),(12.6,7),(10,10),(13.6,13.4),(11,17),(12.4,24),(24,24),(24,0))
+p.add(shift(H&~z,-1.2,0),'red',bev=3.4,mid=1.9); p.add(shift(H&z,1.2,0),'red',bev=3.4,mid=1.9)
+for x0,y0,x1,y1 in((6.6,8.2,17,6.6),(6.6,12.2,17.4,10.8),(8.4,16,16.4,14.6)): p.add(line(x0,y0,x1,y1,2.2),'green',flat=3)
+P['Second Chance']=p
+
+# ---- Railspike: a very long gun, two steel rails with a glowing spike between them ----
+def spike(p,cx,cy,a,l0,l1,w=1.5,mat='ice'): p.add(poly(*turn(a,cx,cy,(l0,-w),(l1-4*w,-w),(l1,0),(l1-4*w,w),(l0,w))),mat,bev=w,mid=2.9)
+# Call the Railspike: the gun corner to corner, its spike charged
+p=Pic(); T=lambda *q: poly(*turn(-42,8.6,15.4,*q))
+p.add(T((-3,2),(1.4,2),(1.6,9.6),(-2.8,9.6)),'coal',bev=1.6,mid=3.1); p.add(T((-9.6,-3),(-3,-3.4),(-3,3.4),(-9.4,5)),'coal',bev=2,mid=3)
+p.add(T((-1,-5),(13.6,-5),(15.4,-1.9),(-1,-1.9))|T((-1,1.9),(15.4,1.9),(13.6,5),(-1,5)),'steel',bev=1.5,mid=2.2); spike(p,8.6,15.4,-42,0,20,2); p.add(T((-4.6,-5),(3,-5),(3,5),(-4.6,5)),'steel',bev=2.4,mid=1.7); p.add(T((-2.6,-2),(1,-2),(1,2),(-2.6,2)),'blue',flat=3); P['Call the Railspike']=p
+
+# Capacitors: a bank of three, charge leaping across their tops
+p=Pic(); p.add(rect(1.4,20,21.2,3,.8),'steel',bev=1.4,mid=1.5)
+for x_ in(2,9.1,16.2): p.add(rect(x_,7.4,5.8,13,1.2),'blue',bev=2.8,mid=2.1); p.add(rect(x_,6.6,5.8,2.8,.8),'steel',bev=1.2,mid=2.5); p.add(rect(x_+1,12,1.4,6),'ice',flat=3,sep=False)
+p.add(zig((4.9,6.4),(4.6,2),(7.4,4),(9,1.2),(12,5.6))|zig((12,5.6),(14.6,1),(16.4,4),(19.2,1.8),(19.1,6.4)),'gold',flat=3); P['Capacitors']=p
+
+# Tungsten Core: a spike cut open, the heavy core inside its copper jacket
+p=Pic(); p.add(poly((12,.2),(15.6,5.4),(18.6,12),(18.6,20),(5.4,20),(5.4,12),(8.4,5.4)),'gold',bev=1.6,mid=2.1); p.add(poly((12,4),(14,7.4),(16.4,12.6),(16.4,19),(7.6,19),(7.6,12.6),(10,7.4)),'gold',flat=0,sep=False)
+p.add(poly((12,5.4),(13.4,8.4),(15.4,13),(15.4,18.4),(8.6,18.4),(8.6,13),(10.6,8.4)),'steel',bev=3,mid=1.8,amp=2); p.add(rect(4.4,19.4,15.2,3.6,.8),'blue',bev=1.8,mid=2.3); p.px('steel',4,(10,11),(10,12),(9,13)); P['Tungsten Core']=p
+
+# Skewer: the spike run through two foes
+p=Pic(); spike(p,12,12,-42,-16,-3,1.7)
+for x_,y_,mt in((7,16.6,'red'),(14.2,10,'violet')): p.add(circ(x_,y_,4.7),mt,bev=3.6,mid=2.2); a_,b_=int(x_),int(y_); p.px('bone',4,(a_-2,b_-1),(a_+1,b_-1),(a_-2,b_),(a_+1,b_)); p.px('coal',0,(a_-1,b_),(a_+2,b_),(a_-1,b_+2),(a_,b_+2),(a_+1,b_+2))
+spike(p,12,12,-42,7.4,16,2.1); P['Skewer']=p
+
+# ---- Rocket Pod: a boxy olive pod, six red noses in its face ----
+ROCKET=[m(poly((9.6,19),(14.4,19),(12,23.6)),'fire',flat=3),m(both(poly((9,12.6),(5,17.4),(5,20.4),(9,18.8))),'red',True,bev=1.4,mid=1.8),m(rect(8.4,7,7.2,12.6,.6),'steel',bev=3,mid=2.4),m(poly((8,8.4),(9,4.4),(12,.6),(15,4.4),(16,8.4)),'red',True,bev=2.6,mid=2.3)]
+# Call the Rocket Pod: the pod face-on in its frame, loaded
+p=Pic(); p.add(poly((6,16),(12,16),(11,23.4),(5,23.4)),'coal',bev=1.8,mid=3.1); p.add(poly((1,4.6),(4.4,1.4),(22.8,1.4),(22.8,14.8),(19.4,18.4)),'green',flat=0); p.add(poly((1.8,4.2),(4.6,1.4),(22.4,1.4),(19.6,4.2)),'green',flat=3,sep=False)
+p.add(rect(1,4.4,18.6,14,.8),'green',bev=1.2,mid=1.7,amp=1.3)
+for x_ in(4.5,10.5,16.5):
+    for y_ in(8.5,14.5): p.add(circ(x_,y_,2.6),'coal',flat=0,sep=False); p.add(circ(x_,y_,2.1),'red',bev=1.8,mid=2.6,sep=False)
+P['Call the Rocket Pod']=p
+
+# Extra Tubes: two gold tubes bolted on beside the pod's own
+p=Pic()
+for x_,y_,mt in((9.4,7,'green'),(14.8,7,'green'),(4,3,'gold'),(20.2,3,'gold')): p.add(poly((x_-2,y_+3.4),(x_-1.6,y_),(x_,y_-2.4),(x_+1.6,y_),(x_+2,y_+3.4)),'red',bev=1.8,mid=2.4); p.add(rect(x_-2.6,y_+3,5.2,22.6-y_-3,.8),mt,bev=2.4,mid=1.8 if mt=='green' else 2.2)
+p.add(rect(1,13,22.4,2.6,.4),'steel',bev=1.2,mid=1.8); P['Extra Tubes']=p
+
+# Warheads: a rocket coming down into a blast as wide as the card
+p=Pic(); g=Y<22.6
+p.add(star(12,20.6,12.6,7.6,12,-90)&g,'fire',flat=1); p.add(star(12,20.6,10,6.2,12,-90)&g,'fire',flat=2,sep=False); p.add(star(12,20.6,7,4.4,12,-90)&g,'fire',flat=3,sep=False); p.add(circ(12,21,3.2)&g,'fire',flat=4,sep=False)
+p.put(ROCKET[1:],12,8.4,k=.8,a=180); P['Warheads']=p
+
+# Cluster Payload: a fat rocket cut open on the two bomblets it carries
+p=Pic(); p.add(both(poly((7,12),(1.6,17.4),(1.6,22),(7,19.6))),'red',bev=1.6,mid=1.8); p.add(poly((8,20),(16,20),(14,22.4),(12,23.8),(10,22.4)),'fire',flat=3); p.add(rect(5.6,7,12.8,13.4,.8),'steel',bev=2.4,mid=2.3); p.add(poly((5.4,7.8),(7,4),(12,.4),(17,4),(18.6,7.8)),'red',bev=3,mid=2.3)
+p.add(rect(8,9,8,10,.8),'coal',flat=0); p.add(circ(12,11.5,2.5),'gold',bev=2.2,mid=2.4); p.add(circ(12,16.5,2.5),'gold',bev=2.2,mid=2.4); P['Cluster Payload']=p
+
+# ---- Shoulder Minigun: a cluster of long barrels, two rings, a gold drum ----
+# Call the Shoulder Minigun: three long barrels out of a heavy motor, a gold ammo drum under it
+p=Pic(); p.add(rect(8,4,13,11),'coal',flat=0)
+for y_ in(4,8,12): p.add(rect(8,y_,15,3),'steel',bev=1.3,mid=2.4,sep=False); p.px('coal',0,(22,y_+1))
+p.add(rect(14,3,3,13,.6),'steel',bev=3,mid=1.3); p.add(path([(2.8,5),(2.8,1.6),(6.6,1.6),(6.6,5)],2),'coal',bev=1.2,mid=3.4); p.add(rect(.6,3.6,8.4,12,2),'steel',bev=3,mid=2); p.add(circ(6.6,17,5.6),'gold',bev=2.4,mid=2.1); p.add(circ(6.6,17,2.4),'gold',flat=0,sep=False); P['Call the Shoulder Minigun']=p
+
+# Belt Feed: three fat brass rounds clipped side by side, climbing into the gun
+p=Pic(); BELT=((3.8,14.4),(12,12),(20.2,9.6))
+for x_,y_ in((0,16.4),(8,14.2),(16,11.8),(23.6,9.6)): p.add(rect(x_-2.4,y_-1.6,4.8,4,.6),'steel',bev=1.4,mid=1.6)
+for x_,y_ in BELT: p.put(BULLET,x_,y_,k=.86,mat={'gold':'fire','steel':'gold'}); p.add(rect(x_-3.4,y_+1.2,6.8,2),'steel',bev=1.2,mid=2)
+P['Belt Feed']=p
+
+# Tracer Rounds: a round trailing a long line of fire, two more streaks beside it
+p=Pic(); p.add(line(1,22.6,15,8.6,1,6),'fire',flat=1); p.add(line(3,20.6,15,8.6,.6,3.8),'fire',flat=3,sep=False); p.add(line(1.4,13,8.6,5.8,.6,2)|line(11.4,22.4,18.6,15.2,.6,2),'fire',flat=2); p.px('fire',4,(8,5),(8,6),(18,15),(18,14)); p.put(BULLET,17,6.6,k=.68,a=45); P['Tracer Rounds']=p
+
+# Bullet Storm: a storm cloud raining two streams of rounds
+p=Pic()
+for x_,y_ in((4.2,16.2),(9.6,18.8),(15,16.2),(20.4,18.8)): p.put(BULLET,x_,y_,k=.54,a=180)
+p.put(CLOUD,12,6.6,k=1.02); P['Bullet Storm']=p

@@ -402,7 +402,9 @@ namespace Arena
             else
             {
                 float sz = wikiArtTex != null ? Mathf.Min(r.height - 50f, 112f) : 56f;
-                float bob = calm ? 0f : 2f * Mathf.Sin(t * 2f);
+                if (wikiArtTex != null)
+                    sz = Mathf.Max(1f, Mathf.Floor(sz * scale / wikiArtTex.width)) * wikiArtTex.width / scale;  // (whole screen pixels to an art pixel)
+                float bob = calm ? 0f : Mathf.Round(2f * Mathf.Sin(t * 2f) * scale) / scale;
                 var ir = new Rect(c.x - sz / 2f, c.y - sz / 2f + bob, sz, sz);
                 if (wikiArtTex != null)
                     Ui.Icon(ir, wikiArtTex);

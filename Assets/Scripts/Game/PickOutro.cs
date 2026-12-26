@@ -43,7 +43,7 @@ namespace Arena
                 outroColors[i] = me.OfferCards ? BossCardRgba(me.Offer[i]) : Upgrades.ColorOf(Upgrades.All[me.Offer[i]]);
             }
             outroPicked = picked;
-            outroIcon = me.OfferCards ? (BossCards.IsKit(me.Offer[picked]) ? PixelArt.Get("floorkit") : null) : PixelArt.ForUpgrade(Upgrades.All[me.Offer[picked]]);
+            outroIcon = me.OfferCards ? (BossCards.IsKit(me.Offer[picked]) ? PixelArt.Get("floorkit") : null) : PixelArt.ForUpgrade(Upgrades.All[me.Offer[picked]], true);
             outroTarget = PickHome(me);
             outroDim = me.PendingPicks + me.PendingLegendary + me.PendingMods + me.PendingCards + me.PendingMilestones + me.PrizePicks <= 1;
             pickOutroAt = Time.unscaledTime;
