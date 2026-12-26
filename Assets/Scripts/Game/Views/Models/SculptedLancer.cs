@@ -16,6 +16,13 @@ namespace Arena
                 EfUp();
                 return;
             }
+            if (BmAb("Lancer"))  // (from Blender: AbilityRelics.cs)
+            {
+                AbLancer(run, Mathf.Clamp01(ridden / 40f), age);
+                MsThingEnd();
+                EfUp();
+                return;
+            }
             float going = Mathf.Clamp01(ridden / 40f), bob = Mathf.Abs(Mathf.Sin(run)) * 3f * going, tip = Mathf.Sin(run * 2f) * 0.05f * going, b = 27f + bob;
             Rgba horse = CavHorse, shade = CavHorseShade, cape = CavCape, steel = CavSteel, plate = CavArmour, gold = CavGold;
             msGloss = 0.25f;

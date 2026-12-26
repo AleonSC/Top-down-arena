@@ -244,6 +244,11 @@ namespace Arena
             if (Ef3D)
             {
                 float z = Mathf.Lerp(24f, 42f, raise);
+                if (AbThing("Warhorn"))  // (its model: Views/Models/AbilityRelics.cs)
+                {
+                    AbWarhorn(A, C, B, z, alpha);
+                    return B;
+                }
                 for (int i = 0; i < n; i++)
                 {
                     float s0 = (float)i / n, s1 = (float)(i + 1) / n, w0 = (3.2f + 10.4f * Mathf.Pow(s0, 1.7f)) * VolHornScale, w1 = (3.2f + 10.4f * Mathf.Pow(s1, 1.7f)) * VolHornScale;

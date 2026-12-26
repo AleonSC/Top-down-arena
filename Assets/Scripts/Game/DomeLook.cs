@@ -50,6 +50,11 @@ namespace Arena
                         flash = 1f;
                 Rgba body = flash > 0f ? new Rgba(1f, 0.94f, 0.78f, 0.95f * a) : new Rgba(0.47f, 0.35f, 0.11f, 0.9f * a);
                 Rgba rim = flash > 0f ? new Rgba(1f, 1f, 1f, a) : new Rgba(0.88f, 0.66f, 0.25f, a);
+                if (AbThing("RampartPlate"))  // (the 3D view: its model, Views/Models/AbilityRelics.cs)
+                {
+                    AbRampart(c + V2.FromAngle(a0 + sweep / 2f) * (R - 1.5f), a0 + sweep / 2f, R * step - 1f, 60f * (1f - drop), body, rim, flash > 0f);
+                    continue;
+                }
                 if (EfPlate(c, R - 6f, 9f, a0, sweep, 60f * (1f - drop), 60f * (1f - drop) + 30f, body.Mix(rim, 0.25f), rim, 2, 5f))
                     continue;
                 Arc(c, R + 1f, 18f, body, 2, a0, sweep);

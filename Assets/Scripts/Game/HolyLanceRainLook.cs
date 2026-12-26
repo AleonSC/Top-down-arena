@@ -95,7 +95,10 @@ namespace Arena
                     }
                 }
             }
-            DrawLanceSpear(c, 0.75f, Mathf.Clamp01(1f - land / 1.4f));  // left standing in the glow, fading
+            if (AbThing("HolyLance"))  // (the 3D view: its model, Views/Models/AbilityRelics.cs)
+                AbHolyLance(c, 0f, 0.85f, Mathf.Clamp01(1.6f - land / 0.875f), CavHash(seed) - 0.5f);
+            else
+                DrawLanceSpear(c, 0.75f, Mathf.Clamp01(1f - land / 1.4f));  // left standing in the glow, fading
         }
 
         /// The spears dropping in and the landing flash, over the arena's contents.
@@ -119,8 +122,12 @@ namespace Arena
                             float u0 = i / 4f, u1 = (i + 1) / 4f;
                             Line(tip + new V2(0f, -LrSpearLen - u0 * 90f), tip + new V2(0f, -LrSpearLen - u1 * 90f), 5f - i, LrGold.WithAlpha(0.55f * (1f - u0)));
                         }
-                    DrawLanceSpear(tip, 1f, 1f);
+                    bool made = AbThing("HolyLance");
+                    if (!made)
+                        DrawLanceSpear(tip, 1f, 1f);
                     EfStandEnd();
+                    if (made)
+                        AbHolyLance(fx.Pos, lift, 1f, 1f, 0f);
                     EfEnd();
                 }
                 float land = age - Game.LrWarn;

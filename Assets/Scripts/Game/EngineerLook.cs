@@ -373,13 +373,16 @@ namespace Arena
                 float alpha = bt > 0.9f ? Mathf.Clamp01(1f - (bt - 0.9f) / 0.4f) : 1f;
                 V2 pivot = m.WallPt - o * 150f;
                 V2 hd = V2.FromAngle(o.Angle + swing), hs = new V2(-hd.Y, hd.X);
+                bool made = AbThing("BreachHammer");
+                if (made)  // (the 3D view: its model, Views/Models/AbilityRelics.cs)
+                    AbBreachHammer(pivot, hd.Angle, draw, alpha);
                 System.Func<float, float, V2> P = (along, across) => pivot + hd * along + hs * across;
                 var segs = new[] {
                     P(0f, 0f), P(118f, 0f),
                     P(118f, -40f), P(118f, 40f), P(118f, 40f), P(150f, 40f), P(150f, 40f), P(150f, -40f), P(150f, -40f), P(118f, -40f),
                     P(118f, -24f), P(150f, -24f), P(118f, 24f), P(150f, 24f), P(14f, -7f), P(14f, 7f) };
                 int n = segs.Length / 2;
-                float dn = draw * n;
+                float dn = made ? 0f : draw * n;
                 for (int i = 0; i < n; i++)
                 {
                     float u = Mathf.Clamp01(dn - i);

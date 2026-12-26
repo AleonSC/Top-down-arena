@@ -133,6 +133,11 @@ namespace Arena
                 V2 from = z.Pos - fwd * z.Marched, g = V2.Lerp(from, z.Pos, f);
                 float h = Mathf.Sin(Mathf.PI * f) * Mathf.Min(50f, 18f + z.Marched * 0.15f);
                 Ellipse(g + new V2(0f, 4f), 7f, 3f, new Rgba(0f, 0f, 0f, 0.4f));
+                if (AbThing("DecoyDummy"))  // (the 3D view: its model, Views/Models/AbilityRelics.cs)
+                {
+                    AbDecoyCanister(z, g, h, f * 11f);
+                    return;
+                }
                 V2 m = g - new V2(0f, h), ax = V2.FromAngle(f * 11f) * 7f, ay = V2.FromAngle(f * 11f + MathX.Pi * 0.5f) * 4f;
                 Quad(m - ax - ay, m + ax - ay, m + ax + ay, m - ax + ay, DecoyVinylDark);
                 Quad(m - ax * 0.2f - ay, m + ax * 0.2f - ay, m + ax * 0.2f + ay, m - ax * 0.2f + ay, DecoyCross);

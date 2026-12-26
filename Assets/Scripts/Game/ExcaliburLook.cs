@@ -148,7 +148,18 @@ namespace Arena
                 Line(c, c + X * (Game.ExcSwordLen * 1.4f), 26f * flash, Game.ExcHoly.WithAlpha(0.35f * flash));
                 GlowDisc(c + X * (Game.ExcSwordLen * 0.9f), 60f, Game.ExcHoly, 0.6f * flash);
             }
-            DrawExcSword(hilt, ang, len, 0.75f + 0.25f * Mathf.Sin(t * 9f) + flash * 0.5f, t, 1f);
+            float glow = 0.75f + 0.25f * Mathf.Sin(t * 9f) + flash * 0.5f;
+            if (AbThing("Excalibur"))  // (the 3D view: its model, Views/Models/AbilityRelics.cs, in the same light)
+            {
+                if (fxOn)
+                    for (int i = 0; i < 4; i++)
+                        GlowDisc(hilt + V2.FromAngle(ang) * (len * (0.25f + i * 0.2f)), 30f * len / Game.ExcSwordLen + 6f, Game.ExcGold, 0.22f * glow);
+                PvFloor();
+                AbExcalibur(p, hilt, ang, len, flash);
+                PvReliefWeapon(p);
+            }
+            else
+                DrawExcSword(hilt, ang, len, glow, t, 1f);
             if (fxOn)  // motes drifting off the blade
                 for (int i = 0; i < 6; i++)
                 {

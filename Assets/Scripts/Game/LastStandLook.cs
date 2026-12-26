@@ -68,6 +68,11 @@ namespace Arena
                     V2 b0 = p.Disp + d * r0;
                     if (Ef3D)  // (a stake, driven in at a slant)
                     {
+                        if (AbThing("ShieldPlate"))  // (its model: Views/Models/AbilityRelics.cs)
+                        {
+                            AbStake(p.Disp + d * (r0 + 2f), 26f - 6f * EaseOut3(plant), p.Disp + d * r1, fade);
+                            continue;
+                        }
                         var steel = new Rgba(0.34f, 0.42f, 0.52f, fade);
                         EfStick(EfV(p.Disp + d * (r0 + 2f), 26f - 6f * EaseOut3(plant)), EfV(p.Disp + d * r1, 0f), 7f, 3f, steel, EfShade(steel, 0.6f));
                         EfBall(p.Disp + d * (r0 + 2f), 26f - 6f * EaseOut3(plant), 4.5f, StandRim.WithAlpha(fade), 8);
