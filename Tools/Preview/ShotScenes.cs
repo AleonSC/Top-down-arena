@@ -219,7 +219,7 @@ static partial class Shot {
       g.Loots[99] = new Loot { Id = 99, Owner = 1, Upgrade = item, Pos = new V2(820f, 690f), Age = 2.95f };
       string lootKind = Environment.GetEnvironmentVariable("LOOTKIND");  // LOOTKIND=build|card|relic|kit: a Buildables chest's build, a piece chest's card or a Generic chest's relic or room kit instead of the upgrade
       if (lootKind == "build") { g.Loots[99].Kind = LootKind.Build; g.Loots[99].Item = (int)BuildKind.Turret; }
-      else if (lootKind == "card") { g.Loots[99].Kind = LootKind.Card; g.Loots[99].Item = (int)Expansion.MakePieceCard(PieceShape.TriL); }
+      else if (lootKind == "card") { g.Loots[99].Kind = LootKind.Card; var lootCard = Environment.GetEnvironmentVariable("LOOTCARD"); g.Loots[99].Item = lootCard != null ? (int)(PieceCard)Enum.Parse(typeof(PieceCard), lootCard, true) : (int)Expansion.MakePieceCard(PieceShape.TriL); }  // (LOOTCARD=foundry: that room card)
       else if (lootKind == "relic") { g.Loots[99].Kind = LootKind.Relic; g.Loots[99].Item = (int)RelicId.WardensSeal; }  // (a Generic chest's relic)
       else if (lootKind == "kit") { g.Loots[99].Kind = LootKind.Kit; g.Loots[99].Item = 0; }  // (a Generic chest's room kit: a Shop kit)
       g.Bot = false; me.Pos = me.Disp = new V2(822f, 695f); me.Aim = -1.2f;

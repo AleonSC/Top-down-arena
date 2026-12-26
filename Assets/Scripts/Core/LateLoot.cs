@@ -68,7 +68,7 @@ namespace Arena
             new AbilityDef
             {
                 Id = AbilityId.MeteorCall,
-                Name = "Meteor Call", Icon = "meteorcall", Cooldown = 16f,
+                Name = "Meteor Call", Cooldown = 16f,
                 Desc = "Three meteors at your cursor; each leaves a pillar that blocks bullets.",
                 Capstone = "Five meteors.",
                 Bot = b => b.HaveTarget && b.TargetD < MeteorCallRange,
@@ -76,7 +76,7 @@ namespace Arena
             new AbilityDef
             {
                 Id = AbilityId.Salute,
-                Name = "Salute", Icon = "salute", Cooldown = 10f,
+                Name = "Salute", Cooldown = 10f,
                 Desc = "Dash through the enemy under your cursor, cutting it (150) and all you pass.",
                 Capstone = "+50% damage, and half the cooldown back when it kills.",
                 Bot = b => b.HaveTarget && b.TargetD > 80f && b.TargetD < SaluteRange,
@@ -84,7 +84,7 @@ namespace Arena
             new AbilityDef
             {
                 Id = AbilityId.BonePrison,
-                Name = "Bone Prison", Icon = "boneprison", Cooldown = 14f,
+                Name = "Bone Prison", Cooldown = 14f,
                 Desc = "A ring of bones at your cursor: enemies inside are held and stabbed.",
                 Capstone = "Lasts 6 s, and the bones hit 50% harder.",
                 Bot = b => b.HaveTarget && b.TargetD < BoneCastRange,
@@ -92,7 +92,7 @@ namespace Arena
             new AbilityDef
             {
                 Id = AbilityId.RodCage,
-                Name = "Rod Cage", Icon = "rodcage", Cooldown = 5f, ExtraCharges = 2,
+                Name = "Rod Cage", Cooldown = 5f, ExtraCharges = 2,
                 Desc = "Plant a lightning rod; your rods arc to each other, hurting what's between.",
                 Capstone = "Rods also zap enemies within 80 px of them.",
                 Bot = b => b.HaveTarget && b.TargetD < RodRange,
@@ -100,7 +100,7 @@ namespace Arena
             new AbilityDef
             {
                 Id = AbilityId.Swallow,
-                Name = "Swallow", Icon = "swallow", Cooldown = 14f,
+                Name = "Swallow", Cooldown = 14f,
                 Desc = "Eat the enemy bullets ahead of you, then spit them back as one bile ball.",
                 Capstone = "18 damage per bullet eaten.",
                 Bot = b => b.BotDanger > 2f,
@@ -108,7 +108,7 @@ namespace Arena
             new AbilityDef
             {
                 Id = AbilityId.Totality,
-                Name = "Totality", Icon = "totality", Cooldown = 25f,
+                Name = "Totality", Cooldown = 25f,
                 Desc = "The dark falls round you: enemies lose you, and your hits deal +50%.",
                 Capstone = "It lasts 6 s.",
                 Bot = b => b.BotDanger > 2.5f || b.HaveTarget && b.TargetD < 300f,

@@ -22,7 +22,7 @@ namespace Arena
         {
             public V2 At;
             public byte Wall;                  // the wall it stands against (ShopPedestals bits)
-            public string[] Rows;              // its pixel icon, or null (a buildable: Build >= 0 draws its glyph)
+            public string Art;                 // the name of its picture (an upgrade's or a service's), or null (a buildable or a piece card: its glyph)
             public Rgba Ink;
             public string Name, Desc;
             public int Price, Slot, Service, Build, Mod, Piece;  // Slot: a shelf slot; Service: a ShopUi service id; Build: a BuildKind; Mod: an upgrade id; Piece: a piece card offer (-1 when not)
@@ -143,7 +143,7 @@ namespace Arena
                     }
                     int id = me.Shelf[slot];
                     var u = Upgrades.All[id];
-                    w.Rows = PixelArt.RowsFor(u); w.Ink = Upgrades.ColorOf(u); w.Name = u.Name; w.Desc = Upgrades.DescFor(u, me.Weapon);
+                    w.Art = u.Name; w.Ink = Upgrades.ColorOf(u); w.Name = u.Name; w.Desc = Upgrades.DescFor(u, me.Weapon);
                     w.Price = game.Price(id); w.Slot = slot; w.Used = !Upgrades.Available(id, game.OfferFor(me));
                     res.Add(w);
                     slot++;
@@ -177,7 +177,7 @@ namespace Arena
                         continue;
                     var u = Upgrades.All[id];
                     var w = NoWare();
-                    w.Mod = id; w.Rows = PixelArt.RowsFor(u); w.Ink = ArmsInk; w.Name = u.Name; w.Desc = me != null ? Upgrades.DescFor(u, me.Weapon) : "";
+                    w.Mod = id; w.Art = u.Name; w.Ink = ArmsInk; w.Name = u.Name; w.Desc = me != null ? Upgrades.DescFor(u, me.Weapon) : "";
                     w.Price = me != null ? game.RoomTypePrice(me, id) : 0; w.Used = me == null || !Upgrades.Available(id, game.OfferFor(me));
                     items.Add(w);
                 }
@@ -204,7 +204,7 @@ namespace Arena
             bool used = true;
             w.Price = me != null ? ServicePrice(me, k, out used) : 0;
             w.Used = used; w.At = at; w.Wall = wall; w.Service = k;
-            w.Rows = PixelArt.RowsOf(ServiceIcons[k]); w.Name = ServiceNames[k]; w.Desc = ServiceBlurb(me, k);
+            w.Art = w.Name = Game.ServiceNames[k]; w.Desc = ServiceBlurb(me, k);
             w.Ink = k == 1 ? SellInk : k == 2 ? MedicInk : k == 3 ? ReviveInk : ShopInk;
             return w;
         }
@@ -330,12 +330,12 @@ namespace Arena
             else if (it.Piece >= 0)
                 PieceGlyphGl(it.Card, at, k * turn, k, col);
             else
-                DrawIconGl(it.Rows, at, 32f * k, turn);
+                DrawCardLines(it.Art, at, 34f * k, turn, col);
             if (it.Used || !open)
                 FillRect(at.X - 17f * k, at.Y - 17f * k, 34f * k, 34f * k, new Rgba(0.05f, 0.05f, 0.07f, 0.45f));  // (dimmed: can't be had now)
         }
 
-        /// A room card's glyph in the world: its cells in its colour, sx wide by k tall (sx: the turn), a named room's picture over them (RoomIcons.cs), a ring of light under a piece with modifiers.
+        /// A room card's glyph in the world: its cells in its colour, sx wide by k tall (sx: the turn), a named room's or a vendor's picture over them, a ring of light under a piece with modifiers.
         void PieceGlyphGl(PieceCard card, V2 c, float sx, float k, Rgba ink)
         {
             var cells = Expansion.PieceShapeOrients(Expansion.PieceShapeOf(card))[0];
@@ -345,8 +345,8 @@ namespace Arena
             var hot = ink.Mix(new Rgba(1f, 1f, 1f), 0.35f);
             if (Expansion.PieceCardMods(card) != 0)
                 Arc(c, 22f * k, 1.5f, hot.WithAlpha(0.55f), 20);
-            string room = PixelArt.RoomKey(card);
-            if (room != null)  // (a named room: bigger cells, faint behind its picture)
+            string room = RoomArt(card);
+            if (room != null)  // (bigger cells, faint behind its picture)
             {
                 u = 44f / Mathf.Max(size[0], size[1]);
                 gx = c.X - size[0] * u * sx / 2f;
@@ -355,11 +355,11 @@ namespace Arena
             foreach (var q in cells)
             {
                 float x = gx + q[0] * u * sx, y = gy + q[1] * u * k;
-                FillRect(x + 1f, y + 1f, u * sx - 2f, u * k - 2f, ink.WithAlpha(room != null ? 0.25f : 0.7f));
+                FillRect(x + 1f, y + 1f, u * sx - 2f, u * k - 2f, ink.WithAlpha(room != null ? 0.12f : 0.7f));
                 NodeFrame(x + 1f, y + 1f, u * sx - 2f, u * k - 2f, 1.5f, hot);
             }
             if (room != null)
-                DrawIconGl(PixelArt.RowsOf(room), c, 32f * k, k > 0f ? sx / k : 1f);
+                DrawCardLines(room, c, 34f * k, k > 0f ? sx / k : 1f, ink);
         }
 
         /// A buildable's glyph in the world (ShopUi.cs DrawBuildGlyph's shapes), sx wide by k tall (sx: the turn).

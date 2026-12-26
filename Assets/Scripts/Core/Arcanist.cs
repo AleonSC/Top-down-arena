@@ -91,7 +91,7 @@ namespace Arena
             new AbilityDef
             {
                 Id = AbilityId.KineticGrasp, Kit = Kit.Arcanist, Role = Role.Tank, Choice = 0, FillsGaps = true,
-                Name = "Kinetic Grasp", Icon = "kineticgrasp", Cooldown = 12f,
+                Name = "Kinetic Grasp", Cooldown = 12f,
                 Desc = "Lift up to 4 enemies at your cursor into a knot that shields you until they die or you throw it; it bursts where it lands.",
                 Capstone = "Lifts 5, and the burst reaches 90 px.",
                 Bot = b => b.HaveTarget && b.TargetD < GraspRange,
@@ -106,7 +106,7 @@ namespace Arena
             new AbilityDef
             {
                 Id = AbilityId.ArcaneTether, Kit = Kit.Arcanist, Role = Role.Healer, Choice = 0, FillsGaps = true,
-                Name = "Arcane Tether", Icon = "arcanetether", Cooldown = 12f,
+                Name = "Arcane Tether", Cooldown = 12f,
                 Desc = "Pull the ally nearest your cursor to your side, safe and healed.",
                 Capstone = "It heals twice as much.",
                 Bot = b => b.AllyDown || b.AllyThreatened,
@@ -114,7 +114,7 @@ namespace Arena
             new AbilityDef
             {
                 Id = AbilityId.Possess, Kit = Kit.Arcanist, Role = Role.Healer, Choice = 1,
-                Name = "Possess", Icon = "possess", Cooldown = 14f,
+                Name = "Possess", Cooldown = 14f,
                 Desc = "Take over the regular enemy nearest your cursor for 5 s and fight with its attack; half its damage heals your most-hurt ally. Your body is left behind as a statue, and enemies ignore you both.",
                 Capstone = "It lasts 7 s.",
                 Bot = b => b.HaveTarget && b.TargetD < PsReach,
@@ -129,7 +129,7 @@ namespace Arena
             new AbilityDef
             {
                 Id = AbilityId.TelekineticCrush, Kit = Kit.Arcanist, Role = Role.Dps, Choice = 0, FillsGaps = true,
-                Name = "Telekinetic Crush", Icon = "telekineticcrush", Cooldown = 8.5f,  // (the meter's refill, empty to full: TelekineticCrush.cs)
+                Name = "Telekinetic Crush", Cooldown = 8.5f,  // (the meter's refill, empty to full: TelekineticCrush.cs)
                 Desc = "Toggle a grip at your cursor that lifts enemies and drags them round, on a force meter. Let go to slam them together, or fling them into walls.",
                 Capstone = "The grip is 40% wider.",
                 Bot = b => b.HaveTarget && b.TargetD < CrushLeash,
@@ -137,7 +137,7 @@ namespace Arena
             new AbilityDef
             {
                 Id = AbilityId.SigilOfRuin, Kit = Kit.Arcanist, Role = Role.Dps, Choice = 1,
-                Name = "Sigil of Ruin", Icon = "sigilofruin", Cooldown = 14f,
+                Name = "Sigil of Ruin", Cooldown = 14f,
                 Desc = "Mark the enemy nearest your cursor for 5 s. It stores 40% of the damage it takes, then bursts for that much, and half to the enemies around it.",
                 Capstone = "It stores 55%.",
                 Bot = b => b.HaveTarget && b.TargetD < RuinReach,
@@ -145,7 +145,7 @@ namespace Arena
             new AbilityDef
             {
                 Id = AbilityId.PhaseStep, Kit = Kit.Arcanist, Role = Role.Dps, Choice = 2, ExtraCharges = 1, CapstoneCharge = true,
-                Name = "Phase Step", Icon = "phasestep", Cooldown = 8f,
+                Name = "Phase Step", Cooldown = 8f,
                 Desc = "Blink toward your cursor, untouchable on the way. A rune left where you stood blows up a moment later.",
                 Capstone = "A 3rd charge.",
                 Bot = b => b.BotDanger > 2.5f,

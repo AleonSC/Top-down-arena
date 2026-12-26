@@ -17,7 +17,7 @@ static partial class Program
         var hurtGuard = typeof(Game).GetMethod("HurtGuard", flags);
 
         var def = Upgrades.Ability(AbilityId.OctopusFamiliar);
-        Check(def.Name == "Octopus Familiar" && def.Choice == AbilityDef.Fourth && def.Kit == Kit.Summoner && def.Role == Role.Healer && def.Cooldown == 40f && def.Icon == "octopus",
+        Check(def.Name == "Octopus Familiar" && def.Choice == AbilityDef.Fourth && def.Kit == Kit.Summoner && def.Role == Role.Healer && def.Cooldown == 40f && def.Icon == null,
             "Octopus Familiar: a 40 s Healer Summoner 1st ability on the 4th key");
         Check(Upgrades.AbilityLimit(Role.Healer, Kit.Summoner) == 4 && Upgrades.FirstAbility(Role.Healer, Kit.Summoner, 3) == AbilityId.OctopusFamiliar
             && Upgrades.FirstAbility(Role.Healer, Kit.Summoner, 0) == AbilityId.MendingWeb && Upgrades.FirstAbility(Role.Healer, Kit.Summoner, 2) == AbilityId.SoulLantern,

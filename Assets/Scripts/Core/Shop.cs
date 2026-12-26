@@ -20,6 +20,9 @@ namespace Arena
 
     public partial class Game
     {
+        /// The shops' services by id (ShopUi.cs), each with a picture of its name (Tools/CardArt/pics_rooms.py). Retired: the last two.
+        public static readonly string[] ServiceNames = { "Add stock", "Sell upgrade", "Full heal", "Revive token", "Floor kit", "Vector pack" };
+
         public const int ShelfSize = 3;                 // the first stock: two upgrades, then a legendary or a weapon mod
         public const int StockSize = 2;                 // each Add stock: an upgrade and a legendary or weapon mod (turn about)
         public const int MaxShelf = 31;                 // the most cards a shelf holds (a bit each in ShelfSold); Add stock has no limit: past this, old cards drop off

@@ -11,7 +11,7 @@ namespace Arena
         public static float ArUnstable;   // between waves: how much slips, 0..1 as the boss gets near
         public static V2 ArCrashAt, ArLoadFrom;
 
-        enum ArKind { Made, Torn, Holo, Clay, Wrong, Blocks, Smear, Missing, Loose }  // (from Wrong on: the boss gate's, GateCorrupt.cs)
+        enum ArKind { Made, Torn, Holo, Clay }
 
         /// How a piece looks now: Dim its light (1: its lamps on), Flash a front passing over it.
         struct ArStage { public ArKind Kind; public float Dim, Flash; }
@@ -41,7 +41,7 @@ namespace Arena
         {
             var s = new ArStage { Kind = ArKind.Made, Dim = 1f };
             float px = Mathf.Floor((x + 1f) / ArHalf) * ArHalf, py = Mathf.Floor((y + 1f) / ArHalf) * ArHalf, dice = ArDice(px, py, 61);
-            if (GcBreaks && GcStage(x, y, floor, ref s))
+            if (GcBreaks && GcStage(x, y, dice, floor, ref s))
                 return s;  // (the boss gate corrupts it: GateCorrupt.cs)
             if (arCalm)
             {
@@ -120,9 +120,6 @@ namespace Arena
                     if (ArPlain) ArPutPlainTorn(p); else if (p.Top) ArPutPiece(p); else ArPutTorn(p);
                     break;
                 case ArKind.Clay: ArPutClay(p); break;
-                case ArKind.Wrong: case ArKind.Blocks: case ArKind.Smear: case ArKind.Missing: case ArKind.Loose:
-                    if (!dressing) GcPutWall(p, s.Kind);
-                    break;
                 default:
                     if (!dressing) ArPutHolo(p);
                     break;
@@ -345,11 +342,6 @@ namespace Arena
 
         void ArPutSlab(ArPiece p)
         {
-            if (GcBreaks)
-            {
-                GcPutSlab(p);
-                return;
-            }
             ArQuad first = p.Quads[0], last = p.Quads[p.Quads.Count - 1];
             float x0 = first.A.x, y0 = first.D.y, x1 = last.B.x, y1 = last.A.y;
             var s = ArStageAt((x0 + x1) * 0.5f, (y0 + y1) * 0.5f, true);

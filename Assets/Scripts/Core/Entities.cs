@@ -635,6 +635,10 @@ namespace Arena
         GaleHum,
         GaleUnleash,
         GameOver,
+        GateCrash,  // The boss gate corrupting the arena (BossGateSoundBank.cs): the hub going down, a burst of glitch, the hub back, the static (a loop). Played by each screen, never sent.
+        GateGlitch,
+        GateMend,
+        GateStatic,
         GauntletCharge,  // Knight ability (KnightAbilitySoundBank.cs)
         GauntletImpact,  // Knight ability (KnightAbilitySoundBank.cs)
         GauntletReturn,  // Knight ability (KnightAbilitySoundBank.cs)

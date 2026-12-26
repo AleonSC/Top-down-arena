@@ -3,9 +3,9 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// 12x12 pixel-art icons for every upgrade, drawn as text so they live in code like the
+    /// 12x12 pixel-art icons (menus, classes, the shop) drawn as text so they live in code like the
     /// rest of the art. Each character is a palette color ('.' is transparent). Textures are
-    /// built on first use with point filtering, so they stay crisp when scaled up.
+    /// built on first use with point filtering, so they stay crisp when scaled up. (The upgrade cards' pictures: PhosphorArt.cs.)
     public static partial class PixelArt
     {
         public const int Size = 12;
@@ -31,120 +31,6 @@ namespace Arena
             { 'V', new Color32(100, 50, 165, 255) },
             { 'm', new Color32(155, 100, 65, 255) },
             { 'M', new Color32(90, 55, 30, 255) },
-        };
-
-        /// Upgrade card name -> icon, for the cards that grant no ability (one that does shows its ability's
-        /// AbilityDef.Icon: IconKey) and share a picture rather than have their own (CardKey: PixelArtCards1-5.cs). Stat
-        /// upgrades of the same kind share a picture at different tiers. The "classes"
-        /// sim test fails on a name here that no card has, so a renamed card can't silently lose its icon.
-        static readonly Dictionary<string, string> ByUpgrade = new Dictionary<string, string>
-        {
-            { "Sharpened Rounds", "bullet" },
-            { "Quick Trigger", "firerate" },
-            { "Magnum Rounds", "magnum" },
-            { "Light Boots", "boot" },
-            { "Vitality", "heart" },
-            { "Mending", "regen" },
-            { "Focus", "hourglass" },
-            { "Hollow Points", "hollow" },
-            { "Hair Trigger", "firerate2" },
-            { "Sprinter", "boot2" },
-            { "Fortitude", "heart2" },
-            { "Regeneration", "regen2" },
-            { "Clarity", "hourglass2" },
-            { "Thick Skin", "shield" },
-            { "Extra Use", "twocharge" },
-            { "Bastion", "bubble" },
-            { "Bellow", "roar" },
-            { "Juggernaut", "fist" },
-            { "Greater Mending", "pulse" },
-            { "Long Dose", "pulse" },
-            { "Kindred Spirits", "link" },
-            { "Sanctuary", "aura" },
-            { "Iron Plates", "ironbody" },
-            { "Quick Refit", "hourglass" },
-            { "Shared Plating", "bubble" },
-            { "Virulence", "poisondart" },
-            { "Scholar", "ui_star" },
-            { "Second Helping", "hollow" },
-            { "Wide Choice", "multishot" },
-            { "Reroll Cache", "ui_arrow" },
-            { "Fortune", "blink" },
-            { "Iron Constitution", "heart2" },
-            { "Quickening", "hourglass2" },
-            { "Milestone Compass", "compass" },
-            { "Architect", "compass" },
-            { "Bigger Boom", "grenade" },
-            { "Shaped Charge", "claymore" },
-            { "Multishot", "multishot" },
-            { "Barrage", "barrage" },
-            { "Piercing Rounds", "pierce" },
-            { "Warden's Guard", "wardenguard" },
-            { "Hive Drones", "hivedrone" },
-            { "Bomber Escort", "bomber" },
-            { "Twin Scythes", "twinscythes" },
-            { "Final Reap", "finalreap" },
-            { "Searchlight", "searchlight" },
-            { "Swarm Rounds", "split" },
-            { "Royal Jelly", "jelly" },
-            { "Brood Mother", "brood" },
-            { "Executioner", "axe" },
-            { "Twin Fang", "fangs" },
-            { "Soul Harvest", "scythe" },
-            { "Collapse Rounds", "blackhole" },
-            { "Graviton Rounds", "graviton" },
-            { "Dark Matter", "darkmatter" },
-            { "Homing Rounds", "homing" },
-            { "Ricochet", "ricochet" },
-            { "Incendiary Rounds", "flame" },
-            { "Cryo Rounds", "snow" },
-            { "Shock Rounds", "shock" },
-            { "Explosive Rounds", "explode" },
-            { "Velocity Rounds", "velocity" },
-            { "Reinforced Guard", "guard_reinforced" },
-            { "Wide Guard", "guard_wide" },
-            { "Riposte", "riposte" },
-            { "Counterstance", "counter" },
-            { "Light Guard", "guard_light" },
-            { "Mirror Guard", "mirror" },
-            { "Tower Shield", "towershield" },
-            { "Earthshaker", "earthshaker" },
-            { "Iron Will", "ironwill" },
-            { "Sacred Ground", "sacredground" },
-            { "Bulwark", "bulwark" },
-            { "Miracle", "miracle" },
-            { "Rose Window", "sanctumglass" },
-            { "Coup de Grace", "bladeddive" },
-            { "Iron Grip", "gauntlet" },
-            { "Barbed Iron", "caltroprun" },
-            { "Siege Powder", "cannonball" },
-            { "Bodkin Points", "firearrows" },
-            // Ninja: each ability's upgrade card shares its ability's icon (AbilityDef.Icon); they never meet in an offer.
-            { "Mirror Image", "clone" },
-            { "Thick Smoke", "smoke" },
-            { "Tempered Steel", "ironbody" },
-            { "Morning Dew", "dew" },
-            { "Body Double", "swap" },
-            { "Sacred Seal", "talisman" },
-            { "Assassinate", "assassin" },
-            { "Unseen Blade", "vanish" },
-            { "Storm of Steel", "bladefan" },
-            // Hemomancer: the same pairing.
-            { "Hardened Blood", "bloodshell" },
-            { "Blood Oath", "pact" },
-            { "Deep Veins", "drain" },
-            { "Lifeblood", "gift" },
-            { "Hungry Earth", "bloodfreeze" },
-            { "Saint's Blood", "martyr" },
-            { "High Pressure", "spray" },
-            { "Usury", "debt" },
-            { "Crimson Tide", "veinrush" },
-            // The Extra Use cards share one picture. Every other card: its own picture in PixelArtCards1-5.cs, keyed
-            // "card_" + its name's letters in lower case (CardKey), so it needs no line here.
-            { "Extra Use: 1st Ability", "twocharge" },
-            { "Extra Use: 2nd Ability", "twocharge" },
-            { "Extra Use: 3rd Ability", "twocharge" },
-            { "Extra Use: 4th Ability", "twocharge" },
         };
 
         static readonly Dictionary<string, string[]> Icons = new Dictionary<string, string[]>
@@ -301,36 +187,6 @@ namespace Arena
                 "..VVvvvvVV..",
                 "....VVVV....",
             },
-            ["kineticgrasp"] = new[]  // a hand lifting an enemy in a violet hold (Arcanist.cs)
-            {
-                "...vvvvv....",
-                "..v.rrr.v...",
-                "..vrRRRrv...",
-                "..vrRRRrv...",
-                "..v.rrr.v...",
-                "...vvvvv....",
-                ".g.g.g.g....",
-                ".g.g.g.g....",
-                ".ggggggg.g..",
-                ".gggggggg...",
-                "..gggggg....",
-                "...gggg.....",
-            },
-            ["arcanetether"] = new[]  // a gold tether pulling an ally in (Arcanist.cs)
-            {
-                "............",
-                ".w........n.",
-                "www......nnn",
-                ".w........n.",
-                ".w.yy.yy.yn.",
-                ".wy..y..y.n.",
-                ".w........n.",
-                "w.w......n.n",
-                "............",
-                "..y.........",
-                ".yyyyyyyy...",
-                "..y.........",
-            },
             ["possess"] = new[]  // a violet spirit inside a red enemy, a gold crown over it, its trail back to you (Possess.cs)
             {
                 "....y.y.y...",
@@ -345,51 +201,6 @@ namespace Arena
                 "....vv......",
                 "..vv........",
                 ".v..........",
-            },
-            ["sigilofruin"] = new[]  // a gold eye-glyph over a marked enemy, cracks of the burst round it (SigilOfRuin.cs)
-            {
-                ".....y......",
-                "....yYy.....",
-                "...yYwYy....",
-                "....yYy.....",
-                ".y...y...y..",
-                "..Y.rrr.Y...",
-                "...rrrrr....",
-                "Yy.rryrr.yY.",
-                "...rrrrr....",
-                "..Y.rrr.Y...",
-                ".y.......y..",
-                "............",
-            },
-            ["phasestep"] = new[]  // a violet streak from a rune to you, the rune about to blow (PhaseStep.cs)
-            {
-                "........vv..",
-                ".......vwwv.",
-                ".......vwwv.",
-                "......V.vv..",
-                ".....V......",
-                "....V.......",
-                "..yVy.......",
-                ".yvvvy......",
-                "yvvwvvy.....",
-                ".yvvvy......",
-                "..yVy.......",
-                "...y........",
-            },
-            ["telekineticcrush"] = new[]  // enemies pulled into a slam (Arcanist.cs)
-            {
-                "r..........r",
-                ".r...v....r.",
-                "..r......r..",
-                "....vyyv....",
-                "...vyyyyv...",
-                ".v.yywwyy.v.",
-                "...yywwyy...",
-                "...vyyyyv...",
-                "....vyyv....",
-                "..r......r..",
-                ".r....v...r.",
-                "r..........r",
             },
             ["class_engineer"] = new[]  // Engineer: a hard hat
             {
@@ -946,36 +757,6 @@ namespace Arena
                 "..wwwwwwww..",
                 "............",
             },
-            ["compass"] = new[]
-            {
-                ".....kk.....",
-                "....kyyk....",
-                "....kywk....",
-                "..kkkyykkk..",
-                ".kyyyYYyyyk.",
-                ".kywyYYyyyk.",
-                ".kyyyYYyyyk.",
-                "..kkkyykkk..",
-                "....kyyk....",
-                "....kyyk....",
-                "....kyyk....",
-                ".....kk.....",
-            },
-            ["floorkit"] = new[]  // the Floor kit service (ShopUi.cs): red spikes up from a tiled floor with a hazard edge
-            {
-                ".k...k...k..",
-                "kwk.kwk.kwk.",
-                "krk.krk.krk.",
-                "krRkkrRkkrRk",
-                "krRkkrRkkrRk",
-                "kkkkkkkkkkkk",
-                "kgGgGgGgGgGk",
-                "kGgGgGgGgGgk",
-                "kgGgGgGgGgGk",
-                "kGgGgGgGgGgk",
-                "kykykykykykk",
-                "kkkkkkkkkkkk",
-            },
             ["ui_star"] = new[]
             {
                 "............",
@@ -1126,21 +907,6 @@ namespace Arena
                 "..ww........",
                 "............",
             },
-            ["bloodshell"] = new[]
-            {
-                ".kkkkkkkkkk.",
-                ".kRRRRRRRRk.",
-                ".kRrrrrrrRk.",
-                ".kRrrwrrrRk.",
-                ".kRrwwrrrRk.",
-                ".kRrwwrrrRk.",
-                "..kRrrrrRk..",
-                "..kRrrrrRk..",
-                "...kRrrRk...",
-                "....kRRk....",
-                ".....kk.....",
-                "............",
-            },
             ["pact"] = new[]
             {
                 "..........kw",
@@ -1171,21 +937,6 @@ namespace Arena
                 "....r....r..",
                 "...rrr..rrr.",
             },
-            ["gift"] = new[]
-            {
-                ".....kk.....",
-                "....krrk....",
-                "...krrrrk...",
-                "..krrrrrrk..",
-                "..krrwwrrk..",
-                ".krrrwwrrrk.",
-                ".krwwwwwwrk.",
-                ".krwwwwwwrk.",
-                ".krrrwwrrrk.",
-                "..kRrwwrRk..",
-                "...kRRRRk...",
-                "....kkkk....",
-            },
             ["bloodfreeze"] = new[]
             {
                 ".....rr.....",
@@ -1200,66 +951,6 @@ namespace Arena
                 "...rRccRr...",
                 "....rRRr....",
                 ".....rr.....",
-            },
-            ["martyr"] = new[]
-            {
-                "...yyyyyy...",
-                "..y......y..",
-                "...yyyyyy...",
-                "............",
-                "..kkk..kkk..",
-                ".krrrkkrrrk.",
-                ".krwrrrrrrk.",
-                ".krrrrrrrrk.",
-                "..krrrrrrk..",
-                "...krrrrk...",
-                "....krrk....",
-                ".....kk.....",
-            },
-            ["vectorwall"] = new[]  // a row of glowing blocks (Engineer.cs)
-            {
-                "............",
-                "............",
-                "kkkkkkkkkkkk",
-                "kccckccckcck",
-                "kcwckcwckcwk",
-                "kccckccckcck",
-                "kkkkkkkkkkkk",
-                "..kccckccck.",
-                "..kcwckcwck.",
-                "..kccckccck.",
-                "..kkkkkkkkk.",
-                "............",
-            },
-            ["medpylon"] = new[]  // a pylon with a cross in its field (Engineer.cs)
-            {
-                "..n.n.n.n...",
-                ".n..kwk...n.",
-                "....knk.....",
-                "n...knk..kk.",
-                "...knNnkkwwk",
-                ".n.knNnk.kk.",
-                "..knk.knk...",
-                "n.knk.knk.n.",
-                ".knk...knk..",
-                ".kk.....kk..",
-                "..n.n.n.n...",
-                "............",
-            },
-            ["dragpylon"] = new[]  // a pylon with its field (Engineer.cs)
-            {
-                "..v.v.v.v...",
-                ".v..kwk...v.",
-                "....kvk.....",
-                "v...kvk...v.",
-                "...kvVvk....",
-                ".v.kvVvk..v.",
-                "..kvk.kvk...",
-                "v.kvk.kvk.v.",
-                ".kvk...kvk..",
-                ".kk.....kk..",
-                "..v.v.v.v...",
-                "............",
             },
             ["spray"] = new[]
             {
@@ -1291,36 +982,6 @@ namespace Arena
                 "..kkyyyykk..",
                 "....kkkk....",
             },
-            ["veinrush"] = new[]
-            {
-                "............",
-                ".........kk.",
-                "........kwwk",
-                "......kkrwk.",
-                ".....krrrk..",
-                "....krRrk...",
-                "...krRrk....",
-                "..kRRrk.....",
-                ".kRRkk......",
-                ".RRk........",
-                "R.R.........",
-                "............",
-            },
-            ["clone"] = new[]
-            {
-                "....vvvv....",
-                "...vVVVVv...",
-                "..kkkkVVVv..",
-                ".kkkkkkVVv..",
-                ".kwwkwwkVv..",
-                ".kkkkkkkvv..",
-                ".kBBBBBkv...",
-                "..kBBBk.....",
-                "...kkk......",
-                "..kbbbbk....",
-                ".kbbbbbbk...",
-                ".kkkkkkkk...",
-            },
             ["siegebell"] = new[]  // Siege Bell: a ghostly teal bell with its clapper, sound rings either side
             {
                 ".....kk.....",
@@ -1351,36 +1012,6 @@ namespace Arena
                 "...kkkk.gGGg",
                 "gg.......gg.",
             },
-            ["ironbody"] = new[]  // Ceremonial Armor: a lacquered plate, gold crown, crimson rows, blue silk lacing
-            {
-                "............",
-                ".kkkkkkkkkk.",
-                ".kwyyyyyywk.",
-                ".kYYYYYYYYk.",
-                ".krrrrrrrrk.",
-                ".krcrcrcrck.",
-                ".kRRRRRRRRk.",
-                ".krrrrrrrrk.",
-                ".krcrcrcrck.",
-                ".kRRRRRRRRk.",
-                ".kkkkkkkkkk.",
-                "............",
-            },
-            ["dew"] = new[]
-            {
-                ".....kk.....",
-                "....kcck....",
-                "...kccck....",
-                "...kcccck...",
-                "..kcwcccck..",
-                "..kwcccccck.",
-                ".kcccccccck.",
-                ".kccccccNck.",
-                ".kcccccNNck.",
-                "..kccNNNck..",
-                "...kkkkkk...",
-                "............",
-            },
             ["swap"] = new[]
             {
                 "..k.........",
@@ -1395,126 +1026,6 @@ namespace Arena
                 "kMmk...kbbbk",
                 "kkkk....kbk.",
                 ".........k..",
-            },
-            ["talisman"] = new[]
-            {
-                "..kkkkkkkk..",
-                "..kwwwwwwk..",
-                "..kwwrrwwk..",
-                "..kwrwwrwk..",
-                "..kwwrrwwk..",
-                "..kwwwwwwk..",
-                "..kwwrwwwk..",
-                "..kwwrrwwk..",
-                "..kwwwrwwk..",
-                "..kwwwwwwk..",
-                "..kkkkkkkk..",
-                "....k..k....",
-            },
-            ["assassin"] = new[]
-            {
-                "..........kk",
-                ".........kgk",
-                "........kgk.",
-                ".......kgk..",
-                "..v...kgk...",
-                ".vVv.kgk....",
-                "..vVkgk.....",
-                "...kYk......",
-                "..kYkYk.....",
-                ".kMk.vVv....",
-                "kMk...vVv...",
-                "kk.....vv...",
-            },
-            ["vanish"] = new[]
-            {
-                "....v.v.....",
-                "...v...v....",
-                "...v...v....",
-                "....v.v.....",
-                "..v.....v...",
-                ".v.......v..",
-                ".v...k...v..",
-                ".v..kwk..v..",
-                "..v..k..v...",
-                "...v...v....",
-                "..v.....v...",
-                "..v.....v...",
-            },
-            ["bladefan"] = new[]
-            {
-                ".....g......",
-                ".g...g...g..",
-                "..g..g..g...",
-                "...g.k.g....",
-                "....kkk.....",
-                "gggkkwkkggg.",
-                "....kkk.....",
-                "...g.k.g....",
-                "..g..g..g...",
-                ".g...g...g..",
-                ".....g......",
-                "............",
-            },
-            ["towershield"] = new[]
-            {
-                "..kkkkkkkk..",
-                ".kggggggggk.",
-                ".kgbbbbbbgk.",
-                ".kgbwbbbbgk.",
-                ".kgbbbbbbgk.",
-                ".kgbbyybbgk.",
-                ".kgbbyybbgk.",
-                ".kgbbbbbbgk.",
-                ".kgbbbbbbgk.",
-                "..kgbbbbgk..",
-                "...kgbbgk...",
-                "....kkkk....",
-            },
-            ["earthshaker"] = new[]
-            {
-                "..kkkkkk....",
-                "..kggggk....",
-                "..kgwggk....",
-                "..kkkkkk....",
-                "....km......",
-                "....km......",
-                "....km......",
-                "....km......",
-                "k...km...k..",
-                "mk..km..km..",
-                "Mmk.kk.kMm..",
-                "MMMMMMMMMMMM",
-            },
-            ["ironwill"] = new[]
-            {
-                "...kkkkkk...",
-                "..kggggggk..",
-                ".kggwggggGk.",
-                ".kgggggggGk.",
-                ".kkkkkkkkkk.",
-                ".kgkkkkkkgk.",
-                ".kggggggggk.",
-                ".kgGggggGgk.",
-                ".kgGggggGgk.",
-                "..kggggggk..",
-                "...kkkkkk...",
-                "............",
-            },
-            ["sacredground"] = new[]
-            {
-                "............",
-                ".....yy.....",
-                "....yYYy....",
-                "...yY..Yy...",
-                "..yY.yy.Yy..",
-                "..yY.yy.Yy..",
-                "...yY..Yy...",
-                "....yYYy....",
-                ".....yy.....",
-                "............",
-                "mmmmmmmmmmmm",
-                "MMMMMMMMMMMM",
             },
             ["bulwark"] = new[]
             {
@@ -1531,21 +1042,6 @@ namespace Arena
                 "....kyyk....",
                 ".....kk.....",
             },
-            ["miracle"] = new[]
-            {
-                "....w.......",
-                "...wyw......",
-                "....w...w...",
-                "........w...",
-                "..kk.kk.....",
-                ".kggkggk.kk.",
-                ".kggkggkkggk",
-                ".kggggggggk.",
-                ".kggggggggk.",
-                "..kggggggk..",
-                "...kggggk...",
-                "....kkkk....",
-            },
             ["gauntlet"] = new[]
             {
                 "............",
@@ -1560,51 +1056,6 @@ namespace Arena
                 "...kgggggk..",
                 "...kkkkkkk..",
                 "............",
-            },
-            ["bladeddive"] = new[]
-            {
-                "....YYYY....",
-                "..YY....Ywk.",
-                ".Y.....wgk..",
-                "Y.....wgk..Y",
-                "Y....wgk...Y",
-                "..kYwgk.....",
-                "...kYk......",
-                "..kYkYk....Y",
-                ".kMk..k...Y.",
-                "kMk.....YY..",
-                "kk.YYYYY....",
-                "............",
-            },
-            ["firearrows"] = new[]  // Warhorn Volley and Bodkin Points: burning arrows falling
-            {
-                ".g....g.....",
-                "..m....m....",
-                "...m....m...",
-                "....m....m..",
-                ".....y....y.",
-                ".g....o....o",
-                "..m.........",
-                "...m.....r..",
-                "....m...ror.",
-                ".....y......",
-                "......o.....",
-                ".....ror....",
-            },
-            ["cannonball"] = new[]
-            {
-                "........y...",
-                ".......yoy..",
-                "........M...",
-                ".......M....",
-                "....kkkk....",
-                "...kGGGGk...",
-                "..kGgwGGGk..",
-                "..kGgGGGGk..",
-                "..kGGGGGkk..",
-                "..kkGGGkkk..",
-                "...kkkkkk...",
-                "....kkkk....",
             },
             ["caltroprun"] = new[]  // Caltrop Run: iron caltrops scattered behind a running boot, a red tip on one
             {
@@ -1666,216 +1117,6 @@ namespace Arena
                 ".kk.....rrr.",
                 ".........r..",
             },
-            ["bullet"] = new[]
-            {
-                ".....kk.....",
-                "....kyyk....",
-                "...kyywyk...",
-                "...kyywyk...",
-                "...kyyyyk...",
-                "...kYYYYk...",
-                "...kggggk...",
-                "...kgwggk...",
-                "...kgwggk...",
-                "...kggggk...",
-                "...kGGGGk...",
-                "...kkkkkk...",
-            },
-            ["hivedrone"] = new[]
-            {
-                ".cc......cc.",
-                "cwwc....cwwc",
-                "cwwwc..cwwwc",
-                ".cwwckkcwwc.",
-                "..cckyykcc..",
-                "....kyyk....",
-                "...kkkkkk...",
-                "...kyyyyk...",
-                "...kkkkkk...",
-                "....kYYk....",
-                ".....kk.....",
-                ".....k......",
-            },
-            ["boneprison"] = new[]
-            {
-                "....gwwg....",
-                "..wg....gw..",
-                ".w........w.",
-                ".g...cc...g.",
-                "w...cwwc...w",
-                "g...cwwc...g",
-                "w....cc....w",
-                ".g........g.",
-                ".w........w.",
-                "..wg....gw..",
-                "....y..y....",
-                ".....yy.....",
-            },
-            ["rodcage"] = new[]
-            {
-                ".w........w.",
-                "wcw......wcw",
-                ".w.c.c.c.w..",
-                ".G..c.c.cG..",
-                ".G........G.",
-                ".G........G.",
-                ".G...w....G.",
-                ".G..wcw...G.",
-                ".G...w....G.",
-                ".G...G....G.",
-                "kGk..G...kGk",
-                "....kGk.....",
-            },
-            ["swallow"] = new[]
-            {
-                "....pppp....",
-                "..pprrrrpp..",
-                ".prw.w.w.rp.",
-                ".pr.......p.",
-                "pr..n..n...p",
-                "pr...nn..n.p",
-                "pr..n..n...p",
-                ".pr.......p.",
-                ".prw.w.w.rp.",
-                "..pprrrrpp..",
-                "....pppp....",
-                "............",
-            },
-            ["totality"] = new[]
-            {
-                ".....r......",
-                "..r..r..r...",
-                "...rrrrr....",
-                "..rrkkkrr...",
-                "rrrkkkkkrrr.",
-                "..rkkkkkr...",
-                "..rrkkkrrw..",
-                "...rrrrr.ww.",
-                "..r..r..r...",
-                ".....r......",
-                "............",
-                "............",
-            },
-            ["salute"] = new[]
-            {
-                ".........w..",
-                "........wg..",
-                ".......wg...",
-                "......wg....",
-                ".....wg.....",
-                "....wg......",
-                "..yyg.......",
-                "...yy.......",
-                "..k.yy......",
-                ".k..........",
-                "vvvv..vvvv..",
-                "............",
-            },
-            ["meteorcall"] = new[]
-            {
-                "..........o.",
-                "........oy..",
-                "......oyy...",
-                "....kMMy....",
-                "...kMmmMk...",
-                "...MmoymM...",
-                "...MmyomM...",
-                "...kMmmMk...",
-                "....kMMk....",
-                "............",
-                ".GGG.mm.GGG.",
-                "GGGGmMMmGGGG",
-            },
-            ["royaldive"] = new[]
-            {
-                "..y..y..y...",
-                "..yyyyyyy...",
-                "..yYwYwYy...",
-                "..yyyyyyy...",
-                "............",
-                "....kyyk....",
-                "....kyyk....",
-                "..kkyyyykk..",
-                "...kyyyyk...",
-                "....kyyk....",
-                "..YoooooY...",
-                ".Yo.....oY..",
-            },
-            ["bomber"] = new[]
-            {
-                ".........wy.",
-                "........ry..",
-                ".......r....",
-                ".....kkr....",
-                "....koook...",
-                "...kooYook..",
-                "..kooYYwok..",
-                "..kooYYook..",
-                "..koooooook.",
-                "...kooooook.",
-                "....kooook..",
-                ".....kkkk...",
-            },
-            ["twinscythes"] = new[]
-            {
-                ".ppp....bbb.",
-                "p..pm..mb..b",
-                "....m..m....",
-                ".....mm.....",
-                ".....mm.....",
-                "....m..m....",
-                "...m....m...",
-                "..m......m..",
-                ".m........m.",
-                "m..........m",
-                "............",
-                "............",
-            },
-            ["finalreap"] = new[]
-            {
-                "..vvvvvv....",
-                ".v......vm..",
-                ".........m..",
-                "...wwww..m..",
-                "..wwwwww.m..",
-                "..wkwwkw.m..",
-                "..wwwwww.m..",
-                "...wkkw..m..",
-                "...wwww..m..",
-                "..........m.",
-                "..........m.",
-                "...........m",
-            },
-            ["scythethrow"] = new[]
-            {
-                "....pppp....",
-                "..pp....k...",
-                ".p.......k..",
-                ".........k..",
-                "...c.kk..k..",
-                ".c..kwwk.c..",
-                "....kwwk..c.",
-                "..k..kk.....",
-                "..k.........",
-                "..k.......b.",
-                "...k....bb..",
-                "....bbbb....",
-            },
-            ["magnum"] = new[]
-            {
-                "..g......g..",
-                ".gg.kkkk.gg.",
-                "...kyyyyk...",
-                "..kyywyyyk..",
-                "..kywyyyyk..",
-                "..kyyyyyYk..",
-                "..kyyyyyYk..",
-                "..kYyyyyYk..",
-                "...kYYYYk...",
-                ".gg.kkkk.gg.",
-                "..g......g..",
-                "............",
-            },
             ["hollow"] = new[]
             {
                 "...kkkkkk...",
@@ -1891,36 +1132,6 @@ namespace Arena
                 "...kGGGGk...",
                 "...kkkkkk...",
             },
-            ["firerate"] = new[]
-            {
-                "............",
-                ".....kkkkk..",
-                "....kggyyyk.",
-                "gg..kgwyyyyk",
-                "....kggyyyk.",
-                ".ggg.kkkkk..",
-                "............",
-                ".....kkkkk..",
-                "....kggyyyk.",
-                "gg..kgwyyyyk",
-                "....kggyyyk.",
-                ".....kkkkk..",
-            },
-            ["firerate2"] = new[]
-            {
-                "....kkkkk...",
-                "...kggyyyk..",
-                "gg.kgwyyyyk.",
-                "...kggyyyk..",
-                "....kkkkk...",
-                "...kkkkk....",
-                "..kggyyyk...",
-                "g.kgwyyyyk..",
-                "..kggyyyk...",
-                "...kkkkk....",
-                "....kkkkk...",
-                "gg.kgwyyyyk.",
-            },
             ["boot"] = new[]
             {
                 "............",
@@ -1932,21 +1143,6 @@ namespace Arena
                 "...kmmmkkk..",
                 "...kmmmmmmk.",
                 "..kmmmmmmmmk",
-                "..kMMMMMMMMk",
-                "..kkkkkkkkkk",
-                "............",
-            },
-            ["boot2"] = new[]
-            {
-                "............",
-                "...kkkkk.ww.",
-                "...kmmmkwww.",
-                "...kmwmkww..",
-                "g..kmmmk....",
-                "...kmmmk....",
-                "gg.kmmmkkk..",
-                "...kmmmmmmk.",
-                "g.kmmmmmmmmk",
                 "..kMMMMMMMMk",
                 "..kkkkkkkkkk",
                 "............",
@@ -1966,66 +1162,6 @@ namespace Arena
                 ".....kk.....",
                 "............",
             },
-            ["heart2"] = new[]
-            {
-                ".kkk....kkk.",
-                "krrrk..krrrk",
-                "krwrrkkrrrrk",
-                "krwrrrrrrrrk",
-                "krrrrrrrrrrk",
-                "kRrrrrrrrrRk",
-                ".kRrrrrrrRk.",
-                "..kRrrrrRk..",
-                "...kRrrRk...",
-                "....kRRk....",
-                ".....kk.....",
-                "............",
-            },
-            ["regen"] = new[]
-            {
-                "............",
-                "..kkk..kkk..",
-                ".krrrkkrrrk.",
-                "krrrrwwrrrrk",
-                "krrrrwwrrrrk",
-                "krrwwwwwwrrk",
-                ".krwwwwwwrk.",
-                "..krrwwrrk..",
-                "...krwwrk...",
-                "....krrk....",
-                ".....kk.....",
-                "............",
-            },
-            ["regen2"] = new[]
-            {
-                ".n.......n..",
-                "nnnkk..kknnn",
-                ".nrrrkkrrrn.",
-                "krrrrwwrrrrk",
-                "krrrrwwrrrrk",
-                "krrwwwwwwrrk",
-                ".krwwwwwwrk.",
-                "..krrwwrrk..",
-                "...krwwrk.n.",
-                "....krrk.nnn",
-                ".....kk...n.",
-                "............",
-            },
-            ["hourglass"] = new[]
-            {
-                "..kkkkkkkk..",
-                "..kGGGGGGk..",
-                "...kyyyyk...",
-                "...kyyyyk...",
-                "....kyyk....",
-                ".....kk.....",
-                ".....kk.....",
-                "....k..k....",
-                "...k.yy.k...",
-                "...kyyyyk...",
-                "..kGGGGGGk..",
-                "..kkkkkkkk..",
-            },
             ["rain"] = new[]
             {
                 "...kkkk.....",
@@ -2040,21 +1176,6 @@ namespace Arena
                 ".n.......n..",
                 "nNn.....nNn.",
                 ".N.......N..",
-            },
-            ["hourglass2"] = new[]
-            {
-                "..kkkkkkkk..",
-                "..kBBBBBBk..",
-                "...kccccc.k.",
-                "...kcccck...",
-                "....kcck....",
-                ".....kk.....",
-                ".....kk.....",
-                "....k.ck....",
-                "...k.ccck...",
-                "...kcccck...",
-                "..kBBBBBBk..",
-                "..kkkkkkkk..",
             },
             ["shield"] = new[]
             {
@@ -2071,21 +1192,6 @@ namespace Arena
                 ".....kk.....",
                 "............",
             },
-            ["twocharge"] = new[]
-            {
-                "............",
-                "..kkk..kkk..",
-                ".kyyyk.kyyyk",
-                ".kywyk.kywyk",
-                ".kyyyk.kyyyk",
-                ".kyyyk.kyyyk",
-                ".kYYYk.kYYYk",
-                ".kYYYk.kYYYk",
-                ".kkkkk.kkkkk",
-                "............",
-                "..kk....kk..",
-                "..kk....kk..",
-            },
             ["bubble"] = new[]
             {
                 "....kkkk....",
@@ -2100,21 +1206,6 @@ namespace Arena
                 ".kbcccccbbk.",
                 "..kkbbbbkk..",
                 "....kkkk....",
-            },
-            ["roar"] = new[]
-            {
-                "............",
-                ".kkkkk...r..",
-                "krrrrrk...r.",
-                "krwkwrrk..r.",
-                "krrrrrrrk..r",
-                "kkkkkkrrk..r",
-                "kwwwwk.rk..r",
-                "kRRRRk.rk..r",
-                "kkkkkkrrk.r.",
-                "krrrrrrk..r.",
-                ".kkkkkk..r..",
-                "............",
             },
             ["fist"] = new[]
             {
@@ -2236,21 +1327,6 @@ namespace Arena
                 "...kkkkkk...",
                 "............",
             },
-            ["tacticalvest"] = new[]  // Tactical Vest: an olive vest with pouches, a grenade clipped in the middle
-            {
-                "..kk....kk..",
-                ".kNNk..kNNk.",
-                ".kNNNkkNNNk.",
-                "kNNNNNNNNNNk",
-                "kNMMNNNNMMNk",
-                "kNmmNkkNmmNk",
-                "kNmmkGGkmmNk",
-                "kNMMkGGkMMNk",
-                "kNmmNkkNmmNk",
-                "kNNNNNNNNNNk",
-                "kNNNNyyNNNNk",
-                ".kkkkkkkkkk.",
-            },
             ["claymore"] = new[]  // Claymore: the curved plate on its legs, its red light
             {
                 "............",
@@ -2281,51 +1357,6 @@ namespace Arena
                 "...rrrrrr...",
                 ".....rr.....",
             },
-            ["barrage"] = new[]
-            {
-                ".....yw.....",
-                "yw...YY...yw",
-                "YY.yw..yw.YY",
-                "...YYggYY...",
-                ".g...gg...g.",
-                "..g..gg..g..",
-                "...g.gg.g...",
-                "....gggg....",
-                "....kGGk....",
-                "...kGggGk...",
-                "...kGGGGk...",
-                "...kkkkkk...",
-            },
-            ["multishot"] = new[]
-            {
-                ".....kk.....",
-                "....kyyk....",
-                ".kk.kywk.kk.",
-                "kyykkyykkyyk",
-                "kywkkYYkkywk",
-                "kyykkggkkyyk",
-                "kYYkkgwkkYYk",
-                "kggkkggkkggk",
-                "kgwkkGGkkgwk",
-                "kggkkkkkkggk",
-                "kGGk....kGGk",
-                "kkkk....kkkk",
-            },
-            ["pierce"] = new[]
-            {
-                "k...........",
-                ".k..........",
-                "..k...rrrr..",
-                "...k.rwwwrr.",
-                "....krwrrrrr",
-                "....rkrrrrrr",
-                "....rrkrrrrr",
-                "....rrrkrrr.",
-                ".....rrrkr..",
-                ".......rrk..",
-                "..........k.",
-                "...........k",
-            },
             ["battery"] = new[]
             {
                 "....kkkk....",
@@ -2340,21 +1371,6 @@ namespace Arena
                 "..kggggggk..",
                 "..kGGGGGGk..",
                 "..kkkkkkkk..",
-            },
-            ["shockwave"] = new[]
-            {
-                "...yyyyyy...",
-                "..y......y..",
-                ".y..oooo..y.",
-                "y..o....o..y",
-                "y.o..ww..o.y",
-                "y.o.wyyw.o.y",
-                "y.o.wyyw.o.y",
-                "y.o..ww..o.y",
-                "y..o....o..y",
-                ".y..oooo..y.",
-                "..y......y..",
-                "...yyyyyy...",
             },
             ["bolt"] = new[]
             {
@@ -2416,66 +1432,6 @@ namespace Arena
                 ".kGk....kGk.",
                 ".kkk....kkk.",
             },
-            ["wardenguard"] = new[]
-            {
-                "...kkkkkk...",
-                "..kBBBBBBk..",
-                ".kBBByyBBBk.",
-                "kkkkkkkkkkkk",
-                "...kggggk...",
-                "...kgwgwk...",
-                "...kggggk...",
-                "..kbbbbbbk.c",
-                ".kbbbybbbbkc",
-                ".kbbbbbbbbkk",
-                ".kbbbbbbbbk.",
-                "..kkkkkkkk..",
-            },
-            ["stungun"] = new[]
-            {
-                "............",
-                "........c..c",
-                "..........c.",
-                ".kkkkkkkkc..",
-                "kGGyyyyGGkcc",
-                "kGGGGGGGGk..",
-                "kkkkGGkkkkc.",
-                "...kGGk...c.",
-                "...kGGk.....",
-                "..kGGGk.....",
-                "..kkkkk.....",
-                "............",
-            },
-            ["halo"] = new[]
-            {
-                "............",
-                "..yyyyyyyy..",
-                ".y........y.",
-                "y..........y",
-                ".y........y.",
-                "..yyyyyyyy..",
-                "............",
-                "....kkkk....",
-                "...kggggk...",
-                "...kgwggk...",
-                "...kggggk...",
-                "....kkkk....",
-            },
-            ["searchlight"] = new[]
-            {
-                "kkkk........",
-                "kGGgk.......",
-                "kGwgyy......",
-                "kgggyyy.....",
-                ".kkyyyyy....",
-                "....yyyyyy..",
-                ".....yyyyyy.",
-                "....yyyyyyy.",
-                "...yyywwyyy.",
-                "...yyywwyyy.",
-                "....yyyyyy..",
-                ".....yyyy...",
-            },
             ["split"] = new[]
             {
                 "k.....k....k",
@@ -2491,66 +1447,6 @@ namespace Arena
                 "...kGGGGGk..",
                 "...kkkkkkk..",
             },
-            ["jelly"] = new[]
-            {
-                "..y..y..y...",
-                "..yy.yy.yy..",
-                "..yyyyyyyy..",
-                "...kkkkkk...",
-                "..kYyyyyYk..",
-                ".kYyyyyyyYk.",
-                ".kyywyyyyyk.",
-                ".kyyyyyyyyk.",
-                ".kYyyyyyyYk.",
-                "..kYYYYYYk..",
-                "...kkkkkk...",
-                "............",
-            },
-            ["brood"] = new[]
-            {
-                "....kkkk....",
-                "...kwwwwk...",
-                "..kwwgwwwk..",
-                "..kwgwwwwk..",
-                ".kwwwwwwwwk.",
-                ".kwwwwwwgwk.",
-                ".kwwwwwwwwk.",
-                "..kwwwgwwk..",
-                "...kkkkkk...",
-                ".kGGGGGGGGk.",
-                "kGGGGGGGGGGk",
-                ".kkkkkkkkkk.",
-            },
-            ["axe"] = new[]
-            {
-                "...kkkk.....",
-                "..kggggkk...",
-                ".kgwgggggkk.",
-                ".kgwggggkmmk",
-                ".kgwgggkmmMk",
-                ".kggggkmmMk.",
-                "..kgggkmMk..",
-                "...kkkmMk...",
-                ".....kmMk...",
-                "....kmMk....",
-                "...kmMk.....",
-                "...kkk......",
-            },
-            ["fangs"] = new[]
-            {
-                "............",
-                ".kkkkkkkkkk.",
-                ".kRRRRRRRRk.",
-                ".kRkkRRkkRk.",
-                ".kkwwkkwwkk.",
-                "..kwwk.kwwk.",
-                "..kwwk.kwwk.",
-                "...kwk..kwk.",
-                "...kwk..kwk.",
-                "....k....k..",
-                "............",
-                "............",
-            },
             ["scythe"] = new[]
             {
                 "...kkkkkk...",
@@ -2565,81 +1461,6 @@ namespace Arena
                 "....km......",
                 "...km.......",
                 "..kk........",
-            },
-            ["blackhole"] = new[]
-            {
-                "...vvvvvv...",
-                "..v......v..",
-                ".v..vvvv..v.",
-                "v..v....v..v",
-                "v.v..kk..v.v",
-                "v.v.kkkk.v.v",
-                "v.v.kkkk.v.v",
-                "v.v..kk..v.v",
-                "v..v....v..v",
-                ".v..vvvv..v.",
-                "..v......v..",
-                "...vvvvvv...",
-            },
-            ["graviton"] = new[]
-            {
-                "....kkkk....",
-                "..kkvvvvkk..",
-                ".kvvwvvvvvk.",
-                ".kvwvvvvvvk.",
-                ".kvvvvvvvVk.",
-                "..kkVVVVkk..",
-                "....kkkk....",
-                "...v..v..v..",
-                "...v..v..v..",
-                "..vvv.vvvvv.",
-                "...v..v..v..",
-                "............",
-            },
-            ["darkmatter"] = new[]
-            {
-                "...........w",
-                "....kkkk..w.",
-                "..kkVVVVkw..",
-                ".kVVvVVVwV..",
-                ".kVvVVVwVVk.",
-                ".kVVVVwVVVk.",
-                ".kVVVwVVVVk.",
-                "..kVwVVVVk..",
-                "..kwkkkkk...",
-                ".w..........",
-                "w...........",
-                "............",
-            },
-            ["homing"] = new[]
-            {
-                "......rrrr..",
-                ".....rwwwwr.",
-                "....rwrrrwr.",
-                "....rwrkrwr.",
-                "....rwrrrwr.",
-                ".....rwwwr..",
-                "..g...rrrr..",
-                "..g.........",
-                "..g.......k.",
-                "...g.....kyk",
-                "....gggggkyk",
-                "..........k.",
-            },
-            ["ricochet"] = new[]
-            {
-                "............",
-                "k.........k.",
-                ".y.......y..",
-                "..y.....y...",
-                "...y...y....",
-                "....y.y.....",
-                ".....k......",
-                "GGGGGGGGGGGG",
-                "GgGgGgGgGgGG",
-                "............",
-                "............",
-                "............",
             },
             ["flame"] = new[]
             {
@@ -2671,21 +1492,6 @@ namespace Arena
                 "..c..cc..c..",
                 ".....cc.....",
             },
-            ["shock"] = new[]
-            {
-                "......kkkk..",
-                ".....kyyyk..",
-                "....kyyyk...",
-                "...kyyyk....",
-                "..kyywyykkk.",
-                "..kkkkyyyk..",
-                ".....kyyk...",
-                "....kyyk....",
-                "...kyyk.....",
-                "...kyk......",
-                "..kkk.......",
-                "............",
-            },
             ["explode"] = new[]
             {
                 ".....o......",
@@ -2699,21 +1505,6 @@ namespace Arena
                 "...ooyyoo...",
                 "..o..oo..o..",
                 ".....o......",
-                "............",
-            },
-            ["velocity"] = new[]
-            {
-                "............",
-                "............",
-                "......kkkk..",
-                "gg...kgggyk.",
-                "....kggwgyyk",
-                "ggg.kgggggyk",
-                "....kgGGGyyk",
-                "gg...kGGGyk.",
-                "......kkkk..",
-                "............",
-                "............",
                 "............",
             },
             ["guard_reinforced"] = new[]
@@ -2731,36 +1522,6 @@ namespace Arena
                 ".....kk.....",
                 "............",
             },
-            ["guard_wide"] = new[]
-            {
-                "............",
-                "............",
-                "...kkkkkk...",
-                ".kkbccccbkk.",
-                "kbbcwwwwcbbk",
-                "kbcc....ccbk",
-                "kbc......cbk",
-                "kk........kk",
-                "..g......g..",
-                ".gg......gg.",
-                "gggg....gggg",
-                ".gg......gg.",
-            },
-            ["riposte"] = new[]
-            {
-                "..........kw",
-                ".kkkk....kwk",
-                "kbbbbk..kwk.",
-                "kbcbbbkkwk..",
-                "kbbbbbkwk...",
-                "kbbbbkwk....",
-                ".kbbkwkk....",
-                "..kkwkbk....",
-                "..kmkkbk....",
-                ".kmk.kk.....",
-                ".kk.........",
-                "............",
-            },
             ["counter"] = new[]
             {
                 "............",
@@ -2773,21 +1534,6 @@ namespace Arena
                 ".kbbk..kyk..",
                 "..kk...kk...",
                 "............",
-                "............",
-                "............",
-            },
-            ["guard_light"] = new[]
-            {
-                "............",
-                "w....kkkkkk.",
-                "ww...kbbbbk.",
-                "www..kbcbbk.",
-                ".www.kbbbbk.",
-                ".wwwwkbbbbk.",
-                "..wwwkbbbbk.",
-                "...ww.kbbk..",
-                "....w.kbbk..",
-                ".......kk...",
                 "............",
                 "............",
             },
@@ -2821,21 +1567,6 @@ namespace Arena
                 "............",
                 "............",
             },
-            ["aeroaegis"] = new[]  // Aeroaegis: a shield of swirling wind
-            {
-                "............",
-                ".kkkkkkkkkk.",
-                ".kccccccbbk.",
-                ".kc.wwww.bk.",
-                ".kcw....wbk.",
-                ".kc..ww.wbk.",
-                ".kc.w..w.bk.",
-                "..kcw.ww.k..",
-                "..kc.w..bk..",
-                "...kc..bk...",
-                "....kcbk....",
-                ".....kk.....",
-            },
             ["mirror"] = new[]
             {
                 ".kkkkkkkkkk.",
@@ -2851,22 +1582,7 @@ namespace Arena
                 ".....kk.....",
                 "............",
             },
-            // The lobby's 4th choices and Starburst.
-            ["bamboogrove"] = new[]  // Bamboo Grove: three cut bamboo stalks bursting up through cracked earth (Ninja.cs)
-            {
-                "......w.....",
-                ".....nn.....",
-                ".w...nn.n...",
-                ".nn..NNn..w.",
-                "nNN..nn...nn",
-                ".nn..nn...nn",
-                ".nn..NN..NNn",
-                ".NN..nn..nn.",
-                "mnn.mnn.mnnm",
-                "mNNmmNNmmNNm",
-                "MmMkMmmMkMmM",
-                ".MMMkMMMMkM.",
-            },
+            // The lobby's 4th choices.
             ["senbon"] = new[]  // Senbon Seekers: three poison-tipped needles flying out together (Ninja.cs)
             {
                 ".......w....",
@@ -2927,21 +1643,6 @@ namespace Arena
                 ".BBbbbbbbBB.",
                 "...BBBBBB...",
             },
-            ["starburst"] = new[]  // Starburst: a ring of heavy lilac shots flying out (Soldier.cs)
-            {
-                ".....wv.....",
-                ".wv..vV..wv.",
-                ".vV......vV.",
-                "............",
-                ".....vv.....",
-                "wv..vwwv..wv",
-                "vV..vwwv..vV",
-                ".....vv.....",
-                "............",
-                ".wv......wv.",
-                ".vV..wv..vV.",
-                ".....vV.....",
-            },
             ["flood"] = new[]  // Flood: a wave breaking over, white foam on its lip (Elementalist.cs)
             {
                 ".....kkkkk..",
@@ -2971,21 +1672,6 @@ namespace Arena
                 "..B..cwb.B..",
                 "...B.bbBB...",
                 "......B.....",
-            },
-            ["deployturret"] = new[]  // Deployable Turret: a gold twin-barrel turret on its crate, firing (Soldier.cs)
-            {
-                "............",
-                "...kkkk.....",
-                "..kyyyykkkk.",
-                "..kywyyggggo",
-                "..kyyyYkkkky",
-                "..kyyyYggggo",
-                "..kYYYYkkkk.",
-                ".kkkkkkkk...",
-                ".kmmMmmMmk..",
-                ".kmmMmmMmk..",
-                ".kMMMMMMMk..",
-                ".kkkkkkkkk..",
             },
             ["stampede"] = new[]  // Stampede: a spirit bison head, horns up, dust kicked aside (Summoner.cs)
             {
@@ -3066,90 +1752,9 @@ namespace Arena
 
         static readonly Dictionary<string, Texture2D> cache = new Dictionary<string, Texture2D>();
 
-        /// An upgrade card's icon key: its ability's AbilityDef.Icon for a card that grants one, else ByUpgrade's, else its
-        /// own picture's (CardKey) when PixelArtCards1-5.cs draws one; or null.
-        static string IconKey(UpgradeDef u)
-        {
-            if (u.Grants != AbilityId.None)
-                return Upgrades.Ability(u.Grants).Icon;
-            string key;
-            if (ByUpgrade.TryGetValue(u.Name, out key))
-                return key;
-            if (!cardKeys.TryGetValue(u.Name, out key))
-            {
-                key = CardKey(u.Name);
-                if (!CardIcons.ContainsKey(key))
-                    key = null;
-                cardKeys[u.Name] = key;
-            }
-            return key;
-        }
-
-        static readonly Dictionary<string, string> cardKeys = new Dictionary<string, string>();  // IconKey's CardKey answers, by card name
-
-        /// A card's own picture's key in PixelArtCards1-5.cs: "card_" and the letters of its name in lower case
-        /// ("Phase Shift": "card_phaseshift").
-        static string CardKey(string name)
-        {
-            var sb = new System.Text.StringBuilder("card_", 5 + name.Length);
-            foreach (char ch in name)
-                if (char.IsLetter(ch))
-                    sb.Append(char.ToLowerInvariant(ch));
-            return sb.ToString();
-        }
-
-        /// The rows of a named icon, for drawing it in the world with GL, or null.
-        public static string[] RowsOf(string key) { string[] rows; return TryRows(key, out rows) ? rows : null; }
-
-        /// A named icon's rows from any of the tables: Icons, the Modifiers tab's (ModIcons.cs), the cards' (CardIcons), the rooms' (RoomIcons.cs).
+        /// A named icon's rows from either table: Icons, or the Modifiers tab's (ModIcons.cs).
         static bool TryRows(string key, out string[] rows) =>
-            Icons.TryGetValue(key, out rows) || ModIcons.TryGetValue(key, out rows) || CardIcons.TryGetValue(key, out rows) || RoomIcons.TryGetValue(key, out rows);
-
-        /// The cards' pictures (PixelArtCards1-5.cs) in one table, joined once (a static constructor: after every part's
-        /// own initializer, whichever file it is in). A key in two parts keeps the first; the classes suite fails on one.
-        static readonly Dictionary<string, string[]> CardIcons = new Dictionary<string, string[]>(256);
-
-        static PixelArt()
-        {
-            foreach (var part in new[] { CardIcons1, CardIcons2, CardIcons3, CardIcons4, CardIcons5 })
-                foreach (var kv in part)
-                    if (!CardIcons.ContainsKey(kv.Key))
-                        CardIcons.Add(kv.Key, kv.Value);
-        }
-
-        public static string[] RowsFor(UpgradeDef u)
-        {
-            string key = IconKey(u);
-            string[] rows;
-            return key != null && TryRows(key, out rows) ? rows : null;
-        }
-
-        /// A palette character's colour; false for '.' (transparent).
-        public static bool PixelColor(char ch, out Rgba c)
-        {
-            Color32 k;
-            if (Palette.TryGetValue(ch, out k))
-            {
-                c = new Rgba(k.r / 255f, k.g / 255f, k.b / 255f);
-                return true;
-            }
-            c = default(Rgba);
-            return false;
-        }
-
-        /// The icon for an upgrade card, or null if it has none.
-        public static Texture2D ForUpgrade(UpgradeDef u)
-        {
-            string key = IconKey(u);
-            return key != null ? Get(key) : null;
-        }
-
-        /// The icon for an ability (AbilityDef.Icon), or null if it has none.
-        public static Texture2D ForAbility(AbilityId id)
-        {
-            string key = Upgrades.Ability(id).Icon;
-            return key != null ? Get(key) : null;
-        }
+            Icons.TryGetValue(key, out rows) || ModIcons.TryGetValue(key, out rows);
 
         public static Texture2D Get(string key)
         {
@@ -3159,23 +1764,30 @@ namespace Arena
             string[] rows;
             if (!TryRows(key, out rows))
                 return null;
-            tex = new Texture2D(Size, Size, TextureFormat.RGBA32, false)
+            cache[key] = tex = Bake(rows);
+            return tex;
+        }
+
+        /// Rows of characters as a texture, a texel each.
+        static Texture2D Bake(string[] rows)
+        {
+            int n = rows.Length;
+            var tex = new Texture2D(n, n, TextureFormat.RGBA32, false)
             {
                 filterMode = FilterMode.Point,
                 wrapMode = TextureWrapMode.Clamp,
                 hideFlags = HideFlags.HideAndDontSave,
             };
-            var px = new Color32[Size * Size];
-            for (int y = 0; y < Size; y++)
-                for (int x = 0; x < Size; x++)
+            var px = new Color32[n * n];
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
                 {
                     Color32 c;
                     // Textures start at the bottom row, the art at the top.
-                    px[(Size - 1 - y) * Size + x] = Palette.TryGetValue(rows[y][x], out c) ? c : new Color32(0, 0, 0, 0);
+                    px[(n - 1 - y) * n + x] = Palette.TryGetValue(rows[y][x], out c) ? c : new Color32(0, 0, 0, 0);
                 }
             tex.SetPixels32(px);
             tex.Apply();
-            cache[key] = tex;
             return tex;
         }
     }
