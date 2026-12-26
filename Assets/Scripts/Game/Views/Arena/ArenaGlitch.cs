@@ -129,6 +129,92 @@ namespace Arena
                 ArPutFlash(p, s.Flash);
         }
 
+        /// One of the theme's crates (ArCrate) at its stage, in step with the walls and floor round it; as a hologram it's the plain one (ArCrated).
+        void ArPutCrate(ArPiece k, in ArStage s)
+        {
+            arDim = s.Dim;
+            if (s.Kind == ArKind.Clay)
+            {
+                ArPutClay(k);
+                ArCrateOver(k, ArGlass.WithAlpha(0.32f), 1.4f);
+            }
+            else if (s.Kind == ArKind.Torn)
+                ArPutCrateTorn(k);
+            else
+            {
+                ArPutPiece(k);
+                if (k.Wires != null)
+                    foreach (var w in k.Wires)
+                        ArPutWire(w, new Vector3(pvRight.x, pvRight.y, 0f));
+            }
+            arDim = 1f;
+            if (s.Flash > 0.02f)
+            {
+                bool was = ArGlow();
+                ArCrateOver(k, Color.Lerp(ArGlass, Color.white, 0.35f).WithAlpha(0.42f * s.Flash), 0f);
+                pvGlowNow = was;
+            }
+        }
+
+        /// Over each side of a crate that shows: a colour, or (`line` wide) the mesh's lines along its top and one end.
+        void ArCrateOver(ArPiece k, Color c, float line)
+        {
+            foreach (var q in k.Quads)
+            {
+                if (q.U0 < 0f || q.V0 < 0f || q.Glow || !ArFaces(q))
+                    continue;  // (paint, a cut-out, light; its back)
+                if (line <= 0f) { ArQuadPart(q, 0f, 1f, 0f, 1f, c); continue; }
+                float w = (q.B - q.A).magnitude, h = (q.D - q.A).magnitude;
+                if (w < line * 4f || h < line * 4f)
+                    continue;
+                ArQuadPart(q, 0f, 1f, 1f - line / h, 1f, c);
+                ArQuadPart(q, 0f, line / w, 0f, 1f, c);
+            }
+        }
+
+        /// A solid's quad is seen from its front.
+        bool ArFaces(in ArQuad q) => q.Out.z > 0.5f || !ArBack(PvToCam(q.A.x, q.A.y, q.A.z), PvToCam(q.B.x, q.B.y, q.B.z), PvToCam(q.D.x, q.D.y, q.D.z));
+
+        /// A part of a quad, u0..u1 of the way along it and v0..v1 up it, in one colour.
+        void ArQuadPart(in ArQuad q, float u0, float u1, float v0, float v1, Color c)
+        {
+            Vector3 a0 = Vector3.Lerp(q.A, q.B, u0), a1 = Vector3.Lerp(q.A, q.B, u1), d0 = Vector3.Lerp(q.D, q.C, u0), d1 = Vector3.Lerp(q.D, q.C, u1);
+            Vector3 a = Vector3.Lerp(a0, d0, v0), b = Vector3.Lerp(a1, d1, v0), e = Vector3.Lerp(a1, d1, v1), d = Vector3.Lerp(a0, d0, v1);
+            ArTri2(PvToCam(a.x, a.y, a.z), PvToCam(b.x, b.y, b.z), PvToCam(e.x, e.y, e.z), PvToCam(d.x, d.y, d.z), c);
+        }
+
+        /// A crate's picture pulled apart as a wall's is (ArPutTorn), its rows sliding less far.
+        void ArPutCrateTorn(ArPiece k)
+        {
+            const float most = 7f;
+            foreach (var q in k.Quads)
+            {
+                if (!ArFaces(q))
+                    continue;
+                if (q.U0 <= 0f || q.C.z - q.A.z < 8f) { ArPut(q); continue; }  // (its top)
+                for (int i = 0; i < 3; i++)
+                {
+                    float d = ArBeat(k.Mid.x + i * 19f, k.Mid.y, 11f, 81, out _), off = d < 0.35f ? 0f : (d - 0.67f) * 3f * most;
+                    ArPut(ArBandOf(q, i / 3f, (i + 1) / 3f, off));
+                    if (Mathf.Abs(off) <= most * 0.45f)
+                        continue;
+                    bool was = ArGlow();
+                    ArQuadPart(ArBandOf(q, i / 3f, (i + 1) / 3f, off * 1.6f), 0f, 1f, 0f, 1f, ArGlass.WithAlpha(0.22f));
+                    ArQuadPart(ArBandOf(q, i / 3f, (i + 1) / 3f, -off), 0f, 1f, 0f, 1f, ArFringe.WithAlpha(0.18f));
+                    pvGlowNow = was;
+                }
+            }
+        }
+
+        /// How much of a crate's hologram is there: with Reduced effects it fades in and out with the arena's (0..1).
+        float ArHoloCrate(Prop p)
+        {
+            if (!arCalm || !ArOwn || !ArFxOn || !pvProject || !Game.IsCrate(p))
+                return 1f;
+            var s = ArStageAt(p.Pos.X, p.Pos.Y, true);
+            return s.Kind == ArKind.Holo ? s.Dim : 1f;
+        }
+
         void ArTri2(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color col)
         {
             glCur = col;
