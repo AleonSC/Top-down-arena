@@ -113,11 +113,13 @@ namespace Arena
             return ShowcaseGlow(Defs.Get(role).Color.ToColor());
         }
 
-        /// The scope's model, centred (inside BeginUiGl), held at `modeFacing` (turned by dragging in the scope).
+        /// The scope's model, centred (inside BeginUiGl): in 3D on a turntable (Views/ThreeD/PreviewTurn.cs), in Top-down held at `modeFacing`. Both turn by dragging in the scope.
         void ModeScopeModel(Rect scope, EnemyType e, float t, bool dark = false)
         {
             UiClip(new Rect(scope.x + 2f, scope.y + 22f, scope.width - 4f, scope.height - 44f));
-            ModeModel(e, new V2(scope.center.x, scope.center.y), scope.height - 56f, t, true, modeFacing, dark, 1.5f);
+            pwLent = PwOn ? PwTableOf("scope", (int)e, scope) : null;
+            ModeModel(e, new V2(scope.center.x, scope.center.y), scope.height - 56f, t, true, PwOn ? ModeFacing0 : modeFacing, dark, 1.5f);
+            pwLent = null;
         }
 
         /// The models' resting heading (radians): facing down the screen, toward the player.
@@ -125,18 +127,23 @@ namespace Arena
         float modeFacing = ModeFacing0;
         float modeDragX = -1f;
 
-        /// Click and drag across the scope to turn its model; it holds still otherwise. Returns true while dragging.
+        /// Click and drag across the scope to turn its model (in 3D the middle button does too: PwTurnEvent). Returns true while dragging.
         bool ModeScopeDrag(Rect scope)
         {
             var e = Event.current;
-            if (e.type == EventType.MouseDown && e.button == 0 && scope.Contains(e.mousePosition))
+            var table = PwOn ? PwTableAt("scope") : null;
+            if (e.type == EventType.MouseDown && e.button == 0 && scope.Contains(e.mousePosition) && !(PwOn && PwSpinSpot(scope).Contains(e.mousePosition)))
             {
                 modeDragX = e.mousePosition.x;
                 e.Use();
             }
             else if (e.type == EventType.MouseDrag && modeDragX >= 0f)
             {
-                modeFacing -= (e.mousePosition.x - modeDragX) * 0.012f;  // (its near side follows your hand, as the camera's drag does: CameraRotate.cs)
+                float by = -(e.mousePosition.x - modeDragX) * PwHandTurn;  // (its near side follows your hand, as the camera's drag does: CameraRotate.cs)
+                if (table != null)
+                    PwTurnBy(table, by);
+                else
+                    modeFacing += by;
                 modeDragX = e.mousePosition.x;
                 e.Use();
             }
@@ -146,7 +153,9 @@ namespace Arena
                 Ui.ForgetPress();
                 e.Use();
             }
-            return modeDragX >= 0f;
+            if (modeDragX >= 0f && table != null)
+                PwTurnBy(table, 0f);  // (held: it doesn't go on by itself)
+            return modeDragX >= 0f || table != null && pwHand == table;
         }
 
         /// CRT finish over the scope (and the model): scan lines, then a vignette toward the edges.

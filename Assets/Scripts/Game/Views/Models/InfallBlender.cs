@@ -136,7 +136,7 @@ namespace Arena
             var chest = hips.Turn(V3(0f, 0f, 20f), 0.07f - 0.05f * up + 0.05f * mv.X * amt, 0.06f - 0.12f * swing * amt - 0.10f * lift, -0.04f * swing * amt, V3(0f, 0f, 0.3f * breath));
             for (int s = -1; s <= 1; s += 2)
             {
-                float k = swing * s * 7f * amt, high = Mathf.Max(0f, Mathf.Cos(swing * 1.57f)) * (s * swing > 0f ? 3f : 0f) * amt;
+                float k = MsFoot(s, 7f, 3.9f, amt, out float high);
                 Vector3 foot = V3(mv.X * k, s * 8.4f + mv.Y * k, 4f + high);
                 foot = BmLimb("thigh", "shin", 7.5f, 7.5f, hips.At(V3(0f, s * 5.8f, 14.8f)), foot, V3(1f, 0.25f * s, 0f), out _);
                 BmHang("boot", BmAt(foot, 0.06f * high, 0.12f * s));

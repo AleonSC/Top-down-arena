@@ -8,7 +8,7 @@ namespace Arena
     ///   stretch  the body stretches along where it's heading (up to FeelStretchWalk at walking speed, FeelStretchDash in a
     ///            dash) and leans FeelLeanPx ahead of its footprint; stopping or landing a dash squashes it, and a spring
     ///            lets it wobble back (FeelSpringK, FeelSpringDamp). Applied to the model's vertices in Px (WorldRenderer.cs).
-    ///   dust     a puff off each foot as you walk (the footsteps' stride, Footsteps.cs), a burst behind a dash as it starts,
+    ///   dust     a puff off each foot as it lands (Footsteps.cs), a burst behind a dash as it starts,
     ///            and a skid puff when you turn hard at speed.
     ///   ghosts   a dash leaves FeelGhostMax fading copies of the model behind it (DrawMoveGhosts).
     ///   camera   your own dash kicks the camera lean (CameraLean.cs) FeelCamKick ahead, and it eases back.
@@ -26,9 +26,8 @@ namespace Arena
         {
             public V2 Last, Dir = new V2(1f, 0f);
             public bool Seen, Dashing;
-            public float Speed, S, SV, StepPhase = 0.75f, SkidCd, GhostCd, Raw;
+            public float Speed, S, SV, SkidCd, GhostCd, Raw;
             public V2 RawDir;
-            public int Foot = 1;
             public readonly FeelGhost[] Ghosts = new FeelGhost[FeelGhostMax];
             public int GhostN;
             public float DashAt = -9f, DodgeAt = -9f;  // the 3D view's dodge moves (DodgeLook.cs)
@@ -131,21 +130,15 @@ namespace Arena
                 if (!dashing && before > 160f && s.Speed < 60f && raw < 20f)
                     s.SV += FeelSquashStop * Mathf.Clamp01(before / FeelWalkRef);
 
-                // Footfalls: a little dust off alternate feet, at the footsteps' stride.
-                if (raw > 110f && !dashing)
-                {
-                    s.StepPhase += dt * s.Speed / (40f + s.Speed * 0.08f);
-                    if (s.StepPhase >= 1f)
-                    {
-                        s.StepPhase -= 1f;
-                        s.Foot = -s.Foot;
-                        V2 side = s.Dir.Orthogonal() * (s.Foot * p.Def.BodyR * 0.4f);
-                        AddPart(new Part { Kind = PDust, Pos = p.Disp - s.Dir * (p.Def.BodyR * 0.55f) + side, Vel = -s.Dir * 22f + side * 0.6f,
-                            Life = 0.38f, Max = 0.38f, Size = 3.6f + s.Speed * 0.006f, Col = DustColor });
-                    }
-                }
-                else if (raw < 30f)
-                    s.StepPhase = 0.75f;  // (the first puff comes quickly when you set off)
+                // Footfalls: a little dust where a foot has just landed.
+                if (raw > 110f && !dashing && walks.TryGetValue(p.Id, out var walk))
+                    for (int i = 0; i < 2; i++)
+                        if ((walk.Motion.Landed & (1 << i)) != 0)
+                        {
+                            V2 foot = walk.Motion.Foot[i];
+                            AddPart(new Part { Kind = PDust, Pos = p.Disp + foot - s.Dir * (p.Def.BodyR * 0.2f), Vel = -s.Dir * 22f + (foot - s.Dir * foot.Dot(s.Dir)) * 0.6f,
+                                Life = 0.38f, Max = 0.38f, Size = 3.6f + s.Speed * 0.006f, Col = DustColor });
+                        }
 
                 // The spring: the stretch eases toward what the speed asks for, kicked by stops and landings.
                 float want = s.Dashing ? FeelStretchDash : FeelStretchWalk * Mathf.Clamp01(s.Speed / FeelWalkRef);

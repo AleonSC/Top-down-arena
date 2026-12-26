@@ -5,7 +5,7 @@ namespace Arena
     /// Camera rotation: the Rotate camera left / right keys ([ and ] by default, Keybinds) turn the view anticlockwise / clockwise,
     /// so you can look at what sits above or below you. In the 3D view the view turns for as long as a key is held and stays at any
     /// angle; Top-down turns a quarter at a time. In the 3D view, holding the middle button and dragging turns it too (Settings >
-    /// Gameplay > Middle click to rotate, on by default). Purely local drawing like the zoom: ZoomPoint/UnzoomPoint (CameraZoom.cs) turn the screen about its centre, so Px,
+    /// Gameplay > Middle click to rotate, on by default; the menus' 3D previews as well: Views/ThreeD/PreviewTurn.cs). Purely local drawing like the zoom: ZoomPoint/UnzoomPoint (CameraZoom.cs) turn the screen about its centre, so Px,
     /// ToUi and MouseArena (aiming) follow it.
     ///   camAng   the drawn angle in radians clockwise
     ///   3D       held keys bring camSpin (radians a second) up to CamTurnRate and back to rest (CamTurnEase), a drag turns it straight
@@ -30,7 +30,7 @@ namespace Arena
         bool camDragHeld, camDragging;  // the middle button went down in the fight; it has moved since: turning
         float camDragX, camDragFrom;    // the pointer's x last frame and where the button went down
 
-        /// Middle click to rotate (3D view).
+        /// Middle click to rotate (the 3D view, and the menus' previews in it).
         bool CamDragOn
         {
             get

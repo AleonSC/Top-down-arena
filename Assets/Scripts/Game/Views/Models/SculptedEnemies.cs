@@ -262,12 +262,32 @@ namespace Arena
         /// Its step now: `swing` -1 to 1 (which leg is ahead), how much of a walk it is (0 standing), and which way in its own frame.
         void MsWalk(Enemy e, out float swing, out float amt, out V2 mv)
         {
-            swing = 0f; amt = 0f; mv = new V2(1f, 0f);
+            swing = 0f; amt = 0f; mv = new V2(1f, 0f); msCycle = 0f; msRound = MsTwoSteps;
             if (!msSteps.TryGetValue(e.Id, out var s) || s.Speed < 6f)
                 return;
             amt = Mathf.Clamp01(s.Speed / 60f);
-            swing = Mathf.Sin(s.Way * MathX.Tau / 42f);
+            msCycle = s.Way / MsTwoSteps;
+            swing = Mathf.Sin(msCycle * MathX.Tau);
             mv = new V2(s.Dir.X * mDir.X + s.Dir.Y * mDir.Y, s.Dir.X * mSide.X + s.Dir.Y * mSide.Y);
+        }
+
+        const float MsTwoSteps = 42f;  // the ground two steps cover, in its units
+        float msCycle, msRound = MsTwoSteps;  // how far the figure MsWalk was last asked for is through its two steps (`swing` is this turn's sine), and what they cover
+
+        /// How far ahead of its place a walking foot is (`s`: the side `swing` leads with), `far` at most, and how high (`up`, `high` at most). On the floor
+        /// it goes back as fast as the body goes on, so it stays where it landed; behind, it is picked up and swung ahead. `amt`: MsWalk's.
+        float MsFoot(float s, float far, float high, float amt, out float up)
+        {
+            amt = Mathf.Min(1f, amt * 2.4f);  // (whole steps from a slow walk on: shorter ones would slide)
+            float q = msCycle + (s > 0f ? 0f : 0.5f), share = Mathf.Min(0.62f, 2f * far / msRound), into;  // (share: of the two steps, on the floor)
+            far = share * msRound * 0.5f;
+            into = MathX.Fmod(q - 0.5f + share * 0.5f, 1f);
+            up = 0f;
+            if (into < share)
+                return far * (1f - 2f * into / share) * amt;
+            float k = (into - share) / (1f - share);
+            up = high * Mathf.Sin(MathX.Pi * Mathf.Pow(k, 0.8f)) * amt;
+            return far * (2f * k * k * (3f - 2f * k) - 1f - 1.2f * k * (1f - k) * (1f - 2f * k)) * amt;
         }
 
         /// Two legs walking, knees bending forward: hips `gap` apart at height `hip`; how far the body bobs with the step.
@@ -281,7 +301,7 @@ namespace Arena
         {
             for (int s = -1; s <= 1; s += 2)
             {
-                float k = swing * s * stride * amt, up = Mathf.Max(0f, -swing * s) * 0f + Mathf.Max(0f, Mathf.Cos(swing * 1.57f)) * (s * swing > 0f ? 3f : 0f) * amt;
+                float k = MsFoot(s, stride, 4f, amt, out float up);
                 Vector3 foot = V3(mv.X * k, s * gap * 1.15f + mv.Y * k, 4f + up), knee = V3(1f, 0.12f * s, 0f);
                 MsArm(V3(0f, s * gap * 0.8f, hip), foot, knee, hip - 3f, thick * 1.15f, thick * 0.85f, thick * 0.75f, thigh, shin);
                 MsBlob(foot.x + 2f, foot.y, foot.z - 1.2f, thick * 1.75f, thick * 1.05f, thick * 0.8f, boot);

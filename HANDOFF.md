@@ -320,15 +320,20 @@ The lobby fits about 8 class cards in a row before they get too small.
   settings line, the list's scrollbar): "CEDCHECK ok (n checks)" or each failure and exit 1. Run it after touching the
   editor's canvases or keys (`Tools/Preview/ShotCedCheck.cs`; the stubs' `Event.Use()` marks an event Used, as Unity does).
 - **Boss display check:** `Tools/Preview/scopecheck.sh` drags each Campaign boss round in the Game Mode page's display with mouse
-  events, a frame at a time in the 3D view: it must stay the same boss and face the way it was dragged in every frame, with its
-  portrait in the list beside it. "SCOPECHECK ok" or each failure and exit 1 (20 s). Run it after touching the Game Mode page, the
-  menu previews or how a boss turns (`Tools/Preview/ShotScope.cs`).
+  events (the left button, then the middle one), a frame at a time in the 3D view: it must stay the same boss and face the way it was
+  dragged in every frame, with its portrait in the list beside it still; then turn on by itself at the right speed, and face you again
+  when that's switched off. "SCOPECHECK ok" or each failure and exit 1 (50 s). Run it after touching the Game Mode page, the menu
+  previews, their turntables (`PreviewTurn.cs`) or how a boss turns (`Tools/Preview/ShotScope.cs`).
+- **Menu previews turned:** `PREVIEWTURN=<deg> Tools/Preview/shot.sh <name> <any menu mode>` renders every preview that far round its
+  turntable (without it they face you), `PREVIEWSPIN=0` with the turntables switched off, `PREVIEWAT=<x>,<y>` with the pointer there.
 - **The 3D view's shaders:** `GPU=1 VIEW=3d Tools/Preview/shot.sh <name> hud [wave secs players]`, then `python3 Tools/Preview/gpu.py <name>`: the frame as the
   graphics card draws it (the real `View.shader` and `Figures.shader`, on Mesa) against the processor's version, pixels apart, and `out/<name>-gpu.png` / `-cpu.png`; `-bloom.png` is as bright as the game shows it, so judge looks by that one (Docs/ViewGpu.md);
   in a menu mode (`lobby`, `cosmetics`...) the menu's 3D previews instead, with `gpu.py <name> -o` (
   needs `apt-get install glslang-tools spirv-cross libegl1 libgl1-mesa-dri`, `pip install moderngl numpy pillow`). `GPU=2`: models as triangles. A new model: `Tools/Models/check.py` says if it goes around the kit.
 - **The Katana's 3D moves:** `Tools/Preview/katana.sh <out> [<every>[,<from>,<to>]]`: the combo, the parry cancel and the dash on three grunts as a video and a sheet (`ONLYSHEET=1` for
   the sheet alone, `KATANAZOOM`, `CROP`; it lists the rest).
+- **Walking:** `Tools/Preview/walk.sh <out> [<class>/<role>[/<WeaponId>] | <EnemyType>,...] [<every>[,<from>,<to>]]`: a player running, strafing, backing off, stopping, turning and running a circle in
+  the 3D view (or enemies walking) as a video and a sheet; `WALKTILT=78 WALKZOOM=6` is close up from the side, to see the feet (`ONLYSHEET=1`, `CROP` up to 1280x720).
 - **A melee weapon's swing:** `Tools/Preview/melee.sh <out> <WeaponId>,<from>,<to>,<every> ["<label>=<step>,<flinch>,<kill 0-2>[,<flow 0-1>]" ...]`: its real swings on three enemies in the 3D view,
   a row of frames per look to `out/<out>.png` (`MELEEHP=10`: they die; `ANIM=1`: a looping `.webp` a row too; needs what `gpu.py` needs).
 - **Flicker (z-fighting):** `Tools/Preview/flicker.sh [Weapon ...]` (30 s for all): every held weapon and its player close up in the 3D view, standing, running and firing; counts the pixels where

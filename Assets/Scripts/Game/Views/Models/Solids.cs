@@ -348,12 +348,14 @@ namespace Arena
         void M3Walk(int id, out float swing, out float amt, out V2 mv)
         {
             swing = 0f; amt = 0f; mv = new V2(1f, 0f);
-            FeelState s;
-            if (id < 0 || !feel.TryGetValue(id, out s) || s.Speed < 8f)
+            if (id < 0 || !walks.TryGetValue(id, out var s) || !game.Players.TryGetValue(id, out var p))
                 return;
-            amt = Mathf.Clamp01(s.Speed / FeelWalkRef);
-            swing = Mathf.Sin((s.StepPhase + (s.Foot > 0 ? 1f : 0f)) * Mathf.PI);
-            mv = new V2(s.Dir.X * mDir.X + s.Dir.Y * mDir.Y, s.Dir.X * mSide.X + s.Dir.Y * mSide.Y);
+            var w = s.Motion;
+            amt = Mathf.Clamp01(w.Pace * HeroUnit(p) / FeelWalkRef);
+            swing = w.Swing;
+            msCycle = w.Cycle; msRound = w.Round;
+            V2 dir = V2.FromAngle(w.Heading);
+            mv = new V2(dir.X * mDir.X + dir.Y * mDir.Y, dir.X * mSide.X + dir.Y * mSide.Y);
         }
 
     }
