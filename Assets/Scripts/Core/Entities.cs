@@ -175,6 +175,7 @@ namespace Arena
         Link,
         LivingBolt,  // LivingBolt: one Living Bolt dash (Pos = from, Pos2 = to, Radius = the dasher's id, Dur = Game.BoltDashFx; Core/LivingBolt.cs, Game/LivingBoltLook.cs)
         LootStreak,  // the last six bosses' legendaries (LateLoot.cs): a bright cut from Pos to Pos2, Radius its width, in Color (LateLootLook.cs)
+        LowWallSmash,  // LowWallSmash: a Heavy or a boss going through a low wall (Pos = its middle, Pos2 = half its width and height; Core/LowWalls.cs, Game/LowWallLook.cs)
         MagDump,  // the Burst SMG's Mag Dump running (Radius = the gunner's id; Pos2 = the muzzle's way; SoldierElementAlts.cs, Game/SmgDumpLook.cs)
         MartyrCast,
         MeleeHit,  // MeleeHit: a swing of a melee weapon with no hit cue of its own hit something; draws nothing (Pos = the attacker, Pos2 = (their id, its weight 0-100 or -1 a whirl's), Radius = enemies hit; Core/MeleeHit.cs, Game/Juice.cs)
@@ -2034,6 +2035,8 @@ namespace Arena
         public float DazeT, DazeImmuneT;    // host: dazed by a close-in hit (no attacking), and until it can be dazed again (Daze.cs)
         public float AirT, AirMax;          // replicated: thrown in the air by a heavy move, seconds left and in all (Launch.cs)
         public float AirFrom;               // how high it already was as it was thrown (drawing)
+        public float LowT;                  // host: how long it's been pressed against a low wall, or on top of it (LowWalls.cs)
+        public V2 LowDir;                   // host: the way it's climbing over one (zero: it isn't)
         public float AirRestT;              // host: just landed, can't be launched again yet
         public float StunT;                 // host: stunned (Daze.cs Stun): held like FrozenT, but shown as stars over its head, not ice
         public int PsBy;                    // host: the player possessing it (Possess.cs; 0: nobody): it follows them, has no AI and is no one's target
@@ -2111,6 +2114,7 @@ namespace Arena
         public V2 Pos, Vel;
         public V2 Prev;           // host only: where it was before this tick's move (Combat.Enters), once HasPrev
         public bool HasPrev;
+        public V2 From;           // where whoever fired it stood: from right behind a low wall it goes over (LowWalls.cs)
         public float AngVel, Life, Radius, Dmg;
         public float Life0;       // its lifetime when fired (for drawing it aging: the Flamethrower's flames)
         public float Charge;      // replicated: a Fireball, Waterball or Earthball's charge, 0 a tap to 1 full (its size: BallCharge.cs)

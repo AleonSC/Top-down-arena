@@ -319,7 +319,7 @@ namespace Arena
 
         Bullet MakeBullet(int id, byte kind, int owner, V2 pos, V2 vel, float angVel, float life, bool fromBoss = false, float homing = 0f, Sfx? sound = null)
         {
-            var b = new Bullet { Id = id, Kind = kind, Owner = owner, Pos = pos, Vel = vel, AngVel = angVel, Life = life, Life0 = life, FromBoss = fromBoss, Homing = homing, Radius = Defs.BulletRadius(kind) };
+            var b = new Bullet { Id = id, Kind = kind, Owner = owner, Pos = pos, Vel = vel, AngVel = angVel, Life = life, Life0 = life, FromBoss = fromBoss, Homing = homing, Radius = Defs.BulletRadius(kind), From = ShotFrom(owner, pos) };
             Player shooter;
             if (owner != 0 && Moddable(kind) && Players.TryGetValue(owner, out shooter))
                 b.Radius *= shooter.Stats.ShotSizeMult;  // Magnum Rounds (every game knows everyone's upgrades, so it's the same size everywhere)
@@ -700,6 +700,8 @@ namespace Arena
         {
             if (LayoutOn && SolidStops(b) && !WallBounce(b))
                 return true;  // a wall or pillar stops every shot (LayoutRules.cs)
+            if (LowWallStops(b))
+                return true;  // a low wall stops a straight shot not fired from right behind it (LowWalls.cs)
             if (Props.Count > 0 && PropStops(b))
                 return true;  // a crate takes an enemy shot; a barrel any shot (Props.cs)
             if (foamNow && FoamStops(b))

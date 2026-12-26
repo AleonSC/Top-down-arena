@@ -368,6 +368,7 @@ namespace Arena
             DrawMovingFloors(t);  // moving floors over the pits: platforms, retracting, crumbling (MovingFloorLook.cs)
             DrawRoomFogVeil(t);  // unseen rooms under a dark veil, under their walls (RoomFogLook.cs)
             DrawLayout(t);  // the floor plan's walls, pillars and edge gates (LayoutLook.cs)
+            DrawLowWalls();  // low walls, half as tall (LowWallLook.cs)
             DrawShiftWalls(t);  // shifting walls at their pose now, and their GHOST outlines (ShiftingWallLook.cs)
             DrawDoorDetails(t);  // wired doors' hinges and edges (WiringLook.cs)
             DrawWallTouch(t);  // a wall crackling where a player touches it (WallTouchLook.cs)

@@ -74,6 +74,7 @@ namespace Arena
             }
             whole.Walls = Join(whole.Walls);
             whole.Pits = Join(whole.Pits);
+            whole.LowWalls = Join(whole.LowWalls);
             whole.Sets = new CellSet[0];  // (a whole room is drawn with its cells' base contents)
             whole.ActiveSet = -1;
             return whole;
@@ -115,13 +116,13 @@ namespace Arena
         {
             int n = Expansion.PieceShapeCells(s);
             var parts = new CellLayout[n];
-            var walls = new List<int[]>[n]; var pits = new List<int[]>[n]; var sets = new List<int[]>[n]; var chests = new List<int[]>[n];
+            var walls = new List<int[]>[n]; var lows = new List<int[]>[n]; var pits = new List<int[]>[n]; var sets = new List<int[]>[n]; var chests = new List<int[]>[n];
             var spawns = new List<SetSpawn>[n];
             var shifters = new List<int[]>[n]; var floors = new List<int[]>[n];
             for (int i = 0; i < n; i++)
             {
                 shifters[i] = new List<int[]>(); floors[i] = new List<int[]>();
-                walls[i] = new List<int[]>(); pits[i] = new List<int[]>(); sets[i] = new List<int[]>(); chests[i] = new List<int[]>();
+                walls[i] = new List<int[]>(); lows[i] = new List<int[]>(); pits[i] = new List<int[]>(); sets[i] = new List<int[]>(); chests[i] = new List<int[]>();
                 spawns[i] = new List<SetSpawn>();
             }
             Action<List<int[]>[], int[], int> Cut = (to, t, at) =>  // (a box at t[at..at+3], cut into every cell it covers)
@@ -149,6 +150,7 @@ namespace Arena
                 to[i].Add(r);
             };
             foreach (var w in whole.Walls) Cut(walls, w, 0);
+            foreach (var w in whole.LowWalls ?? new int[0][]) Cut(lows, w, 0);
             foreach (var p in whole.Pits) { if (p.Length == 3) Put(pits, p, 0, p[0], p[1]); else Cut(pits, p, 0); }
             foreach (var t in whole.Chests ?? new int[0][]) Put(chests, t, 1, t[1], t[2]);
             foreach (var t in whole.SetTraps ?? new int[0][])
@@ -179,7 +181,7 @@ namespace Arena
                     var o = Origin(s, i);
                     l.Node = new[] { whole.Node[0] - o[0], whole.Node[1] - o[1] };
                 }
-                l.Walls = walls[i].ToArray(); l.Pits = pits[i].ToArray(); l.SetTraps = sets[i].ToArray(); l.Chests = chests[i].ToArray();
+                l.Walls = walls[i].ToArray(); l.LowWalls = lows[i].ToArray(); l.Pits = pits[i].ToArray(); l.SetTraps = sets[i].ToArray(); l.Chests = chests[i].ToArray();
                 l.Spawns = spawns[i].ToArray();
                 l.Shifters = shifters[i].ToArray();
                 l.Floors = floors[i].ToArray();
@@ -201,6 +203,12 @@ namespace Arena
                 if (!Covered(s, w[0], w[1], w[0] + w[2], w[1] + w[3]))
                 {
                     Off("a wall", w[0] + w[2] * 0.5f, w[1] + w[3] * 0.5f, Math.Max(w[2], w[3]) * 0.5f + 8f);
+                    break;
+                }
+            foreach (var w in whole.LowWalls ?? new int[0][])
+                if (!Covered(s, w[0], w[1], w[0] + w[2], w[1] + w[3]))
+                {
+                    Off("a low wall", w[0] + w[2] * 0.5f, w[1] + w[3] * 0.5f, Math.Max(w[2], w[3]) * 0.5f + 8f);
                     break;
                 }
             Func<float, float, bool> In = (x, y) => SlotAt(s, x, y) >= 0;

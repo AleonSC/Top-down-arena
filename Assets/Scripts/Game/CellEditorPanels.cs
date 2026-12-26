@@ -11,7 +11,7 @@ namespace Arena
     public partial class ArenaApp
     {
         /// What is selected on the canvas (`cedSelKind`, its index `cedSelIdx`).
-        enum CedThing { None, Wall, SetTrap, Pit, Chest, Spawn, Shifter, Floor }
+        enum CedThing { None, Wall, SetTrap, Pit, Chest, Spawn, Shifter, Floor, LowWall }
 
         /// The layers the chips over the canvas show or hide (a hidden layer is neither drawn nor clicked).
         enum CedLayer { Walls, Traps, Pits, Chests, Enemies, Lanes }
@@ -62,7 +62,8 @@ namespace Arena
         /// The tools as tiles: tool, name, hotkey, colour.
         struct CedTile { public CellTool Tool; public string Name; public KeyCode Key; public Color Ink; }
         static CedTile Tile(CellTool t, string n, KeyCode k, Color c) => new CedTile { Tool = t, Name = n, Key = k, Ink = c };
-        static readonly CedTile[] CedBuildTiles = { Tile(CellTool.Wall, "WALL", KeyCode.Alpha1, CrtStyle.Gold), Tile(CellTool.Pit, "PIT", KeyCode.Alpha2, CrtStyle.Neutral),
+        static readonly CedTile[] CedBuildTiles = { Tile(CellTool.Wall, "WALL", KeyCode.Alpha1, CrtStyle.Gold),
+            Tile(CellTool.LowWall, "LOW WALL", KeyCode.Alpha3, CrtStyle.Head), Tile(CellTool.Pit, "PIT", KeyCode.Alpha2, CrtStyle.Neutral),
             Tile(CellTool.Select, "SELECT", KeyCode.V, CrtStyle.Neutral),
             Tile(CellTool.Stamp, "STAMP", KeyCode.B, CrtStyle.Neutral), Tile(CellTool.Node, "NODE", KeyCode.N, CrtStyle.Good) };
         static readonly CedTile[] CedSetTiles = { Tile(CellTool.Spikes, "SPIKES", KeyCode.Q, CrtStyle.TrapRed), Tile(CellTool.Slow, "SLOW", KeyCode.W, CrtStyle.TrapViolet),
@@ -74,7 +75,7 @@ namespace Arena
         /// Every drag and pick let go (a new layout, tab or undo).
         void CedResetDrag()
         {
-            cedDragging = false; cedWallIdx = -1; cedCorner = -1; cedPlating = false; cedSetMove = -1; cedPitMove = -1;
+            cedDragging = false; cedWallIdx = -1; cedCorner = -1; cedPlating = false; cedSetMove = -1; cedPitMove = -1; cedLowing = false; cedLowMove = -1;
             cedLasering = false; cedObjMove = -1; cedShiftMove = -1; cedShiftHandle = false; cedShiftFloor = false;
             cedBoxes.Clear(); cedBoxing = false; cedGroupMove = false;  // (CellEditorSpeed.cs)
             cedPending = null; cedPanning = false;
@@ -95,7 +96,8 @@ namespace Arena
 
         /// The array a selection kind lives in (Spawns aside: they are structs).
         static int[][] CedArray(CellLayout l, CedThing k) => k == CedThing.Wall ? l.Walls : k == CedThing.SetTrap ? l.SetTraps : k == CedThing.Pit ? l.Pits : k == CedThing.Chest ? l.Chests
-            : k == CedThing.Shifter ? (l.Shifters ?? (l.Shifters = new int[0][])) : k == CedThing.Floor ? (l.Floors ?? (l.Floors = new int[0][])) : null;
+            : k == CedThing.Shifter ? (l.Shifters ?? (l.Shifters = new int[0][])) : k == CedThing.Floor ? (l.Floors ?? (l.Floors = new int[0][]))
+            : k == CedThing.LowWall ? (l.LowWalls ?? (l.LowWalls = new int[0][])) : null;
 
         static void CedSetArray(CellLayout l, CedThing k, int[][] a)
         {
@@ -107,6 +109,7 @@ namespace Arena
                 case CedThing.Chest: l.Chests = a; break;
                 case CedThing.Shifter: l.Shifters = a; break;
                 case CedThing.Floor: l.Floors = a; break;
+                case CedThing.LowWall: l.LowWalls = a; break;
             }
         }
 
@@ -236,6 +239,8 @@ namespace Arena
                     Ui.Fill(new Rect(r.x + p[0] * k, r.y + p[1] * k, Mathf.Max(1f, p[2] * k), Mathf.Max(1f, p[3] * k)), new Color(0f, 0f, 0f, 1f));
             foreach (var w in l.Walls)
                 Ui.Fill(new Rect(r.x + w[0] * k, r.y + w[1] * k, Mathf.Max(1f, w[2] * k), Mathf.Max(1f, w[3] * k)), CrtStyle.Ink.WithAlpha(0.85f));
+            foreach (var w in l.LowWalls ?? new int[0][])  // (low walls: thinner and dimmer)
+                Ui.Fill(new Rect(r.x + w[0] * k, r.y + w[1] * k, Mathf.Max(1f, w[2] * k), Mathf.Max(1f, w[3] * k)), CrtStyle.Ink.WithAlpha(0.45f));
             foreach (var w in l.Shifters ?? new int[0][])  // (shifting walls: their base box, in gold)
                 Ui.Fill(new Rect(r.x + w[0] * k, r.y + w[1] * k, Mathf.Max(1f, w[2] * k), Mathf.Max(1f, w[3] * k)), CrtStyle.Gold.WithAlpha(0.7f));
             CrtKit.Frame(r, 1f, CrtStyle.Ink.WithAlpha(0.35f));
@@ -509,6 +514,9 @@ namespace Arena
             {
                 case CellTool.Wall:
                     Ui.Fill(B(-9f, -4f, 18f, 8f), CrtStyle.Ink.WithAlpha(0.55f)); CrtKit.Frame(B(-9f, -4f, 18f, 8f), 1f, CrtStyle.Ink); break;
+                case CellTool.LowWall:  // half as thick, a rail down its middle
+                    Ui.Fill(B(-9f, -2.5f, 18f, 5f), CrtStyle.Ink.WithAlpha(0.25f)); CrtKit.Frame(B(-9f, -2.5f, 18f, 5f), 1f, CrtStyle.Ink.WithAlpha(0.8f));
+                    for (int i = 0; i < 3; i++) Ui.Fill(B(-7f + i * 5f, -0.5f, 4f, 1f), CrtStyle.Head); break;
                 case CellTool.Pit:
                     Ui.Fill(B(-7f, -7f, 14f, 14f), Color.black); CrtKit.Frame(B(-7f, -7f, 14f, 14f), 1f, CrtStyle.Ink.WithAlpha(0.6f)); break;
                 case CellTool.Stamp:
@@ -656,6 +664,7 @@ namespace Arena
                 case CedThing.Shifter: return "SHIFTING WALL";
                 case CedThing.Floor: return "MOVING FLOOR";
                 case CedThing.Pit: return "PIT";
+                case CedThing.LowWall: return "LOW WALL";
                 case CedThing.Chest: return "CHEST";
                 case CedThing.Spawn: return "ENEMY SPOT";
                 case CedThing.SetTrap:
@@ -674,6 +683,7 @@ namespace Arena
                 return CedWireHint(t);
             switch (t)
             {
+                case CellTool.LowWall: return "Drag out a waist-high wall, 1 to 4 squares long: it stops shots, but anyone right behind it shoots over, and Dodge vaults it. Shift draws one over a low wall.";
                 case CellTool.Pit: return "Drag out a pit over whole floor squares. Shift draws one over a pit.";
                 case CellTool.Node: return "Click to set the NODE spot: where a node room's shrine or relic stands (one per cell, keep clear floor round it). Set the room's JOB to NODE, RELIC or SHRINE on the ROOMS tab.";
                 case CellTool.Select: return "Click anything to select it, drag to move it. Nothing is placed.";
@@ -824,6 +834,24 @@ namespace Arena
                     var joined = FloorRows.Join(it[FloorRows.Kind], nm);
                     if (!System.Linq.Enumerable.SequenceEqual(joined, it))  // (only when something changed: the row stays the same array otherwise)
                         l.Floors[cedSelIdx] = joined;
+                    break;
+                }
+                case CedThing.LowWall:
+                {
+                    bool tall = it[3] > it[2];
+                    v = CedNumRow(Row(0), "SPOT", "p", new[] { "x", "y" }, new[] { it[0], it[1] }, new[] { 0, 0 }, new[] { CedFW - it[2], CedFH - it[3] });
+                    it[0] = v[0]; it[1] = v[1];
+                    var lr = Row(1);
+                    int len = Mathf.Max(it[2], it[3]), room = tall ? CedFH - it[1] : CedFW - it[0];
+                    int now = Mathf.Clamp(len + CellSnap * CedStepRow(new Rect(lr.x, lr.y, lr.width - 78f, lr.height), "LENGTH", (len / (float)CellWallSnap).ToString("0.#") + (len == CellWallSnap ? " SQUARE" : " SQUARES"), CrtStyle.Head), CellWallSnap, Mathf.Min(Game.LowWallLongest, room));
+                    bool turn = DkToolKey(new Rect(lr.xMax - 74f, lr.y, 74f, lr.height), "TURN", false, 8, false, CrtStyle.Gold);
+                    if (now != len || turn)
+                    {
+                        CedPush();
+                        it[tall ? 3 : 2] = now;
+                        if (turn)  // (about its middle)
+                            l.LowWalls[cedSelIdx] = CedLowTurn(it);
+                    }
                     break;
                 }
                 case CedThing.Pit:
@@ -1149,7 +1177,7 @@ namespace Arena
                         CedPush();
                         l.Walls = new int[0][];
                         l.SetTraps = new int[0][]; l.Pits = new int[0][]; l.Chests = new int[0][]; l.Spawns = new SetSpawn[0];
-                        l.Shifters = new int[0][]; l.Floors = new int[0][];  // (shifting walls and moving floors too)
+                        l.Shifters = new int[0][]; l.Floors = new int[0][]; l.LowWalls = new int[0][];  // (shifting walls, moving floors and low walls too)
                         CedSelect(CedThing.None, -1);
                     }, "", true),
                     Item(cedDeleteArm == cedIndex ? "DELETE CELL: SURE?" : "DELETE CELL", CedDeleteNew, CellLayoutEdits.IsNew(cedIndex) ? (cedDeleteArm == cedIndex ? "press again" : "not saved yet") : "saved cells stay", true, !CellLayoutEdits.IsNew(cedIndex)),
@@ -1173,7 +1201,7 @@ namespace Arena
             if (DkTintKey(mx, "MIRROR X", CrtStyle.Gold, cedMirrorX, 9)) cedMirrorX = !cedMirrorX;
             if (DkTintKey(my, "MIRROR Y", CrtStyle.Gold, cedMirrorY, 9)) cedMirrorY = !cedMirrorY;
             var view = new Rect(my.xMax + 4f, bar.y, 64f, bar.height);
-            int[] counts = { l.Walls.Length, l.SetTraps.Length, l.Pits.Length, l.Chests.Length, l.Spawns.Length, -1 };
+            int[] counts = { l.Walls.Length + (l.LowWalls ?? new int[0][]).Length, l.SetTraps.Length, l.Pits.Length, l.Chests.Length, l.Spawns.Length, -1 };
             var layers = new List<CedItem>();
             for (int i = 0; i < CedLayerNames.Length; i++)
             {

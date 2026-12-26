@@ -157,6 +157,22 @@ namespace Arena
             }
         }
 
+        readonly System.Collections.Generic.List<Solid> railWalls = new System.Collections.Generic.List<Solid>();
+
+        /// The walls a beam from `from` meets: the floor plan's, and every low wall it wasn't fired from right behind (LowWalls.cs).
+        System.Collections.Generic.IList<Solid> RailWalls(LayoutDef d, V2 from)
+        {
+            var low = LowWallsNow;
+            if (low.Length == 0)
+                return d.Solids;
+            railWalls.Clear();
+            railWalls.AddRange(d.Solids);
+            foreach (var s in low)
+                if (!LowWallClears(s, from))
+                    railWalls.Add(s);
+            return railWalls;
+        }
+
         /// The first wall, pillar or arena edge on the line from `from` along `dir` (unit), within `max`:
         /// how far it is and the surface's normal (facing back toward `from`).
         void RailCast(V2 from, V2 dir, float max, out float dist, out V2 normal)
@@ -169,7 +185,7 @@ namespace Arena
             dist = Math.Max(0f, dist);
             var d = ActiveLayout;
             if (d != null)
-                foreach (var s in d.Solids)
+                foreach (var s in RailWalls(d, from))
                 {
                     if (s.Edge || !Counts(s))
                         continue;  // (the edge wall is the arena's edge, done above)

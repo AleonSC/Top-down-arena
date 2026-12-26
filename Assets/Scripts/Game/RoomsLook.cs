@@ -536,6 +536,12 @@ namespace Arena
                     StyledRoomExtra(wd, i, M, line, game.AreaUnseen(i));
             }
             DrawMinimapPits(wd.Pits, M);
+            foreach (var s in game.LowWallsNow)  // (low walls: a thin line, LowWalls.cs)
+                if (!game.FogHidesStill(s.Pos))
+                {
+                    MapBox(s, M, out V2 l0, out V2 l1);
+                    MapRect(l0.X, l0.Y, Mathf.Max(1f, l1.X - l0.X), Mathf.Max(1f, l1.Y - l0.Y), Ink.WithAlpha(0.45f));
+                }
             if (game.ShiftWallsNow.Length > 0)
                 DrawMinimapShifts(wd, M, new Rect(ox, oy, mw, mh));
             if (CoreArea(1))  // the core's one outline (GridRooms.cs)

@@ -1247,6 +1247,7 @@ namespace Arena
                 }
             var cover = new List<Solid>();
             var pits = new List<Solid>();
+            var lows = new List<Solid>();  // the cells' low walls (LowWalls.cs)
             var shifts = new List<ShiftWall>();  // the cells' and core plan's shifting walls (ShiftingWalls.cs)
             var floors = new List<MovingFloor>();  // the cells' moving floors (MovingFloors.cs)
             var plates = new List<WirePlate>();
@@ -1272,6 +1273,7 @@ namespace Arena
                 if (gridRun && !cr.Floating && !IsHospital(cr) && CellLayouts.OnLattice(cr))
                 {
                     CellLayouts.AddPits(pits, cr, plans);  // its cells' pits (the Cell Editor's PIT: CellLayouts.AddPits)
+                    CellLayouts.AddLowWalls(lows, cr, plans);
                     if (cr.Surprise != 1 + (int)SurpriseShape.Stash)
                     {
                         ShiftingWalls.AddCell(shifts, cr, plans);  // (where its cells' walls go: AddCover)
@@ -1312,7 +1314,7 @@ namespace Arena
             var built = new World
             {
                 Name = "Expanding",
-                Areas = areas, Doors = doors.ToArray(), Arrivals = arrivals.ToArray(), Portals = new WorldPortal[0], Spans = spans.ToArray(), Cover = cover.ToArray(), Pits = pits.ToArray(), NodeSpots = spots,
+                Areas = areas, Doors = doors.ToArray(), Arrivals = arrivals.ToArray(), Portals = new WorldPortal[0], Spans = spans.ToArray(), Cover = cover.ToArray(), Pits = pits.ToArray(), LowWalls = lows.ToArray(), NodeSpots = spots,
                 Min = new V2(minX, minY), Max = new V2(maxX, maxY),
                 Hub = 0, Core = core, GridCore = gridRun, Shifts = shifts.ToArray(), Floors = floors.ToArray(), Plates = plates.ToArray(), Levers = levers.ToArray(),
             };

@@ -177,6 +177,13 @@ namespace Arena
                 more.Append(",\n                Sets = ").Append(SetsCode(f[15]));
             if (Field(f, 16).Length > 0)
                 more.Append(",\n                Node = new[] { ").Append(f[16].Replace(",", ", ")).Append(" }");
+            if (Field(f, 17).Length > 0)
+            {
+                var calls = new List<string>();
+                foreach (var v in Items(f[17]))
+                    calls.Add(Call("W", v));
+                more.Append(",\n                LowWalls = ").Append(NewArray(calls));
+            }
             return "new CellLayout { Name = \"" + f[0] + "\",\n"
                 + "                Walls = " + Points(f[1], "W") + more + " }";  // (f[2..4], the retired slots, are left out)
         }

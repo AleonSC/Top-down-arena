@@ -81,6 +81,8 @@ namespace Arena
             botDodgeHoldT = Math.Max(0f, botDodgeHoldT - dt);
             if (parry || !BotCanDodge(me))
                 return;
+            if (me.Stats.Dodge != DodgeKind.Grapple && BotVault(ref move, ref dodge))
+                return;  // into a low wall: over it (LowWalls.cs)
             DodgeSkillOf(BotLevel, out float nerve, out float gap, out float sprintGap);
             if (me.Stats.Dodge == DodgeKind.Grapple)
             {

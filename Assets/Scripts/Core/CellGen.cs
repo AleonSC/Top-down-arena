@@ -15,7 +15,7 @@ namespace Arena
         public static CellLayout Empty(string name = "") => new CellLayout
         {
             Name = name, Walls = new int[0][],
-            Pits = new int[0][], SetTraps = new int[0][], Chests = new int[0][], Spawns = new SetSpawn[0], Shifters = new int[0][], Floors = new int[0][],
+            Pits = new int[0][], SetTraps = new int[0][], Chests = new int[0][], Spawns = new SetSpawn[0], Shifters = new int[0][], Floors = new int[0][], LowWalls = new int[0][],
         };
 
         // --- Where each thing is ------------------------------------------------------------------------------------------
@@ -46,6 +46,7 @@ namespace Arena
             Func<int[], bool> pt = t => In(t[0], t[1]);
             var s = split(l.Walls, box); p.Walls = s[0]; keep.Walls = s[1];
             s = split(l.Pits, t => t.Length == 3 ? pt(t) : box(t)); p.Pits = s[0]; keep.Pits = s[1];
+            s = split(l.LowWalls, box); p.LowWalls = s[0]; keep.LowWalls = s[1];
             s = split(l.SetTraps, t => { SetMid(t, out float x, out float y); return In(x, y); }); p.SetTraps = s[0]; keep.SetTraps = s[1];
             s = split(l.Chests, t => In(t[1], t[2])); p.Chests = s[0]; keep.Chests = s[1];
             s = split(l.Shifters, box); p.Shifters = s[0]; keep.Shifters = s[1];
@@ -56,7 +57,7 @@ namespace Arena
             return p;
         }
 
-        public static int Count(CellLayout p) => p.Walls.Length + p.Pits.Length
+        public static int Count(CellLayout p) => p.Walls.Length + p.Pits.Length + (p.LowWalls ?? new int[0][]).Length
             + (p.SetTraps ?? new int[0][]).Length + (p.Chests ?? new int[0][]).Length + (p.Spawns ?? new SetSpawn[0]).Length + (p.Shifters ?? new int[0][]).Length + (p.Floors ?? new int[0][]).Length;
 
         /// The box round everything in the piece {x0, y0, x1, y1} (a spot counts as a square round it).
@@ -66,6 +67,7 @@ namespace Arena
             Action<float, float, float, float> add = (a, b, c, d) => { x0 = Math.Min(x0, (int)a); y0 = Math.Min(y0, (int)b); x1 = Math.Max(x1, (int)Math.Ceiling(c)); y1 = Math.Max(y1, (int)Math.Ceiling(d)); };
             Action<float, float> spot = (x, y) => add(x - Sq / 2f, y - Sq / 2f, x + Sq / 2f, y + Sq / 2f);
             foreach (var w in p.Walls) add(w[0], w[1], w[0] + w[2], w[1] + w[3]);
+            foreach (var w in p.LowWalls ?? new int[0][]) add(w[0], w[1], w[0] + w[2], w[1] + w[3]);
             foreach (var w in p.Shifters ?? new int[0][]) add(w[0], w[1], w[0] + w[2], w[1] + w[3]);
             foreach (var w in p.Floors ?? new int[0][]) add(w[1], w[2], w[1] + w[3], w[2] + w[4]);
             foreach (var t in p.Pits) if (t.Length == 3) add(t[0] - t[2], t[1] - t[2], t[0] + t[2], t[1] + t[2]); else add(t[0], t[1], t[0] + t[2], t[1] + t[3]);
@@ -99,6 +101,7 @@ namespace Arena
             m.Sets = Array.ConvertAll(l.Sets ?? new CellSet[0], st => CellSets.Like(st, Map(CellSets.AsLayout(st), f, flip)));  // (its content sets move with it)
             m.Walls = all(l.Walls, t => box(t, 0));
             m.Pits = all(l.Pits, t => t.Length == 3 ? pt(t) : box(t, 0));
+            m.LowWalls = all(l.LowWalls, t => box(t, 0));
             m.Chests = all(l.Chests, t => { var r = (int[])t.Clone(); var q = f(t[1], t[2]); r[1] = q[0]; r[2] = q[1]; return r; });
             m.Spawns = Array.ConvertAll(l.Spawns ?? new SetSpawn[0], s => { var q = f(s.X, s.Y); return s.At(q[0], q[1]); });
             m.Node = l.Node == null ? null : f(l.Node[0], l.Node[1]);  // (the NODE spot moves with it)
@@ -143,6 +146,7 @@ namespace Arena
             var m = CellLayoutEdits.Clone(a);
             Func<int[][], int[][], int[][]> cat = (x, y) => { var l = new List<int[]>(x ?? new int[0][]); foreach (var t in y ?? new int[0][]) l.Add((int[])t.Clone()); return l.ToArray(); };
             m.Walls = cat(a.Walls, b.Walls);
+            m.LowWalls = cat(a.LowWalls, b.LowWalls);
             m.Pits = cat(a.Pits, b.Pits); m.SetTraps = cat(a.SetTraps, b.SetTraps); m.Chests = cat(a.Chests, b.Chests); m.Shifters = cat(a.Shifters, b.Shifters); m.Floors = cat(a.Floors, b.Floors);
             var s = new List<SetSpawn>(a.Spawns ?? new SetSpawn[0]); s.AddRange(b.Spawns ?? new SetSpawn[0]); m.Spawns = s.ToArray();
             if (m.Node == null && b.Node != null)
@@ -180,15 +184,17 @@ namespace Arena
         {
             var only = Empty();
             only.Walls = p.Walls;
+            only.LowWalls = p.LowWalls ?? new int[0][];
             var pits = new List<int[]>();
             foreach (var t in p.Pits) if (t.Length == 4) pits.Add(t);
             only.Pits = pits.ToArray();
-            return only.Walls.Length + only.Pits.Length == 0 ? null : Bounds(only);
+            return only.Walls.Length + only.LowWalls.Length + only.Pits.Length == 0 ? null : Bounds(only);
         }
 
         static int GridOf(CellLayout p)
         {
             foreach (var w in p.Walls) if (w[2] % Sq != 0 || w[3] % Sq != 0) return Sq / 2;  // (a thin wall: by its size, as a turned piece may sit between squares)
+            foreach (var w in p.LowWalls ?? new int[0][]) if (w[2] % Sq != 0 || w[3] % Sq != 0) return Sq / 2;
             return Sq;
         }
 

@@ -46,6 +46,7 @@ namespace Arena
         public WallSpan[] Spans;
         public Solid[] Cover;
         public Solid[] Pits = new Solid[0];  // voids in the floor: a grid cell's placed pits (CellLayout.Pits, Pits.cs). Not walls: shots fly over, bodies fall in
+        public Solid[] LowWalls = new Solid[0];  // waist-high walls (CellLayout.LowWalls, LowWalls.cs): not in Walls or Cover, so they hide nothing
         public V2[] NodeSpots;             // the Expanding map's nodes (same order): where each stands now. A claimed chest or relic stands at the middle of its room (Expansion.NodeSpotIn); null if none
         public V2 Min, Max;                // the world's box
         public int Hub;                    // the hub's area index

@@ -638,6 +638,7 @@ namespace Arena
                 V2 stepFrom = e.Pos;
                 MoveEnemy(e, tpos, edt);
                 KeepEnemyOffPits(e, stepFrom);  // walking never takes it into a pit (Pits.cs)
+                LowWallEnemy(e, stepFrom, edt);  // it climbs a low wall, or smashes it (LowWalls.cs)
                 RoomsKeepHome(e);  // a mini-boss can't charge out of its locked room (Rooms.cs)
                 // (Battle: woken sleepers in a wave's break are a fight too, BreakFoes in GatekeeperRoom.cs)
                 if (Battle && (e.DazeT > 0f || e.SmokeT > 0f))
@@ -997,7 +998,7 @@ namespace Arena
                 if (IsLateGame(e.Type))
                     v = LateMove(e, tpos, dir, dist, dt, ref speed);
             }
-            if (RoomsOn && !e.Def.IsBoss && !e.Def.Melee && e.Home < 0 && dist > 0.01f && SegBlocked(ActiveLayout, e.Pos, tpos, 4f))
+            if (RoomsOn && !e.Def.IsBoss && !e.Def.Melee && e.Home < 0 && dist > 0.01f && (SegBlocked(ActiveLayout, e.Pos, tpos, 4f) || LowWallCuts(e.Pos, tpos)))
                 v = dir;  // the Rooms map: a shooter with a wall between it and you comes round (steered) instead of holding its distance behind the wall
             V2 squadV = SquadMove(e, tpos, dir, v);  // squads keep together (Variety.cs)
             v = squadV.X == v.X && squadV.Y == v.Y ? SpaceMove(e, v) : squadV;  // personal space, unless a squad is placing it (EnemySpacing.cs)

@@ -868,6 +868,14 @@ static partial class Shot {
         typeof(ArenaApp).GetField("cedWork", f2).SetValue(app, work);
         ArenaApp.ShiftEdClockPin = float.Parse(Environment.GetEnvironmentVariable("CEDSHIFTAT") ?? "2.6", System.Globalization.CultureInfo.InvariantCulture);
       }
+      if (Environment.GetEnvironmentVariable("CEDLOW") != null)  // low walls on the layout (CEDLOW=1, Core/LowWalls.cs) beside two walls and a pit; CEDSEL=LowWall CEDSELIDX=n selects one; CEDTOOL=18: the LOW WALL tool
+      {
+        var lay = CellLayoutEdits.Clone(CellLayouts.All[ci]);
+        lay.Walls = new[] { new[] { 100, 100, 100, 50 }, new[] { 450, 400, 50, 100 } }; lay.Pits = new[] { new[] { 100, 450, 100, 100 } }; lay.SetTraps = new int[0][]; lay.Shifters = new int[0][];
+        lay.LowWalls = new[] { new[] { 225, 325, 200, 25 }, new[] { 250, 150, 150, 25 }, new[] { 125, 300, 25, 100 }, new[] { 450, 200, 100, 25 } };
+        var work = new CellLayout[CellLayouts.All.Length]; work[ci] = lay;
+        typeof(ArenaApp).GetField("cedWork", f2).SetValue(app, work);
+      }
       if (Environment.GetEnvironmentVariable("CEDFLOOR") != null)  // moving floors on the layout (CEDFLOOR=1, Docs/MovingFloors.md): two pits, a sliding PLATFORM, a sliding RETRACTING floor and a CRUMBLING one; CEDSEL=Floor CEDSELIDX=n selects one; CEDTOOL... the PIT tool's DRAW row: CEDFLOORDRAW=1
       {
         var lay = CellLayoutEdits.Clone(CellLayouts.All[ci]);
