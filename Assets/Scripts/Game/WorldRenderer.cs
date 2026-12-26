@@ -314,6 +314,7 @@ namespace Arena
                 if (!PvHidesMe(p))  // (first person: your own auras would fill the screen, Views/Projection)
                     DrawPlayerAuras(p, t);
             DrawStoneCracks();  // the Stonespear's slams (StonespearLook.cs)
+            DrawGroundGlitches();  // the floor breaking up under the Katana's Momentum Burst (GroundGlitchLook.cs)
             DrawStaffFloor(t);  // the Quarterstaff's Slam marks and Lighthouse runes (QuarterstaffLook.cs)
             foreach (var b in game.Bullets.Values)
                 if (b.Kind < Defs.SmallShot)
@@ -518,7 +519,7 @@ namespace Arena
                     DrawStandingShot(b, t, false);
             DrawQueenSwarm(t);  // QueenLook.cs
             DrawKnightDpsTop(t);  // Caught Steel's shards, the Gauntlet lying where it hit (KnightDpsLook.cs)
-            DrawKatanaMarks(t);  // the enemies a Momentum Burst marked, and its cracks (KatanaLook.cs)
+            DrawKatanaMarks(t);  // the enemies a Momentum Burst marked (KatanaLook.cs)
             DrawForbiddenTop(t);  // Forbidden Path's lock brackets and Blood Brands (ForbiddenPathLook.cs)
             DrawAstralTop(t);  // Astral Projection's spirits (AstralProjectionLook.cs)
             DrawPossessTop(t);  // Possess: the aura, time ring and runes round the enemy a player is in (PossessLook.cs)
