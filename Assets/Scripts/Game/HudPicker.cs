@@ -64,7 +64,7 @@ namespace Arena
                 Ui.Glow(new Rect(W / 2f - CrtUi.TitleWidth(title, (int)(titleSize * 1.3f)) / 2f, titleR.center.y - titleSize * 0.35f, CrtUi.TitleWidth(title, (int)(titleSize * 1.3f)), titleSize * 0.7f), titleCol, 0.16f);
             CrtUi.Title(titleR, title, (int)(titleSize * 1.3f), Color.Lerp(titleCol, Color.white, 0.8f), TextAnchor.MiddleCenter, fxReduced);
             int more = me.PendingPicks + me.PendingLegendary + me.PendingMods + me.PendingCards + me.PendingMilestones + me.PrizePicks - 1;
-            string sub = me.OfferLegendary ? "PICK A LEGENDARY UPGRADE" : me.OfferMod ? "PICK HOW YOUR SHOTS BEHAVE" : me.OfferStart ? "PICK ONE TO START YOUR HAND" : me.OfferWave ? "PICK ONE ROOM FOR YOUR HAND" : me.OfferCards ? "PICK A CARD OR A FLOOR KIT  ·  WEAPON MODS ARE AT THE ARMS DEALER" : me.OfferMilestone ? "LEVEL " + me.Level + "  ·  PICK ONE MILESTONE UPGRADE" : me.OfferPrize ? "RARE OR BETTER  ·  PICK ONE" : "LEVEL " + me.Level + "  ·  PICK ONE";
+            string sub = me.OfferLegendary ? "PICK A LEGENDARY UPGRADE" : me.OfferMod ? "PICK HOW YOUR SHOTS BEHAVE" : me.OfferStart ? "PICK ONE TO START YOUR HAND" : me.OfferWave ? "PICK ONE ROOM FOR YOUR HAND" : me.OfferCards ? "PICK A ROOM" + (Expansion.RoomKitsOn ? " OR A FLOOR KIT" : " FOR YOUR HAND") + "  ·  WEAPON MODS ARE AT THE ARMS DEALER" : me.OfferMilestone ? "LEVEL " + me.Level + "  ·  PICK ONE MILESTONE UPGRADE" : me.OfferPrize ? "RARE OR BETTER  ·  PICK ONE" : "LEVEL " + me.Level + "  ·  PICK ONE";
             if (more > 0)
                 sub += "  ·  " + more + " MORE AFTER THIS";
             NotePart("pick.title", titleR);

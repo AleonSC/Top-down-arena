@@ -24,7 +24,7 @@ namespace Arena
             float sy = S.y + 8f;
             bool lampOn = calm || Mathf.Repeat(t, 1.2f) < 0.6f;
             CrtUi.Text(new Rect(S.x + 20f, sy, 240f, 20f), (lampOn ? "● " : "  ") + "MAP RESET", 15, lampOn ? CrtStyle.Gold : dim, TextAnchor.MiddleLeft, false, calm);
-            CrtUi.Text(new Rect(S.x, sy, S.width, 20f), "MAP " + game.MapNumber + " DONE  ·  ROOM KITS KEPT  ·  HALF YOUR SPENT VECTORS BACK", 15, dim, TextAnchor.MiddleCenter, false, calm);
+            CrtUi.Text(new Rect(S.x, sy, S.width, 20f), "MAP " + game.MapNumber + " DONE  ·  " + (Expansion.RoomKitsOn ? "ROOM KITS KEPT  ·  " : "") + "HALF YOUR SPENT VECTORS BACK", 15, dim, TextAnchor.MiddleCenter, false, calm);
             CrtUi.Text(new Rect(S.xMax - 220f, sy, 200f, 20f), "VOTE ENDS " + secs, 15, secs <= 5 ? CrtStyle.Gold : dim, TextAnchor.MiddleRight, false, calm);
             DkBar(new Rect(S.x + 20f, sy + 24f, S.width - 40f, 2f), game.KeepsakeLeft / Game.KeepsakeTime, CrtStyle.Gold);
             DkTitle(new Rect(S.x, S.y + 38f, S.width, 54f), "KEEP ONE ROOM", 46, CrtStyle.Ink, TextAnchor.MiddleCenter);

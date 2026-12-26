@@ -235,8 +235,8 @@ static partial class Program
         var palC = cg.Players.Values.FirstOrDefault(p => p.Name == "Pal");
         Console.WriteLine("  expanding continued: arena expanding {0}/{1}, rooms {2} (client {3}), owner {4} (pal {5}), kits {6} (client {7}), pal vectors {8} (client {9}), shelf {10} sold {11} restocks {12} areas {13}",
             g.ExpandingOn, cg.ExpandingOn, g.Expanded.Count, cg.Expanded.Count, g.Expanded.FirstOrDefault(r => r.X == 1600 && r.Y == 300).Owner, pal?.Id, g.RoomTokens.Count, cg.RoomTokens.Count, pal?.Vectors, palC?.Vectors, pal?.Shelf[0], pal?.ShelfSold, pal?.Restocks, g.CurrentWorld.Areas.Length);
-        Check(g.ExpandingOn && cg.ExpandingOn && g.Expanded.Count == rooms && cg.Expanded.Count == rooms && pal != null && g.Expanded.Any(r => r.X == 1600 && r.Y == 300 && r.Owner == pal.Id) && g.RoomTokens.Count == 1 && cg.RoomTokens.Count == 1,
-            "continuing an Expanding run rebuilds its map and kits on every game, the drawn room going to whoever took its seat");
+        Check(g.ExpandingOn && cg.ExpandingOn && g.Expanded.Count == rooms && cg.Expanded.Count == rooms && pal != null && g.Expanded.Any(r => r.X == 1600 && r.Y == 300 && r.Owner == pal.Id) && g.RoomTokens.Count == 0 && cg.RoomTokens.Count == 0,
+            "continuing an Expanding run rebuilds its map on every game (its retired room kit dropped), the drawn room going to whoever took its seat");
         Check(pal != null && pal.Vectors == 31 && palC?.Vectors == 31 && pal.Shelf[0] == fortitude && pal.ShelfSold == 1 && pal.Restocks == 1,
             "each seat gets back its vectors and shop shelf");
         Run(s, dt, 15f, () => g.State == MatchState.Fighting);
@@ -266,7 +266,7 @@ static partial class Program
         Run(s, dt, 2f, () => g.Expanded.Count == CoreBoxes && cg.Expanded.Count == CoreBoxes);
         pal = g.Players.Values.FirstOrDefault(p => p.Name == "Pal");
         Check(Expansion.OldCore(older.Rooms) == false && g.Expanded.Count == CoreBoxes && cg.Expanded.Count == CoreBoxes && g.Expanded.All(Expansion.IsGridCore) && g.Openings.Count == Expansion.GridCoreCuts().Count
-              && !g.Nodes.Any(n => n.X == 3950) && pal != null && pal.Vectors == 31 + 12 && pal.MapSpent == 0 && g.RoomTokens.Count == 1,
+              && !g.Nodes.Any(n => n.X == 3950) && pal != null && pal.Vectors == 31 + 12 && pal.MapSpent == 0,
             "a run saved on the old 2 x 1 core goes on from the bare square one on every game, each seat paid back all its map cost (" + g.Expanded.Count + " rooms, " + pal?.Vectors + " vectors)");
         host.Leave(""); client.Leave("");
     }
