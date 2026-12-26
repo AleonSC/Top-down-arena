@@ -93,7 +93,7 @@ namespace Arena
                 return 1f;
             float ratio = 0f;
             foreach (var p in Players.Values)
-                ratio += BuildPower(p.Stats) / Math.Max(0.01f, TypicalPower(p.Role, p.FirstAbility, Wave));
+                ratio += BuildPower(p.Stats) / BuffRooms.Power(BuffRoomsOn) / Math.Max(0.01f, TypicalPower(p.Role, p.FirstAbility, Wave));
             ratio /= Players.Count;
             return BossScaleFor(ratio);
         }

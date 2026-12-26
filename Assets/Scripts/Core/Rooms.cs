@@ -50,9 +50,6 @@ namespace Arena
 
         /// Room rounds start at this zoom, with a prompt to zoom out (CameraZoom.cs).
         public const float StartZoom = 1.5f;
-
-        /// Everything that hurts players hits this much harder while a grown Expanding arena is up (Game.RoomsDamageMult).
-        public static float EnemyDamageMult = 1.3f;  // (static, not const: the balance report tries others)
     }
 
     public partial class Game
@@ -63,9 +60,6 @@ namespace Arena
         /// The walled world is what you're playing in right now (not in a Data Gate's challenge or
         /// the Showcase).
         public bool RoomsOn => RoomsUp && ModeRules.Extras && !ShowcaseMode && !BossArenaUp;  // (a boss's own arena stands in for them: BossArenaGame.cs)
-
-        /// Enemy damage to players: Rooms.EnemyDamageMult in a grown Expanding arena, else 1 (Combat.cs).
-        public float RoomsDamageMult => RoomsOn && !SurvivalOn && ArenaKind == ArenaLayout.Expanding && Expansion.Grown(Expanded) ? Rooms.EnemyDamageMult : 1f;  // (Survival's big room is tuned at 1x; so is the Expanding arena's bare hub)
 
         /// The run's arena layout (Docs/ExpandingArena.md). The Campaign (a 100-wave run, Hunts.cs LongLegs) and Quick Play
         /// (QuickPlay.cs) are the Expanding arena; the Simple Arena modifier keeps it the open arena.

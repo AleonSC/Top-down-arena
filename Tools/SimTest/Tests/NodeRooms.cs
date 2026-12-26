@@ -157,6 +157,10 @@ static partial class Program
         var cycleField = typeof(Game).GetField("floatCycle", flags);
         cycleField.SetValue(g, -1);
         place.Invoke(g, null);
+        Check(!g.Expanded.Any(q => q.Kind == RoomKind.Node), "no node room waits on the map any more (owner Dec 26: cards place them)");
+        g.WaitingRooms = true;  // (as a saved run's were placed)
+        cycleField.SetValue(g, -1);
+        place.Invoke(g, null);
         var rooms = g.Expanded.Where(q => q.Kind == RoomKind.Node).ToList();
         Check(rooms.Count == 2 && rooms.All(q => q.Floating) && Expansion.NodeRoomsWaiting(g.Expanded, g.Nodes, NodeKind.Shrine) == 1 && Expansion.NodeRoomsWaiting(g.Expanded, g.Nodes, NodeKind.Relic) == 1,
             "a boss cycle places one shrine room and one relic room, both waiting (" + rooms.Count + ")");

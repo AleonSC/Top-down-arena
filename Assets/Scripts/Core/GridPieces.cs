@@ -24,13 +24,13 @@ namespace Arena
         public static bool PieceCardLoot(PieceCard c) => PieceMods.Loot.Get(PieceCardMods(c)) != 0;
 
         /// A card a Grid run can play: a piece, or a service card (one cell).
-        public static bool IsGridPieceCard(PieceCard c) => IsShapePieceCard(c) ? (int)ShapeOfPieceCard(c) < pieceShapeBase.Length : IsServiceCard(c);
+        public static bool IsGridPieceCard(PieceCard c) => IsShapePieceCard(c) ? (int)ShapeOfPieceCard(c) < pieceShapeBase.Length : IsServiceCard(c) || RoomCards.Is(c);
 
-        /// The shape a Grid card builds: its piece, or a single cell for a service card.
-        public static PieceShape PieceShapeOf(PieceCard c) => IsShapePieceCard(c) ? ShapeOfPieceCard(c) : PieceShape.Mono;
+        /// The shape a Grid card builds: its piece, a named room's own shape (RoomCards.cs), or a single cell for a service card.
+        public static PieceShape PieceShapeOf(PieceCard c) => IsShapePieceCard(c) ? ShapeOfPieceCard(c) : RoomCards.Of(c)?.Shape ?? PieceShape.Mono;
 
-        /// A service card: a one-cell stall room that can't be built on a prize node (owner Nov 19).
-        public static bool IsStallCard(PieceCard c) => IsServiceCard(c);
+        /// A service card or a named room: a room with its own fixture, which can't be built on a prize node (owner Nov 19).
+        public static bool IsStallCard(PieceCard c) => IsServiceCard(c) || RoomCards.Is(c);
 
         /// One of these new rooms would enclose a chest, vector chest or relic node (opened or not: its fixture stays).
         public static bool CoversPrizeNode(IList<ExpansionRoom> made, IList<MapNode> nodes)
@@ -307,6 +307,11 @@ namespace Arena
             if (!Expansion.IsGridPieceCard(card))
                 return;
             string why;
+            if (Expansion.PieceShapeCells(Expansion.PieceShapeOf(card)) > CellsLeft)
+            {
+                DoLog("card refused (the map has " + CellsLeft + " cells left)");
+                return;
+            }
             var made = Expansion.PieceShapeRooms(Expanded, Expansion.PieceShapeOf(card), orient, x, y, out why);
             if (made == null)
             {
@@ -320,20 +325,33 @@ namespace Arena
             }
             bool piece = Expansion.IsShapePieceCard(card);
             int mods = Expansion.PieceCardMods(card);
+            var named = RoomCards.Of(card);  // (a named room: RoomCards.cs)
             for (int i = 0; i < made.Count; i++)
             {
                 var q = made[i];
                 q.Owner = id;
-                q.Arriving = piece && State == MatchState.Intermission;  // (a shape piece stays sealed till the wave starts: ArrivingRooms.cs)
+                q.Arriving = (piece || named != null && named.Guarded && !BossNext) && State == MatchState.Intermission;  // (sealed till the wave starts: ArrivingRooms.cs; before a boss a guarded room opens at once, so it can be won first)
                 if (piece)
                     q = PieceMods.ApplyRoom(q, mods);
+                else if (named != null)
+                {
+                    q.Kind = named.Kind;
+                    q.Mini = named.Kind == Arena.RoomKind.Buff ? (byte)named.Buff : named.Kind == Arena.RoomKind.Node ? (byte)((int)named.Node + 1) : (byte)MiniBossNow();
+                }
                 else
                     q.Kind = Expansion.CardRoomKind(card);
                 made[i] = q;
             }
             TakeCard(p, slot);
             DoLog(p.Name + " plays a " + Expansion.CardName(card) + " card at " + x + "," + y);
+            if (named != null && named.Kind == Arena.RoomKind.Node)
+                AddNodeOf(made[0], named.Node);  // (before the room goes out: its node stands in it from the first)
             BuildNow(id, made[0], made.GetRange(1, made.Count - 1));
+            if (named != null && named.Guarded)
+            {
+                PlantGuards(Expanded.FindIndex(q => q.X == made[0].X && q.Y == made[0].Y), -1, true);
+                PlantSetCameras(made);
+            }
             if (piece)
             {
                 PieceMods.OnPlaced(this, made, mods);
@@ -342,6 +360,15 @@ namespace Arena
                     PlaceSetChests(made, "piece");  // (the chests its cells place; RoomChests.cs, Docs/CleanSlate.md)
                 PlantSetCameras(made);  // (the cameras its cells place, SecurityCamera.cs; no random ones since Dec 5)
             }  // (the room went out unseen in BuildNow's list: RoomFog.cs)
+        }
+
+        /// Host: the node a placed relic or shrine room holds, in its middle (its design's NODE spot moves it): a relic of this boss cycle's faction.
+        void AddNodeOf(ExpansionRoom r, NodeKind kind)
+        {
+            var nd = new MapNode { X = (short)(r.X + r.W / 2), Y = (short)(r.Y + r.H / 2), Kind = kind };
+            if (kind == NodeKind.Relic)
+                nd.Rule = (byte)((int)Relics.NextOfFaction(QuickPlay.HomeWave(ComingBoss) / Expansion.Milestone - 1, Nodes) + 1);
+            Nodes.Add(nd);
         }
 
         /// Bot: plays the first card in its hand that fits somewhere, at the spot nearest what it builds toward (Pieces.cs BotCardGoal), else the first spot;
@@ -357,12 +384,12 @@ namespace Arena
                 var card = (PieceCard)me.Hand[slot];
                 if (!Expansion.IsGridPieceCard(card))
                     continue;
-                var options = Expansion.PlacementsForCard(Expanded, Nodes, card);
+                var options = CardPlacements(card);
                 if (options.Count == 0)
                     continue;
                 var pick = options[0];
-                bool vendor = Expansion.IsServiceCard(card);
-                V2? aim = vendor ? (V2?)(ExpansionWorld.Areas.Length > 0 ? ExpansionWorld.Areas[0].Mid : ArenaMid) : goal;  // a vendor goes by the hub, where everyone passes (Docs/ArmsDealer.md step 4)
+                bool vendor = Expansion.IsStallCard(card);
+                V2? aim = vendor ? (V2?)(ExpansionWorld.Areas.Length > 0 ? ExpansionWorld.Areas[0].Mid : ArenaMid) : goal;  // a vendor or named room goes by the hub, where everyone passes (Docs/ArmsDealer.md step 4)
                 if (aim.HasValue)
                 {
                     float best = float.MaxValue;

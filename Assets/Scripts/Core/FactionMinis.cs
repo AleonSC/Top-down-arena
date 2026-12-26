@@ -29,6 +29,9 @@ namespace Arena
     public partial class Game
     {
         /// The mini-boss for a room placed now: the next boss's faction's.
-        public EnemyType MiniBossNow() => FactionMinis.For(ApproachBossAt(System.Math.Max(1, Wave)));
+        public EnemyType MiniBossNow() => FactionMinis.For(ComingBoss);
+
+        /// The boss this stretch leads up to; in the break after a boss, already the next one.
+        public EnemyType ComingBoss => ApproachBossAt(System.Math.Max(1, BossSlot && State == MatchState.Intermission ? Wave + 1 : Wave));
     }
 }

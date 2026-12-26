@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace Arena
 {
     /// What a room of the Expanding arena does (Docs/ExpandingArena.md). rule rooms carry a path's ground and hazards.
-    public enum RoomKind : byte { Combat, Shop, Floor, BlackMarket, Gatekeeper, Opening, Link, Gate, Builder, Arms, Medic, Hospital, SafeRoom, Node }  // (Node: a node room, a shrine's or relic's one cell waiting on the grid, Docs/NodeRooms.md; Hospital: a Field Hospital's cell, there for a minute, FieldHospital.cs; SafeRoom: the Safe Room's, the same; Medic: the Medic, heals and revive tokens, Medic.cs; BlackMarket and Builder: retired Dec 2 (the Arms Dealer took the buildables, the shop room the piece cards); Arms: the Arms Dealer, Docs/ArmsDealer.md; Vendor and Gatekeeper: the floating rooms, Docs/FloatingRooms.md; Opening, Link and Gate: only in a round's proposals, a stretch of wall to open, a portal pair or a shutter gate on a door)
+    public enum RoomKind : byte { Combat, Shop, Floor, BlackMarket, Gatekeeper, Opening, Link, Gate, Builder, Arms, Medic, Hospital, SafeRoom, Node, Buff }  // (Buff: a buff room, a card's named room with a machine in it, BuffRooms.cs; Node: a node room, a shrine's or relic's one cell waiting on the grid, Docs/NodeRooms.md; Hospital: a Field Hospital's cell, there for a minute, FieldHospital.cs; SafeRoom: the Safe Room's, the same; Medic: the Medic, heals and revive tokens, Medic.cs; BlackMarket and Builder: retired Dec 2 (the Arms Dealer took the buildables, the shop room the piece cards); Arms: the Arms Dealer, Docs/ArmsDealer.md; Vendor and Gatekeeper: the floating rooms, Docs/FloatingRooms.md; Opening, Link and Gate: only in a round's proposals, a stretch of wall to open, a portal pair or a shutter gate on a door)
 
     /// A stretch of interior wall the team opened (the Expanding arena): a vertical wall at x = At from y = From to Till, or a horizontal one at y = At.
     public struct WallCut : IEquatable<WallCut>
@@ -36,6 +36,7 @@ namespace Arena
         public bool Spent;   // a chest that has been opened
         public byte Rule;    // a Breach loot node: its kind (Engineer.cs)
         public bool Hidden;  // fogged: its kind shows as "?" (off since Nov 18; NodeScouting.cs clears an old save's)
+        public const byte StandsHere = 255;  // a chest node's Drop: it stands right at its point (Game.AddClearChest), not in the middle of its cell
         public byte Drop;    // a relic node: the relic a player left in it, as RelicId + 1 (0: it still holds the relic rolled from its spot; Relics.cs)
         public bool Equals(MapNode o) => X == o.X && Y == o.Y && Kind == o.Kind && Spent == o.Spent && Rule == o.Rule && Hidden == o.Hidden && Drop == o.Drop;
         public V2 Pos => new V2(X, Y);
@@ -60,6 +61,7 @@ namespace Arena
         public bool Arriving;   // a piece placed in this break (ArrivingRooms.cs): walled shut until the next wave starts, then it bursts open
         public byte Tier;       // a mystery room's tier + 1 (a MysteryTier; 0: none): its cells take that tier's content sets (CellSets.cs)
         public byte Sets;       // a placed piece's modifiers that pick its cells' content sets (CellSets.RoomCombat, RoomLoot; PieceMods.cs)
+        public bool On;         // a guarded room (Expansion.Guarded) whose guards are beaten: a buff room gives its buff and its downside (BuffRooms.cs)
         public byte Piece;        // a drawn outline's piece (Expansion.PieceBase + n; an old save's 1 or 2: a retired bent hallway's leg): it opens full width onto its Parent (Expansion.Outline)
         public int X1 => X + W;
         public int Y1 => Y + H;
@@ -369,8 +371,8 @@ namespace Arena
                 return nd.Pos;  // a hallway keeps its chest where it was put (a mystery door's chest sits at the far end)
             if (OnLattice(rooms, group))  // a grid room (owner Nov 19): the node stands in the middle of the cell it was built in, not the room's
             {
-                if (plans != null && nd.Kind == NodeKind.Chest && CellLayouts.IsSetChestSpot(nd.Pos, plans))
-                    return nd.Pos;  // (a chest the cell's layout put somewhere else: Cell Editor)
+                if (nd.Kind == NodeKind.Chest && (nd.Drop == MapNode.StandsHere || plans != null && CellLayouts.IsSetChestSpot(nd.Pos, plans)))
+                    return nd.Pos;  // (a chest put on a clear spot, or one the cell's layout put somewhere else: Cell Editor)
                 if (nd.Kind != NodeKind.Chest && CellLayouts.NodeSpot(nd.Pos, plans, out V2 spot))
                     return spot;  // (a shrine or relic stands on its cell's NODE spot: Docs/NodeRooms.md)
                 double cx = GridX0 + (Math.Floor((nd.Pos.X - GridX0) / (double)GridCell) + 0.5) * GridCell;

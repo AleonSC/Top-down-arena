@@ -73,7 +73,7 @@ namespace Arena
             return w;
         }
 
-        /// More floor means more enemies (Rooms.EnemyDamageMult also makes its enemies hit harder).
+        /// More floor means more enemies.
         /// A lattice cell counts as the old 600 px cell's floor towards the crowd (owner Dec 1: the cells grew to 900 px for room to move, not for more enemies).
         const float LatticeCrowdShare = 600f * 600f / (Expansion.GridCell * Expansion.GridCell);
         /// The core's free rooms count as the two 100 px sides it had as 2 x 1 cells (owner Dec 25: it grew to 2 x 2 for room, not for more enemies).
@@ -106,7 +106,7 @@ namespace Arena
         /// Host: vectors from the Expanding arena's own sources (waves, Architect, Stashes, vector pickups).
         void AddVectors(Player p, int n)
         {
-            n = Draftsman(p, n);  // the Engineer's passive: +25% (Engineer.cs)
+            n = MintShare(p, Draftsman(p, n));  // the Engineer's passive: +25% (Engineer.cs); the Mints' (BuffRooms.cs)
             if (n > 0)
             {
                 p.Vectors += n;
@@ -249,6 +249,9 @@ namespace Arena
             return new V2(Rand(r.Min.X + mx, r.Max.X - mx), Rand(r.Min.Y + my, r.Max.Y - my));
         }
 
+        /// The game puts sealed mini-boss, relic and shrine rooms on the map to build towards. Off since Dec 26 (owner: they're cards you place
+        /// now, RoomCards.cs); a saved run's still open as a room reaches them.
+        public bool WaitingRooms;
         int floatCycle = -1;
         int miniCycle = -1;  // host: the boss cycle (its last boss's wave) whose mini-boss room is placed
         public const int MiniRoomWave = 5;  // the mini-boss room turns up on this wave of each boss cycle (ApproachWaveOf; owner Dec 1)
@@ -262,6 +265,8 @@ namespace Arena
         void PlaceFloatingRooms()
         {
             if (!IsHost || !ExpandingOn || !ModeRules.RunEvents)
+                return;
+            if (!WaitingRooms)
                 return;
             int cycle = (Wave - 1) / Expansion.Milestone;
             bool added = false;
@@ -450,6 +455,9 @@ namespace Arena
             RoomTokens.Clear();
             duelBoss.Clear();  // (GatekeeperRoom.cs: a duel from the last run's map must not outlive it)
             devQuietDuels.Clear();  // (DevRooms.cs: nor a forced-open duel room's quiet)
+            guardsLeft.Clear();  // (BuffRooms.cs)
+            BuffOnAt.Clear();
+            BuffOnLastAt = -99f;
             floatCycle = -1;
             miniCycle = -1;
             Expanded.Clear();
@@ -766,6 +774,7 @@ namespace Arena
             KeepsakeVotes.Clear();
             KeptHead = -1;
             duelBoss.Clear();
+            guardsLeft.Clear();  // (a room whose guards weren't beaten gets them back as the wave starts: BuffRooms.cs)
             SettleRoomFog();  // (the saved rooms keep their own fog)
             Expanded.Clear();
             foreach (var r in save.Rooms)
@@ -859,6 +868,7 @@ namespace Arena
                 w.Write(r.Arriving);
                 w.Write(r.Tier);
                 w.Write(r.Sets);
+                w.Write(r.On);
             }
         }
 
@@ -883,6 +893,7 @@ namespace Arena
                 room.Arriving = r.ReadBoolean();
                 room.Tier = r.ReadByte();
                 room.Sets = r.ReadByte();
+                room.On = r.ReadBoolean();
                 list.Add(room);
             }
             return list;
@@ -948,12 +959,15 @@ namespace Arena
             bool changed = rooms.Count != Expanded.Count, claimsOnly = false;
             for (int i = 0; !changed && i < rooms.Count; i++)
             {
-                var same = rooms[i]; same.Claimed = Expanded[i].Claimed; same.Unseen = Expanded[i].Unseen;
+                var same = rooms[i]; same.Claimed = Expanded[i].Claimed; same.Unseen = Expanded[i].Unseen; same.On = Expanded[i].On;
                 changed |= !same.Equals(Expanded[i]);
             }
-            if (!changed)  // (only a Stash's cache taken or a room seen: no rebuild, no build-in)
+            for (int i = 0; i < rooms.Count && i < Expanded.Count; i++)
+                if (rooms[i].On && !Expanded[i].On && RoomKey(rooms[i]) == RoomKey(Expanded[i]))
+                    NoteRoomOn(rooms[i]);  // (its turn-on look: BuffRooms.cs)
+            if (!changed)  // (only a Stash's cache taken, a room seen or turned on: no rebuild, no build-in)
                 for (int i = 0; i < rooms.Count; i++)
-                    if (rooms[i].Claimed != Expanded[i].Claimed || rooms[i].Unseen != Expanded[i].Unseen)
+                    if (rooms[i].Claimed != Expanded[i].Claimed || rooms[i].Unseen != Expanded[i].Unseen || rooms[i].On != Expanded[i].On)
                     {
                         Expanded[i] = rooms[i];
                         claimsOnly = true;

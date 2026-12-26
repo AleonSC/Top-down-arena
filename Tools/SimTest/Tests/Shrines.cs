@@ -53,7 +53,8 @@ static partial class Program
         place(Expansion.MakePieceCard(PieceShape.Mono), PieceShape.Mono);
         Check(g.Nodes.Count == nodes0, "a piece whose cells place no chest holds none (nothing is rolled)");
         place(Expansion.MakePieceCardMods(PieceShape.Mono, PieceMods.Loot.Set(0, (int)ChestKind.Piece + 1)), PieceShape.Mono);
-        Check(g.Nodes.Count == nodes0, "a Loot piece with no chest spot holds none");
+        var clear = g.Nodes.Skip(nodes0).ToList();
+        Check(clear.Count == 1 && clear[0].Rule == (int)ChestKind.Piece + 1 && g.NodeSpot(nodes0).CloserThan(clear[0].Pos, 1f), "a Loot piece with no chest spot has its chest on a clear spot (owner Dec 26)");
         var chestCell = CellGen.Empty("Chest test");
         chestCell.Chests = new[] { new[] { (int)ChestKind.Relic + 1, 150, 150 }, new[] { (int)ChestKind.Generic + 1, 450, 450 } };
         CellLayouts.All = new[] { chestCell };
@@ -86,6 +87,7 @@ static partial class Program
         var placeFloating = typeof(Game).GetMethod("PlaceFloatingRooms", flags);
         typeof(Game).GetField("floatCycle", flags).SetValue(g, -1);
         int nodes2 = g.Nodes.Count;
+        g.WaitingRooms = true;  // (off since Dec 26: they're cards now, RoomCards.cs; a saved run's still work)
         placeFloating.Invoke(g, null);
         var fresh = g.Nodes.Skip(nodes2).ToList();
         var freshRelics = fresh.Where(nd => nd.Kind == NodeKind.Relic).ToList();

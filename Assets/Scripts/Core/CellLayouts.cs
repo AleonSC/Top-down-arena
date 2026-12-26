@@ -874,6 +874,35 @@ namespace Arena
             return false;
         }
 
+        /// The spot nearest `want` in this room that a chest can stand on: off its cells' walls, low walls and pits, out of its doorways and
+        /// `ChestApart` from the spots taken; `want` itself if there is none.
+        public static V2 ClearSpot(V2 want, ExpansionRoom r, Dictionary<long, CellPlan> plans, IList<V2> taken)
+        {
+            const float edge = 120f, step = 30f, door = 190f;
+            V2 best = want;
+            float bestD = float.MaxValue;
+            for (float y = r.Y + edge; y <= r.Y1 - edge; y += step)
+                for (float x = r.X + edge; x <= r.X1 - edge; x += step)
+                {
+                    var p = new V2(x, y);
+                    float d = p.DistanceTo(want);
+                    if (d >= bestD || Blocked(p, 44f, plans))
+                        continue;
+                    bool clear = true;
+                    for (float m = r.X + Expansion.GridCell / 2f; clear && m < r.X1; m += Expansion.GridCell)  // (a door stands in the middle of a cell's side)
+                        clear = p.DistanceTo(new V2(m, r.Y)) >= door && p.DistanceTo(new V2(m, r.Y1)) >= door;
+                    for (float m = r.Y + Expansion.GridCell / 2f; clear && m < r.Y1; m += Expansion.GridCell)
+                        clear = p.DistanceTo(new V2(r.X, m)) >= door && p.DistanceTo(new V2(r.X1, m)) >= door;
+                    if (clear && taken != null)
+                        foreach (var t in taken)
+                            clear &= p.DistanceTo(t) >= ChestApart;
+                    if (clear) { best = p; bestD = d; }
+                }
+            return best;
+        }
+
+        public const float ChestApart = 130f;  // two chests on clear spots stand at least this far apart
+
         /// Where a group's member stands: the wanted spot, or one nearer the group's middle if a wall is there.
         public static V2 Clear(V2 want, V2 mid, Dictionary<long, CellPlan> plans)
         {

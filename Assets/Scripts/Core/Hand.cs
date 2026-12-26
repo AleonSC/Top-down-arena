@@ -7,7 +7,8 @@ namespace Arena
     /// service and utility cards, which build one cell. New values go at the end. Box to Chamfer and MiniBoss were the old room cards (retired
     /// with them, Nov 18), and BuilderShop and Market (the Builder Shop and Black Market, folded into the shop room and the Arms Dealer, Dec 2):
     /// kept so the codes stay the same.
-    public enum PieceCard : ushort { None, Box, Hall, Ring, Cross, LHall, THall, Chamfer, MiniBoss, BuilderShop, Shop, Market, Arms, Medic }
+    public enum PieceCard : ushort { None, Box, Hall, Ring, Cross, LHall, THall, Chamfer, MiniBoss, BuilderShop, Shop, Market, Arms, Medic,
+        Foundry, ServerRoom, Bunker, Infirmary, Mint, Academy, Treasury, LootRoom, MiniBossRoom, RelicRoom, ShrineRoom }  // (the named rooms: RoomCards.cs, in its table's order)
 
     public static partial class Expansion
     {
@@ -33,7 +34,7 @@ namespace Arena
                 case PieceCard.Shop: return "Shop";
                 case PieceCard.Arms: return "Arms Dealer";
                 case PieceCard.Medic: return "Medic";
-                default: return "";
+                default: return RoomCards.Of(c)?.Name ?? "";
             }
         }
 
@@ -47,12 +48,14 @@ namespace Arena
                 case PieceCard.Shop: return "A one-cell shop: upgrade cards, piece cards, selling and floor kits for vectors. Safe, no enemies spawn in it.";
                 case PieceCard.Arms: return "A one-cell Arms Dealer: weapon mods, teleporters and traps for vectors. Safe, no enemies spawn in it.";
                 case PieceCard.Medic: return "A one-cell Medic: full heals and revive tokens for vectors. Safe, no enemies spawn in it.";
-                default: return "";
+                default:
+                    var d = RoomCards.Of(c);
+                    return d == null ? "" : d.Gives + ". " + d.Costs + ".";
             }
         }
 
         /// A card's base price in vectors (the shop room charges three quarters of it, BuilderShop.cs).
-        public static int CardPrice(PieceCard c) => IsShapePieceCard(c) ? PieceCardPrice(c) : 30;  // (a service card: no shop sells one; a price for completeness)
+        public static int CardPrice(PieceCard c) => IsShapePieceCard(c) ? PieceCardPrice(c) : RoomCards.Price;
     }
 
     public partial class Game
@@ -142,18 +145,16 @@ namespace Arena
             }
         }
 
-        /// Host: the starting piece pick's two cards (Expansion.GridStartOffer), seeded per player.
-        int[] StartCardOffer(Player p) => Array.ConvertAll(Expansion.GridStartOffer(expandSeed + p.Id * 31), c => (int)c);
+        /// Host: the starting card pick's two cards, seeded per player: the first map's relic room, and a rolled room (RoomCards.cs).
+        int[] StartCardOffer(Player p) => CardCodes(RoomCards.Offer(new DetRandom(expandSeed + p.Id * 31), 2, Expanded, PieceCard.RelicRoom));
 
-        /// Host: a wave card pick's two cards: the round's basic piece (Expansion.GridRoundCard) and a dropped card (Expansion.GridDropCard), seeded per player and wave.
+        static int[] CardCodes(List<PieceCard> cards) => cards.ConvertAll(c => (int)c).ToArray();
+
+        /// Host: a wave card pick's two cards, seeded per player and wave: a map's first pick has its mini-boss room; else a copy of a buff room you have (if any) and a rolled room.
         int[] WaveCardOffer(Player p)
         {
             var rng = new DetRandom(expandSeed * 31 + Wave * 1009 + p.Id * 67);
-            int basic = (int)Expansion.GridRoundCard(rng, Wave);
-            int drop = basic;
-            for (int tries = 0; drop == basic && tries < 20; tries++)
-                drop = (int)Expansion.GridDropCard(rng, Math.Max(1, Wave));
-            return new[] { basic, drop };
+            return CardCodes(RoomCards.Offer(rng, 2, Expanded, FirstWavePick ? PieceCard.MiniBossRoom : PieceCard.None));
         }
 
         /// Host, when a wave is cleared (before the round opens): a regular wave gives each player a 1 in CardWaveChance card. A boss
@@ -168,15 +169,14 @@ namespace Arena
             {
                 var rng = new DetRandom(expandSeed * 13 + Wave * 977 + ids[i] * 61);
                 if (rng.Int(CardWaveChance) == 0)
-                    GiveCard(Players[ids[i]], Expansion.GridDropCard(rng, Wave), "wave drop");
+                    GiveCard(Players[ids[i]], RoomCards.Roll(rng), "wave drop");
             }
             Free(ids);
         }
 
-        /// Host: a chest node was opened: everyone gets a card (Expansion.GridDropCard).
-        /// The piece a piece chest offers this player (seeded from its node, so a reload offers the same): they take it or scrap it for vectors
+        /// The room card a piece chest offers this player (seeded from its node, so a reload offers the same): they take it or scrap it for vectors
         /// (Props.cs LootKind.Card).
-        PieceCard ChestCardFor(Player p, int nodeIndex) => Expansion.GridDropCard(new DetRandom(expandSeed * 7 + nodeIndex * 131 + p.Id * 17 + Wave), Wave);
+        PieceCard ChestCardFor(Player p, int nodeIndex) => RoomCards.Roll(new DetRandom(expandSeed * 7 + nodeIndex * 131 + p.Id * 17 + Wave));
 
         /// What a bot builds toward: the nearest sealed room waiting off the map (not a mini-boss's), else the nearest unclaimed node (null if none).
         V2? BotCardGoal()

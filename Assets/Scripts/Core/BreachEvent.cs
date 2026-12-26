@@ -217,7 +217,7 @@ namespace Arena
             var made = new List<ExpansionRoom>();
             foreach (var b in breachCache)
             {
-                if (Expansion.BoughtCount(Expanded) > Expansion.MaxRooms - 2)
+                if (Expansion.BoughtCount(Expanded) > Expansion.MaxRooms - 2 || Expansion.StashCount(Expanded) >= Expansion.MaxStashes)
                     break;
                 if (EventMark.HasValue && b.Pos.CloserThan(EventMark.Value, 3f))
                     continue;  // (the gold breach's room opens there later)
