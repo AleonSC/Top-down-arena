@@ -71,7 +71,9 @@ namespace Arena
             DrawDragPylon(z.Pos, age, fold, t, z.Radius, med, to);
             if (med)  // a Med Pylon: its laser locked on the teammate it heals (the host's pick, Zone.Rider), on their drawn spot
             {
-                if (to.HasValue)
+                if (to.HasValue && AbThing("MedPylon"))
+                    AbMedBeam(z.Pos, to.Value, t);  // (Views/Models/AbilityEngines.cs)
+                else if (to.HasValue)
                     DrawMedBeam(PylonMuzzle(z.Pos, to.Value), to.Value, t);
                 return;
             }
@@ -239,6 +241,11 @@ namespace Arena
         /// a barrel turned to aimAt (the teammate); the Drag Pylon's a coil dish that spins slowly.
         void DrawPylonBody(V2 at, float k, float t, Rgba ink, bool med, V2? aimAt)
         {
+            if (AbThing(med ? "MedPylon" : "DragPylon"))  // (Views/Models/AbilityEngines.cs)
+            {
+                AbPylon(at, k, t, ink, med, aimAt);
+                return;
+            }
             Rgba acc = med ? PyHeal : ink;
             Circle(at + new V2(3f, 5f), 26f * k, new Rgba(0f, 0f, 0f, 0.35f), 18);
             for (int i = 0; i < 3; i++)  // the feet

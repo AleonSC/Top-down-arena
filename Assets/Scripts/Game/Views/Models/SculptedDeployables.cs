@@ -180,6 +180,12 @@ namespace Arena
         {
             if (wall <= 0.01f || !MsThingBegin(z.Id, z.Pos + V2.FromAngle(z.Aim) * jit, z.Aim, 1f, CoverLed, 60f, (int)(wall * 40f) + (int)(arm * 40f) * 64 + (int)(dmg * 20f) * 4096 + (led > 0.5f ? 1 << 20 : 0), 1f, flash))
                 return;
+            if (BmAb("Cover"))
+            {
+                AbCover(z, wall, arm, dmg, led);
+                MsThingEnd();
+                return;
+            }
             float th = Game.CoverThick, half = Game.CoverHalf * Mathf.Min(1.05f, wall), h = 30f;
             Rgba top = CoverTop.Mix(CoverWorn, dmg), dark = CoverSide, hz = dmg > 0.5f ? CoverHazard.Mix(CoverWorn, 0.45f) : CoverHazard;
             msGloss = 0.6f * (1f - dmg);
@@ -273,6 +279,12 @@ namespace Arena
         {
             if (!MsThingBegin(z.Id, z.Pos, z.Aim, 0.7f + 0.3f * drop, lit ? ClayRed : ClayEdge, 26f, (lit ? 1 : 0) + (spare ? 2 : 0) + (int)(drop * 8f) * 4))
                 return;
+            if (BmAb("Claymore"))
+            {
+                AbClaymore(lit, spare);
+                MsThingEnd();
+                return;
+            }
             msGloss = 0.35f;
             for (int i = 0; i < 6; i++)
             {
@@ -322,8 +334,15 @@ namespace Arena
         /// Rod Cage's rod: a finned mast on a foot of four claws, coils up it, its orb alight.
         void MsStormRod(Zone z, float drop, float fade, float t)
         {
-            if (!MsThingBegin(z.Id, z.Pos, 0.6f, 1f, StormBlue, 44f, 0, fade, 0f, (1f - drop) * 40f))
+            bool made = AbMade("StormRod");  // (its light moves: posed afresh each frame)
+            if (!MsThingBegin(z.Id, z.Pos, 0.6f, 1f, StormBlue, 44f, made ? FormPose(t) : 0, fade, 0f, (1f - drop) * 40f))
                 return;
+            if (made && BmAb("StormRod"))
+            {
+                AbStormRod(z, t);
+                MsThingEnd();
+                return;
+            }
             Rgba steel = new Rgba(0.34f, 0.41f, 0.53f), dark = new Rgba(0.18f, 0.22f, 0.3f);
             msGloss = 0.8f;
             for (int i = 0; i < 4; i++)

@@ -36,6 +36,11 @@ namespace Arena
                 Circle(c + new V2(0f, -7f), 2.5f + pulse, new Rgba(1f, 0.85f, 0.8f, 0.9f), 10);
                 Circle(c, 6f + 26f * f, new Rgba(0f, 0f, 0f, 0.15f + 0.3f * f), 24);  // the shadow grows as it comes down
                 float fall = (1f - f) * (1f - f) * 520f;
+                if (AbThing("ArmorCrate"))  // (Views/Models/AbilityEngines.cs)
+                {
+                    AbCrate("ArmorCrate", z, fall, 0f, 1f, VestGold, t);
+                    return;
+                }
                 V2 at = c + new V2(0f, -fall);
                 float s = 0.6f + 0.4f * f;
                 Line(at + new V2(-20f, -16f) * s, at + new V2(0f, -70f) * s, 1f, new Rgba(0.75f, 0.85f, 1f, 0.5f));
@@ -59,7 +64,10 @@ namespace Arena
             }
             float open = MathX.Clamp01(since / Game.ArmorOpen);
             open = 1f - (1f - open) * (1f - open);
-            DrawArmorCrate(c, 1f, open, MathX.Clamp01(z.T / Game.ArmorFold));
+            if (AbThing("ArmorCrate"))
+                AbCrate("ArmorCrate", z, 0f, open, MathX.Clamp01(z.T / Game.ArmorFold), VestGold, t);
+            else
+                DrawArmorCrate(c, 1f, open, MathX.Clamp01(z.T / Game.ArmorFold));
         }
 
         /// The crate: gunmetal with crossed straps and a steel chevron-shield stencil while shut; `open` (0-1) lets its four riveted
@@ -116,6 +124,11 @@ namespace Arena
             Arc(c, 19f, 1.5f, VestSteel.WithAlpha(0.55f), 32);
             if (!fxReduced)
                 Arc(c, 23f, 1.2f, VestSteel.WithAlpha(0.35f), 10, t * 2f + o.Id, 1.1f);
+            if (AbThing("ArmorCrate"))
+            {
+                AbVest(o, t);
+                return;
+            }
             c += new V2(0f, bob);
             // the carrier: two shoulder straps over a body, a front plate
             V2 ls = c + new V2(-5f, -13f), rs = c + new V2(5f, -13f);

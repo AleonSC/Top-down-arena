@@ -35,6 +35,11 @@ namespace Arena
                 for (int k = 0; k < 4; k++)
                     Arc(c, Shrines.Reach + 38f, 3f, ink.WithAlpha(0.5f), 8, t * 0.5f + k * MathX.Tau / 4f, 0.5f);
             }
+            if (AbThing("Shrine"))  // (Views/Models/AbilityEngines.cs)
+            {
+                AbShrine(c, used, ink, pulse, t);
+                return;
+            }
             // the plinth: an octagon of stone, a lighter top, a lit seam
             Polygon(c + new V2(0f, 4f), 42f, 8, MathX.Tau / 16f, new Rgba(0f, 0f, 0f, 0.35f));
             PvThing(c, 40f, 0f, 0.4f);  // (the 3D view: the stone, its posts and the cross floating over it, Views/Models/ReliefThings.cs)

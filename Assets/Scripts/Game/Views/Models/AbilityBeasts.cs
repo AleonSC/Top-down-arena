@@ -28,6 +28,8 @@ namespace Arena
                 case MinionKind.SkeletonGuard: return BmSkeleton(m, t);
                 case MinionKind.SoulLantern: return BmSoulLantern(m, t);
                 case MinionKind.ThrownScythe: case MinionKind.TwinScythe: return BmScythes(m);
+                case MinionKind.Turret: return BmSentry(m);
+                case MinionKind.VectorBlock: return BmVectorBlock(m);
             }
             return false;
         }
