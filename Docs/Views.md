@@ -207,6 +207,8 @@ Opera stage, Sun and moon temple, Basalt deep, Graveyard, Event horizon, Storm c
 - **Still on the floor, on purpose:** warnings, lanes, aim lines, runes and sigils, cracks, scorches, puddles, shadows, buff rings. In an effect: `EfDown()` before, `EfUp()` after.
 - **With a shape of its own:** the solids in `EffectSolids.cs` (`EfCrystal`, `EfSweep`, `EfWave`, `EfDome`, `EfFlame`, `EfBolt`, `EfPlate`, `EfPillar`, `EfHoop`, ...): each does nothing, or is false, in Top-down.
 - **Top-down's "up":** a look that moves something up the screen (`-y`) to say it is high needs a real height in the 3D view: leave the `-y` out when `Ef3D` and use `EfUp(z)`.
+- **A body off the floor** (a leap, an uppercut): `PvAloft(z)` before its stand (`PvStandEnemy`, `PvStandPlayer`), `PvAloft(0f)` after. Its model, card, lids and
+  effects rise together, its floor ring stays and its shadow slips out from under it. A body turned over in the air is `LeanAbout` (`DodgeLook.cs`).
 - **What a player turns into** (golems, the tank, the beast, the ball, the ink giant) is a figure from the kit: `SculptedForms.cs`.
 - **See them all:** `python3 Tools/Preview/fxaudit.py cast` (or `fire`, `alt`, `fx`, `all`): labelled sheets, and how much of each effect still lies on the floor.
 

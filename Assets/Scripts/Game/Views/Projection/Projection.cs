@@ -180,7 +180,7 @@ namespace Arena
                 return;
             PvReliefEnd();
             pvMode = 0;
-            PvBodyShadow(at, r);  // (CastShadows.cs)
+            PvBodyShadow(at + PvShadowDir * (pvAloft * PvCastLen), r * (1f - Mathf.Min(0.5f, pvAloft / 240f)));  // (CastShadows.cs; off the floor, it slips out from under the body)
             pvMode = 1;
             pvAnchor = at;
             pvLift = lift >= 0f ? lift : r + 2f;
@@ -496,11 +496,11 @@ namespace Arena
             if (pvMode == 0)
                 return PvToCam(p.X, p.Y, 0f);
             if (pvMode == 3)
-                return PvToCam(p.X + pvTopShift.X, p.Y + pvTopShift.Y, pvLift);
+                return PvToCam(p.X + pvTopShift.X, p.Y + pvTopShift.Y, pvLift > 1f ? pvLift + pvAloft : pvLift);  // (its ring and tells stay on the floor)
             if (pvMode == 5)
             {
                 var w = rlDiscOn ? RlOnDisc(p + rlShift) : RlWorld(p + rlShift, rlFlatZ);  // (a relief's glow: Models/Relief.cs)
-                return PvToCam(w.x, w.y, w.z);
+                return PvToCam(w.x, w.y, w.z + pvAloft);
             }
             if (pvMode == PvAir)
                 return EfPx(p);  // (an effect off the floor: Models/EffectsAir.cs)
@@ -509,7 +509,7 @@ namespace Arena
             {
                 if (dx * dx + dy * dy > pvReach2)
                     pvBad = true;
-                return PvToCam(pvAnchor.X + pvRight.x * dx - pvCardUp.x * dy, pvAnchor.Y + pvRight.y * dx - pvCardUp.y * dy, pvLift - pvCardUp.z * dy);
+                return PvToCam(pvAnchor.X + pvRight.x * dx - pvCardUp.x * dy, pvAnchor.Y + pvRight.y * dx - pvCardUp.y * dy, pvLift + pvAloft - pvCardUp.z * dy);
             }
             if (pvMode == 2 || dx * dx + dy * dy > pvReach2)
                 pvBad = true;  // (your own body, or a corner far from its card: the triangle is dropped)
@@ -520,7 +520,16 @@ namespace Arena
             float side = dx * pvRight.x + dy * pvRight.y, along = dx * hx + dy * hy;
             float up = Mathf.Clamp(along, -pvBend, pvBend), flat = along - up;
             return PvToCam(pvAnchor.X + pvRight.x * side + hx * flat + pvCardUp.x * up, pvAnchor.Y + pvRight.y * side + hy * flat + pvCardUp.y * up,
-                pvLift + pvCardUp.z * up);
+                pvLift + pvAloft + pvCardUp.z * up);
+        }
+
+        float pvAloft;  // the 3D view: how high the body being drawn is off the floor (thrown up, leaping, vaulting): all of it but its shadow, its ring and its tells
+
+        /// What's drawn from here on is a body `z` off the floor (0: back on it).
+        void PvAloft(float z)
+        {
+            pvAloft = Pv3D ? z : 0f;
+            m3Rise = pvAloft;
         }
 
         /// The floor point (height z) under a screen pixel (GL pixels, y up) through the last frame's camera; false when it

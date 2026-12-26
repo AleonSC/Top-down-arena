@@ -37,8 +37,8 @@ namespace Arena
         /// The gun just drawn ends at `w` (arena x, y; z up).
         void MarkGunTip(Player p, int gun, Vector3 w)
         {
-            if (!In3D)
-                return;
+            if (!In3D || DodgeK(p, out _, out _))
+                return;  // (upside down in a roll: its shots keep to where the barrel was)
             if (gunGame != game)
             {
                 gunGame = game;

@@ -94,6 +94,8 @@ namespace Arena
             public Rgba Col;
             public bool Boss, Big, Spawning;
             public V2 Tip, TipV;  // how far a blow has it tipped (its head's way, a unit of height), and the spring's speed (Bodies.cs)
+            public float WallAt = -9f;  // when it was last shoved into a wall (Bodies.cs)
+            public float BlowHard, BlowAt;  // how hard the last shot that hit it was, and when (BodyBlows.cs)
             public Enemy E;
             public bool Portal;  // a spawn portal: shutting isn't a death, and a sealed one has its own flash (SpawnPortalLook.cs)
         }
@@ -531,6 +533,7 @@ namespace Arena
                     continue;
                 fx.Juiced = true;
                 EffectFeel(fx, me);
+                SeeBlast(fx);  // (it throws bodies out from its middle: BodyBlows.cs)
                 if (fx.Kind == FxKind.Boom)
                     BoomFeel(fx, me, ref boomShake);
             }
@@ -706,6 +709,7 @@ namespace Arena
                 SeeEnemy(e, t, dt);
             ThrownLand();  // Bodies.cs
             EnemiesGone();
+            BlowsAge();  // BodyBlows.cs
             BlowKick();  // your own blow leans the view along it (Bodies.cs)
         }
 
@@ -718,7 +722,7 @@ namespace Arena
             {
                 s = enemyPool.Count > 0 ? enemyPool.Pop() : new EnemySeen();
                 s.Hp = e.Hp; s.Squash = s.Flash = s.Dmg = s.DmgT = s.Owed = 0f;
-                s.HitFlash = e.Flash; s.Tip = s.TipV = V2.Zero;
+                s.HitFlash = e.Flash; s.Tip = s.TipV = V2.Zero; s.BlowHard = 0f;
                 seenEnemies[e.Id] = s;
                 if (e.Def.Mini && game.State == MatchState.Fighting && !game.RoomsOn)  // (the Rooms arena's vault mini-boss is optional: no fanfare; a boss makes its own entrance: BossShow.cs)
                 {
@@ -754,7 +758,7 @@ namespace Arena
                 s.Flash = 0.09f;
                 ChargeHitCheck(e);  // a full Railgun or Warhammer charge landing: hold a moment (ChargeCameraFx.cs)
             }
-            Flinch(e, s, !fresh && struck && !spawning, lost, dt);  // tipped by a melee blow (Bodies.cs)
+            Flinch(e, s, !fresh && struck && !spawning, lost, dt);  // tipped by a blow, a shot or a blast (Bodies.cs)
             s.E = e;
             s.Pos = e.Disp; s.Hp = e.Hp; s.Max = e.MaxHp; s.Rot = EnemyRotation(e, t);
             s.R = e.Type == EnemyType.Singularity ? e.Def.Radius : e.Radius;
@@ -801,7 +805,7 @@ namespace Arena
                     FlushNumber(s);  // (its Impact damage already shown is left out)
                 if (!s.Spawning && !s.Portal)  // (a portal shutting is no kill: no shatter, shake or hit-stop)
                 {
-                    if (!BossFalling(id) && !ThrowKill(s))  // (a boss falls its own way: BossShow.cs; a melee kill is knocked flying: Bodies.cs)
+                    if (!BossFalling(id) && !ThrowKill(s))  // (a boss falls its own way: BossShow.cs; a kill is knocked flying the way it was hit: Bodies.cs)
                         Shatter(s, s.Boss && !bossLeft);
                     frameKills.Add(new KillSeen { Pos = s.Pos, R = s.R, Boss = s.Boss, Mid = s.R >= 16f || s.Max >= 120f });  // whose it was: KillMoments (JuiceMoments.cs)
                 }
@@ -896,6 +900,7 @@ namespace Arena
                     myShotEnds.Add(s.Pos);
                 ViewFoeShotGone(s.Pos, s.Vel, s.Radius, s.Kind);  // (first person: where a hit came from, Views/FirstPerson)  // (KillMoments: a kill where your shot ended is yours)
                 BulletEnding(s);
+                SeeShotEnd(s);  // BodyBlows.cs
                 ShardShatter(s);  // cut by an Orbit Shard or stopped by Shard Guard (ArcanistLook.cs)
                 if (s.Kind == Defs.FocusArrow || s.Kind == Defs.ScatterArrow)
                     OnBowArrowGone(s);  // a Focus arrow's last gust, a missed Scatter arrow stuck in the floor (BowFocusLook.cs)

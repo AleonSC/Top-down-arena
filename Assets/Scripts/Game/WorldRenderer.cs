@@ -445,9 +445,11 @@ namespace Arena
                 {
                     if (MysteryWarp(e.Disp, e.Id, e.Def.Radius))  // (a mystery room just opened: its enemies warp in last, MysteryDoorLook.cs)
                         continue;
+                    PvAloft(BsLiftOf(e));  // (the 3D view: thrown up by the Blood Brawler)
                     PvStandEnemy(e);  // (a camera view: stood up, shown through walls in 3D, Views/Projection)
                     DrawEnemy(e, t);
                     PvEnemyDone();
+                    PvAloft(0f);
                 }
             segTol = SegTol;
             DrawThrown(t);  // (the 3D view: the ones a melee kill knocked flying, Bodies.cs)
@@ -500,11 +502,13 @@ namespace Arena
                     continue;  // inside the Devourer (DevourerLook.cs shows them in its mouth)
                 if (LaunchHides(p))
                     continue;  // not landed yet, beamed out or mid Shadow Step: the held weapons and their arms go with the body (LaunchIntro.cs, Recall.cs)
+                PvAloft(HeroAloft(p));  // (the 3D view: leaping)
                 PvStandPlayer(p);  // first person: stood up, or your view model (Views/Projection)
                 DrawPlayerWrapped(p, t);
                 DrawHeldGadget(p, t);  // GadgetLook.cs
                 DrawHeld(p, t);  // the weapon at the ready or mid-swing
                 PvFloor();
+                PvAloft(0f);
             }
             DrawWardenNet(t);  // the Warden's net, thrown and wrapped round someone, over the bodies (WardenNetLook.cs)
             DrawFlankArrows(t);  // a flank spawn portal behind you (SpawnPortalLook.cs)

@@ -702,7 +702,7 @@ namespace Arena
             if (Game.IsBrute(e.Type))
                 col = col.Mix(new Rgba(1f, 0.15f, 0.1f), 0.7f * Game.BruteRage(e));  // enrage: redder as it is shot (BruteEnrage.cs)
             float lift = BsLiftOf(e);  // thrown up by the Blood Brawler's Heart Lift: drawn above its shadow (BloodBrawlerLook.cs)
-            V2 pos = e.Disp - new V2(0f, lift);
+            V2 pos = Pv3D ? e.Disp : e.Disp - new V2(0f, lift);  // (the 3D view really lifts it: PvAloft)
             float r = (e.Type == EnemyType.Singularity ? e.Def.Radius : e.Radius) * JuiceScale(e);  // its Radius grows with the event horizon (SingularityLook.cs); JuiceScale: a hit's bulge (Juice.cs)
             bool spawning = game.IsSpawning(e);
             var show = spawning ? BossShowOf(e) : null;
@@ -756,7 +756,7 @@ namespace Arena
                 DrawMeleeSpikes(e, pos, r, col, t);
             if (Zombies.Is(e.Type))
                 DrawZombieUnder(e, pos, r, t);  // its spore haze, frenzy streaks and the Crawler's hold (ZombieLook.cs)
-            DrawEnemyShadow(e, pos + new V2(0f, lift), r * (1f - lift / 120f));  // EnemyPresenceLook.cs (on the ground under a lifted one)
+            DrawEnemyShadow(e, pos + new V2(0f, Pv3D ? 0f : lift), r * (1f - lift / 120f));  // EnemyPresenceLook.cs (on the ground under a lifted one)
             float under = show == null ? 1f : stood.A * Smooth(ShowT(show), Game.EntranceTime(e.Type) - 0.7f, Game.EntranceTime(e.Type));  // (a boss's own glow on the floor: as its entrance ends)
             if (under > 0.02f)
             {

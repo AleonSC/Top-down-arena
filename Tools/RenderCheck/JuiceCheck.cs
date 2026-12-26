@@ -400,6 +400,46 @@ class JuiceCheck {
       tough = put(pl.Pos.X + 64f, 1f); most = 0f; flew = 0; pl.Combo = 0; pl.FireCd = 0f;
       for (int i = 0; i < 60; i++) { swing(1); flew = Math.Max(flew, flying.Count); }
       Check(flew == 0 && !g.Enemies.ContainsKey(tough.Id), "3D: with Reduced effects it breaks where it stood");
+      set("fxReduced", false);
+
+      // A blast tips what it hurts outward (BodyBlows.cs).
+      Action<int> steps = n => { for (int i = 0; i < n; i++) { pl.InvulnT = 0f; pl.Hp = pl.MaxHp; g.FixedStep(1f / 60f, new PlayerInput { AimAt = pl.Pos + new V2(200f, 0f) }); g.Update(1f / 60f); g.Sounds.Clear(); pl.Disp = pl.Pos; frame(); } };
+      steps(90);
+      tough = put(pl.Pos.X + 300f, 1e6f); steps(3);
+      typeof(Game).GetMethod("ExplodeBarrel", f2).Invoke(g, new object[] { new Prop { Pos = tough.Pos - new V2(40f, 0f), LitBy = pl.Id } });
+      most = 0f;
+      for (int i = 0; i < 12; i++) { steps(1); most = Math.Max(most, tip().X); }
+      Check(most > 0.1f, "3D: a blast tips an enemy away from its middle (" + most.ToString("0.00") + ")");
+
+      // Shoved into a wall, still alive: it jolts back off it.
+      var plan = g.Layout; bool rooms = g.RoomsUp; g.RoomsUp = false;
+      g.Layout = Layouts.Add("JuiceWall", "", EdgeGates.Open, new List<Solid> { new Solid { Pos = pl.Pos + new V2(400f, 0f), HW = 25f, HH = 150f } }, new List<LayoutCrate>());
+      g.Enemies.Clear(); tough = put(pl.Pos.X + 340f, 1e6f); steps(30);
+      typeof(Game).GetMethod("KnockEnemy", f2).Invoke(g, new object[] { tough, new V2(120f, 0f) });
+      most = 0f; for (int i = 0; i < 20; i++) { steps(1); most = Math.Min(most, tip().X); }
+      Check(most < -0.05f, "3D: an enemy shoved into a wall jolts back off it (" + most.ToString("0.00") + ", " + (1e6f - tough.Hp).ToString("0") + " damage)");
+      g.Layout = plan; g.RoomsUp = rooms;
+
+      // The Dodge: every class turns or tips in a move of its own, and is upright again after it (DodgeLook.cs).
+      var feels = (System.Collections.IDictionary)get("feel");
+      var leanOf = typeof(ArenaApp).GetMethod("DodgeLean", f2);
+      Func<Kit, bool, int> dodge = (kit, calm) => {
+        set("fxReduced", calm); pl.Kit = kit; g.Enemies.Clear(); put(1700f, 1e6f); pl.Pos = pl.Disp = new V2(700f, 450f); steps(80);
+        int moved = 0;
+        for (int i = 0; i < 40; i++) {
+          pl.Hp = pl.MaxHp;
+          g.FixedStep(1f / 60f, new PlayerInput { AimAt = pl.Pos + new V2(0f, 200f), Move = i < 8 ? new V2(1f, 0f) : V2.Zero, Dodge = i == 0, DodgeHeld = i == 0 });
+          g.Update(1f / 60f); g.Sounds.Clear(); pl.Disp = pl.Pos; frame();
+          if ((bool)leanOf.Invoke(app, new object[] { pl })) moved++;
+          else if (i > 30) moved += 1000;  // (over)
+        }
+        return moved; };
+      var kits = (Kit[])Enum.GetValues(typeof(Kit));
+      var keepKit = pl.Kit;
+      string stiff = string.Join(", ", kits.Where(k => { int n = dodge(k, false); return n % 1000 < 12 || n < 1000; }).Select(k => k.ToString()).ToArray());
+      Check(stiff == "", "3D: every class dodges with a move of its own, then stands up" + (stiff == "" ? "" : " (not: " + stiff + ")"));
+      Check(dodge(Kit.Ninja, true) % 1000 == 0, "3D: with Reduced effects a dodge stays upright");
+      pl.Kit = keepKit;
       set("fxReduced", false); set("viewWant", ViewMode.TopDown); set("viewNow", ViewMode.TopDown);
     }
 

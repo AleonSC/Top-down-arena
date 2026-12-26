@@ -314,7 +314,7 @@ namespace Arena
             float z = fgBone[o + 8] * at.x + fgBone[o + 9] * at.y + fgBone[o + 10] * at.z + fgBone[o + 11] - m3Rise;
             if (m3Leans)
             {
-                Vector3 d = M3Unleaned(new Vector3(x, y, z));
+                Vector3 d = M3Unleaned(new Vector3(x, y, z) - m3LO);
                 x = d.x; y = d.y; z = d.z;
             }
             return new Vector3((x * mDir.X + y * mDir.Y) / mU, (x * mSide.X + y * mSide.Y) / mU, z / mU);
@@ -375,6 +375,8 @@ namespace Arena
                     {
                         bool at = k == 3;  // (a place, about the feet; the others are ways)
                         Vector3 d = M3Leaned(new Vector3(fgBone[o + k] - (at ? mO.X : 0f), fgBone[o + 4 + k] - (at ? mO.Y : 0f), fgBone[o + 8 + k] - (at ? m3Rise : 0f)));
+                        if (at)
+                            d += m3LO;
                         fgBone[o + k] = d.x + (at ? mO.X : 0f); fgBone[o + 4 + k] = d.y + (at ? mO.Y : 0f); fgBone[o + 8 + k] = d.z + (at ? m3Rise : 0f);
                     }
         }

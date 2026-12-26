@@ -3,11 +3,12 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// Bodies that react to a melee blow, in the 3D view, on this screen only (nothing sent, the game untouched):
+    /// Bodies that react to a blow, in the 3D view, on this screen only (nothing sent, the game untouched):
     ///   swings   where each player's weapon is heading, from its own model's parts (SeeSwing, from WpFlush): the way a blow pushes (BlowWay)
     ///   you      lean into your run and squash as you stop (HeroLean, MoveFeel.cs's stretch), step and turn into each swing (SwingLunge, BmHero)
-    ///   enemies  tip away from the blow, their feet planted, and spring back (Flinch, EnemyLean)
-    ///   kills    are knocked off their feet the way you hit them, then break (ThrowKill, DrawThrown)
+    ///   enemies  tip away from a swing, a shot or a blast, their feet planted, and spring back (Flinch, EnemyLean; what hit them: BodyBlows.cs)
+    ///   kills    are knocked off their feet the way they were hit, then break (ThrowKill, DrawThrown); one with a wall in its way smacks into it
+    ///            and slides down it first
     ///   camera   leans a little along your own blow (BlowKick)
     /// Every figure is leaned by M3Lean (Views/Models/Solids.cs). Reduced effects leaves the bodies and the camera still.
     public partial class ArenaApp
@@ -139,9 +140,11 @@ namespace Arena
 
         // --- Your body ----------------------------------------------------------------------------------------------------
 
-        /// After MsBegin, for a player's body and again for its weapon: leaning into its run or dash, squashed as it stops (MoveFeel.cs).
+        /// After MsBegin, for a player's body and again for its weapon: leaning into its run or dash, squashed as it stops (MoveFeel.cs), and its Dodge's move.
         void HeroLean(Player p)
         {
+            if (DodgeLean(p))
+                return;  // (its class's move: DodgeLook.cs)
             if (FxCalm || p == null || p.Downed || pwSalt != 0 || !feel.TryGetValue(p.Id, out var s) || Mathf.Abs(s.S) < 0.01f)
                 return;
             float along = (s.S > 0f ? 0.35f : 0.7f) * s.S, tall = 1f + (s.S > 0f ? -0.15f : 0.8f) * s.S;
@@ -154,22 +157,27 @@ namespace Arena
 
         const float FlinchKick = 30.4f, FlinchSpring = 420f, FlinchDamp = 17f, FlinchMost = 0.7f;  // (a big weapon's nearly bowls them over: Bolder, the same pick)
 
-        /// SeeEnemy: a melee blow landed on it (`struck`), and the spring that stands it up again.
+        /// SeeEnemy: a hit landed on it (`struck`), and the spring that stands it up again.
         void Flinch(Enemy e, EnemySeen s, bool struck, float lost, float dt)
         {
-            if (struck)
+            if (In3D && juiceClock - s.WallAt > 0.5f && KnockedIntoWall(e, out V2 into))
             {
-                var by = BlowBy(e.Disp, e.Radius);
-                if (by != null)
+                s.WallAt = juiceClock;
+                s.TipV += into * (FlinchKick * flinchK * -0.7f);  // (thrown back off it)
+            }
+            else if (struck && BlowOn(e.Disp, e.Radius, lost, out var b))
+            {
+                float size = e.Def.IsBoss ? 0.2f : e.Def.Mini || e.Def.Heavy ? 0.45f : 1f;
+                s.TipV += b.Way * (FlinchKick * flinchK * b.Hard * size * (1f - 0.55f * e.FlashHeat));
+                if (b.By == null)
                 {
-                    V2 way = BlowWay(by, e.Disp);
-                    float size = e.Def.IsBoss ? 0.2f : e.Def.Mini || e.Def.Heavy ? 0.45f : 1f;
-                    s.TipV += way * (FlinchKick * flinchK * Heft(by) * size * (1f - 0.55f * e.FlashHeat));
-                    if (by == game.Me)
-                    {
-                        blowWay += way;
-                        blowHard = Mathf.Max(blowHard, lost / Mathf.Max(0.01f, by.Stats.DmgMult));
-                    }
+                    s.BlowHard = b.Hard;
+                    s.BlowAt = juiceClock;
+                }
+                else if (b.By == game.Me)
+                {
+                    blowWay += b.Way;
+                    blowHard = Mathf.Max(blowHard, lost / Mathf.Max(0.01f, b.By.Stats.DmgMult));
                 }
             }
             if (s.Tip.LengthSq < 1e-6f && s.TipV.LengthSq < 1e-4f)
@@ -193,8 +201,9 @@ namespace Arena
             {
                 float c = Mathf.Cos(thrownTurn), k = Mathf.Sin(thrownTurn);
                 V2 w = thrownWay;
-                Vector3 along = new Vector3(w.X * c, w.Y * c, -k), across = new Vector3(-w.Y, w.X, 0f);
-                M3Lean(along * w.X - across * w.Y, along * w.Y + across * w.X, new Vector3(w.X * k, w.Y * k, c));
+                float flat = 1f - thrownFlat, wide = 1f + 0.4f * thrownFlat;  // (squashed on the wall it hit)
+                Vector3 along = new Vector3(w.X * c * flat, w.Y * c * flat, -k * wide), across = new Vector3(-w.Y * wide, w.X * wide, 0f);
+                M3Lean(along * w.X - across * w.Y, along * w.Y + across * w.X, new Vector3(w.X * k * flat, w.Y * k * flat, c * wide));
                 return;
             }
             if (FxCalm || pwSalt != 0 || !Juicy || !seenEnemies.TryGetValue(e.Id, out var s) || s.Tip.LengthSq < 1e-5f)
@@ -227,42 +236,98 @@ namespace Arena
         static float lungeK = 1f, flinchK = 1f;
 #pragma warning restore 0649, 0414
 
-        struct Thrown { public Enemy E; public V2 From, Way; public float At, Far, Rot, R; public int Sides; public Rgba Col; }
+        struct Thrown
+        {
+            public Enemy E;
+            public V2 From, Way;
+            public float At, Far, High, Rot, R;
+            public float Wall, Hit;  // the wall in its way, this far off (0: none), and how long until it's there
+            public bool Smacked;     // it has hit it
+            public int Sides;
+            public Rgba Col;
+        }
         readonly List<Thrown> thrown = new List<Thrown>();
         const float ThrownTime = 0.24f, ThrownNear = 60f, ThrownFar = 125f, ThrownHigh = 26f;
+        const float ShotNear = 12f, ShotFar = 115f;      // a kill by a small round, and by the hardest
+        const float WallStick = 0.07f, WallSlide = 0.3f;  // s flat on the wall, and sliding down it
         const int ThrownMost = 14;
 
         bool thrownOn;  // the figure being drawn is one of them (EnemyLean, PvSculptModel)
-        float thrownTurn, thrownWhite;
+        float thrownTurn, thrownWhite, thrownFlat;
         V2 thrownWay;
 
-        /// EnemiesGone: a kill of a melee blow, not a boss's. False: it breaks as any other does (Shatter).
+        /// EnemiesGone: a kill by a swing, a shot or a blast, not a boss's. False: it breaks as any other does (Shatter).
         bool ThrowKill(EnemySeen s)
         {
             if (killLook == 0 || fxReduced || s.Boss || !In3D)
                 return false;
-            var by = BlowBy(s.Pos, s.R);
-            if (by == null)
+            if (!BlowOn(s.Pos, s.R, 0f, out var w))
                 return false;
-            V2 way = BlowWay(by, s.Pos);
-            float hard = Mathf.Clamp01((Heft(by) - HeftSmall) / (1f - HeftSmall));  // (a big weapon throws it farthest)
-            Ring(s.Pos, s.R * 3.2f, 0.22f, Rgba.White, PFlash);
-            SparksAlong(s.Pos, way, s.Col, 12, 420f);
+            float far;
+            if (w.By != null)
+                far = Mathf.Lerp(ThrownNear, ThrownFar, Mathf.Clamp01((w.Hard - HeftSmall) / (1f - HeftSmall)));  // (a big weapon throws it farthest)
+            else if (w.Blast)
+                far = Mathf.Lerp(ThrownNear, ThrownFar * 1.2f, w.Hard * 2f - 1f);
+            else
+            {
+                if (juiceClock - s.BlowAt < 0.5f)
+                    w.Hard = Mathf.Max(w.Hard, s.BlowHard);
+                far = Mathf.Lerp(ShotNear, ShotFar, w.Hard);
+                w.High = 6f + 18f * w.Hard;
+            }
+            if (s.Big)
+                far *= 0.6f;
+            if (w.Hard > 0.35f)
+                Ring(s.Pos, s.R * 3.2f, 0.22f, Rgba.White, PFlash);
+            SparksAlong(s.Pos, w.Way, s.Col, 5 + (int)(7f * w.Hard), 420f);
             if (s.Big)
             {
                 Shake(0.12f);
                 Hold(0.05f);
             }
-            var b = new Thrown { E = s.E, From = s.Pos, Way = way, At = juiceClock, Far = Mathf.Lerp(ThrownNear, ThrownFar, hard) * (s.Big ? 0.6f : 1f), Rot = s.Rot, R = s.R, Sides = s.Sides, Col = s.Col };
+            var b = new Thrown { E = s.E, From = s.Pos, Way = w.Way, At = juiceClock, Far = far, High = w.High, Rot = s.Rot, R = s.R, Sides = s.Sides, Col = s.Col };
             if (killLook == 1 || s.E == null || thrown.Count >= ThrownMost || !msOn || MsLookOf(s.E.Type) == null || s.E.Type == EnemyType.Shard)
             {
                 BreakAlong(b, s.Pos);
                 return true;
             }
-            while (b.Far > 10f && game.WallCuts(s.Pos, s.Pos + way * (b.Far + s.R), 0f))
-                b.Far -= 15f;  // (short of the wall behind it)
+            float wall = WallAhead(s.Pos, w.Way, far + s.R * WallThick);
+            if (wall > 0f)
+            {
+                b.Wall = wall;
+                b.Far = Mathf.Max(0f, wall - s.R * WallThick);
+                b.Hit = ThrownTime * (1f - Mathf.Sqrt(1f - Mathf.Min(0.96f, b.Far / far)));  // (as fast as it would have flown on)
+            }
+            else
+                b.Hit = ThrownTime;
             thrown.Add(b);
             return true;
+        }
+        const float WallThick = 0.5f;  // how far a body's middle is from the wall its back is on, against its radius
+
+        /// How far off a wall is that way (0: none within `far`).
+        float WallAhead(V2 at, V2 way, float far)
+        {
+            if (!ThrownStops(at, at + way * far))
+                return 0f;
+            float lo = 0f, hi = far;
+            for (int i = 0; i < 7; i++)
+            {
+                float mid = (lo + hi) * 0.5f;
+                if (ThrownStops(at, at + way * mid))
+                    hi = mid;
+                else
+                    lo = mid;
+            }
+            return hi;
+        }
+
+        bool ThrownStops(V2 from, V2 to)
+        {
+            if (game.WallCuts(from, to, 0f))
+                return true;
+            V2 lo = game.ArenaMin, hi = game.ArenaMax;  // (the wall round an arena with no rooms: PvGatherWalls)
+            return game.Walled && !game.RoomsOn && !game.BossArenaOn && (to.X < lo.X || to.Y < lo.Y || to.X > hi.X || to.Y > hi.Y);
         }
 
         /// It breaks: its pieces keep going the way it was hit.
@@ -292,32 +357,87 @@ namespace Arena
             }
         }
 
-        /// Once a frame: the ones that have landed break.
+        /// Once a frame: the ones that have landed break, the ones at a wall smack into it.
         void ThrownLand()
         {
             for (int i = thrown.Count - 1; i >= 0; i--)
-                if (juiceClock - thrown[i].At >= ThrownTime)
+            {
+                var b = thrown[i];
+                float a = juiceClock - b.At - b.Hit;
+                if (a < 0f)
+                    continue;
+                if (b.Wall > 0f && !b.Smacked)
                 {
-                    BreakAlong(thrown[i], thrown[i].From + thrown[i].Way * thrown[i].Far);
-                    thrown.RemoveAt(i);
+                    b.Smacked = true;
+                    thrown[i] = b;
+                    WallSmack(b);
                 }
+                if (a < (b.Wall > 0f ? WallStick + WallSlide : 0f))
+                    continue;
+                if (b.Wall > 0f)
+                    b.Way = b.Way * -0.35f;  // (its pieces come off the wall)
+                BreakAlong(b, b.From + thrown[i].Way * b.Far);
+                thrown.RemoveAt(i);
+            }
         }
 
-        /// DrawWorld, after the enemies: the ones in the air, turning over the way they were hit.
+        /// It hits the wall: a flash and sparks off it, dust along it, a thump.
+        void WallSmack(Thrown b)
+        {
+            V2 at = b.From + b.Way * (b.Wall - 2f), side = b.Way.Orthogonal();
+            float hard = Mathf.Clamp01(b.High / 40f), z = ThrownMid(b, 1f);
+            partZ = z;
+            Ring(at, b.R * (1.5f + hard), 0.16f, Rgba.White, PFlash);
+            SparksAlong(at, -b.Way, b.Col, 7, 260f);
+            for (int i = 0; i < 8; i++)
+            {
+                float u = Rnd(-1f, 1f), life = Rnd(0.35f, 0.7f);
+                partZ = z * Rnd(0.5f, 1.4f);
+                AddPart(new Part { Kind = PDust, Pos = at + side * (u * b.R * 0.8f), Vel = side * (u * 90f) - b.Way * Rnd(15f, 60f), Life = life, Max = life, Size = Rnd(5f, 9f), Col = new Rgba(0.62f, 0.62f, 0.66f, 0.4f) });
+            }
+            partZ = 0f;
+            if (game.Me != null && game.Me.Disp.DistanceTo(at) < 500f)
+                Shake(0.05f + 0.07f * hard);
+        }
+
+        /// How high the middle of a body in the air is, `u` of the way through its flight.
+        static float ThrownMid(Thrown b, float u)
+        {
+            float k = u * b.Hit / ThrownTime, mid = b.R * 1.3f;
+            return mid + b.High * 4f * k * (1f - k) - mid * 0.6f * k + (b.Wall > 0f ? b.R * 0.7f * u : 0f);  // (off its feet by the time it's at a wall)
+        }
+
+        /// DrawWorld, after the enemies: the ones in the air, turning over the way they were hit, and the ones sliding down a wall.
         void DrawThrown(float t)
         {
             if (!Juicy || !Pv3D)
                 return;
             foreach (var b in thrown)
             {
-                float u = Mathf.Clamp01((juiceClock - b.At) / ThrownTime), go = 1f - (1f - u) * (1f - u), mid = b.R * 1.3f;
+                float a = juiceClock - b.At, u = b.Hit > 0f ? Mathf.Clamp01(a / b.Hit) : 1f, k = u * b.Hit / ThrownTime, full = 1f - (1f - b.Hit / ThrownTime) * (1f - b.Hit / ThrownTime);
+                float go = full > 0f ? (1f - (1f - k) * (1f - k)) / full : 1f, mid = b.R * 1.3f;
                 thrownOn = true;
                 thrownWay = b.Way;
-                thrownTurn = 1.45f * go;
-                thrownWhite = 0.55f * (1f - u) * (1f - u);
+                thrownTurn = 1.45f * go * full;
+                thrownWhite = 0.55f * (1f - k) * (1f - k);
+                thrownFlat = 0f;
                 // its middle flies in an arc and it turns about that, so the feet kick up
-                float high = mid + ThrownHigh * 4f * u * (1f - u) - mid * 0.6f * u;
-                V2 at = b.From + b.Way * (b.Far * go - mid * Mathf.Sin(thrownTurn));
+                float high = ThrownMid(b, u), off = 0f;
+                if (b.Wall > 0f)
+                {
+                    thrownTurn *= 1f - 0.8f * u;  // (its back to the wall)
+                    float s = a - b.Hit;
+                    if (s > 0f)
+                    {
+                        float down = Mathf.Clamp01((s - WallStick) / WallSlide);
+                        thrownFlat = 0.5f * Mathf.Exp(-s * 16f);
+                        thrownWhite = 0.7f * Mathf.Exp(-s * 14f);
+                        thrownTurn = Mathf.Lerp(thrownTurn, 1.05f, down * down);  // its feet go out from under it
+                        high = Mathf.Lerp(high, mid * 0.55f, down * down);
+                        off = mid * 0.75f * Mathf.Sin(thrownTurn) * down;
+                    }
+                }
+                V2 at = b.From + b.Way * (b.Far * go - off - mid * Mathf.Sin(thrownTurn));
                 V2 was = b.E.Disp;
                 b.E.Disp = at;
                 thrownRise = high - mid * Mathf.Cos(thrownTurn);
@@ -332,7 +452,7 @@ namespace Arena
 
         void ClearBodies()
         {
-            swings.Clear(); thrown.Clear();
+            swings.Clear(); thrown.Clear(); blasts.Clear(); shotEnds.Clear();
             blowWay = V2.Zero;
             blowHard = 0f;
         }

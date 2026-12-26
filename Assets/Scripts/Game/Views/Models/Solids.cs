@@ -59,7 +59,7 @@ namespace Arena
             if (m3Leans)
             {
                 Vector3 d = M3Leaned(new Vector3(g.X, g.Y, b.z * mU));
-                return new Vector3(mO.X + d.x, mO.Y + d.y, d.z + m3Rise);
+                return new Vector3(mO.X + d.x + m3LO.x, mO.Y + d.y + m3LO.y, d.z + m3LO.z + m3Rise);
             }
             return new Vector3(mO.X + g.X, mO.Y + g.Y, b.z * mU + m3Rise);
         }
@@ -67,12 +67,12 @@ namespace Arena
 
         // The whole figure leaned, squashed or turned over about its feet (Bodies.cs): where the arena's x, its y and up go. Set after MsBegin, which clears it.
         bool m3Leans;
-        Vector3 m3LX, m3LY, m3LZ;
+        Vector3 m3LX, m3LY, m3LZ, m3LO;  // (m3LO: where its feet go, for one turned about another place: DodgeLook.cs)
 
-        void M3Lean(Vector3 x, Vector3 y, Vector3 z)
+        void M3Lean(Vector3 x, Vector3 y, Vector3 z, Vector3 feet = default(Vector3))
         {
             m3Leans = true;
-            m3LX = x; m3LY = y; m3LZ = z;
+            m3LX = x; m3LY = y; m3LZ = z; m3LO = feet;
         }
 
         Vector3 M3Leaned(Vector3 d) => m3LX * d.x + m3LY * d.y + m3LZ * d.z;

@@ -2,6 +2,8 @@ using System; using System.Collections.Generic; using System.Linq; using System.
 // MELEECLIP=<WeaponId>,<from frame>,<to frame>[,<every>]: you with that weapon, Fire held, three grunts in front of you, the real game run from its first
 // swing; each frame (60 a second) as it goes to the graphics card: x-000.gpu, ... (GPU=1 VIEW=3d; melee.sh runs it, draws them and lays them side by side).
 //   MELEEFOE=<EnemyType> (default Grunt), MELEEHP=<health> (default: they don't die), MELEEAIM=<deg>, MELEEZOOM=<z> (default 2.6)
+//   MELEEDIST=<px> (how far the grunts are: 64, a gun's 150), MELEEWALL=<px> (a wall this far behind them), MELEEBLAST=<frame> (a barrel goes off by them then; no Fire), MELEEHOLD=<frames> (then Fire is let go: a charge)
+//   MELEEDODGE=<frame>,<deg> (you Dodge that way then; no Fire; MELEEDIST=900 keeps the grunts out of the picture)
 //   MELEELOOK=<step>,<flinch>,<kill 0-2>[,<flow 0-1>] (Bodies.cs: how far you step, how far they tip, how a kill ends; MeleeFlow.cs: the moves run
 //   into each other; default 1,1,2,1; 0,0,0: as before)
 static partial class Shot {
@@ -19,9 +21,14 @@ static partial class Shot {
     V2 home = new V2(700f, 450f), ahead = V2.FromAngle(aim);
     foreach (var p in g.Players.Values) if (p != me) p.Pos = p.Disp = new V2(150f, 820f);
     me.Kit = w.Kit; me.Role = w.Role; me.Def = Defs.Get(w.Role); me.Weapon = w; me.MaxHp = me.Hp = 500f; me.Pos = me.Disp = home; me.Aim = aim; me.Combo = 0; me.FireCd = 0f;
+    float dist = F(var_("MELEEDIST", w.Melee ? "64" : "150")); int hold = int.Parse(var_("MELEEHOLD", "99999")), blast = int.Parse(var_("MELEEBLAST", "-99"));
+    if (var_("MELEEWALL", "") != "") {
+      float gap = F(var_("MELEEWALL", "45"));
+      g.Layout = Layouts.Add("Wall", "", EdgeGates.Open, new List<Solid> { new Solid { Pos = home + new V2(dist + gap + 25f, 0f), HW = 25f, HH = 150f } }, new List<LayoutCrate>());
+    }
     var foes = new Dictionary<Enemy, V2>();
-    foreach (float a in new[] { -0.55f, 0f, 0.55f }) {
-      V2 at = home + V2.FromAngle(aim + a) * 64f; var e = (Enemy)typeof(Game).GetMethod("SpawnEnemyAt", inst).Invoke(g, new object[] { type, at, 0f, 0, false });
+    float fan = (float)Math.Asin(Math.Min(1f, 33.5f / dist)); foreach (float a in new[] { -fan, 0f, fan }) {
+      V2 at = home + V2.FromAngle(aim + a) * dist; var e = (Enemy)typeof(Game).GetMethod("SpawnEnemyAt", inst).Invoke(g, new object[] { type, at, 0f, 0, false });
       e.SpawnT = 0f; e.Spawning = false; e.Pos = e.Disp = at; e.Speed = 0f; if (hp > 0f) e.Hp = e.MaxHp = hp; else e.Hp = e.MaxHp = 1e6f; foes[e] = at;
     }
     { V2 far = new V2(1500f, 80f); var e = (Enemy)typeof(Game).GetMethod("SpawnEnemyAt", inst).Invoke(g, new object[] { EnemyType.Brute, far, 0f, 0, false }); e.SpawnT = 0f; e.Spawning = false; e.Pos = e.Disp = far; e.Speed = 0f; e.Hp = e.MaxHp = 1e6f; foes[e] = far; }  // (the wave goes on)
@@ -31,15 +38,18 @@ static partial class Shot {
       g.State = MatchState.Fighting; me.InvulnT = 0f; me.Hp = me.MaxHp;
       foreach (var id in g.Enemies.Keys.ToList()) if (!foes.ContainsKey(g.Enemies[id])) g.Enemies.Remove(id);
       foreach (var e in foes.Keys) { e.FireT = 99f; if (hp <= 0f) { e.Hp = e.MaxHp; e.Pos += (foes[e] - e.Pos) * 0.05f; } }
-      g.Bullets.Clear(); g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); HostInput = () => new PlayerInput { AimAt = home + ahead * 220f, Fire = i >= 0 };
+      if (w.Melee || blast >= 0) g.Bullets.Clear();
+      if (i == blast) typeof(Game).GetMethod("ExplodeBarrel", inst).Invoke(g, new object[] { new Prop { Pos = home + ahead * (dist + F(var_("MELEEBLASTAT", "-30"))), LitBy = me.Id } });
+      g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); var dq = var_("MELEEDODGE", "-99,0").Split(','); int dodge = int.Parse(dq[0]), now = i; V2 dway = V2.FromAngle(F(dq[1]) * MathX.Pi / 180f);
+      HostInput = () => dodge > -99 ? new PlayerInput { AimAt = home + ahead * 220f, Move = now >= dodge - 8 && now < dodge + 9 ? dway : V2.Zero, Dodge = now == dodge, DodgeHeld = now == dodge } : new PlayerInput { AimAt = home + ahead * 220f, Fire = i >= 0 && i < hold && blast < 0 };
       Step(host); me.Disp = me.Pos; g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear();
       Time.time += 1f / 60f; Time.unscaledTime += 1f / 60f; Time.deltaTime = Time.unscaledDeltaTime = 1f / 60f; Time.frameCount++;
-      set("camZoom", zoom); set("camFocus", home + ahead * 34f); set("trauma", 0f);
+      set("camZoom", zoom); set("camFocus", (dodge > -99 ? me.Disp : home) + (dodge > -99 ? V2.Zero : ahead * (w.Melee ? 34f : dist * 0.6f))); set("trauma", 0f);
       if (i >= from && (i - from) % every == 0) GpuRecord(name + "-" + n++.ToString("000"), true, frame);
       else { Graphics.Card = (m, a, b, c) => { }; frame(); Graphics.Card = null; }
       GL.Tris.Clear(); GUI.Log.Clear();
     }
-    Console.Error.WriteLine("{0} frames", n);
+    Console.Error.WriteLine("{0} frames, home {1} {2} you {3} {4}", n, home.X, home.Y, me.Pos.X, me.Pos.Y);
     Environment.Exit(0); return true;
   }
 }

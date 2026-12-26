@@ -58,6 +58,8 @@ namespace Arena
             float twist = arms ? Mathf.Clamp((lh.x - rh.x) * 0.018f, -0.3f, 0.3f) : HeroSwing(body), lean = 0.03f + 0.10f * mv.X * amt;
             float step = SwingLunge(p, out int stepOn) * (1f - 0.6f * amt);  // (into a swing: a foot forward, the hips low behind it, the chest over it; Bodies.cs)
             lean += 0.2f * step; bob -= 1.8f * step;
+            float tuck = DodgeTuck(p);  // (rolling, flipping or bounding: DodgeLook.cs)
+            lean += 0.75f * tuck; bob -= 2f * tuck;
             var hips = bmRoot.Turn(V3(0f, 0f, 17.5f), 0.04f * mv.X * amt + 0.05f * step, twist * (0.35f + 0.25f * step) + 0.10f * swing * amt, -0.06f * mv.Y * amt, V3(3.6f * step, 0f, bob));
             var chest = hips.Turn(V3(0f, 0f, 18.5f), lean, twist * 0.65f - 0.14f * swing * amt, 0f, V3(0f, 0f, breath));
             var head = chest.Turn(V3(0f, 0f, 36f), -lean * 0.8f, -twist, 0.04f * mv.Y * amt);
@@ -66,7 +68,7 @@ namespace Arena
             for (int s = -1; s <= 1; s += 2)
             {
                 float k = swing * s * 9f * amt, up = Mathf.Max(0f, Mathf.Cos(swing * 1.57f)) * (s * swing > 0f ? 3.2f : 0f) * amt, gap = (robed ? 4.2f : 5.2f) * wd;
-                Vector3 foot = V3(mv.X * k - 0.4f + (s == stepOn ? 9f : -5f) * step, s * (gap * 1.12f + 1.1f * step) + mv.Y * k, 3.7f + up);
+                Vector3 foot = V3(mv.X * k - 0.4f + (s == stepOn ? 9f : -5f) * step, s * (gap * 1.12f + 1.1f * step) + mv.Y * k, 3.7f + up) + V3(5.5f - 1.5f * s, 0f, 8.5f) * tuck;
                 if (robed)
                     BmHang("shin", HeroSide(BmBone.Along(foot + V3(-0.4f, 0f, 7.4f), V3(0.05f, 0f, -1f), V3(-1f, 0f, 0f)), s));
                 else
