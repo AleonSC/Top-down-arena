@@ -233,7 +233,7 @@ def worm():
 # --- Earthquake's Burrower -----------------------------------------------------------------------------------------------
 
 def burrower():
-    """Its neck 50 along x, its head looking along x from 0; one of its two mandibles, hinged at 0, along x, curving to -y; one digging claw, its wrist at 0; the soil heaped over it as it tunnels."""
+    """Its neck 50 along x, its head looking along x from 0; one of its two mandibles, hinged at 0, along x, curving to -y; one digging claw, its wrist at 0, the forearm behind it; the soil heaped over it as it tunnels."""
     dk = look('BurrowDark', 0.35); md = look('BurrowMid', 0.35); lt = look('BurrowLight', 0.3); jawm = Mat(0.17, 0.16, 0.18, 0.8); eye_ = GILD; soil = look('BurrowMid', 0.05); soild = look('BurrowDark', 0.05).mix(soil, 0.35); mw = Mat(0.42, 0.10, 0.09, 0.5)
     N = 9; seg = 50 / N; r0 = lambda x: float(np.interp(x, [0, 25, 50], [18.0, 15.6, 12.6])); neck = tube([(x, 0, 0) for x in np.linspace(0, 50, R(16, 7))], [r0(x) * 0.9 for x in np.linspace(0, 50, R(16, 7))], darker(dk, 0.35), 16, least=7)
     for i in range(N):  # plates of shell, each lapping the one behind it
@@ -252,6 +252,7 @@ def burrower():
     if fine(): mand.add(*[claw([M[int(u * (len(M) - 1))] + np.array([0, -1.0, 0]), M[int(u * (len(M) - 1))] + np.array([1.2, -3.8, 0]), M[int(u * (len(M) - 1))] + np.array([2.8, -5.2, 0])], 1.3, jawm.mix(lt, 0.3), n=5, steps=4) for u in (0.36, 0.52, 0.68)], tube([p + np.array([0, 0.4, q]) for p, q in zip(M[1:-3], np.interp(np.linspace(0, 1, len(M))[1:-3], [0, 0.2, 0.6, 1], [2.6, 2.9, 2.1, 0.25]))], 0.4, on(lt, 0.8), 4, up=(0, 0, 1)))
     hand = ball((3, 0, 0), (7.0, 6.4, 3.8), md.mix(dk, 0.3), 13, 8).add(ball((2, 0, 1.6), (5.4, 5.0, 3.2), md, 11, 6))
     for i, (y, l) in enumerate(((-4.4, 10), (-1.4, 13), (1.8, 13), (4.8, 10))): hand.add(claw([(7, y, 0.4), (7 + l * 0.6, y * 1.35, 1.8), (7 + l, y * 1.6, -2.6)], 1.9, CREAM, n=7, steps=6), ball((7.4, y, 0.6), (2.0, 1.9, 1.8), dk, 7, 5))
+    hand.add(lathe([(-21, 3.0), (-14, 5.4), (-12.6, 6.0), (-12.4, 4.8), (-6, 5.8), (-4.4, 6.5), (-4.2, 5.2), (1, 5.6)], md.mix(dk, 0.45), 14 if best() else 9, False, False).scale(1, 0.95, 0.72))  # its forearm, two plates of shell
     mound = Part(); K = 26 if best() else 17 if not far() else 9; mound.add(dome((-4, 0, -1), (29, 18, 11.5), soild, (0, tau), (0.0, 1.5), 16, 5, 1.0) if not far() else ball((-4, 0, -1), (29, 18, 11.5), soild, 11, 6))
     for i in range(K): a, e = i * 2.399, 1.45 * (1 - (i + 0.5) / K); q = 3.6 + 3.6 * rnd(i, 7); c = np.array([-4 + 29 * math.cos(e) * math.cos(a), 18 * math.cos(e) * math.sin(a), -1 + 11.5 * math.sin(e)]); mound.add(rock(c, (q * 1.15, q, q * 0.72), soil.mix(soild, 0.6 * rnd(i, 3)), i + 5, 14, edge=lighter(soil, 0.2)))
     return dict(neck=neck, head=head, mandible=mand, hand=hand, mound=mound)
