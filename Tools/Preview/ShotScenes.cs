@@ -2117,9 +2117,10 @@ static partial class Shot {
       GL.Tris.Clear(); GUI.Log.Clear();
       foreach (var q in gm.Players.Values) q.Disp = q.Pos;
     }
-    // HEARTFLAIL=<s>: the Healer Hemomancer's Heart Flail (Core/HeartFlail.cs, Game/HeartFlailLook.cs) that long in. HFMODE: swing (a click at 0:
-    // the swing lands about 0.15 s), spin (Fire held from 0; spinning from 0.22 s), throw (Alt at 0: rooted from 0.25 s, veins to the hurt
-    // teammate by the cursor), burst (the beat at 180: the Cardiac Burst on the next beat). Hurt teammates, dummy enemies round you.
+    // HEARTFLAIL=<s>: the Healer Hemomancer's Heart Flail (Core/HeartFlail.cs, HeartFlailRig.cs, Game/HeartFlailLook.cs) that long in, its enemies free
+    // to be shoved. HFMODE: swing (a click at 0: the heart strikes about 0.35 s), smash (clicks at 0, 0.7 and 1.4 s: it lands about 1.85 s), catch (a
+    // click with enemies too close: caught about 0.4 s, yanked in at 0.9 s), spin (Fire held: full speed about 1.5 s), throw (Alt at 0: rooted about 0.7 s,
+    // veins to the hurt teammate by the cursor), rupture (as throw, Alt again at 1.3 s), burst (the beat at 180). Hurt teammates, dummy enemies round you.
     if (Environment.GetEnvironmentVariable("HEARTFLAIL") != null) {
       var ci = System.Globalization.CultureInfo.InvariantCulture;
       var gm = host.Game; gm.Bot = false; gm.Bullets.Clear(); gm.Effects.Clear(); gm.Enemies.Clear();
@@ -2128,11 +2129,11 @@ static partial class Shot {
       V2 home = new V2(500f, 420f); me.Pos = me.Disp = home; me.Aim = 0f;
       var mates = new System.Collections.Generic.List<Player>();
       foreach (var q in gm.Players.Values) if (q != me) mates.Add(q);
-      var mateAt = mode == "throw" ? new[] { new V2(250f, 110f), new V2(-90f, -120f) } : new[] { new V2(-40f, 110f), new V2(-110f, -90f) };
+      bool far = mode == "throw" || mode == "rupture"; var mateAt = far ? new[] { new V2(250f, 110f), new V2(-90f, -120f) } : new[] { new V2(-40f, 110f), new V2(-110f, -90f) };
       for (int i = 0; i < mates.Count && i < 2; i++) { mates[i].Pos = mates[i].Disp = home + mateAt[i]; mates[i].Firing = false; mates[i].Hp = mates[i].MaxHp * 0.4f; }
       var spawnAt = typeof(Game).GetMethod("SpawnEnemyAt", BindingFlags.NonPublic | BindingFlags.Instance);
       var foes = new System.Collections.Generic.List<Enemy>();
-      var spots = mode == "throw" ? new[] { new V2(290f, -20f), new V2(330f, 40f), new V2(150f, -120f) }
+      var spots = mode == "catch" ? new[] { new V2(58f, 4f), new V2(150f, 60f), new V2(160f, -50f) } : mode == "smash" ? new[] { new V2(92f, 0f), new V2(125f, 38f), new V2(118f, -40f), new V2(210f, 0f) } : far ? new[] { new V2(290f, -20f), new V2(330f, 40f), new V2(150f, -120f) }
                 : new[] { new V2(100f, -30f), new V2(95f, 45f), new V2(-110f, 20f), new V2(20f, -118f), new V2(210f, 0f) };
       foreach (var at0 in spots) {
         var e = (Enemy)spawnAt.Invoke(gm, new object[] { EnemyType.Grunt, home + at0, 0f, 0, false }); e.Speed = 0f; e.FireT = 99f; e.SpawnT = 0f; e.MaxHp = e.Hp = 1e6f; e.Disp = e.Pos; foes.Add(e); }
@@ -2143,16 +2144,16 @@ static partial class Shot {
       }
       var draw = typeof(ArenaApp).GetMethod("DrawWorld", f2);
       int frames = Math.Max(1, (int)Math.Round(float.Parse(Environment.GetEnvironmentVariable("HEARTFLAIL"), ci) * 60f));
-      V2 cursor = mode == "throw" ? home + new V2(280f, 30f) : home + new V2(300f, 0f);
+      V2 cursor = far ? home + new V2(280f, 30f) : home + new V2(300f, 0f);
       for (int f = 0; f < frames; f++) {
         foreach (var e in foes) { e.Disp = e.Pos; e.FireT = 99f; }
         Time.unscaledDeltaTime = 1f / 60f; Time.unscaledTime += 1f / 60f; Time.deltaTime = 1f / 60f;
-        bool fire = mode == "spin" || mode == "burst" ? true : mode == "swing" && f < 2;
-        gm.FixedStep(1f / 60f, new PlayerInput { AimAt = cursor, Fire = fire, WeaponAction = mode == "throw" && f < 2 });
+        bool fire = mode == "spin" || mode == "burst" ? true : mode == "swing" ? f < 3 : mode == "smash" ? f % 42 < 3 && f < 100 : mode == "catch" && (f < 3 || f >= 54 && f < 57);
+        gm.FixedStep(1f / 60f, new PlayerInput { AimAt = cursor, Fire = fire, WeaponAction = far && f < 2 || mode == "rupture" && f >= 78 && f < 80 });
         gm.Update(1f / 60f);
         me.Pos = home; me.Disp = me.Pos; me.Aim = 0f; me.AimAt = cursor; me.Hp = me.MaxHp;
         for (int i = 0; i < mates.Count && i < 2; i++) { mates[i].Pos = mates[i].Disp = home + mateAt[i]; }
-        foreach (var e in foes) { e.Pos = e.Disp = home + spots[foes.IndexOf(e)]; }
+        foreach (var e in foes) e.Disp = e.Pos;
         draw.Invoke(app, null);
       }
       GL.Tris.Clear(); GUI.Log.Clear();

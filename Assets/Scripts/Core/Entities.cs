@@ -586,7 +586,10 @@ namespace Arena
         EyeCast,
         EyeHum,
         EyeRelease,
+        FlailCatch,
         FlailReel,
+        FlailRupture,
+        FlailSmash,
         FlailSpin,
         FlailSwing,
         FlailThrow,
@@ -1892,11 +1895,10 @@ namespace Arena
         public float CrSurgeT, CrSurgeMax;  // a Chakra Surge from Chakra Reserves: time left, and how long it was (replicated; ChakraReserves.cs)
         public byte TtBreeze;               // Twin Tessen: Breeze, 0-100 (replicated: the meter, a full bar makes the next gust a Tempest)
         public float TtBreezeF;             // host: Breeze unrounded
-        public byte HfMode, HfBpm = 60, HfBeats;  // Heart Flail: rest/swing/spin/thrown/rooted/reeling, beats a minute, beats so far (replicated; HeartFlail.cs)
-        public float HfT, HfAng, HfCd;      // Heart Flail: time in the mode, the heart's angle round you, Open Heart's cooldown (replicated)
-        public int HfSide;                  // Heart Flail: the swing's side, +1 or -1 (replicated)
-        public float HfAim0;                // Heart Flail: the aim the swing started on (replicated)
-        public V2 HfPos;                    // Heart Flail: where the heart is (replicated)
+        public byte HfMode, HfPhase, HfBpm = 60, HfBeats;  // Heart Flail: its move (Game.HfRest ...) and the part of it, beats a minute, beats so far (replicated; HeartFlail.cs)
+        public float HfT, HfCd, HfZ;        // Heart Flail: time in the move, Open Heart's cooldown, how high the heart is (replicated)
+        public int HfSide, HfHeld;          // Heart Flail: which way round it goes, +1 or -1; the enemy its chain has caught, 0 none (replicated)
+        public V2 HfPos, HfVel;             // Heart Flail: where the heart is and how fast it goes (replicated)
         public float Armor;                 // ballistic armor from an Armor Drop's vest (0-ArmorCap): soaks damage, never regenerates, kept between waves (replicated; ArmorDrop.cs)
         public float ChitinHp;              // Hive Censer chitin: a barrier that wears off and takes hits first (replicated; HiveCenser.cs)
         public bool HiveOn;                 // Hive Censer: pouring (replicated)

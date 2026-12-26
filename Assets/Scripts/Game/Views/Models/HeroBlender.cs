@@ -69,8 +69,11 @@ namespace Arena
             lean += 0.2f * step; bob -= 1.8f * step;
             float tuck = DodgeTuck(p);  // (rolling, flipping or bounding: DodgeLook.cs)
             lean += 0.75f * tuck; bob -= 2f * tuck;
-            var hips = bmRoot.Turn(V3(0f, 0f, 17.5f), 0.04f * mv.X * amt + 0.05f * step, twist * (0.35f + 0.25f * step) + 0.10f * swing * amt + turned, -0.06f * mv.Y * amt, V3(3.6f * step, 0f, bob));
-            var chest = hips.Turn(V3(0f, 0f, 18.5f), lean, twist * 0.65f - 0.14f * swing * amt - turned, 0f, V3(0f, 0f, breath));
+            V2 pull = FlailPull(p);  // (leaning back against a swung heart: HeartFlailLook.cs)
+            float pullOn = pull.Dot(mDir), pullSide = pull.Dot(mSide);
+            lean -= 0.34f * pullOn; bob -= 1.6f * pull.Length;
+            var hips = bmRoot.Turn(V3(0f, 0f, 17.5f), 0.04f * mv.X * amt + 0.05f * step, twist * (0.35f + 0.25f * step) + 0.10f * swing * amt + turned, -0.06f * mv.Y * amt + 0.16f * pullSide, V3(3.6f * step - 1.8f * pullOn, -1.8f * pullSide, bob));
+            var chest = hips.Turn(V3(0f, 0f, 18.5f), lean, twist * 0.65f - 0.14f * swing * amt - turned, 0.2f * pullSide, V3(0f, 0f, breath));
             var head = chest.Turn(V3(0f, 0f, 36f), -lean * 0.8f, -twist, 0.04f * mv.Y * amt);
             var kt = KtOf(p);  // (the Katana's moves: KatanaMoves.cs)
             float ktLegs = kt == null || !kt.Stepped ? 0f : 1f - Mathf.Clamp01((juiceClock - kt.At - 0.45f) / 0.12f);
