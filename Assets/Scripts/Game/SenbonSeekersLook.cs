@@ -106,6 +106,8 @@ namespace Arena
             V2 d = V2.FromAngle(ang);
             V2 tip = mid + d * (len * 0.55f), tail = mid - d * (len * 0.45f);
             GlowDisc(tip, 6f, SbVenomCol, (0.18f + flash) * alpha);
+            if (WpLoose("Senbon", mid, ang, PvShotLift, alpha, len / 16f, edge: SbVenomCol, file: ThrownFile))  // (the 3D view, the ones waiting round you)
+                return;
             Line(tail, tip, 2f, SbSteelCol.WithAlpha(alpha));
             Line(tail, tail + d * 3.5f, 2.6f, SbThreadCol.WithAlpha(alpha));
             Circle(tip, 1.4f, SbVenomCol.WithAlpha(alpha), 6);

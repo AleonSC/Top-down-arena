@@ -68,7 +68,10 @@ namespace Arena
                     Arc(c, 14f + land / 0.5f * 90f, 3f * (1f - land / 0.5f) + 1f, ChPale.WithAlpha(1f - land / 0.5f), 36);
             }
             float lift = (1f - drop * drop) * ChSky;
-            DrawChaliceCup(c + new V2(0f, -lift), ChScale, a, level, fx.T);
+            if (AbThing("Chalice"))  // (the 3D view: its model, Views/Models/AbilityRelics.cs)
+                AbChalice(c, lift, ChScale, a, level, fx.T);
+            else
+                DrawChaliceCup(c + new V2(0f, -lift), ChScale, a, level, fx.T);
         }
 
         /// The cup, standing on its base at `at` (s: its size), seen from above and a little to the front.

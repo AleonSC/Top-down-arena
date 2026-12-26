@@ -42,6 +42,11 @@ namespace Arena
                 if (age > 0.3f)
                 {
                     Circle(c, 10f + 18f * q, new Rgba(0f, 0f, 0f, 0.2f + 0.4f * q), 20);  // the shadow tightening
+                    if (AbThing("RocketPod"))  // (Views/Models/AbilityEngines.cs)
+                    {
+                        AbRocketPodFalls(z, q, t);
+                        return;
+                    }
                     V2 dir = (-RdFall).Normalized();
                     V2 at = c + RdFall * (1f - q);
                     float s = 1f + 0.8f * (1f - q);
@@ -73,7 +78,10 @@ namespace Arena
             open = 1f - (1f - open) * (1f - open);
             if (z.T < Game.RocketFold)
                 open *= fold;
-            for (int i = 0; i < 4; i++)  // the petals
+            bool made = AbThing("RocketPod"), loaded = Game.RocketReady(z) || since < Game.RocketOpen && open > 0.3f && z.T > Game.RocketFold;
+            if (made)
+                AbRocketPodStands(z, open, loaded, Mathf.Clamp01((open - 0.3f) / 0.7f), alpha, t);
+            for (int i = 0; i < 4 && !made; i++)  // the petals
             {
                 float a = MathX.Pi / 4f + i * MathX.Pi / 2f;
                 V2 fw = V2.FromAngle(a), side = new V2(-fw.Y, fw.X);
@@ -82,10 +90,11 @@ namespace Arena
                 Line(b + side * -20f, b + side * 20f, 2f, RdSteelDark.WithAlpha(alpha));
                 Quad(b + fw * 6f + side * -5f, b + fw * 6f + side * 5f, b + fw * 12f, b + fw * 12f, RdOrange.WithAlpha(alpha));  // the chevron
             }
-            Circle(c, 20f, RdSteelDark.WithAlpha(alpha), 20);
-            if (open < 0.3f)
+            if (!made)
+                Circle(c, 20f, RdSteelDark.WithAlpha(alpha), 20);
+            if (open < 0.3f && !made)
                 PodHex(c, 22f * (1f - open), 0.3f, RdSteel, alpha);
-            if (Game.RocketReady(z) || since < Game.RocketOpen && open > 0.3f && z.T > Game.RocketFold)
+            if (loaded && !made)
             {
                 float rise = Mathf.Clamp01((open - 0.3f) / 0.7f);
                 DrawLauncher(c + new V2(0f, 6f * (1f - rise)), 0f, 0.85f, true, 1f);

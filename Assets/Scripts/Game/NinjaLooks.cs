@@ -99,6 +99,8 @@ namespace Arena
                 V2 dir = V2.FromAngle(ang);
                 if (!fxReduced)
                     Arc(p.Disp, rel.Length, 2f, OrbitCol.WithAlpha(0.3f * flick), 5, Mathf.Atan2(rel.Y, rel.X) - 0.4f, 0.4f);
+                if (WpLoose("Kunai", b, ang, 22f, flick, 0.85f, t * 3f + i, edge: OrbitCol))  // (the 3D view: the one the hand held, as they fly out)
+                    continue;
                 if (Ef3D)
                 {
                     EfKunai(b, 20f, dir, SteelCol.WithAlpha(flick), OrbitCol.WithAlpha(flick));

@@ -134,6 +134,11 @@ namespace Arena
         /// The platform, the bow, the string, the loaded bolt and the windlass, at this spot and scale.
         void DrawBallistaFrame(Zone z, BaVis v, V2 c, float sc, float alpha)
         {
+            if (AbThing("Ballista"))  // (the 3D view: its model, Views/Models/AbilityRelics.cs)
+            {
+                AbBallista(z, v, z.Pos.Y - c.Y, sc, alpha);
+                return;
+            }
             float k = BaK * sc, half = 46f * k;
             // The oak platform: four planks, iron corners and rivets.
             SetColor(BaOakDeep.WithAlpha(alpha));
@@ -258,7 +263,10 @@ namespace Arena
             float len = Mathf.Min(160f, Mathf.Max(0f, (b.Life0 - b.Life) * b.Vel.Length));
             Line(b.Pos - dir * len, b.Pos, 18f, Game.BaGold.WithAlpha(0.12f));
             Line(b.Pos - dir * len, b.Pos, 6f, BaGoldHot.WithAlpha(0.35f));
-            DrawBallistaBoltShape(b.Pos - dir * 100f, dir, 1.1f, 1f);
+            if (AbThing("BallistaBolt"))  // (the 3D view: its model, Views/Models/AbilityRelics.cs)
+                AbBallistaBolt(b, dir);
+            else
+                DrawBallistaBoltShape(b.Pos - dir * 100f, dir, 1.1f, 1f);
         }
 
         /// DrawHud: by a free ballista, the key to climb on; on one, the key to get off and how many bolts are left.

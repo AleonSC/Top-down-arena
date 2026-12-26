@@ -31,6 +31,8 @@ namespace Arena
             const float tall = 34f;
             float z = Mathf.Max(0f, off) * 0.5f;
             c = c - radial * (off * 0.6f);
+            if (AbPlate(c, radial, Mathf.Atan2(sa, ca), wOut, z, col, rim, crest, worn, cracked))  // (its model: Views/Models/AbilityRelics.cs)
+                return true;
             EfBlock(PlatePt(c, radial, tang, ca, sa, -1.5f, -wIn), PlatePt(c, radial, tang, ca, sa, -1.5f, wIn), PlatePt(c, radial, tang, ca, sa, 5f, wOut), PlatePt(c, radial, tang, ca, sa, 5f, -wOut), z, z + tall, V2.Zero, V2.Zero, col, rim, true, true);
             var up = new Vector3(0f, 0f, z);
             for (int sd = -1; sd <= 1; sd += 2)  // a darker border and its rivets

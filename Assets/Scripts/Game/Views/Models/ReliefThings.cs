@@ -223,7 +223,7 @@ namespace Arena
                 case ZoneKind.Stampede: case ZoneKind.TortoiseOracle: case ZoneKind.TrojanHorse:
                     return true;
             }
-            return false;
+            return AbZone(k);  // (an ability's Blender model stands there: AbilityBlender.cs)
         }
 
         /// A ground zone that is a thing: raised as a whole (what lies past it, its rings and washes, stays on the floor).

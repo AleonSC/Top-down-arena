@@ -23,7 +23,7 @@ namespace Arena
         static readonly float[] RmLen = { 7f, 9.5f, 7.5f };  // body length, px: mouse, rat, hamster
 
         class RmSeen { public V2 Pos, Vel; public float Life; public int Owner, Frame; public Game.Rodent Kind; }
-        class RmScamper { public V2 Pos, Vel; public float Age, Ang, Spin, Phase; public bool Bounce; public Game.Rodent Kind; }
+        class RmScamper { public int Id; public V2 Pos, Vel; public float Age, Ang, Spin, Phase; public bool Bounce; public Game.Rodent Kind; }
         class RmCrumb { public V2 Pos, Vel; public float Age, Rot; }
 
         readonly Dictionary<int, RmSeen> rmSeen = new Dictionary<int, RmSeen>();
@@ -58,6 +58,14 @@ namespace Arena
                 return;
             }
             SoftGlow(c + ax * 4f, ry * 1.9f, RmViolet, 0.35f + 0.45f * heat);
+            if (AbThing("RodentPortal"))  // (the 3D view: its model, Views/Models/AbilityWilds.cs)
+            {
+                AbRodentPortal(p, c, ry / 20f, t * (3f + 16f * heat), t * (2f + 22f * rate), heat);
+                PvStandSprite(c, 0f, RodentGate);
+                RmSparks(p, c + ax * (rx * 0.5f), ax, side, rate, t);
+                PvFloor();
+                return;
+            }
             Ellipse(c, rx + 2.5f, ry + 2.5f, p.RmAng, RmViolet.WithAlpha(0.95f), 24);
             Ellipse(c, rx, ry, p.RmAng, RmHole, 24);
             // the swirl: three arcs inside the hole, turning faster as it heats
@@ -83,11 +91,17 @@ namespace Arena
                 V2 at = c + ax * (Mathf.Cos(a) * (rx + 1f)) + side * (Mathf.Sin(a) * (ry + 1f));
                 Circle(at, 2.4f * o, front ? RmGold : RmGold.Mix(RmHole, 0.55f), 8);
             }
-            if (rate > 0.8f)  // sparks at the mouth at full fire
+            RmSparks(p, c + ax * rx, ax, side, rate, t);
+        }
+
+        /// Sparks at the portal's mouth at full fire.
+        void RmSparks(Player p, V2 mouth, V2 ax, V2 side, float rate, float t)
+        {
+            if (rate > 0.8f)
                 for (int i = 0; i < 2; i++)
                 {
                     int seed = Mathf.FloorToInt(t * 30f) * 7 + i + p.Id * 13;
-                    V2 at = c + ax * (rx + 4f + 8f * RmHash(seed)) + side * (RmHash(seed + 3) - 0.5f) * 12f;
+                    V2 at = mouth + ax * (4f + 8f * RmHash(seed)) + side * (RmHash(seed + 3) - 0.5f) * 12f;
                     Circle(at, 1.5f + 2f * RmHash(seed + 5), RmGold.WithAlpha(0.8f), 8);
                 }
         }
@@ -114,6 +128,12 @@ namespace Arena
             seen.Frame = rmFrame;
             float ang = Mathf.Atan2(b.Vel.Y, b.Vel.X);
             Line(b.Pos, b.Pos - b.Vel * 0.03f, 2f, RmViolet.WithAlpha(0.25f));
+            if (AbThing("Mouse"))
+            {
+                PvReliefEnd();
+                AbRodent(b.Id, b.Pos, ang, kind, t * 40f + b.Id, 1.35f, glAlpha, PvShotLift - 4f, 0.08f * Mathf.Sin(t * 9f + b.Id));
+                return;
+            }
             DrawRodent(b.Pos, ang, kind, t * 40f + b.Id, 1.35f, 1f);
         }
 
@@ -193,7 +213,7 @@ namespace Arena
                 float run = RmHash(id + 3) * MathX.Tau;
                 rmScampers.Add(new RmScamper
                 {
-                    Pos = g.Pos, Kind = g.Kind, Bounce = hit, Phase = RmHash(id + 5) * 6f,
+                    Id = id, Pos = g.Pos, Kind = g.Kind, Bounce = hit, Phase = RmHash(id + 5) * 6f,
                     Ang = hit ? back : run, Spin = (RmHash(id + 9) - 0.5f) * 28f,
                     Vel = hit ? V2.FromAngle(back) * (120f + 100f * RmHash(id + 1)) : V2.FromAngle(run) * (90f + 50f * RmHash(id + 1)),
                 });
@@ -221,6 +241,12 @@ namespace Arena
                 if (alpha <= 0f)
                 {
                     rmScampers.RemoveAt(i);
+                    continue;
+                }
+                if (AbThing("Mouse"))
+                {
+                    float u = Mathf.Clamp01(r.Age / 0.35f), z = r.Bounce ? 14f * (1f - u) + 22f * u * (1f - u) : 0f;  // (thrown back off what it hit, then down on its feet)
+                    AbRodent(r.Id, r.Pos, r.Ang, r.Kind, r.Phase, 1f, alpha, z, r.Bounce ? 1.2f * (1f - u) : 0f);
                     continue;
                 }
                 DrawRodent(r.Pos, r.Ang, r.Kind, r.Phase, 1f, alpha);

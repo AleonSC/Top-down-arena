@@ -60,6 +60,13 @@ namespace Arena
                 FormDone(at, mode);
                 return;
             }
+            if (BmAb("BloodGolem"))  // (AbilityStones.cs)
+            {
+                BmBloodGolem(p, coats, t);
+                MsThingEnd();
+                FormDone(at, mode);
+                return;
+            }
             float worn = coats / Game.GolCoatsMax, b = Mathf.Sin(t * 2.6f) * 0.7f, beat = 1f + 0.22f * Mathf.Max(0f, Mathf.Sin(t * 9f));
             int k0 = Mathf.Clamp(Mathf.RoundToInt((1f - worn) * 5f), 0, 5);
             Rgba deep = GolCoat[k0], mid = GolCoat[k0 + 3], fresh = GolCoat[k0 + 6];
@@ -139,6 +146,13 @@ namespace Arena
                 FormDone(at, mode);
                 return;
             }
+            if (BmAb("IronArmadillo"))
+            {
+                BmHang("ball", BmBone.Root.Turn(Vector3.zero, turned, 0f, 0f, V3(0f, 0f, 20f)));  // (AbilityBlender.cs)
+                MsThingEnd();
+                FormDone(at, mode);
+                return;
+            }
             const float mid = 20f, D = MathX.Pi / ArmBands;
             msGloss = 0.35f;
             MsBlob(0f, 0f, mid, 18.8f, 18.8f, 18.8f, ArmGap.Mix(ArmCore, 0.6f));
@@ -175,6 +189,13 @@ namespace Arena
             float along = p.Disp.X * Mathf.Cos(hull) + p.Disp.Y * Mathf.Sin(hull), roll = Mathf.Repeat(along / sc, 8f);
             if (!MsThingBegin(FormThings + p.Id * 16 + 3, at, hull, sc, LtkWarn ? TankWarn : LTkTurretTop, 90f, FormPose(roll * 0.4f + Mathf.Repeat(p.Aim - hull, MathX.Tau) * 3f + kick * 5f + sway), alpha, 0f, up))
             {
+                FormDone(at, mode);
+                return;
+            }
+            if (BmAb("LiteralTank"))
+            {
+                AbLiteralTank(hull - p.Aim, kick, roll, sway, wreck, LtkWarn);
+                MsThingEnd();
                 FormDone(at, mode);
                 return;
             }
@@ -254,6 +275,13 @@ namespace Arena
             }
             Rgba ink = SpInkC.Mix(new Rgba(0.3f, 0.32f, 0.42f), 0.3f), pale = ink.Mix(SpPaperC, 0.16f);
             blade = -blade;  // (the kit's side is on its left)
+            if (BmAb("SpiritAvatar"))
+            {
+                AbAvatar(blade, t);
+                MsThingEnd();
+                FormDone(at, mode);
+                return;
+            }
             float b = Mathf.Sin(t * 1.8f) * 2f, lean = Mathf.Clamp(blade, -1.6f, 1.6f) * 0.22f;
             msGloss = 0.5f;
             Vector3 last = V3(-4f, 0f, 62f + b);  // the tail of ink it rises on
@@ -319,6 +347,13 @@ namespace Arena
             V2 at = p.Disp + V2.FromAngle(p.Aim) * (3f * unit);
             if (!MsThingBegin(FormThings + p.Id * 16 + 5, at, p.Aim, unit, Game.OmRed, 24f, (int)(glow * 12f) + (cracked ? 64 : 0), alpha, 0f, up))
             {
+                FormDone(p.Disp, mode);
+                return;
+            }
+            if (BmAb("OniMask"))
+            {
+                AbOni(glow, cracked);
+                MsThingEnd();
                 FormDone(p.Disp, mode);
                 return;
             }
@@ -410,6 +445,13 @@ namespace Arena
             }
             Rgba ink = Game.FpInk.Mix(new Rgba(0.3f, 0.1f, 0.16f), 0.45f), dark = Game.FpInk.Mix(ink, 0.4f), claw = Game.FpRed;
             float gait = up > 6f ? 0f : 1f, bob = Mathf.Sin(ph * 2f) * 1.1f * (moving ? 1f : 0.3f), leap = Mathf.Clamp01(up / 40f);
+            if (BmAb("ForbiddenBeast"))
+            {
+                AbBeast(ph, moving, leap, t);
+                MsThingEnd();
+                FormDone(at, mode);
+                return;
+            }
             msGloss = 0.45f;
             MsBlob(-20f, 0f, 24f + bob, 13f, 10f, 9.6f, ink);  // haunches, belly, chest
             MsBlob(-4f, 0f, 24.6f + bob * 0.6f, 17f, 9f, 8.4f, ink);
@@ -466,6 +508,13 @@ namespace Arena
             V2 cam = new V2(pvCam.x - at.X, pvCam.y - at.Y);
             if (!MsThingBegin(FormThings + 800000 + id, at, cam.Angle + 0.25f, s / 10f, Game.HbCrest, 34f, FormPose(t), alpha, 0f, z))
             {
+                FormDone(at, mode);
+                return;
+            }
+            if (BmAb("BloodHeart"))  // (AbilityStones.cs)
+            {
+                BmHeart(body, sq, t);
+                MsThingEnd();
                 FormDone(at, mode);
                 return;
             }

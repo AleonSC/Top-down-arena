@@ -328,6 +328,9 @@ namespace Arena
             bool hero = DkSwitch(col.Next(24f), HeroBlender, "Blender players and weapons (3D view)");  // HeroBlender.cs
             if (hero != HeroBlender)
                 HeroBlender = hero;
+            bool ab = DkSwitch(col.Next(24f), AbilityBlender, "Blender abilities (3D view)");  // AbilityBlender.cs
+            if (ab != AbilityBlender)
+                AbilityBlender = ab;
             bool bb = DkSwitch(col.Next(24f), BossBlender, "Blender bosses (3D view)");  // BossBlender.cs
             if (bb != BossBlender)
                 BossBlender = bb;

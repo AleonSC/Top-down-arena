@@ -122,7 +122,10 @@ namespace Arena
                 face = n;
                 busy = false;
             }
-            DrawWebSpider(at, face, busy, t, alpha);
+            if (AbThing("MendingSpider"))  // (the 3D view: its Blender model, Views/Models/AbilityBeasts.cs)
+                AbWebSpider(z, at, face, busy, t, alpha);
+            else
+                DrawWebSpider(at, face, busy, t, alpha);
         }
 
         static V2 WebAt(int k, float tt)

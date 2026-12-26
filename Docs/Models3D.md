@@ -89,6 +89,7 @@ the Security Guard, the Taser Guard, the Gas Grenadier and the Turnkey, Dec 25; 
      shapes is sculpted as a round rod, a ball or drum, a ridged blade or a bevelled slab, smooth-shaded, under one neon edge. **Built.**
    - The ones whose look from above says too little: SculptedDeployables.cs (things) and SculptedHerd.cs (creatures and skeletons). Each look
      calls its model in place of the part that stands (`if (MsThings)`); rings, washes and tells stay on the floor. **Built.**
+     Since Dec 26 what the abilities call in is made in Blender (`Docs/AbilityModels.md`); these are drawn with that switched off (F1, World).
 
 Preview (players: `MODELSHEET=players:Knight/Tank,Ninja/Dps/2`): `SCULPT=<-1 off, 0-2 finish> MODELCLEAN=1 VIEW=3d NINJA=0 MODELSHEET=enemies:Grunt,Brute MODELTURN=0.5 ZOOM=6 CAMAT=640,360
 Tools/Preview/shot.sh x hud -50 9 1`; `MODELPOSE=walk` or `wind,p1` catches them walking or winding up (`v1`: a variant); `enemies:Lich~Stage=Undeath,Warden~Turn=Fan~TurnT=0.7` sets fields of a boss's own state;

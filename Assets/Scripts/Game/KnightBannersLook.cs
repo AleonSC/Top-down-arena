@@ -37,7 +37,10 @@ namespace Arena
                 float k = age / Game.BannerThrow;
                 Circle(c, 6f + 8f * k, new Rgba(0f, 0f, 0f, 0.2f + 0.35f * k), 14);
                 float up = 90f * (1f - k) * (1f - k);
-                DrawStandard(z.Kind, Pv3D ? c : c + new V2(0f, -up), t, 0f, 1f, up);
+                if (AbThing("WarStandard"))  // (the 3D view: its model, Views/Models/AbilityRelics.cs)
+                    AbStandard(z, t, 0f, 1f, up, 0f);
+                else
+                    DrawStandard(z.Kind, Pv3D ? c : c + new V2(0f, -up), t, 0f, 1f, up);
                 return;
             }
             float r = Game.BannerReach(z) * (folding ? 1f - 0.25f * fold : 1f);
@@ -63,7 +66,10 @@ namespace Arena
             if (fxOn)
                 GlowDisc(c + new V2(0f, -50f), 60f, glow, 0.22f * alpha);
             float kick = since < 0.15f ? Mathf.Sin(since / 0.15f * MathX.Pi) * 3f : 0f;
-            DrawStandard(z.Kind, c + new V2(0f, kick), t, fold, alpha);
+            if (AbThing("WarStandard"))
+                AbStandard(z, t, fold, alpha, 0f, kick);
+            else
+                DrawStandard(z.Kind, c + new V2(0f, kick), t, fold, alpha);
         }
 
         void DrawBannerRing(ZoneKind k, V2 c, float r, float a, float t)
