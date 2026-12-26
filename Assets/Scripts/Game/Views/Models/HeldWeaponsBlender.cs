@@ -179,14 +179,14 @@ namespace Arena
                     if (wpA < 0.02f)
                         break;
                     Rgba runes = HammerRunes(q, t);
-                    if (HammerSlams(p, out _))  // (StormHammerLook.cs)
+                    if (HammerMoves(p, out _))  // (StormHammerLook.cs)
                     {
                         if (HammerPlanted(q, HammerCrater(q)))
                         {
                             WpNothing();
                             break;
                         }
-                        var h = HammerSlamHeld(p, q);
+                        var h = HammerHeld(p, q);
                         float u = HammerUnit(p);
                         V2 dir = V2.FromAngle(mAim), side = new V2(-dir.Y, dir.X);
                         KtPart("StormHammer", h.R + h.X * h.Slide, h.X, HammerRoll(h), 1f, u, dir, side, h.Size, wpA);
