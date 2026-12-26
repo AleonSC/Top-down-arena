@@ -300,6 +300,11 @@ namespace Arena
         /// A spectral sword: pale blade, gold guard and grip, a violet ghost round it, pointing along `d`.
         void DrawSpectralSword(V2 at, V2 d, float len, float a)
         {
+            if (AbThing("SpectralBlade"))
+            {
+                AbDart("SpectralBlade", at, AbShotZ, d.Angle, len / 30f, ArcViolet.WithAlpha(0.9f), a);  // (its Blender model: Views/Models/AbilitySpirits.cs)
+                return;
+            }
             V2 n = new V2(-d.Y, d.X);
             SetColor(ArcViolet.WithAlpha(0.28f * a));
             Tri(at + d * (len * 0.62f), at - d * (len * 0.5f) + n * 5f, at - d * (len * 0.5f) - n * 5f);

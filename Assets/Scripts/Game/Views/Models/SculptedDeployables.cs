@@ -543,6 +543,12 @@ namespace Arena
         {
             if (!MsThingBegin(id, at, (dir * -1f).Angle, 1f, SpiritCol, 44f, (int)(k * 16f) + (int)(spent * 8f) * 32, 1f - 0.45f * spent))
                 return;
+            if (BmAb("PrisonRib"))
+            {
+                AbPrisonBone(k, bend, post, spent, charge, t);
+                MsThingEnd();
+                return;
+            }
             Rgba b = BoneCol.Mix(new Rgba(0.45f, 0.45f, 0.42f), 0.55f * spent);
             float h = (post ? 46f : 38f) * k;
             msGloss = 0.05f;

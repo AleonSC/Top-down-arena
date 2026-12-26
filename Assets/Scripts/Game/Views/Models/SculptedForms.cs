@@ -254,6 +254,13 @@ namespace Arena
             }
             Rgba ink = SpInkC.Mix(new Rgba(0.3f, 0.32f, 0.42f), 0.3f), pale = ink.Mix(SpPaperC, 0.16f);
             blade = -blade;  // (the kit's side is on its left)
+            if (BmAb("SpiritAvatar"))
+            {
+                AbAvatar(blade, t);
+                MsThingEnd();
+                FormDone(at, mode);
+                return;
+            }
             float b = Mathf.Sin(t * 1.8f) * 2f, lean = Mathf.Clamp(blade, -1.6f, 1.6f) * 0.22f;
             msGloss = 0.5f;
             Vector3 last = V3(-4f, 0f, 62f + b);  // the tail of ink it rises on
@@ -319,6 +326,13 @@ namespace Arena
             V2 at = p.Disp + V2.FromAngle(p.Aim) * (3f * unit);
             if (!MsThingBegin(FormThings + p.Id * 16 + 5, at, p.Aim, unit, Game.OmRed, 24f, (int)(glow * 12f) + (cracked ? 64 : 0), alpha, 0f, up))
             {
+                FormDone(p.Disp, mode);
+                return;
+            }
+            if (BmAb("OniMask"))
+            {
+                AbOni(glow, cracked);
+                MsThingEnd();
                 FormDone(p.Disp, mode);
                 return;
             }
@@ -410,6 +424,13 @@ namespace Arena
             }
             Rgba ink = Game.FpInk.Mix(new Rgba(0.3f, 0.1f, 0.16f), 0.45f), dark = Game.FpInk.Mix(ink, 0.4f), claw = Game.FpRed;
             float gait = up > 6f ? 0f : 1f, bob = Mathf.Sin(ph * 2f) * 1.1f * (moving ? 1f : 0.3f), leap = Mathf.Clamp01(up / 40f);
+            if (BmAb("ForbiddenBeast"))
+            {
+                AbBeast(ph, moving, leap, t);
+                MsThingEnd();
+                FormDone(at, mode);
+                return;
+            }
             msGloss = 0.45f;
             MsBlob(-20f, 0f, 24f + bob, 13f, 10f, 9.6f, ink);  // haunches, belly, chest
             MsBlob(-4f, 0f, 24.6f + bob * 0.6f, 17f, 9f, 8.4f, ink);

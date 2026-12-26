@@ -167,6 +167,21 @@ namespace Arena
                 VTri(a - na * wa, c.WithAlpha(0f), b, c, b - nb * wb, c.WithAlpha(0f));
             }
 
+            if (AbThing("SpiritDragon"))
+                AbDragon(p, t, life);  // (its Blender model: Views/Models/AbilitySpirits.cs)
+            else
+                DrawDogmaFlat(p, n, t, life);
+            PvFloor();
+            if (fxOn)
+            {
+                DrawDogmaMotes(t, life);
+                DrawDogmaBites(p);
+            }
+        }
+
+        /// The dragon drawn from above: its tail, claws, body and head.
+        void DrawDogmaFlat(Player p, int n, float t, float life)
+        {
             if (Pv3D)
                 PvReliefHeld(dgPts[n / 2], 26f, 22f);  // (the 3D view: solid, flying over the floor, Views/Models/Relief.cs)
             if (dgU[n - 1] > 0.9f)
@@ -223,12 +238,6 @@ namespace Arena
 
             if (dgHead)
                 DrawDogmaHead(p, t, life * Mathf.Clamp01(p.DogmaSince / 0.12f));
-            PvFloor();
-            if (fxOn)
-            {
-                DrawDogmaMotes(t, life);
-                DrawDogmaBites(p);
-            }
         }
 
         V2 Nrm(int i)
