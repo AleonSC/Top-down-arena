@@ -66,7 +66,7 @@ namespace Arena
                 MsBeginHere(unit * MsHeroU, MsHeroEdge(RC));
                 HeroLean(me);  // Bodies.cs
                 int pose = MsHeroPose(rh, lh, true);
-                if (!MsAgain(MsHeroKey(id, 0), aim, pose))
+                if (!MsHeroAgain(id, aim, pose))
                 {
                     MsHero(me, role, rh * (M3Scale / MsHeroU), lh * (M3Scale / MsHeroU), true, true, t);
                     mU = unit * M3Scale;

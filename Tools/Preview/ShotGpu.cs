@@ -68,7 +68,7 @@ static partial class Shot {
     ArenaApp.ViewGpu = true; ArenaApp.ViewPose = how == "1"; ArenaApp.gmPixelLight = Environment.GetEnvironmentVariable("GPULIGHT") == "pixel"; Graphics.Card = (m, from, n, at) => { };
     if (menu) { for (int i = 0; i < 6; i++) { Time.frameCount++; frame(); } var sw = System.Diagnostics.Stopwatch.StartNew(); for (int i = 0; i < 20; i++) { Time.frameCount++; Time.time += 1f / 60f; frame(); } Console.Error.WriteLine("menu previews: {0:0.0} ms a frame on the processor", sw.Elapsed.TotalMilliseconds / 20); }
     for (int i = 0; i < 8; i++) { Time.time += 1f / 60f; Time.unscaledTime += 1f / 60f; Time.frameCount++; frame(); }  // (some figures are then on it from earlier frames, as in the game)
-    if (GateClip(name, frame) || BossClip(name, frame) || GlitchClip(name, frame) || MeleeClip(name, frame) || KatanaClip(name, frame)) { }  // BOSSCLIP=... (ShotBossClip.cs), GLITCHCLIP=... (ShotGlitch.cs): a frame after another instead
+    if (GateClip(name, frame) || BossClip(name, frame) || GlitchClip(name, frame) || MeleeClip(name, frame) || KatanaClip(name, frame) || FlickerClip(name, frame)) { }  // BOSSCLIP=... (ShotBossClip.cs), GLITCHCLIP=... (ShotGlitch.cs): a frame after another instead
     else foreach (var gpu in new[] { true, false }) {
       ArenaApp.ViewGpu = gpu;
       if (Environment.GetEnvironmentVariable("GPUHOLD") == "1") {

@@ -36,9 +36,14 @@ every frame (before: every 2 to 6 for a small one). The Infall's gain is spent o
      code) give the card their corners. A shape bent by code (`bmWarp`: cloth) goes as corners too.
    - A depth buffer hides what's behind, so nothing is sorted: the altar's pillar, the riot shield's stripes and the Colossus's stones lose the wrong patches they had.
      Each model has a slice of it, so models still cover one another in the order they stood in. Solid ones are drawn first, near to far.
+   - A player's body and weapon (with the arms) are two models that share one slice (`pvJoin`), or one of them would cover all of the other.
+   - A slice reaches as far as its model does (`MsKept.Reach`; `pvJoinReach` for the two that share one), and there are no more slices than models: the finer
+     the depth, the closer two surfaces may lie before they flicker.
+   - Faces turned away from the camera are left out of solids and cloth built in code: a solid there is ordered by its middle, so its far side would fight with its near one.
    - The lit edge is the model once more, a little bigger, behind it. Faces without an edge (`ink=False` in `warden_kit.py`) keep none.
    - See-through parts come last; a faint model (a ghost, an echo) shows only its nearest faces, so its inside doesn't show through.
-   - A model with more than 200 corners built in code (`GmHeavy`) is built every few frames, as before; the rest are posed every frame.
+   - A model with more than 200 corners built in code (`GmHeavy`) is built every few frames, as before; the rest, and every player's body (or its
+     arms and weapon would move without it), are posed every frame.
 3. **More of the solids built in code** kept on the card, where it pays: the Infall and the players.
 
 ## A new model
@@ -48,6 +53,9 @@ It is posed on the card without a line of its own if it's drawn between `MsBegin
 A new kind of shape for the kit needs a line in both ways: beside `if (gmOn)` in `Sculpt.cs`, and in `GpuModels.cs`. A change to the light goes in `MsShade` and in `Figures.shader`'s `Shade`.
 A model partly under the floor (`m3Rise` below 0: a boss climbing out of it) is cut off there: `MsKept.Cut`, in `GmPlace` for `Figures.shader`, and `MsCut` for the way without it.
 Not models, so drawn by step 1 with the arena: the Mystery Door's plain blocks, weapons and shots drawn as reliefs (`Relief.cs`, `Turned.cs`).
+
+**Flicker** (two surfaces in one place, each on top by turns): keep a layer 0.1 or more clear of what it lies on (`grip(..., over=<the pole's radius>)` in `weapon_kit.py`), or give it a
+bias (`on(m, bias)`, `m3Bias`). `Tools/Preview/flicker.sh [Weapon ...]` finds it on every held weapon and its player: a number a pose, and a picture with the fights in magenta.
 
 ## Pictures
 

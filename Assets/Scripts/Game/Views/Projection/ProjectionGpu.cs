@@ -47,6 +47,7 @@ namespace Arena
         struct PvFig { public MsKept Kept; public Vector3 At; public int Head, Join; }  // At: its feet, in the camera's space; Head: where its pose starts in the frame's (GpuModels.cs)
         int pvJoin;  // the next figure's PvFig.Join: figures with the same one (a player's body and weapon) share a slice of the depth; 0: its own
         readonly Dictionary<int, int> pvJoined = new Dictionary<int, int>();  // this frame's: Join, its slice
+        readonly Dictionary<int, float> pvJoinReach = new Dictionary<int, float>();  // and how far the farthest-reaching of its figures does: the same for them all, or their depths don't compare
         /// Triangles drawn in one go: a figure and its look, or a stretch of pvIx. Tint: a hidden enemy's, over the wall.
         struct PvPart { public int Fig, From, Count, Slice; public Vector4 Look; public Color Tint; public bool See; }  // Slice: a posed figure's in the depth buffer; See: only its see-through parts (the rest: pvSolids)
 
@@ -124,9 +125,17 @@ namespace Arena
                 pvIxN = 0;
                 pvParts.Clear(); pvSolids.Clear();
                 // the depth buffer in slices from the far end: one for each posed figure (and its ghost), and what's drawn between two of them lies between their slices
-                pvJoined.Clear();
-                int slice = 0;
-                float slices = 2f * pvFigs.Count + 2f;
+                pvJoined.Clear(); pvJoinReach.Clear();
+                foreach (var f in pvFigs)
+                    if (f.Head >= 0 && f.Join != 0)
+                        pvJoinReach[f.Join] = Mathf.Max(f.Kept.Reach, pvJoinReach.TryGetValue(f.Join, out float had) ? had : 0f);
+                int slice = 0, most = pvFigs.Count + 2;  // (no more slices than it takes: the fewer, the finer each)
+                bool ghosts = PvAnyGhost();
+                if (ghosts)
+                    foreach (var run in pvRuns)
+                        if (run.Fig > 0 && !run.Glow && PvGhostOf(run, out _))
+                            most++;
+                float slices = most;
                 foreach (var run in pvRuns)
                 {
                     if (!PvRunLook(run))
@@ -155,7 +164,7 @@ namespace Arena
                         pvLooks[i * 3] = pvLooks[i * 3 + 1] = pvLooks[i * 3 + 2] = pvGlowOf[i] ? light : solid;
                     PvPartOf(run, default(Color), true);
                 }
-                if (PvAnyGhost())
+                if (ghosts)
                     foreach (var run in pvRuns)
                         if (PvGhostOf(run, out Color tint))
                         {

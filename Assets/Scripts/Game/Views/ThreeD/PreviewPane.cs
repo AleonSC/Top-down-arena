@@ -37,6 +37,7 @@ namespace Arena
         const int PwSmallEvery = 4;
         const int PwBadMost = 3;         // a scene that failed this often in a row is drawn straight into its menu, which knows what to do about it
         const int PwKeepFrames = 90;     // a picture not shown for this long is let go
+        const int PwMeasureSalt = -1;    // a figure being measured (PwMeasure): not the one in a run with the same id
         const int PwSalt = 16777259;      // between two previews' figure keys (MsAgain: the same figure twice on a screen isn't the same picture)
 
         readonly Dictionary<string, PwPane> pwPanes = new Dictionary<string, PwPane>();
@@ -51,6 +52,7 @@ namespace Arena
         Rect pwCut;                      // in screen pixels, y up
         float pwFade = 1f;
         int pwSalt;                      // added to its figures' keys
+        float? pwHeld;                   // the way its enemy is held facing, whatever it would face by itself (PwDrawEnemy)
         float pwRim;                     // over 0: only its shape, in pwRimIn with a rim this wide in pwRimLit (a boss you haven't met: ModeTabKit.cs)
         Color pwRimLit, pwRimIn;
         bool pwMeasures;                 // only collected, to see how big it is (PwMeasure, PreviewFigures.cs): not for the graphics card

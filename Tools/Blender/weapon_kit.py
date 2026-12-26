@@ -40,8 +40,9 @@ def barrel(x0, x1, r, m, y=0.0, z=0.0, n=12, bore=0.62, lip=0.0, band=None):
     return turned(p + [(x1 - 0.15, k), (x1, k * 0.9), (x1, k * bore, GUNDK), (x1 - 1.2 * r, k * bore * 0.94, VOID), (x1 - 1.25 * r, 0.02)], n, (0, y, z), cap1=False)
 
 
-def grip(x0, x1, r, m=WRAP, m2=WRAPLT, turns=6, flat=0.86, n=10):
-    """A wrapped grip along x."""
+def grip(x0, x1, r, m=WRAP, m2=WRAPLT, turns=6, flat=0.86, n=10, over=0.0):
+    """A wrapped grip along x. `over`: how thick the pole it's wound round is there (the whole wrap lies clear of it: two surfaces in one place flicker)."""
+    if over: r = (over * 1.06 + 0.04) / 0.92; flat = 1.0
     p = []; w = (x1 - x0) / turns; t = max(3, R(turns, 3)); w = (x1 - x0) / t
     for i in range(t): a = x0 + i * w; p += [(a, r * 0.92, m2), (a + 0.12 * w, r * 0.92, m), (a + 0.3 * w, r * 1.08), (a + 0.75 * w, r * 1.08), (a + 0.97 * w, r * 0.92, m2)]
     return turned(p + [(x1, r * 0.92, m2)], n, flat=flat)

@@ -106,7 +106,7 @@ namespace Arena
             Vector3 gunR = rh, gunL = lh;
             S3MarkTips(p, id, gunR, gunL, twist, climbR, climbL, headR, headL);
             int pose = MsHeroPose(gunR, gunL, true);
-            if (sculpt && MsAgain(MsHeroKey(p.Id, 0), p.Aim, pose))  // (a small one: as it was a frame ago)
+            if (sculpt && MsHeroAgain(p.Id, p.Aim, pose))  // (a small one: as it was a frame ago)
             {
                 msCast = false;
                 if (s3Glows.TryGetValue(p.Id, out var was))

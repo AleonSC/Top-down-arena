@@ -304,6 +304,7 @@ static partial class Shot {
         for (int i = 0; i < cn; i++) cp.BossBeaten(BossSchedule.Campaign.BossAt((i + 1) * 5), (i + 1) * 10);
         host.Game.ProfileOverride = cp;
       }
+      ScopeTurn(); ScopeCheck();  // SCOPETURN=<deg>, SCOPECHECK=<k>/<n> (ShotScope.cs)
       if (Environment.GetEnvironmentVariable("SURVLOBBY") != null) { host.Mode = GameMode.Survival; set("lobbyTab", 9); if (Environment.GetEnvironmentVariable("SURVLOBBY") == "2") { var sp2 = new Profile { TutorialDone = true }; sp2.SurvivalEnded("Knight Tank", 512f, 3); sp2.SurvivalEnded("Elementalist DPS", 845f, 4); sp2.SurvivalEnded("Knight Tank", 301f, 2); host.Game.ProfileOverride = sp2; } }  // SURVLOBBY=1: the lobby's Survival mode and tab (SurvivalUi.cs); 2: with some records
       if (Environment.GetEnvironmentVariable("LOBBYTAB") != null) { set("lobbyTab", int.Parse(Environment.GetEnvironmentVariable("LOBBYTAB"))); host.Modifiers = RunMod.GlassCannon | RunMod.Frenzy | RunMod.Lucky | RunMod.Hunted | RunMod.SecondWind; }
       if (Environment.GetEnvironmentVariable("CELLEDLOBBY") != null) { host.Mode = GameMode.CellEditor; set("lobbyTab", 14); }  // CELLEDLOBBY=1: the Cell Editor mode's Game Mode page (CellEditorModeUi.cs)

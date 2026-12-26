@@ -136,8 +136,8 @@ def helm(r):
 def plume(r):
     q = Part(); n = 9 if fine() else 5
     for i in range(n):
-        s = (i / (n - 1) - 0.5) * 2; l = 1 - 0.25 * abs(s); hi = 4.8 * (1 - 0.35 * abs(s)) * (1.15 if r == 1 else 1)
-        q.add(tube(smooth_path([(-1.6, s * 0.5, 8.9), (-3.6, s * 1.3, 9.8 + hi), (-9.6 * l, s * 2.2, 10.6 + hi * 0.8), (-15.0 * l, s * 2.0, 6.2), (-17.6 * l, s * 1.2, 0.6)], R(9, 6)), 1.5 * np.interp(np.linspace(0, 1, R(9, 6)), [0, 0.25, 0.7, 1], [0.6, 1.0, 0.8, 0.08]), CREST[r] if i % 2 == 0 else CRESTDK[r], 5, up=(0, 1, 0)))
+        s = (i / (n - 1) - 0.5) * 2; l = 1 - 0.25 * abs(s); low = i % 2 * 0.45; hi = 4.8 * (1 - 0.35 * abs(s)) * (1.15 if r == 1 else 1) - low  # (the dark feathers a little lower: side by side at one height, the two would fight)
+        q.add(tube(smooth_path([(-1.6, s * 0.6, 8.9), (-3.6, s * 1.9, 9.8 + hi), (-9.6 * l, s * 3.2, 10.6 + hi * 0.8 - low * 0.2), (-15.0 * l, s * 2.9, 6.2 - low), (-17.6 * l, s * 1.7, 0.6 - low)], R(9, 6)), (1.3 if i % 2 else 1.4) * np.interp(np.linspace(0, 1, R(9, 6)), [0, 0.25, 0.7, 1], [0.6, 1.0, 0.8, 0.08]), CREST[r] if i % 2 == 0 else CRESTDK[r], 5, up=(0, 1, 0)))
     return q.move(0.6, 0, 40.8)
 
 

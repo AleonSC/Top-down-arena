@@ -52,6 +52,8 @@ namespace Arena
         void ModeGlass(Rect r, Color? tint = null) =>
             DrawHoloGlass(new Rect(r.x + 1f, r.y + 1f, r.width - 2f, r.height - 2f), Time.unscaledTime, CrtStyle.Greyed ? HoloGrey : tint);
 
+        float modeRollHeld, modeRollAt;  // how long the pointer has been on the scope so far (Quick Play's bosses don't roll on under it), and the last look
+
         void DrawModePage(Rect r, float t, ModePage p)
         {
             LobbyKit.Panel(r);
@@ -68,6 +70,9 @@ namespace Arena
             var scope = new Rect(x2 + (w2 - cw) * 0.5f, cy, cw, ch);
             var dos = new Rect(scope.x, scope.yMax + 10f, cw, dosH);
             bool turning = p.ScopeDraw == null && ModeScopeDrag(scope);
+            if (turning || scope.Contains(Event.current.mousePosition))
+                modeRollHeld += t - modeRollAt;
+            modeRollAt = t;
 
             int shown = ModeList(x, top, listW, bottom - top, p, out var rows, turning);
             var f = p.Focus(shown);
@@ -161,6 +166,8 @@ namespace Arena
             return y + 46f;
         }
 
+        int modeShown;  // the row last shown (kept here: each page is made anew every frame)
+
         /// The list column under its heading; rows shrink to fit. Returns the row shown (hovered, else the page's default).
         /// While `hold` (the scope's model is being turned) the row shown stays put and nothing is hovered.
         int ModeList(float x, float y, float w, float h, ModePage p, out Rect[] rows, bool hold = false)
@@ -179,7 +186,7 @@ namespace Arena
                 if (!hold && rows[i].Contains(mp) && (p.Rows[i].Known || p.ShowLocked))
                     hover = i;
             }
-            int shown = p.Shown = hold ? Mathf.Clamp(p.Shown, 0, n - 1) : hover >= 0 ? hover : p.Default;
+            int shown = modeShown = p.Shown = hold ? Mathf.Clamp(modeShown, 0, n - 1) : hover >= 0 ? hover : p.Default;
             if (hover >= 0 && p.Rows[hover].Known && p.OnPick != null && Ui.HitArea(rows[hover]))
                 p.OnPick(hover);
             for (int i = 0; i < n; i++)

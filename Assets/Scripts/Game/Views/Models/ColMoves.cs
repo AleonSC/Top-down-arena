@@ -406,7 +406,7 @@ namespace Arena
         /// The rubble and the dust it has thrown up, each where that was. (In the air pass: over the floor, among everyone.)
         void CoRubble(Enemy e)
         {
-            if (!CoDrawn || !bossMotions.TryGetValue(e.Id, out var had) || !(had is CoMotion s))
+            if (!CoDrawn || !(BossMotionHad(e) is CoMotion s))
                 return;
             if (coLoose == null)
             {
@@ -435,7 +435,7 @@ namespace Arena
         /// The floor cracked where it struck, each crack in two crooked lengths (under everyone: DrawColossusFloor).
         void CoCracks(Enemy e)
         {
-            if (!CoDrawn || !bossMotions.TryGetValue(e.Id, out var had) || !(had is CoMotion s))
+            if (!CoDrawn || !(BossMotionHad(e) is CoMotion s))
                 return;
             foreach (var b in s.Bursts)
             {
@@ -513,7 +513,7 @@ namespace Arena
             float unit = e.Radius / MsUnits, k = Mathf.Clamp01(d.T / d.Dur);
             bool rock = d.Kind == ColDrop.Boulder, last = d.Kind == ColDrop.LastMeteor;
             var c = e.Colossus;
-            float face = bossMotions.TryGetValue(e.Id, out var s) ? s.Face : e.Facing;
+            float face = BossMotionHad(e)?.Face ?? e.Facing;
             V2.Axes(face, out V2 fx, out V2 fy);
             // (its meteors: one hand, then the other, by when each was flung: ColAct)
             float flung = c == null ? 0f : c.TurnT - d.T - Game.ColFirstAct;

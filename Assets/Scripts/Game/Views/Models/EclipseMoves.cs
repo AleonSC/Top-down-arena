@@ -42,7 +42,7 @@ namespace Arena
             if (!s.Tick(t))
                 return s;
             var q = e.Eclipse;
-            float at = t, target = 0f, step = 0f, way = SgPrey(e, s.Way);
+            float at = t, target = 0f, step = 0f, way = s.TurnedTo ?? SgPrey(e, s.Way);
             string clip = BossShowClip(e, ref at, ref target) ?? (q == null || game.IsSpawning(e) ? s.Round("Stand", ref at) : EcClip(e, q, s, ref at, ref target, ref step, ref way));
             if (clip == "Catch" || clip == "Haul")
                 s.Way = way;
@@ -52,6 +52,11 @@ namespace Arena
             {
                 float face = SgNear(target, s.Face, step);
                 s.Look(face, clip.StartsWith("Drop") || clip == "Aim" || clip == "Gape" ? 9f : 16f, Mathf.Abs(MathX.WrapPi(face - s.Aim)) < 0.5f);
+            }
+            else if (s.TurnedTo.HasValue)  // (turned by hand in a menu: its crown goes round by that too)
+            {
+                s.Face += s.V[EclipseClips.Spin] * s.Dt + MathX.WrapPi(s.TurnedTo.Value - s.Aim);
+                s.Aim = s.TurnedTo.Value;
             }
             else
                 s.Look(s.Face + s.V[EclipseClips.Spin] * s.Dt, 9999f, false);

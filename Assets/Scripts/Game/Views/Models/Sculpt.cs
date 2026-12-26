@@ -87,7 +87,7 @@ namespace Arena
             public readonly List<GmDraw> Draws = new List<GmDraw>();
             public Vector4[] Pose = new Vector4[256];
             public int PoseN, Solid, See;
-            public float Clear;
+            public float Clear, Reach;  // (Reach: how far any of it is from its feet)
             public Color Ink;    // its edge's
 
             /// Room for `more` without growing on the way.
@@ -152,13 +152,15 @@ namespace Arena
             }
             if (k.Gm != gmOn)
                 return false;
-            if (k.Gm && !k.Heavy)
-                return false;  // (the graphics card poses it: every frame)
+            if (k.Gm && (hero || !k.Heavy))
+                return false;  // (the graphics card poses it: every frame; a player's body always, or its arms and weapon, a figure of their own, move without it)
             msDrawn++;
             // a small one every 2 to 6 frames, the more of them the fewer; no more than its share of them in one frame
             int every = msSeg < 1f ? Mathf.Clamp(Mathf.CeilToInt(msCrowd / 8f), 2, 6) : msSeg < 1.5f && hero ? 2 : 1;  // (a player at a middling size too)
             if (every > 1 && msBuilds > msCrowd / every + 1)
                 every *= 2;
+            if (pwHeld.HasValue && k.Face != face)
+                every = 1;  // (turned by hand in a menu: at once)
             float turned = Mathf.Min(Mathf.Cos(k.Face - face), Pv3D ? Mathf.Cos(k.Turn - camAng) : 1f);  // (either way round you see another side of it)
             bool same = now != k.Frame && now - k.Seen <= 1 && k.Phase == phase && Mathf.Abs(k.White - mWhite) < 0.12f && Mathf.Abs(k.Alpha - mAlpha) < 0.05f
                 && (k.LeanX - MsLeanX).sqrMagnitude + (k.LeanZ - MsLeanZ).sqrMagnitude < 0.0009f && Mathf.Abs(k.Aloft - pvAloft) < 0.5f
