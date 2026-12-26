@@ -17,7 +17,8 @@ namespace Arena
                 case MinionKind.Broodling: return BmSpider("Broodling", t * (m.Stacks == 0 ? 30f : 12f) + m.Id, 0f, m.Wind);
                 case MinionKind.BroodQueen: return BmSpider("BroodQueen", m.Stacks == 1 ? t * 9f + m.Id : m.Stacks == 2 ? Mathf.Sin(t * 3f) * 0.6f : t * 2f, 0f, Mathf.Clamp01(m.Wind));
                 case MinionKind.Bat: return BmBat(m, t);
-                case MinionKind.BloodImp: return BmImp(m, t);
+                case MinionKind.BloodImp: return BmImp("BloodImp", m, t);
+                case MinionKind.Imp: return BmImp("Imp", m, t);
                 case MinionKind.Hydra: return BmHydra(m, t);  // (AbilityWilds.cs, with the four below)
                 case MinionKind.Octopus: return BmOctopus(m, t);
                 case MinionKind.Phoenix: return BmPhoenix(m, t);
@@ -25,11 +26,32 @@ namespace Arena
                 case MinionKind.Burrower: return BmBurrower(m, t);
                 case MinionKind.BasaltGolem: return BmBasalt(m, e, t);  // (these two: AbilityStones.cs)
                 case MinionKind.ClotCrystal: return BmClotCrystal(m, t);
-                case MinionKind.SkeletonGuard: return BmSkeleton(m, t);
+                case MinionKind.SkeletonGuard: return Game.IsColossus(m) ? BmBoneColossus(m, t) : BmSkeleton(m, t);
                 case MinionKind.SoulLantern: return BmSoulLantern(m, t);
                 case MinionKind.ThrownScythe: case MinionKind.TwinScythe: return BmScythes(m);
                 case MinionKind.Turret: return BmSentry(m);
                 case MinionKind.VectorBlock: return BmVectorBlock(m);
+                case MinionKind.Demon: return BmDemon(m, t);  // (AbilityCreatures.cs, to the Stone Sentinel)
+                case MinionKind.Fairy: return BmFairy(m, t);
+                case MinionKind.Butterfly: return BmButterfly(m, t);
+                case MinionKind.Wyvern: return BmWyvern(m, t);
+                case MinionKind.Bee: return BmBee(m, t);
+                case MinionKind.Treant: return BmTreant(m, t);
+                case MinionKind.StoneSentinel: return BmStoneSentinel(m, e);
+                case MinionKind.OrbitShard: return BmShard(m, t);  // (AbilityFamiliars.cs, with those below)
+                case MinionKind.DancingBlade: return BmDancer(m, t);
+                case MinionKind.Glyph: return BmGlyph(m, t);
+                case MinionKind.Grimoire: return BmTome(m, t);
+                case MinionKind.Nimbus: return BmNimbus(m, t);
+                case MinionKind.StormOrb: return BmStormOrb(m, t);
+                case MinionKind.LightOrb: return BmLightOrb(m, t);
+                case MinionKind.Sprite: return BmSprite(m, t);
+                case MinionKind.Wisp: return BmLanternWisp(m, t);
+                case MinionKind.BileBall: return BmBile(m, t);
+                case MinionKind.Echo: return BmEcho(m, t);
+                case MinionKind.WailingSpirit: return BmWailer(m, t);
+                case MinionKind.AssaultBot: case MinionKind.TankBot: case MinionKind.MedicBot: return BmBot(m, e, t);  // (AbilityBots.cs)
+                case MinionKind.BumbleBot: return BmBumbleBot(m, t);
             }
             return false;
         }
@@ -138,10 +160,10 @@ namespace Arena
             return true;
         }
 
-        /// A Blood Imp in the air, its claw coming down by `m.Wind`.
-        bool BmImp(Minion m, float t)
+        /// An imp in the air (`name`: whose), its claw coming down by `m.Wind`.
+        bool BmImp(string name, Minion m, float t)
         {
-            if (!BmAb("BloodImp"))
+            if (!BmAb(name))
                 return false;
             float w = t * 26f + m.Id * 1.9f, flap = Mathf.Sin(w), strike = Mathf.Clamp01(m.Wind), tail = Mathf.Sin(t * 9f + m.Id);
             var body = BmBone.Root.Turn(Vector3.zero, 0.12f + 0.35f * strike, 0f, 0.08f * Mathf.Sin(t * 3f + m.Id), V3(1.5f * strike, 0f, 13f - flap * 0.6f));

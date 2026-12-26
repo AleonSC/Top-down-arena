@@ -298,16 +298,22 @@ namespace Arena
             GlowDisc(g + new V2(0f, 40f), 46f, glow, (0.08f + 0.22f * heat) * pulse);
             // the plot: heaped earth in front of the stone
             Ellipse(g + new V2(0f, 44f), 24f, 20f, 0f, new Rgba(0f, 0f, 0f, 0.35f), 20);
-            PvThing(g + new V2(0f, 41f), 20f, 0f, 0.35f);  // (the 3D view: a heap of earth, and the stone standing behind it: Views/Models/ReliefThings.cs)
-            Ellipse(g + new V2(0f, 41f), 21f, 18f, 0f, LSoil, 20);
-            Ellipse(g + new V2(-3f, 37f), 15f, 11f, 0f, LSoilHi, 16);
-            for (int k = 0; k < 4; k++)  // clods
-                Circle(g + new V2(-14f + k * 9f, 46f + (k % 2) * 6f), 2.4f, LSoilHi.Mix(LSoil, 0.4f), 6);
-            Rgba crack = glow.WithAlpha((0.35f + 0.6f * heat) * pulse);
-            Line(g + new V2(-10f, 33f), g + new V2(-2f, 41f), 1.6f, crack);
-            Line(g + new V2(-2f, 41f), g + new V2(9f, 38f), 1.6f, crack);
-            Line(g + new V2(-2f, 41f), g + new V2(1f, 52f), 1.6f, crack);
-            PvFloor();
+            int at = ((int)g.X * 7 + (int)g.Y * 13) & 1048575;
+            if (AbThing("GraveHands"))  // (the 3D view: the heap of Blender's grave, Views/Models/AbilityBots.cs)
+                AbGraveMound(302000000 + at, g + new V2(0f, 41f), glow, heat * pulse);
+            else
+            {
+                PvThing(g + new V2(0f, 41f), 20f, 0f, 0.35f);  // (the 3D view: a heap of earth, and the stone standing behind it: Views/Models/ReliefThings.cs)
+                Ellipse(g + new V2(0f, 41f), 21f, 18f, 0f, LSoil, 20);
+                Ellipse(g + new V2(-3f, 37f), 15f, 11f, 0f, LSoilHi, 16);
+                for (int k = 0; k < 4; k++)  // clods
+                    Circle(g + new V2(-14f + k * 9f, 46f + (k % 2) * 6f), 2.4f, LSoilHi.Mix(LSoil, 0.4f), 6);
+                Rgba crack = glow.WithAlpha((0.35f + 0.6f * heat) * pulse);
+                Line(g + new V2(-10f, 33f), g + new V2(-2f, 41f), 1.6f, crack);
+                Line(g + new V2(-2f, 41f), g + new V2(9f, 38f), 1.6f, crack);
+                Line(g + new V2(-2f, 41f), g + new V2(1f, 52f), 1.6f, crack);
+                PvFloor();
+            }
             // souls drifting up out of the earth
             for (int k = 0; k < 2; k++)
             {
@@ -320,7 +326,7 @@ namespace Arena
             Quad(g + new V2(-20f, 22f), g + new V2(20f, 22f), g + new V2(22f, 28f), g + new V2(-22f, 28f));
             if (MsThings)  // (the 3D view: its model, Views/Models/SculptedDeployables.cs)
             {
-                MsHeadstone(300000000 + (((int)g.X * 7 + (int)g.Y * 13) & 1048575), g + new V2(0f, 24f), 1.06f, 0f, glow, heat * pulse, 1f, 1f);
+                MsHeadstone(300000000 + at, g + new V2(0f, 24f), 1.06f, 0f, glow, heat * pulse, 1f, 1f);
                 return;
             }
             PvThingUp(g + new V2(0f, 24f), 18f, 0f, 0.5f);

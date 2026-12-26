@@ -233,7 +233,10 @@ namespace Arena
                 float blink = m.Duration < 0.18f ? 0.55f + 0.45f * Mathf.Sin(t * 28f) : 1f;
                 if (!mend)
                     Circle(m.Disp, GlyphS * 1.6f, GlyEmber.WithAlpha(0.12f + 0.06f * Mathf.Sin(t * 9f + m.Id)), 12);
-                DrawGlyphShape(m.Disp, GlyphS * 0.95f, mend, m.Id / 2, blink, Mathf.Sin(t * 2f + m.Id) * 0.2f, 1f, -t * 1.2f + m.Id);
+                if (AbThing("Glyph"))  // (the 3D view: its model, Views/Models/AbilityFamiliars.cs)
+                    AbStuckGlyph(m, blink, t);
+                else
+                    DrawGlyphShape(m.Disp, GlyphS * 0.95f, mend, m.Id / 2, blink, Mathf.Sin(t * 2f + m.Id) * 0.2f, 1f, -t * 1.2f + m.Id);
             }
         }
 

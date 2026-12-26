@@ -50,8 +50,8 @@ default; F1, World, "Blender Larder (3D view)" switches back to the figures buil
 solid weapon they hold; on by default; F1, World, "Blender players and weapons (3D view)" switches back to the figures built in code. See "The heroes" and
 "The weapons".
 
-**What the abilities and ultimates call in is modelled and posed (Dec 26, the owner's ask)**: beasts, golems, machines, the Knight's works, spirits and the dead; on by
-default; F1, World, "Blender abilities (3D view)" switches back to the ones built in code. All 174 abilities, and which has which model: `Docs/AbilityModels.md`.
+**What abilities, ultimates, weapons and cards call in is modelled and posed (Dec 26, the owner's ask)**: beasts, golems, machines, the Knight's works, spirits and the dead, robots, orbs; on by
+default; F1, World, "Blender abilities (3D view)" switches back to the ones built in code. All 174 abilities and the weapons' and cards' summons, and which has which model: `Docs/AbilityModels.md`.
 
 The Thug came the same day from another session by another road (Docs/Models3D.md, "Made in Blender"): a .blend with a skeleton and clips.
 The Warden is a script whose parts his pose code places, so his hands keep the exact reach of his attacks. One road for both is an open question.
