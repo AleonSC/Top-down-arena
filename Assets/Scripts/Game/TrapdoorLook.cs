@@ -53,6 +53,8 @@ namespace Arena
                     }
                 return;
             }
+            if (PvTrapdoorOpen(c, hx, hy, open))  // the 3D view: a real hole (Views/Models/TrapModels.cs)
+                return;
             // Open: the shaft, the floor's lines running down it, the two leaves swung down from their hinges (narrower as they drop).
             FillRect(x0, y0, 2f * hx, 2f * hy, PitVoid);
             float sq = game.FloorGridAt(c, out V2 go);

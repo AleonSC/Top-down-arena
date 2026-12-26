@@ -14,12 +14,14 @@ namespace Arena
 
         bool MsThings => msOn && Pv3D;
 
-        /// Start a thing's model at `at`, `z` off the floor; true: build it, then MsThingEnd (else it was drawn as last built, or can't be seen).
-        bool MsThingBegin(int id, V2 at, float face, float unit, Rgba edge, float tall, int pose = 0, float alpha = 1f, float white = 0f, float z = 0f)
+        /// Start a thing's model at `at`, `z` off the floor; true: build it, then MsThingEnd (else it was drawn as last built, or can't be seen). `floor`: it lies on the floor, under every body.
+        bool MsThingBegin(int id, V2 at, float face, float unit, Rgba edge, float tall, int pose = 0, float alpha = 1f, float white = 0f, float z = 0f, bool floor = false)
         {
             float wide = unit * tall * 1.6f;
             if (alpha < 0.03f || unit < 0.03f || PvOffScreen(at.X - wide, at.Y - wide, 0f, at.X + wide, at.Y + wide, wide + z) || !PvModelBegin(at))
                 return false;
+            if (floor)
+                PvGroupAt(float.MaxValue);
             MsBegin(at, face, unit, edge, tall);
             mAlpha = alpha; mWhite = white; m3Rise = z;
             msThing = MsThingIds + id; msThingFace = face; msThingPose = pose;
