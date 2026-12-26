@@ -3066,37 +3066,24 @@ namespace Arena
 
         static readonly Dictionary<string, Texture2D> cache = new Dictionary<string, Texture2D>();
 
-        /// An upgrade card's icon key: its ability's AbilityDef.Icon for a card that grants one, else ByUpgrade's, else its
-        /// own picture's (CardKey) when PixelArtCards1-5.cs draws one; or null.
-        static string IconKey(UpgradeDef u)
+        /// An upgrade card's picture's key in CardPictures.All (CardPictures.Generated.cs, drawn by Tools/CardArt): the
+        /// letters of its name in lower case ("Phase Shift": "phaseshift"), or null if it has none.
+        static string CardKey(string name)
         {
-            if (u.Grants != AbilityId.None)
-                return Upgrades.Ability(u.Grants).Icon;
             string key;
-            if (ByUpgrade.TryGetValue(u.Name, out key))
-                return key;
-            if (!cardKeys.TryGetValue(u.Name, out key))
+            if (!cardKeys.TryGetValue(name, out key))
             {
-                key = CardKey(u.Name);
-                if (!CardIcons.ContainsKey(key))
-                    key = null;
-                cardKeys[u.Name] = key;
+                var sb = new System.Text.StringBuilder(name.Length);
+                foreach (char ch in name)
+                    if (char.IsLetter(ch))
+                        sb.Append(char.ToLowerInvariant(ch));
+                key = sb.ToString();
+                cardKeys[name] = key = CardPictures.All.ContainsKey(key) ? key : null;
             }
             return key;
         }
 
-        static readonly Dictionary<string, string> cardKeys = new Dictionary<string, string>();  // IconKey's CardKey answers, by card name
-
-        /// A card's own picture's key in PixelArtCards1-5.cs: "card_" and the letters of its name in lower case
-        /// ("Phase Shift": "card_phaseshift").
-        static string CardKey(string name)
-        {
-            var sb = new System.Text.StringBuilder("card_", 5 + name.Length);
-            foreach (char ch in name)
-                if (char.IsLetter(ch))
-                    sb.Append(char.ToLowerInvariant(ch));
-            return sb.ToString();
-        }
+        static readonly Dictionary<string, string> cardKeys = new Dictionary<string, string>();  // CardKey's answers, by card name
 
         /// The rows of a named icon, for drawing it in the world with GL, or null.
         public static string[] RowsOf(string key) { string[] rows; return TryRows(key, out rows) ? rows : null; }
@@ -3117,18 +3104,18 @@ namespace Arena
                         CardIcons.Add(kv.Key, kv.Value);
         }
 
+        /// The rows of a card's picture, for drawing it in the world with GL, or null.
         public static string[] RowsFor(UpgradeDef u)
         {
-            string key = IconKey(u);
-            string[] rows;
-            return key != null && TryRows(key, out rows) ? rows : null;
+            string key = CardKey(u.Name);
+            return key != null ? CardPictures.All[key] : null;
         }
 
         /// A palette character's colour; false for '.' (transparent).
         public static bool PixelColor(char ch, out Rgba c)
         {
             Color32 k;
-            if (Palette.TryGetValue(ch, out k))
+            if (Shade(ch, out k))
             {
                 c = new Rgba(k.r / 255f, k.g / 255f, k.b / 255f);
                 return true;
@@ -3137,22 +3124,31 @@ namespace Arena
             return false;
         }
 
-        /// The icon for an upgrade card, or null if it has none.
-        public static Texture2D ForUpgrade(UpgradeDef u)
+        /// A character's colour in either palette: the icons' or the card pictures' (no character is in both).
+        static bool Shade(char ch, out Color32 c) => Palette.TryGetValue(ch, out c) || CardPictures.Shades.TryGetValue(ch, out c);
+
+        /// The picture for an upgrade card, or null if it has none. small: for a list, under about 40 px (it's smoothed as it shrinks).
+        public static Texture2D ForUpgrade(UpgradeDef u, bool small = false) => Picture(CardKey(u.Name), small);
+
+        /// The picture for an ability: its card's, else its AbilityDef.Icon, or null if it has neither.
+        public static Texture2D ForAbility(AbilityId id, bool small = false)
         {
-            string key = IconKey(u);
-            if (key != null && CardArt.Look == 1 && Clean.ContainsKey(key))
-                return Get("clean_" + key);
-            if (key != null && CardArt.Look >= 2 && Detail.ContainsKey(key))
-                return Get("detail_" + key);
-            return key != null ? Get(key) : null;
+            var a = Upgrades.Ability(id);
+            string key = CardKey(a.Name);
+            return key != null ? Picture(key, small) : a.Icon != null ? Get(a.Icon) : null;
         }
 
-        /// The icon for an ability (AbilityDef.Icon), or null if it has none.
-        public static Texture2D ForAbility(AbilityId id)
+        static readonly Dictionary<string, Texture2D> pictures = new Dictionary<string, Texture2D>(), smallPictures = new Dictionary<string, Texture2D>();
+
+        static Texture2D Picture(string key, bool small)
         {
-            string key = Upgrades.Ability(id).Icon;
-            return key != null ? Get(key) : null;
+            if (key == null)
+                return null;
+            var made = small ? smallPictures : pictures;
+            Texture2D tex;
+            if (!made.TryGetValue(key, out tex))
+                made[key] = tex = Bake(CardPictures.All[key], small);
+            return tex;
         }
 
         public static Texture2D Get(string key)
@@ -3161,26 +3157,32 @@ namespace Arena
             if (cache.TryGetValue(key, out tex))
                 return tex;
             string[] rows;
-            if (!TryRows(key, out rows) && !(key.StartsWith("detail_") && Detail.TryGetValue(key.Substring(7), out rows)) && !(key.StartsWith("clean_") && Clean.TryGetValue(key.Substring(6), out rows)))
+            if (!TryRows(key, out rows))
                 return null;
-            int Size = rows.Length;
-            tex = new Texture2D(Size, Size, TextureFormat.RGBA32, false)
+            cache[key] = tex = Bake(rows, false);
+            return tex;
+        }
+
+        /// Rows of characters as a texture, a texel each: crisp, or (smooth) with mipmaps for drawing smaller than it is.
+        static Texture2D Bake(string[] rows, bool smooth)
+        {
+            int n = rows.Length;
+            var tex = new Texture2D(n, n, TextureFormat.RGBA32, smooth)
             {
-                filterMode = FilterMode.Point,
+                filterMode = smooth ? FilterMode.Bilinear : FilterMode.Point,
                 wrapMode = TextureWrapMode.Clamp,
                 hideFlags = HideFlags.HideAndDontSave,
             };
-            var px = new Color32[Size * Size];
-            for (int y = 0; y < Size; y++)
-                for (int x = 0; x < Size; x++)
+            var px = new Color32[n * n];
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
                 {
                     Color32 c;
                     // Textures start at the bottom row, the art at the top.
-                    px[(Size - 1 - y) * Size + x] = Palette.TryGetValue(rows[y][x], out c) || Shades.TryGetValue(rows[y][x], out c) ? c : new Color32(0, 0, 0, 0);
+                    px[(n - 1 - y) * n + x] = Shade(rows[y][x], out c) ? c : new Color32(0, 0, 0, 0);
                 }
             tex.SetPixels32(px);
             tex.Apply();
-            cache[key] = tex;
             return tex;
         }
     }

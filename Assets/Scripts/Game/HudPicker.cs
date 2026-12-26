@@ -610,7 +610,7 @@ namespace Arena
             return hatchTex;
         }
 
-        /// A tall card in the milestone cards' layout: the rarity chip centred on top, the icon in a cutout tile, the name in
+        /// A tall card in the milestone cards' layout: the rarity chip centred on top, its art panel (CardPanel.cs), the name in
         /// outlined lettering and what it does. Upgrades with a stack cap get a row of circles that fill with how many you
         /// hold (the next one is ringed on the picked card, with what the pick changes under it); the others show the change
         /// in a strip on the card. A soft glow in the rarity colour and a slow bob. Picked: it lifts and glows about twice
@@ -624,33 +624,12 @@ namespace Arena
             bool ms = Upgrades.IsMilestone(u);  // the milestone pool: gold, its change line always shown, brackets on the picked one
             DrawCrtCardFrame(r, rc, selected, hover, behind, now);  // the lobby's boxed look: dark screen, thin outline, corner brackets, a glow
 
-            // Rarity chip, centred on top, above the icon's cutout tile.
+            // Rarity chip, centred on top, above the art panel.
             string rarity = Upgrades.TagOf(u);
             float rw = 22f + rarity.Length * 7.2f;
             var chipR = new Rect(r.center.x - rw / 2f, r.y + 14f, rw, 20f);
             DkTag(chipR, rarity, rc, 10, selected);
-            var tile = new Rect(r.center.x - 52f, r.y + 42f, 104f, 104f);
-            var art = PixelArt.ForUpgrade(u);
-            if (CardArt.Look == 4)
-                tile = new Rect(r.center.x - 120f, r.y + 42f, 240f, 104f);
-            DrawCrtTile(tile, rc, selected);  // the icon keeps its own colours
-            if (CardArt.Look >= 3)
-            {
-                Color th = CardArt.Theme(art, rc);
-                int tier = u.Rarity >= Rarity.VeryRare ? 1 : 0;
-                int sw = Mathf.RoundToInt(tile.width / 4f), sh = Mathf.RoundToInt(tile.height / 4f);
-                Ui.Icon(tile, CardArt.Scene(th, sw, sh, tier, fxReduced || tier == 0 ? 0 : (int)(now * 5f) & 7));
-                Color mc = Color.Lerp(th, Color.white, 0.45f);
-                for (int i = 0; i < (CardArt.Look == 4 ? 14 : 7); i++)  // motes drifting up, one art pixel each
-                {
-                    float life = Mathf.Repeat((fxReduced ? 0f : now * (0.16f + 0.05f * (i % 3))) + i * 0.37f, 1f);
-                    float mx = Mathf.Repeat(i * 0.618f + 0.11f * index, 1f) * (sw - 3) + 1f, my = (1f - life) * (sh - 4) + 1f;
-                    Ui.Fill(new Rect(tile.x + 4f * Mathf.Floor(mx), tile.y + 4f * Mathf.Floor(my), 4f, 4f), mc.WithAlpha(0.6f * Mathf.Sin(life * Mathf.PI)));
-                }
-                CrtKit.Frame(tile, 2f, rc.WithAlpha(selected ? 1f : 0.6f));
-            }
-            float isz = CardArt.Look == 0 ? 76f : CardArt.Look == 1 ? 84f : 96f;
-            Ui.Icon(new Rect(tile.center.x - isz / 2f, tile.center.y - isz / 2f, isz, isz), art);
+            DrawCardPanel(new Rect(r.x + 15f, r.y + 42f, r.width - 30f, 104f), u, rc, 96f, selected, 1f, index, now);
             if (u.Rarity >= Rarity.Rare)
             {
                 // A slow shine across rare and better cards (quicker and brighter on legendaries).
@@ -749,15 +728,12 @@ namespace Arena
                 Ui.Fill(new Rect(sweep * r.width + 22f, 0f, 6f, r.height), new Color(1f, 0.9f, 0.6f, 0.05f));
                 GUI.EndGroup();
             }
-            var icon = PixelArt.ForUpgrade(u);
-            float bob = selected ? 3f * Mathf.Sin(now * 3f) : 0f;
             string note = UpgradeNote(me, index, u);
             if (compact)
             {
                 // Weapon mod grid: icon on the left, name and stacks on the right, description under.
                 var frame = new Rect(r.x + 12f, r.y + 14f, 52f, 52f);
-                DrawCrtTile(frame, rc, selected);
-                Ui.Icon(new Rect(frame.x + 2f, frame.y + 2f + bob * 0.5f, 48f, 48f), icon);
+                DrawCardPanel(frame, u, rc, 48f, selected, 1f, index, now);
                 Ui.Label(new Rect(r.x + 74f, r.y + 14f, r.width - 82f, 16f), note, 10, rc, TextAnchor.MiddleLeft, true);
                 CrtUi.Title(new Rect(r.x + 74f, r.y + 28f, r.width - 82f, 36f), u.Name, u.Name.Length > 14 ? 19 : 22, Color.white, TextAnchor.UpperLeft, fxReduced);
                 Ui.Label(new Rect(r.x + 12f, r.y + 74f, r.width - 24f, 52f), Upgrades.DescFor(u, me.Weapon), 11, CrtStyle.Text, TextAnchor.UpperLeft, false, true);
@@ -773,10 +749,8 @@ namespace Arena
             float rw = 24f + rarity.Length * 7.5f;
             var ribbon = new Rect(r.x + r.width / 2f - rw / 2f, r.y + 12f, rw, 20f);
             DrawCardRibbon(ribbon, rarity, rc.WithAlpha(0.85f));
-            // Icon in a framed, glowing tile.
             var tile = new Rect(r.x + r.width / 2f - 46f, r.y + 42f, 92f, 92f);
-            DrawCardTile(tile, rc, selected, 4f);
-            Ui.Icon(new Rect(tile.x + 10f, tile.y + 10f + bob, 72f, 72f), icon);
+            DrawCardPanel(tile, u, rc, 72f, selected, 1f, index, now);
             Ui.Glitch(new Rect(r.x + 10f, r.y + 144f, r.width - 20f, 28f), u.Name, 21, Color.white, TextAnchor.MiddleCenter);
             Ui.Fill(new Rect(r.x + 40f, r.y + 176f, r.width - 80f, 1f), rc.WithAlpha(0.35f));
             string desc = Upgrades.DescFor(u, me.Weapon);

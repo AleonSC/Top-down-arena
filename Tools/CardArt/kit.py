@@ -1,4 +1,6 @@
-"""24x24 card pictures from shapes: each part is a shape in a material, lit from the top left, quantised to the material's five shades."""
+"""24x24 card pictures from shapes: each part is a shape in a material, lit from the top left, quantised to the material's
+five shades. Shapes are masks at 6x the size; coordinates are art pixels, (0,0) the top left, (12,12) the middle.
+README.md has the guide; motifs.py the ready-made parts."""
 import math, numpy as np
 from PIL import Image
 N=24; S=6; M=N*S
@@ -69,6 +71,20 @@ class Pic:
         if sep:
             o=on.copy(); o[1:]|=on[:-1]; o[:-1]|=on[1:]; o[:,1:]|=on[:,:-1]; o[:,:-1]|=on[:,1:]; e=o&~on&(s.idx>=0); s.idx[e]=0
         s.idx[on]=q[on]; s.mat[on]=mat; return s
+    def put(s,motif,x=12,y=12,k=1,a=0,mirror=False,mat=None,**kw):
+        """a motif (motifs.py: parts drawn round (12,12)) with its middle at x,y, k times the size, turned a degrees clockwise;
+        mat: another material for its main parts (those marked main), or a dict of material -> material"""
+        for m,mt,o in motif:
+            if mirror: m=flip(m)
+            if k!=1: m=scale(m,k)
+            if a: m=rot(m,a)
+            if (x,y)!=(12,12): m=shift(m,x-12,y-12)
+            o=dict(o); main=o.pop('main',False)
+            if isinstance(mat,dict): mt=mat.get(mt,mt)
+            elif mat and main: mt=mat
+            if 'bev' in o: o['bev']=max(.8,o['bev']*k)
+            o.update(kw); s.add(m,mt,**o)
+        return s
     def cut(s,m,at=.5):
         on=m.reshape(N,S,N,S).mean((1,3))>=at; s.idx[on]=-1; s.mat[on]=''; return s
     def px(s,mat,i,*pts):
@@ -87,7 +103,7 @@ class Pic:
             for x in range(N):
                 if on[y,x]: im[y,x]=RAMPS[s.mat[y,x]][s.idx[y,x]]+(255,)
         return Image.fromarray(im,'RGBA')
-def show(pics,out,k=8,cols=6,bg=(9,16,24)):
+def show(pics,out,k=5,cols=10,bg=(9,16,24)):
     from PIL import ImageDraw
     n=len(pics); r=(n+cols-1)//cols; w=N*k+16; im=Image.new('RGB',(cols*w,r*(w+14)),(4,6,10)); d=ImageDraw.Draw(im)
     for i,(nm,p) in enumerate(pics.items()):

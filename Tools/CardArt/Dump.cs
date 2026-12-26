@@ -1,17 +1,28 @@
-using System; using System.IO; using System.Text; using System.Reflection; using Arena;
-static class Dump {
-  static string J(string s){ return "\"" + (s??"").Replace("\\","\\\\").Replace("\"","\\\"").Replace("\n"," ") + "\""; }
-  static void Main(string[] a){
-    var ik = typeof(PixelArt).GetMethod("IconKey", BindingFlags.NonPublic|BindingFlags.Static);
-    var by = (System.Collections.IDictionary)typeof(PixelArt).GetField("ByUpgrade", BindingFlags.NonPublic|BindingFlags.Static).GetValue(null);
-    var o = new StringBuilder("[\n"); int n=0;
-    foreach (var u in Upgrades.All) {
-      string key = (string)ik.Invoke(null,new object[]{u});
-      var rows = PixelArt.RowsFor(u);
-      if (n++>0) o.Append(",\n");
-      o.Append("{\"i\":"+(n-1)+",\"name\":"+J(u.Name)+",\"desc\":"+J(u.Desc)+",\"rarity\":"+J(u.Rarity.ToString())+",\"tag\":"+J(Upgrades.TagOf(u))+",\"kind\":"+J(u.Kind.ToString())+",\"grants\":"+J(u.Grants.ToString())+",\"kit\":"+J(u.Kit.HasValue?u.Kit.Value.ToString():"")+",\"role\":"+J(u.Role.HasValue?u.Role.Value.ToString():"")+",\"req\":"+J(u.RequiresAbility.ToString())+",\"boss\":"+J(u.Boss.HasValue?u.Boss.Value.ToString():"")+",\"unoffered\":"+(u.Unoffered?"true":"false")+",\"calling\":"+J(u.Calling.ToString())+",\"by\":"+(by.Contains(u.Name)?"true":"false")+",\"key\":"+J(key)+",\"rows\":["+(rows==null?"":string.Join(",",Array.ConvertAll(rows,J)))+"]}");
+// Every upgrade card as JSON for the card art tools: name, description, class, and the ability or weapon it goes with (cards.sh).
+using System;
+using System.IO;
+using System.Linq;
+using System.Text;
+using Arena;
+
+static class Dump
+{
+    static string J(string s) => "\"" + (s ?? "").Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\n", " ") + "\"";
+
+    static void Main(string[] a)
+    {
+        var o = new StringBuilder();
+        foreach (var u in Upgrades.All)
+        {
+            var ab = u.Grants != AbilityId.None ? u.Grants : u.RequiresAbility;
+            string kit = u.Kit.HasValue ? u.Kit.ToString() : ab != AbilityId.None ? Upgrades.Ability(ab).Kit.ToString()
+                : u.Weapons != null && u.Weapons.Length > 0 ? Defs.Weapons.First(w => w.Id == u.Weapons[0]).Kit.ToString() : "";
+            string with = u.RequiresAbility != AbilityId.None ? Upgrades.Ability(u.RequiresAbility).Name
+                : u.Weapons != null && u.Weapons.Length > 0 ? Defs.Weapons.First(w => w.Id == u.Weapons[0]).Name : "";
+            o.Append(o.Length > 0 ? ",\n" : "[\n").Append("{\"name\":" + J(u.Name) + ",\"desc\":" + J(u.Desc) + ",\"rarity\":" + J(Upgrades.TagOf(u)) + ",\"kit\":" + J(kit)
+                + ",\"with\":" + J(with) + ",\"ability\":" + (u.Grants != AbilityId.None ? "true" : "false") + ",\"boss\":" + J(u.Boss.HasValue ? u.Boss.ToString() : "")
+                + ",\"calling\":" + J(u.Calling.ToString()) + ",\"role\":" + J(u.Role.HasValue ? u.Role.ToString() : "") + "}");
+        }
+        File.WriteAllText(a[0], o.Append("\n]\n").ToString());
     }
-    File.WriteAllText(a[0], o.Append("\n]").ToString());
-    Console.WriteLine(n);
-  }
 }
