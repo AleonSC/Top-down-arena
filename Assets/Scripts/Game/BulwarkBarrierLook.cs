@@ -13,7 +13,8 @@ namespace Arena
     ///     melee blow on the braced plate (a clang star), or the thrown shield cutting an enemy (a slash);
     ///   FxKind.BulwarkThrow: the Shield Throw spinning out and back (a ribbon of light, afterimages, a glint, the catch).
     /// The held shield runs on springs (BbAnim): it eases after your aim, swells out with a bounce when you brace, kicks back
-    /// on a block, and the cuts cock back, whip across past their end (smeared, with afterimages) and settle.
+    /// on a block, and the cuts cock back, whip across past their end (smeared, with afterimages) and settle. Each step sets off from
+    /// where the shield was last drawn (BbSetOff), so a chain runs from one into the next.
     public partial class ArenaApp
     {
         static readonly Rgba BbEnamel = new Rgba(0.11f, 0.23f, 0.43f), BbEnamelHi = new Rgba(0.2f, 0.37f, 0.66f), BbSteelHi = new Rgba(0.72f, 0.8f, 0.92f);
@@ -33,7 +34,8 @@ namespace Arena
         /// Each knight's shield as drawn: springs on its width, distance and thickness (the Brace swells out with a thunk, a
         /// caught shield pops back on), its angle easing after the aim, and where its boss was last drawn (soaked motes fly
         /// there).
-        class BbAnim { public float Ang, Half, HalfV, Rad, RadV, Th, ThV, Last = -1f; public bool Init, WasHidden; public V2 Boss; }
+        class BbAnim { public float Ang, Half, HalfV, Rad, RadV, Th, ThV, Last = -1f; public bool Init, WasHidden; public V2 Boss;
+            public Effect Step; public float StepT, FromAng, FromRad, FromU; }  // the step it's in, and where it set off from (off the aim; how far out; at what point)
         readonly System.Collections.Generic.Dictionary<int, BbAnim> bbAnims = new System.Collections.Generic.Dictionary<int, BbAnim>();
 
         static float BbDeltaAngle(float from, float to) => Mathf.Repeat(to - from + Mathf.PI, Mathf.PI * 2f) - Mathf.PI;
@@ -49,29 +51,33 @@ namespace Arena
             }
         }
 
-        /// A cut's swing (steps 1 and 2) `u` of the way through: how far the shield is off the aim. It cocks back past where
+        const float BbCocked = 0.2f, BbWhipped = 0.54f;  // of a cut: cocked back, whipped across (its hit, Game.BbHitAt 0.4, lands as the shield gets there)
+        const float BbDrawnIn = 0.24f, BbThrust = 0.46f;  // of the Boss Slam: drawn in, thrust out (its hit lands at 0.38)
+        const float BbSwungBack = 0.6f;                   // of the throw's wind-up: swung round behind you
+
+        /// A cut's swing (steps 1 and 2) `u` of the way through: how far the shield is off the aim. From `from` it cocks back past where
         /// the cut starts (anticipation), whips across fast and past its end, holds a beat, and settles back to the aim.
-        public static float BbCutOffset(int step, float u)
+        static float BbCutOffset(int step, float u, float from, float fromU)
         {
             float A = step == 1 ? 1.05f : 1.25f, sgn = step == 1 ? 1f : -1f;
-            float cock = -A * 1.22f, end = A * 1.14f;
+            float cock = -A * 1.1f, end = A * 1.14f;
             float off;
-            if (u < 0.16f)
-                off = Mathf.Lerp(0f, cock, BbEaseOut(u / 0.16f));
-            else if (u < 0.5f)
-            {
-                float k = (u - 0.16f) / 0.34f;
-                off = Mathf.Lerp(cock, end, 1f - Mathf.Pow(1f - k, 4f));
-            }
+            if (u < BbCocked)
+                off = Mathf.Lerp(from * sgn, cock, BbSetOff(u, fromU, BbCocked));
+            else if (u < BbWhipped)
+                off = Mathf.Lerp(cock, end, SwingEase((u - BbCocked) / (BbWhipped - BbCocked)));
             else if (u < 0.72f)
-                off = Mathf.Lerp(end, A * 1.04f, BbEaseIO((u - 0.5f) / 0.22f));
+                off = Mathf.Lerp(end, A * 1.04f, BbEaseIO((u - BbWhipped) / (0.72f - BbWhipped)));
             else
                 off = Mathf.Lerp(A * 1.04f, 0f, BbEaseIO((u - 0.72f) / 0.28f));
             return off * sgn;
         }
 
+        /// How far a step has come from where the shield was (0) to its first pose (1, at `to`); it was seen first at `fromU`.
+        static float BbSetOff(float u, float fromU, float to) => fromU >= to ? 1f : Smooth01((u - fromU) / (to - fromU));
+
         /// How fast a cut is moving at `u` (0-1: the whip's peak is 1).
-        static float BbCutSmear(float u) => u > 0.16f && u < 0.5f ? Mathf.Sin(Mathf.PI * Mathf.Pow((u - 0.16f) / 0.34f, 0.6f)) : 0f;
+        static float BbCutSmear(float u) => u > BbCocked && u < BbWhipped ? Mathf.Sin(Mathf.PI * Mathf.Pow((u - BbCocked) / (BbWhipped - BbCocked), 0.6f)) : 0f;
 
         /// The throw's wind-up: the shield swings round behind you, edge on, then whips forward and leaves the hand.
         public static float BbThrowRelease => Game.BbThrowWind / Game.BbDur[3];
@@ -95,8 +101,8 @@ namespace Arena
             return null;
         }
 
-        /// Where the shield wants to be now (no springs: the steps and the bash say exactly).
-        BbPose BulwarkPose(Player p)
+        /// Where the shield wants to be now (no springs: the steps and the bash say exactly); `a`: as it was last drawn.
+        BbPose BulwarkPose(Player p, BbAnim a)
         {
             float r0 = Game.BulwarkRadius(p) - 4f;
             var o = new BbPose { Ang = p.Aim, Rad = r0, Half = p.BbBrace ? Game.BbBraceHalf : Game.BbGuardHalf, Th = p.BbBrace ? 12f : 9.5f, Braced = p.BbBrace };
@@ -124,34 +130,43 @@ namespace Arena
                 if (u < 1f)
                 {
                     float aim = (st.Pos2 - st.Pos).Angle;
+                    if (a.Step != st || st.T < a.StepT)  // a new step: from where the shield is
+                    {
+                        a.Step = st;
+                        bool held = a.Init && !a.WasHidden;
+                        a.FromAng = held ? BbDeltaAngle(aim, a.Ang) : 0f;
+                        a.FromRad = held ? a.Rad : r0;
+                        a.FromU = u;
+                    }
+                    a.StepT = st.T;
                     o.Driven = true;
                     o.Half = Game.BbSwingHalf;
                     o.Ang = aim;
                     if (step < 3)
                     {
-                        o.Ang = aim + BbCutOffset(step, u);
-                        float pull = u < 0.16f ? -3f * Mathf.Sin(Mathf.PI * u / 0.16f) : 0f;
-                        o.Rad = r0 + pull + (step == 1 ? 12f : 14f) * Mathf.Sin(Mathf.PI * Mathf.Clamp01((u - 0.1f) / 0.75f));
+                        o.Ang = aim + BbCutOffset(step, u, a.FromAng, a.FromU);
+                        o.Rad = Mathf.Lerp(a.FromRad, r0 + (step == 1 ? 12f : 14f) * Mathf.Sin(Mathf.PI * Mathf.Clamp01((u - 0.1f) / 0.75f)), BbSetOff(u, a.FromU, BbCocked));
                         o.Smear = BbCutSmear(u);
                     }
                     else if (step == 3)
                     {
-                        if (u < 0.3f)  // drawn in, gathering
+                        if (u < BbDrawnIn)  // drawn in to the aim, gathering
                         {
-                            float k = BbEaseOut(u / 0.3f);
-                            o.Rad = Mathf.Lerp(r0, r0 - 8f, k);
+                            float k = BbSetOff(u, a.FromU, BbDrawnIn);
+                            o.Ang = aim + a.FromAng * (1f - k);
+                            o.Rad = Mathf.Lerp(a.FromRad, r0 - 8f, k);
                             o.Th = Mathf.Lerp(9.5f, 13f, k);
                             o.Half = Mathf.Lerp(Game.BbSwingHalf, Game.BbSwingHalf * 0.8f, k);
                         }
-                        else if (u < 0.48f)  // the thrust, past its mark
+                        else if (u < BbThrust)  // the thrust, a little past its mark
                         {
-                            float k = (u - 0.3f) / 0.18f;
-                            o.Rad = Mathf.Lerp(r0 - 8f, r0 + 28f, BbBack(k));
+                            float k = (u - BbDrawnIn) / (BbThrust - BbDrawnIn);
+                            o.Rad = r0 - 8f + 36f * (SwingEase(k) + 0.12f * k * Mathf.Sin(Mathf.PI * k));
                             o.Th = Mathf.Lerp(13f, 10f, k);
                             o.Smear = Mathf.Sin(Mathf.PI * k);
                         }
                         else
-                            o.Rad = Mathf.Lerp(r0 + 28f, r0, BbEaseIO((u - 0.48f) / 0.52f));
+                            o.Rad = Mathf.Lerp(r0 + 28f, r0, BbEaseIO((u - BbThrust) / (1f - BbThrust)));
                         float hit = (u - 0.4f) / 0.22f;
                         if (hit > 0f && hit < 1f)
                             o.Flash = 1f - hit;
@@ -165,10 +180,11 @@ namespace Arena
                             return o;
                         }
                         float k = u / rel;
-                        float back = BbEaseOut(Mathf.Clamp01(k / 0.7f));
-                        float whip = k > 0.7f ? BbEaseIO((k - 0.7f) / 0.3f) : 0f;
-                        o.Ang = aim + Mathf.Lerp(0f, -2.1f, back) * (1f - whip);
-                        o.Rad = r0 - 6f * back + 10f * whip;
+                        float back = BbSetOff(k, a.FromU / rel, BbSwungBack);
+                        float whip = k > BbSwungBack ? (k - BbSwungBack) / (1f - BbSwungBack) : 0f;
+                        whip *= whip;  // (faster and faster until it leaves the hand)
+                        o.Ang = aim + Mathf.Lerp(a.FromAng, -1.8f, back) * (1f - whip);
+                        o.Rad = Mathf.Lerp(a.FromRad, r0 - 6f, back) + 10f * whip;
                         o.Half = Mathf.Lerp(Game.BbSwingHalf, 0.55f, back);
                         o.Th = Mathf.Lerp(9.5f, 12f, back);
                         o.Smear = whip;
@@ -183,10 +199,10 @@ namespace Arena
         /// The shield as it is drawn this frame: the pose, run through the knight's springs, plus a kick back from a block.
         BbPose BulwarkDrawn(Player p)
         {
-            var o = BulwarkPose(p);
             BbAnim a;
             if (!bbAnims.TryGetValue(p.Id, out a))
                 bbAnims[p.Id] = a = new BbAnim();
+            var o = BulwarkPose(p, a);
             float now = Time.unscaledTime, dt = a.Last < 0f ? 0f : Mathf.Clamp(now - a.Last, 0f, 0.05f);
             if (a.Last != now)
             {
@@ -472,7 +488,8 @@ namespace Arena
                     {
                         float ui = Mathf.Clamp01(st.T / dur - i * 0.035f);
                         var g = o;
-                        g.Ang = aim + BbCutOffset(step, ui);
+                        BbAnim a = bbAnims[p.Id];
+                        g.Ang = aim + BbCutOffset(step, ui, a.FromAng, a.FromU);
                         DrawBulwarkPlate(p, p.Disp, g, t, o.Smear * (1f - i / 4f));
                     }
                 }
@@ -525,10 +542,10 @@ namespace Arena
             float u = Mathf.Clamp01(fx.T / dur);
             if (step < 3)
             {
-                float uh = u, ut = Mathf.Max(0.16f, u - 0.17f);
-                if (uh <= 0.17f || uh - ut < 0.005f)
-                    return;
-                float head = aim + BbCutOffset(step, uh), tail = aim + BbCutOffset(step, ut);
+                float uh = u, ut = Mathf.Max(BbCocked, u - 0.17f);
+                if (uh - ut < 0.01f || ut >= BbWhipped)
+                    return;  // (not there yet, or its tail has caught up: nothing trails the shield on its way back)
+                float head = aim + BbCutOffset(step, uh, 0f, 0f), tail = aim + BbCutOffset(step, ut, 0f, 0f);  // (the whip only: wherever it set off from)
                 float fade = fx.T > dur ? 1f - Mathf.Clamp01((fx.T - dur) / 0.2f) : 1f;
                 if (Mathf.Abs(head - tail) < 0.03f || fade <= 0f)
                     return;
@@ -537,7 +554,7 @@ namespace Arena
             }
             if (step == 4)  // the throw: a whoosh arc as the arm whips through
             {
-                float k = (u / BbThrowRelease - 0.7f) / 0.45f;
+                float k = (u / BbThrowRelease - BbSwungBack) / 0.55f;
                 if (k <= 0f || k >= 1f)
                     return;
                 float head = aim + Mathf.Lerp(-1.6f, 0.2f, BbEaseOut(k)), tail = aim - 1.9f;

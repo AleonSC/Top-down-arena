@@ -351,7 +351,7 @@ namespace Arena
             // over 0.11 s (the hit has already landed).
             bool full = half >= MathX.Pi - 0.01f, halberd = seen.Weapon == WeaponId.Halberd;
             float sweepTime = halberd ? HalberdSweepTime : seen.Weapon == WeaponId.Kusarigama ? KusariSweepTime : MeleeSweepTime;
-            float s = seen.Sign, e = halberd ? Mathf.Clamp01(T / sweepTime) : EaseOut3(Mathf.Clamp01(T / sweepTime));
+            float s = seen.Sign, e = halberd ? Mathf.Clamp01(T / sweepTime) : seen.Weapon == WeaponId.Kusarigama ? SwingEase(T / sweepTime) : EaseOut3(Mathf.Clamp01(T / sweepTime));
             float fadeOut = T < sweepTime ? 1f : 1f - Mathf.Clamp01((T - sweepTime) / MeleeTail);
             float start = full ? aim + T * 14f * s - 1.6f * s : aim - half * s;
             float at = full ? aim + T * 14f * s : start + 2f * half * s * e;
@@ -391,7 +391,14 @@ namespace Arena
                         DrawMeleeModel(seen.Weapon, o, ga, reach, hold * (0.34f - g * 0.09f), col, false, s);  // (ghosts of the blade only, no arms)
                     }
                 float endT = sweepTime + SwingFollow, atEnd = full ? aim + endT * 14f * s : start + 2f * half * s;
-                DrawSwingModel(fx, seen, o, T, endT, T < endT ? at : atEnd, reach, s, T < sweepTime, hold, col);
+                float held = T < endT ? at : atEnd, far = reach;
+                if (seen.Weapon == WeaponId.Kusarigama && !full && T < KusariPayOut && game.Players.TryGetValue(seen.Owner, out Player by) && MeleeRest(by, seen.Weapon, out float ra, out float rr, out _))
+                {
+                    float paid = Smooth01(T / KusariPayOut);  // the sickle paid out from the hand, drawn back into its cut
+                    held = ra + MathX.WrapPi(held - ra) * paid;
+                    far = Mathf.Lerp(rr, reach, paid);
+                }
+                DrawSwingModel(fx, seen, o, T, endT, held, far, s, T < sweepTime, hold, col);
             }
             return true;
         }
@@ -1250,19 +1257,20 @@ namespace Arena
                 V2 grip = own ? o + dir * Mathf.Min(20f, tip - 14f) - side * 3f : o + dir * 12f, off = o + dir * 6f + side * 13f, sd = V2.FromAngle(ang + 0.1f);
                 if (own)
                     WpArms(grip, off, dir);
+                V2 wt = off + V2.FromAngle(ang + MathX.Pi * 0.72f + Mathf.Sin(game.AnimT * 3.1f) * 0.35f) * 6f;
+                if (own)
+                    kusariHolds[ownerOfModel] = new KusariHold { Hand = off - o, Hang = wt - o };
                 if (!own || tip - 16f > (grip - o).Length + 6f)
                     WpChain(grip + dir * 2f, blade - sd * 18f, 0f);  // paid out to the sickle
                 WpAdd("KusariSickle", blade, sd);
                 if (own && game.Players.TryGetValue(ownerOfModel, out Player who) && who.HookT <= 0f && !who.KusariWhirl)  // the weight hangs from the other hand
                 {
-                    float sway = Mathf.Sin(game.AnimT * 3.1f) * 0.35f;
-                    V2 wt = off + V2.FromAngle(ang + MathX.Pi * 0.72f + sway) * 6f;
                     WpChain(grip - dir * 2f, off, 5f);
                     float keep = wpZ;
                     wpZ = keep - 6f; wpSlope = -2f;
                     WpAdd("ChainLink", off + (wt - off) * 0.35f, (wt - off).Normalized()); wpRoll = 1.57f; wpZ = keep - 10f;
                     WpAdd("ChainLink", off + (wt - off) * 0.8f, (wt - off).Normalized());
-                    wpRoll = 0f; wpZ = keep - 19f; wpSlope = 4f;
+                    wpRoll = 0f; wpZ = keep + KusariHangs; wpSlope = 4f;
                     wpHot = KusariLilac.WithAlpha(who.KusariStep == 1 ? 1f : 0.3f);
                     WpAdd("KusariWeight", wt, (off - wt).Normalized(), 0.8f);
                     wpZ = keep;
@@ -1278,6 +1286,8 @@ namespace Arena
                 DrawMeleeArms(o, side, grip, off, arm, alpha);
                 Player kp;
                 bool hangs = game.Players.TryGetValue(ownerOfModel, out kp) && kp.HookT <= 0f && !kp.KusariWhirl;
+                V2 wt = off + V2.FromAngle(ang + MathX.Pi * 0.72f + Mathf.Sin(game.AnimT * 3.1f) * 0.35f) * 17f;
+                kusariHolds[ownerOfModel] = new KusariHold { Hand = off - o, Hang = wt - o };
                 if (hangs)
                     DrawKusariChain(grip - dir * 2f, off, 3f, 0.7f * alpha);  // the chain between the hands
                 if (tip - 16f > (grip - o).Length + 6f)
@@ -1287,8 +1297,6 @@ namespace Arena
                 DrawKusariSickle(blade, ang + 0.1f, 1f, alpha);
                 if (hangs)
                 {
-                    float sw = Mathf.Sin(game.AnimT * 3.1f) * 0.35f;
-                    V2 wt = off + V2.FromAngle(ang + MathX.Pi * 0.72f + sw) * 17f;
                     DrawKusariChain(off, wt, 2f, 0.9f * alpha);
                     DrawKusariWeight(wt, alpha, game.AnimT * 2f, -1f, kp.KusariStep == 1 ? 1f : 0f);
                 }
