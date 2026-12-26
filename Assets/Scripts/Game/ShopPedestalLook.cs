@@ -23,6 +23,7 @@ namespace Arena
             public V2 At;
             public byte Wall;                  // the wall it stands against (ShopPedestals bits)
             public string[] Rows;              // its pixel icon, or null (a buildable: Build >= 0 draws its glyph)
+            public string Art;                 // an upgrade card: its name, whose picture it shows
             public Rgba Ink;
             public string Name, Desc;
             public int Price, Slot, Service, Build, Mod, Piece;  // Slot: a shelf slot; Service: a ShopUi service id; Build: a BuildKind; Mod: an upgrade id; Piece: a piece card offer (-1 when not)
@@ -143,7 +144,7 @@ namespace Arena
                     }
                     int id = me.Shelf[slot];
                     var u = Upgrades.All[id];
-                    w.Rows = PixelArt.RowsFor(u); w.Ink = Upgrades.ColorOf(u); w.Name = u.Name; w.Desc = Upgrades.DescFor(u, me.Weapon);
+                    w.Art = u.Name; w.Ink = Upgrades.ColorOf(u); w.Name = u.Name; w.Desc = Upgrades.DescFor(u, me.Weapon);
                     w.Price = game.Price(id); w.Slot = slot; w.Used = !Upgrades.Available(id, game.OfferFor(me));
                     res.Add(w);
                     slot++;
@@ -177,7 +178,7 @@ namespace Arena
                         continue;
                     var u = Upgrades.All[id];
                     var w = NoWare();
-                    w.Mod = id; w.Rows = PixelArt.RowsFor(u); w.Ink = ArmsInk; w.Name = u.Name; w.Desc = me != null ? Upgrades.DescFor(u, me.Weapon) : "";
+                    w.Mod = id; w.Art = u.Name; w.Ink = ArmsInk; w.Name = u.Name; w.Desc = me != null ? Upgrades.DescFor(u, me.Weapon) : "";
                     w.Price = me != null ? game.RoomTypePrice(me, id) : 0; w.Used = me == null || !Upgrades.Available(id, game.OfferFor(me));
                     items.Add(w);
                 }
@@ -329,6 +330,8 @@ namespace Arena
                 BuildGlyphGl((BuildKind)it.Build, at, 0.68f * k * turn, k * 0.8f, col);
             else if (it.Piece >= 0)
                 PieceGlyphGl(it.Card, at, k * turn, k, col);
+            else if (it.Art != null)
+                DrawCardLines(it.Art, at, 34f * k, turn, col);
             else
                 DrawIconGl(it.Rows, at, 32f * k, turn);
             if (it.Used || !open)

@@ -199,6 +199,8 @@ namespace Arena
         readonly HashSet<MinionKind> wikiArtBroken = new HashSet<MinionKind>();  // minions whose model wouldn't draw on their own (the icon instead)
         readonly Dictionary<MinionKind, Minion> previewMinions = new Dictionary<MinionKind, Minion>();
         Texture2D wikiArtTex;
+        string wikiArtPic;    // an ability or card: its name, whose picture shows
+        Color wikiArtInk;
         string wikiArtCaption;
 
         /// What the art tile shows for an entry: an enemy or boss as its live model (a boss phase or attack: its boss), a class, role,
@@ -212,6 +214,7 @@ namespace Arena
             wikiArtMinion = null;
             wikiArtWeapon = null;
             wikiArtTex = null;
+            wikiArtPic = null;
             wikiArtCaption = Wiki.KindName(p.Kind).ToUpperInvariant();
             var subject = p;
             if (p.Kind == WikiKind.Phase || p.Kind == WikiKind.Attack)
@@ -281,19 +284,16 @@ namespace Arena
                 wikiArtTex = PixelArt.Get("role_" + p.Name.ToLowerInvariant());
             else if (p.Kind == WikiKind.Ability || p.Kind == WikiKind.Ultimate)
             {
-                for (int i = 0; i < Upgrades.Abilities.Length; i++)
-                    if (Upgrades.Abilities[i] != null && Upgrades.Abilities[i].Name == p.Name)
-                    {
-                        wikiArtTex = PixelArt.ForAbility((AbilityId)i);
-                        break;
-                    }
+                wikiArtPic = PhosphorArt.Has(p.Name) ? p.Name : null;
+                wikiArtInk = AbilityInk(p.Name);
             }
             else if (p.Kind == WikiKind.Card)
             {
                 foreach (var u in Upgrades.All)
                     if (u.Name == p.Name)
                     {
-                        wikiArtTex = PixelArt.ForUpgrade(u);
+                        wikiArtPic = u.Name;
+                        wikiArtInk = Upgrades.ColorOf(u).ToColor();
                         break;
                     }
             }
@@ -402,9 +402,15 @@ namespace Arena
             else
             {
                 float sz = wikiArtTex != null ? Mathf.Min(r.height - 50f, 112f) : 56f;
-                float bob = calm ? 0f : 2f * Mathf.Sin(t * 2f);
-                var ir = new Rect(c.x - sz / 2f, c.y - sz / 2f + bob, sz, sz);
                 if (wikiArtTex != null)
+                    sz = Mathf.Max(1f, Mathf.Floor(sz * scale / wikiArtTex.width)) * wikiArtTex.width / scale;  // (whole screen pixels to an art pixel)
+                float bob = calm ? 0f : Mathf.Round(2f * Mathf.Sin(t * 2f) * scale) / scale;
+                if (wikiArtPic != null)
+                    sz = Mathf.Min(r.height - 44f, 128f);
+                var ir = new Rect(c.x - sz / 2f, c.y - sz / 2f + bob, sz, sz);
+                if (wikiArtPic != null)
+                    DrawCardIcon(ir, wikiArtPic, wikiArtInk);
+                else if (wikiArtTex != null)
                     Ui.Icon(ir, wikiArtTex);
                 else
                     Ui.Icon(ir, PixelArt.Get("ui_book"), ink.WithAlpha(0.55f));

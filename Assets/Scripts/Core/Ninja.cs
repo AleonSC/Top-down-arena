@@ -390,84 +390,84 @@ namespace Arena
             new AbilityDef
             {
                 Id = AbilityId.ShadowClone, Kit = Kit.Ninja, Role = Role.Tank, Choice = 0,
-                Name = "Shadow Clone", Icon = "clone", Cooldown = 14f, Desc = "A wall of clones that every enemy attacks.",
+                Name = "Shadow Clone", Cooldown = 14f, Desc = "A wall of clones that every enemy attacks.",
                 Capstone = "Every clone has double the health.",
                 Bot = b => b.Danger,
             },
             new AbilityDef
             {
                 Id = AbilityId.SmokeBomb, Kit = Kit.Ninja, Role = Role.Tank, Choice = 1,
-                Name = "Smoke Bomb", Icon = "smoke", Cooldown = 14f, Desc = "A smoke cloud that slows enemy bullets and shields allies.",
+                Name = "Smoke Bomb", Cooldown = 14f, Desc = "A smoke cloud that slows enemy bullets and shields allies.",
                 Capstone = "Enemies inside the smoke are also slowed by 40%.",
                 Bot = b => b.Danger,
             },
             new AbilityDef
             {
                 Id = AbilityId.CeremonialArmor, Kit = Kit.Ninja, Role = Role.Tank, Choice = 2,
-                Name = "Ceremonial Armor", Icon = "ironbody", Cooldown = 2.5f, Desc = "Armour plates circle you, blocking bullets and shoving enemies.",
+                Name = "Ceremonial Armor", Cooldown = 2.5f, Desc = "Armour plates circle you, blocking bullets and shoving enemies.",
                 Capstone = "A plate that breaks bursts for 30 damage to enemies within 60 px.",
                 Bot = b => b.Me.PlateN < Game.CerePlateMax,
             },
             new AbilityDef
             {
                 Id = AbilityId.BambooGrove, Kit = Kit.Ninja, Role = Role.Tank, Choice = AbilityDef.Fourth,  // the lobby's 4th choice (BambooGrove.cs)
-                Name = "Bamboo Grove", Icon = "bamboogrove", Cooldown = BgCooldown, Desc = "Bamboo bursts from the ground around you, stunning enemies, then bleeding them.",
+                Name = "Bamboo Grove", Cooldown = BgCooldown, Desc = "Bamboo bursts from the ground around you, stunning enemies, then bleeding them.",
                 Capstone = "The bamboo fence lasts 6 s.",
                 Bot = b => b.NearEnemies >= 3 && b.TargetD < BgRadius,
             },
             new AbilityDef
             {
                 Id = AbilityId.HealingDash, Kit = Kit.Ninja, Role = Role.Healer, Choice = 0,
-                Name = "Healing Dash", Icon = "dew", Cooldown = 15f, Desc = "Sprint, leaving footprints that heal you and allies.",
+                Name = "Healing Dash", Cooldown = 15f, Desc = "Sprint, leaving footprints that heal you and allies.",
                 Capstone = "The sprint lasts 4.5 s.",
                 Bot = b => b.AllyHurt,
             },
             new AbilityDef
             {
                 Id = AbilityId.Substitution, Kit = Kit.Ninja, Role = Role.Healer, Choice = 1,
-                Name = "Substitution", Icon = "swap", Cooldown = 12f, Desc = "Swap places with an ally and shield them.",
+                Name = "Substitution", Cooldown = 12f, Desc = "Swap places with an ally and shield them.",
                 Capstone = "You and your ally are both invulnerable for 1 s after the swap.",
                 Bot = b => b.AllyDown || b.AllyHurt && b.Danger,
             },
             new AbilityDef
             {
                 Id = AbilityId.SpiritWard, Kit = Kit.Ninja, Role = Role.Healer, Choice = 2,
-                Name = "Spirit Ward", Icon = "talisman", Cooldown = 18f, Desc = "Plant a talisman that absorbs damage for allies, then heals them.",
+                Name = "Spirit Ward", Cooldown = 18f, Desc = "Plant a talisman that absorbs damage for allies, then heals them.",
                 Capstone = "The ward follows you.",
                 Bot = b => b.AllyHurt,
             },
             new AbilityDef
             {
                 Id = AbilityId.ChakraReserves, Kit = Kit.Ninja, Role = Role.Healer, Choice = AbilityDef.Fourth,  // the lobby's 4th choice (ChakraReserves.cs)
-                Name = "Chakra Reserves", Icon = "chakra", Cooldown = CrCooldown, Desc = "Pour chakra into an ally: it heals them, speeds up their moving and attacks, and refreshes their cooldowns.",
+                Name = "Chakra Reserves", Cooldown = CrCooldown, Desc = "Pour chakra into an ally: it heals them, speeds up their moving and attacks, and refreshes their cooldowns.",
                 Capstone = "A second thread reaches the next ally: half the heal and the full Surge.",
                 Bot = b => b.AllyHurt || b.AllyDown,
             },
             new AbilityDef
             {
                 Id = AbilityId.ShadowStep, Kit = Kit.Ninja, Role = Role.Dps, Choice = 0, CapstoneCharge = true,
-                Name = "Shadow Step", Icon = "assassin", Cooldown = 7f, Desc = "Teleport behind an enemy and strike it hard.",
+                Name = "Shadow Step", Cooldown = 7f, Desc = "Teleport behind an enemy and strike it hard.",
                 Capstone = "+1 charge.",
                 Bot = b => b.HaveTarget && b.TargetD > 120f && b.TargetD < 440f || b.BotDanger > 2.5f,
             },
             new AbilityDef
             {
                 Id = AbilityId.Vanish, Kit = Kit.Ninja, Role = Role.Dps, Choice = 1,
-                Name = "Vanish", Icon = "vanish", Cooldown = 16f, Desc = "Enemies lose track of you and your next hit deals double.",
+                Name = "Vanish", Cooldown = 16f, Desc = "Enemies lose track of you and your next hit deals double.",
                 Capstone = "Erases enemy bullets around you when you vanish.",
                 Bot = b => b.Danger,
             },
             new AbilityDef
             {
                 Id = AbilityId.BladeFan, Kit = Kit.Ninja, Role = Role.Dps, Choice = 2,
-                Name = "Blade Fan", Icon = "bladefan", Cooldown = 12f, Desc = "Spinning kunai cut enemies around you, then fly out in a ring.",
+                Name = "Blade Fan", Cooldown = 12f, Desc = "Spinning kunai cut enemies around you, then fly out in a ring.",
                 Capstone = "Throws twice as many kunai.",
                 Bot = b => b.Danger || b.HaveTarget && b.TargetD < 260f,
             },
             new AbilityDef
             {
                 Id = AbilityId.SenbonSeekers, Kit = Kit.Ninja, Role = Role.Dps, Choice = AbilityDef.Fourth,  // the lobby's 4th choice (SenbonSeekers.cs)
-                Name = "Senbon Seekers", Icon = "senbon", Cooldown = SbCooldown, Desc = "Three poisoned needles circle you and fly at enemies that come close. Stacks to 9.",
+                Name = "Senbon Seekers", Cooldown = SbCooldown, Desc = "Three poisoned needles circle you and fly at enemies that come close. Stacks to 9.",
                 Capstone = "Holds up to 12 needles.",
                 Bot = b => !SbFull(b.Me),
             },

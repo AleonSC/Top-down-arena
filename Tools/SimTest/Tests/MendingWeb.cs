@@ -18,7 +18,7 @@ static partial class Program
 
         var def = Upgrades.Ability(AbilityId.MendingWeb);
         Check(def.Name == "Mending Web" && def.Choice == 0 && def.Kit == Kit.Summoner && def.Role == Role.Healer && def.Cooldown == Game.WebCooldown
-            && def.ExtraCharges == Game.WebCharges - 1 && def.Icon == "spiderweb" && Upgrades.FirstAbility(Role.Healer, Kit.Summoner, 0) == AbilityId.MendingWeb,
+            && def.ExtraCharges == Game.WebCharges - 1 && def.Icon == null && Upgrades.FirstAbility(Role.Healer, Kit.Summoner, 0) == AbilityId.MendingWeb,
             "Mending Web: the Healer Summoner's 1st choice, 2 charges of 8 s");
         Check(Upgrades.All.Any(c => c.Name == "Silk Choir" && c.RequiresAbility == AbilityId.MendingWeb && c.Rarity == Rarity.Rare && c.MaxStacks == 2)
             && !Upgrades.All.Any(c => c.Name == "Sprite Choir"), "Silk Choir is its Rare card (Sprite Choir is gone)");

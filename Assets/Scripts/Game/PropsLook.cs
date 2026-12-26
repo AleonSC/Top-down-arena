@@ -525,7 +525,7 @@ namespace Arena
                     DrawQuestionMark(c + new V2(0f, -2f), qs, new Rgba(1f, 0.97f, 1f, 0.95f), 3f * grow);
                 }
                 else if (face && isUp)
-                    DrawIconGl(PixelArt.RowsFor(u), c, 27f * grow * pop, cos);
+                    DrawCardLines(u.Name, c, 28f * grow * pop, cos, rc);
                 else if (face && l.Kind == LootKind.Relic)  // a relic: its artefact in its faction's ink
                 {
                     Rgba ri;
@@ -574,7 +574,10 @@ namespace Arena
                     Rgba col;
                     if (!PixelArt.PixelColor(rows[y][x], out col))
                         continue;
-                    float x0 = (x * px - size / 2f) * squeeze, x1 = ((x + 1) * px - size / 2f) * squeeze;
+                    int from = x;
+                    while (x + 1 < rows[y].Length && rows[y][x + 1] == rows[y][from])  // (a run of one colour is one rectangle)
+                        x++;
+                    float x0 = (from * px - size / 2f) * squeeze, x1 = ((x + 1) * px - size / 2f) * squeeze;
                     float lo = Mathf.Min(x0, x1), w = Mathf.Abs(x1 - x0);
                     FillRect(c.X + lo, c.Y - size / 2f + y * px, w + 0.2f, px + 0.2f, col);
                 }
@@ -682,13 +685,16 @@ namespace Arena
             Ui.Pill(ribbon, rc.WithAlpha(0.85f));
             Ui.Label(ribbon, rarity, 10, new Color(0.06f, 0.06f, 0.1f), TextAnchor.MiddleCenter, true);
             var tile = new Rect(r.x + r.width / 2f - 32f, r.y + 34f, 64f, 64f);
-            Ui.Pill(new Rect(tile.x - 3f, tile.y - 3f, tile.width + 6f, tile.height + 6f), rc.WithAlpha(0.3f));
-            Ui.Pill(tile, new Color(rc.r * 0.22f, rc.g * 0.22f, rc.b * 0.22f, 1f));
+            if (!up)  // (an upgrade has its art panel)
+            {
+                Ui.Pill(new Rect(tile.x - 3f, tile.y - 3f, tile.width + 6f, tile.height + 6f), rc.WithAlpha(0.3f));
+                Ui.Pill(tile, new Color(rc.r * 0.22f, rc.g * 0.22f, rc.b * 0.22f, 1f));
+            }
             float bobY = 2f * Mathf.Sin(now * 3f);
             string name, desc;
             if (up)
             {
-                Ui.Icon(new Rect(tile.x + 8f, tile.y + 8f + bobY, 48f, 48f), PixelArt.ForUpgrade(u));
+                DrawCardPanel(new Rect(r.x + 12f, tile.y - 3f, r.width - 24f, 70f), u, rc, 60f, false, 1f, now);
                 name = u.Name;
                 desc = Upgrades.DescFor(u, me.Weapon);
                 if (u.Grants != AbilityId.None)
