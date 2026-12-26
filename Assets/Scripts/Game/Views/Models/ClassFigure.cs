@@ -136,6 +136,11 @@ namespace Arena
                         heroRodL = heroRodR;
                     }
                 }
+                if (HammerSlams(figP, out var slam))  // (StormHammerLook.cs)
+                {
+                    figR = slam.R; figL = slam.R + slam.X * slam.Span;
+                    heroRodR = heroRodL = slam.X;
+                }
                 V2 held = mDir * 13f + mSide * ((rhy + lhy) * 0.5f);
                 figLast = held.X * pvFwd.x + held.Y * pvFwd.y > 3f;
                 if (!figLast)

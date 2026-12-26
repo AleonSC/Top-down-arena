@@ -5,7 +5,8 @@ namespace Arena
     /// The Storm Hammer's looks (Core/StormHammer.cs; Docs/Mockups/storm-hammer-throw.html, Thunderhead, and storm-hammer-slam.html,
     /// Pulse). The held hammer reads its pose from the owner's FxKind.HammerThrow effect (DrawStormHammerHeld, called from DrawHeld
     /// in CharacterModels.cs): it rises over the shoulder and swells, snaps forward and is gone from the hand as the projectile
-    /// leaves, then re-forms; for the slam it is raised, driven into the floor ahead and left there before re-forming. The thrown
+    /// leaves, then re-forms; for the slam it is raised, driven into the floor ahead and left there before re-forming. (The 3D view: overhead in both
+    /// hands, then down on its face where the shockwave starts, HammerSlams.) The thrown
     /// hammer is Thunderhead (DrawStormHammer, WorldShots.cs: a big steel hammer with a storm cloud trail and forks to the floor).
     /// The slam's shockwave is Pulse (FxKind.HammerSlam: a bright ring crawling with forks over a disc of static, a flash, a crater
     /// and cracks that cool), drawn in three passes: DrawStormSlamFloor (crater and cracks, under everything), DrawHammerSlamFx
@@ -69,13 +70,64 @@ namespace Arena
             return q;
         }
 
-        /// How far the hammer is held at its rest stance (ReadyStance.cs): out of it as it's raised, back in it by the time it re-forms.
-        static float HammerAtRest(HammerPoseData q)
+        /// How far the hammer is held at its rest stance (ReadyStance.cs): a throw takes it out of it, and it's back in it by the time it
+        /// re-forms. (A slam has holds of its own: HammerSlams.)
+        float HammerAtRest(HammerPoseData q)
         {
-            if (q.Mode < 0)
+            if (q.Mode < 0 || !fxOn)
                 return 1f;
-            float back = q.Mode == 0 ? Game.HammerThrowRelease : Game.HammerSlamHold;
+            if (q.Mode != 0)
+                return 0f;
+            float back = Game.HammerThrowRelease;
             return q.Age < back ? 1f - Mathf.SmoothStep(0f, 1f, q.Age / 0.12f) : Mathf.SmoothStep(0f, 1f, (q.Age - back) / 0.15f);
+        }
+
+        // The slam in the 3D view: raised overhead in both hands, then driven down so that the head's face stands on the floor where the shockwave starts.
+        // Where it's held, in the model's frame (x ahead, y to the right, units off the floor):
+        struct HammerHold
+        {
+            public Vector3 R, X, Y;            // the right hand; the haft's way; the way the face that strikes looks
+            public float Span, Slide, Size;    // the left hand and the hammer's own middle, each that far up the haft from the right one; its size
+        }
+
+        static HammerHold HammerMix(HammerHold a, HammerHold b, float k)
+        {
+            Vector3 x = Vector3.Lerp(a.X, b.X, k).normalized, y = Vector3.Lerp(a.Y, b.Y, k);
+            return new HammerHold { R = Vector3.Lerp(a.R, b.R, k), X = x, Y = (y - x * Vector3.Dot(x, y)).normalized,
+                Span = Mathf.Lerp(a.Span, b.Span, k), Slide = Mathf.Lerp(a.Slide, b.Slide, k), Size = b.Size };
+        }
+
+        /// How `p` holds the hammer through a slam in the 3D view; false: not slamming.
+        bool HammerSlams(Player p, out HammerHold h)
+        {
+            h = default(HammerHold);
+            if (!fxOn || !WpReady || p == null || p.Weapon == null || p.Weapon.Id != WeaponId.StormHammer)
+                return false;
+            var q = HammerPoseOf(p);
+            if (q.Mode != 1)
+                return false;
+            const float headAt = 16f, face = 14.2f;  // (in the hammer's own units: the head's middle up the haft, its faces out from it)
+            float size = q.Scale / MsHeroU, u = p.Def.BodyR / 18f * MsHeroU;
+            var st = WpStances[WeaponId.StormHammer][0];
+            Vector3 way = (st.L - st.R).normalized;
+            var rest = new HammerHold { R = st.R, X = way, Y = Vector3.Cross(Vector3.forward, way).normalized, Span = (st.L - st.R).magnitude, Slide = st.Slide, Size = size };
+            Vector3 up = new Vector3(-0.34f, -0.27f, 0.9f).normalized;
+            var high = new HammerHold { R = new Vector3(10f, 5f, 42f), X = up, Y = Vector3.Cross(Vector3.up, up).normalized, Span = 14.5f, Slide = 19f, Size = size };
+            if (q.Age < Game.HammerSlamRaise)
+            {
+                h = HammerMix(rest, high, EaseOut3(q.Age / Game.HammerSlamRaise));
+                return true;
+            }
+            Vector3 hand = new Vector3(-2f, 13f, 16f), to = new Vector3(Game.HammerSlamReach / u, 0f, face * size) - hand, down = to.normalized;
+            var low = new HammerHold { R = hand, X = down, Y = Vector3.Cross(Vector3.up, down).normalized, Span = 17f, Slide = to.magnitude - headAt * size, Size = size };
+            if (q.Age < Game.HammerSlamHold)
+            {
+                float k = Mathf.Clamp01((q.Age - Game.HammerSlamRaise) / (Game.HammerSlamWind - Game.HammerSlamRaise));
+                h = HammerMix(high, low, k * k * k);
+            }
+            else
+                h = HammerMix(low, rest, Mathf.SmoothStep(0f, 1f, (q.Age - Game.HammerSlamHold) / 0.15f));
+            return true;
         }
 
         // A point of the hammer's own frame (the haft runs -20..16, the head sits at +16, 24 across), rotated and scaled.

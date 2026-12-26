@@ -2913,13 +2913,13 @@ static partial class Shot {
       host.Game.Effects.Add(new Effect { Kind = FxKind.Repulse, Pos = me.Pos, Pos2 = me.Pos + V2.FromAngle(me.Aim) * 253f, Color = new Rgba(0.55f, 0.95f, 1f), Radius = 0.61f, Dur = Game.RepulseFxTime, T = rt });
     }
     if (Environment.GetEnvironmentVariable("HAMMERFX") != null) {
-      // The Storm Hammer's throw and slam (StormHammerLook.cs). HAMMERFX=throw:<s since the click> | slam:<s since the click> | wave:<s since the impact>
+      // The Storm Hammer's throw and slam (StormHammerLook.cs). HAMMERFX=throw:<s since the click> | slam:<s since the click> | wave:<s since the impact>, each with :<aim, rad> after it
       var hp = Environment.GetEnvironmentVariable("HAMMERFX").Split(':');
       float ha = float.Parse(hp[1], System.Globalization.CultureInfo.InvariantCulture);
       var gm = host.Game; gm.Bot = false; gm.Effects.Clear(); gm.Bullets.Clear();
-      var hw = System.Array.Find(Defs.Weapons, x => x.Id == WeaponId.StormHammer); me.Weapon = hw; me.Kit = hw.Kit;
-      me.Pos = me.Disp = new V2(330f, 450f); me.Aim = 0f; me.DrawT = 0f;
-      V2 crater = me.Pos + new V2(Game.HammerSlamReach, 0f);
+      var hw = System.Array.Find(Defs.Weapons, x => x.Id == WeaponId.StormHammer); me.Weapon = hw; me.Kit = hw.Kit; me.Role = Role.Tank; me.Def = Defs.Get(Role.Tank);
+      me.Pos = me.Disp = new V2(330f, 450f); me.Aim = hp.Length > 2 ? float.Parse(hp[2], System.Globalization.CultureInfo.InvariantCulture) : 0f; me.DrawT = 0f; me.InvulnT = 0f;
+      V2 crater = me.Pos + V2.FromAngle(me.Aim) * Game.HammerSlamReach;
       var foes = new System.Collections.Generic.List<Enemy>(gm.Enemies.Values); foes.RemoveAll(x => x.Def.IsBoss);
       float[][] spots = { new[] { 120f, 0f }, new[] { 170f, -1.1f }, new[] { 175f, 1.0f }, new[] { 230f, 0.3f }, new[] { 250f, -0.5f }, new[] { 90f, 2.6f } };
       for (int k = 0; k < foes.Count && k < spots.Length; k++) foes[k].Pos = foes[k].Disp = crater + V2.FromAngle(spots[k][1]) * spots[k][0];
