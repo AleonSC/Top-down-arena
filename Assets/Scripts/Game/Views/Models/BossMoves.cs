@@ -108,6 +108,7 @@ namespace Arena
             public float[] V, Loose;
             public byte Bits;
             public float Face, Aim, Dt;  // which way it faces; which way it was to face last frame; the frame's time
+            public float? TurnedTo;          // a menu preview's: the way it's turned to (pwHeld), whatever it would face by itself
             public int Shots;            // its volleys so far this fight
             public float Shot = 99f;     // seconds since the last one (99: none yet this turn)
             float[] fromV, fromLoose;
@@ -117,6 +118,9 @@ namespace Arena
             bool cut;
 
             public Vector3 this[int i] => new Vector3(V[i], V[i + 1], V[i + 2]);
+
+            /// The frame it was last worked out in.
+            public int Seen => frame;
 
             /// How far the clip it's in has come in over the pose before it (0 to 1).
             public float Settled => Mathf.Clamp01(fade / fadeLen);
@@ -178,7 +182,9 @@ namespace Arena
             /// Turns it toward `face`, `quick` times a second; `along`: going round with it as it moves.
             public void Look(float face, float quick, bool along)
             {
-                if (cut)
+                if (TurnedTo.HasValue)
+                    Face = face = TurnedTo.Value;
+                else if (cut)
                     Face = face;
                 else
                 {
@@ -325,16 +331,31 @@ namespace Arena
         }
 
         readonly Dictionary<int, BossMotion> bossMotions = new Dictionary<int, BossMotion>();
+        readonly List<int> bossMotionsGone = new List<int>();
 
-        /// A boss's motion, made the first time it's asked for.
+        /// A boss's motion, made the first time it's asked for. Each menu preview's figure has its own (pwSalt: Views/ThreeD/PreviewPane.cs), so
+        /// the same boss twice on a screen (the Game Mode page's list and its scope) can face two ways.
         T BossMotionOf<T>(Enemy e, BossClips c) where T : BossMotion, new()
         {
-            if (bossMotions.TryGetValue(e.Id, out var had) && had is T s)
-                return s;
-            if (bossMotions.Count > 8)
-                bossMotions.Clear();
-            bossMotions[e.Id] = s = new T { Clips = c };
+            int id = unchecked(e.Id + pwSalt);
+            if (!(BossMotionHad(e) is T s))
+            {
+                if (bossMotions.Count > 8)  // forget those not drawn lately
+                {
+                    bossMotionsGone.Clear();
+                    foreach (var q in bossMotions)
+                        if (Time.frameCount - q.Value.Seen > 120)
+                            bossMotionsGone.Add(q.Key);
+                    foreach (int g in bossMotionsGone)
+                        bossMotions.Remove(g);
+                }
+                bossMotions[id] = s = new T { Clips = c };
+            }
+            s.TurnedTo = pwHeld;
             return s;
         }
+
+        /// Its motion if it has one yet, else null.
+        BossMotion BossMotionHad(Enemy e) => bossMotions.TryGetValue(unchecked(e.Id + pwSalt), out var had) ? had : null;
     }
 }

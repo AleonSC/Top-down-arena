@@ -16,6 +16,8 @@ jobs:
         run: Tools/CompileCheck/check.sh -W
       - name: Cell Editor input check
         run: Tools/Preview/cedcheck.sh
+      - name: Boss display check (Game Mode page)
+        run: Tools/Preview/scopecheck.sh
       - name: CODEMAP.md lists every source file once
         run: python3 Tools/CodeMap/check.py
       - name: Every 3D model goes through the kit (posed on the graphics card)

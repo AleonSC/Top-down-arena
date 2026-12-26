@@ -159,6 +159,8 @@ namespace Arena
             int every = msSeg < 1f ? Mathf.Clamp(Mathf.CeilToInt(msCrowd / 8f), 2, 6) : msSeg < 1.5f && hero ? 2 : 1;  // (a player at a middling size too)
             if (every > 1 && msBuilds > msCrowd / every + 1)
                 every *= 2;
+            if (pwHeld.HasValue && k.Face != face)
+                every = 1;  // (turned by hand in a menu: at once)
             float turned = Mathf.Min(Mathf.Cos(k.Face - face), Pv3D ? Mathf.Cos(k.Turn - camAng) : 1f);  // (either way round you see another side of it)
             bool same = now != k.Frame && now - k.Seen <= 1 && k.Phase == phase && Mathf.Abs(k.White - mWhite) < 0.12f && Mathf.Abs(k.Alpha - mAlpha) < 0.05f
                 && (k.LeanX - MsLeanX).sqrMagnitude + (k.LeanZ - MsLeanZ).sqrMagnitude < 0.0009f && Mathf.Abs(k.Aloft - pvAloft) < 0.5f

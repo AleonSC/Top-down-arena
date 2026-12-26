@@ -689,7 +689,7 @@ namespace Arena
                     DvBreaks(s, new DvBurst { Clip = q.Burst, At = e.Disp + V2.FromAngle(s.Face) * (q.Ahead * e.Radius / MsUnits), Face = s.Face, Unit = e.Radius / MsUnits, Wide = q.Wide, T = s.At - q.At });
         }
 
-        DvMotion DvBroke(Enemy e) => DvDrawn && e != null && bossMotions.TryGetValue(e.Id, out var had) ? had as DvMotion : null;
+        DvMotion DvBroke(Enemy e) => DvDrawn && e != null ? BossMotionHad(e) as DvMotion : null;
 
         static float DvClosed(DvBurst b) => Mathf.Clamp01((b.T - (DvBurstTime - 0.5f)) / 0.5f);
 
