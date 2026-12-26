@@ -757,36 +757,6 @@ namespace Arena
                 "..wwwwwwww..",
                 "............",
             },
-            ["compass"] = new[]
-            {
-                ".....kk.....",
-                "....kyyk....",
-                "....kywk....",
-                "..kkkyykkk..",
-                ".kyyyYYyyyk.",
-                ".kywyYYyyyk.",
-                ".kyyyYYyyyk.",
-                "..kkkyykkk..",
-                "....kyyk....",
-                "....kyyk....",
-                "....kyyk....",
-                ".....kk.....",
-            },
-            ["floorkit"] = new[]  // the Floor kit service (ShopUi.cs): red spikes up from a tiled floor with a hazard edge
-            {
-                ".k...k...k..",
-                "kwk.kwk.kwk.",
-                "krk.krk.krk.",
-                "krRkkrRkkrRk",
-                "krRkkrRkkrRk",
-                "kkkkkkkkkkkk",
-                "kgGgGgGgGgGk",
-                "kGgGgGgGgGgk",
-                "kgGgGgGgGgGk",
-                "kGgGgGgGgGgk",
-                "kykykykykykk",
-                "kkkkkkkkkkkk",
-            },
             ["ui_star"] = new[]
             {
                 "............",
@@ -1192,21 +1162,6 @@ namespace Arena
                 ".....kk.....",
                 "............",
             },
-            ["regen2"] = new[]
-            {
-                ".n.......n..",
-                "nnnkk..kknnn",
-                ".nrrrkkrrrn.",
-                "krrrrwwrrrrk",
-                "krrrrwwrrrrk",
-                "krrwwwwwwrrk",
-                ".krwwwwwwrk.",
-                "..krrwwrrk..",
-                "...krwwrk.n.",
-                "....krrk.nnn",
-                ".....kk...n.",
-                "............",
-            },
             ["rain"] = new[]
             {
                 "...kkkk.....",
@@ -1477,21 +1432,6 @@ namespace Arena
                 ".kGk....kGk.",
                 ".kkk....kkk.",
             },
-            ["halo"] = new[]
-            {
-                "............",
-                "..yyyyyyyy..",
-                ".y........y.",
-                "y..........y",
-                ".y........y.",
-                "..yyyyyyyy..",
-                "............",
-                "....kkkk....",
-                "...kggggk...",
-                "...kgwggk...",
-                "...kggggk...",
-                "....kkkk....",
-            },
             ["split"] = new[]
             {
                 "k.....k....k",
@@ -1507,21 +1447,6 @@ namespace Arena
                 "...kGGGGGk..",
                 "...kkkkkkk..",
             },
-            ["axe"] = new[]
-            {
-                "...kkkk.....",
-                "..kggggkk...",
-                ".kgwgggggkk.",
-                ".kgwggggkmmk",
-                ".kgwgggkmmMk",
-                ".kggggkmmMk.",
-                "..kgggkmMk..",
-                "...kkkmMk...",
-                ".....kmMk...",
-                "....kmMk....",
-                "...kmMk.....",
-                "...kkk......",
-            },
             ["scythe"] = new[]
             {
                 "...kkkkkk...",
@@ -1536,21 +1461,6 @@ namespace Arena
                 "....km......",
                 "...km.......",
                 "..kk........",
-            },
-            ["ricochet"] = new[]
-            {
-                "............",
-                "k.........k.",
-                ".y.......y..",
-                "..y.....y...",
-                "...y...y....",
-                "....y.y.....",
-                ".....k......",
-                "GGGGGGGGGGGG",
-                "GgGgGgGgGgGG",
-                "............",
-                "............",
-                "............",
             },
             ["flame"] = new[]
             {
@@ -1842,25 +1752,9 @@ namespace Arena
 
         static readonly Dictionary<string, Texture2D> cache = new Dictionary<string, Texture2D>();
 
-        /// The rows of a named icon, for drawing it in the world with GL, or null.
-        public static string[] RowsOf(string key) { string[] rows; return TryRows(key, out rows) ? rows : null; }
-
-        /// A named icon's rows from any of the tables: Icons, the Modifiers tab's (ModIcons.cs), the rooms' (RoomIcons.cs).
+        /// A named icon's rows from either table: Icons, or the Modifiers tab's (ModIcons.cs).
         static bool TryRows(string key, out string[] rows) =>
-            Icons.TryGetValue(key, out rows) || ModIcons.TryGetValue(key, out rows) || RoomIcons.TryGetValue(key, out rows);
-
-        /// A palette character's colour; false for '.' (transparent).
-        public static bool PixelColor(char ch, out Rgba c)
-        {
-            Color32 k;
-            if (Palette.TryGetValue(ch, out k))
-            {
-                c = new Rgba(k.r / 255f, k.g / 255f, k.b / 255f);
-                return true;
-            }
-            c = default(Rgba);
-            return false;
-        }
+            Icons.TryGetValue(key, out rows) || ModIcons.TryGetValue(key, out rows);
 
         public static Texture2D Get(string key)
         {

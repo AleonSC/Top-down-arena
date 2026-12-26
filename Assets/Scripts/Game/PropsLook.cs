@@ -466,6 +466,12 @@ namespace Arena
                 DrawOpeningFx(c, t, p.OpenT, p.Chest, a);
         }
 
+        /// The name of the picture on a chest item, or null (its emblem).
+        static string LootArt(Loot l) => l.Kind == LootKind.Upgrade ? Upgrades.All[l.Upgrade].Name : l.Kind == LootKind.Kit ? "Floor kit" : l.Kind == LootKind.Card ? RoomArt((PieceCard)l.Item) : null;
+
+        /// A chest item's colour: an upgrade's rarity, a room card's room, a build's pink or a piece's orange (like their chests).
+        static Rgba LootColor(Loot l) => l.Kind == LootKind.Card && LootArt(l) != null ? CardColor((PieceCard)l.Item) : Game.LootInk(l);
+
         /// Your chest item (nobody else sees theirs): a card spinning on the spot above a ring, in a beam of its
         /// rarity's colour, its icon on the face and a diamond on the back. Legendaries throw out turning rays.
         void DrawLoot(float t)
@@ -476,7 +482,7 @@ namespace Arena
                     continue;
                 bool isUp = l.Kind == LootKind.Upgrade;
                 var u = isUp ? Upgrades.All[l.Upgrade] : null;
-                var rc = Game.LootInk(l);  // (an upgrade's rarity; a build's pink or a piece's orange, like their chests)
+                var rc = LootColor(l);
                 float grow = Mathf.Clamp01(l.Age / 0.45f), pop = 1f + 0.25f * Mathf.Sin(grow * Mathf.PI);
                 bool near = game.MyLootInReach == l;
                 // The beam and the ring on the ground.
@@ -524,8 +530,6 @@ namespace Arena
                     DrawQuestionMark(c + new V2(0f, -2f), qs, rc.WithAlpha(0.7f), 6f * grow);  // (a glow under the white mark, MysteryDoorLook.cs)
                     DrawQuestionMark(c + new V2(0f, -2f), qs, new Rgba(1f, 0.97f, 1f, 0.95f), 3f * grow);
                 }
-                else if (face && isUp)
-                    DrawCardLines(u.Name, c, 28f * grow * pop, cos, rc);
                 else if (face && l.Kind == LootKind.Relic)  // a relic: its artefact in its faction's ink
                 {
                     Rgba ri;
@@ -533,8 +537,8 @@ namespace Arena
                     RelicStyle((RelicId)Mathf.Clamp(l.Item, 0, Relics.Count - 1), out ri, out shape);
                     RelicGlyph(c, 0.55f * grow * pop, shape, ri, cos);
                 }
-                else if (face && l.Kind == LootKind.Kit)  // a room kit: the floor kit's icon
-                    DrawIconGl(PixelArt.RowsOf("floorkit"), c, 27f * grow * pop, cos);
+                else if (face && LootArt(l) != null)
+                    DrawCardLines(LootArt(l), c, 28f * grow * pop, cos, rc);
                 else if (face)  // a build or a piece: its chest's emblem
                     ChestEmblem(l.Kind == LootKind.Build ? ChestKind.Buildable : ChestKind.Piece, c, 1.1f * grow * pop * Mathf.Max(0.15f, Mathf.Abs(cos)), rc, rc.Mix(new Rgba(1f, 1f, 1f), 0.5f), 1f);
                 else
@@ -556,31 +560,6 @@ namespace Arena
                     FillRect(c.X - hw, c.Y - hh, hw * 2f, hh * 2f, new Rgba(1f, 1f, 1f, 0.25f * (shine - 0.85f) / 0.15f));
                 PvFloor();
             }
-        }
-
-        /// A pixel-art icon drawn with GL, size px across, squeezed sideways by `squeeze` (a turning card).
-        void DrawIconGl(string[] rows, V2 c, float size, float squeeze)
-        {
-            if (rows == null)
-            {
-                Circle(c, size * 0.25f, new Rgba(1f, 1f, 1f, 0.8f), 12);
-                return;
-            }
-            int n = rows.Length;
-            float px = size / n;
-            for (int y = 0; y < n; y++)
-                for (int x = 0; x < rows[y].Length; x++)
-                {
-                    Rgba col;
-                    if (!PixelArt.PixelColor(rows[y][x], out col))
-                        continue;
-                    int from = x;
-                    while (x + 1 < rows[y].Length && rows[y][x + 1] == rows[y][from])  // (a run of one colour is one rectangle)
-                        x++;
-                    float x0 = (from * px - size / 2f) * squeeze, x1 = ((x + 1) * px - size / 2f) * squeeze;
-                    float lo = Mathf.Min(x0, x1), w = Mathf.Abs(x1 - x0);
-                    FillRect(c.X + lo, c.Y - size / 2f + y * px, w + 0.2f, px + 0.2f, col);
-                }
         }
 
         /// A crate or barrel smashed: splinters or shards flying out and a puff of dust.
@@ -657,7 +636,7 @@ namespace Arena
             if (up && (l.Upgrade < 0 || l.Upgrade >= Upgrades.All.Length))
                 return;
             var u = up ? Upgrades.All[l.Upgrade] : null;
-            Color rc = Game.LootInk(l).ToColor();
+            Color rc = LootColor(l).ToColor();
             float now = Time.unscaledTime;
             // Beside the item (right of it, or left if there's no room), so you still see the arena around you.
             V2 at = ToUi(l.Pos);
@@ -685,7 +664,10 @@ namespace Arena
             Ui.Pill(ribbon, rc.WithAlpha(0.85f));
             Ui.Label(ribbon, rarity, 10, new Color(0.06f, 0.06f, 0.1f), TextAnchor.MiddleCenter, true);
             var tile = new Rect(r.x + r.width / 2f - 32f, r.y + 34f, 64f, 64f);
-            if (!up)  // (an upgrade has its art panel)
+            string art = LootArt(l);
+            if (art != null)
+                DrawCardPanel(new Rect(r.x + 12f, tile.y - 3f, r.width - 24f, 70f), art, rc, 60f, false, 1f, now);
+            else
             {
                 Ui.Pill(new Rect(tile.x - 3f, tile.y - 3f, tile.width + 6f, tile.height + 6f), rc.WithAlpha(0.3f));
                 Ui.Pill(tile, new Color(rc.r * 0.22f, rc.g * 0.22f, rc.b * 0.22f, 1f));
@@ -694,7 +676,6 @@ namespace Arena
             string name, desc;
             if (up)
             {
-                DrawCardPanel(new Rect(r.x + 12f, tile.y - 3f, r.width - 24f, 70f), u, rc, 60f, false, 1f, now);
                 name = u.Name;
                 desc = Upgrades.DescFor(u, me.Weapon);
                 if (u.Grants != AbilityId.None)
@@ -717,7 +698,6 @@ namespace Arena
             else if (l.Kind == LootKind.Kit)
             {
                 var kit = Game.KitOf(l.Item);
-                Ui.Icon(new Rect(tile.x + 8f, tile.y + 8f + bobY, 48f, 48f), PixelArt.Get("floorkit"), rc);
                 name = kit.Name;
                 int held = game.RoomTokens.Count;
                 desc = (kit.Kind == RoomKind.Shop ? "Turns a Combat room into a shop." : "Turns a Combat room into this path's floor.")
@@ -736,7 +716,8 @@ namespace Arena
             else
             {
                 var card = (PieceCard)l.Item;
-                DrawCardGlyph(card, new Rect(tile.x + 10f, tile.y + 10f + bobY, 44f, 44f), rc);
+                if (art == null)
+                    DrawCardGlyph(card, new Rect(tile.x + 10f, tile.y + 10f + bobY, 44f, 44f), rc);
                 name = Expansion.CardName(card);
                 int held = Game.HandCount(me);
                 desc = Expansion.CardBlurb(card) + (held >= Expansion.HandMax ? "  Your hand is full (" + held + " / " + Expansion.HandMax + "): play or drop a card first." : "  Goes in your hand (" + held + " / " + Expansion.HandMax + ").");

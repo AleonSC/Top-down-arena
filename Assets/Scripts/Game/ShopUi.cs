@@ -39,7 +39,6 @@ namespace Arena
         int shopCat = -1;          // the open category: -1 the two category panels, 0 upgrades (or buildables), 1 services
         int shopCatHover;          // the category panel the arrow keys point at
 
-        static readonly string[] ServiceIcons = { "ricochet", "axe", "regen2", "halo", "floorkit", "compass" };
         // Service ids: 0-5 as named below, 6-9 the Black Market's buildables (6 + BuildKind), 40 up the Arms Dealer's mods.
         /// The Arms Dealer's list for this player: every weapon mod not made for another weapon (40 + its index in Game.ModIds).
         static int[] ArmsItems(Player me)
@@ -57,7 +56,6 @@ namespace Arena
         // The Bazaar shop sells heals and revives; in the room shops only the Medic does (Medic.cs).
         static readonly int[] BazaarServices = { 0, 1, 2, 3 }, AllServices = { 0, 1, 2, 3, 4 }, ShopRoomServices = { 0, 1, 4 }, NoKitServices = { 0, 1 },  // (4, the Floor kit, is retired: Expansion.RoomKitsOn; 5, the vector pack, too: one currency, Docs/OneCurrency.md)
                                      MarketItems = { 6, 7, 8, 9 }, MedicItems = { 2, 3 };
-        static readonly string[] ServiceNames = { "Add stock", "Sell upgrade", "Full heal", "Revive token", "Floor kit", "Vector pack" };
 
         /// Esc in the shop or Black Market: closes a popup, then the open category, then leaves (Done shopping).
         void ShopEsc()
@@ -433,7 +431,7 @@ namespace Arena
                         GUI.matrix = m;
                     }
                     else
-                        Ui.Icon(icon, PixelArt.Get(ServiceIcons[k]), 1f);
+                        DrawCardIcon(icon, Game.ServiceNames[k], tc);
                 }
                 if (to - from > peek.Count)
                     Ui.Label(new Rect(r.x, ty + tw + 8f, r.width, 18f), "+" + (to - from - peek.Count) + " more", 12, CrtStyle.Muted, TextAnchor.MiddleCenter, true);
@@ -567,7 +565,7 @@ namespace Arena
             float rw = 24f + rarity.Length * 7.5f;
             var ribbon = new Rect(r.center.x - rw / 2f, r.y + 12f, rw, 20f);
             DrawCardRibbon(ribbon, rarity, rc.WithAlpha(0.85f * dim));
-            DrawCardPanel(new Rect(r.x + 10f, r.y + 40f, r.width - 20f, 86f), u, rc, 76f, selected, dim, t);
+            DrawCardPanel(new Rect(r.x + 10f, r.y + 40f, r.width - 20f, 86f), u.Name, rc, 76f, selected, dim, t);
             Ui.Label(new Rect(r.x + 8f, r.y + 130f, r.width - 16f, 26f), u.Name, u.Name.Length > 16 ? 15 : 18, new Color(1f, 1f, 1f, dim), TextAnchor.MiddleCenter, true);
             Ui.Fill(new Rect(r.x + 36f, r.y + 160f, r.width - 72f, 1f), rc.WithAlpha(0.4f));
             string desc = Upgrades.DescFor(u, me.Weapon);
@@ -609,7 +607,7 @@ namespace Arena
             CrtKit.Frame(r, selected ? 2f : 1f, selected ? Color.Lerp(rc, Color.white, 0.55f) : rc.WithAlpha(0.5f * dim + 0.1f));
             var ribbon = new Rect(r.center.x - 48f, r.y + 12f, 96f, 20f);
             DrawCardRibbon(ribbon, "Weapon mod", ak.WithAlpha(0.85f * dim));
-            var tile = DrawCardPanel(new Rect(r.x + 10f, r.y + 40f, r.width - 20f, 86f), u, rc, 76f, selected, dim, t);
+            var tile = DrawCardPanel(new Rect(r.x + 10f, r.y + 40f, r.width - 20f, 86f), u.Name, rc, 76f, selected, dim, t);
             // The stacks you hold: a square each, filled.
             for (int s = 0; s < u.MaxStacks; s++)
             {
@@ -686,10 +684,8 @@ namespace Arena
             CrtKit.Frame(r, selected ? 2f : 1f, selected ? Color.Lerp(rc, Color.white, 0.5f) : rc.WithAlpha(0.45f));
             var ribbon = new Rect(r.center.x - 40f, r.y + 12f, 80f, 20f);
             DrawCardRibbon(ribbon, "Service", rc.WithAlpha(0.85f * dim));
-            var tile = new Rect(r.center.x - 40f, r.y + 42f, 80f, 80f);
-            DrawCardTile(tile, rc, selected, 3f);
-            Ui.Icon(new Rect(tile.x + 10f, tile.y + 10f + (selected ? 2f * Mathf.Sin(t * 3f) : 0f), 60f, 60f), PixelArt.Get(ServiceIcons[k]), used ? 0.4f : dim);
-            Ui.Label(new Rect(r.x + 8f, r.y + 130f, r.width - 16f, 26f), ServiceNames[k], 18, new Color(1f, 1f, 1f, used ? 0.45f : dim), TextAnchor.MiddleCenter, true);
+            DrawCardPanel(new Rect(r.x + 10f, r.y + 40f, r.width - 20f, 86f), Game.ServiceNames[k], rc, 76f, selected, used ? 0.4f : dim, t);
+            Ui.Label(new Rect(r.x + 8f, r.y + 130f, r.width - 16f, 26f), Game.ServiceNames[k], 18, new Color(1f, 1f, 1f, used ? 0.45f : dim), TextAnchor.MiddleCenter, true);
             Ui.Fill(new Rect(r.x + 36f, r.y + 160f, r.width - 72f, 1f), rc.WithAlpha(0.4f));
             Ui.Label(new Rect(r.x + 14f, r.y + 166f, r.width - 28f, selected ? 78f : 130f), desc, 13, CrtStyle.Text.WithAlpha(used ? 0.6f : dim), TextAnchor.UpperCenter, false, true);
             if (selected && parts != null)

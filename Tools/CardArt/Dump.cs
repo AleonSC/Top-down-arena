@@ -1,4 +1,4 @@
-// Every upgrade card (then the abilities with no card) as JSON for the card art tools: name, description, class, and the ability or weapon it goes with (cards.sh).
+// Every upgrade card (then the abilities with no card, the room cards and the shop services) as JSON for the card art tools: name, description, class, and the ability or weapon it goes with (cards.sh).
 using System;
 using System.IO;
 using System.Linq;
@@ -30,6 +30,11 @@ static class Dump
             var d = Upgrades.Ability(id);
             o.Append(",\n{\"name\":" + J(d.Name) + ",\"desc\":" + J(d.Desc) + ",\"rarity\":\"\",\"kit\":" + J(d.Kit.ToString()) + ",\"with\":\"\",\"ability\":true,\"boss\":\"\",\"calling\":\"None\",\"role\":" + J(d.Role.ToString()) + ",\"optional\":" + (d.Choice == AbilityDef.Ult ? "true" : "false") + "}");
         }
+        Action<string, string> other = (name, desc) => o.Append(",\n{\"name\":" + J(name) + ",\"desc\":" + J(desc) + ",\"rarity\":\"\",\"kit\":\"rooms\",\"with\":\"\",\"ability\":false,\"boss\":\"\",\"calling\":\"None\",\"role\":\"\"}");
+        foreach (var c in RoomCards.All.Select(d => d.Card).Concat(Expansion.ServiceCards))
+            other(Expansion.CardName(c), Expansion.CardBlurb(c));
+        foreach (var n in Game.ServiceNames)
+            other(n, "A shop service");
         File.WriteAllText(a[0], o.Append("\n]\n").ToString());
     }
 }

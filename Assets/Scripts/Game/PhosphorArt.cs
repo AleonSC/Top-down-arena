@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The upgrade cards' pictures as a phosphor terminal shows them: glowing outlines in the card's colour, filled with
+    /// The cards' pictures (upgrades, room cards, shop services) as a phosphor terminal shows them: glowing outlines in the card's colour, filled with
     /// scanlines. A picture is its parts' outlines, back to front (CardPictures.Generated.cs); what a later part covers is left
     /// out. Baked at the size it's shown, so the lines stay sharp at every resolution.
     public static class PhosphorArt

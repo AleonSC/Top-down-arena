@@ -130,8 +130,8 @@ static partial class Program
         Check(twice.Count == 0, "no pixel icon is drawn twice");
     }
 
-    /// Every upgrade card has its own picture in CardPictures.Generated.cs (outlines PhosphorArt.cs can read, on its 24 x 24
-    /// grid), no two look the same and none is left over from a card or ability that's gone. They're drawn in Tools/CardArt.
+    /// Every upgrade card, room card and shop service has its own picture in CardPictures.Generated.cs (outlines PhosphorArt.cs can read, on its 24 x 24
+    /// grid), no two look the same and none is left over from one that's gone. They're drawn in Tools/CardArt.
     static void CardPicturesTest(string source)
     {
         var bad = new List<string>();
@@ -154,22 +154,23 @@ static partial class Program
             pictures[key] = look;
         }
         var cards = new Dictionary<string, string>();
-        foreach (var u in Upgrades.All)
+        var upgrades = Upgrades.All.Select(u => u.Name).Distinct();  // (a room or a service named like a card would show the card's picture)
+        foreach (var name in upgrades.Concat(RoomCards.All.Select(d => d.Card).Concat(Expansion.ServiceCards).Select(c => Expansion.CardName(c))).Concat(Game.ServiceNames))
         {
-            string key = CardKey(u.Name), other;
-            if (cards.TryGetValue(key, out other) && other != u.Name)
-                bad.Add(u.Name + " and " + other + " have the same key, \"" + key + "\"");
-            cards[key] = u.Name;
+            string key = CardKey(name), other;
+            if (cards.TryGetValue(key, out other))
+                bad.Add(name + " and " + other + " have the same key, \"" + key + "\"");
+            cards[key] = name;
             if (!pictures.ContainsKey(key))
-                bad.Add(u.Name + ": no picture (draw it in Tools/CardArt, then run its build.py)");
+                bad.Add(name + ": no picture (draw it in Tools/CardArt, then run its build.py)");
         }
         var abilities = new HashSet<string>(Enum.GetValues(typeof(AbilityId)).Cast<AbilityId>().Where(id => id != AbilityId.None).Select(id => CardKey(Upgrades.Ability(id).Name)));
         foreach (var k in pictures.Keys)
             if (!cards.ContainsKey(k) && !abilities.Contains(k))
-                bad.Add("the picture \"" + k + "\" is no card's or ability's (renamed card? its key is the name's letters)");
+                bad.Add("the picture \"" + k + "\" is no card's, ability's or service's (renamed card? its key is the name's letters)");
         foreach (var b in bad)
             Console.WriteLine("  card picture: " + b);
-        Check(bad.Count == 0, "every upgrade card has its own picture, all " + cards.Count + " different");
+        Check(bad.Count == 0, "every upgrade card, room card and shop service has its own picture, all " + cards.Count + " different");
     }
 
     /// PhosphorArt.Key's rule: the letters of the name in lower case.

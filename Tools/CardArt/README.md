@@ -1,6 +1,6 @@
 # Card art
 
-Every upgrade card's picture, drawn from shapes on a 24 x 24 grid in Python (numpy and Pillow) and written as outlines to `Assets/Scripts/Game/CardPictures.Generated.cs`.
+Every upgrade card's, room card's and shop service's picture, drawn from shapes on a 24 x 24 grid in Python (numpy and Pillow) and written as outlines to `Assets/Scripts/Game/CardPictures.Generated.cs`.
 The game (`Assets/Scripts/Game/PhosphorArt.cs`) shows them as a phosphor terminal would: glowing lines in the card's one colour, filled with scanlines.
 
 ```bash
@@ -11,6 +11,7 @@ Tools/CardArt/build.py                 # write the C# file; fails on a card with
 
 A new card: add `P['Card Name'] = p` to its class's `pics_*.py`, look at the sheet, run `build.py`. An ability with no card (an ultimate) may have a picture
 under its own name too; it shows in gold.
+A new room card or vendor (its `Expansion.CardName`) or shop service (`Game.ServiceNames`) goes in `pics_rooms.py`.
 
 ## Drawing
 
