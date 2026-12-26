@@ -1111,6 +1111,8 @@ static partial class Program
                     foreach (var fx in g.Effects)
                         if (fx.Kind == FxKind.Slash || fx.Kind == FxKind.Jab || fx.Kind == FxKind.Claw || fx.Kind == FxKind.RootLash || fx.Kind == FxKind.TwinStep || fx.Kind == FxKind.CenserStep || fx.Kind == FxKind.StaffStep || fx.Kind == FxKind.BoneSwing || fx.Kind == FxKind.LanceStep || fx.Kind == FxKind.BulwarkStep || fx.Kind == FxKind.KnuckleStep || fx.Kind == FxKind.NunStep || fx.Kind == FxKind.NodStep || fx.Kind == FxKind.VgStep || fx.Kind == FxKind.KatanaDash || fx.Kind == FxKind.BlastCut || fx.Kind == FxKind.HalberdStep || fx.Kind == FxKind.TessenStep)
                             far = Math.Max(far, fx.Pos2.DistanceTo(fx.Pos));
+                        else if (fx.Kind == FxKind.KatanaSweep)
+                            far = Math.Max(far, fx.Radius % 1000f);  // (its crescent: the owner * 1000 + its reach)
                     host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = new V2(1500f, 450f) });
                 }
                 // Shots move in 1/60 s steps, so they can stop up to a step short; Ice Shards curve.
