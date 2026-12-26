@@ -66,7 +66,10 @@ namespace Arena
                 V2 at = z.Pos + lean * high;
                 EfUp(high + 10f);
                 EfPuff(at, high + 10f, 40f, Magma.WithAlpha(0.3f));
-                EfRock(at, 21f, t * 0.6f + z.Id, new Rgba(0.2f, 0.09f, 0.06f), new Rgba(0.38f, 0.17f, 0.1f), new Rgba(0.62f, 0.27f, 0.12f), new Rgba(1f, 0.67f, 0.27f, 0.8f + 0.2f * Mathf.Sin(t * 20f)), 1f);
+                if (AbMade("Meteor"))
+                    AbMeteor(z.Id, at, high + 10f, lean, 21f, t);  // (AbilityStones.cs)
+                else
+                    EfRock(at, 21f, t * 0.6f + z.Id, new Rgba(0.2f, 0.09f, 0.06f), new Rgba(0.38f, 0.17f, 0.1f), new Rgba(0.62f, 0.27f, 0.12f), new Rgba(1f, 0.67f, 0.27f, 0.8f + 0.2f * Mathf.Sin(t * 20f)), 1f);
                 EfUp(EfHand);
                 return;
             }

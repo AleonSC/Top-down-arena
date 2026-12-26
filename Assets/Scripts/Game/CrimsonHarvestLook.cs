@@ -87,12 +87,15 @@ namespace Arena
                 DrawHarvestThreads(ball, high, el, t);
             else if (p.Id == game.MyId)
                 DrawHarvestAim(p, Ef3D ? p.Disp : ball);
+            float heat = holding ? Mathf.Clamp01((el - Game.HarvestRip) / Mathf.Max(0.1f, p.HarvestHold)) : Mathf.Clamp01(p.HarvestBlood / 30f) * 0.6f;
+            bool made = AbHarvestBall(p.Id, p.Disp, high, R, t, heat);  // (3D: its Blender model, AbilityStones.cs)
             if (Ef3D)
             {
                 EfStand(p.Disp, high);  // (the rest is a picture of it, facing you)
                 ball = p.Disp;
             }
-            DrawHarvestBall(ball, R, t, holding ? Mathf.Clamp01((el - Game.HarvestRip) / Mathf.Max(0.1f, p.HarvestHold)) : Mathf.Clamp01(p.HarvestBlood / 30f) * 0.6f);
+            if (!made)
+                DrawHarvestBall(ball, R, t, heat);
             if (holding)  // the time left to throw it, a ring from the top
             {
                 float left = Mathf.Clamp01(Game.HarvestLeft(p) / Mathf.Max(0.1f, p.HarvestHold));
@@ -199,12 +202,15 @@ namespace Arena
                     }
                     Circle(gq + new V2(0f, -Game.HarvestLift * (1f - q) - 440f * q * (1f - q)), Mathf.Max(3f, ballR * 0.3f - k * 1.5f), HvDrop.WithAlpha(0.5f - k * 0.07f), 8);
                 }
+                float big = ballR * (1f + 0.12f * Mathf.Sin(p * MathX.Pi));
+                if (AbHarvestBall(4096 + ((int)fx.Pos.X & 1023), g, HvThrowZ(p), big, age * 1.5f, 1f))
+                    return;
                 if (Ef3D)
                 {
                     EfStand(g, HvThrowZ(p));  // (a picture of it, facing you)
                     at = g;
                 }
-                DrawHarvestBall(at, ballR * (1f + 0.12f * Mathf.Sin(p * MathX.Pi)), age * 1.5f, 1f);
+                DrawHarvestBall(at, big, age * 1.5f, 1f);
                 EfStandEnd();
                 return;
             }

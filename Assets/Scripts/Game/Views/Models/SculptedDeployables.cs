@@ -396,6 +396,12 @@ namespace Arena
             bool full = fill > 0.85f;
             if (!MsThingBegin(z.Id, z.Pos, z.Id * 0.7f, k, full ? Rgba.Gold : Game.BgRed.Mix(MWhite, 0.25f), 34f, (int)(fill * 24f), fade))
                 return;
+            if (BmAb("BloodSapling"))  // (AbilityStones.cs)
+            {
+                BmSapling(z, fill, t);
+                MsThingEnd();
+                return;
+            }
             msGloss = 0.3f;
             Vector3 p0 = V3(0f, 0f, 0f), p1 = V3(-2.6f, 1f, 9f), p2 = V3(0f, 0f, 17f);
             for (int i = 0; i < 4; i++)
@@ -434,6 +440,12 @@ namespace Arena
             if (!MsThingBegin(z.Id, b, end ? 0f : d.Angle, 1f, VeinHigh.Mix(PulsePink, 0.35f * (1f - dark)), 46f, 0, alpha))
                 return;
             float len = end ? 0f : d.Length, sd = end || n.Dot(V2.FromAngle(d.Angle + MathX.Pi / 2f)) > 0f ? 1f : -1f;
+            if (BmAb("BloodWall"))  // (AbilityStones.cs)
+            {
+                BmBloodWall(z, len, end, sd, k, grow, dark, beat);
+                MsThingEnd();
+                return;
+            }
             msGloss = 0.8f * (1f - dark);
             int n0 = end ? 1 : 4;
             for (int s = 0; s < 3; s++)
@@ -466,6 +478,12 @@ namespace Arena
             float hp = Mathf.Clamp01(z.GuardFrac), R = z.Radius;
             if (!MsThingBegin(z.Id, z.Pos, z.Aim, 1f, z.T < 0.6f ? new Rgba(1f, 0.86f, 0.7f) : Stone.Mix(MWhite, 0.2f), 70f, (int)(hp * 6f) + (z.T < 0.6f ? 8 : 0), 1f, 0f, (1f - drop) * 60f))
                 return;
+            if (BmAb("CaveIn"))  // (AbilityStones.cs)
+            {
+                BmCaveIn(z, drop);
+                MsThingEnd();
+                return;
+            }
             Rgba rock = new Rgba(0.43f, 0.35f, 0.27f), pale = new Rgba(0.56f, 0.46f, 0.35f);
             msGloss = 0.05f; msFlat = true;
             MsO(0f, 0f, R * 1.08f, R * 1.04f); MsO(0f, 12f, R * 0.94f, R); MsLathe(rock, 0, 7);

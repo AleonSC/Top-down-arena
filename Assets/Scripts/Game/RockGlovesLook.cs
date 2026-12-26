@@ -126,6 +126,14 @@ namespace Arena
             V2 c = p.Disp;
             float age = p.GlvAge;
             TitanPaint(true);
+            bool made = Ef3D && AbMade("RockGlove");  // (3D: their Blender models, AbilityStones.cs)
+            if (made)
+                AbGloves(p, t);
+            if (made && age < Game.GlvGather)
+            {
+                TitanPaint(false);
+                return;
+            }
             if (age < Game.GlvGather)
             {
                 for (int i = 0; i < GlvShards; i++)
@@ -161,6 +169,8 @@ namespace Arena
                         V2 o = X.Orthogonal() * (j * 11f);
                         Line(f - X * 80f + o, f - X * 38f + o, 2.5f, Game.ColEarth.WithAlpha(0.45f * ext));
                     }
+                if (made)
+                    continue;
                 float glow = 0.6f + 0.4f * Mathf.Sin(t * 8f + s) + (hay ? 0.5f * ext : 0f);
                 DrawGlvFist(f, p.Aim, s, GlvScale * (1f + ext * (hay ? 0.25f : 0.12f)), Mathf.Min(1.2f, glow), 1f);
                 if (fxOn && ext > 0.6f)  // the knuckles white-hot at full reach

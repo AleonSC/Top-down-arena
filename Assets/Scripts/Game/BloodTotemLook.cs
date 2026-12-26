@@ -103,6 +103,15 @@ namespace Arena
             if (up <= 0.01f)
                 return;
             V2 p = z.Pos;
+            if (AbThing("BloodTotem"))  // (its Blender model: AbilityStones.cs)
+            {
+                float time = Mathf.Clamp01(z.T / Mathf.Max(0.01f, z.Duration));
+                Circle(p, 22f * up, new Rgba(0f, 0f, 0f, 0.4f), 20);
+                Arc(p, 36f, 3f, BtDark.WithAlpha(0.7f), 40);
+                Arc(p, 36f, 2.5f, BtVein, 40, -MathX.Pi / 2f, MathX.Tau * time);
+                AbTotem(z, up, beat, t);
+                return;
+            }
             Ellipse(p + new V2(0f, 3f), 22f, 8f, new Rgba(0f, 0f, 0f, 0.45f));
             PvThingUp(p + new V2(0f, 2f), 20f, 0f, 0.9f);  // (the 3D view: it stands up, Views/Models/ReliefThings.cs)
             // the spike: a wide foot narrowing to a point
@@ -149,7 +158,7 @@ namespace Arena
             if (grown <= 0.01f)
                 return;
             float fade = Mathf.Clamp01(z.T / 1f), up = BtUp(z);
-            V2 from = z.Pos + new V2(0f, -BtHeartY * up), to = e.Disp;
+            V2 from = z.Pos + new V2(0f, AbThing("BloodTotem") ? 0f : -BtHeartY * up), to = e.Disp;
             float boss = e.Def.IsBoss ? 1.4f : e.Def.Heavy ? 1.2f : 1f, amp = 11f * boss;
             const int N = 22;
             int n = Mathf.Max(2, (int)(grown * N));

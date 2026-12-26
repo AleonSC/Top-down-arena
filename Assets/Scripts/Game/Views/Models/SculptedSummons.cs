@@ -44,6 +44,8 @@ namespace Arena
         /// (the Stone Colossus too: SculptedForms.cs) `w`: the slam, wound up to 0.5 and down by 0.62.
         void MsTitanBody(float swing, float amt, V2 mv, float w)
         {
+            if (BmTitanBody(swing, amt, mv, w))  // (its Blender model: AbilityStones.cs)
+                return;
             float k = swing * amt * 7f, up = w <= 0f ? 0f : w < 0.5f ? TEase(w / 0.5f) : Mathf.Clamp01(1f - (w - 0.5f) / 0.12f), slam = w >= 0.5f ? Mathf.Clamp01((w - 0.5f) / 0.12f) * Mathf.Clamp01((1f - w) / 0.3f) : 0f;
             Vector3 rest = V3(8f, 23f, 15f), high = V3(4f, 13f, 60f), low = V3(28f, 10f, 5f);
             Vector3 h = Vector3.Lerp(Vector3.Lerp(rest, high, up), low, slam), r = h + V3(-k * (1f - up), 0f, 0f), l = V3(h.x + k * (1f - up), -h.y, h.z);

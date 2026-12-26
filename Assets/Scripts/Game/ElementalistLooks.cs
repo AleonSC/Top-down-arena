@@ -31,6 +31,11 @@ namespace Arena
             Line(z.Pos - new V2(12f, 0f), z.Pos + new V2(12f, 0f), 2f, c.WithAlpha(0.8f));
             Line(z.Pos - new V2(0f, 12f), z.Pos + new V2(0f, 12f), 2f, c.WithAlpha(0.8f));
             // The rock: in from the upper right, faster as it falls, with a tail of fading glow.
+            if (Ef3D && AbMade("Meteor"))  // (3D: down out of the sky, AbilityStones.cs)
+            {
+                AbMeteorFall(z, f, t);
+                return;
+            }
             V2 sky = z.Pos + new V2(430f, -500f);
             float size = 11f + 18f * f * f;
             for (int k = 18; k >= 1; k--)
