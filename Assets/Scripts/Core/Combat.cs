@@ -40,7 +40,6 @@ namespace Arena
                 return;  // Riot Gear took the hit (RiotGear.cs)
             CancelLodestone(p);  // a hit breaks a Lodestone cast (Gadgets.cs)
             amount *= EnemyDamageScale(Math.Max(1, Wave));  // the difficulty's enemy damage, growing each wave (Difficulty.cs)
-            amount *= RoomsDamageMult;  // a grown Expanding arena's waves hit harder (Rooms.cs)
             if (p.TauntT > 0f)
                 amount *= Math.Max(0.2f, 1f - RoarReduction - p.Stats.RoarExtraReduction);
             amount *= RodMult(p);  // Lightning Rod's charge (LightningRod.cs)
@@ -1209,6 +1208,7 @@ namespace Arena
         {
             if (TurretStandInDown(e))
                 return;  // a room turret's stand-in: the turret is wrecked, no kill or reward (RoomTurretStandIn.cs)
+            GuardDown(e);  // one of a placed room's guards; the last one turns it on (BuffRooms.cs)
             PortalSealed(e);  // a spawn portal shot closed: the rest of its burst is cancelled (SpawnPortals.cs)
             DecoyShatter(e);  // a Duelist's masquerade decoy shot down bursts into a ring (Duelist.cs)
             MummerDied(e);    // a Mummer's copies vanish with it; a copy shot down just puffs (CourtFaction.cs)

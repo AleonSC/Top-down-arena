@@ -22,6 +22,7 @@ static partial class Program
             WaitForGame(host, client, dt);
             var g = host.Game;
             g.DevSetGod(1, true); g.DevSetGod(2, true);
+            g.WaitingRooms = true;  // (off since Dec 26: a mini-boss room is a card now, RoomCards.cs)
             var spawnQ = (List<EnemyType>)typeof(Game).GetField("spawnQueue", flags).GetValue(g);
             var squadQ = (List<SquadDef>)typeof(Game).GetField("squadQueue", flags).GetValue(g);
             Func<bool> hasMini = () => g.Expanded.Any(r => r.Kind == RoomKind.Gatekeeper);

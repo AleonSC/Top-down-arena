@@ -143,11 +143,15 @@ Abilities are named by slot, not by key (keys are rebindable; the old defaults w
 | **low wall** | a waist-high cell wall: stops straight shots not fired from right behind it, Dodge **vaults** it, regular enemies **climb** it, Heavies and bosses **smash** it until the next wave (Docs/Height.md) | `World.LowWalls`, `CellLayout.LowWalls` (`Core/LowWalls.cs`) |
 | **shifting wall** | a cell wall with motion properties (SLIDE, SPIN, MORPH) that moves on its own beat; its base shape may be a box, octagon or diamond (Docs/ShiftingWalls.md) | `ShiftWall` (`Core/ShiftingWalls.cs`) |
 | **shape** | the 1-4 cell polyomino: Mono, Domino, ... TetL | `PieceShape` |
-| **piece card** | what sits in your hand: a shape plus its modifiers; the service ones (Shop, Arms Dealer, Medic) are one cell. "Piece" on its own is the shape on the map. | `PieceCard`, `GridPieces.cs` |
-| **modifier** | something a shape piece card carries, rolled when it is offered: a floor (the room's ground), combat (enemies inside) or loot (a guaranteed chest kind) or one-way (all its doors but one one way); a card can carry several | `PieceMod`, `PieceMods.cs` |
-| **placement** | one legal spot and turn for a piece card, at a door spot | `Placement`, `PlacementsFor` |
-| **piece chest** | the orange chest that gives every player a piece card | `ChestKind.Piece` |
-| **shop room** | the vendor room for upgrades, services and piece cards (the only place piece cards are bought, with vectors; the Builder Shop was folded in, Dec 2) | `RoomKind.Shop`, `BuilderShop.cs` |
+| **room card** | what sits in your hand: builds one named room (Foundry, Loot Room, Shop, ...). In text just "room"; never "piece" | `PieceCard`, `RoomCards.cs` |
+| **buff room** | a named room whose machine, once its guards fall, gives the whole team a buff and a downside until the map resets; copies stack | `RoomKind.Buff`, `BuffRoomId`, `BuffRooms.cs` |
+| **guards** | the enemies asleep in a room you placed; clear them and the room turns on | `ExpansionRoom.Guards`, `Enemy.GuardOf` |
+| **cell** | one 900 px square of the map's grid; a map holds 12 | `Expansion.CellsPerMap`, `Game.CellsUsed` |
+| **scrap** | turn a room card into vectors | `ScrapCard` |
+| **modifier** | something a shape card in an old saved run carries (none are dealt since Dec 26): a floor (the room's ground), combat (enemies inside) or loot (a guaranteed chest kind) or one-way (all its doors but one one way); a card can carry several | `PieceMod`, `PieceMods.cs` |
+| **placement** | one legal spot and turn for a room card, at a door spot | `Placement`, `PlacementsFor` |
+| **room chest (orange)** | the orange chest that gives every player a room card; its tag says ROOM CHEST | `ChestKind.Piece` |
+| **shop room** | the vendor room for upgrades, services and room cards (the only place room cards are bought, with vectors; the Builder Shop was folded in, Dec 2) | `RoomKind.Shop`, `BuilderShop.cs` |
 | **vectors** | the one currency, in every mode: shops, services, building; no cap. Never "gold" for money (gold and coins were folded in, Docs/OneCurrency.md) | `Player.Vectors` |
 | **vector pickup** | a vector drop on the floor (kills, chests, stashes); never "coin" | `Coin`, `Coins.cs` |
 | **Vector chest** | the cyan chest that bursts into vector pickups; it took the Gold chest in | `ChestKind.Vector` |

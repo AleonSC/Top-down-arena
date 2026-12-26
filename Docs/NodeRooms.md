@@ -1,5 +1,7 @@
 # Node rooms: shrines and relics wait in one-cell rooms you build up to
 
+**Dec 26 (owner): relic and shrine rooms are cards you place ([`BuffRooms.md`](BuffRooms.md)); none wait on the map. Their jobs and NODE spots stay, and buff rooms use them too.**
+
 Status: **built** (owner Dec 6, 2026: steps 1-4; no protocol change: `RoomKind.Node` is a new value of a byte already sent). Suite `noderooms`. Builds on [`Nodes.md`](Nodes.md), [`RelicNodes.md`](RelicNodes.md),
 the mini-boss room in [`GridPieces.md`](GridPieces.md) (`GridMiniFor`, `PlaceGridMini`) and [`CleanSlate.md`](CleanSlate.md).
 

@@ -162,15 +162,12 @@ static partial class Program
         return waves;
     }
 
-    static void ArenaBalanceReport(float dt, int lastWave, int seed, float roomsDamage)
+    static void ArenaBalanceReport(float dt, int lastWave, int seed)
     {
-        float keepMult = Rooms.EnemyDamageMult;
-        if (roomsDamage > 0f) Rooms.EnemyDamageMult = roomsDamage;
         string endC, endR;
         var classic = PlayArena(dt, lastWave, seed, out endC);
         var rooms = PlayArena(dt, lastWave, seed, out endR, true);
-        Console.WriteLine("  Good bot duo, seed {0}, Expanding damage x{3}. Classic: {1}. Expanding: {2}.", seed, endC, endR, Rooms.EnemyDamageMult);
-        Rooms.EnemyDamageMult = keepMult;
+        Console.WriteLine("  Good bot duo, seed {0}, Classic: {1}. Expanding: {2}.", seed, endC, endR);
         Console.WriteLine("  wave | length s     | dmg taken % max HP | threats in view avg / max | shots in view | downs");
         Console.WriteLine("       | Class  Expnd | Class   Expnd      | Class       Expnd         | Class  Expnd  | C  E");
         foreach (int w in classic.Keys.Union(rooms.Keys).OrderBy(x => x))

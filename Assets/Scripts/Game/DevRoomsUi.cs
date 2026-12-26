@@ -57,7 +57,7 @@ namespace Arena
             // Piece cards: the hand's count and CLEAR HAND, the modifier keys, then every card.
             var hh = col.Next(22f);
             int held = Game.HandCount(who);
-            Ui.Label(hh, "PIECE CARDS", 10, CrtStyle.Head, TextAnchor.MiddleLeft, true);
+            Ui.Label(hh, "ROOM CARDS", 10, CrtStyle.Head, TextAnchor.MiddleLeft, true);
             Ui.Label(new Rect(hh.x + 96f, hh.y, hh.width - 240f, hh.height), "hand " + held + " / " + Expansion.HandMax + (held >= Expansion.HandMax ? "  ·  full" : ""),
                 10, held >= Expansion.HandMax ? CrtStyle.Danger : CrtStyle.Desc, TextAnchor.MiddleLeft);
             GUI.enabled = was && can && held > 0;
@@ -86,8 +86,10 @@ namespace Arena
             cards.Clear();
             foreach (var s in Game.DevCardShapes)
                 cards.Add(Expansion.MakePieceCardMods(s, devRoomRandom ? 0 : devRoomMods));
+            foreach (var d in RoomCards.All)
+                cards.Add(d.Card);
             cards.AddRange(Expansion.ServiceCards);
-            const int perRow = 6;
+            const int perRow = 8;
             if (devRoomCells.Length != cards.Count) devRoomCells = new Rect[cards.Count];
             var cc = devRoomCells;
             for (int row = 0; row * perRow < cards.Count; row++)
@@ -149,7 +151,7 @@ namespace Arena
                 if (can && fr[i].Contains(ev.mousePosition))
                     hoverNote = tips[i];
 
-            string idle = !host ? "Only the host can give cards or force rooms open." : !grid ? "Piece cards and shut rooms are for the Expanding arena."
+            string idle = !host ? "Only the host can give cards or force rooms open." : !grid ? "Room cards and shut rooms are for the Expanding arena."
                 : "Click a card to put it in their hand, or FORCE OPEN the shut rooms (marks the run as a dev run).";
             string line = hoverNote.Length > 0 ? hoverNote : devRoomNote.Length > 0 && can ? devRoomNote : idle;
             Ui.Label(new Rect(r.x, r.yMax - 20f, r.width, 18f), line, 11, hoverNote.Length == 0 && devRoomNote.Length > 0 && can ? CrtStyle.Gold : CrtStyle.Desc);

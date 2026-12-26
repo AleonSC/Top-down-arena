@@ -4,6 +4,8 @@ Status: **steps 1-3 built** (protocol 390: the reset, refund, kits kept, map num
 [`VectorBuilding.md`](VectorBuilding.md), [`SurpriseRooms.md`](SurpriseRooms.md), [`MysteryDoors.md`](MysteryDoors.md) and
 [`Nodes.md`](Nodes.md).
 
+**Dec 26 (owner)**: a map holds 12 cells, and a kept buff room stays on with no new fight ([`BuffRooms.md`](BuffRooms.md)).
+
 ## Why
 
 By wave 100 the map holds up to 24 bought rooms plus free ones (surprise, Stash, mystery door), up to 6 nodes, 3 doors,

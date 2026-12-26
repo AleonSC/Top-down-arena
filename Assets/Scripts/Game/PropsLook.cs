@@ -676,7 +676,7 @@ namespace Arena
             }
             Ui.Label(new Rect(r.x + 12f, r.y + 10f, 140f, 16f), prize || Game.InPocket(l.Pos) ? "FROM A CHALLENGE" : "FROM A CHEST", 10, CrtStyle.Gold.WithAlpha(0.9f), TextAnchor.MiddleLeft, true);
             string rarity = up ? Upgrades.TagOf(u) : prize ? "PRIZE" : l.Kind == LootKind.Build ? "BUILD" : l.Kind == LootKind.Relic ? "RELIC" : l.Kind == LootKind.Kit ? "ROOM KIT"
-                : Expansion.IsServiceCard((PieceCard)l.Item) ? "ROOM CARD" : "PIECE CARD";
+                : Expansion.IsServiceCard((PieceCard)l.Item) || RoomCards.Is((PieceCard)l.Item) ? "ROOM CARD" : "PIECE CARD";
             float rw = 24f + rarity.Length * 7.5f;
             var ribbon = new Rect(r.xMax - rw - 12f, r.y + 8f, rw, 20f);
             Ui.Pill(ribbon, rc.WithAlpha(0.85f));

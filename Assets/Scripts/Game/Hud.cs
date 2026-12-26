@@ -82,6 +82,7 @@ namespace Arena
                 HudGroup(0, new Vector2(0f, 110f), ConsoleR, hudConsoleBackFn);  // the CRT screen under the wave plate, keys and card (below)
             HudGroup(1, new Vector2(-150f, 30f), HudWavePlate, hudWaveCornerFn);  // (the layout: HudLayout.cs)
             HudGroup(3, new Vector2(0f, -80f), HudTopRow, hudTopRowFn);  // the boss bars and the objective line
+            DrawRoomOnCard();  // a buff room just turned on (BuffRoomLook.cs)
             DrawStageBanner();  // a boss changing phase (StageShiftLook.cs)
             DrawFreezeBanner();  // Blood Freeze's count and timer (BloodFreezeLook.cs)
             DrawChallengeHud(me);  // a challenge room's portal, title, objective and result (ChallengeLook.cs)
@@ -134,6 +135,7 @@ namespace Arena
             DrawBallistaHint();  // by a Ballista or on one: the key to mount or leave it (BallistaLook.cs)
             DrawGadgetFloorHint();  // by a floor gadget: the keys to pick it up or scrap it (ScrapLook.cs)
             DrawPedestalTags();  // the pedestal shop's prices and the ware you stand at (ShopPedestalLook.cs)
+            DrawGuardedRoomTag();  // a buff room's guards left, or what its machine gives (BuffRoomLook.cs)
             DrawRelicTag();  // the relic pedestal you stand at: its name, what it does and the Interact key (RelicLook.cs)
             DrawMysteryHint();   // mystery doors' price tags and keys (MysteryDoorLook.cs)
             DrawCellEdHud();     // the Cell Editor mode: every room's name, the plate and EDIT THIS ROOM (CellEditorModeUi.cs)

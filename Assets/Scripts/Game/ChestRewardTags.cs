@@ -6,10 +6,10 @@ namespace Arena
     public partial class ArenaApp
     {
         static string ChestKindName(ChestKind k) => k == ChestKind.Upgrade ? "UPGRADE CHEST" : k == ChestKind.Gold ? "GOLD CHEST" : k == ChestKind.Vector ? "VECTOR CHEST"
-            : k == ChestKind.Relic ? "RELIC CHEST" : k == ChestKind.Piece ? "PIECE CHEST" : k == ChestKind.Gadget ? "GADGET CHEST" : k == ChestKind.Generic ? "GENERIC CHEST" : "BUILDABLES CHEST";
+            : k == ChestKind.Relic ? "RELIC CHEST" : k == ChestKind.Piece ? "ROOM CHEST" : k == ChestKind.Gadget ? "GADGET CHEST" : k == ChestKind.Generic ? "GENERIC CHEST" : "BUILDABLES CHEST";
 
         /// What it gives each player, one line.
-        string ChestGives(ChestKind k) => k == ChestKind.Gold || k == ChestKind.Vector ? game.VectorChestEach + " VECTORS EACH" : k == ChestKind.Piece ? "PIECE CARDS"
+        string ChestGives(ChestKind k) => k == ChestKind.Gold || k == ChestKind.Vector ? game.VectorChestEach + " VECTORS EACH" : k == ChestKind.Piece ? "ROOM CARDS"
             : k == ChestKind.Buildable ? "A BUILD EACH" : k == ChestKind.Gadget ? "A GADGET" : k == ChestKind.Generic ? "A ROLL EACH" : "A CARD EACH";
 
         /// In the arena: over every unopened Vector chest, a small pill with what you get from it ("+44 VECTORS"; each

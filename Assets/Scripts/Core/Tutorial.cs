@@ -25,8 +25,8 @@ namespace Arena
                 Steps = new[] { TutorialStep.Move, TutorialStep.Aim, TutorialStep.Shoot, TutorialStep.Dodge } },
             new TutorialLesson { Title = "LEVEL UP", When = "Between waves", Hint = "Kills give XP. Every level offers three upgrade cards.",
                 Steps = new[] { TutorialStep.PickCard } },
-            new TutorialLesson { Title = "BUILD A ROOM", When = "Between waves: a build round is open", Hint = "Pieces are free; vectors pay for gates and doors. Build toward the sealed shop and Arms Dealer rooms.",
-                Steps = new[] { TutorialStep.OpenBuild, TutorialStep.DrawRoom } },  // (DrawRoom: placing a piece; drawn rooms and the Vote step retired Nov 18)
+            new TutorialLesson { Title = "BUILD A ROOM", When = "Between waves: a build round is open", Hint = "Rooms are free to place. Beat a buff room's guards and its buff is on for the whole map.",
+                Steps = new[] { TutorialStep.OpenBuild, TutorialStep.DrawRoom } },  // (DrawRoom: placing a card; drawn rooms and the Vote step retired Nov 18)
             new TutorialLesson { Title = "YOUR KIT", When = "During a wave", Hint = "Your ability recharges. The parry shield blocks shots.",
                 Steps = new[] { TutorialStep.Ability, TutorialStep.Parry } },
             new TutorialLesson { Title = "VECTORS AND THE SHOP", When = "Once a shop room is connected", Hint = "Kills drop vectors: walk over them, then spend them in a shop, Arms Dealer or Medic room.",

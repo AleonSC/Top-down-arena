@@ -36,7 +36,7 @@ namespace Arena
                 key = key * 31 + r.X * 7 + r.Y * 13 + r.W + r.H * 3;
             if (gridOpts == null || key != gridOptsKey)
             {
-                gridOpts = Expansion.PlacementsForCard(game.Expanded, game.Nodes, card);
+                gridOpts = game.CardPlacements(card);
                 gridOptsKey = key;
             }
             return gridOpts;
@@ -194,13 +194,16 @@ namespace Arena
             ink = CrtStyle.Muted;
             var me = game.Me;
             if (me == null || Game.HandCount(me) == 0)
-                return "No pieces in your hand: one comes each round, and the shop room sells them.";
+                return "No rooms in your hand: picks, chests and the shop room give them.";
             var card = PickedPieceCard;
             if (card == PieceCard.None)
-                return "Pick a piece from your hand.";
+                return "Pick a room from your hand.";
             if (PlacementsNow().Count == 0)
             {
                 ink = CrtStyle.Blocked;
+                int need = Expansion.PieceShapeCells(Expansion.PieceShapeOf(card));
+                if (need > game.CellsLeft)
+                    return game.CellsLeft == 0 ? "The map is full. Scrap this card, or keep it for the next map." : "It needs " + need + " cells and the map has " + game.CellsLeft + " left.";
                 return "No door spot fits a " + Expansion.CardName(card).ToLowerInvariant() + " right now.";
             }
             if (!pick.HasValue)
@@ -209,12 +212,59 @@ namespace Arena
             return Expansion.CardName(card).ToUpperInvariant() + (fits > 1 ? "  ·  R  " + (((expGridTurn % fits) + fits) % fits + 1) + " OF " + fits + " FITS HERE" : "") + "  ·  click to build it";
         }
 
-        /// The hand: two pieces a row, each drawn as its cells with its name; click one to pick it. Cards a Grid run can't play are dimmed.
+        readonly List<Rgba> cellInks = new List<Rgba>();  // (scratch: the map's cells in use, each in its room's colour)
+
+        /// The map's cells (Expansion.CellsPerMap): one box each, the used ones in their rooms' colours, the ones the picked card would take blinking.
+        void DrawCellMeter(Rect r)
+        {
+            int limit = game.CellLimit, used = game.CellsUsed;
+            cellInks.Clear();
+            foreach (var q in game.Expanded)
+                for (int k = Expansion.CellsOf(q); k > 0; k--)
+                    cellInks.Add(RoomInk(q));
+            var card = PickedPieceCard;
+            int need = card != PieceCard.None ? Expansion.PieceShapeCells(Expansion.PieceShapeOf(card)) : 0;
+            Ui.Label(new Rect(r.x, r.y, r.width, 16f), "THE MAP", 10, CrtStyle.Muted, TextAnchor.MiddleLeft, true);
+            Ui.Label(new Rect(r.x, r.y, r.width, 16f), used + " / " + limit + " CELLS", 10, used >= limit ? CrtStyle.Blocked : CrtStyle.Ink, TextAnchor.MiddleRight, true);
+            float gap = 3f, w = (r.width - gap * (limit - 1)) / Mathf.Max(1, limit);
+            for (int k = 0; k < limit; k++)
+            {
+                var c = new Rect(r.x + k * (w + gap), r.y + 19f, w, 11f);
+                if (k < cellInks.Count)
+                    Ui.Fill(c, cellInks[k].ToColor().WithAlpha(0.85f));
+                else if (k < used + need && used + need <= limit)
+                    Ui.Fill(c, GridOk.ToColor().WithAlpha(0.35f + 0.3f * Mathf.Sin(Time.unscaledTime * 5f)));
+                else
+                    CrtKit.Frame(c, 1f, CrtStyle.Ink.WithAlpha(0.35f));
+            }
+            if (TipHover(new Rect(r.x, r.y, r.width, 32f)))
+            {
+                TipStart(r, "The map's cells", CrtStyle.Ink);
+                TipAdd("A map holds " + limit + " cells of rooms. The core, breach Stashes and Field Hospitals are free.", 12, CrtStyle.Text);
+                TipAdd("The next map starts empty, but for the room you keep.", 11, CrtStyle.Muted);
+            }
+        }
+
+        /// A buff room's stack in a tip: what the ones that are on give now, and what one more makes it.
+        void TipRoomStack(RoomCardDef d)
+        {
+            if (d.Buff == BuffRoomId.None || d.Buff == BuffRoomId.LootRoom)
+                return;
+            int n = game.BuffCount(d.Buff);
+            if (n > 0)
+                TipAdd("You have " + n + " on. One more: " + RoomCards.TotalGives(d.Buff, n + 1) + "; " + RoomCards.TotalCosts(d.Buff, n + 1).ToLowerInvariant() + ".", 12, CrtStyle.Gold);
+            else
+                TipAdd("Copies add up in full.", 11, CrtStyle.Muted);
+        }
+
+        /// The hand: the map's cells on top, then two rooms a row, each with its picture and name; click one to pick it. Cards a Grid run can't play are dimmed.
         void DrawGridPalette(Rect area, bool calm)
         {
             var me = game.Me;
             int n = me != null ? Game.HandCount(me) : 0;
-            Ui.Label(new Rect(area.x, area.y, area.width, 16f), "YOUR PIECES  ·  " + n + " / " + Expansion.HandMax, 10, CrtStyle.Muted, TextAnchor.MiddleLeft, true);
+            DrawCellMeter(new Rect(area.x, area.y, area.width, 32f));
+            area = new Rect(area.x, area.y + 42f, area.width, area.height - 42f);
+            Ui.Label(new Rect(area.x, area.y, area.width, 16f), "YOUR ROOMS  ·  " + n + " / " + Expansion.HandMax, 10, CrtStyle.Muted, TextAnchor.MiddleLeft, true);
             float gap = 6f, cw = (area.width - gap) / 2f, ch = 74f, y0 = area.y + 20f;
             if (me != null)
                 NoteHand(me.Hand, n, s => new Vector2((s % 2) * (cw + gap), (s / 2) * (ch + gap)));  // the hand closing up after a card leaves (BuildMotion.cs)
@@ -250,14 +300,37 @@ namespace Arena
                 if (TipHover(r))
                 {
                     TipStart(r, Expansion.CardName(card), ink);
-                    TipAdd(playable ? Expansion.CardBlurb(card) : "An old room card: it can't be played in a Grid run.", 12, CrtStyle.Text);
+                    var def = RoomCards.Of(card);
+                    if (def != null)
+                    {
+                        TipAdd(def.Gives, 13, Color.white, true);
+                        TipAdd(def.Costs, 12, CrtStyle.Blocked);
+                        TipRoomStack(def);
+                        if (def.Guarded)
+                            TipAdd("It works once its guards are beaten.", 11, CrtStyle.Muted);
+                    }
+                    else
+                        TipAdd(playable ? Expansion.CardBlurb(card) : "An old room card: it can't be played in a Grid run.", 12, CrtStyle.Text);
                     if (playable)
                         TipAdd("Click it, point at a door spot, click to build. R turns it.", 11, CrtStyle.Muted);
                 }
+                var stack = RoomCards.Of(card);
+                if (stack != null && stack.Buff != BuffRoomId.None && game.BuffCount(stack.Buff) > 0)  // (you have some on: how many)
+                    DkTag(new Rect(r.xMax - 34f, r.y + 5f, 29f, 15f), "×" + game.BuffCount(stack.Buff), ink, 9);
                 if (on)
                     DrawPickedCardLook(r);
             }
             Ui.Alpha = a0;
+            if (PickedPieceCard != PieceCard.None && game.ExpandOpen)  // the picked card can go for vectors instead
+            {
+                int rows = (n + 1) / 2, pays = game.CardScrapValue(PickedPieceCard);
+                var key = new Rect(area.x, y0 + rows * (ch + gap) + 2f, area.width, 28f);
+                if (key.yMax <= area.yMax && DkKey(key, "SCRAP IT   +" + pays + " VECTORS", false, calm, size: 12, rawSize: true, accent: CrtStyle.Gold))
+                {
+                    game.ScrapCard(expGridSlot);
+                    expGridSlot = -1;
+                }
+            }
         }
     
         // --- The map's lattice and the placing effect (owner Nov 18: grid C, effect C) --------------------------------------------

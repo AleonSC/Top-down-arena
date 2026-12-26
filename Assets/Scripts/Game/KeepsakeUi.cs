@@ -78,7 +78,7 @@ namespace Arena
         {
             var rooms = game.Expanded;
             var room = rooms[head];
-            var ink = KindInk(room.Kind, room.Floor).ToColor();
+            var ink = RoomInk(room).ToColor();
             DkBox(r, ink, mine ? 1f : lead ? 0.6f : 0.25f);
             var group = Expansion.RoomGroup(rooms, head);
             RoomBounds(head, out int x0, out int y0, out int x1, out int y1);
@@ -96,11 +96,13 @@ namespace Arena
                 var b = rooms[i];
                 CrtKit.Frame(new Rect(ox + (b.X - x0) * s, oy + (b.Y - y0) * s, b.W * s, b.H * s), 1f, ink.WithAlpha(0.8f));
             }
+            if (room.Kind == RoomKind.Buff)  // (a buff room: its picture on it, BuffRoomLook.cs)
+                DrawRoomMapIcon(RoomCards.OfRoom(room).Card, stage.center, 48f, room.On ? 1f : 0.45f);
             int tiles = Expansion.RoomTiles(rooms, head);
-            string kind = room.Kind == RoomKind.Floor ? Paths.Get(room.Floor).Name : room.Surprise > 0 ? "Surprise" : room.Kind.ToString();
+            string kind = room.Kind == RoomKind.Buff ? KindName(room) + (room.On ? "" : " (off)") : room.Kind == RoomKind.Floor ? Paths.Get(room.Floor).Name : room.Surprise > 0 ? "Surprise" : room.Kind.ToString();
             float ty = r.yMax - 88f;
             DkTitle(new Rect(r.x + 12f, ty, r.width - 24f, 20f), kind.ToUpperInvariant(), 14, ink, TextAnchor.MiddleCenter);
-            Ui.Label(new Rect(r.x + 12f, ty + 20f, r.width - 24f, 16f), (x1 - x0) / Expansion.Step + " x " + (y1 - y0) / Expansion.Step + "  ·  " + tiles + " tiles", 11, CrtStyle.Desc, TextAnchor.MiddleCenter);
+            Ui.Label(new Rect(r.x + 12f, ty + 20f, r.width - 24f, 16f), room.Kind == RoomKind.Buff && room.On ? RoomCards.OfRoom(room).Gives : (x1 - x0) / Expansion.Step + " x " + (y1 - y0) / Expansion.Step + "  ·  " + tiles + " tiles", 11, CrtStyle.Desc, TextAnchor.MiddleCenter);
             // Who picked it: a pip in each voter's class colour, centred.
             int votes = 0;
             foreach (var kv in game.KeepsakeVotes)
