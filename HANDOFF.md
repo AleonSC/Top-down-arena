@@ -332,6 +332,8 @@ The lobby fits about 8 class cards in a row before they get too small.
   needs `apt-get install glslang-tools spirv-cross libegl1 libgl1-mesa-dri`, `pip install moderngl numpy pillow`). `GPU=2`: models as triangles. A new model: `Tools/Models/check.py` says if it goes around the kit.
 - **The Katana's 3D moves:** `Tools/Preview/katana.sh <out> [<every>[,<from>,<to>]]`: the combo, the parry cancel and the dash on three grunts as a video and a sheet (`ONLYSHEET=1` for
   the sheet alone, `KATANAZOOM`, `CROP`; it lists the rest).
+- **Walking:** `Tools/Preview/walk.sh <out> [<class>/<role>[/<WeaponId>] | <EnemyType>,...] [<every>[,<from>,<to>]]`: a player running, strafing, backing off, stopping, turning and running a circle in
+  the 3D view (or enemies walking) as a video and a sheet; `WALKTILT=78 WALKZOOM=6` is close up from the side, to see the feet (`ONLYSHEET=1`, `CROP` up to 1280x720).
 - **A melee weapon's swing:** `Tools/Preview/melee.sh <out> <WeaponId>,<from>,<to>,<every> ["<label>=<step>,<flinch>,<kill 0-2>[,<flow 0-1>]" ...]`: its real swings on three enemies in the 3D view,
   a row of frames per look to `out/<out>.png` (`MELEEHP=10`: they die; `ANIM=1`: a looping `.webp` a row too; needs what `gpu.py` needs).
 - **Flicker (z-fighting):** `Tools/Preview/flicker.sh [Weapon ...]` (30 s for all): every held weapon and its player close up in the 3D view, standing, running and firing; counts the pixels where

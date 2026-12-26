@@ -69,7 +69,7 @@ namespace Arena
             var chest = hips.Turn(V3(0f, 0f, 22f), 0.65f * lean.x + 0.05f * mv.X * amt, 0.65f * lean.y - 0.13f * swing * amt, 0.5f * lean.z - 0.05f * swing * amt, V3(0f, 0f, 0.3f * breath));
             for (int s = -1; s <= 1; s += 2)
             {
-                float k = swing * s * 7f * amt, up = s < 0 ? lift : 0f, high = Mathf.Max(0f, Mathf.Cos(swing * 1.57f)) * (s * swing > 0f ? 3.5f : 0f) * amt;
+                float k = MsFoot(s, 7f, 4.5f, amt, out float high), up = s < 0 ? lift : 0f;
                 Vector3 foot = V3(mv.X * k + up * 9f, s * 10.5f * wide + mv.Y * k, 5f + high + up * 13f);
                 foot = BmLimb("thigh", "shin", 7.5f, 7.5f, hips.At(V3(0f, s * 8.2f * wide, 18f)), foot, V3(1f, 0.25f * s, 0f), out _);
                 bool hot = stamps && s < 0;
@@ -207,7 +207,7 @@ namespace Arena
             var chest = hips.Turn(V3(0f, 0f, 20f), 0.65f * lean.x + 0.07f * mv.X * amt, 0.7f * lean.y - 0.14f * swing * amt, 0.6f * lean.z - 0.05f * swing * amt, V3(0f, 0f, 0.25f * breath));
             for (int s = -1; s <= 1; s += 2)
             {
-                float k = swing * s * 7.5f * amt, high = Mathf.Max(0f, Mathf.Cos(swing * 1.57f)) * (s * swing > 0f ? 3.2f : 0f) * amt;
+                float k = MsFoot(s, 7.5f, 4.2f, amt, out float high);
                 Vector3 foot = V3(mv.X * k, s * 7.2f + mv.Y * k, 4f + high);
                 foot = BmLimb("thigh", "shin", 6.8f, 6.8f, hips.At(V3(0f, s * 6f, 15.6f)), foot, V3(1f, 0.22f * s, 0f), out _);
                 BmHang("boot", BmAt(foot, 0.07f * high - 0.03f * k * mv.X, 0.16f * s));

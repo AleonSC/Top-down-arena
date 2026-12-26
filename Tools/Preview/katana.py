@@ -13,6 +13,8 @@ def draw(f):
         import gpu
         card = gpu.Card(1280, 720, 2); bloom = gpu.Bloom(card.gl)
     px = bloom.draw(card.draw(os.path.abspath(f))); os.remove(f)
+    for more in ('.sheet', '.bumps'):  # (each frame's own copy of the arena's pictures)
+        if os.path.exists(f[:-4] + more): os.remove(f[:-4] + more)
     x, y = (px.shape[1] - W) // 2, (px.shape[0] - H) // 2
     im = px[y:y + H, x:x + W]; out = f[:-4] + '.npy'; np.save(out, im); return out
 

@@ -365,7 +365,7 @@ namespace Arena
             float bob = Mathf.Abs(swing) * amt * 1.4f, sway = swing * amt;
             for (int s = -1; s <= 1; s += 2)                                    // its boots
             {
-                float k = sway * s * 8f, lift = Mathf.Max(0f, Mathf.Cos(swing * 1.57f)) * (s * swing > 0f ? 3f : 0f) * amt;
+                float k = MsFoot(s, 8f, 3.9f, amt, out float lift);
                 BmHang("boot", BmBone.Root.Turn(V3(0f, 0f, 3f), 0.12f * lift, 0.14f * s, 0f, V3(1.5f + mv.X * k, s * 7f + mv.Y * k, lift)), -1f);
             }
             var hips = bmRoot.Turn(V3(0f, 0f, 14f), 0.05f + 0.06f * amt, 0.06f * sway, 0.05f * sway, V3(0f, 0f, bob));

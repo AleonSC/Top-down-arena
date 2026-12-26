@@ -300,7 +300,7 @@ namespace Arena
             if (heard)
                 TickWallTouch(Time.deltaTime);  // a wall touched: its arcs ease in and out, and the hum (WallTouchLook.cs)
             if (heard)
-                TickFootsteps(Time.deltaTime);  // footsteps from everyone's speed (Footsteps.cs)
+                TickFootsteps();  // everyone's steps as they land (Footsteps.cs)
             UpdateMusic();
             UpdateLayout();
             TickBossShows();  // a boss coming, or falling (BossShow.cs)

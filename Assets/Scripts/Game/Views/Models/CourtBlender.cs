@@ -235,7 +235,7 @@ namespace Arena
             // legs: short steps the way it goes
             for (int s = -1; s <= 1; s += 2)
             {
-                float k = swing * s * 6f * amt, up = Mathf.Max(0f, Mathf.Cos(swing * 1.57f)) * (s * swing > 0f ? 3f : 0f) * amt, yaw = s < 0 ? -0.05f : Mathf.Clamp(p.Body.y * 1.6f, -0.2f, 0.8f);
+                float k = MsFoot(s, 6f, 3.9f, amt, out float up), yaw = s < 0 ? -0.05f : Mathf.Clamp(p.Body.y * 1.6f, -0.2f, 0.8f);
                 Vector3 toe = V3(Mathf.Cos(yaw), Mathf.Sin(yaw), 0f), foot = (s < 0 ? p.Front : p.Rear) + V3(mv.X * k, mv.Y * k, up);
                 foot = BmLimb(CourtSide("thigh", s), CourtSide("shin", s), 9.2f, 8.4f, hips.At(V3(0f, s * 3.9f, 16.8f)), foot, toe + V3(0f, 0f, 0.1f), out _, -1f);
                 BmHang(CourtSide("foot", s), BmBone.Along(foot, toe - V3(0f, 0f, 0.07f * up), Vector3.forward));

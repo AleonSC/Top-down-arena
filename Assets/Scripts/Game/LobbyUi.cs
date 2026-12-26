@@ -1626,6 +1626,8 @@ namespace Arena
                         UpdateJuice();  // (PAUSE holds the effects and damage numbers still too)
                     DrawJuiceFloor();
                 }
+                else if (!showcasePaused)
+                    TickWalks();
                 if (!showcasePaused)
                     StepFlameStreamLook();  // the stream weapons' chains on this stage (FlameStreamLook.cs)
                 DrawArenaContents(sg.AnimT);

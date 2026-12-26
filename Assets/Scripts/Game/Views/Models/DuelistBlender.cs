@@ -94,7 +94,7 @@ namespace Arena
             // legs: short steps the way he goes, the sword's side first
             for (int s = -1; s <= 1; s += 2)
             {
-                float k = swing * s * 6.5f * amt, up = Mathf.Max(0f, Mathf.Cos(swing * 1.57f)) * (s * swing > 0f ? 3f : 0f) * amt, yaw = s < 0 ? -0.05f : rearYaw;
+                float k = MsFoot(s, 6.5f, 3.9f, amt, out float up), yaw = s < 0 ? -0.05f : rearYaw;
                 Vector3 foot = bmRoot.At((s < 0 ? front : rear) + V3(mv.X * k, mv.Y * k, up)), toe = bmRoot.Way(V3(Mathf.Cos(yaw), Mathf.Sin(yaw), s > 0 ? -heel : 0f));
                 foot = BmLimb("thigh", "shin", 9.6f, 8.6f, hips.At(V3(0f, s * 4.4f, 17.4f)), foot, V3(toe.x, toe.y, 0.1f), out _, -1f);
                 BmHang(s < 0 ? "footR" : "footL", BmBone.Along(foot, toe - V3(0f, 0f, 0.07f * up), Vector3.forward));

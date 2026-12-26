@@ -242,7 +242,7 @@ namespace Arena
             for (int i = 0; i < 6; i++)
             {
                 int n = i / 2, s = i % 2 == 0 ? 1 : -1, turn = (n + i) % 2 == 0 ? 1 : -1;
-                float k = swing * turn * 7f * fly, lift = Mathf.Max(0f, Mathf.Cos(swing * 1.57f)) * (turn * swing > 0f ? 4f : 0f) * fly, wide = 1f + 0.1f * wind;
+                float k = MsFoot(turn, 7f, 5.2f, fly, out float lift), wide = 1f + 0.1f * wind;
                 Vector3 foot = V3((12.5f - 12.5f * n) * wide + mv.X * k, s * (n == 1 ? 21f : 17f) * wide + mv.Y * k, 0.8f + lift);
                 BmArm(m.Part("leg", lv), beeHip[i], foot, V3(0f, 0.35f * s, 1f), out _);
             }

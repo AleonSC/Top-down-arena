@@ -285,7 +285,7 @@ namespace Arena
             for (int d = -1; d <= 1; d += 2)
             {
                 int f = d > 0 ? WardenClips.FootR : WardenClips.FootL;
-                float k = swing * d * stride * amt, up = Mathf.Max(0f, Mathf.Cos(swing * 1.57f)) * (d * swing > 0f ? 3f : 0f) * amt;
+                float k = MsFoot(d, stride, 3.9f, amt, out float up);
                 BmLeg(m, lv, V3(hips.x, hips.y + d * 5.3f, hips.z + bob + 18f), s[f] + V3(mv.X * k, mv.Y * k, up), d, s.V[f + 3] + up * 0.09f, s.V[f + 4]);
             }
             return bob;
@@ -377,7 +377,7 @@ namespace Arena
             MsWalk(e, out float swing, out float amt, out V2 mv);
             for (int s = -1; s <= 1; s += 2)
             {
-                float k = swing * s * stride * amt, up = Mathf.Max(0f, Mathf.Cos(swing * 1.57f)) * (s * swing > 0f ? 3f : 0f) * amt;
+                float k = MsFoot(s, stride, 3.9f, amt, out float up);
                 BmLeg(m, lv, V3(0f, s * gap * 0.8f, hip), V3(mv.X * k, s * gap * 1.1f + mv.Y * k, 4f + up), s, up * 0.09f, s * 0.14f);
             }
             return Mathf.Abs(swing) * amt * 1.3f;
