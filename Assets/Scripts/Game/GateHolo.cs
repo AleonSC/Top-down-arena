@@ -113,7 +113,7 @@ namespace Arena
             {
                 Vector3 from = head + inw * 9f;
                 BsStreak(from, GtOff(c - q, 58f + 10f * k), 2f, gtHot.WithAlpha(beam));
-                GtGlow(from, 14f, gtHot, 0.8f * live);
+                BsGlow(from, 14f, gtHot, 0.8f * live);
             }
             BsEnd();
         }
@@ -161,7 +161,7 @@ namespace Arena
                     float a = i * MathX.Tau / 24f + run * (k == 0 ? 0.6f : -0.9f), b = a + MathX.Tau / 24f * 0.8f, r = k == 0 ? 52f : 40f, z = k == 0 ? 36f : 150f;
                     BsStreak(V3(Mathf.Cos(a) * r, Mathf.Sin(a) * r, z), V3(Mathf.Cos(b) * r, Mathf.Sin(b) * r, z), 1.8f, gtHot.WithAlpha((k == 0 ? 0.8f : 0.5f) * live));
                 }
-            GtGlow(V3(0f, 0f, 90f), 110f, gtInk, (0.22f + 0.15f * fill) * live);
+            BsGlow(V3(0f, 0f, 90f), 110f, gtInk, (0.22f + 0.15f * fill) * live);
             BsEnd();
         }
 
@@ -201,7 +201,6 @@ namespace Arena
 
         static Vector3 GtV(V2 p, float z) => new Vector3(p.X, p.Y, z);
         static Vector3 GtOff(V2 d, float z) => new Vector3(d.X, -d.Y, z);  // (in a model: its y runs up the arena)
-        void GtGlow(Vector3 p, float r, Rgba col, float a) => BsGlow(new Vector3(p.x, -p.y, p.z), r, col, a);  // (BsGlow's y runs down the arena, the solids' up it)
         void GtGroup(V2 at) => PvGroupAt((at.X - pvCam.x) * pvFwd.x + (at.Y - pvCam.y) * pvFwd.y);
         void GtTri(Vector3 a, Rgba ca, Vector3 b, Rgba cb, Vector3 c, Rgba cc) => EfTriCam(EfCam(a), EfCam(b), EfCam(c), EfInk(ca), EfInk(cb), EfInk(cc));
         void GtQuad(Vector3 a, Rgba ca, Vector3 b, Rgba cb, Vector3 c, Rgba cc, Vector3 d, Rgba cd) { GtTri(a, ca, b, cb, c, cc); GtTri(a, ca, c, cc, d, cd); }
@@ -325,7 +324,7 @@ namespace Arena
                 MsLathe(gem, 4, 4, 0f, 0f, 0f, !lit);
                 MsWhole();
                 if (lit)
-                    GtGlow(V3(0f, 0f, up), 17f, gtHot, 0.7f * al);
+                    BsGlow(V3(0f, 0f, up), 17f, gtHot, 0.7f * al);
                 BsEnd();
             }
         }
