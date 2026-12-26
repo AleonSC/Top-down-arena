@@ -2613,10 +2613,10 @@ have **25 seconds** (the status reads "Waiting for ... · wave n in 25"), then t
 picks are done, and when everyone has it on the countdown is **10 seconds**. It waits while you're busy: the build
 map or a shop open, or standing in a shop. Pieces you hold keep for later. At the right of each player's row a **status chip** shows what they're doing: **Picking** (upgrade picks still to make, orange), **Building** (the build window open, violet), **Shopping** (the shop open, gold), **Looting** (the report folded into the bar, out in the arena), or, on the box, a small box for whether they're ready (a tick, an A for auto-ready, dashed while they aren't). The report pops up first each break; **Close the report** folds it into the bar, and it opens again at the next break.
 **The boss gate.** In the break before a boss (Quick Play, the Campaign, a Boss Hunt) there's no Ready: a **boss gate**, a
-red summoning circle with a skull in the middle, opens in the middle of the hub, and the fight starts once **every
+**hologram projector** let into the floor, opens in the middle of the hub with the coming boss standing in its light (the Twin Reapers as a pair), and the fight starts once **every
 player still standing is in it or has pressed Next** for 1.2 s (downed players don't count). **Next counts from anywhere**: the
-beam-in brings you to the hub. Take your time to shop, build and pick first: there's no countdown, and Auto-ready doesn't start it. A socket under the gate lights for each player inside, a thread runs to them,
-and its inner ring burns round as the team's fill rises. Its red leans toward the coming boss's colour (pink for the Warden, amber
+beam-in brings you to the hub. Take your time to shop, build and pick first: there's no countdown, and Auto-ready doesn't start it. A lamp in front of the gate lights for each player inside, with a ring of light at their feet,
+and the ring of plates round it lights up from the far side as the team's fill rises, the boss turning from a dim, flickering image into a solid one. As it takes you it goes up in a pillar of light. Its red leans toward the coming boss's colour (pink for the Warden, amber
 for the Hive Queen, violet for the Singularity...). A soft low pulse hums every few seconds while it waits, a chime plays on your screen as each player steps in, and a deep gong as it
 takes you. When it opens and the box isn't on your screen (shopping, building, or folded away), a toast at the top says
 **THE BOSS GATE IS OPEN**, with the boss's name and how many are in, for 4 seconds. It shows as a ring on the minimap and, when you're zoomed in, as an arrow at the edge of the view. The box's last tab reads **Gate**: **Go to the gate** (Y) folds the box

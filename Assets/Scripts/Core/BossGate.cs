@@ -2,11 +2,11 @@ using System;
 
 namespace Arena
 {
-    /// The boss gate: in the break before a boss (Quick Play, the Campaign, a Boss Hunt), a summoning circle opens in the
-    /// middle of the hub, and the boss fight starts once every player still standing is in it or has pressed Start (from
+    /// The boss gate: in the break before a boss (Quick Play, the Campaign, a Boss Hunt), a hologram projector with the boss in its light
+    /// opens in the middle of the hub, and the boss fight starts once every player still standing is in it or has pressed Start (from
     /// anywhere: the beam-in brings them). Auto-ready doesn't count: the team goes when it's done shopping, building and picking. Downed players
     /// don't count. Bots walk into it (BotGate). Host-side; GateUp, GatePos and GateFill go out in every snapshot
-    /// (SyncBossGate). The look is Game/BossGateLook.cs.
+    /// (SyncBossGate). The look is Game/BossGateLook.cs and Game/GateHolo.cs.
     public partial class Game
     {
         public const float GateR = 80f;          // stand this close to its middle to be in it
