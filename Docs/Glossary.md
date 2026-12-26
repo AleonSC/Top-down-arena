@@ -140,6 +140,7 @@ Abilities are named by slot, not by key (keys are rebindable; the old defaults w
 | **moving floor** | floor over a pit with a shifting wall's motion: a **platform** carries who stands on it, a **retracting floor** slides out from under you, a **crumbling floor** drops away when stepped on (Docs/MovingFloors.md) | `MovingFloor`, `FloorKind` (`Core/MovingFloors.cs`) |
 | **trapdoor** | a room trap nearly hidden in the floor: step on it and you drop into the trapdoor room | `TrapKind.Trapdoor`, `Trapdoors.cs` |
 | **trapdoor room** | the one-cell grid room off the map a trapdoor drops you into (a challenge later; for now its corner portal takes you back up) | `Trapdoors.RoomMin`, `Game.InTrapdoorRoom` |
+| **low wall** | a waist-high cell wall: stops straight shots not fired from right behind it, Dodge **vaults** it, regular enemies **climb** it, Heavies and bosses **smash** it until the next wave (Docs/Height.md) | `World.LowWalls`, `CellLayout.LowWalls` (`Core/LowWalls.cs`) |
 | **shifting wall** | a cell wall with motion properties (SLIDE, SPIN, MORPH) that moves on its own beat; its base shape may be a box, octagon or diamond (Docs/ShiftingWalls.md) | `ShiftWall` (`Core/ShiftingWalls.cs`) |
 | **shape** | the 1-4 cell polyomino: Mono, Domino, ... TetL | `PieceShape` |
 | **piece card** | what sits in your hand: a shape plus its modifiers; the service ones (Shop, Arms Dealer, Medic) are one cell. "Piece" on its own is the shape on the map. | `PieceCard`, `GridPieces.cs` |

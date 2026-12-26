@@ -12,7 +12,7 @@ namespace Arena
     /// clicks one in (shown in the wall it goes into): a room built over the cell gets exactly its set traps (`CellLayout.SetTraps`).
     public partial class ArenaApp
     {
-        enum CellTool { Wall, Select, Spikes, Slow, Turret, Laser, Pit, Chest, Enemy, Stamp, Odds, Trapdoor, Camera, Plate, Door, Wire, Lever, Node }  // (Camera..Lever: CellEditorWiring.cs)  // (the tiles: CellEditorPanels.cs)
+        enum CellTool { Wall, Select, Spikes, Slow, Turret, Laser, Pit, Chest, Enemy, Stamp, Odds, Trapdoor, Camera, Plate, Door, Wire, Lever, Node, LowWall }  // (Camera..Lever: CellEditorWiring.cs)  // (the tiles: CellEditorPanels.cs)
 
         /// The LASER tool's motions (`CellLayout.LaserStill` / `LaserSweep` / `LaserSpin`, amount): for a new laser and the one last clicked.
         static readonly int[][] CedLaserMoves = { new[] { 0, 0 }, new[] { 1, 100 }, new[] { 1, 200 }, new[] { 1, -100 }, new[] { 1, -200 }, new[] { 2, 1 }, new[] { 2, -1 } };
@@ -112,6 +112,9 @@ namespace Arena
         int cedPitMove = -1;                        // a pit being dragged (its index in Pits), grabbed at cedSetGrab from cedSetOrig
         bool cedLasering;                           // a laser being dragged out, from cedLaserFrom (cell-local, snapped to 25)
         Vector2 cedLaserFrom, cedLaserTo;
+        bool cedLowing;                             // a low wall being dragged out, from cedLowFrom (on the 25 grid)
+        Vector2 cedLowFrom, cedLowTo;
+        int cedLowMove = -1;                        // a low wall being dragged (its index in LowWalls), grabbed at cedSetGrab from cedSetOrig
 
         static string CellEditPath => Application.isEditor
             ? Path.GetFullPath(Path.Combine(Application.dataPath, "..", CellLayoutEdits.FileName))
@@ -386,7 +389,7 @@ namespace Arena
         }
 
         /// A drag in progress on the canvas (drawing, moving, resizing, boxing).
-        bool CedDragOn => cedDragging || cedWallIdx >= 0 || cedCorner >= 0 || cedPlating || cedSetMove >= 0 || cedPitMove >= 0 || cedLasering
+        bool CedDragOn => cedDragging || cedWallIdx >= 0 || cedCorner >= 0 || cedPlating || cedSetMove >= 0 || cedPitMove >= 0 || cedLowMove >= 0 || cedLowing || cedLasering
             || cedObjMove >= 0 || cedShiftMove >= 0 || cedBoxing || cedGroupMove || cedPanning;
 
         /// Escape mid-drag: the drag is dropped and a thing being moved goes back where it was; the selection stays.
@@ -583,6 +586,13 @@ namespace Arena
                 l.Shifters = CedRemove(l.Shifters, sh);
                 return true;
             }
+            int lw = CedShow(CedLayer.Walls) ? CedLowAt(l, x, y) : -1;
+            if (lw >= 0)
+            {
+                CedPush();
+                l.LowWalls = CedRemove(l.LowWalls, lw);
+                return true;
+            }
             for (int i = CedShow(CedLayer.Walls) ? l.Walls.Length - 1 : -1; i >= 0; i--)
             {
                 var w = l.Walls[i];
@@ -681,6 +691,48 @@ namespace Arena
                 if (FloorRows.RowOk(l.Floors[i]) && ShiftHit(FloorRows.Motion(l.Floors[i]), x, y))
                     return i;
             return -1;
+        }
+
+        /// The newest low wall under a cell-local point (a little slack: they're thin), or -1.
+        static int CedLowAt(CellLayout l, float x, float y)
+        {
+            var a = l.LowWalls ?? new int[0][];
+            for (int i = a.Length - 1; i >= 0; i--)
+                if (x >= a[i][0] - 4 && x <= a[i][0] + a[i][2] + 4 && y >= a[i][1] - 4 && y <= a[i][1] + a[i][3] + 4)
+                    return i;
+            return -1;
+        }
+
+        /// The low wall a drag from `a` to `b` makes (LowWalls.cs): half a square thick on the side the drag leans to, 1 to 4 squares long, inside the cell.
+        int[] CedLowOf(Vector2 a, Vector2 b)
+        {
+            int t = Game.LowWallThick, dx = (int)(b.x - a.x), dy = (int)(b.y - a.y);
+            bool tall = Math.Abs(dy) > Math.Abs(dx);
+            int len = Mathf.Clamp(Math.Abs(tall ? dy : dx), CellWallSnap, Game.LowWallLongest), w = tall ? t : len, h = tall ? len : t;
+            return new[] { Mathf.Clamp((int)a.x - (dx < 0 ? w : 0), 0, CedFW - w), Mathf.Clamp((int)a.y - (dy < 0 ? h : 0), 0, CedFH - h), w, h };
+        }
+
+        /// The same low wall turned a quarter about its middle, on the 25 grid and inside the cell.
+        int[] CedLowTurn(int[] r)
+        {
+            int x = r[0] + (r[2] - r[3]) / 2, y = r[1] + (r[3] - r[2]) / 2;
+            return new[] { Mathf.Clamp(Mathf.FloorToInt(x / (float)CellSnap) * CellSnap, 0, CedFW - r[3]), Mathf.Clamp(Mathf.FloorToInt(y / (float)CellSnap) * CellSnap, 0, CedFH - r[2]), r[3], r[2] };
+        }
+
+        /// A low wall on the canvas: thinner and dimmer than a wall, a dashed rail down its middle.
+        static void CedDrawLow(Func<float, float, float, float, Rect> At, int[] w, float a)
+        {
+            var r = At(w[0], w[1], w[2], w[3]);
+            Ui.Fill(r, CrtStyle.Ink.WithAlpha(0.22f * a));
+            CrtKit.Frame(r, 1f, CrtStyle.Ink.WithAlpha(0.8f * a));
+            bool tall = r.height > r.width;
+            float len = Mathf.Max(r.width, r.height) - 8f;
+            int n = Mathf.Max(1, Mathf.RoundToInt(len / 14f));
+            for (int i = 0; i < n; i++)
+            {
+                float at = 4f + len * (i + 0.2f) / n, on = len * 0.6f / n;
+                Ui.Fill(tall ? new Rect(r.center.x - 0.75f, r.y + at, 1.5f, on) : new Rect(r.x + at, r.center.y - 0.75f, on, 1.5f), CrtStyle.Head.WithAlpha(0.9f * a));
+            }
         }
 
         static int CedWallAt(CellLayout l, float x, float y)
@@ -1110,6 +1162,9 @@ namespace Arena
                     Ui.Fill(r, CrtStyle.Ink.WithAlpha(0.55f));
                     CrtKit.Frame(r, 1f, CrtStyle.Ink);
                 }
+            if (showWalls)
+                foreach (var w in l.LowWalls ?? new int[0][])
+                    CedDrawLow(At, w, 1f);
             Func<float, float, Vector2> Screen = (x, y) => { var p = Turn(x, y); return new Vector2(cell.x + p.x * k, cell.y + p.y * k); };
             if (showWalls)  // (shifting walls, playing their motion: ShiftWallPanel.cs)
                 for (int i = 0; i < l.Shifters.Length; i++)
@@ -1151,6 +1206,11 @@ namespace Arena
                     Ui.Fill(hr, CrtStyle.Gold);
                     CrtKit.Frame(hr, 1f, CrtStyle.Ink);
                 }
+            }
+            else if (cedSelKind == CedThing.LowWall)
+            {
+                var w = l.LowWalls[cedSelIdx];
+                CrtKit.Frame(At(w[0] - 3, w[1] - 3, w[2] + 6, w[3] + 6), 2f, CrtStyle.Gold);
             }
             else if (cedSelKind == CedThing.Pit)
             {
@@ -1220,7 +1280,7 @@ namespace Arena
                 int corner = e.button == 0 && CedSelWall >= 0 && hitWalls ? CedCornerAt(l.Walls[CedSelWall], lx, ly) : -1;
                 int chAt = showChests ? CedChestAt(l, lx, ly) : -1, spAt = showEnemies ? CedSpawnAt(l, lx, ly) : -1;
                 int setAt = showTraps ? CedSetAt(l, lx, ly) : -1, pitAt = hitPits ? CedPitAt(l, lx, ly) : -1, wallAt = hitWalls ? CedWallAt(l, lx, ly) : -1;
-                int shAt = hitWalls ? CedShiftAt(l, lx, ly) : -1, flAt = hitPits ? CedFloorAt(l, lx, ly) : -1;
+                int shAt = hitWalls ? CedShiftAt(l, lx, ly) : -1, flAt = hitPits ? CedFloorAt(l, lx, ly) : -1, lowAt = hitWalls ? CedLowAt(l, lx, ly) : -1;
                 bool onHandle = e.button == 0 && hitWalls && cedSelKind == CedThing.Shifter && cedSelIdx < l.Shifters.Length && l.Shifters[cedSelIdx][ShiftingWalls.SlideDir] != 0
                     && new Vector2(ShiftHandle(l.Shifters[cedSelIdx]).X - lx, ShiftHandle(l.Shifters[cedSelIdx]).Y - ly).magnitude < 12f;
                 int[] selFloor = cedSelKind == CedThing.Floor && cedSelIdx < (l.Floors ?? new int[0][]).Length ? FloorRows.Motion(l.Floors[cedSelIdx]) : null;
@@ -1252,6 +1312,14 @@ namespace Arena
                     CedSelect(CedThing.Shifter, shAt);
                     cedSetGrab = new Vector2(lx, ly);
                     cedSetOrig = new Vector2(l.Shifters[shAt][0], l.Shifters[shAt][1]);
+                }
+                else if (e.button == 0 && ((cedTool == CellTool.LowWall && !e.shift) || select) && lowAt >= 0 && corner < 0)
+                {
+                    CedPushGrab();  // grab a low wall: it follows the mouse by 25s
+                    cedLowMove = lowAt;
+                    CedSelect(CedThing.LowWall, lowAt);
+                    cedSetGrab = new Vector2(lx, ly);
+                    cedSetOrig = new Vector2(l.LowWalls[lowAt][0], l.LowWalls[lowAt][1]);
                 }
                 else if (e.button == 0 && cedTool == CellTool.Wire)
                     CedWireClick(l, CedSetAt(l, lx, ly));  // (WIRE: plates and doors only, nothing moves: CellEditorWiring.cs)
@@ -1359,6 +1427,12 @@ namespace Arena
                     CedPush();
                     CedAddThing(l, CedThing.SetTrap, Wiring.Camera(sx, sy, Wiring.CameraSweeps[cedCamSweep]));
                 }
+                else if (e.button == 0 && cedTool == CellTool.LowWall && !CedShapeLocked)
+                {
+                    CedSelect(CedThing.None, -1);
+                    cedLowing = true;
+                    cedLowFrom = cedLowTo = new Vector2(sx, sy);
+                }
                 else if (e.button == 0 && cedTool == CellTool.Wall && !CedShapeLocked)
                 {
                     CedSelect(CedThing.None, -1);
@@ -1443,6 +1517,29 @@ namespace Arena
                         cedNote = (t[0] == (int)TrapKind.Spike ? "Spike plate" : t[0] == CellLayout.TrapOdds ? "Trap square (if it rolls spikes)" : "Laser") + " on beat " + (t[5] == 0 ? "A" : "B") + ": the other beat runs half a cycle later.";
                     }
                     cedSetMove = -1;
+                }
+                e.Use();
+            }
+            else if (cedLowMove >= 0 && (e.type == EventType.MouseDrag || e.type == EventType.MouseUp))
+            {
+                if (cedLowMove < (l.LowWalls ?? new int[0][]).Length)
+                {
+                    var lb = l.LowWalls[cedLowMove];
+                    lb[0] = Mathf.Clamp((int)cedSetOrig.x + Mathf.RoundToInt((lx - cedSetGrab.x) / CellSnap) * CellSnap, 0, W - lb[2]);
+                    lb[1] = Mathf.Clamp((int)cedSetOrig.y + Mathf.RoundToInt((ly - cedSetGrab.y) / CellSnap) * CellSnap, 0, H - lb[3]);
+                }
+                if (e.type == EventType.MouseUp)
+                    cedLowMove = -1;
+                e.Use();
+            }
+            else if (cedLowing && (e.type == EventType.MouseDrag || e.type == EventType.MouseUp))
+            {
+                cedLowTo = new Vector2(sx, sy);
+                if (e.type == EventType.MouseUp)
+                {
+                    cedLowing = false;
+                    CedPush();
+                    CedAddThing(l, CedThing.LowWall, CedLowOf(cedLowFrom, cedLowTo));
                 }
                 e.Use();
             }
@@ -1570,6 +1667,14 @@ namespace Arena
                 CrtKit.Frame(r, 1f, CrtStyle.Gold);
                 Ui.Label(new Rect(r.x, r.y - 16f, 120f, 14f), w[2] + " x " + w[3], 10, CrtStyle.Gold, TextAnchor.LowerLeft, true);
             }
+            else if (cedLowing)
+            {
+                var w = CedLowOf(cedLowFrom, cedLowTo);
+                var r = At(w[0], w[1], w[2], w[3]);
+                Ui.Fill(r, CrtStyle.Gold.WithAlpha(0.3f));
+                CrtKit.Frame(r, 1f, CrtStyle.Gold);
+                Ui.Label(new Rect(r.x, r.y - 16f, 120f, 14f), w[2] + " x " + w[3], 10, CrtStyle.Gold, TextAnchor.LowerLeft, true);
+            }
             else if (cedPlating)
             {
                 var pl = CedPlateOf(cedTool, cedPlateFrom, cedPlateTo);
@@ -1588,7 +1693,7 @@ namespace Arena
                 var lr = Spot(cedLaserTo.x, cedLaserTo.y, 0f);
                 Ui.Label(new Rect(lr.x + 8f, lr.y - 18f, 80f, 14f), Mathf.RoundToInt((cedLaserTo - cedLaserFrom).magnitude) + " px", 10, door ? CrtStyle.Ink : CrtStyle.TrapRed, TextAnchor.LowerLeft, true);
             }
-            else if (over && hot < 0 && !cedPanning && cedObjMove < 0 && cedSetMove < 0 && cedPitMove < 0 && cedWallIdx < 0 && cedCorner < 0)
+            else if (over && hot < 0 && !cedPanning && cedObjMove < 0 && cedSetMove < 0 && cedPitMove < 0 && cedLowMove < 0 && cedWallIdx < 0 && cedCorner < 0)
             {
                 if (cedTool == CellTool.Node)
                     CedDrawNode(At, sx, sy, 0.4f);
@@ -1602,6 +1707,8 @@ namespace Arena
                     var pl = CedPlateOf(cedTool, sq, sq);
                     CedDrawPit(At, new[] { pl[1], pl[2], pl[3], pl[4] }, 0.35f);
                 }
+                else if (cedTool == CellTool.LowWall && !CedShapeLocked)
+                    CedDrawLow(At, CedLowOf(new Vector2(sx, sy), new Vector2(sx, sy)), 0.4f);
                 else if (cedTool == CellTool.Laser)
                     Ui.Dot(Spot(sx, sy, 6f), CrtStyle.TrapRed.WithAlpha(0.5f));
                 else if (cedTool == CellTool.Spikes || cedTool == CellTool.Slow || cedTool == CellTool.Trapdoor || cedTool == CellTool.Odds)
@@ -1664,6 +1771,7 @@ namespace Arena
             int i;
             if ((cedTool == CellTool.Pit || select) && hitPits && (i = CedFloorAt(l, lx, ly)) >= 0) { kind = CedThing.Floor; return i; }
             if (((wallTool && !shift) || select) && hitWalls && (i = CedShiftAt(l, lx, ly)) >= 0) { kind = CedThing.Shifter; return i; }
+            if (((cedTool == CellTool.LowWall && !shift) || select) && hitWalls && (i = CedLowAt(l, lx, ly)) >= 0) { kind = CedThing.LowWall; return i; }
             if (cedTool == CellTool.Wire)
             {
                 i = CedShow(CedLayer.Traps) ? CedSetAt(l, lx, ly) : -1;
@@ -1689,6 +1797,7 @@ namespace Arena
             {
                 case CedThing.Wall: CrtKit.Frame(At(l.Walls[i][0], l.Walls[i][1], l.Walls[i][2], l.Walls[i][3]), 1f, c); break;
                 case CedThing.Shifter: CrtKit.Frame(At(l.Shifters[i][0] - 2, l.Shifters[i][1] - 2, l.Shifters[i][2] + 4, l.Shifters[i][3] + 4), 1f, c); break;
+                case CedThing.LowWall: CrtKit.Frame(At(l.LowWalls[i][0] - 2, l.LowWalls[i][1] - 2, l.LowWalls[i][2] + 4, l.LowWalls[i][3] + 4), 1f, c); break;
                 case CedThing.Floor:
                 {
                     var fr = l.Floors[i];

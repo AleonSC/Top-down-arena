@@ -75,6 +75,7 @@ namespace Arena
             Name = l.Name,
             Walls = CopyOf(l.Walls),
             Pits = CopyOf(l.Pits),
+            LowWalls = CopyOf(l.LowWalls ?? new int[0][]),
             SetTraps = CopyOf(l.SetTraps ?? new int[0][]),
             Spawns = (SetSpawn[])(l.Spawns ?? new SetSpawn[0]).Clone(),
             Chests = CopyOf(l.Chests ?? new int[0][]),
@@ -161,6 +162,7 @@ namespace Arena
                         return true;
                 return false;
             };
+            Func<float, float, float, bool> InLow = (x, y, pad) => Array.Exists(l.LowWalls ?? new int[0][], w => CellLayouts.InPit(w, x, y, pad));
             var lanes = new[] { new[] { 300, 0 }, new[] { 300, 600 }, new[] { 0, 300 }, new[] { 600, 300 } };
             Func<int, bool> Open = i => (seams & (1 << i)) == 0;  // (lane i: top, bottom, left, right)
             for (int li = 0; li < 4; li++)
@@ -191,6 +193,17 @@ namespace Arena
                 if ((Open(0) && InPit(300, 0, 50)) || (Open(1) && InPit(300, 600, 50)) || (Open(2) && InPit(0, 300, 50)) || (Open(3) && InPit(600, 300, 50)))
                 {
                     Add("a pit blocks a door lane (the middle of a side)", px, py, pr);
+                    break;
+                }
+            }
+            foreach (var w in l.LowWalls ?? new int[0][])
+            {
+                Func<float, float, bool> Near = (x, y) => CellLayouts.InPit(w, x, y, 50);
+                string why = w[0] < 0 || w[1] < 0 || w[0] + w[2] > CellLayouts.Cell || w[1] + w[3] > CellLayouts.Cell ? "a low wall leaves the cell"
+                    : (Open(0) && Near(300, 0)) || (Open(1) && Near(300, 600)) || (Open(2) && Near(0, 300)) || (Open(3) && Near(600, 300)) ? "a low wall blocks a door lane (the middle of a side)" : null;
+                if (why != null)
+                {
+                    Add(why, w[0] + w[2] * 0.5f, w[1] + w[3] * 0.5f, Half(w));
                     break;
                 }
             }
@@ -271,15 +284,15 @@ namespace Arena
                 plates.Add(new[] { x, y, hx, hy });
             }
             foreach (var c in l.Chests)
-                if (Hit(c[1], c[2], 22) || Array.Exists(l.Pits, p => CellLayouts.InPit(p, c[1], c[2], 22)) || c[1] < 25 || c[2] < 25 || c[1] > 575 || c[2] > 575)
+                if (Hit(c[1], c[2], 22) || InLow(c[1], c[2], 12) || Array.Exists(l.Pits, p => CellLayouts.InPit(p, c[1], c[2], 22)) || c[1] < 25 || c[2] < 25 || c[1] > 575 || c[2] > 575)
                 {
                     Add("a set chest is in a wall, a pit or the cell's edge", c[1], c[2], 28);
                     break;
                 }
-            if (l.Node != null && (Hit(l.Node[0], l.Node[1], 40) || Array.Exists(l.Pits, p => CellLayouts.InPit(p, l.Node[0], l.Node[1], 40)) || l.Node[0] < 50 || l.Node[1] < 50 || l.Node[0] > 550 || l.Node[1] > 550))
+            if (l.Node != null && (Hit(l.Node[0], l.Node[1], 40) || InLow(l.Node[0], l.Node[1], 30) || Array.Exists(l.Pits, p => CellLayouts.InPit(p, l.Node[0], l.Node[1], 40)) || l.Node[0] < 50 || l.Node[1] < 50 || l.Node[0] > 550 || l.Node[1] > 550))
                 Add("the NODE spot is in a wall, a pit or the cell's edge (a shrine or relic needs clear floor round it)", l.Node[0], l.Node[1], 44);
             foreach (var s in l.Spawns)
-                if (Hit(s.X, s.Y, 20) || Array.Exists(l.Pits, p => CellLayouts.InPit(p, s.X, s.Y, 20)))
+                if (Hit(s.X, s.Y, 20) || InLow(s.X, s.Y, 12) || Array.Exists(l.Pits, p => CellLayouts.InPit(p, s.X, s.Y, 20)))
                 {
                     Add("a set enemy spot is in a wall or a pit", s.X, s.Y, 24);
                     break;
@@ -317,12 +330,12 @@ namespace Arena
 
         /// One layout as a line: name, walls (`x,y,w,h;...`), then three empty fields (the retired sleeper, trap and loot slots: an old line's
         /// are read past), tab separated; then, as far as any is set,
-        /// its set traps (kind,x,y,w,h,phase), its pits (x,y,w,h or x,y,r), an empty field (the retired middle chest: read past), enemies, chests, an empty field (the retired tier: an old file's tier loads as a set of that tier), made (`CellLayout.Made`), seams, shifting walls (`CellLayout.Shifters`), moving floors (`CellLayout.Floors`), content sets (`CellLayout.Sets`: `JoinSets`) and the NODE spot (`CellLayout.Node`: x,y).
+        /// its set traps (kind,x,y,w,h,phase), its pits (x,y,w,h or x,y,r), an empty field (the retired middle chest: read past), enemies, chests, an empty field (the retired tier: an old file's tier loads as a set of that tier), made (`CellLayout.Made`), seams, shifting walls (`CellLayout.Shifters`), moving floors (`CellLayout.Floors`), content sets (`CellLayout.Sets`: `JoinSets`), the NODE spot (`CellLayout.Node`: x,y) and low walls (`CellLayout.LowWalls`: x,y,w,h).
         public static string Line(CellLayout l)
         {
             l = CellSets.Canonical(l);
             string s = l.Name + "\t" + Join(l.Walls) + "\t\t\t";
-            var more = new[] { Join(l.SetTraps ?? new int[0][]), Join(l.Pits ?? new int[0][]), "", JoinSpawns(l.Spawns ?? new SetSpawn[0]), Join(l.Chests ?? new int[0][]), "", l.Made ? "1" : "", l.Seams != 0 ? l.Seams.ToString() : "", Join(l.Shifters ?? new int[0][]), Join(l.Floors ?? new int[0][]), JoinSets(l.Sets ?? new CellSet[0]), l.Node != null ? l.Node[0] + "," + l.Node[1] : "" };
+            var more = new[] { Join(l.SetTraps ?? new int[0][]), Join(l.Pits ?? new int[0][]), "", JoinSpawns(l.Spawns ?? new SetSpawn[0]), Join(l.Chests ?? new int[0][]), "", l.Made ? "1" : "", l.Seams != 0 ? l.Seams.ToString() : "", Join(l.Shifters ?? new int[0][]), Join(l.Floors ?? new int[0][]), JoinSets(l.Sets ?? new CellSet[0]), l.Node != null ? l.Node[0] + "," + l.Node[1] : "", Join(l.LowWalls ?? new int[0][]) };
             int last = more.Length - 1;
             while (last >= 0 && more[last].Length == 0)
                 last--;
@@ -374,6 +387,7 @@ namespace Arena
             Floors = f.Length > at + 14 ? SplitFloors(f[at + 14]) : new int[0][],
             Sets = f.Length > at + 15 ? SplitSets(f[at + 15]) : new CellSet[0],
             Node = f.Length > at + 16 && f[at + 16].Length > 0 ? Split(f[at + 16], 2)[0] : null,
+            LowWalls = f.Length > at + 17 ? Split(f[at + 17], 4) : new int[0][],
         };
 
         /// Moving floor rows (a kind, then a shifting wall's row: `FloorRows`) from `a,b,...;...`.
@@ -487,7 +501,7 @@ namespace Arena
         {
             Snapshot();
             var sb = new StringBuilder();
-            sb.Append("#! Cell layouts edited in the game (F1 > LABS > CELL EDITOR). One line per layout: name, walls (x,y,w,h), three empty fields (the retired slots), then optional: set traps (kind 0 turret 1 spike 2 slow 3 laser 4 trapdoor,x,y,w,h,phase), pits (x,y,w,h or x,y,r), chest (-1 never, ChestKind + 1), enemies (Name:x,y,count), chests (ChestKind + 1,x,y), (unused: the retired tier), made (1: one of your cells), seams (sides open onto the room's other cells: 1 top 2 bottom 4 left 8 right), shifting walls, content sets (Tag/weight/-/-/-/set traps/-/enemies/chests|...), tab separated; a laser may add motion (1 sweep, 2 spin),amount.\n");
+            sb.Append("#! Cell layouts edited in the game (F1 > LABS > CELL EDITOR). One line per layout: name, walls (x,y,w,h), three empty fields (the retired slots), then optional: set traps (kind 0 turret 1 spike 2 slow 3 laser 4 trapdoor,x,y,w,h,phase), pits (x,y,w,h or x,y,r), chest (-1 never, ChestKind + 1), enemies (Name:x,y,count), chests (ChestKind + 1,x,y), (unused: the retired tier), made (1: one of your cells), seams (sides open onto the room's other cells: 1 top 2 bottom 4 left 8 right), shifting walls, content sets (Tag/weight/-/-/-/set traps/-/enemies/chests|...), the NODE spot (x,y), low walls (x,y,w,h), tab separated; a laser may add motion (1 sweep, 2 spin),amount.\n");
             sb.Append("#! SAVE in the Cell Editor (Unity editor, this file in the project folder) writes them into the code\n");
             for (int i = 0; i < CellLayouts.All.Length; i++)
             {

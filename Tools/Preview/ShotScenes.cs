@@ -3528,6 +3528,30 @@ static partial class Shot {
         }
         else Console.Error.WriteLine("PITCELL: no one-cell spot");
       }
+      string lowCell = Environment.GetEnvironmentVariable("LOWCELL");  // LOWCELL=<s>: a one-cell room with low walls (LowWallLook.cs) beside full ones: you behind one, a Grunt on top of another, one smashed that long ago (0: standing)
+      if (lowCell != null) {
+        var lowLay = CellGen.Empty("Low wall preview"); lowLay.Walls = new[] { new[] { 100, 100, 100, 50 }, new[] { 450, 400, 50, 100 } };
+        lowLay.LowWalls = new[] { new[] { 225, 300, 200, 25 }, new[] { 250, 150, 150, 25 }, new[] { 125, 350, 25, 100 }, new[] { 450, 250, 100, 25 } };
+        int lowLi = CellLayouts.Add(lowLay); ExpansionRoom? lcRoom = null;
+        foreach (var po in Expansion.PlacementsFor(xg.Expanded, PieceShape.Mono)) {
+          CellLayouts.CellOf(po.Rooms[0].X + 1, po.Rooms[0].Y + 1, out int lcx, out int lcy);
+          CellLayouts.ForcePlan(lcx, lcy, new CellLayouts.CellPlan { Layout = lowLi }); lcRoom = po.Rooms[0]; break;
+        }
+        if (lcRoom.HasValue) {
+          xg.Expanded.Add(lcRoom.Value); typeof(Game).GetField("expWorld", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(xg, null); xg.RoomsUp = true;
+          var lw = xg.LowWallsNow; float since = float.Parse(lowCell, System.Globalization.CultureInfo.InvariantCulture);
+          foreach (var pl in xg.Players.Values) { pl.Pos = pl.Disp = lw[0].Pos + new V2(0f, lw[0].HH + 26f); pl.Aim = -MathX.Pi / 2f; pl.AimAt = pl.Pos + new V2(0f, -300f); }
+          var lowSpawn = typeof(Game).GetMethod("SpawnEnemyAt", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+          xg.Enemies.Clear();
+          foreach (var at in new[] { lw[1].Pos + new V2(-40f, 0f), lw[1].Pos + new V2(50f, -lw[1].HH - 16f) }) {
+            var en = (Enemy)lowSpawn.Invoke(xg, new object[] { EnemyType.Grunt, at, 0f, 0, false }); en.SpawnT = 0f; en.T = 5f; en.Pos = en.Disp = at; en.Facing = MathX.Pi / 2f;
+          }
+          if (since > 0f) xg.Effects.Add(new Effect { Kind = FxKind.LowWallSmash, Pos = lw[3].Pos, Pos2 = new V2(lw[3].HW, lw[3].HH), Color = Rgba.White, Dur = 0.8f, T = since });
+          if (since > 0f) ((System.Collections.Generic.List<V2>)typeof(Game).GetField("lowGone", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(xg)).Add(lw[3].Pos);
+          if (since > 0f) typeof(Game).GetField("lowVer", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(xg, 1);
+        }
+        else Console.Error.WriteLine("LOWCELL: no one-cell spot");
+      }
       if (Environment.GetEnvironmentVariable("FLOORCELL") != null && xg.ExpansionWorld.Pits.Length >= 2) { xg.RoomsUp = true;  // FLOORCELL=1: The Chasm with moving floors (MovingFloorLook.cs): pit 1 a sliding platform (its GHOST up) and a shaking crumbling floor, pit 2 a retracting floor and a crumbled one (gone); FLOORAT=<s> the trap clock (1.2: the GHOST up)
         var bf = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
         string fat = Environment.GetEnvironmentVariable("FLOORAT"); float fclock = fat != null ? float.Parse(fat, System.Globalization.CultureInfo.InvariantCulture) : 1.2f;
@@ -3713,7 +3737,7 @@ static partial class Shot {
 
       var xrng = new System.Random(7); int xi = 0;
       foreach (var en in xg.Enemies.Values) {
-        if (en.Def.IsBoss || en.Dormant) continue;  // (a dormant group stays where it was planted)
+        if (en.Def.IsBoss || en.Dormant || lowCell != null) continue;  // (a dormant group stays where it was planted, LOWCELL's by its walls)
         var ar = xg.CurrentWorld.Areas[xi++ % xg.CurrentWorld.Areas.Length];
         en.Pos = en.Disp = xg.PushOutOfProps(new V2(ar.Min.X + 60f + (float)xrng.NextDouble() * Math.Max(1f, ar.Size.X - 120f), ar.Min.Y + 50f + (float)xrng.NextDouble() * Math.Max(1f, ar.Size.Y - 100f)), en.Radius);
       }

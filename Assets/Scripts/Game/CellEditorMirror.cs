@@ -11,7 +11,7 @@ namespace Arena
     {
         struct CedMirrorMap { public Func<int, int, int[]> F; public bool Flip; }
 
-        static readonly CedThing[] CedRowKinds = { CedThing.Wall, CedThing.SetTrap, CedThing.Pit, CedThing.Chest, CedThing.Shifter, CedThing.Floor };
+        static readonly CedThing[] CedRowKinds = { CedThing.Wall, CedThing.SetTrap, CedThing.Pit, CedThing.Chest, CedThing.Shifter, CedThing.Floor, CedThing.LowWall };
 
         CellLayout cedSymFor, cedSymPrev;  // the grab the drag's twins are followed for (its snapshot), and the layout after its last event
 

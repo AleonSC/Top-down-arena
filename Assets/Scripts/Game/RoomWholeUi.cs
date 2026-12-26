@@ -30,7 +30,7 @@ namespace Arena
         bool CedShapeLocked => cedWholeOn && cedWholeTier > 0;
 
         /// Tools a tier variant can't use (walls, pits, stamps).
-        bool CedToolLocked(CellTool t) => CedShapeLocked && (t == CellTool.Wall || t == CellTool.Pit || t == CellTool.Stamp || t == CellTool.Node);
+        bool CedToolLocked(CellTool t) => CedShapeLocked && (t == CellTool.Wall || t == CellTool.LowWall || t == CellTool.Pit || t == CellTool.Stamp || t == CellTool.Node);
 
         /// A tier variant's walls, pits and shifting walls put back to BASE's if anything (a group move, a paste) changed them.
         void CedKeepBaseShape()
@@ -41,6 +41,7 @@ namespace Arena
             cedWhole.Walls = b.Walls;
             cedWhole.Pits = b.Pits;
             cedWhole.Shifters = b.Shifters;
+            cedWhole.LowWalls = b.LowWalls;
             cedNote = "Walls and pits are BASE's on a tier variant: draw them on BASE (EDIT AS ONE on the ROOMS tab's BASE).";
         }
         Rect cedShapeAt;
@@ -182,6 +183,8 @@ namespace Arena
             foreach (var p in l.Pits ?? new int[0][]) b.Append(string.Join(",", p)).Append(';');
             b.Append('|');
             foreach (var s in l.Shifters ?? new int[0][]) b.Append(string.Join(",", s)).Append(';');
+            b.Append('|');
+            foreach (var w in l.LowWalls ?? new int[0][]) b.Append(string.Join(",", w)).Append(';');
             return b.ToString();
         }
 

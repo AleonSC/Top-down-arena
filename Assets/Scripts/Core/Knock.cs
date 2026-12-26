@@ -56,6 +56,7 @@ namespace Arena
                 return false;
             V2 at = e.Pos;
             e.Pos = PushOutOfSolids(at, e.Radius * 0.8f);  // (the size enemies walk round walls at)
+            LowWallKnock(e);  // (LowWalls.cs)
             V2 back = e.Pos - at;
             float len = back.Length;
             return len > 0.01f && -Dot(back, move) > WallHeadOn * len * move.Length;

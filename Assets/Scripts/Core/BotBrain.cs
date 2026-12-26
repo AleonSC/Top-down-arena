@@ -93,9 +93,11 @@ namespace Arena
             return Math.Abs(diff) - maxStep < 0.25f;
         }
 
-        /// Is there a clear line between two points, no wall or pillar in the way? (Enemies don't block it.)
+        /// Is there a clear shot from a to b, no wall or pillar in the way, nor a low wall (LowWalls.cs)? (Enemies don't block it.)
         bool BotSees(V2 a, V2 b)
         {
+            if (LowWallCuts(a, b))
+                return false;
             float d = a.DistanceTo(b);
             for (float t = 20f; t < d; t += 20f)
                 if (NearSolid(a + (b - a) * (t / d), 3f))

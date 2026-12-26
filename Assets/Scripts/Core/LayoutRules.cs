@@ -49,11 +49,16 @@ namespace Arena
             LayoutAge = 0f;
             RoomsUp = false;
             ResetBossArena();  // (BossArenaGame.cs)
+            LowWallsBack();    // (LowWalls.cs)
         }
 
         /// Host, at the start of each wave: boss waves are the open arena; every other cycle (the waves between two
         /// bosses) is a random floor plan, never the same one twice running.
-        void PickLayout() => PickLayoutFor(Wave, BossNow);
+        void PickLayout()
+        {
+            LowWallsBack();  // (LowWalls.cs)
+            PickLayoutFor(Wave, BossNow);
+        }
 
         /// Host, as the run starts: the first wave's floor plan goes down now, so the hub's walls rise under the launch
         /// (Game/LaunchIntro.cs) and not after GET READY; PickLayout then finds the cycle already picked as wave 1 starts.
@@ -142,6 +147,7 @@ namespace Arena
                 Layout = lay;
                 RoomsUp = rooms;
             }
+            SyncLowWalls(s);  // which low walls are smashed (LowWalls.cs)
         }
 
         void TickLayout(float dt)

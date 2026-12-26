@@ -241,7 +241,7 @@ namespace Arena
         {
             bool hit = DkTintKey(r, "", ink.Equals(CrtStyle.Neutral) ? (Color?)null : ink, on, 10);
             icon(new Rect(r.x, r.y + 2f, r.width, r.height * 0.55f));
-            Ui.Label(new Rect(r.x, r.y + r.height * 0.55f, r.width, r.height * 0.45f - 2f), name, 8, on ? Color.white : CrtKit.SoftText(ink, false), TextAnchor.MiddleCenter, true);
+            Ui.Label(new Rect(r.x, r.y + r.height * 0.55f, r.width, r.height * 0.45f - 2f), name, name.Length * 6f > r.width ? 7 : 8, on ? Color.white : CrtKit.SoftText(ink, false), TextAnchor.MiddleCenter, true);
             if (key != KeyCode.None)
                 Ui.Label(new Rect(r.x, r.y + 1f, r.width - 3f, 10f), CedKeyName(key), 7, CrtStyle.Muted, TextAnchor.UpperRight);
             return hit;

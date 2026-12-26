@@ -12,6 +12,7 @@ namespace Arena
         public string Name;
         public int[][] Walls;     // each: x, y, w, h
         public int[][] Pits = new int[0][];  // each: x, y, w, h: voids in the floor (Pits.cs; an old round one loads square, `SquarePit`)
+        public int[][] LowWalls = new int[0][];  // each: x, y, w, h: waist-high walls (LowWalls.cs), one side `LowWalls.Thick`
         /// Traps set by hand in the Cell Editor (owner Dec 1): each kind (a `TrapKind`), x, y, w, h, phase. A spike plate or slow field is
         /// the box x, y, w, h (whole floor squares); a turret stands at x, y (w = h = 0) and goes into the nearest wall as a rolled one does;
         /// a laser runs from x, y to w, h (its two ends, not a size) and may carry two more: its motion (`LaserStill`, `LaserSweep`: slides
@@ -414,6 +415,7 @@ namespace Arena
         public sealed class Turned
         {
             public int[][] Walls, Pits, SetTraps;
+            public int[][] LowWalls = new int[0][];  // (LowWalls.cs)
             public int[][] Shifters = new int[0][];  // (shifting walls: `ShiftingWalls.Turned`)
             public int[][] Floors = new int[0][];    // (moving floors: `FloorRows.Turned`)
             public SetSpawn[] Spawns;
@@ -467,6 +469,7 @@ namespace Arena
                 for (int i = 0; i < l.Walls.Length; i++) t.Walls[i] = TurnRect(l.Walls[i], k);
                 for (int i = 0; i < l.Pits.Length; i++) t.Pits[i] = l.Pits[i].Length == 3 ? TurnPoint(l.Pits[i], k) : TurnRect(l.Pits[i], k);
                 for (int i = 0; i < l.SetTraps.Length; i++) t.SetTraps[i] = TurnSetTrap(l.SetTraps[i], k);
+                t.LowWalls = Array.ConvertAll(l.LowWalls ?? new int[0][], w => TurnRect(w, k));
                 t.Shifters = Array.ConvertAll(l.Shifters ?? new int[0][], s => ShiftingWalls.Turned(s, k, Cell));
                 t.Floors = Array.ConvertAll(l.Floors ?? new int[0][], s => FloorRows.Turned(s, k, Cell));
                 for (int i = 0; i < l.Chests.Length; i++)
@@ -499,6 +502,7 @@ namespace Arena
                 Name = l.Name, Sets = Array.ConvertAll(l.Sets ?? new CellSet[0], CellSets.Mirrored), ActiveSet = l.ActiveSet,
                 Walls = all(l.Walls, box),
                 Pits = all(l.Pits, p => p.Length == 3 ? pt(p) : box(p)),
+                LowWalls = all(l.LowWalls, box),
                 Chests = all(l.Chests, c => { var d = (int[])c.Clone(); d[1] = Cell - c[1]; return d; }),
                 Spawns = Array.ConvertAll(l.Spawns ?? new SetSpawn[0], s => s.At(Cell - s.X, s.Y)),
                 Shifters = all(l.Shifters, s => ShiftingWalls.Mirrored(s, Cell)),
@@ -785,6 +789,9 @@ namespace Arena
             foreach (var w in t.Walls)
                 if (d.X > w[0] - pad && d.X < w[0] + w[2] + pad && d.Y > w[1] - pad && d.Y < w[1] + w[3] + pad)
                     return true;
+            foreach (var w in t.LowWalls)
+                if (InPit(w, d.X, d.Y, pad))
+                    return true;
             foreach (var w in t.Pits)  // (a pit stops standing as a wall does: placed enemies keep off it)
                 if (InPit(w, d.X, d.Y, pad))
                     return true;
@@ -824,6 +831,19 @@ namespace Arena
                         to.Add(BoxToWorld(o, p));
             }
             AddBridges(to, r, plans, t => t.Pits);
+        }
+
+        /// A room's low walls from its cells' layouts, as boxes in world space (LowWalls.cs).
+        public static void AddLowWalls(List<Solid> to, ExpansionRoom r, Dictionary<long, CellPlan> plans)
+        {
+            foreach (var o in CellOrigins(r))
+            {
+                CellOf(o.X + 1, o.Y + 1, out int cx, out int cy);
+                if (plans.TryGetValue(Key(cx, cy), out var plan))
+                    foreach (var w in TurnedOf(plan).LowWalls)
+                        to.Add(BoxToWorld(o, w));
+            }
+            AddBridges(to, r, plans, t => t.LowWalls);
         }
 
         /// The NODE spot of the cell holding this point (`CellLayout.Node`, turned), in the world; false if its cell has no plan or no spot.

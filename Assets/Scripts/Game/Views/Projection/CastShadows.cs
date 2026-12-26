@@ -33,6 +33,15 @@ namespace Arena
                 foreach (var iv in pvOpen)
                     PvEdgeShadow(new V2(cast.X < 0f ? r.X0 : r.X1, iv.x), new V2(cast.X < 0f ? r.X0 : r.X1, iv.y), cast);
             }
+            foreach (var s in game.LowWallsNow)  // (LowWallLook.cs)
+            {
+                V2 low = cast * (Game.LowWallHigh / PvWallH);
+                if (PvOffScreen(s.Pos.X - s.HW - 30f, s.Pos.Y - s.HH - 30f, 0f, s.Pos.X + s.HW + 30f, s.Pos.Y + s.HH + 30f, 1f) || game.FogHidesStill(s.Pos))
+                    continue;
+                float ey = s.Pos.Y + (cast.Y < 0f ? -s.HH : s.HH), ex = s.Pos.X + (cast.X < 0f ? -s.HW : s.HW);
+                PvEdgeShadow(new V2(s.Pos.X - s.HW, ey), new V2(s.Pos.X + s.HW, ey), low);
+                PvEdgeShadow(new V2(ex, s.Pos.Y - s.HH), new V2(ex, s.Pos.Y + s.HH), low);
+            }
             if (ArOwn)
                 ArCrateShadows();  // (Views/Arena/ArenaShade.cs)
             var d = game.ActiveLayout;

@@ -1408,6 +1408,7 @@ namespace Arena
                 V2 kickWant = me.Pos;
                 me.Pos = PushOutOfProps(me.Pos, me.Def.HitR + PropPad);  // crates, barrels and a closed chest are solid (Props.cs)
                 WallKick(me, kickWant);  // a Dodge into it stops and refunds (Dodge.cs)
+                LowWallLocal(me, before, dt);  // a low wall holds a walker; a dash goes over it (LowWalls.cs)
             }
             if (!me.Downed && FoamUp())
                 me.Pos = PushOutOfFoam(me.Pos, me.Def.HitR + PropPad);  // Hazard Foam is solid to allies too (HazardFoam.cs)

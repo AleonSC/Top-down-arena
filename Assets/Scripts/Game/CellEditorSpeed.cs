@@ -343,6 +343,7 @@ namespace Arena
         static void CedGhost(Func<float, float, float, float, Rect> At, Func<float, float, float, Rect> Spot, CellLayout p, Color c, float a)
         {
             foreach (var w in p.Walls) { var r = At(w[0], w[1], w[2], w[3]); Ui.Fill(r, c.WithAlpha(a)); CrtKit.Frame(r, 1.5f, c); }
+            foreach (var w in p.LowWalls ?? new int[0][]) { var r = At(w[0], w[1], w[2], w[3]); Ui.Fill(r, c.WithAlpha(a * 0.5f)); CrtKit.Frame(r, 1f, c); }
             foreach (var t in p.Pits)
                 if (t.Length == 3) Ui.Dot(Spot(t[0], t[1], t[2]), c.WithAlpha(a), true);
                 else CrtKit.Frame(At(t[0], t[1], t[2], t[3]), 1.5f, c.WithAlpha(0.8f));
