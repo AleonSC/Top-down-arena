@@ -633,9 +633,9 @@ namespace Arena
                     py += 84f;
                 }
                 float bx = panel.x + 10f, bw = panel.width - 20f;
-                if (gridMode)  // the Rooms tab: your pieces on top, your room kits below
+                if (gridMode)  // the Rooms tab: your rooms on top, your room kits below (none while they're retired)
                 {
-                    float kitsY = DrawRoomKits(new Rect(bx, py, bw, panel.yMax - 62f - py), calm);
+                    float kitsY = Expansion.RoomKitsOn ? DrawRoomKits(new Rect(bx, py, bw, panel.yMax - 62f - py), calm) : panel.yMax - 52f;
                     DrawGridPalette(new Rect(bx, py, bw, kitsY - 10f - py), calm);
                 }
                 // Done building: back to the wave card or report (or the top-left chip, when you opened the map from there: WaveClearedUi.cs), where Next

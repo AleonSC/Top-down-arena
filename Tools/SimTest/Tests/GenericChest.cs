@@ -105,6 +105,7 @@ static partial class Program
         me.Relic = RelicId.None;
 
         // A room kit: taking it adds a team kit; none while the team's kits are full (the vectors instead, via the opening).
+        Expansion.RoomKitsOn = true;  // (retired: RoomKits.cs)
         g.Loots.Clear(); g.RoomTokens.Clear();
         Check(drop(me, GenericDrop.RoomKit), "RoomKit: a room kit to take or discard");
         var kl = g.Loots.Values.FirstOrDefault(l => l.Owner == me.Id && l.Kind == LootKind.Kit);
@@ -118,6 +119,7 @@ static partial class Program
         g.Loots.Clear();
         Check(!drop(me, GenericDrop.RoomKit) && g.Loots.Count == 0, "no room kit while the team's kits are full");
         g.RoomTokens.Clear();
+        Expansion.RoomKitsOn = false;
 
         // Outside a Grid run a piece or kit can't be had: the vectors instead.
         foreach (var gg in new[] { g, cg }) gg.Diff.Set(DiffKnob.ArenaExpanding, 0f);

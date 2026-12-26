@@ -142,6 +142,7 @@ static partial class Shot {
   }
   static void Main(string[] args) {
     if (Environment.GetEnvironmentVariable("RANDOM") == null) Game.SeedForTests(1);  // the same rolls every run, so uishots.sh -r can compare pixels (RANDOM=1: as random as the game)
+    Expansion.RoomKitsOn = Environment.GetEnvironmentVariable("ROOMKITS") != null;  // ROOMKITS=1: the retired room kits back on (KITS, KITTOAST and KITSPENT need it)
     PickView(args.Length > 4 ? args[4] : "hud");
     Shot.args = args; wave = int.Parse(args[1]); seconds = float.Parse(args[2]); players = int.Parse(args[3]);
     UnityEngine.Screen.width = 1280; UnityEngine.Screen.height = 720;

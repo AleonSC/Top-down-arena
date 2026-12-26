@@ -417,6 +417,7 @@ static partial class Program
             g.Loots.Clear(); g.RoomTokens.Clear();
             var hostLoot = typeof(Game).GetMethod("HostLoot", flags);
             int kitsTaken = 0, scrapped = 0;
+            Expansion.RoomKitsOn = true;  // (retired: RoomKits.cs)
             bool shopKits = true, oneKit = true;
             for (int round = 0; round < 2; round++)
             {
@@ -437,6 +438,7 @@ static partial class Program
                 if (round == 1 && g.RoomTokens.Count == tok0 && owner.Vectors > v0) scrapped++;
                 g.Loots.Clear();
             }
+            Expansion.RoomKitsOn = false;
             Check(oneKit && shopKits && kitsTaken == 1 && scrapped == 1, "Expanding arena: a won room also drops one Shop room kit card; taking it gives the team the kit, scrapping it gives vectors");
             foreach (var gg in new[] { g, cg }) gg.Diff.Set(DiffKnob.ArenaExpanding, 0f);
             g.ChallengePhase = RoomPhase.None; g.ChallengeNow = ChallengeKind.None; g.RoomIn.Clear(); g.RoomTokens.Clear();

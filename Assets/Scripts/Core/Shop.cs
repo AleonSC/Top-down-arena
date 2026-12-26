@@ -264,7 +264,7 @@ namespace Arena
                     p.ReviveToken = true;
                     break;
                 case ShopAction.RoomKit:  // the Black Market sells a Floor kit to the team (Docs/RoomModifiers.md)
-                    if (!shopping || p.Vectors < RoomKitPrice || !ExpandingOn || RoomTokens.Count >= Expansion.MaxTokens)
+                    if (!shopping || p.Vectors < RoomKitPrice || !KitRoom)
                         return;
                     p.Vectors -= RoomKitPrice;
                     GrantRoomToken(Expansion.FloorToken(expandSeed, Wave * 7 + id, Expanded, RoomTokens));
