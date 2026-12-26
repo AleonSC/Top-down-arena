@@ -17,6 +17,16 @@ namespace Arena
         /// How far a figure reaches from the middle of its foot as it turns, and how high it starts and ends.
         struct PwFit { public float Wide, Low, High; }
         readonly Dictionary<int, PwFit> pwFits = new Dictionary<int, PwFit>();
+
+        /// A boss on the Game Mode page whose reach is mostly a blade or a tail: fitted whole it would stand there small, so it's drawn
+        /// `Grow` times as big, in a picture `Across` times as wide, and turns round a point `Back` behind its foot (the middle of a long body).
+        struct PwNear { public float Grow, Across, Back; }
+        static readonly Dictionary<EnemyType, PwNear> PwNearer = new Dictionary<EnemyType, PwNear>
+        {
+            [EnemyType.Duelist] = new PwNear { Grow = 1.75f, Across = 1.6f },
+            [EnemyType.Devourer] = new PwNear { Grow = 1.8f, Across = 1.6f, Back = 65f },
+        };
+
         readonly List<Vector2> pwPoints = new List<Vector2>();
 
         // --- Players ---------------------------------------------------------------------------------------------------
@@ -144,9 +154,16 @@ namespace Arena
             bool pair = type == EnemyType.ReaperOfDusk;  // (the Twin Reapers, side by side)
             var fit = PwFitOf(type, pair);
             float speed = lively ? 1f : 0.35f, zoom = Mathf.Min(PwFitMost, PwZoomFor(fit, size)), reach = size * 0.5f * PwFitPad;
-            float face = facing ?? t * 0.9f * speed + (int)type;
-            PwShow("enemy " + (int)type, new PwShot { On = center, Zoom = zoom, Up = (fit.Low + fit.High) * 0.5f, Tilt = PwTiltFigure },
-                new Rect(center.X - reach, center.Y - reach, reach * 2f, reach * 2f), () => PwDrawEnemy(type, pair, face, t, lively, facing.HasValue));
+            float face = facing ?? t * 0.9f * speed + (int)type, across = reach;
+            var mid = V2.Zero;
+            if (facing.HasValue && PwNearer.TryGetValue(type, out var near))
+            {
+                zoom *= near.Grow;
+                across *= near.Across;
+                mid = V2.FromAngle(face) * -near.Back;
+            }
+            PwShow("enemy " + (int)type, new PwShot { At = mid, On = center, Zoom = zoom, Up = (fit.Low + fit.High) * 0.5f, Tilt = PwTiltFigure },
+                new Rect(center.X - across, center.Y - reach, across * 2f, reach * 2f), () => PwDrawEnemy(type, pair, face, t, lively, facing.HasValue));
         }
 
         /// `held`: it faces just that way, also one that would look at you or turn by itself (the Hive Queen, the Singularity...).
