@@ -95,6 +95,7 @@ namespace Arena
             public bool Boss, Big, Spawning;
             public V2 Tip, TipV;  // how far a blow has it tipped (its head's way, a unit of height), and the spring's speed (Bodies.cs)
             public float WallAt = -9f;  // when it was last shoved into a wall (Bodies.cs)
+            public bool Up;       // it was in the air last frame (LaunchLook.cs)
             public float BlowHard, BlowAt;  // how hard the last shot that hit it was, and when (BodyBlows.cs)
             public Enemy E;
             public bool Portal;  // a spawn portal: shutting isn't a death, and a sealed one has its own flash (SpawnPortalLook.cs)
@@ -759,6 +760,7 @@ namespace Arena
                 ChargeHitCheck(e);  // a full Railgun or Warhammer charge landing: hold a moment (ChargeCameraFx.cs)
             }
             Flinch(e, s, !fresh && struck && !spawning, lost, dt);  // tipped by a blow, a shot or a blast (Bodies.cs)
+            LaunchSeen(e, s, fresh);  // thrown in the air, or landing (LaunchLook.cs)
             s.E = e;
             s.Pos = e.Disp; s.Hp = e.Hp; s.Max = e.MaxHp; s.Rot = EnemyRotation(e, t);
             s.R = e.Type == EnemyType.Singularity ? e.Def.Radius : e.Radius;

@@ -124,6 +124,7 @@ namespace Arena
                     s.Thrust = true;
                     s.Heavy = true;
                     s.Knock = RocketPunchKnock;
+                    s.Launch = LaunchAir;  // up in the air (Launch.cs)
                     BroadcastFx(FxKind.KnuckleChain, p.Pos, p.Pos + V2.FromAngle(aim) * MeleeReach(p, reach), ArcBlue, p.Id * 10 + 3, RocketPunchDur, Sfx.KnuckleRocket);  // (Pos2: how far the fist flies)
                     return true;
                 }

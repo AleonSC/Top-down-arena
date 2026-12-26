@@ -11,7 +11,7 @@ namespace Arena
     ///     forward a little on your own game (LocalLanceStep).
     ///   - Impact: an enemy a Lance swing shoved that is still sliding fast (ImpactArmed px or more of the push left) and meets
     ///     another enemy: both take ImpactDmg and the one it hits slides on with ImpactCarry of the push (armed too, so a good
-    ///     shove bowls a line). Into the arena wall: WallImpactDmg and a WallImpactStun. Heavy enemies and bosses aren't
+    ///     shove bowls a line). Into a wall: WallImpactDmg and a WallImpactStun. Heavy enemies and bosses aren't
     ///     shoved, so they never take it (Knock.cs calls in from TickKnock).
     ///   - Alt (the weapon-action key): Hook & Haul. The lance shoots out to the enemy nearest your cursor (up to HookRange),
     ///     hooks it and hauls it to your tip, stunned; your next press is the Breaching Thrust (Player.LancePrimed).
@@ -260,7 +260,7 @@ namespace Arena
             }
         }
 
-        /// A Lance-shoved enemy still sliding fast hits the arena wall at `at`: WallImpactDmg and a WallImpactStun (in place of the
+        /// A Lance-shoved enemy still sliding fast hits a wall at `at`: WallImpactDmg and a WallImpactStun (in place of the
         /// ordinary wall slam), and the slide stops.
         void LanceWallImpact(Enemy e, V2 at)
         {

@@ -66,6 +66,17 @@ static partial class Program
                 Run(s, dt, 0.6f, null, calm);
                 Check(!g.Enemies.ContainsKey(e.Id) && g.PitKills == pk + 1 && me.Run.Kills == kills + 1, "an enemy shoved into a pit dies, the kill to whoever hit it");
 
+                // launched (Launch.cs): carried over it by the shove, and in as it comes down
+                var up = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Grunt, pit.Pos - across * (half + 40f), 0f, 0, false });
+                keep.Add(up.Id); up.T = 5f; up.LastHitBy = 1; up.SpawnT = 0f;
+                typeof(Game).GetMethod("Launch", flags).Invoke(g, new object[] { up, Game.LaunchAir, false });
+                typeof(Game).GetMethod("KnockEnemy", flags).Invoke(g, new object[] { up, across * (half + 40f) });
+                Run(s, dt, 0.5f, null, calm);
+                bool over = g.Enemies.ContainsKey(up.Id) && g.PitAt(up.Pos) >= 0;
+                Run(s, dt, 0.4f, null, calm);
+                Check(over && !g.Enemies.ContainsKey(up.Id), "one thrown in the air hangs over the pit, and falls in as it lands");
+                pk = g.PitKills - 1;
+
                 // walking: never in
                 var w2 = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Grunt, pit.Pos - across * (half + 40f), 0f, 0, false });
                 keep.Add(w2.Id); w2.T = 5f; w2.SpawnT = 0f;

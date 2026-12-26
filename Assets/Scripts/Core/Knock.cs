@@ -14,6 +14,7 @@ namespace Arena
         public const float KnockFxEvery = 0.25f; // at most one streak per enemy this often
         public const float KnockFxDur = 0.45f;
         public const float WallSlamMin = 8f;      // a push must lose at least this many px to the wall to hurt
+        public const float WallHeadOn = 0.35f;   // a wall inside the arena stops a push this straight into it (1 head-on, 0 along it)
         public const float WallSlamBase = 6f, WallSlamPerPx = 0.12f, WallSlamMax = 40f;  // slam damage: base + per px of push the wall ate, capped
 
         /// Knock `e` by `delta` (direction × distance): it slides there over KnockTime.
@@ -47,6 +48,19 @@ namespace Arena
             KnockEnemy(e, (away.IsZero ? RandDir() : away) * dist);
         }
 
+        /// A shoved enemy meeting a wall inside the arena is kept out of it; true if that stopped it, as the arena's edge does. One that
+        /// only grazes it slides on along it. Bosses go through walls.
+        bool KnockWall(Enemy e, V2 move)
+        {
+            if (!LayoutOn || e.Def.IsBoss)
+                return false;
+            V2 at = e.Pos;
+            e.Pos = PushOutOfSolids(at, e.Radius * 0.8f);  // (the size enemies walk round walls at)
+            V2 back = e.Pos - at;
+            float len = back.Length;
+            return len > 0.01f && -Dot(back, move) > WallHeadOn * len * move.Length;
+        }
+
         /// Each tick, for each enemy: travel some of a push still to go.
         void TickKnock(Enemy e, float dt)
         {
@@ -58,6 +72,8 @@ namespace Arena
             V2 want = e.Pos + move;
             e.Pos = ClampToArena(want, e.Radius);
             float lost = (want - e.Pos).Length;
+            if (KnockWall(e, move))
+                lost = (want - e.Pos).Length;
             if (lost > 0.01f && e.ImpactBy > 0 && len - step + lost >= ImpactArmed)
             {
                 LanceWallImpact(e, e.Pos + (want - e.Pos).Normalized() * e.Radius);  // a Lance shove still sliding fast (Lance.cs)
@@ -68,7 +84,7 @@ namespace Arena
                 if (e.KnuckleSlamBy > 0)
                     KnuckleWallSlam(e);  // a Drive Punch sent it: the Arc Knuckles' Wall Slam (ArcKnucklesBrawl.cs)
                 e.ImpactBy = 0;
-                // Slammed into the arena wall: the push that's left is spent as damage, and the slide stops.
+                // Slammed into the arena's edge or a wall inside it: the push that's left is spent as damage, and the slide stops.
                 float dmg = Math.Min(WallSlamMax, WallSlamBase + WallSlamPerPx * (len - step + lost));
                 e.KnockLeft = V2.Zero;
                 e.KnockSpeed = 0f;

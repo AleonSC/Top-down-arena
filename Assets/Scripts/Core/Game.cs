@@ -1056,6 +1056,7 @@ namespace Arena
                 // Heat: full after about 0.4 s of steady hits, gone about 0.5 s after they stop (drawing only).
                 e.FlashHeat = e.Flash > 0f ? Math.Min(1f, e.FlashHeat + dt * FlashHeatUp) : Math.Max(0f, e.FlashHeat - dt * FlashHeatDown);
                 e.Flash = Math.Max(0f, e.Flash - dt);
+                TickAir(e, dt * WorldRate);  // Launch.cs
             }
             foreach (var p in Players.Values)
             {

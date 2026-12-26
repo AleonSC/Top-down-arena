@@ -383,7 +383,8 @@ static partial class Program
         Check(Math.Abs(dealt[5] - Want(5)) < 0.5f, "Comet Leap's landing ring hits where you come down (" + dealt[5] + ")");
         Check(Math.Abs(dealt[8] - Want(8)) < 0.5f, "Full Moon hits all round (" + dealt[8] + ")");
         Check(eclipseWaits && heard.Contains(Sfx.GreatWindup), "Eclipse winds up first, and the blade lifting is heard");
-        Check(Math.Abs(dealt[9] - (Want(9) + baseDmg * Game.EclipseRingMult)) < 0.5f && dealt[9] > 4f * dealt[0], "then the lance and its ring land hard (" + dealt[9] + ")");
+        Check(Math.Abs(dealt[9] - (Want(9) + baseDmg * Game.EclipseRingMult) * Game.LaunchMult) < 0.5f && dealt[9] > 4f * dealt[0],
+            "then the lance and its ring land hard, on what Full Moon threw in the air: +25% (" + dealt[9] + ")");
         Check(heard.Contains(Sfx.GreatRend), "and the lance is heard");
         Step(1, true, false);
         Check(me.GreatStep == 1, "after Eclipse the chain starts over");

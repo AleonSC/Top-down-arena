@@ -574,6 +574,7 @@ namespace Arena
         EarthballHurl,
         EmbolusRecall,
         EmbolusThrow,
+        EnemyLaunch,
         EnemyShot,
         ExcaliburBurst,  // Knight ability (KnightAbilitySoundBank.cs)
         ExcaliburDraw,  // Knight ability (KnightAbilitySoundBank.cs)
@@ -2031,7 +2032,9 @@ namespace Arena
         public float FsgSmokeT;              // host: in a Five Shadow Gong smoke cloud (it shoots slower; FiveShadowGong.cs)
         public float SmokeT;                 // host: jammed in a Grenade Launcher smoke cloud (no attacking; GrenadeLauncher.cs)
         public float DazeT, DazeImmuneT;    // host: dazed by a close-in hit (no attacking), and until it can be dazed again (Daze.cs)
-        public float BsLiftT;               // host: thrown in the air by the Blood Brawler's Heart Lift (BloodBrawler.cs)
+        public float AirT, AirMax;          // replicated: thrown in the air by a heavy move, seconds left and in all (Launch.cs)
+        public float AirFrom;               // how high it already was as it was thrown (drawing)
+        public float AirRestT;              // host: just landed, can't be launched again yet
         public float StunT;                 // host: stunned (Daze.cs Stun): held like FrozenT, but shown as stars over its head, not ice
         public int PsBy;                    // host: the player possessing it (Possess.cs; 0: nobody): it follows them, has no AI and is no one's target
         public bool Dazed;                  // replicated, for the stars over its head

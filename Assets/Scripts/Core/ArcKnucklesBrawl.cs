@@ -253,6 +253,7 @@ namespace Arena
                         s.Knock = KnuckleQuakeKnock0 + (KnuckleQuakeKnock1 - KnuckleQuakeKnock0) * c;
                         s.Power = c;
                         s.Heavy = true;
+                        s.Launch = k == 0 ? LaunchAir : 0f;  // up in the air (Launch.cs)
                         s.Sound = Sfx.KnuckleSlam;
                     }
                     BroadcastFx(FxKind.KnuckleStep, p.Pos, p.Pos + V2.FromAngle(aim) * r, c >= 1f ? ArcGold : ArcBlue, p.Id * 10 + 4, KnuckleLand[3] + 0.7f + KnuckleAftershock * extra, Sfx.None);

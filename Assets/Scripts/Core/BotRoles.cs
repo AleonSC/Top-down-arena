@@ -10,6 +10,7 @@ namespace Arena
     public partial class Game
     {
         const float FocusPull = 120f;  // px nearer an enemy counts for each teammate aiming at it
+        const float LaunchFocus = 400f;  // ...and for one up in the air, in reach
         Enemy botRoleTarget;           // what the bot's fighting this tick (BotTargets), for RolePlace
 
         /// Teammates aiming at e (their aim point on it), so the team piles onto one enemy.
@@ -29,7 +30,7 @@ namespace Arena
             float hp = e.MaxHp > 0f ? Math.Max(0f, Math.Min(1f, e.Hp / e.MaxHp)) : 1f;
             if (d > WeaponRange(me) + e.Radius + 40f)
                 return d;  // out of reach: just as far as it is (the bot doesn't walk off after a focused one through a crowd)
-            return d * (0.7f + 0.3f * hp) - FocusPull * TeamFocusOn(me, e);
+            return d * (0.7f + 0.3f * hp) - FocusPull * TeamFocusOn(me, e) - (Airborne(e) ? LaunchFocus : 0f);  // (thrown in the air: every hit counts for more, Launch.cs)
         }
 
         /// Where the bot stands for its role: a Tank on the team's side of its target (between the two), the others

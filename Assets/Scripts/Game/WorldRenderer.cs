@@ -445,7 +445,7 @@ namespace Arena
                 {
                     if (MysteryWarp(e.Disp, e.Id, e.Def.Radius))  // (a mystery room just opened: its enemies warp in last, MysteryDoorLook.cs)
                         continue;
-                    PvAloft(BsLiftOf(e));  // (the 3D view: thrown up by the Blood Brawler)
+                    PvAloft(LiftOf(e));  // (the 3D view: thrown in the air, LaunchLook.cs)
                     PvStandEnemy(e);  // (a camera view: stood up, shown through walls in 3D, Views/Projection)
                     DrawEnemy(e, t);
                     PvEnemyDone();

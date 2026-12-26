@@ -24,7 +24,7 @@ namespace Arena
             {
                 float n = EfNoise(seed * 5 + i), up = i == 0 ? h : h * (0.52f + 0.1f * n), lean = (i == 0 ? 0.34f : 0.5f) + 0.1f * n;
                 V2 d = V2.FromAngle(ang + (i == 0 ? 0.1f * n : i == 1 ? 1.05f : -1f)), f = at + (i == 0 ? V2.Zero : d * (h * 0.14f));
-                EfCrystal(EfV(f, -2f), EfV(f + d * (up * lean), up), up * 0.17f + 1.2f, low, col, 0.55f + 0.08f * n);
+                EfCrystal(EfV(f, pvAloft - 2f), EfV(f + d * (up * lean), pvAloft + up), up * 0.17f + 1.2f, low, col, 0.55f + 0.08f * n);
             }
             return true;
         }
@@ -43,6 +43,7 @@ namespace Arena
         {
             foreach (var f in efFrozen)
             {
+                PvAloft(LiftOf(f.E));  // (thrown in the air, ice and all: LaunchLook.cs)
                 EfBegin(f.Pos, EfHand);
                 if (f.E.Frozen && !LeapCaged(f.E) && !(fxOn && (DrawBloodIce(f.E, f.Pos, f.R, t) || DrawTombSpires(f.E, f.Pos, f.R, t))))
                 {
@@ -57,6 +58,7 @@ namespace Arena
                 DrawFrostChill(f.E, f.Pos, f.R);  // the Frost Lance's chill and its pips, on the floor
                 EfUp();
                 EfEnd();
+                PvAloft(0f);
             }
             efFrozen.Clear();
         }
@@ -92,10 +94,10 @@ namespace Arena
                 {
                     int s = i % sides;
                     V2 d = V2.FromAngle(MathX.Tau * s / sides + seed * 0.7f);
-                    p[k, i] = EfV(at + d * (w * (1f + 0.1f * EfNoise(seed * 31 + s * 5 + k * 17))), tall * u * (k == 0 || k == rings ? 1f : 1f + 0.09f * EfNoise(seed * 13 + s * 11 + k * 3)));
+                    p[k, i] = EfV(at + d * (w * (1f + 0.1f * EfNoise(seed * 31 + s * 5 + k * 17))), pvAloft + tall * u * (k == 0 || k == rings ? 1f : 1f + 0.09f * EfNoise(seed * 13 + s * 11 + k * 3)));
                 }
             }
-            Vector3 mid = EfV(at, tall * 0.45f);
+            Vector3 mid = EfV(at, pvAloft + tall * 0.45f);
             Rgba low = col.Mix(new Rgba(0.2f, 0.5f, 0.85f), 0.45f), high = col.Mix(Rgba.White, 0.35f);
             for (int side = 0; side < 2; side++)  // the far side first, behind the body
             {

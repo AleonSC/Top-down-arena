@@ -1341,6 +1341,7 @@ namespace Arena
                 dmg *= e.MarkMult;
             dmg *= BrittleDmgMult(e);  // cracked by earth (Brittle.cs)
             dmg *= OpenedMult(e);  // left open by a perfect parry (PerfectDodge.cs)
+            dmg *= AirMult(e, attacker);  // thrown in the air (Launch.cs)
             if (e.IceT > 0f && IceFrozen(e))
                 dmg *= e.IceMult;  // the mastered Blood Freeze (BloodFreeze.cs)
             if (attacker > 0)

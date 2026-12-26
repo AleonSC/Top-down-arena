@@ -54,7 +54,7 @@ namespace Arena
         public const float CrossReach = 112f, CrossArc = 110f, CrossSecond = 0.265f;
         public const float BackstepReach = 126f, BackstepArc = 190f, BackstepWall = 0.7f;
         public const float LeapRadius = 88f, LeapKnock = 60f;
-        public const float MoonReach = 108f, MoonWall = 0.5f;
+        public const float MoonReach = 108f, MoonWall = 0.5f, MoonAir = 0.95f;
         public const float EclipseReach = 290f, EclipseHalfWidth = 34f, EclipseRing = 120f, EclipseRingAt = 130f, EclipseRingMult = 0.65f, EclipseWall = 1.2f, EclipseKnock = 60f;
         public const float GreatWaveDmg = 45f;  // an Eclipse sword wave (an extra projectile each)
 
@@ -142,6 +142,7 @@ namespace Arena
                 {
                     var s = GreatSwing(p, aim, MoonReach, 360f, hit, d.Wind, m);
                     s.Heavy = true;
+                    s.Launch = MoonAir;  // up in the air, long enough for the Eclipse to catch it there (Launch.cs)
                     SteelWall(p, aim, s.Reach, MathX.Pi, MoonWall, d.Wind);
                     break;
                 }
