@@ -321,7 +321,7 @@ The lobby fits about 8 class cards in a row before they get too small.
   graphics card draws it (the real `View.shader` and `Figures.shader`, on Mesa) against the processor's version, pixels apart, and `out/<name>-gpu.png` / `-cpu.png`; `-bloom.png` is as bright as the game shows it, so judge looks by that one (Docs/ViewGpu.md);
   in a menu mode (`lobby`, `cosmetics`...) the menu's 3D previews instead, with `gpu.py <name> -o` (
   needs `apt-get install glslang-tools spirv-cross libegl1 libgl1-mesa-dri`, `pip install moderngl numpy pillow`). `GPU=2`: models as triangles. A new model: `Tools/Models/check.py` says if it goes around the kit.
-- **A melee weapon's swing:** `Tools/Preview/melee.sh <out> <WeaponId>,<from>,<to>,<every> ["<label>=<step>,<flinch>,<kill 0-2>" ...]`: its real swings on three enemies in the 3D view,
+- **A melee weapon's swing:** `Tools/Preview/melee.sh <out> <WeaponId>,<from>,<to>,<every> ["<label>=<step>,<flinch>,<kill 0-2>[,<flow 0-1>]" ...]`: its real swings on three enemies in the 3D view,
   a row of frames per look to `out/<out>.png` (`MELEEHP=10`: they die; `ANIM=1`: a looping `.webp` a row too; needs what `gpu.py` needs).
 - **The 3D view's effects:** `python3 Tools/Preview/fxaudit.py cast|fire|alt|fx|all [<sheet>]` (or a list of your own, `ShotFxAudit.cs`) draws every ability, weapon and effect by itself as the
   graphics card does, a labelled sheet per 24 to `out/<sheet>-1.png`, and `out/<sheet>.tsv`: how much of each effect lies on the floor (1: flat). Look a new effect over with it (Docs/Views.md, "Effects"; needs what `gpu.py` needs).

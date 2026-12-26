@@ -145,9 +145,13 @@ class JuiceCheck {
     Check(greenSparks >= beforeOrb + 8 && countParts(14, -1f) >= 1, "picking up a health orb pulses green on you, a + rising off you");  // (OrbLook.cs DataBurst: 8 sparks for a small orb, PPlusUp)
 
     // Dust: setting off kicks up a puff at your feet.
-    int beforeDust = countParts(4, -1f);
+    set("partN", 0);  // (none left from before: old dust fading out would hide the new)
+    for (int i = 0; i < 4; i++) frame();
+    int stillDust = countParts(4, -1f);
+    set("partN", 0);
     for (int i = 0; i < 4; i++) { me.Disp = me.Disp + new V2(6f, 0f); frame(); }
-    Check(countParts(4, -1f) > beforeDust, "setting off kicks up a puff of dust");
+    int offDust = countParts(4, -1f);
+    Check(offDust > stillDust, "setting off kicks up a puff of dust (" + offDust + ", standing still " + stillDust + ")");
 
     // Weather: a path brings its own (Frozen Lake: snow).
     g.CurrentPath = PathId.FrozenLake; g.PathFrom = 1; g.PathTo = 99;

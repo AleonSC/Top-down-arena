@@ -1350,13 +1350,23 @@ namespace Arena
             float L = reach * 0.98f, w = 7.6f;
             if (WpPose(o, alpha, "Greatsword"))  // (the 3D view: Views/Models/WeaponBlender.cs)
             {
+                // (raised by greatUp, the hands pushed out by greatPush: GreatswordLook.cs)
+                float flat = Mathf.Cos(greatUp), rise = Mathf.Sin(greatUp);
+                V2 h = o + V2.FromAngle(greatAim) * greatPush;
+                wpSlope = rise / Mathf.Max(0.05f, flat);
                 wpHot = Rgba.White.WithAlpha(bright ? 0.8f : 0f);
-                WpAdd("Greatsword", o + dir * 17f, dir);
-                WpAdd("GreatswordBlade", o + dir * gx, dir, 1f, (L - gx) / 85.5f);
-                WpArms(o + dir * 30f, o + dir * 17f, dir);
+                wpZ = 17f * rise;
+                WpAdd("Greatsword", h + dir * (17f * flat), dir);
+                wpZ = gx * rise;
+                WpAdd("GreatswordBlade", h + dir * (gx * flat), dir, 1f, (L - gx) / 85.5f);
+                wpZ = 30f * rise;
+                WpArm(1, h + dir * (30f * flat), dir);
+                wpZ = 17f * rise;
+                WpArm(-1, h + dir * (17f * flat), dir);
                 WpDone();
                 return;
             }
+            o = o + V2.FromAngle(greatAim) * greatPush;
             Rgba armc = arm.A > 0f ? arm : new Rgba(0.29f, 0.66f, 0.61f), dark = new Rgba(0.05f, 0.1f, 0.1f, alpha), leather = new Rgba(0.72f, 0.56f, 0.34f, alpha), hide = new Rgba(0.16f, 0.11f, 0.06f, alpha);
             V2 h1 = o + dir * 17f, h2 = o + dir * 31f;
             Line(o - side * 3f, h1, 7.2f, dark);

@@ -168,8 +168,7 @@ namespace Arena
             if (WpPose(o, alpha, "BoStaff"))  // (the 3D view: Views/Models/WeaponBlender.cs)
             {
                 WpAdd("BoStaff", c, dir);
-                float right = (h1 - o).X * -fwd.Y + (h1 - o).Y * fwd.X, left = (h2 - o).X * -fwd.Y + (h2 - o).Y * fwd.X;
-                WpArms(right >= left ? h1 : h2, right >= left ? h2 : h1, dir);
+                WpArms(h1, h2, dir);  // (each hand keeps its place on the staff through every move)
                 WpDone();
                 return;
             }
@@ -295,7 +294,7 @@ namespace Arena
             {
                 // The return to the carry: turn to where you aim now and settle into the held pose exactly, then hand over to it.
                 seen.ModelEnd = span;
-                if (tm >= BoTotal[mv])
+                if (T >= span)
                     return true;
                 fade = 1f;
                 var ks = BoKeys[mv];

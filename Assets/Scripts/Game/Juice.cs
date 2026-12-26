@@ -253,7 +253,7 @@ namespace Arena
             glyphSeen.Clear();  // GlyphStylusLook.cs
             clotFullAt.Clear(); clotHandAt.Clear(); clotIdle.Clear(); clotShownD.Clear(); clotWalked.Clear(); clotsFlying.Clear();  // GoreMortarLook.cs
             gsTrails.Clear();  // GreatStarLook.cs
-            greatBladeAng.Clear(); greatBladeAt.Clear(); greatMoveViews.Clear(); greatSlashCount.Clear(); greatSlashN.Clear(); greatWheelShown.Clear();  // GreatswordLook.cs
+            greatBlades.Clear(); greatFroms.Clear(); greatMoveViews.Clear(); greatSlashCount.Clear(); greatSlashN.Clear(); greatWheelShown.Clear();  // GreatswordLook.cs
             gustHeading.Clear(); gustLastDisp.Clear();  // GustGateLook.cs
             halberdNewest.Clear(); rendTrail.Clear();  // HalberdLook.cs
             hamNewest.Clear(); hamShown.Clear();  // HammerSwingLook.cs
@@ -270,6 +270,7 @@ namespace Arena
             standVis.Clear();  // LastStandLook.cs
             cycles.Clear();  // LightCycleTrail.cs
             mfDisp.Clear();  // MammothFallLook.cs
+            flowBodies.Clear();  // MeleeFlow.cs
             hammerS.Clear(); hammerSAt.Clear(); meleeFlip.Clear(); meleeNewest.Clear(); swingFrom.Clear(); swingTo.Clear();  // MeleeLooks.cs
             vanishEnd.Clear(); vanishLast.Clear(); vanishPeak.Clear();  // NinjaLooks.cs
             nodViews.Clear();  // NodachiLook.cs
@@ -289,6 +290,7 @@ namespace Arena
             tkViews.Clear();  // TidalTuskerLook.cs
             horseFlash.Clear(); horseFrac.Clear(); horseGhost.Clear();  // TrojanHorseLook.cs
             tpSeen.Clear();  // TwinPistolsLook.cs
+            ttFlows.Clear();  // TwinTessenLook.cs
             vgViews.Clear();  // VowguardLook.cs
             wallTouchLvl.Clear();  // WallTouchLook.cs
             ClearBodies();  // Bodies.cs

@@ -174,6 +174,9 @@ namespace Arena
                 halberdNewest[id] = fx;
             else
                 return;  // a newer step by the same player has taken over
+            foreach (var next in game.Effects)
+                if (next.Kind == FxKind.HalberdStep && next.T < fx.T && HalberdOwnerOf(next) == id)
+                    return;  // (one that began this frame, still to be drawn: not two halberds at once)
             float end = HalberdMotion.StepTotal(step) - HalberdMotion.Recover;
             if (owner != null && c > end)  // coming back to the ready: turn to where you are aiming now
             {

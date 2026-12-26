@@ -2,14 +2,15 @@ using System; using System.Collections.Generic; using System.Linq; using System.
 // MELEECLIP=<WeaponId>,<from frame>,<to frame>[,<every>]: you with that weapon, Fire held, three grunts in front of you, the real game run from its first
 // swing; each frame (60 a second) as it goes to the graphics card: x-000.gpu, ... (GPU=1 VIEW=3d; melee.sh runs it, draws them and lays them side by side).
 //   MELEEFOE=<EnemyType> (default Grunt), MELEEHP=<health> (default: they don't die), MELEEAIM=<deg>, MELEEZOOM=<z> (default 2.6)
-//   MELEELOOK=<step>,<flinch>,<kill 0-2> (Bodies.cs: how far you step, how far they tip, how a kill ends; default 1,1,2; 0,0,0: as before)
+//   MELEELOOK=<step>,<flinch>,<kill 0-2>[,<flow 0-1>] (Bodies.cs: how far you step, how far they tip, how a kill ends; MeleeFlow.cs: the moves run
+//   into each other; default 1,1,2,1; 0,0,0: as before)
 static partial class Shot {
   static bool MeleeClip(string name, Action frame) {
     var env = Environment.GetEnvironmentVariable("MELEECLIP"); if (env == null) return false;
     Func<string, string, string> var_ = (k, no) => Environment.GetEnvironmentVariable(k) ?? no;
     var q = env.Split(','); var w = Defs.WeaponOf((WeaponId)Enum.Parse(typeof(WeaponId), q[0], true)); int from = int.Parse(q[1]), to = int.Parse(q[2]), every = q.Length > 3 ? int.Parse(q[3]) : 1;
     var look = var_("MELEELOOK", "1,1,2").Split(','); var st = BindingFlags.NonPublic | BindingFlags.Static; const BindingFlags inst = BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance;
-    typeof(ArenaApp).GetField("lungeK", st).SetValue(null, F(look[0])); typeof(ArenaApp).GetField("flinchK", st).SetValue(null, F(look[1])); typeof(ArenaApp).GetField("killLook", st).SetValue(null, int.Parse(look[2]));
+    typeof(ArenaApp).GetField("lungeK", st).SetValue(null, F(look[0])); typeof(ArenaApp).GetField("flinchK", st).SetValue(null, F(look[1])); typeof(ArenaApp).GetField("killLook", st).SetValue(null, int.Parse(look[2])); ArenaApp.MeleeFlowOff = look.Length > 3 && look[3] == "0";
     float hp = F(var_("MELEEHP", "0")), aim = F(var_("MELEEAIM", "0")) * MathX.Pi / 180f, zoom = F(var_("MELEEZOOM", "2.6"));
     var type = (EnemyType)Enum.Parse(typeof(EnemyType), var_("MELEEFOE", "Grunt"), true);
     var g = host.Game; g.Bot = false;
