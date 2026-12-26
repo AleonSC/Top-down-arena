@@ -12,12 +12,18 @@ namespace Arena
     {
         static readonly Rgba HbGold = new Rgba(1f, 0.84f, 0.43f), HbWhite = new Rgba(1f, 0.97f, 0.88f), HbMint = new Rgba(0.47f, 1f, 0.69f);
 
-        /// The sword of light, point down at `tip`, `s` times the mockup's size, `a` visible, `glow` 0..1.
-        void DrawHbSword(V2 tip, float s, float a, float glow, float t)
+        /// The sword of light, point down at `tip`, `s` times the mockup's size, `a` visible, `glow` 0..1; `up`: how high that is over the floor.
+        void DrawHbSword(V2 tip, float s, float a, float glow, float t, float up = 0f)
         {
             System.Func<float, float, V2> P = (x, y) => tip + new V2(x * s, -y * s);
             if (fxOn)
                 GlowDisc(P(0f, 95f), 150f * s, HbGold, 0.32f * glow * a);
+            if (AbThing("HallowedBlade"))  // (the 3D view: its model, Views/Models/AbilityRelics.cs)
+            {
+                PvFloor();
+                AbHallowed(tip + new V2(0f, up), up, s, a, glow, t);
+                return;
+            }
             Quad(P(-18f, 128f), P(18f, 128f), P(10f, 10f), P(-10f, 10f), HbGold.WithAlpha(0.3f * a));
             Rgba body = new Rgba(1f, 0.93f, 0.7f, a);
             Quad(P(0f, 0f), P(-5f, 14f), P(5f, 14f), P(0f, 0f), body);
@@ -55,7 +61,7 @@ namespace Arena
                     V2 top = c + new V2(-20f + i * 8f, off - 220f);
                     Line(top, top + new V2(0f, -len), 1.5f, HbWhite.WithAlpha(0.35f));
                 }
-            DrawHbSword(c + new V2(0f, off), 1.18f, 1f, 0.6f, t);
+            DrawHbSword(c + new V2(0f, off), 1.18f, 1f, 0.6f, t, -off);
             PvFloor();
         }
 

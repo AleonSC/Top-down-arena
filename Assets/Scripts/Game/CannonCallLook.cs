@@ -151,8 +151,13 @@ namespace Arena
             Ellipse(at, rr, rr * 0.86f, CcPit.WithAlpha(0.8f * fade));
             Arc(at, rr * 0.95f, 2f, CcDust.WithAlpha(0.45f * fade), 28);
             float br = 8f * R / Game.CcRadius;
-            Circle(at, br, CcIron.WithAlpha(fade), 16);
-            Circle(at + new V2(-br * 0.3f, -br * 0.3f), br * 0.4f, CcIronLit.WithAlpha(0.6f * fade), 10);
+            if (AbThing("Cannonball"))
+                AbCannonball(at, br * 0.45f, br / 9f, seed, false, fade);
+            else
+            {
+                Circle(at, br, CcIron.WithAlpha(fade), 16);
+                Circle(at + new V2(-br * 0.3f, -br * 0.3f), br * 0.4f, CcIronLit.WithAlpha(0.6f * fade), 10);
+            }
             // Smoke lifting off the pit.
             for (int i = 0; i < 6; i++)
             {
@@ -207,6 +212,12 @@ namespace Arena
                 float r = CcBallR * size;
                 if (Ef3D)  // (an iron ball with its band and burning fuse)
                 {
+                    if (AbThing("Cannonball"))  // (its model: Views/Models/AbilityRelics.cs)
+                    {
+                        AbCannonball(p, z + r, size * 1.12f, age * 5f, true);
+                        EfEnd();
+                        continue;
+                    }
                     EfBall(p, z + r, r * 1.15f, CcIron.Mix(CcIronLit, 0.35f), 14);
                     EfHoop(p, z + r, r * 1.16f, 3f * size, CcBand, 20);
                     EfStick(EfV(p + new V2(r * 0.3f, 0f), z + r * 2f), EfV(p + new V2(r * 0.6f, 0f), z + r * 2.7f), 2f, 2f, new Rgba(0.23f, 0.16f, 0.1f), new Rgba(0.23f, 0.16f, 0.1f));

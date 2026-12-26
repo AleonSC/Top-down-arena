@@ -149,6 +149,12 @@ namespace Arena
                 if (a >= 0f && a < 0.12f)
                     flash = Mathf.Max(flash, 1f - a / 0.12f);
             }
+            if (AbThing("SiegeBell"))  // (the 3D view: its model, Views/Models/AbilityRelics.cs)
+            {
+                PvFloor();
+                AbBell(fx, alpha, lift, swing, flash);
+                return;
+            }
             const int strips = 4;  // shading across: deep edge, ghost, bright, deep
             for (int j = 0; j + 1 < BellProfile.Length; j++)
             {

@@ -59,6 +59,12 @@ namespace Arena
         {
             if (!MsThingBegin(z.Id, z.Pos, z.Aim, k, game.HorseHunted(z) ? HorseHunt : HorseGoldC, 90f, 0, 1f, flash))
                 return;
+            if (BmAb("TrojanHorse"))  // (from Blender: AbilityRelics.cs)
+            {
+                AbHorse(z, bob, litL, litR, t);
+                MsThingEnd();
+                return;
+            }
             Rgba wood = HorseWoodC, dark = HorseWoodDark, light = HorseWoodLight;
             float roll = z.Marched / 9f, sway = Mathf.Sin(t * 3f) * 3f, b = bob;
             msGloss = 0.2f;
@@ -225,6 +231,12 @@ namespace Arena
             V2 cam = new V2(pvCam.x - z.Pos.X, pvCam.y - z.Pos.Y);
             if (!MsThingBegin(z.Id, z.Pos, cam.Angle, Mathf.Max(0.05f, s), DecoyVinyl.Mix(MWhite, 0.3f), 46f))
                 return;
+            if (BmAb("DecoyDummy"))  // (from Blender: AbilityRelics.cs)
+            {
+                AbDecoy(sx, sy, sway);
+                MsThingEnd();
+                return;
+            }
             Rgba skin = DecoyVinyl, dark = DecoyVinylDark;
             float lean = sway * 3f;
             msGloss = 1f;
@@ -287,6 +299,12 @@ namespace Arena
         {
             if (!MsThingBegin(z.Id, ground, spin, 1f, CaltropRim, 16f, bent ? 1 : 0, fade, 0f, hop))
                 return;
+            if (BmAb("Caltrop"))  // (from Blender: AbilityRelics.cs)
+            {
+                AbCaltrop(bent);
+                MsThingEnd();
+                return;
+            }
             msGloss = 1f;
             Vector3 c = V3(0f, 0f, 3.6f);
             MsBlob(0f, 0f, 3.6f, 2f, 2f, 2f, CaltropIron);

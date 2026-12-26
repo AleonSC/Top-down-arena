@@ -149,9 +149,12 @@ namespace Arena
                 V2 tw = BW(z, -12f, (k == 0 ? -1f : 1f) * (hw + 16f));
                 if (age < 0.5f)
                     KPuffs(tw, age, 7, k * 5f + z.Id, 0f, MathX.Tau, 50f, 0.6f, OakDust, 14f, 0.5f);
-                DrawBridgeTower(tw, z.Aim, 0.4f + 0.6f * tsE);
+                if (!AbThing("Drawbridge"))
+                    DrawBridgeTower(tw, z.Aim, 0.4f + 0.6f * tsE);
             }
-            if (tsE > 0f)
+            if (AbThing("Drawbridge"))  // (the 3D view: its model, Views/Models/AbilityRelics.cs)
+                AbGatehouse(z, tsE);
+            else if (tsE > 0f)
             {
                 V2 l0 = BW(z, -12f, -(hw + 6f)), l1 = BW(z, -12f, hw + 6f);
                 Line(l0, l1, 12f, C255(93, 98, 107).WithAlpha(tsE));
@@ -165,7 +168,12 @@ namespace Arena
                 Quad(s0, f0, f1, s1);
             }
             if (age >= Game.BridgeSlam && age < cr + 0.9f)
-                DrawBridgeDeck(z, age, 1f);
+            {
+                if (AbThing("Drawbridge"))
+                    AbBridge(z, age, 0f, 1f);
+                else
+                    DrawBridgeDeck(z, age, 1f);
+            }
             float a1 = age - Game.BridgeSlam;
             if (a1 >= 0f && a1 < 1.2f)  // the slam
             {
@@ -220,6 +228,13 @@ namespace Arena
                     continue;
                 float th = BridgeTheta(age), cosT = Mathf.Cos(th), sinT = Mathf.Sin(th), far = len * cosT;
                 float fadeIn = Mathf.Clamp01((age - 0.22f) / 0.15f);
+                if (AbThing("Drawbridge"))  // (the 3D view: its model, standing on its hinge, and its chains)
+                {
+                    AbBridge(z, age, th, fadeIn);
+                    for (int k = 0; k < 2 && age >= Game.BridgeChainsSnap; k++)
+                        KSparks(BW(z, far * 0.31f, (k == 0 ? -1f : 1f) * (hw + 6f)), age - Game.BridgeChainsSnap, 12, k * 9f + 2f, 0f, MathX.Tau, 240f, 0.4f, C255(220, 224, 230));
+                    continue;
+                }
                 float keep = glAlpha;
                 glAlpha = keep * fadeIn;
                 DrawBridgeDeck(z, age, Mathf.Max(0.06f, cosT));
