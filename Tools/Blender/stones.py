@@ -1,9 +1,9 @@
-"""The abilities' living stone and shaped blood in Blender: the golems (Golem, Titan, Golem Wall, the Stone Colossus), Rock Gloves, the rocks that
+"""The abilities' living stone and shaped blood in Blender: the golems (Golem, Titan, Golem Wall, the Stone Colossus, the Stone Sentinel), Rock Gloves, the rocks that
 fall (Meteor, Meteor Call, Cave-In); the Blood Golem, the hearts, the Blood Totem, the ravager's legs, the garden's sapling, clots and Blood Walls.
 `Tools/Blender/build.sh stones [RuneGolem ...]` writes Assets/Resources/Models/<Name>.bytes; posed by Game/Views/Models/AbilityStones.cs.
 
 Groups (+y ones only where they come in pairs: the pose mirrors them):
-  RuneGolem, StoneColossus, BasaltGolem   hips, chest, head: where they stand; upper, fore (its fist at the end), thigh, shin: along x from the joint, z the way
+  RuneGolem, StoneColossus, BasaltGolem, StoneSentinel   hips, chest, head: where they stand; upper, fore (its fist at the end), thigh, shin: along x from the joint, z the way
                 it bends; foot from the ankle, 5 over the floor. BasaltGolem: crack0..3, on its chest
   RockGlove     fist (x along the arm, knuckles ahead, its middle at 0, the back of the hand up), stones (round its wrist, turning on x), shard (10 round 0)
   BloodGolem    body, head, leg: where they stand; heart (round its middle); upper, fore (15 long each): along x; fist (from the wrist); drop
@@ -37,6 +37,7 @@ class Rockwork:
 RUNIC = Rockwork((0.44, 0.50, 0.55), (0.66, 0.74, 0.79), (0.19, 0.235, 0.285), (0.30, 0.80, 1.0), (0.68, 0.96, 1.0), (0.10, 0.42, 0.62))
 EARTH = Rockwork((0.47, 0.375, 0.285), (0.71, 0.59, 0.45), (0.19, 0.145, 0.115), (1.0, 0.47, 0.12), (1.0, 0.78, 0.36), (0.82, 0.24, 0.05))
 BASALT = Rockwork((0.235, 0.225, 0.275), (0.42, 0.405, 0.47), (0.085, 0.085, 0.105), (1.0, 0.42, 0.10), (1.0, 0.74, 0.34), (0.78, 0.20, 0.04), 0.16)
+SAND = Rockwork((0.60, 0.47, 0.32), (0.84, 0.70, 0.50), (0.27, 0.19, 0.14), (1.0, 0.56, 0.16), (1.0, 0.86, 0.50), (0.86, 0.32, 0.06))
 MOSS = Mat(0.29, 0.40, 0.20, 0.03); MOSSLT = Mat(0.45, 0.56, 0.29, 0.03)
 
 
@@ -176,7 +177,7 @@ def golem(c, kind):
         c.use(); q = Part().add(rock((-0.8, 0, 20), (9.6, 12.4, 6.4), c.dark, 5, 22, 0.18, 0.28, c.mid))
         if not far(): q.add(block((8.6, 0, 16.6), (2.0, 4.6, 4.6), c.pale, 14, 0.55, 5, 0.12, c.worn, top=(1, 0.9)), *[block((5.4, s * 9.0, 17.2), (2.8, 3.0, 4.0), c.base, 16 + s, 0.5, 4, 0.12, c.worn) for s in (-1, 1)])
         ways = YWAYS + ([(0.1, 1, 0.1), (0.1, -1, 0.0), (-1, 0.55, 0.3), (-1, -0.6, 0.2), (0, 0.25, 1), (-0.5, 0, -1)] if not far() else [(-0.3, 1, 0.1), (-0.3, -1, 0.1), (-1, 0, 0.4)])
-        b = cracked((13.4, 17.4, 12.8), ways, dict(rune=7, earth=7, basalt=9)[kind], 1.7, skins=c.tones(3), wall=c.ember, n=54, jit=0.22, p=2.5, heat=(1, 0, -0.1)).turn('y', 0.12).move(0, 0, 31)
+        b = cracked((13.4, 17.4, 12.8), ways, dict(rune=7, earth=7, basalt=9, slab=8)[kind], 1.7, skins=c.tones(3), wall=c.ember, n=54, jit=0.22, p=2.5, heat=(1, 0, -0.1)).turn('y', 0.12).move(0, 0, 31)
         T = b.tree(); out = dict(hips=q)
         if kind == 'rune':  # its maker's sign on its chest, a standing stone on each shoulder, moss where the rain sat
             x = max(touch(T, (120, y, z), (0, y, z))[0][0] for y in (-4, 0, 4) for z in (29, 33, 36)); b.add(sign(c, 5.6, 3).aim((x + 0.2, 0, 32.6), (1, 0, 0.14)))
@@ -192,6 +193,11 @@ def golem(c, kind):
                 if not far(): k.add(spire((-1.8, s * 21.4, 42.0), (-0.25, s * 0.75, 0.9), 11.5, 3.2, c.base, c.worn, 150 + s), spire((3.6, s * 21.6, 41.0), (0.15, s * 0.9, 0.75), 7.4, 2.4, c.pale, c.worn, 153 + s), spire((-6.2, s * 17.0, 43.4), (-0.7, s * 0.4, 0.85), 8.6, 2.6, c.mid, c.worn, 156 + s))
                 b.add(k)
             for i, (y, z, l, r) in enumerate(((-4.6, 40, 10.5, 3.2), (0.8, 41.5, 14.0, 3.9), (6.0, 39.5, 9.6, 3.0), (-1.5, 34, 10.0, 3.2)) if not far() else ((0.8, 41.0, 13.0, 4.2),)): b.add(spire((-7.6 - (i == 3) * 3.4, y, z), (-0.62 - 0.3 * (i == 3), 0.10 * (i - 1), 0.8), l, r, (c.base, c.mid, c.base, c.mid)[i], c.worn, 140 + i))
+        elif kind == 'slab':  # the Colossus's own bolted slabs on its shoulders and its back, his sign on its chest
+            x = max(touch(T, (120, y, z), (0, y, z))[0][0] for y in (-4, 0, 4) for z in (29, 33, 36)); b.add(sign(c, 5.4, 1).aim((x + 0.2, 0, 32.4), (1, 0, 0.14)))
+            for s in (-1, 1):
+                b.add(rock((-1.0, s * 16.6, 38.6), (7.4, 6.4, 5.6), c.mid, 101 + s, 18, 0.2, 0.3, c.base)); b.add((colossus.slab((8.6, 7.0, 2.2), 100 + s, 0 if s < 0 else 1, 1.7) if not far() else block((0, 0, 0), (8.6, 7.0, 2.2), c.dark, 100 + s, 0, 0, 0.05)).turn('x', -s * 0.42).turn('y', 0.10).move(-1.2, s * 18.6, 44.6))
+                if not far(): b.add(colossus.slab((5.8, 5.6, 1.9), 110 + s, 3 if s < 0 else 2, 1.4).turn('y', -1.02).turn('z', s * -0.16).move(-11.6, s * 7.8, 38.6), *[spire((-3.0 - 3.0 * i, s * (22.4 - 1.6 * i), 41.0), (-0.3, s * 0.7, 0.75), 6.6 - i, 2.0, c.pale, c.worn, 160 + s + i) for i in range(2)])
         else:  # its shoulders and back the columns basalt breaks into
             for s in (-1, 1):
                 for i, (x, y, l, r) in enumerate(((0.5, 0.0, 12.0, 4.4), (-6.0, 2.4, 9.0, 3.8), (4.8, 5.4, 7.6, 3.6), (-2.2, 7.0, 6.4, 3.8), (6.6, -2.6, 8.4, 3.2)) if not far() else ((0, 1.0, 11.0, 6.4),)): b.add(prism((x - 1.0, s * (14.0 + y), 36.0), (-0.04 + x * 0.02, s * (0.12 + y * 0.03), 1), l, r, (c.pale, c.base, c.base, c.mid, c.mid)[i], c.worn, spin=0.4 * i, seed=100 + i + 9 * s))
@@ -436,7 +442,7 @@ def harvestorb():
 
 
 W = lambda g: (lambda out, name: write_model(out, name, g, free=PIECES))
-STONES = dict(RuneGolem=W(golem(RUNIC, 'rune')), StoneColossus=W(golem(EARTH, 'earth')), BasaltGolem=W(golem(BASALT, 'basalt')), RockGlove=W(rockglove), Meteor=W(meteor), CaveIn=W(cavein),
+STONES = dict(RuneGolem=W(golem(RUNIC, 'rune')), StoneColossus=W(golem(EARTH, 'earth')), BasaltGolem=W(golem(BASALT, 'basalt')), StoneSentinel=W(golem(SAND, 'slab')), RockGlove=W(rockglove), Meteor=W(meteor), CaveIn=W(cavein),
     BloodGolem=W(bloodgolem), RavagerLeg=W(ravagerleg), BloodHeart=W(bloodheart), BloodTotem=W(bloodtotem), BloodSapling=W(sapling), ClotCrystal=W(clotcrystal), BloodWall=W(bloodwall), HarvestOrb=W(harvestorb))
 
 if __name__ == '__main__': main(STONES)

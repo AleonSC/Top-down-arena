@@ -28,19 +28,40 @@ All 174, by what stood there before:
 | `relics.py` | `AbilityRelics.cs` | the Knight's works |
 | `engines.py` | `AbilityEngines.cs` | the Soldier's and the Engineer's machines |
 | `spirits.py` | `AbilitySpirits.cs` | the Ninja's, the spirits' and the dead's |
+| `creatures.py` | `AbilityCreatures.cs` | weapons' and cards' summons: Demon, Fairy, Butterfly, Wyvern, Imp, Bee, Treant (the Stone Sentinel: `stones.py`) |
+| `bots.py` | `AbilityBots.cs` | the Engineer's robots, the Bone Colossus, graves' headstones and hands |
+| `familiars.py` | `AbilityFamiliars.cs` | shards, blades, glyphs, the Grimoire, Nimbus, orbs, sprites, wisps, spirits |
 | `weapon_thrown.py`, `weapons.py` | the looks themselves (`WpLoose`, `ShotFlies`) | the paper cranes, the senbon, the Blade Fan's kunai: the thrown weapons' own models |
 
 - `Tools/Blender/build.sh stones [Meteor ...]` builds a script's models, those or all of them (about 5 to 30 s each; `QUICK=1`: only the finest level).
 - **A new one:** its function in the script (what turns or bends by itself is a group of its own), its pose, a line in the look (`if (AbThing("X")) { AbX(...); }`), a row below, and in `AbModels` when it isn't named after its ability.
 - **Pictures:** `python3 Tools/Preview/fxaudit.py cast` casts them all; `ABILITYOLD=1` before it (or before `shot.sh` with `VIEW=3d`) shows what was there before.
 - **Cost:** 18 summons on screen at zoom 1.6 take 20 ms a frame in the preview tools without the graphics card's posing (14 ms built in code); with it a model's corners go up once.
-- **Loading:** a player's models are read on another thread as soon as they have the ability (`AbReady`), so the first cast doesn't stall (20 to 50 ms for a big one).
+- **Loading:** a player's models are read on another thread as soon as they have the ability, weapon or card (`AbReady`), so the first cast doesn't stall (20 to 50 ms for a big one).
 
-## Still built in code
+## What weapons, Callings and cards call in
 
-Not abilities, but from weapons, passives and cards: the Demon, Fairy, Butterfly, Wyvern, Bee, Treant, Stone Sentinel, Bone Colossus, Wailing Spirit, Echo, Nimbus, Orbit Shard, Dancing
-Blade, Glyph, Grimoire, Storm Orb, Bile Ball, Light Orb, Sprite, the Bumble Bot and the Assault, Tank and Medic Bots; a grave's hands and headstone. Warhorn Volley's arrows stay plain sticks (up to
-640 at once), and the Ballista's flying wreckage as it was.
+Built Dec 26 (the owner's ask), behind the same switch:
+
+| From | Summons | Blender model |
+|---|---|---|
+| Callings (Summoner) | Demon, Fairy, Spider | `Demon`, `Fairy`, `Spider` |
+| Golem Staff, Bear Totem, Wolf Whistle, Wyvern Staff | Golem, Bear, wolves, Wyvern | `RuneGolem`, `Bear`, `Wolf`, `Wyvern` |
+| Treant Rod | Treant | `Treant` |
+| Imp Caller | imps | `Imp` |
+| Honeybee Staff | bees | `Bee` |
+| Sprite Staff, Wisp Lantern | sprites, wisps | `Sprite`, `LanternWisp` |
+| Bone Guard | skeletons, the Bone Colossus | `BoneSoldier`, `BoneColossus` |
+| World Tree (ult) | butterflies | `Butterfly` |
+| Arcanist's weapons | Orbit Shards, Dancing Blades, glyphs, the Grimoire | `OrbitShard`, `DancingBlade`, `Glyph`, `Grimoire` |
+| Radiant Orb | Light Orbs | `LightOrb` |
+| Nimbus | the cloud | `Nimbus` |
+| Bumble Remote | Bumble Bot, its bees | `BumbleBot`, `Bee` |
+| Robot weapons | Assault, Tank and Medic Bot | `AssaultBot`, `TankBot`, `MedicBot` |
+| Bosses' cards | Stone Sentinel, Wailing Spirit, Storm Orb, Echo, bile ball, tunnel worm | `StoneSentinel`, `WailingSpirit`, `StormOrb`, `Echo`, `BileBall`, `TunnelWorm` |
+| A grave (the Lich's card, and his own fight) | headstone, heap, hands | `Headstone`, `GraveHands` |
+
+Still built in code: Warhorn Volley's arrows (plain sticks, up to 640 at once) and the Ballista's flying wreckage.
 
 ## The 174
 

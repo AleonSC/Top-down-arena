@@ -7,7 +7,8 @@ namespace Arena
     /// figures built in code (SculptedMinions.cs, SculptedDeployables.cs, SculptedHerd.cs, SculptedForms.cs) and of the flat drawings raised off the floor
     /// (ReliefThings.cs), with the same sizes, reach and tells. F1, World: Blender abilities switches between the two. Here the switch and what the poses
     /// share; the poses, each with its script in Tools/Blender: AbilityBeasts.cs (beasts.py), AbilityHerd.cs (herd.py), AbilityWilds.cs (wilds.py),
-    /// AbilityStones.cs (stones.py), AbilityRelics.cs (relics.py), AbilityEngines.cs (engines.py), AbilitySpirits.cs (spirits.py).
+    /// AbilityStones.cs (stones.py), AbilityRelics.cs (relics.py), AbilityEngines.cs (engines.py), AbilitySpirits.cs (spirits.py),
+    /// and what weapons, passives and cards bring: AbilityCreatures.cs (creatures.py), AbilityBots.cs (bots.py), AbilityFamiliars.cs (familiars.py).
     public partial class ArenaApp
     {
         static bool abilityBlenderRead, abilityBlender;
@@ -58,8 +59,9 @@ namespace Arena
             [AbilityId.VectorWall] = "VectorBlock", [AbilityId.WarhornVolley] = "Warhorn",
         };
         readonly HashSet<AbilityId> abReady = new HashSet<AbilityId>();
+        readonly HashSet<MinionKind> abReadyKinds = new HashSet<MinionKind>();
 
-        /// The models of p's abilities, read before the first cast needs them (the 3D view; DrawPlayer).
+        /// The models of p's abilities and of what comes with their weapon and cards, read before the first cast needs them (the 3D view; DrawPlayer).
         void AbReady(Player p)
         {
             if (!AbilityBlender)
@@ -68,6 +70,39 @@ namespace Arena
                 if (s.Id != AbilityId.None && abReady.Add(s.Id))
                     foreach (string name in (AbModels.TryGetValue(s.Id, out string made) ? made : s.Id.ToString()).Split(' '))
                         BmModel.Ready(name);
+            AbReady(p.Weapon.Id == WeaponId.RadiantOrb ? MinionKind.LightOrb : p.Weapon.Companion);
+            AbReady(Game.BotFor(p.Weapon.Id));
+            AbReady(Game.CallingMinion((CallingId)p.Stats.Calling));
+            if (p.Weapon.Id == WeaponId.HoneybeeStaff || p.Weapon.Id == WeaponId.BumbleRemote)
+                AbReady(MinionKind.Bee);
+            if (p.Weapon.Companion == MinionKind.SkeletonGuard)
+                BmModel.Ready("BoneColossus");  // (nothing to do once it is read)
+            if (p.Stats.Sentinel > 0)
+                AbReady(MinionKind.StoneSentinel);
+            if (p.Stats.WailingSpirits > 0)
+                AbReady(MinionKind.WailingSpirit);
+            if (p.Stats.StormOrb > 0)
+                AbReady(MinionKind.StormOrb);
+            if (p.Stats.Echo > 0)
+                AbReady(MinionKind.Echo);
+        }
+
+        /// The same for what a weapon, a Calling or a card calls in: a minion's model has its name (AbKind).
+        void AbReady(MinionKind k)
+        {
+            if (k != MinionKind.None && abReadyKinds.Add(k))
+                BmModel.Ready(AbKind(k));
+        }
+
+        static string AbKind(MinionKind k)
+        {
+            switch (k)
+            {
+                case MinionKind.Golem: return "RuneGolem";
+                case MinionKind.SkeletonGuard: return "BoneSoldier";
+                case MinionKind.Wisp: return "LanternWisp";  // (the cult has a Wisp of its own)
+            }
+            return k.ToString();
         }
 
         /// The model to pose next; false: none, or switched off (the older figure then).

@@ -649,7 +649,10 @@ namespace Arena
                     Line(at + V2.FromAngle(a) * d, at + V2.FromAngle(a) * (d + 7f * (1f - q)), 1.6f, ArcGold.WithAlpha(1f - q));
                 }
             }
-            DrawBladeShape(pos, h, 1f);
+            if (AbThing("DancingBlade"))  // (the 3D view: its model, Views/Models/AbilityFamiliars.cs)
+                AbDanceBlade(m, pos, h, u * Game.BladeSlashTime);
+            else
+                DrawBladeShape(pos, h, 1f);
         }
 
         const float BladeTrail = 0.14f;  // seconds of trail behind a dancing blade
