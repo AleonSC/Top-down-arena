@@ -187,7 +187,7 @@ namespace Arena
                 return true;
             }
             MsStepOn(e, r / MsUnits);
-            float face = look.Face != null ? look.Face(e, t) : e.Facing;
+            float face = pwHeld ?? (look.Face != null ? look.Face(e, t) : e.Facing);  // (pwHeld: turned by hand in a menu)
             MsBegin(pos, face, r / MsUnits, edge);
             mWhite = e.Flash > 0f || JuiceFlash(e) ? 0.7f * HitFlashMix(e) : e.Winding ? 0.12f + 0.12f * Mathf.Sin(t * 30f) : 0f;
             mAlpha = col.A * stood.A;  // (spawning: a ghost of itself)

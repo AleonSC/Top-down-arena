@@ -136,7 +136,7 @@ namespace Arena
             }
             else if (e.type == EventType.MouseDrag && modeDragX >= 0f)
             {
-                modeFacing += (e.mousePosition.x - modeDragX) * 0.012f;
+                modeFacing -= (e.mousePosition.x - modeDragX) * 0.012f;  // (its near side follows your hand, as the camera's drag does: CameraRotate.cs)
                 modeDragX = e.mousePosition.x;
                 e.Use();
             }

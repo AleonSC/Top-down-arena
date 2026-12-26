@@ -58,7 +58,7 @@ namespace Arena
             p.Ring = met.Count + "/" + bosses.Length;
             p.ListHead = "BOSS POOL";
             p.ListCap = met.Count + " of " + bosses.Length + " met";
-            p.Default = met.Count > 0 ? met[(int)(t / 2.5f) % met.Count] : 0;
+            p.Default = met.Count > 0 ? met[(int)((t - modeRollHeld) / 2.5f) % met.Count] : 0;
             p.Focus = i => new ModeFocus {
                 Eyebrow = "BOSS DRAW", ScopeL = "BOSS DRAW", ScopeR = met.Count.ToString("00") + " / " + bosses.Length.ToString("00") + " MET",
                 Unknown = !p.Rows[i].Known, Model = bosses[i], Name = p.Rows[i].Known ? BossName(bosses[i]).ToUpperInvariant() : "???",

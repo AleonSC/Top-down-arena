@@ -146,10 +146,11 @@ namespace Arena
             float speed = lively ? 1f : 0.35f, zoom = Mathf.Min(PwFitMost, PwZoomFor(fit, size)), reach = size * 0.5f * PwFitPad;
             float face = facing ?? t * 0.9f * speed + (int)type;
             PwShow("enemy " + (int)type, new PwShot { On = center, Zoom = zoom, Up = (fit.Low + fit.High) * 0.5f, Tilt = PwTiltFigure },
-                new Rect(center.X - reach, center.Y - reach, reach * 2f, reach * 2f), () => PwDrawEnemy(type, pair, face, t, lively));
+                new Rect(center.X - reach, center.Y - reach, reach * 2f, reach * 2f), () => PwDrawEnemy(type, pair, face, t, lively, facing.HasValue));
         }
 
-        void PwDrawEnemy(EnemyType type, bool pair, float face, float t, bool lively)
+        /// `held`: it faces just that way, also one that would look at you or turn by itself (the Hive Queen, the Singularity...).
+        void PwDrawEnemy(EnemyType type, bool pair, float face, float t, bool lively, bool held = false)
         {
             var e = PreviewEnemy(type);
             float speed = lively ? 1f : 0.35f;
@@ -162,15 +163,17 @@ namespace Arena
                 b.Facing = face;
                 e.Disp = new V2(-e.Radius * 1.25f, 0f);
                 b.Disp = -e.Disp;
-                PwStandEnemy(b, t * speed);
+                PwStandEnemy(b, t * speed, held);
             }
-            PwStandEnemy(e, t * speed);
+            PwStandEnemy(e, t * speed, held);
             e.Disp = V2.Zero;
         }
 
-        void PwStandEnemy(Enemy e, float t)
+        void PwStandEnemy(Enemy e, float t, bool held)
         {
             PvStandEnemy(e);
+            if (held)
+                pwHeld = e.Facing;
             menuPreview = true;  // e.g. a Shade doesn't flicker out of sight in its tile
             try
             {
@@ -179,6 +182,7 @@ namespace Arena
             finally
             {
                 menuPreview = false;
+                pwHeld = null;
                 PvEnemyDone();
             }
         }
@@ -237,7 +241,7 @@ namespace Arena
             var fit = new PwFit { Wide = 20f, High = 40f };
             pwPoints.Clear();
             pwMeasures = true;
-            PwOpen(s, Vector2.zero, 0);
+            PwOpen(s, Vector2.zero, PwMeasureSalt);
             try
             {
                 draw();
