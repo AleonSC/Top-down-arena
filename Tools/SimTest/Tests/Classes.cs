@@ -77,7 +77,6 @@ static partial class Program
                     string an = who + " " + role + " ability " + a.Name;
                     need(a.Kit == k.Id && a.Role == role, an + ": belongs to its class and role");
                     need(core.Contains("case AbilityId." + id + ":"), an + ": a cast (a case AbilityId." + id + " in its class's switch)");
-                    need(a.Choice == AbilityDef.Ult || a.Icon != null, an + ": an AbilityDef.Icon (ultimates have none)");
                 }
             }
         }

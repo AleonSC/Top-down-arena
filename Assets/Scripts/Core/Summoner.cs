@@ -164,35 +164,35 @@ namespace Arena
             new AbilityDef
             {
                 Id = AbilityId.GolemWall, Kit = Kit.Summoner, Role = Role.Tank, Choice = 0,
-                Name = "Golem Wall", Icon = "guard_wide", Cooldown = 13f, Desc = "Raise three golems that block every enemy bullet.",
+                Name = "Golem Wall", Cooldown = 13f, Desc = "Raise three golems that block every enemy bullet.",
                 Capstone = "Raises five golems.",
                 Bot = b => b.Danger,
             },
             new AbilityDef
             {
                 Id = AbilityId.Earthquake, Kit = Kit.Summoner, Role = Role.Tank, Choice = 1, Instant = true,
-                Name = "Earthquake", Icon = "earthshaker", Cooldown = 10f, Desc = "Slam the ground, then a Burrower tunnels through enemies.",
+                Name = "Earthquake", Cooldown = 10f, Desc = "Slam the ground, then a Burrower tunnels through enemies.",
                 Capstone = "Also freezes everything it hurts for 1 s (not bosses).",
                 Bot = b => b.Danger || b.HaveTarget && b.TargetD < 230f,
             },
             new AbilityDef
             {
                 Id = AbilityId.ForcePact, Kit = Kit.Summoner, Role = Role.Tank, Choice = 2,
-                Name = "Force Pact", Icon = "guard_reinforced", Cooldown = 12f, Desc = "Make a regular enemy fight for you.",
+                Name = "Force Pact", Cooldown = 12f, Desc = "Make a regular enemy fight for you.",
                 Capstone = "A second thrall: the pact keeps the last two types you chose.",
                 Bot = b => b.HaveTarget,  // it takes whatever is nearest the cursor, so any target will do
             },
             new AbilityDef
             {
                 Id = AbilityId.Stampede, Kit = Kit.Summoner, Role = Role.Tank, Choice = AbilityDef.Fourth,  // the lobby's 4th choice (Stampede.cs)
-                Name = "Stampede", Icon = "stampede", Cooldown = StampedeCooldown, Desc = "A line of spirit beasts tramples everything ahead.",
+                Name = "Stampede", Cooldown = StampedeCooldown, Desc = "A line of spirit beasts tramples everything ahead.",
                 Capstone = "9 beasts, and the herd turns and charges back.",
                 Bot = b => b.HaveTarget && b.TargetD < 380f,
             },
             new AbilityDef
             {
                 Id = AbilityId.MendingWeb, Kit = Kit.Summoner, Role = Role.Healer, Choice = 0, ExtraCharges = Game.WebCharges - 1,  // (MendingWeb.cs)
-                Name = "Mending Web", Icon = "spiderweb", Cooldown = Game.WebCooldown,
+                Name = "Mending Web", Cooldown = Game.WebCooldown,
                 Desc = "Click a wall, then another: a spirit spider strings a web between them. Allies in it heal, enemies are slowed and poisoned.",
                 Capstone = "Webs heal and poison 40% more.",
                 Bot = b => b.AllyHurt || b.HaveTarget,
@@ -200,47 +200,47 @@ namespace Arena
             new AbilityDef
             {
                 Id = AbilityId.Phoenix, Kit = Kit.Summoner, Role = Role.Healer, Choice = 1,
-                Name = "Phoenix", Icon = "flame", Cooldown = 22f, Desc = "A phoenix follows your cursor, shooting and healing, and revives anyone who goes down.",
+                Name = "Phoenix", Cooldown = 22f, Desc = "A phoenix follows your cursor, shooting and healing, and revives anyone who goes down.",
                 Capstone = "Revives at full health, and the phoenix keeps fighting.",
                 Bot = b => b.AllyHurt && b.HaveTarget,
             },
             new AbilityDef
             {
                 Id = AbilityId.SoulLantern, Kit = Kit.Summoner, Role = Role.Healer, Choice = 2,
-                Name = "Soul Lantern", Icon = "halo", Cooldown = 18f, Desc = "A lantern links to an ally, healing them and burning nearby enemies.",
+                Name = "Soul Lantern", Cooldown = 18f, Desc = "A lantern links to an ally, healing them and burning nearby enemies.",
                 Capstone = "Lasts 9 s, and the linked player can't go down.",
                 Bot = b => b.AllyHurt && b.HaveTarget,
             },
             new AbilityDef
             {
                 Id = AbilityId.OctopusFamiliar, Kit = Kit.Summoner, Role = Role.Healer, Choice = AbilityDef.Fourth,  // the lobby's 4th choice (OctopusFamiliar.cs)
-                Name = "Octopus Familiar", Icon = "octopus", Cooldown = Game.OctoCooldown, Desc = "Click a player: a spirit octopus guards them for 60 s, slapping up to 8 enemies near them at once and healing them a little each slap.",
+                Name = "Octopus Familiar", Cooldown = Game.OctoCooldown, Desc = "Click a player: a spirit octopus guards them for 60 s, slapping up to 8 enemies near them at once and healing them a little each slap.",
                 Capstone = "The octopus has 380 health and slaps for 22.",
                 Bot = b => b.AllyThreatened || b.AllyHurt && b.HaveTarget,
             },
             new AbilityDef
             {
                 Id = AbilityId.BatSwarm, Kit = Kit.Summoner, Role = Role.Dps, Choice = 0,
-                Name = "Bat Swarm", Icon = "brood", Cooldown = 12f, Desc = "Release bats that hunt enemies.",
+                Name = "Bat Swarm", Cooldown = 12f, Desc = "Release bats that hunt enemies.",
                 Capstone = "Releases 14 bats.",
             },
             new AbilityDef
             {
                 Id = AbilityId.Hydra, Kit = Kit.Summoner, Role = Role.Dps, Choice = 1,
-                Name = "Hydra", Icon = "split", Cooldown = 18f, Desc = "A three-headed hydra spits venom at enemies.",
+                Name = "Hydra", Cooldown = 18f, Desc = "A three-headed hydra spits venom at enemies.",
                 Capstone = "A fourth head.",
                 Bot = b => b.HaveTarget,
             },
             new AbilityDef
             {
                 Id = AbilityId.AlphaCall, Kit = Kit.Summoner, Role = Role.Dps, Choice = 2,
-                Name = "Alpha Call", Icon = "fangs", Cooldown = 14f, Desc = "Your minions bite faster, then lunge for triple damage.",
+                Name = "Alpha Call", Cooldown = 14f, Desc = "Your minions bite faster, then lunge for triple damage.",
                 Capstone = "Also summons 3 wolves for 6 s.",
             },
             new AbilityDef
             {
                 Id = AbilityId.LandShark, Kit = Kit.Summoner, Role = Role.Dps, Choice = AbilityDef.Fourth,  // the lobby's 4th choice (LandShark.cs)
-                Name = "Land Shark", Icon = "landshark", Cooldown = LandSharkCooldown, Desc = "A puddle opens at your cursor and a shark leaps out, biting everything in it.",
+                Name = "Land Shark", Cooldown = LandSharkCooldown, Desc = "A puddle opens at your cursor and a shark leaps out, biting everything in it.",
                 Capstone = "A 30% wider puddle, and the bite hits for 160.",
                 Bot = b => b.HaveTarget && b.TargetD < LandSharkRange,
             },
