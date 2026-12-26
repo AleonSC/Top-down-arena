@@ -8,17 +8,11 @@ namespace Arena
     /// (Docs/KatanaMoves3D.md; the rules: Core/Katana.cs). The small cuts are quick draws: the blade lives in its scabbard and the first of
     /// them, and the dash, are drawn from it, one-handed. The big ones take both hands and the weight of the body.
     /// A move is a few poses in time (KtMoves, one line a step: channel, then "time values" after each other), run through smoothly (KtClip), each step
-    /// starting from where the last left you. The body takes it in BmHero and HeroLean, the sword in DrawKatanaIdle; the light behind the blade
-    /// (KtTrails) is its real path through the air: 0 moonlight, 1 ink, 2 petals (F1, World, "Katana trail").
+    /// starting from where the last left you. The body takes it in BmHero and HeroLean, the sword in DrawKatanaIdle; the stroke behind the blade
+    /// (KtTrails) is its real path through the air, in ink (F1, World, "Katana trail": 0 moonlight, 1 ink, 2 petals).
     public partial class ArenaApp
     {
-        static int katanaTrail = -1;
-
-        internal static int KatanaTrail
-        {
-            get => katanaTrail >= 0 ? katanaTrail : katanaTrail = Mathf.Clamp(PlayerPrefs.GetInt("katana_trail", 0), 0, 2);
-            set { katanaTrail = value; PlayerPrefs.SetInt("katana_trail", value); PlayerPrefs.Save(); }
-        }
+        internal static int KatanaTrail = 1;  // ink, the owner's pick; the F1 dock shows the others until you close the game
 
         static readonly string[] KatanaTrailNames = { "moonlight", "ink", "petals" };
 

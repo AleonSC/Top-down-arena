@@ -16,8 +16,9 @@ The steps, damage and timing: [`KatanaCombo.md`](KatanaCombo.md).
 | Dash | drawn through them and past, the arm flung wide |
 
 - When nothing follows, the blade goes back into the scabbard.
-- **The trail** is the blade's real path through the air: steel for the slashes and the dash, rose for the two big moves, with a thin line where the
-  cut reaches. **Moonlight** (a clear film with a bright edge) is the default; ink and petals are in the F1 dock (World: `KATANA TRAIL`), not picked yet.
+- **The trail** is the blade's real path through the air, in **ink** (the owner's pick): a loaded brush, solid at the blade, its hairs parting as it
+  dries, edged steel for the slashes and the dash and rose for the two big moves. Moonlight and petals can still be seen from the F1 dock (World:
+  `KATANA TRAIL`); that choice isn't saved.
 
 `Game/Views/Models/KatanaMoves.cs`: each move is a line of poses in time (`KtMoves`: hand, blade, body turn, lean, crouch, feet), run through
 smoothly from wherever the last one left you. `Tools/Preview/katana.sh` makes the clips.
