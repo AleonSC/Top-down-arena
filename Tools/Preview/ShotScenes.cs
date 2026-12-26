@@ -2927,7 +2927,7 @@ static partial class Shot {
       if (hp[0] == "throw") {
         gm.Effects.Add(new Effect { Kind = FxKind.HammerThrow, Pos = me.Pos, Pos2 = new V2(0f, 0f), Color = Game.HammerStormColor, Radius = me.Id, T = ha, Dur = Game.HammerThrowDur });
         var sbt = typeof(Game).GetMethod("SpawnBullet", BindingFlags.NonPublic | BindingFlags.Instance);
-        if (ha >= Game.HammerThrowRelease) { var hb = sbt.Invoke(gm, new object[] { Defs.HammerShot, me.Pos + new V2(32f, 0f), new V2(460f, 0f), 0f, 1.1f, 40f, me.Id, false, 0f }) as Bullet; if (hb != null) hb.Pos += new V2(460f * (ha - Game.HammerThrowRelease), 0f); }
+        if (ha >= Game.HammerThrowRelease) { var hb = sbt.Invoke(gm, new object[] { Defs.HammerShot, me.Pos + V2.FromAngle(me.Aim) * me.Def.BodyR, V2.FromAngle(me.Aim) * 460f, 0f, 1.1f, 40f, me.Id, false, 0f }) as Bullet; if (hb != null) { hb.Pos += hb.Vel * (ha - Game.HammerThrowRelease); hb.Life -= ha - Game.HammerThrowRelease; } }
       } else if (hp[0] == "slam") {
         gm.Effects.Add(new Effect { Kind = FxKind.HammerThrow, Pos = me.Pos, Pos2 = new V2(1f, 0f), Color = Game.HammerStormColor, Radius = me.Id, T = ha, Dur = Game.HammerSlamBack });
       } else {

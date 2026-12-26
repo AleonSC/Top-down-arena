@@ -7,7 +7,8 @@ namespace Arena
     /// in CharacterModels.cs): it rises over the shoulder and swells, snaps forward and is gone from the hand as the projectile
     /// leaves, then re-forms; for the slam it is raised, driven into the floor ahead and left there before re-forming. (The 3D view: overhead in both
     /// hands, then down on its face where the shockwave starts, HammerSlamHeld,
-    /// and standing there wherever its owner goes, DrawHammerPlanted.) The thrown
+    /// and standing there wherever its owner goes, DrawHammerPlanted; the throw is hauled over the shoulder and whipped over the top,
+    /// HammerThrowHeld, and flies as the same model, HammerFlight.) The thrown
     /// hammer is Thunderhead (DrawStormHammer, WorldShots.cs: a big steel hammer with a storm cloud trail and forks to the floor).
     /// The slam's shockwave is Pulse (FxKind.HammerSlam: a bright ring crawling with forks over a disc of static, a flash, a crater
     /// and cracks that cool), drawn in three passes: DrawStormSlamFloor (crater and cracks, under everything), DrawHammerSlamFx
@@ -71,19 +72,11 @@ namespace Arena
             return q;
         }
 
-        /// How far the hammer is held at its rest stance (ReadyStance.cs): a throw takes it out of it, and it's back in it by the time it
-        /// re-forms. (A slam has holds of its own: HammerSlamHeld.)
-        float HammerAtRest(HammerPoseData q)
-        {
-            if (q.Mode < 0 || !fxOn)
-                return 1f;
-            if (q.Mode != 0)
-                return 0f;
-            float back = Game.HammerThrowRelease;
-            return q.Age < back ? 1f - Mathf.SmoothStep(0f, 1f, q.Age / 0.12f) : Mathf.SmoothStep(0f, 1f, (q.Age - back) / 0.15f);
-        }
+        /// Held at its rest stance (ReadyStance.cs)? A throw and a slam have holds of their own (HammerHeld), and end back in it.
+        float HammerAtRest(HammerPoseData q) => q.Mode < 0 || !fxOn ? 1f : 0f;
 
-        // The slam in the 3D view: raised overhead in both hands, then driven down so that the head's face stands on the floor where the shockwave starts.
+        // The 3D view. A slam: raised overhead in both hands, then driven down so that the head's face stands on the floor where the shockwave starts.
+        // A throw: hauled back over the right shoulder, whipped over the top and let go with the arms out ahead, tumbling from there.
         // Where it's held, in the model's frame (x ahead, y to the right, units off the floor):
         struct HammerHold
         {
@@ -98,7 +91,7 @@ namespace Arena
                 Span = Mathf.Lerp(a.Span, b.Span, k), Slide = Mathf.Lerp(a.Slide, b.Slide, k), Size = b.Size };
         }
 
-        const float HammerSlamSize = 2.2f;  // (as HammerPoseOf has it from the raise on)
+        const float HammerSlamSize = 2.2f, HammerThrowSize = 2f;  // (as HammerPoseOf has them from the raise on)
 
         /// Down on the crater, in the frame of its owner as they stood at the impact.
         static HammerHold HammerLow(float u)
@@ -117,14 +110,37 @@ namespace Arena
 
         static float HammerUnit(Player p) => p.Def.BodyR / 18f * MsHeroU;
 
-        /// `p` is slamming, in the 3D view.
-        bool HammerSlams(Player p, out HammerPoseData q)
+        /// `p` is throwing or slamming it, in the 3D view.
+        bool HammerMoves(Player p, out HammerPoseData q)
         {
             q = default(HammerPoseData);
             if (!fxOn || !WpReady || p == null || p.Weapon == null || p.Weapon.Id != WeaponId.StormHammer)
                 return false;
             q = HammerPoseOf(p);
-            return q.Mode == 1;
+            return q.Mode >= 0;
+        }
+
+        /// The hammer in its hands through a throw or a slam.
+        HammerHold HammerHeld(Player p, HammerPoseData q) => q.Mode == 1 ? HammerSlamHeld(p, q) : HammerThrowHeld(q);
+
+        /// As it leaves the hands of a throw.
+        static HammerHold HammerLetGo()
+        {
+            Vector3 way = new Vector3(0.72f, -0.12f, 0.68f).normalized;
+            return new HammerHold { R = new Vector3(13f, 3f, 38f), X = way, Y = Vector3.Cross(Vector3.up, way).normalized, Span = 9f, Slide = 19f, Size = HammerThrowSize / MsHeroU };
+        }
+
+        /// A throw: hauled back, whipped over, and (its hands empty in between) back at rest as it re-forms.
+        HammerHold HammerThrowHeld(HammerPoseData q)
+        {
+            if (q.Age >= Game.HammerThrowRelease)
+                return HammerRest(q.Scale);
+            Vector3 way = new Vector3(-0.75f, 0.1f, 0.65f).normalized;
+            var back = new HammerHold { R = new Vector3(8f, 6f, 41f), X = way, Y = Vector3.Cross(Vector3.up, way).normalized, Span = 12f, Slide = 19f, Size = q.Scale / MsHeroU };
+            if (q.Age < Game.HammerThrowRaise)
+                return HammerMix(HammerRest(q.Scale), back, EaseOut3(q.Age / Game.HammerThrowRaise));
+            float k = Mathf.Clamp01((q.Age - Game.HammerThrowRaise) / (Game.HammerThrowRelease - Game.HammerThrowRaise));
+            return HammerMix(back, HammerLetGo(), k * k);
         }
 
         /// The hammer in its hands through a slam: up, down, and back at rest as it re-forms.
@@ -156,15 +172,21 @@ namespace Arena
         /// It stands in its crater, out of its owner's hands (DrawHammerPlanted).
         static bool HammerPlanted(HammerPoseData q, Effect crater) => crater != null && q.Age < Game.HammerSlamHold;
 
-        /// The figure's hands through a slam (PvFigureArms): on the haft, also where it stands in the floor for as long as it's in reach.
+        /// The figure's hands through a throw or a slam (PvFigureArms): on the haft, also where it stands in the floor for as long as it's in reach.
         void HammerHands(Player p)
         {
-            if (!HammerSlams(p, out var q))
+            if (!HammerMoves(p, out var q))
                 return;
+            if (q.Mode == 0 && q.Age >= Game.HammerThrowRelease)  // thrown: they follow through, empty, then close on the new one
+            {
+                HammerGrip(HammerLetGo(), 1f - Mathf.SmoothStep(0f, 1f, (q.Age - Game.HammerThrowRelease) / 0.14f));
+                HammerGrip(HammerRest(q.Scale), Mathf.SmoothStep(0f, 1f, (q.Age - Game.HammerThrowHide + 0.1f) / 0.12f));
+                return;
+            }
             var crater = HammerCrater(q);
             if (crater == null)
             {
-                HammerGrip(HammerSlamHeld(p, q), 1f);
+                HammerGrip(HammerHeld(p, q), 1f);
                 return;
             }
             float u = HammerUnit(p);
@@ -199,7 +221,7 @@ namespace Arena
         {
             foreach (var p in game.Players.Values)
             {
-                if (!HammerSlams(p, out var q) || HammerCrater(q) != crater || !HammerPlanted(q, crater))
+                if (!HammerMoves(p, out var q) || HammerCrater(q) != crater || !HammerPlanted(q, crater))
                     continue;
                 float u = HammerUnit(p);
                 var h = HammerLow(u);
@@ -294,17 +316,30 @@ namespace Arena
         /// and forks jumping to the floor, its head crackling.
         void DrawStormHammerThunder(Bullet b, Rgba c, float t)
         {
-            float k = 2f, spin = -(t * 11f + b.Id * 1.3f);
+            float k = HammerThrowSize, spin = -(t * 11f + b.Id * 1.3f);
             V2 dir = V2.FromAngle(spin), side = dir.Orthogonal(), o = b.Pos - dir * 2f * k;
             V2 back = b.Vel.Length > 1f ? -b.Vel.Normalized() : new V2(-1f, 0f), across = back.Orthogonal();
             Circle(b.Pos + new V2(5f, 9f), 22f, new Rgba(0f, 0f, 0f, 0.26f), 16);       // its shadow on the floor
+            var fly = default(HammerHold);
+            V2 at = b.Pos;
+            float z = 0f;
+            bool solid = fxOn && WpReady && Pv3D;  // (the 3D view: its model, over the storm on the floor)
+            if (solid)
+            {
+                fly = HammerFlight(b, back * -1f, out at, out z);
+                V2 way = new V2(fly.X.x, fly.X.y);
+                float up = Mathf.Max(0f, z + fly.X.z * 16f * k - b.Radius);
+                PvShotUp(up);
+                HammerSparks(b, at + way * (16f * k) - new V2(0f, up), way, new V2(fly.Y.x, fly.Y.y), k, t);
+                PvFloor();
+            }
             if (fxOn)
             {
                 for (int i = 0; i < 9; i++)                                              // the storm it drags
                 {
                     float sz = 13f + i * 2.4f + Rand(b.Id + i) * 6f;
-                    V2 at = b.Pos + back * (10f + i * 13f) + across * (Rand(b.Id * 3f + i * 1.7f) - 0.5f) * 16f;
-                    Circle(at, sz, new Rgba(0.27f, 0.35f, 0.59f, 0.3f * (1f - i / 9f)), 14);
+                    V2 puff = b.Pos + back * (10f + i * 13f) + across * (Rand(b.Id * 3f + i * 1.7f) - 0.5f) * 16f;
+                    Circle(puff, sz, new Rgba(0.27f, 0.35f, 0.59f, 0.3f * (1f - i / 9f)), 14);
                 }
                 int fn = Mathf.FloorToInt(t * 14f);
                 for (int i = 0; i < 2; i++)                                              // forks off to the floor
@@ -314,6 +349,11 @@ namespace Arena
                 }
             }
             Circle(b.Pos, 44f, HammerBlue.WithAlpha(0.14f + 0.06f * Mathf.Sin(t * 40f + b.Id)), 22);  // its charge
+            if (solid)
+            {
+                DrawHammerFlying(b, fly, at, z, t);
+                return;
+            }
             Line(HamU(o, dir, side, k, -20f, 0f), HamU(o, dir, side, k, 16f, 0f), 4.4f * k, new Rgba(0.29f, 0.21f, 0.14f));
             Line(HamU(o, dir, side, k, -20f, -0.4f), HamU(o, dir, side, k, 16f, -0.4f), 2.4f * k, new Rgba(0.48f, 0.35f, 0.24f));
             SetColor(new Rgba(0.23f, 0.26f, 0.32f));
@@ -327,6 +367,11 @@ namespace Arena
             Quad(HamU(o, dir, side, k, 14f, -12f), HamU(o, dir, side, k, 18f, -12f), HamU(o, dir, side, k, 18f, 12f), HamU(o, dir, side, k, 14f, 12f));
             Line(HamU(o, dir, side, k, 16f, -12f), HamU(o, dir, side, k, 16f, 12f), 1.4f * k, HammerHot);
             V2 head = HamU(o, dir, side, k, 16f, 0f);
+            HammerSparks(b, head, dir, side, k, t);
+        }
+
+        void HammerSparks(Bullet b, V2 head, V2 dir, V2 side, float k, float t)
+        {
             for (int i = 0; i < 3; i++)                                                  // sparks off the head
             {
                 float a = t * 23f + i * 2.1f + b.Id, sgn = i % 2 == 0 ? 1f : -1f;
@@ -335,6 +380,31 @@ namespace Arena
                 Line(s0, s1, 1.4f, HammerHot.WithAlpha(0.9f));
                 Line(s1, s2, 1.4f, HammerBlue.WithAlpha(0.9f));
             }
+        }
+
+        /// How the thrown hammer lies in the air (in the arena's axes), its middle at `at`, `z` px up: from the way it left the hands (HammerLetGo)
+        /// into a spin the way the throw swung, dipping to its left.
+        static HammerHold HammerFlight(Bullet b, V2 way, out V2 at, out float z)
+        {
+            const float high = 28f, dip = 0.38f;  // px off the floor; rad
+            float age = Mathf.Max(0f, b.Life0 - b.Life), spin = -11f * age, c = Mathf.Cos(spin), s = Mathf.Sin(spin), k = Mathf.SmoothStep(0f, 1f, age / 0.14f);
+            V2 right = new V2(-way.Y, way.X);
+            Vector3 ahead = new Vector3(way.X, way.Y, 0f), aside = new Vector3(right.X * Mathf.Cos(dip), right.Y * Mathf.Cos(dip), Mathf.Sin(dip));
+            var go = HammerLetGo();
+            var h = HammerMix(new HammerHold { X = KtArena(go.X, way, right), Y = KtArena(go.Y, way, right) }, new HammerHold { X = ahead * c + aside * s, Y = ahead * s - aside * c }, k);
+            at = b.Pos - new V2(h.X.x, h.X.y) * (2f * HammerThrowSize);
+            z = Mathf.Lerp((go.R + go.X * go.Slide).z * MsHeroU, high, k);
+            return h;
+        }
+
+        void DrawHammerFlying(Bullet b, HammerHold h, V2 at, float z, float t)
+        {
+            V2 flat = new V2(h.X.x, h.X.y);
+            Rgba? edge = null;
+            if (game.Players.TryGetValue(b.Owner, out var p))
+                edge = MsHeroEdge(p.Def.Color);
+            WpLoose("StormHammer", at, flat.Angle, z, 1f, HammerThrowSize, HammerRoll(h), h.X.z / Mathf.Max(0.01f, flat.Length), "StormRunes", 0f,
+                edge, HammerBlue.Mix(Rgba.White, 0.55f + 0.25f * Mathf.Sin(t * 40f)).WithAlpha(1f));
         }
 
         // --- Pulse: the slam's shockwave ------------------------------------------------------------------------
