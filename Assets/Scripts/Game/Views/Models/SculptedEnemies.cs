@@ -196,6 +196,8 @@ namespace Arena
             if (thrownOn)
             {
                 m3Rise += thrownRise; mWhite = thrownWhite;
+                if (pvFallIn != null)
+                    FallSink(fallDown);  // (down a pit: Views/ThreeD/ThreeDFalls.cs)
             }
             EnemyLean(e);  // (tipped by a blow, or knocked flying: Bodies.cs)
             int stage = thrownOn || show != null || e.Type == EnemyType.HiveEgg && EggFlown(e) < 1f ? 256 + Time.frameCount : e.Phase;  // (a boss coming or falling, an egg in the air: built anew each frame)

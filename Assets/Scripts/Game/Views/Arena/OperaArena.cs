@@ -41,6 +41,7 @@ namespace Arena
                 LampReach = 150f;
                 LampZ = 12f;
                 Beyond = new Color(0.050f, 0.034f, 0.042f);
+                Shaft = Slabs; ShaftTint = new Color(1.65f, 1.3f, 1.1f);
                 foreach (var gilt in new[] { "cope", "cornice", "foot", "column", "faces", "parapet" })
                     Tints[gilt] = new Color(0.90f, 0.92f, 0.85f);
             }

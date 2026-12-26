@@ -8,7 +8,8 @@ namespace Arena
     /// the far side show as the camera moves (`PitBottom`). Dust motes sink down the shaft; anything over the void (a dashing player,
     /// a hovering boss, a shot) throws its shadow on the bottom. Drawn over the floor and under the fog veil and the walls; a pit in a
     /// room you haven't seen stays hidden. FxKind.PitFall: the body falling away into the shaft, then (a player) dropping back in
-    /// from above on safe ground. `TickPitWindSound`: the wind up out of a pit near you (PitSoundBank.cs).
+    /// from above on safe ground. In the 3D view a pit is a real shaft and the bodies fall themselves (Views/ThreeD/ThreeDPits.cs, ThreeDFalls.cs).
+    /// `TickPitWindSound`: the wind up out of a pit near you (PitSoundBank.cs).
     public partial class ArenaApp
     {
         static readonly Rgba PitGold = Rgba.Gold, PitVoid = new Rgba(0.005f, 0.005f, 0.012f);
@@ -53,6 +54,11 @@ namespace Arena
                 var b = g.Box;
                 if (!WallSeen(b.Pos.X - b.HW - 200f, b.Pos.Y - b.HH - 200f, b.Pos.X + b.HW + 200f, b.Pos.Y + b.HH + 200f))
                     continue;  // (off screen, with room for the bottom's parallax: WallView's box, DrawRoomsFloor)
+                if (Pv3D)
+                {
+                    TdPit(g, t);  // (a real one: Views/ThreeD/ThreeDPits.cs)
+                    continue;
+                }
                 var pd = PitBottom(b);
                 if (g.Pits.Length == 1)
                 {
@@ -214,7 +220,17 @@ namespace Arena
             V2 deep = fx.Pos;
             if (pit >= 0)
                 deep = PitBottomAt(pit).Of(fx.Pos);
-            if (s < PitFallTime)  // falling away
+            bool body = player ? FallBodies : FallShown(fx);  // (the 3D view: its own body falls, Views/ThreeD/ThreeDFalls.cs)
+            if (body && s < 0.25f)
+                DrawLipDust(fx.Pos, r, s / 0.25f);
+            if (Pv3D && !player && pit >= 0)
+            {
+                if (!body && s < PitFallTime)
+                    EfBall(fx.Pos, r - FallDrop(s), r, col.Mix(PitSunk(FallDrop(s)), 1f - PitLit(FallDrop(s))), 14);
+                DrawFallPuff(fx.Pos, pit, r, s);
+                return;
+            }
+            if (s < PitFallTime && !body)  // falling away
             {
                 float u = s / PitFallTime, e = u * u;
                 V2 at = fx.Pos + (deep - fx.Pos) * e;
@@ -222,13 +238,8 @@ namespace Arena
                 Circle(at, r * k, col.Mix(PitVoid, e * 0.85f).WithAlpha(0.9f * fade), 20);
                 for (int i = 0; i < 3; i++)
                     Arc(at, r * k * 1.15f, 2f, col.WithAlpha(0.8f * (1f - u)), 6, u * 5f + MathX.Tau * i / 3f, 1.3f);
-                if (s < 0.25f)  // dust off the lip
-                    for (int i = 0; i < 6; i++)
-                    {
-                        float g = s / 0.25f;
-                        V2 d = V2.FromAngle(MathX.Tau * i / 6f + 0.4f);
-                        Circle(fx.Pos + d * (r + g * 14f), 2f * (1f - g) + 0.6f, PitStoneHi.WithAlpha(0.7f * (1f - g)), 6);
-                    }
+                if (s < 0.25f)
+                    DrawLipDust(fx.Pos, r, s / 0.25f);
             }
             if (!player)
             {
@@ -248,7 +259,9 @@ namespace Arena
             {
                 float v = (s - (land - PitDropTime)) / PitDropTime, e = v * v;
                 Circle(fx.Pos2, r * (0.5f + 0.5f * e), new Rgba(0f, 0f, 0f, 0.45f * e), 16);
-                if (Ef3D)
+                if (body)
+                { }
+                else if (Ef3D)
                     EfBall(fx.Pos2, r + 200f * (1f - e), r, col.WithAlpha(0.45f + 0.5f * e), 14);
                 else
                     Circle(fx.Pos2, r * (1.9f - 0.9f * e), col.WithAlpha(0.25f + 0.6f * e), 20);
@@ -263,6 +276,35 @@ namespace Arena
                     Circle(fx.Pos2 + d * (r + 2f + g * 16f), 2.4f * (1f - g) + 0.4f, PitStoneHi.WithAlpha(0.6f * (1f - g)), 6);
                 }
             }
+        }
+
+        /// Dust off the lip, `g` of the way through it.
+        void DrawLipDust(V2 at, float r, float g)
+        {
+            for (int i = 0; i < 6; i++)
+            {
+                V2 d = V2.FromAngle(MathX.Tau * i / 6f + 0.4f);
+                Circle(at + d * (r + g * 14f), 2f * (1f - g) + 0.6f, PitStoneHi.WithAlpha(0.7f * (1f - g)), 6);
+            }
+        }
+
+        /// The 3D view, an enemy's fall `s` in: a red glow and sparks from the dark far below, up the shaft.
+        void DrawFallPuff(V2 at, int pit, float r, float s)
+        {
+            if (s < 0.45f || s > 1.05f || pit >= pitGroupOf.Length)
+                return;
+            float g = (s - 0.45f) / 0.6f, a = 1f - g;
+            var hole = pitGroups[pitGroupOf[pit]];
+            float from = PitShaftOf(hole).To;  // (as deep as shows, in a hole this wide)
+            PvHoleBegin(hole, -from);
+            GlowDisc(at, r * (2f + 2.5f * g), new Rgba(1f, 0.25f, 0.28f), 0.55f * a * a);
+            for (int i = 0; i < 10; i++)
+            {
+                V2 d = V2.FromAngle(MathX.Tau * i / 10f + 0.3f);
+                pvFloorZ = -from + from * 0.8f * g * (0.5f + 0.5f * Hash01((uint)(i * 7 + pit))) * (2f - g);
+                Circle(at + d * (r * 0.3f + g * r * 1.5f), 2.2f * a + 0.5f, new Rgba(1f, 0.36f, 0.34f, a), 6);
+            }
+            PvHoleEnd();
         }
 
         /// A trapdoor's fall (Core/Trapdoors.cs): the body shrinks into the dark, then rises where it lands in a gold ring with chevrons.

@@ -48,6 +48,7 @@ namespace Arena
                 FootStands = FootOut;  // (no Eave: the lip is a cut-out and throws its own lumpy shadow)
                 LampZ = 48f;
                 Beyond = new Color(0.045f, 0.016f, 0.024f);
+                Shaft = Hides;
             }
 
             // --- Along a wall -----------------------------------------------------------------------------------------------------------------

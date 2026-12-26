@@ -79,6 +79,7 @@ namespace Arena
                 arLit.Clear();
             arLaid = arNow;
             arLaidGpu = pvGpu;
+            arLays++;
             arLampsWere.Clear(); arLampsWere.AddRange(arLamps);
             arStale.Clear();
             ArStaleBoxes(arBoxes, pvBoxes);

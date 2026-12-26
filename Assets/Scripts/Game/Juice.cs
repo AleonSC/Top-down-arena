@@ -693,7 +693,7 @@ namespace Arena
                 TankBlastParts(fx);  // A Literal Tank's shell or wreck: fireballs, smoke, debris, a big shake (LiteralTankLook.cs)
             else if (IsGlBoom(fx))
                 GlBlastParts(fx);  // the Grenade Launcher's fireballs, smoke, debris and scorch (GrenadeLauncherLook.cs)  // a Flak airburst's shrapnel and smoke (TankGunLooks.cs)
-            else if (!IsLeapBoom(fx))  // (the Leap Slam's landing draws its own: LeapSlamLook.cs)
+            else if (!IsLeapBoom(fx) && !IsFallBoom(fx))  // (the Leap Slam's landing draws its own: LeapSlamLook.cs)
                 Sparks(fx.Pos, fx.Color, Mathf.Clamp((int)(fx.Radius / 4f), 4, 40), 160f + fx.Radius * 2f, 0.5f, 2.4f);
             if (fx.Radius >= 80f)
             {
@@ -807,7 +807,7 @@ namespace Arena
                     FlushNumber(s);  // (its Impact damage already shown is left out)
                 if (!s.Spawning && !s.Portal)  // (a portal shutting is no kill: no shatter, shake or hit-stop)
                 {
-                    if (!BossFalling(id) && !ThrowKill(s))  // (a boss falls its own way: BossShow.cs; a kill is knocked flying the way it was hit: Bodies.cs)
+                    if (!BossFalling(id) && !FallKill(s) && !ThrowKill(s))  // (a boss falls its own way: BossShow.cs; down a pit, its body does: ThreeDFalls.cs; a kill is knocked flying the way it was hit: Bodies.cs)
                         Shatter(s, s.Boss && !bossLeft);
                     frameKills.Add(new KillSeen { Pos = s.Pos, R = s.R, Boss = s.Boss, Mid = s.R >= 16f || s.Max >= 120f });  // whose it was: KillMoments (JuiceMoments.cs)
                 }
@@ -1423,7 +1423,7 @@ namespace Arena
                 PvFloor();
             EfBegin(game.Me != null ? game.Me.Disp : V2.Zero, PvShotLift);  // (3D: the effects' light hangs in the air with them, Views/Models/EffectsAir.cs)
             foreach (var fx in FxOf(FxKind.Boom))
-                if (fx.Kind == FxKind.Boom && !HammerBoomDrawnByMelee(fx) && !IsLeapBoom(fx))
+                if (fx.Kind == FxKind.Boom && !HammerBoomDrawnByMelee(fx) && !IsLeapBoom(fx) && !IsFallBoom(fx))
                 {
                     float f = fx.Dur > 0f ? Mathf.Clamp01(fx.T / fx.Dur) : 1f;
                     if (IsGlBoom(fx))

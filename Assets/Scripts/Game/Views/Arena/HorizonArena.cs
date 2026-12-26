@@ -38,6 +38,7 @@ namespace Arena
                 Up = new Color(1f, 1f, 1f);
                 Floor = new Color(1f, 1f, 1f);
                 Beyond = new Color(0.010f, 0.008f, 0.022f);
+                Shaft = Faces; ShaftTint = new Color(2.6f, 2.3f, 2.8f);
             }
 
             // --- Its light --------------------------------------------------------------------------------------------------------------------

@@ -82,6 +82,7 @@ namespace Arena
             public float Low;    // how much of it fades out at the bottom of the screen (there too)
             public bool Queued;  // in the frame being collected: not to be changed until that is drawn
             public bool Cut;     // it's partly under the floor (m3Rise below 0: a boss climbing out of it): only what's over it shows
+            public PitGroup Hole;  // it's falling into this one: under the floor it shows through the opening (Projection/Holes.cs)
             // posed there (GpuModels.cs): the meshes it is drawn with, its pose, Card's corners (Solid, then See: the see-through ones), its opacity
             public bool Gm, Heavy, Faded, SeeAny, SeeEdge;
             public readonly List<GmDraw> Draws = new List<GmDraw>();
@@ -190,7 +191,8 @@ namespace Arena
             k.N = 0; k.Sent = false; k.Face = face; k.Turn = camAng; k.Phase = phase; k.White = mWhite; k.Alpha = mAlpha; k.LeanX = MsLeanX; k.LeanZ = MsLeanZ; k.Aloft = pvAloft;
             k.Frame = k.Seen = Time.frameCount;
             k.Gm = gmOn;
-            k.Cut = m3Rise < 0f;
+            k.Hole = pvFallIn;
+            k.Cut = m3Rise < 0f || k.Hole != null;
             if (gmOn)
             {
                 GmEnd(k);
@@ -214,7 +216,9 @@ namespace Arena
                     MsKeep(k, s, at);
             }
             m3Solids.Clear();
-            if (k.Cut)
+            if (k.Hole != null)
+                PvCutKept(k);
+            else if (k.Cut)
                 MsCut(k);
             if (msSeg < 1f && !pvGpu && !msKeepAll)  // (the graphics card draws over them in no time)
                 MsHidden(k, blender);

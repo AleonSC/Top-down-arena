@@ -251,20 +251,30 @@ namespace Arena
             bool was = pvGlowNow;
             pvGlowNow |= q.Glow;
             Color ca = ArDim(q.La, k), cb = ArDim(q.Lb, k), cc = ArDim(q.Lc, k), cd = ArDim(q.Ld, k);
-            glCur = ca; PvVtx(a); glCur = cb; PvVtx(b); glCur = cc; PvVtx(c);
-            glCur = ca; PvVtx(a); glCur = cc; PvVtx(c); glCur = cd; PvVtx(d);
-            pvGlowNow = was;
-            if (!pic || !pvGpu)
-                return;
-            int n = pvV.Count;
-            for (int i = n - 6; i < n; i++)
-                arAt.Add(i);
+            bool cut = pvCut != PvCut.None && pic && pvGpu && !(PvCutWhole(a, b, c) && PvCutWhole(a, c, d));  // (down a pit: Projection/Holes.cs)
+            if (!cut)
+            {
+                glCur = ca; PvVtx(a); glCur = cb; PvVtx(b); glCur = cc; PvVtx(c);
+                glCur = ca; PvVtx(a); glCur = cc; PvVtx(c); glCur = cd; PvVtx(d);
+                pvGlowNow = was;
+                if (!pic || !pvGpu)
+                    return;
+                int n = pvV.Count;
+                for (int i = n - 6; i < n; i++)
+                    arAt.Add(i);
+            }
             float u = q.Loop > 0f && !arCalm ? Mathf.Repeat(q.U0 - q.Base + Time.time * q.Flow, q.Loop) - (q.U0 - q.Base) : 0f;
             bool dim = k != 1f && q.Ga.y != 0f;
             var ua = new Vector4(q.U0 + u, q.V0, dim ? ArDim(q.Ga.x, k) : q.Ga.x, q.Ga.y);
             var ub = new Vector4(q.Turn ? q.U0 : q.U1 + u, q.Turn ? q.V1 : q.V0, dim ? ArDim(q.Gb.x, k) : q.Gb.x, q.Gb.y);
             var uc = new Vector4(q.U1 + q.Lean1 + u, q.V1, dim ? ArDim(q.Gc.x, k) : q.Gc.x, q.Gc.y);
             var ud = new Vector4(q.Turn ? q.U1 : q.U0 + q.Lean0 + u, q.Turn ? q.V0 : q.V1, dim ? ArDim(q.Gd.x, k) : q.Gd.x, q.Gd.y);
+            if (cut)
+            {
+                PvCutPicture(a, b, c, d, ca, cb, cc, cd, ua, ub, uc, ud);
+                pvGlowNow = was;
+                return;
+            }
             arUv.Add(ua); arUv.Add(ub); arUv.Add(uc);
             arUv.Add(ua); arUv.Add(uc); arUv.Add(ud);
         }

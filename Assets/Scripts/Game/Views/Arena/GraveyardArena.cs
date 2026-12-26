@@ -44,6 +44,7 @@ namespace Arena
                 LampReach = 170f;
                 LampZ = 40f;
                 Beyond = new Color(0.045f, 0.055f, 0.066f);
+                Shaft = Stones; ShaftTint = new Color(1.35f, 1.42f, 1.42f);
                 Tints["lid"] = Tints["boundlid"] = new Color(0.86f, 0.87f, 0.85f);
                 Tints["tomb"] = Tints["pier"] = new Color(1.06f, 1.02f, 1.02f);
                 Tints["graves"] = new Color(1.04f, 1f, 1.06f);

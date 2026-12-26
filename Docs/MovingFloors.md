@@ -31,6 +31,7 @@ Status: **built** (steps 1-5) (Dec 4, 2026; owner picked the scope the same day)
    drops it together; a map reset brings them all back. Bots never step onto any moving floor (they walk round pits).
 3. **Look** (built, `Game/MovingFloorLook.cs`; owner picked HOLOGRAM on Dec 4 over STONE SLAB and FLOOR TILE): the walls' Slate
    hologram laid flat with drifting scanlines and a cyan rim, its shadow on the pit's bottom (parallax), the GHOST of the next pose;
+   in the 3D view a slab with sides over the pit's real shaft (`Views/ThreeD/ThreeDFloors.cs`);
    RETRACTING a red dashed edge; CRUMBLING cracks, a shake that grows, a sink away down the shaft, then a faint outline until it's back.
    Preview `FLOORCELL=1 [FLOORAT=<s>] ZOOM=1.6 EXPANDMAP=0 GRIDCORE=1 NOOFFER=1 shot.sh x hud 1 0 1`.
 4. **Cell Editor** (built): `CellLayout.Floors`, each a kind then a shifting wall's row (`FloorRows`); the PIT tool's DRAW PIT /

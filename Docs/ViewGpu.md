@@ -52,6 +52,8 @@ It is posed on the card without a line of its own if it's drawn between `MsBegin
 ... `Tools/Models/check.py` (CI) fails on model code that goes around it: triangles or meshes of its own, or `M3Begin` and `M3Flush` (first person's plain solids).
 A new kind of shape for the kit needs a line in both ways: beside `if (gmOn)` in `Sculpt.cs`, and in `GpuModels.cs`. A change to the light goes in `MsShade` and in `Figures.shader`'s `Shade`.
 A model partly under the floor (`m3Rise` below 0: a boss climbing out of it) is cut off there: `MsKept.Cut`, in `GmPlace` for `Figures.shader`, and `MsCut` for the way without it.
+One falling down a pit (`MsKept.Hole`, drawn between `PvFallBegin` and `PvFallEnd`, `Views/Projection/Holes.cs`) shows whole over the floor, and under it only through the opening: `GmDrawKept` puts the hole's boxes
+after the pose in `_GmPose`, the same slot of `GmPlace` says where (2 and up), and the shader's `Pit` looks along each pixel's way from the eye; `PvCutKept` for the way without it.
 Not models, so drawn by step 1 with the arena: the Mystery Door's plain blocks, weapons and shots drawn as reliefs (`Relief.cs`, `Turned.cs`).
 
 **Flicker** (two surfaces in one place, each on top by turns): keep a layer 0.1 or more clear of what it lies on (`grip(..., over=<the pole's radius>)` in `weapon_kit.py`), or give it a
