@@ -3,7 +3,7 @@ using System.IO;
 using Arena;
 
 // Renders the synthesized sound effects to WAV files so they can be heard without Unity:
-//   Tools/SoundCheck/render.sh [prefix]   (default prefix "Boss": the bosses' sounds) -> Tools/SoundCheck/out/*.wav
+//   [TAKES=1: every take, _2.wav on] Tools/SoundCheck/render.sh [prefix]   (default prefix "Boss": the bosses' sounds) -> Tools/SoundCheck/out/*.wav
 static class SoundCheck
 {
     static void Main(string[] args)
@@ -20,6 +20,8 @@ static class SoundCheck
                 continue;
             var data = takes[0];
             Write(Path.Combine(dir, s + ".wav"), data, 44100);
+            for (int k = 1; k < takes.Length && Environment.GetEnvironmentVariable("TAKES") == "1"; k++)
+                Write(Path.Combine(dir, s + "_" + (k + 1) + ".wav"), takes[k], 44100);
             Console.WriteLine("  {0,-14} {1:0.00} s", s, data.Length / 44100f);
             written++;
         }
