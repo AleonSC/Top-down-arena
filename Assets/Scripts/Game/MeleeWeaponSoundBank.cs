@@ -26,7 +26,7 @@ namespace Arena
             Sfx.RapierFlourish, Sfx.KusariCut, Sfx.KusariThrow, Sfx.KusariWhirl, Sfx.KusariSnap, Sfx.BoStaffSlash, Sfx.BoStaffJab, Sfx.BoStaffSpin,
             Sfx.BoStaffShove, Sfx.FumaThrow, Sfx.FumaLash, Sfx.FumaCyclone, Sfx.TessenFlick, Sfx.TessenScissor, Sfx.TessenBloom, Sfx.TessenGust,
             Sfx.WindCrescent, Sfx.WindLance, Sfx.WindRing, Sfx.WindTempest, Sfx.IronFistPunch, Sfx.VectorBladeSlash, Sfx.FlailSwing, Sfx.FlailSpin,
-            Sfx.FlailThrow, Sfx.FlailReel, Sfx.AmmoKnife, Sfx.AmmoStab, Sfx.AmmoSpin, Sfx.PistolWhipSwing, Sfx.HalberdSweep, Sfx.HalberdChop,
+            Sfx.FlailThrow, Sfx.FlailReel, Sfx.FlailSmash, Sfx.FlailCatch, Sfx.FlailRupture, Sfx.AmmoKnife, Sfx.AmmoStab, Sfx.AmmoSpin, Sfx.PistolWhipSwing, Sfx.HalberdSweep, Sfx.HalberdChop,
             Sfx.HalberdWheel, Sfx.HalberdDrag, Sfx.HalberdRend, Sfx.BulwarkSwing, Sfx.BulwarkSlam, Sfx.BulwarkThrow, Sfx.BulwarkBash,
             Sfx.BulwarkBrace, Sfx.VowCut, Sfx.VowThrust, Sfx.VowBash, Sfx.VowSpin, Sfx.VowCleave, Sfx.VowCharge, Sfx.VowSlam, Sfx.VowGuard, Sfx.VowStep,
             Sfx.DancingBladeCut, Sfx.DancingBladeCross, Sfx.BearClaw };
@@ -221,6 +221,21 @@ namespace Arena
                 Reverse(MwWhoosh(0.25f, 300f, 700f, 0.15f, 0.4f, decay: 1.6f)),
                 Tremolo(Tone(0.3f, W, 140f, 110f, 0.05f, lowpass: 0.12f, attack: 0.03f, decay: 1.3f), 23f, 0.85f),
                 MwChain(5, 0.05f, 0.04f, 1600f, 0.025f)), 0.4f), 0.08f);
+            Set(Sfx.FlailSmash, Finish(Mix(
+                MwThump(0.42f, 95f, 32f, 0.75f),
+                Tone(0.28f, S, 240f, 70f, 0.16f, noise: 1f, lowpass: 0.12f, attack: 0.002f, decay: 2.2f),
+                Crackle(0.22f, 9),
+                Delay(MwChain(4, 0.045f, 0.03f, 1300f, 0.025f), 0.04f),
+                Delay(MwBeat(0.05f, 0.3f), 0.1f)), 0.62f), 0.06f);
+            Set(Sfx.FlailCatch, Finish(Mix(
+                MwChain(7, 0.035f, 0.05f, 1900f, 0.03f),
+                Tone(0.12f, S, 420f, 160f, 0.1f, noise: 1f, lowpass: 0.2f, attack: 0.002f, decay: 2.6f),
+                Delay(MwThump(0.14f, 130f, 60f, 0.3f), 0.05f)), 0.46f), 0.06f);
+            Set(Sfx.FlailRupture, Finish(Mix(
+                MwBeat(0.02f, 0.5f),
+                Delay(MwThump(0.4f, 120f, 34f, 0.7f), 0.05f),
+                Delay(Tone(0.45f, S, 700f, 90f, 0.24f, noise: 1f, lowpass: 0.16f, attack: 0.004f, decay: 1.7f), 0.05f),
+                Delay(Crackle(0.3f, 12), 0.1f)), 0.62f), 0.05f);
 
             // ---- Out of Ammo's knife and the rifles' spin; the Pistol Whip.
             Set(Sfx.AmmoKnife, Takes(3, () => Finish(Mix(
@@ -346,7 +361,7 @@ namespace Arena
 
             Jitter(0.06f, Sfx.HammerSwing, Sfx.HammerMill, Sfx.HammerSlam, Sfx.HalberdSweep, Sfx.HalberdChop, Sfx.HalberdWheel, Sfx.HalberdRend,
                 Sfx.BulwarkSwing, Sfx.BulwarkSlam, Sfx.BulwarkBash, Sfx.BulwarkFull, Sfx.VowCleave, Sfx.VowSlam, Sfx.VowDome, Sfx.VowGuard, Sfx.WindTempest,
-                Sfx.TessenGust, Sfx.FlailSwing);
+                Sfx.TessenGust, Sfx.FlailSwing, Sfx.FlailSmash);
         }
     }
 }

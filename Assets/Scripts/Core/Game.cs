@@ -987,6 +987,7 @@ namespace Arena
         /// (a jump, a teleport or a respawn snaps). Your game's own; nothing reads it but the look and the camera.
         public void InterpolateMe(float frac)
         {
+            TickFrac = frac >= 0f && frac <= 1f ? frac : 1f;
             var me = Me;
             if (me == null || !Running || Paused || me.Downed)
                 return;
@@ -995,6 +996,9 @@ namespace Arena
             V2 step = me.Pos - MeTickFrom;
             me.Disp = step.LengthSq > MeSnapDist * MeSnapDist ? me.Pos : MeTickFrom + step * frac;
         }
+
+        /// This frame's place between the last two ticks (0-1; 1 when nothing says): what draws ticked motion eases by it (HeartFlailLook.cs).
+        public float TickFrac { get; private set; } = 1f;
 
         const float MeSnapDist = 60f;  // a tick's move this long is a jump, not a walk (a sprint moves about 10 px a tick, a Dodge 15)
 
@@ -1044,6 +1048,7 @@ namespace Arena
             else
             {
                 MoveBullets(dt * WorldRate);  // (a perfect parry slows every shot on every screen: Parry.cs)
+                TickHeartFlailLook(dt);  // HeartFlail.cs
                 tick++;
                 if (tick % 120 == 0 && Log != null)  // (no formatting when nothing reads it)
                     DoLog(string.Format("wave {0} state {1} enemies {2} bullets {3} hp {4}", Wave, State, Enemies.Count, Bullets.Count, HpSummary()));

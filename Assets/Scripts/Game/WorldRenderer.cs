@@ -244,6 +244,7 @@ namespace Arena
             foreach (var p in game.Players.Values)
                 if (p.Weapon.Id == WeaponId.HeartFlail)
                 {
+                    DrawHeartWake(p);
                     PvReliefWeapon(p);
                     DrawHeartFlail(p, t);  // the heart, its chain and beat (HeartFlailLook.cs)
                     PvFloor();
