@@ -88,6 +88,8 @@ namespace Arena
             look = look + r * tdLean.X + f * tdLean.Y;
             var cam = new Vector3(look.X - fwd.x * d, look.Y - fwd.y * d, -fwd.z * d);
             PvBegin(cam, fwd, right, up, TdFov, false, d * 1.4f, d * 2f);
+            if (punchK != camZoomK && game.Me != null)
+                PvPunch(game.Me.Disp, 1f + punchK - camZoomK);  // (the charge camera's share is in `look` and `hw` already: ChargeCamUnpunch)
             pvXray = true;
             // The walls and props along the bottom of the screen (over the HUD, in front of the fight) see-through, fading
             // in smoothly up to TdFadeUp of the screen's height.

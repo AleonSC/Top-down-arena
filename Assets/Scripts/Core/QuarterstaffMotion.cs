@@ -23,7 +23,7 @@ namespace Arena
             public float Dur;          // seconds the move plays
             public float Next;         // the share of Dur after which the next press counts (1: the chain ends here)
             public float Hot0, Hot1;   // the shares of Dur when the lantern can hit (its trail is drawn)
-            public float Land;         // the share of Dur when the host's swing lands
+            public float Land;         // the share of Dur when the host's swing lands: as the staff crosses the aim
             internal Key[] Keys;
             internal Pose Entry, Exit;
         }
@@ -37,9 +37,9 @@ namespace Arena
 
         public static readonly Step[] Steps =
         {
-            new Step { Name = "Sweep", Dur = 0.4f, Next = 0.9f, Hot0 = 0.24f, Hot1 = 0.66f, Land = 0.46f, Keys = new[] {
+            new Step { Name = "Sweep", Dur = 0.4f, Next = 0.9f, Hot0 = 0.24f, Hot1 = 0.66f, Land = 0.3f, Keys = new[] {
                 K(0.22f, P(1.4f, 92f, 0.08f, 0.34f)), K(0.64f, P(-1.18f, 124f, 0f, -0.3f), 1), K(1f, P(-1.32f, 112f, 0f, -0.24f), 1) } },
-            new Step { Name = "Return Sweep", Dur = 0.4f, Next = 0.9f, Hot0 = 0.22f, Hot1 = 0.66f, Land = 0.46f, Keys = new[] {
+            new Step { Name = "Return Sweep", Dur = 0.4f, Next = 0.9f, Hot0 = 0.22f, Hot1 = 0.66f, Land = 0.28f, Keys = new[] {
                 K(0.2f, P(-1.48f, 98f, 0.08f, -0.36f)), K(0.64f, P(1.32f, 134f, 0f, 0.32f), 1), K(1f, P(1.44f, 118f, 0f, 0.26f), 1) } },
             new Step { Name = "Lantern Slam", Dur = 0.8f, Next = 1f, Hot0 = 0.5f, Hot1 = 0.62f, Land = 0.56f, Keys = new[] {
                 K(0.2f, P(0.95f, 84f, 0.45f, 0.24f)), K(0.44f, P(0.04f, 60f, 1f, -0.06f), 1), K(0.5f, P(0f, 58f, 1f, -0.08f)),

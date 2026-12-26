@@ -31,7 +31,7 @@ namespace Arena
         void M3Begin()
         {
             m3Pts.Clear(); m3W.Clear(); m3Faces.Clear(); m3Solids.Clear(); m3Bias = 0f;
-            gmOn = false;
+            gmOn = m3Leans = false;
             m3Pv = pvProject;
             if (m3Pv)  // (the light keeps to the camera: from its upper left, in front)
             {
@@ -55,10 +55,35 @@ namespace Arena
         /// A body point at its real place: arena x, y and its height (z up), for the camera views.
         Vector3 M3W(Vector3 b)
         {
-            V2 g = mO + (mDir * b.x + mSide * b.y) * mU;
-            return new Vector3(g.X, g.Y, b.z * mU + m3Rise);
+            V2 g = (mDir * b.x + mSide * b.y) * mU;
+            if (m3Leans)
+            {
+                Vector3 d = M3Leaned(new Vector3(g.X, g.Y, b.z * mU));
+                return new Vector3(mO.X + d.x, mO.Y + d.y, d.z + m3Rise);
+            }
+            return new Vector3(mO.X + g.X, mO.Y + g.Y, b.z * mU + m3Rise);
         }
         float m3Rise;  // how high the whole model is lifted, in the arena's units (a minion in the air)
+
+        // The whole figure leaned, squashed or turned over about its feet (Bodies.cs): where the arena's x, its y and up go. Set after MsBegin, which clears it.
+        bool m3Leans;
+        Vector3 m3LX, m3LY, m3LZ;
+
+        void M3Lean(Vector3 x, Vector3 y, Vector3 z)
+        {
+            m3Leans = true;
+            m3LX = x; m3LY = y; m3LZ = z;
+        }
+
+        Vector3 M3Leaned(Vector3 d) => m3LX * d.x + m3LY * d.y + m3LZ * d.z;
+
+        /// Where a leaned place was.
+        Vector3 M3Unleaned(Vector3 d)
+        {
+            Vector3 yz = Vector3.Cross(m3LY, m3LZ), zx = Vector3.Cross(m3LZ, m3LX), xy = Vector3.Cross(m3LX, m3LY);
+            float k = 1f / Vector3.Dot(m3LX, yz);
+            return new Vector3(Vector3.Dot(yz, d) * k, Vector3.Dot(zx, d) * k, Vector3.Dot(xy, d) * k);
+        }
 
         /// Toward the camera: how near a body point is (bigger is nearer).
         float M3Depth(Vector3 b)
@@ -76,7 +101,8 @@ namespace Arena
         Vector3 M3N(Vector3 n)
         {
             V2 g = mDir * n.x + mSide * n.y;
-            return new Vector3(g.X, g.Y, n.z);
+            var d = new Vector3(g.X, g.Y, n.z);
+            return m3Leans ? M3Leaned(d) : d;
         }
 
         /// One four-cornered face if it is turned to the camera: a, b, c, d around it in order, `n` its outward normal (body axes).

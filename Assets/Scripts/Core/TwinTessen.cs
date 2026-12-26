@@ -31,7 +31,7 @@ namespace Arena
         public static readonly float[] TtMult = { 1f, 1f, 1.6f, 0.8f, 2.8f };       // x the weapon's damage (10)
         public static readonly float[] TtReach = { 105f, 105f, 125f, 115f, 240f };
         public static readonly float[] TtArc = { 110f, 110f, 70f, 360f, 60f };     // degrees, the whole arc
-        public static readonly float[] TtKnock = { 0f, 0f, 0f, 0f, 80f };          // 0: the standard melee shove
+        public static readonly float[] TtKnock = { 0f, 0f, 0f, 0f, 80f };          // 0: a small weapon's normal shove (MeleeHit.cs)
         public const float TtBrushHeal = 4f, TtBloomHeal = 18f, TtBloomTail = 2f, TtPetalHeal = 5f, TtPetalRange = 420f, TtPetalFlight = 0.5f;
         public const int TtPetals = 6;
         public const float TtExtraDmg = 0.15f;  // each extra projectile: +15% to every step

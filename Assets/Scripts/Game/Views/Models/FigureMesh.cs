@@ -312,6 +312,11 @@ namespace Arena
             int o = m.BoneOf(bone) * 12;
             float x = fgBone[o] * at.x + fgBone[o + 1] * at.y + fgBone[o + 2] * at.z + fgBone[o + 3] - mO.X, y = fgBone[o + 4] * at.x + fgBone[o + 5] * at.y + fgBone[o + 6] * at.z + fgBone[o + 7] - mO.Y;
             float z = fgBone[o + 8] * at.x + fgBone[o + 9] * at.y + fgBone[o + 10] * at.z + fgBone[o + 11] - m3Rise;
+            if (m3Leans)
+            {
+                Vector3 d = M3Unleaned(new Vector3(x, y, z));
+                x = d.x; y = d.y; z = d.z;
+            }
             return new Vector3((x * mDir.X + y * mDir.Y) / mU, (x * mSide.X + y * mSide.Y) / mU, z / mU);
         }
 
@@ -364,6 +369,14 @@ namespace Arena
                 fgBone[o + 7] = py - (fgBone[o + 4] * h.x + fgBone[o + 5] * h.y + fgBone[o + 6] * h.z);
                 fgBone[o + 11] = pz - (fgBone[o + 8] * h.x + fgBone[o + 9] * h.y + fgBone[o + 10] * h.z);
             }
+            if (m3Leans)
+                for (int o = 0; o < m.Bones * 12; o += 12)
+                    for (int k = 0; k < 4; k++)
+                    {
+                        bool at = k == 3;  // (a place, about the feet; the others are ways)
+                        Vector3 d = M3Leaned(new Vector3(fgBone[o + k] - (at ? mO.X : 0f), fgBone[o + 4 + k] - (at ? mO.Y : 0f), fgBone[o + 8 + k] - (at ? m3Rise : 0f)));
+                        fgBone[o + k] = d.x + (at ? mO.X : 0f); fgBone[o + 4 + k] = d.y + (at ? mO.Y : 0f); fgBone[o + 8 + k] = d.z + (at ? m3Rise : 0f);
+                    }
         }
     }
 }

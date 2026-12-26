@@ -8,7 +8,7 @@ namespace Arena
     public class Swing
     {
         public int Owner;
-        public float Aim, Reach, HalfArc, Dmg, Knock, Delay;  // Knock 0 = the standard melee shove (MeleeHit.cs)
+        public float Aim, Reach, HalfArc, Dmg, Knock, Delay;  // Knock 0 = the weapon's normal shove, by its size (MeleeHit.cs)
         public bool NoKnock;          // dazes but doesn't shove (the Flurry's jabs)
         public int MaxTargets;        // 0 = everything in the arc; otherwise the nearest few (Rapier)
         public bool CutAll;           // also cuts big orbs and mines (it was the mastered Whirlwind's; nothing sets it today)
@@ -473,6 +473,8 @@ namespace Arena
             if (hits.Count > 0 && s.LanceKind > 0)
                 LanceHitCue(p, s.LanceKind, hits.Count);  // a Lance step hit something: its sound, your hit-pause and shake (Lance.cs)
             if (hits.Count > 0 && s.FromWeapon)
+                MeleeBiteCue(p);  // the ones whose hits sounded like a miss (MeleeHit.cs)
+            if (hits.Count > 0 && s.FromWeapon)
                 MeleeWeightCue(p, hits.Count, s.Dmg);  // the melee weapons without a cue of their own: your hit-pause and shake (MeleeHit.cs)
             if (s.Nod && hits.Count > 0)
                 BroadcastSound(Sfx.NodHit);  // the Nodachi bit something (the step's own sound was sent at the press)
@@ -504,7 +506,7 @@ namespace Arena
                     KnuckleHitExtra(p, s, e);  // a Drive Punch's steered shove, the Pin Punch's stop, the Barrage's held stun (ArcKnucklesBrawl.cs)
                 }
                 Daze(e);  // a melee hit: it can't hit back for a split second (Daze.cs)
-                float knock = MeleeKnockOf(s);  // the standard melee shove unless the move has its own (MeleeHit.cs)
+                float knock = MeleeKnockOf(s, p);  // by the weapon's size, unless the move has its own (MeleeHit.cs)
                 ModHit(e, p.Id, dmg, Defs.KnightSlash, dir, s.Slow);
                 if (s.Bleed > 0f)
                     ApplyBleed(e, dmg * s.Bleed, p.Id, true);  // KitWeapons.cs

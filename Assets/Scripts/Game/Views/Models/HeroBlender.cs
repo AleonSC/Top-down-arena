@@ -56,7 +56,9 @@ namespace Arena
             float bob = Mathf.Abs(swing) * amt * 1.3f * (robed ? 0.6f : 1f), breath = 0.3f * Mathf.Sin(t * 2.2f + p.Id);
             var body = WpBodyOf(p.Id);
             float twist = arms ? Mathf.Clamp((lh.x - rh.x) * 0.018f, -0.3f, 0.3f) : HeroSwing(body), lean = 0.03f + 0.10f * mv.X * amt;
-            var hips = bmRoot.Turn(V3(0f, 0f, 17.5f), 0.04f * mv.X * amt, twist * 0.35f + 0.10f * swing * amt, -0.06f * mv.Y * amt, V3(0f, 0f, bob));
+            float step = SwingLunge(p, out int stepOn) * (1f - 0.6f * amt);  // (into a swing: a foot forward, the hips low behind it, the chest over it; Bodies.cs)
+            lean += 0.2f * step; bob -= 1.8f * step;
+            var hips = bmRoot.Turn(V3(0f, 0f, 17.5f), 0.04f * mv.X * amt + 0.05f * step, twist * (0.35f + 0.25f * step) + 0.10f * swing * amt, -0.06f * mv.Y * amt, V3(3.6f * step, 0f, bob));
             var chest = hips.Turn(V3(0f, 0f, 18.5f), lean, twist * 0.65f - 0.14f * swing * amt, 0f, V3(0f, 0f, breath));
             var head = chest.Turn(V3(0f, 0f, 36f), -lean * 0.8f, -twist, 0.04f * mv.Y * amt);
 
@@ -64,7 +66,7 @@ namespace Arena
             for (int s = -1; s <= 1; s += 2)
             {
                 float k = swing * s * 9f * amt, up = Mathf.Max(0f, Mathf.Cos(swing * 1.57f)) * (s * swing > 0f ? 3.2f : 0f) * amt, gap = (robed ? 4.2f : 5.2f) * wd;
-                Vector3 foot = V3(mv.X * k - 0.4f, s * gap * 1.12f + mv.Y * k, 3.7f + up);
+                Vector3 foot = V3(mv.X * k - 0.4f + (s == stepOn ? 9f : -5f) * step, s * (gap * 1.12f + 1.1f * step) + mv.Y * k, 3.7f + up);
                 if (robed)
                     BmHang("shin", HeroSide(BmBone.Along(foot + V3(-0.4f, 0f, 7.4f), V3(0.05f, 0f, -1f), V3(-1f, 0f, 0f)), s));
                 else
@@ -110,7 +112,7 @@ namespace Arena
 
             // the shoulders, the arms to its hands (kept for a weapon that brings its own arms: WeaponBlender.cs)
             body.R = chest.At(V3(0f, 10.4f * wd, 31.5f)); body.L = chest.At(V3(0f, -10.4f * wd, 31.5f));
-            body.At = mO; body.Thick = thick; body.Aim = mDir.Angle; body.Alpha = mAlpha; body.White = mWhite; body.Frame = Time.frameCount;
+            body.At = mO; body.Thick = thick; body.Aim = mDir.Angle; body.Alpha = mAlpha; body.White = mWhite; body.Frame = DrawnFrame;
             pvJoin = p.Id + 1;
             for (int s = 1; s >= -1; s -= 2)
             {
@@ -160,12 +162,12 @@ namespace Arena
         }
 
         /// How far the chest turns after hands that swing a weapon of their own: where they were a frame ago.
-        static float HeroSwing(WpBody b)
+        float HeroSwing(WpBody b)
         {
-            if (Time.frameCount - b.Hands > 2)
+            if (DrawnFrame - b.Hands > 2)
                 return 0f;
             Vector3 mid = (b.HandR + b.HandL) * 0.5f;
-            return Mathf.Clamp((b.HandL.x - b.HandR.x) * 0.012f + 0.45f * Mathf.Atan2(mid.y, Mathf.Max(6f, mid.x + 6f)), -0.6f, 0.6f);
+            return Mathf.Clamp((b.HandL.x - b.HandR.x) * 0.014f + 0.6f * Mathf.Atan2(mid.y, Mathf.Max(6f, mid.x + 6f)), -0.95f, 0.95f);
         }
 
         /// Its fists again, over a weapon that lies flat in them.

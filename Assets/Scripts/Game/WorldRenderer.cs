@@ -450,6 +450,7 @@ namespace Arena
                     PvEnemyDone();
                 }
             segTol = SegTol;
+            DrawThrown(t);  // (the 3D view: the ones a melee kill knocked flying, Bodies.cs)
             DrawFrozen3D(t);  // (the 3D view: the ice round frozen enemies, Views/Models/EffectsIce.cs)
             DrawBossFalls(t);  // bosses still falling (BossShow.cs)
             DrawBossShowsOver(t);  // and the air round one coming or falling
