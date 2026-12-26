@@ -16,7 +16,7 @@ static partial class Shot {
     var order = new List<Player>(g.Players.Values);
     var err = Console.Error; Console.SetError(System.IO.TextWriter.Null);
     Action<float, float, float, float, Func<int, float>> pose = (clock, open, fill, go, there) => {
-      g.GateFill = fill; app.gateAgeOverride = open * 0.9f; app.gateGoOverride = go; g.State = MatchState.Intermission; g.StateTimer = 20f;
+      g.GateFill = fill; app.gateAgeOverride = open < 1f ? open * 0.9f : 0.9f + 4f * Mathf.Max(0f, clock - GcOpen); app.gateGoOverride = go; g.State = MatchState.Intermission; g.StateTimer = 20f;
       for (int i = 0; i < order.Count; i++) {
         var p = order[i]; float k = Mathf.Clamp01(there(i)); V2 a = c + from[i % 3], b = c + stand[i % 3];
         p.InvulnT = 0f;  // (or they blink)

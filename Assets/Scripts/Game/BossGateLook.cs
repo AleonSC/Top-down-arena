@@ -65,6 +65,7 @@ namespace Arena
             else if (gateSeenAt >= 0f && (gateGoneAt < 0f || Time.time - gateGoneAt >= GateGoTime))
                 gateSeenAt = gateGoneAt = -1f;
             float go = gateGoOverride >= 0f ? gateGoOverride : gateGoneAt < 0f ? 0f : Mathf.Clamp01((Time.time - gateGoneAt) / GateGoTime);
+            gcReach = 0f;
             if (gateSeenAt < 0f || go >= 1f || go > 0f && game.BossArenaUp)  // (in the boss's arena already: it was left behind in the hub)
                 return;
             gateRed = BossGateInk(gateBossWas);
@@ -82,6 +83,9 @@ namespace Arena
             if (go > 0f)
                 inside = alive;  // (it takes them all)
             open *= 1f - Mathf.Clamp01((go - 0.72f) / 0.26f);  // what's left folds away
+            GcSpread(gateWasAt, Mathf.Clamp01((preview ? gateAgeOverride : Time.time - gateSeenAt) / GateOpenTime), preview ? gateAgeOverride : Time.time - gateSeenAt, fill, go);
+            DrawGateCorrupt();
+            GcLoose();
             GtAim();
             if (gateDraw != null)
                 gateDraw(this, gateWasAt, open, fill, go, inside, alive, t);
