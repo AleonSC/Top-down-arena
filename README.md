@@ -1202,6 +1202,7 @@ brackets, and the lobby's digital keys for **Reroll** and **Choose Upgrade** (Ch
 card, then it lights up with a green lamp). Each card has its rarity in a small key-like label on top, its own picture (no two cards share
 one) on a wide terminal screen, in glowing phosphor lines and scanlines of the rarity colour, and a soft glow (blue common, green uncommon, blue rare, purple very rare, orange legendary)
 while it bobs slowly (rare and better ones also shine); the one you pick lifts, glows stronger and outlines in white-blue.
+Room cards and the shop's services show theirs the same way, in the room's or the shop's colour.
 Upgrades with a stack cap show squares that fill with how many you hold (the next one is ringed on the picked card). What the pick changes ("Regeneration 0 → 3 HP/s", or a new
 ability and its key) shows on the card itself. Hold **Tab** for all your stats. Boss rewards say **BOSS REWARD!** (legendary cards)
 Don't like the cards? **Reroll** (or R) for a fresh set: the first click

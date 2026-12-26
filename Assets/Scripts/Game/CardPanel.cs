@@ -3,19 +3,19 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The upgrade cards' pictures (PhosphorArt.cs) on screen: the wide art panel on a card (the picker's, the shop's), a small
+    /// The cards' pictures (PhosphorArt.cs) on screen: the wide art panel on a card (the picker's, the shop's), a small
     /// icon in a list, and glowing lines in the world.
     public sealed partial class ArenaApp
     {
-        /// Draws a card's art panel, a little terminal screen filling `area`: its picture, about `size` px, in the card's colour,
-        /// with a refresh band rolling down. Returns the panel's rect, on whole screen pixels.
-        Rect DrawCardPanel(Rect area, UpgradeDef u, Color rc, float size, bool selected, float dim, float now)
+        /// Draws a card's art panel, a little terminal screen filling `area`: the picture of that name ("": none, a blank screen),
+        /// about `size` px, in the card's colour, with a refresh band rolling down. Returns the panel's rect, on whole screen pixels.
+        Rect DrawCardPanel(Rect area, string name, Color rc, float size, bool selected, float dim, float now)
         {
             var r = OnPixels(area);
             if (selected)
                 Ui.Glow(r, rc, 0.4f);
             float fine = Mathf.Min(1f, 8f * 24f / (size * scale));  // (past 8 texels to a cell, on a 4K screen, it's stretched)
-            Ui.Icon(r, PhosphorArt.Panel(u.Name, rc, Mathf.RoundToInt(r.width * scale * fine), Mathf.RoundToInt(r.height * scale * fine), size * scale * fine / 24f), dim);
+            Ui.Icon(r, PhosphorArt.Panel(name, rc, Mathf.RoundToInt(r.width * scale * fine), Mathf.RoundToInt(r.height * scale * fine), size * scale * fine / 24f), dim);
             if (!fxReduced)
             {
                 float h = r.height * 0.5f, at = Mathf.Lerp(-h, r.height, Mathf.Repeat(now, 3.4f) / 3.4f);

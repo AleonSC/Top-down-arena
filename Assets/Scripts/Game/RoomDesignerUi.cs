@@ -696,7 +696,7 @@ namespace Arena
                 byte job = RoomDesign.JobOf(d.Card);
                 if (DkToolKey(c, "", room.NodeFor == job, 8, false, d.Ink.ToColor()))
                     pick = job;
-                Ui.Icon(new Rect(c.center.x - 8f, c.center.y - 8f, 16f, 16f), PixelArt.Get(PixelArt.RoomKey(d.Card)), room.NodeFor == job || c.Contains(Event.current.mousePosition) ? 1f : 0.6f);
+                DrawCardIcon(new Rect(c.center.x - 8f, c.center.y - 8f, 16f, 16f), RoomArt(d.Card), d.Ink.ToColor(), room.NodeFor == job || c.Contains(Event.current.mousePosition) ? 1f : 0.6f);
                 if (c.Contains(Event.current.mousePosition))
                     name = d.Name;
             }

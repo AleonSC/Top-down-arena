@@ -14,6 +14,9 @@ namespace Arena
 
         static Rgba BossCardRgba(int code) { var c = BossCardColor(code); return new Rgba(c.r, c.g, c.b); }
 
+        /// The name of the picture on it, or null: a shape card, drawn as its cells.
+        static string BossCardArt(int code) => BossCards.IsKit(code) ? "Floor kit" : RoomArt(BossCards.CardOf(code));
+
         static string BossCardChip(int code)
         {
             if (BossCards.IsKit(code)) return "FLOOR KIT";
@@ -72,12 +75,15 @@ namespace Arena
             string chip = BossCardChip(code);
             float cw = 22f + chip.Length * 7.2f;
             DkTag(new Rect(r.center.x - cw / 2f, r.y + 14f, cw, 20f), chip, rc, 10, selected);
-            var tile = new Rect(r.center.x - 52f, r.y + 42f, 104f, 104f);
-            DrawCrtTile(tile, rc, selected);
-            if (BossCards.IsKit(code))
-                Ui.Icon(new Rect(tile.center.x - 38f, tile.center.y - 38f, 76f, 76f), PixelArt.Get("floorkit"), rc);
+            string art = BossCardArt(code);
+            if (art != null)
+                DrawCardPanel(new Rect(r.x + 15f, r.y + 42f, r.width - 30f, 104f), art, rc, 96f, selected, 1f, now);
             else
+            {
+                var tile = new Rect(r.center.x - 52f, r.y + 42f, 104f, 104f);
+                DrawCrtTile(tile, rc, selected);
                 DrawCardGlyph(BossCards.CardOf(code), new Rect(tile.x + 12f, tile.y + 12f, tile.width - 24f, tile.height - 24f), Color.Lerp(rc, Color.white, selected ? 0.35f : 0.1f));
+            }
 
             string name = BossCards.IsKit(code) ? Paths.Get(BossCards.FloorOf(code)).Name : Expansion.CardName(BossCards.CardOf(code));
             Color nameLow = selected ? Color.Lerp(rc, Color.white, 0.25f) : CrtStyle.CardSub;
@@ -124,9 +130,9 @@ namespace Arena
                 Ui.Fill(r, Color.Lerp(rc, Color.white, 0.6f).WithAlpha(0.6f * (1f - flash) * (1f - flash)));
         }
 
-        /// A starting-pick card still rolling: face down in the screen's ink, a reel of piece shapes spinning down its tile
-        /// (StartRollPos: fast and blurred, easing to a stop) that lands on the card's own piece just as it is revealed, the
-        /// tile warming to the card's colour as it slows; "? ? ?" for its name.
+        /// A starting-pick card still rolling: face down in the screen's ink, a reel of rooms' pictures spinning down its art panel
+        /// (a shape card: of shapes, down its tile; StartRollPos: fast and blurred, easing to a stop) that lands on the card's own just
+        /// as it is revealed, its frame warming to the card's colour as it slows; "? ? ?" for its name.
         void DrawStartRolling(Player me, int index, Rect slot, float now)
         {
             Color rc = CrtStyle.Ink;
@@ -136,24 +142,28 @@ namespace Arena
             const string chip = "ROLLING";
             float cw = 22f + chip.Length * 7.2f;
             DkTag(new Rect(r.center.x - cw / 2f, r.y + 14f, cw, 20f), chip, rc, 10, false);
+            bool rooms = !BossCards.IsKit(code) && !Expansion.IsShapePieceCard(BossCards.CardOf(code));
             var tile = new Rect(r.center.x - 52f, r.y + 42f, 104f, 104f);
-            DrawCrtTile(tile, rc, false);
+            if (rooms)
+                tile = DrawCardPanel(new Rect(r.x + 15f, tile.y, r.width - 30f, tile.height), "", rc, 96f, false, 1f, now);  // (no picture yet: the reel's go over it)
+            else
+                DrawCrtTile(tile, rc, false);
 
             float pos = StartRollPos(me, index, IntroElapsed), speed = StartRollSpeed(me, index, IntroElapsed);
             float u = pos / StartRollTicks, warm = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((u - 0.55f) / 0.45f));
             Color ink = Color.Lerp(rc, Color.Lerp(BossCardColor(code), Color.white, 0.1f), warm);
-            var glyph = new Rect(tile.x + 12f, tile.y + 12f, tile.width - 24f, tile.height - 24f);  // where the revealed card draws its piece
+            float side = rooms ? 96f : tile.height - 24f;
+            var glyph = new Rect(tile.center.x - side / 2f, tile.center.y - side / 2f, side, side);  // where the revealed card draws its picture or its piece
             var clip = new Rect(tile.x + 3f, tile.y + 3f, tile.width - 6f, tile.height - 6f);
             GUI.BeginGroup(clip);
             var g = new Rect(glyph.x - clip.x, glyph.y - clip.y, glyph.width, glyph.height);
             int first = Mathf.FloorToInt(pos) - 1;
-            bool rooms = !BossCards.IsKit(code) && !Expansion.IsShapePieceCard(BossCards.CardOf(code));
             for (int k = Mathf.Max(0, first); k <= Mathf.Min(StartRollTicks, first + 3); k++)
             {
                 float blur = Mathf.Clamp01((speed - 4f) / 30f);  // a faint smear above each shape while it spins fast
                 for (int ghost = blur > 0f ? 2 : 0; ghost >= 0; ghost--)
                     if (rooms)
-                        DrawRollReelRoom(StartRollRoom(code, k), g, k - (pos - ghost * speed * 0.012f), warm, ghost == 0 ? 1f : blur * (0.35f / ghost));
+                        DrawRollReelRoom(StartRollRoom(code, k), g, k - (pos - ghost * speed * 0.012f), ghost == 0 ? 1f : blur * (0.35f / ghost));
                     else
                         DrawRollReelItem(StartRollShape(code, index, k), g, k - (pos - ghost * speed * 0.012f), ink, ghost == 0 ? 1f : blur * (0.35f / ghost));
             }
@@ -165,6 +175,8 @@ namespace Arena
                 Ui.Fill(new Rect(clip.x, clip.y + band * 4f, clip.width, 4f), new Color(0.01f, 0.012f, 0.03f, a));
                 Ui.Fill(new Rect(clip.x, clip.yMax - (band + 1) * 4f, clip.width, 4f), new Color(0.01f, 0.012f, 0.03f, a));
             }
+            if (rooms)
+                CrtKit.Frame(tile, 2f, ink.WithAlpha(0.6f * warm));
             float sweep = (now * 1.6f + index * 0.37f) % 1f;
             Ui.Fill(new Rect(tile.x + 4f, tile.y + 4f + sweep * (tile.height - 10f), tile.width - 8f, 2f), Color.Lerp(rc, Color.white, 0.5f).WithAlpha(0.55f * (1f - warm)));
             CrtUi.Title(new Rect(r.x + 8f, r.y + 148f, r.width - 16f, 36f), "? ? ?", 30, Color.Lerp(rc, Color.white, 0.55f), TextAnchor.MiddleCenter, fxReduced);
@@ -185,26 +197,16 @@ namespace Arena
             return RoomCards.All[(((last - back * 3) % n) + n) % n].Card;
         }
 
-        /// One room on the reel, `d` rooms from the middle: squashed and faded like a shape (DrawRollReelItem), so at d = 0 it is exactly the
-        /// revealed card's picture; `warm`: how far its colour has come up from the screen's ink.
-        static void DrawRollReelRoom(PieceCard card, Rect g, float d, float warm, float alpha)
+        /// One room's picture on the reel, `d` rooms from the middle: squashed and faded like a shape (DrawRollReelItem), so at d = 0 it is
+        /// where the revealed card's is.
+        void DrawRollReelRoom(PieceCard card, Rect g, float d, float alpha)
         {
             float ang = d * 0.95f;
-            if (Mathf.Abs(ang) >= Mathf.PI / 2f || alpha <= 0.01f)
+            string art = RoomArt(card);
+            if (Mathf.Abs(ang) >= Mathf.PI / 2f || alpha <= 0.01f || art == null)
                 return;
             float squash = Mathf.Cos(ang), cy = g.center.y - Mathf.Sin(ang) * g.height * 0.78f;
-            var ink = Color.Lerp(CrtStyle.Ink, Color.Lerp(CardColor(card).ToColor(), Color.white, 0.1f), warm).WithAlpha(alpha * Mathf.Pow(squash, 1.5f));
-            string key = PixelArt.RoomKey(card);
-            if (key == null)  // (a vendor: its own glyph, once it stops)
-            {
-                DrawCardGlyph(card, new Rect(g.x, cy - g.height * squash / 2f, g.width, g.height * squash), ink);
-                return;
-            }
-            float h = g.height * squash, pic = Mathf.Min(g.width, g.height) * 0.86f;
-            var tile = new Rect(g.x, cy - h / 2f, g.width, h);
-            Ui.Fill(tile, ink.WithAlpha(ink.a * 0.22f));
-            CrtKit.Frame(tile, 1f, ink.WithAlpha(ink.a * 0.7f));
-            Ui.Icon(new Rect(g.center.x - pic / 2f, cy - pic * squash / 2f, pic, pic * squash), PixelArt.Get(key), new Color(1f, 1f, 1f, ink.a));
+            DrawCardIcon(new Rect(g.x, cy - g.height * squash / 2f, g.width, g.height * squash), art, CardColor(card).ToColor(), alpha * Mathf.Pow(squash, 1.5f));
         }
 
         /// The shape at step k of card index's reel: the last (StartRollTicks) is the card's own piece, the ones before it

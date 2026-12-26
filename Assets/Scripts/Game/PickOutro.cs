@@ -19,7 +19,6 @@ namespace Arena
         int[] outroOffer = new int[0];         // the cards as they were (the offer changes as soon as the pick is sent)
         bool outroGrid;                        // weapon mods: the small cards
         int outroPicked = -1;
-        Texture2D outroIcon;                   // a floor kit's
         string outroArt;                       // the upgrade card's name, whose picture rises
         bool outroCards;  // the cards were a boss card pick (BossCardsUi.cs)
         V2 outroTarget;
@@ -44,8 +43,7 @@ namespace Arena
                 outroColors[i] = me.OfferCards ? BossCardRgba(me.Offer[i]) : Upgrades.ColorOf(Upgrades.All[me.Offer[i]]);
             }
             outroPicked = picked;
-            outroIcon = me.OfferCards && BossCards.IsKit(me.Offer[picked]) ? PixelArt.Get("floorkit") : null;
-            outroArt = me.OfferCards ? null : Upgrades.All[me.Offer[picked]].Name;
+            outroArt = me.OfferCards ? BossCardArt(me.Offer[picked]) : Upgrades.All[me.Offer[picked]].Name;
             outroTarget = PickHome(me);
             outroDim = me.PendingPicks + me.PendingLegendary + me.PendingMods + me.PendingCards + me.PendingMilestones + me.PrizePicks <= 1;
             pickOutroAt = Time.unscaledTime;
@@ -123,12 +121,10 @@ namespace Arena
             float g = Seg(e, OutroPickLand, PickOutroTime);
             if (g > 0f && g < 1f)
             {
-                float sz = outroArt != null ? 40f : 30f, rise = 46f + 16f * g;
+                float sz = 40f, rise = 46f + 16f * g;
                 var at = new Rect(outroTarget.X - sz / 2f, outroTarget.Y - rise - sz / 2f, sz, sz);
                 if (outroArt != null)
                     DrawCardIcon(at, outroArt, outroColors[outroPicked].ToColor(), Mathf.Sin(Mathf.PI * g));
-                else if (outroIcon != null)
-                    Ui.Icon(at, outroIcon, Mathf.Sin(Mathf.PI * g));
                 if (BeginUiGl())
                 {
                     UiModelAt(V2.Zero, 1f);

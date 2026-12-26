@@ -97,9 +97,9 @@ namespace Arena
                 DrawRoomMachine(i, c, (BuffRoomId)r.Mini, on, t, ink);
                 return;
             }
-            Polygon(c, 46f, 8, MathX.Tau / 16f, new Rgba(0.1f, 0.115f, 0.145f));  // (from above: its icon on a plate)
+            Polygon(c, 46f, 8, MathX.Tau / 16f, new Rgba(0.04f, 0.048f, 0.065f));  // (from above: its picture on a plate)
             Arc(c, 44f, 3f, lit.WithAlpha(0.8f), 8, MathX.Tau / 16f);
-            DrawIconGl(PixelArt.RowsOf(PixelArt.RoomKey(a.Card)), c, 56f, 1f);
+            DrawCardLines(RoomArt(a.Card), c, 60f, 1f, ink);
         }
 
         /// The ring of lamps round a guarded room's middle: one a guard, red while it stands, in the room's colour once it's down.
@@ -197,7 +197,7 @@ namespace Arena
                 var tile = new Rect(r.x + 11f, r.y + 11f, 52f, 52f);
                 Ui.Fill(tile, ink.WithAlpha(0.16f));
                 CrtKit.Frame(tile, 1f, ink.WithAlpha(0.8f));
-                Ui.Icon(new Rect(tile.x + 6f, tile.y + 6f, 40f, 40f), PixelArt.Get(PixelArt.RoomKey(def.Card)), Color.white);
+                DrawCardIcon(new Rect(tile.x + 3f, tile.y + 3f, 46f, 46f), RoomArt(def.Card), ink);
                 float x = tile.xMax + 14f, tw = r.xMax - x - 12f;
                 Ui.Label(new Rect(x, r.y + 8f, tw, 24f), def.Name.ToUpperInvariant() + (loot ? " CLEARED" : " ONLINE"), 18, ink, TextAnchor.MiddleLeft, true);
                 if (n > 1 && !loot)
@@ -235,8 +235,8 @@ namespace Arena
                 x -= 17f;
                 float flash = game.BuffOnLast == d.Buff ? Mathf.Clamp01(1f - (game.AnimT - game.BuffOnLastAt) / 3f) : 0f;  // (the one that just turned on)
                 if (flash > 0f)
-                    Ui.Fill(new Rect(x - 1f, row.y - 1f, 18f, 18f), ink.WithAlpha(0.7f * flash * a));
-                Ui.Icon(new Rect(x, row.y, 16f, 16f), PixelArt.Get(PixelArt.RoomKey(d.Card)), new Color(1f, 1f, 1f, a));
+                    Ui.Fill(new Rect(x - 1f, row.y - 1f, 18f, 18f), ink.WithAlpha(0.45f * flash * a));
+                DrawCardIcon(new Rect(x, row.y, 16f, 16f), RoomArt(d.Card), ink, a);
                 x -= 7f;
             }
             return x < row.xMax;
@@ -272,9 +272,10 @@ namespace Arena
         /// A named room's icon in the middle of its box on a map (`px`: its size).
         void DrawRoomMapIcon(PieceCard card, Vector2 mid, float px, float alpha = 1f)
         {
-            string key = PixelArt.RoomKey(card);
-            if (key != null)
-                Ui.Icon(new Rect(mid.x - px / 2f, mid.y - px / 2f, px, px), PixelArt.Get(key), new Color(1f, 1f, 1f, alpha));
+            string art = RoomArt(card);
+            px = Mathf.Floor(px / 2f) * 2f;  // (a zooming map: only a few sizes to bake)
+            if (art != null)
+                DrawCardIcon(new Rect(mid.x - px / 2f, mid.y - px / 2f, px, px), art, CardColor(card).ToColor(), alpha);
         }
     }
 }

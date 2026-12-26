@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The card pictures: pics_*.py (one drawing a card, P['Card Name']) -> Assets/Scripts/Game/CardPictures.Generated.cs.
-  build.py                 write the C# file (fails on a card with no picture, a picture of no card or ability, or two alike)
+  build.py                 write the C# file (fails on a card or service with no picture, a picture of nothing, or two alike)
   build.py --check         fail if the C# file isn't what the drawings give
   build.py --sheet ninja   out/ninja.png: that file's pictures big, with names, and the cards of its class still to draw
 cards.sh first writes out/cards.json, the list of cards and abilities (only build.py's coverage check and the sheets need it)."""
@@ -22,7 +22,7 @@ def load(only=None):
     return P
 def text(C):
     o=['// Written by Tools/CardArt/build.py from its drawings (pics_*.py): change those, not this file.','using System.Collections.Generic;','','namespace Arena','{',
-       '    /// The upgrade cards\' pictures as outlines on a 24 x 24 grid (read by PhosphorArt.cs; the text: Tools/CardArt/lines.py, code), keyed',
+       '    /// The cards\' pictures (upgrades, room cards, shop services) as outlines on a 24 x 24 grid (read by PhosphorArt.cs; the text: Tools/CardArt/lines.py, code), keyed',
        '    /// by the card name\'s letters in lower case.','    public static class CardPictures','    {',
        '        public static readonly Dictionary<string, string> All = new Dictionary<string, string>','        {']
     return '\n'.join(o+['            ["%s"] = "%s",'%(key(n),C[n]) for n in sorted(C,key=key)]+['        };','    }','}',''])
