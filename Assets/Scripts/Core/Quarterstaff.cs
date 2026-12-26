@@ -66,6 +66,7 @@ namespace Arena
                 s.CircleAt = StaffSlamAt;
                 s.Stun = StaffSlamStun;
                 s.StarStun = true;  // dazed, stars over its head (not frozen)
+                s.Launch = LaunchAir;  // up in the air (Launch.cs)
                 s.Heavy = true;
                 s.Thrust = true;
                 s.NoCut = true;  // its ring bats the bullets instead (StaffLanded)

@@ -94,18 +94,18 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 
 | Weapon | Role | Interval | Damage | Speed x life | Reach | Sim DPS | What it does |
 |---|---|---|---|---|---|---|---|
-| Warhammer | Tank | 0.75 s | 80 | - | 130 | 64 | Primary Fire: Hold to charge, let go to slam the ground: longer charges hit harder and stun longer.  Alternative Fire: Switch to the Swing stance: wide sweeps round you that bat enemies aside, ending in a full spin. |
+| Warhammer | Tank | 0.75 s | 80 | - | 130 | 64 | Primary Fire: Hold to charge, let go to slam the ground: longer charges hit harder and stun longer, a full one throws enemies in the air.  Alternative Fire: Switch to the Swing stance: wide sweeps round you that bat enemies aside, ending in a full spin. |
 | Lance | Tank | 0.24 s | 14 | - | 178 | 60 | Primary Fire: A four-step lance combo that ends in a thrust that shoves and stuns.  Alternative Fire: Hook the nearest enemy and haul it in. |
 | Halberd | Tank | 0.6 s | 30 | - | 200 | 73 | Primary Fire: A long, thin sweep that hits each enemy once.  Alternative Fire: Hold to drag the blade and cut a crack in the ground, let go and it erupts, stunning everything on it. |
 | Bulwark Barrier | Tank | 0.3 s | 12 | - | 80 | 45 | Primary Fire: A shield that stops every shot at your front, plus a three-hit combo that ends in a stun.  Alternative Fire: Hold to brace, then bash with a dash. |
-| Quarterstaff | Healer | 0.5 s | 12 | - | 120 | 41 | Primary Fire: Sweep, Return Sweep, then a Lantern Slam that stuns. Swings bat bullets back and heal you and allies.  Alternative Fire: With full Radiance, plant the Lighthouse: a beam that burns enemies, heals allies and erases bullets. |
+| Quarterstaff | Healer | 0.5 s | 12 | - | 120 | 41 | Primary Fire: Sweep, Return Sweep, then a Lantern Slam that throws enemies in the air. Swings bat bullets back and heal you and allies.  Alternative Fire: With full Radiance, plant the Lighthouse: a beam that burns enemies, heals allies and erases bullets. |
 | Lightbringer | Healer | 0.5 s | 17 | - | 80 | 58 | Primary Fire: A three-step sword combo that heals allies it passes and ends in a healing ring.  Alternative Fire: Fire a Sunlance that heals the ally nearest your cursor. |
 | Censer | Healer | 0.26 s | 13 | - | 85 | 35 | Primary Fire: A three-step censer swing that heals allies and leaves incense that makes enemy shots stray.  Alternative Fire: Throw the censer to your cursor for a burst and a big healing cloud. |
 | Vowguard | Healer | 0.3 s | 16 | - | 115 | 74 | Primary Fire: A sword and shield with two stances and chains you build in the lobby.  Alternative Fire: Switch stance. |
 | Twin Blades | Dps | 0.18 s | 16 | - | 90 | 98 | Primary Fire: A five-step sabre combo that carries you forward and ends in a crescent wave.  Alternative Fire: Hurl both sabres to cross at your cursor and fly back. |
-| Greatsword | Dps | 0.5 s | 40 | - | 125 | 87 | Primary Fire: A ten-step sword combo that drags in, stuns, leaps and ends in a golden lance.  Alternative Fire: Throw the sword spinning to your cursor and back. |
+| Greatsword | Dps | 0.5 s | 40 | - | 125 | 87 | Primary Fire: A ten-step sword combo that drags in, stuns, leaps, throws enemies in the air and ends in a golden lance.  Alternative Fire: Throw the sword spinning to your cursor and back. |
 | Rapier | Dps | 0.48 s | 18 | - | 130 | 85 | Primary Fire: Fast thrusts at the nearest enemy that skewer bullets and build Tempo.  Alternative Fire: Spend Tempo on a Flourish: a whipping blade that throws crescent waves. |
-| Arc Knuckles | Dps | 0.24 s | 22 | - | 80 | 49 | Primary Fire: Brawl stance: a Pull Punch opens a click wheel; click its sides to send punches and dashes that way, then pin, barrage and quake.  Alternative Fire: Swap to the Rocket stance: Rocket Dash, Flurry, Grab & Throw, Rocket Punch, one click each. |
+| Arc Knuckles | Dps | 0.24 s | 22 | - | 80 | 49 | Primary Fire: Brawl stance: a Pull Punch opens a click wheel; click its sides to send punches and dashes that way, then pin, barrage and quake them into the air.  Alternative Fire: Swap to the Rocket stance: Rocket Dash, Flurry, Grab & Throw, Rocket Punch, one click each. |
 
 ### Ninja
 

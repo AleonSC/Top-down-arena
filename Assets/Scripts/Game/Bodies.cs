@@ -188,7 +188,7 @@ namespace Arena
             while (dt > 0f)
             {
                 float h = Mathf.Min(dt, 1f / 60f);
-                s.TipV += (s.Tip * -FlinchSpring - s.TipV * FlinchDamp) * h;
+                s.TipV += (s.Tip * -FlinchSpring - s.TipV * FlinchDamp) * (h * (s.Up ? AirLimp : 1f));  // (limp in the air: LaunchLook.cs)
                 s.Tip = (s.Tip + s.TipV * h).LimitLength(FlinchMost);
                 dt -= h;
             }

@@ -133,7 +133,7 @@ namespace Arena
                     tick(this, s, dt);
                 s.Suppress = Math.Max(0f, s.Suppress - SuppressFade * dt);
                 s.SmokeT = Math.Max(0f, s.SmokeT - dt);
-                float stun = Math.Max(Math.Max(s.FrozenT, s.StunT), Math.Max(Math.Max(s.GraspT, s.CageT), s.BsLiftT));
+                float stun = Math.Max(Math.Max(s.FrozenT, s.StunT), Math.Max(s.GraspT, s.CageT));
                 if (stun > 0f && q.PvpStunImmuneT <= 0f)
                 {
                     float t = Math.Min(PvpStunCap, stun * PvpStatus);
@@ -147,7 +147,7 @@ namespace Arena
                 }
                 if (s.KnockLeft.Length > 1f)
                     KnockPlayer(q, s.KnockLeft, s.KnockLeft.Length * PvpStatus);
-                s.FrozenT = s.StunT = s.SlowT = s.SlowT2 = s.DazeT = s.GraspT = s.BsLiftT = 0f;  // (taken over: the player's own timers run them now)
+                s.FrozenT = s.StunT = s.SlowT = s.SlowT2 = s.DazeT = s.GraspT = 0f;  // (taken over: the player's own timers run them now)
                 if (s.CageT > dt)
                     s.CageT = dt;  // (ends next tick, through TickCage)
                 s.SlowMult = s.SlowMult2 = 1f;
@@ -187,7 +187,7 @@ namespace Arena
         static void ClearStand(Enemy s)
         {
             s.FrozenT = s.StunT = s.SlowT = s.SlowT2 = s.DazeT = s.BurnT = s.BleedT = s.PoisonT = s.VenomT = s.PoolT = s.WetT = 0f;
-            s.GraspT = s.CageT = s.BsLiftT = s.MarkT = s.IceT = s.LitT = s.SmokeT = s.Suppress = 0f;
+            s.GraspT = s.CageT = s.MarkT = s.IceT = s.LitT = s.SmokeT = s.Suppress = 0f;
             s.BurnPool = 0f;
             s.BleedStacks = s.BleedHits = 0;
             s.SlowMult = s.SlowMult2 = 1f;

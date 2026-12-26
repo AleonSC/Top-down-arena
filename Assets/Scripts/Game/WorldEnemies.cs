@@ -701,7 +701,7 @@ namespace Arena
             Rgba col = Game.IsReaperCult(e.Type) ? CultTint(e) : e.Def.Color;  // the Reapers' cult: its sworn side (ReaperCultLook.cs)
             if (Game.IsBrute(e.Type))
                 col = col.Mix(new Rgba(1f, 0.15f, 0.1f), 0.7f * Game.BruteRage(e));  // enrage: redder as it is shot (BruteEnrage.cs)
-            float lift = BsLiftOf(e);  // thrown up by the Blood Brawler's Heart Lift: drawn above its shadow (BloodBrawlerLook.cs)
+            float lift = LiftOf(e);  // thrown in the air: drawn above its shadow (LaunchLook.cs)
             V2 pos = Pv3D ? e.Disp : e.Disp - new V2(0f, lift);  // (the 3D view really lifts it: PvAloft)
             float r = (e.Type == EnemyType.Singularity ? e.Def.Radius : e.Radius) * JuiceScale(e);  // its Radius grows with the event horizon (SingularityLook.cs); JuiceScale: a hit's bulge (Juice.cs)
             bool spawning = game.IsSpawning(e);
@@ -913,14 +913,18 @@ namespace Arena
                     break;
                 }
             LevelRound(pos);
-            if (e.Dazed && !spawning)
+            bool aloft = Game.Airborne(e) && !spawning;
+            if (e.Dazed && !spawning && !aloft)
                 DrawDazeStars(pos + new V2(0f, -r - 7f), r, t);
             if (e.Open && !spawning)
                 DrawOpenMark(pos, r, t);  // left open by a perfect parry (SkillLook.cs)
             if (e.CatNap > 0 && !spawning)
                 DrawCatMarks(e, pos, r, t);  // a Sleepy Cat's paw, or its sleep (SleepyCatLook.cs)
             int rows = spawning ? 0 : DrawEffectBar(e, pos, r, bar);  // EffectBar.cs
-            DrawStatusIcons(e, pos + new V2(0f, -r - (bar ? 25f : 17f) - rows * 5f), t);
+            V2 over = pos + new V2(0f, -r - (bar ? 25f : 17f) - rows * 5f);
+            if (aloft)
+                over -= new V2(0f, DrawAirMark(over, r, t));  // up in the air: hits on it count for more (LaunchLook.cs)
+            DrawStatusIcons(e, over, t);
             LevelEnd();
         }
 

@@ -24,6 +24,7 @@ namespace Arena
         public byte StaffStep;        // a Quarterstaff step (1 Sweep, 2 Return Sweep, 3 Lantern Slam; Quarterstaff.cs): its hits fill Radiance
         public bool Thrust;           // a forward jab (Lance, Halberd, Rapier): drawn as a thrust, not a sweep
         public float Stun;            // freezes what it hits for this long (not bosses)
+        public float Launch;          // throws what it hits up in the air for this long (Launch.cs; not Heavies or bosses)
         public bool StarStun;         // the Stun is a plain stun (Daze.cs Stun: stars, not ice; the Arc Knuckles)
         public float Circle, CircleAt, Power;  // Circle > 0: hits everything within this radius of the point CircleAt px along the aim (the Warhammer's slam); Power 0..1 is how charged it was (its look)
         public float HalfWidth;       // > 0: hits a rectangle this wide either side of the aim line, out to Reach (Lance), not an arc
@@ -148,6 +149,8 @@ namespace Arena
                         s.Heavy = true;
                         s.Thrust = true;
                         s.Sound = Sfx.HammerSlam;
+                        s.Launch = c > 0.95f && k == 0 ? LaunchAir : 0f;  // fully charged: up they go (Launch.cs)
+                        s.StarStun = s.Launch > 0f;  // (dazed, not iced)
                         s.Delay = 0.2f * k;
                         QueueSwing(s);
                     }
@@ -516,6 +519,8 @@ namespace Arena
                 {
                     Hold(e, s.Stun);
                 }
+                if (s.Launch > 0f)
+                    Launch(e, s.Launch);  // up in the air (Launch.cs), after its own damage
                 if (s.LanceKind > 0)  // a Lance step: drives straight ahead (the sweep bats along its swing), sparks, and arms Impact (Lance.cs)
                 {
                     V2 away = (e.Pos - origin).Normalized(), kd = LanceKnockDir(s, away, dir);
@@ -699,7 +704,7 @@ namespace Arena
         {
             // Tank
             new WeaponDef { Id = WeaponId.Warhammer, Charge = true, Range = WarhammerRange, BotAlt = WarhammerBotAlt, Kit = Kit.Knight, Role = Role.Tank, Choice = 0, Damage = 80f, Reach = 130f, Grow = 40f, Melee = true, ExtraDesc = "+1 aftershock: another slam 0.2 s later, 40 px further out, at 60% damage", Name = "Warhammer", FireInterval = 0.75f,
-                Desc = "Primary Fire: Hold to charge, let go to slam the ground: longer charges hit harder and stun longer.\n\nAlternative Fire: Switch to the Swing stance: wide sweeps round you that bat enemies aside, ending in a full spin." },
+                Desc = "Primary Fire: Hold to charge, let go to slam the ground: longer charges hit harder and stun longer, a full one throws enemies in the air.\n\nAlternative Fire: Switch to the Swing stance: wide sweeps round you that bat enemies aside, ending in a full spin." },
             new WeaponDef { Id = WeaponId.Lance, Range = (g, p, w, x) => MeleeReach(p, p.LancePrimed || TwinBladesMotion.StepOf(p.Combo) == 3 ? w.Reach + BreachExtraReach + w.Grow * x : w.Reach), BotAlt = LanceBotAlt, Kit = Kit.Knight, Role = Role.Tank, Choice = 1, Damage = 14f, Reach = 178f, Grow = 30f, Melee = true, ExtraDesc = "The Breaching Thrust: +30 px reach, 24 px wider and +60 px knockback", Name = "Lance", FireInterval = 0.24f,
                 Desc = "Primary Fire: A four-step lance combo that ends in a thrust that shoves and stuns.\n\nAlternative Fire: Hook the nearest enemy and haul it in." },
             new WeaponDef { Id = WeaponId.Halberd, BotAlt = HalberdBotAlt, BotAltHold = true, Kit = Kit.Knight, Role = Role.Tank, Choice = 2, Damage = 30f, Reach = 200f, Grow = 30f, Melee = true, ExtraDesc = "+30 px reach and +10% damage on every step and the rend", Name = "Halberd", FireInterval = 0.6f,
@@ -708,7 +713,7 @@ namespace Arena
                 Desc = "Primary Fire: A shield that stops every shot at your front, plus a three-hit combo that ends in a stun.\n\nAlternative Fire: Hold to brace, then bash with a dash." },
             // Healer
             new WeaponDef { Id = WeaponId.Quarterstaff, BotAlt = QuarterstaffBotAlt, BotAltHold = true, Kit = Kit.Knight, Role = Role.Healer, Choice = 0, Damage = 12f, Reach = 120f, Melee = true, ExtraDesc = "The Lantern Slam's ring 10% wider", Name = "Quarterstaff", FireInterval = 0.5f,
-                Desc = "Primary Fire: Sweep, Return Sweep, then a Lantern Slam that stuns. Swings bat bullets back and heal you and allies.\n\nAlternative Fire: With full Radiance, plant the Lighthouse: a beam that burns enemies, heals allies and erases bullets." },
+                Desc = "Primary Fire: Sweep, Return Sweep, then a Lantern Slam that throws enemies in the air. Swings bat bullets back and heal you and allies.\n\nAlternative Fire: With full Radiance, plant the Lighthouse: a beam that burns enemies, heals allies and erases bullets." },
             new WeaponDef { Id = WeaponId.Lightbringer, Range = (g, p, w, x) => Math.Max(MeleeReach(p, w.Reach), p.Def.BodyR + 600f * 0.45f * p.Stats.ShotSpeedMult), BotAlt = LightbringerBotAlt, Kit = Kit.Knight, Role = Role.Healer, Choice = 1, Damage = 17f, Reach = 80f, Melee = true, ExtraDesc = "+1 crescent of light on Dawn and Mercy, fanned out, and +30 px on the Sunburst", Name = "Lightbringer", FireInterval = 0.5f,
                 Desc = "Primary Fire: A three-step sword combo that heals allies it passes and ends in a healing ring.\n\nAlternative Fire: Fire a Sunlance that heals the ally nearest your cursor." },
             new WeaponDef { Id = WeaponId.Censer, BotAlt = CenserBotAlt, Kit = Kit.Knight, Role = Role.Healer, Choice = 2, Damage = 13f, Reach = 85f, Grow = 15f, Melee = true, ExtraDesc = "+15 px reach, +1 HP on every heal and +1 Ember", Name = "Censer", FireInterval = 0.26f,
@@ -719,11 +724,11 @@ namespace Arena
             new WeaponDef { Id = WeaponId.TwinBlades, BotAlt = TwinFangBotAlt, Kit = Kit.Knight, Role = Role.Dps, Choice = 0, Damage = 16f, Reach = 90f, Melee = true, ExtraDesc = "+1 crescent: the Pirouette and the Crescent Shear each launch one more wave, fanned out", Name = "Twin Blades", FireInterval = 0.18f,
                 Desc = "Primary Fire: A five-step sabre combo that carries you forward and ends in a crescent wave.\n\nAlternative Fire: Hurl both sabres to cross at your cursor and fly back." },
             new WeaponDef { Id = WeaponId.Greatsword, Range = (g, p, w, x) => GreatNextReach(p), BotAlt = TwinFangBotAlt, Kit = Kit.Knight, Role = Role.Dps, Choice = 1, Damage = 40f, Reach = 125f, Melee = true, ExtraDesc = "+1 sword wave: Eclipse launches a piercing crescent", Name = "Greatsword", FireInterval = 0.5f,
-                Desc = "Primary Fire: A ten-step sword combo that drags in, stuns, leaps and ends in a golden lance.\n\nAlternative Fire: Throw the sword spinning to your cursor and back." },
+                Desc = "Primary Fire: A ten-step sword combo that drags in, stuns, leaps, throws enemies in the air and ends in a golden lance.\n\nAlternative Fire: Throw the sword spinning to your cursor and back." },
             new WeaponDef { Id = WeaponId.Rapier, BotAlt = RapierBotAlt, Kit = Kit.Knight, Role = Role.Dps, Choice = 2, Damage = 18f, Reach = 130f, Melee = true, ExtraDesc = "Skewers 1 more enemy behind the first", Name = "Rapier", FireInterval = 0.48f,  // the first thrust; Tempo makes them quicker (Rapier.cs)
                 Desc = "Primary Fire: Fast thrusts at the nearest enemy that skewer bullets and build Tempo.\n\nAlternative Fire: Spend Tempo on a Flourish: a whipping blade that throws crescent waves." },
             new WeaponDef { Id = WeaponId.ArcKnuckles, BotAlt = ArcKnucklesBotAlt, Kit = Kit.Knight, Role = Role.Dps, Choice = 3, Damage = 22f, Reach = 80f, Melee = true, ExtraDesc = "+1 aftershock: the Quake Punch and the Counter Hammer slam again 0.2 s later, 40 px wider (60% damage)", Name = "Arc Knuckles", FireInterval = 0.24f,
-                Desc = "Primary Fire: Brawl stance: a Pull Punch opens a click wheel; click its sides to send punches and dashes that way, then pin, barrage and quake.\n\nAlternative Fire: Swap to the Rocket stance: Rocket Dash, Flurry, Grab & Throw, Rocket Punch, one click each." },
+                Desc = "Primary Fire: Brawl stance: a Pull Punch opens a click wheel; click its sides to send punches and dashes that way, then pin, barrage and quake them into the air.\n\nAlternative Fire: Swap to the Rocket stance: Rocket Dash, Flurry, Grab & Throw, Rocket Punch, one click each." },
         };
 
         /// The Knight's own upgrade cards: Rare upgrades of its 1st abilities (RequiresAbility), and cards for its weapons

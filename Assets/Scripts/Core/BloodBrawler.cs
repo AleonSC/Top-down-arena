@@ -13,8 +13,8 @@ namespace Arena
     ///     carries on to the next enemy you press on. The step shares Player.Combo with the Twin Blades and the Blood Lash
     ///     (low 3 bits: the step, 1-7; a count of steps above).
     ///   - Each move costs BfMoveCost of your max health and lands its hits after its wind-up (`bsHits`, at BfMove.HitAt of the
-    ///     move's time): Right Cross shoves, Uppercut and Double Rise throw it in the air (stunned, `Enemy.BsLiftT`; every
-    ///     Blood Brawler hit on an airborne enemy deals BfAirMult), Flurry and Heart Rip bleed it, Grab & Reel pulls it in,
+    ///     move's time): Right Cross shoves, Uppercut and Double Rise throw it in the air (stunned; Launch.cs: every
+    ///     player's hits on it there do LaunchMult), Flurry and Heart Rip bleed it, Grab & Reel pulls it in,
     ///     Heart Rip's second hit heals you BfRipHeal. Each extra projectile lands every move on one more enemy near the mark,
     ///     at BfEchoMult. Heavies and bosses take the hits but aren't moved.
     ///   - Alt (Msg.WeaponDash, WeaponAlt.Grip), Grip & Pound: the fists grab the enemy nearest the cursor (in reach) and up
@@ -26,7 +26,7 @@ namespace Arena
     public partial class Game
     {
         public const float BfWindow = 0.9f, BfThread = 1.4f, BfGrab = 60f;
-        public const float BfShove = 24f, BfPull = 80f, BfAirMult = 1.25f, BfEchoMult = 0.5f;
+        public const float BfShove = 24f, BfPull = 80f, BfEchoMult = 0.5f;
         public const float BfUpAir = 0.6f, BfRiseAir = 0.8f, BfBleed = 0.3f, BfRipHeal = 0.02f;
         public const float BfMoveCost = 0.01f;  // a share of your max health
         public const float GripNear = 90f, GripHold = 70f, GripStun = 2.5f, GripCost = 0.04f, GripCooldown = 10f;
@@ -166,26 +166,15 @@ namespace Arena
                 bsHits.Add(new BsHit { Owner = p.Id, Target = e.Id, Step = step, Idx = i, T = -m.HitAt[i] * m.Dur / rate, Dmg = dmg * m.Mult[i], Echo = echo });
         }
 
-        /// A Blood Brawler hit: the damage (more on an airborne enemy), credited to the weapon, through the usual on-hit effects.
+        /// A Blood Brawler hit: the damage, credited to the weapon, through the usual on-hit effects.
         void BsHurt(Player p, Enemy e, float dmg, V2 dir)
         {
-            if (e.BsLiftT > 0f)
-                dmg *= BfAirMult;
             string was = CreditTo("weapon");
             HurtEnemy(e, dmg, p.Id);
             ModHit(e, p.Id, dmg, Defs.BloodBrawlerShot, dir);
             dmgSrc = was;
             p.Run.ShotsFired++;
             p.Run.ShotsHit++;
-        }
-
-        /// Throw `e` in the air for `t` s, stunned (a Heavy or a boss only takes the hit).
-        void BfLift(Enemy e, float t)
-        {
-            if (Heavy(e))
-                return;
-            e.BsLiftT = Math.Max(e.BsLiftT, t);
-            Stun(e, t);
         }
 
         /// One hit of a move landing on `e` (the marked enemy, or an echo).
@@ -208,10 +197,10 @@ namespace Arena
                         KnockEnemy(e, away * BfShove);
                     break;
                 case 3:  // Uppercut: thrown in the air
-                    BfLift(e, BfUpAir);
+                    Launch(e, BfUpAir, true);
                     break;
                 case 4:  // Double Rise: juggled higher by each fist
-                    BfLift(e, h.Idx == 0 ? BfRiseAir : BfRiseAir * 0.75f);
+                    Launch(e, h.Idx == 0 ? BfRiseAir : BfRiseAir * 0.75f, true);
                     break;
                 case 5:  // Flurry: every other jab opens a cut
                     if (h.Idx % 2 == 1)
@@ -415,9 +404,6 @@ namespace Arena
                         GripPush(p);
                 }
             }
-            foreach (var e in Enemies.Values)
-                if (e.BsLiftT > 0f)
-                    e.BsLiftT -= dt;
             for (int i = bsHits.Count - 1; i >= 0; i--)
             {
                 var h = bsHits[i];

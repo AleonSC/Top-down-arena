@@ -481,7 +481,7 @@ namespace Arena
                 }
                 if (pt.Kind == PatchKind.Fire)
                     foreach (var e in Enemies.Values)
-                        if (!e.Def.IsBoss && e.SpawnT <= 0f && e.Pos.CloserThan(pt.Pos, r + e.Radius))
+                        if (!e.Def.IsBoss && e.SpawnT <= 0f && !Airborne(e) && e.Pos.CloserThan(pt.Pos, r + e.Radius))
                         {
                             HurtEnemy(e, Paths.FireEnemyDps(Wave) * Paths.PatchTick, 0);
                         }

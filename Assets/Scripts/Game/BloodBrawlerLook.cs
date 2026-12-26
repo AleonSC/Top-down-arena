@@ -15,12 +15,12 @@ namespace Arena
     ///     the others to it; then the fists wind back and drive it all away (code 31).
     ///   - Each hit (DrawBsBlowFx, from the fx's age): a white flash, sparks and blood thrown out the far side; your own hits
     ///     shake the screen a little and the big ones hold the picture for a moment. Enemies thrown up ride above their
-    ///     shadows (BsLiftOf, read by DrawEnemy).
+    ///     shadows (LiftOf, LaunchLook.cs).
     public partial class ArenaApp
     {
         static readonly Rgba BsDark = Hx(0x5a0610), BsRedC = Hx(0xe0283e), BsBright = Hx(0xff5a6a), BsHot = Hx(0xffd8dc);
         static readonly Rgba BsBoneC = Hx(0xefe4cc), BsClot = Hx(0x62d0bf);
-        const float BsLiftPx = 38f, BfRise = 16f;  // how high a lifted enemy rides; how high a fist rises per unit of scale above 1
+        const float BfRise = 16f;  // how high a fist rises per unit of scale above 1
 
         // ---- the move keyframes: (time as a share of the move, x toward the target, y across, scale, ease) -------------------
 
@@ -157,40 +157,8 @@ namespace Arena
             return best;
         }
 
-        /// Where an enemy is drawn (lifted by the Uppercut or the Double Rise: from above, further up the screen; the 3D view lifts it off the floor, PvAloft).
-        V2 BsBody(Enemy e) => Pv3D ? e.Disp : e.Disp - new V2(0f, BsLiftOf(e));
-
-        readonly Dictionary<int, float> bsLift = new Dictionary<int, float>();
-        float bsLiftAt = -1f;
-        Game bsLiftGame;
-
-        /// How high (px) enemy `e` rides above its shadow: the Uppercut and the Double Rise throw it up and let it drop.
-        float BsLiftOf(Enemy e)
-        {
-            if (bsLiftGame != game || bsLiftAt != game.AnimT)
-            {
-                bsLiftGame = game;
-                bsLiftAt = game.AnimT;
-                bsLift.Clear();
-                foreach (var fx in FxOf(FxKind.BsBlow))
-                {
-                    if (fx.Kind != FxKind.BsBlow)
-                        continue;
-                    int code = BfCode(fx), step = code % 10;
-                    if (code > 20 || step != 3 && step != 4)
-                        continue;
-                    float air = step == 3 ? Game.BfUpAir : Game.BfRiseAir;
-                    float a = fx.T * BfSpeed(fx, step) - Game.BsHitDelay(step);
-                    if (a <= 0f || a >= air)
-                        continue;
-                    float h = BsLiftPx * (step == 4 ? 1.2f : 1f) * Mathf.Sin(MathX.Pi * a / air) * (code >= 10 ? 0.7f : 1f);
-                    int id = (int)fx.Pos2.X;
-                    if (!bsLift.TryGetValue(id, out var was) || was < h)
-                        bsLift[id] = h;
-                }
-            }
-            return bsLift.Count > 0 && bsLift.TryGetValue(e.Id, out var lift) ? lift : 0f;
-        }
+        /// Where an enemy is drawn (thrown in the air: from above, further up the screen; the 3D view lifts it off the floor, PvAloft).
+        V2 BsBody(Enemy e) => Pv3D ? e.Disp : e.Disp - new V2(0f, LiftOf(e));
 
         /// Called each frame for each player holding the Blood Brawler: the fists, their strings, the mark and the grip.
         void DrawBsFists(Player p, float t)
@@ -320,7 +288,7 @@ namespace Arena
                 st.SL += (wsl - st.SL) * f;
                 st.SR += (wsr - st.SR) * f;
             }
-            float up = Pv3D && (held ?? (move != null ? moveOn : mark)) is Enemy on ? BsLiftOf(on) : 0f;
+            float up = Pv3D && (held ?? (move != null ? moveOn : mark)) is Enemy on ? LiftOf(on) : 0f;
             st.Up = direct || first ? up : st.Up + (up - st.Up) * (1f - Mathf.Exp(-rate * dt));
             if (move == null)
                 st.Move = null;
@@ -576,8 +544,8 @@ namespace Arena
             {
                 r = e.Radius;
                 at = BsBody(e);
-                if (BsLiftOf(e) > 0f)
-                    EfUp(EfHand + BsLiftOf(e));  // (the 3D view: up where it is)
+                if (LiftOf(e) > 0f)
+                    EfUp(EfHand + LiftOf(e));  // (the 3D view: up where it is)
             }
             V2 from = game.Players.TryGetValue((int)fx.Pos2.Y, out var p) ? BsHand(p) : at - new V2(200f, 0f);
             V2 dir = (at - from).Normalized();

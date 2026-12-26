@@ -1,6 +1,7 @@
 namespace Arena
 {
     /// The melee weapons' own sounds (Docs/WeaponSounds.md, steps 2 and 4): weapons that used the shared swings or borrowed other weapons' cues.
+    ///   EnemyLaunch    any heavy move throwing an enemy up in the air: a thump and air rushing up.
     ///   Hammer*        Warhammer: a slow iron whoosh with the head's weight humming, the Millstone's whirl, the slam's thunk and anvil ring.
     ///   Quarterstaff*  a whippy wooden swish with a hollow knock; the jab's tock with a soft healing shimmer.
     ///   Rapier*        a thin fwip and a needle ring, the guard's steel slide, a bright parry tink, the Flourish's swishes.
@@ -21,7 +22,7 @@ namespace Arena
     {
         /// This bank's sounds on the Weapons volume (Categories, SoundBank.cs); everything else here is on Effects.
         static Sfx[] MeleeWeaponsVolume() => new Sfx[] {
-            Sfx.HammerSwing, Sfx.HammerMill, Sfx.HammerSlam, Sfx.QuarterstaffSwipe, Sfx.QuarterstaffSlam, Sfx.QuarterstaffBeam, Sfx.RapierThrust, Sfx.RapierGuard,
+            Sfx.EnemyLaunch, Sfx.HammerSwing, Sfx.HammerMill, Sfx.HammerSlam, Sfx.QuarterstaffSwipe, Sfx.QuarterstaffSlam, Sfx.QuarterstaffBeam, Sfx.RapierThrust, Sfx.RapierGuard,
             Sfx.RapierFlourish, Sfx.KusariCut, Sfx.KusariThrow, Sfx.KusariWhirl, Sfx.KusariSnap, Sfx.BoStaffSlash, Sfx.BoStaffJab, Sfx.BoStaffSpin,
             Sfx.BoStaffShove, Sfx.FumaThrow, Sfx.FumaLash, Sfx.FumaCyclone, Sfx.TessenFlick, Sfx.TessenScissor, Sfx.TessenBloom, Sfx.TessenGust,
             Sfx.WindCrescent, Sfx.WindLance, Sfx.WindRing, Sfx.WindTempest, Sfx.IronFistPunch, Sfx.VectorBladeSlash, Sfx.FlailSwing, Sfx.FlailSpin,
@@ -58,6 +59,12 @@ namespace Arena
         void BuildMeleeWeapons()
         {
             const Osc S = Osc.Sine, Q = Osc.Square, T = Osc.Triangle, W = Osc.Saw;
+
+            // A heavy move throwing something up in the air (Core/Launch.cs): a thump off the floor, and air rushing up after it.
+            Set(Sfx.EnemyLaunch, Takes(2, () => Finish(Mix(
+                MwThump(0.18f, 150f, 55f, 0.55f),
+                Delay(MwWhoosh(0.34f, 160f, 1100f, 0.36f, 0.42f, attack: 0.05f, decay: 1.5f), 0.02f),
+                Delay(Tone(0.3f, S, 240f, 760f, 0.12f, attack: 0.03f, decay: 1.7f), 0.03f)), 0.5f)), 0.08f);
 
             // ---- Warhammer: iron, slow and heavy.
             Set(Sfx.HammerSwing, Takes(2, () => Finish(Mix(

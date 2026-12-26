@@ -96,8 +96,8 @@ namespace Arena
         /// Host, each tick after its push slides: an enemy over a pit falls and dies (true), or, just spawned there, steps onto the rim.
         bool PitEnemy(Enemy e, float dt)
         {
-            if (ActivePits.Length == 0 || HoversOverPits(e) || e.Hp <= 0f)
-                return false;
+            if (ActivePits.Length == 0 || HoversOverPits(e) || e.Hp <= 0f || Airborne(e))
+                return false;  // (thrown in the air, Launch.cs: it falls in as it lands)
             e.Pos = CarryOnFloors(e.Pos, dt);  // riding a platform (MovingFloors.cs)
             if (VoidAt(e.Pos) < 0)
                 return false;

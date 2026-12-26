@@ -78,7 +78,7 @@ static partial class Program
         // 3 Uppercut: airborne and stunned
         Press(a);
         Step(Game.BsHitDelay(3) + 0.05f, On(a), false, false);
-        Check(Game.BsStepOf(me.Combo) == 3 && a.BsLiftT > 0f && a.StunT > 0f, "step 3, the Uppercut, throws it in the air, stunned (" + a.BsLiftT.ToString("0.00") + " s)");
+        Check(Game.BsStepOf(me.Combo) == 3 && a.AirT > 0f && a.StunT > 0f, "step 3, the Uppercut, throws it in the air, stunned (" + a.AirT.ToString("0.00") + " s)");
         Step(Game.BsStepTime(3) - Game.BsHitDelay(3), On(a), false, false);
 
         // 4 Double Rise: two hits on it in the air, +25%
@@ -86,7 +86,7 @@ static partial class Program
         Press(a);
         Finish(a, 4);
         float rise = hp4 - a.Hp;
-        Check(Game.BsStepOf(me.Combo) == 4 && a.BsLiftT > 0f && rise > 2f * D * 1.2f, "step 4, the Double Rise, juggles it, both hits +25% in the air (" + rise.ToString("0") + ")");
+        Check(Game.BsStepOf(me.Combo) == 4 && a.AirT > 0f && rise > 2f * D * 1.2f, "step 4, the Double Rise, juggles it, both hits +25% in the air (" + rise.ToString("0") + ")");
 
         // 5 Flurry: six hits that open cuts
         float hp5 = a.Hp;

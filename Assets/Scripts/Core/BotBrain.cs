@@ -188,8 +188,8 @@ namespace Arena
         {
             // --- Target: the boss (or the Reaper that can be hurt), unless something small is right on top of us.
             target = null;
-            Enemy close = null;
-            float bestScore = float.MaxValue, closeD = 170f;
+            Enemy close = null, up = null;
+            float bestScore = float.MaxValue, closeD = 170f, upD = WeaponRange(me);
             foreach (var e in Enemies.Values)
             {
                 if (IsSpawning(e) || SoulBound(e) || e.Hp <= 0f || e.Dormant)
@@ -211,6 +211,11 @@ namespace Arena
                 {
                     closeD = d;
                     close = e;
+                }
+                if (Airborne(e) && d - e.Radius < upD && BotSees(me.Pos, e.Pos))
+                {
+                    upD = d - e.Radius;
+                    up = e;  // thrown in the air, in reach: before anything else (Launch.cs)
                 }
             }
             // Adds that protect the boss come first, like a player would learn to: the wells of a cage
@@ -234,7 +239,7 @@ namespace Arena
             }
             if (key != null)
                 target = key;
-            shootAt = close ?? target;
+            shootAt = up ?? close ?? target;
             // No shooting through walls: with a wall in the way, take the nearest enemy it can actually see (or none).
             if (shootAt != null && !BotSees(me.Pos, shootAt.Pos))
             {

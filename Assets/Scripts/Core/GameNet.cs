@@ -1073,8 +1073,9 @@ namespace Arena
                 e.Brittle = e.BrittleT > 0f;
                 e.Dazzled = e.DazzleT > 0f;
                 e.Open = e.OpenT > 0f;
-                elem = (e.Brittle ? 1 : 0) | (e.Dazzled ? 2 : 0) | (e.DomainStored >= 1f ? 4 : 0) | (e.Open ? 8 : 0);  // 8: left open by a perfect parry (PerfectDodge.cs); Brittle (Brittle.cs), Dazzled (Dazzled.cs), 4: hits stored in My Domain (MyDomain.cs)
+                elem = (e.Brittle ? 1 : 0) | (e.Dazzled ? 2 : 0) | (e.DomainStored >= 1f ? 4 : 0) | (e.Open ? 8 : 0) | (Airborne(e) ? 16 : 0);  // 16: thrown in the air (Launch.cs); 8: left open by a perfect parry (PerfectDodge.cs); Brittle (Brittle.cs), Dazzled (Dazzled.cs), 4: hits stored in My Domain (MyDomain.cs)
             }
+            int airLeft = !s.Reading ? Air60(e.AirT) : 0, airMax = !s.Reading ? Air60(e.AirMax) : 0;  // thrown in the air: 1/60 s left, and in all (Launch.cs)
             int domainStored = !s.Reading ? Math.Min(30000, (int)e.DomainStored) : 0;
             int catNap = !s.Reading ? e.CatNap : 0;  // a Sleepy Cat's mark, or its sleep's tenths left (SleepyCat.cs)
             int ruinT = !s.Reading && e.RuinT > 0f ? Math.Min(255, (int)Math.Ceiling(e.RuinT * 10f)) : 0;  // Sigil of Ruin's mark: tenths left (SigilOfRuin.cs)
@@ -1142,6 +1143,11 @@ namespace Arena
                 s.Byte(ref elem);
                 if ((elem & 4) != 0)
                     s.Short(ref domainStored);
+                if ((elem & 16) != 0)
+                {
+                    s.Byte(ref airLeft);
+                    s.Byte(ref airMax);
+                }
             }
             if ((bits & EnCatNap) != 0)
                 s.Byte(ref catNap);
@@ -1195,6 +1201,7 @@ namespace Arena
                 e.Brittle = (elem & 1) != 0;
                 e.Dazzled = (elem & 2) != 0;
                 e.Open = (elem & 8) != 0;
+                ReadAir(e, airLeft / 60f, airMax / 60f);
                 e.DomainStored = (elem & 4) != 0 ? domainStored : 0f;
                 e.CatNap = (byte)catNap;
                 e.SigilT = sigil > 0 ? (sigil - 1) / 60f + 0.0001f : 0f;
