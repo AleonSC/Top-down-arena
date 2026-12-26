@@ -22,7 +22,7 @@ namespace Arena
         }
 
         /// One enemy, drawn as in a run and fitted into a box `size` across (call between BeginUiGl and EndUiGl).
-        /// With `facing` it holds that heading (radians) instead of turning over time.
+        /// With `facing` it holds that heading (radians) instead of turning over time (in 3D: on its turntable, Views/ThreeD/PreviewTurn.cs).
         void DrawEnemyPreview(EnemyType type, V2 center, float size, float t, bool lively, float? facing = null)
         {
             if (PwOn && !pvProject)  // (standing up: Views/ThreeD/PreviewFigures.cs)

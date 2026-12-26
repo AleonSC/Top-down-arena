@@ -5,7 +5,8 @@ namespace Arena
 {
     /// The figures the menus show in 3D (PreviewPane.cs draws them): a player with their weapon, an enemy, a minion. Each is drawn as the
     /// arena draws it (stood up, its model, what it holds). Enemies and minions are measured the first time (`PwFitOf`: how wide they
-    /// turn and how tall they stand), so each fills its box whichever way it faces; players all keep one size.
+    /// turn and how tall they stand), so each fills its box whichever way it faces; players all keep one size. Each faces you on a turntable
+    /// of its own (PreviewTurn.cs).
     public partial class ArenaApp
     {
         const float PwHeroUp = 24f, PwHeroZoom = 1.18f, PwHeroReach = 62f;  // where the camera looks, how much bigger than flat, how far it reaches (with its weapon)
@@ -36,8 +37,10 @@ namespace Arena
         {
             int emote = emoteBodyFor;
             float reach = glZoom * PwHeroZoom * PwHeroReach;
-            PwShow("player " + (int)role + " " + (int)kit + " " + weapon, new PwShot { On = glShift, Zoom = glZoom * PwHeroZoom, Up = PwHeroUp, Tilt = PwTiltFigure },
-                new Rect(glShift.X - reach, glShift.Y - reach, reach * 2f, reach * 2f), () => PwDrawPlayer(role, kit, weapon, t, emote));
+            var box = new Rect(glShift.X - reach, glShift.Y - reach, reach * 2f, reach * 2f);
+            var shot = new PwShot { On = glShift, Zoom = glZoom * PwHeroZoom, Up = PwHeroUp, Tilt = PwTiltFigure };
+            PwShow("player " + (int)role + " " + (int)kit + " " + weapon, PwOnTable(shot, "player", ((int)role * 31 + (int)kit) * 97 + weapon, box), box,
+                () => PwDrawPlayer(role, kit, weapon, t, emote, PwLook(t)));
         }
 
         /// The previews' player as that class, at (0, 0).
@@ -54,9 +57,9 @@ namespace Arena
             return p;
         }
 
-        void PwDrawPlayer(Role role, Kit kit, int weapon, float t, int emote, float? aim = null)
+        void PwDrawPlayer(Role role, Kit kit, int weapon, float t, int emote, float aim)
         {
-            var p = PwPose(role, kit, weapon, aim ?? 1.05f + 0.55f * Mathf.Sin(t * 0.7f));  // (toward you, looking from side to side)
+            var p = PwPose(role, kit, weapon, aim);
             int keep = emoteBodyFor;
             emoteBodyFor = emote;
             PvStandPlayer(p);
@@ -69,15 +72,14 @@ namespace Arena
         /// DrawGenericPlayer's in 3D: a neutral figure of no class (its aim: DrawGenericPlayer's, or the way it swings its head toward you).
         void PwGeneric(float t, float? aim)
         {
-            float a = aim ?? 1.05f + 0.55f * Mathf.Sin(t * 0.7f);
             if (pvProject)
             {
-                PwDrawGeneric(t, a);
+                PwDrawGeneric(t, aim ?? PwLook(t));
                 return;
             }
             float zoom = glZoom * PwHeroZoom, reach = zoom * 40f;
-            PwShow("figure", new PwShot { On = glShift, Zoom = zoom, Up = PwHeroUp, Tilt = PwTiltFigure }, new Rect(glShift.X - reach, glShift.Y - reach, reach * 2f, reach * 2f),
-                () => PwDrawGeneric(t, a));
+            var box = new Rect(glShift.X - reach, glShift.Y - reach, reach * 2f, reach * 2f);
+            PwShow("figure", PwOnTable(new PwShot { On = glShift, Zoom = zoom, Up = PwHeroUp, Tilt = PwTiltFigure }, "figure", 0, box), box, () => PwDrawGeneric(t, aim ?? PwLook(t)));
         }
 
         void PwDrawGeneric(float t, float aim)
@@ -124,7 +126,7 @@ namespace Arena
         void PwDrawSkin(WeaponDef weapon, WeaponSkinDef shown, Role role, Kit kit, int choice, float t)
         {
             bool twin = weapon != null && weapon.Id == WeaponId.TwinBlades;
-            float aim = twin ? 0.9f : 0.25f + 0.35f * Mathf.Sin(t * 0.7f);
+            float aim = twin ? 0.9f : PwLook(t, 0.25f, 0.35f);
             if (weapon == null)
             {
                 PwDrawGeneric(t, aim);
@@ -153,8 +155,7 @@ namespace Arena
         {
             bool pair = type == EnemyType.ReaperOfDusk;  // (the Twin Reapers, side by side)
             var fit = PwFitOf(type, pair);
-            float speed = lively ? 1f : 0.35f, zoom = Mathf.Min(PwFitMost, PwZoomFor(fit, size)), reach = size * 0.5f * PwFitPad;
-            float face = facing ?? t * 0.9f * speed + (int)type, across = reach;
+            float zoom = Mathf.Min(PwFitMost, PwZoomFor(fit, size)), reach = size * 0.5f * PwFitPad, across = reach, face = facing ?? ModeFacing0;
             var mid = V2.Zero;
             if (facing.HasValue && PwNearer.TryGetValue(type, out var near))
             {
@@ -162,12 +163,17 @@ namespace Arena
                 across *= near.Across;
                 mid = V2.FromAngle(face) * -near.Back;
             }
-            PwShow("enemy " + (int)type, new PwShot { At = mid, On = center, Zoom = zoom, Up = (fit.Low + fit.High) * 0.5f, Tilt = PwTiltFigure },
-                new Rect(center.X - across, center.Y - reach, across * 2f, reach * 2f), () => PwDrawEnemy(type, pair, face, t, lively, facing.HasValue));
+            var box = new Rect(center.X - across, center.Y - reach, across * 2f, reach * 2f);
+            var shot = new PwShot { At = mid, On = center, Zoom = zoom, Up = (fit.Low + fit.High) * 0.5f, Tilt = PwTiltFigure };
+            if (pwLent != null)
+                shot = PwOnTable(shot, pwLent);
+            else if (!facing.HasValue)
+                shot = PwOnTable(shot, "enemy", (int)type, box);
+            PwShow("enemy " + (int)type, shot, box, () => PwDrawEnemy(type, pair, face, t, lively));
         }
 
-        /// `held`: it faces just that way, also one that would look at you or turn by itself (the Hive Queen, the Singularity...).
-        void PwDrawEnemy(EnemyType type, bool pair, float face, float t, bool lively, bool held = false)
+        /// It faces just that way, also one that would look at you or turn by itself (the Hive Queen, the Singularity...).
+        void PwDrawEnemy(EnemyType type, bool pair, float face, float t, bool lively)
         {
             var e = PreviewEnemy(type);
             float speed = lively ? 1f : 0.35f;
@@ -180,17 +186,16 @@ namespace Arena
                 b.Facing = face;
                 e.Disp = new V2(-e.Radius * 1.25f, 0f);
                 b.Disp = -e.Disp;
-                PwStandEnemy(b, t * speed, held);
+                PwStandEnemy(b, t * speed);
             }
-            PwStandEnemy(e, t * speed, held);
+            PwStandEnemy(e, t * speed);
             e.Disp = V2.Zero;
         }
 
-        void PwStandEnemy(Enemy e, float t, bool held)
+        void PwStandEnemy(Enemy e, float t)
         {
             PvStandEnemy(e);
-            if (held)
-                pwHeld = e.Facing;
+            pwHeld = e.Facing;
             menuPreview = true;  // e.g. a Shade doesn't flicker out of sight in its tile
             try
             {
@@ -213,14 +218,15 @@ namespace Arena
             if (!pwFits.TryGetValue(key, out var fit))
                 pwFits[key] = fit = PwMeasure(() => PwDrawMinion(m, 1f));
             float reach = size * 0.5f * PwFitPad;
-            PwShow("minion " + (int)m.Kind, new PwShot { On = center, Zoom = Mathf.Min(PwFitMost, PwZoomFor(fit, size)), Up = (fit.Low + fit.High) * 0.5f, Tilt = PwTiltFigure },
-                new Rect(center.X - reach, center.Y - reach, reach * 2f, reach * 2f), () => PwDrawMinion(m, t));
+            var box = new Rect(center.X - reach, center.Y - reach, reach * 2f, reach * 2f);
+            var shot = new PwShot { On = center, Zoom = Mathf.Min(PwFitMost, PwZoomFor(fit, size)), Up = (fit.Low + fit.High) * 0.5f, Tilt = PwTiltFigure };
+            PwShow("minion " + (int)m.Kind, PwOnTable(shot, "minion", (int)m.Kind, box), box, () => PwDrawMinion(m, t));
         }
 
         void PwDrawMinion(Minion m, float t)
         {
             m.Pos = m.Disp = V2.Zero;
-            m.Aim = m.Ang = t * 0.6f;
+            m.Aim = m.Ang = ModeFacing0;
             menuPreview = true;
             try
             {

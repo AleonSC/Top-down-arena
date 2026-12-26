@@ -544,7 +544,7 @@ namespace Arena
                     bool auto2 = SwitchRow(new Rect(x, y, halfW, 54f), CamAutoOn, "Auto camera", "In when calm, out to fight, keeps a boss in view");  // (AutoCameraView.cs)
                     if (auto2 != CamAutoOn)
                         SetCamAuto(auto2);
-                    bool drag2 = SwitchRow(new Rect(hx, y, halfW, 54f), CamDragOn, "Middle click to rotate", "3D view: hold it and drag to turn the camera");  // (CameraRotate.cs)
+                    bool drag2 = SwitchRow(new Rect(hx, y, halfW, 54f), CamDragOn, "Middle click to rotate", "3D: drag with it to turn the view or a preview");  // (CameraRotate.cs)
                     if (drag2 != CamDragOn)
                         SetCamDrag(drag2);
                     y += row;
@@ -590,7 +590,10 @@ namespace Arena
                         portText = port;
                         SaveMenuFields();
                     }
-                    DashLine(x, y + 54f, w);
+                    DashLine(x, y + 54f, halfW);
+                    bool spin2 = SwitchRow(new Rect(hx, y, halfW, 54f), PwSpinOn, "Rotate previews", "The menus' 3D figures turn slowly");  // (Views/ThreeD/PreviewTurn.cs)
+                    if (spin2 != PwSpinOn)
+                        SetPwSpin(spin2);
                     break;
                 }
             }

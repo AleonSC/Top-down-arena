@@ -205,7 +205,7 @@ namespace Arena
             Ui.Fill(new Rect(stage.x, stage.y + 20f, stage.width, 22f), new Color(0f, 0f, 0f, 0.22f));
             Ui.Label(new Rect(stage.x + 8f, stage.y + 3f, 200f, 14f), showcasePaused ? "PAUSED  ·  " + slot : "NOW PLAYING  ·  " + slot, 9,
                 showcasePaused ? CrtStyle.Gold : CrtStyle.Dim, TextAnchor.MiddleLeft, true);
-            Ui.Label(new Rect(stage.x + 8f, stage.y + 17f, stage.width - 50f, 20f), name.ToUpperInvariant(), 15,
+            Ui.Label(new Rect(stage.x + 8f, stage.y + 17f, stage.width - (PwOn ? 78f : 50f), 20f), name.ToUpperInvariant(), 15,
                 Color.Lerp(roleColor, Color.white, 0.7f), TextAnchor.MiddleLeft, true);
 
             // The gear key and its menu.
@@ -213,6 +213,7 @@ namespace Arena
             if (DkKey(gear, "", showcaseMenuOpen, 10))
                 showcaseMenuOpen = !showcaseMenuOpen;
             DrawGearGlyph(gear, showcaseMenuOpen ? CrtStyle.Gold : CrtStyle.Ink);
+            PwSpinKey(new Rect(gear.x - 28f, gear.y, gear.width, gear.height));  // (Views/ThreeD/PreviewTurn.cs)
 
             // PAUSE / SLOW / REPLAY along the stage's foot.
             float ky = stage.yMax - 26f;

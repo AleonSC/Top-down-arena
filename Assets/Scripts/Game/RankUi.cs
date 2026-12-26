@@ -297,7 +297,7 @@ namespace Arena
                         else if (kind == CosmeticKind.AimLine)
                             DrawAimLook(Rank.AimLineIndex(row.Cosmetic.Id), new V2(14f, 0f), new V2(1f, 0f), 110f, t, AimSampleColor, true);
                         DrawGenericPlayer(t, kind == CosmeticKind.Trail || kind == CosmeticKind.AimLine ? (float?)PwAcross : null);
-                    });
+                    }, true);
                     if (row.Cosmetic.Kind == CosmeticKind.Cursor)
                         DrawCursorSample(Rank.CursorIndex(row.Cosmetic.Id), new V2(b.center.x + b.width * 0.22f, b.center.y), t);
                     EndUiGl();
