@@ -303,7 +303,7 @@ The lobby fits about 8 class cards in a row before they get too small.
   checks each one fires; the render check below runs with effects off.
 - **Sound check:** `Tools/SoundCheck/render.sh [prefix]` renders the synthesized sound effects whose names start with
   prefix (default `Boss`) from `SoundBank.cs` to `Tools/SoundCheck/out/*.wav`, so they can be heard (and their levels
-  checked) without Unity.
+  checked) without Unity; `TAKES=1` writes every take of a sound, not just the first.
 - **Sound Forge:** open `Tools/SoundForge/index.html` in a browser: a three-layer synth (tone or noise, pitch glide,
   FM, envelope, swept filter, tremolo/flicker; drive, bit crush, a 5-band EQ over the sound's spectrum, echo,
   output volume; a seamless loop mode for hums) with presets and your own saved presets (browser storage, Export/Import JSON), that exports 44.1 kHz 16-bit WAVs named after a

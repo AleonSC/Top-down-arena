@@ -18,6 +18,7 @@ namespace Arena
         V2 gcAt;
         float gcReach, gcSeen = -9f;      // px; when it was last set (Time.unscaledTime)
         float gcPulse, gcGo;              // seconds since the last hum, and since it began to take them (0: it's waiting)
+        float gcHit;                      // seconds from a hum to its front reaching the edge
         bool gcBack;                      // it renders back in after
 
         /// Is the gate's corruption on the arena now?
@@ -39,6 +40,7 @@ namespace Arena
                 return;
             }
             float r = (Mathf.Lerp(GcNear, GcFar, ArSmooth(0f, GcCreep, age)) + GcFills * fill) * EaseOut3(open), hit = pulse - r / GcFront;
+            gcHit = r / GcFront;
             gcReach = r + (hit > 0f ? 46f * Mathf.Min(1f, hit / 0.08f) * Mathf.Exp(-2.6f * hit) : 0f);
         }
 
@@ -98,6 +100,50 @@ namespace Arena
                 }
             }
             return false;
+        }
+
+        // --- Its sounds (BossGateSoundBank.cs) ----------------------------------------------------------------------------------------------
+
+        float gcGoWas, gcPulseWas, gcBurstAt;  // last frame's gcGo and gcPulse; Time.unscaledTime of the next burst
+        int gcBursts;
+
+        /// Every frame (ArenaApp.cs): the static swelling as it spreads, bursts of glitch more and more often and one each time a front
+        /// reaches its edge, the crash as it takes the team and the hub coming back. Quieter away from it. Reduced effects: the static alone.
+        void TickGateGlitch(bool heard)
+        {
+            Player me = null;
+            if (!heard || !GcOn || !game.Players.TryGetValue(game.MyId, out me))
+            {
+                sounds?.SetGateStatic(0f, 0f);
+                gcGoWas = gcPulseWas = 0f;
+                return;
+            }
+            float now = Time.unscaledTime, spread = Mathf.Clamp01(gcReach / (GcFar + GcFills)), away = Mathf.Max(0f, me.Disp.DistanceTo(gcAt) - gcReach);
+            float near = Mathf.Lerp(1f, 0.15f, Mathf.Clamp01(away / 700f)), bed = near * (0.25f + 0.75f * spread * spread);
+            sounds?.SetGateStatic(bed * (1f - ArSmooth(0.1f, 0.5f, gcGo)), spread);
+            if (!FxCalm)
+            {
+                if (gcGo > 0f)
+                {
+                    if (gcGoWas <= 0f)
+                        sounds?.Play(Sfx.GateCrash, 0.9f * near, now);
+                    if (gcBack && gcGo >= GcBack && gcGoWas < GcBack)
+                        sounds?.Play(Sfx.GateMend, 0.7f * near, now);
+                }
+                else
+                {
+                    if (gcPulse >= gcHit && gcPulseWas < gcHit && gcPulse < gcHit + 0.2f)  // a front pushes its edge
+                        sounds?.Play(Sfx.GateGlitch, near * (0.22f + 0.26f * spread), now);
+                    else if (now >= gcBurstAt)
+                    {
+                        gcBursts++;
+                        gcBurstAt = now + Mathf.Lerp(2.4f, 0.75f, spread) * (0.4f + 1.2f * ArDice(gcBursts, 11, 331));
+                        sounds?.Play(Sfx.GateGlitch, near * (0.07f + 0.25f * spread * ArDice(gcBursts, 12, 331)), now);
+                    }
+                }
+            }
+            gcGoWas = gcGo;
+            gcPulseWas = gcPulse;
         }
 
         // --- Flat on the floor (from DrawBossGate, under the gate) --------------------------------------------------------------------------
