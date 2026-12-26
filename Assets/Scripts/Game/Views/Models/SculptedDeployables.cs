@@ -555,8 +555,15 @@ namespace Arena
         void MsHeadstone(int id, V2 at, float u, float lean, Rgba glow, float heat, float alpha, float rise)
         {
             V2 cam = new V2(0f, 1f);  // (they stand square to the arena, facing down the screen)
-            if (!MsThingBegin(id, at, cam.Angle, u, glow.Mix(LStoneHi, 0.4f), 50f, (int)(heat * 12f) + (int)(rise * 12f) * 16, alpha))
+            bool made = AbMade("Headstone");  // (Blender's is cut off at the floor as it rises)
+            if (!MsThingBegin(id, at, cam.Angle, u, glow.Mix(LStoneHi, 0.4f), 50f, (int)(heat * 12f) + (int)(rise * 12f) * 16, alpha, 0f, made ? -0.001f : 0f))
                 return;
+            if (made && BmAb("Headstone"))
+            {
+                AbHeadstone(lean, glow, heat, rise);
+                MsThingEnd();
+                return;
+            }
             msGloss = 0.1f;
             MsBox(0f, 0f, 2.6f * rise, 6f, 21f, 2.8f, 1f, LStone.Darkened(0.25f));
             MsPart(V3(0f, 0f, -34f * (1f - rise)), 0f, 0f, lean);
@@ -581,8 +588,15 @@ namespace Arena
         /// Grave Hands: the heaped earth, bony fingers clawing up out of it.
         void MsGraveHands(Zone z, float a, float pulse, float reach, float t)
         {
-            if (!MsThingBegin(z.Id * 2, z.Pos + new V2(0f, 4f), MathX.Pi / 2f, 1f, SoulCol, 24f, (int)(reach * 8f), a))
+            bool made = AbMade("GraveHands");  // (Blender's arms are cut off at the floor)
+            if (!MsThingBegin(z.Id * 2, z.Pos + new V2(0f, 4f), MathX.Pi / 2f, 1f, SoulCol, 24f, (int)(reach * 8f), a, 0f, made ? -0.001f : 0f))
                 return;
+            if (made && BmAb("GraveHands"))
+            {
+                AbGraveHands(pulse, reach, t);
+                MsThingEnd();
+                return;
+            }
             msGloss = 0.05f;
             MsBlob(0f, 0f, 0f, 9f, 15f, 5f, LSoil); MsBlob(-1f, 2f, 1.6f, 6f, 9f, 4.4f, LSoilHi);
             for (int i = 0; i < 6; i++)

@@ -75,6 +75,8 @@ namespace Arena
             AbReady(Game.CallingMinion((CallingId)p.Stats.Calling));
             if (p.Weapon.Id == WeaponId.HoneybeeStaff || p.Weapon.Id == WeaponId.BumbleRemote)
                 AbReady(MinionKind.Bee);
+            if (p.Weapon.Companion == MinionKind.SkeletonGuard)
+                BmModel.Ready("BoneColossus");  // (nothing to do once it is read)
             if (p.Stats.Sentinel > 0)
                 AbReady(MinionKind.StoneSentinel);
             if (p.Stats.WailingSpirits > 0)
@@ -92,7 +94,16 @@ namespace Arena
                 BmModel.Ready(AbKind(k));
         }
 
-        static string AbKind(MinionKind k) => k == MinionKind.Wisp ? "LanternWisp" : k.ToString();  // (the cult has a Wisp of its own)
+        static string AbKind(MinionKind k)
+        {
+            switch (k)
+            {
+                case MinionKind.Golem: return "RuneGolem";
+                case MinionKind.SkeletonGuard: return "BoneSoldier";
+                case MinionKind.Wisp: return "LanternWisp";  // (the cult has a Wisp of its own)
+            }
+            return k.ToString();
+        }
 
         /// The model to pose next; false: none, or switched off (the older figure then).
         bool BmAb(string name)
