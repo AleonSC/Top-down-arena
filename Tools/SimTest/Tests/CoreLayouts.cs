@@ -22,6 +22,7 @@ static partial class Program
         doors.Add(new[] { W - CoreLayouts.LaneDeep, H / 2 - CoreLayouts.LaneHalf, W, H / 2 + CoreLayouts.LaneHalf });
         Func<int[], int[]> boxOf = CoreLayouts.BoxOf;
         ShippedCoreTest(boxOf);
+        ShippedCorePlayTest(dt);
 
         // Every layout: inside the core, off the door lanes and the gate's floor, and every open spot reachable from the middle.
         int bad = 0;
@@ -282,10 +283,6 @@ static partial class Program
               && Expansion.GridCore().All(Expansion.IsGridCore) && CoreLayouts.InnerMin.CloserThan(Expansion.CoreMin, 30f) && CoreLayouts.InnerMax.CloserThan(Expansion.CoreMax, 30f),
             "the core is a square of 2 x 2 cells round the arena's middle, with 8 door spots (" + lanes.Count + ")");
         var plans = new List<CoreLayout>(shippedCore);
-        string drafts = Path.Combine(RetiredDir(), "..", "Docs", "CoreDrafts.txt");
-        if (File.Exists(drafts))
-            foreach (var raw in File.ReadAllLines(drafts).Where(x => !x.StartsWith("#") && x.Contains("\t")))
-                plans.Add(new CoreLayout { Name = raw.Split('\t')[0], Pieces = Array.ConvertAll(raw.Split('\t')[1].Split(';'), v => Array.ConvertAll(v.Split(','), int.Parse)) });
         var bad = new List<string>();
         foreach (var l in plans)
         {
@@ -305,7 +302,72 @@ static partial class Program
                     bad.Add(l.Name + ": " + p);
             CoreLayouts.All = all;
         }
-        Check(shippedCore.Length > 0 && shippedCore[0].Name == "Core" && bad.Count == 0, plans.Count + " square core plans: inside the core, no narrow slot, no walled-off pocket, lanes and the gate's floor clear (" + string.Join("; ", bad.Take(6)) + ")");
+        Check(shippedCore.Length == 10 && shippedCore[0].Name == "Core" && plans.Select(l => l.Name).Distinct().Count() == 10 && bad.Count == 0, plans.Count + " square core plans: inside the core, no narrow slot, no walled-off pocket, lanes and the gate's floor clear (" + string.Join("; ", bad.Take(6)) + ")");
+    }
+
+    /// Every shipped plan played: a pack let in all round the core walks to you in its middle, and nobody ends up in a wall or a pit.
+    static void ShippedCorePlayTest(float dt)
+    {
+        var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+        var spawnEnemyAt = typeof(Game).GetMethod("SpawnEnemyAt", flags);
+        var spawnQueue = typeof(Game).GetField("spawnQueue", flags);
+        var squadQueue = typeof(Game).GetField("squadQueue", flags);
+        var host = HostAs(new Session { AutoStart = 1 }, nextPort++, false, "Host", Role.Tank, 0, 0);
+        var g = host.Game;
+        host.StartMatch();
+        for (int f = 0; f < 60 * 8 && g.State != MatchState.Fighting; f++) Step(host, dt);
+        g.Bot = false;
+        g.Diff.Set(DiffKnob.ArenaExpanding, 1f); g.Expanded.Clear(); g.Nodes.Clear(); g.ExpandOpen = true;
+        for (int f = 0; f < 60 * 3; f++) Step(host, dt);  // (the core goes up)
+        g.DevSetGod(g.MyId, true);
+        var keep = CoreLayouts.All;
+        var bad = new List<string>();
+        int came = 0, sent = 0;
+        try
+        {
+            CoreLayouts.All = shippedCore;
+            foreach (var l in CoreLayouts.All)
+            {
+                string why = g.DevTestCore(l.Id);
+                if (why != "") { bad.Add(l.Name + ": " + why); continue; }
+                foreach (var e in g.Enemies.Values) e.Hp = 0f;
+                Step(host, dt);
+                var d = g.ActiveLayout;
+                V2 at = Game.ArenaMid, lo = CoreLayouts.InnerMin, hi = CoreLayouts.InnerMax;
+                Func<V2, float, bool> free = (q, pad) => d.Solids.All(x => !Layouts.Inside(x, q, pad)) && g.ActivePits.All(x => !Layouts.Inside(x, q, pad)) && g.Props.Values.All(p => !Game.PropCovers(p, q, pad));
+                if (g.CurrentWorld.Core != l.Id || l.Name == "Moat" != g.ActivePits.Length > 0) bad.Add(l.Name + ": not the plan on the floor");
+                if (!free(at, 30f)) bad.Add(l.Name + ": the middle isn't clear");
+                var pack = new List<Enemy>();
+                for (int side = 0; side < 4; side++)
+                    for (int k = 1, n = 0; k < 24 && n < 5; k += 2)  // (five a side, spread along the wall)
+                    {
+                        float a = k / 24f;
+                        var from = side < 2 ? new V2(lo.X + (hi.X - lo.X) * a, side == 0 ? lo.Y + 45f : hi.Y - 45f) : new V2(side == 2 ? lo.X + 45f : hi.X - 45f, lo.Y + (hi.Y - lo.Y) * a);
+                        if (!free(from, 24f)) continue;
+                        var w = (Enemy)spawnEnemyAt.Invoke(g, new object[] { EnemyType.Rioter, from, 0f, 0, false });
+                        w.SpawnT = 0f; w.Hp = w.MaxHp = 99999f;
+                        pack.Add(w); n++;
+                    }
+                var near = new HashSet<Enemy>();
+                for (int f = 0; f < 60 * 25 && near.Count < pack.Count; f++)
+                {
+                    g.Me.Pos = at;
+                    ((System.Collections.IList)spawnQueue.GetValue(g)).Clear(); ((System.Collections.IList)squadQueue.GetValue(g)).Clear();
+                    Step(host, dt);
+                    foreach (var e in pack)
+                        if (e.Pos.CloserThan(at, 200f)) near.Add(e);
+                }
+                foreach (var e in pack)
+                    if (!g.Enemies.ContainsKey(e.Id) || d.Solids.Any(x => Layouts.Inside(x, e.Pos, -4f)) || g.ActivePits.Any(x => Layouts.Inside(x, e.Pos, -4f)))
+                        bad.Add(l.Name + ": one ended up in a wall or a pit at " + (int)e.Pos.X + "," + (int)e.Pos.Y);
+                came += near.Count; sent += pack.Count;
+                if (pack.Count < 12 || near.Count < pack.Count)
+                    bad.Add(l.Name + ": " + near.Count + " of " + pack.Count + " got to the middle (left: " + string.Join(" ", pack.Where(e => !near.Contains(e)).Select(e => (int)e.Pos.X + "," + (int)e.Pos.Y)) + ")");
+            }
+        }
+        finally { CoreLayouts.All = keep; }
+        host.Leave("");
+        Check(bad.Count == 0, "every shipped core plan plays: a pack from all four walls reaches the middle, none in a wall or a pit (" + came + " of " + sent + "; " + string.Join("; ", bad.Take(8)) + ")");
     }
 
     static float Gap(int[] a, int[] b, Func<int[], int[]> boxOf)
