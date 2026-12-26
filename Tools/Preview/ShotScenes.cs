@@ -599,7 +599,7 @@ static partial class Shot {
       }
     }
     if (Environment.GetEnvironmentVariable("GRIDTRAPS") != null) {
-      // GRIDTRAPS=snap|loose: Dev Kit spike plates and slow fields round you, on the 50 px floor grid or at loose spots and sizes
+      // GRIDTRAPS=snap|loose|all: Dev Kit spike plates and slow fields round you, on the 50 px floor grid or at loose spots and sizes
       // (RoomTraps.Tile, FloorGridLook.cs).
       var gm = host.Game; gm.Enemies.Clear(); gm.Bullets.Clear();
       bool snap = Environment.GetEnvironmentVariable("GRIDTRAPS") == "snap";
@@ -607,7 +607,18 @@ static partial class Shot {
       foreach (var pl in gm.Players.Values) { pl.Offer = null; pl.Offering = OfferKind.LevelUp; pl.PendingCards = pl.PendingPicks = 0; }
       var list = (System.Collections.Generic.List<RoomTrap>)typeof(Game).GetField("devTraps", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(gm);
       Action<TrapKind, float, float, float, float> put = (k, x, y, hx, hy) => list.Add(new RoomTrap { Kind = k, Pos = new V2(x, y), HalfX = hx, HalfY = hy });
-      if (snap) {
+      if (Environment.GetEnvironmentVariable("GRIDTRAPS") == "all") {
+        // GRIDTRAPS=all: one of every trap (spike plates, a slow field with you on it, an open trapdoor, a still, a sweeping and a spinning laser, a
+        // turret); SPIKEAT=<s into the plates' cycle>, TRAPDOOR=<0-1> how far open, TRAPYOU=x,y you there instead. NOHUD=1 NINJA=0 VIEW=3d ZOOM=1.3 CAMAT=675,425.
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        put(TrapKind.Spike, 450f, 300f, 50f, 50f); put(TrapKind.Spike, 475f, 425f, 75f, 25f); put(TrapKind.Slow, 675f, 325f, 75f, 75f); put(TrapKind.Trapdoor, 900f, 300f, 50f, 50f); put(TrapKind.Turret, 575f, 525f, 0f, 0f);
+        Action<float, float, float, float, byte, int> beam = (x0, y0, x1, y1, m, n) => list.Add(new RoomTrap { Kind = TrapKind.Laser, HalfX = Lasers.BeamHalf, Pos = new V2(x0, y0), To = new V2(x1, y1), Motion = m, Amount = (short)n });
+        beam(690f, 190f, 960f, 190f, CellLayout.LaserStill, 0); beam(375f, 575f, 525f, 575f, CellLayout.LaserSweep, 75); beam(700f, 500f, 900f, 500f, CellLayout.LaserSpin, 1);
+        var you = (Environment.GetEnvironmentVariable("TRAPYOU") ?? "690,340").Split(','); me.Pos = me.Disp = new V2(float.Parse(you[0], inv), float.Parse(you[1], inv)); me.Aim = -0.6f;
+        gm.Props.Clear(); gm.Minions.Clear(); gm.Zones.Clear(); gm.Effects.Clear();
+        ArenaApp.PreviewTrapdoorOpen = float.Parse(Environment.GetEnvironmentVariable("TRAPDOOR") ?? "1", inv);
+        typeof(Game).GetField("hostClock", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(gm, (float.Parse(Environment.GetEnvironmentVariable("SPIKEAT") ?? "3.8", inv) + RoomTraps.SpikeCycle * 0.5f) % RoomTraps.SpikeCycle);  // (both plates' phase is 1)
+      } else if (snap) {
         put(TrapKind.Spike, 800f, 300f, 50f, 50f); put(TrapKind.Spike, 475f, 525f, 75f, 25f); put(TrapKind.Spike, 425f, 275f, 25f, 25f);
         put(TrapKind.Slow, 875f, 525f, 75f, 75f); put(TrapKind.Spike, 625f, 225f, 25f, 25f); put(TrapKind.Turret, 725f, 425f, 0f, 0f);  // (a free-standing turret on one tile)
       } else {

@@ -8,7 +8,7 @@ namespace Arena
     /// stands up; a slow field's lines (the floor's every 50 px, halves between) glow violet and sag under players on it.
     /// A map turret is an embrasure set into its wall in neon outline (a half dome, one barrel through 75 degrees either side of
     /// straight out); a Dev Kit turret stands on the floor (feet, a ring, twin barrels tracking the nearest player). A shot-up
-    /// turret is gone. Hidden while their room is dark.
+    /// turret is gone. Hidden while their room is dark. In the 3D view the traps are models instead (Views/Models/TrapModels.cs, TurretModels.cs).
     public partial class ArenaApp
     {
         static readonly Rgba RoomTrapRed = new Rgba(1f, 0.3f, 0.34f), RoomTrapSteel = new Rgba(0.82f, 0.85f, 0.92f), RoomTrapViolet = new Rgba(0.62f, 0.42f, 1f);
@@ -19,6 +19,7 @@ namespace Arena
                 return;
             float clock = game.TrapClock;
             int li = 0;
+            TrapsReady();  // (their 3D models: Views/Models/TrapModels.cs)
             WallView();  // (this frame's view box, for TrapInView)
             foreach (var tr in game.RoomTrapList)
             {
@@ -54,7 +55,10 @@ namespace Arena
         void DrawLaserTrap(RoomTrap tr, float clock, float t, int i)
         {
             var b = RoomTraps.LaserBeam(tr, clock);
-            DrawLaserBeam(b, t, i, 0.85f + 0.15f * Mathf.Sin(t * 18f));
+            float pulse = 0.85f + 0.15f * Mathf.Sin(t * 18f);
+            if (PvLaserTrap(tr, b, t, i, pulse))  // the 3D view: on its posts (Views/Models/TrapModels.cs)
+                return;
+            DrawLaserBeam(b, t, i, pulse);
             if (tr.Motion == CellLayout.LaserSweep)  // (the rails its emitters slide along)
                 foreach (var end in new[] { tr.Pos, tr.To })
                 {
@@ -100,10 +104,13 @@ namespace Arena
             SpikeState(ct, t, out float warn, out float up, out float pulse);
             float glow = Mathf.Max(up, warn * (0.35f + 0.65f * pulse));
             float x0 = c.X - hx, y0 = c.Y - hy, x1 = c.X + hx, y1 = c.Y + hy;
-            WFill(x0, y0, x1, y1, hot.WithAlpha(0.03f + 0.1f * glow));
             float w = ct - RoomTraps.SpikeDown;
-            if (up > 0.5f && w >= RoomTraps.SpikeWarn && w < RoomTraps.SpikeWarn + 0.25f)  // (the pop's flash)
-                WFill(x0, y0, x1, y1, hot.WithAlpha(0.16f * (1f - (w - RoomTraps.SpikeWarn) / 0.25f)));
+            float flash = up > 0.5f && w >= RoomTraps.SpikeWarn && w < RoomTraps.SpikeWarn + 0.25f ? 1f - (w - RoomTraps.SpikeWarn) / 0.25f : 0f;  // (the pop's)
+            if (PvSpikePlate(c, hx, hy, warn, up, pulse, glow, flash, t))  // the 3D view: a steel plate and its spikes (Views/Models/TrapModels.cs)
+                return;
+            WFill(x0, y0, x1, y1, hot.WithAlpha(0.03f + 0.1f * glow));
+            if (flash > 0f)
+                WFill(x0, y0, x1, y1, hot.WithAlpha(0.16f * flash));
             // the floor's own lines through the plate, lit
             {
                 var line = hot.WithAlpha(0.2f + 0.5f * glow);
@@ -158,6 +165,8 @@ namespace Arena
                 if (nw < wellAt.Length && RoomTraps.InRect(c, p.Pos, hx + SlowSagR, hy + SlowSagR))
                     wellAt[nw++] = p.Pos;
             float x0 = c.X - hx, y0 = c.Y - hy, x1 = c.X + hx, y1 = c.Y + hy;
+            if (PvSlowField(c, hx, hy, nw, t))  // the 3D view: a plate, its anchors and a net (Views/Models/TrapModels.cs)
+                return;
             WFill(x0, y0, x1, y1, vi.WithAlpha(0.05f));
             // The lines every 25 px: the floor's own (every 50) bright, the halves between them dim; all sag under players.
             float sq = game.FloorGridAt(c, out _), half = sq * 0.5f;  // (a grid piece's cell has its own grid: Game.FloorGridAt)
