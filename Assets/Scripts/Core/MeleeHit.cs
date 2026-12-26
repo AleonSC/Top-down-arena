@@ -2,16 +2,42 @@ using System;
 
 namespace Arena
 {
-    /// One melee hit, one feel: every close-in hit dazes (Daze.cs) and shoves the enemy MeleeKnock px away from you
-    /// (Knock.cs), whatever the weapon. A move with its own push (a finisher, an Alt, the Lance's drives) sets
+    /// How big a melee weapon is, and so how hard its normal hits shove and tip what they hit (Game.MeleeSizeOf).
+    public enum MeleeSize : byte { Small, Medium, Big }
+
+    /// One melee hit, one feel: every close-in hit dazes (Daze.cs) and shoves the enemy away from you (Knock.cs), a big weapon
+    /// farther than a small one (MeleeKnockBy); a hit with no weapon behind it, MeleeKnock px. A move with its own push (a finisher, an Alt, the Lance's drives) sets
     /// `Swing.Knock`, or passes `knock`, and that replaces the standard shove (`Swing.NoKnock`: none); the daze is always the same.
     /// To change how every melee hit feels, change it here.
     public partial class Game
     {
-        public const float MeleeKnock = 18f;  // the standard melee shove, px (slides over KnockTime)
+        public const float MeleeKnock = 18f;  // the standard melee shove, px (slides over KnockTime): a medium weapon's
+        public const float MeleeKnockSmall = 10f, MeleeKnockBig = 26f;
 
-        /// The push a swing uses: its own if it has one, else the standard shove.
-        static float MeleeKnockOf(Swing s) => s.NoKnock ? 0f : s.Knock != 0f ? s.Knock : MeleeKnock;
+        public static MeleeSize MeleeSizeOf(WeaponId w)
+        {
+            switch (w)
+            {
+                case WeaponId.Greatsword: case WeaponId.Halberd: case WeaponId.HeartFlail: case WeaponId.IronFist:
+                case WeaponId.Lance: case WeaponId.Nodachi: case WeaponId.Warhammer:
+                    return MeleeSize.Big;
+                case WeaponId.ArcKnuckles: case WeaponId.BearTotem: case WeaponId.Kusarigama: case WeaponId.Nunchaku:
+                case WeaponId.Rapier: case WeaponId.TwinBlades: case WeaponId.TwinTessen:
+                    return MeleeSize.Small;
+            }
+            return MeleeSize.Medium;
+        }
+
+        /// How far a normal hit of this weapon shoves, px.
+        public static float MeleeKnockBy(WeaponId w)
+        {
+            var size = MeleeSizeOf(w);
+            return size == MeleeSize.Big ? MeleeKnockBig : size == MeleeSize.Small ? MeleeKnockSmall : MeleeKnock;
+        }
+
+        /// The push a swing uses: its own if it has one, else its weapon's (an ability's: the standard shove).
+        static float MeleeKnockOf(Swing s, Player p) =>
+            s.NoKnock ? 0f : s.Knock != 0f ? s.Knock : s.FromWeapon && p.Weapon != null ? MeleeKnockBy(p.Weapon.Id) : MeleeKnock;
 
         /// The melee weapons whose hits get their weight from MeleeWeightCue (the others have a hit cue or a feel of their own).
         public static bool PlainMeleeFeel(WeaponId w)

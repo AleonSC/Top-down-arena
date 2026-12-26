@@ -56,7 +56,7 @@ namespace Arena
             float bob = Mathf.Abs(swing) * amt * 1.3f * (robed ? 0.6f : 1f), breath = 0.3f * Mathf.Sin(t * 2.2f + p.Id);
             var body = WpBodyOf(p.Id);
             float twist = arms ? Mathf.Clamp((lh.x - rh.x) * 0.018f, -0.3f, 0.3f) : HeroSwing(body), lean = 0.03f + 0.10f * mv.X * amt;
-            float step = SwingLunge(p.Id, out int stepOn) * (1f - 0.6f * amt);  // (into a swing: a foot forward, the hips low behind it, the chest over it; Bodies.cs)
+            float step = SwingLunge(p, out int stepOn) * (1f - 0.6f * amt);  // (into a swing: a foot forward, the hips low behind it, the chest over it; Bodies.cs)
             lean += 0.2f * step; bob -= 1.8f * step;
             var hips = bmRoot.Turn(V3(0f, 0f, 17.5f), 0.04f * mv.X * amt + 0.05f * step, twist * (0.35f + 0.25f * step) + 0.10f * swing * amt, -0.06f * mv.Y * amt, V3(3.6f * step, 0f, bob));
             var chest = hips.Turn(V3(0f, 0f, 18.5f), lean, twist * 0.65f - 0.14f * swing * amt, 0f, V3(0f, 0f, breath));

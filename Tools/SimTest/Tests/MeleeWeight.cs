@@ -80,12 +80,51 @@ static partial class Program
             Check(Cues(Defs.WeaponOf(id), true, 2f, 1f, false)[0].Count == 0, id + " has its own feel and sends none");
         foreach (var id in new[] { WeaponId.Vowguard, WeaponId.TwinTessen, WeaponId.Nunchaku, WeaponId.BloodLash, WeaponId.BloodBlast, WeaponId.BoneGuard, WeaponId.BearTotem, WeaponId.VectorBlade, WeaponId.BulwarkBarrier })
             Check(Game.LightMeleeFeel(id) && Game.PlainMeleeFeel(id), id + " hits with a light weight");
+        // The shove goes by the weapon's size: one normal hit of each, on something light.
+        var big = new[] { WeaponId.Halberd, WeaponId.Nodachi }; var medium = new[] { WeaponId.BoStaff, WeaponId.Lightbringer }; var small = new[] { WeaponId.Rapier, WeaponId.TwinBlades, WeaponId.TwinTessen };
+        foreach (var id in big.Concat(medium).Concat(small))
+        {
+            float want = big.Contains(id) ? 26f : medium.Contains(id) ? 18f : 10f, far = MeleeShove(id, dt);
+            Check(Math.Abs(far - want) < 2f && Game.MeleeKnockBy(id) == want, id + ": a normal hit shoves " + want + " px (" + far.ToString("0.0") + ")");
+        }
         // The bite: heard only when the swing lands, once for a sweep that lands in steps.
         foreach (var id in new[] { WeaponId.Greatsword, WeaponId.Halberd, WeaponId.Quarterstaff, WeaponId.Rapier, WeaponId.TwinTessen, WeaponId.BloodLash, WeaponId.BearTotem })
         {
             int hit = MeleeBites(id, true, dt), miss = MeleeBites(id, false, dt);
             Check(hit > 0 && hit <= 40 && miss == 0, id + ": a hit sounds like one (" + hit + " bites in 3 s, " + miss + " at nothing)");
         }
+    }
+
+    /// How far the weapon's first hit shoves a Grunt.
+    static float MeleeShove(WeaponId id, float dt)
+    {
+        var w = Defs.WeaponOf(id);
+        var s = new Session { StartWave = 1 };
+        s.HostOffline(w.Role, w.Kit, 0, 0);
+        var g = s.Game;
+        g.HostStart();
+        g.Bot = false;
+        var me = g.Me;
+        me.Kit = w.Kit; me.Role = w.Role; me.Def = Defs.Get(w.Role); me.Weapon = w;
+        g.Props.Clear(); g.Layout = LayoutId.Open; g.RoomsUp = false;
+        V2 from = new V2(640f, 380f), at = from + new V2(60f, 0f);
+        g.Enemies.Clear();
+        var e = (Enemy)typeof(Game).GetMethod("SpawnEnemyAt", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
+            .Invoke(g, new object[] { EnemyType.Grunt, at, 0f, 0, false });
+        e.Hp = e.MaxHp = 1e6f; e.SpawnT = 0f; e.FrozenT = 99f;
+        bool hit = false; int after = 0;
+        for (int f = 0; f < 2f / dt && after < 0.3f / dt; f++)
+        {
+            g.State = MatchState.Fighting;
+            foreach (int k in g.Enemies.Keys.ToList())
+                if (g.Enemies[k] != e)
+                    g.Enemies.Remove(k);
+            e.FireT = 99f; me.Pos = from; me.Hp = me.MaxHp = 500f;
+            if (hit) { after++; g.Bullets.Clear(); ((List<Swing>)typeof(Game).GetField("pendingSwings", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(g)).Clear(); }  // (that hit alone)
+            g.FixedStep(dt, new PlayerInput { Fire = !hit, AimAt = new V2(900f, 380f) });
+            hit |= e.Hp < e.MaxHp;
+        }
+        return e.Pos.DistanceTo(at);
     }
 
     /// How many times the weapon's bite is heard in 3 s of held Fire, at a dummy or at nothing.

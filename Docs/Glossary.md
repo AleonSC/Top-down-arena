@@ -48,6 +48,7 @@ Abilities are named by slot, not by key (keys are rebindable; the old defaults w
 | **Interact** | the one "use what you stand by" key (F by default): take a chest item or a challenge's "?" prize card, open a mystery door, shut a gate, open a room shop again; never "take item" or "use key" | `KeyAction.Interact` |
 | **mastery** | an ability's 1-5 rank from use; **mastery 5** unlocks its capstone (never "ability level") | `Mastery.cs`, `MasteryLevel` |
 | **expertise** | a class's 0-10 level from the XP of runs played as it (account-wide, cosmetic); unlocks its **weapon skins** (never "class mastery") | `Expertise.cs`, `Profile.ExpertiseLevel` |
+| **weapon size** | small, medium or big, for a melee weapon: how far its normal hits shove, and how hard bodies react to them | `MeleeSize`, `Game.MeleeSizeOf` |
 | **weapon skin** | a look for one weapon, one equipped per weapon, earned by expertise | `WeaponSkinDef`, `Profile.SkinOf` |
 
 ## Helpers

@@ -82,15 +82,25 @@ namespace Arena
             return g.Reach;
         }
 
-        /// How far into a step this player's swing has it (0-1), and the foot it's on.
-        float SwingLunge(int id, out int foot)
+        const float LungeFar = 1.6f;  // a deep lunge (picked from the artifact "Melee bodies: pick a look": Bolder)
+
+        /// How far into a step this player's swing has it (0-LungeFar, less with a smaller weapon), and the foot it's on.
+        float SwingLunge(Player p, out int foot)
         {
             foot = 1;
-            if (FxCalm || !swings.TryGetValue(id, out var s) || juiceClock - s.At > 0.25f)
+            if (FxCalm || !swings.TryGetValue(p.Id, out var s) || juiceClock - s.At > 0.25f)
                 return 0f;
             foot = s.Foot;
-            return s.Lunge * lungeK;
+            return s.Lunge * LungeFar * Heft(p) * lungeK;
         }
+
+        /// How hard a player's melee weapon moves bodies, by its size (MeleeHit.cs): a big one's step, tip and throw are whole.
+        static float Heft(Player p)
+        {
+            var size = p.Weapon == null ? MeleeSize.Medium : Game.MeleeSizeOf(p.Weapon.Id);
+            return size == MeleeSize.Big ? 1f : size == MeleeSize.Small ? HeftSmall : HeftMedium;
+        }
+        const float HeftSmall = 0.4f, HeftMedium = 0.65f;
 
         /// Whose melee blow just landed on something `r` wide at `at` (null: nobody's).
         Player BlowBy(V2 at, float r)
@@ -142,7 +152,7 @@ namespace Arena
 
         // --- Enemies: the flinch ------------------------------------------------------------------------------------------
 
-        const float FlinchKick = 19f, FlinchSpring = 420f, FlinchDamp = 17f, FlinchMost = 0.7f;  // (how far it tips: about 20 degrees for a light one)
+        const float FlinchKick = 30.4f, FlinchSpring = 420f, FlinchDamp = 17f, FlinchMost = 0.7f;  // (a big weapon's nearly bowls them over: Bolder, the same pick)
 
         /// SeeEnemy: a melee blow landed on it (`struck`), and the spring that stands it up again.
         void Flinch(Enemy e, EnemySeen s, bool struck, float lost, float dt)
@@ -154,7 +164,7 @@ namespace Arena
                 {
                     V2 way = BlowWay(by, e.Disp);
                     float size = e.Def.IsBoss ? 0.2f : e.Def.Mini || e.Def.Heavy ? 0.45f : 1f;
-                    s.TipV += way * (FlinchKick * flinchK * size * (1f - 0.55f * e.FlashHeat));
+                    s.TipV += way * (FlinchKick * flinchK * Heft(by) * size * (1f - 0.55f * e.FlashHeat));
                     if (by == game.Me)
                     {
                         blowWay += way;
@@ -235,7 +245,7 @@ namespace Arena
             if (by == null)
                 return false;
             V2 way = BlowWay(by, s.Pos);
-            float hard = Mathf.Clamp01((by.Weapon.Damage - 8f) / 32f);
+            float hard = Mathf.Clamp01((Heft(by) - HeftSmall) / (1f - HeftSmall));  // (a big weapon throws it farthest)
             Ring(s.Pos, s.R * 3.2f, 0.22f, Rgba.White, PFlash);
             SparksAlong(s.Pos, way, s.Col, 12, 420f);
             if (s.Big)
