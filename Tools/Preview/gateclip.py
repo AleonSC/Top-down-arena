@@ -1,7 +1,7 @@
-"""The boss gate's mockups as pictures or a video, through the game's own shaders with its bloom (ShotGateClip.cs records them).
+"""The boss gate as pictures or a video, through the game's own shaders with its bloom (ShotGateClip.cs records them).
   gateclip.py <name> shots <fill:in:open:go,...>   out/<name>-0.png, -1.png, ...
   gateclip.py <name> clip                          out/<name>.mp4
-Env: GATELOOK, GATEBOSS, GATEZOOM, GATEUP, GATECLIP=<fps> (24). Build out/shot.exe first (any shot.sh run)."""
+Env: GATELOOK (1: the game's), GATEBOSS, GATEZOOM, GATEUP, GATECLIP=<fps> (24). Build out/shot.exe first (any shot.sh run)."""
 import os, shutil, subprocess, sys, time
 import numpy as np
 from PIL import Image
@@ -10,7 +10,7 @@ import gpu
 name, how = sys.argv[1], sys.argv[2]; out = os.path.join(HERE, 'out'); work = os.path.join(out, 'gate-' + name)
 shutil.rmtree(work, ignore_errors=True); os.makedirs(work)
 os.symlink(os.path.join(out, 'shot.exe'), os.path.join(work, 'shot.exe'))
-env = dict(os.environ, GPU='1', VIEW='3d', NINJA='0', NOHUD='1', GATE='0', GATEIN='0', ZOOM=os.environ.get('GATEZOOM', '2.7'), TMPDIR=work)
+os.environ.setdefault('GATELOOK', '1'); env = dict(os.environ, GPU='1', VIEW='3d', NINJA='0', NOHUD='1', GATE='0', GATEIN='0', ZOOM=os.environ.get('GATEZOOM', '2.7'), TMPDIR=work)
 if how == 'shots': env['GATESHOTS'] = sys.argv[3]
 log = open(os.path.join(work, 'log'), 'w+')
 run = subprocess.Popen(['mono', 'shot.exe', 'x', '10', '2', '3', 'hud'], cwd=work, env=env, stdout=log, stderr=log)

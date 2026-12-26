@@ -1,6 +1,7 @@
 using System; using System.Collections.Generic; using System.Reflection; using Arena; using UnityEngine;
-// The boss gate's mockups (ShotGateMock.cs), in the 3D view, in one run each (GPU=1 VIEW=3d NINJA=0 NOHUD=1 GATE=0 shot.sh x hud 10 2 3, or gateclip.py, which draws them):
-// GATELOOK=<0-4>|old, GATEBOSS=<EnemyType> (default the Warden), GATECLIP=<fps>: x-0000.gpu, ... the gate opening, three players walking in, its fill, and it taking them.
+// The boss gate in the 3D view, in one run (GPU=1 VIEW=3d NINJA=0 NOHUD=1 GATE=0 shot.sh x hud 10 2 3, or gateclip.py, which draws them):
+// GATELOOK=1 (the game's), or old|0|2|3|4 (ShotGateMock.cs: what it was, and the looks not picked), GATEBOSS=<EnemyType> (default the Warden),
+// GATECLIP=<fps>: x-0000.gpu, ... the gate opening, three players walking in, its fill, and it taking them.
 // GATESHOTS=<fill>:<players in>:<open 0-1>:<go 0-1>[,...]: one frame each instead. GATEZOOM=<zoom> (default 2.7), GATEUP=<px the camera looks above it>.
 static partial class Shot {
   const float GcOpen = 1.3f, GcWalk = 1.7f, GcFill = 4.1f, GcFull = 1.5f, GcGo = 1.1f, GcAll = 7.4f;
@@ -8,8 +9,6 @@ static partial class Shot {
   static bool GateClip(string name, Action frame) {
     string look = Environment.GetEnvironmentVariable("GATELOOK"); if (look == null) return false;
     var ci = System.Globalization.CultureInfo.InvariantCulture; var g = host.Game; V2 c = g.GatePos;
-    var gb = Environment.GetEnvironmentVariable("GATEBOSS"); ArenaApp.gateBoss = gb != null ? (EnemyType)Enum.Parse(typeof(EnemyType), gb) : EnemyType.Warden;
-    if (look != "old") { ArenaApp.gateMock = int.Parse(look); ArenaApp.gateDraw = (a, at, open, fill, inside, alive, t) => a.GateMockDraw(at, open, fill, inside, alive, t); }
     float zoom = float.Parse(Environment.GetEnvironmentVariable("GATEZOOM") ?? "2.7", ci), up = float.Parse(Environment.GetEnvironmentVariable("GATEUP") ?? "34", ci);
     Action<string, object> put = (f, v) => typeof(ArenaApp).GetField(f, f2 | BindingFlags.Static).SetValue(app, v);
     Input.mousePosition = new Vector3(640f, 360f, 0f);
@@ -17,7 +16,7 @@ static partial class Shot {
     var order = new List<Player>(g.Players.Values);
     var err = Console.Error; Console.SetError(System.IO.TextWriter.Null);
     Action<float, float, float, float, Func<int, float>> pose = (clock, open, fill, go, there) => {
-      g.GateFill = fill; app.gateAgeOverride = open * 0.9f; ArenaApp.gateGo = go; g.State = MatchState.Intermission; g.StateTimer = 20f;
+      g.GateFill = fill; app.gateAgeOverride = open * 0.9f; app.gateGoOverride = go; g.State = MatchState.Intermission; g.StateTimer = 20f;
       for (int i = 0; i < order.Count; i++) {
         var p = order[i]; float k = Mathf.Clamp01(there(i)); V2 a = c + from[i % 3], b = c + stand[i % 3];
         p.InvulnT = 0f;  // (or they blink)

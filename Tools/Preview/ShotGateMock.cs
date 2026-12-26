@@ -2,34 +2,28 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// MOCKUP (Tools/Preview only: BossGateLook.cs calls it through `gateDraw`): five looks for the boss gate in the 3D view, drawn with the game's own kit.
+    /// MOCKUP (Tools/Preview only: BossGateLook.cs calls it through `gateDraw`): the looks for the boss gate that weren't picked, in the 3D view, on the
+    /// pieces of the one that was (the hologram: Game/GateHolo.cs), and the circle it was before.
+    ///   -1 Old:      two rune rings, a seven-point star and a skull, flat on the floor (any view)
     ///   0 Rift:      a standing ring of steel blocks with the boss's shape walking up to you inside it
-    ///   1 Hologram:  a projector plate; the boss as a hologram over it, static at first, solid once the team is in
-    ///   2 Stones:    today's circle carved in the floor, seven standing stones round it and a sculpted skull over it
+    ///   2 Stones:    the old circle carved in the floor, seven standing stones round it and a sculpted skull over it
     ///   3 Pit:       the floor broken open under a film of light; the boss down there, coming up
     ///   4 Its own:   a gate of each boss's (the Warden, the Devourer, the Singularity, the Hive Queen), closing over the team
     /// `open`: how far it has opened, `fill`: the team's fill, `go`: how far it has gone off since (all 0 to 1). Scenes: ShotGateClip.cs.
     public partial class ArenaApp
     {
         internal static int gateMock = -1;
-        internal static float gateGo;           // 0: waiting; to 1 as the gate takes the team
         internal static EnemyType gateBoss = EnemyType.Warden;
-        const int GtSlots = 40;                 // (the kit's ids for its models: BsBegin's slots)
+        static readonly Rgba GtStone = new Rgba(0.3f, 0.28f, 0.32f), BgDark = new Rgba(0.04f, 0.0f, 0.02f);
+        Rgba gtDeep;
 
-        Rgba gtInk, gtHot, gtDeep;
-        V2 gtBack, gtRight;                     // along the floor: away from the camera, across the screen
-        static readonly Rgba GtSteel = new Rgba(0.2f, 0.21f, 0.26f), GtSteelLite = new Rgba(0.36f, 0.38f, 0.45f), GtStone = new Rgba(0.3f, 0.28f, 0.32f), GtBlack = new Rgba(0.02f, 0.015f, 0.03f);
-
-        internal void GateMockDraw(V2 c, float open, float fill, int inside, int alive, float t)
+        internal void GateMockDraw(V2 c, float open, float fill, float go, int inside, int alive, float t)
         {
-            gtInk = gateRed; gtHot = gateHot; gtDeep = gateRed.Mix(GtBlack, 0.86f);
-            gtBack = new V2(pvFwd.x, pvFwd.y).Normalized(); gtRight = new V2(pvRight.x, pvRight.y).Normalized();
-            float go = gateGo;
-            open *= 1f - Mathf.Clamp01((go - 0.72f) / 0.26f);  // (what's left folds away)
+            gtDeep = gateRed.Mix(GtBlack, 0.86f);
             switch (gateMock)
             {
+                case -1: GtOld(c, open, fill, inside, alive, t); return;
                 case 0: GtRift(c, open, fill, go, t); break;
-                case 1: GtHolo(c, open, fill, go, t); break;
                 case 2: GtStones(c, open, fill, go, t); break;
                 case 3: GtPit(c, open, fill, go, t); break;
                 default:
@@ -48,105 +42,87 @@ namespace Arena
             GtLamps(c, open, inside, alive, go, t);
         }
 
-        // --- Shared -------------------------------------------------------------------------------------------------------
+        // --- What it was before the hologram: a summoning circle -------------------------------------------------------------
 
-        Vector3 GtV(V2 p, float z) => new Vector3(p.X, p.Y, z);
-        static Vector3 GtOff(V2 d, float z) => new Vector3(d.X, -d.Y, z);  // (in a model: its y runs up the arena)
-        void GtGlow(Vector3 p, float r, Rgba col, float a) => BsGlow(new Vector3(p.x, -p.y, p.z), r, col, a);  // (BsGlow's y runs down the arena, the solids' up it)
-        void GtGroup(V2 at) => PvGroupAt((at.X - pvCam.x) * pvFwd.x + (at.Y - pvCam.y) * pvFwd.y);
-        void GtTri(Vector3 a, Rgba ca, Vector3 b, Rgba cb, Vector3 c, Rgba cc) => EfTriCam(EfCam(a), EfCam(b), EfCam(c), EfInk(ca), EfInk(cb), EfInk(cc));
-        void GtQuad(Vector3 a, Rgba ca, Vector3 b, Rgba cb, Vector3 c, Rgba cc, Vector3 d, Rgba cd) { GtTri(a, ca, b, cb, c, cc); GtTri(a, ca, c, cc, d, cd); }
-
-        /// A piece of a ring on the floor, r0 to r1, from angle a over `sweep`: `ci` at its inner edge, `co` at its outer.
-        void GtWedge(V2 c, float r0, float r1, float a, float sweep, Rgba ci, Rgba co, int n = 3)
+        void GtOld(V2 c, float open, float fill, int inside, int alive, float t)
         {
-            for (int i = 0; i < n; i++)
-            {
-                V2 u = V2.FromAngle(a + sweep * i / n), v = V2.FromAngle(a + sweep * (i + 1) / n);
-                VTri(c + u * r0, ci, c + u * r1, co, c + v * r1, co);
-                VTri(c + u * r0, ci, c + v * r1, co, c + v * r0, ci);
-            }
+            float e = 1f - (1f - open) * (1f - open) * (1f - open);
+            DrawGateSigil(c, e, 0.5f + 0.5f * Mathf.Sin(t * 3f), fill, t * (1f + 2.5f * fill));
+            DrawGateSockets(c, alive, inside, e, t);
         }
 
-        /// A ring of plates let into the floor, the lit ones the team's fill (from the far side, both ways round).
-        void GtGauge(V2 c, float r0, float r1, int n, float open, float fill, float go)
+        void DrawGateSigil(V2 c, float e, float pulse, float fill, float t)
         {
-            float top = gtBack.Angle, step = MathX.Tau / n;
-            for (int i = 0; i < n; i++)
-            {
-                float a = top + (i + 0.5f) * step, far = Mathf.Abs(((i + 0.5f) / n + 0.5f) % 1f - 0.5f) * 2f;  // (0 at the far side, 1 at the near)
-                if (far > open * 1.2f)
-                    continue;
-                bool lit = far < fill || go > 0f;
-                float edge = Mathf.Clamp01((fill - far) * 8f);
-                Rgba col = lit ? gtHot.Mix(Rgba.White, 0.25f * edge) : GtSteel.Mix(gtInk, 0.12f).Mix(GtBlack, (i & 1) * 0.25f);
-                GtWedge(c, r0, r1, a - step * 0.44f, step * 0.88f, lit ? col : col.Mix(GtBlack, 0.4f), col, 2);
-            }
-        }
-
-        /// A boss's figure round `at`, `r` its radius, `rise` off the floor, see-through by `a`, gone to `ink` by `tint`, turned by `turn` from facing you; drawn
-        /// as if it stood `behind` further off.
-        void GtBoss(EnemyType type, V2 at, float r, float rise, float a, Rgba ink, float tint, float turn, Rgba edge, float t, float behind = 0f)
-        {
-            if (type == EnemyType.ReaperOfDusk && gtPair == 0)
-            {
-                gtPair = 1;
-                GtBoss(EnemyType.ReaperOfDawn, at + gtRight * r * 1.1f, r * 0.85f, rise, a, ink, tint, turn, edge, t, behind);
-                GtBoss(EnemyType.ReaperOfDusk, at - gtRight * r * 1.1f, r * 0.85f, rise, a, ink, tint, turn, edge, t, behind);
-                gtPair = 0;
+            float R = Game.GateR * e;
+            if (R < 1f)
                 return;
+            var red = gateRed.Mix(gateHot, fill * 0.6f);
+            GlowDisc(c, R * 2.2f, gateRed, 0.25f + 0.12f * pulse + 0.35f * fill);
+            Circle(c, R * 1.18f, BgDark.WithAlpha(0.75f), 56);
+            Arc(c, R * 1.18f, 3f, red, 64);
+            Arc(c, R * 1.05f, 1.5f, red.WithAlpha(0.7f), 64);
+            for (int k = 0; k < 28; k++)  // rune marks between the outer rings, turning
+            {
+                float a = k * MathX.Tau / 28f + t * 0.25f;
+                V2.Axes(a, out V2 d, out V2 s);
+                V2 m = c + d * R * 1.115f;
+                int kind = (int)(GateHash(k, 7, 2) * 3f);
+                if (kind == 0)
+                    Line(m - d * 4f, m + d * 4f, 1.8f, red);
+                else if (kind == 1)
+                {
+                    Line(m - d * 4f + s * 3f, m + d * 4f, 1.8f, red);
+                    Line(m - d * 4f - s * 3f, m + d * 4f, 1.8f, red);
+                }
+                else
+                    Arc(m, 3f, 1.6f, red, 8);
             }
-            var e = PreviewEnemy(type);
-            float face = (-gtBack).Angle + turn;
-            e.Facing = face; e.Disp = e.Pos = at;
-            var look = MsLookOf(type);
-            if (a < 0.02f || !PvModelBegin(at + gtBack * behind))
-                return;
-            MsStepOn(e, r / MsUnits);
-            MsBegin(at, face, r / MsUnits, edge);
-            mAlpha = a; m3Rise = rise; mTintCol = ink; mTintA = tint;
-            float was = BossTurn;
-            BossTurn = face - Mathf.PI / 2f;
-            look.Draw(e, e.Def.Color.WithAlpha(1f), t);
-            BossTurn = was;
-            MsEnd(e.Id, face, 256 + Time.frameCount);
-            m3Rise = 0f; mTintA = 0f; mAlpha = 1f;
-            PvModelEnd();
-            PvFloor();
+            for (int k = 0; k < 40; k++)  // the inner dashed ring, turning the other way
+                Arc(c, R * 0.86f, 2f, red.WithAlpha(0.8f), 3, k * MathX.Tau / 40f - t * 0.4f, MathX.Tau / 40f * 0.5f);
+            if (fill > 0f)  // the team's fill: the inner ring burns round from the top
+                Arc(c, R * 0.95f, 5f, gateHot.WithAlpha(0.9f), 48, -MathX.Pi / 2f, MathX.Tau * fill);
+            float sp = -t * 0.15f;  // a seven-point star, drawn as one stroke
+            for (int k = 0; k < 7; k++)
+            {
+                V2 a = c + V2.FromAngle(sp + k * MathX.Tau / 7f - MathX.Pi / 2f) * R * 0.84f;
+                V2 b = c + V2.FromAngle(sp + (k + 3) * MathX.Tau / 7f - MathX.Pi / 2f) * R * 0.84f;
+                Line(a, b, 2.2f, red.WithAlpha(0.65f + 0.35f * pulse));
+            }
+            Circle(c, R * 0.36f, BgDark.WithAlpha(0.9f), 32);
+            Arc(c, R * 0.36f, 2.5f, gateHot.WithAlpha(0.7f + 0.3f * pulse), 32);
+            DrawGateSkull(c, R * 0.24f, gateHot.WithAlpha(0.85f + 0.15f * pulse));
         }
-        int gtPair;
 
-        /// The radius that makes a boss `tall` px high, no wider than `most`.
-        float GtSize(EnemyType type, float tall, float most) => Mathf.Min(most, tall / Mathf.Max(30f, MsLookOf(type).Top) * MsUnits);
-
-        /// A lamp a standing player, before the gate: a gem over a steel foot, lit and higher once they're in.
-        void GtLamps(V2 c, float open, int inside, int alive, float go, float t)
+        /// A small skull: cranium, eye holes and teeth.
+        void DrawGateSkull(V2 c, float s, Rgba col)
         {
+            Circle(c + new V2(0f, -s * 0.15f), s, col, 20);
+            FillRect(c.X - s * 0.55f, c.Y + s * 0.5f, s * 1.1f, s * 0.5f, col);
+            Circle(c + new V2(-s * 0.4f, -s * 0.1f), s * 0.28f, BgDark, 12);
+            Circle(c + new V2(s * 0.4f, -s * 0.1f), s * 0.28f, BgDark, 12);
+            for (int k = -1; k <= 1; k++)
+                FillRect(c.X + k * s * 0.3f - s * 0.04f, c.Y + s * 0.55f, s * 0.08f, s * 0.42f, BgDark);
+        }
+
+        /// A socket per standing player round the gate's bottom, lit as they step in; a thread from each player inside.
+        void DrawGateSockets(V2 c, int alive, int inside, float e, float t)
+        {
+            float ring = Game.GateR * 1.6f;
             for (int k = 0; k < alive; k++)
             {
-                float a = (-gtBack).Angle + (k - (alive - 1) / 2f) * -0.36f;
-                V2 at = c + V2.FromAngle(a) * Game.GateR * 1.62f;
+                float a = MathX.Pi / 2f + (k - (alive - 1) / 2f) * 0.45f;
+                V2 at = c + V2.FromAngle(a) * ring;
                 bool lit = k < inside;
-                float up = (lit ? 21f : 13f) * open + 1.4f * Mathf.Sin(t * 2.4f + k), al = 1f - go;
-                if (al < 0.05f)
-                    return;
-                GlowDisc(at, lit ? 44f : 22f, lit ? gtHot : gtInk, (lit ? 0.55f : 0.2f) * al);
-                if (!BsBegin(at, GtSlots - 1 - k, lit ? gtHot : gtInk))
-                    continue;
-                mAlpha = al;
-                MsO(0f, 0f, 8f, 8f); MsO(0f, 2.5f, 8f, 8f); MsO(0f, 5f, 4.5f, 4.5f);
-                MsLathe(GtSteel, 10, 6);
-                msPlain = false;
-                MsPart(V3(0f, 0f, up), 0f, t * (lit ? 2.2f : 0.7f));
-                Rgba gem = lit ? gtHot.Mix(Rgba.White, 0.35f) : gtInk.Mix(GtBlack, 0.45f);
-                MsO(0f, -7f, 0.1f, 0.1f); MsO(0f, 0f, 4.6f, 4.6f); MsO(0f, 7f, 0.1f, 0.1f);
-                MsLathe(gem, 4, 4, 0f, 0f, 0f, !lit);
-                MsWhole();
-                if (lit)
-                    GtGlow(V3(0f, 0f, up), 17f, gtHot, 0.7f * al);
-                BsEnd();
+                GlowDisc(at, 30f, lit ? gateHot : gateRed, lit ? 0.5f : 0.15f);
+                Polygon(at, 13f * e, 4, 0.785f, lit ? gateHot : BgDark.WithAlpha(0.9f));
+                Arc(at, 13f * e, 2.5f, lit ? Rgba.White : gateRed.WithAlpha(0.8f), 4, 0.785f, MathX.Tau);
             }
+            foreach (var p in game.Players.Values)
+                if (!p.Downed && p.Disp.DistanceTo(c) < Game.GateR)
+                    Line(c, p.Disp, 2f, gateHot.WithAlpha(0.45f + 0.2f * Mathf.Sin(t * 6f)));
         }
+
+        // --- Shared -------------------------------------------------------------------------------------------------------
 
         /// Sparks going up round c, always some of them in the air.
         void GtEmbers(V2 c, int slot, int n, float wide, float high, float a, float quick, float t, Rgba col)
@@ -162,21 +138,6 @@ namespace Arena
                 GtGlow(p, 5f, col, al * 0.6f);
             }
             BsEnd();
-        }
-
-        /// The flash as it takes the team: a ring over the floor, a pillar, a white disc.
-        void GtTake(V2 c, float go, float R, int slot)
-        {
-            if (go <= 0f)
-                return;
-            float k = go, a = (1f - k) * (1f - k);
-            GlowDisc(c, R * (1.4f + 2.2f * k), gtHot.Mix(Rgba.White, 0.5f), 0.9f * a);
-            Arc(c, R * (0.9f + 1.6f * TEase(k)), 9f * (1f - k) + 1f, gtHot.Mix(Rgba.White, 0.5f).WithAlpha(a), 64);
-            if (BsBegin(c, slot, gtHot))
-            {
-                BsPillar(0f, 0f, R * 0.95f * (1f - 0.75f * TEase(k)), 330f, gtHot, Mathf.Min(1f, k * 9f) * (1f - k));
-                BsEnd();
-            }
         }
 
         // --- 0. The rift: a standing ring ---------------------------------------------------------------------------------
@@ -261,116 +222,6 @@ namespace Arena
             float arm = 0.5f + 0.5f * Mathf.Sin(a * 3f + (float)System.Math.Log(r + 0.12f) * 5.5f + t * (1.6f + 2.4f * fill)), fine = 0.5f + 0.5f * Mathf.Sin(a * 7f - (float)System.Math.Log(r + 0.1f) * 9f + t * 2.3f);
             float rim = Mathf.Clamp01((r - 0.72f) / 0.28f), core = Mathf.Clamp01(1f - r * 1.9f), k = Mathf.Clamp01(0.22f + 0.5f * arm * (0.5f + 0.5f * r) + 0.18f * fine + 0.55f * rim * rim + (0.35f + 0.5f * fill + 0.1f * breath) * core);
             return k < 0.5f ? gtDeep.Mix(gtInk, k * 2f) : gtInk.Mix(gtHot.Mix(Rgba.White, 0.4f), (k - 0.5f) * 2f);
-        }
-
-        // --- 1. The hologram: a projector ---------------------------------------------------------------------------------
-
-        void GtHolo(V2 c, float open, float fill, float go, float t)
-        {
-            float R = Game.GateR, e = TEase(open), live = Mathf.Clamp01((open - 0.5f) / 0.5f) * (1f - TEase(go));
-            GlowDisc(c, R * 2.5f, gtInk, (0.2f + 0.2f * fill) * e);
-            Circle(c, R * 1.2f * e, new Rgba(0.035f, 0.04f, 0.055f, 0.96f), 64);
-            for (int k = 0; k < 6; k++)  // six floor plates, their joints
-            {
-                float a = gtBack.Angle + k * MathX.Tau / 6f + MathX.Pi / 6f;
-                GtWedge(c, R * 0.34f * e, R * 0.96f * e, a + 0.03f, MathX.Tau / 6f - 0.06f, GtSteel.Mix(GtBlack, 0.55f), GtSteel.Mix(GtBlack, 0.25f + 0.12f * (k & 1)), 8);
-                V2 d = V2.FromAngle(a);
-                Line(c + d * R * 0.36f * e, c + d * R * 0.95f * e, 1.2f, gtInk.WithAlpha(0.6f));
-            }
-            for (int k = 0; k < 3; k++)
-                Arc(c, R * (0.52f + 0.15f * k) * e, 1f, gtInk.WithAlpha(0.3f), 56);
-            for (int k = 0; k < 72; k++)  // a dial of ticks
-            {
-                V2 d = V2.FromAngle(k * MathX.Tau / 72f);
-                Line(c + d * R * (k % 6 == 0 ? 0.87f : 0.92f) * e, c + d * R * 0.96f * e, 1.1f, gtInk.WithAlpha(k % 6 == 0 ? 0.9f : 0.45f));
-            }
-            float sweep = t * 1.7f;  // a scan running round it
-            GtWedge(c, R * 0.34f, R * 0.96f, sweep - 0.7f, 0.7f, gtHot.WithAlpha(0f), gtHot.WithAlpha(0.02f), 1);
-            for (int k = 0; k < 8; k++)
-                GtWedge(c, R * 0.34f * e, R * 0.96f * e, sweep - 0.09f * k, 0.09f, gtHot.WithAlpha(0.26f * (1f - k / 8f) * live), gtHot.WithAlpha(0.2f * (1f - k / 8f) * live), 1);
-            GtGauge(c, R * 1.02f, R * 1.15f, 36, open, fill, go);
-            Arc(c, R * 1.2f * e, 2f, GtSteelLite, 64);
-            Circle(c, R * 0.3f * e, GtBlack, 32);
-            Circle(c, R * 0.22f * e, gtHot.WithAlpha(0.6f + 0.3f * fill), 28);
-            Circle(c, R * 0.12f * e, Rgba.White.WithAlpha(0.9f), 20);
-            for (int k = 0; k < 4; k++)  // four emitters on the rim, each with a beam up to it
-            {
-                V2 d = V2.FromAngle(gtBack.Angle + MathX.Pi / 4f + k * MathX.Pi / 2f), q = c + d * R * 1.32f;
-                if (!BsBegin(q, 4 + k, gtHot))
-                    continue;
-                mAlpha = e * (1f - go);
-                float rise = 26f * e;
-                MsO(0f, 0f, 11f, 11f); MsO(0f, 5f, 10f, 10f); MsO(0f, 8f, 6f, 6f); MsO(0f, rise, 4f, 4f);
-                MsLathe(GtSteel, 8, 6);
-                Vector3 inw = GtOff(-d, 0f), sd = GtOff(d.Orthogonal(), 0f);
-                MsBox(V3(0f, 0f, rise + 3f), inw, sd, V3(0f, 0f, 1f), V3(8f, 6f, 5f), 1.6f, GtSteelLite);
-                msPlain = true;
-                MsBox(V3(0f, 0f, rise + 3f) + inw * 8.4f, inw, sd, V3(0f, 0f, 1f), V3(0.8f, 4f, 2.6f), 0f, gtHot.Mix(Rgba.White, 0.6f));
-                msPlain = false;
-                if (live > 0.05f)
-                {
-                    Vector3 from = V3(0f, 0f, rise + 3f) + inw * 9f, to = GtOff(c - q, 58f + 10f * k);
-                    BsStreak(from, to, 2f, gtHot.WithAlpha((0.14f + 0.3f * fill) * live));
-                    GtGlow(from, 14f, gtHot, 0.8f * live);
-                }
-                BsEnd();
-            }
-            if (live <= 0.02f)
-            {
-                GtTake(c, go, R, 3);
-                return;
-            }
-            float glitch = GateHash((int)(t * 14f), 3, 5), jump = fill < 0.98f && glitch > 0.86f ? (glitch - 0.93f) * 160f : 0f, solid = TEase(fill), bob = 3f * Mathf.Sin(t * 1.6f), z0 = 40f + bob;
-            SwitchToGlow(true);  // the cone of light it stands in
-            GtGroup(c + gtBack * 30f);
-            const int side = 30;
-            for (int i = 0; i < side; i++)
-            {
-                V2 a = V2.FromAngle(i * MathX.Tau / side), b = V2.FromAngle((i + 1) * MathX.Tau / side);
-                float w = 0.65f + 0.35f * Mathf.Sin(i * 2.4f + t * 3f);
-                GtQuad(GtV(c + a * 12f, 2f), gtHot.WithAlpha(0.22f * w * live), GtV(c + b * 12f, 2f), gtHot.WithAlpha(0.22f * w * live), GtV(c + b * 56f, 78f), gtInk.WithAlpha(0f), GtV(c + a * 56f, 78f), gtInk.WithAlpha(0f));
-            }
-            SwitchToGlow(false);
-            PvFloor();
-            float r = GtSize(gateBoss, 112f, 47f);
-            GtBoss(gateBoss, c + gtRight * jump, r, z0, (0.5f + 0.5f * solid) * live, gtInk.Mix(gtHot, 0.35f), 0.82f - 0.72f * solid, Mathf.Sin(t * 0.6f) * 0.7f * (1f - solid), gtHot, t);
-            GtGroup(c - gtBack * 24f);  // scan lines over it, and a bright one going up
-            float high = 132f, wide = 60f;
-            Vector3 u = GtV(gtRight, 0f), foot = GtV(c, z0 - 6f);
-            for (int k = 0; k < 30; k++)
-            {
-                float z = high * (k + (t * 5f) % 1f) / 30f, hw = wide * Mathf.Sqrt(Mathf.Max(0f, 1f - Mathf.Pow(z / high * 2f - 1f, 4f)));
-                Rgba ink = new Rgba(0f, 0f, 0f, 0.34f * (1f - 0.75f * solid) * live), none = ink.WithAlpha(0f);
-                Vector3 l = foot + u * -hw + V3(0f, 0f, z), m = foot + V3(0f, 0f, z), q = foot + u * hw + V3(0f, 0f, z), th = V3(0f, 0f, 1.7f);
-                GtQuad(l, none, m, ink, m + th, ink, l + th, none);
-                GtQuad(m, ink, q, none, q + th, none, m + th, ink);
-            }
-            SwitchToGlow(true);
-            float up = (t * 0.5f) % 1f * high;
-            for (int k = 0; k < 2; k++)
-            {
-                float th = k == 0 ? 2.2f : 15f;
-                Rgba ink = gtHot.WithAlpha((k == 0 ? 0.6f : 0.16f) * live), none = ink.WithAlpha(0f);
-                Vector3 m = foot + V3(0f, 0f, up), l = m - u * wide, q = m + u * wide, h = V3(0f, 0f, th);
-                GtQuad(l, none, m, ink, m - h, k == 0 ? ink : none, l - h, none);
-                GtQuad(m, ink, q, none, q - h, none, m - h, k == 0 ? ink : none);
-            }
-            SwitchToGlow(false);
-            PvFloor();
-            if (BsBegin(c, 8, gtHot))  // rings of data round its foot and its head
-            {
-                for (int k = 0; k < 2; k++)
-                    for (int i = 0; i < 24; i++)
-                    {
-                        if (GateHash(i, k, 11) < 0.3f)
-                            continue;
-                        float a = i * MathX.Tau / 24f + t * (k == 0 ? 0.6f : -0.9f), b = a + MathX.Tau / 24f * 0.8f, rr = k == 0 ? 52f : 40f, z = k == 0 ? 36f : 150f;
-                        BsStreak(V3(Mathf.Cos(a) * rr, Mathf.Sin(a) * rr, z), V3(Mathf.Cos(b) * rr, Mathf.Sin(b) * rr, z), 1.8f, gtHot.WithAlpha((k == 0 ? 0.8f : 0.5f) * live));
-                    }
-                GtGlow(V3(0f, 0f, 90f), 110f, gtInk, (0.22f + 0.15f * fill) * live);
-                BsEnd();
-            }
-            GtTake(c, go, R, 3);
         }
 
         // --- 2. The stones: the circle, carved ----------------------------------------------------------------------------

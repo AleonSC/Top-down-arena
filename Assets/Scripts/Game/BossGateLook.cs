@@ -2,138 +2,103 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The boss gate (Core/BossGate.cs), a summoning circle on the hub floor: two rune rings turning opposite ways, a
-    /// seven-point star, a skull in the middle. It grows open over 0.9 s (timed from when this screen saw it), glows
-    /// brighter and spins faster as the team's fill rises, and has a socket per standing player round its bottom, lit as
-    /// each steps in (a chime on your screen), with a thread from each player inside. Reduced effects stops the turning.
-    /// Its colour leans toward the coming boss's (BossGateInk). It also shows on the minimap (DrawGateOnMap, RoomsLook.cs) and as
-    /// an arrow at the edge of a zoomed view (DrawGateMarker, OffscreenMarkers.cs).
+    /// The boss gate (Core/BossGate.cs) on screen: a hologram projector on the hub floor with the coming boss standing in its light (GateHolo.cs draws
+    /// it). It opens over 0.9 s, timed from when this screen saw it; the boss turns solid as the team's fill rises; as the team is beamed off (or the
+    /// fight starts) it goes in a flash and folds away. A chime on your screen as each player steps in, a low pulse while it waits. Its colour leans
+    /// toward the coming boss's (BossGateInk). It also shows on the minimap (DrawGateOnMap, RoomsLook.cs) and as an arrow at the edge of a zoomed
+    /// view (DrawGateMarker, OffscreenMarkers.cs).
     public partial class ArenaApp
     {
-        static readonly Rgba BgRed = new Rgba(1f, 0.22f, 0.25f), BgHot = new Rgba(1f, 0.72f, 0.45f), BgDark = new Rgba(0.04f, 0.0f, 0.02f);
+        static readonly Rgba BgRed = new Rgba(1f, 0.22f, 0.25f), BgHot = new Rgba(1f, 0.72f, 0.45f);
 
+        const float GateOpenTime = 0.9f, GateGoTime = 1f;  // seconds it takes to open, and to go
+        const float GateGoAfter = 0.3f;                    // into the beam that takes the team up (BossBeamLook.cs: they go at 0.8 s, and at 1 s it cuts to the boss's arena)
         float gateSeenAt = -1f;  // Time.time when this screen saw the gate open (-1: it's shut)
+        float gateGoneAt = -1f;  // and when it goes, or went (-1: it's waiting)
+        float gateFillWas;       // its fill, its place, its boss and the players it's for when last seen open
+        V2 gateWasAt;
+        EnemyType gateBossWas;
+        int gateAliveWas;
         internal float gateAgeOverride = -1f;  // Tools/Preview: a fixed age
+        internal float gateGoOverride = -1f;   // Tools/Preview: how far it has gone (0 to 1)
         int gateInsideWas;       // players in it last frame (the chime as one more steps in)
         float gateHumAt;         // Time.unscaledTime of the next low pulse while it's open (the hum)
         public const float GateToastTime = 4f;  // seconds the "boss gate is open" toast stays up
         Rgba gateRed = BgRed, gateHot = BgHot;  // this frame's colours (BossGateInk)
 
-        /// The coming boss's colour, leaned on the gate's red so it still reads as the boss gate.
-        Rgba BossGateInk()
-        {
-            var boss = Defs.Get(game.BossAt(game.Hunt != null ? game.Wave + 1 : game.Wave)).Color;
-            return BgRed.Mix(boss.WithAlpha(1f), 0.6f);
-        }
+        /// The boss it opens for.
+        EnemyType GateBoss => game.BossAt(game.Hunt != null ? game.Wave + 1 : game.Wave);
 
-        internal static System.Action<ArenaApp, V2, float, float, int, int, float> gateDraw;  // (a mockup's look in its place: Tools/Preview/ShotGateMock.cs)
+        /// The coming boss's colour, leaned on the gate's red so it still reads as the boss gate.
+        Rgba BossGateInk() => BossGateInk(GateBoss);
+        static Rgba BossGateInk(EnemyType boss) => BgRed.Mix(Defs.Get(boss).Color.WithAlpha(1f), 0.6f);
+
+        internal static System.Action<ArenaApp, V2, float, float, float, int, int, float> gateDraw;  // (another look in its place: Tools/Preview/ShotGateMock.cs)
 
         void DrawBossGate(float t)
         {
-            if (!game.GateUp)
+            bool preview = gateAgeOverride >= 0f;
+            if (game.GateUp)
             {
-                gateSeenAt = -1f;
+                if (gateSeenAt < 0f)
+                {
+                    gateSeenAt = Time.time;
+                    gateGoneAt = -1f;
+                    gateInsideWas = 0;
+                }
+                gateWasAt = game.GatePos;
+                if (gateGoneAt < 0f)
+                {
+                    gateBossWas = GateBoss;
+                    gateFillWas = Mathf.Clamp01(game.GateFill);
+                    if (gateFillWas > 0.9f && BeamShowing && !preview)
+                        gateGoneAt = Time.time + GateGoAfter;
+                }
+                else if (!BeamShowing && Time.time - gateGoneAt > 2f)  // (it went, but the fight never came: open again)
+                {
+                    gateSeenAt = Time.time;
+                    gateGoneAt = -1f;
+                }
+            }
+            else if (gateSeenAt >= 0f && gateGoneAt < 0f && gateFillWas > 0.5f)
+                gateGoneAt = Time.time;  // the fight started with no beam
+            else if (gateSeenAt >= 0f && (gateGoneAt < 0f || Time.time - gateGoneAt >= GateGoTime))
+                gateSeenAt = gateGoneAt = -1f;
+            float go = gateGoOverride >= 0f ? gateGoOverride : gateGoneAt < 0f ? 0f : Mathf.Clamp01((Time.time - gateGoneAt) / GateGoTime);
+            if (gateSeenAt < 0f || go >= 1f || go > 0f && game.BossArenaUp)  // (in the boss's arena already: it was left behind in the hub)
                 return;
-            }
-            if (gateSeenAt < 0f)
-            {
-                gateSeenAt = Time.time;
-                gateInsideWas = 0;
-            }
-            gateRed = BossGateInk();
+            gateRed = BossGateInk(gateBossWas);
             gateHot = gateRed.Mix(new Rgba(1f, 0.92f, 0.75f), 0.6f);
-            float age = gateAgeOverride >= 0f ? gateAgeOverride : Time.time - gateSeenAt;
-            float open = Mathf.Clamp01(age / 0.9f), e = 1f - (1f - open) * (1f - open) * (1f - open);
-            float fill = Mathf.Clamp01(game.GateFill), tt = fxReduced ? 0f : t * (1f + 2.5f * fill);
-            float pulse = fxReduced ? 0.6f : 0.5f + 0.5f * Mathf.Sin(t * 3f);
-            int alive, inside;
-            game.GateCount(out alive, out inside);
-            if (gateDraw != null)
+            float open = Mathf.Clamp01((preview ? gateAgeOverride : Time.time - gateSeenAt) / GateOpenTime);
+            float fill = gateGoneAt >= 0f ? 1f : gateFillWas;
+            int alive = gateAliveWas, inside = alive;
+            if (game.GateUp && gateGoneAt < 0f)
             {
-                gateDraw(this, game.GatePos, open, fill, inside, alive, t);
-                return;
+                game.GateCount(out alive, out inside);
+                gateAliveWas = alive;
+                if (!preview)
+                    GateSounds(alive, inside, fill);
             }
-            DrawGateSigil(game.GatePos, e, pulse, fill, tt);
-            if (inside > gateInsideWas && gateAgeOverride < 0f)
+            if (go > 0f)
+                inside = alive;  // (it takes them all)
+            open *= 1f - Mathf.Clamp01((go - 0.72f) / 0.26f);  // what's left folds away
+            GtAim();
+            if (gateDraw != null)
+                gateDraw(this, gateWasAt, open, fill, go, inside, alive, t);
+            else
+                DrawGateHolo(gateWasAt, gateBossWas, open, fill, go, inside, alive, t);
+        }
+
+        void GateSounds(int alive, int inside, float fill)
+        {
+            if (inside > gateInsideWas)
                 sounds.Play(Sfx.BossChime, 0.4f + 0.2f * inside / Mathf.Max(1, alive), Time.unscaledTime);  // one more in
             gateInsideWas = inside;
-            if (gateAgeOverride < 0f && fill < 1f && Time.unscaledTime >= gateHumAt)  // the hum: a soft low pulse every 2.4 s while it waits
+            if (fill < 1f && Time.unscaledTime >= gateHumAt)  // the hum: a soft low pulse every 2.4 s while it waits
             {
                 gateHumAt = Time.unscaledTime + 2.4f;
                 sounds.Play(Sfx.BossRumble, 0.14f, Time.unscaledTime);
             }
-            DrawGateSockets(game.GatePos, alive, inside, e, t);
-        }
-
-        void DrawGateSigil(V2 c, float e, float pulse, float fill, float t)
-        {
-            float R = Game.GateR * e;
-            if (R < 1f)
-                return;
-            var red = gateRed.Mix(gateHot, fill * 0.6f);
-            GlowDisc(c, R * 2.2f, gateRed, 0.25f + 0.12f * pulse + 0.35f * fill);
-            Circle(c, R * 1.18f, BgDark.WithAlpha(0.75f), 56);
-            Arc(c, R * 1.18f, 3f, red, 64);
-            Arc(c, R * 1.05f, 1.5f, red.WithAlpha(0.7f), 64);
-            for (int k = 0; k < 28; k++)  // rune marks between the outer rings, turning
-            {
-                float a = k * MathX.Tau / 28f + t * 0.25f;
-                V2.Axes(a, out V2 d, out V2 s);
-                V2 m = c + d * R * 1.115f;
-                int kind = (int)(GateHash(k, 7, 2) * 3f);
-                if (kind == 0)
-                    Line(m - d * 4f, m + d * 4f, 1.8f, red);
-                else if (kind == 1)
-                {
-                    Line(m - d * 4f + s * 3f, m + d * 4f, 1.8f, red);
-                    Line(m - d * 4f - s * 3f, m + d * 4f, 1.8f, red);
-                }
-                else
-                    Arc(m, 3f, 1.6f, red, 8);
-            }
-            for (int k = 0; k < 40; k++)  // the inner dashed ring, turning the other way
-                Arc(c, R * 0.86f, 2f, red.WithAlpha(0.8f), 3, k * MathX.Tau / 40f - t * 0.4f, MathX.Tau / 40f * 0.5f);
-            if (fill > 0f)  // the team's fill: the inner ring burns round from the top
-                Arc(c, R * 0.95f, 5f, gateHot.WithAlpha(0.9f), 48, -MathX.Pi / 2f, MathX.Tau * fill);
-            float sp = -t * 0.15f;  // a seven-point star, drawn as one stroke
-            for (int k = 0; k < 7; k++)
-            {
-                V2 a = c + V2.FromAngle(sp + k * MathX.Tau / 7f - MathX.Pi / 2f) * R * 0.84f;
-                V2 b = c + V2.FromAngle(sp + (k + 3) * MathX.Tau / 7f - MathX.Pi / 2f) * R * 0.84f;
-                Line(a, b, 2.2f, red.WithAlpha(0.65f + 0.35f * pulse));
-            }
-            Circle(c, R * 0.36f, BgDark.WithAlpha(0.9f), 32);
-            Arc(c, R * 0.36f, 2.5f, gateHot.WithAlpha(0.7f + 0.3f * pulse), 32);
-            DrawGateSkull(c, R * 0.24f, gateHot.WithAlpha(0.85f + 0.15f * pulse));
-        }
-
-        /// A small skull: cranium, eye holes and teeth.
-        void DrawGateSkull(V2 c, float s, Rgba col)
-        {
-            Circle(c + new V2(0f, -s * 0.15f), s, col, 20);
-            FillRect(c.X - s * 0.55f, c.Y + s * 0.5f, s * 1.1f, s * 0.5f, col);
-            Circle(c + new V2(-s * 0.4f, -s * 0.1f), s * 0.28f, BgDark, 12);
-            Circle(c + new V2(s * 0.4f, -s * 0.1f), s * 0.28f, BgDark, 12);
-            for (int k = -1; k <= 1; k++)
-                FillRect(c.X + k * s * 0.3f - s * 0.04f, c.Y + s * 0.55f, s * 0.08f, s * 0.42f, BgDark);
-        }
-
-        /// A socket per standing player round the gate's bottom, lit as they step in; a thread from each player inside.
-        void DrawGateSockets(V2 c, int alive, int inside, float e, float t)
-        {
-            float ring = Game.GateR * 1.6f;
-            for (int k = 0; k < alive; k++)
-            {
-                float a = MathX.Pi / 2f + (k - (alive - 1) / 2f) * 0.45f;
-                V2 at = c + V2.FromAngle(a) * ring;
-                bool lit = k < inside;
-                GlowDisc(at, 30f, lit ? gateHot : gateRed, lit ? 0.5f : 0.15f);
-                Polygon(at, 13f * e, 4, 0.785f, lit ? gateHot : BgDark.WithAlpha(0.9f));
-                Arc(at, 13f * e, 2.5f, lit ? Rgba.White : gateRed.WithAlpha(0.8f), 4, 0.785f, MathX.Tau);
-            }
-            foreach (var p in game.Players.Values)
-                if (!p.Downed && p.Disp.DistanceTo(c) < Game.GateR)
-                    Line(c, p.Disp, 2f, gateHot.WithAlpha(0.45f + 0.2f * Mathf.Sin(t * 6f)));
         }
 
         /// The HUD (Hud.cs): for GateToastTime after the gate opens, a toast at the top saying so, unless the wave box is
@@ -154,7 +119,7 @@ namespace Arena
             GUI.color = new Color(1f, 1f, 1f, a);
             DkHud(r, col);
             GUI.color = was;
-            string boss = Defs.Get(game.BossAt(game.Hunt != null ? game.Wave + 1 : game.Wave)).Name.ToUpperInvariant();
+            string boss = Defs.Get(GateBoss).Name.ToUpperInvariant();
             HudCrt(new Rect(r.x, r.y + 5f, r.width, 24f), "THE BOSS GATE IS OPEN", 22, col, TextAnchor.MiddleCenter);
             int alive, inside;
             game.GateCount(out alive, out inside);
