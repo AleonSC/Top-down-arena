@@ -599,7 +599,7 @@ static partial class Shot {
       }
     }
     if (Environment.GetEnvironmentVariable("GRIDTRAPS") != null) {
-      // GRIDTRAPS=snap|loose|all: Dev Kit spike plates and slow fields round you, on the 50 px floor grid or at loose spots and sizes
+      // GRIDTRAPS=snap|loose|all|turrets: Dev Kit spike plates and slow fields round you, on the 50 px floor grid or at loose spots and sizes
       // (RoomTraps.Tile, FloorGridLook.cs).
       var gm = host.Game; gm.Enemies.Clear(); gm.Bullets.Clear();
       bool snap = Environment.GetEnvironmentVariable("GRIDTRAPS") == "snap";
@@ -618,6 +618,24 @@ static partial class Shot {
         gm.Props.Clear(); gm.Minions.Clear(); gm.Zones.Clear(); gm.Effects.Clear();
         ArenaApp.PreviewTrapdoorOpen = float.Parse(Environment.GetEnvironmentVariable("TRAPDOOR") ?? "1", inv);
         typeof(Game).GetField("hostClock", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(gm, (float.Parse(Environment.GetEnvironmentVariable("SPIKEAT") ?? "3.8", inv) + RoomTraps.SpikeCycle * 0.5f) % RoomTraps.SpikeCycle);  // (both plates' phase is 1)
+      } else if (Environment.GetEnvironmentVariable("GRIDTRAPS") == "turrets") {
+        // GRIDTRAPS=turrets: the map turrets side by side, standing (fresh, worn, nearly gone, out of ammo) and in walls facing all four ways (the last worn);
+        // TRAPYOU=x,y you there, TURRETSHOT=<s since each fired>. NOHUD=1 NINJA=0 VIEW=3d ZOOM=2 CAMAT=660,330.
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        gm.Props.Clear(); gm.Minions.Clear(); gm.Zones.Clear(); gm.Effects.Clear();
+        var you = (Environment.GetEnvironmentVariable("TRAPYOU") ?? "690,430").Split(','); me.Pos = me.Disp = new V2(float.Parse(you[0], inv), float.Parse(you[1], inv)); me.Aim = -0.6f;
+        var note = typeof(Game).GetMethod("NoteTrapHit", BindingFlags.NonPublic | BindingFlags.Instance); var hitAt = (System.Collections.Generic.Dictionary<long, float>)typeof(Game).GetField("trapHitAt", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(gm);
+        var shots = (System.Collections.Generic.Dictionary<long, int>)typeof(Game).GetField("trapShots", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(gm);
+        Action<V2, V2, float, int> gun = (at, face, hp, left) => {
+          list.Add(new RoomTrap { Kind = TrapKind.Turret, Pos = at, Face = face }); note.Invoke(gm, new object[] { at, hp });
+          foreach (long k in new System.Collections.Generic.List<long>(hitAt.Keys)) hitAt[k] = -99f;
+          shots[((long)(int)Math.Round(at.X) << 32) | (uint)(int)Math.Round(at.Y)] = RoomTraps.TurretAmmo - left;
+        };
+        var none = new V2(0f, 0f);
+        gun(new V2(560f, 330f), none, 1f, RoomTraps.TurretAmmo); gun(new V2(640f, 330f), none, 0.6f, 15); gun(new V2(720f, 330f), none, 0.25f, 6); gun(new V2(800f, 330f), none, 1f, 0);
+        ArenaApp.PreviewTurretShot = float.Parse(Environment.GetEnvironmentVariable("TURRETSHOT") ?? "-1", inv);
+        gun(new V2(566f, 194f), new V2(0f, 1f), 1f, RoomTraps.TurretAmmo); gun(new V2(480f, 198f), new V2(-1f, 0f), 1f, 20); gun(new V2(566f, 130f), new V2(0f, -1f), 1f, 20);
+        gun(new V2(328f, 162f), new V2(1f, 0f), 0.6f, 20); gun(new V2(1034f, 194f), new V2(0f, 1f), 0.25f, 9); gun(new V2(1074f, 162f), new V2(1f, 0f), 1f, 0);
       } else if (snap) {
         put(TrapKind.Spike, 800f, 300f, 50f, 50f); put(TrapKind.Spike, 475f, 525f, 75f, 25f); put(TrapKind.Spike, 425f, 275f, 25f, 25f);
         put(TrapKind.Slow, 875f, 525f, 75f, 75f); put(TrapKind.Spike, 625f, 225f, 25f, 25f); put(TrapKind.Turret, 725f, 425f, 0f, 0f);  // (a free-standing turret on one tile)

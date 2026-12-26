@@ -18,6 +18,7 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # DRILL=<steps done>,<seconds>[,done[,hits]] (a Training drill: Move and Aim, DRILLID=1 Dodge (DRILLHIT=1 just hit), DRILLID=2 Wall Kick, DRILLID=3 Shoot, DRILLID=4 Parry, DRILLID=5 Read the Tells; the drill card, the result card; mode hud).
 # NOOFFER=1 (no card pick over the floor: the trap and pit shots; mode hud).
 # GRIDTRAPS=all (one of every room trap; SPIKEAT=<s into the plates' cycle: warning 2.4, up 3.3 to 4.8>, TRAPDOOR=<0-1 open>, TRAPYOU=x,y you there; VIEW=3d NINJA=0 NOOFFER=1 ZOOM=1.3 CAMAT=675,390 shot.sh x hud 3 0.1 1; GRIDTRAPS=snap|loose: plates and fields on or off the floor's grid).
+# GRIDTRAPS=turrets (the map turrets, standing and in walls: fresh, worn, nearly gone, empty; TURRETSHOT=<s since each fired>, TRAPYOU=x,y you there; VIEW=3d NINJA=0 NOOFFER=1 ZOOM=2 CAMAT=660,330 shot.sh x hud 3 0.1 1).
 # CAMERA=1 (Security Cameras: sweeping, locking on, the alarm, a wreck; mode hud).
 # QUICKMET=<n> (the lobby's Quick Play tab with n bosses beaten; mode lobby).
 # TUTORIAL=<lesson 0-4>,<steps done> (the first-run tutorial prompt; mode hud).

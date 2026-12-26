@@ -105,7 +105,8 @@ Assets/Resources/Views/<View>/   any textures/materials a view needs (none yet)
    the bottom edge 89% of the middle's width), and the camera leans toward your aim (35% of the way, at most a third of the screen).
    **Closer again** (Dec 25, the owner's ask): the 3D view's normal zoom is 1.35x (`TdCloser`; the wheel goes from Top-down's width to 4x),
    1.8x in a Holding Cell (`TdCellZoom`).
-   **Map turrets** (the owner's pick of the three turrets): free-standing and wall turrets as models (`Models/TurretModels.cs`).
+   **Map turrets** (the owner's pick of the three turrets): free-standing and wall turrets as models (`Models/TurretModels.cs`), made in Blender since
+   Dec 26 (`Tools/Blender/traps.py`, `FloorTurret` and `WallTurret`).
    **3D audit (Dec 12)**, the owner's picks: a hidden enemy shows through a wall as its own drawing tinted red (`PvDrawGhost`;
    it was one red capsule each, ~20 alike in a crowd); the pointer on a wall's face or lid aims at that wall (`TdPointerOnWall`:
    the floor behind the face was up to 86 units off at 50°, past Mending Web's 44 snap), the build cursor and Cell Editor take
