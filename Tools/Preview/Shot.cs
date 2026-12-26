@@ -123,6 +123,7 @@ static partial class Shot {
   static System.Collections.Generic.List<Session> others;
   static Player me;
   static ArenaApp app;
+  static Action atLast;  // what a scene has left to do right before its picture is drawn
   static BindingFlags f2;
   static Action<string, object> set;
   /// The main menu's bay on page p (MenuMachine.cs BayPage: None, Play, Join, Settings, Wiki); shown: the screen shows it too.
@@ -1253,6 +1254,7 @@ static partial class Shot {
         }
       }
     }
+    atLast?.Invoke();
     typeof(ArenaApp).GetMethod("DrawWorld", f2).Invoke(app, null);
     Ui.Init();
     Event.current = new Event { mousePosition = new Vector2 { x = -100, y = -100 } };

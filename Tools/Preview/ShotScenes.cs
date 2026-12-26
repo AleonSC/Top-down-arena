@@ -71,6 +71,26 @@ static partial class Shot {
 
   static readonly System.Collections.Generic.Dictionary<int, float> laneSincePending = new System.Collections.Generic.Dictionary<int, float>();
 
+  /// TRAPFALL=<s>: you, that long since you stepped on the trapdoor at `hole` (0.55 on: in the room below it); TRAPMATE=1: a teammate (players 2).
+  static void TrapFall(Game gm, V2 hole) {
+    string env = Environment.GetEnvironmentVariable("TRAPFALL");
+    if (env == null) return;
+    float s = F(env); Player me = gm.Me, who = me; bool below = s >= Trapdoors.Drop;
+    if (Environment.GetEnvironmentVariable("TRAPMATE") != null) foreach (var pl in gm.Players.Values) if (pl != me) { who = pl; who.IsBot = false; break; }
+    who.Pos = who.Disp = below ? Trapdoors.Landing : hole;  // (the camera goes by it)
+    atLast += () => {
+      who.Pos = who.Disp = below ? Trapdoors.Landing : hole;
+      if (who == me) {
+        gm.TrapdoorFallT = below ? 0f : Trapdoors.Drop - s; var c = me.Def.Color;
+        gm.Effects.Add(new Effect { Kind = FxKind.PitFall, Pos = hole, Pos2 = Trapdoors.Landing, Color = new Rgba(c.R, c.G, c.B, 0.9f), Radius = me.Def.HitR, Dur = Trapdoors.FxDur, T = s });
+      }
+      const BindingFlags inside = BindingFlags.NonPublic | BindingFlags.Instance;
+      var type = typeof(ArenaApp).GetNestedType("TrapdoorStep", BindingFlags.NonPublic); object step = Activator.CreateInstance(type);
+      type.GetField("From").SetValue(step, hole + new V2(-36f, 14f)); type.GetField("Hole").SetValue(step, hole); type.GetField("Since").SetValue(step, who == me ? -1f : s);
+      var steps = typeof(ArenaApp).GetField("trapdoorSteps", inside).GetValue(app); steps.GetType().GetMethod("set_Item").Invoke(steps, new object[] { who.Id, step });
+    };
+  }
+
   static void PlayerScenes() {
     BloodWallScene();  // BLOODWALL=<s> BWCLOCK=<s> (ShotBloodWall.cs)
     CoverScene();  // COVER=<s into the scene> [COVERWEAR=1] [COVERBREAK=<s>] (ShotCover.cs)
@@ -609,7 +629,7 @@ static partial class Shot {
       Action<TrapKind, float, float, float, float> put = (k, x, y, hx, hy) => list.Add(new RoomTrap { Kind = k, Pos = new V2(x, y), HalfX = hx, HalfY = hy });
       if (Environment.GetEnvironmentVariable("GRIDTRAPS") == "all") {
         // GRIDTRAPS=all: one of every trap (spike plates, a slow field with you on it, an open trapdoor, a still, a sweeping and a spinning laser, a
-        // turret); SPIKEAT=<s into the plates' cycle>, TRAPDOOR=<0-1> how far open, TRAPYOU=x,y you there instead. NOHUD=1 NINJA=0 VIEW=3d ZOOM=1.3 CAMAT=675,425.
+        // turret); SPIKEAT=<s into the plates' cycle>, TRAPDOOR=<0-1> how far open, TRAPYOU=x,y you there instead, TRAPFALL=<s> you falling down it. NOHUD=1 NINJA=0 VIEW=3d ZOOM=1.3 CAMAT=675,425.
         var inv = System.Globalization.CultureInfo.InvariantCulture;
         put(TrapKind.Spike, 450f, 300f, 50f, 50f); put(TrapKind.Spike, 475f, 425f, 75f, 25f); put(TrapKind.Slow, 675f, 325f, 75f, 75f); put(TrapKind.Trapdoor, 900f, 300f, 50f, 50f); put(TrapKind.Turret, 575f, 525f, 0f, 0f);
         Action<float, float, float, float, byte, int> beam = (x0, y0, x1, y1, m, n) => list.Add(new RoomTrap { Kind = TrapKind.Laser, HalfX = Lasers.BeamHalf, Pos = new V2(x0, y0), To = new V2(x1, y1), Motion = m, Amount = (short)n });
@@ -617,6 +637,7 @@ static partial class Shot {
         var you = (Environment.GetEnvironmentVariable("TRAPYOU") ?? "690,340").Split(','); me.Pos = me.Disp = new V2(float.Parse(you[0], inv), float.Parse(you[1], inv)); me.Aim = -0.6f;
         gm.Props.Clear(); gm.Minions.Clear(); gm.Zones.Clear(); gm.Effects.Clear();
         ArenaApp.PreviewTrapdoorOpen = float.Parse(Environment.GetEnvironmentVariable("TRAPDOOR") ?? "1", inv);
+        TrapFall(gm, new V2(900f, 300f));
         typeof(Game).GetField("hostClock", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(gm, (float.Parse(Environment.GetEnvironmentVariable("SPIKEAT") ?? "3.8", inv) + RoomTraps.SpikeCycle * 0.5f) % RoomTraps.SpikeCycle);  // (both plates' phase is 1)
       } else if (Environment.GetEnvironmentVariable("GRIDTRAPS") == "turrets") {
         // GRIDTRAPS=turrets: the map turrets side by side, standing (fresh, worn, nearly gone, out of ammo) and in walls facing all four ways (the last worn);
@@ -3703,11 +3724,12 @@ static partial class Shot {
           break;
         }
       }
-      string tdoor = Environment.GetEnvironmentVariable("TRAPDOOR");  // TRAPDOOR=<swing 0-1>: a one-cell Combat room with a trapdoor (Trapdoors.cs), drawn that far open, everyone 130 px left of it; TRAPDOORROOM=1: everyone down in the trapdoor room (TrapdoorLook.cs)
+      string tdoor = Environment.GetEnvironmentVariable("TRAPDOOR");  // TRAPDOOR=<swing 0-1>: a one-cell Combat room with a trapdoor (Trapdoors.cs), drawn that far open, everyone 130 px left of it, or TRAPFALL=<s> on their way down (TrapFall); TRAPDOORROOM=1: everyone down in the trapdoor room (TrapdoorLook.cs)
       if (tdoor != null) {
         ArenaApp.PreviewTrapdoorOpen = float.Parse(tdoor, System.Globalization.CultureInfo.InvariantCulture);
         var tdLay = CellGen.Empty("Trapdoor cell"); tdLay.SetTraps = new[] { new[] { (int)TrapKind.Trapdoor, 250, 250, 100, 100, 0 } };  // (a set trapdoor: the Cell Editor's TRAPDOOR)
         int tdLi = CellLayouts.Add(tdLay);
+        xg.RoomsUp = true;  // (so its traps are live)
         foreach (var po in Expansion.PlacementsFor(xg.Expanded, PieceShape.Mono)) {
           CellLayouts.CellOf(po.Rooms[0].X + 1, po.Rooms[0].Y + 1, out int tdx, out int tdy);
           CellLayouts.ForcePlan(tdx, tdy, new CellLayouts.CellPlan { Layout = tdLi });
@@ -3718,7 +3740,9 @@ static partial class Shot {
           foreach (var pl in xg.Players.Values) pl.Pos = pl.Disp = at + new V2(-130f, 0f);
           break;
         }
+        foreach (var r in xg.RoomTrapList) if (r.Kind == TrapKind.Trapdoor) { TrapFall(xg, r.Pos); break; }
         if (Environment.GetEnvironmentVariable("TRAPDOORROOM") != null) foreach (var pl in xg.Players.Values) pl.Pos = pl.Disp = Trapdoors.Landing;
+        if (Environment.GetEnvironmentVariable("ZOOM") != null) atLast += () => typeof(ArenaApp).GetField("camFocus", f2).SetValue(app, xg.Me.Disp);  // (ZOOM holds the camera over the core)
       }
       string xat = Environment.GetEnvironmentVariable("EXPANDAT");  // EXPANDAT=x,y: every player stands there
       if (xat != null) { var xa = Array.ConvertAll(xat.Split(','), int.Parse); foreach (var pl in xg.Players.Values) pl.Pos = pl.Disp = new V2(xa[0], xa[1]); }

@@ -61,8 +61,8 @@ namespace Arena
             pvFloorZ = 0f;
         }
 
-        /// From here to PvHoleEnd what's drawn lies on the floor of the box x0..x1, y0..y1, and none of it over a pit (a moving floor there or not).
-        /// False: there's no pit in it, nothing to end.
+        /// From here to PvHoleEnd what's drawn lies on the floor of the box x0..x1, y0..y1, and none of it over a pit (a moving floor there or not) or an open trapdoor.
+        /// False: there's no hole in it, nothing to end.
         bool PvOffHoles(float x0, float y0, float x1, float y1)
         {
             if (!Pv3D || pvCut != PvCut.None)
@@ -77,13 +77,21 @@ namespace Arena
                     any = true;
                     PvHoleAdd(s.Pos.X - s.HW, s.Pos.Y - s.HH, s.Pos.X + s.HW, s.Pos.Y + s.HH);
                 }
+            foreach (var s in trapdoorsOpen)
+                if (s.Open > 0.3f && s.Pos.X - s.HX < x1 && s.Pos.X + s.HX > x0 && s.Pos.Y - s.HY < y1 && s.Pos.Y + s.HY > y0)
+                {
+                    if (!any)
+                        pvHoleCells.Clear();
+                    any = true;
+                    PvHoleAdd(s.Pos.X - s.HX, s.Pos.Y - s.HY, s.Pos.X + s.HX, s.Pos.Y + s.HY);
+                }
             if (any)
                 pvCut = PvCut.Off;
             return any;
         }
 
         /// The same round a body r wide at `at`; one standing on a moving floor keeps all its shadow.
-        bool PvOffHoles(V2 at, float r) => Pv3D && game.ActivePits.Length > 0 && !(game.PitAt(at) >= 0 && game.VoidAt(at) < 0) && PvOffHoles(at.X - r, at.Y - r, at.X + r, at.Y + r);
+        bool PvOffHoles(V2 at, float r) => Pv3D && (game.ActivePits.Length > 0 || trapdoorsOpen.Count > 0) && !(game.PitAt(at) >= 0 && game.VoidAt(at) < 0) && PvOffHoles(at.X - r, at.Y - r, at.X + r, at.Y + r);
 
         void PvHoleAdd(PitGroup g)
         {

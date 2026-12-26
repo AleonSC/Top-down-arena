@@ -13,7 +13,8 @@ namespace Arena
     {
         sealed class PitGroup
         {
-            public int[] Pits;      // indexes in ActivePits
+            public int[] Pits;      // indexes in ActivePits (none: a trapdoor's, Views/Models/TrapModels.cs)
+            public Solid[] In;      // its boxes, one a pit
             public float[] Xs, Ys;  // the lines of its boxes' edges, in order
             public bool[,] Cov;     // which grid cells between them are hole
             public Solid Box;       // the bounding box (a lone pit's own box)
@@ -88,7 +89,7 @@ namespace Arena
 
         static PitGroup MakePitGroup(Solid[] pits, int[] members)
         {
-            var g = new PitGroup { Pits = members };
+            var g = new PitGroup { Pits = members, In = System.Array.ConvertAll(members, m => pits[m]) };
             if (members.Length == 1)
             {
                 g.Box = pits[members[0]];

@@ -60,8 +60,8 @@ namespace Arena
                 };
             }
             float span = 0f;
-            foreach (int m in g.Pits)
-                span = Mathf.Max(span, 2f * Mathf.Min(pitGroupsFor[m].HW, pitGroupsFor[m].HH));
+            foreach (var b in g.In)
+                span = Mathf.Max(span, 2f * Mathf.Min(b.HW, b.HH));
             span = Mathf.Clamp(span, 48f, 130f);
             s.From = Mathf.Round(span * 0.26f / PitCellH) * PitCellH;
             s.To = Mathf.Round(span * 0.84f / PitCellH) * PitCellH;
@@ -85,6 +85,14 @@ namespace Arena
         /// A hole and all that shows down it, over the floor.
         void TdPit(PitGroup g, float t)
         {
+            TdPitShaft(g, t);
+            PvHoleEnd();
+            TdPitLip(g.Shaft, 1f);
+        }
+
+        /// The shaft alone; what's drawn from here to PvHoleEnd is down in it too (a trapdoor's leaves).
+        void TdPitShaft(PitGroup g, float t)
+        {
             var s = PitShaftOf(g);
             if (ArOwn && s.Laid != arLays)
                 ArLayShaft(s);
@@ -105,8 +113,6 @@ namespace Arena
             foreach (var f in s.Faces)
                 TdPitFace(g, s, f);
             TdPitFlecks(g, s, t);
-            PvHoleEnd();
-            TdPitLip(s);
         }
 
         /// How far down a wall shows: the way in over the hole's other side.
@@ -354,9 +360,8 @@ namespace Arena
                 own = Color.Lerp(pic.Mid, Color.white, 0.25f);
             bool was = ArGlow();
             const float deep = 150f;
-            foreach (int m in g.Pits)
+            foreach (var b in g.In)
             {
-                var b = game.ActivePits[m];
                 uint seed = (uint)(b.Pos.X * 7f + b.Pos.Y * 13f);
                 int flecks = Mathf.Clamp((int)(b.HW * b.HH / 420f), 5, 26);
                 for (int i = 0; i < flecks; i++)
@@ -372,13 +377,13 @@ namespace Arena
         }
 
         /// The line round it: gold, brightest on the far side where it catches the light.
-        void TdPitLip(PitShaft s)
+        void TdPitLip(PitShaft s, float on)
         {
             float k = ArOwn ? 0.42f : 0.55f;
             foreach (var e in s.Edges)
             {
                 bool far = (pvCam.x - e.A.X) * e.Face.X + (pvCam.y - e.A.Y) * e.Face.Y > 0f;
-                PitEdgeLine(e, 0.6f, 0.6f, 1.3f, PitGold.WithAlpha(far ? k + 0.15f : k));
+                PitEdgeLine(e, 0.6f, 0.6f, 1.3f, PitGold.WithAlpha((far ? k + 0.15f : k) * on));
             }
         }
     }

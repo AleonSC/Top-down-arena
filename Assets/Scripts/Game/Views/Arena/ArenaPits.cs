@@ -87,17 +87,18 @@ namespace Arena
                 k++;
             float high = PitRows[k + 1] - PitRows[k];
             var q = ArBandOf(f.Wall.Quads[k], (PitRows[k + 1] - z1) / high, (PitRows[k + 1] - z0) / high, off);
-            if (a > 0f || b < len)
-            {
-                float u0 = a / len, u1 = b / len;
-                var r = q;
-                r.A = Vector3.Lerp(q.A, q.B, u0); r.B = Vector3.Lerp(q.A, q.B, u1); r.D = Vector3.Lerp(q.D, q.C, u0); r.C = Vector3.Lerp(q.D, q.C, u1);
-                r.La = Color.Lerp(q.La, q.Lb, u0); r.Lb = Color.Lerp(q.La, q.Lb, u1); r.Ld = Color.Lerp(q.Ld, q.Lc, u0); r.Lc = Color.Lerp(q.Ld, q.Lc, u1);
-                r.Ga = ArBetween(q.Ga, q.Gb, u0); r.Gb = ArBetween(q.Ga, q.Gb, u1); r.Gd = ArBetween(q.Gd, q.Gc, u0); r.Gc = ArBetween(q.Gd, q.Gc, u1);
-                r.U0 = Mathf.Lerp(q.U0, q.U1, u0); r.U1 = Mathf.Lerp(q.U0, q.U1, u1);
-                q = r;
-            }
-            ArPut(q);
+            ArPut(a > 0f || b < len ? ArStretchOf(q, a / len, b / len) : q);
+        }
+
+        /// A quad's stretch u0..u1 of the way along it.
+        static ArQuad ArStretchOf(in ArQuad q, float u0, float u1)
+        {
+            var r = q;
+            r.A = Vector3.Lerp(q.A, q.B, u0); r.B = Vector3.Lerp(q.A, q.B, u1); r.D = Vector3.Lerp(q.D, q.C, u0); r.C = Vector3.Lerp(q.D, q.C, u1);
+            r.La = Color.Lerp(q.La, q.Lb, u0); r.Lb = Color.Lerp(q.La, q.Lb, u1); r.Ld = Color.Lerp(q.Ld, q.Lc, u0); r.Lc = Color.Lerp(q.Ld, q.Lc, u1);
+            r.Ga = ArBetween(q.Ga, q.Gb, u0); r.Gb = ArBetween(q.Ga, q.Gb, u1); r.Gd = ArBetween(q.Gd, q.Gc, u0); r.Gc = ArBetween(q.Gd, q.Gc, u1);
+            r.U0 = Mathf.Lerp(q.U0, q.U1, u0); r.U1 = Mathf.Lerp(q.U0, q.U1, u1);
+            return r;
         }
     }
 }
