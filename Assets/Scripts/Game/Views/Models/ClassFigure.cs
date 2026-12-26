@@ -125,6 +125,17 @@ namespace Arena
             {
                 figArms = own;
                 figR = new Vector3(rhx / MsHeroU, rhy / MsHeroU, MsHeldZ); figL = new Vector3(lhx / MsHeroU, lhy / MsHeroU, MsHeldZ);
+                heroRodR = heroRodL = Vector3.right;
+                if (WpStanceOf(figP, out var st, out float share))  // (ReadyStance.cs)
+                {
+                    figR = Vector3.Lerp(figR, st.R, share);
+                    heroRodR = Vector3.Lerp(heroRodR, (st.L - st.R).normalized, share).normalized;
+                    if (!st.One)
+                    {
+                        figL = Vector3.Lerp(figL, st.L, share);
+                        heroRodL = heroRodR;
+                    }
+                }
                 V2 held = mDir * 13f + mSide * ((rhy + lhy) * 0.5f);
                 figLast = held.X * pvFwd.x + held.Y * pvFwd.y > 3f;
                 if (!figLast)

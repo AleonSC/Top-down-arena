@@ -102,7 +102,7 @@ namespace Arena
                                                   Hold = 1, HoldOffX = 12f });
             L(WeaponId.GaleGun, new WeaponLook { Held = (a, p, t, hold) => a.DrawHeldGaleGun(p, t, hold),  // ElementGunLook.cs
                                                  Hold = 1, HoldOffX = 12f });
-            L(WeaponId.FrostLance, new WeaponLook { Held = (a, p, t, hold) => a.DrawHeldFrostLance(p, t, hold),
+            L(WeaponId.FrostLance, new WeaponLook { Held = (a, p, t, hold) => a.DrawHeldFrostLance(p, t, hold), Arms = (a, p) => a.WpReady && !p.Downed,
                                                     Hold = 3 });
             L(WeaponId.StormHammer, new WeaponLook { Held = (a, p, t, hold) => a.DrawStormHammerHeld(p, t) });  // StormHammerLook.cs: raised, thrown, slammed and re-formed with the throw and the slam
             L(WeaponId.RadiantOrb, new WeaponLook { Held = (a, p, t, hold) => a.DrawHeldRadiantOrb(p, t, hold),

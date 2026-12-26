@@ -182,7 +182,9 @@ namespace Arena
             }
             if (step == 3)
                 DrawSlamWindup(p, fx, o, aim, c);
+            wpRest = fx == null ? 0 : -1;
             DrawStaffModel(o, aim, m, reach, upright, lit, bright, armc, t, p.Id);
+            wpRest = -1;
         }
 
         /// Where the lantern sits for a pose: on the floor, raised by Lift toward the camera (up the screen and a little bigger).

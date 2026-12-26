@@ -297,7 +297,10 @@ namespace Arena
             if (seen == null)
                 return false;
             if (seen.Weapon == WeaponId.Greatsword && !thrust)
+            {
+                seen.ModelEnd = 0f;  // (it draws no sword: the held pose doesn't wait for it)
                 return true;  // its whole move, blade and trail, is drawn from the click (GreatswordLook.cs DrawGreatMove); the Slash only cues the hit-stop
+            }
             if (seen.Weapon == WeaponId.BoStaff)
                 return DrawBoStaffFx(fx, light, seen, thrust ? 1 : half >= MathX.Pi - 0.01f ? 2 : 0, aim, reach);  // BoStaffLook.cs: held in two hands, with the Sage ribbon
             V2 o = MeleeOrigin(fx, seen);
@@ -794,7 +797,9 @@ namespace Arena
             if (DrawHamStance(p, t) || HammerBusy(p))
                 return;  // the Swing stance or the flip (HammerSwingLook.cs), or the slam drawing it
             float d = 16f + Game.MeleeReach(p, p.Weapon.Reach) * 0.65f;
+            wpRest = 0;
             HammerPose(p.Disp, p.Aim, d, HammerEase(p, 0.3f) - 0.03f * Mathf.Sin(t * 2.6f), 1f, false, 0f, true, p.Def.Color);
+            wpRest = -1;
         }
 
         /// True while the hammer is being drawn by something else: charging, or the swing and its return after a slam.

@@ -151,7 +151,9 @@ namespace Arena
                 V2 d = V2.FromAngle(ang);
                 float k = size / 11f, beat = v.BeatAge < 0.3f ? 1f - v.BeatAge / 0.3f : 0f;
                 wpTint = Rgba.White.Mix(new Rgba(1.4f, 1.15f, 1.1f), beat);
-                WpChain(hand, v.Pos - d * (13f * k), sag * 0.6f, 9f, 0.85f, "VeinLink");
+                float low = p.HfMode == Game.HfRest ? 15f * p.Def.BodyR / 18f * MsHeroU : 0f;
+                WpChain(hand, v.Pos - d * (13f * k), sag * 0.6f, 9f, 0.85f, "VeinLink", -low);
+                wpZ = -low;
                 WpAdd("Heart", v.Pos, d, k);
                 wpHot = (primed ? Game.HfGold : Game.HfPink.Mix(Rgba.White, 0.5f * beat)).WithAlpha(1f);
                 WpAdd("HeartGlow", v.Pos, d, k);

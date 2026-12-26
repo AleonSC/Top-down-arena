@@ -86,7 +86,9 @@ namespace Arena
             if (!fxOn || HalberdBusy(p))
                 return;
             var m = new HalberdMotion.Pose { A = HalberdMotion.RestA + 0.02f * Mathf.Sin(t * 2.6f), K = HalberdMotion.RestK + 0.008f * Mathf.Sin(t * 2.6f), Lift = 0.5f };
+            wpRest = 0;
             DrawHalberd(p.Disp, p.Aim, m, Game.MeleeReach(p, p.Weapon.Reach), p.Def.Color, 1f, false);
+            wpRest = -1;
         }
 
         /// The crack's point i, nudged across its line so it reads as broken stone, not a stroke (the ends stay put).

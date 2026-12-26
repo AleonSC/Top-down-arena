@@ -13,7 +13,7 @@ namespace Arena
     ///            shoulder pads, S3MechArm, the hands resting at the hips), with the flat look's poses: the Tank guns'
     ///            kick, pump, heat and lit rib (TankGunPose), the DPS guns' kick, the Railgun's coil charge and the SMG's spin
     ///            (DpsGunPose), the Twin Rifle's spread and the Twin Pistols' hands (TwinSpreadPose, TpHandPose), the Revolver's
-    ///            kick and cylinder (GunLook), the bow's draw (LiveDraw)
+    ///            kick and cylinder (GunLook), the bow's draw (LiveDraw), Out of Ammo's bashes and knife (AmmoCompute)
     ///   left     the class figure keeps the Soldier's other weapons (the Callings' guns, Training pistol) and the
     ///            ultimates that hold their own (Rocket Drop, Hazard Foam, A Literal Tank). Top-down is never touched.
     /// Preview: `MYKIT=Soldier,<Role>,<choice> VIEW=3d ZOOM=5 shot.sh x hud`.
@@ -28,7 +28,8 @@ namespace Arena
             {
                 case WeaponId.Scattergun: case WeaponId.FlakCannon: case WeaponId.RiotRepeater: case WeaponId.GrenadeLauncher:
                 case WeaponId.RepulsionCannon: case WeaponId.Revolver: case WeaponId.MendersBow: case WeaponId.TwinPistols:
-                case WeaponId.TwinRifle: case WeaponId.TwinRifleAuto: case WeaponId.Railgun: case WeaponId.BurstSmg: case WeaponId.DoubleBarrel:
+                case WeaponId.TwinRifle: case WeaponId.TwinRifleAuto: case WeaponId.OutOfAmmo: case WeaponId.Railgun: case WeaponId.BurstSmg:
+                case WeaponId.DoubleBarrel:
                     return true;
             }
             return false;
@@ -46,8 +47,17 @@ namespace Arena
             if (PvHeroes && MsHeroOff(p.Disp, p.Def.BodyR))
                 return true;
             var id = p.Weapon.Id;
+            bool ammo = id == WeaponId.OutOfAmmo;
+            if (ammo && !PvHeroes)
+                return false;
             EngFrame(p.Disp - V2.FromAngle(p.Aim) * TwinJolt(p), p.Aim, r, t, col.A, p.Flash > 0f ? 0.85f : 0f);
-            float wk = (0.8f + 0.2f * mU) / mU;
+            float wk = (0.8f + 0.2f * mU) / mU, aim = p.Aim;
+            if (ammo)
+            {
+                AmmoBody(p);  // the body turns and leans with the move (OutOfAmmoLook.cs)
+                aim = mAim;
+                AmmoFx(p, AmmoOf(p));
+            }
 
             // the flat look's poses (they read the game, not the frame)
             TankGunPose(p, out float kick, out float pump, out float heat, out int lit);
@@ -61,7 +71,8 @@ namespace Arena
             else if (id == WeaponId.TwinPistols) TpHandPose(p, wk, ref rhx, ref rhy, ref lhx, ref lhy, out twist);
             float headR = 0f, headL = 0f;
             if (id == WeaponId.TwinRifleAuto) TwinAutoPose(p, ref rhx, ref rhy, ref lhx, ref lhy, out headR, out headL);
-            bool mech = id == WeaponId.TwinRifle || id == WeaponId.TwinRifleAuto;  // the guns ride mechanical arms off the shoulder pads
+            else if (ammo) AmmoGunPose(p, ref rhx, ref rhy, ref lhx, ref lhy, out headR, out headL);
+            bool mech = id == WeaponId.TwinRifle || id == WeaponId.TwinRifleAuto || ammo;  // the guns ride mechanical arms off the shoulder pads
 
             if (!PvModelBegin(mO))
                 return false;
@@ -86,10 +97,11 @@ namespace Arena
 
             // the arms to the hands, the gun between them
             Vector3 rh, lh;
+            bool onGun = false;  // (both hands on one gun)
             float z = 18.5f;
             switch (id)
             {
-                case WeaponId.TwinRifle: case WeaponId.TwinRifleAuto:
+                case WeaponId.TwinRifle: case WeaponId.TwinRifleAuto: case WeaponId.OutOfAmmo:
                     rh = new Vector3(rhx, rhy, 0f) / M3Scale; lh = new Vector3(lhx, lhy, 0f) / M3Scale; rh.z = lh.z = 21f; break;  // the guns' mounts (the muzzles where the streams start, whatever the model's scale)
                 case WeaponId.TwinPistols:
                     rh = new Vector3(rhx * 0.8f, rhy * 0.7f, z + 1f); lh = new Vector3(lhx * 0.8f, lhy * 0.7f, z + 1f); break;
@@ -101,12 +113,15 @@ namespace Arena
                     lh = new Vector3(19f, -2f, 21f); rh = new Vector3(15f - 11f * draw, 1.5f, 21.5f); break;
                 }
                 default:
-                    rh = new Vector3(10f - kick * 0.6f, 4.5f, z); lh = new Vector3(10f - kick * 0.6f + S3Fore(id) - pump * 0.6f, 1.5f, z + 1f); break;
+                    rh = new Vector3(10f - kick * 0.6f, 4.5f, z); lh = rh + S3Fore(id) - new Vector3(pump, 0f, 0f); onGun = true; break;
             }
             Vector3 gunR = rh, gunL = lh;
             S3MarkTips(p, id, gunR, gunL, twist, climbR, climbL, headR, headL);
             int pose = MsHeroPose(gunR, gunL, true);
-            if (sculpt && MsHeroAgain(p.Id, p.Aim, pose))  // (a small one: as it was a frame ago)
+            AmmoPose fight = ammo ? AmmoCompute(p, AmmoOf(p), 0f) : null;
+            if (ammo)  // (the knife and the guns' headings move too)
+                pose = pose * 31 + Mathf.RoundToInt(fight.KRX) + 64 * (Mathf.RoundToInt(fight.KRY) + 64 * (Mathf.RoundToInt(fight.KAk * 12f) + 64 * Mathf.RoundToInt((headR - headL) * 12f)));
+            if (sculpt && MsHeroAgain(p.Id, aim, pose))  // (a small one: as it was a frame ago)
             {
                 msCast = false;
                 if (s3Glows.TryGetValue(p.Id, out var was))
@@ -114,15 +129,15 @@ namespace Arena
                 PvModelEnd();
                 return true;
             }
-            if (mech)  // the soldier's own hands rest at the hips
+            if (mech)  // the soldier's own hands rest at the hips; Out of Ammo's hold the knife and a guard
             {
-                rh = new Vector3(2.5f, ry - 0.5f, 14f);
-                lh = new Vector3(2.5f, -(ry - 0.5f), 14f);
+                rh = ammo ? AmmoHand3D(p, fight) : new Vector3(2.5f, ry - 0.5f, 14f);
+                lh = ammo ? new Vector3(fight.KLX * AmmoReach3D, fight.KLY * AmmoReach3D, 21f) : new Vector3(2.5f, -(ry - 0.5f), 14f);
                 S3MechArm(new Vector3(-0.5f, ry - 3.2f, 27.5f), gunR, 1f, TwinArmFold(1));
                 S3MechArm(new Vector3(-0.5f, -(ry - 3.2f), 27.5f), gunL, -1f, TwinArmFold(0));
             }
             rh = S3Reach(new Vector3(-0.5f, ry - 2f, 24.5f), rh);  // (a wide pose kept in an arm's length)
-            lh = S3Reach(new Vector3(-0.5f, -(ry - 2f), 24.5f), lh);
+            lh = onGun && sculpt ? S3OnGun(role, lh) : S3Reach(new Vector3(-0.5f, -(ry - 2f), 24.5f), lh);
             if (sculpt)
             {
                 mU = unit * MsHeroU;
@@ -142,13 +157,13 @@ namespace Arena
             float glow = -1f;
             Vector3 glowAt = new Vector3();
             Rgba glowCol = MWhite;
-            bool autoAim = id == WeaponId.TwinRifleAuto, pistols = id == WeaponId.TwinPistols;
+            bool autoAim = id == WeaponId.TwinRifleAuto || ammo, pistols = id == WeaponId.TwinPistols;
             if (!sculpt || !GnSoldier(p, id, rh, lh, gunR, gunL, autoAim ? headR : pistols ? -twist : mech ? -twist + climbR : 0f, autoAim ? headL : twist - climbL, t, pump, heat, lit, rvSpin, ref glow, ref glowAt, ref glowCol))
             switch (id)  // (its guns from Blender: GunsBlender.cs)
             {
                 case WeaponId.TwinRifle:
                     S3Frame(gunR, -twist + climbR); S3TwinRifle(); S3Frame(gunL, twist - climbL); S3TwinRifle(); break;
-                case WeaponId.TwinRifleAuto:
+                case WeaponId.TwinRifleAuto: case WeaponId.OutOfAmmo:
                     S3Frame(gunR, headR); S3TwinRifle(); S3Frame(gunL, headL); S3TwinRifle(); break;
                 case WeaponId.TwinPistols:
                     S3Frame(rh, -twist); S3Pistol(); S3Frame(lh, twist); S3Pistol(); break;
@@ -159,10 +174,12 @@ namespace Arena
                     S3Gun(id, t, pump, heat, lit, rvSpin, ref glow, ref glowAt, ref glowCol);
                     break;
             }
+            if (ammo)
+                GnKnife(rh, fight.KAk, fight.Glow, ref glow, ref glowAt, ref glowCol);
             if (sculpt)
             {
                 msCast = false;
-                MsEnd(MsHeroKey(p.Id, 0), p.Aim, pose);
+                MsEnd(MsHeroKey(p.Id, 0), aim, pose);
                 s3Glows[p.Id] = new S3GlowAt { At = glowAt, Size = glow, Col = glowCol };
             }
             else
@@ -198,21 +215,32 @@ namespace Arena
             return d.magnitude > arm ? shoulder + d.normalized * arm : hand;
         }
 
-        /// The front hand's reach along a two-handed gun (body units from the grip).
-        static float S3Fore(WeaponId id)
+        /// Where the front hand closes on a two-handed gun, from its grip (body units: along it, to its right, up): its pump, foregrip or fore-end.
+        static Vector3 S3Fore(WeaponId id)
         {
             switch (id)
             {
-                case WeaponId.Scattergun: return 12f;
-                case WeaponId.FlakCannon: return 9f;
-                case WeaponId.RiotRepeater: return 13f;
-                case WeaponId.GrenadeLauncher: return 13f;
-                case WeaponId.RepulsionCannon: return 7f;
-                case WeaponId.Railgun: return 15f;
-                case WeaponId.BurstSmg: return 8f;
-                case WeaponId.DoubleBarrel: return 12f;
+                case WeaponId.Scattergun: return new Vector3(12.5f, 0f, 0.4f);
+                case WeaponId.FlakCannon: return new Vector3(9.6f, 0f, 8.6f);  // (its carry handle)
+                case WeaponId.RiotRepeater: return new Vector3(11.4f, 0f, -1.4f);
+                case WeaponId.GrenadeLauncher: return new Vector3(13.4f, 0f, -2.6f);
+                case WeaponId.RepulsionCannon: return new Vector3(7f, 0f, -3f);
+                case WeaponId.Railgun: return new Vector3(15.6f, 0f, -1f);
+                case WeaponId.BurstSmg: return new Vector3(11f, 0f, -2.4f);
+                case WeaponId.DoubleBarrel: return new Vector3(12f, 0f, 0.2f);
             }
-            return 10f;
+            return new Vector3(10f, 0f, 0f);
+        }
+
+        /// The front hand of a gun held along x, slid back along it to where the sculpted figure's left arm gets (its shoulders turned into the
+        /// aim: BmHero), so it never leaves the gun.
+        static Vector3 S3OnGun(int role, Vector3 hand)
+        {
+            const float k = MsHeroU / M3Scale, arm = 27.5f * k;
+            Vector3 sh = new Vector3(10.4f * HeroWide[role] * 0.295f, -10.4f * HeroWide[role] * 0.955f, 31.5f) * k;
+            float dy = hand.y - sh.y, dz = hand.z - sh.z;
+            hand.x = Mathf.Min(hand.x, sh.x + Mathf.Sqrt(Mathf.Max(0f, arm * arm - dy * dy - dz * dz)));
+            return hand;
         }
 
         // ---- the body ----
@@ -375,7 +403,7 @@ namespace Arena
             switch (id)
             {
                 case WeaponId.TwinRifle: S3Tip(p, 1, rh, -twist + climbR, 20f, 0f, 2f); S3Tip(p, 0, lh, twist - climbL, 20f, 0f, 2f); break;
-                case WeaponId.TwinRifleAuto: S3Tip(p, 1, rh, headR, 20f, 0f, 2f); S3Tip(p, 0, lh, headL, 20f, 0f, 2f); break;
+                case WeaponId.TwinRifleAuto: case WeaponId.OutOfAmmo: S3Tip(p, 1, rh, headR, 20f, 0f, 2f); S3Tip(p, 0, lh, headL, 20f, 0f, 2f); break;
                 case WeaponId.TwinPistols: S3Tip(p, 1, rh, -twist, 8f, 0f, 1.8f); S3Tip(p, 0, lh, twist, 8f, 0f, 1.8f); break;
                 case WeaponId.DoubleBarrel: S3Tip(p, 1, rh, 0f, 24f, 1.3f, 2.4f); S3Tip(p, 0, rh, 0f, 24f, -1.3f, 2.4f); break;
                 case WeaponId.MendersBow: S3Tip(p, 1, lh, 0f, 4f, 0f, 0f); break;  // (the arrow's head on the string)

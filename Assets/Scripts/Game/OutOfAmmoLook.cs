@@ -50,6 +50,11 @@ namespace Arena
             new[] { new[] { 0f, 0f }, new[] { .14f, -6f }, new[] { .26f, 18f }, new[] { .34f, 18f }, new[] { .55f, 0f } } };
 
         const float AmmoUpper = 22f, AmmoFore = 22f, AmmoKShoulder = 7f, AmmoSwatTime = 0.22f, AmmoSpinRate = 14f, AmmoGunLen = 28f;
+        const float AmmoReach3D = 0.55f, AmmoKnifeZ3D = 19f;  // the hands' reach on the 3D Soldier, whose arms are shorter, and the knife's height (Soldier3D.cs)
+
+        /// The knife hand of the 3D Soldier (its body units).
+        static Vector3 AmmoHand3D(Player p, AmmoPose o) =>
+            S3Reach(new Vector3(-0.5f, ModelBuild[Mathf.Min((int)p.Role, 2)][1] - 2f, 24.5f), new Vector3(o.KRX * AmmoReach3D, o.KRY * AmmoReach3D, AmmoKnifeZ3D));
 
         static float AmmoPh(float t, float a, float b)
         {
@@ -364,6 +369,8 @@ namespace Arena
             if (!active)
                 return;
             const int steps = 12;
+            bool solid = Pv3D && PvHeroes;  // (the 3D Soldier's blade and rifles, off the floor: Soldier3D.cs)
+            float px = p.Def.BodyR / 18f * M3Scale;
             var tipK = new V2[steps + 1]; var baseK = new V2[steps + 1];
             var tipL = new V2[steps + 1]; var baseL = new V2[steps + 1];
             var tipR = new V2[steps + 1]; var baseR = new V2[steps + 1];
@@ -373,14 +380,22 @@ namespace Arena
                 float ca = Mathf.Cos(o.KAk), sa = Mathf.Sin(o.KAk);
                 float sy = AmmoKShoulder, ex, ey, hx, hy;
                 AmmoArm(3f, sy, o.KRX, o.KRY, 1f, out ex, out ey, out hx, out hy);
+                if (solid)
+                {
+                    Vector3 hand = AmmoHand3D(p, o) * M3Scale;
+                    hx = hand.x; hy = hand.y;
+                }
                 tipK[i] = AmmoWorld(p, o, hx + ca * 24f, hy + sa * 24f); baseK[i] = AmmoWorld(p, o, hx + ca * 4f, hy + sa * 4f);
                 tipL[i] = AmmoWorld(p, o, o.GX0 + Mathf.Cos(o.GH0) * AmmoGunLen, o.GY0 + Mathf.Sin(o.GH0) * AmmoGunLen); baseL[i] = AmmoWorld(p, o, o.GX0 + Mathf.Cos(o.GH0) * 10f, o.GY0 + Mathf.Sin(o.GH0) * 10f);
                 tipR[i] = AmmoWorld(p, o, o.GX1 + Mathf.Cos(o.GH1) * AmmoGunLen, o.GY1 + Mathf.Sin(o.GH1) * AmmoGunLen); baseR[i] = AmmoWorld(p, o, o.GX1 + Mathf.Cos(o.GH1) * 10f, o.GY1 + Mathf.Sin(o.GH1) * 10f);
             }
             float sk = tipK[0].DistanceTo(tipK[3]), sl = tipL[0].DistanceTo(tipL[3]), sr = tipR[0].DistanceTo(tipR[3]);
+            if (solid) PvRaise(p.Disp, AmmoKnifeZ3D * px, 400f);
             if (sk > 4f) AmmoRibbon(tipK, baseK, steps, new Rgba(1f, 0.78f, 0.28f), Mathf.Clamp01((sk - 4f) / 14f) * 0.9f);
+            if (solid) PvRaise(p.Disp, 23f * px, 400f);
             if (sl > 4f) AmmoRibbon(tipL, baseL, steps, new Rgba(0.35f, 0.9f, 1f), Mathf.Clamp01((sl - 4f) / 16f) * 0.7f);
             if (sr > 4f) AmmoRibbon(tipR, baseR, steps, new Rgba(0.35f, 0.9f, 1f), Mathf.Clamp01((sr - 4f) / 16f) * 0.7f);
+            if (solid) PvFloor();
             // afterimages behind the lunging stab
             float kt = now - s.KT0;
             if (s.KMove == 3 && kt > 0.1f && kt < 0.5f)

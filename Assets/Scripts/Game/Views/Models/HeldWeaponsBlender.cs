@@ -19,6 +19,11 @@ namespace Arena
             WpPlain();
             wpA = wpBodies.TryGetValue(p.Id, out var b) && b.Alpha > 0.01f ? Mathf.Clamp01(mAlpha / b.Alpha) : 1f;
             WpHeldParts(p, t);
+            if (had == 0 && wpItems.Count > 0 && WpStanceOf(p, out var st, out float share))
+            {
+                V2 g = MW(0f, 0f) - wpO;
+                WpTurn(st, new Vector3(g.X, g.Y, wpItems[0].At.z), wpItems[0].X, mAim, mU * MsHeroU, false, share);  // (ReadyStance.cs)
+            }
             wpOn = false;
             WpPlain();
             bool none = wpNone;
@@ -433,6 +438,34 @@ namespace Arena
                         float a = -t * 1.3f + i * MathX.Tau / 3f;
                         WpPut("ArcMote", 9f + Mathf.Cos(a) * 12.5f, Mathf.Sin(a) * 12.5f, 3f + 2.5f * Mathf.Sin(t * 2f + i * 2f), a);
                     }
+                    break;
+                }
+                case WeaponId.RiftOrb:  // the orb to throw, over the palm: its ring rocking round it, runes riding outside
+                {
+                    float bob = 5f + Mathf.Sin(t * 2f);
+                    wpHot = ArcLite.WithAlpha(0.8f);
+                    WpPut("RiftCore", 10f, 0f, bob, -t * 1.6f);
+                    wpHot = ArcGold.WithAlpha(0.6f);
+                    WpPut("RiftRing", 10f, 0f, bob, t * 0.9f, 1f, 1f, 0.42f);
+                    for (int i = 0; i < 4; i++)
+                    {
+                        float a = t * 2f + i * MathX.Tau / 4f;
+                        WpPut("RiftRune", 10f + Mathf.Cos(a) * 12.5f, Mathf.Sin(a) * 12.5f, bob + 2f * Mathf.Sin(t * 2.4f + i * 1.6f), a + t * 3f, 1f, 1f, 0.5f);
+                    }
+                    break;
+                }
+                case WeaponId.Grimoire:  // loose pages turning over the palm round the open page's sign, which faces you (the book: MsTome)
+                {
+                    int page = Game.GrimoirePage(game != null ? game.GrimoireOf(p) : null);
+                    for (int i = 0; i < 3; i++)
+                    {
+                        float a = t * 0.9f + i * MathX.Tau / 3f;
+                        WpPut("SpellPage", 10f + Mathf.Cos(a) * 9f, Mathf.Sin(a) * 9f, 5f + 1.4f * Mathf.Sin(t * 1.7f + i * 2f), a, 1f, 1f, 0.12f * Mathf.Sin(t * 1.3f + i), 0.22f);
+                    }
+                    wpHot = ArcLite.WithAlpha(0.8f);
+                    V2 at = MW(10f, 0f);
+                    float you = Mathf.Atan2(pvCam.y - at.Y, pvCam.x - at.X) - mAim - mAng;
+                    WpPut(page == Game.GrBolt ? "SpellBolt" : page == Game.GrArc ? "SpellArc" : "SpellNova", 10f, 0f, 16f + Mathf.Sin(t * 2f), you, 1.35f);
                     break;
                 }
                 case WeaponId.GlyphStylus:

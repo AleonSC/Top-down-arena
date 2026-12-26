@@ -201,7 +201,9 @@ namespace Arena
                 return;
             var r = BoCarry(p);
             V2 dir = V2.FromAngle(r.A);
+            wpRest = 0;
             DrawBoStaffHeld(p.Disp, dir * r.P, dir, r.G1, r.G2, p.Aim, p.Def.BodyR, 1f, ArmColor(p.Id));
+            wpRest = -1;
         }
 
         bool BoHeld(Player p) => fxOn && p.Weapon.Id == WeaponId.BoStaff && !p.Downed;

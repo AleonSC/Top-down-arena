@@ -192,7 +192,10 @@ namespace Arena
                 WpAdd("FrostLance", o + d * m.Bx, d, 1f, m.Len);
                 if (m.Ext > 2f)
                     WpAdd("FrostTip", o + d * (m.Bx + FlLen * m.Len - 12f), d, 1f, (m.Ext + 12f) / 100f);
+                WpArms(o + d * (m.Bx + 13f * m.Len), o + d * (m.Bx + 30f * m.Len), d);
+                wpRest = FlNewest(p.Id) == null && p.FlZeroT <= 0f ? 0 : -1;
                 WpDone();
+                wpRest = -1;
                 DrawFlPips(p, t);
                 return;
             }

@@ -159,6 +159,13 @@ def mech():
     c = side([(-2.2, -1.2), (-2.2, 1.6), (2.4, 1.6), (2.4, -1.2)], 3.6, IRONDK, 0.4); c.add(box((0, 0, 1.7), (1.2, 1.2, 0.4), GUNLT, 0.2)); return dict(MechArm=a, MechJoint=j, MechMount=c)
 
 
+def ammo_knife():
+    """Out of Ammo's knife, lying flat as it cuts: a rubber grip, a steel guard, a clip-pointed blade with a sawn back (a group of its own: it lights up in a cut)."""
+    q = grip(-5.0, 3.0, 1.3, RUBBER, POLY, 5); q.add(turned([(-6.4, 0.05, GUNDK), (-6.4, 1.3), (-5.8, 1.6, GUNLT), (-5.0, 1.5), (-4.9, 0.9)], 10, flat=0.8), box((3.5, 0, 0), (0.55, 3.0, 0.8), GUNLT, 0.25), *[ball((3.7, s * 3.0, 0), 0.75, GUNDK, 8, 5) for s in (-1, 1)], hoop((-6.6, 0, 0), UP, 0.8, 0.2, GUNLT, 10, 4))
+    b = blade([(4.0, -1.55, 1.55, 0.55), (7.0, -1.7, 1.6, 0.55), (12.0, -1.7, 1.6, 0.5), (14.4, -0.75, 1.5, 0.42), (17.6, 0.75, 0.9, 0.05)], BLADE, EDGE, 0.34, 0.3, back=BLADEDK); b.add(*[facet(0, 0.7, 0.42, BLADEDK, BLADEDK, 4, 0.1, 0.5, (5.4 + 1.05 * i, -1.6, 0), (0, -1, 0)) for i in range(6)] if fine() else [])
+    return dict(AmmoKnife=q, AmmoKnifeBlade=b)
+
+
 def siege():
     q = pistol_grip(POLY, 5.4, 1.3); q.add(side([(-11, -3.2), (-12, 1.6), (-11, 6.6), (-8, 7.8), (3.0, 7.8), (4.6, 6.4), (4.6, -2.2), (2.6, -3.4)], 11.0, OD, 1.2), side([(-9, -1.4), (-9, 5.6), (1.6, 5.6), (1.6, -1.4)], 11.5, ODDK, 0.5))
     q.add(turned([(3.6, 6.6, IRONDK), (4.4, 7.3), (6.6, 7.3), (7.4, 6.4, GUN), (12, 6.6), (29, 7.2), (33, 8.0), (37, 9.7), (38.6, 10.2, GUNLT), (38.6, 8.2, HOT), (37.6, 7.4), (36, 6.6, VOID), (30, 5.6), (24, 0.05)], 26, (0, 0, 2.4), cap1=False))
@@ -218,5 +225,5 @@ def rocket_pod():
 
 def parts():
     r = dict(DoubleBarrel=double_barrel(), TwinRifle=twin_rifle(), Pistol=pistol(), SiegeCannon=siege(), SlugBreacher=breacher(), NanoSprayer=nano(), RocketPod=rocket_pod())
-    for f in (scattergun, flak, riot, launcher, repulsion, revolver, railgun, smg, bow, mech, defib, railspike): r.update(f())
+    for f in (scattergun, flak, riot, launcher, repulsion, revolver, railgun, smg, bow, mech, ammo_knife, defib, railspike): r.update(f())
     return r
