@@ -94,19 +94,19 @@ namespace Arena
             readonly Vector3[] last = new Vector3[2], step = new Vector3[2], left = new Vector3[2], speed = new Vector3[2];  // (x the angle, y the reach, z how open)
             int frame = -99;
 
-            public void Step(ref float aL, ref float rL, ref float oL, ref float aR, ref float rR, ref float oR)
+            public void Step(int now, ref float aL, ref float rL, ref float oL, ref float aR, ref float rR, ref float oR)
             {
-                One(0, ref aL, ref rL, ref oL);
-                One(1, ref aR, ref rR, ref oR);
-                frame = Time.frameCount;
+                One(now, 0, ref aL, ref rL, ref oL);
+                One(now, 1, ref aR, ref rR, ref oR);
+                frame = now;
             }
 
-            void One(int i, ref float a, ref float r, ref float o)
+            void One(int now, int i, ref float a, ref float r, ref float o)
             {
-                if (frame != Time.frameCount)
+                if (frame != now)
                 {
                     Vector3 by = V3(MathX.WrapPi(a - last[i].x), r - last[i].y, o - last[i].z), off = by - step[i];
-                    bool seen = Time.frameCount - frame <= 5, carriesOn = by.x * step[i].x > 0f && Mathf.Abs(by.x) < Mathf.Abs(step[i].x) * 1.6f + 0.1f;
+                    bool seen = now - frame <= 5, carriesOn = by.x * step[i].x > 0f && Mathf.Abs(by.x) < Mathf.Abs(step[i].x) * 1.6f + 0.1f;
                     if (!seen)
                         left[i] = speed[i] = Vector3.zero;
                     else if ((Mathf.Abs(off.x) > 0.5f && !carriesOn) || Mathf.Abs(off.z) > 0.3f)
@@ -129,9 +129,10 @@ namespace Arena
         {
             float aL, rL, oL, aR, rR, oR;
             TtPoseNow(p, out aL, out rL, out oL, out aR, out rR, out oR);
-            if (!ttFlows.TryGetValue(p.Id, out var flow))
-                ttFlows[p.Id] = flow = new TtFlow();
-            flow.Step(ref aL, ref rL, ref oL, ref aR, ref rR, ref oR);
+            int key = unchecked(p.Id + pwSalt);  // (a menu preview's own)
+            if (!ttFlows.TryGetValue(key, out var flow))
+                ttFlows[key] = flow = new TtFlow();
+            flow.Step(DrawnFrame, ref aL, ref rL, ref oL, ref aR, ref rR, ref oR);
             rhx = Mathf.Cos(aR) * rR; rhy = Mathf.Sin(aR) * rR;
             lhx = Mathf.Cos(aL) * rL; lhy = Mathf.Sin(aL) * rL;
             twist = 0f;

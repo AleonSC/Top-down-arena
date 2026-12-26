@@ -55,6 +55,9 @@ namespace Arena
             return WallBetween(d, shifts, from, at) && WallBetween(d, shifts, from, at + side) && WallBetween(d, shifts, from, at - side);
         }
 
+        /// The same for the front end: a wall between two spots, for a body `r` wide.
+        internal bool WallCuts(V2 from, V2 to, float r) => WallHides(FoeShape.Circle, from, to, r);
+
         /// A spot inside a wall or pillar moved just out of its nearest face (a spot in none stays put).
         V2 OutOfWall(LayoutDef d, V2 p)
         {

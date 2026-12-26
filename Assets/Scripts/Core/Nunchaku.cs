@@ -21,7 +21,7 @@ namespace Arena
         /// Each step's damage against the weapon's Damage (20): Snap 20, Backhand 22, each of the Figure-8's four hits 12, the Crush 68.
         public static readonly float[] NunMult = { 1f, 1.1f, 0.6f, 3.4f };
         /// When each step's hits land, as a share of its Dur (the swinging stick trails the handle by NunchakuMotion.Lag).
-        public const float NunSnapAt = 0.55f, NunBackAt = 0.45f, NunFigAt1 = 0.26f, NunFigAt2 = 0.5f, NunCrushAt = 0.5f, NunCounterAt = 0.45f;
+        public const float NunSnapAt = 0.4f, NunBackAt = 0.42f, NunFigAt1 = 0.19f, NunFigAt2 = 0.43f, NunCrushAt = 0.43f, NunCounterAt = 0.45f;
         public const float NunSnapReach = 95f, NunSnapWidth = 22f, NunBackReach = 90f, NunBackArc = 140f, NunFigReach = 85f, NunFigArc = 110f;
         public const float NunCrushAt0 = 40f, NunCrushR = 100f, NunCrushKnock = 38f, NunCrushStun = 0.7f, NunAftershockOut = 40f, NunAftershockMult = 0.6f, NunAftershockDelay = 0.2f;
         /// The guard: how much slower you move, each disc's reach, a swatted shot's damage and speed, how far it looks for an enemy.

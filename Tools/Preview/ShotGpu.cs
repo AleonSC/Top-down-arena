@@ -4,6 +4,7 @@ using System; using System.Collections.Generic; using System.IO; using System.Re
 // own View.shader and Figures.shader, and says how far they are apart; the picture then shows the first.
 //   GPU=2          models not posed on the card, only their triangles (F1, World, "Models posed on the graphics card" off)
 //   GPULIGHT=pixel the models lit at each pixel
+//   GPUHOLD=1      <name>.gpu is a frame held by a hit-pause: the one before it, drawn again (<name>.cpu a live one)
 //   GPUFINE=0      <name>.cpu as the game draws it without the card: Blender's shapes coarser (default: as fine, so only mistakes differ)
 static partial class Shot {
   static readonly string[] GpuNames = { "_PvLens", "_PvShake", "_PvHaze", "_PvFar", "_PvLow", "_PvBody", "_PvHole", "_PvRun", "_PvTint", "_PvGhost", "_GmRight", "_GmUp", "_GmAhead", "_GmLight", "_GmRim", "_PvArtCut", "_PvWorldX", "_PvWorldY", "_PvWorldZ" };
@@ -67,8 +68,15 @@ static partial class Shot {
     ArenaApp.ViewGpu = true; ArenaApp.ViewPose = how == "1"; ArenaApp.gmPixelLight = Environment.GetEnvironmentVariable("GPULIGHT") == "pixel"; Graphics.Card = (m, from, n, at) => { };
     if (menu) { for (int i = 0; i < 6; i++) { Time.frameCount++; frame(); } var sw = System.Diagnostics.Stopwatch.StartNew(); for (int i = 0; i < 20; i++) { Time.frameCount++; Time.time += 1f / 60f; frame(); } Console.Error.WriteLine("menu previews: {0:0.0} ms a frame on the processor", sw.Elapsed.TotalMilliseconds / 20); }
     for (int i = 0; i < 8; i++) { Time.time += 1f / 60f; Time.unscaledTime += 1f / 60f; Time.frameCount++; frame(); }  // (some figures are then on it from earlier frames, as in the game)
-    if (BossClip(name, frame) || GlitchClip(name, frame)) { }  // BOSSCLIP=... (ShotBossClip.cs), GLITCHCLIP=... (ShotGlitch.cs): a frame after another instead
-    else foreach (var gpu in new[] { true, false }) { ArenaApp.ViewGpu = gpu; GpuRecord(name, gpu, frame); }
+    if (BossClip(name, frame) || GlitchClip(name, frame) || MeleeClip(name, frame)) { }  // BOSSCLIP=... (ShotBossClip.cs), GLITCHCLIP=... (ShotGlitch.cs): a frame after another instead
+    else foreach (var gpu in new[] { true, false }) {
+      ArenaApp.ViewGpu = gpu;
+      if (Environment.GetEnvironmentVariable("GPUHOLD") == "1") {
+        typeof(ArenaApp).GetField("holdT", f2).SetValue(app, gpu ? 1f : 0f); typeof(ArenaApp).GetField("holdOwed", f2).SetValue(app, false);
+        if (gpu) frame();  // (kept; what's recorded is it again)
+      }
+      GpuRecord(name, gpu, frame);
+    }
     Gl.Batched = was; Resources.Shaders = false; ArenaApp.msKeepAll = ArenaApp.msFine = false; ArenaApp.ViewGpu = true; ArenaApp.ViewPose = true; ArenaApp.gmPixelLight = false; Time.deltaTime = dt; Time.unscaledDeltaTime = udt;
   }
 }

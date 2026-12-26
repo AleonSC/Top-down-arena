@@ -138,7 +138,7 @@ namespace Arena
                 {
                     float reach = 1400f * Ease(Mathf.Min(1f, rk * 1.5f)), a = 0.45f * Mathf.Min(1f, rk * 3f) * (1f - rk);
                     var gold = new Rgba(1f, 0.84f, 0.47f);
-                    if (recording) recGlowFrom.Add(recVerts.Count);  // (a held frame replays it as glow too)
+                    if (recording && !pvProject) recGlowFrom.Add(recVerts.Count);  // (a held frame replays it as glow too)
                     SwitchToGlow(true);
                     for (int i = 0; i < 16; i++)
                     {
@@ -146,7 +146,7 @@ namespace Arena
                         VTri(endFocus + V2.FromAngle(an - w) * reach, gold.WithAlpha(0f), endFocus + V2.FromAngle(an + w) * reach, gold.WithAlpha(0f), endFocus, gold.WithAlpha(a));  // rim first, like GlowDisc
                     }
                     SwitchToGlow(false);
-                    if (recording) recGlowTo.Add(recVerts.Count);
+                    if (recording && !pvProject) recGlowTo.Add(recVerts.Count);
                 }
                 float ring = Seg(endT, 0f, 0.8f);
                 if (ring < 1f)

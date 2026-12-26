@@ -165,7 +165,7 @@ namespace Arena
             var show = BossShowOf(e);
             var stood = ShowPoseOf(show);  // (a boss coming or falling: BossShow.cs)
             r *= stood.K;
-            if (show == null && (look.Tells != null || WindGlows(e)))  // (first, flat on the floor: under it)
+            if (show == null && !thrownOn && (look.Tells != null || WindGlows(e)))  // (first, flat on the floor: under it)
             {
                 int keepMode = pvMode;
                 float keepLift = pvLift;
@@ -193,7 +193,12 @@ namespace Arena
             mAlpha = col.A * stood.A;  // (spawning: a ghost of itself)
             col = col.WithAlpha(1f);
             m3Rise = stood.Z; mTintCol = stood.Ink; mTintA = stood.Tint;
-            int stage = show != null || e.Type == EnemyType.HiveEgg && EggFlown(e) < 1f ? 256 + Time.frameCount : e.Phase;  // (a boss coming or falling, an egg in the air: built anew each frame)
+            if (thrownOn)
+            {
+                m3Rise += thrownRise; mWhite = thrownWhite;
+            }
+            EnemyLean(e);  // (tipped by a blow, or knocked flying: Bodies.cs)
+            int stage = thrownOn || show != null || e.Type == EnemyType.HiveEgg && EggFlown(e) < 1f ? 256 + Time.frameCount : e.Phase;  // (a boss coming or falling, an egg in the air: built anew each frame)
             if (!MsAgain(e.Id, face, stage))
             {
                 look.Draw(e, col, t);

@@ -15,7 +15,8 @@ namespace Arena
     ///   walls    the floor plan's walls and pillars (and a walled arena's edges) stand PvWallH high (PvWalls).
     ///   order    Vtx (Juice.cs) collects the triangles instead of drawing them; PvEnd draws the floor first, then the
     ///            cards and wall pieces far to near (painter's order), each cut at the near plane, the glow pass's triangles
-    ///            with the additive material. A held frame (hit-pause) isn't replayed in a projected view.
+    ///            with the additive material. A hit-pause keeps what was collected (pvHeld) and draws it again (ReplayHeldFrame, Juice.cs);
+    ///            first person has none.
     ///   HUD      ToUi (CameraLean.cs) projects too (PvToUi), so damage numbers and labels follow.
     public partial class ArenaApp
     {
@@ -116,8 +117,11 @@ namespace Arena
             pvGlowNow = false;
             pvBad = false;
             pvBoxesGot = false;
-            recording = false;  // (no hit-pause replays: the collected frame isn't drawn through Vtx)
-            recVerts.Clear(); recCols.Clear(); recGlowFrom.Clear(); recGlowTo.Clear();
+            if (eye && recording)
+            {
+                recording = false;  // (first person: no hit-pause)
+                recVerts.Clear(); recCols.Clear(); recGlowFrom.Clear(); recGlowTo.Clear();
+            }
             pvCam = cam;
             pvFwd = fwd;
             pvRight = right;
@@ -126,6 +130,19 @@ namespace Arena
             pvCy = UnityEngine.Screen.height / 2f + shiftY;
             pvFocal = UnityEngine.Screen.height / 2f / Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad);
             pvCamReady = true;
+        }
+
+        /// The picture `k` times as big round the arena point `at` (what stands there stays put): the punches of TwinRifleFx.cs and
+        /// ChargeCameraFx.cs, which Px makes in Top-down. All that's drawn and aimed goes through this lens, so nothing needs undoing.
+        void PvPunch(V2 at, float k)
+        {
+            var c = PvToCam(at.X, at.Y, 20f);
+            if (c.z < PvNear)
+                return;
+            float x = pvCx + c.x / c.z * pvFocal, y = pvCy + c.y / c.z * pvFocal;
+            pvCx = x + (pvCx - x) * k;
+            pvCy = y + (pvCy - y) * k;
+            pvFocal *= k;
         }
 
         /// After the arena: raise the walls, then draw everything collected, far to near.
@@ -138,6 +155,8 @@ namespace Arena
             PvWalls();
             pvWallNow = false;
             pvProject = false;
+            if (recording)
+                recPvAt = recVerts.Count;
             PvFlush();
         }
 
@@ -1019,6 +1038,18 @@ namespace Arena
         void PvFlush()
         {
             pvRuns.Sort((x, y) => x.Depth != y.Depth ? y.Depth.CompareTo(x.Depth) : x.Seq.CompareTo(y.Seq));
+            PvShow();
+            if (recording)
+                pvHeld = true;  // (a hit-pause: the frames after it show this one again)
+            else
+                PvForget();
+        }
+
+        bool pvHeld;  // what was collected is kept for a hit-pause
+
+        /// The collected frame onto the screen.
+        void PvShow()
+        {
             if (pvXray)
                 PvBodyBoxes();
             pvBodyDeepest = float.MinValue;
@@ -1033,12 +1064,12 @@ namespace Arena
             pvRunHole = 0f;
             if (pvXray)
                 PvDrawOutlines();
-            PvForget();
         }
 
         /// The collected frame drawn, or given up.
         void PvForget()
         {
+            pvHeld = false;
             pvV.Clear();
             pvC.Clear();
             pvGlowOf.Clear();

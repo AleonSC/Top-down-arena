@@ -106,11 +106,18 @@ class JuiceCheck {
     g.Me.Level++; frame();
     Check((int)get("partN") >= p0 + 30, "a level up bursts with gold sparks");
 
-    // A boss: the entrance card, then its death in waves.
+    // A mini-boss brings the entrance card (a boss makes its own entrance: BossShow.cs).
+    var mini = (Enemy)spawn.Invoke(g, new object[] { EnemyType.RiotCaptain, new V2(800f, 300f), 0f, 0, false });
+    mini.SpawnT = 0f; set("holdT", 0f);
+    bool roomsWere = g.RoomsUp; g.RoomsUp = false;  // (the Rooms arena's vault mini-boss comes with no fanfare)
+    frame();
+    Check((float)get("introT") > 0f && (string)get("introName") == "RIOT CAPTAIN", "a mini-boss's arrival brings its entrance card");
+    g.RoomsUp = roomsWere; g.Enemies.Remove(mini.Id); frame(); set("holdT", 0f); set("holdGap", 0f); ((System.Collections.IList)get("bursts")).Clear();
+
+    // A boss: its death in waves.
     var boss = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Warden, new V2(800f, 300f), 0f, 0, false });
     boss.SpawnT = 0f;
     frame();
-    Check((float)get("introT") > 0f && (string)get("introName") == "THE WARDEN", "a boss's arrival brings its entrance card");
     set("holdGap", 0f);
     boss.Hp = 0f; g.Enemies.Remove(boss.Id); frame();
     Check(((System.Collections.IList)get("bursts")).Count == 4 && (float)get("trauma") > 0.5f, "a boss's death shakes hard and bursts in waves");
@@ -138,9 +145,13 @@ class JuiceCheck {
     Check(greenSparks >= beforeOrb + 8 && countParts(14, -1f) >= 1, "picking up a health orb pulses green on you, a + rising off you");  // (OrbLook.cs DataBurst: 8 sparks for a small orb, PPlusUp)
 
     // Dust: setting off kicks up a puff at your feet.
-    int beforeDust = countParts(4, -1f);
+    set("partN", 0);  // (none left from before: old dust fading out would hide the new)
+    for (int i = 0; i < 4; i++) frame();
+    int stillDust = countParts(4, -1f);
+    set("partN", 0);
     for (int i = 0; i < 4; i++) { me.Disp = me.Disp + new V2(6f, 0f); frame(); }
-    Check(countParts(4, -1f) > beforeDust, "setting off kicks up a puff of dust");
+    int offDust = countParts(4, -1f);
+    Check(offDust > stillDust, "setting off kicks up a puff of dust (" + offDust + ", standing still " + stillDust + ")");
 
     // Weather: a path brings its own (Frozen Lake: snow).
     g.CurrentPath = PathId.FrozenLake; g.PathFrom = 1; g.PathTo = 99;
@@ -354,6 +365,42 @@ class JuiceCheck {
       set("fxOn", true);
       pl.Weapon = keep; g.Bot = botWas;
       Check(onExtra > 0 && offExtra > 0, "Arc Lightning's riding shock, chain hop and fork bolt draw with effects on and off (" + onExtra + " / " + offExtra + " extra vertices)");
+    }
+
+    // The 3D view: a hit-pause holds its picture too, and bodies react to a melee blow (Bodies.cs).
+    {
+      set("viewLoaded", true); set("viewWant", ViewMode.ThreeD); set("viewNow", ViewMode.ThreeD);
+      g.Enemies.Clear(); g.Effects.Clear(); g.Bot = false;
+      set("holdT", 0f); set("holdGap", 0f); set("fxReduced", false);
+      var pl = g.Me; pl.Weapon = Defs.WeaponOf(WeaponId.Greatsword); pl.Kit = pl.Weapon.Kit; pl.Role = pl.Weapon.Role; pl.Def = Defs.Get(pl.Role); pl.Combo = 0; pl.FireCd = 0f;
+      pl.Pos = pl.Disp = new V2(700f, 450f);
+      Func<float, float, Enemy> put = (x, hp) => { var e = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Grunt, new V2(x, 450f), 0f, 0, false }); e.SpawnT = 0f; e.Spawning = false; e.Speed = 0f; e.Hp = e.MaxHp = hp; return e; };
+      var tough = put(764f, 1e6f); put(1500f, 1e6f);
+      Func<object> seen = () => { var d = (System.Collections.IDictionary)get("seenEnemies"); return d.Contains(tough.Id) ? d[tough.Id] : null; };
+      Func<V2> tip = () => seen() == null ? V2.Zero : (V2)seen().GetType().GetField("Tip").GetValue(seen());
+      int heldFrames = 0; float most = 0f; bool same = true; List<float> last3 = null;
+      Action<int> swing = n => { for (int i = 0; i < n; i++) {
+          pl.InvulnT = 0f; pl.Hp = pl.MaxHp; tough.FireT = 99f;
+          bool holds = (float)get("holdT") > 1f / 60f + 1e-4f;
+          g.FixedStep(1f / 60f, new PlayerInput { AimAt = new V2(900f, 450f), Fire = true }); g.Update(1f / 60f); g.Sounds.Clear(); pl.Disp = pl.Pos;
+          frame();
+          if (holds && last3 != null) { heldFrames++; same &= GL.Tris.SequenceEqual(last3); }
+          last3 = new List<float>(GL.Tris);
+          if (g.Enemies.ContainsKey(tough.Id)) most = Math.Max(most, tip().Length); } };
+      swing(60);
+      Check(heldFrames > 0 && same, "3D: a melee hit holds the picture, the same frame again (" + heldFrames + " held)");
+      Check(most > 0.15f, "3D: the enemy it hits tips away from the blow (" + most.ToString("0.00") + ")");
+      for (int i = 0; i < 90; i++) { tick(); frame(); }
+      Check(tip().Length < 0.02f, "3D: and stands up again");
+      var flying = (System.Collections.IList)get("thrown"); int flew = 0;
+      tough.Hp = 1f; tough.Pos = tough.Disp = pl.Pos + new V2(64f, 0f); pl.Combo = 0; pl.FireCd = 0f;
+      for (int i = 0; i < 60; i++) { swing(1); flew = Math.Max(flew, flying.Count); }
+      Check(flew == 1 && flying.Count == 0, "3D: a melee kill is knocked flying, then breaks");
+      set("fxReduced", true);
+      tough = put(pl.Pos.X + 64f, 1f); most = 0f; flew = 0; pl.Combo = 0; pl.FireCd = 0f;
+      for (int i = 0; i < 60; i++) { swing(1); flew = Math.Max(flew, flying.Count); }
+      Check(flew == 0 && !g.Enemies.ContainsKey(tough.Id), "3D: with Reduced effects it breaks where it stood");
+      set("fxReduced", false); set("viewWant", ViewMode.TopDown); set("viewNow", ViewMode.TopDown);
     }
 
     // Off again: exactly the plain drawing.

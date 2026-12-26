@@ -93,6 +93,8 @@ namespace Arena
             public int Sides, Frame;
             public Rgba Col;
             public bool Boss, Big, Spawning;
+            public V2 Tip, TipV;  // how far a blow has it tipped (its head's way, a unit of height), and the spring's speed (Bodies.cs)
+            public Enemy E;
             public bool Portal;  // a spawn portal: shutting isn't a death, and a sealed one has its own flash (SpawnPortalLook.cs)
         }
 
@@ -288,8 +290,10 @@ namespace Arena
             tkViews.Clear();  // TidalTuskerLook.cs
             horseFlash.Clear(); horseFrac.Clear(); horseGhost.Clear();  // TrojanHorseLook.cs
             tpSeen.Clear();  // TwinPistolsLook.cs
+            ttFlows.Clear();  // TwinTessenLook.cs
             vgViews.Clear();  // VowguardLook.cs
             wallTouchLvl.Clear();  // WallTouchLook.cs
+            ClearBodies();  // Bodies.cs
             wwVis.Clear();  // WaterWardLook.cs
             flyTrailFrame.Clear(); flyTrails.Clear();  // WorldTreeLook.cs
         }
@@ -337,6 +341,12 @@ namespace Arena
                 return;
             }
             float w = Mathf.Clamp01(weight / 100f);
+            if (game.Me != null && game.Me.Weapon != null && Game.LightMeleeFeel(game.Me.Weapon.Id))  // (a quick one: a frame's catch a blow, more only for its finisher)
+            {
+                Hold(0.014f + 0.026f * w, 0.16f);
+                Shake(0.035f + 0.08f * w + 0.01f * more);
+                return;
+            }
             Hold(0.02f + 0.03f * w, 0.12f + 0.06f * w);
             Shake(0.05f + 0.11f * w + 0.01f * more);
         }
@@ -694,7 +704,9 @@ namespace Arena
             // Enemies: hits (flash, bulge, numbers, big-hit pause), and the ones that are gone (shatter).
             foreach (var e in game.Enemies.Values)
                 SeeEnemy(e, t, dt);
+            ThrownLand();  // Bodies.cs
             EnemiesGone();
+            BlowKick();  // your own blow leans the view along it (Bodies.cs)
         }
 
         /// One enemy this frame: a boss's entrance card when it appears, its damage number, flash and bulge.
@@ -706,7 +718,7 @@ namespace Arena
             {
                 s = enemyPool.Count > 0 ? enemyPool.Pop() : new EnemySeen();
                 s.Hp = e.Hp; s.Squash = s.Flash = s.Dmg = s.DmgT = s.Owed = 0f;
-                s.HitFlash = e.Flash;
+                s.HitFlash = e.Flash; s.Tip = s.TipV = V2.Zero;
                 seenEnemies[e.Id] = s;
                 if (e.Def.Mini && game.State == MatchState.Fighting && !game.RoomsOn)  // (the Rooms arena's vault mini-boss is optional: no fanfare; a boss makes its own entrance: BossShow.cs)
                 {
@@ -742,6 +754,8 @@ namespace Arena
                 s.Flash = 0.09f;
                 ChargeHitCheck(e);  // a full Railgun or Warhammer charge landing: hold a moment (ChargeCameraFx.cs)
             }
+            Flinch(e, s, !fresh && struck && !spawning, lost, dt);  // tipped by a melee blow (Bodies.cs)
+            s.E = e;
             s.Pos = e.Disp; s.Hp = e.Hp; s.Max = e.MaxHp; s.Rot = EnemyRotation(e, t);
             s.R = e.Type == EnemyType.Singularity ? e.Def.Radius : e.Radius;
             s.Sides = e.Def.Sides; s.Col = e.Def.Color; s.Boss = e.Def.IsBoss || e.Def.Mini;
@@ -787,10 +801,11 @@ namespace Arena
                     FlushNumber(s);  // (its Impact damage already shown is left out)
                 if (!s.Spawning && !s.Portal)  // (a portal shutting is no kill: no shatter, shake or hit-stop)
                 {
-                    if (!BossFalling(id))  // (a boss falls its own way: BossShow.cs)
+                    if (!BossFalling(id) && !ThrowKill(s))  // (a boss falls its own way: BossShow.cs; a melee kill is knocked flying: Bodies.cs)
                         Shatter(s, s.Boss && !bossLeft);
                     frameKills.Add(new KillSeen { Pos = s.Pos, R = s.R, Boss = s.Boss, Mid = s.R >= 16f || s.Max >= 120f });  // whose it was: KillMoments (JuiceMoments.cs)
                 }
+                s.E = null;
                 enemyPool.Push(s);
             }
         }
@@ -1609,6 +1624,11 @@ namespace Arena
         readonly List<Vector3> recVerts = new List<Vector3>();
         readonly List<Color> recCols = new List<Color>();
         readonly List<int> recGlowFrom = new List<int>(), recGlowTo = new List<int>();
+        int recPvAt = -1;  // a camera view: how many of them were drawn before its own picture (PvShow, Views/Projection), which is held too; -1: none
+        int heldFrames;    // frames that showed a held one
+
+        /// Time.frameCount without the frames a hit-pause held: for "was it drawn last frame?".
+        int DrawnFrame => Time.frameCount - heldFrames;
 
         void Vtx(Vector3 v)
         {
@@ -1638,11 +1658,12 @@ namespace Arena
         /// the picture for as many frames as before.
         bool ReplayHeldFrame()
         {
-            if (!Juicy || !(holdT > 0f || holdOwed) || !heldFrame || recVerts.Count == 0)
+            if (!Juicy || !(holdT > 0f || holdOwed) || !heldFrame || (recPvAt < 0 ? recVerts.Count == 0 : !pvHeld))
             {
                 recording = Juicy && !fxReduced && holdT > 0f;
                 heldFrame = false;
                 holdOwed = recording;
+                recPvAt = -1;
                 if (recording)
                 {
                     recVerts.Clear(); recCols.Clear(); recGlowFrom.Clear(); recGlowTo.Clear();
@@ -1652,9 +1673,12 @@ namespace Arena
             if (holdT <= 0f)
                 holdOwed = false;
             recording = false;
+            heldFrames++;
             int glow = 0;
             for (int i = 0; i < recVerts.Count; i++)
             {
+                if (i == recPvAt)
+                    PvShow();
                 if (glow < recGlowFrom.Count && i == recGlowFrom[glow])
                     SwitchToGlow(true);
                 if (glow < recGlowTo.Count && i == recGlowTo[glow])
@@ -1665,6 +1689,8 @@ namespace Arena
                 Gl.Color(recCols[i]);
                 Gl.Vertex(recVerts[i]);
             }
+            if (recPvAt == recVerts.Count)
+                PvShow();
             return true;
         }
 
@@ -1686,9 +1712,9 @@ namespace Arena
         {
             if (!Juicy)
                 return;
-            if (recording || blurRec) recGlowFrom.Add(recVerts.Count);
+            if ((recording || blurRec) && !pvProject) recGlowFrom.Add(recVerts.Count);
             AddGlow();
-            if (recording || blurRec) recGlowTo.Add(recVerts.Count);
+            if ((recording || blurRec) && !pvProject) recGlowTo.Add(recVerts.Count);
         }
 
         /// The added light alone (the menus' stages: the loadout's and Practice's).

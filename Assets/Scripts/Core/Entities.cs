@@ -1548,6 +1548,7 @@ namespace Arena
         public readonly HashSet<int> RapierLungeHit = new HashSet<int>();  // host: enemies this lunge already hit
         public int RapierFlourishLeft, RapierFlourishCharge;  // host: Flourish swings still to come, and the Tempo it spent
         public float RapierFlourishT, RapierFlourishAim;      // host: until the next Flourish swing; where it is aimed
+        public float MeleeBiteAt = -9f;  // host: Game.AnimT when a melee hit last sounded (MeleeHit.cs)
         public float MeleeGraceT;   // host: a melee swing just landed: bodies you're touching can't hurt you for a moment (Balance.MeleeContactGrace)
         public float BossContactT;  // host: a boss's body can only hurt you once a second
         public float StunT;         // stunned by the Warden's stun shot: can't move (replicated; your own game stops you)

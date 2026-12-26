@@ -139,14 +139,14 @@ namespace Arena
             }
             if (lightFanN == 0)
                 return;
-            if (recording) recGlowFrom.Add(recVerts.Count);  // (a held frame replays it with the glow material: Juice.cs)
+            if (recording && !pvProject) recGlowFrom.Add(recVerts.Count);  // (a held frame replays it with the glow material: Juice.cs)
             SwitchToGlow(true);
             var rings = lightRays > rayBudget || crowd > 0.5f ? HazeRings : FloorRings;  // (a busy frame: fewer bands)
             float floorK = Pv3D ? TdFloorLightK : 1f;  // (Views/ThreeD/ThreeDLight.cs)
             for (int i = 0; i < lightFanN; i++)
                 DrawLightFan(lightFans[i], lightFanCol[i], lightFanA[i] * floorK, rings);
             SwitchToGlow(false);
-            if (recording) recGlowTo.Add(recVerts.Count);
+            if (recording && !pvProject) recGlowTo.Add(recVerts.Count);
         }
 
         void AddFan(V2 at, float reach, int rim, int casters, Rgba col, float a, bool haze)

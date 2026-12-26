@@ -10,7 +10,8 @@ namespace Arena
     ///     says which way each goes (Backstep Reap and Cross Cut's second cut come back), and DrawSteelWallFx (WorldEffects.cs) hangs
     ///     each crescent the same way (GreatWallSign);
     ///   - DrawGreatMove: each step as it starts (seen as the owner's swing count changing): the blade drawn back to where its sweep
-    ///     starts, the hilt driven out for a Pommel Bash, the blade raised through Comet Leap's jump with a ring where you land, and
+    ///     starts, from wherever the last step left it (GreatFrom), the sword heaved over the shoulder and its hilt driven out for a
+    ///     Pommel Bash, the blade raised through Comet Leap's jump with a ring where you land, and
     ///     Eclipse's golden wind-up and slam (its lance is FxKind.GreatRend, drawn by DrawGreatRendFx, gold);
     ///   - ten diamonds behind you for the chain (DrawGreatPips), the tenth gold (Eclipse);
     ///   - the Moonwheel (DrawGreatWheel): the sword spinning where the host says it is (Player.FangOut, FangAt), smoothed, and a ring

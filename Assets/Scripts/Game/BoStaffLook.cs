@@ -114,7 +114,7 @@ namespace Arena
         // along the tip. Visual effects off keep the old stick and glow.
 
         const float BoHalf = 67f;  // half the staff's length: it runs from 29 px behind you to the reach (105) with its grip at 38 px
-        static readonly float[] BoStrikeAt = { 0.07f, 0.10f, 0.08f }, BoTotal = { 0.32f, 0.30f, 0.80f }, BoNominal = { 105f, 140f, 100f }, BoPMax = { 40f, 73f, 33f };
+        static readonly float[] BoStrikeAt = { 0.105f, 0.10f, 0.09f }, BoTotal = { 0.32f, 0.30f, 0.80f }, BoNominal = { 105f, 140f, 100f }, BoPMax = { 40f, 73f, 33f };
         static readonly float[] BoTrailA = { 0.05f, 0.10f, 0.06f }, BoTrailB = { 0.20f, 0.18f, 0.54f };
 
         struct BoPose { public float A, P, G1, G2; }
@@ -127,7 +127,7 @@ namespace Arena
         {
             new[] { BoRest(0f), BK(0.07f, 1, -1.55f, 14f, -18f, 16f), BK(0.19f, 2, 1.3f, 40f, -24f, 22f), BoRest(0.32f) },                                    // slash
             new[] { BoRest(0f), BK(0.05f, 1, 0f, 36f, -22f, 18f), BK(0.10f, 2, 0f, 5f, -20f, 10f), BK(0.16f, 1, 0f, 73f, -24f, 22f), BK(0.20f, 0, 0f, 73f, -24f, 22f), BoRest(0.30f) },  // jab
-            new[] { BoRest(0f), BK(0.08f, 1, -2f, 24f, -16f, 20f), BK(0.52f, 2, -0.6f + MathX.Tau, 33f, -20f, 20f), BoRest(0.80f, 1f) },                     // spin
+            new[] { BoRest(0f), BK(0.08f, 1, -2f, 24f, -16f, 20f), BK(0.52f, 1, -0.6f + MathX.Tau, 33f, -20f, 20f), BoRest(0.80f, 1f) },                     // spin
         };
 
         static float BoEase(int e, float u) => e == 0 ? u : e == 1 ? EaseOut3(u) : (u < 0.5f ? 4f * u * u * u : 1f - Mathf.Pow(-2f * u + 2f, 3f) / 2f);

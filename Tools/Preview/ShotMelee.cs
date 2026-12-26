@@ -1,0 +1,45 @@
+using System; using System.Collections.Generic; using System.Linq; using System.Reflection; using Arena; using UnityEngine;
+// MELEECLIP=<WeaponId>,<from frame>,<to frame>[,<every>]: you with that weapon, Fire held, three grunts in front of you, the real game run from its first
+// swing; each frame (60 a second) as it goes to the graphics card: x-000.gpu, ... (GPU=1 VIEW=3d; melee.sh runs it, draws them and lays them side by side).
+//   MELEEFOE=<EnemyType> (default Grunt), MELEEHP=<health> (default: they don't die), MELEEAIM=<deg>, MELEEZOOM=<z> (default 2.6)
+//   MELEELOOK=<step>,<flinch>,<kill 0-2>[,<flow 0-1>] (Bodies.cs: how far you step, how far they tip, how a kill ends; MeleeFlow.cs: the moves run
+//   into each other; default 1,1,2,1; 0,0,0: as before)
+static partial class Shot {
+  static bool MeleeClip(string name, Action frame) {
+    var env = Environment.GetEnvironmentVariable("MELEECLIP"); if (env == null) return false;
+    Func<string, string, string> var_ = (k, no) => Environment.GetEnvironmentVariable(k) ?? no;
+    var q = env.Split(','); var w = Defs.WeaponOf((WeaponId)Enum.Parse(typeof(WeaponId), q[0], true)); int from = int.Parse(q[1]), to = int.Parse(q[2]), every = q.Length > 3 ? int.Parse(q[3]) : 1;
+    var look = var_("MELEELOOK", "1,1,2").Split(','); var st = BindingFlags.NonPublic | BindingFlags.Static; const BindingFlags inst = BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance;
+    typeof(ArenaApp).GetField("lungeK", st).SetValue(null, F(look[0])); typeof(ArenaApp).GetField("flinchK", st).SetValue(null, F(look[1])); typeof(ArenaApp).GetField("killLook", st).SetValue(null, int.Parse(look[2])); ArenaApp.MeleeFlowOff = look.Length > 3 && look[3] == "0";
+    float hp = F(var_("MELEEHP", "0")), aim = F(var_("MELEEAIM", "0")) * MathX.Pi / 180f, zoom = F(var_("MELEEZOOM", "2.6"));
+    var type = (EnemyType)Enum.Parse(typeof(EnemyType), var_("MELEEFOE", "Grunt"), true);
+    var g = host.Game; g.Bot = false;
+    g.Enemies.Clear(); g.Bullets.Clear(); g.Zones.Clear(); g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); g.Patches.Clear(); g.Props.Clear(); g.Minions.Clear(); g.Effects.Clear();
+    g.RoomsUp = false; g.Layout = LayoutId.Open; g.LayoutAge = 5f; typeof(Game).GetField("rng", inst).SetValue(g, new System.Random(4));
+    V2 home = new V2(700f, 450f), ahead = V2.FromAngle(aim);
+    foreach (var p in g.Players.Values) if (p != me) p.Pos = p.Disp = new V2(150f, 820f);
+    me.Kit = w.Kit; me.Role = w.Role; me.Def = Defs.Get(w.Role); me.Weapon = w; me.MaxHp = me.Hp = 500f; me.Pos = me.Disp = home; me.Aim = aim; me.Combo = 0; me.FireCd = 0f;
+    var foes = new Dictionary<Enemy, V2>();
+    foreach (float a in new[] { -0.55f, 0f, 0.55f }) {
+      V2 at = home + V2.FromAngle(aim + a) * 64f; var e = (Enemy)typeof(Game).GetMethod("SpawnEnemyAt", inst).Invoke(g, new object[] { type, at, 0f, 0, false });
+      e.SpawnT = 0f; e.Spawning = false; e.Pos = e.Disp = at; e.Speed = 0f; if (hp > 0f) e.Hp = e.MaxHp = hp; else e.Hp = e.MaxHp = 1e6f; foes[e] = at;
+    }
+    { V2 far = new V2(1500f, 80f); var e = (Enemy)typeof(Game).GetMethod("SpawnEnemyAt", inst).Invoke(g, new object[] { EnemyType.Brute, far, 0f, 0, false }); e.SpawnT = 0f; e.Spawning = false; e.Pos = e.Disp = far; e.Speed = 0f; e.Hp = e.MaxHp = 1e6f; foes[e] = far; }  // (the wave goes on)
+    var set = new Action<string, object>((k, v) => typeof(ArenaApp).GetField(k, f2).SetValue(app, v)); int n = 0;
+    Input.mousePosition = new Vector3(640f, 360f, 0f);
+    for (int i = -30; i < to; i++) {
+      g.State = MatchState.Fighting; me.InvulnT = 0f; me.Hp = me.MaxHp;
+      foreach (var id in g.Enemies.Keys.ToList()) if (!foes.ContainsKey(g.Enemies[id])) g.Enemies.Remove(id);
+      foreach (var e in foes.Keys) { e.FireT = 99f; if (hp <= 0f) { e.Hp = e.MaxHp; e.Pos += (foes[e] - e.Pos) * 0.05f; } }
+      g.Bullets.Clear(); g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); HostInput = () => new PlayerInput { AimAt = home + ahead * 220f, Fire = i >= 0 };
+      Step(host); me.Disp = me.Pos; g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear();
+      Time.time += 1f / 60f; Time.unscaledTime += 1f / 60f; Time.deltaTime = Time.unscaledDeltaTime = 1f / 60f; Time.frameCount++;
+      set("camZoom", zoom); set("camFocus", home + ahead * 34f); set("trauma", 0f);
+      if (i >= from && (i - from) % every == 0) GpuRecord(name + "-" + n++.ToString("000"), true, frame);
+      else { Graphics.Card = (m, a, b, c) => { }; frame(); Graphics.Card = null; }
+      GL.Tris.Clear(); GUI.Log.Clear();
+    }
+    Console.Error.WriteLine("{0} frames", n);
+    Environment.Exit(0); return true;
+  }
+}

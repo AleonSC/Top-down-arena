@@ -22,6 +22,8 @@ namespace Arena
         const float FlowRest = 26f, FlowCut = 44f;       // the spring (1/s): settling into a pose, chasing a cut
         const float FlowCutSpeed = 1500f;                // px/s at the weapon's end: a cut
         const float FlowKeep = 0.5f, FlowKeepMost = 11f; // how much of its speed the weapon keeps through a jump (rad/s at most)
+        const float FlowSwing = 60f, FlowFlight = 90f;   // px a frame that are a fast cut, not a jump: just after a jump or a hit-pause; on a chain already flying
+        const float FlowGather = 0.25f;                  // how much of a new move's speed it has to gather first
         const float FlowLift = 0.6f;                     // how far a half turn goes up on its way (rad)
 
         /// One hand's (or both hands', or a flying end's) way from where it was shown to where its look has it.
@@ -32,7 +34,8 @@ namespace Arena
             public Vector3 Turn, TurnV, Shift, ShiftV;  // what's left of the jump (Turn: an axis and an angle, round the body)
             public Vector3 Spin, Move;        // how fast it was shown to turn and to move
             public float Whole, Aim;          // the turn it began with; your aim then
-            public int Frame = -99;
+            public int Frame = -99, Real;     // when it was last drawn (DrawnFrame; Time.frameCount, which goes on through a hit-pause)
+            public bool Jumped;               // it jumped last frame
         }
 
         sealed class FlowBody
@@ -44,17 +47,12 @@ namespace Arena
         }
         readonly Dictionary<int, FlowBody> flowBodies = new Dictionary<int, FlowBody>();
         readonly Vector3[] flowHands = new Vector3[2];  // (FlowPose's scratch)
-        internal static List<string> MeleeFlowLog;       // Tools/Preview (ShotMelee.cs): where each part is, before and after
-        internal static bool MeleeFlowOff;               // Tools/Preview: as the looks have it
+        internal static bool MeleeFlowOff;               // Tools/Preview (melee.sh, a look's 4th number 0): as the looks have it
 
         void MeleeFlow(Player p)
         {
             if (p.Weapon != null && FlowsHere(p.Weapon) && !p.Downed && !MeleeFlowOff)
                 FlowPose(p);
-            if (MeleeFlowLog != null)
-                foreach (var w in wpItems)
-                    MeleeFlowLog.Add(string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0} {1} {2} {3:0.00} {4:0.00} {5:0.00} {6:0.000} {7:0.000} {8:0.000} {9:0.000} {10:0.00} {11:0.000} {12:0.000}",
-                        Time.frameCount, p.Id, w.Arm != 0 ? (w.Arm > 0 ? "ArmR" : "ArmL") : w.G.Name, w.At.x, w.At.y, w.At.z, w.X.x, w.X.y, w.X.z, w.Sx, w.A, w.Roll, p.Aim));
         }
 
         /// The parts that hang or fly at a chain's end.
@@ -72,8 +70,9 @@ namespace Arena
         void FlowPose(Player p)
         {
             flowJump = FlowsItself(p.Weapon.Id) ? FlowOwnJump : FlowJump;
-            if (!flowBodies.TryGetValue(p.Id, out var b))
-                flowBodies[p.Id] = b = new FlowBody();
+            int key = unchecked(p.Id + pwSalt);  // (a menu preview's own)
+            if (!flowBodies.TryGetValue(key, out var b))
+                flowBodies[key] = b = new FlowBody();
             if (b.Weapon != p.Weapon.Id)
             {
                 b.Weapon = p.Weapon.Id;
@@ -161,7 +160,7 @@ namespace Arena
                 else
                 {
                     var by = joined ? b.Both : w.Arm > 0 ? b.Right : w.Arm < 0 ? b.Left : FlowNearest(b, w, r, l);
-                    if (by != null && by.Frame == Time.frameCount)
+                    if (by != null && by.Frame == DrawnFrame)
                         FlowMove(by, ref w.At, ref w.X);
                     if (w.G != null && !FlowChain(w.G.Name))
                         w.Sx = FlowLength(b, w.G.Name, w.Sx, w.A);
@@ -218,21 +217,22 @@ namespace Arena
         static void FlowTake(FlowHand to, FlowHand from)
         {
             to.P = from.P; to.X = from.X; to.Step = from.Step; to.At = from.At; to.To = from.To; to.Turn = from.Turn; to.TurnV = from.TurnV;
-            to.Shift = from.Shift; to.ShiftV = from.ShiftV; to.Spin = from.Spin; to.Move = from.Move; to.Whole = from.Whole; to.Aim = from.Aim; to.Frame = from.Frame;
+            to.Shift = from.Shift; to.ShiftV = from.ShiftV; to.Spin = from.Spin; to.Move = from.Move; to.Whole = from.Whole; to.Aim = from.Aim; to.Frame = from.Frame; to.Real = from.Real; to.Jumped = from.Jumped;
         }
 
         /// This frame's place from the look (`at`, along `x`; no `x`: a flying end): takes up a jump, and lets the last one run out.
         /// `either`: the same both ways round.
         void FlowStep(FlowHand h, Vector3 at, Vector3 x, float aim, bool either, bool lit = false)
         {
-            if (h.Frame == Time.frameCount)
+            if (h.Frame == DrawnFrame)
                 return;  // (drawn twice in a frame: as it was)
             float dt = Mathf.Clamp(Time.unscaledDeltaTime, 0.0005f, 0.05f);
-            bool flies = x.sqrMagnitude < 0.5f, seen = Time.frameCount - h.Frame <= 5;
+            bool flies = x.sqrMagnitude < 0.5f, seen = DrawnFrame - h.Frame <= 5;
             if (seen && either && Vector3.Dot(x, h.X) < 0f)
                 x = x * -1f;
             if (!seen)
             {
+                h.Jumped = false;
                 h.Turn = h.TurnV = h.Shift = h.ShiftV = h.Spin = h.Move = h.Step = Vector3.zero;
                 h.Whole = 0f;
             }
@@ -241,6 +241,7 @@ namespace Arena
                 // How the look's own pose moved: against the arena, or against your aim where that's less (you turning, it with you)
                 float turned = MathX.WrapPi(aim - h.Aim);
                 Vector3 step = at + x * FlowEnd - h.P - h.X * FlowEnd, by = step, was = h.Step;
+                int gap = Time.frameCount - h.Real;  // (over 1: a hit-pause held the picture, the look went on)
                 if (Mathf.Abs(turned) > 0.001f)
                 {
                     Vector3 v = V3(0f, 0f, turned), with = at + x * FlowEnd - FlowTurn(h.P + h.X * FlowEnd, v);
@@ -253,10 +254,12 @@ namespace Arena
                     }
                 }
                 float far = by.magnitude, last = was.magnitude;
-                bool carriesOn = Vector3.Dot(by, was) > 0.4f * far * last && far < last * 1.6f + 6f || (by - was).sqrMagnitude < flowJump * flowJump;
+                bool carriesOn = Vector3.Dot(by, was) > 0.4f * far * last && far < last * 1.6f + 6f || (by - was).sqrMagnitude < flowJump * flowJump
+                    || (h.Jumped || gap > 1) && far < FlowSwing * gap || flies && last > 15f && far < FlowFlight;
                 float k = lit ? FlowCut : Mathf.Lerp(FlowRest, FlowCut, far / dt / FlowCutSpeed);
                 if (far > flowJump * 0.6f && !carriesOn)
                 {
+                    h.Jumped = true;
                     // From where it was shown, going on as it went
                     Vector3 spin = Vector3.zero;
                     if (!flies)
@@ -274,13 +277,21 @@ namespace Arena
                 }
                 else
                 {
+                    if (h.Jumped)  // (now it shows how fast the new move goes: into it from the speed it had)
+                    {
+                        h.Jumped = false;
+                        if (flies)
+                            h.ShiftV -= by * (FlowGather / dt);
+                        else
+                            h.TurnV -= FlowBetween(h.X, x) * (FlowGather / dt);
+                    }
                     FlowSettle(ref h.Turn, ref h.TurnV, k, dt);
                     FlowSettle(ref h.Shift, ref h.ShiftV, k, dt);
                 }
-                h.Step = by;
+                h.Step = by / Mathf.Max(1, gap);
             }
             Vector3 shownAt = at, shownX = x, turnAt = h.At, turnX = h.To;
-            h.Frame = Time.frameCount;
+            h.Frame = DrawnFrame; h.Real = Time.frameCount;
             h.P = at; h.X = x; h.Aim = aim;
             FlowMove(h, ref shownAt, ref shownX);
             if (seen)
@@ -325,7 +336,7 @@ namespace Arena
         {
             if (a < 0.5f)
                 return sx;
-            int now = Time.frameCount;
+            int now = DrawnFrame;
             // (x: what's left of the jump; y: the look's length last; z: when)
             if (b.Long.TryGetValue(part, out var v) && now - v.z <= 5f)
             {
