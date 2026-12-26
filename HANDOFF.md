@@ -378,6 +378,9 @@ The lobby fits about 8 class cards in a row before they get too small.
   `gpu.py` (same installs, plus ffmpeg); a minute of video takes about 12 on 4 cores. `BOARD=1` (1 to 4 minutes) makes `out/<boss>-board.png` instead, a frame a second of each attack, to choose settings with;
   `bossclip.sh <boss> list` prints its turns. Titles, times and camera per clip go in `Tools/Preview/bossclips/<boss>.txt` (the Warden has one);
   without it, every turn, 3 to 7 s each. The settings (`zoom`, `mid`, `nofire`, ...) are at the top of `ShotBossClip.cs`.
+- **Boss gate:** `GATEBOSS=<boss> Tools/Preview/gateclip.py <name> clip` makes `out/<name>.mp4`, the gate opening, filling and
+  taking three players (same installs as `bossclip.sh`; about a minute); `... <name> shots 0.6:2:1:0` makes stills instead (`fill:players in:open:taking them`, comma-separated).
+  Build `out/shot.exe` first with any `shot.sh` run. `GATELOOK=old|0|2|3|4` draws the circle it was before the hologram, or a look that wasn't picked (`ShotGateMock.cs`).
 - **Balance grid:** `Tools/BalanceGrid/grid.sh [waves=10,20,30] [runs=2] [roles=DTH] [skill=2] [classes]` runs the
   `grid` report (`Tests/BalanceGrid.cs`: each role, class and weapon fights each listed boss in the Boss Lab, through
   `LabFight`) on every core (`GRIDSHARD`, `PORTBASE`), writes `out/grid.csv` and draws `out/grid.png`: win rate, fight time

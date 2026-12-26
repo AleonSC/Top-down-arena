@@ -18,7 +18,7 @@ much to follow. Building stays on all the way through; the map resets instead.
   10 maps per run, each about 10 waves long. Building, breaches, nodes and doors work as today on each map.
 - **What the team keeps:**
   - **Vector refund**: each player gets back **half the vectors they spent on that map** (rounded down, up to their cap).
-  - **Room kits**: held kits (up to `Expansion.MaxTokens`) carry over.
+  - **Room kits**: held kits (up to `Expansion.MaxTokens`) carry over. (Retired for now, Dec 26.)
   - **One keepsake room**: the team votes to keep one room; it's rebuilt next to the hub on the new map, with its shape,
     kind and kit.
 
@@ -39,7 +39,7 @@ much to follow. Building stays on all the way through; the map resets instead.
 |---|---|
 | Bought, surprise, Stash and door rooms | gone (except the keepsake) |
 | Nodes, chests, mystery doors, gates, portals, openings, traps (`PlacedBuild`) | gone |
-| Room kits | kept |
+| Room kits | retired for now ([RoomModifiers.md](RoomModifiers.md)) |
 | Player vectors | kept, plus 50% of `Player.MapSpent` (reset to 0 per map), on top of the boss refill and above the cap |
 | Coins on the floor | collected by the nearest living player |
 | Shop / Black Market / Gatekeeper rooms | gone; the next regular wave places the new boss cycle's floating ones as usual |

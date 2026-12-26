@@ -28,7 +28,7 @@ namespace Arena
             bool canUse = mine && !invFromPause && game.ExpandOpen && !me.Downed;  // (cards and buildables go down in a build round)
             int cards = Game.HandCount(p), stash = 0;
             foreach (var n in p.Stash) stash += n;
-            string sub = (mine ? "" : p.Name + "'s · ") + cards + " card" + (cards == 1 ? "" : "s") + " · " + stash + " in " + (mine ? "your" : "their") + " stash · " + game.RoomTokens.Count + " team room kit" + (game.RoomTokens.Count == 1 ? "" : "s");
+            string sub = (mine ? "" : p.Name + "'s · ") + cards + " card" + (cards == 1 ? "" : "s") + " · " + stash + " in " + (mine ? "your" : "their") + " stash" + (Expansion.RoomKitsOn ? " · " + game.RoomTokens.Count + " team room kit" + (game.RoomTokens.Count == 1 ? "" : "s") : "");
             string hint = !mine ? "Looking only: teammates use their own" : canUse ? "Click a card or buildable to use it" : invFromPause ? "Use them from the Tab screen in a build round" : "Usable in the break, while a build round is open";
             HoloPanel(head, holoPageAt, () =>
             {
@@ -43,13 +43,14 @@ namespace Arena
             float rx = wallet.xMax + HoloGap, rw = HoloPageR - rx;
             var hand = new Rect(rx, top, rw, upperH);
             float lowY = hand.yMax + HoloGap, lowH = HoloBottom - lowY, half = (rw - HoloGap) / 2f;
-            var builds = new Rect(rx, lowY, half, lowH);
+            var builds = new Rect(rx, lowY, Expansion.RoomKitsOn ? half : rw, lowH);  // (the whole width while room kits are retired)
             var kits = new Rect(builds.xMax + HoloGap, lowY, half, lowH);
             HoloPanel(wallet, holoPageAt, () => DrawInvWallet(p, wallet, mine));
             HoloPanel(relic, holoPageAt, () => DrawInvRelic(p, relic));
             HoloPanel(hand, holoPageAt, () => DrawInvHand(p, hand, canUse));
             HoloPanel(builds, holoPageAt, () => DrawInvStash(p, builds, canUse));
-            HoloPanel(kits, holoPageAt, () => DrawInvKits(kits));
+            if (Expansion.RoomKitsOn)
+                HoloPanel(kits, holoPageAt, () => DrawInvKits(kits));
         }
 
         /// Whose inventory: YOU and each teammate, keys on the right of the header (a teammate's key in their class colour).
@@ -188,7 +189,7 @@ namespace Arena
         void DrawInvHand(Player me, Rect r, bool canUse)
         {
             canUse &= game.ExpandingOn;
-            LobbyKit.Heading(r.x + 12f, r.y + 10f, r.width - 24f, game.ExpandingOn ? "Piece cards" : "Room cards", game.ExpandingOn ? Game.HandCount(me) + " / " + Expansion.HandMax : "off", FxCalm);
+            LobbyKit.Heading(r.x + 12f, r.y + 10f, r.width - 24f, "Room cards", game.ExpandingOn ? Game.HandCount(me) + " / " + Expansion.HandMax : "off", FxCalm);
             var ink = CrtStyle.Ink;
             const int cols = 3;
             const float minH = 96f;
@@ -234,7 +235,7 @@ namespace Arena
             if (!game.ExpandingOn)
             {
                 Ui.Fill(new Rect(r.x + 12f, r.y + 46f, r.width - 24f, r.height - 58f), new Color(0f, 0f, 0f, 0.45f));
-                Ui.Label(new Rect(r.x, r.center.y - 10f, r.width, 20f), "Piece cards are for the Expanding arena", 13, HoloDim, TextAnchor.MiddleCenter, true);
+                Ui.Label(new Rect(r.x, r.center.y - 10f, r.width, 20f), "Room cards are for the Expanding arena", 13, HoloDim, TextAnchor.MiddleCenter, true);
             }
         }
 

@@ -3434,7 +3434,7 @@ static partial class Shot {
       string xr = Environment.GetEnvironmentVariable("EXPANDROOMS");  // EXPANDROOMS=x,y,w,h;...: plain boxes added in order (no checks)
       if (xr != null) foreach (var part in xr.Split(';')) { var q = Array.ConvertAll(part.Split(','), int.Parse); string why = null; var cr = Box(q[0], q[1], q[2], q[3]); if (cr.HasValue) xg.Expanded.Add(cr.Value); else Console.Error.WriteLine("EXPANDROOMS " + part + ": " + why); }
       if (Environment.GetEnvironmentVariable("GRIDCORE") != null && !xg.HasGridCore) { xg.Expanded.InsertRange(0, Expansion.GridCore()); xg.Openings.AddRange(Expansion.GridCoreCuts()); typeof(Game).GetField("expWorld", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(xg, null); }  // GRIDCORE=1 (with EXPANDMAP=0): a Grid run's core (GridRooms.cs); EXPANDAT=x,y ZOOM=z to look at it
-      if (Environment.GetEnvironmentVariable("COREDRAFTS") != null) {  // COREDRAFTS=<file of core plans, from Tools/Preview/out: ../../../Docs/CoreDrafts.txt>: they join the list after the shipped ones (CORELAYOUT picks one); prints what breaks the rules
+      if (Environment.GetEnvironmentVariable("COREDRAFTS") != null) {  // COREDRAFTS=<file of core plans, from Tools/Preview/out, as CoreLayoutEdits.txt holds them>: they join the list after the shipped ones (CORELAYOUT picks one); prints what breaks the rules
         CoreLayoutEdits.Parse(System.IO.File.ReadAllText(Environment.GetEnvironmentVariable("COREDRAFTS")));
         foreach (var cl in CoreLayouts.All) foreach (var pr in CoreLayoutEdits.Problems(cl, cl.Pieces)) Console.Error.WriteLine(cl.Name + ": " + pr);
       }

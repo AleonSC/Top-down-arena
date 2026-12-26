@@ -14,7 +14,7 @@ Status: **built** (Dec 2026). Decisions made with the owner; the code is `Core/C
    (a Kill Rush's goal grows by 14 for them, the crystal by 180 health, the Gatekeeper to their party's size; a Mirror
    Match makes their shadow at once). Every challenge's stream of enemies (rate and cap) also follows how many are in.
 6. **Out and closed.** When the challenge is over (won and the altar's cards taken: a "?" prize card each, Interact opens the
-   pick, and in the Expanding arena a Shop room kit card for one of them to take or scrap; or lost) everyone in it comes back out round
+   pick, and in the Expanding arena a Shop room kit card for one of them, [room kits are retired for now, Dec 26, 2026](RoomModifiers.md); or lost) everyone in it comes back out round
    the gate, the downed up at 30% health, and the gate closes.
 
 ## Owner decisions

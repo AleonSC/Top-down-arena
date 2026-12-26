@@ -1,6 +1,7 @@
 # Room modifiers (room kits)
 
-Status: **built** (protocol 254). Owner's idea: change an existing room into a path floor or a shop.
+Status: **retired for now** (owner, Dec 26, 2026): nothing gives, sells, shows or spends a room kit, and a saved run's are dropped. The code stays, off behind
+`Expansion.RoomKitsOn`; turning it on brings back everything below. Built at protocol 254. Previews: `ROOMKITS=1`. Tests: `Tools/SimTest/Tests/RoomKits.cs` (`expand`). Owner's idea: change an existing room into a path floor or a shop.
 
 - A **room kit** (`RoomToken`: Shop, or Floor + a path) is a team-held one-use token (max 6, `Expansion.MaxTokens`), synced in `Msg.ExpandState`.
 - **Sources** (decided): a cleared boss wave gives a Floor kit (with room cards on: offered in the boss card pick instead, Docs/ArmsDealer.md) (`Expansion.FloorToken`, seeded, prefers floors not on the map), a won challenge

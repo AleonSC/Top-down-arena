@@ -13,7 +13,7 @@ namespace Arena
     /// Preview: GRIDCORE=1 EXPANDMAP=0 VENDOR=shop|arms|medic shot.sh x hud (VENDORAT=dx,dy: stand that far from its middle).
     public partial class ArenaApp
     {
-        static readonly int[] PedestalServices = { 0, 1, 4 };  // Add stock, Sell upgrade, Floor kit (ShopUi.cs service ids; the last drops first in a small room)
+        static int[] PedestalServices => Expansion.RoomKitsOn ? ShopRoomServices : NoKitServices;  // Add stock, Sell upgrade, Floor kit (ShopUi.cs service ids; the last drops first in a small room)
         static readonly Rgba SellInk = new Rgba(0.75f, 0.8f, 0.9f), ReviveInk = new Rgba(1f, 0.9f, 0.55f);
         static readonly string[] BuildNames = { "Teleporter", "Turret", "Landmine", "Slow field" };
         static readonly string[] BuildBlurbs = { "A pair of pads that link two rooms. Placed from the build map.", "A sentry that fires at what comes near.", "Blows up under the first enemy to step on it.", "Slows every enemy inside it." };
@@ -150,8 +150,9 @@ namespace Arena
                     slot++;
                 }
                 var svc = walls.Count > 1 ? ShopPedestals.Spots(a, walls[1]) : NoSpots;
-                for (int i = 0; i < svc.Length && i < PedestalServices.Length; i++)
-                    res.Add(ServiceWare(me, PedestalServices[i], svc[i], walls[1]));
+                var services = PedestalServices;
+                for (int i = 0; i < svc.Length && i < services.Length; i++)
+                    res.Add(ServiceWare(me, services[i], svc[i], walls[1]));
                 var pieces = far != 0 ? ShopPedestals.Spots(a, far) : NoSpots;
                 var offers = pieces.Length > 0 ? game.BuilderCards : null;
                 for (int i = 0; i < pieces.Length && i < Expansion.BuilderOfferCount && i < offers.Length; i++)
@@ -337,22 +338,31 @@ namespace Arena
                 FillRect(at.X - 17f * k, at.Y - 17f * k, 34f * k, 34f * k, new Rgba(0.05f, 0.05f, 0.07f, 0.45f));  // (dimmed: can't be had now)
         }
 
-        /// A piece card's glyph in the world: its cells in its colour, sx wide by k tall (sx: the turn), a ring of light under it when it has modifiers.
+        /// A room card's glyph in the world: its cells in its colour, sx wide by k tall (sx: the turn), a named room's picture over them (RoomIcons.cs), a ring of light under a piece with modifiers.
         void PieceGlyphGl(PieceCard card, V2 c, float sx, float k, Rgba ink)
         {
-            var cells = Expansion.PieceShapeOrients(Expansion.ShapeOfPieceCard(card))[0];
+            var cells = Expansion.PieceShapeOrients(Expansion.PieceShapeOf(card))[0];
             var size = Expansion.PieceShapeSize(cells);
             float u = 42f / Mathf.Max(2, Mathf.Max(size[0], size[1]));
             float gx = c.X - size[0] * u * sx / 2f, gy = c.Y - size[1] * u * k / 2f;
             var hot = ink.Mix(new Rgba(1f, 1f, 1f), 0.35f);
             if (Expansion.PieceCardMods(card) != 0)
                 Arc(c, 22f * k, 1.5f, hot.WithAlpha(0.55f), 20);
+            string room = PixelArt.RoomKey(card);
+            if (room != null)  // (a named room: bigger cells, faint behind its picture)
+            {
+                u = 44f / Mathf.Max(size[0], size[1]);
+                gx = c.X - size[0] * u * sx / 2f;
+                gy = c.Y - size[1] * u * k / 2f;
+            }
             foreach (var q in cells)
             {
                 float x = gx + q[0] * u * sx, y = gy + q[1] * u * k;
-                FillRect(x + 1f, y + 1f, u * sx - 2f, u * k - 2f, ink.WithAlpha(0.7f));
+                FillRect(x + 1f, y + 1f, u * sx - 2f, u * k - 2f, ink.WithAlpha(room != null ? 0.25f : 0.7f));
                 NodeFrame(x + 1f, y + 1f, u * sx - 2f, u * k - 2f, 1.5f, hot);
             }
+            if (room != null)
+                DrawIconGl(PixelArt.RowsOf(room), c, 32f * k, k > 0f ? sx / k : 1f);
         }
 
         /// A buildable's glyph in the world (ShopUi.cs DrawBuildGlyph's shapes), sx wide by k tall (sx: the turn).

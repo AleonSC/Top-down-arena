@@ -54,7 +54,7 @@ namespace Arena
         /// A soft disc facing you: `mid` of its strength left `at` of the way out, none at its rim.
         void BsSoft(ShowGlow g, int segs, float at, float mid)
         {
-            V2 c = bsSolid ? bsAt + new V2(g.At.x, g.At.y) : BsAbove(g.At);
+            V2 c = bsSolid ? bsAt + new V2(g.At.x, -g.At.y) : BsAbove(g.At);  // (in a model y runs up the arena, as the light's own solid has it)
             if (bsSolid)
             {
                 PvStandSprite(c, 0f, g.At.z);

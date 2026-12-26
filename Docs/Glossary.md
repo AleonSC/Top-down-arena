@@ -152,6 +152,7 @@ Abilities are named by slot, not by key (keys are rebindable; the old defaults w
 | **placement** | one legal spot and turn for a room card, at a door spot | `Placement`, `PlacementsFor` |
 | **room chest (orange)** | the orange chest that gives every player a room card; its tag says ROOM CHEST | `ChestKind.Piece` |
 | **shop room** | the vendor room for upgrades, services and room cards (the only place room cards are bought, with vectors; the Builder Shop was folded in, Dec 2) | `RoomKind.Shop`, `BuilderShop.cs` |
+| **room kit** | retired for now (Dec 26): a one-use token that turned a built room into a shop or a floor | `RoomToken`, `Expansion.RoomKitsOn` |
 | **vectors** | the one currency, in every mode: shops, services, building; no cap. Never "gold" for money (gold and coins were folded in, Docs/OneCurrency.md) | `Player.Vectors` |
 | **vector pickup** | a vector drop on the floor (kills, chests, stashes); never "coin" | `Coin`, `Coins.cs` |
 | **Vector chest** | the cyan chest that bursts into vector pickups; it took the Gold chest in | `ChestKind.Vector` |

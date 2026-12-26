@@ -415,10 +415,13 @@ namespace Arena
         /// (the node's look). Room card only with room cards on.
         public ChestKind NodeChestKind(MapNode nd) => Expansion.NodeChestKind(expandSeed, nd, ExpandingOn);
 
+        /// The team can take another room kit (never while they're retired: Expansion.RoomKitsOn).
+        public bool KitRoom => Expansion.RoomKitsOn && ExpandingOn && RoomTokens.Count < Expansion.MaxTokens;
+
         /// Host: the team gains a room kit (at most Expansion.MaxTokens held).
         void GrantRoomToken(RoomToken t)
         {
-            if (!IsHost || !ExpandingOn || RoomTokens.Count >= Expansion.MaxTokens)
+            if (!IsHost || !KitRoom)
                 return;
             RoomTokens.Add(t);
             DoLog("room kit gained: " + t.Name);
@@ -445,7 +448,7 @@ namespace Arena
         void HostApplyToken(int token, int room)
         {
             string why;
-            if (!IsHost || !ExpandOpen || token < 0 || token >= RoomTokens.Count || !Expansion.CanRetype(Expanded, room, RoomTokens[token], out why))
+            if (!IsHost || !Expansion.RoomKitsOn || !ExpandOpen || token < 0 || token >= RoomTokens.Count || !Expansion.CanRetype(Expanded, room, RoomTokens[token], out why))
                 return;
             var t = RoomTokens[token];
             foreach (int i in Expansion.GroupOf(Expanded, room))  // (a drawn outline's pieces all change: they are one room)
@@ -800,7 +803,8 @@ namespace Arena
             Nodes.Clear();
             Nodes.AddRange(save.Nodes);
             RoomTokens.Clear();
-            RoomTokens.AddRange(save.Kits);
+            if (Expansion.RoomKitsOn)
+                RoomTokens.AddRange(save.Kits);
             expWorld = null;
             LayoutAge = 0f;
             foreach (var p in Players.Values)

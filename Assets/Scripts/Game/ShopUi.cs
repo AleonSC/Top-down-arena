@@ -55,7 +55,7 @@ namespace Arena
         bool shopSingle;               // this frame's shop has one category (the Arms Dealer, the Medic, the Black Market): no category panels
 
         // The Bazaar shop sells heals and revives; in the room shops only the Medic does (Medic.cs).
-        static readonly int[] BazaarServices = { 0, 1, 2, 3 }, AllServices = { 0, 1, 2, 3, 4 }, ShopRoomServices = { 0, 1, 4 },  // (5, the vector pack, is retired: one currency, Docs/OneCurrency.md)
+        static readonly int[] BazaarServices = { 0, 1, 2, 3 }, AllServices = { 0, 1, 2, 3, 4 }, ShopRoomServices = { 0, 1, 4 }, NoKitServices = { 0, 1 },  // (4, the Floor kit, is retired: Expansion.RoomKitsOn; 5, the vector pack, too: one currency, Docs/OneCurrency.md)
                                      MarketItems = { 6, 7, 8, 9 }, MedicItems = { 2, 3 };
         static readonly string[] ServiceNames = { "Add stock", "Sell upgrade", "Full heal", "Revive token", "Floor kit", "Vector pack" };
 
@@ -113,7 +113,7 @@ namespace Arena
 
             // The list: the shelf's cards, then the services.
             int count = market || arms || medic ? 0 : Game.ShelfCount(me);  // (the Black Market, the Arms Dealer and the Medic have no shelf)
-            int[] svc = arms ? ArmsItems(me) : medic ? MedicItems : market ? MarketItems : game.ServiceRooms ? ShopRoomServices : game.ExpandingOn ? AllServices : BazaarServices;  // (the room kit is sold in the Expanding arena)
+            int[] svc = arms ? ArmsItems(me) : medic ? MedicItems : market ? MarketItems : game.ServiceRooms ? (Expansion.RoomKitsOn ? ShopRoomServices : NoKitServices) : game.ExpandingOn && Expansion.RoomKitsOn ? AllServices : BazaarServices;  // (the room kit is sold in the Expanding arena)
             int nSvc = svc.Length, n = count + nSvc, split = arms || medic || market ? nSvc : count, nSecond = n - split;
             shopSingle = arms || medic || market;
             if (shopSingle)
@@ -383,7 +383,7 @@ namespace Arena
                 if (shopAtArms)
                     foreach (int id in Game.ModIds)
                         if (Game.ModFits(me, id) && !Upgrades.Available(id, game.OfferFor(me))) maxed++;
-                string sub = c == 1 ? (market ? "Sales and floor kits." : game.ServiceRooms ? "Restock, sell and floor kits." : "Restock, sell, heal, revive" + (svc.Length > 4 ? ", build" : "") + ".")
+                string sub = c == 1 ? (market ? "Sales and floor kits." : game.ServiceRooms ? Expansion.RoomKitsOn ? "Restock, sell and floor kits." : "Restock and sell." : "Restock, sell, heal, revive" + (svc.Length > 4 ? ", build" : "") + ".")
                     : shopAtArms ? svc.Length + " mods" + (maxed > 0 ? "  ·  " + maxed + " maxed" : "") + "  ·  priced by your stacks" : market ? "Teleporters and traps for your stash." : count + " cards on your shelf" + (bought > 0 ? "  ·  " + bought + " bought" : "");
                 Ui.Label(new Rect(r.x + 16f, r.y + 90f, r.width - 32f, 20f), sub, 13, CrtStyle.Text, TextAnchor.MiddleCenter, true);
                 Ui.Fill(new Rect(r.x + 50f, r.y + 120f, r.width - 100f, 1f), ac.WithAlpha(0.4f));

@@ -92,6 +92,9 @@ namespace Arena
     /// parent), rooms never overlap or touch except through their own door, and it stops growing at a size cap.
     public static partial class Expansion
     {
+        /// Room kits are retired for now (owner Dec 26 2026, Docs/RoomModifiers.md): nothing gives, sells or shows one, and a saved run's are dropped.
+        /// True brings them all back (the tests of the kept code turn it on).
+        public static bool RoomKitsOn = false;
         public const int MaxTokens = 6;          // room kits the team can hold
         public const int MaxRooms = 24;          // bought rooms (the hub is extra)
         public const int MaxWidth = 12000, MaxHeight = 7500;  // the whole map's bounding box (owner Nov 13: was 6400 x 4000, raised so far-out rooms and nodes still fit; x1.5 with the 900 px cells, Dec 1)

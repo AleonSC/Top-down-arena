@@ -7,7 +7,7 @@ namespace Arena
 
     /// The Generic chest (owner Dec 1): a room chest (RoomChests.cs) that can hold anything. Each player rolls their own drop on one loot
     /// table: mostly vectors and plain cards, the better things ever rarer (a relic 1 in 1000). A drop that can't be had (a piece outside
-    /// a Grid run, the team's kits full, a full stash, no card left in that rarity) falls back to the vectors.
+    /// a Grid run, a room kit while they're retired, a full stash, no card left in that rarity) falls back to the vectors.
     public static class GenericChest
     {
         /// Each drop's weight out of 1000 (GenericDrop order).
@@ -98,7 +98,7 @@ namespace Arena
                     return true;
                 case GenericDrop.RoomKit:
                 {
-                    if (!ExpandingOn || RoomTokens.Count >= Expansion.MaxTokens)
+                    if (!KitRoom)
                         return false;
                     var t = rng.Next(4) == 0 ? new RoomToken { Kind = RoomKind.Shop } : Expansion.FloorToken(expandSeed, Wave * 13 + c.Id * 5 + pl.Id, Expanded, RoomTokens);
                     AddChestLoot(c, pl, i, n, LootKind.Kit, GenericChest.KitItem(t));
@@ -169,7 +169,7 @@ namespace Arena
         /// Host: player p takes a room kit from a chest: the team gains it (false when the team's kits are full).
         bool TakeKitLoot(Player p, int item)
         {
-            if (!ExpandingOn || RoomTokens.Count >= Expansion.MaxTokens)
+            if (!KitRoom)
                 return false;
             GrantRoomToken(KitOf(item));
             DoLog(p.Role + " took a room kit from a chest: " + KitOf(item).Name);

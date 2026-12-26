@@ -45,7 +45,7 @@ namespace Arena
                 return PieceCardBlurb(c);
             switch (c)
             {
-                case PieceCard.Shop: return "A one-cell shop: upgrade cards, room cards, selling and floor kits for vectors. Safe, no enemies spawn in it.";
+                case PieceCard.Shop: return "A one-cell shop: upgrade cards and room cards for vectors, and selling. Safe, no enemies spawn in it.";
                 case PieceCard.Arms: return "A one-cell Arms Dealer: weapon mods, teleporters and traps for vectors. Safe, no enemies spawn in it.";
                 case PieceCard.Medic: return "A one-cell Medic: full heals and revive tokens for vectors. Safe, no enemies spawn in it.";
                 default:
