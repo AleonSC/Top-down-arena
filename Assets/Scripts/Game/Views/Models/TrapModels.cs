@@ -27,7 +27,7 @@ namespace Arena
             if (trapsReady || !Pv3D || !AbilityBlender)
                 return;
             trapsReady = true;
-            BmModel.Ready("SpikePlate"); BmModel.Ready("SlowField"); BmModel.Ready("LaserPost");
+            BmModel.Ready("SpikePlate"); BmModel.Ready("SlowField"); BmModel.Ready("LaserPost"); BmModel.Ready("FloorTurret"); BmModel.Ready("WallTurret");
         }
 
         /// A trap's model at `at`; true: hang its groups, then MsThingEnd. `floor`: it lies under every body.

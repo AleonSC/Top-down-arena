@@ -1,10 +1,11 @@
-"""The room traps (Assets/Scripts/Game/Views/Models/TrapModels.cs lays and poses them): the spike plate, the slow field, the set laser's posts, rails and hub.
+"""The room traps (Assets/Scripts/Game/Views/Models/TrapModels.cs lays and poses them): the spike plate, the slow field, the set laser's posts, rails and hub;
+and the map turrets (TurretModels.cs), standing and in a wall.
 
   python traps.py <folder> [Name ...]      QUICK=1: only the finest level, to look at while shaping
 A plate is laid square by square: `tile` is one 50 by 50 floor square, `edge` a rail along its +y side, `corner` stands on its (+x, +y) corner. What moves, turns
 or repeats is a piece (PIECES), modelled about its own 0. `light`, `strip`, `orb`, `lens` and `ring` are lights the pose colours (bmHot)."""
 from ability_kit import *
-from engines import ang, rect, ngon, stack, prism, case, side_, front, rod, decal, rivets, hazard, LIVE
+from engines import ang, rect, ngon, stack, prism, case, side_, front, rod, decal, put, rivets, vents, hazard, LIVE
 
 IRON = Mat(0.115, 0.115, 0.135, 0.45); STEEL = Mat(0.30, 0.31, 0.36, 0.75); BRIGHT = Mat(0.74, 0.77, 0.84, 1.0); PIT = Mat(0.012, 0.010, 0.014, 0.0, ink=False)
 RED = look('RoomTrapRed', 0.5); REDDARK = Mat(0.34, 0.07, 0.08, 0.35); NIGHT = Mat(0.095, 0.080, 0.150, 0.5); PLUM = Mat(0.235, 0.180, 0.370, 0.7); COIL = Mat(0.52, 0.34, 0.62, 0.95)
@@ -128,9 +129,126 @@ def laser_post():
     return lambda: dict(base=base(), ring=ring(), head=head(), lens=lens(), track=track(), stop=stop(), hub=hub(), hubring=hubring(), arm=arm())
 
 
+# --- The map turrets --------------------------------------------------------------------------------------------------------
+
+BORE = 20.0                    # how high they fire (TurretModels.cs, PvTurretGunZ)
+DARK = Mat(0.105, 0.112, 0.140, 0.55); MID = Mat(0.215, 0.228, 0.280, 0.7); ENAMEL = Mat(0.46, 0.075, 0.095, 0.75); ENAMELLT = Mat(0.80, 0.24, 0.24, 0.8); HOT = Mat(1.0, 0.80, 0.30, glow=True, bias=3.4, ink=False)
+
+
+def half(prof, m, n, x=0.0, edge=None):
+    """Half of a thing turned on z, the half ahead of `x`: (radius, z[, its colour from here up])."""
+    n = max(8, int(round(n * Q.k / 2)) * 2); t = np.linspace(-pi / 2, pi / 2, n + 1); q = skin([np.c_[x + r * np.cos(t), r * np.sin(t), np.full(n + 1, float(z))] for r, z, *_ in prof], m, False, False, closed=False); c = m
+    for k, row in enumerate(prof[:-1]):
+        c = row[2] if len(row) > 2 else c
+        for j in range(n): q.m[k * n + j] = c
+    return q
+
+
+def gun_barrel():
+    """One of the twin barrels, its breech at 0, its mouth 15 out: a jacket, a cooling sleeve, a square brake."""
+    q = barrel(-3, 14.6, 1.35, MID, n=10, bore=0.6); q.add(turned([(-2.0, 2.0, DARK), (-1.4, 2.4, MID), (3.4, 2.4, lighter(MID, 0.25)), (4.2, 1.8, DARK)], 10))
+    q.add(turned([(9.8, 1.7, MID), (10.4, 2.25, STEEL), (14.3, 2.25, BRIGHT.mix(STEEL, 0.4)), (15.0, 1.9, DARK), (15.0, 1.1, VOID), (12.8, 1.0)], 10, cap1=False))
+    if fine(): q.add(*[turned([(x, 1.5, DARK), (x + 0.2, 1.95, MID), (x + 0.9, 1.95, lighter(MID, 0.3)), (x + 1.1, 1.5, MID)], 10) for x in (5.6, 7.4)], *[case((12.4, s * 2.2, 0), (0.9, 0.3, 0.75), VOID, VOID, 0, 0) for s in (-1, 1)])
+    return q
+
+
+def gun_tip(): return hoop((15.0, 0, 0), (1, 0, 0), 1.85, 0.42, LIVE(0.9), 14, 4)
+
+
+def gun_fire():
+    """A barrel's fire at 0 along x: a red burst, a white-hot tongue in it."""
+    red = Mat(1.0, 0.40, 0.26); q = Part()
+    for i in range(6): a = i * tau / 6; q.add(solid_out(lathe([(0, 1.3), (5.2 if i % 2 else 3.8, 0.03)], shine(red, 0.75), 4, True, False, 3).aim((0, 0, 0), np.array([0.55, math.cos(a), math.sin(a)]), (1, 0, 0))))
+    q.add(lathe([(-0.6, 1.2), (3.0, 2.5), (13.0, 0.04)], shine(red, 0.55), 10, True, False), lathe([(-0.4, 1.0), (2.6, 1.6), (9.4, 0.03)], shine(Mat(1.0, 0.95, 0.84), 1.0, 5.0), 8, True, False)); return q
+
+
+def crack_(lines, w=0.55, out=(0, 0, 1)):
+    """Split steel, the heat showing through."""
+    q = Part()
+    for L in lines: r = np.linspace(w, w * 0.2, len(L)); q.add(tube([np.asarray(p, float) + np.asarray(out, float) * 0.10 for p in L], r * 2.1, on(PIT, 1.6), 4, flat=0.25, up=out), tube([np.asarray(p, float) + np.asarray(out, float) * 0.34 for p in L], r, HOT, 4, flat=0.4, up=out))
+    return q
+
+
+def floor_turret():
+    """Stands on one floor square (20 out), turns about its middle."""
+    B = BORE
+    def base():
+        q = prism(ngon(20.0, 8, pi / 8), 0, 2.4, IRON, STEEL, 0.7, False); q.add(prism(ngon(15.2, 8, pi / 8), 2.3, 4.4, DARK, MID, 0.6, False), prism(ngon(10.4, 16 if best() else 8), 4.3, 6.4, MID, lighter(MID, 0.3), 0.6, False))
+        for a in ang(4, pi / 4):  # four claws bolted through the plate, red over the knee
+            q.add(side_([(8.6, 2.4), (20.6, 1.2), (21.6, 2.8), (18.6, 5.2), (11.4, 7.6), (8.6, 7.6)], 5.4, DARK, MID, 0.7).turn('z', a), side_([(10.6, 7.0), (18.0, 4.8), (19.6, 5.4), (18.2, 6.4), (11.6, 8.7), (10.4, 8.4)], 3.2, ENAMEL, ENAMELLT, 0.5).turn('z', a))
+            q.add(rivets([(18.2 * math.cos(a + w), 18.2 * math.sin(a + w), 2.4) for w in (-0.27, 0.27)], BRIGHT.mix(STEEL, 0.5), 0.95))
+        if fine():
+            for a in ang(4): q.add(*[decal([(16.0, y), (18.2, y), (18.2, y + 1.6), (16.0, y + 1.6)], 2.46, ENAMEL, 0.5).turn('z', a) for y in (-4.6, -1.6, 1.4)])
+        q.add(rod((0, 0, 6), (0, 0, 11), (6.4, 5.4), DARK, 14)); return q
+    def ring(): q = hoop((0, 0, 4.7), (0, 0, 1), 12.8, 0.62, L, 32, 4); return q
+    L = LIVE(1.0)
+    def yoke():
+        q = rod((0, 0, 9.6), (0, 0, 12.0), 8.6, MID, 18, 0.6)
+        for s in (-1, 1): q.add(side_([(-5.6, 11.6), (5.2, 11.6), (3.8, B - 1.6), (2.4, B + 3.4), (-2.8, B + 3.4), (-4.4, B - 1.6)], 2.2, MID, lighter(MID, 0.3), 0.6, s * 7.9), rod((0, s * 8.6, B), (0, s * 10.2, B), 2.5, STEEL, 10, 0.5))
+        return q
+    def head():
+        """The gun house between the yoke's arms, about the bores' height: a red hood over dark steel, its shells in a drum behind."""
+        q = side_([(-9.6, B - 3.4), (-7.2, B - 5.8), (3.6, B - 5.8), (8.4, B - 3.6), (8.4, B + 1.8), (4.6, B + 5.4), (-6.6, B + 5.8), (-9.6, B + 3.4)], 12.4, DARK, MID, 0.8)
+        q.add(side_([(7.0, B + 2.6), (4.4, B + 5.9), (-6.8, B + 6.4), (-9.0, B + 4.8), (-9.2, B + 6.0), (-6.8, B + 8.0), (3.2, B + 7.4), (8.2, B + 3.4)], 10.6, ENAMEL, ENAMELLT, 0.6))
+        q.add(rod((-10.6, -6.6, B - 0.6), (-10.6, 6.6, B - 0.6), 4.7, STEEL.mix(IRON, 0.35), 14, 0.7, STEEL)); q.add(*[rod((-10.6, y - 0.5, B - 0.6), (-10.6, y + 0.5, B - 0.6), 5.0, MID, 14, 0.2) for y in ((-3.4, 0, 3.4) if fine() else (0,))])
+        q.add(front([(-6.0, B - 3.0), (6.0, B - 3.0), (6.0, B + 1.4), (3.4, B + 2.8), (-3.4, B + 2.8), (-6.0, B + 1.4)], 7.4, 9.8, MID, lighter(MID, 0.3), 0.6, True)); q.add(*[rod((8.6, s * 3.5, B), (11.4, s * 3.5, B), 2.75, DARK, 12, 0.5, MID) for s in (-1, 1)])
+        q.add(case((1.6, 0, B + 9.0), (4.2, 2.9, 1.9), DARK, MID, 0.6), rod((5.0, 0, B + 9.0), (7.2, 0, B + 9.0), 2.3, MID, 12, 0.4, lighter(MID, 0.4)))  # the sight
+        if fine(): q.add(vents(-5.8, -2.2, -3.6, 3.6, B + 8.0, 3, VOID, 0.8), rivets([(x, s * 4.4, B + 7.7) for x in (-5.0, 1.0) for s in (-1, 1)], BRIGHT.mix(STEEL, 0.6), 0.7))
+        return q
+    def cheek():
+        """The armour on its left arm, hinged along its top at 0: it hangs loose once the turret is worn."""
+        o = [(-6.4, -1.0), (-4.6, 1.2), (3.6, 1.2), (7.4, -2.0), (6.2, -8.6), (3.0, -10.4), (-4.4, -10.4), (-6.8, -7.0)]; q = side_(o, 1.5, ENAMEL, ENAMELLT, 0.5); q.add(rivets([(x, 0.8, z) for x in (-4.4, 3.2) for z in (-0.9, -8.4)], BRIGHT.mix(STEEL, 0.6), 0.75, (0, 1, 0)))
+        if fine(): q.add(put(decal(rect(3.4, 0.6), 0, CREAM), (-0.6, 0.78, -4.8), (-1, 0, 0), (0, 1, 0)))
+        return q
+    def eye(): return ball((7.3, 0, B + 9.0), (1.2, 1.75, 1.75), LIVE(1.4), 12, 7)
+    def trim(): return Part().add(*[rod((-6.4, s * 5.5, B + 7.2), (3.4, s * 5.5, B + 6.8), 0.42, LIVE(1.0), 5) for s in (-1, 1)])
+    def scar1(): return crack_([[(13.0, -13.4, 2.5), (9.6, -16.0, 2.5), (6.4, -14.8, 2.5), (2.4, -17.4, 2.5)], [(9.6, -16.0, 2.5), (9.0, -18.2, 2.5)]])
+    def scar2(): return crack_([[(-13.6, -12.6, 2.5), (-15.4, -8.4, 2.5), (-18.0, -4.6, 2.5)], [(-15.4, -8.4, 2.5), (-17.6, -8.6, 2.5)]]).add(crack_([[(12.0, 13.6, 2.5), (15.6, 9.6, 2.5), (15.2, 5.2, 2.5), (18.2, 1.4, 2.5)]]))
+    def scar3(): return crack_([[(2.8, -4.6, B + 7.5), (0.4, -1.2, B + 7.7), (-2.6, 0.8, B + 7.9), (-4.4, 4.4, B + 8.0)], [(0.4, -1.2, B + 7.7), (-2.2, -3.4, B + 7.9)]], 0.6)
+    return lambda: dict(base=base(), ring=ring(), yoke=yoke(), head=head(), cheek=cheek(), eye=eye(), trim=trim(), barrel=gun_barrel(), tip=gun_tip(), flash=gun_fire(), scar1=scar1(), scar2=scar2(), scar3=scar3())
+
+
+def wall_turret():
+    """Set in a wall's face (x 0), 48 along it: a bolted plate, a dome split by the slot its guns swing in. They turn about (3.5, 0)."""
+    B = BORE; F = 3.0; X = 3.5; R0 = 17.0; w = 23.6; top = 46.0
+    face_ = lambda o, x, m, bias=0.5: put(decal(o, 0, m, bias), (x, 0, 0), (0, 1, 0), (1, 0, 0))
+    S = lambda e, r=R0: (r * math.cos(math.radians(e)), B + r * math.sin(math.radians(e)))
+    def plate_():
+        q = front([(-w, 1.6), (-w + 1.6, 0), (w - 1.6, 0), (w, 1.6), (w, top - 6), (w - 6, top), (-w + 6, top), (-w, top - 6)], 0, F, IRON.mix(STEEL, 0.25), STEEL, 0.8, False)
+        q.add(front([(-w + 3.4, 40.4), (w - 3.4, 40.4), (w - 6.6, 43.8), (-w + 6.6, 43.8)], F - 0.2, F + 0.5, DARK, MID, 0.2))
+        if fine():  # hazard ticks along its top
+            for y in np.arange(-15.5, 14.0, 5.0): q.add(face_([(y, 40.9), (y + 2.4, 40.9), (y + 4.6, 43.3), (y + 2.2, 43.3)], F + 0.56, ENAMELLT, 0.7))
+        for s in (-1, 1):
+            q.add(front([(s * 20.0 - 1.7, 6), (s * 20.0 + 1.7, 6), (s * 20.0 + 1.7, 36), (s * 20.0 - 1.7, 36)], F - 0.2, F + 1.7, MID, lighter(MID, 0.3), 0.5))  # a rib down each side
+            q.add(rivets([(F + 0.2, s * 15.6, 4.2), (F + 0.2, s * 15.6, 36.4), (F + 1.7, s * 20.0, 9), (F + 1.7, s * 20.0, 33)], BRIGHT.mix(STEEL, 0.5), 1.15, (1, 0, 0)))
+        return q
+    def dome():
+        lo = [S(e) for e in (-62, -48, -34, -22)]; hi = [S(e) for e in (17, 30, 44, 58, 72, 84)]
+        q = half([(17.2, 1.2, DARK), (17.6, 2.2, MID), (16.0, 3.4, DARK), lo[0] + (DARK,), lo[1], lo[2], lo[3] + (MID,), S(-15) + (lighter(MID, 0.35),), S(-13, 15.6) + (PIT,), S(-13, 12.0)], DARK, 24, X)
+        q.add(half([S(-13, 13.0), S(0, 13.2), S(13, 13.0)], PIT.but(ink=False), 16, X))  # the dark in the slot
+        q.add(half([S(13, 12.0) + (PIT,), S(13, 15.6) + (ENAMELLT,), S(15) + (ENAMELLT,), hi[0] + (ENAMEL,), *hi[1:], (0.15, B + R0)], ENAMEL, 24, X))
+        for a in (-0.86, 0.0, 0.86) if fine() else ():  # straps over the hood
+            q.add(tube([(X + 0.35 + S(e, R0 + 0.15)[0] * math.cos(a), S(e, R0 + 0.15)[0] * math.sin(a), S(e, R0 + 0.15)[1]) for e in np.linspace(17, 80, R(8, 4))], 1.25, MID.but(bias=0.6), 5, flat=0.5, up=(math.cos(a), math.sin(a), 0.7)))
+        q.add(front([(19.0 * math.cos(t), B + 19.0 * math.sin(t)) for t in np.linspace(0.02, pi - 0.02, R(18, 9))] + [(-19.0, 5.0), (19.0, 5.0)], F - 0.2, F + 0.9, MID, lighter(MID, 0.3), 0.3)); return q
+    def rim(): return tube([(F + 1.2, 18.4 * math.cos(t), B + 18.4 * math.sin(t)) for t in np.linspace(-0.62, pi + 0.62, R(26, 12))], 0.55, LIVE(1.2), 4, up=(1, 0, 0))
+    def strip_(): q = Part(); q.add(*[rod((F + 0.5, s * 15.4, top - 1.3), (F + 0.5, s * 2.0, top - 1.3), 0.5, LIVE(0.8), 5) for s in (-1, 1)], *[rod((F + 2.0, s * 20.0, 13), (F + 2.0, s * 20.0, 29), 0.5, LIVE(0.8), 5) for s in (-1, 1)]); return q
+    def shield():
+        """The mantlet, about the dome's middle: it rides the slot, its guns through it."""
+        q = side_([(12.6, -3.0), (17.0, -6.6), (20.0, -5.4), (21.0, -2.4), (21.0, 2.4), (19.0, 6.6), (16.6, 7.6), (12.6, 3.0)], 13.4, DARK, MID, 0.8); q.add(side_([(20.2, 3.6), (18.4, 7.4), (14.8, 8.6), (14.6, 7.4), (17.6, 6.2), (19.4, 3.2)], 11.8, ENAMEL, ENAMELLT, 0.4))
+        q.add(*[rod((19.6, s * 3.5, 0), (22.4, s * 3.5, 0), 2.75, MID, 12, 0.5, lighter(MID, 0.3)) for s in (-1, 1)]); q.add(rod((18.0, 0, 4.2), (21.9, 0, 4.2), 2.0, DARK, 12, 0.4, lighter(MID, 0.3))); return q
+    def eye(): return ball((21.9, 0, 4.2), (1.0, 1.5, 1.5), LIVE(1.4), 12, 7)
+    def scar1(): return crack_([[(F + 0.1, -16.0, 38.6), (F + 0.1, -13.4, 35.4), (F + 0.1, -16.4, 32.6), (F + 0.1, -14.6, 29.6)], [(F + 0.1, -13.4, 35.4), (F + 0.1, -9.6, 37.2)]], 0.6, (1, 0, 0))
+    def on_dome(a, e): r, z = S(e, R0 + 0.1); return np.array([X + r * math.cos(a), r * math.sin(a), z])
+    def scar2(): return crack_([[on_dome(*p) for p in ((0.55, 22), (0.34, 34), (0.62, 44), (0.30, 58))], [on_dome(*p) for p in ((0.34, 34), (0.10, 40), (-0.20, 36))]], 0.7, (0.75, 0.2, 0.62)).add(crack_([[(F + 0.1, 15.6, 37.4), (F + 0.1, 12.2, 38.8), (F + 0.1, 9.4, 37.6)]], 0.6, (1, 0, 0)))
+    return lambda: dict(plate=plate_(), dome=dome(), rim=rim(), strip=strip_(), shield=shield(), eye=eye(), barrel=gun_barrel(), tip=gun_tip(), flash=gun_fire(), scar1=scar1(), scar2=scar2())
+
+
 W = lambda g, **kw: (lambda out, name: write_model(out, name, g, free=PIECES, **kw))
 BIG = dict(longest=(26.0, 30.0, 60.0))  # (stiff and flat: nothing on it bends)
 PIECES = ('spike', 'edge', 'strip', 'corner', 'track', 'stop', 'hub', 'arm')
-TRAPS = dict(SpikePlate=W(spike_plate(), **BIG), SlowField=W(slow_field(), **BIG), LaserPost=W(laser_post(), **BIG))
+GUNS = ('yoke', 'head', 'cheek', 'shield', 'barrel', 'tip', 'flash', 'eye', 'trim', 'scar1', 'scar2', 'scar3')  # (what turns on a turret)
+G = lambda g, **kw: (lambda out, name: write_model(out, name, g, free=GUNS, **kw))
+TRAPS = dict(SpikePlate=W(spike_plate(), **BIG), SlowField=W(slow_field(), **BIG), LaserPost=W(laser_post(), **BIG),
+             FloorTurret=G(floor_turret(), **BIG), WallTurret=G(wall_turret(), **BIG))
 
 if __name__ == '__main__': main(TRAPS)
