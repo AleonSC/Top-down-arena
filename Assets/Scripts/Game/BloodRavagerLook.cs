@@ -169,6 +169,13 @@ namespace Arena
                 EfDown();
                 Ellipse(j.Ground, 10f - j.Lift * 3f, 5f - j.Lift * 1.5f, RvShadow);
                 EfUp();
+                if (AbMade("RavagerLeg"))  // (AbilityStones.cs)
+                {
+                    AbRavagerLeg(p, i, hip, knee, foot, j.Lash != null);
+                    if (j.Lash != null)
+                        EfStick(EfV(j.Lash.Pos, 3f), foot, 0.5f, 3f, Game.RvBloodHi.WithAlpha(0f), Game.RvBloodHi.WithAlpha((1f - Mathf.Clamp01(j.Lash.T / j.Lash.Dur)) * 0.5f));
+                    return;
+                }
                 EfStick(hip, knee, 10f, 7f, Game.RvBloodDk, Game.RvBlood);
                 EfStick(knee, foot, 7f, 1f, Game.RvBlood, Game.RvBloodDk);
                 EfStick(hip + new Vector3(0f, 0f, 2f), knee + new Vector3(0f, 0f, 1.5f), 2.6f, 2f, RvSheen.WithAlpha(0.55f), RvSheen.WithAlpha(0.55f));

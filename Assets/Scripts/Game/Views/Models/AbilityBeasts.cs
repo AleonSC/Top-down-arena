@@ -23,6 +23,8 @@ namespace Arena
                 case MinionKind.Phoenix: return BmPhoenix(m, t);
                 case MinionKind.TunnelWorm: return BmWorm(m, t);
                 case MinionKind.Burrower: return BmBurrower(m, t);
+                case MinionKind.BasaltGolem: return BmBasalt(m, e, t);  // (these two: AbilityStones.cs)
+                case MinionKind.ClotCrystal: return BmClotCrystal(m, t);
             }
             return false;
         }

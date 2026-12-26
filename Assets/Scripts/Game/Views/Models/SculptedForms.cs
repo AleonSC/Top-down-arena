@@ -60,6 +60,13 @@ namespace Arena
                 FormDone(at, mode);
                 return;
             }
+            if (BmAb("BloodGolem"))  // (AbilityStones.cs)
+            {
+                BmBloodGolem(p, coats, t);
+                MsThingEnd();
+                FormDone(at, mode);
+                return;
+            }
             float worn = coats / Game.GolCoatsMax, b = Mathf.Sin(t * 2.6f) * 0.7f, beat = 1f + 0.22f * Mathf.Max(0f, Mathf.Sin(t * 9f));
             int k0 = Mathf.Clamp(Mathf.RoundToInt((1f - worn) * 5f), 0, 5);
             Rgba deep = GolCoat[k0], mid = GolCoat[k0 + 3], fresh = GolCoat[k0 + 6];
@@ -473,6 +480,13 @@ namespace Arena
             V2 cam = new V2(pvCam.x - at.X, pvCam.y - at.Y);
             if (!MsThingBegin(FormThings + 800000 + id, at, cam.Angle + 0.25f, s / 10f, Game.HbCrest, 34f, FormPose(t), alpha, 0f, z))
             {
+                FormDone(at, mode);
+                return;
+            }
+            if (BmAb("BloodHeart"))  // (AbilityStones.cs)
+            {
+                BmHeart(body, sq, t);
+                MsThingEnd();
                 FormDone(at, mode);
                 return;
             }
