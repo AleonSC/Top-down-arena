@@ -392,7 +392,7 @@ namespace Arena
                 MsE(elbow, tip[k]); MsE(Vector3.Lerp(elbow, root, k / 3f), low); MsE(Vector3.Lerp(elbow, root, (k + 1) / 3f), tip[k + 1]);
                 MsSheet(skin);
             }
-            m3Bias = 0.6f;
+            m3Bias = 1.6f;  // (well before the skin at any beat of the wing: closer, the two fight)
             MsLimb(root, elbow, span * 0.055f, span * 0.045f, bone, 6);
             for (int k = 0; k < 3; k++)
                 MsLimb(elbow, tip[k], span * 0.04f, span * 0.015f, bone, 5);

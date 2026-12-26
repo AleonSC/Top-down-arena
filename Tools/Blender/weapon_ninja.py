@@ -61,14 +61,14 @@ def star4(R_, waist, t, m, lt, bore, hooked=False, n=4):
 def bo():
     q = turned([(-67, 0.3, SAGE), (-66.4, 2.6), (-57, 2.8), (-56.9, 3.1, SAGEDK), (-55, 3.1), (-54.9, 1.95, WOODLT), (0, 2.2), (54.9, 1.95), (55, 3.1, SAGEDK), (56.9, 3.1), (57, 2.8, SAGE), (66.4, 2.6), (67, 0.3)], 11)
     for s in (-1, 1):
-        q.add(grip(s * 15 - 6.5, s * 15 + 6.5, 2.4, WRAP, WRAPLT, 6)); q.add(*[turned([(x - 0.4, 2.8, GOLDC), (x - 0.2, 3.05), (x + 0.2, 3.05), (x + 0.4, 2.8)], 11) for x in (s * 59, s * 64)], *[turned([(x - 0.35, 2.05, WOODDK), (x, 2.3), (x + 0.35, 2.05)], 10) for x in (s * 28, s * 41, s * 48)])
+        q.add(grip(s * 15 - 6.5, s * 15 + 6.5, 2.4, WRAP, WRAPLT, 6, over=2.17)); q.add(*[turned([(x - 0.4, 2.8, GOLDC), (x - 0.2, 3.05), (x + 0.2, 3.05), (x + 0.4, 2.8)], 11) for x in (s * 59, s * 64)], *[turned([(x - 0.35, 2.05, WOODDK), (x, 2.3), (x + 0.35, 2.05)], 10) for x in (s * 28, s * 41, s * 48)])
         q.add(*[streamer([(s * 53, 1.8 * k, -0.6), (s * 52, 3.4 * k, -3.0), (s * 50, 3.8 * k, -8.0)], 1.5, JADED, 5, 0.3) for k in (-1, 1)])
     return q
 
 
 def nunchaku():
     # a stick, its chain's end at 0
-    q = turned([(-1.2, 0.6, IRONB), (-0.6, 1.5), (1.6, 1.8), (2.0, 1.75, SAYA), (12, 2.0), (22.6, 2.25), (24.6, 2.3, GOLDC), (26.2, 2.3), (27, 1.4), (27.1, 0.05)], 8); q.add(hoop((-1.7, 0, 0), (0, 1, 0), 1.0, 0.32, IRONB, 10, 4), *[turned([(x - 0.4, 1.9 + x * 0.012, GOLDC), (x + 0.4, 1.9 + x * 0.012)], 8) for x in (4.0, 21.0)], grip(12, 19.5, 2.1, hx(0x5b2a2a, 0.2), hx(0x87503f, 0.2), 4)); return q
+    q = turned([(-1.2, 0.6, IRONB), (-0.6, 1.5), (1.6, 1.8), (2.0, 1.75, SAYA), (12, 2.0), (22.6, 2.25), (24.6, 2.3, GOLDC), (26.2, 2.3), (27, 1.4), (27.1, 0.05)], 8); q.add(hoop((-1.7, 0, 0), (0, 1, 0), 1.0, 0.32, IRONB, 10, 4), *[turned([(x - 0.4, 1.9 + x * 0.012, GOLDC), (x + 0.4, 1.9 + x * 0.012)], 8) for x in (4.0, 21.0)], grip(12, 19.5, 2.1, hx(0x5b2a2a, 0.2), hx(0x87503f, 0.2), 4, over=2.18)); return q
 
 
 def kunai():
@@ -105,7 +105,7 @@ def ofuda():
 
 def kusari():
     # the sickle: 0 where its wooden grip ends, the blade hooking to the right and back; the weight, a ring at its top
-    q = turned([(-17.4, 0.05, IRONB), (-17, 1.6), (-15.4, 2.0), (-14.6, 1.7, WOOD), (-6, 1.55), (-1.4, 1.75), (-0.8, 2.3, IRONB), (2.4, 2.3), (2.8, 0.8)], 10); q.add(hoop((-18.0, 0, 0), (0, 1, 0), 1.1, 0.36, IRONB, 12, 4), grip(-13.6, -4.6, 1.7, SILK, SILKLT, 5)); k = R(9, 5); u = np.linspace(0, 1, k)
+    q = turned([(-17.4, 0.05, IRONB), (-17, 1.6), (-15.4, 2.0), (-14.6, 1.7, WOOD), (-6, 1.55), (-1.4, 1.75), (-0.8, 2.3, IRONB), (2.4, 2.3), (2.8, 0.8)], 10); q.add(hoop((-18.0, 0, 0), (0, 1, 0), 1.1, 0.36, IRONB, 12, 4), grip(-13.6, -4.6, 1.7, SILK, SILKLT, 5, over=1.69)); k = R(9, 5); u = np.linspace(0, 1, k)
     bz = lambda a, c, b, v: np.array(a) * (1 - v) ** 2 + np.array(c) * 2 * v * (1 - v) + np.array(b) * v * v; rows = []
     for v in u:
         o = bz((1.8, -1.5), (12.5, 7.5), (-5.0, 19.0), v); i = bz((-0.9, 0.8), (4.0, 7.6), (-5.0, 18.9), v); m = o * 0.62 + i * 0.38; h = 0.85 * (1 - 0.75 * v); rows.append(np.array([(*o, 0.35 * h), (*m, h), (*i, 0.02), (*m, -h), (*o, -0.35 * h)]))

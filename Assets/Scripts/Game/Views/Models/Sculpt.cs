@@ -87,7 +87,7 @@ namespace Arena
             public readonly List<GmDraw> Draws = new List<GmDraw>();
             public Vector4[] Pose = new Vector4[256];
             public int PoseN, Solid, See;
-            public float Clear;
+            public float Clear, Reach;  // (Reach: how far any of it is from its feet)
             public Color Ink;    // its edge's
 
             /// Room for `more` without growing on the way.
@@ -152,8 +152,8 @@ namespace Arena
             }
             if (k.Gm != gmOn)
                 return false;
-            if (k.Gm && !k.Heavy)
-                return false;  // (the graphics card poses it: every frame)
+            if (k.Gm && (hero || !k.Heavy))
+                return false;  // (the graphics card poses it: every frame; a player's body always, or its arms and weapon, a figure of their own, move without it)
             msDrawn++;
             // a small one every 2 to 6 frames, the more of them the fewer; no more than its share of them in one frame
             int every = msSeg < 1f ? Mathf.Clamp(Mathf.CeilToInt(msCrowd / 8f), 2, 6) : msSeg < 1.5f && hero ? 2 : 1;  // (a player at a middling size too)

@@ -43,7 +43,6 @@ namespace Arena
 
         const int GmTexels = 5;    // a group's (three rows of its place, its bend, its colours and bias) and a colour's
         const int GmHeavy = 200;   // corners built here for a figure (no Blender model): over this it is built again only every few frames (MsAgain), as without the card
-        const float GmReach = 500f;  // how far a figure reaches to either side of its feet, away from the camera, at most
 
         bool gmPose;  // this frame's models are posed on the card (PvBegin)
         bool gmOn;    // the figure being built is (MsBegin .. MsEnd)
@@ -70,6 +69,7 @@ namespace Arena
         float gmAlpha;    // its opacity (-1: not asked yet)
         bool gmFaded;     // a whole group or material of it is see-through now
         bool gmSeeEdge;   // a see-through solid of the kit has an edge
+        float gmReach;    // how far its groups and rigs are from its feet, at most
         // and the meshes on the card it is drawn with
         readonly List<BmPart> gmParts = new List<BmPart>();
         int gmPartsAt;
@@ -92,6 +92,7 @@ namespace Arena
             public BmPart[] Parts;  // (a rig: none)
             public int Solid, See, Seen;  // its corners in the two submeshes; the frame it was last drawn
             public bool SeeEdge;            // some of its see-through faces have an edge
+            public float Reach;             // (a rig: how far its corners are from its origin at rest)
         }
 
         /// A Blender group's corners as the card takes them.
@@ -102,6 +103,7 @@ namespace Arena
             public Vector4[] On, Edge;
             public int[] Solid, See;
             public bool SeeEdge;
+            public float Reach;  // how far its corners are from its origin, at most
         }
 
         readonly Dictionary<ulong, List<GmMesh>> gmMade = new Dictionary<ulong, List<GmMesh>>();
@@ -136,6 +138,7 @@ namespace Arena
             gmLast = default(GmTint);
             gmAlpha = -1f;
             gmFaded = gmSeeEdge = false;
+            gmReach = 0f;
             gmSees.Clear(); gmParts.Clear(); gmDraws.Clear();
         }
 
@@ -232,23 +235,20 @@ namespace Arena
                 for (int j = 0; j < n; j++)
                 {
                     int j1 = j + 1 == n ? 0 : j + 1, a = k * n + j, b = k * n + j1, c = b + n, d = a + n;
-                    if (facet || see)  // (a face at a time: its own way out; a see-through one's far side is left out)
+                    Vector3 pa = msP[a], g = Vector3.Cross(msP[c] - pa, msP[d] - msP[b]);
+                    if (Vector3.Dot(g, msN[a] + msN[c]) < 0f)
+                        g = -g;
+                    if (Vector3.Dot(g, pvCam - pa) <= 0f)
+                        continue;  // (turned away: left out, as all of a solid is at nearly one depth and its far side would show through its near one)
+                    if (facet)  // (a face at a time: its own way out)
                     {
-                        Vector3 pa = msP[a], g = Vector3.Cross(msP[c] - pa, msP[d] - msP[b]);
-                        if (Vector3.Dot(g, msN[a] + msN[c]) < 0f)
-                            g = -g;
-                        if (Vector3.Dot(g, pvCam - pa) <= 0f)
-                            continue;
-                        if (facet)
-                        {
-                            g = g.normalized;
-                            int f = gmV;
-                            GmCorner(pa, g, own, edge ? msN[a] : Vector3.zero, gloss); GmCorner(msP[b], g, own, edge ? msN[b] : Vector3.zero, gloss);
-                            GmCorner(msP[c], g, own, edge ? msN[c] : Vector3.zero, gloss); GmCorner(msP[d], g, own, edge ? msN[d] : Vector3.zero, gloss);
-                            if (!pole1) GmTri(see, f, f + 2, f + 3);
-                            if (!pole0) GmTri(see, f, f + 1, f + 2);
-                            continue;
-                        }
+                        g = g.normalized;
+                        int f = gmV;
+                        GmCorner(pa, g, own, edge ? msN[a] : Vector3.zero, gloss); GmCorner(msP[b], g, own, edge ? msN[b] : Vector3.zero, gloss);
+                        GmCorner(msP[c], g, own, edge ? msN[c] : Vector3.zero, gloss); GmCorner(msP[d], g, own, edge ? msN[d] : Vector3.zero, gloss);
+                        if (!pole1) GmTri(see, f, f + 2, f + 3);
+                        if (!pole0) GmTri(see, f, f + 1, f + 2);
+                        continue;
                     }
                     if (!pole1) GmTri(see, first + a, first + c, first + d);
                     if (!pole0) GmTri(see, first + a, first + b, first + c);
@@ -293,6 +293,8 @@ namespace Arena
             gmGroups[g + 3] = new Vector4(bmBend, bmBendX, bmBendZ, 0f);
             gmGroups[g + 4] = new Vector4(set, bias + m3Bias, mU, 0f);
             gmGroupN += GmTexels;
+            float from = new Vector3(o.x - mO.X, o.y - mO.Y, o.z).magnitude, bent = bmBend != 0f ? 2f * Mathf.Sqrt(bmBendX * bmBendX + bmBendZ * bmBendZ) : 0f;
+            gmReach = Mathf.Max(gmReach, from + (GmShapeOf(p).Reach + bent) * Mathf.Max(1f, Mathf.Abs(sx)) * mU * bmScale);
         }
 
         void GmGroupRoom(int more)
@@ -366,12 +368,16 @@ namespace Arena
                     GmTurned(s.On[i].y < -1.5f ? set + GmTexels : set, s.C[i]), x * e.x + y * e.y + z * e.z, s.Edge[i].w);
                 gmA[first + i] = new Vector4(-1f, 0f, 1f, (s.On[i].w + bias + m3Bias) * mU);
             }
-            for (int i = 0; i < s.Solid.Length; i++)
-                gmIx[gmIxN++] = first + s.Solid[i];
-            if (s.See.Length == 0)
-                return;
             bool turned = Vector3.Dot(Vector3.Cross(x, y), z) < 0f;
             Vector3 cam = pvCam - new Vector3(mO.X, mO.Y, 0f);
+            for (int i = 0; i < s.Solid.Length; i += 3)  // (a cloth's far side is as good as where its near one is: left out, or the two fight)
+            {
+                int a = first + s.Solid[i], b = first + s.Solid[i + 1], c = first + s.Solid[i + 2];
+                if (Vector3.Dot(Vector3.Cross(gmP[b] - gmP[a], gmP[c] - gmP[a]), cam - gmP[a]) > 0f != turned)
+                    GmTri(false, a, b, c);
+            }
+            if (s.See.Length == 0)
+                return;
             int from = gmSeeN;
             float deep = 0f;
             for (int i = 0; i < s.See.Length; i += 3)
@@ -435,6 +441,7 @@ namespace Arena
                 s.C[i] = new Color32(GmByte(p.C[c].R), GmByte(p.C[c].G), GmByte(p.C[c].B), GmByte(p.C[c].A));
                 s.On[i] = new Vector4(0f, p.Glow[c] ? -2f : -1f, p.W[c], bias[i]);
                 s.Edge[i] = new Vector4(edge.x, edge.y, edge.z, p.Glow[c] ? -1f : p.Gloss[c]);
+                s.Reach = Mathf.Max(s.Reach, p.V[c].magnitude);
             }
             return p.Shape = s;
         }
@@ -532,6 +539,7 @@ namespace Arena
                     lit ? new Vector4(0f, 0f, c.b, 0f) : new Vector4(0f, 0f, 0f, c.b), new Vector4(c.a, fgGloss[i], how, fgBias[i] * mU), default(Vector4));
             }
             GmGroupRoom(m.Bones * GmTexels);
+            var rig = GmRig(l);
             for (int b = 0, q = 0; b < m.Bones; b++, q += 12)
             {
                 gmGroups[gmGroupN] = new Vector4(fgBone[q], fgBone[q + 1], fgBone[q + 2], fgBone[q + 3] - mO.X);
@@ -540,8 +548,10 @@ namespace Arena
                 gmGroups[gmGroupN + 3] = default(Vector4);
                 gmGroups[gmGroupN + 4] = new Vector4(set, 0f, 0f, 0f);
                 gmGroupN += GmTexels;
+                float far = new Vector3(fgBone[q + 3] - mO.X, fgBone[q + 7] - mO.Y, fgBone[q + 11]).magnitude, big = new Vector3(fgBone[q], fgBone[q + 4], fgBone[q + 8]).magnitude;
+                gmReach = Mathf.Max(gmReach, far + rig.Reach * big);
             }
-            gmDraws.Add(new GmDraw { Mesh = GmRig(l), At = at });
+            gmDraws.Add(new GmDraw { Mesh = rig, At = at });
         }
 
         static readonly Dictionary<FigureMesh.Level, GmMesh> gmRigs = new Dictionary<FigureMesh.Level, GmMesh>();
@@ -564,10 +574,12 @@ namespace Arena
                 ix[i] = c;
             }
             int n = from.Count;
+            float reach = 0f;
             var v = new Vector3[n]; var way = new Vector3[n]; var col = new Color[n]; var on = new Vector4[n]; var edge = new Vector4[n];
             for (int i = 0; i < n; i++)
             {
                 var c = l.Corners[from[i]]; var o = l.Out[from[i]];
+                reach = Mathf.Max(reach, c.P.magnitude);
                 v[i] = c.P; way[i] = c.N;
                 col[i] = new Color(c.Shade, c.Shade, c.Shade, 1f);
                 on[i] = new Vector4(c.A, c.B, c.W, mat[i]);
@@ -577,7 +589,7 @@ namespace Arena
             mesh.SetVertices(v, 0, n); mesh.SetNormals(way, 0, n); mesh.SetColors(col, 0, n); mesh.SetUVs(0, on, 0, n); mesh.SetUVs(1, edge, 0, n);
             GmIndices(mesh, ix, ix.Length, 0, n);
             mesh.UploadMeshData(true);
-            return gmRigs[l] = new GmMesh { Mesh = mesh, Solid = ix.Length };
+            return gmRigs[l] = new GmMesh { Mesh = mesh, Solid = ix.Length, Reach = reach };
         }
 
         // --- The figure ---------------------------------------------------------------------------------------------------------
@@ -608,6 +620,13 @@ namespace Arena
                 gmGroups[g].x += 3 + gmGroupN;  // (its colours, from the pose's start: after its head and the groups)
             System.Array.Copy(gmGroups, k.Pose, gmGroupN);
             System.Array.Copy(gmSets, 0, k.Pose, gmGroupN, gmSetN);
+            float r2 = gmReach * gmReach;
+            for (int i = 0; i < gmV; i++)
+            {
+                float d2 = gmP[i].x * gmP[i].x + gmP[i].y * gmP[i].y + gmP[i].z * gmP[i].z;
+                r2 = d2 > r2 ? d2 : r2;
+            }
+            k.Reach = Mathf.Sqrt(r2) + 13f * mU;  // (and the most a face's bias brings it nearer)
             k.Solid = gmIxN; k.See = 0;
             if (gmV > 0)
             {
@@ -709,7 +728,10 @@ namespace Arena
         Matrix4x4 GmPlace(PvPart p, float slices, bool faint)
         {
             var f = pvFigs[p.Fig - 1];
-            float far = 1f / (f.At.z + GmReach), near = 1f / Mathf.Max(20f, f.At.z - GmReach);
+            float reach = f.Kept.Reach;  // (its slice spans the figure and no more: the finer it tells its parts apart)
+            if (f.Join != 0 && pvJoinReach.TryGetValue(f.Join, out float whole))
+                reach = whole;
+            float far = 1f / (f.At.z + reach), near = 1f / Mathf.Max(20f, f.At.z - reach);
             var m = Matrix4x4.identity;
             m.m00 = f.At.x; m.m01 = f.At.y; m.m02 = f.At.z;
             m.m10 = f.Head; m.m12 = p.Slice / slices; m.m13 = 1f / slices;
