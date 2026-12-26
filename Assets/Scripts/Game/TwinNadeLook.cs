@@ -192,6 +192,11 @@ namespace Arena
             Tri(tail + sd * 2.6f, tail - sd * 2.6f, tail - d * fl);
             SetColor(NadeFlameCore);
             Tri(tail + sd * 1.2f, tail - sd * 1.2f, tail - d * (fl * 0.5f));
+            if (ShotFlies("Grenade", b, ThrownFile))  // (the 3D view: Views/Models/ShotModels.cs)
+            {
+                ShotPart("Grenade", b, at, d.Angle, r * 0.19f, 0f, t * 9f, edge: MathX.Fmod(t, 0.15f) < 0.075f ? new Rgba(1f, 0.3f, 0.2f) : (Rgba?)null);
+                return;
+            }
             SetColor(NadeOlive);
             Quad(at + d * r + sd * (r * 0.55f), at + d * r - sd * (r * 0.55f), at - d * r - sd * (r * 0.55f), at - d * r + sd * (r * 0.55f));
             Circle(at + d * r, r * 0.55f, NadeOlive, 10);

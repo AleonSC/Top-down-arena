@@ -17,25 +17,34 @@ namespace Arena
         static readonly Dictionary<string, WpGroup> wpGroups = new Dictionary<string, WpGroup>();
         static readonly string[] WpFiles = System.Array.ConvertAll(System.Enum.GetNames(typeof(Kit)), k => "Weapons" + k);
 
-        /// A weapon's group by its name, in whichever class's file it is (a Wildcard holds any class's); null: none.
-        static WpGroup WpFind(string name, Kit first)
+        /// A weapon's group by its name, in whichever class's file it is (a Wildcard holds any class's); null: none. `file`: a file to look in
+        /// before the classes' (what is only ever thrown: "WeaponsThrown"; an enemy's own).
+        static WpGroup WpFind(string name, Kit first, string file = null)
         {
             if (wpGroups.TryGetValue(name, out var g))
                 return g;
-            for (int i = -1; i < WpFiles.Length && g == null; i++)
+            for (int i = file == null ? -1 : -2; i < WpFiles.Length && g == null; i++)
             {
-                var m = BmModel.Get(WpFiles[i < 0 ? (int)first : i]);
+                var m = BmModel.Get(i < -1 ? file : WpFiles[i < 0 ? (int)first : i]);
                 if (m != null && m.Has(name))
                     g = new WpGroup { M = m, Name = name };
             }
             return wpGroups[name] = g;
         }
 
+        /// Another group of the same file.
+        static WpGroup WpIn(BmModel m, string name)
+        {
+            if (!wpGroups.TryGetValue(name, out var g) || g == null)
+                wpGroups[name] = g = new WpGroup { M = m, Name = name };
+            return g;
+        }
+
         struct WpItem
         {
             public WpGroup G;            // null: an arm
             public Vector3 At, X;        // from the player's feet, px, in the arena's axes; what it points along
-            public float Roll, Px, Sx, Wave, A;
+            public float Roll, Px, Sx, Wave, Flap, A;
             public bool Mirror;
             public Rgba Tint, Hot;
             public int Arm;              // 1 its right, -1 its left (At the hand, X what it holds)
@@ -50,6 +59,7 @@ namespace Arena
         V2 wpO;                // the place their pose is round
         bool wpOn;             // a pose is being drawn
         Rgba wpTint = Rgba.White, wpHot;  // the next parts' colours (bmTint, bmHot)
+        float wpFlap;  // over 0: WpLoose's next one beats its wings, this far into the beat (rad)
         float wpA = 1f, wpZ, wpSlope, wpRoll;  // and their opacity, lift (px over the hands' height), rise along them, roll
 
         bool WpReady => pvProject && PvHeroes && HeroBlender && !pvEye && pvMode != 2;
@@ -264,8 +274,25 @@ namespace Arena
                 wpWave = w.Wave; wpWaveT = game != null ? game.AnimT : 0f;
                 bmWarp = wpWaves ?? (wpWaves = WpWaveAt);
             }
+            else if (w.Flap > 0f)
+            {
+                wpBeat = 0.25f + 0.75f * Mathf.Sin(w.Flap);
+                bmWarp = wpFlaps ?? (wpFlaps = WpFlapAt);
+            }
             BmDraw(w.G.M.Part(w.G.Name, BmLevel), w.Sx, 0f);
             bmTint = Rgba.White; bmHot = default(Rgba); bmWarp = null;
+        }
+
+        float wpBeat;  // the wings' lift now, rad
+        System.Func<Vector3, float, Vector3> wpFlaps;
+
+        /// Wings beating up and down round x, bending more toward their tips.
+        Vector3 WpFlapAt(Vector3 v, float w)
+        {
+            if (w <= 0f)
+                return v;
+            float a = wpBeat * (0.7f + 0.3f * w), y = Mathf.Abs(v.y);
+            return new Vector3(v.x, Mathf.Sign(v.y) * y * Mathf.Cos(a), v.z + y * Mathf.Sin(a));
         }
 
         /// A ribbon rippling the more the further along.
@@ -302,10 +329,10 @@ namespace Arena
         int wpLoose, wpLooseFrame = -1;
 
         /// A weapon by itself at `at`, `z` px off the floor, pointing along `ang`: thrown, or lying there. False: draw it as before.
-        /// `more`: another part of it (lit by `moreHot`); `edge`: its outline.
-        bool WpLoose(string part, V2 at, float ang, float z, float alpha = 1f, float px = 1f, float roll = 0f, float slope = 0f, string more = null, float spin = 0f, Rgba? edge = null, Rgba? moreHot = null)
+        /// `more`: another part of it (lit by `moreHot`); `edge`: its outline; `file`: as WpFind's.
+        bool WpLoose(string part, V2 at, float ang, float z, float alpha = 1f, float px = 1f, float roll = 0f, float slope = 0f, string more = null, float spin = 0f, Rgba? edge = null, Rgba? moreHot = null, string file = null)
         {
-            var g = WpReady && !rlOn ? WpFind(part, Kit.Knight) : null;
+            var g = WpReady && !rlOn ? WpFind(part, Kit.Knight, file) : null;
             if (g == null || alpha <= 0.02f)
                 return false;
             if (MsHeroOff(at, 18f))
@@ -317,17 +344,17 @@ namespace Arena
             }
             WpBegin(at, ang, MsHeroU, edge ?? new Rgba(0.9f, 0.93f, 1f), out var keep);
             mAlpha = alpha;
-            var w = new WpItem { G = g, Px = px, Sx = 1f, Tint = wpTint, Hot = wpHot, Roll = roll };
+            var w = new WpItem { G = g, Px = px, Sx = 1f, Tint = wpTint, Hot = wpHot, Roll = roll, Flap = wpFlap };
             Vector3 up = V3(0f, 0f, z / mU), x = V3(Mathf.Cos(spin), Mathf.Sin(spin), slope).normalized;
             WpDraw(w, up, x, px / mU);
-            if (more != null && (w.G = WpFind(more, Kit.Knight)) != null)
+            if (more != null && (w.G = g.M.Has(more) ? WpIn(g.M, more) : WpFind(more, Kit.Knight)) != null)
             {
                 w.Hot = moreHot ?? w.Hot;
                 WpDraw(w, up, x, px / mU);
             }
             MsEnd(MsHeroIds - 4000000 - wpLoose++, ang, 0);
             WpEnd(keep);
-            wpTint = Rgba.White; wpHot = default(Rgba);
+            wpTint = Rgba.White; wpHot = default(Rgba); wpFlap = 0f;
             return true;
         }
     }

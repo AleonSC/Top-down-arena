@@ -35,6 +35,12 @@ namespace Arena
                 Line(b.Pos - dir * 30f, b.Pos - dir * 8f, 2.2f, bead.WithAlpha(0.12f));
                 Line(b.Pos - dir * 18f, b.Pos - dir * 6f, 1.6f, bead.WithAlpha(0.25f));
             }
+            string part = blood ? "BloodNeedle" : "AcuNeedle";
+            if (ShotFlies(part, b))  // (the 3D view: Views/Models/ShotModels.cs)
+            {
+                ShotPart(part, b, b.Pos + dir * (4f - (blood ? 18.4f : 12.4f) * 1.25f), dir.Angle, 1.25f);
+                return;
+            }
             DrawAcuNeedle(b.Pos + dir * 4f, dir, blood ? 16f : 12f, bead);
         }
 

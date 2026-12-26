@@ -42,6 +42,13 @@ namespace Arena
             for (int k = 1; k <= 4; k++)  // a short trail of glints behind it
                 Circle(b.Pos - dir * (6f + 7f * k) + dir.Orthogonal() * (1.5f * Mathf.Sin(t * 18f + k * 1.7f + b.Id)), 2.2f - 0.35f * k, trail.WithAlpha(0.4f - 0.08f * k), 6);
             float flutter = 0.5f + 0.5f * Mathf.Sin(t * 14f + b.Id);
+            if (ShotFlies("Ofuda", b))  // (the 3D view: Views/Models/ShotModels.cs)
+            {
+                Circle(b.Pos, 9f, trail.WithAlpha(0.2f), 14);
+                wpTint = Rgba.White.Mix(trail, blast ? 0.45f : 0.18f);
+                ShotPart("Ofuda", b, b.Pos - dir * 8f, dir.Angle, 1.2f, 0f, 0.3f * Mathf.Sin(t * 14f + b.Id) - 0.15f, edge: MsHeroEdge(trail));
+                return;
+            }
             DrawOfudaCharm(b.Pos, dir, flutter, blast, blast ? 0.3f : 0.5f + 0.3f * flutter);
         }
 

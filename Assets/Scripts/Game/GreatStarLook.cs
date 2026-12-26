@@ -74,6 +74,13 @@ namespace Arena
             }
             float R = b.Radius + 6f, spin = t * 24f + b.Id;
             V2 back = b.Vel.IsZero ? V2.Zero : b.Vel.Normalized();
+            if (ShotFlies("GreatStar", b))  // (the 3D view: Views/Models/ShotModels.cs)
+            {
+                Circle(b.Pos, R * 1.45f, GreatInk(0.12f), 20);
+                Circle(b.Pos, R * 1.1f, GreatInk(0.16f), 20);
+                ShotPart("GreatStar", b, b.Pos, 0f, R / 20f, spin);
+                return;
+            }
             DrawGreatStarBody(b.Pos - back * 10f, R, spin - 0.5f, 0.18f, 0f);
             DrawGreatStarBody(b.Pos, R, spin, 1f, 1f);
         }

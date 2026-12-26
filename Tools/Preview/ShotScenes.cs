@@ -2946,6 +2946,33 @@ static partial class Shot {
       for (int k = 1; k < zap.Count && k < 4; k++) host.Game.Effects.Add(new Effect { Kind = FxKind.Bolt, Pos = zap[0].Pos, Pos2 = zap[k].Pos, Color = Defs.BulletColor(Defs.BoltShot), Dur = 0.15f, T = 0.03f });
       if (zap.Count > 0) host.Game.Effects.Add(new Effect { Kind = FxKind.Spark, Pos = zap[0].Pos, Color = Defs.BulletColor(Defs.HammerShot), Radius = zap[0].Radius + 14f, Dur = 0.3f, T = 0.12f });
     }
+    if (Environment.GetEnvironmentVariable("THROWN") != null) {
+      // What a weapon throws, in flight beside the player who holds it, to compare the two: THROWN=<weapon>:<bullet kind>[:<aim, rad>],... (six to a
+      // picture, two to a row), THROWNAT=<s it has flown> (default 0.2). ZOOM=2.4 CAMAT=640,450 frames them.
+      // THROWNMORE=<n>: n more of each shot below them (its cost: DRAWPERF).
+      int more = Environment.GetEnvironmentVariable("THROWNMORE") != null ? int.Parse(Environment.GetEnvironmentVariable("THROWNMORE")) : 0;
+      var sbn = typeof(Game).GetMethod("SpawnBullet", BindingFlags.NonPublic | BindingFlags.Instance);
+      var tg = host.Game; tg.Enemies.Clear(); tg.Bullets.Clear(); tg.Effects.Clear(); tg.Props.Clear(); tg.Bot = false;
+      me.Pos = me.Disp = new V2(3000f, 3000f);
+      float flown = Environment.GetEnvironmentVariable("THROWNAT") != null ? float.Parse(Environment.GetEnvironmentVariable("THROWNAT"), System.Globalization.CultureInfo.InvariantCulture) : 0.2f;
+      int cell = 0;
+      foreach (var one in Environment.GetEnvironmentVariable("THROWN").Split(',')) {
+        var tp = one.Split(':');
+        var tw = Defs.WeaponOf((WeaponId)Enum.Parse(typeof(WeaponId), tp[0]));
+        byte kind = (byte)typeof(Defs).GetField(tp[1]).GetRawConstantValue();
+        var hold = new Player { Id = 200 + cell, Name = "", Role = tw.Role, Kit = tw.Kit, Def = Defs.Get(tw.Role), Weapon = tw, Pos = new V2(455f + cell % 2 * 250f, 360f + cell / 2 * 95f) };
+        hold.Disp = hold.Pos; hold.Hp = hold.Def.Hp; hold.Aim = tp.Length > 2 ? float.Parse(tp[2], System.Globalization.CultureInfo.InvariantCulture) : 0f;
+        tg.Players[hold.Id] = hold;
+        var way = V2.FromAngle(hold.Aim);
+        var tb = sbn.Invoke(tg, new object[] { kind, hold.Pos + way * 95f, way * 460f, 0f, 1.1f, 10f, hold.Id, false, 0f }) as Bullet;
+        if (tb != null) { tb.Life -= flown; tb.From = hold.Pos; }
+        for (int m = 0; m < more && tb != null; m++)
+          if (sbn.Invoke(tg, new object[] { kind, hold.Pos + new V2(-260f + m % 12 * 50f, 30f + m / 12 * 28f), way * 460f, 0f, 1.1f, 10f, hold.Id, false, 0f }) is Bullet mb)
+            mb.Life = tb.Life;
+        if (kind == Defs.PaperCrane) { hold.HpcT = 0.6f; hold.HpcN = 10; }  // (the rest of the flock, still round them)
+        cell++;
+      }
+    }
     if (Environment.GetEnvironmentVariable("SHOTLOOKS") != null) {
       // Each weapon's new shot look (ShotLooks.cs), one row per weapon, the player's weapon switched for each.
       var sbs = typeof(Game).GetMethod("SpawnBullet", BindingFlags.NonPublic | BindingFlags.Instance);
