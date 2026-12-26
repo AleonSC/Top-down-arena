@@ -21,7 +21,7 @@ namespace Arena
             if (!ArOwn)
                 return;
             float k = arShow;
-            if (ArFxOn)
+            if (ArFxOn && !GcBreaks)  // (the boss gate breaks the floor and walls, not the weather)
             {
                 var c = PvLookedAt();
                 var s = ArStageAt(c.x, c.y, true);
