@@ -7,7 +7,7 @@ namespace Arena
     /// next pose (the shifting walls' dashed gold outline) before it moves. By kind: a PLATFORM plain; a RETRACTING floor with a red
     /// dashed warning edge; a CRUMBLING floor cracked, shaking harder as it goes, then sinking away down the shaft and fading, and a faint
     /// outline where it will come back. The look: the walls' Slate hologram laid flat (`DrawFloorHolo`; picked Dec 4 over a stone slab
-    /// and a floor tile). Preview `FLOORCELL=1 [FLOORAT=<clock>] ZOOM=1.6 EXPANDMAP=0 GRIDCORE=1 NOOFFER=1 shot.sh x hud 1 0 1`.
+    /// and a floor tile). In the 3D view it's a slab over a real shaft (Views/ThreeD/ThreeDFloors.cs). Preview `FLOORCELL=1 [FLOORAT=<clock>] ZOOM=1.6 EXPANDMAP=0 GRIDCORE=1 NOOFFER=1 shot.sh x hud 1 0 1`.
     public partial class ArenaApp
     {
         const float FloorSinkTime = 0.6f;  // a crumbled floor's fall away down the shaft
@@ -44,14 +44,16 @@ namespace Arena
                     pose.Mid += new V2(Mathf.Sin(t * 91f), Mathf.Cos(t * 77f)) * (0.6f + 2.2f * shake);
                 ShiftingWalls.Corners(pose, floorQ);
                 float a = 1f - Mathf.Clamp01(sink);
-                // its shadow on the bottom, far below
-                if (overPit)
+                bool falling = false;
+                if (Pv3D)  // (the 3D view: a slab over a real shaft, Views/ThreeD/ThreeDFloors.cs)
+                    falling = overPit && TdFloorUnder(floorQ, pi, 0.5f * TdFloorPull * sink * sink * FloorSinkTime * FloorSinkTime, a);
+                else if (overPit)  // its shadow on the bottom, far below
                 {
                     for (int k = 0; k < 8; k++)
                         floorLow[k] = pd.Of(floorQ[k]);
                     ConvexFill(floorLow, new Rgba(0f, 0f, 0f, 0.5f * a));
                 }
-                if (sink > 0f && overPit)
+                if (sink > 0f && overPit && !Pv3D)
                 {
                     // falling away: down the shaft and smaller
                     V2 c = ShiftingWalls.Middle(floorQ);
@@ -64,6 +66,8 @@ namespace Arena
                     DrawFloorCracks(floorQ, pose, (uint)i, 0.35f + 0.65f * Mathf.Max(shake, sink > 0f ? 1f : 0f), a);
                 if (f.Kind == FloorKind.Retracting)
                     DrawFloorWarn(floorQ, a, t);
+                if (falling)
+                    PvHoleEnd();
                 if (m.GhostOn(clock) && f.Kind != FloorKind.Crumbling)
                 {
                     ShiftingWalls.Corners(m.NextPose(clock), floorGhost);

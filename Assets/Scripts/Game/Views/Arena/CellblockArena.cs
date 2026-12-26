@@ -36,6 +36,7 @@ namespace Arena
                 LampZ = 53f;
                 Edge = new Color(0.78f, 0.80f, 0.80f, 0.55f);
                 Beyond = new Color(0.10f, 0.11f, 0.125f);
+                Shaft = Slabs; ShaftTint = new Color(1.45f, 1.5f, 1.55f);
             }
 
             public override string Panel(ArRun r, float s, float w, bool whole)

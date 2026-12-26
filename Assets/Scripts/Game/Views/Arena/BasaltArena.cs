@@ -43,6 +43,7 @@ namespace Arena
                 LampZ = 40f;
                 Edge = new Color(0.30f, 0.30f, 0.34f, 0.8f);
                 Beyond = new Color(0.030f, 0.028f, 0.034f);
+                Shaft = new[] { Walls[0], Walls[1] }; ShaftTint = new Color(1.6f, 1.6f, 1.7f);
                 Tints["knob"] = Tints["head"] = new Color(0.84f, 0.85f, 0.87f);
             }
 

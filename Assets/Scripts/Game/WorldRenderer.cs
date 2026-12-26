@@ -456,6 +456,7 @@ namespace Arena
                 }
             segTol = SegTol;
             DrawThrown(t);  // (the 3D view: the ones a melee kill knocked flying, Bodies.cs)
+            DrawFallen(t);  // (and those falling down a pit: Views/ThreeD/ThreeDFalls.cs)
             DrawFrozen3D(t);  // (the 3D view: the ice round frozen enemies, Views/Models/EffectsIce.cs)
             DrawBossFalls(t);  // bosses still falling (BossShow.cs)
             DrawBossShowsOver(t);  // and the air round one coming or falling
@@ -503,6 +504,8 @@ namespace Arena
             {
                 if (p.SwallowT > 0f && !p.Downed)
                     continue;  // inside the Devourer (DevourerLook.cs shows them in its mouth)
+                if (DrawFallingPlayer(p, t))
+                    continue;  // (the 3D view: down a pit, Views/ThreeD/ThreeDFalls.cs)
                 if (LaunchHides(p))
                     continue;  // not landed yet, beamed out or mid Shadow Step: the held weapons and their arms go with the body (LaunchIntro.cs, Recall.cs)
                 PvAloft(HeroAloft(p));  // (the 3D view: leaping)

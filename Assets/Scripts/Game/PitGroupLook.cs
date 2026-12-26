@@ -19,6 +19,8 @@ namespace Arena
             public Solid Box;       // the bounding box (a lone pit's own box)
             public bool Rect;       // the hole is its whole bounding box
             public PitEdge[] Edges; // its outside edge, in runs
+            public PvRect[] Boxes;  // the hole as few boxes, none over another (PitBoxes, Views/Projection/Holes.cs)
+            public PitShaft Shaft;  // its walls as laid for the 3D view (Views/ThreeD/ThreeDPits.cs)
         }
 
         /// A run of a hole's outside edge, A to B (clockwise), `Face` into the hole; whether each end turns a convex corner.

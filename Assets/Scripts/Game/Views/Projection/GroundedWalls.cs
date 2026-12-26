@@ -54,7 +54,8 @@ namespace Arena
             bool was = pvGlowNow;
             pvGlowNow = glow;
             var c0 = c.WithAlpha(0f);
-            float o = at + outward * w;
+            float o = at + outward * w, lo = Mathf.Min(at, o), hi = Mathf.Max(at, o);
+            bool off = alongX ? PvOffHoles(a, lo, b, hi) : PvOffHoles(lo, a, hi, b);  // (none over a pit at its foot: Holes.cs)
             int n = Mathf.Max(1, Mathf.CeilToInt((b - a) / PvSeg));
             for (int k = 0; k < n; k++)
             {
@@ -64,6 +65,8 @@ namespace Arena
                 glCur = c; PvVtx(p0); PvVtx(p1); glCur = c0; PvVtx(q1);
                 glCur = c; PvVtx(p0); glCur = c0; PvVtx(q1); PvVtx(q0);
             }
+            if (off)
+                PvHoleEnd();
             pvGlowNow = was;
         }
 

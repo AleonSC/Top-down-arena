@@ -116,6 +116,8 @@ namespace Arena
             pvDepth = float.MaxValue;
             pvGlowNow = false;
             pvBad = false;
+            pvFallIn = null;
+            PvHoleEnd();
             pvBoxesGot = false;
             if (eye && recording)
             {
@@ -180,7 +182,13 @@ namespace Arena
                 return;
             PvReliefEnd();
             pvMode = 0;
-            PvBodyShadow(at + PvShadowDir * (pvAloft * PvCastLen), r * (1f - Mathf.Min(0.5f, pvAloft / 240f)));  // (CastShadows.cs; off the floor, it slips out from under the body)
+            if (pvFallIn == null)  // (falling down a pit: none)
+            {
+                bool off = PvOffHoles(at, r * 3f + pvAloft);  // (and over one there's no floor to fall on: Holes.cs)
+                PvBodyShadow(at + PvShadowDir * (pvAloft * PvCastLen), r * (1f - Mathf.Min(0.5f, pvAloft / 240f)));  // (CastShadows.cs; off the floor, it slips out from under the body)
+                if (off)
+                    PvHoleEnd();
+            }
             pvMode = 1;
             pvAnchor = at;
             pvLift = lift >= 0f ? lift : r + 2f;
@@ -360,7 +368,7 @@ namespace Arena
         /// A body (radius r) the x-ray looks out for: walls in front of you fade, a hidden body is outlined (3D only).
         void PvMarkBody(V2 at, float r, Color col, bool me, bool ghost = false)
         {
-            if (!pvXray)
+            if (!pvXray || pvFallIn != null)
                 return;
             pvBodies.Add(new PvBody { At = at, R = r, Col = col, Me = me, Ghost = ghost, Group = pvGroup, GroupEnd = int.MaxValue, Depth = (at.X - pvCam.x) * pvFwd.x + (at.Y - pvCam.y) * pvFwd.y });
         }
@@ -494,7 +502,7 @@ namespace Arena
         Vector3 PvPx(V2 p)
         {
             if (pvMode == 0)
-                return PvToCam(p.X, p.Y, 0f);
+                return PvToCam(p.X, p.Y, pvFloorZ);
             if (pvMode == 3)
                 return PvToCam(p.X + pvTopShift.X, p.Y + pvTopShift.Y, pvLift > 1f ? pvLift + pvAloft : pvLift);  // (its ring and tells stay on the floor)
             if (pvMode == 5)
@@ -560,6 +568,11 @@ namespace Arena
                 pvV.RemoveRange(pvV.Count - 3, 3);
                 pvC.RemoveRange(pvC.Count - 3, 3);
                 pvBad = false;
+                return;
+            }
+            if (pvCut != PvCut.None && !PvCutWhole(pvV[pvV.Count - 3], pvV[pvV.Count - 2], v))
+            {
+                PvCutLast();  // (at a hole in the floor: Holes.cs)
                 return;
             }
             int tri = pvV.Count / 3 - 1;
@@ -871,7 +884,7 @@ namespace Arena
         }
 
         /// The 3D view: this frame's lights (shots, blasts, fire, muzzles: LightingLook.cs) on a piece of wall or a prop's side
-        /// (from z0 up to z1) facing them, an added glow strongest at the floor where they are and fading up, worked out at
+        /// (from z0 up to z1; or down, a pit's) facing them, an added glow strongest at the floor where they are and fading up, worked out at
         /// both ends of the piece; a light another wall stands in front of doesn't reach it.
         void PvWallLight(V2 p, V2 q, V2 outward, float z0 = 0f, float z1 = PvWallH)
         {
@@ -908,11 +921,11 @@ namespace Arena
             pvGlowNow = true;
             Color p0 = col.WithAlpha(ap), q0 = col.WithAlpha(aq), p1 = col.WithAlpha(ap * 0.55f), q1 = col.WithAlpha(aq * 0.55f);
             Color p2 = col.WithAlpha(0f), q2 = col.WithAlpha(0f);
-            float zm = Mathf.Min(z1, z0 + PvWallH * 0.4f);
+            float zm = z1 < z0 ? z0 + (z1 - z0) * 0.4f : Mathf.Min(z1, z0 + PvWallH * 0.4f);
             Vector3 a0 = PvToCam(p.X, p.Y, z0), b0 = PvToCam(q.X, q.Y, z0), a1 = PvToCam(p.X, p.Y, zm), b1 = PvToCam(q.X, q.Y, zm);
             glCur = p0; PvVtx(a0); glCur = q0; PvVtx(b0); glCur = q1; PvVtx(b1);
             glCur = p0; PvVtx(a0); glCur = q1; PvVtx(b1); glCur = p1; PvVtx(a1);
-            if (z1 > zm + 0.5f)
+            if (z1 > zm + 0.5f || z1 < z0)
             {
                 Vector3 a2 = PvToCam(p.X, p.Y, z1), b2 = PvToCam(q.X, q.Y, z1);
                 glCur = p1; PvVtx(a1); glCur = q1; PvVtx(b1); glCur = q2; PvVtx(b2);

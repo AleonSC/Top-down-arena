@@ -653,14 +653,23 @@ namespace Arena
             if (k.Draws.Count == 0 && k.Solid + k.See == 0)
                 return;
             int head = gmFrameN, now = Time.frameCount;
-            if (gmFrame.Length < head + 3 + k.PoseN)
-                System.Array.Resize(ref gmFrame, Mathf.NextPowerOfTwo((head + 3 + k.PoseN) / 512 + 1) * 512);
+            var hole = k.Hole == null ? null : PitBoxes(k.Hole);
+            int need = 3 + k.PoseN + (hole == null ? 0 : 1 + hole.Length);
+            if (gmFrame.Length < head + need)
+                System.Array.Resize(ref gmFrame, Mathf.NextPowerOfTwo((head + need) / 512 + 1) * 512);
             bool prop = pvPropNow || (pvMode == 3 && !pvEnemyLid);
             gmFrame[head] = new Vector4(msEye.x, msEye.y, msEye.z, msEdgeW);
             gmFrame[head + 1] = k.Ink;
             gmFrame[head + 2] = new Vector4(msH.x, msH.y, msH.z, 1f - PvLowOf(pvWallNow, prop));
             System.Array.Copy(k.Pose, 0, gmFrame, head + 3, k.PoseN);
-            gmFrameN += 3 + k.PoseN;
+            if (hole != null)  // (after its pose: the opening it's falling through)
+            {
+                int o = head + 3 + k.PoseN;
+                gmFrame[o] = new Vector4(hole.Length, 0f, 0f, 0f);
+                foreach (var b in hole)
+                    gmFrame[++o] = new Vector4(b.X0, b.Y0, b.X1, b.Y1);
+            }
+            gmFrameN += need;
             foreach (var d in k.Draws)
                 d.Mesh.Seen = now;
             PvFigureRun(k, at, prop, head);
@@ -735,7 +744,7 @@ namespace Arena
             var m = Matrix4x4.identity;
             m.m00 = f.At.x; m.m01 = f.At.y; m.m02 = f.At.z;
             m.m10 = f.Head; m.m12 = p.Slice / slices; m.m13 = 1f / slices;
-            m.m20 = f.Kept.Cut ? 1f : 0f; m.m21 = far; m.m22 = 1f / (near - far); m.m23 = faint ? 0f : 1f;
+            m.m20 = f.Kept.Hole != null ? f.Head + 5 + f.Kept.PoseN : f.Kept.Cut ? 1f : 0f; m.m21 = far; m.m22 = 1f / (near - far); m.m23 = faint ? 0f : 1f;
             return m;
         }
 

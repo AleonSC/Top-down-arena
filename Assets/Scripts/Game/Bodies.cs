@@ -143,6 +143,8 @@ namespace Arena
         /// After MsBegin, for a player's body and again for its weapon: leaning into its run or dash, squashed as it stops (MoveFeel.cs), and its Dodge's move.
         void HeroLean(Player p)
         {
+            if (FallLean())
+                return;  // (down a pit: Views/ThreeD/ThreeDFalls.cs)
             if (KtBodyLean(p))
                 return;  // (the Katana's moves: Views/Models/KatanaMoves.cs)
             if (DodgeLean(p))
@@ -454,7 +456,7 @@ namespace Arena
 
         void ClearBodies()
         {
-            swings.Clear(); thrown.Clear(); blasts.Clear(); shotEnds.Clear();
+            swings.Clear(); thrown.Clear(); fallen.Clear(); blasts.Clear(); shotEnds.Clear();
             blowWay = V2.Zero;
             blowHard = 0f;
         }

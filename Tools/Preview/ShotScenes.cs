@@ -3557,11 +3557,19 @@ static partial class Shot {
         if (pcRoom.HasValue) { xg.Expanded.Add(pcRoom.Value); typeof(Game).GetField("expWorld", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(xg, null);
           V2 pm = new V2(pcRoom.Value.X + 300, pcRoom.Value.Y + 300); foreach (var pl in xg.Players.Values) pl.Pos = pl.Disp = pm + new V2(-150f, 0f);
           string pf = Environment.GetEnvironmentVariable("PITFALL");
+          xg.RoomsUp = true;  // (so its pits count already)
           if (pf != null && xg.ActivePits.Length > 0) { float age = float.Parse(pf, System.Globalization.CultureInfo.InvariantCulture); var pit = xg.ActivePits[0]; Player me1 = null; foreach (var pl in xg.Players.Values) { me1 = pl; break; }
             var rim = pit.Pos + new V2(-(pit.Round ? pit.R : pit.HW) - 40f, 0f);  // (last safe ground: just left of the lip)
             xg.Effects.Add(new Effect { Kind = FxKind.PitFall, Pos = pit.Pos + new V2(-8f, 0f), Pos2 = rim, Color = new Rgba(me1.Def.Color.R, me1.Def.Color.G, me1.Def.Color.B, 1f), Radius = me1.Def.HitR, Dur = Game.PitFxDur, T = age });
             me1.Pos = me1.Disp = age < Game.PitDrop ? pit.Pos + new V2(-8f, 0f) : rim; if (age < Game.PitDrop) xg.PitFallT = Game.PitDrop - age;  // (down in the pit, then back on safe ground)
-            if (xg.ActivePits.Length > 1) { var p2 = xg.ActivePits[1]; xg.Effects.Add(new Effect { Kind = FxKind.PitFall, Pos = p2.Pos, Pos2 = p2.Pos, Color = new Rgba(1f, 0.3f, 0.34f, 0.5f), Radius = 16f, Dur = Game.PitFxDur, T = age }); } }
+            if (xg.ActivePits.Length > 1) { var p2 = xg.ActivePits[1]; xg.Effects.Add(new Effect { Kind = FxKind.PitFall, Pos = p2.Pos, Pos2 = p2.Pos, Color = new Rgba(1f, 0.3f, 0.34f, 0.5f), Radius = 16f, Dur = Game.PitFxDur, T = age });
+              string who = Environment.GetEnvironmentVariable("PITFALLOF");  // PITFALLOF=<enemy>: its body falls too (the 3D view: ThreeDFalls.cs)
+              if (who != null) { const System.Reflection.BindingFlags fb = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
+                var fe = (Enemy)typeof(Game).GetMethod("SpawnEnemyAt", fb).Invoke(xg, new object[] { Enum.Parse(typeof(EnemyType), who, true), p2.Pos, 0f, 0, false }); fe.SpawnT = 0f; fe.Spawning = false; fe.Disp = fe.Pos; xg.Enemies.Remove(fe.Id);
+                var fxe = xg.Effects[xg.Effects.Count - 1]; fxe.Pos2 = p2.Pos + new V2(-90f, -30f); fxe.Radius = fe.Radius;
+                var ft = typeof(ArenaApp).GetNestedType("Fallen", fb); object fb0 = Activator.CreateInstance(ft); Action<string, object> put = (k, v) => ft.GetField(k).SetValue(fb0, v);
+                put("Fx", fxe); put("E", fe); put("From", p2.Pos); put("Way", new V2(0.95f, 0.3f)); put("Pit", 1); put("R", fe.Radius); put("Turn", 5.6f); put("Col", fe.Def.Color); put("At", (float)typeof(ArenaApp).GetField("juiceClock", fb).GetValue(app) - age);
+                typeof(ArenaApp).GetField("juiceGame", fb).SetValue(app, xg); var fl = typeof(ArenaApp).GetField("fallen", fb).GetValue(app); fl.GetType().GetMethod("Add").Invoke(fl, new[] { fb0 }); } } }
         }
         else Console.Error.WriteLine("PITCELL: no one-cell spot");
       }
@@ -3608,8 +3616,9 @@ static partial class Shot {
         }
         xg.ExpansionWorld.Floors = fl.ToArray();
         var crumbles = (System.Collections.Generic.Dictionary<int, float>)typeof(Game).GetField("crumbleAt", bf).GetValue(xg);
+        typeof(Game).GetField("crumbleOf", bf).SetValue(xg, xg.ExpansionWorld.Floors);  // (or they're whole again as the game first looks)
         crumbles[1] = fclock - Game.CrumbleShake * 0.7f;  // (shaking)
-        crumbles[3] = fclock - Game.CrumbleShake - 1.2f;  // (crumbled away)
+        crumbles[3] = fclock - Game.CrumbleShake - (Environment.GetEnvironmentVariable("FLOORSINK") != null ? F(Environment.GetEnvironmentVariable("FLOORSINK")) : 1.2f);  // (crumbled away; FLOORSINK=<s>: that long ago)
         V2 between = (xg.ExpansionWorld.Pits[0].Pos + xg.ExpansionWorld.Pits[1].Pos) * 0.5f; foreach (var pl in xg.Players.Values) pl.Pos = pl.Disp = between;
       }
       string roomPiece = Environment.GetEnvironmentVariable("ROOMPIECE");  // ROOMPIECE=<room name>: that hand-made room built as a piece by the core (its first set, as drawn), as the ROOMS tab's TEST does; everyone in its middle

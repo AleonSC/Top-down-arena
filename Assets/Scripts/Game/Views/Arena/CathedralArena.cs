@@ -40,6 +40,7 @@ namespace Arena
                 LampReach = 190f;
                 LampZ = 50f;
                 Beyond = new Color(0.055f, 0.048f, 0.072f);
+                Shaft = Bricks; ShaftTint = new Color(1.8f, 1.7f, 1.95f);
                 Tints["cope"] = new Color(0.80f, 0.79f, 0.80f);
                 Tints["lid"] = new Color(1.12f, 1.12f, 1.07f);
                 Tints["chesttop_moon"] = Tints["chesttop_sun"] = Tints["chestside_moon"] = Tints["chestside_sun"] = new Color(1.22f, 1.18f, 1.12f);

@@ -47,6 +47,7 @@ namespace Arena
                 LampReach = 124f;
                 LampZ = 40f;
                 Beyond = new Color(0.030f, 0.055f, 0.070f);
+                Shaft = Stones; ShaftTint = new Color(1.8f, 1.95f, 2.0f);
             }
 
             // --- Standing things ----------------------------------------------------------------------------------------------------------------

@@ -17,6 +17,7 @@ partial class Shot {
     var part = env.Split(','); glitchScene = part[0].Split(':')[0];
     if (glitchScene == "run") glitchWave = int.Parse(part[0].Split(':')[1]);
     ArenaApp.ArByHand = glitchScene != "run" && glitchScene != "start";
+    if (Environment.GetEnvironmentVariable("PITCELL") != null || Environment.GetEnvironmentVariable("FLOORCELL") != null) { ArenaApp.ArLoadFrom = ArenaApp.ArCrashAt = host.Game.Players[1].Pos; GlitchAges(host.Game, part.Length > 1 ? F(part[1]) : -0.5f); return; }  // (their own scene, at that stage of the arena)
     var g = host.Game; g.Bullets.Clear(); g.Enemies.Clear(); g.Zones.Clear();
     if (Environment.GetEnvironmentVariable("REDUCED") != null) set("fxReduced", true);
     glitchBossAt = ArenaApp.ArCrashAt = new V2(985f, 440f); ArenaApp.ArLoadFrom = new V2(800f, 440f);

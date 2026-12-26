@@ -180,6 +180,7 @@ namespace Arena
             const int n = 28;
             bool was = pvGlowNow;
             pvGlowNow = true;
+            bool off = PvOffHoles(at, r + 27f);  // (none over a pit: Projection/Holes.cs)
             Rgba full = role.WithAlpha(0.6f * role.A), half = role.WithAlpha(0.27f * role.A), gone = role.WithAlpha(0f);
             float r0 = r + 5f, r1 = r + 13f, r2 = r + 27f;  // full under the body, eased out past its ring
             for (int i = 0; i < n; i++)
@@ -191,6 +192,8 @@ namespace Arena
                 VTri(at + a * r2, gone, at + b * r2, gone, at + b * r1, half);
                 VTri(at + a * r2, gone, at + b * r1, half, at + a * r1, half);
             }
+            if (off)
+                PvHoleEnd();
             pvGlowNow = was;
         }
 

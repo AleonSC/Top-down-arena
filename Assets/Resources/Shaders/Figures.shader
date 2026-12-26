@@ -32,10 +32,31 @@ Shader "Hidden/ArenaFigures"
         float3 at : TEXCOORD2;
         float4 way : TEXCOORD3;    // out of its surface; how hard it shines (-1: not lit any more)
         float4 eye : TEXCOORD4;    // toward the camera; 1: only its front shows (the solids built in code have no others)
-        float4 mid : TEXCOORD5;    // halfway between the light and the eye; 1: cut off at the floor (a boss climbing out of it)
+        float4 mid : TEXCOORD5;    // halfway between the light and the eye; 1: cut off at the floor (a boss climbing out of it), 2 and up: falling down a pit (Pit)
     };
 
     float4 Texel(int i) { return _GmPose.Load(int3(i & 511, i >> 9, 0)); }
+
+    /// Falling down a pit (GmDrawKept): how much of it, over 0 or not, is seen at a place `down` it (the camera's space): what's over the floor, and under
+    /// it what the eye meets through the opening, whose boxes stand in _GmPose at `from`: how many, then each (x, y to x, y).
+    float Pit(int from, float4 at)
+    {
+        float up = dot(_PvWorldZ, at);
+        if (up >= 0)
+            return 1;
+        float over = _PvWorldZ.w / (_PvWorldZ.w - up);  // (how far along the way from the eye it goes through the floor)
+        float2 eye = float2(_PvWorldX.w, _PvWorldY.w), here = eye + (float2(dot(_PvWorldX, at), dot(_PvWorldY, at)) - eye) * over;
+        int n = min(24, (int)Texel(from).x);
+        float seen = -1;
+        [loop]
+        for (int k = 1; k <= n; k++)
+        {
+            float4 box = Texel(from + k);
+            if (here.x >= box.x && here.y >= box.y && here.x <= box.z && here.y <= box.w)
+                seen = 1;
+        }
+        return seen;
+    }
 
     /// As MsShade: soft light from the upper left, a cool shade, a shine, a cold rim where it turns from the camera.
     float3 Shade(float3 c, float3 n, float gloss, float3 eye, float3 mid)
@@ -51,7 +72,7 @@ Shader "Hidden/ArenaFigures"
     {
         float4 feet = unity_ObjectToWorld[0];   // in the camera's space; w: 0 itself, 1 its edge, 2 its shape alone; 3, 4, 5 its see-through parts, their shape alone, their edge
         float4 where = unity_ObjectToWorld[1];  // where its pose and this model's groups start in _GmPose; its slice of the depth: from, how much
-        float4 deep = unity_ObjectToWorld[2];   // x: 1, only what's over the floor shows; y, z: the depths it spans (one over the far end's, one over the difference); w: 0 it's faint
+        float4 deep = unity_ObjectToWorld[2];   // x: 1, only what's over the floor shows; 2 and up, it's falling down a pit whose opening stands in _GmPose at this less 2; y, z: the depths it spans (one over the far end's, one over the difference); w: 0 it's faint
         float mode = feet.w;
         int head = (int)where.x;
         float4 look = Texel(head), ink = Texel(head + 1), shine = Texel(head + 2);  // toward the camera and its edge's width; its edge's colour; halfway to the light and how much it fades at the bottom
@@ -160,7 +181,10 @@ Shader "Hidden/ArenaFigures"
     float4 Frag(Lit i) : SV_Target
     {
         if (i.mid.w > 0)
-            clip(dot(_PvWorldZ, float4((i.at.xy - _PvLens.xy * i.at.z) / _PvLens.z, i.at.z, 1)));
+        {
+            float4 there = float4((i.at.xy - _PvLens.xy * i.at.z) / _PvLens.z, i.at.z, 1);
+            clip(i.mid.w < 1.5 ? dot(_PvWorldZ, there) : Pit((int)(i.mid.w - 1.5), there));
+        }
         if (i.eye.w > 0)
         {
             // the face's own way, turned to the camera: against the way out of the surface, it's seen from behind (told so and not by the

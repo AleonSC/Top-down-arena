@@ -46,6 +46,7 @@ namespace Arena
                 LampReach = 200f;
                 LampZ = 54f;
                 Beyond = new Color(0.050f, 0.044f, 0.056f);
+               
                 for (int i = 0; i < 3; i++) { Tints["lid" + i + "_sun"] = new Color(0.98f, 1f, 1.12f); Tints["lid" + i + "_moon"] = new Color(1f, 0.97f, 0.87f); }
                 foreach (var gold in new[] { "cope_sun", "cornice_sun", "rail_sun", "wings_sun", "bezel_sun" })
                     Tints[gold] = new Color(0.95f, 0.95f, 1.02f);
@@ -199,6 +200,7 @@ namespace Arena
             // --- On top -----------------------------------------------------------------------------------------------------------------------
 
             public override string TopAt(float x, float y, float cx, float cy) => ArOneOf(Lids[Half(y)], cx, cy, 11);
+            public override string ShaftAt(float x, float y, int row) => ArOneOf(Blocks[Half(y)], x + row * 31f, y - row * 17f, 71);
 
             /// The cornice from above, its edge out over the wall's face.
             public override bool DressEdge(ArenaApp a, ArPiece top, bool alongX, float line, float from, float to, float way)

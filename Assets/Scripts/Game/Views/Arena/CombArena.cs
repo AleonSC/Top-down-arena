@@ -44,6 +44,7 @@ namespace Arena
                 LampReach = 185f;
                 LampZ = 50f;
                 Beyond = new Color(0.075f, 0.060f, 0.055f);
+                Shaft = new[] { "comb_oo", "comb_oc", "comb_co" }; ShaftLow = 0.14f; ShaftHigh = 0.80f; ShaftTint = new Color(1.0f, 0.86f, 0.78f);
                 Tints["driptop"] = Tints["pool"] = new Color(0.68f, 0.70f, 0.9f);
                 Tints["drip"] = new Color(0.68f, 0.70f, 0.5f);
                 Tints["burr"] = new Color(0.72f, 0.72f, 0.8f);
