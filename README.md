@@ -1424,6 +1424,8 @@ Rarer cards show up a bit more often as you level. All the numbers live in
   breaks where it lands, a quarter of a second later (bosses keep their own deaths). One that meets a **wall** on the way smacks into it, slides down
   and breaks there; an enemy shoved into a wall alive jolts off it. Big weapons do all of it in full, medium ones about two thirds, small
   ones 40%. It's on your screen only: where enemies really are doesn't change. Reduced effects leaves the bodies still.
+- **Thrown weapons** (3D view): what you throw flies as the thing you held (stars, kunai, needles, charms, boulders, arrows), turning and rolling;
+  earth spears, grenades, senbon, caltrops, paper cranes and the enemies' daggers and burning bottles are models too
 - **Dodge moves** (3D view): each class dodges its own way, weapon and all. Soldier: a shoulder roll. Ninja: a flip in the air. Knight: a
   shoulder barge. Engineer: a feet-first slide. Hemomancer: a low swoop. Summoner: a bound. Elementalist and Arcanist: a spin, one
   each way. The dodge itself is the same for all of them (distance, safe time, where you aim). Reduced effects keeps the plain slide.

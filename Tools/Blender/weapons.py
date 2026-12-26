@@ -1,9 +1,9 @@
 """The players' weapons in Blender, a file a class: weapon_knight.py, weapon_soldier.py, ... `Tools/Blender/build.sh weapons [Knight ...]` writes
-Assets/Resources/Models/Weapons<Class>.bytes (those, or all eight); held and swung by Game/Views/Models/WeaponBlender.cs. Their frame and the
+Assets/Resources/Models/Weapons<Class>.bytes (those, or all nine: weapon_thrown.py is what nobody holds); held and swung by Game/Views/Models/WeaponBlender.cs. Their frame and the
 shapes they share: weapon_kit.py."""
 import importlib, sys, time
 
-ALL = ('Soldier', 'Engineer', 'Knight', 'Ninja', 'Elementalist', 'Summoner', 'Hemomancer', 'Arcanist')
+ALL = ('Soldier', 'Engineer', 'Knight', 'Ninja', 'Elementalist', 'Summoner', 'Hemomancer', 'Arcanist', 'Thrown')
 
 if __name__ == '__main__':
     out, names = sys.argv[1], sys.argv[2:] or ALL

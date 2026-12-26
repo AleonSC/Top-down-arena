@@ -122,6 +122,11 @@ namespace Arena
                 }
                 case Defs.RailSpikeShot:
                     if (fxOn) { TaperTrail(b, 8, 4f, new Rgba(0.6f, 0.8f, 1f), 0.7f); GlowDisc(b.Pos, 14f, SpikeSteel, 0.35f); }
+                    if (ShotFlies("RailspikeSpike", b))  // (the 3D view: Views/Models/ShotModels.cs)
+                    {
+                        ShotPart("RailspikeSpike", b, b.Pos, dir.Angle, 1.2f, drop: 3f);
+                        return true;
+                    }
                     Line(b.Pos - dir * 16f, b.Pos + dir * 8f, 3f, SpikeSteel);
                     Line(b.Pos + dir * 8f, b.Pos + dir * 14f, 1.5f, Rgba.White);
                     return true;

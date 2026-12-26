@@ -284,6 +284,11 @@ namespace Arena
             PvShotUp(z);
             for (int g = 3; g >= 1; g--)
                 ClotFan(at + back * (g * 9f), r * (1f - g * 0.12f), t, b.Id + g, ClotMid.WithAlpha(0.18f * (4 - g) / 3f));
+            if (ShotFlies("GoreClot", b))  // (the 3D view: Views/Models/ShotModels.cs)
+            {
+                ShotRolling("GoreClot", b, at, b.Vel.Angle, r / 4.4f, t * 4f + b.Id);
+                return;
+            }
             DrawClotBlob(at, r, t * 1.6f, b.Id * 0.7f, 0.6f, BloodRim(b.Owner));
         }
 

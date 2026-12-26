@@ -236,6 +236,11 @@ namespace Arena
                 case WeaponId.NeedleSwarm:
                     // A needle thrown out of the swarm (the Alt): a fading red streak, then the swarm's needle (NeedleSwarmLook.cs).
                     Line(b.Pos - dir * 26f, b.Pos - dir * 8f, 1.2f, new Rgba(0.73f, 0.06f, 0.16f, 0.35f));
+                    if (ShotFlies("SwarmNeedle", b))  // (the 3D view: Views/Models/ShotModels.cs)
+                    {
+                        ShotPart("SwarmNeedle", b, b.Pos - dir * 3f, dir.Angle, 1.5f, 0f, t * 8f + b.Id);
+                        return true;
+                    }
                     Line(b.Pos - dir * 9f, b.Pos + dir * 3f, 5f, new Rgba(0.59f, 0.04f, 0.11f, 0.22f));
                     Line(b.Pos - dir * 9f, b.Pos + dir * 2f, 2f, new Rgba(0.73f, 0.06f, 0.16f, 0.95f));
                     Line(b.Pos, b.Pos + dir * 3.5f, 1.1f, new Rgba(1f, 0.47f, 0.51f, 0.9f));
@@ -248,6 +253,11 @@ namespace Arena
                 case WeaponId.IceShards:
                 {
                     // An ice shard: a faceted kite, pale above and deep blue below, with a white ridge down the middle.
+                    if (ShotFlies("IceShard", b))  // (the 3D view: Views/Models/ShotModels.cs)
+                    {
+                        ShotPart("IceShard", b, b.Pos, dir.Angle, 1.8f, 0f, t * 5f + b.Id);
+                        return true;
+                    }
                     IceShard(b.Pos, dir, 11f, 4f, 1f);
                     Line(b.Pos - dir * 3f, b.Pos + dir * 10f, 1f, Rgba.White.WithAlpha(0.9f));
                     return true;

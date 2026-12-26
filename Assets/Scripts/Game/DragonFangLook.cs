@@ -77,7 +77,15 @@ namespace Arena
                 return;
             }
             FangBody(path, 100f + 380f * f, f, t);
+            fangSolid = rlOn && rlShot && WpReady && WpFind("Kunai", Kit.Ninja) != null;  // (the 3D view: its kunai is the one the hand held)
             DrawFangDragon(fangPts, f, t, tr.Snap / 0.18f);
+            if (fangSolid && ShotFlies("Kunai", b))
+            {
+                float u = 11f + 12f * f;
+                wpHot = f > 0.5f ? new Rgba(1f, 0.69f, 0.38f, f - 0.3f) : default(Rgba);
+                ShotPart("Kunai", b, b.Pos + dir * (u * 0.6f), dir.Angle, u / 11f);
+            }
+            fangSolid = false;
         }
 
         readonly Dictionary<int, float> kunaiThrown = new Dictionary<int, float>();  // juiceClock of each player's last throw
@@ -186,6 +194,8 @@ namespace Arena
         }
 
         static float FangWidth(int i, int n, float w) => w * Mathf.Pow(1f - i / Mathf.Max(1f, n - 1f), 0.72f) * (i < 4 ? 0.78f + 0.055f * i : 1f) + 0.8f;
+
+        bool fangSolid;  // the kunai in its jaws is drawn after it, as the model
 
         /// The dragon along pts (pts[0] the head, at the kunai): glow, fire body, scales, flames, legs, tail, head.
         void DrawFangDragon(List<V2> pts, float f, float t, float snap)
@@ -328,7 +338,8 @@ namespace Arena
                     prev = nx;
                 }
             }
-            DrawFangBlade(P(-u * 0.5f, 0f), fwd, u * (2.5f + 0.4f * f), f);
+            if (!fangSolid)
+                DrawFangBlade(P(-u * 0.5f, 0f), fwd, u * (2.5f + 0.4f * f), f);
             var horn = new Rgba(0.95f, 0.77f, 0.42f);
             for (int s = -1; s <= 1; s += 2)
             {

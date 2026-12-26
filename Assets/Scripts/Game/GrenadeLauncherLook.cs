@@ -517,6 +517,11 @@ namespace Arena
             float sc = 1f + z / 90f;
             pvShotRise = GlNadeUp(b);
             PvShotUp(z);
+            if (ShotFlies("Grenade", b, ThrownFile))  // (the 3D view: Views/Models/ShotModels.cs)
+            {
+                ShotRolling("Grenade", b, at + new V2(0f, -z), b.Vel.Angle, 1.15f, b.Id * 1.7f + (b.Life0 - b.Life) * (phase == 0 ? 14f : 7f));
+                return;
+            }
             GlShell(at + new V2(0f, -z), 3.2f * sc, b.Id * 1.7f + (b.Life0 - b.Life) * (phase == 0 ? 14f : 7f));
         }
 

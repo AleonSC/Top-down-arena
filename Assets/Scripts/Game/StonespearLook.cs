@@ -253,7 +253,7 @@ namespace Arena
                 float g, lift, ang;
                 V2 at;
                 SsPose(p, kv.Key, kv.Value, impact, out at, out ang, out lift, out g);
-                if (g > 0f)
+                if (g > 0f && !SsSpearModel(at, ang, lift, 1f, g, kv.Key, t, MsHeroEdge(p.Def.Color)))
                     SsSpearShape(at, ang, SsLen, g, 1f, kv.Key, t, false);
             }
         }
@@ -329,6 +329,22 @@ namespace Arena
             Tri(P(-h + 2f, -4f), P(-h - 4f, 3f), P(-h + 3f, 4f));
         }
 
+        /// The spear as a model by itself (the 3D view): hovering, or spent; `size`: how much of it there is. False: draw it as before.
+        bool SsSpearModel(V2 at, float ang, float z, float alpha, float size, int idx, float t, Rgba? edge = null)
+        {
+            wpHot = SsHeat(idx, t);
+            if (WpLoose("StoneSpear", at, ang, z, alpha, size, SsRoll(idx), edge: edge, file: ThrownFile))
+                return true;
+            wpHot = default(Rgba);
+            return false;
+        }
+
+        /// How a spear lies round its own length, each its own way, a cracked side up.
+        static float SsRoll(int idx) => 0.4f * Mathf.Sin(idx * 2.7f) - 0.3f;
+
+        /// The glow in a spear's cracks, pulsing.
+        static Rgba SsHeat(int idx, float t) => SsGlow.Mix(Rgba.White, 0.25f + 0.25f * Mathf.Sin(t * 5f + idx));
+
         /// A thrown spear (Defs.StoneSpear, from DrawSmallShotLook): its trail, its shadow and the spear, glowing.
         void DrawStoneSpearShot(Bullet b, float t)
         {
@@ -342,6 +358,13 @@ namespace Arena
                     Line(s.Trail[i - 1], s.Trail[i], 5f * k, SsGlow.WithAlpha(0.35f * k));
                 }
             float lift = Mathf.Max(4f, 18f - (b.Life0 - b.Life) * 30f);
+            if (ShotFlies("StoneSpear", b, ThrownFile))  // (the 3D view: Views/Models/ShotModels.cs)
+            {
+                SsShadow(b.Pos, ang, 0f, 1f, 0.3f);
+                wpHot = SsHeat(b.Id, t);
+                ShotPart("StoneSpear", b, b.Pos, ang, 1f, 0f, SsRoll(b.Id));
+                return;
+            }
             SsShadow(b.Pos, ang, lift, 1f, 0.35f);
             SsSpearShape(b.Pos, ang, SsLen, 1f, 1f, b.Id, t, true);
         }
@@ -356,7 +379,8 @@ namespace Arena
                 float len = gh.Stuck ? SsLen * (1f - gh.Age * 0.4f) : SsLen * Mathf.Max(0.05f, 1f - gh.Age * 1.5f);
                 if (gh.Stuck)
                     SsShadow(gh.Pos, gh.Ang, 0f, 1f, 0.25f * a);
-                SsSpearShape(gh.Pos, gh.Ang, len, 1f, Mathf.Max(0f, a), 0, t, false);
+                if (!SsSpearModel(gh.Pos, gh.Ang, gh.Stuck ? 3f : 6f, Mathf.Max(0f, a), len / SsLen, 0, t))
+                    SsSpearShape(gh.Pos, gh.Ang, len, 1f, Mathf.Max(0f, a), 0, t, false);
                 if (!gh.Stuck && gh.Age < 0.2f)
                 {
                     float k = gh.Age / 0.2f;

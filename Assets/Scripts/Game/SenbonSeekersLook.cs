@@ -138,7 +138,10 @@ namespace Arena
                     Line(a, e, 1f + f * 3.5f, SbInkCol.WithAlpha(f * 0.85f));
                     Line(a, e, 1f, SbVenomCol.WithAlpha(f * 0.4f));
                 }
-            DrawSenbonNeedle(b.Pos, d.Angle, 19f, 1f, 0.15f);
+            if (ShotFlies("Senbon", b, ThrownFile))  // (the 3D view: Views/Models/ShotModels.cs)
+                ShotPart("Senbon", b, b.Pos, d.Angle, 1.2f);
+            else
+                DrawSenbonNeedle(b.Pos, d.Angle, 19f, 1f, 0.15f);
             if (sbTrails.Count > 24)  // forget the trails of needles gone
             {
                 sbStale.Clear();
