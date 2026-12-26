@@ -34,7 +34,7 @@ namespace Arena
             MsBeginHere(u * MsHeroU, MsHeroEdge(figP.Def.Color));
             HeroLean(figP);  // Bodies.cs
             int pose = MsHeroPose(figR, figL, figArms);
-            if (!MsAgain(MsHeroKey(figP.Id, 0), mAim, pose))
+            if (!MsHeroAgain(figP.Id, mAim, pose))
             {
                 MsHero(figP, figRole, figR, figL, figArms, HeroOf(figP.Kit) != null || !LookDrawsPauldrons(figP), figT);
                 MsEnd(MsHeroKey(figP.Id, 0), mAim, pose);

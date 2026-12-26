@@ -32,6 +32,18 @@ namespace Arena
         static int MsHeroKey(int id, int part) => MsHeroIds - id * 8 - part;
         const int MsHeroIds = -100000;  // (theirs are this and under)
 
+        /// MsAgain for a player's body: drawn as it was built a frame ago, it still tells its weapon where it stands now (WpFlush, WeaponBlender.cs).
+        bool MsHeroAgain(int id, float aim, int pose)
+        {
+            if (!MsAgain(MsHeroKey(id, 0), aim, pose))
+                return false;
+            if (wpBodies.TryGetValue(id, out var b))
+            {
+                b.At = mO; b.Frame = DrawnFrame;
+            }
+            return true;
+        }
+
         /// Its hands' places as a phase: moved, it's built again at once (MsAgain).
         static int MsHeroPose(Vector3 r, Vector3 l, bool arms) =>
             !arms ? -1 : Mathf.RoundToInt(r.x) + 64 * (Mathf.RoundToInt(r.y) + 64 * (Mathf.RoundToInt(l.x) + 64 * Mathf.RoundToInt(l.y)));
