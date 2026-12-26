@@ -17,14 +17,14 @@ namespace Arena
         public float[] Bias;        // a triangle's: how far ahead of its place it is drawn (a button on a coat)
 
         static int made;
-        public int Id = ++made;                // (GpuModels.cs: which groups a figure draws)
+        public int Id = System.Threading.Interlocked.Increment(ref made);                // (GpuModels.cs: which groups a figure draws)
         internal ArenaApp.GmShape Shape;       // as the graphics card takes it
 
         /// The same shape, each corner's colour through `dye`.
         public BmPart Dyed(System.Converter<Rgba, Rgba> dye)
         {
             var p = (BmPart)MemberwiseClone();
-            p.Id = ++made;
+            p.Id = System.Threading.Interlocked.Increment(ref made);
             p.Shape = null;
             p.C = System.Array.ConvertAll(C, dye);
             return p;
@@ -41,9 +41,31 @@ namespace Arena
         {
             if (loaded.TryGetValue(name, out var m))
                 return m;
+            if (coming.TryGetValue(name, out var read))
+            {
+                coming.Remove(name);
+                return loaded[name] = read.Result;
+            }
             var file = Resources.Load<TextAsset>("Models/" + name);
             loaded[name] = m = file == null ? null : new BmModel(file.bytes);
             return m;
+        }
+
+        static readonly Dictionary<string, System.Threading.Tasks.Task<BmModel>> coming = new Dictionary<string, System.Threading.Tasks.Task<BmModel>>();
+
+        /// Reads that model on another thread, ahead of its first drawing: a big one takes 20 to 50 ms.
+        public static void Ready(string name)
+        {
+            if (loaded.ContainsKey(name) || coming.ContainsKey(name))
+                return;
+            var file = Resources.Load<TextAsset>("Models/" + name);
+            if (file == null)
+            {
+                loaded[name] = null;
+                return;
+            }
+            byte[] bytes = file.bytes;
+            coming[name] = System.Threading.Tasks.Task.Run(() => new BmModel(bytes));
         }
 
         BmModel dawn;

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Arena
@@ -29,6 +30,44 @@ namespace Arena
                 PlayerPrefs.SetInt("ability_blender", value ? 1 : 0);
                 PlayerPrefs.Save();
             }
+        }
+
+        /// The models an ability brings in, where that isn't one of its own name.
+        static readonly Dictionary<AbilityId, string> AbModels = new Dictionary<AbilityId, string>
+        {
+            [AbilityId.Airstrike] = "Jet", [AbilityId.AlphaCall] = "WolfAlpha", [AbilityId.ArmorDrop] = "ArmorCrate",
+            [AbilityId.AttackHelicopter] = "Helicopter", [AbilityId.Ballista] = "Ballista BallistaBolt", [AbilityId.BambooGrove] = "BambooStalk",
+            [AbilityId.Bastion] = "VectorBlock", [AbilityId.BatSwarm] = "Bat", [AbilityId.BloodGarden] = "BloodSapling",
+            [AbilityId.BloodRavager] = "RavagerLeg", [AbilityId.BloodRitual] = "BloodImp", [AbilityId.BonePhalanx] = "BoneSoldier",
+            [AbilityId.BonePrison] = "PrisonRib", [AbilityId.Breach] = "BreachHammer", [AbilityId.BroodQueen] = "BroodQueen Broodling",
+            [AbilityId.CaltropRun] = "Caltrop", [AbilityId.CannonCall] = "Cannonball", [AbilityId.CavalryCall] = "Lancer",
+            [AbilityId.CeremonialArmor] = "CerePlate", [AbilityId.ChaliceOfLife] = "Chalice", [AbilityId.ClotCrystals] = "ClotCrystal",
+            [AbilityId.CrimsonHarvest] = "HarvestOrb", [AbilityId.DeployableCover] = "Cover", [AbilityId.DeployableTurret] = "DeployTurret",
+            [AbilityId.DragonsDogma] = "SpiritDragon", [AbilityId.Earthquake] = "Burrower", [AbilityId.FieldHospital] = "Shrine",
+            [AbilityId.FiveShadowGong] = "ShadowGong", [AbilityId.ForbiddenPath] = "ForbiddenBeast", [AbilityId.Fortress] = "RampartPlate",
+            [AbilityId.GolemWall] = "BasaltGolem", [AbilityId.HeartOfTheSwarm] = "BloodHeart", [AbilityId.HolyLanceRain] = "HolyLance",
+            [AbilityId.HoneyRaid] = "HoneyBee", [AbilityId.HundredPaperCranes] = "WeaponsThrown", [AbilityId.JuggernautSuit] = "JuggPlate",
+            [AbilityId.LastStand] = "ShieldPlate", [AbilityId.Legion] = "Wolf", [AbilityId.MammothFall] = "Mammoth", [AbilityId.Medkit] = "Gadgets",
+            [AbilityId.MendingWeb] = "MendingSpider", [AbilityId.MeteorCall] = "Meteor", [AbilityId.OctopusFamiliar] = "Octopus",
+            [AbilityId.RockGloves] = "RockGlove", [AbilityId.RocketDrop] = "RocketPod", [AbilityId.RodCage] = "StormRod",
+            [AbilityId.RodentMinigun] = "Mouse Rat Hamster RodentPortal", [AbilityId.RunicArray] = "SpectralBlade",
+            [AbilityId.SacrificialRitual] = "BloodHeart", [AbilityId.SafeRoom] = "Gadgets", [AbilityId.ScytheThrow] = "Scythes",
+            [AbilityId.SenbonSeekers] = "WeaponsThrown", [AbilityId.ShieldWall] = "ShieldPlate", [AbilityId.SleepyCat] = "SleepyCat SleepyCatNap",
+            [AbilityId.SpiritWard] = "Talisman", [AbilityId.Stampede] = "Bison Boar Stag", [AbilityId.SupplyDrop] = "SupplyCrate",
+            [AbilityId.TacticalVest] = "Gadgets", [AbilityId.Titan] = "RuneGolem", [AbilityId.Turret] = "Sentry",
+            [AbilityId.VectorWall] = "VectorBlock", [AbilityId.WarhornVolley] = "Warhorn",
+        };
+        readonly HashSet<AbilityId> abReady = new HashSet<AbilityId>();
+
+        /// The models of p's abilities, read before the first cast needs them (the 3D view; DrawPlayer).
+        void AbReady(Player p)
+        {
+            if (!AbilityBlender)
+                return;
+            foreach (var s in p.Slots)
+                if (s.Id != AbilityId.None && abReady.Add(s.Id))
+                    foreach (string name in (AbModels.TryGetValue(s.Id, out string made) ? made : s.Id.ToString()).Split(' '))
+                        BmModel.Ready(name);
         }
 
         /// The model to pose next; false: none, or switched off (the older figure then).

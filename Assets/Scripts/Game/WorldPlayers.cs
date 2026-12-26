@@ -10,6 +10,8 @@ namespace Arena
     {
         void DrawPlayer(Player p, float t, bool preview = false)
         {
+            if (!preview && Pv3D)
+                AbReady(p);  // (Views/Models/AbilityBlender.cs)
             if (!preview && DrawStatue(p, t))
                 return;  // Possess: the body stands as a statue where you cast (PossessLook.cs)
             if (!preview && !p.Downed && DrawForbiddenBeast(p, t))
