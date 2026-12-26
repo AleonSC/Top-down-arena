@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Arena
@@ -9,14 +10,15 @@ namespace Arena
     ///   slow field   a coil plate a square, a gravity anchor on each corner, the field's net hanging over it and dipping to the floor round each player
     ///   set laser    a post at each end, the beam between their muzzles and its red wash on the floor; a sweeping one's posts ride rails, a spinning
     ///                one's are carried round a hub on two arms
-    ///   trapdoor     (open) a hole in true perspective: the slab's thickness, a panelled shaft, two leaves hanging from their hinges; nothing in it needs a model
+    ///   trapdoor     (open) a pit's own shaft (ThreeD/ThreeDPits.cs), the arena's walls breaking up into the hologram; its two leaves hang in it, the floor they
+    ///                were cut from still on them; who steps on it falls down it (ThreeD/ThreeDFalls.cs). Nothing in it needs a model
     /// The turrets are in TurretModels.cs. They share the abilities' switch (AbilityBlender).
     public partial class ArenaApp
     {
         const int TrapThings = 57000000;          // (their ids for MsThingBegin: + the how-manyeth this frame)
         const float SpikeTall = 20f;              // a point's height over its plate (as modelled)
         const float LaserZ = 16f, LaserMuzzle = 13f;  // a post's beam: how high, how far out from its middle (as modelled)
-        const float TrapdoorDeep = 130f, TrapdoorSlab = 7f, TrapdoorThick = 4f;
+        const float TrapdoorThick = 4f;
         int trapThingN;
         bool trapsReady;
 
@@ -363,116 +365,107 @@ namespace Arena
 
         // --- The trapdoor ----------------------------------------------------------------------------------------------------
 
-        readonly V2[] holeA = new V2[12], holeB = new V2[12];
-        V2 holeLo, holeHi;
+        struct TrapdoorOpen { public V2 Pos; public float HX, HY, Open; }
+        readonly List<TrapdoorOpen> trapdoorsOpen = new List<TrapdoorOpen>();  // those not shut, this frame: no shadow falls on one that's open far enough (PvOffHoles), a body falls down it
+        readonly Dictionary<long, PitGroup> trapdoorHoles = new Dictionary<long, PitGroup>();  // each one's hole, by place (TrapdoorKey)
 
-        /// Where on the floor's plane something under it is seen, through the hole.
-        V2 HoleAt(Vector3 p)
+        PitGroup TrapdoorHole(V2 c, float hx, float hy)
         {
-            float k = pvCam.z / (pvCam.z - p.z);
-            return new V2(pvCam.x + (p.x - pvCam.x) * k, pvCam.y + (p.y - pvCam.y) * k);
+            long key = TrapdoorKey(c);
+            if (trapdoorHoles.TryGetValue(key, out var g) && g.Box.HW == hx && g.Box.HH == hy)
+                return g;
+            var box = World.Box(c.X - hx, c.Y - hy, c.X + hx, c.Y + hy);
+            return trapdoorHoles[key] = new PitGroup { Pits = new int[0], In = new[] { box }, Box = box, Rect = true };
         }
 
-        /// A flat piece under the floor, cut to what shows through the hole.
-        void HoleQuad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Rgba col)
+        /// A trapdoor `open` this far (over 0), in the 3D view: a pit's own shaft (ThreeD/ThreeDPits.cs), its leaves hanging in it. False: draw it flat.
+        bool PvTrapdoorOpen(V2 c, float hx, float hy, float open, float t)
         {
-            V2[] from = holeA, to = holeB;
-            from[0] = HoleAt(a); from[1] = HoleAt(b); from[2] = HoleAt(c); from[3] = HoleAt(d);
-            int n = 4;
-            for (int side = 0; side < 4 && n > 2; side++)
-            {
-                int m = 0;
-                for (int i = 0; i < n; i++)
-                {
-                    V2 p = from[i], q = from[(i + 1) % n];
-                    float u = HoleIn(p, side), v = HoleIn(q, side);
-                    if (u >= 0f)
-                        to[m++] = p;
-                    if (u >= 0f != v >= 0f)
-                        to[m++] = p + (q - p) * (u / (u - v));
-                }
-                n = m;
-                var was = from; from = to; to = was;
-            }
-            if (n < 3)
-                return;
-            SetColor(col);
-            for (int i = 2; i < n; i++)
-                Tri(from[0], from[i - 1], from[i]);
-        }
-
-        float HoleIn(V2 p, int side) => side == 0 ? p.X - holeLo.X : side == 1 ? holeHi.X - p.X : side == 2 ? p.Y - holeLo.Y : holeHi.Y - p.Y;
-
-        /// A trapdoor `open` this far (over 0), in the 3D view; false: draw it flat.
-        bool PvTrapdoorOpen(V2 c, float hx, float hy, float open)
-        {
-            if (!MsThings || pvCam.z < 60f)
+            if (!Pv3D)
                 return false;
-            holeLo = c - new V2(hx, hy); holeHi = c + new V2(hx, hy);
-            FillRect(holeLo.X, holeLo.Y, 2f * hx, 2f * hy, PitVoid);
-            for (int side = 0; side < 4; side++)
-                HoleWall(side, side == 0 || side == 2 ? hx : hy);
-            bool leftFirst = pvCam.x > c.X;  // (the far one first)
-            HoleLeaf(leftFirst ? 1f : -1f, c, hx, hy, open);
-            HoleLeaf(leftFirst ? -1f : 1f, c, hx, hy, open);
-            OutlineRect(holeLo.X, holeLo.Y, 2f * hx, 2f * hy, 2f, PitGold.WithAlpha(0.65f * open));  // the lip
+            var g = TrapdoorHole(c, hx, hy);
+            TdPitShaft(g, t);
+            var st = arNow != null && ArFxOn ? ArStageAt(c.X, c.Y, true) : new ArStage { Kind = ArKind.Made, Dim = 1f };
+            float near = pvCam.x > c.X ? 1f : -1f;
+            HoleLeaf(-near, c, hx, hy, open, st);  // (the far one first)
+            HoleLeaf(near, c, hx, hy, open, st);
+            PvHoleEnd();
+            TdPitLip(g.Shaft, open);
+            trapdoorsOpen.Add(new TrapdoorOpen { Pos = c, HX = hx, HY = hy, Open = open });
             return true;
         }
 
-        /// One of the shaft's four walls (0 the far one, on round), if it faces the camera: the floor's slab, then steel panels down into the dark.
-        void HoleWall(int side, float half)
+        /// A leaf hanging from the hinge on side `s` (-1 left, 1 right), swung down: the piece of floor it was cut from on top, as it lies there, a steel
+        /// tray under it, gold along its free end.
+        void HoleLeaf(float s, V2 c, float hx, float hy, float open, in ArStage st)
         {
-            V2 a = side == 0 || side == 3 ? holeLo : side == 1 ? new V2(holeHi.X, holeLo.Y) : holeHi, b = side == 0 ? new V2(holeHi.X, holeLo.Y) : side == 1 ? holeHi : new V2(holeLo.X, holeHi.Y);
-            V2 face = side == 0 ? new V2(0f, 1f) : side == 1 ? new V2(-1f, 0f) : side == 2 ? new V2(0f, -1f) : new V2(1f, 0f);
-            if ((pvCam.x - a.X) * face.X + (pvCam.y - a.Y) * face.Y <= 0f)
-                return;
-            HoleQuad(EfV(a, 0f), EfV(b, 0f), EfV(b, -TrapdoorSlab), EfV(a, -TrapdoorSlab), PitWallShade(face, 0).Mix(PitStoneHi, 0.35f));
-            HoleQuad(EfV(a, -TrapdoorSlab), EfV(b, -TrapdoorSlab), EfV(b, -TrapdoorSlab - 1.6f), EfV(a, -TrapdoorSlab - 1.6f), PitGold.WithAlpha(0.55f));
-            const float top = TrapdoorSlab + 1.6f;
-            int across = Mathf.Max(1, Mathf.RoundToInt(half / 12.5f));
-            for (int k = 0; k < PitBands; k++)
+            float a = open * 1.32f, along = Mathf.Cos(a), drop = Mathf.Sin(a), w = hx - 0.8f, half = hy - 0.8f;
+            Vector3 hinge = V3(c.X + s * hx, c.Y, 0f), way = V3(-s * along, 0f, -drop), up = V3(-s * drop, 0f, along);
+            System.Func<float, float, float, Vector3> at = (u, v, h) => { var p = hinge + way * u + V3(0f, v, 0f) + up * h; return PvToCam(p.x, p.y, p.z); };  // (u from the hinge, v along it)
+            System.Action<float, float, float, float, float, float, Color> put = (u0, u1, v0, v1, h0, h1, col) => ArTri2(at(u0, v0, h0), at(u1, v0, h0), at(u1, v1, h1), at(u0, v1, h1), col);
+            Color steel = TrapdoorLeaf.Mix(PitStoneHi, 0.16f).ToColor(), dark = TrapdoorLeaf.Mix(PitVoid, 0.55f).ToColor(), rim = TrapdoorLeaf.Mix(RoomTrapSteel, 0.45f).ToColor();
+            if (Vector3.Dot(pvCam - hinge, up) <= 0f)  // from under it: the tray
             {
-                float z0 = -top - (TrapdoorDeep - top) * k / PitBands, z1 = -top - (TrapdoorDeep - top) * (k + 1) / PitBands;
-                var col = PitWallShade(face, k);
-                HoleQuad(EfV(a, z0), EfV(b, z0), EfV(b, z1), EfV(a, z1), col.Mix(PitVoid, 0.55f));  // (the seams)
-                for (int i = 0; i < across; i++)
+                put(0f, w, -half, half, -TrapdoorThick, -TrapdoorThick, dark);
+                for (int k = 0; k < 2; k++)
+                    put(5f, w - 5f, -half + 4f + k * half, -4f + k * half, -TrapdoorThick, -TrapdoorThick, steel);
+                return;
+            }
+            // its edges, under the floor that lies on it
+            for (int e = -1; e <= 1; e += 2)
+                if ((pvCam.y - (c.Y + e * half)) * e > 0f)
+                    put(0f, w, e * half, e * half, 0f, -TrapdoorThick, dark);
+            if (Vector3.Dot(pvCam - (hinge + way * w), way) > 0f)
+            {
+                ArTri2(at(w, -half, 0f), at(w, half, 0f), at(w, half, -TrapdoorThick), at(w, -half, -TrapdoorThick), rim);
+                ArTri2(at(w, -half, -1.2f), at(w, half, -1.2f), at(w, half, -2.6f), at(w, -half, -2.6f), PitGold.ToColor().WithAlpha(0.7f));
+            }
+            // the floor on it, darker as it turns from the light and the further down it hangs
+            float lit = Mathf.Lerp(1f, s > 0f ? 0.62f : 0.82f, drop);
+            if (st.Kind == ArKind.Made && ArOwn)
+            {
+                put(0f, w, -half, half, 0f, 0f, dark);
+                arDim = st.Dim * lit;
+                LeafFloor(s, c, hx, w, half, at);
+                arDim = 1f;
+            }
+            else
+            {
+                bool holo = st.Kind == ArKind.Holo || st.Kind == ArKind.Torn;
+                Color floor = holo ? new Color(0.03f, 0.05f, 0.072f) : st.Kind == ArKind.Clay ? PitClay : LeafPlain, line = holo ? ArGlass.WithAlpha(0.4f) : Ink.ToColor().WithAlpha(0.22f);
+                put(0f, w, -half, half, 0f, 0f, new Color(floor.r * lit, floor.g * lit, floor.b * lit, 1f));
+                for (float v = 0f; v <= half; v += RoomTraps.Tile)  // (the floor's lines, across it from the hinge)
+                    for (int e = -1; e <= (v > 0f ? 1 : -1); e += 2)
+                        put(0f, w, e * v - 0.7f, e * v + 0.7f, 0f, 0f, line);
+            }
+            Color gone = new Color(0f, 0f, 0f, 0f), low = new Color(0f, 0f, 0f, 1f - PitLit(w * drop));
+            Vector3 p0 = at(0f, -half, 0f), p1 = at(0f, half, 0f), q0 = at(w, -half, 0f), q1 = at(w, half, 0f);
+            glCur = gone; PvVtx(p0); glCur = low; PvVtx(q0); PvVtx(q1);
+            glCur = gone; PvVtx(p0); glCur = low; PvVtx(q1); glCur = gone; PvVtx(p1);
+            put(w - 1.6f, w, -half, half, 0f, 0f, PitGold.ToColor().WithAlpha(0.55f * open));  // its free end
+            for (int e = -1; e <= 1; e += 2)  // the hinge's knuckles
+                put(0f, 3.4f, e * hy * 0.5f - 6f, e * hy * 0.5f + 6f, 0f, 0f, rim);
+        }
+        static readonly Color LeafPlain = new Color(0.105f, 0.140f, 0.195f, 1f);  // the plain arena's floor
+
+        /// The slabs of a boss's own floor that lie on a leaf, turned down with it.
+        void LeafFloor(float s, V2 c, float hx, float w, float half, System.Func<float, float, float, Vector3> at)
+        {
+            float edge = c.X + s * hx, x0 = s < 0f ? edge : edge - w, x1 = s < 0f ? edge + w : edge, y0 = c.Y - half, y1 = c.Y + half;
+            foreach (var slab in arSlabs.Values)
+            {
+                if (slab == null || !slab.Lit)
+                    continue;
+                foreach (var q in slab.Quads)
                 {
-                    V2 p = a + (b - a) * ((i + 0.05f) / across), q = a + (b - a) * ((i + 0.95f) / across);
-                    HoleQuad(EfV(p, z0 - 1f), EfV(q, z0 - 1f), EfV(q, z1 + 1f), EfV(p, z1 + 1f), (i + k) % 2 == 0 ? col : col.Mix(PitWallLit, 0.10f * (1f - k / (float)PitBands)));
-                    HoleQuad(EfV(p, z0 - 1f), EfV(q, z0 - 1f), EfV(q, z0 - 2.2f), EfV(p, z0 - 2.2f), PitStoneHi.WithAlpha(0.22f * (1f - k / (float)PitBands)));  // (a panel's lit top)
+                    float ax = Mathf.Max(q.A.x, x0), bx = Mathf.Min(q.B.x, x1), ay = Mathf.Max(q.D.y, y0), by = Mathf.Min(q.A.y, y1), wide = q.B.x - q.A.x, high = q.A.y - q.D.y;
+                    if (bx - ax < 0.1f || by - ay < 0.1f)
+                        continue;
+                    var r = ArStretchOf(ArBandOf(q, (q.A.y - by) / high, (q.A.y - ay) / high, 0f), (ax - q.A.x) / wide, (bx - q.A.x) / wide);
+                    float ua = Mathf.Abs(ax - edge), ub = Mathf.Abs(bx - edge);
+                    ArPut(r, at(ua, by - c.Y, 0f), at(ub, by - c.Y, 0f), at(ub, ay - c.Y, 0f), at(ua, ay - c.Y, 0f));
                 }
             }
-        }
-
-        /// A leaf hanging from the hinge on side `s` (-1 left, 1 right), swung down: a ribbed plate with a hazard strip at its free end.
-        void HoleLeaf(float s, V2 c, float hx, float hy, float open)
-        {
-            float a = open * 1.48f, along = Mathf.Cos(a), drop = Mathf.Sin(a);
-            Vector3 hinge = V3(c.X + s * hx, c.Y, -1f), out_ = V3(-s * along, 0f, -drop), up = V3(-s * drop, 0f, along), y = V3(0f, 1f, 0f);
-            float half = hy - 1f, w = hx - 1f;
-            System.Func<float, float, float, Vector3> at = (u, v, h) => hinge + out_ * u + y * v + up * h;
-            bool top = Vector3.Dot(pvCam - hinge, up) > 0f;
-            float lit = Mathf.Clamp01(0.35f + 0.65f * up.z + (s > 0f ? 0.10f : 0.22f) * drop);
-            Rgba plate = TrapdoorLeaf.Mix(PitStoneHi, 0.10f + 0.30f * lit), dark = plate.Mix(PitVoid, 0.6f), rim = plate.Mix(RoomTrapSteel, 0.35f);
-            if (Vector3.Dot(pvCam - at(w, 0f, 0f), out_) > 0f)  // its free end's thickness
-                HoleQuad(at(w, -half, 0f), at(w, half, 0f), at(w, half, -TrapdoorThick), at(w, -half, -TrapdoorThick), rim);
-            for (int e = -1; e <= 1; e += 2)  // and its sides'
-                if ((pvCam.y - (c.Y + e * half)) * e > 0f)
-                    HoleQuad(at(0f, e * half, 0f), at(w, e * half, 0f), at(w, e * half, -TrapdoorThick), at(0f, e * half, -TrapdoorThick), dark);
-            float f = top ? 0f : -TrapdoorThick;
-            HoleQuad(at(0f, -half, f), at(w, -half, f), at(w, half, f), at(0f, half, f), dark);
-            const int panels = 2;
-            for (int k = 0; k < panels; k++)
-            {
-                float v0 = -half + 2f * half * k / panels + 2.5f, v1 = -half + 2f * half * (k + 1) / panels - 2.5f, u0 = 5f, u1 = w - 10f;
-                HoleQuad(at(u0, v0, f), at(u1, v0, f), at(u1, v1, f), at(u0, v1, f), plate);
-                HoleQuad(at(u0, v0, f), at(u0 + 1.2f, v0, f), at(u0 + 1.2f, v1, f), at(u0, v1, f), rim);
-                HoleQuad(at((u0 + u1) * 0.5f - 0.7f, v0, f), at((u0 + u1) * 0.5f + 0.7f, v0, f), at((u0 + u1) * 0.5f + 0.7f, v1, f), at((u0 + u1) * 0.5f - 0.7f, v1, f), dark);
-            }
-            for (float v = -half; v < half - 4f; v += 9f)  // the hazard strip
-                HoleQuad(at(w - 7f, v, f), at(w - 1.5f, v + 3.5f, f), at(w - 1.5f, v + 8f, f), at(w - 7f, v + 4.5f, f), PitGold.WithAlpha(0.6f));
-            for (int e = -1; e <= 1; e += 2)  // the hinge's knuckles
-                HoleQuad(at(-1f, e * half * 0.55f - 6f, f), at(3f, e * half * 0.55f - 6f, f), at(3f, e * half * 0.55f + 6f, f), at(-1f, e * half * 0.55f + 6f, f), rim);
         }
     }
 }

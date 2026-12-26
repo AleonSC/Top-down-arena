@@ -208,7 +208,7 @@ namespace Arena
         /// and lands with a puff of dust; an enemy (0.5) leaves a red puff far below. A trapdoor's fall (0.9) rises where it lands.
         void DrawPitFall(Effect fx, float f)
         {
-            if (fx.Color.A > 0.75f && fx.Color.A < 0.95f)
+            if (IsTrapdoorFall(fx))
             {
                 DrawTrapdoorFall(fx, f);
                 return;
@@ -312,6 +312,15 @@ namespace Arena
         {
             var col = new Rgba(fx.Color.R, fx.Color.G, fx.Color.B, 1f);
             float r = Mathf.Max(8f, fx.Radius);
+            if (FallBodies)  // (the 3D view: your own body falls, ThreeD/ThreeDFalls.cs; dust and a ring as it lands)
+            {
+                float g3 = (f * fx.Dur - Trapdoors.Drop - TrapdoorIn) / (fx.Dur - Trapdoors.Drop - TrapdoorIn);
+                if (g3 < 0f)
+                    return;
+                Arc(fx.Pos2, r + 3f + g3 * 24f, 2.5f * (1f - g3) + 0.4f, PitGold.WithAlpha(0.9f * (1f - g3)), 32);
+                DrawLipDust(fx.Pos2, r, g3);
+                return;
+            }
             float fall = Mathf.Clamp01(f / 0.55f);
             if (fall < 1f)
             {

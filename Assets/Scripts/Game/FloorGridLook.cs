@@ -353,7 +353,7 @@ namespace Arena
             bool still = ViewFloorStill && !floorDemo;  // (3D: a plain, still grid)
             if (still && arNow != null && (arFloorDone || ArOwn))  // (a boss's own arena: slabs in place of the lines, Views/Arena/ArenaLay.cs)
             {
-                if (!arFloorDone)
+                if (!arFloorDone || floorApart)
                     ArFloor(lo, hi, first);
                 return;
             }

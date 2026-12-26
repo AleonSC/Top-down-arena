@@ -6,6 +6,7 @@ namespace Arena
     /// Trapdoors (Core/Trapdoors.cs). Shut, one nearly hides in the floor: two by two of the floor's own squares, a shade darker, its
     /// edges and middle seam a thin dark gap under the grid's lines, a small hinge at each side. When a body stands on it the two leaves
     /// swing down from their hinges onto a black shaft (the floor's lines running down it, as a pit's do), and swing shut after.
+    /// In the 3D view that shaft is a pit's, with the floor still on the leaves, and your own body falls (Views/Models/TrapModels.cs, Views/ThreeD/ThreeDFalls.cs).
     /// The trapdoor room below: a one-cell grid room off the map (dark round it, the cell's floor grid, slate walls) with the portal
     /// out in its corner. Your fall is FxKind.PitFall's look (PitLook.cs): your body shrinks into the dark, you rise where you land.
     public partial class ArenaApp
@@ -13,13 +14,16 @@ namespace Arena
         static readonly Rgba TrapdoorGap = new Rgba(0f, 0f, 0.01f), TrapdoorLeaf = new Rgba(0.07f, 0.085f, 0.12f), TrapdoorExit = new Rgba(0.35f, 0.95f, 0.85f);
         readonly Dictionary<long, float> trapdoorOpen = new Dictionary<long, float>();  // each trapdoor's swing (0 shut, 1 open), by place
         float trapdoorDrawnAt, trapdoorDt;
+        bool floorApart;  // the room below's floor: laid after the map's own slabs are down (DrawFloorGrid)
 
         bool MeInTrapdoorRoom => game.Me != null && Game.InTrapdoorRoom(game.Me.Pos);
+
+        static long TrapdoorKey(V2 c) => ((long)(int)c.X << 32) ^ (uint)(int)c.Y;
 
         /// How far open the trapdoor at c is this frame: open while a body stands on it, swinging shut after.
         float TrapdoorSwing(RoomTrap tr)
         {
-            long key = ((long)(int)tr.Pos.X << 32) ^ (uint)(int)tr.Pos.Y;
+            long key = TrapdoorKey(tr.Pos);
             trapdoorOpen.TryGetValue(key, out float k);
             bool on = false;
             foreach (var p in game.Players.Values)
@@ -53,7 +57,7 @@ namespace Arena
                     }
                 return;
             }
-            if (PvTrapdoorOpen(c, hx, hy, open))  // the 3D view: a real hole (Views/Models/TrapModels.cs)
+            if (PvTrapdoorOpen(c, hx, hy, open, t))  // the 3D view: a real hole (Views/Models/TrapModels.cs)
                 return;
             // Open: the shaft, the floor's lines running down it, the two leaves swung down from their hinges (narrower as they drop).
             FillRect(x0, y0, 2f * hx, 2f * hy, PitVoid);
@@ -90,7 +94,9 @@ namespace Arena
                 return;
             FillRect(lo.X - 2400f, lo.Y - 2400f, hi.X - lo.X + 4800f, hi.Y - lo.Y + 4800f, new Rgba(0.015f, 0.018f, 0.03f));  // (past the edge of any view)
             FillRect(lo.X, lo.Y, hi.X - lo.X, hi.Y - lo.Y, new Rgba(0.05f, 0.06f, 0.09f));
+            floorApart = true;
             DrawCellFloors(new[] { lo }, grid);
+            floorApart = false;
             float i = CellLayouts.Inset;
             DrawSolid(World.Box(lo.X - i, lo.Y - i, hi.X + i, lo.Y + i), 0f, false, 1f);
             DrawSolid(World.Box(lo.X - i, hi.Y - i, hi.X + i, hi.Y + i), 0f, false, 1f);

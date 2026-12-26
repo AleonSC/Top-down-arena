@@ -227,7 +227,8 @@ Opera stage, Sun and moon temple, Basalt deep, Graveyard, Event horizon, Storm c
 - **The boss dies:** a shockwave from where it stood takes everything down to the hologram, which glitches on until the next wave starts and the next boss's
   look renders in.
 - **Pits** (owner, Dec 26) show what's under it at any time: real shafts, their walls the arena's own at the top, breaking up block by block into the
-  hologram as they go down (`Views/ThreeD/ThreeDPits.cs`, `Views/Arena/ArenaPits.cs`). Reduced effects: the blocks hold still. What falls in: `ThreeDFalls.cs`.
+  hologram as they go down (`Views/ThreeD/ThreeDPits.cs`, `Views/Arena/ArenaPits.cs`). Reduced effects: the blocks hold still. What falls in: `ThreeDFalls.cs`. An open
+  trapdoor is the same shaft, its leaves hanging in it with the floor still on them (`TrapModels.cs`).
 - **Crates** go through the same stages as the walls and floor round them (`ArPutCrate`): torn, hologram, grey, picture, lit.
 - **Bosses without a look of their own** get all of it too: their plain neon walls are laid in pieces for as long as something is going on (`ArPlainTheme`;
   with nothing slipping they match the plain walls pixel for pixel), and render in with their neon last.

@@ -6,7 +6,8 @@ namespace Arena
     /// Falling down a pit in the 3D view (FxKind.PitFall, Core/Pits.cs): the body itself drops off the lip, turning over, and sinks into the dark of the shaft
     /// (ThreeDPits.cs), seen only through the opening (Projection/Holes.cs).
     ///   an enemy   keeps falling after it's gone from the game (`FallKill`, as Bodies.cs's thrown ones do): no shatter or blast on the lip
-    ///   a player   falls weapon and all, then drops back in from above where they come out (`DrawFallingPlayer`, in their place in DrawWorld)
+    ///   a player   falls weapon and all, then drops back in from above where they come out (`DrawFallingPlayer`, in their place in DrawWorld); down a
+    ///              trapdoor too (Core/Trapdoors.cs, `DrawTrapdoorFaller`), from its ceiling into the room below
     /// The dust off the lip, the puff far below and the landing's ring are the effect's own (DrawPitFall, PitLook.cs), as is all of it from above (Top-down).
     /// Preview: `VIEW=3d GPU=1 PITCELL=1 PITFALL=<s> [PITFALLOF=<enemy>]` with the rest of ThreeDPits.cs's.
     public partial class ArenaApp
@@ -156,32 +157,36 @@ namespace Arena
                 return false;
             var fx = FallOf(p);
             if (fx == null)
-                return false;
+                return DrawTrapdoorFaller(p, t);
             float s = fx.T, r = p.Def.BodyR;
-            V2 was = p.Disp, way = fx.Pos - fx.Pos2;
+            V2 way = fx.Pos - fx.Pos2;
             way = way.Length > 1f ? way.Normalized() : V2.FromAngle(p.Aim);
             int pit = game.PitAt(fx.Pos, 6f);
             if (s < FallEnds && pit < 0)
                 return false;
             SyncPitGroups(game.ActivePits);
+            if (s < FallEnds)
+                DrawFaller(p, t, pitGroups[pitGroupOf[pit]], FallAt(pit, fx.Pos, way, r, s), way, FallDrop(s), FallTurn * s);
+            else
+                DrawFaller(p, t, null, fx.Pos2, way, FallFromAt((s - FallEnds) / (Game.PitDrop - FallEnds)), 0f);
+            return true;
+        }
+
+        /// How far "down" one dropped in from above is, `u` of the way through it: feet first, landing at 1.
+        static float FallFromAt(float u) => -FallFrom * (1f - Mathf.Clamp01(u) * Mathf.Clamp01(u));
+
+        /// Player p at `at`, `down` the shaft of `hole` and `turn` over, the way they went in; no hole: dropping in from above, `down` under 0.
+        void DrawFaller(Player p, float t, PitGroup hole, V2 at, V2 way, float down, float turn)
+        {
+            float r = p.Def.BodyR;
+            V2 was = p.Disp;
             fallOn = true;
             fallWay = way;
             fallMid = r * 1.35f;
-            float down = 0f;
-            if (s < FallEnds)
-            {
-                down = FallDrop(s);
-                fallTurn = FallTurn * s;
-                p.Disp = FallAt(pit, fx.Pos, way, r, s);
-                PvFallBegin(pitGroups[pitGroupOf[pit]]);
-            }
-            else
-            {
-                float u = Mathf.Clamp01((s - FallEnds) / (Game.PitDrop - FallEnds));  // (dropped in, feet first, landing as the fall ends)
-                fallTurn = 0f;
-                p.Disp = fx.Pos2;
-                down = -FallFrom * (1f - u * u);
-            }
+            fallTurn = turn;
+            p.Disp = at;
+            if (hole != null)
+                PvFallBegin(hole);
             fallDown = Mathf.Max(0f, down);
             PvAloft(-down);
             PvStandPlayer(p);
@@ -196,7 +201,66 @@ namespace Arena
             fallDown = 0f;
             mTintA = 0f;
             p.Disp = was;
+        }
+
+        // --- Down a trapdoor -------------------------------------------------------------------------------------------------------------------
+
+        /// Where a player stood before a trapdoor took them to its middle, which one, and for how long it has.
+        struct TrapdoorStep
+        {
+            public V2 From, Hole;
+            public float Since;  // -1: not on one
+        }
+        readonly Dictionary<int, TrapdoorStep> trapdoorSteps = new Dictionary<int, TrapdoorStep>();
+        const float TrapdoorIn = 0.18f;  // s: into the room below from its ceiling
+
+        /// DrawFallingPlayer, not down a pit: dropping through a trapdoor, or into the room below it. Your own game says when (`TrapdoorFallT`); nothing is
+        /// sent, so a teammate goes by the trapdoor holding them on its middle. False: they aren't, draw them as ever.
+        bool DrawTrapdoorFaller(Player p, float t)
+        {
+            bool me = p.Id == game.MyId;
+            if (!trapdoorSteps.TryGetValue(p.Id, out var step))
+                step.Since = -1f;
+            int i = p.IsBot || me && game.TrapdoorFallT <= 0f ? -1 : trapdoorsOpen.FindIndex(o => RoomTraps.InRect(o.Pos, p.Disp, me ? o.HX : 3f, me ? o.HY : 3f));
+            if (i < 0)
+            {
+                trapdoorSteps[p.Id] = new TrapdoorStep { From = p.Disp, Since = -1f };
+                return me && DrawTrapdoorLanding(p, t);
+            }
+            var tr = trapdoorsOpen[i];
+            if (step.Since < 0f || !step.Hole.CloserThan(tr.Pos, 1f))
+                step = new TrapdoorStep { From = step.From.CloserThan(tr.Pos, tr.HX + tr.HY) ? step.From : tr.Pos, Hole = tr.Pos, Since = 0f };
+            else
+                step.Since += trapdoorDt;
+            trapdoorSteps[p.Id] = step;
+            float s = me ? Trapdoors.Drop - game.TrapdoorFallT : step.Since;
+            if (s > FallTime)
+                return s < 1.2f;  // (gone; one still held here isn't falling)
+            V2 way = tr.Pos - step.From;
+            way = way.Length > 1f ? way.Normalized() : V2.FromAngle(p.Aim);
+            float k = Mathf.Clamp01(s / 0.3f);  // (in off the edge they stepped over, to its middle)
+            DrawFaller(p, t, TrapdoorHole(tr.Pos, tr.HX, tr.HY), step.From + (tr.Pos - step.From) * (k * (2f - k)), way, FallDrop(s), FallTurn * 0.7f * s);
             return true;
+        }
+
+        /// You, just through one: in from the ceiling, wherever you've walked since.
+        bool DrawTrapdoorLanding(Player p, float t)
+        {
+            var fx = TrapdoorFx();
+            if (fx == null || fx.T < Trapdoors.Drop - 0.05f || fx.T > Trapdoors.Drop + TrapdoorIn || !Game.InTrapdoorRoom(p.Disp))
+                return false;
+            DrawFaller(p, t, null, p.Disp, V2.FromAngle(p.Aim), FallFromAt((fx.T - Trapdoors.Drop) / TrapdoorIn), 0f);
+            return true;
+        }
+
+        static bool IsTrapdoorFall(Effect fx) => fx.Color.A > 0.75f && fx.Color.A < 0.95f;
+
+        Effect TrapdoorFx()
+        {
+            foreach (var fx in FxOf(FxKind.PitFall))
+                if (IsTrapdoorFall(fx))
+                    return fx;
+            return null;
         }
 
         /// HeroLean, a player's body and its weapon alike: turning over about its middle as it falls.
