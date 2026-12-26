@@ -211,6 +211,7 @@ namespace Arena
                 }
                 WpDraw(w, at, x, w.Px / mU);
             }
+            KtScabbard(p);  // (KatanaMoves.cs)
             if (arms == 3)
             {
                 body.HandR = hr; body.HandL = hl; body.Hands = DrawnFrame;

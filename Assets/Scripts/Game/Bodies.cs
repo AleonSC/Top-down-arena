@@ -143,6 +143,8 @@ namespace Arena
         /// After MsBegin, for a player's body and again for its weapon: leaning into its run or dash, squashed as it stops (MoveFeel.cs), and its Dodge's move.
         void HeroLean(Player p)
         {
+            if (KtBodyLean(p))
+                return;  // (the Katana's moves, a mockup: Views/Models/KatanaMoves.cs)
             if (DodgeLean(p))
                 return;  // (its class's move: DodgeLook.cs)
             if (FxCalm || p == null || p.Downed || pwSalt != 0 || !feel.TryGetValue(p.Id, out var s) || Mathf.Abs(s.S) < 0.01f)

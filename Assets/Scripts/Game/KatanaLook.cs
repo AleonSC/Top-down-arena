@@ -86,8 +86,10 @@ namespace Arena
                 return;
             float ang, len;
             bool lit, planted;
-            KatanaBladeNow(p, out ang, out len, out lit, out planted);
             var col = KatanaStanceCol(p.KatanaStance);
+            if (KtSword(p, col))
+                return;  // (the moves mocked up for the 3D view: Views/Models/KatanaMoves.cs)
+            KatanaBladeNow(p, out ang, out len, out lit, out planted);
             if (planted)
             {
                 // Stabbed into the ground in front of you: the blade seen from above, short, and a crack at its point.
@@ -223,6 +225,7 @@ namespace Arena
         /// The enemies a Momentum Burst marked (a turning dashed steel ring), and each Burst's cracks in the ground.
         void DrawKatanaMarks(float t)
         {
+            KtTrails(false);
             foreach (var e in game.Enemies.Values)
             {
                 if (!e.KatanaShocked || e.Hp <= 0f)
@@ -254,7 +257,7 @@ namespace Arena
         void DrawKatanaDashFx(Effect fx)
         {
             float dur = Game.KatanaDashTime, age = fx.T, head = EaseOut3(Mathf.Clamp01(age / dur));
-            if (age > 0.3f)
+            if (age > 0.3f || KatanaMoves > 0 && Ef3D)
                 return;
             for (int i = 1; i <= 4; i++)
             {
@@ -353,8 +356,14 @@ namespace Arena
         /// flash, and the switch.
         void DrawKatanaGlow()
         {
+            bool moves = KatanaMoves > 0 && Ef3D;  // (KatanaMoves.cs: the blade's own path in place of the spears and crescents)
+            KtTrails(true);
             foreach (var fx in game.Effects)
             {
+                if (moves && fx.Kind == FxKind.KatanaSlash)
+                    KtSlash(fx);
+                if (moves && (fx.Kind == FxKind.KatanaSlash || fx.Kind == FxKind.KatanaDash || fx.Kind == FxKind.KatanaSweep))
+                    continue;
                 switch (fx.Kind)
                 {
                     case FxKind.KatanaDash:
