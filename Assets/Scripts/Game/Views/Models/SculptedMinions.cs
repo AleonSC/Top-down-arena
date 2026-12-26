@@ -180,6 +180,8 @@ namespace Arena
         {
             if (m.Kind == MinionKind.HiveDrone && BmDrone("HiveDroneGold", e, m.GuardFrac <= 0f, false, t) || m.Kind == MinionKind.HiveBomber && BmBomber(e, false, 25f, t))
                 return;  // (their Blender models: QueenKinBlender.cs)
+            if (BmMinion(m, e, t))  // (made in Blender: AbilityBeasts.cs)
+                return;
             switch (m.Kind)
             {
                 case MinionKind.Bear: MsBear(m, t); break;

@@ -21,6 +21,8 @@
 #        Tools/Blender/build.sh larder [Gnawling Butcher ...] (the Devourer's faction: those, or all nine)
 #        Tools/Blender/build.sh squall [DustDevil ...]     (the Storm Herald's faction: those, or all eight)
 #        Tools/Blender/build.sh zombies [Shambler Runner ...]   (the Lich's horde: those, or all eight)
+#        Tools/Blender/build.sh beasts [Wolf Bear ...]     (what the abilities call in: their beasts; those, or all of them)
+#        Tools/Blender/build.sh stones|relics|engines|spirits [<Model> ...]  (the same: stone and blood; the Knight's works; the Soldier's and Engineer's kit; the Ninja's and the dead)
 #        Tools/Blender/build.sh cellblock                  (the Warden's arena in the 3D view, ArenaKit/: Assets/Resources/Arena/Cellblock.bytes, 5 minutes)
 #        Tools/Blender/build.sh comb                       (the Hive Queen's: Comb.bytes, 5 minutes)
 #        Tools/Blender/build.sh cathedral                  (the Twin Reapers': Cathedral.bytes, 5 minutes)
@@ -55,6 +57,7 @@ case "$1" in
   court) "$V/bin/python" court.py "$out" "${@:2}" ;;
   quarry) "$V/bin/python" quarry.py "$out" "${@:2}" ;;
   larder) "$V/bin/python" larder.py "$out" "${@:2}" ;;
+  beasts|stones|relics|engines|spirits) "$V/bin/python" "$1.py" "$out" "${@:2}" ;;  # (ability_kit.py)
   zombies) "$V/bin/pip" install -q scikit-image scipy; "$V/bin/python" zombies.py "$out" "${@:2}" ;;
   cellblock|comb|cathedral|opera|sunmoon|basalt|graveyard|horizon|stormcoast|throat) "$V/bin/pip" install -q pillow scikit-image scipy OpenEXR; "$V/bin/python" "ArenaKit/$1.py" ;;
   queen) "$V/bin/python" queen.py "$out/HiveQueen.bytes" ;;

@@ -1,6 +1,6 @@
 using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Reflection; using Arena; using UnityEngine;
 // FXAUDIT=<file> (with VIEW=3d, mode hud): the effects of the 3D view, one after another in one run, each in an open arena with grunts round you. A line each:
-//   <picture>|fire|<WeaponId>|<seconds>,<seconds>,..[|<zoom>]     Fire held from 0
+//   <picture>|fire|<WeaponId>|<seconds>,<seconds>,..[|<zoom>[|<x>,<y>]]     Fire held from 0 (x, y: how far from you the camera looks)
 //   <picture>|alt|<WeaponId>|..                                   Alt pressed at 0 (held 0.3 s, then let go)
 //   <picture>|cast|<ability's name>|..                            it goes off at 0 (its weapon: the class's first)
 //   <picture>|fx|<FxKind>|..                                      that effect alone, from you to 160 px ahead, radius 90, 0.6 s long
@@ -33,7 +33,7 @@ static partial class Shot {
         var foes = new Dictionary<Enemy, V2>();
         foreach (var o in new[] { new V2(95f, -35f), new V2(130f, 40f), new V2(190f, -40f), new V2(60f, 95f), new V2(-90f, -60f), new V2(20f, -120f), new V2(240f, 60f) }) {
           var e = (Enemy)spawnAt.Invoke(gm, new object[] { EnemyType.Grunt, home + o, 0f, 0, false }); e.SpawnT = 0f; e.Spawning = false; e.MaxHp = e.Hp = 1e6f; e.Speed = 0f; e.FireT = 99f; e.Disp = e.Pos = home + o; foes[e] = home + o; }
-        F("camZoom").SetValue(app, zoom); F("camFocus").SetValue(app, home + new V2(60f, 10f)); Input.mousePosition = new Vector3(640f, 360f, 0f);
+        F("camZoom").SetValue(app, zoom); F("camFocus").SetValue(app, home + (q.Length > 5 ? new V2(float.Parse(q[5].Split(',')[0], ci), float.Parse(q[5].Split(',')[1], ci)) : new V2(60f, 10f))); Input.mousePosition = new Vector3(640f, 360f, 0f);
         if (cast != null) { me.Slots[slot].Id = cast.Id; me.Slots[slot].Charges = 1; typeof(Game).GetMethod("HostAbility", f2).Invoke(gm, new object[] { me.Id, slot, cursor, false }); }
         if (q[1] == "fx") gm.Effects.Add(new Effect { Kind = (FxKind)Enum.Parse(typeof(FxKind), q[2]), Pos = home, Pos2 = home + V2.FromAngle(me.Aim) * 160f, Color = new Rgba(0.5f, 0.8f, 1f), Radius = 90f, Dur = 0.6f });
         int f = 0, at0 = 0;
