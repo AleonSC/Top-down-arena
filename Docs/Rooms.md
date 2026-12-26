@@ -255,7 +255,7 @@ Each client already draws its own screen, so every player's camera follows thems
 
    Changes from it:
    - **Room cap** 4 + wave/7 + 1 per extra player, max 10 (was 5 + wave/8 + 2 a player, max 12): the worst moments.
-   - **Rooms-only enemy damage 1.3x** (`Rooms.EnemyDamageMult`, applied in `Combat.cs` while `RoomsOn`; boss waves
+   - **Rooms-only enemy damage 1.3x** (removed Dec 26, Docs/BuffRooms.md; `Rooms.EnemyDamageMult`, applied in `Combat.cs` while `RoomsOn`; boss waves
      and Classic unchanged). Player health is left alone (it would change the boss fights too). The bots take ~1.7x
      Classic's damage with it; they're a weak stand-in for skilled players (who took almost nothing in the Nov 9 run),
      so **this is the number to adjust by playing**.

@@ -252,7 +252,7 @@ namespace Arena
             var tied = top == 0 ? choices : choices.FindAll(c => count.TryGetValue(c, out int n) && n == top);
             if (tied.Count > 1 && KeepsakeVotes.TryGetValue(MyId, out int mine) && tied.Contains(mine))
                 return mine;
-            return Expansion.BiggestRoom(Expanded, tied);
+            return Expansion.BestToKeep(Expanded, tied);
         }
 
         /// Every game, each frame (Update): a client's clock runs down for the screen, and a bot votes for the biggest room.
@@ -263,7 +263,7 @@ namespace Arena
             if (!IsHost)
                 KeepsakeLeft = Math.Max(0f, KeepsakeLeft - dt);
             if (Bot && Me != null && !KeepsakeVotes.ContainsKey(MyId) && KeepsakeLeft <= KeepsakeTime - KeepsakeBotDelay)
-                CastKeepsakeVote(Expansion.BiggestRoom(Expanded, KeepsakeChoices));
+                CastKeepsakeVote(Expansion.BestToKeep(Expanded, KeepsakeChoices));
         }
 
         /// Host, between waves: the clock runs down; the vote ends once everyone has voted or the time is up: the map resets with
@@ -348,9 +348,21 @@ namespace Arena
         {
             var list = new List<int>();
             for (int i = 0; i < rooms.Count; i++)
-                if (rooms[i].Piece == 0 && !rooms[i].Floating && !IsGridCore(rooms[i]))  // (the core comes back free with every map)
+                if (rooms[i].Piece == 0 && !rooms[i].Floating && !IsGridCore(rooms[i]) && !SpentRoom(rooms[i]))  // (the core comes back free with every map)
                     list.Add(i);
             return list;
+        }
+
+        /// A room with nothing left to keep: an opened Loot Room, or a relic or shrine room (its node goes with the old map).
+        public static bool SpentRoom(ExpansionRoom r) => r.Kind == RoomKind.Node || r.Kind == RoomKind.Buff && r.On && r.Mini == (byte)BuffRoomId.LootRoom;
+
+        /// What to keep when nobody says (no votes, a tie, a bot): a buff room that's on, else the biggest (-1 for none).
+        public static int BestToKeep(IList<ExpansionRoom> rooms, IList<int> heads)
+        {
+            foreach (int h in heads)
+                if (rooms[h].Kind == RoomKind.Buff && rooms[h].On)
+                    return h;
+            return BiggestRoom(rooms, heads);
         }
 
         /// A room's floor in tiles (all its boxes).

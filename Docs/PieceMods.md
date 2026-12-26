@@ -1,5 +1,7 @@
 # Piece card modifiers
 
+**Dec 26 (owner): no card carries modifiers any more ([`BuffRooms.md`](BuffRooms.md)); a saved run's shape cards keep theirs.**
+
 Status: **built (protocol 424; Loot added Nov 20, no wire change; One-way protocol 447, mini-boss / dead-end doors 471)**. Decided with the owner on Nov 20, 2026.
 
 - **What**: a shape piece card carries a *set* of modifiers (floor, combat, ...). Service cards and the Builder Shop carry none.

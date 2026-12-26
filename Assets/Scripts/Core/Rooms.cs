@@ -18,6 +18,8 @@ namespace Arena
         public PathId Floor;    // a rule room's path (its ground and hazards); None otherwise
         public byte PedestalWalls;  // a vendor room (shop, Black Market, Arms Dealer, Medic): the walls its pedestals line, ShopPedestals.West/East/North/South bits; 0 none
         public int Group;       // a multi-box room (an Expanding arena outline or bent hallway): its head's area index + 1, shared by its boxes; 0: a plain box
+        public PieceCard Card;  // a named room's card (RoomCards.cs); None: any other room
+        public V2 Spot;         // where a buff room's machine stands (BuffRoomLook.cs)
         public V2 Mid => (Min + Max) * 0.5f;
         public V2 Size => Max - Min;
         public bool Contains(V2 p, float pad = 0f) => p.X >= Min.X - pad && p.X <= Max.X + pad && p.Y >= Min.Y - pad && p.Y <= Max.Y + pad;
@@ -50,9 +52,6 @@ namespace Arena
 
         /// Room rounds start at this zoom, with a prompt to zoom out (CameraZoom.cs).
         public const float StartZoom = 1.5f;
-
-        /// Everything that hurts players hits this much harder while a grown Expanding arena is up (Game.RoomsDamageMult).
-        public static float EnemyDamageMult = 1.3f;  // (static, not const: the balance report tries others)
     }
 
     public partial class Game
@@ -63,9 +62,6 @@ namespace Arena
         /// The walled world is what you're playing in right now (not in a Data Gate's challenge or
         /// the Showcase).
         public bool RoomsOn => RoomsUp && ModeRules.Extras && !ShowcaseMode && !BossArenaUp;  // (a boss's own arena stands in for them: BossArenaGame.cs)
-
-        /// Enemy damage to players: Rooms.EnemyDamageMult in a grown Expanding arena, else 1 (Combat.cs).
-        public float RoomsDamageMult => RoomsOn && !SurvivalOn && ArenaKind == ArenaLayout.Expanding && Expansion.Grown(Expanded) ? Rooms.EnemyDamageMult : 1f;  // (Survival's big room is tuned at 1x; so is the Expanding arena's bare hub)
 
         /// The run's arena layout (Docs/ExpandingArena.md). The Campaign (a 100-wave run, Hunts.cs LongLegs) and Quick Play
         /// (QuickPlay.cs) are the Expanding arena; the Simple Arena modifier keeps it the open arena.

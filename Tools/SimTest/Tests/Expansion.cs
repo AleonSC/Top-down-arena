@@ -290,6 +290,7 @@ static partial class Program
         int waveHere = g.Wave;
         g.Wave = 11;
         float scale0 = g.ExpansionScale;
+        g.WaitingRooms = true;  // (off since Dec 26: cards place them now, RoomCards.cs; a saved run's still work)
         placeFloating.Invoke(g, null);
         Run(s, dt, 3f, () => cg.Expanded.Count == g.Expanded.Count && cg.Nodes.Count == g.Nodes.Count);
         Check(notMini(g) == allNow && notMini(cg) == allNow && Expansion.BoughtCount(g.Expanded) == boughtNow, "a new boss cycle places no floating rooms but node rooms (no shop, Black Market or Gatekeeper)");

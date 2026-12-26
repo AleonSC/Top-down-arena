@@ -297,7 +297,7 @@ namespace Arena
                 }
             if (expired > 0)
                 DoLog("mystery doors: " + expired + " expired");
-            if ((Wave >= LastWave && !Endless) || Expansion.BoughtCount(Expanded) > Expansion.MaxRooms - 2)
+            if ((Wave >= LastWave && !Endless) || Expansion.BoughtCount(Expanded) > Expansion.MaxRooms - 2 || CellsLeft == 0)
             {
                 BroadcastExpansion();
                 return;
@@ -316,6 +316,8 @@ namespace Arena
                 bool placed = false;
                 for (int t = 0; t < nShapes && !placed; t++)
                 {
+                    if (Expansion.PieceShapeCells(pieces[(first + t) % pieces.Length]) > CellsLeft)
+                        continue;  // (never a room bigger than the cells left: Docs/BuffRooms.md)
                     var opts = NearTheTeam(Expansion.GridMysteryOptions(Expanded, pieces[(first + t) % pieces.Length]));
                     int top = Math.Min(opts.Count, 8);  // (the best spots: closing loops, not stretching the map)
                     int start = rg.Int(Math.Max(1, top));
@@ -400,7 +402,13 @@ namespace Arena
         /// The room behind door i on today's map: its plan if that is still legal, else the best that fits through the same spot.
         SurpriseOption? StillFits(int i)
         {
-            var plan = mysteryPlans[i];  // (the piece behind the door: kept while nothing sits on it; no re-plan, another spot would leave the lattice look)
+            var plan = mysteryPlans[i];
+            int cells = 0;
+            foreach (var q in plan.Rooms)
+                cells += Expansion.CellsOf(q);
+            if (cells > CellsLeft)
+                return null;  // (the map's cells went to other rooms)
+            // (the piece behind the door: kept while nothing sits on it; no re-plan, another spot would leave the lattice look)
             foreach (var q in plan.Rooms)
                 foreach (var r in Expanded)
                     if (q.X < r.X1 && r.X < q.X1 && q.Y < r.Y1 && r.Y < q.Y1)
@@ -645,7 +653,7 @@ namespace Arena
         }
 
         /// The current faction's basic enemy (its first member: a Rioter in a Warden stretch, a Swarmer where the boss has no faction yet).
-        public EnemyType MysteryPackType() => FactionFor(ApproachBossAt(Math.Max(1, Wave))).Members[0].Type;
+        public EnemyType MysteryPackType() => FactionFor(ComingBoss).Members[0].Type;
 
         /// Host: an ambush room's enemies appear in it (the wave's own types) and swarm out at the players. A small room is one tight
         /// pack of the current faction's basic enemy instead (Mystery.SmallPack).

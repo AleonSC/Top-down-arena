@@ -183,7 +183,7 @@ namespace Arena
             {
                 bool build = WcBuildAvail;
                 int n = WcPieces(me);
-                string sub = !build ? "NOT THIS BREAK" : n > 0 ? (n == 1 ? "1 PIECE IN HAND" : n + " PIECES IN HAND") : "THE BUILD MAP";
+                string sub = !build ? "NOT THIS BREAK" : n > 0 ? (n == 1 ? "1 ROOM IN HAND" : n + " ROOMS IN HAND") : "THE BUILD MAP";
                 if (DkKey(new Rect(c.x + 20f + kw + 8f, ky, kw, kh), TText("wc.text.build", "BUILD"), false, calm, size: 17, minSize: 12, rawSize: true, sub: sub,
                         locked: !build, accent: build && n > 0 && !wcSawBuild ? CrtStyle.Gold : (Color?)null))
                     WcOpenBuild();

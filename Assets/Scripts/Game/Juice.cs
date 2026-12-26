@@ -479,6 +479,7 @@ namespace Arena
             juiceFrame++;
             TickMoveFeel(dt);  // stretch, dust, dash ghosts (MoveFeel.cs)
             UpdateRadiantStardust(dt);  // the Radiant Orb's trail (RadiantOrbLooks.cs)
+            KtTickAll();  // the Katana's moves in the 3D view, a mockup (Views/Models/KatanaMoves.cs)
             UpdateAirTrails(dt);  // the air trail behind fast movers (AirTrailLooks.cs)
             float t = game.AnimT;
             UpdateTankLooks(t);  // Roar and Bulldoze kick the camera (TankLooks.cs)

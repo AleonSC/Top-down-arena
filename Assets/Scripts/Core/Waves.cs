@@ -170,6 +170,7 @@ namespace Arena
                             MaybeLockPortal();  // once every five waves: a locked Data Gate on the ground (Challenges.cs)
                             HuntNodeWaveStart();  // an Ambush node: fewer, all at once (HuntMapGame.cs)
                         }
+                        RaiseGuards();  // the placed rooms' guards come at you (BuffRooms.cs)
                         StartPendingAmbushes();  // ambush rooms opened between waves; a breach wave's wait for its warning (MysteryDoors.cs)
                         ModsWaveStart();  // Hunted's quarry, Second Wind back each boss cycle (Modifiers.cs)
                         MarkWaveStart();  // the wave's numbers start from here (WaveReady.cs)
@@ -245,6 +246,7 @@ namespace Arena
             {
                 if (BossSlot)
                     p.Wound = 0f;  // wounds carry across waves (owner Nov 20) and clear when a boss falls (Combat.cs)
+                InfirmaryHeals(p);  // (BuffRooms.cs)
                 if (p.Downed)
                     RevivePlayer(p, 0.4f);
                 else
@@ -267,6 +269,7 @@ namespace Arena
             RevealBreachRooms();  // every breach that is left opens onto a small room (BreachEvent.cs, Docs/BreachRooms.md)
             RevealBreachEvent();  // a breach event the wave ended before it opened: the room opens now (BreachEvent.cs)
             GrantVectorsForWave();  // vectors for everyone (ExpansionGame.cs)
+            PayTreasuries();  // each Treasury's chest (BuffRooms.cs)
             SendWaveSummary();  // the wave's report goes out with the clear's vectors in it (WaveReady.cs)
             if (IsHost)
                 AgeTurrets();  // a wave fewer for every turret (Turret.cs)

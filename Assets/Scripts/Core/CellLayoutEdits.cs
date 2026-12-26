@@ -290,7 +290,7 @@ namespace Arena
                     break;
                 }
             if (l.Node != null && (Hit(l.Node[0], l.Node[1], 40) || InLow(l.Node[0], l.Node[1], 30) || Array.Exists(l.Pits, p => CellLayouts.InPit(p, l.Node[0], l.Node[1], 40)) || l.Node[0] < 50 || l.Node[1] < 50 || l.Node[0] > 550 || l.Node[1] > 550))
-                Add("the NODE spot is in a wall, a pit or the cell's edge (a shrine or relic needs clear floor round it)", l.Node[0], l.Node[1], 44);
+                Add("the NODE spot is in a wall, a pit or the cell's edge (a shrine, relic or machine needs clear floor round it)", l.Node[0], l.Node[1], 44);
             foreach (var s in l.Spawns)
                 if (Hit(s.X, s.Y, 20) || InLow(s.X, s.Y, 12) || Array.Exists(l.Pits, p => CellLayouts.InPit(p, s.X, s.Y, 20)))
                 {

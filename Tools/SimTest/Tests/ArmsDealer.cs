@@ -165,8 +165,8 @@ static partial class Program
             foreach (int c in of) seen.Add(c);
         }
         Check(fine, "an offer is " + BossCards.OfferSize + " different cards or kits");
-        Check(seen.Any(c => !BossCards.IsKit(c) && Expansion.IsShapePieceCard(BossCards.CardOf(c))) && Expansion.ServiceCards.All(c => seen.Contains((int)c)) && !seen.Contains((int)PieceCard.BuilderShop) && !seen.Contains((int)PieceCard.Market)
-              && Expansion.Floors.All(f => seen.Contains(BossCards.KitCode(f))), "pieces, every service card and every floor kit turn up (never the retired Builder Shop or Black Market)");
+        Check(RoomCards.All.All(d => seen.Contains((int)d.Card)) && !seen.Any(c => !BossCards.IsKit(c) && Expansion.IsShapePieceCard(BossCards.CardOf(c))) && Expansion.ServiceCards.All(c => seen.Contains((int)c)) && !seen.Contains((int)PieceCard.BuilderShop) && !seen.Contains((int)PieceCard.Market)
+              && Expansion.Floors.All(f => seen.Contains(BossCards.KitCode(f))), "every named room, service card and floor kit turns up (never a shape card, the retired Builder Shop or Black Market)");
 
         int port = nextPort++;
         var host = HostAs(new Session { AutoStart = 2, StartWave = 6 }, port, false, "Host", Role.Tank);

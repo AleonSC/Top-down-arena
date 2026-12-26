@@ -168,7 +168,7 @@ namespace Arena
             for (int i = 0; i < rooms.Count; i++)
             {
                 var r = rooms[i];
-                if (!r.Unseen || Expansion.HeadOf(rooms, i) != i)
+                if (!r.Unseen || Expansion.HeadOf(rooms, i) != i || !r.Floating && RoomCards.OfRoom(r) != null)  // (a named room shows its own picture: BuffRoomLook.cs)
                     continue;
                 V2 p0 = M(new V2(r.X, r.Y)), p1 = M(new V2(r.X1, r.Y1));
                 float h = Mathf.Min(p1.X - p0.X, p1.Y - p0.Y);

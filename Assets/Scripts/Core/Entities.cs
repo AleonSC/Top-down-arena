@@ -1486,6 +1486,7 @@ namespace Arena
         public float BotCd;          // host: Engineer: seconds until a broken robot can be summoned again (EngineerBots.cs)
         public bool BotFireWas;      // host: Engineer robot weapons: Fire was held last tick (a fresh click on an enemy sends the robot at it)
         public float BotSummonT;     // host: a robot was just summoned: no attack for this long (or until Fire is let go)
+        public float MintCarry;      // host: the Mints' part-vectors not yet paid (BuffRooms.cs)
         public float DraftCarry;     // host: Engineer: Draftsman's part-vectors not yet paid
         // The Arcanist (Arcanist.cs). Replicated (SyncArcanist): the enemies Kinetic Grasp's knot holds and whether it's been thrown,
         // the Orbit Shards' guard (Alt held), Runic Array's time left (its rift). Host: how long the knot has been held.
@@ -1936,6 +1937,7 @@ namespace Arena
     public partial class Enemy
     {
         public int Id;
+        public int GuardOf;     // host only: the placed room it guards, as its index in Expanded + 1 (0: none; BuffRooms.cs)
         public V2 KnockLeft;    // host only: a push still to travel, and how fast (Knock.cs)
         public float KnockSpeed, KnockFxAt = -10f;
         public float BarrierBumpAt = -10f;  // host: when (its T) it last bounced off a Barrier (Barrier.cs)

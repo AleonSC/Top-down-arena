@@ -12,7 +12,7 @@ namespace Arena
         public const int OfferSize = 5;
         public const int KitBase = 20000;
 
-        /// The pool's groups and their weights: pieces 65, service cards 20, floor kits 15 (the mini-boss waits on the lattice instead, Docs/GridPieces.md).
+        /// The pool's groups and their weights: rolled room cards 65 (RoomCards.Roll), service cards 20, floor kits 15.
         static readonly int[] Weights = { 65, 20, 15 };
         static readonly PieceCard[] Services = { PieceCard.Shop, PieceCard.Arms, PieceCard.Medic };  // (the service cards)
 
@@ -27,7 +27,7 @@ namespace Arena
             ? "For the team: turn one of your combat rooms into this floor. " + Paths.Get(FloorOf(code)).Blurb
             : Expansion.CardBlurb(CardOf(code));
 
-        /// A seeded offer: OfferSize different codes, each from a group picked by weight (pieces as dropped at this wave). Floor kits prefer floors nobody has yet.
+        /// A seeded offer: OfferSize different codes: a relic room, a copy of a buff room you have, then each from a group picked by weight. Floor kits prefer floors nobody has yet.
         public static int[] Offer(DetRandom rng, IList<ExpansionRoom> built, IList<RoomToken> held, int wave)
         {
             var floors = new List<PathId>();
@@ -40,11 +40,14 @@ namespace Arena
             }
             if (floors.Count == 0)
                 floors.AddRange(Expansion.Floors);
-            var offer = new List<int>(OfferSize);
+            var offer = new List<int>(OfferSize) { (int)PieceCard.RelicRoom };  // (the next map's relic room is always there: owner Dec 26)
+            var copy = RoomCards.Copy(rng, built);
+            if (copy != PieceCard.None)
+                offer.Add((int)copy);
             for (int tries = 0; offer.Count < OfferSize && tries < 200; tries++)
             {
                 int g = Pick(rng, Weights);
-                int code = g == 0 ? (int)Expansion.GridDropCard(rng, Math.Max(1, wave)) : g == 1 ? (int)Services[rng.Int(Services.Length)] : KitCode(floors[rng.Int(floors.Count)]);
+                int code = g == 0 ? (int)RoomCards.Roll(rng) : g == 1 ? (int)Services[rng.Int(Services.Length)] : KitCode(floors[rng.Int(floors.Count)]);
                 if (!offer.Contains(code))
                     offer.Add(code);
             }
@@ -113,7 +116,7 @@ namespace Arena
                 if (!BossCardUsable(me, c))
                     continue;
                 var card = BossCards.CardOf(c);
-                int score = BossCards.IsKit(c) ? 1 : Expansion.IsShapePieceCard(card) ? 3 : 2;
+                int score = BossCards.IsKit(c) ? 1 : RoomCards.Is(card) ? 3 : 2;
                 if (Expansion.IsServiceCard(card))
                 {
                     var job = Expansion.CardRoomKind(card);

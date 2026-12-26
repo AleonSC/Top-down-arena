@@ -31,7 +31,7 @@ static partial class Program
         Func<GridSpot, bool> onR = sp => !(sp.X == r.X && sp.Y == r.Y) && ((sp.SX == r.X || sp.SX == r.X1) && sp.SY > r.Y && sp.SY < r.Y1 || (sp.SY == r.Y || sp.SY == r.Y1) && sp.SX > r.X && sp.SX < r.X1);  // (a spot off its walls, not into it)
         Check(!Expansion.GridSpots(map).Any(onR), "a sealed node room has no door spots of its own");
         var w0 = Expansion.Build(map, null, null, nodes);
-        Check(w0.Areas[map.Count].Sealed && w0.Areas[map.Count].Name == "Shrine room" && w0.NodeSpots[0].Equals(nd.Pos), "the map shows a sealed Shrine room, its node in the middle");
+        Check(w0.Areas[map.Count].Sealed && w0.Areas[map.Count].Name == "Shrine Room" && w0.NodeSpots[0].Equals(nd.Pos), "the map shows a sealed Shrine room, its node in the middle");
         var relic = Expansion.GridNodeRoomFor(5, 0, NodeKind.Relic, map, nodes, out MapNode rn);
         Check(relic.HasValue && !(relic.Value.X < r.X1 + 1 && r.X - 1 < relic.Value.X1 && relic.Value.Y < r.Y1 + 1 && r.Y - 1 < relic.Value.Y1),
             "a relic room waits apart from the shrine room");
@@ -56,7 +56,7 @@ static partial class Program
         {
             map.AddRange(other.Rooms);
             var w = Expansion.Build(map, null, null, nodes);
-            Check(w.Doors.Count(d => d.Joins(area)) >= 2 && !w.Areas[area].Sealed && w.Areas[area].Name == "Shrine room", "any side opens: a door to each room touching it (" + w.Doors.Count(d => d.Joins(area)) + ")");
+            Check(w.Doors.Count(d => d.Joins(area)) >= 2 && !w.Areas[area].Sealed && w.Areas[area].Name == "Shrine Room", "any side opens: a door to each room touching it (" + w.Doors.Count(d => d.Joins(area)) + ")");
         }
 
         // Your node rooms: the NODE spot, the tag, and a piece never rolling one
@@ -155,6 +155,10 @@ static partial class Program
         Run(s, dt, 0.6f, () => cg.Expanded.Count == CoreBoxes, noPicks);
         var place = typeof(Game).GetMethod("PlaceFloatingRooms", flags);
         var cycleField = typeof(Game).GetField("floatCycle", flags);
+        cycleField.SetValue(g, -1);
+        place.Invoke(g, null);
+        Check(!g.Expanded.Any(q => q.Kind == RoomKind.Node), "no node room waits on the map any more (owner Dec 26: cards place them)");
+        g.WaitingRooms = true;  // (as a saved run's were placed)
         cycleField.SetValue(g, -1);
         place.Invoke(g, null);
         var rooms = g.Expanded.Where(q => q.Kind == RoomKind.Node).ToList();

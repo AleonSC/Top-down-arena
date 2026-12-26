@@ -6,6 +6,8 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # picker: GOLDINSTEAD=1 (on the Bazaar: the "Gold instead" key under the row).
 # Modes (see ShotModes.cs; flags in ShotScenes.cs): hud, dev, bg, lobby, tab, picker, legendary, ...
 # NOHUD=1 [SCALE=<n>] (only the world, no HUD or text, n times as big: any mode).
+# CARDROOM=<foundry|...|minibossroom>[:<guards left>/<most>|on|on@<s since>] (that named room built and you at its machine; CARDDX/CARDDY move you, CARDSPOT=<n> another door spot, NOGUARDS=1), ROOMSON=foundry,mint,... (more rooms on: the HUD's ROOMS row); EXPANDMAP=0 GRIDCORE=1 NINJA=0 VIEW=3d shot.sh x hud 3; ShotBuffRooms.cs.
+# WAVECARDS=1|foundry,bunker (the wave pick: rolled, or these cards), STARTCARDS=<seed> (the starting pick).
 # CORELAYOUT=<n> [COREDRAFTS=<file>] (a Grid run's core floor plan, the file's plans after the shipped ones; EXPANDMAP=0 GRIDCORE=1 NINJA=0 ZOOM=0.44 CAMAT=800,450 shot.sh x hud 3 0.1 1).
 # MODWEAPON=<WeaponId> (the weapon mod pick, any mode not listed e.g. 'mods': the cards for that weapon, e.g. Katana).
 # Env flags tweak the scene, e.g. KNIGHT=1 (Knights), POSE=1 (fixed pose), THRUST=0.3 (Lance jab frame),

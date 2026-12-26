@@ -7,14 +7,28 @@ namespace Arena
     /// its little drawing (a piece's cells, or a service card's one cell and mark).
     public partial class ArenaApp
     {
-        /// A card's colour: a floor piece in its floor's colour, a combat-only piece in red, a plain piece in grid teal, the Builder Shop and the service cards in their rooms' colours.
-        static Rgba CardColor(PieceCard c) => Expansion.IsShapePieceCard(c) ? (Expansion.PieceCardFloor(c) != PathId.None ? KindInk(Arena.RoomKind.Floor, Expansion.PieceCardFloor(c)) : Expansion.PieceCardCombat(c) ? PieceCombatInk : Expansion.PieceCardLoot(c) ? PieceLootInk : GridInk) : KindInk(Expansion.CardRoomKind(c), PathId.None);
+        /// A card's colour: a named room's own (RoomCards.cs), a floor piece in its floor's colour, a combat-only piece in red, a plain piece in grid teal, the Builder Shop and the service cards in their rooms' colours.
+        static Rgba CardColor(PieceCard c) => RoomCards.Is(c) ? RoomCards.Of(c).Ink : Expansion.IsShapePieceCard(c) ? (Expansion.PieceCardFloor(c) != PathId.None ? KindInk(Arena.RoomKind.Floor, Expansion.PieceCardFloor(c)) : Expansion.PieceCardCombat(c) ? PieceCombatInk : Expansion.PieceCardLoot(c) ? PieceLootInk : GridInk) : KindInk(Expansion.CardRoomKind(c), PathId.None);
 
         /// A card's room as tiles, fitted and centred in `r`.
         static void DrawCardGlyph(PieceCard card, Rect r, Color ink)
         {
             if (card == PieceCard.None)
                 return;
+            if (RoomCards.Is(card))  // a named room: its cells (one, or the mini-boss room's two), its picture over them
+            {
+                var room = Expansion.PieceShapeOrients(Expansion.PieceShapeOf(card))[0];
+                var big = Expansion.PieceShapeSize(room);
+                float c0 = Mathf.Min(r.width / big[0], r.height / big[1]), pic = Mathf.Min(r.width, r.height) * 0.86f;
+                foreach (var c in room)
+                {
+                    var q = new Rect(r.center.x + (c[0] - big[0] / 2f) * c0 + 1f, r.center.y + (c[1] - big[1] / 2f) * c0 + 1f, c0 - 2f, c0 - 2f);
+                    Ui.Fill(q, ink.WithAlpha(ink.a * 0.22f));
+                    CrtKit.Frame(q, 1f, ink.WithAlpha(ink.a * 0.7f));
+                }
+                Ui.Icon(new Rect(r.center.x - pic / 2f, r.center.y - pic / 2f, pic, pic), PixelArt.Get(PixelArt.RoomKey(card)), new Color(1f, 1f, 1f, ink.a));
+                return;
+            }
             if (Expansion.IsShapePieceCard(card))  // a piece: its cells (Docs/GridPieces.md)
             {
                 var cells = Expansion.PieceShapeOrients(Expansion.ShapeOfPieceCard(card))[0];
