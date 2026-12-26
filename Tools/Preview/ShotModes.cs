@@ -987,7 +987,7 @@ static partial class Shot {
         if (Environment.GetEnvironmentVariable("STATSTAB") == "3" && Environment.GetEnvironmentVariable("INVEMPTY") == null) {  // STATSTAB=3: the Inventory page, stocked (INVEMPTY=1: nothing held, Classic arena)
           g.Diff.Set(DiffKnob.ArenaExpanding, 1f);
           me.Vectors = 52; me.ReviveToken = true; me.Gadget = GadgetId.Magnet; me.GadgetLeft = 6.4f; me.Relic = RelicId.WallBounce;
-          me.Hand[0] = (int)PieceCard.Ring; me.Hand[1] = (int)PieceCard.Hall; me.Hand[2] = (int)PieceCard.Cross; me.Hand[3] = (int)PieceCard.MiniBoss;
+          me.Hand[0] = (int)PieceCard.Foundry; me.Hand[1] = (int)PieceCard.Mint; me.Hand[2] = (int)PieceCard.LootRoom; me.Hand[3] = (int)PieceCard.MiniBossRoom;
           me.Stash[(int)BuildKind.Teleporter] = 1; me.Stash[(int)BuildKind.Turret] = 3;
           g.RoomTokens.Add(new RoomToken { Kind = RoomKind.Floor, Floor = PathId.FrozenLake }); g.RoomTokens.Add(new RoomToken { Kind = RoomKind.Shop });
           g.ExpandOpen = Environment.GetEnvironmentVariable("INVOPEN") != null;  // INVOPEN=1: a build round is open (cards and buildables are usable; MOUSE=x,y hovers one)
@@ -1060,10 +1060,10 @@ static partial class Shot {
       else if (mode == "picker") me.Offer = Environment.GetEnvironmentVariable("REVOLVER") != null ? new[] { U("Multishot"), U("Hollow Points"), U("Barrage") } : Environment.GetEnvironmentVariable("PARRYCARDS") != null ? new[] { U("Reinforced Guard"), U("Counterstance"), U("Wide Guard") } : new[] { U("Hollow Points"), U("Multishot"), U("Blink") };
       else if (mode == "bosscards") {  // the boss card pick (BossCards.cs): BOSSFULL=1 fills your hand so the cards grey out
         host.Game.Diff.Set(DiffKnob.ArenaExpanding, 1f);
-        me.Hand[0] = (int)PieceCard.Box; me.Hand[1] = (int)PieceCard.Hall;
-        if (Environment.GetEnvironmentVariable("BOSSFULL") != null) for (int hi = 0; hi < me.Hand.Length; hi++) me.Hand[hi] = (int)PieceCard.Box;
-        me.Offer = new[] { (int)PieceCard.Ring, (int)PieceCard.Arms, BossCards.KitCode(PathId.SniperRidge), (int)PieceCard.MiniBoss, (int)PieceCard.LHall }; me.Offering = OfferKind.BossCards; me.PendingCards = 1;
-        if (Environment.GetEnvironmentVariable("LONGNAMES") != null) me.Offer = new[] { (int)PieceCard.Market, (int)PieceCard.BuilderShop, BossCards.KitCode(PathId.BurningGrounds), BossCards.KitCode(PathId.EliteGauntlet), (int)PieceCard.Arms };  // LONGNAMES=1: the longest names
+        me.Hand[0] = (int)PieceCard.Mint; me.Hand[1] = (int)PieceCard.Shop;
+        if (Environment.GetEnvironmentVariable("BOSSFULL") != null) for (int hi = 0; hi < me.Hand.Length; hi++) me.Hand[hi] = (int)PieceCard.Mint;
+        me.Offer = new[] { (int)PieceCard.Foundry, (int)PieceCard.Arms, Expansion.RoomKitsOn ? BossCards.KitCode(PathId.SniperRidge) : (int)PieceCard.Treasury, (int)PieceCard.MiniBossRoom, (int)PieceCard.LootRoom }; me.Offering = OfferKind.BossCards; me.PendingCards = 1;
+        if (Environment.GetEnvironmentVariable("LONGNAMES") != null) me.Offer = new[] { (int)PieceCard.MiniBossRoom, (int)PieceCard.ServerRoom, (int)PieceCard.Infirmary, (int)PieceCard.ShrineRoom, (int)PieceCard.Arms };  // LONGNAMES=1: the longest names
         var wavePick = Environment.GetEnvironmentVariable("WAVECARDS"); if (wavePick != null) { me.Hand[0] = me.Hand[1] = 0; me.Offer = wavePick == "1" ? RoomCards.Offer(new DetRandom(3), 3, host.Game.Expanded, PieceCard.MiniBossRoom).ConvertAll(c => (int)c).ToArray() : Array.ConvertAll(wavePick.Split(','), c => (int)(PieceCard)Enum.Parse(typeof(PieceCard), c, true)); me.Offering = OfferKind.WaveCards; me.WavePicks = 1; var haveOn = Environment.GetEnvironmentVariable("ROOMSON"); if (haveOn != null) foreach (var h in haveOn.Split(',')) host.Game.BuffRoomsOn[(int)RoomCards.Of((PieceCard)Enum.Parse(typeof(PieceCard), h, true)).Buff]++; }  // WAVECARDS=1|foundry,mint,...: the wave card pick; ROOMSON=foundry,...: what you have on
         if (Environment.GetEnvironmentVariable("STARTCARDS") != null) { me.Hand[0] = me.Hand[1] = 0; me.Offer = RoomCards.Offer(new DetRandom(int.Parse(Environment.GetEnvironmentVariable("STARTCARDS"))), 2, host.Game.Expanded).ConvertAll(c => (int)c).ToArray(); me.Offering = OfferKind.StartCards; me.WavePicks = 1; me.PendingCards = 2; } }  // STARTCARDS=<seed>: the starting room pick (INTRO=<s> for its roll)
       else if (mode == "legendary") { me.Offer = new[] { U("Warden's Guard"), U("Stun Gun"), U("Searchlight") }; me.Offering = OfferKind.Legendary; }

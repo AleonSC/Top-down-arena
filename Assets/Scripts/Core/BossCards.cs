@@ -12,8 +12,8 @@ namespace Arena
         public const int OfferSize = 5;
         public const int KitBase = 20000;
 
-        /// The pool's groups and their weights: rolled room cards 65 (RoomCards.Roll), service cards 20, floor kits 15.
-        static readonly int[] Weights = { 65, 20, 15 };
+        /// The pool's groups and their weights: rolled room cards 65 (RoomCards.Roll), service cards 20, floor kits 15 (none while they're retired: Expansion.RoomKitsOn).
+        static readonly int[] Weights = { 65, 20, 15 }, NoKitWeights = { 65, 20, 0 };
         static readonly PieceCard[] Services = { PieceCard.Shop, PieceCard.Arms, PieceCard.Medic };  // (the service cards)
 
         public static bool IsKit(int code) => code >= KitBase;
@@ -46,7 +46,7 @@ namespace Arena
                 offer.Add((int)copy);
             for (int tries = 0; offer.Count < OfferSize && tries < 200; tries++)
             {
-                int g = Pick(rng, Weights);
+                int g = Pick(rng, Expansion.RoomKitsOn ? Weights : NoKitWeights);
                 int code = g == 0 ? (int)RoomCards.Roll(rng) : g == 1 ? (int)Services[rng.Int(Services.Length)] : KitCode(floors[rng.Int(floors.Count)]);
                 if (!offer.Contains(code))
                     offer.Add(code);
@@ -77,7 +77,7 @@ namespace Arena
         int[] BossCardOffer(Player p) => BossCards.Offer(new DetRandom(rng.Next() ^ (p.Id * 7919)), Expanded, RoomTokens, Wave);
 
         /// Can this player take this code now: a card needs room in their hand, a kit room in the team's kits.
-        public bool BossCardUsable(Player p, int code) => BossCards.IsKit(code) ? RoomTokens.Count < Expansion.MaxTokens : HandCount(p) < Expansion.HandMax;
+        public bool BossCardUsable(Player p, int code) => BossCards.IsKit(code) ? KitRoom : HandCount(p) < Expansion.HandMax;
 
         bool AnyBossCardUsable(Player p, int[] offer)
         {

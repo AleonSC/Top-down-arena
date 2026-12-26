@@ -703,7 +703,7 @@ namespace Arena
         /// Host, as the room is won: the altar's cards, as chest items (Props.cs Loot) under it. Everyone who took part (the
         /// downed got back up for it) gets a "?" card, LootKind.Prize: Interact opens their prize pick, and one in
         /// PrizeLegendaryChance has a legendary pick behind it too (Item: the boss key + 1, 0 for none). In the Expanding arena
-        /// one of them (a player before a bot) also gets a Shop room kit card, LootKind.Kit, to take for the team or scrap.
+        /// one of them (a player before a bot) also gets a Shop room kit card, LootKind.Kit, to take for the team or scrap (not while kits are retired: Expansion.RoomKitsOn).
         void DropRoomPrizes()
         {
             var boss = BossAt(Math.Min(MaxWave, Bosses.NextBossWaveFrom(Wave)));  // the boss this cycle leads up to
@@ -719,7 +719,7 @@ namespace Arena
                 AddRoomLoot(p, LootKind.Prize, item, Challenges.PrizeCardAt);
                 takers.Add(p);
             }
-            if (ExpandingOn && takers.Count > 0)
+            if (Expansion.RoomKitsOn && ExpandingOn && takers.Count > 0)
             {
                 var people = takers.FindAll(p => !p.IsBot);
                 var pool = people.Count > 0 ? people : takers;
