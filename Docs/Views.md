@@ -219,8 +219,9 @@ Opera stage, Sun and moon temple, Basalt deep, Graveyard, Event horizon, Storm c
 - **A run begins** as the hologram. As wave 1 starts, the first boss's look renders in from the middle of the hub: grey shapes with their mesh, then pictures, then lamps.
 - **A wave clears:** a ripple runs out from the hub, then a panel of wall slips to the hologram now and then, more of them the nearer the boss (`ArNearBoss`,
   at most 80% of what the previews showed: `ArSlipsMost`). The floor never slips, but for round the boss gate.
-- **The boss gate** corrupts the arena round it (`Views/Arena/GateCorrupt.cs`): pieces of floor and wall lose their textures, in arms that creep out
-  from 215 px to 420 in 20 s, 90 further with the team in, burst out to 900 as it takes them and heal from the rim in. Reduced effects: a small, still patch.
+- **The boss gate** corrupts the arena round it in the same look (`Views/Arena/GateCorrupt.cs`): hologram inside, an edge of lit, grey and torn pieces, slips
+  just past it. Its edge creeps from 245 px to 420 in 20 s, 90 further with the team in; each hum (2.4 s) sends a front out that pushes it. Taking them crashes
+  the whole hub; with no beam it renders back in from the gate out. Reduced effects: a small, still patch.
 - **The boss dies:** a shockwave from where it stood takes everything down to the hologram, which glitches on until the next wave starts and the next boss's
   look renders in.
 - **Bosses without a look of their own** get all of it too: their plain neon walls are laid in pieces for as long as something is going on (`ArPlainTheme`;

@@ -83,9 +83,9 @@ namespace Arena
             if (go > 0f)
                 inside = alive;  // (it takes them all)
             open *= 1f - Mathf.Clamp01((go - 0.72f) / 0.26f);  // what's left folds away
-            GcSpread(gateWasAt, Mathf.Clamp01((preview ? gateAgeOverride : Time.time - gateSeenAt) / GateOpenTime), preview ? gateAgeOverride : Time.time - gateSeenAt, fill, go);
+            float age = preview ? gateAgeOverride : Time.time - gateSeenAt;
+            GcSpread(gateWasAt, Mathf.Clamp01(age / GateOpenTime), age, fill, go * GateGoTime, preview ? Mathf.Repeat(Time.time, GcHum) : Time.unscaledTime - gateHumAt + GcHum, !BeamShowing);
             DrawGateCorrupt();
-            GcLoose();
             GtAim();
             if (gateDraw != null)
                 gateDraw(this, gateWasAt, open, fill, go, inside, alive, t);
@@ -98,9 +98,9 @@ namespace Arena
             if (inside > gateInsideWas)
                 sounds.Play(Sfx.BossChime, 0.4f + 0.2f * inside / Mathf.Max(1, alive), Time.unscaledTime);  // one more in
             gateInsideWas = inside;
-            if (fill < 1f && Time.unscaledTime >= gateHumAt)  // the hum: a soft low pulse every 2.4 s while it waits
+            if (fill < 1f && Time.unscaledTime >= gateHumAt)  // the hum: a soft low pulse every GcHum seconds while it waits, a front running out with it (GateCorrupt.cs)
             {
-                gateHumAt = Time.unscaledTime + 2.4f;
+                gateHumAt = Time.unscaledTime + GcHum;
                 sounds.Play(Sfx.BossRumble, 0.14f, Time.unscaledTime);
             }
         }
