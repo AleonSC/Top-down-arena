@@ -2,8 +2,13 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The map turrets (RoomTrapLook.cs) as real models in the camera views (3D, first person; Docs/Views.md step 4), built
-    /// from the solids (Solids.cs); Top-down is never touched (every call is a no-op there).
+    /// The map turrets (RoomTrapLook.cs) as real models in the camera views (Docs/Views.md step 4); Top-down is never touched (every call is a no-op
+    /// there). In the 3D view they are made in Blender (Tools/Blender/traps.py; `BmFloorTurret`, `BmWallTurret`), behind the abilities' switch:
+    ///   free-standing  a bolted plate with four claws, a yoke, and the gun house in it turning with its aim: a red hood, a shell drum, a sight, twin barrels
+    ///   in a wall      a bolted plate with hazard ticks, a dome split by a slot, and the mantlet riding the slot with the sight and the twin barrels
+    ///   Both: each shot kicks one barrel back, the other the next (`TurretShotAgo`); the steel splits as they wear down and the plate hangs loose; empty, the
+    ///   lights go out and the guns sink.
+    /// Switched off (or in first person) they are the ones built in code from the solids (Solids.cs):
     ///   free-standing  a dark plate on four glowing feet, a column, and a head that turns with its aim: a sensor eye and twin
     ///                  barrels at shot height (PvTurretGunZ)
     ///   in a wall      a mounting plate on the wall's face with glowing edges and hazard ticks, a half dome bulging out of it
@@ -17,8 +22,13 @@ namespace Arena
         static readonly Rgba TurretBody = new Rgba(0.16f, 0.1f, 0.12f), TurretMetal = new Rgba(0.42f, 0.4f, 0.46f), TurretDome = new Rgba(0.32f, 0.08f, 0.11f);
 
         /// A free-standing map turret at `c` aiming along `dir`, from DrawTrapTurret: true when drawn (its flat body left out).
-        bool PvTrapTurretModel(V2 c, V2 dir, float hit, float hp, int ammo, float t)
+        bool PvTrapTurretModel(V2 home, V2 c, V2 dir, float hit, float hp, int ammo, float t)
         {
+            if (AbThing("FloorTurret"))
+            {
+                BmFloorTurret(home, c, dir, hit, hp, ammo, t);
+                return true;
+            }
             if (!pvProject || !PvModelBegin(c))
                 return false;
             Circle(c, 21f, new Rgba(0f, 0f, 0f, 0.35f), 20);  // its shadow
@@ -48,8 +58,13 @@ namespace Arena
 
         /// A map turret in its wall (from DrawEmbrasureTurret): `c` the dome's middle on the wall face, `n` out of the wall,
         /// `dir` its aim; true when drawn (its flat body left out).
-        bool PvEmbrasureModel(V2 c, V2 n, V2 dir, float hit, float hp, int ammo, float t)
+        bool PvEmbrasureModel(V2 home, V2 c, V2 n, V2 dir, float hit, float hp, int ammo, float t)
         {
+            if (AbThing("WallTurret"))
+            {
+                BmWallTurret(home, c, n, dir, hit, hp, ammo, t);
+                return true;
+            }
             if (!pvProject || !PvModelBegin(c + n * (EmbR * 0.5f)))  // (sorted a little out from the wall: in front of it when it faces you)
                 return false;
             Circle(c + n * 9f, 14f, new Rgba(0f, 0f, 0f, 0.3f), 16);  // its shadow at the wall's foot
@@ -81,6 +96,182 @@ namespace Arena
             TurretSmoke(c + n * 12f, hp, plateZ, t);
             return true;
         }
+
+        // --- Made in Blender -------------------------------------------------------------------------------------------------
+
+        const float TurretKickBack = 4.5f, TurretFlashFor = 0.08f;   // a shot: how far its barrel slides back, how long its fire shows
+        const float FloorBarrelX = 7f, WallPivot = 3.5f, WallBarrelX = 13.5f, TurretBarrelLong = 15f;  // (as modelled: a barrel's breech from what it turns about, its length)
+        static readonly Rgba TurretScar = new Rgba(1f, 0.5f, 0.16f);
+        public static float PreviewTurretShot = -1f;  // (Tools/Preview: every turret fired that long ago)
+
+        /// When each turret last fired, by its place: its shots left drop by one while it is in view (x: how many it had, y: when it fired, z: when it was last seen).
+        readonly System.Collections.Generic.Dictionary<long, Vector3> turretShots = new System.Collections.Generic.Dictionary<long, Vector3>();
+
+        /// How long ago the turret at `home` fired, `t` the look's clock (what it fired out of view doesn't count).
+        float TurretShotAgo(V2 home, int ammo, float t)
+        {
+            if (PreviewTurretShot >= 0f)
+                return ammo > 0 ? PreviewTurretShot : 99f;
+            long key = ((long)Mathf.RoundToInt(home.X) << 32) ^ (uint)Mathf.RoundToInt(home.Y);
+            if (!turretShots.TryGetValue(key, out var was) || ammo > was.x || t < was.z || t > was.z + 0.3f)
+                was = new Vector3(ammo, -99f, t);
+            else if (ammo < was.x)
+                was = new Vector3(ammo, t, t);
+            was.z = t;
+            turretShots[key] = was;
+            return t - was.y;
+        }
+
+        /// The lights both share: `red` its own, `eye` the sight's, `tip` its muzzles'.
+        void TurretLights(float hit, float hp, int ammo, float t, out Rgba red, out Rgba eye, out Rgba tip)
+        {
+            red = RoomTrapRed.Mix(Rgba.White, 0.6f * hit);
+            eye = red.Mix(Rgba.White, 0.35f);
+            tip = red.Mix(new Rgba(1f, 0.8f, 0.7f), 0.35f + 0.35f * Mathf.Sin(t * 20f));
+            if (hp < 0.33f && Mathf.Sin(t * 31f) + Mathf.Sin(t * 13f) > 0.9f)  // (nearly gone: they stutter)
+                red = red.Mix(new Rgba(0.2f, 0.05f, 0.06f), 0.7f);
+            if (ammo <= 0)
+                red = eye = tip = new Rgba(0.10f, 0.05f, 0.06f);
+        }
+
+        /// The twin barrels on `gun`, breeches at `x`; the one that fired `ago` slides back and spits.
+        void TurretBarrels(BmBone gun, float x, float z, int ammo, float ago, Rgba tip)
+        {
+            for (int k = 0; k < 2; k++)
+            {
+                bool fired = ammo % 2 == k;
+                float kick = fired && ago >= 0f ? Mathf.Clamp01(ago / 0.03f) * Mathf.Exp(-ago * 9f) : 0f;
+                var b = gun.Turn(Vector3.zero, 0f, 0f, 0f, V3(x - TurretKickBack * kick, k == 0 ? 3.5f : -3.5f, z));
+                bmHot = default(Rgba);
+                BmHang("barrel", b);
+                bmHot = tip.Mix(new Rgba(1f, 0.92f, 0.8f), kick);
+                BmHang("tip", b, 0.2f);
+                bmHot = default(Rgba);
+                if (fired && ago >= 0f && ago < TurretFlashFor)
+                    BmHang("flash", b.Turn(Vector3.zero, 0f, 0f, ago * 60f, V3(TurretBarrelLong + 0.5f, 0f, 0f)), 2f, 1.5f - 0.8f * ago / TurretFlashFor);
+            }
+        }
+
+        /// A shot's light in the air at its muzzle.
+        void TurretFlashLight(V2 at, float ago)
+        {
+            if (ago < 0f || ago >= TurretFlashFor)
+                return;
+            EfBegin(at, PvTurretGunZ);
+            GlowDisc(at, 30f, new Rgba(1f, 0.45f, 0.3f), 0.55f * (1f - ago / TurretFlashFor));
+            EfEnd();
+            PvFloor();
+        }
+
+        /// What tells one pose from another, for the kept triangles: which way it points, how it is lit, how worn, its last shot.
+        static int TurretPose(float yaw, float hit, float hp, int ammo, float ago, float t)
+        {
+            int lit = ammo <= 0 ? 0 : 1 + (int)(Mathf.Repeat(t * 20f / MathX.Tau, 1f) * 8f), worn = hp < 0.33f ? 2 : hp < 0.66f ? 1 : 0;
+            int shot = ago >= 0f && ago < 0.5f ? 1 + (int)(ago * 60f) : 0;
+            return (((((int)(yaw * 160f) & 2047) * 9 + lit) * 3 + worn) * 32 + shot) * 8 + (int)(hit * 7f);
+        }
+
+        void BmFloorTurret(V2 home, V2 c, V2 dir, float hit, float hp, int ammo, float t)
+        {
+            float ago = TurretShotAgo(home, ammo, t), yaw = -dir.Angle;
+            TurretLights(hit, hp, ammo, t, out Rgba red, out Rgba eye, out Rgba tip);
+            PvBodyShadow(c, 20f);
+            if (TrapThing("FloorTurret", c, 0f, 1f, red.WithAlpha(0.7f), 40f, TurretPose(yaw, hit, hp, ammo, ago, t), 0f, false, 0.6f * hit))
+            {
+                bmTint = TurretSoot(hp, ammo);
+                BmHang("base", BmBone.Root);
+                var yoke = BmBone.Root.Turn(Vector3.zero, 0f, yaw);
+                BmHang("yoke", yoke);
+                float jolt = ago >= 0f ? Mathf.Exp(-ago * 12f) : 0f;
+                var gun = yoke.Turn(V3(0f, 0f, PvTurretGunZ), ammo <= 0 ? 0.24f : -0.05f * jolt, 0f, 0f, V3(-1f * jolt, 0f, 0f));
+                BmHang("head", gun);
+                for (int s = 0; s < 2; s++)
+                    BmHang("cheek", (s == 0 ? yoke : yoke.Mirror()).Turn(Vector3.zero, hp < 0.33f && s == 0 ? 0.2f : 0f, 0f, hp < 0.33f && s == 0 ? 0.42f : 0f, V3(0f, 10.9f, PvTurretGunZ + 5.4f)));
+                TurretBarrels(gun, FloorBarrelX, PvTurretGunZ, ammo, ago, tip);
+                bmHot = red;
+                BmHang("ring", BmBone.Root, 0.3f);
+                BmHang("trim", gun, 0.3f);
+                bmHot = eye;
+                BmHang("eye", gun, 0.3f);
+                bmHot = TurretGlow(ammo, t);
+                if (hp < 0.66f)
+                    BmHang("scar1", BmBone.Root, 0.4f);
+                if (hp < 0.33f)
+                {
+                    BmHang("scar2", BmBone.Root, 0.4f);
+                    BmHang("scar3", gun, 0.4f);
+                }
+                bmHot = default(Rgba);
+                MsThingEnd();
+            }
+            TurretFlashLight(c + dir * (FloorBarrelX + TurretBarrelLong + 3f), ago);
+            BmTurretSmoke(c, hp, 30f, t);
+        }
+
+        void BmWallTurret(V2 home, V2 c, V2 n, V2 dir, float hit, float hp, int ammo, float t)
+        {
+            const float ahead = EmbR * 0.5f;  // (sorted a little out from the wall: in front of it when it faces you)
+            float ago = TurretShotAgo(home, ammo, t), yaw = -Mathf.Atan2(n.X * dir.Y - n.Y * dir.X, n.Dot(dir));
+            TurretLights(hit, hp, ammo, t, out Rgba red, out Rgba eye, out Rgba tip);
+            PvBodyShadow(c + n * 9f, 13f);
+            if (TrapThing("WallTurret", c + n * ahead, n.Angle, 1f, red.WithAlpha(0.7f), 50f, TurretPose(yaw, hit, hp, ammo, ago, t), 0f, false, 0.6f * hit))
+            {
+                bmTint = TurretSoot(hp, ammo);
+                var set = BmBone.Root.Turn(Vector3.zero, 0f, 0f, 0f, V3(-ahead, 0f, 0f));
+                BmHang("plate", set);
+                BmHang("dome", set);
+                float jolt = ago >= 0f ? Mathf.Exp(-ago * 12f) : 0f;
+                var gun = set.Turn(Vector3.zero, ammo <= 0 ? 0.12f : 0f, yaw, 0f, V3(WallPivot, 0f, PvTurretGunZ));
+                gun.O = gun.At(V3(-1f * jolt, 0f, 0f));
+                BmHang("shield", gun);
+                TurretBarrels(gun, WallBarrelX, 0f, ammo, ago, tip);
+                bmHot = red;
+                BmHang("rim", set, 0.3f);
+                BmHang("strip", set, 0.3f);
+                bmHot = eye;
+                BmHang("eye", gun, 0.3f);
+                bmHot = TurretGlow(ammo, t);
+                if (hp < 0.66f)
+                    BmHang("scar1", set, 0.4f);
+                if (hp < 0.33f)
+                    BmHang("scar2", set, 0.4f);
+                bmHot = default(Rgba);
+                MsThingEnd();
+            }
+            TurretFlashLight(TurretWallMuzzle(c, n, dir, 3f), ago);
+            BmTurretSmoke(c + n * 12f, hp, 38f, t);
+        }
+
+        /// Worn below half: smoke rolling off it from height `z`, black once it is nearly gone.
+        void BmTurretSmoke(V2 at, float hp, float z, float t)
+        {
+            if (hp >= 0.5f)
+                return;
+            bool black = hp < 0.33f;
+            EfBegin(at, z);
+            for (int k = 0; k < 7; k++)
+            {
+                float ph = Mathf.Repeat(t * 0.55f + k / 7f, 1f), a = Mathf.Min(1f, ph * 6f) * Mathf.Min(1f, 1.5f * (1f - ph));
+                V2 p = at + new V2(Mathf.Sin(ph * 5f + k * 2.1f) * 4f + ph * 9f, Mathf.Cos(ph * 4f + k * 1.3f) * 3f);
+                EfPuff(p, z + ph * 40f, 4f + ph * 8f, (black ? new Rgba(0.09f, 0.08f, 0.09f) : new Rgba(0.42f, 0.42f, 0.46f)).WithAlpha((black ? 0.95f : 0.6f) * a));
+            }
+            EfEnd();
+            PvFloor();
+        }
+
+        /// `past` its muzzles, where a wall turret's guns point: in the 3D view its guns swing about the dome's middle, not the wall's face.
+        V2 TurretWallMuzzle(V2 c, V2 n, V2 dir, float past) => AbThing("WallTurret") ? c + n * WallPivot + dir * (WallBarrelX + TurretBarrelLong + past) : c + dir * (EmbBarrel + past);
+
+        static Rgba TurretSoot(float hp, int ammo)
+        {
+            var col = hp < 0.33f ? new Rgba(0.78f, 0.66f, 0.6f) : hp < 0.66f ? new Rgba(0.9f, 0.85f, 0.82f) : Rgba.White;
+            return ammo <= 0 ? col.Mix(new Rgba(0.3f, 0.3f, 0.36f), 0.6f) : col;
+        }
+
+        /// The heat in its cracks (cold once it is empty).
+        static Rgba TurretGlow(int ammo, float t) => ammo <= 0 ? new Rgba(0.16f, 0.07f, 0.05f) : TurretScar.Mix(new Rgba(1f, 0.85f, 0.5f), 0.3f + 0.3f * Mathf.Sin(t * 9f));
+
+        // --- Built in code ---------------------------------------------------------------------------------------------------
 
         /// The colours and frame both turrets share: the hit whitens it, worn down it glows hot, empty it goes dark.
         void TurretLook(V2 c, V2 dirAxis, V2 sideAxis, float hit, float hp, int ammo, float t, out Rgba red, out Rgba body, out Rgba eye)

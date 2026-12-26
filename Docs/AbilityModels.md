@@ -31,7 +31,7 @@ All 174, by what stood there before:
 | `creatures.py` | `AbilityCreatures.cs` | weapons' and cards' summons: Demon, Fairy, Butterfly, Wyvern, Imp, Bee, Treant (the Stone Sentinel: `stones.py`) |
 | `bots.py` | `AbilityBots.cs` | the Engineer's robots, the Bone Colossus, graves' headstones and hands |
 | `familiars.py` | `AbilityFamiliars.cs` | shards, blades, glyphs, the Grimoire, Nimbus, orbs, sprites, wisps, spirits |
-| `traps.py` | `TrapModels.cs` | not an ability's, but behind the same switch: the room traps (spike plate, slow field, set laser), laid square by square |
+| `traps.py` | `TrapModels.cs`, `TurretModels.cs` | not an ability's, but behind the same switch: the room traps (spike plate, slow field, set laser), laid square by square, and the map turrets (standing, in a wall) |
 | `weapon_thrown.py`, `weapons.py` | the looks themselves (`WpLoose`, `ShotFlies`) | the paper cranes, the senbon, the Blade Fan's kunai: the thrown weapons' own models |
 
 - `Tools/Blender/build.sh stones [Meteor ...]` builds a script's models, those or all of them (about 5 to 30 s each; `QUICK=1`: only the finest level).

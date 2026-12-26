@@ -238,7 +238,7 @@ namespace Arena
             }
             var dir = V2.FromAngle(aim);
             var side = new V2(-dir.Y, dir.X);
-            if (!PvTrapTurretModel(c, dir, hit, hp, ammo, t))  // a camera view: its 3D model instead (Views/Models/TurretModels.cs)
+            if (!PvTrapTurretModel(home, c, dir, hit, hp, ammo, t))  // a camera view: its 3D model instead (Views/Models/TurretModels.cs)
             {
                 for (int k = 0; k < 4; k++)
                 {
@@ -310,7 +310,7 @@ namespace Arena
             float flash = 0.5f + 0.5f * Mathf.Sin(t * 20f);
             Circle(end, locked ? 3f + 1.5f * flash : 2.5f, RoomTrapRed.Mix(Rgba.White, 0.4f).WithAlpha(locked ? 0.9f : 0.6f), 10);
             Circle(end, locked ? 7f : 5f, RoomTrapRed.WithAlpha(0.15f * a), 12);
-            if (locked)
+            if (locked && !AbThing("FloorTurret"))  // (its model's muzzles pulse themselves)
                 Circle(muzzle, 3.5f + 2f * flash, new Rgba(1f, 0.8f, 0.7f, 0.35f + 0.4f * flash), 10);
         }
 
@@ -372,7 +372,7 @@ namespace Arena
             System.Func<float, float, V2> P = (x, y) => f + tg * x + n * y;
 
             V2 dome = c + n * (EmbR * 0.53f);  // damage shows on the dome: cracks, then smoke, then sparks and a glow of heat
-            if (!PvEmbrasureModel(c, n, dir, hit, hp, ammo, t))  // a camera view: its 3D model instead (Views/Models/TurretModels.cs)
+            if (!PvEmbrasureModel(home, c, n, dir, hit, hp, ammo, t))  // a camera view: its 3D model instead (Views/Models/TurretModels.cs)
             {
                 DrawEmbrasureBody(c, n, dir, red);
                 if (hit > 0f)
@@ -413,7 +413,7 @@ namespace Arena
             else
             {
                 PvRaise(c, PvTurretGunZ, RoomTraps.TurretRange + 60f);  // (a camera view: the pointer at barrel height)
-                DrawTurretLaser(c + dir * (EmbBarrel + 2f), dir, locked, target, t);
+                DrawTurretLaser(TurretWallMuzzle(c, n, dir, 2f), dir, locked, target, t);
                 PvFloor();
             }
             V2 bars = Mathf.Abs(n.Y) > 0.5f ? c + n * 38f : c + n * 18f + new V2(0f, -30f);  // (out past the dome; on a side wall, above it)
