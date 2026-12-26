@@ -340,11 +340,11 @@ namespace Arena
         }
         int ktSaya = -1;  // whose scabbard goes with the parts waiting (WpFlush)
 
-        void KtPart(string part, Vector3 at, Vector3 x, float roll, float sx, float u, V2 dir, V2 side)
+        void KtPart(string part, Vector3 at, Vector3 x, float roll, float sx, float u, V2 dir, V2 side, float size = 1f, float alpha = 1f)
         {
             var g = WpFind(part, wpP.Kit);
             if (g != null)
-                wpItems.Add(new WpItem { G = g, At = KtArena(new Vector3(at.x, at.y, at.z - MsHeldZ), dir, side) * u, X = KtArena(x, dir, side), Roll = roll, Px = u, Sx = sx, A = 1f, Tint = Rgba.White, Hot = wpHot });
+                wpItems.Add(new WpItem { G = g, At = KtArena(new Vector3(at.x, at.y, at.z - MsHeldZ), dir, side) * u, X = KtArena(x, dir, side), Roll = roll, Px = u * size, Sx = sx, A = alpha, Tint = Rgba.White, Hot = wpHot });
         }
 
         void KtArm(int s, Vector3 at, Vector3 x, float u, V2 dir, V2 side) =>

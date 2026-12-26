@@ -178,8 +178,19 @@ namespace Arena
                     wpA *= fxOn ? q.Vis : 1f;
                     if (wpA < 0.02f)
                         break;
+                    Rgba runes = HammerBlue.Mix(Rgba.White, 0.3f + 0.5f * q.Charge * (0.6f + 0.4f * Mathf.Sin(t * 40f))).WithAlpha(1f);
+                    if (HammerSlams(p, out var h))  // (StormHammerLook.cs)
+                    {
+                        Vector3 y = Vector3.Cross(Vector3.forward, h.X).normalized, z = Vector3.Cross(h.X, y);
+                        float roll = Mathf.Atan2(Vector3.Dot(h.Y, z), Vector3.Dot(h.Y, y)), u = p.Def.BodyR / 18f * MsHeroU;
+                        V2 dir = V2.FromAngle(mAim), side = new V2(-dir.Y, dir.X);
+                        KtPart("StormHammer", h.R + h.X * h.Slide, h.X, roll, 1f, u, dir, side, h.Size, wpA);
+                        wpHot = runes;
+                        KtPart("StormRunes", h.R + h.X * h.Slide, h.X, roll, 1f, u, dir, side, h.Size, wpA);
+                        break;
+                    }
                     WpPut("StormHammer", 0f, 0f, 24f * (k - 1f), ang, k);
-                    wpHot = HammerBlue.Mix(Rgba.White, 0.3f + 0.5f * q.Charge * (0.6f + 0.4f * Mathf.Sin(t * 40f))).WithAlpha(1f);
+                    wpHot = runes;
                     WpPut("StormRunes", 0f, 0f, 24f * (k - 1f), ang, k);
                     break;
                 }
