@@ -98,8 +98,11 @@ class Card:
 
     def sheet(self, path, at):  # (at: the texture unit; bossclip.py has its own)
         from PIL import Image
-        im = Image.open(path).convert('RGB').transpose(Image.FLIP_TOP_BOTTOM); t = self.gl.texture(im.size, 3, im.tobytes()); t.build_mipmaps()
-        t.filter = (moderngl.LINEAR_MIPMAP_LINEAR, moderngl.LINEAR); t.anisotropy = 8.; t.repeat_x = t.repeat_y = False; t.use(at)
+        had = self.__dict__.setdefault('had', {}); b = open(path, 'rb').read()
+        if b != had.get(at, (None, 0))[0]:  # (kept, or a clip's card frees it before it's drawn with; loaded again when it changes)
+            im = Image.open(path).convert('RGB').transpose(Image.FLIP_TOP_BOTTOM); t = self.gl.texture(im.size, 3, im.tobytes()); t.build_mipmaps()
+            t.filter = (moderngl.LINEAR_MIPMAP_LINEAR, moderngl.LINEAR); t.anisotropy = 8.; t.repeat_x = t.repeat_y = False; had[at] = b, t
+        had[at][1].use(at)
 
     def draw(self, path, back=(10, 12, 18)):
         """The recording as a picture (H x W x 3)."""
