@@ -192,7 +192,7 @@ namespace Arena
             mWhite = e.Flash > 0f || JuiceFlash(e) ? 0.7f * HitFlashMix(e) : e.Winding ? 0.12f + 0.12f * Mathf.Sin(t * 30f) : 0f;
             mAlpha = col.A * stood.A;  // (spawning: a ghost of itself)
             col = col.WithAlpha(1f);
-            m3Rise = stood.Z; mTintCol = stood.Ink; mTintA = stood.Tint;
+            m3Rise = stood.Z + pvAloft; mTintCol = stood.Ink; mTintA = stood.Tint;
             if (thrownOn)
             {
                 m3Rise += thrownRise; mWhite = thrownWhite;

@@ -39,6 +39,7 @@ namespace Arena
             V2.Axes(face, out mDir, out mSide);
             mO = at; mU = u;
             mAlpha = 1f; mWhite = 0f; mTintA = 0f;
+            m3Rise = pvAloft;
             M3Begin();
             m3Vc.Clear(); msInk.Clear(); MsWhole();
             Vector3 c = new Vector3(at.X, at.Y, 25f * u);
@@ -75,6 +76,7 @@ namespace Arena
             public int N, Frame, Seen, Phase;
             public float Face, Turn, White, Alpha;  // Turn: the camera's, as Face is the figure's
             public Vector3 LeanX, LeanZ;  // M3Lean's
+            public float Aloft;           // pvAloft's
             public Mesh Card;    // the same on the graphics card (ProjectionGpu.cs)
             public bool Sent;    // up to date there
             public float Low;    // how much of it fades out at the bottom of the screen (there too)
@@ -159,7 +161,7 @@ namespace Arena
                 every *= 2;
             float turned = Mathf.Min(Mathf.Cos(k.Face - face), Pv3D ? Mathf.Cos(k.Turn - camAng) : 1f);  // (either way round you see another side of it)
             bool same = now != k.Frame && now - k.Seen <= 1 && k.Phase == phase && Mathf.Abs(k.White - mWhite) < 0.12f && Mathf.Abs(k.Alpha - mAlpha) < 0.05f
-                && (k.LeanX - MsLeanX).sqrMagnitude + (k.LeanZ - MsLeanZ).sqrMagnitude < 0.0009f
+                && (k.LeanX - MsLeanX).sqrMagnitude + (k.LeanZ - MsLeanZ).sqrMagnitude < 0.0009f && Mathf.Abs(k.Aloft - pvAloft) < 0.5f
                 && (now - k.Frame < every && turned > 0.993f
                     || every > 1 && msBuilds > msCrowd / every && now - k.Frame < every * 2 && turned > 0.95f);  // (a mob turning all at once: its share of them now, the rest over the next frames)
             k.Seen = now;
@@ -183,7 +185,7 @@ namespace Arena
                     msLent.Add(k);
                 msKept[id] = k = msFree.Count > 0 ? msFree.Pop() : new MsKept();
             }
-            k.N = 0; k.Sent = false; k.Face = face; k.Turn = camAng; k.Phase = phase; k.White = mWhite; k.Alpha = mAlpha; k.LeanX = MsLeanX; k.LeanZ = MsLeanZ;
+            k.N = 0; k.Sent = false; k.Face = face; k.Turn = camAng; k.Phase = phase; k.White = mWhite; k.Alpha = mAlpha; k.LeanX = MsLeanX; k.LeanZ = MsLeanZ; k.Aloft = pvAloft;
             k.Frame = k.Seen = Time.frameCount;
             k.Gm = gmOn;
             k.Cut = m3Rise < 0f;

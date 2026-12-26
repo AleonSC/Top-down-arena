@@ -71,7 +71,7 @@ namespace Arena
                 }
                 V2 groundAt = p.Disp;
                 float modelR = r;
-                if (leaping)  // up in the air: bigger and higher, the shadow left on the floor
+                if (leaping && !Pv3D)  // up in the air: bigger and higher, the shadow left on the floor (the 3D view really lifts them: HeroAloft)
                 {
                     GlowDisc(groundAt, r * (2.2f - 0.6f * leapH), new Rgba(0f, 0f, 0f), 0.4f - 0.18f * leapH);
                     modelR = r * (1f + LeapSwell * leapH);

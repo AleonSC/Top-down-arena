@@ -37,6 +37,9 @@ namespace Arena
             return false;
         }
 
+        /// The 3D view: how high a player is off the floor (Projection.cs PvAloft).
+        float HeroAloft(Player p) => Pv3D && !p.Downed && LeapHeight(p, out float h) ? LeapLiftPx * h : 0f;
+
         /// Is this enemy held in a slam's cage right now (so the ice block and frost tint stay off it)? `left` is how much of the stun remains, 0 to 1.
         bool LeapCaged(Enemy e, out float left)
         {

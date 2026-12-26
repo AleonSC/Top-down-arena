@@ -31,6 +31,9 @@ namespace Arena
             public int Foot = 1;
             public readonly FeelGhost[] Ghosts = new FeelGhost[FeelGhostMax];
             public int GhostN;
+            public float DashAt = -9f, DodgeAt = -9f;  // the 3D view's dodge moves (DodgeLook.cs)
+            public V2 DodgeWay;
+            public int Dodges = -1;
         }
         readonly Dictionary<int, FeelState> feel = new Dictionary<int, FeelState>();
 
@@ -101,8 +104,10 @@ namespace Arena
                     s.Dir = rawDir.IsZero ? new V2(1f, 0f) : rawDir;
                 s.Dir = s.Dir.Normalized();
 
+                bool dashStarts = dashing && !s.Dashing;
+
                 // A dash: a burst of dust as it starts, copies left behind, a squash as it lands, your camera kicked ahead.
-                if (dashing && !s.Dashing)
+                if (dashStarts)
                 {
                     FeelDust(p, rawDir, 6, 8f, 130f, 0.45f);
                     s.GhostCd = 0f;
@@ -112,6 +117,7 @@ namespace Arena
                 else if (!dashing && s.Dashing)
                     s.SV += FeelSquashLand;
                 s.Dashing = dashing;
+                SeeDodge(p, s, dashStarts);
                 if (dashing && s.GhostCd <= 0f)
                 {
                     s.GhostCd = FeelGhostGap;

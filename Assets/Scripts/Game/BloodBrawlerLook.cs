@@ -120,6 +120,7 @@ namespace Arena
         {
             public V2 L, R, StartL, StartR;
             public float SL = 1f, SR = 1f, StartSL = 1f, StartSR = 1f, At = -1f;
+            public float Up;  // the 3D view: how high what they're on is off the floor
             public Effect Move;
             public readonly V2[] TrailL = new V2[4], TrailR = new V2[4];
         }
@@ -156,8 +157,8 @@ namespace Arena
             return best;
         }
 
-        /// Where an enemy is drawn (lifted by the Uppercut or the Double Rise).
-        V2 BsBody(Enemy e) => e.Disp - new V2(0f, BsLiftOf(e));
+        /// Where an enemy is drawn (lifted by the Uppercut or the Double Rise: from above, further up the screen; the 3D view lifts it off the floor, PvAloft).
+        V2 BsBody(Enemy e) => Pv3D ? e.Disp : e.Disp - new V2(0f, BsLiftOf(e));
 
         readonly Dictionary<int, float> bsLift = new Dictionary<int, float>();
         float bsLiftAt = -1f;
@@ -319,6 +320,8 @@ namespace Arena
                 st.SL += (wsl - st.SL) * f;
                 st.SR += (wsr - st.SR) * f;
             }
+            float up = Pv3D && (held ?? (move != null ? moveOn : mark)) is Enemy on ? BsLiftOf(on) : 0f;
+            st.Up = direct || first ? up : st.Up + (up - st.Up) * (1f - Mathf.Exp(-rate * dt));
             if (move == null)
                 st.Move = null;
             for (int i = st.TrailL.Length - 1; dt > 0f && i > 0; i--)  // (a second draw this frame leaves the streak alone)
@@ -373,24 +376,29 @@ namespace Arena
 
             // the strings, then the fists
             V2 side = aim.Orthogonal();
-            BfString(hand - side * 3f, st.L - new V2(0f, (st.SL - 1f) * BfRise), t, 0);
-            BfString(hand + side * 3f, st.R - new V2(0f, (st.SR - 1f) * BfRise), t, 1);
+            BfString(hand - side * 3f, st.L, st.SL, st.Up, t, 0);
+            BfString(hand + side * 3f, st.R, st.SR, st.Up, t, 1);
             Circle(hand, 4f + 1.2f * Mathf.Sin(t * 8f), BsBright.WithAlpha(0.45f), 10);
             V2 face = held != null ? BsBody(held) : move != null ? BsBody(moveOn) : mark != null ? BsBody(mark) : hand + aim * 200f;
             var rim = BloodRim(p.Id);
-            BfDrawFist(st.L, st.SL, st.TrailL, face, rim);
-            BfDrawFist(st.R, st.SR, st.TrailR, face, rim);
+            BfDrawFist(st.L, st.SL, st.Up, st.TrailL, face, rim);
+            BfDrawFist(st.R, st.SR, st.Up, st.TrailR, face, rim);
+            EfLevel(EfHand);
         }
 
         /// A string from the hand to a fist: it sags when slack and pulls taut at range, with beads of blood running out along it.
-        void BfString(V2 from, V2 to, float t, int k)
+        /// The fist is `s` big (BfDrawFist), what it's on `high` off the floor.
+        void BfString(V2 from, V2 to, float s, float high, float t, int k)
         {
+            if (!Ef3D)
+                to -= new V2(0f, (s - 1f) * BfRise);
             V2 dd = to - from;
             float L = dd.Length;
             if (L < 4f)
                 return;
             float sag = 3f + 20f * (1f - Mathf.Min(1f, L / 260f));
-            V2 c = (from + to) * 0.5f + new V2(0f, sag);
+            V2 c = (from + to) * 0.5f + new V2(0f, Ef3D ? 0f : sag);
+            EfSlope(from, EfHand, to, BfFistZ(s, high));
             int segs = Mathf.Clamp((int)(L / 12f), 6, 30);
             V2 prev = from;
             for (int i = 1; i <= segs; i++)
@@ -413,14 +421,18 @@ namespace Arena
             }
         }
 
+        /// The 3D view: how high a fist `s` big is.
+        static float BfFistZ(float s, float high) => EfHand + (s - 1f) * BfRise * 1.6f + high;
+
         /// A fist at `at` (on the ground: it's drawn BfRise px higher per unit of scale above 1), knuckles toward `face`, its streak behind it.
-        void BfDrawFist(V2 at, float s, V2[] trail, V2 face, Rgba rim)
+        void BfDrawFist(V2 at, float s, float high, V2[] trail, V2 face, Rgba rim)
         {
             float lift = (s - 1f) * BfRise, sz = 0.8f + 0.2f * s;
             V2 toward = face - at;
             wpTint = Rgba.White.Mix(rim, 0.15f);
-            if (WpLoose("PhantomFist", at, toward.IsZero ? 0f : toward.Angle, 17f + lift * 1.6f, 1f, 1.05f * sz))
+            if (WpLoose("PhantomFist", at, toward.IsZero ? 0f : toward.Angle, BfFistZ(s, high), 1f, 1.05f * sz))
             {
+                EfLevel(BfFistZ(s, high));
                 if ((trail[0] - trail[trail.Length - 1]).Length > 6f)  // the streak
                     for (int i = 1; i < trail.Length; i++)
                         Line(trail[i - 1], trail[i], 13f * sz * (1f - i * 0.2f), rim.WithAlpha(0.3f * (1f - i * 0.25f)));
@@ -564,6 +576,8 @@ namespace Arena
             {
                 r = e.Radius;
                 at = BsBody(e);
+                if (BsLiftOf(e) > 0f)
+                    EfUp(EfHand + BsLiftOf(e));  // (the 3D view: up where it is)
             }
             V2 from = game.Players.TryGetValue((int)fx.Pos2.Y, out var p) ? BsHand(p) : at - new V2(200f, 0f);
             V2 dir = (at - from).Normalized();
@@ -632,7 +646,9 @@ namespace Arena
                         float v = Mathf.Clamp01(k * 1.4f - j * 0.08f);
                         if (v <= 0f || v >= 1f)
                             continue;
-                        V2 dp = V2.Lerp(at, from, v) - new V2(0f, Mathf.Sin(v * MathX.Pi) * 22f);
+                        float hop = Mathf.Sin(v * MathX.Pi) * 22f;
+                        V2 dp = V2.Lerp(at, from, v) - new V2(0f, Ef3D ? 0f : hop);
+                        EfUp(EfHand + hop);
                         Circle(dp, 3f, BsRedC.WithAlpha(al), 8);
                     }
             }

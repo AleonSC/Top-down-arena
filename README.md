@@ -1413,11 +1413,15 @@ Rarer cards show up a bit more often as you level. All the numbers live in
 - **Melee weight** (Visual effects on): every melee weapon holds the picture and shakes it on your own hits, longer the harder the
   move; the fast ones (Nunchaku, Twin Tessen, Vector Blade, Vowguard, ...) and the Bulwark Barrier the least. Each has a hit sound
   apart from its swing's, and the view leans 2-6 px along your blow, the way the blade was going.
-- **Bodies react to melee** (3D view): you step and turn into each swing, the other foot each time; enemies tip away from the blow
-  with their feet planted and spring back (heavies less, bosses barely); a melee kill knocks the body off its feet the way you hit
-  it, short of any wall, and it breaks where it lands, a quarter of a second later (bosses keep their own deaths). Big weapons do
-  all of it in full, medium ones about two thirds, small ones 40%. It's on your screen only: where enemies really are doesn't
-  change. Reduced effects leaves the bodies still.
+- **Bodies react to hits** (3D view): you step and turn into each swing, the other foot each time; enemies tip away from what hit them
+  with their feet planted and spring back (heavies less, bosses barely). A rifle round tips one a little, a railgun, a big spell or a
+  blast a lot; a blast tips everything outward. A kill knocks the body off its feet the way it was hit, a blast's highest of all, and it
+  breaks where it lands, a quarter of a second later (bosses keep their own deaths). One that meets a **wall** on the way smacks into it, slides down
+  and breaks there; an enemy shoved into a wall alive jolts off it. Big weapons do all of it in full, medium ones about two thirds, small
+  ones 40%. It's on your screen only: where enemies really are doesn't change. Reduced effects leaves the bodies still.
+- **Dodge moves** (3D view): each class dodges its own way, weapon and all. Soldier: a shoulder roll. Ninja: a flip in the air. Knight: a
+  shoulder barge. Engineer: a feet-first slide. Hemomancer: a low swoop. Summoner: a bound. Elementalist and Arcanist: a spin, one
+  each way. The dodge itself is the same for all of them (distance, safe time, where you aim). Reduced effects keeps the plain slide.
 - **Daze:** a close-in hit (every melee hit, Bulldoze, the Katana's Momentum Burst, the Bo Staff's shove, the Kusarigama's
   whirl) dazes the enemy for 0.4 s (bosses 0.2 s): it still moves, but can't shoot, use its special attacks or hurt you by
   touch, and a wind-up it was in starts over. Three gold stars wheel over its head. After a daze it can't be dazed again

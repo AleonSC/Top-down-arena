@@ -118,6 +118,21 @@ namespace Arena
             efSlice = int.MinValue;
         }
 
+        /// Inside an effect: what's drawn next climbs from `za` over `a` to `zb` over `b` (a string to something in the air), until EfLevel.
+        void EfSlope(V2 a, float za, V2 b, float zb)
+        {
+            V2 d = b - a;
+            efUp = d.LengthSq < 1f ? V2.Zero : d * ((zb - za) / d.LengthSq);
+            efZ = za - (a - efO).Dot(efUp);
+        }
+
+        /// Level again, `z` off the floor.
+        void EfLevel(float z)
+        {
+            efUp = V2.Zero;
+            efZ = z;
+        }
+
         /// How high the effect stands over a point of the floor.
         float EfHeight(V2 p)
         {

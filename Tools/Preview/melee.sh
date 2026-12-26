@@ -1,7 +1,7 @@
 #!/bin/bash
 # A melee weapon's real swings in the 3D view, frame by frame side by side in one picture (ShotMelee.cs), to compare looks with.
 #   Tools/Preview/melee.sh <out> <WeaponId>,<from>,<to>[,<every>] [<look> ...]   -> out/<out>.png: a row a look ("label=<step>,<flinch>,<kill>[,<flow>]"; default "=1,1,2")
-# Env: ANIM=1 (a looping out/<out>-r<n>.webp a look as well, at the game's speed with <every> 2), MELEEFOE, MELEEHP, MELEEAIM, MELEEZOOM (ShotMelee.cs); CROP=<w>x<h> (each frame's middle, default 460x420).
+# Env: ANIM=1 (a looping out/<out>-r<n>.webp a look as well, at the game's speed with <every> 2), MELEEFOE, MELEEHP, MELEEAIM, MELEEZOOM, MELEEDIST, MELEEWALL, MELEEBLAST, MELEEHOLD, MELEEDODGE (ShotMelee.cs); CROP=<w>x<h> (each frame's middle, default 460x420).
 # e.g. MELEEHP=10 Tools/Preview/melee.sh kills Greatsword,8,40,6 "As now=0,0,0" "Knocked flying=1,1,2"
 here="$(dirname "$0")"; out="$1"; clip="$2"; shift 2; [ $# = 0 ] && set -- "=1,1,2"
 export GPU=1 VIEW=3d KNIGHT=1 NINJA=0 NOHUD=1 MELEECLIP="$clip"
