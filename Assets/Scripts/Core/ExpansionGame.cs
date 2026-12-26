@@ -455,7 +455,6 @@ namespace Arena
             RoomTokens.Clear();
             duelBoss.Clear();  // (GatekeeperRoom.cs: a duel from the last run's map must not outlive it)
             devQuietDuels.Clear();  // (DevRooms.cs: nor a forced-open duel room's quiet)
-            guardsLeft.Clear();  // (BuffRooms.cs)
             BuffOnAt.Clear();
             BuffOnLastAt = -99f;
             floatCycle = -1;
@@ -774,7 +773,6 @@ namespace Arena
             KeepsakeVotes.Clear();
             KeptHead = -1;
             duelBoss.Clear();
-            guardsLeft.Clear();  // (a room whose guards weren't beaten gets them back as the wave starts: BuffRooms.cs)
             SettleRoomFog();  // (the saved rooms keep their own fog)
             Expanded.Clear();
             foreach (var r in save.Rooms)
@@ -869,6 +867,7 @@ namespace Arena
                 w.Write(r.Tier);
                 w.Write(r.Sets);
                 w.Write(r.On);
+                w.Write(r.Guards);
             }
         }
 
@@ -894,6 +893,7 @@ namespace Arena
                 room.Tier = r.ReadByte();
                 room.Sets = r.ReadByte();
                 room.On = r.ReadBoolean();
+                room.Guards = r.ReadByte();
                 list.Add(room);
             }
             return list;
@@ -959,7 +959,7 @@ namespace Arena
             bool changed = rooms.Count != Expanded.Count, claimsOnly = false;
             for (int i = 0; !changed && i < rooms.Count; i++)
             {
-                var same = rooms[i]; same.Claimed = Expanded[i].Claimed; same.Unseen = Expanded[i].Unseen; same.On = Expanded[i].On;
+                var same = rooms[i]; same.Claimed = Expanded[i].Claimed; same.Unseen = Expanded[i].Unseen; same.On = Expanded[i].On; same.Guards = Expanded[i].Guards;
                 changed |= !same.Equals(Expanded[i]);
             }
             for (int i = 0; i < rooms.Count && i < Expanded.Count; i++)
@@ -967,7 +967,7 @@ namespace Arena
                     NoteRoomOn(rooms[i]);  // (its turn-on look: BuffRooms.cs)
             if (!changed)  // (only a Stash's cache taken, a room seen or turned on: no rebuild, no build-in)
                 for (int i = 0; i < rooms.Count; i++)
-                    if (rooms[i].Claimed != Expanded[i].Claimed || rooms[i].Unseen != Expanded[i].Unseen || rooms[i].On != Expanded[i].On)
+                    if (rooms[i].Claimed != Expanded[i].Claimed || rooms[i].Unseen != Expanded[i].Unseen || rooms[i].On != Expanded[i].On || rooms[i].Guards != Expanded[i].Guards)
                     {
                         Expanded[i] = rooms[i];
                         claimsOnly = true;

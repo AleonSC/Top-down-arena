@@ -3465,6 +3465,7 @@ static partial class Shot {
         }
       }
       string xcard = Environment.GetEnvironmentVariable("CARDROOM");  // CARDROOM=buildershop|shop|market|arms|medic: that card's one-cell room built on the lattice, everyone in it; CARDSPOT=<n> picks its nth door spot
+      if (xcard != null && BuffRoomScene(xg, xcard)) xcard = null;  // a named room: CARDROOM=foundry[:9/15|on|on@<s>] (ShotBuffRooms.cs)
       if (xcard != null) {
         var xc = (PieceCard)Enum.Parse(typeof(PieceCard), xcard, true);
         var xco = Expansion.PlacementsFor(xg.Expanded, PieceShape.Mono);

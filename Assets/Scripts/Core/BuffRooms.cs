@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 
 namespace Arena
 {
@@ -50,6 +51,8 @@ namespace Arena
 
     public static partial class Expansion
     {
+        public const float MachineClear = 85f;  // the clear floor a buff room's machine wants round its middle
+
         /// A room whose guards must fall: a buff room, or a relic room a player placed. It's on (`ExpansionRoom.On`) once they have.
         public static bool Guarded(ExpansionRoom r)
             => r.Kind == RoomKind.Buff || r.Kind == RoomKind.Node && !r.Floating && r.Owner != 0 && r.Mini == (byte)NodeKind.Relic + 1;
@@ -99,10 +102,33 @@ namespace Arena
 
         // --- The guards (host) ----------------------------------------------------------------------------------------
 
-        readonly Dictionary<int, int> guardsLeft = new Dictionary<int, int>();  // room index -> how many of its guards are still to beat
+        /// How many guards of room i (its index in Expanded) are still to beat, on every machine; 0 once it's on.
+        public int GuardsLeft(int i) => i >= 0 && i < Expanded.Count ? Expanded[i].Guards : 0;
 
-        /// How many guards of room i (its index in Expanded) are still to beat; 0 once it's on. (Host.)
-        public int GuardsLeft(int i) => guardsLeft.TryGetValue(i, out int n) ? n : 0;
+        /// Host: this many of room i's guards are still to beat; every game is told (the look's count: BuffRoomLook.cs).
+        void SetGuards(int i, int n)
+        {
+            var r = Expanded[i];
+            if (r.Guards == n)
+                return;
+            r.Guards = (byte)Math.Min(255, n);
+            Expanded[i] = r;
+            var w = Proto.Begin(Msg.RoomGuards);
+            w.Write((ushort)i);
+            w.Write(r.Guards);
+            session.Broadcast(Proto.End(w));
+        }
+
+        internal void OnRoomGuards(BinaryReader r)
+        {
+            int i = r.ReadUInt16();
+            byte n = r.ReadByte();
+            if (i >= Expanded.Count)
+                return;
+            var room = Expanded[i];
+            room.Guards = n;
+            Expanded[i] = room;
+        }
 
         /// Host: room i's guards stand in it: the enemies its cell's design places, else a pack of the faction's basic enemy round the machine
         /// (`n` of them: BuffRooms.GuardCount, or those still left when some went without a fight). Asleep until the room opens or is seen.
@@ -137,7 +163,7 @@ namespace Arena
                 if (!asleep)
                     e.Dormant = false;
             }
-            guardsLeft[i] = made.Count;
+            SetGuards(i, made.Count);
             DoLog(made.Count + " guards " + (asleep ? "wait" : "stand") + " in the " + (def != null ? def.Name : "room"));
         }
 
@@ -159,13 +185,13 @@ namespace Arena
                         e.Dormant = false;
                         up++;
                     }
-                int left = guardsLeft.TryGetValue(i, out int n) ? n : -1;
-                if (left < 0 && up == 0)
+                int left = r.Guards;
+                if (left == 0 && up == 0)
                     PlantGuards(i, -1, false);
                 else if (left > up)
                 {
                     PlantGuards(i, left - up, false);
-                    guardsLeft[i] = left;
+                    SetGuards(i, left);
                 }
             }
         }
@@ -174,15 +200,12 @@ namespace Arena
         void GuardDown(Enemy e)
         {
             int i = e.GuardOf - 1;
-            if (i < 0 || !guardsLeft.TryGetValue(i, out int left))
+            int left = GuardsLeft(i);
+            if (left == 0)
                 return;
-            if (--left > 0)
-            {
-                guardsLeft[i] = left;
-                return;
-            }
-            guardsLeft.Remove(i);
-            if (i < Expanded.Count && Expansion.Guarded(Expanded[i]) && !Expanded[i].On)
+            if (left > 1)
+                SetGuards(i, left - 1);
+            else if (Expansion.Guarded(Expanded[i]) && !Expanded[i].On)
                 TurnRoomOn(i);
         }
 
@@ -191,14 +214,14 @@ namespace Arena
         {
             var r = Expanded[i];
             r.On = true;
+            r.Guards = 0;
             Expanded[i] = r;
-            guardsLeft.Remove(i);
             NoteRoomOn(r);
             NoteBuffRooms();
             var def = RoomCards.OfRoom(r);
             DoLog("the " + (def != null ? def.Name : "room") + " is on");
             if (def != null)
-                BroadcastFx(FxKind.Ring, new V2((r.X + r.X1) / 2f, (r.Y + r.Y1) / 2f), def.Ink, 420f, 0.9f, Sfx.LevelUp);
+                BroadcastFx(FxKind.Ring, r.Kind == Arena.RoomKind.Buff ? CurrentWorld.Areas[i + 1].Spot : new V2((r.X + r.X1) / 2f, (r.Y + r.Y1) / 2f), def.Ink, 420f, 0.9f, Sfx.LevelUp);
             if (r.Kind == Arena.RoomKind.Buff && r.Mini == (byte)BuffRoomId.LootRoom)
                 PlaceLootRoomChests(r);
             BroadcastExpansion();

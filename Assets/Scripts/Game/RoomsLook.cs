@@ -147,7 +147,7 @@ namespace Arena
                 var a = wd.Areas[i];
                 if (a.Hub || CoreArea(i) || !WallSeen(a.Min.X, a.Min.Y, a.Max.X, a.Max.Y))
                     continue;
-                var tint = a.Surprise > 0 ? SurpriseInk(a.Surprise).WithAlpha(0.06f) : a.Floating || TinyService(a) ? KindInk(a.Kind, a.Floor).WithAlpha(a.Sealed ? 0.05f : 0.08f) : a.Owner != 0 && a.Kind == RoomKind.Combat ? OwnerInk(a.Owner).WithAlpha(0.06f) : a.Kind == RoomKind.Shop ? ShopTint : a.Kind == RoomKind.Floor ? Paths.Get(a.Floor).Accent.WithAlpha(0.07f)
+                var tint = a.Surprise > 0 ? SurpriseInk(a.Surprise).WithAlpha(0.06f) : a.Floating || TinyService(a) || a.Card != PieceCard.None ? AreaInk(a).WithAlpha(a.Sealed ? 0.05f : 0.08f) : a.Owner != 0 && a.Kind == RoomKind.Combat ? OwnerInk(a.Owner).WithAlpha(0.06f) : a.Kind == RoomKind.Shop ? ShopTint : a.Kind == RoomKind.Floor ? Paths.Get(a.Floor).Accent.WithAlpha(0.07f)
                     : a.Hall ? HallTint : OpenRoomTint;
                 FillRect(a.Min.X, a.Min.Y, a.Size.X, a.Size.Y, tint);
                 if (a.Surprise > 0)  // a surprise room: gold build-in and rim (SurpriseLook.cs)
@@ -156,6 +156,8 @@ namespace Arena
                     DrawKeptRoom(wd, i, a);
                 if (a.Floating || TinyService(a))  // a floating room (or a tiny service room): a ring and a mark of what it is, breathing while it is sealed
                     DrawFloatingMark(a);
+                if (a.Card != PieceCard.None && i <= game.Expanded.Count)  // a buff room's floor and machine, a relic room's guards (BuffRoomLook.cs)
+                    DrawGuardedRoom(wd, i, a);
                 if (a.Owner != 0)  // a room somebody drew: a thin line of their colour just inside its walls
                 {
                     var oi = OwnerInk(a.Owner).WithAlpha(0.35f);
@@ -518,6 +520,7 @@ namespace Arena
                 if (a.Floating) { var fi = KindInk(a.Kind, a.Floor); float fb = a.Sealed ? 0.5f + 0.25f * Mathf.Sin(Time.unscaledTime * 2.5f) : 1f; fill = fi.WithAlpha(0.2f * fb); line = fi.WithAlpha(0.9f * fb); }
                 else if (a.Surprise > 0 && game.SurpriseFresh) { fill = SurpriseInk(a.Surprise).WithAlpha(0.22f); line = SurpriseInk(a.Surprise); }
                 else if (a.Owner != 0 && a.Kind == RoomKind.Combat) { fill = OwnerInk(a.Owner).WithAlpha(0.18f); line = OwnerInk(a.Owner).WithAlpha(0.85f); }
+                else if (a.Card != PieceCard.None) { fill = AreaInk(a).WithAlpha(0.2f); line = AreaInk(a); }  // (a named room: its own colour, its icon over it)
                 else if (a.Kind == RoomKind.Shop) { fill = ShopTint.WithAlpha(0.22f); line = DoorGold; }
                 else if (a.Kind == RoomKind.BlackMarket || a.Kind == RoomKind.Arms || a.Kind == RoomKind.Medic || a.Kind == RoomKind.Hospital || a.Kind == RoomKind.SafeRoom) { fill = KindInk(a.Kind, a.Floor).WithAlpha(0.2f); line = KindInk(a.Kind, a.Floor); }  // (a Black Market, Arms Dealer or Medic from a card or a door)
                 else if (a.Kind == RoomKind.Floor) { fill = Paths.Get(a.Floor).Accent.WithAlpha(0.2f); line = Paths.Get(a.Floor).Accent; }
@@ -528,7 +531,7 @@ namespace Arena
                 if (core && !a.Hub) { fill = new Rgba(0.4f, 0.64f, 1f, 0.14f); }
                 V2 p0 = M(a.Min), p1 = M(a.Max);
                 MapRect(p0.X, p0.Y, p1.X - p0.X, p1.Y - p0.Y, fill);
-                if (game.AreaUnseen(i))
+                if (game.AreaUnseen(i) && a.Card == PieceCard.None)
                     MapRect(p0.X, p0.Y, p1.X - p0.X, p1.Y - p0.Y, FogMapFill.WithAlpha(FogMapFill.A * (1f - 0.65f * game.FogRoomShare(i - 1))));  // an unseen room: dark, a "?" below (RoomFogLook.cs)  // an unseen room: dark, a "?" below (RoomFogLook.cs)
                 if (!core)
                     RimFrame(wd, i, M, 1f, line, true);
@@ -685,6 +688,7 @@ namespace Arena
                 RoomMapRect(ox, cy - 1f, mw, 2f, new Rgba(0.9f, 0.96f, 1f, 0.95f * geo.Fold));
             }
             EndUiGl();
+            DrawRoomMapIcons(M, geo.R, 26f);  // the named rooms' pictures (BuffRoomLook.cs)
             DrawFogMapMarks(M, geo.R);  // the unseen rooms' "?" (RoomFogLook.cs)
             if (MapStyle != 0) DrawStyledMapLabels(geo, M);
             DrawMapLabels(geo);  // the full map's title and legend, the "Map off" note (MapView.cs)

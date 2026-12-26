@@ -33,8 +33,34 @@ namespace Arena
         /// A node room (Docs/NodeRooms.md, owner Dec 6): a one-cell room rolled only for the node rooms the game places (a shrine's or a
         /// relic's), never for a piece; the node stands on its cell's NODE spot (`CellLayout.Node`).
         public bool Node;
-        /// A node room only for one node's rooms (owner Dec 13): 1 + its NodeKind (a relic's or a shrine's); 0: any node room.
+        /// A node room only for one node's rooms (owner Dec 13): 1 + its NodeKind (a relic's or a shrine's); 0: any node room. Or for the rooms
+        /// a named card places (owner Dec 26, Docs/BuffRooms.md): AnyBuff, or `JobRoom` + its PieceCard (one buff room, or the mini-boss room).
         public byte NodeFor;
+        public const byte AnyBuff = 99, JobRoom = 100;
+
+        /// The job of the named room a card places (0: it has none of its own; a relic or shrine room's is its node's).
+        public static byte JobOf(PieceCard card)
+        {
+            var d = RoomCards.Of(card);
+            return d == null ? (byte)0 : d.Kind == RoomKind.Node ? (byte)((int)d.Node + 1) : (byte)(JobRoom + (int)card);
+        }
+
+        /// The card whose room this design is only for (None: a piece's, any node room's, any buff room's).
+        public PieceCard JobCard => !Node || NodeFor == 0 || NodeFor == AnyBuff ? PieceCard.None : NodeFor > JobRoom ? (PieceCard)(NodeFor - JobRoom)
+            : NodeFor == (byte)(NodeKind.Relic + 1) ? PieceCard.RelicRoom : NodeFor == (byte)(NodeKind.Shrine + 1) ? PieceCard.ShrineRoom : PieceCard.None;
+
+        /// The mini-boss room's: two cells, no NODE spot (its foe wakes in its middle).
+        public bool ForMiniBoss => Node && NodeFor == JobRoom + (int)PieceCard.MiniBossRoom;
+
+        /// Can this design be a room whose job is `job` (NodeFor's numbers; -1: an old node room, its node unknown)?
+        public bool Suits(int job)
+        {
+            if (!Node)
+                return false;
+            if (job >= JobRoom)
+                return NodeFor == job || NodeFor == AnyBuff && RoomCards.Of((PieceCard)(job - JobRoom)).Kind == RoomKind.Buff;
+            return NodeFor < AnyBuff && (NodeFor == 0 || job <= 0 || NodeFor == job);
+        }
         public int Weight = 1;
         public List<List<RoomPick>> Slots = new List<List<RoomPick>>();
         public List<RoomSet> SetList = new List<RoomSet>();
@@ -164,9 +190,9 @@ namespace Arena
             return plans;
         }
 
-        /// Which of your rooms a piece's cells roll (null: none of its shape), and how it lies. `node`: a node room's cell, which rolls only
-        /// your node rooms (`RoomDesign.Node`); a piece never rolls one. `nodeKind`: the node it holds (a NodeKind; -1: unknown), which
-        /// skips node rooms kept for another node (`NodeFor`).
+        /// Which of your rooms a piece's cells roll (null: none of its shape), and how it lies. `node`: a node room's or a named room's cells,
+        /// which roll only your rooms of that job (`RoomDesign.Suits`); a piece never rolls one. `nodeKind`: its job less one (a NodeKind for a
+        /// node room; -1: unknown).
         public static RoomDesign RollRoom(IList<int[]> cells, out Fit fit, out int mx, out int my, out DetRandom rng, bool node = false, int nodeKind = -1)
         {
             fit = default(Fit);
@@ -182,7 +208,7 @@ namespace Arena
             var pool = new List<RoomDesign>();
             int total = 0;
             foreach (var d in All)
-                if (d.Shape == shape && d.Node == node && (!node || d.NodeFor == 0 || nodeKind < 0 || d.NodeFor == nodeKind + 1) && d.Weight > 0 && Usable(d) && (d.Turns || fits.Exists(f => !f.Mirror && f.Turn == 0)))
+                if (d.Shape == shape && (node ? d.Suits(nodeKind + 1) : !d.Node) && d.Weight > 0 && Usable(d) && (d.Turns || fits.Exists(f => !f.Mirror && f.Turn == 0)))
                 {
                     pool.Add(d);
                     total += d.Weight;
@@ -555,7 +581,12 @@ namespace Arena
                 for (int i = 0; i < d.Slots.Count; i++)
                     if (!d.Slots[i].Exists(p => p.Weight > 0 && CellLayouts.IndexOf(p.Cell) >= 0))
                         list.Add("slot " + SlotName(i) + " has no cell");
-            if (d.Node && d.Shape != PieceShape.Mono)
+            if (d.ForMiniBoss)
+            {
+                if (d.Shape != PieceShape.Domino)
+                    list.Add("a mini-boss room is two cells");
+            }
+            else if (d.Node && d.Shape != PieceShape.Mono)
                 list.Add("a node room is one cell");
             else if (d.Node)
                 foreach (var c in CellsOf(d))
@@ -626,9 +657,17 @@ namespace Arena
                 + (d.Live ? "live" : "draft") + "\t" + d.Weight + "\t" + body + (d.Node ? "\t" + NodeTag(d.NodeFor) : "");
         }
 
-        /// A node room's save tag: node (any), relic or shrine.
-        static string NodeTag(byte nodeFor) => nodeFor == (byte)(NodeKind.Relic + 1) ? "relic" : nodeFor == (byte)(NodeKind.Shrine + 1) ? "shrine" : "node";
-        static int NodeTagOf(string tag) => tag == "node" ? 0 : tag == "relic" ? (int)NodeKind.Relic + 1 : tag == "shrine" ? (int)NodeKind.Shrine + 1 : -1;
+        /// A node room's save tag: node (any), relic or shrine; a named room's: buff (any buff room) or its card's name.
+        static string NodeTag(byte nodeFor) => nodeFor == RoomDesign.AnyBuff ? "buff" : nodeFor > RoomDesign.JobRoom ? ((PieceCard)(nodeFor - RoomDesign.JobRoom)).ToString().ToLowerInvariant() : nodeFor == (byte)(NodeKind.Relic + 1) ? "relic" : nodeFor == (byte)(NodeKind.Shrine + 1) ? "shrine" : "node";
+        static int NodeTagOf(string tag)
+        {
+            if (tag == "buff")
+                return RoomDesign.AnyBuff;
+            foreach (var d in RoomCards.All)
+                if (d.Kind != RoomKind.Node && tag == d.Card.ToString().ToLowerInvariant())
+                    return RoomDesign.JobOf(d.Card);
+            return tag == "node" ? 0 : tag == "relic" ? (int)NodeKind.Relic + 1 : tag == "shrine" ? (int)NodeKind.Shrine + 1 : -1;
+        }
 
         public static RoomDesign ParseRoom(string line)
         {

@@ -589,8 +589,9 @@ namespace Arena
                 }
 
                 // THIS ROOM
-                bool one = room.Shape == PieceShape.Mono;  // (a one-cell room can be a node room: Docs/NodeRooms.md)
-                var box = new Rect(col.x, y, col.width, one ? 123f : 102f);
+                bool one = room.Shape == PieceShape.Mono;  // (a one-cell room can be a node room: Docs/NodeRooms.md; or a buff room, and a two-cell one a mini-boss room: Docs/BuffRooms.md)
+                bool buff = room.Node && room.NodeFor >= RoomDesign.AnyBuff && one;
+                var box = new Rect(col.x, y, col.width, buff ? 148f : one || room.Shape == PieceShape.Domino ? 123f : 102f);
                 DkSub(box);
                 var inner = new Rect(box.x + 6f, box.y + 4f, box.width - 12f, box.height - 8f);
                 CedSection(new Rect(inner.x, inner.y, inner.width, 12f), "THIS ROOM", room.Live ? "rolls" : "never rolls");
@@ -629,16 +630,31 @@ namespace Arena
                 if (one)
                 {
                     ry += 21f;
-                    int was = !room.Node ? 0 : room.NodeFor == (byte)(NodeKind.Relic + 1) ? 2 : room.NodeFor == (byte)(NodeKind.Shrine + 1) ? 3 : 1;
-                    int job = CedChoiceRow(new Rect(inner.x, ry, inner.width, 18f), "JOB", new[] { "PIECE", "NODE", "RELIC", "SHRINE" }, was, CrtStyle.Good);
+                    int was = !room.Node ? 0 : buff ? 4 : room.NodeFor == (byte)(NodeKind.Relic + 1) ? 2 : room.NodeFor == (byte)(NodeKind.Shrine + 1) ? 3 : 1;
+                    int job = CedChoiceRow(new Rect(inner.x, ry, inner.width, 18f), "JOB", RdJobs, was, CrtStyle.Good);
                     if (job != was)
                     {
                         RdPush();
                         room.Node = job > 0;
-                        room.NodeFor = (byte)(job == 2 ? (int)NodeKind.Relic + 1 : job == 3 ? (int)NodeKind.Shrine + 1 : 0);
+                        room.NodeFor = (byte)(job == 4 ? RoomDesign.AnyBuff : job == 2 ? (int)NodeKind.Relic + 1 : job == 3 ? (int)NodeKind.Shrine + 1 : 0);
                         if (room.Node)
-                            rdNote = (job == 1 ? "A node room: the game places it for each shrine and relic" : job == 2 ? "A relic room: the game places it for each relic" : "A shrine room: the game places it for each shrine")
-                                + ", never for a piece. Set its cell's NODE spot in the Cell Editor.";
+                            rdNote = (job == 1 ? "A node room: only relic and shrine rooms roll it" : job == 2 ? "Only relic rooms roll it" : job == 3 ? "Only shrine rooms roll it" : "Only buff rooms roll it: every one, or pick one below")
+                                + ". Set its cell's NODE spot in the Cell Editor" + (job == 4 ? ": the machine stands there." : ".");
+                    }
+                    if (buff)
+                        DrawRdBuffJobs(new Rect(inner.x + 52f, ry + 21f, inner.width - 52f, 22f), room);
+                }
+                else if (room.Shape == PieceShape.Domino)
+                {
+                    ry += 21f;
+                    int was = room.ForMiniBoss ? 1 : 0;
+                    int job = CedPairRow(new Rect(inner.x, ry, inner.width, 18f), "JOB", "PIECE", "MINI-BOSS", was, CrtStyle.Good);
+                    if (job != was)
+                    {
+                        RdPush();
+                        room.Node = job > 0;
+                        room.NodeFor = job > 0 ? RoomDesign.JobOf(PieceCard.MiniBossRoom) : (byte)0;
+                        rdNote = job > 0 ? "Only mini-boss rooms roll it. Keep the middle clear: the mini-boss wakes there." : "";
                     }
                 }
                 y = DrawRdVariantBox(col, box.yMax + 6f, room);
@@ -657,6 +673,39 @@ namespace Arena
                 }, "to the last save"),
                 FolderItem(),
             });
+        }
+
+        static readonly string[] RdJobs = { "PIECE", "NODE", "RELIC", "SHRINE", "BUFF" };
+
+        /// Which buff room a BUFF design is for: ANY, or one of them by its picture.
+        void DrawRdBuffJobs(Rect row, RoomDesign room)
+        {
+            int n = 1;
+            foreach (var d in RoomCards.All)
+                n += d.Buff != BuffRoomId.None ? 1 : 0;
+            var cells = DkStack.Cells(row, n, 3f);
+            int at = 0, pick = -1;
+            string name = room.JobCard == PieceCard.None ? "Any" : RoomCards.Of(room.JobCard).Name;  // (the one under the mouse, else the picked one)
+            if (DkToolKey(cells[at++], "ANY", room.NodeFor == RoomDesign.AnyBuff, 8, false, CrtStyle.Good))
+                pick = RoomDesign.AnyBuff;
+            foreach (var d in RoomCards.All)
+            {
+                if (d.Buff == BuffRoomId.None)
+                    continue;
+                var c = cells[at++];
+                byte job = RoomDesign.JobOf(d.Card);
+                if (DkToolKey(c, "", room.NodeFor == job, 8, false, d.Ink.ToColor()))
+                    pick = job;
+                Ui.Icon(new Rect(c.center.x - 8f, c.center.y - 8f, 16f, 16f), PixelArt.Get(PixelArt.RoomKey(d.Card)), room.NodeFor == job || c.Contains(Event.current.mousePosition) ? 1f : 0.6f);
+                if (c.Contains(Event.current.mousePosition))
+                    name = d.Name;
+            }
+            Ui.Label(new Rect(row.x - 52f, row.y, 50f, row.height), name.ToUpperInvariant(), 8, CrtStyle.Good, TextAnchor.MiddleLeft, true, true);
+            if (pick < 0 || pick == room.NodeFor)
+                return;
+            RdPush();
+            room.NodeFor = (byte)pick;
+            rdNote = room.JobCard == PieceCard.None ? "Every buff room can roll it." : "Only a " + RoomCards.Of(room.JobCard).Name + " rolls it.";
         }
 
         /// The pool of a slot: each cell's thumbnail, name, weight, chance and turn; x removes it.
@@ -857,7 +906,7 @@ namespace Arena
             var arr = new CellLayouts.CellPlan[orients[orient].Length];
             for (int i = 0; i < arr.Length; i++)
                 plans.TryGetValue(CellLayouts.CellKey(orients[orient][i][0], orients[orient][i][1]), out arr[i]);
-            string why = game.DevTestCells(room.Shape, orient, arr);
+            string why = game.DevTestCells(room.Shape, orient, arr, room.Node && room.NodeFor == RoomDesign.AnyBuff ? PieceCard.Foundry : room.JobCard);
             if (why.Length > 0)
                 rdNote = why;
             else

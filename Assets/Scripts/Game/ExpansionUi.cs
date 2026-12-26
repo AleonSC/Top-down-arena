@@ -20,7 +20,7 @@ namespace Arena
             return owner != 0 && game.Players.TryGetValue(owner, out p) ? p.Def.Color : new Rgba(0.4f, 0.64f, 1f);
         }
 
-        string KindName(ExpansionRoom r) => r.Kind == RoomKind.Shop ? "Shop" : r.Kind == RoomKind.BlackMarket ? "Black Market" : r.Kind == RoomKind.Arms ? "Arms Dealer" : r.Kind == RoomKind.Medic ? "Medic" : r.Kind == RoomKind.Hospital ? "Field Hospital" : r.Kind == RoomKind.SafeRoom ? "Safe Room" : r.Kind == RoomKind.Builder ? "Builder Shop" : r.Kind == RoomKind.Gatekeeper ? FactionMinis.Name((EnemyType)r.Mini) : r.Kind == RoomKind.Node ? Expansion.NodeRoomName(r, game.Nodes) : r.Kind == RoomKind.Floor ? Paths.Get(r.Floor).Name : "Combat";
+        string KindName(ExpansionRoom r) => !r.Floating && RoomCards.OfRoom(r) != null ? RoomCards.OfRoom(r).Name : r.Kind == RoomKind.Shop ? "Shop" : r.Kind == RoomKind.BlackMarket ? "Black Market" : r.Kind == RoomKind.Arms ? "Arms Dealer" : r.Kind == RoomKind.Medic ? "Medic" : r.Kind == RoomKind.Hospital ? "Field Hospital" : r.Kind == RoomKind.SafeRoom ? "Safe Room" : r.Kind == RoomKind.Builder ? "Builder Shop" : r.Kind == RoomKind.Gatekeeper ? FactionMinis.Name((EnemyType)r.Mini) : r.Kind == RoomKind.Node ? Expansion.NodeRoomName(r, game.Nodes) : r.Kind == RoomKind.Floor ? Paths.Get(r.Floor).Name : "Combat";
 
         /// What a rule room does: that path's rule inside the room only, and its bonus for kills there.
         static string FloorBlurb(PathId f)
@@ -191,7 +191,7 @@ namespace Arena
                 {
                     var a = wd.Areas[i];
                     V2 p0 = M(a.Min), p1 = M(a.Max);
-                    var ink = a.Hub ? new Rgba(0.4f, 0.64f, 1f) : KindInk(a.Kind, a.Floor);
+                    var ink = a.Hub ? new Rgba(0.4f, 0.64f, 1f) : AreaInk(a);
                     bool can = i > 0 && hoverGroup.Contains(i - 1);
                     var pick = KindInk(kit.Kind, kit.Floor);
                     float pulse = 0.6f + 0.4f * Mathf.Sin(t * 5f);
@@ -207,7 +207,7 @@ namespace Arena
                 if (r.Kind == RoomKind.Combat || r.Floating || r.Piece > 0)  // (one label for a room of several boxes)
                     continue;
                 V2 p0 = M(new V2(r.X, r.Y));
-                Ui.Label(new Rect(p0.X + 3f, p0.Y + 2f, 200f, 14f), KindName(r).ToUpperInvariant(), 10, KindInk(r.Kind, r.Floor).ToColor(), TextAnchor.UpperLeft, true);
+                Ui.Label(new Rect(p0.X + 3f, p0.Y + 2f, 200f, 14f), KindName(r).ToUpperInvariant(), 10, RoomInk(r).ToColor(), TextAnchor.UpperLeft, true);
             }
             string line = kit.Kind == RoomKind.Floor ? FloorBlurb(kit.Floor) : "A shop room: the shop opens in the break after each boss; spend your vectors there.";
             Ui.Label(new Rect(0, map.yMax + 10f, W, 22f), hover >= 0 ? "Click to turn this room into: " + kit.Name + ".  " + line : line, 14, hover >= 0 ? CrtStyle.Gold : CrtStyle.Muted, TextAnchor.MiddleCenter, true);
@@ -420,11 +420,11 @@ namespace Arena
                 {
                     var a = wd.Areas[ai];
                     V2 p0 = M(a.Min), p1 = M(a.Max);
-                    var ink = a.Hub ? new Rgba(0.4f, 0.64f, 1f) : KindInk(a.Kind, a.Floor);
+                    var ink = a.Hub ? new Rgba(0.4f, 0.64f, 1f) : AreaInk(a);
                     float ghost = a.Sealed ? 0.55f + 0.25f * Mathf.Sin(Time.unscaledTime * 2.5f) : 1f;  // a sealed floating room breathes
                     RoomMapRect(p0.X, p0.Y, p1.X - p0.X, p1.Y - p0.Y, ink.WithAlpha((a.Hub ? 0.16f : 0.1f) * ghost));
                     DrawHoloGrid(a, M, k, ink.WithAlpha(ghost));
-                    if (game.AreaUnseen(ai))
+                    if (game.AreaUnseen(ai) && a.Card == PieceCard.None)  // (a named room you placed: you know what it is)
                         DrawFogMapBox(p0, p1, game.FogRoomShare(ai - 1));  // an unseen room: dark, a "?" below (RoomFogLook.cs)
                     if (a.Floating || a.Sealed)  // (a built room's outline is its walls, drawn below: a rim would run across the door gaps)
                         RimFrame(wd, ai, M, 1.5f, ink.WithAlpha(0.8f * ghost));
@@ -513,6 +513,7 @@ namespace Arena
                 roomClip = null;
                 EndUiGl();
             }
+            DrawRoomMapIcons(M, map, 40f);  // the named rooms' pictures (BuffRoomLook.cs)
             DrawFogMapMarks(M, map);  // the unseen rooms' "?" (RoomFogLook.cs)
             CrtKit.Frame(map, 1f, CrtStyle.Ink.WithAlpha(0.25f));
             DrawCardFly(M);  // the card on its way to the map, and "+1 ROOM" over a piece just built (BuildMotion.cs)
@@ -567,7 +568,7 @@ namespace Arena
                     var fr = new Rect(f0.X, f0.Y, f1.X - f0.X, f1.Y - f0.Y);
                     if (!map.Contains(Event.current.mousePosition) || !TipHover(fr))
                         continue;
-                    TipStart(fr, fa.Name, KindInk(fa.Kind, fa.Floor).ToColor());
+                    TipStart(fr, fa.Name, AreaInk(fa).ToColor());
                     if (fa.Sealed)
                         TipAdd("SEALED  ·  build a room up to it to claim it.", 12, CrtStyle.Text);
                 }
@@ -649,7 +650,7 @@ namespace Arena
             // The controls: along the inside of the map's bottom edge, left of the zoom keys.
             var keysR = new Rect(map.x + 6f, map.yMax - 34f, map.width - 168f, 28f);
             Ui.Fill(keysR, new Color(0f, 0f, 0f, 0.55f));
-            Ui.Label(new Rect(keysR.x + 10f, keysR.y, keysR.width - 20f, keysR.height), gridMode ? "SCROLL  zoom   ·   MIDDLE DRAG  pan   ·   R  turn   ·   RIGHT CLICK  put the piece back   ·   ESC  close" : "SCROLL  zoom   ·   MIDDLE DRAG  pan   ·   RIGHT CLICK  undo   ·   ESC  close", 12, CrtStyle.Muted, TextAnchor.MiddleLeft, true);
+            Ui.Label(new Rect(keysR.x + 10f, keysR.y, keysR.width - 20f, keysR.height), gridMode ? "SCROLL  zoom   ·   MIDDLE DRAG  pan   ·   R  turn   ·   RIGHT CLICK  put the card back   ·   ESC  close" : "SCROLL  zoom   ·   MIDDLE DRAG  pan   ·   RIGHT CLICK  undo   ·   ESC  close", 12, CrtStyle.Muted, TextAnchor.MiddleLeft, true);
             DrawMapKey(new Rect(map.x + 6f, map.y + 6f, 64f, 24f), calm);
             DrawTip(true);
             CrtUi.End(win, t, calm);
@@ -765,7 +766,7 @@ namespace Arena
                 if (TipHover(r))
                 {
                     TipStart(r, (i == 0 ? "Rooms" : "Constructables") + "  ·  key " + (i + 1), CrtStyle.Ink);
-                    TipAdd(i == 0 ? "Place pieces from your hand to build rooms." : "Gates, teleporters and traps: pick one below, then click the map.", 12, CrtStyle.Text);
+                    TipAdd(i == 0 ? "Place the room cards in your hand." : "Gates, teleporters and traps: pick one below, then click the map.", 12, CrtStyle.Text);
                 }
             }
             if (pickTab == 0) pick = 0;
@@ -890,11 +891,18 @@ namespace Arena
                     sealedRoom = true;
                     items.Add(new KeyValuePair<string, Rgba>(fa.Kind == RoomKind.Shop ? "SHOP ROOM" : fa.Kind == RoomKind.BlackMarket ? "BLACK MARKET" : fa.Kind == RoomKind.Arms ? "ARMS DEALER" : fa.Kind == RoomKind.Medic ? "MEDIC" : "SEALED ROOM", KindInk(fa.Kind, PathId.None)));
                 }
+            foreach (var d in RoomCards.All)  // the named rooms on the map
+                foreach (var fa in game.ExpansionWorld.Areas)
+                    if (fa.Card == d.Card)
+                    {
+                        items.Add(new KeyValuePair<string, Rgba>(d.Name.ToUpperInvariant(), d.Ink));
+                        break;
+                    }
             TipStart(r, "On the map", CrtStyle.Ink);
             foreach (var it in items)
                 TipAdd("■  " + it.Key, 12, it.Value.ToColor(), true);
             if (seen.Count > 0 || sealedRoom)
-                TipAdd("Build a room round a node or up to a sealed room to claim it.", 11, CrtStyle.Muted);
+                TipAdd("Build a room round a node to claim it.", 11, CrtStyle.Muted);
         }
 
         /// The top of the build screen's panel: your vectors (with what the thing pointed at would cost). Returns where the tabs go.
@@ -957,9 +965,9 @@ namespace Arena
             }
             else
             {
-                title = "PLACE A PIECE";
+                title = "PLACE A ROOM";
                 steps = new[] { "Pick a piece from your hand", "Point at a glowing door spot on a wall", "Click to build it  ·  R turns it" };
-                tip = "Every room is a piece card. Pieces snap to door spots on the walls of rooms you have built, and playing one is free.";
+                tip = "Every room is a card. Rooms snap to door spots on the walls of rooms you have built, and placing one is free. A map holds " + game.CellLimit + " cells.";
             }
         }
 

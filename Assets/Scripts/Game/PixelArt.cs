@@ -3101,9 +3101,9 @@ namespace Arena
         /// The rows of a named icon, for drawing it in the world with GL, or null.
         public static string[] RowsOf(string key) { string[] rows; return TryRows(key, out rows) ? rows : null; }
 
-        /// A named icon's rows from any of the tables: Icons, the Modifiers tab's (ModIcons.cs), the cards' (CardIcons).
+        /// A named icon's rows from any of the tables: Icons, the Modifiers tab's (ModIcons.cs), the cards' (CardIcons), the rooms' (RoomIcons.cs).
         static bool TryRows(string key, out string[] rows) =>
-            Icons.TryGetValue(key, out rows) || ModIcons.TryGetValue(key, out rows) || CardIcons.TryGetValue(key, out rows);
+            Icons.TryGetValue(key, out rows) || ModIcons.TryGetValue(key, out rows) || CardIcons.TryGetValue(key, out rows) || RoomIcons.TryGetValue(key, out rows);
 
         /// The cards' pictures (PixelArtCards1-5.cs) in one table, joined once (a static constructor: after every part's
         /// own initializer, whichever file it is in). A key in two parts keeps the first; the classes suite fails on one.

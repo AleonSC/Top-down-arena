@@ -455,7 +455,7 @@ namespace Arena
             LobbyKit.Heading(x, y - 10f, w, "Build the arena", null, calm, 13);
             y += 24f;
             BreakTitle(new Rect(x, y, 60f, 40f), n.ToString(), 38, n > 0 ? g : CrtStyle.Dim, TextAnchor.MiddleLeft, calm);
-            HudCrt(new Rect(x + 34f, y + 9f, w - 34f, 22f), n == 1 ? "PIECE IN HAND" : "PIECES IN HAND", 20, n > 0 ? g : CrtStyle.Dim);
+            HudCrt(new Rect(x + 34f, y + 9f, w - 34f, 22f), n == 1 ? "ROOM IN HAND" : "ROOMS IN HAND", 20, n > 0 ? g : CrtStyle.Dim);
             y += 44f;
             int shown = 0;
             foreach (var c in me.Hand)  // the cards by name, three at most

@@ -82,7 +82,6 @@ namespace Arena
             Nodes.Clear();
             Placed.Clear();
             duelBoss.Clear();
-            guardsLeft.Clear();  // (BuffRooms.cs: a kept room that isn't on yet gets its guards back)
             ResetGates();
             ResetMysteryDoors();
             EventMark = null;

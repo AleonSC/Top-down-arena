@@ -140,6 +140,8 @@ static partial class Program
         foreach (var e in GuardsOf(g, f).Skip(1)) e.Hp = 0f;
         Run(s, dt, 0.3f, null, noPicks);
         Check(!g.Expanded[f].On && g.GuardsLeft(f) == 1, "one guard left: still off");
+        Run(s, dt, 0.3f, () => cg.GuardsLeft(f) == 1, noPicks);
+        Check(cg.GuardsLeft(f) == 1, "the friend's screen counts the guards left too");
         foreach (var e in GuardsOf(g, f)) e.Hp = 0f;
         Run(s, dt, 1f, () => cg.Expanded[f].On, noPicks);
         Check(g.Expanded[f].On && cg.Expanded[f].On && g.BuffCount(BuffRoomId.Foundry) == 1 && cg.BuffCount(BuffRoomId.Foundry) == 1, "the last guard falls: the Foundry is on, on both screens");
@@ -153,7 +155,7 @@ static partial class Program
         Check(Math.Abs(g.BossPowerScale() - bossWith) < 0.001f && Math.Abs(friend.Stats.DmgMult - dmg) < 0.01f, "a boss's health is the same with or without a Foundry");
 
         // Guards that went without a fight (a continued run) are put back as the next wave starts.
-        ((Dictionary<int, int>)typeof(Game).GetField("guardsLeft", flags).GetValue(g)).Clear();
+        room.Guards = 0; g.Expanded[f] = room;
         call(g, "RaiseGuards", null);
         Check(GuardsOf(g, f).Count == BuffRooms.GuardCount && GuardsOf(g, f).All(e => !e.Dormant), "a room not on yet gets its guards back after a continue");
         foreach (var e in GuardsOf(g, f).Take(5)) e.Hp = 0f;
@@ -277,5 +279,87 @@ static partial class Program
         Check(cg.Nodes.SequenceEqual(g.Nodes), "the friend's game has the same nodes");
         Check(!Expansion.KeepsakeChoices(g.Expanded).Contains(l) && !Expansion.KeepsakeChoices(g.Expanded).Contains(r), "an opened Loot Room and a relic room can't be kept");
         s[0].Leave(""); s[1].Leave("");
+    }
+
+    /// The designs kept for one room (the Cell Editor's JOB): a Foundry's, any buff room's, the mini-boss room's.
+    static void RoomJobsTest()
+    {
+        var keepCells = CellLayouts.All;
+        var keepRooms = RoomDesigns.All;
+        bool keepOld = CellLayouts.OldRoll;
+        CellLayouts.OldRoll = false;
+        try
+        {
+            var cell = CellGen.Empty("Works");
+            cell.Node = new[] { 150, 450 };
+            cell.Made = true;
+            int at = CellLayouts.Add(cell), plainAt = CellLayouts.Add(CellGen.Empty("Yard"));
+            Func<string, PieceShape, byte, string, RoomDesign> design = (name, shape, job, uses) =>
+            {
+                var d = RoomDesign.New(name, shape);
+                d.Live = true; d.Node = job != 0; d.NodeFor = job;
+                foreach (var slot in d.Slots) slot.Add(new RoomPick(uses, 1, 0));
+                return d;
+            };
+            var foundry = design("Foundry floor", PieceShape.Mono, RoomDesign.JobOf(PieceCard.Foundry), "Works");
+            var any = design("Any machine", PieceShape.Mono, RoomDesign.AnyBuff, "Works");
+            var den = design("The den", PieceShape.Domino, RoomDesign.JobOf(PieceCard.MiniBossRoom), "Yard");
+            var piece = design("Yard", PieceShape.Mono, 0, "Yard");
+            bool reads = true;
+            foreach (var d in new[] { foundry, any, den, piece })
+            {
+                var back = RoomDesigns.ParseRoom(RoomDesigns.Line(d));
+                reads &= back.Node == d.Node && back.NodeFor == d.NodeFor && back.JobCard == d.JobCard && RoomDesigns.Line(back) == RoomDesigns.Line(d);
+            }
+            Check(reads && RoomDesigns.Line(foundry).EndsWith("\tfoundry") && RoomDesigns.Line(any).EndsWith("\tbuff") && RoomDesigns.Line(den).EndsWith("\tminibossroom"), "a room's job reads back from its line");
+            Check(foundry.JobCard == PieceCard.Foundry && den.JobCard == PieceCard.MiniBossRoom && any.JobCard == PieceCard.None, "each job knows its card");
+            Check(RoomDesign.JobOf(PieceCard.RelicRoom) == (byte)(NodeKind.Relic + 1) && RoomDesign.JobOf(PieceCard.Shop) == 0, "a relic room keeps the RELIC job, a shop has none");
+            var longBuff = design("Long", PieceShape.Domino, RoomDesign.AnyBuff, "Works");
+            var smallDen = design("Small den", PieceShape.Mono, den.NodeFor, "Works");
+            var noSpot = design("No spot", PieceShape.Mono, foundry.NodeFor, "Yard");
+            Check(new[] { foundry, any, den, piece }.All(d => RoomDesigns.Problems(d).Count == 0) && RoomDesigns.Problems(longBuff).Count == 1 && RoomDesigns.Problems(smallDen).Any(t => t.Contains("two cells"))
+                && RoomDesigns.Problems(noSpot).Any(t => t.Contains("NODE")), "a buff room's design is one cell with a NODE spot, a mini-boss room's two cells without");
+
+            var small = Expansion.PlacementsFor(Expansion.GridCore(), PieceShape.Mono)[0].Rooms[0];
+            var wide = Expansion.PlacementsFor(Expansion.GridCore(), PieceShape.Domino)[0].Rooms[0];
+            Func<ExpansionRoom, int, ExpansionRoom> put = (r, cells) => { var q = cells == 1 ? small : wide; q.Kind = r.Kind; q.Mini = r.Mini; q.On = r.On; q.Owner = 1; return q; };
+            Func<ExpansionRoom, int> takes = r =>  // the cell its first plan holds (-1: open floor)
+            {
+                var plans = CellLayouts.Plans(new List<ExpansionRoom> { r });
+                return plans.Count == 0 ? -1 : plans.Values.First().Layout;
+            };
+            var aFoundry = put(NamedRoom(BuffRoomId.Foundry, false), 1);
+            var aMint = put(NamedRoom(BuffRoomId.Mint, true), 1);
+            var aPiece = put(new ExpansionRoom { Kind = RoomKind.Combat }, 1);
+            var mini = put(new ExpansionRoom { Kind = RoomKind.Gatekeeper, Mini = (byte)EnemyType.RiotCaptain }, 2);
+            var won = mini; won.Kind = RoomKind.Combat;
+            var twoPiece = put(new ExpansionRoom { Kind = RoomKind.Combat }, 2);
+            RoomDesigns.All = new List<RoomDesign> { foundry, piece };
+            Check(takes(aFoundry) == at && takes(aPiece) == plainAt, "a Foundry takes the Foundry's design, a piece never does");
+            Check(takes(aMint) == plainAt, "a Mint with no design of its own takes a piece's");
+            RoomDesigns.All = new List<RoomDesign> { any };
+            Check(takes(aFoundry) == at && takes(aMint) == at && takes(aPiece) == -1, "a BUFF design fits every buff room, never a piece");
+            RoomDesigns.All = new List<RoomDesign> { den };
+            Check(takes(mini) == plainAt && takes(won) == plainAt && takes(twoPiece) == -1, "a mini-boss room takes its own design, and keeps it once it's won");
+            RoomDesigns.All = new List<RoomDesign> { design("Hall", PieceShape.Domino, 0, "Yard") };
+            Check(takes(mini) == -1 && takes(won) == -1 && takes(twoPiece) == plainAt, "with none it's open floor, before and after");
+
+            RoomDesigns.All = new List<RoomDesign> { foundry };
+            var map = new List<ExpansionRoom>(Expansion.GridCore());
+            var spot = Expansion.PlacementsForCard(map, new List<MapNode>(), PieceCard.Foundry)[0].Rooms[0];
+            spot.Kind = RoomKind.Buff; spot.Mini = (byte)BuffRoomId.Foundry; spot.Owner = 1;
+            map.Add(spot);
+            var built = Expansion.Build(map);
+            CellLayouts.CellOf(spot.X + 1, spot.Y + 1, out int cx, out int cy);
+            var turned = CellLayouts.TurnedOf(CellLayouts.Plans(map)[CellLayouts.CellKey(cx, cy)]).Node;
+            Check(built.Areas[map.Count].Card == PieceCard.Foundry && built.Areas[map.Count].Spot.DistanceTo(CellLayouts.ToWorld(new V2(spot.X, spot.Y), turned[0], turned[1])) < 1f, "its machine stands on the design's NODE spot");
+        }
+        finally
+        {
+            CellLayouts.All = keepCells;
+            CellLayouts.ForgetTurned();
+            RoomDesigns.All = keepRooms;
+            CellLayouts.OldRoll = keepOld;
+        }
     }
 }

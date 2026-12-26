@@ -87,6 +87,7 @@ namespace Arena
         BuildAll,     // host -> one client: every thing (byte kinds, then per kind ushort count and each string name, string line) (BuildSync.cs)
         RelicTake,    // client -> host: Interact at a relic pedestal takes its relic (ushort node index) (Relics.cs)
         ScrapCard,    // client -> host: scrap the card in this hand slot for vectors, in a build round (byte slot, ushort the card's code) (RoomCards.cs)
+        RoomGuards,   // host -> all: how many guards a buff or loot room has left (ushort room, byte count) (BuffRooms.cs)
 
         // Hello and Reject keep fixed values so every version can understand them, whatever else changes.
         Reject = 200,
@@ -1881,6 +1882,9 @@ namespace Arena
                 }
                 case Msg.Recall:
                     Recalls++;
+                    break;
+                case Msg.RoomGuards:
+                    Game.OnRoomGuards(r);  // BuffRooms.cs
                     break;
                 case Msg.ToLobby:
                     EndRunToLobby();

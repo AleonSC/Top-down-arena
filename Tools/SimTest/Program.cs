@@ -350,7 +350,7 @@ static partial class Program
         Test("devourerloot", "the Devourer's legendaries: Tunnel Worm, Swallow, Jaws", () => DevourerLootTest(Dt)),
         Test("eclipseloot", "the Eclipse's legendaries: Echo, Totality, Corona", () => EclipseLootTest(Dt)),
         Test("queenloot", "the Hive Queen's legendaries: Hive Drones, Royal Dive, Bomber Escort", () => QueenLootTest(Dt)),
-        Test("buffrooms", "buff rooms (Docs/BuffRooms.md): the room cards, copies that stack in full, 12 cells a map, the guards and the turn-on, what each room does, loot, mini-boss, relic and shrine rooms, scrapping a card, saves and a kept room", () => RoomCardsTest(), () => BuffRoomsGameTest(Dt), () => LootRoomCardsTest(Dt)),
+        Test("buffrooms", "buff rooms (Docs/BuffRooms.md): the room cards, copies that stack in full, 12 cells a map, the guards and the turn-on, what each room does, loot, mini-boss, relic and shrine rooms, scrapping a card, saves and a kept room; the Cell Editor's designs kept for one room", () => RoomCardsTest(), () => RoomJobsTest(), () => BuffRoomsGameTest(Dt), () => LootRoomCardsTest(Dt)),
         Test("captain", "the Riot Captain: its shield, the charge into a wall, the whistle, its attacks, its room over the network; its room turns up on a cycle's fifth wave", () => RiotCaptainTest(Dt), () => MiniRoomWaveTest(Dt)),
         Test("guardswing", "the riot Guard swings its baton fast, forehand then backhand, only when you're close and without stopping", () => GuardSwingTest(Dt)),
         Test("thugpunch", "the Thug plants and winds up a short punch when you're close; it lands in its wedge and a sidestep dodges it", () => ThugPunchTest(Dt)),

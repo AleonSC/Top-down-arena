@@ -334,10 +334,7 @@ namespace Arena
                 if (piece)
                     q = PieceMods.ApplyRoom(q, mods);
                 else if (named != null)
-                {
-                    q.Kind = named.Kind;
-                    q.Mini = named.Kind == Arena.RoomKind.Buff ? (byte)named.Buff : named.Kind == Arena.RoomKind.Node ? (byte)((int)named.Node + 1) : (byte)MiniBossNow();
-                }
+                    q = AsNamed(q, named);
                 else
                     q.Kind = Expansion.CardRoomKind(card);
                 made[i] = q;
@@ -360,6 +357,14 @@ namespace Arena
                     PlaceSetChests(made, "piece");  // (the chests its cells place; RoomChests.cs, Docs/CleanSlate.md)
                 PlantSetCameras(made);  // (the cameras its cells place, SecurityCamera.cs; no random ones since Dec 5)
             }  // (the room went out unseen in BuildNow's list: RoomFog.cs)
+        }
+
+        /// This room as the named one: its kind, and which it is.
+        internal ExpansionRoom AsNamed(ExpansionRoom q, RoomCardDef d)
+        {
+            q.Kind = d.Kind;
+            q.Mini = d.Kind == Arena.RoomKind.Buff ? (byte)d.Buff : d.Kind == Arena.RoomKind.Node ? (byte)((int)d.Node + 1) : (byte)MiniBossNow();
+            return q;
         }
 
         /// Host: the node a placed relic or shrine room holds, in its middle (its design's NODE spot moves it): a relic of this boss cycle's faction.

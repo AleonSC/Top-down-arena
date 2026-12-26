@@ -93,6 +93,39 @@ namespace Arena
             return on.Count > 0 ? on[rng.Int(on.Count)] : PieceCard.None;
         }
 
+        /// What n copies of this buff room give together, and what they cost, in full numbers (the pick, the build screen, the turn-on card).
+        public static string TotalGives(BuffRoomId id, int n)
+        {
+            switch (id)
+            {
+                case BuffRoomId.Foundry: return "+" + Pct(BuffRooms.FoundryDamage * n) + " damage";
+                case BuffRoomId.ServerRoom: return "Abilities recharge " + Pct(BuffRooms.ServerRecharge * n) + " faster";
+                case BuffRoomId.Bunker: return "+" + Pct(BuffRooms.BunkerTough * n) + " toughness";
+                case BuffRoomId.Infirmary: return "A cleared wave heals " + Pct(Math.Min(1f, BuffRooms.InfirmaryHeal * n)) + " of your health";
+                case BuffRoomId.Mint: return "+" + Pct(BuffRooms.MintVectors * n) + " vectors";
+                case BuffRoomId.Academy: return "+" + Pct(BuffRooms.AcademyXp * n) + " XP";
+                case BuffRoomId.Treasury: return n + (n == 1 ? " free chest" : " free chests") + " every second wave";
+                default: return "";
+            }
+        }
+
+        public static string TotalCosts(BuffRoomId id, int n)
+        {
+            switch (id)
+            {
+                case BuffRoomId.Foundry: return "You take " + Pct(BuffRooms.FoundryHurt * n) + " more damage";
+                case BuffRoomId.ServerRoom: return "Weapons fire " + Pct(1f - BuffRooms.Down(BuffRooms.ServerFire, n)) + " slower";
+                case BuffRoomId.Bunker: return "You move " + Pct(1f - BuffRooms.Down(BuffRooms.BunkerSlow, n)) + " slower";
+                case BuffRoomId.Infirmary: return "Health orbs heal " + Pct(1f - BuffRooms.Down(BuffRooms.InfirmaryOrbs, n)) + " less";
+                case BuffRoomId.Mint: return BuffRooms.MintElites * n + (n == 1 ? " extra elite" : " extra elites") + " each wave";
+                case BuffRoomId.Academy: return "Enemies have " + Pct(BuffRooms.AcademyHp * n) + " more health";
+                case BuffRoomId.Treasury: return "Waves are " + Pct(BuffRooms.TreasuryCrowd * n) + " bigger";
+                default: return "";
+            }
+        }
+
+        static string Pct(float f) => (int)Math.Round(f * 100f) + "%";
+
         /// n different room cards: the sure one first (if any), then a copy of a buff room you have, then rolled ones.
         public static List<PieceCard> Offer(DetRandom rng, int n, IList<ExpansionRoom> built, PieceCard sure = PieceCard.None)
         {

@@ -62,6 +62,7 @@ namespace Arena
         public byte Tier;       // a mystery room's tier + 1 (a MysteryTier; 0: none): its cells take that tier's content sets (CellSets.cs)
         public byte Sets;       // a placed piece's modifiers that pick its cells' content sets (CellSets.RoomCombat, RoomLoot; PieceMods.cs)
         public bool On;         // a guarded room (Expansion.Guarded) whose guards are beaten: a buff room gives its buff and its downside (BuffRooms.cs)
+        public byte Guards;     // how many of its guards are still to beat (0: none standing yet, or it's on); not saved (Game.SetGuards)
         public byte Piece;        // a drawn outline's piece (Expansion.PieceBase + n; an old save's 1 or 2: a retired bent hallway's leg): it opens full width onto its Parent (Expansion.Outline)
         public int X1 => X + W;
         public int Y1 => Y + H;
@@ -403,7 +404,7 @@ namespace Arena
         public static string NodeRoomName(ExpansionRoom r, IList<MapNode> nodes)
         {
             int i = nodes == null ? -1 : NodeOfRoom(r, nodes);
-            return i < 0 ? "Node room" : nodes[i].Kind == NodeKind.Relic ? "Relic room" : nodes[i].Kind == NodeKind.Shrine ? "Shrine room" : "Node room";
+            return i < 0 ? "Node Room" : nodes[i].Kind == NodeKind.Relic ? "Relic Room" : nodes[i].Kind == NodeKind.Shrine ? "Shrine Room" : "Node Room";
         }
 
         /// Every box of this room sits on the grid lattice (GridX0/GridY0, GridCell apart).
@@ -1156,6 +1157,13 @@ namespace Arena
                     Min = new V2(x0, y0), Max = new V2(x1, y1), Hub = a == 0, Core = a > 0 && IsGridCore(rooms[a - 1]),
                     Kind = kind, Floor = a == 0 ? PathId.None : rooms[a - 1].Floor, Owner = a == 0 ? 0 : rooms[a - 1].Owner, Floating = a > 0 && rooms[a - 1].Floating, Surprise = a == 0 ? (byte)0 : rooms[a - 1].Surprise,
                 };
+                if (a > 0 && !rooms[a - 1].Floating)  // a named room (RoomCards.cs): its card and its name
+                {
+                    var named = RoomCards.OfRoom(rooms[a - 1]);
+                    areas[a].Card = named != null ? named.Card : PieceCard.None;
+                    if (named != null)
+                        areas[a].Name = named.Name;
+                }
                 if (a > 0)
                     areas[a].PedestalWalls = ShopPedestalWalls(rooms, a);  // (a vendor room's pedestal walls: ShopPedestals.cs)
                 // Doors to every earlier room it shares enough wall with (its parent is always one of them).
@@ -1313,6 +1321,14 @@ namespace Arena
                     return false;
                 });
             }
+            for (int a = 1; a < n; a++)  // where a buff room's machine stands: its cell's NODE spot, else the clear spot nearest its middle
+                if (areas[a].Kind == RoomKind.Buff)
+                {
+                    V2 mid = areas[a].Mid, at;
+                    if (!CellLayouts.NodeSpot(mid, plans, out at) && CellLayouts.Blocked(at = CellLayouts.ClearSpot(mid, rooms[a - 1], plans, null, MachineClear), MachineClear, plans))
+                        at = CellLayouts.ClearSpot(mid, rooms[a - 1], plans, null);  // (a cramped cell: a chest's room will do)
+                    areas[a].Spot = at;
+                }
             var built = new World
             {
                 Name = "Expanding",

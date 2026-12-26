@@ -18,6 +18,8 @@ namespace Arena
         public PathId Floor;    // a rule room's path (its ground and hazards); None otherwise
         public byte PedestalWalls;  // a vendor room (shop, Black Market, Arms Dealer, Medic): the walls its pedestals line, ShopPedestals.West/East/North/South bits; 0 none
         public int Group;       // a multi-box room (an Expanding arena outline or bent hallway): its head's area index + 1, shared by its boxes; 0: a plain box
+        public PieceCard Card;  // a named room's card (RoomCards.cs); None: any other room
+        public V2 Spot;         // where a buff room's machine stands (BuffRoomLook.cs)
         public V2 Mid => (Min + Max) * 0.5f;
         public V2 Size => Max - Min;
         public bool Contains(V2 p, float pad = 0f) => p.X >= Min.X - pad && p.X <= Max.X + pad && p.Y >= Min.Y - pad && p.Y <= Max.Y + pad;
