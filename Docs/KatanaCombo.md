@@ -58,6 +58,6 @@ Senbon's sweeps (a crowd hugging it).
   `Sfx.KatanaBurstSfx`, `KatanaCaltrops`, `KatanaFling`, `KatanaStanceSwap`.
 - Look: `Game/KatanaLook.cs`, the mockup's shapes and numbers: the katana model in both hands (curved blade, white edge,
   temper line, gold habaki and tsuba, wrapped grip), the dash's spear and afterimages, the sweeps' crescents, Senbon's lenses,
-  every cut's line and sparks and a dead enemy's halves in its own colour and shape, the Burst's rings, cracks and flash,
+  every cut's line and sparks and a dead enemy's halves in its own colour and shape, the Burst's rings and flash and the floor glitching under it (`GroundGlitchLook.cs`),
   marked enemies' turning dashed ring, caltrops, and both stances' combo pips. Hit-stop: `Juice.cs` (25 ms a cutting step,
   70 ms and a kick on the Burst).

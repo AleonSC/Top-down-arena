@@ -1,7 +1,7 @@
 using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Reflection; using Arena; using UnityEngine;
 // KATANACLIP=<moves 0-3>,<trail 0-2>[,<every>[,<from>,<to>]] (GPU=1 VIEW=3d; katana.sh runs it and makes the videos): you with the Katana in the 3D view, three grunts to cut
 // (they don't die): Hayate's combo, a walk back, the switch, Senbon's combo. Each frame as it goes to the graphics card (x-000.gpu, ...), and x.steps: the
-// step each shows. KATANAZOOM (default 2.5), KATANAHP=<health> (they die, and new ones come).
+// step each shows. KATANAZOOM (default 2.5), KATANAHP=<health> (they die, and new ones come). REDUCED=1: Reduced effects.
 static partial class Shot {
   static bool KatanaClip(string name, Action frame) {
     var env = Environment.GetEnvironmentVariable("KATANACLIP"); if (env == null) return false;
@@ -35,7 +35,7 @@ static partial class Shot {
       if ((a || b) && me.FireCd > last + 0.05f) { shown = me.KatanaStep; now = shown < 8 ? "Hayate: " + names[shown & 3] : "Senbon: " + names2[Math.Min(shown - 8, 4)]; }
       last = me.FireCd;
       Time.time += 1f / 60f; Time.unscaledTime += 1f / 60f; Time.deltaTime = Time.unscaledDeltaTime = 1f / 60f; Time.frameCount++;
-      set("camZoom", zoom); set("camFocus", home + new V2(62f, 0f)); set("trauma", 0f);
+      set("camZoom", zoom); set("camFocus", home + new V2(62f, 0f)); set("trauma", 0f); if (Environment.GetEnvironmentVariable("REDUCED") != null) set("fxReduced", true);
       if (i >= from && (i - from) % every == 0) { GpuRecord(name + "-" + n++.ToString("000"), true, frame); steps.Add(now); }
       else { Graphics.Card = (m, x, y, z) => { }; frame(); Graphics.Card = null; }
       GL.Tris.Clear(); GUI.Log.Clear();
