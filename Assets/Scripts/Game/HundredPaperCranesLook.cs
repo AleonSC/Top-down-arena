@@ -76,16 +76,19 @@ namespace Arena
                     }
                 }
             }
-            bool made = AbThing("PaperCrane");
-            if (made)
-                AbCraneRing(p, clock);  // (Blender models: Views/Models/AbilitySpirits.cs)
-            for (int i = 0; i < p.HpcN && !made; i++)
+            for (int i = 0; i < p.HpcN; i++)
             {
                 if (clock < Game.HpcBorn(i))
                     continue;
                 float heading;
                 V2 at = c + Game.HpcSlot(i, clock, out heading);
-                DrawCrane(at, heading, clock * 14f + i * 1.7f, 0.95f, 1f);
+                float beat = clock * 14f + i * 1.7f;
+                wpFlap = 1f + beat;
+                if (!WpLoose("PaperCrane", at, heading, 24f + 5f * Mathf.Sin(clock * 3f + i * 1.3f), px: 0.9f, edge: MsHeroEdge(p.Def.Color), file: ThrownFile))  // (the 3D view)
+                {
+                    wpFlap = 0f;
+                    DrawCrane(at, heading, beat, 0.95f, 1f);
+                }
             }
             if (clock < Game.HpcEnd)
             {
@@ -149,10 +152,14 @@ namespace Arena
                         hpcTrails.Remove(id);
                 }
             }
-            if (AbThing("PaperCrane"))
-                AbCraneShot(b.Pos, d.Angle, t, b.Id);
+            float beat = t * 20f + b.Id * 0.9f;
+            if (ShotFlies("PaperCrane", b, ThrownFile))  // (the 3D view: Views/Models/ShotModels.cs)
+            {
+                wpFlap = 1f + beat;
+                ShotPart("PaperCrane", b, b.Pos, d.Angle, 1.1f);
+            }
             else
-                DrawCrane(b.Pos, d.Angle, t * 20f + b.Id * 0.9f, 1.2f, 1f);
+                DrawCrane(b.Pos, d.Angle, beat, 1.2f, 1f);
         }
 
         void DrawPaperCraneFx(Effect fx)

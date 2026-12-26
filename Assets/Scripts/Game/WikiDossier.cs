@@ -317,7 +317,7 @@ namespace Arena
             return m;
         }
 
-        /// One minion drawn as in a run, fitted into a box `size` across (between BeginUiGl and EndUiGl), turning slowly.
+        /// One minion drawn as in a run, fitted into a box `size` across (between BeginUiGl and EndUiGl), turning slowly (3D: on its turntable).
         void DrawMinionPreview(MinionKind kind, V2 center, float size, float t)
         {
             var m = PreviewMinion(kind);

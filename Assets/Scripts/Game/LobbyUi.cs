@@ -1579,7 +1579,8 @@ namespace Arena
                 DrawJuiceNumbers(new Rect(view.x, view.y + 40f, view.width, view.height - 72f), shot);  // the run's damage numbers off the dummies (Juice.cs), clear of the caption and the keys
         }
 
-        /// How the stage is framed: from where you stand to the furthest dummy.
+        /// How the stage is framed: from where you stand to the furthest dummy; in 3D on its turntable, at each turn as close as that fits
+        /// (the way you face runs up the tall window, or across it). Between BeginUiGl and EndUiGl.
         PwShot ShowcaseShot(Rect view)
         {
             float far = showcase.Extent;
@@ -1588,8 +1589,10 @@ namespace Arena
             {
                 shot.Tilt = PwTiltStage;
                 shot.Up = 22f;
-                float tilt = PwTiltStage * Mathf.Deg2Rad;
-                shot.Zoom = Mathf.Min(1.6f, (view.height - 56f) / ((far + 50f) * Mathf.Cos(tilt) + 60f * Mathf.Sin(tilt))) * showcaseZoom;  // (clear of the caption and the keys)
+                shot = PwOnTable(shot, "showcase", 0, view);
+                float tilt = PwTiltStage * Mathf.Deg2Rad, up = far * Mathf.Abs(Mathf.Cos(shot.Turn)), across = far * Mathf.Abs(Mathf.Sin(shot.Turn));
+                float high = (view.height - 56f) / ((up + 50f) * Mathf.Cos(tilt) + 60f * Mathf.Sin(tilt));  // (clear of the caption and the keys)
+                shot.Zoom = Mathf.Min(1.6f, Mathf.Min(high, view.width / (across + 90f))) * showcaseZoom;
             }
             else
                 shot.Zoom = Mathf.Min(1.1f, view.height / (far + 120f)) * showcaseZoom;  // (the stage is shorter than the old window: framed a little tighter)
@@ -1623,6 +1626,8 @@ namespace Arena
                         UpdateJuice();  // (PAUSE holds the effects and damage numbers still too)
                     DrawJuiceFloor();
                 }
+                else if (!showcasePaused)
+                    TickWalks();
                 if (!showcasePaused)
                     StepFlameStreamLook();  // the stream weapons' chains on this stage (FlameStreamLook.cs)
                 DrawArenaContents(sg.AnimT);
@@ -1649,8 +1654,13 @@ namespace Arena
         void DrawShowcaseFloor(V2 focus, Rect view, float zoom, Rgba glow)
         {
             float hw = view.width / 2f / zoom + 64f, hh = view.height / 2f / zoom + 64f;
-            if (Pv3D)  // (a tipped camera sees further up the floor)
-                hh = hh / Mathf.Cos(PwTiltStage * Mathf.Deg2Rad) * 1.4f;
+            if (Pv3D)
+            {
+                hh = hh / Mathf.Cos(PwTiltStage * Mathf.Deg2Rad) * 1.4f;  // (a tipped camera sees further up the floor)
+                float c = Mathf.Abs(Mathf.Cos(camAng)), s = Mathf.Abs(Mathf.Sin(camAng)), w = hw;
+                hw = w * c + hh * s;  // (turned: the box round it)
+                hh = w * s + hh * c;
+            }
             FillRect(focus.X - hw, focus.Y - hh, hw * 2f, hh * 2f, CrtStyle.ShowcaseFloor.ToRgba(0.95f));
             if (Pv3D)
                 PwFloorGrid(focus, hw, hh, glow);

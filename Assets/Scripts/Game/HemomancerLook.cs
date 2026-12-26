@@ -408,6 +408,11 @@ namespace Arena
                 case Defs.LeechShot:
                 case Defs.TransfuseShot:  // a long dart of blood
                     TaperTrail(b, 9, 6f, rim, 0.55f);
+                    if (ShotFlies("SwarmNeedle", b))  // (the 3D view: Views/Models/ShotModels.cs)
+                    {
+                        ShotPart("SwarmNeedle", b, b.Pos, dir.Angle, 2.2f, 0f, t * 8f + b.Id);
+                        break;
+                    }
                     SetColor(rim);
                     Quad(b.Pos + dir * 11f, b.Pos + side * 4.2f, b.Pos - dir * 11f, b.Pos - side * 4.2f);
                     SetColor(BloodWine);
@@ -416,6 +421,11 @@ namespace Arena
                     break;
                 case Defs.SanguineShot:  // a glossy orb
                     TaperTrail(b, 10, b.Radius * 1.9f, rim, 0.45f);
+                    if (ShotFlies("BloodOrb", b))
+                    {
+                        ShotPart("BloodOrb", b, b.Pos, dir.Angle, (b.Radius + 3f) / 7.5f, t * 5f);
+                        break;
+                    }
                     Circle(b.Pos, b.Radius + 3.2f, rim, 16);
                     Circle(b.Pos, b.Radius + 1f, BloodWine, 16);
                     Circle(b.Pos + new V2(-1.8f, -2f), b.Radius * 0.3f, BloodGloss, 8);
@@ -428,6 +438,11 @@ namespace Arena
                     break;
                 default:  // BloodShot: drops of blood
                     TaperTrail(b, 6, b.Radius * 1.6f, rim, 0.45f);
+                    if (ShotFlies("SwarmNeedle", b))
+                    {
+                        ShotPart("SwarmNeedle", b, b.Pos, dir.Angle, 1.6f, 0f, t * 8f + b.Id);
+                        break;
+                    }
                     RimmedDrop(b.Pos, b.Radius, dir, rim);
                     break;
             }

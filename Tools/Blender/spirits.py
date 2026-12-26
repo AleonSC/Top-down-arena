@@ -237,25 +237,6 @@ def gong():
     return groups
 
 
-def crane():
-    """A crane of Hundred Paper Cranes (sizes of DrawCrane): `body` folded round 0, a `wing` for its left, hinged on x."""
-    paper = look('HpcPaper', 0.08); dim = look('HpcWing', 0.08); seal = look('HpcSeal', 0.2); fold = darker(paper, 0.16)
-    def tri(*t):  # folded sheets: each (corners, colour), seen from both sides
-        q = Part()
-        for p, m in t:
-            p = np.array(p, float); n = np.cross(p[1] - p[0], p[2] - p[0]); n /= max(1e-6, np.linalg.norm(n)); k = len(p); q.add(Part(np.vstack([p + n * 0.09, p - n * 0.09]), [tuple(range(k)), tuple(range(2 * k - 1, k - 1, -1))], m))
-        return q
-    def groups():
-        q = Part()
-        for s in (-1, 1):
-            q.add(tri(([(5.0, 0, 1.6), (0, 0, -3.8), (-1.0, s * 2.6, 0.6)], paper), ([(-6.0, 0, 1.6), (0, 0, -3.8), (-1.0, s * 2.6, 0.6)], fold), ([(5.0, 0, 1.6), (-1.0, s * 2.6, 0.6), (-1, 0, 3.4)], paper), ([(-6.0, 0, 1.6), (-1.0, s * 2.6, 0.6), (-1, 0, 3.4)], dim)))
-            q.add(tri(([(3.0, s * 0.9, 0.2), (5.2, 0, 0.0), (10.6, 0, 7.6), (9.0, s * 0.35, 8.0)], paper), ([(3.0, s * 0.9, 0.2), (9.0, s * 0.35, 8.0), (3.4, 0, 2.6)], dim), ([(9.0, s * 0.4, 8.1), (10.8, 0, 6.6), (14.2, 0, 5.4), (10.4, 0, 9.0)], paper), ([(-3.6, s * 0.9, 0.0), (-5.6, 0, -0.4), (-12.6, 0, 8.0), (-4.6, 0, 2.6)], fold)))
-        q.add(tri(([(12.0, 0.25, 6.3), (14.3, 0, 5.3), (12.2, 0.25, 7.4)], seal), ([(12.0, -0.25, 6.3), (14.3, 0, 5.3), (12.2, -0.25, 7.4)], seal)))
-        w = tri(([(4.0, 0, 0), (-0.6, 0, 0.5), (-1.4, 14.0, 0.0)], paper), ([(-0.6, 0, 0.5), (-5.6, 0, 0), (-1.4, 14.0, 0.0)], dim)); w.add(lathe([(0, 1.7), (0.35, 1.5), (0.35, 0.05)], on(seal, 0.6), 7, False).aim((-1.0, 4.6, 0.30), (0, 0, 1), (1, 0, 0)))
-        return dict(body=q, wing=w)
-    return groups
-
-
 def bamboo():
     """A stalk of the Bamboo Grove, 5 across and 62 long from its root at 0, cut on the slant; the pose sinks it into the floor. `caneB`: with leaves."""
     dk = rgb(47, 85, 32, 0.4); mid = rgb(127, 176, 74, 0.55); node = rgb(214, 228, 160, 0.4); cut = rgb(228, 220, 174, 0.2); leafm = rgb(98, 158, 58, 0.35)
@@ -297,25 +278,6 @@ def plates():
         def crack_(*paths): return Part().add(*[tube([(bow(y) + 1.5, y, z) for y, z in P], np.interp(np.linspace(0, 1, len(P)), [0, 0.5, 1], [0.28, 0.42, 0.12]), on(crk, 2.4), 4, up=(1, 0, 0), flat=0.5) for P in paths])
         A = crack_([(-2.0, 4.6), (-1.0, 2.4), (-1.6, 1.0), (-0.4, -0.6), (-1.4, -2.4), (-1.0, -4.8)], [(-1.6, 1.0), (-3.4, 0.2), (-4.6, 0.6)]); B = crack_([(2.6, 4.6), (2.0, 2.0), (3.0, 0.4), (1.2, -1.0), (2.8, -4.8)], [(-0.4, -0.6), (1.2, -1.0)], [(3.0, 0.4), (5.0, 1.4)])
         return dict(plate=q, crackA=A, crackB=B)
-    return groups
-
-
-def senbon():
-    """One of the Senbon Seekers, 16 long, its middle where DrawSenbonNeedle has it."""
-    steel = rgb(219, 228, 238, 0.95); thread = rgb(194, 54, 43, 0.15); venom = rgb(143, 209, 79)
-    def groups():
-        q = lathe([(-7.2, 0.3), (-6.8, 0.75), (-3.0, 0.72), (3.6, 0.92), (6.4, 0.70), (8.8, 0.04)], steel, 8); q.add(turned([(-6.9, 0.95, thread), (-6.6, 1.25), (-5.9, 1.0), (-5.6, 1.28), (-4.9, 1.0), (-4.6, 1.25), (-4.2, 0.9)], 8), ball((-7.6, 0, 0), (0.7, 0.9, 0.9), steel, 7, 5), *[lock(6.5, 0.6, thread, None, 4, 5, 0.4).aim((-7.6, 0, 0), (-1, 0.32 * s, 0.10), (0, 0, 1)) for s in (-1, 1)])
-        v = lathe([(4.6, 0.95), (6.6, 0.80), (9.0, 0.06)], shine(venom, 1.0, 0.8), 8); v.add(ball((6.8, 0, 0), (3.0, 2.0, 2.0), on(venom.but(alpha=0.28, glow=True), 0.2), 9, 6)); return dict(body=q.add(v))
-    return groups
-
-
-def kunai():
-    """A kunai of the Blade Fan (EfKunai): a leaf of steel to 13.5, a violet wrap, its ring at -11, the wrap's end loose."""
-    steel = look('SteelCol', 0.95); wrap = look('OrbitCol', 0.15); dark = Mat(0.30, 0.31, 0.38, 0.8)
-    def groups():
-        n = 4; st = [(-1.6, 0.9, 0.9), (0.6, 3.3, 0.95), (2.4, 3.5, 0.95), (8.0, 2.0, 0.7), (13.6, 0.05, 0.05)]; q = blade([(x, -w, w, h) for x, w, h in st], steel, lighter(steel, 0.6, gloss=1.0), 0.34, 0.0); q.add(lathe([(-2.2, 1.0), (-1.7, 1.75), (-0.7, 1.75), (-0.2, 1.1)], dark, 9))
-        q.add(grip(-9.2, -2.0, 1.25, wrap, darker(wrap, 0.35), 6), hoop((-11.4, 0, 0), (0, 0, 1), 2.1, 0.6, dark, 16, 6), lock(9, 1.1, wrap, darker(wrap, 0.3), 5, 7, 0.3, 0.03).aim((-9.0, 0.9, 0), (-0.9, 0.42, 0.1), (0, 0, 1)), lock(7, 0.9, wrap, darker(wrap, 0.3), 5, 6, 0.3, -0.03).aim((-9.0, 0.9, 0), (-0.7, 0.75, -0.1), (0, 0, 1)))
-        return dict(body=q)
     return groups
 
 
@@ -456,7 +418,7 @@ def lantern():
 
 
 W = lambda g: (lambda out, name: write_model(out, name, g, free=PIECES))
-SPIRITS = dict(SpiritDragon=W(dragon()), SpiritAvatar=W(avatar()), OniMask=W(oni()), ForbiddenBeast=W(beast()), ShadowGong=W(gong()), PaperCrane=W(crane()), BambooStalk=W(bamboo()), CerePlate=W(plates()), SenbonNeedle=W(senbon()),
-    Kunai=W(kunai()), Talisman=W(talisman()), BoneSoldier=W(soldier()), PrisonRib=W(prison()), Scythes=W(scythes()), SpectralBlade=W(spectral()), SoulLantern=W(lantern()))
+SPIRITS = dict(SpiritDragon=W(dragon()), SpiritAvatar=W(avatar()), OniMask=W(oni()), ForbiddenBeast=W(beast()), ShadowGong=W(gong()), BambooStalk=W(bamboo()), CerePlate=W(plates()),
+    Talisman=W(talisman()), BoneSoldier=W(soldier()), PrisonRib=W(prison()), Scythes=W(scythes()), SpectralBlade=W(spectral()), SoulLantern=W(lantern()))
 
 if __name__ == '__main__': main(SPIRITS)

@@ -257,6 +257,11 @@ namespace Arena
         {
             V2.Axes(b.Vel.Angle + Mathf.Sin(t * 22f + b.Id) * 0.15f, out V2 d, out V2 s);
             Line(b.Pos - d * 12f, b.Pos - d * 2f, 3f, CourtSteel.WithAlpha(0.18f));  // a faint streak
+            if (ShotFlies("dagger", b, "Second"))  // (the 3D view, the one in its hand: Views/Models/ShotModels.cs)
+            {
+                ShotPart("dagger", b, b.Pos - d * 3f, d.Angle, 1.15f, 0f, t * 9f + b.Id);
+                return;
+            }
             Line(b.Pos - d * 3f, b.Pos + d * 7f, 2.5f, new Rgba(0.95f, 0.96f, 1f));
             Line(b.Pos - d * 3f - s * 3.5f, b.Pos - d * 3f + s * 3.5f, 2.5f, CourtGold);
             Line(b.Pos - d * 3f, b.Pos - d * 7f, 2.5f, new Rgba(0.42f, 0.29f, 0.17f));

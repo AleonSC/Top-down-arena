@@ -140,6 +140,8 @@ Assets/Resources/Views/<View>/   any textures/materials a view needs (none yet)
    picture on the graphics card (OnPostRender, before the world), which OnGUI lays on the menu (`Pane.shader`); the preview tools have no card and draw it straight
    into the menu, cut to its box. `ThreeD/PreviewFigures.cs` has the figures: players face you, enemies and minions are measured once and fitted to their box.
    A lone figure is seen at 66°, the loadout's stage at 54°, Practice at the player's own tilt (its mouse aims through the same camera: `PwToFloor`).
+   Each stands on a slow turntable (Dec 26, `ThreeD/PreviewTurn.cs`): the camera goes round, not the figure, so the light keeps to its side and nothing is
+   sculpted again; one switch for all, and the middle button turns one by hand. Practice and the lists' small pictures keep still.
    Lists' small portraits are drawn again every fourth frame, a boss you haven't met is one picture laid five times in the scope's colours. Still flat: the
    ability loops under the loadout's stage (schematics) and the Reactive floor design (the 3D floor doesn't move).
 6. **First person as a mechanic**: the owner picks abilities or ults that call `RequestView(FirstPerson, s)`, with a

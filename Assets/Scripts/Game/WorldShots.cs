@@ -39,6 +39,12 @@ namespace Arena
             Circle(b.Pos, r * (0.9f - 0.3f * lift / 130f), new Rgba(0f, 0f, 0f, 0.35f), 16);  // its shadow, smaller the higher it is
             PvShotUp(lift);  // (the 3D view: up its arc, Views/Models/ReliefShots.cs)
             float spin = t * 6f + b.Id;
+            if (ShotFlies("EarthChip", b))  // (the 3D view: Views/Models/ShotModels.cs)
+            {
+                wpTint = c;
+                ShotRolling("EarthChip", b, at, b.Vel.Angle, r / 1.25f, spin);
+                return;
+            }
             Polygon(at, r, 7, spin, c);
             Polygon(at, r * 0.72f, 7, spin + 0.3f, c.Mix(new Rgba(0.85f, 0.78f, 0.68f), 0.35f));
             V2 crack = V2.FromAngle(spin + 1f);
@@ -184,7 +190,10 @@ namespace Arena
             }
             if (b.Kind == Defs.BottleShot)
             {
-                DrawBottle(b.Pos, t * 14f + b.Id, 18f);  // WardenLook.cs: it tumbles as it flies
+                if (ShotFlies("Bottle", b, ThrownFile))  // (the 3D view: Views/Models/ShotModels.cs)
+                    ShotRolling("Bottle", b, b.Pos, b.Vel.Angle, 1f, t * 14f + b.Id, "BottleFlame", new Rgba(1f, 0.62f, 0.18f).Mix(Rgba.White, 0.25f + 0.25f * Mathf.Sin(t * 31f + b.Id)));
+                else
+                    DrawBottle(b.Pos, t * 14f + b.Id, 18f);  // WardenLook.cs: it tumbles as it flies
                 return;
             }
             if (b.Kind == Defs.EmberSpark)
@@ -250,6 +259,11 @@ namespace Arena
                     DrawArrowStreak(b, dir, tail, c);                                     // a longer streak, by how hard it was drawn (GunBowLooks.cs)
                 else
                     Line(tail - dir * 10f, tail, 2f, c.WithAlpha(0.25f));                // faint green streak behind
+                if (ShotFlies("BowArrow", b))  // (the 3D view: Views/Models/ShotModels.cs)
+                {
+                    ShotPart("BowArrow", b, tip, dir.Angle, 1.5f);
+                    return;
+                }
                 Line(tail, neck, 2f, new Rgba(0.78f, 0.6f, 0.38f));                      // shaft
                 SetColor(new Rgba(0.9f, 0.95f, 1f));                                      // head
                 Tri(tip, neck + side * 3.5f, neck - side * 3.5f);
@@ -348,12 +362,20 @@ namespace Arena
                             float a = t * 20f + b.Id + k * MathX.Tau / 4f;
                             Arc(b.Pos, b.Radius + 2f, 3.5f, c.WithAlpha(0.22f), 6, a - 0.9f, 0.9f);
                         }
-                    DrawStar(b.Pos, b.Radius + 2f, t * 20f + b.Id, c);
+                    if (ShotFlies("Shuriken", b))  // (the 3D view: Views/Models/ShotModels.cs)
+                        ShotPart("Shuriken", b, b.Pos, 0f, (b.Radius + 3f) / 10f, t * 20f + b.Id);
+                    else
+                        DrawStar(b.Pos, b.Radius + 2f, t * 20f + b.Id, c);
                     break;
                 case Defs.FumaStar:  // the hooked four-bladed star with its trail (FumaLook.cs)
                     DrawFumaShot(b, t);
                     break;
                 case Defs.KunaiShot:
+                    if (ShotFlies("Kunai", b))
+                    {
+                        ShotPart("Kunai", b, b.Pos - dir * 3f, dir.Angle, 0.7f);
+                        break;
+                    }
                     Line(b.Pos - dir * 8f, b.Pos, 2f, NinjaCloth.Mix(c, 0.4f));
                     SetColor(c);
                     Tri(b.Pos + dir * 7f, b.Pos + side * 3f, b.Pos - side * 3f);

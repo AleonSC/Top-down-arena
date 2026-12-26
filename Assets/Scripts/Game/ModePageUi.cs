@@ -110,6 +110,8 @@ namespace Arena
             if (!string.IsNullOrEmpty(p.Note))
                 Ui.Label(new Rect(sx, Mathf.Max(sy + 10f, bottom - 40f), sideW, 40f), p.Note, 11, CrtStyle.Desc, TextAnchor.UpperLeft, false, true);
             ModeModels(rows, scope, t, p, f, shown);
+            if (p.ScopeDraw == null)
+                PwSpinKey(PwSpinSpot(scope));
         }
 
         /// A column separator: a 3 px rail with a bright core in a soft halo, a scale of ticks down both sides, bracket caps

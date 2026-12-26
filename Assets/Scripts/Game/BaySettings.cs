@@ -379,9 +379,12 @@ namespace Arena
             y = SetBar(y, w, "3D view", "Camera tilt from straight down (F8 view)", ref tilt, live, calm, 0f, TdTiltText);
             if (Mathf.Abs(TdTiltFromBar(tilt) - TdTiltSetting) > 0.01f)
                 SetTdTilt(TdTiltFromBar(tilt));
-            bool drag = SetToggle(ref y, w, "Middle click to rotate", "3D view: hold it and drag to turn the camera", CamDragOn, live, calm);
+            bool drag = SetToggle(ref y, w, "Middle click to rotate", "3D: drag with it to turn the view or a preview", CamDragOn, live, calm);
             if (drag != CamDragOn)
                 SetCamDrag(drag);  // (CameraRotate.cs)
+            bool spin = SetToggle(ref y, w, "Rotate previews", "The menus' 3D figures turn slowly", PwSpinOn, live, calm);
+            if (spin != PwSpinOn)
+                SetPwSpin(spin);  // (Views/ThreeD/PreviewTurn.cs)
             bool holo = SetToggle(ref y, w, "Holo models", "3D view: every player as a hologram (test)", PvHoloOn, live, calm);
             if (holo != PvHoloOn)
                 SetPvHolo(holo);  // (Views/Models/Holo3D.cs)

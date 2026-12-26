@@ -240,6 +240,8 @@ namespace Arena
                 UpdateJuice();
                 DrawJuiceFloor();
             }
+            else
+                TickWalks();
             DrawArenaContents(game.AnimT);
             if (fx)
                 DrawJuiceParts();

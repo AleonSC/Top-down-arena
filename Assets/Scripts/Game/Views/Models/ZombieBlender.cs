@@ -58,10 +58,10 @@ namespace Arena
         float ZombieLegs(Enemy e, float hip, float gap, float stride, float len, string left, string right, string footL, string footR, float drag = 0f, float ankles = 4f)
         {
             MsWalk(e, out float swing, out float amt, out V2 mv);
-            float on = msSteps.TryGetValue(e.Id, out var step) ? Mathf.Cos(step.Way * MathX.Tau / 42f) : 0f, bob = Mathf.Abs(swing) * amt * 1.3f;
+            float bob = Mathf.Abs(swing) * amt * 1.3f;
             for (int s = -1; s <= 1; s += 2)
             {
-                float k = swing * s * stride * amt, up = Mathf.Max(0f, on * s) * amt * (s < 0 ? 1f - drag : 1f), toe = 0.28f * up * stride / 7f + 0.35f * Mathf.Max(0f, -k * mv.X / stride);
+                float k = MsFoot(s, stride, s < 0 ? 1f - drag : 1f, amt, out float up), toe = 0.28f * up * stride / 7f + 0.35f * Mathf.Max(0f, -k * mv.X / stride);
                 Vector3 ankle = BmSleeve(s > 0 ? left : right, V3(-1f, s * gap * 0.8f, hip + bob), V3(mv.X * k - 0.6f, s * gap * 1.15f + mv.Y * k, ankles + 3.4f * up + 1.2f * toe), V3(1f, 0.14f * s, 0f), out _, len);
                 var b = BmBone.Root.Turn(Vector3.zero, toe, s * (0.16f + (s < 0 ? 0.35f * drag : 0f)), 0f, ankle);
                 BmHang(s > 0 ? footL : footR, s > 0 ? b : b.Mirror());

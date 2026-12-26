@@ -18,6 +18,7 @@ namespace Arena
             public V2 At, On;                // the arena point in the middle; the canvas point it lands on
             public float Up, Tilt, Turn;     // how high over the floor it looks; degrees from straight down; turned round clockwise, radians
             public float Zoom;               // canvas units a unit of the arena takes
+            public float Still;              // its figure keeps still (1), or looks from side to side (0) (PreviewTurn.cs, which turns it)
         }
 
         /// One preview's picture, kept while its menu shows it.
@@ -43,7 +44,7 @@ namespace Arena
         readonly Dictionary<string, PwPane> pwPanes = new Dictionary<string, PwPane>();
         readonly Dictionary<string, int> pwTimes = new Dictionary<string, int>();  // how often a key was asked for this frame
         readonly List<string> pwGone = new List<string>();
-        int pwFrame = -1, pwSalts;
+        int pwFrame = -1, pwSalts, pwOrder;  // (pwOrder: how many turntables this frame so far, PreviewTurn.cs)
         bool pwBroken;                   // no shader for pictures here: straight into the menu
         Material pwMat;
 
@@ -79,12 +80,13 @@ namespace Arena
 
         /// A small scene with a figure in it, drawn round (0, 0): that point lands on `on` (UI canvas), `zoom` canvas units to one of the
         /// arena's; in 3D inside `box`, a figure's middle there. `key`: which scene it is (one picture for it from frame to frame).
-        /// Between BeginUiGl and EndUiGl.
-        void UiScene(string key, V2 on, float zoom, Rect box, System.Action draw)
+        /// `turns`: on a turntable, round the middle of its box (PreviewTurn.cs). Between BeginUiGl and EndUiGl.
+        void UiScene(string key, V2 on, float zoom, Rect box, System.Action draw, bool turns = false)
         {
             if (PwOn)
             {
-                PwShow(key, new PwShot { On = on, Zoom = zoom, Up = PwHeroUp, Tilt = PwTiltFigure }, box, draw);
+                var shot = new PwShot { On = on, Zoom = zoom, Up = PwHeroUp, Tilt = PwTiltFigure };
+                PwShow(key, turns ? PwOnTable(PwAbout(shot, box.center.x), key, 0, box) : shot, box, draw);
                 return;
             }
             UiModelAt(on, zoom);
@@ -150,6 +152,8 @@ namespace Arena
                 return;
             pwFrame = now;
             pwTimes.Clear();
+            pwTableTimes.Clear();
+            pwOrder = 0;
             pwGone.Clear();
             foreach (var q in pwPanes)
                 if (now - q.Value.Asked > PwKeepFrames)
@@ -328,6 +332,7 @@ namespace Arena
             };
             pwSalt = unchecked(salt * PwSalt);
             camAng = s.Turn;
+            pwStill = s.Still;
             glAlpha = 1f;
             glClipOn = camZoomOn = levelOn = false;
             shakeX = shakeY = 0f;
@@ -403,6 +408,7 @@ namespace Arena
                 glZoom = pwWas.Zoom; glShift = pwWas.Shift; glClipOn = pwWas.Clip; camZoomOn = pwWas.CamZoom; levelOn = pwWas.Level;
                 viewNow = pwWas.View; drawScale = pwWas.Scale;
                 pwSalt = 0;
+                pwStill = 0f;
             }
         }
 

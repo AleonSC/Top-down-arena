@@ -189,6 +189,11 @@ namespace Arena
         void DrawHoneyGlob(Bullet b)
         {
             float a = b.Vel.IsZero ? 0f : b.Vel.Angle;
+            if (ShotFlies("HoneyDrop", b))  // (the 3D view: Views/Models/ShotModels.cs)
+            {
+                ShotPart("HoneyDrop", b, b.Pos, a, 3.6f);
+                return;
+            }
             Ellipse(b.Pos, 6f, 3f, a, HoneyAmber, 10);
             Circle(b.Pos + V2.FromAngle(a) * 1.5f + new V2(0f, -1f), 1.2f, HoneyShine.WithAlpha(0.85f), 6);
         }

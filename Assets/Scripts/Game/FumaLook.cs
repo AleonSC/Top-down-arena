@@ -213,6 +213,13 @@ namespace Arena
             }
             if (!Juicy)
                 DrawFumaPathTrail(trail, Game.FumaInk, 0.45f);
+            if (ShotFlies("Fuma", b))  // (the 3D view: Views/Models/ShotModels.cs)
+            {
+                float k = (b.Radius + 4f) / 24f;
+                Arc(b.Pos, 24f * k * 0.82f, 2.5f, Game.FumaInk.WithAlpha(0.3f), 20);  // the blur ring
+                ShotPart("Fuma", b, b.Pos, 0f, k, t * 22f * (b.AngVel < 0f ? -1f : 1f) + b.Id);
+                return;
+            }
             DrawFumaBlades(b.Pos, (b.Radius + 4f) / 24f, t * 22f * (b.AngVel < 0f ? -1f : 1f) + b.Id, 0f, 1f);
         }
 

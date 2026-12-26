@@ -249,7 +249,7 @@ namespace Arena
             for (int k = -1; k <= 1; k += 2)
             {
                 int f = k < 0 ? DuelClips.FootR : DuelClips.FootL;
-                float step = swing * k * 6.5f * amt, up = Mathf.Max(0f, Mathf.Cos(swing * 1.57f)) * (k * swing > 0f ? 3f : 0f) * amt, down = v[f + 3], yaw = v[f + 4];
+                float step = MsFoot(k, 6.5f, 3.9f, amt, out float up), down = v[f + 3], yaw = v[f + 4];
                 Vector3 foot = bmRoot.At(s[f] + V3(mv.X * step, mv.Y * step, up)), toe = bmRoot.Way(V3(Mathf.Cos(yaw) * Mathf.Cos(down), Mathf.Sin(yaw) * Mathf.Cos(down), -Mathf.Sin(down)));
                 foot = BmLimb("thigh", "shin", 9.6f, 8.6f, hips.At(V3(0f, k * 4.4f, 17.4f)), foot, V3(toe.x, toe.y, 0.1f), out _, -1f);
                 BmHang(k < 0 ? "footR" : "footL", BmBone.Along(foot, toe - V3(0f, 0f, 0.07f * up), bmRoot.Way(V3(Mathf.Sin(down) * Mathf.Cos(yaw), Mathf.Sin(down) * Mathf.Sin(yaw), Mathf.Cos(down)))));

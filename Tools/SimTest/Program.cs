@@ -756,6 +756,7 @@ static partial class Program
         Test("botteam", "the smart bot's team play: Roar, Last Stand, Mark, healing orbs and zones", () => BotTeamplayTest(Dt)),
         Test("partybots", "bots in the lobby's open slots", () => { PartyBotsTest(Dt); PartyBotShelterTest(Dt); PartyBotCampaignTest(Dt); }),
         Test("wildcard", "Wildcard: DPS gear from any class, a Wildcard ability on a chosen key, the damage and cooldown price, the unlock", () => WildcardTest(Dt)),
+        Test("walk", "walking figures (WalkMotion): a planted foot never slides, the feet take turns, stops, turns on the spot, dashes, uneven frames", () => WalkMotionTest(Dt)),
         Test("lag", "the lag chart: LagStats (stalls, p95, 1% low, freeze, summary) and pings shared over the network", () => LagChartTest(Dt)),
         Test("perf", "the performance report (F3): frame times, 1% low, hitches, GCs, the verdict, marks, the HTML page, and a real run's load", () => PerfReportTest(Dt)),
         Test("cardkinds", "card kinds and sources (Docs/CardKinds.md): weapon mods vs player upgrades, and which offers each may come from", () => CardKindsTest(Dt)),

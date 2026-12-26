@@ -106,11 +106,8 @@ namespace Arena
             V2 d = V2.FromAngle(ang);
             V2 tip = mid + d * (len * 0.55f), tail = mid - d * (len * 0.45f);
             GlowDisc(tip, 6f, SbVenomCol, (0.18f + flash) * alpha);
-            if (AbThing("SenbonNeedle"))
-            {
-                AbDart("SenbonNeedle", mid, AbShotZ, ang, len / 16f, SbVenomCol.WithAlpha(0.8f), alpha);
+            if (WpLoose("Senbon", mid, ang, PvShotLift, alpha, len / 16f, edge: SbVenomCol, file: ThrownFile))  // (the 3D view, the ones waiting round you)
                 return;
-            }
             Line(tail, tip, 2f, SbSteelCol.WithAlpha(alpha));
             Line(tail, tail + d * 3.5f, 2.6f, SbThreadCol.WithAlpha(alpha));
             Circle(tip, 1.4f, SbVenomCol.WithAlpha(alpha), 6);
@@ -143,7 +140,10 @@ namespace Arena
                     Line(a, e, 1f + f * 3.5f, SbInkCol.WithAlpha(f * 0.85f));
                     Line(a, e, 1f, SbVenomCol.WithAlpha(f * 0.4f));
                 }
-            DrawSenbonNeedle(b.Pos, d.Angle, 19f, 1f, 0.15f);
+            if (ShotFlies("Senbon", b, ThrownFile))  // (the 3D view: Views/Models/ShotModels.cs)
+                ShotPart("Senbon", b, b.Pos, d.Angle, 1.2f);
+            else
+                DrawSenbonNeedle(b.Pos, d.Angle, 19f, 1f, 0.15f);
             if (sbTrails.Count > 24)  // forget the trails of needles gone
             {
                 sbStale.Clear();

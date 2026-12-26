@@ -518,13 +518,15 @@ figures built in code have them. A role is its own build (`BmHero` widens a Tank
 ## The weapons
 
 `weapons.py` builds a file a class (`build.sh weapons [Knight ...]`: 2 to 30 s each) from `weapon_kit.py` (blades, barrels, stocks, shafts, chains). A weapon's frame is the look's own from
-above (grip at 0, x along it, the same units), so its point and its muzzle are where the hit and the shot are. A part's name is unique over the eight files: a Wildcard holds any class's.
+above (grip at 0, x along it, the same units), so its point and its muzzle are where the hit and the shot are. A part's name is unique over the nine files: a Wildcard holds any class's. The ninth, `weapon_thrown.py`, is what is only ever thrown.
 
 - `WeaponBlender.cs`: a look with its own arms (swords, poles, whips, gauntlets) hands its poses over: `if (WpPose(o, alpha, "Katana")) { WpArms(...); WpAdd(...); WpDone(); return; }`; `false`
   (another view, the switch off, a part that isn't there) draws it as before. `WpChain` hangs a chain, `WpWhip` the Blood Lash, `WpLoose` draws a thrown one by itself.
 - `HeldWeaponsBlender.cs`: what the model's own hands hold (`WpPut` a part in the weapon's frame), with its live cues. `GunsBlender.cs`: the Soldier's and the Engineer's guns, their pump, drum, coils and barrels moving.
 - `ReadyStance.cs`: a look lays its weapon flat, straight out from the player's middle, which on a standing figure runs a pole through the chest. A long weapon at rest has a stance
   instead: a place for each hand (model units; an arm reaches 27 from a shoulder at (0, ±10, 31)), the weapon along the line between them. The swings stay the look's own.
+- `ShotModels.cs`: a thrown one in flight is a shot, which the 3D view draws as a relief of its flat look (a star becomes a block): `if (ShotFlies("Shuriken", b)) { ...glows...; ShotPart("Shuriken", b, ...); return; }`
+  before the flat body flies the model instead. Pictures: `THROWN=Shuriken:StarShot` before `shot.sh <name> hud`.
 - They are built as one figure with the body (`WpFlush`), so each hides the other where it should.
 - A gun's muzzle must stay where `S3MarkTips` and `MarkCallingTip` say it is: its shots leave from there (`GunMuzzle.cs`).
 - Magic with nothing solid to it (a flame or an orb on the palm, a phantom blade's light) keeps its look.

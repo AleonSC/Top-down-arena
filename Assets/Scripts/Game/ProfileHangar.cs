@@ -266,13 +266,14 @@ namespace Arena
                     if (kind == CosmeticKind.AimLine)
                         DrawAimLook(aim, new V2(18f, 0f), new V2(1f, 0f), 60f, t, AimSampleColor, true);
                     DrawGenericPlayer(t, trail != 0 || kind == CosmeticKind.AimLine ? (float?)PwAcross : null);
-                });
+                }, true);
                 if (kind == CosmeticKind.Cursor)
                     DrawCursorSample(cursor, new V2(HbStand.X + 160f, HbStand.Y), t);
                 EndUiGl();
             }
             HbScopeFinish(acc);
             var sc = HbScope;
+            PwSpinKey(PwSpinSpot(sc));
             int fx = tryKind == CosmeticKind.NameEffect ? Rank.NameFxIndex(tryId) : Rank.Owns(rank, p.NameFx) ? Rank.NameFxIndex(p.NameFx) : 0;
             int nsize = 26;
             while (nsize > 16 && Ui.TextWidth(nameText, nsize, true) + 10f > sc.width - 40f)
@@ -407,6 +408,7 @@ namespace Arena
             }
             HbScopeFinish(acc);
             var sc = HbScope;
+            PwSpinKey(PwSpinSpot(sc));
             Ui.Glitch(new Rect(sc.x, sc.yMax - 58f, sc.width, 34f), shown == null ? "Standard issue" : shown.Name, 24, Color.white, TextAnchor.MiddleCenter);
             LobbyKit.Spaced(new Rect(sc.x, sc.yMax - 24f, sc.width, 14f), weapon != null ? weapon.Name.ToUpperInvariant() : "", 10, acc, TextAnchor.MiddleCenter, 2.4f);
 

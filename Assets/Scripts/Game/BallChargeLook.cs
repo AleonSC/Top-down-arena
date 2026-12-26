@@ -51,6 +51,12 @@ namespace Arena
             V2 dir = b.Vel.IsZero ? new V2(1f, 0f) : b.Vel.Normalized();
             if (b.Swirl)
                 DrawSwirlSweep(b);
+            if (b.Kind == Defs.EarthballShot && ShotFlies("OrbEarth", b))  // (the 3D view: Views/Models/ShotModels.cs)
+            {
+                ShotRolling("OrbEarth", b, b.Pos, dir.Angle, b.Radius / 6.6f, t * 5f * (b.Swirl ? 2.5f : 1f) + b.Id, "EarthCracks",
+                    new Rgba(1f, 0.66f, 0.25f).Mix(Rgba.White, 0.5f * b.Charge).WithAlpha(0.4f + 0.6f * b.Charge));
+                return;
+            }
             if (b.Kind == Defs.FireballShot)
                 DrawFireBall(b.Pos, b.Radius, b.Charge, t, dir, true, b.Id, FireballSoftness());
             else if (b.Kind == Defs.WaterballShot)
@@ -150,7 +156,8 @@ namespace Arena
                     float a = i * 1.3f + t * 1.5f;
                     Arc(c + V2.FromAngle(a) * (r * 0.3f), r * 0.28f, 1f, new Rgba(0.86f, 0.98f, 1f, 0.25f + 0.25f * Mathf.Sin(t * 6f)), 10, a, 2.2f);
                 }
-            Arc(c, r, 1.5f, new Rgba(0.78f, 0.94f, 1f, 0.65f), 24);
+            if (!rlOn)  // (raised in the 3D view, the rim is a plate round the ball)
+                Arc(c, r, 1.5f, new Rgba(0.78f, 0.94f, 1f, 0.65f), 24);
             V2 hl = c + V2.FromAngle(rot - 2.3f) * (r * 0.56f);
             GradEllipse(hl, r * 0.22f, r * 0.12f, rot - 0.6f, hl, new Rgba(1f, 1f, 1f, 0.85f), new Rgba(1f, 1f, 1f, 0.5f), 12);
         }

@@ -286,6 +286,12 @@ namespace Arena
             V2 at = b.Pos + new V2(0f, -h);
             if (h > 0.5f)
                 Circle(b.Pos, 3.5f, new Rgba(0f, 0f, 0f, 0.3f), 8);
+            if (ShotFlies("Caltrop", b, ThrownFile))  // (the 3D view: Views/Models/ShotModels.cs; it lies on three of its spikes)
+            {
+                shotZ = 2f + h;
+                ShotPart("Caltrop", b, b.Pos, rot, 1.1f, 0f, thrown ? rot * 0.7f : 0f);
+                return;
+            }
             for (int k = 0; k < 3; k++)
                 Line(at, at + V2.FromAngle(rot + k * MathX.Tau / 3f) * 4.5f, 1.8f, new Rgba(0.81f, 0.84f, 0.9f));
             Circle(at, 1.6f, Game.KatanaRose.WithAlpha(0.9f), 8);

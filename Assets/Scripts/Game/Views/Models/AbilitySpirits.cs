@@ -3,8 +3,8 @@ using UnityEngine;
 namespace Arena
 {
     /// What the Ninja and the dead call up, made in Blender (AbilityBlender.cs, whose switch they share; Tools/Blender/spirits.py): Dragon's Dogma's
-    /// dragon, the Spirit Avatar, the Oni Mask, Forbidden Path's beast, the Five Shadow Gong, the paper cranes, the bamboo, the armor plates, the needles
-    /// and kunai, Spirit Ward's charm; the bone soldiers of the Phalanx and the Skeleton Guards, the Bone Prison's ribs, the thrown scythes; the Runic
+    /// dragon, the Spirit Avatar, the Oni Mask, Forbidden Path's beast, the Five Shadow Gong, the bamboo, the armor plates, Spirit Ward's
+    /// charm; the bone soldiers of the Phalanx and the Skeleton Guards, the Bone Prison's ribs, the thrown scythes; the Runic
     /// Array's swords and the Soul Lantern. Each on the clock and at the size of the look it stands in for (SculptedForms.cs, SculptedHerd.cs, ...).
     public partial class ArenaApp
     {
@@ -20,7 +20,7 @@ namespace Arena
         /// How high a shot being drawn flies (PvShotAt).
         float AbShotZ => rlOn && rlShot ? rlZ0 : PvShotLift;
 
-        /// A thing of one group, `body`, lying in the air along `ang`: a needle, a kunai, a sword. Many at once, none of them with an id of its own.
+        /// A thing of one group, `body`, lying in the air along `ang`: one of the Runic Array's swords. Many at once, none of them with an id of its own.
         void AbDart(string name, V2 at, float z, float ang, float unit, Rgba edge, float alpha, float roll = 0f, float white = 0f)
         {
             bool shot = rlOn;  // (its relief ends here; PvFloor follows)
@@ -288,64 +288,6 @@ namespace Arena
                 MsThingEnd();
             }
             FormDone(grip, mode);
-        }
-
-        static readonly Rgba CraneEdge = new Rgba(0.78f, 0.7f, 0.95f);
-
-        /// One of the paper cranes, `scale` its size, in the figure now begun.
-        void AbCrane(Vector3 at, float heading, float flap, float bank, float scale)
-        {
-            float beat = Mathf.Sin(flap);
-            var b = BmBone.Along(at + V3(0f, 0f, -beat * 1.2f * scale), V3(Mathf.Cos(heading), Mathf.Sin(heading), 0f), Vector3.forward).Turn(Vector3.zero, -0.08f + 0.06f * beat, 0f, bank);
-            BmHang("body", b, 0f, scale);
-            for (int s = -1; s <= 1; s += 2)
-            {
-                float up = 0.30f + 0.72f * beat;
-                var w = b.Turn(V3(-1f, s * 0.9f, 1.4f) * scale, 0f, 0f, -s * up);
-                w.O = b.At(V3(0f, s * 0.9f, 1.4f) * scale);
-                BmHang("wing", s > 0 ? w : w.Mirror(), 0f, scale);
-            }
-        }
-
-        /// The ring of them round p (DrawCraneRing): in two figures, what flies behind the player and what flies before.
-        void AbCraneRing(Player p, float clock)
-        {
-            int mode = FormFloor();
-            V2 c = p.Disp, into = new V2(pvFwd.x, pvFwd.y).Normalized();
-            for (int half = 0; half < 2; half++)
-            {
-                if (!MsThingBegin(SpiritThings + p.Id * 16 + 1 + half, c + into * (half == 0 ? 46f : -46f), 0f, 1f, CraneEdge.WithAlpha(0.5f), 130f, FormPose(clock)))
-                    continue;
-                if (BmAb("PaperCrane"))
-                {
-                    bmLv = gmOn ? 0 : 1;
-                    for (int i = 0; i < p.HpcN; i++)
-                    {
-                        float born = Game.HpcBorn(i), heading;
-                        if (clock < born)
-                            continue;
-                        V2 at = Game.HpcSlot(i, clock, out heading);
-                        if (at.Dot(into) > 0f != (half == 0))
-                            continue;
-                        float z = Mathf.Lerp(20f, 27f + 15f * Mathf.Sin(i * 2.4f + clock * 1.3f), Mathf.Clamp01((clock - born) * 2f));
-                        V2 way = V2.FromAngle(heading);
-                        AbCrane(AbHere(c + at, z), Mathf.Atan2(way.X * mSide.X + way.Y * mSide.Y, way.X * mDir.X + way.Y * mDir.Y), clock * 14f + i * 1.7f, 0.22f, 0.95f);
-                    }
-                }
-                MsThingEnd();
-            }
-            FormDone(c, mode);
-        }
-
-        /// A crane in flight (DrawCraneShot).
-        void AbCraneShot(V2 at, float ang, float t, int id)
-        {
-            float z = AbShotZ;
-            if (!MsThingBegin(FormCopy(), at, ang, 1.2f, CraneEdge, 26f, FormPose(t), glAlpha, 0f, z))
-                return;
-            if (BmAb("PaperCrane"))
-                AbCrane(Vector3.zero, 0f, t * 26f + id * 1.7f, 0.3f * Mathf.Sin(t * 5f + id), 1f);
-            MsThingEnd();
         }
 
         /// A stalk of the Bamboo Grove, `h` px of it out of the floor, leaning `lean` to the right of the screen.
