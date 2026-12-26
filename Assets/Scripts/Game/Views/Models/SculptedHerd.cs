@@ -12,6 +12,12 @@ namespace Arena
         {
             if (!MsThingBegin(z.Id, at, z.Aim, s, MfViolet.Mix(MfWoolLight, 0.35f * form), 100f, 0, a, 0.5f * (1f - form), up))
                 return;
+            if (BmAb("Mammoth"))
+            {
+                AbMammoth(form, stomp);  // (AbilityHerd.cs)
+                MsThingEnd();
+                return;
+            }
             Rgba wool = MfWool.Mix(MfViolet, 0.6f * (1f - form)), lo = MfWoolDark, hi = MfWoolLight;
             float b = Mathf.Abs(Mathf.Sin(stomp)) * 1.6f;
             msGloss = 0.05f;
@@ -73,6 +79,12 @@ namespace Arena
         {
             if (!MsThingBegin(z.Id, v.Disp, v.Face, TkSize * k, TkSpirit, 80f, 0, alpha, v.Hurt > 0f ? 0.6f : 0f))
                 return;
+            if (BmAb("TidalTusker"))
+            {
+                AbTusker(z, v, rear, t);
+                MsThingEnd();
+                return;
+            }
             float st = Mathf.Sin(v.Step * 0.14f), ct = Mathf.Cos(v.Step * 0.14f);
             Rgba skin = TkSkin, dark = TkSkinDark, light = TkSkinLight;
             msGloss = 0.45f;
@@ -132,6 +144,12 @@ namespace Arena
         {
             if (!MsThingBegin(id, at, -MathX.Pi * 0.5f, 1f, ToMint, 100f, 0, alpha))
                 return;
+            if (BmAb("TortoiseOracle"))
+            {
+                AbTortoise(t);
+                MsThingEnd();
+                return;
+            }
             float b = Mathf.Sin(t * 0.8f) * 1.2f, turn = Mathf.Sin(t * 0.35f) * 0.35f;
             Rgba skin = ToSkin, old = ToSkin.Mix(ToShell, 0.4f);
             msGloss = 0.12f;
@@ -200,6 +218,12 @@ namespace Arena
         {
             if (!MsThingBegin(z.Id, at, z.Aim, 1.15f * size, SharkFoam, 110f, 0, 1f, 0f, up))
                 return;
+            if (BmAb("LandShark"))
+            {
+                AbLandShark(pitch, open, t);
+                MsThingEnd();
+                return;
+            }
             float wag = Mathf.Sin(t * 14f) * 5f;
             msGloss = 0.8f;
             MsPart(V3(0f, 0f, 16f), -pitch);
@@ -250,6 +274,12 @@ namespace Arena
         {
             if (!MsThingBegin(id, at, ang, kind == 0 ? 1f : 0.86f, StampedeLight, 44f, 0, a))
                 return;
+            if (BmAb(herdNames[kind]))
+            {
+                AbStampeder(kind, run);
+                MsThingEnd();
+                return;
+            }
             float sn = Mathf.Sin(run * 1.6f), cs = Mathf.Cos(run * 1.6f), b = Mathf.Abs(cs) * 2.2f, pitch = sn * 0.1f;
             Rgba body = StampedeGreen, deep = StampedeDeep, bone = StampedeBone;
             float hip = kind == 1 ? 12f : kind == 0 ? 16f : 19f, th = kind == 2 ? 1.9f : 3f, len = kind == 1 ? 11f : 13f;
@@ -318,6 +348,12 @@ namespace Arena
         {
             if (!MsThingBegin(z.Id * 2, at, aim, 1f, HoneyLight, 130f, 0, alpha, 0f, up - 60f))
                 return;
+            if (BmAb("HoneyBee"))
+            {
+                AbHoneyBee(z.Id, full, t);
+                MsThingEnd();
+                return;
+            }
             MsBeelet(HoneyAmber, new Rgba(0.17f, 0.1f, 0.05f), 5f, z.Id, t);
             if (full)
             {

@@ -338,6 +338,12 @@ namespace Arena
         {
             if (!MsThingBegin(z.Id, z.Pos, 0.3f, sc, TreeGlow, 110f, (int)(sc * 30f), a))
                 return;
+            if (BmAb("WorldTree"))
+            {
+                AbWorldTree(t);  // (AbilityWilds.cs)
+                MsThingEnd();
+                return;
+            }
             msGloss = 0.1f;
             Rgba bark = TreeRoot, deep = TreeRoot.Darkened(0.3f);
             for (int i = 0; i < 9; i++)

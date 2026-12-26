@@ -105,6 +105,14 @@ namespace Arena
             else
                 s = t * (3f + sp * 15f);  // (the preview: no frame clock)
             float bob = fxOn ? Mathf.Abs(Mathf.Sin(s)) * 4f * sp : 0f, a = Mathf.Clamp01(Game.ScAge(z) / 0.2f);
+            if (AbThing("SleepyCat"))  // (the 3D view: its model, Views/Models/AbilityHerd.cs)
+            {
+                Ellipse(c, 27f * k, 11f * k, z.Aim, new Rgba(0f, 0f, 0f, 0.3f * a), 16);
+                AbCatRuns(z, c, sp, s, a, t, out V2 at, out float up);
+                PvStandSprite(at, 0f, up);
+                DrawMeow(z, at, z.Aim, k, a);
+                return;
+            }
             catC = c; catFx = f * k; catFy = k; catBob = bob;
             Ellipse(c + new V2(0f, 17f * k), 26f * k, 7f * k, 0f, new Rgba(0f, 0f, 0f, 0.3f * a), 16);  // its shadow
             PvThingUp(c + new V2(0f, 17f * k), 20f * k);  // (the 3D view: it stands up, Views/Models/ReliefThings.cs)
@@ -139,16 +147,19 @@ namespace Arena
             Rgba whisk = new Rgba(1f, 1f, 1f, 0.7f * a);
             Line(CatPt(hx + 9f, hy + 3f), CatPt(hx + 20f, hy + 1f), 1f, whisk);
             Line(CatPt(hx + 9f, hy + 4f), CatPt(hx + 20f, hy + 6f), 1f, whisk);
-            if (z.GunCd < 0.6f && fxOn)  // the meow: sound arcs out ahead of its mouth
+            DrawMeow(z, CatPt(hx + 12f, hy + 4f), f > 0f ? 0f : MathX.Pi, k, a);
+        }
+
+        /// A fresh meow: sound arcs out ahead of its mouth.
+        void DrawMeow(Zone z, V2 mouth, float dir, float k, float a)
+        {
+            if (z.GunCd >= 0.6f || !fxOn)
+                return;
+            float q = z.GunCd / 0.6f;
+            for (int i = 0; i < 3; i++)
             {
-                float q = z.GunCd / 0.6f;
-                V2 mouth = CatPt(hx + 12f, hy + 4f);
-                float dir = f > 0f ? 0f : MathX.Pi;
-                for (int i = 0; i < 3; i++)
-                {
-                    float r = 8f + (q * 30f + i * 9f) * k;
-                    Arc(mouth, r, 2.5f, CatGold.WithAlpha((1f - q) * (1f - i * 0.25f) * a), 10, dir - 0.55f, 1.1f);
-                }
+                float r = 8f + (q * 30f + i * 9f) * k;
+                Arc(mouth, r, 2.5f, CatGold.WithAlpha((1f - q) * (1f - i * 0.25f) * a), 10, dir - 0.55f, 1.1f);
             }
         }
 
@@ -159,6 +170,14 @@ namespace Arena
             float a = Mathf.Clamp01(z.T / Game.ScFade);
             float br = fxOn ? 1f + Mathf.Sin(t * 2.4f) * 0.04f : 1f;
             catC = c; catFx = k * br; catFy = k * br; catBob = 0f;
+            if (AbThing("SleepyCatNap"))
+            {
+                Ellipse(c, 27f * k, 21f * k, 0f, new Rgba(0f, 0f, 0f, 0.3f * a), 16);
+                AbCatNaps(z, c, a, t);
+                PvStandSprite(c, 0f, 18f * k);
+                DrawNapSigns(age, k, a, t);
+                return;
+            }
             Ellipse(c + new V2(0f, 18f * k), 30f * k, 7f * k, 0f, new Rgba(0f, 0f, 0f, 0.3f * a), 16);
             PvThingUp(c + new V2(0f, 18f * k), 20f * k);
             Rgba fur = CatFur.WithAlpha(a), dark = CatFurDark.WithAlpha(a);
@@ -172,9 +191,14 @@ namespace Arena
             Arc(CatPt(12f, 4f), 3f * k, 1.6f, ink, 6, 0.1f * MathX.Pi, 0.8f * MathX.Pi);  // eyes shut
             Arc(CatPt(19f, 4f), 3f * k, 1.6f, ink, 6, 0.1f * MathX.Pi, 0.8f * MathX.Pi);
             Arc(CatPt(0f, 4f), 22f * k * br, 6.5f * k, dark, 14, 0.15f * MathX.Pi, 0.7f * MathX.Pi);  // the tail wrapped round the front
+            DrawNapSigns(age, k, a, t);
+        }
+
+        /// The moon and the Zs over the sleeping cat.
+        void DrawNapSigns(float age, float k, float a, float t)
+        {
             if (age >= Game.ScNap)
                 return;
-            // the moon and the Zs
             V2 moon = CatPt(-24f, -34f);
             Circle(moon, 9f, CatGold.WithAlpha(a), 16);
             Circle(moon + new V2(4f, -3f), 8f, new Rgba(0.08f, 0.1f, 0.2f, a), 16);

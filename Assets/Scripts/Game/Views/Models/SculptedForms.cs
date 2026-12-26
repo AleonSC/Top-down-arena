@@ -139,6 +139,13 @@ namespace Arena
                 FormDone(at, mode);
                 return;
             }
+            if (BmAb("IronArmadillo"))
+            {
+                BmHang("ball", BmBone.Root.Turn(Vector3.zero, turned, 0f, 0f, V3(0f, 0f, 20f)));  // (AbilityBlender.cs)
+                MsThingEnd();
+                FormDone(at, mode);
+                return;
+            }
             const float mid = 20f, D = MathX.Pi / ArmBands;
             msGloss = 0.35f;
             MsBlob(0f, 0f, mid, 18.8f, 18.8f, 18.8f, ArmGap.Mix(ArmCore, 0.6f));

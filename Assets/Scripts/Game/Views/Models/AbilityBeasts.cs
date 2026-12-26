@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Arena
 {
     /// The Summoner's beasts, made in Blender (AbilityBlender.cs, whose switch they share; Tools/Blender/beasts.py), posed on the same clocks as the
-    /// figures they stand in for: the wolves and the Bear, the spiders and the Brood Queen, the bats, the imps, the Hydra, the Octopus, the Phoenix.
+    /// figures they stand in for: the wolves and the Bear, the spiders and the Brood Queen, the bats, the imps.
     public partial class ArenaApp
     {
         /// A minion's Blender model; false: none, or switched off.
@@ -18,6 +18,11 @@ namespace Arena
                 case MinionKind.BroodQueen: return BmSpider("BroodQueen", m.Stacks == 1 ? t * 9f + m.Id : m.Stacks == 2 ? Mathf.Sin(t * 3f) * 0.6f : t * 2f, 0f, Mathf.Clamp01(m.Wind));
                 case MinionKind.Bat: return BmBat(m, t);
                 case MinionKind.BloodImp: return BmImp(m, t);
+                case MinionKind.Hydra: return BmHydra(m, t);  // (AbilityWilds.cs, with the four below)
+                case MinionKind.Octopus: return BmOctopus(m, t);
+                case MinionKind.Phoenix: return BmPhoenix(m, t);
+                case MinionKind.TunnelWorm: return BmWorm(m, t);
+                case MinionKind.Burrower: return BmBurrower(m, t);
             }
             return false;
         }

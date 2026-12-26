@@ -2,10 +2,11 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// What the abilities and ultimates call in, made in Blender (Docs/AbilityModels.md; Tools/Blender/beasts.py, stones.py, relics.py, engines.py,
-    /// spirits.py) in the 3D view, in place of the figures built in code (SculptedMinions.cs, SculptedDeployables.cs, SculptedHerd.cs, SculptedForms.cs)
-    /// and of the flat drawings raised off the floor (ReliefThings.cs), with the same sizes, reach and tells. F1, World: Blender abilities switches
-    /// between the two. Here the switch and what the poses share; the poses in AbilityBeasts.cs, AbilityThings.cs, AbilityRelics.cs, AbilityEngines.cs.
+    /// What the abilities and ultimates call in, made in Blender (Docs/AbilityModels.md: which ability has which model) in the 3D view, in place of the
+    /// figures built in code (SculptedMinions.cs, SculptedDeployables.cs, SculptedHerd.cs, SculptedForms.cs) and of the flat drawings raised off the floor
+    /// (ReliefThings.cs), with the same sizes, reach and tells. F1, World: Blender abilities switches between the two. Here the switch and what the poses
+    /// share; the poses, each with its script in Tools/Blender: AbilityBeasts.cs (beasts.py), AbilityHerd.cs (herd.py), AbilityWilds.cs (wilds.py),
+    /// AbilityStones.cs (stones.py), AbilityRelics.cs (relics.py), AbilityEngines.cs (engines.py), AbilitySpirits.cs (spirits.py).
     public partial class ArenaApp
     {
         static bool abilityBlenderRead, abilityBlender;
@@ -103,6 +104,7 @@ namespace Arena
             public float Stride = 5f, Lift = 2f;
             public string Paw = "paw", HindPaw = "paw";
             public bool Gallop;                   // both fores, then both hinds; otherwise a trot, corner by corner
+            public bool OneLeg;                   // the hind legs are the fore ones' models
         }
 
         void AbLegs(AbGait g, BmBone body, float phase, float run)
@@ -116,7 +118,7 @@ namespace Arena
                 if (i < 2)
                     AbLeg("foreU", "foreL", g.Paw, g.ForeA, g.ForeB, body.At(V3(j.x, s * j.y, j.z)), foot, V3(-1f, 0f, 0.1f), g.Ankle, up * 0.7f);
                 else
-                    AbLeg("hindU", "hindL", g.HindPaw, g.HindA, g.HindB, body.At(V3(j.x, s * j.y, j.z)), foot, V3(1f, 0f, 0.1f), g.Ankle, up * 0.8f);
+                    AbLeg(g.OneLeg ? "foreU" : "hindU", g.OneLeg ? "foreL" : "hindL", g.HindPaw, g.HindA, g.HindB, body.At(V3(j.x, s * j.y, j.z)), foot, V3(1f, 0f, 0.1f), g.Ankle, up * 0.8f);
             }
         }
 
