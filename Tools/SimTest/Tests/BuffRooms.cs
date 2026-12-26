@@ -58,10 +58,10 @@ static partial class Program
         bool pays = true; string shown = "";
         foreach (int wave in new[] { 5, 15 })
         {
-            float before = 1f, none = CrowdWith(0, wave);
+            float before = 1f, bare = CrowdWith(0, wave);
             foreach (int n in new[] { 1, 3, 12 })
             {
-                float net = with(BuffRoomId.Foundry, n).DmgMult / (CrowdWith(n, wave) / none);
+                float net = with(BuffRoomId.Foundry, n).DmgMult / (CrowdWith(n, wave) / bare);
                 pays &= net > before + 0.05f;
                 before = net;
                 shown += " " + net.ToString("0.00");
