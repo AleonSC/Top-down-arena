@@ -167,6 +167,7 @@ partial class Shot {
           var m = (Minion)sm.Invoke(g, new object[] { Enum.Parse(typeof(MinionKind), names[i].Split('~')[0]), me, at, 20f, false });
           m.Pos = m.Disp = at; m.T = 12f; if (names[i].EndsWith("~dazed")) m.GuardFrac = 0f; if (m.Kind == MinionKind.Thrall) m.Pact = (byte)EnemyType.Grunt;
           if (m.Kind == MinionKind.ClotCrystal) m.Stacks = Game.CryIdle; if (m.Kind == MinionKind.TunnelWorm || m.Kind == MinionKind.Bee) m.Wind = 1f;
+          foreach (var set in names[i].Split('~').Skip(1).Where(q => q.Contains('='))) typeof(Minion).GetField(set.Split('=')[0]).SetValue(m, float.Parse(set.Split('=')[1], ic));  // (Wyvern~Wind=2: a field of its own)
         } else {
           var own = names[i].Split('~'); var k = (ZoneKind)Enum.Parse(typeof(ZoneKind), own[0]);  // (Stampede~age=1.2~Radius=80~Marched=60~Aim=0: seconds in, its own fields; bones=<n>)
           var z = (Zone)az.Invoke(g, new object[] { k, me, at, num("MODELRADIUS", gap * 0.4f), 10f });
