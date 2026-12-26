@@ -130,7 +130,8 @@ namespace Arena
                 Role role = skinRole;
                 Kit kit = skinKit;
                 int choice = skinWeapon;
-                PwShow("skin", new PwShot { On = at, Zoom = zoom * 1.1f, Up = PwHeroUp, Tilt = PwTiltFigure }, HbScope, () => PwDrawSkin(weapon, shown, role, kit, choice, t));
+                var shot = PwAbout(new PwShot { On = at, Zoom = zoom * 1.1f, Up = PwHeroUp, Tilt = PwTiltFigure }, HbScope.center.x);  // (it turns round the scope's middle, its shots with it)
+                PwShow("skin", PwOnTable(shot, "skin", ((int)role * 31 + (int)kit) * 97 + choice, HbScope), HbScope, () => PwDrawSkin(weapon, shown, role, kit, choice, t));
                 return;
             }
             if (weapon != null && weapon.Id == WeaponId.TwinBlades)

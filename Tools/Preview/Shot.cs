@@ -1424,6 +1424,7 @@ static partial class Shot {
       typeof(ArenaApp).GetMethod("PickBeginGui", f2).Invoke(app, null); DrawMode(); typeof(ArenaApp).GetMethod("PickEndGui", f2).Invoke(app, null);
       GL.Tris.RemoveRange(tris0, GL.Tris.Count - tris0); GUI.Log.RemoveRange(log0, GUI.Log.Count - log0);
       typeof(ArenaApp).GetMethod("PickBeginGui", f2).Invoke(app, null); Event.current.type = EventType.Repaint; typeof(ArenaApp).GetMethod("WikiPickBeginGui", f2).Invoke(app, null); }
+    PreviewTurn();  // PREVIEWTURN=<deg>, PREVIEWSPIN=0 (ShotScope.cs)
     bool gpuMenu = GpuMenu(mode);  // (ShotGpu.cs)
     DrawMode();
     if (wikiPickEnv != null) typeof(ArenaApp).GetMethod("PickEndGui", f2).Invoke(app, null);

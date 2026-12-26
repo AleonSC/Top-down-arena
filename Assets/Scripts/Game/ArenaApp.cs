@@ -892,6 +892,7 @@ namespace Arena
             bool modal = ModalScreenOpen;
             bool dockOwns = DockOwnsEvent();  // the F1 dock is drawn last but its clicks come first: the screen under it doesn't see them (DevDock.cs)
             Ui.NoHit = Event.current.type == EventType.Repaint && MouseOverDockRects(Event.current.mousePosition);  // (and nothing under it lights up on hover)
+            PwTurnEvent(modal || dockOwns);  // the middle button on a menu's 3D preview turns it (Views/ThreeD/PreviewTurn.cs)
             if ((!modal && !dockOwns) || Event.current.type == EventType.Repaint)
             switch (session.Screen)
             {
