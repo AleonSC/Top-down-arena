@@ -13,7 +13,7 @@ namespace Arena
     ///   - Senbon's slashes (KatanaSlash): thin rose lenses.
     ///   - Every enemy cut (KatanaCut): a white line across it, sparks; if it died, its two halves slide apart in its own colour
     ///     and shape.
-    ///   - The Momentum Burst (KatanaBurst): rings out to its reach, cracks from the blade, a flash of light; the enemies it
+    ///   - The Momentum Burst (KatanaBurst): rings out to its reach, a flash of light, the ground glitching round the blade (GroundGlitchLook.cs); the enemies it
     ///     marked carry a turning dashed steel ring.
     ///   - Caltrops (Defs.Caltrop): small three-spiked stars with a rose glint, arcing out when thrown, trailing when they fly.
     ///   - The combo pips over the swordsman: Hayate's four diamonds, Senbon's five ticks, the next step white, the stance you're
@@ -222,7 +222,7 @@ namespace Arena
 
         // --- The world pass ------------------------------------------------------------------------------------------------
 
-        /// The enemies a Momentum Burst marked (a turning dashed steel ring), and each Burst's cracks in the ground.
+        /// The enemies a Momentum Burst marked (a turning dashed steel ring). The ground breaking under it: GroundGlitchLook.cs.
         void DrawKatanaMarks(float t)
         {
             KtTrails(false);
@@ -232,24 +232,6 @@ namespace Arena
                     continue;
                 for (int k = 0; k < 8; k++)
                     Arc(e.Disp, e.Radius + 6f, 1.6f, Game.KatanaSteel.WithAlpha(0.75f), 4, t * 2f + k * MathX.Tau / 8f, MathX.Tau / 16f);
-            }
-            foreach (var fx in FxOf(FxKind.KatanaBurst))
-            {
-                if (fx.Kind != FxKind.KatanaBurst)
-                    continue;
-                float a = 1f - Mathf.Clamp01(fx.T / fx.Dur);
-                for (int k = 0; k < 7; k++)
-                {
-                    float an = fx.Pos2.Y + k * MathX.Tau / 7f + Mathf.Sin(k * 3.1f) * 0.3f;
-                    V2 prev = fx.Pos;
-                    for (int j = 1; j <= 4; j++)
-                    {
-                        float aj = an + Mathf.Sin(j * 1.7f + k) * 0.25f;
-                        V2 pt = fx.Pos + V2.FromAngle(aj) * (j * 16f);
-                        Line(prev, pt, 2f * a + 0.5f, Game.KatanaSteel.WithAlpha(0.8f * a));
-                        prev = pt;
-                    }
-                }
             }
         }
 
