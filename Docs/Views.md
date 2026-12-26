@@ -224,6 +224,7 @@ Opera stage, Sun and moon temple, Basalt deep, Graveyard, Event horizon, Storm c
   the whole hub; with no beam it renders back in from the gate out. Reduced effects: a small, still patch.
 - **The boss dies:** a shockwave from where it stood takes everything down to the hologram, which glitches on until the next wave starts and the next boss's
   look renders in.
+- **Crates** go through the same stages as the walls and floor round them (`ArPutCrate`): torn, hologram, grey, picture, lit.
 - **Bosses without a look of their own** get all of it too: their plain neon walls are laid in pieces for as long as something is going on (`ArPlainTheme`;
   with nothing slipping they match the plain walls pixel for pixel), and render in with their neon last.
 - **Drawing only:** walls stand and stop shots all along. Each screen reads it from the run's state (`ArTick`), so nothing is sent.

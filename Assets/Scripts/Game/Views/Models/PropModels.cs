@@ -25,7 +25,7 @@ namespace Arena
             float hw = Game.HalfW(p), hh = Game.HalfH(p), lift = p.Pos.Y - at.Y;
             float h = p.Kind == PropKind.Chest ? 16f : p.Kind == PropKind.Crate ? 20f : 22f;
             mO = new V2(at.X, at.Y + lift); mDir = new V2(1f, 0f); mSide = new V2(0f, 1f); mU = 1f;  // (the body frame is the arena's; z up)
-            mAlpha = Mathf.Clamp01(p.Age / 0.15f);
+            mAlpha = Mathf.Clamp01(p.Age / 0.15f) * ArHoloCrate(p);
             mWhite = p.HitT > 0f ? 0.7f * p.HitT / 0.15f : 0f;
             mTintA = 0f;
             if (MsPropModel(p, hw, hh, h, lift))  // (the 3D view: SculptedFixtures.cs)

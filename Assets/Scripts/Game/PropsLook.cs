@@ -31,7 +31,7 @@ namespace Arena
                     continue;
                 // Dropping in: it falls from a little above, then a puff of dust where it lands.
                 float drop = Mathf.Clamp01(p.Age / 0.3f), lift = (1f - drop * drop) * 40f;
-                float a = Mathf.Clamp01(p.Age / 0.15f);
+                float a = Mathf.Clamp01(p.Age / 0.15f) * ArHoloCrate(p);
                 if (p.Age < 0.7f && p.Age > 0.25f)
                 {
                     float k = (p.Age - 0.25f) / 0.45f;

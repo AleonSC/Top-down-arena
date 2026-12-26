@@ -1931,7 +1931,7 @@ and right; enemy gates on all four edges).
 
 In the 3D view the arena is a program (just the look: walls block as always):
 
-- **A run starts** in a glitching hologram. As wave 1 begins, the first boss's look renders in from the hub: grey shapes, then pictures, then lamps.
+- **A run starts** in a glitching hologram. As wave 1 begins, the first boss's look renders in from the hub: grey shapes, then pictures, then lamps. Crates change with the walls round them.
 - **A boss dies:** a shockwave from it takes the arena back down to the hologram, until the next wave renders in the next boss's look.
 - **Between other waves:** a ripple, then a panel of wall slips now and then, more often the nearer the boss.
 - **Round you:** a small glow in your role's colour on the floor; a wall in front of you opens to its wireframe to show you. Only on your screen.

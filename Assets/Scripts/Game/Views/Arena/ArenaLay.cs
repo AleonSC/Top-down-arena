@@ -884,10 +884,7 @@ namespace Arena
                 arCrates[p.Id] = k;
             }
             PvGroupAt((p.Pos.X - pvCam.x) * pvFwd.x + (p.Pos.Y - pvCam.y) * pvFwd.y);
-            ArPutPiece(k);
-            if (k.Wires != null)
-                foreach (var w in k.Wires)
-                    ArPutWire(w, new Vector3(pvRight.x, pvRight.y, 0f));
+            ArPutCrate(k, ArFxOn ? ArStageAt(p.Pos.X, p.Pos.Y, true) : new ArStage { Kind = ArKind.Made, Dim = 1f });  // (ArenaGlitch.cs)
         }
     }
 }
