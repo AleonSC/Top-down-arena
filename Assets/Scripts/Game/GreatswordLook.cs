@@ -113,20 +113,51 @@ namespace Arena
             {
                 case Game.GreatMove.Pommel:
                 {
-                    if (a > d.Dur)
+                    // Heaved up over the shoulder from wherever the last step left it, the hilt drawn back to the chest, then driven out ahead
+                    // as you step in; the blade rests over the shoulder for the next cut, or comes back over the top to the held pose.
+                    if (a > d.Dur + GreatRecover)
                         return false;
                     if (!draw)
                         return true;
-                    float q = Mathf.Clamp01(a / 0.14f), push = 20f * Mathf.Sin(MathX.Pi * q);
-                    float ang = p.Aim + MathX.Pi - 0.35f + 0.25f * q;  // the blade back over the shoulder, the hilt leading
-                    float pr = Game.MeleeReach(p, Game.PommelReach);
-                    if (a >= 0.02f)  // the hilt's wake: a short tapered streak out to where it strikes, fading after
+                    float heave = d.Wind * 0.66f, pr = Game.MeleeReach(p, Game.PommelReach);
+                    var b = GreatFrom(p, v);
+                    float over = b.Ang + GreatTurn(b.Ang, MathX.Pi - 0.35f), turn = Mathf.Clamp01(Mathf.Abs(over - b.Ang) / 2.6f);
+                    float ang, up, push;
+                    if (a < heave)
                     {
-                        float grow = EaseOut3(Mathf.Clamp01((a - 0.02f) / (d.Wind - 0.02f))), f = a < d.Wind + 0.03f ? 1f : 1f - Mathf.Clamp01((a - d.Wind - 0.03f) / GreatTrailFade);
+                        float e = Smooth01(a / heave);
+                        ang = Mathf.Lerp(b.Ang, over, e);
+                        up = Mathf.Lerp(b.Up, 0.5f, e) + 0.65f * turn * Mathf.Sin(MathX.Pi * e);
+                        push = Mathf.Lerp(b.Push, -4f, e);
+                    }
+                    else if (a < d.Wind)
+                    {
+                        float k = (a - heave) / (d.Wind - heave), e = k * k * (1.6f - 0.6f * k);
+                        ang = over;
+                        up = Mathf.Lerp(0.5f, 0.12f, e);
+                        push = Mathf.Lerp(-4f, 36f, e);
+                    }
+                    else if (a <= d.Dur)
+                    {
+                        float e = Smooth01((a - d.Wind) / (d.Dur - d.Wind));
+                        ang = over + 0.12f * e;
+                        up = Mathf.Lerp(0.12f, 0.35f, e);
+                        push = Mathf.Lerp(36f, 14f, e);
+                    }
+                    else
+                    {
+                        float e = Smooth01((a - d.Dur) / GreatRecover);
+                        ang = Mathf.Lerp(over + 0.12f, over + 0.12f + GreatTurn(over + 0.12f, -GreatRestOff, -1f), e);
+                        up = 0.35f * (1f - e) + 0.65f * Mathf.Sin(MathX.Pi * e);
+                        push = 14f * (1f - e);
+                    }
+                    if (a >= heave)  // the hilt's wake: a short tapered streak out to where it strikes, fading after
+                    {
+                        float grow = EaseOut3(Mathf.Clamp01((a - heave) / (d.Wind - heave))), f = a < d.Wind + 0.03f ? 1f : 1f - Mathf.Clamp01((a - d.Wind - 0.03f) / GreatTrailFade);
                         DrawGreatStreak(o + dir * 10f, o + dir * (10f + (pr - 4f) * grow), 13f, 0.9f * f, GreatMoon);
                     }
-                    DrawMeleeModel(WeaponId.Greatsword, o + dir * push, ang, reach * 0.9f, 1f, GreatMoon, false, 1f, arm);
-                    if (a >= d.Wind)
+                    DrawGreatPose(p, ang, up, push, Mathf.Lerp(reach * 0.9f, reach, Mathf.Clamp01((a - d.Dur) / GreatRecover)), GreatMoon, false, arm);
+                    if (a >= d.Wind && a < d.Wind + 0.15f)
                     {
                         float k = Mathf.Clamp01((a - d.Wind) / 0.15f);
                         V2 at = o + dir * (pr * 0.85f);
@@ -203,17 +234,17 @@ namespace Arena
 
         /// One sweep of a step, as in the mockup: from the click, T0 until it starts, W drawing the blade back to A0 (degrees off
         /// the aim), Act sweeping it to A1 (eased out). The host's hit lands W + 0.55 Act in (GreatswordChain.cs GreatMoves.Wind).
-        struct GreatSweep { public float T0, W, Act, A0, A1, Reach, Rin, Lift, Hold; public bool Gold; }  // Lift: how much shorter the blade looks raised; Hold: its own pause at the end
+        struct GreatSweep { public float T0, W, Act, A0, A1, Reach, Rin, Lift, Up, Hold; public bool Gold; }  // Lift: how much shorter the blade looks raised; Up: how far it's raised to start (rad, the 3D view); Hold: its own pause at the end
 
-        static GreatSweep Sw(float t0, float w, float act, float a0, float a1, float reach, float rin = 22f)
-            => new GreatSweep { T0 = t0, W = w, Act = act, A0 = a0, A1 = a1, Reach = reach, Rin = rin, Hold = GreatHold };
+        static GreatSweep Sw(float t0, float w, float act, float a0, float a1, float reach, float rin = 22f, float up = 0.3f)
+            => new GreatSweep { T0 = t0, W = w, Act = act, A0 = a0, A1 = a1, Reach = reach, Rin = rin, Up = up, Hold = GreatHold };
 
         static readonly GreatSweep[] SwUndertow = { Sw(0f, 0.14f, 0.16f, -105f, 105f, Game.UndertowReach, 40f) };
-        static readonly GreatSweep[] SwCross = { Sw(0f, 0.06f, 0.08f, -75f, 35f, Game.CrossReach), Sw(0.2f, 0.02f, 0.08f, 75f, -35f, Game.CrossReach) };
+        static readonly GreatSweep[] SwCross = { Sw(0f, 0.06f, 0.08f, -75f, 35f, Game.CrossReach), Sw(0.15f, 0.07f, 0.08f, 75f, -35f, Game.CrossReach) };
         static readonly GreatSweep[] SwBackstep = { Sw(0f, 0.05f, 0.16f, 95f, -95f, Game.BackstepReach) };
         static readonly GreatSweep[] SwMoon = { Sw(0f, 0.12f, 0.32f, -180f, 180f, Game.MoonReach) };
-        static readonly GreatSweep[] SwLeap = { Sw(0f, 0.28f, 0.1f, -95f, 0f, 112f) };
-        static readonly GreatSweep[] SwEclipse = { new GreatSweep { T0 = 0f, W = 0.37f, Act = 0.09f, A0 = 165f, A1 = 0f, Reach = 135f, Rin = 30f, Lift = 0.35f, Hold = 0.25f, Gold = true } };
+        static readonly GreatSweep[] SwLeap = { Sw(0f, 0.28f, 0.1f, -95f, 0f, 112f, 22f, 0.95f) };
+        static readonly GreatSweep[] SwEclipse = { new GreatSweep { T0 = 0f, W = 0.37f, Act = 0.09f, A0 = 165f, A1 = 0f, Reach = 135f, Rin = 30f, Lift = 0.35f, Up = 0.9f, Hold = 0.25f, Gold = true } };
 
         static GreatSweep[] GreatSweepsOf(Game.GreatMove m)
         {
@@ -228,18 +259,53 @@ namespace Arena
         }
 
         const float GreatHold = 0.06f, GreatRecover = 0.22f, GreatTrailFade = 0.14f, GreatPull = 12f * MathX.Pi / 180f;
-        readonly Dictionary<int, float> greatBladeAng = new Dictionary<int, float>(), greatBladeAt = new Dictionary<int, float>();
+        /// Where a step left the blade: its angle off the aim, how far it's raised (rad) and the hands' push along the aim (px).
+        struct GreatBlade { public float Ang, Up, Push, At; }
+        readonly Dictionary<int, GreatBlade> greatBlades = new Dictionary<int, GreatBlade>(), greatFroms = new Dictionary<int, GreatBlade>();
+
+        /// Where the blade was when this step began: the last step's, if it was still drawing, or the held pose.
+        GreatBlade GreatFrom(Player p, GreatMoveView v)
+        {
+            GreatBlade b;
+            if (greatFroms.TryGetValue(p.Id, out b) && b.At == v.At)
+                return b;
+            if (!greatBlades.TryGetValue(p.Id, out b) || b.At < v.At - 0.1f || b.At > v.At + 0.001f)
+                b = new GreatBlade { Ang = -GreatRestOff };
+            b.Ang = MathX.WrapPi(b.Ang);
+            b.At = v.At;
+            greatFroms[p.Id] = b;
+            return b;
+        }
+
+        /// The turn from one angle to another, the short way; about half round, `way` (1: by the right) says which.
+        static float GreatTurn(float from, float to, float way = 1f)
+        {
+            float d = MathX.WrapPi(to - from);
+            return Mathf.Abs(d) > 2.4f && d * way < 0f ? d + MathX.Tau * way : d;
+        }
+
+        static float Smooth01(float u) => u <= 0f ? 0f : u >= 1f ? 1f : u * u * (3f - 2f * u);
+
+        /// A cut's way through its arc: quick to its full speed, then easing out (it leaves its wind-up without a jerk).
+        static float SwingEase(float k) => k <= 0f ? 0f : k >= 1f ? 1f : k < 0.25f ? k * k * (16f / 3f) : 1f - (2f / 3f) * Mathf.Pow((1f - k) / 0.75f, 3f);
+
+        float greatUp, greatPush, greatAim;  // the pose DrawGreatswordModel is given: how far it's raised, the hands' push along the aim
+
+        void DrawGreatPose(Player p, float ang, float up, float push, float reach, Rgba col, bool bright, Rgba arm)
+        {
+            greatBlades[p.Id] = new GreatBlade { Ang = ang, Up = up, Push = push, At = Time.unscaledTime };
+            greatUp = up; greatPush = push; greatAim = p.Aim;
+            DrawMeleeModel(WeaponId.Greatsword, p.Disp, p.Aim + ang, reach, 1f, col, bright, 1f, arm);
+            greatUp = greatPush = 0f;
+        }
 
         /// The blade through a step's sweeps, with each one's tapered crescent trail, then back to the held pose. A new step picks up
         /// from where the last left the blade, so a chain flows.
         void DrawGreatSweeps(Player p, GreatMoveView v, GreatSweep[] sw, float a, Rgba arm)
         {
-            float now = Time.unscaledTime, aim = p.Aim, rest = -GreatRestOff, D = MathX.Pi / 180f;
+            float aim = p.Aim, rest = -GreatRestOff, D = MathX.Pi / 180f;
             V2 o = p.Disp;
-            // where the blade was when this step began (the last step's end, if it was still drawing), as an angle off the aim
-            float from = rest, was, wasAt;
-            if (greatBladeAng.TryGetValue(p.Id, out was) && greatBladeAt.TryGetValue(p.Id, out wasAt) && wasAt >= v.At - 0.05f && wasAt <= v.At + 0.05f)
-                from = was;
+            var b = GreatFrom(p, v);
             int cur = 0;
             for (int i = 0; i < sw.Length; i++)
                 if (a >= sw[i].T0)
@@ -254,25 +320,29 @@ namespace Arena
                 float fade = t < q.Act ? 1f : 1f - Mathf.Clamp01((t - q.Act) / GreatTrailFade);
                 if (fade <= 0f)
                     continue;
-                float at = Mathf.Lerp(q.A0, q.A1, EaseOut3(Mathf.Clamp01(t / q.Act)));
+                float at = Mathf.Lerp(q.A0, q.A1, SwingEase(t / q.Act));
                 float r1 = Game.MeleeReach(p, q.Reach) + 2f;
                 DrawGreatCrescent(o, aim + q.A0 * D, aim + at * D, q.Rin + 34f, r1, 0.85f * fade, q.Gold ? GreatGold : GreatMoon, true);
             }
             var c = sw[cur];
-            float lt = a - c.T0, prev = cur == 0 ? from : sw[cur - 1].A1 * D, ang, sg = Mathf.Sign(c.A1 - c.A0);
+            float lt = a - c.T0, prev = cur == 0 ? b.Ang : sw[cur - 1].A1 * D, ang, sg = Mathf.Sign(c.A1 - c.A0), up = 0f, push = 0f;
             float start = c.A0 * D - sg * GreatPull, endA = c.A1 * D, reach = Game.MeleeReach(p, c.Reach) - 4f;
             bool bright = false;
             if (lt < c.W)
             {
-                float u = lt / c.W, e = u * u * (3f - 2f * u);
-                ang = Mathf.Lerp(prev, start, e);
+                float u = lt / c.W, e = Smooth01(u);
+                float turn = GreatTurn(prev, start, -sg);  // (from behind you: over your head, not round in front)
+                ang = Mathf.Lerp(start - turn, start, e);
+                up = Mathf.Lerp(cur == 0 ? b.Up : 0f, c.Up, e) + 0.6f * Mathf.Clamp01((Mathf.Abs(turn) - 0.6f) / 1.8f) * Mathf.Sin(MathX.Pi * e);
+                push = cur == 0 ? b.Push * (1f - e) : 0f;
                 reach *= 1f - c.Lift * e;
                 bright = u > 0.6f;
             }
             else if (lt < c.W + c.Act)
             {
-                float k = EaseOut3((lt - c.W) / c.Act);
+                float k = SwingEase((lt - c.W) / c.Act);
                 ang = Mathf.Lerp(start, endA, k);
+                up = c.Up * (1f - k) * (1f - 0.5f * k);
                 reach *= 1f - c.Lift * (1f - k);
                 bright = true;
             }
@@ -284,10 +354,8 @@ namespace Arena
                 ang = endA - back * (r * r * (3f - 2f * r));
                 reach = Mathf.Lerp(reach, Game.MeleeReach(p, p.Weapon.Reach), r);
             }
-            greatBladeAng[p.Id] = ang;
-            greatBladeAt[p.Id] = now;
             Rgba col = c.Gold && lt < c.W + c.Act + c.Hold ? GreatGold : GreatMoon;
-            DrawMeleeModel(WeaponId.Greatsword, o, aim + ang, reach, 1f, col, bright, 1f, arm);
+            DrawGreatPose(p, ang, up, push, reach, col, bright, arm);
             if (lt >= c.W && lt < c.W + c.Act)
                 GlowDisc(o + V2.FromAngle(aim + ang) * reach, 18f, col, 0.45f);  // the tip's light as it cuts
         }

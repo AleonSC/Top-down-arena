@@ -178,6 +178,7 @@ namespace Arena
                 wpItems.Clear();
                 return;
             }
+            MeleeFlow(p);  // (its moves flow into each other: MeleeFlow.cs)
             if (!wpBodies.TryGetValue(p.Id, out var body) || Time.frameCount - body.Frame > 8)
             {
                 float wide = HeroWide[Mathf.Min((int)p.Role, 2)] * 10.4f;

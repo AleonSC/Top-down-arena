@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Arena
@@ -86,11 +87,51 @@ namespace Arena
             aR = Mathf.Lerp(bR, aR, rest); rR = Mathf.Lerp(bRr, rR, rest); oR = Mathf.Lerp(bOr, oR, rest);
         }
 
+        /// The fans' way from one step's end into the next one's start: a jump in a fan's angle, reach or openness runs out on a spring
+        /// (MeleeFlow.cs FlowSettle) in place of being there in one frame.
+        sealed class TtFlow
+        {
+            readonly Vector3[] last = new Vector3[2], step = new Vector3[2], left = new Vector3[2], speed = new Vector3[2];  // (x the angle, y the reach, z how open)
+            int frame = -99;
+
+            public void Step(ref float aL, ref float rL, ref float oL, ref float aR, ref float rR, ref float oR)
+            {
+                One(0, ref aL, ref rL, ref oL);
+                One(1, ref aR, ref rR, ref oR);
+                frame = Time.frameCount;
+            }
+
+            void One(int i, ref float a, ref float r, ref float o)
+            {
+                if (frame != Time.frameCount)
+                {
+                    Vector3 by = V3(MathX.WrapPi(a - last[i].x), r - last[i].y, o - last[i].z), off = by - step[i];
+                    bool seen = Time.frameCount - frame <= 5, carriesOn = by.x * step[i].x > 0f && Mathf.Abs(by.x) < Mathf.Abs(step[i].x) * 1.6f + 0.1f;
+                    if (!seen)
+                        left[i] = speed[i] = Vector3.zero;
+                    else if ((Mathf.Abs(off.x) > 0.5f && !carriesOn) || Mathf.Abs(off.z) > 0.3f)
+                    {
+                        left[i] -= by;
+                        left[i].x = MathX.WrapPi(left[i].x);
+                    }
+                    else
+                        FlowSettle(ref left[i], ref speed[i], 34f, Mathf.Clamp(Time.unscaledDeltaTime, 0.0005f, 0.05f));
+                    step[i] = by;
+                    last[i] = V3(a, r, o);
+                }
+                a += left[i].x; r += left[i].y; o += left[i].z;
+            }
+        }
+        readonly Dictionary<int, TtFlow> ttFlows = new Dictionary<int, TtFlow>();
+
         /// The model's hands (model frame: +x your aim, +y your right) out to each fan, and each fan turned to point along its angle.
         void TtHandPose(Player p, ref float rhx, ref float rhy, ref float lhx, ref float lhy, out float twist, out float climbR, out float climbL)
         {
             float aL, rL, oL, aR, rR, oR;
             TtPoseNow(p, out aL, out rL, out oL, out aR, out rR, out oR);
+            if (!ttFlows.TryGetValue(p.Id, out var flow))
+                ttFlows[p.Id] = flow = new TtFlow();
+            flow.Step(ref aL, ref rL, ref oL, ref aR, ref rR, ref oR);
             rhx = Mathf.Cos(aR) * rR; rhy = Mathf.Sin(aR) * rR;
             lhx = Mathf.Cos(aL) * rL; lhy = Mathf.Sin(aL) * rL;
             twist = 0f;

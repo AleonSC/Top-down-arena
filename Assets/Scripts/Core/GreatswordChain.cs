@@ -40,7 +40,7 @@ namespace Arena
         {
             default(GreatMoveDef),
             new GreatMoveDef { Name = "Undertow", Dur = 0.55f, Wind = 0.23f, Mult = 0.55f },
-            new GreatMoveDef { Name = "Pommel Bash", Dur = 0.22f, Wind = 0.07f, Mult = 0.325f, Fwd = 14f, MoveTime = 0.07f },
+            new GreatMoveDef { Name = "Pommel Bash", Dur = 0.22f, Wind = 0.12f, Mult = 0.325f, Fwd = 14f, MoveTime = 0.12f },
             new GreatMoveDef { Name = "Cross Cut", Dur = 0.48f, Wind = 0.1f, Mult = 0.65f, Fwd = 10f, MoveTime = 0.2f },
             new GreatMoveDef { Name = "Backstep Reap", Dur = 0.41f, Wind = 0.14f, Mult = 0.775f, Fwd = -70f, MoveTime = 0.2f },
             new GreatMoveDef { Name = "Comet Leap", Dur = 0.68f, Wind = 0.38f, Mult = 1.55f, Fwd = 150f, MoveTime = 0.38f },
