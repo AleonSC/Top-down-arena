@@ -26,6 +26,8 @@ namespace Arena
             return BgRed.Mix(boss.WithAlpha(1f), 0.6f);
         }
 
+        internal static System.Action<ArenaApp, V2, float, float, int, int, float> gateDraw;  // (a mockup's look in its place: Tools/Preview/ShotGateMock.cs)
+
         void DrawBossGate(float t)
         {
             if (!game.GateUp)
@@ -44,9 +46,14 @@ namespace Arena
             float open = Mathf.Clamp01(age / 0.9f), e = 1f - (1f - open) * (1f - open) * (1f - open);
             float fill = Mathf.Clamp01(game.GateFill), tt = fxReduced ? 0f : t * (1f + 2.5f * fill);
             float pulse = fxReduced ? 0.6f : 0.5f + 0.5f * Mathf.Sin(t * 3f);
-            DrawGateSigil(game.GatePos, e, pulse, fill, tt);
             int alive, inside;
             game.GateCount(out alive, out inside);
+            if (gateDraw != null)
+            {
+                gateDraw(this, game.GatePos, open, fill, inside, alive, t);
+                return;
+            }
+            DrawGateSigil(game.GatePos, e, pulse, fill, tt);
             if (inside > gateInsideWas && gateAgeOverride < 0f)
                 sounds.Play(Sfx.BossChime, 0.4f + 0.2f * inside / Mathf.Max(1, alive), Time.unscaledTime);  // one more in
             gateInsideWas = inside;
