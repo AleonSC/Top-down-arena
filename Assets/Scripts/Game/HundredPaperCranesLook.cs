@@ -76,7 +76,10 @@ namespace Arena
                     }
                 }
             }
-            for (int i = 0; i < p.HpcN; i++)
+            bool made = AbThing("PaperCrane");
+            if (made)
+                AbCraneRing(p, clock);  // (Blender models: Views/Models/AbilitySpirits.cs)
+            for (int i = 0; i < p.HpcN && !made; i++)
             {
                 if (clock < Game.HpcBorn(i))
                     continue;
@@ -146,7 +149,10 @@ namespace Arena
                         hpcTrails.Remove(id);
                 }
             }
-            DrawCrane(b.Pos, d.Angle, t * 20f + b.Id * 0.9f, 1.2f, 1f);
+            if (AbThing("PaperCrane"))
+                AbCraneShot(b.Pos, d.Angle, t, b.Id);
+            else
+                DrawCrane(b.Pos, d.Angle, t * 20f + b.Id * 0.9f, 1.2f, 1f);
         }
 
         void DrawPaperCraneFx(Effect fx)

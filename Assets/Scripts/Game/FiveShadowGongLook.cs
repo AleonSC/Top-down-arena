@@ -98,7 +98,10 @@ namespace Arena
             // the shadow on the floor, growing as it falls
             Ellipse(g + new V2(0f, Ef3D ? 0f : 46f), 50f * (0.4f + 0.6f * k), 9f, new Rgba(0f, 0f, 0f, 0.35f * fade * Mathf.Clamp01(age * 4f)));
             // the frame: two posts, the curved crossbar, red feet
-            if (Ef3D)  // (solid; the disc is a picture facing you, in it)
+            bool made = AbThing("ShadowGong");  // (its Blender model: Views/Models/AbilitySpirits.cs)
+            if (made)
+                EfStand(g, high);
+            else if (Ef3D)  // (solid; the disc is a picture facing you, in it)
             {
                 for (int s = -1; s <= 1; s += 2)
                 {
@@ -128,11 +131,16 @@ namespace Arena
             V2 down = new V2(Mathf.Sin(swing), Mathf.Cos(swing));
             V2 disc = hang + down * 50f;
             V2 side = new V2(down.Y, -down.X);
+            if (!made)
+            {
             Line(hang - side * 14f, hang + down * 24f - side * 10f, 1.5f, FsgPale.WithAlpha(0.7f * fade));
             Line(hang + side * 14f, hang + down * 24f + side * 10f, 1.5f, FsgPale.WithAlpha(0.7f * fade));
+            }
             float glow = since > 0f ? Mathf.Exp(-since * 3f) : 0f;
             if (fxOn && glow > 0.02f)
                 GlowDisc(disc, 90f, Game.FsgGold, 0.6f * glow * fade);
+            if (!made)
+            {
             Circle(disc, 32f, FsgBronze.WithAlpha(fade), 28);
             Circle(disc, 29f, Game.FsgGold.WithAlpha(fade), 28);
             Circle(disc + new V2(-7f, -8f), 15f, FsgPale.WithAlpha(0.55f * fade), 20);
@@ -141,7 +149,10 @@ namespace Arena
             Circle(disc, 7f, FsgBronze.WithAlpha(fade), 14);
             if (glow > 0f)
                 Circle(disc, 30f, Rgba.White.WithAlpha(0.5f * glow * glow * fade), 28);
+            }
             EfStandEnd();
+            if (made)
+                AbGong(g, high, fade, swing, glow);
             // the Ninja's mallet: wound back, then snapped into the disc
             if (Ef3D)
                 disc = g;
@@ -154,7 +165,9 @@ namespace Arena
                 float a = age < s1 ? -1.6f * (age - s0) / (s1 - s0) : age < Game.FsgStrike ? -1.6f + 1.75f * (age - s1) / 0.12f : 0.15f;
                 V2 dir = V2.FromAngle(toward + a), perp = new V2(-dir.Y, dir.X);
                 V2 grip = p.Disp + perp * 10f, head = grip + dir * 46f;
-                if (Ef3D)
+                if (made)
+                    AbGongMallet(grip, dir);
+                else if (Ef3D)
                 {
                     EfStick(EfV(grip, 26f), EfV(head, 38f), 4f, 4f, new Rgba(0.48f, 0.29f, 0.16f), new Rgba(0.48f, 0.29f, 0.16f));
                     EfStick(EfV(head - dir * 4f, 38f), EfV(head + dir * 12f, 39f), 14f, 14f, FsgRed, new Rgba(0.91f, 0.86f, 0.77f));

@@ -99,6 +99,11 @@ namespace Arena
                 V2 dir = V2.FromAngle(ang);
                 if (!fxReduced)
                     Arc(p.Disp, rel.Length, 2f, OrbitCol.WithAlpha(0.3f * flick), 5, Mathf.Atan2(rel.Y, rel.X) - 0.4f, 0.4f);
+                if (AbThing("Kunai"))
+                {
+                    AbDart("Kunai", b, 22f, ang, 0.85f, OrbitCol.WithAlpha(0.9f), flick, t * 3f + i);
+                    continue;
+                }
                 if (Ef3D)
                 {
                     EfKunai(b, 20f, dir, SteelCol.WithAlpha(flick), OrbitCol.WithAlpha(flick));

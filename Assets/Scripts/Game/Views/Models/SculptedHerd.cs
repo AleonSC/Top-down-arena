@@ -371,6 +371,12 @@ namespace Arena
         {
             if (!MsThingBegin(id, at, ang, s * 1.05f, BoneSoul, 44f, (hp < 0.34f ? 2 : hp < 0.67f ? 1 : 0) + (int)(th * 6f) * 4, a))
                 return;
+            if (BmAb("BoneSoldier"))
+            {
+                AbPhalanxer(hp, walk, th, t);
+                MsThingEnd();
+                return;
+            }
             float st = Mathf.Sin(walk), b = Mathf.Abs(Mathf.Cos(walk)) * 1.2f, lean = 1.4f;
             msGloss = 0.25f;
             for (int q = -1; q <= 1; q += 2)

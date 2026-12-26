@@ -185,6 +185,11 @@ namespace Arena
         void DrawCerePlate(V2 slot, float ang, float spawn, float hpFrac, float flash, float seed, float t)
         {
             float e = CereBack(spawn), keep = glAlpha;
+            if (AbThing("CerePlate"))
+            {
+                AbPlate(slot, ang, spawn, e, hpFrac, flash, seed, t);  // (its Blender model: Views/Models/AbilitySpirits.cs)
+                return;
+            }
             V2 at = slot - new V2(0f, (1f - e) * 46f * CereK);
             if (spawn < 1f)
             {

@@ -255,6 +255,11 @@ namespace Arena
                     Arc(z.Pos, z.Radius - 2f, 3f, c.WithAlpha(0.15f), 48);
                     Arc(z.Pos, z.Radius - 2f, 3f, c.WithAlpha(0.85f), 48, -MathX.Pi / 2f, MathX.Tau * MathX.Clamp01(z.GuardFrac));
                     Arc(z.Pos, z.Radius * 0.55f, 2f, new Rgba(0.9f, 0.25f, 0.25f, 0.5f), 32, t * 0.5f, MathX.Tau * 0.8f);
+                    if (AbThing("Talisman"))
+                    {
+                        AbTalisman(z, t);
+                        break;
+                    }
                     SetColor(new Rgba(1f, 0.93f, 0.78f));
                     Quad(z.Pos + new V2(-7f, -12f), z.Pos + new V2(7f, -12f), z.Pos + new V2(7f, 12f), z.Pos + new V2(-7f, 12f));
                     Line(z.Pos + new V2(0f, -8f), z.Pos + new V2(0f, 8f), 2.5f, new Rgba(0.9f, 0.2f, 0.2f));
