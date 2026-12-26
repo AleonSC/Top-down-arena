@@ -135,7 +135,7 @@ namespace Arena
                 float al = a * Mathf.Min(1f, k * 6f) * (1f - k);
                 Vector3 p = V3(Mathf.Cos(an) * d, Mathf.Sin(an) * d, high * k);
                 BsStreak(p - V3(0f, 0f, 7f + 6f * TH(i * 2.2f)), p, 1.5f, col.WithAlpha(al));
-                GtGlow(p, 5f, col, al * 0.6f);
+                BsGlow(p, 5f, col, al * 0.6f);
             }
             BsEnd();
         }
@@ -203,12 +203,12 @@ namespace Arena
                     MsBox(p - fwd * (big ? 9.9f : 7.9f), tan, fwd, rad, V3(len * (big ? 0.42f : 0.62f), 0.6f, big ? 4.4f : 1.5f), 0f, lit ? gtHot.Mix(Rgba.White, 0.45f) : gtInk.Mix(GtBlack, 0.35f));
                     msPlain = false;
                     if (big && lit)
-                        GtGlow(p - fwd * 11f, 18f, gtHot, 0.8f * (1f - go));
+                        BsGlow(p - fwd * 11f, 18f, gtHot, 0.8f * (1f - go));
                 }
                 mAlpha = e * (1f - go);
                 for (int s = -1; s <= 1; s += 2)  // its feet
                     MsBox(u * (s * 34f) + V3(0f, 0f, 7f), u, fwd, V3(0f, 0f, 1f), V3(17f, 15f, 7f), 3f, GtSteel);
-                GtGlow(V3(0f, 0f, H), 150f, gtInk, (0.2f + 0.22f * fill) * live * shut);
+                BsGlow(V3(0f, 0f, H), 150f, gtInk, (0.2f + 0.22f * fill) * live * shut);
                 BsEnd();
             }
             GtEmbers(c + gtBack * R * 0.5f, 2, 16, R * 0.9f, 90f, live * (0.5f + 0.5f * fill) * shut, 0.5f, t, gtHot);
@@ -288,7 +288,7 @@ namespace Arena
                 if (on)
                 {
                     Vector3 tip = ax * (h * 2f + 9f), to = GtOff(c - q, 84f);
-                    GtGlow(tip, 20f, gtHot, 0.9f * shut);
+                    BsGlow(tip, 20f, gtHot, 0.9f * shut);
                     BsBolt(tip, to, 1.3f, gtHot, (int)(t * 16f) * 7 + k * 31, 0.75f * shut);
                 }
                 BsEnd();
@@ -319,8 +319,8 @@ namespace Arena
                 Vector3 eye = MsAt(V3(14f * s, 0f, 1.6f * s));
                 MsWhole();
                 for (int k = -1; k <= 1; k += 2)
-                    GtGlow(eye + GtOff(gtRight, 0f) * (5.2f * s * k), 11f * s, gtHot, (0.55f + 0.45f * fill) * shut);
-                GtGlow(V3(0f, 0f, z), 84f, gtInk, (0.1f + 0.16f * fill) * shut);
+                    BsGlow(eye + GtOff(gtRight, 0f) * (5.2f * s * k), 11f * s, gtHot, (0.55f + 0.45f * fill) * shut);
+                BsGlow(V3(0f, 0f, z), 84f, gtInk, (0.1f + 0.16f * fill) * shut);
                 BsPillar(0f, 0f, 16f, z - 26f, gtInk, (0.16f + 0.4f * fill) * shut);
                 BsEnd();
             }
@@ -412,7 +412,7 @@ namespace Arena
             GtEmbers(c, 2, 26, R * 0.95f, 130f, on * (0.6f + 0.4f * fill), 0.5f + 0.3f * fill, t, gtHot);
             if (BsBegin(c + gtBack * R, 0, gtHot))
             {
-                GtGlow(GtOff(-gtBack * R, 24f), 130f, gtInk, (0.2f + 0.05f * pulse + 0.25f * fill) * on);
+                BsGlow(GtOff(-gtBack * R, 24f), 130f, gtInk, (0.2f + 0.05f * pulse + 0.25f * fill) * on);
                 BsEnd();
             }
             GtTake(c, go, R, 3);
@@ -469,7 +469,7 @@ namespace Arena
                     MsO(p.X, 0f, 0f, 0f); msLn = 0;
                     MsBox(GtOff(p, 2.5f), Vector3.right, Vector3.up, Vector3.forward, V3(4.6f, 4.6f, 2.5f), 1f, GtSteel);
                     if (go <= 0f)
-                        GtGlow(GtOff(p, h), 7f, gtHot, 0.5f * fill);
+                        BsGlow(GtOff(p, h), 7f, gtHot, 0.5f * fill);
                 }
                 V2 a0 = c + V2.FromAngle(am - MathX.Tau / n) * R * 1.05f - q, a1 = c + V2.FromAngle(am + MathX.Tau / n) * R * 1.05f - q;
                 MsLimb(GtOff(a0, h), GtOff(V2.Zero, h), 3.6f, 3.6f, GtSteel, 8); MsLimb(GtOff(V2.Zero, h), GtOff(a1, h), 3.6f, 3.6f, GtSteel, 8);
@@ -493,7 +493,7 @@ namespace Arena
                 msPlain = true;
                 MsBox(zz * (z + 1.5f) + f * 5.9f, r, f, zz, V3(2.4f, 0.5f, 2.4f), 0f, GtBlack); MsBox(zz * (z - 3f) + f * 5.9f, r, f, zz, V3(1.1f, 0.5f, 3.6f), 0f, GtBlack);
                 msPlain = false;
-                GtGlow(zz * z, 30f, gtInk, (0.25f + 0.5f * fill) * shut);
+                BsGlow(zz * z, 30f, gtInk, (0.25f + 0.5f * fill) * shut);
                 BsEnd();
             }
             GtTake(c, go, R, 3);
@@ -570,7 +570,7 @@ namespace Arena
             if (go > 0f) ball *= 1f - Mathf.Clamp01((go - 0.4f) / 0.45f);
             if (ball > 0.5f && BsBegin(c + gtBack * 40f, 1, gtHot))  // its halo, behind it: the star itself stays black
             {
-                GtGlow(GtOff(-gtBack * 40f, z), ball * 5.6f, gtInk, (0.75f + 0.25f * fill) * e * shut);
+                BsGlow(GtOff(-gtBack * 40f, z), ball * 5.6f, gtInk, (0.75f + 0.25f * fill) * e * shut);
                 BsEnd();
             }
             if (ball > 0.5f && BsBegin(c, 0, gtHot))
@@ -655,14 +655,14 @@ namespace Arena
                 {
                     float drip = (0.25f + 0.5f * TH(g * 9.1f)) * h; Vector3 f = GtOff(-gtBack, 0f) * w * 0.93f + GtOff(gtRight, 0f) * (8f * (TH(g * 1.1f) - 0.5f));  // honey running over
                     MsLimb(f + V3(0f, 0f, h), f + V3(0f, 0f, h - drip), 2.3f, 3f, honey, 7);
-                    GtGlow(V3(0f, 0f, h + 3f), 19f, honey, 0.22f * shut);
+                    BsGlow(V3(0f, 0f, h + 3f), 19f, honey, 0.22f * shut);
                 }
                 BsEnd();
             }
             if (e > 0.6f && BsBegin(c, 0, honey))
             {
                 BsSwarm(t, 10 + (int)(12f * fill), R * 1.1f, 105f, 1.5f + 1.6f * fill, 3.1f, new Rgba(1f, 0.8f, 0.25f), shut, 5, false);
-                GtGlow(V3(0f, 0f, 40f), 120f, honey, (0.12f + 0.2f * fill) * shut);
+                BsGlow(V3(0f, 0f, 40f), 120f, honey, (0.12f + 0.2f * fill) * shut);
                 BsEnd();
             }
             GtTake(c, go, R, 3);
