@@ -29,7 +29,7 @@ namespace Arena
         {
             new RoomCardDef { Card = PieceCard.Foundry, Buff = BuffRoomId.Foundry, Name = "Foundry", Gives = "+20% damage", Costs = "You take 8% more damage", Ink = new Rgba(1f, 0.47f, 0.2f), Weight = 9 },
             new RoomCardDef { Card = PieceCard.ServerRoom, Buff = BuffRoomId.ServerRoom, Name = "Server Room", Gives = "Abilities recharge 20% faster", Costs = "Weapons fire 5% slower", Ink = new Rgba(0.38f, 0.6f, 1f), Weight = 9 },
-            new RoomCardDef { Card = PieceCard.Bunker, Buff = BuffRoomId.Bunker, Name = "Bunker", Gives = "+20% toughness", Costs = "You move 3% slower", Ink = new Rgba(0.72f, 0.8f, 0.6f), Weight = 9 },
+            new RoomCardDef { Card = PieceCard.Bunker, Buff = BuffRoomId.Bunker, Name = "Bunker", Gives = "+20% toughness", Costs = "You move 2% slower", Ink = new Rgba(0.72f, 0.8f, 0.6f), Weight = 9 },
             new RoomCardDef { Card = PieceCard.Infirmary, Buff = BuffRoomId.Infirmary, Name = "Infirmary", Gives = "Each cleared wave heals 20% of your health, wounds first", Costs = "Health orbs heal 20% less", Ink = new Rgba(0.35f, 1f, 0.55f), Weight = 9 },
             new RoomCardDef { Card = PieceCard.Mint, Buff = BuffRoomId.Mint, Name = "Mint", Gives = "+25% vectors from waves and pickups", Costs = "One extra elite each wave", Ink = new Rgba(0.3f, 0.9f, 1f), Weight = 9 },
             new RoomCardDef { Card = PieceCard.Academy, Buff = BuffRoomId.Academy, Name = "Academy", Gives = "+25% XP", Costs = "Enemies have 6% more health", Ink = new Rgba(0.74f, 0.52f, 1f), Weight = 9 },

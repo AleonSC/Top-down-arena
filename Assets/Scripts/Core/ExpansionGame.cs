@@ -10,10 +10,13 @@ namespace Arena
     /// player snapshot (the vectors). Expansion.cs holds the maps.
     public partial class Game
     {
-        /// How much more a bigger map adds to a wave's enemies: 1 + this x (floor area / hub area - 1), up to MaxExpandScale.
+        /// How much more a bigger map adds to a wave's enemies: 1 + this x (floor area / hub area - 1) for the core and an old map's rooms, and
+        /// CellCrowd a lattice cell built, up to MaxExpandScale.
         public static float ExpandScaleRate = 0.6f, MaxExpandScale = 1.4f;
         public static float ExpandScaleRateEarly = 1.1f, MaxExpandScaleEarly = 2.4f;
         public const int EarlyWaves = 10;  // (static, not const: the balance report tries others)
+        /// A built cell's share of a wave: well under what a buff room gives (BuffRooms.cs), so building pays (Docs/BuffRooms.md, "Balance").
+        public static float CellCrowd = 0.04f, CellCrowdEarly = 0.08f;
 
         /// The rooms built so far, in order (area 1, 2, ...).
         public readonly List<ExpansionRoom> Expanded = new List<ExpansionRoom>();
@@ -74,8 +77,6 @@ namespace Arena
         }
 
         /// More floor means more enemies.
-        /// A lattice cell counts as the old 600 px cell's floor towards the crowd (owner Dec 1: the cells grew to 900 px for room to move, not for more enemies).
-        const float LatticeCrowdShare = 600f * 600f / (Expansion.GridCell * Expansion.GridCell);
         /// The core's free rooms count as the two 100 px sides it had as 2 x 1 cells (owner Dec 25: it grew to 2 x 2 for room, not for more enemies).
         const float CoreCrowdShare = 0.1f;
 
@@ -85,15 +86,22 @@ namespace Arena
             {
                 if (!RoomsOn || !ExpandingOn)
                     return 1f;
-                float area = 0f;
+                float area = 0f, cells = 0f;
                 var areas = ExpansionWorld.Areas;
                 for (int i = 0; i < areas.Length; i++)
-                    if (!areas[i].Sealed)  // (a sealed floating room adds no crowd)
-                        area += areas[i].Size.X * areas[i].Size.Y * (areas[i].Core ? CoreCrowdShare : i > 0 && i <= Expanded.Count && CellLayouts.OnLattice(Expanded[i - 1]) ? LatticeCrowdShare : 1f);
+                {
+                    if (areas[i].Sealed)
+                        continue;  // (a sealed floating room adds no crowd)
+                    float a = areas[i].Size.X * areas[i].Size.Y;
+                    if (!areas[i].Core && i > 0 && i <= Expanded.Count && CellLayouts.OnLattice(Expanded[i - 1]))
+                        cells += a / (Expansion.GridCell * Expansion.GridCell);
+                    else
+                        area += a * (areas[i].Core ? CoreCrowdShare : 1f);
+                }
                 float ratio = area / (Width * Height) - 1f;
                 if (Wave <= EarlyWaves)  // the first ten waves: the crowd was thin on a big map, rooms stayed empty
-                    return Math.Min(MaxExpandScaleEarly, 1f + ExpandScaleRateEarly * ratio);
-                return Math.Min(MaxExpandScale, 1f + ExpandScaleRate * ratio);
+                    return Math.Min(MaxExpandScaleEarly, 1f + ExpandScaleRateEarly * ratio + CellCrowdEarly * cells);
+                return Math.Min(MaxExpandScale, 1f + ExpandScaleRate * ratio + CellCrowd * cells);
             }
         }
 

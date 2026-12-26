@@ -48,11 +48,11 @@ There is no to-do file; the owner sends requests per session. Design docs in `Do
   set piece (e.g. the Warden's Riot line) at 10. The old **boss approach** (faction only in the 4 track waves before a
   boss) is what you get with Campaign buildup turned off.
 - **Arena:** Campaign and Quick Play are played on the **Expanding arena**: it starts as a box and grows as the party
-  builds rooms between waves with **vectors** (draw a room, vote it in; vendor rooms, a free surprise room after each
-  boss). The **Simple Arena** modifier keeps the open arena. Boss Hunts use the open arena; Survival has its
+  places **room cards** between waves (`Docs/BuffRooms.md`: named rooms that buff the team at a price, 12 cells a map; vendor rooms; random shapes
+  only behind mystery doors), with a free surprise room after each boss. The **Simple Arena** modifier keeps the open arena. Boss Hunts use the open arena; Survival has its
   own 3200 x 1800 room.
 - **Between waves (Campaign):** level-up cards (3 picks, rerolls, or gold instead), room building and gold shops,
-  floating mini-boss rooms (a faction's mini-boss, `FactionMinis.cs`), **Data Gates** (a gate locked through one of
+  mini-boss rooms (a card; a faction's mini-boss, `FactionMinis.cs`), **Data Gates** (a gate locked through one of
   every 5 track waves, open in the break: an optional challenge in a pocket arena, `Docs/DataGates.md`), and after each boss a legendary + a weapon mod. **Paths** (`Docs/Paths.md`, a pick of two after each
   boss) only run with Simple Arena: the Expanding arena has none.
 - **Defence:** a **parry** shield (right mouse) that soaks damage and can reflect; Knights' swings cut small bullets.

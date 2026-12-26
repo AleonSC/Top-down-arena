@@ -14,7 +14,7 @@ namespace Arena
     {
         public const float FoundryDamage = 0.20f, FoundryHurt = 0.08f;       // damage dealt; damage taken
         public const float ServerRecharge = 0.20f, ServerFire = 0.05f;       // abilities recharge faster; weapons fire slower
-        public const float BunkerTough = 0.20f, BunkerSlow = 0.03f;          // toughness; speed lost
+        public const float BunkerTough = 0.20f, BunkerSlow = 0.02f;          // toughness; speed lost (3% ate the toughness: bots with six Bunkers lost as much health as with none)
         public const float InfirmaryHeal = 0.20f, InfirmaryOrbs = 0.25f;     // share of max health a cleared wave heals; health orbs heal less
         public const float MintVectors = 0.25f;                              // vectors from waves and pickups (downside: MintElites)
         public const int MintElites = 1;                                     // extra elites a wave

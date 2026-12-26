@@ -151,7 +151,7 @@ namespace Arena
                 if (can && fr[i].Contains(ev.mousePosition))
                     hoverNote = tips[i];
 
-            string idle = !host ? "Only the host can give cards or force rooms open." : !grid ? "Piece cards and shut rooms are for the Expanding arena."
+            string idle = !host ? "Only the host can give cards or force rooms open." : !grid ? "Room cards and shut rooms are for the Expanding arena."
                 : "Click a card to put it in their hand, or FORCE OPEN the shut rooms (marks the run as a dev run).";
             string line = hoverNote.Length > 0 ? hoverNote : devRoomNote.Length > 0 && can ? devRoomNote : idle;
             Ui.Label(new Rect(r.x, r.yMax - 20f, r.width, 18f), line, 11, hoverNote.Length == 0 && devRoomNote.Length > 0 && can ? CrtStyle.Gold : CrtStyle.Desc);

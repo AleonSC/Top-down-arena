@@ -51,9 +51,23 @@ static partial class Program
         Func<float, float, bool> near = (a, b) => Math.Abs(a - b) < 0.002f;
         Check(near(with(BuffRoomId.Foundry, 1).DmgMult, 1.2f) && near(with(BuffRoomId.Foundry, 3).DmgMult, 1.6f) && near(with(BuffRoomId.Foundry, 12).DmgMult, 3.4f) && near(with(BuffRoomId.Foundry, 3).DamageTaken, 1.24f),
             "Foundries: +20% damage each, 8% more damage taken each");
-        Check(near(with(BuffRoomId.Bunker, 1).DamageTaken, 1f / 1.2f) && near(with(BuffRoomId.Bunker, 5).DamageTaken, 0.5f) && near(with(BuffRoomId.Bunker, 5).SpeedMult, 1f / 1.15f), "Bunkers: 5 halve the damage taken, 13% slower");
+        Check(near(with(BuffRoomId.Bunker, 1).DamageTaken, 1f / 1.2f) && near(with(BuffRoomId.Bunker, 5).DamageTaken, 0.5f) && near(with(BuffRoomId.Bunker, 5).SpeedMult, 1f / 1.1f), "Bunkers: 5 halve the damage taken, 9% slower");
         Check(near(with(BuffRoomId.ServerRoom, 5).CdMult, 0.5f) && near(with(BuffRoomId.ServerRoom, 5).FireRateMult, 0.8f), "Server Rooms: 5 halve cooldowns, weapons fire 20% slower");
         Check(near(with(BuffRoomId.Academy, 3).XpMult, 1.75f) && near(with(BuffRoomId.Infirmary, 1).OrbHealMult, 0.8f), "Academies add XP; an Infirmary's orbs heal 20% less");
+        // A room gives more than the enemies its cell brings, early and late, and each copy more than the last (Docs/BuffRooms.md, "Balance").
+        bool pays = true; string shown = "";
+        foreach (int wave in new[] { 5, 15 })
+        {
+            float before = 1f, none = CrowdWith(0, wave);
+            foreach (int n in new[] { 1, 3, 12 })
+            {
+                float net = with(BuffRoomId.Foundry, n).DmgMult / (CrowdWith(n, wave) / none);
+                pays &= net > before + 0.05f;
+                before = net;
+                shown += " " + net.ToString("0.00");
+            }
+        }
+        Check(pays, "a Foundry's damage beats its cell's bigger waves, more with each copy (1, 3, 12 copies on waves 5 and 15: x" + shown.Trim().Replace(" ", ", x") + ")");
         bool worth = true;
         for (int n = 1; n <= 12; n++)
         {

@@ -1069,6 +1069,7 @@ Top-down and 3D (and first person, retired Dec 24: its code stays, nothing opens
 | Power stacking (diminishing returns, wounds) | `Upgrades.cs` (`Compute`, `CopyStrength`), `Combat.cs` (`Player.Wound` in `Damage`, `HealCap` in every heal), `RunStats.cs` (`Heal`), `HealthBars.cs` (`DrawWound`), `HudPicker.cs` (`UpgradeNote`), `Tools/SimTest/Tests/Stacking.cs` (suite `stacking`); Docs/PowerStacking.md |
 | The boss between waves (BossSlot, BossNow/BossNext, negative start wave) | `BossSchedule.cs`, `Hunts.cs`, `Waves.cs` (`BossStartsNext`), `GameNet.cs` (snapshot), `SaveData.cs`/`RunSaves.cs` (`slot`), `DevTools.cs` (`DevJumpToWave(n, true)`), `Tools/SimTest/Tests/BossSlot.cs` (suite `bossslot`) |
 | Expanding vs Classic balance (bots) | `Tools/SimTest/Tests/ArenaBalance.cs` (report `arenabal`: the Campaign by shown wave; Classic is the Simple Arena modifier) |
+| What a buff room is worth (table, bots) | `Tools/SimTest/Tests/BuffBalance.cs` (report `buffbal`: a cell's crowd against its buff) |
 | Expanding arena economy (bots) | `Tools/SimTest/Tests/VectorBalance.cs` (report `vecbal`: vectors, proposals, rooms built per round) |
 | Arena layouts (walls, edge gates) | `Layouts.cs` (floor plans), `LayoutRules.cs` (pick per cycle, `PushOutOfSolids`, `SolidStops`, spawn through gates, `LayoutDir` steering), `LayoutLook.cs`, `Tools/SimTest/Tests/Layouts.cs` |
 | Paths, challenge rooms, props | `Paths.cs`/`PathsUi.cs`, `Challenges.cs`/`ChallengeLook.cs`, `Props.cs`/`PropsLook.cs` |
