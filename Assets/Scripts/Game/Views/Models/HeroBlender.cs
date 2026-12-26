@@ -63,12 +63,24 @@ namespace Arena
             var hips = bmRoot.Turn(V3(0f, 0f, 17.5f), 0.04f * mv.X * amt + 0.05f * step, twist * (0.35f + 0.25f * step) + 0.10f * swing * amt, -0.06f * mv.Y * amt, V3(3.6f * step, 0f, bob));
             var chest = hips.Turn(V3(0f, 0f, 18.5f), lean, twist * 0.65f - 0.14f * swing * amt, 0f, V3(0f, 0f, breath));
             var head = chest.Turn(V3(0f, 0f, 36f), -lean * 0.8f, -twist, 0.04f * mv.Y * amt);
+            var kt = KtOf(p);  // (the Katana's moves, a mockup: KatanaMoves.cs)
+            float ktLegs = kt == null ? 0f : kt.Stepped && juiceClock - kt.At < 0.45f ? 1f : 1f - amt;
+            if (kt != null)
+            {
+                float bend = kt.Now[KtLean] * Mathf.Deg2Rad, turn = kt.Now[KtTwist] * Mathf.Deg2Rad;
+                lean = 0.5f * bend + 0.05f * mv.X * amt;
+                hips = bmRoot.Turn(V3(0f, 0f, 17.5f), 0.5f * bend, 0.7f * turn, -kt.Now[KtSide] * Mathf.Deg2Rad, V3(0f, 0f, bob * (1f - ktLegs) - kt.Now[KtCrouch]));
+                chest = hips.Turn(V3(0f, 0f, 18.5f), lean, 0.3f * turn, 0f, V3(0f, 0f, breath));
+                head = chest.Turn(V3(0f, 0f, 36f), -bend * 0.75f, -turn * 0.85f, kt.Now[KtSide] * 0.7f * Mathf.Deg2Rad);
+            }
 
             // legs
             for (int s = -1; s <= 1; s += 2)
             {
                 float k = swing * s * 9f * amt, up = Mathf.Max(0f, Mathf.Cos(swing * 1.57f)) * (s * swing > 0f ? 3.2f : 0f) * amt, gap = (robed ? 4.2f : 5.2f) * wd;
                 Vector3 foot = V3(mv.X * k - 0.4f + (s == stepOn ? 9f : -5f) * step, s * (gap * 1.12f + 1.1f * step) + mv.Y * k, 3.7f + up) + V3(5.5f - 1.5f * s, 0f, 8.5f) * tuck;
+                if (kt != null)
+                    foot = Vector3.Lerp(foot, KtV(kt.Now, s > 0 ? KtFootR : KtFootL) + V3(0f, 0f, 3.7f), ktLegs);
                 if (robed)
                     BmHang("shin", HeroSide(BmBone.Along(foot + V3(-0.4f, 0f, 7.4f), V3(0.05f, 0f, -1f), V3(-1f, 0f, 0f)), s));
                 else

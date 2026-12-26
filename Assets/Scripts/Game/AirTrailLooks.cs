@@ -45,7 +45,7 @@ namespace Arena
             if (Juicy)
             {
                 foreach (var p in game.Players.Values)
-                    if (!p.Downed)
+                    if (!p.Downed && !KtHas(p))  // (the Katana's moves leave the blade's own light: Views/Models/KatanaMoves.cs)
                         FeedAir(AirPlayerKey + p.Id, p.Disp, p.Def.BodyR, p.Def.Color, dt);
                 foreach (var e in game.Enemies.Values)
                     if (e.Hp > 0f && !game.IsSpawning(e))
