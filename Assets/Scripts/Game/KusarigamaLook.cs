@@ -21,6 +21,24 @@ namespace Arena
         public const float KusariSweepTime = 0.18f, KusariDryTime = 0.55f;  // the sickle's sweep across its arc; how long its stroke takes to dry out after it
         const float KusariSplashLife = 0.7f;  // how long a bite's or the snap's splash lasts (its ring effect is kept that long)
 
+        const float KusariHangs = -19f, KusariWindR = 30f, KusariSwingOut = 0.2f, KusariPayOut = 0.05f;  // how far under the hand the weight hangs; the wind-up's circle; seconds for it to swing out into a whirl, and for a cut to pay the sickle out
+
+        /// Where each player's off hand and the weight hanging from it are, from the player (DrawKusarigamaModel): the throw and the whirl
+        /// set off from there and come back to it.
+        struct KusariHold { public V2 Hand, Hang; }
+        readonly System.Collections.Generic.Dictionary<int, KusariHold> kusariHolds = new System.Collections.Generic.Dictionary<int, KusariHold>();
+
+        KusariHold KusariHoldOf(Player p)
+        {
+            KusariHold h;
+            if (kusariHolds.TryGetValue(p.Id, out h))
+                return h;
+            V2.Axes(p.Aim, out V2 dir, out V2 side);
+            h.Hand = dir * 6f + side * 13f;
+            h.Hang = h.Hand - dir * 5f;
+            return h;
+        }
+
         // --- The models ---------------------------------------------------------------------------------------------------
 
         void DrawKusarigama(Player p)
@@ -31,12 +49,14 @@ namespace Arena
             if (p.KusariWhirl)
             {
                 float spin = Mathf.Clamp01(p.KusariHeld / Game.KusariSpinUp), orbit = Game.KusariOrbit(spin);
-                V2 bw = o + V2.FromAngle(p.KusariAng) * orbit, hand = o + V2.FromAngle(p.KusariAng - 0.5f) * 11f;
-                if (KusariThrown(p, hand, bw, 0f))
+                var hold = KusariHoldOf(p);
+                float up = Smooth01(p.KusariHeld / KusariSwingOut);  // (from where it hung, out onto its orbit)
+                V2 bw = o + V2.Lerp(hold.Hang, V2.FromAngle(p.KusariAng) * orbit, up), hand = o + V2.Lerp(hold.Hand, V2.FromAngle(p.KusariAng - 0.5f) * 11f, up);
+                if (KusariThrown(p, hand, bw, 0f, up, p.KusariHeld))
                 {
                     float left = Mathf.Clamp01(1f - p.KusariHeld / Game.KusariWhirlMax);
-                    Arc(bw, 12f, 2.2f, new Rgba(1f, 1f, 1f, 0.12f), 20);
-                    Arc(bw, 12f, 2.2f, KusariLilac.WithAlpha(0.45f + 0.5f * left), 20, -MathX.Pi / 2f, MathX.Tau * left);
+                    Arc(bw, 12f, 2.2f, new Rgba(1f, 1f, 1f, 0.12f * up), 20);
+                    Arc(bw, 12f, 2.2f, KusariLilac.WithAlpha((0.45f + 0.5f * left) * up), 20, -MathX.Pi / 2f, MathX.Tau * left);
                     return;
                 }
                 DrawKusariChain(hand, bw, 0f, 1f);
@@ -46,63 +66,81 @@ namespace Arena
             if (p.HookT > 0f)
             {
                 V2 hand, pos;
-                float sag;
-                KusariThrowPose(p, out hand, out pos, out sag);
-                if (KusariThrown(p, hand, pos, sag))
+                float sag, up;
+                KusariThrowPose(p, out hand, out pos, out sag, out up);
+                if (KusariThrown(p, hand, pos, sag, up, Mathf.Min(Game.KusariThrowTime - p.HookT, Game.KusariImpactAt)))
                     return;
                 DrawKusariChain(hand, pos, sag, 1f);
                 DrawKusariWeight(pos, 1f, game.AnimT * 14f, -1f, 0f);
             }
         }
 
-        /// The weight out on its chain, from Blender (the 3D view: Views/Models/WeaponBlender.cs).
-        bool KusariThrown(Player p, V2 hand, V2 at, float sag)
+        /// The weight out on its chain, from Blender (the 3D view: Views/Models/WeaponBlender.cs). `up`: 0 hanging from the hand, 1 in the air;
+        /// `age`: how long it has been spinning.
+        bool KusariThrown(Player p, V2 hand, V2 at, float sag, float up, float age)
         {
             if (!WpPose(p.Disp, 1f, "KusariWeight", p))
                 return false;
             V2 out_ = at - hand;
             V2 dir = out_.IsZero ? V2.FromAngle(p.Aim) : out_.Normalized();
-            WpChain(hand, at - dir * 9f, sag);
+            float size = Mathf.Lerp(0.8f, 1f, up), z = KusariHangs * (1f - up), flat = Mathf.Max(1f, out_.Length), len = Mathf.Sqrt(flat * flat + z * z);
+            float ring = Mathf.Max(0f, 1f - 9f * size / len);  // (the chain ends at the weight's ring)
+            WpChain(hand, hand + dir * (flat * ring), sag, drop: z * ring);
+            float keep = wpZ;
+            wpZ = keep + z; wpSlope = -z / flat;
             wpHot = KusariLilac.WithAlpha(1f);
-            wpRoll = game.AnimT * 14f;
-            WpAdd("KusariWeight", at, dir * -1f);
+            wpRoll = MathX.WrapPi(age * 14f) * up;
+            WpAdd("KusariWeight", at, dir * -1f, size);
+            wpZ = keep; wpSlope = 0f;
             WpDone();
             WpFlush();
             return true;
         }
 
-        /// Where the thrown weight is now: it whirls once over your hand, flies to its target, sticks in it and comes back with it.
-        void KusariThrowPose(Player p, out V2 hand, out V2 pos, out float sag)
+        /// Where the thrown weight is now: from where it hung it swings back and round your hand, faster and faster, lets go toward its target,
+        /// sticks in it and comes back with it, to hang at your side again.
+        void KusariThrowPose(Player p, out V2 hand, out V2 pos, out float sag, out float up)
         {
             float k = Game.KusariThrowTime - p.HookT;
-            V2 o = p.Disp, dir = V2.FromAngle(p.KusariAim);
-            hand = o + dir * 12f - dir.Orthogonal() * 10f;
+            V2 o = p.Disp;
+            V2.Axes(p.KusariAim, out V2 dir, out V2 side);
+            var hold = KusariHoldOf(p);
+            hand = o + hold.Hand;
+            V2 hang = o + hold.Hang, wound = hand + side * KusariWindR;  // (at your side, moving the way it's thrown)
             Enemy e = null;
             bool hooked = p.HookId != 0 && game.Enemies.TryGetValue(p.HookId, out e) && e.Hp > 0f;
             V2 end = hooked ? e.Disp - dir * e.Radius * 0.7f : o + dir * game.KusariReachOf(p);
             sag = 0f;
+            up = 1f;
             if (k < Game.KusariWindUp)
             {
-                pos = hand + V2.FromAngle(p.KusariAim - MathX.Tau * (1f - k / Game.KusariWindUp)) * 36f;  // one turn over your hand
-                sag = 4f;
+                float u = Mathf.Clamp01(k / Game.KusariWindUp), from = (hang - hand).Angle;
+                float turn = Mathf.Repeat(side.Angle - from, MathX.Tau) * u * u;
+                up = Smooth01(u);
+                pos = hand + V2.FromAngle(from + turn) * Mathf.Lerp((hang - hand).Length, KusariWindR, up);
+                sag = 2f * up * (1f - u);
             }
             else if (k < Game.KusariImpactAt)
             {
                 float u = Mathf.Clamp01((k - Game.KusariWindUp) / (Game.KusariImpactAt - Game.KusariWindUp));
-                pos = V2.Lerp(hand + dir * 36f, end, EaseOut3(u));
+                V2 way = end - wound;
+                float w = 1f - u, fly = 0.7f * u * w * w + u * u * (3f - 2f * u) - 0.8f * u * u * w;  // on at the speed it was swung, and into its target still fast
+                pos = wound + dir * (way.Dot(dir) * fly) + side * (way.Dot(side) * Smooth01(u));
             }
             else if (k < Game.KusariDragFrom)
                 pos = end;
             else
             {
                 float u = Mathf.Clamp01((k - Game.KusariDragFrom) / (Game.KusariDragTo - Game.KusariDragFrom)), s = u * u * (3f - 2f * u);
-                V2 home = hooked ? hand + dir * (e.Radius + 20f) : hand;
+                V2 home = hand + dir * (hooked ? e.Radius + 20f : 16f);
                 if (k < Game.KusariDragTo)
                     pos = hooked ? e.Disp - dir * e.Radius * 0.7f : V2.Lerp(end, home, s);  // stuck in it, wherever it is now
                 else
                 {
-                    pos = V2.Lerp(home, hand, Mathf.Clamp01((k - Game.KusariDragTo) / (Game.KusariThrowTime - Game.KusariDragTo)));
-                    sag = 6f;  // slack on the way home
+                    float back = Smooth01((k - Game.KusariDragTo) / (Game.KusariThrowTime - Game.KusariDragTo));
+                    pos = V2.Lerp(home, hang, back);
+                    up = 1f - back;
+                    sag = 6f * up;  // slack on the way home
                 }
             }
         }
@@ -297,9 +335,11 @@ namespace Arena
             if (k < Game.KusariWindUp)
                 return;
             V2 hand, pos;
-            float sag;
-            KusariThrowPose(p, out hand, out pos, out sag);
-            V2 from = hand + V2.FromAngle(p.KusariAim) * 36f;  // (the line runs to the weight, so it pulls in with the drag)
+            float sag, up;
+            KusariThrowPose(p, out hand, out pos, out sag, out up);
+            V2 dir = V2.FromAngle(p.KusariAim), from = hand + dir * 36f;  // (the line runs to the weight, so it pulls in with the drag)
+            if ((pos - from).Dot(dir) < 4f)
+                return;  // (not past there yet, or home)
             float dry = Mathf.Clamp01((k - Game.KusariImpactAt) / 0.45f);
             KusariBrushLine(from, pos, 9f, dry, 1f - dry * dry, p.Id * 11 + 3, KusariRising);
         }
@@ -309,7 +349,7 @@ namespace Arena
             V2 o = p.Disp;
             float spin = Mathf.Clamp01(p.KusariHeld / Game.KusariSpinUp), orbit = Game.KusariOrbit(spin), ang = p.KusariAng;
             float len = (0.6f + 5.2f * Mathf.Clamp01(p.KusariHeld / Game.KusariWhirlMax)) * spin;  // the brush circle grows as the whirl runs
-            KusariBrushArc(o, orbit, ang - len, ang, 14f * spin, 0.15f, 0.75f, p.Id * 37 + 900, KusariEnsoProfile);
+            KusariBrushArc(o, orbit, ang - len, ang, 14f * spin * Smooth01(p.KusariHeld / KusariSwingOut), 0.15f, 0.75f, p.Id * 37 + 900, KusariEnsoProfile);
             Arc(o, Game.KusariPull, 1f, KusariLilac.WithAlpha(0.1f * spin), 64);  // the pull's edge
             foreach (var e in game.Enemies.Values)
             {

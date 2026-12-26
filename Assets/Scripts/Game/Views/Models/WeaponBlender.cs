@@ -113,22 +113,23 @@ namespace Arena
             wpItems.Add(new WpItem { Arm = s, At = new Vector3(d.X, d.Y, wpZ), X = new Vector3(rod.X, rod.Y, wpSlope), A = wpA, Px = 1f, Sx = 1f, Tint = Rgba.White });
         }
 
-        /// A chain of the pose from `a` to `b`, `sag` px down at its middle: links `link` long, every other one on its side.
-        void WpChain(V2 a, V2 b, float sag, float link = 6.4f, float px = 1f, string part = "ChainLink")
+        /// A chain of the pose from `a` to `b` (`drop` px higher there), `sag` px down at its middle: links `link` long, every other one on its side.
+        void WpChain(V2 a, V2 b, float sag, float link = 6.4f, float px = 1f, string part = "ChainLink", float drop = 0f)
         {
             V2 to = b - a;
             float len = to.Length;
             if (len < 2f)
                 return;
-            int n = Mathf.Clamp(Mathf.RoundToInt(len / link), 1, 44);
+            float whole = drop == 0f ? len : Mathf.Sqrt(len * len + drop * drop);
+            int n = Mathf.Clamp(Mathf.RoundToInt(whole / link), 1, 44);
             float keepZ = wpZ, keepRoll = wpRoll, keepSlope = wpSlope;
             for (int i = 0; i < n; i++)
             {
                 float u = (i + 0.5f) / n;
-                wpZ = keepZ - sag * 4f * u * (1f - u);
-                wpSlope = -sag * 4f * (1f - 2f * u) / len;
+                wpZ = keepZ + drop * u - sag * 4f * u * (1f - u);
+                wpSlope = (drop - sag * 4f * (1f - 2f * u)) / len;
                 wpRoll = i % 2 * 1.57f;
-                WpAdd(part, a + to * u, to / len, px, len / n / link);
+                WpAdd(part, a + to * u, to / len, px, whole / n / link);
             }
             wpZ = keepZ; wpRoll = keepRoll; wpSlope = keepSlope;
         }
