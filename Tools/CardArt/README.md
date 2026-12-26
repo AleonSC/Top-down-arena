@@ -1,6 +1,6 @@
 # Card art
 
-Every upgrade card's picture, 24 x 24 pixels, drawn from shapes in Python and written to `Assets/Scripts/Game/CardPictures.Generated.cs`.
+Every upgrade card's picture, 24 x 24 pixels, drawn from shapes in Python (numpy and Pillow) and written to `Assets/Scripts/Game/CardPictures.Generated.cs`.
 
 ```bash
 Tools/CardArt/cards.sh                 # out/cards.json: every card's name and text (needs mono)
