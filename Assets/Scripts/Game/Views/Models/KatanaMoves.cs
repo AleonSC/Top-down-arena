@@ -9,13 +9,9 @@ namespace Arena
     /// them, and the dash, are drawn from it, one-handed. The big ones take both hands and the weight of the body.
     /// A move is a few poses in time (KtMoves, one line a step: channel, then "time values" after each other), run through smoothly (KtClip), each step
     /// starting from where the last left you. The body takes it in BmHero and HeroLean, the sword in DrawKatanaIdle; the stroke behind the blade
-    /// (KtTrails) is its real path through the air, in ink (F1, World, "Katana trail": 0 moonlight, 1 ink, 2 petals).
+    /// (KtTrails) is its real path through the air, in ink.
     public partial class ArenaApp
     {
-        internal static int KatanaTrail = 1;  // ink, the owner's pick; the F1 dock shows the others until you close the game
-
-        static readonly string[] KatanaTrailNames = { "moonlight", "ink", "petals" };
-
         // --- The channels of a pose --------------------------------------------------------------------------------------------
         // In the figure's frame, its units: x ahead, y to its right, z up. Degrees.
 
@@ -146,7 +142,6 @@ namespace Arena
         // --- A player's pose now ----------------------------------------------------------------------------------------------
 
         struct KtPath { public Vector3 In, Tip, Far; public float T, E; public bool Rose; }
-        struct KtPetal { public Vector3 At, V; public float T, Life, Size, Spin; public bool Rose; }
 
         sealed class KtBody
         {
@@ -156,7 +151,6 @@ namespace Arena
             public V2 Disp;
             public bool Stepped;  // it is in (or just out of) a step
             public readonly List<KtPath> Path = new List<KtPath>();
-            public readonly List<KtPetal> Petals = new List<KtPetal>();
         }
         readonly Dictionary<int, KtBody> ktBodies = new Dictionary<int, KtBody>();
 
@@ -185,7 +179,7 @@ namespace Arena
             {
                 b.Stepped = false; b.Step = p.KatanaStep; b.Count = p.KatanaCount;
                 b.Clock = now; b.Aim = p.Aim; b.Disp = p.Disp; b.At = now - 9f;
-                b.Path.Clear(); b.Petals.Clear();
+                b.Path.Clear();
                 KtGuard(b, now, b.Now);
             }
             if (p.KatanaCount != b.Count)
@@ -218,26 +212,10 @@ namespace Arena
                     In = KtAt(b.Now, at, aim, u, hand + way * 14f), Tip = KtAt(b.Now, at, aim, u, hand + way * (8f + KtLong)), T = t, E = Mathf.Max(0f, e), Rose = b.Step == Game.KatanaMoon || b.Step == Game.KatanaBurstStep,
                     Far = KtAt(b.Now, at, aim, u, hand + way * (reach > 0f ? Mathf.Max(8f + KtLong, reach / u - 16f) : 8f + KtLong + 7f)),
                 });
-                if (KatanaTrail == 2 && e > 0.5f && b.Petals.Count < 90 && b.Path.Count % 3 == 0)
-                    KtShed(b, t);
             }
             b.Clock = now; b.Disp = p.Disp; b.Aim = p.Aim;
             while (b.Path.Count > 0 && now - b.Path[0].T > KtLife)
                 b.Path.RemoveAt(0);
-            for (int i = b.Petals.Count - 1; i >= 0; i--)
-            {
-                var q = b.Petals[i];
-                if (now - q.T > q.Life)
-                {
-                    b.Petals.RemoveAt(i);
-                    continue;
-                }
-                float s = Mathf.Exp(-dt * 5f);
-                q.V = new Vector3(q.V.x * s, q.V.y * s, q.V.z * s - 26f * dt);
-                q.At += q.V * dt;
-                q.At.z = Mathf.Max(1.2f, q.At.z);
-                b.Petals[i] = q;
-            }
             return b;
         }
         static readonly int[] KtRound = { KtYaw, KtPitch, KtRoll };
@@ -394,27 +372,10 @@ namespace Arena
             msGloss = 0.25f;
         }
 
-        // --- The light behind the blade -------------------------------------------------------------------------------------------
+        // --- The ink behind the blade -------------------------------------------------------------------------------------------
 
-        const float KtLife = 0.24f;
+        const float KtLife = 0.192f;  // how long a stroke lasts
         static readonly Rgba KtInkCol = new Rgba(0.035f, 0.04f, 0.075f);
-
-        void KtShed(KtBody b, float t)
-        {
-            int n = b.Path.Count;
-            if (n < 3)
-                return;
-            var q = b.Path[n - 1];
-            Vector3 v = (q.Tip - b.Path[n - 3].Tip) / Mathf.Max(0.002f, q.T - b.Path[n - 3].T);
-            float r = Hash01(n * 1.7f + t * 91f), r2 = Hash01(n * 3.1f + t * 57f), r3 = Hash01(n * 5.3f + t * 23f);
-            if (v.magnitude > 900f)
-                v = v.normalized * 900f;
-            b.Petals.Add(new KtPetal
-            {
-                At = Vector3.Lerp(q.In, q.Tip, 0.35f + 0.75f * r), V = v * (0.12f + 0.22f * r2) + new Vector3((r - 0.5f) * 60f, (r2 - 0.5f) * 60f, 20f + 50f * r3),
-                T = t, Life = 0.5f + 0.5f * r3, Size = 2.9f + 2f * r2, Spin = r * 6f, Rose = q.Rose,
-            });
-        }
 
         /// Every swordsman's trails: `glow`: the additive pass (what shines), else the world's (what covers).
         void KtTrails(bool glow)
@@ -424,15 +385,10 @@ namespace Arena
             foreach (var p in game.Players.Values)
             {
                 var b = KtOf(p);
-                if (b != null && b.Path.Count + b.Petals.Count > 1)
+                if (b != null && b.Path.Count > 1)
                 {
                     EfBegin(p.Disp);
-                    if (KatanaTrail == 1)
-                        KtInk(b, glow);
-                    else
-                        KtMoon(b, glow, KatanaTrail == 2 ? 0.55f : 1f);
-                    if (!glow)
-                        KtPetals(b);
+                    KtInk(b, glow);
                     EfEnd();
                 }
             }
@@ -441,49 +397,18 @@ namespace Arena
         static Rgba KtLight(bool rose) => rose ? Game.KatanaRose : Game.KatanaSteel;
 
         /// How much of a point of the path is left: bright at the blade, gone at the tail.
-        float KtLeft01(KtPath q, float life) => q.E * Mathf.Clamp01(1f - (juiceClock - q.T) / life);
-
-        /// Moonlight: a clear film the blade leaves, brightest at its point, and beyond it a thin wind out to where the cut reaches.
-        void KtMoon(KtBody b, bool glow, float much)
-        {
-            for (int i = 1; i < b.Path.Count; i++)
-            {
-                KtPath p = b.Path[i - 1], q = b.Path[i];
-                float a = KtLeft01(p, KtLife), c = KtLeft01(q, KtLife);
-                if (a + c < 0.01f || (q.Tip - p.Tip).sqrMagnitude < 0.01f)
-                    continue;
-                Rgba col = KtLight(q.Rose), hot = col.Mix(Rgba.White, 0.6f);
-                Vector3 pi = Vector3.Lerp(p.Tip, p.In, 0.1f + 0.9f * a), qi = Vector3.Lerp(q.Tip, q.In, 0.1f + 0.9f * c);  // (thinner as it goes)
-                Vector3 pm = Vector3.Lerp(pi, p.Tip, 0.76f), qm = Vector3.Lerp(qi, q.Tip, 0.76f);
-                KtSlice(p, q);
-                Vector3 P0 = EfCam(pi), Q0 = EfCam(qi), P1 = EfCam(pm), Q1 = EfCam(qm), P2 = EfCam(p.Tip), Q2 = EfCam(q.Tip);
-                if (!glow)
-                {
-                    float k = 0.36f * much;
-                    EfQuadCam(P0, Q0, Q1, P1, EfInk(col.WithAlpha(0f)), EfInk(col.WithAlpha(0f)), EfInk(col.WithAlpha(k * c)), EfInk(col.WithAlpha(k * a)));
-                    EfQuadCam(P1, Q1, Q2, P2, EfInk(col.WithAlpha(k * a)), EfInk(col.WithAlpha(k * c)), EfInk(hot.WithAlpha(0.95f * much * c)), EfInk(hot.WithAlpha(0.95f * much * a)));
-                    continue;
-                }
-                float g = 0.55f * much;
-                EfQuadCam(P1, Q1, Q2, P2, EfInk(col.WithAlpha(0f)), EfInk(col.WithAlpha(0f)), EfInk(Rgba.White.WithAlpha(g * c * c)), EfInk(Rgba.White.WithAlpha(g * a * a)));
-                Vector3 P3 = EfCam(p.Far), Q3 = EfCam(q.Far);
-                EfQuadCam(P2, Q2, Q3, P3, EfInk(col.WithAlpha(0.18f * much * a * a)), EfInk(col.WithAlpha(0.18f * much * c * c)), EfInk(col.WithAlpha(0f)), EfInk(col.WithAlpha(0f)));
-                Vector3 P4 = Vector3.Lerp(P2, P3, 0.93f), Q4 = Vector3.Lerp(Q2, Q3, 0.93f);  // (the wind's edge: how far it cuts)
-                if ((q.Far - q.Tip).magnitude > 12f)
-                    EfQuadCam(P4, Q4, Q3, P3, EfInk(hot.WithAlpha(0.6f * much * a * a)), EfInk(hot.WithAlpha(0.6f * much * c * c)), EfInk(col.WithAlpha(0f)), EfInk(col.WithAlpha(0f)));
-            }
-        }
+        float KtLeft01(KtPath q) => q.E * Mathf.Clamp01(1f - (juiceClock - q.T) / KtLife);
 
         const int KtHairs = 9;
 
         /// Ink: a loaded brush: solid at the blade, its hairs parting as it dries, a line of the move's light along its edge.
         void KtInk(KtBody b, bool glow)
         {
-            const float life = KtLife * 0.8f, from = 0.48f;  // (a stroke of its outer half: what's under it still shows)
+            const float from = 0.48f;  // (a stroke of its outer half: what's under it still shows)
             for (int i = 1; i < b.Path.Count; i++)
             {
                 KtPath p = b.Path[i - 1], q = b.Path[i];
-                float a = KtLeft01(p, life), c = KtLeft01(q, life);
+                float a = KtLeft01(p), c = KtLeft01(q);
                 if (a + c < 0.01f || (q.Tip - p.Tip).sqrMagnitude < 0.01f)
                     continue;
                 Rgba col = KtLight(q.Rose);
@@ -515,26 +440,6 @@ namespace Arena
         {
             Vector3 m = (p.Tip + q.Tip + p.In + q.In) * 0.25f;
             EfSliceAt(new V2(m.x, m.y));
-        }
-
-        /// The petals it sheds: frost for the quick cuts, cherry for the big ones, turning over as they fall.
-        void KtPetals(KtBody b)
-        {
-            foreach (var q in b.Petals)
-            {
-                float age = juiceClock - q.T, a = Mathf.Clamp01((q.Life - age) / 0.2f), s = q.Spin + age * (6f + q.Spin);
-                Rgba col = KtLight(q.Rose).Mix(Rgba.White, 0.1f + 0.4f * Mathf.Abs(Mathf.Sin(s)));
-                Vector3 x = new Vector3(Mathf.Cos(s), Mathf.Sin(s * 0.7f), 0.5f * Mathf.Sin(s)).normalized * q.Size, y = Vector3.Cross(x.normalized, new Vector3(Mathf.Sin(s * 1.3f), 0.4f, 0.8f)).normalized * (q.Size * 0.7f);
-                EfSliceAt(new V2(q.At.x, q.At.y));
-                Color ink = EfInk(col.WithAlpha(a)), tip = EfInk(col.Mix(Rgba.White, 0.5f).WithAlpha(a));
-                Vector3 l = EfCam(q.At - x), r = EfCam(q.At + x * 0.62f);  // (its stem, and the notch between its two lobes)
-                for (int m = -1; m <= 1; m += 2)
-                {
-                    Vector3 wide = EfCam(q.At + x * 0.2f + y * m), lobe = EfCam(q.At + x + y * (0.55f * m));
-                    EfTriCam(l, wide, lobe, ink, tip, tip);
-                    EfTriCam(l, lobe, r, ink, tip, tip);
-                }
-            }
         }
     }
 }

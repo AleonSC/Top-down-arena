@@ -1,12 +1,11 @@
 using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Reflection; using Arena; using UnityEngine;
-// KATANACLIP=<trail 0-2>[,<every>[,<from>,<to>]] (GPU=1 VIEW=3d; katana.sh runs it and makes the videos): you with the Katana in the 3D view, three grunts to cut
+// KATANACLIP=<every>[,<from>,<to>] (GPU=1 VIEW=3d; katana.sh runs it and makes the videos): you with the Katana in the 3D view, three grunts to cut
 // (they don't die): the whole combo, the quick slashes started again by the parry three times, then dashes back and forth. Each frame as it goes to the
 // graphics card (x-000.gpu, ...), and x.steps: the step each shows. KATANAZOOM (default 2.5), KATANAHP=<health> (they die). REDUCED=1: Reduced effects.
 static partial class Shot {
   static bool KatanaClip(string name, Action frame) {
     var env = Environment.GetEnvironmentVariable("KATANACLIP"); if (env == null) return false;
-    var q = env.Split(',').Select(int.Parse).ToArray(); int every = q.Length > 1 ? q[1] : 1, from = q.Length > 2 ? q[2] : 0, to = q.Length > 3 ? q[3] : 400;
-    ArenaApp.KatanaTrail = q[0];
+    var q = env.Split(',').Select(int.Parse).ToArray(); int every = q[0], from = q.Length > 1 ? q[1] : 0, to = q.Length > 2 ? q[2] : 400;
     const BindingFlags inst = BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance;
     float zoom = float.Parse(Environment.GetEnvironmentVariable("KATANAZOOM") ?? "2.5", System.Globalization.CultureInfo.InvariantCulture), hp = float.Parse(Environment.GetEnvironmentVariable("KATANAHP") ?? "0");
     var g = host.Game; g.Bot = false; var w = Defs.WeaponOf(WeaponId.Katana);
