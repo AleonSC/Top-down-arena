@@ -487,7 +487,9 @@ namespace Arena
             float ang, reach, bend;
             if (!MeleeRest(p, WeaponId.Greatsword, out ang, out reach, out bend) || MeleeSwingShowing(p) || GreatPoseShowing(p))
                 return;
+            wpRest = 0;
             DrawMeleeModel(WeaponId.Greatsword, p.Disp, ang, reach, 1f, GreatMoon, false, bend, ArmColor(p.Id));
+            wpRest = -1;
         }
 
         /// True while a step's own pose, or the Moonwheel draws the sword.

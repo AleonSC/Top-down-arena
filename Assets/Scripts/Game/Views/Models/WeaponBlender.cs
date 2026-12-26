@@ -77,13 +77,18 @@ namespace Arena
                 return false;
             if (wpItems.Count > 0 && wpP != p)
                 WpFlush();
-            wpP = p; wpO = o; wpOn = true;
+            wpP = p; wpO = o; wpOn = true; wpRested = false;
             WpPlain();
             wpA = alpha;
             return true;
         }
 
-        void WpDone() => wpOn = false;
+        void WpDone()
+        {
+            wpOn = false;
+            if (wpRest >= 0)
+                WpStance();  // (ReadyStance.cs)
+        }
 
         void WpPlain()
         {

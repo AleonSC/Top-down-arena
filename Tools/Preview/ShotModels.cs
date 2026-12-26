@@ -78,9 +78,10 @@ partial class Shot {
       var at = mid + new V2((i % cols - (cols - 1) / 2f) * gap, (i / cols - (rows - 1) / 2f) * gap);
       float face = MathX.Pi / 2f + num("MODELTURN", 0f);
       try {
-        if (parts[0] == "players") {  // (MODELSHEET=players[:Knight/Tank,Ninja/Dps/2,Ninja/Dps/Katana]: a class, its role and weapon, by number or name, ~y<rad>: turned so far; MODELPOSE=walk)
-          var turned = names[i].Split('~'); var kr = turned[0].Split('/'); if (turned.Length > 1) face += float.Parse(turned[1].Substring(1), ic); var role = (Role)Enum.Parse(typeof(Role), kr[1]); var kit = (Kit)Enum.Parse(typeof(Kit), kr[0]);
+        if (parts[0] == "players") {  // (MODELSHEET=players[:Knight/Tank,Ninja/Dps/2,Ninja/Dps/Katana]: a class, its role and weapon, by number or name, ~y<rad>: turned so far, ~HamStance=1: a field of its own; MODELPOSE=walk)
+          var turned = names[i].Split('~'); var kr = turned[0].Split('/'); foreach (var how in turned.Skip(1)) if (how[0] == 'y') face += float.Parse(how.Substring(1), ic); var role = (Role)Enum.Parse(typeof(Role), kr[1]); var kit = (Kit)Enum.Parse(typeof(Kit), kr[0]);
           g.Players[700 + i] = new Player { Id = 700 + i, Name = "", Role = role, Def = Defs.Get(role), Kit = kit, Weapon = kr.Length > 2 && Enum.TryParse(kr[2], out WeaponId held) && !char.IsDigit(kr[2][0]) ? Defs.WeaponOf(held) : Defs.Weapon(role, kit, kr.Length > 2 ? int.Parse(kr[2]) : 0), Pos = at, Disp = at, Aim = face, Hp = 100f, MaxHp = 100f };
+          foreach (var how in turned.Skip(1).Where(h => h.Contains('='))) { var kv = how.Split('='); var at1 = typeof(Player).GetField(kv[0]); at1.SetValue(g.Players[700 + i], Convert.ChangeType(kv[1], at1.FieldType, ic)); }
           if (Environment.GetEnvironmentVariable("MODELPOSE") == "walk") {
             var feel = Activator.CreateInstance(typeof(ArenaApp).GetNestedType("FeelState", System.Reflection.BindingFlags.NonPublic));
             Action<string, object> put = (n, v) => feel.GetType().GetField(n).SetValue(feel, v);

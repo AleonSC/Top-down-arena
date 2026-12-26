@@ -69,6 +69,15 @@ namespace Arena
             return q;
         }
 
+        /// How far the hammer is held at its rest stance (ReadyStance.cs): out of it as it's raised, back in it by the time it re-forms.
+        static float HammerAtRest(HammerPoseData q)
+        {
+            if (q.Mode < 0)
+                return 1f;
+            float back = q.Mode == 0 ? Game.HammerThrowRelease : Game.HammerSlamHold;
+            return q.Age < back ? 1f - Mathf.SmoothStep(0f, 1f, q.Age / 0.12f) : Mathf.SmoothStep(0f, 1f, (q.Age - back) / 0.15f);
+        }
+
         // A point of the hammer's own frame (the haft runs -20..16, the head sits at +16, 24 across), rotated and scaled.
         static void HamPt(float ang, float k, float x, float y, out float ox, out float oy)
         {

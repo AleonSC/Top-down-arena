@@ -79,8 +79,10 @@ namespace Arena
             float reach = Game.HamReach(p, 0);
             if (p.Id == game.MyId)
                 HamReachHint(p, reach, t);
+            wpRest = target > 0f ? 1 : 2;  // (ReadyStance.cs)
             HammerAt(p.Disp, p.Aim + cur + 0.03f * Mathf.Sin(t * 2.2f), HammerSwingMotion.RestLift + 0.02f * Mathf.Sin(t * 2.6f),
                 reach * HammerSwingMotion.RestK, 1f, true, p.Def.Color, 1f, 1f);
+            wpRest = -1;
             return true;
         }
 

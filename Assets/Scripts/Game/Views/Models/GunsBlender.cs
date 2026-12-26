@@ -29,7 +29,7 @@ namespace Arena
             S3Frame(rh, yawR);
             switch (id)
             {
-                case WeaponId.TwinRifle: case WeaponId.TwinRifleAuto:
+                case WeaponId.TwinRifle: case WeaponId.TwinRifleAuto: case WeaponId.OutOfAmmo:
                     S3Frame(gunR, yawR); GnPut("TwinRifle");
                     S3Frame(gunL, yawL); GnPut("TwinRifle");
                     break;
@@ -98,6 +98,21 @@ namespace Arena
             }
             WpPlain();
             return true;
+        }
+
+        /// Out of Ammo's knife in the hand at `rh`, its blade along `yaw`: gold through a cut.
+        void GnKnife(Vector3 rh, float yaw, bool hot, ref float glow, ref Vector3 glowAt, ref Rgba glowCol)
+        {
+            WpPlain();
+            S3Frame(rh, yaw);
+            GnPut("AmmoKnife");
+            if (hot)
+            {
+                wpTint = new Rgba(1.5f, 1.15f, 0.5f);
+                glow = 1.1f; glowAt = G(11f, 0f, 0.5f); glowCol = MGold;
+            }
+            GnPut("AmmoKnifeBlade");
+            WpPlain();
         }
 
         /// A Twin Rifle's mechanical arm, from the shoulder pad to its mount: two segments, a joint at each end (S3MechArm).

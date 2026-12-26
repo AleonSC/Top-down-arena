@@ -43,6 +43,7 @@ namespace Arena
             public WeaponId Weapon;
             public readonly FlowHand Right = new FlowHand(), Left = new FlowHand(), Both = new FlowHand(), End = new FlowHand();
             public bool Joined;               // it was in both hands last frame
+            public bool Rested;               // it was at its stance then (ReadyStance.cs)
             public readonly Dictionary<string, Vector3> Long = new Dictionary<string, Vector3>();  // a part's length shown, its speed, the frame
         }
         readonly Dictionary<int, FlowBody> flowBodies = new Dictionary<int, FlowBody>();
@@ -66,6 +67,7 @@ namespace Arena
         static bool FlowsItself(WeaponId id) => id == WeaponId.TwinBlades || id == WeaponId.Greatsword || id == WeaponId.Nodachi || id == WeaponId.Quarterstaff || id == WeaponId.Vowguard
             || id == WeaponId.Lightbringer || id == WeaponId.Lance || id == WeaponId.Rapier || id == WeaponId.BulwarkBarrier || id == WeaponId.Kusarigama;
         float flowJump = FlowJump;
+        bool flowStance;                                 // into or out of its stance this frame: a jump, however short
 
         void FlowPose(Player p)
         {
@@ -79,6 +81,8 @@ namespace Arena
                 b.Right.Frame = b.Left.Frame = b.Both.Frame = b.End.Frame = -99;
                 b.Long.Clear();
             }
+            flowStance = b.Rested != wpRested;
+            b.Rested = wpRested;
             int r = -1, l = -1, end = -1;
             for (int i = 0; i < wpItems.Count; i++)
             {
@@ -254,10 +258,10 @@ namespace Arena
                     }
                 }
                 float far = by.magnitude, last = was.magnitude;
-                bool carriesOn = Vector3.Dot(by, was) > 0.4f * far * last && far < last * 1.6f + 6f || (by - was).sqrMagnitude < flowJump * flowJump
-                    || (h.Jumped || gap > 1) && far < FlowSwing * gap || flies && last > 15f && far < FlowFlight;
+                bool carriesOn = !flowStance && (Vector3.Dot(by, was) > 0.4f * far * last && far < last * 1.6f + 6f || (by - was).sqrMagnitude < flowJump * flowJump
+                    || (h.Jumped || gap > 1) && far < FlowSwing * gap || flies && last > 15f && far < FlowFlight);
                 float k = lit ? FlowCut : Mathf.Lerp(FlowRest, FlowCut, far / dt / FlowCutSpeed);
-                if (far > flowJump * 0.6f && !carriesOn)
+                if (far > (flowStance ? 3f : flowJump * 0.6f) && !carriesOn)
                 {
                     h.Jumped = true;
                     // From where it was shown, going on as it went

@@ -92,7 +92,9 @@ namespace Arena
                     DrawNodCone(p, o, p.Aim, fx.T, step);
                 DrawNodTrail(o, aim, step, p.NodStance, fx.T, v.From);
             }
+            wpRest = step == null ? p.NodStance : -1;
             DrawNodBlade(o, aim, now, p.NodStance);
+            wpRest = -1;
             DrawNodPips(p, t);
         }
 
