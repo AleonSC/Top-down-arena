@@ -6,7 +6,8 @@ namespace Arena
     /// Pulse). The held hammer reads its pose from the owner's FxKind.HammerThrow effect (DrawStormHammerHeld, called from DrawHeld
     /// in CharacterModels.cs): it rises over the shoulder and swells, snaps forward and is gone from the hand as the projectile
     /// leaves, then re-forms; for the slam it is raised, driven into the floor ahead and left there before re-forming. (The 3D view: overhead in both
-    /// hands, then down on its face where the shockwave starts, HammerSlams.) The thrown
+    /// hands, then down on its face where the shockwave starts, HammerSlamHeld,
+    /// and standing there wherever its owner goes, DrawHammerPlanted.) The thrown
     /// hammer is Thunderhead (DrawStormHammer, WorldShots.cs: a big steel hammer with a storm cloud trail and forks to the floor).
     /// The slam's shockwave is Pulse (FxKind.HammerSlam: a bright ring crawling with forks over a disc of static, a flash, a crater
     /// and cracks that cool), drawn in three passes: DrawStormSlamFloor (crater and cracks, under everything), DrawHammerSlamFx
@@ -71,7 +72,7 @@ namespace Arena
         }
 
         /// How far the hammer is held at its rest stance (ReadyStance.cs): a throw takes it out of it, and it's back in it by the time it
-        /// re-forms. (A slam has holds of its own: HammerSlams.)
+        /// re-forms. (A slam has holds of its own: HammerSlamHeld.)
         float HammerAtRest(HammerPoseData q)
         {
             if (q.Mode < 0 || !fxOn)
@@ -97,37 +98,117 @@ namespace Arena
                 Span = Mathf.Lerp(a.Span, b.Span, k), Slide = Mathf.Lerp(a.Slide, b.Slide, k), Size = b.Size };
         }
 
-        /// How `p` holds the hammer through a slam in the 3D view; false: not slamming.
-        bool HammerSlams(Player p, out HammerHold h)
+        const float HammerSlamSize = 2.2f;  // (as HammerPoseOf has it from the raise on)
+
+        /// Down on the crater, in the frame of its owner as they stood at the impact.
+        static HammerHold HammerLow(float u)
         {
-            h = default(HammerHold);
-            if (!fxOn || !WpReady || p == null || p.Weapon == null || p.Weapon.Id != WeaponId.StormHammer)
-                return false;
-            var q = HammerPoseOf(p);
-            if (q.Mode != 1)
-                return false;
-            const float headAt = 16f, face = 14.2f;  // (in the hammer's own units: the head's middle up the haft, its faces out from it)
-            float size = q.Scale / MsHeroU, u = p.Def.BodyR / 18f * MsHeroU;
+            const float headAt = 16f, face = 14.2f, size = HammerSlamSize / MsHeroU;  // (in the hammer's own units: the head's middle up the haft, its faces out from it)
+            Vector3 hand = new Vector3(-2f, 13f, 16f), to = new Vector3(Game.HammerSlamReach / u, 0f, face * size) - hand, down = to.normalized;
+            return new HammerHold { R = hand, X = down, Y = Vector3.Cross(Vector3.up, down).normalized, Span = 17f, Slide = to.magnitude - headAt * size, Size = size };
+        }
+
+        static HammerHold HammerRest(float size)
+        {
             var st = WpStances[WeaponId.StormHammer][0];
             Vector3 way = (st.L - st.R).normalized;
-            var rest = new HammerHold { R = st.R, X = way, Y = Vector3.Cross(Vector3.forward, way).normalized, Span = (st.L - st.R).magnitude, Slide = st.Slide, Size = size };
+            return new HammerHold { R = st.R, X = way, Y = Vector3.Cross(Vector3.forward, way).normalized, Span = (st.L - st.R).magnitude, Slide = st.Slide, Size = size / MsHeroU };
+        }
+
+        static float HammerUnit(Player p) => p.Def.BodyR / 18f * MsHeroU;
+
+        /// `p` is slamming, in the 3D view.
+        bool HammerSlams(Player p, out HammerPoseData q)
+        {
+            q = default(HammerPoseData);
+            if (!fxOn || !WpReady || p == null || p.Weapon == null || p.Weapon.Id != WeaponId.StormHammer)
+                return false;
+            q = HammerPoseOf(p);
+            return q.Mode == 1;
+        }
+
+        /// The hammer in its hands through a slam: up, down, and back at rest as it re-forms.
+        HammerHold HammerSlamHeld(Player p, HammerPoseData q)
+        {
+            if (q.Age >= Game.HammerSlamHold)
+                return HammerRest(q.Scale);
             Vector3 up = new Vector3(-0.34f, -0.27f, 0.9f).normalized;
-            var high = new HammerHold { R = new Vector3(10f, 5f, 42f), X = up, Y = Vector3.Cross(Vector3.up, up).normalized, Span = 14.5f, Slide = 19f, Size = size };
+            var high = new HammerHold { R = new Vector3(10f, 5f, 42f), X = up, Y = Vector3.Cross(Vector3.up, up).normalized, Span = 14.5f, Slide = 19f, Size = q.Scale / MsHeroU };
             if (q.Age < Game.HammerSlamRaise)
+                return HammerMix(HammerRest(q.Scale), high, EaseOut3(q.Age / Game.HammerSlamRaise));
+            float k = Mathf.Clamp01((q.Age - Game.HammerSlamRaise) / (Game.HammerSlamWind - Game.HammerSlamRaise));
+            return HammerMix(high, HammerLow(HammerUnit(p)), k * k * k);
+        }
+
+        /// The crater of the slam `p` is in, once it has landed (its own: the one as old as it should be); null: not yet.
+        Effect HammerCrater(HammerPoseData q)
+        {
+            Effect at = null;
+            float since = q.Age - Game.HammerSlamWind;
+            if (q.Mode != 1 || since < 0f)
+                return null;
+            foreach (var fx in FxOf(FxKind.HammerSlam))
+                if (fx.Kind == FxKind.HammerSlam && (at == null || Mathf.Abs(fx.T - since) < Mathf.Abs(at.T - since)))
+                    at = fx;
+            return at;
+        }
+
+        /// It stands in its crater, out of its owner's hands (DrawHammerPlanted).
+        static bool HammerPlanted(HammerPoseData q, Effect crater) => crater != null && q.Age < Game.HammerSlamHold;
+
+        /// The figure's hands through a slam (PvFigureArms): on the haft, also where it stands in the floor for as long as it's in reach.
+        void HammerHands(Player p)
+        {
+            if (!HammerSlams(p, out var q))
+                return;
+            var crater = HammerCrater(q);
+            if (crater == null)
             {
-                h = HammerMix(rest, high, EaseOut3(q.Age / Game.HammerSlamRaise));
-                return true;
+                HammerGrip(HammerSlamHeld(p, q), 1f);
+                return;
             }
-            Vector3 hand = new Vector3(-2f, 13f, 16f), to = new Vector3(Game.HammerSlamReach / u, 0f, face * size) - hand, down = to.normalized;
-            var low = new HammerHold { R = hand, X = down, Y = Vector3.Cross(Vector3.up, down).normalized, Span = 17f, Slide = to.magnitude - headAt * size, Size = size };
-            if (q.Age < Game.HammerSlamHold)
+            float u = HammerUnit(p);
+            var low = HammerLow(u);
+            V2 dir = (crater.Pos - crater.Pos2).Normalized(), side = new V2(-dir.Y, dir.X), f = V2.FromAngle(mAim), r = new V2(-f.Y, f.X);
+            Vector3 was = low.R, at = KtArena(low.R, dir, side) * u, x = KtArena(low.X, dir, side);
+            V2 to = crater.Pos2 + new V2(at.x, at.y) - mO;
+            low.R = new Vector3((to.X * f.X + to.Y * f.Y) / u, (to.X * r.X + to.Y * r.Y) / u, low.R.z);
+            low.X = new Vector3(x.x * f.X + x.y * f.Y, x.x * r.X + x.y * r.Y, x.z);
+            HammerGrip(low, 1f - Mathf.SmoothStep(0f, 1f, ((low.R - was).magnitude - 2f) / 14f));
+            if (q.Age >= Game.HammerSlamHold)
+                HammerGrip(HammerRest(q.Scale), Mathf.SmoothStep(0f, 1f, (q.Age - Game.HammerSlamHold) / 0.15f));
+        }
+
+        void HammerGrip(HammerHold h, float k)
+        {
+            figR = Vector3.Lerp(figR, h.R, k); figL = Vector3.Lerp(figL, h.R + h.X * h.Span, k);
+            heroRodR = Vector3.Lerp(heroRodR, h.X, k).normalized; heroRodL = Vector3.Lerp(heroRodL, h.X, k).normalized;
+        }
+
+        /// How far it's turned about its haft (WpItem.Roll).
+        static float HammerRoll(HammerHold h)
+        {
+            Vector3 y = Vector3.Cross(Vector3.forward, h.X).normalized, z = Vector3.Cross(h.X, y);
+            return Mathf.Atan2(Vector3.Dot(h.Y, z), Vector3.Dot(h.Y, y));
+        }
+
+        static Rgba HammerRunes(HammerPoseData q, float t) => HammerBlue.Mix(Rgba.White, 0.3f + 0.5f * q.Charge * (0.6f + 0.4f * Mathf.Sin(t * 40f))).WithAlpha(1f);
+
+        /// The hammer that made this crater, standing in it wherever its owner goes, until it re-forms in their hands (the 3D view).
+        void DrawHammerPlanted(Effect crater)
+        {
+            foreach (var p in game.Players.Values)
             {
-                float k = Mathf.Clamp01((q.Age - Game.HammerSlamRaise) / (Game.HammerSlamWind - Game.HammerSlamRaise));
-                h = HammerMix(high, low, k * k * k);
+                if (!HammerSlams(p, out var q) || HammerCrater(q) != crater || !HammerPlanted(q, crater))
+                    continue;
+                float u = HammerUnit(p);
+                var h = HammerLow(u);
+                V2 dir = (crater.Pos - crater.Pos2).Normalized(), side = new V2(-dir.Y, dir.X);
+                Vector3 at = KtArena(h.R + h.X * h.Slide, dir, side) * u, x = KtArena(h.X, dir, side);
+                V2 o = crater.Pos2 + new V2(at.x, at.y), way = new V2(x.x, x.y);
+                WpLoose("StormHammer", o, way.Angle, at.z, 1f, u * h.Size, HammerRoll(h), x.z / way.Length, "StormRunes", 0f, MsHeroEdge(p.Def.Color), HammerRunes(q, game.AnimT));
+                return;
             }
-            else
-                h = HammerMix(low, rest, Mathf.SmoothStep(0f, 1f, (q.Age - Game.HammerSlamHold) / 0.15f));
-            return true;
         }
 
         // A point of the hammer's own frame (the haft runs -20..16, the head sits at +16, 24 across), rotated and scaled.
@@ -292,6 +373,7 @@ namespace Arena
         {
             if (!fxOn)
                 return;
+            DrawHammerPlanted(fx);
             float a = fx.T;
             V2 c = fx.Pos;
             for (int d = 0; d < 14 && a < 0.9f; d++)                                      // chips thrown up

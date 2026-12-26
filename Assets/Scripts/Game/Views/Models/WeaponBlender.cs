@@ -302,7 +302,8 @@ namespace Arena
         int wpLoose, wpLooseFrame = -1;
 
         /// A weapon by itself at `at`, `z` px off the floor, pointing along `ang`: thrown, or lying there. False: draw it as before.
-        bool WpLoose(string part, V2 at, float ang, float z, float alpha = 1f, float px = 1f, float roll = 0f, float slope = 0f, string more = null, float spin = 0f)
+        /// `more`: another part of it (lit by `moreHot`); `edge`: its outline.
+        bool WpLoose(string part, V2 at, float ang, float z, float alpha = 1f, float px = 1f, float roll = 0f, float slope = 0f, string more = null, float spin = 0f, Rgba? edge = null, Rgba? moreHot = null)
         {
             var g = WpReady && !rlOn ? WpFind(part, Kit.Knight) : null;
             if (g == null || alpha <= 0.02f)
@@ -314,13 +315,16 @@ namespace Arena
                 wpLooseFrame = Time.frameCount;
                 wpLoose = 0;
             }
-            WpBegin(at, ang, MsHeroU, new Rgba(0.9f, 0.93f, 1f), out var keep);
+            WpBegin(at, ang, MsHeroU, edge ?? new Rgba(0.9f, 0.93f, 1f), out var keep);
             mAlpha = alpha;
             var w = new WpItem { G = g, Px = px, Sx = 1f, Tint = wpTint, Hot = wpHot, Roll = roll };
             Vector3 up = V3(0f, 0f, z / mU), x = V3(Mathf.Cos(spin), Mathf.Sin(spin), slope).normalized;
             WpDraw(w, up, x, px / mU);
             if (more != null && (w.G = WpFind(more, Kit.Knight)) != null)
+            {
+                w.Hot = moreHot ?? w.Hot;
                 WpDraw(w, up, x, px / mU);
+            }
             MsEnd(MsHeroIds - 4000000 - wpLoose++, ang, 0);
             WpEnd(keep);
             wpTint = Rgba.White; wpHot = default(Rgba);
