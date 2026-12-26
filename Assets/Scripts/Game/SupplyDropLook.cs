@@ -36,6 +36,11 @@ namespace Arena
                 // the crate's shadow grows as it comes down, the crate and chute over it
                 Circle(c, 6f + 24f * f, new Rgba(0f, 0f, 0f, 0.15f + 0.3f * f), 24);
                 float fall = (1f - f) * (1f - f) * 520f;
+                if (AbThing("SupplyCrate"))  // (Views/Models/AbilityEngines.cs)
+                {
+                    AbCrate("SupplyCrate", z, fall, 0f, 1f, SupplyGreen, t);
+                    return;
+                }
                 V2 at = c + new V2(0f, -fall);
                 float s = 0.6f + 0.4f * f;
                 Line(at + new V2(-18f, -14f) * s, at + new V2(0f, -64f) * s, 1f, new Rgba(0.75f, 0.85f, 1f, 0.5f));
@@ -109,7 +114,10 @@ namespace Arena
                     Arc(p.Pos, r + 3f, 1.5f, SupplyGreen.WithAlpha(0.5f), 6, t * 3f, 1.2f);
             }
 
-            DrawSupplyCrate(c, 1f, open, fade);
+            if (AbThing("SupplyCrate"))
+                AbCrate("SupplyCrate", z, 0f, open, fade, SupplyGreen, t);
+            else
+                DrawSupplyCrate(c, 1f, open, fade);
         }
 
         /// The crate: olive with its straps crossed while shut; `open` (0-1) lets its four sides fall flat, showing the medkits.

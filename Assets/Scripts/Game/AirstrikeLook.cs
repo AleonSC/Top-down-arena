@@ -120,6 +120,7 @@ namespace Arena
             }
 
             // Bombs falling, their shadows growing under them.
+            bool made = AbThing("Jet");  // (Views/Models/AbilityEngines.cs)
             for (int i = 0; i < bombs; i++)
             {
                 float u = (age - (Game.AirBombTime(i) - Game.AirFall)) / Game.AirFall;
@@ -127,6 +128,11 @@ namespace Arena
                     continue;
                 V2 g = from + dir * Game.AirBombAlong(i);
                 Circle(g, 5f + 8f * u, new Rgba(0f, 0f, 0f, 0.3f + 0.3f * u), 12);
+                if (made)
+                {
+                    AbAirBomb(g - dir * (50f * (1f - u)), dir, u, i);
+                    continue;
+                }
                 V2 b = g - dir * (50f * (1f - u)) + new V2(0f, -55f * (1f - u));
                 Line(b - dir * (10f - 2f * u), b + dir * (10f - 2f * u), 10f - 2f * u, AirBomb);
                 Line(b - dir * 14f + side * 5f, b - dir * 14f - side * 5f, 4f, AirBomb.Darkened(0.4f));
@@ -138,6 +144,11 @@ namespace Arena
             {
                 V2 c = from + dir * js;
                 DrawJetShape(c + new V2(55f, 75f), dir, side, 1.15f, new Rgba(0f, 0f, 0f, 0.38f), new Rgba(0f, 0f, 0f, 0.38f), new Rgba(0f, 0f, 0f, 0f));
+                if (made)
+                {
+                    AbJet(c, dir, game.AnimT);
+                    return;
+                }
                 for (int k = 1; k < 24; k++)
                     for (int sgn = -1; sgn <= 1; sgn += 2)
                     {

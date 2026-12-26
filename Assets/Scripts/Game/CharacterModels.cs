@@ -217,6 +217,14 @@ namespace Arena
                 DrawRocketArms(p, K, ry);
                 PvFigureHead(sh);
                 ModelHead(p, kit, role, K, RC, r, sh, t);
+                if (AbThing("RocketPod"))  // (Views/Models/AbilityEngines.cs)
+                {
+                    V2 at = mO;
+                    float unit = mU;
+                    PvFigureEnd();
+                    AbRocketTube(p, at, unit, t);
+                    return;
+                }
                 PvFigureShoulder();
                 DrawRocketTube(p);
                 PvFigureEnd();

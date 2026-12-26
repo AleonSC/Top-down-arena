@@ -50,8 +50,14 @@ namespace Arena
                 return;
             DrawTurretBrass();
             DrawTurretTracers();
+            bool made = AbThing("DeployTurret");  // (Views/Models/AbilityEngines.cs)
             foreach (var v in dtVis.Values)
             {
+                if (made)
+                {
+                    AbDeployTurret(v, t);
+                    continue;
+                }
                 float dtUp = v.Age < Game.DtLand ? (1f - v.Age * v.Age / (Game.DtLand * Game.DtLand)) * 200f : 0f;  // (the crate coming down)
                 PvDrawnUp(v.Z.Pos, 26f, dtUp, 1.2f);  // (the 3D view: solid, Views/Models/ReliefThings.cs)
                 DrawDeployTurretBody(v, t);

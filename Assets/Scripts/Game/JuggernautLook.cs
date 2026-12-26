@@ -111,6 +111,11 @@ namespace Arena
                     Arc(p.Disp, r + 5f, 3.5f, new Rgba(0.62f, 0.66f, 0.7f, 0.8f * alpha), 28);
                 return;
             }
+            if (AbThing("JuggPlate"))  // (Views/Models/AbilityEngines.cs)
+            {
+                AbJuggernaut(p, v, r, t, alpha);
+                return;
+            }
             float since = t - v.OnAt;
             for (int k = 0; k < JuggPlates; k++)
             {

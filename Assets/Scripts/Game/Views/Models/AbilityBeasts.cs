@@ -18,6 +18,8 @@ namespace Arena
                 case MinionKind.BroodQueen: return BmSpider("BroodQueen", m.Stacks == 1 ? t * 9f + m.Id : m.Stacks == 2 ? Mathf.Sin(t * 3f) * 0.6f : t * 2f, 0f, Mathf.Clamp01(m.Wind));
                 case MinionKind.Bat: return BmBat(m, t);
                 case MinionKind.BloodImp: return BmImp(m, t);
+                case MinionKind.Turret: return BmSentry(m);
+                case MinionKind.VectorBlock: return BmVectorBlock(m);
             }
             return false;
         }

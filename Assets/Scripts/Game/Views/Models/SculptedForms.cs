@@ -178,6 +178,13 @@ namespace Arena
                 FormDone(at, mode);
                 return;
             }
+            if (BmAb("LiteralTank"))
+            {
+                AbLiteralTank(hull - p.Aim, kick, roll, sway, wreck, LtkWarn);
+                MsThingEnd();
+                FormDone(at, mode);
+                return;
+            }
             msGloss = 0.3f;
             for (int s = -1; s <= 1; s += 2)
             {

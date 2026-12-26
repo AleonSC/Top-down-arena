@@ -58,8 +58,14 @@ namespace Arena
             foreach (var kv in heliVis)
                 DrawHeliShadow(kv.Value);
             DrawHeliBrass(true);
+            bool made = AbThing("Helicopter");  // (Views/Models/AbilityEngines.cs)
             foreach (var kv in heliVis)
             {
+                if (made)
+                {
+                    AbHelicopter(kv.Value, t);
+                    continue;
+                }
                 PvBeast(kv.Value.Pos, 34f * HeliK(kv.Value), 70f * kv.Value.Alt);  // (the 3D view: solid, up in the air, Views/Models/ReliefThings.cs)
                 DrawHeli(kv.Value, t);
                 PvFloor();
