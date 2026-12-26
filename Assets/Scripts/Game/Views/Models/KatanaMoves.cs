@@ -254,6 +254,13 @@ namespace Arena
                     v[k] = b.From[k] + (v[k] - b.From[k]) * into;
         }
 
+        /// Where its feet stand in the guard (WalkMotion.cs).
+        static void KtStand(out V2 right, out V2 left)
+        {
+            var c = KtClipOf(0);
+            right = new V2(c.At(KtFootR, 0f, 0f), c.At(KtFootR + 1, 0f, 0f)); left = new V2(c.At(KtFootL, 0f, 0f), c.At(KtFootL + 1, 0f, 0f));
+        }
+
         static float KtSoft(float u)
         {
             u = Mathf.Clamp01(u);

@@ -55,6 +55,8 @@ the Security Guard, the Taser Guard, the Gas Grenadier and the Turnkey, Dec 25; 
 - **A clip on part of the body:** `FigurePose(m, clip, at, k, "spine")` moves only that bone and what hangs on it, so it can swing or throw while its legs run on.
 - **Officers** (`officers.py`): one uniform, cap, belt and hard-edged gear (`block`) for the Security Guard, the Taser Guard and the Gas Grenadier; the Turnkey borrows its cut. A gun is held by the
   lineup's own grips (`Held`, `prisonfolk.py`): where it is and points places both hands.
+- **Feet stay where they land**: a foot on the floor goes back exactly as fast as the body goes on. Players: `WalkMotion` (Core), drawn by `BmHero`. An enemy with a leg code of its own: take `MsFoot`'s
+  place and height for each foot after `MsWalk`, never a sine of the walk (it slid two thirds of the way). Look at it with `WALKTILT=78 WALKZOOM=6 Tools/Preview/walk.sh <out> <EnemyType>`.
 - **Walking one way, facing another** (`FigureGait`, `SecurityGuardModel.cs`): the hips and legs turn toward where it goes and step backward when it backs off, while the chest, head and gun stay on you.
 - **Things that come and go** have a material of their own, left out when it isn't there: the Security Guard's magazine in the reload, the Gas Grenadier's canister once thrown (it's a model of its own in the air:
   `MsFlyingCanister`), the Turnkey's trap and peg.

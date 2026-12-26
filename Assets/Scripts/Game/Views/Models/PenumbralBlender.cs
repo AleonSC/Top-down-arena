@@ -212,7 +212,7 @@ namespace Arena
             BmCloth("cape", chest, V3(0f, 0f, 34f), trail + V3(-0.5f, 0f, 0f), 0.5f + 0.8f * amt, t + e.Id, 1f, 0.8f, 0f, -0.6f);
             for (int s = -1; s <= 1; s += 2)
             {
-                float k = swing * s * 7.5f * amt, high = Mathf.Max(0f, Mathf.Cos(swing * 1.57f)) * (s * swing > 0f ? 3f : 0f) * amt;
+                float k = MsFoot(s, 7.5f, 3.9f, amt, out float high);
                 Vector3 foot = V3(mv.X * k, s * 7f + mv.Y * k, 4f + high);
                 foot = BmLimb("thigh", "shin", 7.6f, 7.6f, hips.At(V3(0f, s * 4.9f, 17.4f)), foot, V3(1f, 0.22f * s, 0f), out _);
                 BmHang("boot", BmAt(foot, 0.06f * high, 0.16f * s));
@@ -250,7 +250,7 @@ namespace Arena
             float b = Mathf.Abs(swing) * amt * 1.4f + (planted ? -2f : 0f);
             for (int s = -1; s <= 1; s += 2)
             {
-                float k = swing * s * 6f * amt, high = Mathf.Max(0f, Mathf.Cos(swing * 1.57f)) * (s * swing > 0f ? 2.6f : 0f) * amt;
+                float k = MsFoot(s, 6f, 3.4f, amt, out float high);
                 BmHang("foot", BmAt(V3(3f + mv.X * k, s * 12f + mv.Y * k, 5f + high), 0.05f * high, 0.10f * s), -0.4f);
             }
             var slab = BmBone.Root.Turn(Vector3.zero, -0.08f + 0.03f * mv.X * amt, 0.03f * swing * amt, 0.05f * swing * amt + shake, V3(4f, 0f, 27f + b));

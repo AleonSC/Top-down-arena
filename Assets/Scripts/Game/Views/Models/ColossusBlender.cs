@@ -74,7 +74,7 @@ namespace Arena
                     BmHang("thigh" + n, BmBone.Root.Turn(V3(0f, s * 9.6f, 15.2f), 0.3f, 0f, 0f, V3(0.5f, s * 0.8f, -4.6f)));
                     continue;
                 }
-                float k = swing * s * 7.5f * amt, high = Mathf.Max(0f, Mathf.Cos(swing * 1.57f)) * (s * swing > 0f ? 3.2f : 0f) * amt;
+                float k = MsFoot(s, 7.5f, 4.2f, amt, out float high);
                 Vector3 step = V3(mv.X * k, mv.Y * k, high) + V3((bracing ? (s < 0 ? -9f : 3f) * brace : slam > 0f ? s * -3f * slam : 0f), roaring ? s * 1.6f : 0f, 0f);
                 BmHang("shin" + n, BmBone.Root.Turn(V3(0f, s * 11.2f, 0f), -0.05f * high - 0.012f * step.x, s * 0.06f, 0f, step));
                 BmHang("thigh" + n, BmBone.Root.Turn(V3(0f, s * 9.6f, 15.2f), 0f, 0f, 0f, step * 0.5f + V3(back, 0f, drop) * 0.55f));

@@ -83,10 +83,15 @@ partial class Shot {
           g.Players[700 + i] = new Player { Id = 700 + i, Name = "", Role = role, Def = Defs.Get(role), Kit = kit, Weapon = kr.Length > 2 && Enum.TryParse(kr[2], out WeaponId held) && !char.IsDigit(kr[2][0]) ? Defs.WeaponOf(held) : Defs.Weapon(role, kit, kr.Length > 2 ? int.Parse(kr[2]) : 0), Pos = at, Disp = at, Aim = face, Hp = 100f, MaxHp = 100f };
           foreach (var how in turned.Skip(1).Where(h => h.Contains('='))) { var kv = how.Split('='); var at1 = typeof(Player).GetField(kv[0]); at1.SetValue(g.Players[700 + i], Convert.ChangeType(kv[1], at1.FieldType, ic)); }
           if (Environment.GetEnvironmentVariable("MODELPOSE") == "walk") {
-            var feel = Activator.CreateInstance(typeof(ArenaApp).GetNestedType("FeelState", System.Reflection.BindingFlags.NonPublic));
-            Action<string, object> put = (n, v) => feel.GetType().GetField(n).SetValue(feel, v);
-            put("Speed", 260f); put("StepPhase", 0.5f); put("Foot", i % 2 == 0 ? 1 : -1); put("Dir", V2.FromAngle(face));
-            ((System.Collections.IDictionary)typeof(ArenaApp).GetField("feel", f2).GetValue(app))[700 + i] = feel;
+            var seen = Activator.CreateInstance(typeof(ArenaApp).GetNestedType("WalkSeen", System.Reflection.BindingFlags.NonPublic), true);
+            var walk = (WalkMotion)seen.GetType().GetField("Motion").GetValue(seen); var pl = g.Players[700 + i];
+            seen.GetType().GetField("Last").SetValue(seen, at); seen.GetType().GetField("Seen").SetValue(seen, true);
+            typeof(ArenaApp).GetMethod("WalkStance", f2).Invoke(app, new object[] { pl, walk });
+            float unit = pl.Def.BodyR / 18f * 1.04f;
+            walk.Reset(face, unit);
+            for (int q = 0; q < 200 && !(q > 60 && Math.Abs(walk.Swing) > 0.97f && walk.Swing > 0f == (i % 2 == 0)); q++) walk.Update(V2.FromAngle(face) * (260f / 120f), face, unit, 1f / 120f);
+            ((System.Collections.IDictionary)typeof(ArenaApp).GetField("walks", f2).GetValue(app))[700 + i] = seen;
+            typeof(ArenaApp).GetField("walkGame", f2).SetValue(app, g);
           }
         } else if (parts[0] == "shots") {
           bool boss = names[i] == "Boss", shaped = names[i] == "Dart" || names[i] == "Crescent";  // (MODELSHEET=shots:Boss,Dart,Crescent: a boss's shot, the shaped ones)

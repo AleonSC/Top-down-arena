@@ -3,47 +3,81 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// Footsteps (FootstepSoundBank.cs): every player's on-screen speed, from how far their drawn position moved this frame,
-    /// sets the step rate (a stride of 40 + 0.08 × speed px, so about 4 steps a second at 240 px/s) and how loud and bright
-    /// each step is. Your own steps play at full level, allies' quieter and fading out with distance. Local only, never sent.
+    /// Players' steps: each player's feet (WalkMotion.cs) follow their drawn position on this screen, and everything about a step comes from the foot that
+    /// lands: the legs in the 3D view (BmHero), its sound (FootstepSoundBank.cs: louder and brighter the faster you go; your own at full level, allies'
+    /// quieter and fading out with distance), its dust (MoveFeel.cs) and its pulse in a Circuit floor (FloorStylesLook.cs). Local only, never sent.
     public partial class ArenaApp
     {
-        const float StepMinSpeed = 15f, StepMaxSpeed = 600f, AllyStepGain = 0.45f, AllyStepFar = 700f;
+        const float StepMaxSpeed = 620f, AllyStepGain = 0.45f, AllyStepFar = 700f;  // (faster than this, a dash or a blink isn't walking)
 
-        class StepState { public V2 Last; public bool Seen; public float Speed, Phase; public int Foot = 1; }
-        readonly Dictionary<int, StepState> steps = new Dictionary<int, StepState>();
+        class WalkSeen { public readonly WalkMotion Motion = new WalkMotion(); public V2 Last; public bool Seen; public int Fell; }  // Fell: the feet landed since the last sound
+        readonly Dictionary<int, WalkSeen> walks = new Dictionary<int, WalkSeen>();
+        Game walkGame;
 
-        /// Each frame (ArenaApp.Update), after the game moved everyone.
-        void TickFootsteps(float dt)
+        /// UpdateJuice, once a frame before anything is drawn (with Visual effects off too).
+        void TickWalks()
         {
-            var me = game.Me;
-            if (me == null || dt <= 0f)
+            if (walkGame != game)
+            {
+                walkGame = game;
+                walks.Clear();
+            }
+            float dt = Time.deltaTime * EndSpeed;
+            if (game.Paused || dt <= 0f)
                 return;
             foreach (var p in game.Players.Values)
             {
-                StepState s;
-                if (!steps.TryGetValue(p.Id, out s))
-                    steps[p.Id] = s = new StepState();
-                float raw = s.Seen ? p.Disp.DistanceTo(s.Last) / dt : 0f;
+                if (!walks.TryGetValue(p.Id, out var s))
+                    walks[p.Id] = s = new WalkSeen();
+                V2 d = s.Seen ? p.Disp - game.CarryOnFloors(s.Last, dt) : V2.Zero;  // (riding a platform isn't walking)
                 s.Last = p.Disp;
                 s.Seen = true;
-                if (raw > StepMaxSpeed || p.Downed)
-                    raw = 0f;  // a blink, a dodge's burst or a respawn jump isn't walking
-                s.Speed += (raw - s.Speed) * (1f - Mathf.Exp(-dt * 20f));  // smooths the snapshots' uneven steps
-                if (s.Speed < StepMinSpeed)
-                {
-                    s.Phase = 0.75f;  // the first step comes quickly when you set off
-                    continue;
-                }
-                s.Phase += dt * s.Speed / (40f + s.Speed * 0.08f);
-                if (s.Phase < 1f)
-                    continue;
-                s.Phase -= 1f;
-                s.Foot = -s.Foot;
-                float gain = p == me ? 1f : AllyStepGain * Mathf.Clamp01(1f - p.Disp.DistanceTo(me.Disp) / AllyStepFar);
-                if (gain > 0f)
-                    sounds.PlayFootstep(Mathf.Min(s.Speed, 360f), gain, s.Foot);
+                if (d.Length > FeelJump)
+                    d = V2.Zero;  // (a blink, a respawn, round the edge: its feet come along)
+                var w = s.Motion;
+                WalkStance(p, w);
+                w.Update(d, p.Aim, HeroUnit(p), dt, d.Length > StepMaxSpeed * dt || p.Downed);
+                s.Fell |= w.Landed;
             }
         }
+
+        /// A unit of a player's figure (BmHero), px.
+        static float HeroUnit(Player p) => p.Def.BodyR / 18f * MsHeroU;
+
+        /// Where its feet stand: under its hips, or as its weapon's guard has them.
+        void WalkStance(Player p, WalkMotion w)
+        {
+            if (KtHas(p))
+            {
+                KtStand(out w.Stand[1], out w.Stand[0]);
+                return;
+            }
+            float gap = HeroGap(p) * 1.12f;
+            w.Stand[0] = new V2(-0.4f, -gap); w.Stand[1] = new V2(-0.4f, gap);
+        }
+
+        /// Half the gap between a player's hips: narrower under a robe.
+        static float HeroGap(Player p) =>
+            (p.Kit == Kit.Soldier || p.Kit == Kit.Engineer || p.Kit == Kit.Knight || p.Kit == Kit.Ninja ? 5.2f : 4.2f) * HeroWide[Mathf.Min((int)p.Role, 2)];
+
+        /// Each frame (ArenaApp.Update): the steps that landed are heard.
+        void TickFootsteps()
+        {
+            var me = game.Me;
+            if (me == null || walkGame != game)
+                return;
+            foreach (var p in game.Players.Values)
+            {
+                if (!walks.TryGetValue(p.Id, out var s) || s.Fell == 0)
+                    continue;
+                float gain = p == me ? 1f : AllyStepGain * Mathf.Clamp01(1f - p.Disp.DistanceTo(me.Disp) / AllyStepFar);
+                if (gain > 0f)
+                    sounds.PlayFootstep(Mathf.Min(s.Motion.Pace * HeroUnit(p), 360f), gain, (s.Fell & 2) != 0 ? 1 : -1);
+                s.Fell = 0;
+            }
+        }
+
+        /// A player's feet; null: not one of the game's (a menu's figure), so it stands.
+        WalkMotion WalkOf(Player p) => walkGame == game && walks.TryGetValue(p.Id, out var s) && game.Players.TryGetValue(p.Id, out var q) && q == p ? s.Motion : null;
     }
 }

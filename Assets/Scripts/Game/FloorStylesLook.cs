@@ -402,7 +402,7 @@ namespace Arena
             return tr.P[k - 1] + (tr.P[k] - tr.P[k - 1]) * u;
         }
 
-        /// Footsteps: while a player moves, a small pulse leaves their feet about every 0.22 s.
+        /// Footsteps: a small pulse leaves each foot of a player as it lands (Footsteps.cs); the profile's preview walkers' about every 0.22 s.
         void TickFloorSteps()
         {
             if (stepFrame == Time.frameCount)
@@ -425,9 +425,11 @@ namespace Arena
                 return;
             foreach (var p in game.Players.Values)
             {
-                V2 v;
-                if (floorVel.TryGetValue(p.Id, out v))
-                    FloorFootStep(p.Id, p.Disp, v.Length, p.Def.Color, dt);
+                if (!walks.TryGetValue(p.Id, out var walk))
+                    continue;
+                for (int i = 0; i < 2; i++)
+                    if ((walk.Motion.Landed & (1 << i)) != 0)
+                        floorSteps.Add(new FootPulse { Pos = p.Disp + walk.Motion.Foot[i], Col = p.Def.Color });
             }
         }
 

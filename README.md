@@ -1418,6 +1418,10 @@ Rarer cards show up a bit more often as you level. All the numbers live in
 - **Melee weight** (Visual effects on): every melee weapon holds the picture and shakes it on your own hits, longer the harder the
   move; the fast ones (Nunchaku, Twin Tessen, Vector Blade, Vowguard, ...) and the Bulwark Barrier the least. Each has a hit sound
   apart from its swing's, and the view leans 2-6 px along your blow, the way the blade was going.
+- **Feet stay where they land** (3D view): a foot is planted, the body goes over it, and it's picked up behind and swung ahead to the
+  next place, so nobody slides along the floor. You take longer steps the faster you go, turn your legs toward where you're going while you
+  aim elsewhere, step backward when you back off, step back under yourself when you stop, and step round after your aim when you turn on
+  the spot. The step's sound, dust and floor pulse come from the foot that lands. Enemies on two legs step the same way.
 - **Bodies react to hits** (3D view): you step and turn into each swing, the other foot each time; enemies tip away from what hit them
   with their feet planted and spring back (heavies less, bosses barely). A rifle round tips one a little, a railgun, a big spell or a
   blast a lot; a blast tips everything outward. A kill knocks the body off its feet the way it was hit, a blast's highest of all, and it
@@ -1793,7 +1797,7 @@ Devourer's inhale, the Colossus's rumbles and breaking stone, cages slamming, th
 thunder and a deep gong for rites, last stands and the Eclipse's totality. They follow the Enemies volume.
 (`Tools/SoundCheck/render.sh` writes them to WAV files.)
 
-**Players have footsteps.** A quiet digital tick over a short low pulse, faster, louder and brighter the faster you move (about 4 steps a second at 240 px/s); silent when standing still, during a dodge's dash and while downed. Your own steps are loudest; allies' play quieter and fade out by 700 px. They follow the Effects volume. (Mockup: `Docs/Mockups/footstep-sounds.html`, option D.)
+**Players have footsteps.** A quiet digital tick over a short low pulse, faster, louder and brighter the faster you move (about 5 steps a second at 240 px/s), each as a foot lands; silent when standing still, during a dodge's dash and while downed. Your own steps are loudest; allies' play quieter and fade out by 700 px. They follow the Effects volume. (Mockup: `Docs/Mockups/footstep-sounds.html`, option D.)
 
 **Melee rushers have sounds, and far sounds are quieter.** They all have footsteps (a crowd of one kind makes one step at a time, at the nearest one's volume). Swarmers chomp and pop, Brutes thud, grunt and bash, and Lungers zip when their pink line shows and again at the leap and the landing. Every kind dies with its own sound, but a pack of one kind dying together makes one. Enemy sounds and enemy shots get quieter with distance from you: full volume within 260 px, down to about an eighth at 1100 px or more. They follow the Enemies volume. (Mockup: `Docs/Mockups/melee-enemy-sounds.html`.)
 

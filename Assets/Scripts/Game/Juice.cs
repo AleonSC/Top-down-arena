@@ -249,7 +249,6 @@ namespace Arena
             decoySeen.Clear(); duelLastAt.Clear();  // DuelistBodyLook.cs
             floorLast.Clear(); floorVel.Clear();  // FloorGridLook.cs
             stepDue.Clear();  // FloorStylesLook.cs
-            steps.Clear();  // Footsteps.cs
             flStates.Clear();  // FrostLanceLook.cs
             fumaShotTrail.Clear(); fumaViews.Clear();  // FumaLook.cs
             galeSeen.Clear();  // GaleWallLook.cs
@@ -458,6 +457,7 @@ namespace Arena
         /// Called at the start of DrawWorld: catches up with what happened since the last frame.
         void UpdateJuice()
         {
+            TickWalks();  // everyone's steps (Footsteps.cs)
             if (!fxOn)
             {
                 juiceGame = null;
