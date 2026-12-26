@@ -5,6 +5,7 @@ One line per bump, newest first. When you bump `Session.ProtocolVersion`, add yo
 Before bumping, `git fetch origin main` and take main's number + 1, so two sessions don't ship the same number.
 New ids and cards need no bump (Session.IdsHash covers them): only a change to what is read or written does.
 
+- 633: the Katana (Core/Katana.cs): a player's five Katana bytes (stance, Hayate's and Senbon's place, step, dashes) are three: the combo's next step, the last move, a count of moves; an enemy's flag bit 10 (marked by a Momentum Burst) is gone.
 - 632: buff rooms (Core/BuffRooms.cs): each room in the map message ends with a bool (its machine is on) and a byte (guards still to beat); two new messages after `RelicTake`: `ScrapCard` (to the host: a byte, the hand slot, then the card's code, ushort) and `RoomGuards` (to everyone: a room's index, ushort, and its guards left, byte).
 - 631: low walls (Core/LowWalls.cs): the layout message ends with the smashed ones, a count byte then each one's middle.
 - 630: an enemy thrown in the air (Core/Launch.cs): bit 16 of its element byte, then two bytes, the time left up there and in all (1/60 s each), after `DomainStored`.

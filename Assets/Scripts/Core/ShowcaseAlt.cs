@@ -127,7 +127,7 @@ namespace Arena
             // --- Ninja ---
             { WeaponId.Kusarigama, (g, me, t, dt) => Hold(t, 6f, 1f, 2.5f) },        // the whirl, held; let go for the snap
             { WeaponId.FumaShuriken, (g, me, t, dt) => Tap(t, dt, 6f, 1.5f) || Tap(t, dt, 6f, 4.5f) },  // Orbit, then Throw again
-            { WeaponId.Katana, (g, me, t, dt) => Tap(t, dt, 4f, 1.5f) },            // the stance switch
+            { WeaponId.Katana, (g, me, t, dt) => Tap(t, dt, 2.5f, 1.5f) },          // the Hayate dash
             { WeaponId.Nodachi, (g, me, t, dt) => Tap(t, dt, 4f, 1.5f) },
             { WeaponId.Vowguard, (g, me, t, dt) => Tap(t, dt, 4f, 1.5f) },        // the stance switch           // the stance switch
             { WeaponId.DragonFangKunai, (g, me, t, dt) => Primed(t, dt, 3f, 1.5f, () => { var e = Dummy(g, me); if (e != null && me.KunaiMarkT <= 0f) { me.KunaiMark = e.Pos + new V2(45f, 35f); me.KunaiMarkT = 1f; } }) },             // blink to the mark

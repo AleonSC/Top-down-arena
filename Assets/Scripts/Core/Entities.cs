@@ -154,8 +154,6 @@ namespace Arena
         KatanaCut,
         KatanaDash,
         KatanaHitCue,
-        KatanaSlash,
-        KatanaStanceFx,
         KatanaSweep,
         Knock,
         KnuckleChain,
@@ -728,19 +726,17 @@ namespace Arena
         JuggFlakPing,
         JuggShed,
         JuggSuitOn,
-        KatanaBurstSfx,  // The Katana's finishers (KatanaSoundBank.cs): the Momentum Burst's ground stab and shockwave, the caltrops thrown, caltrops flung or seeking. Sent.
+        KatanaBurstSfx,  // The Katana's finisher (KatanaSoundBank.cs): the Momentum Burst's ground stab and shockwave, the caltrops thrown. Sent.
         KatanaCaltrops,
         KatanaChain1,
         KatanaChain2,
         KatanaChain3,
         KatanaChain4,
         KatanaChain5,
-        KatanaFling,
         KatanaHit,
         KatanaLunge,
-        KatanaStanceSwap,  // The Katana switching stance (KatanaSoundBank.cs): the blade turned from one guard to the other and a short burst. Sent.
         KatanaStrikeCut,
-        KatanaSwipe1,  // The Katana (KatanaSoundBank.cs, the Steel set of Docs/Mockups/katana-sounds.html; Katana.cs). Sent by the host: Senbon's swipes, the wind-up,; Hayate's dash (KatanaLunge), a cut landing (the first five use the Weapons volume), the strike's cut and a chime per hop.
+        KatanaSwipe1,  // The Katana (KatanaSoundBank.cs, the Steel set of Docs/Mockups/katana-sounds.html; Katana.cs). Sent by the host: the quick slashes, the Burst's wind-up, the dash (KatanaLunge), a cut landing (the first five use the Weapons volume), Engetsu (KatanaStrikeCut) and a chime per step.
         KatanaSwipe2,
         KatanaWindup,
         KineticGraspBurst,
@@ -1356,13 +1352,12 @@ namespace Arena
         public float MercyT;                          // a Lightbringer's ward (Mercy Cut, Radiant Noon) is on you for this long (replicated; Game/LightbringerLook.cs draws it)
         public byte Embers;                           // Censer: Embers lit by hits, spent by Censer Cast (replicated; Censer.cs)
         public float CenserCd;                        // Censer: until Censer Cast can be thrown again (host)
-        // The Katana's two stances (Katana.cs; Docs/KatanaCombo.md): the stance (0 Hayate, 1 Senbon); where each stance's combo is waiting
-        // (its next step: Hayate 0-3, Senbon 0-4; the stance you leave keeps its place); the last step thrown (stance * 8 + step) and the
-        // steps that move you (wraps; your own game moves you along each when it changes).
-        public byte KatanaStance, KatanaHay, KatanaSen, KatanaStep, KatanaDashes;  // (all replicated)
+        // The Katana (Katana.cs; Docs/KatanaCombo.md): the combo's next step (0-4 a quick slash, 5 Engetsu, 6 the Momentum Burst), the last move
+        // (the same, or 7 the Hayate dash) and a count of them (your own game steps or plants you as it changes, and the pose follows it).
+        public byte KatanaNext, KatanaStep, KatanaCount;  // (all replicated)
         public byte BoStep;                           // Bo Staff: which of slash, jab, spin comes next (0, 1, 2); there is no timer, a click always carries on (replicated)
         public float ShoveCd;                         // host: the Bo Staff's shove cools down for this long
-        public float KatanaIdle, KatanaSwitchCd;      // host (Katana): time since the last step (the stance you're in starts over after a while); until the stance can switch again
+        public float KatanaIdle, KatanaDashCd;      // host (Katana): time since the last move (the combo starts over after a while); until the next dash
         public float PreyT, PackT;                    // host: until the mark fades; the window for every wolf to bite
         public int HookId;                            // Kusarigama: the enemy the weight was thrown at, 0 for a miss (replicated; Kusarigama.cs)
         public float HookT;                           //   the throw plays for this much longer, KusariThrowTime down to 0 (replicated)
@@ -2082,8 +2077,6 @@ namespace Arena
         public ColossusState Colossus { get { return Boss as ColossusState; } set { Boss = value; } }  // Colossus.cs
         public float ShedT;           // host: until the Repulsion Cannon can knock another health orb out of it
         public int SweepMark;         // host: the last Halberd sweep that hit it (once a sweep)
-        public float KatanaShockT;    // host: marked by a Katana's Momentum Burst for this long (caltrops thrown then seek it; Katana.cs)
-        public bool KatanaShocked;    // marked (replicated)
         public float ShieldHp, ShieldMax;  // host: a Shielder's shield, worn down by blocked hits and time (its Phase shows the cracks)
         public byte FpBrands;                // Forbidden Path's Blood Brands on it, up to Game.FpBrandMax (replicated; ForbiddenPath.cs)
         public float FpBrandT;               // host: the brands fade when this runs out

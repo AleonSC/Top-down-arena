@@ -144,7 +144,7 @@ namespace Arena
         void HeroLean(Player p)
         {
             if (KtBodyLean(p))
-                return;  // (the Katana's moves, a mockup: Views/Models/KatanaMoves.cs)
+                return;  // (the Katana's moves: Views/Models/KatanaMoves.cs)
             if (DodgeLean(p))
                 return;  // (its class's move: DodgeLook.cs)
             if (FxCalm || p == null || p.Downed || pwSalt != 0 || !feel.TryGetValue(p.Id, out var s) || Mathf.Abs(s.S) < 0.01f)

@@ -124,45 +124,50 @@ static partial class Program
         Check(missed.Count == 0, "every weapon with an Alt rule uses it in a fight" + (missed.Count > 0 ? " (missed: " + string.Join(", ", missed) + ")" : ""));
     }
 
-    /// The Katana bot (BotKatana.cs) in a fight: it stores a finisher by switching away, plays both finishers back to back,
-    /// and now and then leaves a combo halfway for the other stance's opening moves.
+    /// The Katana bot (BotKatana.cs) in a fight: with one enemy on it, it parries to start the quick slashes again; with a crowd round it, it lets
+    /// Engetsu and the Momentum Burst come; and it dashes at what's just out of reach.
     static void BotKatanaTest(float dt)
     {
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
         var spawn = typeof(Game).GetMethod("SpawnEnemyAt", flags);
-        var spawnShot = typeof(Game).GetMethod("SpawnBullet", flags);
         V2 center = new V2(Game.Width / 2f, Game.Height / 2f);
         var def = Defs.WeaponOf(WeaponId.Katana);
-        var (s, g, bot) = BotWeaponSetup(dt, BotSkill.Good, def.Role, def.Choice, def.Kit);
-        foreach (var e in g.Enemies.Values) e.Hp = 0f;
-        Run(s, dt, 0.2f);
-        bot.Pos = center;
-        var mine = new System.Collections.Generic.List<Enemy>();
-        for (int k = 0; k < 6; k++)
+        Func<int, float, int[]> fight = (many, every) =>  // `many` enemies round it, moved 210 px off every `every` s (0: they stay on it)
         {
-            float r = k < 4 ? 140f : 300f;
-            var e = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Grunt, center + V2.FromAngle(k * 1.05f) * r, 0f, -7, false });
-            e.SpawnT = 0f; e.MaxHp = e.Hp = 99999f;
-            mine.Add(e);
-        }
-        for (float t = 0f; t < 30f; t += dt)
-        {
-            foreach (var e in g.Enemies.Values) if (!mine.Contains(e)) e.Hp = 0f;
-            foreach (var e in mine) e.Hp = Math.Max(e.Hp, 50000f);
-            if (MathX.Fmod(t, 6f) < dt)  // the crowd scatters now and then: far targets to close on
+            var (s, g, bot) = BotWeaponSetup(dt, BotSkill.Good, def.Role, def.Choice, def.Kit);
+            foreach (var e in g.Enemies.Values) e.Hp = 0f;
+            Run(s, dt, 0.2f);
+            bot.Pos = center;
+            var mine = new System.Collections.Generic.List<Enemy>();
+            for (int k = 0; k < many; k++)
+            {
+                var e = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Grunt, center + V2.FromAngle(k * 1.25f) * 60f, 0f, -7, false });
+                e.SpawnT = 0f; e.MaxHp = e.Hp = 99999f;
+                mine.Add(e);
+            }
+            int bursts = 0;
+            for (float t = 0f; t < 15f; t += dt)
+            {
+                foreach (var e in g.Enemies.Values) if (!mine.Contains(e)) e.Hp = 0f;
+                bool off = every > 0f && MathX.Fmod(t, every) < dt;
                 for (int k = 0; k < mine.Count; k++)
-                    mine[k].Pos = bot.Pos + V2.FromAngle(k * 1.05f + t) * (MathX.Fmod(t, 12f) < 6f ? 260f : 120f);
-            if (bot.Pos.DistanceTo(center) > 300f) bot.Pos = center;
-            if (MathX.Fmod(t, 2.5f) < dt)
-                for (int k = -3; k <= 3; k++)
-                    spawnShot.Invoke(g, new object[] { Defs.SmallShot, bot.Pos + new V2(220f, k * 20f), new V2(-480f, 0f), 0f, 2f, 5f, -1, false, 0f });
-            Run(s, dt, dt);
-        }
-        Console.WriteLine("  Katana bot in 30 s: {0} finishers, {1} pairs, {2} stored, {3} cancels",
-            g.BotKatanaFinishers, g.BotKatanaPairs, g.BotKatanaStores, g.BotKatanaCancels);
-        Check(g.BotKatanaStores >= 1, "the Katana bot stores a finisher by switching away");
-        Check(g.BotKatanaPairs >= 1, "the Katana bot plays both finishers back to back");
-        Check(g.BotKatanaCancels >= 1, "the Katana bot leaves a combo for the other stance's opening moves");
+                {
+                    mine[k].Hp = 99999f; mine[k].FireT = 99f;
+                    if (off) mine[k].Pos = bot.Pos + V2.FromAngle(k * 1.25f + t) * 210f;
+                    else if (every <= 0f) mine[k].Pos = bot.Pos + V2.FromAngle(k * 1.25f) * 60f;
+                }
+                if (bot.Pos.DistanceTo(center) > 300f) bot.Pos = center;
+                byte was = bot.KatanaCount;
+                Run(s, dt, dt);
+                if (bot.KatanaCount != was && bot.KatanaStep == Game.KatanaBurstStep) bursts++;
+            }
+            return new[] { g.BotKatanaCancels, bursts, g.BotKatanaDashes };
+        };
+        var one = fight(1, 0f); var crowd = fight(5, 0f); var far = fight(1, 1.5f);
+        Console.WriteLine("  Katana bot in 15 s (cancels, Bursts, dashes): one enemy {0}; five {1}; one that keeps getting away {2}", string.Join(" ", one), string.Join(" ", crowd), string.Join(" ", far));
+        Check(one[0] >= 5 && one[0] > one[1], "with one enemy on it the Katana bot parries to start the quick slashes again");
+        Check(crowd[1] >= 5 && crowd[0] <= 1, "with a crowd round it, it plays the combo out");
+        Check(far[2] >= 3, "and it dashes at what's just out of reach");
     }
 
     /// The bots' level-up picks (BotPicks.cs): a card's worth from what it does, its rarity and who it was made for.

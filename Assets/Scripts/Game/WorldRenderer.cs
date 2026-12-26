@@ -519,7 +519,7 @@ namespace Arena
                     DrawStandingShot(b, t, false);
             DrawQueenSwarm(t);  // QueenLook.cs
             DrawKnightDpsTop(t);  // Caught Steel's shards, the Gauntlet lying where it hit (KnightDpsLook.cs)
-            DrawKatanaMarks(t);  // the enemies a Momentum Burst marked (KatanaLook.cs)
+            KtTrails(false);  // the Katana's trails (Views/Models/KatanaMoves.cs)
             DrawForbiddenTop(t);  // Forbidden Path's lock brackets and Blood Brands (ForbiddenPathLook.cs)
             DrawAstralTop(t);  // Astral Projection's spirits (AstralProjectionLook.cs)
             DrawPossessTop(t);  // Possess: the aura, time ring and runes round the enemy a player is in (PossessLook.cs)
@@ -678,7 +678,7 @@ namespace Arena
                 DrawNeedlesInPlayer(p, t);  // Acupuncture Needles in you, healing (AcupunctureLook.cs)
                 EfEnd();
             }
-            if (p.Weapon.Id == WeaponId.Katana)  // both stances' combo pips over your head (KatanaLook.cs)
+            if (p.Weapon.Id == WeaponId.Katana)  // where you are in the combo (KatanaLook.cs)
                 DrawKatanaHud(p, t);
             if (p.Weapon.Id == WeaponId.BoStaff)  // where you are in the slash, jab, spin chain (BoStaffLook.cs)
                 DrawBoStaffPips(p, t);

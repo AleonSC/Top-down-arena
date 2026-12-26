@@ -2855,20 +2855,16 @@ static partial class Shot {
           }
           break;
         }
-        case WeaponId.Katana:  // KATANA=hayate|senbon[,hay,sen] the stance and where each combo waits; KATANAMOVE=dash|sweep|spin|slash|burst|caltrops|kill|idle
+        case WeaponId.Katana:  // KATANA=<0-6> where the combo waits; KATANAMOVE=dash|sweep|spin|burst|caltrops|kill|idle
         {
-          var kp = (Environment.GetEnvironmentVariable("KATANA") ?? "hayate").Split(',');
-          me.KatanaStance = (byte)(kp[0] == "senbon" ? 1 : 0);
-          if (kp.Length > 2) { me.KatanaHay = byte.Parse(kp[1]); me.KatanaSen = byte.Parse(kp[2]); }
+          me.KatanaNext = byte.Parse(Environment.GetEnvironmentVariable("KATANA") ?? "1");
           string mv = Environment.GetEnvironmentVariable("KATANAMOVE") ?? "sweep";
-          var kcol = me.KatanaStance == 0 ? Game.KatanaSteel : Game.KatanaRose;
           Enemy first = null; foreach (var en in gm.Enemies.Values) if (!en.Def.IsBoss) { first = en; break; }
-          if (mv == "dash") gm.Effects.Add(new Effect { Kind = FxKind.KatanaDash, Pos = me.Pos - V2.FromAngle(me.Aim) * Game.KatanaDashLen * Math.Min(1f, st / Game.KatanaDashTime), Pos2 = me.Pos + V2.FromAngle(me.Aim) * Game.KatanaDashLen * (1f - Math.Min(1f, st / Game.KatanaDashTime)), Color = kcol, Radius = me.Id, T = st, Dur = 0.42f });
-          else if (mv == "sweep") gm.Effects.Add(new Effect { Kind = FxKind.KatanaSweep, Pos = me.Pos, Pos2 = new V2(me.Aim - 1.13f, 2.27f), Color = kcol, Radius = me.Id * 1000 + Game.MeleeReach(me, me.Weapon.Reach), T = st, Dur = Game.KatanaSweepTime });
-          else if (mv == "spin") gm.Effects.Add(new Effect { Kind = FxKind.KatanaSweep, Pos = me.Pos, Pos2 = new V2(me.Aim, MathX.Tau), Color = kcol, Radius = me.Id * 1000 + Game.KatanaMoonReach, T = st, Dur = Game.KatanaMoonTime });
-          else if (mv == "slash") for (int sk = 0; sk < 6; sk++) { float a = me.Aim + (sk - 2.5f) * 0.22f, la = a + 1.2f + sk * 0.4f; V2 c = me.Pos + V2.FromAngle(a) * (70f + 10f * sk), h = V2.FromAngle(la) * 47f; gm.Effects.Add(new Effect { Kind = FxKind.KatanaSlash, Pos = c - h, Pos2 = c + h, Color = Game.KatanaRose, Radius = me.Id, T = st - 0.05f * sk * 0.3f, Dur = 0.3f }); }
-          else if (mv == "burst") { gm.Effects.Add(new Effect { Kind = FxKind.KatanaBurst, Pos = me.Pos, Pos2 = new V2(me.Id, me.Aim), Color = Game.KatanaSteel, Radius = Game.KatanaBurstRadius, T = st, Dur = 0.9f }); foreach (var en in gm.Enemies.Values) if (!en.Def.IsBoss) en.KatanaShocked = true; }
-          else if (mv == "caltrops") for (int ck = 0; ck < 16; ck++) { V2 at = me.Pos + V2.FromAngle(ck * MathX.Tau / 16f + 0.2f) * (60f + 90f * ((ck * 7) % 5) / 4f); var cb = new Bullet { Id = 990000 + ck, Kind = Defs.Caltrop, Owner = me.Id, Pos = at, Vel = V2.Zero, Radius = 5f, Life0 = 8.25f, Life = 6f }; gm.Bullets[cb.Id] = cb; }
+          if (mv == "dash") { me.KatanaStep = Game.KatanaDashStep; gm.Effects.Add(new Effect { Kind = FxKind.KatanaDash, Pos = me.Pos - V2.FromAngle(me.Aim) * Game.KatanaDashLen * Math.Min(1f, st / Game.KatanaDashTime), Pos2 = me.Pos + V2.FromAngle(me.Aim) * Game.KatanaDashLen * (1f - Math.Min(1f, st / Game.KatanaDashTime)), Color = Game.KatanaSteel, Radius = me.Id, T = st, Dur = 0.42f }); }
+          else if (mv == "sweep") gm.Effects.Add(new Effect { Kind = FxKind.KatanaSweep, Pos = me.Pos, Pos2 = new V2(me.Aim - 0.785f, 1.57f), Color = Game.KatanaSteel, Radius = me.Id * 1000 + Game.MeleeReach(me, me.Weapon.Reach), T = st, Dur = Game.KatanaSlashTime });
+          else if (mv == "spin") { me.KatanaStep = Game.KatanaMoon; gm.Effects.Add(new Effect { Kind = FxKind.KatanaSweep, Pos = me.Pos, Pos2 = new V2(me.Aim, MathX.Tau), Color = Game.KatanaRose, Radius = me.Id * 1000 + Game.KatanaMoonReach, T = st, Dur = Game.KatanaMoonTime }); }
+          else if (mv == "burst") { me.KatanaStep = Game.KatanaBurstStep; gm.Effects.Add(new Effect { Kind = FxKind.KatanaBurst, Pos = me.Pos, Pos2 = new V2(me.Id, me.Aim), Color = Game.KatanaRose, Radius = Game.KatanaBurstRadius, T = st, Dur = 0.9f }); }
+          else if (mv == "caltrops") for (int ck = 0; ck < Game.KatanaCaltropCount; ck++) { V2 at = me.Pos + V2.FromAngle(ck * MathX.Tau / Game.KatanaCaltropCount + 0.2f) * (60f + 90f * ((ck * 7) % 5) / 4f); var cb = new Bullet { Id = 990000 + ck, Kind = Defs.Caltrop, Owner = me.Id, Pos = at, Vel = V2.Zero, Radius = 5f, Life0 = 8.25f, Life = 6f }; gm.Bullets[cb.Id] = cb; }
           else if (mv == "kill" && first != null) gm.Effects.Add(new Effect { Kind = FxKind.KatanaCut, Pos = first.Pos, Pos2 = V2.FromAngle(me.Aim + 1.3f) * first.Def.Sides, Color = first.Def.Color.WithAlpha(1f), Radius = first.Radius, T = st, Dur = 0.9f });
           break;
         }

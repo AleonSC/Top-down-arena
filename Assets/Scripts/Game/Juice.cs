@@ -479,7 +479,7 @@ namespace Arena
             juiceFrame++;
             TickMoveFeel(dt);  // stretch, dust, dash ghosts (MoveFeel.cs)
             UpdateRadiantStardust(dt);  // the Radiant Orb's trail (RadiantOrbLooks.cs)
-            KtTickAll();  // the Katana's moves in the 3D view, a mockup (Views/Models/KatanaMoves.cs)
+            KtTickAll();  // the Katana's moves in the 3D view (Views/Models/KatanaMoves.cs)
             UpdateAirTrails(dt);  // the air trail behind fast movers (AirTrailLooks.cs)
             float t = game.AnimT;
             UpdateTankLooks(t);  // Roar and Bulldoze kick the camera (TankLooks.cs)
@@ -569,15 +569,12 @@ namespace Arena
                 Hold(0.05f, 0.12f);  // your own counter hit
                 Shake(0.14f);
             }
-            if (fx.Kind == FxKind.KatanaHitCue && fx.Color.A > 0.75f && (int)fx.Pos2.X == game.MyId)
+            if (fx.Kind == FxKind.KatanaHitCue && (int)fx.Pos2.X == game.MyId)
             {
-                Hold(0.07f, 0.12f);  // your own Momentum Burst hit something: a heavy hold and a kick (KatanaLook.cs)
-                Shake(0.35f);
-            }
-            else if (fx.Kind == FxKind.KatanaHitCue && (int)fx.Pos2.X == game.MyId)
-            {
-                Hold(Game.KatanaDashHold + Game.KatanaDashHoldPer * Mathf.Min(3f, fx.Radius - 1f), 0.06f);  // each step that cuts something: a short hit-stop
-                Shake(0.07f);
+                int step = (int)fx.Pos2.Y;  // your own cut landed: a tick for a quick slash, a hold for Engetsu, a heavy one and a kick for the Burst (KatanaLook.cs)
+                float more = Game.KatanaHoldPer * Mathf.Min(3f, fx.Radius - 1f);
+                Hold(step < Game.KatanaSlashes ? Game.KatanaSlashHold : step == Game.KatanaBurstStep ? 0.07f : more + (step == Game.KatanaMoon ? Game.KatanaMoonHold : Game.KatanaDashHold), 0.06f);
+                Shake(step == Game.KatanaBurstStep ? 0.35f : step == Game.KatanaMoon ? 0.16f : 0.04f);
             }
             if (fx.Kind == FxKind.VeinCut && (int)(fx.Radius / 1000f) == game.MyId)
             {
@@ -1437,7 +1434,7 @@ namespace Arena
             DrawWeatherGlow();  // Ambience.cs
             DrawHammerGlow();   // the Storm Hammer: slam flash, ring, throw release (StormHammerLook.cs)
             DrawMeleeGlow();    // melee swings' energy (MeleeLooks.cs)
-            DrawKatanaGlow();   // the Katana's hops and stance switch (KatanaLook.cs)
+            DrawKatanaGlow();   // the Katana's cuts, dash and Burst (KatanaLook.cs)
             DrawPerfectParryGlow();  // a perfect parry's burst (ParryLook.cs)
             DrawSkillGlow();    // perfect dodges and counter hits (SkillLook.cs)
             DrawLanceGlow();    // the Lance's hits and Impacts (LanceLook.cs)

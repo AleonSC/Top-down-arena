@@ -855,7 +855,7 @@ static partial class Program
                 me.BowShotDraw = 0f;
                 me.Orbiters = w.Id == WeaponId.IceShards ? Game.OrbitCap(extra) : 0;  // a full orbit: the cast flies at your aim
                 me.SwingCount = 0;
-                me.KatanaStance = 0; me.KatanaHay = 0;  // (the Katana: Kiri, a 120 px dash)
+                me.KatanaNext = 0;  // (the Katana: a quick slash)
                 me.Pos = new V2(120f, 450f);
                 me.Aim = 0f;
                 float range = g.WeaponRange(me);

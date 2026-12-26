@@ -2,147 +2,66 @@ using System;
 
 namespace Arena
 {
-    /// The smart bot's Katana (Docs/KatanaCombo.md): it plays the two stance combos like a person would.
-    /// - Store: a stance one step from its finisher (Hayate before the Momentum Burst, Senbon before Caltrops) is left
-    ///   there by switching away, to build the other one.
-    /// - Pair: with both stored it waits a moment (rolled each time, never past the 1.5 s reset) for a crowd, a boss in
-    ///   reach or a volley, then plays this stance's finisher, switches and plays the other's straight after.
-    ///   Sometimes it doesn't wait and plays one finisher on its own.
-    /// - Cancel: sometimes it leaves a combo halfway for the other stance's opening moves: Hayate's dash-cuts to close
-    ///   on a far target or slip a volley (untouchable), Senbon's wide sweeps when a crowd hugs it.
-    /// Called from the Katana's Alt rule (BotWeaponAlt.cs); it may hold the trigger (`firing`).
+    /// The smart bot's Katana (Docs/KatanaCombo.md), played like a person would:
+    /// - Cancel: with one or two enemies in reach it taps the parry after the last quick slash, so the slashes start again. Its
+    ///   skill sets how often it manages it (rolled once a combo).
+    /// - Play out: with three or more round it, it lets Engetsu and the Momentum Burst come.
+    /// - Dash: at an enemy just out of reach, with nothing dangerous in the way (the dash protects it from nothing).
+    /// The dash is called from the Katana's Alt rule (BotWeaponAlt.cs), the cancel from SmartBot beside its parry (BotBrain.cs).
     public partial class Game
     {
-        int botKatIdx = -1, botKatStance = -1, botKatLastFin = -1;
-        bool botKatPair;           // playing both finishers back to back
-        float botKatHoldT, botKatPatience = -1f, botKatFinT = 99f, botKatCancelCd;
+        float botKatTap, botKatDashIn;
+        bool botKatRolled;
         Random botKatRng;
-        public int BotKatanaPairs, BotKatanaStores, BotKatanaCancels, BotKatanaFinishers;  // (tests)
+        public int BotKatanaCancels, BotKatanaDashes, BotKatanaBursts;  // (tests)
 
-        static bool KatanaPrimed(int stance, int idx) => idx == (stance == 0 ? 3 : 4);
-        static int KatanaFinisherCode(int stance) => stance == 0 ? 3 : 12;
-
-        bool BotKatana(AltView v, float dt, bool late, ref bool firing)
+        /// Tap the parry now (after BotParry had nothing to block)?
+        bool BotKatanaCancel(Player me, float dt)
         {
-            var me = v.Me;
+            if (me.Weapon.Id != WeaponId.Katana)
+                return false;
+            if (botKatTap > 0f)
+            {
+                botKatTap -= dt;
+                botParryDown = 0f;  // (the shield was up: the next raise isn't a perfect one)
+                return true;
+            }
+            if (me.KatanaNext != KatanaMoon)
+            {
+                botKatRolled = false;
+                return false;
+            }
+            if (botKatRolled || me.KatanaIdle < 0.05f || me.ParryBroken > 0f || me.StunT > 0f)
+                return false;  // (the last slash lands first)
+            botKatRolled = true;
             if (botKatRng == null)
                 botKatRng = NewRng();
-            botKatFinT += dt;
-            botKatCancelCd -= dt;
-            int cur = me.KatanaStance, other = cur ^ 1;
-            int ci = cur == 0 ? me.KatanaHay : me.KatanaSen, oi = cur == 0 ? me.KatanaSen : me.KatanaHay;
-
-            // A finisher just played: this stance went from its finisher back to step 1 (an idle reset leaves the last step
-            // played as the one before the finisher).
-            bool finished = botKatStance == cur && KatanaPrimed(cur, botKatIdx) && ci == 0 && me.KatanaStep == KatanaFinisherCode(cur);
-            botKatIdx = ci;
-            botKatStance = cur;
-            if (finished)
+            if (EnemiesNear(me.Pos, KatanaBurstRadius) >= 3 || botKatRng.NextDouble() > (BotLevel == BotSkill.Expert ? 0.95 : BotLevel == BotSkill.Casual ? 0.3 : 0.7))
             {
-                BotKatanaFinishers++;
-                if (botKatLastFin == other && botKatFinT < 1.5f)
-                {
-                    BotKatanaPairs++;
-                    botKatPair = false;
-                }
-                botKatLastFin = cur;
-                botKatFinT = 0f;
-            }
-            if (botKatPair && botKatFinT > 1.5f && botKatLastFin >= 0 && !KatanaPrimed(cur, ci))
-                botKatPair = false;  // the pair fell through (the other was lost to a parry)
-            if (late || v.Near == 0)
-            {
-                botKatHoldT = 0f;
-                botKatPatience = -1f;
+                BotKatanaBursts++;
                 return false;
             }
-
-            bool curPrimed = KatanaPrimed(cur, ci), otherPrimed = KatanaPrimed(other, oi);
-            bool crowd = EnemiesNear(me.Pos, 150f) >= 3, boss = v.Target != null && v.Target.Def.IsBoss && v.InReach;
-            bool moment = crowd || boss || v.Incoming >= 2 || BotDanger > 2f;
-            bool canSwitch = katanaPlantT <= 0f && katanaSwitchLocalCd <= 0f && !botAltWas;  // (LocalKatana drops a press while planted)
-            bool justFinished = botKatLastFin == cur && botKatFinT < 1f && ci == 0;
-
-            // --- Pair: the first finisher has played and the other is stored: switch to it (the trigger waits so this stance
-            // doesn't start over), then the trigger plays the second.
-            if (botKatPair && justFinished && otherPrimed)
-            {
-                firing = false;
-                return canSwitch && SwitchStance();
-            }
-            if (botKatPair && curPrimed && botKatLastFin == other && botKatFinT < 1.5f)
-                return false;
-
-            if (curPrimed)
-            {
-                if (otherPrimed)
-                {
-                    if (botKatPair)
-                        return false;  // the first finisher is on its way
-                    // Both stored: wait for a good moment, but never long enough for this stance to start over.
-                    if (botKatPatience < 0f)
-                        botKatPatience = botKatRng.NextDouble() < 0.25 ? 0f : 0.4f + (float)botKatRng.NextDouble() * 0.7f;
-                    if (moment || botKatHoldT >= botKatPatience)
-                    {
-                        botKatPair = true;
-                        botKatHoldT = 0f;
-                        botKatPatience = -1f;
-                        return false;  // fire this finisher; the switch follows it
-                    }
-                    if (firing)
-                        botKatHoldT += dt;
-                    firing = false;
-                    return false;
-                }
-                // Only this one ready: store it and build the other (most of the time), unless a crowd wants it now.
-                if (botKatPatience < 0f)
-                    botKatPatience = botKatRng.NextDouble() < (moment ? 0.35 : 0.8) ? 1f : 0f;
-                if (botKatPatience > 0f)
-                {
-                    firing = false;
-                    if (canSwitch && SwitchStance())
-                    {
-                        BotKatanaStores++;
-                        botKatPatience = -1f;
-                        return true;
-                    }
-                }
-                return false;
-            }
-            botKatPatience = -1f;
-            botKatHoldT = 0f;
-
-            // --- After a lone finisher, carry on building the other stance if it was started.
-            if (justFinished && oi > 0 && !otherPrimed)
-                return canSwitch && SwitchStance();
-
-            // --- Cancel: leave this combo halfway for the other stance's opening moves.
-            if (botKatCancelCd <= 0f && ci > 0 && canSwitch)
-            {
-                bool want = false;
-                if (cur == 1 && oi <= 1)  // Hayate's dash-cuts: close on a far target, or slip a volley untouchable
-                    want = v.ShootD > 150f && v.ShootD < 330f || v.Incoming >= 2;
-                else if (cur == 0 && oi <= 1 && ci < 3)  // Senbon's wide sweeps: a crowd hugging the bot
-                    want = EnemiesNear(me.Pos, 110f + BotCrowdPad) >= 3;
-                if (want)
-                {
-                    botKatCancelCd = 2.5f;  // rolled once a window, so it's only sometimes
-                    if (botKatRng.NextDouble() < 0.6 && SwitchStance())
-                    {
-                        BotKatanaCancels++;
-                        return true;
-                    }
-                }
-            }
-            return false;
+            BotKatanaCancels++;
+            botKatTap = 0.06f;
+            return true;
         }
 
-        bool SwitchStance() => Tap(true, KatanaSwitchCd + 0.02f);
-
-        /// WeaponDef.BotAlt (BotWeaponAlt.cs): store a finisher, pair both finishers, cancel for opening moves
+        /// WeaponDef.BotAlt (BotWeaponAlt.cs): the dash, at an enemy just out of reach.
         static bool KatanaBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
         {
-            return g.BotKatana(v, dt, late, ref firing);
+            var me = v.Me;
+            g.botKatDashIn -= dt;
+            float reach = MeleeReach(me, me.Weapon.Reach), gap = v.ShootAt == null ? 0f : v.ShootD - v.ShootAt.Radius;
+            if (late || v.ShootAt == null || g.botKatDashIn > 0f || g.BotDanger > 1f || gap < reach || gap > reach + KatanaDashLen * 1.4f)
+                return false;
+            if (g.botKatRng == null)
+                g.botKatRng = NewRng();
+            aimAt = v.ShootAt.Pos;
+            if (Math.Abs(MathX.WrapPi((aimAt - me.Pos).Angle - me.Aim)) > 0.3f || !g.Tap(true, KatanaDashCd + 0.05f))
+                return false;  // (it dashes the way it faces: turned to it first)
+            g.botKatDashIn = 0.3f + (float)g.botKatRng.NextDouble() * 0.8f;
+            g.BotKatanaDashes++;
+            return true;
         }
     }
 }

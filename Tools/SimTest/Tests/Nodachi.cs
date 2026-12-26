@@ -126,7 +126,7 @@ static partial class Program
         foreach (var cue in new[] { Sfx.NodNuki, Sfx.NodKesa, Sfx.NodMoon, Sfx.NodTenchi, Sfx.NodNagi, Sfx.NodKasumi, Sfx.NodNidan, Sfx.NodSenbon, Sfx.NodTsuka, Sfx.NodHiki,
             Sfx.NodHit, Sfx.NodBlock, Sfx.NodToStorm, Sfx.NodToGuard })
             Check(heard.Contains(cue), "the other screen hears " + cue);
-        Check(!heard.Contains(Sfx.KatanaSwipe1) && !heard.Contains(Sfx.KatanaLunge) && !heard.Contains(Sfx.SwingHeavy) && !heard.Contains(Sfx.KatanaStanceSwap), "and none of the Katana's or the plain swing sounds");
+        Check(!heard.Contains(Sfx.KatanaSwipe1) && !heard.Contains(Sfx.KatanaLunge) && !heard.Contains(Sfx.SwingHeavy), "and none of the Katana's or the plain swing sounds");
 
         // the parry starts both combos over
         me.NodStorm = 3; me.NodGuard = 2;

@@ -443,7 +443,7 @@ namespace Arena
                 Arc(o, reach + 9f + 8f * k, 1.3f, col.WithAlpha((0.35f - 0.15f * k) * shockA), 14, at - s * (0.52f - 0.1f * k), s * 0.64f);
         }
 
-        /// Five afterimages of the swordsman along Hayate's dash-cut, from where they stood, fading as the dash ends.
+        /// Five afterimages of the swordsman along a dash-cut, from where they stood, fading as the dash ends.
         void KatanaGhosts(V2 from, V2 dir, float len, float T, float bodyR, Rgba col)
         {
             const float step = Game.KatanaDashTime, tail = 0.35f;
