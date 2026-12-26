@@ -9,7 +9,7 @@ using Arena;
 static partial class Shot {
   static void GrappleSwingScene() {
     string sw = Environment.GetEnvironmentVariable("SWING");
-    if (sw == null) return;
+    if (sw == null || melee != null || Environment.GetEnvironmentVariable("SWINGW") != null) return;  // (with a weapon named it's that weapon's swing: ShotScenes.cs)
     var ci = System.Globalization.CultureInfo.InvariantCulture;
     float at = float.Parse(sw, ci), rel = float.Parse(Environment.GetEnvironmentVariable("SWINGREL") ?? "1.0", ci);
     var gm = host.Game; gm.Bot = false;
