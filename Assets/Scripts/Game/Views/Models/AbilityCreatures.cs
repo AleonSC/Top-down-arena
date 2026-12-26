@@ -177,8 +177,11 @@ namespace Arena
             float lean = (dazed ? 0.16f : 0f) + 0.012f * sway;
             BmHang("trunkF", BmBone.Root.Turn(Vector3.zero, lean * 0.4f, 0f, 0.012f * sway));
             var top = BmBone.Root.Turn(V3(0f, 0f, 6f), lean, 0f, 0.030f * lag);
-            BmHang("crownA", top.Turn(V3(0f, 0f, 46f), 0f, 0.03f * sway));
-            BmHang("crownB", top.Turn(V3(0f, 0f, 46f), lean * 0.5f, -0.04f * lag, 0.03f * lag));
+            for (int i = 0; i < 2; i++)
+            {
+                var crown = i == 0 ? top.Turn(V3(0f, 0f, 46f), 0f, 0.03f * sway) : top.Turn(V3(0f, 0f, 46f), lean * 0.5f, -0.04f * lag, 0.03f * lag);
+                AbPut(i == 0 ? "crownA" : "crownB", crown.At(V3(0f, 0f, 3.5f)), crown.X * 0.9f, crown.Y * 0.9f, crown.Z * 0.9f);  // (a little smaller than modelled: what is behind it shows)
+            }
             for (int s = -1; s <= 1; s += 2)
             {
                 Vector3 hand = dazed ? V3(17f, s * 20f, 9f) : V3(20f + lag * s, s * 24f, 17f + sway * 2f * s);

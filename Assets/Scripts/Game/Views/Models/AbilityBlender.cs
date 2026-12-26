@@ -58,8 +58,9 @@ namespace Arena
             [AbilityId.VectorWall] = "VectorBlock", [AbilityId.WarhornVolley] = "Warhorn",
         };
         readonly HashSet<AbilityId> abReady = new HashSet<AbilityId>();
+        readonly HashSet<MinionKind> abReadyKinds = new HashSet<MinionKind>();
 
-        /// The models of p's abilities, read before the first cast needs them (the 3D view; DrawPlayer).
+        /// The models of p's abilities and of what comes with their weapon and cards, read before the first cast needs them (the 3D view; DrawPlayer).
         void AbReady(Player p)
         {
             if (!AbilityBlender)
@@ -68,7 +69,29 @@ namespace Arena
                 if (s.Id != AbilityId.None && abReady.Add(s.Id))
                     foreach (string name in (AbModels.TryGetValue(s.Id, out string made) ? made : s.Id.ToString()).Split(' '))
                         BmModel.Ready(name);
+            AbReady(p.Weapon.Id == WeaponId.RadiantOrb ? MinionKind.LightOrb : p.Weapon.Companion);
+            AbReady(Game.BotFor(p.Weapon.Id));
+            AbReady(Game.CallingMinion((CallingId)p.Stats.Calling));
+            if (p.Weapon.Id == WeaponId.HoneybeeStaff || p.Weapon.Id == WeaponId.BumbleRemote)
+                AbReady(MinionKind.Bee);
+            if (p.Stats.Sentinel > 0)
+                AbReady(MinionKind.StoneSentinel);
+            if (p.Stats.WailingSpirits > 0)
+                AbReady(MinionKind.WailingSpirit);
+            if (p.Stats.StormOrb > 0)
+                AbReady(MinionKind.StormOrb);
+            if (p.Stats.Echo > 0)
+                AbReady(MinionKind.Echo);
         }
+
+        /// The same for what a weapon, a Calling or a card calls in: a minion's model has its name (AbKind).
+        void AbReady(MinionKind k)
+        {
+            if (k != MinionKind.None && abReadyKinds.Add(k))
+                BmModel.Ready(AbKind(k));
+        }
+
+        static string AbKind(MinionKind k) => k == MinionKind.Wisp ? "LanternWisp" : k.ToString();  // (the cult has a Wisp of its own)
 
         /// The model to pose next; false: none, or switched off (the older figure then).
         bool BmAb(string name)
