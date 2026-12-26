@@ -3141,6 +3141,10 @@ namespace Arena
         public static Texture2D ForUpgrade(UpgradeDef u)
         {
             string key = IconKey(u);
+            if (key != null && CardArt.Look == 1 && Clean.ContainsKey(key))
+                return Get("clean_" + key);
+            if (key != null && CardArt.Look >= 2 && Detail.ContainsKey(key))
+                return Get("detail_" + key);
             return key != null ? Get(key) : null;
         }
 
@@ -3157,8 +3161,9 @@ namespace Arena
             if (cache.TryGetValue(key, out tex))
                 return tex;
             string[] rows;
-            if (!TryRows(key, out rows))
+            if (!TryRows(key, out rows) && !(key.StartsWith("detail_") && Detail.TryGetValue(key.Substring(7), out rows)) && !(key.StartsWith("clean_") && Clean.TryGetValue(key.Substring(6), out rows)))
                 return null;
+            int Size = rows.Length;
             tex = new Texture2D(Size, Size, TextureFormat.RGBA32, false)
             {
                 filterMode = FilterMode.Point,
@@ -3171,7 +3176,7 @@ namespace Arena
                 {
                     Color32 c;
                     // Textures start at the bottom row, the art at the top.
-                    px[(Size - 1 - y) * Size + x] = Palette.TryGetValue(rows[y][x], out c) ? c : new Color32(0, 0, 0, 0);
+                    px[(Size - 1 - y) * Size + x] = Palette.TryGetValue(rows[y][x], out c) || Shades.TryGetValue(rows[y][x], out c) ? c : new Color32(0, 0, 0, 0);
                 }
             tex.SetPixels32(px);
             tex.Apply();

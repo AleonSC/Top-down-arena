@@ -12,6 +12,60 @@ namespace Arena
         static readonly Dictionary<int, Texture2D> holoCache = new Dictionary<int, Texture2D>();
         static Texture2D bandTex;
 
+        public static int Look = int.Parse(System.Environment.GetEnvironmentVariable("CARDLOOK") ?? "0");
+        static readonly Dictionary<long, Texture2D> sceneCache = new Dictionary<long, Texture2D>();
+        static readonly int[] Bayer = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
+
+        /// The picture's own colour: its pixels' average, the vivid ones counting most; the rarity's for a grey picture.
+        public static Color Theme(Texture2D icon, Color rc)
+        {
+            if (icon == null || icon.GetPixels32() == null)
+                return rc;
+            float r = 0f, g = 0f, b = 0f, sum = 0f;
+            foreach (var c in icon.GetPixels32())
+            {
+                if (c.a == 0)
+                    continue;
+                float hi = Mathf.Max(c.r, Mathf.Max(c.g, c.b)), lo = Mathf.Min(c.r, Mathf.Min(c.g, c.b)), w = hi < 60f ? 0f : (hi - lo) / 255f;
+                w *= w;
+                r += c.r * w; g += c.g * w; b += c.b * w; sum += w;
+            }
+            if (sum < 6f)
+                return rc;
+            float top = Mathf.Max(r, Mathf.Max(g, b));
+            return new Color(r / top, g / top, b / top);
+        }
+
+        /// The scene behind a card's picture, w x h art pixels: a dithered glow in the picture's colour, rays for the best cards.
+        public static Texture2D Scene(Color c, int w, int h, int tier, int frame)
+        {
+            long key = ((long)(Mathf.RoundToInt(c.r * 31f) << 10 | Mathf.RoundToInt(c.g * 31f) << 5 | Mathf.RoundToInt(c.b * 31f)) << 24) | (long)(w << 12 | tier << 8 | frame);
+            Texture2D tex;
+            if (sceneCache.TryGetValue(key, out tex) && tex != null)
+                return tex;
+            tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
+            var px = new Color32[w * h];
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    float dx = x + 0.5f - w / 2f, dy = y + 0.5f - h / 2f, d = Mathf.Sqrt(dx * dx * (w > h ? 0.55f : 1f) + dy * dy);
+                    float v = 1.05f - d / (h * 0.62f);
+                    if (tier > 0)
+                    {
+                        float a = Mathf.Repeat(Mathf.Atan2(dy, dx) / (2f * Mathf.PI) * 12f + frame / 8f, 1f);
+                        v += (a < 0.5f ? 0.2f : -0.12f) * Mathf.Clamp01(d / 6f);
+                    }
+                    v = Mathf.Clamp01(v) * 4f;
+                    int q = Mathf.Min(4, Mathf.FloorToInt(v + (Bayer[(y & 3) * 4 + (x & 3)] + 0.5f) / 16f));
+                    float k = 0.07f + q * 0.105f;
+                    px[(h - 1 - y) * w + x] = new Color32((byte)(255f * (0.012f + c.r * k)), (byte)(255f * (0.018f + c.g * k)), (byte)(255f * (0.04f + c.b * k)), 255);
+                }
+            tex.SetPixels32(px);
+            tex.Apply();
+            sceneCache[key] = tex;
+            return tex;
+        }
+
         static float Phi(float z)  // the normal curve's running total (Abramowitz & Stegun 26.2.17)
         {
             float a = Mathf.Abs(z), t = 1f / (1f + 0.2316419f * a);

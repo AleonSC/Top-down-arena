@@ -630,8 +630,27 @@ namespace Arena
             var chipR = new Rect(r.center.x - rw / 2f, r.y + 14f, rw, 20f);
             DkTag(chipR, rarity, rc, 10, selected);
             var tile = new Rect(r.center.x - 52f, r.y + 42f, 104f, 104f);
+            var art = PixelArt.ForUpgrade(u);
+            if (CardArt.Look == 4)
+                tile = new Rect(r.center.x - 120f, r.y + 42f, 240f, 104f);
             DrawCrtTile(tile, rc, selected);  // the icon keeps its own colours
-            Ui.Icon(new Rect(tile.center.x - 38f, tile.center.y - 38f, 76f, 76f), PixelArt.ForUpgrade(u));
+            if (CardArt.Look >= 3)
+            {
+                Color th = CardArt.Theme(art, rc);
+                int tier = u.Rarity >= Rarity.VeryRare ? 1 : 0;
+                int sw = Mathf.RoundToInt(tile.width / 4f), sh = Mathf.RoundToInt(tile.height / 4f);
+                Ui.Icon(tile, CardArt.Scene(th, sw, sh, tier, fxReduced || tier == 0 ? 0 : (int)(now * 5f) & 7));
+                Color mc = Color.Lerp(th, Color.white, 0.45f);
+                for (int i = 0; i < (CardArt.Look == 4 ? 14 : 7); i++)  // motes drifting up, one art pixel each
+                {
+                    float life = Mathf.Repeat((fxReduced ? 0f : now * (0.16f + 0.05f * (i % 3))) + i * 0.37f, 1f);
+                    float mx = Mathf.Repeat(i * 0.618f + 0.11f * index, 1f) * (sw - 3) + 1f, my = (1f - life) * (sh - 4) + 1f;
+                    Ui.Fill(new Rect(tile.x + 4f * Mathf.Floor(mx), tile.y + 4f * Mathf.Floor(my), 4f, 4f), mc.WithAlpha(0.6f * Mathf.Sin(life * Mathf.PI)));
+                }
+                CrtKit.Frame(tile, 2f, rc.WithAlpha(selected ? 1f : 0.6f));
+            }
+            float isz = CardArt.Look == 0 ? 76f : CardArt.Look == 1 ? 84f : 96f;
+            Ui.Icon(new Rect(tile.center.x - isz / 2f, tile.center.y - isz / 2f, isz, isz), art);
             if (u.Rarity >= Rarity.Rare)
             {
                 // A slow shine across rare and better cards (quicker and brighter on legendaries).
