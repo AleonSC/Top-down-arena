@@ -4,9 +4,8 @@ using UnityEngine;
 namespace Arena
 {
     /// 12x12 pixel-art icons (menus, classes, the shop) drawn as text so they live in code like the
-    /// rest of the art, and the 24x24 pictures of the upgrade cards (CardPictures.Generated.cs). Each character is a
-    /// palette color ('.' is transparent). Textures are built on first use with point filtering, so they stay crisp
-    /// when scaled up.
+    /// rest of the art. Each character is a palette color ('.' is transparent). Textures are
+    /// built on first use with point filtering, so they stay crisp when scaled up. (The upgrade cards' pictures: PhosphorArt.cs.)
     public static partial class PixelArt
     {
         public const int Size = 12;
@@ -1088,21 +1087,6 @@ namespace Arena
                 "...kkkkkkk..",
                 "............",
             },
-            ["firearrows"] = new[]  // Warhorn Volley and Bodkin Points: burning arrows falling
-            {
-                ".g....g.....",
-                "..m....m....",
-                "...m....m...",
-                "....m....m..",
-                ".....y....y.",
-                ".g....o....o",
-                "..m.........",
-                "...m.....r..",
-                "....m...ror.",
-                ".....y......",
-                "......o.....",
-                ".....ror....",
-            },
             ["caltroprun"] = new[]  // Caltrop Run: iron caltrops scattered behind a running boot, a red tip on one
             {
                 "............",
@@ -1779,21 +1763,6 @@ namespace Arena
                 "...B.bbBB...",
                 "......B.....",
             },
-            ["deployturret"] = new[]  // Deployable Turret: a gold twin-barrel turret on its crate, firing (Soldier.cs)
-            {
-                "............",
-                "...kkkk.....",
-                "..kyyyykkkk.",
-                "..kywyyggggo",
-                "..kyyyYkkkky",
-                "..kyyyYggggo",
-                "..kYYYYkkkk.",
-                ".kkkkkkkk...",
-                ".kmmMmmMmk..",
-                ".kmmMmmMmk..",
-                ".kMMMMMMMk..",
-                ".kkkkkkkkk..",
-            },
             ["stampede"] = new[]  // Stampede: a spirit bison head, horns up, dust kicked aside (Summoner.cs)
             {
                 "w..........w",
@@ -1873,25 +1842,6 @@ namespace Arena
 
         static readonly Dictionary<string, Texture2D> cache = new Dictionary<string, Texture2D>();
 
-        /// An upgrade card's picture's key in CardPictures.All (CardPictures.Generated.cs, drawn by Tools/CardArt): the
-        /// letters of its name in lower case ("Phase Shift": "phaseshift"), or null if it has none.
-        static string CardKey(string name)
-        {
-            string key;
-            if (!cardKeys.TryGetValue(name, out key))
-            {
-                var sb = new System.Text.StringBuilder(name.Length);
-                foreach (char ch in name)
-                    if (char.IsLetter(ch))
-                        sb.Append(char.ToLowerInvariant(ch));
-                key = sb.ToString();
-                cardKeys[name] = key = CardPictures.All.ContainsKey(key) ? key : null;
-            }
-            return key;
-        }
-
-        static readonly Dictionary<string, string> cardKeys = new Dictionary<string, string>();  // CardKey's answers, by card name
-
         /// The rows of a named icon, for drawing it in the world with GL, or null.
         public static string[] RowsOf(string key) { string[] rows; return TryRows(key, out rows) ? rows : null; }
 
@@ -1899,51 +1849,17 @@ namespace Arena
         static bool TryRows(string key, out string[] rows) =>
             Icons.TryGetValue(key, out rows) || ModIcons.TryGetValue(key, out rows) || RoomIcons.TryGetValue(key, out rows);
 
-        /// The rows of a card's picture, for drawing it in the world with GL, or null.
-        public static string[] RowsFor(UpgradeDef u)
-        {
-            string key = CardKey(u.Name);
-            return key != null ? CardPictures.All[key] : null;
-        }
-
         /// A palette character's colour; false for '.' (transparent).
         public static bool PixelColor(char ch, out Rgba c)
         {
             Color32 k;
-            if (Shade(ch, out k))
+            if (Palette.TryGetValue(ch, out k))
             {
                 c = new Rgba(k.r / 255f, k.g / 255f, k.b / 255f);
                 return true;
             }
             c = default(Rgba);
             return false;
-        }
-
-        /// A character's colour in either palette: the icons' or the card pictures' (no character is in both).
-        static bool Shade(char ch, out Color32 c) => Palette.TryGetValue(ch, out c) || CardPictures.Shades.TryGetValue(ch, out c);
-
-        /// The picture for an upgrade card, or null if it has none. small: for a list, under about 40 px (it's smoothed as it shrinks).
-        public static Texture2D ForUpgrade(UpgradeDef u, bool small = false) => Picture(CardKey(u.Name), small);
-
-        /// The picture for an ability: its card's, else its AbilityDef.Icon, or null if it has neither.
-        public static Texture2D ForAbility(AbilityId id, bool small = false)
-        {
-            var a = Upgrades.Ability(id);
-            string key = CardKey(a.Name);
-            return key != null ? Picture(key, small) : a.Icon != null ? Get(a.Icon) : null;
-        }
-
-        static readonly Dictionary<string, Texture2D> pictures = new Dictionary<string, Texture2D>(), smallPictures = new Dictionary<string, Texture2D>();
-
-        static Texture2D Picture(string key, bool small)
-        {
-            if (key == null)
-                return null;
-            var made = small ? smallPictures : pictures;
-            Texture2D tex;
-            if (!made.TryGetValue(key, out tex))
-                made[key] = tex = Bake(CardPictures.All[key], small);
-            return tex;
         }
 
         public static Texture2D Get(string key)
@@ -1954,17 +1870,17 @@ namespace Arena
             string[] rows;
             if (!TryRows(key, out rows))
                 return null;
-            cache[key] = tex = Bake(rows, false);
+            cache[key] = tex = Bake(rows);
             return tex;
         }
 
-        /// Rows of characters as a texture, a texel each: crisp, or (smooth) with mipmaps for drawing smaller than it is.
-        static Texture2D Bake(string[] rows, bool smooth)
+        /// Rows of characters as a texture, a texel each.
+        static Texture2D Bake(string[] rows)
         {
             int n = rows.Length;
-            var tex = new Texture2D(n, n, TextureFormat.RGBA32, smooth)
+            var tex = new Texture2D(n, n, TextureFormat.RGBA32, false)
             {
-                filterMode = smooth ? FilterMode.Bilinear : FilterMode.Point,
+                filterMode = FilterMode.Point,
                 wrapMode = TextureWrapMode.Clamp,
                 hideFlags = HideFlags.HideAndDontSave,
             };
@@ -1974,7 +1890,7 @@ namespace Arena
                 {
                     Color32 c;
                     // Textures start at the bottom row, the art at the top.
-                    px[(n - 1 - y) * n + x] = Shade(rows[y][x], out c) ? c : new Color32(0, 0, 0, 0);
+                    px[(n - 1 - y) * n + x] = Palette.TryGetValue(rows[y][x], out c) ? c : new Color32(0, 0, 0, 0);
                 }
             tex.SetPixels32(px);
             tex.Apply();

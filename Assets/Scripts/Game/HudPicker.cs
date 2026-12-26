@@ -629,7 +629,7 @@ namespace Arena
             float rw = 22f + rarity.Length * 7.2f;
             var chipR = new Rect(r.center.x - rw / 2f, r.y + 14f, rw, 20f);
             DkTag(chipR, rarity, rc, 10, selected);
-            DrawCardPanel(new Rect(r.x + 15f, r.y + 42f, r.width - 30f, 104f), u, rc, 96f, selected, 1f, index, now);
+            DrawCardPanel(new Rect(r.x + 15f, r.y + 42f, r.width - 30f, 104f), u, rc, 96f, selected, 1f, now);
             if (u.Rarity >= Rarity.Rare)
             {
                 // A slow shine across rare and better cards (quicker and brighter on legendaries).
@@ -733,7 +733,7 @@ namespace Arena
             {
                 // Weapon mod grid: icon on the left, name and stacks on the right, description under.
                 var frame = new Rect(r.x + 12f, r.y + 14f, 52f, 52f);
-                DrawCardPanel(frame, u, rc, 48f, selected, 1f, index, now);
+                DrawCardPanel(frame, u, rc, 48f, selected, 1f, now);
                 Ui.Label(new Rect(r.x + 74f, r.y + 14f, r.width - 82f, 16f), note, 10, rc, TextAnchor.MiddleLeft, true);
                 CrtUi.Title(new Rect(r.x + 74f, r.y + 28f, r.width - 82f, 36f), u.Name, u.Name.Length > 16 ? 17 : u.Name.Length > 14 ? 19 : 22, Color.white, TextAnchor.UpperLeft, fxReduced);
                 Ui.Label(new Rect(r.x + 12f, r.y + 74f, r.width - 24f, 52f), Upgrades.DescFor(u, me.Weapon), 11, CrtStyle.Text, TextAnchor.UpperLeft, false, true);
@@ -750,7 +750,7 @@ namespace Arena
             var ribbon = new Rect(r.x + r.width / 2f - rw / 2f, r.y + 12f, rw, 20f);
             DrawCardRibbon(ribbon, rarity, rc.WithAlpha(0.85f));
             var tile = new Rect(r.x + r.width / 2f - 46f, r.y + 42f, 92f, 92f);
-            DrawCardPanel(tile, u, rc, 72f, selected, 1f, index, now);
+            DrawCardPanel(tile, u, rc, 72f, selected, 1f, now);
             Ui.Glitch(new Rect(r.x + 10f, r.y + 144f, r.width - 20f, 28f), u.Name, 21, Color.white, TextAnchor.MiddleCenter);
             Ui.Fill(new Rect(r.x + 40f, r.y + 176f, r.width - 80f, 1f), rc.WithAlpha(0.35f));
             string desc = Upgrades.DescFor(u, me.Weapon);

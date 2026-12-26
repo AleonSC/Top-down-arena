@@ -1,4 +1,4 @@
-// Every upgrade card as JSON for the card art tools: name, description, class, and the ability or weapon it goes with (cards.sh).
+// Every upgrade card (then the abilities with no card) as JSON for the card art tools: name, description, class, and the ability or weapon it goes with (cards.sh).
 using System;
 using System.IO;
 using System.Linq;
@@ -22,6 +22,13 @@ static class Dump
             o.Append(o.Length > 0 ? ",\n" : "[\n").Append("{\"name\":" + J(u.Name) + ",\"desc\":" + J(u.Desc) + ",\"rarity\":" + J(Upgrades.TagOf(u)) + ",\"kit\":" + J(kit)
                 + ",\"with\":" + J(with) + ",\"ability\":" + (u.Grants != AbilityId.None ? "true" : "false") + ",\"boss\":" + J(u.Boss.HasValue ? u.Boss.ToString() : "")
                 + ",\"calling\":" + J(u.Calling.ToString()) + ",\"role\":" + J(u.Role.HasValue ? u.Role.ToString() : "") + "}");
+        }
+        foreach (AbilityId id in Enum.GetValues(typeof(AbilityId)))  // the abilities no card gives: they can have a picture too, and all but the ultimates must
+        {
+            if (id == AbilityId.None || Upgrades.All.Any(u => u.Name == Upgrades.Ability(id).Name))
+                continue;
+            var d = Upgrades.Ability(id);
+            o.Append(",\n{\"name\":" + J(d.Name) + ",\"desc\":" + J(d.Desc) + ",\"rarity\":\"\",\"kit\":" + J(d.Kit.ToString()) + ",\"with\":\"\",\"ability\":true,\"boss\":\"\",\"calling\":\"None\",\"role\":" + J(d.Role.ToString()) + ",\"optional\":" + (d.Choice == AbilityDef.Ult ? "true" : "false") + "}");
         }
         File.WriteAllText(a[0], o.Append("\n]\n").ToString());
     }

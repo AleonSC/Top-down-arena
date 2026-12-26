@@ -901,7 +901,7 @@ namespace Arena
             new AbilityDef
             {
                 Id = AbilityId.WarhornVolley, Kit = Kit.Knight, Role = Role.Dps, Choice = AbilityDef.Ult,  // the DPS Knight's default ultimate (WarhornVolley.cs)
-                Name = "Warhorn Volley", Icon = "firearrows", Cooldown = 70f,
+                Name = "Warhorn Volley", Cooldown = 70f,
                 Desc = "A volley of fire arrows sweeps the field, burning and pinning enemies.",
                 Capstone = "The volley is 40% wider and the fire burns for 8 s.",
                 Bot = b => b.HaveTarget && b.TargetD < 900f,

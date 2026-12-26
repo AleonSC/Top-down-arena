@@ -421,10 +421,10 @@ namespace Arena
                     if (i < count)
                     {
                         if (me.Shelf[i] >= 0)
-                            Ui.Icon(icon, PixelArt.ForUpgrade(Upgrades.All[me.Shelf[i]], icon.width < 40f), da);
+                            DrawCardIcon(icon, Upgrades.All[me.Shelf[i]].Name, tc, da);
                     }
                     else if (k >= 40)
-                        Ui.Icon(icon, PixelArt.ForUpgrade(Upgrades.All[Game.ModIds[k - 40]], icon.width < 40f), Upgrades.Available(Game.ModIds[k - 40], game.OfferFor(me)) ? 1f : 0.4f);
+                        DrawCardIcon(icon, Upgrades.All[Game.ModIds[k - 40]].Name, tc, Upgrades.Available(Game.ModIds[k - 40], game.OfferFor(me)) ? 1f : 0.4f);
                     else if (k >= 6)
                     {
                         var m = GUI.matrix;
@@ -567,7 +567,7 @@ namespace Arena
             float rw = 24f + rarity.Length * 7.5f;
             var ribbon = new Rect(r.center.x - rw / 2f, r.y + 12f, rw, 20f);
             DrawCardRibbon(ribbon, rarity, rc.WithAlpha(0.85f * dim));
-            DrawCardPanel(new Rect(r.x + 10f, r.y + 40f, r.width - 20f, 86f), u, rc, 76f, selected, dim, 0, t);
+            DrawCardPanel(new Rect(r.x + 10f, r.y + 40f, r.width - 20f, 86f), u, rc, 76f, selected, dim, t);
             Ui.Label(new Rect(r.x + 8f, r.y + 130f, r.width - 16f, 26f), u.Name, u.Name.Length > 16 ? 15 : 18, new Color(1f, 1f, 1f, dim), TextAnchor.MiddleCenter, true);
             Ui.Fill(new Rect(r.x + 36f, r.y + 160f, r.width - 72f, 1f), rc.WithAlpha(0.4f));
             string desc = Upgrades.DescFor(u, me.Weapon);
@@ -609,7 +609,7 @@ namespace Arena
             CrtKit.Frame(r, selected ? 2f : 1f, selected ? Color.Lerp(rc, Color.white, 0.55f) : rc.WithAlpha(0.5f * dim + 0.1f));
             var ribbon = new Rect(r.center.x - 48f, r.y + 12f, 96f, 20f);
             DrawCardRibbon(ribbon, "Weapon mod", ak.WithAlpha(0.85f * dim));
-            var tile = DrawCardPanel(new Rect(r.x + 10f, r.y + 40f, r.width - 20f, 86f), u, rc, 76f, selected, dim, 0, t);
+            var tile = DrawCardPanel(new Rect(r.x + 10f, r.y + 40f, r.width - 20f, 86f), u, rc, 76f, selected, dim, t);
             // The stacks you hold: a square each, filled.
             for (int s = 0; s < u.MaxStacks; s++)
             {
@@ -814,7 +814,7 @@ namespace Arena
                 var rc = Upgrades.ColorOf(u).ToColor();
                 bool over = b.Contains(Event.current.mousePosition);
                 DkHud(b, over ? rc : (Color?)null);
-                Ui.Icon(new Rect(b.x + 6f, b.y + 5f, 24f, 24f), PixelArt.ForUpgrade(u, true));
+                DrawCardIcon(new Rect(b.x + 6f, b.y + 5f, 24f, 24f), u.Name, rc);
                 Ui.Label(new Rect(b.x + 36f, b.y, b.width - 76f, b.height), u.Name + (have > 1 ? "  ×" + have : ""), 12, over ? Color.white : CrtStyle.Text, TextAnchor.MiddleLeft, true);
                 Ui.Label(new Rect(b.xMax - 44f, b.y, 38f, b.height), "+" + game.SellPrice(seen[i]), 12, CrtStyle.Gold, TextAnchor.MiddleRight, true);
                 if (Ui.HitArea(b))

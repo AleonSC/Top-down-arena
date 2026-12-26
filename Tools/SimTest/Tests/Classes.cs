@@ -89,36 +89,36 @@ static partial class Program
         Check(problems.Count == 0, "every class is complete: " + kits + " classes, each with a name, blurb, icon, look; " + Content.TotalWeaponKeys + " weapon keys that fire, "
             + Content.TotalAbilityChoices + " 1st abilities and " + Content.TotalUlts + " ultimates that cast");
 
-        AbilityIconsTest(pixelArt);
+        string pictures = File.ReadAllText(Path.Combine(ScriptsDir, "Game", "CardPictures.Generated.cs"));
+        AbilityIconsTest(pixelArt, pictures);
         PixelIconsTest(string.Join("\n", Directory.GetFiles(Path.Combine(ScriptsDir, "Game"), "PixelArt*.cs").Concat(new[] { Path.Combine(ScriptsDir, "Game", "ModIcons.cs") }).Select(File.ReadAllText)));
-        CardPicturesTest(File.ReadAllText(Path.Combine(ScriptsDir, "Game", "CardPictures.Generated.cs")));
+        CardPicturesTest(pictures);
         WeaponAltIdsTest();
 
         var thrown = Defs.Weapons.Where(w => w.Sound == Sfx.Throw && !w.Melee).Select(w => w.Name);
         Console.WriteLine("  weapons with the default throw sound (set WeaponDef.Sound if that's wrong): " + string.Join(", ", thrown));
     }
 
-    /// Every ability you choose (all but the ultimates) has a picture: its upgrade card's (CardPicturesTest), or for one with
-    /// no card its AbilityDef.Icon, drawn in PixelArt.cs.
-    static void AbilityIconsTest(string pixelArt)
+    /// Every ability you choose (all but the ultimates) has a picture of its name in CardPictures.Generated.cs, or an
+    /// AbilityDef.Icon, drawn in PixelArt.cs.
+    static void AbilityIconsTest(string pixelArt, string pictures)
     {
-        var cards = new HashSet<string>(Upgrades.All.Select(u => CardKey(u.Name)));
         var bad = new List<string>();
         foreach (AbilityId id in Enum.GetValues(typeof(AbilityId)))
         {
             if (id == AbilityId.None)
                 continue;
             var a = Upgrades.Ability(id);
-            if (cards.Contains(CardKey(a.Name)))
+            if (pictures.Contains("[\"" + CardKey(a.Name) + "\"] = "))
                 continue;
             if (a.Icon != null && !pixelArt.Contains("[\"" + a.Icon + "\"] = new[]"))
                 bad.Add(a.Name + ": its icon \"" + a.Icon + "\" isn't drawn in PixelArt.cs");
             else if (a.Icon == null && a.Choice != AbilityDef.Ult)
-                bad.Add(a.Name + " (AbilityId." + id + "): no upgrade card and no AbilityDef.Icon");
+                bad.Add(a.Name + " (AbilityId." + id + "): no picture (draw it in Tools/CardArt)");
         }
         foreach (var b in bad)
             Console.WriteLine("  icon: " + b);
-        Check(bad.Count == 0, "every ability but the ultimates has a picture: its card's, or an AbilityDef.Icon that PixelArt.cs draws");
+        Check(bad.Count == 0, "every ability but the ultimates has a picture of its name, or an AbilityDef.Icon that PixelArt.cs draws");
     }
 
     /// No icon key is drawn twice in PixelArt.cs and ModIcons.cs (PixelArt.TryRows would only ever find the first).
@@ -130,25 +130,22 @@ static partial class Program
         Check(twice.Count == 0, "no pixel icon is drawn twice");
     }
 
-    /// Every upgrade card has its own picture in CardPictures.Generated.cs (24 x 24, in its colours), no two cards look the
-    /// same and no picture is left over from a card that's gone. They're drawn in Tools/CardArt (README.md there).
+    /// Every upgrade card has its own picture in CardPictures.Generated.cs (outlines PhosphorArt.cs can read, on its 24 x 24
+    /// grid), no two look the same and none is left over from a card or ability that's gone. They're drawn in Tools/CardArt.
     static void CardPicturesTest(string source)
     {
         var bad = new List<string>();
-        var shades = new HashSet<char>(Regex.Matches(source, @"\{ '(.)', new Color32").Cast<Match>().Select(m => m.Groups[1].Value[0])) { '.', 'w' };
         var pictures = new Dictionary<string, string>();
         var looks = new Dictionary<string, string>();
-        foreach (Match m in Regex.Matches(source, @"\[""([a-z]+)""\] = new\[\][^\n]*\n\s*\{([^}]*)\n\s*\},"))
+        var part = new Regex(@"^(?:[sfl][0-9](?:[A-U][a-x]){4,}(?:;(?:[A-U][a-x]){4,})*|d[0-9](?:[A-U][a-x]){2})$");  // (kind, glow, then outlines: two letters a number, x then y)
+        foreach (Match m in Regex.Matches(source, @"\[""([^""]*)""\] = ""([^""]*)"","))
         {
-            string key = m.Groups[1].Value;
-            var rows = Regex.Matches(m.Groups[2].Value, @"""([^""\n]*)""").Cast<Match>().Select(r => r.Groups[1].Value).ToArray();
-            string look = string.Join("\n", rows), same;
-            if (rows.Length != 24 || rows.Any(r => r.Length != 24))
-                bad.Add("the picture \"" + key + "\" isn't 24 x 24");
-            if (look.Any(c => c != '\n' && !shades.Contains(c)))
-                bad.Add("the picture \"" + key + "\" uses a character with no colour");
-            if (look.Count(c => c != '\n' && c != '.') < 100)
-                bad.Add("the picture \"" + key + "\" is nearly empty");
+            string key = m.Groups[1].Value, look = m.Groups[2].Value, same;
+            var parts = look.Split('|');
+            if (parts.Any(p => !part.IsMatch(p) || p.Split(';').Any(l => (l.Length - (p.StartsWith(l) ? 2 : 0)) % 4 != 0)))
+                bad.Add("the picture \"" + key + "\" has a part PhosphorArt.cs can't read");
+            if (!parts.Any(p => p[0] == 's'))
+                bad.Add("the picture \"" + key + "\" is empty");
             if (looks.TryGetValue(look, out same))
                 bad.Add("\"" + key + "\" and \"" + same + "\" are the same picture");
             looks[look] = key;
@@ -166,15 +163,16 @@ static partial class Program
             if (!pictures.ContainsKey(key))
                 bad.Add(u.Name + ": no picture (draw it in Tools/CardArt, then run its build.py)");
         }
+        var abilities = new HashSet<string>(Enum.GetValues(typeof(AbilityId)).Cast<AbilityId>().Where(id => id != AbilityId.None).Select(id => CardKey(Upgrades.Ability(id).Name)));
         foreach (var k in pictures.Keys)
-            if (!cards.ContainsKey(k))
-                bad.Add("the picture \"" + k + "\" is no card's (renamed card? its key is the name's letters)");
+            if (!cards.ContainsKey(k) && !abilities.Contains(k))
+                bad.Add("the picture \"" + k + "\" is no card's or ability's (renamed card? its key is the name's letters)");
         foreach (var b in bad)
             Console.WriteLine("  card picture: " + b);
         Check(bad.Count == 0, "every upgrade card has its own picture, all " + cards.Count + " different");
     }
 
-    /// PixelArt.CardKey's rule: the letters of the name in lower case.
+    /// PhosphorArt.Key's rule: the letters of the name in lower case.
     static string CardKey(string name) => new string(name.Where(char.IsLetter).Select(char.ToLowerInvariant).ToArray());
 
     /// The weapon Alt ids (WeaponAlt.cs) go over the network as Msg.WeaponDash's kind byte: no two may share a number.

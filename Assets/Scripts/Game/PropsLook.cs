@@ -525,7 +525,7 @@ namespace Arena
                     DrawQuestionMark(c + new V2(0f, -2f), qs, new Rgba(1f, 0.97f, 1f, 0.95f), 3f * grow);
                 }
                 else if (face && isUp)
-                    DrawIconGl(PixelArt.RowsFor(u), c, 27f * grow * pop, cos);
+                    DrawCardLines(u.Name, c, 28f * grow * pop, cos, rc);
                 else if (face && l.Kind == LootKind.Relic)  // a relic: its artefact in its faction's ink
                 {
                     Rgba ri;
@@ -694,7 +694,7 @@ namespace Arena
             string name, desc;
             if (up)
             {
-                DrawCardPanel(new Rect(r.x + 12f, tile.y - 3f, r.width - 24f, 70f), u, rc, 48f, false, 1f, l.Item, now);
+                DrawCardPanel(new Rect(r.x + 12f, tile.y - 3f, r.width - 24f, 70f), u, rc, 60f, false, 1f, now);
                 name = u.Name;
                 desc = Upgrades.DescFor(u, me.Weapon);
                 if (u.Grants != AbilityId.None)

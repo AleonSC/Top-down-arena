@@ -12,69 +12,6 @@ namespace Arena
         static readonly Dictionary<int, Texture2D> holoCache = new Dictionary<int, Texture2D>();
         static Texture2D bandTex;
 
-        static readonly Dictionary<string, Color> themes = new Dictionary<string, Color>();
-        static readonly Dictionary<int, Texture2D> scenes = new Dictionary<int, Texture2D>();
-        static readonly int[] Bayer = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
-        public const int SceneFrames = 8;  // the rays' steps from one place to the next
-
-        /// A card picture's own colour, at full brightness: its pixels' average, the vivid ones counting most; for a grey
-        /// picture, the card's.
-        public static Color Theme(UpgradeDef u, Color rc)
-        {
-            Color c;
-            if (themes.TryGetValue(u.Name, out c))
-                return c.a > 0f ? c : rc;
-            float r = 0f, g = 0f, b = 0f, sum = 0f;
-            foreach (var row in PixelArt.RowsFor(u) ?? new string[0])
-                foreach (char ch in row)
-                {
-                    Rgba p;
-                    if (!PixelArt.PixelColor(ch, out p))
-                        continue;
-                    float hi = Mathf.Max(p.R, Mathf.Max(p.G, p.B)), w = hi - Mathf.Min(p.R, Mathf.Min(p.G, p.B));
-                    if (hi < 0.3f)  // (the dark seams)
-                        continue;
-                    w *= w;
-                    r += p.R * w; g += p.G * w; b += p.B * w; sum += w;
-                }
-            float top = Mathf.Max(r, Mathf.Max(g, b));
-            c = sum < 12f ? default(Color) : new Color(r / top, g / top, b / top);
-            themes[u.Name] = c;
-            return c.a > 0f ? c : rc;
-        }
-
-        /// The scene behind a card's picture, w x h art pixels: a dithered glow in a colour, with rays (at one of their
-        /// SceneFrames) behind the rarest cards.
-        public static Texture2D Scene(Color c, int w, int h, bool rays, int frame)
-        {
-            int cr = Mathf.RoundToInt(c.r * 15f), cg = Mathf.RoundToInt(c.g * 15f), cb = Mathf.RoundToInt(c.b * 15f);
-            int key = cr << 28 | cg << 24 | cb << 20 | (w & 127) << 11 | (h & 63) << 5 | (rays ? 16 : 0) | frame;
-            Texture2D tex;
-            if (scenes.TryGetValue(key, out tex) && tex != null)
-                return tex;
-            tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
-            var shades = new Color32[5];
-            for (int q = 0; q < 5; q++)
-            {
-                float k = 0.07f + q * 0.105f;
-                shades[q] = new Color32((byte)(3f + cr * 17f * k), (byte)(5f + cg * 17f * k), (byte)(10f + cb * 17f * k), 255);
-            }
-            var px = new Color32[w * h];
-            for (int y = 0; y < h; y++)
-                for (int x = 0; x < w; x++)
-                {
-                    float dx = x + 0.5f - w / 2f, dy = y + 0.5f - h / 2f, d = Mathf.Sqrt(dx * dx * (w > h ? 0.55f : 1f) + dy * dy);
-                    float v = 1.05f - d / (h * 0.62f);
-                    if (rays)
-                        v += (Mathf.Repeat(Mathf.Atan2(dy, dx) / (2f * Mathf.PI) * 12f + frame / (float)SceneFrames, 1f) < 0.5f ? 0.2f : -0.12f) * Mathf.Clamp01(d / 6f);
-                    px[(h - 1 - y) * w + x] = shades[Mathf.Min(4, Mathf.FloorToInt(Mathf.Clamp01(v) * 4f + (Bayer[(y & 3) * 4 + (x & 3)] + 0.5f) / 16f))];
-                }
-            tex.SetPixels32(px);
-            tex.Apply();
-            scenes[key] = tex;
-            return tex;
-        }
-
         static float Phi(float z)  // the normal curve's running total (Abramowitz & Stegun 26.2.17)
         {
             float a = Mathf.Abs(z), t = 1f / (1f + 0.2316419f * a);
