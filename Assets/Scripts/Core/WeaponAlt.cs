@@ -10,7 +10,7 @@ namespace Arena
         public const byte Strike = 2;             // Twin Blades / Greatsword: Twin Fang, Moonwheel
         public const byte Blink = 3;              // Kunai: blink to the mark
         public const byte Recall = 4;             // Shuriken: the stars come back
-        public const byte KatanaStance = 5;       // Katana: stance
+        public const byte KatanaDash = 5;         // Katana: the Hayate dash
         public const byte Shove = 6;              // Bo Staff: shove
         public const byte Beam = 7;               // Quarterstaff: the Lighthouse
         public const byte WhirlOff = 10;          // Kusarigama: whirl off

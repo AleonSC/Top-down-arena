@@ -3,21 +3,19 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Katana's two stance combos (Core/Katana.cs; mockup Docs/Mockups/katana-stance-cancels.html), drawn as the mockup draws
-    /// them, with the same shapes and numbers: Hayate moon steel, Senbon rose.
+    /// The Katana (Core/Katana.cs, Docs/KatanaCombo.md): moon steel for the quick slashes and the dash, rose for the big moves. In the 3D
+    /// view the body, the blade and its trail are Views/Models/KatanaMoves.cs; from above it is drawn here:
     ///   - The katana itself, in both hands: a curved blade with a white edge and a temper line, a gold habaki and tsuba, a
-    ///     dark wrapped grip, held low and trailing in Hayate and forward with its edge lit in Senbon, following each step (the
-    ///     dash's line, the sweep's head, a slash) and stabbed into the ground for the Momentum Burst.
-    ///   - Each dash (FxKind.KatanaDash): a spear of light from where it began, afterimages along it.
-    ///   - Each sweep or spin (KatanaSweep): a crescent thick at the blade, eaten from its tail, with a white edge.
-    ///   - Senbon's slashes (KatanaSlash): thin rose lenses.
+    ///     dark wrapped grip, held low and trailing, following each step (the dash's line, a sweep's head) and stabbed into
+    ///     the ground for the Momentum Burst.
+    ///   - The dash (FxKind.KatanaDash): a spear of light from where it began, afterimages along it.
+    ///   - Each quick slash and Engetsu's spin (KatanaSweep): a crescent thick at the blade, eaten from its tail, with a white edge.
+    /// In both views:
     ///   - Every enemy cut (KatanaCut): a white line across it, sparks; if it died, its two halves slide apart in its own colour
     ///     and shape.
-    ///   - The Momentum Burst (KatanaBurst): rings out to its reach, a flash of light, the ground glitching round the blade (GroundGlitchLook.cs); the enemies it
-    ///     marked carry a turning dashed steel ring.
-    ///   - Caltrops (Defs.Caltrop): small three-spiked stars with a rose glint, arcing out when thrown, trailing when they fly.
-    ///   - The combo pips over the swordsman: Hayate's four diamonds, Senbon's five ticks, the next step white, the stance you're
-    ///     in bright and the stored one dim.
+    ///   - The Momentum Burst (KatanaBurst): rings out to its reach, a flash of light, the ground glitching round the blade (GroundGlitchLook.cs).
+    ///   - Caltrops (Defs.Caltrop): small three-spiked stars with a rose glint, arcing out when thrown.
+    ///   - The combo pips over the swordsman: five ticks, a ring for Engetsu and a diamond for the Burst; the next step white.
     /// Lights go in the additive pass (DrawKatanaGlow, from Juice.cs); solid things in the world pass.
     public partial class ArenaApp
     {
@@ -25,19 +23,18 @@ namespace Arena
         static readonly Rgba KatanaWrap = new Rgba(0.13f, 0.1f, 0.14f), KatanaWrapTie = new Rgba(1f, 0.44f, 0.57f);
         readonly Dictionary<int, float> katanaBladeAng = new Dictionary<int, float>();
 
-        static Rgba KatanaStanceCol(int stance) => stance == 0 ? Game.KatanaSteel : Game.KatanaRose;
         static V2 Vector2Lerp(V2 a, V2 b, float t) => a + (b - a) * t;  // (JuggernautLook.cs uses it too)
 
         // --- The katana, in hand ---------------------------------------------------------------------------------------
 
-        /// Where this swordsman's blade points now: along a dash, at a sweep's head, along a slash, planted for the Burst, or
-        /// easing back to the stance's guard. `len` is how far it reaches.
+        /// Where this swordsman's blade points now: along a dash, at a sweep's head, planted for the Burst, or
+        /// easing back to its guard. `len` is how far it reaches.
         bool KatanaBladeNow(Player p, out float ang, out float len, out bool lit, out bool planted)
         {
             planted = false;
-            lit = p.KatanaStance == 1;
+            lit = false;
             len = 40f;
-            float rest = p.Aim + (p.KatanaStance == 0 ? 2.35f : 0.3f), target = rest, ease = 14f;
+            float rest = p.Aim + 2.35f, target = rest, ease = 14f;
             foreach (var fx in game.Effects)
             {
                 switch (fx.Kind)
@@ -55,13 +52,6 @@ namespace Arena
                             float k = EaseOut3(Mathf.Clamp01(fx.T / fx.Dur));
                             target = fx.Pos2.X + fx.Pos2.Y * k;
                             ease = 80f; lit = true; len = 46f;
-                        }
-                        break;
-                    case FxKind.KatanaSlash:
-                        if ((int)fx.Radius == p.Id && fx.T < 0.06f)
-                        {
-                            target = (Vector2Lerp(fx.Pos, fx.Pos2, 0.5f) - p.Disp).Angle;
-                            ease = 60f; lit = true; len = 46f;
                         }
                         break;
                     case FxKind.KatanaBurst:
@@ -86,9 +76,9 @@ namespace Arena
                 return;
             float ang, len;
             bool lit, planted;
-            var col = KatanaStanceCol(p.KatanaStance);
+            var col = Game.KatanaStepCol(p.KatanaStep);
             if (KtSword(p, col))
-                return;  // (the moves mocked up for the 3D view: Views/Models/KatanaMoves.cs)
+                return;  // (the 3D view: Views/Models/KatanaMoves.cs)
             KatanaBladeNow(p, out ang, out len, out lit, out planted);
             if (planted)
             {
@@ -102,7 +92,7 @@ namespace Arena
             V2 dir = V2.FromAngle(ang);
             V2 grip = p.Disp + dir * 4f;
             DrawKatanaArms(p, grip + dir * 8f, ang);
-            DrawKatanaModel(grip, ang, len, col, lit, p.KatanaStance == 0 ? 0.4f : -0.4f);
+            DrawKatanaModel(grip, ang, len, col, lit, 0.4f);
         }
 
         /// Both arms from the shoulders to the grip, the lead hand ahead of the rear one.
@@ -126,7 +116,7 @@ namespace Arena
 
         /// The katana: kashira, a wrapped grip with its rose ties, the tsuba, a gold habaki, and a curved blade (sori) with its
         /// back in shadow, a white cutting edge, a soft temper line and a sharp kissaki. `bend` curves it toward one side; `lit`
-        /// lays the stance's light along the edge.
+        /// lays the move's light along the edge.
         void DrawKatanaModel(V2 o, float ang, float len, Rgba col, bool lit, float bend)
         {
             V2.Axes(ang, out V2 dir, out V2 side);
@@ -194,52 +184,34 @@ namespace Arena
 
         // --- The combo pips --------------------------------------------------------------------------------------------
 
-        /// Over the swordsman: Hayate's four diamonds (higher) and Senbon's five ticks; the next step white, the ones done in the
-        /// stance's colour; the stance you're in bright, the stored one dim.
+        /// Over the swordsman: five ticks, a ring (Engetsu) and a diamond (the Momentum Burst); the next step white, the ones done in their
+        /// colour. At the ring, a parry starts the ticks again.
         void DrawKatanaHud(Player p, float t)
         {
             if (p.Downed)
                 return;
-            for (int c = 0; c <= 1; c++)
+            for (int i = 0; i < Game.KatanaSteps; i++)
             {
-                int steps = Game.KatanaSteps(c), next = c == 0 ? p.KatanaHay : p.KatanaSen;
-                bool on = p.KatanaStance == c;
-                float y = p.Disp.Y - p.Def.BodyR - (c == 0 ? 30f : 22f), a = on ? 1f : 0.35f;
-                var col = KatanaStanceCol(c);
-                for (int i = 0; i < steps; i++)
-                {
-                    float x = p.Disp.X + (i - (steps - 1) / 2f) * 9f;
-                    Rgba fill = i == next ? Rgba.White : i < next ? col : new Rgba(0.51f, 0.55f, 0.65f, 0.4f);
-                    SetColor(fill.WithAlpha(fill.A * a));
-                    V2 m = new V2(x, y);
-                    if (c == 0)
-                        Quad(m + new V2(0f, -3.5f), m + new V2(3.5f, 0f), m + new V2(0f, 3.5f), m + new V2(-3.5f, 0f));
-                    else
-                        Quad(m + new V2(-1.2f, -4f), m + new V2(1.2f, -4f), m + new V2(1.2f, 4f), m + new V2(-1.2f, 4f));
-                }
+                bool big = i >= Game.KatanaSlashes;
+                var m = new V2(p.Disp.X - 27f + i * 7f + (big ? 5f + 5f * (i - Game.KatanaMoon) : 0f), p.Disp.Y - p.Def.BodyR - 24f);
+                Rgba fill = i == p.KatanaNext ? Rgba.White : i < p.KatanaNext ? Game.KatanaStepCol(i) : new Rgba(0.51f, 0.55f, 0.65f, 0.4f);
+                SetColor(fill);
+                if (!big)
+                    Quad(m + new V2(-1.2f, -4f), m + new V2(1.2f, -4f), m + new V2(1.2f, 4f), m + new V2(-1.2f, 4f));
+                else if (i == Game.KatanaMoon)
+                    Arc(m, 3.6f, 1.8f, fill, 14);
+                else
+                    Quad(m + new V2(0f, -5f), m + new V2(5f, 0f), m + new V2(0f, 5f), m + new V2(-5f, 0f));
             }
         }
 
         // --- The world pass ------------------------------------------------------------------------------------------------
 
-        /// The enemies a Momentum Burst marked (a turning dashed steel ring). The ground breaking under it: GroundGlitchLook.cs.
-        void DrawKatanaMarks(float t)
-        {
-            KtTrails(false);
-            foreach (var e in game.Enemies.Values)
-            {
-                if (!e.KatanaShocked || e.Hp <= 0f)
-                    continue;
-                for (int k = 0; k < 8; k++)
-                    Arc(e.Disp, e.Radius + 6f, 1.6f, Game.KatanaSteel.WithAlpha(0.75f), 4, t * 2f + k * MathX.Tau / 8f, MathX.Tau / 16f);
-            }
-        }
-
-        /// One step's afterimages along its dash (the world pass): rings fading behind the head.
+        /// The dash's afterimages (the world pass, from above): rings fading behind the head.
         void DrawKatanaDashFx(Effect fx)
         {
             float dur = Game.KatanaDashTime, age = fx.T, head = EaseOut3(Mathf.Clamp01(age / dur));
-            if (age > 0.3f || KatanaMoves > 0 && Ef3D)
+            if (age > 0.3f || Ef3D)
                 return;
             for (int i = 1; i <= 4; i++)
             {
@@ -306,25 +278,12 @@ namespace Arena
 
         static float Vector2DotK(V2 a, V2 b) => a.X * b.X + a.Y * b.Y;
 
-        /// The switch: a small ring in the new stance's colour.
-        void DrawKatanaStanceFx(Effect fx)
-        {
-            float q = Mathf.Clamp01(fx.T / fx.Dur);
-            Player p;
-            V2 c = game.Players.TryGetValue((int)fx.Pos2.X, out p) ? p.Disp : fx.Pos;
-            Arc(c, 12f + (fx.Radius - 12f) * EaseOut3(q), 2.2f * (1f - q) + 0.5f, fx.Color.WithAlpha(1f - q), 28);
-        }
-
-        /// A caltrop: three spikes and a rose glint; thrown ones arc up and down on the way out, flying ones trail.
+        /// A caltrop: three spikes and a rose glint; a thrown one arcs up and down on the way out.
         void DrawCaltrop(Bullet b, float t)
         {
-            float age = b.Life0 - b.Life;
-            bool thrown = b.Life0 > 4f && age < Game.KatanaToss + 0.02f && !b.Vel.IsZero, moving = !b.Vel.IsZero;
-            float h = thrown ? Mathf.Sin(Mathf.Clamp01(age / Game.KatanaToss) * MathX.Pi) * 16f : 0f;
+            bool thrown = !b.Vel.IsZero;
+            float h = thrown ? Mathf.Sin(Mathf.Clamp01((b.Life0 - b.Life) / Game.KatanaToss) * MathX.Pi) * 16f : 0f, rot = thrown ? t * 14f + b.Id : b.Id * 1.7f;
             V2 at = b.Pos + new V2(0f, -h);
-            float rot = moving ? t * 14f + b.Id : b.Id * 1.7f;
-            if (moving && !thrown)
-                Line(at, at - b.Vel * 0.04f, 2f, Game.KatanaRose.WithAlpha(0.55f));
             if (h > 0.5f)
                 Circle(b.Pos, 3.5f, new Rgba(0f, 0f, 0f, 0.3f), 8);
             for (int k = 0; k < 3; k++)
@@ -334,25 +293,18 @@ namespace Arena
 
         // --- The light pass (additive) -------------------------------------------------------------------------------------
 
-        /// The lights: dashes' spears, sweeps' crescents, Senbon's slashes, the cuts' lines and sparks, the Burst's rings and
-        /// flash, and the switch.
+        /// The lights: the dash's spear and the sweeps' crescents (from above), the cuts' lines and sparks, the Burst's rings and flash.
         void DrawKatanaGlow()
         {
-            bool moves = KatanaMoves > 0 && Ef3D;  // (KatanaMoves.cs: the blade's own path in place of the spears and crescents)
             KtTrails(true);
             foreach (var fx in game.Effects)
             {
-                if (moves && fx.Kind == FxKind.KatanaSlash)
-                    KtSlash(fx);
-                if (moves && (fx.Kind == FxKind.KatanaSlash || fx.Kind == FxKind.KatanaDash || fx.Kind == FxKind.KatanaSweep))
-                    continue;
+                if (Ef3D && (fx.Kind == FxKind.KatanaDash || fx.Kind == FxKind.KatanaSweep))
+                    continue;  // (the blade's own path instead: KatanaMoves.cs)
                 switch (fx.Kind)
                 {
                     case FxKind.KatanaDash:
-                        KatanaSpearGlow(fx.Pos, fx.Pos2, fx.T, Game.KatanaDashTime, fx.Dur, fx.Color, 11f, false);
-                        break;
-                    case FxKind.KatanaSlash:
-                        KatanaSpearGlow(fx.Pos, fx.Pos2, fx.T, 0.04f, fx.Dur, fx.Color, 7f, true);
+                        KatanaSpearGlow(fx.Pos, fx.Pos2, fx.T, Game.KatanaDashTime, fx.Dur, fx.Color, 11f);
                         break;
                     case FxKind.KatanaSweep:
                     {
@@ -415,17 +367,13 @@ namespace Arena
                         }
                         break;
                     }
-                    case FxKind.KatanaStanceFx:
-                        if (fx.T < 0.2f)
-                            GlowDisc(fx.Pos, 30f, fx.Color.WithAlpha(1f), 0.35f * (1f - fx.T / 0.2f));
-                        break;
                 }
             }
         }
 
-        /// A spear of light from `a` toward `b`: its head runs out over `grow`, a soft glow, a tapered body (or a lens for a
-        /// slash) and a white core, fading out by `life`.
-        void KatanaSpearGlow(V2 a, V2 b, float T, float grow, float life, Rgba col, float w, bool lens)
+        /// A spear of light from `a` toward `b`: its head runs out over `grow`, a soft glow, a tapered body and a
+        /// white core, fading out by `life`.
+        void KatanaSpearGlow(V2 a, V2 b, float T, float grow, float life, Rgba col, float w)
         {
             if (T > life)
                 return;
@@ -436,19 +384,10 @@ namespace Arena
                 return;
             V2 u = d / L, n = u.Orthogonal();
             col = col.WithAlpha(1f);
-            if (lens)
-            {
-                V2 m = Vector2Lerp(a, head, 0.5f);
-                SetColor(col.WithAlpha(0.5f * al));
-                Quad(a, m + n * (w * 0.5f), head, m - n * (w * 0.5f));
-            }
-            else
-            {
-                SoftLine(a, head, w * 2.2f, col.WithAlpha(0.45f * al));
-                SetColor(col.WithAlpha(0.5f * al));
-                Tri(a, head + n * (w * 0.5f), head - n * (w * 0.5f));
-                Tri(head + n * (w * 0.5f), head + u * 6f, head - n * (w * 0.5f));
-            }
+            SoftLine(a, head, w * 2.2f, col.WithAlpha(0.45f * al));
+            SetColor(col.WithAlpha(0.5f * al));
+            Tri(a, head + n * (w * 0.5f), head - n * (w * 0.5f));
+            Tri(head + n * (w * 0.5f), head + u * 6f, head - n * (w * 0.5f));
             Line(a, head, 1.5f, Rgba.White.WithAlpha(0.95f * al));
         }
 

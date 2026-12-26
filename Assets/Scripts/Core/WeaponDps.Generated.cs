@@ -71,7 +71,7 @@ namespace Arena
             { WeaponId.Ofuda, 40f },
             { WeaponId.TwinTessen, 54f },
             { WeaponId.Shuriken, 111f },
-            { WeaponId.Katana, 68f },
+            { WeaponId.Katana, 67f },
             { WeaponId.DragonFangKunai, 125f },
             { WeaponId.Nunchaku, 95f },
             { WeaponId.BloodLash, 119f },

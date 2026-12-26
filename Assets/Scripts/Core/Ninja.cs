@@ -8,22 +8,18 @@ namespace Arena
     /// swapping places, wards), and DPS strike from the shadows (Shadow Step, Vanish's ambush, Blade Fan).
     public partial class Game
     {
-        // The Katana (Katana.cs; Docs/KatanaCombo.md): two stance combos, switched with the weapon-action key; each keeps its place while
-        // you're in the other. Damage is x the weapon's (20); times are seconds.
-        public static readonly float[] KatanaHayNext = { 0.22f, 0.22f, 0.36f, 0.32f }, KatanaSenNext = { 0.25f, 0.25f, 0.34f, 0.36f, 0.48f };  // each step holds the next one off this long
-        public const float KatanaDashGrace = 0.15f;  // i-frames kept after a dash ends (covers the lag before your own screen starts it)
-        public const float KatanaDashLen = 120f, KatanaDashTime = 0.09f, KatanaDashWidth = 16f, KatanaDashMult = 1.1f, KatanaZig = 0.35f;  // Kiri and Kaeshi: the dash, its line's half width, its cut; Kaeshi angles this far to alternate sides
-        public const float KatanaSpinDash = 70f, KatanaSpinDashTime = 0.08f, KatanaSpinReach = 85f, KatanaSpinMult = 1.3f;  // Tsumuji: a short dash into a full spin
-        public const float KatanaBurstRadius = 150f, KatanaBurstPush = 120f, KatanaBurstMult = 0.4f, KatanaBurstMark = 4f, KatanaBurstAt = 0.12f, KatanaPlant = 0.2f;  // the Momentum Burst: its ring, shove, damage, how long it marks, when the blade goes in, how long you're planted
-        public const float KatanaSwipeArc = 130f, KatanaSwipeMult = 0.8f, KatanaSweepTime = 0.12f;  // Agari and Kaeshi
-        public const float KatanaMoonStep = 30f, KatanaMoonStepTime = 0.12f, KatanaMoonReach = 105f, KatanaMoonMult = 1f, KatanaMoonTime = 0.2f;  // Engetsu: a step into a full-moon spin
-        public const int KatanaSlashes = 6;
-        public const float KatanaSlashLen = 95f, KatanaSlashMult = 0.35f, KatanaSlashGap = 0.05f, KatanaSlashCone = 0.6f;  // Senbon: six crossing slashes in a cone
-        public const int KatanaCaltropCount = 16;  // +2 a extra projectile
-        public const float KatanaCaltropAt = 0.1f, KatanaToss = 0.25f, KatanaCaltropLife = 8f, KatanaCaltropMult = 0.2f, KatanaCaltropFlyMult = 0.4f, KatanaCaltropSlow = 0.5f, KatanaCaltropSpeed = 420f;  // thrown 60-150 px out, lying 8 s (hurts and slows), flung or seeking (8)
-        public const float KatanaSwitchCd = 0.3f, KatanaIdleReset = 1.5f;  // the switch's cooldown; the stance you're in starts over after this long without a step
-        public const float KatanaExtraMult = 0.6f;  // +1: each dash strikes once more at this; also +2 caltrops and a 25% wider Burst
-        public const float KatanaDashHold = 0.025f, KatanaDashHoldPer = 0.01f;  // your own hits' hit-pause: the picture holds this long, plus this per extra enemy (up to 3 more)
+        // The Katana (Katana.cs; Docs/KatanaCombo.md): five quick slashes, Engetsu, the Momentum Burst; the Hayate dash on the weapon-action key.
+        // Damage is x the weapon's.
+        public static readonly float[] KatanaWaits = { 0.11f, 0.11f, 0.11f, 0.11f, 0.17f, 0.4f, 0.5f };  // each step holds the next one off this long
+        public const float KatanaSlashArc = 90f, KatanaSlashMult = 0.5f, KatanaSlashTime = 0.08f, KatanaSlashAt = 0.035f, KatanaSlashShove = 3f;  // a quick slash: how long it takes, when it lands (its shove small, or nine a second would push them out of reach)
+        public const float KatanaMoonStep = 30f, KatanaMoonStepTime = 0.12f, KatanaMoonReach = 130f, KatanaMoonMult = 1.4f, KatanaMoonTime = 0.2f, KatanaMoonAt = 0.16f, KatanaMoonShove = 40f;  // Engetsu: a step into a full-moon spin
+        public const float KatanaBurstRadius = 150f, KatanaBurstPush = 120f, KatanaBurstMult = 1.2f, KatanaBurstStun = 0.6f, KatanaBurstAt = 0.18f, KatanaPlant = 0.3f;  // the Momentum Burst: when the blade goes in, how long you're planted
+        public const int KatanaCaltropCount = 10, KatanaCaltropMax = 40;  // a Burst's (+2 a extra projectile), and the most you can have lying
+        public const float KatanaToss = 0.25f, KatanaCaltropLife = 8f, KatanaCaltropMult = 0.2f, KatanaCaltropSlow = 0.5f;  // thrown 60-150 px out
+        public const float KatanaDashLen = 120f, KatanaDashTime = 0.09f, KatanaDashWidth = 16f, KatanaDashMult = 0.5f, KatanaDashCd = 0.25f, KatanaDashKeep = 0.15f;  // the Hayate dash: its line's half width; a press this early is kept
+        public const float KatanaIdleReset = 1f;    // the combo starts over after this long without a move
+        public const float KatanaExtraMult = 0.6f;  // +1: Engetsu and the dash strike once more at this; also +2 caltrops and a 25% wider Burst
+        public const float KatanaSlashHold = 0.012f, KatanaDashHold = 0.02f, KatanaMoonHold = 0.045f, KatanaHoldPer = 0.005f;  // your own hits' hit-pause: the picture holds this long; Engetsu's and the dash's this much more per extra enemy (up to 3 more)
         // The Bo Staff (Docs/Mockups/bo-staff-rework.html): slash, jab, spin, then round again. There is no timer: a click always carries
         // on from where you left off. The weapon-action key shoves and starts the chain over.
         public const float BoSlashArc = 130f, BoJabReach = 140f, BoJabWidth = 14f, BoSpinReach = 100f;  // the slash's cone (degrees), the jab's reach and half width, the spin's reach (the slash uses the weapon's own Reach)
@@ -166,7 +162,7 @@ namespace Arena
                     FireNunchaku(p, aim, dmg, extra);  // the Twin Storm combo, or the Twin Counter from the guard (Nunchaku.cs)
                     break;
                 case WeaponId.Katana:
-                    FireKatana(p, aim, dmg, extra);  // Hayate's dash-cut or Senbon's swipe (Katana.cs)
+                    FireKatana(p, aim, dmg, extra);  // the combo's next step (Katana.cs)
                     break;
                 case WeaponId.DragonFangKunai:
                     ThrowDragonFang(p, dir, muzzle, dmg);  // one huge kunai at a time, bouncing from enemy to enemy (DragonFang.cs)
@@ -304,8 +300,8 @@ namespace Arena
             // DPS
             new WeaponDef { Id = WeaponId.Shuriken, Kit = Kit.Ninja, Role = Role.Dps, Choice = 0, Speed = 700f, Life = 0.75f, Damage = 9f, ExtraDesc = "+1 star in the fan", Name = "Shuriken", FireInterval = 0.35f, Sound = Sfx.ShurikenThrow,
                 Desc = "Primary Fire: Tight fans of stars that stick, then rip out and fly back.\n\nAlternative Fire: Switch to a huge star thrown along a route you draw." },
-            new WeaponDef { Id = WeaponId.Katana, Range = (g, p, w, x) => p.KatanaStance == 0 ? MeleeReach(p, KatanaDashLen) : MeleeReach(p, w.Reach), BotAlt = KatanaBotAlt, Kit = Kit.Ninja, Role = Role.Dps, Choice = 1, Damage = 20f, Reach = 120f, Melee = true, ExtraDesc = "+1: each dash strikes once more (60%), two more caltrops and a wider Momentum Burst", Name = "Katana", FireInterval = 0.3f,
-                Desc = "Primary Fire: Two stance combos: dashing slices, or cuts that end in caltrops.\n\nAlternative Fire: Switch stance." },
+            new WeaponDef { Id = WeaponId.Katana, BotAlt = KatanaBotAlt, Kit = Kit.Ninja, Role = Role.Dps, Choice = 1, Damage = 20f, Reach = 100f, Melee = true, ExtraDesc = "+1: the full-moon spin and the dash strike once more (60%), two more caltrops and a wider Momentum Burst", Name = "Katana", FireInterval = 0.22f,
+                Desc = "Primary Fire: Five quick slashes, a full-moon spin, then a ground slam that stuns and scatters caltrops. Parry to start the quick slashes again.\n\nAlternative Fire: A cutting dash, ready again almost at once." },
             new WeaponDef { Id = WeaponId.DragonFangKunai, Range = DragonFangRange, BotAlt = KunaiBotAlt, Kit = Kit.Ninja, Role = Role.Dps, Choice = 2, Speed = DragonFangSpeed, Life = 0.8f, Damage = 38f, BotRange = 420f, ExtraDesc = "+2 bites a throw (up to 12)", Name = "Dragon Fang Kunai", FireInterval = 0.3f, Sound = Sfx.ShotKunai,
                 Desc = "Primary Fire: Huge kunai, two out at once, each with a fire dragon behind it. Dragon's Hunger cards let it bite up to 12 enemies in turn, 10% harder each bite, bouncing off walls to bite again; the 12th bite bursts.\n\nAlternative Fire: Blink to where it bit last, and your next hit lands double." },
             new WeaponDef { Id = WeaponId.Nunchaku, BotAlt = NunchakuBotAlt, Kit = Kit.Ninja, Role = Role.Dps, Choice = 3, Damage = 20f, Reach = 95f, Melee = true, ExtraDesc = "+1 aftershock ring after the Twin Crush, 40 px farther out (60%)", Name = "Nunchaku", FireInterval = 0.3f,
@@ -973,7 +969,7 @@ namespace Arena
             if (LocalHeatDump(me, aimAt, pressed && !me.Downed && me.StunT <= 0f, dt))
                 return;  // the Railgun's Heat Dump (RailBeam.cs)
             if (LocalKatana(me, aimAt, pressed, dt))
-                return;  // the Katana's stance switch and steps (Katana.cs)
+                return;  // the Katana's dash and steps (Katana.cs)
             if (LocalKnuckleDash(me, aimAt, pressed, dt))
                 return;  // the Arc Knuckles' stance swap, and their dashes moving you (ArcKnuckles.cs)
             if (LocalArcanistAlt(me, pressed, released, aimAt))
@@ -1321,9 +1317,9 @@ namespace Arena
                     HostRepelPull(p, kind == WeaponAlt.PullOn);  // (Repulsion.cs)
                 return;
             }
-            if (kind == WeaponAlt.KatanaStance)
+            if (kind == WeaponAlt.KatanaDash)
             {
-                HostKatanaSwitch(p);  // the stance switch (Katana.cs)
+                HostKatanaDash(p, target);  // the Hayate dash (Katana.cs)
                 return;
             }
             if (kind == WeaponAlt.HammerSlam)

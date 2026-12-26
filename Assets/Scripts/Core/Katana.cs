@@ -3,33 +3,25 @@ using System.Collections.Generic;
 
 namespace Arena
 {
-    /// The Katana's two stance combos (Docs/KatanaCombo.md; mockup Docs/Mockups/katana-stance-cancels.html). The weapon-action key
-    /// switches stance at once; the stance you leave keeps its place in its combo for as long as you're away, so the skill is
-    /// storing a combo one step from its finisher and calling it when it counts. The stance you're in starts over after
-    /// KatanaIdleReset without a step.
+    /// The Katana (Docs/KatanaCombo.md). Fire is one combo of seven steps: five quick slashes, Engetsu (a step into a full-moon
+    /// spin), then the Momentum Burst: the blade stabbed into the ground, a shockwave that shoves and stuns what's round you, cuts
+    /// small bullets and scatters caltrops that lie there hurting and slowing what steps on them. Raising the parry starts the
+    /// combo over with no wait, so the choice is: cancel after the slashes and keep cutting one thing fast, or play it out for the
+    /// crowd. Left alone for KatanaIdleReset it starts over too.
     ///
-    /// Hayate (0) dashes and slices: Kiri and Kaeshi (dash-cuts, the second angled to the other side), Tsumuji (a short dash into
-    /// a spin), then the Momentum Burst: the blade stabbed into the ground, a shockwave that shoves enemies away, cuts small
-    /// bullets and marks what it hits. Senbon (1) is the fancy one: Agari and Kaeshi (sweeps), Engetsu (a step into a full-moon
-    /// spin), Senbon (six crossing slashes in a cone), then Caltrops: a storm of them thrown round you, lying for a while,
-    /// hurting and slowing what steps on them. The two finishers feed each other: a Burst flings the caltrops lying on the
-    /// ground at the nearest enemies, and caltrops thrown after a Burst seek the enemies it marked.
+    /// The weapon-action key is the Hayate dash: a dash-cut along your aim, ready again almost at once (KatanaDashCd). It keeps your
+    /// place in the combo and protects you from nothing.
     ///
-    /// As with other weapon moves, your own game moves you (each dash and step, when KatanaDashes changes: LocalKatana); the host
-    /// lands the cuts on time (pendingSwings and TickKatanaLater) and sends the look (FxKind.KatanaDash, KatanaSweep, KatanaSlash,
-    /// KatanaBurst, KatanaCut; Game/KatanaLook.cs). Caltrops are bullets (Defs.Caltrop) the host steers.
+    /// Your own game moves you (the dash as you press it; Engetsu's step and the Burst's plant when KatanaCount changes:
+    /// LocalKatana); the host lands the cuts on time (pendingSwings and TickKatanaLater) and sends the look (FxKind.KatanaDash,
+    /// KatanaSweep, KatanaBurst, KatanaCut; Game/KatanaLook.cs). Caltrops are bullets (Defs.Caltrop).
     public partial class Game
     {
-        public static readonly Rgba KatanaRose = new Rgba(1f, 0.56f, 0.66f);   // Senbon
-        public static readonly Rgba KatanaSteel = new Rgba(0.745f, 0.87f, 1f);  // Hayate
-        public static readonly string[] KatanaHayNames = { "Kiri", "Kaeshi", "Tsumuji", "Momentum Burst" }, KatanaSenNames = { "Agari", "Kaeshi", "Engetsu", "Senbon", "Caltrops" };
-        public static int KatanaSteps(int stance) => stance == 0 ? 4 : 5;
+        public static readonly Rgba KatanaRose = new Rgba(1f, 0.56f, 0.66f);   // the big moves: Engetsu, the Burst
+        public static readonly Rgba KatanaSteel = new Rgba(0.745f, 0.87f, 1f);  // the quick slashes, the dash
+        public const int KatanaSlashes = 5, KatanaMoon = 5, KatanaBurstStep = 6, KatanaSteps = 7, KatanaDashStep = 7;  // Player.KatanaStep: 0-4 a quick slash, 5 Engetsu, 6 the Burst, 7 the dash
 
-        /// A step that moves you: how far, how long, and how far off your aim (Kaeshi zig-zags by the count's parity). code = stance * 8 + step.
-        public static float KatanaStepMove(int code) => code == 0 || code == 1 ? KatanaDashLen : code == 2 ? KatanaSpinDash : code == 10 ? KatanaMoonStep : 0f;
-        public static float KatanaStepTime(int code) => code == 2 ? KatanaSpinDashTime : code == 10 ? KatanaMoonStepTime : KatanaDashTime;
-        public static float KatanaStepTurn(int code, int count) => code == 1 ? KatanaZig * ((count & 1) == 0 ? 1f : -1f) : 0f;
-        static bool KatanaMoves(int code) => code == 0 || code == 1 || code == 2 || code == 3 || code == 10;  // (the Burst plants you)
+        public static Rgba KatanaStepCol(int step) => step == KatanaMoon || step == KatanaBurstStep ? KatanaRose : KatanaSteel;
 
         class KatanaLater
         {
@@ -41,117 +33,63 @@ namespace Arena
         class Caltrop
         {
             public Bullet B;
-            public int Owner, Target;
-            public byte Mode;  // 0 thrown (in the air), 1 lying, 2 flying at an enemy
+            public int Owner;
+            public bool Lying;
             public float T;
         }
 
         readonly List<KatanaLater> katanaLater = new List<KatanaLater>();
-        readonly List<Caltrop> caltrops = new List<Caltrop>();
+        readonly List<Caltrop> caltrops = new List<Caltrop>();  // (oldest first)
 
-        // Local (your own screen): the steps you've moved along, the switch's cooldown, the Burst's plant.
-        byte katanaDashesSeen;
-        float katanaSwitchLocalCd, katanaPlantT;
+        // Local (your own screen): the moves you've followed, the dash's cooldown and a press kept for it, the Burst's plant.
+        byte katanaSeen;
+        float katanaDashLocalCd, katanaDashWant, katanaPlantT;
         public bool KatanaStriking => katanaPlantT > 0f;  // planted for the Momentum Burst: you can't move or swing
 
         void Later(Player p, float t, Action run) => katanaLater.Add(new KatanaLater { Owner = p.Id, T = t, Run = run });
 
-        // --- The steps (host) -------------------------------------------------------------------------------------------
+        // --- The combo (host) -------------------------------------------------------------------------------------------
 
-        /// The next step of the stance you're in.
+        /// The next step of the combo.
         void FireKatana(Player p, float aim, float dmg, int extra)
         {
-            int stance = p.KatanaStance, idx = stance == 0 ? p.KatanaHay : p.KatanaSen, code = stance * 8 + idx;
-            if (stance == 0)
-                p.KatanaHay = (byte)((idx + 1) % 4);
-            else
-                p.KatanaSen = (byte)((idx + 1) % 5);
-            p.KatanaStep = (byte)code;
-            p.KatanaIdle = 0f;
-            p.FireCd = (stance == 0 ? KatanaHayNext : KatanaSenNext)[idx] / FireRate(p);
-            float w = p.Weapon.Damage * dmg, ang = aim;
-            V2 from = p.Pos, to = from;
-            if (KatanaMoves(code))
+            int step = p.KatanaNext % KatanaSteps;
+            p.KatanaNext = (byte)((step + 1) % KatanaSteps);
+            KatanaMoved(p, step);
+            p.FireCd = KatanaWaits[step] / FireRate(p);
+            float w = p.Weapon.Damage * dmg;
+            var col = KatanaStepCol(step);
+            if (step < KatanaSlashes)  // a quick slash, each back the other way
             {
-                p.KatanaDashes++;
-                ang = aim + KatanaStepTurn(code, p.KatanaDashes);
-                float move = KatanaStepMove(code);
-                if (move > 0f)
-                    to = ClampToArena(from + V2.FromAngle(ang) * MeleeReach(p, move), p.Def.BodyR);
+                float reach = MeleeReach(p, p.Weapon.Reach), arc = KatanaSlashArc * MathX.Pi / 180f;
+                KatanaSweepFx(p, p.Pos, aim, (step & 1) == 0 ? arc : -arc, reach, KatanaSlashTime, col);
+                KatanaArc(p, null, aim, KatanaSlashArc, reach, w * KatanaSlashMult, KatanaSlashAt, step, KatanaSlashShove, (step & 1) == 0 ? Sfx.KatanaSwipe1 : Sfx.KatanaSwipe2);
             }
-            var col = stance == 0 ? KatanaSteel : KatanaRose;
-            switch (code)
+            else if (step == KatanaMoon)  // Engetsu: a step into a full-moon spin
             {
-                case 0:
-                case 1:  // Kiri, Kaeshi: a dash-cut along the line
-                {
-                    p.InvulnT = Math.Max(p.InvulnT, KatanaDashTime + KatanaDashGrace);
-                    KatanaDashFx(p, from, to, col);
-                    for (int k = 0; k <= extra; k++)
-                        KatanaLine(p, from, to, k == 0 ? w * KatanaDashMult : w * KatanaDashMult * KatanaExtraMult, KatanaDashTime * 0.5f + 0.05f * k, 1, k > 0, Sfx.KatanaLunge);
-                    break;
-                }
-                case 2:  // Tsumuji: a short dash, then a spin where it ends
-                {
-                    p.InvulnT = Math.Max(p.InvulnT, KatanaSpinDashTime + KatanaDashGrace);
-                    KatanaDashFx(p, from, to, col);
-                    float reach = MeleeReach(p, KatanaSpinReach);
-                    Later(p, KatanaSpinDashTime + 0.04f, () => KatanaSweepFx(p, to, ang, MathX.Tau, reach, 0.14f, col));
-                    KatanaArc(p, to, ang, 360f, reach, w * KatanaSpinMult, KatanaSpinDashTime + 0.1f, Sfx.KatanaSwipe1);
-                    break;
-                }
-                case 3:  // the Momentum Burst: the blade goes into the ground
-                    BroadcastSound(Sfx.KatanaWindup);  // drawn back, its click as the blade goes in (KatanaBurstAt)
-                    Later(p, KatanaBurstAt, () => MomentumBurst(p, w, extra));
-                    break;
-                case 8:
-                case 9:  // Agari, Kaeshi: sweeps, the second back the other way
-                {
-                    float arc = KatanaSwipeArc * MathX.Pi / 180f, side = idx == 0 ? 1f : -1f, reach = MeleeReach(p, p.Weapon.Reach);
-                    Later(p, 0.05f, () => KatanaSweepFx(p, p.Pos, ang, side * arc, reach, KatanaSweepTime, col));
-                    KatanaArc(p, null, ang, KatanaSwipeArc, reach, w * KatanaSwipeMult, 0.05f + KatanaSweepTime * 0.6f, idx == 0 ? Sfx.KatanaSwipe1 : Sfx.KatanaSwipe2);
-                    break;
-                }
-                case 10:  // Engetsu: a step into a full-moon spin
-                {
-                    float reach = MeleeReach(p, KatanaMoonReach);
-                    p.InvulnT = Math.Max(p.InvulnT, KatanaMoonStepTime + KatanaDashGrace);
-                    Later(p, 0.04f, () => KatanaSweepFx(p, to, ang, MathX.Tau, reach, KatanaMoonTime, col));
-                    KatanaArc(p, to, ang, 360f, reach, w * KatanaMoonMult, 0.04f + KatanaMoonTime * 0.6f, Sfx.KatanaSwipe1);
-                    break;
-                }
-                case 11:  // Senbon: six crossing slashes in a cone ahead
-                    BroadcastSound(Sfx.KatanaStrikeCut);
-                    for (int k = 0; k < KatanaSlashes; k++)
-                        Later(p, 0.02f + KatanaSlashGap * k, () => KatanaSlash(p, aim, w * KatanaSlashMult));
-                    break;
-                case 12:  // Caltrops
-                    Later(p, KatanaCaltropAt, () => ThrowCaltrops(p, w, extra));
-                    break;
+                float reach = MeleeReach(p, KatanaMoonReach);
+                V2 to = ClampToArena(p.Pos + V2.FromAngle(aim) * MeleeReach(p, KatanaMoonStep), p.Def.BodyR);
+                Later(p, 0.04f, () => KatanaSweepFx(p, to, aim, MathX.Tau, reach, KatanaMoonTime, col));
+                for (int k = 0; k <= extra; k++)
+                    KatanaArc(p, to, aim, 360f, reach, w * KatanaMoonMult * (k == 0 ? 1f : KatanaExtraMult), KatanaMoonAt + 0.05f * k, step, KatanaMoonShove, k == 0 ? Sfx.KatanaStrikeCut : Sfx.None);
+            }
+            else  // the Momentum Burst: the blade goes over your head and into the ground
+            {
+                BroadcastSound(Sfx.KatanaWindup);
+                Later(p, KatanaBurstAt, () => MomentumBurst(p, w, extra));
             }
         }
 
-        /// A dash-cut's line (a box from where it began), landing `delay` from now.
-        void KatanaLine(Player p, V2 from, V2 to, float dmg, float delay, byte move, bool silent, Sfx sound)
+        /// A move begins: every screen sees which (its pose) and your own game follows it.
+        static void KatanaMoved(Player p, int step)
         {
-            V2 d = to - from;
-            float len = Math.Max(20f, d.Length);
-            var s = NewSwing(p, d.IsZero ? p.Aim : d.Angle, len, 20f, dmg);
-            s.Reach = len;
-            s.HalfWidth = KatanaDashWidth;
-            s.FromSet = true;
-            s.From = from;
-            s.Heavy = true;
-            s.NoFx = true;  // (the look is the step's own effect: KatanaLook.cs)
-            s.KatanaMove = move;
-            s.Delay = delay;
-            s.Silent = silent;
-            s.Sound = silent ? Sfx.None : sound;
-            QueueSwing(s);
+            p.KatanaStep = (byte)step;
+            p.KatanaCount++;
+            p.KatanaIdle = 0f;
         }
 
-        /// A sweep or spin (`at` null: round where you stand when it lands).
-        void KatanaArc(Player p, V2? at, float aim, float arcDeg, float reach, float dmg, float delay, Sfx sound)
+        /// A slash or spin (`at` null: round where you stand when it lands).
+        void KatanaArc(Player p, V2? at, float aim, float arcDeg, float reach, float dmg, float delay, int step, float shove, Sfx sound)
         {
             var s = NewSwing(p, aim, reach, arcDeg, dmg);
             s.Reach = reach;
@@ -160,32 +98,14 @@ namespace Arena
                 s.FromSet = true;
                 s.From = at.Value;
             }
-            s.NoFx = true;
-            s.KatanaMove = 2;
+            s.NoFx = true;  // (the look is the step's own effect: KatanaLook.cs)
+            s.KatanaMove = (byte)(2 + step);
+            s.Knock = shove;
             s.Delay = delay;
             s.Sound = sound;
+            s.Silent = sound == Sfx.None;
             QueueSwing(s);
         }
-
-        /// One of Senbon's slashes: a line across a point in the cone ahead.
-        void KatanaSlash(Player p, float aim, float dmg)
-        {
-            float a = aim + Rand(-KatanaSlashCone, KatanaSlashCone), dist = Rand(60f, 125f), la = a + MathX.Pi / 2f + Rand(-0.9f, 0.9f);
-            V2 c = p.Pos + V2.FromAngle(a) * dist, half = V2.FromAngle(la) * (KatanaSlashLen / 2f);
-            V2 x0 = c - half, x1 = c + half;
-            BroadcastFx(FxKind.KatanaSlash, x0, x1, KatanaRose, p.Id, 0.3f, Sfx.None);
-            var s = NewSwing(p, la, KatanaSlashLen, 20f, dmg);
-            s.Reach = KatanaSlashLen;
-            s.HalfWidth = 12f;
-            s.FromSet = true;
-            s.From = x0;
-            s.NoFx = true;
-            s.Silent = true;
-            s.KatanaMove = 2;
-            LandSwing(p, s);
-        }
-
-        void KatanaDashFx(Player p, V2 from, V2 to, Rgba col) => BroadcastFx(FxKind.KatanaDash, from, to, col, p.Id, 0.42f, Sfx.None);
 
         /// A sweep's crescent: Pos where it's centred, Pos2 its start angle and signed arc, Radius the owner * 1000 + its reach.
         void KatanaSweepFx(Player p, V2 at, float aim, float arc, float reach, float time, Rgba col)
@@ -194,53 +114,47 @@ namespace Arena
             BroadcastFx(FxKind.KatanaSweep, at, new V2(a0, arc), col, p.Id * 1000 + reach, time, Sfx.None);
         }
 
-        /// A step's cut landed (LandSwing): every enemy hit gets its cut drawn (and splits if it died); a dash that killed brings
-        /// the next step at once; the hit cue holds your picture a moment.
+        /// A cut landed (LandSwing): every enemy hit gets its cut drawn (and splits if it died), and the hit cue holds your picture a moment.
         void KatanaLanded(Player p, Swing s, List<Enemy> hits)
         {
             if (hits.Count == 0)
                 return;
+            int step = s.KatanaMove == 1 ? KatanaDashStep : s.KatanaMove - 2;
             V2 o = s.FromSet ? s.From : p.Pos;
-            bool killed = false;
             foreach (var e in hits)
             {
                 bool dead = e.Hp <= 0f;
-                killed |= dead;
                 V2 dir = s.HalfWidth > 0f ? V2.FromAngle(s.Aim) : (e.Pos - o).Normalized().Orthogonal();
                 if (dir.IsZero)
                     dir = V2.FromAngle(s.Aim);
-                KatanaCutFx(e, dir, dead, p.KatanaStance == 0 ? KatanaSteel : KatanaRose);
-            }
-            if (killed && s.KatanaMove == 1)
-            {
-                p.FireCd = 0f;  // a dash that kills brings the next step at once
+                KatanaCutFx(e, dir, dead, step < KatanaSlashes ? 0.7f : 1f);
             }
             if (!s.Silent)
-                KatanaHitCue(p, false, hits.Count);
+                KatanaHitCue(p, step, hits.Count);
         }
 
         /// The look of one enemy cut: a line across it and, if it died, its two halves sliding apart in its own colour and shape.
         /// Pos2 is the cut's direction times the enemy's number of sides.
-        void KatanaCutFx(Enemy e, V2 dir, bool dead, Rgba col)
+        void KatanaCutFx(Enemy e, V2 dir, bool dead, float size)
         {
-            BroadcastFx(FxKind.KatanaCut, e.Pos, dir * Math.Max(1, e.Def.Sides), e.Def.Color.WithAlpha(dead ? 1f : 0.5f), e.Radius, dead ? 0.9f : 0.3f, Sfx.None);
+            BroadcastFx(FxKind.KatanaCut, e.Pos, dir * Math.Max(1, e.Def.Sides), e.Def.Color.WithAlpha(dead ? 1f : 0.5f), e.Radius * (dead ? 1f : size), dead ? 0.9f : 0.3f, Sfx.None);
         }
 
         /// Host: a cut landed. Sent as an effect that draws nothing: it carries the cut's sound, and the striker's own game holds
-        /// the picture a moment (Game/Juice.cs; harder for the Burst). A chime after it rings the step's place in its stance's
-        /// combo, up a pentatonic line (KatanaChain1-5), so you hear how close the finisher is.
-        void KatanaHitCue(Player p, bool heavy, int hits)
+        /// the picture a moment (Game/Juice.cs; Pos2.Y the step, Radius how many it hit). A chime after it rings the step's place in
+        /// the combo, up a pentatonic line (KatanaChain1-5): the top note is the last quick slash, the moment to parry.
+        void KatanaHitCue(Player p, int step, int hits)
         {
-            BroadcastFx(FxKind.KatanaHitCue, p.Pos, new V2(p.Id, 0f), KatanaRose.WithAlpha(heavy ? 1f : 0.5f), hits, 0.2f, Sfx.KatanaHit);
-            BroadcastSound(KatanaChainSfx[heavy ? KatanaChainSfx.Length - 1 : Math.Min(p.KatanaStep & 7, KatanaChainSfx.Length - 1)]);  // (the Burst: the top note)
+            BroadcastFx(FxKind.KatanaHitCue, p.Pos, new V2(p.Id, step), KatanaRose, hits, 0.2f, Sfx.KatanaHit);
+            if (step != KatanaDashStep)
+                BroadcastSound(KatanaChainSfx[Math.Min(step, KatanaChainSfx.Length - 1)]);
         }
 
         static readonly Sfx[] KatanaChainSfx = { Sfx.KatanaChain1, Sfx.KatanaChain2, Sfx.KatanaChain3, Sfx.KatanaChain4, Sfx.KatanaChain5 };
 
-        // --- The finishers --------------------------------------------------------------------------------------------------
+        // --- The Momentum Burst and its caltrops ----------------------------------------------------------------------------
 
-        /// The Momentum Burst: shoves everything round you away, cuts it a little, cuts the small bullets in the ring, and marks
-        /// what it hit. Caltrops lying on the ground fly at the nearest enemy.
+        /// The Momentum Burst: shoves everything round you away and stuns it, cuts the small bullets in the ring and scatters caltrops.
         void MomentumBurst(Player p, float w, int extra)
         {
             if (p.Downed)
@@ -259,75 +173,50 @@ namespace Arena
                 V2 away = dist > 1f ? d / dist : V2.FromAngle(p.Aim);
                 if (!Heavy(e))
                     KnockEnemy(e, away * KatanaBurstPush * p.Stats.BurstPushMult);  // (Honed Edge: farther)
-                e.KatanaShockT = KatanaBurstMark;
                 float dmg = w * KatanaBurstMult * NinjaHitMult(p.Id, Defs.KnightSlash, e);
                 HurtEnemy(e, dmg, p.Id);
                 Daze(e);  // Daze.cs
+                StunFor(e, KatanaBurstStun);  // (a boss: about a third as long)
                 ModHit(e, p.Id, dmg, Defs.KnightSlash, away);
-                KatanaCutFx(e, away.Orthogonal(), e.Hp <= 0f, KatanaSteel);
+                KatanaCutFx(e, away.Orthogonal(), e.Hp <= 0f, 1f);
                 hit++;
             }
             Free(snap3);
             CutBulletsInCircle(p.Pos, r, false);  // the small bullets in the ring
-            BroadcastFx(FxKind.KatanaBurst, p.Pos, new V2(p.Id, p.Aim), KatanaSteel, r, 0.9f, Sfx.KatanaBurstSfx);
+            BroadcastFx(FxKind.KatanaBurst, p.Pos, new V2(p.Id, p.Aim), KatanaRose, r, 0.9f, Sfx.KatanaBurstSfx);
             if (hit > 0)
-                KatanaHitCue(p, true, hit);
-            int flung = 0;
-            foreach (var c in caltrops)
-            {
-                if (c.Owner != p.Id || c.Mode != 1)
-                    continue;
-                var t = NearestEnemy(c.B.Pos, by: p.Id);
-                if (t == null)
-                    break;
-                c.Mode = 2;
-                c.Target = t.Id;
-                c.T = 0f;
-                c.B.Dmg = w * KatanaCaltropFlyMult;
-                c.B.SlowAmt = 0f;
-                c.B.Life = 3f;
-                flung++;
-            }
-            if (flung > 0)
-                BroadcastSound(Sfx.KatanaFling);
+                KatanaHitCue(p, KatanaBurstStep, hit);
+            ThrowCaltrops(p, w, extra);
         }
 
-        /// Caltrops: thrown out round you to lie on the ground; after a Burst, they seek the enemies it marked instead.
+        /// Caltrops thrown out round you to lie on the ground; past KatanaCaltropMax the oldest break.
         void ThrowCaltrops(Player p, float w, int extra)
         {
-            if (p.Downed)
-                return;
-            var marked = new List<Enemy>();
-            foreach (var e in Enemies.Values)
-                if (e.KatanaShockT > 0f && e.Hp > 0f && !IsSpawning(e))
-                    marked.Add(e);
             int n = KatanaCaltropCount + 2 * extra;
             for (int i = 0; i < n; i++)
             {
                 float a = MathX.Tau * i / n + Rand(-0.15f, 0.15f), r = Rand(60f, 150f);
                 V2 land = ClampToArena(p.Pos + V2.FromAngle(a) * r, 6f);
-                var c = new Caltrop { Owner = p.Id };
-                if (marked.Count > 0)
-                {
-                    c.B = SpawnBullet(Defs.Caltrop, p.Pos, V2.FromAngle(a) * 240f, 0f, 3f, w * KatanaCaltropFlyMult, p.Id);
-                    c.Mode = 2;
-                    c.Target = marked[i % marked.Count].Id;
-                }
-                else
-                {
-                    c.B = SpawnBullet(Defs.Caltrop, p.Pos, (land - p.Pos) / KatanaToss, 0f, KatanaToss + KatanaCaltropLife + p.Stats.CaltropBonusTime, w * KatanaCaltropMult, p.Id);  // (Honed Edge: longer)
-                    c.B.Tossed = true;
-                    c.B.SlowAmt = KatanaCaltropSlow;
-                }
-                c.B.Pulled = true;  // (the host steers it: its course is sent to every game)
-                caltrops.Add(c);
+                var b = SpawnBullet(Defs.Caltrop, p.Pos, (land - p.Pos) / KatanaToss, 0f, KatanaToss + KatanaCaltropLife + p.Stats.CaltropBonusTime, w * KatanaCaltropMult, p.Id);  // (Honed Edge: longer)
+                b.Tossed = true;
+                b.SlowAmt = KatanaCaltropSlow;
+                b.Pulled = true;  // (it stops where it lands: its course is sent to every game)
+                caltrops.Add(new Caltrop { Owner = p.Id, B = b });
             }
             BroadcastSound(Sfx.KatanaCaltrops);
-            if (marked.Count > 0)
-                BroadcastSound(Sfx.KatanaFling);
+            int over = -KatanaCaltropMax;
+            foreach (var c in caltrops)
+                if (c.Owner == p.Id && c.B.Life > 0f)
+                    over++;
+            foreach (var c in caltrops)
+                if (over > 0 && c.Owner == p.Id && c.B.Life > 0f)
+                {
+                    c.B.Life = 0f;
+                    over--;
+                }
         }
 
-        /// Host, every tick: the steps' timed cuts, the marks fading, and the caltrops landing and flying.
+        /// Host, every tick: the steps' timed effects and the Burst, and the caltrops landing.
         void TickKatanaLater(float dt)
         {
             for (int i = 0; i < katanaLater.Count; i++)
@@ -340,9 +229,6 @@ namespace Arena
                 if (Players.TryGetValue(l.Owner, out p) && !p.Downed)
                     l.Run();
             }
-            foreach (var e in Enemies.Values)
-                if (e.KatanaShockT > 0f)
-                    e.KatanaShockT = Math.Max(0f, e.KatanaShockT - dt);
             for (int i = caltrops.Count - 1; i >= 0; i--)
             {
                 var c = caltrops[i];
@@ -351,62 +237,60 @@ namespace Arena
                     caltrops.RemoveAt(i);
                     continue;
                 }
-                c.T += dt;
-                if (c.Mode == 0 && c.T >= KatanaToss)
+                if (!c.Lying && (c.T += dt) >= KatanaToss)
                 {
-                    c.Mode = 1;  // landed: it lies still and hurts what steps on it
+                    c.Lying = true;  // it lies still and hurts what steps on it
                     c.B.Vel = V2.Zero;
                     c.B.Tossed = false;
                 }
-                else if (c.Mode == 2)
-                {
-                    Enemy t;
-                    if (!TryFoe(c.Target, out t) || t.Hp <= 0f)
-                    {
-                        t = NearestEnemy(c.B.Pos, by: c.Owner);
-                        if (t == null)
-                        {
-                            c.B.Life = 0f;
-                            continue;
-                        }
-                        c.Target = t.Id;
-                    }
-                    V2 d = t.Pos - c.B.Pos;
-                    float k = (float)Math.Pow(0.02, dt);
-                    c.B.Vel = c.B.Vel * k + (d.IsZero ? V2.Zero : d.Normalized() * KatanaCaltropSpeed) * (1f - k);
-                }
             }
         }
 
-        // --- The switch and the combos' memory ------------------------------------------------------------------------------
+        // --- The dash (host) ------------------------------------------------------------------------------------------------
 
-        /// Every tick, for every player: the switch's cooldown, and the stance you're in starting over after a while.
+        /// The Hayate dash: a cut along the line you dash.
+        void HostKatanaDash(Player p, V2 target)
+        {
+            if (p.Weapon.Id != WeaponId.Katana || p.Downed || p.StunT > 0f || p.KatanaDashCd > 0f || State == MatchState.GameOver)
+                return;
+            p.KatanaDashCd = KatanaDashCd - 0.05f;  // (a little slack for the trip from a guest's game, which keeps the real cooldown)
+            KatanaMoved(p, KatanaDashStep);
+            p.FireCd = Math.Max(p.FireCd, KatanaDashTime + 0.02f);  // (no slash while it carries you; the combo keeps its place)
+            float ang = (target - p.Pos).IsZero ? p.Aim : (target - p.Pos).Angle, dmg = p.Weapon.Damage * p.Stats.DmgMult * KatanaDashMult;
+            V2 from = p.Pos, to = ClampToArena(from + V2.FromAngle(ang) * MeleeReach(p, KatanaDashLen), p.Def.BodyR);
+            BroadcastFx(FxKind.KatanaDash, from, to, KatanaSteel, p.Id, 0.42f, Sfx.None);
+            string was = CreditTo("weapon");
+            for (int k = 0, extra = ExtraShots(p); k <= extra; k++)
+                KatanaLine(p, from, to, dmg * (k == 0 ? 1f : KatanaExtraMult), KatanaDashTime * 0.5f + 0.05f * k, k > 0);
+            dmgSrc = was;
+        }
+
+        /// The dash's cut: a box from where it began, landing `delay` from now.
+        void KatanaLine(Player p, V2 from, V2 to, float dmg, float delay, bool silent)
+        {
+            V2 d = to - from;
+            var s = NewSwing(p, d.IsZero ? p.Aim : d.Angle, 0f, 20f, dmg);
+            s.Reach = Math.Max(20f, d.Length);
+            s.HalfWidth = KatanaDashWidth;
+            s.FromSet = true;
+            s.From = from;
+            s.Heavy = true;
+            s.NoFx = true;
+            s.KatanaMove = 1;
+            s.Knock = KatanaSlashShove;
+            s.Delay = delay;
+            s.Silent = silent;
+            s.Sound = silent ? Sfx.None : Sfx.KatanaLunge;
+            QueueSwing(s);
+        }
+
+        /// Every tick, for every player: the dash's cooldown, and the combo starting over after a while.
         void TickKatana(Player p, float dt)
         {
-            p.KatanaSwitchCd = Math.Max(0f, p.KatanaSwitchCd - dt);
+            p.KatanaDashCd = Math.Max(0f, p.KatanaDashCd - dt);
             p.KatanaIdle = Math.Min(p.KatanaIdle + dt, 10f);
             if (p.KatanaIdle > KatanaIdleReset)
-            {
-                if (p.KatanaStance == 0)
-                    p.KatanaHay = 0;
-                else
-                    p.KatanaSen = 0;  // (only the stance you're in: the other keeps its place)
-            }
-        }
-
-        /// The switch: the stance turns over at once and the step you're in stops (what hasn't landed of it never does).
-        void HostKatanaSwitch(Player p)
-        {
-            if (p.Weapon.Id != WeaponId.Katana || p.Downed || p.StunT > 0f || p.KatanaSwitchCd > 0f)
-                return;
-            p.KatanaStance = (byte)(p.KatanaStance ^ 1);
-            p.KatanaSwitchCd = KatanaSwitchCd - 0.05f;  // (a little slack for the trip from a guest's game, which keeps the real cooldown)
-            p.KatanaIdle = 0f;
-            p.FireCd = 0f;
-            p.TapQueued = false;
-            pendingSwings.RemoveAll(s => s.Owner == p.Id && s.KatanaMove > 0);
-            katanaLater.RemoveAll(l => l.Owner == p.Id);
-            BroadcastFx(FxKind.KatanaStanceFx, p.Pos, new V2(p.Id, p.KatanaStance), p.KatanaStance == 0 ? KatanaSteel : KatanaRose, 42f, 0.3f, Sfx.KatanaStanceSwap);
+                p.KatanaNext = 0;
         }
 
         /// The Katana and Bo Staff fire on their own timing: a press during a step is remembered and starts the next step the
@@ -432,7 +316,7 @@ namespace Arena
 
         /// Raising the parry is an animation cancel for weapons that attack in a fixed order: the wait for the next step is
         /// cleared and an attack that hasn't landed yet never does. Builds you have earned (the Rapier's streak) are left alone.
-        /// The Katana loses both combos' buildups (back to step 1 in each stance). Called on the host.
+        /// The Katana's quick slashes start again (the way to keep cutting fast). Called on the host.
         void ResetAttackChains(Player p)
         {
             if (p.Weapon.Id == WeaponId.BoStaff)
@@ -544,77 +428,71 @@ namespace Arena
                 return;
             p.FireCd = 0f;
             p.TapQueued = false;
-            p.KatanaHay = 0;  // the parry cancels both stances' buildups
-            p.KatanaSen = 0;
-            katanaLater.RemoveAll(l => l.Owner == p.Id);
+            p.KatanaNext = 0;  // the quick slashes again
+            katanaLater.RemoveAll(l => l.Owner == p.Id);  // a Burst or an Engetsu still winding up never lands
+            pendingSwings.RemoveAll(s => s.Owner == p.Id && s.KatanaMove == 2 + KatanaMoon);
         }
 
         // --- Your own screen ---------------------------------------------------------------------------------------------
 
-        /// Your own game, every tick: each step that moves you (a dash, Tsumuji's, Engetsu's step), the Burst's plant, and the
-        /// switch on the weapon-action key. Returns true while the Katana is out (nothing else uses the key then).
+        /// Your own game, every tick: the dash on the weapon-action key (a press a moment early is kept), Engetsu's step and the
+        /// Burst's plant. Returns true while the Katana is out (nothing else uses the key then).
         bool LocalKatana(Player me, V2 aimAt, bool pressed, float dt)
         {
-            katanaSwitchLocalCd = Math.Max(0f, katanaSwitchLocalCd - dt);
+            katanaDashLocalCd = Math.Max(0f, katanaDashLocalCd - dt);
+            katanaDashWant = pressed ? KatanaDashKeep : Math.Max(0f, katanaDashWant - dt);
             katanaPlantT = Math.Max(0f, katanaPlantT - dt);
-            bool katana = me.Weapon.Id == WeaponId.Katana;
-            if (!katana)
-                katanaDashesSeen = me.KatanaDashes;  // (picking the Katana up never replays an old count)
-            if (me.KatanaDashes != katanaDashesSeen)
+            bool katana = me.Weapon.Id == WeaponId.Katana, able = katana && !me.Downed && me.StunT <= 0f;
+            if (me.KatanaCount != katanaSeen)
             {
-                katanaDashesSeen = me.KatanaDashes;
-                int code = me.KatanaStep;
-                if (katana && !me.Downed && me.StunT <= 0f)
+                katanaSeen = me.KatanaCount;  // (picking the Katana up never replays an old count)
+                if (able && me.KatanaStep == KatanaBurstStep)
                 {
-                    float move = KatanaStepMove(code);
-                    if (code == 3)
-                    {
-                        katanaPlantT = KatanaPlant;  // the Burst: planted a moment
-                        DashT = 0f;
-                    }
-                    else if (move > 0f)
-                    {
-                        V2 dir = V2.FromAngle(me.Aim + KatanaStepTurn(code, me.KatanaDashes));
-                        float len = MeleeReach(me, move), time = KatanaStepTime(code);
-                        V2 to = ClampToArena(me.Pos + dir * len, me.Def.BodyR);
-                        dashSpeed = len / time;
-                        DashDir = dir;
-                        DashT = to.DistanceTo(me.Pos) / dashSpeed;
-                    }
+                    katanaPlantT = KatanaPlant;  // the Burst: planted a moment
+                    DashT = 0f;
                 }
+                else if (able && me.KatanaStep == KatanaMoon && DashT <= 0f)
+                    KatanaCarry(me, V2.FromAngle(me.Aim), KatanaMoonStep, KatanaMoonStepTime);
             }
-            if (me.Downed || me.StunT > 0f)
+            if (!able)
             {
-                katanaPlantT = 0f;
+                katanaPlantT = katanaDashWant = 0f;
                 return katana;
             }
-            if (!katana)
-                return false;
-            if (pressed && katanaSwitchLocalCd <= 0f && DashT <= 0f && katanaPlantT <= 0f)
+            if (katanaDashWant > 0f && katanaDashLocalCd <= 0f && DashT <= 0f && katanaPlantT <= 0f && !me.Parrying)
             {
-                katanaSwitchLocalCd = KatanaSwitchCd;
+                katanaDashWant = 0f;
+                katanaDashLocalCd = KatanaDashCd;
+                V2 dir = V2.FromAngle(me.Aim), far = me.Pos + dir * 1000f;  // (far off, so a guest's lag barely turns it)
+                KatanaCarry(me, dir, KatanaDashLen, KatanaDashTime);
                 if (IsHost)
-                    HostWeaponDash(MyId, WeaponAlt.KatanaStance, aimAt);
+                    HostWeaponDash(MyId, WeaponAlt.KatanaDash, far);
                 else
                 {
                     var w = Proto.Begin(Msg.WeaponDash);
-                    w.Write(WeaponAlt.KatanaStance);
-                    w.Write(aimAt);
+                    w.Write(WeaponAlt.KatanaDash);
+                    w.Write(far);
                     session.SendToHost(Proto.End(w));
                 }
             }
             return true;
         }
 
+        void KatanaCarry(Player me, V2 dir, float len, float time)
+        {
+            len = MeleeReach(me, len);
+            DashDir = dir;
+            dashSpeed = len / time;
+            DashT = ClampToArena(me.Pos + dir * len, me.Def.BodyR).DistanceTo(me.Pos) / dashSpeed;
+        }
+
         // --- Network: the player's Katana fields (SyncPlayer) ---
 
         void SyncKatana(NetSync s, Player p)
         {
-            s.Byte(ref p.KatanaStance);  // the Katana's stance, where each combo waits, the last step and the moving steps
-            s.Byte(ref p.KatanaHay);
-            s.Byte(ref p.KatanaSen);
-            s.Byte(ref p.KatanaStep);
-            s.Byte(ref p.KatanaDashes);
+            s.Byte(ref p.KatanaNext);   // where the combo is
+            s.Byte(ref p.KatanaStep);   // the last move, and a count of them
+            s.Byte(ref p.KatanaCount);
         }
     }
 }

@@ -69,10 +69,8 @@ namespace Arena
             d[(int)FxKind.HolyCross] = (fx, f, t) => DrawHolyCrossFx(fx);  // HolyCrossLook.cs
             d[(int)FxKind.HammerSlam] = (fx, f, t) => DrawHammerSlamFx(fx);  // StormHammerLook.cs
             d[(int)FxKind.HammerThrow] = DrawFxHammerThrow;
-            d[(int)FxKind.KatanaStanceFx] = (fx, f, t) => DrawKatanaStanceFx(fx);  // KatanaLook.cs
             d[(int)FxKind.KatanaDash] = (fx, f, t) => DrawKatanaDashFx(fx);  // KatanaLook.cs (its light: DrawKatanaGlow)
             d[(int)FxKind.KatanaSweep] = DrawFxKatanaHop;
-            d[(int)FxKind.KatanaSlash] = DrawFxKatanaHop;
             d[(int)FxKind.KatanaBurst] = DrawFxKatanaHop;
             d[(int)FxKind.PerfectParry] = (fx, f, t) => DrawPerfectParryFx(fx);  // ParryLook.cs
             d[(int)FxKind.PerfectDodge] = (fx, f, t) => DrawPerfectDodgeFx(fx, f, t);  // SkillLook.cs

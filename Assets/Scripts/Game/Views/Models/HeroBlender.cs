@@ -63,7 +63,7 @@ namespace Arena
             var hips = bmRoot.Turn(V3(0f, 0f, 17.5f), 0.04f * mv.X * amt + 0.05f * step, twist * (0.35f + 0.25f * step) + 0.10f * swing * amt, -0.06f * mv.Y * amt, V3(3.6f * step, 0f, bob));
             var chest = hips.Turn(V3(0f, 0f, 18.5f), lean, twist * 0.65f - 0.14f * swing * amt, 0f, V3(0f, 0f, breath));
             var head = chest.Turn(V3(0f, 0f, 36f), -lean * 0.8f, -twist, 0.04f * mv.Y * amt);
-            var kt = KtOf(p);  // (the Katana's moves, a mockup: KatanaMoves.cs)
+            var kt = KtOf(p);  // (the Katana's moves: KatanaMoves.cs)
             float ktLegs = kt == null ? 0f : kt.Stepped && juiceClock - kt.At < 0.45f ? 1f : 1f - amt;
             if (kt != null)
             {

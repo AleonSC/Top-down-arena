@@ -42,7 +42,7 @@ namespace Arena
         public float Hollow;          // a box that skips enemies centred within this distance of the aim line (the splinters miss the icicle's own line)
         public float Slow;            // slows what it hits by this much (as frost shots do)
         public bool DrawCut;          // the Katana's dash-cut: a box (HalfWidth) drawn as a long thin slash, not a jab
-        public byte KatanaMove;       // a Katana step (Katana.cs): 1 a dash (a kill brings the next step at once), 2 any other cut
+        public byte KatanaMove;       // a Katana cut (Katana.cs): 1 the dash, else 2 + the combo's step
         public bool FromSet;          // lands from From, not from where the swinger stands by then (the Katana's dash-cut, along the line you dashed)
         public V2 From;
         public Sfx Sound;             // played in place of the usual swing sound (the Katana's own: KatanaSoundBank.cs)
@@ -207,6 +207,8 @@ namespace Arena
         /// Barrage on a Knight weapon: a sword wave per stack, fanned out to the sides.
         void FireKnightWaves(Player p, float aim)
         {
+            if (p.Weapon.Id == WeaponId.Katana && p.KatanaStep < KatanaSlashes && (p.KatanaStep & 1) == 1)
+                return;  // (its quick slashes come nine a second: every other one)
             for (int v = 1; v <= p.Stats.Fan; v++)
             {
                 float a = aim + (v % 2 == 1 ? 1f : -1f) * 0.14f * ((v + 1) / 2);
@@ -565,7 +567,7 @@ namespace Arena
             if (s.Tessen > 0)
                 TessenLanded(p, s, origin, hits.Count);  // Breeze, the healing, Tailwind and petals (TwinTessen.cs)
             if (s.KatanaMove > 0)
-                KatanaLanded(p, s, hits);  // each cut's look, a killing dash bringing the next step at once, the hit cue (Katana.cs)
+                KatanaLanded(p, s, hits);  // each cut's look, the hit cue (Katana.cs)
             if (s.BoneStep > 0)
                 BoneClubLanded(p, s, hits);  // marks and the skeleton charge (BoneGuard.cs)
             if (s.CenserStep > 0)

@@ -171,7 +171,7 @@ namespace Arena
 
             // --- The weapon's Alt and the parry (BotWeaponAlt.cs, BotParry.cs): a shot it can't step out of is blocked instead.
             weaponAction = BotWeaponAlt(me, dt, target, shootAt, shootAt != null && InReach(me, shootAt, pref), downed, lowest, ref firing, ref aimAt);
-            parry = BotParry(me, sk, dt, weaponAction || botAltHeld);
+            parry = BotParry(me, sk, dt, weaponAction || botAltHeld) || !weaponAction && BotKatanaCancel(me, dt);  // (BotKatana.cs: the Katana's quick slashes started again)
             if (parry)
             {
                 firing = false;
