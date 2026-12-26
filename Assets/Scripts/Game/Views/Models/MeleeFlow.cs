@@ -64,7 +64,7 @@ namespace Arena
 
         /// The looks whose own moves already run into each other.
         static bool FlowsItself(WeaponId id) => id == WeaponId.TwinBlades || id == WeaponId.Greatsword || id == WeaponId.Nodachi || id == WeaponId.Quarterstaff || id == WeaponId.Vowguard
-            || id == WeaponId.Lightbringer || id == WeaponId.Lance || id == WeaponId.Rapier;
+            || id == WeaponId.Lightbringer || id == WeaponId.Lance || id == WeaponId.Rapier || id == WeaponId.BulwarkBarrier || id == WeaponId.Kusarigama;
         float flowJump = FlowJump;
 
         void FlowPose(Player p)

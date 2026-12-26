@@ -17,7 +17,7 @@ namespace Arena
         public const float KusariCutReach = 96f, KusariCutArc = 144f, KusariCutStun = 0.12f;
         public const float KusariCutMult = 16f / 26f, KusariThrowMult = 34f / 26f, KusariExtraDmg = 0.2f;  // damage against the weapon's own (26): 16 and 34
         public const float KusariCutTime = 0.30f, KusariThrowTime = 0.65f, KusariWindow = 1f;  // each piece holds the next press off this long; a cut's chance to be followed
-        public const float KusariWindUp = 0.1f, KusariImpactAt = 0.26f, KusariDragFrom = 0.31f, KusariDragTo = 0.55f;  // seconds into the throw: the spin ends, the weight lands, the drag starts and ends
+        public const float KusariWindUp = 0.13f, KusariImpactAt = 0.26f, KusariDragFrom = 0.31f, KusariDragTo = 0.55f;  // seconds into the throw: the spin ends, the weight lands, the drag starts and ends
         public const float KusariHalfWidth = 16f, KusariThrowStun = 0.4f, KusariDragStop = 24f;  // the lane's half width; the stun; the gap left between you and what it dragged in
 
         public const float KusariWhirlDmg = 12f / 26f, KusariWhirlGap = 0.12f;  // a hit's damage against the weapon's own; how soon the chain can hit the same enemy again
