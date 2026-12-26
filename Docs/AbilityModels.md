@@ -51,7 +51,7 @@ Built Dec 26 (the owner's ask), behind the same switch:
 | Imp Caller | imps | `Imp` |
 | Honeybee Staff | bees | `Bee` |
 | Sprite Staff, Wisp Lantern | sprites, wisps | `Sprite`, `LanternWisp` |
-| Bone Guard | skeletons, the Bone Colossus | `Skeleton`, `BoneColossus` |
+| Bone Guard | skeletons, the Bone Colossus | `BoneSoldier`, `BoneColossus` |
 | World Tree (ult) | butterflies | `Butterfly` |
 | Arcanist's weapons | Orbit Shards, Dancing Blades, glyphs, the Grimoire | `OrbitShard`, `DancingBlade`, `Glyph`, `Grimoire` |
 | Radiant Orb | Light Orbs | `LightOrb` |
@@ -59,7 +59,7 @@ Built Dec 26 (the owner's ask), behind the same switch:
 | Bumble Remote | Bumble Bot, its bees | `BumbleBot`, `Bee` |
 | Robot weapons | Assault, Tank and Medic Bot | `AssaultBot`, `TankBot`, `MedicBot` |
 | Bosses' cards | Stone Sentinel, Wailing Spirit, Storm Orb, Echo, bile ball, tunnel worm | `StoneSentinel`, `WailingSpirit`, `StormOrb`, `Echo`, `BileBall`, `TunnelWorm` |
-| Graves | headstone, hands | `Headstone`, `GraveHand` |
+| A grave (the Lich's card, and his own fight) | headstone, heap, hands | `Headstone`, `GraveHands` |
 
 Still built in code: Warhorn Volley's arrows (plain sticks, up to 640 at once) and the Ballista's flying wreckage.
 
