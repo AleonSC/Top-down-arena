@@ -48,11 +48,11 @@ There is no to-do file; the owner sends requests per session. Design docs in `Do
   set piece (e.g. the Warden's Riot line) at 10. The old **boss approach** (faction only in the 4 track waves before a
   boss) is what you get with Campaign buildup turned off.
 - **Arena:** Campaign and Quick Play are played on the **Expanding arena**: it starts as a box and grows as the party
-  builds rooms between waves with **vectors** (draw a room, vote it in; vendor rooms, a free surprise room after each
-  boss). The **Simple Arena** modifier keeps the open arena. Boss Hunts use the open arena; Survival has its
+  places **room cards** between waves (`Docs/BuffRooms.md`: named rooms that buff the team at a price, 12 cells a map; vendor rooms; random shapes
+  only behind mystery doors), with a free surprise room after each boss. The **Simple Arena** modifier keeps the open arena. Boss Hunts use the open arena; Survival has its
   own 3200 x 1800 room.
 - **Between waves (Campaign):** level-up cards (3 picks, rerolls, or gold instead), room building and gold shops,
-  floating mini-boss rooms (a faction's mini-boss, `FactionMinis.cs`), **Data Gates** (a gate locked through one of
+  mini-boss rooms (a card; a faction's mini-boss, `FactionMinis.cs`), **Data Gates** (a gate locked through one of
   every 5 track waves, open in the break: an optional challenge in a pocket arena, `Docs/DataGates.md`), and after each boss a legendary + a weapon mod. **Paths** (`Docs/Paths.md`, a pick of two after each
   boss) only run with Simple Arena: the Expanding arena has none.
 - **Defence:** a **parry** shield (right mouse) that soaks damage and can reflect; Knights' swings cut small bullets.
@@ -323,6 +323,8 @@ The lobby fits about 8 class cards in a row before they get too small.
   graphics card draws it (the real `View.shader` and `Figures.shader`, on Mesa) against the processor's version, pixels apart, and `out/<name>-gpu.png` / `-cpu.png`; `-bloom.png` is as bright as the game shows it, so judge looks by that one (Docs/ViewGpu.md);
   in a menu mode (`lobby`, `cosmetics`...) the menu's 3D previews instead, with `gpu.py <name> -o` (
   needs `apt-get install glslang-tools spirv-cross libegl1 libgl1-mesa-dri`, `pip install moderngl numpy pillow`). `GPU=2`: models as triangles. A new model: `Tools/Models/check.py` says if it goes around the kit.
+- **The Katana's 3D moves (mockup):** `Tools/Preview/katana.sh <out> "<moves 0-3>,<trail 0-2>[,<every>[,<from>,<to>]]" ...`: both combos on three grunts as a video and a sheet (`ONLYSHEET=1` for
+  the sheet alone, `KATANAZOOM`, `CROP`; it lists the rest). Two clips of the same set and trail need different `<out>` names.
 - **A melee weapon's swing:** `Tools/Preview/melee.sh <out> <WeaponId>,<from>,<to>,<every> ["<label>=<step>,<flinch>,<kill 0-2>[,<flow 0-1>]" ...]`: its real swings on three enemies in the 3D view,
   a row of frames per look to `out/<out>.png` (`MELEEHP=10`: they die; `ANIM=1`: a looping `.webp` a row too; needs what `gpu.py` needs).
 - **The 3D view's effects:** `python3 Tools/Preview/fxaudit.py cast|fire|alt|fx|all [<sheet>]` (or a list of your own, `ShotFxAudit.cs`) draws every ability, weapon and effect by itself as the

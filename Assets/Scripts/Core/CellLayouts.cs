@@ -628,7 +628,10 @@ namespace Arena
                         if (rooms[gi].Mini > 0)
                             nodeKind = rooms[gi].Mini - 1;  // (its node's kind, kept in Mini: GridNodeRoomFor)
                     }
-                var made = Designed(rooms, group) ? RoomDesigns.Roll(list, tier, setBits, node, nodeKind) : null;  // (one of your LIVE rooms of its shape, its contents by tier: RoomDesigns.cs)
+                var named = JobCardOf(rooms, group);  // (a buff room's or a mini-boss room's own designs: Docs/BuffRooms.md)
+                var made = named != PieceCard.None ? RoomDesigns.Roll(list, tier, setBits, true, RoomDesign.JobOf(named) - 1) : null;
+                if (made == null && named != PieceCard.MiniBossRoom)  // (a buff room with no design of its own takes a piece's; a mini-boss room stays open floor)
+                    made = Designed(rooms, group) ? RoomDesigns.Roll(list, tier, setBits, node, nodeKind) : null;  // (one of your LIVE rooms of its shape, its contents by tier: RoomDesigns.cs)
                 foreach (var c in list)
                 {
                     if (made != null)
@@ -637,7 +640,7 @@ namespace Arena
                             plans[Key(c[0], c[1])] = mp;
                         continue;
                     }
-                    if (!OldRoll || node)
+                    if (!OldRoll || node || named == PieceCard.MiniBossRoom)
                         continue;  // (no room of yours for this shape: bare floor inside its walls)
                     var plan = PickSets(PlanOf(cells, c[0], c[1]), tier, setBits, c[0], c[1]);
                     if (plan.Layout < 0)
@@ -665,6 +668,20 @@ namespace Arena
                 p.Seams = (byte)((cells.Contains(Key(cx + 1, cy)) ? 1 : 0) | (cells.Contains(Key(cx, cy + 1)) ? 2 : 0));
                 plans[k] = p;
             }
+        }
+
+        /// The named card whose own designs this room rolls: a buff room's, or a placed mini-boss room's (won or not, so its walls stay as they were).
+        static PieceCard JobCardOf(IList<ExpansionRoom> rooms, IEnumerable<int> group)
+        {
+            foreach (int i in group)
+            {
+                var r = rooms[i];
+                if (r.Kind == RoomKind.Buff)
+                    return RoomCards.OfRoom(r)?.Card ?? PieceCard.None;
+                if (!r.Floating && r.Owner != 0 && (r.Kind == RoomKind.Gatekeeper || r.Kind == RoomKind.Combat && FactionMinis.Is((EnemyType)r.Mini)))
+                    return PieceCard.MiniBossRoom;
+            }
+            return PieceCard.None;
         }
 
         /// Is this piece one of your hand-made rooms? Placed pieces, mystery and surprise rooms are (Docs/RoomTiers.md); the Grid core
@@ -873,6 +890,35 @@ namespace Arena
                     return true;
             return false;
         }
+
+        /// The spot nearest `want` in this room that a chest can stand on: off its cells' walls, low walls and pits, out of its doorways and
+        /// `ChestApart` from the spots taken; `want` itself if there is none. `room`: how much clear floor it needs round it.
+        public static V2 ClearSpot(V2 want, ExpansionRoom r, Dictionary<long, CellPlan> plans, IList<V2> taken, float room = 44f)
+        {
+            const float edge = 120f, step = 30f, door = 190f;
+            V2 best = want;
+            float bestD = float.MaxValue;
+            for (float y = r.Y + edge; y <= r.Y1 - edge; y += step)
+                for (float x = r.X + edge; x <= r.X1 - edge; x += step)
+                {
+                    var p = new V2(x, y);
+                    float d = p.DistanceTo(want);
+                    if (d >= bestD || Blocked(p, room, plans))
+                        continue;
+                    bool clear = true;
+                    for (float m = r.X + Expansion.GridCell / 2f; clear && m < r.X1; m += Expansion.GridCell)  // (a door stands in the middle of a cell's side)
+                        clear = p.DistanceTo(new V2(m, r.Y)) >= door && p.DistanceTo(new V2(m, r.Y1)) >= door;
+                    for (float m = r.Y + Expansion.GridCell / 2f; clear && m < r.Y1; m += Expansion.GridCell)
+                        clear = p.DistanceTo(new V2(r.X, m)) >= door && p.DistanceTo(new V2(r.X1, m)) >= door;
+                    if (clear && taken != null)
+                        foreach (var t in taken)
+                            clear &= p.DistanceTo(t) >= ChestApart;
+                    if (clear) { best = p; bestD = d; }
+                }
+            return best;
+        }
+
+        public const float ChestApart = 130f;  // two chests on clear spots stand at least this far apart
 
         /// Where a group's member stands: the wanted spot, or one nearer the group's middle if a wall is there.
         public static V2 Clear(V2 want, V2 mid, Dictionary<long, CellPlan> plans)

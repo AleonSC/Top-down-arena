@@ -11,8 +11,8 @@ static partial class Program
 {
     static void VectorBalanceReport(float dt, int lastWave, int seed, bool skipClassic = false)
     {
-        string sc = Environment.GetEnvironmentVariable("VECSCALE");  // VECSCALE=<rate>: try another crowd scale rate
-        if (sc != null) Game.ExpandScaleRate = float.Parse(sc, System.Globalization.CultureInfo.InvariantCulture);
+        string sc = Environment.GetEnvironmentVariable("VECSCALE");  // VECSCALE=<share>: try another crowd share a cell (after wave 10)
+        if (sc != null) Game.CellCrowd = float.Parse(sc, System.Globalization.CultureInfo.InvariantCulture);
         string mx = Environment.GetEnvironmentVariable("VECMAX");  // VECMAX=<x>: try another crowd scale ceiling
         if (mx != null) Game.MaxExpandScale = float.Parse(mx, System.Globalization.CultureInfo.InvariantCulture);
         string endC = "(skipped)", endE;

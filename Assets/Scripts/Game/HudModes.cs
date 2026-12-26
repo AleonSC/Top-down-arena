@@ -379,6 +379,8 @@ namespace Arena
                 MiniRow(rr, rr.y, "RELIC", Relics.Name(me.Relic).ToUpperInvariant(), RelicInk.ToColor(), a, -1f);
                 ry -= 22f;
             }
+            if (game.ExpandingOn && MiniRooms(HudRow(6, false, wr.x, ry, wr.width, 16f), a))  // the buff rooms you have on (BuffRoomLook.cs)
+                ry -= 22f;
             var path = Paths.Get(game.CurrentPath);
             if (path != null)
             {
@@ -398,7 +400,7 @@ namespace Arena
         /// A slim right-column row: the label left, the value right in c, and (frac >= 0) a cell bar under it.
         // The UI Editor's keys for the rows stacked over the wave and your health: each moves by its own ".x" / ".y" (made once, so
         // a frame builds no strings).
-        static readonly string[] HudCarryKeys = { "hud.vectors", "hud.lives", "hud.relic", "hud.path", "hud.sector", "hud.flow" };
+        static readonly string[] HudCarryKeys = { "hud.vectors", "hud.lives", "hud.relic", "hud.path", "hud.sector", "hud.flow", "hud.rooms" };
         static readonly string[] HudMateKeys = { "hud.mate1", "hud.mate2", "hud.mate3" };
         static readonly string[] HudCarryX = Array.ConvertAll(HudCarryKeys, k => k + ".x"), HudCarryY = Array.ConvertAll(HudCarryKeys, k => k + ".y");
         static readonly string[] HudMateX = Array.ConvertAll(HudMateKeys, k => k + ".x"), HudMateY = Array.ConvertAll(HudMateKeys, k => k + ".y");

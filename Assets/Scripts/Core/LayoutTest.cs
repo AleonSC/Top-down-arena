@@ -7,8 +7,9 @@ namespace Arena
     public partial class Game
     {
         /// Host, in a Grid run: build this piece free at the first spot it fits, its cells' plans fixed to `plans` (one per cell of the orientation, in `Expansion.PieceShapeOrients` order),
-        /// and put the host's player in its middle (its cells' placed enemies asleep, as any piece's). Returns "" or why not.
-        public string DevTestCells(PieceShape shape, int orient, CellLayouts.CellPlan[] plans)
+        /// and put the host's player in its middle (its cells' placed enemies asleep, as any piece's). `card`: the named room it is for (RoomDesign.JobCard): built as that
+        /// room, its guards or node in it. Returns "" or why not.
+        public string DevTestCells(PieceShape shape, int orient, CellLayouts.CellPlan[] plans, PieceCard card = PieceCard.None)
         {
             if (!IsHost || State == MatchState.Idle || !ExpandingOn || Me == null || !Expanded.Exists(Expansion.IsGridCore))
                 return "Start a Grid run first (Quick Play or the Campaign), then open the editor from F1.";
@@ -34,16 +35,24 @@ namespace Arena
                 CellLayouts.ForcePlan(cx, cy, plans[i]);
             }
             DevUsed("tested a cell layout");
+            var named = RoomCards.Of(card);
             for (int i = 0; i < made.Count; i++)
             {
                 var q = made[i];
                 q.Owner = MyId;
-                made[i] = q;
+                made[i] = named != null ? AsNamed(q, named) : q;
             }
+            if (named != null && named.Kind == Arena.RoomKind.Node)
+                AddNodeOf(made[0], named.Node);
             ApplyBuilt(MyId, made[0], made.GetRange(1, made.Count - 1));
             roundBuilt++;
-            PlantSetSpawns(made);  // (the enemies its cells place: DormantGroups.cs)
-            PlaceSetChests(made, "test piece");  // (a layout's set chest: RoomChests.cs)
+            if (named != null && named.Guarded)
+                PlantGuards(Expanded.FindIndex(q => q.X == made[0].X && q.Y == made[0].Y), -1, true);  // (a card's guarded room: BuffRooms.cs)
+            else
+            {
+                PlantSetSpawns(made);  // (the enemies its cells place: DormantGroups.cs)
+                PlaceSetChests(made, "test piece");  // (a layout's set chest: RoomChests.cs)
+            }
             PlantSetCameras(made);  // (its cameras: SecurityCamera.cs)
             BroadcastExpansion();
             Me.Pos = spot.Mid;

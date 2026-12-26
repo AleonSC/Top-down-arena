@@ -51,7 +51,7 @@ namespace Arena
 
         void MeleeFlow(Player p)
         {
-            if (p.Weapon != null && FlowsHere(p.Weapon) && !p.Downed && !MeleeFlowOff)
+            if (p.Weapon != null && FlowsHere(p.Weapon) && !p.Downed && !MeleeFlowOff && !KtOn(p))
                 FlowPose(p);
         }
 

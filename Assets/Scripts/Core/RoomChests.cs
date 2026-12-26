@@ -4,7 +4,7 @@ namespace Arena
 {
     /// Room chests (owner Nov 20, Docs/Nodes.md; since Dec 4 only placed ones, Docs/CleanSlate.md): a piece or mystery room holds the chests
     /// its cells' layouts place (the Cell Editor's CHEST tool), each kept in its node's Rule (ChestKind + 1), so TickNodes spawns that kind.
-    /// A Loot card's kind (rolled by rarity, RoomChestWeights) and a tier III room's sure chest take the first placed spot.
+    /// A Loot card's kind (rolled by rarity, RoomChestWeights) and a tier III room's sure chest take the first placed spot, else a clear one.
     public static partial class Expansion
     {
         /// How often each ChestKind turns up (by ChestKind order: Upgrade, Gold, Vector, Relic, Piece, Buildable, Gadget, Generic): the better the
@@ -45,7 +45,7 @@ namespace Arena
     {
         /// Host: a chest of this kind (a Loot piece's guarantee, a tier III mystery room's sure chest) stands at the first chest spot these
         /// rooms' cells place, the other spots keeping their own kinds (a RANDOM one rolled, a NOTHING chance rolled); true if there was one.
-        /// No spot: no chest (Docs/CleanSlate.md).
+        /// No spot: it stands on a clear spot near the middle (owner Dec 26, Docs/BuffRooms.md).
         internal bool PlaceRoomChest(IList<ExpansionRoom> made, string what, ChestKind kind)
         {
             if (!IsHost || made == null || made.Count == 0)
@@ -60,7 +60,9 @@ namespace Arena
                 AddRoomChestNode(c.At, what, k);
                 first = false;
             }
-            return !first;
+            if (first)  // (no cell places one: it stands on a clear spot by the middle, so a promised chest always comes; owner Dec 26)
+                AddClearChest(ClearSpot(Expansion.CellMiddles(made)[0], made[0], null), what, kind);
+            return true;
         }
 
         /// Host: a Loot piece's guaranteed chest (PieceMods.cs): the card's kind at the first chest spot its cells place (a Loot content set's
@@ -127,9 +129,9 @@ namespace Arena
             return set.Count > 0;
         }
 
-        void AddRoomChestNode(V2 at, string what, ChestKind kind)
+        void AddRoomChestNode(V2 at, string what, ChestKind kind, bool here = false)
         {
-            Nodes.Add(new MapNode { X = (short)at.X, Y = (short)at.Y, Kind = NodeKind.Chest, Rule = (byte)((int)kind + 1) });
+            Nodes.Add(new MapNode { X = (short)at.X, Y = (short)at.Y, Kind = NodeKind.Chest, Rule = (byte)((int)kind + 1), Drop = here ? MapNode.StandsHere : (byte)0 });
             DoLog("the " + what + " holds a " + kind + " chest at " + (int)at.X + "," + (int)at.Y);
             expWorld = null;  // (its chest stands where the rebuilt world says: TickNodes, after the caller builds the room)
             TickNodes();

@@ -129,6 +129,8 @@ namespace Arena
             if (LayoutOn && Layout != LayoutId.Open)  // (the Rooms world alone doesn't count: Rooms.cs)
                 count = (int)Math.Round(count * LayoutEnemyMult);  // a floor plan's walls and gates make the crowd easier to read: more of them (Balance.cs)
             count = (int)Math.Round(count * ExpansionScale);  // a bigger Expanding map: more of them (ExpansionGame.cs)
+            count = (int)Math.Round(count * BuffRooms.Up(BuffRooms.TreasuryCrowd, BuffCount(BuffRoomId.Treasury)));  // each Treasury's downside (BuffRooms.cs)
+            OweMintElites();  // each Mint's downside
             if (Players.Count >= 3)
                 count = (int)(count * WaveNumbers.ThirdPlayerShare);  // a third player: a quarter more enemies
             count = Math.Max(1, (int)Math.Round(count * D(DiffKnob.EnemyCount)));  // the difficulty's enemy count
@@ -280,6 +282,8 @@ namespace Arena
                 hp *= Modifiers.ToughCrowdHp;
             if (!d.IsBoss && d.Hp > 1f && wave == 1 && !SurvivalOn)  // (not the one-hit kinds: a Mummer's copies)
                 hp *= WaveNumbers.FirstWaveHp;  // wave 1's enemies last a little longer (WaveNumbers.cs)
+            if (!d.IsBoss && d.Hp > 1f)
+                hp *= BuffRooms.Up(BuffRooms.AcademyHp, BuffCount(BuffRoomId.Academy));  // each Academy's downside (BuffRooms.cs)
             hp *= D(DiffKnob.EnemyHp) * (d.IsBoss ? D(DiffKnob.BossHp) : 1f);  // the run's difficulty (Difficulty.cs)
             return hp;
         }

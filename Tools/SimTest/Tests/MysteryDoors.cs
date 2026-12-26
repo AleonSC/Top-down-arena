@@ -217,6 +217,7 @@ static partial class Program
         foreach (var gg in new[] { g, cg }) { gg.Diff.Set(DiffKnob.ArenaExpanding, 1f); gg.RoomsUp = true; }
         UseMap(new[] { g, cg }, list);
         typeof(Game).GetField("expandSeed", flags).SetValue(g, 777);
+        g.ExtraCells = cg.ExtraCells = 60;  // (one map takes every door here)
         var hp = g.Players[g.MyId];
         hp.Vectors = 999;
 

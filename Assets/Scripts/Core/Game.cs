@@ -448,6 +448,7 @@ namespace Arena
                 p.Stats.CdMult *= WildcardCdMult;
             }
             Relics.Apply(p.Relic, p.Stats);  // Relics.cs
+            BuffRooms.Apply(BuffRoomsOn, p.Stats);  // the map's buff rooms (BuffRooms.cs)
             ApplyStatOverrides(p);
             float oldMax = p.MaxHp;
             p.MaxHp = (p.BaseHp + p.Stats.BonusHp) * OmHpMult(p);  // (Oni Mask: OniMask.cs)
@@ -1025,6 +1026,7 @@ namespace Arena
                 pw.Write((ushort)Math.Min(65535f, Math.Max(0f, (float)Math.Round(PingMs))));  // for the host to share (LagNet.cs)
                 session.SendToHost(Proto.End(pw));
             }
+            NoteBuffRooms();  // BuffRooms.cs
             NoteDuelBetweenWaves();  // GatekeeperRoom.cs (every game: enemies and kits fight in a duel between waves, or with woken sleepers)
             StaleEnemyIndex();  // EnemyIndex.cs: regather the enemies by type this tick
             StepRouteBuild();  // LayoutRules.cs: a new map's corner graph, a slice a tick

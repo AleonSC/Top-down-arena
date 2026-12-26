@@ -646,7 +646,7 @@ namespace Arena
         /// Two choice keys on a row (THICK / THIN, beat A / B); returns the one lit after a click.
         int CedPairRow(Rect row, string label, string a, string b, int on, Color ink) => CedChoiceRow(row, label, new[] { a, b }, on, ink);
 
-        /// Choice keys on a row (PIECE / NODE / RELIC / SHRINE); returns the one lit after a click.
+        /// Choice keys on a row (PIECE / NODE / RELIC / SHRINE / BUFF); returns the one lit after a click.
         int CedChoiceRow(Rect row, string label, string[] keys, int on, Color ink)
         {
             Ui.Label(new Rect(row.x, row.y, 50f, row.height), label, 9, CrtStyle.Desc, TextAnchor.MiddleLeft, true);
@@ -685,7 +685,7 @@ namespace Arena
             {
                 case CellTool.LowWall: return "Drag out a waist-high wall, 1 to 4 squares long: it stops shots, but anyone right behind it shoots over, and Dodge vaults it. Shift draws one over a low wall.";
                 case CellTool.Pit: return "Drag out a pit over whole floor squares. Shift draws one over a pit.";
-                case CellTool.Node: return "Click to set the NODE spot: where a node room's shrine or relic stands (one per cell, keep clear floor round it). Set the room's JOB to NODE, RELIC or SHRINE on the ROOMS tab.";
+                case CellTool.Node: return "Click to set the NODE spot: where a relic, a shrine or a buff room's machine stands (one per cell, keep clear floor round it). Set the room's JOB on the ROOMS tab.";
                 case CellTool.Select: return "Click anything to select it, drag to move it. Nothing is placed.";
                 case CellTool.Spikes: return "Drag out a spike plate; click one to switch its beat A / B.";
                 case CellTool.Slow: return "Drag out a slow field over whole floor squares.";

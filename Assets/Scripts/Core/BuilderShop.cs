@@ -17,7 +17,7 @@ namespace Arena
     public partial class Game
     {
         /// The shop room's piece cards this wave.
-        public PieceCard[] BuilderCards => Expansion.GridBuilderOffers(expandSeed, Wave);
+        public PieceCard[] BuilderCards => RoomCards.ShopOffers(expandSeed, Wave, Expanded);
 
         /// The shop room's piece cards are for sale to this player: a build round, standing in a shop room.
         public bool BuilderShopOpen(Player p) => p != null && ExpandingOn && ExpandOpen && !p.Downed && InShopRoom(p);

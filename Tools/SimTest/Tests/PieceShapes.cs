@@ -267,7 +267,7 @@ static partial class Program
         var fought = g.State;
         g.State = MatchState.Intermission;  // (picks only count in a break; called on the host directly, so the round isn't ticked through)
         Check(Game.HandCount(friend) == 0 && friend.OfferCards && friend.OfferWave && friend.OfferStart && friend.StartPick && friend.PendingCards == 2 && friend.WavePicks == 1 && friend.Offer.Length == 2
-            && friend.Offer.All(c => Expansion.IsShapePieceCard((PieceCard)c)) && friend.Offer[0] != friend.Offer[1], "the first round offers the starting pick first: two pieces (" + string.Join(",", friend.Offer.Select(BossCards.Name)) + ")");
+            && friend.Offer[0] == (int)PieceCard.RelicRoom && friend.Offer[0] != friend.Offer[1], "the first round offers the starting pick first: a relic room and another room (" + string.Join(",", friend.Offer.Select(BossCards.Name)) + ")");
         friend.Rerolls = 3;
         g.HostReroll(2);
         Check(friend.Rerolls == 3 && friend.OfferStart, "the starting pick can't be rerolled");
@@ -275,7 +275,7 @@ static partial class Program
         typeof(Game).GetMethod("HostPick", flags).Invoke(g, new object[] { 2, 1, 0 });
         Check(Game.HandCount(friend) == 1 && friend.Hand[0] == wantStart && !friend.StartPick && !friend.OfferStart && friend.PendingCards == 1 && friend.WavePicks == 1, "the picked piece starts the hand (" + BossCards.Name(wantStart) + ")");
         Check(friend.OfferCards && friend.OfferWave && friend.PendingCards == 1 && friend.WavePicks == 1 && friend.Offer.Length == 2
-            && Expansion.IsShapePieceCard((PieceCard)friend.Offer[0]) && Expansion.ShapeOfPieceCard((PieceCard)friend.Offer[0]) == (g.Wave % 2 == 1 ? PieceShape.Domino : PieceShape.Mono) && friend.Offer[1] != friend.Offer[0], "and a wave pick of two: the round's basic piece and a dropped card (" + string.Join(",", friend.Offer.Select(BossCards.Name)) + ")");
+            && friend.Offer[0] == (int)PieceCard.MiniBossRoom && friend.Offer[1] != friend.Offer[0], "and a wave pick of two: the map's mini-boss room and another room (" + string.Join(",", friend.Offer.Select(BossCards.Name)) + ")");
         g.HostReroll(2);
         Check(friend.Rerolls == 3 && friend.OfferWave, "a wave pick can't be rerolled");
         int wantWave = friend.Offer[1];
@@ -287,6 +287,7 @@ static partial class Program
 
         // Playing a card: built at once as its piece, free, the card leaves the hand.
         int vec = friend.Vectors;
+        friend.Hand[0] = (int)Expansion.MakePieceCard(PieceShape.TetL);  // (a shape card: a saved run's, no longer dealt)
         var card = (PieceCard)friend.Hand[0];
         var opt = Expansion.PlacementsFor(g.Expanded, Expansion.ShapeOfPieceCard(card)).First();
         cg.PlayPieceCard(0, opt.Orient, opt.X, opt.Y);
