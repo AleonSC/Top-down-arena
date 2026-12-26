@@ -328,6 +328,10 @@ namespace Arena
             bool hero = DkSwitch(col.Next(24f), HeroBlender, "Blender players and weapons (3D view)");  // HeroBlender.cs
             if (hero != HeroBlender)
                 HeroBlender = hero;
+            if (DkKey(col.Next(24f), "KATANA MOVES (3D MOCKUP): " + KatanaMoveNames[KatanaMoves].ToUpperInvariant(), KatanaMoves > 0, 11))  // KatanaMoves.cs
+                KatanaMoves = (KatanaMoves + 1) % KatanaMoveNames.Length;
+            if (DkKey(col.Next(24f), "KATANA TRAIL: " + KatanaTrailNames[KatanaTrail].ToUpperInvariant(), false, 11))
+                KatanaTrail = (KatanaTrail + 1) % KatanaTrailNames.Length;
             bool bb = DkSwitch(col.Next(24f), BossBlender, "Blender bosses (3D view)");  // BossBlender.cs
             if (bb != BossBlender)
                 BossBlender = bb;
