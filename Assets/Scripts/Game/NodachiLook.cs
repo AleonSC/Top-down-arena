@@ -206,8 +206,8 @@ namespace Arena
         void DrawNodArmour(V2 o, float u, float t)
         {
             float a = 0.35f + 0.25f * Mathf.Sin(t * 30f);
-            Arc(o, 22f - 3f * u, 2.2f, NodGuardGold.WithAlpha(a), 24);
-            Arc(o, 22f - 3f * u, 1f, NodGuardGold.WithAlpha(0.7f), 24, -MathX.Pi / 2f, MathX.Tau * u);
+            IndRim(o, 22f - 3f * u, 2.2f, NodGuardGold.WithAlpha(a), 24, 8f);
+            IndRim(o, 22f - 3f * u, 1f, NodGuardGold.WithAlpha(0.7f), 24, 8f, -MathX.Pi / 2f, MathX.Tau * u);
         }
 
         /// The Guard's cone in front while a jab plays: a faint jade fan and its rim where shots stop.

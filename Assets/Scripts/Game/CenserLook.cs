@@ -333,8 +333,8 @@ namespace Arena
             float r = Game.CenserHealR[step - 1];
             float rq = Mathf.Clamp01(q / 0.4f), ra = 1f - Mathf.Clamp01(q / 0.6f);
             float ease = 1f - (1f - rq) * (1f - rq) * (1f - rq);
-            Arc(o, r * ease, (step == 3 ? 7f : 4f) * ra + 1f, CenserHeal.WithAlpha(0.45f * ra), 40);
-            Arc(o, r * ease * 0.97f, 1.2f, CenserHot.WithAlpha(0.5f * ra), 40);
+            IndRim(o, r * ease, (step == 3 ? 7f : 4f) * ra + 1f, CenserHeal.WithAlpha(0.45f * ra), 40, 8f);
+            IndRim(o, r * ease * 0.97f, 1.2f, CenserHot.WithAlpha(0.5f * ra), 40, 4f);
             if (step == 3)
                 for (int i = 0; i < 12; i++)
                 {

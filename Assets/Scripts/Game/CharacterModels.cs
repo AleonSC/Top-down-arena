@@ -1174,9 +1174,9 @@ namespace Arena
             float full = MathX.Clamp01(p.BloodReserve / Game.ReserveMax);
             bool ready = p.BloodReserve >= Game.AllyCoatCost;
             float r = p.Def.BodyR;
-            Arc(p.Disp, r + 5f, 2.5f, Mc(BloodDark.WithAlpha(0.6f)), 20, MathX.Pi * 0.2f, MathX.Pi * 0.6f);
+            IndRim(p.Disp, r + 5f, 2.5f, Mc(BloodDark.WithAlpha(0.6f)), 20, 5f, MathX.Pi * 0.2f, MathX.Pi * 0.6f);
             if (full > 0f)
-                Arc(p.Disp, r + 5f, 2.5f, Mc((ready ? new Rgba(1f, 0.35f, 0.45f) : BloodRed).WithAlpha(ready ? 0.8f + 0.2f * Mathf.Sin(t * 8f) : 0.8f)), 20,
+                IndRim(p.Disp, r + 5f, 2.5f, Mc((ready ? new Rgba(1f, 0.35f, 0.45f) : BloodRed).WithAlpha(ready ? 0.8f + 0.2f * Mathf.Sin(t * 8f) : 0.8f)), 20, 7f,
                     MathX.Pi * 0.8f - MathX.Pi * 0.6f * full, MathX.Pi * 0.6f * full);
         }
 

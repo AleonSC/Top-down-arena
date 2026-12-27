@@ -69,7 +69,7 @@ namespace Arena
             {
                 float rk = Mathf.Clamp01(e.SeenT / Game.SecurityReload);
                 for (int i = 0; i < 24; i++)  // the dashed ring (a dash is 7.5 degrees: one quad), then the cream sweep
-                    Arc(pos, 38f * r / 15f, 1.5f, SecCream.WithAlpha(0.3f), 1, i * MathX.Tau / 24f, MathX.Tau / 48f);
+                    IndRim(pos, 38f * r / 15f, 1.5f, SecCream.WithAlpha(0.3f), 1, 4f, i * MathX.Tau / 24f, MathX.Tau / 48f);
                 Circle(pos, 38f * r / 15f, SecCream.WithAlpha(0.04f + 0.06f * (1f - rk)), 20);
                 IndClock(pos, 38f * r / 15f, 3f, SecCream.WithAlpha(0.9f), rk, Mathf.Max(3, (int)(24 * rk)));
             }

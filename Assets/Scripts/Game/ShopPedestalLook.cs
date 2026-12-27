@@ -323,7 +323,7 @@ namespace Arena
                 return;  // (a sold-out spot: the plinth alone)
             if (near)
                 for (int q = 0; q < 4; q++)
-                    Arc(c + new V2(0f, 30f), 42f, 2f, col.WithAlpha(0.8f), 8, t * 1.2f + q * MathX.Tau / 4f, 0.9f);
+                    IndRim(c + new V2(0f, Ef3D ? 40f : 30f), 42f, 2f, col.WithAlpha(0.8f), 8, 6f, t * 1.2f + q * MathX.Tau / 4f, 0.9f);
             float turn = Mathf.Max(0.55f, Mathf.Abs(Mathf.Cos(t * 0.6f)));
             if (it.Build >= 0)
                 BuildGlyphGl((BuildKind)it.Build, at, 0.68f * k * turn, k * 0.8f, col);

@@ -220,6 +220,9 @@ Opera stage, Sun and moon temple, Basalt deep, Graveyard, Event horizon, Storm c
 - **Other rings** (Dec 27): a Holding Cell's clock, a downed player's revive ring, a Data Gate's pips and rim, a challenge's zones, its crystal's health and the altar, the Orbital Laser's circle, closing ring and countdown, a bot being built,
   and the Trojan Horse's time (round its cart, not by its health bar as in Top-down), boarding ring and Sally Forth, an Overdriven bot's heat, a perfect dodge's, a counter hit's and a perfect parry's rings, the Maelstrom's,
   Phase Shift's and the Bubble's stand as well (the Bubble's ripples run down its dome).
+  **Every ring does since:** `Arc` itself stands a thin one drawn on the floor, or flat on top of something, as a low rim (`ArcStands`, `Indicators.cs`), so a new effect needs nothing
+  for it. A wide or faint one (a glow, a scorch) and a small one (a dot) stay flat; `arcFlat = true` round a sign painted on the floor keeps its rings flat too. The rule can't see
+  a ring drawn on a body's card or while a body is being raised: use `IndRim` there. `python3 Tools/Preview/fxaudit.py rings.txt` draws them all.
   An enemy left Open has its broken ring and a crack down its front from `ElOpened` (`EffectsStatus.cs`). `IndRim` is a plain
   rim or a dash of one; `IndPost` a pip across a ring. A downed player's disc and marker lie on the floor inside the ring: what a player stands in goes between `FootBegin` and `FootEnd` (`WorldPlayers.cs`).
 - **With a shape of its own:** the solids in `EffectSolids.cs` (`EfCrystal`, `EfSweep`, `EfWave`, `EfDome`, `EfFlame`, `EfBolt`, `EfPlate`, `EfPillar`, `EfHoop`, ...): each does nothing, or is false, in Top-down.

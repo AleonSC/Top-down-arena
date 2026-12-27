@@ -45,7 +45,7 @@ namespace Arena
             // a slow dashed ring
             float pulse = 0.5f + 0.5f * Mathf.Sin(t * 4f);
             for (int i = 0; i < 16; i++)
-                Arc(at, r + 8f, 1.5f, Game.PsViolet.WithAlpha(0.3f + 0.3f * pulse), 3, t * 0.5f + i * MathX.Tau / 16f, MathX.Tau / 16f * 0.45f);
+                IndRim(at, r + 8f, 1.5f, Game.PsViolet.WithAlpha(0.3f + 0.3f * pulse), 3, 5f, t * 0.5f + i * MathX.Tau / 16f, MathX.Tau / 16f * 0.45f);
             drawingStatue = false;
             return true;
         }

@@ -1528,8 +1528,8 @@ namespace Arena
 
         void Arc(V2 center, float r, float width, Rgba c, int segs, float start = 0f, float sweep = MathX.Tau)
         {
-            if (pvMode == PvAir && EfArc(center, r, width, c, segs, start, sweep))
-                return;
+            if (pvMode == PvAir && EfArc(center, r, width, c, segs, start, sweep) || Ef3D && ArcStands(center, r, width, c, start, sweep))
+                return;  // (3D: an effect's ring in the air; a thin one on the floor stands as a low rim: Views/Models/Indicators.cs)
             SetColor(c);
             float r0 = Mathf.Max(0f, r - width / 2f), r1 = r + width / 2f;
             segs = SegsFor(center, r1, sweep, segs);

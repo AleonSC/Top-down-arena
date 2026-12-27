@@ -101,7 +101,7 @@ namespace Arena
             // the sheltered pocket and the plates' rail
             if (!Ef3D)
                 Arc(p.Disp, R, 17f, new Rgba(0.55f, 0.78f, 1f, 0.12f * fade), 24, aim - half, 2f * half);
-            Arc(p.Disp, R * 0.6f, 1f, new Rgba(0.55f, 0.78f, 1f, 0.16f * fade), 20, aim - half, 2f * half);
+            IndRim(p.Disp, R * 0.6f, 1f, new Rgba(0.55f, 0.78f, 1f, 0.16f * fade), 20, 4f, aim - half, 2f * half);
             Line(p.Disp + V2.FromAngle(aim) * (r + 2f), p.Disp + V2.FromAngle(aim) * (R - 10f), 2f, StandRim.WithAlpha(0.3f * fade * plant));
 
             for (int i = 0; i < Game.StandPlates; i++)

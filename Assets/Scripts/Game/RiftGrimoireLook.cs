@@ -35,7 +35,7 @@ namespace Arena
             for (int i = 0; i < 3; i++)  // ripples falling inward
             {
                 float ph = Mathf.Repeat(t * 0.9f + i / 3f + z.Id * 0.13f, 1f);
-                Arc(c, R * (1f - ph * 0.85f), 1.4f, ArcViolet.WithAlpha(0.4f * ph * late), 36);
+                IndRim(c, R * (1f - ph * 0.85f), 1.4f, ArcViolet.WithAlpha(0.4f * ph * late), 36, 4f);
             }
             for (int k = 0; k < 5; k++)  // streaks spiralling in
             {
@@ -76,7 +76,7 @@ namespace Arena
                 float ph = Mathf.Repeat(t * 0.55f + k / 4f, 1f), a = MathX.Tau * k / 4f + t * 0.8f + z.Id;
                 DrawRune(c + V2.FromAngle(a) * (R * (1f - 0.75f * ph)), 4.5f * (1f - 0.6f * ph), a + t * 2f, ArcGold.WithAlpha(0.85f * (1f - ph) * late));
             }
-            Arc(c, R, 2.4f, ArcViolet.WithAlpha(0.8f * late), 48);  // the rim, and its time running out round it
+            IndRim(c, R, 2.4f, ArcViolet.WithAlpha(0.8f * late), 48, 6f);  // the rim, and its time running out round it
             IndClock(c, R + 7f, 2f, ArcGold.WithAlpha(0.75f), life, 48);
             int caught = Mathf.Min((int)z.Aim, Game.RiftBurstPerMax);
             for (int k = 0; k < caught; k++)  // a gold pip for each enemy the collapse would count

@@ -43,6 +43,9 @@ namespace Arena
         {
             if (menuPreview && pvProject)
                 return;  // (a menu's figure in 3D: only itself, sized to fit)
+            int mode = pvMode;
+            if (Ef3D)
+                pvMode = 0;  // (on the floor itself, not on its card: the reach it shows is the reach it has)
             float R = Game.SwordReachOf(e.Type), I = Game.SwordInnerOf(e.Type), H = Game.SwordHalfOf(e.Type), f = e.Facing;
             const int rings = 6;
             float step = (R - I) / rings;
@@ -64,7 +67,7 @@ namespace Arena
                 SwordBand(pos, I, R, f - H, H * 2f, SwordRed.WithAlpha(0.14f));
                 for (int k = 0; k < rings; k++)  // where the blade has already passed
                     SwordBand(pos, I + step * k, I + step * (k + 1), f - H, swept, SwordCream.WithAlpha(0.09f + 0.05f * k));
-                Arc(pos, R, 4f, SwordCream, 28, f - H, swept);
+                IndRim(pos, R, 4f, SwordCream, 28, 7f, f - H, swept);
                 edge = SwordCream;
                 w = 2.5f;
             }
@@ -74,9 +77,10 @@ namespace Arena
                 SwordBand(pos, I, R, f - H, H * 2f, SwordCream.WithAlpha(0.1f * fade));
                 edge = SwordAmber.WithAlpha(0.35f);
             }
-            Arc(pos, R, w, edge, 28, f - H, H * 2f);
+            IndRim(pos, R, w, edge, 28, 6f, f - H, H * 2f);
             Line(pos + V2.FromAngle(f - H) * I, pos + V2.FromAngle(f - H) * R, w, edge);
             Line(pos + V2.FromAngle(f + H) * I, pos + V2.FromAngle(f + H) * R, w, edge);
+            pvMode = mode;
         }
 
         /// The body, in place of the usual polygon. col is already tinted by status and the hit flash.

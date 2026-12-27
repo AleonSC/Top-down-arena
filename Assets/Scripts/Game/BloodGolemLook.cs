@@ -65,8 +65,8 @@ namespace Arena
             V2 c = p.Disp;
             float age = p.GolAge, k = Mathf.Clamp01(age / 0.3f) * (1f - Mathf.Clamp01((age - Game.GolGather + 0.35f) / 0.35f));
             int coats = Mathf.Clamp((int)p.GolCoats, 0, Game.GolCoatsMax);
-            Arc(c, 46f, 2.5f, GolLit.WithAlpha(0.7f * k * alpha), 40);
-            Arc(c, 36f, 1.2f, GolLit.WithAlpha(0.45f * k * alpha), 36);
+            IndRim(c, 46f, 2.5f, GolLit.WithAlpha(0.7f * k * alpha), 40, 6f);
+            IndRim(c, 36f, 1.2f, GolLit.WithAlpha(0.45f * k * alpha), 36, 4f);
             for (int i = 0; i < Game.GolCoatsMax; i++)
             {
                 float a = -MathX.Pi / 2f + MathX.Tau * i / Game.GolCoatsMax + age * 0.9f;

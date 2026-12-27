@@ -32,10 +32,10 @@ namespace Arena
             {
                 float f = age / Game.RocketCallIn, pulse = 0.5f + 0.5f * Mathf.Sin(t * 16f);
                 Circle(c, Game.RocketSlamR, RdRed.WithAlpha(0.07f + 0.12f * f), 40);
-                Arc(c, Game.RocketSlamR, 2.5f, RdRed.WithAlpha(0.4f + 0.45f * pulse), 48);
-                Arc(c, Game.RocketSlamR * (1f - f) + 8f, 1.5f, RdRed.WithAlpha(0.6f * f), 32);  // closing in on the spot
+                IndRim(c, Game.RocketSlamR, 2.5f, RdRed.WithAlpha(0.4f + 0.45f * pulse), 48, 6f);
+                IndRim(c, Game.RocketSlamR * (1f - f) + 8f, 1.5f, RdRed.WithAlpha(0.6f * f), 32, 5f);  // closing in on the spot
                 for (int i = 0; i < 4; i++)  // gold brackets turning round the rim
-                    Arc(c, Game.RocketSlamR - 12f * f, 3f, Rgba.Gold.WithAlpha(0.9f), 6, t * 2f + i * MathX.Pi / 2f - 0.25f, 0.5f);
+                    IndRim(c, Game.RocketSlamR - 12f * f, 3f, Rgba.Gold.WithAlpha(0.9f), 6, 7f, t * 2f + i * MathX.Pi / 2f - 0.25f, 0.5f);
                 Line(c + new V2(-7f, 0f), c + new V2(7f, 0f), 1.5f, RdRed.WithAlpha(0.8f));
                 Line(c + new V2(0f, -7f), c + new V2(0f, 7f), 1.5f, RdRed.WithAlpha(0.8f));
                 float q = Mathf.Clamp01((age - 0.3f) / (Game.RocketCallIn - 0.3f));
@@ -63,7 +63,7 @@ namespace Arena
             if (since < 0.5f)  // the slam: an orange shockwave and dust
             {
                 float k = since / 0.5f;
-                Arc(c, 30f + k * (Game.RocketSlamR + 30f), 2f + 7f * (1f - k), RdOrange.WithAlpha(1f - k), 48);
+                IndRim(c, 30f + k * (Game.RocketSlamR + 30f), 2f + 7f * (1f - k), RdOrange.WithAlpha(1f - k), 48, 9f);
                 if (fxOn && since < 0.12f)
                     GlowDisc(c, 70f * (1f - since / 0.12f) + 20f, RdHot, 0.8f);
                 if (!fxReduced)

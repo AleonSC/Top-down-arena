@@ -283,7 +283,7 @@ namespace Arena
                 if (c < 1f)
                 {
                     float ph = MathX.Fmod(t * 2.2f, 1f);  // a ring tightening on the ball, over and over
-                    Arc(h, r + 8f + 46f * (1f - ph), 1.5f + 2f * ph, col.WithAlpha(0.15f + 0.55f * ph), 32);
+                    IndRim(h, r + 8f + 46f * (1f - ph), 1.5f + 2f * ph, col.WithAlpha(0.15f + 0.55f * ph), 32, 6f);
                 }
                 else
                 {
