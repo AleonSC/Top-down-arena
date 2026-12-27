@@ -847,11 +847,11 @@ namespace Arena
                 partZ = fromGun ? GunShotZ(b) : 0f;  // (3D: what the shot throws off starts at the barrel's height)
                 if (fromGun && owner.Weapon.Id == WeaponId.Revolver && b.Kind == Defs.HealerShot)
                     OnRevolverShot(owner, b);  // the Revolver's smoke, brass and pan (GunBowLooks.cs)
-                else if (fromGun && owner.Weapon.Id == WeaponId.TwinPistols && b.Kind == Defs.HealerShot)
+                else if (fromGun && owner.Weapon.Id == WeaponId.TwinPistols && (b.Kind == Defs.HealerShot || b.Kind == Defs.DpsShot))
                     OnTwinPistolShot(owner, b);  // which gun fired, its flash and casing (TwinPistolsLook.cs)
                 else if (fromGun && (owner.Weapon.Id == WeaponId.Scattergun && b.Kind == Defs.TankShot || owner.Weapon.Id == WeaponId.RiotRepeater && b.Kind == Defs.TankShot || owner.Weapon.Id == WeaponId.FlakCannon && b.Kind == Defs.FlakShell))
                     OnTankGunShot(owner, b);  // the Tank guns' flash, smoke and brass (TankGunLooks.cs)
-                else if (fromGun && (Game.IsTwinRifle(owner.Weapon.Id) && b.Kind == Defs.DpsShot || owner.Weapon.Id == WeaponId.BurstSmg && b.Kind == Defs.DpsShot || owner.Weapon.Id == WeaponId.Railgun && b.Kind == Defs.RailShot))
+                else if (fromGun && (Game.IsTwinRifle(owner.Weapon.Id) && b.Kind == Defs.DpsShot || owner.Weapon.Id == WeaponId.BurstSmg && (b.Kind == Defs.DpsShot || b.Kind == Defs.HealerShot) || owner.Weapon.Id == WeaponId.Railgun && b.Kind == Defs.RailShot))
                     OnDpsGunShot(owner, b);
                 else if (fromGun && owner.Weapon.Id == WeaponId.DoubleBarrel && b.Kind == Defs.DpsShot)
                     OnDoubleBarrelShot(owner, b);  // the Double Barrel's flash and smoke (DoubleBarrelLook.cs)  // the Soldier DPS guns' flash, brass and steam (DpsGunLooks.cs)

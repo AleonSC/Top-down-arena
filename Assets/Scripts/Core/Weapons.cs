@@ -31,6 +31,7 @@ namespace Arena
                 p.EchoGap = p.EchoT = 0.06f;
                 p.FireCd *= 1f + 0.6f * extra;
             }
+            if (GunMock > 0) MockFired(p);
             firingWeapon = false;
         }
 
@@ -395,6 +396,7 @@ namespace Arena
         /// cluster so the fan reads as a fan, not overlapping wide pairs.
         void FireTwinRifle(Player p, float aim, V2 muzzle, float dmg, int extra)
         {
+            if (MockTwin(p)) { MockFireTwin(p, aim, muzzle, dmg); return; }
             var w = p.Weapon;
             int n = 2 + extra;
             float span = volleyShare < 1f ? TwinCopySpan : TwinBarrelGap;
@@ -418,6 +420,7 @@ namespace Arena
         /// extra projectile (at half damage), sprayed a little wider.
         void FireBurstSmg(Player p, float aim, V2 muzzle, float dmg, int extra)
         {
+            if (GunMock >= 4) { MockFireSmg(p, aim, muzzle, dmg); return; }
             var w = p.Weapon;
             float spray = (SmgSpray - (SmgSpray - SmgSprayTight) * p.SpinUp) * (1f + 0.35f * extra);
             float spun = 1f + SmgSpinDamage * p.SpinUp;
