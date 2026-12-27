@@ -9,6 +9,7 @@ using System; using System.Collections.Generic; using System.IO; using System.Li
 //   <picture>|foe|<EnemyType>|..|<zoom>|<x>,<y>|<field>=<value>;..   the same with that enemy alone, held 120 px from you: its fields (Boss.<field>: of its fight),
 //                                                                 me.<field>, g.<field>; patch=<PatchKind>,<radius>,<age>,<warn>,<life>; lob=<seconds>,<wind-up> (its lob);
 //                                                                 cage=<share left>. A place is x:y from you, `me` your id (enemyclocks.txt lists the enemies' and bosses' clocks)
+//   <picture>|minion|<MinionKind>|..|<zoom>|<x>,<y>|<field>=<value>;..   the same with that minion of yours, 120 px from you: its fields (Stacks=2: an Assault Bot's Overdrive)
 // A frame each at those times, as it goes to the graphics card, to <picture>-<n>.gpu (fxaudit.py draws them). FXFLAT=<file>: how much of each FxKind's
 // drawing lies on the floor, from every frame of the run: kind, frames, share of its light (area x opacity) at z = 0, height of its top.
 static partial class Shot {
@@ -31,7 +32,7 @@ static partial class Shot {
         foreach (int id in gm.Players.Keys.ToList()) if (id != me0.Id) gm.Players.Remove(id);
         var me = new Player { Id = me0.Id, Name = me0.Name, Role = Role.Dps, Def = Defs.Get(Role.Dps), Kit = Kit.Soldier, Weapon = Defs.Weapon(Role.Dps, Kit.Soldier, 0) }; gm.Players[me.Id] = me;
         AbilityDef cast = null; int slot = 0;
-        if (q[1] == "fire" || q[1] == "alt" || q[1] == "show" || q[1] == "foe") { var w = Defs.WeaponOf(q[1] == "foe" ? WeaponId.TwinRifle : (WeaponId)Enum.Parse(typeof(WeaponId), q[2])); me.Weapon = w; me.Role = w.Role; me.Kit = w.Kit; }
+        if (q[1] == "fire" || q[1] == "alt" || q[1] == "show" || q[1] == "foe" || q[1] == "minion") { var w = Defs.WeaponOf(q[1] == "foe" || q[1] == "minion" ? WeaponId.TwinRifle : (WeaponId)Enum.Parse(typeof(WeaponId), q[2])); me.Weapon = w; me.Role = w.Role; me.Kit = w.Kit; }
         else if (q[1] == "cast") { cast = Upgrades.Abilities.First(a => a != null && a.Name == q[2]); slot = cast.Choice == AbilityDef.Ult ? Upgrades.UltSlot : 0; if (cast.Choice != AbilityDef.CardOnly) { me.Kit = cast.Kit; me.Role = cast.Role; me.Weapon = Defs.Weapon(cast.Role, cast.Kit, 0); } }
         me.Def = Defs.Get(me.Role); me.MaxHp = me.Hp = me.Def.Hp * Defs.KitHpMult(me.Kit); me.Pos = me.Disp = home; me.Aim = (cursor - home).Angle; me.AimAt = cursor;
         var ally = new Player { Id = 77, Name = "", Role = Role.Tank, Def = Defs.Get(Role.Tank), Kit = Kit.Knight, Weapon = Defs.Weapon(Role.Tank, Kit.Knight, 0), MaxHp = 100f, Hp = 50f }; ally.Pos = ally.Disp = home + new V2(-110f, 40f); gm.Players[77] = ally;
@@ -45,12 +46,15 @@ static partial class Shot {
         F("camZoom").SetValue(app, zoom); F("camFocus").SetValue(app, home + (q.Length > 5 ? new V2(float.Parse(q[5].Split(',')[0], ci), float.Parse(q[5].Split(',')[1], ci)) : new V2(60f, 10f))); Input.mousePosition = new Vector3(640f, 360f, 0f);
         if (cast != null) { me.Slots[slot].Id = cast.Id; me.Slots[slot].Charges = 1; typeof(Game).GetMethod("HostAbility", f2).Invoke(gm, new object[] { me.Id, slot, cursor, false }); }
         if (q[1] == "fx") gm.Effects.Add(new Effect { Kind = (FxKind)Enum.Parse(typeof(FxKind), q[2]), Pos = home, Pos2 = home + V2.FromAngle(me.Aim) * 160f, Color = new Rgba(0.5f, 0.8f, 1f), Radius = 90f, Dur = 0.6f });
-        int f = 0, at0 = 0; bool show = q[1] == "show" || foeOnly; var held = show && q.Length > 6 ? q[6].Split(';').Where(s => s != "").Select(s => s.Split('=')).ToArray() : new string[0][];
+        if (q[1] == "fx" && q[2] == "PerfectDodge") { var fx = gm.Effects[gm.Effects.Count - 1]; fx.Pos2 = new V2(me.Id, me.Aim); fx.Dur = Game.PerfectDodgeFxTime; fx.Color = me.Def.Color; me.Pos = me.Disp = home + new V2(90f, 30f); }  // (from where you were)
+        int f = 0, at0 = 0; bool show = q[1] == "show" || foeOnly || q[1] == "minion"; Minion mine = null;
+        if (q[1] == "minion") gm.Minions[901] = mine = new Minion { Id = 901, Owner = me.Id, Kind = (MinionKind)Enum.Parse(typeof(MinionKind), q[2]), Pos = home + new V2(120f, -10f), Disp = home + new V2(120f, -10f) };
+        var held = show && q.Length > 6 ? q[6].Split(';').Where(s => s != "").Select(s => s.Split('=')).ToArray() : new string[0][];
         if (show) ally.Pos = ally.Disp = home + new V2(-190f, 90f);
         for (; at0 < times.Length; f++) {
           float t = f / 60f; bool shot = t >= times[at0] - 0.001f;
           Time.deltaTime = Time.unscaledDeltaTime = 1f / 60f; Time.unscaledTime += 1f / 60f; Time.time += 1f / 60f; Time.frameCount++;
-          if (show) { gm.State = MatchState.Fighting; gm.AnimT += 1f / 60f; foreach (var h in held) if (foeOnly) FoeHold(foes.Keys.First(), me, home, h[0], h[1]); else FxHold(h[0].StartsWith("g.") ? (object)gm : me, h[0].StartsWith("g.") ? h[0].Substring(2) : h[0], h[1], foes.Keys.First().Id); }
+          if (show) { gm.State = MatchState.Fighting; gm.AnimT += 1f / 60f; foreach (var h in held) if (foeOnly) FoeHold(foes.Keys.First(), me, home, h[0], h[1]); else if (mine != null) FxHold(mine, h[0], h[1], 0); else FxHold(h[0].StartsWith("g.") ? (object)gm : me, h[0].StartsWith("g.") ? h[0].Substring(2) : h[0], h[1], foes.Keys.First().Id); }
           else if (f > 0) { gm.State = MatchState.Fighting; gm.FixedStep(1f / 60f, new PlayerInput { AimAt = cursor, Fire = q[1] == "fire", WeaponAction = q[1] == "alt" && t < 0.3f }); gm.Update(1f / 60f); }
           bool own = (me.Pos - home).Length < 220f; if (!own) me.Pos = home; me.Disp = me.Pos; me.Hp = me.MaxHp; me.InvulnT = 0f; me.AimAt = cursor; ally.Hp = Math.Max(20f, ally.Hp); ally.Disp = ally.Pos;
           foreach (var id in gm.Enemies.Keys.ToList()) if (!foes.ContainsKey(gm.Enemies[id])) gm.Enemies.Remove(id);

@@ -30,8 +30,8 @@ namespace Arena
             }
             p.Disp = keepAt;
             p.Aim = keepAim;
-            Arc(fx.Pos, r + 4f + 26f * e, 3f * fade + 0.4f, DodgeIce.WithAlpha(fade), 32);
-            Arc(fx.Pos, r + 2f + 14f * e, 1.6f * fade + 0.3f, col.WithAlpha(0.8f * fade), 28);
+            IndRim(fx.Pos, r + 4f + 26f * e, 3f * fade + 0.4f, DodgeIce.WithAlpha(fade), 32, 2f + 10f * fade);  // (Views/Models/Indicators.cs)
+            IndRim(fx.Pos, r + 2f + 14f * e, 1.6f * fade + 0.3f, col.WithAlpha(0.8f * fade), 28, 1f + 5f * fade);
             if (f < 0.6f)  // a thin line through the split, the way the hit went
             {
                 float k = 1f - f / 0.6f;
@@ -39,7 +39,7 @@ namespace Arena
                 Line(fx.Pos - d, fx.Pos + d, 2.2f * k, Rgba.White.WithAlpha(0.9f * k));
             }
             // The dodge given back: a mark running round the player's own feet, wherever they are now.
-            Arc(p.Disp, r + 7f, 2.4f, DodgeIce.WithAlpha(0.9f * fade), 28, -MathX.Pi / 2f, MathX.Tau * Mathf.Clamp01(f * 2.2f));
+            IndClock(p.Disp, r + 7f, 2.4f, DodgeIce.WithAlpha(0.9f * fade), Mathf.Clamp01(f * 2.2f), 28);
         }
 
         /// A counter hit (Pos the enemy, Radius its size, Pos2 the player's id and the way the hit went): a hard white star and four

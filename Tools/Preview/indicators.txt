@@ -51,3 +51,5 @@ laser|cast|Orbital Laser|0.6,1.6|1.1|190,-30
 horse|cast|Trojan Horse|0.5,2.6|1.7|190,0
 sally|show|Warhammer|0.2|2.4|20,0|SallyT=2
 tankbot|fire|IronFist|0.25,0.45|2.2|110,0
+overdrive|minion|AssaultBot|0.3|2.6|110,0|Stacks=2
+dodge|fx|PerfectDodge|0.08,0.2|2.6|50,0

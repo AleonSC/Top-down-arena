@@ -85,8 +85,8 @@ namespace Arena
                 Rgba heat = Game.OdHeat;
                 GlowDisc(c, r * 3.2f, heat, 0.35f + 0.15f * pulse);
                 Circle(c, r * 1.55f, heat.WithAlpha(0.16f + 0.08f * pulse), 24);
-                Arc(c, r * 1.55f + 2f * pulse, 2.5f, heat.WithAlpha(0.75f), 28, t * 4f, MathX.Tau * 0.8f);
-                Arc(c, r * 1.85f, 1.5f, new Rgba(1f, 0.85f, 0.35f, 0.6f), 24, -t * 6f, MathX.Tau * 0.45f);
+                IndRim(c, r * 1.55f + 2f * pulse, 2.5f, heat.WithAlpha(0.75f), 28, 6f + 3f * pulse, t * 4f, MathX.Tau * 0.8f);  // (Views/Models/Indicators.cs)
+                IndRim(c, r * 1.85f, 1.5f, new Rgba(1f, 0.85f, 0.35f, 0.6f), 24, 4f, -t * 6f, MathX.Tau * 0.45f);
             }
             if ((m.Stacks & Game.NeBitRam) != 0)
             {
