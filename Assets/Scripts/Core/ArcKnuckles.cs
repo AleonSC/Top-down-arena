@@ -6,16 +6,16 @@ namespace Arena
     /// What an Arc Knuckles player is doing (Player.KnuckleMove), and what a hit of theirs was (FxKind.KnuckleHit). Sent as a byte.
     public enum KnuckleMove : byte
     {
-        None, Jab, Cross, Uppercut, Flurry, Hammer,  // Sky Breaker, in order
+        None, Jab, Cross, Hook, Uppercut, Flurry, Hammer,  // Sky Breaker, in order
         ChainFist, Reel, Drag, Return,               // Chain Fist: flying out, pulling them in, pulling you to them, coming back empty
         Haymaker, Counter,
         FlurryEnd, Thrown,                           // (hits only: the Flurry's last punch; an enemy a Haymaker threw landing on something)
     }
 
     /// The Arc Knuckles (DPS Knight, the fourth weapon: Choice 3; Docs/ArcKnuckles.md).
-    ///   - Fire: Sky Breaker, a move a click, or held: Jab, Cross, Rising Uppercut (the group goes up in the air and you with them), Air
-    ///     Flurry (five punches up there), Meteor Hammer (both fists into the floor). KnuckleIdle without a move and it starts over;
-    ///     the last two need you in the air (Player.KnuckleAir), so landing starts it over too.
+    ///   - Fire: Sky Breaker, a move a click, or held: Jab, Cross, Hook, Rising Uppercut (the group goes up in the air and you with them),
+    ///     Air Flurry (five punches up there), Meteor Hammer (both fists into the floor). KnuckleIdle without a move and it starts over;
+    ///     the last two need you in the air (Player.KnuckleAir), so landing starts it over too. Up there you stay over the same spot (KnuckleHangs).
     ///   - Alt: Chain Fist and its Haymaker (ArcKnucklesChain.cs), at any point in the combo, up there too; the combo keeps its place.
     ///   - Parry: raising it takes back a punch still winding up and starts the combo over (ResetAttackChains). A perfect parry with the
     ///     Counter Hammer card arms it (Player.KnuckleArmed): the next click is a gold ground slam. It fades after KnuckleArmTime unused.
@@ -23,14 +23,14 @@ namespace Arena
     public partial class Game
     {
         public static readonly Rgba ArcBlue = new Rgba(0.48f, 0.83f, 1f), ArcGold = new Rgba(1f, 0.82f, 0.29f);
-        public const int KnuckleSteps = 5, FlurryPunches = 5;
+        public const int KnuckleSteps = 6, FlurryPunches = 5;
         /// Each step of the combo: how long until the next, and when its blow lands (the Flurry: its first punch, then every FlurryGap).
-        public static readonly float[] KnuckleDur = { 0.2f, 0.24f, 0.42f, 0.4f, 0.55f };
-        public static readonly float[] KnuckleLand = { 0.06f, 0.08f, 0.15f, 0.04f, 0.2f };
+        public static readonly float[] KnuckleDur = { 0.2f, 0.24f, 0.26f, 0.42f, 0.4f, 0.55f };
+        public static readonly float[] KnuckleLand = { 0.06f, 0.08f, 0.09f, 0.15f, 0.04f, 0.2f };
         public const float FlurryGap = 0.08f;
         /// Their shares of the weapon's damage (the Flurry's: a punch, its last).
-        public const float KnuckleJabMult = 0.7f, KnuckleCrossMult = 0.9f, KnuckleUpperMult = 1.3f, FlurryMult = 0.36f, FlurryEndMult = 0.9f, KnuckleHammerMult = 2.4f;
-        /// Where they land: a jab's and a cross's arc; how far ahead the others are centred, and how far round that they reach.
+        public const float KnuckleJabMult = 0.7f, KnuckleCrossMult = 0.9f, KnuckleHookMult = 1f, KnuckleUpperMult = 1.3f, FlurryMult = 0.36f, FlurryEndMult = 0.9f, KnuckleHammerMult = 2.4f;
+        /// Where they land: a jab's, a cross's and a hook's arc; how far ahead the others are centred, and how far round that they reach.
         public const float KnuckleArc = 80f, KnuckleAhead = 44f, KnuckleUpperR = 62f, FlurryR = 58f, KnuckleHammerR = 118f;
         public const float KnuckleHammerKnock = 40f, KnuckleHammerStun = 0.4f;
         /// In the air: how long the Uppercut throws them up, how long you hang there after a move, when a Flurry punch keeps one up that's coming down, and for how long.
@@ -55,7 +55,7 @@ namespace Arena
             p.KnuckleFireWas = p.Firing;
             bool chain = ChainOut(p);  // (nothing else until the Chain Fist has caught one or come back: a click waits for it)
             p.KnuckleBufT = click ? KnuckleClickBuffer : Math.Max(0f, p.KnuckleBufT - (chain ? 0f : dt));
-            if (p.KnuckleStep != 0 && !chain && p.FireCd <= 0f && ((p.KnuckleIdleT += dt) > KnuckleIdle || p.KnuckleStep >= 3 && !p.KnuckleAir))
+            if (p.KnuckleStep != 0 && !chain && p.FireCd <= 0f && ((p.KnuckleIdleT += dt) > KnuckleIdle || p.KnuckleStep >= KnuckleMove.Flurry - KnuckleMove.Jab && !p.KnuckleAir))
                 p.KnuckleStep = 0;  // too long without a move, or back on the floor with the rest of it up there
             if (p.ParryActive || p.StunT > 0f || State == MatchState.GameOver || InGreatStar(p) || p.RepelPull)
                 return;
@@ -89,7 +89,8 @@ namespace Arena
             {
                 case KnuckleMove.Jab:
                 case KnuckleMove.Cross:
-                    KnuckleSwing(p, aim, p.Weapon.Reach, KnuckleArc, hit * (step == 0 ? KnuckleJabMult : KnuckleCrossMult), land, move);
+                case KnuckleMove.Hook:
+                    KnuckleSwing(p, aim, p.Weapon.Reach, KnuckleArc, hit * (move == KnuckleMove.Jab ? KnuckleJabMult : move == KnuckleMove.Cross ? KnuckleCrossMult : KnuckleHookMult), land, move);
                     BroadcastSound(Sfx.KnuckleJab);
                     break;
                 case KnuckleMove.Uppercut:
@@ -154,6 +155,10 @@ namespace Arena
             p.KnuckleLanded = false;
         }
 
+        /// Up in the air off an Uppercut: hanging over the one spot, no walking, sprinting or Dodge until you're down (your own game asks, Game.cs).
+        /// The Chain Fist still pulls you to a heavy one, and raising the parry brings you down.
+        public static bool KnuckleHangs(Player p) => p.KnuckleAir && p.Weapon.Id == WeaponId.ArcKnuckles && !p.Downed;
+
         /// In the air: hanging there for this move and a moment more.
         static void KnuckleStayUp(Player p, float move)
         {
@@ -193,7 +198,7 @@ namespace Arena
             if (move == KnuckleMove.Uppercut)
             {
                 p.KnuckleAir = true;
-                KnuckleStayUp(p, KnuckleDur[2]);
+                KnuckleStayUp(p, KnuckleDur[KnuckleMove.Uppercut - KnuckleMove.Jab]);
             }
             else if (move == KnuckleMove.Hammer || move == KnuckleMove.Counter)
             {
@@ -272,7 +277,10 @@ namespace Arena
                 if (p.KnuckleAir && (p.KnuckleAirT -= dt) <= 0f)
                     p.KnuckleAir = false;
                 if (p.KnuckleHooked && (p.KnuckleHookT -= dt) <= 0f)
+                {
                     p.KnuckleHooked = false;
+                    p.KnuckleGrab = 0;  // (let go)
+                }
                 if (p.KnuckleArmed && (p.KnuckleArmedT -= dt) <= 0f)
                     p.KnuckleArmed = false;
             }
@@ -290,6 +298,8 @@ namespace Arena
             p.FireCd = 0f;
             KnuckleTakeBack(p, true);
             chainRuns.RemoveAll(r => r.Owner == p.Id && !r.Thrown);
+            if (!KnuckleThrowing(p))
+                p.KnuckleGrab = 0;
         }
 
         /// The blows of the move in progress that haven't landed never do (`all`: a landed hammer's aftershocks too).
@@ -311,6 +321,7 @@ namespace Arena
             s.Int(ref p.KnuckleTarget);   // what the Chain Fist flies at or holds
             s.Byte(ref p.KnuckleDashes);  // the chain pulling you: your own game flies you there when the count changes
             s.Vec(ref p.KnuckleDashTo);
+            s.Byte(ref p.KnuckleGrabKills);  // your catch died: your own game takes half the Chain Fist's cooldown off when the count changes
         }
     }
 }

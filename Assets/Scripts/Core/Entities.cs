@@ -1334,13 +1334,15 @@ namespace Arena
         public float BearFrenzyT, BearFrenzyCd;  // host: the Bear Totem's Frenzy running (less damage taken) and its cooldown (BearClaws.cs)
         public KnuckleMove KnuckleMove;               // Arc Knuckles (ArcKnuckles.cs): what they're doing (replicated)
         public byte KnuckleCount;                     //   and a count of moves (replicated: every screen starts the move when it changes)
-        public byte KnuckleStep;                      //   the combo's next step, 0 the Jab to 4 the Meteor Hammer (replicated: the pips)
-        public bool KnuckleAir;                       //   up in the air, from the Uppercut until the Hammer or KnuckleHang runs out (replicated)
+        public byte KnuckleStep;                      //   the combo's next step, 0 the Jab to 5 the Meteor Hammer (replicated: the pips)
+        public bool KnuckleAir;                       //   up in the air, from the Uppercut until the Hammer or KnuckleHang runs out (replicated: you can't walk or Dodge up there)
         public bool KnuckleHooked;                    //   a Chain Fist's catch is in front of you: the next press is the Haymaker (replicated)
         public bool KnuckleArmed;                     //   a perfect parry armed the Counter Hammer, the next press fires it (replicated)
         public int KnuckleTarget;                     //   the enemy a Chain Fist flies at or holds (replicated; 0 none)
         public byte KnuckleDashes;                    //   times a chain pulled you to a heavy one (replicated: your own game flies you there when it changes)
         public V2 KnuckleDashTo;                      //   where the last one ends (replicated: the host picked it)
+        public byte KnuckleGrabKills;                 //   enemies that died while a Chain Fist of theirs had them (replicated: half its cooldown comes off when it changes)
+        public int KnuckleGrab;                       //   host: who the Chain Fist caught, until you let go or it lands from a Haymaker (0 none)
         public float KnuckleAirT, KnuckleHookT, KnuckleArmedT;    //   host: how long each of those has left
         public float KnuckleIdleT, KnuckleBufT, KnuckleChainCd;   //   host: since the last move; a click waiting for the move in progress; until Chain Fist is ready
         public bool KnuckleLanded, KnuckleFireWas;                //   host: the last move's first blow landed; Fire down last tick (a click is its edge)

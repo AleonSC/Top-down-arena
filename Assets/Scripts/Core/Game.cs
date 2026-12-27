@@ -1297,6 +1297,11 @@ namespace Arena
                 move = V2.Zero;  // the Katana's Momentum Burst: planted for a moment (Katana.cs)
                 firing = false;
             }
+            if (KnuckleHangs(me) && !HoldControls)
+            {
+                move = iceVel = V2.Zero;  // up in the air off the Arc Knuckles' Uppercut: over the one spot (ArcKnuckles.cs)
+                dodgePress = dodgeHeld = false;
+            }
             if (BellRooted(me))
                 move = V2.Zero;  // braced under your Siege Bell while it rings (SiegeBell.cs)
             if (Riding(me))

@@ -687,7 +687,7 @@ namespace Arena
             Blurb = "Melee. Holding fire swings instead of shooting, hitting every enemy in the arc and cutting small bullets out of the air in front of you (big orbs, mines and red aimed shots still get through). Armoured for the thick of it: 105% health plus Chainmail, a 15-point shield that takes half of every hit and refills 3 s after the last one (on a Tank it adds to Ironhide). A bigger parry shield: 30% wider and reaching further out.",
             Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireKnightWeapon(p, aim, dmg, extra),
             Ability = (g, p, id, target) => g.KnightAbility(p, id, target),
-            OnKill = (g, e) => g.GauntletKill(e),  // a Challenged enemy's death sends the gauntlet back (Gauntlet.cs)
+            OnKill = (g, e) => { g.GauntletKill(e); g.KnuckleGrabKill(e); },  // a Challenged enemy's death sends the gauntlet back (Gauntlet.cs); a Chain Fist's catch takes half its cooldown off (ArcKnucklesChain.cs)
             OnShotHit = (g, b, e, hit) => g.SteelShardHit(b, e),  // the Bulwark Barrier's steel shards striking (BulwarkBarrier.cs)
         };
 
@@ -721,7 +721,7 @@ namespace Arena
             new WeaponDef { Id = WeaponId.Rapier, BotAlt = RapierBotAlt, Kit = Kit.Knight, Role = Role.Dps, Choice = 2, Damage = 18f, Reach = 130f, Melee = true, ExtraDesc = "Skewers 1 more enemy behind the first", Name = "Rapier", FireInterval = 0.48f,  // the first thrust; Tempo makes them quicker (Rapier.cs)
                 Desc = "Primary Fire: Fast thrusts at the nearest enemy that skewer bullets and build Tempo.\n\nAlternative Fire: Spend Tempo on a Flourish: a whipping blade that throws crescent waves." },
             new WeaponDef { Id = WeaponId.ArcKnuckles, BotAlt = ArcKnucklesBotAlt, Kit = Kit.Knight, Role = Role.Dps, Choice = 3, Damage = 22f, Reach = 80f, Melee = true, ExtraDesc = "+1 aftershock: the Meteor Hammer and the Counter Hammer slam again 0.2 s later, 40 px farther out (60% damage)", Name = "Arc Knuckles", FireInterval = 0.24f,
-                Desc = "Primary Fire: Sky Breaker: jab, cross, an uppercut that takes the group up in the air with you, a flurry up there, then both fists down like a meteor.\n\nAlternative Fire: Chain Fist, any time, even in mid-air: your gauntlet flies out on its chain and reels an enemy in (or you, to a heavy one). Your next punch throws it through the others." },
+                Desc = "Primary Fire: Sky Breaker: jab, cross, hook, an uppercut that takes the group up in the air with you, a flurry up there, then both fists down like a meteor.\n\nAlternative Fire: Chain Fist, any time, even in mid-air: your gauntlet flies out on its chain and reels an enemy in (or you, to a heavy one). Your next punch throws it through the others. Kill what you caught and half the cooldown comes back." },
         };
 
         /// The Knight's own upgrade cards: Rare upgrades of its 1st abilities (RequiresAbility), and cards for its weapons

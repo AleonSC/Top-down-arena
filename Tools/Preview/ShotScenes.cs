@@ -2814,7 +2814,7 @@ static partial class Shot {
             gm.Effects.Add(new Effect { Kind = FxKind.CenserStep, Pos = me.Pos, Pos2 = me.Pos + V2.FromAngle(me.Aim) * cr, Color = Game.CenserGold, Radius = me.Id * 10 + ci, T = st, Dur = CenserMotion.Steps[ci - 1].Dur + CenserMotion.Recover }); }
           break;
         }
-        case WeaponId.ArcKnuckles:  // KNUCKLEMOVE=<a KnuckleMove> (default Jab), SWING seconds into it; COMBO=<0-4> the pips; AIR=1 up in the air; ARMED=1, HOOKED=1 gold; the Chain Fist and its reel take the nearest enemy
+        case WeaponId.ArcKnuckles:  // KNUCKLEMOVE=<a KnuckleMove> (default Jab), SWING seconds into it; COMBO=<0-5> the pips; AIR=1 up in the air; ARMED=1, HOOKED=1 gold; the Chain Fist and its reel take the nearest enemy
         {
           me.KnuckleArmed = Environment.GetEnvironmentVariable("ARMED") == "1"; me.KnuckleHooked = Environment.GetEnvironmentVariable("HOOKED") == "1"; me.KnuckleAir = Environment.GetEnvironmentVariable("AIR") == "1";
           me.KnuckleStep = byte.Parse(Environment.GetEnvironmentVariable("COMBO") ?? "0");
@@ -2823,7 +2823,7 @@ static partial class Shot {
           var tick = typeof(ArenaApp).GetMethod("KnTick", BindingFlags.NonPublic | BindingFlags.Instance); var clock = typeof(ArenaApp).GetField("juiceClock", f2);
           tick.Invoke(app, new object[] { me }); me.KnuckleMove = move; me.KnuckleCount++;
           for (float at = 0f; at < st + 0.001f; at += 0.01f) { tick.Invoke(app, new object[] { me }); clock.SetValue(app, (float)clock.GetValue(app) + 0.01f); }
-          if (move == KnuckleMove.Hammer || move == KnuckleMove.Counter) { float r = move == KnuckleMove.Hammer ? Game.KnuckleHammerR : Game.KnuckleCounterR, land = move == KnuckleMove.Hammer ? Game.KnuckleLand[4] : Game.KnuckleCounterLand; if (st >= land) gm.Effects.Add(new Effect { Kind = FxKind.KnuckleSlam, Pos = me.Pos + V2.FromAngle(me.Aim) * Game.KnuckleAhead, Color = Game.ArcGold, Radius = r, T = st - land, Dur = 1.3f }); }
+          if (move == KnuckleMove.Hammer || move == KnuckleMove.Counter) { float r = move == KnuckleMove.Hammer ? Game.KnuckleHammerR : Game.KnuckleCounterR, land = move == KnuckleMove.Hammer ? Game.KnuckleLand[5] : Game.KnuckleCounterLand; if (st >= land) gm.Effects.Add(new Effect { Kind = FxKind.KnuckleSlam, Pos = me.Pos + V2.FromAngle(me.Aim) * Game.KnuckleAhead, Color = Game.ArcGold, Radius = r, T = st - land, Dur = 1.3f }); }
           break;
         }
         case WeaponId.TwinBlades:  // TWINSTEP=1..5 a step of the Crescent Waltz (default 1), TWINSTEP=fang Twin Fang's wind-up (SWING = seconds after the click; past the release the pair spins 180 px out along the aim)

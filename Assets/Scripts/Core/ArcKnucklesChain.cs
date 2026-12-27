@@ -11,10 +11,11 @@ namespace Arena
     ///             - a heavy one, a boss or one that never moves stays, and you fly to it, untouchable
     ///   then    for KnuckleHookTime the next click is the Haymaker: the enemy flies off through the others, hurting each. Heavies take
     ///           more damage instead
+    /// If what it caught dies before you let go of it (by the fist, held, by the Haymaker or on its flight), half the cooldown comes off (KnuckleGrabKill).
     /// The combo goes on from where it was. Player.KnuckleMove says which part of it runs, KnuckleTarget on whom.
     public partial class Game
     {
-        public const float KnuckleChainCd = 4f, KnuckleChainReach = 230f, KnuckleChainHalf = 1.05f;  // (half: rad either side of the way to the cursor)
+        public const float KnuckleChainCd = 4f, KnuckleGrabRefund = 0.5f, KnuckleChainReach = 230f, KnuckleChainHalf = 1.05f;  // (half: rad either side of the way to the cursor)
         public const float KnuckleChainWind = 0.1f, KnuckleChainSpeed = 1300f, KnuckleReelTime = 0.18f, KnuckleHookTime = 1.6f, KnuckleHookStun = 0.9f, KnuckleHoldOut = 12f;
         public const float KnuckleChainMult = 1.2f, KnuckleShockMult = 0.4f, KnuckleShockR = 95f;
         public const int KnuckleShocks = 3;
@@ -88,6 +89,7 @@ namespace Arena
             chainRuns.RemoveAll(r => r.Owner == p.Id && !r.Thrown);
             chainRuns.Add(run);
             p.KnuckleHooked = false;
+            p.KnuckleGrab = 0;
             p.KnuckleTarget = run.Target;
             KnuckleMoved(p, KnuckleMove.ChainFist);
             p.FireCd = run.Fly + KnuckleReelTime;
@@ -113,7 +115,11 @@ namespace Arena
                 r.T += dt;
                 bool on = r.Thrown ? e != null && KnuckleThrown(p, e, r, dt) : r.Reeling ? KnuckleReels(p, e, r) : r.T < r.Fly || KnuckleChainHits(p, e, r);
                 if (!on)
+                {
                     chainRuns.Remove(r);
+                    if (r.Thrown && p.KnuckleGrab == r.Target && e != null && e.Hp > 0f)
+                        p.KnuckleGrab = 0;  // landed: it got away (one that died counts at the end of the tick: KnuckleGrabKill)
+                }
             }
         }
 
@@ -129,6 +135,7 @@ namespace Arena
             }
             if (e != null && !shield)
             {
+                p.KnuckleGrab = e.Id;
                 KnuckleHitCue(p, KnuckleMove.ChainFist, 1, e.Pos);
                 BroadcastSound(Sfx.KnuckleGrab);
                 KnuckleShock(p, e, hit * KnuckleShockMult);
@@ -161,6 +168,27 @@ namespace Arena
                 Launch(e, KnuckleReelTime + KnuckleHookTime * 0.5f, true);  // up to you (Launch.cs)
             r.Reeling = true;
             return true;
+        }
+
+        /// Host, an enemy died (KnightKit.OnKill): whoever's Chain Fist had hold of it, or had just thrown it, gets half the cooldown back.
+        void KnuckleGrabKill(Enemy e)
+        {
+            foreach (var p in Players.Values)
+                if (p.KnuckleGrab == e.Id && p.KnuckleGrab != 0)
+                {
+                    p.KnuckleGrab = 0;
+                    p.KnuckleChainCd = Math.Max(0f, p.KnuckleChainCd - KnuckleChainCd * KnuckleGrabRefund);
+                    p.KnuckleGrabKills++;
+                }
+        }
+
+        /// Host: the enemy a player's Haymaker threw is still on its way.
+        bool KnuckleThrowing(Player p)
+        {
+            foreach (var r in chainRuns)
+                if (r.Owner == p.Id && r.Thrown)
+                    return true;
+            return false;
         }
 
         /// The chain's catch is at your fist, or you at it, in `after` s: the next click is the Haymaker.
@@ -226,7 +254,11 @@ namespace Arena
         {
             p.KnuckleTarget = 0;
             if (StaysDown(e) || e.Stand != null)
+            {
                 FangHurt(p, e, s.Dmg / KnuckleHayMult * KnuckleHayHeavy, p.Pos);
+                if (e.Hp > 0f)
+                    p.KnuckleGrab = 0;
+            }
             else
             {
                 Launch(e, KnuckleThrowRange / KnuckleThrowSpeed, true);  // (tumbling over their heads)
@@ -294,7 +326,7 @@ namespace Arena
 
         // --- Your own game ------------------------------------------------------------------------------------------------------
 
-        int knuckleDashesSeen = -1;
+        int knuckleDashesSeen = -1, knuckleKillsSeen = -1;
         float knuckleChainLocalCd, knuckleChainWant;
         public float ChainFistLocalCd => knuckleChainLocalCd;
 
@@ -305,6 +337,12 @@ namespace Arena
             knuckleChainLocalCd = Math.Max(0f, knuckleChainLocalCd - dt);
             knuckleChainWant = pressed ? KnuckleClickBuffer : Math.Max(0f, knuckleChainWant - dt);
             bool knuckles = me.Weapon.Id == WeaponId.ArcKnuckles;
+            if (me.KnuckleGrabKills != knuckleKillsSeen)
+            {
+                if (knuckleKillsSeen >= 0)
+                    knuckleChainLocalCd = Math.Max(0f, knuckleChainLocalCd - KnuckleChainCd * KnuckleGrabRefund);  // your catch died
+                knuckleKillsSeen = me.KnuckleGrabKills;
+            }
             if (!knuckles || knuckleDashesSeen < 0)
                 knuckleDashesSeen = me.KnuckleDashes;  // (picking the weapon up never replays an old count)
             if (!knuckles || me.Downed || me.StunT > 0f)

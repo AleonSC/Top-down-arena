@@ -4,8 +4,8 @@ using System.Collections.Generic;
 using Arena;
 
 // The Arc Knuckles (Core/ArcKnuckles.cs, ArcKnucklesChain.cs; Docs/ArcKnuckles.md): the Knight DPS's fourth weapon.
-// Sky Breaker's five moves, held and clicked, the Chain Fist at every step of it and in the air, on the floor and on a heavy one, the Haymaker's
-// throw, a shield, the idle and parry resets, the Counter Hammer, the other player's view.
+// Sky Breaker's six moves, held and clicked, the Chain Fist at every step of it and in the air, on the floor and on a heavy one, the Haymaker's
+// throw, half the cooldown back for a catch that dies, hanging over the one spot, a shield, the idle and parry resets, the Counter Hammer, the other player's view.
 static partial class Program
 {
     static void ArcKnucklesTest(float dt)
@@ -76,18 +76,18 @@ static partial class Program
         me.Pos = S;
         Fresh();
 
-        // Sky Breaker: held, the five in order; the Uppercut takes the group up with you, the Flurry keeps it there, the Hammer brings it all down.
+        // Sky Breaker: held, the six in order; the Uppercut takes the group up with you, the Flurry keeps it there, the Hammer brings it all down.
         var a = Dummy(S + new V2(57f, 0f));
         var b = Dummy(S + new V2(72f, 22f));
         Check(me.KnuckleStep == 0 && !me.KnuckleAir, "the Arc Knuckles start at the Jab, on the floor");
         Step(dt, ahead, true, false);
         Step(0.15f, ahead, false, false);
         Check(me.KnuckleMove == KnuckleMove.Jab && Math.Abs(Took(a) - baseDmg * Game.KnuckleJabMult) < 0.1f && moves.Count == 1, "a click is one move, the Jab (70%)");
-        Check(Upto(KnuckleMove.Uppercut, ahead), "held, it runs on: the Cross, the Rising Uppercut");
+        Check(Upto(KnuckleMove.Uppercut, ahead), "held, it runs on: the Cross, the Hook, the Rising Uppercut");
         Took(b);
-        float cross = Took(a);
+        float punches = Took(a);
         Step(0.2f, ahead, true, false);
-        Check(Math.Abs(cross - baseDmg * Game.KnuckleCrossMult) < 0.1f && Game.Airborne(a) && Game.Airborne(b) && me.KnuckleAir && a.StunT > 0f, "the Uppercut throws the group up, stunned, and you go up with it");
+        Check(Math.Abs(punches - baseDmg * (Game.KnuckleCrossMult + Game.KnuckleHookMult)) < 0.1f && Game.Airborne(a) && Game.Airborne(b) && me.KnuckleAir && a.StunT > 0f, "the Uppercut throws the group up, stunned, and you go up with it");
         Check(other.Players[1].KnuckleAir && other.Players[1].KnuckleMove == KnuckleMove.Uppercut, "the other player sees you up there");
         Check(Upto(KnuckleMove.Flurry, ahead), "the Air Flurry is next");
         Took(a);
@@ -95,10 +95,10 @@ static partial class Program
         float flurry = Took(a) / Game.LaunchMult;  // (in the air: +25%)
         Check(Math.Abs(flurry - baseDmg * (Game.FlurryMult * 4f + Game.FlurryEndMult)) < 0.3f && Game.Airborne(a) && me.KnuckleAir, "five punches up there, and the enemy still is (" + flurry + ")");
         V2 a0 = a.Pos;
-        Step(Game.KnuckleLand[4] + 0.1f, ahead, true, false);
+        Step(Game.KnuckleLand[5] + 0.1f, ahead, true, false);
         float hammer = Took(a);
         Check(hammer > baseDmg * Game.KnuckleHammerMult - 0.1f && !me.KnuckleAir && !Game.Airborne(a) && a.Pos.X > a0.X + 10f, "it lands on it: everyone back on the floor, shoved (" + hammer + ")");
-        Check(moves.Count == 5 && seenOver.Contains(FxKind.KnuckleSlam) && seenOver.Contains(FxKind.KnuckleHit) && heard.Contains(Sfx.KnuckleSlam), "five moves (" + string.Join(", ", moves) + "), its shockwave seen by the other player");
+        Check(moves.Count == 6 && seenOver.Contains(FxKind.KnuckleSlam) && seenOver.Contains(FxKind.KnuckleHit) && heard.Contains(Sfx.KnuckleSlam), "six moves (" + string.Join(", ", moves) + "), its shockwave seen by the other player");
         Check(Upto(KnuckleMove.Jab, ahead), "held on, it starts over");
 
         // Too long without a move, or down on the floor with the rest of it in the air: it starts over.
@@ -113,14 +113,14 @@ static partial class Program
         Check(!me.KnuckleAir && me.KnuckleStep == 0, "hanging in the air runs out: down again, and it starts over");
 
         // The Chain Fist at every step of it: it catches the enemy, brings it to you, the Haymaker throws it, and the combo goes on where it was.
-        var order = new[] { KnuckleMove.Jab, KnuckleMove.Cross, KnuckleMove.Uppercut, KnuckleMove.Flurry, KnuckleMove.Hammer };
-        for (int k = 0; k < 5; k++)
+        var order = new[] { KnuckleMove.Jab, KnuckleMove.Cross, KnuckleMove.Hook, KnuckleMove.Uppercut, KnuckleMove.Flurry, KnuckleMove.Hammer };
+        for (int k = 0; k < 6; k++)
         {
             Fresh();
             me.Pos = S;
             Check(Upto(order[k], ahead), order[k] + " comes round");
-            var next = order[(k + 1) % 5];
-            Step(k == 4 ? Game.KnuckleLand[4] + 0.05f : k == 3 ? 0.3f : k == 2 ? 0.2f : 0.1f, ahead, true, false);  // (it has landed)
+            var next = order[(k + 1) % 6];
+            Step(k == 5 ? Game.KnuckleLand[5] + 0.05f : k == 4 ? 0.3f : k == 3 ? 0.2f : 0.1f, ahead, true, false);  // (it has landed)
             bool air = me.KnuckleAir;
             var far = Dummy(me.Pos + new V2(190f, 0f));
             var past = Dummy(me.Pos + new V2(170f, 0f) + new V2(0f, 70f));
@@ -155,10 +155,59 @@ static partial class Program
         Took(a);
         Step(0.05f, ahead, false, true);
         Step(0.2f, ahead, false, false);
-        Check(me.KnuckleStep == 2 && !me.KnuckleAir, "a Chain Fist cuts off an Uppercut before it lands: it's still to come");
+        Check(me.KnuckleStep == 3 && !me.KnuckleAir, "a Chain Fist cuts off an Uppercut before it lands: it's still to come");
         Step(0.02f, ahead, true, true);
         Step(0.5f, ahead, false, false);
         Check(moves.Count(m => m == KnuckleMove.ChainFist) == 1, "it has a cooldown");
+
+        // Up in the air you stay over the one spot: no walking, no Dodge; down again, you walk.
+        Fresh();
+        me.Pos = S;
+        Action<float, bool> Walk = (secs, dodge) =>
+        {
+            for (int f = 0; f < (int)Math.Round(secs / dt); f++)
+            {
+                queue.Clear();
+                foreach (var x in s) { x.Poll(); x.Game.FixedStep(dt, x == s[0] ? new PlayerInput { AimAt = me.Pos + new V2(300f, 0f), Move = new V2(0f, 1f), Dodge = dodge && f == 0 } : new PlayerInput()); }
+            }
+        };
+        Upto(KnuckleMove.Uppercut, ahead);
+        Step(0.2f, ahead, false, false);
+        V2 spot = me.Pos;
+        int dodges = g.Dodges;
+        Walk(0.3f, true);
+        Check(me.KnuckleAir && me.Pos.CloserThan(spot, 0.5f) && g.Dodges == dodges, "in the air off the Uppercut you can't walk or Dodge");
+        Walk(1.2f, false);
+        Check(!me.KnuckleAir && me.Pos.FartherThan(spot, 20f), "back on the floor you walk again");
+
+        // What the Chain Fist caught dies: half the cooldown comes off, on the host and in your own game. By the fist, by the Haymaker, a heavy one too; not
+        // someone the lightning killed, nor one you let go of.
+        foreach (int how in new[] { 0, 1, 2, 3, 4 })
+        {
+            Fresh();
+            me.Pos = S;
+            var caught = Dummy(S + new V2(190f, 0f));
+            if (how == 2)
+            {
+                g.Enemies.Remove(caught.Id);
+                caught = (Enemy)spawn.Invoke(g, new object[] { FirstEnemy(d => d.Heavy && !d.IsBoss), S + new V2(190f, 0f), 0f, 0, false });
+                caught.MaxHp = caught.Hp = 1e5f; caught.Speed = 0f; caught.FireT = 99f; caught.SpawnT = 0f;
+            }
+            var by = Dummy(caught.Pos + new V2(0f, 60f));
+            if (how == 0) caught.Hp = 1f;
+            if (how == 3) by.Hp = 1f;
+            byte kills = me.KnuckleGrabKills;
+            Step(dt, caught.Pos, false, true);
+            float ran = dt;
+            Step(0.6f, ahead, false, false);
+            ran += 0.6f;
+            if (how == 1 || how == 2) { caught.Hp = 1f; Step(0.3f, ahead, true, false); ran += 0.3f; }
+            if (how == 4) { Step(Game.KnuckleHookTime, ahead, false, false); caught.Hp = 1f; Step(0.5f, caught.Pos, true, false); ran += Game.KnuckleHookTime + 0.5f; }
+            float want = Game.KnuckleChainCd * (how < 3 ? 1f - Game.KnuckleGrabRefund : 1f) - ran;
+            bool died = (how == 3 ? by : caught).Hp <= 0f;
+            Check(died && me.KnuckleGrabKills == (byte)(kills + (how < 3 ? 1 : 0)) && Math.Abs(g.ChainFistLocalCd - want) < 0.1f && Math.Abs(me.KnuckleChainCd - want) < 0.2f,
+                (how == 0 ? "the fist kills what it catches: half its cooldown back" : how == 1 ? "the Haymaker kills the catch: half back" : how == 2 ? "a heavy one too" : how == 3 ? "one its lightning killed: nothing back" : "one you had let go of: nothing back") + " (" + g.ChainFistLocalCd + " s left, " + want + ")");
+        }
 
         // Nothing there: out and back, and the combo goes on.
         Fresh();

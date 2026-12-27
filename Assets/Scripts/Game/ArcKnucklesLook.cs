@@ -5,7 +5,7 @@ namespace Arena
     /// The Arc Knuckles from above (Docs/Mockups/gauntlets.html, the Arc Coil look; the moves and the 3D view: Views/Models/KnuckleMoves.cs).
     /// The Knight's model leaves its arms out with them; this draws both arms and a coiled blue gauntlet on each fist, in the pose of the move
     /// they're in, a streak behind a thrown one, the right one out on its chain (DrawKnuckleIdle); the hammers' shockwave and the Chain Fist's
-    /// lightning; in both views, five diamonds over the head for the combo (gold: the Haymaker or the Counter Hammer is ready) and your own Chain
+    /// lightning; in both views, six diamonds over the head for the combo (gold: the Haymaker or the Counter Hammer is ready) and your own Chain
     /// Fist's target.
     public partial class ArenaApp
     {
@@ -240,7 +240,7 @@ namespace Arena
             }
         }
 
-        /// A row of the overhead stack: diamonds for the combo's five moves, lit up to the next one; gold while the Haymaker or the Counter Hammer is ready.
+        /// A row of the overhead stack: diamonds for the combo's six moves, lit up to the next one; gold while the Haymaker or the Counter Hammer is ready.
         void DrawKnucklePips(Player p, float t)
         {
             bool gold = p.KnuckleArmed || p.KnuckleHooked;
