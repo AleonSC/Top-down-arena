@@ -28,7 +28,9 @@ namespace Arena
             float age = Time.unscaledTime - s.T, pop = fxOn && age < 0.18f ? 1f - age / 0.18f : 0f;
             float r = p.Def.BodyR + 13f + 5f * pop, start = p.Aim + MathX.Pi - SmgStripSweep / 2f;
             Arc(p.Disp, r, 6f, new Rgba(0f, 0f, 0f, 0.4f), 20, start - 0.04f, SmgStripSweep + 0.08f);
-            if (!p.SmgBurst)
+            if (Ef3D)  // (a strip standing on it, a block a round: Views/Models/Indicators.cs)
+                IndStrip(p.Disp, r, start, SmgStripSweep, p.SmgBurst ? Game.SmgRoundsOf(p) : 1, p.SmgBurst ? p.SmgShot : 0, pop, SmgWhite, Game.SmgHeat);
+            else if (!p.SmgBurst)
                 Arc(p.Disp, r, 3f + 2f * pop, Game.SmgHeat.Mix(SmgWhite, pop).WithAlpha(0.8f), 20, start, SmgStripSweep);
             else
             {

@@ -785,6 +785,11 @@ namespace Arena
                 float fill = Mathf.Clamp01(frac * 5f - d);
                 if (full)
                     GlowDisc(c, 11f, StaffGold, 0.35f + 0.25f * pulse);
+                if (Ef3D)  // (a stone, bigger as it fills)
+                {
+                    IndGem(c, fill > 0f ? 4.8f * (0.5f + 0.5f * Mathf.Sqrt(fill)) : 4.4f, fill > 0f ? (full ? StaffGold.Mix(StaffHot, pulse) : StaffGold).WithAlpha(0.6f + 0.4f * fill) : new Rgba(1f, 1f, 1f, 0.14f));
+                    continue;
+                }
                 Polygon(c, 5.6f, 4, 0f, StaffIronDark.WithAlpha(0.85f));
                 Polygon(c, 4.4f, 4, 0f, new Rgba(1f, 1f, 1f, 0.12f));
                 if (fill > 0f)

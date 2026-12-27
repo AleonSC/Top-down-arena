@@ -528,12 +528,12 @@ namespace Arena
                 float da = p.Aim + MathX.Pi + (d - (max - 1) * 0.5f) * spread;
                 V2 c = p.Disp + V2.FromAngle(da) * r;
                 Rgba fill = d >= n ? new Rgba(1f, 1f, 1f, 0.14f) : gold ? NeedleGold : draining && d == n - 1 ? RapierDrainCol : col;
-                Polygon(c, max > 14 ? 2.7f : max > 9 ? 3.4f : 4.3f, 4, 0f, fill);
+                IndGem(c, max > 14 ? 2.7f : max > 9 ? 3.4f : 4.3f, fill);
             }
             if (!draining)  // the grace period left
             {
                 float g = p.RapierGraceLeft / 255f * (half + 0.08f);
-                Arc(p.Disp, r + 7f, 1.5f, col.WithAlpha(0.85f), 24, p.Aim + MathX.Pi - g, 2f * g);
+                IndRing(p.Disp, r + 7f, 1.5f, default(Rgba), 1.5f, col.WithAlpha(0.85f), 1f, 24, p.Aim + MathX.Pi - g, 2f * g);
             }
             if (gold)
                 Arc(p.Disp, 26f, 3f, NeedleGold.WithAlpha(0.25f + 0.1f * Mathf.Sin(Time.unscaledTime * 9f)), 32);
@@ -547,6 +547,15 @@ namespace Arena
                 return;
             float c = p.RapierCharge / 255f, half = Game.RapierStanceHalfArc, pulse = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 10f);
             Rgba col = c >= 0.98f ? NeedleGold : MeleeColor(WeaponId.Rapier, Rgba.White);
+            if (Ef3D)  // (a curved guard standing in front of you, the charge a band across it: Views/Models/EffectSolids.cs)
+            {
+                const float gr = Game.RapierStanceRadius;
+                Arc(p.Disp, gr, 7f, col.WithAlpha(0.14f), 28, p.Aim - half, 2f * half);
+                EfShield(p.Disp, gr, p.Aim - half, 2f * half, 3f, 27f, col.WithAlpha(0.13f + 0.06f * pulse), col.WithAlpha(0.6f + 0.25f * pulse), 1.8f);
+                if (c > 0.01f)
+                    EfPlate(p.Disp, gr - 1f, 2f, p.Aim - half * c, 2f * half * c, 13f, 17f, col.WithAlpha(0.95f), col.Mix(Rgba.White, 0.5f), 14);
+                return;
+            }
             Arc(p.Disp, Game.RapierStanceRadius, 3f, col.WithAlpha(0.55f + 0.2f * pulse), 28, p.Aim - half, 2f * half);
             if (c > 0.01f)
                 Arc(p.Disp, Game.RapierStanceRadius - 9f, 2f, col.WithAlpha(0.9f), 28, p.Aim - half * c, 2f * half * c);

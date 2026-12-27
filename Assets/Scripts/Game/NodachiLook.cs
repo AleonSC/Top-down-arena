@@ -224,6 +224,7 @@ namespace Arena
                 VTri(q0, Game.NodJade.WithAlpha(0f), p1, Game.NodJade.WithAlpha(0.12f * k), q1, Game.NodJade.WithAlpha(0f));
             }
             Arc(o, Game.NodConeOut, 1.6f, Game.NodJade.WithAlpha(0.6f * k), 20, aim - half, 2f * half);
+            EfShield(o, Game.NodConeOut, aim - half, 2f * half, 3f, 26f, Game.NodJade.WithAlpha(0.14f * k), Game.NodJade.WithAlpha(0.6f * k), 1.6f);  // (the 3D view: a guard standing where shots stop)
         }
 
         /// Two rows of five pips over the head: the stance you're in on top, lit up to its place (the finisher larger, pulsing
@@ -244,8 +245,7 @@ namespace Arena
                     bool lit = i < at, next = i == at && fin;
                     Rgba col = NodCol(stance);
                     Rgba fill = lit ? col.WithAlpha(row == 0 ? 1f : 0.55f) : next ? NodGuardGold.WithAlpha((0.6f + 0.4f * Mathf.Sin(t * 12f)) * (row == 0 ? 1f : 0.5f)) : new Rgba(1f, 1f, 1f, 0.14f);
-                    Polygon(q, r + 1f, 4, 0f, new Rgba(0f, 0f, 0f, 0.55f));
-                    Polygon(q, r, 4, 0f, fill);
+                    IndOver(p, q, r, new Rgba(0f, 0f, 0f, 0.55f), r + 1f, fill);
                 }
             }
         }

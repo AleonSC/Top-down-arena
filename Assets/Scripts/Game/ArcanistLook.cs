@@ -116,15 +116,22 @@ namespace Arena
             Circle(cursor, R, ArcViolet.WithAlpha(0.05f * open), 48);
             for (int k = 0; k < 24; k++)
                 Arc(cursor, R, 1.4f, ArcGold.WithAlpha(0.45f * open), 3, t * 0.3f + MathX.Tau * k / 24f, MathX.Tau / 60f);
+            IndWall(cursor, R, 12f, ArcViolet.WithAlpha(0.3f * open));
             for (int k = 0; k < 4; k++)
-                DrawRune(cursor + V2.FromAngle(-t * 0.5f + MathX.Tau * k / 4f) * R, 4.5f, t, ArcGold.WithAlpha(0.8f * open));
+                if (Ef3D)
+                    IndGem(cursor + V2.FromAngle(-t * 0.5f + MathX.Tau * k / 4f) * R, 4.5f, ArcGold.WithAlpha(0.85f * open));
+                else
+                    DrawRune(cursor + V2.FromAngle(-t * 0.5f + MathX.Tau * k / 4f) * R, 4.5f, t, ArcGold.WithAlpha(0.8f * open));
             foreach (var e in game.Enemies.Values)
             {
                 if (e.Hp <= 0f || game.IsSpawning(e) || !e.Disp.CloserThan(cursor, R + e.Radius))
                     continue;
                 float r = e.Radius + 9f;
-                for (int k = 0; k < 4; k++)
-                    Arc(e.Disp, r, 2f, ArcGold.WithAlpha(0.85f * open), 6, t * 1.5f + MathX.Tau * k / 4f - 0.3f, 0.6f);
+                if (Ef3D)
+                    IndHold(e.Disp, r, 2f, ArcGold.WithAlpha(0.85f * open), 6, t * 1.5f - 0.3f, 4, 0.6f);
+                else
+                    for (int k = 0; k < 4; k++)
+                        Arc(e.Disp, r, 2f, ArcGold.WithAlpha(0.85f * open), 6, t * 1.5f + MathX.Tau * k / 4f - 0.3f, 0.6f);
             }
         }
 
@@ -236,6 +243,7 @@ namespace Arena
                 Arc(cursor, R, 1.8f, ArcViolet.WithAlpha(0.8f * a), 3, t * 0.6f + MathX.Tau * k / 18f, MathX.Tau / 18f * 0.55f);
             for (int h = 0; h < 2; h++)
                 Arc(cursor, R - 6f, 1.1f, ArcLite.WithAlpha(0.45f * a), 12, -t + h * MathX.Pi, MathX.Pi * 0.7f);
+            IndWall(cursor, R, 12f, ArcViolet.WithAlpha(0.4f * a));
             if (!inReach)
                 return;
             graspPickList.Clear();
@@ -249,7 +257,9 @@ namespace Arena
                 var e = graspPickList[k];
                 float s = e.Radius + 6f + Mathf.Sin(t * 7f + k) * 1.2f, l = 6f;
                 var c = ArcGold.WithAlpha(0.9f * graspPickOn);
-                for (int q = 0; q < 4; q++)
+                if (Ef3D)
+                    IndHold(e.Disp, s + 3f, 2f, c, 6, MathX.Pi / 4f - 0.3f, 4, 0.6f);
+                for (int q = 0; q < 4 && !Ef3D; q++)
                 {
                     V2 d = V2.FromAngle(MathX.Pi / 4f + q * MathX.Pi / 2f) * 1.4142f;  // the four corners
                     V2 corner = e.Disp + d * s;

@@ -286,6 +286,11 @@ namespace Arena
                 {
                     V2 at = c + new V2((i - (Game.NunSwatCap - 1) / 2f) * 6f, 0f);
                     bool lit = i < p.NunSwats;
+                    if (Ef3D)  // (Views/Models/Indicators.cs)
+                    {
+                        IndOver(p, at, 2.4f, default, 0f, lit ? NunBand : new Rgba(1f, 1f, 1f, 0.15f));
+                        continue;
+                    }
                     Line(at - new V2(0f, 3.5f), at + new V2(0f, 3.5f), 3.2f, new Rgba(0f, 0f, 0f, 0.55f));
                     Line(at - new V2(0f, 2.8f), at + new V2(0f, 2.8f), 2f, lit ? NunBand : new Rgba(1f, 1f, 1f, 0.15f));
                 }
@@ -300,8 +305,7 @@ namespace Arena
                 float r = i == 3 ? 3.8f : 3f;
                 bool lit = i < step, next = i == 3 && step == 3;
                 Rgba col = lit ? NunBand : next ? new Rgba(1f, 0.6f, 0.62f, 0.6f + 0.4f * Mathf.Sin(t * 14f)) : new Rgba(1f, 1f, 1f, 0.15f);
-                Polygon(at, r + 1f, 4, 0f, new Rgba(0f, 0f, 0f, 0.55f));
-                Polygon(at, r, 4, 0f, col);
+                IndOver(p, at, r, new Rgba(0f, 0f, 0f, 0.55f), r + 1f, col);
             }
         }
 

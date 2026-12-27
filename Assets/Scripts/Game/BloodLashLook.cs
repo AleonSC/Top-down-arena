@@ -30,8 +30,14 @@ namespace Arena
                 float f = MathX.Fmod(t * 1.3f + q / 3f, 1f);
                 EfHoop(p.Disp, 20f, p.Def.BodyR + 6f + f * 70f, 2f, BlBright.WithAlpha(0.35f * (1f - f)), 32);
             }
-            Arc(p.Disp, p.Def.BodyR + 10f, 3.5f, BlDark.WithAlpha(0.7f), 32);
-            Arc(p.Disp, p.Def.BodyR + 10f, 3.5f, BlBright.WithAlpha(0.95f), 32, -MathX.Pi / 2f, MathX.Tau * (1f - u));
+            if (rlOn || pvMode != PvAir)
+                IndRing(p.Disp, p.Def.BodyR + 10f, 3.5f, BlDark.WithAlpha(0.7f), 3.5f, BlBright.WithAlpha(0.95f), 1f - u, 32);
+            else
+            {
+                EfDown();
+                IndRing(p.Disp, p.Def.BodyR + 10f, 3.5f, BlDark.WithAlpha(0.7f), 3.5f, BlBright.WithAlpha(0.95f), 1f - u, 32);
+                EfUp();
+            }
         }
 
         /// A point `u` of the way along a chain from `from` (d: to the enemy), sagging `sag` px to one side and down.

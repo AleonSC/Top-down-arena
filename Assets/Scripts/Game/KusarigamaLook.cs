@@ -55,8 +55,7 @@ namespace Arena
                 if (KusariThrown(p, hand, bw, 0f, up, p.KusariHeld))
                 {
                     float left = Mathf.Clamp01(1f - p.KusariHeld / Game.KusariWhirlMax);
-                    Arc(bw, 12f, 2.2f, new Rgba(1f, 1f, 1f, 0.12f * up), 20);
-                    Arc(bw, 12f, 2.2f, KusariLilac.WithAlpha((0.45f + 0.5f * left) * up), 20, -MathX.Pi / 2f, MathX.Tau * left);
+                    IndRing(bw, 12f, 2.2f, new Rgba(1f, 1f, 1f, 0.12f * up), 2.2f, KusariLilac.WithAlpha((0.45f + 0.5f * left) * up), left, 20, z: 13f);  // (Views/Models/Indicators.cs)
                     return;
                 }
                 DrawKusariChain(hand, bw, 0f, 1f);
@@ -222,8 +221,7 @@ namespace Arena
             if (gauge >= 0f)
             {
                 gauge = Mathf.Clamp01(gauge);
-                Arc(at, 12f, 2.2f, new Rgba(1f, 1f, 1f, 0.12f * alpha), 20);
-                Arc(at, 12f, 2.2f, KusariLilac.WithAlpha((0.45f + 0.5f * gauge) * alpha), 20, -MathX.Pi / 2f, MathX.Tau * gauge);  // dims as it runs out
+                IndRing(at, 12f, 2.2f, new Rgba(1f, 1f, 1f, 0.12f * alpha), 2.2f, KusariLilac.WithAlpha((0.45f + 0.5f * gauge) * alpha), gauge, 20, z: 13f);  // dims as it runs out
             }
         }
 

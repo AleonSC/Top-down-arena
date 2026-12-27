@@ -209,22 +209,9 @@ namespace Arena
             bool breathing = p.Firing || p.FiringSeen;
             if (!fxOn || p.Downed || p.Cinder >= Game.CinderMax - 0.5f && !breathing)
                 return;
-            float fill = Mathf.Clamp01(p.Cinder / Game.CinderMax), sweep = 1.9f, r = p.Def.BodyR + 13f;
-            float start = p.Aim + MathX.Pi - sweep / 2f;
-            Arc(p.Disp, r, 5f, Game.WyvColor.WithAlpha(0.16f), 20, start, sweep);
-            if (fill > 0f)
-            {
-                if (breathing && p.Cinder > 0f)
-                    Arc(p.Disp, r, 9f, WyvFlame.WithAlpha(0.18f + 0.1f * Mathf.Sin(Time.unscaledTime * 7f)), 20, start, sweep * fill);
-                Arc(p.Disp, r, 5f, Game.WyvColor.Mix(WyvFlame, fill < 0.5f ? 1f - fill * 2f : 0f).WithAlpha(p.Cinder >= Game.CinderMin ? 1f : 0.45f), 20, start, sweep * fill);
-            }
-            for (int i = 1; i < 4; i++)  // a mark every 25
-            {
-                float a = start + sweep * i / 4f;
-                Line(p.Disp + V2.FromAngle(a) * (r - 3f), p.Disp + V2.FromAngle(a) * (r + 3f), 1f, Rgba.White.WithAlpha(0.35f));
-            }
-            float notch = start + sweep * Game.CinderMin / Game.CinderMax;
-            Line(p.Disp + V2.FromAngle(notch) * (r - 4f), p.Disp + V2.FromAngle(notch) * (r + 4f), 1.4f, WyvHot.WithAlpha(0.7f));
+            float fill = Mathf.Clamp01(p.Cinder / Game.CinderMax);
+            IndGauge(p, fill, Game.WyvColor.WithAlpha(0.16f), Game.WyvColor.Mix(WyvFlame, fill < 0.5f ? 1f - fill * 2f : 0f).WithAlpha(p.Cinder >= Game.CinderMin ? 1f : 0.45f), breathing ? fill : 0f,
+                WyvFlame.WithAlpha(0.18f + 0.1f * Mathf.Sin(Time.unscaledTime * 7f)), Game.CinderMin / Game.CinderMax, WyvHot.WithAlpha(0.7f), 4);  // (a mark every 25)
         }
     }
 }

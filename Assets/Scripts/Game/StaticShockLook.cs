@@ -388,8 +388,7 @@ namespace Arena
             {
                 float k = Mathf.Clamp01(p.OverchargeT / Game.OverchargeTime), R = p.Def.BodyR + 9f;
                 float fade = p.OverchargeT < 1.5f && Mathf.Sin(t * 30f) > 0.3f ? 0.5f : 1f;
-                Arc(p.Disp, R, 3f, Game.OverchargeGold.WithAlpha(0.18f * fade), 32);
-                Arc(p.Disp, R, 3f, Game.OverchargeGold.WithAlpha(fade), 32, -MathX.Pi / 2f, MathX.Tau * k);
+                IndRing(p.Disp, R, 3f, Game.OverchargeGold.WithAlpha(0.18f * fade), 3f, Game.OverchargeGold.WithAlpha(fade), k, 32);
             }
             if (fxOn || !ShkConeUp(p))
                 return;

@@ -294,7 +294,10 @@ namespace Arena
             for (int k = 0; k < plates; k++)
             {
                 float a0 = k / 12f * MathX.Tau + t * 0.4f;
-                Arc(p.Disp, R, 3.2f, Game.ChitinGold.WithAlpha(0.35f + 0.55f * f), 6, a0, MathX.Tau / 12f * 0.78f);
+                if (Ef3D)  // (plates standing round your feet)
+                    IndBand(p.Disp, R, 3.2f, a0, MathX.Tau / 12f * 0.78f, 1f, 7f, Game.ChitinGold.WithAlpha(0.45f + 0.5f * f), Game.HiveGold.Mix(Rgba.White, 0.4f).WithAlpha(0.6f + 0.4f * f));
+                else
+                    Arc(p.Disp, R, 3.2f, Game.ChitinGold.WithAlpha(0.35f + 0.55f * f), 6, a0, MathX.Tau / 12f * 0.78f);
             }
             int specks = Mathf.FloorToInt(f * 18f);
             for (int k = 0; k < specks; k++)  // crawling on the shell

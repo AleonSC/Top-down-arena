@@ -118,14 +118,12 @@ namespace Arena
             if (p.TpLaserT > 0f)
             {
                 float f = Mathf.Clamp01(p.TpLaserT / game.TpLaserTime(p));
-                Arc(p.Disp, r, 3f, new Rgba(1f, 1f, 1f, 0.15f), 16, a0, span);
-                Arc(p.Disp, r, 3f, Game.TpLaserColor.WithAlpha(0.9f), 16, a0, span * f);
+                IndRing(p.Disp, r, 3f, new Rgba(1f, 1f, 1f, 0.15f), 3f, Game.TpLaserColor.WithAlpha(0.9f), f, 16, a0, span);
             }
             else if (p.TpCd > 0f)
             {
                 float f = 1f - Mathf.Clamp01(p.TpCd / Mathf.Max(1f, Game.TpLaserCd - game.TpLaserTime(p)));
-                Arc(p.Disp, r, 2.5f, new Rgba(1f, 1f, 1f, 0.15f), 16, a0, span);
-                Arc(p.Disp, r, 2.5f, Game.TpLaserColor.WithAlpha(0.45f), 16, a0, span * f);
+                IndRing(p.Disp, r, 2.5f, new Rgba(1f, 1f, 1f, 0.15f), 2.5f, Game.TpLaserColor.WithAlpha(0.45f), f, 16, a0, span);
             }
         }
 

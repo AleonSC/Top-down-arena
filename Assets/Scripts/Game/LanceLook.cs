@@ -487,8 +487,7 @@ namespace Arena
             if (p.Id == game.MyId && game.LanceHookCd > 0f)  // Hook & Haul coming back: a ring filling under your feet
             {
                 float k = 1f - game.LanceHookCd / Game.HookCooldown;
-                Arc(p.Disp, p.Def.BodyR + 7f, 2f, new Rgba(1f, 1f, 1f, 0.1f), 28);
-                Arc(p.Disp, p.Def.BodyR + 7f, 2f, LnGlow.WithAlpha(0.6f), 28, -MathX.Pi / 2f, MathX.Tau * k);
+                IndRing(p.Disp, p.Def.BodyR + 7f, 2f, new Rgba(1f, 1f, 1f, 0.1f), 2f, LnGlow.WithAlpha(0.6f), k, 28);
             }
             int step = TwinBladesMotion.StepOf(p.Combo);
             if (step == 0 && !p.LancePrimed)
@@ -500,8 +499,7 @@ namespace Arena
                 float r = i == 3 ? 3.8f : 2.9f;
                 bool lit = i < step, glow = i == 3 && (p.LancePrimed || step == 3);
                 Rgba col = lit ? LnGlow : glow ? LnHot.WithAlpha(0.55f + 0.35f * Mathf.Sin(t * 14f)) : new Rgba(1f, 1f, 1f, 0.14f);
-                Polygon(at, (r + (glow ? 0.8f : 0.5f)) * 1.414f, 4, 0f, glow ? LnHot.WithAlpha(0.95f) : new Rgba(0f, 0f, 0f, 0.6f));  // (a square of side 2r turned to a diamond)
-                Polygon(at, r * 1.414f, 4, 0f, col);
+                IndOver(p, at, r * 1.414f, glow ? LnHot.WithAlpha(0.95f) : new Rgba(0f, 0f, 0f, 0.6f), (r + (glow ? 0.8f : 0.5f)) * 1.414f, col);  // (a square of side 2r turned to a diamond)
             }
         }
     }

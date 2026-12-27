@@ -329,6 +329,12 @@ namespace Arena
                 for (int i = 0; i < n; i++)
                 {
                     V2 at = p.Disp + new V2((i - (n - 1) / 2f) * (row == 0 ? 9f : 7.5f), y);
+                    if (Ef3D)  // (stones, growing as they're inked: Views/Models/Indicators.cs)
+                    {
+                        float ink = glyphInk[i];
+                        IndGem(at, size * (ink >= 1f ? 1.15f : 0.8f + 0.3f * ink), ink >= 1f ? c.WithAlpha(dim * a) : ink > 0f ? GlyphHot(mend).WithAlpha((0.35f + 0.5f * ink) * a) : c.WithAlpha(0.15f * a), 9f);
+                        continue;
+                    }
                     Polygon(at, size + 1f, 4, MathX.Pi / 2f, new Rgba(0.03f, 0.03f, 0.08f, 0.8f * a));
                     for (int k = 0; k < 4; k++)
                         Line(at + V2.FromAngle(MathX.Tau * k / 4f) * (size + 0.6f), at + V2.FromAngle(MathX.Tau * (k + 1) / 4f) * (size + 0.6f), 0.9f, c.WithAlpha(0.7f * dim * a));

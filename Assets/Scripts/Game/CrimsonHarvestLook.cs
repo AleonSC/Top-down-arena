@@ -167,6 +167,7 @@ namespace Arena
             Arc(at, R * 0.5f, 2.5f, new Rgba(1f, 0.82f, 0.84f, 0.55f * a), 40);  // the core
             Line(at + new V2(-14f, 0f), at + new V2(14f, 0f), 2.5f, new Rgba(1f, 0.82f, 0.84f, 0.7f * a));
             Line(at + new V2(0f, -14f), at + new V2(0f, 14f), 2.5f, new Rgba(1f, 0.82f, 0.84f, 0.7f * a));
+            IndWall(at, R, 14f, new Rgba(1f, 0.35f, 0.45f, 0.4f * a));
             EfUp();
             if (Ef3D)  // (from over your head, up and down onto it)
             {

@@ -366,6 +366,7 @@ namespace Arena
             {
                 float c = Mathf.Clamp01(p.TtCharge / Game.TtChargeFull), half = game.TtGustHalfOf(p, typhoon), reach = Game.TtGustReachOf(p);
                 TtCone(p.Disp, p.Aim, half, reach, col.WithAlpha(0.04f + 0.06f * c));
+                IndCone(p.Disp, p.Aim, half, p.Def.BodyR + 8f, reach * (0.15f + 0.85f * c), 10f + 12f * c, col.WithAlpha(0.2f + 0.2f * c));  // (the 3D view: sheets of wind along its edges)
                 for (int s = -1; s <= 1; s += 2)
                 {
                     V2 d = V2.FromAngle(p.Aim + s * half);
@@ -385,8 +386,11 @@ namespace Arena
             // Breeze over the head: a short arc that fills, gold and pulsing when full
             float f = p.TtBreeze / Game.TtBreezeMax, r = p.Def.BodyR + 11f, a0 = -MathX.Pi / 2f - 0.75f;
             V2 head = p.Disp;
-            Arc(head, r, 3f, new Rgba(0f, 0f, 0f, 0.35f), 16, a0, 1.5f);
-            if (f > 0f)
+            if (Ef3D)
+                IndRing(head, r, 3f, new Rgba(0f, 0f, 0f, 0.35f), 3f, typhoon ? Game.TtGold.WithAlpha(0.75f + 0.25f * Mathf.Sin(t * 8f)) : Game.TtWind.WithAlpha(0.85f), f, 16, a0, 1.5f);
+            else
+                Arc(head, r, 3f, new Rgba(0f, 0f, 0f, 0.35f), 16, a0, 1.5f);
+            if (f > 0f && !Ef3D)
                 Arc(head, r, 3f, (typhoon ? Game.TtGold.WithAlpha(0.75f + 0.25f * Mathf.Sin(t * 8f)) : Game.TtWind.WithAlpha(0.85f)), 16, a0, 1.5f * f);
             DrawTessenPips(p, t);
         }
@@ -405,8 +409,7 @@ namespace Arena
                 bool fin = i == Game.TtSteps - 1, lit = i < step, next = fin && step == Game.TtSteps - 1;
                 float r = fin ? 3.9f : 3f;
                 Rgba col = lit ? (fin ? Game.TtSun : Game.TtPaper) : next ? Game.TtSun.WithAlpha(0.55f + 0.45f * Mathf.Sin(t * 14f)) : new Rgba(1f, 1f, 1f, 0.15f);
-                Polygon(at, r + 1f, 4, 0f, new Rgba(0f, 0f, 0f, 0.55f));
-                Polygon(at, r, 4, 0f, col);
+                IndOver(p, at, r, new Rgba(0f, 0f, 0f, 0.55f), r + 1f, col);
             }
         }
 
