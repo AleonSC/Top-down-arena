@@ -353,16 +353,17 @@ namespace Arena
             Shake(0.05f + 0.11f * w + 0.01f * more);
         }
 
-        /// An Arc Knuckles punch connected (Core/ArcKnuckles.cs, KnuckleHitCue): a burst of blue sparks and a ring where it landed on
-        /// every screen; on the puncher's own, the picture holds and shakes, sized to the punch (a Flurry jab barely, the hammers,
-        /// the dash and a thrown enemy landing the most). More enemies caught shake a little more.
+        /// An Arc Knuckles blow connected (Core/ArcKnuckles.cs, KnuckleHitCue): sparks and a ring where it landed on every screen (the 3D view has its
+        /// own: KnuckleMoves.cs); on the puncher's own, the picture holds and shakes, sized to the blow (a Flurry punch barely, the hammers and the
+        /// Haymaker the most). More enemies caught shake a little more.
         void KnuckleHitFeel(Effect fx, bool mine)
         {
-            int kind = (int)fx.Pos2.Y, hits = Mathf.Max(1, Mathf.RoundToInt(fx.Radius));
+            int hits = Mathf.Max(1, Mathf.RoundToInt(fx.Radius));
+            var move = (KnuckleMove)((int)fx.Pos2.Y % 100);
             float more = Mathf.Min(3, hits - 1);
-            bool heavy = Game.KnuckleHeavyHit(kind), tiny = kind == 8 || kind == 15;
+            bool heavy = Game.KnuckleHeavyHit(move), tiny = move == KnuckleMove.Flurry;
             var col = fx.Color;
-            if (!fxReduced)
+            if (!fxReduced && !In3D)
             {
                 Sparks(fx.Pos, col, heavy ? 14 : tiny ? 4 : 8, heavy ? 340f : 240f, heavy ? 0.32f : 0.22f, heavy ? 2.6f : 2f);
                 Sparks(fx.Pos, new Rgba(0.93f, 0.98f, 1f), heavy ? 6 : 3, heavy ? 420f : 300f, 0.16f, 1.6f);
@@ -370,21 +371,18 @@ namespace Arena
             }
             if (!mine)
                 return;
-            switch (kind)
+            switch (move)
             {
-                case 6: Hold(0.1f + 0.01f * more, 0.2f); Shake(0.34f + 0.02f * more); break;      // Counter Hammer
-                case 7: Hold(0.07f, 0.15f); Shake(0.2f); break;                                   // the Rocket Dash's fist
-                case 8: Hold(0.012f, 0.05f); Shake(0.025f); break;                                // a Flurry jab
-                case 9: Hold(0.06f, 0.15f); Shake(0.18f + 0.02f * more); break;                   // the Rocket Punch
-                case 10: Hold(0.06f, 0.12f); Shake(0.15f); break;                                 // the Flurry's straight
-                case 11: Hold(0.08f, 0.15f); Shake(0.22f + 0.03f * more); break;                  // a thrown enemy landing
-                case 12: Hold(0.04f, 0.1f); Shake(0.08f + 0.01f * more); break;                   // the Pull Punch
-                case 13: Hold(0.045f, 0.12f); Shake(0.1f + 0.015f * more); break;                 // a Drive Punch
-                case 14: Hold(0.08f + 0.01f * more, 0.18f); Shake(0.22f + 0.02f * more); break;   // the Pin Punch
-                case 15: Hold(0.012f, 0.05f); Shake(0.025f); break;                               // a Barrage jab
-                case 16: Hold(0.06f, 0.12f); Shake(0.15f); break;                                 // the Barrage's straight
-                case 17: Hold(0.09f + 0.01f * more, 0.2f); Shake(0.28f + 0.02f * more); break;    // the Quake Punch
-                case 18: Hold(0.06f, 0.14f); Shake(0.18f); break;                                 // a Wall Slam
+                case KnuckleMove.Jab: Hold(0.025f, 0.1f); Shake(0.05f); break;
+                case KnuckleMove.Cross: Hold(0.04f, 0.1f); Shake(0.08f + 0.01f * more); break;
+                case KnuckleMove.Uppercut: Hold(0.075f + 0.01f * more, 0.15f); Shake(0.2f + 0.02f * more); break;
+                case KnuckleMove.Flurry: Hold(0.012f, 0.05f); Shake(0.025f); break;
+                case KnuckleMove.FlurryEnd: Hold(0.045f, 0.1f); Shake(0.12f); break;
+                case KnuckleMove.Hammer: Hold(0.1f + 0.01f * more, 0.2f); Shake(0.32f + 0.02f * more); break;
+                case KnuckleMove.Counter: Hold(0.1f + 0.01f * more, 0.2f); Shake(0.34f + 0.02f * more); break;
+                case KnuckleMove.ChainFist: Hold(0.05f, 0.1f); Shake(0.12f); break;
+                case KnuckleMove.Haymaker: Hold(0.11f, 0.2f); Shake(0.32f); break;
+                case KnuckleMove.Thrown: Hold(0.03f, 0.1f); Shake(0.12f); break;
             }
         }
 

@@ -5,9 +5,9 @@ namespace Arena
 {
     /// The overhead stack: what sits over a player's head, one row above another and clear of the body. From the bottom:
     /// the health bar (with the wound and Blood Debt on it), the Tank's Ironhide, then whichever extra bars are up (an Armor Drop vest, the
-    /// Juggernaut Suit, A Literal Tank, Iron Armadillo), then the name (Hud.cs). The stack starts above the outermost
+    /// Juggernaut Suit, A Literal Tank, Iron Armadillo), the Arc Knuckles' combo, then the name (Hud.cs). The stack starts above the outermost
     /// ring round the body (`OverheadClear`: Blood Debt, Cavalry Call, a Juggernaut's swell, a tank's hull,
-    /// a rolling Armadillo), so nothing in it covers the player. Each bar asks for its row with `OverheadRow`.
+    /// a rolling Armadillo, a knight up in the air), so nothing in it covers the player. Each bar asks for its row with `OverheadRow`.
     ///
     /// Settings > Gameplay > Health bars: which bodies show a health bar (you, teammates, enemies); all on by default.
     public partial class ArenaApp
@@ -26,6 +26,8 @@ namespace Arena
                 return r + 10f;  // the revive ring
             if (PvHeroes)  // (the 3D view's figures stand taller: a pointed hat, a halo)
                 clear = Mathf.Max(clear, r * (p.Kit == Kit.Elementalist ? 1.95f : p.Role == Role.Healer ? 1.75f : p.Kit == Kit.Knight || p.Role == Role.Tank ? 1.65f : 1.5f));
+            if (Pv3D && p.Weapon.Id == WeaponId.ArcKnuckles)
+                clear += KnBodyOf(p).Lift;  // (up in the air: Models/KnuckleMoves.cs)
             if (p.DebtT > 0f)
                 clear = Mathf.Max(clear, r + 11f);  // BloodDebtLook.cs: the window ring at r + 9
             if (p.UnbreakT > 0f)

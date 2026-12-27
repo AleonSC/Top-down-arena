@@ -1312,8 +1312,6 @@ namespace Arena
                 if (ba != null)
                     me.Pos = BaSeat(ba);  // on a Ballista: in its seat, behind the bow (Ballista.cs)
             }
-            if (me.Weapon.Id == WeaponId.ArcKnuckles && (me.KnuckleChain == 2 || me.KnuckleChain == 4 || me.KnuckleRooted) && DashT <= 0f)
-                move = V2.Zero;  // the Arc Knuckles' Flurry, Grab & Throw and Barrage: rooted while they run (ArcKnucklesChain.cs, ArcKnucklesBrawl.cs)
             if (me.Weapon.Id == WeaponId.Quarterstaff && me.StaffBeam && DashT <= 0f)
                 move = V2.Zero;  // the Quarterstaff's Lighthouse: planted while it burns (Quarterstaff.cs)
             bool oathClick = LocalOathPick(me, aimAt, input.Fire && !Bot, ref firing);  // Guardian's Oath: Fire picks the ally instead of shooting (GuardiansOath.cs)
@@ -1745,7 +1743,6 @@ namespace Arena
             }
             me.FiringSeen = firing;
             me.AimAt = aimAt;
-            me.KnuckleSteer = input.Steer;
             me.IsBot = Bot;
             if (IsHost)
             {
@@ -1776,7 +1773,6 @@ namespace Arena
                 w.Write(bowFocusOut);  // the release was a Focus shot (BowFocus.cs)
                 w.Write(me.Sprint);  // the Dodge's sprint, for the others' wake (Dodge.cs)
                 w.Write(Bot);
-                w.Write(me.KnuckleSteer);  // the Arc Knuckles' click wheel (ArcKnucklesBrawl.cs)
                 w.Write(snapClockSeen);  // the last snapshot we applied: the host holds snapshots back while we're behind (GameNet.cs SnapshotBehind)
                 w.Flush();
                 session.SendToHost(inputBuf.GetBuffer(), (int)inputBuf.Length);
@@ -1882,7 +1878,7 @@ namespace Arena
             TickLateAlts(dt);   // LateAlts.cs: the Alts of the weapons that had none
             TickFrostStrikes(dt);  // FrostLance.cs: the Frost Lance's chain, chill and Absolute Zero
             TickGreat(dt);      // Greatsword.cs: the chain forgetting its place
-            TickArcKnuckles(dt);  // ArcKnuckles.cs: an unused Counter Hammer fading
+            TickArcKnuckles(dt);  // ArcKnuckles.cs, ArcKnucklesChain.cs: the Chain Fist, coming down out of the air
             TickSteelWalls(dt);  // Knight.cs: Greatsword crescents stopping bullets
             TickStuckStars(dt);  // Ninja.cs: Shuriken stars falling out
             TickVines(dt);    // KitWeapons.cs: the Treant Rod's vine
@@ -2200,7 +2196,7 @@ namespace Arena
                 else if (p.Weapon.Id == WeaponId.TwinRifleAuto)
                     TickTwinAuto(p, dt);  // the guns aim and fire on their own, no trigger (TwinAuto.cs)
                 else if (p.Weapon.Id == WeaponId.ArcKnuckles)
-                    TickKnuckleFire(p, dt);  // a click is a move, held repeats, the Quake Punch charges while held (ArcKnucklesBrawl.cs)
+                    TickKnuckleFire(p, dt);  // a click is a move, held runs on (ArcKnuckles.cs)
                 else if (p.Weapon.Id != WeaponId.RadiantOrb && p.Weapon.Id != WeaponId.StaticShock && !IsFlameStream(p.Weapon.Id) && p.Weapon.Id != WeaponId.HiveCenser && !InGreatStar(p) && (FangBuffered(p, dt) || p.Firing) && !p.ParryActive && !p.RapierGuard && !p.HbRend && !p.RepelPull && !p.KusariWhirl && p.FireCd <= 0f && State != MatchState.GameOver && ImplodeReady(p))
                 {
                     p.FireCd = p.Weapon.FireInterval / FireRate(p);

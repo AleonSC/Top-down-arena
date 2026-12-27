@@ -3,258 +3,268 @@ using System.Collections.Generic;
 
 namespace Arena
 {
-    /// The Arc Knuckles' Rocket stance (Docs/ArcKnuckles.md; Docs/Mockups/gauntlets.html, "Full dash chain"). Fire's first click is the
-    /// Rocket Dash (ArcKnuckles.cs); one that hits something opens the chain, and each click is its next move (no timing: the chain
-    /// waits KnuckleRocketIdle for the click, then it's back to the dash):
-    ///   1. Flurry, where you landed: eight alternating jabs, then a straight. You're rooted while it runs.
-    ///   2. Grab & Throw: grab the Flurry's target (not a boss, and it must be close), swing it round once and throw it along your aim.
-    ///      It flies until it hits another enemy (both are hurt, the other one shoved and stunned) or runs out of distance.
-    ///   3. Rocket Punch: the lead fist fires off on its chain down a line, hitting everything on it, then reels back.
-    /// Player.KnuckleChain holds the stage (replicated: your own game roots you and shows the Fire prompt from it): 0 none, 1 the
-    /// Flurry's window, 2 the Flurry, 3 the grab's window, 4 the grab and throw, 5 the Rocket Punch's window, 6 the Rocket Punch.
-    /// A click that can't follow (a boss, the target gone), the wait running out, raising the parry or swapping stance ends it.
-    /// Each move is one effect (FxKind.KnuckleChain, Radius = id * 10 + move: 1 Flurry, 2 Grab & Throw, 3 Rocket Punch), drawn from
-    /// its age (Game/ArcKnucklesLook.cs); the grabbed enemy is carried by the host along KnuckleGrabFist, which the look shares.
+    /// The Arc Knuckles' Alt, Chain Fist (Docs/ArcKnuckles.md), on the weapon-action key: at any point in the combo, in the air too.
+    ///   out     the right gauntlet flies off on its chain at the enemy nearest the cursor (KnuckleChainTarget). A punch it cuts off before
+    ///           it landed is still the combo's next one
+    ///   hit     hurts and charges it; lightning jumps on to those round it (KnuckleShocks). Then the chain winds in:
+    ///             - an enemy comes to your fist, up in the air if you are
+    ///             - a heavy one, a boss or one that never moves stays, and you fly to it, untouchable
+    ///   then    for KnuckleHookTime the next click is the Haymaker: the enemy flies off through the others, hurting each. Heavies take
+    ///           more damage instead
+    /// The combo goes on from where it was. Player.KnuckleMove says which part of it runs, KnuckleTarget on whom.
     public partial class Game
     {
-        public const int FlurryJabs = 8;
-        public const float FlurryStart = 0.09f, FlurryGap = 0.085f, FlurryStraightAt = 0.79f, FlurryDur = 1.05f;
-        public const float FlurryJabMult = 0.5f, FlurryStraightMult = 20f / 12f, FlurryReach = 76f, FlurryWidth = 30f, FlurryStraightReach = 90f, FlurryStraightWidth = 30f, FlurryStraightKnock = 12f;
-        public const float GrabRange = 110f, GrabLatch = 0.10f, GrabPull = 0.22f, GrabRelease = 0.74f, GrabDur = 1.15f, GrabHold = 14f;
-        public const float KnuckleThrowSpeed = 520f, KnuckleThrowRange = 260f, KnuckleThrowMult = 20f / 12f, KnuckleThrowHitMult = 26f / 12f, KnuckleThrowKnock = 42f, KnuckleThrowStun = 0.5f;
-        public const float RocketPunchReach = 210f, RocketPunchWidth = 28f, RocketPunchAt = 0.26f, RocketPunchMult = 28f / 12f, RocketPunchKnock = 18f, RocketPunchDur = 0.9f, RocketPunchMaxReach = 300f, RocketPunchPast = 80f;
+        public const float KnuckleChainCd = 4f, KnuckleChainReach = 230f, KnuckleChainHalf = 1.05f;  // (half: rad either side of the way to the cursor)
+        public const float KnuckleChainWind = 0.1f, KnuckleChainSpeed = 1300f, KnuckleReelTime = 0.18f, KnuckleHookTime = 1.6f, KnuckleHookStun = 0.9f, KnuckleHoldOut = 12f;
+        public const float KnuckleChainMult = 1.2f, KnuckleShockMult = 0.4f, KnuckleShockR = 95f;
+        public const int KnuckleShocks = 3;
+        /// Pulled to a heavy one: how fast, the shortest and longest it takes, how near you stop, untouchable this much longer.
+        public const float KnuckleDragSpeed = 900f, KnuckleDragMin = 0.08f, KnuckleDragMax = 0.5f, KnuckleDragStop = 8f, KnuckleDragGrace = 0.08f;
+        public const float KnuckleHayLand = 0.08f, KnuckleHayDur = 0.45f, KnuckleHayMult = 2.2f, KnuckleHayHeavy = 1f, KnuckleHayR = 56f, KnuckleHayKnock = 60f;
+        /// The thrown enemy: its flight, what it does to each it meets, and to itself on a wall.
+        public const float KnuckleThrowSpeed = 640f, KnuckleThrowRange = 240f, KnuckleThrowMult = 1.1f, KnuckleThrowKnock = 40f, KnuckleThrowStun = 0.5f, KnuckleThrowWall = 0.6f;
 
-        /// The grabbing fist, `c` seconds into Grab & Throw, in front of the body (x along the aim at the grab, y across): it reaches,
-        /// pulls the enemy in, swings it all the way round (accelerating), then thrusts it forward on release.
-        public static V2 KnuckleGrabFist(float c)
-        {
-            if (c < GrabLatch)
-            {
-                float k = 1f - (1f - c / GrabLatch) * (1f - c / GrabLatch) * (1f - c / GrabLatch);
-                return new V2(17f + 33f * k, 13f - 11f * k);
-            }
-            if (c < GrabPull)
-            {
-                float k = (c - GrabLatch) / (GrabPull - GrabLatch);
-                k = k < 0.5f ? 2f * k * k : 1f - (-2f * k + 2f) * (-2f * k + 2f) / 2f;
-                return new V2(50f - 20f * k, 2f + 4f * k);
-            }
-            if (c < 0.72f)
-                return Rot(new V2(30f, 6f), KnuckleGrabSpin(c));
-            if (c < 0.80f)
-            {
-                float k = 1f - (1f - (c - 0.72f) / 0.08f) * (1f - (c - 0.72f) / 0.08f) * (1f - (c - 0.72f) / 0.08f);
-                return new V2(30f + 16f * k, 6f - 3f * k);
-            }
-            float u = Math.Min(1f, (c - 0.80f) / 0.35f);
-            u = u < 0.5f ? 2f * u * u : 1f - (-2f * u + 2f) * (-2f * u + 2f) / 2f;
-            return new V2(46f - 29f * u, 3f + 10f * u);
-        }
-
-        /// How far round the swing has turned, `c` seconds in (0 before it starts, a full turn by 0.72 s).
-        public static float KnuckleGrabSpin(float c) => c < GrabPull ? 0f : c >= 0.72f ? -MathX.Tau : -MathX.Tau * (float)Math.Pow((c - GrabPull) / 0.5f, 1.7f);
-
-        static V2 Rot(V2 p, float a) => new V2(p.X * (float)Math.Cos(a) - p.Y * (float)Math.Sin(a), p.X * (float)Math.Sin(a) + p.Y * (float)Math.Cos(a));
-
-        class GrabRun
+        class ChainRun
         {
             public int Owner, Target;
-            public float T, Aim;          // seconds since the press; the aim it was grabbed along
-            public V2 From;               // where the enemy was when the fist latched
-            public bool Flying, Done;
-            public V2 Pos, Dir;           // in flight
+            public float T, Fly;        // since this part began; when the fist gets there
+            public bool Reeling, Thrown;
+            public V2 From, Dir;        // where it was caught; the way it's thrown
             public float Flown;
+            public readonly HashSet<int> Hit = new HashSet<int>();
         }
+        readonly List<ChainRun> chainRuns = new List<ChainRun>();
 
-        readonly List<GrabRun> grabRuns = new List<GrabRun>();
-
-        /// Host: a press of the primary while a chain window is open (from FireArcKnuckles). True if it threw the chain's next move.
-        bool FireKnuckleChain(Player p, float aim, float dmg)
+        /// Host: a player's Chain Fist is flying out or reeling one in.
+        bool ChainOut(Player p)
         {
-            var w = p.Weapon;
-            Enemy locked;
-            bool hasLock = TryFoe(p.KnuckleTarget, out locked) && Targetable(locked);
-            if (hasLock && (p.KnuckleChain == 1 || p.KnuckleChain == 5))
-                aim = (locked.Pos - p.Pos).Angle;  // the Flurry and the Rocket Punch turn to the enemy the dash locked onto
-            switch (p.KnuckleChain)
-            {
-                case 1:  // the Flurry, where you landed
-                {
-                    p.KnuckleChain = 2;
-                    p.KnuckleChainT = 0f;
-                    p.FireCd = FlurryStraightAt;
-                    for (int i = 0; i < FlurryJabs; i++)
-                    {
-                        var s = KnuckleSwing(p, aim, FlurryReach, 0f, w.Damage * dmg * FlurryJabMult, FlurryStart + i * FlurryGap, 8);
-                        s.HalfWidth = FlurryWidth;
-                        s.Thrust = true;
-                        s.NoKnock = true;  // the jabs hold the target in reach for the straight (MeleeHit.cs)
-                    }
-                    var st = KnuckleSwing(p, aim, FlurryStraightReach, 0f, w.Damage * dmg * FlurryStraightMult, FlurryStraightAt, 10);
-                    st.HalfWidth = FlurryStraightWidth;
-                    st.Thrust = true;
-                    st.Heavy = true;
-                    st.Knock = FlurryStraightKnock;
-                    BroadcastFx(FxKind.KnuckleChain, p.Pos, p.Pos + V2.FromAngle(aim) * MeleeReach(p, FlurryReach), ArcBlue, p.Id * 10 + 1, FlurryDur, Sfx.None);
+            foreach (var r in chainRuns)
+                if (r.Owner == p.Id && !r.Thrown)
                     return true;
-                }
-                case 3:  // Grab & Throw: the Flurry's target, if it's still there, close and not a boss
-                {
-                    Enemy e;
-                    if (!TryFoe(p.KnuckleTarget, out e) || !Targetable(e) || e.Def.IsBoss || e.Pos.FartherThan(p.Pos, GrabRange + e.Radius))
-                    {
-                        EndKnuckleChain(p);
-                        return false;  // (the press throws a punch instead)
-                    }
-                    p.KnuckleChain = 4;
-                    p.KnuckleChainT = 0f;
-                    p.FireCd = GrabRelease;
-                    grabRuns.Add(new GrabRun { Owner = p.Id, Target = e.Id, Aim = aim, From = e.Pos });
-                    BroadcastFx(FxKind.KnuckleChain, p.Pos, p.Pos + V2.FromAngle(aim) * 60f, ArcBlue, p.Id * 10 + 2, GrabDur, Sfx.KnuckleGrab);
-                    return true;
-                }
-                case 5:  // the Rocket Punch, down the line
-                {
-                    p.KnuckleChain = 6;
-                    p.KnuckleChainT = 0f;
-                    p.FireCd = RocketPunchDur * 0.8f;
-                    float reach = hasLock ? Math.Max(RocketPunchReach, Math.Min(RocketPunchMaxReach, locked.Pos.DistanceTo(p.Pos) + locked.Radius + RocketPunchPast)) : RocketPunchReach;  // (on through it: the pile behind is hit too)
-                    var s = KnuckleSwing(p, aim, reach, 0f, w.Damage * dmg * RocketPunchMult, RocketPunchAt, 9);
-                    s.HalfWidth = RocketPunchWidth;
-                    s.Thrust = true;
-                    s.Heavy = true;
-                    s.Knock = RocketPunchKnock;
-                    s.Launch = LaunchAir;  // up in the air (Launch.cs)
-                    BroadcastFx(FxKind.KnuckleChain, p.Pos, p.Pos + V2.FromAngle(aim) * MeleeReach(p, reach), ArcBlue, p.Id * 10 + 3, RocketPunchDur, Sfx.KnuckleRocket);  // (Pos2: how far the fist flies)
-                    return true;
-                }
-            }
             return false;
         }
 
-        /// Host: the Rocket Dash's fist hit `target`: the Flurry's window opens.
-        void OpenKnuckleChain(Player p, Enemy target)
-        {
-            p.KnuckleChain = 1;  // (the dash locked onto it, or it was the first in the lane)
-            p.KnuckleChainT = 0f;
-            p.KnuckleTarget = target.Id;
-        }
+        /// How far a player's Chain Fist reaches (Live Wire: farther).
+        public static float KnuckleChainRange(Player p) => KnuckleChainReach * p.Stats.KnuckleChainMult;
 
-        /// Host: the chain is over (a window missed, the parry, the weapon put away); a grabbed enemy is let go where it is.
-        void EndKnuckleChain(Player p)
+        /// The enemy a Chain Fist goes for: in reach and in sight, on the cursor's side of you, the nearest to it; or null. Your own game
+        /// asks too, to mark it.
+        public Enemy KnuckleChainTarget(Player p, V2 cursor)
         {
-            p.KnuckleChain = 0;
-            p.KnuckleChainT = 0f;
-            foreach (var r in grabRuns)
-                if (r.Owner == p.Id)
-                    r.Done = true;
-        }
-
-        /// Host, every tick (from TickArcKnuckles): the windows close, the Flurry ends, the grabbed enemy is carried and thrown.
-        void TickKnuckleChain(Player p, float dt)
-        {
-            if (p.KnuckleChain == 0)
-                return;
-            if (p.Weapon.Id != WeaponId.ArcKnuckles || p.Downed || State == MatchState.GameOver)
+            Enemy best = null;
+            float bestD = float.MaxValue, way = (cursor - p.Pos).Length > 1f ? (cursor - p.Pos).Angle : p.Aim;
+            foreach (var e in Enemies.Values)
             {
-                EndKnuckleChain(p);
-                return;
+                if (!Targetable(e) || e.Pos.FartherThan(p.Pos, KnuckleChainRange(p) + e.Radius))
+                    continue;
+                float d = e.Pos.DistanceTo(cursor) - e.Radius;
+                if (d >= bestD || Math.Abs(MathX.WrapPi((e.Pos - p.Pos).Angle - way)) > KnuckleChainHalf && e.Pos.FartherThan(p.Pos, e.Radius + p.Def.BodyR + 10f))
+                    continue;
+                if (LayoutOn && SegBlocked(ActiveLayout, p.Pos, e.Pos, 0f))
+                    continue;
+                bestD = d;
+                best = e;
             }
-            p.KnuckleChainT += dt;
-            switch (p.KnuckleChain)
-            {
-                case 1:
-                case 3:
-                case 5:
-                    if (p.KnuckleChainT > KnuckleRocketIdle + (p.KnuckleChain == 1 ? Math.Max(0f, p.FireCd) : 0f))
-                        EndKnuckleChain(p);  // too long without a click: back to the dash (counted from when you can click: after the dash's flight)
-                    break;
-                case 2:
-                    if (p.KnuckleChainT >= FlurryStraightAt)
-                    {
-                        p.KnuckleChain = 3;  // the straight landed: the grab's window
-                        p.KnuckleChainT = 0f;
-                    }
-                    break;
-                case 6:
-                    if (p.KnuckleChainT >= RocketPunchDur)
-                        EndKnuckleChain(p);  // the fist is back: the chain is done
-                    break;
-            }
+            return best;
         }
 
-        /// Host, every tick: grabbed enemies carried round and thrown.
-        void TickGrabRuns(float dt)
+        /// Host: the weapon-action key with the Arc Knuckles.
+        void HostChainFist(Player p, V2 aimAt)
         {
-            for (int i = grabRuns.Count - 1; i >= 0; i--)
+            if (p.Weapon.Id != WeaponId.ArcKnuckles || p.KnuckleChainCd > 0f || p.Downed || p.StunT > 0f || p.ParryActive || p.SwallowT > 0f || State == MatchState.GameOver)
+                return;
+            p.KnuckleChainCd = KnuckleChainCd - 0.1f;  // (a guest's press may come a moment early)
+            if (!p.KnuckleLanded && p.KnuckleMove == KnuckleMove.Counter)
             {
-                var r = grabRuns[i];
-                Player p = null;
-                Enemy e = null;
-                if (r.Done || !Players.TryGetValue(r.Owner, out p) || !TryFoe(r.Target, out e) || e.Hp <= 0f)
+                p.KnuckleArmed = true;
+                p.KnuckleArmedT = KnuckleArmTime;
+            }
+            else if (!p.KnuckleLanded && p.KnuckleMove >= KnuckleMove.Jab && p.KnuckleMove <= KnuckleMove.Hammer)
+                p.KnuckleStep = (byte)(p.KnuckleMove - KnuckleMove.Jab);  // cut off before it landed: it's still to come
+            KnuckleTakeBack(p, false);
+            var e = KnuckleChainTarget(p, aimAt);
+            float gap = e != null ? Math.Max(0f, e.Pos.DistanceTo(p.Pos) - e.Radius - p.Def.BodyR) : KnuckleChainRange(p);
+            var run = new ChainRun { Owner = p.Id, Target = e != null ? e.Id : 0, Fly = KnuckleChainWind + gap / KnuckleChainSpeed };
+            chainRuns.RemoveAll(r => r.Owner == p.Id && !r.Thrown);
+            chainRuns.Add(run);
+            p.KnuckleHooked = false;
+            p.KnuckleTarget = run.Target;
+            KnuckleMoved(p, KnuckleMove.ChainFist);
+            p.FireCd = run.Fly + KnuckleReelTime;
+            KnuckleStayUp(p, p.FireCd);
+            BroadcastSound(Sfx.KnuckleRocket);
+        }
+
+        /// Host, every tick (from TickArcKnuckles).
+        void TickChainRuns(float dt)
+        {
+            for (int i = chainRuns.Count - 1; i >= 0; i--)
+            {
+                var r = chainRuns[i];
+                Player p;
+                if (!Players.TryGetValue(r.Owner, out p) || State == MatchState.GameOver)
                 {
-                    if (p != null && p.KnuckleChain == 4)
-                        EndKnuckleChain(p);  // (the enemy died in your hands)
-                    grabRuns.RemoveAt(i);
+                    chainRuns.RemoveAt(i);
                     continue;
                 }
+                Enemy e;
+                if (!TryFoe(r.Target, out e) || e.Hp <= 0f)
+                    e = null;
                 r.T += dt;
-                Stun(e, 0.2f);  // held: it can't move or shoot (Daze.cs)
-                e.KnockLeft = V2.Zero;
-                if (!r.Flying)
-                {
-                    if (r.T < GrabLatch)
-                        continue;  // the fist is still reaching
-                    V2 hold = KnuckleHoldPoint(p.Pos, r.Aim, r.T);
-                    float pull = Math.Min(1f, (r.T - GrabLatch) / (GrabPull - GrabLatch));
-                    KnuckleCarry(e, pull < 1f ? r.From + (hold - r.From) * pull : hold);  // (held against a wall, never through it)
-                    if (r.T >= GrabRelease)
-                    {
-                        r.Flying = true;  // let go, along where you aim now
-                        r.Pos = e.Pos;
-                        r.Dir = V2.FromAngle(p.Aim);
-                        BroadcastSound(Sfx.KnuckleThrow);
-                    }
-                    continue;
-                }
-                float step = KnuckleThrowSpeed * dt;
-                r.Flown += step;
-                bool wall = KnuckleCarry(e, e.Pos + r.Dir * step);  // a wall, pillar, crate or the arena's edge stops it
-                r.Pos = e.Pos;
-                Enemy into = null;
-                foreach (var o in Enemies.Values)
-                    if (o != e && Targetable(o) && o.Pos.WithinReach(e.Pos, o.Radius + e.Radius))
-                    {
-                        into = o;
-                        break;
-                    }
-                if (into == null && !wall && r.Flown < KnuckleThrowRange)
-                    continue;
-                float dmg = p.Weapon.Damage * p.Stats.DmgMult;
-                FangHurt(p, e, dmg * KnuckleThrowMult, e.Pos - r.Dir * 10f);  // (TwinBlades.cs: the hit through the on-hit pipeline)
-                Charge(e, p.Id);  // Charged.cs
-                if (into != null)
-                {
-                    FangHurt(p, into, dmg * KnuckleThrowHitMult, e.Pos);
-                    Charge(into, p.Id);
-                    if (!Heavy(into))
-                        KnockEnemy(into, r.Dir * KnuckleThrowKnock);
-                    if (!into.Def.IsBoss)
-                        Stun(into, KnuckleThrowStun);
-                }
-                e.FrozenT = 0f;
-                e.StunT = 0f;
-                KnockEnemy(e, (r.Dir * -1f + r.Dir.Orthogonal()) * 10f);  // it bounces off
-                BroadcastFx(FxKind.Ring, e.Pos, ArcBlue, e.Radius + 24f, 0.3f, Sfx.None);
-                KnuckleHitCue(p, 11, into != null ? 2 : 1, e.Pos);  // the landing: its crack, your hit-pause and shake
-                grabRuns.RemoveAt(i);
-                if (p.KnuckleChain == 4)
-                {
-                    p.KnuckleChain = 5;  // it landed: the Rocket Punch's window
-                    p.KnuckleChainT = 0f;
-                    p.FireCd = 0f;
-                }
+                bool on = r.Thrown ? e != null && KnuckleThrown(p, e, r, dt) : r.Reeling ? KnuckleReels(p, e, r) : r.T < r.Fly || KnuckleChainHits(p, e, r);
+                if (!on)
+                    chainRuns.Remove(r);
             }
+        }
+
+        /// The fist gets there. False: it's over (nothing there, a shield, or you're the one who flies).
+        bool KnuckleChainHits(Player p, Enemy e, ChainRun r)
+        {
+            bool shield = e != null && BlocksShot(e, p.Pos);
+            float hit = p.Weapon.Damage * p.Stats.DmgMult;
+            if (shield)
+            {
+                WearShield(e, hit * KnuckleChainMult);
+                BroadcastFx(FxKind.Spark, e.Pos + (p.Pos - e.Pos).Normalized() * e.Radius, ArcBlue, 14f, 0.2f, Sfx.KnuckleImpact);
+            }
+            if (e != null && !shield)
+            {
+                KnuckleHitCue(p, KnuckleMove.ChainFist, 1, e.Pos);
+                BroadcastSound(Sfx.KnuckleGrab);
+                KnuckleShock(p, e, hit * KnuckleShockMult);
+                Charge(e, p.Id);
+                FangHurt(p, e, hit * KnuckleChainMult, p.Pos);  // (TwinBlades.cs: the hit through the on-hit pipeline)
+            }
+            if (e == null || shield || e.Hp <= 0f)
+            {
+                KnuckleMoved(p, KnuckleMove.Return);
+                p.FireCd = 0.1f;
+                return false;
+            }
+            r.T = 0f;
+            r.From = e.Pos;
+            if (StaysDown(e) || e.Stand != null)  // it stays, you go
+            {
+                KnuckleMoved(p, KnuckleMove.Drag);
+                V2 dir = AwayFrom(e.Pos, p.Pos, V2.FromAngle(p.Aim));
+                p.KnuckleDashTo = ClampToArena(e.Pos - dir * (e.Radius + p.Def.BodyR + KnuckleDragStop), p.Def.BodyR);
+                p.KnuckleDashes++;
+                float t = Math.Max(KnuckleDragMin, p.KnuckleDashTo.DistanceTo(p.Pos) / KnuckleDragSpeed);
+                p.InvulnT = Math.Max(p.InvulnT, t + KnuckleDragGrace);
+                p.FireCd = t;
+                KnuckleHook(p, t);
+                return false;
+            }
+            KnuckleMoved(p, KnuckleMove.Reel);
+            p.FireCd = KnuckleReelTime;
+            if (p.KnuckleAir)
+                Launch(e, KnuckleReelTime + KnuckleHookTime * 0.5f, true);  // up to you (Launch.cs)
+            r.Reeling = true;
+            return true;
+        }
+
+        /// The chain's catch is at your fist, or you at it, in `after` s: the next click is the Haymaker.
+        void KnuckleHook(Player p, float after)
+        {
+            p.KnuckleHooked = true;
+            p.KnuckleHookT = after + KnuckleHookTime;
+            KnuckleStayUp(p, after);
+        }
+
+        /// Lightning from the one the fist hit to the nearest few round it.
+        void KnuckleShock(Player p, Enemy from, float dmg)
+        {
+            int n = 0;
+            foreach (var o in FoesInCircle(from.Pos, KnuckleShockR, by: p.Id))
+            {
+                if (o == from || o.Hp <= 0f)
+                    continue;
+                BroadcastFx(FxKind.KnuckleArc, from.Pos, o.Pos, ArcBlue, o.Radius, 0.3f, Sfx.None);
+                Charge(o, p.Id);
+                FangHurt(p, o, dmg, from.Pos);
+                if (++n >= KnuckleShocks)
+                    break;
+            }
+        }
+
+        /// The chain winds in: the enemy to just ahead of your fist, wherever you are by then. False: it's there.
+        bool KnuckleReels(Player p, Enemy e, ChainRun r)
+        {
+            if (e == null)
+                return false;
+            float u = Math.Min(1f, r.T / KnuckleReelTime);
+            V2 hold = p.Pos + V2.FromAngle(p.Aim) * (p.Def.BodyR + e.Radius + KnuckleHoldOut);
+            e.KnockLeft = V2.Zero;
+            KnuckleCarry(e, r.From + (hold - r.From) * (u * u * (3f - 2f * u)));  // (held against a wall, never through it)
+            Stun(e, u < 1f ? 0.2f : KnuckleHookStun);
+            if (u < 1f)
+                return true;
+            KnuckleHook(p, 0f);
+            return false;
+        }
+
+        // --- The Haymaker -----------------------------------------------------------------------------------------------------
+
+        void FireHaymaker(Player p, float aim, float dmg)
+        {
+            float pace = KnucklePace(p);
+            Enemy e;
+            if (TryFoe(p.KnuckleTarget, out e) && e.Pos.CloserThan(p.Pos, KnuckleAhead + KnuckleHayR + e.Radius) && e.Pos.FartherThan(p.Pos, 1f))
+                aim = (e.Pos - p.Pos).Angle;
+            p.KnuckleHooked = false;
+            KnuckleMoved(p, KnuckleMove.Haymaker);
+            p.FireCd = KnuckleHayDur / pace;
+            KnuckleStayUp(p, p.FireCd);
+            var s = KnuckleBlast(p, aim, KnuckleHayR, p.Weapon.Damage * dmg * KnuckleHayMult, KnuckleHayLand / pace, KnuckleMove.Haymaker);
+            s.Knock = KnuckleHayKnock;
+            s.Heavy = true;
+            BroadcastSound(Sfx.KnuckleThrow);
+        }
+
+        /// The Haymaker hits what the chain caught (from KnuckleHitExtra).
+        void KnuckleThrow(Player p, Enemy e, Swing s)
+        {
+            p.KnuckleTarget = 0;
+            if (StaysDown(e) || e.Stand != null)
+                FangHurt(p, e, s.Dmg / KnuckleHayMult * KnuckleHayHeavy, p.Pos);
+            else
+            {
+                Launch(e, KnuckleThrowRange / KnuckleThrowSpeed, true);  // (tumbling over their heads)
+                chainRuns.Add(new ChainRun { Owner = p.Id, Target = e.Id, Thrown = true, Dir = V2.FromAngle(s.Aim) });
+            }
+        }
+
+        /// It flies, bowling over what it meets, to the end of its range, a wall or something too heavy. False: it's landed.
+        bool KnuckleThrown(Player p, Enemy e, ChainRun r, float dt)
+        {
+            float step = KnuckleThrowSpeed * dt, hit = p.Weapon.Damage * p.Stats.DmgMult;
+            r.Flown += step;
+            e.KnockLeft = V2.Zero;
+            Stun(e, 0.3f);
+            bool wall = KnuckleCarry(e, e.Pos + r.Dir * step), heavy = false;
+            foreach (var o in FoesInCircle(e.Pos, e.Radius + 4f, by: p.Id))
+            {
+                if (o == e || o.Hp <= 0f || !r.Hit.Add(o.Id))
+                    continue;
+                KnuckleHitCue(p, KnuckleMove.Thrown, 1, o.Pos);
+                Charge(o, p.Id);
+                FangHurt(p, o, hit * KnuckleThrowMult, e.Pos);
+                if (!o.Def.IsBoss)
+                    Stun(o, KnuckleThrowStun);
+                if (Heavy(o))
+                    heavy = true;
+                else
+                    KnockEnemy(o, (AwayFrom(o.Pos, e.Pos, r.Dir) + r.Dir).Normalized() * KnuckleThrowKnock);
+            }
+            if (!wall && !heavy && r.Flown < KnuckleThrowRange)
+                return true;
+            if (wall || heavy)
+            {
+                KnuckleHitCue(p, KnuckleMove.Thrown, 1, e.Pos);
+                FangHurt(p, e, hit * KnuckleThrowWall, e.Pos - r.Dir * 10f);
+                Stun(e, KnuckleThrowStun);
+            }
+            return false;
         }
 
         /// Moves a held or thrown enemy toward `to` in short steps, each kept inside the arena and out of walls, pillars and crates,
@@ -282,12 +292,62 @@ namespace Arena
             return false;
         }
 
-        /// Where the held enemy is, `c` seconds into Grab & Throw: just beyond the grabbing fist.
-        public static V2 KnuckleHoldPoint(V2 body, float aim, float c)
+        // --- Your own game ------------------------------------------------------------------------------------------------------
+
+        int knuckleDashesSeen = -1;
+        float knuckleChainLocalCd, knuckleChainWant;
+        public float ChainFistLocalCd => knuckleChainLocalCd;
+
+        /// Every tick: the Chain Fist on the weapon-action key (a press a moment early is kept), and its chain pulling you to a heavy one.
+        /// Returns true while the Arc Knuckles are out (nothing else uses the key then).
+        bool LocalArcKnuckles(Player me, V2 aimAt, bool pressed, float dt)
         {
-            V2 f = Rot(KnuckleGrabFist(c), aim);
-            float len = f.Length;
-            return body + (len > 0.01f ? f + f * (GrabHold / len) : f);
+            knuckleChainLocalCd = Math.Max(0f, knuckleChainLocalCd - dt);
+            knuckleChainWant = pressed ? KnuckleClickBuffer : Math.Max(0f, knuckleChainWant - dt);
+            bool knuckles = me.Weapon.Id == WeaponId.ArcKnuckles;
+            if (!knuckles || knuckleDashesSeen < 0)
+                knuckleDashesSeen = me.KnuckleDashes;  // (picking the weapon up never replays an old count)
+            if (!knuckles || me.Downed || me.StunT > 0f)
+            {
+                knuckleDashesSeen = me.KnuckleDashes;
+                knuckleChainWant = 0f;
+                return knuckles;
+            }
+            if (me.KnuckleDashes != knuckleDashesSeen)
+            {
+                knuckleDashesSeen = me.KnuckleDashes;
+                V2 d = me.KnuckleDashTo - me.Pos;  // where the host has you end
+                float len = d.Length;
+                if (len > 1f)
+                {
+                    int n = Math.Max(1, (int)Math.Ceiling(Math.Min(len / KnuckleDragSpeed, KnuckleDragMax) / dt));  // (whole ticks: it ends right at them, not in them)
+                    dashSpeed = len / (n * dt);
+                    DashDir = d / len;
+                    DashT = (n - 0.5f) * dt;
+                }
+            }
+            if (knuckleChainWant <= 0f || knuckleChainLocalCd > 0f || me.Parrying)
+                return true;
+            knuckleChainWant = 0f;
+            knuckleChainLocalCd = KnuckleChainCd;
+            if (IsHost)
+                HostWeaponDash(MyId, WeaponAlt.ChainFist, aimAt);
+            else
+            {
+                var w = Proto.Begin(Msg.WeaponDash);
+                w.Write(WeaponAlt.ChainFist);
+                w.Write(aimAt);
+                session.SendToHost(Proto.End(w));
+            }
+            return true;
+        }
+
+        /// WeaponDef.BotAlt (BotWeaponAlt.cs): Chain Fist at one out of its fists' reach, or into a crowd; not onto a heavy one while in trouble.
+        static bool ArcKnucklesBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
+        {
+            var e = v.ShootAt;
+            return e != null && !v.Me.Parrying && g.Tap(g.ChainFistLocalCd <= 0f && v.ShootD < KnuckleChainRange(v.Me)
+                && (v.ShootD > 80f || v.Near >= 2 || Heavy(e)) && !(Heavy(e) && g.BotDanger > 2f), 1f);
         }
     }
 }

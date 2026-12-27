@@ -1481,20 +1481,7 @@ static partial class Shot {
     }
     if (Environment.GetEnvironmentVariable("REVOLVER") != null) { me.Weapon = Defs.Weapon(Role.Healer, Kit.Soldier, 1); me.RevCocked = Environment.GetEnvironmentVariable("REVOLVER") != "pull"; me.RevCockT = me.RevCocked ? 0f : 0.07f; var rv = Environment.GetEnvironmentVariable("REVOLVER").Split(','); if (rv[0] == "charge") { me.RevStep = Game.RevCharge; me.RevCharge = (byte)(rv.Length > 1 ? int.Parse(rv[1]) : 3); } if (rv[0] == "cool") { me.RevWhipCd = 1f; me.RevFanReload = 0.6f; } host.Game.Bot = false; me.Pos = me.Disp = new V2(800f, 450f); }  // REVOLVER=1 cocked, pull: the hammer coming back, charge[,n]: n Fan the Hammer rounds loaded, cool: the whip and the fan cooling down
   }
-  // KNWHEEL=r|l|u|d|c: your Arc Knuckles' click wheel open up and to the right of you, the cursor on that side of it (c: its centre).
-  static void KnuckleWheelScene() {
-    string kw = Environment.GetEnvironmentVariable("KNWHEEL");
-    if (kw == null) return;
-    var me = host.Game.Me;
-    float ws = 1280f / Game.Width;
-    V2 at = me.Pos + new V2(150f, -60f), c = new V2(at.X * ws, 720f - at.Y * ws);
-    set("knWheelOpen", true);
-    set("knWheelAt", c);
-    V2 off = kw == "r" ? new V2(40f, 0f) : kw == "l" ? new V2(-40f, 0f) : kw == "u" ? new V2(0f, 40f) : kw == "d" ? new V2(0f, -40f) : V2.Zero;
-    Input.mousePosition = new Vector3(c.X + off.X, c.Y + off.Y, 0f);
-  }
   static void ArenaScenes() {
-    KnuckleWheelScene();  // KNWHEEL=r|l|u|d|c: the Arc Knuckles' click wheel open, the cursor on that side (with SWINGW=ArcKnuckles MOVE=<1-7>)
     OverlaysScene();  // OVERLAYS=<role>|all [OVERBARS=1] (ShotOverlays.cs)
     DuelistSheetScene();  // DUELSHEET=<1-8>|all (ShotDuelist.cs)
     HoldingCellScene();  // HOLDCELL=<s> [HOLDCELLS=2], HOLDLOCK=1, HOLDNET=<s> (ShotHoldingCell.cs)
@@ -2827,39 +2814,16 @@ static partial class Shot {
             gm.Effects.Add(new Effect { Kind = FxKind.CenserStep, Pos = me.Pos, Pos2 = me.Pos + V2.FromAngle(me.Aim) * cr, Color = Game.CenserGold, Radius = me.Id * 10 + ci, T = st, Dur = CenserMotion.Steps[ci - 1].Dur + CenserMotion.Recover }); }
           break;
         }
-        case WeaponId.ArcKnuckles:  // KNUCKLESTEP=1..5 a punch's look (1 jab, 2 cross, 3 Pin Punch, 4 Quake Punch, 5 Counter Hammer; default 1), 0 the guard; dash a Slip Dash / Rocket Dash; flurry|grab|punch the Rocket chain (flurry is the Barrage too), prompt its wait for a click; MOVE=<0-7> the Brawl move next (its pips; ROCKET=1 the Rocket stance); CHARGE=<0-1> the Quake Punch's charge ring; ARMED=1 the Counter Hammer armed; SWING = seconds after the press
+        case WeaponId.ArcKnuckles:  // KNUCKLEMOVE=<a KnuckleMove> (default Jab), SWING seconds into it; COMBO=<0-4> the pips; AIR=1 up in the air; ARMED=1, HOOKED=1 gold; the Chain Fist and its reel take the nearest enemy
         {
-          string kns = Environment.GetEnvironmentVariable("KNUCKLESTEP") ?? "1";
-          me.KnuckleArmed = Environment.GetEnvironmentVariable("ARMED") == "1";
-          me.KnuckleStance = (byte)(Environment.GetEnvironmentVariable("ROCKET") == "1" ? 1 : 0);
-          me.KnuckleMove = byte.Parse(Environment.GetEnvironmentVariable("MOVE") ?? "0");
-          me.KnuckleCharge = (byte)Math.Round(255f * float.Parse(Environment.GetEnvironmentVariable("CHARGE") ?? "0", System.Globalization.CultureInfo.InvariantCulture));
-          if (kns == "dash")  // a dash, SWING = seconds after the press: you part-way along it
-          {
-            V2 d0 = me.Pos - V2.FromAngle(me.Aim) * Game.KnuckleDashLen * Math.Min(1f, st / Game.KnuckleDashTime), d1 = d0 + V2.FromAngle(me.Aim) * Game.KnuckleDashLen;
-            gm.Effects.Add(new Effect { Kind = FxKind.KnuckleDash, Pos = d0, Pos2 = d1, Color = Game.ArcBlue, Radius = me.Id, T = st, Dur = Game.KnuckleDashTime + Game.KnuckleDashFxAfter });
-            break;
-          }
-          if (kns == "flurry" || kns == "grab" || kns == "punch" || kns == "prompt")  // the Rocket chain (SWING = seconds into the move); prompt: waiting for the click
-          {
-            if (kns == "prompt") { me.KnuckleChain = 1; break; }
-            int mv = kns == "flurry" ? 1 : kns == "grab" ? 2 : 3;
-            me.KnuckleChain = (byte)(mv * 2);
-            gm.Effects.Add(new Effect { Kind = FxKind.KnuckleChain, Pos = me.Pos, Pos2 = me.Pos + V2.FromAngle(me.Aim) * (mv == 3 ? Game.RocketPunchReach : 60f), Color = Game.ArcBlue, Radius = me.Id * 10 + mv, T = st, Dur = mv == 1 ? Game.FlurryDur : mv == 2 ? Game.GrabDur : Game.RocketPunchDur });
-            if (mv == 2 && st >= Game.GrabLatch)  // the grabbed enemy beside the fist (thrown along the aim after the release)
-            {
-              Enemy held = null; foreach (var en in gm.Enemies.Values) if (!en.Def.IsBoss) { held = en; break; }
-              if (held != null) { V2 hp = st < Game.GrabRelease ? Game.KnuckleHoldPoint(me.Pos, me.Aim, st) : Game.KnuckleHoldPoint(me.Pos, me.Aim, Game.GrabRelease) + V2.FromAngle(me.Aim) * Game.KnuckleThrowSpeed * (st - Game.GrabRelease); held.Pos = held.Disp = hp; }
-            }
-            break;
-          }
-          int kn = int.Parse(kns);
-          if (kn > 0)
-          {
-            float far = kn == 4 ? Game.KnuckleQuakeR1 : kn == 5 ? Game.KnuckleHammerAt : Math.Min(reach, 110f);
-            bool full = kn == 4 && Environment.GetEnvironmentVariable("FULL") == "1";
-            gm.Effects.Add(new Effect { Kind = FxKind.KnuckleStep, Pos = me.Pos, Pos2 = me.Pos + V2.FromAngle(me.Aim) * far, Color = kn == 5 || full ? Game.ArcGold : Game.ArcBlue, Radius = me.Id * 10 + kn, T = st, Dur = kn >= 4 ? Game.KnuckleLand[kn - 1] + 0.7f + Game.KnuckleAftershock * int.Parse(Environment.GetEnvironmentVariable("EXTRA") ?? "0") : Game.KnuckleDur[kn - 1] });  // EXTRA=<n>: the slam's aftershocks
-          }
+          me.KnuckleArmed = Environment.GetEnvironmentVariable("ARMED") == "1"; me.KnuckleHooked = Environment.GetEnvironmentVariable("HOOKED") == "1"; me.KnuckleAir = Environment.GetEnvironmentVariable("AIR") == "1";
+          me.KnuckleStep = byte.Parse(Environment.GetEnvironmentVariable("COMBO") ?? "0");
+          var move = (KnuckleMove)Enum.Parse(typeof(KnuckleMove), Environment.GetEnvironmentVariable("KNUCKLEMOVE") ?? "Jab");
+          if (move == KnuckleMove.ChainFist || move == KnuckleMove.Reel) { Enemy near = null; foreach (var en in gm.Enemies.Values) if (near == null || en.Pos.DistanceTo(me.Pos) < near.Pos.DistanceTo(me.Pos)) near = en; me.KnuckleTarget = near != null ? near.Id : 0; }
+          var tick = typeof(ArenaApp).GetMethod("KnTick", BindingFlags.NonPublic | BindingFlags.Instance); var clock = typeof(ArenaApp).GetField("juiceClock", f2);
+          tick.Invoke(app, new object[] { me }); me.KnuckleMove = move; me.KnuckleCount++;
+          for (float at = 0f; at < st + 0.001f; at += 0.01f) { tick.Invoke(app, new object[] { me }); clock.SetValue(app, (float)clock.GetValue(app) + 0.01f); }
+          if (move == KnuckleMove.Hammer || move == KnuckleMove.Counter) { float r = move == KnuckleMove.Hammer ? Game.KnuckleHammerR : Game.KnuckleCounterR, land = move == KnuckleMove.Hammer ? Game.KnuckleLand[4] : Game.KnuckleCounterLand; if (st >= land) gm.Effects.Add(new Effect { Kind = FxKind.KnuckleSlam, Pos = me.Pos + V2.FromAngle(me.Aim) * Game.KnuckleAhead, Color = Game.ArcGold, Radius = r, T = st - land, Dur = 1.3f }); }
           break;
         }
         case WeaponId.TwinBlades:  // TWINSTEP=1..5 a step of the Crescent Waltz (default 1), TWINSTEP=fang Twin Fang's wind-up (SWING = seconds after the click; past the release the pair spins 180 px out along the aim)

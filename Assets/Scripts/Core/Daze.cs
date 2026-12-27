@@ -24,7 +24,7 @@ namespace Arena
         }
 
         /// Stun `e` for `t` s: it can't move or shoot (as FrozenT holds it), but it isn't frozen: no ice block, frost tint or chill,
-        /// just the daze stars over its head (the Arc Knuckles' Uppercut, Twin Hammer, grab and throw).
+        /// just the daze stars over its head (the Arc Knuckles' hammers, Chain Fist and thrown enemies).
         void Stun(Enemy e, float t)
         {
             e.FrozenT = Math.Max(e.FrozenT, t);

@@ -146,7 +146,7 @@ namespace Arena
             if (FallLean())
                 return;  // (down a pit: Views/ThreeD/ThreeDFalls.cs)
             if (KtBodyLean(p))
-                return;  // (the Katana's moves: Views/Models/KatanaMoves.cs)
+                return;  // (the Katana's and the Arc Knuckles' moves: Views/Models/KatanaMoves.cs)
             if (DodgeLean(p))
                 return;  // (its class's move: DodgeLook.cs)
             if (FxCalm || p == null || p.Downed || pwSalt != 0 || !feel.TryGetValue(p.Id, out var s) || Mathf.Abs(s.S) < 0.01f)

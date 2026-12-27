@@ -762,7 +762,6 @@ namespace Arena
                 SwapWeapon = wantSwap,
                 DodgeHeld = dodgeKey < 0 ? Keybinds.Held(KeyAction.Dodge) : Keybinds.MoveHeld((KeyAction)dodgeKey),
             };
-            input.Steer = KnuckleWheelSteer(input.Fire);  // the Arc Knuckles' click wheel (ArcKnucklesWheel.cs)
             wantDodge = false;
             wantSwap = false;
             for (int i = 0; i < wantAbility.Length; i++)
@@ -855,7 +854,17 @@ namespace Arena
             RefreshCull();  // WorldRenderer.cs
         }
 
-        V2 MouseArena() => ViewAim(out V2 viewAt) ? viewAt : ScreenToArena(new V2(Input.mousePosition.x, Input.mousePosition.y));  // (+ the camera lean, CameraLean.cs; the scroll-wheel zoom, CameraZoom.cs; a charge weapon's draw zoom, ChargeCameraFx.cs: ArcKnucklesWheel.cs)
+        V2 MouseArena() => ViewAim(out V2 viewAt) ? viewAt : ScreenToArena(new V2(Input.mousePosition.x, Input.mousePosition.y));  // (+ the camera lean, CameraLean.cs; the scroll-wheel zoom, CameraZoom.cs; a charge weapon's draw zoom, ChargeCameraFx.cs: ScreenToArena, below)
+
+        static V2 MouseScreen => new V2(Input.mousePosition.x, Input.mousePosition.y);
+
+        /// The point in the arena under a point on the screen (the cursor's math, MouseArena).
+        V2 ScreenToArena(V2 m)
+        {
+            float ws = scale * WorldToUi;
+            V2 s = new V2((m.X - offX) / ws, (UnityEngine.Screen.height - m.Y - offY) / ws) + lean;
+            return ChargeCamUnpunch(CamZoomed ? UnzoomPoint(s) : s);
+        }
 
         // --- Menus and HUD (IMGUI, arena coordinates) --------------------------
 

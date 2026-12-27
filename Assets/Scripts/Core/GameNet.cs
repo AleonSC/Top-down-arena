@@ -21,7 +21,6 @@ namespace Arena
             bool focus = r.ReadBoolean();
             byte sprint = r.ReadByte();
             bool bot = r.ReadBoolean();
-            byte steer = r.ReadByte();
             float acked = r.ReadSingle();  // the host clock of the last snapshot this guest applied (SnapshotBehind)
             if (Finite(acked))
                 snapAcked[peer] = acked;
@@ -42,7 +41,6 @@ namespace Arena
             p.AimAt = aimAt;
             p.IsBot = bot;
             p.Firing = firing;
-            p.KnuckleSteer = steer;
             p.Parrying = parry;
             p.Sprint = p.Downed ? (byte)0 : sprint;  // only a look: the owner's game moves it
         }

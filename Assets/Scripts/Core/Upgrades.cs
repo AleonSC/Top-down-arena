@@ -350,7 +350,7 @@ namespace Arena
         public float FangTimeMult = 1f, FangDmgMult = 1f;                  // Twin Blades: Whirling Sabres
         public float WheelRangeMult = 1f, WheelDmgMult = 1f;               // Greatsword: Lunar Arc (the Moonwheel)
         public int SkewerBonus; public float TempoHoldBonus;               // Rapier: Duelist's Edge
-        public float KnuckleDashMult = 1f, KnuckleStunBonus;               // Arc Knuckles: Live Wire
+        public float KnuckleChainMult = 1f, KnuckleStunBonus;               // Arc Knuckles: Live Wire
         // Ninja weapon cards (Docs/UpgradePools.md step 8)
         public float KusariReachMult = 1f, KusariStunBonus;                // Kusarigama: Heavy Weight
         public float BoKnockMult = 1f, BoSpinDmgMult = 1f;                 // Bo Staff: Iron Bo

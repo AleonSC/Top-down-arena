@@ -81,8 +81,7 @@ Assets/Resources/Views/<View>/   any textures/materials a view needs (none yet)
 5. **First person, fully playable**: audit and fix what doesn't work yet (ground-targeted abilities and their reticles,
    dashes and leaps, melee reach, interact prompts, map and minimap, downed/spectating, teammates' markers, menus and the
    cursor lock); a test per fix where it touches input. **First pass built** (the owner's picks from the audit): the ping,
-   gadget, emote and Arc Knuckles wheels free the pointer while open (they were stuck on the locked mouse) and Arc
-   Knuckles' wheel lies round you turned with the camera; teammates out of view get a chevron and name on the crosshair
+   gadget and emote wheels free the pointer while open (they were stuck on the locked mouse); teammates out of view get a chevron and name on the crosshair
    ring (red when downed); hover names pick the standing body under the crosshair; Settings: field of view (60–100°) and
    invert mouse Y. No tests: these are all in the Unity front end, which the SimTest suites don't build. Still to audit:
    ground-targeted reticles at long range, dashes and leaps, interact prompts, downed. **Second pass built**: a ring on

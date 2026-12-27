@@ -62,9 +62,7 @@ namespace Arena
         public float HamAcross;       // the way a Swing stance sweep bats what it hits (HamKnockDir)
         public byte Halberd;          // a Reaper's Wheel step (1-4; Halberd.cs): the parry takes back one still winding up
         public byte Bulwark;          // a Bulwark Barrier hit (1-3 the chain, 4 the Shield Bash; BulwarkBarrier.cs): the parry takes back a chain step still winding up
-        public byte Knuckle;          // an Arc Knuckles hit (its KnuckleHitCue kind; ArcKnuckles.cs): the parry takes back one still winding up
-        public V2 KnuckleKnock;       // a Drive Punch: what it hits is sent this far this way (ArcKnucklesBrawl.cs)
-        public int OnlyEnemy;         // != 0: hits only this enemy (the Arc Knuckles' locked-on Rocket Dash)
+        public byte Knuckle;          // an Arc Knuckles hit (its KnuckleMove; ArcKnuckles.cs): the parry takes back one still winding up
         public bool Nun;              // a Nunchaku hit (Nunchaku.cs): a stick landing sounds Sfx.NunHit
         public byte Tessen;           // a Twin Tessen step (1-5, 6 the Petal Spin's second turn; TwinTessen.cs): Breeze, its healing and petals
         public byte Vg;               // a Vowguard hit (Vowguard.cs): 1 a Valor link (lights Faith), 2 any other; the parry and the switch take back one still winding up
@@ -186,7 +184,7 @@ namespace Arena
                     FireVowguard(p, aim, dmg, extra);  // the next step of the stance's chain (Vowguard.cs)
                     break;
                 case WeaponId.ArcKnuckles:
-                    FireArcKnuckles(p, aim, dmg, extra);  // the next punch, or the Counter Hammer (ArcKnuckles.cs)
+                    FireArcKnuckles(p, aim, dmg, extra);  // the next punch, the Haymaker or the Counter Hammer (ArcKnuckles.cs)
                     break;
                 case WeaponId.Rapier:
                 {
@@ -448,10 +446,6 @@ namespace Arena
                 foreach (var e in hits)
                     e.SweepMark = s.Sweep;
             }
-            if (s.OnlyEnemy != 0)
-                for (int i = hits.Count - 1; i >= 0; i--)
-                    if (hits[i].Id != s.OnlyEnemy)
-                        hits.RemoveAt(i);  // a locked-on hit (the Arc Knuckles' Rocket Dash)
             if (s.MaxTargets > 0 && hits.Count > s.MaxTargets)
             {
                 swingByDist.Origin = origin;
@@ -492,10 +486,8 @@ namespace Arena
                 BroadcastSound(Sfx.NunHit);  // a Nunchaku stick landed (the step's own sound was sent at the press)
             if (s.Rapier && hits.Count > 0)
                 RapierGainTempo(p, hits.Count);
-            if (s.Knuckle == 7)
-                KnuckleDashLanded(p, hits);  // the Arc Knuckles' Rocket Dash (ArcKnuckles.cs)
-            else if (s.Knuckle > 0 && hits.Count > 0)
-                KnuckleHitCue(p, s.Knuckle, hits.Count, hits[0].Pos);  // an Arc Knuckles punch connected: its crack, your hit-pause and shake  // a stack of Tempo for every enemy the thrust hits (Rapier.cs)
+            if (s.Knuckle > 0)
+                KnuckleLands(p, s, hits);  // an Arc Knuckles blow: up in the air, down again, its crack, your hit-pause and shake (ArcKnuckles.cs)
             int healed = 0;
             foreach (var e in hits)
             {
@@ -506,10 +498,7 @@ namespace Arena
                 dmg *= NinjaHitMult(p.Id, Defs.KnightSlash, e);  // Vanish's ambush (Ninja.cs)
                 HurtEnemy(e, dmg, p.Id);
                 if (s.Knuckle > 0)
-                {
-                    Charge(e, p.Id);  // an Arc Knuckles punch or Rocket Dash charges what it hits (Charged.cs)
-                    KnuckleHitExtra(p, s, e);  // a Drive Punch's steered shove, the Pin Punch's stop, the Barrage's held stun (ArcKnucklesBrawl.cs)
-                }
+                    KnuckleHitExtra(p, s, e);  // charged; kept up, driven down or thrown (ArcKnuckles.cs)
                 Daze(e);  // a melee hit: it can't hit back for a split second (Daze.cs)
                 float knock = MeleeKnockOf(s, p);  // by the weapon's size, unless the move has its own (MeleeHit.cs)
                 ModHit(e, p.Id, dmg, Defs.KnightSlash, dir, s.Slow);
@@ -729,8 +718,8 @@ namespace Arena
                 Desc = "Primary Fire: A ten-step sword combo that drags in, stuns, leaps, throws enemies in the air and ends in a golden lance.\n\nAlternative Fire: Throw the sword spinning to your cursor and back." },
             new WeaponDef { Id = WeaponId.Rapier, BotAlt = RapierBotAlt, Kit = Kit.Knight, Role = Role.Dps, Choice = 2, Damage = 18f, Reach = 130f, Melee = true, ExtraDesc = "Skewers 1 more enemy behind the first", Name = "Rapier", FireInterval = 0.48f,  // the first thrust; Tempo makes them quicker (Rapier.cs)
                 Desc = "Primary Fire: Fast thrusts at the nearest enemy that skewer bullets and build Tempo.\n\nAlternative Fire: Spend Tempo on a Flourish: a whipping blade that throws crescent waves." },
-            new WeaponDef { Id = WeaponId.ArcKnuckles, BotAlt = ArcKnucklesBotAlt, Kit = Kit.Knight, Role = Role.Dps, Choice = 3, Damage = 22f, Reach = 80f, Melee = true, ExtraDesc = "+1 aftershock: the Quake Punch and the Counter Hammer slam again 0.2 s later, 40 px wider (60% damage)", Name = "Arc Knuckles", FireInterval = 0.24f,
-                Desc = "Primary Fire: Brawl stance: a Pull Punch opens a click wheel; click its sides to send punches and dashes that way, then pin, barrage and quake them into the air.\n\nAlternative Fire: Swap to the Rocket stance: Rocket Dash, Flurry, Grab & Throw, Rocket Punch, one click each." },
+            new WeaponDef { Id = WeaponId.ArcKnuckles, BotAlt = ArcKnucklesBotAlt, Kit = Kit.Knight, Role = Role.Dps, Choice = 3, Damage = 22f, Reach = 80f, Melee = true, ExtraDesc = "+1 aftershock: the Meteor Hammer and the Counter Hammer slam again 0.2 s later, 40 px farther out (60% damage)", Name = "Arc Knuckles", FireInterval = 0.24f,
+                Desc = "Primary Fire: Sky Breaker: jab, cross, an uppercut that takes the group up in the air with you, a flurry up there, then both fists down like a meteor.\n\nAlternative Fire: Chain Fist, any time, even in mid-air: your gauntlet flies out on its chain and reels an enemy in (or you, to a heavy one). Your next punch throws it through the others." },
         };
 
         /// The Knight's own upgrade cards: Rare upgrades of its 1st abilities (RequiresAbility), and cards for its weapons
@@ -789,8 +778,8 @@ namespace Arena
                 Apply = s => s.CounterHammer = true },
             new UpgradeDef { Kind = CardKind.WeaponMod, ShieldCard = true, Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Vowguard }, MaxStacks = 1, Name = "Steadfast Faith", Desc = "A perfect parry fills the Vowguard's Faith",
                 Apply = s => s.SteadfastFaith = true },
-            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.ArcKnuckles }, MaxStacks = 2, Name = "Live Wire", Desc = "The Rocket Dash and Pull Punch reach 25% farther, and the Pin Punch and Counter Hammer stun 0.3 s longer",
-                Apply = s => { s.KnuckleDashMult += 0.25f; s.KnuckleStunBonus += 0.3f; } },
+            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.ArcKnuckles }, MaxStacks = 2, Name = "Live Wire", Desc = "Chain Fist reaches 25% farther, and the Meteor Hammer and Counter Hammer stun 0.3 s longer",
+                Apply = s => { s.KnuckleChainMult += 0.25f; s.KnuckleStunBonus += 0.3f; } },
         };
 
         /// The Knight's abilities and ultimates. (Upgrades.Abilities gathers every class's list.)

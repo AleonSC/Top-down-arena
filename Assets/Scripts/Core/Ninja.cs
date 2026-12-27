@@ -970,8 +970,8 @@ namespace Arena
                 return;  // the Railgun's Heat Dump (RailBeam.cs)
             if (LocalKatana(me, aimAt, pressed, dt))
                 return;  // the Katana's dash and steps (Katana.cs)
-            if (LocalKnuckleDash(me, aimAt, pressed, dt))
-                return;  // the Arc Knuckles' stance swap, and their dashes moving you (ArcKnuckles.cs)
+            if (LocalArcKnuckles(me, aimAt, pressed, dt))
+                return;  // the Arc Knuckles' Chain Fist, and its chain pulling you (ArcKnucklesChain.cs)
             if (LocalArcanistAlt(me, pressed, released, aimAt))
                 return;  // the Orbit Shards' Shard Guard, held, and the Dancing Blades' recall (Arcanist.cs)
             if (LocalTessenGust(me, pressed, released, aimAt))
@@ -1299,9 +1299,9 @@ namespace Arena
                 HostBrace(p, kind == WeaponAlt.BraceOn);  // the Bulwark Barrier's Brace (BulwarkBarrier.cs)
                 return;
             }
-            if (kind == WeaponAlt.KnuckleStance)
+            if (kind == WeaponAlt.ChainFist)
             {
-                SwapKnuckleStance(p);  // the Arc Knuckles: Brawl to Rocket and back (ArcKnucklesBrawl.cs)
+                HostChainFist(p, target);  // (target: where they were aiming; ArcKnucklesChain.cs)
                 return;
             }
             if (kind == WeaponAlt.FumaStance)
