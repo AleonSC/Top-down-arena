@@ -3,11 +3,11 @@ using System.Collections.Generic;
 
 namespace Arena
 {
-    /// The Twin Blades (DPS Knight): the Crescent Waltz (Docs/Mockups/twin-blades-rework.html; the motion is TwinBladesMotion.cs).
-    ///   - Chain: Rising Cut, Falling Cut, Double Jab, Pirouette, Crescent Shear, then it starts over. The next press counts once a
+    /// The Twin Blades (DPS Knight): the Crescent Waltz (Docs/TwinBlades3D.md; the timing is TwinBladesMotion.cs).
+    ///   - Chain: Cross Draw, Rise and Fall, Low Reaper, Rising Spiral, Moonfall, then it starts over. The next press counts once a
     ///     step is Next of the way through; TwinChainWindow after a step ends without one, the chain starts over too. Each step
-    ///     moves you forward a little: the host counts the swings in Player.Combo's high bits, and your own game steps you
-    ///     forward when the count changes (LocalTwinStep), as the Katana's dash does. The Shear launches a piercing crescent.
+    ///     moves you forward: the host counts the swings in Player.Combo's high bits, and your own game steps you
+    ///     forward when the count changes (LocalTwinStep), as the Katana's dash does. The last three throw enemies up (Launch.cs).
     ///   - Alt (the weapon-action key): Twin Fang. Both sabres are thrown as one spinning pair that flies to your cursor and
     ///     keeps following it for FangFollow seconds, cutting every enemy it spins through (each again every FangRehit) and
     ///     small shots too. Enemies don't stop it; a wall or pillar (or the arena's edge) does, and then it flies back to your
@@ -17,11 +17,13 @@ namespace Arena
     public partial class Game
     {
         public const float TwinChainWindow = 0.7f;
-        public const float TwinCutArc = 110f, TwinSpinReach = 92f, TwinJabReach = 130f, TwinJabHalfWidth = 10f, TwinShearArc = 200f;
-        public static readonly float[] TwinMult = { 1f, 1f, 0.75f, 0.8f, 2.75f };  // damage of each hit of each step against the weapon's Damage (16, 16, 12 x2, 13 x2, 44)
-        public const float TwinWaveMult = 1.875f;                                    // the Shear's crescent: 30
-        public const float FangSpeed = 620f, FangSteer = 8f, FangFollow = 2.2f, FangHitR = 44f, FangRehit = 0.2f, FangMult = 0.75f;
-        public const float FangReturnSpeed = 950f, FangCatchR = 24f, FangWallPad = 16f, FangCooldown = 3.5f, FangSpinRate = 18f;
+        public const float TwinCutArc = 150f, TwinReach = 92f, TwinReaperReach = 96f, TwinMoonfallReach = 100f;
+        public const float TwinTripTime = 0.4f, TwinSpiralTime = 0.85f, TwinMoonfallTime = 0.5f;  // s in the air: the Low Reaper's, the Rising Spiral's (still up when the Moonfall lands), the Moonfall's
+        public static readonly float[] TwinMult = { 0.75f, 1.125f, 1.5625f, 1f, 4.3125f };  // damage of each hit of each step against the weapon's Damage (12 x2, 18 x2, 25, 16 x2, 69)
+        public const float TwinWaveMult = 1.875f;                                          // a crescent (the +1 upgrade's): 30
+        public const float FangSpeed = 620f, FangSteer = 8f, FangFollow = 2.2f, FangHitR = 44f, FangMult = 0.75f;
+        public const float FangReturnSpeed = 950f, FangCatchR = 24f, FangWallPad = 16f, FangCooldown = 3.5f;
+        public const float FangRehit = 0.1f, FangSpinRate = 36f;  // s between its cuts of one enemy; how fast it spins (rad/s)
         public static readonly Rgba TwinMoon = new Rgba(0.67f, 0.84f, 1f);
 
         class FangRun
@@ -55,39 +57,43 @@ namespace Arena
             float hit = w.Damage * dmg * TwinMult[step - 1];
             switch (step)
             {
-                case 1:
-                case 2:
-                    TwinSwing(p, aim, w.Reach, TwinCutArc, hit, d.Dur * 0.5f, TwinSfx(p, step == 1 ? Sfx.TwinCut1 : Sfx.TwinCut2), step);
+                case 1:  // both out of a cross at the hips
+                    TwinSwing(p, aim, TwinReach, TwinCutArc, hit, d.Hits[0], TwinSfx(p, Sfx.TwinDraw), step);
+                    TwinSwing(p, aim, TwinReach, TwinCutArc, hit, d.Hits[1], Sfx.None, step);
                     break;
-                case 3:
-                    for (int k = 0; k < 2; k++)
-                    {
-                        var s = TwinSwing(p, aim, TwinJabReach, 0f, hit, d.Dur * (k == 0 ? 0.27f : 0.59f), TwinSfx(p, Sfx.TwinJab), step);
-                        s.HalfWidth = TwinJabHalfWidth;
-                        s.Thrust = true;
-                    }
+                case 2:  // the left up through them, the right down after it
+                    TwinSwing(p, aim, TwinReach, TwinCutArc, hit, d.Hits[0], TwinSfx(p, Sfx.TwinCut1), step);
+                    TwinSwing(p, aim, TwinReach, TwinCutArc, hit, d.Hits[1], TwinSfx(p, Sfx.TwinCut2), step);
                     break;
-                case 4:
-                    TwinSwing(p, aim, TwinSpinReach, 360f, hit, d.Dur * 0.35f, TwinSfx(p, Sfx.TwinSpin), step);
-                    var spin = TwinSwing(p, aim, TwinSpinReach, 360f, hit, d.Dur * 0.7f, Sfx.None, step);  // (the first's whirl covers both turns)
-                    spin.Waves = extra;  // the +1 upgrade: the Pirouette throws crescents too
-                    spin.WaveDmg = w.Damage * dmg * TwinWaveMult;
+                case 3:  // round at the ankles: they trip
+                    TwinSwing(p, aim, TwinReaperReach, 360f, hit, d.Hits[0], Sfx.None, step).Launch = TwinTripTime;
                     break;
-                default:
+                case 4:  // up out of a crouch, twice round, and they go up with you
+                    TwinSwing(p, aim, TwinReach, 360f, hit, d.Hits[0], Sfx.None, step).Launch = TwinSpiralTime;
+                    TwinCrescents(TwinSwing(p, aim, TwinReach, 360f, hit, d.Hits[1], Sfx.None, step), w.Damage * dmg, extra);
+                    break;
+                default:  // over them, and both points into the floor
                 {
-                    var s = TwinSwing(p, aim, w.Reach, TwinShearArc, hit, d.Dur * 0.53f, Sfx.None, step);
+                    var s = TwinSwing(p, aim, TwinMoonfallReach, 360f, hit, d.Hits[0], Sfx.None, step);
                     s.Heavy = true;
-                    s.Waves = 1 + extra;
-                    s.WaveDmg = w.Damage * dmg * TwinWaveMult;
+                    s.Launch = TwinMoonfallTime;
+                    TwinCrescents(s, w.Damage * dmg, extra);
                     break;
                 }
             }
-            // The whole move, drawn from its age: Radius carries who and which step.
+            // The whole move, drawn from its age: Radius carries who and which step. The turns' and the Moonfall's sounds start with them.
             BroadcastFx(FxKind.TwinStep, p.Pos, p.Pos + V2.FromAngle(aim) * MeleeReach(p, w.Reach), TwinMoon, p.Id * 10 + step,
-                d.Dur + TwinBladesMotion.Recover, step == 5 ? TwinSfx(p, Sfx.TwinShear) : Sfx.None);  // (the Shear's sound starts with its wind-up)
+                d.Dur + TwinBladesMotion.Recover, step == 5 ? TwinSfx(p, Sfx.TwinMoonfall) : step >= 3 ? TwinSfx(p, Sfx.TwinSpin) : Sfx.None);
         }
 
-        /// One hit of a step. `sound` plays as it lands (Sfx.None: nothing, as the Shear's and the second turn's are already playing).
+        /// The +1 upgrade: the Rising Spiral and the Moonfall throw crescents.
+        static void TwinCrescents(Swing s, float dmg, int extra)
+        {
+            s.Waves = extra;
+            s.WaveDmg = dmg * TwinWaveMult;
+        }
+
+        /// One hit of a step. `sound` plays as it lands (Sfx.None: nothing, as the turns' and the Moonfall's are already playing).
         Swing TwinSwing(Player p, float aim, float reach, float arcDeg, float dmg, float delay, Sfx sound, int step)
         {
             var s = NewSwing(p, aim, reach, arcDeg, dmg);
@@ -192,7 +198,7 @@ namespace Arena
                 float next;
                 if (r.Hit.TryGetValue(e.Id, out next) && r.T < next)
                     continue;
-                r.Hit[e.Id] = r.T + FangRehit;
+                r.Hit[e.Id] = r.T + FangRehit - dt * 0.5f;  // (to the nearest tick: a hair late would cost it a whole one)
                 FangHurt(p, e, dmg, r.Pos);
                 cut++;
             }
@@ -270,9 +276,11 @@ namespace Arena
 
         // --- Your own game ------------------------------------------------------------------------------------------
 
-        int twinCountSeen = -1;
+        int twinCountSeen = -1, twinStepNow;
+        float twinStepWait = -1f;  // s until the step begins to carry you
+        V2 twinStepDir;
 
-        /// Each step moves you forward a little as it plays (the host counts the steps; a change in the count is a new one).
+        /// Each step carries you forward as it plays (the host counts the steps; a change in the count is a new one).
         void LocalTwinStep(Player me, float dt)
         {
             if (me.FangOut != 0)
@@ -283,20 +291,30 @@ namespace Arena
             if (twinCountSeen < 0 || me.Weapon.Id != WeaponId.TwinBlades)
             {
                 twinCountSeen = count;
+                twinStepWait = -1f;
                 return;
             }
+            if (twinStepWait >= 0f && (twinStepWait -= dt) < 0f)
+                StartTwinStep(me);
             if (count == twinCountSeen)
                 return;
             twinCountSeen = count;
-            int step = TwinBladesMotion.StepOf(me.Combo);
-            if (step < 1 || me.Downed || me.StunT > 0f || DashT > 0f || me.Parrying || KatanaStriking)
+            twinStepNow = TwinBladesMotion.StepOf(me.Combo);
+            if (twinStepNow < 1)
                 return;
-            var d = TwinBladesMotion.Steps[step - 1];
-            V2 dir = V2.FromAngle(me.Aim);
-            V2 to = ClampToArena(me.Pos + dir * d.Fwd, me.Def.BodyR);
-            float time = d.Dur * 0.55f;
-            DashDir = dir;
-            dashSpeed = d.Fwd / time;
+            twinStepDir = V2.FromAngle(me.Aim);
+            twinStepWait = TwinBladesMotion.Steps[twinStepNow - 1].FwdAt;
+        }
+
+        void StartTwinStep(Player me)
+        {
+            twinStepWait = -1f;
+            if (me.Downed || me.StunT > 0f || DashT > 0f || me.Parrying || KatanaStriking || me.FangOut != 0 || TwinBladesMotion.StepOf(me.Combo) != twinStepNow)
+                return;  // (a parry or a throw takes the step back)
+            var d = TwinBladesMotion.Steps[twinStepNow - 1];
+            V2 to = ClampToArena(me.Pos + twinStepDir * d.Fwd, me.Def.BodyR);
+            DashDir = twinStepDir;
+            dashSpeed = d.Fwd / d.FwdFor;
             DashT = to.DistanceTo(me.Pos) / dashSpeed;
         }
 

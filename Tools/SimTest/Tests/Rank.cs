@@ -133,7 +133,7 @@ static partial class Program
         Check(host.Game.SkinOf(cid, WeaponId.TwinBlades) == Expertise.RubberChicken && client.Game.SkinOf(cid, WeaponId.TwinBlades) == Expertise.RubberChicken && host.Game.SkinOf(1, WeaponId.TwinBlades) == "" && client.Game.SkinOf(cid, WeaponId.Greatsword) == "", "the friend's chicken reaches the host and everyone's lobby; the host's blades stay sabres");
         var swinger = new Player { Id = cid, Weapon = Defs.WeaponOf(WeaponId.TwinBlades) };
         var plain = new Player { Id = 1, Weapon = Defs.WeaponOf(WeaponId.TwinBlades) };
-        Check(host.Game.TwinSfx(swinger, Sfx.TwinCut1) == Sfx.ChickCut1 && host.Game.TwinSfx(swinger, Sfx.TwinShear) == Sfx.ChickShear && host.Game.TwinSfx(swinger, Sfx.TwinCatch) == Sfx.ChickCatch
+        Check(host.Game.TwinSfx(swinger, Sfx.TwinCut1) == Sfx.ChickCut1 && host.Game.TwinSfx(swinger, Sfx.TwinMoonfall) == Sfx.ChickMoonfall && host.Game.TwinSfx(swinger, Sfx.TwinCatch) == Sfx.ChickCatch
               && host.Game.TwinSfx(plain, Sfx.TwinCut1) == Sfx.TwinCut1, "the chicken swinger's cuts squeak; another swordsman's still ring");
         swinger.Weapon = Defs.WeaponOf(WeaponId.Greatsword);
         Check(host.Game.TwinSfx(swinger, Sfx.TwinThrow) == Sfx.TwinThrow, "the skin only touches the Twin Blades (the Greatsword's throw keeps its sound)");

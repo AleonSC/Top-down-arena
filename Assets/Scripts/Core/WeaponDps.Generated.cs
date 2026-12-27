@@ -58,7 +58,7 @@ namespace Arena
             { WeaponId.Lightbringer, 58f },
             { WeaponId.Censer, 35f },
             { WeaponId.Vowguard, 74f },
-            { WeaponId.TwinBlades, 98f },
+            { WeaponId.TwinBlades, 86f },
             { WeaponId.Greatsword, 87f },
             { WeaponId.Rapier, 85f },
             { WeaponId.ArcKnuckles, 89f },

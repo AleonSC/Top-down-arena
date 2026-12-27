@@ -465,6 +465,8 @@ namespace Arena
                 StaffLanded(p, s, circleAt, hits.Count);
             if (hits.Count > 0 && p.Weapon.Melee && !s.Silent)
                 p.MeleeGraceT = MeleeContactGrace;  // you're in the thick of it: touching bodies don't hurt for a moment
+            if (s.TwinKind == 5)
+                BroadcastFx(FxKind.Ring, origin, TwinMoon, s.Reach, 0.35f, Sfx.None);  // the Moonfall lands
             if (hits.Count > 0 && s.TwinKind > 0)
                 TwinHitCue(p, s.TwinKind, hits.Count);  // a Twin Blades step cut something: its sound, your hit-pause and shake (TwinBlades.cs)
             if (hits.Count > 0 && s.Ham > 0)
@@ -511,7 +513,7 @@ namespace Arena
                     Hold(e, s.Stun);
                 }
                 if (s.Launch > 0f)
-                    Launch(e, s.Launch);  // up in the air (Launch.cs), after its own damage
+                    Launch(e, s.Launch, s.TwinKind >= 4 && e.Stand == null);  // up in the air (Launch.cs), after its own damage; the Twin Blades' last two keep up what their Low Reaper tripped
                 if (s.LanceKind > 0)  // a Lance step: drives straight ahead (the sweep bats along its swing), sparks, and arms Impact (Lance.cs)
                 {
                     V2 away = (e.Pos - origin).Normalized(), kd = LanceKnockDir(s, away, dir);
@@ -712,8 +714,8 @@ namespace Arena
             new WeaponDef { Id = WeaponId.Vowguard, BotAlt = VowguardBotAlt, Kit = Kit.Knight, Role = Role.Healer, Choice = 3, Damage = 16f, Reach = 115f, Melee = true, BotRange = 100f, ExtraDesc = "+15% damage and healing on every step", Name = "Vowguard", FireInterval = 0.3f,
                 Desc = "Primary Fire: A sword and shield with two stances and chains you build in the lobby.\n\nAlternative Fire: Switch stance." },
             // DPS
-            new WeaponDef { Id = WeaponId.TwinBlades, BotAlt = TwinFangBotAlt, Kit = Kit.Knight, Role = Role.Dps, Choice = 0, Damage = 16f, Reach = 90f, Melee = true, ExtraDesc = "+1 crescent: the Pirouette and the Crescent Shear each launch one more wave, fanned out", Name = "Twin Blades", FireInterval = 0.18f,
-                Desc = "Primary Fire: A five-step sabre combo that carries you forward and ends in a crescent wave.\n\nAlternative Fire: Hurl both sabres to cross at your cursor and fly back." },
+            new WeaponDef { Id = WeaponId.TwinBlades, BotAlt = TwinFangBotAlt, Kit = Kit.Knight, Role = Role.Dps, Choice = 0, Damage = 16f, Reach = 90f, Melee = true, ExtraDesc = "+1 crescent: the Rising Spiral and the Moonfall each launch a piercing wave, fanned out", Name = "Twin Blades", FireInterval = 0.18f,
+                Desc = "Primary Fire: A five-step sabre combo that carries you forward, throws enemies in the air and ends in a leap down on them.\n\nAlternative Fire: Hurl both sabres, spinning, to follow your cursor and fly back." },
             new WeaponDef { Id = WeaponId.Greatsword, Range = (g, p, w, x) => GreatNextReach(p), BotAlt = TwinFangBotAlt, Kit = Kit.Knight, Role = Role.Dps, Choice = 1, Damage = 40f, Reach = 125f, Melee = true, ExtraDesc = "+1 sword wave: Eclipse launches a piercing crescent", Name = "Greatsword", FireInterval = 0.5f,
                 Desc = "Primary Fire: A ten-step sword combo that drags in, stuns, leaps, throws enemies in the air and ends in a golden lance.\n\nAlternative Fire: Throw the sword spinning to your cursor and back." },
             new WeaponDef { Id = WeaponId.Rapier, BotAlt = RapierBotAlt, Kit = Kit.Knight, Role = Role.Dps, Choice = 2, Damage = 18f, Reach = 130f, Melee = true, ExtraDesc = "Skewers 1 more enemy behind the first", Name = "Rapier", FireInterval = 0.48f,  // the first thrust; Tempo makes them quicker (Rapier.cs)

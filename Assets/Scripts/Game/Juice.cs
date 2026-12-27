@@ -316,17 +316,17 @@ namespace Arena
         int lastRapierTempo;
 
         /// Your own Twin Blades hit: a hit-pause and a kick sized to the move. The quick steps get a short hold with a short gap, so
-        /// a whole chain gets one each; the Pirouette only kicks (a hold mid-turn reads as a stutter); the Shear and Twin Fang's
+        /// a whole chain gets one each; the two turns only kick (a hold mid-turn reads as a stutter); the Moonfall and Twin Fang's
         /// burst hold longest. `hits`: enemies cut, which adds a little.
         void TwinHitFeel(int kind, int hits)
         {
             float more = Mathf.Min(3, Mathf.Max(0, hits - 1));
             switch (kind)
             {
-                case 1: case 2: Hold(0.025f, 0.12f); Shake(0.06f + 0.01f * more); break;
-                case 3: Hold(0.018f, 0.1f); Shake(0.05f); break;
-                case 4: Shake(0.04f + 0.01f * more); break;
-                case 5: Hold(0.05f + 0.01f * more, 0.2f); Shake(0.18f + 0.02f * more); break;
+                case 1: Hold(0.018f, 0.12f); Shake(0.05f); break;
+                case 2: Hold(0.025f, 0.12f); Shake(0.06f + 0.01f * more); break;
+                case 3: case 4: Shake(0.05f + 0.01f * more); break;
+                case 5: Hold(0.06f + 0.01f * more, 0.2f); Shake(0.22f + 0.02f * more); break;
                 case 6: Shake(0.04f); break;
                 case 7: Hold(0.04f, 0.2f); Shake(0.15f); break;
             }

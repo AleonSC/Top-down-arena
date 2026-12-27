@@ -331,6 +331,7 @@ The lobby fits about 8 class cards in a row before they get too small.
   graphics card draws it (the real `View.shader` and `Figures.shader`, on Mesa) against the processor's version, pixels apart, and `out/<name>-gpu.png` / `-cpu.png`; `-bloom.png` is as bright as the game shows it, so judge looks by that one (Docs/ViewGpu.md);
   in a menu mode (`lobby`, `cosmetics`...) the menu's 3D previews instead, with `gpu.py <name> -o` (
   needs `apt-get install glslang-tools spirv-cross libegl1 libgl1-mesa-dri`, `pip install moderngl numpy pillow`). `GPU=2`: models as triangles. A new model: `Tools/Models/check.py` says if it goes around the kit.
+- **The Twin Blades in the 3D view:** `Tools/Preview/twin.sh <out> [<every>]`: the chain, Twin Fang and a parry mid-chain, through the real game, as videos (`SHEET=7 ONLYSHEET=1`: sheets; `TWINONLY="chain fang"`: only those; needs what `gpu.py` needs).
 - **The Katana's 3D moves:** `Tools/Preview/katana.sh <out> [<every>[,<from>,<to>]]`: the combo, the parry cancel and the dash on three grunts as a video and a sheet (`ONLYSHEET=1` for
   the sheet alone, `KATANAZOOM`, `CROP`; it lists the rest).
 - **The Arc Knuckles' 3D moves:** `Tools/Preview/knuckles.sh <every> <show> ...` (`combo chain air heavy counter`): each played in the real game, as a video and a sheet (`ONLYSHEET=1`, `KNZOOM`, `CROP`).

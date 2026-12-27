@@ -30,8 +30,10 @@ namespace Arena
             KtFootR = 17,        // R: its right foot (x, y, up)
             KtFootL = 20,        // L: its left
             KtCut = 23,          // e: how much light the blade leaves
-            KtN = 24;
-        const string KtNames = "hhhbbglllyprucnwsRRRLLLe";
+            TmBlade = 24,        // B: the way the left hand's sabre points (the Twin Blades: TwinMoves.cs)
+            TmCut = 26,          // E: how much light that one leaves
+            KtN = 27;
+        const string KtNames = "hhhbbglllyprucnwsRRRLLLeBBE";
         const float KtHips = 20f;     // the body turns round this height
         const float KtLong = 42f;     // the blade
         const float KtIn = 0.045f, KtOut = 0.3f;  // s: from the last step's pose into this one's; back to the guard
@@ -149,13 +151,15 @@ namespace Arena
             public int Step, Count = -1;
             public float At, Clock = -99f, Aim;
             public V2 Disp;
+            public byte Fang;     // the Twin Blades: Player.FangOut as last seen (TwinMoves.cs)
             public bool Stepped;  // it is in (or just out of) a step
-            public readonly List<KtPath> Path = new List<KtPath>();
+            public readonly List<KtPath> Path = new List<KtPath>(), Path2 = new List<KtPath>();  // (2: a left hand's sabre, TwinMoves.cs)
+            public float Legs = 0.45f;  // s into a step its feet are the move's own
         }
         readonly Dictionary<int, KtBody> ktBodies = new Dictionary<int, KtBody>();
 
         /// Moving this way: the 3D view, the Katana in hand.
-        bool KtHas(Player p) => In3D && fxOn && p != null && p.Weapon != null && p.Weapon.Id == WeaponId.Katana && !p.Downed;
+        bool KtHas(Player p) => In3D && fxOn && p != null && p.Weapon != null && (p.Weapon.Id == WeaponId.Katana || TmHas(p)) && !p.Downed;
 
         bool KtOn(Player p) => KtHas(p) && WpReady && pwSalt == 0;
 
@@ -174,6 +178,8 @@ namespace Arena
 
         KtBody KtTick(Player p)
         {
+            if (TmHas(p))
+                return TmTick(p);
             if (!ktBodies.TryGetValue(p.Id, out var b))
                 ktBodies[p.Id] = b = new KtBody();
             float now = juiceClock;
@@ -395,10 +401,13 @@ namespace Arena
             foreach (var p in game.Players.Values)
             {
                 var b = KtOf(p);
-                if (b != null && b.Path.Count > 1)
+                if (b != null && (b.Path.Count > 1 || b.Path2.Count > 1))
                 {
                     EfBegin(p.Disp);
-                    KtInk(b, glow);
+                    if (TmHas(p))
+                        TmTrails(b, glow);
+                    else
+                        KtInk(b, glow);
                     EfEnd();
                 }
             }

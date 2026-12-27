@@ -59,22 +59,22 @@ namespace Arena
 
         void BuildChicken()
         {
-            // Rising Cut: a quick "eek!" that jumps up. Falling Cut: the same squeak, sagging down.
+            // Rise and Fall: a quick "eek!" that jumps up, then the same squeak, sagging down.
             Set(Sfx.ChickCut1, Finish(Mix(Squeak(0.22f, 420f, 980f, 1040f, 0.5f, rise: 0.25f),
                 Tone(0.12f, Osc.Sine, 400f, 1000f, 0.08f, noise: 0.85f, lowpass: 0.5f, attack: 0.01f)), 0.45f), 0.04f);
             Set(Sfx.ChickCut2, Finish(Mix(Squeak(0.22f, 900f, 940f, 560f, 0.5f, rise: 0.08f),
                 Tone(0.12f, Osc.Sine, 1000f, 400f, 0.08f, noise: 0.85f, lowpass: 0.5f, attack: 0.01f)), 0.45f), 0.04f);
-            // Double Jab: two short pecks, "bwek bwek".
-            Set(Sfx.ChickJab, Finish(Concat(Squeak(0.075f, 520f, 760f, 700f, 0.5f, vib: 0f, rise: 0.4f), new float[(int)(0.07f * Rate)],
+            // Cross Draw: two short pecks, "bwek bwek".
+            Set(Sfx.ChickDraw, Finish(Concat(Squeak(0.075f, 520f, 760f, 700f, 0.5f, vib: 0f, rise: 0.4f), new float[(int)(0.07f * Rate)],
                 Squeak(0.075f, 560f, 820f, 760f, 0.5f, vib: 0f, rise: 0.4f)), 0.4f), 0.03f);
-            // Pirouette: a long warbling squeal, the pitch swinging as it goes round (a chicken helicopter).
+            // The turns (Low Reaper, Rising Spiral): a long warbling squeal, the pitch swinging as it goes round (a chicken helicopter).
             Set(Sfx.ChickSpin, Finish(Mix(Squeak(0.48f, 600f, 900f, 780f, 0.5f, vib: 0.14f, vibHz: 6.5f, breath: 0.12f),
                 Tremolo(Tone(0.45f, Osc.Sine, 500f, 800f, 0.08f, noise: 0.9f, lowpass: 0.4f, attack: 0.1f, decay: 1.2f), 6.5f, 0.7f)), 0.48f), 0.1f);
-            // Crescent Shear: a wheezing in-breath, then the full scream "AAAAAAGH" as both chickens come down.
-            Set(Sfx.ChickShear, Finish(Room(Mix(
-                Reverse(Tone(0.22f, Osc.Sine, 300f, 700f, 0.12f, noise: 0.95f, lowpass: 0.35f, decay: 1f)),
-                Delay(Squeak(0.62f, 380f, 1150f, 860f, 0.55f, vib: 0.05f, vibHz: 9f, breath: 0.1f, rise: 0.1f), 0.2f),
-                Delay(Squeak(0.6f, 300f, 1150f * 0.75f, 640f, 0.3f, vib: 0.05f, vibHz: 8.3f, rise: 0.12f), 0.21f)), 0.15f), 0.6f), 0.15f);
+            // Moonfall: a wheezing in-breath on the way up, then the full scream "AAAAAAGH" as both chickens come down.
+            Set(Sfx.ChickMoonfall, Finish(Room(Mix(
+                Reverse(Tone(0.4f, Osc.Sine, 300f, 700f, 0.12f, noise: 0.95f, lowpass: 0.35f, decay: 1f)),
+                Delay(Squeak(0.62f, 380f, 1150f, 860f, 0.55f, vib: 0.05f, vibHz: 9f, breath: 0.1f, rise: 0.1f), 0.38f),
+                Delay(Squeak(0.6f, 300f, 1150f * 0.75f, 640f, 0.3f, vib: 0.05f, vibHz: 8.3f, rise: 0.12f), 0.39f)), 0.15f), 0.6f), 0.15f);
             // A cut lands: a rubber thwap and a tiny honk. The heavy one squashes the air out: thwap and a big honk.
             Set(Sfx.ChickHit, Finish(Mix(Thwap(0.3f), Squeak(0.09f, 700f, 760f, 620f, 0.18f, vib: 0f, rise: 0.2f)), 0.4f), 0.035f);
             Set(Sfx.ChickHitHeavy, Finish(Mix(Thwap(0.45f), Squeak(0.26f, 460f, 620f, 380f, 0.4f, vib: 0.06f, vibHz: 11f, breath: 0.15f, rise: 0.1f)), 0.55f), 0.06f);

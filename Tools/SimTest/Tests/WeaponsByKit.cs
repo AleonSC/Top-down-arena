@@ -381,9 +381,9 @@ static partial class Program
         }
         for (int k = 0; k < 40; k++) { me.Pos = from; host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = from + new V2(400f, 0f) }); beyond.Pos = from + new V2(170f, 0f); twinListen(); }
         float closeDmg = closeHp - close.Hp, beyondDmg = beyondHp - beyond.Hp;
-        Console.WriteLine("  twin blades: steps {0}; the close one took {1:0}, the one beyond (only the crescent reaches it) {2:0}", string.Join(",", steps), closeDmg, beyondDmg);
-        Check(string.Join(",", steps) == "1,2,3,4,5,1" && closeDmg >= me.Weapon.Damage * 6f && beyondDmg >= me.Weapon.Damage * Game.TwinWaveMult * 0.99f,
-            "Twin Blades chain rising cut, falling cut, double jab, pirouette, crescent shear and start over; the shear's crescent reaches past the blades");
+        Console.WriteLine("  twin blades: steps {0}; the close one took {1:0}, the one beyond {2:0}", string.Join(",", steps), closeDmg, beyondDmg);
+        Check(string.Join(",", steps) == "1,2,3,4,5,1" && closeDmg >= me.Weapon.Damage * 6f && beyondDmg == 0f,
+            "Twin Blades chain Cross Draw, Rise and Fall, Low Reaper, Rising Spiral, Moonfall and start over; without the upgrade nothing reaches past the blades");
         for (int k = 0; k < 90; k++) { me.Pos = from; host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = from + new V2(400f, 0f) }); }
         Check(TwinBladesMotion.StepOf(me.Combo) == 0, "the Twin Blades chain starts over after a pause");
 
@@ -412,7 +412,7 @@ static partial class Program
         float cdAfter = me.FangCd;
         Console.WriteLine("  twin fang: at the cursor after 1 s {0}, followed it {1}; the enemy it hovered on took {2:0}; back in hand {3}, cooldown {4:0.0} s",
             following, followed, fangDmg, me.FangOut == 0, cdAfter);
-        Check(following && followed && fangDmg >= me.Weapon.Damage * Game.FangMult * 3f * 0.99f,
+        Check(following && followed && fangDmg >= me.Weapon.Damage * Game.FangMult * 5f * 0.99f,
             "Twin Fang's spinning pair flies to the cursor, keeps cutting what it hovers on (hits don't stop it) and follows the cursor");
         Check(me.FangOut == 0 && cdAfter > 0f && cdAfter <= Game.FangCooldown, "the pair comes back to the hand when its time runs out, and the cooldown starts at the catch");
         me.FangCd = 0f;
@@ -429,10 +429,10 @@ static partial class Program
         }
         Console.WriteLine("  twin fang at a wall: flying back after {0:0.00} s, caught {1}", backAt * dt, me.FangOut == 0);
         Check(backAt > 0 && backAt * dt < TwinBladesMotion.FangRelease + Game.FangFollow - 0.3f && me.FangOut == 0, "a wall (the arena's edge) stops the pair early and it flies back to the hand");
-        var twinWant = new[] { Sfx.TwinCut1, Sfx.TwinCut2, Sfx.TwinJab, Sfx.TwinSpin, Sfx.TwinShear, Sfx.TwinHit, Sfx.TwinHitHeavy, Sfx.TwinThrow, Sfx.TwinCross, Sfx.TwinCatch };
+        var twinWant = new[] { Sfx.TwinCut1, Sfx.TwinCut2, Sfx.TwinDraw, Sfx.TwinSpin, Sfx.TwinMoonfall, Sfx.TwinHit, Sfx.TwinHitHeavy, Sfx.TwinThrow, Sfx.TwinCross, Sfx.TwinCatch };
         var twinMissing = twinWant.Where(x => !twinHeard.Contains(x)).ToList();
         Console.WriteLine("  twin sounds missing: {0}; hit cues seen: {1}", twinMissing.Count == 0 ? "none" : string.Join(", ", twinMissing), string.Join(",", twinCues.OrderBy(x => x)));
-        Check(twinMissing.Count == 0, "every Twin Blades sound is raised: both cuts, the jab, the Pirouette, the Shear, a cut and a heavy cut landing, Twin Fang's throw, wall clang and catch");
+        Check(twinMissing.Count == 0, "every Twin Blades sound is raised: the draw, both cuts, the turns, the Moonfall, a cut and a heavy cut landing, Twin Fang's throw, wall clang and catch");
         Check(twinCues.SetEquals(new[] { 1, 2, 3, 4, 5, 6, 7 }), "every step, Twin Fang's cuts and its wall strike send a hit cue (your hit-pause and shake)");
         Check(!twinHeard.Contains(Sfx.SwingLight) && !twinHeard.Contains(Sfx.SwingHeavy), "the Twin Blades no longer use the generic swing whooshes");
         host.Leave("");

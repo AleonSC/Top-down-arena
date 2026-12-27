@@ -500,10 +500,10 @@ namespace Arena
         ChickCross,
         ChickCut1,  // The Rubber Chicken skin's sound pack for the Twin Blades (ChickenSoundBank.cs), one for each Twin cue: picked by the host from
         ChickCut2,
+        ChickDraw,
         ChickHit,
         ChickHitHeavy,
-        ChickJab,
-        ChickShear,
+        ChickMoonfall,
         ChickSpin,
         ChickThrow,
         Clang,  // Knight swings, and a shield taking a hit
@@ -1143,16 +1143,16 @@ namespace Arena
         TuskerTrumpet,
         TwinCatch,
         TwinCross,
-        TwinCut1,  // The Twin Blades (TwinSoundBank.cs, the Crescent Waltz): the Rising and Falling Cuts, a jab, the Pirouette, the Crescent Shear, a cut landing (and a heavy one),; Twin Fang thrown, its burst where the sabres cross, and the catch. Sent by the host; all but the catch use the Weapons volume.
+        TwinCut1,  // The Twin Blades (TwinSoundBank.cs, the Crescent Waltz): Rise and Fall's two cuts, the Cross Draw, the two turns, the Moonfall, a cut landing (and a heavy one),; Twin Fang thrown, its burst where the sabres cross, and the catch. Sent by the host; all but the catch use the Weapons volume.
         TwinCut2,
+        TwinDraw,
         TwinHit,
         TwinHitHeavy,
-        TwinJab,
+        TwinMoonfall,
         TwinNadeBoom,
         TwinNadeLaunch,
         TwinNadeLoad,  // Twin Rifle grenade tubes (TwinRifleSoundBank.cs): a tube loaded, a grenade fired, its blast.
         TwinPistolsShot,
-        TwinShear,
         TwinSpin,
         TwinThrow,
         UiClick,
