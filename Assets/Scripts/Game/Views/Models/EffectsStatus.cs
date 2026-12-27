@@ -10,12 +10,13 @@ namespace Arena
     /// its shatter throws the stones off (ElStones). Dazzled: a burst of light in its face, motes. Bleeding (no element, the same way): gashes open on its
     /// front, blood spurting in heartbeats and pooling under it, more of all three the more it bleeds;
     /// a drop circles it for each stack. Venomed: slime running off it in strands, bubbles, green fumes, the dart in its shoulder. Marked (Mark for Death): red blades
-    /// turning round it and pointing in, the time left as a ring on the floor, a skull over it. An enemy's own drawing is one standing model, so what stands round it
+    /// turning round it and pointing in, the time left as a ring on the floor, a skull over it. Open (a perfect parry left it so): a broken gold ring
+    /// standing round it, a crack down its front. An enemy's own drawing is one standing model, so what stands round it
     /// waits for DrawStatuses3D. Each grows in and dies away over ElFade s. Fewer pieces with effects off, Reduced effects or a crowd.
     /// Top-down draws its flat marks as ever (DrawEnemyStatus). Preview: ELEMROW=1 (Tools/Preview/ShotElem.cs).
     public partial class ArenaApp
     {
-        const int ElBurn = 0, ElChill = 1, ElIce = 2, ElWet = 3, ElCharge = 4, ElBrittle = 5, ElDazzle = 6, ElBleed = 7, ElVenom = 8, ElMark = 9, ElKinds = 10;
+        const int ElBurn = 0, ElChill = 1, ElIce = 2, ElWet = 3, ElCharge = 4, ElBrittle = 5, ElDazzle = 6, ElBleed = 7, ElVenom = 8, ElMark = 9, ElOpen = 10, ElKinds = 11;
         const float ElFade = 0.22f;      // s: a status growing in, or dying away
         const int ElCrowd = 14;          // more bodies than this with a status: fewer pieces on each
 
@@ -48,6 +49,7 @@ namespace Arena
                 case ElBleed: return e.Bleeding || e.BleedStacks > 0;
                 case ElVenom: return e.Venomed;
                 case ElMark: return e.Marked;
+                case ElOpen: return e.Open;
                 default: return e.Frozen;
             }
         }
@@ -128,6 +130,7 @@ namespace Arena
                 if (k[ElVenom] > 0f) ElOoze(o.Pos, o.R, H, o.E.Id, k[ElVenom], dartStuck.Contains(o.E.Id), t);
                 if (k[ElDazzle] > 0f) ElGlare(o.Pos, o.R, H, k[ElDazzle], floor, t);
                 if (k[ElMark] > 0f) ElReticle(o.Pos, o.R, H, o.S.MarkAge, k[ElMark], o.E.Flash > 0f, floor, t);
+                if (k[ElOpen] > 0f) ElOpened(o.Pos, o.R, H, k[ElOpen], t);
                 EfEnd();
                 PvAloft(0f);
             }
@@ -520,6 +523,20 @@ namespace Arena
                 EfCrystal(EfV(p + d * (R + r * 0.45f), h), EfV(p + d * (R - r * 0.42f), h), r * 0.17f, dark.WithAlpha(k), (hit ? hot : MarkRed.Mix(dark, 0.4f)).WithAlpha(k), 0.35f, 0.3f, 0.25f, 4);
             }
             ElSkull(p, z + H * 1.5f + r * 0.08f * Mathf.Sin(t * 3f), Mathf.Clamp(r * 0.4f, 6f, 15f) * (age < 0.3f ? EaseOut3(age / 0.3f) : 1f), k, hit);
+        }
+
+        /// Left open by a perfect parry (DrawOpenMark, SkillLook.cs, is Top-down's): a broken gold ring standing round it, its pieces turning, and a crack down its near side.
+        void ElOpened(V2 p, float r, float H, float k, float t)
+        {
+            float z = pvAloft, beat = (fxReduced ? 0.9f : 0.75f + 0.25f * Mathf.Sin(t * 11f)) * k, h = Mathf.Clamp(r * 0.5f, 7f, 16f) * k;
+            for (int i = 0; i < 4; i++)
+                IndBand(p, r + 7f + (i % 2 == 0 ? 2.5f : 0f), 2.6f, t * 1.6f + i * MathX.Pi / 2f, 0.95f, z + 1.5f, z + 1.5f + h, OpenGold.WithAlpha(beat), OpenGold.Mix(Rgba.White, 0.5f).WithAlpha(beat));
+            V2 near = p + elNear * (r * 0.8f);
+            bool card = EfCard(near, z + H * 0.55f);
+            float c = Mathf.Min(r * 0.8f, 34f), w = Mathf.Clamp(c * 0.13f, 2f, 4.5f);  // (a boss's stays on its chest)
+            DrawOpenCrack(near, c, w + 2f, new Rgba(0.2f, 0.1f, 0f, 0.7f * k));
+            DrawOpenCrack(near, c, w, OpenGold.WithAlpha(beat));
+            EfCardEnd(card);
         }
 
         /// A skull looking at you, its eyes flaring at a hit.

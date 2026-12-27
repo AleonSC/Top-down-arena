@@ -57,7 +57,7 @@ namespace Arena
                     VTri(fx.Pos + s * (5f * k), Rgba.White.WithAlpha(k), fx.Pos + d * len, CounterHot.WithAlpha(k), fx.Pos - s * (5f * k), Rgba.White.WithAlpha(k));
                 }
             }
-            Arc(fx.Pos, r + 18f - 12f * e, 3.5f * fade + 0.5f, CounterHot.WithAlpha(fade), 28);
+            IndRim(fx.Pos, r + 18f - 12f * e, 3.5f * fade + 0.5f, CounterHot.WithAlpha(fade), 28, 2f + 10f * fade);  // (Views/Models/Indicators.cs)
             for (int i = 0; i < 8; i++)
             {
                 float an = fx.Pos2.Y + (Hash01(i * 2.7f) - 0.5f) * 2.2f;
@@ -77,7 +77,8 @@ namespace Arena
                     GlowDisc(fx.Pos, fx.Radius + 30f, CounterHot, 0.6f * (1f - fx.T / 0.25f));
         }
 
-        /// Round an enemy left open by a perfect parry: a broken gold ring, its pieces turning, and cracks through its middle.
+        /// Round an enemy left open by a perfect parry: a broken gold ring, its pieces turning, and cracks through its middle (the 3D view's: ElOpened,
+        /// Views/Models/EffectsStatus.cs).
         void DrawOpenMark(V2 pos, float r, float t)
         {
             float beat = 0.75f + 0.25f * Mathf.Sin(t * 11f), rr = r + 7f;
@@ -86,11 +87,17 @@ namespace Arena
                 float a = t * 1.6f + i * MathX.Pi / 2f, off = i % 2 == 0 ? 2.5f : 0f;
                 Arc(pos, rr + off, 2.6f, OpenGold.WithAlpha(beat), 8, a, 0.95f);
             }
+            DrawOpenCrack(pos, r, 1.8f, OpenGold.WithAlpha(0.85f * beat));
+        }
+
+        /// The crack through it, `w` px wide.
+        void DrawOpenCrack(V2 pos, float r, float w, Rgba col)
+        {
             V2 last = pos - V2.FromAngle(0.6f) * (r * 0.8f);
             for (int i = 1; i <= 4; i++)
             {
                 V2 next = pos + V2.FromAngle(0.6f) * (r * (0.4f * i - 0.8f)) + V2.FromAngle(0.6f).Orthogonal() * (i == 4 ? 0f : (i % 2 == 0 ? 0.22f : -0.22f) * r);
-                Line(last, next, 1.8f, OpenGold.WithAlpha(0.85f * beat));
+                Line(last, next, w, col);
                 last = next;
             }
         }

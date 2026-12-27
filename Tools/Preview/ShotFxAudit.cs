@@ -47,6 +47,10 @@ static partial class Shot {
         if (cast != null) { me.Slots[slot].Id = cast.Id; me.Slots[slot].Charges = 1; typeof(Game).GetMethod("HostAbility", f2).Invoke(gm, new object[] { me.Id, slot, cursor, false }); }
         if (q[1] == "fx") gm.Effects.Add(new Effect { Kind = (FxKind)Enum.Parse(typeof(FxKind), q[2]), Pos = home, Pos2 = home + V2.FromAngle(me.Aim) * 160f, Color = new Rgba(0.5f, 0.8f, 1f), Radius = 90f, Dur = 0.6f });
         if (q[1] == "fx" && q[2] == "PerfectDodge") { var fx = gm.Effects[gm.Effects.Count - 1]; fx.Pos2 = new V2(me.Id, me.Aim); fx.Dur = Game.PerfectDodgeFxTime; fx.Color = me.Def.Color; me.Pos = me.Disp = home + new V2(90f, 30f); }  // (from where you were)
+        if (q[1] == "fx" && (q[2] == "CounterHit" || q[2] == "PerfectParry")) {  // (on the grunt nearest you; off your shield)
+          var fx = gm.Effects[gm.Effects.Count - 1]; var near = gm.Enemies.Values.OrderBy(k => (k.Pos - me.Pos).Length).First(); bool parry = q[2] == "PerfectParry";
+          fx.Pos = parry ? me.Pos + V2.FromAngle(me.Aim) * (me.Def.BodyR + Game.ParryReachOf(me) * 0.55f) : near.Pos; fx.Pos2 = new V2(me.Id, parry ? me.Aim : (near.Pos - me.Pos).Angle);
+          fx.Dur = parry ? Game.PerfectFxTime : Game.CounterFxTime; fx.Radius = parry ? Game.ParryArc(me) : near.Radius; fx.Color = me.Def.Color; }
         int f = 0, at0 = 0; bool show = q[1] == "show" || foeOnly || q[1] == "minion"; Minion mine = null;
         if (q[1] == "minion") gm.Minions[901] = mine = new Minion { Id = 901, Owner = me.Id, Kind = (MinionKind)Enum.Parse(typeof(MinionKind), q[2]), Pos = home + new V2(120f, -10f), Disp = home + new V2(120f, -10f) };
         var held = show && q.Length > 6 ? q[6].Split(';').Where(s => s != "").Select(s => s.Split('=')).ToArray() : new string[0][];
@@ -80,6 +84,7 @@ static partial class Shot {
   }
   /// A field of `on` (or a property) set from its text; "foe": the first enemy's id.
   static void FxHold(object on, string name, string text, int foe) {
+    if (name.StartsWith("Stats.")) { on = ((Player)on).Stats; name = name.Substring(6); }
     var fi = on.GetType().GetField(name, f2 | BindingFlags.Static | BindingFlags.Public) ?? on.GetType().GetField("<" + name + ">k__BackingField", f2); if (fi == null) throw new Exception("no field " + name);
     if (fi.FieldType == typeof(List<int>)) { var l = (List<int>)fi.GetValue(on); l.Clear(); l.AddRange(((Game)host.Game).Enemies.Keys.Take(int.Parse(text))); return; }
     fi.SetValue(on, fi.FieldType == typeof(bool) ? (object)(text == "1") : (fi.FieldType.IsEnum ? Enum.Parse(fi.FieldType, text) : Convert.ChangeType(text == "foe" ? foe.ToString() : text, fi.FieldType, System.Globalization.CultureInfo.InvariantCulture)));

@@ -82,7 +82,7 @@ namespace Arena
         void IndRim(V2 c, float r, float width, Rgba col, int segs, float h, float start = 0f, float sweep = MathX.Tau)
         {
             if (Ef3D)
-                IndBand(c, r, width, start, sweep, 1.5f, 1.5f + h, col, col.Mix(Rgba.White, 0.35f).WithAlpha(col.A));
+                IndBand(c, r, width, start, Mathf.Min(sweep, MathX.Tau), 1.5f, 1.5f + h, col, col.Mix(Rgba.White, 0.35f).WithAlpha(col.A));
             else
                 Arc(c, r, width, col, segs, start, sweep);
         }
