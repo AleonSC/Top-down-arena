@@ -454,7 +454,8 @@ hand pulls a fresh arrow from the quiver and swings it over your shoulder onto t
 ring and three wind crescents at the bow; its arrow is wrapped in two twisting wind ribbons, sheds streaks of wind,
 bursts gold on every enemy it goes through and ends in a gust. Scatter snaps a fan of light, and a Scatter arrow that
 hits nothing sticks in the floor a moment. In the 3D view the bow is bigger still and held flat, low while
-it rests; drawing brings it up side on, the bow arm straight out and the string at your jaw, and teammates see each other draw. Drawing only.
+it rests; drawing brings it up side on, the bow arm straight out and the string at your jaw, while
+your feet step into an archer's stance along the shot, knees bent and weight on the back leg (moving, you walk as ever), and teammates see each other draw. Drawing only.
 
 Want a **wall of bullets** instead? The **Barrage** card (Rare, stacks to 3) makes every shot also fire a copy fanned
 out to the side (8° steps, alternating sides), at 60% damage. It stacks with the weapon upgrades above, so a Twin

@@ -58,7 +58,7 @@ static partial class Shot {
       Time.unscaledTime += 1f / 60f;
       juice.Invoke(app, null);
     };
-    Time.unscaledDeltaTime = 1f / 60f;
+    Time.unscaledDeltaTime = Time.deltaTime = 1f / 60f;  // (its feet go by deltaTime)
     for (int f = 0; f < 20; f++) frame();  // the juice sees everyone first
     int end = (int)Math.Round(after * 60f);
     if (phase == "draw") { fire = true; for (int f = 0; f < end; f++) frame(); }
@@ -80,11 +80,12 @@ static partial class Shot {
     else if (phase == "draw") { fire = true; for (int f = 0; f < end; f++) frame(); }
     else if (phase == "swing") { fire = true; frame(); frame(); fire = false; for (int f = 0; f <= end; f++) frame(); }
     else if (phase == "scatter") { alt = true; for (int f = 0; f <= end; f++) frame(); }
-    Time.unscaledDeltaTime = 0f;
+    Time.unscaledDeltaTime = Time.deltaTime = 0f;
     foreach (var e in gm.Enemies.Values) e.Disp = e.Pos;
     foreach (var q in gm.Players.Values) q.Disp = q.Pos;
     if (cam != null) {
       if (cam.Length < 3) me.DrawT = 0f;  // (the bow stays drawn: Game.LiveDraw; no charge ring over it)
+      typeof(ArenaApp).GetField("tdLean", flags).SetValue(app, V2.Zero);  // (no pan toward the mouse)
       typeof(ArenaApp).GetField("camZoom", flags).SetValue(app, cam[0]);
       typeof(ArenaApp).GetField("camFocus", flags).SetValue(app, home + new V2(cam.Length > 2 ? cam[2] : 0f, -8f));
     }

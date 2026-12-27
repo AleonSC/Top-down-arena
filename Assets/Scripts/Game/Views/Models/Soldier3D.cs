@@ -139,7 +139,7 @@ namespace Arena
             }
             if (bow && sculpt)
             {
-                heroRodL = heroRodR = -BowUp; heroElbowR = Vector3.Lerp(Vector3.zero, BowElbow, bowUp3D); heroTwist = BowTwist(bowUp3D);
+                heroRodL = heroRodR = -BowUp; heroElbowR = Vector3.Lerp(Vector3.zero, BowElbow, bowUp3D); heroTwist = BowTwist(bowUp3D); heroBrace = bowUp3D;
             }
             else
                 rh = S3Reach(new Vector3(-0.5f, ry - 2f, 24.5f), rh);  // (a wide pose kept in an arm's length)
@@ -148,7 +148,7 @@ namespace Arena
             {
                 mU = unit * MsHeroU;
                 MsHero(p, role, rh * (M3Scale / MsHeroU), lh * (M3Scale / MsHeroU), true, true, t);
-                heroRodL = heroRodR = Vector3.right; heroElbowR = Vector3.zero; heroTwist = float.NaN;
+                heroRodL = heroRodR = Vector3.right; heroElbowR = Vector3.zero; heroTwist = float.NaN; heroBrace = 0f;
                 mU = unit * M3Scale;
                 msGloss = 0.7f;
                 m3Bias = 0f;
