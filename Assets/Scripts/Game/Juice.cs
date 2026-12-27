@@ -376,6 +376,7 @@ namespace Arena
             {
                 case KnuckleMove.Jab: Hold(0.025f, 0.1f); Shake(0.05f); break;
                 case KnuckleMove.Cross: Hold(0.04f, 0.1f); Shake(0.08f + 0.01f * more); break;
+                case KnuckleMove.Hook: Hold(0.05f, 0.1f); Shake(0.1f + 0.01f * more); break;
                 case KnuckleMove.Uppercut: Hold(0.075f + 0.01f * more, 0.15f); Shake(0.2f + 0.02f * more); break;
                 case KnuckleMove.Flurry: Hold(0.012f, 0.05f); Shake(0.025f); break;
                 case KnuckleMove.FlurryEnd: Hold(0.045f, 0.1f); Shake(0.12f); break;

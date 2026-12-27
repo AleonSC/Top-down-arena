@@ -108,10 +108,12 @@ namespace Arena
                 foot += V3((s == stepOn ? 9f : -5f) * step, s * 1.1f * step, 0f) + V3(5.5f - 1.5f * s, 0f, 8.5f) * tuck;
                 if (kt != null)
                 {
-                    foot = Vector3.Lerp(foot, KtV(kt.Now, s > 0 ? KtFootR : KtFootL) + V3(0f, 0f, 3.7f), ktLegs);
-                    toes = Mathf.Lerp(toes, s * WalkMotion.Splay, ktLegs); heel *= 1f - ktLegs;
+                    int i = s > 0 ? 0 : 1;
+                    float tip = kt.Now[KtHeel + i] * Mathf.Deg2Rad, to = s * WalkMotion.Splay + kt.Now[KtToes + i] * Mathf.Deg2Rad, on = tip > 0f ? 4f : -2f;  // (over the ball of the foot, or its heel)
+                    foot = Vector3.Lerp(foot, KtV(kt.Now, s > 0 ? KtFootR : KtFootL) + V3(on * (1f - Mathf.Cos(tip)) * Mathf.Cos(to), on * (1f - Mathf.Cos(tip)) * Mathf.Sin(to), 3.7f + on * Mathf.Sin(tip)), ktLegs);
+                    toes = Mathf.Lerp(toes, to, ktLegs); heel = Mathf.Lerp(heel, tip, ktLegs);
                 }
-                float under = legs - turned, bend = legs + 0.16f * s;  // (its hips and knees go with its feet)
+                float under = legs - turned, bend = legs + 0.16f * s + (kt == null ? 0f : 0.5f * ktLegs * kt.Now[KtToes + (s > 0 ? 0 : 1)] * Mathf.Deg2Rad);  // (its hips and knees go with its feet)
                 Vector3 hip = hips.At(V3(-Mathf.Sin(under) * s * gap * 0.86f, Mathf.Cos(under) * s * gap * 0.86f, 16.8f)), ahead = V3(Mathf.Cos(bend), Mathf.Sin(bend), 0f), behind = V3(-Mathf.Cos(legs), -Mathf.Sin(legs), 0f);
                 Vector3 knee = BmKnee(hip, foot, 7.3f, 7.3f, ahead);
                 if (robed)

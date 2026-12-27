@@ -3,11 +3,11 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Arc Knuckles' moves (Core/ArcKnuckles.cs, ArcKnucklesChain.cs): Sky Breaker's five, the Chain Fist and its Haymaker, the Counter Hammer,
+    /// The Arc Knuckles' moves (Core/ArcKnuckles.cs, ArcKnucklesChain.cs): Sky Breaker's six, the Chain Fist and its Haymaker, the Counter Hammer,
     /// where the whole body throws the punch and goes up in the air with it (Docs/KnuckleMoves3D.md).
     /// A move is a few poses in time in the Katana's words (KtClip, KatanaMoves.cs) with two fists instead of a blade: h the right fist, l the left,
     /// b how much light each leaves behind it (right, left), g the coils' charge. Player.KnuckleCount starts one, each from the pose the last left
-    /// you in. How high you are (KnBody.Lift) and where the right gauntlet is once it has flown off on its chain (KnBody.Fist) come from the game.
+    /// you in. H tips its feet onto their toes, T turns them. Up in the air a move with no height of its own takes its legs from KnAirLegs. How high you are (KnBody.Lift) and where the right gauntlet is once it has flown off on its chain (KnBody.Fist) come from the game.
     /// The 3D view takes the pose in BmHero, HeroLean and KnFists; from above, ArcKnucklesLook.cs takes the fists alone.
     /// KnDraw draws what the blows leave in the air, from the effects' ages.
     public partial class ArenaApp
@@ -17,33 +17,36 @@ namespace Arena
         /// The guard, then each by its KnuckleMove.
         static readonly string[] KnMoves =
         {
-            "h 0 13 7 35|l 0 20 -6 34|b 0 0 0|g 0 0|c 0 4|n 0 11|w 0 20|R 0 -7 7|L 0 8 -6",
+            "h 0 13 7 35|l 0 20 -6 34|b 0 0 0|g 0 0|c 0 4|n 0 11|w 0 20|R 0 -7 7|L 0 8 -6|H 0 8 0|T 0 28 0",
             // Jab
-            "h 0 13 7 35|l 0 20 -6 34,.025 15 -8 33,.06 41 -1 33,.1 41 -1 33,.2 20 -6 34|b 0 0 0,.03 0 1,.09 0 1,.12 0 0|n 0 11,.06 20,.1 20,.2 12|w 0 20,.03 14,.06 40,.1 40,.2 20|c 0 4,.06 7,.2 5|R 0 -7 7,.06 -9 7|L 0 8 -6,.05 15 -5,.2 12 -6",
+            "h 0 13 7 35|l 0 20 -6 34,.025 15 -8 33,.06 41 -1 33,.1 41 -1 33,.2 20 -6 34|b 0 0 0,.03 0 1,.09 0 1,.12 0 0|n 0 11,.06 20,.1 20,.2 12|w 0 20,.03 14,.06 40,.1 40,.2 20|c 0 4,.06 7,.2 5|R 0 -7 7,.06 -8 7,.2 -7 7|L 0 8 -6 0,.03 12 -5 2.2,.06 16 -5 0,.12 16 -5 0,.2 12 -6 0|H 0 8 0,.03 26 -12,.06 34 0,.1 32 0,.2 14 0|T 0 28 0,.06 20 4,.2 28 0",
             // Cross
-            "h 0 13 7 35,.035 6 12 33,.08 42 2 33,.13 42 2 33,.24 13 7 35|l 0 20 -6 34,.08 13 -9 35|b 0 0 0,.045 1 0,.11 1 0,.14 0 0|n 0 12,.08 26,.13 26,.24 12|w 0 24,.035 34,.08 -42,.13 -42,.24 10|c 0 5,.08 8,.24 5|R 0 -9 7,.08 -5 5,.24 -6 7|L 0 12 -6,.08 16 -6",
+            "h 0 13 7 35,.035 6 12 33,.08 42 2 33,.13 42 2 33,.24 13 7 35|l 0 20 -6 34,.08 13 -9 35|b 0 0 0,.045 1 0,.11 1 0,.14 0 0|n 0 12,.08 26,.13 26,.24 12|w 0 24,.035 34,.08 -42,.13 -42,.24 10|c 0 5,.08 8,.24 5|R 0 -8 7,.08 -4 5,.13 -4 5,.24 -7 7|L 0 12 -6,.08 15 -6,.24 12 -7|H 0 14 0,.035 24 0,.08 52 0,.13 50 0,.24 14 0|T 0 28 0,.035 18 0,.08 -14 6,.13 -14 6,.24 24 0",
+            // Hook: the left, flat and round, the hips and the front foot turning under it
+            "h 0 13 7 35,.09 9 9 36,.26 13 7 35|l 0 14 -9 35,.04 7 -18 31,.07 24 -15 34,.09 33 -4 35,.115 31 9 35,.15 24 14 35,.26 20 -6 34|b 0 0 0,.045 0 1,.12 0 1,.16 0 0|g 0 0,.08 .4,.2 0|n 0 14,.04 20,.09 15,.26 12|s 0 0,.04 -7,.1 7,.26 0"
+                + "|w 0 -8,.04 -32,.09 40,.14 50,.26 16|c 0 6,.04 9,.09 5,.26 5|R 0 -7 7,.09 -9 8,.26 -7 7|L 0 12 -7,.09 11 -9,.15 11 -9,.26 10 -6|H 0 14 0,.04 6 8,.09 10 46,.15 8 44,.26 10 0|T 0 24 0,.04 28 -6,.09 34 48,.15 34 50,.26 28 0",
             // Rising Uppercut: from the floor, and up off it, turning
             "h 0 13 7 33,.1 6 13 13,.15 24 5 30,.2 13 5 58,.34 12 6 58,.42 14 8 44|l 0 16 -9 35,.12 14 -12 30,.24 4 -15 22,.42 16 -10 36|b 0 0 0,.11 1 0,.22 1 0,.28 0 0|g 0 0,.1 .8,.2 .8,.35 .2|c 0 5,.1 13,.15 6,.2 -2,.42 1|n 0 14,.1 30,.17 4,.24 -14,.42 6|w 0 14,.1 44,.17 -22,.24 -34,.42 0"
-                + "|u 0 0,.13 0,.28 46,.42 52|y 0 0,.17 0,.4 -360|R 0 -6 7 0,.12 -6 8 0,.24 6 6 11,.42 0 6 8|L 0 12 -6 0,.12 14 -7 0,.24 -3 -5 0,.42 6 -5 4",
+                + "|u 0 0,.13 0,.28 46,.42 52|y 0 0,.17 0,.4 -360|R 0 -6 7 0,.12 -5 8 0,.16 1 7 3,.22 11 6 9,.32 8 6 9,.42 -11 8 5|L 0 12 -6 0,.12 11 -7 0,.16 3 -6 0,.22 -9 -6 1,.32 -11 -8 5,.42 9 -7 7|H 0 12 0,.1 34 0,.16 55 40,.22 20 66,.32 24 70,.42 66 18|T 0 24 0,.12 10 10,.22 4 0,.42 4 -4",
             // Air Flurry: right, left, right, left, right
             "h 0 14 8 44,.04 40 3 40,.08 18 9 37,.13 8 11 36,.2 41 2 35,.25 18 9 37,.3 6 13 36,.36 43 0 36,.4 43 0 36|l 0 16 -10 36,.05 14 -10 36,.12 41 -2 37,.17 18 -9 36,.28 41 -3 34,.33 15 -10 36,.4 12 -12 36|b 0 1 0,.05 1 1,.13 1 1,.38 1 1,.4 1 0|g 0 .4,.4 .8"
-                + "|u 0 52,.2 56,.4 55|n 0 8,.06 22,.4 26|w 0 0,.04 -34,.12 36,.2 -34,.28 36,.36 -44,.4 -44|c 0 1|p 0 4,.2 10,.4 6|R 0 0 6 8,.4 -9 7 9|L 0 6 -5 4,.4 5 -5 10",
+                + "|u 0 52,.2 56,.4 55|n 0 8,.06 22,.4 26|w 0 0,.04 -34,.12 36,.2 -34,.28 36,.36 -44,.4 -44|c 0 1|p 0 4,.2 10,.4 6|R 0 -11 8 5,.05 -13 8 6,.12 -5 8 5,.2 -13 8 6,.28 -4 8 5,.36 -13.5 8 7,.4 -13.5 8 7|L 0 9 -7 7,.05 11 -7 8,.12 3 -7 7,.2 11 -7 8,.28 2 -7 7,.36 13 -7 9,.4 13 -7 9|H 0 66 18,.05 74 6,.12 54 30,.2 74 6,.28 50 32,.36 80 -8,.4 80 -8|T 0 10 -8",
             // Meteor Hammer: over in a flip, and both fists down
             "h 0 38 3 38,.1 -2 3 56,.15 2 3 55,.2 25 4 10,.4 25 4 10,.75 13 7 35|l 0 14 -10 38,.1 -2 -3 56,.15 2 -3 55,.2 25 -4 10,.4 25 -4 10,.75 20 -6 34|b 0 0 0,.13 1 1,.21 1 1,.24 0 0|g 0 .8,.12 1,.3 1,.5 0"
-                + "|u 0 55,.1 69,.15 64,.2 0|p 0 6,.05 0,.15 360|n 0 20,.1 -18,.15 0,.2 52,.4 48,.75 11|c 0 1,.15 0,.2 14,.4 13,.75 4|w 0 -44,.1 0,.4 0,.75 20|R 0 -9 7 9,.1 -4 6 8,.2 -13 8 0,.75 -7 7 0|L 0 5 -5 10,.1 -2 -6 8,.2 9 -8 0,.75 8 -6 0",
+                + "|u 0 55,.1 69,.15 64,.2 0|p 0 6,.05 0,.15 360|n 0 20,.1 -18,.15 0,.2 52,.4 48,.75 11|c 0 1,.15 0,.2 14,.4 13,.75 4|w 0 -44,.1 0,.4 0,.75 20|R 0 -13 8 6,.05 1 6 11,.1 4 5 12,.15 -4 7 7,.2 -13 8 0,.4 -13 8 0,.75 -7 7 0|L 0 12 -7 8,.05 4 -5 12,.1 5 -5 12.5,.15 7 -7 6,.2 10 -8 0,.4 10 -8 0,.75 8 -6 0|H 0 60 10,.07 34 30,.12 20 16,.16 30 -10,.2 52 0,.4 50 0,.75 8 0|T 0 4 0,.2 18 -8,.4 18 -8,.75 28 0",
             // Chain Fist: wound back and fired, the arm held out behind it
-            "h 0 13 7 35,.06 -4 15 33,.1 34 5 31,.6 34 5 31|l 0 20 -6 34,.06 25 -8 34,.12 8 -14 32|b 0 0 0,.08 1 0,.3 1 0,.34 0 0|g 0 0,.07 1,.4 .7|n 0 11,.06 2,.11 26,.6 24|w 0 20,.06 46,.11 -40,.6 -38|c 0 4,.06 6,.11 10|R 0 -7 7,.11 -10 8|L 0 8 -6,.1 14 -6",
+            "h 0 13 7 35,.06 -4 15 33,.1 34 5 31,.6 34 5 31|l 0 20 -6 34,.06 25 -8 34,.12 8 -14 32|b 0 0 0,.08 1 0,.3 1 0,.34 0 0|g 0 0,.07 1,.4 .7|n 0 11,.06 2,.11 26,.6 24|w 0 20,.06 46,.11 -40,.6 -38|c 0 4,.06 6,.11 10|R 0 -7 7,.11 -10 8|L 0 8 -6 0,.06 7 -6 2.5,.11 15 -6 0|H 0 8 0,.06 0 -8,.11 34 0,.6 26 0|T 0 28 0,.06 34 0,.11 10 4",
             // reeling one in, wound up for the Haymaker with it
-            "h 0 34 5 31,.05 30 6 31,.17 4 15 30,1.8 4 15 30|l 0 8 -14 32,.15 -6 -18 32|b 0 0 0,.04 1 0,.16 1 0,.2 0 0|g 0 .7,.18 1|n 0 24,.08 -6,.18 2|w 0 -38,.06 -20,.18 -46|c 0 10,.08 13,.18 9|R 0 -10 8,.15 -12 8|L 0 14 -6,.15 14 -7",
+            "h 0 34 5 31,.05 30 6 31,.17 4 15 30,1.8 4 15 30|l 0 8 -14 32,.15 -6 -18 32|b 0 0 0,.04 1 0,.16 1 0,.2 0 0|g 0 .7,.18 1|n 0 24,.08 -6,.18 2|w 0 -38,.06 -20,.18 -46|c 0 10,.08 13,.18 9|R 0 -10 8,.15 -12 8|L 0 15 -6 0,.07 13 -6 2,.15 14 -7 0|H 0 26 0,.06 6 -10,.17 4 0|T 0 10 4,.17 36 -4",
             // pulled along to a heavy one (as far as .1 until you're there)
-            "h 0 34 5 33,.1 40 3 33,.17 4 15 30,1.8 4 15 30|l 0 8 -14 32,.1 -4 -17 26,.2 -6 -18 32|b 0 1 0,.15 1 0,.2 0 0|g 0 .7,.2 1|n 0 24,.05 44,.1 44,.2 2|p 0 0,.05 22,.1 22,.18 0|w 0 -38,.1 -30,.2 -46|c 0 10,.05 0,.1 0,.18 10|R 0 -10 8 0,.06 -19 6 7,.1 -19 6 7,.18 -12 8 0|L 0 14 -6 0,.06 -13 -6 5,.1 -13 -6 5,.18 14 -7 0",
+            "h 0 34 5 33,.1 40 3 33,.17 4 15 30,1.8 4 15 30|l 0 8 -14 32,.1 -4 -17 26,.2 -6 -18 32|b 0 1 0,.15 1 0,.2 0 0|g 0 .7,.2 1|n 0 24,.05 44,.1 44,.2 2|p 0 0,.05 22,.1 22,.18 0|w 0 -38,.1 -30,.2 -46|c 0 10,.05 0,.1 0,.18 10|R 0 -10 8 0,.06 -13 6 6,.1 -13 6 6,.14 0 7 5,.18 -12 8 0|L 0 14 -6 0,.06 -9 -6 4,.1 -5 -6 7,.14 10 -6 6,.18 14 -7 0|H 0 34 0,.05 72 64,.1 70 40,.18 6 0|T 0 10 0,.18 36 -4",
             // coming back empty
-            "h 0 34 5 31,.12 24 7 33,.17 10 9 34,.3 13 7 35|l 0 8 -14 32,.25 20 -6 34|g 0 .7,.25 0|n 0 24,.16 4,.3 11|w 0 -38,.16 26,.3 20|c 0 10,.3 4|R 0 -10 8,.3 -7 7|L 0 14 -6,.3 8 -6",
+            "h 0 34 5 31,.12 24 7 33,.17 10 9 34,.3 13 7 35|l 0 8 -14 32,.25 20 -6 34|g 0 .7,.25 0|n 0 24,.16 4,.3 11|w 0 -38,.16 26,.3 20|c 0 10,.3 4|R 0 -10 8,.3 -7 7|L 0 14 -6 0,.2 11 -6 1.5,.3 8 -6 0|H 0 26 0,.16 4 -6,.3 8 0|T 0 10 0,.3 28 0",
             // Haymaker
-            "l 0 -6 -18 32,.03 -5 -19 33,.075 38 0 34,.3 35 4 32,.7 20 -6 34|h 0 4 15 30,.075 4 14 32,.7 13 7 35|b 0 0 0,.03 0 1,.12 0 1,.16 0 0|g 0 1,.3 .9,.6 0|n 0 2,.075 30,.3 26,.7 11|w 0 -46,.075 46,.3 50,.7 20|c 0 9,.075 10,.7 4|R 0 -12 8,.7 -7 7|L 0 14 -7,.07 19 -6,.7 8 -6",
+            "l 0 -6 -18 32,.03 -5 -19 33,.075 38 0 34,.3 35 4 32,.7 20 -6 34|h 0 4 15 30,.075 4 14 32,.7 13 7 35|b 0 0 0,.03 0 1,.12 0 1,.16 0 0|g 0 1,.3 .9,.6 0|n 0 2,.075 30,.3 26,.7 11|w 0 -46,.075 46,.3 50,.7 20|c 0 9,.075 10,.7 4|R 0 -12 8,.075 -9 8,.3 -9 8,.7 -7 7|L 0 14 -7 0,.04 17 -6 2.5,.075 19 -6 0,.3 18 -6 0,.5 13 -6 1.5,.7 8 -6 0|H 0 4 0,.075 40 0,.3 36 0,.7 8 0|T 0 36 -4,.075 12 26,.3 12 26,.7 28 0",
             // Counter Hammer: a hop, and both fists down
             "h 0 13 7 35,.13 -3 4 56,.2 0 4 56,.26 25 4 8,.45 25 4 8,.75 13 7 35|l 0 20 -6 34,.13 -3 -4 56,.2 0 -4 56,.26 25 -4 8,.45 25 -4 8,.75 20 -6 34|b 0 0 0,.18 1 1,.27 1 1,.3 0 0|g 0 1,.45 1,.6 0|u 0 0,.07 0,.16 17,.21 15,.26 0"
-                + "|n 0 14,.06 28,.16 -22,.26 54,.45 50,.75 11|w 0 10,.13 0,.45 0,.75 20|c 0 6,.06 13,.15 -1,.26 15,.45 14,.75 4|R 0 -7 7 0,.07 -8 8 0,.16 -7 6 8,.26 -14 8 0,.75 -7 7 0|L 0 8 -6 0,.07 10 -7 0,.16 3 -6 8,.26 11 -8 0,.75 8 -6 0",
+                + "|n 0 14,.06 28,.16 -22,.26 54,.45 50,.75 11|w 0 10,.13 0,.45 0,.75 20|c 0 6,.06 13,.15 -1,.26 15,.45 14,.75 4|R 0 -7 7 0,.07 -8 8 0,.12 -10 7 3,.17 -8 6 9,.26 -14 8 0,.45 -14 8 0,.75 -7 7 0|L 0 8 -6 0,.07 10 -7 0,.12 3 -6 3,.17 5 -6 11,.26 11 -8 0,.45 11 -8 0,.75 8 -6 0|H 0 8 0,.07 30 6,.12 60 50,.18 50 14,.26 52 0,.45 48 0,.75 8 0|T 0 28 0,.16 4 0,.26 18 -8,.45 18 -8,.75 28 0",
         };
         static readonly KtClip[] knClips = new KtClip[KnMoves.Length];
         static KtClip KnClipOf(KnuckleMove m) => knClips[(int)m] ?? (knClips[(int)m] = new KtClip(KnMoves[(int)m]));
@@ -62,6 +65,7 @@ namespace Arena
             public int Count = -1;
             public float At = 0f, Clock = -99f, Pace = 1f, Trip = 0f;  // the move: since when, how fast; pulled along: for how long
             public float Lift = 0f, Fall = 0f, Feet = 0f;              // how high; falling how fast; how much its feet are the move's
+            public float Legs = KnLegs, LegsV = 0f, Climb = 0f, LandAt = -9f, Hit = 0f;  // up there: its legs' scissor (1: the right knee up in front) and how fast it goes; the lift's speed; since it came down, and how hard
             public Vector3 Fist = Vector3.zero, Left = Vector3.zero;   // the right gauntlet in the arena, off on its chain; where it turned back
             public bool Off = false;
             public V2 Disp;
@@ -106,7 +110,7 @@ namespace Arena
             if (b.Count < 0 || dt > 0.3f || dt < 0f)
             {
                 b.Move = KnuckleMove.None; b.Count = p.KnuckleCount; b.At = now - 9f; b.Pace = 1f;
-                b.Lift = b.Fall = b.Feet = 0f; b.Disp = p.Disp; b.Off = false;
+                b.Lift = b.Fall = b.Feet = b.LegsV = b.Climb = 0f; b.Legs = KnLegs; b.LandAt = -9f; b.Disp = p.Disp; b.Off = false;
                 foreach (var path in b.Trails)
                     path.Clear();
                 for (int k = 0; k < KtN; k++)
@@ -132,6 +136,7 @@ namespace Arena
             bool own = c.T[KtUp] != null && t <= c.End;
 
             // how high
+            float liftWas = b.Lift;
             if (own)
             {
                 b.Lift = c.At(KtUp, t, 0f);
@@ -139,30 +144,47 @@ namespace Arena
             }
             else if (p.KnuckleAir)
             {
-                b.Lift = Mathf.MoveTowards(b.Lift, KnHigh, 340f * dt);
+                b.Lift = Mathf.MoveTowards(b.Lift, KnHigh + 2f * Mathf.Sin(now * 3.4f), 340f * dt);  // (floating a little)
                 b.Fall = 0f;
             }
             else if (b.Lift > 0f)
             {
                 b.Fall += 1500f * dt;
                 b.Lift = Mathf.Max(0f, b.Lift - b.Fall * dt);
+                if (b.Lift <= 0f)
+                {
+                    b.LandAt = now;
+                    b.Hit = Mathf.Clamp01(b.Fall / 400f);
+                }
             }
+            if (dt > 0f)
+                b.Climb += ((b.Lift - liftWas) / dt - b.Climb) * (1f - Mathf.Exp(-18f * dt));
 
             // the pose: the move's, on to the guard once it's over, out of the one before
             float over = b.Move == KnuckleMove.None ? 1f : KtSoft((t - c.End) / 0.2f), into = KtSoft(s / 0.045f), late = Mathf.Clamp01(s / 0.12f), up = Mathf.Clamp01(b.Lift / KnHigh), breath = Mathf.Sin(now * 2.6f);
             var guard = KnClipOf(KnuckleMove.None);
+            KnAirLegs(b, now, dt);
+            // its legs in the air are the hang's where the move was made for the floor (pulled along: once it's there)
+            float hang = up * (c.T[KtUp] != null ? 0f : b.Move == KnuckleMove.Drag ? KtSoft((t - 0.1f) / 0.1f) : 1f);
+            float landed = (now - b.LandAt) / 0.3f, dip = landed < 0f || landed >= 1f ? 0f : b.Hit * (landed < 0.22f ? KtSoft(landed / 0.22f) : 1f - KtSoft((landed - 0.22f) / 0.78f));  // (its knees take the landing)
             for (int k = 0; k < KtN; k++)
             {
                 float rest = guard.At(k, 0f, 0f);
                 if (k == KtHand + 2 || k == KtCrouch)
-                    rest += 0.35f * breath;
+                    rest += 0.35f * breath - (k == KtCrouch ? 5f * up : 0f);
                 else if (k == KtLeft + 2)
                     rest -= 0.35f * breath;
-                else if (k == KtFootR + 2 || k == KtFootL + 2)
-                    rest += (k == KtFootR + 2 ? 8f : 4f) * up;
+                else if (k == KtRoll)
+                    rest += 4f * up * Mathf.Sin(now * 2.3f);
+                else if (k == KtLean)
+                    rest -= 7f * up;  // (its chest up, off its legs)
+                else if (KnLeg(k))
+                    rest += (knAir[k] - rest) * up;
                 else if (k == KtGrip && p.KnuckleArmed)
                     rest = 0.6f + 0.3f * Mathf.Sin(now * 12f);
                 float at = c.At(k, t, rest);
+                if (KnLeg(k))
+                    at += (knAir[k] - at) * hang;
                 bool round = k == KtYaw || k == KtPitch || k == KtRoll;
                 if (round)
                     rest += 360f * Mathf.Round((at - rest) / 360f);
@@ -170,6 +192,8 @@ namespace Arena
                 float by = c.T[k] == null && !round ? late : into;
                 v[k] = k == KtUp ? b.Lift : by >= 1f ? at : b.K.From[k] + (at - b.K.From[k]) * by;
             }
+            v[KtCrouch] += 8f * dip;
+            v[KtLean] += 16f * dip;
 
             // the gauntlet out on its chain
             Vector3 hand = KtAt(v, p.Disp, p.Aim, u, KtV(v, KtHand));
@@ -207,6 +231,36 @@ namespace Arena
                 while (path.Count > 0 && now - path[0].T > KnTrailLife)
                     path.RemoveAt(0);
             return b;
+        }
+
+        const float KnLegs = -0.8f;                   // the scissor its legs hang in
+        readonly float[] knAir = new float[KtN];
+
+        static bool KnLeg(int k) => k >= KtFootR && k < KtFootL + 3 || k >= KtHeel && k < KtToes + 2;
+
+        /// Its legs hanging in the air, into knAir: one leg reaching ahead, the other kicked back, spread wide enough to be seen past the body
+        /// from the game's camera. They swing against the shoulders and
+        /// a moment after them (a spring), pedal a little, trail straight on the way up and come up under it on the way down.
+        void KnAirLegs(KnBody b, float now, float dt)
+        {
+            float to = Mathf.Clamp(KnLegs + (b.K.Now[KtTwist] - 20f) / 45f, -1f, 1f);
+            for (float left = Mathf.Min(dt, 0.1f); left > 0f; left -= 0.008f)
+            {
+                float h = Mathf.Min(left, 0.008f);
+                b.LegsV += ((to - b.Legs) * 260f - b.LegsV * 19f) * h;
+                b.Legs = Mathf.Clamp(b.Legs + b.LegsV * h, -1.25f, 1.25f);
+            }
+            float rise = Mathf.Clamp01(b.Climb / 300f), drop = Mathf.Clamp01(-b.Climb / 260f);
+            for (int s = 1; s >= -1; s -= 2)
+            {
+                float a = Mathf.Clamp(s * (b.Legs + 0.36f * Mathf.Sin(now * 4.6f)), -1.1f, 1.1f), f = 0.5f + 0.5f * a;
+                int k = s > 0 ? KtFootR : KtFootL, i = s > 0 ? 0 : 1;
+                knAir[k] = Mathf.Lerp(-13f, 11f, f);
+                knAir[k + 1] = s * Mathf.Lerp(8.2f, 7f, f);
+                knAir[k + 2] = Mathf.Lerp(5.5f, 7.5f, f) + 0.6f * Mathf.Sin(now * 3.4f + 1.3f * s) - 3f * rise * (1f - f) + 1.5f * drop;
+                knAir[KtHeel + i] = Mathf.Lerp(70f, 8f, f) + 5f * Mathf.Sin(now * 3.4f + 0.8f * s) - 25f * drop;
+                knAir[KtToes + i] = 9f * s;
+            }
         }
 
         static void KnFly(KnBody b, Vector3 from, Vector3 to, float u)
@@ -368,7 +422,7 @@ namespace Arena
                 return;  // (its shockwave is its look)
             game.Players.TryGetValue((int)fx.Pos2.X, out var p);
             V2 d = p != null ? fx.Pos - p.Disp : V2.Zero, way = d.Length > 1f ? d.Normalized() : new V2(1f, 0f), at = move == KnuckleMove.Thrown ? fx.Pos : fx.Pos - way * 9f;
-            float size = move == KnuckleMove.Jab ? 0.75f : move == KnuckleMove.Cross ? 1f : move == KnuckleMove.Uppercut ? 1.35f : move == KnuckleMove.Flurry ? 0.65f : move == KnuckleMove.Haymaker ? 1.9f : 1.1f;
+            float size = move == KnuckleMove.Jab ? 0.75f : move == KnuckleMove.Cross ? 1f : move == KnuckleMove.Hook ? 1.1f : move == KnuckleMove.Uppercut ? 1.35f : move == KnuckleMove.Flurry ? 0.65f : move == KnuckleMove.Haymaker ? 1.9f : 1.1f;
             var m = new KnMark { At = new Vector3(at.X, at.Y, air ? 58f : 23f), Size = size, Dir = way.Angle, Seed = KnSeed(fx), Gold = fx.Color.R > 0.8f, To = new Vector3(0f, 0f, move == KnuckleMove.Uppercut ? 2.2f : 0f) };
             EfBegin(at, m.At.z);
             KnHit(m, fx.T, glow);

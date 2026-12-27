@@ -1,7 +1,7 @@
 #!/bin/bash
 # The Arc Knuckles in the real game (Core/ArcKnuckles.cs, Views/Models/KnuckleMoves.cs) as videos and sheets (ShotKnuckles.cs plays them), several at once.
 #   Tools/Preview/knuckles.sh <every> <show> ...   -> out/kn-<show>.mp4 (60 a second, its move's name in the corner) and .png (a sheet)
-# Shows: combo chain air heavy counter. Env: KNZOOM, CROP=<w>x<h> (720x540), SHEET, SHEETK, ONLYSHEET=1.
+# Shows: combo chain air heavy counter hang. Env: KNZOOM, KNAIM, KNFROM, KNHANG=2, KNAT=<x>,<y> (the middle, px from the player), CROP=<w>x<h> (720x540), SHEET, SHEETK, ONLYSHEET=1.
 here="$(dirname "$0")"; how="$1"; shift
 export GPU=1 VIEW=3d KNIGHT=1 NINJA=0 NOHUD=1
 cd "$here"; shopt -s globstar; mkdir -p out; R=../../Assets/Scripts; exe="knuckles.$$.exe"; trap 'rm -f "out/$exe"' EXIT
