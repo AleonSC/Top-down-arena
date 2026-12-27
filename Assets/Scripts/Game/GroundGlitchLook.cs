@@ -20,7 +20,7 @@ namespace Arena
         {
             foreach (var fx in FxOf(FxKind.KatanaBurst))
                 if (fx.Kind == FxKind.KatanaBurst)
-                    GroundGlitch(fx.Pos, fx.Pos2.Y, 104f, fx.T, fx.Dur);
+                    if (GgPick > 0) GroundHolo(fx.Pos, fx.Pos2.Y, fx.Radius, fx.T, fx.Dur); else GroundGlitch(fx.Pos, fx.Pos2.Y, 104f, fx.T, fx.Dur);
         }
 
         void GroundGlitch(V2 at, float turn, float reach, float age, float life)
