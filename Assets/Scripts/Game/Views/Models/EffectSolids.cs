@@ -368,6 +368,36 @@ namespace Arena
             return true;
         }
 
+        /// `EfPlate` for a thin low rim, at a third of the work (there are many on screen at once: Indicators.cs): of its two walls the one toward the camera, and one
+        /// lit edge for its top. Nothing for a ring that's off the screen. Only in the 3D view.
+        void EfRim(V2 c, float r, float thick, float a0, float sweep, float z0, float z1, Rgba col, Rgba rim, int segs)
+        {
+            float R = r + thick, half = 0.9f + thick * 0.2f;
+            if (col.A <= 0.01f || z1 <= z0 || segs > 4 && PvOffScreen(c.X - R, c.Y - R, z0, c.X + R, c.Y + R, z1, 0.1f))
+                return;
+            Rgba low = EfShade(col, 0.72f);
+            Color ink = EfInk(rim);
+            V2 u = V2.FromAngle(a0), eye = new V2(pvCam.x, pvCam.y);
+            Vector3 t0 = EfCam(EfV(c + u * (r + thick * 0.5f), z1));
+            for (int i = 0; i < segs; i++)
+            {
+                V2 v = V2.FromAngle(a0 + sweep * (i + 1) / segs), n = (u + v).Normalized(), m = c + n * (r + thick * 0.5f);
+                bool outer = (eye - m).Dot(n) > 0f;
+                float w = outer ? R : r;
+                EfSolidAt(m);
+                var face = new Vector3(outer ? n.X : -n.X, outer ? n.Y : -n.Y, 0f);
+                Color dark = EfInk(EfLit(low, face, 0.15f)), lit = EfInk(EfLit(col, face, 0.15f));
+                V2 p = c + u * w, q = c + v * w;
+                EfQuadCam(EfCam(EfV(p, z0)), EfCam(EfV(q, z0)), EfCam(EfV(q, z1)), EfCam(EfV(p, z1)), dark, dark, lit, lit);
+                V2 at = c + v * (r + thick * 0.5f);
+                Vector3 t1 = EfCam(EfV(at, z1)), up = EfAcross(EfV(at, z1) - EfV(c + u * (r + thick * 0.5f), z1)) * half;
+                EfQuadCam(t0 + up, t1 + up, t1 - up, t0 - up, ink, ink, ink, ink);
+                EfSolidDone();
+                u = v;
+                t0 = t1;
+            }
+        }
+
         /// A straight slab standing on the floor from a to b, `thick` px deep round that line. False outside the 3D view.
         bool EfSlab(V2 a, V2 b, float thick, float z0, float z1, Rgba col, Rgba rim)
         {

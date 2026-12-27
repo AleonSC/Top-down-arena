@@ -1,0 +1,183 @@
+# Every other ring of the 3D view that stands (Docs/Views.md, "Other rings"), each in the scene that shows it best: python3 Tools/Preview/fxaudit.py rings.txt
+# (indicators.txt: the weapons' meters and marks; enemyclocks.txt: the enemies' and bosses' clocks). A line's form: ShotFxAudit.cs.
+alt-BurstSmg|alt|BurstSmg|0.12|1.6
+alt-Fireball|alt|Fireball|0.9|1.6
+alt-FlakCannon|alt|FlakCannon|0.12|1.6
+alt-FrostLance|alt|FrostLance|0.4,0.9|1.6
+alt-GlyphStylus|alt|GlyphStylus|0.12|1.6
+alt-GrenadeLauncher|alt|GrenadeLauncher|0.9|1.6
+alt-HeartFlail|alt|HeartFlail|0.9|1.6
+alt-HoneybeeStaff|alt|HoneybeeStaff|0.9|1.6
+alt-Nimbus|alt|Nimbus|0.12|1.6
+alt-Ofuda|alt|Ofuda|0.9|1.6
+alt-OrbitShards|alt|OrbitShards|0.12|1.6
+alt-OutOfAmmo|alt|OutOfAmmo|0.12|1.6
+alt-RiotRepeater|alt|RiotRepeater|0.12,0.4,0.9|1.6
+alt-SanguineOrb|alt|SanguineOrb|0.12|1.6
+alt-TwinRifleAuto|alt|TwinRifleAuto|0.4|1.6
+alt-TwinTessen|alt|TwinTessen|0.12|1.6
+alt-Vowguard|alt|Vowguard|0.12|1.6
+alt-Warhammer|alt|Warhammer|0.4|1.6
+alt-WindClash|alt|WindClash|0.12,0.4|1.6
+boundwraith|foe|BoundWraith|0.3|2.6|90,0|Phase=1;PhaseT=1.2;Waypoint=60:60
+bufftimers|show|TwinRifle|0.2|3|0,0|UltT=3;SwiftT=2
+cast-ALiteralTank|cast|A Literal Tank|0.5|1.6
+cast-AdrenalineShot|cast|Adrenaline Shot|0.15,0.5|1.6
+cast-ArmorDrop|cast|Armor Drop|1.2|1.6
+cast-AstralProjection|cast|Astral Projection|0.15,1.2|1.6
+cast-AttackHelicopter|cast|Attack Helicopter|1.2|1.6
+cast-Ballista|cast|Ballista|0.5|1.6
+cast-BambooGrove|cast|Bamboo Grove|0.5|1.6
+cast-BladeFan|cast|Blade Fan|0.5|1.6
+cast-BladedDive|cast|Bladed Dive|0.5|1.6
+cast-BloodFreeze|cast|Blood Freeze|0.5|1.6
+cast-BloodGarden|cast|Blood Garden|1.2|1.6
+cast-BloodGolem|cast|Blood Golem|0.5|1.6
+cast-BloodRavager|cast|Blood Ravager|0.15|1.6
+cast-BloodRitual|cast|Blood Ritual|0.15,1.2|1.6
+cast-BloodShell|cast|Blood Shell|0.5|1.6
+cast-BloodTotem|cast|Blood Totem|1.2|1.6
+cast-BloodWall|cast|Blood Wall|0.15|1.6
+cast-Bloodbath|cast|Bloodbath|0.15,1.2|1.6
+cast-BlossomStorm|cast|Blossom Storm|0.15|1.6
+cast-BonePrison|cast|Bone Prison|1.2|1.6
+cast-BulletRain|cast|Bullet Rain|0.15,0.5,1.2|1.6
+cast-CavalryCall|cast|Cavalry Call|0.5|1.6
+cast-CeremonialArmor|cast|Ceremonial Armor|0.15|1.6
+cast-Claymore|cast|Claymore|0.5|1.6
+cast-DecoyDummy|cast|Decoy Dummy|0.5,1.2|1.6
+cast-DeployableCover|cast|Deployable Cover|0.5|1.6
+cast-DeployableTurret|cast|Deployable Turret|0.15,0.5,1.2|1.6
+cast-DragPylon|cast|Drag Pylon|0.5|1.6
+cast-DragonsDogma|cast|Dragon's Dogma|0.5|1.6
+cast-Drawbridge|cast|Drawbridge|0.5|1.6
+cast-Earthquake|cast|Earthquake|0.5|1.6
+cast-Excalibur|cast|Excalibur|0.15|1.6
+cast-EyeofCalm|cast|Eye of Calm|1.2|1.6
+cast-FlameWall|cast|Flame Wall|1.2|1.6
+cast-FlashFire|cast|Flash Fire|1.2|1.6
+cast-Flood|cast|Flood|0.15|1.6
+cast-ForcePact|cast|Force Pact|1.2|1.6
+cast-FrostNova|cast|Frost Nova|0.5|1.6
+cast-GaleWall|cast|Gale Wall|0.15|1.6
+cast-GolemWall|cast|Golem Wall|0.15|1.6
+cast-GrandSigil|cast|Grand Sigil|0.15,0.5,1.2|1.6
+cast-GuardiansOath|cast|Guardian's Oath|0.5,1.2|1.6
+cast-GustGate|cast|Gust Gate|0.5|1.6
+cast-HallowedBlade|cast|Hallowed Blade|0.15,1.2|1.6
+cast-HealingDash|cast|Healing Dash|0.5|1.6
+cast-HealingRain|cast|Healing Rain|0.5|1.6
+cast-Heartbeat|cast|Heartbeat|0.15,0.5|1.6
+cast-HeartoftheSwarm|cast|Heart of the Swarm|0.5|1.6
+cast-HoneyRaid|cast|Honey Raid|0.15,1.2|1.6
+cast-IronArmadillo|cast|Iron Armadillo|1.2|1.6
+cast-KineticGrasp|cast|Kinetic Grasp|0.15|1.6
+cast-LandShark|cast|Land Shark|0.5|1.6
+cast-LastStand|cast|Last Stand|0.15|1.6
+cast-Legion|cast|Legion|1.2|1.6
+cast-LightningRod|cast|Lightning Rod|0.5|1.6
+cast-LivingBolt|cast|Living Bolt|0.15,0.5|1.6
+cast-LumenWard|cast|Lumen Ward|0.5|1.6
+cast-MammothFall|cast|Mammoth Fall|0.15,1.2|1.6
+cast-Martyr|cast|Martyr|1.2|1.6
+cast-Meteor|cast|Meteor|0.5|1.6
+cast-MeteorCall|cast|Meteor Call|0.15|1.6
+cast-MyDomain|cast|My Domain|0.15,1.2|1.6
+cast-OctopusFamiliar|cast|Octopus Familiar|0.15|1.6
+cast-Phoenix|cast|Phoenix|0.15|1.6
+cast-PilgrimsStandard|cast|Pilgrim's Standard|0.5|1.6
+cast-Possess|cast|Possess|0.15|1.6
+cast-RockGloves|cast|Rock Gloves|0.15|1.6
+cast-RocketDrop|cast|Rocket Drop|0.15,1.2|1.6
+cast-RunicArray|cast|Runic Array|0.5|1.6
+cast-SacrificialRitual|cast|Sacrificial Ritual|0.15,1.2|1.6
+cast-Sanctum|cast|Sanctum|0.15,1.2|1.6
+cast-SanctumSigil|cast|Sanctum Sigil|0.5|1.6
+cast-ShadowClone|cast|Shadow Clone|0.15,0.5|1.6
+cast-ShadowCloneMedics|cast|Shadow Clone Medics|1.2|1.6
+cast-SiegeBell|cast|Siege Bell|0.5,1.2|1.6
+cast-SigilofRuin|cast|Sigil of Ruin|0.15|1.6
+cast-SleepyCat|cast|Sleepy Cat|0.5|1.6
+cast-SmokeBomb|cast|Smoke Bomb|1.2|1.6
+cast-SoulLantern|cast|Soul Lantern|1.2|1.6
+cast-SpiritWard|cast|Spirit Ward|0.15|1.6
+cast-Stampede|cast|Stampede|0.5|1.6
+cast-StoneColossus|cast|Stone Colossus|1.2|1.6
+cast-SupplyDrop|cast|Supply Drop|1.2|1.6
+cast-Swallow|cast|Swallow|0.15|1.6
+cast-TelekineticCrush|cast|Telekinetic Crush|0.15|1.6
+cast-TheGauntlet|cast|The Gauntlet|0.5|1.6
+cast-ThousandClones|cast|Thousand Clones|0.5|1.6
+cast-TidalTusker|cast|Tidal Tusker|1.2|1.6
+cast-Titan|cast|Titan|0.5|1.6
+cast-TortoiseOracle|cast|Tortoise Oracle|0.5,1.2|1.6
+cast-Totality|cast|Totality|0.5|1.6
+cast-Vanish|cast|Vanish|0.15|1.6
+cast-VeinTithe|cast|Vein Tithe|0.15,1.2|1.6
+cast-Vortex|cast|Vortex|1.2|1.6
+cast-WaterWard|cast|Water Ward|0.15|1.6
+cast-WorldTree|cast|World Tree|1.2|1.6
+duelcircle|foe|Marshal|0.3|1.8|110,0|patch=DuelCircle,110,3,1,6
+dusk|foe|DuskLobber|0.3|2.4|60,0|patch=Dusk,70,3,0.5,6
+fire-BloodBrawler|fire|BloodBrawler|0.45|1.6
+fire-BumbleRemote|fire|BumbleRemote|0.15|1.6
+fire-Censer|fire|Censer|0.45|1.6
+fire-DefibCannon|fire|DefibCannon|0.15|1.6
+fire-DragonFangKunai|fire|DragonFangKunai|0.45|1.6
+fire-Earthball|fire|Earthball|0.95|1.6
+fire-GaleGun|fire|GaleGun|0.95|1.6
+fire-GolemStaff|fire|GolemStaff|0.95|1.6
+fire-GoreMortar|fire|GoreMortar|0.15|1.6
+fire-HeartFlail|fire|HeartFlail|0.95|1.6
+fire-HoneybeeStaff|fire|HoneybeeStaff|0.15|1.6
+fire-Lightbringer|fire|Lightbringer|0.45,0.95|1.6
+fire-Nodachi|fire|Nodachi|0.15|1.6
+fire-Quarterstaff|fire|Quarterstaff|0.95|1.6
+fire-RiftOrb|fire|RiftOrb|0.95|1.6
+fire-SanguineOrb|fire|SanguineOrb|0.95|1.6
+fire-StasisGun|fire|StasisGun|0.45|1.6
+fire-TransfusionDarts|fire|TransfusionDarts|0.15|1.6
+fire-VeinTether|fire|VeinTether|0.95|1.6
+fire-Warhammer|fire|Warhammer|0.15|1.6
+fire-WaterGun|fire|WaterGun|0.95|1.6
+foe-Acolyte|foe|Acolyte|0.2|2|60,0|Hp=5
+foe-Decoy|foe|Decoy|0.2|2|60,0|Hp=5
+foe-GravityWell|foe|GravityWell|0.2|2|60,0|Hp=5
+foe-Guard|foe|Guard|0.2|2|60,0|Hp=5
+foe-Implosion|foe|Implosion|0.2|2|60,0|Hp=5
+foe-IronBall|foe|IronBall|0.2|2|60,0|Hp=5
+foe-MawPriest|foe|MawPriest|0.2|2|60,0|Hp=5
+foe-Moonward|foe|Moonward|0.2|2|60,0|Hp=5
+foe-Orbiter|foe|Orbiter|0.2|2|60,0|Hp=5
+foe-Parrier|foe|Parrier|0.2|2|60,0|Hp=5
+foe-SmallWell|foe|SmallWell|0.9|2|60,0|Hp=5
+foe-SpawnPortal|foe|SpawnPortal|0.2|2|60,0|Hp=5
+fx-ArcLink|fx|ArcLink|0.3|1.6
+fx-BambooGrove|fx|BambooGrove|0.3|1.6
+fx-BulwarkStep|fx|BulwarkStep|0.3|1.6
+fx-FlashFire|fx|FlashFire|0.3|1.6
+fx-FtBurst|fx|FtBurst|0.3|1.6
+fx-HarvestThrow|fx|HarvestThrow|0.1|1.6
+fx-Hemorrhage|fx|Hemorrhage|0.1|1.6
+fx-ImplosionBlast|fx|ImplosionBlast|0.1|1.6
+fx-LeapSlam|fx|LeapSlam|0.3|1.6
+fx-PhaseRune|fx|PhaseRune|0.1|1.6
+fx-RedWarn|fx|RedWarn|0.3|1.6
+fx-SquadWarn|fx|SquadWarn|0.1|1.6
+fx-Target|fx|Target|0.1,0.3|1.6
+gadgetclock|show|TwinRifle|0.2|3|0,0|Gadget=OverclockChip;GadgetOn=1;GadgetLeft=20
+hammer-full|show|Warhammer|0.2|2|60,0|DrawT=3
+lineman|foe|Lineman|0.3|2.6|20,0|LinkId=me;Phase=1;SeenT=0.9
+min-Echo|minion|Echo|0.2|2|60,0|Scale=1
+min-Golem|minion|Golem|0.2|2|60,0|Scale=1
+min-MaskedDouble|minion|MaskedDouble|0.9|2|60,0|Scale=1
+min-MedicBot|minion|MedicBot|0.2|2|60,0|Scale=1
+min-StoneSentinel|minion|StoneSentinel|0.2|2|60,0|Scale=1
+min-StormOrb|minion|StormOrb|0.2|2|60,0|Scale=1
+min-TunnelWorm|minion|TunnelWorm|0.2|2|60,0|Scale=1
+min-WardenGuard|minion|WardenGuard|0.2|2|60,0|Scale=1
+min-Wyvern|minion|Wyvern|0.2|2|60,0|Scale=1
+nova|foe|Nova|0.3|3|110,0|Phase=1;SeenT=1.1
+repulsion|show|RepulsionCannon|0.3|1.8|90,0|RepelMeter=80;RepelPull=1
+securityreload|foe|SecurityGuard|0.3|3|110,0|Phase=0;SeenT=1.3
+zoneclock|cast|War Standard|2.6|2|90,0

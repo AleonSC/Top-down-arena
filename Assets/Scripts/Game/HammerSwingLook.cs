@@ -98,7 +98,7 @@ namespace Arena
             for (int i = 0; i < dashes; i++)
             {
                 float f0 = (float)i / dashes;
-                Arc(p.Disp, r, 1.4f, col, 3, a0 + span * f0, span / dashes * 0.5f);
+                IndRim(p.Disp, r, 1.4f, col, 3, 4f, a0 + span * f0, span / dashes * 0.5f);
             }
         }
 

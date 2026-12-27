@@ -364,7 +364,9 @@ namespace Arena
             {
                 EfWave(c, r, Mathf.Clamp(5f + width * 2.2f, 7f, 26f) * Mathf.Min(1f, r / 45f), col.WithAlpha(col.A * 0.7f), segs);
                 PvFloor();
+                arcFlat = true;  // (the wave stands on it already)
                 Arc(c, r, width, col.WithAlpha(col.A * 0.8f), segs, start, sweep);
+                arcFlat = false;
                 EfUp();
                 return true;
             }

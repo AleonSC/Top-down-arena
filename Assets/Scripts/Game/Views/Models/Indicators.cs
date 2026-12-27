@@ -8,6 +8,7 @@ namespace Arena
     /// that flat shape is what they draw. Built from the solids of EffectSolids.cs, each sorted by its own depth, so a ring runs behind you and in front.
     ///   IndRing    a track round you and how much of it is full: a low band standing round your feet
     ///   IndRim     a plain rim, or a dash of one: a low band
+    ///   ArcStands  (3D only) the same for any thin ring `Arc` draws on the floor: no call needed
     ///   IndGauge   a meter behind you: a curved trough with its fill, a notch post, a light under it
     ///   IndGem     a pip: a cut stone hanging over its shadow (IndOver: in a row over a head)
     ///   IndWall    (3D only) the edge of an area: a low wall of light on the look's own ring
@@ -15,7 +16,7 @@ namespace Arena
     ///   IndHold    brackets turning round a target, at chest height
     ///   IndLob     (3D only) beads up and down the way something thrown will fly
     ///   IndAim     the aim line from the gun's end to what is under the pointer, over its shadow
-    /// See them all: Tools/Preview/fxaudit.py indicators.txt.
+    /// See them all: Tools/Preview/fxaudit.py indicators.txt, enemyclocks.txt, rings.txt.
     public partial class ArenaApp
     {
         const float IndGemZ = 13f;    // px: how high a pip hangs
@@ -56,6 +57,17 @@ namespace Arena
             indKept.Clear();
         }
 
+        struct IndRimKept { public V2 C; public float R, W, H, Start, Sweep; public Rgba Col; }  // the same for a rim on the floor round it
+        readonly List<IndRimKept> indRims = new List<IndRimKept>();
+
+        /// ...drawn as soon as that body is (PvReliefEnd).
+        void IndRimsFlush()
+        {
+            foreach (var q in indRims)
+                IndRim(q.C, q.R, q.W, q.Col, 0, q.H, q.Start, q.Sweep);
+            indRims.Clear();
+        }
+
         // --- Round you ------------------------------------------------------------------------------------------------------
 
         /// A ring round `c` filling clockwise from the top: `track` its whole way, `fill` the first `k` of it (`fillWidth` px wide: a full one swells), `z` px up in the 3D view.
@@ -81,10 +93,29 @@ namespace Arena
         /// A plain rim, or a dash of one: an arc on the floor in Top-down, a low band `h` px high in the 3D view.
         void IndRim(V2 c, float r, float width, Rgba col, int segs, float h, float start = 0f, float sweep = MathX.Tau)
         {
-            if (Ef3D)
-                IndBand(c, r, width, start, Mathf.Min(sweep, MathX.Tau), 1.5f, 1.5f + h, col, col.Mix(Rgba.White, 0.35f).WithAlpha(col.A));
+            if (Ef3D && rlOn)
+                indRims.Add(new IndRimKept { C = c, R = r, W = width, H = h, Start = start, Sweep = sweep, Col = col });  // (till the body being raised is done: IndRimsFlush)
+            else if (Ef3D)
+                IndLow(c, r, width, start, Mathf.Min(sweep, MathX.Tau), 1.5f, 1.5f + h, col, col.Mix(Rgba.White, 0.35f).WithAlpha(col.A));
             else
                 Arc(c, r, width, col, segs, start, sweep);
+        }
+
+        bool arcFlat;  // what's drawn now keeps its rings flat on the floor (a sign painted on it)
+
+        /// The 3D view: a thin ring (or a dash of one) that's drawn on the floor or flat on top of something stands there as a low rim. False: it stays flat, as a wide or
+        /// a faint one does (a glow), a small one (a dot) or one within `arcFlat`. Its height runs down to nothing toward each of those, so one that fades or shrinks never jumps.
+        bool ArcStands(V2 c, float r, float width, Rgba col, float start, float sweep)
+        {
+            if (arcFlat || pvMode != 0 && pvMode != 3)
+                return false;
+            float h = (2.5f + 1.6f * width) * Mathf.Clamp01((r - 10f) / 14f) * Mathf.Clamp01((8f - width) / 3f) * Mathf.Clamp01((col.A - 0.12f) / 0.38f);
+            if (h < 0.5f)
+                return false;
+            if (sweep < 0f) { start += sweep; sweep = -sweep; }
+            float z = (pvMode == 0 ? pvFloorZ : pvLift > 1f ? pvLift + pvAloft : pvLift) + 0.5f;
+            IndLow(pvMode == 3 ? c + pvTopShift : c, r, width, start, Mathf.Min(sweep, MathX.Tau), z, z + h, col, col.Mix(Rgba.White, 0.25f).WithAlpha(col.A));
+            return true;
         }
 
         /// A timer along an arc `span` wide round `middle` (an angle), shrinking toward it as its time runs out.
@@ -122,6 +153,15 @@ namespace Arena
         {
             if (sweep > 0.02f)
                 EfPlate(c, r - w * 0.5f, w, start, sweep, z0, z1, col, rim, Mathf.Clamp(Mathf.CeilToInt(r * sweep / 7f), 1, 40));
+        }
+
+        /// `IndBand` for a plain rim: a thin one is drawn cheaper (EfRim, EffectSolids.cs).
+        void IndLow(V2 c, float r, float w, float start, float sweep, float z0, float z1, Rgba col, Rgba rim)
+        {
+            if (w > 3f)
+                IndBand(c, r, w, start, sweep, z0, z1, col, rim);
+            else if (sweep > 0.02f)
+                EfRim(c, r - w * 0.5f, w, start, sweep, z0, z1, col, rim, Mathf.Clamp(Mathf.CeilToInt(r * sweep / 8f), 1, 40));
         }
 
         /// A meter behind `p`, filling from their right round to their left: `track` empty, `fill` the first `k` of it, a post at `notch` (where it starts to

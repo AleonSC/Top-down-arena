@@ -93,6 +93,7 @@ namespace Arena
             var col = ink.WithAlpha(breathe);
             V2 c = a.Mid;
             Arc(c, 56f, 3f, col, 32);
+            arcFlat = true;  // (the 3D view: the ring stands, the sign in it is painted on the floor)
             switch (a.Kind)
             {
                 case RoomKind.Shop: Arc(c, 22f, 4f, col, 20); break;
@@ -121,6 +122,7 @@ namespace Arena
                     Line(c + new V2(-30f, 0f), c + new V2(0f, -30f), 4f, col);
                     break;
             }
+            arcFlat = false;
         }
 
         /// Widens a map view's bounds to hold the nodes still waiting for a room.

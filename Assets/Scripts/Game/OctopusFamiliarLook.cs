@@ -40,7 +40,7 @@ namespace Arena
             Player linked;
             if (game.Players.TryGetValue(m.LinkTo, out linked))
             {
-                Arc(linked.Disp, Game.OctoReach, 1.5f, OctoTeal.WithAlpha(0.14f * a), 64);  // its reach round them
+                IndRim(linked.Disp, Game.OctoReach, 1.5f, OctoTeal.WithAlpha(0.14f * a), 64, 4f);  // its reach round them
                 V2 d = linked.Disp - at;
                 float len = d.Length;
                 if (len > 1f)

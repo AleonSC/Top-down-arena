@@ -725,7 +725,7 @@ namespace Arena
             }
             else if (spawning)
             {
-                Arc(pos, r + 6f + 4f * Mathf.Sin(t * 12f), 2f, col.WithAlpha(0.6f), 32);
+                IndRim(pos, r + 6f + 4f * Mathf.Sin(t * 12f), 2f, col.WithAlpha(0.6f), 32, 5f);
                 col = col.WithAlpha(0.35f);
             }
             if (e.Type == EnemyType.Gatekeeper || e.Type == EnemyType.Shadow)
@@ -780,7 +780,7 @@ namespace Arena
             if (Game.IsNonShooter(e.Type) && !spawning)
                 DrawNonShooterUnder(e, pos, r, t);  // the hook's aim line and cable, the Acolyte's cone, the Turnkey's traps (NonShooterLooks.cs)
             if (e.Elite)
-                Arc(pos, r + 5f, 2.5f, new Rgba(1f, 0.85f, 0.3f, 0.9f), 32);
+                IndRim(pos, r + 5f, 2.5f, new Rgba(1f, 0.85f, 0.3f, 0.9f), 32, 6f);
             col = DrawEnemyStatus(e, pos, r, col, t);
             if (e.Flash > 0f || JuiceFlash(e))
                 col = col.Mix(Rgba.White, HitFlashMix(e));  // softer under steady fire (Juice.cs)
@@ -1110,7 +1110,7 @@ namespace Arena
             for (int k = 0; k < 3; k++)
             {
                 float f = 1f - MathX.Fmod(t * 0.9f + k / 3f + e.Id * 0.13f, 1f);
-                Arc(pos, r + 6f + f * (Game.WellPullRange - r - 6f), 1.5f, col.WithAlpha(0.4f * (1f - f)), 40);
+                IndRim(pos, r + 6f + f * (Game.WellPullRange - r - 6f), 1.5f, col.WithAlpha(0.4f * (1f - f)), 40, 4f);
             }
         }
 

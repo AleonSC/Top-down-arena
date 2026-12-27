@@ -405,7 +405,7 @@ namespace Arena
             {
                 // the telegraph: a soft ring closing to the real size, ticks turning round it
                 float r = R * (0.7f + 0.3f * SEase(k));
-                Arc(at, r, 2.2f, StaffGold.WithAlpha(0.5f * a), 48);
+                IndRim(at, r, 2.2f, StaffGold.WithAlpha(0.5f * a), 48, 6f);
                 Arc(at, r - 5f, 6f, StaffGold.WithAlpha(0.08f * a), 48);
                 for (int i = 0; i < 12; i++)
                 {

@@ -22,8 +22,8 @@ namespace Arena
                 float f = age / Game.SupplyCallIn;
                 float pulse = 0.5f + 0.5f * Mathf.Sin(t * 14f);
                 Circle(c, Game.SupplyBlast, SupplyRed.WithAlpha(0.08f + 0.05f * f), 40);
-                Arc(c, Game.SupplyBlast, 2f, SupplyRed.WithAlpha(0.45f + 0.45f * pulse), 48);
-                Arc(c, Game.SupplyBlast * (1f - f) + 6f, 1.5f, SupplyRed.WithAlpha(0.5f * f), 32);  // closing in on the spot
+                IndRim(c, Game.SupplyBlast, 2f, SupplyRed.WithAlpha(0.45f + 0.45f * pulse), 48, 6f);
+                IndRim(c, Game.SupplyBlast * (1f - f) + 6f, 1.5f, SupplyRed.WithAlpha(0.5f * f), 32, 5f);  // closing in on the spot
                 if (!fxReduced)
                     for (int i = 0; i < 7; i++)  // flare smoke drifting up
                     {

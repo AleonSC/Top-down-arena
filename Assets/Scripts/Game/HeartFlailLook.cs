@@ -199,7 +199,7 @@ namespace Arena
                 {
                     float pr = Game.HfPulseR * Game.AreaMult(p);
                     for (int i = 0; i < 24; i += 2)
-                        Arc(p.Disp, pr, 1.4f, Game.HfGreen.WithAlpha(0.35f), 3, i * MathX.Tau / 24f + t * 0.4f, MathX.Tau / 24f);
+                        IndRim(p.Disp, pr, 1.4f, Game.HfGreen.WithAlpha(0.35f), 3, 4f, i * MathX.Tau / 24f + t * 0.4f, MathX.Tau / 24f);
                 }
             }
             // Open Heart's veins
@@ -207,7 +207,7 @@ namespace Arena
             {
                 float vr = Game.HfVeinR * Game.AreaMult(p);
                 for (int i = 0; i < 30; i += 2)
-                    Arc(v.Pos, vr, 1.3f, Game.HfBlood.WithAlpha(0.3f), 3, i * MathX.Tau / 30f - t * 0.3f, MathX.Tau / 30f);
+                    IndRim(v.Pos, vr, 1.3f, Game.HfBlood.WithAlpha(0.3f), 3, 4f, i * MathX.Tau / 30f - t * 0.3f, MathX.Tau / 30f);
                 int n = 0;
                 foreach (var q in game.Players.Values)
                 {

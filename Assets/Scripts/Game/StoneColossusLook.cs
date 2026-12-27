@@ -92,11 +92,11 @@ namespace Arena
                 if (p.ColWind > 0f && p.ColWind < 0.62f)
                 {
                     float wk = Mathf.Clamp01(p.ColWind / 0.61f);
-                    Arc(at, Game.ColSlamRadius, 2f + 3f * wk, EarthGlow.WithAlpha((0.25f + 0.5f * wk) * alpha), 48);
-                    Arc(at, Game.ColSlamRadius * (1f - wk), 3f, new Rgba(1f, 0.95f, 0.8f, 0.5f * wk * alpha), 48);
+                    IndRim(at, Game.ColSlamRadius, 2f + 3f * wk, EarthGlow.WithAlpha((0.25f + 0.5f * wk) * alpha), 48, 7f);
+                    IndRim(at, Game.ColSlamRadius * (1f - wk), 3f, new Rgba(1f, 0.95f, 0.8f, 0.5f * wk * alpha), 48, 5f);
                 }
                 else if (p.Id == game.MyId)
-                    Arc(at, Game.ColSlamRadius, 1.5f, EarthGlow.WithAlpha(0.14f * alpha), 40);
+                    IndRim(at, Game.ColSlamRadius, 1.5f, EarthGlow.WithAlpha(0.14f * alpha), 40, 4f);
             }
             finally
             {

@@ -112,7 +112,7 @@ namespace Arena
                 Circle(c + new V2(6f, 10f), 40f + 46f * q, new Rgba(0f, 0f, 0f, 0.2f + 0.4f * q), 24);
                 float blink = 0.5f + 0.5f * Mathf.Sin(age * 30f);
                 for (int i = 0; i < 16; i++)  // a dashed ring
-                    Arc(c, Game.BaSlamR, 2f, BaRed.WithAlpha(blink), 4, i * MathX.Tau / 16f, MathX.Tau / 32f);
+                    IndRim(c, Game.BaSlamR, 2f, BaRed.WithAlpha(blink), 4, 6f, i * MathX.Tau / 16f, MathX.Tau / 32f);
                 DrawBallistaFrame(z, v, c + new V2(0f, -h), 1.3f - 0.3f * q, 0.9f);
                 return;
             }

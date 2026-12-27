@@ -33,7 +33,7 @@ namespace Arena
             for (int k = 0; k < 16; k++)
             {
                 float a = t * 0.4f + MathX.Tau * k / 16f;
-                Arc(p.Disp, Game.FieldRadius, 1.2f, ArcViolet.WithAlpha(0.12f * col.A), 4, a, MathX.Tau / 32f);
+                IndRim(p.Disp, Game.FieldRadius, 1.2f, ArcViolet.WithAlpha(0.12f * col.A), 4, 4f, a, MathX.Tau / 32f);
             }
             DrawShardGuard(p, t);
             DrawPrismLance(p);
@@ -513,9 +513,9 @@ namespace Arena
                 if (j < 3)
                     Line(a, c * 2f - a, 1f, ArcViolet.WithAlpha(0.12f * k));
             }
-            Arc(c, R, 2f, ArcViolet.WithAlpha(0.5f * k), 40);
+            IndRim(c, R, 2f, ArcViolet.WithAlpha(0.5f * k), 40, 6f);
             for (int j = 0; j < 3; j++)
-                Arc(c, R, 3f, ArcPale.WithAlpha(0.6f * k), 8, t * 2.2f + j * MathX.Tau / 3f, 0.5f);
+                IndRim(c, R, 3f, ArcPale.WithAlpha(0.6f * k), 8, 7f, t * 2.2f + j * MathX.Tau / 3f, 0.5f);
             for (int j = 0; j < 18; j++)  // rune ticks, every third a longer gold one
             {
                 V2 d = V2.FromAngle(t * 0.9f + j * MathX.Tau / 18f);

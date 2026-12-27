@@ -218,11 +218,11 @@ namespace Arena
                 for (int i = 0; i < dashes; i++)
                 {
                     float a0 = MathX.Tau * i / dashes - t * 0.25f;
-                    Arc(at, r, 2.4f, ink, 4, a0, MathX.Tau / dashes * 0.55f);
+                    IndRim(at, r, 2.4f, ink, 4, 6f, a0, MathX.Tau / dashes * 0.55f);
                 }
                 Arc(at, r, 9f, ink.WithAlpha(0.12f), 48);
                 float pu = Mathf.Repeat(t * 0.6f, 1f);
-                Arc(at, r * pu, 1.4f, ink.WithAlpha(0.5f * (1f - pu)), 40);
+                IndRim(at, r * pu, 1.4f, ink.WithAlpha(0.5f * (1f - pu)), 40, 4f);
             }
             float k = 1f - fold;
             if (k <= 0.02f)

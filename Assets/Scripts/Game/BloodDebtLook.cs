@@ -48,7 +48,7 @@ namespace Arena
                 IndClock(p.Disp, r + 9f, 2.5f, DebtFresh.WithAlpha(0.7f * pulse * a), left, 32);
             }
             else
-                Arc(p.Disp, r + 7f + Mathf.Sin(t * 6f), 2.5f, DebtGold.WithAlpha((0.35f + 0.15f * Mathf.Sin(t * 6f)) * a), 24);
+                IndRim(p.Disp, r + 7f + Mathf.Sin(t * 6f), 2.5f, DebtGold.WithAlpha((0.35f + 0.15f * Mathf.Sin(t * 6f)) * a), 24, 6f);
         }
 
         /// The coins of one repayment: how many there are, and each one's arc (the mockup's numbers, in % of max health).

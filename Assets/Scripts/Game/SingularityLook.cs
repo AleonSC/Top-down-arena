@@ -153,7 +153,7 @@ namespace Arena
                 for (int k = 0; k < 4; k++)
                 {
                     float f = 1f - MathX.Fmod(t * 0.8f + k * 0.25f, 1f);
-                    Arc(pos, edge + 40f + f * 360f, 2f, col.WithAlpha(0.35f * (1f - f)), 64);
+                    IndRim(pos, edge + 40f + f * 360f, 2f, col.WithAlpha(0.35f * (1f - f)), 64, 5f);
                 }
             if (pushing)
                 for (int k = 0; k < 4; k++)

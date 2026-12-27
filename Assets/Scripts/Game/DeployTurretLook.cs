@@ -330,7 +330,7 @@ namespace Arena
                 float q = age / Game.DtLand, h = (1f - q * q) * 200f, sc = Mathf.Lerp(2.4f, 1f, q * q);
                 Circle(c + new V2(3f, 5f), 22f + 26f * q, new Rgba(0f, 0f, 0f, 0.25f + 0.35f * q), 18);
                 float blink = 0.4f + 0.4f * Mathf.Sin(age * 40f);
-                Arc(c, 46f * (1.3f - q * 0.3f), 2f, DtGold.WithAlpha(blink), 28);
+                IndRim(c, 46f * (1.3f - q * 0.3f), 2f, DtGold.WithAlpha(blink), 28, 6f);
                 V2 at = c + new V2(0f, -h);
                 float r = 24f * sc;
                 SetColor(DtPlate);

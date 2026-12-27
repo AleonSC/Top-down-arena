@@ -122,7 +122,7 @@ namespace Arena
             V2 at = SlatePedestal(c, t, k, ink, ink, pulse, shape < 0, near ? 1.6f : 1f);
             if (near)
                 for (int q = 0; q < 4; q++)
-                    Arc(c + new V2(0f, 30f * k), 42f * k, 2f, ink.WithAlpha(0.8f), 8, t * 1.2f + q * MathX.Tau / 4f, 0.9f);
+                    IndRim(c + new V2(0f, (Ef3D ? 44f : 30f) * k), 42f * k, 2f, ink.WithAlpha(0.8f), 8, 6f, t * 1.2f + q * MathX.Tau / 4f, 0.9f);
             if (shape >= 0)
                 RelicGlyph(at, k * (near ? 0.86f : 0.75f), shape, ink, Mathf.Cos(t * 1.1f));  // (turning on its plate, like a shop pedestal's card)
             PvFloor();

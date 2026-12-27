@@ -363,7 +363,7 @@ namespace Arena
             if (half <= 0f)
                 return;
             float r = Game.VgGuardRadius(p);
-            Arc(p.Disp, r + 2f, 1.6f, Game.VgJade.WithAlpha(0.28f + 0.06f * Mathf.Sin(t * 3f)), 20, p.Aim - half, half * 2f);
+            IndRim(p.Disp, r + 2f, 1.6f, Game.VgJade.WithAlpha(0.28f + 0.06f * Mathf.Sin(t * 3f)), 20, 5f, p.Aim - half, half * 2f);
         }
 
         /// Two rows of diamonds over the head (this stance's chain lit up to where it is, the other dim) and the Faith dots.

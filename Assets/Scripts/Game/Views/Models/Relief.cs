@@ -196,6 +196,8 @@ namespace Arena
             RlTurnEnd();
             pvModelNow = false;
             WpFlush();  // (its weapon from Blender: WeaponBlender.cs)
+            if (indRims.Count > 0)
+                IndRimsFlush();  // (Indicators.cs)
         }
 
         /// After a body raised by relief: what's drawn next (its bars, marks and stars) is an upright sprite over its head.

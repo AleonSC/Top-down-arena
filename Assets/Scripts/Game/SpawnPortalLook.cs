@@ -74,10 +74,10 @@ namespace Arena
                 int chase = (int)(t * (surge ? 32f : 18f));
                 bool lit = opening ? f < open : ((i - chase) % S + S) % S < 8;
                 float al = opening ? 1f : 1f - (((i - chase) % S + S) % S) / 8f;
-                Arc(pos, B, lit ? 5f : 3f, (lit ? edge : col).WithAlpha(lit ? 0.35f + 0.65f * al : 0.18f), 3, a0 + 0.03f, MathX.Tau / S - 0.07f);
+                IndRim(pos, B, lit ? 5f : 3f, (lit ? edge : col).WithAlpha(lit ? 0.35f + 0.65f * al : 0.18f), 3, lit ? 7f : 4f, a0 + 0.03f, MathX.Tau / S - 0.07f);
             }
-            Arc(pos, B + 8f, 1f, col.WithAlpha(0.5f), 48);
-            Arc(pos, B - 7f, 1f, col.WithAlpha(0.35f), 48, -t, MathX.Tau * 0.75f);
+            IndRim(pos, B + 8f, 1f, col.WithAlpha(0.5f), 48, 4f);
+            IndRim(pos, B - 7f, 1f, col.WithAlpha(0.35f), 48, 4f, -t, MathX.Tau * 0.75f);
             // bits streaming in
             for (int k = 0, bits = surge ? 22 : 12; k < bits; k++)
             {
@@ -93,7 +93,7 @@ namespace Arena
             if (opening) Quad(pos + new V2(-core, core), pos + new V2(core, core), pos + new V2(core, core - 2f * core * open), pos + new V2(-core, core - 2f * core * open), col.WithAlpha(0.6f));
             else if ((int)(t * (surge ? 8f : 4f)) % 2 == 0) Box(pos, core * 0.45f, hot);
             if (surge)
-                Arc(pos, B + 8f, 2f, hot.WithAlpha(0.35f + 0.35f * pulse), 48);  // the outer ring burns brighter
+                IndRim(pos, B + 8f, 2f, hot.WithAlpha(0.35f + 0.35f * pulse), 48, 6f);  // the outer ring burns brighter
 
             // Chevrons out the front: the way the burst comes in.
             if (e.Phase != SpawnPortals.Closing)

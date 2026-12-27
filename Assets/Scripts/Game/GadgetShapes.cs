@@ -239,7 +239,7 @@ namespace Arena
             for (int i = 0; i < ticks; i++)  // a clock face ticking round fast
             {
                 float a = i * MathX.Tau / ticks, lit = Mathf.Repeat(t * 3f - i / (float)ticks, 1f);
-                Arc(p.Disp, r + 8f, 2f, ChipGold.WithAlpha(0.15f + 0.5f * (1f - lit)), 3, a, MathX.Tau / ticks * 0.5f);
+                IndRim(p.Disp, r + 8f, 2f, ChipGold.WithAlpha(0.15f + 0.5f * (1f - lit)), 3, 5f, a, MathX.Tau / ticks * 0.5f);
             }
             IndClock(p.Disp, r + 4f, 2.4f, ChipGold.WithAlpha(0.85f), Mathf.Clamp01(p.GadgetLeft / Game.OverclockTime), 30);
         }

@@ -93,7 +93,7 @@ namespace Arena
                     if (o.Type == EnemyType.Phylactery)
                         Line(pos, o.Disp, 2f, aura.WithAlpha(0.4f + 0.3f * Mathf.Sin(t * 8f)));
                 Circle(pos, r + 14f, aura.WithAlpha(0.15f), 32);
-                Arc(pos, r + 14f, 3f, aura.WithAlpha(0.8f), 32);
+                IndRim(pos, r + 14f, 3f, aura.WithAlpha(0.8f), 32, 7f);
             }
             else if (s.Window > 0f)
                 IndClock(pos, r + 12f, 4f, Rgba.Gold.WithAlpha(0.6f + 0.4f * Mathf.Sin(t * 14f)), MathX.Clamp01(s.Window / Game.LichWindow), 32);

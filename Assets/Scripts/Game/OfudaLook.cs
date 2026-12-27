@@ -86,7 +86,7 @@ namespace Arena
             float lit = z.Duration > 0f ? Mathf.Clamp01(1f - z.T / z.Duration) : 1f;  // 0 just stuck, 1 about to blow
             float beat = 0.5f + 0.5f * Mathf.Sin(t * (10f + 30f * lit));
             Circle(at, z.Radius * (0.25f + 0.75f * lit), Game.OfudaRed.WithAlpha(0.05f + 0.07f * lit), 32);
-            Arc(at, z.Radius * (0.25f + 0.75f * lit), 1.5f + lit, Game.OfudaRed.WithAlpha(0.3f + 0.4f * lit), 32);
+            IndRim(at, z.Radius * (0.25f + 0.75f * lit), 1.5f + lit, Game.OfudaRed.WithAlpha(0.3f + 0.4f * lit), 32, 5f);
             if (z.Side == 0)
                 Arc(at, z.Radius, 1f, Game.OfudaRed.WithAlpha(0.18f), 32);  // where the blast will reach
             IndClock(at, 13f, 2f, Game.OverchargeGold.WithAlpha(0.85f), 1f - lit, 20);  // the fuse

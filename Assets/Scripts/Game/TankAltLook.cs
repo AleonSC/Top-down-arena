@@ -109,7 +109,7 @@ namespace Arena
             {
                 float k = age / Game.MineArm, lift;
                 V2 at = LobbedAt(z, k, out lift);
-                Arc(z.Pos, Game.MineTrigger * (1.6f - 0.6f * k), 2f, MineAmber.WithAlpha(0.5f), 24);
+                IndRim(z.Pos, Game.MineTrigger * (1.6f - 0.6f * k), 2f, MineAmber.WithAlpha(0.5f), 24, 5f);
                 Circle(at, 5f * (1f - 0.4f * k), new Rgba(0f, 0f, 0f, 0.25f), 10);
                 V2 up = at + new V2(0f, -lift), nose = V2.FromAngle(z.Aim + t * 0f) * 7f;
                 Line(up - nose, up + nose, 8f, MineSteel);  // the shell, nose first, fins folded

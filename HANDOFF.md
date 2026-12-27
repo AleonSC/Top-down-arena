@@ -346,7 +346,7 @@ The lobby fits about 8 class cards in a row before they get too small.
   a row of frames per look to `out/<out>.png` (`MELEEHP=10`: they die; `ANIM=1`: a looping `.webp` a row too; needs what `gpu.py` needs).
 - **Flicker (z-fighting):** `Tools/Preview/flicker.sh [Weapon ...]` (30 s for all): every held weapon and its player close up in the 3D view, standing, running and firing; counts the pixels where
   two surfaces are at one depth and look different, worst first (`out/flicker/all.tsv`), with pictures of them in magenta (needs what `gpu.py` needs; Docs/ViewGpu.md).
-- **The 3D view's effects:** `python3 Tools/Preview/fxaudit.py cast|fire|alt|fx|all [<sheet>]` (or a list of your own, `ShotFxAudit.cs`) draws every ability, weapon and effect (`indicators.txt`: every weapon's meters, charges and pips; `enemyclocks.txt`: the enemies' and bosses' clocks) by itself as the
+- **The 3D view's effects:** `python3 Tools/Preview/fxaudit.py cast|fire|alt|fx|all [<sheet>]` (or a list of your own, `ShotFxAudit.cs`) draws every ability, weapon and effect (`indicators.txt`: every weapon's meters, charges and pips; `enemyclocks.txt`: the enemies' and bosses' clocks; `rings.txt`: every other ring) by itself as the
   graphics card does, a labelled sheet per 24 to `out/<sheet>-1.png`, and `out/<sheet>.tsv`: how much of each effect lies on the floor (1: flat). Look a new effect over with it (Docs/Views.md, "Effects"; needs what `gpu.py` needs).
 - **The 3D desk:** `Tools/Preview/desk3d.sh <name> [open|hue|load,<s>|eject,<s>]` draws Who's playing?'s real 3D scene: `ShotDesk.cs` has the game
   build and tick it (the stubs keep objects, meshes and materials while `GameObject.Real` is on), `desk3d.js` draws it in Chromium with the
