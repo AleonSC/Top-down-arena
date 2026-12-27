@@ -9,13 +9,13 @@ Rules: `Core/TwinBlades.cs`; timing: `Core/TwinBladesMotion.cs`; 3D poses: `Game
 
 | Step | Damage | Next after | Reach and effect |
 |---|---|---|---|
-| 1 Cross Draw | 2 x 10 | 0.20 s | 92 px front |
-| 2 Rise and Fall | 2 x 16 | 0.36 s | 92 px front |
-| 3 Low Reaper | 22 | 0.36 s | 96 px all round, trips (0.4 s in the air) |
-| 4 Rising Spiral | 2 x 14 | 0.46 s | 92 px all round, launches (0.7 s) |
-| 5 Moonfall | 60 | 0.68 s | 62 px leap, 100 px circle, launches (0.5 s) |
+| 1 Cross Draw | 2 x 12 | 0.20 s | 92 px front |
+| 2 Rise and Fall | 2 x 18 | 0.36 s | 92 px front |
+| 3 Low Reaper | 25 | 0.36 s | 96 px all round, trips (0.4 s in the air) |
+| 4 Rising Spiral | 2 x 16 | 0.46 s | 92 px all round, launches (0.85 s: still up when the Moonfall lands) |
+| 5 Moonfall | 69 | 0.68 s | 62 px leap, 100 px circle, launches (0.5 s) |
 
-162 damage in 2.06 s (79 a second; hits on enemies in the air do 25% more). The old chain: 156 in 1.5 s (103).
+186 damage in 2.06 s (90 a second; raised 15% from the picked numbers, owner Dec 27; hits on enemies in the air do 25% more). The old chain: 156 in 1.5 s (103).
 
 - A launched enemy normally can't go up again until 1.5 s after it lands. The Spiral and the Moonfall ignore that, or the Low Reaper's
   trip would use up their launches. The Low Reaper obeys it.

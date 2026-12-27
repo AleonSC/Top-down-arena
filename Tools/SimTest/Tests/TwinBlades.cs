@@ -65,7 +65,7 @@ static partial class Program
             }
             return new[] { dealt < 0f ? e.MaxHp - e.Hp : dealt, air, waves };
         };
-        var want = new[] { 20f, 32f, 22f, 14f + 14f * Game.LaunchMult, 60f };  // (the Spiral's second turn finds it in the air)
+        var want = new[] { 24f, 36f, 25f, 16f + 16f * Game.LaunchMult, 69f };  // (the Spiral's second turn finds it in the air)
         var aloft = new[] { 0f, 0f, Game.TwinTripTime, Game.TwinSpiralTime, Game.TwinMoonfallTime };
         for (int st = 1; st <= 5; st++)
         {
@@ -83,18 +83,21 @@ static partial class Program
         me.Combo = 0; me.ComboT = 0f; me.FireCd = 0f; me.Pos = from;
         for (int f = 0; f < 0.3f / dt; f++) { host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = new V2(1500f, 450f) }); }
         me.Pos = from;
-        int ups = 0; float lastAir = 0f, x5 = 0f;
+        int ups = 0; float lastAir = 0f, x5 = 0f, hpWas = foe.Hp, best = 0f;
         for (int f = 0; f < 3f / dt; f++)
         {
             foe.Pos = me.Pos + new V2(50f, 0f); foe.FireT = 99f;
             host.Poll(); g.FixedStep(dt, new PlayerInput { Fire = f < 1.6f / dt, AimAt = new V2(1500f, 450f) });
             if (foe.AirT > lastAir + 0.05f) ups++;
             lastAir = foe.AirT;
+            best = Math.Max(best, hpWas - foe.Hp);
+            hpWas = foe.Hp;
             x5 = Math.Max(x5, me.Pos.X - from.X);
         }
         float fwd = 0f;
         foreach (var s in TwinBladesMotion.Steps) fwd += s.Fwd;
         Console.WriteLine("  held: thrown up {0} times, carried {1:0} px (its steps say {2:0})", ups, x5, fwd);
+        Check(Math.Abs(best - 69f * Game.LaunchMult) < 0.6f, "the Moonfall lands while the Spiral still has it in the air: 25% more (" + best + ")");
         Check(ups == 3, "in a chain the Rising Spiral and the Moonfall throw up what the Low Reaper tripped");
         Check(Math.Abs(x5 - fwd) < 20f, "each step carries you as far as it says");
 

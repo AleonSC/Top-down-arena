@@ -18,8 +18,8 @@ namespace Arena
     {
         public const float TwinChainWindow = 0.7f;
         public const float TwinCutArc = 150f, TwinReach = 92f, TwinReaperReach = 96f, TwinMoonfallReach = 100f;
-        public const float TwinTripTime = 0.4f, TwinSpiralTime = 0.7f, TwinMoonfallTime = 0.5f;  // s in the air: the Low Reaper's, the Rising Spiral's, the Moonfall's
-        public static readonly float[] TwinMult = { 0.625f, 1f, 1.375f, 0.875f, 3.75f };  // damage of each hit of each step against the weapon's Damage (10 x2, 16 x2, 22, 14 x2, 60)
+        public const float TwinTripTime = 0.4f, TwinSpiralTime = 0.85f, TwinMoonfallTime = 0.5f;  // s in the air: the Low Reaper's, the Rising Spiral's (still up when the Moonfall lands), the Moonfall's
+        public static readonly float[] TwinMult = { 0.75f, 1.125f, 1.5625f, 1f, 4.3125f };  // damage of each hit of each step against the weapon's Damage (12 x2, 18 x2, 25, 16 x2, 69)
         public const float TwinWaveMult = 1.875f;                                          // a crescent (the +1 upgrade's): 30
         public const float FangSpeed = 620f, FangSteer = 8f, FangFollow = 2.2f, FangHitR = 44f, FangMult = 0.75f;
         public const float FangReturnSpeed = 950f, FangCatchR = 24f, FangWallPad = 16f, FangCooldown = 3.5f;
