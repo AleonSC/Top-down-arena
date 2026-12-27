@@ -266,15 +266,17 @@ namespace Arena
             }
             // the beat round your feet: red filling to gold
             float a0 = MathX.Pi / 2f + 0.9f, sweep = MathX.Tau - 1.8f, fr = p.Def.BodyR + 6f;
-            Arc(p.Disp, fr, 2.4f, new Rgba(0f, 0f, 0f, 0.35f), 24, a0, sweep);
-            if (bpmK > 0.01f)
+            if (Ef3D)
+                IndRing(p.Disp, fr, 2.4f, new Rgba(0f, 0f, 0f, 0.35f), 2.4f, primed ? Game.HfGold.WithAlpha(0.7f + 0.3f * Mathf.Sin(t * 12f)) : Game.HfBlood.Mix(Game.HfGold, bpmK * bpmK).WithAlpha(0.85f), bpmK, 24, a0, sweep);
+            else
+                Arc(p.Disp, fr, 2.4f, new Rgba(0f, 0f, 0f, 0.35f), 24, a0, sweep);
+            if (bpmK > 0.01f && !Ef3D)
                 Arc(p.Disp, fr, 2.4f, primed ? Game.HfGold.WithAlpha(0.7f + 0.3f * Mathf.Sin(t * 12f)) : Game.HfBlood.Mix(Game.HfGold, bpmK * bpmK).WithAlpha(0.85f), 24, a0, sweep * bpmK);
             // Open Heart's cooldown (your own)
             if (p.Id == game.MyId && p.HfCd > 0f)
             {
                 float cd = Mathf.Clamp01(p.HfCd / Game.HfThrowCd);
-                Arc(p.Disp, p.Def.BodyR + 11f, 2f, new Rgba(1f, 1f, 1f, 0.1f), 28);
-                Arc(p.Disp, p.Def.BodyR + 11f, 2f, Game.HfPink.WithAlpha(0.6f), 28, -MathX.Pi / 2f, MathX.Tau * (1f - cd));
+                IndRing(p.Disp, p.Def.BodyR + 11f, 2f, new Rgba(1f, 1f, 1f, 0.1f), 2f, Game.HfPink.WithAlpha(0.6f), 1f - cd, 28);
             }
         }
 

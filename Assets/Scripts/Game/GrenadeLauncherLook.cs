@@ -815,6 +815,16 @@ namespace Arena
             V2 c = p.Disp + back * 34f - side * 14f;
             int mode = p.GlMode, n = GlChambersOf(p, 0), he = Mathf.Max(0, Game.GlDrumOf(p) - p.GlUsed);
             Rgba col = mode == 0 ? GlHeLabel : GlSmLabel;
+            if (Ef3D)  // (the drum and the canisters themselves: Views/Models/Indicators.cs)
+            {
+                IndDrum(c, n, p.GlReload <= 0f ? he : 0, mode == 0, GlHeLabel, GlHeTip);
+                float busy = GlReloadAt(p);
+                if (busy >= 0f || p.GlSwap > 0f)
+                    IndRing(c, 14f, 2f, col.WithAlpha(0.14f), 2f, busy >= 0f ? GlHeLabel.WithAlpha(0.85f) : col.WithAlpha(0.8f), Mathf.Clamp01(busy >= 0f ? busy : GlSwapAt(p)), 24);
+                for (int i = 0; i < Game.GlSmokeMax; i++)
+                    IndCan(c + side * (24f + i * 11f), i < Game.GlSmokeMax - p.GlSmokeUsed, i == Game.GlSmokeMax - p.GlSmokeUsed ? p.GlCharge : 0f, GlTeal, GlSmLabel);
+                return;
+            }
             Circle(c, 11f, new Rgba(0.04f, 0.05f, 0.04f, 0.6f), 18);
             Arc(c, 10f, 1.6f, GlHeLabel.WithAlpha(mode == 0 ? 0.9f : 0.35f), 22);
             for (int i = 0; i < n; i++)

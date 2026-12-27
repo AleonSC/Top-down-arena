@@ -40,8 +40,7 @@ namespace Arena
                 if (cd > 0f)
                 {
                     Rgba col = Game.HasLateAlt(p.Weapon.Id) ? Game.LateAltColor(p.Weapon.Id) : p.Weapon.Id == WeaponId.WyvernStaff ? Game.WyvColor : p.Weapon.Id == WeaponId.BumbleRemote ? Game.BumbleGold : p.Weapon.Id == WeaponId.FlakCannon ? MineAmber : p.Weapon.Id == WeaponId.BoneGuard ? Game.BoneSoul : p.Weapon.Id == WeaponId.Nimbus ? Game.NimbusBoltColor : p.Weapon.Id == WeaponId.WindClash ? Game.WcColor : p.Weapon.Id == WeaponId.TwinTessen ? Game.TtWind : p.Weapon.Id == WeaponId.StaticShock ? Game.CannonViolet : p.Weapon.Id == WeaponId.HiveCenser ? Game.HiveGold : p.Weapon.Id == WeaponId.Ofuda ? Game.OfudaRed : p.Weapon.Id == WeaponId.AcupunctureNeedles ? Game.NeedleBlood : p.Weapon.Id == WeaponId.BloodBlast ? new Rgba(0.88f, 0.12f, 0.24f) : p.Weapon.Id == WeaponId.BearTotem ? Game.BearClawColor : p.Weapon.Id == WeaponId.FrostLance ? Game.FlColor : p.Weapon.Id == WeaponId.SpiritChalk ? new Rgba(1f, 0.55f, 0.15f) : p.Weapon.Id == WeaponId.ArcKnuckles ? Game.ArcBlue : Game.IsBall(p.Weapon.Id) ? Defs.BulletColor(Game.BallShotOf(p.Weapon.Id)) : GasPale;
-                    Arc(p.Disp, p.Def.BodyR + 7f, 2f, new Rgba(1f, 1f, 1f, 0.1f), 28);
-                    Arc(p.Disp, p.Def.BodyR + 7f, 2f, col.WithAlpha(0.6f), 28, -MathX.Pi / 2f, MathX.Tau * (1f - cd));
+                    IndRing(p.Disp, p.Def.BodyR + 7f, 2f, new Rgba(1f, 1f, 1f, 0.1f), 2f, col.WithAlpha(0.6f), 1f - cd, 28);
                 }
             }
             if (p.Weapon.Id != WeaponId.Scattergun || p.ScatShells >= Game.ScatShellMax && p.Id != game.MyId)
@@ -60,9 +59,12 @@ namespace Arena
                     drop = k < 0.35f ? -14f * Sq(1f - k / 0.35f) : 0f;
                     sc = k < 0.35f ? 1f : 1f + 0.35f * Mathf.Sin((k - 0.35f) / 0.65f * MathX.Pi) * (1f - k);
                 }
-                c += new V2(0f, drop);
+                if (!Ef3D)
+                    c += new V2(0f, drop);
                 if (on && fxOn)
                     Circle(c, 9f * sc, ShockBlue.WithAlpha(0.08f + 0.07f * pulse), 12);
+                if (IndCanister(c, sc, -drop, on, i == p.ScatShells ? p.ScatCharge / 100f : 0f))
+                    continue;  // (the 3D view: stood on its end, Views/Models/Indicators.cs)
                 Rgba body = on ? GrenadeBody : new Rgba(1f, 1f, 1f, 0.14f), cap = on ? ShockBlue : new Rgba(1f, 1f, 1f, 0.2f);
                 // a Tesla canister lying with its prongs pointing away from you (as it flies: ShockGrenadeLook.cs): the body, its glowing coil
                 V2.Axes(p.Aim + MathX.Pi, out V2 up, out V2 across);

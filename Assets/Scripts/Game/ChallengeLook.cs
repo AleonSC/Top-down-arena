@@ -225,6 +225,8 @@ namespace Arena
                 Line(pos + dir * (ring - 2.5f), pos + dir * (ring + 2.5f), 2f, new Rgba(1f, 1f, 1f, 0.08f));
             }
             float s = R / Challenges.PortalR, glow = fxReduced ? 0.8f : 0.7f + 0.3f * Mathf.Sin(t * 2f);
+            if (s > 0.2f && MsPadlock(pos, 1.5f * s, 12f * s, new Rgba(0.62f, 0.66f, 0.76f), new Rgba(0.86f, 0.9f, 0.97f), 0.5f * glow, t))
+                return;  // (the 3D view: Views/Models/Padlock.cs)
             var body = new Rgba(0.75f, 0.78f, 0.86f, 0.9f * glow);
             Arc(pos + new V2(0f, -5f * s), 8f * s, 3f * s, body, 14, MathX.Pi, MathX.Pi);  // the shackle
             Line(pos + new V2(-8f * s, -5f * s), pos + new V2(-8f * s, 1f * s), 3f * s, body);

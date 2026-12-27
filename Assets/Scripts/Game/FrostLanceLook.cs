@@ -692,9 +692,14 @@ namespace Arena
                 {
                     V2 at = p.Disp + new V2((i - 2f) * 11f, p.Def.BodyR + 16f);
                     Rgba col = i < lit ? (i == 4 ? FlGold : FlIce) : new Rgba(0.12f, 0.22f, 0.29f, 0.9f);
-                    FlDiamond(at, new V2(1f, 0f), 4.4f, 3.4f, col, 1f);
+                    if (Ef3D)
+                        IndGem(at, i < lit ? 4.4f : 3.6f, i < lit ? col : FlIce.WithAlpha(0.17f), 10f);  // (a stone: Views/Models/Indicators.cs)
+                    else
+                        FlDiamond(at, new V2(1f, 0f), 4.4f, 3.4f, col, 1f);
                 }
-            if (p.FlRime)
+            if (p.FlRime && Ef3D)
+                IndRing(p.Disp, p.Def.BodyR + 6f + Mathf.Sin(t * 12f), 2f, default(Rgba), 2f, FlGold.WithAlpha(0.6f + 0.3f * Mathf.Sin(t * 12f)), 1f, 32);
+            else if (p.FlRime)
                 Arc(p.Disp, p.Def.BodyR + 6f + Mathf.Sin(t * 12f), 2f, FlGold.WithAlpha(0.6f + 0.3f * Mathf.Sin(t * 12f)), 32);
         }
 

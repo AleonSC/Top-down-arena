@@ -334,7 +334,7 @@ The lobby fits about 8 class cards in a row before they get too small.
 - **The Twin Blades in the 3D view:** `Tools/Preview/twin.sh <out> [<every>]`: the chain, Twin Fang and a parry mid-chain, through the real game, as videos (`SHEET=7 ONLYSHEET=1`: sheets; `TWINONLY="chain fang"`: only those; needs what `gpu.py` needs).
 - **The Katana's 3D moves:** `Tools/Preview/katana.sh <out> [<every>[,<from>,<to>]]`: the combo, the parry cancel and the dash on three grunts as a video and a sheet (`ONLYSHEET=1` for
   the sheet alone, `KATANAZOOM`, `CROP`; it lists the rest).
-- **The Arc Knuckles' 3D moves:** `Tools/Preview/knuckles.sh <every> <show> ...` (`combo chain air heavy counter`): each played in the real game, as a video and a sheet (`ONLYSHEET=1`, `KNZOOM`, `CROP`).
+- **The Arc Knuckles' 3D moves:** `Tools/Preview/knuckles.sh <every> <show> ...` (`combo chain air heavy counter hang`): each played in the real game, as a video and a sheet (`ONLYSHEET=1`, `KNZOOM`, `KNAIM`, `KNAT`, `CROP`).
 - **Ground slams:** `Tools/Preview/slams.sh <every> <frames> [<WeaponId> ...]`: each weapon's slam and the ground rippling under it, as a sheet and a video (`ONLYSHEET=1`, `REDUCED=1`); no weapons: all 18.
 - **The Mender's Bow's other looks:** `python Tools/Blender/weapon_bow_looks.py <folder>` (needs `bpy`), then `Tools/Preview/bowlooks.sh <folder> [<look> ...]`: each at rest, drawn, from the front and in play (`now`: today's).
 - **Finisher camera:** `Tools/Preview/finisher.sh <out> wave|<EnemyType> [<frames a second>]`: a wave's last kill or a boss's fall, without the camera move and with it side by side, to `out/<out>.mp4` (needs what `gpu.py` needs, plus ffmpeg).
@@ -345,7 +345,7 @@ The lobby fits about 8 class cards in a row before they get too small.
   a row of frames per look to `out/<out>.png` (`MELEEHP=10`: they die; `ANIM=1`: a looping `.webp` a row too; needs what `gpu.py` needs).
 - **Flicker (z-fighting):** `Tools/Preview/flicker.sh [Weapon ...]` (30 s for all): every held weapon and its player close up in the 3D view, standing, running and firing; counts the pixels where
   two surfaces are at one depth and look different, worst first (`out/flicker/all.tsv`), with pictures of them in magenta (needs what `gpu.py` needs; Docs/ViewGpu.md).
-- **The 3D view's effects:** `python3 Tools/Preview/fxaudit.py cast|fire|alt|fx|all [<sheet>]` (or a list of your own, `ShotFxAudit.cs`) draws every ability, weapon and effect by itself as the
+- **The 3D view's effects:** `python3 Tools/Preview/fxaudit.py cast|fire|alt|fx|all [<sheet>]` (or a list of your own, `ShotFxAudit.cs`) draws every ability, weapon and effect (`indicators.txt`: every weapon's meters, charges and pips) by itself as the
   graphics card does, a labelled sheet per 24 to `out/<sheet>-1.png`, and `out/<sheet>.tsv`: how much of each effect lies on the floor (1: flat). Look a new effect over with it (Docs/Views.md, "Effects"; needs what `gpu.py` needs).
 - **The 3D desk:** `Tools/Preview/desk3d.sh <name> [open|hue|load,<s>|eject,<s>]` draws Who's playing?'s real 3D scene: `ShotDesk.cs` has the game
   build and tick it (the stubs keep objects, meshes and materials while `GameObject.Real` is on), `desk3d.js` draws it in Chromium with the

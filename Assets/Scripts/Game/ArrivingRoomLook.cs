@@ -90,10 +90,18 @@ namespace Arena
                 foreach (int sc in new[] { -1, 1 })
                 {
                     V2 k0 = c + al * (sa * (half - 2f)) + ac * (sc * wt), k1 = k0 - al * (sa * 12f) + ac * (sc * 6f);
+                    if (Ef3D)  // (the 3D view: a clamp gripping the plate at its middle)
+                    {
+                        V2 grip = k0 + ac * (sc * 2.5f);
+                        EfSlab(grip + al * (sa * 5f), grip - al * (sa * 11f), 7f, PvWallH * 0.3f, PvWallH * 0.58f, ArrivalGold.Darkened(0.12f), ArrivalGold.Mix(Rgba.White, 0.5f));
+                        continue;
+                    }
                     SetColor(ArrivalGold.WithAlpha(0.95f));
                     Quad(k0, k0 - al * (sa * 12f), k1, k0 + ac * (sc * 6f));
                 }
             // a padlock on the outside, breathing
+            if (MsPadlock(c + outward * (wt + 26f), 1.35f, 13f, ArrivalGold, new Rgba(0.8f, 0.84f, 0.92f), pulse, t))
+                return;  // (the 3D view: Views/Models/Padlock.cs)
             PvThingUp(c + outward * (wt + 26f) + new V2(0f, 14f), 11f, 8f);
             DrawPadlock(c + outward * (wt + 26f), 11f, pulse);
             PvFloor();

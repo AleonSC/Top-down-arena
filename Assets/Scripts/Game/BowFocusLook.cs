@@ -224,11 +224,21 @@ namespace Arena
                 return;
             float cd = game.ScatterCooldown;
             if (cd > 0f)
-                Arc(me.Disp, me.Def.BodyR + 7f, 1.6f, ScatterTeal.WithAlpha(0.75f), 24, -MathX.Pi / 2f, MathX.Tau * Mathf.Clamp01(cd / Game.ScatterCd));
+                IndRing(me.Disp, me.Def.BodyR + 7f, 1.6f, default(Rgba), 1.6f, ScatterTeal.WithAlpha(0.75f), Mathf.Clamp01(cd / Game.ScatterCd), 24);
             if (me.ParryActive || LaunchHides(me))
                 return;
             V2 dir = V2.FromAngle(me.Aim);
             V2 a = me.Disp + dir * (me.Def.BodyR + AimFrom);
+            if (IndBowAt(me))  // (the 3D view: along the arrow's flight, Views/Models/BowMeter.cs)
+            {
+                if (me.DrawT > 0f && !game.BowFocusBar(me, me.DrawT))
+                    IndBowClosing(me, a, dir, game.BowCharge(me, me.DrawT), t);
+                else if (me.DrawT > 0f)
+                    IndBowMeter(a, dir, me.DrawT - game.BowFull(me), t);
+                else if (Juicy && barFxT < BarFxLife)
+                    IndBowGone(a, dir);
+                return;
+            }
             if (me.DrawT > 0f && !game.BowFocusBar(me, me.DrawT))
                 DrawBowAimClosing(me, a, dir, game.BowCharge(me, me.DrawT), t);
             else if (me.DrawT > 0f)

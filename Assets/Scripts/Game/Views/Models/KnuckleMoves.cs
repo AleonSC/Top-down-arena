@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Arc Knuckles' moves (Core/ArcKnuckles.cs, ArcKnucklesChain.cs): Sky Breaker's five, the Chain Fist and its Haymaker, the Counter Hammer,
+    /// The Arc Knuckles' moves (Core/ArcKnuckles.cs, ArcKnucklesChain.cs): Sky Breaker's six, the Chain Fist and its Haymaker, the Counter Hammer,
     /// where the whole body throws the punch and goes up in the air with it (Docs/KnuckleMoves3D.md).
     /// A move is a few poses in time in the Katana's words (KtClip, KatanaMoves.cs) with two fists instead of a blade: h the right fist, l the left,
     /// b how much light each leaves behind it (right, left), g the coils' charge. Player.KnuckleCount starts one, each from the pose the last left
@@ -22,6 +22,9 @@ namespace Arena
             "h 0 13 7 35|l 0 20 -6 34,.025 15 -8 33,.06 41 -1 33,.1 41 -1 33,.2 20 -6 34|b 0 0 0,.03 0 1,.09 0 1,.12 0 0|n 0 11,.06 20,.1 20,.2 12|w 0 20,.03 14,.06 40,.1 40,.2 20|c 0 4,.06 7,.2 5|R 0 -7 7,.06 -9 7|L 0 8 -6,.05 15 -5,.2 12 -6",
             // Cross
             "h 0 13 7 35,.035 6 12 33,.08 42 2 33,.13 42 2 33,.24 13 7 35|l 0 20 -6 34,.08 13 -9 35|b 0 0 0,.045 1 0,.11 1 0,.14 0 0|n 0 12,.08 26,.13 26,.24 12|w 0 24,.035 34,.08 -42,.13 -42,.24 10|c 0 5,.08 8,.24 5|R 0 -9 7,.08 -5 5,.24 -6 7|L 0 12 -6,.08 16 -6",
+            // Hook: the left, flat and round, the hips turning under it
+            "h 0 13 7 35,.09 9 9 36,.26 13 7 35|l 0 14 -9 35,.04 7 -18 31,.07 24 -15 34,.09 33 -4 35,.115 31 9 35,.15 24 14 35,.26 20 -6 34|b 0 0 0,.045 0 1,.12 0 1,.16 0 0|g 0 0,.08 .4,.2 0|n 0 14,.04 20,.09 15,.26 12|s 0 0,.04 -7,.1 7,.26 0"
+                + "|w 0 -8,.04 -32,.09 40,.14 50,.26 16|c 0 6,.04 9,.09 5,.26 5|R 0 -7 7,.09 -9 8,.26 -7 7|L 0 12 -7,.09 11 -9,.15 11 -9,.26 10 -6",
             // Rising Uppercut: from the floor, and up off it, turning
             "h 0 13 7 33,.1 6 13 13,.15 24 5 30,.2 13 5 58,.34 12 6 58,.42 14 8 44|l 0 16 -9 35,.12 14 -12 30,.24 4 -15 22,.42 16 -10 36|b 0 0 0,.11 1 0,.22 1 0,.28 0 0|g 0 0,.1 .8,.2 .8,.35 .2|c 0 5,.1 13,.15 6,.2 -2,.42 1|n 0 14,.1 30,.17 4,.24 -14,.42 6|w 0 14,.1 44,.17 -22,.24 -34,.42 0"
                 + "|u 0 0,.13 0,.28 46,.42 52|y 0 0,.17 0,.4 -360|R 0 -6 7 0,.12 -6 8 0,.24 6 6 11,.42 0 6 8|L 0 12 -6 0,.12 14 -7 0,.24 -3 -5 0,.42 6 -5 4",
@@ -368,7 +371,7 @@ namespace Arena
                 return;  // (its shockwave is its look)
             game.Players.TryGetValue((int)fx.Pos2.X, out var p);
             V2 d = p != null ? fx.Pos - p.Disp : V2.Zero, way = d.Length > 1f ? d.Normalized() : new V2(1f, 0f), at = move == KnuckleMove.Thrown ? fx.Pos : fx.Pos - way * 9f;
-            float size = move == KnuckleMove.Jab ? 0.75f : move == KnuckleMove.Cross ? 1f : move == KnuckleMove.Uppercut ? 1.35f : move == KnuckleMove.Flurry ? 0.65f : move == KnuckleMove.Haymaker ? 1.9f : 1.1f;
+            float size = move == KnuckleMove.Jab ? 0.75f : move == KnuckleMove.Cross ? 1f : move == KnuckleMove.Hook ? 1.1f : move == KnuckleMove.Uppercut ? 1.35f : move == KnuckleMove.Flurry ? 0.65f : move == KnuckleMove.Haymaker ? 1.9f : 1.1f;
             var m = new KnMark { At = new Vector3(at.X, at.Y, air ? 58f : 23f), Size = size, Dir = way.Angle, Seed = KnSeed(fx), Gold = fx.Color.R > 0.8f, To = new Vector3(0f, 0f, move == KnuckleMove.Uppercut ? 2.2f : 0f) };
             EfBegin(at, m.At.z);
             KnHit(m, fx.T, glow);

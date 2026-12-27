@@ -105,7 +105,7 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 | Twin Blades | Dps | 0.18 s | 16 | - | 90 | 86 | Primary Fire: A five-step sabre combo that carries you forward, throws enemies in the air and ends in a leap down on them.  Alternative Fire: Hurl both sabres, spinning, to follow your cursor and fly back. |
 | Greatsword | Dps | 0.5 s | 40 | - | 125 | 87 | Primary Fire: A ten-step sword combo that drags in, stuns, leaps, throws enemies in the air and ends in a golden lance.  Alternative Fire: Throw the sword spinning to your cursor and back. |
 | Rapier | Dps | 0.48 s | 18 | - | 130 | 85 | Primary Fire: Fast thrusts at the nearest enemy that skewer bullets and build Tempo.  Alternative Fire: Spend Tempo on a Flourish: a whipping blade that throws crescent waves. |
-| Arc Knuckles | Dps | 0.24 s | 22 | - | 80 | 89 | Primary Fire: Sky Breaker: jab, cross, an uppercut that takes the group up in the air with you, a flurry up there, then both fists down like a meteor.  Alternative Fire: Chain Fist, any time, even in mid-air: your gauntlet flies out on its chain and reels an enemy in (or you, to a heavy one). Your next punch throws it through the others. |
+| Arc Knuckles | Dps | 0.24 s | 22 | - | 80 | 87 | Primary Fire: Sky Breaker: jab, cross, hook, an uppercut that takes the group up in the air with you, a flurry up there, then both fists down like a meteor.  Alternative Fire: Chain Fist, any time, even in mid-air: your gauntlet flies out on its chain and reels an enemy in (or you, to a heavy one). Your next punch throws it through the others. Kill what you caught and half the cooldown comes back. |
 
 ### Ninja
 

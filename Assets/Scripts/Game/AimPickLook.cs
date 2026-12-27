@@ -55,6 +55,7 @@ namespace Arena
                     ringR = q.Def.BodyR + 10f + 2f * pulse;
                     Circle(at, ringR, col.WithAlpha(0.14f), 28);
                     Arc(at, ringR, 3f, col.WithAlpha(0.95f), 28);
+                    IndWall(at, ringR, 12f, col.WithAlpha(0.55f));  // (the 3D view: standing, Views/Models/Indicators.cs)
                     for (int k = 0; k < 4; k++)
                         Arc(at, ringR + 7f, 2f, col.WithAlpha(0.8f), 4, -spin * 3f + k * MathX.Tau / 4f, 0.5f);
                     break;
@@ -70,7 +71,10 @@ namespace Arena
                     at = e.Disp;
                     ringR = e.Radius + 8f + 2f * pulse;
                     Arc(at, ringR, 2.5f, col.WithAlpha(0.95f), 32);
-                    for (int k = 0; k < 4; k++)  // the reticle's four ticks, turning
+                    IndWall(at, ringR, 12f, col.WithAlpha(0.45f));
+                    if (Ef3D)
+                        IndHold(at, ringR + 6f, 2.5f, col.WithAlpha(0.95f), 6, spin * 2f - 0.2f, 4, 0.4f);
+                    for (int k = 0; k < 4 && !Ef3D; k++)  // the reticle's four ticks, turning
                     {
                         V2 d = V2.FromAngle(spin * 2f + k * MathX.Tau / 4f);
                         Line(at + d * (ringR + 3f), at + d * (ringR + 12f), 2.5f, col.WithAlpha(0.95f));
@@ -82,12 +86,14 @@ namespace Arena
                     Circle(at, ringR, col.WithAlpha(0.22f + 0.1f * pulse), 24);  // you, where you'd land
                     Arc(at, ringR, 2f, col.WithAlpha(0.9f), 24);
                     Arc(at, ringR + 6f + 3f * pulse, 1.3f, col.WithAlpha(0.45f), 24);
+                    IndWall(at, ringR, 16f, col.WithAlpha(0.5f));
                     float slam = game.AimPickRadius(me);
                     if (slam > 0f)
                     {
                         // the slam where you land: a soft fill, its edge and turning ticks, like a placed spot's ring
                         Circle(at, slam, col.WithAlpha(0.08f + 0.04f * pulse), 64);
                         Arc(at, slam, 2.5f, col.WithAlpha(0.85f), 64);
+                        IndWall(at, slam, 13f, col.WithAlpha(0.4f));
                         for (int k = 0; k < 4; k++)
                             Arc(at, slam + 6f, 2f, col.WithAlpha(0.7f), 6, spin + k * MathX.Tau / 4f, 0.35f);
                     }
@@ -96,6 +102,7 @@ namespace Arena
                     ringR = spec.Radius;
                     Circle(at, ringR, col.WithAlpha(0.1f + 0.05f * pulse), 64);
                     Arc(at, ringR, 2.5f, col.WithAlpha(0.85f), 64);
+                    IndWall(at, ringR, 13f, col.WithAlpha(0.4f + 0.1f * pulse));
                     Arc(at, ringR - 6f, 1f, col.WithAlpha(0.35f), 64, spin, MathX.Tau);
                     for (int k = 0; k < 4; k++)  // a turning tick on each quarter
                         Arc(at, ringR + 6f, 2f, col.WithAlpha(0.7f), 6, spin + k * MathX.Tau / 4f, 0.35f);
@@ -111,7 +118,10 @@ namespace Arena
             V2 dir = to / len;
             float from = me.Def.BodyR + 6f, until = len - (spec.Shape == Game.AimShape.Spot ? Mathf.Min(ringR, len * 0.5f) : ringR) - 4f;
             for (float u = from + (fxOn ? MathX.Fmod(t * 40f, 10f) : 0f); u < until; u += 10f)  // the tether's dots creep out to the ghost
-                Circle(me.Disp + dir * u, 1.4f, col.WithAlpha(0.55f), 4);
+                if (Ef3D)
+                    EfBall(me.Disp + dir * u, 5f, 1.8f, col.WithAlpha(0.75f), 6);
+                else
+                    Circle(me.Disp + dir * u, 1.4f, col.WithAlpha(0.55f), 4);
         }
 
         void AimCross(V2 at, float r, Rgba c)

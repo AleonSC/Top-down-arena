@@ -61,6 +61,15 @@ namespace Arena
             V2 c = p.Disp, muzzle = c + V2.FromAngle(aim) * (p.Def.BodyR + 12f);
             FanGradient(c, reach, PullViolet.WithAlpha(0.16f), PullViolet.WithAlpha(0.03f), 20, aim - half, 2f * half);
             Arc(c, reach, 1.6f, PullViolet.WithAlpha(0.45f), 24, aim - half, 2f * half);
+            IndCone(c, aim, half, 34f, reach, 16f, PullViolet.WithAlpha(0.3f));  // (the 3D view: its edges standing, the lines in the air)
+            float gz = 0f;
+            if (Ef3D)
+                GunTipOf(p, 1, out muzzle, out gz);
+            if (Ef3D && gz <= 0f)
+            {
+                muzzle = c + V2.FromAngle(aim) * (p.Def.BodyR + 12f);
+                gz = PvShotLift;
+            }
             for (int i = 0; i < 14; i++)  // flow lines: three dashes a lane, crawling inward and swaying
             {
                 float lane = (i / 13f - 0.5f) * 2f * half * 0.9f;
@@ -68,12 +77,27 @@ namespace Arena
                 {
                     float u = (t * 1.4f + j / 3f + i * 0.13f) % 1f, d = reach * (1f - u) + 28f;
                     float a1 = aim + lane + Mathf.Sin(u * 6f + i) * 0.08f, a2 = aim + lane + Mathf.Sin((u + 0.06f) * 6f + i) * 0.08f;
-                    Line(c + V2.FromAngle(a1) * d, c + V2.FromAngle(a2) * Mathf.Max(24f, d - 26f), 2f, PullViolet.WithAlpha(0.7f * Mathf.Sin(MathX.Pi * u)));
+                    if (Ef3D)  // (sucked in from all heights to the gun's mouth)
+                    {
+                        Rgba flow = PullViolet.WithAlpha(0.7f * Mathf.Sin(MathX.Pi * u));
+                        float far = gz + 14f * Mathf.Sin(i * 2.4f), e0 = Mathf.Max(24f, d - 26f);
+                        EfStick(EfV(c + V2.FromAngle(a1) * d, Mathf.Lerp(gz, far, d / reach)), EfV(c + V2.FromAngle(a2) * e0, Mathf.Lerp(gz, far, e0 / reach)), 2.6f, 1.2f, flow, flow);
+                    }
+                    else
+                        Line(c + V2.FromAngle(a1) * d, c + V2.FromAngle(a2) * Mathf.Max(24f, d - 26f), 2f, PullViolet.WithAlpha(0.7f * Mathf.Sin(MathX.Pi * u)));
                 }
             }
             float throb = 0.7f + 0.3f * Mathf.Sin(t * 20f);
-            Circle(muzzle, 14f, PullViolet.WithAlpha(0.3f * throb), 14);
-            Circle(muzzle, 6f, PullPale.WithAlpha(0.7f * throb), 10);
+            if (Ef3D)
+            {
+                EfPuff(muzzle, gz, 14f, PullViolet.WithAlpha(0.35f * throb));
+                EfBall(muzzle, gz, 5f, PullPale.WithAlpha(0.8f * throb), 10);
+            }
+            else
+            {
+                Circle(muzzle, 14f, PullViolet.WithAlpha(0.3f * throb), 14);
+                Circle(muzzle, 6f, PullPale.WithAlpha(0.7f * throb), 10);
+            }
             foreach (var e in game.Enemies.Values)  // the caught
             {
                 if (e.Hp <= 0f || e.Def.IsBoss || e.Def.Heavy)
@@ -85,7 +109,10 @@ namespace Arena
                 float off = Mathf.Abs(MathX.WrapPi(rel.Angle - aim));
                 if (off > half + (float)Math.Asin(Math.Min(1f, e.Radius / d)))
                     continue;
-                Arc(e.Disp, e.Radius + 4f, 2f, PullViolet.WithAlpha(0.8f), 18);
+                if (Ef3D)
+                    IndHold(e.Disp, e.Radius + 5f, 2f, PullViolet.WithAlpha(0.8f), 8, -t * 3f, 3, 1.3f);
+                else
+                    Arc(e.Disp, e.Radius + 4f, 2f, PullViolet.WithAlpha(0.8f), 18);
             }
         }
 
@@ -95,19 +122,10 @@ namespace Arena
         {
             if (!fxOn || p.Downed || p.RepelMeter == 0 && !p.RepelPull)
                 return;
-            float fill = Mathf.Clamp01(p.RepelMeter / Game.RepelMeterMax), sweep = 1.9f, r = p.Def.BodyR + 13f;
-            float start = p.Aim + MathX.Pi - sweep / 2f;  // centred behind you, filling from your right round to your left
+            float fill = Mathf.Clamp01(p.RepelMeter / Game.RepelMeterMax);
             bool ready = p.RepelMeter >= Game.RepelPullMin, full = p.RepelMeter >= Game.RepelMeterMax;
-            Arc(p.Disp, r, 5f, PullViolet.WithAlpha(0.16f), 20, start, sweep);
-            if (fill > 0f)
-            {
-                Rgba col = ready ? PullDeep : PullDeep.WithAlpha(0.45f);
-                if (full || p.RepelPull)
-                    Arc(p.Disp, r, 9f, PullViolet.WithAlpha(0.18f + 0.1f * Mathf.Sin(Time.unscaledTime * 7f)), 20, start, sweep * fill);
-                Arc(p.Disp, r, 5f, col, 20, start, sweep * fill);
-            }
-            float notch = start + sweep * Game.RepelPullMin / Game.RepelMeterMax;
-            Line(p.Disp + V2.FromAngle(notch) * (r - 4f), p.Disp + V2.FromAngle(notch) * (r + 4f), 1.4f, PullPale.WithAlpha(0.6f));
+            IndGauge(p, fill, PullViolet.WithAlpha(0.16f), ready ? PullDeep : PullDeep.WithAlpha(0.45f), full || p.RepelPull ? fill : 0f,
+                PullViolet.WithAlpha(0.18f + 0.1f * Mathf.Sin(Time.unscaledTime * 7f)), Game.RepelPullMin / (float)Game.RepelMeterMax, PullPale.WithAlpha(0.6f));
         }
 }
 }

@@ -382,8 +382,8 @@ namespace Arena
                     V2 at2 = c + new V2((i - (n - 1) / 2f) * gap, 0f);
                     bool fin = VowguardMotion.Of(chain[i]).Fin, lit = i < at;
                     float a = row == 0 ? 1f : 0.45f;
-                    Polygon(at2, (r + (fin ? 1.1f : 0.6f)) * 1.414f, 4, 0f, (fin && row == 0 ? new Rgba(1f, 1f, 1f, 0.8f) : new Rgba(0f, 0f, 0f, 0.6f)).WithAlpha(a));
-                    Polygon(at2, r * 1.414f, 4, 0f, lit ? col.WithAlpha(a) : new Rgba(1f, 1f, 1f, 0.14f * a));
+                    IndOver(p, at2, (Ef3D && fin ? r + 0.6f : r) * 1.414f, (fin && row == 0 ? new Rgba(1f, 1f, 1f, 0.8f) : new Rgba(0f, 0f, 0f, 0.6f)).WithAlpha(a), (r + (fin ? 1.1f : 0.6f)) * 1.414f,
+                        lit ? col.WithAlpha(a) : new Rgba(1f, 1f, 1f, 0.14f * a));  // (Views/Models/Indicators.cs)
                 }
             }
             V2 f0 = p.Disp + new V2(0f, p.Def.BodyR + 9f);
@@ -391,7 +391,10 @@ namespace Arena
             {
                 bool lit = i < p.VgFaith;
                 V2 at = f0 + new V2((i - (Game.VgFaithMax - 1) / 2f) * 6.5f, 0f);
-                Circle(at, 2.2f, lit ? new Rgba(1f, 0.94f, 0.72f, 0.85f + 0.15f * Mathf.Sin(t * 6f + i)) : new Rgba(1f, 0.94f, 0.72f, 0.16f), 8);
+                if (Ef3D)
+                    IndGem(at, lit ? 2.8f : 2.3f, new Rgba(1f, 0.94f, 0.72f, lit ? 0.85f + 0.15f * Mathf.Sin(t * 6f + i) : 0.16f), 8f);
+                else
+                    Circle(at, 2.2f, lit ? new Rgba(1f, 0.94f, 0.72f, 0.85f + 0.15f * Mathf.Sin(t * 6f + i)) : new Rgba(1f, 0.94f, 0.72f, 0.16f), 8);
             }
         }
 

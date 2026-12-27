@@ -5,6 +5,7 @@ One line per bump, newest first. When you bump `Session.ProtocolVersion`, add yo
 Before bumping, `git fetch origin main` and take main's number + 1, so two sessions don't ship the same number.
 New ids and cards need no bump (Session.IdsHash covers them): only a change to what is read or written does.
 
+- 638: the Arc Knuckles (Core/ArcKnucklesChain.cs): a player's part of them ends with a count of the enemies that died while their Chain Fist had them (`KnuckleGrabKills`, byte); `KnuckleMove` has a third punch, `Hook`, after `Cross`.
 - 637: the Warden's iron ball (Core/WardenBall.cs): an `IronBall` enemy ends with its age (float) and its player (int); `WardenState` has `CallT` (float) after `StunT`.
 - 636: the Twin Rifle's magazine and the Burst SMG's fire mode: a player carries `SmgBurst` (bool), `SmgShot` (byte), `TwinShots` (byte) and `TwinReload` (float) where `SpinUp` (float) was.
 - 635: the Arc Knuckles (Core/ArcKnuckles.cs): a player's part of them is the last move and a count of moves (bytes), the combo's next step (byte), in the air, the Haymaker ready, the Counter Hammer armed (bools), the Chain Fist's target (int), a count of the times it pulled you (byte) and where to (a vector); the stance, chain, charge and rooted fields are gone. A client's input message has no `Steer` byte any more.

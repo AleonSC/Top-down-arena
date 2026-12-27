@@ -61,11 +61,25 @@ namespace Arena
                 return;
             float pulse = 0.5f + 0.5f * Mathf.Sin(t * 7f);
             for (int g = 0; g < 2; g++)
-                Line(game.AutoMuzzle(p, p.Disp, g), e.Disp, 1.2f, AutoLockCol.WithAlpha(0.22f + 0.1f * pulse));
+                if (Ef3D)
+                {
+                    V2 tip;
+                    float z;
+                    if (!GunTipOf(p, g, out tip, out z))
+                    {
+                        tip = game.AutoMuzzle(p, p.Disp, g);
+                        z = PvShotLift;
+                    }
+                    Rgba thread = AutoLockCol.WithAlpha(0.3f + 0.12f * pulse);
+                    EfStick(EfV(tip, z), EfV(e.Disp, IndChest), 1.6f, 1.6f, thread, thread);
+                }
+                else
+                    Line(game.AutoMuzzle(p, p.Disp, g), e.Disp, 1.2f, AutoLockCol.WithAlpha(0.22f + 0.1f * pulse));
             float r = e.Radius + 12f + 2f * pulse, spin = t * 1.6f;
             Arc(e.Disp, r, 1.2f, AutoLockCol.WithAlpha(0.35f), 28);
-            for (int i = 0; i < 4; i++)  // four brackets turning slowly round it
-                Arc(e.Disp, r + 3f, 2.4f, AutoLockCol.WithAlpha(0.9f), 8, spin + i * MathX.Pi / 2f, MathX.Pi / 6f);
+            IndHold(e.Disp, r + 3f, 2.4f, AutoLockCol.WithAlpha(0.9f), 8, spin, 4, MathX.Pi / 6f);  // four brackets turning slowly round it
+            if (Ef3D)
+                return;
             Line(e.Disp + new V2(-4f, 0f), e.Disp + new V2(4f, 0f), 1.4f, AutoLockCol.WithAlpha(0.8f));
             Line(e.Disp + new V2(0f, -4f), e.Disp + new V2(0f, 4f), 1.4f, AutoLockCol.WithAlpha(0.8f));
         }

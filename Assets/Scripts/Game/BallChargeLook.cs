@@ -279,8 +279,7 @@ namespace Arena
             if (charging)
             {
                 // the charge round your feet
-                Arc(p.Disp, p.Def.BodyR + 11f, 3f, new Rgba(0.81f, 0.88f, 1f, 0.15f), 32);
-                Arc(p.Disp, p.Def.BodyR + 11f, 3f, c >= 1f ? new Rgba(1f, 0.8f, 0.35f) : col, 32, -MathX.Pi / 2f, MathX.Tau * c);
+                IndRing(p.Disp, p.Def.BodyR + 11f, 3f, new Rgba(0.81f, 0.88f, 1f, 0.15f), 3f, c >= 1f ? new Rgba(1f, 0.8f, 0.35f) : col, c, 32);
                 if (c < 1f)
                 {
                     float ph = MathX.Fmod(t * 2.2f, 1f);  // a ring tightening on the ball, over and over

@@ -61,7 +61,7 @@ namespace Arena
             { WeaponId.TwinBlades, 86f },
             { WeaponId.Greatsword, 87f },
             { WeaponId.Rapier, 85f },
-            { WeaponId.ArcKnuckles, 89f },
+            { WeaponId.ArcKnuckles, 87f },
             { WeaponId.Kusarigama, 37f },
             { WeaponId.BoStaff, 48f },
             { WeaponId.FumaShuriken, 109f },

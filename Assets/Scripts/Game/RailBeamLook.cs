@@ -196,16 +196,11 @@ namespace Arena
         {
             if (!fxOn || p.Downed || p.RailHeat == 0)
                 return;
-            float fill = Mathf.Clamp01(p.RailHeat / Game.RailHeatMax), sweep = 1.9f, r = p.Def.BodyR + 13f;
-            float start = p.Aim + MathX.Pi - sweep / 2f;
+            float fill = Mathf.Clamp01(p.RailHeat / Game.RailHeatMax);
             bool ready = p.RailHeat >= Game.DumpMin, full = p.RailHeat >= Game.RailHeatMax;
-            Arc(p.Disp, r, 5f, RailHot.WithAlpha(0.14f), 20, start, sweep);
             var col = RailHeatCol(fill);
-            if (full)
-                Arc(p.Disp, r, 9f, RailHot.WithAlpha(0.2f + 0.12f * Mathf.Sin(Time.unscaledTime * 9f)), 20, start, sweep);
-            Arc(p.Disp, r, 5f, ready ? col : col.WithAlpha(0.45f), 20, start, sweep * fill);
-            float notch = start + sweep * Game.DumpMin / Game.RailHeatMax;
-            Line(p.Disp + V2.FromAngle(notch) * (r - 4f), p.Disp + V2.FromAngle(notch) * (r + 4f), 1.4f, RailWhiteHot.WithAlpha(0.6f));
+            IndGauge(p, fill, RailHot.WithAlpha(0.14f), ready ? col : col.WithAlpha(0.45f), full ? 1f : 0f, RailHot.WithAlpha(0.2f + 0.12f * Mathf.Sin(Time.unscaledTime * 9f)),
+                Game.DumpMin / (float)Game.RailHeatMax, RailWhiteHot.WithAlpha(0.6f));
         }
 
         /// Your own aim while charging: the beam's width along its line and each bounce off the walls, gold in the perfect window.
@@ -226,6 +221,8 @@ namespace Arena
                     continue;
                 V2 side = d.Normalized().Orthogonal();
                 float al = (perfect ? 0.2f : 0.08f + 0.1f * c) * (i == 0 ? 1f : 0.6f);
+                if (IndBeam(a, b, half, i == 0 ? GunHeight(p) : PvShotLift, col, al, i > 0))
+                    continue;  // (the 3D view: at the rails' height, Views/Models/Indicators.cs)
                 SetColor(col.WithAlpha(al));
                 Tri(a + side * half, b + side * half, b - side * half);
                 Tri(a + side * half, b - side * half, a - side * half);

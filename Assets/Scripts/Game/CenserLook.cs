@@ -418,8 +418,7 @@ namespace Arena
             if (p.Id == game.MyId && game.CenserCastCd > 0f)
             {
                 float k = 1f - game.CenserCastCd / Game.CastCooldown;
-                Arc(p.Disp, p.Def.BodyR + 7f, 2f, new Rgba(1f, 1f, 1f, 0.1f), 28);
-                Arc(p.Disp, p.Def.BodyR + 7f, 2f, CenserGlow.WithAlpha(0.6f), 28, -MathX.Pi / 2f, MathX.Tau * k);
+                IndRing(p.Disp, p.Def.BodyR + 7f, 2f, new Rgba(1f, 1f, 1f, 0.1f), 2f, CenserGlow.WithAlpha(0.6f), k, 28);
             }
             int cap = game.EmberCap(p), n = Mathf.Min(cap, p.Embers);
             for (int i = 0; i < cap; i++)
@@ -447,8 +446,7 @@ namespace Arena
                 float r = i == 2 ? 3.8f : 3f;
                 bool lit = i < step, next = i == 2 && step == 2;
                 Rgba col = lit ? CenserGlow : next ? new Rgba(1f, 0.85f, 0.45f, 0.6f + 0.4f * Mathf.Sin(t * 14f)) : new Rgba(1f, 1f, 1f, 0.15f);
-                Polygon(at, r + 1f, 4, 0f, new Rgba(0f, 0f, 0f, 0.55f));
-                Polygon(at, r, 4, 0f, col);
+                IndOver(p, at, r, new Rgba(0f, 0f, 0f, 0.55f), r + 1f, col);
             }
         }
     }

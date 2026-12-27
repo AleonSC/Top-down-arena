@@ -6,7 +6,7 @@ Status: the owner picked **A Sky Breaker** and the **Chain Fist** (Dec 2026): **
 
 | Combo | Moves | About |
 |---|---|---|
-| **A Sky Breaker** | Jab, Cross, Rising Uppercut (launches the group, you go up with it), Air Flurry (five punches in mid-air), Meteor Hammer (front flip, both fists, gold shockwave) | 2.3 s: juggle |
+| **A Sky Breaker** | Jab, Cross, Hook, Rising Uppercut (launches the group, you go up with it), Air Flurry (five punches in mid-air), Meteor Hammer (front flip, both fists, gold shockwave) | 2.3 s: juggle |
 | **B Short Circuit** | Body Hook, Body Hook, Spinning Backfist (sweeps everyone close), Superman Punch (leaps 42 px in), Short Circuit (both fists down, a 190 px lightning cone throws them back) | 2.5 s: fast, crowds |
 | **C Fault Line** | Overhand, Ripper (a fist dragged up through the floor, launches), Thunderclap (stuns 120 px ahead), Fault Line (leap, punch the floor: slabs erupt along 215 px) | 2.8 s: slow, heavy |
 

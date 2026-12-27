@@ -464,6 +464,11 @@ namespace Arena
                 float a = Mathf.PI / 2f + Mathf.Lerp(0.55f, -0.55f, i / 4f);
                 V2 at = p.Disp + V2.FromAngle(a) * (p.Def.BodyR + 15f);
                 float f = Mathf.Clamp01(p.BbRam / 20f - i);
+                if (Ef3D)  // (stones: Views/Models/Indicators.cs)
+                {
+                    IndGem(at, f > 0f ? 2.4f + 2.2f * f : 3.4f, f > 0f ? (full ? Game.BbGold : Game.BbGlow).WithAlpha(0.6f + 0.4f * f) : new Rgba(0.6f, 0.75f, 0.94f, 0.18f), 10f);
+                    continue;
+                }
                 Circle(at, 3.6f, new Rgba(0.03f, 0.05f, 0.1f, 0.85f), 10);
                 Arc(at, 3.6f, 1f, new Rgba(0.6f, 0.75f, 0.94f, 0.5f), 10);
                 if (f > 0f)
