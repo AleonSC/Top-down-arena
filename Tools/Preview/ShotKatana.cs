@@ -5,7 +5,6 @@ using System; using System.Collections.Generic; using System.IO; using System.Li
 static partial class Shot {
   static bool KatanaClip(string name, Action frame) {
     var env = Environment.GetEnvironmentVariable("KATANACLIP"); if (env == null) return false;
-    ArenaApp.GgPick = int.Parse(Environment.GetEnvironmentVariable("HOLOSLAM") ?? "0");
     var q = env.Split(',').Select(int.Parse).ToArray(); int every = q[0], from = q.Length > 1 ? q[1] : 0, to = q.Length > 2 ? q[2] : 400;
     const BindingFlags inst = BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance;
     float zoom = float.Parse(Environment.GetEnvironmentVariable("KATANAZOOM") ?? "2.5", System.Globalization.CultureInfo.InvariantCulture), hp = float.Parse(Environment.GetEnvironmentVariable("KATANAHP") ?? "0");
