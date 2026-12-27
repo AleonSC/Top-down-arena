@@ -9,7 +9,7 @@ namespace Arena
     ///   - each step (FxKind.NodStep, Radius = id * 100 + code) posed from its age, eased in from wherever the blade was, with a
     ///     brush trail behind each sweep's edge out to its full reach (DrawNodIdle);
     ///   - a stance switch or a step ending eases into the ready pose over NodBlend, so a combo flows from step to step;
-    ///   - on the ground (DrawNodStepFx): each sweep's crescent left behind, Engetsu's moon, Tenchi's shockwave and cracks, the
+    ///   - on the ground (DrawNodStepFx): each sweep's crescent left behind, Engetsu's moon, Tenchi's shockwave, the
     ///     jabs' streaks and the pommel's knock;
     ///   - the Storm's armour as a gold shimmer on the wind-up, the Guard's cone while a jab plays, and two rows of five pips over
     ///     the head: the stance you're in bright, the other one's kept place dim under it.
@@ -328,7 +328,6 @@ namespace Arena
                             if (u < 0f || u > 0.75f)
                                 continue;
                             float R = g.Reach + Game.NodAftershockOut * k, v = Mathf.Clamp01(u / 0.28f), e = 1f - (1f - v) * (1f - v) * (1f - v);
-                            float fade = 1f - Mathf.Clamp01(u / 0.75f);
                             Arc(o, R * e, 4f * (1f - v) + 0.8f, NodEdge.WithAlpha((1f - v) * 0.9f), 56);
                             Arc(o, R * e * 0.93f, 1.6f, Game.NodVermilion.WithAlpha((1f - v) * 0.8f), 56);
                             Arc(o, R * e * 0.8f, 1f, NodEdge.WithAlpha((1f - v) * 0.35f), 56);
@@ -337,14 +336,6 @@ namespace Arena
                             V2 land = o + fwd * (NodachiMotion.Tip * 0.8f);
                             if (u < 0.12f)
                                 Circle(land, 12f + 70f * u, new Rgba(1f, 1f, 1f, 0.5f * (1f - u / 0.12f)), 20);
-                            for (int i = 0; i < 11; i++)  // cracks out from where the blade bit the floor
-                            {
-                                float a = aim + (i - 5f) * 0.42f + Mathf.Sin(i * 7.1f) * 0.12f, l = (50f + 30f * Mathf.Abs(Mathf.Sin(i * 3.3f))) * (1f - Mathf.Pow(1f - Mathf.Clamp01(u / 0.12f), 3f));
-                                V2 m = land + V2.FromAngle(a + 0.18f) * l * 0.5f;
-                                Line(land, m, 1.8f, new Rgba(0f, 0f, 0f, 0.6f * fade));
-                                Line(m, land + V2.FromAngle(a - 0.08f) * l, 1.2f, new Rgba(0f, 0f, 0f, 0.5f * fade));
-                                Line(m, land + V2.FromAngle(a - 0.08f) * l, 0.6f, Game.NodVermilion.WithAlpha(0.5f * fade * (1f - v)));
-                            }
                         }
                         break;
                     }

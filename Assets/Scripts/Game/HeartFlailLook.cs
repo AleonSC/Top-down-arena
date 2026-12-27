@@ -11,7 +11,7 @@ namespace Arena
     ///   - DrawHeartWake (under it): the blood it leaves where it drags along the floor, and its trail when it's fast;
     ///   - FlailPull: how far your body leans against its pull (HeroBlender.cs);
     ///   - FxKind.HeartDrops: blood drops flying to who they heal; FxKind.HeartPulse (its Pos2.Y, Game.HfFxPulse ...): a heartbeat ring, the
-    ///     heart landing, a Smash's cracks, a Rupture, sparks off a shield or a wall, a catch; FxKind.HeartBurst: the Cardiac Burst;
+    ///     heart landing, a Smash, a Rupture, sparks off a shield or a wall, a catch; FxKind.HeartBurst: the Cardiac Burst;
     ///   - DrawHeartGlow (the glow pass): the heart's glow swelling on each beat.
     public partial class ArenaApp
     {
@@ -452,23 +452,6 @@ namespace Arena
                 return;
             }
             bool slam = what == Game.HfFxSlam, rupture = what == Game.HfFxRupture, splat = what == Game.HfFxSplat;
-            if (slam || rupture)  // (the floor cracks)
-            {
-                int n = rupture ? 11 : 8;
-                float open = Game.HfEase(Mathf.Clamp01(k * 4f)), fade = Mathf.Clamp01((1f - k) * 2f);
-                for (int i = 0; i < n; i++)
-                {
-                    float a = (i + TtHash(seed + i * 1.7f) * 0.7f) * MathX.Tau / n, far = fx.Radius * (0.55f + 0.45f * TtHash(seed + i * 3.1f)) * open;
-                    V2 at = fx.Pos + V2.FromAngle(a) * 6f;
-                    for (int j = 1; j <= 3; j++)
-                    {
-                        V2 to = fx.Pos + V2.FromAngle(a + (TtHash(seed + i * 5.3f + j) - 0.5f) * 0.45f) * (far * j / 3f);
-                        Line(at, to, (rupture ? 4.6f : 4f) - j, HfOutline.WithAlpha(0.85f * fade));
-                        Line(at, to, 1.5f, Game.HfBlood.WithAlpha(0.8f * al));
-                        at = to;
-                    }
-                }
-            }
             Arc(fx.Pos, r, (rupture ? 9f : slam || splat ? 5f : 3f) * al + 1f, fx.Color.WithAlpha(0.8f * al), 36);
             Arc(fx.Pos, r * 0.86f, 1.4f, (rupture ? Game.HfPink : fx.Color).WithAlpha(0.35f * al), 30);
             if (!splat && !slam && !rupture)

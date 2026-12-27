@@ -11,7 +11,7 @@ namespace Arena
     /// HammerThrowHeld, and flies as the same model, HammerFlight.) The thrown
     /// hammer is Thunderhead (DrawStormHammer, WorldShots.cs: a big steel hammer with a storm cloud trail and forks to the floor).
     /// The slam's shockwave is Pulse (FxKind.HammerSlam: a bright ring crawling with forks over a disc of static, a flash, a crater
-    /// and cracks that cool), drawn in three passes: DrawStormSlamFloor (crater and cracks, under everything), DrawHammerSlamFx
+    /// that cools), drawn in three passes: DrawStormSlamFloor (the crater, under everything), DrawHammerSlamFx
     /// (chips) and DrawHammerGlow (additive).
     public partial class ArenaApp
     {
@@ -409,36 +409,23 @@ namespace Arena
 
         // --- Pulse: the slam's shockwave ------------------------------------------------------------------------
 
-        /// FxKind.HammerSlam's floor marks (the crater, the cracks that cool from white to dark), drawn in the floor pass
+        /// FxKind.HammerSlam's floor marks (the crater), drawn in the floor pass
         /// (WorldRenderer.DrawArenaContents) so players, enemies and props stand on them.
         void DrawStormSlamFloor()
         {
             foreach (var fx in FxOf(FxKind.HammerSlam))
                 if (fx.Kind == FxKind.HammerSlam)
-                    DrawStormSlamCracks(fx);
+                    DrawStormSlamCrater(fx);
         }
 
-        void DrawStormSlamCracks(Effect fx)
+        void DrawStormSlamCrater(Effect fx)
         {
             float a = fx.T, cool = Mathf.Clamp01(a / 2.2f), life = 1f - Mathf.Clamp01((a - 1.9f) / 0.5f);
             V2 c = fx.Pos;
             Circle(c, 38f, new Rgba(0.03f, 0.04f, 0.07f, (0.65f - 0.3f * cool) * life), 24);
-            int n = 12;
-            for (int i = 0; i < n; i++)
-            {
-                float an = i * MathX.Tau / n + Rand(i) * 0.5f, len = (60f + Rand(i + 4f) * 90f) * EaseOut3(Mathf.Clamp01(a / 0.2f));
-                V2 prev = c;
-                for (int s = 1; s <= 4; s++)
-                {
-                    float aa = an + (Rand(i * 9f + s) - 0.5f) * 0.5f;
-                    V2 pt = c + V2.FromAngle(aa) * (len * s / 4f);
-                    Line(prev, pt, 2.4f, (cool < 0.4f ? HammerHot : HammerBlue).WithAlpha(((1f - cool) * 0.9f + 0.1f) * life));
-                    prev = pt;
-                }
-            }
         }
 
-        /// FxKind.HammerSlam's solid layer over the world: the chips thrown up (the crater and cracks are DrawStormSlamFloor).
+        /// FxKind.HammerSlam's solid layer over the world: the chips thrown up (the crater is DrawStormSlamFloor).
         void DrawHammerSlamFx(Effect fx)
         {
             if (!fxOn)

@@ -12,7 +12,7 @@ namespace Arena
     ///     fast swings leave faint after-images and a tapered ribbon of light behind the lantern;
     ///   - the Lantern Slam: light spiralling into the lantern as it goes overhead, a ring on the floor where it will land, then
     ///     the impact: a flash and star of rays, a shockwave pushing a ring of dust out, stone chips thrown up and bouncing, and
-    ///     branching fissures of molten light that cool from white to gold to ember and leave a dark scar (DrawStaffFloor);
+    ///     a dark scar under a glow that cools from white to gold to ember (DrawStaffFloor);
     ///   - the Lighthouse (FxKind.StaffBeam): the staff swung up and planted, a ring of runes under your feet, and the beam
     ///     itself in the glow pass (DrawStaffGlow): a wide haze, the cone, a white core, drifting god rays, dust motes caught in
     ///     the light, a flare at the lantern, sparks where it burns enemies and green light on allies it heals;
@@ -430,7 +430,7 @@ namespace Arena
 
         // --- the floor: the Slam's mark and the Lighthouse's runes -------------------------------------------------------
 
-        /// Under the bodies (from DrawArenaContents): each Slam's fissures, scar, dust and chips; each Lighthouse's ring of
+        /// Under the bodies (from DrawArenaContents): each Slam's scar, dust and chips; each Lighthouse's ring of
         /// runes; a ring under your feet when Radiance is full.
         void DrawStaffFloor(float t)
         {
@@ -479,13 +479,13 @@ namespace Arena
                 }
         }
 
-        /// One Slam's mark `age` seconds after it landed: the scar and crater, the fissures, chips of stone and the dust ring.
+        /// One Slam's mark `age` seconds after it landed: the scar and crater, chips of stone and the dust ring.
         void DrawSlamFloor(V2 c, float R, float age, uint seed)
         {
             float fade = 1f - Mathf.Clamp01((age - (Game.StaffSlamLinger - 0.5f)) / 0.5f);
             if (fade <= 0f)
                 return;
-            float heat = 1f - Mathf.Clamp01((age - 0.06f) / 1.05f), grow = SEase(age / 0.14f);
+            float heat = 1f - Mathf.Clamp01((age - 0.06f) / 1.05f);
             // the scar and the crater's rim of rubble
             GradDisc(c, R * 0.42f, StaffScar.WithAlpha(0.55f * fade), StaffScar.WithAlpha(0f), 24);
             GradDisc(c, R * 0.2f, StaffScar.WithAlpha(0.7f * fade), StaffScar.WithAlpha(0.2f * fade), 16);
@@ -494,15 +494,6 @@ namespace Arena
             {
                 float ang = i * MathX.Tau / 12f + Rand01(ref r) * 0.4f, d = R * (0.17f + 0.1f * Rand01(ref r)), sz = 2.4f + 2.6f * Rand01(ref r);
                 DrawStaffChip(c + V2.FromAngle(ang) * d, sz, Rand01(ref r) * MathX.Tau, fade, 0f);
-            }
-            // the fissures: branching cracks of light, tapered, growing out fast and cooling slowly
-            r = seed * 2654435761u + 1u;
-            for (int i = 0; i < 9; i++)
-            {
-                float ang = i * MathX.Tau / 9f + (Rand01(ref r) - 0.5f) * 0.5f, len = R * (0.6f + 0.42f * Rand01(ref r)), w0 = 5.5f + 2.5f * Rand01(ref r);
-                bool branch = Rand01(ref r) < 0.65f;
-                float bSide = Rand01(ref r) < 0.5f ? -1f : 1f, bAng = 0.45f + 0.4f * Rand01(ref r);
-                DrawFissure(c + V2.FromAngle(ang) * R * 0.1f, ang, len * grow, w0, 6, ref r, heat, fade, branch ? 2 : -1, bSide * bAng);
             }
             // chips of stone thrown up, landing and bouncing once
             r = seed * 40503u + 7u;
@@ -537,67 +528,6 @@ namespace Arena
                 float rad = 9f + 20f * SEase(u), a = 0.3f * Mathf.Pow(1f - u, 1.4f) * SSmooth(age / 0.05f);
                 GradDisc(at, rad, StaffDust.WithAlpha(a), StaffDust.WithAlpha(0f), 12);
             }
-        }
-
-        readonly List<V2> fissurePts = new List<V2>();
-        readonly List<float> fissureW = new List<float>();
-
-        /// One fissure from `a` along `ang`: `n` jittered segments, a dark tapered gash with a seam of cooling light down it
-        /// (the whole gash first, then the whole seam, so the joints don't show). Branch >= 0: a smaller crack splits off at
-        /// that segment, `bAng` off the line.
-        void DrawFissure(V2 a, float ang, float len, float w0, int n, ref uint r, float heat, float fade, int branch, float bAng)
-        {
-            if (len < 2f)
-                return;
-            float seg = len / n;
-            int start = fissurePts.Count;
-            fissurePts.Add(a);
-            fissureW.Add(w0);
-            V2 prev = a, branchAt = a;
-            float branchAng = ang, branchW = 0f;
-            for (int j = 0; j < n; j++)
-            {
-                ang += (Rand01(ref r) - 0.5f) * 0.6f;
-                prev = prev + V2.FromAngle(ang) * seg;
-                fissurePts.Add(prev);
-                fissureW.Add(w0 * (1f - (j + 1f) / n));
-                if (j == branch)
-                {
-                    branchAt = prev;
-                    branchAng = ang + bAng;
-                    branchW = w0 * (1f - (j + 1f) / n) * 0.75f;
-                }
-            }
-            int end = fissurePts.Count;
-            for (int j = start; j + 1 < end; j++)
-                StaffGash(fissurePts[j], fissurePts[j + 1], fissureW[j] + 2.6f, fissureW[j + 1] + 2.2f, StaffScar.WithAlpha(0.75f * fade));
-            for (int j = start; j + 1 < end; j++)
-            {
-                float u = (float)(j - start) / n;
-                Rgba col = heat > 0.01f ? StaffHeat(heat * (1f - 0.35f * u)).WithAlpha(Mathf.Min(1f, 1.3f * heat) * fade) : new Rgba(0.02f, 0.015f, 0.01f, 0.8f * fade);
-                StaffGash(fissurePts[j], fissurePts[j + 1], fissureW[j] * (heat > 0.01f ? 0.55f : 0.4f), fissureW[j + 1] * (heat > 0.01f ? 0.55f : 0.4f), col);
-            }
-            fissurePts.RemoveRange(start, end - start);
-            fissureW.RemoveRange(start, end - start);
-            if (branch >= 0)
-            {
-                uint rb = r * 747796405u + 1u;
-                DrawFissure(branchAt, branchAng, len * 0.42f, branchW, 3, ref rb, heat * 0.85f, fade, -1, 0f);
-            }
-        }
-
-        /// A tapered strip from a (half-width wa) to b (wb), its ends rounded off so the joints don't show.
-        void StaffGash(V2 a, V2 b, float wa, float wb, Rgba col)
-        {
-            V2 d = b - a;
-            if (d.IsZero)
-                return;
-            V2 n = d.Normalized().Orthogonal();
-            wa *= 0.5f; wb *= 0.5f;
-            VTri(a + n * wa, col, b + n * wb, col, b - n * wb, col);
-            VTri(a + n * wa, col, b - n * wb, col, a - n * wa, col);
-            if (wa > 0.8f)
-                Circle(a, wa, col, 8);
         }
 
         /// A chip of stone: an irregular five-sided piece, dark underneath, lit on its top face, glowing while still hot.
@@ -670,7 +600,7 @@ namespace Arena
             }
         }
 
-        /// The Slam's light: the flash and its star of rays, the shockwave's bright band, the fissures' glow, the heal pulse.
+        /// The Slam's light: the flash and its star of rays, the shockwave's bright band, the scar's glow, the heal pulse.
         void DrawSlamLight(V2 c, float R, float age, V2 owner, uint seed)
         {
             if (age < 0.22f)

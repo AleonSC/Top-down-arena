@@ -10,10 +10,10 @@ namespace Arena
     ///     at the slam (FxKind.StoneSlam's impact, by its age) and lift to their slots.
     ///   Thrown spears (Defs.StoneSpear): the spear, its shadow and an amber trail of where it has been; on a hit it crumbles in dust,
     ///     run out it sticks in the ground and fades. A volley's target wears a lock ring (Player.SsLock).
-    ///   The slam: a dashed ring closing in over the wind-up, then a ring rolling out, nine cracks glowing amber and dust.
+    ///   The slam: a dashed ring closing in over the wind-up, then a ring rolling out and dust.
     public partial class ArenaApp
     {
-        static readonly Rgba SsHi = Hx(0x7d746a), SsLo = Hx(0x3b3632), SsEdge = Hx(0xb3a796), SsGlow = Hx(0xffb04a), SsDust = Hx(0x8c7f6e), SsCrack = Hx(0xffa23a);
+        static readonly Rgba SsHi = Hx(0x7d746a), SsLo = Hx(0x3b3632), SsEdge = Hx(0xb3a796), SsGlow = Hx(0xffb04a), SsDust = Hx(0x8c7f6e);
         const float SsLen = 46f, SsWidth = 11f, SsFollow = 14f, SsTurn = 12f, SsStuckTime = 0.8f, SsCrumbleTime = 0.35f;
 
         class SsSpear { public V2 Pos; public float Ang; public bool Hovering; }
@@ -177,7 +177,7 @@ namespace Arena
             }
         }
 
-        /// Where slot k's spear breaks out of the ground: out past its slot, as the slam's cracks run.
+        /// Where slot k's spear breaks out of the ground: out past its slot, away from the slam.
         V2 SsGround(Effect impact, Player p, int k)
         {
             int n = Mathf.Max(1, p.SsSide), i = k % n;
@@ -394,35 +394,8 @@ namespace Arena
             }
         }
 
-        /// On the floor, under everyone (DrawArenaContents): each slam's nine glowing cracks, fading over the impact's life.
-        void DrawStoneCracks()
-        {
-            foreach (var fx in FxOf(FxKind.StoneSlam))
-            {
-                if (fx.Kind != FxKind.StoneSlam || fx.Pos2.X < 1f)
-                    continue;
-                float k = Mathf.Clamp01(fx.T / Mathf.Max(0.01f, fx.Dur)), R = fx.Radius;
-                float a = 1f - k;
-                // the cracks: jagged lines from the centre, the same every frame (seeded by the effect)
-                var rng = new System.Random((int)((fx.Pos2.X - 1f) * 100000f) + (int)fx.Pos2.Y * 7919);
-                for (int c = 0; c < 9; c++)
-                {
-                    float ang = c / 9f * MathX.Tau + (float)rng.NextDouble() * 0.3f, len = (50f + (float)rng.NextDouble() * 60f) * R / Game.SsSlamRadius;
-                    V2 at = fx.Pos;
-                    for (int j = 0; j < 5; j++)
-                    {
-                        ang += ((float)rng.NextDouble() - 0.5f) * 0.7f;
-                        V2 next = at + V2.FromAngle(ang) * (len / 5f);
-                        Line(at, next, 3f, SsCrack.WithAlpha(0.55f * a));
-                        Line(at, next, 1.4f, new Rgba(0f, 0f, 0f, 0.6f * a));
-                        at = next;
-                    }
-                }
-            }
-        }
-
         /// FxKind.StoneSlam: the wind-up's dashed ring closing in round the slammer (Pos2.X 0), or the impact's ring rolling out
-        /// (Pos2.X >= 1; its cracks are DrawStoneCracks).
+        /// (Pos2.X >= 1).
         void DrawStoneSlamFx(Effect fx)
         {
             float k = Mathf.Clamp01(fx.T / Mathf.Max(0.01f, fx.Dur)), R = fx.Radius;

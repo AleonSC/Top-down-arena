@@ -8,7 +8,7 @@ namespace Arena
     /// lacquered chuck with crimson bands in each hand, its chain and its swinging stick, which trails the handle (the whip):
     ///   - tucked at the ready, breathing, or spinning the Twin Windmill's two discs while the guard is up (DrawNunIdle);
     ///   - each combo step and the Twin Counter (FxKind.NunStep, Radius = id * 10 + step), posed from its age with a crimson smear
-    ///     off each swinging stick; the Twin Crush's shockwave and cracks (DrawNunStepFx) and the counter's lash (DrawNunCounterFx);
+    ///     off each swinging stick; the Twin Crush's shockwave (DrawNunStepFx) and the counter's lash (DrawNunCounterFx);
     ///   - changes of pose (a step ending, the guard going up or down) blend over NunBlend.
     /// Four diamonds over the Ninja's head show the combo; in the guard, eight ticks show the shots swatted into the counter.
     public partial class ArenaApp
@@ -305,7 +305,7 @@ namespace Arena
             }
         }
 
-        /// A step on the ground: the Twin Crush's shockwave, white flash and cracks where the chucks land (and an aftershock ring
+        /// A step on the ground: the Twin Crush's shockwave and white flash where the chucks land (and an aftershock ring
         /// further out for each extra projectile). The chucks themselves are drawn from the player loop (DrawNunIdle).
         void DrawNunStepFx(Effect fx)
         {
@@ -324,19 +324,10 @@ namespace Arena
                     continue;
                 V2 at = fx.Pos + dir * (Game.NunCrushAt0 + Game.NunAftershockOut * k);
                 float R = Game.NunCrushR * (k == 0 ? 1f : 0.85f), v = Mathf.Clamp01(u / 0.3f), e = 1f - (1f - v) * (1f - v) * (1f - v);
-                float fade = 1f - Mathf.Clamp01(u / 0.7f);
                 Arc(at, R * e, 3.4f * (1f - v) + 0.8f, NunBand.WithAlpha((1f - v) * 0.9f), 40);
                 Arc(at, R * e * 0.92f, 1.2f, new Rgba(1f, 0.9f, 0.9f, (1f - v) * 0.6f), 40);
                 if (u < 0.12f)
                     Circle(at, 10f + 50f * u, new Rgba(1f, 1f, 1f, 0.45f * (1f - u / 0.12f)), 20);
-                for (int i = 0; i < 9; i++)  // cracks out from the impact
-                {
-                    float a = i * 0.7f + at.X * 0.013f, l = R * 0.5f * (1f - Mathf.Pow(1f - Mathf.Clamp01(u / 0.12f), 3f));
-                    V2 m = at + V2.FromAngle(a + 0.15f) * l * 0.55f;
-                    Line(at + V2.FromAngle(a) * 6f, m, 1.6f, new Rgba(0f, 0f, 0f, 0.6f * fade));
-                    Line(m, at + V2.FromAngle(a - 0.1f) * l, 1.1f, new Rgba(0f, 0f, 0f, 0.5f * fade));
-                    Line(m, at + V2.FromAngle(a - 0.1f) * l, 0.6f, NunBand.WithAlpha(0.45f * fade * (1f - v)));
-                }
             }
         }
 

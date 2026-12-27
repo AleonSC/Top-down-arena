@@ -517,7 +517,7 @@ namespace Arena
             EfQuadCam(EfCam(at + a * (r - half)), EfCam(at + b * (r - half)), EfCam(at + b * (r + half)), EfCam(at + a * (r + half)), k, k, k, k);
         }
 
-        /// The floor struck: a flash, a wave standing on it, burnt cracks with light in them, slabs and grit thrown up, dust.
+        /// The floor struck: a flash, a wave standing on it, a burn, slabs and grit thrown up, dust.
         void KnWave(KnMark m, float a, bool glow)
         {
             V2 at = new V2(m.At.x, m.At.y);
@@ -532,20 +532,6 @@ namespace Arena
             }
             EfDown();
             Circle(at, r * 0.42f * KnUp(a / 0.08f), new Rgba(0.02f, 0.03f, 0.05f, 0.5f * cool), 28);
-            for (int i = 0; i < 11; i++)  // cracks
-            {
-                float g = i * MathX.Tau / 11f + 0.35f * EfNoise(seed + i), len = r * (0.56f + 0.22f * EfNoise(seed + i * 3)) * KnUp(a / 0.1f);
-                V2 p = at + V2.FromAngle(g) * (r * 0.08f);
-                for (int k = 0; k < 4; k++)
-                {
-                    g += 0.38f * EfNoise(seed + i * 9 + k);
-                    V2 q = p + V2.FromAngle(g) * (len / 4f);
-                    float w = 4.2f - 0.9f * k;
-                    Line(p, q, w, new Rgba(0.015f, 0.02f, 0.035f, 0.95f * cool));
-                    Line(p, q, w * 0.42f, h.Mix(c, Mathf.Clamp01(a * 2.5f)).WithAlpha(cool * cool));
-                    p = q;
-                }
-            }
             EfUp();
             if (u < 1f)
             {
