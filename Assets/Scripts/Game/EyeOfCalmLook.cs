@@ -127,8 +127,7 @@ namespace Arena
 
             // the time left, draining from the top
             float rem = Mathf.Clamp01(p.EyeT / Game.EyeTime);
-            Arc(c, R + 14f, 3f, EyeWhite.WithAlpha(0.12f * A), 64);
-            Arc(c, R + 14f, 3f, Game.EyeCalm.WithAlpha(0.85f * A), 64, -MathX.Pi / 2f, MathX.Tau * rem);
+            IndRing(c, R + 14f, 3f, EyeWhite.WithAlpha(0.12f * A), 3f, Game.EyeCalm.WithAlpha(0.85f * A), rem, 64);
         }
 
         /// WorldEffects.cs: FxKind.EyeGust, the wall blowing outward.

@@ -71,15 +71,14 @@ namespace Arena
             if (!fxOn)
             {
                 Arc(c, R, 2f, col.WithAlpha(0.7f), 40);
-                Arc(c, R + 9f, 2.5f, Game.StaticRushGold.WithAlpha(0.9f), 40, -MathX.Pi / 2f, MathX.Tau * fill);
+                IndClock(c, R + 9f, 2.5f, Game.StaticRushGold.WithAlpha(0.9f), fill, 40);
                 return;
             }
             if (Ef3D)
             {
                 DrawBubShell3D(c, R, col, pulse, fill, id, t);
-                Arc(c, R + 9f, 2.5f, Game.StaticRushGold.WithAlpha(0.15f), 48);
-                Arc(c, R + 9f, 2.5f, Game.StaticRushGold.WithAlpha(0.95f), 48, -MathX.Pi / 2f, MathX.Tau * fill);
-                Arc(c, R + 14f, 1.2f, new Rgba(0.63f, 0.71f, 0.82f, 0.45f), 48, -MathX.Pi / 2f, MathX.Tau * time);
+                IndRing(c, R + 9f, 2.5f, Game.StaticRushGold.WithAlpha(0.15f), 2.5f, Game.StaticRushGold.WithAlpha(0.95f), fill, 48);
+                IndClock(c, R + 14f, 1.2f, new Rgba(0.63f, 0.71f, 0.82f, 0.45f), time, 48);
                 return;
             }
             // the body: clear in the middle, brighter toward the rim
@@ -126,9 +125,8 @@ namespace Arena
                 Jag(c + V2.FromAngle(a) * R, c + V2.FromAngle(a2) * R, 1f, Game.BoltWhite.WithAlpha(0.8f), seed, 4, 5f, false);
             }
             // the charge (gold) and the time left (grey)
-            Arc(c, R + 9f, 2.5f, Game.StaticRushGold.WithAlpha(0.15f), 48);
-            Arc(c, R + 9f, 2.5f, Game.StaticRushGold.WithAlpha(0.95f), 48, -MathX.Pi / 2f, MathX.Tau * fill);
-            Arc(c, R + 14f, 1.2f, new Rgba(0.63f, 0.71f, 0.82f, 0.45f), 48, -MathX.Pi / 2f, MathX.Tau * time);
+            IndRing(c, R + 9f, 2.5f, Game.StaticRushGold.WithAlpha(0.15f), 2.5f, Game.StaticRushGold.WithAlpha(0.95f), fill, 48);
+            IndClock(c, R + 14f, 1.2f, new Rgba(0.63f, 0.71f, 0.82f, 0.45f), time, 48);
         }
 
         void DrawRush(Player p, float t)
@@ -136,8 +134,7 @@ namespace Arena
             float r = p.Def.BodyR, k = Mathf.Clamp01(p.RushT / Mathf.Max(0.01f, p.RushLen));
             float fade = p.RushT < 1.5f && Mathf.Sin(t * 30f) > 0.3f ? 0.5f : 1f;
             V2 c = p.Disp;
-            Arc(c, r + 12f, 3f, Game.StaticRushGold.WithAlpha(0.18f * fade), 32);
-            Arc(c, r + 12f, 3f, Game.StaticRushGold.WithAlpha(fade), 32, -MathX.Pi / 2f, MathX.Tau * k);
+            IndRing(c, r + 12f, 3f, Game.StaticRushGold.WithAlpha(0.18f * fade), 3f, Game.StaticRushGold.WithAlpha(fade), k, 32);
             if (!fxOn)
                 return;
             int st = Mathf.FloorToInt(t * 20f);

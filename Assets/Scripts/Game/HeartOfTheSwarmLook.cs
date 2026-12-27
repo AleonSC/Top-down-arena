@@ -83,7 +83,7 @@ namespace Arena
                 Arc(at, R, 1.6f, Game.HbCrest.WithAlpha(0.35f * fade), 3, i * MathX.Tau / dashes - t * 0.08f, MathX.Tau / dashes * 0.5f);
             float ch = HsCharge(p);
             if (Game.HsFired(p.HsT) < Game.HsBeats)
-                Arc(at, R + 7f, mine ? 3.2f : 2f, HsGold.WithAlpha((mine ? 0.85f : 0.45f) * fade), 64, -MathX.Tau * 0.25f, ch * MathX.Tau);
+                IndClock(at, R + 7f, mine ? 3.2f : 2f, HsGold.WithAlpha((mine ? 0.85f : 0.45f) * fade), ch, 64, -MathX.Tau * 0.25f);
             if (fxOn)  // the tether from you to the heart
             {
                 V2 d = at - p.Disp;

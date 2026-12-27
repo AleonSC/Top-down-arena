@@ -152,7 +152,7 @@ namespace Arena
                 int dashes = 32;
                 for (int i = 0; i < dashes; i++)
                     Arc(z.Pos, z.Radius, 2.2f, EngAmber.WithAlpha(0.8f * a * flick), 4, MathX.Tau * i / dashes + t * 0.2f, MathX.Tau / dashes * 0.5f);
-                Arc(z.Pos, z.Radius + 6f, 2.5f, SafeAmberHot.WithAlpha(0.6f * a), 48, -MathX.Pi / 2f, MathX.Tau * left);
+                IndClock(z.Pos, z.Radius + 6f, 2.5f, SafeAmberHot.WithAlpha(0.6f * a), left, 48);
             }
             float spread = Game.HospIsRoom(z) ? z.Radius * 0.7f : z.Radius * 0.6f;
             for (int i = 0; i < 6; i++)

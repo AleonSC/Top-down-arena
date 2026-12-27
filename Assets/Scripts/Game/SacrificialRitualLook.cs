@@ -93,8 +93,7 @@ namespace Arena
             // the time left
             float total = Mathf.Max(0.01f, since + p.SacT), left = Mathf.Clamp01(p.SacT / total);
             float ringR = SacSigilR + 14f;
-            Arc(at, ringR, 3.5f, new Rgba(1f, 1f, 1f, 0.08f), 48);
-            Arc(at, ringR, 3.5f, left < 0.3f ? Rgba.Gold : SacBlood, 48, -MathX.Pi / 2f, MathX.Tau * left);
+            IndRing(at, ringR, 3.5f, new Rgba(1f, 1f, 1f, 0.08f), 3.5f, left < 0.3f ? Rgba.Gold : SacBlood, left, 48);
             // a pip a kill, all ten gold once full health is stored
             int kills = Mathf.Min(10, p.SacKills);
             for (int i = 0; i < 10; i++)

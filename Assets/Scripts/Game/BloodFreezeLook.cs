@@ -417,7 +417,7 @@ namespace Arena
             // the timer ring
             Rgba tc = warn ? new Rgba(BfBlood.R, BfBlood.G, BfBlood.B, flick) : new Rgba(BfIce.R, BfIce.G, BfIce.B, 0.9f);
             if (!air)
-                Arc(pos, r + 14f * BfZ * 0.8f, 2.2f * BfZ * 0.8f, tc, 40, -MathX.Pi / 2f, MathX.Tau * Mathf.Clamp01(remain / total));
+                IndClock(pos, r + 14f * BfZ * 0.8f, 2.2f * BfZ * 0.8f, tc, Mathf.Clamp01(remain / total), 40);
             // the burst as it freezes: flash, shards and sparks
             if (age < 0.25f)
                 GlowDisc(pos, r + 16f * BfZ * 0.8f + 12f, new Rgba(0.9f, 0.98f, 1f), 0.9f * (1f - age / 0.25f));

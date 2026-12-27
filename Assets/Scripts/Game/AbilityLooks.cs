@@ -119,8 +119,7 @@ namespace Arena
                 float rad = p.Def.BodyR + 17f + 5f * row++;
                 var c = Buffs[i].Value;
                 bool ending = left < 1f && MathX.Fmod(t, 0.2f) < 0.1f;  // blinks in its last second
-                Arc(p.Disp, rad, 3f, new Rgba(0f, 0f, 0f, 0.35f), 16, MathX.Pi / 2f - span / 2f, span);
-                Arc(p.Disp, rad, 2.2f, c.WithAlpha(ending ? 0.35f : 0.9f), 16, MathX.Pi / 2f - span * share / 2f, span * share);
+                IndSpan(p.Disp, rad, 3f, new Rgba(0f, 0f, 0f, 0.35f), 2.2f, c.WithAlpha(ending ? 0.35f : 0.9f), share, 16, MathX.Pi / 2f, span);  // (Views/Models/Indicators.cs)
             }
         }
 

@@ -212,8 +212,7 @@ namespace Arena
             // A ring on each of you, the bond's time left round the ally's.
             float frac = Mathf.Clamp01(left / Mathf.Max(0.01f, fx.Dur));
             Arc(from, p.Def.BodyR + 7f, 2f, col.WithAlpha(0.6f * a), 24);
-            Arc(to, q.Def.BodyR + 8f + 1.5f * pulse, 3f, BloodDark.WithAlpha(0.7f * a), 28);
-            Arc(to, q.Def.BodyR + 8f + 1.5f * pulse, 2f, col.WithAlpha(0.95f * a), 28, -Mathf.PI / 2f, MathX.Tau * frac);
+            IndRing(to, q.Def.BodyR + 8f + 1.5f * pulse, 3f, BloodDark.WithAlpha(0.7f * a), 2f, col.WithAlpha(0.95f * a), frac, 28);
             for (int k = 0; k < 3; k++)
             {
                 V2 o = V2.FromAngle(t * 2f + k * MathX.Tau / 3f);

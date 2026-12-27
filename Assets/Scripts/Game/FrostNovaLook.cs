@@ -124,7 +124,7 @@ namespace Arena
             Tri(pos + new V2(s * 0.9f, s * 0.1f), pos + new V2(s * 0.3f, s * 0.85f), pos + new V2(0f, s * 0.2f));
             Line(pos + new V2(-s * 0.55f, -s * 0.4f), pos + new V2(-s * 0.15f, -s * 0.7f), 1.5f, Rgba.White.WithAlpha(0.7f));
             if (left > 0f && left < 1f)
-                Arc(pos, r + 18f, 2.2f, NovaPale.WithAlpha(0.9f), 24, -MathX.Pi / 2f, MathX.Tau * left);
+                IndClock(pos, r + 18f, 2.2f, NovaPale.WithAlpha(0.9f), left, 24);
         }
     }
 }

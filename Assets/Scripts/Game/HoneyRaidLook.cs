@@ -60,7 +60,7 @@ namespace Arena
             if (!fxOn)
             {
                 Circle(z.Pos, reach, HoneyAmber.WithAlpha(0.5f * fade), 28);
-                Arc(z.Pos, reach + 8f, 3f, BeeGold.WithAlpha(0.9f * fade), 40, -MathX.Pi * 0.5f, MathX.Tau * Mathf.Clamp01(z.T / Game.HrPool));
+                IndClock(z.Pos, reach + 8f, 3f, BeeGold.WithAlpha(0.9f * fade), Mathf.Clamp01(z.T / Game.HrPool), 40, -MathX.Pi * 0.5f);
                 return;
             }
             Rgba deep = HrDeep.Mix(HrWax, set * 0.6f), mid = HoneyAmber.Mix(HrWax, set * 0.7f), light = HoneyLight.Mix(HrWax, set);
@@ -113,7 +113,7 @@ namespace Arena
                 float d = (t * 1.6f + e.Id * 0.31f) % 1f;
                 Circle(e.Disp + new V2(e.Radius * 0.45f, e.Radius * 0.55f + 10f * d), 2.2f * (1f - d * 0.5f), mid.WithAlpha(fade * (1f - d)), 6);
             }
-            Arc(z.Pos, R + 12f, 3f, BeeGold.WithAlpha(0.85f * fade), 64, -MathX.Pi * 0.5f, MathX.Tau * Mathf.Clamp01(z.T / Game.HrPool));  // time left
+            IndClock(z.Pos, R + 12f, 3f, BeeGold.WithAlpha(0.85f * fade), Mathf.Clamp01(z.T / Game.HrPool), 64, -MathX.Pi * 0.5f);  // time left
         }
 
         /// Over the arena: each Honey Raid's bee flying over, and its glob falling.

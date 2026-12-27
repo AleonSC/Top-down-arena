@@ -67,7 +67,7 @@ namespace Arena
         void IceTimer(V2 pos, float r, float left, Rgba col)
         {
             EfDown();
-            Arc(pos, r, 2.2f, col.WithAlpha(0.9f), 32, -MathX.Pi / 2f, MathX.Tau * left);
+            IndClock(pos, r, 2.2f, col.WithAlpha(0.9f), left, 32);
             EfUp();
         }
 

@@ -498,7 +498,7 @@ namespace Arena
             }
         }
 
-        /// Mark for Death: blades turning round it, snapping in as it lands and again at each hit; the time left on the floor; a skull. It blinks through its last second.
+        /// Mark for Death: blades turning round it, snapping in as it lands and again at each hit; the time left in a ring round its feet; a skull. It blinks through its last second.
         void ElReticle(V2 p, float r, float H, float age, float k, bool hit, bool floor, float t)
         {
             float rem = Mathf.Clamp01(1f - age / MarkLife), z = pvAloft;
@@ -509,8 +509,7 @@ namespace Arena
             {
                 ElPool(p, r * 2.6f, MarkRed, 0.4f * k);
                 EfDown();
-                Arc(p, r * 1.85f, 2f, dark.WithAlpha(0.6f * k), 40);
-                Arc(p, r * 1.85f, 3.2f, hot.WithAlpha(k), 40, elNear.Angle - MathX.Pi * rem, MathX.Tau * rem);  // time left, its last on your side of the body
+                IndRing(p, r * 1.85f, 2f, dark.WithAlpha(0.6f * k), 3.2f, hot.WithAlpha(k), rem, 40, elNear.Angle - MathX.Pi * rem);  // time left, its last on your side of the body
                 EfUp();
             }
             for (int i = 0; i < 4; i++)

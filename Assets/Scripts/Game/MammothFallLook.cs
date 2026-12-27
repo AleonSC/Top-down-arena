@@ -71,7 +71,7 @@ namespace Arena
                     Arc(z.Origin, z.Radius, 1.6f, MfGold.WithAlpha(a2), 4, d * MathX.Tau / 28f + t * 0.5f, MathX.Tau / 28f * 0.55f);
                 Circle(z.Origin, Game.MfCrush, MfGold.WithAlpha(0.07f + 0.1f * f), 28);
                 Arc(z.Origin, Game.MfCrush, 2.5f, MfGold.WithAlpha(0.9f), 28);
-                Arc(z.Origin, Game.MfCrush + 8f, 4f, MfGold, 32, -Mathf.PI / 2f, MathX.Tau * f);
+                IndClock(z.Origin, Game.MfCrush + 8f, 4f, MfGold, f, 32);
                 if (!flying)  // a faint tether from you to it
                     for (int d = 0; d < 12; d++)
                     {

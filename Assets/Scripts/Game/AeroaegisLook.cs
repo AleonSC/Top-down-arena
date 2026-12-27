@@ -56,8 +56,7 @@ namespace Arena
             if (Ef3D)
             {
                 DrawAeroaegis3D(c, r, a, hot, t);
-                Arc(c, r + 10f, 3f, AirPale.WithAlpha(0.15f * a), 48);
-                Arc(c, r + 10f, 3f, AirPale.WithAlpha(0.9f * a), 48, -MathX.Pi / 2f, MathX.Tau * rem);
+                IndRing(c, r + 10f, 3f, AirPale.WithAlpha(0.15f * a), 3f, AirPale.WithAlpha(0.9f * a), rem, 48);
                 return;
             }
 
@@ -90,8 +89,7 @@ namespace Arena
             }
 
             // time left, draining clockwise from the top
-            Arc(c, r + 10f, 3f, AirPale.WithAlpha(0.15f * a), 48);
-            Arc(c, r + 10f, 3f, AirPale.WithAlpha(0.9f * a), 48, -MathX.Pi / 2f, MathX.Tau * rem);
+            IndRing(c, r + 10f, 3f, AirPale.WithAlpha(0.15f * a), 3f, AirPale.WithAlpha(0.9f * a), rem, 48);
         }
 
         /// The gust shell as a dome (the 3D view): glass, three belts of wind running round it at their own height, leaves carried between them.

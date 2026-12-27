@@ -363,7 +363,7 @@ namespace Arena
                 if (p.FtBallOn)
                     FtDrawBall(p, t);
                 if (p.FtCool > 0f && p.Id == game.MyId)
-                    Arc(p.Disp, p.Def.BodyR + 6f, 3f, Rgba.Gold.WithAlpha(0.8f), 24, -Mathf.PI / 2f, (1f - p.FtCool / Game.FtRelight) * MathX.Tau);
+                    IndClock(p.Disp, p.Def.BodyR + 6f, 3f, Rgba.Gold.WithAlpha(0.8f), 1f - p.FtCool / Game.FtRelight, 24);
             }
             for (int i = 0; i < ftPartN; i++)
             {
@@ -486,8 +486,7 @@ namespace Arena
                     break;
                 }
             }
-            Arc(o, r + 10f, 4f, new Rgba(0f, 0f, 0f, 0.5f), 32);
-            Arc(o, r + 10f, 3f, (f > 0.35f ? Rgba.Gold : new Rgba(0.9f, 0.28f, 0.3f)), 32, -Mathf.PI / 2f, f * MathX.Tau);
+            IndRing(o, r + 10f, 4f, new Rgba(0f, 0f, 0f, 0.5f), 3f, f > 0.35f ? Rgba.Gold : new Rgba(0.9f, 0.28f, 0.3f), f, 32);
         }
 
         /// A tap's wave (WorldShots.cs): a puff of fire, a crescent of water, or three crescents of wind.

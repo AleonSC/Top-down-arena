@@ -60,7 +60,7 @@ namespace Arena
                 }
             }
             if (m.T >= 0f && m.Duration > 0f)
-                Arc(b, 36f, 2f, m.Def.Color.WithAlpha(0.5f), 24, -MathX.Pi / 2f, MathX.Tau * MathX.Clamp01(m.T / m.Duration));
+                IndClock(b, 36f, 2f, m.Def.Color.WithAlpha(0.5f), MathX.Clamp01(m.T / m.Duration), 24);
         }
     }
 }

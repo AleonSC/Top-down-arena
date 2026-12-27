@@ -82,7 +82,7 @@ namespace Arena
                     FillRect(p0.X - 4f, p0.Y - 4f, 8f, 8f, HospHot.WithAlpha(fade));
                     PvFloor();
                 }
-                Arc(z.Pos, z.Radius + 10f, 3f, HospInk.WithAlpha(0.8f * fade), 64, -Mathf.PI / 2f, MathX.Tau * Mathf.Clamp01(z.T / z.Duration));
+                IndClock(z.Pos, z.Radius + 10f, 3f, HospInk.WithAlpha(0.8f * fade), Mathf.Clamp01(z.T / z.Duration), 64);
                 return;
             }
             int area = Expansion.HospitalAt(game.Expanded, z.Pos) + 1;

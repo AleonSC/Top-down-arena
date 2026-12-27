@@ -48,7 +48,7 @@ namespace Arena
             if (!folding)
             {
                 float left = 1f - Mathf.Clamp01(age / Game.BannerTime);
-                Arc(c, r + 8f, 3f, glow.WithAlpha(0.85f), 64, -MathX.Pi / 2f, MathX.Tau * left);  // the time arc
+                IndClock(c, r + 8f, 3f, glow.WithAlpha(0.85f), left, 64);  // the time arc
             }
             float since = age - Game.BannerThrow;
             if (since < 0.4f && !folding)  // the slam: a white ring and dust

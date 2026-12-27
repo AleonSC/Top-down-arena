@@ -99,8 +99,7 @@ namespace Arena
                 }
                 // time left
                 float total = Mathf.Max(0.01f, Game.SupplyZoneTime(z) + Game.SupplyOpen + Game.SupplyFold), left = MathX.Clamp01(z.T / total);
-                Arc(c, R + 8f, 2f, new Rgba(1f, 1f, 1f, 0.1f * da), 48);
-                Arc(c, R + 8f, 3f, SupplyGreen.WithAlpha(0.9f * da), 48, -MathX.Pi / 2f, MathX.Tau * left);
+                IndRing(c, R + 8f, 2f, new Rgba(1f, 1f, 1f, 0.1f * da), 3f, SupplyGreen.WithAlpha(0.9f * da), left, 48);
             }
 
             // a ring under everyone it buffs

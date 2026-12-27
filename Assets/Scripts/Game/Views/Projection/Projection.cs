@@ -162,13 +162,13 @@ namespace Arena
             PvFlush();
         }
 
-        /// ToUi in a projected view: an arena point a little off the floor, on the HUD canvas (far off the screen when behind you).
-        V2 PvToUi(V2 p)
+        /// ToUi in a projected view: an arena point a little off the floor (or `z` up), on the HUD canvas (far off the screen when behind you).
+        V2 PvToUi(V2 p, float z = 20f)
         {
             var me = game.Me;
             if (pvEye && me != null && (p - me.Disp).Length < 0.5f)
                 return new V2(W / 2f, H * 0.64f);  // (your own body, the eye inside it: its labels, DOWNED and LEVEL UP, below the crosshair)
-            var c = PvToCam(p.X, p.Y, 20f);
+            var c = PvToCam(p.X, p.Y, z);
             if (c.z < PvNear)
                 return new V2(-9999f, -9999f);
             float sx = pvCx + c.x / c.z * pvFocal, sy = pvCy + c.y / c.z * pvFocal;

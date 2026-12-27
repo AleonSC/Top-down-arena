@@ -84,7 +84,7 @@ namespace Arena
                 Line(c + d * r, c + d * (r - 9f), 2.4f, ShockBlue.WithAlpha(0.35f + 0.5f * k));
                 Line(c + e * r, c + e * (r - 9f), 2.4f, ShockBlue.WithAlpha(0.35f + 0.5f * k));
             }
-            Arc(c, 12f, 2f, ShockBlue.WithAlpha(0.8f), 20, -MathX.Pi / 2f, MathX.Tau * k);  // the fuse filling
+            IndClock(c, 12f, 2f, ShockBlue.WithAlpha(0.8f), k, 20);  // the fuse filling
             Line(c + new V2(-5f, 0f), c + new V2(5f, 0f), 1.5f, ShockHot.WithAlpha(0.7f));
             Line(c + new V2(0f, -5f), c + new V2(0f, 5f), 1.5f, ShockHot.WithAlpha(0.7f));
         }

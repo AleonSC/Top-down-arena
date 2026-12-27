@@ -60,7 +60,7 @@ static partial class Shot {
   static void FxHold(object on, string name, string text, int foe) {
     var fi = on.GetType().GetField(name, f2 | BindingFlags.Static | BindingFlags.Public) ?? on.GetType().GetField("<" + name + ">k__BackingField", f2); if (fi == null) throw new Exception("no field " + name);
     if (fi.FieldType == typeof(List<int>)) { var l = (List<int>)fi.GetValue(on); l.Clear(); l.AddRange(((Game)host.Game).Enemies.Keys.Take(int.Parse(text))); return; }
-    fi.SetValue(on, fi.FieldType == typeof(bool) ? (object)(text == "1") : Convert.ChangeType(text == "foe" ? foe.ToString() : text, fi.FieldType, System.Globalization.CultureInfo.InvariantCulture));
+    fi.SetValue(on, fi.FieldType == typeof(bool) ? (object)(text == "1") : (fi.FieldType.IsEnum ? Enum.Parse(fi.FieldType, text) : Convert.ChangeType(text == "foe" ? foe.ToString() : text, fi.FieldType, System.Globalization.CultureInfo.InvariantCulture)));
   }
   /// Every effect's look measured as it draws: what it adds to the frame's triangles, on the floor or over it.
   static void FxFlatWrap() {
