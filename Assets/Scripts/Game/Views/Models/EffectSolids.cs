@@ -170,11 +170,13 @@ namespace Arena
         }
 
         int efWasMode;
+        float efWasDepth;
 
         /// A solid drawn inside or outside an effect: its slice, or a group of its own.
         void EfSolidAt(V2 at)
         {
             efWasMode = pvMode;
+            efWasDepth = pvDepth;
             if (efIn)
             {
                 pvMode = PvAir;
@@ -187,7 +189,7 @@ namespace Arena
         void EfSolidDone()
         {
             if (!efIn)
-                PvGroupAt(efWasMode == 0 ? float.MaxValue : pvDepth);
+                PvGroupAt(efWasMode == 0 ? float.MaxValue : efWasDepth);  // (back where the drawing was, or its next flat part would sort as far off as this solid)
             else if (efWasMode != PvAir)
                 PvFloor();
         }

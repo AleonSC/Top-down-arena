@@ -7,6 +7,7 @@ namespace Arena
     /// meter behind you, pips, and where a hit will land. A look calls one of these where it would draw a flat arc, diamond or ring; in Top-down
     /// that flat shape is what they draw. Built from the solids of EffectSolids.cs, each sorted by its own depth, so a ring runs behind you and in front.
     ///   IndRing    a track round you and how much of it is full: a low band standing round your feet
+    ///   IndRim     a plain rim, or a dash of one: a low band
     ///   IndGauge   a meter behind you: a curved trough with its fill, a notch post, a light under it
     ///   IndGem     a pip: a cut stone hanging over its shadow (IndOver: in a row over a head)
     ///   IndWall    (3D only) the edge of an area: a low wall of light on the look's own ring
@@ -76,6 +77,15 @@ namespace Arena
         /// The time an ability, a zone or a summon has `left` (0-1) of its own: `IndRing` without a track of its own (glass, in the 3D view).
         void IndClock(V2 c, float r, float width, Rgba col, float left, int segs, float start = -MathX.Pi / 2f) =>
             IndRing(c, r, width, default, width, col, left, segs, start);
+
+        /// A plain rim, or a dash of one: an arc on the floor in Top-down, a low band `h` px high in the 3D view.
+        void IndRim(V2 c, float r, float width, Rgba col, int segs, float h, float start = 0f, float sweep = MathX.Tau)
+        {
+            if (Ef3D)
+                IndBand(c, r, width, start, sweep, 1.5f, 1.5f + h, col, col.Mix(Rgba.White, 0.35f).WithAlpha(col.A));
+            else
+                Arc(c, r, width, col, segs, start, sweep);
+        }
 
         /// A timer along an arc `span` wide round `middle` (an angle), shrinking toward it as its time runs out.
         void IndSpan(V2 c, float r, float width, Rgba track, float fillWidth, Rgba fill, float left, int segs, float middle, float span)

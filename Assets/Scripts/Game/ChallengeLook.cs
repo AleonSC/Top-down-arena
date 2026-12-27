@@ -117,10 +117,7 @@ namespace Arena
                 for (int i = 0; i < Challenges.ZoneCount; i++)
                     DrawZone(i, game.RoomZones[i], acc, t);
             if (game.ChallengeNow == ChallengeKind.Defend && (game.ChallengePhase == RoomPhase.Active || game.ChallengePhase == RoomPhase.Intro || game.ChallengePhase == RoomPhase.Lost && PhaseAge < 0.3f))
-            {
                 DrawCrystal(game.CrystalPos, acc, t);
-                PvFloor();
-            }
             if (game.ChallengePhase == RoomPhase.Won || game.ChallengePhase == RoomPhase.Claimed)
                 DrawAltar(game.AltarPos, t);
         }
@@ -177,7 +174,7 @@ namespace Arena
             for (int k = 0; k < 24; k++)  // the dashed rim, turning
             {
                 float a0 = k * MathX.Tau / 24f - tt * 0.6f;
-                Arc(pos, R * 0.98f, 2.6f, acc.WithAlpha(0.9f * fade), 4, a0, MathX.Tau / 24f * 0.58f);
+                IndRim(pos, R * 0.98f, 2.6f, acc.WithAlpha(0.9f * fade), 4, 4f, a0, MathX.Tau / 24f * 0.58f);  // (Views/Models/Indicators.cs)
             }
             for (int k = 0; k < 16; k++)  // a fainter outer ring, turning the other way
                 Arc(pos, R * 1.1f, 1.2f, acc.WithAlpha(0.5f * fade), 3, k * MathX.Tau / 16f + tt * 0.5f, MathX.Tau / 16f * 0.22f);
@@ -201,8 +198,12 @@ namespace Arena
                 bool lit = (k + 1f) / pips <= fill + 1e-4f;
                 float breath = phase == RoomPhase.Portal && !fxReduced ? Mathf.Max(0f, Mathf.Cos(a + MathX.Pi / 2f - t * 2.4f)) : 0f;
                 V2 dir = V2.FromAngle(a);
-                Line(pos + dir * (ring - 3.5f), pos + dir * (ring + 3.5f), 2.6f, lit ? acc.WithAlpha(0.95f * fade)
-                    : new Rgba(1f, 1f, 1f, (0.12f + 0.3f * breath * breath * breath) * e * fade));
+                breath *= breath * breath;
+                var col = lit ? acc.WithAlpha(0.95f * fade) : new Rgba(1f, 1f, 1f, (0.12f + 0.3f * breath) * e * fade);
+                if (Ef3D)
+                    IndPost(pos, ring, a, 2.6f, lit ? 13f : 5f + 5f * breath, col);
+                else
+                    Line(pos + dir * (ring - 3.5f), pos + dir * (ring + 3.5f), 2.6f, col);
             }
             // A thread from each player standing in it.
             if (!ending)
@@ -216,7 +217,7 @@ namespace Arena
         void DrawGateLock(V2 pos, float R, Rgba ink, float t)
         {
             for (int k = 0; k < 24; k++)  // the rim: still, dashed
-                Arc(pos, R * 0.98f, 2.2f, ink.WithAlpha(0.5f), 4, k * MathX.Tau / 24f, MathX.Tau / 24f * 0.4f);
+                IndRim(pos, R * 0.98f, 2.2f, ink.WithAlpha(0.5f), 4, 3f, k * MathX.Tau / 24f, MathX.Tau / 24f * 0.4f);
             const int pips = 48;
             float ring = Challenges.PortalR + 12f;
             for (int k = 0; k < pips; k += 2)
@@ -247,25 +248,25 @@ namespace Arena
             float R = Challenges.ZoneR;
             if (i < game.ZoneIndex)
             {
-                Arc(at, R, 2f, acc.WithAlpha(0.2f), 48);
+                IndRim(at, R, 2f, acc.WithAlpha(0.2f), 48, 3f);  // (Views/Models/Indicators.cs)
                 Polygon(at, 10f, 4, 0.785f, acc.WithAlpha(0.35f));
                 return;
             }
             if (i > game.ZoneIndex)
             {
                 for (int k = 0; k < 16; k++)
-                    Arc(at, R, 2f, acc.WithAlpha(0.22f), 4, MathX.Tau * k / 16f + t * 0.1f, MathX.Tau / 32f);
+                    IndRim(at, R, 2f, acc.WithAlpha(0.22f), 4, 4f, MathX.Tau * k / 16f + t * 0.1f, MathX.Tau / 32f);
                 return;
             }
             float pulse = 0.5f + 0.5f * Mathf.Sin(t * 4f);
             Circle(at, R, acc.WithAlpha(0.08f + 0.05f * pulse), 48);
             Circle(at, R * Mathf.Clamp01(game.ZoneFill), acc.WithAlpha(0.18f), 48);
-            Arc(at, R, 3f, acc.WithAlpha(0.8f), 48);
-            Arc(at, R + 9f, 6f, acc.WithAlpha(0.95f), 48, -MathX.Pi / 2f, MathX.Tau * Mathf.Clamp01(game.ZoneFill));
+            IndRim(at, R, 3f, acc.WithAlpha(0.8f), 48, 4f);
+            IndClock(at, R + 9f, 6f, acc.WithAlpha(0.95f), Mathf.Clamp01(game.ZoneFill), 48);
             for (int k = 0; k < 4; k++)  // corner marks turning
             {
                 float a = t * 0.8f + k * MathX.Pi / 2f;
-                Arc(at, R + 22f, 3f, acc.WithAlpha(0.6f), 6, a, 0.35f);
+                IndRim(at, R + 22f, 3f, acc.WithAlpha(0.6f), 6, 6f, a, 0.35f);
             }
         }
 
@@ -291,9 +292,9 @@ namespace Arena
             if (frac < 0.33f)
                 Line(c + new V2(R * 0.35f, -R * 0.1f), c + new V2(-R * 0.1f, R * 0.6f), 1.5f, new Rgba(0.1f, 0.05f, 0.15f, 0.9f));
             // Its health, as a ring round it.
+            PvFloor();
             var hpCol = frac > 0.5f ? new Rgba(0.4f, 1f, 0.6f) : frac > 0.25f ? Rgba.Gold : new Rgba(1f, 0.35f, 0.4f);
-            Arc(at, R + 26f, 4f, new Rgba(1f, 1f, 1f, 0.12f), 48);
-            Arc(at, R + 26f, 5f, hpCol, 48, -MathX.Pi / 2f, MathX.Tau * frac);
+            IndRing(at, R + 26f, 4f, new Rgba(1f, 1f, 1f, 0.12f), 5f, hpCol, frac, 48);
         }
 
         /// The altar: a stone plinth under a column of gold light; its prize cards lie under it (Challenges.cs DropRoomPrizes, drawn as chest items).
@@ -309,7 +310,7 @@ namespace Arena
             Polygon(at + new V2(0f, 10f), 30f, 4, 0.785f, new Rgba(0.28f, 0.24f, 0.32f, a));
             Polygon(at + new V2(0f, 4f), 22f, 4, 0.785f, new Rgba(0.42f, 0.36f, 0.46f, a));
             PvFloor();
-            Arc(at, 40f + 6f * Mathf.Sin(t * 3f), 2.5f, gold.WithAlpha(0.7f * a), 40);
+            IndRim(at, 40f + 6f * Mathf.Sin(t * 3f), 2.5f, gold.WithAlpha(0.7f * a), 40, 5f);
         }
 
         /// The Gatekeeper: a bronze octagon in turning gate bars, a keyhole eye; its charge line while winding up.
