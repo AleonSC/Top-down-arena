@@ -1119,6 +1119,8 @@ namespace Arena
         /// adds a reticle; icons above it say which ones (see DrawStatusIcons). Returns the tinted colour.
         Rgba DrawEnemyStatus(Enemy e, V2 pos, float r, Rgba col, float t)
         {
+            if (elemDraw != null)  // (Tools/Preview's mockups: ElementStatusLook.cs)
+                return elemDraw(this, e, pos, r, col, t);
             if (e.Frozen && !LeapCaged(e))
             {
                 if (!(fxOn && bfStates.ContainsKey(e.Id)))  // (a Blood Freeze's crystal shows the enemy through it: BloodFreezeLook.cs)
