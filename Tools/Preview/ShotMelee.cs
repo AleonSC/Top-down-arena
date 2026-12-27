@@ -2,7 +2,7 @@ using System; using System.Collections.Generic; using System.Linq; using System.
 // MELEECLIP=<WeaponId>,<from frame>,<to frame>[,<every>]: you with that weapon, Fire held, three grunts in front of you, the real game run from its first
 // swing; each frame (60 a second) as it goes to the graphics card: x-000.gpu, ... (GPU=1 VIEW=3d; melee.sh runs it, draws them and lays them side by side).
 //   MELEEFOE=<EnemyType> (default Grunt), MELEEHP=<health> (default: they don't die), MELEEAIM=<deg>, MELEEZOOM=<z> (default 2.6)
-//   MELEEDIST=<px> (how far the grunts are: 64, a gun's 150), MELEEWALL=<px> (a wall this far behind them), MELEEBLAST=<frame> (a barrel goes off by them then; no Fire), MELEEHOLD=<frames> (then Fire is let go: a charge)
+//   MELEEALT=<frame> (the weapon's Alt pressed then), MELEEDIST=<px> (how far the grunts are: 64, a gun's 150), MELEEWALL=<px> (a wall this far behind them), MELEEBLAST=<frame> (a barrel goes off by them then; no Fire), MELEEHOLD=<frames> (then Fire is let go: a charge)
 //   MELEEDODGE=<frame>,<deg> (you Dodge that way then; no Fire; MELEEDIST=900 keeps the grunts out of the picture)
 //   MELEELOOK=<step>,<flinch>,<kill 0-2>[,<flow 0-1>] (Bodies.cs: how far you step, how far they tip, how a kill ends; MeleeFlow.cs: the moves run
 //   into each other; default 1,1,2,1; 0,0,0: as before)
@@ -21,7 +21,7 @@ static partial class Shot {
     V2 home = new V2(700f, 450f), ahead = V2.FromAngle(aim);
     foreach (var p in g.Players.Values) if (p != me) p.Pos = p.Disp = new V2(150f, 820f);
     me.Kit = w.Kit; me.Role = w.Role; me.Def = Defs.Get(w.Role); me.Weapon = w; me.MaxHp = me.Hp = 500f; me.Pos = me.Disp = home; me.Aim = aim; me.Combo = 0; me.FireCd = 0f;
-    float dist = F(var_("MELEEDIST", w.Melee ? "64" : "150")); int hold = int.Parse(var_("MELEEHOLD", "99999")), blast = int.Parse(var_("MELEEBLAST", "-99"));
+    float dist = F(var_("MELEEDIST", w.Melee ? "64" : "150")); int alt = int.Parse(var_("MELEEALT", "-99")), hold = int.Parse(var_("MELEEHOLD", "99999")), blast = int.Parse(var_("MELEEBLAST", "-99"));
     if (var_("MELEEWALL", "") != "") {
       float gap = F(var_("MELEEWALL", "45"));
       g.Layout = Layouts.Add("Wall", "", EdgeGates.Open, new List<Solid> { new Solid { Pos = home + new V2(dist + gap + 25f, 0f), HW = 25f, HH = 150f } }, new List<LayoutCrate>());
@@ -41,7 +41,7 @@ static partial class Shot {
       if (w.Melee || blast >= 0) g.Bullets.Clear();
       if (i == blast) typeof(Game).GetMethod("ExplodeBarrel", inst).Invoke(g, new object[] { new Prop { Pos = home + ahead * (dist + F(var_("MELEEBLASTAT", "-30"))), LitBy = me.Id } });
       g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); var dq = var_("MELEEDODGE", "-99,0").Split(','); int dodge = int.Parse(dq[0]), now = i; V2 dway = V2.FromAngle(F(dq[1]) * MathX.Pi / 180f);
-      HostInput = () => dodge > -99 ? new PlayerInput { AimAt = home + ahead * 220f, Move = now >= dodge - 8 && now < dodge + 9 ? dway : V2.Zero, Dodge = now == dodge, DodgeHeld = now == dodge } : new PlayerInput { AimAt = home + ahead * 220f, Fire = i >= 0 && i < hold && blast < 0 };
+      HostInput = () => dodge > -99 ? new PlayerInput { AimAt = home + ahead * 220f, Move = now >= dodge - 8 && now < dodge + 9 ? dway : V2.Zero, Dodge = now == dodge, DodgeHeld = now == dodge } : new PlayerInput { AimAt = home + ahead * 220f, Fire = i >= 0 && i < hold && blast < 0, WeaponAction = i == alt };
       Step(host); me.Disp = me.Pos; g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear();
       Time.time += 1f / 60f; Time.unscaledTime += 1f / 60f; Time.deltaTime = Time.unscaledDeltaTime = 1f / 60f; Time.frameCount++;
       set("camZoom", zoom); set("camFocus", (dodge > -99 ? me.Disp : home) + (dodge > -99 ? V2.Zero : ahead * (w.Melee ? 34f : dist * 0.6f))); set("trauma", 0f);

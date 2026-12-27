@@ -30,9 +30,13 @@ namespace Arena
             switch (id)
             {
                 case WeaponId.TwinRifle: case WeaponId.TwinRifleAuto: case WeaponId.OutOfAmmo:
-                    S3Frame(gunR, yawR); GnPut("TwinRifle");
-                    S3Frame(gunL, yawL); GnPut("TwinRifle");
+                {
+                    // (the reload: both rifles tip up, hold, and snap down)
+                    float rl = Game.TwinReloadAt(p), up = rl <= 0f ? 0f : 0.75f * Mathf.Clamp01(Mathf.Min(rl / 0.18f, (1f - rl) / 0.14f));
+                    S3Frame(gunR, yawR); GnPut("TwinRifle", 0f, 0f, 0f, 0f, 1f, up);
+                    S3Frame(gunL, yawL); GnPut("TwinRifle", 0f, 0f, 0f, 0f, 1f, up);
                     break;
+                }
                 case WeaponId.TwinPistols:
                     GnPut("Pistol");
                     S3Frame(lh, yawL); GnPut("Pistol");

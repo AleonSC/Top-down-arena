@@ -2,14 +2,12 @@ using System;
 
 namespace Arena
 {
-    /// The Healer Soldier's fourth weapon (the lobby's 4th key), the Twin Pistols: a pistol in each hand
+    /// The Soldier DPS's third weapon (the lobby's 3rd key), the Twin Pistols: a pistol in each hand
     /// (Docs/Mockups: the Twin Pistols artifact).
     ///   Fire: the guns take turns, left then right (Player.TpSide, replicated), one round every FireInterval, each within
-    ///         TpSpread of your aim. A round that hits can knock a tiny health orb loose (TpShed, at most every ShedEvery s
-    ///         per enemy, shared with the Repulsion Cannon).
+    ///         TpSpread of your aim.
     ///   Alt:  Laser Sights (Msg.WeaponDash WeaponAlt.Laser): for TpLaserDur s (TpLaserT, replicated) both guns fire together every
-    ///         TpLaserInterval, their rounds TpLaserMult harder and aimed down the beams to meet at your cursor, knocking orbs
-    ///         loose more often (TpLaserShed); you move at TpLaserSlow. TpCd (replicated) counts down from the press.
+    ///         TpLaserInterval, their rounds TpLaserMult harder and aimed down the beams to meet at your cursor; you move at TpLaserSlow. TpCd (replicated) counts down from the press.
     ///   Each extra projectile (Multishot): one more round a shot, fanned TpFan apart, and Laser Sights lasts TpLaserPerExtra s longer.
     /// The look is Game/TwinPistolsLook.cs.
     public partial class Game
@@ -17,7 +15,6 @@ namespace Arena
         public const float TpSpread = 0.026f;          // radians either side of your aim (3° in all)
         public const float TpGunGap = 11f;             // each gun's distance from your middle, sideways
         public const float TpMuzzleOut = 22f;          // how far past your edge the muzzles are
-        public const float TpShed = 0.15f, TpLaserShed = 0.25f;  // chance a hit knocks an orb loose
         public const float TpLaserDur = 4f, TpLaserPerExtra = 1.5f;
         public const float TpLaserCd = 12f;            // from the press, so it covers the lasers' time too
         public const float TpLaserInterval = 0.22f;    // both guns at once, this often
@@ -59,9 +56,8 @@ namespace Arena
                 for (int k = 0; k <= extra; k++)  // (Multishot: more rounds, fanned a little)
                 {
                     float fan = k == 0 ? 0f : (k % 2 == 1 ? 1f : -1f) * TpFan * ((k + 1) / 2);
-                    var b = SpawnBullet(Defs.HealerShot, from, V2.FromAngle(a + fan) * w.Speed, 0f, w.Life, w.Damage * (laser ? TpLaserMult : 1f) * dmg, p.Id);
+                    var b = SpawnBullet(Defs.DpsShot, from, V2.FromAngle(a + fan) * w.Speed, 0f, w.Life, w.Damage * (laser ? TpLaserMult : 1f) * dmg, p.Id);
                     b.Radius = (laser ? 5f : 4f) * p.Stats.ShotSizeMult;  // Magnum Rounds
-                    b.Sheds = laser ? TpLaserShed : TpShed;
                 }
             }
         }
@@ -73,15 +69,6 @@ namespace Arena
                 p.FireCd = TpLaserInterval / FireRate(p);
             else
                 p.TpSide = (byte)(p.TpSide ^ 1);
-        }
-
-        /// OnBulletHit: a Twin Pistols round now and then knocks a tiny health orb out of what it hits.
-        void TwinShedHit(Bullet b, Enemy e)
-        {
-            if (b.Sheds <= 0f || e.T < e.ShedT || rng.NextDouble() >= b.Sheds)
-                return;
-            e.ShedT = e.T + ShedEvery;
-            SpawnOrb(e.Pos, false, true);
         }
 
         /// Host, every tick: the lasers run down and the key cools down; changing weapons or going down turns the lasers off.

@@ -44,14 +44,14 @@ namespace Arena
                 e.Suppress = Math.Min(e.Def.IsBoss ? SuppressMax * 0.5f : SuppressMax, e.Suppress + SuppressPerHit * (Players.ContainsKey(b.Owner) ? Players[b.Owner].Stats.SuppressMult : 1f));  // (Crowd Control: faster)
         }
 
-        /// Twin Rifle: the streams cross at your cursor's distance (from TwinCrossMin to their full range); a hit within
-        /// TwinCrossZone of the crossing is crossfire, for TwinCrossMult.
-        /// TwinBarrelGap is the total width of the barrels (however many); TwinCopySpan is the same for a Barrage copy.
+        /// Twin Rifle (TwinRifle.cs; TwinAuto.cs): TwinBarrelGap is the total width of the barrels (however many), TwinCopySpan the same for
+        /// a Barrage copy. The Twin Rifle Auto's locked rounds are crossfire: a hit within TwinCrossZone of where they meet does TwinCrossMult.
         public const float TwinCopySpan = 20f;
         /// How far past your edge the Twin Rifle's muzzles are: the guns are held out wide (Spread arms,
         /// Docs/Mockups/twin-rifle-firing.html) and the rounds start at the drawn muzzles. Against a wall they start at your edge.
         public const float TwinMuzzleOut = 22f;
         public const float TwinBarrelGap = 60f, TwinCrossMin = 120f, TwinCrossZone = 45f, TwinCrossMult = 1.5f;
+        /// Your cursor's distance, from TwinCrossMin to the rounds' full range.
         public float TwinCrossDistance(Player p) => Math.Max(TwinCrossMin, Math.Min(p.Weapon.Speed * p.Weapon.Life * p.Stats.ShotSpeedMult, p.AimAt.DistanceTo(p.Pos)));
 
         float CrossfireMult(Bullet b, Enemy e)
@@ -63,18 +63,8 @@ namespace Arena
             return e.Pos.WithinReach(b.Cross, CrossZone(p) + e.Radius) ? TwinCrossMult + (p != null ? p.Stats.CrossBonus : 0f) : 1f;  // (Kill Zone: wider, harder)
         }
 
-        /// The Twin Rifle's crossfire zone for this player (Kill Zone widens it).
+        /// The Twin Rifle Auto's crossfire zone for this player (Kill Zone widens it).
         public static float CrossZone(Player p) => TwinCrossZone * (p != null ? p.Stats.CrossZoneMult : 1f);
-
-        /// Burst SMG: holding fire spins it up to full over SmgSpinTime (the spray tightening from SmgSpray to SmgSprayTight
-        /// either side, damage rising to +SmgSpinDamage); letting go spins it down over SmgSpinDown.
-        public const float SmgSpinTime = 2f, SmgSpinDown = 0.6f, SmgSpray = 0.16f, SmgSprayTight = 0.04f, SmgSpinDamage = 0.6f;
-
-        void TickSpinUp(Player p, float dt)
-        {
-            bool spinning = p.Weapon.Id == WeaponId.BurstSmg && p.Firing && !p.ParryActive && !p.Downed;
-            p.SpinUp = spinning ? Math.Min(1f, p.SpinUp + dt / (SmgSpinTime * p.Stats.SpinTimeMult)) : Math.Max(0f, p.SpinUp - dt / (SmgSpinDown * p.Stats.SpinDownMult));  // (Spin-Up)
-        }
 
         /// Scattergun: pellets that hit within ScatterClose of you (to the enemy's edge) do double and shove it back.
         public const float ScatterClose = 120f, ScatterPointBlank = 2f, ScatterShove = 16f;
@@ -387,42 +377,6 @@ namespace Arena
             }
             if (focus)
                 BroadcastFx(FxKind.Spark, muzzle, new Rgba(1f, 0.85f, 0.35f), 26f, 0.3f, Sfx.Pick);
-        }
-
-        /// The Twin Rifle's Fire: barrels spread apart (two, plus one per extra projectile), angled in so every stream crosses
-        /// at your cursor's distance; hits near the crossing are crossfire, for 1.5x. Each volley strays up to 2°. The barrels
-        /// share a fixed width (extra projectiles fill it in, not widen it), and Barrage's fanned copies fire from a narrow
-        /// cluster so the fan reads as a fan, not overlapping wide pairs.
-        void FireTwinRifle(Player p, float aim, V2 muzzle, float dmg, int extra)
-        {
-            var w = p.Weapon;
-            int n = 2 + extra;
-            float span = volleyShare < 1f ? TwinCopySpan : TwinBarrelGap;
-            float gap = span / (n - 1);
-            float a = aim + Rand(-TwinRifleSpread, TwinRifleSpread);
-            V2.Axes(a, out V2 v, out V2 side);
-            V2 cross = p.Pos + v * TwinCrossDistance(p);
-            float outFrom = p.Def.BodyR + TwinMuzzleOut;
-            for (int i = 0; i < n; i++)
-            {
-                V2 from = p.Pos + v * outFrom + side * ((i - (n - 1) / 2f) * gap);
-                if (ActiveLayout != null && SegBlocked(ActiveLayout, p.Pos, from, 0f))
-                    from = muzzle + side * ((i - (n - 1) / 2f) * gap);  // a gun pushed into a wall fires from your edge
-                var b = SpawnBullet(Defs.DpsShot, from, (cross - from).Normalized() * w.Speed, 0f, w.Life, w.Damage * dmg, p.Id);
-                b.Cross = cross;
-                b.Crossfire = true;
-            }
-        }
-
-        /// The Burst SMG's Fire: spun up (SpinUp), the spray tightens and every bullet hits harder. +1 bullet per shot per
-        /// extra projectile (at half damage), sprayed a little wider.
-        void FireBurstSmg(Player p, float aim, V2 muzzle, float dmg, int extra)
-        {
-            var w = p.Weapon;
-            float spray = (SmgSpray - (SmgSpray - SmgSprayTight) * p.SpinUp) * (1f + 0.35f * extra);
-            float spun = 1f + SmgSpinDamage * p.SpinUp;
-            for (int i = 0; i <= extra; i++)
-                SpawnBullet(Defs.DpsShot, muzzle, V2.FromAngle(aim + Rand(-spray, spray)) * w.Speed, 0f, w.Life, (i == 0 ? w.Damage : w.Damage * 0.5f) * spun * dmg, p.Id);
         }
 
         /// How far the player's weapon reaches from their centre right now: its WeaponDef.Range, or a swing's reach, or a

@@ -16,7 +16,7 @@ behaviour (a test order it obeys, or a real read it should have anyway) instead 
   | Seat | Player | Weapon | 1st ability | Ultimate |
   |---|---|---|---|---|
   | `s[0]` host | 1, Tank | Scattergun | Barrier | Fortress |
-  | `s[1]` | 2, DPS | Burst SMG | Poison Dart | Attack Helicopter |
+  | `s[1]` | 2, DPS | Twin Pistols | Poison Dart | Attack Helicopter |
   | `s[2]` | 3, Healer | Mender's Bow | Adrenaline Shot | Lifeline |
 
 - **Plain**: no perks, no buffs (the old 20× Fortitude, 10× Regeneration), no difficulty changes. God mode only when a

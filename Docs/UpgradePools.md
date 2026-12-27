@@ -265,16 +265,16 @@ Twin Rifle's Auto variant shares its card; Out of Ammo plays too differently and
 | Repulsion Cannon | Undertow Pump | The Undertow meter fills 30% faster, and the health orbs it knocks loose heal 30% more |
 | Revolver | Hot Lead | Reloads 25% faster, and the heavy last round deals triple instead of double |
 | Mender's Bow | Steady Draw | A full draw comes 20% sooner, and arrows pierce 1 more |
-| Twin Rifle (and Auto) | Kill Zone | The crossfire zone is 40% wider, and crossfire hits for 1.75× instead of 1.5× |
+| Twin Rifle (and Auto) | Kill Zone | The Twin Rifle holds 8 more shots and reloads 30% faster; the Auto's crossfire hits for 1.75× instead of 1.5×, in a 40% wider zone |
 | Railgun | Supercharge | The charged path lasts 0.5 s longer and burns 40% harder |
-| Burst SMG | Spin-Up | Reaches full spin 30% sooner, and winds down 50% slower |
+| Burst SMG (now the Healer's) | Redline | 2 more rounds a burst, and automatic fire 20% faster |
 | Double Barrel | Quick Loader | Reloads 25% faster, and its pellets keep full damage 30% farther (the 4th-key Double Barrel has no recoil: the recoil is the Scattergun's Alt) |
 
 Built (owner approved all ten): in `Game.SoldierCards`. Hooks: `PointBlankMult` (reach, shove), the Flak shell's
 `Splash` and `MineCd` (host and your own cooldown), `SuppressHit` and the Tear Gas zone, `RepelGain` and the tiny orbs'
 `Orb.Boost`, the Revolver's reload and heavy rounds, `BowFull` (the Mender's Bow only) and the arrows' `Pierce`,
-`CrossfireMult` / `Game.CrossZone` (and the aim line's crossfire circle), the ion trail's `Time` and `Dps`,
-`TickSpinUp`, `DbReload` and `Game.DbFullOf` (and the pellets' fade in `DoubleBarrelLook.cs`). The 4th-key Double
+`Game.TwinMagOf` and the reload, `CrossfireMult` / `Game.CrossZone` (the Auto), the ion trail's `Time` and `Dps`,
+`Game.SmgRoundsOf` and the automatic interval, `DbReload` and `Game.DbFullOf` (and the pellets' fade in `DoubleBarrelLook.cs`). The 4th-key Double
 Barrel has no recoil, so Quick Loader's second effect became a longer full-damage range. Test: suite `abilitycards`,
 its Soldier checks.
 
