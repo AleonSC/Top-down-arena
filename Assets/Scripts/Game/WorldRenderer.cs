@@ -65,7 +65,7 @@ namespace Arena
                 return;  // hit-pause: last frame again
             FillLookBuckets();  // each effect kind's and enemy type's list, once a frame (FxOf, EnemiesOf)
             try { DrawWorldFrame(); }
-            finally { lookBucketsLive = false; }
+            finally { lookBucketsLive = flOn = false; }
         }
 
         void DrawWorldFrame()
@@ -124,6 +124,7 @@ namespace Arena
             DrawJuiceFloor();  // scorch marks and shot trails (Juice.cs)
             DrawFrostNovaGround();  // Frost Nova's cracks and frosted ground, under everything (FrostNovaLook.cs)
             DrawLighting(t);  // shots, blasts and fire lighting the floor, their shadows cast (LightingLook.cs)
+            FlBegin(t);       // and, in the 3D view, the figures (Views/Models/FigureLight.cs)
             BlurFromHere();  // a launch's blur smears what's drawn from here on, not the floor (LaunchBlur.cs)
             DrawArenaContents(t, true);
             DrawJuiceParts();  // shards, rings and sparks

@@ -79,7 +79,7 @@ namespace Arena
             frameKills.Clear(); myShotEnds.Clear();
             chainN = callN = 0;
             chainLast = lastKillClock = -99f;
-            callT = bossSlowT = -1f;
+            callT = bossSlowT = finT = -1f;
             juiceState = game != null ? game.State : MatchState.Idle;
         }
 
@@ -163,6 +163,7 @@ namespace Arena
             ripples.Add(new Ripple { Pos = at, Power = 2f, Life = 1.6f, Col = gold });
             Hold(0.09f, 0.3f);
             Shake(0.25f);
+            StartFinisher(at, false);  // the 3D view pushes in on it (Views/ThreeD/FinisherCam.cs)
         }
 
         /// A boss is dead (Shatter): time slows for a moment.

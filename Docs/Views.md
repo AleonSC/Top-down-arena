@@ -135,6 +135,7 @@ Assets/Resources/Views/<View>/   any textures/materials a view needs (none yet)
    together washed out about 20% of the picture in a boss fight (bloom 40% of the added light, outlines 16%, shots' floor light 16%); a boss under fire is
    mid hit flash a third of the time, which bloom blew out to white. The 3D view now has its own, lower numbers (`ThreeD/ThreeDLight.cs`, `MsLight` and
    `MsEdgeA` in Sculpt.cs): 3-4% washed out. The previews had no bloom, so looks were judged darker than the game: use `gpu.py`'s `<name>-bloom.png`.
+   **Juice (Dec 27)**: shots, blasts and beams light the figures (`Models/FigureLight.cs`), and the camera pushes in on finishing blows (`ThreeD/FinisherCam.cs`).
    **Menu previews (Dec 25)**, with 3D made the default: every live figure in a menu follows the chosen view (`PwOn`), so nothing is drawn flat that a run shows
    standing. `ThreeD/PreviewPane.cs` gives a preview its own 3D camera (`PwShot`: what it looks at, tilt, zoom) and draws the scene with the arena's own code into a
    picture on the graphics card (OnPostRender, before the world), which OnGUI lays on the menu (`Pane.shader`); the preview tools have no card and draw it straight
