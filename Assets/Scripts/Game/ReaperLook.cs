@@ -155,7 +155,7 @@ namespace Arena
             if (R.Trapped && R.ShieldFrac > 0f)
             {
                 Circle(pos, r + 18f, new Rgba(0.8f, 0.86f, 1f, 0.15f), 40);
-                Arc(pos, r + 18f, 4f, new Rgba(0.82f, 0.88f, 1f, 0.7f + 0.25f * Mathf.Sin(t * 10f)), 40, -MathX.Pi / 2f, MathX.Tau * R.ShieldFrac);
+                IndClock(pos, r + 18f, 4f, new Rgba(0.82f, 0.88f, 1f, 0.7f + 0.25f * Mathf.Sin(t * 10f)), R.ShieldFrac, 40);
             }
             else if (R.Trapped)
                 Arc(pos, r + 12f, 3f, new Rgba(1f, 0.35f, 0.35f, 0.6f + 0.4f * Mathf.Sin(t * 16f)), 40);

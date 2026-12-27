@@ -196,10 +196,7 @@ namespace Arena
                     Arc(k.Ankle, 14f + 60f * Mathf.Max(0f, snap), 5f * (1f - snap / 0.45f), SkRed.WithAlpha(1f - snap / 0.45f), 32);
                 Circle(k.Pos, r * 1.25f, SkShade.WithAlpha(0.5f), 28);
                 if (worn > 0f)
-                {
-                    Arc(k.Pos, r + 13f, 6f, SkShade.WithAlpha(0.75f), 48);
-                    Arc(k.Pos, r + 13f, 4f, YardGold.WithAlpha(0.95f), 48, -MathX.Pi / 2f, MathX.Tau * k.Hp);
-                }
+                    IndRing(k.Pos, r + 13f, 6f, SkShade.WithAlpha(0.75f), 4f, YardGold.WithAlpha(0.95f), k.Hp, 48);
                 if (land > 0.05f)
                     DrawIronChain(k, r);
             }

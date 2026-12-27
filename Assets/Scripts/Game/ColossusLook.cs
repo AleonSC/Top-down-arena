@@ -302,9 +302,9 @@ namespace Arena
             if (c.Stagger)  // staggered: the Break meter as a gold ring round it, filling as it's hit
             {
                 var gold = new Rgba(1f, 0.8f, 0.3f);
-                Arc(pos, r + 18f, 7f, gold.WithAlpha(0.18f), 48);
-                Arc(pos, r + 18f, 7f, gold.WithAlpha(0.9f), 48, -MathX.Pi / 2f, MathX.Tau * Mathf.Clamp01(c.Break));
-                Arc(pos, r + 18f, 16f, gold.WithAlpha(0.12f + 0.08f * Mathf.Sin(t * 8f)), 48, -MathX.Pi / 2f, MathX.Tau * Mathf.Clamp01(c.Break));
+                IndRing(pos, r + 18f, 7f, gold.WithAlpha(0.18f), 7f, gold.WithAlpha(0.9f), Mathf.Clamp01(c.Break), 48);
+                if (!Ef3D)
+                    Arc(pos, r + 18f, 16f, gold.WithAlpha(0.12f + 0.08f * Mathf.Sin(t * 8f)), 48, -MathX.Pi / 2f, MathX.Tau * Mathf.Clamp01(c.Break));
             }
         }
     }

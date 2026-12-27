@@ -291,7 +291,7 @@ namespace Arena
                 return;
             float hot = Mathf.Clamp01(e.SeenT / Game.NovaFuse);
             Arc(pos, Game.NovaBlastR, 1.5f, PenRed.WithAlpha(0.15f + 0.35f * hot), 48);
-            Arc(pos, r * (1f + 0.5f * hot) + 7f, 2.5f, (hot > 0.7f ? PenRed : PenGold).WithAlpha(0.95f), 24, -MathX.Pi / 2f, MathX.Tau * (1f - hot));
+            IndClock(pos, r * (1f + 0.5f * hot) + 7f, 2.5f, (hot > 0.7f ? PenRed : PenGold).WithAlpha(0.95f), 1f - hot, 24);
         }
     }
 }
