@@ -552,7 +552,8 @@ namespace Arena
         }
 
         /// The armour bar over the health bar, with the time left as a hairline under it.
-        void DrawTankBar(Player p)
+        /// `lineAlpha`: the time line's own opacity, as it stays up while the bar is hidden (HealthBars.cs `HurtBarShown`).
+        void DrawTankBar(Player p, float lineAlpha)
         {
             if (!Game.TankOn(p) || p.TankMax <= 0f)
                 return;
@@ -562,8 +563,11 @@ namespace Arena
             FillRect(at.X - 1f, at.Y - 1f, w + 2f, h + 2f, new Rgba(0f, 0f, 0f, 0.65f));
             FillRect(at.X, at.Y, w * frac, h, TankBarFill);
             FillRect(at.X, at.Y, w * frac, 1f, new Rgba(1f, 1f, 1f, 0.5f));
+            float bar = glAlpha;
+            glAlpha = lineAlpha;
             float left = Mathf.Clamp01(p.TankT / Game.TankTime);
             FillRect(at.X, at.Y + h + 1f, w * left, 2f, (p.TankT < 3f ? TankWarn : Game.TankFire).WithAlpha(0.85f));
+            glAlpha = bar;
         }
 
         /// A shell (Defs.TankShell): a fat brass round with a white-hot nose, a pulsing orange glow, a heat haze and a long
