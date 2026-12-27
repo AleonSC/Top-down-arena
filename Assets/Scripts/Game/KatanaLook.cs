@@ -13,7 +13,7 @@ namespace Arena
     /// In both views:
     ///   - Every enemy cut (KatanaCut): a white line across it, sparks; if it died, its two halves slide apart in its own colour
     ///     and shape.
-    ///   - The Momentum Burst (KatanaBurst): a flash of light, the ground running out from the blade in one ring to its reach (GroundRippleLook.cs).
+    ///   - The Momentum Burst (KatanaBurst): a flash of light, the ground running out from the blade in one ring past its reach (GroundRippleLook.cs).
     ///   - Caltrops (Defs.Caltrop): small three-spiked stars with a rose glint, arcing out when thrown.
     ///   - The combo pips over the swordsman: five ticks, a ring for Engetsu and a diamond for the Burst; the next step white.
     /// Lights go in the additive pass (DrawKatanaGlow, from Juice.cs); solid things in the world pass.

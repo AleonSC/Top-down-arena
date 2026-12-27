@@ -3,13 +3,14 @@ using UnityEngine;
 namespace Arena
 {
     /// The ground rippling where a blow lands: the Katana's Momentum Burst (KatanaLook.cs). The arena is a program (Views/Arena/ArenaGlitch.cs), so one
-    /// ring of its floor turns to the hologram under it (dark, thin lines, lit squares) and runs out to the blow's reach like a shockwave, the floor whole
+    /// ring of its floor turns to the hologram under it (dark, thin lines, lit squares) and runs out past the blow's reach like a shockwave, dying away from there, the floor whole
     /// again behind it. In the 3D view the squares heave as it passes. In the walls' colour: the coming boss's faction's (`Ink`, LayoutLook.cs). Drawing only.
     public partial class ArenaApp
     {
         const float GrCell = 12f, GrHeave = 18f;  // a square of the floor; how high the ring lifts it
         const int GrLine = 3;                     // the hologram's lines: every third square (ArHalf)
-        const float GrRun = 0.5f, GrWide = 56f;   // seconds to run out; how wide the ring starts
+        const float GrRun = 0.75f, GrWide = 60f;  // seconds to run out; how wide the ring starts
+        const float GrPast = 1.7f;                // how far it runs, in the blow's reaches: at full strength to its reach, dying away past it
 
         /// On the floor, under everyone (DrawArenaContents).
         void DrawGroundRipples()
@@ -25,12 +26,12 @@ namespace Arena
             float k = calm ? 1f : age / GrRun;
             if (k > 1f)
                 return -1f;
-            float front = reach * k * (1.5f - 0.5f * k), wide = GrWide * (1f - 0.55f * k * k);
+            float front = calm ? reach : reach * GrPast * k * (1.5f - 0.5f * k), wide = GrWide * (1f - 0.55f * k * k);
             return d <= front && d > front - wide ? (d - front + wide) / wide : -1f;
         }
 
-        /// Its strength, 1 until it nears its reach, then gone.
-        static float GrStrength(float age) => 1f - ArSmooth(0.7f, 1f, age / GrRun);
+        /// Its strength, 1 to the blow's reach, then dying away.
+        static float GrStrength(float age) => 1f - ArSmooth(0.45f, 1f, age / GrRun);
 
         void GroundRipple(V2 at, float reach, float age, float life)
         {
@@ -39,7 +40,7 @@ namespace Arena
                 return;
             bool lifts = pvProject && !calm;  // (Reduced effects: a still ring, fading)
             Rgba ink = Ink.WithAlpha(1f), dark = new Rgba(0.03f, 0.045f, 0.06f).Mix(ink, 0.05f), lit = dark.Mix(ink, 0.24f), side = dark.Mix(ink, 0.18f), fringe = ink.Mix(GgPink, 0.7f);
-            int n = Mathf.CeilToInt(reach / GrCell), cx = Mathf.FloorToInt(at.X / GrCell), cy = Mathf.FloorToInt(at.Y / GrCell), beat = calm ? 0 : (int)(age * 8f);
+            int n = Mathf.CeilToInt(reach * (calm ? 1f : GrPast) / GrCell), cx = Mathf.FloorToInt(at.X / GrCell), cy = Mathf.FloorToInt(at.Y / GrCell), beat = calm ? 0 : (int)(age * 8f);
             for (int y = cy - n; y <= cy + n; y++)  // (far to near: a lifted square covers those behind it)
                 for (int x = cx - n; x <= cx + n; x++)
                 {
