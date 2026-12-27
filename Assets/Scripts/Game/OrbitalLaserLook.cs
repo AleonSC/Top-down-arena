@@ -65,10 +65,10 @@ namespace Arena
                 float pulse = 0.5f + 0.5f * Mathf.Sin(t * 14f);
                 // The danger circle: a red wash, darker at the edge, and its rim.
                 OrbBand(c, 1f, rr, OrbRed.WithAlpha(0.05f + 0.04f * pulse), OrbRed.WithAlpha(0.2f + 0.08f * pulse), 48);
-                Arc(c, rr, 3f, OrbRed.WithAlpha(0.75f + 0.25f * pulse), 64);
+                IndRim(c, rr, 3f, OrbRed.WithAlpha(0.75f + 0.25f * pulse), 64, 5f);  // (Views/Models/Indicators.cs)
                 Arc(c, rr - 9f, 1.5f, OrbRed.WithAlpha(0.35f), 64);
                 // The timer: a pale ring closing in on the point.
-                Arc(c, Mathf.Max(4f, rr * (1f - lk)), 2f, new Rgba(1f, 0.82f, 0.82f, 0.8f), 48);
+                IndRim(c, Mathf.Max(4f, rr * (1f - lk)), 2f, new Rgba(1f, 0.82f, 0.82f, 0.8f), 48, 8f);
                 // The countdown: three arcs outside the rim, one going out each third of the lock-on; the last one left blinks.
                 int left = Mathf.CeilToInt((1f - lk) * 3f);
                 for (int i = 0; i < 3; i++)
@@ -76,7 +76,7 @@ namespace Arena
                     if (i >= left)
                         continue;
                     bool blink = i == left - 1 && Mathf.Sin(t * 30f) < 0f;
-                    Arc(c, rr + 30f, 6f, OrbGold.WithAlpha(blink ? 0.35f : 0.95f), 20, -MathX.Tau / 4f + i * MathX.Tau / 3f + 0.12f, MathX.Tau / 3f - 0.24f);
+                    IndRim(c, rr + 30f, 6f, OrbGold.WithAlpha(blink ? 0.35f : 0.95f), 20, 12f, -MathX.Tau / 4f + i * MathX.Tau / 3f + 0.12f, MathX.Tau / 3f - 0.24f);
                 }
                 // The point: four gold ticks round it.
                 for (int i = 0; i < 4; i++)
@@ -184,7 +184,7 @@ namespace Arena
                 {
                     float rr = r * CavEaseOut((age - Game.OrbLockT) / 0.35f) + 16f;
                     for (int i = 0; i < 4; i++)
-                        Arc(pos, rr, 4f, OrbGold, 8, t * 1.6f + i * MathX.Tau / 4f - 0.25f, 0.5f);
+                        IndRim(pos, rr, 4f, OrbGold, 8, 6f, t * 1.6f + i * MathX.Tau / 4f - 0.25f, 0.5f);
                 }
                 // The pilot beam: a thin white line thickening into the impact.
                 if (age > Game.OrbChargeT)

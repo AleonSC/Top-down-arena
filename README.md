@@ -594,7 +594,8 @@ and walk to a vest when they're short of armor. Mastered: the crate holds a 4th 
 **Trojan Horse** (Tank Knight, key 1 of the Ultimate row, picked instead of Last Stand, 75 s): a wooden horse on wheels
 rolls out from you along your aim at **90 px/s**, shoving regular enemies out of its path, and parks where the arena's
 edge, a wall or a prop stops it (or after 1,400 px). It has its own health (**1,200** with one player, +200 for each more:
-1,400 for two, 1,600 for three), shown as a bar over it with one pip per seat lit in each rider's colour and its time arc.
+1,400 for two, 1,600 for three), shown as a bar over it with one pip per seat lit in each rider's colour and its time arc
+(in the 3D view its time is a gold ring standing round the cart).
 Any player within **80 px** presses **Interact** (F) to **climb in**, and again to drop out beside it. Inside you go where
 it goes, nothing can hurt you, enemies don't pick you, and your weapon, its Alt, abilities and the Dodge are put away:
 **Fire** shoots **arrows** out of the side slit nearer your aim (**16** each, every 0.35 s, each piercing one enemy; the

@@ -73,6 +73,7 @@ namespace Arena
                 MsThingBars(z.Pos, 60f);
                 DrawHorseBar(z, age, frac);
                 PvFloor();
+                IndClock(z.Pos, 64f * k, 4f, HorseGoldC.WithAlpha(0.85f), Mathf.Clamp01(1f - age / Game.HorseTime), 48);  // its time, round the cart (Views/Models/Indicators.cs)
                 DrawHorseBoardRing(z, t);
                 return;
             }
@@ -145,7 +146,7 @@ namespace Arena
         {
             var me = game.Me;
             if (fxOn && me != null && !me.Downed && !Game.Riding(me) && me.Pos.CloserThan(z.Pos, Game.HorseBoardR))
-                Arc(z.Pos, Game.HorseBoardR, 1.5f, HorseGoldC.WithAlpha(0.35f + 0.35f * Mathf.Sin(t * 6f)), 40);
+                IndRim(z.Pos, Game.HorseBoardR, 1.5f, HorseGoldC.WithAlpha(0.35f + 0.35f * Mathf.Sin(t * 6f)), 40, 4f);  // (Views/Models/Indicators.cs)
         }
 
         /// Over the horse: its health (with a pale drain), the seats and its time.
@@ -170,6 +171,8 @@ namespace Arena
                     Circle(new V2(x0 + 12f * n++, at.Y - 9f), 4f, p.Def.Color, 10);
             for (int i = n; i < seats; i++)
                 Arc(new V2(x0 + 12f * i, at.Y - 9f), 4f, 1.2f, new Rgba(0.45f, 0.5f, 0.6f, 0.8f), 12);
+            if (MsThings)
+                return;  // (the 3D view: its time stands round it, DrawTrojanHorse)
             float left = Mathf.Clamp01(1f - age / Game.HorseTime);
             Arc(new V2(at.X + w + 11f, at.Y + h * 0.5f), 5.5f, 2f, HorseGoldC.WithAlpha(0.2f), 16);
             Arc(new V2(at.X + w + 11f, at.Y + h * 0.5f), 5.5f, 2f, HorseGoldC.WithAlpha(0.8f), 16, -Mathf.PI / 2f, MathX.Tau * left);
@@ -181,7 +184,7 @@ namespace Arena
             if (p.SallyT <= 0f || p.Downed)
                 return;
             float a = Mathf.Clamp01(p.SallyT / 0.5f);
-            Arc(p.Disp, p.Def.BodyR + 5f + (fxOn ? Mathf.Sin(t * 12f) : 0f), 2f, HorseGoldC.WithAlpha(0.8f * a), 24);
+            IndRim(p.Disp, p.Def.BodyR + 5f + (fxOn ? Mathf.Sin(t * 12f) : 0f), 2f, HorseGoldC.WithAlpha(0.8f * a), 24, 6f);
         }
 
         /// FxKind.TrojanEnd: planks tumbling out (it broke), or its sides swinging open and a gold ring (Sally Forth).

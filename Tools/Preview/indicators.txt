@@ -1,4 +1,4 @@
-# Every weapon's meter, charge, pips and marks round you (Views/Models/Indicators.cs), for fxaudit.py (ShotFxAudit.cs says what a line is): fxaudit.py indicators.txt
+# Every weapon's meter, charge, pips and marks round you, then a few abilities' and summons' rings (Views/Models/Indicators.cs), for fxaudit.py (ShotFxAudit.cs says what a line is): fxaudit.py indicators.txt
 aim|show|Scattergun|0.2|2.2|70,0|ScatShells=2;ScatCharge=55
 bow-draw|show|MendersBow|0.2|2.2|110,-10|DrawT=0.45
 bow-focus|show|MendersBow|0.2|2.2|110,-10|DrawT=1.12
@@ -47,3 +47,7 @@ parry|show|Warhammer|0.2|2.6|0,0|Parrying=1;ParryHp=60
 bufftimers|show|TwinRifle|0.2|3|0,0|UltT=3;SwiftT=2
 gadgetclock|show|TwinRifle|0.2|3|0,0|Gadget=OverclockChip;GadgetOn=1;GadgetLeft=20
 zoneclock|cast|War Standard|2.6|2|90,0
+laser|cast|Orbital Laser|0.6,1.6|1.1|190,-30
+horse|cast|Trojan Horse|0.5,2.6|1.7|190,0
+sally|show|Warhammer|0.2|2.4|20,0|SallyT=2
+tankbot|fire|IronFist|0.25,0.45|2.2|110,0

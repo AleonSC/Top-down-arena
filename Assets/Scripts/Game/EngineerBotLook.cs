@@ -44,7 +44,7 @@ namespace Arena
             DrawBotAltOver(m, t);
             if (build < 1f)  // building: a cyan scan ring sweeps over it as it appears
             {
-                Arc(m.Disp, r * 1.6f, 2f, EngInk.WithAlpha(0.8f), 32, t * 5f, MathX.Tau * build);
+                IndClock(m.Disp, r * 1.6f, 2f, EngInk.WithAlpha(0.8f), build, 32, t * 5f);  // (Views/Models/Indicators.cs)
                 float y = (build * 2f - 1f) * r * 1.3f;
                 V2 side = V2.FromAngle(m.Aim + MathX.Pi * 0.5f);
                 Line(m.Disp - side * r * 1.4f + V2.FromAngle(m.Aim) * y, m.Disp + side * r * 1.4f + V2.FromAngle(m.Aim) * y, 2f, EngInkHot.WithAlpha(0.9f));

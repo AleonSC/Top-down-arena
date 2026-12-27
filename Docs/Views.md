@@ -217,7 +217,8 @@ Opera stage, Sun and moon temple, Basalt deep, Graveyard, Event horizon, Storm c
   (the buff timers under a player, `DrawBuffTimers`). All three draw the flat one in Top-down themselves; use them instead of an `Arc` with a `MathX.Tau * left` sweep.
   Enemies' and bosses' clocks (a boss open or stunned, a reload, a fuse, a lob's wind-up, a dueling circle) are the same rings: `python3 Tools/Preview/fxaudit.py enemyclocks.txt` draws them
   all (its `foe` lines hold any enemy or boss in a state: `ShotFxAudit.cs`). A sculpted figure's go in its `Tells` (`MsAdd`, `Models/SculptedEnemies.cs`), or the 3D view has none.
-- **Other rings** (Dec 27): a Holding Cell's clock, a downed player's revive ring, a Data Gate's pips and rim, a challenge's zones, its crystal's health and the altar stand as well. `IndRim` is a plain
+- **Other rings** (Dec 27): a Holding Cell's clock, a downed player's revive ring, a Data Gate's pips and rim, a challenge's zones, its crystal's health and the altar, the Orbital Laser's circle, closing ring and countdown, a bot being built,
+  and the Trojan Horse's time (round its cart, not by its health bar as in Top-down), boarding ring and Sally Forth stand as well. `IndRim` is a plain
   rim or a dash of one; `IndPost` a pip across a ring. A downed player's disc and marker lie on the floor inside the ring: what a player stands in goes between `FootBegin` and `FootEnd` (`WorldPlayers.cs`).
 - **With a shape of its own:** the solids in `EffectSolids.cs` (`EfCrystal`, `EfSweep`, `EfWave`, `EfDome`, `EfFlame`, `EfBolt`, `EfPlate`, `EfPillar`, `EfHoop`, ...): each does nothing, or is false, in Top-down.
 - **Top-down's "up":** a look that moves something up the screen (`-y`) to say it is high needs a real height in the 3D view: leave the `-y` out when `Ef3D` and use `EfUp(z)`.
