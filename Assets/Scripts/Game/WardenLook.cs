@@ -340,7 +340,7 @@ namespace Arena
                 Line(p1, p2, 2f, new Rgba(0.7f, 0.93f, 1f, 0.9f));
                 Line(p2, p3, 2f, new Rgba(0.7f, 0.93f, 1f, 0.9f));
             }
-            Arc(c, 32f, 3f, StunCol.WithAlpha(0.9f), 32, -MathX.Pi / 2f, MathX.Tau * Mathf.Clamp01(p.StunT / Game.StunTime));
+            IndClock(c, 32f, 3f, StunCol.WithAlpha(0.9f), Mathf.Clamp01(p.StunT / Game.StunTime), 32);
         }
 
         /// The Warden's stun shot: an electric orb with a crackle of little arcs.
@@ -722,7 +722,7 @@ namespace Arena
                     V2 d = V2.FromAngle(t * 0.7f + k * MathX.Tau / 10f);
                     Line(pos + d * (r + 4f), pos + d * (r + 22f + 8f * Mathf.Sin(t * 9f + k)), 2f, new Rgba(1f, 0.97f, 0.8f, 0.7f));
                 }
-                Arc(pos, r + 30f, 3f, new Rgba(1f, 0.85f, 0.4f, 0.9f), 40, -MathX.Pi / 2f, MathX.Tau * Mathf.Clamp01(w.ExposedT / Game.ExposeTime));
+                IndClock(pos, r + 30f, 3f, new Rgba(1f, 0.85f, 0.4f, 0.9f), Mathf.Clamp01(w.ExposedT / Game.ExposeTime), 40);
             }
             if (w.StunT > 0f)
             {
@@ -739,7 +739,7 @@ namespace Arena
                     float a = t * 10f + i * MathX.Tau / 6f;
                     Line(pos + V2.FromAngle(a) * (r + 2f), pos + V2.FromAngle(a + 0.3f) * (r + 12f), 2f, StunCol.WithAlpha(0.9f));
                 }
-                Arc(pos, r + 18f, 3f, StunCol.WithAlpha(0.9f), 40, -MathX.Pi / 2f, MathX.Tau * Mathf.Clamp01(w.StunT / Game.WardenStunTime));
+                IndClock(pos, r + 18f, 3f, StunCol.WithAlpha(0.9f), Mathf.Clamp01(w.StunT / Game.WardenStunTime), 40);
             }
         }
 

@@ -146,7 +146,7 @@ namespace Arena
             float wob = left < 0.25f ? Mathf.Sin(t * 30f) * 2f : 0f;
             Circle(pos + new V2(wob, 3f), r * 0.5f, new Rgba(0.47f, 0.67f, 0.24f, 0.55f), 12);
             Circle(pos + new V2(-r * 0.3f, -r * 0.35f), r * 0.18f, new Rgba(1f, 1f, 1f, 0.6f), 8);
-            Arc(pos, r + 12f, 3f, left < 0.25f ? new Rgba(1f, 0.35f, 0.24f, 0.9f) : Rgba.Gold.WithAlpha(0.85f), 32, -MathX.Pi / 2f, MathX.Tau * left);
+            IndClock(pos, r + 12f, 3f, left < 0.25f ? new Rgba(1f, 0.35f, 0.24f, 0.9f) : Rgba.Gold.WithAlpha(0.85f), left, 32);
         }
 
         /// A honey glob: amber, with a glint.

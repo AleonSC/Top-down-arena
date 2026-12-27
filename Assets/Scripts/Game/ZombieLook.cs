@@ -140,7 +140,7 @@ namespace Arena
                         Line(pos, bend, 3f, vine);
                         Line(bend, foot, 3f, vine);
                     }
-                    Arc(to, 30f, 3f, new Rgba(0.55f, 1f, 0.42f, 0.6f + 0.4f * Mathf.Sin(t * 20f)), 32, -MathX.Pi / 2f, MathX.Tau * Mathf.Clamp01(p.StunT / Zombies.GrabTime));
+                    IndClock(to, 30f, 3f, new Rgba(0.55f, 1f, 0.42f, 0.6f + 0.4f * Mathf.Sin(t * 20f)), Mathf.Clamp01(p.StunT / Zombies.GrabTime), 32);
                 }
             }
         }

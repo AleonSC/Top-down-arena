@@ -40,7 +40,6 @@ namespace Arena
         {
             V2.Axes(e.Facing, out V2 f, out V2 s);
             bool planting = e.Phase == 2, building = e.Phase == 3;
-            float work = planting ? 1f - Mathf.Clamp01(e.PhaseT / Game.TurnkeyPlant) : building ? 1f - Mathf.Clamp01(e.PhaseT / Game.TurnkeyBuild) : 0f;
             V2 body = pos + (planting ? f * (r * 0.15f) : V2.Zero);  // leaning over its trap
             // the key ring at its hip, swinging as it runs
             float sway = Mathf.Sin(t * (planting || building ? 3f : 11f) + e.Id) * 0.5f;
@@ -91,8 +90,14 @@ namespace Arena
                 Circle(body - f * (r * 0.52f), 2.2f, new Rgba(0.85f, 0.25f, 0.2f), 10);  // its bobble
                 OfficerFlash(e, body, r);
             }
-            if (planting || building)
-                Arc(pos, r + 7f, 2.5f, KeyBrass.WithAlpha(0.9f), 32, -MathX.Pi / 2f, MathX.Tau * work);  // the work, filling: catch it now
+            DrawTurnkeyWork(e, pos, r);
+        }
+
+        /// Round a Turnkey planting a trap or building a door: the work filling (catch it now).
+        void DrawTurnkeyWork(Enemy e, V2 pos, float r)
+        {
+            if (e.Phase == 2 || e.Phase == 3)
+                IndClock(pos, r + 7f, 2.5f, KeyBrass.WithAlpha(0.9f), 1f - Mathf.Clamp01(e.PhaseT / (e.Phase == 2 ? Game.TurnkeyPlant : Game.TurnkeyBuild)), 32);
         }
 
         /// The mine: a squat olive disc with a raised pressure plate and a red LED ring that ticks round when armed; its
@@ -120,7 +125,7 @@ namespace Arena
                     Circle(pos + V2.FromAngle(ang) * (r * 0.74f), 3.2f, AlarmRed.WithAlpha(0.3f), 8);
             }
             if (!armed)
-                Arc(pos, r + 3f, 1.6f, AlarmRed.WithAlpha(0.6f), 20, -MathX.Pi / 2f, MathX.Tau * arm);  // arming
+                IndClock(pos, r + 3f, 1.6f, AlarmRed.WithAlpha(0.6f), arm, 20);  // arming
             if (beep)
                 Circle(pos, r * 2.2f, AlarmRed.WithAlpha(blink ? 0.5f : 0.15f), 16);
         }
@@ -167,7 +172,7 @@ namespace Arena
             if (armed && !shut)
                 Circle(pos, 6f, AlarmRed.WithAlpha(0.2f * pulse), 12);
             if (!armed)
-                Arc(pos, r + 4f, 1.6f, TrapSteel.WithAlpha(0.6f), 20, -MathX.Pi / 2f, MathX.Tau * arm);
+                IndClock(pos, r + 4f, 1.6f, TrapSteel.WithAlpha(0.6f), arm, 20);
             if (shut)
                 Arc(pos, r * 1.5f, 2f, Rgba.White.WithAlpha(Mathf.Clamp01(e.PhaseT / Game.SnareLinger)), 20);
         }

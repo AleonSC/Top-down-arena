@@ -54,7 +54,7 @@ namespace Arena
                 Circle(p.Disp, Game.LineRing, SqAmber.WithAlpha(0.04f), 40);
                 for (int k = 0; k < 24; k += 2)
                     Arc(p.Disp, Game.LineRing, 1.6f, SqAmber.WithAlpha(0.7f), 4, k * MathX.Tau / 24f + t * 0.4f, MathX.Tau / 24f);
-                Arc(p.Disp, 20f, 3f, SqAmber, 24, -MathX.Pi / 2f, MathX.Tau * life);
+                IndClock(p.Disp, 20f, 3f, SqAmber, life, 24);
             }
         }
 

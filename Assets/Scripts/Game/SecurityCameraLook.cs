@@ -69,7 +69,7 @@ namespace Arena
             Circle(lp, r * 0.42f, lens.WithAlpha(0.35f), 14);
             Circle(lp, r * 0.24f, lens, 12);
             if (lockF > 0f && !alarm)
-                Arc(pos, r + 6f, 2.5f, CamGold, 28, e.Facing - Mathf.PI * lockF, MathX.Tau * lockF);  // the lock filling
+                IndClock(pos, r + 6f, 2.5f, CamGold, lockF, 28, e.Facing - Mathf.PI * lockF);  // the lock filling
             if (alarm)
             {
                 float u = (t * 2.2f) % 1f;

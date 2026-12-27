@@ -207,7 +207,7 @@ Opera stage, Sun and moon temple, Basalt deep, Graveyard, Event horizon, Storm c
 - **On its own:** an effect's look draws as ever (`Line`, `Arc`, `Circle`, `GlowDisc`, ...) and between `EfBegin` and `EfEnd` it stands: strokes at hand height, whole rings as
   waves, big soft discs as domes, small ones as balls. `DrawEffect` does this for every `FxKind`; `EfShapeOf` (`EffectShapes.cs`) says which stand differently. Zones and auras use `EfZone`:
   their rings and pools stay on the floor, the rest stands.
-- **Still on the floor, on purpose:** warnings, lanes, runes and sigils, cracks, scorches, puddles, shadows, enemies' and bosses' own clocks. In an effect: `EfDown()` before, `EfUp()` after.
+- **Still on the floor, on purpose:** warnings, lanes, runes and sigils, cracks, scorches, puddles, shadows. In an effect: `EfDown()` before, `EfUp()` after.
 - **Meters, charges and marks** (Dec 27): everything a weapon shows round you or where it will land stands too, from the kit in `Models/Indicators.cs`. Use it for a new weapon:
   `IndRing` (a ring filling: a charge, a cooldown), `IndGauge` (a meter behind you), `IndGem` (a pip) and `IndOver` (a row of them over the health bar), `IndWall` (round where it lands), `IndCone`,
   `IndHold` (brackets on a target), `IndLob` (the way a lob flies), `IndAim` (the aim line, from the gun's end to the pointer). `IndRing`, `IndOver` and `IndHold` draw the flat ones in Top-down themselves; the
@@ -215,6 +215,8 @@ Opera stage, Sun and moon temple, Basalt deep, Graveyard, Event horizon, Storm c
   `python3 Tools/Preview/fxaudit.py indicators.txt` draws them all: add a line for a new one.
 - **Time left** (Dec 27): an ability's, zone's, summon's or gadget's clock ring stands as well: `IndClock` (running out from the top), `IndRing` when it has a track, `IndSpan` for a timer along a short arc
   (the buff timers under a player, `DrawBuffTimers`). All three draw the flat one in Top-down themselves; use them instead of an `Arc` with a `MathX.Tau * left` sweep.
+  Enemies' and bosses' clocks (a boss open or stunned, a reload, a fuse, a lob's wind-up, a dueling circle) are the same rings: `python3 Tools/Preview/fxaudit.py enemyclocks.txt` draws them
+  all (its `foe` lines hold any enemy or boss in a state: `ShotFxAudit.cs`). A sculpted figure's go in its `Tells` (`MsAdd`, `Models/SculptedEnemies.cs`), or the 3D view has none.
 - **With a shape of its own:** the solids in `EffectSolids.cs` (`EfCrystal`, `EfSweep`, `EfWave`, `EfDome`, `EfFlame`, `EfBolt`, `EfPlate`, `EfPillar`, `EfHoop`, ...): each does nothing, or is false, in Top-down.
 - **Top-down's "up":** a look that moves something up the screen (`-y`) to say it is high needs a real height in the 3D view: leave the `-y` out when `Ef3D` and use `EfUp(z)`.
 - **A body off the floor** (a leap, an uppercut): `PvAloft(z)` before its stand (`PvStandEnemy`, `PvStandPlayer`), `PvAloft(0f)` after. Its model, card, lids and
