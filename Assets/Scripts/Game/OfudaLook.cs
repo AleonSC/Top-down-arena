@@ -89,7 +89,7 @@ namespace Arena
             Arc(at, z.Radius * (0.25f + 0.75f * lit), 1.5f + lit, Game.OfudaRed.WithAlpha(0.3f + 0.4f * lit), 32);
             if (z.Side == 0)
                 Arc(at, z.Radius, 1f, Game.OfudaRed.WithAlpha(0.18f), 32);  // where the blast will reach
-            Arc(at, 13f, 2f, Game.OverchargeGold.WithAlpha(0.85f), 20, -MathX.Pi / 2f, MathX.Tau * (1f - lit));  // the fuse
+            IndClock(at, 13f, 2f, Game.OverchargeGold.WithAlpha(0.85f), 1f - lit, 20);  // the fuse
             DrawOfudaCharm(at, V2.FromAngle(z.Aim), 0.4f, true, 0.4f + 0.6f * beat * lit);
         }
     }

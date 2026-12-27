@@ -117,8 +117,7 @@ namespace Arena
             Arc(c, R - R * 0.05f, R * 0.04f, new Rgba(1f, 1f, 1f, 0.15f * da), 4, 0.7f, 0.5f);
 
             // time left
-            Arc(c, R + 7f, 2f, new Rgba(1f, 1f, 1f, 0.12f), 48);
-            Arc(c, R + 7f, 2f, z.Def.Color.WithAlpha(0.85f), 48, -MathX.Pi / 2f, MathX.Tau * MathX.Clamp01(z.T / Mathf.Max(0.01f, z.Duration)));
+            IndRing(c, R + 7f, 2f, new Rgba(1f, 1f, 1f, 0.12f), 2f, z.Def.Color.WithAlpha(0.85f), MathX.Clamp01(z.T / Mathf.Max(0.01f, z.Duration)), 48);
         }
     }
 }

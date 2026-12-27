@@ -100,8 +100,7 @@ namespace Arena
                 }
 
             // time left
-            Arc(c, R + 7f, 2f, new Rgba(1f, 1f, 1f, 0.12f * a), 48);
-            Arc(c, R + 7f, 2f, z.Def.Color.WithAlpha(0.85f * a), 48, -MathX.Pi / 2f, MathX.Tau * MathX.Clamp01(z.T / Mathf.Max(0.01f, z.Duration)));
+            IndRing(c, R + 7f, 2f, new Rgba(1f, 1f, 1f, 0.12f * a), 2f, z.Def.Color.WithAlpha(0.85f * a), MathX.Clamp01(z.T / Mathf.Max(0.01f, z.Duration)), 48);
         }
 
         /// The tree from above: its roots, then the canopy's three layers and blooms.

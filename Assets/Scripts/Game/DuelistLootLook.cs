@@ -19,7 +19,7 @@ namespace Arena
             float r = 16f, left = m.Duration > 0f ? Mathf.Clamp01(m.T / m.Duration) : 1f;
             float on = m.T < 0.6f ? 0.5f + 0.5f * Mathf.Sin(t * 30f) : 1f;  // flickering out
             Circle(m.Disp, r + 9f, mark.WithAlpha(0.12f * on), 22);
-            Arc(m.Disp, r + 8f, 2f, mark.WithAlpha(0.8f * on), 28, -MathX.Pi / 2f, MathX.Tau * left);
+            IndClock(m.Disp, r + 8f, 2f, mark.WithAlpha(0.8f * on), left, 28);
             doubleBody.Disp = m.Disp;
             doubleBody.Facing = m.Aim;
             doubleBody.Id = m.Id;

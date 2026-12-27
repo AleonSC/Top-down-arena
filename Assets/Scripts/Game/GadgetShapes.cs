@@ -221,7 +221,7 @@ namespace Arena
                     float a = t * 1.2f + i * MathX.Tau / 6f, f = Mathf.Repeat(t * 0.8f + i * 0.31f, 1f);
                     Arc(p.Disp, r + 5f + f * 8f, 1.4f, CloakIndigo.WithAlpha(0.35f * (1f - f)), 6, a, 0.6f);
                 }
-            Arc(p.Disp, r + 4f, 2.2f, CloakIndigo.WithAlpha(0.7f), 30, -Mathf.PI / 2f, MathX.Tau * Mathf.Clamp01(p.GadgetLeft / Game.CloakTime));
+            IndClock(p.Disp, r + 4f, 2.2f, CloakIndigo.WithAlpha(0.7f), Mathf.Clamp01(p.GadgetLeft / Game.CloakTime), 30);
         }
 
         /// A player with the Overclock Chip on: gold sparks jumping off them, a ticking ring, the time left.
@@ -241,7 +241,7 @@ namespace Arena
                 float a = i * MathX.Tau / ticks, lit = Mathf.Repeat(t * 3f - i / (float)ticks, 1f);
                 Arc(p.Disp, r + 8f, 2f, ChipGold.WithAlpha(0.15f + 0.5f * (1f - lit)), 3, a, MathX.Tau / ticks * 0.5f);
             }
-            Arc(p.Disp, r + 4f, 2.4f, ChipGold.WithAlpha(0.85f), 30, -Mathf.PI / 2f, MathX.Tau * Mathf.Clamp01(p.GadgetLeft / Game.OverclockTime));
+            IndClock(p.Disp, r + 4f, 2.4f, ChipGold.WithAlpha(0.85f), Mathf.Clamp01(p.GadgetLeft / Game.OverclockTime), 30);
         }
 
         /// A player's Shield Generator switched on: a blue dome round them, its emitters turning, the time left round the body.
@@ -259,7 +259,7 @@ namespace Arena
                 }
                 Arc(p.Disp, R * 0.82f, 1.2f, ShieldBlue.WithAlpha(0.25f), 40, -t * 0.9f, MathX.Tau * 0.3f);
             }
-            Arc(p.Disp, p.Def.BodyR + 4f, 2.4f, ShieldBlue.WithAlpha(0.85f), 30, -Mathf.PI / 2f, MathX.Tau * Mathf.Clamp01(p.GadgetLeft / Game.ShieldGenTime));
+            IndClock(p.Disp, p.Def.BodyR + 4f, 2.4f, ShieldBlue.WithAlpha(0.85f), Mathf.Clamp01(p.GadgetLeft / Game.ShieldGenTime), 30);
         }
 
         /// A gadget's HUD glyph for the newer kinds (DrawGadgetGlyph in GadgetWheel.cs handles the others). False when it isn't one of them.

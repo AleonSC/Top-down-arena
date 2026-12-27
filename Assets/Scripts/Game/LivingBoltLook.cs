@@ -67,14 +67,13 @@ namespace Arena
             if (!fxOn)
             {
                 Arc(c, r + 8f, 2f, ring.WithAlpha(0.6f * s), 28);
-                Arc(c, r + 13f, 2.5f, Game.BoltGold.WithAlpha(0.85f * s), 32, -MathX.Pi / 2f, MathX.Tau * left);
+                IndClock(c, r + 13f, 2.5f, Game.BoltGold.WithAlpha(0.85f * s), left, 32);
                 return;
             }
             float breath = 0.5f + 0.5f * Mathf.Sin(t * 8f);
             Arc(c, r + 10f + 2f * breath, 6f, ring.WithAlpha(0.16f * s), 32);
             Arc(c, r + 7f, 1.5f, Game.BoltWhite.WithAlpha((0.4f + 0.3f * breath) * s), 32);
-            Arc(c, r + 15f, 3f, Game.BoltGold.WithAlpha(0.18f * s), 40);
-            Arc(c, r + 15f, 2.5f, Game.BoltGold.WithAlpha(0.9f * s), 40, -MathX.Pi / 2f, MathX.Tau * left);
+            IndRing(c, r + 15f, 3f, Game.BoltGold.WithAlpha(0.18f * s), 2.5f, Game.BoltGold.WithAlpha(0.9f * s), left, 40);
             int st = Mathf.FloorToInt(t * 20f);
             for (int j = 0; j < 3; j++)  // sparks flying off
             {

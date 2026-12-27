@@ -99,7 +99,7 @@ namespace Arena
             if (holding)  // the time left to throw it, a ring from the top
             {
                 float left = Mathf.Clamp01(Game.HarvestLeft(p) / Mathf.Max(0.1f, p.HarvestHold));
-                Arc(ball, R + 22f, 6f, HvAmber.WithAlpha(0.95f), 48, -MathX.Pi / 2f, MathX.Tau * left);
+                IndClock(ball, R + 22f, 6f, HvAmber.WithAlpha(0.95f), left, 48);
             }
             EfStandEnd();
         }

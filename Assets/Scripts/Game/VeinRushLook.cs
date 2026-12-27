@@ -117,9 +117,9 @@ namespace Arena
             float time = Mathf.Clamp01(1f - game.VeinDrawT / Game.VeinPoolTime);
             Arc(from, 34f, 5f, NeedleRed.WithAlpha(0.18f), 48);
             if (left > 0f)
-                Arc(from, 34f, 5f, left < 0.15f ? new Rgba(1f, 0.8f, 0.35f) : NeedleRed, 48, -MathX.Tau / 4f, MathX.Tau * left);
+                IndClock(from, 34f, 5f, left < 0.15f ? new Rgba(1f, 0.8f, 0.35f) : NeedleRed, left, 48, -MathX.Tau / 4f);
             if (time > 0f)
-                Arc(from, 41f, 1.5f, NeedleWhite.WithAlpha(0.55f), 48, -MathX.Tau / 4f, MathX.Tau * time);
+                IndClock(from, 41f, 1.5f, NeedleWhite.WithAlpha(0.55f), time, 48, -MathX.Tau / 4f);
         }
 
         /// A teammate's vein as they draw it (Game.VeinLines, sent ten times a second): the same vein, a little fainter, so

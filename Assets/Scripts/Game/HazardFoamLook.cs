@@ -161,8 +161,7 @@ namespace Arena
                 return;
             float r = p.Def.BodyR + 11f, left = Mathf.Clamp01(p.FoamT / Game.FoamTime);
             bool warn = p.FoamT < 2.5f && Mathf.Repeat(t * 6f, 1f) < 0.5f;
-            Arc(p.Disp, r, 3f, Rgba.Gold.WithAlpha(0.18f), 32);
-            Arc(p.Disp, r, 3f, (warn ? new Rgba(1f, 0.3f, 0.25f) : Rgba.Gold).WithAlpha(0.9f), 32, -MathX.Pi / 2f, MathX.Tau * left);
+            IndRing(p.Disp, r, 3f, Rgba.Gold.WithAlpha(0.18f), 3f, (warn ? new Rgba(1f, 0.3f, 0.25f) : Rgba.Gold).WithAlpha(0.9f), left, 32);
             float full = p.FoamTank > Game.FoamTankMax ? Game.FoamTankMastered : Mathf.Max(Game.FoamTankMax, p.FoamTank);
             float fill = Mathf.Clamp01(p.FoamTank / full), bw = 44f, bx = p.Disp.X - bw / 2f, by = p.Disp.Y + p.Def.BodyR + 18f;
             Quad(new V2(bx - 1f, by - 1f), new V2(bx + bw + 1f, by - 1f), new V2(bx + bw + 1f, by + 6f), new V2(bx - 1f, by + 6f), new Rgba(0f, 0f, 0f, 0.65f));

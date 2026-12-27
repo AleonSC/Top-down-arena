@@ -93,7 +93,7 @@ namespace Arena
             if (clock < Game.HpcEnd)
             {
                 float left = 1f - clock / Game.HpcEnd;
-                Arc(c, p.Def.BodyR + 8f, 2.4f, (clock < Game.HpcGather ? Game.HpcInk : HpcGoldCol).WithAlpha(0.85f), 40, -Mathf.PI / 2f, MathX.Tau * left);
+                IndClock(c, p.Def.BodyR + 8f, 2.4f, (clock < Game.HpcGather ? Game.HpcInk : HpcGoldCol).WithAlpha(0.85f), left, 40);
             }
         }
 

@@ -26,7 +26,7 @@ namespace Arena
             {
                 Circle(z.Pos, reach, ToJade.WithAlpha(0.18f * fade), 40);
                 Arc(z.Pos, reach, 2f, ToJade.WithAlpha(0.8f * fade), 48);
-                Arc(z.Pos, R + 8f, 3f, ToGold.WithAlpha(0.85f * fade), 48, -MathX.Pi * 0.5f, MathX.Tau * left);
+                IndClock(z.Pos, R + 8f, 3f, ToGold.WithAlpha(0.85f * fade), left, 48, -MathX.Pi * 0.5f);
                 DrawTortoise(z.Id, z.Pos, t, fade);
                 return;
             }
@@ -47,7 +47,7 @@ namespace Arena
             Arc(z.Pos, reach, 3f, ToMint.WithAlpha(0.85f * fade), 64);  // the rim
             float hand = -MathX.Pi * 0.5f + MathX.Tau * (1f - left);  // the hand, once round over the cast
             Line(z.Pos, z.Pos + V2.FromAngle(hand) * reach, 2f, ToMint.WithAlpha(0.25f * fade));
-            Arc(z.Pos, R + 9f, 4f, ToGold.WithAlpha(0.9f * fade), 64, -MathX.Pi * 0.5f, MathX.Tau * left);  // time left
+            IndClock(z.Pos, R + 9f, 4f, ToGold.WithAlpha(0.9f * fade), left, 64, -MathX.Pi * 0.5f);  // time left
             foreach (var b in game.Bullets.Values)  // enemy shots over it: an amber halo (they fly at half speed)
                 if (Defs.IsEnemyShot(b.Kind) && Game.InOracle(z, b.Pos))
                     Arc(b.Pos, 9f, 1.5f, ToAmber.WithAlpha(0.6f * fade), 10);

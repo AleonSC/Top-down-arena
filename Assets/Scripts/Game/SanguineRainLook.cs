@@ -71,8 +71,7 @@ namespace Arena
             if (clk >= land)  // the countdown round the healer
             {
                 float frac = Mathf.Clamp01(p.UltT / rainLen), r = p.Def.BodyR + 14f;
-                Arc(p.Disp, r, 4f, RnBlood.WithAlpha(0.22f), 40);
-                Arc(p.Disp, r, 4f, RnPink.WithAlpha(0.95f), 40, -MathX.Pi / 2f, MathX.Tau * frac);
+                IndRing(p.Disp, r, 4f, RnBlood.WithAlpha(0.22f), 4f, RnPink.WithAlpha(0.95f), frac, 40);
                 int ticks = Mathf.RoundToInt(rainLen);
                 for (int k = 0; k < ticks; k++)
                 {

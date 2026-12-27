@@ -45,7 +45,7 @@ namespace Arena
             {
                 float left = Mathf.Clamp01(p.DebtT / Game.DebtTime);
                 float pulse = left < 0.25f ? 0.55f + 0.45f * Mathf.Sin(t * 18f) : 1f;
-                Arc(p.Disp, r + 9f, 2.5f, DebtFresh.WithAlpha(0.7f * pulse * a), 32, -MathX.Pi / 2f, MathX.Tau * left);
+                IndClock(p.Disp, r + 9f, 2.5f, DebtFresh.WithAlpha(0.7f * pulse * a), left, 32);
             }
             else
                 Arc(p.Disp, r + 7f + Mathf.Sin(t * 6f), 2.5f, DebtGold.WithAlpha((0.35f + 0.15f * Mathf.Sin(t * 6f)) * a), 24);

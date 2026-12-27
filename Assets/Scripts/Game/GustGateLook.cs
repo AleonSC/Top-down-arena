@@ -21,7 +21,7 @@ namespace Arena
             float grow = Mathf.Clamp01(age / 0.25f), a = grow * Mathf.Clamp01(z.T / 0.6f);
             float r = z.Radius * (0.6f + 0.4f * grow);
             float left = Mathf.Clamp01(z.T / Mathf.Max(0.01f, z.Duration));
-            Arc(z.Pos, r + 14f, 2f, GustDim.WithAlpha(0.35f * a), 40, -MathX.Pi * 0.5f, MathX.Tau * left);  // its time
+            IndClock(z.Pos, r + 14f, 2f, GustDim.WithAlpha(0.35f * a), left, 40, -MathX.Pi * 0.5f);  // its time
             if (!fxOn)
             {
                 Circle(z.Pos, r, GustMint.WithAlpha(0.08f * a), 40);

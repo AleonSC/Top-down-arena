@@ -44,7 +44,7 @@ namespace Arena
             {
                 Circle(z.Pos, reach, BathFlood.WithAlpha(0.35f), 40);
                 Arc(z.Pos, reach, 2f, BathWet.WithAlpha(0.6f), 48);
-                Arc(z.Pos, reach + 4f, 2.5f, BathFlood.WithAlpha(0.8f), 48, -MathX.Pi / 2f, MathX.Tau * (z.Aim > 0f ? 0f : MathX.Clamp01(1f - age / Game.BathTime)));
+                IndClock(z.Pos, reach + 4f, 2.5f, BathFlood.WithAlpha(0.8f), z.Aim > 0f ? 0f : MathX.Clamp01(1f - age / Game.BathTime), 48);
                 return;
             }
             float fade = 1f - dry * dry;

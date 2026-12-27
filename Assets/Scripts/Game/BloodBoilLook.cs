@@ -132,8 +132,7 @@ namespace Arena
             if (p.Id == game.MyId && p.BoilLen > 0f)  // the time left, a thin arc just outside the body
             {
                 float left = Mathf.Clamp01(1f - p.BoilT / p.BoilLen);
-                Arc(at, body + 5f, 2f, Game.BoilSteam.WithAlpha(0.15f), 32);
-                Arc(at, body + 5f, 2f, Game.BoilSteam.WithAlpha(0.75f), 32, -MathX.Pi / 2f, MathX.Tau * left);
+                IndRing(at, body + 5f, 2f, Game.BoilSteam.WithAlpha(0.15f), 2f, Game.BoilSteam.WithAlpha(0.75f), left, 32);
             }
         }
 

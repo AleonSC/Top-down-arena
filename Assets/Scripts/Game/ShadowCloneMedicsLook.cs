@@ -66,7 +66,7 @@ namespace Arena
             float f = Mathf.Clamp01(m.GuardFrac);
             Arc(c, r + 5f, 1.2f, Game.ScmInk.WithAlpha(0.18f * a), 28);
             if (f > 0f)
-                Arc(c, r + 5f, 2f, (f > 0.35f ? Game.ScmInk : new Rgba(1f, 0.42f, 0.5f)).WithAlpha(0.9f * a), 28, -MathX.Pi / 2f, MathX.Tau * f);  // its health
+                IndClock(c, r + 5f, 2f, (f > 0.35f ? Game.ScmInk : new Rgba(1f, 0.42f, 0.5f)).WithAlpha(0.9f * a), f, 28);  // its health
             if (hurt > 0f)
                 Arc(c, r + 4f + (1f - hurt) * 9f, 2f, ScmPale.WithAlpha(hurt * 0.8f), 24);
         }

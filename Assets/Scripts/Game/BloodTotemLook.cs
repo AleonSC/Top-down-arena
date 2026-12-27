@@ -107,8 +107,7 @@ namespace Arena
             {
                 float time = Mathf.Clamp01(z.T / Mathf.Max(0.01f, z.Duration));
                 Circle(p, 22f * up, new Rgba(0f, 0f, 0f, 0.4f), 20);
-                Arc(p, 36f, 3f, BtDark.WithAlpha(0.7f), 40);
-                Arc(p, 36f, 2.5f, BtVein, 40, -MathX.Pi / 2f, MathX.Tau * time);
+                IndRing(p, 36f, 3f, BtDark.WithAlpha(0.7f), 2.5f, BtVein, time, 40);
                 AbTotem(z, up, beat, t);
                 return;
             }
@@ -139,8 +138,7 @@ namespace Arena
             V2 heart = p + new V2(0f, -BtHeartY * up);
             TvHeart(heart, 7f, beat);
             float left = Mathf.Clamp01(z.T / Mathf.Max(0.01f, z.Duration));
-            Arc(p + new V2(0f, 14f), 9f, 2f, BtDark.WithAlpha(0.7f), 20);
-            Arc(p + new V2(0f, 14f), 9f, 2f, BtVein, 20, -MathX.Pi / 2f, MathX.Tau * left);
+            IndRing(p + new V2(0f, 14f), 9f, 2f, BtDark.WithAlpha(0.7f), 2f, BtVein, left, 20);
         }
 
         /// A point `u` of the way along a vein from `a` to `b`: a wave that swells in the middle and runs toward the enemy.

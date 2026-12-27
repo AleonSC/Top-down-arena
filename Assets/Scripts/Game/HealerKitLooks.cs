@@ -56,7 +56,7 @@ namespace Arena
                 Arc(at + new V2(0f, -22f), 3f, 1.6f, iron, 10);
             }
             if (m.T >= 0f && m.Duration > 0f)
-                Arc(m.Disp, 24f, 2f, LanternTeal.WithAlpha(0.45f * fade), 28, -MathX.Pi / 2f, MathX.Tau * MathX.Clamp01(m.T / m.Duration));
+                IndClock(m.Disp, 24f, 2f, LanternTeal.WithAlpha(0.45f * fade), MathX.Clamp01(m.T / m.Duration), 28);
         }
 
         /// The Deployable Medkit in flight: a first-aid case tumbling over its shadow.

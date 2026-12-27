@@ -62,7 +62,7 @@ namespace Arena
                 for (int i = 0; i < dashes; i++)
                     Arc(c, Game.ChDrink, 1.6f, ChGold.WithAlpha(0.45f * ga), 3, turn + MathX.Tau * i / dashes, MathX.Tau / dashes * 0.5f);
                 float left = Mathf.Clamp01(1f - (fx.T - Game.ChDropT) / (Game.ChLife - Game.ChDropT));
-                Arc(c, Game.ChDrink + 7f, 3f, ChGold.WithAlpha(0.85f * ga), 40, -MathX.Pi / 2f, MathX.Tau * left);
+                IndClock(c, Game.ChDrink + 7f, 3f, ChGold.WithAlpha(0.85f * ga), left, 40);
                 float land = fx.T - Game.ChDropT;
                 if (land < 0.5f)  // the shock ring as it lands
                     Arc(c, 14f + land / 0.5f * 90f, 3f * (1f - land / 0.5f) + 1f, ChPale.WithAlpha(1f - land / 0.5f), 36);

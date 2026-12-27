@@ -107,7 +107,7 @@ namespace Arena
                 Line(s + fwd * (r * 0.35f) - side * 4f, s + fwd * (r * 0.35f) + side * 4f, 2f, Rgba.White.WithAlpha(fade));
                 // the time left
                 float total = p.ApMastered ? Game.ApTimeMastered : Game.ApTime;
-                Arc(s, r + 6f, 1.5f, Game.ApViolet.WithAlpha(0.8f * fade), 24, -MathX.Pi / 2f, MathX.Tau * Mathf.Clamp01(p.ApT / Mathf.Max(total, p.ApT)));
+                IndClock(s, r + 6f, 1.5f, Game.ApViolet.WithAlpha(0.8f * fade), Mathf.Clamp01(p.ApT / Mathf.Max(total, p.ApT)), 24);
                 // green motes rising off the host
                 V2 host = ApHostDisp(p);
                 for (int k = 0; k < 4; k++)

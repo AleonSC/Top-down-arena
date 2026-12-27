@@ -422,7 +422,7 @@ namespace Arena
                 float frac = Mathf.Clamp01((end - age) / (end - Game.DtDeploy));
                 Arc(c, 58f, 4f, new Rgba(1f, 1f, 1f, 0.08f), 40);
                 if (frac > 0f)
-                    Arc(c, 58f, 4f, low ? DtDanger : DtGold, 40, -MathX.Pi * 0.5f, MathX.Tau * frac);
+                    IndClock(c, 58f, 4f, low ? DtDanger : DtGold, frac, 40, -MathX.Pi * 0.5f);
             }
         }
     }

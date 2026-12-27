@@ -103,8 +103,7 @@ namespace Arena
             }
             float total = Mathf.Max(0.01f, p.ExcAge + p.ExcT - Game.ExcDraw), left = Mathf.Clamp01(p.ExcT / total);
             Rgba ring = p.ExcT < 1.5f && Mathf.Sin(t * 30f) > 0f ? Game.ExcHoly : Game.ExcGold;
-            Arc(c, r + 13f, 3f, ring.WithAlpha(0.18f), 40);
-            Arc(c, r + 13f, 2.5f, ring.WithAlpha(0.9f), 40, -MathX.Pi / 2f, MathX.Tau * left);
+            IndRing(c, r + 13f, 3f, ring.WithAlpha(0.18f), 2.5f, ring.WithAlpha(0.9f), left, 40);
             int n = Game.ExcSwingNo(p), done = n % Game.ExcJudgeEvery;
             if (Game.ExcIsJudge(n) && p.ExcSwing - n > 0f)
                 done = Game.ExcJudgeEvery;

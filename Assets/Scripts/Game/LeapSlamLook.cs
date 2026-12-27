@@ -203,7 +203,7 @@ namespace Arena
                         continue;
                     float rr = e.Radius + 13f;
                     EfDown();
-                    Arc(e.Disp, rr + 4f, 3f, LeapSteel.WithAlpha(0.95f), 28, -MathX.Pi / 2f, MathX.Tau * left);
+                    IndClock(e.Disp, rr + 4f, 3f, LeapSteel.WithAlpha(0.95f), left, 28);
                     if (Ef3D)
                     {
                         EfCage(e.Disp, rr + 6f, 46f + e.Radius * 0.5f, 2.2f, LeapSteel.WithAlpha(0.35f + 0.6f * left), LeapHot.WithAlpha(0.35f + 0.6f * left));

@@ -77,8 +77,7 @@ namespace Arena
             if (!CwShows(p) || LaunchHides(p))
                 return;
             float fade = CwFade(p), left = Mathf.Clamp01(p.CwT / Mathf.Max(0.1f, p.CwLen)), R = p.Def.BodyR + 9f;
-            Arc(p.Disp, R, 2.5f, CwTimeRing.WithAlpha(0.18f * fade), 32);
-            Arc(p.Disp, R, 2.5f, CwTimeRing.WithAlpha(0.9f * fade), 32, -MathX.Pi / 2f, MathX.Tau * left);
+            IndRing(p.Disp, R, 2.5f, CwTimeRing.WithAlpha(0.18f * fade), 2.5f, CwTimeRing.WithAlpha(0.9f * fade), left, 32);
             if (fxOn)
                 return;
             V2 h = Game.StaticHand(p, p.Disp);

@@ -252,8 +252,7 @@ namespace Arena
                     return;
                 case ZoneKind.SpiritWard:  // a paper talisman with a slowly turning seal ring; a bright rim for the damage it can still take
                     Circle(z.Pos, z.Radius, c.WithAlpha(0.08f), 48);
-                    Arc(z.Pos, z.Radius - 2f, 3f, c.WithAlpha(0.15f), 48);
-                    Arc(z.Pos, z.Radius - 2f, 3f, c.WithAlpha(0.85f), 48, -MathX.Pi / 2f, MathX.Tau * MathX.Clamp01(z.GuardFrac));
+                    IndRing(z.Pos, z.Radius - 2f, 3f, c.WithAlpha(0.15f), 3f, c.WithAlpha(0.85f), MathX.Clamp01(z.GuardFrac), 48);
                     Arc(z.Pos, z.Radius * 0.55f, 2f, new Rgba(0.9f, 0.25f, 0.25f, 0.5f), 32, t * 0.5f, MathX.Tau * 0.8f);
                     if (AbThing("Talisman"))
                     {
@@ -409,7 +408,7 @@ namespace Arena
                     Circle(z.Pos, z.Radius, c.WithAlpha(0.1f + 0.04f * Mathf.Sin(t * 4f)), 48);
                     break;
             }
-            Arc(z.Pos, z.Radius, 2.5f, c.WithAlpha(0.7f), 48, -MathX.Pi / 2f, MathX.Tau * timeLeft);
+            IndClock(z.Pos, z.Radius, 2.5f, c.WithAlpha(0.7f), timeLeft, 48);
         }
 
         void DrawMinion(Minion m, float t)
@@ -639,7 +638,7 @@ namespace Arena
             if (m.Kind == MinionKind.Sprite && !fig)
                 Line(m.Disp - new V2(3, 0), m.Disp + new V2(3, 0), 1.5f, Rgba.White);
             if (m.T >= 0f && m.Duration > 0f)
-                Arc(m.Disp, rad + 5f, 2f, c.WithAlpha(0.5f), 24, -MathX.Pi / 2f, MathX.Tau * MathX.Clamp01(m.T / m.Duration));
+                IndClock(m.Disp, rad + 5f, 2f, c.WithAlpha(0.5f), MathX.Clamp01(m.T / m.Duration), 24);
         }
 
         static readonly Rgba ImpInk = new Rgba(0.13f, 0.02f, 0.08f), ImpHorn = new Rgba(0.96f, 0.9f, 0.8f), ImpEye = new Rgba(1f, 0.9f, 0.35f);

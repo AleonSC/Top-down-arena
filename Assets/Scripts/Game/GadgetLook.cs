@@ -174,7 +174,7 @@ namespace Arena
                     Line(a, a + back * (10f + 18f * k), 2f, EnergyLime.WithAlpha(0.55f * k * (1f - f)));
                 }
             }
-            Arc(p.Disp, r + 4f, 2.4f, EnergyLime.WithAlpha(0.85f), 30, -Mathf.PI / 2f, MathX.Tau * Mathf.Clamp01(p.GadgetLeft / Game.EnergyTime));
+            IndClock(p.Disp, r + 4f, 2.4f, EnergyLime.WithAlpha(0.85f), Mathf.Clamp01(p.GadgetLeft / Game.EnergyTime), 30);
             float pulse = Mathf.Repeat(t * 2.2f, 1f);
             Arc(p.Disp, r + 5f + pulse * 10f, 1.4f, EnergyLime.WithAlpha(0.4f * (1f - pulse)), 26);
         }
@@ -218,7 +218,7 @@ namespace Arena
                     {
                         if (Game.VestBlinkAlpha(g, t) < 1f)
                             continue;
-                        Arc(ground, 22f, 1.6f, Game.VestInk.WithAlpha(0.6f), 24, -Mathf.PI / 2f, MathX.Tau * Mathf.Clamp01(g.Fizzle / Game.VestFizzle));
+                        IndClock(ground, 22f, 1.6f, Game.VestInk.WithAlpha(0.6f), Mathf.Clamp01(g.Fizzle / Game.VestFizzle), 24);
                     }
                     lift = 3f + Mathf.Sin(t * 3f + g.Id) * 2f;
                     float pulse = Mathf.Repeat(t * 0.7f + g.Id * 0.3f, 1f);
@@ -237,7 +237,7 @@ namespace Arena
                     PvFloor();
                 }
                 if (Game.GadgetTimed(g.Kind) && !g.Flying && g.Left < Game.GadgetTime(g.Kind) - 0.05f)  // part used: what's left as a thin arc
-                    Arc(ground, 17f, 2f, ring.WithAlpha(0.7f), 18, -Mathf.PI / 2f, MathX.Tau * Mathf.Clamp01(g.Left / Game.GadgetTime(g.Kind)));
+                    IndClock(ground, 17f, 2f, ring.WithAlpha(0.7f), Mathf.Clamp01(g.Left / Game.GadgetTime(g.Kind)), 18);
                 else if (!g.Flying && g.Uses > 0 && g.Uses < Game.GadgetUses(g.Kind))  // uses spent: a pip for each left
                     for (int i = 0; i < g.Uses; i++)
                         Circle(ground + new V2((i - (g.Uses - 1) * 0.5f) * 6f, 15f), 2f, ring, 6);
@@ -260,7 +260,7 @@ namespace Arena
                         float f = Mathf.Repeat(t * 1.1f + i / 3f, 1f);
                         Arc(p.Disp + new V2(0f, -f * 34f), r + 4f + f * 6f, 1.8f, GadgetCyan.WithAlpha(0.5f * (1f - f)), 28);
                     }
-                    Arc(p.Disp, r + 4f, 2.6f, GadgetCyan.WithAlpha(0.9f), 30, -Mathf.PI / 2f, MathX.Tau * prog);
+                    IndClock(p.Disp, r + 4f, 2.6f, GadgetCyan.WithAlpha(0.9f), prog, 30);
                 }
                 DrawLodestoneShape(p.Disp + V2.FromAngle(p.Aim + 2.1f) * (r + 9f), 5.5f, 1f, t * 2f);
                 return;
@@ -297,7 +297,7 @@ namespace Arena
                     float d0 = r + 10f + (1f - f) * 70f;
                     Line(p.Disp + dir * d0, p.Disp + dir * (d0 - 9f), 2f, MagSteel.WithAlpha(0.5f * f));
                 }
-                Arc(p.Disp, r + 4f, 2.4f, MagRed.WithAlpha(0.85f), 30, -Mathf.PI / 2f, MathX.Tau * Mathf.Clamp01(p.GadgetLeft / Game.MagnetTime));
+                IndClock(p.Disp, r + 4f, 2.4f, MagRed.WithAlpha(0.85f), Mathf.Clamp01(p.GadgetLeft / Game.MagnetTime), 30);
             }
             float side = p.Aim + 2.1f;
             V2 at = p.Disp + V2.FromAngle(side) * (r + 9f);

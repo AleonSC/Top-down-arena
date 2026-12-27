@@ -103,8 +103,7 @@ namespace Arena
 
             // time left, draining from the top
             float rem = Mathf.Clamp01(p.VortexT / Game.VortexTime);
-            Arc(c, R + 12f, 3f, VxPale.WithAlpha(0.12f * A), 64);
-            Arc(c, R + 12f, 3f, VxPale.WithAlpha(0.85f * A), 64, -MathX.Pi / 2f, MathX.Tau * rem);
+            IndRing(c, R + 12f, 3f, VxPale.WithAlpha(0.12f * A), 3f, VxPale.WithAlpha(0.85f * A), rem, 64);
         }
 
         /// The wind-up: a dashed ring of dust closing in from 1.5 R to R (k 0..1).

@@ -202,8 +202,7 @@ namespace Arena
                 full = rdFull[p.Id] = Mathf.Max(p.RocketT, Game.RocketTime > p.RocketT ? Game.RocketTime : Game.RocketTimeMastered);
             float r = p.Def.BodyR + 11f, left = Mathf.Clamp01(p.RocketT / full);
             bool warn = p.RocketT < 2.5f && Mathf.Repeat(t * 6f, 1f) < 0.5f;
-            Arc(p.Disp, r, 3f, Rgba.Gold.WithAlpha(0.18f), 32);
-            Arc(p.Disp, r, 3f, (warn ? RdRed : Rgba.Gold).WithAlpha(0.9f), 32, -MathX.Pi / 2f, MathX.Tau * left);
+            IndRing(p.Disp, r, 3f, Rgba.Gold.WithAlpha(0.18f), 3f, (warn ? RdRed : Rgba.Gold).WithAlpha(0.9f), left, 32);
             V2 chip = p.Disp + new V2(0f, -p.Def.BodyR - 34f);  // the ∞ chip: infinite ammo
             Quad(chip + new V2(-15f, -9f), chip + new V2(15f, -9f), chip + new V2(15f, 9f), chip + new V2(-15f, 9f), new Rgba(0.08f, 0.07f, 0.04f, 0.75f));
             Arc(chip + new V2(-5f, 0f), 4.5f, 2f, Rgba.Gold, 16);

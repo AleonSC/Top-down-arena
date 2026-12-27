@@ -77,7 +77,7 @@ namespace Arena
                 DrawRune(c + V2.FromAngle(a) * (R * (1f - 0.75f * ph)), 4.5f * (1f - 0.6f * ph), a + t * 2f, ArcGold.WithAlpha(0.85f * (1f - ph) * late));
             }
             Arc(c, R, 2.4f, ArcViolet.WithAlpha(0.8f * late), 48);  // the rim, and its time running out round it
-            Arc(c, R + 7f, 2f, ArcGold.WithAlpha(0.75f), 48, -MathX.Pi / 2f, MathX.Tau * life);
+            IndClock(c, R + 7f, 2f, ArcGold.WithAlpha(0.75f), life, 48);
             int caught = Mathf.Min((int)z.Aim, Game.RiftBurstPerMax);
             for (int k = 0; k < caught; k++)  // a gold pip for each enemy the collapse would count
             {

@@ -195,7 +195,7 @@ namespace Arena
                 float left = 1f - (since - hit) / stun;
                 if (left <= 0f)
                     continue;
-                Arc(e.Disp, e.Radius + 6f, 2.5f, BellGhost.WithAlpha(0.9f), 24, -MathX.Tau / 4f, MathX.Tau * left);
+                IndClock(e.Disp, e.Radius + 6f, 2.5f, BellGhost.WithAlpha(0.9f), left, 24, -MathX.Tau / 4f);
                 float k = Mathf.Repeat(since * 2f + e.Id * 0.37f, 1f), rr = e.Radius + 10f + k * 8f;  // sound rippling off it
                 float side = Mathf.Atan2(right.Y, right.X);
                 Arc(e.Disp, rr, 1.5f, BellGhost.WithAlpha(0.8f * (1f - k)), 6, side - 0.5f, 1f);

@@ -220,7 +220,7 @@ namespace Arena
             if (z.BoltsLeft > 0 && z.GunCd > 0f)
             {
                 float frac = 1f - Mathf.Clamp01(z.GunCd / Game.BaReload);
-                Arc(c, 60f, 3f, Game.BaGold.WithAlpha(0.9f), 36, -MathX.Pi * 0.5f, MathX.Tau * frac);
+                IndClock(c, 60f, 3f, Game.BaGold.WithAlpha(0.9f), frac, 36, -MathX.Pi * 0.5f);
             }
         }
 

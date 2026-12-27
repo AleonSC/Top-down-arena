@@ -44,8 +44,7 @@ namespace Arena
             {
                 bool low = p.CrushMeter < Game.CrushMinOn;
                 Rgba mc = p.CrushOn ? (low ? ArcViolet.Mix(CrushRed, 0.65f) : ArcViolet) : low ? CrushRed : ArcGold;
-                Arc(p.Disp, r + 9f, 2.5f, mc.WithAlpha(0.15f * col.A), 32);
-                Arc(p.Disp, r + 9f, 2.5f, mc.WithAlpha(0.9f * col.A), 32, -MathX.Pi / 2f, MathX.Tau * Mathf.Clamp01(p.CrushMeter));
+                IndRing(p.Disp, r + 9f, 2.5f, mc.WithAlpha(0.15f * col.A), 2.5f, mc.WithAlpha(0.9f * col.A), Mathf.Clamp01(p.CrushMeter), 32);
             }
             if (p.ArrayT > 0f)  // Runic Array: the rift behind you
                 DrawArrayRift(p, t);
@@ -747,7 +746,7 @@ namespace Arena
                 Line(z.Pos + d * (ir + 6f), z.Pos + d * (ir + 6f + l), 1f, ArcViolet.WithAlpha(0.4f * a * tr));
             }
             Arc(z.Pos, ir * 0.35f, 1.4f, ArcViolet.WithAlpha(0.6f * a), 24, t, MathX.Tau * 0.7f);
-            Arc(z.Pos, r + 6f, 2f, ArcGold.WithAlpha(0.7f * a), 64, -MathX.Pi / 2f, MathX.Tau * Mathf.Clamp01(z.T / Mathf.Max(0.01f, z.Duration)));  // its time left
+            IndClock(z.Pos, r + 6f, 2f, ArcGold.WithAlpha(0.7f * a), Mathf.Clamp01(z.T / Mathf.Max(0.01f, z.Duration)), 64);  // its time left
         }
 
         static float SigilEase(float x) => 1f - (1f - x) * (1f - x) * (1f - x);
@@ -898,7 +897,7 @@ namespace Arena
                 DrawSigilRune(v0, 6.5f * s, rot - MathX.Pi / 4f, 0, ArcGold.WithAlpha(fl));
                 DrawSigilRune(v1, 6.5f * s, rot + MathX.Tau / 3f - MathX.Pi / 4f, 1, ArcGold.WithAlpha(fl));
                 DrawSigilRune(v2, 6.5f * s, rot + 2f * MathX.Tau / 3f - MathX.Pi / 4f, 2, ArcGold.WithAlpha(fl));
-                Arc(at, 37f * s, 2f, ArcGold.WithAlpha(0.75f), 40, -MathX.Pi / 2f, MathX.Tau * (1f - h / Game.SigilHold));  // its time left
+                IndClock(at, 37f * s, 2f, ArcGold.WithAlpha(0.75f), 1f - h / Game.SigilHold, 40);  // its time left
                 return;
             }
             float v = Mathf.Clamp01((h - Game.SigilHold) / Game.SigilBreak), br = a0 + Game.SigilHold * 0.5f;  // break: shards fly out
@@ -940,7 +939,7 @@ namespace Arena
                     Circle(at, Game.SanctumRuneR, ArcGold.WithAlpha(0.12f * a), 16);
                     DrawRune(at, 8f, t * 1.5f + k, ArcGold.WithAlpha(a));
                 }
-            Arc(z.Pos, r + 5f, 2f, ArcGold.WithAlpha(0.6f * a), 56, -MathX.Pi / 2f, MathX.Tau * Mathf.Clamp01(z.T / Mathf.Max(0.01f, z.Duration)));
+            IndClock(z.Pos, r + 5f, 2f, ArcGold.WithAlpha(0.6f * a), Mathf.Clamp01(z.T / Mathf.Max(0.01f, z.Duration)), 56);
         }
 
         static readonly Rgba CrushRed = new Rgba(1f, 0.33f, 0.41f);
@@ -1031,8 +1030,7 @@ namespace Arena
                 DrawRune(c + V2.FromAngle(a) * (R + 20f), 5f * (1f + 0.15f * Mathf.Sin(t * 5f + k)), up ? Mathf.Sin(t + k) * 0.3f : a + t, ArcGold.WithAlpha(0.9f * flick));
                 EfCardEnd(up);
             }
-            Arc(c, R + 30f, 2f, main.WithAlpha(0.15f), 48);  // the force meter, hugging the grip
-            Arc(c, R + 30f, 2.5f, (low ? CrushRed : ArcGold).WithAlpha(0.85f), 48, -MathX.Pi / 2f, MathX.Tau * Mathf.Clamp01(meter));
+            IndRing(c, R + 30f, 2f, main.WithAlpha(0.15f), 2.5f, (low ? CrushRed : ArcGold).WithAlpha(0.85f), Mathf.Clamp01(meter), 48);  // the force meter, hugging the grip
             bool core = EfCard(c, R * 0.8f + 12f);
             DrawRune(c, 7f + 1.5f * Mathf.Sin(t * 6f), t * 3f, ArcGold.WithAlpha(flick));
             EfCardEnd(core);
