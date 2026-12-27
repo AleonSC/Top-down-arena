@@ -38,10 +38,13 @@ namespace Arena
         {
             if (!game.ExpandingOn)
                 return;
+            VaultReady();
             float t = game.AnimT;
             for (int i = 0; i < game.MysteryDoors.Count; i++)
                 DrawMysteryDoor(game.MysteryDoors[i], t, i * 1.7f, -1f);
         }
+
+        internal static System.Func<ArenaApp, MysteryDoor, float, float, float, bool> mysteryMock;  // (Tools/Preview/ShotDoorMock.cs: the looks that weren't picked)
 
         /// One door: the Hologram look the owner picked (Nov 17), made to stand out from the cyan walls: a dark plate that hides the wall
         /// behind it, a bright magenta-violet field with drifting scan lines, corner brackets that reach past the wall, a soft halo and a
@@ -50,6 +53,10 @@ namespace Arena
         /// "?" and the halo fade, and the plate splits into six slats that fold flat into the wall line, the middle ones first.
         void DrawMysteryDoor(MysteryDoor d, float t, float seed, float age)
         {
+            if (mysteryMock != null && mysteryMock(this, d, t, seed, age))
+                return;
+            if (PvMysteryVault(d, t, seed, age))
+                return;  // (the 3D view: the vault in light, Views/Models/MysteryVault.cs)
             V2 c = d.Pos, along = d.Vertical ? new V2(0f, 1f) : new V2(1f, 0f), across = d.Vertical ? new V2(1f, 0f) : new V2(0f, 1f);
             float half = Rooms.DoorW / 2f, wt = Rooms.WallT / 2f + 4f;
             float pulse = 0.75f + 0.25f * Mathf.Sin(t * 3f + seed);
@@ -64,7 +71,7 @@ namespace Arena
                 Quad(c - along * (half + 18f) - across * (wt + 18f), c + along * (half + 18f) - across * (wt + 18f), c + along * (half + 18f) + across * (wt + 18f), c - along * (half + 18f) + across * (wt + 18f));
             }
             if (PvMysteryDoorModel(d, t, seed, age, ink, pulse, flick, brackets, clamp, mark))
-                return;  // (a camera view: its 3D model, Views/Models/MysteryDoorModel.cs)
+                return;  // (a camera view without it: plain blocks, Views/Models/MysteryDoorModel.cs)
             if (brackets > 0f)
             {
                 float b = 14f, ob = wt + 7f - clamp * 0.6f;  // the corner brackets, past the wall on both sides (clamping in as it opens)
@@ -649,10 +656,11 @@ namespace Arena
             if (me == null || !game.ExpandingOn || game.MysteryDoors.Count == 0)
                 return;
             int near = me.Downed ? -1 : game.MysteryNear(me.Pos);
+            bool tall = pvView && pvCamReady && !pvEye;  // (the 3D view: the tags stand over the door, not on its face)
             for (int i = 0; i < game.MysteryDoors.Count; i++)
             {
                 var d = game.MysteryDoors[i];
-                V2 at = ToUi(d.Pos);
+                V2 at = tall ? PvToUi(d.Pos, PvWallH + 6f) + new V2(0f, 8f) : ToUi(d.Pos);
                 bool saved = d.Saver != 0, mine = d.Saver == game.MyId;
                 bool afford = game.SpendableVectors(me) >= d.Price;
                 if (i == near)
@@ -661,7 +669,10 @@ namespace Arena
                     string text = open + "  OPEN  " + d.Price + " VECTORS   ·   " + save + (mine ? "  UNSAVE" : saved ? "  SAVED" : "  SAVE");
                     V2 over = ToUi(me.Disp);  // (over you, not over the door it would hide)
                     var r = new Rect(over.X - 130f, over.Y - 78f, 260f, 22f);
+                    if (tall && !d.Vertical && at.Y < over.Y - 40f)  // (a door above you on the screen: over it)
+                        r = new Rect(at.X - 130f, Mathf.Max(24f, at.Y - (afford ? 44f : 58f)), 260f, 22f);
                     var tr = new Rect(r.x, r.y - 18f, r.width, 15f);  // its tier over the keys
+                    Ui.Pill(new Rect(r.x + 24f, tr.y - 1f, r.width - 48f, tr.height + 1f), new Color(0f, 0f, 0f, 0.6f));
                     Ui.Label(tr, "TIER " + MysteryTierName(d.Tier) + "  ·  " + MysteryTierBlurb(d.Tier), 10, MysteryTierColor(d.Tier), TextAnchor.MiddleCenter, true);
                     Ui.Pill(r, afford ? new Color(0.95f, 0.35f, 1f, 0.92f) : new Color(0f, 0f, 0f, 0.65f));
                     Ui.Label(r, text, 11, afford ? new Color(0.1f, 0.03f, 0.12f) : new Color(1f, 0.45f, 0.42f), TextAnchor.MiddleCenter, true);
