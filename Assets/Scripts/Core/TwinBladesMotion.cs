@@ -2,14 +2,14 @@ using System;
 
 namespace Arena
 {
-    /// The Twin Blades' Crescent Waltz as motion (Docs/Mockups/twin-blades-rework.html, Crescent Waltz): the five chain steps and
-    /// Twin Fang as key poses for both hands, timed from the click. The host times each step's hits from these numbers
-    /// (TwinBlades.cs) and each screen draws the pose from them (Game/TwinBladesLook.cs), so the sabres are where the hits say.
-    ///   1 Rising Cut     right hand, a diagonal cut           4 Pirouette       a reverse turn, both arms out
-    ///   2 Falling Cut    left hand, the mirror cut            5 Crescent Shear  both raised behind, a 200 degree crossing sweep
-    ///   3 Double Jab     a thrust with each hand              Twin Fang (alt)   both sabres thrown, spinning after the cursor
+    /// The Twin Blades' Crescent Waltz as motion (Docs/TwinBlades3D.md): the five chain steps and Twin Fang, timed from the click.
+    /// The host times each step's hits from these numbers (TwinBlades.cs). The key poses for both hands are the view from above's and the
+    /// Rubber Chicken's (Game/TwinBladesLook.cs); the 3D view has its own, timed the same (Game/Views/Models/TwinMoves.cs).
+    ///   1 Cross Draw     both out of a cross at the hips        4 Rising Spiral  twice round, the blades climbing
+    ///   2 Rise and Fall  the left hand up, the right down       5 Moonfall       over them, both points into the floor
+    ///   3 Low Reaper     once round at the ankles               Twin Fang (alt)  both sabres thrown, spinning after the cursor
     /// A hand's pose is its angle off the aim and distance from the body's centre (positive angles turn clockwise on screen, so the
-    /// right hand sits at +), and its blade's angle off the aim. Tw twists the shoulders; Sp turns the whole body (the Pirouette).
+    /// right hand sits at +), and its blade's angle off the aim. Tw twists the shoulders; Sp turns the whole body.
     public static class TwinBladesMotion
     {
         public struct Pose { public float Ra, Rr, Rb, La, Lr, Lb, Tw, Sp; }
@@ -22,6 +22,8 @@ namespace Arena
             public float Dur;    // seconds the move plays
             public float Next;   // the share of Dur after which the next press counts (1: the chain ends here)
             public float Fwd;    // px the swordsman steps forward with it (their own game moves them)
+            public float FwdAt, FwdFor;  // s: when it begins to, and for how long
+            public float[] Hits;  // s: when each of its hits lands
             public float HotR0, HotR1, HotL0, HotL1;  // the shares of Dur when each blade is cutting (its trail is drawn)
             internal Key[] Keys;
             internal Pose Entry, Exit;  // where it starts (the step before's end), and its end turned back into one turn
@@ -41,17 +43,17 @@ namespace Arena
 
         public static readonly Step[] Steps =
         {
-            new Step { Name = "Rising Cut", Dur = 0.26f, Next = 0.7f, Fwd = 12f, HotR0 = 0.3f, HotR1 = 0.7f, HotL0 = 2f, HotL1 = 2f, Keys = new[] {
-                K(0.3f, P(1.25f, 16f, 2.1f, -0.8f, 16f, -0.55f, 0.3f)), K(0.66f, P(-1.1f, 24f, -1.75f, -0.75f, 16f, -0.5f, -0.3f)), K(1f, P(-0.95f, 22f, -1.4f, -0.8f, 16f, -0.55f, -0.25f), 1) } },
-            new Step { Name = "Falling Cut", Dur = 0.26f, Next = 0.7f, Fwd = 12f, HotR0 = 2f, HotR1 = 2f, HotL0 = 0.3f, HotL1 = 0.7f, Keys = new[] {
-                K(0.3f, P(0.8f, 16f, 0.55f, -1.25f, 16f, -2.1f, -0.3f)), K(0.66f, P(0.75f, 16f, 0.5f, 1.1f, 24f, 1.75f, 0.3f)), K(1f, P(0.8f, 16f, 0.55f, 0.95f, 22f, 1.4f, 0.25f), 1) } },
-            new Step { Name = "Double Jab", Dur = 0.34f, Next = 0.8f, Fwd = 15f, HotR0 = 0.16f, HotR1 = 0.36f, HotL0 = 0.48f, HotL1 = 0.68f, Keys = new[] {
-                K(0.12f, P(0.55f, 13f, 0.12f, -0.55f, 13f, -0.12f)), K(0.3f, P(0.1f, 37f, 0.02f, -0.55f, 13f, -0.12f, -0.25f), 1), K(0.44f, P(0.55f, 14f, 0.15f, -0.45f, 14f, -0.12f)),
-                K(0.62f, P(0.55f, 14f, 0.15f, -0.1f, 37f, -0.02f, 0.25f), 1), K(1f, P(0.6f, 16f, 0.25f, -0.45f, 18f, -0.2f)) } },
-            new Step { Name = "Pirouette", Dur = 0.42f, Next = 0.85f, Fwd = 24f, HotR0 = 0.18f, HotR1 = 0.85f, HotL0 = 0.18f, HotL1 = 0.85f, Keys = new[] {
-                K(0.15f, P(1.4f, 21f, 1.5f, -1.4f, 21f, -1.5f, 0f, 0.4f)), K(0.85f, P(1.4f, 23f, 1.55f, -1.4f, 23f, -1.55f, 0f, -MathX.Tau), 2), K(1f, P(1.15f, 20f, 1.25f, -1.15f, 20f, -1.25f, 0f, -MathX.Tau - 0.12f), 1) } },
-            new Step { Name = "Crescent Shear", Dur = 0.52f, Next = 1f, Fwd = 18f, HotR0 = 0.42f, HotR1 = 0.64f, HotL0 = 0.42f, HotL1 = 0.64f, Keys = new[] {
-                K(0.4f, P(2.25f, 16f, 2.85f, -2.25f, 16f, -2.85f)), K(0.62f, P(-0.85f, 24f, -1.35f, 0.85f, 24f, 1.35f), 1), K(1f, P(-0.7f, 22f, -1.1f, 0.7f, 22f, 1.1f), 1) } },
+            new Step { Name = "Cross Draw", Dur = 0.3f, Next = 0.2f / 0.3f, Fwd = 14f, FwdAt = 0.04f, FwdFor = 0.09f, Hits = new[] { 0.095f, 0.12f }, HotR0 = 0.2f, HotR1 = 0.46f, HotL0 = 0.2f, HotL1 = 0.46f, Keys = new[] {
+                K(0.2f, P(-0.6f, 14f, -1.9f, 0.6f, 14f, 1.9f)), K(0.44f, P(1.3f, 23f, 2f, -1.3f, 23f, -2f), 1), K(1f, P(1.15f, 20f, 1.6f, -1.15f, 20f, -1.6f), 1) } },
+            new Step { Name = "Rise and Fall", Dur = 0.42f, Next = 0.36f / 0.42f, Fwd = 24f, FwdAt = 0.03f, FwdFor = 0.24f, Hits = new[] { 0.09f, 0.24f }, HotR0 = 0.48f, HotR1 = 0.68f, HotL0 = 0.13f, HotL1 = 0.33f, Keys = new[] {
+                K(0.13f, P(0.8f, 16f, 0.55f, -1.25f, 16f, -2.1f, -0.3f)), K(0.31f, P(0.95f, 16f, 1.4f, 1.1f, 24f, 1.75f, 0.3f)), K(0.48f, P(1.3f, 16f, 2.2f, 0.7f, 20f, 1f, 0.3f)),
+                K(0.66f, P(-1.1f, 24f, -1.75f, -0.75f, 16f, -0.5f, -0.3f)), K(1f, P(-0.95f, 22f, -1.4f, -0.8f, 16f, -0.55f, -0.25f), 1) } },
+            new Step { Name = "Low Reaper", Dur = 0.46f, Next = 0.36f / 0.46f, Fwd = 16f, FwdAt = 0.06f, FwdFor = 0.24f, Hits = new[] { 0.22f }, HotR0 = 0.18f, HotR1 = 0.72f, HotL0 = 0.18f, HotL1 = 0.72f, Keys = new[] {
+                K(0.18f, P(1.2f, 20f, 1.4f, 0.75f, 20f, 0.85f, 0f, 0.4f)), K(0.72f, P(1.2f, 23f, 1.45f, 0.75f, 23f, 0.85f, 0f, -MathX.Tau), 2), K(1f, P(1f, 20f, 1.1f, -0.9f, 18f, -0.8f, 0f, -MathX.Tau), 1) } },
+            new Step { Name = "Rising Spiral", Dur = 0.56f, Next = 0.46f / 0.56f, Fwd = 22f, FwdAt = 0.06f, FwdFor = 0.24f, Hits = new[] { 0.17f, 0.32f }, HotR0 = 0.18f, HotR1 = 0.77f, HotL0 = 0.18f, HotL1 = 0.77f, Keys = new[] {
+                K(0.16f, P(1.4f, 21f, 1.5f, -1.4f, 21f, -1.5f, 0f, 0.4f)), K(0.77f, P(1.4f, 23f, 1.55f, -1.4f, 23f, -1.55f, 0f, -2f * MathX.Tau), 2), K(1f, P(1.15f, 20f, 1.25f, -1.15f, 20f, -1.25f, 0f, -2f * MathX.Tau - 0.12f), 1) } },
+            new Step { Name = "Moonfall", Dur = 0.78f, Next = 0.68f / 0.78f, Fwd = 62f, FwdAt = 0.1f, FwdFor = 0.38f, Hits = new[] { 0.5f }, HotR0 = 0.54f, HotR1 = 0.68f, HotL0 = 0.54f, HotL1 = 0.68f, Keys = new[] {
+                K(0.24f, P(2.3f, 15f, 2.9f, -2.3f, 15f, -2.9f)), K(0.54f, P(2.3f, 16f, 2.95f, -2.3f, 16f, -2.95f)), K(0.64f, P(0.25f, 30f, 0.05f, -0.25f, 30f, -0.05f), 3), K(1f, P(0.4f, 26f, 0.15f, -0.4f, 26f, -0.15f), 1) } },
         };
 
         /// Twin Fang's throw: the wind-up, the release, empty hands while the sabres fly (held at FangOpen), the catch (from FangCatch).

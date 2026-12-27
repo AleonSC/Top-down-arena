@@ -1,35 +1,30 @@
-# Twin Blades: a new chain for the 3D view (mockup)
+# Twin Blades: the Crescent Waltz in 3D
 
-Status: **mockup, waiting for the owner's pick** (Dec 2026). Nothing in the game uses it; the Twin Blades play as they did.
-Clips: `Tools/Preview/twin.sh <out>` (`ShotTwin.cs`). Poses: `Game/Views/Models/TwinMoves.cs`. The numbers below are proposals.
+Status: **built** (Dec 2026). The owner picked the chain and the spin from twelve moves and three speeds on a pick page.
+Rules: `Core/TwinBlades.cs`; timing: `Core/TwinBladesMotion.cs`; 3D poses: `Game/Views/Models/TwinMoves.cs`. Clips: `Tools/Preview/twin.sh <out>`.
 
-**Why:** today's five steps are flat poses made for the view from above. In 3D the whole body can cut, leap and turn.
+**Why:** the old five steps were flat poses made for the view from above. In 3D the whole body can cut, leap and turn.
 
-## The moves (the owner builds a chain of up to six)
+## The chain
 
-| Move | Damage | Next after | Reach and effect |
+| Step | Damage | Next after | Reach and effect |
 |---|---|---|---|
-| Cross Draw | 2 x 10 | 0.20 s | front |
-| Rise and Fall | 2 x 16 | 0.36 s | front |
-| Needle Rush | 2 x 14 | 0.32 s | dashes 96 px through enemies |
-| Low Reaper | 22 | 0.36 s | all round, trips (0.4 s in the air) |
-| Scissor | 26 | 0.28 s | front, pulls in 26 px |
-| Rising Spiral | 2 x 14 | 0.46 s | all round, launches (0.7 s) |
-| Butterfly | 2 x 14 | 0.48 s | all round, 40 px forward |
-| Saw Wheel | 3 x 10 | 0.48 s | a line, 120 px forward |
-| Crescent Shear | 44, wave 30 | 0.52 s | wide front |
-| Moonfall | 60 | 0.68 s | 100 px circle, launches (0.5 s) |
-| Thousand Cuts | 8 x 8, 24 | 0.88 s | front |
-| Tempest | 6 x 9, 20 | 0.78 s | all round, pulls in |
+| 1 Cross Draw | 2 x 10 | 0.20 s | 92 px front |
+| 2 Rise and Fall | 2 x 16 | 0.36 s | 92 px front |
+| 3 Low Reaper | 22 | 0.36 s | 96 px all round, trips (0.4 s in the air) |
+| 4 Rising Spiral | 2 x 14 | 0.46 s | 92 px all round, launches (0.7 s) |
+| 5 Moonfall | 60 | 0.68 s | 62 px leap, 100 px circle, launches (0.5 s) |
 
-Today's chain: 156 damage in 1.5 s (103 a second).
+162 damage in 2.06 s (79 a second; hits on enemies in the air do 25% more). The old chain: 156 in 1.5 s (103).
+
+- A launched enemy normally can't go up again until 1.5 s after it lands. The Spiral and the Moonfall ignore that, or the Low Reaper's
+  trip would use up their launches. The Low Reaper obeys it.
+- The +1 upgrade: a crescent (30) off the Spiral and the Moonfall each. (The old chain's Shear had one for free.)
 
 ## Twin Fang (alt fire)
 
-It stays as it is (owner), but spins faster for more damage: the same 12 a cut, more often. Today a cut every 0.2 s (60 a second);
-options 0.13 s (90) and 0.1 s (120).
+As it was, spinning twice as fast: 12 a cut every 0.1 s, 120 a second (it was 60).
 
-## Once picked
+## Not picked
 
-Build the chain in `Core/TwinBlades.cs` and `TwinBladesMotion.cs`, drive the picked poses from its steps, drop the other moves, set
-`FangRehit` (a constant again) and `FangSpinRate`, and update the README, the bot's reach and the `twinblades` suite.
+Needle Rush, Scissor, Butterfly, Saw Wheel, Crescent Shear, Thousand Cuts, Tempest: their poses are in git (commit e66df6bc, `TwinMoves.cs`).

@@ -2,12 +2,12 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Twin Blades' Crescent Waltz, held and swung (Docs/Mockups/twin-blades-rework.html; the motion is Core/TwinBladesMotion.cs,
-    /// which the host also times the hits from). The Knight's model leaves its arms and sword out with the Twin Blades; this draws
+    /// The Twin Blades' Crescent Waltz, held and swung (the motion is Core/TwinBladesMotion.cs, which the host also times the hits from).
+    /// In the 3D view the hands, the sabres and their light are Views/Models/TwinMoves.cs's; the rest here is for the view from above and the skins. The Knight's model leaves its arms and sword out with the Twin Blades; this draws
     /// both arms, a pauldron on each shoulder, a curved moon-white sabre in each glove and their shadows:
     ///   - held at the ready, breathing (DrawTwinIdle, from the player loop);
     ///   - each chain step (FxKind.TwinStep, its Radius = the swordsman's id * 10 + the step), played from its age with a pale
-    ///     trail off each cutting blade (DrawTwinStepFx); the Shear's crescent is an ordinary sword wave;
+    ///     trail off each cutting blade (DrawTwinStepFx); the +1 upgrade's crescents are ordinary sword waves;
     ///   - Twin Fang: the wind-up and release (FxKind.TwinFang, DrawTwinFangFx), then empty hands while both sabres spin as
     ///     one pinwheel where the host says they are (Player.FangOut, FangAt; smoothed here, DrawFangPair), then the catch.
     /// Five diamonds over the swordsman's head show the chain (DrawTwinPips), and a ring under your own feet fills as Twin Fang
@@ -52,8 +52,11 @@ namespace Arena
             bool windUp = fang != null && fang.T < TwinBladesMotion.FangRelease;
             if (p.FangOut >= 2)
                 DrawFangPair(p);
-            if (p.FangOut == 0 && fang == null && TmSabres(p))
-                return;  // (the mockup's moves: Views/Models/TwinMoves.cs)
+            if (TmSabres(p))  // (the 3D view: Views/Models/TwinMoves.cs)
+            {
+                DrawTwinPips(p, t);
+                return;
+            }
             if (windUp || step != null && p.FangOut == 0)
                 return;  // the effect draws the move
             Rgba arm = p.Def.Color;
@@ -98,7 +101,7 @@ namespace Arena
                     v.TrailN = 0;
                 }
                 v.Shown = dt > 0f ? v.Shown + (p.FangAt - v.Shown) * (1f - Mathf.Exp(-dt * 20f)) : p.FangAt;
-                v.Spin -= dt * Game.FangSpinRate * TmSpin;
+                v.Spin -= dt * Game.FangSpinRate;
                 for (int i = Mathf.Min(v.TrailN, v.Trail.Length - 1); i > 0; i--)
                     v.Trail[i] = v.Trail[i - 1];
                 v.Trail[0] = v.Shown;
@@ -119,7 +122,7 @@ namespace Arena
             if (!fangViews.TryGetValue(p.Id, out v))
                 return;
             V2 c = v.Shown;
-            float spin = v.Spin != 0f ? v.Spin : -Time.time * Game.FangSpinRate, reach = 8f + TwinBladesMotion.BladeLen, blur = Mathf.Min(1.5f * TmSpin, 2.6f);
+            float spin = v.Spin != 0f ? v.Spin : -Time.time * Game.FangSpinRate, reach = 8f + TwinBladesMotion.BladeLen, blur = 2.6f;
             for (int i = 1; i < v.TrailN; i++)  // the streak behind it
             {
                 float k = 1f - (float)i / v.TrailN;
@@ -161,6 +164,8 @@ namespace Arena
                 Effect fang;
                 if (TwinFxOf(id, out fang) != fx)
                     return;  // a newer step (or a throw) by the same player has taken over
+                if (TmOn(owner))
+                    return;  // (TwinMoves.cs)
             }
             var s = TwinBladesMotion.Steps[step - 1];
             chickenOn = IsChicken(owner);
@@ -231,7 +236,7 @@ namespace Arena
             {
                 Effect fang;
                 TwinFxOf(id, out fang);
-                if (fang != fx)
+                if (fang != fx || TmOn(owner))
                     return;
             }
             if (fx.T >= TwinBladesMotion.FangRelease)

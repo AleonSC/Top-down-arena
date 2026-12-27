@@ -30,7 +30,7 @@ namespace Arena
             KtFootR = 17,        // R: its right foot (x, y, up)
             KtFootL = 20,        // L: its left
             KtCut = 23,          // e: how much light the blade leaves
-            TmBlade = 24,        // B: the way the left hand's sabre points (the Twin Blades' mockup: TwinMoves.cs)
+            TmBlade = 24,        // B: the way the left hand's sabre points (the Twin Blades: TwinMoves.cs)
             TmCut = 26,          // E: how much light that one leaves
             KtN = 27;
         const string KtNames = "hhhbbglllyprucnwsRRRLLLeBBE";
@@ -151,6 +151,7 @@ namespace Arena
             public int Step, Count = -1;
             public float At, Clock = -99f, Aim;
             public V2 Disp;
+            public byte Fang;     // the Twin Blades: Player.FangOut as last seen (TwinMoves.cs)
             public bool Stepped;  // it is in (or just out of) a step
             public readonly List<KtPath> Path = new List<KtPath>(), Path2 = new List<KtPath>();  // (2: a left hand's sabre, TwinMoves.cs)
             public float Legs = 0.45f;  // s into a step its feet are the move's own

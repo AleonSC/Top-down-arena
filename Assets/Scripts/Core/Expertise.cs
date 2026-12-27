@@ -173,9 +173,9 @@ namespace Arena
             {
                 case Sfx.TwinCut1: return Sfx.ChickCut1;
                 case Sfx.TwinCut2: return Sfx.ChickCut2;
-                case Sfx.TwinJab: return Sfx.ChickJab;
+                case Sfx.TwinDraw: return Sfx.ChickDraw;
                 case Sfx.TwinSpin: return Sfx.ChickSpin;
-                case Sfx.TwinShear: return Sfx.ChickShear;
+                case Sfx.TwinMoonfall: return Sfx.ChickMoonfall;
                 case Sfx.TwinHit: return Sfx.ChickHit;
                 case Sfx.TwinHitHeavy: return Sfx.ChickHitHeavy;
                 case Sfx.TwinThrow: return Sfx.ChickThrow;
