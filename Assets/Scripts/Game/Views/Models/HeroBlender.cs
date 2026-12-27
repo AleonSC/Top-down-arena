@@ -36,7 +36,9 @@ namespace Arena
         static BmModel HeroOf(Kit kit) => HeroBlender ? BmModel.Get(HeroNames[(int)kit]) : null;
 
         // Which way each hand's thumb points while this figure is drawn (along what it holds, away from its butt)
-        Vector3 heroRodR = Vector3.right, heroRodL = Vector3.right;
+        Vector3 heroRodR = Vector3.right, heroRodL = Vector3.right, heroElbowR;  // (and which way its right elbow points; zero: down and out)
+        float heroBrace;  // 0-1: braced behind a drawn bow (hips low and back over the rear foot, chest up, the jaw to the string)
+        float heroTwist = float.NaN;  // how far the chest is turned; NaN: by what its hands do
 
         /// The whole figure posed, in model units (MsHero's); false: none made in Blender.
         bool BmHero(Player p, int role, Vector3 rh, Vector3 lh, bool arms, bool pads, float t)
@@ -65,6 +67,9 @@ namespace Arena
             float bob = rise * (robed ? 0.7f : 1f), breath = 0.3f * Mathf.Sin(t * 2.2f + p.Id), turned = legs * 0.35f;  // (turned: how much of its legs' turn its hips take)
             var body = WpBodyOf(p.Id);
             float twist = arms ? Mathf.Clamp((lh.x - rh.x) * 0.018f, -0.3f, 0.3f) : HeroSwing(body), lean = 0.03f + 0.10f * mv.X * amt;
+            if (!float.IsNaN(heroTwist))
+                twist = heroTwist;
+            bob -= BowCrouch * heroBrace; lean -= 0.05f * heroBrace;
             float step = SwingLunge(p, out int stepOn) * (1f - 0.6f * amt);  // (into a swing: a foot forward, the hips low behind it, the chest over it; Bodies.cs)
             lean += 0.2f * step; bob -= 1.8f * step;
             float tuck = DodgeTuck(p);  // (rolling, flipping or bounding: DodgeLook.cs)
@@ -72,9 +77,9 @@ namespace Arena
             V2 pull = FlailPull(p);  // (leaning back against a swung heart: HeartFlailLook.cs)
             float pullOn = pull.Dot(mDir), pullSide = pull.Dot(mSide);
             lean -= 0.34f * pullOn; bob -= 1.6f * pull.Length;
-            var hips = bmRoot.Turn(V3(0f, 0f, 17.5f), 0.04f * mv.X * amt + 0.05f * step, twist * (0.35f + 0.25f * step) + 0.10f * swing * amt + turned, -0.06f * mv.Y * amt + 0.16f * pullSide, V3(3.6f * step - 1.8f * pullOn, -1.8f * pullSide, bob));
+            var hips = bmRoot.Turn(V3(0f, 0f, 17.5f), 0.04f * mv.X * amt + 0.05f * step, twist * (0.35f + 0.25f * step) + 0.10f * swing * amt + turned, -0.06f * mv.Y * amt + 0.16f * pullSide, V3(3.6f * step - 1.8f * pullOn - 1.3f * heroBrace, -1.8f * pullSide, bob));
             var chest = hips.Turn(V3(0f, 0f, 18.5f), lean, twist * 0.65f - 0.14f * swing * amt - turned, 0.2f * pullSide, V3(0f, 0f, breath));
-            var head = chest.Turn(V3(0f, 0f, 36f), -lean * 0.8f, -twist, 0.04f * mv.Y * amt);
+            var head = chest.Turn(V3(0f, 0f, 36f), -lean * 0.8f, -twist, 0.04f * mv.Y * amt + 0.13f * heroBrace);
             var kt = KtOf(p);  // (the Katana's moves: KatanaMoves.cs)
             float ktLegs = kt == null || !kt.Stepped ? 0f : 1f - Mathf.Clamp01((juiceClock - kt.At - kt.Legs) / 0.12f);
             if (kt != null)
@@ -269,7 +274,7 @@ namespace Arena
             d = d.normalized;
             Vector3 across = d - rod * Vector3.Dot(d, rod) + V3(0f, -s * 0.18f, -0.18f);  // (the way the fist points: the arm's, square to what it holds)
             across = (across - rod * Vector3.Dot(across, rod)).normalized;
-            Vector3 wrist = at - (across * 0.75f + d * 0.25f).normalized * (3.3f * thick), bend = V3(-0.7f, s * 0.55f, -0.9f);
+            Vector3 wrist = at - (across * 0.75f + d * 0.25f).normalized * (3.3f * thick), bend = s > 0 && heroElbowR.sqrMagnitude > 0.01f ? heroElbowR : V3(-0.7f, s * 0.55f, -0.9f);
             float far = Mathf.Max(0.1f, (wrist - sh).magnitude), stretch = Mathf.Max(1f, far / 23.9f), half = 12f * stretch;
             Vector3 joint = BmKnee(sh, wrist, half, half, bend), up = (joint - sh).normalized, end = (wrist - joint).normalized;
             if (!fistOnly)

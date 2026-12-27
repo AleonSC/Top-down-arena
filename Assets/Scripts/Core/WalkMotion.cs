@@ -27,6 +27,7 @@ namespace Arena
         public readonly float[] Heel = new float[2];  // its toes down by this much (radians), its heel up
         public readonly bool[] Down = { true, true };
         public readonly V2[] Stand = { new V2(-0.4f, -5.8f), new V2(-0.4f, 5.8f) };  // where each stands (ahead, to its right)
+        public readonly float[] Turn = new float[2];  // and how far each is turned from the way it faces, standing (radians, to its right)
 
         public float Pace;         // units a second
         public float Heading;      // the way it's going (radians)
@@ -67,7 +68,7 @@ namespace Arena
             for (int i = 0; i < 2; i++)
             {
                 Foot[i] = Place(i, face, 1f, 1f) * unit;
-                Toes[i] = face + (i == 0 ? -Splay : Splay);
+                Toes[i] = face + (i == 0 ? -Splay : Splay) + Turn[i];
                 Up[i] = Heel[i] = 0f;
                 Down[i] = true;
             }
@@ -137,7 +138,7 @@ namespace Arena
             V2 dir = V2.FromAngle(Heading);
             for (int i = 0; i < 2; i++)
             {
-                float s = i == 0 ? -1f : 1f, facing = Moving || flying ? face + Legs : face, toes = facing + s * Splay;
+                float s = i == 0 ? -1f : 1f, facing = Moving || flying ? face + Legs : face, toes = facing + s * Splay + (Moving || flying ? 0f : Turn[i]);
                 V2 stand = Place(i, face, 1f, 1f), run = Place(i, face + Legs, 0.2f, wide), to = stand + (run - stand) * Going;
                 if (Down[i])
                 {
@@ -158,7 +159,7 @@ namespace Arena
                     else
                     {
                         Heel[i] *= 1f - Ease(20f, dt);
-                        bool worst = off.Length + 6f * turned >= (Foot[1 - i] * (1f / unit) - Place(1 - i, face, 1f, 1f)).Length + 6f * Math.Abs(MathX.WrapPi(Toes[1 - i] - face + s * Splay)) - 0.01f;
+                        bool worst = off.Length + 6f * turned >= (Foot[1 - i] * (1f / unit) - Place(1 - i, face, 1f, 1f)).Length + 6f * Math.Abs(MathX.WrapPi(Toes[1 - i] - face - Turn[1 - i] + s * Splay)) - 0.01f;
                         if ((off.Length > StandOff || turned > StandTurn) && (turned > StandHop || Down[1 - i] && worst))
                             PickUp(i, StandTime);
                     }

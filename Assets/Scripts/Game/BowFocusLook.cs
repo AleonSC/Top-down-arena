@@ -371,9 +371,10 @@ namespace Arena
                 MLine(a.X, a.Y, b.X, b.Y, 1.8f, MBone);
                 MLine(a.X, a.Y, g.X, g.Y, 0.9f, BowLeaf.WithAlpha(0.8f));
             }
-            R(Hx(0x4a3626), -3.6f, -10f, 7.2f, 19f);
-            R(Hx(0x2a1d12), -3.6f, -10f, 7.2f, 2f);
-            R(Hx(0x8a6a42), -3.6f, 5f, 7.2f, 1.5f);
+            R(Hx(0x59603f), -3.6f, -10f, 7.2f, 19f);
+            R(Hx(0x20252c), -3.6f, -10f, 7.2f, 2f);
+            R(Hx(0xe9eef0), -3.6f, -5f, 7.2f, 9f);
+            R(BowLeaf, -0.7f, -3f, 1.4f, 5f); R(BowLeaf, -2.5f, -1.2f, 5f, 1.4f);  // its cross
         }
 
         /// How far back the string (and the hand on it) is pulled, in the bow's units: 3 at rest, -6 at full draw.
@@ -458,7 +459,7 @@ namespace Arena
         }
 
         /// The held bow with the effects on (the hand's frame, scaled up by BowScale): a dark-outlined limb that flexes with
-        /// the draw, gold tips, a green grip wrap, the string, and the arrow on it once the swing has brought it there. While
+        /// the draw, a cam at each tip, white panels round the grip, the string, and the arrow on it once the swing has brought it there. While
         /// the Focus bar is up the bow glows gold and trembles.
         void DrawBowFlex(Player p)
         {
@@ -484,12 +485,15 @@ namespace Arena
             };
             if (gold > 0f)
                 Limb(8f, BowGold.WithAlpha(0.3f * gold));
-            Limb(4.2f, Hx(0x2a1d12));
-            Limb(2.8f, Hx(0x8a6a42));
-            Limb(0.8f, new Rgba(0.84f, 0.7f, 0.47f, 0.6f));
-            MCirc(tipX, -tipY, 1.5f, BowGold, 8); MCirc(tipX, tipY, 1.5f, BowGold, 8);
+            Limb(4.2f, Hx(0x20252c));
+            Limb(2.8f, Hx(0x59603f));
+            Limb(0.8f, Hx(0xe9eef0, 0.7f));
+            foreach (float s in new[] { -1f, 1f })  // the cams
+            {
+                MCirc(tipX, s * tipY, 2.2f, Hx(0x3c4450), 10); MCirc(tipX, s * tipY, 1.2f, BowLeaf, 8);
+            }
             float gx = 18f - 2f * c - 1.6f;
-            MRect(gx - 1.6f, -3.4f, 3.4f, 6.8f, Hx(0x2f6b45));
+            MRect(gx - 1.6f, -5.4f, 3.4f, 10.8f, Hx(0xe9eef0)); MRect(gx - 1.6f, -2.6f, 3.4f, 5.2f, Hx(0x20252c));
             MLine(gx - 1.6f, -1.5f, gx + 1.8f, -2.4f, 0.6f, BowLeaf); MLine(gx - 1.6f, 1.2f, gx + 1.8f, 0.3f, 0.6f, BowLeaf);
             float nock = BowNock(p) + wobble;
             var str = gold > 0f ? new Rgba(1f, (235f - 40f * gold) / 255f, (200f - 110f * gold) / 255f) : Hx(0xeaeaea);
