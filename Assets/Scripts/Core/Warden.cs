@@ -39,6 +39,7 @@ namespace Arena
         public bool Dashing;             // the cross: moving to its next plant (not firing)
         public float ExposedT;           // > 0: caught in its own searchlight: blinded, not firing, taking more damage
         public float StunT;              // > 0: hit by its own stun shot, parried back: frozen
+        public float CallT;              // > 0: slamming his baton to call the iron balls down, as a phase starts (WardenBall.cs)
         public float FanAim, FanWarn;    // the aimed fan: where the next volley goes, and its warning time left
         public readonly List<WardenGate> Gates = new List<WardenGate>();
         public readonly List<WardenCage> Cages = new List<WardenCage>();  // WardenCage.cs
@@ -46,6 +47,7 @@ namespace Arena
 
         // Host only.
         public int Plant = -1, GatesSent, DoorsOpened;
+        public bool BallsCalled;         // this phase's iron balls (WardenBall.cs)
         public bool GuardsCalled;        // the riot: rioters were left at 10 s, so the guards came
         public float Caught, RingT, GasTickT, ChargeLeft, ExposeHold, ExposeCd;
         public float StunShotAt;         // the last stand: when its next stun round fires (TurnT)
@@ -186,7 +188,7 @@ namespace Arena
         {
             var w = WardenOf(e);
             V2 middle = ArenaMid;
-            if (w.StunT > 0f)
+            if (w.StunT > 0f || w.CallT > 0f)
                 return V2.Zero;  // stunned by its own shot
             if (w.TransT > 0f || w.Turn == WardenTurn.LastStand)
             {
@@ -228,6 +230,7 @@ namespace Arena
             TickWardenGates(w, dt);
             TickWardenGas(w, dt);
             TickWardenCages(w, dt);
+            TickIronBalls(dt);
             w.ExposedT = Math.Max(0f, w.ExposedT - dt);
             w.ExposeCd = Math.Max(0f, w.ExposeCd - dt);
             w.FanWarn = Math.Max(0f, w.FanWarn - dt);
@@ -263,6 +266,16 @@ namespace Arena
                 return;
             }
 
+            if (!w.BallsCalled)
+                CallIronBalls(e, w);  // what every phase starts with (WardenBall.cs)
+            if (w.CallT > 0f)
+            {
+                w.CallT = Math.Max(0f, w.CallT - dt);  // the slam; then straight into his first turn
+                e.FireT = Math.Max(e.FireT, 0.3f);
+                e.Phase = (byte)w.Turn;
+                return;
+            }
+
             w.TurnT += dt;
             switch (w.Turn)
             {
@@ -283,6 +296,8 @@ namespace Arena
                             float d = e.Waypoint.DistanceTo(e.Pos);
                             if (d > 160f && d < 330f) break;
                         }
+                        if (e.Waypoint.FartherThan(e.Pos, 330f))
+                            e.Waypoint = e.Pos + (e.Waypoint - e.Pos).Normalized() * 330f;  // (no more than he can dash in time: he never plants on the move)
                     }
                     bool wasDashing = w.Dashing;
                     w.Dashing = MathX.Fmod(w.TurnT, CrossPlant) < CrossDash;
@@ -391,6 +406,7 @@ namespace Arena
             var w = WardenOf(e);
             w.Stage = stage;
             w.Step = -1;
+            w.BallsCalled = false;
             if (stage == WardenStage.LastStand)
             {
                 ClearRioters();
@@ -413,9 +429,10 @@ namespace Arena
             w.TransT = WardenTransTime;
             w.TransTo = to;
             w.LightMode = WardenLight.Off;
-            w.ExposedT = w.StunT = w.FanWarn = 0f;
+            w.ExposedT = w.StunT = w.CallT = w.FanWarn = 0f;
             w.Gates.Clear();
             w.Cages.Clear();
+            ClearIronBalls();
             w.Net = null;  // a net in the air drops (HoldNetted lets go of whoever is in it)
             ClearRioters();
             ClearWardenShields(e);  // WardenFaction.cs
@@ -598,7 +615,7 @@ namespace Arena
             if (turn == WardenTurn.Fan && (rest || !fanPending))
                 left += FanWarnTime;
             w.ShotEvery = every / pace;
-            left /= pace;
+            left = left / pace + w.CallT;
             float from = turn == WardenTurn.Gas ? GasBurstsAt : turn == WardenTurn.Cage ? CageShotsAt : turn == WardenTurn.Rioters ? RiotShotsAt : 0f;
             while (every > 0f && at + left <= from)
                 left += w.ShotEvery;  // (that one is held back)
@@ -1220,6 +1237,7 @@ namespace Arena
             s.Bool(ref w.Dashing);
             s.Float(ref w.ExposedT);
             s.Float(ref w.StunT);
+            s.Float(ref w.CallT);
             s.Float(ref w.FanAim);
             s.Float(ref w.FanWarn);
             w.SyncBeat(s);  // (BossFight.cs)
@@ -1260,7 +1278,11 @@ namespace Arena
                 AdvanceGates(w, dt);
                 foreach (var c in w.Cages)
                     AdvanceCage(c, dt);
-                w.TurnT += dt;
+                foreach (var b in EnemiesOf(EnemyType.IronBall))
+                    b.PhaseT += dt;
+                if (w.CallT <= 0f)
+                    w.TurnT += dt;
+                w.CallT = Math.Max(0f, w.CallT - dt);
                 w.LightT += dt;
                 w.ExposedT = Math.Max(0f, w.ExposedT - dt);
                 w.StunT = Math.Max(0f, w.StunT - dt);

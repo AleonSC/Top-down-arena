@@ -202,14 +202,14 @@ namespace Arena
                     score -= MarkFocus;  // the team's Mark for Death: everyone piles onto it
                 if (e.Type == EnemyType.Turnkey || e.Type == EnemyType.CellDoor && e.Phase == 1)
                     score -= TurnkeyFocus;  // the Turnkey (and its working doors) before what they let out (Turnkey.cs)
-                if (e.Type == EnemyType.RoomTurret)
+                if (e.Type == EnemyType.RoomTurret || e.Type == EnemyType.IronBall)
                     score += BotTurretLast;  // a room turret only when nothing better is about (RoomTurretStandIn.cs)
                 if (score < bestScore)
                 {
                     bestScore = score;
                     target = e;
                 }
-                if (!e.Def.IsBoss && e.Type != EnemyType.RoomTurret && d < closeD)
+                if (!e.Def.IsBoss && e.Type != EnemyType.RoomTurret && e.Type != EnemyType.IronBall && d < closeD)
                 {
                     closeD = d;
                     close = e;
@@ -235,7 +235,7 @@ namespace Arena
                 if (caged && !cageWell)
                     continue;
                 if ((cageWell || e.Type == EnemyType.Phylactery || e.Type == EnemyType.GravityWell || e.Type == EnemyType.Shard || e.Type == EnemyType.SingularityShard || e.Type == EnemyType.BallLightning || e.Type == EnemyType.Morsel
-                    || e.Type == EnemyType.ReaperPillar)
+                    || e.Type == EnemyType.ReaperPillar || e.Type == EnemyType.IronBall && e.Phase == BallOn && e.LinkId == me.Id)  // (the ball on its own ankle: WardenBall.cs)
                     && (key == null || e.Pos.DistanceSq(me.Pos) < key.Pos.DistanceSq(me.Pos)))
                     key = e;
             }
@@ -975,8 +975,8 @@ namespace Arena
         {
             foreach (var e in Enemies.Values)
             {
-                if (IsSpawning(e))
-                    continue;
+                if (IsSpawning(e) || e.Type == EnemyType.IronBall)
+                    continue;  // (an iron ball hurts nobody)
                 V2 ev;
                 botEnemyVel.TryGetValue(e.Id, out ev);
                 float r = e.Radius + hitR + 10f + (e.Type == EnemyType.HiveBomber ? BomberBlast : 0f);

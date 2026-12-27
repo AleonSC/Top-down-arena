@@ -1208,6 +1208,8 @@ namespace Arena
         {
             if (TurretStandInDown(e))
                 return;  // a room turret's stand-in: the turret is wrecked, no kill or reward (RoomTurretStandIn.cs)
+            if (IronBallDown(e))
+                return;  // the Warden's iron ball shot apart: no kill or reward (WardenBall.cs)
             GuardDown(e);  // one of a placed room's guards; the last one turns it on (BuffRooms.cs)
             PortalSealed(e);  // a spawn portal shot closed: the rest of its burst is cancelled (SpawnPortals.cs)
             DecoyShatter(e);  // a Duelist's masquerade decoy shot down bursts into a ring (Duelist.cs)

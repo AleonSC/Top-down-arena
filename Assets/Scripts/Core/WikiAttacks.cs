@@ -14,6 +14,7 @@ namespace Arena
         public static readonly Attack[] All =
         {
             // The Warden
+            new Attack(EnemyType.Warden, null, "Iron ball", "Opens every phase: he slams his baton and an iron ball drops beside each player; its shackle snaps onto you unless you dodge as it closes. You walk at 62% speed, dragging it, until the ball is shot apart. Anyone can break it."),
             new Attack(EnemyType.Warden, "Count", "Searchlight", "18 s: a light from the corner tower follows you at an outrunnable pace while Taser Guards do the stunning. Lead it across the Warden to blind it for 3 s (exposed: no firing, +50% damage)."),
             new Attack(EnemyType.Warden, "Count", "Shackle ring", "A ring of orbs that closes in on you when you're stunned or linger in the searchlight; its gap faces away from the Warden."),
             new Attack(EnemyType.Warden, "Lockdown", "Static cross", "12 s: it dashes, plants and fires a static \"+\", four times."),

@@ -28,6 +28,7 @@ namespace Arena
                     DrawGate(w.Gates[i], t);
             DrawWardenCages(w, t);  // WardenCageLook.cs
             DrawNetShadow(w, t);  // WardenNetLook.cs
+            DrawIronBalls(t);  // WardenBallLook.cs
         }
 
         // --- The watchtower and its searchlight ---------------------------------------------------------
@@ -851,6 +852,7 @@ namespace Arena
                 return;
             var w = e.Warden;
             DrawCageTags(w);  // WardenCageLook.cs
+            DrawIronBallTag();  // WardenBallLook.cs
             DrawNetTag(w);  // WardenNetLook.cs
             string tag = w.StunT > 0f ? "STUNNED" : w.ExposedT > 0f ? "EXPOSED  ·  +" + Mathf.RoundToInt((Game.ExposedMult - 1f) * 100f) + "% DAMAGE" : null;
             if (tag == null)

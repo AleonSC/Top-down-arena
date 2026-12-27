@@ -33,6 +33,6 @@ if __name__ == '__main__':
                 for i, im in enumerate(ims): sheet.paste(im.resize((w, h), Image.LANCZOS), (i % cols * w, i // cols * h))
                 sheet.save(name + '.png'); print('Tools/Preview/out/%s.png' % name, sheet.size)
             if not os.environ.get('ONLYSHEET'):
-                p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '%dx%d' % (W, H), '-r', '60', '-i', '-', '-c:v', 'libx264', '-crf', '19', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-g', '20', '-movflags', '+faststart', name + '.mp4'], stdin=subprocess.PIPE)
+                p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '%dx%d' % (W, H), '-r', os.environ.get('CLIPFPS', '60'), '-i', '-', '-c:v', 'libx264', '-crf', '19', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-g', '20', '-movflags', '+faststart', name + '.mp4'], stdin=subprocess.PIPE)
                 for im in ims: p.stdin.write(im.tobytes())
                 p.stdin.close(); p.wait(); print('Tools/Preview/out/%s.mp4' % name, len(ims), 'frames')
