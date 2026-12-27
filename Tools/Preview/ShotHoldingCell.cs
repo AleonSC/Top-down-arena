@@ -5,7 +5,7 @@ using Arena;
 // The Warden's net and Holding Cells (Core/HoldingCell.cs, Game/HoldingCellLook.cs). Mode hud, 2 players, a Warden wave:
 //   HOLDCELL=<s>   you locked in cell C-05 that long (the clock down by that and three ability casts), Riot Guards
 //                  round you (one winding up, one coming through a gap); HOLDCELLS=2: your friend next door in C-04,
-//                  so the fight is paused. HOLDCELL=0.2: the fade in.
+//                  so the fight is paused (HOLDSEE=1: the view on the clock over their cell). HOLDCELL=0.2: the fade in.
 //   HOLDLOCK=1     you still fighting, your friend locked up: their padlock out in the arena, a shot on its way,
 //                  the strip naming them at the top.
 //                  HOLDZOOM=<z>: that close (otherwise the view's own: CellZoom, HoldingCellLook.cs), HOLDAT=<x>,<y> where you stand in it.
@@ -68,6 +68,7 @@ static partial class Shot {
       typeof(ArenaApp).GetField("apartCell", f2).SetValue(app, true);
       typeof(ArenaApp).GetField("camZoom", f2).SetValue(app, HoldZoom((float)typeof(ArenaApp).GetProperty("CellZoom", f2).GetValue(app)));
       typeof(ArenaApp).GetField("camFocus", f2).SetValue(app, typeof(ArenaApp).GetMethod("CellViewFocus", f2).Invoke(app, new object[] { me }));
+      if (Environment.GetEnvironmentVariable("HOLDSEE") != null && gm.CellOf(friend) != null) typeof(ArenaApp).GetField("camFocus", f2).SetValue(app, Game.CellCentre(gm.CellOf(friend).Slot) + new V2(0f, -Game.CellHalf));
     }
     if (ls != null && friend != null) {
       jail.Invoke(gm, new object[] { friend, new V2(980f, 620f) });

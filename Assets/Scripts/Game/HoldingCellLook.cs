@@ -124,8 +124,7 @@ namespace Arena
             V2 ringAt = c + new V2(0f, -h - 56f);
             var pc = game.Players.ContainsKey(cell.PlayerId) ? game.Players[cell.PlayerId].Def.Color : CellGapGlow;
             Circle(ringAt, 30f, new Rgba(0.02f, 0.03f, 0.05f, 0.85f), 28);
-            Arc(ringAt, 26f, 5f, pc.WithAlpha(0.2f), 32);
-            Arc(ringAt, 26f, 5f, pc, 32, -MathX.Pi / 2f, MathX.Tau * Mathf.Clamp01(cell.Left / Game.CellTime));
+            IndRing(ringAt, 26f, 5f, pc.WithAlpha(0.2f), 5f, pc, Mathf.Clamp01(cell.Left / Game.CellTime), 32);  // (Views/Models/Indicators.cs)
         }
 
         /// The bars, seen from above: a steel rail along each wall and a round bar every 22 px, a gap in the middle of each

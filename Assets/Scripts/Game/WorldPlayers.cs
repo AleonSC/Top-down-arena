@@ -50,26 +50,22 @@ namespace Arena
                     DrawDownedBody(p, r, t, ds);
                 else
                 {
+                    FootBegin();
                     Circle(p.Disp, r, col.Darkened(0.55f), 28);
-                    Arc(p.Disp, r, 3f, col, 28);
+                    IndRim(p.Disp, r, 3f, col, 28, 5f);  // (Views/Models/Indicators.cs)
+                    FootEnd();
                 }
             }
             else
             {
                 if (!SacSpiritShown(p))  // (the blood spirit has no body to ring: SacrificialRitualLook.cs)
                 {
-                    int keepMode = pvMode;
-                    float keepLift = pvLift;
-                    bool keepLid = pvEnemyLid;
-                    if (PvHeroes && pvMode == 1)  // (the 3D view's figures stand in it: flat on the floor)
-                    {
-                        pvMode = 3; pvLift = 0.5f; pvEnemyLid = true;
-                    }
+                    FootBegin();
                     if (Pv3D && !preview && p.Id == game.MyId)
                         RoleGlow(p.Disp, r, role);
                     Circle(p.Disp, r, p.Flash > 0f ? Rgba.White.WithAlpha(0.25f * col.A) : role.WithAlpha(0.14f * col.A), 28);
                     Arc(p.Disp, r, 2.2f, p.Flash > 0f ? Rgba.White : role.WithAlpha(0.6f * col.A), 28);
-                    pvMode = keepMode; pvLift = keepLift; pvEnemyLid = keepLid;
+                    FootEnd();
                 }
                 V2 groundAt = p.Disp;
                 float modelR = r;
@@ -134,10 +130,12 @@ namespace Arena
             // The real hitbox: a small coloured core dot (a downed player's husk keeps its white ring).
             if (p.Downed)
             {
+                FootBegin(3f);  // (over the disc)
                 Circle(p.Disp, p.Def.HitR, new Rgba(1f, 1f, 1f, 0.85f), 16);
                 Circle(p.Disp, p.Def.HitR * 0.5f, col, 12);
                 if (ds != null)
                     DrawHuskMark(p, ds);
+                FootEnd();
             }
             else
             {
@@ -171,11 +169,32 @@ namespace Arena
             }
             if (p.Downed)
             {
+                FootBegin();
                 if (ds != null)
                     DrawReviveRing(p, r, t, ds);  // the 36-segment ring and the link from whoever is reviving
                 else
-                    Arc(p.Disp, r + 8f, 4f, new Rgba(0.4f, 1f, 0.5f), 32, -MathX.Pi / 2f, MathX.Tau * Mathf.Max(p.Revive, 0.01f));
+                    IndClock(p.Disp, r + 8f, 4f, new Rgba(0.4f, 1f, 0.5f), Mathf.Max(p.Revive, 0.01f), 32);
+                FootEnd();
             }
+        }
+
+        int footMode;
+        float footLift;
+        bool footLid;
+
+        /// What's drawn next, till FootEnd, is a player's mark on the floor: the 3D view's figures stand in it, so it lies flat there, `lift` px up.
+        void FootBegin(float lift = 0.5f)
+        {
+            footMode = pvMode; footLift = pvLift; footLid = pvEnemyLid;
+            if (PvHeroes && pvMode == 1)
+            {
+                pvMode = 3; pvLift = lift; pvEnemyLid = true;
+            }
+        }
+
+        void FootEnd()
+        {
+            pvMode = footMode; pvLift = footLift; pvEnemyLid = footLid;
         }
 
         /// The 3D view, on your own screen: a small pool of your role's colour on the floor under you, so you find yourself at a glance.

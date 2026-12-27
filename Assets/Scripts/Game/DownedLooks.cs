@@ -166,8 +166,10 @@ namespace Arena
             if (k < 1f)
             {
                 float fa = 1f - Mathf.Clamp01(k * 3f);
+                FootBegin();  // (flat on the floor in the 3D view: WorldPlayers.cs)
                 Circle(c, r, role.WithAlpha(0.14f * fa), 28);
                 Arc(c, r, 2.2f, role.WithAlpha(0.6f * fa), 28);
+                FootEnd();
             }
             DrawHusk(c, r, t, HuskAlpha(s));
             if (k >= 0.65f + 0.35f)
@@ -202,11 +204,13 @@ namespace Arena
         {
             if (a <= 0.01f)
                 return;
+            FootBegin();
             Circle(c, r, new Rgba(0.12f, 0.08f, 0.1f, 0.92f * a), 28);
             float step = Mathf.Floor(t * 14f);
-            Arc(c, r, 3f, DownRedDim.WithAlpha((DHash(step * 3f) > 0.9f ? 0.35f : 0.9f) * a), 28);
+            IndRim(c, r, 3f, DownRedDim.WithAlpha((DHash(step * 3f) > 0.9f ? 0.35f : 0.9f) * a), 28, 5f);
             float u = Mathf.Repeat(t, 2.4f) / 2.4f;
             Arc(c, r * (1.05f + u * 0.9f), 2f, DownRed.WithAlpha(0.35f * (1f - u) * a), 40);
+            FootEnd();
         }
 
         /// The X over the hit marker (the marker is drawn last, so this goes after it).
@@ -306,12 +310,15 @@ namespace Arena
             {
                 float a0 = -MathX.Pi / 2f + (float)i / N * MathX.Tau + 0.025f;
                 bool lit = (i + 0.5f) / N <= prog;
-                Arc(c, R, 3.4f, lit ? ReviveMint.WithAlpha(0.95f) : DownRedDim.WithAlpha(0.4f), 4, a0, MathX.Tau / N - 0.05f);
+                IndRim(c, R, 3.4f, lit ? ReviveMint.WithAlpha(0.95f) : DownRedDim.WithAlpha(0.4f), 4, lit ? 8f : 3f, a0, MathX.Tau / N - 0.05f);  // (Views/Models/Indicators.cs)
             }
             if (prog < 1f)
             {
                 float ha = -MathX.Pi / 2f + prog * MathX.Tau;
-                Circle(c + V2.FromAngle(ha) * R, 3.2f, ReviveMintHi.WithAlpha(0.9f), 8);
+                if (Ef3D)
+                    EfBall(c + V2.FromAngle(ha) * R, 6f, 4f, ReviveMintHi.WithAlpha(0.9f), 8);
+                else
+                    Circle(c + V2.FromAngle(ha) * R, 3.2f, ReviveMintHi.WithAlpha(0.9f), 8);
             }
             if (!fxReduced)
                 for (int i = 0; i < 28; i++)
