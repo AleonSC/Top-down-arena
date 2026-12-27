@@ -57,3 +57,5 @@ counter|fx|CounterHit|0.06|2.6|40,0
 parry|fx|PerfectParry|0.04,0.14|2.6|40,0
 open|foe|Grunt|0.2|2.6|110,0|Open=1
 maelstrom|show|Railgun|0.3|1.8|0,0|Stats.Parry=Maelstrom;Parrying=1;MaelstromN=4
+phase|show|Railgun|0.2|3.6|0,0|PhaseShiftT=0.4
+bubble|show|Railgun|0.35|3|0,0|Stats.Parry=Bubble;Parrying=1
