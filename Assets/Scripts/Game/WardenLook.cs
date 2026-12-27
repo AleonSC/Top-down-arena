@@ -11,6 +11,8 @@ namespace Arena
         static readonly Rgba LightCol = new Rgba(1f, 0.95f, 0.78f), LockCol = new Rgba(1f, 0.3f, 0.25f), StunCol = new Rgba(0.43f, 0.88f, 1f);
         static readonly Rgba PushCol = new Rgba(0.6f, 0.69f, 0.88f), PushLead = new Rgba(0.8f, 0.87f, 1f), PushEdge = new Rgba(0.16f, 0.22f, 0.37f);
 
+        internal static System.Action<ArenaApp, float> yardMock;  // (a mockup drawn in his yard: Tools/Preview/ShotShackle.cs)
+
         /// On the floor, under everything else: the doors, the searchlight and the gates.
         void DrawWardenYard(float t)
         {
@@ -28,6 +30,7 @@ namespace Arena
                     DrawGate(w.Gates[i], t);
             DrawWardenCages(w, t);  // WardenCageLook.cs
             DrawNetShadow(w, t);  // WardenNetLook.cs
+            yardMock?.Invoke(this, t);
         }
 
         // --- The watchtower and its searchlight ---------------------------------------------------------
