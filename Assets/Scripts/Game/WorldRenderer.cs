@@ -1063,7 +1063,6 @@ namespace Arena
                 DrawVgIdle(p, t);  // the Vowguard's sword and shield at the ready or mid-step (VowguardLook.cs)
             }
             PvCardAgain(p.Disp, p.Def.BodyR);
-            DrawKnucklePips(p, t);  // the Arc Knuckles' combo (ArcKnucklesLook.cs)
             DrawKnuckleLock(p, t);  // the Arc Knuckles' target reticle (ArcKnucklesLook.cs)
             PvReliefWeapon(p);
             if (!holoP) DrawLightIdle(p, t);  // the Lightbringer held at the ready (LightbringerLook.cs)

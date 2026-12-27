@@ -161,6 +161,7 @@ namespace Arena
                 DrawJuggBar(p);        // the Juggernaut Suit's armour (JuggernautLook.cs)
                 DrawTankBar(p);        // A Literal Tank's armour and time (LiteralTankLook.cs)
                 DrawArmBar(p);         // Iron Armadillo's time (IronArmadilloLook.cs)
+                DrawKnucklePips(p, t); // the Arc Knuckles' combo (ArcKnucklesLook.cs)
                 LevelEnd();
                 EndOverhead(p);
                 DrawSallyRing(p, t);   // Sally Forth, out of a Trojan Horse (TrojanHorseLook.cs)

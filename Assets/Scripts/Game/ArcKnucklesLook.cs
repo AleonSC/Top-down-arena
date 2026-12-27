@@ -254,13 +254,13 @@ namespace Arena
             }
         }
 
-        /// Diamonds over the head for the combo's five moves, lit up to the next one; gold while the Haymaker or the Counter Hammer is ready.
+        /// A row of the overhead stack: diamonds for the combo's five moves, lit up to the next one; gold while the Haymaker or the Counter Hammer is ready.
         void DrawKnucklePips(Player p, float t)
         {
             bool gold = p.KnuckleArmed || p.KnuckleHooked;
             if (p.Weapon.Id != WeaponId.ArcKnuckles || p.Downed || p.KnuckleStep == 0 && !gold)
                 return;
-            V2 c = p.Disp + new V2(0f, -p.Def.BodyR - 24f);
+            V2 c = p.Disp + new V2(0f, OverheadRow(9f) + 4.5f);
             for (int i = 0; i < Game.KnuckleSteps; i++)
             {
                 V2 at = c + new V2((i - (Game.KnuckleSteps - 1) / 2f) * 8.5f, 0f);
