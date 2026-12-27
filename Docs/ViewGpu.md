@@ -61,7 +61,7 @@ A new kind of shape for the kit needs a line in both ways: beside `if (gmOn)` in
 A model partly under the floor (`m3Rise` below 0: a boss climbing out of it) is cut off there: `MsKept.Cut`, in `GmPlace` for `Figures.shader`, and `MsCut` for the way without it.
 One falling down a pit (`MsKept.Hole`, drawn between `PvFallBegin` and `PvFallEnd`, `Views/Projection/Holes.cs`) shows whole over the floor, and under it only through the opening: `GmDrawKept` puts the hole's boxes
 after the pose in `_GmPose`, the same slot of `GmPlace` says where (2 and up), and the shader's `Pit` looks along each pixel's way from the eye; `PvCutKept` for the way without it.
-Not models, so drawn by step 1 with the arena: the Mystery Door's plain blocks, weapons and shots drawn as reliefs (`Relief.cs`, `Turned.cs`).
+Not models, so drawn by step 1 with the arena: the Mystery Door's plain blocks (only without its model, `MysteryVault.cs`), weapons and shots drawn as reliefs (`Relief.cs`, `Turned.cs`).
 
 **Flicker** (two surfaces in one place, each on top by turns): keep a layer 0.1 or more clear of what it lies on (`grip(..., over=<the pole's radius>)` in `weapon_kit.py`), or give it a
 bias (`on(m, bias)`, `m3Bias`). `Tools/Preview/flicker.sh [Weapon ...]` finds it on every held weapon and its player: a number a pose, and a picture with the fights in magenta.

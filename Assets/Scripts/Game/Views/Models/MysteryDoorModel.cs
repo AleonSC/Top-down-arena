@@ -4,7 +4,7 @@ namespace Arena
 {
     /// A mystery door (MysteryDoorLook.cs) as a real model in the camera views (3D, first person; Docs/Views.md step 4), built from the
     /// solids (Solids.cs); Top-down is never touched (every call is a no-op there). The raised wall is cut where it stands
-    /// (PvMysteryDoorCut, from PvWalls).
+    /// (PvMysteryDoorCut, from PvWalls). In the 3D view its vault stands there instead (MysteryVault.cs); this is what's left without that model.
     ///   sealed   a dark hologram block the wall's height filling the doorway: its lid carries the flat look (plate, scan lines,
     ///            "?", the tier's pips), each face a glowing outline, scan lines rising up it, a big "?" and the pips facing the camera,
     ///            and corner brackets standing off both faces (tier III: red)

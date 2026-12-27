@@ -170,15 +170,18 @@ Steps:
 3. **Look** (built: I `CrtStyle.Steel`, II `Gold`, III `HudDanger`, fixed so the build map's gold accent can't swallow tier I; preview `MYSTERYTIERS=0,1,2`): tier pips on `DrawMysteryDoor`, `DrawMysteryHint`, `DrawMysteryOnMap`, `DrawHoloMystery`; previews per tier.
 4. **Balance** (built: `Mystery.BotDares` (I always, II at 40% health, III at 70% with 2+ standing), `BotReserveFor` (III: 20), `Game.MysteryOpenedByTier`; first bot run, 2 bots, waves 1-10: 4 doors opened, all tier I, for 35 vectors, the bots holding 440 / 560 vectors at the end: they open few doors and hoard, so prices and the tier weights have room to move; owner Dec 3: weights 45 / 35 / 20 -> 35 / 40 / 25, prices 8 / 16 / 26 -> 8 / 20 / 34, and a bot with `Mystery.BotRich` (40) to spare goes for the highest tier it dares): bots weigh tier against vectors held; measure clear rate and vectors gained per tier.
 
-## 3D model (mockup, Dec 27)
+## 3D model (built, Dec 27)
 
-Status: **mockup, waiting for the owner's pick**. Today's door in the 3D view is a flat hologram block. Four looks as real Blender models
-(`Tools/Blender/mystery_door_looks.py`), posed in `Tools/Preview/ShotDoorMock.cs`; nothing in the game draws them yet. Each keeps the violet light (lime once
-saved), a "?" on the face and one on the lid for doors seen from the side, and the tier's color and count.
+Status: **built** (owner: "do holo vault"). In the 3D view a mystery door is a bank's vault in light: `Game/Views/Models/MysteryVault.cs` poses the model
+`MysteryVault`, made by `Tools/Blender/mystery_door.py`. Top-down keeps the flat hologram.
 
-| Look | What it is | How it shows its tier | How it opens (0.7 s) |
-|---|---|---|---|
-| `vault` | A bank's door: a round wheel lock, three bolts each way | Lamps | The wheel spins, the bolts pull back, the leaves slide into the wall |
-| `chained` | Old planks in iron, chained to a gold padlock | Lamps, and 1, 2 or 3 pairs of chains | The lock snaps and falls, the chains drop |
-| `blocks` | A wall of cubes shifting in and out, a "?" lit in them | Lamps and lit cubes | The cubes tumble away from the middle out |
-| `keeper` | A stone face whose eyes follow the nearest player | Lamps, and 1, 2 or 3 eyes open | Its eyes flare and it sinks into the floor |
+- **Its look** is the one the arena begins in (`ArenaGlitch.cs`; owner: "make it look like the holographic base arena design or at least reference it"): dark
+  glass, lit edges, scan lines running up, a rolling bar, rows torn out in cyan and pink. It stays violet (lime once saved), so it belongs to those
+  walls and still stands out from them and from every boss's.
+- **Its tier** is on lamps in the tier's color, one to three lit: on both posts, and along the lid beside a "?" for doors seen from the side.
+- **Opening** (0.7 s, as the slats): the wheel spins, the bolts pull back, the lock goes in, the leaves slide into the wall and the frame sinks into the floor.
+- **Reduced effects**: it holds still.
+
+The looks that weren't picked stay in the preview tools (HANDOFF.md §3 "Mystery door looks"): `vault` (the same in steel), `chained` (old planks, a gold
+padlock), `blocks` (a wall of shifting cubes), `keeper` (a stone face whose eyes follow you), and in light `signal` (a piece of the arena's wall not coming
+through), `hblocks`, `hkeeper`.

@@ -1,4 +1,4 @@
-"""Mockups of the mystery door as a real model (nothing in the game uses them yet; today's is Game/Views/Models/MysteryDoorModel.cs, plain blocks).
+"""Mockups: the first looks for the mystery door as a real model. The owner picked the vault in light (mystery_door.py, the game's); nothing uses these.
 
   python mystery_door_looks.py <folder> [DoorVault ...]      QUICK=1: only the finest level
 writes <folder>/Assets/Resources/Models/<Look>.bytes; Tools/Preview/doorlooks.py draws them, posed by Tools/Preview/ShotDoorMock.cs.
@@ -6,37 +6,7 @@ writes <folder>/Assets/Resources/Models/<Look>.bytes; Tools/Preview/doorlooks.py
 A door fills a doorway 200 wide (y -100 to 100) and 73 tall in a wall 25 thick, and looks the same from both sides: what stands on a face is made for +x and
 hung again turned half round. LIVE lights take the pose's colour (violet; lime once saved; a tier's own on its lamps)."""
 import os, sys
-from engines import *
-
-S0 = Mat(0.085, 0.080, 0.110, 0.45); S1 = Mat(0.165, 0.155, 0.205, 0.65); S2 = Mat(0.300, 0.285, 0.360, 0.8); BR = Mat(0.70, 0.69, 0.80, 1.0)
-PLUM = Mat(0.215, 0.110, 0.275, 0.7); PLUMLT = Mat(0.46, 0.25, 0.57, 0.8); PIT = Mat(0.014, 0.008, 0.020, 0.0, ink=False)
-WHITE = Mat(1.0, 0.96, 1.0, glow=True, bias=4.0, ink=False)
-STEELY = Mat(0.43, 0.42, 0.51, 0.95)
-rad = math.radians
-
-
-def both(q):
-    """What stands on the +x face, and the same on the other, turned half round."""
-    return q.copy().add(q.copy().turn('z', pi))
-
-
-def qmark(size, th, m, flat_=1.0, seg=8):
-    """A question mark standing across x, `size` tall about 0, its line `th` thick."""
-    r = size / 4.35; a = np.linspace(rad(172), rad(-38), R(18, 9)); P = [(0, -r * math.cos(t) * -1, r * math.sin(t)) for t in a]
-    P += [(0, 0.34 * r, -1.02 * r), (0, 0.06 * r, -1.36 * r), (0, 0, -1.95 * r)]; up = 0.85 * r
-    q = tube([(x, y, z + up) for x, y, z in P], th, m, seg, up=(1, 0, 0), flat=flat_); q.add(ball((0, 0, -2.85 * r + up), (th * 1.15, th * 1.4, th * 1.4), m, 9, 6)); return q
-
-
-def diamond(r, m, t=1.2, edge=None): return front([(r, 0), (0, r), (-r, 0), (0, -r)], -t, t, m, edge, 0.4)
-
-
-def pip(): return dict(pip=diamond(3.9, LIVE(2.4), 1.4), seat=both_seat())
-
-
-def both_seat():
-    """A lamp's socket: a dark diamond in a steel rim."""
-    q = front([(6.2, 0), (0, 6.2), (-6.2, 0), (0, -6.2)], -1.0, 0.5, S2, BR.mix(S2, 0.4), 0.5); q.add(front([(4.8, 0), (0, 4.8), (-4.8, 0), (0, -4.8)], 0.4, 0.62, PIT.but(bias=0.6), None, 0)); return q
-
+from mystery_door import *
 
 # --- Vault: a bank's door: a wheel on a round lock, three bolts thrown each way, two leaves that slide into the wall ------------------
 

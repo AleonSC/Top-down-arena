@@ -2,123 +2,104 @@ using System; using System.Collections.Generic; using System.Reflection; using A
 
 namespace Arena
 {
-    /// MOCKUP (Tools/Preview only: MysteryDoorLook.cs calls it through `mysteryMock`): looks for the mystery door as a real model in the 3D view, made in
-    /// Blender (Tools/Blender/mystery_door_looks.py), drawn by Tools/Preview/doorlooks.py:
-    ///   vault    a bank's door: a wheel on a round lock, three bolts each way, two leaves into the wall
+    /// MOCKUP (Tools/Preview only: MysteryDoorLook.cs calls it through `mysteryMock`): the looks for the mystery door that weren't picked, beside the one in
+    /// the game (`now`: Views/Models/MysteryVault.cs, whose parts they use), drawn by Tools/Preview/doorlooks.py. Solid (Tools/Blender/mystery_door_looks.py):
+    ///   vault    the game's, in steel
     ///   chained  old planks in iron, chains to a great padlock (a chain more each tier)
     ///   blocks   a wall of cubes shifting in and out, a "?" standing out of them
     ///   keeper   a stone face, its eyes on you (as many open as its tier), the "?" burning in its mouth
+    /// and in light, as the game's (Tools/Blender/mystery_door_holo.py):
+    ///   signal   the arena's own wall not coming through: rows that slide and tear, a "?" of scan lines across them
+    ///   hblocks, hkeeper   those two in light
     public partial class ArenaApp
     {
         internal static string doorLook;
-        const int DoorThings = 61000000;
-        Rgba dmInk, dmTier;
-        int dmPips;
-        float dmT, dmAge, dmGo, dmGlow;
+        bool dmHolo;
 
         internal static bool DoorMock(ArenaApp app, MysteryDoor d, float t, float seed, float age) => app.DoorMockDraw(d, t, seed, age);
-
-        /// On a room's floor? (World.AreaAt gives the nearest room to a spot outside them all.)
-        internal static bool DmInside(Game g, V2 p) { foreach (var a in g.CurrentWorld.Areas) if (a.Contains(p)) return true; return false; }
-
-        /// `a` to `b` of the opening, 0 to 1.
-        float DmK(float a, float b) => dmAge < 0f ? 0f : Mathf.Clamp01((dmAge - a) / (b - a));
-        static float DmIn(float k) => k * k * k;
-        static float DmOut(float k) => 1f - (1f - k) * (1f - k) * (1f - k);
 
         bool DoorMockDraw(MysteryDoor d, float t, float seed, float age)
         {
             if (!pvProject || doorLook == null)
                 return false;
-            V2 c = d.Pos, across = d.Vertical ? new V2(1f, 0f) : new V2(0f, 1f);
-            if ((pvCam.x - c.X) * across.X + (pvCam.y - c.Y) * across.Y < 0f)
-                across = across * -1f;  // (its front toward the camera)
-            dmT = t + seed; dmAge = age; dmGo = age < 0f ? 0f : 1f - Mathf.Clamp01(age / 0.7f);
-            dmInk = d.Saver != 0 ? MysterySaved : MysteryHolo; dmTier = MysteryTierInk(d.Tier); dmPips = MysteryPips(d.Tier);
-            dmGlow = age < 0f ? 0.82f + 0.18f * Mathf.Sin(dmT * 2.6f) : 1f + 0.8f * Mathf.Sin(Mathf.PI * DmK(0f, 0.3f)) - DmK(0.35f, 0.7f);
-            PvFloor();
-            foreach (int s in new[] { 1, -1 })  // its light on the floor
-                if (DmInside(game, c + across * (s * 60f)))  // (not on the dark outside)
-                    FanGradient(c + across * (s * 14f), 165f, dmInk.WithAlpha(0.3f * dmGlow), dmInk.WithAlpha(0f), 20, (across * s).Angle - Mathf.PI / 2f, Mathf.PI);
-            float sink = doorLook == "keeper" ? -84f * DmIn(DmK(0.16f, 0.68f)) : -84f * DmIn(DmK(0.46f, 0.7f));  // (the frame goes into the floor last)
-            if (!MsThingBegin(DoorThings + ((int)c.X * 31 + (int)c.Y) % 100000, c, across.Angle, 1f, dmInk.Mix(Rgba.White, 0.15f).WithAlpha(0.7f), 78f, (int)(dmT * 60f) & 0xffff, doorLook == "keeper" ? 1f : 1f - DmK(0.6f, 0.7f), 0f, sink))
-                return true;
-            string model = doorLook == "vault" ? "DoorVault" : doorLook == "chained" ? "DoorChained" : doorLook == "blocks" ? "DoorBlocks" : "DoorKeeper";
-            if (BmAb(model))
-                switch (doorLook)
-                {
-                    case "vault": DmVault(); break;
-                    case "chained": DmChained(); break;
-                    case "blocks": DmBlocks(); break;
-                    default: DmKeeper(d); break;
-                }
-            MsThingEnd();
+            dmHolo = doorLook[0] == 'h' || doorLook == "signal"; string look = doorLook == "signal" ? doorLook : doorLook.Substring(dmHolo ? 1 : 0);
+            V2 c = d.Pos, across = MvBegin(d, t, seed, age);
+            MvFloorLight(c, across);
+            float sink = look == "keeper" ? -84f * MvIn(MvK(0.16f, 0.68f)) : -84f * MvIn(MvK(0.46f, 0.7f));  // (the frame goes into the floor last)
+            if (MvThing(c, across, sink, look == "keeper" ? 1f : 1f - MvK(0.6f, 0.7f)))
+            {
+                if (BmAb(look == "signal" ? "DoorSignal" : (dmHolo ? "DoorHolo" : "Door") + char.ToUpper(look[0]) + look.Substring(1)))
+                    switch (look)
+                    {
+                        case "signal": DmSignal(c); break;
+                        case "vault": MvVault(); break;
+                        case "chained": DmChained(); break;
+                        case "blocks": DmBlocks(); break;
+                        default: DmKeeper(d); break;
+                    }
+                MsThingEnd();
+            }
+            if (dmHolo)
+                MvStatic(c, across, look == "signal" ? 16.5f : look == "blocks" ? 15f : 21f);
             return true;
         }
 
-        Rgba DmLight(float k) => dmInk.Mix(MysteryDark, Mathf.Clamp01(1f - k)).Mix(Rgba.White, Mathf.Clamp01(k - 1f) * 0.8f);
-
-        static BmBone DmSide(int s, Vector3 at) => new BmBone { O = at, X = new Vector3(s, 0f, 0f), Y = new Vector3(0f, s, 0f), Z = Vector3.forward };
-
-        /// The tier's lamps along `step` from `at` (a face's: looking along x; the lid's: up), on both sides of the door.
-        void DmPipRow(Vector3 at, Vector3 step, Vector3 look, float size)
+        void DmHang(string group, BmBone b, float bias = 0f, float scale = 1f, float sx = 1f)
         {
-            for (int s = -1; s <= 1; s += 2)
-                for (int j = 0; j < 3; j++)
-                {
-                    Vector3 p = at + step * j; p.y *= s;
-                    var b = BmBone.Along(p, look, Mathf.Abs(look.z) > 0.5f ? Vector3.right : Vector3.forward);
-                    BmHang("seat", b, 0.4f, size);
-                    bool on = j < dmPips && dmGlow > 0.3f;
-                    bmHot = on ? dmTier : new Rgba(0.16f, 0.13f, 0.2f);
-                    BmHang("pip", b, 0.8f, size);
-                    bmHot = default(Rgba);
-                }
+            if (dmHolo) MvHang(group, b, bias, scale, sx); else BmHang(group, b, bias, scale, sx);
         }
 
-        void DmTop(float z, float k = 1f, float x = 0f)  // the "?" on its lid, upright on the screen whichever way the wall runs
+        static readonly Rgba DmCyan = new Rgba(0.373f, 0.941f, 1f), DmPink = new Rgba(1f, 0.22f, 0.72f);
+
+        /// How far a row at this height is torn sideways now (0: it isn't), as the arena's walls tear.
+        float DmTear(V2 c, int row)
         {
-            if (k < 0.02f)
-                return;
-            float fx = pvFwd.x * mDir.X + pvFwd.y * mDir.Y, fy = pvFwd.x * mSide.X + pvFwd.y * mSide.Y;
-            var up = Mathf.Abs(fx) >= Mathf.Abs(fy) ? new Vector3(Mathf.Sign(fx), 0f, 0f) : new Vector3(0f, Mathf.Sign(fy), 0f);
-            BmHang("topmark", BmBone.Along(new Vector3(x, 0f, z), Vector3.forward, up), 0.8f, 1.15f * k);
+            float d = ArBeat(c.X + row * 190f, c.Y, 1.5f, 121, out float u), jump = ArBeat(row * 7f, c.X, 11f, 81, out _);
+            float open = mvAge < 0f ? 0f : MvK(0f, 0.08f);  // (all of them, as it opens)
+            if (FxCalm) return 0f;
+            if (open > 0f) return (jump - 0.5f) * 44f * open;
+            return d < 0.17f && u < 0.45f ? (jump - 0.5f) * 34f : 0f;
         }
 
-        void DmVault()
+        /// The arena's own wall, not coming through.
+        void DmSignal(V2 c)
         {
-            BmHang("frame", BmBone.Root);
-            float lit = 1f - DmK(0.34f, 0.44f);
-            if (lit > 0.02f) { bmHot = DmLight(dmGlow * lit); BmHang("light", BmBone.Root); bmHot = default(Rgba); }
-            float slide = 86f * DmIn(DmK(0.34f, 0.68f)), thin = 1f - 0.24f * DmK(0.3f, 0.4f), back = DmOut(DmK(0.1f, 0.26f)) * 27f, inn = 16f * DmIn(DmK(0.24f, 0.36f));
-            float turn = 0.25f * Mathf.Sin(dmT * 0.7f) * (dmAge < 0f ? 1f : 0f) + 5.5f * DmOut(DmK(0f, 0.28f));
-            for (int s = -1; s <= 1; s += 2)
+            DmHang("frame", BmBone.Root);
+            const float z0 = 2.2f, pitch = 8.45f;
+            for (int r = 0; r <= 8; r++)
             {
-                var leaf = DmSide(s, new Vector3(0f, s * slide, 0f));
-                BmHang("leaf", leaf, 0f, 1f, thin);
-                if (slide < 50f)
-                    foreach (int f in new[] { 1, -1 })
-                        for (int i = 0; i < 3; i++)
-                            AbPut("bolt", new Vector3(f * 11.6f * thin, s * (33f - back + slide), 18.5f + 14.8f * i), new Vector3(s, 0f, 0f), new Vector3(0f, s, 0f), Vector3.forward);
+                float from = 0.13f + 0.045f * Mathf.Abs(r - 3.5f), k = MvIn(MvK(from, from + 0.3f)), tear = r == 8 ? 0f : DmTear(c, r), z = r == 8 ? 0f : z0 + (r + 0.5f) * pitch, push = tear != 0f ? 2.4f : 0f;
+                if (k < 0.98f)
+                    for (int s = -1; s <= 1; s += 2)  // each half, from the seam to its post: drawn in to the post as it opens
+                    {
+                        float wide = (94f - s * tear) / 94f * (1f - k);
+                        var b = new BmBone { O = new Vector3(push, s * 94f * (1f - wide), z), X = new Vector3(s, 0f, 0f), Y = new Vector3(0f, s * wide, 0f), Z = Vector3.forward };
+                        DmHang(r == 8 ? "cap" : r % 2 == 0 ? "rowa" : "rowb", b);
+                    }
+                if (r == 8 || !bmM.Has("q" + r))
+                    continue;
+                float there = 1f - MvK(0.10f + 0.02f * Mathf.Abs(r - 3.5f), 0.2f + 0.03f * Mathf.Abs(r - 3.5f));
+                if (there < 0.03f)
+                    continue;
+                var at = BmBone.Root; at.O = new Vector3(0f, tear, z); at.Y = new Vector3(0f, 1f + 2.2f * (1f - there), 0f);
+                float ghost = tear != 0f ? tear * 0.5f : 1.7f;  // its two colours apart
+                at.O.y = tear + ghost; bmHot = DmCyan.Mix(MysteryDark, 0.35f); at.X = Vector3.right * 0.985f; BmHang("q" + r, at, 0.2f);
+                at.O.y = tear - ghost; bmHot = DmPink.Mix(MysteryDark, 0.35f); at.X = Vector3.right * 0.992f; BmHang("q" + r, at, 0.4f);
+                at.O.y = tear; bmHot = MvLight(1.75f * there * Mathf.Clamp01(mvGlow)); at.X = Vector3.right; BmHang("q" + r, at, 0.8f);
+                bmHot = default(Rgba);
             }
-            if (inn < 15.5f)
-                foreach (int f in new[] { 1, -1 })
-                {
-                    var hub = DmSide(f, new Vector3(-f * inn, 0f, 33.4f));
-                    BmHang("hub", hub);
-                    bmHot = DmLight(dmGlow); BmHang("groove", hub); BmHang("lens", hub); bmHot = default(Rgba);
-                    BmHang("mark", hub, 0.5f);
-                    BmHang("wheel", hub.Turn(Vector3.zero, 0f, 0f, turn));
-                }
-            DmPipRow(new Vector3(22.3f, 91.5f, 20f), new Vector3(0f, 0f, 17f), Vector3.right, 1.1f);
-            DmPipRow(new Vector3(0f, 40f, 74.0f), new Vector3(0f, 12.5f, 0f), Vector3.forward, 0.95f);
-            DmTop(77f);
+            if (mvAge < 0f)
+            {
+                MvLamps(new Vector3(15.4f, 50f, 36f), new Vector3(0f, 13.5f, 0f), Vector3.right, 1.05f);
+                MvLamps(new Vector3(0f, 41f, 74.2f), new Vector3(0f, 14.5f, 0f), Vector3.forward, 0.95f);
+                MvLidMark(74.6f);
+            }
         }
 
         void DmChain(Vector3 a, Vector3 b, float sag, int seed, float gone)
         {
             float len = (b - a).magnitude * (1f + sag * 0.004f), pitch = 9.4f; int n = Mathf.Max(2, Mathf.RoundToInt(len / pitch));
-            float fall = DmK(0.1f, 0.62f), sway = Mathf.Sin(dmT * 1.7f + seed) * 0.6f;
+            float fall = MvK(0.1f, 0.62f), sway = Mathf.Sin(mvT * 1.7f + seed) * 0.6f;
             System.Func<float, Vector3> P = u => Vector3.Lerp(a, b, u) + new Vector3(0f, 0f, -(sag + sway) * 4f * u * (1f - u));
             for (int i = 0; i < n; i++)
             {
@@ -126,7 +107,7 @@ namespace Arena
                 float spin = 0f;
                 if (fall > 0f)
                 {
-                    float ft = Mathf.Max(0f, (dmAge - 0.1f) - 0.06f * MathX.Tau * Mathf.Abs(Mathf.Sin(i * 12.9f + seed)) * 0.25f);
+                    float ft = Mathf.Max(0f, (mvAge - 0.1f) - 0.06f * MathX.Tau * Mathf.Abs(Mathf.Sin(i * 12.9f + seed)) * 0.25f);
                     p += new Vector3(60f * ft * (0.6f + Mathf.Abs(Mathf.Sin(i * 3.1f + seed))), Mathf.Sin(i * 5.3f + seed) * 40f * ft, 60f * ft - 620f * ft * ft);
                     p.z = Mathf.Max(1.6f, p.z); spin = p.z > 1.7f ? ft * 14f : 0f;
                 }
@@ -138,39 +119,39 @@ namespace Arena
 
         void DmChained()
         {
-            BmHang("frame", BmBone.Root);
-            float slide = 91f * DmIn(DmK(0.3f, 0.68f)), lit = 1f - DmK(0.3f, 0.42f);
-            if (lit > 0.02f) { bmHot = DmLight(dmGlow * 1.1f * lit); BmHang("light", BmBone.Root); bmHot = default(Rgba); }
+            DmHang("frame", BmBone.Root);
+            float slide = 91f * MvIn(MvK(0.3f, 0.68f)), lit = 1f - MvK(0.3f, 0.42f);
+            if (lit > 0.02f) { bmHot = MvLight(mvGlow * 1.1f * lit); DmHang("light", BmBone.Root); bmHot = default(Rgba); }
             for (int s = -1; s <= 1; s += 2)
-                BmHang("leaf", DmSide(s, new Vector3(0f, s * slide, 0f)));
-            float shake = dmAge >= 0f && dmAge < 0.12f ? Mathf.Sin(dmAge * 160f) * 1.6f : 0f, ft = Mathf.Max(0f, dmAge - 0.12f);
+                DmHang("leaf", MvSide(s, new Vector3(0f, s * slide, 0f)));
+            float shake = mvAge >= 0f && mvAge < 0.12f ? Mathf.Sin(mvAge * 160f) * 1.6f : 0f, ft = Mathf.Max(0f, mvAge - 0.12f);
             float lz = Mathf.Max(8f, 31f + 70f * ft - 560f * ft * ft);
             var hang = new List<KeyValuePair<float, float>>();  // each chain's eyes: how high on the post, and where on the lock
-            if (dmPips != 1) { hang.Add(new KeyValuePair<float, float>(60f, 8f)); hang.Add(new KeyValuePair<float, float>(11f, -9f)); }
-            if (dmPips != 2) hang.Add(new KeyValuePair<float, float>(35f, 0f));
+            if (mvPips != 1) { hang.Add(new KeyValuePair<float, float>(60f, 8f)); hang.Add(new KeyValuePair<float, float>(11f, -9f)); }
+            if (mvPips != 2) hang.Add(new KeyValuePair<float, float>(35f, 0f));
             foreach (int f in new[] { 1, -1 })
             {
                 // (the far side's are gone before the leaves part: they'd lie on the dark outside)
-                float gone = f * (pvFwd.x * mDir.X + pvFwd.y * mDir.Y) > 0.3f ? DmK(0.18f, 0.32f) : DmIn(DmK(0.5f, 0.69f));
+                float gone = f * (pvFwd.x * mDir.X + pvFwd.y * mDir.Y) > 0.3f ? MvK(0.18f, 0.32f) : MvIn(MvK(0.5f, 0.69f));
                 if (gone >= 1f)
                     continue;
                 foreach (var h in hang)
                     for (int s = -1; s <= 1; s += 2)
                     {
                         var eye = new Vector3(f * 19.4f, s * 97.4f, h.Key);
-                        BmHang("eye", DmSide(f, eye));
+                        DmHang("eye", MvSide(f, eye));
                         DmChain(eye + new Vector3(f * 5.4f, -s * 4f, 0f), new Vector3(f * 21f, s * 14f, 33f + h.Value), h.Value > 0f ? 5f : h.Value < 0f ? 1f : 3f, (int)h.Key + s * 7 + f * 3, gone);
                     }
                 float size = 1.12f * (1f - gone) + 0.001f;
-                var lk = DmSide(f, new Vector3(f * (22.5f + 60f * ft), shake, lz)).Turn(Vector3.zero, -2.2f * DmOut(DmK(0.14f, 0.45f)), 0f, 0.05f * Mathf.Sin(dmT * 1.3f) + 1.1f * DmK(0.14f, 0.5f));
-                BmHang("lock", lk, 0.5f, size);
-                BmHang("shackle", lk.Turn(new Vector3(0f, -10.6f, 13f), 0f, 0.9f * DmOut(DmK(0.05f, 0.14f)), 0f, new Vector3(0f, 0f, 8f * DmOut(DmK(0.03f, 0.1f)))), 0.4f, size);
-                bmHot = DmLight(dmGlow * 0.75f); BmHang("lens", lk, 0.6f, size); bmHot = default(Rgba);
-                BmHang("mark", lk, 0.9f, size);
+                var lk = MvSide(f, new Vector3(f * (22.5f + 60f * ft), shake, lz)).Turn(Vector3.zero, -2.2f * MvOut(MvK(0.14f, 0.45f)), 0f, 0.05f * Mathf.Sin(mvT * 1.3f) + 1.1f * MvK(0.14f, 0.5f));
+                DmHang("lock", lk, 0.5f, size);
+                DmHang("shackle", lk.Turn(new Vector3(0f, -10.6f, 13f), 0f, 0.9f * MvOut(MvK(0.05f, 0.14f)), 0f, new Vector3(0f, 0f, 8f * MvOut(MvK(0.03f, 0.1f)))), 0.4f, size);
+                bmHot = MvLight(mvGlow * 0.75f); DmHang("lens", lk, 0.6f, size); bmHot = default(Rgba);
+                DmHang("mark", lk, 0.9f, size);
             }
-            DmPipRow(new Vector3(17.6f, 27.5f, 70.4f), new Vector3(0f, 13f, 0f), Vector3.right, 0.86f);
-            DmPipRow(new Vector3(0f, 30f, 76.2f), new Vector3(0f, 14f, 0f), Vector3.forward, 1.05f);
-            DmTop(78.8f);
+            MvLamps(new Vector3(17.6f, 27.5f, 70.4f), new Vector3(0f, 13f, 0f), Vector3.right, 0.86f);
+            MvLamps(new Vector3(0f, 30f, 76.2f), new Vector3(0f, 14f, 0f), Vector3.forward, 1.05f);
+            MvLidMark(78.8f);
         }
 
         // the "?" in blocks, from the top row down; and where the tier's stand
@@ -178,40 +159,47 @@ namespace Arena
 
         void DmBlocks()
         {
-            BmHang("frame", BmBone.Root);
-            float lit = 1f - DmK(0.18f, 0.36f);
-            if (lit > 0.02f) { bmHot = DmLight(dmGlow * 0.8f * lit); BmHang("light", BmBone.Root); bmHot = default(Rgba); }
+            DmHang("frame", BmBone.Root);
+            float lit = dmHolo ? 0.35f * (1f - MvK(0.04f, 0.16f)) : 1f - MvK(0.18f, 0.36f);
+            if (lit > 0.02f) { bmHot = dmHolo ? mvInk.Mix(MysteryDark, 1f - lit) : MvLight(mvGlow * 0.8f * lit); DmHang("light", BmBone.Root); bmHot = default(Rgba); }
             const float w = 11.75f, h = 11.6f;
             for (int j = 0; j < 6; j++)
                 for (int i = 0; i < 16; i++)
                 {
                     float y = (i - 7.5f) * w, z = 2.4f + (j + 0.5f) * h, r = Hash01(i * 3.7f + 1f, j * 9.1f + 2f), far = Mathf.Sqrt(y * y + (z - 36f) * (z - 36f)) / 100f;
-                    float k = DmIn(DmK(0.06f + 0.36f * far, 0.3f + 0.36f * far));
+                    float k = MvIn(MvK(0.06f + 0.36f * far, 0.3f + 0.36f * far));
+                    if (dmHolo && mvAge >= 0f)  // (made of light, they blink out)
+                    {
+                        float off = 0.08f + 0.34f * far + 0.14f * r;
+                        if (mvAge > off || mvAge > off - 0.09f && Mathf.Repeat(mvAge * 26f + r * 5f, 1f) < 0.5f)
+                            continue;
+                        k = 0f;
+                    }
                     if (k >= 0.75f)
                         continue;  // (too small to be anything but its outline)
                     int qi = i - 5, row = 5 - j;
                     bool q = qi >= 0 && qi < 5 && DmQ[row][qi] == '#';  // (read from the camera's side)
-                    bool gem = (i == 2 || i == 13) && j >= 1 && j <= 3, on = gem && j - 1 < dmPips;
-                    bool by = qi >= -1 && qi <= 5; float shift = q ? 7.5f + 0.8f * Mathf.Sin(dmT * 2.2f + i) : gem ? 3f : 4.2f * Mathf.Sin(dmT * (0.35f + 0.4f * r) + r * 40f) * (r > 0.35f ? 1f : 0.35f) * (by ? 0.4f : 1f) - (by ? 2.6f : 1.2f);
+                    bool gem = (i == 2 || i == 13) && j >= 1 && j <= 3, on = gem && j - 1 < mvPips;
+                    bool by = qi >= -1 && qi <= 5; float shift = q ? 7.5f + 0.8f * Mathf.Sin(mvT * 2.2f + i) : gem ? 3f : 4.2f * Mathf.Sin(mvT * (0.35f + 0.4f * r) + r * 40f) * (r > 0.35f ? 1f : 0.35f) * (by ? 0.4f : 1f) - (by ? 2.6f : 1.2f);
                     shift += 26f * Mathf.Sin(Mathf.PI * Mathf.Min(1f, k * 1.2f));
                     var b = BmBone.Root.Turn(Vector3.zero, 0f, 0f, 1.6f * k); b.O = new Vector3(shift, y, z);
-                    if (q) bmHot = DmLight(dmGlow * 1.05f); else if (gem) bmHot = on ? dmTier : new Rgba(0.13f, 0.1f, 0.17f); else bmHot = default(Rgba);
-                    BmHang(q ? "lit" : gem ? "gem" : "cube" + (int)(r * 2.99f), b, 0f, 1f - k);
+                    if (q) bmHot = MvLight(mvGlow * 1.05f); else if (gem) bmHot = on ? mvTier : new Rgba(0.13f, 0.1f, 0.17f); else bmHot = default(Rgba);
+                    DmHang(q ? "lit" : gem ? "gem" : "cube" + (int)(r * 2.99f), b, 0f, 1f - k);
                     bmHot = default(Rgba);
                 }
-            if (dmAge < 0f)
+            if (mvAge < 0f)
             {
-                DmTop(72.4f, 1f, 5f);
-                DmPipRow(new Vector3(0f, 41f, 72.2f), new Vector3(0f, 14.5f, 0f), Vector3.forward, 0.95f);
+                MvLidMark(72.4f, 1f, 5f);
+                MvLamps(new Vector3(0f, 41f, 72.2f), new Vector3(0f, 14.5f, 0f), Vector3.forward, 0.95f);
             }
         }
 
         void DmKeeper(MysteryDoor d)
         {
-            bmHot = dmInk.Mix(MysteryDark, 0.62f - 0.25f * dmGlow); BmHang("throat", BmBone.Root); bmHot = default(Rgba);
-            BmHang("face", BmBone.Root); BmHang("crown", BmBone.Root);
-            bmHot = DmLight(0.35f + 0.55f * dmGlow); BmHang("veins", BmBone.Root); bmHot = default(Rgba);
-            BmHang("jaw", BmBone.Root.Turn(Vector3.zero, 0f, 0f, 0f, new Vector3(0f, 0f, -9.5f * DmOut(DmK(0f, 0.14f)) + 0.5f * Mathf.Sin(dmT * 1.1f))));
+            bmHot = mvInk.Mix(MysteryDark, 0.62f - 0.25f * mvGlow); DmHang("throat", BmBone.Root); bmHot = default(Rgba);
+            DmHang("face", BmBone.Root); DmHang("crown", BmBone.Root);
+            bmHot = MvLight(0.35f + 0.55f * mvGlow); DmHang("veins", BmBone.Root); bmHot = default(Rgba);
+            DmHang("jaw", BmBone.Root.Turn(Vector3.zero, 0f, 0f, 0f, new Vector3(0f, 0f, -9.5f * MvOut(MvK(0f, 0.14f)) + 0.5f * Mathf.Sin(mvT * 1.1f))));
             V2 look = V2.Zero; float near = 1e9f;  // the nearest player, in its frame
             foreach (var p in game.Players.Values)
                 if (p.Disp.DistanceTo(d.Pos) < near) { near = p.Disp.DistanceTo(d.Pos); V2 o = p.Disp - d.Pos; look = new V2(o.X * mDir.X + o.Y * mDir.Y, o.X * mSide.X + o.Y * mSide.Y); }
@@ -220,20 +208,20 @@ namespace Arena
             {
                 for (int i = 0; i < 3; i++)
                 {
-                    bool open = dmPips == 3 || (i == 0 ? dmPips == 1 : dmPips == 2);
-                    var b = DmSide(f, new Vector3(f * eyes[i].x, f * eyes[i].y, eyes[i].z));
-                    if (!open) { BmHang("lid", b, 0.4f, size[i]); continue; }
-                    float blink = Mathf.Repeat(dmT * 0.21f, 1f), shut = dmAge < 0f && blink < 0.035f ? Mathf.Sin(blink / 0.035f * Mathf.PI) : 0f, wide = 1f + 0.25f * DmOut(DmK(0f, 0.12f));
+                    bool open = mvPips == 3 || (i == 0 ? mvPips == 1 : mvPips == 2);
+                    var b = MvSide(f, new Vector3(f * eyes[i].x, f * eyes[i].y, eyes[i].z));
+                    if (!open) { DmHang("lid", b, 0.4f, size[i]); continue; }
+                    float blink = Mathf.Repeat(mvT * 0.21f, 1f), shut = mvAge < 0f && blink < 0.035f ? Mathf.Sin(blink / 0.035f * Mathf.PI) : 0f, wide = 1f + 0.25f * MvOut(MvK(0f, 0.12f));
                     b.Z = b.Z * ((1f - 0.92f * shut) * wide);
-                    bmHot = dmTier.Mix(Rgba.White, 0.12f + 0.5f * DmK(0f, 0.12f)); BmHang("eyeball", b, 0.6f, size[i]); bmHot = default(Rgba);
+                    bmHot = mvTier.Mix(Rgba.White, 0.12f + 0.5f * MvK(0f, 0.12f)); DmHang("eyeball", b, 0.6f, size[i]); bmHot = default(Rgba);
                     float side = Mathf.Clamp(Mathf.Atan2(look.Y - f * eyes[i].y, Mathf.Max(30f, look.X * f)), -1.1f, 1.1f);
                     b.O += b.Y * (side * f * 6.2f * size[i]);
-                    BmHang("pupil", b, 0.9f, size[i]);
+                    DmHang("pupil", b, 0.9f, size[i]);
                 }
-                BmHang("mark", DmSide(f, new Vector3(0f, 0f, 24.5f)), 0.6f, 1f + 0.05f * Mathf.Sin(dmT * 2.4f));
+                DmHang("mark", MvSide(f, new Vector3(0f, 0f, 24.5f)), 0.6f, 1f + 0.05f * Mathf.Sin(mvT * 2.4f));
             }
-            DmTop(78.5f);
-            DmPipRow(new Vector3(0f, 32f, 79f), new Vector3(0f, 21f, 0f), Vector3.forward, 1.0f);
+            MvLidMark(78.5f);
+            MvLamps(new Vector3(0f, 32f, 79f), new Vector3(0f, 21f, 0f), Vector3.forward, 1.0f);
         }
     }
 }
@@ -241,18 +229,21 @@ namespace Arena
 // The mystery door's looks in one run (GPU=1 VIEW=3d ...; doorlooks.py sets the rest and draws them):
 //   DOORSHOTS=<look>:<tier 1-3>:<saved 0|1>:<age, -1 sealed>:<camera deg>:<zoom>:<you: along>:<you: out>:<camera out>[:<clock>][,...]   a frame each, x-0000.gpu, ...
 //   DOORCLIP=<look>:<tier>:<fps>[:<zoom>]   sealed, you walking up, then it opening for real (Game.OpenMysteryDoor, mid-wave: in the break its doorway stays walled) and the reveal
-//   DOORN=<n> which door (default 1); `now`: today's.
+//   DOORN=<n> which door (default 1); `now`: the game's. REDUCED=1: Reduced effects. DOORHOLO=1: the arena still the hologram a run begins in (ArenaGlitch.cs).
 static partial class Shot {
+  static bool InsideMap(Game g, V2 p) { foreach (var a in g.CurrentWorld.Areas) if (a.Contains(p)) return true; return false; }
   static bool DoorClip(string name, Action frame) {
     string shots = Environment.GetEnvironmentVariable("DOORSHOTS"), clip = Environment.GetEnvironmentVariable("DOORCLIP"); if (shots == null && clip == null) return false;
     var ci = System.Globalization.CultureInfo.InvariantCulture; var g = host.Game; Func<string, float> F1 = s => float.Parse(s, ci);
     int which = int.Parse(Environment.GetEnvironmentVariable("DOORN") ?? "1") - 1; var door = g.MysteryDoors[Math.Min(which, g.MysteryDoors.Count - 1)];
     for (int i = g.MysteryDoors.Count - 1; i >= 0; i--) if (g.MysteryDoors[i].X != door.X || g.MysteryDoors[i].Y != door.Y) g.MysteryDoors.RemoveAt(i);
     Action<string, object> put = (f, v) => typeof(ArenaApp).GetField(f, f2 | BindingFlags.Static).SetValue(app, v);
-    V2 into = door.Vertical ? new V2(1f, 0f) : new V2(0f, 1f); if (!ArenaApp.DmInside(g, door.Pos + into * 60f)) into = into * -1f; V2 along = new V2(-into.Y, into.X);
+    V2 into = door.Vertical ? new V2(1f, 0f) : new V2(0f, 1f); if (!InsideMap(g, door.Pos + into * 60f)) into = into * -1f; V2 along = new V2(-into.Y, into.X);
     if (along.X < 0f || along.Y < 0f) along = along * -1f;
     Player me0 = null; foreach (var p in g.Players.Values) { if (p.Id == g.MyId) me0 = p; else p.Pos = p.Disp = new V2(-9000f, -9000f); }
     Input.mousePosition = new Vector3(640f, 200f, 0f);
+    if (Environment.GetEnvironmentVariable("REDUCED") != null) put("fxReduced", true);
+    if (Environment.GetEnvironmentVariable("DOORHOLO") != null) { ArenaApp.ArByHand = true; ArenaApp.ArCrashAge = 10f; ArenaApp.ArCrashAt = door.Pos; }  // (the arena as the hologram a run begins in)
     Action<string> look = l => { ArenaApp.doorLook = l == "now" ? null : l; ArenaApp.mysteryMock = l == "now" ? null : (Func<ArenaApp, MysteryDoor, float, float, float, bool>)ArenaApp.DoorMock; };
     Action<float, float, float, float, float> cam = (deg, zoom, a, o, co) => {
       if (deg < 1000f) { put("camRot", (int)Mathf.Round(deg / 90f) & 3); put("camAng", deg * 0.017453292f); }
