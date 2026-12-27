@@ -1337,6 +1337,11 @@ Rarer cards show up a bit more often as you level. All the numbers live in
 - The arena is 1600x900 and **wraps around for players**: walk off any edge and you come in on the opposite side.
 - **Wall slams:** an enemy knocked back into the arena's edge, or into a wall inside it, stops there and takes damage: 6 plus 0.12 per px of push the wall cut short, up to 40 (pushes that lose under 8 px do nothing, and one that only grazes an inner wall slides on along it). Bosses and shielded enemies still use their normal damage rules.
   Enemies and bullets don't wrap, so the edges make a good escape route.
+- **Ground slams:** where a weapon slams the ground, one ring of the floor turns to hologram and runs out like a shockwave, past the slam's
+  reach, in the current boss faction's colour (Reduced effects: a still ring that fades). It's only a look: the reach is the weapon's own. The Katana's
+  Momentum Burst, the Warhammer, Lantern Slam (Quarterstaff), Hallowed Slam (Vowguard), Moonfall (Twin Blades), Comet Leap (Greatsword), Meteor and Counter
+  Hammer (Arc Knuckles), Tenchi (Nodachi), Twin Crush (Nunchaku), Thunder Slam (Storm Hammer), Avalanche Slam (Frost Lance), Stonespear, the Golem
+  (Golem Staff), the Bone Colossus (Bone Guard), Wyrm Slam (Wyvern Staff), Swarm Burst (Bumble Remote), Sanguine Cleave (Blood Blast) and Smash (Heart Flail).
 - **Launching:** one heavy move of the Warhammer (a full charge), Greatsword (Full Moon), Twin Blades (Low Reaper, Rising Spiral, Moonfall), Quarterstaff (Lantern Slam), Arc Knuckles (Rising Uppercut) and
   Blood Brawler (Uppercut, Double Rise) throws enemies up in the air for about 0.7 s. Up there they're stunned, can't hurt you by touch, floor fire and pits don't
   reach them (shoved over a pit, they fall in as they land), and **every player's hits on them do 25% more**: two gold chevrons over them say so. Heavies and bosses
