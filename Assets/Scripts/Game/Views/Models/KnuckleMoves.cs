@@ -171,13 +171,17 @@ namespace Arena
             {
                 float rest = guard.At(k, 0f, 0f);
                 if (k == KtHand + 2 || k == KtCrouch)
-                    rest += 0.35f * breath - (k == KtCrouch ? 5f * up : 0f);
+                    rest += 0.35f * breath - 5f * up;
                 else if (k == KtLeft + 2)
-                    rest -= 0.35f * breath;
+                    rest -= 0.35f * breath + 7f * up;
                 else if (k == KtRoll)
                     rest += 4f * up * Mathf.Sin(now * 2.3f);
+                else if (k == KtPitch)
+                    rest += (20f + 3f * Mathf.Sin(now * 1.9f)) * up;  // (tipped into the dive to come, its legs out behind it)
                 else if (k == KtLean)
-                    rest -= 7f * up;  // (its chest up, off its legs)
+                    rest -= 9f * up;  // (its chest up, off its legs)
+                else if (k == KtHand + 1 || k == KtLeft + 1)
+                    rest += (k == KtHand + 1 ? 6f : -8f) * up;  // (its fists apart)
                 else if (KnLeg(k))
                     rest += (knAir[k] - rest) * up;
                 else if (k == KtGrip && p.KnuckleArmed)
@@ -233,7 +237,7 @@ namespace Arena
             return b;
         }
 
-        const float KnLegs = -0.8f;                   // the scissor its legs hang in
+        const float KnLegs = -0.9f;                   // the scissor its legs hang in
         readonly float[] knAir = new float[KtN];
 
         static bool KnLeg(int k) => k >= KtFootR && k < KtFootL + 3 || k >= KtHeel && k < KtToes + 2;
@@ -255,9 +259,9 @@ namespace Arena
             {
                 float a = Mathf.Clamp(s * (b.Legs + 0.36f * Mathf.Sin(now * 4.6f)), -1.1f, 1.1f), f = 0.5f + 0.5f * a;
                 int k = s > 0 ? KtFootR : KtFootL, i = s > 0 ? 0 : 1;
-                knAir[k] = Mathf.Lerp(-13f, 11f, f);
+                knAir[k] = Mathf.Lerp(-14f, 9f, f);
                 knAir[k + 1] = s * Mathf.Lerp(8.2f, 7f, f);
-                knAir[k + 2] = Mathf.Lerp(5.5f, 7.5f, f) + 0.6f * Mathf.Sin(now * 3.4f + 1.3f * s) - 3f * rise * (1f - f) + 1.5f * drop;
+                knAir[k + 2] = Mathf.Lerp(6f, 10f, f) + 0.6f * Mathf.Sin(now * 3.4f + 1.3f * s) - 3f * rise * (1f - f) + 1.5f * drop;
                 knAir[KtHeel + i] = Mathf.Lerp(70f, 8f, f) + 5f * Mathf.Sin(now * 3.4f + 0.8f * s) - 25f * drop;
                 knAir[KtToes + i] = 9f * s;
             }
