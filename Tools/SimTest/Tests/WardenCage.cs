@@ -157,7 +157,7 @@ static partial class Program
         foreach (bool wall in new[] { true, false })
         {
             ws.Stage = WardenStage.Riot; ws.Step = 2; ws.Turn = WardenTurn.Charge; ws.TurnT = 0f; ws.TurnLen = 2.1f; ws.TransT = ws.StunT = 0f; ws.LightMode = WardenLight.Off;
-            ws.Aux = 0f; ws.ChargeLeft = 620f; w.Pos = new V2(wall ? 1300f : 300f, 450f);
+            ws.CallT = 0f; ws.Aux = 0f; ws.ChargeLeft = 620f; w.Pos = new V2(wall ? 1300f : 300f, 450f);
             float dazed = 0f, move = 0f; bool client = false; V2 last = w.Pos; int shots = 0; var had = new HashSet<int>();
             Run(s, dt, 4.5f, () => ws.Turn != WardenTurn.Charge, () =>
             {

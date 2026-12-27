@@ -109,8 +109,8 @@ static partial class Program
 
     static void TwinSmgTest(float dt)
     {
-        // Twin Rifle: the streams cross at your cursor's distance, and hits there are crossfire (double).
-        // Burst SMG: holding fire spins it up: tighter spray, harder hits; it winds down when you stop.
+        // Twin Rifle: both streams meet on the first enemy in line; a magazine, then a reload.
+        // Burst SMG: a steady automatic fire, and Alt's fast bursts, sprayed wider.
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
         var volley = typeof(Game).GetMethod("FireVolley", flags);
         var spawn = typeof(Game).GetMethod("SpawnEnemyAt", flags);
@@ -133,18 +133,43 @@ static partial class Program
         };
         Func<V2, V2, float> Volley = (dummyAt, cursor) => VolleyAt(dummyAt, cursor, EnemyType.Brute);
         me.Weapon = Defs.Weapons.First(w => w.Id == WeaponId.TwinRifle);
-        // A big target (radius 34) for the comparison: the barrels are 60 px apart, so up close the streams sit ~20 px either
-        // side of the aim line, and a small one could be hit by just one stream. Both must land for the doubling to read cleanly.
-        float crossed = VolleyAt(from + new V2(300f, 0f), from + new V2(300f, 0f), EnemyType.Gatekeeper);
-        float before = VolleyAt(from + new V2(200f, 0f), from + new V2(600f, 0f), EnemyType.Gatekeeper);
-        Console.WriteLine("  twin rifle: a volley where the streams cross {0:0.0}; short of the crossing {1:0.0}", crossed, before);
-        Check(before > 0f && Math.Abs(crossed - before * Game.TwinCrossMult) < 0.5f, "the Twin Rifle's streams cross at your cursor's distance, and hits there do 1.5x");
-        // Its barrels are set wide: up close, aiming past a small enemy, the streams go either side of it; and it reaches
-        // about 575 px, no further.
-        float close = VolleyAt(from + new V2(70f, 0f), from + new V2(500f, 0f), EnemyType.Swarmer);
+        // Both streams hit the first enemy in line, near or far, wherever the cursor is; nothing past about 575 px.
+        float dmg1 = me.Weapon.Damage * me.Stats.DmgMult;
+        foreach (float d in new[] { 32f, 70f, 200f, 450f })
+            foreach (float cur in new[] { 130f, 600f })
+            {
+                float got = VolleyAt(from + new V2(d, 0f), from + new V2(cur, 0f), d > 300f ? EnemyType.Brute : EnemyType.Swarmer);  // (a volley strays up to 2°)
+                Check(Math.Abs(got - 2f * dmg1) < 0.05f, "both Twin Rifle streams hit an enemy " + d + " px away with the cursor at " + cur + " (" + got.ToString("0.0") + " of " + (2f * dmg1).ToString("0.0") + ")");
+            }
         float far = Volley(from + new V2(650f, 0f), from + new V2(650f, 0f));
-        Console.WriteLine("  twin rifle: a small enemy 70 px away, aiming past it {0:0.0}; a big one 650 px away {1:0.0}", close, far);
-        Check(close == 0f && far == 0f, "the Twin Rifle's wide barrels miss a small enemy up close unless you aim at it, and it reaches about 575 px");
+        Check(far == 0f, "the Twin Rifle reaches about 575 px");
+        g.Enemies.Clear();
+        me.AimAt = from + new V2(300f, 0f);
+        Check(Math.Abs(g.TwinMeetDistance(me, 0f) - 300f) < 0.5f, "with nobody in line the streams meet at your cursor");
+
+        // The magazine: TwinMag volleys, then a reload with the trigger held, then it fires again.
+        {
+            g.Enemies.Clear(); g.Bullets.Clear();
+            me.TwinShots = 0; me.TwinReload = 0f; me.FireCd = 0f;
+            var ids = new HashSet<int>();
+            int inMag = -1; float t = 0f, emptyAt = -1f, backAt = -1f;
+            for (; t < 7f && backAt < 0f; t += dt)
+            {
+                me.Pos = from;
+                int before = ids.Count;
+                host.Poll(); g.FixedStep(dt, new PlayerInput { Fire = true, AimAt = from + new V2(500f, 0f) });
+                foreach (var b in g.Bullets.Values) if (b.Owner == 1) ids.Add(b.Id);
+                if (emptyAt < 0f && me.TwinReload > 0f) { emptyAt = t; inMag = ids.Count; }
+                else if (emptyAt >= 0f && ids.Count > before) backAt = t;
+            }
+            Console.WriteLine("  twin rifle: {0} rounds, empty after {1:0.00} s, firing again {2:0.00} s later", inMag, emptyAt, backAt - emptyAt);
+            Check(inMag == 2 * Game.TwinMag && Math.Abs(backAt - emptyAt - Game.TwinReloadTime) < 0.1f, "the Twin Rifle fires 32 volleys, then reloads for 0.9 s and fires again");
+            me.TwinShots = 5; me.TwinReload = 0.5f;
+            me.Weapon = Defs.Weapons.First(w => w.Id == WeaponId.Railgun);
+            host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = from + new V2(500f, 0f) });
+            Check(me.TwinShots == 0 && me.TwinReload == 0f, "putting it away fills the magazine");
+            me.Weapon = Defs.Weapons.First(w => w.Id == WeaponId.TwinRifle);
+        }
 
         // Extra barrels fill the same width instead of widening it, and a Barrage copy fires from a narrow cluster.
         Func<int, float> Width = extraN =>
@@ -196,27 +221,39 @@ static partial class Program
         }
 
         me.Weapon = Defs.Weapons.First(w => w.Id == WeaponId.BurstSmg);
-        g.Enemies.Clear(); g.Bullets.Clear();
-        me.Pos = from;
-        var seen = new HashSet<int>();
-        var early = new List<Bullet>();
-        var late = new List<Bullet>();
-        for (int f = 0; f < 150; f++)
+        var mode = typeof(Game).GetMethod("HostSmgMode", flags);
+        // Fires for `secs` (the trigger let go after `hold`); each round's time and stray from the aim.
+        Func<float, float, List<KeyValuePair<float, float>>> Spray = (secs, hold) =>
         {
-            me.Pos = from;
-            host.Poll(); g.FixedStep(dt, new PlayerInput { Fire = true, AimAt = from + new V2(500f, 0f) });
-            foreach (var b in g.Bullets.Values)
-                if (b.Owner == 1 && seen.Add(b.Id)) (f < 12 ? early : f > 130 ? late : null)?.Add(b);
-        }
-        float spun = me.SpinUp;
-        Func<List<Bullet>, float> spread = bs => bs.Count == 0 ? 0f : bs.Max(b => Math.Abs(b.Vel.Angle));
-        Func<List<Bullet>, float> dmgOf = bs => bs.Count == 0 ? 0f : bs.Average(b => b.Dmg);
-        for (int f = 0; f < 45; f++) { me.Pos = from; host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = from + new V2(500f, 0f) }); }
-        Console.WriteLine("  burst smg: spin-up {0:0.00} after 2.5 s; first shots {1:0.00} dmg, spray {2:0.000} rad; spun-up shots {3:0.00} dmg, spray {4:0.000} rad; 0.75 s after letting go {5:0.00}",
-            spun, dmgOf(early), spread(early), dmgOf(late), spread(late), me.SpinUp);
-        Check(spun > 0.99f && dmgOf(late) > dmgOf(early) * 1.5f && spread(late) <= Game.SmgSprayTight + 0.001f && spread(early) > Game.SmgSprayTight * 1.5f,
-            "holding fire spins the Burst SMG up: its spray tightens and its hits climb to +60%");
-        Check(me.SpinUp == 0f, "letting go spins it back down");
+            g.Enemies.Clear(); g.Bullets.Clear();
+            var seen = new HashSet<int>(); var got = new List<KeyValuePair<float, float>>();
+            for (int f = 0; f * dt < secs; f++)
+            {
+                me.Pos = from;
+                host.Poll(); g.FixedStep(dt, new PlayerInput { Fire = f * dt < hold, AimAt = from + new V2(500f, 0f) });
+                foreach (var b in g.Bullets.Values)
+                    if (b.Owner == 1 && seen.Add(b.Id)) got.Add(new KeyValuePair<float, float>(f * dt, Math.Abs(b.Vel.Angle)));
+            }
+            return got;
+        };
+        Func<List<KeyValuePair<float, float>>, float> stray = l => l.Max(x => x.Value);
+        Func<List<KeyValuePair<float, float>>, float> biggestGap = l => { float m = 0f; for (int i = 1; i < l.Count; i++) m = Math.Max(m, l[i].Key - l[i - 1].Key); return m; };
+        Check(!me.SmgBurst, "the Burst SMG comes out in automatic");
+        var auto = Spray(3f, 3f);
+        Check(auto.Count >= 24 && auto.Count <= 32 && biggestGap(auto) < 0.14f && stray(auto) <= Game.SmgAutoSpray + 0.001f, "automatic: about ten rounds a second with no pause (" + auto.Count + " in 3 s)");
+        Spray(0.3f, 0f);
+        mode.Invoke(g, new object[] { me });
+        Check(me.SmgBurst, "Alt switches to burst");
+        var burst = Spray(3f, 3f);
+        float inBurst = burst[Game.SmgBurstRounds - 1].Key - burst[0].Key, pause = burst[Game.SmgBurstRounds].Key - burst[Game.SmgBurstRounds - 1].Key;
+        Console.WriteLine("  burst smg: automatic {0} rounds in 3 s, stray {1:0.000}; burst {2} rounds, stray {3:0.000}, five in {4:0.00} s then {5:0.00} s off", auto.Count, stray(auto), burst.Count, stray(burst), inBurst, pause);
+        Check(inBurst < 0.3f && pause > 0.18f && burst.Count > auto.Count, "burst: five fast rounds, then a pause");
+        Check(stray(burst) > Game.SmgAutoSpray && stray(burst) <= Game.SmgBurstSpray + 0.001f, "bursts spray wider than automatic");
+        Spray(0.5f, 0f);
+        Check(Spray(1f, 0.02f).Count == Game.SmgBurstRounds, "one tap in burst mode fires the whole burst");
+        Spray(0.3f, 0f);
+        mode.Invoke(g, new object[] { me });
+        Check(!me.SmgBurst && Spray(0.5f, 0.02f).Count == 1, "Alt switches back: one tap, one round");
         host.Leave("");
     }
 

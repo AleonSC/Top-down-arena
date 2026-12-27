@@ -853,7 +853,8 @@ namespace Arena
             SyncKusarigama(s, p);  // Kusarigama.cs
             s.Byte(ref p.StarStance);  // the Shuriken's Great Star stance (GreatStar.cs)
             SyncFumaOrbit(s, p);  // FumaOrbit.cs
-            s.Float(ref p.SpinUp);
+            SyncBurstSmg(s, p);  // BurstSmg.cs
+            SyncTwinRifle(s, p);  // TwinRifle.cs
             s.Int(ref p.PreyId);
             s.Byte(ref p.PackKills);
             s.Byte(ref p.BoneCharge);  // the Bone Guard's charge toward the next skeleton (BoneGuard.cs)
@@ -1265,6 +1266,8 @@ namespace Arena
                 SyncCrack(s, e);     // QuarryFaction.cs
             else if (kind == EnemyType.Butcher || kind == EnemyType.Gulper || kind == EnemyType.Gnawling || kind == EnemyType.Gutworm || kind == EnemyType.Guard || kind == EnemyType.Thug)
                 SyncLarder(s, e);    // LarderFaction.cs (a Guard's swing: GuardSwing.cs, a Thug's punch: ThugPunch.cs)
+            else if (kind == EnemyType.IronBall)
+                SyncIronBall(s, e);    // WardenBall.cs: its age, whose it is
             else if (IsNonShooter(kind))
                 SyncNonShooter(s, e);  // NonShooters.cs: the fuse, the aim, the harpoon, a pod's arming
             if (s.Reading)

@@ -198,6 +198,7 @@ bossslot f780 Swarmer (1476,39) rem 4
 bossslot f1583 wave 5 boss remaining 3
 bossslot f1613 Warden (800,450) rem 3
 bossslot f1788 SecurityGuard (1555,178) rem 3
+bossslot f1788 IronBall (722,616) rem 3
 bossslot f1840 SecurityGuard (645,45) rem 2
 bossslot end wave 5 score 427
 zombie f180 wave 1 remaining 18

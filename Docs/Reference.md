@@ -42,12 +42,12 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 | Repulsion Cannon | Healer | 0.7 s | 9 | - | 240 | 13 | Primary Fire: Blasts enemies away in a cone and knocks health orbs loose.  Alternative Fire: Hold to pull enemies in. |
 | Revolver | Healer | 0.5 s | 50 | 700 x 1.1 s | - | 100 | Primary Fire: Click to fire a hard, aimed shot, click again to pull the hammer back: it shoots as fast as you click. Hold to load Fan the Hammer one round at a time (up to 6), let go to fan them all in a cone (harder on stunned enemies).  Alternative Fire: Pistol Whip: swing the gun across the arc in front of you, stunning everything it hits for 1 s and cutting small shots (2 s cooldown). |
 | Mender's Bow | Healer | 0.9 s | 0 | - | - | 35 | Primary Fire: Hold to draw, release to fire a piercing arrow that heals allies it passes.  Alternative Fire: Loose five small arrows in a fan that heal allies they pass. |
-| Twin Pistols | Healer | 0.16 s | 10 | 780 x 0.8 s | - | 60 | Primary Fire: A pistol in each hand, firing in turn; hits knock health orbs loose.  Alternative Fire: Laser Sights: both guns fire together for harder rounds. |
+| Burst SMG | Healer | 0.1 s | 5.5 | 760 x 0.8 s | - | 55 | Primary Fire: Steady automatic fire, or rapid bursts of five; hits knock health orbs loose.  Alternative Fire: Switch between automatic and burst. |
 | Railspike | Dps | 0.6 s | 180 | 1800 x 0.8 s | - | 0 | Primary Fire: Hold to charge a steel spike that pierces everything across the arena. A full charge pins what it passes. |
 | Rocket Pod | Dps | 1.8 s | 14 | 520 x 1.3 s | - | 0 | Primary Fire: A salvo of homing rockets that burst on what they hit. |
-| Twin Rifle | Dps | 0.13 s | 4 | 820 x 0.7 s | - | 90 | Primary Fire: Two rifles whose streams cross at your cursor for crossfire damage.  Alternative Fire: Fire a grenade. Every 60 hits load one, two at most. |
+| Twin Rifle | Dps | 0.13 s | 6 | 820 x 0.7 s | - | 76 | Primary Fire: Two rifles whose streams meet on the first enemy in line. 32 shots, then a short reload.  Alternative Fire: Fire a grenade. Every 60 hits load one, two at most. |
 | Railgun | Dps | 0.7 s | 120 | 1600 x 0.7 s | - | 116 | Primary Fire: Hold to charge a beam that ricochets off walls.  Alternative Fire: Dump the gun's heat as a cone of fire. |
-| Burst SMG | Dps | 0.06 s | 5 | 760 x 0.8 s | - | 120 | Primary Fire: A very fast spray that tightens and hits harder the longer you fire.  Alternative Fire: Mag Dump: jump to full spin (tightest spray, +60% damage) and empty the gun at twice the rate for 1 s, then it overheats: no Fire for 1.5 s (8 s cooldown). |
+| Twin Pistols | Dps | 0.13 s | 14 | 780 x 0.8 s | - | 105 | Primary Fire: A pistol in each hand, firing in turn.  Alternative Fire: Laser Sights: both guns fire together for harder rounds. |
 | Double Barrel | Dps | 0.32 s | 7 | 900 x 0.5 s | - | 101 | Primary Fire: A two-shell shotgun, strongest up close, with pellets that pierce.  Alternative Fire: Fire both barrels at once. |
 | Twin Rifle Auto (variant) | Dps | 0.13 s | 4 | 820 x 0.5 s | - | 60 | Primary Fire: Two rifles that aim and fire on their own at the nearest enemies.  Alternative Fire: Lock both onto the enemy nearest your cursor. |
 | Out of Ammo (variant) | Dps | 0.5 s | 12 | - | 80 | 52 | Primary Fire: Empty rifles swat bullets away and bash enemies in a five-move chain.  Alternative Fire: Spin for a moment, cutting everything and swatting every bullet. |
@@ -444,6 +444,7 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 | Hook Thrower | Melee | 55 | 80 | 14 | - | 9 | 10 | melee | Shows a line, then throws a meat hook down it. A hit hurts and reels you in: sidestep the line, or shoot the chain. |
 | Hornet | Melee | 45 | 115 | 12 | 18 | 9 | 9 | melee | Circles in close, flashes a red lane, then darts along it. |
 | Implosion | Hidden | 1000000 | 0 | 10 | - | 0 | 0 | melee | What a Collapsar leaves when killed: it pulls players in, then bursts into a ring of shots. |
+| Iron Ball | Hidden | 45 | 0 | 17 | - | 0 | 0 | melee, heavy | The Warden drops one beside each player as every phase starts. Its shackle snaps onto you and you drag it, slowed, until it's shot apart. |
 | Lamplighter | Ranged | 55 | 70 | 13 | - | 10 | 10 |  | Plants its feet, its lantern flares and gold lines show the volley: three lines at you, then a four-way cross. |
 | Lens | Melee | 90 | 70 | 14 | 12 | 9 | 11 | melee | Carries a gravity lens in front of it. Shots into its face curve round it and away; it turns slowly, so hit it from the side. |
 | The Lich | Boss | 5000 | 45 | 36 | - | 700 | 300 | boss | Boss (wave 35): immune while its phylactery stands; raises skeletons. |

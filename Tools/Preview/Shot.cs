@@ -527,6 +527,14 @@ static partial class Shot {
       }
       Time.unscaledTime = 100f + float.Parse(wfl, System.Globalization.CultureInfo.InvariantCulture);
     }
+    // OWNHIT=<s>: you lost health that many seconds ago, so the bar over you is up or fading (HealthBars.cs HpBarShown).
+    string ownHit = Environment.GetEnvironmentVariable("OWNHIT");
+    if (ownHit != null) {
+      var ob = typeof(ArenaApp).GetMethod("HpBarShown", f2);
+      float hp = me.Hp; me.Hp = hp + 10f; Time.unscaledTime = 100f; ob.Invoke(app, new object[] { me });
+      me.Hp = hp; ob.Invoke(app, new object[] { me });
+      Time.unscaledTime = 100f + float.Parse(ownHit, System.Globalization.CultureInfo.InvariantCulture);
+    }
     // DOWNED=<phase>:<value>: you going down or getting back up (DownedLooks.cs). down:<seconds since the hit>, revive:<0-1 revive progress with an ally standing by>, up:<seconds since you stood back up>. Use with mode hud and 2 players.
     string dwn = Environment.GetEnvironmentVariable("DOWNED");
     if (dwn != null) {
@@ -1070,6 +1078,7 @@ static partial class Shot {
     EclipseMoveScene(me);  // ECLIPSEMOVE=<turn>,<s> (ShotEclipseMoves.cs)
     BossShowScene(me);  // BOSSSHOW=<boss>,in|out[,<s>] (ShotBossShow.cs)
     GlitchScene();  // ARGLITCH=... (ShotGlitch.cs)
+    ElemRowScene(me);  // ELEMROW=1 (ShotElem.cs)
     EnemyModelScene(me);  // ENEMYROW=1 ENEMYSTYLE=<n> (ShotEnemyModels.cs)
     if (Environment.GetEnvironmentVariable("ZOOM") != null) {  // ZOOM=<1-2>: the scroll-wheel zoom, centred on you and held inside the arena (CameraZoom.cs)
       float z = float.Parse(Environment.GetEnvironmentVariable("ZOOM"), System.Globalization.CultureInfo.InvariantCulture);
@@ -1258,6 +1267,7 @@ static partial class Shot {
     typeof(ArenaApp).GetMethod("DrawWorld", f2).Invoke(app, null);
     Ui.Init();
     Event.current = new Event { mousePosition = new Vector2 { x = -100, y = -100 } };
+    if ((Environment.GetEnvironmentVariable("SEALT") ?? "").StartsWith("smgburst")) app.smgSeen[me.Id] = new ArenaApp.SmgSeen { Burst = true, T = Time.unscaledTime - 0.2f };  // (just switched: the mode's name)
     mode = args.Length > 4 ? args[4] : "hud";
     if (Environment.GetEnvironmentVariable("MASTERY") != null) {
       Func<string, int> U0 = n => Array.FindIndex(Upgrades.All, u => u.Name == n);

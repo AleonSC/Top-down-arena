@@ -46,6 +46,8 @@ static partial class Program
         for (int i = 0; i < types; i++)
         {
             var t = (EnemyType)i;
+            if (t == EnemyType.IronBall)
+                continue;  // lives only with the Warden (suite wardenball: WardenBall.cs)
             if (t == EnemyType.RoomTurret)
                 continue;  // a room turret's stand-in lives only with its turret (suite turrethits: RoomTurretStandIn.cs)
             string name = Defs.Get(t).Name + " (" + t + ")";

@@ -184,7 +184,7 @@ p.add(rect(5,5.4,6.4,9,1.4),'steel',mid=2.7); p.add(rect(7,7,1,5.6)|rect(9,7,1,5
 # Steady Draw: the bow fully drawn, its arrow glowing green
 p=Pic(); t=T(12,12,-45); bow=path([t.at(*q) for q in((-.6,-11),(1.6,-9.4),(3.6,-6),(4.4,-2),(4.4,2),(3.6,6),(1.6,9.4),(-.6,11))],2.3)
 p.add(t.line(-.6,-11,-7,0,1)|t.line(-.6,11,-7,0,1),'bone',flat=3); p.add(bow,'wood',mid=2.4); p.add(t.line(-8,0,10,0,1.7),'gold',mid=2.4); p.add(t.poly((8.4,-2.8),(14.4,0),(8.4,2.8)),'green',mid=3); p.add(t.poly((-10.6,-2.4),(-6.6,-2),(-5.4,0),(-6.6,2),(-10.6,2.4),(-9,0)),'green',mid=2.4); P['Steady Draw']=p
-# Kill Zone: two tracers crossing in a red zone
+# Kill Zone: two tracers meeting in a red zone
 p=Pic(); p.add(circ(12,12,10),'red',flat=0); p.add(ring(12,12,9.8,2.2),'red',mid=2.3)
 for s in(1,-1):
     a=line(12-9.6*s,21.6,12+6.6*s,5.4,1.2,3); p.add(a,'gold',mid=2.6); p.add(circ(12+6.4*s,5.6,1.9),'gold',flat=4,sep=False)
@@ -194,9 +194,9 @@ p=Pic(); p.add(rect(8,9,11,5),'ice',flat=2); p.add(rect(8,10,12,3),'ice',flat=4,
 p.add(poly((1,8.6),(4.6,7.4),(4.6,14),(3.4,14.6),(3,17.6),(1,17.6)),'wood',mid=2.2); p.add(poly((5,15),(9,15),(8,21.6),(4,21.6)),'wood',mid=2); p.add(rect(3.6,6.4,6,10,.8),'steel',mid=2)
 p.add(rect(8.6,5.6,9.4,3.6,.5)|rect(8.6,13.8,9.4,3.6,.5),'steel',mid=2.5); p.add(rect(5,9,3,5),'ice',flat=3); s=star(18.4,11.5,5.6,2.4,4); p.add(s,'ice',flat=3,sep=False); p.add(star(18.4,11.5,4,1.8,4)|rect(10,10,9,3),'ice',flat=4,sep=False)
 p.px('ice',3,(9,4),(10,3),(11,2),(12,2),(12,3),(13,4),(14,3),(15,2),(16,1),(11,19),(12,20),(13,21),(14,20),(14,19),(15,20),(16,21),(17,22)); P['Supercharge']=p
-# Spin-Up: a rev counter, its needle in the red
+# Redline: a rev counter, its needle in the red
 p=Pic(); p.add(circ(12,12,10.8),'steel',mid=2.2); p.add(circ(12,12,8.6),'coal',flat=0); p.add(arc(12,12.4,6.6,-215,-150,2.8),'green',flat=2,sep=False); p.add(arc(12,12.4,6.6,-138,-78,2.8),'gold',flat=2,sep=False); p.add(arc(12,12.4,6.6,-66,35,2.8),'red',flat=2,sep=False)
-p.add(line(9.6,15,17.8,7.4,3,1.4),'bone',flat=4); p.add(circ(11.6,13,2.4),'steel',mid=2.4); P['Spin-Up']=p
+p.add(line(9.6,15,17.8,7.4,3,1.4),'bone',flat=4); p.add(circ(11.6,13,2.4),'steel',mid=2.4); P['Redline']=p
 # Quick Loader: two shotgun shells rushing in
 p=Pic()
 for x,y in((9,3.4),(5,13.4)):

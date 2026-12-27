@@ -151,10 +151,13 @@ namespace Arena
                 LevelRound(p.Disp);  // (level, however the camera is turned: CameraRotate.cs)
                 if (HpBarOn(p))  // (Settings > Gameplay > Health bars)
                 {
-                    float hy = OverheadRow(4f);
+                    float hy = OverheadRow(4f);  // (kept while your bar is hidden, so what's over it doesn't jump)
+                    float keep = glAlpha;
+                    glAlpha = keep * HpBarShown(p);  // yours only shows when you're hurt (HealthBars.cs)
                     GhostBar(p.Disp + new V2(-20f, hy), 40f, 4f, p.Hp / p.MaxHp, new Rgba(0.3f, 1f, 0.4f), PlayerKey(p.Id, false));  // HealthBars.cs
                     DrawWorldWound(p.Disp.X - 20f, p.Disp.Y + hy, 40f, 4f, p);  // the wound: the bar's end that heals can't reach (HealthBars.cs)
                     DrawDebtBar(p, hy, t);  // Blood Debt's ghost segment (BloodDebtLook.cs)
+                    glAlpha = keep;
                 }
                 DrawIronBar(p, t);     // the Tank's Ironhide, five steel plates right over the health (IronhideLook.cs)
                 DrawArmorBar(p);       // an Armor Drop vest's armor, five steel segments (ArmorDropLook.cs)

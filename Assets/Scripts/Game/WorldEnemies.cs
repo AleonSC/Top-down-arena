@@ -883,8 +883,8 @@ namespace Arena
                 return;  // (nothing on it yet)
             if (lungeWind > 0.45f)
                 DrawLungeGlint(e, pos, r, lungeWind);
-            if (e.Venomed)
-                DrawVenomOver(e, pos, r, t);  // Poison Dart: the rim, bubbles and the stuck dart (PoisonDartLook.cs)
+            if (e.Venomed && !Pv3D)
+                DrawVenomOver(e, pos, r, t);  // Poison Dart: the rim, bubbles and the stuck dart (PoisonDartLook.cs; the 3D view's: EffectsStatus.cs)
             LevelRound(pos);
             DrawJobMarker(e, pos, r);  // JobMarkerLook.cs
             LevelEnd();
@@ -902,8 +902,8 @@ namespace Arena
                 DrawShieldBar(e, pos, r);  // BubbleLook.cs
             if (e.BoneMarked && !spawning)
                 DrawBoneMark(e, pos, r, t);  // BoneGuardLook.cs
-            if (e.BleedStacks > 0)
-                DrawBleedDrops(e, pos, r, t);  // HemomancerLook.cs
+            if (e.BleedStacks > 0 && !Ef3D)
+                DrawBleedDrops(e, pos, r, t);  // HemomancerLook.cs (the 3D view's circle its body: ElStacks, EffectsStatus.cs)
             if (e.BlastStacks > 0 && !spawning)
                 DrawBlastStacks(e, pos, r, t);  // BloodBlastLook.cs
             LevelEnd();
@@ -1119,14 +1119,15 @@ namespace Arena
         /// adds a reticle; icons above it say which ones (see DrawStatusIcons). Returns the tinted colour.
         Rgba DrawEnemyStatus(Enemy e, V2 pos, float r, Rgba col, float t)
         {
+            bool stands = ElStand(e, pos, r, ref col, t);  // the 3D view: fire, frost, water, bolts, stone and light stand round it (Views/Models/EffectsStatus.cs), not the flat marks here
             if (e.Frozen && !LeapCaged(e))
             {
                 if (!(fxOn && bfStates.ContainsKey(e.Id)))  // (a Blood Freeze's crystal shows the enemy through it: BloodFreezeLook.cs)
                     col = col.Mix(new Rgba(0.75f, 0.92f, 1f), 0.85f);  // frosted almost white-blue
             }  // frosted almost white-blue
-            else if (e.Chilled)
+            else if (e.Chilled && !stands)
                 col = col.Mix(IceColor, 0.35f);
-            if (e.Burning)
+            if (e.Burning && !stands)
             {
                 col = col.Mix(FireColor, 0.25f + 0.15f * Mathf.Sin(t * 18f + e.Id));
                 // Flames licking up off the top of it.
@@ -1137,9 +1138,9 @@ namespace Arena
                     Circle(at, (1f - f) * (4f + r * 0.28f), FireColor.Mix(new Rgba(1f, 0.85f, 0.3f), f).WithAlpha(0.9f * (1f - f)), 8);
                 }
             }
-            if (e.Wet)
+            if (e.Wet && !stands)
                 col = DrawWet(e, pos, r, col, t);  // Tsunami (ElementalistLooks.cs)
-            if (e.Bleeding)
+            if (e.Bleeding && !stands)
             {
                 col = col.Mix(BleedColor, 0.18f);
                 // Drops falling off it.
@@ -1152,20 +1153,20 @@ namespace Arena
                 if (fxOn && e.BleedHits > 0)
                     DrawBleedScars(e, pos, r, t);  // claw scars, one set per two stacked hits (BearLooks.cs)
             }
-            if (e.Venomed)
+            if (e.Venomed && !stands)
                 col = DrawVenomed(e, pos, r, col, t);  // Poison Dart (PoisonDartLook.cs)
-            if (e.Charged)
+            if (e.Charged && !stands)
                 col = DrawCharged(e, pos, r, col, t);  // Charged.cs
-            if (e.Brittle)
+            if (e.Brittle && !stands)
                 col = DrawBrittle(e, pos, r, col, t);  // Brittle.cs (ElementStatusLook.cs)
-            if (e.Dazzled)
+            if (e.Dazzled && !stands)
                 col = DrawDazzled(e, pos, r, col, t);  // Dazzled.cs (ElementStatusLook.cs)
-            if (e.Marked && fxOn)  // Mark for Death: the reticle lock and skull (SoldierLooks.cs)
+            if (e.Marked && fxOn && !stands)  // Mark for Death: the reticle lock and skull (SoldierLooks.cs)
             {
                 col = col.Mix(new Rgba(1f, 0.42f, 0.35f), 0.2f);
                 DrawMarkLook(e, pos, r, t);
             }
-            else if (e.Marked)  // Mark for Death: a rotating red reticle
+            else if (e.Marked && !stands)  // Mark for Death: a rotating red reticle
             {
                 var mc = new Rgba(1f, 0.2f, 0.2f, 0.9f);
                 for (int k = 0; k < 4; k++)

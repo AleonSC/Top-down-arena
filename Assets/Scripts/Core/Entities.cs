@@ -173,7 +173,6 @@ namespace Arena
         LivingBolt,  // LivingBolt: one Living Bolt dash (Pos = from, Pos2 = to, Radius = the dasher's id, Dur = Game.BoltDashFx; Core/LivingBolt.cs, Game/LivingBoltLook.cs)
         LootStreak,  // the last six bosses' legendaries (LateLoot.cs): a bright cut from Pos to Pos2, Radius its width, in Color (LateLootLook.cs)
         LowWallSmash,  // LowWallSmash: a Heavy or a boss going through a low wall (Pos = its middle, Pos2 = half its width and height; Core/LowWalls.cs, Game/LowWallLook.cs)
-        MagDump,  // the Burst SMG's Mag Dump running (Radius = the gunner's id; Pos2 = the muzzle's way; SoldierElementAlts.cs, Game/SmgDumpLook.cs)
         MartyrCast,
         MeleeHit,  // MeleeHit: a swing of a melee weapon with no hit cue of its own hit something; draws nothing (Pos = the attacker, Pos2 = (their id, its weight 0-100 or -1 a whirl's), Radius = enemies hit; Core/MeleeHit.cs, Game/Juice.cs)
         Meteor,
@@ -232,7 +231,6 @@ namespace Arena
         Shockwave,
         SiegeBell,  // SiegeBell: the Tank Knight's Siege Bell for its life (Pos = the bell, Pos2 = (the caster's id, the stun), Radius = the shockwave's reach; Core/SiegeBell.cs, Game/SiegeBellLook.cs)
         Slash,
-        SmgOverheat,  // the Burst SMG overheated after a Mag Dump (Radius = the gunner's id; Game/SmgDumpLook.cs)
         Spark,
         SpawnGate,  // a single enemy's gate (Pos = where it opens, Pos2 = Pos + the way it faces x 100, Radius = its size, Color = the enemy's colour, Dur = SpawnGates.OpenTime + CloseTime; Core/SpawnGates.cs, Game/SpawnGateLook.cs)
         SpiderWeb,  // a Calling spider's bite webs an enemy (Callings.cs, Game/CallingsLook.cs)
@@ -1315,7 +1313,6 @@ namespace Arena
         public int OrbitN;                            // ...and how many there are (replicated)
         public float OrbitClock;                      // host: counts up while they orbit, for each enemy's 0.5 s between cuts
         public readonly Dictionary<int, float> OrbitCut = new Dictionary<int, float>();  // host: enemy id -> OrbitClock of its last cut
-        public float SpinUp;                          // Burst SMG: how spun up it is, 0 to 1 (replicated)
         public int PreyId;                            // Wolf Whistle: the enemy the pack is hunting (replicated)
         public byte PackKills;                        // Wolf Whistle: kills towards the next wolf (replicated; WolfPack.cs)
         public bool PackStarted;                      // host: the Wolf Whistle's starting wolves came
@@ -1977,7 +1974,8 @@ namespace Arena
         public float[] CellHitT;      // drawing only: when each cell last took a hit
         public float[] CellDieT;      // drawing only: when each cell last broke
         public float BubbleBornT = -99f;  // drawing only: when this peer first saw the bubble go up (-98: seen without one, so the next bubble is new; -99: never seen without, so no growing in)
-        public int LinkId;            // a Bound Wraith's partner (replicated, for the tether; ReaperFaction.cs)
+        public int LinkId;            // a Bound Wraith's partner (replicated, for the tether; ReaperFaction.cs); the player an iron ball is for (WardenBall.cs)
+        public V2 BallVel;            // host: how an iron ball rolls (WardenBall.cs)
         public int MirrorCount;       // host: player shots that have hit it (Mirrored bounces every fourth)
         public float MarkT, MarkMult = 1f;  // Mark for Death (host); Marked is the replicated flag
         public float ChallengeT;            // replicated: seconds left of a Gauntlet's Challenge (Gauntlet.cs)
@@ -2132,7 +2130,7 @@ namespace Arena
         public bool PointBlank;   // host only: a Scattergun pellet (double damage and a shove up close)
         public ShotLook Look;     // its shape: a dart (aimed), a crescent (curving) or round (sent with its spawn; Readability.cs)
         public Bullet Sent;       // host only: its entry in the spawn message still to go out (so its Look can be set after)
-        public float Sheds;       // host only: a Twin Pistols round's chance to knock a tiny health orb out of what it hits (TwinPistols.cs)
+        public float Sheds;       // host only: a Burst SMG round's chance to knock a tiny health orb out of what it hits (BurstSmg.cs)
         public bool Grazed;       // host only: it already skimmed past a player (each shot grazes once; Graze.cs)
         public bool Suppressive;  // host only: a Riot Repeater round, which slows how fast what it hits shoots
         public bool Medicine;     // host only: an Acupuncture Needle: flies through enemies, sticks in a hurt teammate (AcupunctureNeedles.cs)
@@ -2143,7 +2141,8 @@ namespace Arena
         public bool Pins;         // host only: a mastered Ballista bolt pins what it passes (Ballista.cs)
         public bool Bolts;        // host only: a piercing shot whose hits fling Ricochet's bounce bolts instead of it bouncing (Combat.cs)
         public bool FanRound;     // host only: a Revolver's Fan the Hammer round (harder on stunned enemies: PistolWhip.cs)
-        public bool Crossfire;    // host only: a Twin Rifle round, double near Cross (where the streams meet)
+        public bool TwinRound;    // host only: a Twin Rifle round, whose hits load the grenade tubes (TwinGrenades.cs)
+        public bool Crossfire;    // host only: a locked Twin Rifle Auto round, harder near Cross (where the streams meet)
         public V2 Cross;
         public float HealAlly;    // host only: heals an ally it passes through
         public float WardAlly;    // host only: wards an ally it passes through instead (Mercy Cut's crescent; Lightbringer.cs)

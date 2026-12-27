@@ -396,9 +396,10 @@ namespace Arena
         public float UndertowGainMult = 1f, ShedHealMult = 1f;             // Repulsion Cannon: Undertow Pump
         public float RevolverCockMult = 1f, RevolverShotBonus;             // Revolver: Hot Lead (a faster hammer, a harder shot)
         public float BowDrawMult = 1f; public int BowPierceBonus;          // Mender's Bow: Steady Draw
-        public float CrossZoneMult = 1f, CrossBonus;                       // Twin Rifle: Kill Zone
+        public int TwinMagBonus; public float TwinReloadMult = 1f;         // Twin Rifle: Kill Zone (a bigger magazine, a shorter reload)
+        public float CrossZoneMult = 1f, CrossBonus;                       // Twin Rifle Auto: Kill Zone
         public float RailTrailBonus, RailBurnMult = 1f;                    // Railgun: Supercharge
-        public float SpinTimeMult = 1f, SpinDownMult = 1f;                 // Burst SMG: Spin-Up
+        public int SmgBurstBonus; public float SmgAutoMult = 1f;           // Burst SMG: Redline (rounds a burst, automatic's fire interval)
         public float DbReloadMult = 1f, DbFullMult = 1f;                   // Double Barrel: Quick Loader
         public int GlDrumBonus;                                             // Grenade Launcher: Heavy Drum (HE rounds a drum)
         public float GlCloudMult = 1f;                                      // Grenade Launcher: Heavy Drum (smoke cloud size)

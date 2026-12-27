@@ -5,7 +5,7 @@ using Arena;
 
 // The test team (Docs/TestTeam.md): three smart Soldier bots that play the fight instead of a script.
 //   Tank:   Scattergun, Barrier, Fortress
-//   DPS:    Burst SMG, Poison Dart, Attack Helicopter
+//   DPS:    Twin Pistols, Poison Dart, Attack Helicopter
 //   Healer: Mender's Bow, Adrenaline Shot, Lifeline
 // No perks, no buffs, no difficulty changes. They take level-up cards as they play, and a run started late gets the
 // cards a team typically has by then (BossLab.TypicalPicks). God mode only when a test asks for it.
@@ -17,7 +17,7 @@ static partial class Program
     static readonly TeamSeat[] TeamSeats =
     {
         new TeamSeat { Role = Role.Tank, Weapon = 0, Ability = 0, Ult = 0, Name = "Tank" },     // Scattergun, Barrier, Fortress
-        new TeamSeat { Role = Role.Dps, Weapon = 2, Ability = 0, Ult = 1, Name = "DPS" },       // Burst SMG, Poison Dart, Attack Helicopter
+        new TeamSeat { Role = Role.Dps, Weapon = 2, Ability = 0, Ult = 1, Name = "DPS" },       // Twin Pistols, Poison Dart, Attack Helicopter
         new TeamSeat { Role = Role.Healer, Weapon = 2, Ability = 1, Ult = 0, Name = "Healer" }, // Mender's Bow, Adrenaline Shot, Lifeline
     };
 
@@ -109,15 +109,17 @@ static partial class Program
             var gm = x.Game;
             Check(gm.Players.Count == 3
                 && has(gm, 1, Role.Tank, WeaponId.Scattergun, AbilityId.Barrier, AbilityId.Fortress)
-                && has(gm, 2, Role.Dps, WeaponId.BurstSmg, AbilityId.PoisonDart, AbilityId.AttackHelicopter)
+                && has(gm, 2, Role.Dps, WeaponId.TwinPistols, AbilityId.PoisonDart, AbilityId.AttackHelicopter)
                 && has(gm, 3, Role.Healer, WeaponId.MendersBow, AbilityId.Adrenaline, AbilityId.Lifeline),
-                "test team on " + (x.IsHost ? "the host" : "a client") + ": Tank (Scattergun, Barrier, Fortress), DPS (Burst SMG, Poison Dart, Attack Helicopter), Healer (Mender's Bow, Adrenaline Shot, Lifeline)");
+                "test team on " + (x.IsHost ? "the host" : "a client") + ": Tank (Scattergun, Barrier, Fortress), DPS (Twin Pistols, Poison Dart, Attack Helicopter), Healer (Mender's Bow, Adrenaline Shot, Lifeline)");
         }
         Check(g.Players.Values.All(p => p.Perks == null || p.Perks.Length == 0), "test team: no perks");
         // They play: a minute of wave 3 and everyone has shot, cast their ability, and the Healer has healed.
         Run(s, dt, 60f);
+        // The Tank keeps its Barrier for danger, and a calm minute may bring none: they play on (at most a minute more) until everyone has cast.
+        Run(s, dt, 60f, () => g.Players.Values.All(p => p.Run.AbilitiesUsed > 0));
         var ps = g.Players.Values.OrderBy(p => p.Id).ToList();
-        Console.WriteLine("  after 60 s: kills {0}, abilities {1}, healing {2:0}, downs {3}, levels {4}", ps.Sum(p => p.Run.Kills), string.Join("/", ps.Select(p => p.Run.AbilitiesUsed)),
+        Console.WriteLine("  after 60-120 s: kills {0}, abilities {1}, healing {2:0}, downs {3}, levels {4}", ps.Sum(p => p.Run.Kills), string.Join("/", ps.Select(p => p.Run.AbilitiesUsed)),
             ps[2].Run.HealingDone, string.Join("/", ps.Select(p => p.Run.Downs)), string.Join("/", ps.Select(p => p.Level)));
         Check(ps.All(p => p.Run.AbilitiesUsed > 0), "test team: every bot casts its ability");
         Check(ps.Any(p => p.Taken.Count > 0) || ps.All(p => p.Level == 1), "test team: bots take their level-up cards");

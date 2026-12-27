@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Healer Soldier's Twin Pistols (Core/TwinPistols.cs). Drawing only:
+    /// The Soldier DPS's Twin Pistols (Core/TwinPistols.cs). Drawing only:
     ///   - the guns: a pistol in each hand held out in front, the one that fired kicking back (TpGunKick), turned in to
     ///     meet at your cursor while Laser Sights is on, a red emitter under each barrel (TpHandPose, DrawHeldTwinPistols);
     ///   - the shots: a short gold tracer, red and fatter down the beams (DrawTpShot), a flash and a casing per round (OnTwinPistolShot);

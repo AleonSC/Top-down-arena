@@ -1352,7 +1352,7 @@ namespace Arena
                 LocalArmRoll(me, move, aimAt, firing && !HoldControls, dt);  // Iron Armadillo: rolling, not walking (IronArmadillo.cs)
             else
             {
-                V2 want = move * me.Speed * SprintMult * (me.ParryActive && !me.Stats.ParryNoSlow && !Bubbled(me) ? ParrySlow : 1f) * (Phased(me) ? PhaseSlow : 1f) * (bowDraw >= 0f ? BowDrawSlow : 1f) * HoneySlowAt(me.Pos) * CrowdSlow(me) * RelicSpeedAt(me) * TailwindFor(me, firing);  // CrowdSlow: Rioters piled on you (RiotBrains.cs)
+                V2 want = move * me.Speed * SprintMult * (me.ParryActive && !me.Stats.ParryNoSlow && !Bubbled(me) ? ParrySlow : 1f) * (Phased(me) ? PhaseSlow : 1f) * (bowDraw >= 0f ? BowDrawSlow : 1f) * HoneySlowAt(me.Pos) * IronBallSlow(me) * CrowdSlow(me) * RelicSpeedAt(me) * TailwindFor(me, firing);  // CrowdSlow: Rioters piled on you (RiotBrains.cs)
                 if (OnPathOf(PathId.FrozenLake) || FloorAt(me.Pos) == PathId.FrozenLake)
                 {
                     // Frozen Lake (Paths.cs): speed builds toward where you're heading and carries on when you let go.
@@ -2073,7 +2073,8 @@ namespace Arena
                 if ((p.Weapon.Id != WeaponId.FrostLance || p.Downed) && (p.FlStep != 0 || p.FlZeroT > 0f || p.FlRime))
                     ClearFrostLance(p);  // (FrostLance.cs)
                 TickArcLock(p, dt);  // Arc Lightning's tags, chain and Forked Volley (ArcLock.cs)
-                TickSpinUp(p, dt);  // the Burst SMG (Weapons.cs)
+                if ((p.Weapon.Id != WeaponId.BurstSmg || p.Downed) && (p.SmgBurst || p.SmgShot != 0))
+                    ResetBurstSmg(p);  // (BurstSmg.cs)
                 TickRapier(p, dt);  // the Rapier's Tempo and Flourish (Rapier.cs)
                 TickNunchaku(p, dt);  // the Nunchaku's guard: its discs swat shots back (Nunchaku.cs)
                 TickNodachi(p, dt);  // the Nodachi's step clock and the Guard's cone (Nodachi.cs)
@@ -2161,6 +2162,10 @@ namespace Arena
                     RevolverTrigger(p, dt);  // a single-action gun, hold for Fan the Hammer (Weapons.cs, PistolWhip.cs)
                 else if (p.Weapon.Id == WeaponId.DoubleBarrel)
                     TickDoubleBarrel(p, dt);
+                else if (p.Weapon.Id == WeaponId.TwinRifle)
+                    TickTwinRifleFire(p, dt);  // the magazine, the reload (TwinRifle.cs)
+                else if (p.Weapon.Id == WeaponId.BurstSmg)
+                    TickBurstSmg(p);  // automatic, or bursts (BurstSmg.cs)
                 else if (p.Weapon.Id == WeaponId.HeartFlail)
                     HfTrigger(p, dt);  // a click swings, held spins; never a volley (HeartFlail.cs)
                 else if (p.Weapon.Id == WeaponId.GrenadeLauncher)

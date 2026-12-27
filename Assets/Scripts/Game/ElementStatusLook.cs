@@ -3,7 +3,8 @@ using UnityEngine;
 namespace Arena
 {
     /// The looks of the Elementalist's earth and light statuses on an enemy: Brittle (Core/Brittle.cs) and Dazzled
-    /// (Core/Dazzled.cs). Each has a body overlay (drawn with the other status looks in WorldEnemies.cs) and an icon for the
+    /// (Core/Dazzled.cs). Each has a body overlay for Top-down (the 3D view's: Views/Models/EffectsStatus.cs;
+    /// drawn with the other status looks in WorldEnemies.cs) and an icon for the
     /// status row over its head (DrawStatusIcons).
     public partial class ArenaApp
     {
