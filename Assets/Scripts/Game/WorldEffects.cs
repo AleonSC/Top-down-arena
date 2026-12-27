@@ -264,9 +264,8 @@ namespace Arena
             d[(int)FxKind.VgStep] = (fx, f, t) => DrawVgStepFx(fx);  // the Vowguard's cuts, lanes, pulses (VowguardLook.cs)
             d[(int)FxKind.VgDome] = (fx, f, t) => DrawVgDomeFx(fx);  // an Aegis Dome  // the Nodachi's crescents, moon, shockwave and jabs (NodachiLook.cs)
             d[(int)FxKind.NunCounter] = (fx, f, t) => DrawNunCounterFx(fx);  // NunchakuLook.cs
-            d[(int)FxKind.KnuckleStep] = (fx, f, t) => DrawKnuckleStepFx(fx);  // ArcKnucklesLook.cs
-            d[(int)FxKind.KnuckleDash] = (fx, f, t) => DrawKnuckleDashFx(fx);  // ArcKnucklesLook.cs
-            d[(int)FxKind.KnuckleChain] = (fx, f, t) => DrawKnuckleChainFx(fx);  // ArcKnucklesLook.cs
+            d[(int)FxKind.KnuckleSlam] = (fx, f, t) => DrawKnuckleSlamFx(fx);  // ArcKnucklesLook.cs
+            d[(int)FxKind.KnuckleArc] = (fx, f, t) => DrawKnuckleArcFx(fx);
             d[(int)FxKind.LightStep] = (fx, f, t) => DrawLightStepFx(fx);  // LightbringerLook.cs
             d[(int)FxKind.Sunlance] = (fx, f, t) => DrawSunlanceFx(fx);
             d[(int)FxKind.LightMark] = DrawFxLightMark;

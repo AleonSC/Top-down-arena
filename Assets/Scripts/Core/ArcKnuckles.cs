@@ -1,100 +1,251 @@
 using System;
+using System.Collections.Generic;
 
 namespace Arena
 {
-    /// The Arc Knuckles (DPS Knight, the fourth weapon: Choice 3; Docs/ArcKnuckles.md, Docs/Mockups/arc-knuckles-stances.html, the Arc Coil look).
-    /// Two stances, swapped on the weapon-action key (SwapKnuckleStance; Player.KnuckleStance):
-    ///   - Brawl (ArcKnucklesBrawl.cs): a Pull Punch opens the click wheel, then seven moves steered by where you click on it.
-    ///   - Rocket: the Rocket Dash and its chain (Flurry, Grab & Throw, Rocket Punch; ArcKnucklesChain.cs) on Fire, one move a click,
-    ///     with no windows to hit: KnuckleRocketIdle without a click and it's back to the dash.
-    ///   - Parry: raising it cancels a punch still winding up and sends the stance back to its first move (ResetAttackChains). A
-    ///     perfect parry with the Counter Hammer card also arms it (Player.KnuckleArmed): the next click, in either stance, is a gold ground slam.
-    ///     It fades after KnuckleArmTime unused.
-    /// Each punch is one effect (FxKind.KnuckleStep, its Radius = id * 10 + its look: 1 a jab, 2 a cross, 3 the Pin Punch, 4 the Quake
-    /// Punch, 5 the Counter Hammer), each dash and lunge one (FxKind.KnuckleDash), drawn from their age (Game/ArcKnucklesLook.cs).
+    /// What an Arc Knuckles player is doing (Player.KnuckleMove), and what a hit of theirs was (FxKind.KnuckleHit). Sent as a byte.
+    public enum KnuckleMove : byte
+    {
+        None, Jab, Cross, Uppercut, Flurry, Hammer,  // Sky Breaker, in order
+        ChainFist, Reel, Drag, Return,               // Chain Fist: flying out, pulling them in, pulling you to them, coming back empty
+        Haymaker, Counter,
+        FlurryEnd, Thrown,                           // (hits only: the Flurry's last punch; an enemy a Haymaker threw landing on something)
+    }
+
+    /// The Arc Knuckles (DPS Knight, the fourth weapon: Choice 3; Docs/ArcKnuckles.md).
+    ///   - Fire: Sky Breaker, a move a click, or held: Jab, Cross, Rising Uppercut (the group goes up in the air and you with them), Air
+    ///     Flurry (five punches up there), Meteor Hammer (both fists into the floor). KnuckleIdle without a move and it starts over;
+    ///     the last two need you in the air (Player.KnuckleAir), so landing starts it over too.
+    ///   - Alt: Chain Fist and its Haymaker (ArcKnucklesChain.cs), at any point in the combo, up there too; the combo keeps its place.
+    ///   - Parry: raising it takes back a punch still winding up and starts the combo over (ResetAttackChains). A perfect parry with the
+    ///     Counter Hammer card arms it (Player.KnuckleArmed): the next click is a gold ground slam. It fades after KnuckleArmTime unused.
+    /// The host lands the blows (pendingSwings); every screen moves the body from KnuckleMove and KnuckleCount (Game/Views/Models/KnuckleMoves.cs).
     public partial class Game
     {
-        public const float KnuckleArmTime = 3f;
-        /// Each look (1 jab, 2 cross, 3 Pin Punch, 4 Quake Punch, 5 Counter Hammer): when its fist lands after the press, and how long it plays.
-        public static readonly float[] KnuckleLand = { 0.09f, 0.11f, 0.14f, 0.26f, 0.26f };
-        public static readonly float[] KnuckleDur = { 0.28f, 0.32f, 0.42f, 0.62f, 0.62f };
-        /// The Counter Hammer: its share of the weapon's damage, where it slams ahead of you, its shockwave, shove and stun.
-        public const float KnuckleCounterMult = 38f / 12f, KnuckleCounterNext = 0.62f;
-        public const float KnuckleHammerAt = 44f, KnuckleCounterR = 165f, KnuckleCounterKnock = 48f, KnuckleCounterStun = 0.8f;
+        public static readonly Rgba ArcBlue = new Rgba(0.48f, 0.83f, 1f), ArcGold = new Rgba(1f, 0.82f, 0.29f);
+        public const int KnuckleSteps = 5, FlurryPunches = 5;
+        /// Each step of the combo: how long until the next, and when its blow lands (the Flurry: its first punch, then every FlurryGap).
+        public static readonly float[] KnuckleDur = { 0.2f, 0.24f, 0.42f, 0.4f, 0.55f };
+        public static readonly float[] KnuckleLand = { 0.06f, 0.08f, 0.15f, 0.04f, 0.2f };
+        public const float FlurryGap = 0.08f;
+        /// Their shares of the weapon's damage (the Flurry's: a punch, its last).
+        public const float KnuckleJabMult = 0.7f, KnuckleCrossMult = 0.9f, KnuckleUpperMult = 1.3f, FlurryMult = 0.36f, FlurryEndMult = 0.9f, KnuckleHammerMult = 2.4f;
+        /// Where they land: a jab's and a cross's arc; how far ahead the others are centred, and how far round that they reach.
+        public const float KnuckleArc = 80f, KnuckleAhead = 44f, KnuckleUpperR = 62f, FlurryR = 58f, KnuckleHammerR = 118f;
+        public const float KnuckleHammerKnock = 40f, KnuckleHammerStun = 0.4f;
+        /// In the air: how long the Uppercut throws them up, how long you hang there after a move, when a Flurry punch keeps one up that's coming down, and for how long.
+        public const float KnuckleUpperAir = 0.7f, KnuckleHang = 0.6f, FlurryFalling = 0.32f, FlurryKeepUp = 0.5f;
+        public const float KnuckleClickBuffer = 0.3f, KnuckleIdle = 1.2f;
+        /// The Counter Hammer: its share of the weapon's damage, its wait, when and how far ahead it slams, its shockwave, shove and stun.
+        public const float KnuckleArmTime = 3f, KnuckleCounterMult = 38f / 12f, KnuckleCounterNext = 0.62f, KnuckleCounterLand = 0.26f;
+        public const float KnuckleCounterR = 165f, KnuckleCounterKnock = 48f, KnuckleCounterStun = 0.8f;
+        /// An extra projectile: the hammers' aftershock, each later, farther out and weaker.
         public const float KnuckleAftershock = 0.2f, KnuckleAftershockOut = 40f, KnuckleAftershockMult = 0.6f;
-        public static readonly Rgba ArcBlue = new Rgba(0.48f, 0.83f, 1f), ArcGold = new Rgba(1f, 0.82f, 0.29f), ArcEmber = new Rgba(1f, 0.6f, 0.29f);
-        /// The Rocket Dash: how far it goes with nothing locked, how long, its damage, the lane it hits in, the short shove; a dash
-        /// that hits nothing can't be thrown again for KnuckleDashMiss.
-        public const float KnuckleDashLen = 130f, KnuckleDashTime = 0.2f, KnuckleDashMult = 2f, KnuckleDashWidth = 28f, KnuckleDashMiss = 0.6f;
-        public const float KnuckleDashFist = 30f, KnuckleDashKnock = 24f, KnuckleDashGrace = 0.08f;
-        /// The lock-on: how far from you an enemy can be locked (the one nearest the cursor), the most a locked dash flies, where it
-        /// stops short of the enemy, its speed (px/s; every dash and lunge moves at it), the shortest flight, the longest your own
-        /// game takes to cover it (a far-off client catches up), when in the flight the fist lands, and how long its look lasts after.
-        public const float KnuckleLockRange = 300f, KnuckleDashMax = 280f, KnuckleDashStop = 8f, KnuckleDashSpeed = 650f, KnuckleDashMinTime = 0.08f;
-        public const float KnuckleDashMaxTime = 0.5f, KnuckleDashLandAt = 0.8f, KnuckleDashFxAfter = 0.35f;
-        /// The Rocket stance: this long without a click and the chain is back to the dash.
-        public const float KnuckleRocketIdle = 4f;
 
-        /// Host: one click of the primary with the Arc Knuckles (from FireKnightWeapon, through TickKnuckleFire): the Counter Hammer
-        /// if it's armed, else the stance's next move.
+        /// How fast an Arc Knuckles player's moves run (their fire rate), for the ones who draw them too.
+        public float KnucklePace(Player p) => Math.Max(0.5f, FireRate(p));
+
+        // --- Fire (host) ----------------------------------------------------------------------------------------------------
+
+        /// Every tick with the Arc Knuckles out (from the fire loop, Game.cs): a click is one move (one clicked during a move waits
+        /// KnuckleClickBuffer for it), held Fire runs on.
+        void TickKnuckleFire(Player p, float dt)
+        {
+            bool click = p.Firing && !p.KnuckleFireWas;
+            p.KnuckleFireWas = p.Firing;
+            bool chain = ChainOut(p);  // (nothing else until the Chain Fist has caught one or come back: a click waits for it)
+            p.KnuckleBufT = click ? KnuckleClickBuffer : Math.Max(0f, p.KnuckleBufT - (chain ? 0f : dt));
+            if (p.KnuckleStep != 0 && !chain && p.FireCd <= 0f && ((p.KnuckleIdleT += dt) > KnuckleIdle || p.KnuckleStep >= 3 && !p.KnuckleAir))
+                p.KnuckleStep = 0;  // too long without a move, or back on the floor with the rest of it up there
+            if (p.ParryActive || p.StunT > 0f || State == MatchState.GameOver || InGreatStar(p) || p.RepelPull)
+                return;
+            if (chain || p.FireCd > 0f || !(p.Firing || p.KnuckleBufT > 0f) || !ImplodeReady(p))
+                return;
+            p.KnuckleBufT = 0f;
+            FirePlayer(p);
+        }
+
+        /// One click (from FireKnightWeapon): the Haymaker with a Chain Fist's catch in front of you, the Counter Hammer if it's armed, else
+        /// the combo's next step.
         void FireArcKnuckles(Player p, float aim, float dmg, int extra)
         {
-            if (p.KnuckleArmed)
-            {
+            if (p.KnuckleHooked)
+                FireHaymaker(p, aim, dmg);  // ArcKnucklesChain.cs
+            else if (p.KnuckleArmed)
                 FireCounterHammer(p, aim, dmg, extra);
-                return;
-            }
-            if (p.KnuckleStance == 0)
-            {
-                FireBrawl(p, aim, dmg, extra);  // ArcKnucklesBrawl.cs
-                return;
-            }
-            if (p.KnuckleChain == 2 || p.KnuckleChain == 4 || p.KnuckleChain == 6)
-                return;  // a chain move is running (ArcKnucklesChain.cs)
-            if ((p.KnuckleChain & 1) == 1 && FireKnuckleChain(p, aim, dmg))
-                return;  // the chain's next move
-            HostRocketDash(p, p.AimAt);  // else it starts with the dash
+            else
+                FireSkyBreaker(p, aim, dmg, extra);
         }
 
-        /// The Counter Hammer: both fists slam the ground ahead of you, a gold shockwave that shoves and stuns. Each extra projectile
-        /// adds an aftershock further out.
+        void FireSkyBreaker(Player p, float aim, float dmg, int extra)
+        {
+            int step = p.KnuckleStep;
+            float pace = KnucklePace(p), hit = p.Weapon.Damage * dmg, land = KnuckleLand[step] / pace;
+            var move = (KnuckleMove)((int)KnuckleMove.Jab + step);
+            KnuckleMoved(p, move);
+            p.KnuckleStep = (byte)((step + 1) % KnuckleSteps);
+            p.FireCd = KnuckleDur[step] / pace;
+            switch (move)
+            {
+                case KnuckleMove.Jab:
+                case KnuckleMove.Cross:
+                    KnuckleSwing(p, aim, p.Weapon.Reach, KnuckleArc, hit * (step == 0 ? KnuckleJabMult : KnuckleCrossMult), land, move);
+                    BroadcastSound(Sfx.KnuckleJab);
+                    break;
+                case KnuckleMove.Uppercut:
+                {
+                    var s = KnuckleBlast(p, aim, KnuckleUpperR, hit * KnuckleUpperMult, land, move);
+                    s.NoKnock = true;
+                    s.Heavy = true;
+                    s.Launch = KnuckleUpperAir;  // (Launch.cs)
+                    BroadcastSound(Sfx.KnuckleUpper);
+                    break;
+                }
+                case KnuckleMove.Flurry:
+                    KnuckleStayUp(p, p.FireCd);
+                    for (int i = 0; i < FlurryPunches; i++)
+                    {
+                        bool last = i == FlurryPunches - 1;
+                        var s = KnuckleBlast(p, aim, FlurryR, hit * (last ? FlurryEndMult : FlurryMult), land + FlurryGap * i / pace, last ? KnuckleMove.FlurryEnd : move);
+                        s.NoKnock = true;
+                        s.Sound = Sfx.KnuckleJab;
+                    }
+                    break;
+                default:  // the Meteor Hammer
+                    KnuckleStayUp(p, 0f);  // (until it lands: KnuckleLands)
+                    KnuckleHammer(p, aim, KnuckleHammerR, hit * KnuckleHammerMult, land, extra, move, KnuckleHammerKnock, KnuckleHammerStun, Sfx.KnuckleSlam);
+                    BroadcastSound(Sfx.KnuckleHook);
+                    break;
+            }
+        }
+
+        /// The Counter Hammer: both fists slam the floor ahead of you, a gold shockwave that shoves and stuns.
         void FireCounterHammer(Player p, float aim, float dmg, int extra)
         {
-            var w = p.Weapon;
+            float pace = KnucklePace(p);
             p.KnuckleArmed = false;
             p.KnuckleArmedT = 0f;
-            p.FireCd = KnuckleCounterNext / FireRate(p);
-            float hit = w.Damage * dmg * KnuckleCounterMult, land = KnuckleLand[4], reachMult = KnuckleReachMult(p);
-            for (int k = 0; k <= extra; k++)
-            {
-                var s = KnuckleSwing(p, aim, KnuckleHammerAt + KnuckleAftershockOut * k, 0f, hit * (k == 0 ? 1f : KnuckleAftershockMult), land + KnuckleAftershock * k, 6);
-                s.Circle = KnuckleCounterR * reachMult;
-                s.CircleAt = KnuckleHammerAt + KnuckleAftershockOut * k;
-                s.Knock = KnuckleCounterKnock;
-                s.Stun = KnuckleCounterStun + p.Stats.KnuckleStunBonus;  // (Live Wire: longer)
-                s.Power = 1f;
-                s.Heavy = true;
-                s.Sound = k == 0 ? Sfx.KnuckleCounter : Sfx.KnuckleSlam;
-            }
-            BroadcastFx(FxKind.KnuckleStep, p.Pos, p.Pos + V2.FromAngle(aim) * KnuckleHammerAt, ArcGold, p.Id * 10 + 5, land + 0.7f + KnuckleAftershock * extra, Sfx.None);
+            KnuckleMoved(p, KnuckleMove.Counter);
+            p.FireCd = KnuckleCounterNext / pace;
+            KnuckleHammer(p, aim, KnuckleCounterR, p.Weapon.Damage * dmg * KnuckleCounterMult, KnuckleCounterLand / pace, extra, KnuckleMove.Counter, KnuckleCounterKnock, KnuckleCounterStun, Sfx.KnuckleCounter);
         }
 
-        /// How much Reach upgrades widen the punches' blasts and the slams.
+        /// Both fists into the floor; each extra projectile adds an aftershock.
+        void KnuckleHammer(Player p, float aim, float radius, float dmg, float land, int extra, KnuckleMove move, float knock, float stun, Sfx sound)
+        {
+            for (int k = 0; k <= extra; k++)
+            {
+                var s = KnuckleBlast(p, aim, radius, dmg * (k == 0 ? 1f : KnuckleAftershockMult), land + KnuckleAftershock * k, move);
+                s.CircleAt += KnuckleAftershockOut * k;
+                s.Knock = knock;
+                s.Stun = stun + p.Stats.KnuckleStunBonus;  // (Live Wire: longer)
+                s.Power = 1f;
+                s.Heavy = true;
+                s.Sound = k == 0 ? sound : Sfx.KnuckleSlam;
+            }
+        }
+
+        /// A move begins: every screen sees which.
+        static void KnuckleMoved(Player p, KnuckleMove move)
+        {
+            p.KnuckleMove = move;
+            p.KnuckleCount++;
+            p.KnuckleIdleT = 0f;
+            p.KnuckleLanded = false;
+        }
+
+        /// In the air: hanging there for this move and a moment more.
+        static void KnuckleStayUp(Player p, float move)
+        {
+            if (p.KnuckleAir)
+                p.KnuckleAirT = Math.Max(p.KnuckleAirT, move + KnuckleHang);
+        }
+
+        /// How much Reach upgrades widen the blows.
         float KnuckleReachMult(Player p) => MeleeReach(p, p.Weapon.Reach) / Math.Max(1f, p.Weapon.Reach);
 
-        /// One punch landing `delay` after the press.
-        Swing KnuckleSwing(Player p, float aim, float reach, float arcDeg, float dmg, float delay, int kind)
+        /// One blow landing `delay` after the press.
+        Swing KnuckleSwing(Player p, float aim, float reach, float arcDeg, float dmg, float delay, KnuckleMove move)
         {
             var s = NewSwing(p, aim, reach, arcDeg, dmg);
             s.Delay = delay;
-            s.NoFx = true;  // the move's own effect draws it (and the press played its sound; a slam has its own as it lands)
-            s.Knuckle = (byte)kind;
+            s.NoFx = true;  // (the body's own move is its look)
+            s.Knuckle = (byte)move;
             s.StarStun = true;  // its stuns are stuns, not freezes (Daze.cs)
             QueueSwing(s);
             return s;
         }
 
-        /// Host: a perfect parry with the Arc Knuckles out arms the Counter Hammer (from ParryHit, Parry.cs).
+        /// One that hits all round a spot KnuckleAhead of you.
+        Swing KnuckleBlast(Player p, float aim, float radius, float dmg, float delay, KnuckleMove move)
+        {
+            var s = KnuckleSwing(p, aim, KnuckleAhead, 0f, dmg, delay, move);
+            s.Circle = radius * KnuckleReachMult(p);
+            s.CircleAt = KnuckleAhead;
+            return s;
+        }
+
+        /// A blow lands (from LandSwing), on something or not: up you go, or down; the floor breaks; and the hit cue.
+        void KnuckleLands(Player p, Swing s, List<Enemy> hits)
+        {
+            var move = (KnuckleMove)s.Knuckle;
+            p.KnuckleLanded = true;
+            if (move == KnuckleMove.Uppercut)
+            {
+                p.KnuckleAir = true;
+                KnuckleStayUp(p, KnuckleDur[2]);
+            }
+            else if (move == KnuckleMove.Hammer || move == KnuckleMove.Counter)
+            {
+                p.KnuckleAir = false;
+                p.KnuckleAirT = 0f;
+                BroadcastFx(FxKind.KnuckleSlam, p.Pos + V2.FromAngle(s.Aim) * s.CircleAt, ArcGold, s.Circle, 1.3f, Sfx.None);
+            }
+            if (hits.Count > 0)
+                KnuckleHitCue(p, move, hits.Count, hits[0].Pos);
+        }
+
+        /// What a blow does to each enemy it hits beyond the damage (from LandSwing).
+        void KnuckleHitExtra(Player p, Swing s, Enemy e)
+        {
+            Charge(e, p.Id);  // Charged.cs
+            switch ((KnuckleMove)s.Knuckle)
+            {
+                case KnuckleMove.Flurry:
+                case KnuckleMove.FlurryEnd:
+                    if (Airborne(e) && e.AirT < FlurryFalling)
+                    {
+                        SetAir(e, FlurryKeepUp, FlurryKeepUp);  // the punches keep it up there
+                        Stun(e, FlurryKeepUp);
+                    }
+                    break;
+                case KnuckleMove.Hammer:
+                    if (Airborne(e))
+                        SetAir(e, 0.08f, 0.08f);  // driven into the floor
+                    break;
+                case KnuckleMove.Haymaker:
+                    if (e.Id == p.KnuckleTarget)
+                        KnuckleThrow(p, e, s);  // ArcKnucklesChain.cs
+                    break;
+            }
+        }
+
+        /// A blow connected with `hits` enemies, the first at `at` (FxKind.KnuckleHit; Pos2: whose, and its KnuckleMove, + 100 from
+        /// the air): every screen draws it, the puncher's own holds the picture and shakes (Game/Juice.cs, KnuckleHitFeel). It carries the
+        /// contact's sound (the hammers have their own).
+        void KnuckleHitCue(Player p, KnuckleMove move, int hits, V2 at)
+        {
+            bool hammer = move == KnuckleMove.Hammer || move == KnuckleMove.Counter;
+            Sfx sound = hammer ? Sfx.None : move == KnuckleMove.Haymaker ? Sfx.KnuckleRocketHit : KnuckleHeavyHit(move) ? Sfx.KnuckleImpactHeavy : Sfx.KnuckleImpact;
+            BroadcastFx(FxKind.KnuckleHit, at, new V2(p.Id, (int)move + (p.KnuckleAir ? 100 : 0)), hammer || move == KnuckleMove.Haymaker ? ArcGold : ArcBlue, hits, 0.4f, sound);
+        }
+
+        /// The blows that hit hard (a heavy knock, more sparks, a longer hold).
+        public static bool KnuckleHeavyHit(KnuckleMove move) => move >= KnuckleMove.Uppercut && move != KnuckleMove.Flurry && move != KnuckleMove.ChainFist;
+
+        // --- The rest of the host's clock -----------------------------------------------------------------------------------------
+
+        /// A perfect parry with the Arc Knuckles out arms the Counter Hammer (from ParryHit, Parry.cs).
         void ArmKnuckleCounter(Player p)
         {
             if (p.Weapon.Id != WeaponId.ArcKnuckles || p.Downed || !p.Stats.CounterHammer)
@@ -105,205 +256,61 @@ namespace Arena
             p.KnuckleArmedT = KnuckleArmTime;
         }
 
-        /// Host, every tick: the chains, the Barrage's root, an unused Counter Hammer fading.
+        /// Every tick: coming down out of the air, a Chain Fist's catch and an armed Counter Hammer fading, the chains (ArcKnucklesChain.cs).
         void TickArcKnuckles(float dt)
         {
             foreach (var p in Players.Values)
             {
-                TickKnuckleChain(p, dt);  // the Rocket stance's chain (ArcKnucklesChain.cs)
-                if (p.Weapon.Id != WeaponId.ArcKnuckles)
+                p.KnuckleChainCd = Math.Max(0f, p.KnuckleChainCd - dt);
+                if (p.Weapon.Id != WeaponId.ArcKnuckles || p.Downed)
                 {
-                    if (p.KnuckleMove != 0 || p.KnuckleRooted || p.KnuckleCharging)
-                        ResetKnuckleChain(p);  // (the weapon was put away mid-combo)
-                }
-                if (!p.KnuckleArmed)
-                    continue;
-                if (p.Weapon.Id != WeaponId.ArcKnuckles || p.Downed || (p.KnuckleArmedT -= dt) <= 0f)
-                {
+                    if (p.KnuckleMove != KnuckleMove.None)
+                        ResetKnuckleChain(p);  // (put away mid-combo)
                     p.KnuckleArmed = false;
-                    p.KnuckleArmedT = 0f;
+                    continue;
                 }
+                if (p.KnuckleAir && (p.KnuckleAirT -= dt) <= 0f)
+                    p.KnuckleAir = false;
+                if (p.KnuckleHooked && (p.KnuckleHookT -= dt) <= 0f)
+                    p.KnuckleHooked = false;
+                if (p.KnuckleArmed && (p.KnuckleArmedT -= dt) <= 0f)
+                    p.KnuckleArmed = false;
             }
-            TickGrabRuns(dt);  // grabbed enemies carried and thrown (ArcKnucklesChain.cs)
+            TickChainRuns(dt);
         }
 
-        /// Raising the parry, swapping stance or putting the weapon away: back to each stance's first move, a punch still winding up
-        /// never lands, a charge is dropped, the root lets go. An armed Counter Hammer stays armed.
+        /// Raising the parry or putting the weapon away: the combo starts over, a punch still winding up never lands, a chain lets go, you
+        /// come down. An armed Counter Hammer stays armed.
         void ResetKnuckleChain(Player p)
         {
-            p.KnuckleMove = 0;
-            p.KnuckleIdleT = 0f;
-            p.KnuckleCharging = false;
-            p.KnuckleChargeT = 0f;
-            p.KnuckleCharge = 0;
-            p.KnuckleRootT = 0f;
-            p.KnuckleRooted = false;
-            p.KnuckleBufT = 0f;
+            p.KnuckleMove = KnuckleMove.None;
+            p.KnuckleStep = 0;
+            p.KnuckleIdleT = p.KnuckleBufT = p.KnuckleAirT = p.KnuckleHookT = 0f;
+            p.KnuckleAir = p.KnuckleHooked = false;
             p.FireCd = 0f;
-            pendingSwings.RemoveAll(s => s.Owner == p.Id && s.Knuckle != 0 && s.Delay > 0f);
-            EndKnuckleChain(p);  // (and the Rocket chain ends; ArcKnucklesChain.cs)
+            KnuckleTakeBack(p, true);
+            chainRuns.RemoveAll(r => r.Owner == p.Id && !r.Thrown);
         }
 
-        // --- The Rocket Dash (the Rocket stance's first move) --------------------------------------------------------------
-
-        int knuckleDashesSeen = -1;
-        float knuckleSwapLocalCd;  // your own game: a moment before the key swaps again
-
-        /// The enemy a Rocket Dash from `from` locks onto: of those within KnuckleLockRange of you, the one closest to the cursor
-        /// (`cursor`), or null (the dash then goes straight along your aim). Your own game asks too, to show the reticle.
-        public Enemy KnuckleLockTarget(V2 from, V2 cursor, float reachMult = 1f)
-        {
-            Enemy best = null;
-            float bestD = float.MaxValue;
-            foreach (var e in Enemies.Values)
-            {
-                if (!Targetable(e) || e.Pos.FartherThan(from, KnuckleLockRange * reachMult + e.Radius))
-                    continue;
-                float d = e.Pos.DistanceTo(cursor);
-                if (d < bestD)
-                {
-                    bestD = d;
-                    best = e;
-                }
-            }
-            return best;
-        }
-
-        /// Host: the Rocket Dash toward `aimAt`. It locks onto the enemy nearest the cursor (KnuckleLockTarget) and flies you up to it,
-        /// fist first and untouchable; the chain's moves then turn to it too.
-        void HostRocketDash(Player p, V2 aimAt)
-        {
-            if (p.Weapon.Id != WeaponId.ArcKnuckles || p.Downed || p.StunT > 0f || p.ParryActive || p.SwallowT > 0f || State == MatchState.GameOver)
-                return;
-            V2 from = p.Pos, toward = aimAt - from;
-            float far = p.Stats.KnuckleDashMult;  // Live Wire: the dash reaches farther
-            var lockOn = KnuckleLockTarget(from, aimAt, far);
-            float aim = lockOn != null ? (lockOn.Pos - from).Angle : toward.Length > 1f ? toward.Angle : p.Aim;
-            V2 dir = V2.FromAngle(aim);
-            float len = lockOn != null ? Math.Max(0f, Math.Min(KnuckleDashMax * far, lockOn.Pos.DistanceTo(from) - lockOn.Radius - p.Def.BodyR - KnuckleDashStop)) : KnuckleDashLen * far;
-            V2 to = ClampToArena(from + dir * len, p.Def.BodyR);
-            float time = KnuckleMoveTo(p, to);
-            p.KnuckleTarget = lockOn != null ? lockOn.Id : 0;
-            p.InvulnT = Math.Max(p.InvulnT, time + KnuckleDashGrace);
-            p.FireCd = Math.Max(p.FireCd, time);  // (no punches mid-flight)
-            pendingSwings.RemoveAll(s => s.Owner == p.Id && s.Knuckle != 0 && s.Delay > 0f);  // a punch still winding up never lands
-            var hit = NewSwing(p, aim, 0f, 0f, p.Weapon.Damage * KnuckleDashMult * p.Stats.DmgMult);
-            hit.Reach = to.DistanceTo(from) + MeleeReach(p, KnuckleDashFist) + (lockOn != null ? lockOn.Radius + 20f : 0f);  // the lane, out to the fist where you stop
-            hit.HalfWidth = KnuckleDashWidth;
-            hit.FromSet = true;
-            hit.From = from;
-            hit.MaxTargets = 1;  // the first enemy in the way...
-            hit.OnlyEnemy = lockOn != null ? lockOn.Id : 0;  // ...or the one it locked onto
-            hit.Knock = KnuckleDashKnock;
-            hit.Thrust = true;
-            hit.Heavy = true;
-            hit.NoFx = true;
-            hit.Knuckle = 7;
-            hit.Delay = time * KnuckleDashLandAt;
-            QueueSwing(hit);
-            BroadcastFx(FxKind.KnuckleDash, from, to, ArcEmber, p.Id, time + KnuckleDashFxAfter, Sfx.KnuckleRocket);
-        }
-
-        /// Host: moves `p` to `to` the way every Arc Knuckles dash and lunge does (your own game flies you there when the count
-        /// changes; LocalKnuckleDash). Returns how long the flight takes.
-        float KnuckleMoveTo(Player p, V2 to)
-        {
-            p.KnuckleDashes++;
-            p.KnuckleDashTo = to;
-            return Math.Max(KnuckleDashMinTime, to.DistanceTo(p.Pos) / KnuckleDashSpeed);
-        }
-
-        /// Host: the dash's hit landed (from LandSwing): the fist's crack and burst on what it hit, and the Flurry is next. A dash
-        /// that hit nothing can't be thrown again for a moment.
-        void KnuckleDashLanded(Player p, System.Collections.Generic.List<Enemy> hits)
-        {
-            if (hits.Count == 0)
-            {
-                p.FireCd = Math.Max(p.FireCd, KnuckleDashMiss);
-                return;
-            }
-            var e = hits[0];
-            BroadcastFx(FxKind.Ring, e.Pos, ArcEmber, e.Radius + 22f, 0.3f, Sfx.None);
-            KnuckleHitCue(p, 7, hits.Count, e.Pos);  // the fist lands: its crack, your hit-pause and shake
-            OpenKnuckleChain(p, e);  // the next click is the Flurry (ArcKnucklesChain.cs)
-        }
-
-        /// Host: a punch of `kind` connected with `hits` enemies, the first at `at`. Sent as an effect (FxKind.KnuckleHit): every
-        /// screen throws its sparks; the puncher's own game holds the picture and shakes, sized to the punch (Game/Juice.cs,
-        /// KnuckleHitFeel). It carries the contact sound (the slams have their own). Kinds: 6 the Counter Hammer; the Rocket stance's
-        /// 7 Rocket Dash, 8 Flurry jab, 9 Rocket Punch, 10 the Flurry's straight, 11 a thrown enemy landing; the Brawl stance's
-        /// 12 Pull Punch, 13 Drive Punch, 14 Pin Punch, 15 a Barrage jab, 16 the Barrage's straight, 17 the Quake Punch, 18 a Wall Slam.
-        void KnuckleHitCue(Player p, int kind, int hits, V2 at)
-        {
-            bool heavy = KnuckleHeavyHit(kind);
-            Sfx sound = kind == 6 || kind == 17 ? Sfx.None : heavy ? Sfx.KnuckleImpactHeavy : Sfx.KnuckleImpact;
-            BroadcastFx(FxKind.KnuckleHit, at, new V2(p.Id, kind), kind == 6 || kind == 18 ? ArcGold : kind >= 7 && kind <= 11 ? ArcEmber : ArcBlue, hits, 0.25f, sound);
-        }
-
-        /// The punches that hit hard (a heavy knock, more sparks, a longer hold).
-        public static bool KnuckleHeavyHit(int kind) => kind == 6 || kind == 7 || kind == 9 || kind == 10 || kind == 11 || kind == 14 || kind == 16 || kind == 17 || kind == 18;
-
-        /// Your own game, every tick: a dash or lunge the host started moves you (when the count changes); the key swaps stance.
-        /// Returns true while the Arc Knuckles are out (nothing else uses the key then).
-        bool LocalKnuckleDash(Player me, V2 aimAt, bool pressed, float dt)
-        {
-            knuckleSwapLocalCd = Math.Max(0f, knuckleSwapLocalCd - dt);
-            bool knuckles = me.Weapon.Id == WeaponId.ArcKnuckles;
-            if (!knuckles || knuckleDashesSeen < 0)
-                knuckleDashesSeen = me.KnuckleDashes;  // (picking the weapon up never replays an old count)
-            if (me.KnuckleDashes != knuckleDashesSeen)
-            {
-                knuckleDashesSeen = me.KnuckleDashes;
-                if (!me.Downed && me.StunT <= 0f)
-                {
-                    V2 d = me.KnuckleDashTo - me.Pos;  // where the host's dash ends
-                    float len = d.Length;
-                    if (len > 1f)
-                    {
-                        dashSpeed = Math.Max(KnuckleDashSpeed, len / KnuckleDashMaxTime);
-                        DashDir = d / len;
-                        DashT = len / dashSpeed;
-                    }
-                }
-            }
-            if (!knuckles)
-                return false;
-            if (pressed && knuckleSwapLocalCd <= 0f && !me.Downed)
-            {
-                knuckleSwapLocalCd = 0.25f;
-                if (IsHost)
-                    HostWeaponDash(MyId, WeaponAlt.KnuckleStance, aimAt);
-                else
-                {
-                    var w = Proto.Begin(Msg.WeaponDash);
-                    w.Write(WeaponAlt.KnuckleStance);
-                    w.Write(aimAt);
-                    session.SendToHost(Proto.End(w));
-                }
-            }
-            return true;
-        }
+        /// The blows of the move in progress that haven't landed never do (`all`: a landed hammer's aftershocks too).
+        void KnuckleTakeBack(Player p, bool all) =>
+            pendingSwings.RemoveAll(s => s.Owner == p.Id && s.Knuckle != 0 && s.Delay > 0f && (all || !p.KnuckleLanded || s.Knuckle != (byte)KnuckleMove.Hammer && s.Knuckle != (byte)KnuckleMove.Counter));
 
         // --- Network: the player's Arc Knuckles fields (SyncPlayer) ---
 
         void SyncArcKnuckles(NetSync s, Player p)
         {
-            s.Bool(ref p.KnuckleArmed);
-            s.Byte(ref p.KnuckleDashes);
-            s.Byte(ref p.KnuckleChain);
-            s.Vec(ref p.KnuckleDashTo);   // where the Rocket Dash ends, and what it locked onto (the chain turns to it)
-            s.Int(ref p.KnuckleTarget);
-            s.Byte(ref p.KnuckleStance);  // the Arc Knuckles' stance, the Brawl move next, the Barrage's root and the Quake Punch's charge (ArcKnucklesBrawl.cs)
-            s.Byte(ref p.KnuckleMove);
-            s.Bool(ref p.KnuckleRooted);
-            s.Byte(ref p.KnuckleCharge);  // the dash chain's stage: your own game roots you and shows the Fire prompt  // Rocket Dashes started: your own game dashes when it changes  // the Arc Knuckles' Counter Hammer is armed
-        }
-
-        /// WeaponDef.BotAlt (BotWeaponAlt.cs): Alt swaps stance: between combos it takes turns, Rocket to dash in on a target a way off, Brawl again once the chain is done
-        static bool ArcKnucklesBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
-        {
-            var me = v.Me;
-            return !late && !me.Parrying && v.ShootAt != null && g.Tap(me.KnuckleStance == 0 ? me.KnuckleMove == 0 && v.ShootD > 90f : me.KnuckleChain == 0, 5f);
+            byte move = (byte)p.KnuckleMove;
+            s.Byte(ref move);             // the last move, and a count of them
+            p.KnuckleMove = (KnuckleMove)move;
+            s.Byte(ref p.KnuckleCount);
+            s.Byte(ref p.KnuckleStep);    // where the combo is (the pips)
+            s.Bool(ref p.KnuckleAir);
+            s.Bool(ref p.KnuckleHooked);  // the next click is the Haymaker
+            s.Bool(ref p.KnuckleArmed);   // ...or the Counter Hammer
+            s.Int(ref p.KnuckleTarget);   // what the Chain Fist flies at or holds
+            s.Byte(ref p.KnuckleDashes);  // the chain pulling you: your own game flies you there when the count changes
+            s.Vec(ref p.KnuckleDashTo);
         }
     }
 }

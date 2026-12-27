@@ -411,12 +411,12 @@ static partial class Program
         Check(tp0 < 10 && tp1 == 10 && me.Stats.SkewerBonus == 1, "Duelist's Edge: Tempo holds 0.5 s longer (" + tp0 + " vs " + tp1 + " stacks after 1.5 s) and skewers one more bullet");
 
         arm(WeaponId.ArcKnuckles, "Live Wire", 0);
-        var far3 = enemyAt(me.Pos + new V2(340f, 0f));  // past the 300 px lock-on, inside 375
-        bool noLock = g.KnuckleLockTarget(me.Pos, far3.Pos, me.Stats.KnuckleDashMult) == null;
+        var far3 = enemyAt(me.Pos + new V2(265f, 0f));  // past the 230 px chain, inside 287
+        bool noLock = g.KnuckleChainTarget(me, far3.Pos) == null;
         arm(WeaponId.ArcKnuckles, "Live Wire", 1);
-        var far4 = enemyAt(me.Pos + new V2(340f, 0f));
-        Check(noLock && g.KnuckleLockTarget(me.Pos, far4.Pos, me.Stats.KnuckleDashMult) == far4 && near(me.Stats.KnuckleStunBonus, 0.3f, 0.001f),
-            "Live Wire: the Rocket Dash locks on 25% farther out and the Twin Hammer stuns 0.3 s longer");
+        var far4 = enemyAt(me.Pos + new V2(265f, 0f));
+        Check(noLock && g.KnuckleChainTarget(me, far4.Pos) == far4 && near(me.Stats.KnuckleStunBonus, 0.3f, 0.001f),
+            "Live Wire: the Chain Fist reaches 25% farther out and the hammers stun 0.3 s longer");
 
         // --- Ninja weapon cards (Docs/UpgradePools.md step 8) ---
         Check(new[] { "Heavy Weight", "Iron Bo", "Long Loop", "Potent Dose", "Gale Fan", "Blessed Paper", "Barbed Stars", "Honed Edge", "Shadow Mark" }

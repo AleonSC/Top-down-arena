@@ -147,7 +147,7 @@ namespace Arena
             { WeaponId.SanguineOrb, (g, me, t, dt) => Fill(Tap(t, dt, 9f, 1.5f), () => me.BloodReserve = Math.Max(me.BloodReserve, 60f)) },  // Outpour a filled reserve
             { WeaponId.VeinTether, (g, me, t, dt) => Fill(Tap(t, dt, 7f, 2f), () => { var e = Dummy(g, me); if (e != null) g.SnapStage(me, e, 60f); }) },  // Snap, the beam's last 2 s staged on the dummy
             // --- Fourth weapons ---
-            { WeaponId.ArcKnuckles, (g, me, t, dt) => Tap(t, dt, 3f, 1.5f) },       // Rocket Dash
+            { WeaponId.ArcKnuckles, (g, me, t, dt) => Tap(t, dt, 4.5f, 1.5f) },     // Chain Fist (4 s cooldown)
             { WeaponId.Stonespear, (g, me, t, dt) => Primed(t, dt, 4f, 2f, () => { if (me.SsMask == 0) { int n = g.SsSideCount(me); me.SsSide = n; me.SsMask = (1 << (2 * n)) - 1; me.SsAge = 0f; } }) },          // the spear volley
             { WeaponId.GrenadeLauncher, (g, me, t, dt) => Tap(t, dt, 8f, 1.5f) || Tap(t, dt, 8f, 5.5f) },  // the drum: smoke, then back to HE
             { WeaponId.HiveCenser, (g, me, t, dt) => Tap(t, dt, 6.5f, 3f) },       // Hive Call (6 s cooldown)

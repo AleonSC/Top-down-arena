@@ -156,10 +156,9 @@ namespace Arena
         KatanaHitCue,
         KatanaSweep,
         Knock,
-        KnuckleChain,
-        KnuckleDash,
+        KnuckleArc,
         KnuckleHit,
-        KnuckleStep,
+        KnuckleSlam,
         LanceHit,
         LanceHook,
         LanceImpact,
@@ -751,15 +750,15 @@ namespace Arena
         KineticGraspThrow,
         KnuckleArm,
         KnuckleCounter,
-        KnuckleGrab,  // The dash chain (ArcKnucklesSoundBank.cs): the grab latching on, the throw. Sent.
-        KnuckleHook,
+        KnuckleGrab,  // Chain Fist (ArcKnucklesSoundBank.cs): it catches one. Sent.
+        KnuckleHook,  // The Meteor Hammer going over. Sent.
         KnuckleImpact,  // A punch connecting (ArcKnucklesSoundBank.cs; sent with FxKind.KnuckleHit): a light knock, a heavy one.
         KnuckleImpactHeavy,
-        KnuckleJab,  // The Arc Knuckles (ArcKnucklesSoundBank.cs, the Arc Coil look): a jab or cross, the hook, the uppercut, the Twin Hammer's slam,; the Counter Hammer, and the coils charging when a perfect parry arms it. Sent.
-        KnuckleRocket,  // The Rocket Dash (ArcKnucklesSoundBank.cs): the thruster firing, the fist landing. Sent.
+        KnuckleJab,  // The Arc Knuckles (ArcKnucklesSoundBank.cs, the Arc Coil look): a jab or cross; with the Uppercut, a hammer's slam, the Counter Hammer's, and the coils charging when a perfect parry arms it. Sent.
+        KnuckleRocket,  // The Chain Fist firing off, and a Haymaker landing (KnuckleRocketHit). Sent.
         KnuckleRocketHit,
         KnuckleSlam,
-        KnuckleThrow,
+        KnuckleThrow,  // The Haymaker's swing. Sent.
         KnuckleUpper,
         KusariCut,
         KusariSnap,
@@ -1336,20 +1335,18 @@ namespace Arena
         public int Combo;                             // Twin Blades and Censer: the chain step last thrown, 1 to 5 (0: the next is the first), in the low 3 bits, and a count of steps thrown above them (replicated; your own game steps you forward when the count changes); ComboT: until the chain starts over (host)
         public float ComboT;
         public float BearFrenzyT, BearFrenzyCd;  // host: the Bear Totem's Frenzy running (less damage taken) and its cooldown (BearClaws.cs)
-        public byte KnuckleDashes;                    // Arc Knuckles: dashes and lunges started (the Rocket Dash, the Brawl stance's Pull Punch, Slip Dashes and the step in to a punch; replicated: your own game moves you when it changes)
+        public KnuckleMove KnuckleMove;               // Arc Knuckles (ArcKnuckles.cs): what they're doing (replicated)
+        public byte KnuckleCount;                     //   and a count of moves (replicated: every screen starts the move when it changes)
+        public byte KnuckleStep;                      //   the combo's next step, 0 the Jab to 4 the Meteor Hammer (replicated: the pips)
+        public bool KnuckleAir;                       //   up in the air, from the Uppercut until the Hammer or KnuckleHang runs out (replicated)
+        public bool KnuckleHooked;                    //   a Chain Fist's catch is in front of you: the next press is the Haymaker (replicated)
+        public bool KnuckleArmed;                     //   a perfect parry armed the Counter Hammer, the next press fires it (replicated)
+        public int KnuckleTarget;                     //   the enemy a Chain Fist flies at or holds (replicated; 0 none)
+        public byte KnuckleDashes;                    //   times a chain pulled you to a heavy one (replicated: your own game flies you there when it changes)
         public V2 KnuckleDashTo;                      //   where the last one ends (replicated: the host picked it)
-        public byte KnuckleStance;                    // Arc Knuckles: 0 Brawl, 1 Rocket (replicated; the weapon-action key swaps; ArcKnucklesBrawl.cs)
-        public byte KnuckleMove;                      //   Brawl: the next move, 0 the Pull Punch to 7 the Quake Punch (replicated: the pips, and your own game's click wheel shows from 1)
-        public byte KnuckleSteer;                     //   the click wheel's direction with this input (0 none, else an angle; sent in Msg.Input; host)
-        public bool KnuckleRooted;                    //   the Barrage holds you still (replicated: your own game roots you)
-        public byte KnuckleCharge;                    //   the Quake Punch's charge, 0-255 (replicated: the ring on you fills)
-        public float KnuckleChargeT, KnuckleRootT, KnuckleIdleT, KnuckleBufT;  //   host: the charge held, the root left, since the last Brawl move, a click waiting for the move in progress
-        public bool KnuckleCharging, KnuckleFireWas;  //   host: Fire held through the Quake Punch's charge; Fire down last tick (a click is its edge)
-        public byte KnuckleChain;                     // Arc Knuckles: the dash chain's stage (replicated; ArcKnucklesChain.cs): 0 none, odd a Fire window open, 2 Flurry, 4 Grab & Throw, 6 Rocket Punch
-        public float KnuckleChainT;                   //   seconds in that stage (host)
-        public int KnuckleTarget;                     //   the enemy the dash locked onto, which the chain's moves turn to (replicated: your own screen marks it)
-        public bool KnuckleArmed;                     // Arc Knuckles: a perfect parry armed the Counter Hammer, the next press fires it (replicated: the pips glow gold; ArcKnuckles.cs)
-        public float KnuckleArmedT;                   //   until it fades unused (host)
+        public float KnuckleAirT, KnuckleHookT, KnuckleArmedT;    //   host: how long each of those has left
+        public float KnuckleIdleT, KnuckleBufT, KnuckleChainCd;   //   host: since the last move; a click waiting for the move in progress; until Chain Fist is ready
+        public bool KnuckleLanded, KnuckleFireWas;                //   host: the last move's first blow landed; Fire down last tick (a click is its edge)
         public float FangCd;                          // Twin Blades: until Twin Fang can be thrown again, counted from the catch (host)
         public byte FangOut;                          // Twin Blades: Twin Fang's sabres (replicated; TwinBlades.cs): 0 in hand, 1 winding up, 2 following the cursor, 3 flying back
         public V2 FangAt;                             //   where the spinning pair is (replicated; Game/TwinBladesLook.cs draws them there)
@@ -1943,7 +1940,6 @@ namespace Arena
         public float KnockSpeed, KnockFxAt = -10f;
         public float BarrierBumpAt = -10f;  // host: when (its T) it last bounced off a Barrier (Barrier.cs)
         public float BubFedAt = -10f;  // host: when it last fed a Static Bubble (its T; StaticBubble.cs)
-        public int KnuckleSlamBy;  // host only: a Drive Punch's owner id + 1 while it slides (0: none); a wall stops it hard: Wall Slam (ArcKnucklesBrawl.cs)
         public int ImpactBy;    // host only: a Lance shove's owner id + 1 while it slides (0: none); fast enough, it hits what it meets (Lance.cs)
         public int ImpactLast = -1;  // host only: the enemy it last hit that way (each pair once)
         public V2 RoomAt;       // host only: its last spot inside a room of the map (KeepEnemiesInRooms, EnemyAI.cs)
@@ -2320,7 +2316,6 @@ namespace Arena
         public bool Parry;     // held: raise the parry shield toward the cursor
         public bool Dodge;         // pressed: dodge (Ctrl or a double tap of a movement key; Dodge.cs); this machine only
         public bool DodgeHeld;     // held: the key that started the dodge is still down (keep holding to sprint; Dodge.cs); this machine only
-        public byte Steer;         // the Arc Knuckles' click wheel: the way the cursor points from its centre (0 none, else an angle code; ArcKnucklesBrawl.cs); sent in Msg.Input
         public bool SwapWeapon;    // pressed: a second-slot Calling's Swap weapon key (SoldierCallings.cs); this machine only
         public bool WeaponAction;  // held: your weapon's secondary (Dragon Fang blink, Twin Blades lunge, Shuriken recall, Bo Staff vault, Kusarigama whirl); this machine only
     }

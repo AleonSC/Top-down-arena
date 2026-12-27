@@ -334,6 +334,7 @@ The lobby fits about 8 class cards in a row before they get too small.
 - **The Twin Blades in the 3D view:** `Tools/Preview/twin.sh <out> [<every>]`: the chain, Twin Fang and a parry mid-chain, through the real game, as videos (`SHEET=7 ONLYSHEET=1`: sheets; `TWINONLY="chain fang"`: only those; needs what `gpu.py` needs).
 - **The Katana's 3D moves:** `Tools/Preview/katana.sh <out> [<every>[,<from>,<to>]]`: the combo, the parry cancel and the dash on three grunts as a video and a sheet (`ONLYSHEET=1` for
   the sheet alone, `KATANAZOOM`, `CROP`; it lists the rest).
+- **The Arc Knuckles' 3D moves:** `Tools/Preview/knuckles.sh <every> <show> ...` (`combo chain air heavy counter`): each played in the real game, as a video and a sheet (`ONLYSHEET=1`, `KNZOOM`, `CROP`).
 - **Walking:** `Tools/Preview/walk.sh <out> [<class>/<role>[/<WeaponId>] | <EnemyType>,...] [<every>[,<from>,<to>]]`: a player running, strafing, backing off, stopping, turning and running a circle in
   the 3D view (or enemies walking) as a video and a sheet; `WALKTILT=78 WALKZOOM=6` is close up from the side, to see the feet (`ONLYSHEET=1`, `CROP` up to 1280x720).
 - **A melee weapon's swing:** `Tools/Preview/melee.sh <out> <WeaponId>,<from>,<to>,<every> ["<label>=<step>,<flinch>,<kill 0-2>[,<flow 0-1>]" ...]`: its real swings on three enemies in the 3D view,

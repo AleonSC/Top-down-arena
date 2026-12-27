@@ -1097,6 +1097,16 @@ static partial class Program
                 volley.Invoke(g, new object[] { me, 0f, extra });
                 if (w.Id == WeaponId.StormHammer)  // the hammer leaves the hand a moment after the click (StormHammer.cs)
                     for (int f = 0; f < 15; f++) { me.Pos = new V2(120f, 450f); host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = new V2(1500f, 450f) }); }
+                if (w.Id == WeaponId.ArcKnuckles)
+                {
+                    // No shots, and no effect for a swing that hits nothing: the jab waiting to land (ArcKnuckles.cs).
+                    float jab = 0f;
+                    var waiting = (System.Collections.IList)typeof(Game).GetField("pendingSwings", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(g);
+                    foreach (var sw in waiting) jab = Math.Max(jab, (float)sw.GetType().GetField("Reach").GetValue(sw));
+                    for (int f = 0; f < 60; f++) { g.Enemies.Clear(); me.Pos = new V2(120f, 450f); host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = new V2(1500f, 450f) }); }
+                    if (Math.Abs(jab - range) <= 2f) pass++; else off.Add(w.Name + (extra > 0 ? " +2" : "") + " (" + jab.ToString("0") + " vs " + range.ToString("0") + ")");
+                    continue;
+                }
                 var first = new HashSet<int>(g.Bullets.Values.Where(b => b.Owner == 1).Select(b => b.Id));
                 float far = 0f;
                 for (int f = 0; f < 150; f++)
@@ -1109,7 +1119,7 @@ static partial class Program
                         if (first.Contains(b.Id))
                             far = Math.Max(far, b.Pos.DistanceTo(new V2(120f, 450f)));
                     foreach (var fx in g.Effects)
-                        if (fx.Kind == FxKind.Slash || fx.Kind == FxKind.Jab || fx.Kind == FxKind.Claw || fx.Kind == FxKind.RootLash || fx.Kind == FxKind.TwinStep || fx.Kind == FxKind.CenserStep || fx.Kind == FxKind.StaffStep || fx.Kind == FxKind.BoneSwing || fx.Kind == FxKind.LanceStep || fx.Kind == FxKind.BulwarkStep || fx.Kind == FxKind.KnuckleStep || fx.Kind == FxKind.NunStep || fx.Kind == FxKind.NodStep || fx.Kind == FxKind.VgStep || fx.Kind == FxKind.KatanaDash || fx.Kind == FxKind.BlastCut || fx.Kind == FxKind.HalberdStep || fx.Kind == FxKind.TessenStep)
+                        if (fx.Kind == FxKind.Slash || fx.Kind == FxKind.Jab || fx.Kind == FxKind.Claw || fx.Kind == FxKind.RootLash || fx.Kind == FxKind.TwinStep || fx.Kind == FxKind.CenserStep || fx.Kind == FxKind.StaffStep || fx.Kind == FxKind.BoneSwing || fx.Kind == FxKind.LanceStep || fx.Kind == FxKind.BulwarkStep || fx.Kind == FxKind.NunStep || fx.Kind == FxKind.NodStep || fx.Kind == FxKind.VgStep || fx.Kind == FxKind.KatanaDash || fx.Kind == FxKind.BlastCut || fx.Kind == FxKind.HalberdStep || fx.Kind == FxKind.TessenStep)
                             far = Math.Max(far, fx.Pos2.DistanceTo(fx.Pos));
                         else if (fx.Kind == FxKind.KatanaSweep)
                             far = Math.Max(far, fx.Radius % 1000f);  // (its crescent: the owner * 1000 + its reach)

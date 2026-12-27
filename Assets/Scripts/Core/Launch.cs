@@ -3,8 +3,8 @@ using System;
 namespace Arena
 {
     /// Launching (Docs/Height.md): one heavy move of a weapon throws what it hits up in the air.
-    ///   who     the Warhammer's fully charged slam, the Greatsword's Full Moon, the Quarterstaff's Lantern Slam, the last blow of an Arc Knuckles
-    ///           chain (Quake Punch, Rocket Punch), and the Blood Brawler's Uppercut and Double Rise (`Swing.Launch`, BloodBrawler.cs)
+    ///   who     the Warhammer's fully charged slam, the Greatsword's Full Moon, the Quarterstaff's Lantern Slam, the Arc Knuckles'
+    ///           Rising Uppercut, and the Blood Brawler's Uppercut and Double Rise (`Swing.Launch`, BloodBrawler.cs)
     ///   aloft   for LaunchAir s it's stunned, can't hurt by touch, and floors, fire and pits don't reach it; every player's hits on it do +25%
     ///           (AirMult), the blow that threw it not included. A shove still carries it: over a pit, it falls in as it lands
     ///   not     Heavies and bosses (`Heavy`) and what never moves (an egg, a well, a portal): they take the hit and stay down

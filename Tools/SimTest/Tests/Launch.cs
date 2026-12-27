@@ -149,19 +149,11 @@ static partial class Program
         }
         Check(me.Weapon.Id == WeaponId.Greatsword && ups.Count == 1 && ups[0] == "FullMoon" && airHit, "the Greatsword: only Full Moon throws them up (" + string.Join(", ", ups) + ", " + air + " s), and the Eclipse after it catches them in the air");
 
-        // The Arc Knuckles: the last blow of each stance's chain.
+        // The Arc Knuckles: Fire held, the Rising Uppercut throws them up.
         Wield(Role.Dps, 3);
-        a = Foe(EnemyType.Grunt, S + new V2(120f, 0f));
-        me.KnuckleMove = 7;
-        Step(0.6f, true, false);
-        float quake = Air(a, null, 0.6f, false);
-        Clear();
-        a = Foe(EnemyType.Grunt, S + new V2(120f, 0f));
-        Step(0.5f, false, true);
-        me.KnuckleChain = 5;
-        Step(2f * dt, true, false);
-        float rocket = Air(a, null, 0.7f, false);
-        Check(me.Weapon.Id == WeaponId.ArcKnuckles && quake == Game.LaunchAir && rocket == Game.LaunchAir, "the Arc Knuckles: the Quake Punch and the Rocket Punch throw them up (" + quake + ", " + rocket + ")");
+        a = Foe(EnemyType.Grunt, S + new V2(60f, 0f));
+        float upper = Air(a, () => me.KnuckleMove == KnuckleMove.Flurry, 2f, true);
+        Check(me.Weapon.Id == WeaponId.ArcKnuckles && upper == Game.KnuckleUpperAir, "the Arc Knuckles: the Rising Uppercut throws them up (" + upper + ")");
 
         // --- Bots go for one in the air, in reach, before a nearer one.
         Clear();
