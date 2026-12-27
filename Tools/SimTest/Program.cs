@@ -381,7 +381,7 @@ static partial class Program
         Test("katana", "the Katana: the quick slashes and the parry that starts them again, Engetsu, the Momentum Burst and its caltrops, the dash", () => KatanaTest(Dt)),
         Test("repulsion", "the Repulsion Cannon", () => RepulsionTest(Dt)),
         Test("quarterstaff", "the Quarterstaff", () => { QuarterstaffTest(Dt); QuarterstaffStacksTest(Dt); }),
-        Test("greatsword", "the Greatsword's ten-step chain and Moonwheel", () => GreatswordTest(Dt)),
+        Test("greatsword", "the Greatsword's eight-step chain, Runaway, and Skewer and Hurl: who stays on the blade, the throw, the crash, what drops them", () => GreatswordTest(Dt)),
         Test("knuckles", "the Arc Knuckles: Sky Breaker, the Chain Fist at every step of it, a heavy one, the Haymaker, the resets, the Counter Hammer", () => ArcKnucklesTest(Dt)),
         Test("tankknight", "the Warhammer's charged slam, the Halberd's Reaper's Wheel and Ground Rend", () => TankKnightTest(Dt)),
         Test("revolver", "the Revolver's trigger: clicks alternate fire and hammer pull", () => RevolverReloadTest(Dt)),

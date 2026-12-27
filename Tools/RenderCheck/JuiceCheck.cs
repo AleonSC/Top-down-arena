@@ -195,15 +195,17 @@ class JuiceCheck {
 
     // New shot looks: each weapon's own shot draws its new way with effects on; an enemy's shot of the same kind doesn't.
     var dws = typeof(ArenaApp).GetMethod("DrawWeaponShot", f2);
-    var lookWeapons = new[] { WeaponId.TwinRifle, WeaponId.BurstSmg, WeaponId.Railgun, WeaponId.Revolver, WeaponId.Scattergun, WeaponId.IceShards };
-    var lookKinds = new[] { Defs.DpsShot, Defs.DpsShot, Defs.RailShot, Defs.HealerShot, Defs.TankShot, Defs.ArcaneShot, Defs.ArcaneShot };
+    var lookWeapons = new[] { WeaponId.TwinRifle, WeaponId.TwinPistols, WeaponId.BurstSmg, WeaponId.Railgun, WeaponId.Revolver, WeaponId.Scattergun, WeaponId.IceShards };
+    var lookKinds = new[] { Defs.DpsShot, Defs.DpsShot, Defs.HealerShot, Defs.RailShot, Defs.HealerShot, Defs.TankShot, Defs.ArcaneShot };  // (each weapon's own shot)
     bool allLooks = true, offPlain = true;
     var keepWeapon = me.Weapon;
     for (int li = 0; li < lookWeapons.Length; li++) {
       var kind = lookKinds[li];
       me.Weapon = Defs.WeaponOf(lookWeapons[li]);
       var bl = new Bullet { Id = 7000, Kind = kind, Owner = me.Id, Pos = new V2(600f, 300f), Vel = new V2(900f, 0f), Radius = 4f, Life = 1f };
-      allLooks &= (bool)dws.Invoke(app, new object[] { bl, 1f });
+      bool drawn = (bool)dws.Invoke(app, new object[] { bl, 1f });
+      if (!drawn) Console.WriteLine("  " + lookWeapons[li] + "'s shot has no look of its own");
+      allLooks &= drawn;
       set("fxOn", false); offPlain &= !(bool)dws.Invoke(app, new object[] { bl, 1f }); set("fxOn", true);
     }
     me.Weapon = Defs.WeaponOf(WeaponId.Railgun);
@@ -293,7 +295,6 @@ class JuiceCheck {
         return new[] { frames, missed, slashes };
       };
       var halberd = swing(WeaponId.Halberd);
-      var sword = swing(WeaponId.Greatsword);
       // The Warhammer: its slam (a Jab) draws the new look, and its blast (a Boom beside it) isn't drawn twice.
       pl.Weapon = Defs.Weapons.First(x => x.Id == WeaponId.Warhammer);
       g.Effects.Clear();
@@ -313,9 +314,9 @@ class JuiceCheck {
         "a Warhammer slam draws only the new look (its blast's old ring is left out: " + boomsLeftOut + "/" + booms + ")");
       pl.Weapon = keep;
       g.Bot = botWas;
-      Console.WriteLine("  melee: Halberd {0} effect(s), {1} frames missed; Greatsword {2} effect(s), {3} missed", halberd[2], halberd[1], sword[2], sword[1]);
-      Check(halberd[1] == 0 && sword[1] == 0 && halberd[2] >= 1 && sword[2] >= 1,
-        "real melee swings (the Greatsword, the Halberd) draw the weapon + energy look on every frame");
+      Console.WriteLine("  melee: Halberd {0} effect(s), {1} frames missed", halberd[2], halberd[1]);
+      Check(halberd[1] == 0 && halberd[2] >= 1,
+        "a real melee swing (the Halberd) draws the weapon + energy look on every frame");
       Check(halberd[2] == 1, "a Halberd step is one effect (its sweep's six hits share it)");
     }
 

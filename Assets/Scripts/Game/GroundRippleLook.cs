@@ -88,8 +88,8 @@ namespace Arena
                 case FxKind.FrostBurst:    // Frost Lance: Avalanche Slam (Radius 4 marks it)
                     reach = Game.FlSlamR;
                     return code == 4;
-                case FxKind.Ring:          // Twin Blades: Moonfall; Greatsword: Comet Leap
-                    return reach > 60f && SameRgb(fx.Color, Game.TwinMoon) || reach > 60f && SameRgb(fx.Color, Defs.BulletColor(Defs.KnightSlash));
+                case FxKind.Ring:          // Twin Blades: Moonfall; Greatsword: the Crater
+                    return reach > 60f && SameRgb(fx.Color, Game.TwinMoon) || reach > 60f && SameRgb(fx.Color, Game.GreatRingColor);
                 case FxKind.Jab:           // Warhammer: the charge slam
                 {
                     if (!SameRgb(fx.Color, Game.HammerBoomColor))

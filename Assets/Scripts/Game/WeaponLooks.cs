@@ -184,7 +184,7 @@ namespace Arena
                                                     Hold = 1, HoldOffX = -8f,
                                                     Arms = (a, p) => a.fxOn && !p.Downed,  // GreatswordLook.cs
                                                     MeleeColor = new Rgba(0.78f, 0.88f, 1f),  // Moonlit Crescent (Docs/Mockups/greatsword-sweep.html)
-                                                    Rest = (Player p, ref float ang, ref float reach, ref float bend) => { ang -= 0.45f; bend = 1f; return p.FangOut == 0; },  // no rest while the Moonwheel is thrown
+                                                    Rest = (Player p, ref float ang, ref float reach, ref float bend) => { ang -= 0.45f; bend = 1f; return true; },
                                                     Model = (a, m) => a.DrawGreatswordModel(m) });
             L(WeaponId.Rapier, new WeaponLook { Held = (a, p, t, hold) => a.DrawHeldRapier(p, t, hold),
                                                 Arms = (a, p) => a.fxOn && !p.Downed,  // MeleeLooks.cs

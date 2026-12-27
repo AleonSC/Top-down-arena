@@ -118,7 +118,7 @@ namespace Arena
             { WeaponId.Lightbringer, (g, me, t, dt) => Fill(Tap(t, dt, 3f, 1.5f), () => { if (me.Light < Game.LanceNeed) me.Light = Game.LanceNeed; }) },
             { WeaponId.Censer, (g, me, t, dt) => Fill(Tap(t, dt, 6.5f, 1.5f), () => { if (me.Embers < 3) me.Embers = 3; }) },  // Censer Cast with Embers lit
             { WeaponId.TwinBlades, (g, me, t, dt) => Tap(t, dt, 4f, 1.5f) },        // Twin Fang (3.5 s cooldown)
-            { WeaponId.Greatsword, (g, me, t, dt) => Tap(t, dt, 4.5f, 1.5f) },      // the Moonwheel (4 s cooldown)
+            { WeaponId.Greatsword, (g, me, t, dt) => Tap(t, dt, 6f, 1.5f) },      // Skewer and Hurl (5 s cooldown)
             // The Rapier: Riposte up, then dropped again.
             { WeaponId.Rapier, (g, me, t, dt) => Tap(t, dt, 6f, 1f) || Tap(t, dt, 6f, 4f) },
             { WeaponId.BulwarkBarrier, (g, me, t, dt) => Hold(t, 7f, 1f, 3f) },      // Brace, held
