@@ -64,6 +64,7 @@ namespace Arena
         HookThrower,
         Hornet,
         Implosion,
+        IronBall,  // what the Warden shackles to you at the start of each phase (WardenBall.cs, Game/WardenBallLook.cs)
         Lamplighter,
         Lens,
         Lich,
@@ -231,7 +232,7 @@ namespace Arena
         TransfusionDarts,
         TreantRod,
         TwinBlades,
-        TwinPistols,  // the Healer Soldier's fourth (TwinPistols.cs): a pistol in each hand, Laser Sights on Alt
+        TwinPistols,  // the Soldier DPS's third (TwinPistols.cs): a pistol in each hand, Laser Sights on Alt
         TwinRifle,
         TwinRifleAuto,
         TwinTessen,  // the Healer Ninja's fourth (TwinTessen.cs): an iron war fan in each hand, the Kamikaze Gust on Alt
@@ -598,6 +599,8 @@ namespace Arena
                 Picker = PickerGroup.Hidden, Blurb = "A turret set into a room's wall (its hidden stand-in, so every weapon can hit it). Shoots the nearest player it sees; wreck it for a few coins." },
             [EnemyType.FloorMine] = new EnemyDef { Name = "Floor Mine", Hp = 1f, Radius = 8f, Speed = 0f, Score = 0, Xp = 0, Sides = 8, Color = new Rgba(1f, 0.45f, 0.3f), Melee = true, Heavy = true,
                 Picker = PickerGroup.Hidden, Blurb = "A Turnkey's mine: arms, then beeps and blows when you step close. Shoot it to blow it on enemies." },
+            [EnemyType.IronBall] = new EnemyDef { Name = "Iron Ball", Hp = 45f, Radius = 17f, Speed = 0f, Score = 0, Xp = 0, Sides = 8, Color = new Rgba(0.46f, 0.5f, 0.59f), Melee = true, Heavy = true,
+                Picker = PickerGroup.Hidden, Blurb = "The Warden drops one beside each player as every phase starts. Its shackle snaps onto you and you drag it, slowed, until it's shot apart." },
             [EnemyType.ShackleTrap] = new EnemyDef { Name = "Shackle Trap", Hp = 1f, Radius = 9f, Speed = 0f, Score = 0, Xp = 0, Sides = 8, Color = new Rgba(0.75f, 0.78f, 0.85f), Melee = true, Heavy = true,
                 Picker = PickerGroup.Hidden, Blurb = "A Turnkey's shackle: arms, then snaps shut on the first player over it and holds them a moment. Shoot it to break it." },
         });

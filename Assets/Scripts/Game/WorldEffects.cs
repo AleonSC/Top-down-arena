@@ -254,8 +254,6 @@ namespace Arena
             d[(int)FxKind.IonTrail] = (fx, f, t) => DrawIonTrailFx(fx);
             d[(int)FxKind.RailBeam] = (fx, f, t) => DrawRailBeamFx(fx);  // RailBeamLook.cs
             d[(int)FxKind.HeatDump] = (fx, f, t) => DrawHeatDumpFx(fx);
-            d[(int)FxKind.MagDump] = (fx, f, t) => DrawMagDumpFx(fx);  // the Burst SMG's Mag Dump and overheat (SmgDumpLook.cs)
-            d[(int)FxKind.SmgOverheat] = (fx, f, t) => DrawSmgOverheatFx(fx);
             d[(int)FxKind.SteelWall] = (fx, f, t) => DrawSteelWallFx(fx, f);
             d[(int)FxKind.GreatRend] = (fx, f, t) => DrawGreatRendFx(fx, f);  // GreatswordLook.cs
             d[(int)FxKind.TwinStep] = (fx, f, t) => DrawTwinStepFx(fx);  // TwinBladesLook.cs

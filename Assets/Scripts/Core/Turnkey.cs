@@ -43,10 +43,10 @@ namespace Arena
 
         /// Planted things: they don't hold a wave open (Foes), don't bump into you, and go when the wave is cleared.
         public static bool IsPlanted(EnemyType t) => t == EnemyType.FloorMine || t == EnemyType.ShackleTrap || t == EnemyType.CellDoor || t == EnemyType.SecurityCamera
-            || t == EnemyType.RoomTurret;  // (a map turret's stand-in: RoomTurretStandIn.cs)
+            || t == EnemyType.RoomTurret || t == EnemyType.IronBall;  // (a map turret's stand-in: RoomTurretStandIn.cs)
 
         /// ...but a door, unlike the traps, is a target with a health bar.
-        public static bool IsTrap(EnemyType t) => IsPlanted(t) && t != EnemyType.CellDoor && t != EnemyType.SecurityCamera && t != EnemyType.RoomTurret;  // (a camera is shot down too: SecurityCamera.cs)
+        public static bool IsTrap(EnemyType t) => IsPlanted(t) && t != EnemyType.CellDoor && t != EnemyType.SecurityCamera && t != EnemyType.RoomTurret && t != EnemyType.IronBall;  // (a camera is shot down too: SecurityCamera.cs)
 
         /// Runs from every player near it, sliding off the arena's edge; otherwise keeps its distance. Stands still to work.
         sealed class TurnkeyMove : MovePart

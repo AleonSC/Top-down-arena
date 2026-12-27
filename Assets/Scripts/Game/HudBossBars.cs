@@ -246,6 +246,11 @@ namespace Arena
                 c = new Color(1f, 0.8f, 0.35f);
                 return WardenStageName(w.Stage) + " — CAGED!";
             }
+            if (game.IronBallOf(me) != null)
+            {
+                c = new Color(1f, 0.8f, 0.35f);
+                return WardenStageName(w.Stage) + " — SHACKLED! SHOOT THE BALL";
+            }
             foreach (var g in game.Enemies.Values)
                 if (g.Type == EnemyType.Guard)
                 {

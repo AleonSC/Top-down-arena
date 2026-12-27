@@ -65,6 +65,34 @@ namespace Arena
             return k * k;
         }
 
+        public const float OwnBarHold = 2.5f, OwnBarFade = 0.5f;  // seconds your bar stays after the last hit, then its fade
+        Game ownBarGame;  // whose hits these are: a new game or player starts afresh
+        int ownBarId;
+        float ownBarHp, ownBarAt = -99f;
+
+        /// How solid the health bar over a player is: a teammate's always 1, yours 1 from when you lose health until OwnBarHold
+        /// after the last loss (or while you owe a Blood Debt, which is drawn on it), then fading out.
+        float HpBarShown(Player p)
+        {
+            if (p.Id != game.MyId)
+                return 1f;
+            float now = Time.unscaledTime;
+            if (ownBarGame != game || ownBarId != p.Id)
+            {
+                ownBarGame = game;
+                ownBarId = p.Id;
+                ownBarHp = p.Hp;  // first sight: hidden, even when you come in hurt (a save, joining)
+                ownBarAt = -99f;
+            }
+            if (p.Hp < ownBarHp - 0.5f || p.Debt > 0f)
+            {
+                ownBarAt = now;
+                ownBarHp = p.Hp;
+            }
+            ownBarHp = Mathf.Max(ownBarHp, p.Hp);  // (healing raises it; a slow drain adds up until it counts)
+            return 1f - Mathf.Clamp01((now - ownBarAt - OwnBarHold) / OwnBarFade);
+        }
+
         static Color WoundTick(Color line, float flash) => Color.Lerp(line, Color.white, flash);
 
         /// A wound (Combat.cs, Docs/PowerStacking.md): the end of a player's health bar no heal can reach, striped dark and bright red,

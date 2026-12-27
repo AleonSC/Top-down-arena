@@ -46,6 +46,7 @@ HoneyLobber 42347af4e95b72f2 at (485,389) phase 0 hp 0 shots 0
 HookThrower 7ebeadc503e23ead at (504,398) phase 1 hp 0 shots 0
 Hornet 1a08a81d6882d8ed at (722,448) phase 2 hp 679 shots 0
 Implosion bf3ecf7997dcba70 at (480,450) phase 0 hp 1000000 shots 12
+IronBall a8eb279007f2a385 at (480,450) phase 0 hp 0 shots 0
 Lamplighter dcc6d0419e632843 at (486,509) phase 0 hp 0 shots 56
 Lens e37496d388345a32 at (800,450) phase 0 hp 0 shots 0
 Lineman fa0b4c787537bc43 at (769,748) phase 0 hp 0 shots 16

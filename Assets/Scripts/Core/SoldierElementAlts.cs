@@ -3,9 +3,7 @@ using System;
 namespace Arena
 {
     /// The late Alts of the Soldier and Elementalist (hub LateAlts.cs), each over Msg.WeaponDash with its WeaponAlt kind:
-    ///   - Burst SMG, Mag Dump (WeaponAlt.MagDump): the gun jumps to full spin (tightest spray, +SmgSpinDamage) and for MagDumpTime fires
-    ///     on its own at twice its rate (its fire cooldown runs down twice as fast), then overheats: no Fire for SmgOverheatTime. Host:
-    ///     Player.MagDumpT / SmgHeatT; the look: FxKind.MagDump and FxKind.SmgOverheat (Radius = the gunner's id; Game/SmgDumpLook.cs).
+    ///   - Burst SMG (WeaponAlt.SmgMode): switch between automatic and burst fire; its rules are in BurstSmg.cs.
     ///   - Radiant Orb, Flare (WeaponAlt.Flare): the orb (where it is, or at your cursor within its reach when it isn't out) bursts:
     ///     FlareDmg and a FlareStun stun (not bosses) and a dazzle to enemies within FlareRadius, FlareHeal to allies there; the orb is
     ///     gone for FlareReform (TickRadiantOrb waits on Player.FlareGoneT). The look: FxKind.RadiantFlare (Game/RadiantOrbLooks.cs).
@@ -16,20 +14,18 @@ namespace Arena
     /// Cooldowns run on the host clock (Player.*ReadyAt); your own screen keeps its own (*LocalCd) for the ring under you.
     public partial class Game
     {
-        public const float MagDumpCd = 8f, MagDumpTime = 1f, SmgOverheatTime = 1.5f;
         public const float FlareCd = 6f, FlareRadius = 120f, FlareDmg = 30f, FlareHeal = 20f, FlareStun = 0.6f, FlareReform = 1f, FlareFxTime = 0.7f;
         public const float ChainRodCd = 10f, ChainRodTime = 5f, ChainRodMaxReach = 400f, ChainRodReach = 200f, ChainRodShare = 0.5f, ChainRodTip = 34f;
 
-        public static readonly Rgba SmgHeat = new Rgba(1f, 0.6f, 0.25f), ChainRodLight = new Rgba(1f, 0.93f, 0.6f);
+        public static readonly Rgba ChainRodLight = new Rgba(1f, 0.93f, 0.6f);
 
-        float magDumpLocalCd, flareLocalCd, chainRodLocalCd;  // your own game: until each is ready again
-        public float MagDumpLocalCd => magDumpLocalCd;
+        float smgSwitchLocalCd, flareLocalCd, chainRodLocalCd;  // your own game: until each is ready again
         public float FlareLocalCd => flareLocalCd;
         public float ChainRodLocalCd => chainRodLocalCd;
 
         bool LocalSoldierElementAlts(Player me, V2 aimAt, bool held, bool pressed, bool released, float dt)
         {
-            magDumpLocalCd = Math.Max(0f, magDumpLocalCd - dt);
+            smgSwitchLocalCd = Math.Max(0f, smgSwitchLocalCd - dt);
             flareLocalCd = Math.Max(0f, flareLocalCd - dt);
             chainRodLocalCd = Math.Max(0f, chainRodLocalCd - dt);
             if (!pressed)
@@ -38,9 +34,9 @@ namespace Arena
             switch (me.Weapon.Id)
             {
                 case WeaponId.BurstSmg:
-                    if (magDumpLocalCd > 0f) return false;
-                    magDumpLocalCd = MagDumpCd;
-                    kind = WeaponAlt.MagDump;
+                    if (smgSwitchLocalCd > 0f) return false;
+                    smgSwitchLocalCd = SmgSwitchCd;
+                    kind = WeaponAlt.SmgMode;  // (BurstSmg.cs)
                     break;
                 case WeaponId.RadiantOrb:
                     if (flareLocalCd > 0f) return false;
@@ -63,7 +59,7 @@ namespace Arena
         {
             switch (kind)
             {
-                case WeaponAlt.MagDump: HostMagDump(p); return true;
+                case WeaponAlt.SmgMode: HostSmgMode(p); return true;
                 case WeaponAlt.Flare: HostFlare(p, target); return true;
                 case WeaponAlt.StormRod: HostStormRod(p, target); return true;
             }
@@ -71,57 +67,6 @@ namespace Arena
         }
 
         bool AltBlocked(Player p, WeaponId id, float readyAt) => p.Weapon.Id != id || p.Downed || p.StunT > 0f || hostClock < readyAt || State == MatchState.GameOver;
-
-        // --- Burst SMG: Mag Dump -------------------------------------------------------------------------------------
-
-        void HostMagDump(Player p)
-        {
-            if (AltBlocked(p, WeaponId.BurstSmg, p.MagDumpReadyAt) || p.SmgHeatT > 0f)
-                return;
-            p.MagDumpReadyAt = hostClock + MagDumpCd;
-            p.MagDumpT = MagDumpTime;
-            p.SpinUp = 1f;
-            p.FireCd = 0f;
-            BroadcastFx(FxKind.MagDump, p.Pos, p.Pos + V2.FromAngle(p.Aim) * 30f, SmgHeat, p.Id, MagDumpTime, Sfx.DtSpool);
-        }
-
-        /// Host, every tick, after the players' tick: the dump holds the trigger at full spin with its fire cooldown running down
-        /// twice as fast; the overheat keeps it from firing and lets the barrels spin down.
-        void TickMagDump(Player p, float dt)
-        {
-            if (p.MagDumpT <= 0f && p.SmgHeatT <= 0f)
-                return;
-            if (p.Weapon.Id != WeaponId.BurstSmg || p.Downed)
-            {
-                p.MagDumpT = p.SmgHeatT = 0f;
-                return;
-            }
-            if (p.MagDumpT > 0f)
-            {
-                p.SpinUp = 1f;
-                p.FireCd -= dt;  // (with the players' tick's own: twice the rate)
-                if (p.FireCd <= 0f && !p.ParryActive && State != MatchState.GameOver)
-                {
-                    p.FireCd = p.Weapon.FireInterval / FireRate(p);  // it empties on its own, trigger or not
-                    FirePlayer(p);
-                }
-                if ((p.MagDumpT -= dt) <= 0f)
-                {
-                    p.MagDumpT = 0f;
-                    p.SmgHeatT = SmgOverheatTime;
-                    BroadcastFx(FxKind.SmgOverheat, p.Pos, p.Pos + V2.FromAngle(p.Aim) * 30f, SmgHeat, p.Id, SmgOverheatTime, Sfx.DtHeat);
-                }
-                return;
-            }
-            p.SmgHeatT = Math.Max(0f, p.SmgHeatT - dt);
-            p.FireCd = Math.Max(p.FireCd, p.SmgHeatT + dt);  // no Fire while it's hot
-            p.SpinUp = Math.Max(0f, p.SpinUp - dt * 2.5f);  // the barrels wind down (TickSpinUp would hold them up while you hold Fire)
-        }
-
-        static bool BurstSmgBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
-        {
-            return !late && v.ShootAt != null && v.ShootD < 260f && g.Tap(g.MagDumpLocalCd <= 0f && (v.Near >= 3 || v.ShootAt.Def.IsBoss), 1f);
-        }
 
         // --- Radiant Orb: Flare --------------------------------------------------------------------------------------
 
@@ -239,7 +184,6 @@ namespace Arena
         {
             foreach (var p in Players.Values)
             {
-                TickMagDump(p, dt);
                 if (p.FlareGoneT > 0f)
                     p.FlareGoneT = Math.Max(0f, p.FlareGoneT - dt);
                 if (p.ChainRodT > 0f)
@@ -248,16 +192,15 @@ namespace Arena
         }
 
         public float SoldierElementAltCd(WeaponId id) =>
-            id == WeaponId.BurstSmg ? magDumpLocalCd / MagDumpCd : id == WeaponId.RadiantOrb ? flareLocalCd / FlareCd : id == WeaponId.ChainLight ? chainRodLocalCd / ChainRodCd : 0f;
+            id == WeaponId.RadiantOrb ? flareLocalCd / FlareCd : id == WeaponId.ChainLight ? chainRodLocalCd / ChainRodCd : 0f;
 
         public static Rgba? SoldierElementAltColor(WeaponId id) =>
-            id == WeaponId.BurstSmg ? SmgHeat : id == WeaponId.RadiantOrb ? Defs.BulletColor(Defs.HolyShot) : id == WeaponId.ChainLight ? ChainRodLight : (Rgba?)null;
+            id == WeaponId.RadiantOrb ? Defs.BulletColor(Defs.HolyShot) : id == WeaponId.ChainLight ? ChainRodLight : (Rgba?)null;
     }
 
     public partial class Player
     {
-        public float MagDumpReadyAt, FlareReadyAt, ChainRodReadyAt;  // host: when each Alt is ready again, on the host clock (SoldierElementAlts.cs)
-        public float MagDumpT, SmgHeatT;  // host: the Burst SMG's Mag Dump running, then its overheat
+        public float FlareReadyAt, ChainRodReadyAt;  // host: when each Alt is ready again, on the host clock (SoldierElementAlts.cs)
         public float FlareGoneT;          // host: the Radiant Orb reforming after a Flare
         public float ChainRodT;                // host: the Storm Rod standing
         public V2 ChainRodPos;                 // host: where it stands

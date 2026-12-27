@@ -3,12 +3,12 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Soldier DPS's three guns with Visual effects on (Docs/Mockups/soldier-dps-gun-animations.html). Drawing only:
+    /// The Soldier's rifles, Railgun and Burst SMG with Visual effects on (Docs/Mockups/soldier-dps-gun-animations.html). Drawing only:
     /// rounds, damage and timing stay in Core/Weapons.cs. With the effects off nothing here runs and the old models
     /// draw as before. The glowing shots are ShotLooks.cs's (tracers, the Railgun's slug and ion trail), unchanged. The
     /// lobby's loadout preview runs the same Juice pass, so it shows all of this too.
     ///   Twin Rifle   held out wide (Spread arms, Docs/Mockups/twin-rifle-firing.html): each muzzle sits where its stream starts
-    ///                and turns toward the crossing; each gun kicks 0.07 s back along its own barrel and climbs outward, flicks
+    ///                and turns toward where they meet; each gun kicks 0.07 s back along its own barrel and climbs outward, flicks
     ///                its charging handle, flashes at its muzzle with side-port puffs and flips brass out of its port; the barrels
     ///                heat from the tip the longer you hold fire (+0.045 a volley, cooling 0.28 a second), shimmer when hot and
     ///                smoke after a burst. Its grenade tubes' launch (Rocket assist), breech and reload are TwinNadeLook.cs.
@@ -16,9 +16,8 @@ namespace Arena
     ///                the perfect window); the rails heat from steel to white-hot with the heat meter and shimmer when hot;
     ///                firing is a white flash, arcs between the rails, a kick that shoves the rails apart (all bigger with the
     ///                charge) and steam off the coils. The beam, the fire cone and the heat gauge are RailBeamLook.cs.
-    ///   Burst SMG    three barrel tubes that turn faster as it spins up and heat from steel to white-hot (the spin ring is
-    ///                WorldRenderer's), a flash that grows with the spin, brass every other round, smoke once it is hot, and
-    ///                the real spray cone drawn while it is spinning (WorldRenderer.cs).
+    ///   Burst SMG    (the Healer's) three barrel tubes that turn faster and heat from steel to white-hot the longer it fires (SmgHeatNow),
+    ///                a flash that grows with the heat, brass every other round and smoke once it is hot. Its fire mode is SmgModeLook.cs.
     public partial class ArenaApp
     {
         internal class DpsSeen
@@ -48,7 +47,7 @@ namespace Arena
         // the pose the model reads while it draws (set by DpsGunPose)
         bool mDpsOn;
         float mTwinKick, mTwinClimb;  // the Twin Rifle's recoil, back along each barrel and turned outward (TwinSpreadPose)
-        float mBolt, mDHeat, mCharge = 1f, mDAge = 99f, mSpinPhase, mSpinUp, mRailHeat, mRailShotC = 1f, mSmgHeat;
+        float mBolt, mDHeat, mCharge = 1f, mDAge = 99f, mSpinPhase, mSpinUp, mRailHeat, mRailShotC = 1f;
         bool mRailPerfect;
 
         /// A gun's shot as Juice saw it appear, for WeaponLook.DpsShot and TankShot: the aim, its left, the round's heading
@@ -102,7 +101,7 @@ namespace Arena
             // where the streams cross, from how far this round turns in (for drawing other players' guns, TwinSpreadPose)
             float turn = Mathf.Abs(MathX.WrapPi(bd.Angle - owner.Aim)), lat = Mathf.Abs((b.Pos - owner.Pos).Dot(side));
             if (turn > 0.01f && lat > 4f && owner.Weapon.Id == WeaponId.TwinRifle)
-                s.Cross += (Mathf.Clamp(TwinOut(owner) + lat / Mathf.Tan(turn), Game.TwinCrossMin, 600f) - s.Cross) * 0.3f;
+                s.Cross += (Mathf.Clamp(TwinOut(owner) + lat / Mathf.Tan(turn), TwinOut(owner) + 6f, 600f) - s.Cross) * 0.3f;
             if (volley)
             {
                 s.Heat = Mathf.Min(1f, Mathf.Max(0f, s.Heat - TwinHeatDown * (juiceClock - s.T)) + TwinHeatUp);
@@ -119,9 +118,10 @@ namespace Arena
             bool volley = g.Volley;
             if (!volley)
                 return;
+            s.Heat = Mathf.Min(1f, SmgHeatNow(s) + SmgHeatUp);
             s.T = juiceClock;
             s.N++;
-            float spin = owner.SpinUp;
+            float spin = s.Heat;
             AddPart(new Part { Kind = PMuzzle, Pos = at, Rot = bd.Angle + Rnd(-0.08f, 0.08f), Life = 0.035f, Max = 0.035f, Size = 12f + 8f * spin, Col = spin > 0.9f ? Rgba.White : TwinFlashCol });
             AddPart(new Part { Kind = PFlash, Pos = at, Life = 0.04f, Max = 0.04f, Size = 5.5f, Col = TwinFlashOrange });
             if (s.N % 2 == 0)
@@ -130,7 +130,7 @@ namespace Arena
                 AddPart(new Part { Kind = PDust, Pos = at, Vel = bd * 25f, Life = 0.5f, Max = 0.5f, Size = 2.6f, Col = SmokeCol });
         }
 
-        /// Each frame: the SMG's barrels turn (faster as it spins up) and a fired Railgun's coils steam.
+        /// Each frame: the SMG's barrels turn (faster as it heats) and a fired Railgun's coils steam.
         void UpdateDpsGunLooks(float dt)
         {
             UpdateNadeTrails(dt);  // TwinNadeLook.cs: the rockets' smoke
@@ -166,14 +166,16 @@ namespace Arena
             }
         }
 
-        /// WeaponLook.DpsTick of the Burst SMG: its barrels turn, faster as it spins up.
+        /// WeaponLook.DpsTick of the Burst SMG: its barrels turn, faster the hotter it is.
         void BurstSmgTick(Player p, DpsSeen s, float dt)
         {
-            s.Phase = MathX.Fmod(s.Phase + dt * (6f + 60f * p.SpinUp), MathX.Tau);
-            partZ = GunHeight(p);
-            SmgSteam(p, SmgOverheatOf(p.Id), dt);  // overheated after a Mag Dump (SmgDumpLook.cs)
-            partZ = 0f;
+            s.Phase = MathX.Fmod(s.Phase + dt * (6f + 60f * SmgHeatNow(s)), MathX.Tau);
         }
+
+        const float SmgHeatUp = 0.07f, SmgHeatDown = 0.4f;  // a round, a second
+
+        /// How hot the Burst SMG's barrels are right now, 0 to 1 (Heat is as of its last round).
+        float SmgHeatNow(DpsSeen s) => Mathf.Max(0f, s.Heat - SmgHeatDown * (juiceClock - s.T));
 
         /// WeaponLook.DpsTick of the Railgun: a fired Railgun's coils steam.
         void RailgunTick(Player p, DpsSeen s, float dt)
@@ -202,7 +204,7 @@ namespace Arena
             if (!dpsSeen.TryGetValue(p.Id, out s))
                 s = dpsIdle;
             float age = juiceClock - s.T;
-            mDAge = age; mBolt = 0f; mTwinKick = mTwinClimb = 0f; mDHeat = 0f; mCharge = 1f; mSpinUp = 0f; mSmgHeat = 0f; mSpinPhase = s.Phase;
+            mDAge = age; mBolt = 0f; mTwinKick = mTwinClimb = 0f; mDHeat = 0f; mCharge = 1f; mSpinUp = 0f; mSpinPhase = s.Phase;
             LookOf(p.Weapon.Id).DpsPose(this, p, s, age, ref kick);  // the weapon's own (WeaponLook.DpsPose)
         }
 
@@ -238,13 +240,12 @@ namespace Arena
             mRailShotC = s.Heat;
         }
 
-        /// WeaponLook.DpsPose of the Burst SMG: its spin and kick.
+        /// WeaponLook.DpsPose of the Burst SMG: its heat and kick.
         void BurstSmgPose(Player p, DpsSeen s, float age, ref float kick)
         {
-            mSpinUp = p.SpinUp;
-            mSmgHeat = SmgOverheatOf(p.Id);  // (SmgDumpLook.cs)
+            mSpinUp = SmgHeatNow(s);
             if (age < SmgKick)
-                kick = (1.6f + 1.4f * p.SpinUp) * Sq(1f - age / SmgKick);
+                kick = (1.6f + 1.4f * mSpinUp) * Sq(1f - age / SmgKick);
         }
 
         // --- the models (CharacterModels.cs DrawHeld hands over here when the effects are on) ---------------------------
@@ -284,13 +285,13 @@ namespace Arena
         static float TwinOut(Player p) => p.Def.BodyR + Game.TwinMuzzleOut;
 
         /// The hands for the Twin Rifle in the model's units (+x along the aim, +y to the right): each gun turned in toward the
-        /// crossing so its muzzle sits where its stream starts (Game.TwinBarrelGap apart, TwinOut ahead), then recoiling back
+        /// meeting point so its muzzle sits where its stream starts (Game.TwinBarrelGap apart, TwinOut ahead), then recoiling back
         /// along its own barrel. `twist` is the inward turn; climbR/climbL turn each gun outward (its own recoil and a grenade).
         void TwinSpreadPose(Player p, float wk, ref float rhx, ref float rhy, ref float lhx, ref float lhy, out float twist, out float climbR, out float climbL)
         {
             float half = Game.TwinBarrelGap * 0.5f, mx = TwinOut(p);
-            // where the streams cross: your own cursor (the host knows everyone's); otherwise read from their rounds
-            float cross = p.Id == game.MyId || session != null && session.IsHost ? game.TwinCrossDistance(p) : DpsOf(p.Id).Cross;
+            // where the streams meet: the first enemy in line, or your cursor (the host knows everyone's); otherwise read from their rounds
+            float cross = p.Id == game.MyId || session != null && session.IsHost ? game.TwinMeetDistance(p, p.Aim) : DpsOf(p.Id).Cross;
             twist = Mathf.Atan2(half, Mathf.Max(20f, cross - mx));
             float len = 26f * wk, c = Mathf.Cos(twist), sn = Mathf.Sin(twist);
             float tx = mx / mU, ty = half / mU;
@@ -389,6 +390,16 @@ namespace Arena
             }
         }
 
+        /// A gold ring filling round you while the Twin Rifle reloads (Core/TwinRifle.cs).
+        void DrawTwinReload(Player p)
+        {
+            float at = Game.TwinReloadAt(p);
+            if (at > 0f && !p.Downed)
+                Arc(p.Disp, p.Def.BodyR + 13f, 3f, TwinReloadGold, 40, -MathX.Pi / 2f, MathX.Tau * at);
+        }
+
+        static readonly Rgba TwinReloadGold = new Rgba(1f, 0.82f, 0.35f, 0.9f);
+
         void DrawRailgunFx()
         {
             float flash = mDAge < RailFlash ? (1f - mDAge / RailFlash) * (0.4f + 0.6f * mRailShotC) : 0f, kick = mDAge < RailKick ? (3f + 9f * mRailShotC) * Sq(1f - mDAge / RailKick) : 0f, sp = 3f + 0.12f * kick;
@@ -434,9 +445,7 @@ namespace Arena
         void DrawBurstSmgFx()
         {
             float sp = mSpinUp, hot = Mathf.Clamp01(sp * 2f), white = Mathf.Clamp01(sp * 2f - 1f);
-            var tube = MSteel.Mix(SmgHot, hot).Mix(SmgWhite, white);  // steel to white-hot as it spins up
-            if (mSmgHeat > 0f)
-                tube = tube.Mix(SmgCherry, Mathf.Clamp01(mSmgHeat * 1.6f));  // cherry red, cooling, after a Mag Dump (SmgDumpLook.cs)
+            var tube = MSteel.Mix(SmgHot, hot).Mix(SmgWhite, white);  // steel to white-hot as it fires
             MRect(-6f, -2.5f, 8f, 5f, MDark); MRect(0f, -3.4f, 14f, 6.8f, Hx(0x4a5560)); MRect(4f, 2f, 5f, 8f, Hx(0x22272e));
             for (int i = 0; i < 3; i++)
             {
@@ -446,8 +455,6 @@ namespace Arena
             MRect(14f, -3.6f, 2.4f, 7.2f, MDark);
             if (sp > 0.3f)
                 MCirc(25f, 0f, 1.6f + 2f * sp, SmgHot.WithAlpha(0.6f * sp), 8);
-            if (mSmgHeat > 0f)
-                MCirc(25f, 0f, 3f + 2f * mSmgHeat, SmgCherry.WithAlpha(0.7f * mSmgHeat), 8);  // the muzzle glowing
         }
     }
 }

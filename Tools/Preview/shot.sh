@@ -14,7 +14,7 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # DAZE=1 (three enemies dazed round you; mode hud), ELEMSTATUS=1 (Brittle and Dazzled enemies round you, ElementStatusLook.cs; mode hud, ZOOM=2), BOW=0.9, MASTERY=1, BG=3 (background number for 'bg'), MOUSE=x,y (hover for lobby modes), SOLO=1,
 # menu: DESK=0 (the flat machine instead of the 3D desk's digital menu), DESK=standby[,load|eject,<s>] (the desk monitor's standby screen), PROFBOOT=<s> (opening the profile: the disk read, ProfileBoot.cs; 0 to 1.8), DESK=backdrop,<0-4> (the desk's backdrop: synth, study, space, rain, server), PLAY=1 (the Play picker; NOSAVES=1, MORE=1 extra saves, OLDER=1 the older runs, PAGE=n), MENUT=<s> (the clock: 3 = rooms built), BG=28 (Holo Floor).
 # records: SECTION=4 (Recent runs), RTAB=1 (Trends), RSEL=n (the open run), MOUSE=x,y (hover).
-# ELEMROW=1|mix|bleed|crowd (the elemental statuses on enemies in the 3D view: one each, several at once, bleeding, 40 of them; ELEMFOE=<EnemyType>, ELEMT=<s>; VIEW=3d NINJA=0 NOOFFER=1 MODELCLEAN=1 ZOOM=2.2 CAMAT=800,425 shot.sh x hud 3 1 1; ShotElem.cs).
+# ELEMROW=1|mix|bleed|venom|crowd (the elemental statuses on enemies in the 3D view: one each, several at once, bleeding, venom and Mark for Death, 40 of them; ELEMFOE=<EnemyType>, ELEMT=<s>; VIEW=3d NINJA=0 NOOFFER=1 MODELCLEAN=1 ZOOM=2.2 CAMAT=800,425 shot.sh x hud 3 1 1; ShotElem.cs).
 # DOWNED=down:<s since the hit>|revive:<0-1>|up:<s since standing> (you downed, being revived, getting up; mode hud, 2 players). DOWNEDBY=<cause> what downed you, e.g. "Storm Herald (aimed)".
 # DRILL=<steps done>,<seconds>[,done[,hits]] (a Training drill: Move and Aim, DRILLID=1 Dodge (DRILLHIT=1 just hit), DRILLID=2 Wall Kick, DRILLID=3 Shoot, DRILLID=4 Parry, DRILLID=5 Read the Tells; the drill card, the result card; mode hud).
 # NOOFFER=1 (no card pick over the floor: the trap and pit shots; mode hud).
@@ -32,6 +32,7 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # MOVEFEEL=walk|stop|dash [MFOFF=1] (movement feel, MoveFeel.cs: the stretch, dust, dash ghosts; MFOFF the before; mode hud, 2 players, ZOOM=2.5).
 # SPRINT=<s> (the Dodge's held sprint that long in, running right with its fading wake; mode hud).
 # OVERLAYS=<role 0-2>|all [OVERBARS=1] (every class in a row at 60% health: the overhead stack, OverheadStack.cs; OVERBARS adds a wound and a vest; ZOOM=3.2 CAMAT=665,450, mode hud, wave 0).
+# OWNHIT=<s> (you were hurt that long ago: the bar over you, up 2.5 s then fading 0.5 s; hidden without it; mode hud).
 # RIOT=ready|wait,17|block,0.1 (Riot Gear: the plate, the recharge, a block that long ago; use with mode hud).
 # MOMENTUM=<0-5> (the DPS passive's power-up aura round you; mode hud, 2 players).
 # IRONHIDE=<shield 0-75>[,<wait s>] (the Tank's Ironhide bar over the health; mode hud, 1 player, ZOOM=3).
@@ -173,7 +174,7 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # DOUBLEBARREL=<s> (the Soldier DPS Double Barrel that long into a fight: fire held at three dummies in a line; DBBOTH=1 Alt both barrels at 0.3 s; DBIDLE=1 not firing; mode hud; DoubleBarrelLook.cs).
 # STATICSHOCK=<s> (the Healer Elementalist's Static Shock that long into a fight: fire held at a pack, a teammate in the cone gets Overcharge; SSALT=1 the Arc Cannon at 0.1 s through a teammate; SSHEAT=<s> every enemy already that long in the cone (the ramp); mode hud, 3 players; StaticShockLook.cs).
 # HIVECENSER=<s> (the Healer Summoner's Hive Censer that long into a scripted pour: on a pack until 1.2 s, by a teammate (chitin) until 2.0 s, then the pack again; HCALT=1 Hive Call at 2.4 s; HiveCenserLook.cs; shot.sh x hud 3 1 3).
-# TWINPISTOLS=<s> (the Healer Soldier Twin Pistols that long into a fight: fire held at a pack 260 px ahead; TPLASER=1 Alt (Laser Sights) at 0.1 s; TPIDLE=1 not firing; TwinPistolsLook.cs).
+# TWINPISTOLS=<s> (the Soldier DPS Twin Pistols that long into a fight: fire held at a pack 260 px ahead; TPLASER=1 Alt (Laser Sights) at 0.1 s; TPIDLE=1 not firing; TwinPistolsLook.cs).
 # WHIP=<s> (the Revolver's Pistol Whip that long into a fight: grunts and enemy shots in front, Alt at 0.1 s; WHIPIDLE=1 no whip; WHIPFAN=1 Fire held 0.2-1 s, loading Fan the Hammer, then let go; REVOLVER=1|pull|charge,<n>|cool: the pips under you; mode hud).
 # UNDERTOW=<meter>,<s held> (the Repulsion Cannon's Undertow meter, and its pull held that long on a pack of grunts; mode hud).
 # TWINNADES=<loaded>,<next tube 0/1>,<charge> (the Twin Rifle's grenade tubes and pips; with CAST=Airstrike CASTT=<s> for the Airstrike).

@@ -9,16 +9,17 @@ namespace Arena
     /// biting the floor; wet too, it shorts out: more of them, blue-white, from the puddle's rim. Brittle: a stone crust with glowing seams, the floor cracked;
     /// its shatter throws the stones off (ElStones). Dazzled: a burst of light in its face, motes. Bleeding (no element, the same way): gashes open on its
     /// front, blood spurting in heartbeats and pooling under it, more of all three the more it bleeds;
-    /// a drop circles it for each stack. An enemy's own drawing is one standing model, so what stands round it
+    /// a drop circles it for each stack. Venomed: slime running off it in strands, bubbles, green fumes, the dart in its shoulder. Marked (Mark for Death): red blades
+    /// turning round it and pointing in, the time left as a ring on the floor, a skull over it. An enemy's own drawing is one standing model, so what stands round it
     /// waits for DrawStatuses3D. Each grows in and dies away over ElFade s. Fewer pieces with effects off, Reduced effects or a crowd.
     /// Top-down draws its flat marks as ever (DrawEnemyStatus). Preview: ELEMROW=1 (Tools/Preview/ShotElem.cs).
     public partial class ArenaApp
     {
-        const int ElBurn = 0, ElChill = 1, ElIce = 2, ElWet = 3, ElCharge = 4, ElBrittle = 5, ElDazzle = 6, ElBleed = 7, ElKinds = 8;
+        const int ElBurn = 0, ElChill = 1, ElIce = 2, ElWet = 3, ElCharge = 4, ElBrittle = 5, ElDazzle = 6, ElBleed = 7, ElVenom = 8, ElMark = 9, ElKinds = 10;
         const float ElFade = 0.22f;      // s: a status growing in, or dying away
         const int ElCrowd = 14;          // more bodies than this with a status: fewer pieces on each
 
-        sealed class ElState { public float Seen = -1f; public readonly float[] K = new float[ElKinds]; }
+        sealed class ElState { public float Seen = -1f; public float MarkAge; public readonly float[] K = new float[ElKinds]; }
         struct ElOn { public Enemy E; public V2 Pos; public float R; public ElState S; }
 
         readonly Dictionary<int, ElState> elStates = new Dictionary<int, ElState>();
@@ -45,6 +46,8 @@ namespace Arena
                 case ElBrittle: return e.Brittle;
                 case ElDazzle: return e.Dazzled;
                 case ElBleed: return e.Bleeding || e.BleedStacks > 0;
+                case ElVenom: return e.Venomed;
+                case ElMark: return e.Marked;
                 default: return e.Frozen;
             }
         }
@@ -75,6 +78,10 @@ namespace Arena
                 elStates.Remove(e.Id);
                 return true;
             }
+            if (e.Marked)
+                s.MarkAge = MarkAge(e, t);
+            col = col.Mix(VenomBody, (fxReduced ? 0.55f : 0.55f + 0.08f * Mathf.Sin(t * 4.5f + e.Id)) * s.K[ElVenom]);
+            col = col.Mix(MarkRed, 0.2f * s.K[ElMark]);
             col = col.Mix(ElBlood, 0.28f * s.K[ElBleed]);
             col = col.Mix(ElFrost, 0.42f * s.K[ElChill]);
             col = col.Mix(ElWater, 0.42f * s.K[ElWet]);
@@ -109,6 +116,7 @@ namespace Arena
                 // what lies on the floor first, so one element's never covers another's body
                 if (k[ElWet] > 0f && floor) ElPuddle(o.Pos, o.R, k[ElWet], t);
                 if (k[ElBleed] > 0f && floor) ElBloodPool(o.Pos, o.R, o.E.Id, ElBleedOf(o.E), k[ElBleed], t);
+                if (k[ElVenom] > 0f && floor) ElSlime(o.Pos, o.R, o.E.Id, k[ElVenom], t);
                 if (k[ElBurn] > 0f) ElFlames(o.Pos, o.R, H, o.E.Id, k[ElBurn], floor, t);
                 if (k[ElIce] > 0f && !LeapCaged(o.E) && !(fxOn && (bfStates.ContainsKey(o.E.Id) || tombStates.ContainsKey(o.E.Id)))) ElFrozen(o.Pos, o.R, H, o.E.Id, k[ElIce], floor, t);  // (a Blood Freeze and a Glacial Tomb have their own ice)
                 if (k[ElChill] > 0f) ElChilled(o.Pos, o.R, H, o.E.Id, k[ElChill], floor, t);
@@ -117,7 +125,9 @@ namespace Arena
                 if (k[ElCharge] > 0f) ElBolts(o.Pos, o.R, H, o.E.Id, k[ElCharge], floor, o.E.Wet, t);
                 if (k[ElBleed] > 0f) ElWounds(o.Pos, o.R, H, o.E.Id, ElBleedOf(o.E), k[ElBleed], floor, t);
                 if (o.E.BleedStacks > 0) ElStacks(o.Pos, o.R, H, o.E.Id, o.E.BleedStacks, t);
+                if (k[ElVenom] > 0f) ElOoze(o.Pos, o.R, H, o.E.Id, k[ElVenom], dartStuck.Contains(o.E.Id), t);
                 if (k[ElDazzle] > 0f) ElGlare(o.Pos, o.R, H, k[ElDazzle], floor, t);
+                if (k[ElMark] > 0f) ElReticle(o.Pos, o.R, H, o.S.MarkAge, k[ElMark], o.E.Flash > 0f, floor, t);
                 EfEnd();
                 PvAloft(0f);
             }
@@ -415,6 +425,120 @@ namespace Arena
         {
             VTri(m - d * len, c, m + s * w, c, m - s * w, c);
             VTri(m + d * len, c, m + s * w, c, m - s * w, c);
+        }
+
+        /// Under a venomed enemy: a patch of slime, bubbles swelling and bursting in it.
+        void ElSlime(V2 p, float r, int id, float k, float t)
+        {
+            ElPool(p, r * 2.5f, VenomGlow, 0.38f * k);
+            float R = r * 1.25f * EaseOut3(k);
+            EfDown();
+            for (int pass = 0; pass < 2; pass++)
+            {
+                Rgba c = pass == 0 ? VenomDark.WithAlpha(0.92f * k) : VenomDeep.Mix(VenomGreen, 0.3f).WithAlpha(k);
+                float grow = pass == 0 ? 1.8f : 0f;
+                Circle(p, R * 0.8f + grow, c, 28);
+                for (int i = 0; i < 8; i++)
+                {
+                    float n = ElRnd(i * 5 + id);
+                    Circle(p + V2.FromAngle(i * MathX.Tau / 8f + 0.5f * n + id) * (R * (0.66f + 0.24f * n)), R * (0.2f + 0.12f * n) + grow, c, 16);
+                }
+            }
+            for (int i = 0, m = ElN(5); i < m; i++)
+            {
+                float f = ElFrac(t * 0.7f + ElRnd(i + id)), br = r * 0.2f * Mathf.Min(1f, f / 0.7f);
+                V2 at = p + V2.FromAngle(i * 2.4f + id) * (R * (0.75f + 0.25f * ElRnd(i + 9)));
+                if (f < 0.75f)
+                    Circle(at, br, VenomGreen.WithAlpha(0.75f * k), 12);
+                Arc(at, f < 0.75f ? br : br * (1f + 2.4f * (f - 0.75f)), 1.2f, VenomLime.WithAlpha((f < 0.75f ? 0.9f : 3.6f * (1f - f)) * k), 14);
+            }
+            EfUp();
+        }
+
+        /// The venom on its body: strands of slime letting go, bubbles rising off it and popping, fumes, and the dart that started it.
+        void ElOoze(V2 p, float r, float H, int id, float k, bool dart, float t)
+        {
+            float z = pvAloft;
+            for (int i = 0, m = ElN(9); i < m; i++)  // it hangs, stretches, then drops
+            {
+                float f = ElFrac(t * 0.65f + ElRnd(i + id)), top = z + H * (0.5f + 0.35f * ElRnd(i + 30)), hang = Mathf.Min(1f, f / 0.6f), drop = Mathf.Max(0f, (f - 0.6f) / 0.4f);
+                V2 at = p + V2.FromAngle(i * MathX.Tau / m + 0.4f * ElRnd(i)) * (r * 0.98f);
+                float low = Mathf.Max(z + 1.2f, top - H * 0.28f * hang - H * 0.8f * drop * drop), high = Mathf.Lerp(top, low + 5f, drop);
+                EfStick(EfV(at, high), EfV(at, low), 1.6f * (1f - 0.6f * drop), 2.6f, VenomGreen.WithAlpha(0.75f * k), VenomGreen.WithAlpha(0.95f * k));
+                EfBall(at, low, r * 0.12f * (0.6f + 0.4f * hang), VenomGreen.Mix(VenomLime, 0.3f).WithAlpha(k), 8);
+            }
+            for (int i = 0, m = ElN(7); i < m; i++)  // bubbles
+            {
+                float f = ElFrac(t * 0.6f + i / (float)m + 0.21f * id), br = r * (0.1f + 0.13f * f);
+                V2 at = p + V2.FromAngle(i * 2.4f + id) * (r * 0.8f) + elRight * (r * 0.12f * Mathf.Sin(t * 4f + i * 1.7f));
+                float h = z + H * (0.55f + 0.95f * f);
+                if (f < 0.88f)
+                {
+                    EfBall(at, h, br, VenomGreen.WithAlpha(0.5f * k), 10);
+                    EfBall(at + elNear * (br * 0.5f) - elRight * (br * 0.35f), h + br * 0.5f, br * 0.28f, Rgba.White.WithAlpha(0.85f * k), 6);
+                }
+                else
+                    ElStar(at, h, br * 0.9f, VenomLime.WithAlpha((1f - f) / 0.12f * k));
+            }
+            if (dart)
+            {
+                V2 side = (elNear * 0.5f - elRight).Normalized(), at = p + side * (r * 0.55f);
+                float h = z + H * 0.72f, len = r * 0.95f;
+                Vector3 tip = EfV(at, h), tail = EfV(at + side * (len * 0.75f), h + len * 0.6f), end = EfV(at + side * (len * 1.05f), h + len * 0.84f);
+                EfStick(tip, tail, 2f, 2f, DartSteel.WithAlpha(k), Rgba.White.WithAlpha(k));
+                EfStick(tail, end, 2f, 7f, DartFletch.WithAlpha(k), VenomLime.WithAlpha(k));
+                EfBall(at, h, r * 0.13f, VenomLime.WithAlpha(k), 8);
+            }
+            if (elLite)
+                return;
+            for (int i = 0; i < 5; i++)  // fumes
+            {
+                float f = ElFrac(t * 0.35f + i * 0.2f);
+                EfPuff(p + V2.FromAngle(i * 2.4f + t * 0.5f) * (r * (0.7f + 0.4f * f)), z + H * (0.3f + 1.1f * f), r * (0.35f + 0.45f * f), VenomGlow.WithAlpha(0.2f * Mathf.Sin(f * MathX.Pi) * k));
+            }
+        }
+
+        /// Mark for Death: blades turning round it, snapping in as it lands and again at each hit; the time left on the floor; a skull. It blinks through its last second.
+        void ElReticle(V2 p, float r, float H, float age, float k, bool hit, bool floor, float t)
+        {
+            float rem = Mathf.Clamp01(1f - age / MarkLife), z = pvAloft;
+            k *= rem > 0.17f || fxReduced || MathX.Fmod(t, 0.2f) < 0.1f ? 1f : 0.3f;
+            float sc = (age < MarkSnap ? 2.4f - 1.4f * EaseOut3(age / MarkSnap) : 1f) + (hit ? 0.15f : 0f), R = r * 1.7f * sc;
+            Rgba dark = MarkRed.Mix(new Rgba(0.15f, 0f, 0.02f), 0.6f), hot = MarkRed.Mix(Rgba.White, hit ? 0.5f : 0.15f);
+            if (floor)
+            {
+                ElPool(p, r * 2.6f, MarkRed, 0.4f * k);
+                EfDown();
+                Arc(p, r * 1.85f, 2f, dark.WithAlpha(0.6f * k), 40);
+                Arc(p, r * 1.85f, 3.2f, hot.WithAlpha(k), 40, elNear.Angle - MathX.Pi * rem, MathX.Tau * rem);  // time left, its last on your side of the body
+                EfUp();
+            }
+            for (int i = 0; i < 4; i++)
+            {
+                float a = t * 0.9f + i * MathX.Pi / 2f, h = z + H * 0.5f;
+                V2 d = V2.FromAngle(a);
+                EfHoop(p, h, R, 2.2f, MarkRed.WithAlpha(0.9f * k), 8, a + 0.3f, MathX.Pi / 2f - 0.6f);
+                EfCrystal(EfV(p + d * (R + r * 0.45f), h), EfV(p + d * (R - r * 0.42f), h), r * 0.17f, dark.WithAlpha(k), (hit ? hot : MarkRed.Mix(dark, 0.4f)).WithAlpha(k), 0.35f, 0.3f, 0.25f, 4);
+            }
+            ElSkull(p, z + H * 1.5f + r * 0.08f * Mathf.Sin(t * 3f), Mathf.Clamp(r * 0.4f, 6f, 15f) * (age < 0.3f ? EaseOut3(age / 0.3f) : 1f), k, hit);
+        }
+
+        /// A skull looking at you, its eyes flaring at a hit.
+        void ElSkull(V2 p, float z, float s, float k, bool hit)
+        {
+            if (s < 0.5f)
+                return;
+            Rgba bone = MarkBone.WithAlpha(k), socket = new Rgba(0.06f, 0.02f, 0.03f, k);
+            EfPuff(p, z, s * 2.2f, MarkRed.WithAlpha((hit ? 0.55f : 0.28f) * k));
+            EfBall(p + elNear * (s * 0.3f), z - s * 0.72f, s * 0.6f, MarkBone.Mix(socket, 0.25f).WithAlpha(k), 12);  // jaw
+            EfBall(p, z, s, bone, 16);
+            for (int i = -1; i <= 1; i++)  // teeth
+                EfStick(EfV(p + elNear * (s * 0.85f) + elRight * (i * s * 0.22f), z - s * 0.55f), EfV(p + elNear * (s * 0.85f) + elRight * (i * s * 0.22f), z - s * 0.95f), s * 0.07f, s * 0.07f, socket, socket);
+            for (int i = -1; i <= 1; i += 2)
+            {
+                EfBall(p + elNear * (s * 0.72f) + elRight * (i * s * 0.4f), z + s * 0.12f, s * 0.33f, socket, 10);
+                EfBall(p + elNear * (s * 0.98f) + elRight * (i * s * 0.4f), z + s * 0.2f, s * (hit ? 0.26f : 0.17f), MarkRed.Mix(Rgba.White, hit ? 0.5f : 0.2f).WithAlpha(k), 8);
+            }
         }
 
         /// Frost growing over the floor: branching feathers.

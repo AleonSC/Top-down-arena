@@ -59,6 +59,9 @@ static partial class Program
         Run(s, dt, 30, () => g.State == MatchState.Fighting);
         g.Enemies.Clear();
         ((List<EnemyType>)queueField.GetValue(g)).Clear();
+        var wavesOwn = (System.Collections.IList)typeof(Game).GetField("spawnGates", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(g);
+        Console.WriteLine("  the wave's own gates opening at that moment: {0} (dropped: only the test's gate counts)", wavesOwn.Count);
+        wavesOwn.Clear();
         g.OpenSpawnGate(EnemyType.Grunt, new V2(200f, 200f));
         Check(g.SpawnGateCount == 1 && !g.Enemies.Values.Any(e => e.Type == EnemyType.Grunt), "an opening gate holds its enemy");
         Run(s, dt, SpawnGates.OpenTime + 0.1f);
