@@ -144,7 +144,7 @@ namespace Arena
             }
             // the hold
             float left = MathX.Clamp01(1f - since / Game.ClHold);
-            Arc(at, R + 8f, 1.6f, Rgba.Gold.WithAlpha(0.6f), 40, -MathX.Pi / 2f, MathX.Tau * left);
+            IndClock(at, R + 8f, 1.6f, Rgba.Gold.WithAlpha(0.6f), left, 40);
             // the five arcs
             const float gap = 0.13f;
             for (int i = 0; i < 5; i++)

@@ -86,12 +86,8 @@ namespace Arena
             }
             var gc = new Rgba(0.37f, 0.71f, 1f);
             var warn = new Rgba(1f, 0.42f, 0.42f);
-            Arc(p.Disp, rr + 6f, 3.5f, new Rgba(0.02f, 0.03f, 0.07f, 0.5f), 40);
-            if (hp > 0f)
-            {
-                Rgba c = hp < 0.35f ? (MathX.Fmod(t, 0.2f) < 0.1f ? warn : gc.Mix(warn, 0.35f)) : gc;
-                Arc(p.Disp, rr + 6f, 2.2f, c.WithAlpha(0.95f), 40, p.Aim - MathX.Pi * hp, MathX.Tau * hp);
-            }
+            Rgba c = hp < 0.35f ? (MathX.Fmod(t, 0.2f) < 0.1f ? warn : gc.Mix(warn, 0.35f)) : gc;
+            IndRing(p.Disp, rr + 6f, 3.5f, new Rgba(0.02f, 0.03f, 0.07f, 0.5f), 2.2f, c.WithAlpha(0.95f), Mathf.Max(0f, hp), 40, p.Aim - MathX.Pi * hp);  // (Views/Models/Indicators.cs)
         }
     }
 }

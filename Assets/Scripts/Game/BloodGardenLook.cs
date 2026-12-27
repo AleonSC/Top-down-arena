@@ -31,7 +31,7 @@ namespace Arena
             {
                 Arc(z.Pos, z.Radius * grow, 1.5f, Game.BgRed.WithAlpha(0.6f * fade), 32);
                 Circle(z.Pos, 5f, BgLeaf.WithAlpha(fade), 10);
-                Arc(z.Pos, 9f, 3f, Game.BgRed.WithAlpha(fade), 16, -MathX.Pi / 2f, MathX.Tau * fill);
+                IndClock(z.Pos, 9f, 3f, Game.BgRed.WithAlpha(fade), fill, 16);
                 return;
             }
             float R = z.Radius * grow;
@@ -79,7 +79,7 @@ namespace Arena
             if (MsThings)  // (the 3D view: its model, Views/Models/SculptedDeployables.cs)
             {
                 MsSapling(z, k, fill, fade, t);
-                Arc(z.Pos + new V2(0f, 2f), 17f, 1.6f, new Rgba(0.76f, 0.8f, 0.91f, 0.3f * fade), 24, -MathX.Pi / 2f, MathX.Tau * Mathf.Clamp01(z.T / Game.BgLife));
+                IndClock(z.Pos + new V2(0f, 2f), 17f, 1.6f, new Rgba(0.76f, 0.8f, 0.91f, 0.3f * fade), Mathf.Clamp01(z.T / Game.BgLife), 24);
                 return;
             }
             V2 foot = z.Pos + new V2(0f, 2f * k), mid = z.Pos + new V2(-3f * k, -7f * k), top = z.Pos + new V2(0f, -14f * k);
@@ -107,7 +107,7 @@ namespace Arena
             if (fill > 0.85f)
                 GlowDisc(bulb, br * 2.2f, BgFull, 0.3f * fade);
             float life = Mathf.Clamp01(z.T / Game.BgLife);  // its life, round its foot
-            Arc(z.Pos + new V2(0f, 2f), 17f, 1.6f, new Rgba(0.76f, 0.8f, 0.91f, 0.3f * fade), 24, -MathX.Pi / 2f, MathX.Tau * life);
+            IndClock(z.Pos + new V2(0f, 2f), 17f, 1.6f, new Rgba(0.76f, 0.8f, 0.91f, 0.3f * fade), life, 24);
         }
 
         /// A leaf from `at` toward `dir`, `len` long.

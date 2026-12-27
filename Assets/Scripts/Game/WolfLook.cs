@@ -139,7 +139,7 @@ namespace Arena
             bAlpha = 1f;
 
             if (m.T >= 0f && m.Duration > 0f)  // Alpha Call's and Legion's wolves: their time
-                Arc(m.Disp, m.Def.Radius * m.Scale + 5f, 2f, m.Def.Color.WithAlpha(0.5f), 24, -MathX.Pi / 2f, MathX.Tau * MathX.Clamp01(m.T / m.Duration));
+                IndClock(m.Disp, m.Def.Radius * m.Scale + 5f, 2f, m.Def.Color.WithAlpha(0.5f), MathX.Clamp01(m.T / m.Duration), 24);
             else if (m.T < 0f && (m.MaxHp > 0f ? m.Hp < m.MaxHp - 0.01f : m.GuardFrac < 0.995f))  // a pack wolf's health, once it's hurt
             {
                 float f = Mathf.Clamp01(m.MaxHp > 0f ? m.Hp / m.MaxHp : m.GuardFrac), w = 22f * m.Scale;

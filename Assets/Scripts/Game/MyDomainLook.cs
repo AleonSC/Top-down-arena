@@ -33,7 +33,7 @@ namespace Arena
             {
                 Circle(c, reach, MdInk.WithAlpha(0.35f * fin), 48);
                 Arc(c, reach, 3f, ArcGold.WithAlpha(0.9f * fin), 64);
-                Arc(c, reach - 6f, 4f, ArcGold.WithAlpha(0.8f * fin), 64, hand, MathX.Tau * left);
+                IndClock(c, reach - 6f, 4f, ArcGold.WithAlpha(0.8f * fin), left, 64, hand);
                 Line(c, c + V2.FromAngle(hand) * (reach - 24f), 3f, ArcGold.WithAlpha(fin));
                 return;
             }
@@ -65,7 +65,7 @@ namespace Arena
                 float a = t * 0.04f + (k + 0.5f) * MathX.Tau / 24f;
                 DrawRune(c + V2.FromAngle(a) * (reach + 18f), 3.6f, a, ArcViolet.WithAlpha(0.7f * face));
             }
-            Arc(c, reach - 5.5f, 5f, ArcGold.WithAlpha(0.85f * face), 80, hand, MathX.Tau * left);  // the time left, behind the hand
+            IndClock(c, reach - 5.5f, 5f, ArcGold.WithAlpha(0.85f * face), left, 80, hand);  // the time left, behind the hand
             V2 hd = V2.FromAngle(hand), hn = new V2(-hd.Y, hd.X);
             float hl = (reach - 28f) * face;
             Line(c - hd * 22f, c + hd * hl, 10f, ArcGold.WithAlpha(0.12f * face));  // the hour hand and its glow

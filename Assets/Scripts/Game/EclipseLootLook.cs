@@ -51,7 +51,7 @@ namespace Arena
             V2 bead = c + V2.FromAngle(t * 1.5f) * 26f;
             GlowDisc(bead, 12f, SunWhite, 0.7f * k);
             Circle(bead, 3f, Rgba.White.WithAlpha(k), 8);
-            Arc(c, 32f, 2f, SunWhite.WithAlpha(0.5f * k), 32, -MathX.Pi / 2f, MathX.Tau * Mathf.Clamp01(z.T / Mathf.Max(0.01f, z.Duration)));
+            IndClock(c, 32f, 2f, SunWhite.WithAlpha(0.5f * k), Mathf.Clamp01(z.T / Mathf.Max(0.01f, z.Duration)), 32);
         }
 
         /// Every player's Corona: a ring of light at its reach, turning, with petals of light off it.

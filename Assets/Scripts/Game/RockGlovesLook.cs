@@ -104,8 +104,7 @@ namespace Arena
             }
             float total = Mathf.Max(0.01f, p.GlvAge + p.GlvT - Game.GlvGather), left = Mathf.Clamp01(p.GlvT / total);
             Rgba ring = p.GlvT < Game.GlvCrumbleWarn && Mathf.Sin(t * 30f) > 0f ? Game.GlvLava : Game.BoltGold;
-            Arc(c, r + 13f, 3f, ring.WithAlpha(0.18f), 40);
-            Arc(c, r + 13f, 2.5f, ring.WithAlpha(0.9f), 40, -MathX.Pi / 2f, MathX.Tau * left);
+            IndRing(c, r + 13f, 3f, ring.WithAlpha(0.18f), 2.5f, ring.WithAlpha(0.9f), left, 40);
             int n = Game.GlvPunchNo(p), done = n % Game.GlvHayEvery;
             if (Game.GlvIsHay(n) && p.GlvPunch - n > 0f)
                 done = Game.GlvHayEvery;

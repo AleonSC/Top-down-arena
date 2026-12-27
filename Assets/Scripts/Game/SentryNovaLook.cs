@@ -225,7 +225,12 @@ namespace Arena
                 for (int j = 0; j < segs; j++)
                 {
                     Rgba col = j < lit ? (warn ? (blink ? SnAmber : SnAmber.WithAlpha(0.35f)) : cy.WithAlpha(0.8f)) : SnSteel1.WithAlpha(0.45f);
-                    Arc(c, 21f * (0.7f + 0.3f * ring), 2f, col.WithAlpha(col.A * ring * alpha), 4, -MathX.Pi / 2f + j * MathX.Tau / segs + 0.07f, MathX.Tau / segs - 0.14f);
+                    col = col.WithAlpha(col.A * ring * alpha);
+                    float rr = 21f * (0.7f + 0.3f * ring), a0 = -MathX.Pi / 2f + j * MathX.Tau / segs + 0.07f, sweep = MathX.Tau / segs - 0.14f;
+                    if (Ef3D)
+                        IndBand(c, rr, 2f, a0, sweep, 1.5f, j < lit ? 6.5f : 3.5f, col, col.Mix(Rgba.White, 0.5f));  // (Views/Models/Indicators.cs)
+                    else
+                        Arc(c, rr, 2f, col, 4, a0, sweep);
                 }
             }
             if (fig != null)  // (a figure in the 3D view: Models/SculptedFamiliars.cs)

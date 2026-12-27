@@ -47,7 +47,7 @@ namespace Arena
                 for (int k = 0; k < 16; k++)  // the dashed ring, crawling round
                     Arc(c, z.Radius, 2f, CatGold.WithAlpha(0.5f * a), 3, k * MathX.Tau / 16f + t * 0.8f, MathX.Tau / 32f);
                 float left = Mathf.Clamp01(1f - age / Game.ScProwl);  // the prowl's time left, a thin arc just inside
-                Arc(c, z.Radius - 5f, 2f, CatGold.WithAlpha(0.8f * a), 40, -MathX.Pi * 0.5f, MathX.Tau * left);
+                IndClock(c, z.Radius - 5f, 2f, CatGold.WithAlpha(0.8f * a), left, 40, -MathX.Pi * 0.5f);
                 if (z.GunCd < 0.45f && fxOn)  // the meow's pulse
                 {
                     float q = z.GunCd / 0.45f;
@@ -71,7 +71,7 @@ namespace Arena
             float pulse = 0.5f + 0.5f * Mathf.Sin(t * 4f);
             for (int k = 0; k < 24; k++)
                 Arc(c, R, 2f, CatPurr.WithAlpha((0.4f + 0.25f * pulse) * fade), 3, k * MathX.Tau / 24f - t * 0.3f, MathX.Tau / 60f);
-            Arc(c, R + 7f, 3f, CatLilac.WithAlpha(0.85f * fade), 48, -MathX.Pi * 0.5f, MathX.Tau * napLeft);
+            IndClock(c, R + 7f, 3f, CatLilac.WithAlpha(0.85f * fade), napLeft, 48, -MathX.Pi * 0.5f);
         }
 
         /// Over the arena's contents: every cat, running or napping.
@@ -226,8 +226,7 @@ namespace Arena
             if (!Game.CatAsleep(e))
                 return;
             float left = Mathf.Clamp01(Game.CatSleepLeft(e) / Game.ScNap);
-            Arc(pos, r + 7f, 2.5f, CatLilac.WithAlpha(0.25f), 24);
-            Arc(pos, r + 7f, 2.5f, CatLilac, 24, -MathX.Pi * 0.5f, MathX.Tau * left);
+            IndRing(pos, r + 7f, 2.5f, CatLilac.WithAlpha(0.25f), 2.5f, CatLilac, left, 24, -MathX.Pi * 0.5f);
             float seed = (e.Id * 0.37f) % 1f;
             for (int i = 0; i < 3; i++)
             {

@@ -90,8 +90,7 @@ namespace Arena
                 psTotal.TryGetValue(p.Id, out seen);
                 psTotal[p.Id] = seen = Mathf.Max(seen, p.PsT);
                 float total = Mathf.Max(seen, p.PsT > Game.PsTime ? Game.PsTimeMastered : Game.PsTime), ring = r + 16f;
-                Arc(c, ring, 2.5f, Game.PsGold.WithAlpha(0.22f * fade), 32);
-                Arc(c, ring, 2.5f, Game.PsGold.WithAlpha(0.95f * fade), 32, -MathX.Pi / 2f, MathX.Tau * Mathf.Clamp01(p.PsT / total));
+                IndRing(c, ring, 2.5f, Game.PsGold.WithAlpha(0.22f * fade), 2.5f, Game.PsGold.WithAlpha(0.95f * fade), Mathf.Clamp01(p.PsT / total), 32);
                 // three runes turning on the ring
                 for (int i = 0; i < 3; i++)
                 {

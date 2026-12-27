@@ -67,7 +67,7 @@ namespace Arena
                     Arc(at, R, 2f, CcMark.WithAlpha(0.75f * al), 4, s, MathX.Tau / dashes * 0.55f);
                 }
                 Arc(at, Mathf.Lerp(R, core, f * f), 1.5f, CcMark.WithAlpha(0.9f * al), 40);
-                Arc(at, core * 0.42f, 3f, Rgba.White.WithAlpha(0.85f * al), 24, -MathX.Pi / 2f, MathX.Tau * f);
+                IndClock(at, core * 0.42f, 3f, Rgba.White.WithAlpha(0.85f * al), f, 24);
                 for (int i = 0; i < 4; i++)
                 {
                     V2 d = V2.FromAngle(i * MathX.Pi / 2f);

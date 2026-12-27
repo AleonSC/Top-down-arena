@@ -311,8 +311,7 @@ namespace Arena
             {
                 V2 c = BsBody(held);
                 float left = Mathf.Clamp01(p.GripT / Game.GripStun);
-                Arc(c, held.Radius + 16f, 3f, BsClot.WithAlpha(0.25f), 36);
-                Arc(c, held.Radius + 16f, 3f, BsClot.WithAlpha(0.9f), 36, -MathX.Pi / 2f, MathX.Tau * left);
+                IndRing(c, held.Radius + 16f, 3f, BsClot.WithAlpha(0.25f), 3f, BsClot.WithAlpha(0.9f), left, 36);
                 for (int i = 0; i < Mathf.Min(p.GripN, 40); i++)  // a bead round it for each punch
                 {
                     V2 bp = c + V2.FromAngle(-MathX.Pi / 2f + i * MathX.Tau / 40f) * (held.Radius + 23f);

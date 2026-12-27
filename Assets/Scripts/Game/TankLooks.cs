@@ -226,7 +226,7 @@ namespace Arena
                 Arc(at, rr - 5f, 1.5f, RoarPale.WithAlpha(0.55f * fl), 8, a0 + 0.08f, 0.56f);
             }
             float share = Mathf.Clamp01(left / Mathf.Max(0.01f, full));  // the rim drains as the taunt runs out
-            Arc(at, R + 27f, 2f, RoarPale.WithAlpha(0.65f * fl), 48, -MathX.Pi / 2f, MathX.Tau * share);
+            IndClock(at, R + 27f, 2f, RoarPale.WithAlpha(0.65f * fl), share, 48);
         }
 
         // --- Bulldoze --------------------------------------------------------------------------------------------------

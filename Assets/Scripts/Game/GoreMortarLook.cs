@@ -492,7 +492,7 @@ namespace Arena
             if (wet && age > 0.15f)  // the rim arc: when it closes, the pool sets
             {
                 float f = MathX.Clamp01((age - 0.15f) / (Game.PoolCongeal - 0.15f));
-                Arc(p, R * 1.07f, 2f, new Rgba(1f, 0.59f, 0.63f, 0.25f + 0.35f * f), 48, -MathX.Pi / 2f, MathX.Tau * f);
+                IndClock(p, R * 1.07f, 2f, new Rgba(1f, 0.59f, 0.63f, 0.25f + 0.35f * f), f, 48);
             }
         }
     }

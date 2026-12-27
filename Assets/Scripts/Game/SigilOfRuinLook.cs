@@ -26,8 +26,9 @@ namespace Arena
                 float a0 = e.Id * 2.399f + t * 1.1f;
                 SoftGlow(c, R * (1.1f + 0.5f * fill), Game.RuinGold.WithAlpha(0.18f + 0.3f * fill + 0.1f * beat));
                 Arc(c, R, 1.2f, RuinDeep.WithAlpha(0.55f), 36);
-                Arc(c, R, 5f, Game.RuinGold.WithAlpha(0.14f), 36, -MathX.Pi / 2f, MathX.Tau * left);
-                Arc(c, R, 2.2f, Game.RuinGold.WithAlpha(0.9f), 36, -MathX.Pi / 2f, MathX.Tau * left);  // the time left
+                if (!Ef3D)
+                    Arc(c, R, 5f, Game.RuinGold.WithAlpha(0.14f), 36, -MathX.Pi / 2f, MathX.Tau * left);
+                IndClock(c, R, 2.2f, Game.RuinGold.WithAlpha(0.9f), left, 36);  // the time left
                 for (int k = 0; k < 12; k++)  // tick marks, inward
                 {
                     V2 d = V2.FromAngle(MathX.Tau * k / 12f - t * 0.6f);

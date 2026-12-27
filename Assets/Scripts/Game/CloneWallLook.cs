@@ -125,8 +125,7 @@ namespace Arena
             }
             if (frac < 0.999f)
             {
-                Arc(m.Disp, r + 5f, 2.2f, Rgba.White.WithAlpha(0.14f), 24);
-                Arc(m.Disp, r + 5f, 2.2f, CwCyan.WithAlpha(0.9f * alpha), 24, -MathX.Pi / 2f, MathX.Tau * frac);
+                IndRing(m.Disp, r + 5f, 2.2f, Rgba.White.WithAlpha(0.14f), 2.2f, CwCyan.WithAlpha(0.9f * alpha), frac, 24);
             }
         }
 

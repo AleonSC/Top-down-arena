@@ -96,7 +96,7 @@ namespace Arena
             float blink = z.T < 1.2f ? 0.55f + 0.45f * Mathf.Sin(age * 18f) : 1f;
             for (int k = 0; k < 24; k++)
                 Arc(c, R - 2f, 1.5f, SmokeLit.WithAlpha(0.35f * grow), 4, MathX.Tau * k / 24f, MathX.Tau / 48f);
-            Arc(c, R - 2f, 3f, SmokeAmber.WithAlpha(0.9f * blink * grow), 64, -MathX.Pi / 2f, MathX.Tau * frac);
+            IndClock(c, R - 2f, 3f, SmokeAmber.WithAlpha(0.9f * blink * grow), frac, 64);
             for (int k = 0; k < 8; k++)
             {
                 V2 d = V2.FromAngle(MathX.Tau * k / 8f + age * 0.15f);

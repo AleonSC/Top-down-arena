@@ -151,7 +151,7 @@ namespace Arena
                 float from = Game.ArmR + 8f, to = Game.ArmR + 40f + 140f * rev;
                 for (float s = from; s < to; s += 18f)
                     Line(p.Disp + dir * s, p.Disp + dir * Mathf.Min(to, s + 10f), 3f, Game.ArmGold.WithAlpha(0.9f * alpha));
-                Arc(p.Disp, Game.ArmR + 12f, 3f, Game.ArmGold.WithAlpha(0.9f * alpha), 40, -MathX.Pi / 2f, MathX.Tau * rev);
+                IndClock(p.Disp, Game.ArmR + 12f, 3f, Game.ArmGold.WithAlpha(0.9f * alpha), rev, 40);
                 FormDone(p.Disp, mode);
             }
             return true;

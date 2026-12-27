@@ -102,7 +102,7 @@ namespace Arena
 
             // Its time left and its health.
             if (m.T >= 0f && m.Duration > 0f)
-                Arc(at + new V2(0f, -4f), 30f, 2f, OctoTeal.WithAlpha(0.65f * a), 40, -MathX.Pi / 2f, MathX.Tau * MathX.Clamp01(m.T / m.Duration));
+                IndClock(at + new V2(0f, -4f), 30f, 2f, OctoTeal.WithAlpha(0.65f * a), MathX.Clamp01(m.T / m.Duration), 40);
             PvOverMinion(m, 44f);
             Bar(at + new V2(-18f, -44f), 36f, 5f, m.GuardFrac, m.GuardFrac > 0.3f ? new Rgba(0.79f, 0.55f, 1f) : new Rgba(1f, 0.42f, 0.49f));
         }

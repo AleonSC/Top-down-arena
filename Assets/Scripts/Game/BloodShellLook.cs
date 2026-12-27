@@ -143,8 +143,7 @@ namespace Arena
                 float a = i / 36f * MathX.Tau + t * 0.25f;
                 Line(c + V2.FromAngle(a) * (R + 8f), c + V2.FromAngle(a) * (R + (i % 3 != 0 ? 12f : 17f)), 1.5f, new Rgba(1f, 0.43f, 0.49f, 0.35f * grow));
             }
-            Arc(c, R + 24f, 4f, new Rgba(1f, 1f, 1f, 0.08f * grow), 64);
-            Arc(c, R + 24f, 4f, new Rgba(1f, 0.29f, 0.39f, 0.95f * grow), 64, -MathX.Pi / 2f, MathX.Tau * reserve);
+            IndRing(c, R + 24f, 4f, new Rgba(1f, 1f, 1f, 0.08f * grow), 4f, new Rgba(1f, 0.29f, 0.39f, 0.95f * grow), reserve, 64);
 
             // blood running to each ally inside
             foreach (var q in game.Players.Values)

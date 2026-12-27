@@ -87,8 +87,7 @@ namespace Arena
         {
             float R = PhoenixPulseRange;
             float timeFrac = m.T >= 0f && m.Duration > 0f ? MathX.Clamp01(m.T / m.Duration) : 1f;
-            Arc(c, R, 1.5f, PhxGold.WithAlpha(0.18f), 64);
-            Arc(c, R, 2.5f, PhxGold.WithAlpha(0.45f), 64, -MathX.Pi / 2f, MathX.Tau * timeFrac);
+            IndRing(c, R, 1.5f, PhxGold.WithAlpha(0.18f), 2.5f, PhxGold.WithAlpha(0.45f), timeFrac, 64);
             float u = MathX.Fmod(age, PhoenixPulse) / 0.7f;  // the ring takes 0.7 s to roll out
             if (u >= 1f)
                 return;

@@ -208,7 +208,7 @@ namespace Arena
             if (a <= 0f)
                 return;
             float total = p.FpAge + p.FpT - Game.FpShed, left = total > 0.01f ? Mathf.Clamp01(p.FpT / total) : 0f;
-            Arc(p.Disp, p.Def.BodyR + 16f, 2.5f, Game.FpRed.WithAlpha(0.85f * a), 40, -MathX.Pi / 2f, MathX.Tau * left);
+            IndClock(p.Disp, p.Def.BodyR + 16f, 2.5f, Game.FpRed.WithAlpha(0.85f * a), left, 40);
             Enemy target;
             if (p.FpTarget >= 0 && game.Enemies.TryGetValue(p.FpTarget, out target) && p.FpStage != 3)
             {

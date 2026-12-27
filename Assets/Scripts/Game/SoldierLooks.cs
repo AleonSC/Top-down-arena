@@ -181,7 +181,7 @@ namespace Arena
                 V2 d = V2.FromAngle(a0);
                 Line(pos + d * (rr - 6f), pos + d * (rr + 7f), 2.5f, MarkRed.WithAlpha(al));
             }
-            Arc(pos, (r + 24f) * Mathf.Min(1f, sc * 0.9f + 0.1f), 2f, new Rgba(1f, 0.59f, 0.51f, 0.85f * al), 32, -MathX.Pi / 2f, MathX.Tau * rem);  // time left
+            IndClock(pos, (r + 24f) * Mathf.Min(1f, sc * 0.9f + 0.1f), 2f, new Rgba(1f, 0.59f, 0.51f, 0.85f * al), rem, 32);  // time left
             DrawMarkSkull(pos, r, t, age, al, pulse > 0f);
         }
 

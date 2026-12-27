@@ -138,7 +138,11 @@ namespace Arena
                 Line(GaleAt(p, s * reach, -band), GaleAt(p, s * reach, band), 2f, rimCol.WithAlpha(0.9f * a));
             EfDown();
             float left = Mathf.Clamp01(p.GaleT / Game.GaleTime);  // time left: a line along the outer edge, from the middle out
-            Arc(c, R + band + 5f, 1.8f, GaleRim.Mix(Rgba.White, 0.4f).WithAlpha(0.75f * a), 28, p.GaleAim - span * left * reach, span * 2f * left * reach);
+            var clock = GaleRim.Mix(Rgba.White, 0.4f).WithAlpha(0.75f * a);
+            if (Ef3D)
+                IndBand(c, R + band + 5f, 2.2f, p.GaleAim - span * left * reach, span * 2f * left * reach, 1.5f, 6.5f, clock, Rgba.White.WithAlpha(clock.A));  // (Views/Models/Indicators.cs)
+            else
+                Arc(c, R + band + 5f, 1.8f, clock, 28, p.GaleAim - span * left * reach, span * 2f * left * reach);
 
             EfUp();
             for (int i = 0; i < p.GaleDots.Count; i++)  // the held shots

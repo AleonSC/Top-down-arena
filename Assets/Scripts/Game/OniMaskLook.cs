@@ -105,8 +105,7 @@ namespace Arena
             // the timer ring
             float left = Mathf.Clamp01(p.OmT / Mathf.Max(0.01f, p.OmLen));
             float ringR = r + 13f;
-            Arc(c, ringR, 2.2f, Game.OmRed.WithAlpha(0.18f * alpha), 40);
-            Arc(c, ringR, 2.6f, Game.OmRed.WithAlpha(0.9f * alpha * OmSputter(p, t)), 40, -Mathf.PI / 2f, MathX.Tau * left);
+            IndRing(c, ringR, 2.2f, Game.OmRed.WithAlpha(0.18f * alpha), 2.6f, Game.OmRed.WithAlpha(0.9f * alpha * OmSputter(p, t)), left, 40);
             if (v.FlashT >= 0f && v.FlashT < 0.5f)
             {
                 float f = 1f - v.FlashT / 0.5f;

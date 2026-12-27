@@ -73,6 +73,24 @@ namespace Arena
                 IndBands(c, r, width, track, fillWidth, fill, k, start, sweep, z);
         }
 
+        /// The time an ability, a zone or a summon has `left` (0-1) of its own: `IndRing` without a track of its own (glass, in the 3D view).
+        void IndClock(V2 c, float r, float width, Rgba col, float left, int segs, float start = -MathX.Pi / 2f) =>
+            IndRing(c, r, width, default, width, col, left, segs, start);
+
+        /// A timer along an arc `span` wide round `middle` (an angle), shrinking toward it as its time runs out.
+        void IndSpan(V2 c, float r, float width, Rgba track, float fillWidth, Rgba fill, float left, int segs, float middle, float span)
+        {
+            if (!Ef3D)
+            {
+                Arc(c, r, width, track, segs, middle - span / 2f, span);
+                Arc(c, r, fillWidth, fill, segs, middle - span * left / 2f, span * left);
+                return;
+            }
+            var glass = track.Mix(fill, 0.35f).WithAlpha(0.3f * fill.A);
+            IndBand(c, r, fillWidth * 0.8f, middle - span / 2f, span, 1.5f, 3.5f, glass, glass.Mix(Rgba.White, 0.4f).WithAlpha(glass.A));
+            IndBand(c, r, fillWidth, middle - span * left / 2f, span * left, 1.5f, 6.5f, fill, fill.Mix(Rgba.White, 0.55f).WithAlpha(fill.A));
+        }
+
         void IndBands(V2 c, float r, float width, Rgba track, float fillWidth, Rgba fill, float k, float start, float sweep, float z)
         {
             k = Mathf.Clamp01(k);

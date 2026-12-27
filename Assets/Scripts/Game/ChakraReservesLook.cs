@@ -88,8 +88,7 @@ namespace Arena
             float left = Mathf.Clamp01(p.CrSurgeT / Mathf.Max(0.01f, p.CrSurgeMax));
             float fade = Mathf.Clamp01(p.CrSurgeT / 0.3f);
             float r = p.Def.BodyR + 9f;
-            Arc(p.Disp, r, 1.4f, CrJade.WithAlpha(0.2f * fade), 36);
-            Arc(p.Disp, r, 3f, CrJade.WithAlpha(0.85f * fade), 36, -Mathf.PI / 2f, MathX.Tau * left);
+            IndRing(p.Disp, r, 1.4f, CrJade.WithAlpha(0.2f * fade), 3f, CrJade.WithAlpha(0.85f * fade), left, 36);
             DrawDashWake(p, t, CrJade, CrPale, fade, V2.FromAngle(p.Aim + MathX.Pi));
         }
     }

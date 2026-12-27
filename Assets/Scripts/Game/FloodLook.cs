@@ -87,7 +87,7 @@ namespace Arena
                 Circle(z.Pos, reach, FloodMid.WithAlpha(0.3f), 40);
                 Arc(z.Pos, reach, 2f, FloodEdge.WithAlpha(0.7f), 48);
                 float life = Game.FloodLife(z);
-                Arc(z.Pos, reach + 4f, 2.5f, FloodEdge.WithAlpha(0.8f), 48, -MathX.Pi / 2f, MathX.Tau * MathX.Clamp01(1f - age / Mathf.Max(0.01f, life)));
+                IndClock(z.Pos, reach + 4f, 2.5f, FloodEdge.WithAlpha(0.8f), MathX.Clamp01(1f - age / Mathf.Max(0.01f, life)), 48);
                 return;
             }
             if (reach > 1f)

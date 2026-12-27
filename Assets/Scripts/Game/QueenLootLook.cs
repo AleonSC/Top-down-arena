@@ -40,7 +40,7 @@ namespace Arena
                 Circle(m.Disp, r * 0.35f, new Rgba(1f, 0.92f, 0.6f, 0.6f + 0.4f * Mathf.Sin(t * 25f)), 8);  // the charge inside
             }
             if (m.T >= 0f && m.Duration > 0f)
-                Arc(m.Disp, r + 4f, 1.5f, c.WithAlpha(0.5f), 16, -MathX.Pi / 2f, MathX.Tau * MathX.Clamp01(m.T / m.Duration));
+                IndClock(m.Disp, r + 4f, 1.5f, c.WithAlpha(0.5f), MathX.Clamp01(m.T / m.Duration), 16);
         }
 
         /// Royal Dive's honey pool: a glossy amber puddle with wax cells in it and a slow shine across it.

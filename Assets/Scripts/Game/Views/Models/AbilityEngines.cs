@@ -60,9 +60,7 @@ namespace Arena
             if (age >= Game.DtDeploy)
             {
                 float frac = Mathf.Clamp01((end - age) / (end - Game.DtDeploy));
-                Arc(c, 58f, 4f, new Rgba(1f, 1f, 1f, 0.08f), 40);
-                if (frac > 0f)
-                    Arc(c, 58f, 4f, ink, 40, -MathX.Pi * 0.5f, MathX.Tau * frac);
+                IndRing(c, 58f, 4f, new Rgba(1f, 1f, 1f, 0.08f), 4f, ink, frac, 40, -MathX.Pi * 0.5f);
             }
             if (MsThingBegin(v.Z.Id, c, 0f, 1f, DtGold, 60f, FormPose(t), 1f, 0.45f * v.HitT / 0.12f))
             {

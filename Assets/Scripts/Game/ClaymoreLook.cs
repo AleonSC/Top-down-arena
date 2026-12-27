@@ -32,7 +32,7 @@ namespace Arena
                     ClayDashedCone(z.Pos, z.Aim, half, reach, ClayGold.WithAlpha(0.25f + 0.35f * state), t);
                 else
                     ClayConeEdge(z.Pos, z.Aim, half, reach, ClayGold.WithAlpha(0.4f));
-                Arc(z.Pos, 15f, 2f, ClayGold.WithAlpha(0.85f), 20, -MathX.Pi / 2f, MathX.Tau * state);
+                IndClock(z.Pos, 15f, 2f, ClayGold.WithAlpha(0.85f), state, 20);
             }
             else if (tripped)
             {
