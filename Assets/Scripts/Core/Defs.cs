@@ -232,7 +232,7 @@ namespace Arena
         TransfusionDarts,
         TreantRod,
         TwinBlades,
-        TwinPistols,  // the Healer Soldier's fourth (TwinPistols.cs): a pistol in each hand, Laser Sights on Alt
+        TwinPistols,  // the Soldier DPS's third (TwinPistols.cs): a pistol in each hand, Laser Sights on Alt
         TwinRifle,
         TwinRifleAuto,
         TwinTessen,  // the Healer Ninja's fourth (TwinTessen.cs): an iron war fan in each hand, the Kamikaze Gust on Alt

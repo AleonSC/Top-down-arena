@@ -3,12 +3,12 @@ using System.Linq;
 using System.Collections.Generic;
 using Arena;
 
-// The late Alts of SoldierElement (Assets/Scripts/Core/SoldierElementAlts.cs): Burst SMG Mag Dump, Radiant Orb Flare, Chain Light Storm Rod.
+// The late Alts of SoldierElement (Assets/Scripts/Core/SoldierElementAlts.cs): the Burst SMG's fire modes (BurstSmg.cs), Radiant Orb Flare, Chain Light Storm Rod.
 static partial class Program
 {
     static void SoldierElementAltsTest(float dt)
     {
-        MagDumpTest(dt);
+        SmgModeTest(dt);
         FlareTest(dt);
         ChainRodTest(dt);
     }
@@ -79,52 +79,36 @@ static partial class Program
 
     static bool ClientSees(AltRig r, FxKind kind) => r.Client.Game.Effects.Any(fx => fx.Kind == kind);
 
-    static void MagDumpTest(float dt)
+    static void SmgModeTest(float dt)
     {
-        var r = AltRigFor(Role.Dps, Kit.Soldier, 2);
+        var r = AltRigFor(Role.Healer, Kit.Soldier, 3);
         var me = r.Me;
         V2 aim = new V2(700f, 450f);
-        Check(me.Weapon.Id == WeaponId.BurstSmg, "the Soldier DPS's third weapon is the Burst SMG");
+        Check(me.Weapon.Id == WeaponId.BurstSmg, "the Healer Soldier's fourth weapon is the Burst SMG");
         AltDummy(r, new V2(650f, 450f));
-        AltPlay(r, 2.5f, true, aim);  // spun up
-        AltPlay(r, 1f, true, aim);
-        int normal = r.NewShots;
-        AltPlay(r, 1f, false, aim);
-        Check(r.NewShots == 0, "no shots without the trigger");
-        me.SpinUp = 0f;
-        AltPress(r, WeaponAlt.MagDump, aim);
-        float spin = me.SpinUp;
+        AltPress(r, WeaponAlt.SmgMode, aim);
         AltPlay(r, 0.1f, false, aim);
-        var shot = r.G.Bullets.Values.Where(b => b.Owner == 1).OrderByDescending(b => b.Id).FirstOrDefault();
-        float full = me.Weapon.Damage * (1f + Game.SmgSpinDamage) * me.Stats.DmgMult;
-        int early = r.NewShots;
-        AltPlay(r, Game.MagDumpTime - 0.1f, false, aim);
-        int dumped = early + r.NewShots;
-        Console.WriteLine("  mag dump: {0} shots in a second at full spin, {1} in the dump (trigger up); a dump round {2:0.0} (full spin {3:0.0})",
-            normal, dumped, shot != null ? shot.Dmg : -1f, full);
-        Check(spin == 1f && shot != null && Math.Abs(shot.Dmg - full) < 0.01f, "Mag Dump jumps to full spin: every round +60%");
-        Check(dumped >= normal * 1.7f && dumped <= normal * 2.3f, "it empties the gun on its own at twice the rate for 1 s (" + dumped + " vs " + normal + ")");
-        Check(ClientSees(r, FxKind.MagDump), "your friend sees the dump");
-        AltPlay(r, 0.05f, true, aim);
-        Check(me.SmgHeatT > 1f && ClientSees(r, FxKind.SmgOverheat), "then it overheats (your friend sees it)");
-        AltPlay(r, Game.SmgOverheatTime - 0.15f, true, aim);
-        Check(r.NewShots == 0, "no Fire while it's overheated, trigger held");
-        AltPlay(r, 0.5f, true, aim);
-        Check(r.NewShots > 0 && me.SmgHeatT == 0f, "then it fires again");
-        AltPress(r, WeaponAlt.MagDump, aim);
-        Check(me.MagDumpT == 0f, "Mag Dump waits for its 8 s cooldown");
-        // your own key: the local cooldown blocks a second press
+        Check(me.SmgBurst && r.Client.Game.Players[1].SmgBurst, "Alt switches to burst, and your friend sees it");
+        bool part = false;
+        for (int i = 0; i < 20; i++) { AltPlay(r, dt0, true, aim); part |= r.Client.Game.Players[1].SmgShot > 0; }
+        Check(part, "your friend sees the burst running down");
+        var orbs = new HashSet<int>();
+        for (int i = 0; i < 60; i++) { AltPlay(r, 0.2f, true, aim); foreach (var o in r.G.Orbs.Values) if (o.Tiny) orbs.Add(o.Id); }
+        Check(orbs.Count >= 1 && orbs.Count <= 9, "12 s on one enemy knocks a few tiny health orbs loose, never more than one every 1.5 s (" + orbs.Count + ")");
+        // your own key: one press, one switch; a second in the same moment does nothing
+        AltPlay(r, 0.5f, false, aim);
         var local = typeof(Game).GetMethod("LocalSoldierElementAlts", NonPub);
-        me.MagDumpReadyAt = 0f;
-        bool a = (bool)local.Invoke(r.G, new object[] { me, aim, true, true, false, dt0 });
+        bool a = (bool)local.Invoke(r.G, new object[] { me, aim, true, true, false, 1f });
         bool b2 = (bool)local.Invoke(r.G, new object[] { me, aim, true, true, false, dt0 });
-        Check(a && !b2 && me.MagDumpT > 0f && r.G.SoldierElementAltCd(WeaponId.BurstSmg) > 0.9f, "your key: one press, then the cooldown (the ring under you)");
-        AltPlay(r, 3f, false, aim);
-        // another weapon: nothing
-        me.Weapon = Defs.Weapon(Role.Dps, Kit.Soldier, 0);
-        me.MagDumpReadyAt = 0f;
-        AltPress(r, WeaponAlt.MagDump, aim);
-        Check(me.MagDumpT == 0f, "Mag Dump does nothing with another weapon");
+        Check(a && !b2 && !me.SmgBurst, "your key: one press, back to automatic");
+        // put away: it comes back out in automatic
+        AltPlay(r, 0.5f, false, aim);
+        AltPress(r, WeaponAlt.SmgMode, aim);
+        me.Weapon = Defs.Weapon(Role.Healer, Kit.Soldier, 1);
+        AltPlay(r, 0.1f, false, aim);
+        Check(!me.SmgBurst, "put away, it goes back to automatic");
+        AltPress(r, WeaponAlt.SmgMode, aim);
+        Check(!me.SmgBurst, "the switch does nothing with another weapon");
         r.Host.Leave(""); r.Client.Leave("");
     }
 

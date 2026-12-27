@@ -797,11 +797,11 @@ namespace Arena
             }
             if (b.StunBack && e.Type == EnemyType.Warden)
                 StunWarden(e);  // its own stun shot, parried back (Warden.cs)
-            float hit = b.Dmg * NinjaHitMult(b.Owner, b.Kind, e) * PointBlankMult(b, e) * CrossfireMult(b, e) * RangeMult(b) * FanStunBonus(b, e);  // Kunai and ambush bonuses (Ninja.cs); the Scattergun up close and the Twin Rifle's crossfire (Weapons.cs)
+            float hit = b.Dmg * NinjaHitMult(b.Owner, b.Kind, e) * PointBlankMult(b, e) * CrossfireMult(b, e) * RangeMult(b) * FanStunBonus(b, e);  // Kunai and ambush bonuses (Ninja.cs); the Scattergun up close and the Twin Rifle Auto's crossfire (Weapons.cs)
             dmgSrc = BulletSrc(b);  // (what the session recording credits the hit to)
             HurtEnemy(e, hit, b.Owner);
             dmgSrc = null;
-            if (b.Crossfire)
+            if (b.TwinRound)
                 TwinRifleHit(b, e);  // Twin Rifle hits load the grenade tubes (TwinGrenades.cs)
             foreach (var onHit in Classes.HitHooks)  // each class's KitDef.OnShotHit (BloodShotHit: Hemomancer shots drain, pool and drop orbs)
                 onHit(this, b, e, hit);
@@ -1478,7 +1478,7 @@ namespace Arena
             CallShotHit(b, e);  // a Soldier Calling weapon's shot (SoldierCallings.cs)
             WolfDartHit(b, e);  // the Wolf Whistle's darts mark the pack's prey (KitWeapons.cs)
             SuppressHit(b, e);  // Riot Repeater rounds slow its shooting (Weapons.cs)
-            TwinShedHit(b, e);  // Twin Pistols rounds knock health orbs loose (TwinPistols.cs)
+            ShedRoundHit(b, e);  // Burst SMG rounds knock health orbs loose (BurstSmg.cs)
             BloodNeedleHit(b, e);  // a Bloodletting needle sticks and bleeds it (AcupunctureNeedles.cs)
             SenbonHit(b, e);    // a Senbon Seekers needle poisons it (SenbonSeekers.cs)
             CraneHit(b, e);     // a paper crane unfolds (HundredPaperCranes.cs)

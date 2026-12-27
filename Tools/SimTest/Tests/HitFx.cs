@@ -73,6 +73,7 @@ static partial class Program
         hg.Bullets.Clear();
         var me = hg.Players[1];
         me.Weapon = Defs.Weapons.First(w => w.Id == WeaponId.BurstSmg);
+        me.SmgBurst = true;  // its fast mode
         hg.GrantUpgrade(1, Array.FindIndex(Upgrades.All, u => u.Name == "Explosive Rounds"));
         V2 from = new V2(400f, 450f), at = from + new V2(200f, 0f);
         var target = (Enemy)spawn.Invoke(hg, new object[] { EnemyType.Brute, at, 0f, 0, false });

@@ -3,10 +3,10 @@ using System;
 using System.Collections.Generic;
 using Arena;
 
-// The Healer Soldier's fourth weapon, the Twin Pistols (TwinPistols.cs).
+// The Soldier DPS's third weapon, the Twin Pistols (TwinPistols.cs).
 static partial class Program
 {
-    /// The guns take turns, left then right; hits knock tiny health orbs loose (at most one per enemy every 1.5 s); Alt turns on
+    /// The guns take turns, left then right; Alt turns on
     /// Laser Sights: both guns at once, harder, down beams that meet at the cursor, slower walking, a 12 s cooldown; the other
     /// screen sees which gun is next and the lasers.
     static void TwinPistolsTest(float dt)
@@ -14,7 +14,7 @@ static partial class Program
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
         var spawn = typeof(Game).GetMethod("SpawnEnemyAt", flags);
         int port = nextPort++;
-        var host = HostAs(new Session { AutoStart = 2, StartWave = 3 }, port, false, "Medic", Role.Healer, 3, 0, Kit.Soldier);
+        var host = HostAs(new Session { AutoStart = 2, StartWave = 3 }, port, false, "Gunner", Role.Dps, 2, 0, Kit.Soldier);
         var client = JoinAs(port, false, "Friend", Role.Tank, 0, 0, Kit.Soldier);
         var s = new[] { host, client };
         WaitForGame(host, client, dt);
@@ -23,8 +23,8 @@ static partial class Program
         Run(s, dt, 6, () => g.State == MatchState.Fighting);
         var me = g.Players[1];
         g.DevSetGod(1, true); g.DevSetGod(2, true);
-        Check(me.Weapon.Id == WeaponId.TwinPistols && Defs.WeaponCount(Role.Healer, Kit.Soldier) == 4 && Defs.Weapon(Role.Healer, Kit.Soldier, 3).Id == WeaponId.TwinPistols,
-            "the Healer Soldier's fourth key is the Twin Pistols (" + me.Weapon.Id + ")");
+        Check(me.Weapon.Id == WeaponId.TwinPistols && Defs.Weapon(Role.Healer, Kit.Soldier, 3).Id == WeaponId.BurstSmg,
+            "the Soldier DPS's third key is the Twin Pistols, and the Healer's fourth the Burst SMG (" + me.Weapon.Id + ")");
         var queue = (List<EnemyType>)typeof(Game).GetField("spawnQueue", flags).GetValue(g);
         V2 from = new V2(400f, 450f);
         Func<V2, Enemy> Dummy = at =>
@@ -41,7 +41,7 @@ static partial class Program
             {
                 me.Pos = from; queue.Clear();
                 foreach (var x in s) { x.Poll(); x.Game.FixedStep(dt, x == host ? new PlayerInput { AimAt = aim, Fire = fire, WeaponAction = alt && f < 3 } : new PlayerInput()); }
-                fresh.AddRange(g.Bullets.Values.Where(b => b.Owner == 1 && b.Kind == Defs.HealerShot && b.Life0 - b.Life < dt * 1.5f && !fresh.Contains(b)));
+                fresh.AddRange(g.Bullets.Values.Where(b => b.Owner == 1 && b.Kind == Defs.DpsShot && b.Life0 - b.Life < dt * 1.5f && !fresh.Contains(b)));
                 foreach (var o in g.Orbs.Values)
                     if (o.Tiny) seenOrbs.Add(o.Id);
             }
@@ -51,21 +51,21 @@ static partial class Program
         // the guns take turns: left, right, left...
         var target = Dummy(from + new V2(220f, 0f));
         Step(1f, target.Pos, true, false);
-        Check(fresh.Count >= 5 && fresh.Count <= 7, "about six rounds a second, one at a time (" + fresh.Count + ")");
+        Check(fresh.Count >= 6 && fresh.Count <= 9, "about seven rounds a second, one at a time (" + fresh.Count + ")");
         var sides = fresh.Select(b => b.Pos.Y < from.Y ? 'L' : 'R').ToArray();
         bool alternates = sides.Length > 1;
         for (int i = 1; i < sides.Length; i++)
             alternates &= sides[i] != sides[i - 1];
         Check(alternates, "each round comes from the other gun (" + new string(sides) + ")");
-        Check(fresh.All(b => Math.Abs(b.Dmg - 10f * me.Stats.DmgMult) < 0.01f), "each round hits for 10");
+        Check(fresh.All(b => Math.Abs(b.Dmg - me.Weapon.Damage * me.Stats.DmgMult) < 0.01f), "each round hits for 14");
         Check(target.Hp < target.MaxHp, "the rounds hit");
         Step(0.2f, target.Pos, false, false);
         Check(client.Game.Players[1].TpSide == me.TpSide, "the other screen knows which gun is next");
 
-        // hits knock tiny health orbs loose, at most one per enemy every 1.5 s
+        // no health orbs: those went to the Healer with the Burst SMG
         seenOrbs.Clear(); g.Orbs.Clear();
         Step(9f, target.Pos, true, false);
-        Check(seenOrbs.Count >= 1 && seenOrbs.Count <= 7, "9 s on one enemy knocks a few tiny orbs loose, never more than one every 1.5 s (" + seenOrbs.Count + ")");
+        Check(seenOrbs.Count == 0, "9 s on one enemy knocks no health orbs loose");
 
         // Alt: Laser Sights
         Step(0.5f, target.Pos, false, false);
@@ -80,7 +80,7 @@ static partial class Program
         fresh.Clear();
         Step(1f, cursor, true, false);
         Check(fresh.Count >= 8 && fresh.Count <= 12 && fresh.Count % 2 == 0, "both guns fire together, a volley every 0.22 s (" + fresh.Count + " rounds in 1 s)");
-        Check(fresh.All(b => Math.Abs(b.Dmg - 10f * Game.TpLaserMult * me.Stats.DmgMult) < 0.01f), "laser rounds hit for 14");
+        Check(fresh.All(b => Math.Abs(b.Dmg - me.Weapon.Damage * Game.TpLaserMult * me.Stats.DmgMult) < 0.01f), "laser rounds hit 40% harder");
         if (fresh.Count >= 2)
         {
             Bullet l = fresh[0], r = fresh[1];
@@ -105,6 +105,6 @@ static partial class Program
         Check(me.TpLaserT <= 0f && me.TpCd > 0f, "the lasers run out and the key keeps cooling down (" + me.TpCd.ToString("0.0") + " s left)");
         fresh.Clear();
         Step(0.5f, cursor, true, false);
-        Check(fresh.Count >= 2 && fresh.Count <= 4 && fresh.All(b => Math.Abs(b.Dmg - 10f * me.Stats.DmgMult) < 0.01f), "back to one gun at a time (" + fresh.Count + " rounds in 0.5 s)");
+        Check(fresh.Count >= 3 && fresh.Count <= 5 && fresh.All(b => Math.Abs(b.Dmg - me.Weapon.Damage * me.Stats.DmgMult) < 0.01f), "back to one gun at a time (" + fresh.Count + " rounds in 0.5 s)");
     }
 }

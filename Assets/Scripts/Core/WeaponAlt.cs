@@ -87,7 +87,7 @@ namespace Arena
         public const byte GrimoireHold = 82;      // Grimoire: hold the open page, or let it go (Grimoire.cs)
         public const byte Frenzy = 83;            // Bear Totem: Frenzy (BearClaws.cs)
         public const byte Grapple = 84;           // the Grapple card, on the Dodge key (Grapple.cs)
-        public const byte MagDump = 85;           // Burst SMG: Mag Dump (SoldierElementAlts.cs)
+        public const byte SmgMode = 85;           // Burst SMG: switch between automatic and burst fire (BurstSmg.cs)
         public const byte Flare = 86;             // Radiant Orb: Flare (SoldierElementAlts.cs)
         public const byte StormRod = 87;          // Chain Light: Storm Rod (SoldierElementAlts.cs)
         public const byte Rally = 88;             // Golem Staff: Rally (SummonerAlts.cs)

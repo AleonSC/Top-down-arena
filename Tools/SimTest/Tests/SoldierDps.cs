@@ -6,8 +6,8 @@ using Arena;
 // The Soldier DPS: the Twin Rifle's grenade tubes (TwinGrenades.cs), Airstrike (Airstrike.cs) and Poison Dart (PoisonDart.cs).
 static partial class Program
 {
-    /// The tubes: rifle hits load them (crossfire twice as fast), two at most; the weapon-action key fires one a press, left then
-    /// right, and the turn order holds when a tube is refilled in between; the grenade bursts where the streams cross; the
+    /// The tubes: rifle hits load them (60 each), two at most; the weapon-action key fires one a press, left then
+    /// right, and the turn order holds when a tube is refilled in between; the grenade bursts at your cursor; the
     /// tubes empty when the rifle is put away, and the screens see all of it.
     static void TwinGrenadeTest(float dt)
     {
@@ -49,10 +49,10 @@ static partial class Program
         Check(NewGrenade() == null, "the weapon-action key does nothing with the tubes empty");
 
         var dummy = Dummy(aimAt);
-        Step(2.5f, true, false);
-        Console.WriteLine("  twin tubes: after 2.5 s of crossfire, {0} loaded, charge {1}", me.TwinNades, me.TwinCharge);
-        Check(me.TwinNades >= 1, "crossfire hits load a grenade in about two seconds (60 hits, each counting twice)");
-        Step(3f, true, false);
+        Step(5.5f, true, false);  // 60 hits at two a volley, with the magazine's reload on the way
+        Console.WriteLine("  twin tubes: after 5.5 s of fire, {0} loaded, charge {1}", me.TwinNades, me.TwinCharge);
+        Check(me.TwinNades == 1, "60 hits load a grenade, in about four seconds and a reload");
+        Step(6f, true, false);
         Check(me.TwinNades == Game.TwinNadeMax && me.TwinCharge == 0, "the tubes hold two at most (" + me.TwinNades + ", charge " + me.TwinCharge + ")");
         Step(0.3f, false, false);
         Check(client.Game.Players[1].TwinNades == 2 && client.Game.Players[1].TwinNext == 0, "the other screen sees two loaded, the left one next");
@@ -73,12 +73,12 @@ static partial class Program
 
         // Fire the left, refill, and the right still goes next.
         g.Bullets.Clear();
-        Step(4.5f, true, false);
+        Step(11f, true, false);
         Check(me.TwinNades == 2 && me.TwinNext == 0, "reloaded: two, the left next");
         Step(0.3f, false, false);
         Step(0.05f, false, true);
         Check(me.TwinNades == 1 && me.TwinNext == 1, "the left fired");
-        Step(2.5f, true, false);
+        Step(5.5f, true, false);
         Check(me.TwinNades == 2, "the left tube is refilled");
         g.Bullets.Clear();
         Step(0.3f, false, false);
@@ -86,14 +86,14 @@ static partial class Program
         var g3 = NewGrenade();
         Check(g3 != null && g3.Pos.Y > from.Y + 10f && me.TwinNext == 0, "after a refill the next press still fires the right tube");
 
-        // The blast lands where the streams cross.
+        // The blast lands at the cursor.
         Step(1f, false, false);
         float hp0 = dummy.Hp;
         g.Bullets.Clear();
         Step(dt * 2f, false, true);
         Step(1f, false, false);
-        Console.WriteLine("  twin tubes: a grenade at the crossing took {0:0}", hp0 - dummy.Hp);
-        Check(hp0 - dummy.Hp >= Game.TwinNadeDamage * me.Stats.DmgMult - 1f, "the grenade bursts at the crossing for at least 60");
+        Console.WriteLine("  twin tubes: a grenade at the cursor took {0:0}", hp0 - dummy.Hp);
+        Check(hp0 - dummy.Hp >= Game.TwinNadeDamage * me.Stats.DmgMult - 1f, "the grenade bursts at the cursor for at least 60");
 
         // Put the rifle away and the tubes empty.
         me.Weapon = Defs.Weapon(Role.Dps, Kit.Soldier, 1);
