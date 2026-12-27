@@ -7,7 +7,7 @@ namespace Arena
     /// projection (Projection/Projection.cs). It looks at the middle of what the flat view would show this frame (its follow,
     /// zoom, rotation and lean: ScreenToArena) leaned toward your aim, through a long lens from as far back as keeps things there
     /// the flat view's size, so the view is as wide as Top-down's at the same zoom. Controls are Top-down's: the move keys turn with the camera (UnrotateView) and you aim at the floor
-    /// point under the pointer (TdAimPoint). The aim line and the weapon pips lie on the floor (drawn inside the projection).
+    /// point under the pointer (TdAimPoint). The aim line runs from the gun's end, and weapons' meters, charges and pips stand round you (Models/Indicators.cs).
     public partial class ArenaApp
     {
         // A long lens (near isometric): the near side of the screen nearly as wide as the middle, so the view keeps Top-down's width.

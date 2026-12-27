@@ -219,17 +219,9 @@ namespace Arena
         {
             if (!fxOn || p.Downed || p.HoneyFill >= Game.HoneyMax - 0.5f && !p.HoneyOn)
                 return;
-            float fill = Mathf.Clamp01(p.HoneyFill / Game.HoneyMax), sweep = 1.9f, r = p.Def.BodyR + 13f;
-            float start = p.Aim + MathX.Pi - sweep / 2f;
-            Arc(p.Disp, r, 5f, HoneyAmber.WithAlpha(0.16f), 20, start, sweep);
-            if (fill > 0f)
-            {
-                if (p.HoneyOn)
-                    Arc(p.Disp, r, 9f, HoneyLight.WithAlpha(0.18f + 0.1f * Mathf.Sin(Time.unscaledTime * 7f)), 20, start, sweep * fill);
-                Arc(p.Disp, r, 5f, p.HoneyFill >= Game.HoneyMin ? BeeGold : BeeGold.WithAlpha(0.45f), 20, start, sweep * fill);
-            }
-            float notch = start + sweep * Game.HoneyMin / Game.HoneyMax;
-            Line(p.Disp + V2.FromAngle(notch) * (r - 4f), p.Disp + V2.FromAngle(notch) * (r + 4f), 1.4f, HoneyShine.WithAlpha(0.6f));
+            float fill = Mathf.Clamp01(p.HoneyFill / Game.HoneyMax);
+            IndGauge(p, fill, HoneyAmber.WithAlpha(0.16f), p.HoneyFill >= Game.HoneyMin ? BeeGold : BeeGold.WithAlpha(0.45f), p.HoneyOn ? fill : 0f,
+                HoneyLight.WithAlpha(0.18f + 0.1f * Mathf.Sin(Time.unscaledTime * 7f)), Game.HoneyMin / Game.HoneyMax, HoneyShine.WithAlpha(0.6f));
         }
 
         /// HUD: "SWARM" over an enemy on its first swarming sting, "HARVEST +n" over a burst; they pop in, rise and fade.

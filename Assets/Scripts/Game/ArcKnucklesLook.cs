@@ -252,8 +252,13 @@ namespace Arena
                 V2 at = c + new V2((i - (Game.KnuckleSteps - 1) / 2f) * 8.5f, 0f);
                 float r = i == Game.KnuckleSteps - 1 ? 3.6f : 2.8f;
                 Rgba col = gold ? KnGold.WithAlpha(0.65f + 0.35f * Mathf.Sin(t * 14f)) : i < p.KnuckleStep ? KnArc : new Rgba(1f, 1f, 1f, 0.15f);
-                Polygon(at, r + 1f, 4, 0f, new Rgba(0f, 0f, 0f, 0.55f));
-                Polygon(at, r, 4, 0f, col);
+                if (Ef3D)  // (stones over the health bar: Views/Models/Indicators.cs)
+                    IndOver(p, p.Disp + new V2(at.X - p.Disp.X, -p.Def.BodyR - 16f), r, default, 0f, col);
+                else
+                {
+                    Polygon(at, r + 1f, 4, 0f, new Rgba(0f, 0f, 0f, 0.55f));
+                    Polygon(at, r, 4, 0f, col);
+                }
             }
         }
 
@@ -273,9 +278,12 @@ namespace Arena
                 return;
             float r = e.Radius + 10f + (locked ? 2f * Mathf.Sin(t * 14f) : 0f), spin = locked ? t * 2.5f : 0f;
             Rgba col = (locked ? p.KnuckleHooked ? KnGold : KnArcHi : KnArc).WithAlpha(locked ? 0.95f : 0.45f);
-            for (int i = 0; i < 4; i++)  // four corner brackets round it
-                Arc(e.Disp, r, locked ? 2.4f : 1.6f, col, 6, spin + i * MathX.Pi / 2f + MathX.Pi / 4f - 0.32f, 0.64f);
-            if (locked)
+            if (Ef3D)
+                IndHold(e.Disp, r, locked ? 2.4f : 1.6f, col, 6, spin + MathX.Pi / 4f - 0.32f, 4, 0.64f);
+            else
+                for (int i = 0; i < 4; i++)  // four corner brackets round it
+                    Arc(e.Disp, r, locked ? 2.4f : 1.6f, col, 6, spin + i * MathX.Pi / 2f + MathX.Pi / 4f - 0.32f, 0.64f);
+            if (locked && !Ef3D)
                 Circle(e.Disp, 2.2f, col, 8);
         }
 

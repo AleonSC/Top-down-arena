@@ -331,12 +331,18 @@ namespace Arena
             if (p.Downed)
                 return;
             V2 o = p.Disp + new V2(-14f, -(p.Def.BodyR + 14f));
-            FillRect(o.X - 9f, o.Y - 6f, 46f, 12f, new Rgba(0f, 0f, 0f, 0.4f));
+            if (!Ef3D)
+                FillRect(o.X - 9f, o.Y - 6f, 46f, 12f, new Rgba(0f, 0f, 0f, 0.4f));
             for (int i = 0; i < 3; i++)
             {
                 V2 at = o + new V2(i * 14f, 0f);
                 bool lit = i < p.BoStep, finisher = i == 2 && p.BoStep == 2;
                 float pulse = 0.5f + 0.5f * Mathf.Sin(t * 12f);
+                if (Ef3D)  // (stones: Views/Models/Indicators.cs)
+                {
+                    IndOver(p, at, (i == 2 ? 4.8f : 3.9f) + (finisher ? 0.8f * pulse : 0f), default(Rgba), 0f, lit ? Game.BoStaffSage : finisher ? Game.BoStaffSage.WithAlpha(0.45f + 0.45f * pulse) : new Rgba(0.78f, 0.9f, 0.62f, 0.2f));
+                    continue;
+                }
                 if (finisher)
                     Arc(at, 6f + 2f * pulse, 1.8f, Game.BoStaffSage.WithAlpha(0.5f + 0.4f * pulse), 12);
                 Circle(at, i == 2 ? 4.5f : 3.5f, lit ? Game.BoStaffSage : new Rgba(0.78f, 0.9f, 0.62f, 0.25f), 10);

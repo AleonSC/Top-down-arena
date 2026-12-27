@@ -307,8 +307,7 @@ namespace Arena
             var red = new Rgba(0.91f, 0.15f, 0.25f);
             var pink = new Rgba(1f, 0.63f + 0.31f * pulse, 0.67f + 0.27f * pulse);
             float ringR = p.Def.BodyR + 12f;
-            Arc(p.Disp, ringR, 3f, new Rgba(1f, 1f, 1f, 0.08f), 32);
-            Arc(p.Disp, ringR, full ? 4.5f : 3f, full ? pink : red.WithAlpha(0.9f), 32, -MathX.Pi / 2f, MathX.Tau * Mathf.Max(0.02f, c));
+            IndRing(p.Disp, ringR, 3f, new Rgba(1f, 1f, 1f, 0.08f), full ? 4.5f : 3f, full ? pink : red.WithAlpha(0.9f), Mathf.Max(0.02f, c), 32);
             V2 hand = ClotHand(p), aim = V2.FromAngle(p.Aim);
             float clotR = 6f + 9f * ClotEase(c);
             DrawClotBlob(hand + aim * (clotR * 0.5f), clotR, t, 1.3f, 0.4f + 0.6f * c * (full ? 1f : 0.5f), BloodRim(p.Id));
@@ -319,6 +318,7 @@ namespace Arena
             }
             if (!mine)
                 return;
+            PvFloor();  // (the 3D view: the rest is on the floor, or stands on it)
             float want = Game.ClotDistance(c) * p.Stats.ShotSpeedMult, shown;
             if (!clotShownD.TryGetValue(p.Id, out shown) || p.DrawT < 0.05f)
                 shown = Game.ClotMin * p.Stats.ShotSpeedMult;  // a new charge starts short
@@ -341,10 +341,25 @@ namespace Arena
             }
             Circle(land, splash, red.WithAlpha(0.08f + 0.1f * c), 32);
             Arc(land, splash, 1.5f, new Rgba(1f, 0.55f, 0.59f, 0.4f + 0.3f * c), 40);
+            IndWall(land, splash, 12f + 6f * c, red.Mix(pink, 0.3f).WithAlpha(0.35f + 0.25f * c));  // (standing: Views/Models/Indicators.cs)
             // the beads, swelling as a beat runs out along them
             float per = 0.8f - 0.4f * c, f0 = (t % per) / per;
             float beat = Mathf.Exp(-f0 * 14f) + (f0 > 0.18f ? 0.6f * Mathf.Exp(-(f0 - 0.18f) * 16f) : 0f);
             const int n = 18;
+            if (Ef3D)  // (up the way it flies, ClotLift, and a drop turning over the landing)
+            {
+                for (int i = 1; i <= n; i++)
+                {
+                    float k = i / (n + 1f), r = Mathf.Lerp(1.8f, 4.6f, k) * (1f + 0.35f * beat * Mathf.Exp(-Mathf.Abs(k - (t * 1.4f) % 1f) * 8f));
+                    EfBall(V2.Lerp(hand, land, k), EfArcUp(k, ClotHandZ, apex) + Mathf.Sin(t * 7f - i * 0.7f) * 1.3f, r, full ? pink.WithAlpha(0.5f + 0.45f * k) : new Rgba(0.86f, 0.12f, 0.22f, 0.35f + 0.55f * k), 10);
+                }
+                Rgba drop = full ? new Rgba(1f, 0.5f, 0.58f) : new Rgba(0.85f, 0.12f, 0.23f);
+                float dz = 26f + Mathf.Sin(t * 5f) * 3f;
+                Circle(land, 6f, new Rgba(0f, 0f, 0f, 0.3f), 10);
+                EfBall(land, dz, 5.5f, drop, 12);
+                EfStick(EfV(land, dz + 2.5f), EfV(land, dz + 13f), 8.5f, 0.6f, drop, drop);
+                return;
+            }
             for (int i = 1; i <= n; i++)
             {
                 float k = i / (n + 1f);

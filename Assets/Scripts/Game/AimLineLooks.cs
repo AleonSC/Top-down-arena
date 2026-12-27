@@ -153,6 +153,11 @@ namespace Arena
                 float f = AimFade(d, reach, 0.6f), s = 1.5f + 4f * f, sgn = i % 2 == 0 ? 1f : -1f;
                 Line(from + dir * (d - 10f), from + dir * (d - 18f) + side * (sgn * 6f), 1.2f, ice.WithAlpha(0.45f * f));
                 V2 at = from + dir * d;
+                if (efIn)  // (the 3D view: a cut crystal along the line)
+                {
+                    EfCrystal(EfV(at - dir * (s * 1.8f)), EfV(at + dir * (s * 1.8f)), s * 0.9f, ice.WithAlpha(0.9f * f));
+                    continue;
+                }
                 SetColor(ice.WithAlpha(0.85f * f));
                 Quad(at - dir * (s * 1.6f), at - side * s, at + dir * (s * 1.6f), at + side * s);
             }
@@ -202,6 +207,8 @@ namespace Arena
         void AimPixel(V2 from, V2 dir, float reach, float t, Rgba col, bool capped)
         {
             var c = col.Mix(Rgba.White, 0.2f);
+            if (IndPixels(from, dir, reach, t, c, capped))
+                return;  // (the 3D view: cubes, Views/Models/Indicators.cs)
             const float G = 4f;  // a 4 px grid: squares are snapped to it, so they never rotate with the line
             for (float d = 0f; d < reach; d += 8f)
             {
@@ -228,6 +235,8 @@ namespace Arena
         {
             var c1 = col.Mix(Rgba.White, 0.3f);
             var c2 = col.Mix(new Rgba(1f, 0.78f, 0.35f), 0.75f);
+            if (IndTwist(from, dir, side, reach, t, c1, c2, capped))
+                return;  // (the 3D view: two strands really winding round each other)
             for (float d = 14f; d < reach; d += 14f)
                 Line(from + dir * d + side * HelixWave(d, t), from + dir * d - side * HelixWave(d, t), 1f, c1.WithAlpha(0.14f * AimFade(d, reach)));
             float prev = 0f;

@@ -173,6 +173,13 @@ namespace Arena
                 float s = big ? 1.35f : 1f;
                 if (big && fxOn)
                     Circle(c, 6.5f, AlphaGlow.WithAlpha(0.18f), 12);
+                if (Ef3D)  // (a paw of small stones, facing you)
+                {
+                    IndPaw(c, back, side, s, col, on);
+                    if (i == wolves && p.PackKills > 0)
+                        IndRing(c, 6.5f, 1.6f, WolfRuff.WithAlpha(0.14f), 1.6f, WolfRuff.WithAlpha(0.85f), Mathf.Clamp01(p.PackKills / (float)Game.PackKillsPerWolf), 16);
+                    continue;
+                }
                 Circle(c + back * (1.2f * s), 2.3f * s, col, 10);  // the pad
                 for (int k = -1; k <= 1; k++)  // three toes
                     Circle(c - back * (2.4f * s) + side * (k * 1.9f * s), 1.05f * s, col, 6);

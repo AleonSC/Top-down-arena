@@ -380,6 +380,8 @@ namespace Arena
                 V2 back = V2.FromAngle(p.Aim + MathX.Pi), left = V2.FromAngle(p.Aim).Orthogonal();
                 V2 c = p.Disp + back * 28f + left * (tube == 0 ? 11f : -11f);
                 bool on = Game.TwinTubeLoaded(p, tube);
+                if (IndNade(c, on, tube == filling ? Mathf.Clamp01(p.TwinCharge / (float)Game.TwinNadeHits) : on && p.TwinNext == tube && p.TwinNades == 2 ? 1f : 0f, pulse))
+                    continue;  // (the 3D view: the 40 mm rounds themselves)
                 if (on)
                     Circle(c, 8f, TubeLit.WithAlpha(0.12f + 0.1f * pulse), 12);
                 Polygon(c, 5f, 4, 0f, on ? TubeOlive.Mix(TubeLit, 0.35f) : new Rgba(1f, 1f, 1f, 0.14f));
@@ -395,7 +397,7 @@ namespace Arena
         {
             float at = Game.TwinReloadAt(p);
             if (at > 0f && !p.Downed)
-                Arc(p.Disp, p.Def.BodyR + 13f, 3f, TwinReloadGold, 40, -MathX.Pi / 2f, MathX.Tau * at);
+                IndRing(p.Disp, p.Def.BodyR + 13f, 3f, default(Rgba), 3f, TwinReloadGold, at, 40);
         }
 
         static readonly Rgba TwinReloadGold = new Rgba(1f, 0.82f, 0.35f, 0.9f);

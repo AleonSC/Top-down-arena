@@ -634,7 +634,10 @@ namespace Arena
             {
                 float a0 = -MathX.Pi / 2f + i * MathX.Tau / Game.BoneHitsPerSkel + 0.08f, sw = MathX.Tau / Game.BoneHitsPerSkel - 0.16f;
                 Rgba col = full ? new Rgba(0.6f, 0.64f, 0.68f, 0.35f) : i < p.BoneCharge ? OssuSoul.WithAlpha(0.9f) : OssuSoul.WithAlpha(0.14f);
-                Arc(p.Disp, r, 2.6f, col, 8, a0, sw);
+                if (Ef3D)
+                    IndBand(p.Disp, r, 2.6f, a0, sw, 1f, !full && i < p.BoneCharge ? 6.5f : 3f, col, col.Mix(Rgba.White, 0.4f).WithAlpha(col.A));
+                else
+                    Arc(p.Disp, r, 2.6f, col, 8, a0, sw);
             }
             V2.Axes(p.Aim + MathX.Pi, out V2 back, out V2 side);
             int slots = Mathf.Max(max, have);
@@ -648,6 +651,11 @@ namespace Arena
                 Rgba col = big ? OssuSoul : on ? OssuBone : new Rgba(1f, 1f, 1f, 0.16f);
                 if (big && fxOn)
                     Circle(c, 7.5f, OssuSoul.WithAlpha(0.2f), 12);
+                if (Ef3D)
+                {
+                    IndSkull(c, s, col, on, OssuSock);
+                    continue;
+                }
                 Circle(c, 3.2f * s, col, 10);
                 Line(c + back * (2.6f * s) - side * (1.7f * s), c + back * (2.6f * s) + side * (1.7f * s), 2.2f * s, col);
                 if (on)

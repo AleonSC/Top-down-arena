@@ -175,14 +175,21 @@ namespace Arena
             Line(new V2(at.X - 22f, at.Y - 22f), new V2(at.X + 22f, at.Y - 22f), 3f, CellRail);
             Line(new V2(at.X - 22f, at.Y + 22f), new V2(at.X + 22f, at.Y + 22f), 3f, CellRail);
             var lc = PadlockCol.Mix(Rgba.White, flash);
-            Arc(at + new V2(0f, -3f), 7f, 3f, lc, 12, MathX.Pi, MathX.Pi);  // the shackle
-            FillRect(at.X - 10f, at.Y - 3f, 20f, 15f, lc);
-            FillRect(at.X - 1.5f, at.Y + 1f, 3f, 7f, new Rgba(0.2f, 0.03f, 0.04f));
-            PvFloor();
+            if (MsFigures)  // (the 3D view: hanging over the bars, jolted by each hit, Views/Models/Padlock.cs)
+            {
+                PvFloor();
+                MsPadlock(at + new V2(flash * 3f * Mathf.Sin(Time.unscaledTime * 90f), 0f), 1.35f + 0.12f * flash, 11f, lc, new Rgba(0.8f, 0.84f, 0.92f), 0.8f + flash, t);
+            }
+            else
+            {
+                Arc(at + new V2(0f, -3f), 7f, 3f, lc, 12, MathX.Pi, MathX.Pi);  // the shackle
+                FillRect(at.X - 10f, at.Y - 3f, 20f, 15f, lc);
+                FillRect(at.X - 1.5f, at.Y + 1f, 3f, 7f, new Rgba(0.2f, 0.03f, 0.04f));
+                PvFloor();
+            }
             if (flash > 0f)
                 Arc(at + new V2(0f, 4f), 18f + 10f * (1f - flash), 2f, Rgba.White.WithAlpha(flash * 0.8f), 20);
-            Arc(at, 34f, 4f, pc.WithAlpha(0.22f), 36);
-            Arc(at, 34f, 4f, pc, 36, -MathX.Pi / 2f, MathX.Tau * Mathf.Clamp01(cell.Left / Game.CellTime));
+            IndRing(at, 34f, 4f, pc.WithAlpha(0.22f), 4f, pc, Mathf.Clamp01(cell.Left / Game.CellTime), 36);  // (Views/Models/Indicators.cs)
             Arc(at, 40f + 3f * Mathf.Sin(t * 4f), 1.5f, CellGapGlow.WithAlpha(0.35f), 36);  // "shoot me"
         }
 

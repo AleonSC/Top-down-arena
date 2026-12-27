@@ -313,7 +313,9 @@ namespace Arena
             V2 to = me.Disp + ((gadgetWheelOpen ? gadgetAimAt : MouseArena()) - me.Disp).LimitLength(Game.GadgetThrowRange);
             float len = me.Disp.DistanceTo(to), h = Mathf.Min(60f, 14f + len * 0.18f);
             int dots = Mathf.Max(4, (int)(len / 14f));
-            for (int i = 1; i < dots; i++)
+            IndLob(me.Disp, 14f, to, h, dots, 2f, 2f, MagSteel.WithAlpha(0.9f), MathX.Fmod(t * 1.6f, 1f) - 0.5f);  // (the 3D view: through the air)
+            IndWall(to, 14f, 9f, MagRed.WithAlpha(0.6f));
+            for (int i = 1; i < dots && !Ef3D; i++)
             {
                 float f = i / (float)dots;
                 V2 q = V2.Lerp(me.Disp, to, f) - new V2(0f, Mathf.Sin(f * Mathf.PI) * h);

@@ -422,8 +422,7 @@ namespace Arena
             if (p.Id == game.MyId && game.TwinFangCd > 0f && !p.Downed)
             {
                 float k = 1f - game.TwinFangCd / Game.WheelCooldown;
-                Arc(p.Disp, p.Def.BodyR + 7f, 2f, new Rgba(1f, 1f, 1f, 0.1f), 28);
-                Arc(p.Disp, p.Def.BodyR + 7f, 2f, GreatMoon.WithAlpha(0.6f), 28, -MathX.Pi / 2f, MathX.Tau * k);
+                IndRing(p.Disp, p.Def.BodyR + 7f, 2f, new Rgba(1f, 1f, 1f, 0.1f), 2f, GreatMoon.WithAlpha(0.6f), k, 28);
             }
             if (!fxOn || p.Downed || p.FangOut == 0)
             {
@@ -517,8 +516,10 @@ namespace Arena
                 V2 c = p.Disp + V2.FromAngle(da) * 31f;
                 bool lit = d < p.GreatStep, last = d == steps - 1;
                 Rgba on = last ? GreatGold : GreatMoon;
-                Polygon(c, (last ? 4.4f : 3.3f) + (lit ? 0.5f : 0f), 4, 0f, lit ? on : new Rgba(1f, 1f, 1f, 0.14f));
-                if (d == p.GreatStep && last)  // Eclipse is next
+                IndGem(c, (last ? 4.4f : 3.3f) + (lit ? 0.5f : 0f), lit ? on : new Rgba(1f, 1f, 1f, 0.14f));
+                if (d == p.GreatStep && last && Ef3D)
+                    IndGem(c, 6f + 1.2f * Mathf.Sin(t * 10f), GreatGold.WithAlpha(0.45f));
+                else if (d == p.GreatStep && last)  // Eclipse is next
                     Polygon(c, 6.5f + 1.5f * Mathf.Sin(t * 10f), 4, 0f, GreatGold.WithAlpha(0.4f));
             }
         }

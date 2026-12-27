@@ -430,8 +430,8 @@ namespace Arena
             float r = p.Def.BodyR + 11f;
             var role = p.Def.Color;
             var gold = Rgba.Gold;
-            Arc(p.Disp, r, 2.5f, new Rgba(1f, 1f, 1f, 0.12f), 32);
-            Arc(p.Disp, r, perfect ? 4f : 2.5f, (full ? gold : role).WithAlpha(perfect ? 0.75f + 0.25f * Mathf.Sin(t * 30f) : 0.85f), 32, -MathX.Pi / 2f, MathX.Tau * Mathf.Max(0.02f, c));
+            PvFloor();
+            IndRing(p.Disp, r, 2.5f, new Rgba(1f, 1f, 1f, 0.12f), perfect ? 4f : 2.5f, (full ? gold : role).WithAlpha(perfect ? 0.75f + 0.25f * Mathf.Sin(t * 30f) : 0.85f), Mathf.Max(0.02f, c), 32);
             DrawBowFullPop(p);  // a gold ring as the draw reaches full (GunBowLooks.cs)
             // Your own aim line, and the Focus meter it becomes at full draw: BowFocusLook.cs DrawBowFocusUi.
         }
@@ -472,9 +472,15 @@ namespace Arena
             bool full = c >= 1f;
             DrawHammerRaised(p, c);  // raised over the shoulder, with Visual effects on (MeleeLooks.cs)
             var gold = Rgba.Gold;
-            float r = p.Def.BodyR + 11f;
-            Arc(p.Disp, r, 2.5f, new Rgba(1f, 1f, 1f, 0.12f), 32);
-            Arc(p.Disp, r + (fxOn && c > 0.2f ? Mathf.Sin(t * 70f) * 1.2f * c : 0f), full ? 4f : 2.5f, (full ? gold : p.Def.Color).WithAlpha(full ? 0.75f + 0.25f * Mathf.Sin(t * 20f) : 0.85f), 32, -MathX.Pi / 2f, MathX.Tau * Mathf.Max(0.02f, c));  // (Quake: the ring trembles as it fills)
+            PvFloor();
+            float r = p.Def.BodyR + 11f + (Ef3D && fxOn && c > 0.2f ? Mathf.Sin(t * 70f) * 0.8f * c : 0f);
+            if (Ef3D)
+                IndRing(p.Disp, r, 2.5f, new Rgba(1f, 1f, 1f, 0.12f), full ? 4f : 2.5f, (full ? gold : p.Def.Color).WithAlpha(full ? 0.75f + 0.25f * Mathf.Sin(t * 20f) : 0.85f), Mathf.Max(0.02f, c), 32);
+            else
+            {
+                Arc(p.Disp, r, 2.5f, new Rgba(1f, 1f, 1f, 0.12f), 32);
+                Arc(p.Disp, r + (fxOn && c > 0.2f ? Mathf.Sin(t * 70f) * 1.2f * c : 0f), full ? 4f : 2.5f, (full ? gold : p.Def.Color).WithAlpha(full ? 0.75f + 0.25f * Mathf.Sin(t * 20f) : 0.85f), 32, -MathX.Pi / 2f, MathX.Tau * Mathf.Max(0.02f, c));  // (Quake: the ring trembles as it fills)
+            }
             // Where the slam will land: always the same circle. A faint outline marks the area; the charge grows an
             // inner ring from a small core out to the outline, gold and pulsing when it's full.
             V2 at = p.Disp + V2.FromAngle(p.Aim) * Game.HammerCentre(Game.MeleeReach(p, p.Weapon.Reach));
@@ -491,8 +497,12 @@ namespace Arena
             {
                 V2 d = V2.FromAngle(p.Aim + MathX.Pi / 4f + k * MathX.Pi / 2f);
                 Line(at + d * (inner - 4f), at + d * (inner - 4f - 10f * c), 2.5f, fill.WithAlpha(0.8f * a));
+                if (c > 0.05f)
+                    EfSlab(at + d * (inner - 4f), at + d * (inner - 4f - 10f * c), 3f, 0f, 3f + 6f * c, fill.WithAlpha(0.8f * a), fill.Mix(Rgba.White, 0.5f).WithAlpha(a));  // (the 3D view: four wedges)
             }
             Arc(at, inner, full ? 4f : 2.5f, fill.WithAlpha((full ? 0.75f + 0.25f * Mathf.Sin(t * 20f) : 0.55f + 0.3f * c) * a), 40);
+            IndWall(at, R, 7f, new Rgba(0.9f, 0.85f, 0.75f, 0.3f * a));  // (and the edges standing: Views/Models/Indicators.cs)
+            IndWall(at, inner, full ? 17f : 8f + 7f * c, fill.WithAlpha((full ? 0.65f + 0.2f * Mathf.Sin(t * 20f) : 0.4f + 0.25f * c) * a));
             if (fxOn && c > 0f)  // Quake: dust is pulled in toward the circle as the charge builds
                 for (int i = 0; i < 14; i++)
                 {
@@ -511,14 +521,15 @@ namespace Arena
             var gold = Rgba.Gold;
             var stone = new Rgba(0.85f, 0.78f, 0.65f);
             float r = p.Def.BodyR + 11f;
-            Arc(p.Disp, r, 2.5f, new Rgba(1f, 1f, 1f, 0.12f), 32);
-            Arc(p.Disp, r, full ? 4f : 2.5f, (full ? gold : stone).WithAlpha(full ? 0.75f + 0.25f * Mathf.Sin(t * 20f) : 0.85f), 32, -MathX.Pi / 2f, MathX.Tau * Mathf.Max(0.02f, c));
+            PvFloor();
+            IndRing(p.Disp, r, 2.5f, new Rgba(1f, 1f, 1f, 0.12f), full ? 4f : 2.5f, (full ? gold : stone).WithAlpha(full ? 0.75f + 0.25f * Mathf.Sin(t * 20f) : 0.85f), Mathf.Max(0.02f, c), 32);
             if (!mine)
                 return;
             V2 land = p.Disp + V2.FromAngle(p.Aim) * (Game.BoulderDistance(c) * p.Stats.ShotSpeedMult);
             float splash = Game.BoulderSplash * Game.AreaMult(p);
             var col = (full ? gold : stone);
-            for (int k = 1; k < 10; k++)  // the throw's arc, as dots
+            IndLob(p.Disp, 0f, land, 40f + 90f * c, 12, 1.8f, 3.2f, col.WithAlpha(0.85f), MathX.Fmod(t * 1.5f, 1f) - 0.5f);  // (the 3D view: up the boulder's own arc, DrawBoulder)
+            for (int k = 1; k < 10 && !Ef3D; k++)  // the throw's arc, as dots
             {
                 float f = k / 10f;
                 V2 dot = V2.Lerp(p.Disp, land, f) + new V2(0f, -Mathf.Sin(f * MathX.Pi) * 30f);
@@ -526,6 +537,7 @@ namespace Arena
             }
             Circle(land, splash, col.WithAlpha(0.06f + 0.08f * c), 32);
             Arc(land, splash, 2f, col.WithAlpha(0.45f + 0.35f * c), 40);
+            IndWall(land, splash, 9f + 6f * c, col.WithAlpha(0.35f + 0.25f * c));
         }
 
         static readonly Rgba RevGold = new Rgba(1f, 0.8f, 0.3f), RevFanCol = new Rgba(1f, 0.6f, 0.24f);
@@ -541,20 +553,27 @@ namespace Arena
             if (p.RevCockT > 0f)
             {
                 float f = 1f - MathX.Clamp01(p.RevCockT / Mathf.Max(0.01f, game.RevCockTime(p)));
-                Arc(at, 4.5f, 1.6f, new Rgba(1f, 1f, 1f, 0.15f), 16);
-                Arc(at, 4.5f, 1.6f, RevGold.WithAlpha(0.9f), 16, -MathX.Pi / 2f, MathX.Tau * f);
+                if (Ef3D)
+                    IndGem(at, 3.6f * (0.4f + 0.6f * f), RevGold.WithAlpha(0.35f + 0.6f * f));
+                else
+                {
+                    Arc(at, 4.5f, 1.6f, new Rgba(1f, 1f, 1f, 0.15f), 16);
+                    Arc(at, 4.5f, 1.6f, RevGold.WithAlpha(0.9f), 16, -MathX.Pi / 2f, MathX.Tau * f);
+                }
             }
+            else if (Ef3D)
+                IndGem(at, p.RevCocked ? 4f : 3f, p.RevCocked ? RevGold.WithAlpha(0.95f) : new Rgba(0.85f, 0.95f, 1f, 0.25f));
             else
                 Circle(at, p.RevCocked ? 3.4f : 2.6f, p.RevCocked ? RevGold.WithAlpha(0.95f) : new Rgba(0.85f, 0.95f, 1f, 0.25f), 10);
             V2 whip = at + new V2(-11f, 0f);
             if (p.RevWhipCd > 0f)
             {
                 float f = 1f - MathX.Clamp01(p.RevWhipCd / Game.WhipCd);
-                Polygon(whip, 3.2f, 4, 0f, Game.WhipColor.WithAlpha(0.15f));
-                Arc(whip, 5.5f, 1.4f, Game.WhipColor.WithAlpha(0.75f), 16, -MathX.Pi / 2f, MathX.Tau * f);
+                IndGem(whip, 3.2f, Game.WhipColor.WithAlpha(0.15f));
+                IndRing(whip, 5.5f, 1.4f, default(Rgba), 1.4f, Game.WhipColor.WithAlpha(0.75f), f, 16);
             }
             else
-                Polygon(whip, 4f, 4, 0f, Game.WhipColor.WithAlpha(0.9f));
+                IndGem(whip, 4f, Game.WhipColor.WithAlpha(0.9f));
             if (p.RevStep == Game.RevCharge)
             {
                 int n = game.FanRoundsOf(p);
@@ -564,6 +583,8 @@ namespace Arena
                     float a = MathX.Pi / 2f + spread / 2f - spread * i / Mathf.Max(1, n - 1);
                     V2 c = p.Disp + V2.FromAngle(a) * rr;
                     bool loaded = i < p.RevCharge, newest = i == p.RevCharge - 1;
+                    if (IndRound(c, RevFanCol, loaded, newest ? 1.2f : 1f))
+                        continue;  // (the 3D view: cartridges stood on end)
                     if (loaded)
                     {
                         if (newest)
@@ -577,8 +598,7 @@ namespace Arena
             if (p.RevFanReload > 0f)
             {
                 float f = 1f - MathX.Clamp01(p.RevFanReload / Game.RevFanReload);
-                Arc(p.Disp, r, 2f, new Rgba(1f, 1f, 1f, 0.12f), 32);
-                Arc(p.Disp, r, 2f, RevFanCol.WithAlpha(0.7f), 32, -MathX.Pi / 2f, MathX.Tau * f);
+                IndRing(p.Disp, r, 2f, new Rgba(1f, 1f, 1f, 0.12f), 2f, RevFanCol.WithAlpha(0.7f), f, 32);
             }
         }
     }

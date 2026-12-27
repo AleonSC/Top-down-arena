@@ -195,6 +195,11 @@ namespace Arena
                 bool big = i >= Game.KatanaSlashes;
                 var m = new V2(p.Disp.X - 27f + i * 7f + (big ? 5f + 5f * (i - Game.KatanaMoon) : 0f), p.Disp.Y - p.Def.BodyR - 24f);
                 Rgba fill = i == p.KatanaNext ? Rgba.White : i < p.KatanaNext ? Game.KatanaStepCol(i) : new Rgba(0.51f, 0.55f, 0.65f, 0.4f);
+                if (Ef3D)  // (stones over the head: Views/Models/Indicators.cs)
+                {
+                    IndOver(p, m + new V2(0f, 8f), big ? 4.4f : 2.7f, default, 0f, i <= p.KatanaNext ? fill : fill.WithAlpha(0.16f));
+                    continue;
+                }
                 SetColor(fill);
                 if (!big)
                     Quad(m + new V2(-1.2f, -4f), m + new V2(1.2f, -4f), m + new V2(1.2f, 4f), m + new V2(-1.2f, 4f));

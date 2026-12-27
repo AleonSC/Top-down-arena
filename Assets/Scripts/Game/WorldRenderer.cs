@@ -165,6 +165,7 @@ namespace Arena
         /// and lasers. Shared by the run (DrawWorld), Practice (HangoutUi.cs) and the loadout preview (LobbyUi.cs).
         void DrawPlayerOverlays(float t, V2 cursor, bool aim)
         {
+            IndFlush();  // (the 3D view: rings and pips asked for while a body was being raised, Views/Models/Indicators.cs)
             if (aim && game.Me != null && !game.Me.Downed && !game.Me.ParryActive && !LaunchHides(game.Me) && !(game.Me.Weapon.Id == WeaponId.MendersBow && game.Me.DrawT > 0f))  // (a drawn bow has its own: BowFocusLook.cs)
                 DrawAimLine(game.Me, cursor, t);
             if (game.Me != null && !game.Me.Downed && game.Me.Weapon.Id == WeaponId.Revolver && game.Me.StunShots == 0)
@@ -275,6 +276,7 @@ namespace Arena
                     DrawBallCharge(p, p.Id == game.MyId, t);  // the Fireball and its variants (BallChargeLook.cs)
             }
             PvFloor();
+            IndFlush();
             DrawBowFocusUi(t);  // your Mender's Bow: the Focus bar and Scatter's cooldown (BowFocusLook.cs)
         }
 
@@ -915,6 +917,14 @@ namespace Arena
             float rad = p.Def.BodyR + Game.ParryReachOf(p) * 0.55f + 12.5f, half = Game.ParryArc(p);
             var gc = new Rgba(0.37f, 0.71f, 1f);
             var warn = new Rgba(1f, 0.42f, 0.42f);
+            if (Ef3D)  // (a low rail at the shield's foot: Views/Models/Indicators.cs)
+            {
+                bool worn = hp < 0.35f && alpha >= 1f;
+                Rgba on = (worn ? (MathX.Fmod(t, 0.2f) < 0.1f ? warn : gc.Mix(warn, 0.35f)) : gc).WithAlpha(0.95f * alpha);
+                IndBand(p.Disp, rad, 2f, p.Aim - half, half * 2f, 1.5f, 4.5f, gc.WithAlpha(0.22f * alpha), gc.WithAlpha(0.35f * alpha));
+                IndBand(p.Disp, rad, 3f, p.Aim - half * hp, half * 2f * hp, 1.5f, 8f, on, on.Mix(Rgba.White, 0.5f).WithAlpha(on.A));
+                return;
+            }
             Arc(p.Disp, rad, 4f, new Rgba(0.02f, 0.03f, 0.07f, 0.55f * alpha), 20, p.Aim - half, half * 2f);  // dark backing
             Arc(p.Disp, rad, 2.5f, gc.WithAlpha(0.18f * alpha), 20, p.Aim - half, half * 2f);                // empty track
             if (hp <= 0f)
@@ -1570,7 +1580,9 @@ namespace Arena
             if (reach < 4f)
                 return;  // crosshair on top of you
             bool capped = toCursor >= range;  // the crosshair is beyond the weapon's reach: the look ends in a cap
-            DrawAimLook(AimLook(), from, dir, reach, t, me.Def.Color, capped);  // AimLineLooks.cs
+            int look = AimLook();
+            if (!IndAim(me, look, cursor, from, dir, reach, toCursor, capped, t))  // (the 3D view: from the gun's end, Views/Models/Indicators.cs)
+                DrawAimLook(look, from, dir, reach, t, me.Def.Color, capped);  // AimLineLooks.cs
         }
     }
 }
