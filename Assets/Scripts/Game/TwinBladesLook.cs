@@ -52,6 +52,8 @@ namespace Arena
             bool windUp = fang != null && fang.T < TwinBladesMotion.FangRelease;
             if (p.FangOut >= 2)
                 DrawFangPair(p);
+            if (p.FangOut == 0 && fang == null && TmSabres(p))
+                return;  // (the mockup's moves: Views/Models/TwinMoves.cs)
             if (windUp || step != null && p.FangOut == 0)
                 return;  // the effect draws the move
             Rgba arm = p.Def.Color;
@@ -96,7 +98,7 @@ namespace Arena
                     v.TrailN = 0;
                 }
                 v.Shown = dt > 0f ? v.Shown + (p.FangAt - v.Shown) * (1f - Mathf.Exp(-dt * 20f)) : p.FangAt;
-                v.Spin -= dt * Game.FangSpinRate;
+                v.Spin -= dt * Game.FangSpinRate * TmSpin;
                 for (int i = Mathf.Min(v.TrailN, v.Trail.Length - 1); i > 0; i--)
                     v.Trail[i] = v.Trail[i - 1];
                 v.Trail[0] = v.Shown;
@@ -117,7 +119,7 @@ namespace Arena
             if (!fangViews.TryGetValue(p.Id, out v))
                 return;
             V2 c = v.Shown;
-            float spin = v.Spin != 0f ? v.Spin : -Time.time * Game.FangSpinRate, reach = 8f + TwinBladesMotion.BladeLen;
+            float spin = v.Spin != 0f ? v.Spin : -Time.time * Game.FangSpinRate, reach = 8f + TwinBladesMotion.BladeLen, blur = Mathf.Min(1.5f * TmSpin, 2.6f);
             for (int i = 1; i < v.TrailN; i++)  // the streak behind it
             {
                 float k = 1f - (float)i / v.TrailN;
@@ -130,7 +132,7 @@ namespace Arena
                 const int N = 10;
                 for (int i = 0; i < N; i++)  // the blur of its sweep: a fading wedge behind the blade (it spins backwards)
                 {
-                    float a0 = a + 1.5f * i / N, a1 = a + 1.5f * (i + 1) / N, k0 = 1f - (float)i / N, k1 = 1f - (i + 1f) / N;
+                    float a0 = a + blur * i / N, a1 = a + blur * (i + 1) / N, k0 = 1f - (float)i / N, k1 = 1f - (i + 1f) / N;
                     V2 p0 = c + V2.FromAngle(a0) * reach, p1 = c + V2.FromAngle(a1) * reach;
                     VTri(c, TwinTrail.WithAlpha(0f), p0, TwinTrail.WithAlpha(0.55f * k0), p1, TwinTrail.WithAlpha(0.55f * k1));
                     Line(p0, p1, 2.6f * k0 + 0.4f, new Rgba(0.93f, 0.97f, 1f, 0.9f * k0));

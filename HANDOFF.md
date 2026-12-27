@@ -330,6 +330,7 @@ The lobby fits about 8 class cards in a row before they get too small.
   graphics card draws it (the real `View.shader` and `Figures.shader`, on Mesa) against the processor's version, pixels apart, and `out/<name>-gpu.png` / `-cpu.png`; `-bloom.png` is as bright as the game shows it, so judge looks by that one (Docs/ViewGpu.md);
   in a menu mode (`lobby`, `cosmetics`...) the menu's 3D previews instead, with `gpu.py <name> -o` (
   needs `apt-get install glslang-tools spirv-cross libegl1 libgl1-mesa-dri`, `pip install moderngl numpy pillow`). `GPU=2`: models as triangles. A new model: `Tools/Models/check.py` says if it goes around the kit.
+- **The Twin Blades' rework mockup:** `Tools/Preview/twin.sh <out> [<every>]`: each proposed move, Twin Fang at three spins and today's chain as videos (`SHEET=7 ONLYSHEET=1`: sheets; `TWINONLY="m01 f1"`: only those; needs what `gpu.py` needs; `Docs/TwinBlades3D.md`).
 - **The Katana's 3D moves:** `Tools/Preview/katana.sh <out> [<every>[,<from>,<to>]]`: the combo, the parry cancel and the dash on three grunts as a video and a sheet (`ONLYSHEET=1` for
   the sheet alone, `KATANAZOOM`, `CROP`; it lists the rest).
 - **Walking:** `Tools/Preview/walk.sh <out> [<class>/<role>[/<WeaponId>] | <EnemyType>,...] [<every>[,<from>,<to>]]`: a player running, strafing, backing off, stopping, turning and running a circle in

@@ -20,8 +20,9 @@ namespace Arena
         public const float TwinCutArc = 110f, TwinSpinReach = 92f, TwinJabReach = 130f, TwinJabHalfWidth = 10f, TwinShearArc = 200f;
         public static readonly float[] TwinMult = { 1f, 1f, 0.75f, 0.8f, 2.75f };  // damage of each hit of each step against the weapon's Damage (16, 16, 12 x2, 13 x2, 44)
         public const float TwinWaveMult = 1.875f;                                    // the Shear's crescent: 30
-        public const float FangSpeed = 620f, FangSteer = 8f, FangFollow = 2.2f, FangHitR = 44f, FangRehit = 0.2f, FangMult = 0.75f;
+        public const float FangSpeed = 620f, FangSteer = 8f, FangFollow = 2.2f, FangHitR = 44f, FangMult = 0.75f;
         public const float FangReturnSpeed = 950f, FangCatchR = 24f, FangWallPad = 16f, FangCooldown = 3.5f, FangSpinRate = 18f;
+        public static float FangRehit = 0.2f;  // (not a constant while the mockup tries faster spins: Tools/Preview/ShotTwin.cs)
         public static readonly Rgba TwinMoon = new Rgba(0.67f, 0.84f, 1f);
 
         class FangRun
