@@ -1113,9 +1113,9 @@ static partial class Program
                 volley.Invoke(g, new object[] { me, 0f, extra });
                 if (w.Id == WeaponId.StormHammer)  // the hammer leaves the hand a moment after the click (StormHammer.cs)
                     for (int f = 0; f < 15; f++) { me.Pos = new V2(120f, 450f); host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = new V2(1500f, 450f) }); }
-                if (w.Id == WeaponId.ArcKnuckles)
+                if (w.Id == WeaponId.ArcKnuckles || w.Id == WeaponId.Greatsword)
                 {
-                    // No shots, and no effect for a swing that hits nothing: the jab waiting to land (ArcKnuckles.cs).
+                    // No shots, and no effect for a swing that hits nothing: the jab or the Heave waiting to land (ArcKnuckles.cs, GreatswordChain.cs).
                     float jab = 0f;
                     var waiting = (System.Collections.IList)typeof(Game).GetField("pendingSwings", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(g);
                     foreach (var sw in waiting) jab = Math.Max(jab, (float)sw.GetType().GetField("Reach").GetValue(sw));
