@@ -20,7 +20,7 @@ static partial class Shot {
     g.RoomsUp = false; g.Layout = LayoutId.Open; g.LayoutAge = 5f; typeof(Game).GetField("rng", inst).SetValue(g, new System.Random(4));
     V2 home = new V2(700f, 450f), ahead = V2.FromAngle(aim);
     foreach (var p in g.Players.Values) if (p != me) p.Pos = p.Disp = new V2(150f, 820f);
-    Game.GunMock = int.Parse(var_("GUNMOCK", "0")); var role = Game.GunMock == 3 ? Role.Dps : Game.GunMock >= 4 ? Role.Healer : w.Role; me.Kit = w.Kit; me.Role = role; me.Def = Defs.Get(role); /* GUNMOCK: Core/GunMock.cs */ me.Weapon = w; me.MaxHp = me.Hp = 500f; me.Pos = me.Disp = home; me.Aim = aim; me.Combo = 0; me.FireCd = 0f;
+    me.Kit = w.Kit; me.Role = w.Role; me.Def = Defs.Get(w.Role); me.Weapon = w; me.MaxHp = me.Hp = 500f; me.Pos = me.Disp = home; me.Aim = aim; me.Combo = 0; me.FireCd = 0f;
     float dist = F(var_("MELEEDIST", w.Melee ? "64" : "150")); int hold = int.Parse(var_("MELEEHOLD", "99999")), blast = int.Parse(var_("MELEEBLAST", "-99"));
     if (var_("MELEEWALL", "") != "") {
       float gap = F(var_("MELEEWALL", "45"));
@@ -33,16 +33,16 @@ static partial class Shot {
     }
     { V2 far = new V2(1500f, 80f); var e = (Enemy)typeof(Game).GetMethod("SpawnEnemyAt", inst).Invoke(g, new object[] { EnemyType.Brute, far, 0f, 0, false }); e.SpawnT = 0f; e.Spawning = false; e.Pos = e.Disp = far; e.Speed = 0f; e.Hp = e.MaxHp = 1e6f; foes[e] = far; }  // (the wave goes on)
     var set = new Action<string, object>((k, v) => typeof(ArenaApp).GetField(k, f2).SetValue(app, v)); int n = 0;
-    Input.mousePosition = Environment.GetEnvironmentVariable("GUNMOCK") != null ? new Vector3(1275f, 5f, 0f) : new Vector3(640f, 360f, 0f);
+    Input.mousePosition = new Vector3(640f, 360f, 0f);
     for (int i = -30; i < to; i++) {
       g.State = MatchState.Fighting; me.InvulnT = 0f; me.Hp = me.MaxHp;
       foreach (var id in g.Enemies.Keys.ToList()) if (!foes.ContainsKey(g.Enemies[id])) g.Enemies.Remove(id);
       foreach (var e in foes.Keys) { e.FireT = 99f; if (hp <= 0f) { e.Hp = e.MaxHp; e.Pos += (foes[e] - e.Pos) * 0.05f; } }
       if (w.Melee || blast >= 0) g.Bullets.Clear();
       if (i == blast) typeof(Game).GetMethod("ExplodeBarrel", inst).Invoke(g, new object[] { new Prop { Pos = home + ahead * (dist + F(var_("MELEEBLASTAT", "-30"))), LitBy = me.Id } });
-      if (Game.GunMock < 4) g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); var dq = var_("MELEEDODGE", "-99,0").Split(','); int dodge = int.Parse(dq[0]), now = i; V2 dway = V2.FromAngle(F(dq[1]) * MathX.Pi / 180f);
+      g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); var dq = var_("MELEEDODGE", "-99,0").Split(','); int dodge = int.Parse(dq[0]), now = i; V2 dway = V2.FromAngle(F(dq[1]) * MathX.Pi / 180f);
       HostInput = () => dodge > -99 ? new PlayerInput { AimAt = home + ahead * 220f, Move = now >= dodge - 8 && now < dodge + 9 ? dway : V2.Zero, Dodge = now == dodge, DodgeHeld = now == dodge } : new PlayerInput { AimAt = home + ahead * 220f, Fire = i >= 0 && i < hold && blast < 0 };
-      Step(host); me.Disp = me.Pos; if (Game.GunMock < 4) g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear();
+      Step(host); me.Disp = me.Pos; g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear();
       Time.time += 1f / 60f; Time.unscaledTime += 1f / 60f; Time.deltaTime = Time.unscaledDeltaTime = 1f / 60f; Time.frameCount++;
       set("camZoom", zoom); set("camFocus", (dodge > -99 ? me.Disp : home) + (dodge > -99 ? V2.Zero : ahead * (w.Melee ? 34f : dist * 0.6f))); set("trauma", 0f);
       if (i >= from && (i - from) % every == 0) GpuRecord(name + "-" + n++.ToString("000"), true, frame);

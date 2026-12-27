@@ -735,9 +735,7 @@ namespace Arena
                         Line(p.Disp, m.Disp, Game.VineWidth * 2f, RootBark.WithAlpha(0.07f));  // how wide it mends and stings
                         break;
                     }
-            if (Game.MockReloadAt(p) > 0f)  // (the mock's reload: a ring filling round you)
-                Arc(p.Disp, p.Def.BodyR + 13f, 3f, new Rgba(1f, 0.82f, 0.35f, 0.9f), 40, -MathX.Pi / 2f, MathX.Tau * Game.MockReloadAt(p));
-            if (p.Weapon.Id == WeaponId.BurstSmg && p.SpinUp > 0.02f && Game.GunMock != 5)  // the Burst SMG spinning up: a ring filling round you, white-hot when full
+            if (p.Weapon.Id == WeaponId.BurstSmg && p.SpinUp > 0.02f)  // the Burst SMG spinning up: a ring filling round you, white-hot when full
             {
                 float r = p.Def.BodyR + 9f;
                 bool full = p.SpinUp >= 0.99f;
@@ -746,7 +744,7 @@ namespace Arena
                 Arc(p.Disp, r, full ? 3.5f : 2.5f, hot.WithAlpha(full ? 0.7f + 0.3f * Mathf.Sin(t * 30f) : 0.8f), 28, t * 9f, MathX.Tau * p.SpinUp);
                 if (Juicy)  // the real spray cone, tightening as it spins up (DpsGunLooks.cs)
                 {
-                    float spray = Game.GunMock == 4 ? 0.2f - 0.13f * p.SpinUp : Game.SmgSpray - (Game.SmgSpray - Game.SmgSprayTight) * p.SpinUp;
+                    float spray = Game.SmgSpray - (Game.SmgSpray - Game.SmgSprayTight) * p.SpinUp;
                     for (int sg = -1; sg <= 1; sg += 2)
                     {
                         V2 d = V2.FromAngle(p.Aim + sg * spray);
@@ -1583,7 +1581,7 @@ namespace Arena
             bool capped = toCursor >= range;  // the crosshair is beyond the weapon's reach: the look ends in a cap
             DrawAimLook(AimLook(), from, dir, reach, t, me.Def.Color, capped);  // AimLineLooks.cs
             var c = me.Def.Color.Mix(Rgba.White, 0.35f);
-            if (me.Weapon.Id == WeaponId.TwinRifle && !Game.MockTwin(me))  // an X where the Twin Rifle's streams cross: crossfire there
+            if (me.Weapon.Id == WeaponId.TwinRifle)  // an X where the Twin Rifle's streams cross: crossfire there
             {
                 V2 x = me.Disp + dir * game.TwinCrossDistance(me), s0 = V2.FromAngle(me.Aim + MathX.Pi / 4f) * 7f, s1 = V2.FromAngle(me.Aim - MathX.Pi / 4f) * 7f;
                 Line(x - s0, x + s0, 2f, c.WithAlpha(0.7f));

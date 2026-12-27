@@ -59,9 +59,9 @@ namespace Arena
                 for (int k = 0; k <= extra; k++)  // (Multishot: more rounds, fanned a little)
                 {
                     float fan = k == 0 ? 0f : (k % 2 == 1 ? 1f : -1f) * TpFan * ((k + 1) / 2);
-                    var b = SpawnBullet(GunMock == 3 ? Defs.DpsShot : Defs.HealerShot, from, V2.FromAngle(a + fan) * w.Speed, 0f, w.Life, (GunMock == 3 ? MockPistolDamage : w.Damage) * (laser ? TpLaserMult : 1f) * dmg, p.Id);
+                    var b = SpawnBullet(Defs.HealerShot, from, V2.FromAngle(a + fan) * w.Speed, 0f, w.Life, w.Damage * (laser ? TpLaserMult : 1f) * dmg, p.Id);
                     b.Radius = (laser ? 5f : 4f) * p.Stats.ShotSizeMult;  // Magnum Rounds
-                    b.Sheds = GunMock == 3 ? 0f : laser ? TpLaserShed : TpShed;
+                    b.Sheds = laser ? TpLaserShed : TpShed;
                 }
             }
         }

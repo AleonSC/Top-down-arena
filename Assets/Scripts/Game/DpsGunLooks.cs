@@ -288,11 +288,9 @@ namespace Arena
         /// along its own barrel. `twist` is the inward turn; climbR/climbL turn each gun outward (its own recoil and a grenade).
         void TwinSpreadPose(Player p, float wk, ref float rhx, ref float rhy, ref float lhx, ref float lhy, out float twist, out float climbR, out float climbL)
         {
-            bool mock = Game.MockTwin(p);
-            float half = (Game.GunMock == 2 && mock ? Game.MockParallelGap : Game.TwinBarrelGap) * 0.5f, mx = TwinOut(p);
+            float half = Game.TwinBarrelGap * 0.5f, mx = TwinOut(p);
             // where the streams cross: your own cursor (the host knows everyone's); otherwise read from their rounds
             float cross = p.Id == game.MyId || session != null && session.IsHost ? game.TwinCrossDistance(p) : DpsOf(p.Id).Cross;
-            if (mock) cross = Game.GunMock == 2 ? 1e6f : game.MockMeet(p);
             twist = Mathf.Atan2(half, Mathf.Max(20f, cross - mx));
             float len = 26f * wk, c = Mathf.Cos(twist), sn = Mathf.Sin(twist);
             float tx = mx / mU, ty = half / mU;
