@@ -1354,6 +1354,10 @@ Rarer cards show up a bit more often as you level. All the numbers live in
   (drops fall off it), **red crosshair** = marked (takes extra damage), **yellow zigzag bolt** = charged (small arcs
   crawl over it), **cracked stone** = brittle (amber-seamed cracks across it), **small sun** = dazzled (gold glints
   wheel round its head).
+  In the 3D view the element itself is on the body: flames climb a burning enemy, frost and small crystals spread round a chilled one, long crystals burst out round
+  a frozen one's ice, water runs off a wet one into a puddle, bolts crawl over a charged one and bite the floor (blue-white and more of them when it's wet too: shorting
+  out), stones with glowing seams crust over a brittle one and fly off when it shatters, and light bursts in a dazzled one's face. A bleeding one has
+  open gashes, spurts blood with its heartbeat and stands in a pool, all worse the more hits have stacked, and a drop circles it for each stack. Crowds and Reduced effects show fewer pieces.
 - **Brittle (earth):** an earth hit (Stonespear's spears, the Earthball and every enemy in its rubble, Meteor, Stone
   Colossus's rise, stomps, slams and boulders) cracks what it hits for 5 s (refreshed, never stacked; enemies only): it
   takes 20% more damage (bosses 10%). Meteor cracks first, so its own blast lands 20% harder. **Shatter (Earth + Ice):**

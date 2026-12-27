@@ -15,7 +15,7 @@ namespace Arena
         // --- Weapons -----------------------------------------------------------
 
         // Elementalist and summoner weapons. `extra` is the number of extra projectiles (see FireVolley).
-        const float BleedTime = 3f, MaxBleed = 5f;  // a bleed lasts 3 s, stacking up to five hits' worth (the Bear Totem's claws: BearClaws.cs)
+        internal const float BleedTime = 3f, MaxBleed = 5f;  // a bleed lasts 3 s, stacking up to five hits' worth (the Bear Totem's claws: BearClaws.cs)
         public static readonly Rgba BearClawColor = new Rgba(1f, 0.86f, 0.78f);  // the claw effect's colour (the front end tells a Bear Totem's claws from other claws by it)
 
         void ApplyBleed(Enemy e, float dps, int owner, bool claws = false)
