@@ -146,7 +146,7 @@ namespace Arena
             if (FallLean())
                 return;  // (down a pit: Views/ThreeD/ThreeDFalls.cs)
             if (KtBodyLean(p))
-                return;  // (the Katana's moves: Views/Models/KatanaMoves.cs)
+                return;  // (the Katana's and the Arc Knuckles' moves: Views/Models/KatanaMoves.cs)
             if (DodgeLean(p))
                 return;  // (its class's move: DodgeLook.cs)
             if (FxCalm || p == null || p.Downed || pwSalt != 0 || !feel.TryGetValue(p.Id, out var s) || Mathf.Abs(s.S) < 0.01f)
@@ -201,8 +201,6 @@ namespace Arena
         /// After MsBegin, for an enemy's figure: tipped by the last blow, or thrown by the one that killed it.
         void EnemyLean(Enemy e)
         {
-            if (KnFoeLean(e))
-                return;  // (thrown over by an Arc Knuckles' mockup move: Views/Models/KnuckleMoves.cs)
             if (thrownOn)
             {
                 float c = Mathf.Cos(thrownTurn), k = Mathf.Sin(thrownTurn);

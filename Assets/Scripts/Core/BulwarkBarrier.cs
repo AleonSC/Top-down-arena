@@ -23,7 +23,7 @@ namespace Arena
     ///     everything in its lane takes BbBashDmg + BbBashDmgPer x Ram (at the weapon's 12 damage), is shoved and stunned, more
     ///     with more Ram. A bash with no Ram is allowed: a short shove. At full Ram the soaked shots burst out ahead of you as up
     ///     to BbShardsMax steel shards. Your own game moves you when Player.BbBashes changes (LocalBulwark), as the Arc Knuckles'
-    ///     Rocket Dash does; the host lands the hit as one box Swing along the lane.
+    ///     Chain Fist does; the host lands the hit as one box Swing along the lane.
     ///   Extra projectiles: +15 px chain reach, +10% chain damage and +20% bash damage each. Iron Boss (Rare card): Ram fills 30% faster, the bash
     ///     hits 30% harder.
     ///   The look (Game/BulwarkBarrierLook.cs) draws the shield round you from the replicated aim, BbBrace and BbRam, each chain

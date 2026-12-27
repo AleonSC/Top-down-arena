@@ -1,9 +1,8 @@
 # Arc Knuckles: new movesets for the 3D view
 
-Status: **mockups** (Dec 2026), waiting for the owner's pick: one combo, and any of the Alts. Nothing in the game plays them yet; what it plays today is in
-[`ArcKnuckles.md`](ArcKnuckles.md) (two stances). The Blood Brawler already jabs and grabs from range, so these are close in, with the whole body.
+Status: the owner picked **A Sky Breaker** and the **Chain Fist** (Dec 2026): **built**, rules in [`ArcKnuckles.md`](ArcKnuckles.md). The others were mockups; their drawing is deleted (git history has it).
 
-## Fire: pick one combo
+## Fire: the three combos
 
 | Combo | Moves | About |
 |---|---|---|
@@ -11,7 +10,7 @@ Status: **mockups** (Dec 2026), waiting for the owner's pick: one combo, and any
 | **B Short Circuit** | Body Hook, Body Hook, Spinning Backfist (sweeps everyone close), Superman Punch (leaps 42 px in), Short Circuit (both fists down, a 190 px lightning cone throws them back) | 2.5 s: fast, crowds |
 | **C Fault Line** | Overhand, Ripper (a fist dragged up through the floor, launches), Thunderclap (stuns 120 px ahead), Fault Line (leap, punch the floor: slabs erupt along 215 px) | 2.8 s: slow, heavy |
 
-## Alt: pick any, each works with any combo
+## Alt: the four
 
 | Alt | What it does | For |
 |---|---|---|
@@ -20,7 +19,4 @@ Status: **mockups** (Dec 2026), waiting for the owner's pick: one combo, and any
 | **Rocket Slam** | grab one by the neck, rocket up spinning, slam them into the floor: 112 px shockwave | one target |
 | **Call the Storm** | fist up, a bolt charges the gauntlets: the next punches chain between enemies, the last lets go a gold cone | a power-up |
 
-Open: heavies and bosses can't be lifted (the launch rule, `Core/Launch.cs`), so Rocket Slam would only hit them and Chain Fist could pull you to them instead.
-Distances and times are the mockups', not balanced yet.
-
-`Game/Views/Models/KnuckleMoves.cs` draws them (poses in time, as the Katana's: `KatanaMoves3D.md`); `Tools/Preview/knuckles.sh` films them.
+`Game/Views/Models/KnuckleMoves.cs` plays them (poses in time, as the Katana's: `KatanaMoves3D.md`) from `Player.KnuckleMove` and `KnuckleCount`; `Tools/Preview/knuckles.sh` films them.

@@ -160,7 +160,7 @@ namespace Arena
         bool KtOn(Player p) => KtHas(p) && WpReady && pwSalt == 0;
 
         /// Its pose this frame (the body, then the sword, ask); null: drawn as from above (KatanaLook.cs).
-        KtBody KtOf(Player p) => KnOn(p) ? KnOf() : !KtOn(p) ? null : ktBodies.TryGetValue(p.Id, out var b) ? b : KtTick(p);
+        KtBody KtOf(Player p) => KnOn(p) ? KnOf(p) : !KtOn(p) ? null : ktBodies.TryGetValue(p.Id, out var b) ? b : KtTick(p);
 
         /// UpdateJuice, before anything is drawn (a dash's ghosts move `Disp` about as they draw).
         void KtTickAll()
@@ -168,6 +168,8 @@ namespace Arena
             foreach (var p in game.Players.Values)
                 if (KtHas(p))
                     KtTick(p);
+                else if (KnHas(p))
+                    KnTick(p);  // (KnuckleMoves.cs)
         }
 
         KtBody KtTick(Player p)
@@ -389,7 +391,7 @@ namespace Arena
         {
             if (!Ef3D)
                 return;
-            KnDraw(glow);  // (the Arc Knuckles' mockup: KnuckleMoves.cs)
+            KnDraw(glow);  // (the Arc Knuckles': KnuckleMoves.cs)
             foreach (var p in game.Players.Values)
             {
                 var b = KtOf(p);

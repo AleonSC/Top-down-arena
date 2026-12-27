@@ -52,6 +52,11 @@ namespace Arena
                 KtStand(out w.Stand[1], out w.Stand[0]);
                 return;
             }
+            if (KnHas(p) && In3D)
+            {
+                w.Stand[0] = new V2(8f, -6f); w.Stand[1] = new V2(-7f, 7f);  // (KnMoves' guard)
+                return;
+            }
             float gap = HeroGap(p) * 1.12f;
             w.Stand[0] = new V2(-0.4f, -gap); w.Stand[1] = new V2(-0.4f, gap);
         }

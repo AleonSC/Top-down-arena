@@ -63,9 +63,9 @@ namespace Arena
         static float FpvFovFromBar(float v) => Mathf.Round(FpvFovMin + Mathf.Clamp01(v) * (FpvFovMax - FpvFovMin));
         static string FpvFovText(float v) => FpvFovFromBar(v).ToString("0", System.Globalization.CultureInfo.InvariantCulture) + "°";
 
-        /// A wheel steered by the mouse is open (ping, gadget, emote bar, Arc Knuckles): the look waits and the pointer is
+        /// A wheel steered by the mouse is open (ping, gadget, emote bar): the look waits and the pointer is
         /// free, so the mouse steers the wheel from the middle of the screen.
-        bool FpvWheelOpen => pingWheelOpen || gadgetWheelOpen || emoteBarOpen || knWheelOpen;
+        bool FpvWheelOpen => pingWheelOpen || gadgetWheelOpen || emoteBarOpen;
 
         /// This frame: first person on (in a run, with you on the field).
         bool fpvOn => viewNow == ViewMode.FirstPerson;

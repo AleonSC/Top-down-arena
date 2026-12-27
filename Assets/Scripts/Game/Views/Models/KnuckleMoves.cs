@@ -3,47 +3,225 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// Mockup, nothing in the game plays it yet (Docs/KnuckleMoves3D.md): new movesets for the Arc Knuckles in the 3D view, for the owner to pick from.
+    /// The Arc Knuckles' moves (Core/ArcKnuckles.cs, ArcKnucklesChain.cs): Sky Breaker's five, the Chain Fist and its Haymaker, the Counter Hammer,
+    /// where the whole body throws the punch and goes up in the air with it (Docs/KnuckleMoves3D.md).
     /// A move is a few poses in time in the Katana's words (KtClip, KatanaMoves.cs) with two fists instead of a blade: h the right fist, l the left,
-    /// b how much light each leaves behind it (right, left), g the coils' charge, e how far the right gauntlet has flown off its hand on its chain.
-    /// Tools/Preview/ShotKnuckles.cs plays them (KnPlay) with what they hit; knuckles.sh films it.
+    /// b how much light each leaves behind it (right, left), g the coils' charge. Player.KnuckleCount starts one, each from the pose the last left
+    /// you in. How high you are (KnBody.Lift) and where the right gauntlet is once it has flown off on its chain (KnBody.Fist) come from the game.
+    /// The 3D view takes the pose in BmHero, HeroLean and KnFists; from above, ArcKnucklesLook.cs takes the fists alone.
+    /// KnDraw draws what the blows leave in the air, from the effects' ages.
     public partial class ArenaApp
     {
-        internal enum KnLook { Hit, Wave, SkyBolt, Cone, Fault, Clap, Shock, Leap, Link }
+        // --- The moves ---------------------------------------------------------------------------------------------------------
 
-        /// One effect of a move, drawn from its age.
-        internal sealed class KnMark
+        /// The guard, then each by its KnuckleMove.
+        static readonly string[] KnMoves =
         {
-            public KnLook Look = KnLook.Hit;
-            public Vector3 At = Vector3.zero, To = Vector3.zero;   // arena px, z up (To: where a link or a leap goes)
-            public float T = 0f, Size = 1f, Dir = 0f;
-            public bool Gold = false;
-        }
+            "h 0 13 7 35|l 0 20 -6 34|b 0 0 0|g 0 0|c 0 4|n 0 11|w 0 20|R 0 -7 7|L 0 8 -6",
+            // Jab
+            "h 0 13 7 35|l 0 20 -6 34,.025 15 -8 33,.06 41 -1 33,.1 41 -1 33,.2 20 -6 34|b 0 0 0,.03 0 1,.09 0 1,.12 0 0|n 0 11,.06 20,.1 20,.2 12|w 0 20,.03 14,.06 40,.1 40,.2 20|c 0 4,.06 7,.2 5|R 0 -7 7,.06 -9 7|L 0 8 -6,.05 15 -5,.2 12 -6",
+            // Cross
+            "h 0 13 7 35,.035 6 12 33,.08 42 2 33,.13 42 2 33,.24 13 7 35|l 0 20 -6 34,.08 13 -9 35|b 0 0 0,.045 1 0,.11 1 0,.14 0 0|n 0 12,.08 26,.13 26,.24 12|w 0 24,.035 34,.08 -42,.13 -42,.24 10|c 0 5,.08 8,.24 5|R 0 -9 7,.08 -5 5,.24 -6 7|L 0 12 -6,.08 16 -6",
+            // Rising Uppercut: from the floor, and up off it, turning
+            "h 0 13 7 33,.1 6 13 13,.15 24 5 30,.2 13 5 58,.34 12 6 58,.42 14 8 44|l 0 16 -9 35,.12 14 -12 30,.24 4 -15 22,.42 16 -10 36|b 0 0 0,.11 1 0,.22 1 0,.28 0 0|g 0 0,.1 .8,.2 .8,.35 .2|c 0 5,.1 13,.15 6,.2 -2,.42 1|n 0 14,.1 30,.17 4,.24 -14,.42 6|w 0 14,.1 44,.17 -22,.24 -34,.42 0"
+                + "|u 0 0,.13 0,.28 46,.42 52|y 0 0,.17 0,.4 -360|R 0 -6 7 0,.12 -6 8 0,.24 6 6 11,.42 0 6 8|L 0 12 -6 0,.12 14 -7 0,.24 -3 -5 0,.42 6 -5 4",
+            // Air Flurry: right, left, right, left, right
+            "h 0 14 8 44,.04 40 3 40,.08 18 9 37,.13 8 11 36,.2 41 2 35,.25 18 9 37,.3 6 13 36,.36 43 0 36,.4 43 0 36|l 0 16 -10 36,.05 14 -10 36,.12 41 -2 37,.17 18 -9 36,.28 41 -3 34,.33 15 -10 36,.4 12 -12 36|b 0 1 0,.05 1 1,.13 1 1,.38 1 1,.4 1 0|g 0 .4,.4 .8"
+                + "|u 0 52,.2 56,.4 55|n 0 8,.06 22,.4 26|w 0 0,.04 -34,.12 36,.2 -34,.28 36,.36 -44,.4 -44|c 0 1|p 0 4,.2 10,.4 6|R 0 0 6 8,.4 -9 7 9|L 0 6 -5 4,.4 5 -5 10",
+            // Meteor Hammer: over in a flip, and both fists down
+            "h 0 38 3 38,.1 -2 3 56,.15 2 3 55,.2 25 4 10,.4 25 4 10,.75 13 7 35|l 0 14 -10 38,.1 -2 -3 56,.15 2 -3 55,.2 25 -4 10,.4 25 -4 10,.75 20 -6 34|b 0 0 0,.13 1 1,.21 1 1,.24 0 0|g 0 .8,.12 1,.3 1,.5 0"
+                + "|u 0 55,.1 69,.15 64,.2 0|p 0 6,.05 0,.15 360|n 0 20,.1 -18,.15 0,.2 52,.4 48,.75 11|c 0 1,.15 0,.2 14,.4 13,.75 4|w 0 -44,.1 0,.4 0,.75 20|R 0 -9 7 9,.1 -4 6 8,.2 -13 8 0,.75 -7 7 0|L 0 5 -5 10,.1 -2 -6 8,.2 9 -8 0,.75 8 -6 0",
+            // Chain Fist: wound back and fired, the arm held out behind it
+            "h 0 13 7 35,.06 -4 15 33,.1 34 5 31,.6 34 5 31|l 0 20 -6 34,.06 25 -8 34,.12 8 -14 32|b 0 0 0,.08 1 0,.3 1 0,.34 0 0|g 0 0,.07 1,.4 .7|n 0 11,.06 2,.11 26,.6 24|w 0 20,.06 46,.11 -40,.6 -38|c 0 4,.06 6,.11 10|R 0 -7 7,.11 -10 8|L 0 8 -6,.1 14 -6",
+            // reeling one in, wound up for the Haymaker with it
+            "h 0 34 5 31,.05 30 6 31,.17 4 15 30,1.8 4 15 30|l 0 8 -14 32,.15 -6 -18 32|b 0 0 0,.04 1 0,.16 1 0,.2 0 0|g 0 .7,.18 1|n 0 24,.08 -6,.18 2|w 0 -38,.06 -20,.18 -46|c 0 10,.08 13,.18 9|R 0 -10 8,.15 -12 8|L 0 14 -6,.15 14 -7",
+            // pulled along to a heavy one (as far as .1 until you're there)
+            "h 0 34 5 33,.1 40 3 33,.17 4 15 30,1.8 4 15 30|l 0 8 -14 32,.1 -4 -17 26,.2 -6 -18 32|b 0 1 0,.15 1 0,.2 0 0|g 0 .7,.2 1|n 0 24,.05 44,.1 44,.2 2|p 0 0,.05 22,.1 22,.18 0|w 0 -38,.1 -30,.2 -46|c 0 10,.05 0,.1 0,.18 10|R 0 -10 8 0,.06 -19 6 7,.1 -19 6 7,.18 -12 8 0|L 0 14 -6 0,.06 -13 -6 5,.1 -13 -6 5,.18 14 -7 0",
+            // coming back empty
+            "h 0 34 5 31,.12 24 7 33,.17 10 9 34,.3 13 7 35|l 0 8 -14 32,.25 20 -6 34|g 0 .7,.25 0|n 0 24,.16 4,.3 11|w 0 -38,.16 26,.3 20|c 0 10,.3 4|R 0 -10 8,.3 -7 7|L 0 14 -6,.3 8 -6",
+            // Haymaker
+            "l 0 -6 -18 32,.03 -5 -19 33,.075 38 0 34,.3 35 4 32,.7 20 -6 34|h 0 4 15 30,.075 4 14 32,.7 13 7 35|b 0 0 0,.03 0 1,.12 0 1,.16 0 0|g 0 1,.3 .9,.6 0|n 0 2,.075 30,.3 26,.7 11|w 0 -46,.075 46,.3 50,.7 20|c 0 9,.075 10,.7 4|R 0 -12 8,.7 -7 7|L 0 14 -7,.07 19 -6,.7 8 -6",
+            // Counter Hammer: a hop, and both fists down
+            "h 0 13 7 35,.13 -3 4 56,.2 0 4 56,.26 25 4 8,.45 25 4 8,.75 13 7 35|l 0 20 -6 34,.13 -3 -4 56,.2 0 -4 56,.26 25 -4 8,.45 25 -4 8,.75 20 -6 34|b 0 0 0,.18 1 1,.27 1 1,.3 0 0|g 0 1,.45 1,.6 0|u 0 0,.07 0,.16 17,.21 15,.26 0"
+                + "|n 0 14,.06 28,.16 -22,.26 54,.45 50,.75 11|w 0 10,.13 0,.45 0,.75 20|c 0 6,.06 13,.15 -1,.26 15,.45 14,.75 4|R 0 -7 7 0,.07 -8 8 0,.16 -7 6 8,.26 -14 8 0,.75 -7 7 0|L 0 8 -6 0,.07 10 -7 0,.16 3 -6 8,.26 11 -8 0,.75 8 -6 0",
+        };
+        static readonly KtClip[] knClips = new KtClip[KnMoves.Length];
+        static KtClip KnClipOf(KnuckleMove m) => knClips[(int)m] ?? (knClips[(int)m] = new KtClip(KnMoves[(int)m]));
+
+        const float KnHigh = 54f;                       // how high you hang, the figure's units
+        const float KnFlySpeed = 1500f, KnWind = 0.1f;  // the gauntlet on its way out (Game.KnuckleChainWind; the host's lands when it touches, this at the middle)
+
+        // --- A player's pose now ----------------------------------------------------------------------------------------------
 
         struct KnTrail { public Vector3 At; public float T, E; }
 
-        /// The moves being shown: whose, their pose now, the effects so far.
-        internal sealed class KnShow
+        sealed class KnBody
         {
-            public int Who = 0;
-            public float T = 0f;  // its clock, s (the preview runs it)
-            public readonly float[] Now = new float[24];
-            public readonly List<KnMark> Marks = new List<KnMark>();
-            public readonly Dictionary<int, Vector3> Turned = new Dictionary<int, Vector3>();  // enemies tipped over: the way (x, y), how far (rad)
+            public readonly KtBody K = new KtBody();     // its pose, as the Katana's drawing asks for it
+            public KnuckleMove Move;
+            public int Count = -1;
+            public float At = 0f, Clock = -99f, Pace = 1f, Trip = 0f;  // the move: since when, how fast; pulled along: for how long
+            public float Lift = 0f, Fall = 0f, Feet = 0f;              // how high; falling how fast; how much its feet are the move's
+            public Vector3 Fist = Vector3.zero, Left = Vector3.zero;   // the right gauntlet in the arena, off on its chain; where it turned back
+            public bool Off = false;
+            public V2 Disp;
+            public float LeapAt = -9f;
+            public V2 LeapFrom;
+            public readonly List<KnTrail>[] Trails = { new List<KnTrail>(), new List<KnTrail>() };
         }
-        internal KnShow knPlay;
-        readonly KtBody knBody = new KtBody();
-        readonly List<KnTrail>[] knTrails = { new List<KnTrail>(), new List<KnTrail>() };
+        readonly Dictionary<int, KnBody> knBodies = new Dictionary<int, KnBody>();
 
         static readonly Rgba KnBlue = new Rgba(0.3f, 0.72f, 1f), KnHot = new Rgba(0.86f, 0.97f, 1f), KnSun = new Rgba(1f, 0.74f, 0.22f), KnSunHot = new Rgba(1f, 0.95f, 0.78f);
 
-        bool KnOn(Player p) => knPlay != null && p != null && p.Id == knPlay.Who && In3D;
+        bool KnHas(Player p) => fxOn && p != null && p.Weapon != null && p.Weapon.Id == WeaponId.ArcKnuckles && !p.Downed;
 
-        KtBody KnOf()
+        /// Moving this way, whole body: the 3D view.
+        bool KnOn(Player p) => KnHas(p) && In3D && WpReady && pwSalt == 0;
+
+        KnBody KnBodyOf(Player p) => knBodies.TryGetValue(unchecked(p.Id + pwSalt), out var b) && b.Clock == KnClock ? b : KnTick(p);
+
+        KtBody KnOf(Player p) => KnBodyOf(p).K;
+
+        float KnClock => pwSalt == 0 ? juiceClock : game.AnimT;  // (a menu preview has its own game's)
+
+        /// The right gauntlet's goal: the one the Chain Fist flies at or holds, else as far ahead as it goes.
+        Vector3 KnGoal(Player p, KnBody b)
         {
-            System.Array.Copy(knPlay.Now, knBody.Now, KtN);
-            knBody.Stepped = true; knBody.At = juiceClock;  // (its feet are the move's)
-            return knBody;
+            if (p.KnuckleTarget != 0 && game.Enemies.TryGetValue(p.KnuckleTarget, out var e))
+            {
+                V2 d = e.Disp - p.Disp, at = e.Disp - (d.Length > 1f ? d.Normalized() : V2.FromAngle(p.Aim)) * (e.Radius * 0.7f);
+                return new Vector3(at.X, at.Y, LiftOf(e) + Mathf.Max(12f, e.Radius * 0.95f));
+            }
+            V2 far = b.Move == KnuckleMove.Drag ? p.KnuckleDashTo + V2.FromAngle(p.Aim) * p.Def.BodyR : p.Disp + V2.FromAngle(p.Aim) * Game.KnuckleChainRange(p);
+            return new Vector3(far.X, far.Y, 22f);
+        }
+
+        KnBody KnTick(Player p)
+        {
+            int id = unchecked(p.Id + pwSalt);
+            if (!knBodies.TryGetValue(id, out var b))
+                knBodies[id] = b = new KnBody();
+            float now = KnClock, dt = now - b.Clock, u = p.Def.BodyR / 18f * MsHeroU;
+            var v = b.K.Now;
+            if (b.Count < 0 || dt > 0.3f || dt < 0f)
+            {
+                b.Move = KnuckleMove.None; b.Count = p.KnuckleCount; b.At = now - 9f; b.Pace = 1f;
+                b.Lift = b.Fall = b.Feet = 0f; b.Disp = p.Disp; b.Off = false;
+                foreach (var path in b.Trails)
+                    path.Clear();
+                for (int k = 0; k < KtN; k++)
+                    v[k] = KnClipOf(KnuckleMove.None).At(k, 0f, 0f);
+                dt = 0f;
+            }
+            if (p.KnuckleCount != b.Count || p.KnuckleMove == KnuckleMove.None && b.Move != KnuckleMove.None)
+            {
+                b.Count = p.KnuckleCount;
+                b.Move = p.KnuckleMove;
+                b.At = Mathf.Max(now - dt, now - 0.02f);
+                b.Pace = b.Move <= KnuckleMove.Hammer || b.Move >= KnuckleMove.Haymaker ? game.KnucklePace(p) : 1f;
+                b.Trip = Mathf.Max(Game.KnuckleDragMin, p.KnuckleDashTo.DistanceTo(p.Disp) / Game.KnuckleDragSpeed);
+                b.Left = b.Fist;
+                System.Array.Copy(v, b.K.From, KtN);
+                foreach (int k in KtRound)
+                    b.K.From[k] -= 360f * Mathf.Round(b.K.From[k] / 360f);
+            }
+            float s = now - b.At, t = s * b.Pace;
+            var c = KnClipOf(b.Move);
+            if (b.Move == KnuckleMove.Drag)
+                t = s < b.Trip ? 0.1f * s / b.Trip : 0.1f + s - b.Trip;
+            bool own = c.T[KtUp] != null && t <= c.End;
+
+            // how high
+            if (own)
+            {
+                b.Lift = c.At(KtUp, t, 0f);
+                b.Fall = 0f;
+            }
+            else if (p.KnuckleAir)
+            {
+                b.Lift = Mathf.MoveTowards(b.Lift, KnHigh, 340f * dt);
+                b.Fall = 0f;
+            }
+            else if (b.Lift > 0f)
+            {
+                b.Fall += 1500f * dt;
+                b.Lift = Mathf.Max(0f, b.Lift - b.Fall * dt);
+            }
+
+            // the pose: the move's, on to the guard once it's over, out of the one before
+            float over = b.Move == KnuckleMove.None ? 1f : KtSoft((t - c.End) / 0.2f), into = KtSoft(s / 0.045f), late = Mathf.Clamp01(s / 0.12f), up = Mathf.Clamp01(b.Lift / KnHigh), breath = Mathf.Sin(now * 2.6f);
+            var guard = KnClipOf(KnuckleMove.None);
+            for (int k = 0; k < KtN; k++)
+            {
+                float rest = guard.At(k, 0f, 0f);
+                if (k == KtHand + 2 || k == KtCrouch)
+                    rest += 0.35f * breath;
+                else if (k == KtLeft + 2)
+                    rest -= 0.35f * breath;
+                else if (k == KtFootR + 2 || k == KtFootL + 2)
+                    rest += (k == KtFootR + 2 ? 8f : 4f) * up;
+                else if (k == KtGrip && p.KnuckleArmed)
+                    rest = 0.6f + 0.3f * Mathf.Sin(now * 12f);
+                float at = c.At(k, t, rest);
+                bool round = k == KtYaw || k == KtPitch || k == KtRoll;
+                if (round)
+                    rest += 360f * Mathf.Round((at - rest) / 360f);
+                at += (rest - at) * over;
+                float by = c.T[k] == null && !round ? late : into;
+                v[k] = k == KtUp ? b.Lift : by >= 1f ? at : b.K.From[k] + (at - b.K.From[k]) * by;
+            }
+
+            // the gauntlet out on its chain
+            Vector3 hand = KtAt(v, p.Disp, p.Aim, u, KtV(v, KtHand));
+            b.Off = false;
+            if (b.Move == KnuckleMove.ChainFist && s > KnWind)
+            {
+                Vector3 goal = KnGoal(p, b);
+                KnFly(b, hand, goal, Mathf.Clamp01((s - KnWind) * KnFlySpeed / Mathf.Max(1f, (goal - hand).magnitude)));
+            }
+            else if (b.Move == KnuckleMove.Reel && s < Game.KnuckleReelTime + 0.04f)
+                KnFly(b, KnGoal(p, b), hand, KtSoft((s - Game.KnuckleReelTime + 0.03f) / 0.07f));
+            else if (b.Move == KnuckleMove.Drag && s < b.Trip + 0.06f)
+                KnFly(b, KnGoal(p, b), hand, KtSoft((s - b.Trip) / 0.06f));
+            else if (b.Move == KnuckleMove.Return && s < 0.17f)
+                KnFly(b, b.Left, hand, KtSoft(s / 0.17f));
+            else
+                b.Fist = hand;
+
+            // its feet: the move's own, unless you're walking and it's a punch you can throw on the way
+            if (dt > 0f)
+            {
+                bool walks = p.Disp.DistanceTo(b.Disp) > 40f * dt, rooted = b.Lift > 1f || own || b.Move == KnuckleMove.Drag && s < b.Trip + 0.1f;
+                float feet = b.Move == KnuckleMove.None && !rooted || t > c.End && !rooted ? 0f : rooted || !walks ? 1f : 0f;
+                b.Feet = Mathf.MoveTowards(b.Feet, feet, dt / 0.09f);
+                if (b.Move == KnuckleMove.Uppercut && t >= 0.15f && t - dt * b.Pace < 0.15f)
+                {
+                    b.LeapAt = now;
+                    b.LeapFrom = p.Disp;
+                }
+            }
+            b.K.Stepped = true;
+            b.K.At = juiceClock - 0.45f - 0.12f * (1f - b.Feet);  // (BmHero lets the feet go from .45 s on)
+            b.Clock = now; b.Disp = p.Disp;
+            foreach (var path in b.Trails)
+                while (path.Count > 0 && now - path[0].T > KnTrailLife)
+                    path.RemoveAt(0);
+            return b;
+        }
+
+        static void KnFly(KnBody b, Vector3 from, Vector3 to, float u)
+        {
+            b.Off = u < 1f || b.Move == KnuckleMove.ChainFist;
+            b.Fist = Vector3.Lerp(from, to, u);
+        }
+
+        void KnTrailAdd(KnBody b, int i, Vector3 at, float lit)
+        {
+            var path = b.Trails[i];
+            if (path.Count > 0 && path[path.Count - 1].T > b.Clock)
+                path.Clear();
+            if (path.Count == 0 || path[path.Count - 1].T < b.Clock)
+                path.Add(new KnTrail { At = at, T = b.Clock, E = lit });
         }
 
         // --- The gauntlets ----------------------------------------------------------------------------------------------------
@@ -65,15 +243,24 @@ namespace Arena
             return at;
         }
 
-        /// Both arms and gauntlets in the move's pose, and the paths their fists leave. False: not playing.
+        /// A place in the arena, in the figure's frame (KtAt, back).
+        static Vector3 KnLocal(float[] v, V2 at, float aim, float u, Vector3 p)
+        {
+            V2.Axes(aim, out V2 dir, out V2 side);
+            V2 d = new V2(p.x - at.X, p.y - at.Y);
+            return KtUnturn(v, new Vector3(d.Dot(dir) / u, d.Dot(side) / u, p.z / u - KtHips - v[KtUp])) + new Vector3(0f, 0f, KtHips);
+        }
+
+        /// Both arms and gauntlets in the move's pose, and the paths their fists leave. False: drawn as from above.
         bool KnFists(Player p)
         {
             if (!KnOn(p) || !WpPose(p.Disp, 1f, "Gauntlet", p))
                 return false;
-            var v = knPlay.Now;
+            var b = KnBodyOf(p);
+            var v = b.K.Now;
             float u = p.Def.BodyR / 18f * MsHeroU, charge = Mathf.Clamp01(v[KtGrip]);
+            bool gold = p.KnuckleArmed || p.KnuckleHooked || b.Move >= KnuckleMove.Haymaker || b.Move == KnuckleMove.Hammer;
             V2.Axes(p.Aim, out V2 dir, out V2 side);
-            side = new V2(-dir.Y, dir.X);
             for (int s = 1; s >= -1; s -= 2)
             {
                 Vector3 at = KnFist(p, v, s, out Vector3 way);
@@ -82,82 +269,117 @@ namespace Arena
                 if (thumb.y * s > 0f)
                     thumb = -thumb;
                 KtArm(s, at, thumb, u, dir, side);
-                float lit = v[s > 0 ? KtBlade : KtBlade + 1], hot = Mathf.Max(charge, lit * 0.8f);
-                Vector3 fist = at;
-                if (s > 0 && v[KtCut] > 0.5f)  // fired off on its chain
+                float lit = Mathf.Clamp01(v[s > 0 ? KtBlade : KtBlade + 1]), hot = Mathf.Max(charge, lit * 0.8f);
+                Vector3 fist = at, trail = KtAt(v, p.Disp, p.Aim, u, at + way * 7f);
+                if (s > 0 && b.Off)  // fired off on its chain
                 {
-                    fist = at + new Vector3(v[KtCut], 0f, 0f); way = Vector3.right;
-                    Vector3 a = KtArena(new Vector3(at.x, at.y, at.z - MsHeldZ), dir, side) * u, b = KtArena(new Vector3(fist.x - 9f, fist.y, fist.z - MsHeldZ), dir, side) * u;
-                    wpZ = a.z;
-                    WpChain(p.Disp + new V2(a.x, a.y), p.Disp + new V2(b.x, b.y), 1.5f, 6.4f, 1f, "ChainLink", b.z - a.z);
-                    wpZ = 0f;
+                    fist = KnLocal(v, p.Disp, p.Aim, u, b.Fist);
+                    trail = b.Fist;
+                    Vector3 on = fist - at;
+                    if (on.magnitude > 2f)
+                        way = on.normalized;
+                    Vector3 a = KtArena(new Vector3(at.x, at.y, at.z - MsHeldZ), dir, side) * u, e = fist - way * 9f, z = KtArena(new Vector3(e.x, e.y, e.z - MsHeldZ), dir, side) * u;
+                    if (on.magnitude > 12f)
+                    {
+                        wpZ = a.z;
+                        WpChain(p.Disp + new V2(a.x, a.y), p.Disp + new V2(z.x, z.y), 1.5f, 6.4f, 1f, "ChainLink", z.z - a.z);
+                        wpZ = 0f;
+                    }
                 }
-                wpHot = hot > 0.02f ? KnBlue.Mix(Rgba.White, 0.75f * hot).WithAlpha(1f) : default(Rgba);
+                wpHot = hot > 0.02f ? (gold ? KnSun : KnBlue).Mix(Rgba.White, (gold ? 0.4f : 0.75f) * hot).WithAlpha(1f) : default(Rgba);
                 var g = WpFind("Gauntlet", wpP.Kit);
                 if (g != null)
                     wpItems.Add(new WpItem { G = g, At = KtArena(new Vector3(fist.x, fist.y, fist.z - MsHeldZ), dir, side) * u, X = KtArena(way, dir, side), Roll = -0.6f * s, Px = u * KnBig, Sx = 1f, A = 1f, Mirror = s < 0, Tint = Rgba.White, Hot = wpHot });
                 wpHot = default(Rgba);
-                var path = knTrails[s > 0 ? 0 : 1];
-                if (path.Count > 0 && path[path.Count - 1].T > knPlay.T)
-                    path.Clear();
-                if (path.Count == 0 || path[path.Count - 1].T < knPlay.T)
-                    path.Add(new KnTrail { At = KtAt(v, p.Disp, p.Aim, u, fist + way * 7f), T = knPlay.T, E = lit });
-                while (path.Count > 0 && knPlay.T - path[0].T > KnTrailLife)
-                    path.RemoveAt(0);
+                KnTrailAdd(b, s > 0 ? 0 : 1, trail, lit);
             }
             WpDone();
             return true;
         }
         const float KnTrailLife = 0.13f, KnBig = 0.92f;
 
-        /// EnemyLean: one the moves have turned over, round its middle.
-        bool KnFoeLean(Enemy e)
-        {
-            if (knPlay == null || !knPlay.Turned.TryGetValue(e.Id, out var r) || Mathf.Abs(r.z) < 0.01f)
-                return false;
-            float c = Mathf.Cos(r.z), k = Mathf.Sin(r.z), mid = e.Radius * 1.1f;
-            V2 w = new V2(r.x, r.y);
-            Vector3 along = new Vector3(w.X * c, w.Y * c, -k), across = new Vector3(-w.Y, w.X, 0f), z = new Vector3(w.X * k, w.Y * k, c);
-            M3Lean(along * w.X - across * w.Y, along * w.Y + across * w.X, z, new Vector3(0f, 0f, mid) - z * mid);
-            return true;
-        }
-
         // --- What a blow leaves in the air ------------------------------------------------------------------------------------
 
-        /// With the Katana's trails: the fists' paths and the marks, the world's pass (what covers), then the glow's (what shines).
+        /// One effect of a move, drawn from its age.
+        struct KnMark
+        {
+            public Vector3 At, To;   // arena px, z up (To: where a link goes; how far up a hit's spikes point)
+            public float Size, Dir;
+            public int Seed;
+            public bool Gold;
+        }
+
+        /// With the Katana's trails: the fists' paths and what the blows left, the world's pass (what covers), then the glow's (what shines).
         void KnDraw(bool glow)
         {
-            if (knPlay == null || !Ef3D || !game.Players.TryGetValue(knPlay.Who, out var p))
-                return;
-            EfBegin(p.Disp);
-            for (int i = 0; i < 2; i++)
-                KnRibbon(knTrails[i], glow);
-            float charge = knPlay.Now[KtGrip];
-            if (charge > 0.05f)
-                for (int i = 0; i < 2; i++)
-                    if (knTrails[i].Count > 0)
-                        KnCrackle(knTrails[i][knTrails[i].Count - 1].At, 9f + 8f * charge, charge, 3, i * 31, glow);
-            EfEnd();
-            foreach (var m in knPlay.Marks)
+            foreach (var p in game.Players.Values)
             {
-                float a = knPlay.T - m.T;
-                if (a < 0f || a > 1.6f)
+                if (!KnOn(p))
                     continue;
-                EfBegin(new V2(m.At.x, m.At.y), Mathf.Max(1f, m.At.z));
-                switch (m.Look)
+                var b = KnBodyOf(p);
+                float charge = b.K.Now[KtGrip];
+                EfBegin(p.Disp);
+                for (int i = 0; i < 2; i++)
                 {
-                    case KnLook.Hit: KnHit(m, a, glow); break;
-                    case KnLook.Wave: KnWave(m, a, glow); break;
-                    case KnLook.SkyBolt: KnSkyBolt(m, a, glow); break;
-                    case KnLook.Cone: KnCone(m, a, glow); break;
-                    case KnLook.Fault: KnFault(m, a, glow); break;
-                    case KnLook.Clap: KnClap(m, a, glow); break;
-                    case KnLook.Shock: KnShock(m, a, glow); break;
-                    case KnLook.Leap: KnLeap(m, a, glow); break;
-                    case KnLook.Link: KnLinkBolt(m, a, glow); break;
+                    KnRibbon(b.Trails[i], glow, b.Move == KnuckleMove.Hammer || b.Move == KnuckleMove.Counter || b.Move == KnuckleMove.Haymaker);
+                    if (charge > 0.05f && b.Trails[i].Count > 0)
+                        KnCrackle(b.Trails[i][b.Trails[i].Count - 1].At, 9f + 8f * charge, charge, 3, i * 31 + p.Id, glow, p.KnuckleArmed || p.KnuckleHooked);
                 }
                 EfEnd();
+                if (b.Clock - b.LeapAt < 0.4f)
+                {
+                    var m = new KnMark { At = new Vector3(b.LeapFrom.X, b.LeapFrom.Y, 0f), Size = 64f, Seed = b.Count * 7 };
+                    EfBegin(b.LeapFrom);
+                    KnLeap(m, b.Clock - b.LeapAt, glow);
+                    EfEnd();
+                }
             }
+            foreach (var fx in FxOf(FxKind.KnuckleHit))
+                if (fx.Kind == FxKind.KnuckleHit)
+                    KnHitFx(fx, glow);
+            foreach (var fx in FxOf(FxKind.KnuckleSlam))
+                if (fx.Kind == FxKind.KnuckleSlam)
+                {
+                    var m = new KnMark { At = new Vector3(fx.Pos.X, fx.Pos.Y, 0f), Size = fx.Radius, Seed = KnSeed(fx), Gold = true };
+                    EfBegin(fx.Pos);
+                    KnWave(m, fx.T, glow);
+                    m.At.z = 8f; m.Size = 1.6f; m.To.z = 1f;
+                    KnHit(m, fx.T, glow);
+                    EfEnd();
+                }
+            foreach (var fx in FxOf(FxKind.KnuckleArc))
+                if (fx.Kind == FxKind.KnuckleArc)
+                {
+                    EfBegin((fx.Pos + fx.Pos2) * 0.5f, 18f);
+                    KnLinkBolt(new KnMark { At = new Vector3(fx.Pos.X, fx.Pos.Y, 19f), To = new Vector3(fx.Pos2.X, fx.Pos2.Y, 12f), Size = 1f, Seed = KnSeed(fx) }, fx.T, glow);
+                    EfEnd();
+                }
+        }
+
+        static int KnSeed(Effect fx) => (int)(fx.Pos.X * 3.1f + fx.Pos.Y * 7.7f + fx.Pos2.Y * 13f) & 0xffff;
+
+        /// A blow that connected (Game.KnuckleHitCue).
+        void KnHitFx(Effect fx, bool glow)
+        {
+            int code = (int)fx.Pos2.Y;
+            var move = (KnuckleMove)(code % 100);
+            bool air = code >= 100 && move != KnuckleMove.Uppercut;  // (that one starts on the floor)
+            if (move == KnuckleMove.Hammer || move == KnuckleMove.Counter)
+                return;  // (its shockwave is its look)
+            game.Players.TryGetValue((int)fx.Pos2.X, out var p);
+            V2 d = p != null ? fx.Pos - p.Disp : V2.Zero, way = d.Length > 1f ? d.Normalized() : new V2(1f, 0f), at = move == KnuckleMove.Thrown ? fx.Pos : fx.Pos - way * 9f;
+            float size = move == KnuckleMove.Jab ? 0.75f : move == KnuckleMove.Cross ? 1f : move == KnuckleMove.Uppercut ? 1.35f : move == KnuckleMove.Flurry ? 0.65f : move == KnuckleMove.Haymaker ? 1.9f : 1.1f;
+            var m = new KnMark { At = new Vector3(at.X, at.Y, air ? 58f : 23f), Size = size, Dir = way.Angle, Seed = KnSeed(fx), Gold = fx.Color.R > 0.8f, To = new Vector3(0f, 0f, move == KnuckleMove.Uppercut ? 2.2f : 0f) };
+            EfBegin(at, m.At.z);
+            KnHit(m, fx.T, glow);
+            if (move == KnuckleMove.ChainFist)
+                KnShock(new KnMark { At = m.At, To = new Vector3(22f, 0f, 0f), Size = 0.4f, Seed = m.Seed }, fx.T, glow);
+            else if (move == KnuckleMove.Haymaker)
+            {
+                m.Size = 90f;
+                KnClap(m, fx.T, glow);
+            }
+            EfEnd();
         }
 
         static int KnTick(float a, float per = 24f) => Mathf.FloorToInt(a * per);
@@ -165,8 +387,8 @@ namespace Arena
         static Rgba KnCore(KnMark m) => m.Gold ? KnSunHot : KnHot;
         static float KnUp(float u) { u = Mathf.Clamp01(u); return 1f - (1f - u) * (1f - u) * (1f - u); }
 
-        /// A fist's path, rounded between the frames: a broad blue streak, a white core.
-        void KnRibbon(List<KnTrail> path, bool glow)
+        /// A fist's path, rounded between the frames: a broad streak (gold behind the big ones), a white core.
+        void KnRibbon(List<KnTrail> path, bool glow, bool gold)
         {
             const int sub = 4;
             int n = path.Count;
@@ -187,11 +409,11 @@ namespace Arena
                 }
             }
             if (glow)
-                KnStrip(26f, KnBlue, 0.3f);
+                KnStrip(26f, gold ? KnSun : KnBlue, 0.3f);
             else
             {
-                KnStrip(15f, KnBlue, 0.6f);
-                KnStrip(6f, KnHot, 0.95f);
+                KnStrip(15f, gold ? KnSun : KnBlue, 0.6f);
+                KnStrip(6f, gold ? KnSunHot : KnHot, 0.95f);
             }
         }
         readonly List<KnTrail> knSmooth = new List<KnTrail>();
@@ -205,7 +427,7 @@ namespace Arena
             {
                 KnTrail q = knSmooth[i];
                 Vector3 d = knSmooth[Mathf.Min(knSmooth.Count - 1, i + 1)].At - knSmooth[Mathf.Max(0, i - 1)].At;
-                float left = Mathf.Clamp01(1f - (knPlay.T - q.T) / KnTrailLife), a = alpha * q.E * left;
+                float left = Mathf.Clamp01(1f - (juiceClock - q.T) / KnTrailLife), a = alpha * q.E * left;
                 if (d.sqrMagnitude > 0.02f)
                 {
                     Vector3 s = EfAcross(d);
@@ -225,7 +447,7 @@ namespace Arena
         /// Small arcs jumping about a point.
         void KnCrackle(Vector3 at, float r, float a, int n, int seed, bool glow, bool gold = false)
         {
-            int s = seed + KnTick(knPlay.T, 30f) * 17;
+            int s = seed + KnTick(juiceClock, 30f) * 17;
             Rgba c = gold ? KnSun : KnBlue, h = gold ? KnSunHot : KnHot;
             if (glow)
             {
@@ -256,7 +478,7 @@ namespace Arena
                 return;
             }
             EfPuff(at, m.At.z, (13f - 6f * u) * k, h.WithAlpha(0.95f * fade));
-            int seed = (int)(m.T * 997f);
+            int seed = m.Seed;
             for (int i = 0; i < 9; i++)
             {
                 float ang = i * MathX.Tau / 9f + EfNoise(seed + i), wide = 0.55f + 0.5f * EfNoise(seed + i * 3);
@@ -301,7 +523,7 @@ namespace Arena
             V2 at = new V2(m.At.x, m.At.y);
             float r = m.Size, u = Mathf.Clamp01(a / 0.34f), grow = KnUp(u), fade = 1f - u, cool = Mathf.Clamp01(1f - (a - 0.35f) / 0.9f);
             Rgba c = KnCol(m), h = KnCore(m);
-            int seed = (int)(m.T * 991f);
+            int seed = m.Seed;
             if (glow)
             {
                 EfPuff(at, 6f, r * (0.35f + 0.4f * grow), c.WithAlpha(0.75f * fade * fade));
@@ -350,100 +572,6 @@ namespace Arena
                 KnCrackle(new Vector3(at.X, at.Y, 8f), r * 0.75f, 1f - a / 0.25f, 7, seed, false, m.Gold);
         }
 
-        /// Lightning down out of the sky onto a point.
-        void KnSkyBolt(KnMark m, float a, bool glow)
-        {
-            float life = 0.36f;
-            if (a > life)
-                return;
-            float fade = 1f - a / life, flick = KnTick(a, 30f) % 3 == 1 ? 0.45f : 1f;
-            V2 at = new V2(m.At.x, m.At.y);
-            Rgba c = KnCol(m), h = KnCore(m);
-            int seed = (int)(m.T * 991f) + KnTick(a, 20f) * 13;
-            if (glow)
-            {
-                EfPillar(at, 60f * fade, 300f, c.WithAlpha(0.55f * fade * flick), 0.6f, m.At.z);
-                EfPuff(at, m.At.z, 46f * m.Size * fade + 8f, c.WithAlpha(0.8f * fade));
-                return;
-            }
-            Vector3 top = m.At + new Vector3(-26f, -14f, 300f);
-            EfBolt(top, m.At, 3.4f * fade + 0.6f, 15f, c.WithAlpha(0.6f * fade * flick), h.WithAlpha(flick * Mathf.Min(1f, fade * 1.6f)), seed, 11);
-            for (int i = 0; i < 3; i++)
-            {
-                Vector3 from = Vector3.Lerp(m.At, top, 0.25f + 0.2f * i);
-                EfBolt(from, from + new Vector3(45f * EfNoise(seed + i), 45f * EfNoise(seed + i * 3 + 1), -42f), 1.1f * fade + 0.2f, 8f, c.WithAlpha(0.4f * fade * flick), h.WithAlpha(0.8f * fade * flick), seed + i * 5, 5);
-            }
-            EfPuff(at, m.At.z, 15f * m.Size * fade, h.WithAlpha(fade));
-        }
-
-        /// A fan of lightning ahead: Size long, To.x wide (rad).
-        void KnCone(KnMark m, float a, bool glow)
-        {
-            const float life = 0.42f;
-            if (a > life)
-                return;
-            float u = a / life, fade = 1f - u, grow = KnUp(a / 0.12f), wide = m.To.x;
-            V2 at = new V2(m.At.x, m.At.y);
-            Rgba c = KnCol(m), h = KnCore(m);
-            int seed = (int)(m.T * 991f) + KnTick(a, 22f) * 19;
-            if (glow)
-            {
-                EfPuff(at + V2.FromAngle(m.Dir) * (m.Size * 0.4f), m.At.z, m.Size * 0.6f * grow, c.WithAlpha(0.5f * fade * fade));
-                return;
-            }
-            for (int i = 0; i < 9; i++)
-            {
-                float g = m.Dir + wide * (i / 8f - 0.5f) + 0.07f * EfNoise(seed + i), len = m.Size * grow * (0.85f + 0.2f * EfNoise(seed + i * 3));
-                V2 q = at + V2.FromAngle(g) * len;
-                EfBolt(m.At, new Vector3(q.X, q.Y, Mathf.Max(3f, m.At.z * 0.65f + 12f * EfNoise(seed + i * 7))), 2.1f * fade + 0.3f, 9f, c.WithAlpha(0.5f * fade), h.WithAlpha(Mathf.Min(1f, 1.5f * fade)), seed + i * 29, 8);
-            }
-            for (int k = 0; k < 3; k++)
-            {
-                float g = KnUp((a - 0.04f * k) / 0.22f);
-                if (g > 0f)
-                    EfWave(at, m.Size * g * (1f - 0.12f * k), 34f * fade, (k == 0 ? h : c).WithAlpha(0.75f * fade), 20, m.Dir - wide * 0.5f, wide, 0.2f);
-            }
-        }
-
-        /// The floor torn open in a line: slabs jump up one after another with light between them. Size long.
-        void KnFault(KnMark m, float a, bool glow)
-        {
-            V2.Axes(m.Dir, out V2 dir, out V2 side);
-            V2 at = new V2(m.At.x, m.At.y);
-            Rgba c = KnCol(m), h = KnCore(m);
-            int seed = (int)(m.T * 991f), n = Mathf.RoundToInt(m.Size / 21f);
-            for (int i = 0; i < n; i++)
-            {
-                float b = a - 0.022f * i, x = 26f + 21f * i;
-                if (b < 0f)
-                    continue;
-                float up = KnUp(b / 0.09f) * (1f - Mathf.Clamp01((b - 0.55f) / 0.4f)), hot = Mathf.Clamp01(1f - b / 0.5f), k = 0.65f + 0.55f * i / n;
-                V2 o = at + dir * x + side * (4f * EfNoise(seed + i));
-                if (glow)
-                {
-                    EfPillar(o, 34f * k, 62f * k * hot, c.WithAlpha(0.6f * hot * hot), 0f);
-                    continue;
-                }
-                EfDown();
-                Line(o - dir * 13f, o + dir * 13f, 9f * k, new Rgba(0.015f, 0.02f, 0.035f, 0.95f * Mathf.Clamp01(up * 3f)));
-                Line(o - dir * 13f, o + dir * 13f, 3.5f * k, c.Mix(h, hot).WithAlpha(Mathf.Clamp01(up * 2f)));
-                EfUp();
-                if (up > 0.02f)
-                    for (int s = -1; s <= 1; s += 2)
-                    {
-                        V2 f = o + side * (s * 8f * k), t = o + side * (s * (17f + 5f * EfNoise(seed + i * 3 + s)) * k) + dir * (9f * EfNoise(seed + i * 5 + s));
-                        EfCrystal(new Vector3(f.X, f.Y, -4f), new Vector3(t.X, t.Y, (31f + 11f * EfNoise(seed + i * 7 + s)) * k * up), 8.5f * k, new Rgba(0.1f, 0.12f, 0.17f), new Rgba(0.33f, 0.37f, 0.46f), 0.5f, 0.9f, 0.25f, 4);
-                    }
-                if (hot > 0.05f)
-                {
-                    int q = seed + i * 7 + KnTick(b, 26f) * 11;
-                    EfBolt(new Vector3(o.X, o.Y, 2f), new Vector3(o.X + 16f * EfNoise(q), o.Y + 16f * EfNoise(q + 3), 52f * k), 1.5f * hot, 7f, c.WithAlpha(0.5f * hot), h.WithAlpha(hot), q, 5);
-                }
-                if (b < 0.6f)
-                    EfPuff(o + side * (12f * EfNoise(seed + i * 9)), 8f + 30f * b, 13f + 16f * b, new Rgba(0.5f, 0.52f, 0.58f, 0.34f * (1f - b / 0.6f)));
-            }
-        }
-
         /// Two gauntlets meeting: rings running ahead one inside the other, standing up.
         void KnClap(KnMark m, float a, bool glow)
         {
@@ -466,7 +594,7 @@ namespace Arena
                     KnRing(m.At + way * (m.Size * g), (across * 0.8f + way * 0.6f).normalized, up, 10f + m.Size * 0.36f * g, 5f * fade, c.WithAlpha(0.75f * fade), h.WithAlpha(0.95f * fade));
             }
             EfPuff(at, m.At.z, 22f * fade, h.WithAlpha(fade));
-            KnCrackle(m.At, 44f, fade, 6, (int)(m.T * 991f), false, m.Gold);
+            KnCrackle(m.At, 44f, fade, 6, m.Seed, false, m.Gold);
         }
 
         /// Arcs left crawling over something hit, Size s long, `To.x` px round.
@@ -484,7 +612,7 @@ namespace Arena
                 return;
             float fade = 1f - a / life;
             V2 at = new V2(m.At.x, m.At.y);
-            int seed = (int)(m.T * 991f) + KnTick(a, 24f) * 7;
+            int seed = m.Seed + KnTick(a, 24f) * 7;
             if (glow)
             {
                 EfPillar(at, 44f * fade, m.Size, KnBlue.WithAlpha(0.6f * fade), 0f);
@@ -504,7 +632,7 @@ namespace Arena
             if (a > life)
                 return;
             float fade = 1f - a / life;
-            int seed = (int)(m.T * 991f) + (int)m.To.y + KnTick(a, 24f) * 7;
+            int seed = m.Seed + (int)m.To.y + KnTick(a, 24f) * 7;
             if (glow)
             {
                 EfBar(m.At, m.To, 20f, 20f, KnCol(m).WithAlpha(0.35f * fade), KnCol(m).WithAlpha(0.35f * fade));

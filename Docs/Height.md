@@ -12,7 +12,7 @@ A heavy finisher throws enemies in the air. While one is up, **any** teammate's 
 
 | Rule | As built |
 |---|---|
-| Who launches | One move each: **Warhammer** full-charge slam · **Greatsword** Full Moon (Eclipse then catches them in the air: about 10% more damage over the whole chain) · **Quarterstaff** Lantern Slam · **Arc Knuckles** the last blow of a chain (Quake Punch, Rocket Punch) · **Blood Brawler** Uppercut and Double Rise, as now |
+| Who launches | One move each: **Warhammer** full-charge slam · **Greatsword** Full Moon (Eclipse then catches them in the air: about 10% more damage over the whole chain) · **Quarterstaff** Lantern Slam · **Arc Knuckles** the Rising Uppercut (you go up with them) · **Blood Brawler** Uppercut and Double Rise, as now |
 | Time in the air | **0.7 s** (Full Moon 0.95 s, so the Eclipse reaches them), stunned (it can't move, shoot or hurt you by touch) |
 | Follow-up | **+25% damage** from anyone (the Blood Brawler's number now). A small "airborne" mark over it, and one clear sound |
 | Can't be launched | Heavies, bosses and what never moves (eggs, wells, portals): they take the hit and stay down |

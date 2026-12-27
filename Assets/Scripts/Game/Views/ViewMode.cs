@@ -144,20 +144,6 @@ namespace Arena
             return ViewHalf();
         }
 
-        /// A direction on the screen (x right, y up) as an arena direction through a camera view's camera (false: Top-down,
-        /// the flat view's math applies). Arc Knuckles' wheel (ArcKnucklesWheel.cs).
-        bool ViewScreenDir(V2 screen, out V2 dir)
-        {
-            dir = default(V2);
-            if (!pvView || !pvCamReady)
-                return false;
-            V2 f = new V2(pvFwd.x, pvFwd.y), r = new V2(pvRight.x, pvRight.y);
-            if (f.Length < 1e-3f || r.Length < 1e-3f)
-                return false;
-            dir = (f.Normalized() * screen.Y + r.Normalized() * screen.X).Normalized();
-            return true;
-        }
-
         /// Where the pointer aims on the screen in a camera view (GL pixels, y up): first person's crosshair in the middle,
         /// the 3D view's pointer.
         V2 ViewPointerPx => viewNow == ViewMode.FirstPerson ? new V2(UnityEngine.Screen.width / 2f, UnityEngine.Screen.height / 2f) : MouseScreen;

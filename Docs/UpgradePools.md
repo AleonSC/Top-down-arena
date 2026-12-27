@@ -172,14 +172,14 @@ sharpens what the weapon already does and doesn't repeat a general card (damage,
 | Twin Blades | Whirling Sabres | The thrown sabres follow the cursor 25% longer and hit 30% harder |
 | Greatsword | Lunar Arc | The thrown sword (Moonwheel) flies 25% farther and hits 30% harder |
 | Rapier | Duelist's Edge | Each thrust skewers 1 more bullet, and Tempo holds 0.5 s longer |
-| Arc Knuckles | Live Wire | The Rocket Dash reaches 25% farther, and the Twin Hammer stuns 0.3 s longer |
+| Arc Knuckles | Live Wire | Chain Fist reaches 25% farther, and the Meteor Hammer and Counter Hammer stun 0.3 s longer |
 
 Built (owner approved all ten): in `Game.KnightCards`, each with `Weapons = { its weapon }`. Hooks: `Game.HammerR`
 (the slam and its charge outline, `WorldShots.cs`), the Breaching Thrust's `Knock` and `LanceBump` / `LanceWallImpact`,
 the Halberd's reach and `sweep`, the Quarterstaff's `HealPerHit` and `StaffGainMult`, `LightLanded` (`Player.LightCarry`
 keeps the fraction) and `LandSunlance`, `AddZone` for every `ZoneKind.Incense` cloud, `HostTwinFang` and `FangHurt`,
 `TickRapier`'s grace and the Rapier's skewer cap,
-`KnuckleLockTarget` / `HostRocketDash` (and the reticle in `ArcKnucklesLook.cs`) and the Twin Hammer's stun.
+`KnuckleChainRange` (and the reticle in `ArcKnucklesLook.cs`) and the hammers' stun.
 Test: suite `abilitycards`, its Knight weapon checks.
 
 ### Step 8: Ninja weapon cards (built, protocol 315)

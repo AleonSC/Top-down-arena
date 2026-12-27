@@ -105,7 +105,7 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 | Twin Blades | Dps | 0.18 s | 16 | - | 90 | 98 | Primary Fire: A five-step sabre combo that carries you forward and ends in a crescent wave.  Alternative Fire: Hurl both sabres to cross at your cursor and fly back. |
 | Greatsword | Dps | 0.5 s | 40 | - | 125 | 87 | Primary Fire: A ten-step sword combo that drags in, stuns, leaps, throws enemies in the air and ends in a golden lance.  Alternative Fire: Throw the sword spinning to your cursor and back. |
 | Rapier | Dps | 0.48 s | 18 | - | 130 | 85 | Primary Fire: Fast thrusts at the nearest enemy that skewer bullets and build Tempo.  Alternative Fire: Spend Tempo on a Flourish: a whipping blade that throws crescent waves. |
-| Arc Knuckles | Dps | 0.24 s | 22 | - | 80 | 49 | Primary Fire: Brawl stance: a Pull Punch opens a click wheel; click its sides to send punches and dashes that way, then pin, barrage and quake them into the air.  Alternative Fire: Swap to the Rocket stance: Rocket Dash, Flurry, Grab & Throw, Rocket Punch, one click each. |
+| Arc Knuckles | Dps | 0.24 s | 22 | - | 80 | 89 | Primary Fire: Sky Breaker: jab, cross, an uppercut that takes the group up in the air with you, a flurry up there, then both fists down like a meteor.  Alternative Fire: Chain Fist, any time, even in mid-air: your gauntlet flies out on its chain and reels an enemy in (or you, to a heavy one). Your next punch throws it through the others. |
 
 ### Ninja
 

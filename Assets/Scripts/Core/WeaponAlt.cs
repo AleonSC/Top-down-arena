@@ -28,7 +28,7 @@ namespace Arena
         public const byte Mine = 22;              // tank Alt (TankAlts.cs)
         public const byte Gas = 23;               // tank Alt (TankAlts.cs)
         public const byte FumaStance = 24;        // Fuma Shuriken: stance switch
-        public const byte KnuckleStance = 25;     // Arc Knuckles: stance
+        public const byte ChainFist = 25;         // Arc Knuckles: Chain Fist
         public const byte Lock = 26;              // Twin Rifle Auto: lock
         public const byte Spin = 27;              // Out of Ammo: spin
         public const byte Both = 28;              // Double Barrel: both barrels
