@@ -1,8 +1,8 @@
 #!/bin/bash
-# The Mender's Bow's mocked-up looks (Tools/Blender/weapon_bow_looks.py) in the real 3D view, beside the one in the game.
+# The Mender's Bow's other looks (Tools/Blender/weapon_bow_looks.py) in the real 3D view, beside the one in the game.
 #   Tools/Preview/bowlooks.sh <looks' folder> [<look> ...]   -> out/bow-<look>.png (at rest | drawn | side on | full draw in play); `now`: today's bow
 # Needs what gpu.py needs (HANDOFF.md, section 3).
-here="$(cd "$(dirname "$0")" && pwd)"; looks="$(cd "$1" && pwd)"; shift; [ $# = 0 ] && set -- now medic hardlight caduceus heartwood
+here="$(cd "$(dirname "$0")" && pwd)"; looks="$(cd "$1" && pwd)"; shift; [ $# = 0 ] && set -- now leafwood hardlight caduceus heartwood
 export GPU=1 VIEW=3d NINJA=0 NOHUD=1 NOOFFER=1
 cd "$here"; shopt -s globstar; mkdir -p out; R=../../Assets/Scripts; exe="bowlooks.$$.exe"; trap 'rm -f "out/$exe"' EXIT
 mcs -langversion:7.2 -nowarn:414,168,1717,169,649,219,618 -out:"out/$exe" Stubs.cs Shot*.cs $R/Core/*.cs $R/Game/**/*.cs > "out/$exe.log" 2>&1 || { grep error "out/$exe.log"; exit 1; }

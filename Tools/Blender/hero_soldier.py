@@ -70,9 +70,12 @@ def gear(r, base):
 
 
 def quiver():
-    q = lathe([(0, 1.4), (0.4, 2.2), (15.5, 2.8), (16.2, 3.0), (16.4, 2.5), (15.0, 2.2)], LEATHER, 13, True, False); q.add(*[lathe([(x, 2.45 + 0.03 * x), (x + 0.2, 2.75 + 0.03 * x), (x + 1.0, 2.8 + 0.03 * x), (x + 1.2, 2.45 + 0.03 * x)], on(GOLD if x > 10 else LEATHERDK, 0.4), 13, False, False) for x in (1.4, 7.4, 13.6)])
+    """The Mender's Bow's: an olive tube with white panels and lit crosses, like the bow (weapon_soldier.py)."""
+    shell_, od, gun, green = hx(0xe9eef0, 0.4), hx(0x59603f, 0.25), hx(0x2a3038, 0.6), lit(0.30, 1.0, 0.55)
+    q = lathe([(0, 1.4), (0.4, 2.2), (15.5, 2.8), (16.2, 3.0), (16.4, 2.5), (15.0, 2.2)], od, 13, True, False); q.add(*[lathe([(x, 2.45 + 0.03 * x), (x + 0.2, 2.75 + 0.03 * x), (x + 1.0, 2.8 + 0.03 * x), (x + 1.2, 2.45 + 0.03 * x)], gun, 13, False, False) for x in (1.4, 13.6)])
+    q.add(lathe([(4.6, 2.5), (4.8, 2.85), (11.4, 3.05), (11.6, 2.7)], shell_, 13, False, False)); q.add(*[cross(1.5, 0.3, green, 0.34).aim((8.1, 3.0 * math.cos(a), 3.0 * math.sin(a)), (0, math.cos(a), math.sin(a)), (1, 0, 0)) for a in ang(4)])
     for i, (y, z) in enumerate(((-1.0, 0.5), (0.9, 0.9), (0.2, -1.1), (-1.3, -0.8), (1.4, -0.5))):
-        m = Mat(0.62, 1.0, 0.80, 0.2) if i % 2 == 0 else WHITE; q.add(rod((9, y * 0.8, z * 0.8), (20.5 + 0.5 * i, y * 1.25, z * 1.25), 0.22, ROPE, 5))
+        m = green.but(glow=False) if i % 2 == 0 else shell_; q.add(rod((9, y * 0.8, z * 0.8), (20.5 + 0.5 * i, y * 1.25, z * 1.25), 0.22, gun, 5))
         for a in (0, tau / 3, 2 * tau / 3): d = np.array([0, math.cos(a), math.sin(a)]); p = np.array([17.2 + 0.5 * i, y * 1.15, z * 1.15]); s = Part([p, p + d * 0.95 + (0.8, 0, 0), p + d * 0.95 + (3.0, 0, 0), p + (3.6, 0, 0)], [(0, 1, 2, 3), (3, 2, 1, 0)], m); q.add(s)
     return q.aim((-14.4, 3.6, 17.4), (-0.10, 0.24, 1.0), (1, 0, 0))
 

@@ -447,7 +447,7 @@ With your own Revolver, the hammer, the whip and the fan's chambers show under y
 held gun shows its hammer pulled back, gold-tipped when it's cocked. With **Visual effects** on, the gun kicks back and its
 cylinder clicks round on every shot, a flash and drifting smoke leave the muzzle and a brass casing flips out (the
 Gunslinger's shot is a bigger, orange flash). The Mender's
-Bow is drawn 30% bigger (a dark-outlined limb with gold tips and a green grip wrap) with a quiver on your back: its limbs
+Bow is drawn 30% bigger (a field medic's compound bow: olive limbs, white panels with lit green crosses, a cam at each tip) with a matching quiver on your back: its limbs
 bend as you draw, its arrowhead glints near full draw, a gold ring pops at full draw and the bow glows gold and trembles
 while the Focus meter is up; on release the string snaps and a ring of light flies off (gold for a Focus shot), and your
 hand pulls a fresh arrow from the quiver and swings it over your shoulder onto the string. A Focus shot flashes a gold

@@ -1,42 +1,31 @@
-"""Mockup: four new looks for the Mender's Bow, to pick from (nothing in the game uses them yet). `python weapon_bow_looks.py <folder>` writes
+"""The Mender's Bow's other looks: the first one and three mockups (nothing in the game uses them; the one it has is weapon_soldier.py's bow()). `python weapon_bow_looks.py <folder>` writes
 <folder>/<look>/Assets/Resources/Models/WeaponsSoldier.bytes for each, with only the bow in it; Tools/Preview/bowlooks.sh draws them.
 Same groups and frame as weapon_soldier.py's bow(): the grip upright at 0, a limb up from it to its nock near (-5, 0, 19), an arrow with its head at 0,
 a string 10 long. The game bends, mirrors and draws them, so any of these can take the old one's place."""
 import os, sys
 from weapon_soldier import *
 
-SHELLW = hx(0xe9eef0, 0.5); SHELLG = hx(0xb4c0c6, 0.5); GREEN = lit(0.30, 1.0, 0.55); LIGHT = lit(0.55, 1.0, 0.82); CORE = lit(0.92, 1.0, 0.97)
+SHELLG = hx(0xb4c0c6, 0.5); LIGHT = lit(0.55, 1.0, 0.82); CORE = lit(0.92, 1.0, 0.97)
 BARK = hx(0x5a4029, 0.2); BARKDK = hx(0x3a2818, 0.15); SAP = lit(0.55, 1.0, 0.55); LEAF = hx(0x4f9a58, 0.3); LEAFLT = hx(0x9be08d, 0.35); PETAL = hx(0xffe3ee, 0.4)
 SCALE = hx(0x2f8f6a, 0.8); SCALELT = hx(0x7fe0b4, 0.9)
 bend = lambda x, y, z: min(1, max(0, (z - 4) / 15))
 
 
-def post(prof, n=10): return turned(prof, n).turn('y', -pi / 2)
-
-
 def limb_path(k, belly=1.2, back=6.4, flick=1.1): return [(belly * math.sin(pi * v * 0.9) - back * v * v + flick * max(0, v - 0.82) / 0.18, 0, 4 + 15 * v) for v in np.linspace(0, 1, k)]
 
 
-def crosses(s, x, z, off, m=GREEN): return Part().add(*[cross(s, 0.16, m).turn('z', k * pi / 2).move(x, k * off, z) for k in (-1, 1)])
-
-
-def fletch(m, n=3, x=-20.0, h=1.6): return Part().add(*[flat([(x, 0.1), (x - 0.6, h), (x + 2.2, h), (x + 3.8, 0.1)], 0.12, m).turn('x', t) for t in ang(n)])
-
-
-def medic():
-    """A compound bow out of a field medic's pack: an olive riser, white panels with lit crosses, cams, a stabiliser."""
-    q = post([(-4.2, 1.35, RUBBER), (-3.6, 1.6), (3.6, 1.6), (4.2, 1.35)]); q.add(ribs(0, 1, 0, 0, 0.01, 0.01, RUBBER, 1))
-    for s in (-1, 1):
-        q.add(side([(-1.2, s * 3.8), (1.6, s * 3.8), (4.8, s * 6.2), (4.4, s * 10.4), (0.9, s * 11.0), (1.0, s * 7.2), (-0.8, s * 5.2)], 2.8, SHELLW, 0.45), side([(-0.9, s * 4.0), (1.3, s * 4.0), (2.2, s * 4.9), (0.2, s * 5.3)], 3.1, OD, 0.15), side([(1.1, s * 9.4), (4.5, s * 9.2), (4.3, s * 10.5), (1.1, s * 11.0)], 3.1, OD, 0.15))
-    q.add(crosses(1.5, 2.8, 7.3, 1.4), crosses(1.5, 2.8, -7.3, 1.4), bolts([((2.7, s * 1.55, z), (0, s, 0)) for s in (-1, 1) for z in (10.0, -10.0)]))
-    q.add(barrel(1.0, 9.0, 0.5, GUNLT, 0, -4.6, 8, 0.3), turned([(8.4, 0.6, GUNDK), (8.7, 0.95), (10.0, 0.95), (10.2, 0.6, GREEN), (10.5, 0.05)], 12, (0, 0, -4.6)))
-    q.add(hoop((3.4, 0, 4.6), X, 1.15, 0.22, GUNLT, 14, 4), ball((3.4, 0, 4.6), 0.34, GREEN, 6, 4), tube([(-4.4, 0.8, 4), (-4.4, -0.8, -4)], 0.16, GUNLT, 4, up=(0, 1, 0)))
-    k = R(9, 5); path = [(2.2 - 6.8 * v ** 1.5, 0, 8.6 + 9.6 * v) for v in np.linspace(0, 1, k)]; l = Part()
-    for s in (-1, 1): l.add(tube([(x, s * 0.95, z) for x, _, z in path], [1.15 - 0.35 * v for v in np.linspace(0, 1, k)], OD, 6, up=(0, 1, 0), flat=0.6), tube([(x + 0.7, s * 0.95, z) for x, _, z in path[1:-1]], 0.24, SHELLW, 4, up=(0, 1, 0)))
-    l.add(box((2.0, 0, 9.0), (1.3, 1.9, 0.9), GUN, 0.3)); wheel = turned([(-0.55, 0.05, GUNLT), (-0.55, 2.0), (-0.2, 2.3, GUN), (0.2, 2.3), (0.55, 2.0, GUNLT), (0.55, 0.05)], 16).turn('z', pi / 2).move(-4.5, 0, 18.0)
-    l.add(wheel, hoop((-4.5, 0, 18.0), (0, 1, 0), 1.35, 0.7, GREEN, 16, 4, flat=0.95), tube([(-4.4, 0.8, 16.6), (-4.4, 0.8, 4)], 0.16, GUNLT, 4, up=(0, 1, 0)))
-    a = turned([(-20, 0.34, CARD), (-4.4, 0.34)], 7); a.add(turned([(-5.0, 0.3, GUNLT), (-4.8, 0.85), (-4.4, 0.85), (-4.4, 0.75, GREEN), (-2.2, 0.75), (-2.2, 0.85, GUNLT), (-1.8, 0.85), (-1.5, 0.35), (0.6, 0.05)], 9), fletch(SHELLW))
-    return dict(BowGrip=q, BowLimb=(l, bend), BowArrow=a, BowString=turned([(0, 0.2, WHITE), (10, 0.2)], 5))
+def leaf_bow():
+    """The first one: a wooden bow with gold and leaves."""
+    # the grip upright at 0; a limb up from it, its tip 19 up and 5.5 back (its weight: how far up it), the string's nock at its end; an arrow, its head at 0
+    q = turned([(-4.4, 0.9, WOODDK), (-3.6, 1.4, LEATHER), (3.6, 1.4), (4.4, 0.9, WOODDK)], 10).turn('y', -pi / 2); q.add(*[turned([(x - 0.3, 1.45, LEATHERDK), (x + 0.3, 1.45)], 10).turn('y', -pi / 2) for x in np.linspace(-3, 3, 5)] if fine() else [])
+    for s in (-1, 1): q.add(turned([(-0.5, 1.4, GILT), (-0.3, 1.8), (0.3, 1.8), (0.5, 1.4)], 10).turn('y', -pi / 2).move(0, 0, s * 4.1), cabochon((1.3, 0, s * 2.0), X, 0.6, MINT, GILT, 0.8))
+    q.add(box((1.2, 1.5, 0.6), (1.4, 0.5, 0.35), GILT, 0.15)); k = R(9, 5); u = np.linspace(0, 1, k); path = [(1.2 * math.sin(pi * v * 0.9) - 6.4 * v * v + (2.2 * max(0, v - 0.82) / 0.18 * 0.5), 0, 4 + 15 * v) for v in u]
+    l = tube(path, [1.35 - 0.8 * v for v in u], WOOD, 8, up=(0, 1, 0), flat=0.72); l.add(tube([(x + 0.9 - 0.5 * v, 0, z) for (x, _, z), v in zip(path, u)], [0.4 - 0.2 * v for v in u], GILT, 5)); l.add(ball(path[-1], 0.75, GILT, 8, 5))
+    for v in (0.25, 0.55): i = int(v * (k - 1)); l.add(turned([(-0.6, 1.2 - 0.6 * v, GILTDK), (0.6, 1.2 - 0.6 * v)], 8).turn('y', -pi / 2).move(*path[i]))
+    l.add(leaf(6.0, 1.9, hx(0x4f8a5c, 0.3), hx(0x86c48a, 0.3)).aim((path[2][0], 0, path[2][2]), (-0.5, 0.35, 0.8), (1, 0, 0)), leaf(5.0, 1.6, hx(0x4f8a5c, 0.3), hx(0x86c48a, 0.3)).aim((path[2][0], 0, path[2][2] + 1), (-0.5, -0.35, 0.8), (1, 0, 0)))
+    a = turned([(-20, 0.3, WOODLT), (-1.6, 0.3)], 6); a.add(turned([(-2.2, 0.35, GILT), (-1.8, 0.95), (0.8, 0.05)], 4), ball((-2.6, 0, 0), 0.6, MINT, 7, 5))
+    for t in ang(3): a.add(flat([(-20.0, 0.1), (-20.6, 1.6), (-17.8, 1.6), (-16.2, 0.1)], 0.12, hx(0x9fe6c6, 0.2)).turn('x', t))
+    return dict(BowGrip=q, BowLimb=(l, lambda x, y, z: min(1, max(0, (z - 4) / 15))), BowArrow=a, BowString=turned([(0, 0.2, WHITE), (10, 0.2)], 5))
 
 
 def hardlight():
@@ -87,7 +76,7 @@ def heartwood():
     return dict(BowGrip=q, BowLimb=(l, bend), BowArrow=a, BowString=turned([(0, 0.2, SAP), (10, 0.2)], 5))
 
 
-LOOKS = dict(medic=medic, hardlight=hardlight, caduceus=caduceus, heartwood=heartwood)
+LOOKS = dict(leafwood=leaf_bow, hardlight=hardlight, caduceus=caduceus, heartwood=heartwood)
 
 if __name__ == '__main__':
     for n in sys.argv[2:] or LOOKS:

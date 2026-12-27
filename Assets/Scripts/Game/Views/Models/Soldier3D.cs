@@ -317,7 +317,7 @@ namespace Arena
             }
             if (p.Weapon.Id == WeaponId.MendersBow)  // the quiver over the shoulder, fletchings out of its top
             {
-                M3Tube(new Vector3(-11f, 3.5f, 13f), new Vector3(-12.5f, 6.5f, 30f), 2.4f, 2.6f, 8, MWood);
+                M3Tube(new Vector3(-11f, 3.5f, 13f), new Vector3(-12.5f, 6.5f, 30f), 2.4f, 2.6f, 8, Hx(0x59603f));
                 for (int i = 0; i < 3; i++)
                     M3Box(-12.6f + i * 0.6f, 5.4f + i * 1.1f, 31.5f, 0.4f, 0.4f, 1.8f, i == 1 ? Hx(0x9dffcf) : MWhite, false);
             }
