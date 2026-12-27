@@ -11,6 +11,8 @@ namespace Arena
     /// Preview: `GATE=0.3 GATEAGE=30 WALLBOSS=<boss> GPU=1 VIEW=3d` (ShotBossGate.cs), or gateclip.py.
     public partial class ArenaApp
     {
+        static readonly Rgba GgCyan = new Rgba(0.373f, 0.941f, 1f), GgPink = new Rgba(1f, 0.22f, 0.72f);
+
         const float GcNear = 245f, GcFar = 420f, GcFills = 90f;  // how far it reaches as the gate opens, once it has waited GcCreep seconds, and more with the team in
         const float GcCreep = 20f;
         const float GcHum = 2.4f, GcFront = 620f;     // seconds from one hum to the next; px a second its front runs out
@@ -202,6 +204,13 @@ namespace Arena
                 GgBar(at.X - w * 0.5f, y, w, 5f, GgCyan.WithAlpha(a));
                 GgBar(at.X - w * 0.5f + 7f, y + 5f, w, 3f, GgPink.WithAlpha(a * 0.8f));
             }
+        }
+
+        /// A piece of broken floor, unless there's no floor there.
+        void GgBar(float x, float y, float w, float h, Rgba c)
+        {
+            if (!FloorTileOnHole(x + w * 0.5f, y + h * 0.5f, 3f))
+                FillRect(x, y, w, h, c);
         }
     }
 }

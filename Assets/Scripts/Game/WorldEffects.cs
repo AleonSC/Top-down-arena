@@ -362,7 +362,7 @@ namespace Arena
 
         void DrawFxKatanaHop(Effect fx, float f, float t)
         {
-            return;  // all light (KatanaLook.cs DrawKatanaGlow); the Burst's glitching ground is DrawGroundGlitches
+            return;  // all light (KatanaLook.cs DrawKatanaGlow); the Burst's rippling ground is DrawGroundRipples
         }
 
         void DrawFxStaffShove(Effect fx, float f, float t)

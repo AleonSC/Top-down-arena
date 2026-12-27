@@ -315,7 +315,7 @@ namespace Arena
                 if (!PvHidesMe(p))  // (first person: your own auras would fill the screen, Views/Projection)
                     DrawPlayerAuras(p, t);
             DrawStoneCracks();  // the Stonespear's slams (StonespearLook.cs)
-            DrawGroundGlitches();  // the floor breaking up under the Katana's Momentum Burst (GroundGlitchLook.cs)
+            DrawGroundRipples();  // the floor rippling out from the Katana's Momentum Burst (GroundRippleLook.cs)
             DrawStaffFloor(t);  // the Quarterstaff's Slam marks and Lighthouse runes (QuarterstaffLook.cs)
             foreach (var b in game.Bullets.Values)
                 if (b.Kind < Defs.SmallShot)

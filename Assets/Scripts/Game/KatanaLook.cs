@@ -13,7 +13,7 @@ namespace Arena
     /// In both views:
     ///   - Every enemy cut (KatanaCut): a white line across it, sparks; if it died, its two halves slide apart in its own colour
     ///     and shape.
-    ///   - The Momentum Burst (KatanaBurst): rings out to its reach, a flash of light, the ground glitching round the blade (GroundGlitchLook.cs).
+    ///   - The Momentum Burst (KatanaBurst): a flash of light, the ground running out from the blade in one ring to its reach (GroundRippleLook.cs).
     ///   - Caltrops (Defs.Caltrop): small three-spiked stars with a rose glint, arcing out when thrown.
     ///   - The combo pips over the swordsman: five ticks, a ring for Engetsu and a diamond for the Burst; the next step white.
     /// Lights go in the additive pass (DrawKatanaGlow, from Juice.cs); solid things in the world pass.
@@ -359,18 +359,8 @@ namespace Arena
                     }
                     case FxKind.KatanaBurst:
                     {
-                        float age = fx.T, R = fx.Radius;
-                        if (age < 0.42f)
-                        {
-                            float k = EaseOut3(age / 0.42f);
-                            Arc(fx.Pos, 16f + (R - 16f) * k, 5f * (1f - age / 0.42f) + 0.5f, fx.Color.WithAlpha(0.9f * (1f - age / 0.42f)), 48);
-                        }
-                        if (age < 0.3f)
-                        {
-                            float k = EaseOut3(age / 0.3f);
-                            Arc(fx.Pos, 10f + (R * 0.6f - 10f) * k, 2.5f * (1f - age / 0.3f) + 0.5f, Rgba.White.WithAlpha(0.9f * (1f - age / 0.3f)), 40);
-                            GlowDisc(fx.Pos, 90f, fx.Color.WithAlpha(1f), 0.7f * (1f - age / 0.3f));
-                        }
+                        if (fx.T < 0.3f)
+                            GlowDisc(fx.Pos, 90f, fx.Color.WithAlpha(1f), 0.7f * (1f - fx.T / 0.3f));  // (its ring: GroundRippleLook.cs)
                         break;
                     }
                 }
