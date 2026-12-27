@@ -152,9 +152,9 @@ namespace Arena
 
         // --- Mark for Death: Reticle Lock, with the skull ---------------------------------------------------------------
 
-        /// A marked enemy's reticle and skull (DrawEnemyStatus). Only a "marked" flag reaches clients, so each draws its own
+        /// How long e has been marked (call it every frame it is). Only a "marked" flag reaches clients, so each keeps its own
         /// 6 s clock from when it first sees the mark (a re-cast, which refills it, restarts it).
-        void DrawMarkLook(Enemy e, V2 pos, float r, float t)
+        float MarkAge(Enemy e, float t)
         {
             MarkSeen m;
             if (!markSeen.TryGetValue(e.Id, out m) || t - m.Last > 0.5f || t < m.Start)
@@ -164,7 +164,13 @@ namespace Arena
             m.Last = t;
             if (markSeen.Count > 48)
                 PruneMarks(t);
-            float age = t - m.Start, rem = Mathf.Clamp01(1f - age / MarkLife);
+            return t - m.Start;
+        }
+
+        /// A marked enemy's reticle and skull in Top-down (DrawEnemyStatus). The 3D view's: ElReticle (Views/Models/EffectsStatus.cs).
+        void DrawMarkLook(Enemy e, V2 pos, float r, float t)
+        {
+            float age = MarkAge(e, t), rem = Mathf.Clamp01(1f - age / MarkLife);
             float al = rem > 0.17f || MathX.Fmod(t, 0.2f) < 0.1f ? 1f : 0.25f;  // the last second blinks
             float pulse = e.Flash > 0f ? 0.18f : 0f;
             float sc = (age < MarkSnap ? 2.4f - 1.4f * EaseOut3(age / MarkSnap) : 1f) + pulse, rr = (r + 14f) * sc;
