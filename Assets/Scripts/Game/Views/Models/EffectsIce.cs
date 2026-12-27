@@ -34,8 +34,6 @@ namespace Arena
         {
             if (!Ef3D)
                 return false;
-            if (elemDraw != null)  // (a mockup draws its own ice)
-                return true;
             if (e.Frozen && !LeapCaged(e) || e.FrostChill > 0 || bfStates.Count > 0 || tombStates.Count > 0)
                 efFrozen.Add(new EfFrozen { E = e, Pos = pos, R = r });
             return true;
@@ -43,7 +41,6 @@ namespace Arena
 
         void DrawFrozen3D(float t)
         {
-            elemOver?.Invoke(this, t);
             foreach (var f in efFrozen)
             {
                 PvAloft(LiftOf(f.E));  // (thrown in the air, ice and all: LaunchLook.cs)

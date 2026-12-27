@@ -3,13 +3,11 @@ using UnityEngine;
 namespace Arena
 {
     /// The looks of the Elementalist's earth and light statuses on an enemy: Brittle (Core/Brittle.cs) and Dazzled
-    /// (Core/Dazzled.cs). Each has a body overlay (drawn with the other status looks in WorldEnemies.cs) and an icon for the
+    /// (Core/Dazzled.cs). Each has a body overlay for Top-down (the 3D view's: Views/Models/EffectsStatus.cs;
+    /// drawn with the other status looks in WorldEnemies.cs) and an icon for the
     /// status row over its head (DrawStatusIcons).
     public partial class ArenaApp
     {
-        internal static System.Func<ArenaApp, Enemy, V2, float, Rgba, float, Rgba> elemDraw;  // a mockup of the status looks draws them instead (Tools/Preview/ShotElemMock.cs)
-        internal static System.Action<ArenaApp, float> elemOver;  // and what of it stands round the bodies
-
         /// Brittle: dark cracks with glowing amber seams branch across the body, and a dusty tint.
         Rgba DrawBrittle(Enemy e, V2 pos, float r, Rgba col, float t)
         {
