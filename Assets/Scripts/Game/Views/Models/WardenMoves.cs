@@ -69,6 +69,11 @@ namespace Arena
                 quick = 0f;
                 return s.Round("Dazed", ref at);
             }
+            if (w.CallT > 0f)  // the baton slam of a cross's plant: the iron balls come down (WardenBall.cs)
+            {
+                at = WdLeapAt + Game.IronCall - w.CallT;
+                return "Cross";
+            }
             if (w.ExposedT > 0f)
             {
                 at = Game.ExposeTime - w.ExposedT;

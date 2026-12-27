@@ -1977,7 +1977,8 @@ namespace Arena
         public float[] CellHitT;      // drawing only: when each cell last took a hit
         public float[] CellDieT;      // drawing only: when each cell last broke
         public float BubbleBornT = -99f;  // drawing only: when this peer first saw the bubble go up (-98: seen without one, so the next bubble is new; -99: never seen without, so no growing in)
-        public int LinkId;            // a Bound Wraith's partner (replicated, for the tether; ReaperFaction.cs)
+        public int LinkId;            // a Bound Wraith's partner (replicated, for the tether; ReaperFaction.cs); the player an iron ball is for (WardenBall.cs)
+        public V2 BallVel;            // host: how an iron ball rolls (WardenBall.cs)
         public int MirrorCount;       // host: player shots that have hit it (Mirrored bounces every fourth)
         public float MarkT, MarkMult = 1f;  // Mark for Death (host); Marked is the replicated flag
         public float ChallengeT;            // replicated: seconds left of a Gauntlet's Challenge (Gauntlet.cs)

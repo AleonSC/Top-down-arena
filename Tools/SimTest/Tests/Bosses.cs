@@ -305,7 +305,7 @@ static partial class Program
         // Count: its turns in order, holding still for the spiral.
         var seen = new List<WardenTurn>();
         V2 spiralAt = V2.Zero; bool spiralMoved = false;
-        Run(s, dt, 33f, null, () =>
+        Run(s, dt, 36f + Game.IronCall, null, () =>  // (his iron balls first: WardenBall.cs; a net thrown late holds the light on past its 18 s)
         {
             Clear();
             var t = w.Warden.Turn;
@@ -534,7 +534,7 @@ static partial class Program
         w.Hp = w.MaxHp * 0.29f;
         Run(s, dt, Game.WardenTransTime + 0.6f, null, Clear);
         Check(w.Warden.Stage == WardenStage.Riot && w.Warden.Turn == WardenTurn.Rioters, "at 30%: the riot");
-        Run(s, dt, 0.6f, null, Clear);
+        Run(s, dt, 0.6f + Game.IronCall, null, Clear);  // (his iron balls, then the doors)
         int rioters = g.Enemies.Values.Count(e => e.Type == EnemyType.Rioter);
         V2 front = w.Pos + V2.FromAngle(w.Warden.Aux) * 200f, behind = w.Pos - V2.FromAngle(w.Warden.Aux) * 200f;
         Check(rioters >= 6 && (bool)blocks.Invoke(g, new object[] { w, front }) && !(bool)blocks.Invoke(g, new object[] { w, behind }),

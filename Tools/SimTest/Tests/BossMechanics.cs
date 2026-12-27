@@ -99,7 +99,7 @@ static partial class Program
             var plants = new List<V2>();
             int onAxes = 0, offAxes = 0;
             var seen = new HashSet<int>();
-            Run(s, dt, 13f, null, () =>
+            Run(s, dt, 13f + Game.IronCall, null, () =>  // (his iron balls first: WardenBall.cs)
             {
                 foreach (var p in s[0].Game.Players.Values)
                     p.InvulnT = 1f;
@@ -109,7 +109,7 @@ static partial class Program
                 phaseOnClient |= cCross && !cw.Warden.Dashing;
                 movingOnClient |= cCross && cw.Warden.Dashing;
                 bool cross = w.Warden.Turn == WardenTurn.Cross, planted = cross && !w.Warden.Dashing;
-                if (cross)
+                if (cross && w.Warden.CallT <= 0f)
                     crossTime += dt;
                 if (planted && w.Pos.DistanceTo(lastPos) > 0.5f)
                     guidesWhileMoving += dt;  // the guides show while planted

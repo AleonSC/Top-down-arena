@@ -477,6 +477,7 @@ static partial class Program
         Test("devcells", "Dev Kit DELETE CELL: a cell cut from its box, a line cut in two rooms, a one-cell room off with the rooms after it moved down, every map left sound, host only, players put on floor, the client in step", () => DevCellsTest(Dt)),
         Test("mapreset", "the Campaign map resets after each boss: kits kept, half the spent vectors back, saved", () => MapResetTest(Dt)),
         Test("longrun", "the 100-wave Campaign: two legs a track wave, the boss after every tenth, half XP, saves and continuing, the party's level at the first boss", () => LongRunTest(Dt), () => LongRunPaceTest(Dt)),
+        Test("wardenball", "the Warden's iron ball: one each as every phase starts, the snap and a dodge, the slow walk, the chain, shot apart, who is let go, bots", () => WardenBallTest(Dt)),
         Test("wardencage", "the Warden's cage drop (the shadow, the cage, getting out, bots) and his baton charge baited into a wall", () => WardenCageTest(Dt)),
         Test("wardennet", "the Warden's net: its shadow, walking out in time or too late, thrown ahead of a runner, a dodge, no stun under it, two at once, bots", () => WardenNetTest(Dt)),
         Test("wardenbeat", "the Warden's countdown to his next volley, which his moves are timed by: right at any fire rate, the same on a client", () => WardenBeatTest(Dt)),
