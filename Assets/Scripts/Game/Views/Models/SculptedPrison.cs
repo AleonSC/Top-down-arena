@@ -435,7 +435,7 @@ namespace Arena
                 MsConvictHead(V3(2.4f + lean, 0f, 39.6f + b), 5.8f, 0.1f, ShivRed);
         }
 
-        /// On the floor: a rallied Rioter's amber ring, the line of a bottle about to fly; a Security Guard's spent brass.
+        /// On the floor: a rallied Rioter's amber ring, the line of a bottle about to fly; a Security Guard's spent brass, a Turnkey's work.
         void MsPrisonTells(Enemy e, V2 pos, float r, float t)
         {
             if (e.Type == EnemyType.SecurityGuard)
@@ -444,6 +444,8 @@ namespace Arena
                 DrawSecurityCasing(e, new SecFrame { O = pos, F = f, S = new V2(-f.Y, f.X), K = r / 15f }, t);
                 return;
             }
+            if (e.Type == EnemyType.Turnkey)
+                DrawTurnkeyWork(e, pos, r);  // (TurnkeyLook.cs)
             if (e.Type != EnemyType.Rioter)
                 return;
             if (game.Rallied(e))

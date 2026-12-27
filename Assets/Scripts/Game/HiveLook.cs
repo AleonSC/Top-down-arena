@@ -367,7 +367,7 @@ namespace Arena
                 Circle(land, R, red.WithAlpha(0.06f), 32);
                 Arc(land, R, 2f, red.WithAlpha(0.9f), 32);
                 if (age < throwAt)
-                    Arc(land, R, 4f, red, Mathf.Max(3, (int)(32 * tellP)), -MathX.Pi / 2f, MathX.Tau * tellP);
+                    IndClock(land, R, 4f, red, tellP, Mathf.Max(3, (int)(32 * tellP)));
             }
             if (age >= throwAt && age < throwAt + flight)
             {

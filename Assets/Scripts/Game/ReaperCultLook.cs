@@ -29,7 +29,7 @@ namespace Arena
                     float k = 1f - Mathf.Clamp01(e.PhaseT / Game.BoundRevive);
                     Rgba other = (e.Id & 1) == 0 ? CultDawn : CultDusk;  // the fallen one was sworn to the other side
                     Arc(g, r + 2f, 2f, other.WithAlpha(0.5f + 0.2f * Mathf.Sin(t * 10f)), 20);
-                    Arc(g, r + 8f, 3f, col.WithAlpha(0.9f), 24, -MathX.Pi / 2f, MathX.Tau * k);
+                    IndClock(g, r + 8f, 3f, col.WithAlpha(0.9f), k, 24);
                     DashedLine(pos, g, 1.5f, col.WithAlpha(0.35f + 0.25f * Mathf.Sin(t * 12f)));
                     Circle(pos, r + 7f + 2f * Mathf.Sin(t * 9f), col.WithAlpha(0.18f), 20);
                 }

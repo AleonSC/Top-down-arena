@@ -1,0 +1,24 @@
+# The enemies' and bosses' clocks in the 3D view: python3 Tools/Preview/fxaudit.py enemyclocks.txt (ShotFxAudit.cs, `foe` lines)
+wardenexposed|foe|Warden|0.3|2|110,0|Boss.ExposedT=2
+wardenstun|foe|Warden|0.3|2|110,0|Boss.StunT=1.5
+wardencage|foe|Warden|0.3|2|60,0|cage=0.6
+wardenball|foe|IronBall|0.3|3|110,0|LinkId=me;Phase=2;PhaseT=3;Hp=30
+playerstun|foe|Warden|0.3|3|0,0|me.StunT=0.8
+lich|foe|Lich|0.3|2|110,0|Boss.Window=4
+colossus|foe|Colossus|0.3|1.6|110,0|Boss.Stagger=1;Boss.Break=0.6
+dualreaper|foe|DualReaper|0.3|2|110,0|reapers=Trapped,1;reapers=ShieldFrac,0.6
+hiveegg|foe|HiveEgg|0.3|3|110,0|
+nova|foe|Nova|0.3|3|110,0|Phase=1;SeenT=1.1
+securityreload|foe|SecurityGuard|0.3|3|110,0|Phase=0;SeenT=1.3
+camera|foe|SecurityCamera|0.3|3|110,0|Phase=1;T2=0.6
+turnkey|foe|Turnkey|0.3|3|110,0|Phase=2;PhaseT=0.4
+floormine|foe|FloorMine|0.3|4|115,0|Phase=0;T2=0.5
+shackle|foe|ShackleTrap|0.3|4|115,0|Phase=0;T2=0.5
+lineman|foe|Lineman|0.3|2.6|20,0|LinkId=me;Phase=1;SeenT=0.9
+boundwraith|foe|BoundWraith|0.3|2.6|90,0|Phase=1;PhaseT=1.2;Waypoint=60:60
+crawler|foe|Crawler|0.3|3|30,0|Phase=2;Pos=40:10;me.StunT=1
+hurler|foe|RockHurler|0.3|2.4|60,0|lob=0.6,1
+honeylobber|foe|HoneyLobber|0.3|2.4|60,0|lob=0.6,1
+dusk|foe|DuskLobber|0.3|2.4|60,0|patch=Dusk,70,3,0.5,6
+duelwarn|foe|Marshal|0.3|1.8|110,0|patch=DuelCircle,110,0.6,1,6
+duelcircle|foe|Marshal|0.3|1.8|110,0|patch=DuelCircle,110,3,1,6

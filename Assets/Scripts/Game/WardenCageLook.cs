@@ -46,10 +46,7 @@ namespace Arena
                     float fade = 1f - high;
                     Circle(c.Pos, r + 4f, CageShade.WithAlpha(0.3f * fade), 40);
                     if (c.Prisoner != 0)
-                    {
-                        Arc(c.Pos, r + 11f, 2f, CageShade.WithAlpha(0.7f), 56);
-                        Arc(c.Pos, r + 11f, 4.5f, YardGold.WithAlpha(0.95f), 56, -MathX.Pi / 2f, MathX.Tau * Mathf.Clamp01(c.Left / Game.CageHold));
-                    }
+                        IndRing(c.Pos, r + 11f, 2f, CageShade.WithAlpha(0.7f), 4.5f, YardGold.WithAlpha(0.95f), Mathf.Clamp01(c.Left / Game.CageHold), 56);
                 }
                 if (Pv3D && high <= 1f)
                 {

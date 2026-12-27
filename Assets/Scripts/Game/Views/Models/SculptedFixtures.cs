@@ -250,7 +250,7 @@ namespace Arena
             if (e.Phase == Game.CamAlarm)
                 Arc(pos, r + 6f + u * 26f, 2f, CamRed.WithAlpha(1f - u), 28);
             else if (lockF > 0f)
-                Arc(pos, r + 6f, 2.5f, CamGold, 28, e.Facing - Mathf.PI * lockF, MathX.Tau * lockF);
+                IndClock(pos, r + 6f, 2.5f, CamGold, lockF, 28, e.Facing - Mathf.PI * lockF);
         }
 
         /// A Hive Egg: a waxen egg in a cup of comb, the grub's shape alight in it, shaking just before it hatches.
@@ -295,7 +295,7 @@ namespace Arena
         void MsEggTells(Enemy e, V2 pos, float r, float t)
         {
             float left = MsEggLeft();
-            Arc(pos, r + 12f, 3f, left < 0.25f ? new Rgba(1f, 0.35f, 0.24f, 0.9f) : Rgba.Gold.WithAlpha(0.85f), 32, -MathX.Pi / 2f, MathX.Tau * left);
+            IndClock(pos, r + 12f, 3f, left < 0.25f ? new Rgba(1f, 0.35f, 0.24f, 0.9f) : Rgba.Gold.WithAlpha(0.85f), left, 32);
         }
 
         /// A Reaper Pillar: a fluted column on a plinth, both Twins' sigils on it, their gold flame in the bowl on top.

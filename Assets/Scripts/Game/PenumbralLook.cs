@@ -278,7 +278,7 @@ namespace Arena
                 return;
             float life = Mathf.Clamp01((pt.Life - pt.Age) / Mathf.Max(0.01f, pt.Life - pt.Warn));
             Arc(pt.Pos, pt.Radius, 2f, PenDusk.WithAlpha(0.6f), 40);
-            Arc(pt.Pos, pt.Radius + 6f, 2f, PenDusk.WithAlpha(0.8f), 40, -MathX.Pi / 2f, MathX.Tau * life);  // time left
+            IndClock(pt.Pos, pt.Radius + 6f, 2f, PenDusk.WithAlpha(0.8f), life, 40);  // time left
         }
 
         const float DuskCell = 12f;
@@ -359,7 +359,7 @@ namespace Arena
             Circle(pos, rr, PenSun, 14);
             Arc(pos, rr, 1.6f, glowCol, 14);
             if (lit)
-                Arc(pos, rr + 7f, 2.5f, (hot > 0.7f ? PenRed : PenGold).WithAlpha(0.95f), 24, -MathX.Pi / 2f, MathX.Tau * left);  // the fuse
+                IndClock(pos, rr + 7f, 2.5f, (hot > 0.7f ? PenRed : PenGold).WithAlpha(0.95f), left, 24);  // the fuse
         }
 
         /// A teardrop of flame pointing along f: `len` ahead of `at`, `back` behind it, `wide` across.

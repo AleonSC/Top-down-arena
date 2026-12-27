@@ -275,7 +275,7 @@ namespace Arena
             if (!pt.Active)
             {
                 float k = Mathf.Clamp01(pt.Age / Mathf.Max(0.01f, pt.Warn));
-                Arc(pt.Pos, r, 3f, CourtGold.WithAlpha(0.45f + 0.3f * Mathf.Sin(t * 30f)), 48, -MathX.Pi / 2f, MathX.Tau * k);
+                IndClock(pt.Pos, r, 3f, CourtGold.WithAlpha(0.45f + 0.3f * Mathf.Sin(t * 30f)), k, 48);
                 return;
             }
             Circle(pt.Pos, r, CourtGold.WithAlpha(0.04f * a), 48);
@@ -288,7 +288,7 @@ namespace Arena
                 Line(at, at - dir * 12f, 2f, (k % 2 == 0 ? CourtSteel : CourtGold).WithAlpha(0.8f * a));
             }
             float left = Mathf.Clamp01((pt.Life - pt.Age) / Mathf.Max(0.01f, pt.Life - pt.Warn));
-            Arc(pt.Pos, r + 10f, 2f, CourtGold.WithAlpha(0.45f * a), 48, -MathX.Pi / 2f, MathX.Tau * left);
+            IndClock(pt.Pos, r + 10f, 2f, CourtGold.WithAlpha(0.45f * a), left, 48);
         }
     }
 }

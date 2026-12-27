@@ -18,7 +18,7 @@ namespace Arena
         sealed class MsLook
         {
             public System.Action<Enemy, Rgba, float> Draw;           // (its colour, the time)
-            public System.Action<Enemy, V2, float, float> Tells;     // what its top-down look shows round it as a warning, flat on the floor
+            public System.Action<Enemy, V2, float, float> Tells;     // what its top-down look shows round it as a warning, on the floor
             public System.Func<Enemy, float, float> Face;                   // which way it stands, if not as it faces
             public float Top;                                        // how tall it stands: what's drawn next lies up there
         }
@@ -108,7 +108,7 @@ namespace Arena
                 MsAdd(MsGrenadier, 52f, null, EnemyType.GasGrenadier);
                 MsAdd(MsTaserGuard, 54f, null, EnemyType.TaserGuard);
                 MsAdd(MsSecurity, 54f, MsPrisonTells, EnemyType.SecurityGuard);
-                MsAdd(MsTurnkey, 54f, null, EnemyType.Turnkey);
+                MsAdd(MsTurnkey, 54f, MsPrisonTells, EnemyType.Turnkey);
                 MsAdd(MsRioter, 50f, MsPrisonTells, EnemyType.Rioter);
                 MsAdd(MsShiv, 50f, null, EnemyType.Shiv);
                 MsAdd(MsThug, 50f, null, EnemyType.Thug);

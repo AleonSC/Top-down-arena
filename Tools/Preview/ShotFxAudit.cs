@@ -6,6 +6,9 @@ using System; using System.Collections.Generic; using System.IO; using System.Li
 //   <picture>|fx|<FxKind>|..                                      that effect alone, from you to 160 px ahead, radius 90, 0.6 s long
 //   <picture>|show|<WeaponId>|<times>|<zoom>|<x>,<y>|<field>=<value>;..   nobody acts: you hold it with those fields of Player set (g.<field>: of Game), for its meters,
 //                                                                 charges and pips (indicators.txt lists them all)
+//   <picture>|foe|<EnemyType>|..|<zoom>|<x>,<y>|<field>=<value>;..   the same with that enemy alone, held 120 px from you: its fields (Boss.<field>: of its fight),
+//                                                                 me.<field>, g.<field>; patch=<PatchKind>,<radius>,<age>,<warn>,<life>; lob=<seconds>,<wind-up> (its lob);
+//                                                                 cage=<share left>. A place is x:y from you, `me` your id (enemyclocks.txt lists the enemies' and bosses' clocks)
 // A frame each at those times, as it goes to the graphics card, to <picture>-<n>.gpu (fxaudit.py draws them). FXFLAT=<file>: how much of each FxKind's
 // drawing lies on the floor, from every frame of the run: kind, frames, share of its light (area x opacity) at z = 0, height of its top.
 static partial class Shot {
@@ -28,26 +31,30 @@ static partial class Shot {
         foreach (int id in gm.Players.Keys.ToList()) if (id != me0.Id) gm.Players.Remove(id);
         var me = new Player { Id = me0.Id, Name = me0.Name, Role = Role.Dps, Def = Defs.Get(Role.Dps), Kit = Kit.Soldier, Weapon = Defs.Weapon(Role.Dps, Kit.Soldier, 0) }; gm.Players[me.Id] = me;
         AbilityDef cast = null; int slot = 0;
-        if (q[1] == "fire" || q[1] == "alt" || q[1] == "show") { var w = Defs.WeaponOf((WeaponId)Enum.Parse(typeof(WeaponId), q[2])); me.Weapon = w; me.Role = w.Role; me.Kit = w.Kit; }
+        if (q[1] == "fire" || q[1] == "alt" || q[1] == "show" || q[1] == "foe") { var w = Defs.WeaponOf(q[1] == "foe" ? WeaponId.TwinRifle : (WeaponId)Enum.Parse(typeof(WeaponId), q[2])); me.Weapon = w; me.Role = w.Role; me.Kit = w.Kit; }
         else if (q[1] == "cast") { cast = Upgrades.Abilities.First(a => a != null && a.Name == q[2]); slot = cast.Choice == AbilityDef.Ult ? Upgrades.UltSlot : 0; if (cast.Choice != AbilityDef.CardOnly) { me.Kit = cast.Kit; me.Role = cast.Role; me.Weapon = Defs.Weapon(cast.Role, cast.Kit, 0); } }
         me.Def = Defs.Get(me.Role); me.MaxHp = me.Hp = me.Def.Hp * Defs.KitHpMult(me.Kit); me.Pos = me.Disp = home; me.Aim = (cursor - home).Angle; me.AimAt = cursor;
         var ally = new Player { Id = 77, Name = "", Role = Role.Tank, Def = Defs.Get(Role.Tank), Kit = Kit.Knight, Weapon = Defs.Weapon(Role.Tank, Kit.Knight, 0), MaxHp = 100f, Hp = 50f }; ally.Pos = ally.Disp = home + new V2(-110f, 40f); gm.Players[77] = ally;
         var foes = new Dictionary<Enemy, V2>();
-        foreach (var o in new[] { new V2(95f, -35f), new V2(130f, 40f), new V2(190f, -40f), new V2(60f, 95f), new V2(-90f, -60f), new V2(20f, -120f), new V2(240f, 60f) }) {
+        gm.Patches.Clear(); gm.Reapers = null; bool foeOnly = q[1] == "foe";
+        if (foeOnly) { var o = new V2(120f, -10f); var e = (Enemy)spawnAt.Invoke(gm, new object[] { (EnemyType)Enum.Parse(typeof(EnemyType), q[2]), home + o, 0f, 0, false }); e.SpawnT = 0f; e.Spawning = false; e.Disp = e.Pos = home + o; e.Facing = MathX.Pi; foes[e] = home + o;
+          if (e.Boss == null) { if (e.Type == EnemyType.Warden) e.Warden = new WardenState(); else if (e.Type == EnemyType.Lich) e.Lich = new LichState(); else if (e.Type == EnemyType.Colossus) e.Colossus = new ColossusState(); }
+          if (e.Type == EnemyType.IronBall) { var w = (Enemy)spawnAt.Invoke(gm, new object[] { EnemyType.Warden, home + new V2(300f, -160f), 0f, 0, false }); w.SpawnT = 0f; w.Spawning = false; w.Warden = w.Warden ?? new WardenState(); foes[w] = w.Pos; } }  // (his ball: drawn with him)
+        else foreach (var o in new[] { new V2(95f, -35f), new V2(130f, 40f), new V2(190f, -40f), new V2(60f, 95f), new V2(-90f, -60f), new V2(20f, -120f), new V2(240f, 60f) }) {
           var e = (Enemy)spawnAt.Invoke(gm, new object[] { EnemyType.Grunt, home + o, 0f, 0, false }); e.SpawnT = 0f; e.Spawning = false; e.MaxHp = e.Hp = 1e6f; e.Speed = 0f; e.FireT = 99f; e.Disp = e.Pos = home + o; foes[e] = home + o; }
         F("camZoom").SetValue(app, zoom); F("camFocus").SetValue(app, home + (q.Length > 5 ? new V2(float.Parse(q[5].Split(',')[0], ci), float.Parse(q[5].Split(',')[1], ci)) : new V2(60f, 10f))); Input.mousePosition = new Vector3(640f, 360f, 0f);
         if (cast != null) { me.Slots[slot].Id = cast.Id; me.Slots[slot].Charges = 1; typeof(Game).GetMethod("HostAbility", f2).Invoke(gm, new object[] { me.Id, slot, cursor, false }); }
         if (q[1] == "fx") gm.Effects.Add(new Effect { Kind = (FxKind)Enum.Parse(typeof(FxKind), q[2]), Pos = home, Pos2 = home + V2.FromAngle(me.Aim) * 160f, Color = new Rgba(0.5f, 0.8f, 1f), Radius = 90f, Dur = 0.6f });
-        int f = 0, at0 = 0; bool show = q[1] == "show"; var held = show && q.Length > 6 ? q[6].Split(';').Where(s => s != "").Select(s => s.Split('=')).ToArray() : new string[0][];
+        int f = 0, at0 = 0; bool show = q[1] == "show" || foeOnly; var held = show && q.Length > 6 ? q[6].Split(';').Where(s => s != "").Select(s => s.Split('=')).ToArray() : new string[0][];
         if (show) ally.Pos = ally.Disp = home + new V2(-190f, 90f);
         for (; at0 < times.Length; f++) {
           float t = f / 60f; bool shot = t >= times[at0] - 0.001f;
           Time.deltaTime = Time.unscaledDeltaTime = 1f / 60f; Time.unscaledTime += 1f / 60f; Time.time += 1f / 60f; Time.frameCount++;
-          if (show) { gm.State = MatchState.Fighting; gm.AnimT += 1f / 60f; foreach (var h in held) FxHold(h[0].StartsWith("g.") ? (object)gm : me, h[0].StartsWith("g.") ? h[0].Substring(2) : h[0], h[1], foes.Keys.First().Id); }
+          if (show) { gm.State = MatchState.Fighting; gm.AnimT += 1f / 60f; foreach (var h in held) if (foeOnly) FoeHold(foes.Keys.First(), me, home, h[0], h[1]); else FxHold(h[0].StartsWith("g.") ? (object)gm : me, h[0].StartsWith("g.") ? h[0].Substring(2) : h[0], h[1], foes.Keys.First().Id); }
           else if (f > 0) { gm.State = MatchState.Fighting; gm.FixedStep(1f / 60f, new PlayerInput { AimAt = cursor, Fire = q[1] == "fire", WeaponAction = q[1] == "alt" && t < 0.3f }); gm.Update(1f / 60f); }
           bool own = (me.Pos - home).Length < 220f; if (!own) me.Pos = home; me.Disp = me.Pos; me.Hp = me.MaxHp; me.InvulnT = 0f; me.AimAt = cursor; ally.Hp = Math.Max(20f, ally.Hp); ally.Disp = ally.Pos;
           foreach (var id in gm.Enemies.Keys.ToList()) if (!foes.ContainsKey(gm.Enemies[id])) gm.Enemies.Remove(id);
-          foreach (var e in foes.Keys) { e.FireT = 99f; if ((e.Pos - foes[e]).Length > 90f) e.Pos = foes[e]; e.Disp = e.Pos; e.Hp = e.MaxHp; }
+          foreach (var e in foes.Keys) { e.FireT = 99f; if ((e.Pos - foes[e]).Length > 90f) e.Pos = foes[e]; e.Disp = e.Pos; if (!foeOnly) e.Hp = e.MaxHp; }
           if (shot) { GpuRecord(q[0] + "-" + at0, true, frame); Graphics.Card = (m, from, n, at) => { }; at0++; }
           else frame();
         }
@@ -55,6 +62,17 @@ static partial class Shot {
     }
     if (flat != null) File.WriteAllLines(flat, fxFlat.Select(k => string.Format(ci, "{0}\t{1}\t{2:0.00}\t{3:0}", k.Key, k.Value.Frames, k.Value.Floor / Math.Max(1e-6, k.Value.Floor + k.Value.Air), k.Value.Top)));
     return true;
+  }
+  /// One held thing of a `foe` line (above).
+  static void FoeHold(Enemy e, Player me, V2 home, string name, string text) {
+    var gm = host.Game; var ci = System.Globalization.CultureInfo.InvariantCulture; var v = text.Split(','); Func<int, float> n = i => float.Parse(v[i], ci);
+    if (name == "patch") { gm.Patches.Clear(); gm.Patches.Add(1, new PathPatch { Id = 1, Kind = (PatchKind)Enum.Parse(typeof(PatchKind), v[0]), Pos = home + new V2(120f, -10f), R0 = n(1), R1 = n(1), Age = n(2), Warn = n(3), Life = n(4) }); return; }
+    if (name == "lob") { gm.Effects.Clear(); gm.Effects.Add(new Effect { Kind = FxKind.GasLob, Pos = home + new V2(20f, 40f), Pos2 = new V2(e.Id, 0.6f), Color = e.Def.Color, Radius = 60f, T = n(0), Dur = n(1) + 0.6f }); return; }
+    if (name == "cage") { e.Warden.Cages.Clear(); e.Warden.Cages.Add(new WardenCage { Pos = home, T = Game.CageWarn + 3f, Left = Game.CageHold * n(0), Up = -1f, Prisoner = me.Id }); return; }
+    if (name == "reapers") { gm.Reapers = gm.Reapers ?? new ReaperFight(); FxHold(gm.Reapers, v[0], v[1], e.Id); return; }
+    object on = e; if (name.StartsWith("me.")) { on = me; name = name.Substring(3); } else if (name.StartsWith("g.")) { on = gm; name = name.Substring(2); } else if (name.StartsWith("Boss.")) { on = e.Boss; name = name.Substring(5); }
+    if (text.Contains(":")) { var at = text.Split(':'); on.GetType().GetField(name).SetValue(on, home + new V2(float.Parse(at[0], ci), float.Parse(at[1], ci))); return; }
+    FxHold(on, name, text == "me" ? me.Id.ToString() : text, e.Id);
   }
   /// A field of `on` (or a property) set from its text; "foe": the first enemy's id.
   static void FxHold(object on, string name, string text, int foe) {
