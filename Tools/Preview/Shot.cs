@@ -1070,6 +1070,7 @@ static partial class Shot {
     EclipseMoveScene(me);  // ECLIPSEMOVE=<turn>,<s> (ShotEclipseMoves.cs)
     BossShowScene(me);  // BOSSSHOW=<boss>,in|out[,<s>] (ShotBossShow.cs)
     GlitchScene();  // ARGLITCH=... (ShotGlitch.cs)
+    ElemRowScene(me);  // ELEMROW=1 (ShotElem.cs)
     EnemyModelScene(me);  // ENEMYROW=1 ENEMYSTYLE=<n> (ShotEnemyModels.cs)
     if (Environment.GetEnvironmentVariable("ZOOM") != null) {  // ZOOM=<1-2>: the scroll-wheel zoom, centred on you and held inside the arena (CameraZoom.cs)
       float z = float.Parse(Environment.GetEnvironmentVariable("ZOOM"), System.Globalization.CultureInfo.InvariantCulture);
