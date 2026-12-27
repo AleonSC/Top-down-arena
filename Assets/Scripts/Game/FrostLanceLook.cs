@@ -335,15 +335,15 @@ namespace Arena
             FlCrystal(at, V2.FromAngle(ang), -h * 0.18f, h, h * 0.24f + 1.5f, a);
         }
 
-        /// Rime on the floor: a pale patch with a few cracks.
-        void FlRime(V2 c, float r, float a, float seed)
+        /// Rime on the floor: a pale patch with a few cracks (none under the Avalanche Slam).
+        void FlRime(V2 c, float r, float a, float seed, bool cracks = true)
         {
             if (a <= 0.01f)
                 return;
             EfDown();
             FanGradient(c, r, new Rgba(0.8f, 0.95f, 1f, 0.26f * a), new Rgba(0.47f, 0.78f, 0.94f, 0f), 16);
             float cs = Mathf.Min(r, 50f) * 0.28f;
-            for (int i = 0; i < 6; i++)
+            for (int i = 0; i < 6 && cracks; i++)
             {
                 float an = seed + i * 1.05f;
                 V2 p = c;
@@ -491,19 +491,13 @@ namespace Arena
                 default:
                 {
                     V2 at = g + dir * (Game.FlSlamAt * s);
-                    if (c >= 0.25f)  // the crater, the rime round it, the cracks: they linger
+                    if (c >= 0.25f)  // the crater and the rime round it: they linger
                     {
                         float la = 1f - FlSeg(c, 1.8f, 2.8f);
-                        FlRime(at, 120f * s, la, seed);
+                        FlRime(at, 120f * s, la, seed, false);
                         EfDown();
                         FanGradient(at, 44f * s, new Rgba(0.01f, 0.04f, 0.07f, 0.4f * la), new Rgba(0.01f, 0.04f, 0.07f, 0.1f * la), 18);
                         Arc(at, 44f * s, 1.5f, FlRim.WithAlpha(0.4f * la), 28);
-                        for (int i = 0; i < 9; i++)
-                        {
-                            float an = seed + i * 0.7f;
-                            V2 p0 = at + V2.FromAngle(an) * (40f * s), p1 = at + V2.FromAngle(an + 0.12f) * (62f * s), p2 = at + V2.FromAngle(an - 0.05f) * (78f * s);
-                            Line(p0, p1, 1.3f, FlRim.WithAlpha(0.45f * la)); Line(p1, p2, 1.1f, FlRim.WithAlpha(0.35f * la));
-                        }
                         EfUp();
                     }
                     if (broken && c < 0.25f)

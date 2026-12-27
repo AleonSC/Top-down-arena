@@ -947,7 +947,7 @@ namespace Arena
             }
         }
 
-        /// Quake: the ground taking the blow. A dark crater with a lighter rim and cracks that stay for about two seconds, dust
+        /// Quake: the ground taking the blow. A dark crater with a lighter rim that stays for about two seconds, dust
         /// puffs rolling out round the circle, and stone chips that land with a small shadow, all drawn on the floor before the enemies so they walk over
         /// them (called from DrawArenaContents). Same geometry as DrawHammerSlamE.
         void DrawHammerFloor()
@@ -972,41 +972,20 @@ namespace Arena
                     continue;
                 float aim = to.Angle, power = Mathf.Clamp01((fx.Color.A - 0.2f) / 0.8f), pw = 0.45f + 0.55f * power;
                 V2 c = fx.Pos2;  // where it hit, not where the player now stands
-                HammerCrater(c, fx.Radius, pw, after, MeleeSeed(fx));
+                HammerCrater(c, fx.Radius, pw, after);
                 HammerDustPuffs(fx.Radius, c, pw, after, MeleeSeed(fx));
                 DrawHammerChips(pw, c, after, MeleeSeed(fx));
             }
         }
 
-        /// The crater with a lighter rim and the cracks that stay for about two seconds.
-        void HammerCrater(V2 c, float R, float pw, float after, int seed)
+        /// The crater with a lighter rim, there for about two seconds.
+        void HammerCrater(V2 c, float R, float pw, float after)
         {
             float stay = 1f - Mathf.Clamp01((after - 0.4f) / 1.8f);
             if (stay > 0f)
             {
                 Circle(c, R * 0.88f, new Rgba(0.03f, 0.027f, 0.023f, 0.34f * stay * pw), 36);
                 Arc(c, R * 0.88f, 2f, new Rgba(0.75f, 0.69f, 0.59f, 0.28f * stay), 36);
-                float vis = EaseOut3(Mathf.Clamp01(after / 0.12f));
-                int n = 7 + Mathf.RoundToInt(4f * pw);
-                uint r = (uint)seed * 2654435761u + 7u;
-                for (int i = 0; i < n; i++)
-                {
-                    float a = (float)i / n * MathX.Tau + (Rand01(ref r) - 0.5f) * 0.5f, len = R * (0.55f + 0.5f * Rand01(ref r)) * (0.6f + 0.4f * pw);
-                    const int steps = 6;
-                    int shown = Mathf.Max(2, Mathf.CeilToInt((steps + 1) * vis));
-                    V2 prev = c;
-                    for (int k = 1; k <= steps; k++)
-                    {
-                        float u = (float)k / steps, j = (Rand01(ref r) - 0.5f) * 0.34f;
-                        V2 pt = c + V2.FromAngle(a + j) * (len * u);
-                        if (k < shown)
-                        {
-                            Line(prev, pt, 2.4f, new Rgba(0.04f, 0.03f, 0.024f, 0.85f * stay));
-                            Line(prev + new V2(1.4f, 1.4f), pt + new V2(1.4f, 1.4f), 0.8f, new Rgba(0.78f, 0.72f, 0.63f, 0.25f * stay));
-                        }
-                        prev = pt;
-                    }
-                }
             }
         }
 

@@ -195,26 +195,12 @@ namespace Arena
             return s - Mathf.Floor(s);
         }
 
-        /// A hammer's shockwave (`u` seconds after it landed): rings, cracks in the floor, dust.
+        /// A hammer's shockwave (`u` seconds after it landed): rings, dust.
         void DrawKnuckleQuake(V2 c, float u, float r, bool gold, int seed)
         {
             if (u < 0f || u > 1.2f)
                 return;
             Rgba col = gold ? KnGold : KnArc, hi = gold ? new Rgba(1f, 0.96f, 0.84f) : KnArcHi;
-            float fade = Mathf.Clamp01(1f - (u - 0.4f) / 0.8f);
-            for (int i = 0; i < 10; i++)  // the cracks
-            {
-                float a = i / 10f * MathX.Tau + KnHash(seed * 10 + i) * 0.5f, len = r * (0.35f + 0.25f * KnHash(i + 3)) * Mathf.Clamp01(u / 0.12f);
-                V2 p = c;
-                for (int k = 0; k < 4; k++)
-                {
-                    a += (KnHash(i * 9 + k) - 0.5f) * 0.6f;
-                    V2 q = p + V2.FromAngle(a) * len / 4f;
-                    Line(p, q, 1.6f, new Rgba(0.03f, 0.035f, 0.05f, 0.9f * fade));
-                    Line(p, q, 0.8f, col.WithAlpha(0.6f * fade));
-                    p = q;
-                }
-            }
             float v = Mathf.Clamp01(u / 0.32f), e = 1f - (1f - v) * (1f - v) * (1f - v);
             if (v < 1f)
             {

@@ -268,8 +268,8 @@ namespace Arena
                     TitanStone(fx.Pos + V2.FromAngle(a) * d, 6f + TH(seed + i + 5f) * 10f, seed + i * 3.7f, 5, 0f, 1f - age / 0.9f);
                 }
             }
-            // cracks stay on the floor, hot at first
-            if (!floor)
+            // cracks stay on the floor, hot at first (not the small Golem's: its slams only ripple, GroundRippleLook.cs)
+            if (!floor || fx.Radius < GrGolem)
                 return;
             int n = kind == 1 ? 12 : 9;
             float fade2 = Mathf.Clamp01(1f - (age - fx.Dur * 0.45f) / (fx.Dur * 0.55f)), grow = Mathf.Clamp01(age / 0.18f), hot = Mathf.Clamp01(1f - age / 1.2f);

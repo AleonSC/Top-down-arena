@@ -7,7 +7,7 @@ namespace Arena
     ///   - the femur club in your hands (the Summoner's model leaves its arms out while Visual effects are on): a knobbed femur
     ///     with bone spurs and a leather grip, held low at your side; each combo step (FxKind.BoneSwing) played from its age:
     ///     the Sweep and Backhand one-handed across the aim with a bone-white smear, the Crush raised two-handed over the
-    ///     shoulder (foreshortened, its shadow far below) and brought down into cracks, dust and a shove wave;
+    ///     shoulder (foreshortened, its shadow far below) and brought down into dust and a shove wave;
     ///   - a Skeleton Guard (MinionKind.SkeletonGuard): a cracked skull with soul-lit eyes and a jaw, a ribcage round a soul spark, a
     ///     scapula buckler and a rib-blade it slashes with (Minion.Wind), walking feet, and one of three trims by its id (bare,
     ///     a rusted half-helm, a tattered hood); it claws up out of the floor as it arrives, a thin bar once hurt;
@@ -277,16 +277,6 @@ namespace Arena
                 uint r = (uint)(fx.GetHashCode() + k * 977);
                 float a = aim + (Rand01(ref r) - 0.5f) * 2.6f, dist = 6f + 26f * ClubEase(k01) * (0.6f + Rand01(ref r) * 0.6f);
                 Circle(at + V2.FromAngle(a) * dist, 3f + 7f * k01, new Rgba(0.6f, 0.55f, 0.46f, 0.28f * (1f - k01)), 8);
-            }
-            // cracks in the floor
-            float crack = Mathf.Clamp01(age / 0.08f), fade = 1f - Mathf.Clamp01((age - 0.25f) / 0.3f);
-            for (int k = 0; k < 5; k++)
-            {
-                uint r = (uint)(fx.GetHashCode() * 31 + k * 131);
-                float a = aim + (k - 2) * 0.55f + (Rand01(ref r) - 0.5f) * 0.3f, l1 = (10f + Rand01(ref r) * 8f) * crack, l2 = l1 * (1.4f + Rand01(ref r) * 0.5f);
-                V2 p1 = at + V2.FromAngle(a) * l1, p2 = p1 + V2.FromAngle(a + (Rand01(ref r) - 0.5f) * 0.8f) * (l2 - l1);
-                Line(at, p1, 2.2f, OssuDark.WithAlpha(0.7f * fade));
-                Line(p1, p2, 1.4f, OssuDark.WithAlpha(0.6f * fade));
             }
             Circle(at, 10f * (1f - k01) + 4f, OssuSoulHot.WithAlpha(0.35f * (1f - k01)), 12);
             // bone chips thrown up
@@ -770,7 +760,7 @@ namespace Arena
             }
         }
 
-        /// The Colossus's fist landing: a ring of the slam's size, cracks, dust and bone chips.
+        /// The Colossus's fist landing: a ring of the slam's size, dust and bone chips.
         void DrawBoneSlamFx(Effect fx, float f, float t)
         {
             float k = fx.T / fx.Dur, a = 1f - k, R = fx.Radius;
@@ -785,15 +775,6 @@ namespace Arena
                     float da = face + i * 0.8f, r = R * 0.3f + R * 0.6f * ClubEase(k);
                     Circle(at + V2.FromAngle(da) * r, 3f + 6f * k, new Rgba(0.6f, 0.55f, 0.46f, 0.3f * a), 8);
                 }
-            }
-            float fade = 1f - Mathf.Clamp01((k - 0.4f) / 0.6f);
-            for (int i = 0; i < 7; i++)
-            {
-                uint r = (uint)(at.X * 3f + at.Y * 5f) + (uint)(i * 613);
-                float ca = i * MathX.Tau / 7f + Rand01(ref r) * 0.5f, l1 = R * (0.35f + Rand01(ref r) * 0.25f) * Mathf.Clamp01(fx.T / 0.06f);
-                V2 p1 = at + V2.FromAngle(ca) * l1, p2 = p1 + V2.FromAngle(ca + (Rand01(ref r) - 0.5f)) * l1 * 0.5f;
-                Line(at, p1, 2.4f, OssuDark.WithAlpha(0.7f * fade));
-                Line(p1, p2, 1.5f, OssuDark.WithAlpha(0.6f * fade));
             }
         }
     }

@@ -314,7 +314,6 @@ namespace Arena
             foreach (var p in game.Players.Values)
                 if (!PvHidesMe(p))  // (first person: your own auras would fill the screen, Views/Projection)
                     DrawPlayerAuras(p, t);
-            DrawStoneCracks();  // the Stonespear's slams (StonespearLook.cs)
             DrawGroundRipples();  // the floor rippling out from a weapon's slam, under every boss's warnings (GroundRippleLook.cs)
             DrawStaffFloor(t);  // the Quarterstaff's Slam marks and Lighthouse runes (QuarterstaffLook.cs)
             foreach (var b in game.Bullets.Values)
@@ -351,8 +350,8 @@ namespace Arena
             DrawTitanFloor();        // the Titan golem's slam cracks and rubble (TitanLook.cs)
             DrawSpiritFloor();       // Spirit Avatar's ink strokes and stains (SpiritAvatarLook.cs)
             DrawForbiddenFloor(t);   // Forbidden Path's rakes, claw marks and black sun (ForbiddenPathLook.cs)
-            DrawHammerFloor();       // the Warhammer slam's crater and cracks, under the enemies (MeleeLooks.cs)
-            DrawStormSlamFloor();    // the Storm Hammer's Thunder Slam crater and cracks (StormHammerLook.cs)
+            DrawHammerFloor();       // the Warhammer slam's crater, under the enemies (MeleeLooks.cs)
+            DrawStormSlamFloor();    // the Storm Hammer's Thunder Slam crater (StormHammerLook.cs)
             DrawSprayStains(t);      // Arterial Spray's spatter (ArterialSprayLook.cs)
             DrawClotStains(t);       // the Gore Mortar's drops on the floor (GoreMortarLook.cs)
             foreach (var z in game.Zones.Values)

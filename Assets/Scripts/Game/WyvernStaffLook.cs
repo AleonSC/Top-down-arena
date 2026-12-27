@@ -6,7 +6,7 @@ namespace Arena
     /// spade, scalloped bat wings on finger bones, a horned head, gold dorsal spines) hovering over you with its gale (a faint disc, a
     /// dashed rim turning one way and swirl arcs turning the other, wind streaks) under it; the fire stream it breathes (flames flying
     /// from its mouth to the spot it faces, a glow where they land); the dive (wings beating fast, speed lines) and the slam (a gold
-    /// shockwave, cracks, dust; FxKind.WyvernSlam); and the Cinder meter, a teal-to-orange arc behind you.
+    /// shockwave, dust; FxKind.WyvernSlam); and the Cinder meter, a teal-to-orange arc behind you.
     public partial class ArenaApp
     {
         static readonly Rgba WyvBody = new Rgba(0.18f, 0.6f, 0.55f), WyvBelly = new Rgba(0.28f, 0.77f, 0.71f), WyvDark = new Rgba(0.05f, 0.23f, 0.21f);
@@ -183,7 +183,7 @@ namespace Arena
                 Circle(WyvP(at, f, s, sc, 36f, 0f), 14f, WyvHot.WithAlpha(0.45f + 0.1f * Mathf.Sin(t * 40f)), 14);
         }
 
-        /// FxKind.WyvernSlam (Pos where it landed, Radius the shockwave's reach, Dur its life): a gold ring racing out, a fading disc, cracks, dust.
+        /// FxKind.WyvernSlam (Pos where it landed, Radius the shockwave's reach, Dur its life): a gold ring racing out, a fading disc, dust.
         void DrawWyvernSlamFx(Effect fx)
         {
             float age = fx.T, k = Mathf.Clamp01(age / 0.28f), ease = 1f - (1f - k) * (1f - k) * (1f - k), fade = 1f - Mathf.Clamp01((age - 0.28f) / Mathf.Max(0.05f, fx.Dur - 0.28f));
@@ -193,14 +193,6 @@ namespace Arena
             Arc(fx.Pos, r * 0.82f, 2f, Game.WyvColor.WithAlpha(0.6f * fade), 30);
             if (!fxOn)
                 return;
-            EfDown();
-            for (int i = 0; i < 9; i++)  // cracks running out of the point
-            {
-                float a = i * MathX.Tau / 9f + BeeHash(i * 1.9f) * 0.4f, len = fx.Radius * (0.45f + 0.35f * BeeHash(i * 5.3f)) * ease;
-                V2 d = V2.FromAngle(a);
-                Line(fx.Pos + d * 8f, fx.Pos + d * len, 2f, WyvDark.WithAlpha(0.8f * fade));
-            }
-            EfUp();
             for (int i = 0; i < 18; i++)  // dust thrown up
             {
                 float a = BeeHash(i * 3.7f) * MathX.Tau, sp = 40f + 120f * BeeHash(i * 8.1f);
