@@ -399,6 +399,9 @@ The lobby fits about 8 class cards in a row before they get too small.
 - **Boss gate:** `GATEBOSS=<boss> Tools/Preview/gateclip.py <name> clip` makes `out/<name>.mp4`, the gate opening, filling and
   taking three players (same installs as `bossclip.sh`; about a minute); `... <name> shots 0.6:2:1:0` makes stills instead (`fill:players in:open:taking them`, comma-separated).
   Build `out/shot.exe` first with any `shot.sh` run. `WALLBOSS=<boss>` lays that boss's arena round it. `GATELOOK=old|0|2|3|4` draws the circle it was before the hologram, or a look that wasn't picked (`ShotGateMock.cs`).
+- **Mystery door looks (mockup):** `Tools/Blender/.venv/bin/python Tools/Blender/mystery_door_looks.py <folder>` builds the models, then
+  `Tools/Preview/doorlooks.py <folder> <name> shots vault:2:0:-1:0:2.6:62:92:22` makes `out/<name>-0.png` and `... clip vault:2:24:1.9` makes `out/<name>.mp4`,
+  you walking up and it opening (`vault`, `chained`, `blocks`, `keeper`, or `now` for today's). The settings are at the bottom of `ShotDoorMock.cs`. Build `out/shot.exe` first with any `shot.sh` run.
 - **Balance grid:** `Tools/BalanceGrid/grid.sh [waves=10,20,30] [runs=2] [roles=DTH] [skill=2] [classes]` runs the
   `grid` report (`Tests/BalanceGrid.cs`: each role, class and weapon fights each listed boss in the Boss Lab, through
   `LabFight`) on every core (`GRIDSHARD`, `PORTBASE`), writes `out/grid.csv` and draws `out/grid.png`: win rate, fight time

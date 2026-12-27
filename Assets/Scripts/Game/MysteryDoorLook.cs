@@ -43,6 +43,8 @@ namespace Arena
                 DrawMysteryDoor(game.MysteryDoors[i], t, i * 1.7f, -1f);
         }
 
+        internal static System.Func<ArenaApp, MysteryDoor, float, float, float, bool> mysteryMock;  // (Tools/Preview/ShotDoorMock.cs: a look that isn't in the game)
+
         /// One door: the Hologram look the owner picked (Nov 17), made to stand out from the cyan walls: a dark plate that hides the wall
         /// behind it, a bright magenta-violet field with drifting scan lines, corner brackets that reach past the wall, a soft halo and a
         /// white "?" (lime instead of violet once someone saved it), its tier's pips either side of the "?" (tier III: red brackets). age: seconds into its reveal, or below 0 while sealed. The opening
@@ -50,6 +52,8 @@ namespace Arena
         /// "?" and the halo fade, and the plate splits into six slats that fold flat into the wall line, the middle ones first.
         void DrawMysteryDoor(MysteryDoor d, float t, float seed, float age)
         {
+            if (mysteryMock != null && mysteryMock(this, d, t, seed, age))
+                return;
             V2 c = d.Pos, along = d.Vertical ? new V2(0f, 1f) : new V2(1f, 0f), across = d.Vertical ? new V2(1f, 0f) : new V2(0f, 1f);
             float half = Rooms.DoorW / 2f, wt = Rooms.WallT / 2f + 4f;
             float pulse = 0.75f + 0.25f * Mathf.Sin(t * 3f + seed);

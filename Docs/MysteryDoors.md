@@ -169,3 +169,16 @@ Steps:
 2. **Layouts** (built: Supply Cache and Garden Court for I, Kill Box and Lane Gauntlet for III; no set chests, the tier's sure chest covers it): `CellLayout.Tier`, the tier filter in the mystery room's layout pick, 2-3 new tier I and tier III layouts, the Cell Editor TIER chip; suite `celllayouts`. Dec 4: the tier layouts' contents became tier sets and their walls joined the shared pool (Docs/CellContentSets.md).
 3. **Look** (built: I `CrtStyle.Steel`, II `Gold`, III `HudDanger`, fixed so the build map's gold accent can't swallow tier I; preview `MYSTERYTIERS=0,1,2`): tier pips on `DrawMysteryDoor`, `DrawMysteryHint`, `DrawMysteryOnMap`, `DrawHoloMystery`; previews per tier.
 4. **Balance** (built: `Mystery.BotDares` (I always, II at 40% health, III at 70% with 2+ standing), `BotReserveFor` (III: 20), `Game.MysteryOpenedByTier`; first bot run, 2 bots, waves 1-10: 4 doors opened, all tier I, for 35 vectors, the bots holding 440 / 560 vectors at the end: they open few doors and hoard, so prices and the tier weights have room to move; owner Dec 3: weights 45 / 35 / 20 -> 35 / 40 / 25, prices 8 / 16 / 26 -> 8 / 20 / 34, and a bot with `Mystery.BotRich` (40) to spare goes for the highest tier it dares): bots weigh tier against vectors held; measure clear rate and vectors gained per tier.
+
+## 3D model (mockup, Dec 27)
+
+Status: **mockup, waiting for the owner's pick**. Today's door in the 3D view is a flat hologram block. Four looks as real Blender models
+(`Tools/Blender/mystery_door_looks.py`), posed in `Tools/Preview/ShotDoorMock.cs`; nothing in the game draws them yet. Each keeps the violet light (lime once
+saved), a "?" on the face and one on the lid for doors seen from the side, and the tier's color and count.
+
+| Look | What it is | How it shows its tier | How it opens (0.7 s) |
+|---|---|---|---|
+| `vault` | A bank's door: a round wheel lock, three bolts each way | Lamps | The wheel spins, the bolts pull back, the leaves slide into the wall |
+| `chained` | Old planks in iron, chained to a gold padlock | Lamps, and 1, 2 or 3 pairs of chains | The lock snaps and falls, the chains drop |
+| `blocks` | A wall of cubes shifting in and out, a "?" lit in them | Lamps and lit cubes | The cubes tumble away from the middle out |
+| `keeper` | A stone face whose eyes follow the nearest player | Lamps, and 1, 2 or 3 eyes open | Its eyes flare and it sinks into the floor |
