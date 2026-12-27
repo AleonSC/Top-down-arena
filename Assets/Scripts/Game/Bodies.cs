@@ -201,6 +201,8 @@ namespace Arena
         /// After MsBegin, for an enemy's figure: tipped by the last blow, or thrown by the one that killed it.
         void EnemyLean(Enemy e)
         {
+            if (KnFoeLean(e))
+                return;  // (thrown over by an Arc Knuckles' mockup move: Views/Models/KnuckleMoves.cs)
             if (thrownOn)
             {
                 float c = Mathf.Cos(thrownTurn), k = Mathf.Sin(thrownTurn);

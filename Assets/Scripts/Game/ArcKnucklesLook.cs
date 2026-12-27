@@ -176,6 +176,8 @@ namespace Arena
         {
             if (p.Weapon.Id != WeaponId.ArcKnuckles || KnuckleFxOf(p.Id) != null || KnuckleDashFxOf(p.Id) != null || KnuckleChainFxOf(p.Id) != null)
                 return;
+            if (KnFists(p))
+                return;  // (a mockup's move: Views/Models/KnuckleMoves.cs)
             float b = Mathf.Sin(t * 2.6f);
             var m = KnRest;
             m.Lx += 0.8f * b; m.Rx -= 0.8f * b; m.Ly -= 0.5f * b; m.Ry += 0.5f * b;
@@ -698,7 +700,7 @@ namespace Arena
         /// Rocket chain is locked onto.
         void DrawKnuckleLock(Player p, float t)
         {
-            if (p.Id != game.MyId || p.Weapon.Id != WeaponId.ArcKnuckles || p.Downed)
+            if (p.Id != game.MyId || p.Weapon.Id != WeaponId.ArcKnuckles || p.Downed || KnOn(p))
                 return;
             Enemy e = null;
             bool locked = false;
