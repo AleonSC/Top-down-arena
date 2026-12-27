@@ -32,10 +32,8 @@ namespace Arena
             KtCut = 23,          // e: how much light the blade leaves
             TmBlade = 24,        // B: the way the left hand's sabre points (the Twin Blades: TwinMoves.cs)
             TmCut = 26,          // E: how much light that one leaves
-            KtHeel = 27,         // H: its feet tipped onto their toes, right and left
-            KtToes = 29,         // T: its feet turned to its right, right and left
-            KtN = 31;
-        const string KtNames = "hhhbbglllyprucnwsRRRLLLeBBEHHTT";
+            KtN = 27;
+        const string KtNames = "hhhbbglllyprucnwsRRRLLLeBBE";
         const float KtHips = 20f;     // the body turns round this height
         const float KtLong = 42f;     // the blade
         const float KtIn = 0.045f, KtOut = 0.3f;  // s: from the last step's pose into this one's; back to the guard

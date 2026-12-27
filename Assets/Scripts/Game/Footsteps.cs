@@ -55,7 +55,7 @@ namespace Arena
             }
             if (KnHas(p) && In3D)
             {
-                w.Stand[0] = new V2(8f, -6f); w.Stand[1] = new V2(-7f, 7f); w.Turn[1] = 28f * Mathf.Deg2Rad;  // (KnMoves' guard)
+                w.Stand[0] = new V2(8f, -6f); w.Stand[1] = new V2(-7f, 7f);  // (KnMoves' guard)
                 return;
             }
             if (In3D && BowStance(p, w))
