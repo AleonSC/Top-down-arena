@@ -67,11 +67,6 @@ namespace Arena
                 return;
             V2 f = upA / hh, r = rightA / hw;
 
-            // Looking "up the screen", pitched down by 90 - tilt degrees.
-            float pitch = -(90f - tdTiltV) * Mathf.Deg2Rad, cp = Mathf.Cos(pitch), sp = Mathf.Sin(pitch);
-            var fwd = new Vector3(f.X * cp, f.Y * cp, sp);
-            var right = new Vector3(r.X, r.Y, 0f);
-            var up = new Vector3(-f.X * sp, -f.Y * sp, cp);
             float focal = sh / 2f / Mathf.Tan(TdFov * 0.5f * Mathf.Deg2Rad);
 
             // From as far back as keeps the middle of the screen the flat view's size (Top-down's width across it), looking at
@@ -86,6 +81,13 @@ namespace Arena
             if (!(tdLean.Length < most * 2f))
                 tdLean = want;  // (a jump: a new run, a teleport of the follow)
             look = look + r * tdLean.X + f * tdLean.Y;
+            d /= FinisherAim(ref look, ref f, ref r, hw, hh);  // pushed in on a finishing blow (FinisherCam.cs)
+
+            // Looking "up the screen", pitched down by 90 - tilt degrees.
+            float pitch = -(90f - tdTiltV) * Mathf.Deg2Rad, cp = Mathf.Cos(pitch), sp = Mathf.Sin(pitch);
+            var fwd = new Vector3(f.X * cp, f.Y * cp, sp);
+            var right = new Vector3(r.X, r.Y, 0f);
+            var up = new Vector3(-f.X * sp, -f.Y * sp, cp);
             var cam = new Vector3(look.X - fwd.x * d, look.Y - fwd.y * d, -fwd.z * d);
             PvBegin(cam, fwd, right, up, TdFov, false, d * 1.4f, d * 2f);
             if (punchK != camZoomK && game.Me != null)

@@ -46,6 +46,13 @@ every frame (before: every 2 to 6 for a small one). The Infall's gain is spent o
      arms and weapon would move without it), are posed every frame.
 3. **More of the solids built in code** kept on the card, where it pays: the Infall and the players.
 
+## Light from shots, blasts and beams (Dec 27)
+
+Each figure's pose starts with the three lights that reach it best (`FlPut`, `Views/Models/FigureLight.cs`), two texels each: from its feet to the light and one over
+its reach; its colour times its strength. `Lamps` in `Figures.shader` adds them at each corner, with a rim where the figure turns from the camera, so a blast behind it shows.
+The lights are the ones on the floor and walls (`LightingLook.cs`: walls block them, the Glow setting dims them), and beams (`FlBegin`). Models posed on the processor don't have it,
+so `gpu.py`'s two versions differ there (`FIGLIGHT=0` to compare them without), nor does `GPULIGHT=pixel`.
+
 ## A new model
 
 It is posed on the card without a line of its own if it's drawn between `MsBegin` and `MsEnd` (or `MsAgain`) with the kit: `BmDraw`, `FigureDraw`, `MsBlob`, `MsLimb`, `MsBox`,

@@ -68,6 +68,28 @@ Shader "Hidden/ArenaFigures"
         return min(1, c * s + rim * float3(0.45, 0.55, 0.8) + shine + cool * float3(0, 0.4, 1));
     }
 
+    /// The shots, blasts and beams near it (FigureLight.cs): what they add to a corner at p (from its feet) facing n: light on the side
+    /// toward them, and a bright rim where it turns from the camera, so one behind it shows too.
+    #define LAMPS 3
+    float3 Lamps(int head, float3 p, float3 n, float3 eye, float3 c)
+    {
+        float3 sum = 0, edge = 0;
+        float turn = saturate(1 - dot(n, eye));
+        [loop]
+        for (int i = 0; i < LAMPS; i++)
+        {
+            float4 lamp = Texel(head + 3 + 2 * i);
+            if (lamp.w <= 0)
+                break;
+            float3 to = lamp.xyz - p;
+            float far1 = max(1, length(to)), fall = saturate(1 - far1 * lamp.w), side = dot(n, to) / far1;
+            float3 light = Texel(head + 4 + 2 * i).rgb * (fall * fall);
+            sum += light * saturate((side + 0.25) * 0.8);
+            edge += light * saturate(side * 0.7 + 0.3);
+        }
+        return sum * (c * 0.8 + 0.2) + edge * (turn * turn * 0.55);  // (dark armour catches a little too)
+    }
+
     Lit Vert(Corner v)
     {
         float4 feet = unity_ObjectToWorld[0];   // in the camera's space; w: 0 itself, 1 its edge, 2 its shape alone; 3, 4, 5 its see-through parts, their shape alone, their edge
@@ -170,7 +192,7 @@ Shader "Hidden/ArenaFigures"
                 level += where.w * 0.0004;  // (just over its shape alone)
             if (o.way.w >= 0 && _GmRim.y == 0)
             {
-                o.color.rgb = Shade(o.color.rgb, n, gloss, eye, shine.xyz);
+                o.color.rgb = min(1, Shade(o.color.rgb, n, gloss, eye, shine.xyz) + Lamps(head, p, n, eye, o.color.rgb));
                 o.way.w = -1;
             }
         }

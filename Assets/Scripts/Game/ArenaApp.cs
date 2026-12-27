@@ -305,6 +305,7 @@ namespace Arena
             UpdateLayout();
             TickBossShows();  // a boss coming, or falling (BossShow.cs)
             TickBossSlow(Time.unscaledDeltaTime);  // a boss's death: a moment of slow motion (JuiceMoments.cs)
+            TickFinisher(Time.unscaledDeltaTime);  // the camera on a finishing blow (Views/ThreeD/FinisherCam.cs)
             TickEnding(Time.unscaledDeltaTime);  // the run ending: slow motion, then the results come in (RunEnding.cs)
             UpdateCameraLean(Time.unscaledDeltaTime);  // the picture eases toward your aim (CameraLean.cs)
             StepPauseAnim(Time.unscaledDeltaTime);  // the pause menu opening or closing (WindowAnim.cs)
