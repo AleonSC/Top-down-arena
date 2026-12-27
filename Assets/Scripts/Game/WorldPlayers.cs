@@ -160,8 +160,8 @@ namespace Arena
                 }
                 DrawIronBar(p, t);     // the Tank's Ironhide, five steel plates right over the health (IronhideLook.cs)
                 DrawArmorBar(p);       // an Armor Drop vest's armor, five steel segments (ArmorDropLook.cs)
-                DrawJuggBar(p);        // the Juggernaut Suit's armour (JuggernautLook.cs)
-                DrawTankBar(p);        // A Literal Tank's armour and time (LiteralTankLook.cs)
+                DrawJuggBar(p, keep);  // the Juggernaut Suit's armour (JuggernautLook.cs)
+                DrawTankBar(p, keep);  // A Literal Tank's armour and time (LiteralTankLook.cs)
                 glAlpha = keep;
                 DrawArmBar(p);         // Iron Armadillo's time (IronArmadilloLook.cs)
                 DrawKnucklePips(p, t); // the Arc Knuckles' combo (ArcKnucklesLook.cs)

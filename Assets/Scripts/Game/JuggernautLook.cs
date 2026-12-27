@@ -185,7 +185,8 @@ namespace Arena
         }
 
         /// The armour bar over the health bar: six segments (one per plate), steel fill, a pale ghost where it just drained.
-        void DrawJuggBar(Player p)
+        /// `lineAlpha`: the time line's own opacity, as it stays up while the bar is hidden (HealthBars.cs `HurtBarShown`).
+        void DrawJuggBar(Player p, float lineAlpha)
         {
             if (p.JuggT <= 0f || p.Downed || p.JuggMax <= 0f)
                 return;
@@ -200,8 +201,11 @@ namespace Arena
             FillRect(at.X, at.Y, w * frac, 1f, new Rgba(1f, 1f, 1f, 0.5f));  // lit top
             for (int i = 1; i < JuggPlates; i++)  // the segment notches
                 FillRect(at.X + w * i / JuggPlates - 0.5f, at.Y, 1f, h, new Rgba(0f, 0f, 0f, 0.55f));
+            float bar = glAlpha;
+            glAlpha = lineAlpha;
             float left = Mathf.Clamp01(p.JuggT / Game.JuggTime);  // the time left, a hairline under it
             FillRect(at.X, at.Y + h + 1f, w * left, 1f, new Rgba(1f, 0.84f, 0.35f, 0.7f));
+            glAlpha = bar;
         }
 
         /// A flak shard (FxKind.JuggShard; Pos = where the shot struck, Pos2 = the shooter): an amber tracer racing back, a pop on arrival.
