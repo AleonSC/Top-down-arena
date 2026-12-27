@@ -7,9 +7,9 @@ Status: **mockups** (Dec 2026), waiting for the owner's pick: one combo, and any
 
 | Combo | Moves | About |
 |---|---|---|
-| **A Sky Breaker** | Jab, Cross, Rising Uppercut (launches the group, you go up with it), Air Flurry (five punches in mid-air), Meteor Hammer (front flip, both fists, gold shockwave) | 2.0 s: juggle |
-| **B Short Circuit** | Body Hook, Body Hook, Spinning Backfist (hits everyone round you), Superman Punch (leaps 42 px in), Short Circuit (both fists down, a 190 px lightning cone throws them back) | 2.2 s: fast, crowds |
-| **C Fault Line** | Overhand, Ripper (a fist dragged up through the floor, launches), Thunderclap (stuns 120 px ahead), Fault Line (leap, punch the floor: slabs erupt along 215 px) | 2.6 s: slow, heavy |
+| **A Sky Breaker** | Jab, Cross, Rising Uppercut (launches the group, you go up with it), Air Flurry (five punches in mid-air), Meteor Hammer (front flip, both fists, gold shockwave) | 2.3 s: juggle |
+| **B Short Circuit** | Body Hook, Body Hook, Spinning Backfist (sweeps everyone close), Superman Punch (leaps 42 px in), Short Circuit (both fists down, a 190 px lightning cone throws them back) | 2.5 s: fast, crowds |
+| **C Fault Line** | Overhand, Ripper (a fist dragged up through the floor, launches), Thunderclap (stuns 120 px ahead), Fault Line (leap, punch the floor: slabs erupt along 215 px) | 2.8 s: slow, heavy |
 
 ## Alt: pick any, each works with any combo
 
