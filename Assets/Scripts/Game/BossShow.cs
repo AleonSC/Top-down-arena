@@ -227,6 +227,7 @@ namespace Arena
             Shake(0.5f);
             Hold(0.12f);
             StartBossSlow();
+            StartFinisher(b.At, true, b.R);  // (Views/ThreeD/FinisherCam.cs)
             ripples.Add(new Ripple { Pos = b.At, Power = 1f });
         }
 
@@ -260,6 +261,7 @@ namespace Arena
             ripples.Add(new Ripple { Pos = b.At, Power = b.Big ? 2.2f : 0.8f });
             if (!b.Big)
                 return;
+            FinisherClimax();
             sounds?.Play(Sfx.BigExplode, 0.7f, Time.unscaledTime);
             Shake(0.9f);
             for (int k = 1; k <= 3; k++)

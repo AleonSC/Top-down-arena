@@ -617,7 +617,7 @@ namespace Arena
             if (k.Pose.Length < k.PoseN)
                 k.Pose = new Vector4[k.PoseN * 2];
             for (int g = GmTexels - 1; g < gmGroupN; g += GmTexels)
-                gmGroups[g].x += 3 + gmGroupN;  // (its colours, from the pose's start: after its head and the groups)
+                gmGroups[g].x += GmHead + gmGroupN;  // (its colours, from the pose's start: after its head and the groups)
             System.Array.Copy(gmGroups, k.Pose, gmGroupN);
             System.Array.Copy(gmSets, 0, k.Pose, gmGroupN, gmSetN);
             float r2 = gmReach * gmReach;
@@ -654,17 +654,18 @@ namespace Arena
                 return;
             int head = gmFrameN, now = Time.frameCount;
             var hole = k.Hole == null ? null : PitBoxes(k.Hole);
-            int need = 3 + k.PoseN + (hole == null ? 0 : 1 + hole.Length);
+            int need = GmHead + k.PoseN + (hole == null ? 0 : 1 + hole.Length);
             if (gmFrame.Length < head + need)
                 System.Array.Resize(ref gmFrame, Mathf.NextPowerOfTwo((head + need) / 512 + 1) * 512);
             bool prop = pvPropNow || (pvMode == 3 && !pvEnemyLid);
             gmFrame[head] = new Vector4(msEye.x, msEye.y, msEye.z, msEdgeW);
             gmFrame[head + 1] = k.Ink;
             gmFrame[head + 2] = new Vector4(msH.x, msH.y, msH.z, 1f - PvLowOf(pvWallNow, prop));
-            System.Array.Copy(k.Pose, 0, gmFrame, head + 3, k.PoseN);
+            FlPut(head + 3, mO);  // the lights on it (FigureLight.cs)
+            System.Array.Copy(k.Pose, 0, gmFrame, head + GmHead, k.PoseN);
             if (hole != null)  // (after its pose: the opening it's falling through)
             {
-                int o = head + 3 + k.PoseN;
+                int o = head + GmHead + k.PoseN;
                 gmFrame[o] = new Vector4(hole.Length, 0f, 0f, 0f);
                 foreach (var b in hole)
                     gmFrame[++o] = new Vector4(b.X0, b.Y0, b.X1, b.Y1);
@@ -744,7 +745,7 @@ namespace Arena
             var m = Matrix4x4.identity;
             m.m00 = f.At.x; m.m01 = f.At.y; m.m02 = f.At.z;
             m.m10 = f.Head; m.m12 = p.Slice / slices; m.m13 = 1f / slices;
-            m.m20 = f.Kept.Hole != null ? f.Head + 5 + f.Kept.PoseN : f.Kept.Cut ? 1f : 0f; m.m21 = far; m.m22 = 1f / (near - far); m.m23 = faint ? 0f : 1f;
+            m.m20 = f.Kept.Hole != null ? f.Head + GmHead + 2 + f.Kept.PoseN : f.Kept.Cut ? 1f : 0f; m.m21 = far; m.m22 = 1f / (near - far); m.m23 = faint ? 0f : 1f;
             return m;
         }
 
@@ -788,7 +789,7 @@ namespace Arena
             bool see = mode >= 3f, solid = !see || k.Faded;  // (a group fading by itself is see-through with all its corners)
             foreach (var d in k.Draws)
             {
-                m.m11 = head + 3 + d.At;
+                m.m11 = head + GmHead + d.At;
                 if (solid && d.Mesh.Solid > 0) Graphics.DrawMeshNow(d.Mesh.Mesh, m, 0);
                 if (see && d.Mesh.See > 0) Graphics.DrawMeshNow(d.Mesh.Mesh, m, 1);
             }

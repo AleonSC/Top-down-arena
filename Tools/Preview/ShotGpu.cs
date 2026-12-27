@@ -62,13 +62,14 @@ static partial class Shot {
     string how = Environment.GetEnvironmentVariable("GPU");
     if (how != "1" && how != "2") return;
     var dw = typeof(ArenaApp).GetMethod("DrawWorld", f2);
+    FigLight();  // FIGLIGHT=<k> (ShotFinisher.cs)
     float dt = Time.deltaTime, udt = Time.unscaledDeltaTime; Time.deltaTime = Time.unscaledDeltaTime = 0f;  // (nothing moves between the two)
     bool was = Gl.Batched; Gl.Batched = true; Resources.Shaders = true; ArenaApp.msKeepAll = true; ArenaApp.msFine = Environment.GetEnvironmentVariable("GPUFINE") != "0" && how == "1";  // (the CPU's figures whole too: it leaves out what it thinks is hidden, thin edges as well)
     Action frame = menu ? (Action)GpuPanes : () => { Gl.Use((Material)typeof(ArenaApp).GetField("glMaterial", f2).GetValue(app)); Gl.Begin(); dw.Invoke(app, null); Gl.End(); };
     ArenaApp.ViewGpu = true; ArenaApp.ViewPose = how == "1"; ArenaApp.gmPixelLight = Environment.GetEnvironmentVariable("GPULIGHT") == "pixel"; Graphics.Card = (m, from, n, at) => { };
     if (menu) { for (int i = 0; i < 6; i++) { Time.frameCount++; frame(); } var sw = System.Diagnostics.Stopwatch.StartNew(); for (int i = 0; i < 20; i++) { Time.frameCount++; Time.time += 1f / 60f; frame(); } Console.Error.WriteLine("menu previews: {0:0.0} ms a frame on the processor", sw.Elapsed.TotalMilliseconds / 20); }
     for (int i = 0; i < 8; i++) { Time.time += 1f / 60f; Time.unscaledTime += 1f / 60f; Time.frameCount++; frame(); }  // (some figures are then on it from earlier frames, as in the game)
-    if (GateClip(name, frame) || BossClip(name, frame) || GlitchClip(name, frame) || MeleeClip(name, frame) || KatanaClip(name, frame) || ShackleClip(name, frame) || KnuckleClip(name, frame) || SlamClip(name, frame) || TwinClip(name, frame) || WalkClip(name, frame) || FlickerClip(name, frame)) { }  // BOSSCLIP=... (ShotBossClip.cs), GLITCHCLIP=... (ShotGlitch.cs): a frame after another instead
+    if (FinClip(name, frame) || GateClip(name, frame) || BossClip(name, frame) || GlitchClip(name, frame) || MeleeClip(name, frame) || KatanaClip(name, frame) || ShackleClip(name, frame) || KnuckleClip(name, frame) || SlamClip(name, frame) || TwinClip(name, frame) || WalkClip(name, frame) || FlickerClip(name, frame)) { }  // BOSSCLIP=... (ShotBossClip.cs), GLITCHCLIP=... (ShotGlitch.cs): a frame after another instead
     else foreach (var gpu in new[] { true, false }) {
       ArenaApp.ViewGpu = gpu;
       if (Environment.GetEnvironmentVariable("GPUHOLD") == "1") {

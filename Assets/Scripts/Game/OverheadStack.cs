@@ -10,7 +10,7 @@ namespace Arena
     /// a rolling Armadillo, a knight up in the air), so nothing in it covers the player. Each bar asks for its row with `OverheadRow`.
     ///
     /// Settings > Gameplay > Health bars: which bodies show a health bar (you, teammates, enemies); all on by default.
-    /// Yours only shows for a moment after you lose health (`HpBarShown`, HealthBars.cs).
+    /// A player's health and armor bars only show for a moment after they lose either (`HurtBarShown`, HealthBars.cs).
     public partial class ArenaApp
     {
         const float OverheadGap = 5f;     // between the body's outer ring and the first row

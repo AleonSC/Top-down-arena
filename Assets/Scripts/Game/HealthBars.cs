@@ -65,32 +65,48 @@ namespace Arena
             return k * k;
         }
 
-        public const float OwnBarHold = 2.5f, OwnBarFade = 0.5f;  // seconds your bar stays after the last hit, then its fade
-        Game ownBarGame;  // whose hits these are: a new game or player starts afresh
-        int ownBarId;
-        float ownBarHp, ownBarAt = -99f;
+        public const float HurtBarHold = 2.5f, HurtBarFade = 0.5f;  // seconds a player's bar stays after the last hit, then its fade
+        struct HurtBar { public float Hp, Vest, Jugg, Tank, IronLost, At; }
+        readonly Dictionary<int, HurtBar> hurtBars = new Dictionary<int, HurtBar>();
+        Game hurtBarsGame;  // whose hits these are: a new game starts afresh
 
-        /// How solid the health bar over a player is: a teammate's always 1, yours 1 from when you lose health until OwnBarHold
-        /// after the last loss (or while you owe a Blood Debt, which is drawn on it), then fading out.
-        float HpBarShown(Player p)
+        /// How solid the health and armor bars over a player are: 1 from when they lose either until HurtBarHold after the last loss
+        /// (or while they owe a Blood Debt, which is drawn on the health bar), then fading out.
+        float HurtBarShown(Player p)
         {
-            if (p.Id != game.MyId)
-                return 1f;
+            if (hurtBarsGame != game)
+            {
+                hurtBarsGame = game;
+                hurtBars.Clear();
+            }
             float now = Time.unscaledTime;
-            if (ownBarGame != game || ownBarId != p.Id)
-            {
-                ownBarGame = game;
-                ownBarId = p.Id;
-                ownBarHp = p.Hp;  // first sight: hidden, even when you come in hurt (a save, joining)
-                ownBarAt = -99f;
-            }
-            if (p.Hp < ownBarHp - 0.5f || p.Debt > 0f)
-            {
-                ownBarAt = now;
-                ownBarHp = p.Hp;
-            }
-            ownBarHp = Mathf.Max(ownBarHp, p.Hp);  // (healing raises it; a slow drain adds up until it counts)
-            return 1f - Mathf.Clamp01((now - ownBarAt - OwnBarHold) / OwnBarFade);
+            HurtBar b;
+            if (!hurtBars.TryGetValue(p.Id, out b))
+                b = new HurtBar { Hp = p.Hp, Vest = p.Armor, IronLost = p.IronLost, At = -99f };  // first sight: hidden, even when they come in hurt (a save, joining)
+            bool hit = Lost(ref b.Hp, p.Hp) | Lost(ref b.Vest, p.Armor);
+            hit |= Lost(ref b.IronLost, p.IronLost, -1f);  // (what's off the shield, not what's left: its size can change with no hit)
+            if (p.JuggT > 0f)
+                hit |= Lost(ref b.Jugg, p.JuggArmor);
+            else
+                b.Jugg = 0f;  // (the suit running out isn't a hit)
+            if (Game.TankOn(p))
+                hit |= Lost(ref b.Tank, p.TankArmor);
+            else
+                b.Tank = 0f;
+            if (hit || p.Debt > 0f)
+                b.At = now;
+            hurtBars[p.Id] = b;
+            return 1f - Mathf.Clamp01((now - b.At - HurtBarHold) / HurtBarFade);
+        }
+
+        /// Whether `now` fell by more than half a point since `was`, which follows it (sign -1: rose). Gains move `was` at once;
+        /// a slow drain adds up until it counts.
+        static bool Lost(ref float was, float now, float sign = 1f)
+        {
+            bool lost = (was - now) * sign > 0.5f;
+            if (lost || (now - was) * sign > 0f)
+                was = now;
+            return lost;
         }
 
         static Color WoundTick(Color line, float flash) => Color.Lerp(line, Color.white, flash);

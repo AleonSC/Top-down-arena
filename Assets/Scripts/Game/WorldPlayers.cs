@@ -149,20 +149,20 @@ namespace Arena
                 // The overhead stack, bottom up, clear of the body and its rings (OverheadStack.cs); the name goes over it (Hud.cs)
                 BeginOverhead(p);
                 LevelRound(p.Disp);  // (level, however the camera is turned: CameraRotate.cs)
+                float keep = glAlpha;
+                glAlpha = keep * HurtBarShown(p);  // health and armor only show when they're hurt, their rows kept so nothing jumps (HealthBars.cs)
                 if (HpBarOn(p))  // (Settings > Gameplay > Health bars)
                 {
-                    float hy = OverheadRow(4f);  // (kept while your bar is hidden, so what's over it doesn't jump)
-                    float keep = glAlpha;
-                    glAlpha = keep * HpBarShown(p);  // yours only shows when you're hurt (HealthBars.cs)
+                    float hy = OverheadRow(4f);
                     GhostBar(p.Disp + new V2(-20f, hy), 40f, 4f, p.Hp / p.MaxHp, new Rgba(0.3f, 1f, 0.4f), PlayerKey(p.Id, false));  // HealthBars.cs
                     DrawWorldWound(p.Disp.X - 20f, p.Disp.Y + hy, 40f, 4f, p);  // the wound: the bar's end that heals can't reach (HealthBars.cs)
                     DrawDebtBar(p, hy, t);  // Blood Debt's ghost segment (BloodDebtLook.cs)
-                    glAlpha = keep;
                 }
                 DrawIronBar(p, t);     // the Tank's Ironhide, five steel plates right over the health (IronhideLook.cs)
                 DrawArmorBar(p);       // an Armor Drop vest's armor, five steel segments (ArmorDropLook.cs)
-                DrawJuggBar(p);        // the Juggernaut Suit's armour (JuggernautLook.cs)
-                DrawTankBar(p);        // A Literal Tank's armour and time (LiteralTankLook.cs)
+                DrawJuggBar(p, keep);  // the Juggernaut Suit's armour (JuggernautLook.cs)
+                DrawTankBar(p, keep);  // A Literal Tank's armour and time (LiteralTankLook.cs)
+                glAlpha = keep;
                 DrawArmBar(p);         // Iron Armadillo's time (IronArmadilloLook.cs)
                 DrawKnucklePips(p, t); // the Arc Knuckles' combo (ArcKnucklesLook.cs)
                 LevelEnd();

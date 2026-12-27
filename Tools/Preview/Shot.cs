@@ -527,13 +527,16 @@ static partial class Shot {
       }
       Time.unscaledTime = 100f + float.Parse(wfl, System.Globalization.CultureInfo.InvariantCulture);
     }
-    // OWNHIT=<s>: you lost health that many seconds ago, so the bar over you is up or fading (HealthBars.cs HpBarShown).
-    string ownHit = Environment.GetEnvironmentVariable("OWNHIT");
-    if (ownHit != null) {
-      var ob = typeof(ArenaApp).GetMethod("HpBarShown", f2);
-      float hp = me.Hp; me.Hp = hp + 10f; Time.unscaledTime = 100f; ob.Invoke(app, new object[] { me });
-      me.Hp = hp; ob.Invoke(app, new object[] { me });
-      Time.unscaledTime = 100f + float.Parse(ownHit, System.Globalization.CultureInfo.InvariantCulture);
+    // HURTBAR=<s>[,armor]: every player lost health (or only vest armor) that many seconds ago, so the bars over them are up or fading (HealthBars.cs HurtBarShown).
+    string hurtBar = Environment.GetEnvironmentVariable("HURTBAR");
+    if (hurtBar != null) {
+      var hb = typeof(ArenaApp).GetMethod("HurtBarShown", f2);
+      Time.unscaledTime = 100f;
+      foreach (var pl in host.Game.Players.Values) {
+        float hp = pl.Hp, vest = pl.Armor; if (hurtBar.EndsWith(",armor")) pl.Armor = vest + 10f; else pl.Hp = hp + 10f; hb.Invoke(app, new object[] { pl });
+        pl.Hp = hp; pl.Armor = vest; hb.Invoke(app, new object[] { pl });
+      }
+      Time.unscaledTime = 100f + float.Parse(hurtBar.Split(',')[0], System.Globalization.CultureInfo.InvariantCulture);
     }
     // DOWNED=<phase>:<value>: you going down or getting back up (DownedLooks.cs). down:<seconds since the hit>, revive:<0-1 revive progress with an ally standing by>, up:<seconds since you stood back up>. Use with mode hud and 2 players.
     string dwn = Environment.GetEnvironmentVariable("DOWNED");
