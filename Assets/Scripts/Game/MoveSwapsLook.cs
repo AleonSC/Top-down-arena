@@ -34,7 +34,7 @@ namespace Arena
         {
             var mc = Game.MaelstromInk;
             float pull = Game.MaelstromPull;
-            Arc(p.Disp, pull, 1.2f, mc.WithAlpha(0.22f), 48);
+            IndRim(p.Disp, pull, 1.2f, mc.WithAlpha(0.22f), 48, 5f);  // (Views/Models/Indicators.cs)
             EfZone(p.Disp);
             for (int i = 0; i < 10; i++)  // dashes drifting in toward you
             {
@@ -44,7 +44,7 @@ namespace Arena
                 V2 d = V2.FromAngle(a);
                 Line(p.Disp + d * r, p.Disp + d * (r - 8f), 1.5f, mc.WithAlpha(0.5f * (1f - f) + 0.1f));
             }
-            Arc(p.Disp, Game.MaelstromCatch, 2f, mc.Mix(Rgba.White, 0.3f).WithAlpha(0.6f), 32);
+            IndRim(p.Disp, Game.MaelstromCatch, 2f, mc.Mix(Rgba.White, 0.3f).WithAlpha(0.6f), 32, 8f);
             int n = p.MaelstromN;
             float orbit = Game.MaelstromCatch + 8f;
             for (int i = 0; i < n; i++)  // the caught shots, circling: a comet tail, a glow, a white-hot core

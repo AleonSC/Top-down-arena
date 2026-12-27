@@ -27,14 +27,14 @@ namespace Arena
             if (age < PerfectFlashTime)
             {
                 float k = 1f - age / PerfectFlashTime, grow = 0.15f * k;
-                Arc(c, rr + 2f, 4f + 8f * k, Rgba.White.WithAlpha(0.95f * k), 24, aim - half - grow, (half + grow) * 2f);
-                Arc(c, rr + 9f + 6f * (1f - k), 2f, col.WithAlpha(0.9f * k), 24, aim - half, half * 2f);
+                IndRim(c, rr + 2f, 4f + 8f * k, Rgba.White.WithAlpha(0.95f * k), 24, 38f, aim - half - grow, (half + grow) * 2f);  // (as tall as the shield, in the 3D view)
+                IndRim(c, rr + 9f + 6f * (1f - k), 2f, col.WithAlpha(0.9f * k), 24, 8f + 16f * k, aim - half, half * 2f);
             }
             if (age < 0.3f)  // the ring from the point of contact
             {
                 float q = age / 0.3f;
-                Arc(fx.Pos, 4f + 28f * EaseOut3(q), 2.5f * (1f - q) + 0.5f, col.WithAlpha(1f - q), 20);
-                Arc(c, rr + 4f + 22f * EaseOut3(q), 2f * (1f - q) + 0.5f, Rgba.White.WithAlpha(0.6f * (1f - q)), 28);
+                IndRim(fx.Pos, 4f + 28f * EaseOut3(q), 2.5f * (1f - q) + 0.5f, col.WithAlpha(1f - q), 20, 2f + 10f * (1f - q));
+                IndRim(c, rr + 4f + 22f * EaseOut3(q), 2f * (1f - q) + 0.5f, Rgba.White.WithAlpha(0.6f * (1f - q)), 28, 1f + 7f * (1f - q));
             }
             float sk = Mathf.Clamp01(1f - age / 0.32f);
             if (sk > 0f)  // sparks thrown back along the shield's face
