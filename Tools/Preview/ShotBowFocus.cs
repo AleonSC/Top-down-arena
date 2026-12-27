@@ -14,6 +14,7 @@ using UnityEngine;
 //   miss     let go outside the zone: s seconds after (a plain full arrow, the bar shaking away)
 //   swing    a tap: s seconds after it (0 to 0.25: the fresh arrow swung from the quiver to the string)
 //   scatter  Alt: s seconds after (the fan of five arrows)
+// BOWCLOSE=<zoom>[,<aim deg>[,<ahead px>]]: the camera on you, that close; with no <ahead>: nobody else about, no aura (Tools/Preview/bowlooks.sh; the 3D view).
 // Use with mode hud, 1 player; ZOOM=2 frames you and the grunts. FXOFF=1: Visual effects off.
 static partial class Shot {
   static void BowFocusScene() {
@@ -39,6 +40,10 @@ static partial class Shot {
     me.Pos = me.Disp = home; me.Aim = 0f;
     var mobs = new List<Enemy>(); var spots = new List<V2>();
     V2[] at = { new V2(700f, 455f), new V2(790f, 410f), new V2(805f, 500f), new V2(900f, 440f), new V2(860f, 600f) };
+    string close = Environment.GetEnvironmentVariable("BOWCLOSE"); var cam = close == null ? null : Array.ConvertAll(close.Split(','), q => float.Parse(q, ci));
+    float aim = cam != null && cam.Length > 1 ? cam[1] * MathX.Pi / 180f : 0f;
+    if (cam != null && cam.Length < 3) { at = new V2[0]; me.Stats.AuraRangeMult = 0f; }
+    me.Aim = aim;
     foreach (var p in at) {
       var e = (Enemy)spawn.Invoke(gm, new object[] { EnemyType.Grunt, p, 0f, 0, false });
       e.SpawnT = 0f; e.Spawning = false; e.Hp = e.MaxHp = 5000f; e.Pos = e.Disp = p; e.FireT = 99f; e.Speed = 0f; mobs.Add(e); spots.Add(p);
@@ -48,7 +53,7 @@ static partial class Shot {
     Action frame = () => {
       for (int i = 0; i < mobs.Count; i++) { mobs[i].FireT = 99f; if (mobs[i].KnockLeft.Length < 0.01f && phase != "focus") mobs[i].Pos = spots[i]; mobs[i].Disp = mobs[i].Pos; }
       me.Pos = home; me.InvulnT = 0f;
-      host.Poll(); gm.FixedStep(1f / 60f, new PlayerInput { AimAt = home + new V2(300f, 0f), Fire = fire, WeaponAction = alt && altFrames++ < 3 }); gm.Update(1f / 60f);
+      host.Poll(); gm.FixedStep(1f / 60f, new PlayerInput { AimAt = home + V2.FromAngle(aim) * 300f, Fire = fire, WeaponAction = alt && altFrames++ < 3 }); gm.Update(1f / 60f);
       me.Disp = me.Pos;
       Time.unscaledTime += 1f / 60f;
       juice.Invoke(app, null);
@@ -78,5 +83,10 @@ static partial class Shot {
     Time.unscaledDeltaTime = 0f;
     foreach (var e in gm.Enemies.Values) e.Disp = e.Pos;
     foreach (var q in gm.Players.Values) q.Disp = q.Pos;
+    if (cam != null) {
+      if (cam.Length < 3) me.DrawT = 0f;  // (the bow stays drawn: Game.LiveDraw; no charge ring over it)
+      typeof(ArenaApp).GetField("camZoom", flags).SetValue(app, cam[0]);
+      typeof(ArenaApp).GetField("camFocus", flags).SetValue(app, home + new V2(cam.Length > 2 ? cam[2] : 0f, -8f));
+    }
   }
 }
