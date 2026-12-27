@@ -25,7 +25,7 @@ partial class Shot {
       var e = (Enemy)sp.Invoke(g, new object[] { foe, at, 0f, 0, false });
       e.SpawnT = 0f; e.Spawning = false; e.Disp = e.Pos = at; e.Facing = 1.35f;
       e.Burning = (has & 1) != 0; e.Chilled = (has & 2) != 0; e.Frozen = (has & 4) != 0; e.Charged = (has & 16) != 0; e.Brittle = (has & 32) != 0; e.Dazzled = (has & 64) != 0;
-      if ((has & 128) != 0) { e.Bleeding = true; e.BleedHits = e.BleedStacks = i > 3 ? 4 : i == 0 ? 1 : i * 3; if (i == 6) { e.AirMax = 0.7f; e.AirT = 0.35f; } }
+      if ((has & 128) != 0) { e.Bleeding = true; e.BleedHits = e.BleedStacks = i > 3 ? 4 : new[] { 1, 2, 4, 5 }[i]; if (i == 6) { e.AirMax = 0.7f; e.AirT = 0.35f; } }
       if ((has & 8) != 0) { e.Wet = true; e.WetT = e.WetPeak = 8f; e.WetLeft = 5f; }
       if (mix && i == 5) { e.AirMax = 0.7f; e.AirT = 0.35f; }
     }
