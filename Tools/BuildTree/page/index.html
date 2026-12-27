@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Arena build tree</title>
+<meta name="claude:search" content="An interactive node tree (skill tree, mind map) of every role, class, weapon, variant, ability and ultimate in Top-Down Arena, with the upgrade cards tied to each. Pan, zoom, open branches, search and tap a node to read it. Dark blue arcade-terminal look with glowing line pictures.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=VT323&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#080d1c;--panel:#0f1730;--line:#2a3a68;--ink:#edf2ff;--soft:#a3b2d8;--blue:#66a3ff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.35 Rajdhani,"Segoe UI",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+header{background:var(--panel);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;z-index:3}
+h1{font:400 32px/1 VT323,monospace;margin:0;color:var(--ink)}
+#find{position:relative;flex:1 1 200px;max-width:380px}
+#q{width:100%;height:44px;padding:0 12px;background:var(--bg);border:1px solid var(--line);border-radius:6px}
+#q::placeholder{color:var(--soft)}
+#hits{position:absolute;top:48px;left:0;width:min(420px,calc(100vw - 32px));max-height:55vh;overflow:auto;background:var(--panel);border:1px solid var(--blue);border-radius:6px;z-index:9}
+#hits button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:8px 12px;min-height:44px}
+#hits button:hover,#hits button:focus{background:#1b2850}
+#hits small{display:block;font-size:14px;color:var(--soft)}#hits p{margin:12px}
+.row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.seg{display:flex;flex:none;align-items:center;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg span{padding:0 4px 0 10px;color:var(--soft);font-size:15px}
+.seg button{height:42px;padding:0 11px;background:none;border:0;white-space:nowrap;font-weight:600}
+.seg button:hover{background:#1b2850}
+.seg button[aria-pressed=true]{background:var(--blue);color:#06102a}
+main{flex:1;position:relative;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;background-color:var(--bg)}
+main.drag{cursor:grabbing}
+#world{position:absolute;left:0;top:0;transform-origin:0 0}
+#world svg.links{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.n{position:absolute;display:flex;gap:8px;align-items:center;text-align:left;padding:4px 10px 4px 8px;background:var(--panel);border:1.5px solid color-mix(in srgb,var(--c) 60%,var(--bg));border-radius:6px;overflow:hidden}
+.n:hover{border-color:var(--c)}
+.n.open{background:color-mix(in srgb,var(--c) 20%,var(--bg))}
+.n.sel{border-color:#fff;box-shadow:0 0 0 2px #fff}
+.n b{flex:1;font-weight:700;font-size:17px;line-height:1.1;color:var(--ink)}
+.n em{font-style:normal;font-size:14px;color:var(--c);white-space:nowrap;font-weight:600}
+.n em.gap{color:#ff8a92}
+.n.txt{align-items:flex-start;padding-top:8px}
+.n.txt div{flex:1}.n.txt b{display:inline}.n.txt em{margin-left:6px}
+.n p{margin:3px 0 0;font-size:14.5px;line-height:1.2;color:#c3cfee;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.n.role b,.n.root b{font:400 25px/1 VT323,monospace}
+.n svg,#info svg{flex:none;overflow:visible}
+#zoom{position:absolute;left:16px;bottom:16px;display:flex;gap:6px;z-index:2}
+#zoom button{height:44px;min-width:44px;padding:0 12px;background:var(--panel);border:1px solid var(--line);border-radius:6px;font-weight:700}
+#info{position:absolute;right:16px;top:16px;width:330px;max-height:calc(100% - 32px);overflow:auto;background:var(--panel);border:1.5px solid var(--c);border-radius:8px;padding:14px 16px;z-index:4;touch-action:pan-y;cursor:auto;user-select:text;-webkit-user-select:text}
+#info[hidden],#hits[hidden]{display:none}
+#info .top{display:flex;gap:12px;align-items:center}
+#info h2{margin:0;font-size:23px;line-height:1.1;flex:1}
+#info .x{width:44px;height:44px;flex:none;margin:-8px -10px 0 0;align-self:flex-start;background:none;border:0;font-size:24px}
+#info p{margin:9px 0 0}#info .k{color:var(--c);font-weight:600;margin:3px 0 0}#info .path{color:var(--soft);font-size:14.5px}
+#msg{position:absolute;left:16px;top:16px;margin:0}
+@media(max-width:640px){header{padding:8px 12px;gap:8px}h1{font-size:28px}#find{flex-basis:140px}.row{width:100%}
+#info{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:42%}main.has #zoom{display:none}}
+</style></head><body>
+<header><h1>Arena build tree</h1>
+<div id="find"><input id="q" type="search" placeholder="Find a weapon, ability or card" aria-label="Search the tree" autocomplete="off"><div id="hits" hidden></div></div>
+<div class="row">
+<div class="seg" id="order"><button data-v="role">Role first</button><button data-v="class">Class first</button></div>
+<div class="seg" id="depth"><span>Open to</span><button data-v="1">Classes</button><button data-v="2">Gear</button><button data-v="3">Upgrades</button><button data-v="4">All + mods</button></div>
+<div class="seg"><button id="text">Card text</button></div>
+</div></header>
+<main id="stage" tabindex="0" aria-label="Build tree: drag to move, pinch or scroll to zoom"><p id="msg">Loading the tree…</p>
+<div id="world"></div>
+<div id="zoom"><button id="out" aria-label="Zoom out">−</button><button id="in" aria-label="Zoom in">+</button><button id="fit">Fit</button></div>
+<aside id="info" hidden></aside></main>
+<script>
+{
+const $=i=>document.getElementById(i),stage=$('stage'),world=$('world'),info=$('info');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const COL={Tank:'#6ba3ff',Healer:'#59ff8c',Dps:'#ff9a52',Wildcard:'#c986ff',any:'#a9bbe8'};
+const RAR={Common:'#d9d9e6',Uncommon:'#59e666',Rare:'#6ba3ff','Very rare':'#d07dff',Legendary:'#ffa033','Weapon mod':'#40f2d9',Milestone:'#ffd65a'};
+const W=276,GAP=64,H=46,TH=98,PAD=9;
+let data=[],pics=new Map(),root,all=new Map(),flat=[],open=new Set(),sel=null,view={x:0,y:0,z:.8},order='role',text=true;
+try{const s=JSON.parse(localStorage.getItem('arena-tree')||'{}');if(s.order==='class')order='class';if(s.text===false)text=false}catch{}
+const save=()=>{try{localStorage.setItem('arena-tree',JSON.stringify({order,text}))}catch{}};
+
+// ---- the game's own card pictures: outlines on a 24 x 24 grid, later parts cover earlier ones
+const picCache=new Map();
+function pic(key,col,size){
+  if(!key||!pics.has(key))return '';
+  if(!picCache.has(key)){
+    const num=(s,i)=>((s.charCodeAt(i)-65)*24+s.charCodeAt(i+1)-97)/20;
+    picCache.set(key,pics.get(key).split('|').map(p=>{
+      const k=p[0],g=+p[1],d=p.slice(2).split(';').map(l=>{let o='';for(let i=0;i<l.length;i+=4)o+=(i?'L':'M')+num(l,i).toFixed(1)+' '+num(l,i+2).toFixed(1);return l.length===4?o+'h.01':o}).join('');
+      return k==='s'||k==='f'?`<path d="${d}" fill="color-mix(in srgb,currentColor ${g*4}%,#080d1c)" fill-rule="evenodd" stroke-width="${k==='s'?.7:.45}"/>`:`<path d="${d}" fill="none" stroke-width="${k==='d'?1:.7}"/>`}).join(''));
+  }
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" style="color:${col}" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${picCache.get(key)}</svg>`;
+}
+
+// ---- the tree
+const T=t=>data.filter(r=>r.t===t);
+function build(){
+  const cards=T('card'),weapons=T('weapon'),abs=T('ability'),byI=new Map(cards.map(c=>[c.i,c]));
+  const N=(key,name,kind,o={})=>({key,name,kind,kids:[],...o});
+  const stacks=c=>c.grants||c.max===1?'One per run':c.max>=99?'Stacks without a limit':'Up to '+c.max+' stacks';
+  const card=(c,desc)=>N('c'+c.i,c.name,'card',{desc:desc||c.desc,tag:c.rarity,col:RAR[c.rarity],pic:c.pic,facts:[stacks(c),c.boss&&'Awarded by '+c.boss].filter(Boolean)});
+  const own=(n,list)=>{n.cards=list.length;n.kids.push(...list.map(c=>card(c)));if(!list.length)n.gap=true;return n};
+  const weapon=w=>{
+    const n=own(N(w.id,w.name,w.of?'variant':'weapon',{desc:w.desc,pic:w.pic}),cards.filter(c=>c.weapons?.includes(w.id)));
+    const vs=weapons.filter(v=>v.of===w.id).map(weapon);
+    if(vs.length)n.kids.unshift(N('variants','Variants','group',{kids:vs}));
+    const m=Object.entries(w.mods||{}).filter(([i])=>byI.has(+i));
+    if(m.length)n.kids.push(N('mods','Weapon mods','mods',{desc:'The shared weapon mods this weapon can take, and what each does for it.',kids:m.map(([i,t])=>card(byI.get(+i),t||''))}));
+    return n};
+  const ability=(a,kind)=>{
+    const n=own(N(a.id,a.name,kind,{desc:a.desc,pic:a.pic,facts:[a.cd&&a.cd+' s cooldown',kind==='1st ability'&&'Also a very rare card, for a 2nd to 4th ability'].filter(Boolean)}),cards.filter(c=>c.req===a.id));
+    if(a.cap)n.kids.push(N('cap','Mastery 5','mastery',{desc:a.cap,tag:'From use',col:'#ffd65a'}));
+    return n};
+  const calling=c=>{
+    const n=card(c);n.kind='calling';n.key='k'+c.calling;n.name=c.name.replace(/^Call the /,'');n.title=c.name;
+    n.kids=[...weapons.filter(w=>w.calling===c.calling).map(w=>{const x=weapon(w);x.gap=false;return x}),
+      ...cards.filter(k=>k.calling===c.calling&&k.tier>1).sort((a,b)=>a.tier-b.tier).map(k=>{const x=card(k);if(k.tier===3)x.facts.push('Needs both of the other '+n.name+' cards');return x})];
+    return n};
+  const G=(key,name,kids,desc)=>N(key,name,'group',{kids,desc});
+  const gear=(r,k)=>[
+    G('weapons','Weapons',weapons.filter(w=>w.role===r&&w.kit===k&&!w.of&&!w.calling).sort((a,b)=>a.choice-b.choice).map(weapon)),
+    G('first','1st abilities',abs.filter(a=>a.role===r&&a.kit===k&&[0,1,2,4].includes(a.choice)).sort((a,b)=>a.choice-b.choice).map(a=>ability(a,'1st ability'))),
+    G('ults','Ultimates',abs.filter(a=>a.role===r&&a.kit===k&&a.choice===3).sort((a,b)=>(a.key||0)-(b.key||0)).map(a=>ability(a,'ultimate'))),
+    G('callings','Callings',cards.filter(c=>c.tier===1&&c.kit===k&&(!c.role||c.role===r)).map(calling),'A card that commits the run to one path. One Calling a run.'),
+  ].filter(g=>g.kids.length);
+  const roleN=(r,kids)=>N(r.id,r.name,'role',{desc:r.desc,c:COL[r.id],facts:[r.hp+' health'],kids:[...kids,...cards.filter(c=>c.role===r.id&&!c.calling).map(c=>card(c))]});
+  const classN=(k,kids)=>N(k.id,k.name,'class',{desc:k.desc,kids:[...kids,...cards.filter(c=>c.kit===k.id&&!c.calling&&!c.req&&!c.weapons).map(c=>card(c))]});
+  const roles=T('role').filter(r=>r.id!=='Wildcard'),kits=T('class'),wild=T('role').find(r=>r.id==='Wildcard');
+  const gen=cards.filter(c=>!c.role&&!c.kit&&!c.weapons&&!c.req&&!c.calling&&!c.boss);
+  const byAb=id=>abs.find(a=>a.id===id);
+  const give=c=>{const a=byAb(c.grants),n=ability(a,'ability');n.gap=false;n.facts.push(...(c.boss?['Awarded by '+c.boss]:['Very rare card']));n.tag=c.rarity;n.col=RAR[c.rarity];return n};
+  const bosses=[...new Set(cards.filter(c=>c.boss).map(c=>c.boss))];
+  const any=N('any','Any build','role',{c:COL.any,desc:'Cards and abilities that every role and class can find.',kids:[
+    G('stats','Player upgrades',gen.filter(c=>!c.mod&&!c.ms&&!c.grants&&!c.swap).map(c=>card(c))),
+    G('swaps','Dodge and Parry swaps',gen.filter(c=>c.swap).map(c=>card(c)),'One Dodge swap and one Parry swap a run.'),
+    G('found','Card abilities',gen.filter(c=>c.grants).map(give),'Abilities that only come from very rare cards, for your 2nd to 4th ability.'),
+    N('mods','Weapon mods','group',{desc:'Shared by every weapon. Open a weapon to see what each mod does for it.',kids:gen.filter(c=>c.mod).map(c=>card(c))}),
+    G('boss','Boss legendaries',bosses.map(b=>N('b'+b,b,'boss',{kids:cards.filter(c=>c.boss===b).map(c=>c.grants?give(c):card(c))}))),
+    G('ms','Milestones',gen.filter(c=>c.ms).map(c=>card(c)),'The milestone pick\'s own pool.')]});
+  const wildN=roleN(wild,[]);wildN.kids=[N('w','Any DPS weapon','rule',{desc:"Pick from any class's DPS weapons: see the DPS branches for their upgrades."}),N('a','Any two DPS abilities','rule',{desc:"Any class's DPS 1st abilities, on the keys you choose."}),N('u','Any DPS ultimate','rule',{desc:"Any class's DPS ultimate."})];
+  root=N('root','Every build','root',{c:COL.any,kids:[...(order==='role'
+    ?roles.map(r=>roleN(r,kits.map(k=>classN(k,gear(r.id,k.id)))))
+    :kits.map(k=>classN(k,roles.map(r=>roleN(r,gear(r.id,k.id)))))),wildN,any]});
+  all.clear();
+  (function walk(n,p,c){n.p=p;n.id=p?p.id+'/'+n.key:'root';n.c=n.c||c;n.d=p?p.d+1:0;all.set(n.id,n);n.kids.forEach(k=>walk(k,n,n.c))})(root,null,COL.any);
+  const placed=new Set([...all.values()].map(n=>n.title||n.name)),lost=data.filter(r=>!placed.has(r.name));  // (Tools/BuildTree/check.js fails on these)
+  if(lost.length)console.warn('Not in the tree: '+lost.map(r=>r.name).join(', '));
+}
+const leafKinds=['card','mastery','rule'];
+const showText=n=>text&&n.desc&&leafKinds.includes(n.kind);
+function layout(){
+  flat=[];
+  const size=n=>{n.h=showText(n)?TH:H;n.vis=open.has(n.id)?n.kids:[];return n.sh=Math.max(n.h+PAD,n.vis.reduce((s,k)=>s+size(k),0))};
+  const place=(n,y)=>{n.x=n.d*(W+GAP);let s=n.vis.reduce((a,k)=>a+k.sh,0),t=y+(n.sh-s)/2;for(const k of n.vis){place(k,t);t+=k.sh}
+    const v=n.vis;n.y=(v.length?(v[0].y+v[0].h/2+v[v.length-1].y+v[v.length-1].h/2)/2:y+n.sh/2)-n.h/2;flat.push(n)};
+  size(root);place(root,0);
+}
+const els=new Map();let queued=false,links;
+function html(n){
+  const col=n.col||n.c,ic=pic(n.pic,col,showText(n)?34:32),t=n.tag?`<em style="color:${n.col}">${esc(n.tag)}</em>`:n.gap?'<em class="gap">no cards</em>':n.kids.length?`<em>${n.kids.length} ${open.has(n.id)?'−':'+'}</em>`:'';
+  return showText(n)?`${ic}<div><b>${esc(n.name)}</b>${t}<p>${esc(n.desc)}</p></div>`:`${ic}<b>${esc(n.name)}</b>${t}`;
+}
+function draw(){queued=false;
+  const r=stage.getBoundingClientRect(),z=view.z,m=150,x0=-view.x/z-m,y0=-view.y/z-m,x1=(r.width-view.x)/z+m,y1=(r.height-view.y)/z+m;
+  world.style.transform=`translate(${view.x}px,${view.y}px) scale(${z})`;
+  if(!links){world.innerHTML='<svg class="links" width="1" height="1"></svg>';links=world.firstChild}
+  const keep=new Set(),paths={};
+  for(const n of flat){
+    if(n.p&&n.p.x<x1&&n.x>x0){const a=n.p.y+n.p.h/2,b=n.y+n.h/2;if(Math.max(a,b)>y0&&Math.min(a,b)<y1){const sx=n.p.x+W,mx=sx+GAP/2;paths[n.c]=(paths[n.c]||'')+`M${sx} ${a}C${mx} ${a} ${mx} ${b} ${n.x} ${b}`}}
+    if(n.x+W<x0||n.x>x1||n.y+n.h<y0||n.y>y1)continue;
+    keep.add(n.id);let e=els.get(n.id);
+    if(!e){e=document.createElement('button');e.dataset.id=n.id;els.set(n.id,e);world.append(e)}
+    const sig=[n.x,n.y,n.h,open.has(n.id),sel===n.id].join();
+    if(e.sig!==sig){e.sig=sig;e.className=`n ${n.kind==='role'||n.kind==='root'?n.kind:''} ${open.has(n.id)&&n.kids.length?'open':''} ${sel===n.id?'sel':''} ${showText(n)?'txt':''}`;
+      e.style.cssText=`left:${n.x}px;top:${n.y}px;width:${W}px;height:${n.h}px;--c:${n.col||n.c}`;e.innerHTML=html(n);if(n.kids.length)e.setAttribute('aria-expanded',open.has(n.id))}
+  }
+  for(const[k,e]of els)if(!keep.has(k)){e.remove();els.delete(k)}
+  links.innerHTML=Object.entries(paths).map(([c,d])=>`<path d="${d}" fill="none" stroke="${c}" stroke-opacity=".55" stroke-width="${Math.max(2,1/z)}"/>`).join('');
+}
+const redraw=()=>{if(!queued){queued=true;requestAnimationFrame(draw)}};
+const clampZ=z=>Math.min(2,Math.max(.04,z));
+function zoomAt(f,cx,cy){const z=clampZ(view.z*f);f=z/view.z;view={z,x:cx-(cx-view.x)*f,y:cy-(cy-view.y)*f};redraw()}
+function fit(){const r=stage.getBoundingClientRect();let b=0,a=1e9,w=0;for(const n of flat){a=Math.min(a,n.y);b=Math.max(b,n.y+n.h);w=Math.max(w,n.x+W)}
+  const z=Math.min(1.1,clampZ(Math.min((r.width-32)/w,(r.height-32)/(b-a))));view={z,x:(r.width-w*z)/2,y:(r.height-(a+b)*z)/2};redraw()}
+function goTo(n,z){const r=stage.getBoundingClientRect(),small=r.width<641;view.z=z||Math.max(view.z,.8);view.x=(small?20:r.width*.28)-n.x*view.z;view.y=r.height*(small&&sel?.28:.5)-(n.y+n.h/2)*view.z;redraw()}
+const trail=n=>{const o=[];for(let p=n.p;p&&p.p;p=p.p)o.unshift(p.title||p.name);return o};
+const KIND={card:'Upgrade card',mastery:'Mastery 5: earned by using it',weapon:'Weapon',variant:'Variant',ultimate:'Ultimate','1st ability':'1st ability',ability:'Card ability',calling:'Calling',role:'Role','class':'Class',boss:'Boss',group:'Group',mods:'Weapon mods',rule:'Wildcard rule',root:'Every role and class'};
+function select(n){sel=n?n.id:null;stage.classList.toggle('has',!!n);
+  if(!n||n.kind==='root'){info.hidden=true;stage.classList.remove('has');return}
+  const col=n.col||n.c,d=esc(n.desc||'').replace(/\s*(Primary Fire|Alternative Fire):/g,'</p><p><b>$1:</b>');
+  info.hidden=false;info.scrollTop=0;info.style.setProperty('--c',col);
+  info.innerHTML=`<div class="top">${pic(n.pic,col,64)}<div style="flex:1"><h2>${esc(n.title||n.name)}</h2><p class="k">${esc(n.tag&&n.kind!=='mastery'?n.tag+(n.kind==='card'?' card':' · '+KIND[n.kind]):KIND[n.kind])}</p></div><button class="x" aria-label="Close">×</button></div><p>${d}</p>${(n.facts||[]).length?`<p>${n.facts.map(esc).join('<br>')}</p>`:''}${n.gap?'<p style="color:#ff8a92">No upgrade card of its own yet.</p>':''}<p class="path">${trail(n).map(esc).join(' › ')}</p>`.replace('<p></p>','');
+  info.querySelector('.x').onclick=()=>{select(null);redraw()};
+}
+function press(n){const y=n.y,x=n.x;if(n.kids.length){open.has(n.id)?open.delete(n.id):open.add(n.id);layout();view.y+=(y-n.y)*view.z}
+  select(n);
+  if(open.has(n.id)&&n.kids.length){const r=stage.getBoundingClientRect(),need=(n.x+2*W+GAP)*view.z+view.x-r.width+16;if(need>0)view.x-=Math.min(need,n.x*view.z+view.x-12)}
+  if(stage.clientWidth<641){const lim=stage.clientHeight*.5,b=(n.y+n.h)*view.z+view.y;if(b>lim)view.y-=b-lim}
+  depth=0;mark();redraw()}
+function reveal(n){for(let p=n.p;p;p=p.p)open.add(p.id);layout()}
+function openTo(level){open.clear();open.add('root');
+  for(const n of all.values()){const gearD=['weapon','variant','1st ability','ultimate','ability','calling','boss'];
+    if(level>=1&&n.d===1&&n.key!=='any')open.add(n.id);
+    if(level>=2&&(n.d===2&&n.p.key!=='any'||n.d===1||n.d===3&&n.kind==='group'))open.add(n.id);
+    if(level>=3&&(gearD.includes(n.kind)||n.kind==='group'))open.add(n.id);
+    if(level>=4)open.add(n.id)}
+  depth=level;select(null);layout();mark();
+  const z=stage.clientWidth<641?.62:.5,at=root.kids[0].kids[0];level<2?fit():goTo(level===2?at:at.kids[0],z)}
+let depth=0;
+function mark(){for(const b of $('order').children)b.setAttribute('aria-pressed',b.dataset.v===order);for(const b of $('depth').querySelectorAll('button'))b.setAttribute('aria-pressed',+b.dataset.v===depth);$('text').setAttribute('aria-pressed',text)}
+function start(){build();open.clear();
+  const at=order==='role'?'root/Dps/Soldier':'root/Soldier/Dps',tw=all.get(at+'/weapons/TwinRifle');
+  reveal(tw);open.add(tw.id);open.add(tw.id+'/variants');depth=0;select(null);layout();mark();
+  const small=stage.clientWidth<641;goTo(small?tw:all.get(at),small?.8:.72)}
+
+$('order').onclick=e=>{const v=e.target.dataset.v;if(v&&v!==order){order=v;save();start()}};
+$('depth').onclick=e=>{const v=+e.target.dataset.v;if(v)openTo(v)};
+$('text').onclick=()=>{text=!text;save();const r=stage.getBoundingClientRect(),cy=(r.height/2-view.y)/view.z,near=flat.reduce((a,n)=>Math.abs(n.y-cy)<Math.abs(a.y-cy)?n:a),y=near.y;layout();view.y+=(y-near.y)*view.z;mark();redraw()};
+const mid=f=>{const r=stage.getBoundingClientRect();zoomAt(f,r.width/2,r.height/2)};
+$('in').onclick=()=>mid(1.35);$('out').onclick=()=>mid(1/1.35);$('fit').onclick=fit;
+
+// ---- drag, pinch, wheel, keys
+const pts=new Map();let moved=false,sx=0,sy=0;
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('#info,#zoom'))return;if(!pts.size){moved=false;sx=e.clientX;sy=e.clientY}else moved=true;pts.set(e.pointerId,[e.clientX,e.clientY])});
+addEventListener('pointermove',e=>{const o=pts.get(e.pointerId);if(!o)return;
+  if(e.pointerType==='mouse'&&!e.buttons){pts.clear();return}
+  if(!moved&&Math.hypot(e.clientX-sx,e.clientY-sy)<7)return;moved=true;stage.classList.add('drag');
+  const r=stage.getBoundingClientRect(),p=[e.clientX,e.clientY];
+  if(pts.size===1){view.x+=p[0]-o[0];view.y+=p[1]-o[1]}
+  else{const q=[...pts].find(([k])=>k!==e.pointerId)[1],d0=Math.hypot(o[0]-q[0],o[1]-q[1]),d1=Math.hypot(p[0]-q[0],p[1]-q[1]);view.x+=(p[0]-o[0])/2;view.y+=(p[1]-o[1])/2;if(d0>5)zoomAt(d1/d0,(p[0]+q[0])/2-r.left,(p[1]+q[1])/2-r.top)}
+  pts.set(e.pointerId,p);redraw()});
+const up=e=>{pts.delete(e.pointerId);if(!pts.size)stage.classList.remove('drag')};
+addEventListener('pointerup',up);addEventListener('pointercancel',up);
+world.addEventListener('click',e=>{const b=e.target.closest('.n');if(!b||moved&&e.detail)return;press(all.get(b.dataset.id))});
+stage.addEventListener('wheel',e=>{if(e.target.closest('#info'))return;e.preventDefault();const r=stage.getBoundingClientRect();
+  if(e.ctrlKey||e.metaKey||e.deltaMode||(!e.deltaX&&Math.abs(e.deltaY)>=100))zoomAt(Math.exp(-Math.max(-120,Math.min(120,e.deltaMode?e.deltaY*30:e.deltaY))*(e.ctrlKey?.01:.0022)),e.clientX-r.left,e.clientY-r.top);
+  else{view.x-=e.deltaX;view.y-=e.deltaY;redraw()}},{passive:false});
+stage.addEventListener('scroll',()=>{stage.scrollTop=stage.scrollLeft=0});
+stage.addEventListener('keydown',e=>{const m={ArrowLeft:[80,0],ArrowRight:[-80,0],ArrowUp:[0,80],ArrowDown:[0,-80]}[e.key];if(m){view.x+=m[0];view.y+=m[1];e.preventDefault();redraw()}else if(e.key==='+'||e.key==='=')mid(1.2);else if(e.key==='-')mid(1/1.2);else if(e.key==='Escape'){select(null);redraw()}});
+const ro=new ResizeObserver(()=>redraw());ro.observe(stage);
+
+// ---- search
+let found=[];
+const hits=$('hits'),pick=n=>{hits.hidden=true;$('q').blur();reveal(n);depth=0;mark();select(n);goTo(n)};
+$('q').addEventListener('input',()=>{const q=$('q').value.trim().toLowerCase();if(!q||!root){hits.hidden=true;return}
+  const s=n=>{const a=n.name.toLowerCase();return a===q?0:a.startsWith(q)?1:a.includes(q)?2:(n.desc||'').toLowerCase().includes(q)?3:9};
+  const seen=new Set();found=[...all.values()].filter(n=>!['group','mods','root','mastery'].includes(n.kind)||n.kind==='mastery'&&s(n)===3).map(n=>[s(n)+(n.kind==='card'?.3:0)+(n.p?.kind==='mods'?.5:0),n]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]).map(x=>x[1])
+    .filter(n=>{const k=n.name+(n.kind==='card'?'':n.p?.id);if(n.kind!=='mastery'&&seen.has(k))return false;seen.add(k);return true}).slice(0,40);
+  hits.innerHTML=found.map((n,i)=>`<button data-i="${i}"><b style="color:${n.col||n.c}">${esc(n.name)}</b><small>${trail(n).map(esc).join(' › ')||KIND[n.kind]}</small></button>`).join('')||'<p>Nothing matches. Try part of a name.</p>';hits.hidden=false});
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!hits.hidden&&found[0])pick(found[0]);if(e.key==='Escape')hits.hidden=true;if(e.key==='ArrowDown'){e.preventDefault();hits.querySelector('button')?.focus()}});
+hits.addEventListener('keydown',e=>{const d={ArrowDown:'nextElementSibling',ArrowUp:'previousElementSibling'}[e.key];if(d){e.preventDefault();(document.activeElement[d]||$('q')).focus()}});
+hits.onclick=e=>{const b=e.target.closest('button');if(b)pick(found[+b.dataset.i])};
+addEventListener('pointerdown',e=>{if(!e.target.closest('#find'))hits.hidden=true});
+
+mark();
+Promise.all(['data.json','pics.json'].map(f=>fetch(f).then(r=>{if(!r.ok)throw Error(f);return r.json()}))).then(([d,p])=>{data=d;pics=new Map(p);$('msg').remove();start()})
+  .catch(e=>{console.error(e);$('msg').textContent='The tree could not load. Reload the page to try again.'});
+}
+</script></body></html>
