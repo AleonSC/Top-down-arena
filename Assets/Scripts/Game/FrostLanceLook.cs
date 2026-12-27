@@ -562,6 +562,8 @@ namespace Arena
                     Arc(fx.Pos, 10f + k * 40f, 1.5f, FlIce.WithAlpha((1f - k) * 0.7f), 28);
                 }
                 FlShards(fx.Pos, c, 26, 380f, seed, 6f);
+                if (fx.Color.R > fx.Color.B)
+                    ElStones(fx.Pos, c, seed);  // a brittle one (Brittle.cs): its stone crust too
             }
         }
 

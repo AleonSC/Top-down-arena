@@ -456,6 +456,7 @@ namespace Arena
             segTol = SegTol;
             DrawThrown(t);  // (the 3D view: the ones a melee kill knocked flying, Bodies.cs)
             DrawFallen(t);  // (and those falling down a pit: Views/ThreeD/ThreeDFalls.cs)
+            DrawStatuses3D(t);  // (the 3D view: the elements on enemies with a status, Views/Models/EffectsStatus.cs)
             DrawFrozen3D(t);  // (the 3D view: the ice round frozen enemies, Views/Models/EffectsIce.cs)
             DrawBossFalls(t);  // bosses still falling (BossShow.cs)
             DrawBossShowsOver(t);  // and the air round one coming or falling
