@@ -48,7 +48,7 @@ namespace Arena
                     if (!p.Downed && !KtHas(p))  // (the Katana's moves leave the blade's own light: Views/Models/KatanaMoves.cs)
                         FeedAir(AirPlayerKey + p.Id, p.Disp, p.Def.BodyR, p.Def.Color, dt);
                 foreach (var e in game.Enemies.Values)
-                    if (e.Hp > 0f && !game.IsSpawning(e))
+                    if (e.Hp > 0f && !game.IsSpawning(e) && !GfRides(e))
                         FeedAir(AirEnemyKey + e.Id, e.Disp, e.Radius, e.Def.Color, dt);
                 foreach (var m in game.Minions.Values)
                     FeedAir(AirMinionKey + m.Id, m.Disp, m.Def.Radius * m.Scale, m.Def.Color, dt);

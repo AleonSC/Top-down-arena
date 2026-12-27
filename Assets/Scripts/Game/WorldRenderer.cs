@@ -235,13 +235,7 @@ namespace Arena
                 }
             foreach (var p in game.Players.Values)
                 if (p.Weapon.Id == WeaponId.Greatsword)
-                {
-                    PvReliefWeapon(p);  // (a camera view: solid, at chest height, Views/Models/Relief.cs)
-                    DrawGreatWindup(p);     // each step's own pose
-                    DrawGreatWheel(p);      // the Moonwheel
-                    PvFloor();
                     DrawGreatPips(p);
-                }
             foreach (var p in game.Players.Values)
                 if (p.Weapon.Id == WeaponId.Kusarigama)
                 {
@@ -533,6 +527,7 @@ namespace Arena
             DrawQueenSwarm(t);  // QueenLook.cs
             DrawKnightDpsTop(t);  // Caught Steel's shards, the Gauntlet lying where it hit (KnightDpsLook.cs)
             KtTrails(false);  // the Katana's trails (Views/Models/KatanaMoves.cs)
+            GfFloor();  // the Greatsword's grooves (Views/Models/GreatswordMoves.cs)
             DrawForbiddenTop(t);  // Forbidden Path's lock brackets and Blood Brands (ForbiddenPathLook.cs)
             DrawAstralTop(t);  // Astral Projection's spirits (AstralProjectionLook.cs)
             DrawPossessTop(t);  // Possess: the aura, time ring and runes round the enemy a player is in (PossessLook.cs)
@@ -1052,7 +1047,7 @@ namespace Arena
                 DrawHalberdIdle(p, t);  // the Halberd held at the ready (HalberdLook.cs)
                 DrawRapierIdle(p, t);  // the Rapier held at the ready (MeleeLooks.cs)
                 DrawKatanaIdle(p, t);  // the Katana held at the ready (KatanaLook.cs)
-                DrawGreatswordIdle(p, t);  // the Greatsword held at the ready (GreatswordLook.cs)
+                DrawGreatsword(p);  // the Greatsword, at the ready or mid-move (GreatswordLook.cs)
                 DrawQuarterstaff(p, t);  // the Quarterstaff held, swung and planted (QuarterstaffLook.cs)
                 DrawBoStaffIdle(p, t);  // the Bo Staff held at the ready (BoStaffLook.cs)
                 DrawMeleeHeldIdle(p);  // the Kusarigama and Blood Lash held at the ready (MeleeLooks.cs)

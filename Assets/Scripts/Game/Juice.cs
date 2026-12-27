@@ -255,7 +255,7 @@ namespace Arena
             glyphSeen.Clear();  // GlyphStylusLook.cs
             clotFullAt.Clear(); clotHandAt.Clear(); clotIdle.Clear(); clotShownD.Clear(); clotWalked.Clear(); clotsFlying.Clear();  // GoreMortarLook.cs
             gsTrails.Clear();  // GreatStarLook.cs
-            greatBlades.Clear(); greatFroms.Clear(); greatMoveViews.Clear(); greatSlashCount.Clear(); greatSlashN.Clear(); greatWheelShown.Clear();  // GreatswordLook.cs
+            gfMarks.Clear(); gfRiders.Clear();  // GreatswordMoves.cs
             gustHeading.Clear(); gustLastDisp.Clear();  // GustGateLook.cs
             halberdNewest.Clear(); rendTrail.Clear();  // HalberdLook.cs
             hamNewest.Clear(); hamShown.Clear();  // HammerSwingLook.cs
@@ -352,6 +352,16 @@ namespace Arena
             }
             Hold(0.02f + 0.03f * w, 0.12f + 0.06f * w);
             Shake(0.05f + 0.11f * w + 0.01f * more);
+        }
+
+        /// Your own Greatsword hit `hits` enemies (Core/GreatswordSkewer.cs, GreatLands): the picture catches and shakes, more the more of the
+        /// sword's weight is in it.
+        void GreatHitFeel(Game.GreatMove move, int hits)
+        {
+            bool big = move == Game.GreatMove.Crater, turn = move == Game.GreatMove.Whirl || move == Game.GreatMove.Mill;
+            float more = 0.01f * Mathf.Min(4, hits - 1);
+            Hold(big ? 0.075f : move == Game.GreatMove.Skewer ? 0.07f : turn ? 0.022f : 0.036f, big ? 0.2f : 0.14f);
+            Shake((big ? 0.32f : move == Game.GreatMove.Skewer ? 0.2f : turn ? 0.08f : 0.13f) + more);
         }
 
         /// An Arc Knuckles blow connected (Core/ArcKnuckles.cs, KnuckleHitCue): sparks and a ring where it landed on every screen (the 3D view has its
@@ -601,6 +611,8 @@ namespace Arena
                 TwinHitFeel((int)fx.Pos2.Y, (int)fx.Radius);  // your own Twin Blades cut something (below)
             if (fx.Kind == FxKind.MeleeHit && (int)fx.Pos2.X == game.MyId)
                 MeleeWeightFeel(fx.Pos2.Y, (int)fx.Radius);  // your own hit with a melee weapon that has no cue of its own (below)
+            if (fx.Kind == FxKind.GreatHit && (int)fx.Pos2.X == game.MyId)
+                GreatHitFeel((Game.GreatMove)(int)fx.Pos2.Y, (int)fx.Radius);  // your own Greatsword hit something (below)
             if (fx.Kind == FxKind.KnuckleHit)
                 KnuckleHitFeel(fx, (int)fx.Pos2.X == game.MyId);  // an Arc Knuckles punch connected: sparks, and for your own a hit-stop and shake (below)
             HamFeel(fx, me);  // the Warhammer's stance flip and Swing stance hits (HammerSwingLook.cs)
@@ -618,35 +630,6 @@ namespace Arena
             {
                 Hold(0.06f);  // your own Storm Hammer slam: the picture holds and the ground kicks
                 Shake(0.3f);
-            }
-            if (fx.Kind == FxKind.Slash && me != null && me.Weapon != null && me.Weapon.Id == WeaponId.Greatsword && fx.Radius > 1f && me.Pos.DistanceTo(fx.Pos) < 44f)
-            {
-                float gr = fx.Pos2.DistanceTo(fx.Pos), ga = (fx.Pos2 - fx.Pos).Angle;
-                foreach (var en in game.Enemies.Values)
-                {
-                    V2 rel = en.Disp - fx.Pos;
-                    float gd = Mathf.Abs(Mathf.Repeat(rel.Angle - ga + MathX.Pi, MathX.Tau) - MathX.Pi);
-                    if (rel.Length - en.Radius * 0.5f > gr || gd > fx.Radius + 0.1f)
-                        continue;
-                    Hold(0.05f);  // your own Greatsword cut caught something: a hit-stop and a kick
-                    Shake(0.14f);
-                    break;
-                }
-            }
-            if (fx.Kind == FxKind.GreatRend && me != null && me.Weapon != null && me.Weapon.Id == WeaponId.Greatsword && me.Pos.DistanceTo(fx.Pos) < 44f)
-            {
-                V2 rl = fx.Pos2 - fx.Pos, rd = rl.Length > 1f ? rl / rl.Length : new V2(1f, 0f);
-                float rt = Mathf.Clamp01((fx.Color.A - 0.2f) / 0.8f);  // your own Rend: harder the more Temper it carried
-                foreach (var en in game.Enemies.Values)
-                {
-                    V2 rel = en.Disp - fx.Pos;
-                    float along = rel.X * rd.X + rel.Y * rd.Y, across = Mathf.Abs(-rel.X * rd.Y + rel.Y * rd.X);
-                    if (along < 0f || along > rl.Length + en.Radius || across > fx.Radius + en.Radius)
-                        continue;
-                    Hold(0.04f + 0.04f * rt);  // it caught something: a hit-stop and a kick
-                    Shake(0.12f + 0.2f * rt);
-                    break;
-                }
             }
             if (fx.Kind == FxKind.KatanaCut && me != null && me.Pos.DistanceTo(fx.Pos) < 900f)
                 Shake(fx.Color.A > 0.75f ? 0.08f : 0f);  // a Katana kill nearby (KatanaLook.cs)

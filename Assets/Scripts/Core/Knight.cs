@@ -17,9 +17,8 @@ namespace Arena
         public float HealSpin;        // heals allies near you once per swing (Censer)
         public bool Rapier, Heavy, Silent;
         public bool FromWeapon;       // queued by the player's weapon (QueueSwing): the session recording credits its hits to the weapon
-        public bool Rend;             // a long box drawn as a lance of light (the Greatsword's Eclipse), Power = Temper / GreatTemperMax (1: gold)
-        public byte Great;            // a Greatsword chain hit (Game.GreatMove; GreatswordChain.cs): the parry takes back one still winding up, a ring draws as one
-        public int Waves;             // sword waves launched as it lands (the Greatsword's Eclipse with extra projectiles)
+        public byte Great;            // a Greatsword hit (Game.GreatMove; GreatswordChain.cs): its hit cue, and the parry takes back one still winding up
+        public int Waves;             // sword waves launched as it lands (the Greatsword's Crater with extra projectiles)
         public float WaveDmg;
         public byte StaffStep;        // a Quarterstaff step (1 Sweep, 2 Return Sweep, 3 Lantern Slam; Quarterstaff.cs): its hits fill Radiance
         public bool Thrust;           // a forward jab (Lance, Halberd, Rapier): drawn as a thrust, not a sweep
@@ -178,7 +177,7 @@ namespace Arena
                     FireTwinBlades(p, aim, dmg, extra);  // the Crescent Waltz's next step (TwinBlades.cs)
                     break;
                 case WeaponId.Greatsword:
-                    FireGreatsword(p, aim, dmg, extra);  // the ten-step chain's next step (GreatswordChain.cs)
+                    FireGreatsword(p, aim, dmg, extra);  // the chain's next step (GreatswordChain.cs)
                     break;
                 case WeaponId.Vowguard:
                     FireVowguard(p, aim, dmg, extra);  // the next step of the stance's chain (Vowguard.cs)
@@ -212,63 +211,6 @@ namespace Arena
                 float a = aim + (v % 2 == 1 ? 1f : -1f) * 0.14f * ((v + 1) / 2);
                 SpawnBullet(Defs.KnightWave, p.Pos + V2.FromAngle(a) * p.Def.BodyR, V2.FromAngle(a) * 650f, 0f, 0.5f, 9f * p.Stats.DmgMult, p.Id);
             }
-        }
-
-        /// Greatsword: each sweep leaves its edge hanging in the air for SteelWallTime, a crescent that stops enemy
-        /// bullets crossing it (all but red aimed shots).
-        public const float SteelWallTime = 0.5f, SteelWallBand = 16f;
-
-        class Crescent
-        {
-            public V2 Center;
-            public float Aim, Reach, HalfArc, T, Wait, Life;
-            public int Owner;
-        }
-
-        readonly List<Crescent> steelWalls = new List<Crescent>();
-
-        /// A crescent that hangs for `life` seconds, starting `wait` seconds from now (the overhead rend's blade goes up first).
-        void SteelWall(Player p, float aim, float reach, float halfArc, float life = SteelWallTime, float wait = 0f)
-        {
-            var c = new Crescent { Owner = p.Id, Center = p.Pos, Aim = aim, Reach = reach, HalfArc = halfArc, T = life, Wait = wait, Life = life };
-            steelWalls.Add(c);
-            if (wait <= 0f)
-                SendSteelWall(c);
-        }
-
-        void SendSteelWall(Crescent c) =>
-            BroadcastFx(FxKind.SteelWall, c.Center, c.Center + V2.FromAngle(c.Aim) * c.Reach, Defs.BulletColor(Defs.KnightSlash), c.HalfArc, c.Life, Sfx.None);
-
-        readonly List<int> steelStopped = new List<int>();  // (scratch)
-
-        void TickSteelWalls(float dt)
-        {
-            if (steelWalls.Count == 0)
-                return;
-            var stopped = steelStopped;
-            stopped.Clear();
-            for (int i = steelWalls.Count - 1; i >= 0; i--)
-            {
-                var c = steelWalls[i];
-                if (c.Wait > 0f)
-                {
-                    if ((c.Wait -= dt) <= 0f)
-                        SendSteelWall(c);
-                    continue;
-                }
-                if ((c.T -= dt) <= 0f)
-                {
-                    steelWalls.RemoveAt(i);
-                    continue;
-                }
-                CollectShotsInArc(c.Center, c.Aim, c.Reach, SteelWallBand, c.HalfArc, stopped);
-            }
-            foreach (int id in stopped)
-                if (Bullets.ContainsKey(id))
-                {
-                    AddFx(FxKind.Spark, Bullets[id].Pos, Defs.BulletColor(Defs.KnightSlash), 8f, 0.2f);
-                    KillBullet(id);
-                }
         }
 
         /// Lightbringer: each enemy its swings hit fills the light gauge; full, the next Noon Sunburst is Radiant (Lightbringer.cs).
@@ -342,7 +284,7 @@ namespace Arena
             V2 origin = s.FromSet ? s.From : p.Pos, dir = V2.FromAngle(s.Aim);
             bool full = s.HalfArc >= MathX.Pi - 0.01f, box = s.HalfWidth > 0f, circle = s.Circle > 0f;
             V2 circleAt = origin + dir * s.CircleAt;
-            for (int i = 0; i < s.Waves; i++)  // the overhead rend's sword waves (Greatsword.cs)
+            for (int i = 0; i < s.Waves; i++)  // the Crater's sword waves (GreatswordChain.cs)
             {
                 float f = s.Waves == 1 ? 0f : i * 2f / (s.Waves - 1) - 1f;
                 var wave = SpawnBullet(Defs.KnightWave, origin + dir * p.Def.BodyR, V2.FromAngle(s.Aim + f * 0.25f) * 700f, 0f, 0.6f, s.WaveDmg, p.Id);
@@ -363,12 +305,10 @@ namespace Arena
                 BroadcastFx(FxKind.RootLash, origin, origin + dir * s.Reach, new Rgba(0.55f, 0.36f, 0.17f), s.HalfWidth, RootFxTime, Sfx.None);
             else if (s.DrawCut)
                 BroadcastFx(FxKind.Slash, origin, origin + dir * s.Reach, new Rgba(1f, 1f, 1f), -0.1f, 0.3f, s.Sound != Sfx.None ? s.Sound : Sfx.SwingHeavy);
-            else if (circle && s.Great != 0)  // a Greatsword ring (Comet Leap's landing, Eclipse's strike)
-                BroadcastFx(FxKind.Ring, circleAt, s.Great == (byte)GreatMove.Eclipse ? new Rgba(1f, 0.84f, 0.51f) : Defs.BulletColor(Defs.KnightSlash), s.Circle, 0.4f, s.Silent ? Sfx.None : Sfx.SwingHeavy);
+            else if (circle && s.Great != 0)  // a Greatsword ring (the Crater, a skewered lot crashing)
+                BroadcastFx(FxKind.Ring, circleAt, GreatRingColor, s.Circle, 0.4f, Sfx.GreatCrash);
             else if (circle)  // the Warhammer's slam: its power rides in the colour's alpha, its radius in the effect's
                 BroadcastFx(FxKind.Jab, origin, circleAt, HammerBoomColor.WithAlpha(0.2f + 0.8f * s.Power), s.Circle, 0.26f, s.Silent ? Sfx.None : s.Sound != Sfx.None ? s.Sound : Sfx.SwingHeavy);
-            else if (s.Rend)  // the Greatsword's Rend: a lance of light (Game/GreatswordLook.cs); Radius is its half width, the colour's alpha is its Temper
-                BroadcastFx(FxKind.GreatRend, origin, origin + dir * s.Reach, Defs.BulletColor(Defs.KnightSlash).WithAlpha(0.2f + 0.8f * s.Power), s.HalfWidth, GreatRendFxTime, Sfx.GreatRend);
             else if (box && p.Weapon.Id == WeaponId.BoStaff)  // the Bo Staff's jab: a thrust, drawn like the Rapier's (MeleeLooks.cs)
                 BroadcastFx(FxKind.Slash, origin, origin + dir * s.Reach, Defs.BulletColor(Defs.KnightSlash), -0.3f, 0.24f, s.Silent ? Sfx.None : s.Sound != Sfx.None ? s.Sound : Sfx.SwingHeavy);
             else if (box)
@@ -469,6 +409,8 @@ namespace Arena
                 BroadcastFx(FxKind.Ring, origin, TwinMoon, s.Reach, 0.35f, Sfx.None);  // the Moonfall lands
             if (hits.Count > 0 && s.TwinKind > 0)
                 TwinHitCue(p, s.TwinKind, hits.Count);  // a Twin Blades step cut something: its sound, your hit-pause and shake (TwinBlades.cs)
+            if (s.Great > 0)
+                GreatLands(p, s, origin, hits);  // a Greatsword hit: its cue, who stays on the blade (GreatswordSkewer.cs)
             if (hits.Count > 0 && s.Ham > 0)
                 HamHitCue(p, s.Ham, hits.Count, hits[0].Pos);  // a Swing stance step connected: its sound, sparks and your hit-pause (HammerSwing.cs)
             if (hits.Count > 0 && s.LanceKind > 0)
@@ -716,8 +658,8 @@ namespace Arena
             // DPS
             new WeaponDef { Id = WeaponId.TwinBlades, BotAlt = TwinFangBotAlt, Kit = Kit.Knight, Role = Role.Dps, Choice = 0, Damage = 16f, Reach = 90f, Melee = true, ExtraDesc = "+1 crescent: the Rising Spiral and the Moonfall each launch a piercing wave, fanned out", Name = "Twin Blades", FireInterval = 0.18f,
                 Desc = "Primary Fire: A five-step sabre combo that carries you forward, throws enemies in the air and ends in a leap down on them.\n\nAlternative Fire: Hurl both sabres, spinning, to follow your cursor and fly back." },
-            new WeaponDef { Id = WeaponId.Greatsword, Range = (g, p, w, x) => GreatNextReach(p), BotAlt = TwinFangBotAlt, Kit = Kit.Knight, Role = Role.Dps, Choice = 1, Damage = 40f, Reach = 125f, Melee = true, ExtraDesc = "+1 sword wave: Eclipse launches a piercing crescent", Name = "Greatsword", FireInterval = 0.5f,
-                Desc = "Primary Fire: A ten-step sword combo that drags in, stuns, leaps, throws enemies in the air and ends in a golden lance.\n\nAlternative Fire: Throw the sword spinning to your cursor and back." },
+            new WeaponDef { Id = WeaponId.Greatsword, BotAlt = SkewerBotAlt, Kit = Kit.Knight, Role = Role.Dps, Choice = 1, Damage = 40f, Reach = GreatReach, Melee = true, ExtraDesc = "+1 sword wave: the Crater launches a piercing crescent", Name = "Greatsword", FireInterval = 0.5f,
+                Desc = "Primary Fire: An eight-step flurry with a sword too heavy to stop. It drags you along, throws enemies in the air and ends in a crater.\n\nAlternative Fire: Skewer up to five enemies on the blade and hurl them at your cursor." },
             new WeaponDef { Id = WeaponId.Rapier, BotAlt = RapierBotAlt, Kit = Kit.Knight, Role = Role.Dps, Choice = 2, Damage = 18f, Reach = 130f, Melee = true, ExtraDesc = "Skewers 1 more enemy behind the first", Name = "Rapier", FireInterval = 0.48f,  // the first thrust; Tempo makes them quicker (Rapier.cs)
                 Desc = "Primary Fire: Fast thrusts at the nearest enemy that skewer bullets and build Tempo.\n\nAlternative Fire: Spend Tempo on a Flourish: a whipping blade that throws crescent waves." },
             new WeaponDef { Id = WeaponId.ArcKnuckles, BotAlt = ArcKnucklesBotAlt, Kit = Kit.Knight, Role = Role.Dps, Choice = 3, Damage = 22f, Reach = 80f, Melee = true, ExtraDesc = "+1 aftershock: the Meteor Hammer and the Counter Hammer slam again 0.2 s later, 40 px farther out (60% damage)", Name = "Arc Knuckles", FireInterval = 0.24f,
@@ -772,8 +714,8 @@ namespace Arena
                 Apply = s => { s.IncenseSizeMult += 0.3f; s.IncenseBonusTime += 2f; } },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.TwinBlades }, MaxStacks = 2, Name = "Whirling Sabres", Desc = "The thrown sabres follow your cursor 25% longer and hit 30% harder",
                 Apply = s => { s.FangTimeMult += 0.25f; s.FangDmgMult += 0.3f; } },
-            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Greatsword }, MaxStacks = 2, Name = "Lunar Arc", Desc = "The thrown sword flies 25% farther and hits 30% harder",
-                Apply = s => { s.WheelRangeMult += 0.25f; s.WheelDmgMult += 0.3f; } },
+            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Greatsword }, MaxStacks = 2, Name = "Lunar Arc", Desc = "Skewer and Hurl reaches and throws 25% farther and hits 30% harder",
+                Apply = s => { s.SkewerRangeMult += 0.25f; s.SkewerDmgMult += 0.3f; } },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Rapier }, MaxStacks = 2, Name = "Duelist's Edge", Desc = "Each thrust skewers 1 more bullet, and Tempo holds 0.5 s longer",
                 Apply = s => { s.SkewerBonus += 1; s.TempoHoldBonus += 0.5f; } },
             new UpgradeDef { Kind = CardKind.WeaponMod, ShieldCard = true, Rarity = Rarity.Rare, Weapons = new[] { WeaponId.ArcKnuckles }, MaxStacks = 1, Name = "Counter Hammer", Desc = "A perfect parry arms the Arc Knuckles' Counter Hammer: your next click is a gold slam that knocks back and stuns",

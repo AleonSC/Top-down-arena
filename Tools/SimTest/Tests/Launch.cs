@@ -131,7 +131,7 @@ static partial class Program
         }
         Check(me.Weapon.Id == WeaponId.Quarterstaff && upAt == 3, "the Quarterstaff's third step, the Lantern Slam, throws them up (step " + upAt + ")");
 
-        // The Greatsword: Fire held through the ten steps; Full Moon throws it up and the Eclipse lands on it there.
+        // The Greatsword: Fire held through the chain; the Skyrip throws it up and the Crater lands on it there.
         Wield(Role.Dps, 1);
         a = Foe(EnemyType.Grunt, S + new V2(80f, 0f));
         var ups = new List<string>();
@@ -142,12 +142,12 @@ static partial class Program
             bool wasUp = Game.Airborne(a);
             Step(dt, true, false);
             a.Pos = S + new V2(80f, 0f); a.KnockLeft = V2.Zero;
-            var move = Game.GreatMoveOf(me.GreatStep);
+            var move = (Game.GreatMove)me.GreatStep;
             if (!wasUp && Game.Airborne(a)) { ups.Add(move.ToString()); air = a.AirMax; }
-            airHit |= wasUp && last - a.Hp > me.Weapon.Damage * 4f;
+            airHit |= wasUp && move == Game.GreatMove.Crater && last - a.Hp > me.Weapon.Damage * 2.5f;
             last = a.Hp;
         }
-        Check(me.Weapon.Id == WeaponId.Greatsword && ups.Count == 1 && ups[0] == "FullMoon" && airHit, "the Greatsword: only Full Moon throws them up (" + string.Join(", ", ups) + ", " + air + " s), and the Eclipse after it catches them in the air");
+        Check(me.Weapon.Id == WeaponId.Greatsword && ups.Count == 1 && ups[0] == "Skyrip" && airHit, "the Greatsword: only the Skyrip throws them up (" + string.Join(", ", ups) + ", " + air + " s), and the Crater after it catches them in the air");
 
         // The Arc Knuckles: Fire held, the Rising Uppercut throws them up.
         Wield(Role.Dps, 3);

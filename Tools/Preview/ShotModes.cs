@@ -400,11 +400,6 @@ static partial class Shot {
         var deck = (Showcase[])typeof(ArenaApp).GetField("deck", f2).GetValue(app);
         var sc = deck[(int)typeof(ArenaApp).GetField("deckStage", f2).GetValue(app)];
         float st = float.Parse(Environment.GetEnvironmentVariable("SHOWT") ?? "2.5");
-        // A Greatsword's cuts are timed on the clock from when the look first saw each step (GreatswordLook.cs WatchGreatMove):
-        // run the clock with the preview and let the look see every step, as the game's frames would.
-        var watchGreat = typeof(ArenaApp).GetMethod("WatchGreatMove", f2);
-        bool great = false;
-        foreach (var gp in sc.Game.Players.Values) great |= gp.Weapon.Id == WeaponId.Greatsword;
         // The Deployable Turret's look eases its drop and guns frame by frame (DeployTurretLook.cs): let it see each step too.
         var juiceUp = typeof(ArenaApp).GetMethod("UpdateJuice", f2); var dtLook = typeof(ArenaApp).GetMethod("UpdateDeployTurrets", f2); var gameF = typeof(ArenaApp).GetField("game", f2); var ftLook = typeof(ArenaApp).GetMethod("StepFlameStreamLook", f2);
         for (int f = 0; f < (int)(st * 60f); f++) {
@@ -414,9 +409,7 @@ static partial class Shot {
           { var real = gameF.GetValue(app); gameF.SetValue(app, sc.Game); juiceUp.Invoke(app, null); gameF.SetValue(app, real); }  // the stage's effects and damage numbers, frame by frame (Juice.cs)
           { var real = gameF.GetValue(app); gameF.SetValue(app, sc.Game); ftLook.Invoke(app, null); gameF.SetValue(app, real); }  // the stream weapons' chains, frame by frame (FlameStreamLook.cs)
           if (System.Linq.Enumerable.Any(sc.Game.Zones.Values, z => z.Kind == ZoneKind.DeployableTurret)) { var real = gameF.GetValue(app); gameF.SetValue(app, sc.Game); dtLook.Invoke(app, new object[] { sc.Game.AnimT }); gameF.SetValue(app, real); }
-          if (!great) continue;
           Time.unscaledTime += 1f / 60f;
-          foreach (var gp in sc.Game.Players.Values) if (gp.Weapon.Id == WeaponId.Greatsword) watchGreat.Invoke(app, new object[] { gp });
         }
       }
       GL.ToUi = true;

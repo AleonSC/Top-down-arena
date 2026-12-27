@@ -122,7 +122,7 @@ namespace Arena
         GrappleHook,  // the Grapple card's rope and hook (Grapple.cs; GrappleLook.cs): Pos where it left, Pos2 where it catches, Radius owner id x 10 + what it caught
         GraspBurst,  // Kinetic Grasp's thrown knot landing (Radius = the burst's reach; Core/Arcanist.cs, Game/ArcanistLook.cs)
         Graze,
-        GreatRend,
+        GreatHit,
         GrimoireArc,  // the Grimoire's Chain arc jumping from Pos to Pos2 (Radius = which jump, 0 first; Core/Grimoire.cs, Game/RiftGrimoireLook.cs)
         GrimoireNova,  // the Grimoire's Nova ring round Pos (Radius = its reach; Core/Grimoire.cs, Game/RiftGrimoireLook.cs)
         HalberdRend,
@@ -243,7 +243,6 @@ namespace Arena
         StandHit,
         StaticBurst,  // StaticBurst: a Static Bubble going off (Pos = the caster, Pos2 = (their id, 1 full / 0 a smaller pop), Radius = the blast's reach; Core/StaticBubble.cs, Game/StaticBubbleLook.cs)
         SteelHit,
-        SteelWall,
         StoneSlam,
         Strike,
         Sunlance,
@@ -662,12 +661,14 @@ namespace Arena
         GrappleFire,  // Grapple (Grapple.cs; DodgeSoundBank.cs): the hook leaving, a short zip. Sent; the Effects volume.
         GrappleLatch,  // ...and catching: a metal clank. Sent.
         Graze,  // Graze (Graze.cs, GrazeSoundBank.cs): an enemy shot skimming past you. Played by your own screen, never sent.
-        GreatBlock,
-        GreatFull,
-        GreatRaise,
-        GreatRend,
+        GreatCrash,
+        GreatHit,
+        GreatHitHeavy,
+        GreatHurl,
+        GreatSkewer,
         GreatStarCatch,
         GreatStarThrow,  // The Shuriken's Great Star (NinjaSoundBank.cs; GreatStar.cs): the throw, the catch. Sent.
+        GreatSwing,
         GreatWindup,  // The Greatsword (GreatswordSoundBank.cs): the overhead rend's blade lifting, the guard going up, a bullet stopped on it, Temper full and the Rend. Sent by the host; the wind-up and the Rend use the Weapons volume.
         GrenadeThump,
         GrimoireArc,
@@ -1533,7 +1534,8 @@ namespace Arena
         public bool RepelPull;       // Repulsion Cannon: the weapon-action key is held and the Undertow is pulling (replicated; you move at 75% and can't fire)
         public float RepelTickT;     // host: till the pull's next sting
         public float RepelHumT;      // host: till the pull's hum plays again
-        public byte GreatStep;       // Greatsword: which cut of the chain landed last, 0 to 3 (replicated, drawn as pips behind you)
+        public byte GreatStep;       // Greatsword: the move that played last, a Game.GreatMove (replicated; GreatswordChain.cs)
+        public readonly System.Collections.Generic.List<int> Skewered = new System.Collections.Generic.List<int>();  // Greatsword: who is on the blade, enemy ids, nearest the hands first (replicated; GreatswordSkewer.cs)
         public float BlinkBoost = 1f; // host: Shadow Mark's extra on the hit after a Kunai blink
         public float LightCarry;     // host: Lightbringer light toward the next pip (Daybreak fills it in fractions)
         public float GreatGap;       // host: seconds since the last cut

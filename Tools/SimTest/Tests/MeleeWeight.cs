@@ -76,7 +76,7 @@ static partial class Program
         Check(plain.Max() > plain.Min(), "a heavier move weighs more (" + plain.Min() + " to " + plain.Max() + ")");
         Check(strong.Max() == plain.Max() && strong.Min() == plain.Min(), "damage upgrades don't change the weight (" + strong.Min() + " to " + strong.Max() + ")");
         Check(Cues(Defs.WeaponOf(WeaponId.HeartFlail), true, 4f, 1f, false)[0].Any(x => x < 0f), "the Heart Flail's held whirl sends the kick-only kind");
-        foreach (var id in new[] { WeaponId.TwinBlades, WeaponId.Lance, WeaponId.Katana })
+        foreach (var id in new[] { WeaponId.TwinBlades, WeaponId.Greatsword, WeaponId.Lance, WeaponId.Katana })
             Check(Cues(Defs.WeaponOf(id), true, 2f, 1f, false)[0].Count == 0, id + " has its own feel and sends none");
         foreach (var id in new[] { WeaponId.Vowguard, WeaponId.TwinTessen, WeaponId.Nunchaku, WeaponId.BloodLash, WeaponId.BloodBlast, WeaponId.BoneGuard, WeaponId.BearTotem, WeaponId.VectorBlade, WeaponId.BulwarkBarrier })
             Check(Game.LightMeleeFeel(id) && Game.PlainMeleeFeel(id), id + " hits with a light weight");
@@ -88,7 +88,7 @@ static partial class Program
             Check(Math.Abs(far - want) < 2f && Game.MeleeKnockBy(id) == want, id + ": a normal hit shoves " + want + " px (" + far.ToString("0.0") + ")");
         }
         // The bite: heard only when the swing lands, once for a sweep that lands in steps.
-        foreach (var id in new[] { WeaponId.Greatsword, WeaponId.Halberd, WeaponId.Quarterstaff, WeaponId.Rapier, WeaponId.TwinTessen, WeaponId.BloodLash, WeaponId.BearTotem })
+        foreach (var id in new[] { WeaponId.Halberd, WeaponId.Quarterstaff, WeaponId.Rapier, WeaponId.TwinTessen, WeaponId.BloodLash, WeaponId.BearTotem })
         {
             int hit = MeleeBites(id, true, dt), miss = MeleeBites(id, false, dt);
             Check(hit > 0 && hit <= 40 && miss == 0, id + ": a hit sounds like one (" + hit + " bites in 3 s, " + miss + " at nothing)");

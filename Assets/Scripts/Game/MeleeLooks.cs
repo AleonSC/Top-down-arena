@@ -214,8 +214,6 @@ namespace Arena
             float sign = alternates ? flip : 1f;
             if (best.Weapon.Id == WeaponId.BloodLash)
                 sign = Game.LashStepOf(best.Combo) == 2 ? -1f : 1f;  // the Backhand sweeps back (BloodLash.cs)
-            if (best.Weapon.Id == WeaponId.Greatsword)
-                sign = GreatSlashSign(best);  // Backstep Reap and Cross Cut's second cut sweep back (GreatswordLook.cs)
             seen = new MeleeSeen { Owner = best.Id, Weapon = best.Weapon.Id, Sign = sign, BaseReach = Game.MeleeReach(best, best.Weapon.Reach) };
             meleeSeen[fx] = seen;
             meleeNewest[best.Id] = fx;
@@ -1342,32 +1340,18 @@ namespace Arena
             }
         }
 
-        /// WeaponLook.Model of the Greatsword (Moonlit Crescent): a wide blade, a gold guard, two gloved hands.
+        static float Smooth01(float u) => u <= 0f ? 0f : u >= 1f ? 1f : u * u * (3f - 2f * u);
+
+        /// A cut's way through its arc: quick to its full speed, then easing out (it leaves its wind-up without a jerk).
+        static float SwingEase(float k) => k <= 0f ? 0f : k >= 1f ? 1f : k < 0.25f ? k * k * (16f / 3f) : 1f - (2f / 3f) * Mathf.Pow((1f - k) / 0.75f, 3f);
+
+        /// WeaponLook.Model of the Greatsword, from above (in the 3D view: GreatswordMoves.cs): a wide blade, a gold guard, two gloved hands.
         void DrawGreatswordModel(MeleeModel m)
         {
             V2 o = m.O, dir = m.Dir, side = m.Side; float reach = m.Reach, alpha = m.Alpha; Rgba arm = m.Arm; bool bright = m.Bright;
             // Moonlit Crescent: a wide blade with a fuller, a big gold guard, held in two gloved hands joined to the body by arms.
             const float gx = 36f;
             float L = reach * 0.98f, w = 7.6f;
-            if (WpPose(o, alpha, "Greatsword"))  // (the 3D view: Views/Models/WeaponBlender.cs)
-            {
-                // (raised by greatUp, the hands pushed out by greatPush: GreatswordLook.cs)
-                float flat = Mathf.Cos(greatUp), rise = Mathf.Sin(greatUp);
-                V2 h = o + V2.FromAngle(greatAim) * greatPush;
-                wpSlope = rise / Mathf.Max(0.05f, flat);
-                wpHot = Rgba.White.WithAlpha(bright ? 0.8f : 0f);
-                wpZ = 17f * rise;
-                WpAdd("Greatsword", h + dir * (17f * flat), dir);
-                wpZ = gx * rise;
-                WpAdd("GreatswordBlade", h + dir * (gx * flat), dir, 1f, (L - gx) / 85.5f);
-                wpZ = 30f * rise;
-                WpArm(1, h + dir * (30f * flat), dir);
-                wpZ = 17f * rise;
-                WpArm(-1, h + dir * (17f * flat), dir);
-                WpDone();
-                return;
-            }
-            o = o + V2.FromAngle(greatAim) * greatPush;
             Rgba armc = arm.A > 0f ? arm : new Rgba(0.29f, 0.66f, 0.61f), dark = new Rgba(0.05f, 0.1f, 0.1f, alpha), leather = new Rgba(0.72f, 0.56f, 0.34f, alpha), hide = new Rgba(0.16f, 0.11f, 0.06f, alpha);
             V2 h1 = o + dir * 17f, h2 = o + dir * 31f;
             Line(o - side * 3f, h1, 7.2f, dark);

@@ -1,41 +1,45 @@
 namespace Arena
 {
-    /// The Greatsword's sounds (cues raised in Core/Greatsword.cs and Core/Knight.cs), in the Moonlit Crescent's voice: steel and a thin
-    /// ring, like the Katana's set but heavier. The overhead rend's wind-up and the Rend use the Weapons volume; the guard's are Effects.
+    /// The Greatsword's sounds (cues raised in Core/GreatswordChain.cs and GreatswordSkewer.cs): a slab of steel, lower and longer than any
+    /// other blade. Swings are air pushed out of the way, hits a chop with the body under it.
     public partial class SoundBank
     {
-        const float GreatRing = 2100f, GreatRoom = 0.25f;
+        const float GreatRing = 1500f, GreatRoom = 0.25f;
 
         void BuildGreatsword()
         {
             const Osc S = Osc.Sine;
-            // The overhead rend's blade lifting (0.25 s, before the cut): a low swell rising, a rush of air, a scrape of steel.
-            Set(Sfx.GreatWindup, Finish(Mix(
-                Reverse(Tone(0.25f, Osc.Saw, 90f, 250f, 0.1f, lowpass: 0.3f, decay: 1f)),
-                Tone(0.25f, S, 400f, 1100f, 0.09f, noise: 0.85f, lowpass: 0.55f, attack: 0.15f, decay: 1f),
-                Delay(Bell(0.3f, GreatRing * 0.8f, 0.05f), 0.12f)), 0.4f), 0.2f);
-            // The guard going up: the blade scraping across, a thud as it sets, a ring.
-            Set(Sfx.GreatRaise, Finish(Room(Mix(
-                Tone(0.2f, S, 500f, 1500f, 0.12f, noise: 0.85f, lowpass: 0.6f, attack: 0.03f, decay: 1.4f),
-                Tone(0.14f, S, 150f, 70f, 0.3f, lowpass: 0.3f, decay: 2.5f),
-                Delay(Bell(0.5f, GreatRing * 0.9f, 0.08f), 0.05f)), GreatRoom * 0.6f), 0.45f), 0.15f);
-            // A bullet stopped on the arc: a hard clang with a short ring.
-            Set(Sfx.GreatBlock, Finish(Mix(
-                Tone(0.05f, S, 3000f, 1500f, 0.22f, noise: 1f, lowpass: 0.9f, decay: 3f),
-                Bell(0.3f, GreatRing, 0.1f),
-                Bell(0.22f, GreatRing * 1.5f, 0.04f),
-                Tone(0.08f, S, 260f, 120f, 0.16f, lowpass: 0.3f, decay: 3f)), 0.35f), 0.05f);
-            // Temper full: a rising chime and a low bell.
-            Set(Sfx.GreatFull, Finish(Room(Mix(
-                Notes(new[] { 1047f, 1319f, 1568f, 2093f }, 0.06f, S, 0.2f, 1f),
-                Delay(Bell(0.8f, 1047f, 0.12f), 0.05f),
-                Tone(0.2f, S, 260f, 200f, 0.1f, lowpass: 0.3f, decay: 2f)), GreatRoom), 0.45f), 0.3f);
-            // The Rend: a tearing rush, a boom under it, a bell that outlasts it.
-            Set(Sfx.GreatRend, Finish(Room(Mix(
-                Tone(0.3f, S, 2800f, 380f, 0.3f, noise: 0.85f, lowpass: 0.9f, attack: 0.001f, decay: 2f),
-                Tone(0.45f, S, 110f, 35f, 0.45f, noise: 0.2f, lowpass: 0.15f, decay: 1.6f),
-                Tone(0.05f, S, 3300f, 1700f, 0.25f, noise: 1f, lowpass: 0.95f, decay: 3f),
-                Delay(Bell(0.8f, GreatRing * 1.2f, 0.1f), 0.05f)), GreatRoom * 0.9f), 0.7f), 0.2f);
+            // A swing: a deep rush of air, a groan of steel under it.
+            Set(Sfx.GreatSwing, Finish(Mix(
+                Tone(0.24f, S, 420f, 1300f, 0.2f, noise: 0.9f, lowpass: 0.42f, attack: 0.05f, decay: 1.7f),
+                Tone(0.26f, Osc.Saw, 120f, 62f, 0.13f, lowpass: 0.16f, attack: 0.04f, decay: 1.6f),
+                Bell(0.2f, GreatRing * 0.7f, 0.02f)), 0.42f), 0.06f);
+            // A cut lands: a chop, a thud, a short dull ring.
+            Set(Sfx.GreatHit, Finish(Mix(
+                Tone(0.05f, S, 2100f, 700f, 0.26f, noise: 1f, lowpass: 0.75f, decay: 3f),
+                Tone(0.16f, S, 170f, 58f, 0.42f, noise: 0.15f, lowpass: 0.25f, decay: 2.4f),
+                Bell(0.22f, GreatRing, 0.06f)), 0.5f), 0.06f);
+            // The big ones: the same, with the floor in it.
+            Set(Sfx.GreatHitHeavy, Finish(Room(Mix(
+                Tone(0.06f, S, 1800f, 500f, 0.3f, noise: 1f, lowpass: 0.8f, decay: 2.6f),
+                Tone(0.3f, S, 130f, 38f, 0.5f, noise: 0.2f, lowpass: 0.2f, decay: 2f),
+                Bell(0.4f, GreatRing * 0.8f, 0.07f)), GreatRoom * 0.6f), 0.6f), 0.1f);
+            // The Crater: the blade buried, stone breaking, a long low boom.
+            Set(Sfx.GreatCrash, Finish(Room(Mix(
+                Tone(0.05f, S, 2600f, 900f, 0.28f, noise: 1f, lowpass: 0.9f, decay: 3f),
+                Tone(0.55f, S, 100f, 30f, 0.55f, noise: 0.25f, lowpass: 0.14f, decay: 1.6f),
+                Delay(Tone(0.3f, S, 900f, 260f, 0.12f, noise: 1f, lowpass: 0.45f, decay: 1.8f), 0.04f),
+                Bell(0.7f, GreatRing * 0.6f, 0.08f)), GreatRoom), 0.72f), 0.2f);
+            // The stab: a scrape down the blade that stops dead.
+            Set(Sfx.GreatSkewer, Finish(Mix(
+                Tone(0.12f, S, 900f, 3000f, 0.2f, noise: 0.85f, lowpass: 0.8f, attack: 0.02f, decay: 1.2f),
+                Tone(0.18f, S, 190f, 70f, 0.32f, lowpass: 0.3f, decay: 2.4f),
+                Bell(0.35f, GreatRing * 1.3f, 0.06f)), 0.5f), 0.12f);
+            // The throw: they come off it, a long heave of air.
+            Set(Sfx.GreatHurl, Finish(Mix(
+                Tone(0.34f, S, 300f, 1500f, 0.28f, noise: 0.9f, lowpass: 0.5f, attack: 0.03f, decay: 1.5f),
+                Tone(0.3f, Osc.Saw, 160f, 60f, 0.16f, lowpass: 0.2f, decay: 1.6f),
+                Bell(0.4f, GreatRing * 1.1f, 0.05f)), 0.5f), 0.15f);
         }
     }
 }
