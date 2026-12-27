@@ -7,12 +7,14 @@ namespace Arena
     /// effects' solids (EffectSolids.cs). Burning: flames climbing it, embers. Chilled: frost feathers on the floor, small crystals, mist, snow.
     /// Frozen: long crystals round the block of ice (EfIceBlock, EffectsIce.cs). Wet: a puddle, water running off. Charged: bolts crawling over it and
     /// biting the floor; wet too, it shorts out: more of them, blue-white, from the puddle's rim. Brittle: a stone crust with glowing seams, the floor cracked;
-    /// its shatter throws the stones off (ElStones). Dazzled: a burst of light in its face, motes. An enemy's own drawing is one standing model, so what stands round it
+    /// its shatter throws the stones off (ElStones). Dazzled: a burst of light in its face, motes. Bleeding (no element, the same way): gashes open on its
+    /// front, blood spurting in heartbeats and pooling under it, more of all three the more it bleeds;
+    /// a drop circles it for each stack. An enemy's own drawing is one standing model, so what stands round it
     /// waits for DrawStatuses3D. Each grows in and dies away over ElFade s. Fewer pieces with effects off, Reduced effects or a crowd.
     /// Top-down draws its flat marks as ever (DrawEnemyStatus). Preview: ELEMROW=1 (Tools/Preview/ShotElem.cs).
     public partial class ArenaApp
     {
-        const int ElBurn = 0, ElChill = 1, ElIce = 2, ElWet = 3, ElCharge = 4, ElBrittle = 5, ElDazzle = 6, ElKinds = 7;
+        const int ElBurn = 0, ElChill = 1, ElIce = 2, ElWet = 3, ElCharge = 4, ElBrittle = 5, ElDazzle = 6, ElBleed = 7, ElKinds = 8;
         const float ElFade = 0.22f;      // s: a status growing in, or dying away
         const int ElCrowd = 14;          // more bodies than this with a status: fewer pieces on each
 
@@ -27,7 +29,7 @@ namespace Arena
 
         static readonly Rgba ElFire = Hx(0xff6a1a), ElFireHot = Hx(0xffe27a), ElFireTip = Hx(0xc81e08), ElFrost = Hx(0x9fdcff), ElFrostHot = Hx(0xf2fbff),
             ElWater = Hx(0x2f8fe8), ElWaterHot = Hx(0xa8e6ff), ElVolt = Hx(0xffe04a), ElSeam = Hx(0xe0913c), ElSeamHot = Hx(0xffc46a),
-            ElLight = Hx(0xfff0b0), ElStoneLow = Hx(0x4a3a2c), ElStoneTop = Hx(0x9a7f62);
+            ElLight = Hx(0xfff0b0), ElStoneLow = Hx(0x4a3a2c), ElStoneTop = Hx(0x9a7f62), ElBlood = Hx(0xc4101f), ElBloodHot = Hx(0xff5a5f), ElBloodDark = Hx(0x4a040c);
 
         static float ElFrac(float x) => x - Mathf.Floor(x);
         static float ElRnd(int i) => 0.5f + 0.5f * EfNoise(i * 37 + 11);
@@ -42,6 +44,7 @@ namespace Arena
                 case ElCharge: return e.Charged;
                 case ElBrittle: return e.Brittle;
                 case ElDazzle: return e.Dazzled;
+                case ElBleed: return e.Bleeding || e.BleedStacks > 0;
                 default: return e.Frozen;
             }
         }
@@ -72,6 +75,7 @@ namespace Arena
                 elStates.Remove(e.Id);
                 return true;
             }
+            col = col.Mix(ElBlood, 0.28f * s.K[ElBleed]);
             col = col.Mix(ElFrost, 0.42f * s.K[ElChill]);
             col = col.Mix(ElWater, 0.42f * s.K[ElWet]);
             col = col.Mix(ElSeam, 0.45f * s.K[ElBrittle]);
@@ -104,12 +108,15 @@ namespace Arena
                 bool floor = pvAloft < 4f;
                 // what lies on the floor first, so one element's never covers another's body
                 if (k[ElWet] > 0f && floor) ElPuddle(o.Pos, o.R, k[ElWet], t);
+                if (k[ElBleed] > 0f && floor) ElBloodPool(o.Pos, o.R, o.E.Id, ElBleedOf(o.E), k[ElBleed], t);
                 if (k[ElBurn] > 0f) ElFlames(o.Pos, o.R, H, o.E.Id, k[ElBurn], floor, t);
                 if (k[ElIce] > 0f && !LeapCaged(o.E) && !(fxOn && (bfStates.ContainsKey(o.E.Id) || tombStates.ContainsKey(o.E.Id)))) ElFrozen(o.Pos, o.R, H, o.E.Id, k[ElIce], floor, t);  // (a Blood Freeze and a Glacial Tomb have their own ice)
                 if (k[ElChill] > 0f) ElChilled(o.Pos, o.R, H, o.E.Id, k[ElChill], floor, t);
                 if (k[ElBrittle] > 0f) ElCrust(o.Pos, o.R, H, o.E.Id, k[ElBrittle], floor, t);
                 if (k[ElWet] > 0f) ElDrops(o.Pos, o.R, H, k[ElWet], floor, t);
                 if (k[ElCharge] > 0f) ElBolts(o.Pos, o.R, H, o.E.Id, k[ElCharge], floor, o.E.Wet, t);
+                if (k[ElBleed] > 0f) ElWounds(o.Pos, o.R, H, o.E.Id, ElBleedOf(o.E), k[ElBleed], floor, t);
+                if (o.E.BleedStacks > 0) ElStacks(o.Pos, o.R, H, o.E.Id, o.E.BleedStacks, t);
                 if (k[ElDazzle] > 0f) ElGlare(o.Pos, o.R, H, k[ElDazzle], floor, t);
                 EfEnd();
                 PvAloft(0f);
@@ -317,6 +324,97 @@ namespace Arena
             EfCardEnd(card);
             for (int i = 0, m = ElN(6); i < m; i++)
                 ElStar(p + V2.FromAngle(t * 1.6f + i * MathX.Tau / m) * (r * 1.35f), z + H * (0.45f + 0.25f * Mathf.Sin(i * 2f + t)), r * 0.42f * Mathf.Sin(ElFrac(t * 1.4f + i * 0.31f) * MathX.Pi) * k, Rgba.White);
+        }
+
+        /// How badly it bleeds, 0 to 1: its stacked hits.
+        static float ElBleedOf(Enemy e) => Mathf.Clamp01(Mathf.Max(e.BleedHits, e.BleedStacks) / Game.MaxBleed);
+
+        /// Its heartbeat, 0 to 1: two quick knocks, then a rest.
+        static float ElBeat(float t)
+        {
+            float f = ElFrac(t * 1.15f);
+            return Mathf.Max(Mathf.Clamp01(1f - f / 0.18f), 0.7f * Mathf.Clamp01(1f - Mathf.Abs(f - 0.28f) / 0.12f));
+        }
+
+        void ElBloodPool(V2 p, float r, int id, float bad, float k, float t)
+        {
+            float R = r * (0.95f + 0.45f * bad) * EaseOut3(k);
+            EfDown();
+            for (int pass = 0; pass < 2; pass++)  // a dark rim, then the blood: lobes, not a round disc
+            {
+                Rgba c = pass == 0 ? ElBloodDark.WithAlpha(0.9f * k) : ElBlood.Mix(ElBloodDark, 0.62f).WithAlpha(k);
+                float grow = pass == 0 ? 1.8f : 0f;
+                Circle(p, R * 0.85f + grow, c, 32);
+                for (int i = 0; i < 7; i++)
+                {
+                    float n = ElRnd(i + id * 3);
+                    Circle(p + V2.FromAngle(i * MathX.Tau / 7f + n + id) * (R * (0.62f + 0.22f * n)), R * (0.24f + 0.16f * n) + grow, c, 18);
+                }
+                for (int i = 0, m = 3 + Mathf.RoundToInt(4f * bad); i < m; i++)  // spatter round it
+                {
+                    float n = ElRnd(i * 7 + id);
+                    Circle(p + V2.FromAngle(i * 2.4f + id * 1.3f) * (R * (1.25f + 0.4f * n)), r * (0.06f + 0.08f * n) + grow * 0.5f, c, 10);
+                }
+            }
+            Arc(p, R * 0.72f, 1.6f, ElBloodHot.WithAlpha(0.55f * k), 24, 3.5f, 1.5f);  // the light on it
+            float f = ElFrac(t * 1.15f);
+            Arc(p, R * (0.3f + 0.5f * f), 1.3f, ElBloodHot.WithAlpha(0.5f * (1f - f) * k), 28);
+            EfUp();
+        }
+
+        /// Gashes on its near side, drops running from them, spurts on each heartbeat.
+        void ElWounds(V2 p, float r, float H, int id, float bad, float k, bool floor, float t)
+        {
+            float z = pvAloft, beat = fxReduced ? 0.3f : ElBeat(t + id * 0.13f);
+            V2 near = p + elNear * (r * 0.75f);
+            int cuts = 1 + Mathf.RoundToInt(2f * bad);
+            bool card = EfCard(near, z + H * 0.55f);
+            for (int i = 0; i < cuts; i++)
+            {
+                V2 d = V2.FromAngle(-0.62f + 0.12f * EfNoise(id + i)), s = d.Orthogonal(), m = near + s * ((i - (cuts - 1) * 0.5f) * r * 0.34f) + d * (r * 0.12f * EfNoise(i * 5 + id));
+                float len = r * (0.44f + 0.08f * EfNoise(i * 3 + id)) * k, w = r * (0.06f + 0.015f * beat);
+                ElGash(m, d, s, len, w * 1.7f, ElBloodDark.WithAlpha(k));
+                ElGash(m, d, s, len * 0.92f, w, ElBlood.Mix(ElBloodHot, 0.15f + 0.5f * beat).WithAlpha(k));
+            }
+            EfCardEnd(card);
+            for (int i = 0, m = ElN(3 + Mathf.RoundToInt(4f * bad)); i < m; i++)  // drops falling, long as they go
+            {
+                float f = ElFrac(t * 1.2f + ElRnd(i + id)), h = z + H * (0.35f + 0.35f * ElRnd(i + 20)) * (1f - f * f);
+                V2 at = p + elNear * (r * (0.75f + 0.3f * ElRnd(i + 50))) + elRight * (r * (1.5f * ElFrac(i * 0.618f + id * 0.3f) - 0.75f));
+                EfStick(EfV(at, h + 3f + 7f * f), EfV(at, h), 0.5f, 2.2f, ElBlood.WithAlpha(0.4f * k), ElBlood.WithAlpha(k));
+                EfBall(at, Mathf.Max(1.2f, h), 1.5f, ElBlood.Mix(ElBloodDark, 0.2f).WithAlpha(k), 8);
+            }
+            if (!floor || elLite)
+                return;
+            float g = ElFrac((t + id * 0.13f) * 1.15f) / 0.75f;  // a spurt, thrown on the beat
+            for (int i = 0, m = 4 + Mathf.RoundToInt(6f * bad); g < 1f && i < m; i++)
+            {
+                float n = ElRnd(i * 3 + Mathf.FloorToInt((t + id * 0.13f) * 1.15f));
+                V2 d = (elNear + elRight * (1.8f * EfNoise(i * 11 + id))).Normalized();
+                EfBall(p + d * (r * (0.8f + (0.5f + 0.7f * n) * g)), Mathf.Max(1f, EfArcUp(g, H * 0.55f, r * (0.3f + 0.5f * n))), (1.2f + 1.3f * n) * (1f - 0.4f * g), ElBlood.Mix(ElBloodHot, 0.4f * (1f - g)).WithAlpha(k * (1f - g * g * 0.6f)), 7);
+            }
+        }
+
+        /// Its bleed stacks: a drop each, circling its body, closer and faster as they build toward the Needle Swarm's burst; one short of it they throb (as Top-down's DrawBleedDrops).
+        void ElStacks(V2 p, float r, float H, int id, int n, float t)
+        {
+            float k = (float)n / Game.BleedBurstAt, z = pvAloft + H * 0.55f, ring = r * (1.55f - 0.25f * k);
+            bool primed = n >= Game.BleedBurstAt - 1;
+            float s = Mathf.Clamp(r * 0.17f, 2.4f, 5f) * (primed ? 1f + 0.35f * Mathf.Abs(Mathf.Sin(t * (fxReduced ? 4f : 12f))) : 1f);
+            for (int i = 0; i < n; i++)
+            {
+                float a = t * (2f + 3f * k) + MathX.Tau * i / Game.BleedBurstAt + id;
+                V2 at = p + V2.FromAngle(a) * ring, tail = p + V2.FromAngle(a - 0.42f) * ring;
+                EfStick(EfV(tail, z), EfV(at, z), 0.3f, s * 1.7f, ElBloodDark.WithAlpha(0.5f), ElBlood);
+                EfBall(at, z, s, primed ? ElBlood.Mix(ElBloodHot, 0.35f) : ElBlood.Mix(ElBloodDark, 0.25f), 10);
+            }
+        }
+
+        /// A slash: a sliver, thick in its middle.
+        void ElGash(V2 m, V2 d, V2 s, float len, float w, Rgba c)
+        {
+            VTri(m - d * len, c, m + s * w, c, m - s * w, c);
+            VTri(m + d * len, c, m + s * w, c, m - s * w, c);
         }
 
         /// Frost growing over the floor: branching feathers.

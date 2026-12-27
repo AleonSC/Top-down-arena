@@ -902,8 +902,8 @@ namespace Arena
                 DrawShieldBar(e, pos, r);  // BubbleLook.cs
             if (e.BoneMarked && !spawning)
                 DrawBoneMark(e, pos, r, t);  // BoneGuardLook.cs
-            if (e.BleedStacks > 0)
-                DrawBleedDrops(e, pos, r, t);  // HemomancerLook.cs
+            if (e.BleedStacks > 0 && !Ef3D)
+                DrawBleedDrops(e, pos, r, t);  // HemomancerLook.cs (the 3D view's circle its body: ElStacks, EffectsStatus.cs)
             if (e.BlastStacks > 0 && !spawning)
                 DrawBlastStacks(e, pos, r, t);  // BloodBlastLook.cs
             LevelEnd();
@@ -1140,7 +1140,7 @@ namespace Arena
             }
             if (e.Wet && !stands)
                 col = DrawWet(e, pos, r, col, t);  // Tsunami (ElementalistLooks.cs)
-            if (e.Bleeding)
+            if (e.Bleeding && !stands)
             {
                 col = col.Mix(BleedColor, 0.18f);
                 // Drops falling off it.
