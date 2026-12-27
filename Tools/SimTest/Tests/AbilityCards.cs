@@ -658,7 +658,7 @@ static partial class Program
         Check(wc1 == wc0 + 1 && ic1 == ic0 + 1 && near(me.Stats.ImpRateMult, 1.2f, 0.001f), "Will-o'-Wisp: one more wisp; Imp Horde: one more imp, coming 20% faster");
 
         // --- Soldier weapon cards (Docs/UpgradePools.md step 11) ---
-        Check(new[] { "Point Blank", "Wide Burst", "Crowd Control", "Undertow Pump", "Hot Lead", "Steady Draw", "Kill Zone", "Supercharge", "Spin-Up", "Quick Loader" }
+        Check(new[] { "Point Blank", "Wide Burst", "Crowd Control", "Undertow Pump", "Hot Lead", "Steady Draw", "Kill Zone", "Supercharge", "Redline", "Quick Loader" }
             .All(n => U(n) >= 0 && Upgrades.All[U(n)].Weapons != null && Upgrades.All[U(n)].Weapons.All(w => Defs.WeaponOf(w).Kit == Kit.Soldier)),
             "all ten Soldier weapon cards exist, each for Soldier weapons");
         Check(Upgrades.All[U("Kill Zone")].Weapons.Contains(WeaponId.TwinRifleAuto), "Kill Zone also goes to the Twin Rifle Auto");
@@ -698,10 +698,11 @@ static partial class Program
             arm(WeaponId.TwinRifle, "Kill Zone", n);
             var e = enemyAt(there);
             float m = (float)crossMult.Invoke(g, new object[] { new Bullet { Crossfire = true, Cross = e.Pos, Owner = me.Id }, e });
-            return new[] { Game.CrossZone(me), m };
+            return new[] { Game.TwinMagOf(me), me.Stats.TwinReloadMult, m };
         };
         var kz0 = kz(0); var kz1 = kz(1);
-        Check(near(kz1[0] / kz0[0], 1.4f, 0.001f) && near(kz0[1], 1.5f, 0.001f) && near(kz1[1], 1.75f, 0.001f), "Kill Zone: the crossfire zone is 40% wider and crossfire hits for 1.75x");
+        Check(kz0[0] == Game.TwinMag && kz1[0] == Game.TwinMag + 8 && near(kz1[1], 0.7f, 0.001f) && near(kz0[2], 1.5f, 0.001f) && near(kz1[2], 1.75f, 0.001f),
+            "Kill Zone: the Twin Rifle holds 8 more shots and reloads 30% faster, and the Auto's crossfire hits for 1.75x");
 
         var trailsF = typeof(Game).GetField("ionTrails", flags);
         Func<int, float[]> rail = n =>
@@ -718,19 +719,9 @@ static partial class Program
         var rl0 = rail(0); var rl1 = rail(1);
         Check(near(rl1[0] - rl0[0], 0.5f, 0.001f) && near(rl1[1] / rl0[1], 1.4f, 0.001f), "Supercharge: the Railgun's charged path lasts 0.5 s longer and burns 40% harder");
 
-        var spin = typeof(Game).GetMethod("TickSpinUp", flags);
-        Func<int, float[]> smg = n =>
-        {
-            arm(WeaponId.BurstSmg, "Spin-Up", n);
-            me.SpinUp = 0f; me.Firing = true;
-            spin.Invoke(g, new object[] { me, 0.5f });
-            float up = me.SpinUp;
-            me.SpinUp = 1f; me.Firing = false;
-            spin.Invoke(g, new object[] { me, 0.3f });
-            return new[] { up, me.SpinUp };
-        };
-        var sm0 = smg(0); var sm1 = smg(1);
-        Check(near(sm1[0] / sm0[0], 1f / 0.7f, 0.01f) && sm1[1] > sm0[1], "Spin-Up: the SMG spins up 30% sooner and winds down slower (" + sm0[1] + " -> " + sm1[1] + " left after 0.3 s)");
+        arm(WeaponId.BurstSmg, "Redline", 0); int rl5 = Game.SmgRoundsOf(me);
+        arm(WeaponId.BurstSmg, "Redline", 1); int rl7 = Game.SmgRoundsOf(me);
+        Check(rl5 == 5 && rl7 == 7 && near(1f / me.Stats.SmgAutoMult, 1.2f, 0.001f), "Redline: the Burst SMG fires 7 rounds a burst, and its automatic fire is 20% faster");
 
         arm(WeaponId.DoubleBarrel, "Quick Loader", 0); float df0 = Game.DbFullOf(me);
         arm(WeaponId.DoubleBarrel, "Quick Loader", 1); float df1 = Game.DbFullOf(me);

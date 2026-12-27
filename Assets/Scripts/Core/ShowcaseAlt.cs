@@ -80,7 +80,7 @@ namespace Arena
             { WeaponId.RepulsionCannon, (g, me, t, dt) => Fill(Hold(t, 6f, 1.5f, 1.8f), () => me.RepelMeter = 100) },
             // The Double Barrel: both barrels, reloaded in between.
             { WeaponId.DoubleBarrel, (g, me, t, dt) => Tap(t, dt, DoubleEvery, DoubleAt) },
-            { WeaponId.BurstSmg, (g, me, t, dt) => Tap(t, dt, 8.5f, 1.5f) },        // Mag Dump (8 s cooldown): it empties on its own, then overheats
+            { WeaponId.BurstSmg, (g, me, t, dt) => Tap(t, dt, 3f, 1.5f) },          // the fire mode, there and back
             // --- Elementalist ---
             { WeaponId.FrostLance, (g, me, t, dt) => Tap(t, dt, 14.5f, 1.5f) },     // Absolute Zero (14 s cooldown)
             { WeaponId.StormHammer, (g, me, t, dt) => Tap(t, dt, 6.5f, 1.5f) },     // the slam (6 s cooldown)

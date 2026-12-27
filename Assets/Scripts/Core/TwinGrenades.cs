@@ -3,11 +3,11 @@ using System;
 namespace Arena
 {
     /// The Twin Rifle's grenade tubes (Docs/Mockups/twin-rifle-grenade-rework.html: Twin Tubes, loaded like the Cluster Mag). A launcher
-    /// sits under each rifle. Rifle hits load them: every TwinNadeHits (60) hits (a crossfire hit counts twice) loads a grenade, two at most
+    /// sits under each rifle. Rifle hits load them: every TwinNadeHits (60) hits loads a grenade, two at most
     /// (Player.TwinNades). The weapon-action key (Left Alt) fires one grenade at a time and the tubes take turns (Player.TwinNext,
     /// 0 = left, 1 = right): with two loaded it fires the left, and the next press fires the right, even if you reloaded the left in
     /// between. With one loaded, that one is in the tube TwinNext names; reloading fills the other. The grenade leaves its own tube and
-    /// flies down that rifle's stream line to the crossing point (your cursor's distance, as the streams cross), then bursts like the
+    /// flies from that rifle to your cursor (TwinCrossMin to the rifle's range), then bursts like the
     /// old Cluster Grenade: TwinNadeDamage in GrenadeRadius and 8 shards (Combat.cs ExplodeGrenade).
     /// Your game sends Msg.WeaponDash (WeaponAlt.Nade) with your aim; the host checks the stock and the short cooldown and fires it.
     /// Replicated: TwinNades, TwinNext, TwinCharge (hits toward the next grenade), drawn as tubes on the guns and pips behind you.
@@ -34,13 +34,13 @@ namespace Arena
         /// How far outside its rifle's barrel a tube's mouth sits.
         const float TwinTubeOut = 4f;
 
-        /// Host: a Twin Rifle round hit an enemy (Combat.cs, after the crossfire check). Loads the tubes.
+        /// Host: a Twin Rifle round hit an enemy (Combat.cs). Loads the tubes.
         void TwinRifleHit(Bullet b, Enemy e)
         {
             Player p;
-            if (!b.Crossfire || !Players.TryGetValue(b.Owner, out p) || p.Weapon.Id != WeaponId.TwinRifle || p.TwinNades >= TwinNadeMax)
+            if (!Players.TryGetValue(b.Owner, out p) || p.Weapon.Id != WeaponId.TwinRifle || p.TwinNades >= TwinNadeMax)
                 return;
-            int charge = p.TwinCharge + (CrossfireMult(b, e) > 1f ? 2 : 1);
+            int charge = p.TwinCharge + 1;
             if (charge >= TwinNadeHits)
             {
                 charge -= TwinNadeHits;
@@ -73,7 +73,7 @@ namespace Arena
             BroadcastFx(FxKind.Ring, from, Defs.BulletColor(Defs.GrenadeShot), 16f, 0.2f, Sfx.TwinNadeLaunch);
         }
 
-        /// Host, every tick: the tubes' cooldown runs down, and they empty when the rifle is put away.
+        /// Host, every tick: the tubes' cooldown runs down; put away, they empty and the magazine is full again.
         void TickTwinRifle(float dt)
         {
             foreach (var p in Players.Values)
@@ -84,6 +84,8 @@ namespace Arena
                     p.TwinNades = 0;
                     p.TwinCharge = 0;
                     p.TwinNext = 0;
+                    p.TwinShots = 0;
+                    p.TwinReload = 0f;
                 }
             }
         }
