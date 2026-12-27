@@ -1882,9 +1882,8 @@ namespace Arena
             TickBearClaws(dt);  // BearClaws.cs: the Bear Hug's chain, Frenzy's guard and cooldown
             TickLateAlts(dt);   // LateAlts.cs: the Alts of the weapons that had none
             TickFrostStrikes(dt);  // FrostLance.cs: the Frost Lance's chain, chill and Absolute Zero
-            TickGreat(dt);      // Greatsword.cs: the chain forgetting its place
+            TickGreat(dt);      // Greatsword.cs: the chain forgetting its place, who's on the blade
             TickArcKnuckles(dt);  // ArcKnuckles.cs, ArcKnucklesChain.cs: the Chain Fist, coming down out of the air
-            TickSteelWalls(dt);  // Knight.cs: Greatsword crescents stopping bullets
             TickStuckStars(dt);  // Ninja.cs: Shuriken stars falling out
             TickVines(dt);    // KitWeapons.cs: the Treant Rod's vine
             TickHealerKit(dt);   // KitWeapons.cs: Blast Ofudas, seeded enemies

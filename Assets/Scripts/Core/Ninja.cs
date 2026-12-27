@@ -926,7 +926,7 @@ namespace Arena
             bool pressed = weaponAction && !wasWeaponAction, released = !weaponAction && wasWeaponAction;
             wasWeaponAction = weaponAction;
             LocalTwinStep(me, dt);  // the Twin Blades' steps forward (TwinBlades.cs)
-            LocalGreatStep(me);     // the Greatsword's hop back and leap (GreatswordChain.cs)
+            LocalGreatStep(me);     // the Greatsword's moves carry you (GreatswordChain.cs)
             LocalLightStep(me, dt);  // the Lightbringer's steps forward (Lightbringer.cs)
             if (LocalSunlance(me, aimAt, pressed))
                 return;  // the Lightbringer's Sunlance (Lightbringer.cs)
@@ -1020,7 +1020,7 @@ namespace Arena
             }
             if ((me.Weapon.Id == WeaponId.TwinBlades || me.Weapon.Id == WeaponId.Greatsword) && pressed && fangLocalCd <= 0f && !me.Downed && me.StunT <= 0f)
             {
-                fangLocalCd = me.Weapon.Id == WeaponId.Greatsword ? WheelCooldown : FangCooldown;  // Twin Fang (TwinBlades.cs) or the Moonwheel (GreatswordChain.cs): no move, the host throws at the cursor
+                fangLocalCd = me.Weapon.Id == WeaponId.Greatsword ? SkewerCooldown : FangCooldown;  // Twin Fang (TwinBlades.cs), or Skewer and Hurl (GreatswordSkewer.cs)
                 if (IsHost)
                     HostWeaponDash(MyId, WeaponAlt.Strike, aimAt);
                 else
@@ -1353,7 +1353,7 @@ namespace Arena
             if (kind == WeaponAlt.Strike)
             {
                 if (p.Weapon.Id == WeaponId.Greatsword)
-                    HostMoonwheel(p, target);  // GreatswordChain.cs
+                    HostSkewer(p, target);  // GreatswordSkewer.cs
                 else
                     HostTwinFang(p, target);  // (target: where they were aiming)
                 return;

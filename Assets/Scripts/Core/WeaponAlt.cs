@@ -7,7 +7,7 @@ namespace Arena
     public static class WeaponAlt
     {
         public const byte WhirlOn = 1;            // Kusarigama: whirl on
-        public const byte Strike = 2;             // Twin Blades / Greatsword: Twin Fang, Moonwheel
+        public const byte Strike = 2;             // Twin Blades / Greatsword: Twin Fang, Skewer and Hurl
         public const byte Blink = 3;              // Kunai: blink to the mark
         public const byte Recall = 4;             // Shuriken: the stars come back
         public const byte KatanaDash = 5;         // Katana: the Hayate dash

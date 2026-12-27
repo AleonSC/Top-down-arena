@@ -254,8 +254,6 @@ namespace Arena
             d[(int)FxKind.IonTrail] = (fx, f, t) => DrawIonTrailFx(fx);
             d[(int)FxKind.RailBeam] = (fx, f, t) => DrawRailBeamFx(fx);  // RailBeamLook.cs
             d[(int)FxKind.HeatDump] = (fx, f, t) => DrawHeatDumpFx(fx);
-            d[(int)FxKind.SteelWall] = (fx, f, t) => DrawSteelWallFx(fx, f);
-            d[(int)FxKind.GreatRend] = (fx, f, t) => DrawGreatRendFx(fx, f);  // GreatswordLook.cs
             d[(int)FxKind.TwinStep] = (fx, f, t) => DrawTwinStepFx(fx);  // TwinBladesLook.cs
             d[(int)FxKind.NunStep] = (fx, f, t) => DrawNunStepFx(fx);  // the Twin Crush's shockwave (NunchakuLook.cs)
             d[(int)FxKind.NodStep] = (fx, f, t) => DrawNodStepFx(fx);
@@ -663,47 +661,6 @@ namespace Arena
         }
 
         /// The Lance: its rectangular hitbox slides out from the Knight, lance tip leading.
-        /// A Greatsword's crescent of steel hanging where its sweep's edge passed, fading as it goes.
-        void DrawSteelWallFx(Effect fx, float f)
-        {
-            // Moonlit Crescent: a glassy arc that appears as the sweep passes, with a glint that runs along it, and a ripple
-            // wherever a bullet died on it (the host's spark for it is the cue).
-            V2 to = fx.Pos2 - fx.Pos;
-            float reach = to.Length, aim = to.Angle, half = fx.Radius, fade = 1f - f * f, T = fx.T;
-            if (reach < 1f)
-                return;
-            float sg = GreatWallSign(fx, fx.Pos);  // the way its cut swept (GreatswordLook.cs)
-            float run0 = 2f * half * EaseOut3(Mathf.Clamp01(T / MeleeSweepTime));
-            var moonCol = new Rgba(0.78f, 0.88f, 1f);
-            if (run0 <= 0.01f)
-                return;
-            float from = aim - sg * half;
-            DrawGreatCrescent(fx.Pos, from, from + sg * run0, reach - 26f, reach + 2f, 0.75f * Mathf.Sqrt(Mathf.Max(0f, fade)), moonCol, false);  // the mockup's hanging moon (GreatswordLook.cs)
-            float gl = Mathf.Clamp01((T - MeleeSweepTime) / (fx.Dur > MeleeSweepTime ? 0.84f * (fx.Dur - MeleeSweepTime) : 0.42f));
-            if (gl > 0f && gl < 1f)
-            {
-                float ga = from + sg * 2f * half * gl;
-                GlowDisc(fx.Pos + V2.FromAngle(ga) * reach, 26f, Rgba.White, 0.7f * fade);
-                Arc(fx.Pos, reach, 2.4f, Rgba.White.WithAlpha(0.95f * fade), 6, ga - 0.08f, 0.16f);
-            }
-            var hitCol = Defs.BulletColor(Defs.KnightSlash);
-            foreach (var sp in FxOf(FxKind.Spark))
-            {
-                if (sp.Kind != FxKind.Spark || sp.Radius != 8f || sp.Color.R != hitCol.R || sp.Color.G != hitCol.G || sp.Color.B != hitCol.B)
-                    continue;
-                V2 rel = sp.Pos - fx.Pos;
-                float d = rel.Length, an = rel.Angle, diff = Mathf.Repeat(an - aim + MathX.Pi, MathX.Tau) - MathX.Pi;
-                if (Mathf.Abs(d - reach) > Game.SteelWallBand + 10f || Mathf.Abs(diff) > half + 0.1f)
-                    continue;
-                float q = Mathf.Clamp01(sp.T / 0.4f);
-                if (q >= 1f)
-                    continue;
-                GlowDisc(fx.Pos + V2.FromAngle(an) * reach, 22f * (1f - q * 0.4f), Rgba.White, 0.7f * (1f - q) * fade);  // the arc brightens where it was hit
-                float run = 0.5f * EaseOut3(q);
-                Arc(fx.Pos, reach, 2f, Rgba.White.WithAlpha(0.5f * (1f - q) * fade), 12, an - run, 2f * run);  // and a ripple runs along it
-            }
-        }
-
         /// A Railgun's ion trail: the stretch the round has passed through in the last second glows and crackles
         /// (the same stretch the host hurts enemies in: KitWeapons.cs TickIonTrails).
         void DrawIonTrailFx(Effect fx)

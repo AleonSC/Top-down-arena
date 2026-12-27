@@ -2771,38 +2771,15 @@ static partial class Shot {
           }
           break;
         }
-        case WeaponId.Greatsword:  // GREATSTEP=1..10 a step of the chain (SWING = seconds after the press: its own pose, then its Slash, ring or lance once it lands), GREATSTEP=wheel the Moonwheel 180 px out
+        case WeaponId.Greatsword:  // GREATSTEP=1..8 a step of the chain, 9 the stab (SWING = seconds after the press): the poses are played frame by frame up to there
         {
-          string gsn = Environment.GetEnvironmentVariable("GREATSTEP") ?? "1";
-          if (gsn == "wheel") { me.FangOut = 2; me.FangAt = me.Pos + V2.FromAngle(me.Aim) * 180f; break; }
-          int gi = int.Parse(gsn);
-          var gm2 = Game.GreatMoveOf(gi);
-          var gd = Game.GreatMoves[(int)gm2];
-          me.GreatStep = (byte)gi;
+          me.Combo = 0; me.GreatStep = 0;
+          var tickG = typeof(ArenaApp).GetMethod("GfTick", f2); var clockG = typeof(ArenaApp).GetField("juiceClock", f2);
+          float c0 = (float)clockG.GetValue(app);
+          tickG.Invoke(app, new object[] { me });
+          me.GreatStep = (byte)int.Parse(Environment.GetEnvironmentVariable("GREATSTEP") ?? "1");
           me.Combo = 1 << 3;
-          ArenaApp.GreatPreviewAge = st;
-          float since = st - gd.Wind;  // the hit landed this long ago
-          if (since < 0f) break;
-          float half = 0f, rch = 0f;
-          switch (gm2)
-          {
-            case Game.GreatMove.Undertow: half = Game.UndertowArc; rch = Game.UndertowReach; break;
-            case Game.GreatMove.Cross: half = Game.CrossArc; rch = Game.CrossReach; break;
-            case Game.GreatMove.Backstep: half = Game.BackstepArc; rch = Game.BackstepReach; break;
-            case Game.GreatMove.FullMoon: half = 360f; rch = Game.MoonReach; break;
-          }
-          if (rch > 0f)
-          {
-            float aimOff = gm2 == Game.GreatMove.Cross ? -0.35f : 0f;
-            gm.Effects.Add(new Effect { Kind = FxKind.Slash, Pos = me.Pos, Pos2 = me.Pos + V2.FromAngle(me.Aim + aimOff) * Game.MeleeReach(me, rch), Color = col, Radius = half * MathX.Pi / 360f, T = since, Dur = 0.24f });
-          }
-          else if (gm2 == Game.GreatMove.Leap)
-            gm.Effects.Add(new Effect { Kind = FxKind.Ring, Pos = me.Pos, Color = col, Radius = Game.MeleeReach(me, Game.LeapRadius), T = since, Dur = 0.4f });
-          else if (gm2 == Game.GreatMove.Eclipse)
-          {
-            gm.Effects.Add(new Effect { Kind = FxKind.GreatRend, Pos = me.Pos, Pos2 = me.Pos + V2.FromAngle(me.Aim) * Game.MeleeReach(me, Game.EclipseReach), Color = col.WithAlpha(1f), Radius = Game.EclipseHalfWidth, T = since, Dur = Game.GreatRendFxTime });
-            gm.Effects.Add(new Effect { Kind = FxKind.Ring, Pos = me.Pos + V2.FromAngle(me.Aim) * Game.EclipseRingAt, Color = new Rgba(1f, 0.84f, 0.51f), Radius = Game.EclipseRing, T = since, Dur = 0.4f });
-          }
+          for (float a = 1f / 60f; a <= st + 1f / 60f; a += 1f / 60f) { clockG.SetValue(app, c0 + a); tickG.Invoke(app, new object[] { me }); }
           break;
         }
         case WeaponId.Censer:  // CENSERSTEP=1..3 a step of the Thurible Rite (default 1), CENSERSTEP=cast Censer Cast (SWING = seconds after the click), EMBERS=<n> held

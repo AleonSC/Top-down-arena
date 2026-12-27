@@ -345,105 +345,121 @@ static partial class Program
                 g.Sounds.Clear();
             }
         };
-        Func<V2, V2, byte, Bullet> Shot = (at, vel, kind) => (Bullet)shoot.Invoke(g, new object[] { kind, at, vel, 0f, 3f, 5f, 0, false, 0f });
         queue.Clear(); g.Enemies.Clear(); g.Bullets.Clear();
         float mult = me.Stats.DmgMult, baseDmg = me.Weapon.Damage * mult;
 
-        // The chain: the owner's ten steps, in order, then round again. A dummy 70 px ahead is in reach of every step.
+        // The chain, Runaway: eight steps in order, then round again. A dummy 70 px ahead is in reach of every step.
         V2 dAt = new V2(570f, 450f);
         var dummy = Dummy(dAt);
-        Func<float> Taken = () => { float t = dummy.MaxHp - dummy.Hp; dummy.Hp = dummy.MaxHp; dummy.Pos = dummy.Disp = dAt; dummy.StunT = 0f; return t; };
-        var dealt = new float[10];
-        var steps = new int[10];
-        bool pommelStuns = true, eclipseWaits = false;
+        Func<float> Taken = () => { float t = dummy.MaxHp - dummy.Hp; dummy.Hp = dummy.MaxHp; dummy.Pos = dummy.Disp = dAt; dummy.KnockLeft = V2.Zero; return t; };
+        int many = Game.GreatSteps;
+        var dealt = new float[many];
+        var steps = new int[many];
+        bool aloft = false;
         int count0 = me.Combo >> 3;
-        for (int i = 0; i < 10; i++)
+        for (int i = 0; i < many; i++)
         {
-            var m = Game.GreatMoveOf(i + 1);
-            var d = Game.GreatMoves[(int)m];
             Taken();
             Step(1, true, false);
             steps[i] = me.GreatStep;
-            if (m == Game.GreatMove.Eclipse)
-            {
-                Step(2, false, false);
-                eclipseWaits = dummy.Hp == dummy.MaxHp;
-            }
-            Step((int)Math.Ceiling(d.Dur / dt) + 1, false, false);
-            if (m == Game.GreatMove.Pommel && dummy.StunT <= 0f) pommelStuns = false;
+            aloft |= i == 6 && me.InvulnT > 0f;
+            Step((int)Math.Ceiling(Game.GreatMoves[i + 1].Dur / dt) + 1, false, false);
             dealt[i] = Taken();
         }
-        Console.WriteLine("  greatsword chain: " + string.Join(" / ", dealt.Select((x, i) => Game.GreatMoves[(int)Game.GreatMoveOf(i + 1)].Name + " " + x.ToString("0"))));
-        Check(steps.SequenceEqual(Enumerable.Range(1, 10)), "each press plays the next of the ten steps (" + string.Join(",", steps) + ")");
-        Check((me.Combo >> 3) - count0 == 10 && (me.Combo & 7) == 0, "and the swing count goes up by one a step (your own game moves you on it)");
-        Func<int, float> Want = i => baseDmg * Game.GreatMoves[(int)Game.GreatMoveOf(i + 1)].Mult;
-        Check(Math.Abs(dealt[0] - Want(0)) < 0.5f && Math.Abs(dealt[7] - Want(7)) < 0.5f, "Undertow hits for its share (" + dealt[0] + ")");
-        Check(Math.Abs(dealt[1] - Want(1)) < 0.5f && pommelStuns, "Pommel Bash is a light hit that stuns");
-        Check(Math.Abs(dealt[2] - 2f * Want(2)) < 0.5f, "Cross Cut hits twice (" + dealt[2] + ")");
-        Check(Math.Abs(dealt[5] - Want(5)) < 0.5f, "Comet Leap's landing ring hits where you come down (" + dealt[5] + ")");
-        Check(Math.Abs(dealt[8] - Want(8)) < 0.5f, "Full Moon hits all round (" + dealt[8] + ")");
-        Check(eclipseWaits && heard.Contains(Sfx.GreatWindup), "Eclipse winds up first, and the blade lifting is heard");
-        Check(Math.Abs(dealt[9] - (Want(9) + baseDmg * Game.EclipseRingMult) * Game.LaunchMult) < 0.5f && dealt[9] > 4f * dealt[0],
-            "then the lance and its ring land hard, on what Full Moon threw in the air: +25% (" + dealt[9] + ")");
-        Check(heard.Contains(Sfx.GreatRend), "and the lance is heard");
+        Console.WriteLine("  greatsword chain: " + string.Join(" / ", dealt.Select((x, i) => Game.GreatMoves[i + 1].Name + " " + x.ToString("0"))));
+        Check(steps.SequenceEqual(Enumerable.Range(1, many)), "each press plays the next of the eight steps (" + string.Join(",", steps) + ")");
+        Check((me.Combo >> 3) - count0 == many && (me.Combo & 7) == 0, "and the swing count goes up by one a step (your own game moves you on it)");
+        for (int i = 0; i < many; i++)
+        {
+            var d = Game.GreatMoves[i + 1];
+            float want = baseDmg * d.Hits.Sum(h => h.Mult) * (i >= 6 ? Game.LaunchMult : 1f);  // (the last two catch it where the Skyrip threw it)
+            Check(Math.Abs(dealt[i] - want) < 0.5f, d.Name + " hits " + d.Hits.Length + "x for its share (" + dealt[i] + " of " + want + ")" + (i >= 6 ? ", +25% in the air" : ""));
+        }
+        Check(aloft, "nothing hits you in the Cartwheel's leap");
+        Check(new[] { Sfx.GreatSwing, Sfx.GreatHit, Sfx.GreatHitHeavy, Sfx.GreatCrash }.All(heard.Contains), "the swings, the hits and the Crater are heard");
         Step(1, true, false);
-        Check(me.GreatStep == 1, "after Eclipse the chain starts over");
+        Check(me.GreatStep == 1, "after the Crater the chain starts over");
         Step(90, false, false);
         Check(me.GreatStep == 0, "and it starts over too after a pause without a swing");
 
-        // Backstep Reap and Full Moon leave crescents that stop bullets.
-        g.Bullets.Clear();
-        me.GreatStep = 4; me.GreatGap = 0f;
+        // The parry takes a swing back before it lands.
+        Taken();
         Step(1, true, false);
-        var wall1 = Shot(from + new V2(Game.MeleeReach(me, Game.BackstepReach) + 50f, 0f), new V2(-300f, 0f), Defs.BigShot);
-        Step(20, false, false);
-        Check(me.GreatStep == 5 && !g.Bullets.ContainsKey(wall1.Id), "Backstep Reap's crescent stops a bullet crossing it");
-        g.Bullets.Clear();
-        Step(90, false, false);
+        ((Action<Player>)Delegate.CreateDelegate(typeof(Action<Player>), g, typeof(Game).GetMethod("ResetGreatChain", bf)))(me);
+        Step(30, false, false);
+        Check(me.GreatStep == 0 && dummy.Hp == dummy.MaxHp, "a parry takes the swing back and the chain with it");
 
-        // Your own game: Comet Leap jumps you forward (untouchable in the air), Backstep Reap hops you back.
+        // Your own game: each step carries you.
         g.Enemies.Clear();
-        Func<int, float> MoveOf = step =>
-        {
-            me.Pos = from; me.GreatStep = (byte)(step - 1); me.GreatGap = 0f; me.FireCd = 0f;
-            float x0 = me.Pos.X;
-            for (int f = 0; f < 50; f++)
-            {
-                foreach (var x in s) { x.Poll(); x.Game.FixedStep(dt, x == s[0] ? new PlayerInput { AimAt = aimAt, Fire = f == 0 } : new PlayerInput()); }
-                if (f == 5 && step == 6) Check(me.InvulnT > 0f, "Comet Leap: you can't be hit in the air");
-            }
-            return me.Pos.X - x0;
-        };
-        float leap = MoveOf(6), back = MoveOf(5);
-        Console.WriteLine("  greatsword moves: Comet Leap {0:0} px, Backstep Reap {1:0} px", leap, back);
-        Check(leap > 120f && leap < 160f, "Comet Leap carries you about 150 px forward");
-        Check(back < -50f && back > -80f, "Backstep Reap hops you about 70 px back");
+        me.Pos = from; me.GreatStep = 0; me.FireCd = 0f;
+        for (int f = 0; f < 230; f++)
+            foreach (var x in s) { x.Poll(); queue.Clear(); x.Game.FixedStep(dt, x == s[0] ? new PlayerInput { AimAt = me.Pos + new V2(300f, 0f), Fire = f < 215 } : new PlayerInput()); }
+        float run = me.Pos.X - from.X, table = Enumerable.Range(1, many).Sum(i => Game.GreatMoves[i].Fwd);
+        Console.WriteLine("  greatsword: the chain ran {0:0} px (its steps add up to {1:0})", run, table);
+        Check(run > table * 0.9f && run < table * 1.15f, "the sword drags you along, step by step");
         me.Pos = from;
         Step(90, false, false);
 
-        // Moonwheel: the sword flies to the cursor and back, cutting what it passes on each leg; no swings until it is caught.
-        g.Enemies.Clear(); g.Bullets.Clear();
-        var onPath = Dummy(new V2(700f, 450f));
-        typeof(Game).GetField("fangLocalCd", bf).SetValue(g, 0f);
+        // Skewer and Hurl: everything in line is stabbed, up to five stay on the blade, and they crash at the cursor.
+        var localCd = typeof(Game).GetField("fangLocalCd", bf);
+        Action ready = () => { g.Enemies.Clear(); Step(70, false, false); me.FangCd = 0f; localCd.SetValue(g, 0f); g.Bullets.Clear(); };
+        ready();
+        var line = Enumerable.Range(0, 6).Select(i => Dummy(from + new V2(50f + 25f * i, i % 2 * 8f))).ToList();
+        var beside = Dummy(from + new V2(80f, 90f));
+        var there = Dummy(aimAt + new V2(0f, 40f));
         Step(1, false, true);
-        Step(4, false, false);
-        Check(me.FangOut != 0, "the weapon-action key throws the sword");
-        Check(heard.Contains(Sfx.TwinThrow), "and the throw is heard");
-        float far = 0f; int outFrames = 0;
-        for (int f = 0; f < 150 && me.FangOut != 0; f++)
+        Step(20, false, false);
+        float stab = baseDmg * Game.SkewerMult;
+        Check(line.Take(5).All(e => me.Skewered.Contains(e.Id)) && me.Skewered.Count == Game.SkewerMax && me.Skewered[0] == line[0].Id, "five of the six in line are on the blade, the nearest by the hands");
+        Check(line.All(e => Math.Abs(e.MaxHp - e.Hp - stab) < 0.5f) && beside.Hp == beside.MaxHp, "everything in line took the stab (" + stab + "), nothing beside it");
+        Check(s[1].Game.Players[1].Skewered.SequenceEqual(me.Skewered), "the other screen has the same five on the blade");
+        int swungAt = me.Combo;
+        Step(20, true, false);
+        Check(line.Take(5).All(e => Game.Airborne(e) && e.StunT > 0f && e.Pos.DistanceTo(from) < 80f) && me.Combo == swungAt, "held up over you: in the air, stunned, and you can't swing");
+        foreach (var e in line) e.Hp = e.MaxHp;
+        Step(50, false, false);
+        float crash = baseDmg * (Game.SkewerCrashMult + 5f * Game.SkewerCrashPer);
+        Console.WriteLine("  greatsword skewer: stab {0:0}, then a crash of {1:0} each; they lie {2:0} px round the cursor", stab, crash, line.Take(5).Max(e => e.Pos.DistanceTo(aimAt)));
+        Check(me.Skewered.Count == 0 && line.Take(5).All(e => !Game.Airborne(e) && e.Pos.DistanceTo(aimAt) < 120f), "thrown, they come down at the cursor");
+        Check(line.Take(5).All(e => Math.Abs(e.MaxHp - e.Hp - crash) < 0.5f) && Math.Abs(there.MaxHp - there.Hp - crash) < 0.5f, "and the crash hits them and who was there, harder for five of them");
+        Check(new[] { Sfx.GreatSkewer, Sfx.GreatHurl }.All(heard.Contains), "the stab and the throw are heard");
+        Check(me.FangCd > 0f, "its cooldown runs from the press");
+        Step(40, false, true);
+        Check(me.Skewered.Count == 0 && beside.Hp == beside.MaxHp, "a press inside it does nothing");
+
+        // A heavy one takes the stab where it stands.
+        ready();
+        var heavy = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Gnomon, from + new V2(120f, 0f), 0f, 0, false });
+        heavy.MaxHp = heavy.Hp = 1e5f; heavy.Speed = 0f; heavy.FireT = 99f; heavy.SpawnT = 0f;
+        Step(1, false, true);
+        Step(20, false, false);
+        Check(heavy.Hp < heavy.MaxHp && me.Skewered.Count == 0 && !Game.Airborne(heavy), "a heavy one takes the stab and stays where it is");
+
+        // Dropped: by the parry, a stun, going down, putting the sword away.
+        foreach (string how in new[] { "the parry", "a stun", "going down", "another weapon" })
         {
-            Step(1, f % 2 == 0, false);
-            far = Math.Max(far, me.FangAt.X - from.X);
-            outFrames++;
+            ready();
+            var held = Dummy(from + new V2(80f, 0f));
+            Step(1, false, true);
+            Step(30, false, false);
+            bool on = me.Skewered.Contains(held.Id);
+            held.Hp = held.MaxHp;
+            if (how == "the parry") typeof(Game).GetMethod("ResetGreatChain", bf).Invoke(g, new object[] { me });
+            else if (how == "a stun") me.StunT = 0.3f;
+            else if (how == "going down") me.Downed = true;
+            else me.Weapon = Defs.Weapon(Role.Dps, Kit.Knight, 0);
+            Step(20, false, false);
+            Check(on && me.Skewered.Count == 0 && !Game.Airborne(held) && held.Hp == held.MaxHp, how + " drops who's on the blade, and there is no throw");
+            me.Downed = false; me.StunT = 0f; me.Hp = me.MaxHp; me.Weapon = Defs.WeaponOf(WeaponId.Greatsword);
         }
-        float cut = onPath.MaxHp - onPath.Hp, wheel = me.Weapon.Damage * mult * Game.WheelMult;
-        Console.WriteLine("  greatsword moonwheel: out to {0:0} px, back in {1:0.00} s, the dummy on its path took {2:0} ({3:0} a pass)", far, outFrames * dt, cut, wheel);
-        Check(far > 280f && far < 305f, "it flies out to the cursor's distance, at most 290 px (" + far + ")");
-        Check(Math.Abs(cut - 2f * wheel) < 0.5f, "it cuts an enemy on its path once going out and once coming back");
-        Check(me.FangOut == 0 && me.FangCd > 0f && me.FangCd <= Game.WheelCooldown && me.GreatStep == 0, "you catch it, its cooldown starts, and you couldn't swing while it was out");
+
+        // A stab at nothing: you can swing again soon.
+        ready();
         Step(1, false, true);
-        Step(3, false, false);
-        Check(me.FangOut == 0, "it can't be thrown again until the cooldown is over");
+        Step((int)(Game.SkewerMissDur / dt) + 2, false, false);
+        int c1 = me.Combo;
+        Step(2, true, false);
+        Check(me.Combo != c1 && me.GreatStep == 1, "a stab that catches no one is over in " + Game.SkewerMissDur + " s");
 
         // Putting the sword away clears the chain.
         me.GreatStep = 3;
@@ -738,7 +754,7 @@ static partial class Program
                 case WeaponId.Ofuda: ok = b[1] >= a[1] * 2.5f; break;
                 case WeaponId.AcupunctureNeedles: ok = b[1] >= a[1] * 2.5f; break;       // the healing needles deal no damage (AcupunctureNeedles.cs): more needles                    // the Healing Talisman deals no damage (Ofuda.cs): more talismans
                 case WeaponId.MendersBow: ok = b[1] >= a[1] * 2.5f && ratio > 1.2f; break;  // full draws loose extra arrows
-                case WeaponId.Greatsword: ok = b[1] > a[1] && ratio > 1.05f; break;      // Eclipse's sword waves: only one step in ten has them
+                case WeaponId.Greatsword: ok = b[1] > a[1] && ratio > 1.05f; break;      // the Crater's sword waves: only one step in eight has them
                 case WeaponId.TwinBlades: ok = b[1] > a[1] && ratio > 1.1f; break;       // crescents off the Rising Spiral and the Moonfall: two steps in five have them
                 case WeaponId.WyvernStaff: ok = b[2] == a[2] && ratio > 1.1f; break;     // one Wyvern, breathing harder
                 case WeaponId.BearTotem: ok = ratio > 1.1f; break;                        // claws plus the Bear's cleave (it wanders)

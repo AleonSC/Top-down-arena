@@ -68,7 +68,7 @@ namespace Arena
         {
             switch (w)
             {
-                case WeaponId.Greatsword: case WeaponId.Halberd: return Sfx.NodHit;   // a heavy blade biting
+                case WeaponId.Halberd: return Sfx.NodHit;   // a heavy blade biting
                 case WeaponId.Rapier: case WeaponId.TwinTessen: return Sfx.TwinHit;   // a light cut
                 case WeaponId.Quarterstaff: return Sfx.BoneClubHit;                   // wood on bone
                 case WeaponId.BearTotem: case WeaponId.BloodLash: return Sfx.BlastHit;  // a wet rake

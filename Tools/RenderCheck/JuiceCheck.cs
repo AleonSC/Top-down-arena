@@ -293,7 +293,6 @@ class JuiceCheck {
         return new[] { frames, missed, slashes };
       };
       var halberd = swing(WeaponId.Halberd);
-      var sword = swing(WeaponId.Greatsword);
       // The Warhammer: its slam (a Jab) draws the new look, and its blast (a Boom beside it) isn't drawn twice.
       pl.Weapon = Defs.Weapons.First(x => x.Id == WeaponId.Warhammer);
       g.Effects.Clear();
@@ -313,9 +312,9 @@ class JuiceCheck {
         "a Warhammer slam draws only the new look (its blast's old ring is left out: " + boomsLeftOut + "/" + booms + ")");
       pl.Weapon = keep;
       g.Bot = botWas;
-      Console.WriteLine("  melee: Halberd {0} effect(s), {1} frames missed; Greatsword {2} effect(s), {3} missed", halberd[2], halberd[1], sword[2], sword[1]);
-      Check(halberd[1] == 0 && sword[1] == 0 && halberd[2] >= 1 && sword[2] >= 1,
-        "real melee swings (the Greatsword, the Halberd) draw the weapon + energy look on every frame");
+      Console.WriteLine("  melee: Halberd {0} effect(s), {1} frames missed", halberd[2], halberd[1]);
+      Check(halberd[1] == 0 && halberd[2] >= 1,
+        "a real melee swing (the Halberd) draws the weapon + energy look on every frame");
       Check(halberd[2] == 1, "a Halberd step is one effect (its sweep's six hits share it)");
     }
 

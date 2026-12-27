@@ -154,26 +154,32 @@ namespace Arena
             public byte Fang;     // the Twin Blades: Player.FangOut as last seen (TwinMoves.cs)
             public bool Stepped;  // it is in (or just out of) a step
             public readonly List<KtPath> Path = new List<KtPath>(), Path2 = new List<KtPath>();  // (2: a left hand's sabre, TwinMoves.cs)
+            public float Rate = 1f;     // how fast the move plays (GreatswordMoves.cs)
+            public float Began;         // the game's own clock as it started
+            public V2 Scrape; public float ScrapeT = -9f;  // where and when the Greatsword's point was last on the floor
             public float Legs = 0.45f;  // s into a step its feet are the move's own
         }
         readonly Dictionary<int, KtBody> ktBodies = new Dictionary<int, KtBody>();
 
         /// Moving this way: the 3D view, the Katana in hand.
-        bool KtHas(Player p) => In3D && fxOn && p != null && p.Weapon != null && (p.Weapon.Id == WeaponId.Katana || TmHas(p)) && !p.Downed;
+        bool KtHas(Player p) => In3D && fxOn && p != null && p.Weapon != null && (p.Weapon.Id == WeaponId.Katana || TmHas(p) || GfHas(p)) && !p.Downed;
 
         bool KtOn(Player p) => KtHas(p) && WpReady && pwSalt == 0;
 
         /// Its pose this frame (the body, then the sword, ask); null: drawn as from above (KatanaLook.cs).
-        KtBody KtOf(Player p) => KnOn(p) ? KnOf(p) : !KtOn(p) ? null : ktBodies.TryGetValue(p.Id, out var b) ? b : KtTick(p);
+        KtBody KtOf(Player p) => KnOn(p) ? KnOf(p) : GfHas(p) ? (GfOn(p) ? GfOf(p) : null) : !KtOn(p) ? null : ktBodies.TryGetValue(p.Id, out var b) ? b : KtTick(p);
 
         /// UpdateJuice, before anything is drawn (a dash's ghosts move `Disp` about as they draw).
         void KtTickAll()
         {
             foreach (var p in game.Players.Values)
-                if (KtHas(p))
+                if (GfHas(p))
+                    GfTick(p);  // (GreatswordMoves.cs: from above too)
+                else if (KtHas(p))
                     KtTick(p);
                 else if (KnHas(p))
                     KnTick(p);  // (KnuckleMoves.cs)
+            GfCarry();  // who's on a Greatsword's blade
         }
 
         KtBody KtTick(Player p)
@@ -404,7 +410,9 @@ namespace Arena
                 if (b != null && (b.Path.Count > 1 || b.Path2.Count > 1))
                 {
                     EfBegin(p.Disp);
-                    if (TmHas(p))
+                    if (GfHas(p))
+                        GfTrails(b, glow);
+                    else if (TmHas(p))
                         TmTrails(b, glow);
                     else
                         KtInk(b, glow);

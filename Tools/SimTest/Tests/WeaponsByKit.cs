@@ -477,7 +477,7 @@ static partial class Program
 
     static void FiveMoreTest(float dt)
     {
-        // Acupuncture Needles stick in allies and heal over time, the Greatsword's crescent stops bullets, a shadow
+        // Acupuncture Needles stick in allies and heal over time, the Greatsword's Whirl cuts bullets, a shadow
         // Kunai's mark is a blink, the Wisp Lantern sends its wisps, and the Imp Caller sends (or merges) its imps.
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
         var volley = typeof(Game).GetMethod("FireVolley", flags);
@@ -528,14 +528,12 @@ static partial class Program
 
         // Greatsword.
         me.Weapon = Defs.Weapons.First(w => w.Id == WeaponId.Greatsword);
-        float reach = Game.MeleeReach(me, Game.BackstepReach);
-        me.GreatStep = 4;  // Backstep Reap is next: it leaves a crescent
+        me.GreatStep = 4;  // the Whirl is next: all the way round, three times
         volley.Invoke(g, new object[] { me, 0f, 0 });
-        var into = (Bullet)shoot.Invoke(g, new object[] { Defs.BigShot, from + new V2(reach + 60f, 0f), new V2(-300f, 0f), 0f, 2f, 5f, 0, false, 0f });   // flies into the crescent
-        var behind = (Bullet)shoot.Invoke(g, new object[] { Defs.BigShot, from + new V2(-reach - 60f, 0f), new V2(300f, 0f), 0f, 2f, 5f, 0, false, 0f });  // comes from behind
-        play(0.3f, new PlayerInput());
-        Console.WriteLine("  greatsword: a big shot flying into the crescent stopped {0}; one from behind still flying {1}", !g.Bullets.ContainsKey(into.Id), g.Bullets.ContainsKey(behind.Id));
-        Check(!g.Bullets.ContainsKey(into.Id) && g.Bullets.ContainsKey(behind.Id), "a Greatsword sweep leaves a crescent of steel that stops bullets crossing it");
+        var into = (Bullet)shoot.Invoke(g, new object[] { Defs.SmallShot, from + new V2(180f, 0f), new V2(-120f, 0f), 0f, 2f, 5f, 0, false, 0f });
+        var behind = (Bullet)shoot.Invoke(g, new object[] { Defs.SmallShot, from + new V2(-180f, 0f), new V2(120f, 0f), 0f, 2f, 5f, 0, false, 0f });
+        play(0.5f, new PlayerInput());
+        Check(!g.Bullets.ContainsKey(into.Id) && !g.Bullets.ContainsKey(behind.Id), "the Greatsword's Whirl cuts small shots out of the air, ahead and behind");
         reset();
 
         // Dragon Fang Kunai (the full suite is "dragonfang").

@@ -383,21 +383,18 @@ static partial class Program
         me.FangOut = 0;
         Check(near(fr1 / fr0, 1.25f, 0.01f) && near(me.Stats.FangDmgMult, 1.3f, 0.001f), "Whirling Sabres: the thrown sabres follow the cursor 25% longer (" + fr0 + " -> " + fr1 + " s) and hit 30% harder");
 
-        var wheel = typeof(Game).GetMethod("HostMoonwheel", flags);
-        Func<int, float> lunar = n =>
+        var skewer = typeof(Game).GetMethod("HostSkewer", flags);
+        Func<int, float[]> lunar = n =>
         {
             arm(WeaponId.Greatsword, "Lunar Arc", n);
-            me.FangCd = 0f; me.FangOut = 0;
-            ((IList)runsF.GetValue(g)).Clear();
-            wheel.Invoke(g, new object[] { me, me.Pos + new V2(1000f, 0f) });
-            var run = ((IList)runsF.GetValue(g))[0];
-            me.FangOut = 0;
-            return ((V2)run.GetType().GetField("Target").GetValue(run)).DistanceTo(me.Pos);
+            me.FangCd = 0f;
+            skewer.Invoke(g, new object[] { me, me.Pos + new V2(1000f, 0f) });
+            var stab = swings().Last();
+            swings().Clear();
+            return new[] { stab.Reach, stab.Dmg / me.Stats.DmgMult, g.SkewerLanding(me, me.Pos + new V2(1000f, 0f)).DistanceTo(me.Pos) };
         };
-        float wr0 = lunar(0), wr1 = lunar(1);
-        ((IList)runsF.GetValue(g)).Clear();
-        me.FangOut = 0;
-        Check(near(wr1 / wr0, 1.25f, 0.01f) && near(me.Stats.WheelDmgMult, 1.3f, 0.001f), "Lunar Arc: the thrown greatsword flies 25% farther (" + wr0 + " -> " + wr1 + " px) and hits 30% harder");
+        var ga0 = lunar(0); var ga1 = lunar(1);
+        Check(near(ga1[0] / ga0[0], 1.25f, 0.01f) && near(ga1[1] / ga0[1], 1.3f, 0.01f) && near(ga1[2] / ga0[2], 1.25f, 0.05f), "Lunar Arc: Skewer and Hurl reaches 25% farther (" + ga0[0] + " -> " + ga1[0] + " px), throws 25% farther (" + ga0[2] + " -> " + ga1[2] + " px) and hits 30% harder");
 
         var tickRapier = typeof(Game).GetMethod("TickRapier", flags);
         Func<int, int> tempo = n =>
