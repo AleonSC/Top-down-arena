@@ -52,7 +52,7 @@ namespace Arena
         readonly List<WpItem> wpItems = new List<WpItem>();
 
         /// What the last drawn body of a player leaves for its arms: its shoulders (in its own frame), and what its hands did last.
-        sealed class WpBody { public V2 At; public Vector3 R, L, HandR, HandL; public float Thick = 1f, Aim, Alpha = 1f, White; public int Frame = -99, Hands = -99; }
+        sealed class WpBody { public V2 At; public Vector3 R, L, HandR, HandL; public float Thick = 1f, Aim, Alpha = 1f, White, BowUp, BowAt; public int Frame = -99, Hands = -99; }
         readonly Dictionary<int, WpBody> wpBodies = new Dictionary<int, WpBody>();
 
         Player wpP;            // whose parts are waiting

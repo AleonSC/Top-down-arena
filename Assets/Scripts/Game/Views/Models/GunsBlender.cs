@@ -141,21 +141,21 @@ namespace Arena
             GnPut("MechArm", 0f, 0f, 0f, 0f, d.magnitude / 10f, d.z / flat);
         }
 
-        /// The Mender's Bow upright in the left hand (its frame), its limbs drawn back by the string, which the right hand has at `rh`.
+        /// The Mender's Bow flat in the left hand (its frame; BowPose3D.cs), its limbs drawn back by the string, which the right hand has at `rh`.
         void GnBow(Vector3 rh, ref float glow, ref Vector3 glowAt)
         {
             const float k = M3Scale / MsHeroU;
             Vector3 hand = gO;
-            float draw = Mathf.Clamp01(((rh - hand).magnitude - 4f) / 12f);
+            float draw = Mathf.Clamp01(((rh - hand).magnitude - 5f * BowSize3D) / 12f);
             float unit = mU;
             mU = unit / M3Scale * MsHeroU;
-            GnBowPart("BowGrip", hand * k, Vector3.right, Vector3.forward, k, 1f);
+            GnBowPart("BowGrip", hand * k, Vector3.right, BowUp, k * BowSize3D, 1f);
             wpWave = draw;
             for (int s = -1; s <= 1; s += 2)
             {
                 bmWarp = gnBend ?? (gnBend = GnBend);
-                GnBowPart("BowLimb", hand * k, Vector3.right, V3(0f, 0f, s), k, 1f);
-                Vector3 tip = (hand + V3(-5.3f - 3.4f * draw, 0f, s * (19f - 1.8f * draw))) * k, d = rh * k - tip;
+                GnBowPart("BowLimb", hand * k, Vector3.right, BowUp * s, k * BowSize3D, 1f);
+                Vector3 tip = (hand + (V3(-5.3f - 3.4f * draw, 0f, 0f) + BowUp * (s * (19f - 1.8f * draw))) * BowSize3D) * k, d = rh * k - tip;
                 GnBowPart("BowString", tip, d.normalized, Vector3.right, k, d.magnitude / (10f * k));
             }
             if (draw > 0.2f)  // an arrow on the string

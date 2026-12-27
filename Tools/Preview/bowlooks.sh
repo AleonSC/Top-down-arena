@@ -24,7 +24,7 @@ cd out; python3 - "$@" <<'P'
 import sys
 from PIL import Image
 for l in sys.argv[1:]:
-    p = [Image.open('bow-%s-%s-bloom.png' % (l, s)).convert('RGB') for s in ('rest', 'draw', 'turn', 'play')]; w, h = p[0].size; c = int(h * 0.5); o = Image.new('RGB', (1920, 640 + 1080))
+    p = [Image.open('bow-%s-%s-bloom.png' % (l, s)).convert('RGB') for s in ('rest', 'draw', 'turn', 'play')]; w, h = p[0].size; c = int(h * 0.56); o = Image.new('RGB', (1920, 640 + 1080))
     for i, (q, x) in enumerate(zip(p, (0.055, 0.055, -0.045))): x = int(w * (0.5 + x)) - c // 2; y = int(h * 0.41) - c // 2; o.paste(q.crop((x, y, x + c, y + c)).resize((640, 640), 1), (640 * i, 0))
     o.paste(p[3].resize((1920, 1080), 1), (0, 640)); o.save('bow-%s.png' % l)
 P

@@ -97,7 +97,8 @@ namespace Arena
 
             // the arms to the hands, the gun between them
             Vector3 rh, lh;
-            bool onGun = false;  // (both hands on one gun)
+            bool onGun = false, bow = id == WeaponId.MendersBow;  // (both hands on one gun)
+            float bowDraw3D = 0f, bowUp3D = 0f;
             float z = 18.5f;
             switch (id)
             {
@@ -108,10 +109,8 @@ namespace Arena
                 case WeaponId.Revolver:
                     rh = new Vector3(15f - rvKick * 4f, 5f, 21f + rvKick * 2f); lh = new Vector3(1f, -(ry - 1f), 13.5f); break;
                 case WeaponId.MendersBow:
-                {
-                    float draw = game != null ? Mathf.Clamp01(game.LiveDraw(p)) : 0f;
-                    lh = new Vector3(19f, -2f, 21f); rh = new Vector3(15f - 11f * draw, 1.5f, 21.5f); break;
-                }
+                    bowDraw3D = BowDraw3D(p); bowUp3D = BowRaise(p, bowDraw3D);
+                    BowHands(bowUp3D, bowDraw3D, out rh, out lh); break;  // (BowPose3D.cs)
                 default:
                     rh = new Vector3(10f - kick * 0.6f, 4.5f, z); lh = rh + S3Fore(id) - new Vector3(pump, 0f, 0f); onGun = true; break;
             }
@@ -121,6 +120,8 @@ namespace Arena
             AmmoPose fight = ammo ? AmmoCompute(p, AmmoOf(p), 0f) : null;
             if (ammo)  // (the knife and the guns' headings move too)
                 pose = pose * 31 + Mathf.RoundToInt(fight.KRX) + 64 * (Mathf.RoundToInt(fight.KRY) + 64 * (Mathf.RoundToInt(fight.KAk * 12f) + 64 * Mathf.RoundToInt((headR - headL) * 12f)));
+            if (bow)  // (its rise and turn too)
+                pose = pose * 31 + Mathf.RoundToInt(bowUp3D * 24f) + 32 * Mathf.RoundToInt(bowDraw3D * 24f);
             if (sculpt && MsHeroAgain(p.Id, aim, pose))  // (a small one: as it was a frame ago)
             {
                 msCast = false;
@@ -136,12 +137,18 @@ namespace Arena
                 S3MechArm(new Vector3(-0.5f, ry - 3.2f, 27.5f), gunR, 1f, TwinArmFold(1));
                 S3MechArm(new Vector3(-0.5f, -(ry - 3.2f), 27.5f), gunL, -1f, TwinArmFold(0));
             }
-            rh = S3Reach(new Vector3(-0.5f, ry - 2f, 24.5f), rh);  // (a wide pose kept in an arm's length)
-            lh = onGun && sculpt ? S3OnGun(role, lh) : S3Reach(new Vector3(-0.5f, -(ry - 2f), 24.5f), lh);
+            if (bow && sculpt)
+            {
+                heroRodL = heroRodR = -BowUp; heroElbowR = Vector3.Lerp(Vector3.zero, BowElbow, bowUp3D); heroTwist = BowTwist(bowUp3D);
+            }
+            else
+                rh = S3Reach(new Vector3(-0.5f, ry - 2f, 24.5f), rh);  // (a wide pose kept in an arm's length)
+            lh = bow && sculpt ? lh : onGun && sculpt ? S3OnGun(role, lh) : S3Reach(new Vector3(-0.5f, -(ry - 2f), 24.5f), lh);
             if (sculpt)
             {
                 mU = unit * MsHeroU;
                 MsHero(p, role, rh * (M3Scale / MsHeroU), lh * (M3Scale / MsHeroU), true, true, t);
+                heroRodL = heroRodR = Vector3.right; heroElbowR = Vector3.zero; heroTwist = float.NaN;
                 mU = unit * M3Scale;
                 msGloss = 0.7f;
                 m3Bias = 0f;
@@ -578,11 +585,11 @@ namespace Arena
             GBox(7.6f, 0f, 3.5f, 0.3f, 0.25f, 0.3f, Hx(0xff5a5a), false);  // the laser's lens
         }
 
-        /// The Mender's Bow held up in the left hand, the string to the right hand, an arrow nocked while drawn.
+        /// The Mender's Bow held flat in the left hand (BowPose3D.cs), the string to the right hand, an arrow nocked while drawn.
         void S3Bow(Player p, Vector3 rh, ref float glow, ref Vector3 glowAt)
         {
             const int segs = 5;
-            const float half = 19f;
+            const float half = 19f * BowSize3D;
             Vector3 top = new Vector3(), bot = new Vector3();
             for (int s = -1; s <= 1; s += 2)
             {
@@ -590,18 +597,18 @@ namespace Arena
                 for (int i = 1; i <= segs; i++)  // each limb curves back to its tip
                 {
                     float k = (float)i / segs, h = half * k;
-                    Vector3 pt = G(-5.5f * k * k, 0f, s * h);
+                    Vector3 pt = G(-5.5f * BowSize3D * k * k, s * h * BowUp.y, s * h * BowUp.z);
                     M3Beam(prev, pt, 1.1f - 0.4f * k, MWood);
                     prev = pt;
                 }
                 M3Box(prev.x, prev.y, prev.z, 0.8f, 0.8f, 0.8f, MGold);
                 if (s < 0) bot = prev; else top = prev;
             }
-            GBox(0f, 0f, 0f, 1.2f, 1.2f, 3f, Hx(0x3a2a1c));  // the grip wrap
+            M3Beam(gO - BowUp * 3f, gO + BowUp * 3f, 1.3f, Hx(0x3a2a1c));  // the grip wrap
             Rgba str = new Rgba(1f, 1f, 1f, 0.9f);
             M3Beam(top, rh, 0.25f, str);
             M3Beam(bot, rh, 0.25f, str);
-            if ((rh - gO).magnitude > 6.5f)  // drawn: an arrow on the string
+            if ((rh - gO).magnitude > 5f * BowSize3D + 2f)  // drawn: an arrow on the string
             {
                 Vector3 tip = G(4f, 0f, 0f);
                 M3Beam(rh, tip, 0.35f, MBone);
