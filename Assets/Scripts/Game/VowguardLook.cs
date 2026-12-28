@@ -157,7 +157,8 @@ namespace Arena
             v.HistLean[k] = LnRot(new V2(pose.Dx * VgLean, pose.Dy * VgLean), aim);
             v.HistN++;
             float guard = p.VgStance == 1 ? (pose.ShieldS > 1.15f ? 1f : 0.45f) : (Game.VgGuardHalf(p) > 0f ? 0.6f : 0f);
-            DrawVgGhosts(v, o, VgCol(p.VgStance));
+            if (!KmWakes(p))  // (its real path instead: Views/Models/KnightMoves.cs)
+                DrawVgGhosts(v, o, VgCol(p.VgStance));
             DrawVgPose(o, aim, pose, VgCol(p.VgStance), 1f, twist, guard);
             DrawVgGuard(p, t);
             DrawVgPips(p, t);

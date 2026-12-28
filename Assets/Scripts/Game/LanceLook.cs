@@ -89,7 +89,8 @@ namespace Arena
             }
             V2 o = owner != null ? owner.Disp : fx.Pos;
             float aim = LanceAim(fx, owner, s.Dur);
-            DrawLanceTrail(o, aim, s, c, 0f);
+            if (step != 3 || !KmWakes(owner))  // (its sweep's real path: Views/Models/KnightMoves.cs)
+                DrawLanceTrail(o, aim, s, c, 0f);
             if (step <= 2)
                 DrawThrustWedge(anchor, dirAt, q);
             DrawLancePose(o, aim, LanceMotion.At(s, c), 0f, c < s.Dur, t, 1f);

@@ -175,8 +175,9 @@ namespace Arena
             if (light)
             {
                 // The trail: a brass wedge from the head in toward you along the path it just cut, a hot core near the head.
+                bool wake = KmWakes(owner);  // (its real path instead: Views/Models/KnightMoves.cs)
                 float t1 = Mathf.Min(c, cut1 + 0.04f), t0 = Mathf.Max(cut0, t1 - HamTrailSpan);
-                if (t1 > t0)
+                if (t1 > t0 && !wake)
                 {
                     float fadeOut = c > cut1 ? 1f - Mathf.Clamp01((c - cut1) / 0.12f) : 1f;
                     V2 pHead = V2.Zero, pIn = V2.Zero, pCore = V2.Zero;
@@ -200,7 +201,7 @@ namespace Arena
                     }
                 }
                 V2 hd = o + V2.FromAngle(aim + m.A) * (reach * m.K) + new V2(0f, -26f * m.Lift);
-                if (m.Pass)
+                if (m.Pass && !wake)
                     GlowDisc(hd, 30f, HamEmber, 0.55f);
                 if (mill && c > cut0 && c < cut1 + 0.2f)  // the Millstone's reach, lit as it goes round
                 {

@@ -90,7 +90,8 @@ namespace Arena
                 return;  // a newer step (or a lance) by the same player has taken over
             V2 o = owner != null ? owner.Disp : fx.Pos;
             float glow = radiant ? 1f : LightGlow(owner);
-            DrawLightTrail(o, aim, s, c, glow);
+            if (!KmWakes(owner))  // (its real path instead: Views/Models/KnightMoves.cs)
+                DrawLightTrail(o, aim, s, c, glow);
             DrawLightPose(o, aim, LightbringerMotion.At(s, c), owner != null ? owner.Def.Color : new Rgba(0.85f, 0.76f, 0.48f), glow, 0f, t, 1f);
             if (owner != null)
                 DrawLightPips(owner, t);
@@ -144,7 +145,8 @@ namespace Arena
                 float rr = 26f - 10f * (c / release);
                 Arc(to, rr, 1.6f, LbHeal.WithAlpha(0.8f * a), 24);
             }
-            DrawLightTrail(o, aim, s, c, 1f);
+            if (!KmWakes(owner))
+                DrawLightTrail(o, aim, s, c, 1f);
             var m = LightbringerMotion.At(s, c);
             DrawLightPose(o, aim, m, owner != null ? owner.Def.Color : new Rgba(0.85f, 0.76f, 0.48f), c < release ? 1f : LightGlow(owner), palm, t, 1f);
             if (owner != null)

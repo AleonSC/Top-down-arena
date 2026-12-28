@@ -202,6 +202,7 @@ namespace Arena
                 body = new WpBody { R = V3(0f, wide, 31.5f), L = V3(0f, -wide, 31.5f), Aim = p.Aim, At = p.Disp };
             }
             SeeSwing(p);  // (which way it swings: Bodies.cs)
+            KmShape(p);  // (the Knight's: up, down and round with the body: KnightMoves.cs)
             WpBegin(body.At, body.Aim, p.Def.BodyR / 18f * MsHeroU, MsHeroEdge(p.Def.Color), out var keep);
             if (gmPose)  // (it shares the body's slice of the depth, so it's never sorted further back: what lay between the two, the glow on the floor say, would cover the body)
                 pvDepth = Mathf.Min(pvDepth, (p.Disp.X - pvCam.x) * pvFwd.x + (p.Disp.Y - pvCam.y) * pvFwd.y);
