@@ -50,7 +50,7 @@ namespace Arena
             bool ammo = id == WeaponId.OutOfAmmo;
             if (ammo && !PvHeroes)
                 return false;
-            EngFrame(p.Disp - V2.FromAngle(p.Aim) * TwinJolt(p), p.Aim, r, t, col.A, p.Flash > 0f ? 0.85f : 0f);
+            EngFrame(p.Disp - V2.FromAngle(p.Aim) * (TwinJolt(p) + RailJolt(p)), p.Aim, r, t, col.A, p.Flash > 0f ? 0.85f : 0f);
             float wk = (0.8f + 0.2f * mU) / mU, aim = p.Aim;
             if (ammo)
             {
@@ -99,7 +99,7 @@ namespace Arena
             Vector3 rh, lh;
             bool onGun = false, bow = id == WeaponId.MendersBow;  // (both hands on one gun)
             float bowDraw3D = 0f, bowUp3D = 0f;
-            float z = 18.5f, tilt = id == WeaponId.GrenadeLauncher ? GlTiltUp(p) : 0f;  // (the Grenade Launcher points up as it fires)
+            float z = 18.5f, tilt = id == WeaponId.GrenadeLauncher ? GlTiltUp(p) : id == WeaponId.Railgun ? Mathf.Atan2(mRailClimb, 1f) : 0f;  // (the Grenade Launcher points up as it fires, a Railgun's shot throws it up)
             switch (id)
             {
                 case WeaponId.TwinRifle: case WeaponId.TwinRifleAuto: case WeaponId.OutOfAmmo:
@@ -120,7 +120,7 @@ namespace Arena
             AmmoPose fight = ammo ? AmmoCompute(p, AmmoOf(p), 0f) : null;
             if (ammo)  // (the knife and the guns' headings move too)
                 pose = pose * 31 + Mathf.RoundToInt(fight.KRX) + 64 * (Mathf.RoundToInt(fight.KRY) + 64 * (Mathf.RoundToInt(fight.KAk * 12f) + 64 * Mathf.RoundToInt((headR - headL) * 12f)));
-            if (tilt > 0f)
+            if (tilt != 0f)
                 pose = pose * 31 + Mathf.RoundToInt(tilt * 60f);
             if (bow)  // (its rise and turn too)
                 pose = pose * 31 + Mathf.RoundToInt(bowUp3D * 24f) + 32 * Mathf.RoundToInt(bowDraw3D * 24f);
@@ -147,7 +147,7 @@ namespace Arena
                 rh = S3Reach(new Vector3(-0.5f, ry - 2f, 24.5f), rh);  // (a wide pose kept in an arm's length)
             float foreX = lh.x;
             lh = bow && sculpt ? lh : onGun && sculpt ? S3OnGun(role, lh) : S3Reach(new Vector3(-0.5f, -(ry - 2f), 24.5f), lh);
-            if (tilt > 0f && onGun)
+            if (tilt != 0f && onGun)
                 lh.z += (lh.x - foreX) * Mathf.Tan(tilt);  // (slid back along the tilted gun)
             if (sculpt)
             {

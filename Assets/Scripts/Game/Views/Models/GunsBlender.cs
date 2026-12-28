@@ -83,16 +83,19 @@ namespace Arena
                 {
                     float ch = Mathf.Clamp01(mCharge);
                     var coil = Hx(0x52c9ff);
-                    GnPut("Railgun");
+                    float climb = mRailClimb, slam = mDAge < RailKick ? 3f * mRailShotC * Sq(1f - mDAge / RailKick) : 0f;  // (the shot throws the muzzle up and the coils back)
+                    GnPut("Railgun", 0f, 0f, 0f, 0f, 1f, climb);
                     wpHot = Hx(0xbff3ff).Mix(MWhite, ch).WithAlpha(1f);
-                    GnPut("RailgunCore");
+                    GnPut("RailgunCore", 0f, 0f, 0f, 0f, 1f, climb);
                     for (int i = 0; i < 3; i++)
                     {
                         float on = Mathf.Clamp01(ch * 3f - i);
                         wpHot = new Rgba(0f, 0f, 0f).Mix(coil.Mix(MWhite, on * 0.7f), 0.45f + 0.55f * on);
-                        GnPut("RailgunCoil", 10.4f + i * 7f);
+                        float cx = 10.4f + i * 7f + 1.2f * on - slam;  // (each runs forward as it lights)
+                        Vector3 ring = S3Tilt(new Vector3(cx, 0f, 0f), Mathf.Atan2(climb, 1f));
+                        GnPut("RailgunCoil", ring.x, 0f, ring.z, 0f, 1f, climb);
                     }
-                    glow = 0.5f + ch; glowAt = G(33f, 0f, 2.4f); glowCol = coil;
+                    glow = 0.5f + ch; glowAt = G(33f, 0f, 2.4f + 33f * climb); glowCol = coil;
                     break;
                 }
                 case WeaponId.BurstSmg:

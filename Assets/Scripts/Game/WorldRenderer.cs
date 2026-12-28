@@ -224,7 +224,8 @@ namespace Arena
             foreach (var p in game.Players.Values)
                 if (p.Weapon.Id == WeaponId.Railgun)
                 {
-                    DrawRailAim(p);   // RailBeamLook.cs: your charge's beam and bounces
+                    DrawRailAim(p);   // RailBeamLook.cs: your charge's beam and bounce
+                    DrawRailCharge(p, t);  // RailBeam3D.cs: the rings, the ball and the arcs
                     DrawRailHeat(p);  // the heat gauge
                 }
             foreach (var p in game.Players.Values)
