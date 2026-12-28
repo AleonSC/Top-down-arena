@@ -344,15 +344,23 @@ namespace Arena
         void MsOniForm(Player p, float unit, float up, float glow, bool cracked, float alpha)
         {
             int mode = pvMode;
-            V2 at = p.Disp + V2.FromAngle(p.Aim) * (3f * unit);
-            if (!MsThingBegin(FormThings + p.Id * 16 + 5, at, p.Aim, unit, Game.OmRed, 24f, (int)(glow * 12f) + (cracked ? 64 : 0), alpha, 0f, up))
+            const float Ahead = 3f;  // (how far in front of the body it stands)
+            V2 at = p.Disp + V2.FromAngle(p.Aim) * (Ahead * unit);
+            var kt = KtOf(p);  // (a body with moves of its own: on its head, wherever that is)
+            var head = BmBone.Root;
+            if (kt != null)
+            {
+                head = kt.Head;
+                head.O = head.At(V3(Ahead, 0f, 0f)) - V3(Ahead, 0f, 0f);
+            }
+            if (!MsThingBegin(FormThings + p.Id * 16 + 5, at, p.Aim, unit, Game.OmRed, 24f, kt != null ? FormPose(KtClock) * 2 + (cracked ? 1 : 0) : (int)(glow * 12f) + (cracked ? 64 : 0), alpha, 0f, up))
             {
                 FormDone(p.Disp, mode);
                 return;
             }
             if (BmAb("OniMask"))
             {
-                AbOni(glow, cracked);
+                AbOni(head, glow, cracked);
                 MsThingEnd();
                 FormDone(p.Disp, mode);
                 return;

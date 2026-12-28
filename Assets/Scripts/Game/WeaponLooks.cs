@@ -203,7 +203,7 @@ namespace Arena
                                                  MeleeColor = new Rgba(0.78f, 0.9f, 0.62f),
                                                  Model = (a, m) => a.DrawBoStaffModel(m) });
             L(WeaponId.FumaShuriken, new WeaponLook { Held = (a, p, t, hold) => a.DrawHeldFumaShuriken(p, t, hold) });
-            L(WeaponId.AcupunctureNeedles, new WeaponLook { Held = (a, p, t, hold) => a.DrawHeldAcupunctureNeedles(p, t, hold) });
+            L(WeaponId.AcupunctureNeedles, new WeaponLook { Held = (a, p, t, hold) => a.DrawHeldAcupunctureNeedles(p, t, hold), Hold = 2 });  // (needles in both hands)
             L(WeaponId.SpiritFan, new WeaponLook { Held = (a, p, t, hold) => a.DrawHeldSpiritFan(p, t, hold) });
             L(WeaponId.Ofuda, new WeaponLook { Held = (a, p, t, hold) => a.DrawHeldOfuda(p, t, hold) });
             L(WeaponId.Shuriken, new WeaponLook { Held = (a, p, t, hold) => a.DrawHeldShuriken(p, t, hold) });
