@@ -4,8 +4,13 @@ using System; using System.Linq; using System.Reflection; using System.Collectio
 class JuiceCheck {
   static int fails;
   static void Check(bool ok, string what) { Console.WriteLine((ok ? "PASS " : "FAIL ") + what); if (!ok) fails++; }
-  static void Main() {
+  static void Robes(bool all) {
+    RobeCheck.Run(all, out float share, out float far, out string who);
+    Check(share < 0.005f && far < 2.5f, "3D: the robed classes' legs stay in their robes (" + (100f * share).ToString("0.0") + "% of a figure's leg corners out at most" + (who == "" ? "" : ", the " + who) + ", to " + far.ToString("0.0") + " units)");
+  }
+  static void Main(string[] args) {
     UnityEngine.Screen.width = 1280; UnityEngine.Screen.height = 720;
+    if (args.Contains("robes")) { Robes(true); Environment.Exit(fails == 0 ? 0 : 1); }
     Gl.Batched = false;  // GL immediate mode (GlBatch.cs): DrawWorld is called without OnPostRender's Gl.Begin..End, so a batch still open at its end was never drawn
     UnityEngine.Time.unscaledDeltaTime = 1f / 60f;
     var f2 = BindingFlags.NonPublic | BindingFlags.Instance;
@@ -443,6 +448,8 @@ class JuiceCheck {
       pl.Kit = keepKit;
       set("fxReduced", false); set("viewWant", ViewMode.TopDown); set("viewNow", ViewMode.TopDown);
     }
+
+    Robes(false);  // (RobeCheck.cs)
 
     // Off again: exactly the plain drawing.
     set("fxOn", false);
