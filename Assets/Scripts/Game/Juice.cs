@@ -609,6 +609,8 @@ namespace Arena
                 Shake(0.2f);  // your harvest bursting
             if (fx.Kind == FxKind.EmbolusBlast && me != null && (int)fx.Pos2.X == me.Id)
                 Shake(0.25f);  // your Embolus Spears bursting (EmbolusLook.cs)
+            if (fx.Kind == FxKind.FrostBurst && fx.Radius > 1.5f && fx.Radius < 4.5f && trauma < 0.35f && me != null && me.Pos.DistanceTo(fx.Pos) < 700f)
+                Shake(fx.Radius < 2.5f ? 0.24f : fx.Radius < 3.5f ? 0.28f : 0.12f);  // Winterfall landing, bursting; the Shatterquake's stamp (WinterfallLook.cs)
             KnightDpsFeel(fx, me);  // the DPS Knight's cut, impact and executions (KnightDpsLook.cs)
             if (fx.Kind == FxKind.TwinHit && (int)fx.Pos2.X == game.MyId)
                 TwinHitFeel((int)fx.Pos2.Y, (int)fx.Radius);  // your own Twin Blades cut something (below)
@@ -857,6 +859,8 @@ namespace Arena
                     NoteMuzzleLight(muzzle, Defs.BulletColor(b.Kind));  // a flash of light on the floor (LightingLook.cs)
                 }
                 partZ = 0f;
+                if (b.Owner <= 0 && GunShotOf(b, out var foe))
+                    OnGruntShot(b, foe);  // (BasicBlender.cs)
             }
             else if (b.Kind == Defs.Caltrop || b.Kind == Defs.GrenadeShot || b.Vel.Length <= 450f)
                 s.N = 0;  // slow (or a caltrop, which draws its own streak, KatanaLook.cs): no trail, and none left behind to stretch back to later
@@ -1439,7 +1443,7 @@ namespace Arena
             DrawConduitWebGlow();  // Conduit Web's field, circuit and gold bolts (ConduitWebLook.cs)
             DrawStaticShockGlow();  // Static Shock's cone, circuit, Overcharge and Arc Cannon (StaticShockLook.cs)
             DrawBloodBlastGlow();  // the Blood Blast's Cleave, Tide and returning blood (BloodBlastLook.cs)
-            DrawFrostLanceGlow();  // the Frost Lance's head, slams, shatters and Absolute Zero (FrostLanceLook.cs)
+            DrawFrostLanceGlow();  // the Frost Lance's head, bursts and Winterfall (FrostLanceLook.cs)
             DrawWarhornGlow();  // Warhorn Volley's horn, burning arrowheads and fires (WarhornVolleyLook.cs)
             DrawSiegeBellGlow();  // Siege Bell's halo and shockwave (SiegeBellLook.cs)
             DrawCannonGlow();  // Cannon Call's flare, fuse and slam flash (CannonCallLook.cs)

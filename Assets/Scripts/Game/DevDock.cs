@@ -310,6 +310,9 @@ namespace Arena
             bool ib = DkSwitch(col.Next(24f), InfallBlender, "Blender Infall (3D view)");  // InfallBlender.cs
             if (ib != InfallBlender)
                 InfallBlender = ib;
+            bool gb = DkSwitch(col.Next(24f), BasicBlender, "Blender basic enemies (3D view)");  // BasicBlender.cs
+            if (gb != BasicBlender)
+                BasicBlender = gb;
             bool sb = DkSwitch(col.Next(24f), SquallBlender, "Blender Squall (3D view)");  // SquallBlender.cs
             if (sb != SquallBlender)
                 SquallBlender = sb;

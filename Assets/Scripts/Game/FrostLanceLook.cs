@@ -3,19 +3,19 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Frost Lance's look, ported from Docs/Mockups/frost-lance-rework.html (Core/FrostLance.cs has the rules):
-    ///   - the lance itself (a frozen haft, a hex guard, a faceted crystal head) drawn in the world over the model's arms, the
-    ///     hands placed on its shaft (FlHandPose, from CharacterModels.cs). Its pose comes from the newest FxKind.FrostStep of
-    ///     its owner (FlStepPose, from the effect's age); whenever the source changes (a new step, a step ending, a parry
-    ///     breaking it) the drawn pose blends from where the lance was (FlBlendIn / FlBlendOut), so the chain flows: each step
-    ///     already starts about where the one before ended.
-    ///   - each step (DrawFrostStepFx): the frost crescents (Shiver Crescent, Backhand Rime and its rime patches, the Waltz's
-    ///     ring), the Crystal Fan's crystals, the Avalanche Slam's swing, crater, spikes and shock rings; flung shards are worked
-    ///     out from the age (hash-seeded), so every screen draws the same.
-    ///   - FxKind.FrostBurst (a freeze or a shatter on an enemy), FxKind.FrostBreak (a parry breaking the lance),
-    ///     FxKind.AbsoluteZero (the rune, the gathering frost, the white wave, the cracks and the shattering ring).
-    ///   - the chill pips under enemies (DrawFrostChill), the chain pips and the Rime Counter's glow under the player, and the
-    ///     additive glow (DrawFrostLanceGlow, from Juice.cs DrawGlowPass).
+    /// The Frost Lance's look (Core/FrostLance.cs has the rules; its Alt Winterfall is in WinterfallLook.cs):
+    ///   - the lance itself (a frozen haft, a hex guard, a faceted crystal head) in the model's hands (FlHandPose, from
+    ///     CharacterModels.cs). Its pose comes from the newest FxKind.FrostStep of its owner (FlStepPose, from the effect's age), or
+    ///     from Winterfall's throw and catch; whenever the source changes (a new step, a step ending, a parry breaking it) the drawn
+    ///     pose blends from where the lance was (FlBlendIn / FlBlendOut), so the chain flows: each step already starts about where
+    ///     the one before ended.
+    ///   - each step (DrawFrostStepFx): the frost crescents of Shiver Crescent and Backhand Rime, Crystal Row's crack running out,
+    ///     the Shatterquake's rune, the lines to its crystals and the ring; flung shards are worked out from the age (hash-seeded),
+    ///     so every screen draws the same.
+    ///   - the planted crystals (ZoneKind.FrostCrystal, DrawFrostGarden), standing till the quake or their time is up.
+    ///   - FxKind.FrostBurst (a freeze, a shatter, the quake's stamp, a crystal's burst), FxKind.FrostBreak (a parry breaking the
+    ///     lance), the chill pips under enemies (DrawFrostChill), the chain pips and the Rime Counter's glow under the player, and
+    ///     the additive glow (DrawFrostLanceGlow, from Juice.cs DrawGlowPass).
     public partial class ArenaApp
     {
         static readonly Rgba FlDeep = new Rgba(0.1f, 0.35f, 0.55f), FlMid = new Rgba(0.37f, 0.78f, 0.95f), FlTip = new Rgba(0.94f, 0.98f, 1f),
@@ -23,11 +23,11 @@ namespace Arena
             FlHaft = new Rgba(0.31f, 0.52f, 0.66f), FlGold = new Rgba(1f, 0.81f, 0.48f);
         const float FlLen = 112f, FlSide = 4f, FlBlendIn = 0.08f, FlBlendOut = 0.24f;
 
-        struct FlPose { public float A, Bx, Len, Ext, Glow; }
+        struct FlPose { public float A, Bx, Len, Ext, Glow, Z, Up; }  // (Z px over the hands' height, Up its rise along it: the 3D view)
 
         class FlState
         {
-            public Effect Src;
+            public object Src;
             public bool Idle = true;
             public FlPose From, Last;
             public float BlendAt = -9f, BlendDur = 0.1f;
@@ -41,7 +41,7 @@ namespace Arena
         static float FlEio(float t) { t = Mathf.Clamp01(t); return t < 0.5f ? 4f * t * t * t : 1f - Mathf.Pow(-2f * t + 2f, 3f) / 2f; }
         static int FlOwner(Effect fx) => Mathf.RoundToInt(fx.Pos2.Y) / 8;
         static int FlStepOf(Effect fx) => Mathf.RoundToInt(fx.Pos2.Y) % 8;
-        static float FlAge(Effect fx) => fx.T + (fx.Color.A < 0.75f ? Game.FlWind[FlStepOf(fx) % 5] : 0f);
+        static float FlAge(Effect fx) => fx.T + (fx.Color.A < 0.75f ? Game.FlWind[FlStepOf(fx) % Game.FlSteps] : 0f);
 
         /// The lance's pose `c` into a step, its angle relative to the step's aim.
         static FlPose FlStepPose(int step, float c)
@@ -57,41 +57,27 @@ namespace Arena
                     m.A = Mathf.Lerp(1.42f, -1.55f, FlEio(FlSeg(c, 0f, 0.17f)));
                     m.Ext = 48f * (1f - FlSeg(c, 0.17f, 0.3f));
                     break;
-                case 2:  // Frost Waltz: one and a quarter turns, ending pointed down the aim (the Fan stabs from there)
-                    m.A = -1.55f + FlEio(FlSeg(c, 0f, 0.34f)) * (1.55f + MathX.Tau);
-                    m.Ext = 46f * (1f - FlSeg(c, 0.3f, 0.42f));
-                    break;
-                case 3:  // Crystal Fan: drive the point into the floor ahead, hold, draw it back
+                case 2:  // Crystal Row: drawn back, the point driven into the floor ahead, held, drawn out
                 {
-                    float stab = FlEo(FlSeg(c, 0f, 0.08f)) * (1f - FlEio(FlSeg(c, 0.4f, 0.66f)));
-                    m.A = 0f;
-                    m.Bx = Mathf.Lerp(-6f, 16f, stab);
-                    m.Len = 1f - 0.22f * stab;  // tipped down into the floor: a little shorter seen from above
+                    float stab = FlEo(FlSeg(c, 0.05f, 0.12f)) * (1f - FlEio(FlSeg(c, 0.36f, 0.6f)));
+                    m.A = Mathf.Lerp(-1.2f, 0f, FlEo(FlSeg(c, 0f, 0.07f)));
+                    m.Bx = Mathf.Lerp(-22f, 20f, stab);
+                    m.Len = 1f - 0.15f * stab;
+                    m.Z = Mathf.Lerp(8f, 2f, stab);
+                    m.Up = -0.45f * stab;
+                    m.Ext = 40f * stab * (1f - FlSeg(c, 0.14f, 0.3f));
                     m.Glow = 0.6f + 0.6f * stab;
                     break;
                 }
-                default:  // Avalanche Slam: swing back over the shoulder, over the top, down into the floor, lift it out
+                default:  // Shatterquake: turned point up, lifted, its butt stamped down, held while the ring runs
                 {
-                    if (c < 0.1f)
-                    {
-                        m.A = Mathf.Lerp(0f, -2.6f, FlEo(c / 0.1f));
-                        m.Len = 1f - 0.15f * FlEo(c / 0.1f);
-                    }
-                    else if (c < 0.25f)
-                    {
-                        float k = FlEio(FlSeg(c, 0.1f, 0.25f));
-                        m.A = Mathf.Lerp(-2.6f, 0f, k);
-                        m.Len = 0.85f - 0.35f * Mathf.Sin(Mathf.PI * k) + 0.15f * k;  // raised high overhead: shortest at the top
-                        m.Glow = 0.8f + k;
-                    }
-                    else
-                    {
-                        float lift = FlEio(FlSeg(c, 0.62f, 1.0f));
-                        m.A = 0f;
-                        m.Bx = Mathf.Lerp(20f, -10f, lift);
-                        m.Len = Mathf.Lerp(0.92f, 1f, lift);
-                        m.Glow = Mathf.Lerp(1.2f, 0.5f, lift);
-                    }
+                    float up = FlEo(FlSeg(c, 0f, 0.13f)), down = FlSeg(c, 0.19f, 0.25f), lift = FlEio(FlSeg(c, 0.6f, 0.93f));
+                    down *= down;
+                    m.A = 0.1f + 0.18f * lift;
+                    m.Bx = Mathf.Lerp(Mathf.Lerp(4f, 15f, up), -18f, lift);
+                    m.Up = Mathf.Lerp(2.6f * up, 0f, lift);
+                    m.Z = Mathf.Lerp(Mathf.Lerp(20f * up, -19f, down), 0f, lift);
+                    m.Glow = 0.6f + 1.4f * up * (1f - lift);
                     break;
                 }
             }
@@ -127,33 +113,29 @@ namespace Arena
             var src = FlNewest(p.Id);
             FlPose target;
             bool idle = true;
-            float zeroAge = Game.ZeroDur - p.FlZeroT;
-            if (src != null && src.Kind == FxKind.FrostStep && FlAge(src) < Game.FlDur[FlStepOf(src) % 5])
+            object key = src;
+            if (src != null && src.Kind == FxKind.FrostStep && FlAge(src) < Game.FlDur[FlStepOf(src) % Game.FlSteps])
             {
-                target = FlStepPose(FlStepOf(src) % 5, FlAge(src));
+                target = FlStepPose(FlStepOf(src) % Game.FlSteps, FlAge(src));
                 target.A += src.Pos2.X;
                 idle = false;
             }
-            else if (p.FlZeroT > 0f && zeroAge < 0.95f)
-            {
-                float up = FlEo(zeroAge / 0.25f) * (1f - FlEio(FlSeg(zeroAge, 0.7f, 0.95f)));
-                target = new FlPose { A = p.Aim, Bx = Mathf.Lerp(-18f, -8f, up), Len = 1f - 0.45f * up, Glow = 0.5f + 1.2f * up };  // held up to the sky
-                idle = false;
-            }
+            else if (WfPose(p, t, out target, ref key))
+                idle = false;  // hurling it, or catching it (WinterfallLook.cs)
             else
             {
                 target = FlIdlePose(p, t);
                 if (src != null && src.Kind == FxKind.FrostBreak)
                     target.Len = FlEo(FlSeg(src.T, 0.12f, 0.4f));  // a new lance grows back after the parry broke it
             }
-            if (src != st.Src || idle != st.Idle)
+            if (key != st.Src || idle != st.Idle)
             {
                 st.From = st.BlendAt > -9f ? st.Last : target;
                 st.BlendAt = t;
                 st.BlendDur = idle ? FlBlendOut : FlBlendIn;
-                if (src != null && src.Kind == FxKind.FrostBreak)
+                if (src != null && src.Kind == FxKind.FrostBreak || key == (object)p)
                     st.BlendDur = 0.01f;
-                st.Src = src;
+                st.Src = key;
                 st.Idle = idle;
             }
             float u = Mathf.Clamp01((t - st.BlendAt) / st.BlendDur);
@@ -161,7 +143,7 @@ namespace Arena
             var m = new FlPose
             {
                 A = FlAngleLerp(st.From.A, target.A, u), Bx = Mathf.Lerp(st.From.Bx, target.Bx, u), Len = Mathf.Lerp(st.From.Len, target.Len, u),
-                Ext = Mathf.Lerp(st.From.Ext, target.Ext, u), Glow = Mathf.Lerp(st.From.Glow, target.Glow, u),
+                Ext = Mathf.Lerp(st.From.Ext, target.Ext, u), Glow = Mathf.Lerp(st.From.Glow, target.Glow, u), Z = Mathf.Lerp(st.From.Z, target.Z, u), Up = Mathf.Lerp(st.From.Up, target.Up, u),
             };
             if (u >= 1f)
                 m = target;
@@ -189,11 +171,21 @@ namespace Arena
             V2 d = V2.FromAngle(m.A), n = d.Orthogonal(), o = p.Disp + n * FlSide;
             if (WpPose(p.Disp, 1f, "FrostLance", p))  // (the 3D view: Views/Models/WeaponBlender.cs)
             {
+                float flat = 1f / Mathf.Sqrt(1f + m.Up * m.Up);  // (how much of its length lies along the floor)
+                wpZ = m.Z; wpSlope = m.Up;
                 WpAdd("FrostLance", o + d * m.Bx, d, 1f, m.Len);
                 if (m.Ext > 2f)
-                    WpAdd("FrostTip", o + d * (m.Bx + FlLen * m.Len - 12f), d, 1f, (m.Ext + 12f) / 100f);
-                WpArms(o + d * (m.Bx + 13f * m.Len), o + d * (m.Bx + 30f * m.Len), d);
-                wpRest = FlNewest(p.Id) == null && p.FlZeroT <= 0f ? 0 : -1;
+                {
+                    float at = (FlLen * m.Len - 12f) * flat;
+                    wpZ = m.Z + at * m.Up;
+                    WpAdd("FrostTip", o + d * (m.Bx + at), d, 1f, (m.Ext + 12f) / 100f);
+                }
+                float len = Mathf.Max(m.Len, 0.5f), hr = 30f * len * flat, hl = 13f * len * flat;  // (a new one growing: the hands wait on it)
+                wpZ = m.Z + hl * m.Up;
+                WpArm(1, o + d * (m.Bx + hl), d);
+                wpZ = m.Z + hr * m.Up;
+                WpArm(-1, o + d * (m.Bx + hr), d);
+                wpRest = flStates[p.Id].Idle && FlNewest(p.Id) == null ? 0 : -1;
                 WpDone();
                 wpRest = -1;
                 DrawFlPips(p, t);
@@ -410,7 +402,7 @@ namespace Arena
         /// One chain step from its effect's age.
         void DrawFrostStepFx(Effect fx)
         {
-            int id = FlOwner(fx), step = FlStepOf(fx) % 5;
+            int id = FlOwner(fx), step = FlStepOf(fx) % Game.FlSteps;
             float c = FlAge(fx), aim = fx.Pos2.X, s = fx.Radius;
             Player owner;
             game.Players.TryGetValue(id, out owner);
@@ -451,76 +443,104 @@ namespace Arena
                 }
                 case 2:
                 {
-                    if (broken && c > 0.2f)
-                        break;
-                    float k = FlEio(FlSeg(c, 0f, 0.34f)), a = -1.55f + k * (1.55f + MathX.Tau), from = Mathf.Max(-1.55f, a - MathX.Tau * 0.96f);
-                    FlFrostArc(body, 40f * s, Game.FlSpinR * s, aim + from, aim + a, 1f - FlSeg(c, 0.34f, 0.6f));
-                    float w = FlSeg(c, 0.3f, 0.56f);
-                    if (w > 0f && w < 1f)
-                        Arc(body, (Game.FlSpinR + w * 40f) * s, 2f, FlRim.WithAlpha((1f - w) * 0.8f), 48);
-                    for (int i = 0; i < 16; i++)
-                        FlShards(body + V2.FromAngle(aim + i * MathX.Tau / 16f) * (160f * s), c - 0.32f, 2, 220f, seed + i * 9f, 4f, aim + i * MathX.Tau / 16f, 0.3f);
-                    break;
-                }
-                case 3:
-                {
-                    for (int i = 0; i < 5; i++)
-                    {
-                        float st = 0.06f + Mathf.Abs(i - 2) * 0.03f, L = FlEo(FlSeg(c, st, st + 0.07f)) * 155f * s, fa = 1f - FlSeg(c, 0.42f, 0.5f);
-                        V2 rd = V2.FromAngle(aim + Game.FlRays[i]);
-                        if (pvMode == PvAir)  // (3D: a row of crystals breaking out of the floor, taller the farther it runs)
-                        {
-                            for (int k = 0; k < 5; k++)
-                            {
-                                float x = 50f + k * 33f, up = FlEo(FlSeg(c, st + k * 0.016f, st + k * 0.016f + 0.07f));
-                                if (up > 0f && fa > 0f)
-                                    EfIceSpike(g + rd * (x * s) + rd.Orthogonal() * (5f * s * EfNoise(i * 7 + k)), (20f + k * 5.5f) * s * up * Mathf.Min(1f, fa * 1.5f), aim + Game.FlRays[i], 1f, i * 9 + k, FlDeep, FlMid);
-                            }
-                        }
-                        else if (L > 2f && fa > 0f)
-                        {
-                            FlEllipse(g + rd * (40f * s + L * 0.55f) + new V2(2f, 5f), L * 0.5f, 6f, aim + Game.FlRays[i], new Rgba(0f, 0.03f, 0.06f, 0.3f * fa));
-                            FlCrystal(g, rd, 40f * s, 40f * s + L, 9f, fa);
-                        }
-                        for (float r = 60f; r < 190f; r += 26f)
-                            FlShards(g + rd * (r * s), c - 0.44f, 2, 90f, seed + i * 31f + r, 3f);
-                    }
-                    FlShards(g + dir * 36f, c - 0.08f, 8, 120f, seed + 77f, 3f);
+                    if (!(broken && c < 0.1f))
+                        DrawCrystalRow(g, dir, c - 0.09f, s, seed);
                     break;
                 }
                 default:
                 {
-                    V2 at = g + dir * (Game.FlSlamAt * s);
-                    if (c >= 0.25f)  // the crater and the rime round it: they linger
-                    {
-                        float la = 1f - FlSeg(c, 1.8f, 2.8f);
-                        FlRime(at, 120f * s, la, seed, false);
-                        EfDown();
-                        FanGradient(at, 44f * s, new Rgba(0.01f, 0.04f, 0.07f, 0.4f * la), new Rgba(0.01f, 0.04f, 0.07f, 0.1f * la), 18);
-                        Arc(at, 44f * s, 1.5f, FlRim.WithAlpha(0.4f * la), 28);
-                        EfUp();
-                    }
                     if (broken && c < 0.25f)
                         break;
-                    if (c < 0.26f && c > 0.1f)
-                        FlFrostArc(body, 50f * s, 150f * s, aim - 2.6f, aim + Mathf.Lerp(-2.6f, 0f, FlEio(FlSeg(c, 0.1f, 0.25f))), 0.9f);
-                    float sw = FlSeg(c, 0.24f, 0.5f);
-                    if (sw > 0f && sw < 1f)
-                    {
-                        Arc(at, (20f + sw * 110f) * s, 4f, FlRim.WithAlpha(1f - sw), 48);
-                        Arc(at, (10f + sw * 80f) * s, 2f, FlIce.WithAlpha((1f - sw) * 0.6f), 40);
-                    }
-                    float cr = 1f - FlEio(FlSeg(c, 0.66f, 0.8f));
-                    for (int i = 0; i < 9; i++)
-                    {
-                        float b = i * MathX.Tau / 9f + 0.3f, h = FlEo(FlSeg(c, 0.25f + i * 0.006f, 0.31f + i * 0.006f)) * (26f + (i % 3) * 5f) * cr * s;
-                        FlSpike(at + V2.FromAngle(b) * (52f * s), h, b, 1f, i);
-                    }
-                    FlShards(at, c - 0.25f, 26, 330f, seed + 5f, 5f);
-                    for (int i = 0; i < 9; i++)
-                        FlShards(at + V2.FromAngle(i * MathX.Tau / 9f + 0.3f) * (55f * s), c - 0.68f, 3, 110f, seed + i * 13f, 4f);
+                    DrawShatterquake(id, g, c, seed);
                     break;
                 }
+            }
+        }
+
+        /// Crystal Row: a crack of frost runs out along the aim, ice bursting up beside it.
+        void DrawCrystalRow(V2 o, V2 d, float c, float s, float seed)
+        {
+            if (c < 0f)
+                return;
+            float reach = Game.FlRowX1 * s, run = FlEo(c / 0.12f) * reach, from = Game.FlRowX0 * s, fade = 1f - FlSeg(c, 0.3f, 0.6f), w = Game.FlRowW * s;
+            V2 n = d.Orthogonal();
+            EfDown();
+            VQuad(o + d * from - n * 6f, FlIce.WithAlpha(0.1f * fade), o + d * from + n * 6f, FlIce.WithAlpha(0.1f * fade), o + d * run + n * (w * 0.75f), FlRim.WithAlpha(0.45f * fade), o + d * run - n * (w * 0.75f), FlRim.WithAlpha(0.45f * fade));
+            V2 was = o + d * from;
+            for (int i = 1; i <= 11; i++)  // the crack
+            {
+                float x = from + (reach - from) * i / 11f;
+                if (x > run)
+                    break;
+                V2 at = o + d * x + n * (9f * s * EfNoise((int)seed + i * 3));
+                Line(was, at, 3.2f, Rgba.White.WithAlpha(0.85f * fade));
+                was = at;
+            }
+            EfUp();
+            float jet = 1f - FlSeg(c, 0.1f, 0.24f);
+            if (jet > 0f && Ef3D)  // the frost jet off the point
+            {
+                EfCrystal(EfV(o + d * 60f, 12f), EfV(o + d * run, 16f), 11f * jet, FlDeep.Mix(FlMid, 0.5f).WithAlpha(jet), FlMid.Mix(FlTip, 0.4f).WithAlpha(jet), 0.75f, 0.25f);
+                for (int i = 0; i < 2; i++)
+                    WfHoop(EfV(o + d * (run * (0.55f + 0.25f * i)), 16f), new Vector3(d.X, d.Y, 0f), 14f + 90f * c, 3f * jet, FlRim.WithAlpha(0.9f * jet));
+            }
+            for (int i = 0; i < 14; i++)
+            {
+                float x = 0.22f + 0.055f * i, k = TombBack(FlSeg(c, x * 0.12f, x * 0.12f + 0.1f)) * (1f - FlSeg(c, 0.34f + 0.01f * i, 0.46f + 0.01f * i));
+                float side = i % 2 == 0 ? 1f : -1f;
+                if (k > 0f)
+                    FlSpike(o + d * (reach * x) + n * (side * w * (0.45f + 0.35f * WcHash(seed + i))), (9f + 12f * x) * s * k, d.Angle + side * 0.8f, 1f, i);
+            }
+            for (int i = 0; i < 5; i++)
+                FlShards(o + d * (reach * (0.3f + 0.16f * i)), c - 0.03f * i, 4, 190f, seed + i * 11f, 4f, d.Angle, 2.4f);
+        }
+
+        /// Shatterquake, `c` into it: the rune and the lines waking the crystals, then the ring running out (the bursts are their own effects).
+        void DrawShatterquake(int id, V2 o, float c, float seed)
+        {
+            float wake = FlEo(FlSeg(c, 0.02f, 0.22f)), gone = 1f - FlSeg(c, 0.3f, 0.62f), run = Mathf.Max(0f, c - 0.25f) * Game.FlQuakeSpeed, a = 1f - run / 460f;
+            FlRune(o, 52f * wake, wake * gone * 0.9f, c * 1.2f);
+            EfDown();
+            foreach (var z in game.Zones.Values)
+                if (z.Kind == ZoneKind.FrostCrystal && z.Owner == id)
+                {
+                    V2 to = z.Pos - o;
+                    Line(o + to * Mathf.Clamp01(run / Mathf.Max(1f, to.Length)), o + to * wake, 2.4f, FlRim.WithAlpha(0.6f * wake));
+                }
+            if (run > 0f && a > 0f)
+            {
+                FanGradient(o, run, FlIce.WithAlpha(0f), FlRim.WithAlpha(0.22f * a), 48);
+                Arc(o, run, 5f * a + 1f, Rgba.White.WithAlpha(a), 64);
+                Arc(o, run * 0.82f, 2f, FlIce.WithAlpha(0.7f * a), 56);
+            }
+            EfUp();
+            if (run > 0f && a > 0f)
+                EfWave(o, run, 34f * a + 6f, FlRim.WithAlpha(0.85f * a), 56);
+            FlShards(o, c - 0.25f, 18, 300f, seed + 5f, 5f);
+        }
+
+        /// The crystals planted (ZoneKind.FrostCrystal): breaking out of the floor, standing, trembling and lit as the quake is wound up,
+        /// sinking back when their time is up. From DrawArenaOver.
+        void DrawFrostGarden(float t)
+        {
+            foreach (var z in game.Zones.Values)
+            {
+                if (z.Kind != ZoneKind.FrostCrystal)
+                    continue;
+                float age = z.Duration - z.T, up = TombBack(FlSeg(age, 0f, 0.17f)) * FlEo(z.T / 0.35f), size = z.Radius / Game.FlBurstR, lit = 0f;
+                var src = FlNewest(z.Owner);
+                if (src != null && src.Kind == FxKind.FrostStep && FlStepOf(src) == 3 && FlAge(src) < 0.75f)
+                    lit = FlSeg(FlAge(src), 0.02f, 0.22f);
+                int seed = z.Id % 97;
+                float ang = z.Pos.X * 0.13f + z.Pos.Y * 0.07f, shake = 1f + 0.1f * lit * Mathf.Sin(t * 62f + seed);
+                EfBegin(z.Pos);
+                FlRime(z.Pos, 34f * size, Mathf.Clamp01(age / 0.1f) * Mathf.Clamp01(z.T / 0.35f), seed);
+                FlSpike(z.Pos, (27f + 6f * (seed % 3)) * size * up * shake, ang, 1f, seed);
+                if (age < 0.7f)
+                    FlShards(z.Pos, age, 5, 130f, seed * 3f, 3.6f);
+                EfEnd();
+                if (lit > 0f && Ef3D)
+                    EfPuff(z.Pos, 20f, 24f * size, FlRim.WithAlpha(0.5f * lit));
             }
         }
 
@@ -539,7 +559,7 @@ namespace Arena
             }
         }
 
-        /// A freeze (Radius 0) or a shatter (1) on an enemy.
+        /// A freeze (Radius 0) or a shatter (1) on an enemy, Winterfall landing (2) and bursting (3), the quake's stamp (4), a crystal bursting (5).
         void DrawFrostBurstFx(Effect fx)
         {
             int kind = Mathf.RoundToInt(fx.Radius);
@@ -552,6 +572,12 @@ namespace Arena
                     Arc(fx.Pos, 14f + k * 24f, 2f, FlRim.WithAlpha(1f - k), 28);
                 FlShards(fx.Pos, c, 10, 140f, seed, 3f);
             }
+            else if (kind == 2 || kind == 3)
+                DrawWinterfallBlast(fx.Pos, fx.Pos2.X, c, kind == 3, seed);  // WinterfallLook.cs
+            else if (kind == 4)
+                FlBloom(fx.Pos, 54f, c, seed, 8);
+            else if (kind == 5)
+                FlBloom(fx.Pos, fx.Pos2.X, c, seed, 16);
             else if (kind == 1)
             {
                 FlRime(fx.Pos, 40f, Mathf.Clamp01(c / 0.05f) * (1f - FlSeg(c, 0.5f, 0.9f)), seed);
@@ -580,90 +606,31 @@ namespace Arena
                 Arc(o + V2.FromAngle(aim) * 60f, 10f + k * 30f, 2f, FlRim.WithAlpha(1f - k), 24);
         }
 
-        /// Absolute Zero from its effect's age: the rune drawing itself, frost gathering, the wave, the cracks, the shattering ring.
-        void DrawAbsoluteZeroFx(Effect fx)
+        /// Ice bursting on the floor, `c` s ago: a flash, two rings standing up, long splinters bursting outward, shards.
+        void FlBloom(V2 at, float R, float c, float seed, int shards)
         {
-            float c = fx.T, R = fx.Radius, seed = fx.Pos.X * 0.19f + fx.Pos.Y * 0.43f;
-            V2 o = fx.Pos;
-            float ch = FlEo(FlSeg(c, 0f, 0.66f)), runeA = ch * (1f - FlSeg(c, 0.8f, 1.2f));
-            float gr = 1f - FlSeg(c, 1.4f, 1.95f);
+            if (c < 0f)
+                return;
+            float k = FlSeg(c, 0f, 0.34f), e = FlEo(k), f = 1f - FlSeg(c, 0f, 0.8f), w = 1f - k;
             EfDown();
-            if (c > 0.78f)
-                FanGradient(o, R, new Rgba(0.8f, 0.95f, 1f, 0.22f * gr), new Rgba(0.6f, 0.86f, 1f, 0.04f * gr), 40);
+            FanGradient(at, R, new Rgba(0.85f, 0.97f, 1f, 0.5f * f), new Rgba(0.5f, 0.8f, 1f, 0.05f * f), 32);
+            if (w > 0f)
+                Arc(at, R * e, 4f * w + 1f, FlRim.WithAlpha(w), 48);
             EfUp();
-            FlRune(o, 30f + ch * 60f, runeA, c * 1.4f);
-            FlRune(o, (30f + ch * 60f) * 0.55f, runeA * 0.6f, -c * 2f);
-            if (c < 0.7f && !fxReduced)  // frost motes gathering in
-                for (int k = 0; k < 36; k++)
-                {
-                    float born = WcHash(seed + k) * 0.5f, tau = (c - born) / 0.35f;
-                    if (tau < 0f || tau > 1f)
-                        continue;
-                    V2 from = o + V2.FromAngle(WcHash(seed + k * 3.1f) * MathX.Tau) * (80f + 160f * WcHash(seed + k * 5.7f));
-                    V2 at = from + (o - from) * (tau * tau);
-                    if (pvMode == PvAir)  // (3D: spiralling down out of the air)
-                    {
-                        EfShard(EfV(at, 14f + 70f * WcHash(seed + k * 9.1f) * (1f - tau)), 3.2f, tau * 6f + k, FlRim.WithAlpha(Mathf.Sin(Mathf.PI * tau)));
-                        continue;
-                    }
-                    Circle(at, 1.8f, FlRim.WithAlpha(0.9f * Mathf.Sin(Mathf.PI * tau)), 6);
-                }
-            if (pvMode == PvAir)
-                DrawAbsoluteZeroIce(o, R, c, seed);
-            float w = FlSeg(c, 0.7f, 1.08f);
-            if (w > 0f && w < 1f)
+            if (w > 0f && Ef3D)
             {
-                float r = FlEo(w) * R;
-                EfWave(o, r, pvMode == PvAir ? 14f + 40f * (1f - w) : 0f, FlRim.WithAlpha(0.75f * (1f - w * 0.7f)), 56);
-                EfDown();
-                for (int i = 0; i < 56; i++)
+                EfWave(at, R * e, 34f * w + 6f, FlRim.WithAlpha(0.8f * w), 44);
+                EfWave(at, R * 0.6f * e, 52f * w, FlIce.WithAlpha(0.55f * w), 36);
+                for (int i = 0; i < 7; i++)
                 {
-                    V2 d0 = V2.FromAngle(i * MathX.Tau / 56f), d1 = V2.FromAngle((i + 1) * MathX.Tau / 56f);
-                    float r0 = Mathf.Max(0f, r - 40f);
-                    VQuad(o + d0 * r0, FlIce.WithAlpha(0f), o + d1 * r0, FlIce.WithAlpha(0f), o + d1 * r, FlRim.WithAlpha(0.5f * (1f - w)), o + d0 * r, FlRim.WithAlpha(0.5f * (1f - w)));
-                }
-                Arc(o, r, 3f, new Rgba(1f, 1f, 1f, 1f - w * 0.6f), 64);
-                EfUp();
-            }
-            EfDown();
-            float f = 1f - FlSeg(c, 1.2f, 1.7f), grow = FlSeg(c, 0.78f, 1f);
-            if (c > 0.78f && f > 0f)  // frost cracks racing out across the floor
-                for (int i = 0; i < 14; i++)
-                {
-                    float a = i * MathX.Tau / 14f + 0.2f, lim = (R - 10f) * grow;
-                    V2 prev = o + V2.FromAngle(a) * 40f;
-                    for (float r = 64f; r < lim; r += 24f)
-                    {
-                        V2 q = o + V2.FromAngle(a + Mathf.Sin(r * 0.07f + i) * 0.12f) * r;
-                        Line(prev, q, 1.2f, FlRim.WithAlpha(0.6f * f));
-                        prev = q;
-                    }
-                }
-            EfUp();
-            float sk = FlSeg(c, 1.5f, 1.85f);
-            if (sk > 0f && sk < 1f)
-            {
-                Arc(o, 60f + sk * (R - 40f), 2.4f, new Rgba(1f, 1f, 1f, 1f - sk), 64);
-                for (int i = 0; i < 18; i++)
-                    FlShards(o + V2.FromAngle(i * MathX.Tau / 18f) * (R * 0.6f), c - 1.5f, 2, 200f, seed + i * 3f, 4f, i * MathX.Tau / 18f, 0.6f);
-            }
-        }
-
-        /// Absolute Zero in the 3D view: crystals the wave leaves standing round the caster, till they shatter (Views/Models/EffectsIce.cs).
-        void DrawAbsoluteZeroIce(V2 o, float R, float c, float seed)
-        {
-            for (int ring = 0; ring < 3; ring++)
-            {
-                int n = 9 + ring * 6;
-                float r = R * (0.4f + 0.26f * ring), at = 0.7f + 0.38f * (1f - Mathf.Pow(1f - r / R, 1f / 3f)), up = TombBack(FlSeg(c, at, at + 0.14f)) * (1f - FlSeg(c, 1.5f, 1.58f));
-                if (up <= 0f)
-                    continue;
-                for (int i = 0; i < n; i++)
-                {
-                    float an = (i + 0.5f * (ring & 1) + 0.3f * WcHash(seed + ring * 20f + i)) * MathX.Tau / n;
-                    EfIceSpike(o + V2.FromAngle(an) * (r * (0.94f + 0.12f * WcHash(seed + ring * 31f + i * 3f))), (20f + 16f * WcHash(seed + ring * 7f + i * 5f)) * up, an, 1f, ring * 40 + i, FlDeep, FlMid);
+                    V2 d = V2.FromAngle(i * MathX.Tau / 7f + WcHash(seed + i) * 0.7f);
+                    float rise = 0.5f + 0.7f * WcHash(seed + i * 3f), r0 = R * 0.75f * e, len = 24f * w + 4f;
+                    EfCrystal(EfV(at + d * (r0 * 0.7f), 8f + r0 * rise * 0.7f), EfV(at + d * (r0 * 0.7f + len), 8f + (r0 * 0.7f + len) * rise), 5f * w, FlMid.WithAlpha(w), FlTip.WithAlpha(w), 0.4f, 0.2f);
                 }
             }
+            FlShards(at, c, shards, R * 3.4f, seed * 3f, 5.5f);
+            if (c < 0.15f && Ef3D)
+                EfPuff(at, 18f, R * 0.4f * (0.6f + c * 4f), new Rgba(0.95f, 1f, 1f, 0.85f * (1f - c / 0.15f)));
         }
 
         /// Chill pips under an enemy (not when it's frozen: the ice block says that).
@@ -684,14 +651,14 @@ namespace Arena
             foreach (var fx in FxOf(FxKind.FrostStep))
                 if (fx.Kind == FxKind.FrostStep && FlOwner(fx) == p.Id && (last == null || fx.T < last.T))
                     last = fx;
-            int lit = last != null && last.T < Game.FlGap[FlStepOf(last) % 5] + Game.FlComboReset ? FlStepOf(last) % 5 + 1 : 0;
-            if (lit >= 5 && last.T > Game.FlDur[4])
+            int lit = last != null && last.T < Game.FlGap[FlStepOf(last) % Game.FlSteps] + Game.FlComboReset ? FlStepOf(last) % Game.FlSteps + 1 : 0;
+            if (lit >= Game.FlSteps && last.T > Game.FlDur[Game.FlSteps - 1])
                 lit = 0;
             if (lit > 0 || p.FlRime)
-                for (int i = 0; i < 5; i++)
+                for (int i = 0; i < Game.FlSteps; i++)
                 {
-                    V2 at = p.Disp + new V2((i - 2f) * 11f, p.Def.BodyR + 16f);
-                    Rgba col = i < lit ? (i == 4 ? FlGold : FlIce) : new Rgba(0.12f, 0.22f, 0.29f, 0.9f);
+                    V2 at = p.Disp + new V2((i - (Game.FlSteps - 1) / 2f) * 11f, p.Def.BodyR + 16f);
+                    Rgba col = i < lit ? (i == Game.FlSteps - 1 ? FlGold : FlIce) : new Rgba(0.12f, 0.22f, 0.29f, 0.9f);
                     if (Ef3D)
                         IndGem(at, i < lit ? 4.4f : 3.6f, i < lit ? col : FlIce.WithAlpha(0.17f), 10f);  // (a stone: Views/Models/Indicators.cs)
                     else
@@ -703,7 +670,7 @@ namespace Arena
                 Arc(p.Disp, p.Def.BodyR + 6f + Mathf.Sin(t * 12f), 2f, FlGold.WithAlpha(0.6f + 0.3f * Mathf.Sin(t * 12f)), 32);
         }
 
-        /// The additive glow: the lance's head, the sweeps' tips, the slam and fan flashes, freezes, shatters, Absolute Zero.
+        /// The additive glow: the lance's head, the sweeps' tips, the stab's and the stamp's flashes, freezes, bursts, Winterfall.
         void DrawFrostLanceGlow()
         {
             float t = Time.time;
@@ -715,20 +682,18 @@ namespace Arena
                     GlowDisc(o + d * (m.Bx + FlLen * m.Len - 9f + m.Ext), 26f + m.Ext * 0.3f, FlIce, 0.3f * m.Glow);
                     if (p.FlRime)
                         GlowDisc(p.Disp, 44f, FlGold, 0.35f + 0.15f * Mathf.Sin(t * 12f));
-                    if (p.FlZeroT > 0f && Game.ZeroDur - p.FlZeroT < 0.78f)
-                        GlowDisc(p.Disp, 34f + 40f * FlEo((Game.ZeroDur - p.FlZeroT) / 0.66f), FlRim, 0.6f);
                 }
             foreach (var fx in game.Effects)
             {
                 if (fx.Kind == FxKind.FrostStep)
                 {
-                    int step = FlStepOf(fx) % 5;
+                    int step = FlStepOf(fx) % Game.FlSteps;
                     float c = FlAge(fx), s = fx.Radius;
                     V2 dir = V2.FromAngle(fx.Pos2.X);
-                    if (step == 3 && c < 0.4f)
-                        GlowDisc(fx.Pos + dir * 40f, 34f, FlRim, 0.5f * (1f - c / 0.4f));
-                    else if (step == 4 && c > 0.24f && c < 0.6f)
-                        GlowDisc(fx.Pos + dir * (Game.FlSlamAt * s), 90f * s, FlRim, 0.6f * (1f - FlSeg(c, 0.24f, 0.6f)));
+                    if (step == 2 && c > 0.09f && c < 0.4f)
+                        GlowDisc(fx.Pos + dir * (Game.FlRowX1 * 0.55f * s), 110f * s, FlIce, 0.4f * (1f - FlSeg(c, 0.09f, 0.4f)));
+                    else if (step == 3 && c > 0.02f && c < 0.6f)
+                        GlowDisc(fx.Pos, 80f, FlRim, 0.6f * FlSeg(c, 0.02f, 0.24f) * (1f - FlSeg(c, 0.25f, 0.6f)));
                 }
                 else if (fx.Kind == FxKind.FrostBurst)
                 {
@@ -737,16 +702,13 @@ namespace Arena
                         GlowDisc(fx.Pos, 48f, FlRim, 0.7f * (1f - fx.T / 0.4f));
                     else if (kind == 0 && fx.T < 0.4f)
                         GlowDisc(fx.Pos, 34f, FlIce, 0.6f * (1f - fx.T / 0.4f));
-                    else if (kind == 2 && fx.T < 0.5f)
-                        GlowDisc(fx.Pos, 240f, FlRim, 0.5f * (1f - fx.T / 0.5f));
-                }
-                else if (fx.Kind == FxKind.AbsoluteZero)
-                {
-                    float sk = FlSeg(fx.T, 1.5f, 1.85f);
-                    if (sk > 0f && sk < 1f)
-                        GlowDisc(fx.Pos, 200f, FlRim, 0.5f * (1f - sk));
+                    else if ((kind == 2 || kind == 3) && fx.T < 0.5f)
+                        GlowDisc(fx.Pos, fx.Pos2.X * 1.9f, FlRim, 0.7f * (1f - fx.T / 0.5f));
+                    else if (kind == 5 && fx.T < 0.3f)
+                        GlowDisc(fx.Pos, fx.Pos2.X * 1.1f, FlRim, 0.6f * (1f - fx.T / 0.3f));
                 }
             }
+            DrawWinterfallGlow();  // WinterfallLook.cs
         }
     }
 }

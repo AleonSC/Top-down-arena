@@ -89,8 +89,8 @@ namespace Arena
                     return !FxCalm;  // (Reduced effects: only what it leaves)
                 case FxKind.HeartPulse:    // Heart Flail: Smash
                     return fx.Pos2.Y == Game.HfFxSlam;
-                case FxKind.FrostBurst:    // Frost Lance: Avalanche Slam (Radius 4 marks it)
-                    reach = Game.FlSlamR;
+                case FxKind.FrostBurst:    // Frost Lance: Shatterquake (Radius 4 marks it; Winterfall throws up snow instead)
+                    reach = 100f;
                     return code == 4;
                 case FxKind.Ring:          // Twin Blades: Moonfall; Greatsword: the Crater
                     return reach > 60f && SameRgb(fx.Color, Game.TwinMoon) || reach > 60f && SameRgb(fx.Color, Game.GreatRingColor);

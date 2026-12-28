@@ -326,8 +326,8 @@ namespace Arena
                         AddLight(fx.Pos + (fx.Pos2 - fx.Pos) * (0.2f + 0.6f * EaseOut3(Mathf.Clamp01(fx.T / 0.16f))), (fx.Pos2 - fx.Pos).Length * 0.8f, 0.5f * (1f - Mathf.Clamp01(fx.T / 0.3f)), rgb);
                     break;
                 case FxKind.FrostBurst:
-                case FxKind.AbsoluteZero:
-                    AddLight(fx.Pos, fx.Kind == FxKind.AbsoluteZero ? 320f : 180f, 0.45f * k2, FrostLight);
+                case FxKind.WinterfallBack:
+                    AddLight(fx.Pos, fx.Kind == FxKind.WinterfallBack || fx.Radius > 1.5f && fx.Radius < 3.5f ? 320f : 180f, 0.45f * k2, FrostLight);
                     break;
                 case FxKind.EmbolusBlast:
                     AddLight(fx.Pos, 200f, 0.45f * k2, BloodLight);
