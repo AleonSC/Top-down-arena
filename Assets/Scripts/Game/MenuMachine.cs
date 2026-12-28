@@ -290,9 +290,11 @@ namespace Arena
                 else
                     CrtUi.Text(new Rect(field.x + 12f, field.y, field.width - 20f, field.height), addressText, 19, CrtStyle.Ink, TextAnchor.MiddleLeft, false, calm);
                 GUI.contentColor = oldTint;
-                CrtUi.Text(new Rect(scr.x + 18f, scr.y + 132f, scr.width - 36f, 40f), "The host shares this from the lobby. Same network, or a forwarded port.", 12, CrtStyle.Dim, TextAnchor.UpperLeft, false, calm);
+                CrtUi.Text(new Rect(scr.x + 18f, scr.y + 132f, scr.width - 36f, 40f), "The host shares this from the lobby. Same network, or a forwarded port. Steam friends: accept the invite in Steam's chat, no address needed.", 12, CrtStyle.Dim, TextAnchor.UpperLeft, false, calm);
                 if (session.Status.Length > 0)
                     CrtUi.Text(new Rect(scr.x + 18f, scr.y + 180f, scr.width - 36f, 60f), session.Status, 13, CrtStyle.Danger, TextAnchor.UpperLeft, false, calm);
+                if (steamHost.Id != 0 && SteamLine.Up && DkKey(new Rect(scr.x + 18f, scr.yMax - 104f, scr.width - 36f, 34f), "REJOIN " + steamHost.Name.ToUpperInvariant(), false, calm, size: 14, minSize: 9, rawSize: true) && live)
+                    JoinSteam(steamHost);  // the Steam friend you were last with (SteamUi.cs)
                 if (DkKey(new Rect(scr.x + 18f, scr.yMax - 62f, scr.width - 36f, 44f), "CONNECT", true, calm, icon: PixelArt.Get("ui_arrow"), size: 16, rawSize: true) && live)
                     JoinGame();
             }

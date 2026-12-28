@@ -34,6 +34,7 @@ namespace Arena
             public int Id;
             public TcpClient Tcp;
             public Socket Sock;        // TCP: sends go out on a worker (BeginSend), so a slow peer never stalls the game (its bytes wait in Out)
+            public NetWire Wire;       // over something that isn't a socket (Steam): the same framing and queue, sent on this thread (FlushWire)
             public byte[] Out = new byte[0];  // TCP: framed bytes not handed to the socket yet, Out[OutStart..OutEnd)
             public int OutStart, OutEnd;
             public byte[] Chunk;       // TCP: the bytes of the send in flight (Out may move meanwhile)
@@ -85,6 +86,7 @@ namespace Arena
         }
 
         const float ConnectTimeout = 8f;
+        const float WireTimeout = 20f;  // (Steam may take a while to find the way between two machines)
 
         public bool IsHost { get; private set; }
 
@@ -97,6 +99,9 @@ namespace Arena
         TcpListener listener;
         Task<TcpClient> connectTask;
         DateTime connectStarted;
+        NetWire joinWire;                                      // a joiner's wire until it opens
+        readonly List<NetWire> wireAccept = new List<NetWire>();  // host: wires waiting to be taken on the next Poll
+        bool closed;
         readonly Dictionary<int, Conn> conns = new Dictionary<int, Conn>();
         /// Host: the guests whose Hello the game accepted (Greet), not a connection still in its handshake (a run snapshot
         /// loads only with none, RunSnapshot.cs; Session.HasPeers). A joiner: its link to the host, once connected.
@@ -267,6 +272,50 @@ namespace Arena
             return peer;
         }
 
+        /// Join over a wire already being connected (Steam).
+        public static NetPeer Join(NetWire wire) => new NetPeer { IsHost = false, joinWire = wire, connectStarted = DateTime.UtcNow };
+
+        /// Host: someone came in over a wire (Steam), beside those who come by address. They're in on the next Poll.
+        public void Accept(NetWire wire)
+        {
+            if (IsHost && !closed)
+                wireAccept.Add(wire);
+            else
+                wire.Close();
+        }
+
+        void PollWires()
+        {
+            foreach (var w in wireAccept)
+            {
+                if (conns.Count >= MaxClients + 2)  // (as the TCP listener: the game itself says "full")
+                    w.Close();
+                else
+                    AddWire(nextId++, w);
+            }
+            wireAccept.Clear();
+            if (joinWire == null)
+                return;
+            var stage = joinWire.State;
+            if (stage == NetWire.Stage.Connecting && (DateTime.UtcNow - connectStarted).TotalSeconds <= WireTimeout)
+                return;
+            var wire = joinWire;
+            joinWire = null;
+            if (stage == NetWire.Stage.Open)
+            {
+                AddWire(1, wire);
+                return;
+            }
+            wire.Close();
+            events.Add(new NetEvent { Type = NetEventType.ConnectFailed });
+        }
+
+        void AddWire(int id, NetWire wire)
+        {
+            conns[id] = new Conn { Id = id, Wire = wire };
+            events.Add(new NetEvent { Type = NetEventType.Connected, Peer = id });
+        }
+
         public List<NetEvent> Poll()
         {
             events.Clear();
@@ -275,6 +324,7 @@ namespace Arena
                 LoopConnect();
             if (loopAccept.Count > 0)
                 LoopAccept();
+            PollWires();
             if (listener != null)
             {
                 while (listener.Pending())
@@ -414,6 +464,11 @@ namespace Arena
                 LastFlush(c);  // (a Reject or Goodbye queued just before the hang-up still reaches them)
                 c.Tcp.Close();
             }
+            if (c.Wire != null)
+            {
+                LastFlush(c);
+                c.Wire.Close();
+            }
             if (c.Remote != null)
                 c.Remote.RemoteClosed = true;
             c.Dead = true;
@@ -435,6 +490,24 @@ namespace Arena
             if (c.Owner != null)
             {
                 ReadLoop(c);
+                return;
+            }
+            if (c.Wire != null)
+            {
+                bool gone = c.Wire.State == NetWire.Stage.Gone;  // (asked first: the last packet may come in between the two)
+                byte[] packet;
+                while ((packet = c.Wire.Take()) != null)
+                {
+                    if (c.Len + packet.Length > c.Buf.Length)
+                        Array.Resize(ref c.Buf, Math.Max(c.Len + packet.Length, c.Buf.Length * 2));
+                    Buffer.BlockCopy(packet, 0, c.Buf, c.Len, packet.Length);
+                    c.Len += packet.Length;
+                    BytesIn += packet.Length;
+                    c.LastIn = DateTime.UtcNow;
+                }
+                ReadFrames(c);
+                if (gone)
+                    c.Dead = true;
                 return;
             }
             try
@@ -468,7 +541,12 @@ namespace Arena
                 c.Dead = true;
                 return;
             }
+            ReadFrames(c);
+        }
 
+        /// Hand on the whole messages in a connection's buffer; the start of the next one stays.
+        void ReadFrames(Conn c)
+        {
             int offset = 0;
             while (c.Len - offset >= 4)
             {
@@ -594,6 +672,8 @@ namespace Arena
         /// Out and InFlight are shared with that worker: changed only under lock (c).
         void Flush(Conn c, bool closing = false)
         {
+            if (c.Wire != null && (!c.Dead || closing))
+                FlushWire(c);
             if (c.Sock == null || c.Dead && !closing)
                 return;
             if (c.SendFailed)
@@ -604,6 +684,25 @@ namespace Arena
             }
             if (!StartSend(c, true))
                 c.Dead = true;
+        }
+
+        /// Hand a wire what may be on its way now; the rest stays in the queue.
+        static void FlushWire(Conn c)
+        {
+            if (c.OutEnd == c.OutStart || c.Wire.State != NetWire.Stage.Open)
+                return;
+            int room = NetWire.MostUnderWay - c.Wire.UnderWay;
+            while (c.OutEnd > c.OutStart && room > 0)
+            {
+                int n = Math.Min(Math.Min(c.OutEnd - c.OutStart, NetWire.Longest), room);
+                if (c.Chunk == null)
+                    c.Chunk = new byte[NetWire.Longest];
+                Buffer.BlockCopy(c.Out, c.OutStart, c.Chunk, 0, n);
+                if (!c.Wire.Put(c.Chunk, n))
+                    return;
+                c.OutStart += n;
+                room -= n;
+            }
         }
 
         /// A queue this small goes out at once, on this thread, when the socket says it has room: a writable TCP socket
@@ -685,10 +784,10 @@ namespace Arena
         /// Before hanging up: give what's still queued (a Reject, a Goodbye) a short chance to go out.
         void LastFlush(Conn c)
         {
-            if (c.Sock == null || c.Stuck)
+            if (c.Sock == null && c.Wire == null || c.Stuck)
                 return;
             var until = DateTime.UtcNow.AddMilliseconds(300);
-            while (c.OutPending > 0 && !c.SendFailed && DateTime.UtcNow < until)
+            while (c.OutPending > 0 && !c.SendFailed && DateTime.UtcNow < until && (c.Wire == null || c.Wire.State == NetWire.Stage.Open))
             {
                 Flush(c, true);
                 System.Threading.Thread.Sleep(1);
@@ -772,6 +871,12 @@ namespace Arena
             foreach (var c in conns.Values)
                 Hangup(c);
             conns.Clear();
+            closed = true;
+            foreach (var w in wireAccept)
+                w.Close();
+            wireAccept.Clear();
+            joinWire?.Close();
+            joinWire = null;
             foreach (var j in loopAccept)
                 j.RemoteClosed = true;
             loopAccept.Clear();
