@@ -10,6 +10,7 @@ using System; using System.Collections.Generic; using System.IO; using System.Li
 //                                                                 me.<field>, g.<field>; patch=<PatchKind>,<radius>,<age>,<warn>,<life>; lob=<seconds>,<wind-up> (its lob);
 //                                                                 cage=<share left>. A place is x:y from you, `me` your id (enemyclocks.txt lists the enemies' and bosses' clocks)
 //   <picture>|minion|<MinionKind>|..|<zoom>|<x>,<y>|<field>=<value>;..   the same with that minion of yours, 120 px from you: its fields (Stacks=2: an Assault Bot's Overdrive)
+// FXAIM=<degrees>: you aim that way (0 right, 90 down the screen).
 // A frame each at those times, as it goes to the graphics card, to <picture>-<n>.gpu (fxaudit.py draws them). FXFLAT=<file>: how much of each FxKind's
 // drawing lies on the floor, from every frame of the run: kind, frames, share of its light (area x opacity) at z = 0, height of its top.
 static partial class Shot {
@@ -23,7 +24,7 @@ static partial class Shot {
     if (flat != null) FxFlatWrap();
     Resources.Shaders = true; Gl.Batched = true; ArenaApp.ViewGpu = true; ArenaApp.ViewPose = true; Graphics.Card = (m, from, n, at) => { };
     Action frame = () => { Gl.Use((Material)F("glMaterial").GetValue(app)); Gl.Begin(); draw.Invoke(app, null); Gl.End(); GL.Tris.Clear(); GUI.Log.Clear(); };
-    var home = new V2(640f, 380f); var cursor = home + new V2(190f, -40f);
+    var home = new V2(640f, 380f); var cursor = home + new V2(190f, -40f); string turn = Environment.GetEnvironmentVariable("FXAIM"); if (turn != null) cursor = home + V2.FromAngle(float.Parse(turn, ci) * MathX.Pi / 180f) * 194f;
     foreach (var line in File.ReadAllLines(list)) {
       if (line.Trim() == "" || line[0] == '#') continue;
       var q = line.Split('|'); var times = q[3].Split(',').Select(s => float.Parse(s, ci)).OrderBy(s => s).ToArray(); float zoom = q.Length > 4 ? float.Parse(q[4], ci) : 2f;
