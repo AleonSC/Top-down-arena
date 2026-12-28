@@ -65,6 +65,8 @@ namespace Arena
                         RoleGlow(p.Disp, r, role);
                     Circle(p.Disp, r, p.Flash > 0f ? Rgba.White.WithAlpha(0.25f * col.A) : role.WithAlpha(0.14f * col.A), 28);
                     Arc(p.Disp, r, 2.2f, p.Flash > 0f ? Rgba.White : role.WithAlpha(0.6f * col.A), 28);
+                    if (Pv3D && !preview)
+                        DrawOniFlames(p, t);  // Oni Mask's flames (OniMaskLook.cs)
                     FootEnd();
                 }
                 V2 groundAt = p.Disp;
