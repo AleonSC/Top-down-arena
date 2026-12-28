@@ -188,6 +188,7 @@ namespace Arena
                 wpRest = flStates[p.Id].Idle && FlNewest(p.Id) == null ? 0 : -1;
                 WpDone();
                 wpRest = -1;
+                CmFreeArm(p);  // (casting with its left hand: Views/Models/SpellMoves.cs)
                 DrawFlPips(p, t);
                 return;
             }

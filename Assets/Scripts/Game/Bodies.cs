@@ -149,6 +149,8 @@ namespace Arena
                 return;  // (the Katana's and the Arc Knuckles' moves: Views/Models/KatanaMoves.cs)
             if (DodgeLean(p))
                 return;  // (its class's move: DodgeLook.cs)
+            if (CmBodyLean(p))
+                return;  // (an Elementalist's casting: Views/Models/SpellMoves.cs)
             if (FxCalm || p == null || p.Downed || PwLone || !feel.TryGetValue(p.Id, out var s) || Mathf.Abs(s.S) < 0.01f)
                 return;
             float along = (s.S > 0f ? 0.35f : 0.7f) * s.S, tall = 1f + (s.S > 0f ? -0.15f : 0.8f) * s.S;

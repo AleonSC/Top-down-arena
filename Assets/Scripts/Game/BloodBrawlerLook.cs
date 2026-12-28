@@ -131,6 +131,9 @@ namespace Arena
 
         static V2 BsHand(Player p) => p.Disp + V2.FromAngle(p.Aim) * 14f;
 
+        /// The side its right fist is on, facing `d` (V2.Orthogonal is the left).
+        static V2 BsRight(V2 d) => new V2(-d.Y, d.X);
+
         static V2 BsBez(V2 a, V2 c, V2 b, float u)
         {
             float v = 1f - u;
@@ -201,7 +204,7 @@ namespace Arena
             }
             if (held != null)
             {
-                V2 c = BsBody(held), d = (c - hand).Normalized(), n = d.Orthogonal();
+                V2 c = BsBody(held), d = (c - hand).Normalized(), n = BsRight(d);
                 float r = held.Radius;
                 var pl = BfLatest(p, Game.BfCodePunchL, Game.BfCodePunchL);
                 var pr = BfLatest(p, Game.BfCodePunchR, Game.BfCodePunchR);
@@ -216,7 +219,7 @@ namespace Arena
             }
             else if (push != null && push.T < Game.BfPushFx && game.Enemies.TryGetValue((int)push.Pos2.X, out var pe))
             {
-                V2 c = pe.Disp, d = (c - hand).Normalized(), n = d.Orthogonal();
+                V2 c = pe.Disp, d = (c - hand).Normalized(), n = BsRight(d);
                 float k = push.T / Game.BfPushFx;
                 if (k < 0.42f)  // wind back to you...
                 {
@@ -236,7 +239,7 @@ namespace Arena
             }
             else if (move != null)
             {
-                V2 c = BsBody(moveOn), d = (c - hand).Normalized(), n = d.Orthogonal();
+                V2 c = BsBody(moveOn), d = (c - hand).Normalized(), n = BsRight(d);
                 BfPose(step, u, out var kl, out var ksl, out var kr, out var ksr);
                 wl = c + d * kl.X + n * kl.Y;
                 wr = c + d * kr.X + n * kr.Y;
@@ -261,14 +264,14 @@ namespace Arena
             }
             else if (mark != null)  // the string's going: they hover by the mark
             {
-                V2 c = BsBody(mark), d = (c - hand).Normalized(), n = d.Orthogonal();
+                V2 c = BsBody(mark), d = (c - hand).Normalized(), n = BsRight(d);
                 wl = c + d * BfOL.X + n * (BfOL.Y + bob);
                 wr = c + d * BfOR.X + n * (BfOR.Y - bob);
                 rate = 12f;
             }
             else  // at rest by you
             {
-                V2 n = aim.Orthogonal();
+                V2 n = BsRight(aim);
                 wl = hand + aim * 22f - n * (24f + bob);
                 wr = hand + aim * 22f + n * (24f - bob);
                 rate = 9f;
@@ -342,20 +345,27 @@ namespace Arena
             }
 
             // the strings, then the fists
-            V2 side = aim.Orthogonal();
-            BfString(hand - side * 3f, st.L, st.SL, st.Up, t, 0);
-            BfString(hand + side * 3f, st.R, st.SR, st.Up, t, 1);
-            Circle(hand, 4f + 1.2f * Mathf.Sin(t * 8f), BsBright.WithAlpha(0.45f), 10);
+            V2 side = BsRight(aim);
+            V2 rootL = HmFrom(p, -1, hand - side * 3f, out float zL), rootR = HmFrom(p, 1, hand + side * 3f, out float zR);  // (the 3D view: each off its own hand)
+            BfString(rootL, zL, st.L, st.SL, st.Up, t, 0);
+            BfString(rootR, zR, st.R, st.SR, st.Up, t, 1);
+            EfLevel(zL);
+            Circle(HmPosed(p) ? rootL : hand, 4f + 1.2f * Mathf.Sin(t * 8f), BsBright.WithAlpha(0.45f), 10);
+            EfLevel(zR);
+            if (HmPosed(p))
+                Circle(rootR, 4f - 1.2f * Mathf.Sin(t * 8f), BsBright.WithAlpha(0.45f), 10);
             V2 face = held != null ? BsBody(held) : move != null ? BsBody(moveOn) : mark != null ? BsBody(mark) : hand + aim * 200f;
             var rim = BloodRim(p.Id);
+            wpMirror = true;  // (a left hand)
             BfDrawFist(st.L, st.SL, st.Up, st.TrailL, face, rim);
+            wpMirror = false;
             BfDrawFist(st.R, st.SR, st.Up, st.TrailR, face, rim);
             EfLevel(EfHand);
         }
 
         /// A string from the hand to a fist: it sags when slack and pulls taut at range, with beads of blood running out along it.
         /// The fist is `s` big (BfDrawFist), what it's on `high` off the floor.
-        void BfString(V2 from, V2 to, float s, float high, float t, int k)
+        void BfString(V2 from, float fromZ, V2 to, float s, float high, float t, int k)
         {
             if (!Ef3D)
                 to -= new V2(0f, (s - 1f) * BfRise);
@@ -365,7 +375,7 @@ namespace Arena
                 return;
             float sag = 3f + 20f * (1f - Mathf.Min(1f, L / 260f));
             V2 c = (from + to) * 0.5f + new V2(0f, Ef3D ? 0f : sag);
-            EfSlope(from, EfHand, to, BfFistZ(s, high));
+            EfSlope(from, fromZ, to, BfFistZ(s, high));
             int segs = Mathf.Clamp((int)(L / 12f), 6, 30);
             V2 prev = from;
             for (int i = 1; i <= segs; i++)

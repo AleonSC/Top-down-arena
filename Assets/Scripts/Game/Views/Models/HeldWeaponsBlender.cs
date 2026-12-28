@@ -22,8 +22,15 @@ namespace Arena
             if (had == 0 && wpItems.Count > 0 && WpStanceOf(p, out var st, out float share))
             {
                 V2 g = MW(0f, 0f) - wpO;
-                WpTurn(st, new Vector3(g.X, g.Y, wpItems[0].At.z), wpItems[0].X, mAim, mU * MsHeroU, false, share);  // (ReadyStance.cs)
+                bool cast = CmStance(p, out _);  // (SpellMoves.cs: what floats over a palm turns as it likes, so it's carried by the hand's own frame)
+                V2 way = mDir * Mathf.Cos(mAng) + mSide * Mathf.Sin(mAng);
+                WpTurn(st, new Vector3(g.X, g.Y, cast ? 0f : wpItems[0].At.z), cast ? new Vector3(way.X, way.Y, 0f) : wpItems[0].X, mAim, mU * MsHeroU, false, share);  // (ReadyStance.cs)
+                float size = cast ? CmFloat(p) : 1f;
+                if (size < 1f)
+                    CmShrink(had, WpStancePx(st.R, mAim, mU * MsHeroU), size);
             }
+            else if (wpItems.Count > had && HmOn(p))
+                HmCarry(p, had);  // (HemoMoves.cs)
             wpOn = false;
             WpPlain();
             bool none = wpNone;

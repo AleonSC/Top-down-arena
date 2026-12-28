@@ -72,6 +72,13 @@ namespace Arena
             if (!float.IsNaN(heroTwist))
                 twist = heroTwist;
             bob -= BowCrouch * heroBrace; lean -= 0.05f * heroBrace;
+            var cm = CmOf(p);  // (an Elementalist casting: SpellMoves.cs; over its walk, not in place of it)
+            float cmBend = 0f, cmSide = 0f, cmUp = 0f, cmFeet = 0f;
+            if (cm != null)
+            {
+                twist = cm.Now[KtTwist] * Mathf.Deg2Rad; cmBend = cm.Now[KtLean] * Mathf.Deg2Rad; cmSide = cm.Now[KtSide] * Mathf.Deg2Rad; cmUp = cm.Now[CmHead] * Mathf.Deg2Rad;
+                lean += 0.6f * cmBend; bob -= cm.Now[KtCrouch]; cmFeet = cm.Step * (1f - amt);
+            }
             if (sdOn)
             {
                 bob = bob * sdPose.Bob - sdPose.Crouch; lean = lean * (0.4f + 0.6f * sdPose.Sway) + sdPose.Lean;  // (SoldierPose3D.cs)
@@ -83,9 +90,9 @@ namespace Arena
             V2 pull = FlailPull(p);  // (leaning back against a swung heart: HeartFlailLook.cs)
             float pullOn = pull.Dot(mDir), pullSide = pull.Dot(mSide);
             lean -= 0.34f * pullOn; bob -= 1.6f * pull.Length;
-            var hips = bmRoot.Turn(V3(0f, 0f, 17.5f), 0.04f * tip * mv.X * amt + 0.05f * step, twist * (0.35f + 0.25f * step) + 0.10f * swing * amt + turned, -0.06f * tip * mv.Y * amt + 0.16f * pullSide, V3(3.6f * step - 1.8f * pullOn - 1.3f * heroBrace, -1.8f * pullSide, bob));
+            var hips = bmRoot.Turn(V3(0f, 0f, 17.5f), 0.04f * tip * mv.X * amt + 0.05f * step + 0.4f * cmBend, twist * (0.35f + 0.25f * step) + 0.10f * swing * amt + turned, -0.06f * tip * mv.Y * amt + 0.16f * pullSide - cmSide, V3(3.6f * step - 1.8f * pullOn - 1.3f * heroBrace, -1.8f * pullSide, bob));
             var chest = hips.Turn(V3(0f, 0f, 18.5f), lean, twist * 0.65f - 0.14f * swing * amt - turned, 0.2f * pullSide, V3(0f, 0f, breath));
-            var head = chest.Turn(V3(0f, 0f, 36f), -lean * 0.8f, -twist, 0.04f * mv.Y * amt + 0.13f * heroBrace);
+            var head = chest.Turn(V3(0f, 0f, 36f), -lean * 0.8f - 0.3f * cmBend - cmUp, -twist, 0.04f * mv.Y * amt + 0.13f * heroBrace + 0.7f * cmSide);
             if (sdOn)
             {
                 var q = sdPose;
@@ -136,6 +143,11 @@ namespace Arena
                     foot = Vector3.Lerp(foot, KtFoot(kt.Now, s, KtMirrors(p)) + V3(0f, 0f, 3.7f), ktLegs);
                     toes = Mathf.Lerp(toes, s * WalkMotion.Splay, ktLegs); heel *= 1f - ktLegs;
                 }
+                else if (cmFeet > 0f)
+                {
+                    foot = Vector3.Lerp(foot, KtV(cm.Now, s > 0 ? KtFootR : KtFootL) + V3(0f, 0f, 3.7f), cmFeet);
+                    toes = Mathf.Lerp(toes, s * WalkMotion.Splay, cmFeet); heel *= 1f - cmFeet;
+                }
                 float under = legs - turned, bend = legs + 0.16f * s;  // (its hips and knees go with its feet)
                 Vector3 hip = hips.At(V3(-Mathf.Sin(under) * s * gap * 0.86f, Mathf.Cos(under) * s * gap * 0.86f, 16.8f)), ahead = V3(Mathf.Cos(bend), Mathf.Sin(bend), 0f), behind = V3(-Mathf.Cos(legs), -Mathf.Sin(legs), 0f);
                 Vector3 knee = BmKnee(hip, foot, 7.3f, 7.3f, ahead);
@@ -180,6 +192,7 @@ namespace Arena
             body.R = chest.At(V3(0f, 10.4f * wd, 31.5f)); body.L = chest.At(V3(0f, -10.4f * wd, 31.5f));
             body.At = mO; body.Thick = thick; body.Aim = mDir.Angle; body.Alpha = mAlpha; body.White = mWhite; body.Frame = DrawnFrame;
             pvJoin = p.Id + 1;
+            CmPalms(p);  // (its hands open: SpellMoves.cs)
             for (int s = 1; s >= -1; s -= 2)
             {
                 Vector3 sh = chest.At(V3(0f, s * 10.4f * wd, 31.5f)), h = s > 0 ? rh : lh;
@@ -250,6 +263,7 @@ namespace Arena
             bmM = m; bmLv = BmLevel;
             bmTint = Rgba.White; bmHot = default(Rgba);
             var b = WpBodyOf(p.Id);
+            CmPalms(p);
             BmHeroArm(1, b.R, rh, heroRodR, b.Thick, true);
             BmHeroArm(-1, b.L, lh, heroRodL, b.Thick, true);
             return true;
@@ -290,7 +304,7 @@ namespace Arena
             BmDraw(bmM.Part(group, bmLv), 1f, 0f);
         }
 
-        /// An arm from its shoulder to a hand closed at `at` round something that runs along `rod`: `s` 1 its right, -1 its left.
+        /// An arm from its shoulder to a hand closed at `at` round something that runs along `rod` (or open there: heroOpenR, heroOpenL): `s` 1 its right, -1 its left.
         void BmHeroArm(int s, Vector3 sh, Vector3 at, Vector3 rod, float thick, bool fistOnly = false)
         {
             Vector3 d = at - sh;
@@ -299,6 +313,11 @@ namespace Arena
             d = d.normalized;
             Vector3 across = d - rod * Vector3.Dot(d, rod) + V3(0f, -s * 0.18f, -0.18f);  // (the way the fist points: the arm's, square to what it holds)
             across = (across - rod * Vector3.Dot(across, rod)).normalized;
+            float open = s > 0 ? heroOpenR : heroOpenL;
+            bool palm = open > -0.5f && bmM.Has("palm");  // (an open hand: SpellMoves.cs)
+            Vector3 back = Vector3.zero;
+            if (palm)
+                CmOpen(open, d, s, out across, out back);
             Vector3 wrist = at - (across * 0.75f + d * 0.25f).normalized * (3.3f * thick), bend = s > 0 && heroElbowR.sqrMagnitude > 0.01f ? heroElbowR : V3(-0.7f, s * 0.55f, -0.9f);
             float far = Mathf.Max(0.1f, (wrist - sh).magnitude), stretch = Mathf.Max(1f, far / 23.9f), half = 12f * stretch;
             Vector3 joint = BmKnee(sh, wrist, half, half, bend), up = (joint - sh).normalized, end = (wrist - joint).normalized;
@@ -312,7 +331,10 @@ namespace Arena
                 bmBendX = 12f; bmBendZ = 0f; bmScale = thick;
                 BmDraw(bmM.Part("arm", bmLv), stretch / thick, 0f);
             }
-            BmHang("fist", HeroSide(BmBone.Along(at, across, rod), s), 0.4f, thick);
+            if (palm)
+                BmHang("palm", HeroSide(BmBone.Along(at, across, Vector3.Cross(across, back) * s), s), 0.4f, thick);
+            else
+                BmHang("fist", HeroSide(BmBone.Along(at, across, rod), s), 0.4f, thick);
         }
 
         // A streamer hung on a bone: what BmStreamAt needs of it

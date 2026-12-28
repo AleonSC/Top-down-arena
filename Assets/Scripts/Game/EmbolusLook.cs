@@ -157,14 +157,16 @@ namespace Arena
                 V2 dir = p.EsDir[i].IsZero ? V2.FromAngle(p.Aim) : p.EsDir[i];
                 V2 hand = Game.EsHand(p.Disp, p.Aim, i), butt = s.Pos - dir * (Game.EsLen / 2f);
                 // the thread back to the hand: dotted, crawling toward you, brighter while it reels the spear in
-                V2 span = butt - hand;
+                V2 root = HmFrom(p, i == 0 ? -1 : 1, hand, out float z), span = butt - root;
                 float len = span.Length;
                 if (len > 8f)
                 {
                     var tc = st == Game.EsReturning ? EsEdge.WithAlpha(0.7f) : EsHead.WithAlpha(0.45f);
                     float off = (t * 40f) % 10f;
+                    EfSlope(root, z, butt, EfHand);
                     for (float u = off; u < len; u += 10f)
-                        Line(hand + span * (u / len), hand + span * (Mathf.Min(len, u + 3f) / len), 1.2f, tc);
+                        Line(root + span * (u / len), root + span * (Mathf.Min(len, u + 3f) / len), 1.2f, tc);
+                    EfLevel(EfHand);
                 }
                 for (int k = 1; k < s.Trail.Count; k++)
                 {

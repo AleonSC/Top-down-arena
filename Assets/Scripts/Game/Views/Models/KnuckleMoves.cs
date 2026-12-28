@@ -389,7 +389,9 @@ namespace Arena
         static float KnUp(float u) { u = Mathf.Clamp01(u); return 1f - (1f - u) * (1f - u) * (1f - u); }
 
         /// A fist's path, rounded between the frames: a broad streak (gold behind the big ones), a white core.
-        void KnRibbon(List<KnTrail> path, bool glow, bool gold)
+        void KnRibbon(List<KnTrail> path, bool glow, bool gold) => KnRibbon(path, glow, gold ? KnSun : KnBlue, gold ? KnSunHot : KnHot, 1f, KnTrailLife);
+
+        void KnRibbon(List<KnTrail> path, bool glow, Rgba col, Rgba hot, float wide, float life)
         {
             const int sub = 4;
             int n = path.Count;
@@ -410,17 +412,17 @@ namespace Arena
                 }
             }
             if (glow)
-                KnStrip(26f, gold ? KnSun : KnBlue, 0.3f);
+                KnStrip(26f * wide, col, 0.3f, life);
             else
             {
-                KnStrip(15f, gold ? KnSun : KnBlue, 0.6f);
-                KnStrip(6f, gold ? KnSunHot : KnHot, 0.95f);
+                KnStrip(15f * wide, col, 0.6f, life);
+                KnStrip(6f * wide, hot, 0.95f, life);
             }
         }
         readonly List<KnTrail> knSmooth = new List<KnTrail>();
 
         /// The smoothed path as one strip facing the camera, `wide` at the fist and thinner to its tail.
-        void KnStrip(float wide, Rgba col, float alpha)
+        void KnStrip(float wide, Rgba col, float alpha, float life)
         {
             Vector3 l = Vector3.zero, r = Vector3.zero, side = Vector3.zero;
             float was = 0f;
@@ -428,7 +430,7 @@ namespace Arena
             {
                 KnTrail q = knSmooth[i];
                 Vector3 d = knSmooth[Mathf.Min(knSmooth.Count - 1, i + 1)].At - knSmooth[Mathf.Max(0, i - 1)].At;
-                float left = Mathf.Clamp01(1f - (KtClock - q.T) / KnTrailLife), a = alpha * q.E * left;
+                float left = Mathf.Clamp01(1f - (KtClock - q.T) / life), a = alpha * q.E * left;
                 if (d.sqrMagnitude > 0.02f)
                 {
                     Vector3 s = EfAcross(d);

@@ -70,7 +70,10 @@ namespace Arena
             {
                 if (pl.ClStage <= 0 || pl.Downed || !game.Enemies.TryGetValue(pl.ClTarget, out var e))
                     continue;
-                DrawCollapseThread(pl.Disp + V2.FromAngle(pl.Aim) * (pl.Def.BodyR + 8f), e.Disp, pl.ClStage, pl.ClT, t, e.Id);
+                V2 hand = HmFrom(pl, 1, pl.Disp + V2.FromAngle(pl.Aim) * (pl.Def.BodyR + 8f), out float z);
+                EfSlope(hand, z, e.Disp, EfHand);
+                DrawCollapseThread(hand, e.Disp, pl.ClStage, pl.ClT, t, e.Id);
+                EfLevel(EfHand);
                 DrawCollapseSigil(e.Disp, e.Def.Radius, pl.ClStage, pl.ClT, t, e.Id);
             }
             foreach (var im in FxOf(FxKind.ImplosionBlast))
