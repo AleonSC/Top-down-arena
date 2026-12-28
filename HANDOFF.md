@@ -344,6 +344,7 @@ The lobby fits about 8 class cards in a row before they get too small.
   the 3D view (or enemies walking) as a video and a sheet; `WALKTILT=78 WALKZOOM=6` is close up from the side, to see the feet (`ONLYSHEET=1`, `CROP` up to 1280x720).
 - **A melee weapon's swing:** `Tools/Preview/melee.sh <out> <WeaponId>,<from>,<to>,<every> ["<label>=<step>,<flinch>,<kill 0-2>[,<flow 0-1>]" ...]`: its real swings on three enemies in the 3D view,
   a row of frames per look to `out/<out>.png` (`MELEEHP=10`: they die; `ANIM=1`: a looping `.webp` a row too; needs what `gpu.py` needs).
+  (`KEEP=1` keeps every frame, `NOBUILD=1` skips the compile).
 - **Flicker (z-fighting):** `Tools/Preview/flicker.sh [Weapon ...]` (30 s for all): every held weapon and its player close up in the 3D view, standing, running and firing; counts the pixels where
   two surfaces are at one depth and look different, worst first (`out/flicker/all.tsv`), with pictures of them in magenta (needs what `gpu.py` needs; Docs/ViewGpu.md).
 - **The 3D view's effects:** `python3 Tools/Preview/fxaudit.py cast|fire|alt|fx|all [<sheet>]` (or a list of your own, `ShotFxAudit.cs`) draws every ability, weapon and effect (`indicators.txt`: every weapon's meters, charges and pips; `enemyclocks.txt`: the enemies' and bosses' clocks; `rings.txt`: every other ring) by itself as the

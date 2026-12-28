@@ -21,7 +21,7 @@ namespace Arena
                 case WeaponId.Greatsword: case WeaponId.Halberd: case WeaponId.HeartFlail: case WeaponId.IronFist:
                 case WeaponId.Lance: case WeaponId.Nodachi: case WeaponId.Warhammer:
                     return MeleeSize.Big;
-                case WeaponId.ArcKnuckles: case WeaponId.BearTotem: case WeaponId.Kusarigama: case WeaponId.Nunchaku:
+                case WeaponId.ArcKnuckles: case WeaponId.Kusarigama: case WeaponId.Nunchaku:
                 case WeaponId.Rapier: case WeaponId.TwinBlades: case WeaponId.TwinTessen:
                     return MeleeSize.Small;
             }
@@ -44,7 +44,7 @@ namespace Arena
         {
             switch (w)
             {
-                case WeaponId.BoStaff: case WeaponId.Censer: case WeaponId.HeartFlail: case WeaponId.IronFist:
+                case WeaponId.BearTotem: case WeaponId.BoStaff: case WeaponId.Censer: case WeaponId.HeartFlail: case WeaponId.IronFist:
                 case WeaponId.Kusarigama: case WeaponId.Lightbringer: case WeaponId.Nodachi: case WeaponId.Quarterstaff:
                     return true;
             }
@@ -56,7 +56,7 @@ namespace Arena
         {
             switch (w)
             {
-                case WeaponId.BearTotem: case WeaponId.BloodBlast: case WeaponId.BloodLash: case WeaponId.BoneGuard: case WeaponId.BulwarkBarrier:
+                case WeaponId.BloodBlast: case WeaponId.BloodLash: case WeaponId.BoneGuard: case WeaponId.BulwarkBarrier:
                 case WeaponId.Nunchaku: case WeaponId.TwinTessen: case WeaponId.VectorBlade: case WeaponId.Vowguard:
                     return true;
             }

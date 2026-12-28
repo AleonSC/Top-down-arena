@@ -31,7 +31,7 @@ namespace Arena
                     : p.Weapon.Id == WeaponId.WyvernStaff ? game.WyvernSlamLocalCd / Game.WyvernSlamCd
                     : p.Weapon.Id == WeaponId.BumbleRemote ? game.BumbleBurstLocalCd / Game.BumbleBurstCd  // (the Bumble Remote's Swarm Burst: BumbleRemote.cs)
                     : p.Weapon.Id == WeaponId.BloodBlast ? game.TideLocalCd / Game.TideCd
-                    : p.Weapon.Id == WeaponId.BearTotem ? game.FrenzyLocalCd / Game.FrenzyCd  // (the Bear Totem's Frenzy: BearClaws.cs)
+                    : p.Weapon.Id == WeaponId.BearTotem ? game.BearRushLocalCd / Game.BearRushCd  // (the Bear Totem's Bear Rush: BearClaws.cs)
                     : Game.IsBall(p.Weapon.Id) ? game.SwirlLocalCd / Game.SwirlCd  // (the balls' Swirl: BallCharge.cs)
                     : p.Weapon.Id == WeaponId.FrostLance ? game.ZeroLocalCd / Game.ZeroCd
                     : p.Weapon.Id == WeaponId.SpiritChalk ? game.IgniteLocalCd / Game.ChalkIgniteCd

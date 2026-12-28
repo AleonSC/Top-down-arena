@@ -344,6 +344,7 @@ namespace Arena
         BayWhirr,
         BayZap,
         BearClaw,
+        BearMaul,
         BearRise,
         BeeHarvest,
         BeeHatch,
@@ -1330,9 +1331,11 @@ namespace Arena
         public float FangBuffer;                      // host: a Dragon Fang click kept this much longer, to throw once one is ready (DragonFang.cs)
         public int KunaiCount;                        // host: kunai thrown (every KunaiShadowEvery-th is a shadow kunai)
         public int Light;                             // Lightbringer: its light gauge, hits landed toward a Radiant Noon or a Sunlance (replicated; Lightbringer.cs)
-        public int Combo;                             // Twin Blades and Censer: the chain step last thrown, 1 to 5 (0: the next is the first), in the low 3 bits, and a count of steps thrown above them (replicated; your own game steps you forward when the count changes); ComboT: until the chain starts over (host)
+        public int Combo;                             // Twin Blades, Censer and Bear Totem: the chain step last thrown, 1 to 5 (0: the next is the first), in the low 3 bits, and a count of steps thrown above them (replicated; your own game steps you forward when the count changes); ComboT: until the chain starts over (host)
         public float ComboT;
-        public float BearFrenzyT, BearFrenzyCd;  // host: the Bear Totem's Frenzy running (less damage taken) and its cooldown (BearClaws.cs)
+        public float BearRushT, BearRushWait;         // host: the Bear Totem's Bear Rush running (less damage taken) and its cooldown (BearClaws.cs)
+        public float BearJoinT, BearJoinAim;          // host: how much longer the Bear does a move at your side, and which way
+        public int BearJoinSide;                      //   on your right (1) or left (-1)
         public KnuckleMove KnuckleMove;               // Arc Knuckles (ArcKnuckles.cs): what they're doing (replicated)
         public byte KnuckleCount;                     //   and a count of moves (replicated: every screen starts the move when it changes)
         public byte KnuckleStep;                      //   the combo's next step, 0 the Jab to 5 the Meteor Hammer (replicated: the pips)

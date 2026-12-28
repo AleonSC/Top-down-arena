@@ -90,7 +90,7 @@ namespace Arena
             // --- Summoner ---
             { WeaponId.BoneGuard, (g, me, t, dt) => Fill(Tap(t, dt, 6.5f, 1.5f), () => g.ShowcaseSkeletons(me, 3)) },  // Ossuary Fusion (6 s cooldown), with skeletons to fuse
             // The Wolf Whistle: Alt merges the pack into the alpha; kills would grow the pack (10 each), too slow for a preview, so it is topped up first.
-            { WeaponId.BearTotem, (g, me, t, dt) => Tap(t, dt, 7.5f, 1.5f) },      // Frenzy (7 s cooldown): a dash of swipes through the dummies
+            { WeaponId.BearTotem, (g, me, t, dt) => Tap(t, dt, 7.5f, 1.5f) },      // Bear Rush (7 s cooldown): a charge through the dummies
             { WeaponId.WolfWhistle, (g, me, t, dt) => Fill(Tap(t, dt, 6f, 2f), () => g.ShowcaseWolves(me, 4)) },
             { WeaponId.RivetGun, (g, me, t, dt) => Tap(t, dt, 5.5f, 1.5f) },       // the Rivet Fan (5 s cooldown)
             { WeaponId.SpiritFan, (g, me, t, dt) => Tap(t, dt, 6.5f, 1.5f) },       // the Spirit Gale (6 s cooldown)
