@@ -92,7 +92,7 @@ namespace Arena
                 s.GhostCd -= dt;
 
                 // Turning hard at speed: a skid puff where your feet were.
-                if (!dashing && raw > 150f && before > 150f && rawDir.Dot(s.Dir) < -0.2f && s.SkidCd <= 0f)
+                if (!dashing && raw > 150f && before > 150f && rawDir.Dot(s.Dir) < -0.2f && s.SkidCd <= 0f && !Floats(p))
                 {
                     s.SkidCd = 0.18f;
                     FeelDust(p, s.Dir, 3, 7f, 70f, 0.4f);
@@ -127,7 +127,7 @@ namespace Arena
                 }
 
                 // Stopping from a run squashes the body.
-                if (!dashing && before > 160f && s.Speed < 60f && raw < 20f)
+                if (!dashing && before > 160f && s.Speed < 60f && raw < 20f && !Floats(p))
                     s.SV += FeelSquashStop * Mathf.Clamp01(before / FeelWalkRef);
 
                 // Footfalls: a little dust where a foot has just landed.

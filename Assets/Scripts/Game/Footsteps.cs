@@ -6,6 +6,7 @@ namespace Arena
     /// Players' steps: each player's feet (WalkMotion.cs) follow their drawn position on this screen, and everything about a step comes from the foot that
     /// lands: the legs in the 3D view (BmHero), its sound (FootstepSoundBank.cs: louder and brighter the faster you go; your own at full level, allies'
     /// quieter and fading out with distance), its dust (MoveFeel.cs) and its pulse in a Circuit floor (FloorStylesLook.cs). Local only, never sent.
+    /// The Arcanist takes no steps: it floats (Floats, FloatLift).
     public partial class ArenaApp
     {
         const float StepMaxSpeed = 620f, AllyStepGain = 0.45f, AllyStepFar = 700f;  // (faster than this, a dash or a blink isn't walking)
@@ -35,14 +36,29 @@ namespace Arena
                 if (d.Length > FeelJump)
                     d = V2.Zero;  // (a blink, a respawn, round the edge: its feet come along)
                 var w = s.Motion;
-                WalkStance(p, w);
-                w.Update(d, p.Aim, HeroUnit(p), dt, d.Length > StepMaxSpeed * dt || p.Downed);
+                if (Floats(p))
+                    w.Float(d, p.Aim, HeroUnit(p), dt);
+                else
+                {
+                    WalkStance(p, w);
+                    w.Update(d, p.Aim, HeroUnit(p), dt, d.Length > StepMaxSpeed * dt || p.Downed);
+                }
                 s.Fell |= w.Landed;
             }
         }
 
         /// A unit of a player's figure (BmHero), px.
         static float HeroUnit(Player p) => p.Def.BodyR / 18f * MsHeroU;
+
+        const float FloatUp = 7.5f, FloatBob = 1.3f, FloatRate = 1.9f;  // how high it floats, how far it rises and sinks (the figure's units), how quickly (radians a second)
+
+        /// A class that floats just off the floor instead of walking: drawing only, it moves and falls down pits as anyone does. (Not while it possesses
+        /// an enemy: that one walks, and its own body is a statue.)
+        static bool Floats(Player p) => p.Kit == Kit.Arcanist && !p.Downed && !p.Recruit && !Game.PsOn(p);
+
+        /// The 3D view: how high off the floor that has it now, px.
+        float FloatLift(Player p, float t) =>
+            !Pv3D || !Floats(p) || FormHides(p) || PvHoloOn ? 0f : HeroUnit(p) * (FloatUp + (FxCalm ? 0f : FloatBob * Mathf.Sin(t * FloatRate + p.Id)));
 
         /// Where its feet stand: under its hips, or as its weapon's guard has them.
         void WalkStance(Player p, WalkMotion w)
