@@ -582,14 +582,14 @@ namespace Arena
                     continue;  // asleep in an unseen room: still until the room is seen or it is hit (DormantGroups.cs)
                 if (DevFreeze)
                     continue;  // F1 dev tool: frozen in place, no moving or shooting (DevTools.cs)
-                if (ShowcaseMode || Quiet && dummyIds.Contains(e.Id) || DrillOn)  // (the Hangout's spawners' enemies fight: HangoutSpawners.cs)
+                if (!ShowcaseMode && Quiet && dummyIds.Contains(e.Id) || DrillOn)  // (the Hangout's spawners' enemies fight: HangoutSpawners.cs; so do the loadout preview's dummies, on their spots: Showcase.cs)
                 {
-                    if (e.FrozenT > 0f)  // (still thaws: a Glacial Tomb's ice must end in the preview)
+                    if (e.FrozenT > 0f)  // (still thaws: a Glacial Tomb's ice must end)
                     {
                         e.FrozenT -= dt;
                         e.SlowT = Math.Max(e.SlowT, e.FrozenT);
                     }
-                    continue;  // the loadout preview's target dummies stand still and never shoot (Showcase.cs)
+                    continue;  // the Hangout's target dummies and a drill's stand still and never shoot
                 }
                 if (e.FrozenT > 0f)  // Glacial Tomb: frozen solid, no moving or shooting
                 {
@@ -639,15 +639,18 @@ namespace Arena
                 bool held = RoomsLeash(e, ref tpos);  // a Gatekeeper room's mini-boss keeps to its room (Rooms.cs)
                 if (e.Type != EnemyType.Singularity && e.Type != EnemyType.Devourer && !(e.Type == EnemyType.Gatekeeper && e.Phase != 0))  // (the Gatekeeper's charge keeps its line)  // their Facing is the lasers' sweep, or the Devourer's mouth (Devourer.cs)
                     Face(e, tpos, edt);
-                V2 stepFrom = e.Pos;
-                MoveEnemy(e, tpos, edt);
-                KeepEnemyOffPits(e, stepFrom);  // walking never takes it into a pit (Pits.cs)
-                LowWallEnemy(e, stepFrom, edt);  // it climbs a low wall, or smashes it (LowWalls.cs)
-                RoomsKeepHome(e);  // a mini-boss can't charge out of its locked room (Rooms.cs)
-                // (Battle: woken sleepers in a wave's break are a fight too, BreakFoes in GatekeeperRoom.cs)
-                if (Battle && (e.DazeT > 0f || e.SmokeT > 0f))
+                if (!ShowcaseMode)  // (the loadout preview's dummies keep to their spots: TickDummies, Showcase.cs)
                 {
-                    // Dazed (Daze.cs) or jammed in smoke (GrenadeLauncher.cs): no attacking, and a wind-up starts over once it wears off.
+                    V2 stepFrom = e.Pos;
+                    MoveEnemy(e, tpos, edt);
+                    KeepEnemyOffPits(e, stepFrom);  // walking never takes it into a pit (Pits.cs)
+                    LowWallEnemy(e, stepFrom, edt);  // it climbs a low wall, or smashes it (LowWalls.cs)
+                    RoomsKeepHome(e);  // a mini-boss can't charge out of its locked room (Rooms.cs)
+                }
+                // (Battle: woken sleepers in a wave's break are a fight too, BreakFoes in GatekeeperRoom.cs)
+                if (Battle && (e.DazeT > 0f || e.SmokeT > 0f || ShowcaseMode && ShowcaseIdle))
+                {
+                    // Dazed (Daze.cs), jammed in smoke (GrenadeLauncher.cs) or told to stand still (the preview's IDLE): no attacking, and a wind-up starts over after it.
                     float rateDazed = rate * TraitFireMult(e) * (IsTwin(e.Type) && e.Phase == 1 ? 1.7f : 1f) * (Has(RunMod.Frenzy) ? Modifiers.FrenzyFire : 1f) * (1f - e.Suppress);
                     e.FireT = Math.Max(e.FireT, WindUpOf(e.Type) * rateDazed + 0.05f);
                     e.Winding = false;
@@ -706,6 +709,8 @@ namespace Arena
                             EnemyFire(e, tpos);
                     }
                 }
+                if (ShowcaseMode)
+                    continue;  // (a melee weapon's dummies stand close: they shoot, but don't bump)
                 if (e.Hp <= 0f || e.Type == EnemyType.HiveBomber || e.Type == EnemyType.HiveEgg || e.Type == EnemyType.ReaperPillar || QueenAirborne(e)
                     || e.Type == EnemyType.Morsel || IsPlanted(e.Type) || DevourUnder(e) || GutwormUnder(e) || e.DazeT > 0f || Airborne(e)
                     || e.Type == EnemyType.SmallWell || e.Type == EnemyType.Implosion || e.Type == EnemyType.MummerCopy)

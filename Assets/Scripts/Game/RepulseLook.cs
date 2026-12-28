@@ -67,7 +67,7 @@ namespace Arena
             {
                 GunTip k;
                 float d = p.Disp.DistanceTo(c);
-                if (d >= near || p.Weapon == null || p.Weapon.Id != WeaponId.RepulsionCannon || gunGame != game || !gunTips.TryGetValue(p.Id * 2 + 1, out k) || k.Gun != p.Weapon.Id)
+                if (d >= near || p.Weapon == null || p.Weapon.Id != WeaponId.RepulsionCannon || !Guns.Tips.TryGetValue(p.Id * 3 + 1, out k) || k.Gun != p.Weapon.Id)
                     continue;
                 near = d; along = k.Along; across = k.Across; gz = k.Z;
             }

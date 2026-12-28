@@ -2,7 +2,7 @@ using System;
 using Arena;
 
 // The feet of a walking figure (Core/WalkMotion.cs): a foot on the floor stays exactly where it landed, whichever way the body goes and turns and at any
-// frame rate; the feet take turns; they end up under the body; and a step's sound and dust (Landed) come with every step and only then.
+// frame rate; the feet take turns; they end up under the body; and a step's sound and dust (Landed) come with every step and only then. Floating, there are none.
 static partial class Program
 {
     class WalkTry
@@ -118,6 +118,39 @@ static partial class Program
             Check(!d.W.Down[0] && !d.W.Down[1] && d.Steps == heard, "walk: dashing, both feet are off the floor and make no step (" + how + ")");
             d.Go(new V2(240f, 0f), 0f, 0.5f);
             Check(d.Steps > heard && d.Slid < 0.01f && d.Flips == 0, "walk: after it, it runs on (" + how + "): " + d.Flips);
+        }
+
+        // Floating: no step is ever made; it picks up speed, turns back and stops softly; and walking again, the feet come down and take turns
+        foreach (float fps in new[] { 60f, 144f })
+        {
+            var f = new WalkTry(0f);
+            f.Go(new V2(240f, 0f), 0f, 0.5f);
+            float step = 1f / fps, jolt = 0f, was = f.W.Pace, least = 999f, full = 0f, astray = 0f;
+            int landed = 0;
+            for (int i = 0; i < 3 * (int)fps; i++)
+            {
+                float t = i * step;
+                V2 vel = t < 1f ? new V2(240f, 0f) : t < 2f ? new V2(-240f, 0f) : V2.Zero;
+                f.Pos += vel * step;
+                f.W.Float(vel * step, 0f, 1.04f, step);
+                landed |= f.W.Landed;
+                if (f.W.Down[0] || f.W.Down[1])
+                    landed |= 4;
+                jolt = Math.Max(jolt, Math.Abs(f.W.Pace - was) * fps);
+                was = f.W.Pace;
+                if (t > 1f && t < 2f)
+                    least = Math.Min(least, was);
+                if (t < 1f || t > 1.8f && t < 2f)
+                    full = Math.Max(full, was);
+                if (t > 1.8f && t < 2f)
+                    astray = Math.Max(astray, Math.Abs(MathX.WrapPi(f.W.Heading - MathX.Pi)));
+            }
+            Check(landed == 0, "float: its feet never touch the floor (" + fps + "/s): " + landed);
+            Check(Math.Abs(full - 240f / 1.04f) < 3f && was < 1f, "float: it goes as fast as its body, then comes to rest (" + fps + "/s): " + full + ", " + was);
+            Check(least < 30f && jolt < 3400f && astray < 0.05f, "float: it slows through a turn back, without a jolt, and heads the other way (" + fps + "/s): " + least + ", " + jolt + ", " + astray);
+            int before = f.Steps;
+            f.Go(new V2(240f, 0f), 0f, 1f);
+            Check(f.Steps > before + 2 && f.Same <= 1 && f.Flips == 0 && f.Slid < 0.01f, "float: walking again, its feet come down and take turns, either one first (" + fps + "/s): " + (f.Steps - before) + ", " + f.Same + ", " + f.Flips + ", " + f.Slid);
         }
 
         // A run has both feet off the floor for part of each step, a slow walk never

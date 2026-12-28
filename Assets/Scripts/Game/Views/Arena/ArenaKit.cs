@@ -100,6 +100,7 @@ namespace Arena
         {
             ArTheme want = null;
             arFloorDone = false;
+            OcGather();  // has an Orbital Laser corrupted it? (OrbitalCorrupt.cs)
             ArTick();  // is it crashed, rendering in, slipping? (ArenaCrash.cs)
             if (Pv3D && !MeInPocket && !game.CellEdOn && !(game.SurvivalOn && WallBossOverride == null))
             {

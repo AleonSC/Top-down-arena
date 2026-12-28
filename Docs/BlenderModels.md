@@ -43,6 +43,9 @@ default; F1, World, "Blender Larder (3D view)" switches back to the figures buil
 **The Storm Herald's faction, the Squall, is modelled and posed (Dec 24, the owner's ask)**: all eight enemies, on by default; F1, World,
 "Blender Squall (3D view)" switches back to the figures built in code (`SquallBlender.cs`).
 
+**The basic enemies are begun (Dec 28, the owner's ask): the Grunt is modelled and posed**, on by default, in a run and as the lobby preview's dummies; F1, World, "Blender basic enemies
+(3D view)" switches back to the figure built in code (`BasicBlender.cs`).
+
 **The Lich's faction, the zombies, is modelled and posed too (Dec 24, the owner's ask)**: Zombie Infection's seven and his Grave Caller, on by default; F1, World,
 "Blender zombies (3D view)" switches back to the figures built in code (`ZombieBlender.cs`). His own summons (Phylactery, skeletons, graves) are still built in code.
 
@@ -532,6 +535,7 @@ above (grip at 0, x along it, the same units), so its point and its muzzle are w
   before the flat body flies the model instead. Pictures: `THROWN=Shuriken:StarShot` before `shot.sh <name> hud`.
 - They are built as one figure with the body (`WpFlush`), so each hides the other where it should.
 - A gun's muzzle must stay where `S3MarkTips` and `MarkCallingTip` say it is: its shots leave from there (`GunMuzzle.cs`).
+- An enemy's too: the Grunt's three (`GruntMuzzles`, BasicBlender.cs) are `MUZZLES` in `basic.py`; move both together.
 - Magic with nothing solid to it (a flame or an orb on the palm, a phantom blade's light) keeps its look.
 
 A new weapon: its part in `weapon_<class>.py`, then a `case` in `WpHeldParts`, or `WpPose` in its own look; a long one, a line in `WpStances` too.
@@ -673,6 +677,7 @@ the pile and the slab.
 The Larder: `enemies:Gnawling~l1,Gulper~l2,Butcher~l1~t0.1,CarcassBearer~p10,HookThrower~p1,MawPriest~wind0.9,BileSpitter~lob0.8` (`~l1`: winding up, or a fed Gnawling; `~l2`: acting; a Carcass
 Bearer's `~p<state * 8 + cracks>`), `LARDEROLD=1` for the ones built in code.
 The Squall: `MODELSHEET=enemies:Stormcaller~wind,Grounder~p7,Pylon~p3,Thunderhead~p1`, `SQUALLOLD=1` for the ones built in code.
+The basic enemies: `enemies:Grunt,Grunt~wind,Grunt~shot0.03,Grunt~shot0.3` (`shot`: seconds since it fired), `BASICOLD=1` for the ones built in code; built by `build.sh basic`.
 The zombies: `enemies:Shambler~p8,Runner~walk,Spitter~p4,Crawler~p2,Shrieker~p4,Mender~p4,GraveCaller~p4`, `ZOMBIEOLD=1` for the ones built in code.
 `MODELFINE=<0-2>` holds any of them at one fineness. As the graphics card draws them: `GPU=1` before `shot.sh`, then `SS=4 BIG=1 python3 Tools/Preview/gpu.py x -o`.
 The players: `MODELSHEET=players:Knight/Tank/Greatsword,Ninja/Dps/Katana` (class, role, weapon), `MODELPOSE=walk` walking, `HEROFIRE=<s>` holding Fire that long (mid-swing), `HEROOLD=1`

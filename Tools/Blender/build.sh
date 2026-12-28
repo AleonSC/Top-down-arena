@@ -1,5 +1,5 @@
 #!/bin/bash
-# Usage: Tools/Blender/build.sh <model>   (warden, colossus, devourer, duelist, eclipse, herald, lich, queen, reapers, singularity, hive, cult, infall, court, quarry, larder, squall, zombies)
+# Usage: Tools/Blender/build.sh <model>   (basic, warden, colossus, devourer, duelist, eclipse, herald, lich, queen, reapers, singularity, hive, cult, infall, court, quarry, larder, squall, zombies)
 #        Tools/Blender/build.sh wardenmoves                (the Warden's animations and his coat's cloth: WardenMoves.bytes, 20 s; BLEND=<file.blend> saves the scene too)
 #        Tools/Blender/build.sh queenmoves                 (the Hive Queen's animations and her egg sac's soft body: QueenMoves.bytes, 50 s)
 #        Tools/Blender/build.sh reapermoves                (the Twin Reapers' animations, their robes' cloth: ReaperMoves.bytes, 1 minute)
@@ -20,6 +20,7 @@
 #        Tools/Blender/build.sh quarry [Rubble Stomper ...]  (the Colossus's faction: those, or all eight)
 #        Tools/Blender/build.sh larder [Gnawling Butcher ...] (the Devourer's faction: those, or all nine)
 #        Tools/Blender/build.sh squall [DustDevil ...]     (the Storm Herald's faction: those, or all eight)
+#        Tools/Blender/build.sh basic [Grunt]              (the basic enemies: the Grunt so far)
 #        Tools/Blender/build.sh zombies [Shambler Runner ...]   (the Lich's horde: those, or all eight)
 #        Tools/Blender/build.sh beasts|herd|wilds [Wolf ...]  (what the abilities call in, those or all of them: the Summoner's beasts; the great ones; the Hydra, the Phoenix, the small)
 #        Tools/Blender/build.sh stones|relics|engines|spirits [<Model> ...]  (the same: stone and blood; the Knight's works; the Soldier's and Engineer's kit; the Ninja's and the dead)
@@ -56,6 +57,7 @@ case "$1" in
   heroes) "$V/bin/python" heroes.py "$out" "${@:2}" ;;
   weapons) "$V/bin/python" weapons.py "$out" "${@:2}" ;;
   squall) "$V/bin/python" squall.py "$out" "${@:2}" ;;
+  basic) "$V/bin/python" basic.py "$out" "${@:2}" ;;
   court) "$V/bin/python" court.py "$out" "${@:2}" ;;
   quarry) "$V/bin/python" quarry.py "$out" "${@:2}" ;;
   larder) "$V/bin/python" larder.py "$out" "${@:2}" ;;

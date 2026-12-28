@@ -33,7 +33,7 @@ namespace Arena
         public const float RodBoltEvery = 0.25f;                  // one bolt per enemy this often, at most
         public const float RodGuessReach = 160f;                  // a shot with no known shooter: the nearest enemy this close to where it was fired from
         public const float RodBoltFx = 0.55f, RodArcFx = 0.32f, RodGroundFx = 0.9f;  // how long each effect lives (the look reads its age)
-        public const float RodDemoShotEvery = 0.42f;              // the lobby preview: a dummy fires at you this often while the charge is up (Showcase.cs)
+        public const float RodDemoShotEvery = 0.42f;              // the lobby preview: a dummy starts a volley at you this often while the charge is up (Showcase.cs)
         public const int RodBotShooters = 3;                      // a bot casts it when this many enemies have shots coming at it
         public static readonly Rgba RodBlue = new Rgba(0.59f, 0.78f, 1f);
 
@@ -207,19 +207,18 @@ namespace Arena
             return seen.Count;
         }
 
-        /// The lobby preview: dummy number k (in turn) fires one small shot at you, so a Lightning Rod demo has hits to ground.
-        public void ShowcaseDummyShot(int k)
+        /// The lobby preview: dummy number k (in turn) winds up for its next volley right now, so a demo that answers hits (this one, the
+        /// Juggernaut Suit's) gets plenty of them. False: it can't (down, or still standing up).
+        public bool ShowcaseDummyShot(int k)
         {
-            if (dummyIds.Count == 0 || Me == null)
-                return;
+            if (dummyIds.Count == 0)
+                return false;
             Enemy e;
             int id = dummyIds[((k % dummyIds.Count) + dummyIds.Count) % dummyIds.Count];
-            if (id == 0 || !Enemies.TryGetValue(id, out e))
-                return;
-            V2 dir = (Me.Pos - e.Pos).Normalized();
-            actingEnemy = e;
-            SpawnBullet(Defs.SmallShot, e.Pos + dir * (e.Radius + 4f), dir * 260f, 0f, 3f, Defs.BulletDamage(Defs.SmallShot), 0).Source = e.Type;
-            actingEnemy = null;
+            if (id == 0 || !Enemies.TryGetValue(id, out e) || e.SpawnT > 0f)
+                return false;
+            e.FireT = Math.Min(e.FireT, WindUpOf(e.Type) * WaveFireRate(Wave) * D(DiffKnob.FireRate));
+            return true;
         }
     }
 }

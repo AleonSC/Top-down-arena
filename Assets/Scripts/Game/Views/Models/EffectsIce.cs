@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// Ice in the 3D view (EffectsAir.cs has the solids): crystals breaking out of the floor (the Frost Lance, Frost Nova, Absolute Zero, a Glacial
+    /// Ice in the 3D view (EffectsAir.cs has the solids): crystals breaking out of the floor (the Frost Lance, Frost Nova, a Glacial
     /// Tomb) and the block a frozen enemy stands in. Frozen enemies' looks are put off to DrawFrozen3D: an enemy's own drawing is one standing
     /// picture or model, and the ice goes round it. Top-down draws its flat ones as ever.
     public partial class ArenaApp

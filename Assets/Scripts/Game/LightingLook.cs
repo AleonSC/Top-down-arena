@@ -315,6 +315,9 @@ namespace Arena
                 case FxKind.GraspBurst:  // Kinetic Grasp's knot landing (ArcanistLook.cs)
                     AddLight(fx.Pos, fx.Radius * 2f + 60f, 0.5f * k2, new Rgba(0.75f, 0.6f, 1f));
                     break;
+                case FxKind.OrbitalLaser:  // its beam, then what it left burning (OrbitalLaserLook.cs)
+                    OrbitalLight(fx);
+                    break;
                 case FxKind.Shockwave:  // the light rides out with the wave
                     AddLight(fx.Pos, Mathf.Max(80f, fx.Radius * f) + 80f, 0.4f * k2, new Rgba(0.8f, 0.9f, 1f));
                     break;
@@ -323,8 +326,8 @@ namespace Arena
                         AddLight(fx.Pos + (fx.Pos2 - fx.Pos) * (0.2f + 0.6f * EaseOut3(Mathf.Clamp01(fx.T / 0.16f))), (fx.Pos2 - fx.Pos).Length * 0.8f, 0.5f * (1f - Mathf.Clamp01(fx.T / 0.3f)), rgb);
                     break;
                 case FxKind.FrostBurst:
-                case FxKind.AbsoluteZero:
-                    AddLight(fx.Pos, fx.Kind == FxKind.AbsoluteZero ? 320f : 180f, 0.45f * k2, FrostLight);
+                case FxKind.WinterfallBack:
+                    AddLight(fx.Pos, fx.Kind == FxKind.WinterfallBack || fx.Radius > 1.5f && fx.Radius < 3.5f ? 320f : 180f, 0.45f * k2, FrostLight);
                     break;
                 case FxKind.EmbolusBlast:
                     AddLight(fx.Pos, 200f, 0.45f * k2, BloodLight);

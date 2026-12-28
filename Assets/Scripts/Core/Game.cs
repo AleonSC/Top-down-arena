@@ -1871,6 +1871,7 @@ namespace Arena
             TickRepulsion(dt);  // Repulsion.cs: the Undertow pulling and draining its meter
             TickTwinRifle(dt);  // TwinGrenades.cs: the grenade tubes' cooldown, emptied with the rifle
             TickTankAlts(dt);   // TankAlts.cs: Double Barrel, Proximity Shells, Tear Gas
+            TickWinterfall(dt);  // Winterfall.cs: the Frost Lance hurled, landing, coming home
             TickBallLobs(dt);   // BallLob.cs: lobbed Fireballs, Waterballs and Earthballs landing
             TickSmokeShells(dt);  // GrenadeLauncher.cs: smoke clouds; the launcher refills when put away
             TickWindWaves(dt);  // WindClash.cs: Wind Clash's waves and Tempests
@@ -1882,7 +1883,7 @@ namespace Arena
             TickTide(dt);       // BloodBlast.cs: Crimson Tides gathering and rolling out
             TickBearClaws(dt);  // BearClaws.cs: the Bear Totem's chain, the Bear Rush's guard and cooldown
             TickLateAlts(dt);   // LateAlts.cs: the Alts of the weapons that had none
-            TickFrostStrikes(dt);  // FrostLance.cs: the Frost Lance's chain, chill and Absolute Zero
+            TickFrostStrikes(dt);  // FrostLance.cs: the Frost Lance's chain, crystals and chill
             TickGreat(dt);      // Greatsword.cs: the chain forgetting its place, who's on the blade
             TickArcKnuckles(dt);  // ArcKnuckles.cs, ArcKnucklesChain.cs: the Chain Fist, coming down out of the air
             TickStuckStars(dt);  // Ninja.cs: Shuriken stars falling out
@@ -2075,7 +2076,7 @@ namespace Arena
                     ClearBloodBlast(p);  // (BloodBlast.cs)
                 if ((p.Weapon.Id != WeaponId.WindClash || p.Downed) && (p.WcStep != 0 || p.WcTempestT > 0f))
                     ClearWindClash(p);  // (WindClash.cs)
-                if ((p.Weapon.Id != WeaponId.FrostLance || p.Downed) && (p.FlStep != 0 || p.FlZeroT > 0f || p.FlRime))
+                if ((p.Weapon.Id != WeaponId.FrostLance || p.Downed) && (p.FlStep != 0 || p.FlRime))
                     ClearFrostLance(p);  // (FrostLance.cs)
                 TickArcLock(p, dt);  // Arc Lightning's tags, chain and Forked Volley (ArcLock.cs)
                 if ((p.Weapon.Id != WeaponId.BurstSmg || p.Downed) && (p.SmgBurst || p.SmgShot != 0))
@@ -2188,7 +2189,7 @@ namespace Arena
                 else if (p.Weapon.Id == WeaponId.WyvernStaff)
                     TickWyvernStaff(p, dt);  // the gale, the Cinder meter, the breath; Fire is held, never a volley (WyvernStaff.cs)
                 else if (p.Weapon.Id == WeaponId.FrostLance)
-                    TickFrostLance(p, dt);  // the five-step chain (FrostLance.cs)
+                    TickFrostLance(p, dt);  // the four-step chain (FrostLance.cs)
                 else if (p.Weapon.Id == WeaponId.NeedleSwarm)
                     TickNeedleSwarm(p, dt);  // the siphon, the tendrils and the wrapped enemies; Fire is held, never a volley (NeedleSwarm.cs)
                 else if (p.Weapon.Id == WeaponId.EmbolusSpears)

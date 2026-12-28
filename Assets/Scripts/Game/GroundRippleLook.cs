@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The ground rippling where a weapon's slam lands (`GrSlam`: which ones). The arena is a program (Views/Arena/ArenaGlitch.cs), so one ring of its
+    /// The ground rippling where a weapon's slam or an Orbital Laser lands (`GrSlam`: which ones). The arena is a program (Views/Arena/ArenaGlitch.cs), so one ring of its
     /// floor turns to the hologram under it (dark, thin lines, lit squares) and runs out past the blow's reach like a shockwave, dying away from there, the
     /// floor whole again behind it. In the 3D view the squares heave as it passes. In the walls' colour: the coming boss's faction's (`Ink`, LayoutLook.cs).
     /// Drawing only.
@@ -16,7 +16,7 @@ namespace Arena
         const float GrPastWave = 1.15f;           // the Storm Hammer's: its own shockwave is already the reach
 
         /// A wave running out. It outlives the effect that started it (some last a quarter of a second), so it keeps its own age.
-        sealed class GrWave { public Effect Fx; public V2 At; public float Reach, Past, Age; }
+        sealed class GrWave { public Effect Fx; public V2 At; public float Reach, Past, Age, High; }
         readonly List<GrWave> grWaves = new List<GrWave>();
         Game grGame;
         float grClock;
@@ -24,7 +24,7 @@ namespace Arena
         static readonly FxKind[] GrKinds =
         {
             FxKind.BlastCut, FxKind.BoneSlam, FxKind.BumbleBurst, FxKind.FrostBurst, FxKind.HammerSlam, FxKind.HeartPulse, FxKind.Jab, FxKind.KatanaBurst, FxKind.KnuckleSlam,
-            FxKind.NodStep, FxKind.NunStep, FxKind.Ring, FxKind.StaffStep, FxKind.StoneSlam, FxKind.TitanSlam, FxKind.VgStep, FxKind.WyvernSlam,
+            FxKind.NodStep, FxKind.NunStep, FxKind.OrbitalLaser, FxKind.Ring, FxKind.StaffStep, FxKind.StoneSlam, FxKind.TitanSlam, FxKind.VgStep, FxKind.WyvernSlam,
         };
 
         /// On the floor, under everyone (DrawArenaContents).
@@ -52,7 +52,7 @@ namespace Arena
                         if (o.Fx == fx)
                             w = o;
                     if (w == null)
-                        grWaves.Add(w = new GrWave { Fx = fx, At = at, Reach = reach, Past = kind == FxKind.HammerSlam ? GrPastWave : GrPast });
+                        grWaves.Add(w = new GrWave { Fx = fx, At = at, Reach = reach, Past = kind == FxKind.HammerSlam ? GrPastWave : GrPast, High = kind == FxKind.OrbitalLaser ? GrOrbital : 1f });
                     w.Age = age;
                 }
             grWaves.RemoveAll(w => w.Age >= life);
@@ -83,10 +83,14 @@ namespace Arena
                     return fx.Pos2.X >= 1f;
                 case FxKind.TitanSlam:     // Golem Staff: the Golem's slams and Rally (the Titan's, an ultimate, reach further)
                     return fx.Pos2.X == 0f && reach < GrGolem;
+                case FxKind.OrbitalLaser:  // the strike: its ring leaves the floor corrupted behind it (Views/Arena/OrbitalCorrupt.cs)
+                    reach = OrbR(fx);
+                    age -= Game.OrbHitT;
+                    return !FxCalm;  // (Reduced effects: only what it leaves)
                 case FxKind.HeartPulse:    // Heart Flail: Smash
                     return fx.Pos2.Y == Game.HfFxSlam;
-                case FxKind.FrostBurst:    // Frost Lance: Avalanche Slam (Radius 4 marks it)
-                    reach = Game.FlSlamR;
+                case FxKind.FrostBurst:    // Frost Lance: Shatterquake (Radius 4 marks it; Winterfall throws up snow instead)
+                    reach = 100f;
                     return code == 4;
                 case FxKind.Ring:          // Twin Blades: Moonfall; Greatsword: the Crater
                     return reach > 60f && SameRgb(fx.Color, Game.TwinMoon) || reach > 60f && SameRgb(fx.Color, Game.GreatRingColor);
@@ -148,6 +152,7 @@ namespace Arena
                     return false;
             }
         }
+        const float GrOrbital = 1.9f;  // how much higher the Orbital Laser's ring heaves than a weapon's
         const float GrGolem = 150f;  // the Golem reaches 61, its Rally 100; the Titan 190
 
         /// How far into the ring a place `d` from the blow is: 0 at its back, 1 at its front; below 0: not in it.
@@ -212,7 +217,7 @@ namespace Arena
             return u >= 0f && FloorTileOnHole(mid.X, mid.Y, GrCell * 0.5f) ? -1f : u;
         }
 
-        static float GrLift(float u, GrWave w) => GrHeave * Mathf.Clamp(w.Reach / 120f, 0.6f, 1f) * GrStrength(w.Age) * Mathf.Sin(u * Mathf.PI);
+        static float GrLift(float u, GrWave w) => GrHeave * w.High * Mathf.Clamp(w.Reach / 120f, 0.6f, 1f) * GrStrength(w.Age) * Mathf.Sin(u * Mathf.PI);
 
         /// A flat box on the floor, or lifted `z` off it.
         void GrRect(float x, float y, float w, float h, float z, Rgba c)

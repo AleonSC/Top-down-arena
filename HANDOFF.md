@@ -339,6 +339,8 @@ The lobby fits about 8 class cards in a row before they get too small.
 - **The Arc Knuckles' 3D moves:** `Tools/Preview/knuckles.sh <every> <show> ...` (`combo chain air heavy counter hang`): each played in the real game, as a video and a sheet (`ONLYSHEET=1`, `KNZOOM`, `KNAIM`, `KNAT`, `CROP`).
 - **Ground slams:** `Tools/Preview/slams.sh <every> <frames> [<WeaponId> ...]`: each weapon's slam and the ground rippling under it, as a sheet and a video (`ONLYSHEET=1`, `REDUCED=1`); no weapons: all 18.
 - **The Mender's Bow's other looks:** `python Tools/Blender/weapon_bow_looks.py <folder>` (needs `bpy`), then `Tools/Preview/bowlooks.sh <folder> [<look> ...]`: each at rest, drawn, from the front and in play (`now`: today's).
+- **The Orbital Laser in the 3D view:** `Tools/Preview/orbital.sh <out> <s>,<s>,...` (a sheet at those times since its cast) or `<from>:<to>:<fps>` (a video too), through the real game; `ORBCAP=1` mastered,
+  `ORBROOM=1` the run's own crates, `WALLBOSS=<boss>` its arena, `REDUCED=1`. From above: `VIEW=top ORBITAL=<s> shot.sh x hud`.
 - **Finisher camera:** `Tools/Preview/finisher.sh <out> wave|<EnemyType> [<frames a second>]`: a wave's last kill or a boss's fall, without the camera move and with it side by side, to `out/<out>.mp4` (needs what `gpu.py` needs, plus ffmpeg).
 - **Light on figures:** `FIGSHOW=blast|beam FIGLIGHT=<strength, 0: none> GPU=1 VIEW=3d ZOOM=5.5 CAMAT=870,400 Tools/Preview/shot.sh <name> hud 3 0.5 2`, then `gpu.py <name> -o`.
 - **Walking:** `Tools/Preview/walk.sh <out> [<class>/<role>[/<WeaponId>] | <EnemyType>,...] [<every>[,<from>,<to>]]`: a player running, strafing, backing off, stopping, turning and running a circle in
@@ -434,7 +436,7 @@ The lobby fits about 8 class cards in a row before they get too small.
   drawn big), `NINJA=<weapon>` / `BLOOD=<weapon>` (like `KNIGHT=`), `MOUSE=x,y`, `AIMLINE=<px>` (mouse that far from
   you, with the aim line), `SOLO=1`, `INFO=1` (open the lobby's "!" connection popup), `BG=n` (also in `hud`: the
   arena background), `PICKCARDS=a,b,c` (picker: these three cards), `LOADOUT=role,kit,weapon,ability` / `ABILITY=n`
-  (click that ability key: picked, detail box, preview casting it) / `SHOWT=secs` (the lobby's live preview). The renderer is approximate (no text fields, faint seams in big
+  (click that ability key: picked, detail box, preview casting it) / `SHOWT=secs` (the lobby's live preview; `SHOWDRAW=<n>`: the last n steps drawn too, for looks that go by the frame before). The renderer is approximate (no text fields, faint seams in big
   circles, thin translucent lines look a few times brighter than in Unity; translucent UI and rimmed cards were fixed
   to match Unity in Oct 2026, so older preview PNGs look fainter); use it to check layout, then ask the owner to look
   in Unity.
