@@ -38,9 +38,9 @@ namespace Arena
             public bool Drawn;                // the Spirit Fan: that gust was drawn in
             public AbilityId Keeps; public float Keep, Swept = -9f; public int Presses;  // (NinjaUltimates.cs)
             // its Alt (NinjaAlts.cs): on, the move it's in is one, the throw was one; the Blast Ofuda out; the kunai's mark, and where it was itself
-            public bool AltOn, Alt, AltThrew;
-            public float AltKeep, AltFor, CharmAt = -9f, MarkT;
-            public Effect AltFx; public Zone Charm; public V2 Mark, MarkBy;
+            public bool AltOn, Alt, AltThrew, Charm;
+            public float AltKeep, AltFor, CharmAt = -9f, MarkAt = -9f;
+            public Effect AltFx; public V2 Mark, MarkBy;
         }
         readonly Dictionary<int, NjBody> njBodies = new Dictionary<int, NjBody>();
 
@@ -300,15 +300,13 @@ namespace Arena
             float gap = now - b.Threw;
             if (gap >= 0f && gap < 0.05f)
                 return;  // (the same volley)
+            b.AltThrew = s.Kind == Defs.BloodNeedle || s.Kind == Defs.BlastOfudaShot;
             if (gap < 0f || gap > 2.2f * p.Weapon.FireInterval)
                 b.Gap = 0f;
-            else
+            else if (!b.AltThrew)
                 b.Gap = b.Gap > 0f && Mathf.Abs(gap - b.Gap) < 0.35f * b.Gap ? (gap + b.Gap) * 0.5f : gap;
             b.Threw = now;
             b.Drawn = fan && s.Vel.Dot(from) < 0f;
-            b.AltThrew = s.Kind == Defs.BloodNeedle || s.Kind == Defs.BlastOfudaShot;
-            if (s.Kind == Defs.BloodNeedle)
-                b.Snap = -9f;  // (three at once: always the whole throw)
         }
 
         /// Which of its throws one leaving the hand at `when` is.
@@ -410,7 +408,7 @@ namespace Arena
             int role = Mathf.Min((int)p.Role, 2);
             bool swung = NjSwung(p), fresh = dt > 0.2f || dt < 0f;
             if (dt < 0f)
-                b.Threw = b.Took = b.Snap = now - 9f;  // (the clock began again)
+                b.Threw = b.Took = b.Snap = b.CharmAt = b.MarkAt = now - 9f;  // (the clock began again)
             if (fresh)
             {
                 b.Kind = 0; b.Wound = 0f; b.At = b.Set = now - 9f;
@@ -491,12 +489,6 @@ namespace Arena
             {
                 NjFrom(b);
                 b.Into = kind == 3 ? 0.05f : 0.035f;
-                if (kind == 1 && b.Alt && NjAltOf(p).Turns)  // (on round to the front, not back)
-                {
-                    b.Into = 0.12f;
-                    if (b.K.From[KtYaw] > 0f)
-                        b.K.From[KtYaw] -= 360f;
-                }
                 b.Kind = kind; b.Clip = clip; b.At = at; b.Set = now - Mathf.Min(dt, 0.017f);
             }
 
@@ -651,8 +643,8 @@ namespace Arena
                 return true;
             }
             NjTip(v, ref at, ref x);
-            if (b.Alt && b.Kind == 1 && NjAltOf(p) is NjAlt its)
-                at.x = Mathf.Min(at.x, its.Reach);
+            if (b.Alt && b.Kind == 1)
+                at.x = Mathf.Min(at.x, NjAltOf(p).Reach);  // (no further than its arms)
             if (arm > 0 && b.HandR > 0f)
             {
                 at = Vector3.Lerp(at, KtV(v, KtHand), b.HandR);

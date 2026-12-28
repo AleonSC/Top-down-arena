@@ -7,7 +7,6 @@ static partial class Shot {
   static bool NinjaClip(string name, Action frame) {
     var env = Environment.GetEnvironmentVariable("NINJACLIP"); if (env == null) return false;
     Func<string, string, string> var_ = (k, no) => Environment.GetEnvironmentVariable(k) ?? no;
-    var look = ""; if (env.Contains("@")) { int l = env.IndexOf('@'); look = env.Substring(l + 1, 1); env = env.Remove(l, 2); } typeof(ArenaApp).GetField("NjAltLook", BindingFlags.NonPublic | BindingFlags.Static).SetValue(null, look == "" ? null : look);
     var q = env.Split(','); string show = q[0].Split(':')[0], what = q[0].Split(':')[1]; int every = q.Length > 1 ? int.Parse(q[1]) : 1;
     const BindingFlags inst = BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance; var g = host.Game; g.Bot = false;
     g.Enemies.Clear(); g.Bullets.Clear(); g.Zones.Clear(); g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); g.Patches.Clear(); g.Props.Clear(); g.Minions.Clear(); g.Effects.Clear();
