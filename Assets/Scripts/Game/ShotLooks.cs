@@ -6,7 +6,7 @@ namespace Arena
     /// shot draws as before. Drawing only: the shots fly, hit and hurt exactly as they did.
     ///   Twin Rifle, Burst SMG   tracers: a bright head and a long thin streak
     ///   Railgun                 a heavy slug pushing rings of air ahead of it
-    ///   Pistol                  a heavier round with one ring of air
+    ///   Revolver                a brass magnum round with twin rifling trails (RevolverRoundLook.cs)
     ///   Scattergun              flechettes: hair-thin needles
     ///   Ice Shards (was Arcane Missiles)   faceted ice kites with a trail of glints (EmitFromShot)
     ///   lightning               flickering, re-forking bolts with a white-hot core (DrawJuicyBolt)
@@ -138,6 +138,9 @@ namespace Arena
                         PvFloor();
                     return;
                 }
+                case WeaponId.Revolver:
+                    RevolverRoundGlow(b);  // RevolverRoundLook.cs
+                    return;
                 case WeaponId.DoubleBarrel:
                     GlowDisc(b.Pos, 9f, c, 0.55f * DbPelletFade(b));  // (dims as the pellet's damage falls off)
                     return;
@@ -202,23 +205,22 @@ namespace Arena
                     Circle(b.Pos, 1.8f, Rgba.White.WithAlpha(0.5f + 0.5f * f), 8);
                     return true;
                 }
-                case WeaponId.Railgun:
                 case WeaponId.Revolver:
+                    DrawRevolverRound(b, dir, t);  // RevolverRoundLook.cs
+                    return true;
+                case WeaponId.Railgun:
                 {
-                    // A blunt round: a stretched body, a hot nose, and rings of air pushed ahead of it.
-                    bool rail = w.Value == WeaponId.Railgun;
-                    int rings = rail ? 3 : 1;
-                    for (int k = 0; k < rings; k++)
+                    // A blunt slug: a stretched body, a hot nose, and rings of air pushed ahead of it.
+                    for (int k = 0; k < 3; k++)
                     {
-                        float f = MathX.Fmod(t * 6f + k / (float)rings + b.Id * 0.13f, 1f);
+                        float f = MathX.Fmod(t * 6f + k / 3f + b.Id * 0.13f, 1f);
                         Arc(b.Pos - dir * (f * 26f), r + 5f + f * 9f, 1.8f, c.WithAlpha(0.5f * (1f - f)), 10, dir.Angle + MathX.Pi - 1f, 2f);
                     }
-                    float l = r * (rail ? 2.4f : 1.8f), h = r * 0.8f;
+                    float l = r * 2.4f, h = r * 0.8f;
                     SetColor(c);
                     Quad(b.Pos + dir * l + side * (h * 0.6f), b.Pos + dir * l - side * (h * 0.6f), b.Pos - dir * l - side * h, b.Pos - dir * l + side * h);
                     Circle(b.Pos + dir * (l * 0.7f), h * 0.7f, Rgba.White.WithAlpha(0.9f), 8);
-                    if (rail)
-                        Line(b.Pos - dir * (l + 30f), b.Pos - dir * l, h * 0.8f, c.WithAlpha(0.3f));
+                    Line(b.Pos - dir * (l + 30f), b.Pos - dir * l, h * 0.8f, c.WithAlpha(0.3f));
                     return true;
                 }
                 case WeaponId.Scattergun:

@@ -72,4 +72,13 @@ def bottle_flame():
     return q.add(claw([(10.6, 0, 0), (12.6, 0.2, 0.1), (15.6, 0, 0.3)], 1.3, FIREHOT, n=6, steps=4))
 
 
-def parts(): return dict(StoneSpear=stone_spear(), Grenade=grenade(), Senbon=senbon(), Caltrop=caltrop(), PaperCrane=paper_crane(), Bottle=bottle_bomb(), BottleFlame=bottle_flame())
+JADE = lit(0.25, 1.0, 0.5); JADEHOT = lit(0.85, 1.0, 0.9)
+
+
+def rev_magnum():
+    """The Revolver's round, 24 long: a gilt jacket on a brass base, a glowing groove round it, its nose a drop of green light."""
+    q = turned([(-11.0, 0.05, BRASSDK), (-11.0, 3.4), (-10.2, 4.2, GILT), (-7.0, 4.2), (-6.8, 3.7, JADE), (-5.2, 3.7), (-5.0, 4.3, GILT), (1.0, 4.3), (1.2, 4.6, BRASSDK), (2.2, 4.6), (2.4, 4.1, GILT), (6.0, 3.3), (8.2, 2.5, JADE), (10.6, 1.5, JADEHOT), (12.4, 0.6), (13.0, 0.03)], 16)
+    return q.add(*[tube([(-4.4, 4.2 * math.cos(a), 4.2 * math.sin(a)), (-1.8, 4.3 * math.cos(a + 0.4), 4.3 * math.sin(a + 0.4)), (0.8, 4.2 * math.cos(a + 0.8), 4.2 * math.sin(a + 0.8))], 0.42, on(JADE, 0.6), 4) for a in ang(5)]) if fine() else q
+
+
+def parts(): return dict(RevMagnum=rev_magnum(), StoneSpear=stone_spear(), Grenade=grenade(), Senbon=senbon(), Caltrop=caltrop(), PaperCrane=paper_crane(), Bottle=bottle_bomb(), BottleFlame=bottle_flame())

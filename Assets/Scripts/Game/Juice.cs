@@ -1048,6 +1048,11 @@ namespace Arena
                     // pouring into one spot (a boss under the whole team's fire) each one throws fewer, so the glow
                     // doesn't add up to a white blob.
                     float crowd = ImpactCrowd(s.Pos);
+                    if (s.Kind == Defs.HealerShot && ShotWeapon(s.Kind, s.Owner) == WeaponId.Revolver)
+                    {
+                        RevolverRoundHit(s, dir, crowd);  // RevolverRoundLook.cs
+                        break;
+                    }
                     int sparks = crowd < 3f ? 5 : crowd < 6f ? 2 : crowd < 10f ? 1 : 0;
                     if (crowd < 10f || juiceRng.Next(3) == 0)
                         AddPart(new Part { Kind = PSplash, Pos = s.Pos, Rot = dir.Angle, Life = 0.14f, Max = 0.14f, Size = r * 2.6f, Col = c });
