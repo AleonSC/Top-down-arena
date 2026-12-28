@@ -3,13 +3,16 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The basic enemies made in Blender (Docs/BlenderModels.md; Tools/Blender/basic.py, drawn by BlenderModel.cs) in the 3D view: the Grunt so
-    /// far, in place of the figure built in code (MsGrunt, SculptedEnemies.cs), with the same size and tells. F1, World: Blender basic enemies
-    /// switches between the two.
-    ///   its volley   its blaster is low while it walks, comes up level as it winds up, its coils lighting; the shots leave the three barrels
+    /// The basic faction made in Blender (Docs/BlenderModels.md; Tools/Blender/basic.py, drawn by BlenderModel.cs) in the 3D view: the Grunt and
+    /// the Sniper so far, in place of the figures built in code (MsGrunt, SculptedEnemies.cs; MsSniper, SculptedBasic.cs), with the same size
+    /// and tells. F1, World: Blender basic enemies switches between the two.
+    ///   the Grunt    its blaster is low while it walks, comes up level as it winds up, its coils lighting; the shots leave the three barrels
     ///                (a round's way from the muzzle: GunShotOf, GunMuzzle.cs), which flash, the breech kicks back, and it rocks with the
     ///                recoil; then the pack's vents glow and fade. The shot is known by its rounds, so it is the same on every screen.
-    /// Preview: `MODELSHEET=enemies:Grunt,Grunt~wind,Grunt~shot0.03,Grunt~shot0.2`; in the lobby, `shot.sh x lobby`.
+    ///   the Sniper   its rail rifle is across its chest while it walks, at its shoulder as it winds up, the coils charging and the scope glinting;
+    ///                the shot leaves the rails with a long flash and a hard kick, then it draws the bolt and lowers the rifle.
+    /// Preview: `MODELSHEET=enemies:Grunt,Grunt~wind,Grunt~shot0.03,Grunt~shot0.2` (Sniper too: ~shot0.52 is the bolt drawn; ~hold0.5/0.2: caught
+    /// between low and aiming); in the lobby, `shot.sh x lobby`.
     public partial class ArenaApp
     {
         static bool basicBlenderRead, basicBlender;
@@ -39,7 +42,7 @@ namespace Arena
         const float GruntFan = 0.22f;  // how far its outer barrels point to the side, as its shots do (GruntFire, BasicBrains.cs)
         static readonly Rgba GruntHot = new Rgba(1f, 0.93f, 0.66f), GruntFire1 = new Rgba(1f, 0.5f, 0.22f);
 
-        /// A Grunt as last drawn: where its three barrels end, and when it last fired.
+        /// A Grunt or a Sniper as last drawn: where its barrels end (a Sniper's one is the first), and when it last fired.
         class FoeGun
         {
             public readonly GunTip[] Tips = new GunTip[3];
@@ -147,16 +150,15 @@ namespace Arena
             return true;
         }
 
-        internal static string SniperModel = "SniperA";
         const float SniperFlash = 0.13f, SniperAim = 0.95f;  // seconds after its shot: the flash is out, the rifle comes down again (its bolt worked)
-        static readonly Vector3 SniperMuzzle = new Vector3(42f, 0f, 0.8f);
+        static readonly Vector3 SniperMuzzle = new Vector3(42.3f, 0f, 0.7f);  // (RAILS in basic.py)
         static readonly Rgba SniperHot = new Rgba(1f, 0.96f, 0.72f), SniperFire1 = new Rgba(1f, 0.78f, 0.26f);
 
-        /// The Sniper: its rifle across its chest as it walks; levelled to the shoulder as it takes aim, its glass glinting just before the shot;
-        /// thrown back by it, then the bolt worked by hand and the rifle down again.
+        /// The Sniper: its rail rifle across its chest as it walks; levelled at the shoulder as it takes aim, the coils charging and its scope
+        /// glinting; thrown back by the shot, then the bolt drawn by hand, the rails cooling, and the rifle down again.
         bool BmSniper(Enemy e, float t)
         {
-            bmM = BasicBlender ? BmModel.Get(SniperModel) : null;
+            bmM = BasicBlender ? BmModel.Get("Sniper") : null;
             if (bmM == null)
                 return false;
             bmLv = BossLevel >= 0 ? BossLevel : BmLevel;
@@ -175,17 +177,17 @@ namespace Arena
             BmCloth("cape", chest, V3(0f, 0f, 34f), V3(-4f * mv.X, -4f * mv.Y + 1.2f * swing, 0f) * amt + V3(3f * jolt, 0f, 0f), 0.5f + 0.6f * amt, t + e.Id, 1f + 0.04f * amt * Mathf.Abs(swing), 0.7f);
             float turn = 0.16f + 0.42f * aim - 0.10f * jolt;
             BmHang("helm", chest.Turn(V3(0f, 0f, 35.6f), 0.08f * aim - 0.12f * jolt, -turn + low * 0.22f * Mathf.Sin(t * 0.7f + e.Id), -0.10f * aim, V3(0f, 1.2f * aim, -0.8f * aim)), 0.3f);
-            if (bmM.Has("pad"))
-                for (int s = -1; s <= 1; s += 2)
-                {
-                    var pad = chest.Turn(Vector3.zero, 0f, 0f, 0.1f * s * jolt, V3(-0.2f, s * 11f, 32f));
-                    BmHang("pad", s > 0 ? pad : pad.Mirror(), 0.8f);
-                }
+            for (int s = -1; s <= 1; s += 2)
+            {
+                var pad = chest.Turn(Vector3.zero, 0f, 0f, 0.1f * s * jolt, V3(-0.2f, s * 11f, 32f));
+                BmHang("pad", s > 0 ? pad : pad.Mirror(), 0.8f);
+            }
 
             var gun = BmAt(Vector3.Lerp(V3(11.5f, 1.5f, 24f + Mathf.Abs(swing) * amt * 1.3f + 0.3f * breath), V3(13.5f - 4.2f * kick, 6f, 32.2f + 0.12f * wind * Mathf.Sin(t * 47f)), aim), -0.5f * low - 0.16f * kick, -0.62f * low + 0.03f * swing * amt * low, 0.25f * low);
             BmHang("rifle", gun);
             BmHang("bolt", gun.Turn(Vector3.zero, 0f, 0f, 0f, V3(-3.4f * work, 0f, 0f)), 0.3f);
-            bmHot = SniperHot.WithAlpha(Mathf.Clamp01(0.15f + 0.85f * Mathf.Max(wind, kick)));
+            float heat = shot < 0f ? 0f : 0.8f * Mathf.Clamp01(1f - shot / SniperAim);
+            bmHot = SniperHot.WithAlpha(Mathf.Clamp01(0.15f + 0.85f * Mathf.Max(wind * (0.85f + 0.15f * Mathf.Sin(t * 43f)), Mathf.Max(kick, heat))));
             BmHang("glass", gun, 0.3f);
             bmHot = default(Rgba);
             BmGrip(chest, 1, V3(0f, 9.6f, 31f), Vector3.Lerp(gun.At(V3(-3f, 0f, -4f)), gun.At(V3(-2.4f - 3.4f * work, 3.4f, 1.4f)), Mathf.Clamp01(work * 2.2f)), gun.Way(V3(0.17f, 0f, 1f)));
@@ -196,7 +198,7 @@ namespace Arena
             own.Tips[0] = new GunTip { Along = d.Dot(f), Across = f.X * d.Y - f.Y * d.X, Z = w.z };
             float flash = Mathf.Clamp01(1f - shot / SniperFlash);
             m3Bias = 2f;
-            if (shot >= 0f && flash > 0f)  // a long tongue ahead, one out of each side of the muzzle's brake
+            if (shot >= 0f && flash > 0f)  // a long white needle down its line, a tongue of fire round it, one out of each side of the rails
             {
                 float big = flash * (2f - flash);
                 for (int k = 0; k < 4; k++)
@@ -206,6 +208,7 @@ namespace Arena
                     MsSpike(at, at + v * (len * big), wide * big, SniperFire1, 5);
                     MsSpike(at, at + v * (0.7f * len * big), 0.7f * wide * big, SniperHot, 4);
                 }
+                MsSpike(at, at + way * (44f * big), 1.2f * big, SniperHot, 4);
                 MsGlow(at.x, at.y, at.z, 5f * big, 5f * big, 5f * big, SniperFire1.WithAlpha(0.35f * flash));
             }
             else if (wind > 0.3f && e.Winding)  // the glint off its glass: a thin cross of light, growing to the shot
@@ -230,14 +233,14 @@ namespace Arena
             tip = default(GunTip);
             at = V2.Zero;
             var foeGuns = Guns.Foes;
-            var from1 = b.Kind == Defs.SmallShot ? EnemyType.Grunt : EnemyType.Sniper;
+            var shooter = b.Kind == Defs.SmallShot ? EnemyType.Grunt : EnemyType.Sniper;
             if (b.Kind != Defs.SmallShot && b.Kind != Defs.FastShot || b.FromBoss || foeGuns.Count == 0)
                 return false;
             Enemy best = null;
             float near = FoeShotNear, ang = b.Vel.Angle;
             foreach (int id in foeGuns.Keys)
             {
-                if (!game.Enemies.TryGetValue(id, out var e) || e.Type != from1 || Mathf.Abs(MathX.WrapPi(ang - e.Facing)) > GruntFan + 0.3f)
+                if (!game.Enemies.TryGetValue(id, out var e) || e.Type != shooter || Mathf.Abs(MathX.WrapPi(ang - e.Facing)) > GruntFan + 0.3f)
                     continue;
                 float d = from.DistanceTo(e.Disp + V2.FromAngle(ang) * e.Radius);  // (EnemyShot starts it there)
                 if (d < near)
@@ -250,7 +253,7 @@ namespace Arena
                 return false;
             var own = foeGuns[best.Id];
             float side = MathX.WrapPi(ang - best.Facing);
-            tip = own.Tips[from1 != EnemyType.Grunt || Mathf.Abs(side) < GruntFan * 0.5f ? 0 : side > 0f ? 2 : 1];  // (the arena's angles turn the other way from the figure's y)
+            tip = own.Tips[shooter != EnemyType.Grunt || Mathf.Abs(side) < GruntFan * 0.5f ? 0 : side > 0f ? 2 : 1];  // (the arena's angles turn the other way from the figure's y)
             V2 f = V2.FromAngle(best.Facing);
             at = best.Disp + f * tip.Along + new V2(-f.Y, f.X) * tip.Across;
             if (PvLightBlocked(best.Disp, at))
@@ -259,23 +262,25 @@ namespace Arena
             return true;
         }
 
-        /// Juice.cs, a Grunt's round first seen: sparks and a puff of smoke off its barrel, and (once a volley) its light on the floor.
-        void OnGruntShot(Bullet b, GunShotSeen g)
+        /// Juice.cs, a Grunt's or a Sniper's round first seen: sparks and a puff of smoke off its barrel, and (once a volley) its light on the floor.
+        void OnFoeShot(Bullet b, GunShotSeen g)
         {
             V2 dir = b.Vel.Normalized();
+            bool sniper = b.Kind == Defs.FastShot;
+            Rgba fire = sniper ? SniperFire1 : GruntFire1;
             partZ = g.Z;
-            Sparks(g.Tip, GruntFire1, 3, 200f, 0.12f, 1.1f);
+            Sparks(g.Tip, fire, sniper ? 7 : 3, sniper ? 260f : 200f, 0.12f, 1.1f);
             float life = Rnd(0.35f, 0.55f);
             AddPart(new Part { Kind = PDust, Pos = g.Tip + dir * 3f, Vel = dir * Rnd(26f, 48f), Life = life, Max = life, Size = Rnd(3f, 4.5f), Col = SmokeCol });
             partZ = 0f;
-            if (juiceClock - gruntLit > 0.02f || g.Tip.DistanceTo(gruntLitAt) > 12f)
-                NoteMuzzleLight(g.Tip, GruntFire1, MuzzleLightReach * 0.8f);  // LightingLook.cs
-            gruntLit = juiceClock;
-            gruntLitAt = g.Tip;
+            if (juiceClock - foeLit > 0.02f || g.Tip.DistanceTo(foeLitAt) > 12f)
+                NoteMuzzleLight(g.Tip, fire, MuzzleLightReach * (sniper ? 1.1f : 0.8f));  // LightingLook.cs
+            foeLit = juiceClock;
+            foeLitAt = g.Tip;
         }
-        float gruntLit = -9f;
-        V2 gruntLitAt;
+        float foeLit = -9f;
+        V2 foeLitAt;
 
-        const float FoeShotNear = 16f;  // px: how far from a Grunt's edge a round may start and still be its (a guest sees it a little late)
+        const float FoeShotNear = 16f;  // px: how far from its shooter's edge a round may start and still be theirs (a guest sees it a little late)
     }
 }

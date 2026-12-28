@@ -1,4 +1,4 @@
-"""The basic enemies in Blender: the Grunt so far (a run's first shooter, and the loadout preview's target dummies).
+"""The basic faction in Blender, the Grunt (a run's first shooter, and the loadout preview's target dummies) and the Sniper so far.
 `Tools/Blender/build.sh basic [Grunt]` writes Assets/Resources/Models/<Name>.bytes; posed by Game/Views/Models/BasicBlender.cs.
 
 Groups (the pose code places them; what stands is where it was modelled, the rest round its own joint; one side's parts are the +y side's, mirrored
@@ -8,7 +8,9 @@ for the other):
   sleeve                      24 long along x, its weight past the elbow (BmSleeve); glove: from the wrist along x, shut round a rod along y
   pad                         a shoulder's, round its middle
   Grunt   blaster (along x, held at 0; its three barrels end at MUZZLES), breech (the block that kicks back as it fires), coils (the lights round its
-          barrels), vents (the lights in its pack), core (the light on its chest)"""
+          barrels), vents (the lights in its pack), core (the light on its chest)
+  Sniper  cape (off its left shoulder, its weight how far down it hangs), rifle (along x, held at 0; its rails end at RAILS), bolt (the block it draws
+          back after a shot), glass (what lights up: the scope's glass, the coils, the light between the rails)"""
 from squall import *
 import squall
 
@@ -207,10 +209,9 @@ def grunt():
 # --- The Sniper -----------------------------------------------------------------------------------------------------------------
 
 YEL = Mat(0.97, 0.80, 0.235, 0.55); YELLT = Mat(1.0, 0.93, 0.56, 0.7); OCH = Mat(0.635, 0.465, 0.140, 0.2); OCHDK = Mat(0.330, 0.235, 0.090, 0.15)  # its yellow: paint, then dyed cloth
-SAND = Mat(0.560, 0.500, 0.365, 0.08); SANDDK = Mat(0.300, 0.265, 0.200, 0.08); COAL = Mat(0.150, 0.150, 0.170, 0.12); COALLT = Mat(0.265, 0.262, 0.285, 0.14); COALDK = Mat(0.070, 0.070, 0.085, 0.1)
-WALNUT = Mat(0.420, 0.245, 0.130, 0.45); WALNUTDK = Mat(0.235, 0.130, 0.075, 0.35); BRASS = Mat(0.93, 0.69, 0.29, 0.85); LENS = lit(1.0, 0.86, 0.36); BLUED = Mat(0.215, 0.240, 0.305, 0.9)
+COALLT = Mat(0.265, 0.262, 0.285, 0.14); COALDK = Mat(0.070, 0.070, 0.085, 0.1); LENS = lit(1.0, 0.86, 0.36)
 
-def lens(at, way, r, m=GUN, rim=BRASS):
+def lens(at, way, r, m=GUN, rim=STEEL):
     """A glass in its ring, lit."""
     q = lathe([(-1.2, r * 1.15), (0.5, r * 1.22), (0.9, r * 1.05), (0.6, r * 0.9)], m.but(bias=1.2), 17, True, False, 6).aim(at, way); at, way = np.array(at, float), unit(way)
     q.add(ball((0, 0, 0), (0.45, r * 0.92, r * 0.92), LENS.but(bias=2.0), 13, 6).aim(at + way * 0.45, way))
@@ -223,89 +224,6 @@ def pouches(q, places, z=18.2, m=WEB, dk=WEBDK):
     T = q.tree()
     for a in places: at, out = spot(T, a, z); o = (out[0], out[1], 0); q.add(box((0, 0, 0), (1.3, 1.6, 1.8), m.but(bias=0.7), 0.5).aim(at + out * 0.8, o), box((0.3, 0, 1.0), (1.2, 1.7, 0.75), dk.but(bias=1.2), 0.3).aim(at + out * 0.8, o))
     return q
-def round_(at, way, s=1.0, tip=YELLT):
-    """One big cartridge."""
-    return lathe([(-1.9, 0.62), (-1.6, 0.75), (0.7, 0.72), (1.2, 0.45), (2.6, 0.05)], on(BRASS, 2.2), 8, True, False, 4).paint(lambda c, w: w if c[0] < 0.95 else on(tip, 2.2)).scale(s).aim(at, way, (1, 0, 0) if abs(unit(way)[0]) < 0.9 else (0, 0, 1))
-def wrapped(m, dk, r0=3.4, r1=2.7, band_=None):
-    """A sleeve bound with cloth from the elbow down."""
-    q = squall.sleeve(m, dk, r0, r1)
-    if far(): return q
-    q.add(lathe([(14.4, r1 * 1.02), (14.8, r1 * 1.22), (21.0, r1 * 1.12), (21.4, r1 * 0.95)], (band_ or dk).but(bias=0.5), 14, False, False))
-    if fine(): q.add(*[hoop((x, 0, 0), (1, 0.18 * (-1) ** i, 0), r1 * (1.24 - 0.02 * i), 0.24, on((band_ or dk).mix(HOT, 0.12, glow=False), 1.0), 14, 4) for i, x in enumerate((15.8, 17.3, 18.8, 20.2))])
-    return q
-def gaiter(m, bind, edge):
-    """A shin in a wrapped gaiter, a pad on the knee."""
-    q = lathe([(0.0, 2.7), (2.4, 3.05), (5.0, 2.7), (8.1, 2.35)], m, 13, not far(), not far(), 5)
-    if far(): return q
-    q.add(ball((-0.5, 0, 2.3), (2.3, 2.6, 1.7), on(edge, 0.7), 11, 6))
-    if fine(): q.add(*[hoop((x, 0, 0), (1, 0, 0.2 * (-1) ** i), r, 0.36, on(bind, 0.8), 15, 4) for i, (x, r) in enumerate(((3.4, 3.0), (4.7, 2.85), (6.0, 2.7), (7.2, 2.55)))])
-    return q
-def rags(T, rowz, n, a, ms, seed, long=5.4, wide=1.25, off=0.35):
-    """Strips of cloth sewn on a sheet in rows, a loose end each."""
-    q = Part()
-    for i, z in enumerate(rowz):
-        for j in range(R(n, 5)):
-            t = a[0] + (a[1] - a[0]) * (j + 0.5 * (i % 2) + 0.25 + 0.4 * rnd(i, j, seed)) / R(n, 5); p, o = spot(T, t, z, off); o = unit((o[0], o[1], 0.12)); side = unit(np.cross((0, 0, 1), o)); L = long * (0.7 + 0.6 * rnd(j, i, seed + 1)); w = wide * (0.7 + 0.6 * rnd(j, i, seed + 2)); tw = 0.5 * (rnd(j, i, seed + 3) - 0.5)
-            k = 3 if fine() else 2; G = [[p + side * (sx * w * (1 - 0.65 * v) + tw * L * v) + o * (0.15 + 1.5 * v ** 0.8 * (0.5 + rnd(j, i, seed + 4))) + np.array((0, 0, -L * v)) for sx in (-1, 1)] for v in np.linspace(0, 1, k)]
-            m = ms[int(rnd(i, j, seed + 5) * len(ms)) % len(ms)]; q.add(surf(np.array(G), on(m, 0.6), 0.2, on(m.mix(COALDK, 0.4), 0.3), False, p - o * 9))
-    return q
-def barrel(x0, x1, r0, r1, m=BLUED, z=0.8): return lathe([(x0, r0), (x1, r1)], m, 12, False, False, 5).move(0, 0, z)
-
-
-def sniperA():
-    """The hooded marksman: a ragged cape sewn with strips of cloth, a deep hood with one lit glass in it, a bandolier of long rounds; a bolt rifle in
-    walnut and blued steel, its barrel bound with rag."""
-    def chest():
-        q = torso(COAL); T = q.tree()
-        if far(): return q.add(laid(T, [(33.0, -0.8, 0.8), (25.0, -0.9, 0.9)], SANDDK, 0.8, 1.0, 7, 4), strap(T, [(1.1, 33.0), (0.0, 26.5), (-1.1, 21.0)], 1.5, BRASS, 0.9, 6))
-        q.add(laid(T, [(33.4, -0.78, 0.78), (29.0, -1.12, 1.12), (22.0, -0.92, 0.92)], SANDDK, 0.75, 1.0, 13, 6, 0.5, 0.0, WEBDK, 0.3)); P = q.tree()           # a canvas vest
-        q.add(strap(P, [(1.15, 33.4), (0.66, 30.2), (0.12, 26.6), (-0.42, 23.2), (-1.1, 20.4)], 1.7, WEB, 0.6, 18, 1.8, WEBDK)); Pb = q.tree()
-        for a, z in ((0.92, 31.9), (0.72, 30.5), (0.52, 29.2), (0.32, 27.9), (0.12, 26.6), (-0.10, 25.3), (-0.32, 24.0), (-0.56, 22.8)): at, out = spot(Pb, a, z); q.add(round_(at + out * 0.75, (0.12, 0.42, 0.9), 0.95))
-        n = R(26, 11); A = np.arange(n) * tau / n  # a scarf in three rolls
-        for z, r, th in ((35.2, 5.6, 1.35), (36.9, 5.0, 1.25)): q.add(tube([((r - 0.3) * math.cos(t) - 0.2 + 0.7 * max(0, math.cos(t)), (r + 0.5) * math.sin(t), z + 0.35 * math.sin(3 * t + z) - 0.8 * math.cos(t)) for t in A], th, OCH.but(bias=0.6), 7, closed=True, up=(0, 0, 1)))
-        if fine(): q.add(rivets(P, [(s * 0.86, z) for s in (-1, 1) for z in (31.0, 24.0)], 0.42, BRASS, 2.0))
-        return q
-    def hips():
-        q = slim(COAL); q.add(band(18.6, 5.9, 7.6, 1.2, 0.7, WEBDK.but(bias=0.6), 2.1, 24))
-        if not far(): pouches(q, (0.55, -0.55, 1.45, -1.45)); q.add(box((6.7, 0, 18.6), (0.5, 1.5, 1.2), on(BRASS, 1.8), 0.3))
-        return q
-    def cape():
-        prof = [(0, 37.0, 4.8, 6.2, -0.5), (0.10, 34.6, 7.6, 11.2, -0.7), (0.24, 30.0, 9.2, 13.6, -1.0), (0.6, 18.0, 11.4, 14.6, -2.2), (1, 6.5, 13.4, 16.2, -3.8)]
-        g = drape(prof, rows(9, 3), R(46, 14), 0.24, 7.3, 13, 0.06, (0.9, 1.8), 0.4); q = opened(g, OCH, OCHDK, max(3, R(9, 3)), COALDK, 0.36)
-        T = surf(q.edge, OCH, 0.0, None, False, middle(g)).tree()
-        if far(): return q
-        q.add(rags(T, (33.0, 28.6, 24.0, 19.4, 15.0) if fine() else (31.0, 22.0), 15, (1.45, tau - 1.45), (OCH.mix(YEL, 0.35), OCH, OCHDK, SAND, OCH.mix(YEL, 0.6)), 3))
-        return q
-    def helm():
-        q = hood(OCH, VOID, YEL.mix(OCH, 0.25), 0.97, tip=((-6.4, 0, 6.6), (-10.2, 0, 6.6), (-12.8, 0, 3.6)), brow=1.1, trim_r=0.55); T = q.tree()
-        q.add(ball((2.4, 0, -2.6), (4.2, 5.0, 4.6), COALLT, 14, 8))                                                     # its mask, wound
-        q.add(lens((6.4, 2.1, 0.9), (1, 0.10, 0.18), 2.15))
-        if not far(): q.add(*[tube([(6.2 - 0.09 * y * y, y, z + 0.10 * y) for y in np.linspace(-4.2, 4.2, R(9, 5))], 0.55, on(COALLT.mix(SAND, 0.25 * i), 0.8), 5) for i, z in enumerate((-2.0, -3.3, -4.6))], box((6.0, -2.4, 0.9), (0.3, 1.25, 0.3), on(LENS.mix(OCHDK, 0.35, glow=True), 2.0)))
-        if fine():
-            c = Part()
-            for i in range(17): a = 0.55 + rnd(i, 4) * (pi - 1.1); x = 4.6 - 8.6 * rnd(i, 5); o = unit((0.15, math.cos(a), math.sin(a))); hit = touch(T, (x, 30 * o[1], 0.8 + 30 * o[2]), (x, 0, 0.8)); p, n_ = hit; sd = unit(np.cross(n_, (1, 0, 0.4))); L = 2.6 + 2.4 * rnd(i, 6); m = (OCH.mix(YEL, 0.5), OCHDK, SAND)[i % 3]; c.add(surf(np.array([[p + n_ * 0.3 + sd * w * 0.8 + np.array((-0.4, 0, 0)) * 0 for w in (-1, 1)], [p + n_ * 1.1 + sd * w * 0.3 + np.array((-L, 0, -L * 0.35)) for w in (-1, 1)]]), on(m, 0.7), 0.2, on(m, 0.4), False, p - n_ * 9))
-            q.add(c)
-        return q
-    def rifle():
-        if far(): return box((-6.4, 0, -0.8), (5.6, 1.1, 1.8), WALNUT).add(box((3.0, 0, 0.2), (5.0, 1.4, 1.7), WALNUTDK), barrel(6, 40.6, 1.15, 1.0), box((39.0, 0, 0.8), (2.0, 1.6, 1.4), GUNDK), box((1.6, 0, 4.2), (5.4, 1.2, 1.2), GUN))
-        stock = loft([(-12.8, -1.7, 2.9, 1.15), (-9.0, -1.4, 2.5, 1.15), (-5.4, -0.9, 1.5, 1.05), (-2.6, -0.5, 1.5, 1.15), (0.5, -0.2, 1.8, 1.45), (12.0, 0.0, 1.55, 1.4), (17.0, 0.2, 1.1, 1.15)], WALNUT, 14).warp(lambda x, y, z: (z, y, x)); q = orient_out(stock, (2, 0, -0.5))
-        q.add(box((-13.2, 0, -1.7), (0.5, 1.2, 2.9), RUBBER, 0.25), box((2.4, 0, 1.4), (5.4, 1.25, 1.0), BLUED, 0.35), barrel(7.6, 38.4, 1.15, 0.85), box((-8.0, 0, 1.5), (2.6, 0.9, 0.7), WEB.but(bias=0.8), 0.3))
-        q.add(tube([(-2.2, 0, -1.2), (-3.4, 0, -5.4)], [1.2, 1.0], WALNUTDK, 8, up=(0, 1, 0)), box((2.6, 0, -2.6), (1.7, 0.9, 1.5), GUNDK, 0.3))
-        q.add(lathe([(38.0, 0.9), (38.2, 1.7), (39.4, 1.75), (39.6, 1.2), (40.2, 1.2), (40.4, 1.7), (41.6, 1.6), (41.7, 0.8), (40.6, 0.7), (40.6, 0.05)], GUNDK, 13, False, False, 6).move(0, 0, 0.8))   # the muzzle's brake
-        q.add(lathe([(-5.6, 1.35), (-5.2, 1.6), (-3.4, 1.5), (-2.8, 1.05), (4.2, 1.05), (5.2, 1.7), (8.2, 1.8), (8.4, 1.4)], GUNDK, 15, True, False).move(0, 0, 4.7), *[box((x, 0, 3.0), (0.6, 0.6, 1.0), GUN, 0.15) for x in (-1.6, 3.0)])
-        if fine():
-            q.add(tube([(1.4, 0, 5.7), (1.4, 0, 7.0)], [0.75, 0.75], on(GUN, 1.2), 7, up=(1, 0, 0)), *[hoop((x, 0, 4.7), (1, 0, 0), r, 0.22, on(BRASS, 1.6), 15, 4) for x, r in ((-3.4, 1.55), (8.2, 1.8))], hoop((-0.4, 0, -2.6), (0, 1, 0), 1.25, 0.25, on(GUN, 0.6), 13, 4))
-            for x in (13.0, 16.4, 23.0, 25.2, 27.4): q.add(lathe([(-1.1, 1.35), (-0.5, 1.6), (0.6, 1.55), (1.1, 1.3)], (OCH if int(x) % 2 else SAND).but(bias=0.9), 11, False, False).aim((x, 0, 0.8), (1, 0.12, 0.10)))    # rag round the barrel
-            for x, y in ((27.6, 1.0), (24.4, -1.0)): q.add(surf([[(x + 0.5 * k - 0.6 * v, y * (1.2 + 0.8 * v), 0.2 - 4.6 * v) for k in (-1, 1)] for v in (0, 0.5, 1)], on(OCH, 0.8), 0.15, on(OCHDK, 0.6), False, (x, 0, 0)))
-            q.add(*[tube([(33.4, s * 0.9, 0.0), (22.0, s * 1.7, -1.2)], [0.45, 0.4], on(GUNDK, 0.8), 5) for s in (-1, 1)], hoop((33.6, 0, 0.8), (1, 0, 0), 1.2, 0.34, on(GUN, 0.8), 13, 4))  # its bipod folded back
-        return q
-    def bolt_():
-        q = tube([(-2.4, 0, 1.9), (1.0, 0, 1.9)], [0.75, 0.75], STEEL.but(bias=1.0), 8); return q if far() else q.add(tube([(-1.8, 0.4, 1.9), (-2.2, 2.4, 1.5), (-2.4, 3.4, 0.7)], [0.42, 0.38, 0.38], on(STEEL, 1.6), 6), ball((-2.45, 3.6, 0.5), 0.72, on(STEEL, 2.0), 8, 5))
-    def glass(): return ball((8.3, 0, 4.7), (0.45, 1.35, 1.35), LENS.but(bias=2.2), 11, 6)
-    return dict(hips=hips(), chest=chest(), cape=cape(), helm=helm().move(1.4, 0, 41.6), thigh=trouser(7.5, 3.6, 3.0, COAL), shin=gaiter(COAL, SAND, WEB), boot=boot(WEBDK, RUBBER, None, 0.94), sleeve=wrapped(COALLT, SANDDK, 3.5, 2.7, SAND), glove=closed(WEBDK, None),
-                rifle=rifle(), bolt=bolt_(), glass=glass()), dict(cape=hang(33.0, 7.0), sleeve=past_elbow())
-
-
 def diamond(a): return 1 + 0.105 * math.cos(4 * a) + 0.05 * math.cos(2 * a)
 def swept(fn):
     """A helmet's heights and outline swapped for another's while `fn` builds."""
@@ -314,7 +232,10 @@ def swept(fn):
     finally: corner, HR, HX, HZ = was
 
 
-def sniperB():
+RAILS = (42.3, 0.0, 0.7)  # where its rifle's rails end (BasicBlender.cs marks it: SniperMuzzle)
+
+
+def sniper():
     """The recon trooper: slim yellow plate over a dark suit, a pointed helmet with three glasses on a ring, a long mantle off one shoulder; a rail rifle
     with its coils alight."""
     def chest():
@@ -385,69 +306,8 @@ def armplate():
     q.add(lathe([(14.6, 2.6), (14.9, 3.3), (18.4, 3.4), (21.2, 3.0), (21.5, 2.4)], YEL.but(bias=0.5), 15, False, False)); return q.add(*[hoop((x, 0, 0), (1, 0, 0), r, 0.3, on(STEEL, 1.0), 16, 4) for x, r in ((14.9, 3.35), (21.1, 3.05))], ball((12.0, 0, -2.2), (2.1, 2.1, 1.5), on(OCHDK, 0.7), 10, 6)) if fine() else q
 
 
-def sniperC():
-    """The longshot drifter: a poncho cut to a diamond, a wide hat with its brim to a point, a scarf over its face and one glass alight under the brim;
-    a long lever rifle in brass and walnut, a telescope down the whole of its barrel."""
-    PON = OCH.mix(YEL, 0.30); STRIPE = COALDK.mix(OCHDK, 0.3); CREAM = Mat(0.86, 0.78, 0.60, 0.1); FELT = Mat(0.300, 0.215, 0.140, 0.12); FELTDK = Mat(0.165, 0.115, 0.080, 0.1)
-    def chest():
-        q = torso(COALLT); T = q.tree()
-        if far(): return q
-        q.add(strap(T, [(-1.15, 33.4), (-0.4, 27.6), (0.5, 22.4), (1.1, 20.0)], 1.5, WEB, 0.5, 14, 1.4, WEBDK)); return q
-    def hips():
-        q = slim(COAL); q.add(band(18.4, 5.9, 7.6, 1.5, 0.8, WEB.but(bias=0.6), 2.1, 24)); T = q.tree()
-        if far(): return q
-        q.add(box((6.9, 0, 18.4), (0.5, 1.9, 1.5), on(BRASS, 1.8), 0.4))
-        for i in range(18 if fine() else 8): a = 0.45 + (tau - 0.9) * (i + 0.5) / (18 if fine() else 8); at, out = spot(T, a, 18.4); q.add(round_(at + out * 0.5, (0, 0, 1), 0.8, CREAM))
-        at, out = spot(T, -1.35, 17.0); q.add(box((0, 0, 0), (1.4, 1.9, 3.2), WEBDK.but(bias=0.7), 0.6).aim(at + out * 1.0 + (0, 0, -2.4), (out[0], out[1], 0.15)))
-        return q
-    def cape():  # the poncho: a diamond from above, its points ahead and behind
-        n, k = R(52, 16), rows(9, 3, 0.95); g = []
-        for u in k:
-            row = []
-            for j in range(n):
-                a = tau * j / n; pt = abs(math.cos(a)) ** 1.6; top = 37.0 + 0.2 * math.cos(a); foot = 24.5 - 11.5 * pt - (3.0 if math.cos(a) < 0 else 0) * pt; v = u ** 0.85; rx = np.interp(u, [0, 0.12, 0.35, 0.7, 1], [4.6, 6.6, 9.0, 10.6, 11.6]); ry = np.interp(u, [0, 0.12, 0.35, 0.7, 1], [5.6, 9.8, 13.4, 14.6, 15.4]); f = 1 + 0.045 * math.sin(9 * a + 0.8) * ss(0.2, 1, u)
-                row.append((rx * f * math.cos(a) - 0.5 - (1.2 * u if math.cos(a) < 0 else 0), ry * f * math.sin(a), top + (foot - top) * v))
-            g.append(row)
-        g = np.array(g); q = surf(g, PON, 0.6, None if far() else STRIPE, True, middle(g), wall=CREAM); c = n
-        for i in range(len(k) - 1):
-            for j in range(n):
-                w = k[i + 1]; zig = (j % 4 in (0, 1)); q.m[i * c + j] = CREAM if i == len(k) - 2 else STRIPE if len(k) > 5 and (i == len(k) - 3 or i == len(k) - 5 and zig) else YEL.mix(OCH, 0.2) if len(k) > 5 and i == len(k) - 4 else PON
-        if fine(): q.add(hem(np.concatenate([g, g[:, :1]], 1), 0.36, on(CREAM, 0.7), out=0.1))
-        if best():
-            for j in range(0, n, 2): p = g[-1][j]; q.add(tube([p, p + np.array((0.25 * math.cos(tau * j / n), 0.25 * math.sin(tau * j / n), -1.7))], [0.2, 0.3], on(CREAM, 0.6), 3, least=3, up=(1, 0, 0)))
-        m = R(26, 11); A = np.arange(m) * tau / m
-        for z, r, th in ((36.6, 5.8, 1.5), (38.4, 5.2, 1.3)): q.add(tube([((r - 0.2) * math.cos(t) + 0.6 * max(0, math.cos(t)), (r + 0.4) * math.sin(t), z + 0.35 * math.sin(3 * t + z) - 0.7 * math.cos(t)) for t in A], th, YEL.mix(OCH, 0.35).but(bias=0.6), 7, closed=True, up=(0, 0, 1)))
-        if not far():  # the scarf's tails down its back
-            for y, L in ((2.4, 15.0), (-1.8, 11.0)): U = np.linspace(0, 1, 7); q.add(surf(np.array([[(-6.4 - 6.0 * u ** 0.8, y + sx * (1.5 + 0.7 * u) + 1.2 * math.sin(3 * u + y), 37.0 - L * u ** 1.2) for sx in (-1, 1)] for u in U]), on(YEL.mix(OCH, 0.30), 0.7), 0.3, on(OCH, 0.6), False, (4, 0, 24)))
-        return q
-    def helm():
-        q = ball((0.4, 0, 0.4), (6.4, 6.0, 7.2), COALDK, 16, 10); q.add(ball((1.0, 0, -2.6), (6.2, 6.1, 4.6), YEL.mix(OCH, 0.35), 16, 8))    # its scarf up over its nose
-        if not far(): q.add(*[tube([(1.0 + 6.35 * math.cos(a), 6.25 * math.sin(a), z + 0.5 * math.sin(a * 2)) for a in np.linspace(-1.5, 1.5, R(13, 6))], 0.4, on(OCH, 0.8), 5) for z in (-1.0, -2.8, -4.4)])
-        q.add(lens((6.7, 1.9, 1.7), (1, 0.12, 0.25), 1.9)); q.add(box((6.4, -2.3, 1.6), (0.3, 1.2, 0.32), on(LENS, 2.0)))
-        n, st = R(40, 12), R(6, 3); hat = Part(); z = lambda a, r: 0.055 * max(0, r - 7) ** 1.55 * (abs(math.sin(a)) ** 1.5 * 2.2 - 0.25) + 0.10 * max(0, r - 7) * max(0, math.cos(a)); Rm = lambda a: 13.0 * (1 + 0.13 * math.cos(4 * a) + 0.05 * math.cos(2 * a))
-        G = np.array([[(r * math.cos(a), r * math.sin(a) * 0.96, z(a, r)) for a in np.arange(n) * tau / n for r in (6.6 + (Rm(a) - 6.6) * v,)] for v in np.linspace(0, 1, st)]); hat.add(surf(G, FELT, 0.6, FELTDK, True, (0, 0, -40), wall=FELTDK))
-        if not far(): hat.add(tube(G[-1] - (0, 0, 0.25), 0.42, on(YEL, 0.7), 5, closed=True, up=(0, 0, 1)))
-        crown = [(0.0, 0, 6.9, 6.6, 2.0), (3.2, 0, 6.7, 6.2, 2.1), (6.6, -0.1, 6.2, 5.4, 2.2), (8.2, -0.2, 5.2, 4.3, 2.2), (8.7, -0.2, 3.0, 2.2, 2.2)]; hat.add(loft([(z_, x, a, b, p) for z_, x, a, b, p in crown], FELT, 22, False, True).warp(lambda x, y, z_: (x, y, z_ - 1.7 * ss(4.5, 8.7, z_) * math.exp(-(y / 1.7) ** 2) - 0.9 * ss(3, 8, z_) * ss(1.5, 6.5, x) + 0.0)))
-        hat.add(lathe([(-1.15, 6.85), (-0.9, 7.25), (0.9, 7.15), (1.15, 6.75)], YEL.but(bias=0.8), 24, False, False, 8).turn('y', -pi / 2).scale(1, 0.95, 1).move(0, 0, 1.7))
-        if fine(): hat.add(*[round_((7.05 * math.cos(a), 6.65 * math.sin(a), 2.1), (0, 0, 1), 0.8, CREAM) for a in (1.0, 1.25, 1.5)], box((0, 0, 0), (0.4, 1.0, 1.1), on(BRASS, 2.0), 0.25).aim((7.3, 0, 1.7), (1, 0, 0)), surf([[(-1.0 - 6.0 * u, -7.2 - 2.0 * u + k * (0.5 + 1.0 * math.sin(pi * u)), 2.2 + 6.4 * u + k * (0.4 + 0.5 * math.sin(pi * u))) for k in (-1, 1)] for u in np.linspace(0, 1, 6)], on(CREAM, 1.2), 0.2, on(CREAM, 1.0), False, (0, 0, 2)))
-        return q.add(hat.turn('y', -0.20).move(-0.6, 0, 5.2))
-    def rifle():
-        if far(): return box((-7.0, 0, -1.0), (5.4, 1.1, 1.9), WALNUT).add(box((1.6, 0, 0.2), (4.6, 1.3, 1.9), BRASS), box((12.0, 0, -0.2), (6.4, 1.2, 1.2), WALNUT), barrel(6, 43.0, 1.2, 1.05), box((14.0, 0, 3.9), (17.0, 0.7, 0.7), BRASS))
-        stock = loft([(-13.4, -2.2, 3.1, 1.15), (-9.0, -1.7, 2.5, 1.2), (-4.6, -0.6, 1.4, 1.1), (-2.6, -0.2, 1.6, 1.25)], WALNUT, 14).warp(lambda x, y, z: (z, y, x)); q = orient_out(stock, (-8, 0, -1.2)); q.add(box((-13.7, 0, -2.2), (0.45, 1.25, 3.2), BRASS.but(bias=0.8), 0.25))
-        q.add(box((1.6, 0, 0.2), (4.6, 1.3, 2.0), BRASS.but(bias=0.4), 0.35), orient_out(loft([(6.0, -0.3, 1.5, 1.35), (17.0, -0.2, 1.35, 1.25), (18.2, -0.1, 1.0, 1.0)], WALNUT, 14).warp(lambda x, y, z: (z, y, x)), (12, 0, -0.2)))
-        q.add(lathe([(6.0, 1.25), (43.0, 1.05), (43.0, 0.65), (41.0, 0.55), (41.0, 0.05)], BLUED, 8, False, False, 5).move(0, 0, 1.2), tube([(18.0, 0, -0.7), (38.0, 0, -0.5)], [0.85, 0.8], BLUED, 9), *[box((x, 0, 0.3), (0.7, 1.35, 1.75), BRASS.but(bias=0.8), 0.25) for x in (18.4, 28.0, 37.4)])
-        q.add(lathe([(-5.8, 1.15), (-5.4, 1.35), (-4.4, 1.25), (-4.0, 0.85), (30.0, 0.85), (30.4, 1.2), (32.4, 1.25), (32.6, 0.95)], BRASS, 13, True, False).move(0, 0, 4.3), *[box((x, 0, 3.1), (0.55, 0.6, 0.9), GUN, 0.15) for x in (0.0, 27.0)])   # the telescope
-        if fine(): q.add(*[hoop((x, 0, 4.3), (1, 0, 0), 0.95, 0.22, on(BRASS, 1.6), 13, 4) for x in (6.0, 12.0, 20.0)], tube([(42.2, 0, 2.2), (42.4, 0, 3.4)], [0.35, 0.2], on(BRASS, 1.4), 5, up=(1, 0, 0)), *[stud((x, s * 1.3, 0.4), (0, s, 0), 0.4, STEEL, 2.0) for x in (-1.2, 4.2) for s in (-1, 1)], hooped(1.4, section(1.2, 0.3, 0.12), OCH.but(bias=0.8), 13).move(12.0, 0, -0.2), *[surf([[(11.4 + 0.5 * k - 0.4 * v, s * (1.5 + 0.7 * v), -0.6 - L * v) for k in (-1, 1)] for v in (0, 0.5, 1)], on(YEL.mix(OCH, 0.3), 0.8), 0.15, on(OCH, 0.6), False, (12, 0, 0)) for s, L in ((1, 5.0), (-1, 3.6))])
-        return q
-    def bolt_():  # its lever: a loop under the grip
-        q = tube(smooth_path([(1.4, 0, -1.6), (-0.8, 0, -4.4), (-3.4, 0, -5.4), (-5.0, 0, -4.0), (-3.6, 0, -2.4), (-1.0, 0, -2.0)], R(13, 5)), 0.42, on(BRASS, 1.2), 5, up=(0, 1, 0)); return q
-    def glass(): return ball((32.5, 0, 4.3), (0.4, 0.95, 0.95), LENS.but(bias=2.2), 11, 6).add(ball((-5.8, 0, 4.3), (0.35, 0.9, 0.9), LENS.but(bias=1.6), 9, 5))
-    return dict(hips=hips(), chest=chest(), cape=cape(), helm=helm().move(0.9, 0, 42.4), thigh=trouser(7.5, 3.8, 3.2, WEBDK.mix(COAL, 0.5)), shin=gaiter(WEBDK, WEB, WEB), boot=boot(WALNUTDK, RUBBER, BRASS, 0.94), sleeve=wrapped(CREAM.mix(SAND, 0.4), WEB, 3.5, 2.7, WEB), glove=closed(WEBDK, None),
-                rifle=rifle(), bolt=bolt_(), glass=glass()), dict(cape=hang(34.0, 12.0), sleeve=past_elbow())
-
-
-squall.KIN = KIN = dict(Grunt=grunt, SniperA=sniperA, SniperB=sniperB, SniperC=sniperC)
-squall.STANDS = dict(Grunt=('hips', 'skirt', 'chest', 'helm'), **{'Sniper' + k: ('hips', 'cape', 'chest', 'helm') for k in 'ABC'})
+squall.KIN = KIN = dict(Grunt=grunt, Sniper=sniper)
+squall.STANDS = dict(Grunt=('hips', 'skirt', 'chest', 'helm'), Sniper=('hips', 'cape', 'chest', 'helm'))
 squall.CLOTHS = ('skirt', 'cape')
 
 if __name__ == '__main__':

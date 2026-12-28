@@ -12,7 +12,7 @@ namespace Arena
     ///            eases off it over its first GunEase px: ShotShown and GunRise, for the round (DrawStandingShot), its glow, trail and light
     ///   flashes  a shot's sparks, smoke, rings and brass start at the tip (ShotMuzzle), at its height (Part.Z, from partZ): PvStandPart
     ///            lifts each one off the floor; a casing falls to it
-    ///   foes     a Grunt's rounds leave the three barrels of its blaster the same way (FoeShotOf, BasicBlender.cs)
+    ///   foes     a Grunt's rounds leave the three barrels of its blaster the same way, a Sniper's its rifle (FoeShotOf, BasicBlender.cs)
     ///   beam     the Railgun's beam runs at the rails' height from their end (RailBeamLook.cs)
     /// Preview: `SCATFIRE=<seconds since the shot> FIREW=<weapon> VIEW=3d ZOOM=4 shot.sh x hud`.
     public partial class ArenaApp
@@ -159,7 +159,7 @@ namespace Arena
             bool atTip = false;
             if (b.Owner <= 0)
             {
-                if (!In3D || !FoeShotOf(b, from, out GunTip foe, out tip))  // (a Grunt's blaster, BasicBlender.cs; other enemies' start at their edge)
+                if (!In3D || !FoeShotOf(b, from, out GunTip foe, out tip))  // (a Grunt's blaster, a Sniper's rifle: BasicBlender.cs; other enemies' start at their edge)
                     return false;
                 z = foe.Z;
             }
