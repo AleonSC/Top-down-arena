@@ -11,6 +11,8 @@ namespace Arena
         /// The Sniper: a lean marksman in a hooded cape, one lit eye, a rifle longer than it is; levelled as it takes aim.
         void MsSniper(Enemy e, Rgba col, float t)
         {
+            if (BmSniper(e, t))
+                return;  // (made in Blender: BasicBlender.cs)
             bool aim = e.Winding;
             Rgba cloth = new Rgba(0.21f, 0.2f, 0.2f), cape = col.Mix(MsBoot, 0.42f), trim = col;
             float b = MsLegs(e, 20f, 4.8f, 2.7f, cloth, cloth, MsBoot, 10f);

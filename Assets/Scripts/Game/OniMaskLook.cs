@@ -57,7 +57,7 @@ namespace Arena
             if (!fxOn)
                 return;
             V2 c = p.Disp;
-            float r = p.Def.BodyR, k = Mathf.Clamp01(Game.OmAge(p) / Game.OmCastT), sp = OmSputter(p, t);
+            float r = p.Def.BodyR, k = Mathf.Clamp01(Game.OmAge(p) / Game.OmCastT);
             GlowDisc(c, r * 4.2f, Game.OmDeep, 0.35f * k);
             // afterimages: where this screen saw you over the last moments
             v.TrailT += Time.deltaTime;
@@ -75,7 +75,18 @@ namespace Arena
                 float a = 0.28f * (i + 1) / v.Trail.Count * k;
                 Circle(v.Trail[i], r * 0.95f, Game.OmRed.WithAlpha(a), 20);
             }
-            // the flames: three wobbling rings of tongues, dark red under, orange on top
+            if (!Pv3D)
+                DrawOniFlames(p, t);
+        }
+
+        /// The flames round it: three wobbling rings of tongues, dark red under, orange on top. The 3D view lays them on the floor at its feet, over
+        /// its role's glow (WorldPlayers.cs): any higher, the near half would lie over the body.
+        void DrawOniFlames(Player p, float t)
+        {
+            if (!fxOn || !Game.OmOn(p))
+                return;
+            V2 c = p.Disp;
+            float r = p.Def.BodyR, k = Mathf.Clamp01(Game.OmAge(p) / Game.OmCastT), sp = OmSputter(p, t);
             for (int layer = 0; layer < 3; layer++)
             {
                 Rgba col = (layer == 0 ? Game.OmDeep : layer == 1 ? Game.OmRed : OmFlame).WithAlpha((layer == 0 ? 0.42f : layer == 1 ? 0.3f : 0.16f) * k * sp);

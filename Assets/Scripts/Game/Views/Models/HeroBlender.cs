@@ -142,14 +142,14 @@ namespace Arena
                 if (kt != null)
                 {
                     foot = Vector3.Lerp(foot, KtFoot(kt.Now, s, KtMirrors(p)) + V3(0f, 0f, 3.7f), ktLegs);
-                    toes = Mathf.Lerp(toes, s * WalkMotion.Splay, ktLegs); heel *= 1f - ktLegs;
+                    toes = Mathf.Lerp(toes, s * (WalkMotion.Splay - 1.2f * kt.Knees), ktLegs); heel *= 1f - ktLegs;
                 }
                 else if (cmFeet > 0f)
                 {
                     foot = Vector3.Lerp(foot, KtV(cm.Now, s > 0 ? KtFootR : KtFootL) + V3(0f, 0f, 3.7f), cmFeet);
                     toes = Mathf.Lerp(toes, s * WalkMotion.Splay, cmFeet); heel *= 1f - cmFeet;
                 }
-                float under = legs - turned, bend = legs + 0.16f * s;  // (its hips and knees go with its feet)
+                float under = legs - turned, bend = legs + (0.16f + (kt == null ? 0f : kt.Knees)) * s;  // (its hips and knees go with its feet)
                 Vector3 hip = hips.At(V3(-Mathf.Sin(under) * s * gap * 0.86f, Mathf.Cos(under) * s * gap * 0.86f, 16.8f)), ahead = V3(Mathf.Cos(bend), Mathf.Sin(bend), 0f), behind = V3(-Mathf.Cos(legs), -Mathf.Sin(legs), 0f);
                 Vector3 knee = BmKnee(hip, foot, 7.3f, 7.3f, ahead);
                 if (robed)

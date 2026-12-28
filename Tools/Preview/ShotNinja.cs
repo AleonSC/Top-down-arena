@@ -42,6 +42,7 @@ static partial class Shot {
       if (show == "dodge") { dodge = i == 10 || i == 66; if (i >= 6 && i < 27) move = V2.FromAngle(F(var_("NJMOVE", "0")) * Mathf.Deg2Rad); if (i >= 62 && i < 83) move = V2.FromAngle((F(var_("NJMOVE", "0")) + 180f) * Mathf.Deg2Rad); }
       else if (mv != "") move = V2.FromAngle(F(mv) * Mathf.Deg2Rad);
       if (show == "fire") fire = i >= 0 && i < len - 30; if (show == "alt") alt = i >= 4 && i < 60; if (var_("NJSTANCE", "") == "1") alt = i >= -30 && i < -27; if (cast != null) ab = show == "reel" ? i >= 186 && i < 190 : i >= 12 && i < 16;
+      if (cast != null && cast.Id == AbilityId.SpiritAvatar) fire = i >= 84; if (cast != null && cast.Id == AbilityId.AstralProjection) fire = i >= 60 && i < 130;
       if (show == "reel") { move = i >= 18 && i < 60 ? V2.FromAngle(turn) : i >= 118 && i < 136 ? V2.FromAngle(turn + 2.6f) : i >= 226 ? V2.FromAngle(turn + 3f) : V2.Zero; fire = i >= 30 && i < 118 || i >= 136 && i < 176; dodge = i == 120; }
       if (cast != null && cast.Id == AbilityId.GuardiansOath) { ab = false; if (i == 12 && there.Count > 0) typeof(Game).GetMethod("HostAbility", inst).Invoke(g, new object[] { me.Id, slot, there[0], false }); }  /* (past its pick; NJPLAYERS=2: whom it goes to) */ if (cast != null && cast.Id == AbilityId.Excalibur) fire = i >= 44;
       V2 aimAt = me.Pos + V2.FromAngle(turn) * (cast != null ? 140f : 220f); if (cast != null && role == Role.Healer && cast.Choice != AbilityDef.Ult && others2.Count > 0) aimAt = there[0];
