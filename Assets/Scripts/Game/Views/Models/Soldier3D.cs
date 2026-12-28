@@ -39,7 +39,7 @@ namespace Arena
         bool PvSoldier3D(Player p, float r, float t, Rgba col)
         {
             if (!pvProject || pvMode != 1 || p.Kit != Kit.Soldier || p.Weapon == null || !HasSoldier3D(p.Weapon.Id)
-                || Game.RocketOn(p) || Game.FoamOn(p) || Game.TankOn(p) || p.Recruit || PacSkin)
+                || Game.RocketOn(p) || Game.FoamOn(p) && !(sdAlt > 0 && PvHeroes && HeroBlender) || Game.TankOn(p) && !(sdAlt > 0 && Game.TankSince(p) < Game.TankDrop) || p.Recruit || PacSkin)
                 return false;
             int role = Mathf.Min((int)p.Role, 2);
             if (tankLookMock >= 0 && role == 0)
@@ -114,12 +114,17 @@ namespace Arena
                 default:
                     rh = new Vector3(10f - kick * 0.6f, 4.5f, z); lh = rh + S3Tilt(S3Fore(id), tilt) - new Vector3(pump, 0f, 0f); onGun = true; break;
             }
+            bool foam = Game.FoamOn(p);
+            if (foam)
+            {
+                onGun = true; bow = ammo = mech = false;
+            }
             Vector3 gunR = rh, gunL = lh;
             bool sd = SdTick(p, id, role, t, out SdPose aimed);  // (SoldierPose3D.cs)
             if (sd && !mech)
             {
                 rh = gunR = sdPose.R / SdK;
-                lh = gunL = onGun ? SdLeft(role, S3Fore(id) - new Vector3(pump, 0f, 0f)) / SdK : sdPose.L / SdK;
+                lh = gunL = onGun ? SdLeft(role, foam ? SdWandFore : S3Fore(id) - new Vector3(pump, 0f, 0f)) / SdK : sdPose.L / SdK;
                 tilt = 0f;
             }
             S3MarkTips(p, id, sd && !mech ? aimed.R / SdK : gunR, sd && !mech ? aimed.L / SdK : gunL, twist, climbR, climbL, headR, headL);
@@ -177,6 +182,10 @@ namespace Arena
                 mU = unit * MsHeroU;
                 MsHero(p, role, rh * (M3Scale / MsHeroU), lh * (M3Scale / MsHeroU), true, true, t);
                 heroRodL = heroRodR = Vector3.right; heroElbowR = Vector3.zero; heroTwist = float.NaN; heroBrace = 0f;
+                if (sdOn)
+                    SdHeld(p);
+                if (foam)
+                    SdSprayer(p, t);
                 sdOn = false;
                 mU = unit * M3Scale;
                 msGloss = 0.7f;
@@ -194,7 +203,8 @@ namespace Arena
             Vector3 glowAt = new Vector3();
             Rgba glowCol = MWhite;
             bool autoAim = id == WeaponId.TwinRifleAuto || ammo, pistols = id == WeaponId.TwinPistols;
-            if (!sculpt || !GnSoldier(p, id, rh, lh, gunR, gunL, autoAim ? headR : pistols ? -twist : mech ? -twist + climbR : 0f, autoAim ? headL : twist - climbL, t, pump, heat, lit, rvSpin, ref glow, ref glowAt, ref glowCol))
+            if (foam) { }
+            else if (!sculpt || !GnSoldier(p, id, rh, lh, gunR, gunL, autoAim ? headR : pistols ? -twist : mech ? -twist + climbR : 0f, autoAim ? headL : twist - climbL, t, pump, heat, lit, rvSpin, ref glow, ref glowAt, ref glowCol))
             switch (id)  // (its guns from Blender: GunsBlender.cs)
             {
                 case WeaponId.TwinRifle:

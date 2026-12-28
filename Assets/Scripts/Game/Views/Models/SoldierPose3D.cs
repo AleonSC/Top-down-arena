@@ -16,6 +16,7 @@ namespace Arena
             public float Twist, Lean, Crouch, Back;    // the chest turned (left shoulder ahead), bent forward; the hips lower, further back
             public float Nod, Tilt, Look;              // the head down, on its right shoulder, turned to its right
             public float Sway, Bob;                    // how much the gun goes with the running body; how much of its bob the body keeps
+            public float Feet, Palm;                   // how far the feet are in the move's own places; the way the left palm looks (under 0, or no move: a fist)
 
             public static SdPose Lerp(SdPose a, SdPose b, float k) => new SdPose
             {
@@ -23,6 +24,7 @@ namespace Arena
                 Yaw = Mathf.Lerp(a.Yaw, b.Yaw, k), Pitch = Mathf.Lerp(a.Pitch, b.Pitch, k), On = Mathf.Lerp(a.On, b.On, k),
                 Twist = Mathf.Lerp(a.Twist, b.Twist, k), Lean = Mathf.Lerp(a.Lean, b.Lean, k), Crouch = Mathf.Lerp(a.Crouch, b.Crouch, k), Back = Mathf.Lerp(a.Back, b.Back, k),
                 Nod = Mathf.Lerp(a.Nod, b.Nod, k), Tilt = Mathf.Lerp(a.Tilt, b.Tilt, k), Look = Mathf.Lerp(a.Look, b.Look, k), Sway = Mathf.Lerp(a.Sway, b.Sway, k), Bob = Mathf.Lerp(a.Bob, b.Bob, k),
+                Feet = Mathf.Lerp(a.Feet, b.Feet, k), Palm = b.Palm,
             };
         }
 
@@ -31,10 +33,12 @@ namespace Arena
             public SdPose Now;
             public float Clock = -9f, ActAt = -9f;  // ActAt: when its last throw or call began (juiceClock)
             public bool Call;                       // that was a call on the radio
+            public SdMove Move;                     // that was one of its own (SoldierCasts.cs); null: a throw or a call
             public Effect Cast;                     // the callout it was read from
         }
         readonly System.Collections.Generic.Dictionary<int, SdBody> sdBodies = new System.Collections.Generic.Dictionary<int, SdBody>();
         SdPose sdPose;      // the one being drawn
+        bool sdFoam;        // Hazard Foam's sprayer in its hands, in place of its gun
         bool sdOn, sdGun;   // the figure being drawn has one; its gun lies as the pose says
         float sdOpen;       // loading: the Double Barrel's barrels, broken open (radians); how far the Grenade Launcher's drum is out
         float sdAway;       // the Twin Pistols: how far the left one is put away, for a throw or a call (0 to 1)
@@ -218,9 +222,10 @@ namespace Arena
             if (cast != null && cast != b.Cast && cast.T < 0.15f)
             {
                 var a = (AbilityId)(int)cast.Pos2.Y;
-                if (SdThrown(a) || SdCalled(a))
+                var move = SdMoveOf(a);
+                if (SdThrown(a) || SdCalled(a) || move != null)
                 {
-                    b.ActAt = juiceClock - cast.T; b.Call = SdCalled(a);
+                    b.ActAt = juiceClock - cast.T; b.Call = SdCalled(a); b.Move = move;
                 }
             }
             b.Cast = cast ?? b.Cast;
@@ -231,7 +236,7 @@ namespace Arena
         float SdActOf(SdBody b)
         {
             float t = juiceClock - b.ActAt;
-            return t >= 0f && t < (b.Call ? SdCallTime : SdThrowTime) ? t : -1f;
+            return t >= 0f && t < (b.Move != null ? b.Move.Time : b.Call ? SdCallTime : SdThrowTime) ? t : -1f;
         }
 
         /// The left hand `t` into a throw, overarm, or a call, at its ear; and how far the chest is turned with it.
@@ -279,7 +284,7 @@ namespace Arena
             hand = Vector3.zero; twist = 0f;
             var b = SdBodyOf(p);
             float t = SdActOf(b);
-            if (!HeroBlender || t < 0f || right && p.DrawT > 0f)
+            if (!HeroBlender || t < 0f || right && p.DrawT > 0f || b.Move != null)
                 return 0f;
             float len = b.Call ? SdCallTime : SdThrowTime, on = GlSmooth(Mathf.Clamp01(Mathf.Min(t / 0.05f, (len - t) / 0.16f)));
             hand = SdActHand(b.Call, t, out twist) / SdK;
@@ -297,7 +302,8 @@ namespace Arena
         bool SdTick(Player p, WeaponId id, int role, float t, out SdPose aimed)
         {
             aimed = default(SdPose);
-            bool two = SdTwo(id), rev = id == WeaponId.Revolver, mech = SdMech(id);
+            bool foam = Game.FoamOn(p), two = foam || SdTwo(id), rev = !foam && id == WeaponId.Revolver, mech = !foam && SdMech(id);
+            sdMoveNow = null; sdFoam = foam;
             if (!HeroBlender || !(two || rev || mech))
                 return false;
             var b = SdBodyOf(p);
@@ -307,16 +313,25 @@ namespace Arena
             if (rev && (firing || shot < 0.25f))
                 load = -1f;  // (it still shoots while its hammer is being seen to)
             aimed = rev ? SdRevolver(true, false) : mech ? SdMounted(true, false) : SdAimed(id, role);
-            SdPose to = act >= 0f ? SdActing(aimed, id, role, b.Call, act, up && load < 0f)
+            if (foam)
+                aimed = SdFoaming(true, false, t);
+            sdMoveNow = act >= 0f ? b.Move : null; sdMoveT = act;
+            SdPose to = foam ? SdFoaming(p.Firing && p.FoamTank > 0f, run, t) : sdMoveNow != null ? SdMoving(sdMoveNow, act, aimed, id, role, up && load < 0f && firing) : act >= 0f ? SdActing(aimed, id, role, b.Call, act, up && load < 0f)
                 : load >= 0f ? SdLoading(id, load)
                 : up ? aimed
                 : rev ? SdRevolver(false, run) : mech ? SdMounted(false, run) : run ? SdPortArms(id) : SdPatrol(id, role, t);
 
             float dt = juiceClock - b.Clock;
-            b.Now = dt > 0.3f || dt < 0f ? to : SdPose.Lerp(b.Now, to, 1f - Mathf.Exp(-dt * (act >= 0f ? 34f : load >= 0f ? 18f : !up ? 10f : shot < 0.15f ? 60f : 30f)));  // (snapped up for a first shot)
+            b.Now = dt > 0.3f || dt < 0f ? to : SdPose.Lerp(b.Now, to, 1f - Mathf.Exp(-dt * (sdMoveNow != null ? 46f : act >= 0f ? 34f : load >= 0f ? 18f : !up ? 10f : shot < 0.15f ? 60f : 30f)));  // (snapped up for a first shot)
             b.Clock = juiceClock;
 
             var q = b.Now;
+            if (sdMoveNow != null && walk != null)  // (on the move its legs go on running: no kneeling, less of a bow)
+            {
+                float go = Mathf.Clamp01(walk.Pace * HeroUnit(p) / FeelWalkRef);
+                q.L.z += go * Mathf.Max(0f, q.Crouch - 2.5f); q.R.z += go * Mathf.Max(0f, q.Crouch - 2.5f);
+                q.Crouch = Mathf.Lerp(q.Crouch, Mathf.Min(q.Crouch, 2.5f), go); q.Lean = Mathf.Lerp(q.Lean, Mathf.Clamp(q.Lean, -0.2f, 0.4f), go);
+            }
             // with the running body: up and down, side to side, its shoulders against its hips
             if (walk != null && q.Sway > 0f)
             {
@@ -329,8 +344,8 @@ namespace Arena
                 }
             }
             // the kick, all of it thrown back; the gun turns about its butt
-            float tip = id == WeaponId.GrenadeLauncher && load < 0f && up ? GlTiltUp(p) * 0.6f : 0f, stock = SdStock(id) * SdK;
-            if (shot >= 0f && shot < 1f && !mech)
+            float tip = !foam && id == WeaponId.GrenadeLauncher && load < 0f && up ? GlTiltUp(p) * 0.6f : 0f, stock = SdStock(id) * SdK;
+            if (shot >= 0f && shot < 1f && !mech && !foam)
             {
                 float k = (shot < 0.025f ? shot / 0.025f : Mathf.Exp(-(shot - 0.025f) * 7.5f)) * SdHard(p);
                 q.R += SdWay(q.Yaw, q.Pitch) * (-4.2f * k) + new Vector3(0f, 0f, stock > 0f ? 0f : 2.2f * k);
@@ -342,7 +357,7 @@ namespace Arena
                 q.R += (SdWay(q.Yaw, q.Pitch + tip) - SdWay(q.Yaw, q.Pitch)) * stock;
                 q.Pitch += tip;
             }
-            sdOpen = load < 0f ? 0f : id == WeaponId.DoubleBarrel ? 0.62f * DbOpenOf(DbReloadAt(p)) : id == WeaponId.GrenadeLauncher ? Mathf.Clamp01(Mathf.Min((load - 0.12f) / 0.12f, (0.86f - load) / 0.1f)) : 0f;
+            sdOpen = load < 0f || foam ? 0f : id == WeaponId.DoubleBarrel ? 0.62f * DbOpenOf(DbReloadAt(p)) : id == WeaponId.GrenadeLauncher ? Mathf.Clamp01(Mathf.Min((load - 0.12f) / 0.12f, (0.86f - load) / 0.1f)) : 0f;
             sdPose = q;
             return true;
         }
@@ -365,7 +380,7 @@ namespace Arena
         /// The body and the fists about to be drawn, as the pose has them.
         void SdHold(WeaponId id)
         {
-            bool mech = SdMech(id);
+            bool mech = !sdFoam && SdMech(id);
             sdOn = true; sdGun = !mech;
             heroTwist = sdPose.Twist;
             Vector3 way = SdWay(sdPose.Yaw, sdPose.Pitch);
@@ -375,7 +390,7 @@ namespace Arena
                 return;
             }
             heroRodR = way;
-            heroRodL = id == WeaponId.Revolver ? Vector3.right : Vector3.Lerp(V3(0.2f, 0f, 1f), way, sdPose.On).normalized;
+            heroRodL = id == WeaponId.Revolver && !sdFoam ? Vector3.right : Vector3.Lerp(V3(0.2f, 0f, 1f), way, sdPose.On).normalized;
         }
 
         /// What's worth building the figure again for.
@@ -383,7 +398,7 @@ namespace Arena
         {
             var q = sdPose;
             int h = Mathf.RoundToInt(q.Twist * 40f);
-            foreach (float v in new[] { q.Pitch * 40f, q.Yaw * 40f, q.Lean * 60f, q.Crouch * 3f, q.Nod * 40f, q.Look * 40f, q.L.x, q.L.y, q.L.z, sdOpen * 20f })
+            foreach (float v in new[] { q.Pitch * 40f, q.Yaw * 40f, q.Lean * 60f, q.Crouch * 3f, q.Nod * 40f, q.Look * 40f, q.L.x, q.L.y, q.L.z, q.R.x, q.R.y, q.R.z, q.Feet * 20f, q.Palm * 4f, sdOpen * 20f, sdMoveNow != null && sdMoveNow.Prop != SdProp.None && sdMoveT < sdMoveNow.PropTo ? 1f : 0f })
                 h = h * 31 + Mathf.RoundToInt(v);
             return h;
         }

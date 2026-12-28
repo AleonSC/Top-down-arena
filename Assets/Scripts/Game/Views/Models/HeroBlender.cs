@@ -149,6 +149,12 @@ namespace Arena
                     foot = Vector3.Lerp(foot, KtV(cm.Now, s > 0 ? KtFootR : KtFootL) + V3(0f, 0f, 3.7f), cmFeet);
                     toes = Mathf.Lerp(toes, s * WalkMotion.Splay, cmFeet); heel *= 1f - cmFeet;
                 }
+                if (sdOn && sdMoveNow != null && sdPose.Feet > 0f)  // (a cast's own stance: SoldierCasts.cs)
+                {
+                    float to = sdPose.Feet * (1f - amt), kneel = s > 0 ? sdMoveNow.HeelR : 0f;
+                    foot = Vector3.Lerp(foot, (s > 0 ? sdMoveNow.FootR : sdMoveNow.FootL) + V3(4f * (1f - Mathf.Cos(kneel)), 0f, 3.7f + 2.2f * Mathf.Sin(kneel)), to) + V3(0f, 0f, 6f * to * (1f - to));
+                    toes = Mathf.Lerp(toes, s > 0 ? 0.1f + sdMoveNow.ToesR : -0.1f, to); heel = Mathf.Lerp(heel, kneel, to);
+                }
                 float under = legs - turned, bend = legs + 0.16f * s;  // (its hips and knees go with its feet)
                 Vector3 hip = hips.At(V3(-Mathf.Sin(under) * s * gap * 0.86f, Mathf.Cos(under) * s * gap * 0.86f, 16.8f)), ahead = V3(Mathf.Cos(bend), Mathf.Sin(bend), 0f), behind = V3(-Mathf.Cos(legs), -Mathf.Sin(legs), 0f);
                 Vector3 knee = BmKnee(hip, foot, 7.3f, 7.3f, ahead);

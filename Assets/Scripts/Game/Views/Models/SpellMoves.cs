@@ -455,6 +455,8 @@ namespace Arena
         void CmPalms(Player p)
         {
             heroOpenR = heroOpenL = -1f;
+            if (sdOn && sdMoveNow != null)
+                heroOpenL = sdPose.Palm;  // (SoldierCasts.cs)
             var b = CmOf(p);
             if (b == null)
                 return;
