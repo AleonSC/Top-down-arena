@@ -133,6 +133,7 @@ namespace Arena
             for (int h = 0; h < 2; h++)
                 while (b.Tears[h].Count > 0 && now - b.Tears[h][0].T > BearTearLife)
                     b.Tears[h].RemoveAt(0);
+            SmCastOver(p, b.K, b.Step <= 0 || (now - b.At) * b.Pace > BearClipOf(b.Step).End, now);  // (its abilities: SummonerMoves.cs)
             b.K.Stepped = b.Step > 0; b.K.At = b.At; b.K.Legs = BearLegs[b.Step] / b.Pace;
             if (b.Step > 0 && now > b.Clock)
                 BearMoments(p, b, (b.Clock - b.At) * b.Pace, (now - b.At) * b.Pace);
@@ -200,7 +201,7 @@ namespace Arena
                 Vector3 at = BearFist(v, s, out Vector3 way, out Vector3 across, out Vector3 back);
                 float roll = v[s > 0 ? KtBlade : KtBlade + 1] * Mathf.Deg2Rad, lit = Mathf.Clamp01(v[s > 0 ? KtCut : TmCut]);
                 glow = Mathf.Max(glow, lit);
-                KtArm(s, at, across, u, dir, side);
+                KtArm(-s, at, across, u, dir, side);  // (h is on its left here, l on its right)
                 Vector3 paw = at + way * (2.5f * BearBig);
                 BearPart("BearPaw", paw, way, roll, BearBig, 1f, u, dir, side, BearPawTint, default(Rgba));
                 for (int k = 0; k < BearClawN; k++)

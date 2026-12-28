@@ -10,6 +10,7 @@ role's colour there):
   pad0..2, padT0..2            a shoulder's plate
   arm, thigh, shin             along x from the joint: 24 to the wrist (its weight: past the elbow), 7.5 and 7.5; +z the elbow's outer side, behind the knee
   fist                         closed round a rod along z (the thumb's end), its middle at 0, the arm coming along x, its back to +y
+  palm                         the same hand open (the Elementalist's, casting): the fingers along x
   foot                         from the ankle, x ahead, the ground at -3.6
   skirt0..2, cape0..2, capeT   cloth, its weight how far down it hangs (BmCloth)
   stream...                    ribbons, a plume, a scarf: its weight how far along (BmStream)"""
@@ -140,6 +141,17 @@ def fist(glove, back=None, plates=None, nail=None, s=0.92, cuffed=None):
     q.add(tube(smooth_path([(-3.0, -1.0, 1.6), (-1.6, -2.0, 2.7), (0.3, -2.0, 2.6), (1.4, -1.6, 1.9)], k), np.interp(np.linspace(0, 1, k), [0, 0.6, 1], [1.15, 1.05, 0.85]), glove.but(bias=0.3), 6))
     if back is not None: q.add(box((-2.2, 1.75, 0), (1.5, 0.5, 2.3), on(back, 0.6), 0.4))
     if cuffed is not None: q.add(lathe([(-4.4, 2.0), (-4.2, 2.6), (-3.0, 2.5), (-2.8, 1.9)], cuffed, 12, False, False))
+    return q.scale(s)
+
+
+def palm(glove, back=None, s=0.92):
+    """An open hand where `fist` has its closed one: the fingers along x, a little curled and spread, the back to +y, the thumb out to +z."""
+    k = R(6, 4); q = box((-1.3, 0.15, 0), (2.1, 1.0, 2.6), glove, 0.9, 2)
+    for i, z in enumerate((2.0, 0.68, -0.68, -1.95)):
+        r = (0.80, 0.86, 0.83, 0.72)[i]; l = (0.94, 1.08, 1.02, 0.84)[i]; o = (0.34, 0.1, -0.14, -0.42)[i]
+        q.add(tube(smooth_path([(0.2, 0.25, z), (2.0 * l, 0.42, z + 0.7 * o), (4.0 * l, 0.12, z + 1.6 * o), (5.7 * l, -0.85, z + 2.3 * o)], k), np.interp(np.linspace(0, 1, k), [0, 0.6, 1], [r * 1.1, r, r * 0.72]), glove, 6))
+    q.add(tube(smooth_path([(-2.6, -0.3, 1.5), (-1.2, -0.7, 3.0), (0.4, -1.0, 4.1), (1.9, -1.2, 4.6)], k), np.interp(np.linspace(0, 1, k), [0, 0.6, 1], [1.2, 1.0, 0.72]), glove.but(bias=0.3), 6))
+    if back is not None: q.add(box((-1.5, 1.05, 0), (1.5, 0.45, 2.1), on(back, 0.6), 0.4))
     return q.scale(s)
 
 
@@ -382,7 +394,7 @@ def leaf(l, w, m, vein=None, bend=0.25, bias=0.6, cup=0.2):
 
 # --- Writing ----------------------------------------------------------------------------------------------------------------
 
-LIMBS = ('arm', 'fist', 'thigh', 'shin', 'foot')
+LIMBS = ('arm', 'fist', 'palm', 'thigh', 'shin', 'foot')
 
 
 def write(out, name, parts, **kw):

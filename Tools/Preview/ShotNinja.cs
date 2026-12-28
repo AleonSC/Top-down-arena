@@ -2,7 +2,7 @@ using System; using System.Collections.Generic; using System.IO; using System.Li
 // NINJACLIP=<show>[,<every>[,<from>,<to>]] (GPU=1 VIEW=3d; ninja.sh runs it): what a Ninja's body does, played in the real game, each frame as it goes to the
 // graphics card (x-0000.gpu, ...) and x.steps. Shows:
 //   stand:<Role>[/<WeaponId>]   run:<Role>[/..]   dodge:<Role>[/..]   move:<Role>[/..] (stands, runs, stops)   reel:<AbilityId>/<WeaponId> (runs, attacks, dodges, casts)   fire:<WeaponId>   alt:<WeaponId>   cast:<AbilityId>[/<WeaponId>]
-// NJSTANCE=1: in its other stance (the Great Star, the Fuma orbit, ...). NJSEAT=mate (with NJPLAYERS=2): as a teammate's screen shows it. NJZOOM (4), NJTILT (the camera's degrees; as in the game), NJAIM=<degrees>, NJAT=<x>,<y> (the picture's middle, px from the player), NJFOES=0 (nobody to hit), NJMOVE=<deg> (running that way through it).
+// NJKIT=Knight (or any class): its weapons and casts instead of a Ninja's. NJFOLLOW=1: the camera goes with it. NJSTANCE=1: in its other stance (the Great Star, the Fuma orbit, ...). NJSEAT=mate (with NJPLAYERS=2): as a teammate's screen shows it. NJZOOM (4), NJTILT (the camera's degrees; as in the game), NJAIM=<degrees>, NJAT=<x>,<y> (the picture's middle, px from the player), NJFOES=0 (nobody to hit), NJMOVE=<deg> (running that way through it).
 static partial class Shot {
   static bool NinjaClip(string name, Action frame) {
     var env = Environment.GetEnvironmentVariable("NINJACLIP"); if (env == null) return false;
@@ -12,15 +12,15 @@ static partial class Shot {
     const BindingFlags inst = BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance; var g = host.Game; g.Bot = false;
     g.Enemies.Clear(); g.Bullets.Clear(); g.Zones.Clear(); g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); g.Patches.Clear(); g.Props.Clear(); g.Minions.Clear(); g.Effects.Clear();
     g.RoomsUp = false; g.Layout = LayoutId.Open; g.LayoutAge = 5f; typeof(Game).GetField("rng", inst).SetValue(g, new System.Random(4));
-    var parts = what.Split('/'); AbilityDef cast = null; Role role; WeaponDef w = null;
+    var parts = what.Split('/'); AbilityDef cast = null; Role role; WeaponDef w = null; var kit = (Kit)Enum.Parse(typeof(Kit), var_("NJKIT", "Ninja"));
     if (show == "cast" || show == "reel") { cast = Upgrades.Ability((AbilityId)Enum.Parse(typeof(AbilityId), parts[0])); role = cast.Role; }
     else if (show == "fire" || show == "alt") { w = Defs.WeaponOf((WeaponId)Enum.Parse(typeof(WeaponId), parts[0])); role = w.Role; }
     else role = (Role)Enum.Parse(typeof(Role), parts[0]);
     if (parts.Length > 1) w = Defs.WeaponOf((WeaponId)Enum.Parse(typeof(WeaponId), parts[1]));
-    if (w == null) w = Defs.Weapon(role, Kit.Ninja, 0);
+    if (w == null) w = Defs.Weapon(role, kit, 0);
     V2 home = new V2(700f, 450f); var others2 = g.Players.Values.Where(p => p != me).ToList(); for (int i = 0; i < others2.Count; i++) others2[i].Pos = others2[i].Disp = cast != null && role == Role.Healer && i == 0 ? home + new V2(130f, -36f) : new V2(150f + 40f * i, 820f);
     var there = others2.Select(p => p.Pos).ToList();
-    me.Kit = Kit.Ninja; me.Role = role; foreach (var pl in g.Players.Values) pl.Stats = new Stats(); me.Def = Defs.Get(role); me.Weapon = w; me.MaxHp = me.Hp = 500f; me.Pos = me.Disp = home; me.Aim = F(var_("NJAIM", "0")) * Mathf.Deg2Rad; me.FireCd = 0f; float turn = me.Aim;
+    me.Kit = kit; me.Role = role; foreach (var pl in g.Players.Values) pl.Stats = new Stats(); me.Def = Defs.Get(role); me.Weapon = w; me.MaxHp = me.Hp = 500f; me.Pos = me.Disp = home; me.Aim = F(var_("NJAIM", "0")) * Mathf.Deg2Rad; me.FireCd = 0f; float turn = me.Aim;
     foreach (var sl in me.Slots) sl.Id = AbilityId.None; int slot = cast != null && cast.Choice == AbilityDef.Ult ? Upgrades.UltSlot : 0;
     if (cast != null) { me.Slots[slot].Id = cast.Id; me.Slots[slot].Charges = 1; me.Slots[slot].Timer = 0f; }
     var foes = new Dictionary<Enemy, V2>(); Action<V2, EnemyType> put = (at, type) => { var e = (Enemy)typeof(Game).GetMethod("SpawnEnemyAt", inst).Invoke(g, new object[] { type, at, 0f, 0, false }); e.SpawnT = 0f; e.Spawning = false; e.Pos = e.Disp = at; e.Speed = 0f; e.Hp = e.MaxHp = 1e6f; foes[e] = at; };
@@ -45,11 +45,12 @@ static partial class Shot {
       if (show == "fire") fire = i >= 0 && i < len - 30; if (show == "alt") alt = i >= 4 && i < 60; if (var_("NJSTANCE", "") == "1") alt = i >= -30 && i < -27; if (cast != null) ab = show == "reel" ? i >= 186 && i < 190 : i >= 12 && i < 16;
       if (cast != null && cast.Id == AbilityId.SpiritAvatar) fire = i >= 84; if (cast != null && cast.Id == AbilityId.AstralProjection) fire = i >= 60 && i < 130;
       if (show == "reel") { move = i >= 18 && i < 60 ? V2.FromAngle(turn) : i >= 118 && i < 136 ? V2.FromAngle(turn + 2.6f) : i >= 226 ? V2.FromAngle(turn + 3f) : V2.Zero; fire = i >= 30 && i < 118 || i >= 136 && i < 176; dodge = i == 120; }
+      if (cast != null && cast.Id == AbilityId.GuardiansOath) { ab = false; if (i == 12 && there.Count > 0) typeof(Game).GetMethod("HostAbility", inst).Invoke(g, new object[] { me.Id, slot, there[0], false }); }  /* (past its pick; NJPLAYERS=2: whom it goes to) */ if (cast != null && cast.Id == AbilityId.Excalibur) fire = i >= 44;
       V2 aimAt = me.Pos + V2.FromAngle(turn) * (cast != null ? 140f : 220f); if (cast != null && role == Role.Healer && cast.Choice != AbilityDef.Ult && others2.Count > 0) aimAt = there[0];
       HostInput = () => new PlayerInput { AimAt = aimAt, Move = move, Fire = fire, WeaponAction = alt, Dodge = dodge, DodgeHeld = dodge, Ability = ab && slot == 0, Ultimate = ab && slot != 0 };
       Step(host); me.Disp = me.Pos; if (seat != host) { Step(seat); seat.Game.Orbs.Clear(); seat.Game.Coins.Clear(); } g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); pressed |= ab;
       Time.time += 1f / 60f; Time.unscaledTime += 1f / 60f; Time.deltaTime = Time.unscaledDeltaTime = 1f / 60f; Time.frameCount++;
-      if (show == "run" || show == "move" || show == "dodge" || mv != "") cam = seen.Disp; else if (show == "reel" || cast != null && (cast.Id == AbilityId.ShadowStep || cast.Id == AbilityId.Substitution)) cam += (seen.Disp - cam) * (show == "reel" ? 0.12f : 0.3f);
+      if (show == "run" || show == "move" || show == "dodge" || mv != "") cam = seen.Disp; else if (show == "reel" || var_("NJFOLLOW", "") == "1" || cast != null && (cast.Id == AbilityId.ShadowStep || cast.Id == AbilityId.Substitution)) cam += (seen.Disp - cam) * (show == "reel" ? 0.12f : 0.3f);
       var lean = (V2)typeof(ArenaApp).GetField("tdLean", f2).GetValue(app); if (tilt > 0f) { set("tdLoaded", true); set("tdTiltV", tilt); }
       set("camZoom", zoom); set("camFocus", cam - new V2(lean.X, -lean.Y) + at0); set("trauma", 0f);
       if (i >= from && (i - from) % every == 0) { GpuRecord(name + "-" + n++.ToString("0000"), true, frame); steps.Add(var_("NJLABEL", what)); }

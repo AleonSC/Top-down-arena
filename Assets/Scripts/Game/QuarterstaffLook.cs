@@ -167,7 +167,7 @@ namespace Arena
             float lit = Game.RadianceFrac(p);
             Rgba armc = p.Def.Color;
             // after-images while the lantern moves fast, then the trail, then the staff
-            if (s != null && step < 3)
+            if (s != null && step < 3 && !KmWakes(p))  // (its real path instead: Views/Models/KnightMoves.cs)
             {
                 float k = c / s.Dur;
                 if (k > s.Hot0 && k < s.Hot1 + 0.08f)

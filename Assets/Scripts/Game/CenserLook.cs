@@ -115,7 +115,7 @@ namespace Arena
                 Circle(at, 3f + 11f * u, CenserSmoke.WithAlpha(0.13f * (1f - u) * Mathf.Min(1f, u * 6f)), 10);
             }
             // the trail while the head can hit
-            if (s != null && !cast)
+            if (s != null && !cast && !KmWakes(p))  // (its real path instead: Views/Models/KnightMoves.cs)
                 DrawCenserTrail(o, aim, s, c, baseReach, step == 3);
             // shadows: chain and head
             V2 sh = new V2(3f, 5f);

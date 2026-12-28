@@ -190,12 +190,13 @@ namespace Arena
             int seed = (int)(fx.Pos.X * 13f + fx.Pos.Y * 7f) + step * 101;
 
             SampleHalberdTrail(o, aim, reach, c, step);
+            bool wake = KmWakes(owner);  // (its real path instead: Views/Models/KnightMoves.cs)
             if (light)
             {
                 // the hot trail: a short ribbon from the blade's belly to its tip, brighter along the tip
                 for (int i = 0; i < TrailN; i++)
                 {
-                    if (!trOk[i] || !trOk[i + 1])
+                    if (wake || !trOk[i] || !trOk[i + 1])
                         continue;
                     float a0 = 1f - (float)i / TrailN, a1 = 1f - (float)(i + 1) / TrailN;
                     a0 = a0 * a0; a1 = a1 * a1;
@@ -220,9 +221,9 @@ namespace Arena
             if (step == 4)
                 WheelDust(o, reach, c, seed);
             for (int i = 0; i < TrailN; i++)  // the tip's own bright line
-                if (trOk[i] && trOk[i + 1])
+                if (!wake && trOk[i] && trOk[i + 1])
                     Line(trTip[i], trTip[i + 1], 2.4f, new Rgba(1f, 0.94f, 0.86f, 0.85f * (1f - (float)i / TrailN)));
-            if (m.Pass > 0)  // three lagging ghosts of the head
+            if (m.Pass > 0 && !wake)  // three lagging ghosts of the head
                 for (int g = 1; g <= 3; g++)
                 {
                     var gp = HalberdMotion.StepAt(step, c - 0.03f * g);

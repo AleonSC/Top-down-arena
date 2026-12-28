@@ -41,6 +41,7 @@ namespace Arena
                 return false;
             float k = swing * amt * 7f, up = w <= 0f ? 0f : w < 0.5f ? TEase(w / 0.5f) : Mathf.Clamp01(1f - (w - 0.5f) / 0.12f), slam = w >= 0.5f ? Mathf.Clamp01((w - 0.5f) / 0.12f) * Mathf.Clamp01((1f - w) / 0.3f) : 0f;
             Vector3 h = Vector3.Lerp(Vector3.Lerp(V3(8f, 23f, 15f), V3(4f, 13f, 60f), up), V3(28f, 10f, 6.6f), slam);
+            h = Vector3.Lerp(h, V3(17f, 9f, 27f), 0.8f * stHit * (1f - up) * (1f - slam));  // (struck: its fists come up)
             bmHot = AbWhite.WithAlpha(0.55f * Mathf.Max(up * (w < 0.5f ? 1f : 0f), slam));  // (its light burns whiter as the blow gathers and lands)
             BmStoneBody(swing, amt, mv, h + V3(-k * (1f - up), 0f, 0f), V3(h.x + k * (1f - up), -h.y, h.z), up * (1f - slam), slam);
             bmHot = default(Rgba);
@@ -55,24 +56,38 @@ namespace Arena
             float dmg = 1f - Mathf.Clamp01(m.GuardFrac), pulse = 0.5f + 0.5f * Mathf.Sin(t * 3f + m.Id);
             MsWalk(e, out float swing, out float amt, out V2 mv);
             bmHot = dmg < 0.3f ? GwDark.Mix(GwEmber, 0.35f).WithAlpha((0.3f - dmg) * (1.2f - 0.5f * pulse)) : AbMagma.WithAlpha(Mathf.Clamp01((dmg - 0.3f) * (0.7f + 0.5f * pulse)));
-            var chest = BmStoneBody(swing, amt, mv, V3(17.5f, 8f, 26f), V3(19f, -7.4f, 19f), 0f, 0f);
+            var mn = MnOf(m, t);
+            StLife(mn, m.Id, t);
+            var chest = BmStoneBody(swing, amt, mv, V3(17.5f - 3f * stHit, 8f, 26f + 2f * stHit), V3(19f - 3f * stHit, -7.4f, 19f + 2f * stHit), 0f, 0f);
+            StLife(null, 0, t);
             for (int i = 0; i < 4 && dmg > 0.12f + i * 0.2f; i++)
                 BmHang("crack" + i, chest, 1f);
             bmHot = default(Rgba);
             return true;
         }
 
+        // What's alive in the next stone body: its breath (-1 to 1), where it looks (-1 to 1), a blow it just took (0 to 1). None (null): a statue on the move.
+        float stBreath, stLook, stHit;
+
+        void StLife(MnView v, int id, float t)
+        {
+            stBreath = v == null ? 0f : Mathf.Sin(t * 1.7f + id);
+            stLook = v == null ? 0f : MnGlance(t, id, 2.6f) * (1f - v.Fast);
+            stHit = v == null ? 0f : v.Hit;
+        }
+
         /// Hips, chest, head and four limbs: the fists at `right` and `left`, reared back by `up`, thrown forward by `slam`. Its chest.
         BmBone BmStoneBody(float swing, float amt, V2 mv, Vector3 right, Vector3 left, float up, float slam)
         {
-            float k = swing * amt, bob = Mathf.Abs(swing) * amt * 1.5f - slam * 3.4f;
+            float k = swing * amt, still = 1f - Mathf.Max(amt, Mathf.Max(up, slam)), bob = Mathf.Abs(swing) * amt * 1.5f - slam * 3.4f + 0.35f * stBreath * still - 1.2f * stHit;
+            left.z += 0.7f * stBreath * still; right.z += 0.7f * stBreath * still;
             var hips = BmBone.Root.Turn(V3(0f, 0f, 19f), 0.05f * amt - 0.05f * up + 0.20f * slam, 0.10f * k, 0.05f * k, V3(slam * 3.4f - up * 1.4f, 0f, bob));
             BmHang("hips", hips);
-            var chest = hips.Turn(V3(0f, 0f, 22f), 0.05f * amt - 0.18f * up + 0.46f * slam, -0.20f * k, -0.03f * k);
+            var chest = hips.Turn(V3(0f, 0f, 22f), 0.05f * amt - 0.18f * up + 0.46f * slam + 0.02f * stBreath * still - 0.13f * stHit, -0.20f * k + 0.10f * stLook * still, -0.03f * k, V3(0f, 0f, 0.4f * stBreath * still));
             BmHang("chest", chest);
             var head = chest;
             head.O = chest.At(V3(9.4f, 0f, 41.6f));
-            BmHang("head", head.Turn(Vector3.zero, 0.02f - 0.10f * up - 0.42f * slam, 0.10f * k), 0.5f);
+            BmHang("head", head.Turn(Vector3.zero, 0.02f - 0.10f * up - 0.42f * slam + 0.16f * stHit, 0.10f * k + 0.45f * stLook * still, 0.10f * stLook * still), 0.5f);
             for (int s = -1; s <= 1; s += 2)
             {
                 float step = k * s * 7f, lift = Mathf.Max(0f, k * s);

@@ -19,6 +19,7 @@ namespace Arena
             public bool Path;             // a jet drop following its path (else a free drop: velocity, drag, life)
             public V2 O, Pos, Prev, Vel;  // origin (path), position now and last frame, velocity (free)
             public float A0, Af, Spd, S, Len, Fan, Size, Drag, Life, Max, Dec;
+            public float Z;               // how high it left the hand: a jet drop falls from there
             public bool Hi, Fizz, Seen;
         }
         struct Spatter { public V2 Pos; public float Born, Rx, Ry, Rot, Alpha; }
@@ -43,7 +44,10 @@ namespace Arena
         static float SprayHash(float n) => Mathf.Repeat(Mathf.Sin(n * 127.1f) * 43758.5453f, 1f);
         float SprayRoll() => SprayHash(++spatterSeed * 0.731f + 0.17f);  // the look's own dice (deterministic, so previews repeat)
 
-        static V2 SprayHand(Player p) => p.Disp + V2.FromAngle(p.Aim) * (p.Def.BodyR + 2f) + V2.FromAngle(p.Aim + MathX.Pi / 2f) * 3f;
+        V2 SprayHand(Player p) => SprayHand(p, out _);
+
+        /// Where the jet leaves `p`, and how high (the 3D view: a Hemomancer's own right hand, HemoMoves.cs).
+        V2 SprayHand(Player p, out float z) => HmFrom(p, 1, p.Disp + V2.FromAngle(p.Aim) * (p.Def.BodyR + 2f) + V2.FromAngle(p.Aim + MathX.Pi / 2f) * 3f, out z, 5f);
 
         void AddSpatter(V2 at, float size, float alpha)
         {
@@ -192,13 +196,13 @@ namespace Arena
             int n = (int)emit;
             emit -= n;
             sprayEmit[p.Id] = emit;
-            V2 hand = SprayHand(p);
+            V2 hand = SprayHand(p, out float z);
             for (int j = 0; j < n; j++)
             {
                 float r = SprayRoll();
                 var d = new SprayDrop
                 {
-                    Owner = p.Id, Path = true, O = hand, Pos = hand, Prev = hand,
+                    Owner = p.Id, Path = true, Z = z, O = hand, Pos = hand, Prev = hand,
                     A0 = p.Aim + (SprayRoll() - 0.5f) * 0.07f, Af = p.Aim + (SprayRoll() - 0.5f) * 2f * half * 0.95f,
                     Spd = 560f + SprayRoll() * 120f, Len = reach * (0.78f + SprayRoll() * 0.28f), Fan = reach * (0.52f + SprayRoll() * 0.15f),
                     Size = (1.2f + r * 1.9f) * SprayLook, Hi = SprayRoll() < 0.25f, Dec = 0.4f,
@@ -296,10 +300,25 @@ namespace Arena
                 V2 from = d.Prev;
                 if (from.DistanceSq(d.Pos) < 1f)
                     from = d.Pos - (d.Path ? V2.FromAngle(d.Af) : d.Vel.Normalized()) * 2f;
+                if (efIn)
+                    EfLevel(d.Path ? SprayFall(d.Z, d.S / d.Len) : EfHand);
                 Line(from, d.Pos, d.Size, col.WithAlpha(al));
                 Circle(d.Pos, d.Size * 0.5f, col.WithAlpha(al), 6);  // round caps
             }
+            if (!efIn)
+                return;
+            foreach (var p in game.Players.Values)  // (the 3D view: the streams in the air with their drops, not on the floor under the body)
+                if (p.SprayOn && !p.Downed)
+                {
+                    V2 hand = SprayHand(p, out float z);
+                    EfSlope(hand, z, hand + V2.FromAngle(p.Aim) * Game.SprayReachOf(p), SprayFall(z, 1f));
+                    DrawSprayStream(p, hand, t, 1f);
+                }
+            EfLevel(EfHand);
         }
+
+        /// How high the jet still is, `k` (0-1) of the way out, when it left at `z`.
+        static float SprayFall(float z, float k) => Mathf.Lerp(z, 5f, Mathf.Clamp01(k));
 
         /// World, over the model: the stream itself (bright and tight, fading where it bursts), its white core, the glow at
         /// the hand and the cone's dashed outline.
@@ -308,7 +327,7 @@ namespace Arena
             if (!p.SprayOn)
                 return;
             float reach = Game.SprayReachOf(p), half = Game.SprayHalfArc;
-            V2 dir = V2.FromAngle(p.Aim), hand = SprayHand(p);
+            V2 hand = SprayHand(p);
             // The cone's outline, dashed and faint.
             var edge = new Rgba(1f, 0.25f, 0.33f, 0.18f * a);
             for (int s = -1; s <= 1; s += 2)
@@ -320,6 +339,14 @@ namespace Arena
             int dashes = Mathf.Max(4, Mathf.RoundToInt(reach * 2f * half / 10f));
             for (int k = 0; k < dashes; k++)
                 Arc(hand, reach, 1f, edge, 2, p.Aim - half + 2f * half * k / dashes, 2f * half / dashes * 0.4f);
+            if (!Ef3D)
+                DrawSprayStream(p, hand, t, a);
+        }
+
+        void DrawSprayStream(Player p, V2 hand, float t, float a)
+        {
+            float reach = Game.SprayReachOf(p);
+            V2 dir = V2.FromAngle(p.Aim);
             // The glow where it leaves the hand.
             for (int k = 4; k >= 1; k--)
                 Circle(hand, 5f * k, new Rgba(1f, 0.31f, 0.39f, 0.15f * a), 14);
