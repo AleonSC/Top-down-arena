@@ -321,6 +321,10 @@ namespace Arena
                 case FxKind.Shockwave:  // the light rides out with the wave
                     AddLight(fx.Pos, Mathf.Max(80f, fx.Radius * f) + 80f, 0.4f * k2, new Rgba(0.8f, 0.9f, 1f));
                     break;
+                case FxKind.Repulse:  // the Repulsion Cannon's front, its light riding out in the middle of the cone (RepulseLook.cs)
+                    if (In3D && fxOn)
+                        AddLight(fx.Pos + (fx.Pos2 - fx.Pos) * (0.2f + 0.6f * EaseOut3(Mathf.Clamp01(fx.T / 0.16f))), (fx.Pos2 - fx.Pos).Length * 0.8f, 0.5f * (1f - Mathf.Clamp01(fx.T / 0.3f)), rgb);
+                    break;
                 case FxKind.FrostBurst:
                 case FxKind.AbsoluteZero:
                     AddLight(fx.Pos, fx.Kind == FxKind.AbsoluteZero ? 320f : 180f, 0.45f * k2, FrostLight);

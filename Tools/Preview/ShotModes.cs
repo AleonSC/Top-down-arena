@@ -361,6 +361,10 @@ static partial class Shot {
       set("glMaterial", new Material(null));
       set("addressList", "100.123.48.122, 192.168.1.163");
       if (Environment.GetEnvironmentVariable("INFO") != null) set("connInfoOpen", true);
+      var steam = Environment.GetEnvironmentVariable("STEAM");  // STEAM=1: the Steam invite list with made-up friends (SteamUi.cs); STEAM=off: Steam isn't running
+      if (steam != null) { set("steamOpen", true); if (steam != "off") { set("steamPreview", true); var fl = new System.Collections.Generic.List<SteamFriend>(); var fn = new[] { "Night Heron", "pixelpunk", "Marlowe", "TurboGoose", "ash.exe", "Quill", "Brick" };
+        for (int i = 0; i < fn.Length; i++) fl.Add(new SteamFriend { Id = (ulong)i + 1, Name = fn[i], Playing = i < 2 }); set("steamFriends", fl);
+        ((System.Collections.Generic.Dictionary<ulong, float>)typeof(ArenaApp).GetField("steamInvited", f2).GetValue(app))[1] = Time.unscaledTime; } }
       var pm = Environment.GetEnvironmentVariable("PORTMAP");  // with INFO=1: the router's answer (Core/PortMap.cs): open, nat, failed, working
       if (pm == "open" || pm == "nat") { PortMap.State = PortMap.Stage.Open; PortMap.ExternalIp = pm == "open" ? "203.0.113.57" : null; PortMap.Note = pm == "nat" ? "Your provider's network may block friends: Tailscale works." : null; }
       else if (pm == "failed") { PortMap.State = PortMap.Stage.Failed; PortMap.Note = "Your router didn't answer (UPnP is off)."; }

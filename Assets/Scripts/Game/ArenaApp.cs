@@ -153,8 +153,8 @@ namespace Arena
         }
 
         // Command-line options for quick testing, e.g.
-        //   TopDownArena.exe --host --role=tank --autostart=2
-        //   TopDownArena.exe --join=127.0.0.1 --role=dps
+        //   "Vector Sector Arena.exe" --host --role=tank --autostart=2
+        //   "Vector Sector Arena.exe" --join=127.0.0.1 --role=dps
         void ParseCommandLine()
         {
             var opts = new Dictionary<string, string>();
@@ -233,12 +233,14 @@ namespace Arena
         {
             game.Stop("quit");
             session.Leave("");
+            SteamLine.Stop();
             FlushPrefs(true);  // settings a slider or text field changed last (Menus.cs)
         }
 
         void OnDestroy()
         {
             session.Leave("");
+            SteamLine.Stop();
         }
 
         // --- Loop --------------------------------------------------------------
@@ -269,6 +271,7 @@ namespace Arena
         {
             Keybinds.Tick();  // Settings → Keybinds waiting for a key (Keybinds.cs)
             FlushPrefs(false);  // settings held back during a slider drag or typing (Menus.cs)
+            TickSteam();  // Steam friends: letting them in, invitations, your status (SteamUi.cs)
             session.Poll();
             PacmanUpdate();  // the Pac-Man game, when a Pac profile's Play opened it (PacmanUi.cs)
             game.Update(Time.deltaTime * EndSpeed);  // slowed as a run ends (RunEnding.cs)
