@@ -40,6 +40,7 @@ The Katana keeps its own moves ([`KatanaMoves3D.md`](KatanaMoves3D.md)); a Ninja
 
 ## Not built
 
-- Moves for the weapons' Alts: two looks each are mocked up in `Game/Views/Models/NinjaAlts.cs` (off in the game), waiting for the owner's picks.
+- Moves for the weapons' Alts: two looks each are mocked up in `Game/Views/Models/NinjaAlts.cs` (off in the game), waiting for the owner's
+  picks on [Ninja Alt animations](https://claude.ai/artifact/UFALUKKMrZSZVh4nPMdaAe).
 - The ultimates' looks not picked (B on that page) are in commit `3efd5bc`; the others are in commit `caa42fc`: DPS side-on stance, blade run, side wheel; Healer floating monk, glide, backflip; Tank
   horse stance, shoulder charge, cartwheel.
