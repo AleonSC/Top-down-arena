@@ -854,6 +854,8 @@ namespace Arena
                     NoteMuzzleLight(muzzle, Defs.BulletColor(b.Kind));  // a flash of light on the floor (LightingLook.cs)
                 }
                 partZ = 0f;
+                if (b.Owner <= 0 && GunShotOf(b, out var foe))
+                    OnGruntShot(b, foe);  // (BasicBlender.cs)
             }
             else if (b.Kind == Defs.Caltrop || b.Kind == Defs.GrenadeShot || b.Vel.Length <= 450f)
                 s.N = 0;  // slow (or a caltrop, which draws its own streak, KatanaLook.cs): no trail, and none left behind to stretch back to later

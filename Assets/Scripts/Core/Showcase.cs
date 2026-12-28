@@ -6,7 +6,8 @@ namespace Arena
     /// The lobby's loadout preview: a private, offline copy of the real game (nothing is sent anywhere) where
     /// your character uses the chosen weapon on a few target dummies, and casts an ability on a loop while
     /// the lobby asks for it. Because it runs the real game code, every weapon and ability looks exactly
-    /// as it does in a run.
+    /// as it does in a run, and so do the dummies: Grunts that hold their spots but turn, wind up and fire like any other
+    /// (TickEnemies, EnemyAI.cs); nobody in the preview can be hurt.
     public class Showcase
     {
         public const float AbilityEvery = 3.5f;  // seconds between demo casts (cooldowns are skipped)
@@ -19,7 +20,7 @@ namespace Arena
         public const float FtLoop = 5f, FtHoldFor = 3.2f, FtTapEvery = 0.36f, FtLetGo = 3.6f;  // the stream weapons' loop (above)
         public bool AltFire;  // the lobby's ALT FIRE key: press the weapon's Alt on a loop (ShowcaseAlt.cs); with no trigger; off (MAIN FIRE) just the trigger. An ability or ultimate demo does neither.
         bool altShown;
-        public bool Idle;  // the lobby's IDLE key: the character stands still and holds fire, and the dummies hold their spots
+        public bool Idle;  // the lobby's IDLE key: the character and the dummies stand still and hold fire
         public Game Game => session.Game;
         public Player Me => Game.Me;
 
@@ -28,7 +29,7 @@ namespace Arena
         int weapon = -1;
         AbilityId ability = AbilityId.None;
         bool demoAbility, ultimate;
-        float rodShotT;  // a Lightning Rod demo: until a dummy next fires at you
+        float rodShotT;  // a Lightning Rod demo: until the next dummy's volley
         int rodShots;
         int ultPick;  // the Ultimate row's key (LobbyEntry.Ult)
         int oathClick;  // ticks into Guardian's Oath's pick (it clicks on the second)
@@ -243,7 +244,7 @@ namespace Arena
                 else
                     input.Ability = castHeld;
             }
-            // Lightning Rod: the dummies take turns firing at you while the charge is up, each shot calling a bolt on its shooter (LightningRod.cs).
+            // Lightning Rod: the dummies fire at you faster while the charge is up, each hit calling a bolt on its shooter (LightningRod.cs).
             if (me.RodT > 0f && !Idle)
             {
                 rodShotT -= dt;
@@ -296,11 +297,12 @@ namespace Arena
     public partial class Game
     {
         public bool ShowcaseMode;
-        public bool ShowcaseIdle;  // the dummies hold their spots (the lobby's IDLE key)
+        public bool ShowcaseIdle;  // the dummies hold their spots and their fire (the lobby's IDLE key)
         readonly List<V2> dummySpots = new List<V2>();
         readonly List<int> dummyIds = new List<int>();
         readonly List<float> dummyRespawn = new List<float>();
         const float DummyHp = 260f, DummyRespawn = 1f, DummyReturn = 320f;
+        const float DummyFirst = 0.7f, DummyApart = 0.6f;  // the preview: a dummy's first volley comes this long after it stands up, each one's this much after the last one's (a third of a Grunt's 1.8 s)
         float showT;  // the preview's clock: the dummies and teammates drift around their spots with it
 
         /// A slow figure-eight-ish wander around a spot (radius px), each one out of step with the others by `k`.
@@ -442,6 +444,12 @@ namespace Arena
         {
             State = MatchState.Fighting;
             TickDummies(dt);
+            foreach (int id in dummyIds)
+            {
+                Enemy e;
+                if (id != 0 && Enemies.TryGetValue(id, out e))
+                    e.ShootT = ShooterTurn;  // no resting between turns (Readability.cs): the three of them keep it up
+            }
             JuggShowcaseShots(dummyIds, dt);  // the Juggernaut Suit's flak needs shots to throw back (Juggernaut.cs)
             Orbs.Clear();
             Remaining = Enemies.Count;
@@ -468,6 +476,12 @@ namespace Arena
                     continue;
                 var e = SpawnEnemyAt(EnemyType.Grunt, dummySpots[i], 0.5f, 0);
                 e.MaxHp = e.Hp = DummyHp;
+                if (ShowcaseMode)  // it shoots (TickEnemies): facing you from the start, the three of them in turn
+                {
+                    e.FireT = DummyFirst + DummyApart * i;
+                    if (Me != null)
+                        e.Facing = (Me.Pos - e.Pos).Angle;
+                }
                 dummyIds[i] = e.Id;
                 dummyRespawn[i] = DummyRespawn;
             }
