@@ -33,7 +33,7 @@ namespace Arena
             pvModelNow = true;
             MsBeginHere(u * MsHeroU, MsHeroEdge(figP.Def.Color));
             HeroLean(figP);  // Bodies.cs
-            int pose = MsHeroPose(figR, figL, figArms);
+            int pose = MsHeroPose(figR, figL, figArms) ^ CmPose(figP);
             if (!MsHeroAgain(figP.Id, mAim, pose))
             {
                 MsHero(figP, figRole, figR, figL, figArms, HeroOf(figP.Kit) != null || !LookDrawsPauldrons(figP), figT);
@@ -55,7 +55,7 @@ namespace Arena
             Rgba hand = ModelPals[(int)figP.Kit].Glove;
             int keep = msFinish;
             msFinish = Mathf.Min(1, keep);  // (no edge of their own: they're in front of the body)
-            int pose = MsHeroPose(figR, figL, true);
+            int pose = MsHeroPose(figR, figL, true) ^ CmPose(figP);
             if (!MsAgain(MsHeroKey(figP.Id, 1), mAim, pose))
             {
                 if (!BmHeroFists(figP, figR, figL))
@@ -137,6 +137,7 @@ namespace Arena
                     }
                 }
                 HammerHands(figP);  // (StormHammerLook.cs)
+                CmHands(figP);  // (an Elementalist's casting: SpellMoves.cs)
                 NjHands(figP);  // (NinjaMoves.cs)
                 V2 held = mDir * 13f + mSide * ((rhy + lhy) * 0.5f);
                 figLast = held.X * pvFwd.x + held.Y * pvFwd.y > 3f;

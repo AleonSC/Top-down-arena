@@ -244,8 +244,8 @@ namespace Arena
         /// How far the body turns off its aim with a ball weapon's throws: wound up to one side, through to the other (WorldRenderer.cs turns it).
         float BallTurn(Player p)
         {
-            if (!Game.IsBall(p.Weapon.Id) || p.Downed || !ballRigs.TryGetValue(p.Id, out var rig) || ballGame != game)
-                return 0f;
+            if (!Game.IsBall(p.Weapon.Id) || p.Downed || !ballRigs.TryGetValue(p.Id, out var rig) || ballGame != game || CmHas(p) && WpReady)
+                return 0f;  // (in the 3D view its whole body throws: Views/Models/SpellMoves.cs)
             float a = ballLast - rig.CastT, side = rig.Left ? 1f : -1f, big = rig.Big > 0.2f ? 1f : 0f;
             if (rig.Hold > 0f)
                 return 0.5f * rig.Hold;
