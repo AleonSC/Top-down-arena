@@ -5,7 +5,7 @@ namespace Arena
 {
     /// Shots leave the gun in the 3D view: Core starts a round on the body's edge, on its centre line, which from above is under the
     /// barrel; in 3D the gun is held out to the right at chest height, so the round is drawn leaving its barrel instead. Drawing
-    /// only (hits, damage and the network never see it). Top-down has it for the Flak Cannon and the Riot Repeater alone (MarkFlatTip).
+    /// only (hits, damage and the network never see it). Top-down has it for the Scattergun, Flak Cannon and Riot Repeater alone (MarkFlatTip).
     ///   tips     each gun marks where its barrel ends as it is drawn (MarkGunTip: Soldier3D.cs, Engineer3D.cs, the Callings' guns in
     ///            CharacterModels.cs), kept relative to the body and its aim; GunTipOf is where that is now
     ///   rounds   the first time a gun's own round (LeavesGun) is seen it takes the way from its real start to the tip (GunShotOf) and
