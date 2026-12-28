@@ -321,6 +321,8 @@ namespace Arena
         /// The Grunt: a foot soldier in red plate over a dark suit, its helmet the red triangle it is from above, a lit visor, a blaster.
         void MsGrunt(Enemy e, Rgba col, float t)
         {
+            if (BmGrunt(e, t))
+                return;  // (made in Blender: BasicBlender.cs)
             Rgba dark = col.Mix(MsBoot, 0.5f), lit = col.Mix(Rgba.White, 0.25f);
             float b = MsLegs(e, 18f, 6f, 3.4f, MsSuit, dark, MsBoot);
             msGloss = 0.1f;

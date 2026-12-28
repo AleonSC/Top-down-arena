@@ -139,7 +139,7 @@ namespace Arena
             BroadcastFx(FxKind.JuggShard, b.Pos, e.Pos, new Rgba(1f, 0.82f, 0.45f), p.Id, JuggShardFx, Sfx.JuggFlakPing);
         }
 
-        /// The lobby preview: while you wear the suit, the dummies take turns shooting at you so the flak shows (Showcase.cs).
+        /// The lobby preview: while you wear the suit, the dummies fire faster, in turn, so there's plenty of flak (Showcase.cs).
         void JuggShowcaseShots(List<int> dummies, float dt)
         {
             var me = Me;
@@ -147,14 +147,11 @@ namespace Arena
                 return;
             juggDemoT = JuggDemoShot;
             for (int k = 0; k < dummies.Count; k++)
-            {
-                Enemy e;
-                if (!Enemies.TryGetValue(dummies[(juggDemoN + k) % dummies.Count], out e) || e.SpawnT > 0f)
-                    continue;
-                EnemyShot(e, (me.Pos - e.Pos).Angle, 330f, Defs.SmallShot);
-                juggDemoN = (juggDemoN + k + 1) % dummies.Count;
-                return;
-            }
+                if (ShowcaseDummyShot(juggDemoN + k))
+                {
+                    juggDemoN = (juggDemoN + k + 1) % dummies.Count;
+                    return;
+                }
         }
         float juggDemoT;
         int juggDemoN;
