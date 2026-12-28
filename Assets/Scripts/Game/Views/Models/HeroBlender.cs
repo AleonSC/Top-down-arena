@@ -236,7 +236,7 @@ namespace Arena
                 bmTint = Rgba.White;
             }
             Vector3 brow = V3(0f, 0f, 47f);
-            heroHalo = kt != null && (kt.Heads || NjOn(p)) ? head.At(brow) - brow - V3(0f, 0f, bob + breath) : Vector3.zero;  // (stooping, it goes with the head)
+            heroHalo = head.At(brow) - brow - V3(0f, 0f, bob + breath);  // (stooping, it goes with the head)
             MsHeroAura(p, p.Kit, role, bob + breath, t);
             heroHalo = Vector3.zero;
             return true;
