@@ -63,7 +63,7 @@ namespace Arena
         /// Where its feet stand: under its hips, or as its weapon's guard has them.
         void WalkStance(Player p, WalkMotion w)
         {
-            w.Turn[0] = w.Turn[1] = 0f;
+            w.Turn[0] = w.Turn[1] = w.Glide = 0f;
             if (GfHas(p) && In3D)
             {
                 GfStand(out w.Stand[1], out w.Stand[0]);  // (GreatswordMoves.cs)
@@ -86,6 +86,8 @@ namespace Arena
             }
             if (In3D && BowStance(p, w))
                 return;  // (side on: BowPose3D.cs)
+            if (In3D && SdStance(p, w))
+                return;  // (SoldierPose3D.cs)
             float gap = HeroGap(p) * 1.12f;
             w.Stand[0] = new V2(-0.4f, -gap); w.Stand[1] = new V2(-0.4f, gap);
         }

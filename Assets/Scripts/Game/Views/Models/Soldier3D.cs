@@ -115,8 +115,17 @@ namespace Arena
                     rh = new Vector3(10f - kick * 0.6f, 4.5f, z); lh = rh + S3Tilt(S3Fore(id), tilt) - new Vector3(pump, 0f, 0f); onGun = true; break;
             }
             Vector3 gunR = rh, gunL = lh;
-            S3MarkTips(p, id, gunR, gunL, twist, climbR, climbL, headR, headL);
+            bool sd = SdTick(p, id, role, t, lhy, out SdPose aimed);  // (SoldierPose3D.cs)
+            if (sd && !mech)
+            {
+                rh = gunR = sdPose.R / SdK;
+                lh = gunL = onGun ? SdLeft(role, S3Fore(id) - new Vector3(pump, 0f, 0f)) / SdK : sdPose.L / SdK;
+                tilt = 0f;
+            }
+            S3MarkTips(p, id, sd && !mech ? aimed.R / SdK : gunR, sd && !mech ? aimed.L / SdK : gunL, twist, climbR, climbL, headR, headL);
             int pose = MsHeroPose(gunR, gunL, true);
+            if (sd)
+                pose = pose * 31 + SdHash();
             AmmoPose fight = ammo ? AmmoCompute(p, AmmoOf(p), 0f) : null;
             if (ammo)  // (the knife and the guns' headings move too)
                 pose = pose * 31 + Mathf.RoundToInt(fight.KRX) + 64 * (Mathf.RoundToInt(fight.KRY) + 64 * (Mathf.RoundToInt(fight.KAk * 12f) + 64 * Mathf.RoundToInt((headR - headL) * 12f)));
@@ -139,14 +148,19 @@ namespace Arena
                 S3MechArm(new Vector3(-0.5f, ry - 3.2f, 27.5f), gunR, 1f, TwinArmFold(1));
                 S3MechArm(new Vector3(-0.5f, -(ry - 3.2f), 27.5f), gunL, -1f, TwinArmFold(0));
             }
-            if (bow && sculpt)
+            if (sd)
+            {
+                if (mech) { rh = sdPose.R / SdK; lh = sdPose.L / SdK; }
+                SdHold(id, onGun);
+            }
+            else if (bow && sculpt)
             {
                 heroRodL = heroRodR = -BowUp; heroElbowR = Vector3.Lerp(Vector3.zero, BowElbow, bowUp3D); heroTwist = BowTwist(bowUp3D); heroBrace = bowUp3D;
             }
             else
                 rh = S3Reach(new Vector3(-0.5f, ry - 2f, 24.5f), rh);  // (a wide pose kept in an arm's length)
             float foreX = lh.x;
-            lh = bow && sculpt ? lh : onGun && sculpt ? S3OnGun(role, lh) : S3Reach(new Vector3(-0.5f, -(ry - 2f), 24.5f), lh);
+            lh = sd || bow && sculpt ? lh : onGun && sculpt ? S3OnGun(role, lh) : S3Reach(new Vector3(-0.5f, -(ry - 2f), 24.5f), lh);
             if (tilt != 0f && onGun)
                 lh.z += (lh.x - foreX) * Mathf.Tan(tilt);  // (slid back along the tilted gun)
             if (sculpt)
@@ -154,6 +168,7 @@ namespace Arena
                 mU = unit * MsHeroU;
                 MsHero(p, role, rh * (M3Scale / MsHeroU), lh * (M3Scale / MsHeroU), true, true, t);
                 heroRodL = heroRodR = Vector3.right; heroElbowR = Vector3.zero; heroTwist = float.NaN; heroBrace = 0f;
+                sdOn = false; heroElbowL = Vector3.zero;
                 mU = unit * M3Scale;
                 msGloss = 0.7f;
                 m3Bias = 0f;
@@ -191,6 +206,7 @@ namespace Arena
             if (sculpt)
             {
                 msCast = false;
+                sdGun = false;
                 MsEnd(MsHeroKey(p.Id, 0), aim, pose);
                 s3Glows[p.Id] = new S3GlowAt { At = glowAt, Size = glow, Col = glowCol };
             }
@@ -399,9 +415,10 @@ namespace Arena
             gO = grip;
             gF = new Vector3(Mathf.Cos(yaw), Mathf.Sin(yaw), 0f);
             gS = new Vector3(-gF.y, gF.x, 0f);
+            gU = Vector3.forward;
         }
 
-        Vector3 G(float x, float y, float z) => gO + gF * x + gS * y + Vector3.forward * z;
+        Vector3 G(float x, float y, float z) => gO + gF * x + gS * y + gU * z;
 
         void GBox(float x, float y, float z, float hx, float hy, float hz, Rgba col, bool lit = true) =>
             M3OBox(G(x, y, z), gF, gS, Vector3.forward, new Vector3(hx, hy, hz), col, lit);
