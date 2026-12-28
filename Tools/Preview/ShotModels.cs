@@ -45,7 +45,7 @@ partial class Shot {
     if (Environment.GetEnvironmentVariable("PENUMBRALOLD") == "1") ArenaApp.PenumbralBlender = false;  // PENUMBRALOLD=1: the same for the Eclipse's faction (PenumbralBlender.cs)
     if (Environment.GetEnvironmentVariable("CULTOLD") == "1") ArenaApp.CultBlender = false;  // CULTOLD=1: the same for the Twin Reapers' cult (CultBlender.cs)
     if (Environment.GetEnvironmentVariable("INFALLOLD") == "1") ArenaApp.InfallBlender = false;  // INFALLOLD=1: the same for the Singularity's faction (InfallBlender.cs)
-    if (Environment.GetEnvironmentVariable("BASICOLD") == "1") ArenaApp.BasicBlender = false;  // BASICOLD=1: the same for the basic enemies, the Grunt so far (BasicBlender.cs)
+    if (Environment.GetEnvironmentVariable("BASICOLD") == "1") ArenaApp.BasicBlender = false;  // BASICOLD=1: the same for the basic faction (BasicBlender.cs)
     if (Environment.GetEnvironmentVariable("SQUALLOLD") == "1") ArenaApp.SquallBlender = false;  // SQUALLOLD=1: the same for the Storm Herald's faction (SquallBlender.cs)
     if (Environment.GetEnvironmentVariable("COURTOLD") == "1") ArenaApp.CourtBlender = false;  // COURTOLD=1: the same for the Duelist's faction (CourtBlender.cs)
     if (Environment.GetEnvironmentVariable("QUARRYOLD") == "1") ArenaApp.QuarryBlender = false;  // QUARRYOLD=1: the same for the Colossus's faction (QuarryBlender.cs)
@@ -121,7 +121,6 @@ partial class Shot {
               var gun = typeof(ArenaApp).GetMethod("FoeGunOf", f2).Invoke(app, new object[] { e });
               gun.GetType().GetField("ShotT").SetValue(gun, g.AnimT - float.Parse(pose.Substring(4), ic));
             }
-            else if (pose.StartsWith("opt")) ArenaApp.BrutePick = pose.Substring(3);  // PROPOSAL ONLY
             else if (pose.StartsWith("hold")) {  // (hold<aim>/<wind>: its eased pose caught that far between low and aiming, as CultEase keeps it)
               Walking(e, 0f, 0f); var held = ((System.Collections.IDictionary)typeof(ArenaApp).GetField("msSteps", f2).GetValue(app))[e.Id]; var to = pose.Substring(4).Split('/');
               var places = new Vector3[16]; for (int q = 0; q < to.Length; q++) places[q] = new Vector3(float.Parse(to[q], ic), 0f, 0f);

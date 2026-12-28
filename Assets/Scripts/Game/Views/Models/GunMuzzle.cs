@@ -12,7 +12,8 @@ namespace Arena
     ///            eases off it over its first GunEase px: ShotShown and GunRise, for the round (DrawStandingShot), its glow, trail and light
     ///   flashes  a shot's sparks, smoke, rings and brass start at the tip (ShotMuzzle), at its height (Part.Z, from partZ): PvStandPart
     ///            lifts each one off the floor; a casing falls to it
-    ///   foes     a Grunt's rounds leave the three barrels of its blaster the same way, a Sniper's its rifle (FoeShotOf, BasicBlender.cs)
+    ///   foes     the basic faction's rounds leave their guns the same way: a Grunt's three barrels, a Sniper's rifle, the Spinner's ring, a
+    ///            Shielder's gun, the Mortar's tube (its bomb hops out of it: FoeHop) (FoeShotOf, BasicBlender.cs)
     ///   beam     the Railgun's beam runs at the rails' height from their end (RailBeamLook.cs)
     /// Preview: `SCATFIRE=<seconds since the shot> FIREW=<weapon> VIEW=3d ZOOM=4 shot.sh x hud`.
     public partial class ArenaApp
@@ -22,9 +23,9 @@ namespace Arena
         const float GunRingMost = 1.5f;  // a shot's ring stands up in 3D: at most this many times the gun's height
         const float GunTipReach = 90f;   // px: a round that starts further than this from the tip came from something else
 
-        struct GunTip { public WeaponId Gun; public float Along, Across, Z; public bool Flat; }  // along the aim, to its right, off the floor (px); Flat: Top-down's
+        struct GunTip { public WeaponId Gun; public float Along, Across, Z; public bool Flat; public EnemyType Foe; }  // along the aim, to its right, off the floor (px); Flat: Top-down's; Foe: whose (FoeShotOf)
 
-        struct GunShotSeen { public V2 Tip, Off; public float Z, Ease, Born; }  // Off: from the round's real start to the tip; Ease: seconds until it is off it, from Born (its age then)
+        struct GunShotSeen { public V2 Tip, Off; public float Z, Ease, Born; public EnemyType Foe; }  // Off: from the round's real start to the tip; Ease: seconds until it is off it, from Born (its age then)
         readonly List<int> gunShotGone = new List<int>();
 
         /// What is known of one game's guns. The lobby draws two in a frame (its own figures and the preview's), so each keeps its own.
@@ -157,11 +158,13 @@ namespace Arena
                 return false;
             V2 from = b.Pos - b.Vel * Mathf.Max(0f, age), tip;
             bool atTip = false;
+            var whose = default(EnemyType);
             if (b.Owner <= 0)
             {
-                if (!In3D || !FoeShotOf(b, from, out GunTip foe, out tip))  // (a Grunt's blaster, a Sniper's rifle: BasicBlender.cs; other enemies' start at their edge)
+                if (!In3D || !FoeShotOf(b, from, out GunTip foe, out tip))  // (the basic faction's guns: BasicBlender.cs; other enemies' start at their edge)
                     return false;
                 z = foe.Z;
+                whose = foe.Foe;
             }
             else
             {
@@ -183,7 +186,7 @@ namespace Arena
                     gunShots.Remove(id);
             }
             V2 off = tip - (atTip ? b.Pos : from);
-            g = new GunShotSeen { Tip = tip, Off = off, Z = z, Ease = (GunEase + off.Length) / speed, Born = atTip ? age : 0f };
+            g = new GunShotSeen { Tip = tip, Off = off, Z = z, Ease = (GunEase + off.Length) / speed, Born = atTip ? age : 0f, Foe = whose };
             gunShots[b.Id] = g;
             return true;
         }
@@ -206,7 +209,10 @@ namespace Arena
         float GunRise(Bullet b, float z)
         {
             GunShotSeen g;
-            return In3D && GunShotOf(b, out g) ? (g.Z - z) * GunShotLeft(b, g) : 0f;
+            if (!In3D || !GunShotOf(b, out g))
+                return 0f;
+            float left = GunShotLeft(b, g);
+            return (g.Z - z) * left + FoeHop(b, left);
         }
 
         /// The height a gun's round is drawn at in the 3D view (0: not one, or another view).
@@ -216,7 +222,8 @@ namespace Arena
             if (!In3D || !GunShotOf(b, out g))
                 return 0f;
             float z = GunShotArc(b, out float arc) ? Mathf.Max(3f, b.Radius) + arc : PvShotLift;
-            return z + (g.Z - (z - arc)) * GunShotLeft(b, g);
+            float left = GunShotLeft(b, g);
+            return z + (g.Z - (z - arc)) * left + FoeHop(b, left);
         }
 
         /// A Flak shell flies up an arc (the look lifts it, PvShotUp); any other round flies level.
