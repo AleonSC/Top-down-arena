@@ -24,6 +24,8 @@ namespace Arena
                 V2 g = MW(0f, 0f) - wpO;
                 WpTurn(st, new Vector3(g.X, g.Y, wpItems[0].At.z), wpItems[0].X, mAim, mU * MsHeroU, false, share);  // (ReadyStance.cs)
             }
+            else if (wpItems.Count > had && HmOn(p))
+                HmCarry(p, had);  // (HemoMoves.cs)
             wpOn = false;
             WpPlain();
             bool none = wpNone;

@@ -180,7 +180,7 @@ namespace Arena
         bool KtOn(Player p) => KtHas(p) && WpReady;
 
         /// Its pose this frame (the body, then the sword, ask); null: drawn as from above (KatanaLook.cs).
-        KtBody KtOf(Player p) => BearOn(p) ? BearBodyOf(p).K : KnOn(p) ? KnOf(p) : GfHas(p) ? (GfOn(p) ? GfOf(p) : null) : !KtOn(p) ? null : ktBodies.TryGetValue(unchecked(p.Id + pwSalt), out var b) && b.Weapon == p.Weapon.Id && b.Clock == KtClock ? b : KtTick(p);
+        KtBody KtOf(Player p) => BearOn(p) ? BearBodyOf(p).K : KnOn(p) ? KnOf(p) : HmHas(p) ? (WpReady ? HmBodyOf(p).K : null) : GfHas(p) ? (GfOn(p) ? GfOf(p) : null) : !KtOn(p) ? null : ktBodies.TryGetValue(unchecked(p.Id + pwSalt), out var b) && b.Weapon == p.Weapon.Id && b.Clock == KtClock ? b : KtTick(p);
 
         /// UpdateJuice, before anything is drawn (a dash's ghosts move `Disp` about as they draw).
         void KtTickAll()
@@ -194,6 +194,8 @@ namespace Arena
                     KnTick(p);  // (KnuckleMoves.cs)
                 else if (BearHas(p))
                     BearTick(p);  // (BearMoves.cs)
+                else if (HmHas(p))
+                    HmTick(p);  // (HemoMoves.cs)
             GfCarry();  // who's on a Greatsword's blade
         }
 
@@ -419,6 +421,7 @@ namespace Arena
                 return;
             BearDraw(glow);  // (the Bear Totem's: BearMoves.cs)
             KnDraw(glow);  // (the Arc Knuckles': KnuckleMoves.cs)
+            HmDraw(glow);  // (the Hemomancer's hands: HemoMoves.cs)
             foreach (var p in game.Players.Values)
             {
                 var b = BearHas(p) ? null : KtOf(p);

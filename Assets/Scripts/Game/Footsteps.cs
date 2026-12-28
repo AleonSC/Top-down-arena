@@ -84,6 +84,11 @@ namespace Arena
                 w.Stand[0] = new V2(8f, -7f); w.Stand[1] = new V2(-6f, 8f);  // (BearMoves' guard)
                 return;
             }
+            if (HmHas(p))
+            {
+                w.Stand[0] = new V2(5.5f, -6f); w.Stand[1] = new V2(-5f, 6.5f);  // (its guards: HemoClips.cs)
+                return;
+            }
             if (In3D && BowStance(p, w))
                 return;  // (side on: BowPose3D.cs)
             float gap = HeroGap(p) * 1.12f;

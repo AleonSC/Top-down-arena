@@ -1,0 +1,40 @@
+# Hemomancer: its body moves in the 3D view
+
+Status: **built** (Dec 2026).
+
+The audit behind it: the Hemomancer's effects were rich, but the figure casting them stood still. Only the Blood Lash and the Heart Flail
+moved an arm, no ability or ultimate moved anything, and the blood came out of a point in front of the body, not out of a hand.
+
+## What moves now
+
+- **Weapons:** a whole-body move for each step or shot, and a stance of its own for each weapon.
+
+| | Weapon | Moves |
+|---|---|---|
+| Tank | Blood Blast | Two slashes, a flurry, a full spin, an overhead cleave, a leaping cut |
+| | Blood Lash | A crack for each of its four steps |
+| | Gore Mortar | Braces while it charges, kicks back as it lobs |
+| | Leech Tendrils | Leans into the grasp, yanks as it lets go |
+| Healer | Transfusion Darts | A kick for each dart |
+| | Vein Tether | Holds the beam with both hands |
+| | Sanguine Orb | Winds up and throws |
+| | Heart Flail | Turns and leans with the swing |
+| DPS | Needle Swarm | Conducts the ring |
+| | Implosion | Clenches harder at each stage, then crushes |
+| | Blood Brawler | A punch for each of its seven steps, the grab and the shove |
+| | Embolus Spears | Throws with each arm, calls them back, catches them |
+
+- **Alts, the 12 abilities and the 12 ultimates:** each has a cast. What lasts has a pose it holds: Blood Shell, Blood Wall, Arterial Spray,
+  the Crimson Harvest ball (carried overhead, then thrown), Blood Boil, Blood Ravager, Vein Tithe, Bloodbath, Heart of the Swarm.
+- **Blood at the hands:** it trails off a fast hand, gathers in a hand that's charging, and drips from it.
+- **Out of the hand:** the Vein Tether's beam, the tendrils, Implosion's thread, the Brawler's strings, the spears' recall, the mortar's clot and
+  the Arterial Spray leave the hand that casts them. The Spray also falls toward the floor instead of lying on it.
+
+## How it plays
+
+- Every Hemomancer on every screen, from what each screen sees anyway: an effect, a shot, a cast's name, a replicated state. No message was added.
+- A cast isn't cut short by the weapon; the next swing waits for the part that needs the hands.
+- `Game/Views/Models/HemoMoves.cs` runs it (`HmTick`: stance, then what it holds on to, then the move). `HemoClips.cs` has the poses, a line each
+  in the Katana's pose language ([`KatanaMoves3D.md`](KatanaMoves3D.md)).
+- `HmFrom(p, side, flat, out z)`: where a hand is, for a look that draws out of it.
+- Preview: `STAGENEAR=30 STAGETURN=180 Tools/Preview/stage.sh <out> BloodBlast SanguineOrb:ult2 ...` (seen from the front).

@@ -73,13 +73,13 @@ namespace Arena
 
         /// The parts waiting, held at `at` along `x` (world, px from the player): carried to the stance's right hand and line. `lead`: its right
         /// hand is the one nearer the head; `share`: how far of the way.
-        void WpTurn(WpStanceAt st, Vector3 at, Vector3 x, float aim, float px, bool lead = false, float share = 1f)
+        void WpTurn(WpStanceAt st, Vector3 at, Vector3 x, float aim, float px, bool lead = false, float share = 1f, int from = 0)
         {
             Vector3 to = WpStancePx(st.R, aim, px), left = WpStancePx(st.L, aim, px), up = Vector3.forward;
             Vector3 x0 = x.normalized, x1 = (left - to).normalized * (lead ? -1f : 1f);
             Vector3 y0 = Vector3.Cross(up, x0).normalized, z0 = Vector3.Cross(x0, y0), y1 = Vector3.Cross(up, x1).normalized, z1 = Vector3.Cross(x1, y1);
             Vector3 hold = to + x1 * (st.Slide * px);
-            for (int i = 0; i < wpItems.Count; i++)
+            for (int i = from; i < wpItems.Count; i++)
             {
                 var w = wpItems[i];
                 Vector3 wasAt = w.At, wasX = w.X;
