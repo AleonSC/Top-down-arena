@@ -344,7 +344,6 @@ The lobby fits about 8 class cards in a row before they get too small.
   the 3D view (or enemies walking) as a video and a sheet; `WALKTILT=78 WALKZOOM=6` is close up from the side, to see the feet (`ONLYSHEET=1`, `CROP` up to 1280x720).
 - **A melee weapon's swing:** `Tools/Preview/melee.sh <out> <WeaponId>,<from>,<to>,<every> ["<label>=<step>,<flinch>,<kill 0-2>[,<flow 0-1>]" ...]`: its real swings on three enemies in the 3D view,
   a row of frames per look to `out/<out>.png` (`MELEEHP=10`: they die; `ANIM=1`: a looping `.webp` a row too; needs what `gpu.py` needs).
-- **The Bear Totem claw mockups:** `Tools/Preview/bearmock.sh [grizzly|spirit|pack[,<from>,<to>,<every>] ...]`: each option as an mp4 and a contact sheet
   (`KEEP=1` keeps every frame, `NOBUILD=1` skips the compile).
 - **Flicker (z-fighting):** `Tools/Preview/flicker.sh [Weapon ...]` (30 s for all): every held weapon and its player close up in the 3D view, standing, running and firing; counts the pixels where
   two surfaces are at one depth and look different, worst first (`out/flicker/all.tsv`), with pictures of them in magenta (needs what `gpu.py` needs; Docs/ViewGpu.md).

@@ -264,7 +264,7 @@ static partial class Program
         host.Leave(""); client.Leave("");
     }
 
-    // Bear Totem (the summoner Tank's weapon): two quick claw swipes in front of you that make enemies bleed.
+    // Bear Totem (the summoner Tank's weapon): heavy claws that make enemies bleed, and the Bear in the big moves.
     static void BearTotemTest(float dt)
     {
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
@@ -304,12 +304,12 @@ static partial class Program
         Play(0.3f, false);
         float hp0 = front.Hp, behind0 = behind.Hp;
         Play(1f / 60f, true);   // one attack
-        Play(0.05f, false);
+        Play(0.12f, false);
         float afterFirst = hp0 - front.Hp;
         Play(0.15f, false);
         float afterBoth = hp0 - front.Hp;
-        Console.WriteLine("  bear totem: first hook {0:0.0}, after {1:0.0}, claw effects {2}, bleed {3:0.0}/s for {4:0.0} s", afterFirst, afterBoth, claws, front.BleedDps, front.BleedT);
-        Check(claws == 1 && sides == -1 && afterFirst > 5f && Math.Abs(afterBoth - afterFirst) < 2f, "one press is one Hook: the right hand rakes across");
+        Console.WriteLine("  bear totem: first swat {0:0.0}, after {1:0.0}, claw effects {2}, bleed {3:0.0}/s for {4:0.0} s", afterFirst, afterBoth, claws, front.BleedDps, front.BleedT);
+        Check(claws == 1 && sides == -1 && afterFirst > 5f && Math.Abs(afterBoth - afterFirst) < 2f, "one press is one Swat: the right paw rakes across");
         Check(behind.Hp == behind0, "the claws only hit in front of you");
         Check(front.BleedT > 2.5f && front.BleedDps > 0f, "a claw hit makes the enemy bleed");
         Play(0.2f, false);
@@ -323,66 +323,94 @@ static partial class Program
         Play(1f, false);
         Check(bled > 1f && front.Hp == hp2 && front.BleedT <= 0f && !client.Game.Enemies[front.Id].Bleeding, "bleeding hurts over time (" + bled.ToString("0.0") + " in a second), then stops after 3 s");
         Check(front.BleedHits == 0 && client.Game.Enemies[front.Id].BleedHits == 0, "the stacks clear when the bleeding stops");
-        // The Bear Hug: hold Fire from a fresh chain and watch the steps and their claws.
+        // Fire: hold it from a fresh chain and watch the steps and their claws.
         int stepsSeen = 0, pairs = 0;
         claws = 0; sides = 0;
-        for (int f = 0; f < 72; f++)
+        for (int f = 0; f < 80; f++)
         {
             int before = claws, sideBefore = sides;
             Play(1f / 60f, true);
             stepsSeen |= 1 << Game.BearStepOf(me.Combo);
             if (claws - before == 2 && sides == sideBefore)
-                pairs++;  // the Crush: both hands at once, from either side
+                pairs++;  // the Maul: both paws at once, from either side
         }
-        Console.WriteLine("  bear hug: claw effects {0} in 1.2 s, steps seen {1}, crush pairs {2}", claws, Convert.ToString(stepsSeen, 2), pairs);
-        Check(stepsSeen == 0b1110 && pairs == 1 && claws >= 4 && claws <= 5, "held Fire plays Hook, Hook, Crush (both hands clap shut at once)");
+        Console.WriteLine("  bear chain: claw effects {0} in 1.33 s, steps seen {1}, mauls {2}", claws, Convert.ToString(stepsSeen, 2), pairs);
+        Check(stepsSeen == 0b1110 && pairs == 1 && claws >= 4 && claws <= 5, "held Fire plays Swat, Swat, Maul (both paws come down at once)");
         Play(4f, true);
-        float perHit = 12f * me.Stats.DmgMult * 0.3f, crushBleed = 30f * me.Stats.DmgMult * 0.3f;
-        Check(front.BleedDps > perHit * 3f && front.BleedDps <= crushBleed * 5f + 0.01f, "bleed stacks with each hit, up to five hits' worth (" + front.BleedDps.ToString("0.0") + "/s)");
+        float perHit = 14f * me.Stats.DmgMult * 0.3f, maulBleed = 34f * me.Stats.DmgMult * 0.3f;
+        Check(front.BleedDps > perHit * 3f && front.BleedDps <= maulBleed * 5f + 0.01f, "bleed stacks with each hit, up to five hits' worth (" + front.BleedDps.ToString("0.0") + "/s)");
         Check(front.BleedHits >= 3 && front.BleedHits <= 5 && client.Game.Enemies[front.Id].BleedHits == front.BleedHits, "the stack count tops out at five and is the same on every screen (" + front.BleedHits + ")");
-
-        // The Crush drags a light enemy in toward the point in front of you; a heavy one stays put.
         Play(1.5f, false);  // the chain starts over
+
+        // A Maul: pops light enemies up, once for its full blow; the Bear comes to your side and widens it, without hitting anything twice.
         var fireClaws = typeof(Game).GetMethod("FireBearClaws", flags);
-        Func<EnemyType, V2, float> crushPull = (type, at) =>
+        var bearOf = typeof(Game).GetMethod("BearOf", flags);
+        Func<EnemyType, V2, V2, bool, float[]> maul = (type, at, bearAt, wide) =>
         {
             var e = (Enemy)spawn.Invoke(g, new object[] { type, at, 0f, 0, false });
             e.Hp = e.MaxHp = 1e6f; e.SpawnT = 0f; keep.Add(e);
-            me.Pos = new V2(700f, 450f);
+            var bear = (Minion)bearOf.Invoke(g, new object[] { me });
+            me.Pos = new V2(700f, 450f); bear.Pos = bearAt;
             me.Combo = 2; me.ComboT = 1f;
+            float hp = e.Hp, up = 0f, near = 1e9f;
             fireClaws.Invoke(g, new object[] { me, 0f, 1f, 0 });
-            V2 hugAt = new V2(700f + Game.HugPoint, 450f);
-            float d0 = e.Pos.DistanceTo(hugAt), hp = e.Hp;
-            for (int f = 0; f < 30; f++)
+            for (int f = 0; f < 26; f++)
             {
-                me.Pos = new V2(700f, 450f); e.FrozenT = 1f;
+                me.Pos = new V2(700f, 450f); e.Pos = at; e.FrozenT = 1f; bear.Cd = 9f;
+                front.Pos = new V2(760f, 450f); behind.Pos = new V2(200f, 100f);
                 host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = new V2(900f, 450f) }); g.Update(dt);
                 foreach (var o in g.Enemies.Values) if (!keep.Contains(o)) o.Hp = 0f;
+                up = Math.Max(up, e.AirT); near = Math.Min(near, bear.Pos.DistanceTo(me.Pos));
             }
-            float moved = d0 - e.Pos.DistanceTo(hugAt);
-            Check(hp - e.Hp > 20f, type + ": the Crush hits once for its full blow (" + (hp - e.Hp).ToString("0") + ")");
+            float took = hp - e.Hp;
             keep.Remove(e); e.Hp = 0f;
-            return moved;
+            Play(2f, false);
+            return new[] { took, up, near };
         };
-        float pulled = crushPull(EnemyType.Grunt, new V2(760f, 510f)), heavy = crushPull(EnemyType.Gatekeeper, new V2(770f, 520f));
-        Console.WriteLine("  bear hug crush: a grunt dragged {0:0} px nearer, the Gatekeeper {1:0} px", pulled, heavy);
-        Check(pulled > 20f && pulled <= Game.HugPull + 12f && Math.Abs(heavy) < 3f, "the Crush drags a light enemy in toward the point in front of you; a heavy one stays put");
+        float blow = 34f * me.Stats.DmgMult, tick = blow * 0.3f;  // (the bleed adds a little by the time it's read)
+        var beside = new V2(690f, 390f); var away = new V2(1200f, 800f);
+        var light = maul(EnemyType.Grunt, new V2(770f, 440f), beside, false);
+        var heavy = maul(EnemyType.Gatekeeper, new V2(780f, 470f), beside, false);
+        var outWith = maul(EnemyType.Grunt, new V2(755f, 340f), beside, true);
+        var outAlone = maul(EnemyType.Grunt, new V2(755f, 340f), away, true);
+        Console.WriteLine("  maul: a grunt takes {0:0.0} and is up {1:0.00} s, the Gatekeeper {2:0.0} and {3:0.00}; off to the Bear's side {4:0.0} with it, {5:0.0} without", light[0], light[1], heavy[0], heavy[1], outWith[0], outAlone[0]);
+        Check(light[0] > blow * 0.95f && light[0] < blow + tick, "the Maul hits once for its full blow, with the Bear in it too");
+        Check(light[1] > 0.4f && heavy[1] == 0f && heavy[0] > 20f, "it pops a light enemy up in the air; a heavy one stays down");
+        Check(outWith[0] > 20f && outAlone[0] == 0f, "the Bear beside you slams too, so the Maul reaches farther to its side; one that's too far off doesn't come");
 
-        // Frenzy (Alt): swipes as you dash forward, the guard while it runs, and the cooldown.
+        // Bear Rush (Alt): tramples as you charge, the guard while it runs, the uppercut, and the cooldown.
         var dash = typeof(Game).GetMethod("HostWeaponDash", flags);
         float fhp = front.Hp;
         claws = 0; sides = 0;
-        dash.Invoke(g, new object[] { 1, (int)WeaponAlt.Frenzy, new V2(900f, 450f) });
-        Check(me.BearFrenzyT > 0f && me.BearFrenzyCd > 6f && Game.FrenzyCut(me) > 0.25f, "Frenzy starts: you take less damage while it runs");
+        dash.Invoke(g, new object[] { 1, (int)WeaponAlt.BearRush, new V2(900f, 450f) });
+        Check(me.BearRushT > 0f && me.BearRushWait > 6f && Game.BearRushCut(me) > 0.25f && Game.BearStepOf(me.Combo) == Game.BearRushStep, "a Bear Rush starts: you take less damage while it runs, and every screen can see it");
         Play(1.2f, false);
-        float frenzyDmg = fhp - front.Hp;
-        Console.WriteLine("  frenzy: claw effects {0}, damage {1:0}", claws, frenzyDmg);
-        Check(claws == Game.FrenzySwipes + 2 && frenzyDmg > (Game.FrenzySwipes * Game.FrenzySwipeDmg + Game.FrenzyFinDmg) * 0.9f, "Frenzy is eight swipes then the crossing finisher (hit once)");
-        Check(me.BearFrenzyT <= 0f && Game.FrenzyCut(me) == 0f, "the guard ends with it");
+        float ran = fhp - front.Hp;
+        Console.WriteLine("  bear rush: claw effects {0}, damage {1:0}", claws, ran);
+        Check(claws == Game.BearRushHits + 2 && ran > (Game.BearRushHits * Game.BearRushDmg + Game.BearRushFinDmg) * 0.9f, "six tramples, then the double uppercut (hit once)");
+        Check(me.BearRushT <= 0f && Game.BearRushCut(me) == 0f, "the guard ends with it");
         claws = 0;
-        dash.Invoke(g, new object[] { 1, (int)WeaponAlt.Frenzy, new V2(900f, 450f) });
+        dash.Invoke(g, new object[] { 1, (int)WeaponAlt.BearRush, new V2(900f, 450f) });
         Play(1f, false);
-        Check(claws == 0, "Frenzy waits for its cooldown");
+        Check(claws == 0, "a Bear Rush waits for its cooldown");
+
+        // For real, with the key: you cover the ground, the Bear keeps level and a light enemy is driven along and thrown up.
+        Play(7f, false);
+        foreach (var m in g.Minions.Values) m.Pos = new V2(400f, 400f);
+        me.Pos = new V2(400f, 450f); front.Pos = behind.Pos = new V2(200f, 100f);
+        var ball = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Grunt, new V2(480f, 450f), 0f, 0, false });
+        ball.Hp = ball.MaxHp = 1e6f; ball.SpawnT = 0f; keep.Add(ball);
+        float air = 0f, apart = 0f;
+        for (int f = 0; f < 60; f++)
+        {
+            host.Poll(); g.FixedStep(dt, new PlayerInput { WeaponAction = f == 0, AimAt = me.Pos + new V2(200f, 0f) }); g.Update(dt);
+            ball.FrozenT = 0.2f; air = Math.Max(air, ball.AirT);
+            foreach (var o in g.Enemies.Values) if (!keep.Contains(o)) o.Hp = 0f;
+            if (f > 12 && f < 38) apart = Math.Max(apart, ((Minion)bearOf.Invoke(g, new object[] { me })).Pos.DistanceTo(me.Pos));
+        }
+        Console.WriteLine("  bear rush run: you went {0:0} px, the Bear never over {1:0} px off, a grunt driven {2:0} px and up {3:0.00} s", me.Pos.X - 400f, apart, ball.Pos.X - 480f, air);
+        Check(Math.Abs(me.Pos.X - 400f - Game.BearRushDist) < 25f && apart < 80f, "the charge carries you 260 px with the Bear at your side");
+        Check(ball.Pos.X - 480f > 150f && air > 0.5f, "a light enemy is driven along in front of you, then thrown up");
         host.Leave(""); client.Leave("");
     }
 

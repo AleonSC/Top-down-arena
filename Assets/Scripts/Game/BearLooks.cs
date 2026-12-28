@@ -7,8 +7,9 @@ namespace Arena
     /// The Bear Totem in style A, "Raked" (Docs/Mockups/bear-totem.html, the owner's pick), ported from the mockup's numbers
     /// (arena px = the mockup's canvas px). Drawing only, on each screen: hits, reach, bleed and timing are the game's own.
     ///   - A claw on each hand: a fur-cuffed gauntlet with three ivory claws that stretches out as the arm swings. A rake one
-    ///     way is the left hand, the other way the right (DrawBearHands, from DrawPlayerModel): the Bear Hug's Hooks are one
-    ///     each, its Crush both at once from either side, and Frenzy's swipes take turns (Core/BearClaws.cs). Which hand and how
+    ///     way is the left hand, the other way the right (DrawBearHands, from DrawPlayerModel): a Swat is one
+    ///     paw, a Maul both at once from either side, and a Bear Rush's take turns (Core/BearClaws.cs). In the 3D view the whole
+    ///     body moves instead (Views/Models/BearMoves.cs). Which hand and how
     ///     far along it is come from the swipe's own FxKind.Claw effect, so nothing is sent for it.
     ///   - The claws' trail: three comet-shaped gouges that follow the claw tips, a red scar behind them and a few flicked
     ///     drops (DrawBearClawFx, from DrawEffect). With Visual effects off the old arcs are drawn (DrawClawFx).
@@ -19,12 +20,6 @@ namespace Arena
     ///   - Claw scars on a bleeding enemy, one set per two stacked hits (DrawBleedScars, from DrawEnemy).
     public partial class ArenaApp
     {
-        // MOCKUP hooks (nothing in the game: the looks are in Tools/Preview/ShotBearMock.cs, BEARMOCK=grizzly|spirit|pack)
-        partial void BearMockHands(Player p, ref bool done);
-        partial void BearMockBody(Player p, ref KtBody body);
-        partial void BearMockBear(Minion m, float t, ref bool done);
-        partial void BearMockFx(bool glow);
-
         const float BearRakeTime = 0.3f;     // how long a claw effect lasts on screen (the mockup's swipe); the hit lands as it starts, as before
         const float BearHandRadius = 30f;    // how far from the body a hand is
         const float BearGuard = 0.9f;        // each hand's resting angle, out to its own side
@@ -97,13 +92,13 @@ namespace Arena
         static float BearEase(float u) => u * u * (3f - 2f * u);
 
         /// Claw k (-1, 0, 1): where its tip is in the swipe's own frame (an angle from the swipe's aim) and how far out.
-        static float BearTipAngle(float side, float half, float f, int k)
+        static float BearTipAngle(float side, float half, float f, float k)
         {
             float from = -side * half, to = -from, lag = (1f - k * side) * 0.035f;
             return Mathf.Lerp(from, to, Mathf.Clamp01(BearHeadAt(f) - lag));
         }
 
-        static float BearTipRadius(float reach, int k) => reach * (0.77f + 0.14f * k);
+        static float BearTipRadius(float reach, float k) => reach * (0.77f + 0.14f * k);
 
         // --- The hands -------------------------------------------------------------------------------------------------
 
@@ -156,15 +151,13 @@ namespace Arena
         /// The Summoner's arms, claws and totem, in place of the held weapon (DrawPlayerModel).
         void DrawBearModel(Player p, ModelPal K, float ry)
         {
-            bool mocked = false;
-            BearMockHands(p, ref mocked);
-            if (mocked)
-                return;
+            if (BearHands(p))
+                return;  // (the 3D view: Views/Models/BearMoves.cs)
             BearPose left, right;
             float glow;
             BearPoses(p, out left, out right, out glow);
             if (WpBear(p, left, right, glow))
-                return;  // (the 3D view: Views/Models/HeldWeaponsBlender.cs)
+                return;  // (a menu's preview: Views/Models/HeldWeaponsBlender.cs)
             MFrame(0f, 0f, 0f, 1f, false);
             DrawBearMedallion(glow);
             DrawBearHand(K, -ry * 0.72f, left);
@@ -258,6 +251,8 @@ namespace Arena
                 return;
             float f = Mathf.Clamp01(fx.T / fx.Dur);
             Player owner;
+            if (seen.Owner != 0 && game.Players.TryGetValue(seen.Owner, out owner) && BearOn(owner))
+                return;  // (the claws leave their own tears: BearMoves.cs)
             V2 o = seen.Owner != 0 && game.Players.TryGetValue(seen.Owner, out owner) && !owner.Downed ? owner.Disp : fx.Pos;   // the claws go with the Summoner
             float aim = span.Angle, half = Math.Abs(fx.Radius), side = fx.Radius >= 0f ? 1f : -1f, from = -side * half, to = -from;
             float fade = 1f - f * f, head = BearHeadAt(f), tail = Mathf.Clamp(Mathf.Clamp01((f - 0.12f) * 1.7f), 0f, head);

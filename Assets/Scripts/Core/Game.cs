@@ -1879,7 +1879,7 @@ namespace Arena
             TickHive(dt);       // HiveCenser.cs: the Hive Censer's insects settling, swarms hunting and wrapping, chitin
             TickBloodBlast(dt);  // BloodBlast.cs: Blood Blast's returning blood
             TickTide(dt);       // BloodBlast.cs: Crimson Tides gathering and rolling out
-            TickBearClaws(dt);  // BearClaws.cs: the Bear Hug's chain, Frenzy's guard and cooldown
+            TickBearClaws(dt);  // BearClaws.cs: the Bear Totem's chain, the Bear Rush's guard and cooldown
             TickLateAlts(dt);   // LateAlts.cs: the Alts of the weapons that had none
             TickFrostStrikes(dt);  // FrostLance.cs: the Frost Lance's chain, chill and Absolute Zero
             TickGreat(dt);      // Greatsword.cs: the chain forgetting its place, who's on the blade

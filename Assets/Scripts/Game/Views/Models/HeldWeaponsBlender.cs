@@ -111,11 +111,14 @@ namespace Arena
                 var pose = h == 0 ? left : right;
                 float phi = pose.Phi, cs = Mathf.Cos(phi), sn = Mathf.Sin(phi), hx = cs * BearHandRadius * 0.8f, hy = sn * BearHandRadius * 0.8f;
                 WpArm(h == 0 ? -1 : 1, MW(hx, hy), mDir * cs + mSide * sn);
-                WpPut("BearPaw", hx, hy, 0f, phi);
-                for (int k = -1; k <= 1; k++)
+                wpTint = BearPawTint;
+                WpPut("BearPaw", hx, hy, 0f, phi, BearBig);
+                wpTint = BearHorn;
+                for (int n = 0; n < BearClawN; n++)
                 {
-                    float a = pose.Swing ? pose.Off + BearTipAngle(pose.Side, pose.Half, pose.F, k) : phi + k * 0.1f, r = Mathf.Lerp(40f, BearTipRadius(pose.Reach, k), pose.Ext);
-                    float bx = hx + cs * 4f - sn * k * 3.2f, by = hy + sn * 4f + cs * k * 3.2f, dx = Mathf.Cos(a) * r - bx, dy = Mathf.Sin(a) * r - by, wide = 1f + 0.5f * pose.Ext;
+                    float k = (n - (BearClawN - 1) * 0.5f) * 1.2f;
+                    float a = pose.Swing ? pose.Off + BearTipAngle(pose.Side, pose.Half, pose.F, k) : phi + k * 0.1f, r = Mathf.Lerp(45f, BearTipRadius(pose.Reach, k), pose.Ext);
+                    float bx = hx + cs * 7f - sn * k * 4f, by = hy + sn * 7f + cs * k * 4f, dx = Mathf.Cos(a) * r - bx, dy = Mathf.Sin(a) * r - by, wide = 1.9f + 0.4f * pose.Ext;
                     WpPut("BearClaw", bx, by, 1f, Mathf.Atan2(dy, dx), wide, Mathf.Sqrt(dx * dx + dy * dy) / (10.4f * wide), -pose.Side * 1.1f * pose.Ext);
                 }
             }

@@ -17,7 +17,7 @@ namespace Arena
     ///   Bulwark*       a kite shield: flat plate whumps, the slam, the spinning throw, the bash, the brace, soaking and Ram full.
     ///   Vow*           the Vowguard's holy sword and shield: steel with a soft bell over it.
     ///   DancingBlade*  the Arcanist's floating blades: a glassy detuned sing, several together for the crossing cut.
-    ///   BearClaw       the Bear Totem: a ragged tearing rake with a growl under it.
+    ///   BearClaw, BearMaul   the Bear Totem: a ragged tearing rake with a growl under it; a Maul's or a Bear Rush's last blow, both paws into the floor.
     public partial class SoundBank
     {
         /// This bank's sounds on the Weapons volume (Categories, SoundBank.cs); everything else here is on Effects.
@@ -29,7 +29,7 @@ namespace Arena
             Sfx.FlailThrow, Sfx.FlailReel, Sfx.FlailSmash, Sfx.FlailCatch, Sfx.FlailRupture, Sfx.AmmoKnife, Sfx.AmmoStab, Sfx.AmmoSpin, Sfx.PistolWhipSwing, Sfx.HalberdSweep, Sfx.HalberdChop,
             Sfx.HalberdWheel, Sfx.HalberdDrag, Sfx.HalberdRend, Sfx.BulwarkSwing, Sfx.BulwarkSlam, Sfx.BulwarkThrow, Sfx.BulwarkBash,
             Sfx.BulwarkBrace, Sfx.VowCut, Sfx.VowThrust, Sfx.VowBash, Sfx.VowSpin, Sfx.VowCleave, Sfx.VowCharge, Sfx.VowSlam, Sfx.VowGuard, Sfx.VowStep,
-            Sfx.DancingBladeCut, Sfx.DancingBladeCross, Sfx.BearClaw };
+            Sfx.DancingBladeCut, Sfx.DancingBladeCross, Sfx.BearClaw, Sfx.BearMaul };
 
         /// A whoosh: noise swept from f0 to f1 (lp: brighter when higher), swelling in over `attack`.
         float[] MwWhoosh(float dur, float f0, float f1, float vol, float lp, float attack = 0.03f, float decay = 1.8f) =>
@@ -358,6 +358,11 @@ namespace Arena
                 Tremolo(MwWhoosh(0.16f, 600f, 1500f, 0.18f, 0.55f, attack: 0.01f, decay: 1.8f), 55f, 0.7f),
                 Crackle(0.12f, 6),
                 Tremolo(Tone(0.18f, W, 95f, 75f, 0.07f, lowpass: 0.1f, attack: 0.02f, decay: 1.8f), 28f, 0.6f)), 0.36f)), 0.06f);
+            Set(Sfx.BearMaul, Takes(2, () => Finish(Mix(
+                Tone(0.34f, S, 92f, 38f, 0.3f, attack: 0.002f, decay: 2.4f),
+                Tremolo(MwWhoosh(0.14f, 420f, 1100f, 0.16f, 0.5f, attack: 0.004f, decay: 2f), 48f, 0.6f),
+                Crackle(0.22f, 11),
+                Tremolo(Tone(0.4f, W, 82f, 58f, 0.12f, lowpass: 0.12f, attack: 0.03f, decay: 1.5f), 24f, 0.7f)), 0.5f)), 0.06f);
 
             Jitter(0.06f, Sfx.HammerSwing, Sfx.HammerMill, Sfx.HammerSlam, Sfx.HalberdSweep, Sfx.HalberdChop, Sfx.HalberdWheel, Sfx.HalberdRend,
                 Sfx.BulwarkSwing, Sfx.BulwarkSlam, Sfx.BulwarkBash, Sfx.BulwarkFull, Sfx.VowCleave, Sfx.VowSlam, Sfx.VowDome, Sfx.VowGuard, Sfx.WindTempest,

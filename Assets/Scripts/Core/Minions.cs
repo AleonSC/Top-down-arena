@@ -525,6 +525,9 @@ namespace Arena
                     continue;
                 }
 
+                if (m.Kind == MinionKind.Bear && BearRuns(m, owner, dt))
+                    continue;  // a Maul or a Bear Rush at your side (BearClaws.cs)
+
                 if (m.Hold > 0f)  // Legion's pack circles its owner before it is let loose
                 {
                     m.Hold -= dt;

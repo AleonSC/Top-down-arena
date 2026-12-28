@@ -31,7 +31,9 @@ namespace Arena
         public bool Deflect;          // bats enemy bullets in the arc back as your own (the Quarterstaff: it parries as it swings)
         public float Bleed;           // each hit bleeds for this much of its damage per second (Bear Totem)
         public float ClawSide;        // != 0: a bear-claw swipe, drawn as claw marks raking this way (+1 / -1)
-        public float Hug, HugAim;     // Hug > 0: drags what it hits toward the point Hug px along HugAim (the Bear Totem's Crush; BearClaws.cs)
+        public bool LaunchAgain;      // throws up even what's in the air or only just down (the Bear Totem's Bear Rush)
+        public bool Drive;            // shoves what it hits straight along its aim, not away from you (the Bear Totem's Bear Rush; BearClaws.cs)
+        public int FromMinion;        // lands from this minion of yours, wherever it is by then, not from you (the Bear's part in a Maul or a Bear Rush)
         public float Tip;             // > 0: a whip (the Hemomancer's Blood Lash): hits beyond this distance crack for double
         public int Links;             // > 0: a Blood Lash step: hooks a chain on what it hits, this many links (BloodLash.cs)
         public float Taunt;           // taunts what it hits for this long (the Blood Lash's Snap)
@@ -281,7 +283,10 @@ namespace Arena
 
         void LandSwing(Player p, Swing s)
         {
-            V2 origin = s.FromSet ? s.From : p.Pos, dir = V2.FromAngle(s.Aim);
+            Minion striker = null;
+            if (s.FromMinion != 0 && !Minions.TryGetValue(s.FromMinion, out striker))
+                return;
+            V2 origin = striker != null ? striker.Pos : s.FromSet ? s.From : p.Pos, dir = V2.FromAngle(s.Aim);
             bool full = s.HalfArc >= MathX.Pi - 0.01f, box = s.HalfWidth > 0f, circle = s.Circle > 0f;
             V2 circleAt = origin + dir * s.CircleAt;
             for (int i = 0; i < s.Waves; i++)  // the Crater's sword waves (GreatswordChain.cs)
@@ -455,7 +460,7 @@ namespace Arena
                     Hold(e, s.Stun);
                 }
                 if (s.Launch > 0f)
-                    Launch(e, s.Launch, s.TwinKind >= 4 && e.Stand == null);  // up in the air (Launch.cs), after its own damage; the Twin Blades' last two keep up what their Low Reaper tripped
+                    Launch(e, s.Launch, (s.TwinKind >= 4 || s.LaunchAgain) && e.Stand == null);  // up in the air (Launch.cs), after its own damage; the Twin Blades' last two keep up what their Low Reaper tripped, a Bear Rush's uppercut takes anything
                 if (s.LanceKind > 0)  // a Lance step: drives straight ahead (the sweep bats along its swing), sparks, and arms Impact (Lance.cs)
                 {
                     V2 away = (e.Pos - origin).Normalized(), kd = LanceKnockDir(s, away, dir);
@@ -472,6 +477,11 @@ namespace Arena
                     if (knock > 0f && !Heavy(e))
                         KnockEnemy(e, HamKnockDir(s, (e.Pos - origin).Normalized(), dir) * knock);
                 }
+                else if (s.Drive)
+                {
+                    if (!Heavy(e))
+                        RushDrive(e, origin, dir, knock, p.Def.BodyR);  // (BearClaws.cs)
+                }
                 else if (knock > 0f && !Heavy(e))
                 {
                     ShoveFrom(e, circle && p.Weapon.Id == WeaponId.Warhammer ? circleAt : origin, knock, dir);  // the Warhammer's shockwave spreads from the slam's centre  // slides (Knock.cs)
@@ -481,8 +491,6 @@ namespace Arena
                     float d = Math.Max(e.Pos.DistanceTo(origin) + knock, e.Radius + p.Def.BodyR + 4f);
                     e.Pos = ClampToArena(origin + AwayFrom(e.Pos, origin, dir) * d, e.Radius);
                 }
-                if (s.Hug > 0f)
-                    BearHugPull(p, s, e, origin);  // the Bear Hug's Crush drags it in (BearClaws.cs)
                 if (s.HealPerHit > 0f && healed < s.HealHits)
                 {
                     healed++;

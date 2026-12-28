@@ -926,6 +926,7 @@ namespace Arena
             bool pressed = weaponAction && !wasWeaponAction, released = !weaponAction && wasWeaponAction;
             wasWeaponAction = weaponAction;
             LocalTwinStep(me, dt);  // the Twin Blades' steps forward (TwinBlades.cs)
+            LocalBearStep(me);      // the Bear Totem's steps carry you in (BearClaws.cs)
             LocalGreatStep(me);     // the Greatsword's moves carry you (GreatswordChain.cs)
             LocalLightStep(me, dt);  // the Lightbringer's steps forward (Lightbringer.cs)
             if (LocalSunlance(me, aimAt, pressed))
@@ -962,8 +963,8 @@ namespace Arena
                 return;  // Blood Golem: Alt is Hurl Clot, the weapon's own is put away (BloodGolem.cs)
             if (LocalTide(me, aimAt, pressed && !me.Downed && me.StunT <= 0f, dt))
                 return;  // the Blood Blast's Crimson Tide (BloodBlast.cs)
-            if (LocalFrenzy(me, aimAt, pressed && !me.Downed && me.StunT <= 0f, dt))
-                return;  // the Bear Totem's Frenzy: a dash of swipes (BearClaws.cs)
+            if (LocalBearRush(me, aimAt, pressed && !me.Downed && me.StunT <= 0f, dt))
+                return;  // the Bear Totem's Bear Rush: a charge on all fours (BearClaws.cs)
             if (LocalZero(me, aimAt, pressed && !me.Downed && me.StunT <= 0f, dt))
                 return;  // the Frost Lance's Absolute Zero (FrostLance.cs)
             if (LocalHeatDump(me, aimAt, pressed && !me.Downed && me.StunT <= 0f, dt))
@@ -1495,9 +1496,9 @@ namespace Arena
                 HostTide(p, target);  // the Blood Blast's Alt (BloodBlast.cs)
                 return;
             }
-            if (kind == WeaponAlt.Frenzy)
+            if (kind == WeaponAlt.BearRush)
             {
-                HostFrenzy(p, target);  // the Bear Totem's Alt (BearClaws.cs)
+                HostBearRush(p, target);  // the Bear Totem's Alt (BearClaws.cs)
                 return;
             }
             if (kind == WeaponAlt.Tempest)
