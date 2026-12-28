@@ -306,8 +306,130 @@ def armplate():
     q.add(lathe([(14.6, 2.6), (14.9, 3.3), (18.4, 3.4), (21.2, 3.0), (21.5, 2.4)], YEL.but(bias=0.5), 15, False, False)); return q.add(*[hoop((x, 0, 0), (1, 0, 0), r, 0.3, on(STEEL, 1.0), 16, 4) for x, r in ((14.9, 3.35), (21.1, 3.05))], ball((12.0, 0, -2.2), (2.1, 2.1, 1.5), on(OCHDK, 0.7), 10, 6)) if fine() else q
 
 
-squall.KIN = KIN = dict(Grunt=grunt, Sniper=sniper)
-squall.STANDS = dict(Grunt=('hips', 'skirt', 'chest', 'helm'), Sniper=('hips', 'cape', 'chest', 'helm'))
+# --- The Brute ------------------------------------------------------------------------------------------------------------------
+
+RUST = Mat(0.830, 0.400, 0.255, 0.5); RUSTLT = Mat(0.960, 0.600, 0.420, 0.55); RUSTDK = Mat(0.440, 0.185, 0.130, 0.35); IRON = Mat(0.330, 0.320, 0.350, 0.75); IRONLT = Mat(0.560, 0.550, 0.580, 0.85); IRONDK = Mat(0.150, 0.145, 0.170, 0.6)
+HIDE = Mat(0.780, 0.390, 0.270, 0.22); HIDEDK = Mat(0.480, 0.200, 0.150, 0.18); HIDELT = Mat(0.930, 0.600, 0.450, 0.2); TUSK = Mat(0.940, 0.870, 0.720, 0.35); FIRE = lit(1.0, 0.55, 0.16); FIREHOT = lit(1.0, 0.86, 0.45)
+BARREL = [(16.5, 0, 7.2, 9.2), (20, 0.3, 8.8, 11.8), (26, 0.8, 10.8, 14.6), (31.5, 0.2, 10.8, 15.2), (35.5, -1.0, 8.8, 12.2), (38.5, -1.8, 5.2, 7.0)]
+
+def trunk(m, k=1.0): return loft([(z, x, a * k, b * k) for z, x, a, b in BARREL], m, 34, False, True)
+def loins(m, belt_, buckle):
+    q = loft([(10.6, 0, 5.8, 8.2), (13.5, 0, 7.4, 9.8), (17.5, 0, 7.8, 10.2), (20.5, 0, 7.4, 9.6)], m, 24, True, False); q.add(band(17.8, 8.1, 10.5, 1.7, 0.9, belt_.but(bias=0.6), 2.1, 28)); return q.add(buckle.move(9.0, 0, 17.8))
+def tasset(a, w, z0, z1, m, trim, rx=8.6, ry=11.2):
+    """A plate hung from the belt at the angle `a`."""
+    g = np.array([[((rx + 1.5 * v) * math.cos(a + w * k * (1 - 0.25 * v)), (ry + 1.5 * v) * math.sin(a + w * k * (1 - 0.25 * v)), z0 + (z1 - z0) * v - 1.3 * v * (1 - k * k)) for k in np.linspace(-1, 1, R(7, 3))] for v in np.linspace(0, 1, R(5, 3))]); q = surf(g, m.but(bias=0.8), 0.9, None if far() else IRONDK, False, (0, 0, (z0 + z1) / 2), wall=trim, walls='tbs')
+    return q.add(hem(g, 0.4, on(trim, 0.9), out=0.1)) if fine() else q
+def greaves(m, trim, under):
+    q = lathe([(0.0, 3.6), (2.4, 4.0), (5.0, 3.6), (8.1, 3.3)], under, 14, not far(), not far(), 5); n = R(11, 4); wrap = lambda x, r, w: [(x, r * math.sin(a), r * math.cos(a)) for a in np.linspace(-w, w, n)]
+    q.add(surf(np.array([wrap(x, r, w) for x, r, w in ((-1.0, 4.4, 0.8), (1.6, 5.1, 1.25), (4.4, 4.8, 1.35), (7.2, 4.6, 1.2))]), m, 0.9, None if far() else IRONDK, False, (3.5, 0, 0), wall=trim, walls='tbs')); return q.add(ball((-0.4, 0, 3.4), (2.6, 3.1, 2.0), on(trim, 0.8), 12, 7)) if fine() else q
+def bigfist(at, s, m, plate_): return closed(m, plate_, s).move(at, 0, 0)
+def stackpipe(x, y, z0, z1, r, m, trim): return Part().add(upright([(z0, r), (z1 - 1.6, r), (z1 - 1.4, r * 1.35), (z1, r * 1.45), (z1 - 0.1, r * 0.95), (z1 - 2.2, r * 0.8)], m, 14, True, False), upright([(z0 + 2.2, r * 1.18), (z0 + 3.2, r * 1.18)], on(trim, 0.8), 14, False, False)).move(x, y, 0)
+
+
+def bruteA():
+    """The siege hulk: a walking boiler in thick rust-red plate, its little helm sunk between shoulders like doors, a furnace behind the bars in its
+    chest, two exhausts on its back, piston gauntlets as big as its head."""
+    def chest():
+        q = trunk(SUITDK); T = q.tree()
+        for z in (22.6, 19.4): q.add(laid(T, [(z + 1.6, -1.0, 1.0), (z - 1.4, -0.9, 0.9)], RUSTDK, 0.6, 1.0, 13, 3, 0.2, 0.0, IRON, 0.32))
+        q.add(laid(T, [(37.0, -0.75, 0.75), (33.0, -1.22, 1.22), (28.4, -1.24, 1.24), (24.0, -0.95, 0.95)], RUST, 1.1, 1.5, 21, 8, 0.7, 0.35, IRONLT, 0.46, RUSTDK, 0.7)); P = q.tree()
+        c, w = spot(P, 0.0, 29.6, 0.0); w = unit((1, 0, 0.12)); q.add(lathe([(-2.0, 6.0), (0.6, 6.0), (1.5, 5.3), (1.3, 4.5), (-1.0, 4.4)], IRON.but(bias=1.0), 28, False, False, 8).aim(c, w), lathe([(-1.0, 4.4), (-1.0, 0.05)], IRONDK.but(bias=0.5), 22, False, False, 6).aim(c, w))
+        for y in (-2.7, 0.0, 2.7): h = math.sqrt(4.7 ** 2 - y * y); q.add(tube([c + w * 1.1 + np.array((0, y, -h)), c + w * 1.7 + np.array((0, y, 0)), c + w * 1.1 + np.array((0, y, h))], 0.62, on(IRONLT, 1.4), 6, up=(0, 1, 0)))
+        q.add(*[stud(c + w * 1.3 + np.array((0, 5.7 * math.cos(b), 5.7 * math.sin(b))), w, 0.55, IRONLT, 2.2) for b in np.arange(8) * tau / 8 + 0.39])
+        q.add(upright([(21.0, 3.0), (22.4, 6.2), (34.0, 6.4), (37.4, 4.6), (38.2, 1.0)], IRON.but(bias=0.3), 24).move(-11.4, 0, 0), *[hoop((-11.4, 0, z), (0, 0, 1), 6.45, 0.55, on(RUST, 0.9), 26, 5) for z in (24.4, 32.4)], *[stackpipe(-12.4, s * 7.4, 25.0, 45.0, 2.1, IRONDK, RUST) for s in (-1, 1)])
+        q.add(*[tube(smooth_path([(-11.6, s * 6.4, 25.4), (-9.0, s * 13.0, 23.0), (0.0, s * 13.4, 22.0), (6.4, s * 10.4, 25.4)], 15), 1.05, RUBBER.but(bias=0.8), 7) for s in (-1, 1)], rivets(P, [(s * a, z) for s in (-1, 1) for a, z in ((0.78, 35.0), (1.08, 31.4), (0.82, 25.4))], 0.62, IRONLT, 2.2))
+        n = R(26, 11); A = np.linspace(0.75, tau - 0.75, n); g = np.array([[((6.4 + 1.8 * v) * math.cos(a) - 0.9, (8.0 + 2.0 * v) * math.sin(a), 36.0 + 4.6 * v - 1.2 * v * math.cos(a)) for a in A] for v in (0, 0.5, 1)]); q.add(surf(g, RUST, 1.0, SUITDK, False, (0, 0, 37), wall=IRONLT, walls='ts'))  # its gorget
+        return q
+    def hips():
+        q = loins(SUITDK, WEBDK, box((0, 0, 0), (0.7, 2.6, 2.0), on(IRONLT, 1.8), 0.5)); q.add(tasset(0.0, 0.42, 16.6, 8.8, RUST, IRONLT), *[tasset(s * 1.35, 0.52, 16.8, 9.2, RUST, IRONLT) for s in (-1, 1)], tasset(pi, 0.5, 16.8, 10.0, RUSTDK, IRON)); return q
+    def helm():
+        q = loft([(-3.6, 0.4, 5.4, 5.2, 2.6), (-1.0, 0.6, 5.9, 5.6, 2.7), (2.4, 0.5, 5.8, 5.6, 2.6), (5.0, 0.0, 5.0, 4.9, 2.4), (6.6, -0.5, 3.2, 3.2, 2.2), (7.1, -0.6, 1.0, 1.0, 2.0)], RUST, 24, True, True); T = q.tree()
+        q.add(laid(T, [(2.6, -0.95, 0.95), (0.2, -0.95, 0.95)], IRONDK, 0.1, 0.4, 13, 3, 0.1, 0.0, IRONLT, 0.42)); q.add(laid(T, [(-0.3, -0.16, 0.16), (-3.4, -0.10, 0.10)], IRONLT, 0.5, 0.7, 5, 3)); q.add(*[box(spot(T, s * a, -2.2, 0.15)[0], (0.3, 0.22, 0.8), on(IRONDK, 1.4)) for s in (-1, 1) for a in (0.34, 0.52, 0.70)])
+        q.add(tube(smooth_path([(6.2, 0, 3.2), (4.6, 0, 6.4), (-0.6, 0, 8.2), (-5.2, 0, 5.4)], 13), [0.6] + [1.1] * 11 + [0.6], on(IRONLT, 0.9), 6, up=(0, 1, 0))); return q
+    def eyes_(): return Part().add(*[box((6.35, s * 2.2, 1.4), (0.35, 1.35, 0.55), FIREHOT.but(bias=2.2)).turn('z', 0) for s in (-1, 1)])
+    def heat():
+        c = np.array(spot(trunk(SUITDK).tree(), 0.0, 29.6, 0.0)[0]); q = lathe([(0.0, 4.2), (0.9, 3.4), (1.2, 0.05)], FIRE.but(bias=0.4), 20, False, False, 6).aim(c + np.array((1.6, 0, 0)), (1, 0, 0.12)); q.add(*[upright([(43.2, 1.7), (43.6, 0.05)], FIRE.but(bias=1.0), 12, False, False).move(-12.4, s * 7.4, 0) for s in (-1, 1)]); return q
+    def pad():
+        q = pauldron(RUST, RUSTDK, IRONLT, (9.2, 8.6, 8.0), 0.30); return q.add(*[claw([(x, 2.2, 6.4), (x * 1.1, 4.0, 9.4), (x * 1.2, 5.2, 12.4)], 1.5, IRONLT, n=7, steps=5) for x in (-3.6, 3.6)])
+    def upper(): return lathe([(-1.0, 3.8), (1.0, 4.9), (6.0, 4.7), (10.6, 4.0)], SUIT, 14, True, True, 5).add(hoop((7.6, 0, 0), (1, 0, 0), 4.6, 0.5, on(RUST, 0.7), 16, 5))
+    def fore():
+        q = lathe([(-1.6, 3.6), (0.2, 5.0), (4.6, 6.2), (8.2, 6.6), (8.8, 5.4)], RUST, 20, True, True, 6); q.add(*[hoop((x, 0, 0), (1, 0, 0), r, 0.55, on(IRONLT, 0.9), 22, 5) for x, r in ((0.6, 5.1), (8.0, 6.6))], ball((-0.6, 0, -4.0), (3.4, 3.4, 2.4), on(IRON, 0.7), 12, 7))
+        for y in (-1, 1): q.add(tube([(1.0, y * 5.6, -1.6), (5.4, y * 6.8, -1.6)], 1.15, on(IRONDK, 0.8), 8), tube([(5.0, y * 6.8, -1.6), (11.0, y * 6.0, -1.2)], 0.65, on(IRONLT, 1.0), 7))
+        return q.add(bigfist(8.2, 1.92, SUITLT.mix(IRONDK, 0.5), RUST), *[ball((18.2, y, 2.0), (1.5, 1.3, 1.6), on(IRONLT, 1.4), 9, 6) for y in (-3.8, -1.3, 1.2, 3.6)])
+    return dict(hips=hips(), chest=chest(), helm=helm(), eyes=eyes_(), heat=heat(), pad=pad(), thigh=trouser(7.5, 4.9, 4.2, SUIT), shin=greaves(RUST, IRONLT, SUITDK), boot=boot(IRONDK, RUBBER, RUST, 1.2), upper=upper(), fore=fore()), {}
+
+
+def veins(T, rows_, r=0.34, off=0.12):
+    """Cracks of fire over the skin: each a wandering line of (angle, z)."""
+    q = Part()
+    for k, pts in enumerate(rows_):
+        P = [spot(T, a, z, off)[0] for a, z in pts]; q.add(tube(smooth_path(P, R(4 * len(P), 5)), np.linspace(r * 1.25, r * 0.4, R(4 * len(P), 5)), FIRE.but(bias=1.6), 5, least=3))
+    return q
+
+
+def bruteB():
+    """The horned berserker: today's beast grown up: bare rust hide over a gorilla's shoulders, great curved horns, bone spines down its back, an iron
+    collar and broken chains, cracks of fire that open as it rages."""
+    def meat():
+        q = trunk(HIDE)
+        for s in (-1, 1): q.add(ball((7.6, s * 5.6, 30.4), (4.6, 6.4, 4.8), HIDE, 16, 10), ball((-3.0, s * 7.6, 35.0), (6.6, 7.0, 5.4), HIDE, 16, 10), ball((-6.4, s * 7.8, 27.6), (5.4, 6.8, 7.6), HIDE, 14, 9), *[ball((9.6 - 0.5 * i, s * 2.7, 24.6 - 3.0 * i), (1.9, 2.5, 1.7), HIDELT, 11, 7) for i in range(3)])
+        return q
+    def chest():
+        q = meat(); T = q.tree(); q.add(strap(T, [(1.35, 35.6), (0.75, 31.6), (0.1, 26.4), (-0.6, 22.4), (-1.2, 19.4)], 1.9, WEBDK, 0.5, 18, 1.4, IRON))
+        at, out = spot(T, 0.42, 29.0, 1.0); q.add(lathe([(-0.4, 2.7), (0.6, 2.7), (0.9, 2.0), (0.5, 1.5)], on(IRONLT, 1.8), 18, True, False).aim(at, out))
+        for i in range(5): z = 37.6 - 4.2 * i; x = -7.4 - 5.2 * math.sin(0.35 + 0.48 * i); L = 11.5 - 1.2 * i; q.add(*[claw([(x + 1.5, y, z), (x - 0.55 * L, y * 1.7, z + 0.42 * L), (x - 1.0 * L, y * 2.3, z + 1.05 * L)], (2.5 if y == 0 else 1.7) - 0.18 * i, TUSK, n=8, steps=6) for y in ((0,) if i % 2 == 0 else (-4.2, 0, 4.2))])
+        n = R(30, 12); q.add(tube([(8.2 * math.cos(a) + 0.2, 9.0 * math.sin(a), 37.0 - 1.4 * math.cos(a)) for a in np.arange(n) * tau / n], 1.7, IRON.but(bias=0.7), 8, closed=True, up=(0, 0, 1)), *[claw([(9.2 * math.cos(a), 10.0 * math.sin(a), 37.0 - 1.4 * math.cos(a)), (12.6 * math.cos(a), 13.6 * math.sin(a), 38.0 - 1.4 * math.cos(a))], 1.15, IRONLT, n=6, steps=4) for a in (0.6, 1.1, -0.6, -1.1, 0.0)])
+        for k in range(5): z = 34.6 - 2.5 * k; q.add(hoop((9.4 + 0.7 * math.sin(k), -4.6 - 0.2 * k, z), (1, 0, 0) if k % 2 else (0.2, 1, 0), 1.35, 0.42, on(IRONLT, 1.4), 13, 5, ry=1.8))  # a broken chain
+        return q
+    def hips():
+        q = loins(HIDEDK, WEBDK, lathe([(-0.4, 3.0), (0.6, 3.0), (1.0, 2.2), (1.0, 0.05)], on(IRONLT, 1.8), 18, True, False)); g = [[((8.4 + 2.0 * v) * math.cos(a), (10.6 + 1.8 * v) * math.sin(a), 16.8 - (6.4 + 2.2 * abs(math.sin(4.5 * a + 0.6))) * v) for a in np.arange(40) * tau / 40] for v in np.linspace(0, 1, 5)]
+        return q.add(surf(np.array(g), WEB.mix(HIDEDK, 0.35), 0.6, WEBDK, True, (0, 0, 13), wall=WEBDK))
+    def helm():
+        q = Part().add(ball((0, 0, 0), (6.4, 5.8, 6.2), HIDE, 18, 12), ball((3.8, 0, -3.0), (4.6, 5.0, 3.4), HIDELT, 14, 9), ball((4.2, 0, 2.8), (3.2, 5.6, 1.7), HIDEDK, 14, 7))
+        q.add(loft([(-6.2, 3.8, 4.7, 5.0, 2.6), (-4.6, 4.2, 5.2, 5.5, 2.6), (-2.6, 4.2, 5.0, 5.4, 2.6)], IRON.but(bias=1.0), 20, True, False), *[tube([(8.6, y, -2.8), (9.3, y, -4.6), (8.4, y, -6.0)], 0.45, on(IRONLT, 1.6), 5, up=(0, 1, 0)) for y in (-2.8, -0.95, 0.95, 2.8)])   # its iron jaw
+        for s in (-1, 1): q.add(claw(smooth_path([(-0.6, s * 4.4, 3.6), (-1.0, s * 9.6, 5.4), (1.4, s * 13.8, 9.2), (6.6, s * 14.0, 14.6)], 12), 2.7, TUSK, n=11, steps=12), hoop((-0.8, s * 6.4, 4.2), (-0.1, s * 1.0, 0.32), 2.7, 0.55, on(IRONLT, 1.2), 15, 5), claw([(7.4, s * 4.0, -4.0), (9.4, s * 4.8, -1.2), (9.6, s * 5.0, 2.2)], 1.0, TUSK, n=6, steps=5), claw([(-1.0, s * 5.4, 0.6), (-3.0, s * 8.4, 1.2), (-5.0, s * 10.0, 0.2)], 1.5, HIDEDK, n=6, steps=5))
+        return q
+    def eyes_(): return Part().add(*[ball((0, 0, 0), (0.6, 1.35, 0.75), FIREHOT.but(bias=2.4), 9, 6).turn('x', -s * 0.30).move(6.3, s * 2.5, 1.0) for s in (-1, 1)])
+    def heat():
+        T = meat().tree(); L = [[(0.9, 34), (0.75, 31.5), (0.95, 29), (0.7, 26.5), (0.9, 24)], [(0.75, 31.5), (0.5, 32.4), (0.35, 33.6)], [(-0.55, 34.6), (-0.7, 32), (-0.5, 29.6), (-0.75, 27), (-0.6, 24.6), (-0.8, 22)], [(-0.7, 32), (-1.0, 31.4), (-1.2, 29.6)], [(1.9, 36), (2.1, 33), (1.95, 30), (2.2, 27), (2.0, 24)], [(-1.9, 36), (-2.1, 33), (-1.95, 30), (-2.2, 27), (-2.0, 24)], [(2.1, 33), (2.45, 32), (2.7, 30.4)], [(-2.1, 33), (-2.45, 32), (-2.7, 30.4)]]; return veins(T, L, 0.5)
+    def upper(): return Part().add(ball((0.4, 0, 0), (6.0, 5.8, 5.8), HIDE, 16, 10), ball((5.6, 0, 0.8), (5.4, 4.7, 5.0), HIDE, 14, 9), lathe([(0, 4.4), (10.4, 3.8)], HIDEDK, 14, False, True, 5))
+    def fore():
+        q = lathe([(-1.4, 3.4), (1.0, 5.0), (4.2, 5.7), (8.6, 4.6)], HIDE, 18, True, False, 6); q.add(lathe([(3.0, 5.7), (3.3, 6.5), (8.6, 5.7), (8.9, 4.4)], IRON.but(bias=0.8), 20, False, False), *[hoop((x, 0, 0), (1, 0.12 * (-1) ** i, 0), 6.5 - 0.12 * i, 0.62, on(IRONLT, 1.0), 20, 5) for i, x in enumerate((4.0, 6.0, 8.0))], *[claw([(5.8, 5.6 * math.sin(a), 5.6 * math.cos(a)), (6.6, 9.0 * math.sin(a), 9.0 * math.cos(a))], 1.15, TUSK, n=6, steps=4) for a in (pi, pi - 0.8, pi + 0.8)])
+        return q.add(bigfist(8.0, 1.95, HIDE, None), *[ball((18.0, y, 2.4), (1.5, 1.4, 1.5), on(HIDELT, 0.7), 9, 6) for y in (-3.9, -1.3, 1.25, 3.7)])
+    return dict(hips=hips(), chest=chest(), helm=helm(), eyes=eyes_(), heat=heat(), thigh=trouser(7.5, 5.3, 4.4, HIDE), shin=greaves(IRON, IRONLT, HIDE), boot=boot(HIDEDK, WEBDK, IRON, 1.2), upper=upper(), fore=fore()), {}
+
+
+def bruteC():
+    """The wrecker: a trooper as wide as a door in riveted rust plate and a leather apron, a welder's mask with one burning slit, and a maul with a
+    furnace for a head, held in both hands."""
+    def chest():
+        q = trunk(SUITDK, 0.92); T = q.tree(); q.add(laid(T, [(35.6, -0.95, 0.95), (31.0, -1.15, 1.15), (25.0, -0.95, 0.95), (19.6, -0.70, 0.70)], WEB, 0.9, 1.2, 19, 9, 0.6, 0.0, WEBDK, 0.4)); q.add(laid(T, [(36.6, -0.62, 0.62), (33.6, -1.0, 1.0), (29.6, -0.86, 0.86)], RUST, 2.0, 1.2, 17, 5, 0.7, 0.5, IRONLT, 0.44)); P = q.tree()
+        q.add(*[strap(P, [(s * 0.62, 36.0), (s * 0.95, 33.6), (s * 1.5, 30.0), (s * 1.9, 24.0)], 1.5, WEBDK, 0.5, 14, 1.3, IRON) for s in (-1, 1)], rivets(P, [(s * a, z) for s in (-1, 1) for a, z in ((0.5, 35.4), (0.82, 32.8), (0.62, 30.8))], 0.6, IRONLT, 2.2), *[box(np.array(spot(P, s * 0.34, 25.2, 0.3)[0]), (0.6, 2.0, 1.7), WEBDK.but(bias=1.0), 0.4) for s in (-1, 1)])
+        for s in (-1, 1): q.add(upright([(20.0, 1.0), (21.0, 3.5), (34.0, 3.5), (35.6, 2.4), (36.6, 0.9)], RUST.but(bias=0.3), 18).move(-11.4, s * 4.2, 0), upright([(36.4, 1.0), (38.2, 1.0)], on(IRONLT, 1.0), 9).move(-11.4, s * 4.2, 0), *[hoop((-11.4, s * 4.2, z), (0, 0, 1), 3.6, 0.42, on(IRONLT, 0.9), 18, 4) for z in (23.6, 32.0)], tube(smooth_path([(-11.4, s * 4.2, 38.0), (-8.0, s * 9.0, 40.0), (-1.0, s * 12.6, 37.0), (4.0, s * 11.0, 32.0)], 15), 0.75, RUBBER.but(bias=0.8), 6))
+        return q
+    def hips():
+        q = loins(SUITDK, WEBDK, box((0, 0, 0), (0.7, 2.4, 1.9), on(IRONLT, 1.8), 0.5)); q.add(tasset(0.0, 0.62, 16.8, 5.8, WEB, WEBDK), *[tasset(s * 1.4, 0.46, 16.8, 9.8, RUST, IRONLT) for s in (-1, 1)])
+        T = q.tree(); at, out = spot(T, 2.2, 15.0, 1.4); return q.add(box((0, 0, 0), (1.6, 2.4, 2.6), WEBDK.but(bias=0.8), 0.6).aim(at, (out[0], out[1], 0)))
+    def helm():
+        q = ball((-0.8, 0, 1.0), (6.2, 6.0, 6.6), SUITDK, 18, 12); q.add(ball((-0.6, 0, 1.6), (6.7, 6.6, 6.9), RUSTDK, 20, 12)); dome = lambda v: 1.0 if v < 0.72 else 1 - 0.62 * ((v - 0.72) / 0.28) ** 2; g = np.array([[(6.6 * math.cos(a) * dome(v) + 0.8 + 0.9 * (1 - abs(2 * v - 1)), 7.0 * math.sin(a) * (1 - 0.18 * max(0, 0.45 - v)) * dome(v), -6.2 + 14.6 * v + 1.2 * (1 - dome(v))) for a in np.linspace(-1.35, 1.35, R(17, 7))] for v in np.linspace(0, 1, R(13, 6))]); q.add(surf(g, RUST, 1.0, IRONDK, False, (0, 0, 0), wall=IRONLT, walls='tbs')); T = q.tree()
+        q.add(box((7.9, 0, 1.4), (0.8, 4.3, 1.75), IRON.but(bias=1.4), 0.5), *[stud((8.6, y, z), (1, 0, 0), 0.42, IRONLT, 2.4) for y in (-3.7, 3.7) for z in (0.3, 2.5)], *[box((7.7, y, -3.2), (0.4, 0.32, 1.3), on(IRONDK, 1.6)) for y in (-2.4, -1.2, 0, 1.2, 2.4)])
+        q.add(*[lathe([(-0.4, 2.2), (0.9, 2.2), (1.4, 1.4), (1.4, 0.05)], IRONLT.but(bias=0.8), 15, False, False, 6).aim((0.2, s * 6.3, 1.0), (0, s, 0)) for s in (-1, 1)], band(4.4, 6.0, 6.3, 0.8, 0.6, WEBDK.but(bias=0.7), 2.0, 24)); return q
+    def eyes_(): return box((8.75, 0, 1.4), (0.2, 3.1, 0.62), FIREHOT.but(bias=2.4))
+    def pad(): return pauldron(RUST, RUSTDK, IRONLT, (7.6, 7.0, 6.4), 0.32)
+    def maul():
+        q = tube([(-19.0, 0, 0), (24.0, 0, 0)], [1.25, 1.35], IRONDK, 10); q.add(*[lathe([(-1.0, 1.4), (-0.7, 2.0), (0.7, 2.0), (1.0, 1.4)], on(IRONLT, 0.8), 13, False, False).move(x, 0, 0) for x in (-18.6, 6.0, 18.6)], *[hoop((x, 0, 0), (1, 0.2, 0), 1.45, 0.42, on(WEB, 0.8), 11, 4) for x in list(np.linspace(-16, -9, 7)) + list(np.linspace(-5, 3, 7))])
+        q.add(loft([(-9.0, 0, 5.0, 5.0, 4.0), (-8.2, 0, 5.7, 5.7, 4.0), (-4.8, 0, 5.5, 5.5, 4.0), (-4.3, 0, 4.5, 4.5, 4.0), (4.3, 0, 4.5, 4.5, 4.0), (4.8, 0, 5.5, 5.5, 4.0), (8.2, 0, 5.7, 5.7, 4.0), (9.0, 0, 5.0, 5.0, 4.0)], RUST, 28, True, True).move(25.0, 0, 0)); q.add(*[band(z, 5.7, 5.7, 0.8, 0.5, on(IRONLT, 0.9), 4.0, 28).move(25.0, 0, 0) for z in (-6.5, 6.5)], *[claw([(25.0 + x, y, z * 8.6), (25.0 + x * 1.1, y * 1.1, z * 12.0)], 1.3, IRONLT, n=6, steps=4) for x in (-2.7, 2.7) for y in (-2.7, 2.7) for z in (-1, 1)])
+        return q
+    def coals():
+        q = Part()
+        for a in range(4): q.add(*[box((25.0 + 4.55 * math.cos(a * pi / 2) + dy * math.sin(a * pi / 2), 4.55 * math.sin(a * pi / 2) - dy * math.cos(a * pi / 2), 0), (0.35 if a % 2 == 0 else 0.62, 0.62 if a % 2 == 0 else 0.35, 3.3), FIRE.but(bias=1.6)) for dy in (-2.4, 0, 2.4)])
+        return q
+    return dict(hips=hips(), chest=chest(), helm=helm(), eyes=eyes_(), pad=pad(), thigh=trouser(7.5, 4.9, 4.2, SUIT), shin=greaves(RUST, IRONLT, SUITDK), boot=boot(WEBDK, RUBBER, IRON, 1.2), sleeve=squall.sleeve(SUIT, RUSTDK, 5.0, 4.4), glove=closed(WEBDK, RUST, 1.35),
+                maul=maul(), heat=coals()), dict(sleeve=past_elbow())
+
+
+squall.KIN = KIN = dict(Grunt=grunt, Sniper=sniper, BruteA=bruteA, BruteB=bruteB, BruteC=bruteC)
+squall.STANDS = dict(Grunt=('hips', 'skirt', 'chest', 'helm'), Sniper=('hips', 'cape', 'chest', 'helm'), **{'Brute' + k: ('hips', 'chest') for k in 'ABC'})
 squall.CLOTHS = ('skirt', 'cape')
 
 if __name__ == '__main__':

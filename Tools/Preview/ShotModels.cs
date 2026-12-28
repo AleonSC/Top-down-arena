@@ -121,6 +121,7 @@ partial class Shot {
               var gun = typeof(ArenaApp).GetMethod("FoeGunOf", f2).Invoke(app, new object[] { e });
               gun.GetType().GetField("ShotT").SetValue(gun, g.AnimT - float.Parse(pose.Substring(4), ic));
             }
+            else if (pose.StartsWith("opt")) ArenaApp.BrutePick = pose.Substring(3);  // PROPOSAL ONLY
             else if (pose.StartsWith("hold")) {  // (hold<aim>/<wind>: its eased pose caught that far between low and aiming, as CultEase keeps it)
               Walking(e, 0f, 0f); var held = ((System.Collections.IDictionary)typeof(ArenaApp).GetField("msSteps", f2).GetValue(app))[e.Id]; var to = pose.Substring(4).Split('/');
               var places = new Vector3[16]; for (int q = 0; q < to.Length; q++) places[q] = new Vector3(float.Parse(to[q], ic), 0f, 0f);

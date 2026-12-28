@@ -227,6 +227,114 @@ namespace Arena
             return true;
         }
 
+        internal static string BrutePick = "A";  // PROPOSAL ONLY: which of the three designs
+        const float BruteNear = 60f, BruteBlow = 0.85f;  // px from its edge to yours: its fists go up; seconds between two blows
+        static readonly Rgba BruteHot = new Rgba(1f, 0.72f, 0.28f), BruteRaged = new Rgba(1f, 0.52f, 0.16f), BruteFlame = new Rgba(1f, 0.38f, 0.10f), BruteRed = new Rgba(1.15f, 0.50f, 0.42f);
+
+        /// How far a foe's edge is from the nearest player on their feet.
+        float FoeGap(Enemy e)
+        {
+            float gap = 999f;
+            foreach (var p in game.Players.Values)
+                if (!p.Downed)
+                    gap = Mathf.Min(gap, p.Disp.DistanceTo(e.Disp) - e.Radius - p.Def.HitR);
+            return gap;
+        }
+
+        /// The Brute: it trudges with its arms hanging, rears up as it gets near you and brings both down when it reaches you; the more of its
+        /// health is gone the lower it leans, the harder it breathes and the hotter its fire burns.
+        bool BmBrute(Enemy e, float t)
+        {
+            bmM = BasicBlender ? BmModel.Get("Brute" + BrutePick) : null;
+            if (bmM == null)
+                return false;
+            bmLv = BossLevel >= 0 ? BossLevel : BmLevel;
+            bmHot = default(Rgba); bmRoot = BmBone.Root;
+            float unit = mU;
+            mU *= BrutePick == "A" ? 1.08f : 1.15f;  // (as bulky as the one built in code)
+
+            var own = FoeGunOf(e);
+            float gap = FoeGap(e), rage = Game.BruteRage(e), breath = Mathf.Sin(t * (2f + 3f * rage) + e.Id);
+            if (gap < 5f && t - own.ShotT > BruteBlow)
+                own.ShotT = t;
+            float blow = t - own.ShotT, slam = blow < 0f || blow > 0.6f ? 0f : blow < 0.08f ? blow / 0.08f : 1f - Mathf.SmoothStep(0f, 1f, (blow - 0.16f) / 0.44f);
+            bmTint = Rgba.White.Mix(BruteRed, 0.8f * rage);  // redder as it is shot
+            CultEaseFor(e, t, 7f);
+            float up = CultEase(0, V3(gap < BruteNear ? 1f : 0f, 0f, 0f)).x * (1f - slam);
+            MsWalk(e, out float swing, out float amt, out V2 mv);
+            bool beast = BrutePick == "B", maul = BrutePick == "C";
+            float sway = swing * amt;
+            var chest = BmCrew(e, t, 17.5f, 6.6f, V3((beast ? 0.24f : maul ? 0.10f : 0.13f) + 0.10f * rage + 0.03f * breath - 0.26f * up + 0.24f * slam, maul ? -0.18f : -0.04f * sway, 0.05f * sway), 9f, false);
+            Rgba fire = BruteHot.Mix(BruteRaged, rage);
+            bmHot = fire.WithAlpha(Mathf.Clamp01(0.10f + 0.12f * breath * rage + 0.8f * rage));
+            if (!maul)
+                BmHang("heat", chest, 0.4f);
+            bmHot = default(Rgba);
+            var head = chest.Turn(Vector3.zero, -0.16f - 0.08f * rage + 0.12f * up - 0.1f * slam, 0.10f * Mathf.Sin(t * 0.8f + e.Id) * (1f - up) + (maul ? 0.16f : 0f), 0f, beast ? V3(12.5f, 0f, 37.5f) : maul ? V3(3.5f, 0f, 42.5f) : V3(4.5f, 0f, 42f));
+            BmHang("helm", head, 0.3f);
+            bmHot = fire.WithAlpha(0.35f + 0.65f * rage);
+            BmHang("eyes", head, 1f);
+            bmHot = default(Rgba);
+            if (!beast)
+                for (int s = -1; s <= 1; s += 2)
+                {
+                    var pad = chest.Turn(Vector3.zero, 0f, 0f, s * (-0.22f * up + 0.10f * slam), maul ? V3(-0.4f, s * 13.4f, 34.5f) : V3(-0.6f, s * 16.4f, 35.5f));
+                    BmHang("pad", s > 0 ? pad : pad.Mirror(), 0.8f);
+                }
+            var mace = BmBone.Root;
+            if (maul)
+            {
+                Vector3 at = Vector3.Lerp(Vector3.Lerp(V3(11f, -7f, 23f + 0.4f * breath), V3(3f, -9f, 47f), up), V3(18f, 0f, 21f), slam);
+                Vector3 way = Vector3.Lerp(Vector3.Lerp(V3(-0.46f, -0.24f + 0.04f * sway, 0.86f), V3(-0.52f, -0.22f, 0.82f), up), V3(0.95f, 0f, -0.32f), slam).normalized;
+                Vector3 z = Vector3.Lerp(Vector3.Lerp(V3(0.86f, 0f, 0.46f), V3(0.78f, 0f, 0.62f), up), V3(0.3f, 0f, 0.95f), slam);
+                var gun = BmBone.Along(at, chest.Way(way), chest.Way(z));
+                BmHang("maul", gun);
+                mace = gun;
+                bmHot = fire.WithAlpha(Mathf.Clamp01(0.15f + 0.85f * Mathf.Max(rage, Mathf.Max(slam, 0.7f * up))));
+                BmHang("heat", gun, 0.3f);
+                bmHot = default(Rgba);
+                BmGrip(chest, 1, V3(0f, 12f, 33f), gun.At(V3(-13f, 0f, 0f)), gun.Way(V3(1f, 0f, 0f)));
+                BmGrip(chest, -1, V3(0f, 12f, 33f), gun.At(V3(-1f, 0f, 0f)), gun.Way(V3(1f, 0f, 0f)));
+            }
+            else
+                for (int s = -1; s <= 1; s += 2)
+                {
+                    Vector3 sh = chest.At(V3(0.5f, s * (beast ? 14.5f : 15.2f), 33f));
+                    float k = -sway * s * 5f;
+                    Vector3 low = V3(11f + k + 2f * rage, s * (19.5f + 0.4f * breath), 9.5f + Mathf.Max(0f, k) * 0.5f), high = V3(8f, s * 13f, 58f + 0.8f * breath), down = V3(22f, s * 8.5f, 12f);
+                    Vector3 to = Vector3.Lerp(Vector3.Lerp(low, high, up) + V3(9f, s * 7f, 0f) * (4f * up * (1f - up)), down, slam);
+                    BmLimb("upper", "fore", 10.4f, 13f, sh, to, Vector3.Lerp(Vector3.Lerp(V3(-0.8f, s * 0.6f, 0.1f), V3(-0.3f, s * 1f, -0.1f), up), V3(-0.3f, s * 0.9f, 0.4f), slam), out _, 0.4f);
+                }
+            // its fire: out of its pipes, its maul's head or its eyes, higher the angrier it is
+            m3Bias = 2f;
+            float burn = maul ? Mathf.Clamp01(rage + 0.6f * slam) : rage;
+            if (burn > 0.05f)
+            {
+                for (int k = 0; k < (maul ? 5 : 2); k++)
+                {
+                    float side = k == 0 ? 1f : -1f, lick = burn * (0.8f + 0.2f * Mathf.Sin(t * (23f + 5f * k) + k * 2f + e.Id));
+                    Vector3 at = beast ? head.At(V3(6.6f, side * 2.5f, 1f)) : maul ? mace.At(V3(25f, 3f * Mathf.Sin(k * 2.4f), 3.4f * Mathf.Cos(k * 2.4f))) : chest.At(V3(-12.4f, side * 7.4f, 44f));
+                    Vector3 way = beast ? head.Way(V3(-0.75f, side * 0.55f, 0.45f)) : V3(-0.18f - 0.3f * mv.X * amt, 0.12f * Mathf.Sin(t * 9f + k), 1f);
+                    float len = (beast ? 9f : maul ? 13f : 15f) * lick, wide = (beast ? 1.1f : maul ? 2.6f : 2.5f) * (0.5f + 0.5f * burn);
+                    MsSpike(at, at + way * len, wide, BruteFlame, 6);
+                    MsSpike(at, at + way * (0.62f * len), 0.62f * wide, BruteHot, 5);
+                    if (!maul || k == 0)
+                        MsGlow(at.x, at.y, at.z, beast ? 2.6f : 5f, beast ? 2.6f : 5f, beast ? 2.6f : 5f, BruteFlame.WithAlpha(0.35f * burn));
+                }
+                if (!maul)
+                {
+                    Vector3 heart = chest.At(beast ? V3(10f, 0f, 29f) : V3(13.5f, 0f, 29.6f));
+                    float r = (beast ? 7f : 6f) * (1f + 0.12f * breath);
+                    MsGlow(heart.x, heart.y, heart.z, 0.5f * r, r, r, BruteFlame.WithAlpha(0.38f * burn));
+                }
+            }
+            m3Bias = 0f;
+            bmTint = Rgba.White;
+            mU = unit;
+            own.Frame = Time.frameCount;
+            return true;
+        }
+
         /// A foe's round first seen: it left the barrel that points its way, and that is when the Grunt fired. False: not a drawn Grunt's.
         bool FoeShotOf(Bullet b, V2 from, out GunTip tip, out V2 at)
         {
