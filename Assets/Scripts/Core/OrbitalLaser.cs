@@ -10,18 +10,19 @@ namespace Arena
     ///            enemies inside are marked; from OrbChargeT the screen dims and a thin pilot beam comes down
     ///   strike   OrbHitT to OrbBeamEndT: a white flash and a column of light. Every regular and heavy enemy it touches dies;
     ///            a boss (or a PvP stand-in) takes OrbBossShare of its max health, once; enemy shots inside are erased
-    ///   scorch   OrbScorchT s of molten glass: OrbBurnDps a second (times your damage) and slowed OrbSlow
+    ///   scorch   the whole circle is corrupted, down to the arena's hologram, and burns for OrbScorchT s: OrbBurnDps a second (times your damage) and slowed OrbSlow
+    ///   mend     over OrbHealT s it slowly turns back into the arena (only a look: nothing burns any more)
     /// Allies are never hurt. Mastered: OrbRadiusMastered px, and the beam ploughs OrbSweep px on, away from you, while it fires.
     /// Host logic; clients get one FxKind.OrbitalLaser at the cast (Pos = the point, Pos2 = where the beam ends up (Pos unless
     /// mastered), Radius = the caster's id, Color.A = the radius / 1000, Dur = OrbFxDur) and draw everything from its age
-    /// (Game/OrbitalLaserLook.cs); its sound is Sfx.OrbitalLaser, the whole strike in one take (Game/OrbitalSoundBank.cs).
+    /// (Game/OrbitalLaserLook.cs, Game/Views/Arena/OrbitalCorrupt.cs); its sound is Sfx.OrbitalLaser, the whole strike in one take (Game/OrbitalSoundBank.cs).
     public partial class Game
     {
-        public const float OrbLockT = 0.3f, OrbChargeT = 1.5f, OrbHitT = 1.9f, OrbBeamT = 1.1f, OrbScorchT = 4f, OrbFadeT = 0.6f;
+        public const float OrbLockT = 0.3f, OrbChargeT = 1.5f, OrbHitT = 1.9f, OrbBeamT = 1.1f, OrbScorchT = 4f, OrbHealT = 6f;
         public const float OrbRadius = 260f, OrbRadiusMastered = 340f, OrbSweep = 200f;
         public const float OrbBossShare = 0.2f, OrbBurnDps = 25f, OrbSlow = 0.3f, OrbBurnTick = 0.25f;
         public const float OrbBeamEndT = OrbHitT + OrbBeamT, OrbScorchEndT = OrbBeamEndT + OrbScorchT;
-        public const float OrbFxDur = OrbScorchEndT + OrbFadeT;
+        public const float OrbFxDur = OrbScorchEndT + OrbHealT;
 
         internal static readonly AbilityDef[] OrbitalUltimates =
         {
@@ -29,7 +30,7 @@ namespace Arena
             {
                 Id = AbilityId.OrbitalLaser, Kit = Kit.Soldier, Role = Role.Dps, Choice = AbilityDef.Ult, UltKey = 2,
                 Name = "Orbital Laser", Cooldown = 90f,
-                Desc = "Call a laser down from orbit on your cursor: after a 1.9 s lock-on it kills every enemy in a huge circle (bosses lose 20%) and leaves the ground burning.",
+                Desc = "Call a laser down from orbit on your cursor: after a 1.9 s lock-on it kills every enemy in a huge circle (bosses lose 20%) and leaves the arena there corrupted and burning.",
                 Capstone = "The circle is 340 px wide instead of 260, and the beam ploughs 200 px on while it fires.",
                 Bot = b => b.NearEnemies >= 4 || (b.HaveTarget && b.BotDanger > 2.5f),
             },

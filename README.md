@@ -622,13 +622,16 @@ second gun on the other wing, so two targets at once. Design:
 
 **Orbital Laser** (DPS Soldier, key 2 of the Ultimate row, picked instead of the Deployable Turret, 90 s): calls a laser
 down from orbit on your **cursor**, anywhere in the arena. A red spotting line drops out of the sky onto the point, then
-for **1.9 s** a red **260 px** circle locks on: gold brackets spin round its rim, a pale timer ring closes in on the
-point, three gold arcs count down outside it, and every enemy inside is marked with gold corners. From 1.5 s the screen
-dims and a thin white pilot beam comes down. Then a white **flash**, a screen shake and a column of blue-white light
-for **1.1 s**: every regular and heavy enemy it touches **dies**, however tough; a **boss** loses **20%** of its health,
-once; enemy shots inside are erased; allies are never hurt. A shockwave rolls out and sparks fly up. It leaves a crater
-of molten glass for **4 s** that burns enemies in it for **25 a second** (times your damage multiplier) and slows them
-30%, glowing cracks and embers cooling as it goes. Fast enemies can walk out during the lock-on. Bots call it with four
+for **1.9 s** a red **260 px** circle locks on: six red lasers wind in from its rim to the point, blocks of the floor under
+them already slipping to hologram, three gold arcs count down outside it, and every enemy inside is marked with gold
+corners. The screen dims, and from 1.5 s a thin white pilot beam comes down. Then a white **flash**, a screen shake and a
+column of blue-white light as wide as the circle for **1.1 s**, light winding and pouring down it and pixels of the floor torn
+loose and drawn up: every regular and heavy enemy it touches **dies**, however tough; a **boss** loses **20%** of its health,
+once; enemy shots inside are erased; allies are never hurt. A ring of the floor runs out from it as a slam's does, and the
+whole circle stays **corrupted** behind it, floor, walls and crates down to the hologram in the current boss faction's colour. For **4 s** it
+burns enemies in it for **25 a second** (times your damage multiplier) and slows them 30%, its lines glowing hot; then
+the arena slowly mends over **6 s**, block by block from the rim in (only a look: it no longer burns, and walls stop shots all
+along). Reduced effects: it holds still and fades. Fast enemies can walk out during the lock-on. Bots call it with four
 or more enemies near them. Sound (OrbitalSoundBank.cs, Effects volume): an uplink chirp, three rising lock-on beeps, a
 charging whine, a deep boom with a crack, the beam's roar and the glass hissing as it cools. Mastered: a **340 px**
 circle, and the beam ploughs **200 px** on, away from you, while it fires. Design:
@@ -1342,7 +1345,7 @@ Rarer cards show up a bit more often as you level. All the numbers live in
 - **Wall slams:** an enemy knocked back into the arena's edge, or into a wall inside it, stops there and takes damage: 6 plus 0.12 per px of push the wall cut short, up to 40 (pushes that lose under 8 px do nothing, and one that only grazes an inner wall slides on along it). Bosses and shielded enemies still use their normal damage rules.
   Enemies and bullets don't wrap, so the edges make a good escape route.
 - **Ground slams:** where a weapon slams the ground, one ring of the floor turns to hologram and runs out like a shockwave, past the slam's
-  reach, in the current boss faction's colour (Reduced effects: a still ring that fades). It's only a look: the reach is the weapon's own. The Katana's
+  reach, in the current boss faction's colour (Reduced effects: a still ring that fades). The Orbital Laser's leaves its whole circle that way for a while. It's only a look: the reach is the weapon's own. The Katana's
   Momentum Burst, the Warhammer, Lantern Slam (Quarterstaff), Hallowed Slam (Vowguard), Moonfall (Twin Blades), Crater (Greatsword), Meteor and Counter
   Hammer (Arc Knuckles), Tenchi (Nodachi), Twin Crush (Nunchaku), Thunder Slam (Storm Hammer), Avalanche Slam (Frost Lance), Stonespear, the Golem
   (Golem Staff), the Bone Colossus (Bone Guard), Wyrm Slam (Wyvern Staff), Swarm Burst (Bumble Remote), Sanguine Cleave (Blood Blast) and Smash (Heart Flail).
@@ -1954,6 +1957,7 @@ In the 3D view the arena is a program (just the look: walls block as always):
 - **A run starts** in a glitching hologram. As wave 1 begins, the first boss's look renders in from the hub: grey shapes, then pictures, then lamps. Crates change with the walls round them.
 - **A boss dies:** a shockwave from it takes the arena back down to the hologram, until the next wave renders in the next boss's look.
 - **Between other waves:** a ripple, then a panel of wall slips now and then, more often the nearer the boss.
+- **An Orbital Laser** takes the circle it hits down to the hologram, which slowly mends.
 - **Round you:** a small glow in your role's colour on the floor; a wall in front of you opens to its wireframe to show you. Only on your screen.
   Teammates behind a wall keep their outline.
 - **Reduced effects:** a plain fade and no slips; the wall opens without flickering.
