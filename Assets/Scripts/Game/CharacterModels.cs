@@ -592,6 +592,7 @@ namespace Arena
         void DrawHeldScattergun(Player p, float t, int hold)
         {
             MRect(-12f, -2.6f, 12f, 5.2f, MWood); MRect(0f, -3.2f, 16f, 6.4f, MDark); MLine(2f, -1.7f, 29f, -1.7f, 2.4f, MSteel); MLine(2f, 1.7f, 29f, 1.7f, 2.4f, MSteel); MRect(12f - mPump, -4f, 9f, 8f, Hx(0x6a4b2e));
+            MarkFlatTip(p, MW(29f, 0f));  // (its pellets leave from here: Views/Models/GunMuzzle.cs)
         }
 
         void DrawHeldFlakCannon(Player p, float t, int hold)
