@@ -167,7 +167,14 @@ namespace Arena
         bool KtOn(Player p) => KtHas(p) && WpReady && pwSalt == 0;
 
         /// Its pose this frame (the body, then the sword, ask); null: drawn as from above (KatanaLook.cs).
-        KtBody KtOf(Player p) => KnOn(p) ? KnOf(p) : GfHas(p) ? (GfOn(p) ? GfOf(p) : null) : !KtOn(p) ? null : ktBodies.TryGetValue(p.Id, out var b) ? b : KtTick(p);
+        KtBody KtOf(Player p)
+        {
+            KtBody mock = null;
+            BearMockBody(p, ref mock);  // (a mockup: BearLooks.cs)
+            return mock ?? KtOfMove(p);
+        }
+
+        KtBody KtOfMove(Player p) => KnOn(p) ? KnOf(p) : GfHas(p) ? (GfOn(p) ? GfOf(p) : null) : !KtOn(p) ? null : ktBodies.TryGetValue(p.Id, out var b) ? b : KtTick(p);
 
         /// UpdateJuice, before anything is drawn (a dash's ghosts move `Disp` about as they draw).
         void KtTickAll()
@@ -403,6 +410,7 @@ namespace Arena
         {
             if (!Ef3D)
                 return;
+            BearMockFx(glow);
             KnDraw(glow);  // (the Arc Knuckles': KnuckleMoves.cs)
             foreach (var p in game.Players.Values)
             {

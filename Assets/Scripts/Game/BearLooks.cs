@@ -19,6 +19,12 @@ namespace Arena
     ///   - Claw scars on a bleeding enemy, one set per two stacked hits (DrawBleedScars, from DrawEnemy).
     public partial class ArenaApp
     {
+        // MOCKUP hooks (nothing in the game: the looks are in Tools/Preview/ShotBearMock.cs, BEARMOCK=grizzly|spirit|pack)
+        partial void BearMockHands(Player p, ref bool done);
+        partial void BearMockBody(Player p, ref KtBody body);
+        partial void BearMockBear(Minion m, float t, ref bool done);
+        partial void BearMockFx(bool glow);
+
         const float BearRakeTime = 0.3f;     // how long a claw effect lasts on screen (the mockup's swipe); the hit lands as it starts, as before
         const float BearHandRadius = 30f;    // how far from the body a hand is
         const float BearGuard = 0.9f;        // each hand's resting angle, out to its own side
@@ -150,6 +156,10 @@ namespace Arena
         /// The Summoner's arms, claws and totem, in place of the held weapon (DrawPlayerModel).
         void DrawBearModel(Player p, ModelPal K, float ry)
         {
+            bool mocked = false;
+            BearMockHands(p, ref mocked);
+            if (mocked)
+                return;
             BearPose left, right;
             float glow;
             BearPoses(p, out left, out right, out glow);

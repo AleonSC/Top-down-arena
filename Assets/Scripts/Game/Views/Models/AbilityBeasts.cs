@@ -90,6 +90,10 @@ namespace Arena
         {
             if (!BmAb("Bear"))
                 return false;
+            bool mocked = false;
+            BearMockBear(m, t, ref mocked);
+            if (mocked)
+                return true;
             var v = BearViewOf(m, t);
             MsBiteOf(v, 9f, out float jaw, out float lunge);
             float ph = v.Phase * 1.2f, still = 1f - v.Run, breath = Mathf.Sin(t * 2.6f + m.Id) * still, roll = 0.05f * v.Run * Mathf.Sin(ph);
