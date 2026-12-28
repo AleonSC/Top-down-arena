@@ -51,6 +51,8 @@ namespace Arena
         /// The Spinner: a turret afloat, six barrels round it, spun up and glowing while it sprays.
         void MsSpinner(Enemy e, Rgba col, float t)
         {
+            if (BmSpinner(e, t))
+                return;  // (made in Blender: BasicBlender.cs)
             bool burst = e.Phase == 1;
             float spin = t * (burst ? 7f : 1.5f) + e.Id - e.Facing, z = 23f + Mathf.Sin(t * 2f + e.Id) * 1.3f, heat = burst ? 0.5f + 0.5f * Mathf.Sin(t * 20f) : 0f;
             Rgba dark = col.Mix(MsBoot, 0.65f), hot = new Rgba(1f, 0.85f, 0.5f);
@@ -83,6 +85,8 @@ namespace Arena
         /// The Mortar: a squat walker on four iron legs, a great tube on its back tipped up at the sky; the shell in it glows as it winds up.
         void MsMortar(Enemy e, Rgba col, float t)
         {
+            if (BmMortar(e, t))
+                return;  // (made in Blender: BasicBlender.cs)
             float glow = e.Winding ? 0.5f + 0.5f * Mathf.Sin(t * 18f) : 0f;
             MsWalk(e, out float swing, out float amt, out V2 mv);
             Rgba plate = col.Mix(MsBoot, 0.3f), dark = col.Mix(MsBoot, 0.7f), hot = new Rgba(1f, 0.8f, 0.4f);
@@ -122,6 +126,8 @@ namespace Arena
         /// The Shielder: a heavy trooper behind a curved shield of blue steel that dims and cracks as it wears, then is gone.
         void MsShielder(Enemy e, Rgba col, float t)
         {
+            if (BmShielder(e, t))
+                return;  // (made in Blender: BasicBlender.cs)
             bool broken = e.Phase >= Game.ShieldBroken;
             float b = MsLegs(e, 17f, 6.6f, 4.2f, MsSuit, MsPlate.Mix(MsBoot, 0.3f), MsBoot, 7f);
             Rgba plate = col.Mix(MsPlate, 0.5f), dark = MsSuit;
@@ -159,6 +165,8 @@ namespace Arena
         /// The Lunger: a lean hound in armoured hide; it coils back on its haunches as it winds up, and stretches out in the leap.
         void MsLunger(Enemy e, Rgba col, float t)
         {
+            if (BmLunger(e, t))
+                return;  // (made in Blender: BasicBlender.cs)
             float w = Mathf.Max(0f, LungeWindT(e, t)), leap = e.Phase == 2 ? 1f : 0f;
             MsWalk(e, out float swing, out float amt, out V2 mv);
             Rgba hide = col, dark = col.Mix(MsBoot, 0.62f), bone = new Rgba(0.96f, 0.9f, 0.86f), eye = new Rgba(1f, 0.95f, 0.6f);
@@ -206,6 +214,8 @@ namespace Arena
         /// The Swarmer: a white ball that's mostly mouth, on two quick feet; it gapes wider as it closes on you.
         void MsSwarmer(Enemy e, Rgba col, float t)
         {
+            if (BmSwarmer(e, t))
+                return;  // (made in Blender: BasicBlender.cs)
             float near = MathX.Clamp01(1f - HiveNearestPlayer(e.Disp) / 120f), chew = 0.5f + 0.5f * Mathf.Sin(t * 11f + e.Id * 1.7f), open = 0.25f + 0.75f * chew * (0.5f + 0.5f * near);
             Rgba grey = new Rgba(0.6f, 0.62f, 0.7f);
             MsLegs(e, 9f, 7f, 3f, grey, grey, MsBoot, 8f);

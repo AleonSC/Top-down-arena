@@ -996,7 +996,7 @@ namespace Arena
             switch (Game.SharesWith(e.Type))
             {
                 case EnemyType.Spinner:
-                    if (e.Phase == 1 && !spawning)  // bursting: a hot glow
+                    if (e.Phase == 1 && !spawning && !(In3D && BasicBlender))  // bursting: a hot glow (its figure's ring lights up itself: BasicBlender.cs)
                         Circle(pos, r + 8f + 3f * Mathf.Sin(t * 20f), new Rgba(1f, 0.6f, 0.2f, 0.25f), 24);
                     break;
                 case EnemyType.Warden:
@@ -1084,7 +1084,7 @@ namespace Arena
         void DrawLungerTell(Enemy e, V2 pos, float r, Rgba col, float t)
         {
             DrawLungeLane(e, pos, r, t);  // the wind-up: the shared lane (LungeLaneLook.cs)
-            if (e.Phase == 2)
+            if (e.Phase == 2 && !(e.Type == EnemyType.Lunger && In3D && BasicBlender))  // (its figure's jets trail it: BasicBlender.cs)
                 for (int k = 1; k <= 3; k++)
                     Circle(pos - V2.FromAngle(e.Facing) * (r * 0.9f * k), r * (1f - 0.2f * k), col.WithAlpha(0.35f / k), 12);
         }

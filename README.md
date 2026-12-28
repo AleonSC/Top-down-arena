@@ -1558,18 +1558,18 @@ enemies ignore the sides and scatter (spawn gates). Between surges they come fro
 
 | Wave | Melee enemy | What it does |
 |---|---|---|
-| 1 | **Swarmer** | The simplest enemy: a small white chomper with a wedge for a mouth and no eyes. Walks straight at you (115), 14 health, 6 per bite. Comes in packs of four, so cut them down together |
-| 5 | **Brute** | Slow and very tough (200 health); hits hard (24) when it reaches you. **Enrages as it is shot**: the more health it has lost, the faster it walks (up to +80%) and the harder it hits (up to +60%), and it turns redder. Healing calms it down. Burst it down or back off |
-| 9 | **Lunger** | Circles in close, flashes a pink line while it coils back (drawing back and swelling, trembling and a glint at its front once cocked), then leaps along it. Its kin (Hornet, Driller, Mummer, Fencer, Scythe Wraith) coil the same way. Step aside |
+| 1 | **Swarmer** | The simplest enemy: a small white chomper with a wedge for a mouth and no eyes (3D view: a white helmet on two quick legs, all jaw underneath; it gapes as it nears you and snaps). Walks straight at you (115), 14 health, 6 per bite. Comes in packs of four, so cut them down together |
+| 5 | **Brute** | Slow and very tough (200 health); hits hard (24) when it reaches you. **Enrages as it is shot**: the more health it has lost, the faster it walks (up to +80%) and the harder it hits (up to +60%), and it turns redder. Healing calms it down. (3D view: a rust-plated heavy with piston gauntlets; near you it raises them, and they come down as it reaches you; fire climbs out of its exhausts with its rage.) Burst it down or back off |
+| 9 | **Lunger** | Circles in close, flashes a pink line while it coils back (drawing back and swelling, trembling and a glint at its front once cocked), then leaps along it. Its kin (Hornet, Driller, Mummer, Fencer, Scythe Wraith) coil the same way. (3D view: a pink lancer with two jets on its back; they and its blade light up as it coils, then it flies behind the lance.) Step aside |
 
 
 | Wave | Shooter | What it does |
 |---|---|---|
 | 1 | Grunt | Aimed 3-shot spreads, one from each barrel of its blaster (3D view: it raises it as it winds up, the barrels glow, then it kicks) |
 | 5 | Sniper | Fast, accurate shots from far away (3D view: a yellow-plated trooper with a rail rifle; it shoulders it as it takes aim, the coils charge and its scope glints, then it draws the bolt) |
-| 7 | Spinner | Wanders and sprays spirals in **bursts** (about 1.3 s on, 2 s off); it glows and spins up while bursting |
-| 15 | **Mortar** | Lobs bombs at where you're standing; they burst into a ring when they land. Keep moving |
-| 17 | **Shielder** | A shield on its front blocks your shots. It turns slowly, so flank it. The shield (60% of its health) wears down as it blocks and crumbles on its own (about 33 s), cracking as it goes, then shatters |
+| 7 | Spinner | Wanders and sprays spirals in **bursts** (about 1.3 s on, 2 s off); it glows and spins up while bursting (3D view: an orange trooper afloat on a jet in a ring of six barrels; every round leaves a barrel) |
+| 15 | **Mortar** | Lobs bombs at where you're standing; they burst into a ring when they land. (3D view: an apricot trooper with a tube on its shoulder; it squats as it winds up, the bomb hops out of the mouth, and it loads the next shell off its back.) Keep moving |
+| 17 | **Shielder** | A shield on its front blocks your shots. It turns slowly, so flank it. The shield (60% of its health) wears down as it blocks and crumbles on its own (about 33 s), cracking as it goes, then shatters (3D view: a blue trooper behind five plates, its gun through a port; the lit slit dims, a plate hangs loose, and once the wall is gone it fights on with the gun in both hands) |
 
 | Wave | Any enemy | What it does |
 |---|---|---|

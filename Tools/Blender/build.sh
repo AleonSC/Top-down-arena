@@ -20,7 +20,7 @@
 #        Tools/Blender/build.sh quarry [Rubble Stomper ...]  (the Colossus's faction: those, or all eight)
 #        Tools/Blender/build.sh larder [Gnawling Butcher ...] (the Devourer's faction: those, or all nine)
 #        Tools/Blender/build.sh squall [DustDevil ...]     (the Storm Herald's faction: those, or all eight)
-#        Tools/Blender/build.sh basic [Grunt]              (the basic enemies: the Grunt so far)
+#        Tools/Blender/build.sh basic [Grunt Sniper ...]   (the basic faction: those, or all eight)
 #        Tools/Blender/build.sh zombies [Shambler Runner ...]   (the Lich's horde: those, or all eight)
 #        Tools/Blender/build.sh beasts|herd|wilds [Wolf ...]  (what the abilities call in, those or all of them: the Summoner's beasts; the great ones; the Hydra, the Phoenix, the small)
 #        Tools/Blender/build.sh stones|relics|engines|spirits [<Model> ...]  (the same: stone and blood; the Knight's works; the Soldier's and Engineer's kit; the Ninja's and the dead)

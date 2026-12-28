@@ -379,6 +379,8 @@ namespace Arena
         /// The Brute: a hulk leaning on its fists, horned, spines down its back, its eyes and veins hotter as its rage grows.
         void MsBrute(Enemy e, Rgba col, float t)
         {
+            if (BmBrute(e, t))  // (made in Blender: BasicBlender.cs)
+                return;
             MsWalk(e, out float swing, out float amt, out V2 mv);
             float rage = Game.BruteRage(e), breath = Mathf.Sin(t * (2.2f + 3f * rage) + e.Id) * 0.6f;
             Rgba hide = col, belly = col.Mix(new Rgba(1f, 0.86f, 0.72f), 0.35f), dark = col.Mix(new Rgba(0.16f, 0.07f, 0.07f), 0.6f),
