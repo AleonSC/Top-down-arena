@@ -37,6 +37,7 @@ namespace Arena
         public float Run;          // 0 a walk, 1 a full run
         public float Going;        // 0 standing, 1 moving
         public bool Moving;
+        public float Glide;        // 0 its own stride, 1 short, low, quick steps (a gun kept steady on the move)
         public int Landed;         // the feet (bits) whose step ended in the last Update; none of those on the spot
 
         readonly V2[] from = new V2[2];
@@ -51,6 +52,9 @@ namespace Arena
         /// How much of its two steps a foot spends on the floor.
         public static float Share(float pace) => Math.Min(0.6f, (Ahead + Behind) / (2f * StepLength(pace)));
 
+        float Stride(float pace) => StepLength(pace) * (1f - 0.34f * Glide);
+        float OnFloor(float pace) => Glide <= 0f ? Share(pace) : Math.Min(0.6f, (Ahead + Behind) / (2f * Stride(pace)));
+
         static float C01(float v) => v < 0f ? 0f : v > 1f ? 1f : v;
         static float Sin(float v) => (float)Math.Sin(v);
         static float Cos(float v) => (float)Math.Cos(v);
@@ -62,8 +66,8 @@ namespace Arena
         float At(int i) => Part(cycle + i * 0.5f);
 
         /// Its place in its two steps (Swing is this turn's sine), and the ground they cover, in units.
-        public float Cycle => cycle - Share(Pace) * 0.5f;
-        public float Round => 2f * StepLength(Pace);
+        public float Cycle => cycle - OnFloor(Pace) * 0.5f;
+        public float Round => 2f * Stride(Pace);
 
         /// Standing, facing `face`, its feet in their places.
         public void Reset(float face, float unit)
@@ -137,7 +141,7 @@ namespace Arena
             }
             Legs += (legs - Legs) * Ease(Moving ? 12f : 25f, dt);
 
-            float share = Share(Pace), round = 2f * StepLength(Pace), more = Moving ? went / round : 0f, ground = share * round, wide = 1f - 0.3f * Run * Going;
+            float share = OnFloor(Pace), round = 2f * Stride(Pace), more = Moving ? went / round : 0f, ground = share * round, wide = 1f - 0.3f * Run * Going;
             cycle = Part(cycle + more);
             V2 dir = V2.FromAngle(Heading);
             for (int i = 0; i < 2; i++)
@@ -154,7 +158,7 @@ namespace Arena
                     else if (Moving)
                     {
                         float c = Math.Max(0f, Cos(Heading - Toes[i]));  // (going forward its heel comes up as it pushes off)
-                        Heel[i] = Math.Max(Heel[i] * (1f - Ease(20f, dt)), (0.45f + 0.4f * Run) * c * Soft((at / share - 0.5f) * 2f));
+                        Heel[i] = Math.Max(Heel[i] * (1f - Ease(20f, dt)), (0.45f + 0.4f * Run) * (1f - 0.6f * Glide) * c * Soft((at / share - 0.5f) * 2f));
                         if (at < 0.9f && at >= share * (1f - 0.28f * Math.Max(0f, -Cos(Heading - Toes[i]))))  // (sooner going backward: it isn't left out in front)
                             PickUp(i, SetTime);
                         else if (off.Length > Behind * 1.4f && off.Dot(dir) < 0f)
@@ -192,9 +196,9 @@ namespace Arena
                 if (cross < 0f)
                     rel += V2.FromAngle(face + Legs) * (4f * cross * Going * Sin(MathX.Pi * k));
                 Foot[i] = rel * unit;
-                float fwd = Cos(Heading - toes) * Going, high = Going > 0.5f ? (3.4f + 4.6f * Run) * (1f - 0.45f * Math.Max(0f, -fwd)) : 1.6f + 0.12f * (b - a).Length;  // (backward it isn't kicked up)
+                float fwd = Cos(Heading - toes) * Going, high = Going > 0.5f ? (3.4f + 4.6f * Run) * (1f - 0.55f * Glide) * (1f - 0.45f * Math.Max(0f, -fwd)) : 1.6f + 0.12f * (b - a).Length;  // (backward it isn't kicked up)
                 Up[i] = fromUp[i] * left * left + high * Sin(MathX.Pi * (float)Math.Pow(k, 0.72f));
-                Heel[i] = fromHeel[i] * Cos(MathX.Pi * 0.5f * Math.Min(1f, k / 0.7f)) + Math.Max(0f, fwd) * (0.35f * Run * Sin(MathX.Pi * Math.Min(1f, k / 0.55f)) - 0.26f * Sin(MathX.Pi * C01((k - 0.6f) / 0.4f)))
+                Heel[i] = fromHeel[i] * Cos(MathX.Pi * 0.5f * Math.Min(1f, k / 0.7f)) + Math.Max(0f, fwd) * (0.35f * Run * (1f - 0.7f * Glide) * Sin(MathX.Pi * Math.Min(1f, k / 0.55f)) - 0.26f * Sin(MathX.Pi * C01((k - 0.6f) / 0.4f)))
                     + Math.Max(0f, -fwd) * 0.25f * Sin(MathX.Pi * k);
                 Toes[i] = fromToes[i] + MathX.WrapPi(toes - fromToes[i]) * Soft(k * 1.25f);
                 if (k < 1f)
@@ -254,7 +258,7 @@ namespace Arena
         /// Foot `i` steps out now, the other one under the body.
         void SetOff(int i)
         {
-            cycle = Part(Share(Pace) * 0.5f + 0.5f - i * 0.5f);
+            cycle = Part(OnFloor(Pace) * 0.5f + 0.5f - i * 0.5f);
             PickUp(i, SetTime);
         }
 

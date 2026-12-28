@@ -1,0 +1,53 @@
+using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Reflection; using Arena; using UnityEngine;
+// SDCLIP=<every> (GPU=1 VIEW=3d; soldier.sh runs it and makes the videos): how the Soldier carries itself (Views/Models/SoldierPose3D.cs), a frame after another
+// as it goes to the graphics card (<name>-000.gpu, ...) and <name>.steps. One run may film several: SDJOBS="<name>|<Role>/<WeaponId>|<scene>|<camera>;..." ("<sheet>#<nnn>" for a name: one frame of a sheet)
+//   scenes: ready, fire, run, movefire, runfire (runs, turns to shoot, runs on), reload, dodge, still (one frame, aiming), cast:<AbilityId> (the real cast), castfire:<AbilityId> (shooting meanwhile)
+//   camera (may be left out): aim=, zoom=, side=, up=, tilt=, total= (frames), at=<n> (that frame only).   SDZOOM (6), SDTILT (56: the camera's, degrees; 30 as in the game), SDAIM (0.5: the way it faces, radians, toward the camera), SDUP (px the camera aims above its feet)
+static partial class Shot {
+  static bool SoldierClip(string name, Action frame) {
+    var env = Environment.GetEnvironmentVariable("SDCLIP"); if (env == null) return false;
+    var inv = System.Globalization.CultureInfo.InvariantCulture; int every = int.Parse(env);
+    Func<string, float, float> num = (k, d) => float.Parse(Environment.GetEnvironmentVariable(k) ?? d.ToString(inv), inv);
+    float zoom = num("SDZOOM", 6f), tilt = num("SDTILT", 56f), face = num("SDAIM", 0.5f), lift = num("SDUP", 26f);
+    const BindingFlags inst = BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance;
+    var g = host.Game; g.Bot = false; Action<string, object> set = (k, v) => typeof(ArenaApp).GetField(k, f2).SetValue(app, v);
+    g.RoomsUp = false; g.Layout = LayoutId.Open; g.LayoutAge = 5f; Input.mousePosition = new Vector3(1275f, 5f, 0f);
+    foreach (var p in g.Players.Values) if (p != me) p.Pos = p.Disp = new V2(150f, 820f);
+    foreach (var job in Environment.GetEnvironmentVariable("SDJOBS").Split(';')) {
+      var f = job.Split('|'); Func<string, float, float> own = (k, d) => { var kv = (f.Length > 3 ? f[3] : "").Split(',').FirstOrDefault(x => x.StartsWith(k + "=")); return kv == null ? d : float.Parse(kv.Substring(k.Length + 1), inv); };
+      zoom = own("zoom", num("SDZOOM", 6f)); tilt = own("tilt", num("SDTILT", 56f)); face = own("aim", num("SDAIM", 0.5f)); lift = own("up", num("SDUP", 26f)); float beside = own("side", num("SDSIDE", 14f)); string file = f[0], scene = f[2]; var who = f[1].Split('/');
+      g.Enemies.Clear(); g.Bullets.Clear(); g.Zones.Clear(); g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); g.Patches.Clear(); g.Props.Clear(); g.Minions.Clear(); g.Effects.Clear();
+      typeof(Game).GetField("rng", inst).SetValue(g, new System.Random(4));
+      me.Kit = Kit.Soldier; me.Role = (Role)Enum.Parse(typeof(Role), who[0]); me.Def = Defs.Get(me.Role); me.Weapon = Defs.WeaponOf((WeaponId)Enum.Parse(typeof(WeaponId), who[1]));
+      V2 home = new V2(620f, 420f); float near = zoom * Defs.Get(Role.Tank).BodyR / me.Def.BodyR; me.MaxHp = me.Hp = 500f; me.Pos = me.Disp = home; me.Aim = face; me.FireCd = 0f; me.DrawT = 0f; me.DbReload = 0f; me.DbUsed = 0; me.GlReload = 0f; me.TwinReload = 0f; me.TwinShots = 0; me.RevFanReload = 0f; me.InvulnT = 0f;
+      var far = (Enemy)typeof(Game).GetMethod("SpawnEnemyAt", inst).Invoke(g, new object[] { EnemyType.Brute, new V2(1500f, 80f), 0f, 0, false });
+      int total = scene == "still" ? 1 : scene == "ready" ? 240 : scene == "run" ? 100 : scene == "fire" ? 150 : scene == "movefire" ? 120 : scene == "runfire" ? 200 : scene == "reload" ? 200 : scene == "dodge" ? 90 : 110, n = 0, lead = scene == "run" || scene == "movefire" ? 60 : 40;
+      total = (int)own("total", num("SDTOTAL", total)); int only = (int)own("at", -1f); if (only >= 0) total = only + 1;
+      var steps = new List<string>(); bool acted = false; string cast = scene.Contains(":") ? scene.Split(':')[1] : null;
+      for (int i = -lead; i < total; i++) {
+        g.State = MatchState.Fighting; me.InvulnT = 0f; me.Hp = me.MaxHp; me.Flash = 0f; far.Pos = far.Disp = new V2(1500f, 80f); far.FireT = 99f; far.Hp = far.MaxHp = 1e6f;
+        foreach (var id in g.Enemies.Keys.ToList()) if (g.Enemies[id] != far) g.Enemies.Remove(id);
+        V2 move = V2.Zero; bool fire = false; float aim = face; var id0 = me.Weapon.Id; bool charge = id0 == WeaponId.Railgun;
+        if (scene == "run") move = V2.FromAngle(face);
+        else if (scene == "movefire") { move = V2.FromAngle(face + (i < 60 ? 0f : 2.4f)); fire = !charge || (i + 600) % 60 < 52; }
+        else if (scene == "fire") fire = i >= 10 && i < 118 && (!charge || i % 66 < 60);
+        else if (scene == "still") fire = i > -30;
+        else if (scene == "reload") { fire = id0 == WeaponId.DoubleBarrel && (i >= -20 && i < -10 || i >= 10 && i < 20); if (i == 12) { if (id0 == WeaponId.GrenadeLauncher) { me.GlUsed = 9; me.GlReload = Game.GlReloadTime; } if (id0 == WeaponId.TwinRifle) me.TwinReload = Game.TwinReloadTime; if (id0 == WeaponId.Revolver) me.RevFanReload = Game.RevFanReload; } }
+        else if (scene == "dodge") move = V2.FromAngle(face); else if (scene.StartsWith("castfire")) fire = true;
+        else if (scene == "runfire") { bool sh = i >= 70 && i < 130; aim = sh ? face : face; move = V2.FromAngle(i < 70 ? face : i < 130 ? face + 1.6f : face); fire = sh; }
+        if (cast != null && i >= 20 && !acted) { acted = true; me.Slots[1].Id = (AbilityId)Enum.Parse(typeof(AbilityId), cast); typeof(Game).GetMethod("HostAbility", inst).Invoke(g, new object[] { me.Id, 1, me.Pos + V2.FromAngle(face) * 260f, true }); }
+        if (scene == "run" && i > total - 100000) { if ((me.Pos - home).Length > 260f) { V2 d = home - me.Pos; me.Pos = me.Pos + d; me.Disp = me.Pos; } }
+        HostInput = () => new PlayerInput { AimAt = me.Pos + V2.FromAngle(aim) * 320f, Move = move, Fire = fire, Dodge = scene == "dodge" && (i == 20 || i == 60) };
+        Step(host); me.Disp = me.Pos; me.Flash = 0f; g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear();
+        Time.time += 1f / 60f; Time.unscaledTime += 1f / 60f; Time.deltaTime = Time.unscaledDeltaTime = 1f / 60f; Time.frameCount++;
+        set("tdLoaded", true); set("tdTiltV", tilt); var lean = (V2)typeof(ArenaApp).GetField("tdLean", f2).GetValue(app);
+        set("camZoom", near); set("camFocus", me.Disp - new V2(lean.X, -lean.Y) + new V2(beside, -lift) * (zoom / near)); set("trauma", 0f);
+        if (only >= 0 ? i == only : i >= 0 && i % every == 0) { GpuRecord(file.Contains("#") ? file.Replace('#', '-') : file + "-" + n++.ToString("000"), true, frame); steps.Add(""); }
+        else { Graphics.Card = (a, x, y, z) => { }; frame(); Graphics.Card = null; }
+        GL.Tris.Clear(); GUI.Log.Clear();
+      }
+      if (!file.Contains("#")) File.WriteAllLines(file + ".steps", steps); File.WriteAllText(file.Split('#')[0] + ".log", "");
+    }
+    Environment.Exit(0); return true;
+  }
+}

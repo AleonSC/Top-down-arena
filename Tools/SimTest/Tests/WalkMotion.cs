@@ -101,6 +101,26 @@ static partial class Program
             Check(z.Slid < 0.01f && z.Flips == 0, "walk: nor does a foot slide or jump while it zigzags and turns (" + how + "): " + z.Slid + ", " + z.Flips);
             Check(z.Reach < 34f, "walk: zigzagging, its feet stay with it (" + how + "): " + z.Reach);
 
+            // Shooting on the move (Glide): shorter, lower steps, more of them, and going into it and out of it mid-step no foot slides or jumps
+            foreach (float way in new[] { 0f, 1.5708f, MathX.Pi })
+            {
+                var own = new WalkTry(0f, uneven); var gl = new WalkTry(0f, uneven);
+                gl.W.Glide = 1f;
+                foreach (var w in new[] { own, gl })
+                {
+                    w.Go(V2.FromAngle(way) * 240f, 0f, 0.5f);
+                    w.High = 0f; w.Steps = 0;
+                    w.Go(V2.FromAngle(way) * 240f, 0f, 3f);
+                }
+                Check(gl.Steps > own.Steps * 1.25f && gl.High < own.High * 0.75f && gl.High > 1f, "walk: gliding, its steps are short, low and quick (" + way + ", " + how + "): " + gl.Steps + " to " + own.Steps + ", " + gl.High + " to " + own.High);
+                for (int i = 0; i < 60; i++)
+                {
+                    gl.W.Glide = MathX.Clamp01(gl.W.Glide + (i / 10 % 2 == 0 ? -0.11f : 0.11f));
+                    gl.Go(V2.FromAngle(way) * 240f, 0f, 1f / 60f);
+                }
+                Check(gl.Slid < 0.01f && gl.Flips == 0 && gl.Same == 0 && gl.Reach < 25f, "walk: nor does a foot slide or jump going into a glide and out of it (" + way + ", " + how + "): " + gl.Slid + ", " + gl.Flips + ", " + gl.Same + ", " + gl.Reach);
+            }
+
             // Turning where it stands: a small turn leaves the feet, a big one brings them round, one after the other
             var s = new WalkTry(0f, uneven);
             s.Go(V2.Zero, 1f, 0.3f);
