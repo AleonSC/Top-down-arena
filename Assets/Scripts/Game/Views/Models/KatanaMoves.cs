@@ -348,10 +348,17 @@ namespace Arena
         static Vector3 KtUnturn(float[] v, Vector3 d) =>
             new Vector3(Vector3.Dot(d, KtTurn(v, Vector3.right)), Vector3.Dot(d, KtTurn(v, Vector3.up)), Vector3.Dot(d, KtTurn(v, Vector3.forward)));
 
+        /// The figure's frame in the arena: ahead, and to its right, as the poses have it (V2.Axes gives the left).
+        static void KtAxes(float aim, out V2 dir, out V2 right)
+        {
+            V2.Axes(aim, out dir, out V2 left);
+            right = -left;
+        }
+
         /// A place in the figure's frame, in the arena (z up).
         static Vector3 KtAt(float[] v, V2 at, float aim, float u, Vector3 p)
         {
-            V2.Axes(aim, out V2 dir, out V2 side);
+            KtAxes(aim, out V2 dir, out V2 side);
             return KtAt(v, at, dir, side, u, p);
         }
 
@@ -368,7 +375,7 @@ namespace Arena
             var b = KtOf(p);
             if (b == null || !(b.Stepped && KtClock - b.At < 0.3f) && DodgeK(p, out _, out _))
                 return false;  // (a Dodge has its own move)
-            V2.Axes(p.Aim, out V2 dir, out V2 side);
+            KtAxes(p.Aim, out V2 dir, out V2 side);
             KtLeanBy(b.Now, dir, side, p.Def.BodyR / 18f * MsHeroU);
             return true;
         }
@@ -391,7 +398,7 @@ namespace Arena
                 return false;
             var v = b.Now;
             float u = p.Def.BodyR / 18f * MsHeroU;
-            V2.Axes(p.Aim, out V2 dir, out V2 side);
+            KtAxes(p.Aim, out V2 dir, out V2 side);
             Vector3 hand = KtV(v, KtHand), x = KtWay(v[KtBlade], v[KtBlade + 1]), o = hand - x * 4.5f, left = Vector3.Lerp(KtV(v, KtLeft), hand - x * 7f, v[KtGrip]);
             // its edge the way it cuts; at rest, down
             var was = b.Was;
@@ -421,19 +428,8 @@ namespace Arena
                 wpItems.Add(new WpItem { G = g, At = KtArena(new Vector3(at.x, at.y, at.z - MsHeldZ), dir, side) * u, X = KtArena(x, dir, side), Roll = roll, Px = u * size, Sx = sx, A = alpha, Tint = Rgba.White, Hot = wpHot });
         }
 
-        /// The Knight's three on this frame (KtArena: its y is to the figure's left) are drawn as their clips' mirror image: the right arm's part is its left's, and
-        /// so are the feet's and the body's turns. The weapons fly where they are said to.
-        static bool KtMirrors(Player p) => p != null && p.Weapon != null && (p.Weapon.Id == WeaponId.TwinBlades || p.Weapon.Id == WeaponId.Greatsword || p.Weapon.Id == WeaponId.ArcKnuckles);
-
-        /// A foot of `v`'s, `s` 1 its right.
-        static Vector3 KtFoot(float[] v, int s, bool mirror)
-        {
-            Vector3 f = KtV(v, s > 0 != mirror ? KtFootR : KtFootL);
-            return mirror ? new Vector3(f.x, -f.y, f.z) : f;
-        }
-
         void KtArm(int s, Vector3 at, Vector3 x, float u, V2 dir, V2 side) =>
-            wpItems.Add(new WpItem { Arm = KtMirrors(wpP) ? -s : s, At = KtArena(new Vector3(at.x, at.y, at.z - MsHeldZ), dir, side) * u, X = KtArena(x, dir, side), A = 1f, Px = 1f, Sx = 1f, Tint = Rgba.White });
+            wpItems.Add(new WpItem { Arm = s, At = KtArena(new Vector3(at.x, at.y, at.z - MsHeldZ), dir, side) * u, X = KtArena(x, dir, side), A = 1f, Px = 1f, Sx = 1f, Tint = Rgba.White });
 
         /// WpFlush, among the figure's parts: the scabbard through its belt, lacquer with a gold mouth and tip.
         void KtScabbard(Player p)

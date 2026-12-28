@@ -232,7 +232,7 @@ namespace Arena
         {
             Vector3 at = KtV(v, s > 0 ? KtHand : KtLeft), sh;
             if (wpBodies.TryGetValue(p.Id, out var b))
-                sh = s > 0 ? new Vector3(b.L.x, -b.L.y, b.L.z) : new Vector3(b.R.x, -b.R.y, b.R.z);  // (KtMirrors)
+                sh = s > 0 ? b.R : b.L;
             else
                 sh = new Vector3(0f, 10.4f * s, 31.5f);
             Vector3 d = at - sh;
@@ -247,7 +247,7 @@ namespace Arena
         /// A place in the arena, in the figure's frame (KtAt, back).
         static Vector3 KnLocal(float[] v, V2 at, float aim, float u, Vector3 p)
         {
-            V2.Axes(aim, out V2 dir, out V2 side);
+            KtAxes(aim, out V2 dir, out V2 side);
             V2 d = new V2(p.x - at.X, p.y - at.Y);
             return KtUnturn(v, new Vector3(d.Dot(dir) / u, d.Dot(side) / u, p.z / u - KtHips - v[KtUp])) + new Vector3(0f, 0f, KtHips);
         }
@@ -261,7 +261,7 @@ namespace Arena
             var v = b.K.Now;
             float u = p.Def.BodyR / 18f * MsHeroU, charge = Mathf.Clamp01(v[KtGrip]);
             bool gold = p.KnuckleArmed || p.KnuckleHooked || b.Move >= KnuckleMove.Haymaker || b.Move == KnuckleMove.Hammer;
-            V2.Axes(p.Aim, out V2 dir, out V2 side);
+            KtAxes(p.Aim, out V2 dir, out V2 side);
             for (int s = 1; s >= -1; s -= 2)
             {
                 Vector3 at = KnFist(p, v, s, out Vector3 way);
@@ -290,7 +290,7 @@ namespace Arena
                 wpHot = hot > 0.02f ? (gold ? KnSun : KnBlue).Mix(Rgba.White, (gold ? 0.4f : 0.75f) * hot).WithAlpha(1f) : default(Rgba);
                 var g = WpFind("Gauntlet", wpP.Kit);
                 if (g != null)
-                    wpItems.Add(new WpItem { G = g, At = KtArena(new Vector3(fist.x, fist.y, fist.z - MsHeldZ), dir, side) * u, X = KtArena(way, dir, side), Roll = -0.6f * s, Px = u * KnBig, Sx = 1f, A = 1f, Mirror = s > 0, Tint = Rgba.White, Hot = wpHot });
+                    wpItems.Add(new WpItem { G = g, At = KtArena(new Vector3(fist.x, fist.y, fist.z - MsHeldZ), dir, side) * u, X = KtArena(way, dir, side), Roll = -0.6f * s, Px = u * KnBig, Sx = 1f, A = 1f, Mirror = s < 0, Tint = Rgba.White, Hot = wpHot });
                 wpHot = default(Rgba);
                 KnTrailAdd(b, s > 0 ? 0 : 1, trail, lit);
             }

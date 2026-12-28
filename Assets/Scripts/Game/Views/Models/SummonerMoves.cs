@@ -7,7 +7,7 @@ namespace Arena
     /// each ability and ultimate has a gesture of its own, whatever weapon is in hand (the Bear Totem: BearMoves.cs, the casts laid over it).
     /// A move is a few poses in time in the Katana's words (KtClip, KatanaMoves.cs): h the right hand, b the way what it holds points, l the left
     /// hand (g: on the shaft too), B the head (round, up), e and E how much light the weapon's head and the left hand give. h, l and y are to its
-    /// right (SmOther). Three layers: the guard, what a held button does (Ready, by its charge or its time), and the move (SmKits, SmCasts).
+    /// right. Three layers: the guard, what a held button does (Ready, by its charge or its time), and the move (SmKits, SmCasts).
     /// What starts one is seen in what every screen already gets: a slot's charge spent, a bullet, bee or wisp leaving, an effect (SmSee). Nothing is
     /// sent for it. The body takes the pose in BmHero and HeroLean (KtOf), the hands in PvFigureArms, what they hold in WpHeld (SmPlace).
     public partial class ArenaApp
@@ -61,7 +61,7 @@ namespace Arena
                 Shot = "h 0 10 14 36,.05 20 9 34,.1 24 5 32,.19 21 5 27,.32 12 13 28|b 0 20 80,.05 0 28,.1 -16 4,.19 -30 -4,.32 6 58|l 0 14 -8 32,.1 -5 -17 27,.2 -6 -18 30,.34 12 -9 29"
                     + "|u 0 0,.06 3,.14 2,.24 0|c 0 2,.08 -2,.24 1|n 0 0,.1 16,.2 12,.34 3|w 0 26,.1 -24,.2 -26,.34 4|s 0 0,.1 -7,.3 0|R 0 -5 6,.1 9 5,.24 8 5,.34 -3 5|L 0 6 -5,.1 -9 -6,.24 -9 -6,.34 4 -5|e 0 1,.1 1,.26 0",
                 // Bloom: up on the toes and once round, the staff over the head
-                Alt = "h 0 12 10 34,.12 5 9 54,.42 5 9 55,.6 16 16 30|b 0 -8 80,.12 0 88,.42 0 88,.6 30 40|l 0 12 -9 26,.12 6 -13 50,.3 0 -20 46,.42 2 -20 44,.6 15 -16 27|y .04 0,.14 40,.4 330,.5 360"
+                Alt = "h 0 12 10 34,.12 5 9 54,.42 5 9 55,.6 16 16 30|b 0 -8 80,.12 0 88,.42 0 88,.6 30 40|l 0 12 -9 26,.12 6 -13 50,.3 0 -20 46,.42 2 -20 44,.6 15 -16 27|y .04 0,.14 -40,.4 -330,.5 -360"
                     + "|u .02 0,.14 5,.34 5,.46 0|c 0 7,.12 -2,.42 0,.5 4,.6 1|n 0 16,.12 -8,.42 -10,.52 10|B .06 0 0,.14 0 22,.42 0 22,.56 0 0|e 0 .3,.12 1,.44 1,.66 0|E .1 0,.16 .8,.5 0",
                 Idle = "l 0 12 -7 28,.3 16 -4 36,1.2 16 -4 37,1.5 12 -7 28|B .2 0 0,.4 -8 12,.7 -4 14,1.1 -10 10,1.4 0 0|s 0 0,.4 -4,.8 3,1.4 0|w 0 6,.4 0,1.4 6|e 0 0|E .3 0,.5 .7,1.2 .7,1.5 0",
             },
@@ -120,7 +120,7 @@ namespace Arena
                 Ready = "h 0 17 11 34|b 0 -6 14|l 0 13 -2 31|c 0 1.5|n 0 4|w 0 -10|R 0 -5 6|L 0 8 -6|e 0 .4|E 0 .35",
                 Shot = "h 0 16 11 33,.05 19 10 38,.14 18 11 34,.25 17 11 34|b 0 -6 8,.05 -6 24,.14 -6 10,.25 -6 14|l 0 14 0 30,.05 25 -5 34,.12 24 -13 33,.25 13 -3 31|n 0 2,.06 16,.25 5|w 0 -16,.05 14,.12 22,.25 -6|c 0 0,.06 3,.25 1.5|e 0 1,.08 1,.2 .3|E 0 1,.08 1,.2 0",
                 // Nova: hoisted, round once, both arms thrown open
-                Alt = "h 0 14 8 24,.08 13 6 22,.18 3 9 55,.44 3 9 56,.62 15 13 32|b 0 -6 10,.18 0 34,.44 0 34,.62 -6 12|l 0 12 -4 26,.08 11 -2 24,.18 4 -19 40,.44 1 -20 38,.62 8 -14 25|y .06 0,.16 60,.38 330,.48 360"
+                Alt = "h 0 14 8 24,.08 13 6 22,.18 3 9 55,.44 3 9 56,.62 15 13 32|b 0 -6 10,.18 0 34,.44 0 34,.62 -6 12|l 0 12 -4 26,.08 11 -2 24,.18 4 -19 40,.44 1 -20 38,.62 8 -14 25|y .06 0,.16 -60,.38 -330,.48 -360"
                     + "|c 0 4,.08 10,.18 -2,.44 0,.52 5,.62 1|n 0 14,.08 26,.18 -12,.44 -10,.62 5|u .08 0,.18 6,.34 6,.46 0|B .06 0 -10,.18 0 20,.44 0 20,.6 0 0|e 0 .3,.16 1,.46 1,.66 0|E .1 0,.18 1,.4 .5,.5 0",
                 Idle = "h 0 14 12 30,.4 17 8 40,1.1 17 5 40,1.5 14 12 30|b 0 -6 12,1.5 -6 12|B .2 0 0,.45 -20 12,.8 20 12,1.1 14 10,1.4 0 0|w 0 8,.45 -4,.8 16,1.5 8|e .2 0,.5 .8,1.1 .8,1.4 0|n 0 4,.5 8,1.5 4",
             },
@@ -354,8 +354,8 @@ namespace Arena
                 float aim = b.Aim + turn * f;
                 top = Mathf.Clamp01(v[KtCut]);
                 Vector3 hand = KtV(v, KtHand), way = KtWay(v[KtBlade], v[KtBlade + 1]);
-                SmPathOf(b.Head, busy ? top : 0f, t, KtAt(v, at, aim, u, SmOther(hand + way * kit.Head)));
-                SmPathOf(b.Left, busy ? Mathf.Clamp01(v[TmCut]) : 0f, t, KtAt(v, at, aim, u, SmOther(SmLeft(v, kit, hand, way))));
+                SmPathOf(b.Head, busy ? top : 0f, t, KtAt(v, at, aim, u, hand + way * kit.Head));
+                SmPathOf(b.Left, busy ? Mathf.Clamp01(v[TmCut]) : 0f, t, KtAt(v, at, aim, u, SmLeft(v, kit, hand, way)));
             }
             SmForget(b, now);
             b.Lit = Mathf.Max(top, b.Lit - dt * 4f);
@@ -364,9 +364,6 @@ namespace Arena
             b.Clock = now; b.Disp = p.Disp; b.Aim = p.Aim;
             return b;
         }
-
-        /// The Katana's words have a hand's y to its left (KtAt, KtPart and KtArm take it so); here, as everywhere on a figure, it's to its right.
-        static Vector3 SmOther(Vector3 v) => new Vector3(v.x, -v.y, v.z);
 
         static void SmPathOf(List<SmLight> path, float e, float t, Vector3 at)
         {
@@ -767,15 +764,14 @@ namespace Arena
             var v = b.K.Now;
             var kit = SmKitOf(p.Weapon.Id);
             float u = HeroUnit(p), roll = Mathf.Cos(v[KtBlade + 1] * Mathf.Deg2Rad) < 0f ? MathX.Pi : 0f;
-            V2.Axes(p.Aim, out V2 dir, out V2 side);
+            KtAxes(p.Aim, out V2 dir, out V2 side);
             Vector3 hand = KtV(v, KtHand), way = KtWay(v[KtBlade], v[KtBlade + 1]);
-            Vector3 at = SmOther(hand), along = SmOther(way);
-            KtPart("FemurClub", at, along, roll, 1f, u, dir, side, 1.12f);
+            KtPart("FemurClub", hand, way, roll, 1f, u, dir, side, 1.12f);
             wpHot = OssuSoul.WithAlpha(0.35f + 0.65f * b.Lit);
-            KtPart("FemurRunes", at, along, roll, 1f, u, dir, side, 1.12f);
+            KtPart("FemurRunes", hand, way, roll, 1f, u, dir, side, 1.12f);
             wpHot = default(Rgba);
-            KtArm(1, at, along, u, dir, side);
-            KtArm(-1, SmOther(SmLeft(v, kit, hand, way)), Vector3.Lerp(Vector3.right, along, v[KtGrip]).normalized, u, dir, side);
+            KtArm(1, hand, way, u, dir, side);
+            KtArm(-1, SmLeft(v, kit, hand, way), Vector3.Lerp(Vector3.right, way, v[KtGrip]).normalized, u, dir, side);
             WpDone();
             return true;
         }
@@ -816,11 +812,10 @@ namespace Arena
                 {
                     foreach (int c in SmOver)
                         k.Now[c] = Mathf.Lerp(k.Now[c], b.Clip.At(c, s, k.Now[c]), w);
-                    for (int i = 0; i < 3; i++)  // (its h is the left paw and its l the right, with y to the left: SmOther)
+                    for (int i = 0; i < 3; i++)
                     {
-                        float to = i == 1 ? -1f : 1f, left = k.Now[KtHand + i], right = k.Now[KtLeft + i];
-                        k.Now[KtHand + i] = Mathf.Lerp(left, to * b.Clip.At(KtLeft + i, s, to * left), w);
-                        k.Now[KtLeft + i] = Mathf.Lerp(right, to * b.Clip.At(KtHand + i, s, to * right), w);
+                        k.Now[KtHand + i] = Mathf.Lerp(k.Now[KtHand + i], b.Clip.At(KtHand + i, s, k.Now[KtHand + i]), w);
+                        k.Now[KtLeft + i] = Mathf.Lerp(k.Now[KtLeft + i], b.Clip.At(KtLeft + i, s, k.Now[KtLeft + i]), w);
                     }
                     glow = Mathf.Max(b.Clip.At(KtCut, s, 0f), b.Clip.At(TmCut, s, 0f)) * w;
                 }
