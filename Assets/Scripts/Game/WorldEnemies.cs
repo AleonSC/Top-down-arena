@@ -328,6 +328,7 @@ namespace Arena
                 case ZoneKind.GongSmoke:
                     DrawGongSmoke(z, t);  // FiveShadowGongLook.cs (it thins out instead of a timer ring)
                     return;
+                case ZoneKind.FrostCrystal: case ZoneKind.Winterfall:  // (over the arena too: FrostLanceLook.cs, WinterfallLook.cs)
                 case ZoneKind.BallLob:  // (drawn over the arena: BallLobLook.cs)
                     return;
                 case ZoneKind.RocketFire:

@@ -33,10 +33,10 @@ namespace Arena
                     : p.Weapon.Id == WeaponId.BloodBlast ? game.TideLocalCd / Game.TideCd
                     : p.Weapon.Id == WeaponId.BearTotem ? game.BearRushLocalCd / Game.BearRushCd  // (the Bear Totem's Bear Rush: BearClaws.cs)
                     : Game.IsBall(p.Weapon.Id) ? game.BallLobLocalCd / Game.BallLobCd  // (the balls' Lob: BallLob.cs)
-                    : p.Weapon.Id == WeaponId.FrostLance ? game.ZeroLocalCd / Game.ZeroCd
+                    : p.Weapon.Id == WeaponId.FrostLance ? game.WinterfallLocalCd / Game.WfCd  // (the Frost Lance's Winterfall: Winterfall.cs)
                     : p.Weapon.Id == WeaponId.SpiritChalk ? game.IgniteLocalCd / Game.ChalkIgniteCd
                     : p.Weapon.Id == WeaponId.ArcKnuckles ? game.ChainFistLocalCd / Game.KnuckleChainCd  // (the Arc Knuckles' Chain Fist: ArcKnucklesChain.cs)
-                    : game.LateAltCd(p.Weapon.Id) > 0f ? game.LateAltCd(p.Weapon.Id) : 0f;  // (the late Alts: LateAlts.cs)  // (the Frost Lance's Absolute Zero: FrostLance.cs)  // (Wind Clash's Tempest: WindClash.cs)  // (the Nimbus's Eye of the Storm: Nimbus.cs)  // (the Bone Guard's Ossuary Fusion: BoneGuard.cs)
+                    : game.LateAltCd(p.Weapon.Id) > 0f ? game.LateAltCd(p.Weapon.Id) : 0f;  // (the late Alts: LateAlts.cs)  // (Wind Clash's Tempest: WindClash.cs)  // (the Nimbus's Eye of the Storm: Nimbus.cs)  // (the Bone Guard's Ossuary Fusion: BoneGuard.cs)
                 if (cd > 0f)
                 {
                     Rgba col = Game.HasLateAlt(p.Weapon.Id) ? Game.LateAltColor(p.Weapon.Id) : p.Weapon.Id == WeaponId.WyvernStaff ? Game.WyvColor : p.Weapon.Id == WeaponId.BumbleRemote ? Game.BumbleGold : p.Weapon.Id == WeaponId.FlakCannon ? MineAmber : p.Weapon.Id == WeaponId.BoneGuard ? Game.BoneSoul : p.Weapon.Id == WeaponId.Nimbus ? Game.NimbusBoltColor : p.Weapon.Id == WeaponId.WindClash ? Game.WcColor : p.Weapon.Id == WeaponId.TwinTessen ? Game.TtWind : p.Weapon.Id == WeaponId.StaticShock ? Game.CannonViolet : p.Weapon.Id == WeaponId.HiveCenser ? Game.HiveGold : p.Weapon.Id == WeaponId.Ofuda ? Game.OfudaRed : p.Weapon.Id == WeaponId.AcupunctureNeedles ? Game.NeedleBlood : p.Weapon.Id == WeaponId.BloodBlast ? new Rgba(0.88f, 0.12f, 0.24f) : p.Weapon.Id == WeaponId.BearTotem ? Game.BearClawColor : p.Weapon.Id == WeaponId.FrostLance ? Game.FlColor : p.Weapon.Id == WeaponId.SpiritChalk ? new Rgba(1f, 0.55f, 0.15f) : p.Weapon.Id == WeaponId.ArcKnuckles ? Game.ArcBlue : Game.IsBall(p.Weapon.Id) ? Defs.BulletColor(Game.BallShotOf(p.Weapon.Id)) : GasPale;

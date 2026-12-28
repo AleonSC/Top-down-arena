@@ -1204,11 +1204,12 @@ static partial class Program
         host.Leave(""); client.Leave("");
     }
 
-    /// The Frost Lance's chain (FrostLance.cs): Fire held runs Shiver Crescent (ahead, not behind), Backhand Rime, Frost Waltz (all
-    /// round), Crystal Fan (down the rays) and the Avalanche Slam (ahead) and comes round; three chilling hits freeze a regular enemy
-    /// (the other screen sees the chill), the slam shatters a frozen one for 2.5x; raising the parry breaks the step (its hit never
-    /// lands) and keeps the chain's place; a Rime Counter skips the slam's wind-up and adds chill; stopping starts it over; Alt's
-    /// Absolute Zero slows you while it charges, stops your attacks, freezes everything in reach, then shatters it, and cools down.
+    /// The Frost Lance's chain (FrostLance.cs): Fire held runs Shiver Crescent (ahead, not behind), Backhand Rime, Crystal Row
+    /// (down the aim) and the Shatterquake (their crystals burst, two on one enemy at most) and comes round; three chilling hits
+    /// freeze a regular enemy (the other screen sees the chill), a burst shatters a frozen one for 2.5x; raising the parry breaks the
+    /// step (its hit never lands) and keeps the chain's place; a Rime Counter skips the quake's wind-up and adds chill; stopping
+    /// starts it over; Alt's
+    /// Winterfall lands and freezes, Fire goes on meanwhile, called back it shatters and cuts its way home, then it cools down.
     static void FrostLanceTest(float dt)
     {
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
@@ -1252,22 +1253,43 @@ static partial class Program
         // the chain, Fire held (Brutes: heavy, so they don't slide off)
         var ahead = Dummy(EnemyType.Brute, from + new V2(110f, 0f));
         var behind = Dummy(EnemyType.Brute, from + new V2(-90f, 0f));
-        var far = Dummy(EnemyType.Brute, from + new V2(200f, 0f));
+        var far = Dummy(EnemyType.Brute, from + new V2(270f, 0f));
+        Func<List<Zone>> garden = () => g.Zones.Values.Where(z => z.Kind == ZoneKind.FrostCrystal).ToList();
         Step(0.2f, true, false, false);
-        Check(near(took(ahead), Game.FlMult[0] * unit) && took(behind) == 0f, "Shiver Crescent hits the enemy ahead for " + (Game.FlMult[0] * unit).ToString("0.#") + ", not the one behind (" + took(ahead).ToString("0.#") + ", " + took(behind).ToString("0.#") + ")");
+        Check(near(took(ahead), Game.FlMult[0] * unit) && took(behind) == 0f, "Shiver Crescent hits the enemy ahead for " + (Game.FlMult[0] * unit).ToString("0.#") + ", not the one behind (" + took(ahead).ToString("0.#") + ")");
+        Check(garden().Count == 3, "and plants 3 crystals (" + garden().Count + ")");
         Check(client.Game.Effects.Any(e => e.Kind == FxKind.FrostStep), "the other screen sees the step (FxKind.FrostStep)");
+        Check(client.Game.Zones.Values.Count(z => z.Kind == ZoneKind.FrostCrystal) == 3, "and its crystals");
         Check(client.Game.Enemies.Values.Any(e => e.FrostChill == 1), "and the chill on the enemy it hit");
-        Step(0.34f, true, false, false);
-        Check(near(took(ahead), (Game.FlMult[0] + Game.FlMult[1]) * unit) && took(behind) == 0f, "Backhand Rime hits it again (" + took(ahead).ToString("0.#") + ")");
         Step(0.36f, true, false, false);
-        Check(near(took(behind), Game.FlMult[2] * unit), "the Frost Waltz hits all round, the one behind too (" + took(behind).ToString("0.#") + ")");
-        Check(Game.IceFrozen(ahead) || ahead.Def.Heavy, "three chilling hits freeze an enemy");
-        float farBefore = took(far);
-        Step(0.42f, true, false, false);
-        Check(took(far) - farBefore >= Game.FlMult[3] * unit - 0.6f, "the Crystal Fan's centre ray reaches 200 px down the aim (" + (took(far) - farBefore).ToString("0.#") + ")");
-        Check(me.FlStep == 4, "the Avalanche Slam is next (" + me.FlStep + ")");
-        Step(0.75f, true, false, false);
-        Check(me.FlStep == 0 || me.FlStep == 1, "the chain comes round to the first step again (" + me.FlStep + ")");
+        Check(near(took(ahead), (Game.FlMult[0] + Game.FlMult[1]) * unit) && took(behind) == 0f && garden().Count == 5, "Backhand Rime hits it again and plants 2 (" + took(ahead).ToString("0.#") + ", " + garden().Count + ")");
+        Check(took(far) == 0f, "neither sweep reaches 270 px");
+        Step(0.36f, true, false, false);
+        Check(near(took(far), Game.FlMult[2] * unit) && garden().Count == 9, "Crystal Row stabs that far down the aim and plants 4 (" + took(far).ToString("0.#") + ", " + garden().Count + ")");
+        Check(Game.IceFrozen(ahead), "three chilling hits freeze an enemy");
+        Check(me.FlStep == 3, "the Shatterquake is next (" + me.FlStep + ")");
+        // (what a quake deals: every crystal in reach up to the cap, the first on ice for 2.5x)
+        Func<Enemy, bool, float> quake = (e, ice) => Math.Min(e.Def.Heavy ? Game.FlBurstMostBig : Game.FlBurstMost, garden().Count(z => e.Pos.DistanceTo(z.Pos) <= z.Radius + e.Radius)) + (ice ? Game.FlShatterMult - 1f : 0f);
+        var small = Dummy(EnemyType.Grunt, from + new V2(200f, 10f));
+        float want1 = quake(ahead, true), want2 = quake(far, false), want3 = quake(small, false);
+        float a0 = took(ahead), f0 = took(far);
+        for (int k = 0; k < 90 && garden().Count > 0; k++)
+            Step(dt, me.FlStep == 3, false, false);
+        Check(garden().Count == 0, "the quake bursts every crystal");
+        float burst = Game.FlMult[3] * unit;
+        Check(near(took(ahead) - a0, burst * want1), "each in reach hits a heavy enemy, the first shattering it (" + (took(ahead) - a0).ToString("0.#") + ")");
+        Check(near(took(far) - f0, burst * want2), "three of them at most (" + (took(far) - f0).ToString("0.#") + ")");
+        Check(want3 == 2f && near(took(small), burst * 2f), "and two at most a regular one (" + took(small).ToString("0.#") + ")");
+        Check(took(behind) == 0f, "nothing behind you");
+        Check(me.FlStep == 0, "the chain comes round to the first step again (" + me.FlStep + ")");
+
+        // crystals only burst with the quake: left alone, they wear off
+        Step(1.2f, false, false, false);
+        me.FireCd = 0f;
+        Step(0.2f, true, false, false);
+        float alone = took(ahead);
+        Step(Game.FlCrystalTime, false, false, false);
+        Check(garden().Count == 0 && took(ahead) == alone, "crystals left alone wear off without a burst");
 
         // freeze and shatter on a regular enemy
         Clear();
@@ -1280,12 +1302,12 @@ static partial class Program
         Check(Game.IceFrozen(grunt) && grunt.FrostChill == 0, "the third chill freezes a regular enemy");
         Check(g.Effects.Any(e => e.Kind == FxKind.FrostBurst && Math.Round(e.Radius) == 0), "with a freeze burst (FxKind.FrostBurst)");
         Step(1.2f, false, false, false);
-        me.FlStep = 4; me.FlIdle = 0f; me.FireCd = 0f;
         grunt.FrozenT = 3f;
+        me.FlStep = 3; me.FlIdle = 0f; me.FireCd = 0f;
         float g0 = took(grunt);
-        Step(0.3f, true, false, false);
+        Step(0.5f, true, false, false);
         float slam = took(grunt) - g0;
-        Check(near(slam, Game.FlMult[4] * unit * Game.FlShatterMult) && !Game.IceFrozen(grunt), "the Avalanche Slam shatters a frozen enemy for 2.5x (" + slam.ToString("0.#") + ")");
+        Check(slam >= burst * Game.FlShatterMult - 0.6f && !Game.IceFrozen(grunt), "a crystal's burst shatters a frozen enemy for 2.5x (" + slam.ToString("0.#") + ")");
 
         // the parry: it breaks the step in your hands, keeps the chain's place
         Clear();
@@ -1300,38 +1322,54 @@ static partial class Program
         Check(me.FlStep == stepAfter && stepAfter == 1, "and the chain keeps its place (" + me.FlStep + ")");
         Step(0.4f, false, false, false);
 
-        // the Rime Counter (a perfect parry primes it): the slam comes out with no wind-up and one more chill
-        Clear();
-        var rimeT = Dummy(EnemyType.Grunt, from + new V2(140f, 0f));
-        me.FlStep = 4; me.FlIdle = 0f; me.FireCd = 0f; me.FlRime = true;
-        Step(0.08f, true, false, false);
-        Check(took(rimeT) > 0f && !me.FlRime, "a Rime Counter slam lands without its wind-up (" + took(rimeT).ToString("0.#") + " after 0.08 s)");
-        Check(Game.IceFrozen(rimeT), "and adds one more chill: the slam's 2 + 1 freeze it");
-        Step(1.2f, false, false, false);
+        // the Rime Counter (a perfect parry primes it): the quake comes out with no wind-up and one more chill
+        Clear(); g.Zones.Clear();
+        me.FlStep = 0; me.FlIdle = 0f; me.FireCd = 0f;
+        Step(0.2f, true, false, false);
+        var rimeT = Dummy(EnemyType.Grunt, from + new V2(118f, 0f));
+        me.FlStep = 3; me.FlIdle = 0f; me.FireCd = 0f; me.FlRime = true;
+        Step(0.22f, true, false, false);
+        Check(took(rimeT) > 0f && !me.FlRime, "a Rime Counter quake lands without its wind-up (" + took(rimeT).ToString("0.#") + " after 0.22 s)");
+        Check(rimeT.FrostChill == 2, "and adds one more chill (" + rimeT.FrostChill + ")");
+        Step(1.5f, false, false, false);
 
-        // Alt: Absolute Zero
-        Clear();
-        var near1 = Dummy(EnemyType.Grunt, from + new V2(150f, 80f));
-        var near2 = Dummy(EnemyType.Grunt, from + new V2(-200f, -60f));
+        // Alt: Winterfall
+        Clear(); g.Zones.Clear();
+        V2 spot = right;
+        var in1 = Dummy(EnemyType.Grunt, spot + new V2(40f, 30f));
+        var in2 = Dummy(EnemyType.Grunt, spot + new V2(-60f, -40f));
+        var onWay = Dummy(EnemyType.Brute, from + new V2(150f, 0f));
         var outside = Dummy(EnemyType.Grunt, from + new V2(0f, 360f));
-        float walk = me.Speed;
-        me.FireCd = 0f;
+        me.FireCd = 0f; me.FlStep = 0;
         Step(dt * 4f, false, true, false);
-        Check(me.FlZeroT > 0f && me.FlZeroCd > Game.ZeroCd - 1f, "Alt starts Absolute Zero and its cooldown");
-        Check(Math.Abs(me.Speed / walk - Game.ZeroSlow) < 0.01f, "you move at half speed while it charges");
+        var lance = g.WinterfallOf(1);
+        Check(lance != null && lance.Pos.CloserThan(spot, 1f) && took(in1) == 0f, "Alt hurls the lance at the cursor");
         int steps = g.Effects.Count(e => e.Kind == FxKind.FrostStep);
-        Step(0.3f, true, false, false);
-        Check(g.Effects.Count(e => e.Kind == FxKind.FrostStep) == steps, "you can't attack while it charges");
-        Check(client.Game.Players[1].FlZeroT > 0f, "the other screen sees it");
-        Step(0.5f, false, false, false);
-        Check(Game.IceFrozen(near1) && Game.IceFrozen(near2) && !Game.IceFrozen(outside) && took(outside) == 0f, "the wave freezes every regular enemy in reach, not one outside");
-        float z0 = took(near1);
-        Step(0.8f, false, false, false);
-        Check(near(took(near1) - z0, Game.ZeroShatterMult * unit * Game.FlShatterMult) && !Game.IceFrozen(near1), "then shatters them for 2.5x (" + (took(near1) - z0).ToString("0.#") + ")");
-        Step(0.5f, false, false, false);
-        Check(me.FlZeroT == 0f, "it ends");
+        Step(Game.WfHold - dt * 8f, true, false, false);
+        Check(g.Effects.Count(e => e.Kind == FxKind.FrostStep) == steps, "you can't attack while your new one grows");
+        Check(client.Game.WinterfallOf(1) != null && client.Game.WinterfallOf(1).Origin.CloserThan(from, 1f), "the other screen sees it fly from you");
+        Step(Game.WfLand - Game.WfHold + 0.1f, false, false, false);
+        Check(near(took(in1), Game.WfMult * unit) && Game.IceFrozen(in1) && Game.IceFrozen(in2), "it lands on everything round the spot and freezes it (" + took(in1).ToString("0.#") + ")");
+        Check(took(outside) == 0f && took(onWay) == 0f, "and nothing outside, or under its way there");
+        me.FireCd = 0f;
+        Step(0.2f, true, false, false);
+        Check(g.Effects.Count(e => e.Kind == FxKind.FrostStep) > steps && g.WinterfallOf(1) != null, "you fight on with the new one while it stands");
+        float z0 = took(in1), w0 = took(onWay);
         Step(dt * 4f, false, true, false);
-        Check(me.FlZeroT == 0f, "and Alt does nothing again while it cools down");
+        Step(Game.WfPull, false, false, false);
+        Check(near(took(in1) - z0, Game.WfBackMult * unit * Game.FlShatterMult) && !Game.IceFrozen(in1), "Alt again bursts it, shattering them for 2.5x (" + (took(in1) - z0).ToString("0.#") + ")");
+        Step(Game.WfBackTime + 0.1f, false, false, false);
+        Check(near(took(onWay) - w0, Game.WfCutMult * unit), "and it cuts what's on its way home once (" + (took(onWay) - w0).ToString("0.#") + ")");
+        Check(g.WinterfallOf(1) == null, "it's gone");
+        Step(dt * 4f, false, true, false);
+        Check(g.WinterfallOf(1) == null, "and Alt does nothing while it cools down");
+        Step(Game.WfCd, false, false, false);
+        Step(dt * 4f, false, true, false);
+        Check(g.WinterfallOf(1) != null, "ready again after its cooldown");
+        Step(Game.WfLand + Game.WfStand - 0.3f, false, false, false);
+        Check(g.WinterfallOf(1) != null, "left alone it stands for 3 s");
+        Step(0.4f, false, false, false);
+        Check(g.WinterfallOf(1) == null && g.Effects.Any(e => e.Kind == FxKind.WinterfallBack), "then comes back by itself");
 
         Check(Math.Abs(g.WeaponRange(me) - (me.Def.BodyR + Game.FlArcR)) < 0.5f, "the aim line reaches as far as the sweeps");
         var card = Upgrades.All.FirstOrDefault(u => u.Name == "Glacier");

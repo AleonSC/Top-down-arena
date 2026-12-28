@@ -4,19 +4,19 @@ namespace Arena
     /// on an E minor chord (E6, G6, B6) over airy rushes, with ice that crackles, crunches and shatters.
     ///   FrostCrescent  Shiver Crescent: an airy rush sweeping up, a glassy shimmer riding it, a chime (E then B) as it cuts
     ///   FrostBackhand  Backhand Rime: the rush sweeping down, a softer chime (G, E), a hiss of rime settling on the floor
-    ///   FrostWaltz     Frost Waltz: a rush that wheels round (tremolo), a rising run of three chimes, glitter flung off the end
-    ///   FrostFan       Crystal Fan: the point striking the floor (a low thump), five crystals cracking up out of it one after another,
+    ///   FrostFan       Crystal Row: the point striking the floor (a low thump), five crystals cracking up out of it one after another,
     ///                  each a crunch and a high ping, the centre first
-    ///   FrostSlamWind  Avalanche Slam, its swing: a deep rush rising as the lance goes up and over (it lands FlHitAt later)
-    ///   FrostSlam      the slam landing: a heavy thud, ice crashing, a ring of spikes cracking up, glitter raining back
+    ///   FrostSlamWind  Shatterquake, its wind-up: a deep rush rising as the lance is lifted (it lands FlHitAt later)
+    ///   FrostSlam      its stamp: a heavy thud, ice crashing, a ring of spikes cracking up, glitter raining back
     ///   FrostFreeze    an enemy freezing: a creaking crackle tightening up in pitch, a glassy "tink" as it locks
     ///   FrostShatter   a shatter: a bright crack, a burst of glass shards tinkling out, a low knock under it
     ///   FrostBreak     a parry breaking the lance: a short brittle snap and a spray of small shards
-    ///   ZeroCharge     Absolute Zero's charge: a cold breath swelling, a shimmer of chimes gathering, a choir-like pad on E rising
-    ///                  to the wave (ZeroWaveAt in)
-    ///   ZeroWave       the white wave: a soft boom, a wide hiss sweeping out, the whole chord struck at once, frost crackling after
-    ///   ZeroShatter    the second wave: a cascade of shattering glass over a falling chime run
-    /// The chain's steps, the slam and the break are on the Weapons volume; the freezes, shatters and Absolute Zero on Effects.
+    ///   FrostBloom     a planted crystal bursting: a short crack and knock, a handful of glass
+    ///   WinterfallThrow  the lance whirled overhead (WfWind), let go with a rush and a chime, whistling as it falls (WfFlight)
+    ///   WinterfallLand   it lands: a deep hit, the chord struck, a ring of ice cracking up
+    ///   WinterfallBurst  the spire bursting: a cascade of shattering glass over a falling chime run
+    ///   WinterfallBack   the lance spinning home (WfBackTime), caught on a chime
+    /// The chain's steps, the stamp, the crystals and the break are on the Weapons volume; the freezes, shatters and Winterfall on Effects.
     public partial class SoundBank
     {
         const float FrE = 1318.5f, FrG = 1568f, FrB = 1975.5f;
@@ -63,10 +63,6 @@ namespace Arena
                 Rush(0.32f, 2400f, 650f, 0.42f, 0.04f),
                 Delay(Chime(0.35f, FrG, 0.13f), 0.07f), Delay(Chime(0.32f, FrE, 0.1f), 0.11f),
                 Delay(Tone(0.5f, S, 5000f, 3000f, 0.06f, noise: 1f, lowpass: 0.5f, attack: 0.08f, decay: 2f), 0.1f)), 0.48f);  // rime settling
-            var waltz = Finish(Mix(
-                Tremolo(Rush(0.42f, 600f, 1900f, 0.48f, 0.06f), 9f, 0.55f),                                        // wheeling round
-                Delay(Chime(0.3f, FrE, 0.11f), 0.08f), Delay(Chime(0.3f, FrG, 0.11f), 0.15f), Delay(Chime(0.4f, FrB, 0.13f), 0.22f),
-                Delay(Glass(0.3f, 9, 0.05f), 0.3f)), 0.52f);                                                      // glitter flung off
             var fanLayers = new float[12][];
             fanLayers[0] = Tone(0.18f, S, 140f, 60f, 0.55f, attack: 0.002f, decay: 3f);                               // the point strikes the floor
             fanLayers[1] = Tone(0.12f, S, 2500f, 900f, 0.2f, noise: 1f, lowpass: 0.4f, attack: 0.002f, decay: 3f);
@@ -77,7 +73,7 @@ namespace Arena
                 fanLayers[7 + i] = Delay(Chime(0.25f, f, 0.07f), at + 0.01f);                                      // ping
             }
             var fan = Finish(Mix(fanLayers), 0.55f);
-            float land = Game.FlHitAt(4, 0);
+            float land = Game.FlHitAt(3);
             var slamWind = Finish(Mix(
                 Rush(land + 0.05f, 220f, 1400f, 0.5f, land * 0.8f),                                               // up and over
                 Tone(land, S, 90f, 180f, 0.12f, attack: land * 0.7f, decay: 0.6f)), 0.5f);
@@ -99,36 +95,46 @@ namespace Arena
             var brk = Finish(Mix(
                 Tone(0.04f, S, 5000f, 1800f, 0.4f, noise: 1f, lowpass: 0.8f, attack: 0.001f, decay: 3f),
                 Glass(0.22f, 8, 0.08f, 2000f, 5500f)), 0.42f);
-            float wave = Game.ZeroWaveAt;
-            var charge = Finish(Mix(
-                Rush(wave, 300f, 1500f, 0.3f, wave * 0.85f),                                                       // a cold breath swelling
-                Pad(wave, FrE * 0.25f, 0.1f, wave * 0.8f), Pad(wave, FrB * 0.25f, 0.07f, wave * 0.9f),             // the choir rising
-                Sparkle(wave * 0.9f, 10, 0.05f, 3000f, 6000f)), 0.48f);
-            var zeroWave = Finish(Mix(
-                Tone(0.6f, S, 120f, 45f, 0.6f, attack: 0.004f, decay: 2.2f),                                       // the boom
-                Tone(0.9f, S, 5000f, 1200f, 0.32f, noise: 1f, lowpass: 0.3f, attack: 0.01f, decay: 1.6f),          // the wave hissing out
-                Chime(1.1f, FrE, 0.12f), Chime(1.1f, FrG, 0.1f), Chime(1.1f, FrB, 0.1f), Chime(1.2f, FrE * 0.5f, 0.1f),  // the chord struck
-                Delay(Crackle(0.5f, 14, 0.12f, 600f, 2000f), 0.15f)), 0.62f);                                      // frost crackling after
-            var zeroShatter = Finish(Mix(
+            var bloom = Finish(Mix(
+                Tone(0.04f, S, 5200f, 1900f, 0.4f, noise: 1f, lowpass: 0.8f, attack: 0.001f, decay: 3f),
+                Tone(0.2f, S, 210f, 80f, 0.4f, attack: 0.002f, decay: 3f),
+                Glass(0.32f, 10, 0.09f), Delay(Chime(0.3f, FrG * 2f, 0.06f), 0.01f)), 0.42f);
+            float wind = Game.WfWind, fly = Game.WfFlight, home = Game.WfBackTime;
+            var hurl = Finish(Mix(
+                Tremolo(Rush(wind + 0.05f, 420f, 1500f, 0.4f, wind * 0.7f), 13f, 0.6f),                             // whirled overhead
+                Sparkle(wind, 7, 0.05f, 3000f, 6000f),
+                Delay(Mix(Rush(0.3f, 900f, 3200f, 0.55f, 0.03f), Chime(0.5f, FrE, 0.12f), Tone(0.12f, S, 190f, 80f, 0.4f, attack: 0.002f, decay: 3f)), wind),  // let go, up
+                Delay(Tone(fly * 0.55f, S, 2600f, 700f, 0.16f, noise: 0.5f, lowpass: 0.4f, attack: fly * 0.4f, decay: 0.8f), wind + fly * 0.45f)), 0.56f);     // whistling down
+            var fall = Finish(Mix(
+                Tone(0.7f, S, 105f, 34f, 0.85f, attack: 0.002f, decay: 2.2f),                                      // it hits
+                Tone(0.45f, S, 4200f, 800f, 0.42f, noise: 1f, lowpass: 0.45f, attack: 0.002f, decay: 2.6f),
+                Chime(1.1f, FrE, 0.11f), Chime(1.1f, FrB, 0.09f), Chime(1.2f, FrE * 0.5f, 0.1f),                    // the chord struck
+                Delay(Crackle(0.4f, 18, 0.16f, 600f, 2400f), 0.04f),                                               // the ring of ice cracking up
+                Delay(Glass(0.6f, 12, 0.05f), 0.1f)), 0.68f);
+            var burst = Finish(Mix(
                 Tone(0.06f, S, 6000f, 2000f, 0.5f, noise: 1f, lowpass: 0.8f, attack: 0.001f, decay: 3f),
-                Tone(0.4f, S, 150f, 55f, 0.45f, attack: 0.002f, decay: 2.6f),
+                Tone(0.5f, S, 150f, 48f, 0.55f, attack: 0.002f, decay: 2.4f),
                 Glass(0.9f, 30, 0.1f),
                 Delay(Chime(0.35f, FrB * 2f, 0.08f), 0.02f), Delay(Chime(0.35f, FrG * 2f, 0.08f), 0.1f),            // a falling run
-                Delay(Chime(0.4f, FrE * 2f, 0.08f), 0.18f), Delay(Chime(0.6f, FrB, 0.08f), 0.26f)), 0.64f);
+                Delay(Chime(0.4f, FrE * 2f, 0.08f), 0.18f), Delay(Chime(0.6f, FrB, 0.08f), 0.26f)), 0.66f);
+            var back = Finish(Mix(
+                Tremolo(Rush(home, 700f, 2300f, 0.45f, home * 0.6f), 20f, 0.7f),                                   // spinning home
+                Delay(Mix(Tone(0.1f, S, 260f, 120f, 0.4f, attack: 0.002f, decay: 3f), Chime(0.5f, FrE, 0.12f), Chime(0.5f, FrG, 0.1f), Glass(0.2f, 6, 0.05f)), home)), 0.5f);  // caught
             Set(Sfx.FrostCrescent, crescent, 0.05f);
             Set(Sfx.FrostBackhand, backhand, 0.05f);
-            Set(Sfx.FrostWaltz, waltz, 0.05f);
             Set(Sfx.FrostFan, fan, 0.05f);
             Set(Sfx.FrostSlamWind, slamWind, 0.05f);
             Set(Sfx.FrostSlam, slam, 0.05f);
             Set(Sfx.FrostFreeze, freeze, 0.06f);
             Set(Sfx.FrostShatter, shatter, 0.05f);
             Set(Sfx.FrostBreak, brk, 0.05f);
-            Set(Sfx.ZeroCharge, charge, 0.1f);
-            Set(Sfx.ZeroWave, zeroWave, 0.1f);
-            Set(Sfx.ZeroShatter, zeroShatter, 0.1f);
-            Jitter(0.06f, Sfx.FrostCrescent, Sfx.FrostBackhand, Sfx.FrostWaltz, Sfx.FrostFan, Sfx.FrostFreeze, Sfx.FrostShatter, Sfx.FrostBreak);
-            Jitter(0.03f, Sfx.FrostSlamWind, Sfx.FrostSlam, Sfx.ZeroCharge, Sfx.ZeroWave, Sfx.ZeroShatter);  // (kept close: they're timed to the look)
+            Set(Sfx.FrostBloom, bloom, 0.04f);
+            Set(Sfx.WinterfallThrow, hurl, 0.1f);
+            Set(Sfx.WinterfallLand, fall, 0.1f);
+            Set(Sfx.WinterfallBurst, burst, 0.1f);
+            Set(Sfx.WinterfallBack, back, 0.1f);
+            Jitter(0.06f, Sfx.FrostCrescent, Sfx.FrostBackhand, Sfx.FrostBloom, Sfx.FrostFan, Sfx.FrostFreeze, Sfx.FrostShatter, Sfx.FrostBreak);
+            Jitter(0.03f, Sfx.FrostSlamWind, Sfx.FrostSlam, Sfx.WinterfallThrow, Sfx.WinterfallLand, Sfx.WinterfallBurst, Sfx.WinterfallBack);  // (kept close: they're timed to the look)
         }
     }
 }
