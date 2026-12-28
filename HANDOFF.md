@@ -1,4 +1,4 @@
-# Handoff: Top-Down Arena
+# Handoff: Vector Sector: Arena
 
 Everything a new session needs to pick up this project: what the game is, how the code is put together,
 how to test and preview changes without Unity, and the ideas still open from the code audits. How the owner likes

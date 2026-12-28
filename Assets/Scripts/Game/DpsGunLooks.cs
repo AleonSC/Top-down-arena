@@ -14,8 +14,9 @@ namespace Arena
     ///                smoke after a burst. Its grenade tubes' launch (Rocket assist), breech and reload are TwinNadeLook.cs.
     ///   Railgun      three coils light one after another as you hold fire to charge, a ring closes on the muzzle (gold in
     ///                the perfect window); the rails heat from steel to white-hot with the heat meter and shimmer when hot;
-    ///                firing is a white flash, arcs between the rails, a kick that shoves the rails apart (all bigger with the
-    ///                charge) and steam off the coils. The beam, the fire cone and the heat gauge are RailBeamLook.cs.
+    ///                firing is a white flash, arcs between the rails, a kick that shoves the rails apart, throws the muzzle up and
+    ///                you back (all bigger with the charge) and steam off the coils. The rest of the shot is RailBeam3D.cs,
+    ///                the fire cone and the heat gauge RailBeamLook.cs.
     ///   Burst SMG    (the Healer's) three barrel tubes that turn faster and heat from steel to white-hot the longer it fires (SmgHeatNow),
     ///                a flash that grows with the heat, brass every other round and smoke once it is hot. Its fire mode is SmgModeLook.cs.
     public partial class ArenaApp
@@ -36,7 +37,7 @@ namespace Arena
             public float RelT = -1f;
         }
 
-        const float TwinKick = 0.07f, RailKick = 0.2f, RailFlash = 0.1f, RailVent = 0.45f, RailCharge = 0.62f, SmgKick = 0.05f, TwinHeatUp = 0.045f, TwinHeatDown = 0.28f;
+        const float TwinKick = 0.07f, RailKick = 0.34f, RailFlash = 0.1f, RailVent = 0.45f, RailCharge = 0.62f, SmgKick = 0.05f, TwinHeatUp = 0.045f, TwinHeatDown = 0.28f;
 
         static readonly Rgba TwinFlashCol = new Rgba(1f, 0.95f, 0.82f), TwinFlashOrange = new Rgba(1f, 0.62f, 0.23f), RailCyan = new Rgba(0.32f, 0.79f, 1f),
             RailFlashCol = new Rgba(0.75f, 0.95f, 1f), SteamCol = new Rgba(0.81f, 0.91f, 0.96f), CoilOff = Hx(0x2c3a46), SmgHot = Hx(0xff9a40), SmgWhite = Hx(0xfff1cc);
@@ -47,7 +48,7 @@ namespace Arena
         // the pose the model reads while it draws (set by DpsGunPose)
         bool mDpsOn;
         float mTwinKick, mTwinClimb;  // the Twin Rifle's recoil, back along each barrel and turned outward (TwinSpreadPose)
-        float mBolt, mDHeat, mCharge = 1f, mDAge = 99f, mSpinPhase, mSpinUp, mRailHeat, mRailShotC = 1f;
+        float mBolt, mDHeat, mCharge = 1f, mDAge = 99f, mSpinPhase, mSpinUp, mRailHeat, mRailShotC = 1f, mRailClimb;
         bool mRailPerfect;
 
         /// A gun's shot as Juice saw it appear, for WeaponLook.DpsShot and TankShot: the aim, its left, the round's heading
@@ -196,7 +197,7 @@ namespace Arena
         void DpsGunPose(Player p, out float kick)
         {
             kick = 0f;
-            mNadeKick0 = mNadeKick1 = mNadeClimb0 = mNadeClimb1 = mTwinKick = mTwinClimb = 0f;
+            mNadeKick0 = mNadeKick1 = mNadeClimb0 = mNadeClimb1 = mTwinKick = mTwinClimb = mRailClimb = 0f;
             mDpsOn = Juicy && IsDpsGun(p.Weapon.Id);
             if (!mDpsOn)
                 return;
@@ -233,11 +234,34 @@ namespace Arena
         void RailgunPose(Player p, DpsSeen s, float age, ref float kick)
         {
             if (age < RailKick)
-                kick = (3f + 9f * s.Heat) * Sq(1f - age / RailKick);  // (s.Heat: the last shot's charge)
+                kick = (3f + 11f * s.Heat) * Sq(1f - age / RailKick);  // (s.Heat: the last shot's charge)
             mCharge = p.DrawT > 0f ? game.BowCharge(p, p.DrawT) : 0f;  // the coils light as you hold fire
             mRailPerfect = p.DrawT > 0f && game.BowPerfect(p, p.DrawT);
             mRailHeat = Mathf.Clamp01(p.RailHeat / Game.RailHeatMax);
             mRailShotC = s.Heat;
+            mRailClimb = RailClimb(s, age);
+            if (p.DrawT > 0f && !FxCalm)  // it strains against your grip as it fills
+                kick += (0.3f + 0.5f * mCharge) * mCharge * Mathf.Sin(juiceClock * 71f) - 1.5f * mCharge;
+        }
+
+        /// How far a fired Railgun's muzzle is thrown up (a slope): at once, then down past level and back.
+        static float RailClimb(DpsSeen s, float age)
+        {
+            const float up = 0.04f, down = 0.5f;
+            if (age < 0f || age >= up + down)
+                return 0f;
+            float most = 0.12f + 0.5f * s.Heat, u = (age - up) / down;
+            return age < up ? most * age / up : most * (1f - u) * (1f - u) * Mathf.Cos(u * 5f);
+        }
+
+        /// How far a Railgun shot shoves its holder's body back, px (the model only).
+        float RailJolt(Player p)
+        {
+            DpsSeen s;
+            if (!Juicy || FxCalm || p.Weapon.Id != WeaponId.Railgun || !dpsSeen.TryGetValue(p.Id, out s))
+                return 0f;
+            float u = (juiceClock - s.T) / 0.38f;
+            return u < 0f || u >= 1f ? 0f : (1f + 8f * s.Heat) * Mathf.Min(1f, u * 8f) * Sq(1f - u);
         }
 
         /// WeaponLook.DpsPose of the Burst SMG: its heat and kick.

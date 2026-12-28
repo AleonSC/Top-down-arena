@@ -230,6 +230,7 @@ namespace Arena
 
         string joinName = "Player";
         string joinAddress = "";
+        string joinFriend;  // the Steam friend being joined (JoinFriend), null when joining by address
         bool portMapped;  // this session asked the router for the port (PortMap.cs)
         int joinRole = 255;
         int joinWeapon, joinAbility, joinKit, joinWild, joinUlt;
@@ -318,6 +319,34 @@ namespace Arena
                 return;
             }
             Port = port;
+            Status = "Connecting to " + joinAddress + ":" + port + "...";
+            StartJoin(name, role, weapon, ability, kit, wild, ult);
+        }
+
+        /// Join a friend over a wire (Steam: Game/SteamLine.cs) instead of an address. friend: who, for the messages.
+        public void JoinFriend(NetWire wire, string friend, string name, Role? role, int weapon = 0, int ability = 0, Kit kit = Kit.Soldier, int wild = 0, int ult = 0)
+        {
+            Leave("");
+            Net = NetPeer.Join(wire);
+            joinFriend = friend;
+            Status = "Connecting to " + friend + " over Steam...";
+            StartJoin(name, role, weapon, ability, kit, wild, ult);
+        }
+
+        /// Host: a friend came in over a wire (Steam). From here on they're a guest like any other, starting with their Hello.
+        public void AcceptWire(NetWire wire)
+        {
+            if (Net != null && IsHost)
+                Net.Accept(wire);
+            else
+                wire.Close();
+        }
+
+        /// Host: there's a seat to come in to: an open one in the lobby, or that of someone who dropped out of the run (Rejoin.cs).
+        public bool HasRoom => IsHost && (Screen == AppScreen.Lobby && Lobby.Count < MaxPlayers || Screen == AppScreen.Game && AwayEntries.Count > 0);
+
+        void StartJoin(string name, Role? role, int weapon, int ability, Kit kit, int wild, int ult)
+        {
             joinName = CleanName(name);
             joinRole = role.HasValue ? (int)role.Value : 255;
             joinWeapon = ClampWeapon(weapon);
@@ -326,7 +355,6 @@ namespace Arena
             joinWild = wild;
             joinUlt = ClampUltByte(ult);
             Connecting = true;
-            Status = "Connecting to " + joinAddress + ":" + port + "...";
         }
 
         public void Leave(string status)
@@ -356,6 +384,7 @@ namespace Arena
                 Net.Close();
             Net = null;
             Connecting = false;
+            joinFriend = null;
             awaitingWelcome = false;
             Lobby.Clear();
             Avatars.Clear();
@@ -1774,7 +1803,8 @@ namespace Arena
                     break;
                 }
                 case NetEventType.ConnectFailed:
-                    Leave("Could not connect to " + joinAddress + ":" + Port + ". Check the address and port, and that the host is in the lobby. " +
+                    Leave(joinFriend != null ? "Couldn't reach " + joinFriend + " over Steam. They need the game open with their lobby up, and you have to be Steam friends."
+                        : "Could not connect to " + joinAddress + ":" + Port + ". Check the address and port, and that the host is in the lobby. " +
                           "Over the internet the host's router must forward port " + Port + " (TCP) to their computer, and their firewall must let the game in.");
                     break;
                 case NetEventType.Disconnected:

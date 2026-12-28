@@ -230,6 +230,7 @@ Opera stage, Sun and moon temple, Basalt deep, Graveyard, Event horizon, Storm c
 - **A body off the floor** (a leap, an uppercut): `PvAloft(z)` before its stand (`PvStandEnemy`, `PvStandPlayer`), `PvAloft(0f)` after. Its model, card, lids and
   effects rise together, its floor ring stays and its shadow slips out from under it. A body turned over in the air is `LeanAbout` (`DodgeLook.cs`).
 - **What a player turns into** (golems, the tank, the beast, the ball, the ink giant) is a figure from the kit: `SculptedForms.cs`.
+- **The Repulsion Cannon's blast** (Dec 28): `DrawRepulseBlast3D` (`RepulseLook.cs`), a lens of air from the gun's bell with its foot on the cone's own floor. `FXAIM=<degrees>` turns your aim in `fxaudit.py`.
 - **See them all:** `python3 Tools/Preview/fxaudit.py cast` (or `fire`, `alt`, `fx`, `all`): labelled sheets, and how much of each effect still lies on the floor.
 - **Elemental statuses** (Dec 27, the owner's pick "Living"): the element stands on the enemy's body, and bleeding, venom and Mark for Death the same way (`EffectsStatus.cs`), drawn after the enemies like the ice; Top-down keeps its flat marks. `ELEMROW=1` previews them.
 
