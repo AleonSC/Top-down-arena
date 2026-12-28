@@ -94,6 +94,16 @@ static partial class Program
         Step(0.5f, right, false, false);
         Clear();
 
+        // only once, even at full charge with extra projectiles: the shot out and one stretch back
+        me.Stats.ExtraShots += 2;
+        Step(2.5f, right, false, false);
+        g.Effects.Clear();
+        Shoot(1.6f, from + V2.FromAngle(0.6f) * 200f);
+        int stretches = g.Effects.Count(fx => fx.Kind == FxKind.RailBeam);
+        Check(g.ExtraShots(me) >= 2 && stretches == 2, "a full charge with Multishot still bounces only once (" + stretches + " stretches)");
+        me.Stats.ExtraShots -= 2;
+        Step(2.5f, right, false, false);
+
         // the other screen sees the heat
         Step(0.2f, right, false, false);
         Check(me.RailHeat > 0 && client.Game.Players[1].RailHeat == me.RailHeat, "the other screen sees the heat (" + me.RailHeat + ")");

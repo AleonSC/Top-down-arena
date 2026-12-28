@@ -46,7 +46,7 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 | Railspike | Dps | 0.6 s | 180 | 1800 x 0.8 s | - | 0 | Primary Fire: Hold to charge a steel spike that pierces everything across the arena. A full charge pins what it passes. |
 | Rocket Pod | Dps | 1.8 s | 14 | 520 x 1.3 s | - | 0 | Primary Fire: A salvo of homing rockets that burst on what they hit. |
 | Twin Rifle | Dps | 0.13 s | 6 | 820 x 0.7 s | - | 76 | Primary Fire: Two rifles whose streams meet on the first enemy in line. 32 shots, then a short reload.  Alternative Fire: Fire a grenade. Every 60 hits load one, two at most. |
-| Railgun | Dps | 0.7 s | 120 | 1600 x 0.7 s | - | 116 | Primary Fire: Hold to charge a beam that ricochets off walls.  Alternative Fire: Dump the gun's heat as a cone of fire. |
+| Railgun | Dps | 0.7 s | 120 | 1600 x 0.7 s | - | 116 | Primary Fire: Hold to charge a beam that ricochets once off a wall.  Alternative Fire: Dump the gun's heat as a cone of fire. |
 | Twin Pistols | Dps | 0.13 s | 14 | 780 x 0.8 s | - | 105 | Primary Fire: A pistol in each hand, firing in turn.  Alternative Fire: Laser Sights: both guns fire together for harder rounds. |
 | Double Barrel | Dps | 0.32 s | 7 | 900 x 0.5 s | - | 101 | Primary Fire: A two-shell shotgun, strongest up close, with pellets that pierce.  Alternative Fire: Fire both barrels at once. |
 | Twin Rifle Auto (variant) | Dps | 0.13 s | 4 | 820 x 0.5 s | - | 60 | Primary Fire: Two rifles that aim and fire on their own at the nearest enemies.  Alternative Fire: Lock both onto the enemy nearest your cursor. |

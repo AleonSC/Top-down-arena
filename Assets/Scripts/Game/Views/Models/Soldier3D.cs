@@ -50,7 +50,7 @@ namespace Arena
             bool ammo = id == WeaponId.OutOfAmmo;
             if (ammo && !PvHeroes)
                 return false;
-            EngFrame(p.Disp - V2.FromAngle(p.Aim) * TwinJolt(p), p.Aim, r, t, col.A, p.Flash > 0f ? 0.85f : 0f);
+            EngFrame(p.Disp - V2.FromAngle(p.Aim) * (TwinJolt(p) + RailJolt(p)), p.Aim, r, t, col.A, p.Flash > 0f ? 0.85f : 0f);
             float wk = (0.8f + 0.2f * mU) / mU, aim = p.Aim;
             if (ammo)
             {
@@ -112,7 +112,7 @@ namespace Arena
                     bowDraw3D = BowDraw3D(p); bowUp3D = BowRaise(p, bowDraw3D);
                     BowHands(bowUp3D, bowDraw3D, out rh, out lh); break;  // (BowPose3D.cs)
                 default:
-                    rh = new Vector3(10f - kick * 0.6f, 4.5f, z); lh = rh + S3Fore(id) - new Vector3(pump, 0f, 0f); onGun = true; break;
+                    rh = new Vector3(10f - kick * 0.6f, 4.5f, z); lh = rh + S3Fore(id) - new Vector3(pump, 0f, 0f); if (id == WeaponId.Railgun) lh.z += 15.6f * mRailClimb; onGun = true; break;
             }
             Vector3 gunR = rh, gunL = lh;
             S3MarkTips(p, id, gunR, gunL, twist, climbR, climbL, headR, headL);
