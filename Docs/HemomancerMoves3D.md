@@ -29,6 +29,7 @@ moved an arm, no ability or ultimate moved anything, and the blood came out of a
 - **Blood at the hands:** it trails off a fast hand, gathers in a hand that's charging, and drips from it.
 - **Out of the hand:** the Vein Tether's beam, the tendrils, Implosion's thread, the Brawler's strings, the spears' recall, the mortar's clot and
   the Arterial Spray leave the hand that casts them. The Spray also falls toward the floor instead of lying on it.
+- **Blood Brawler:** its left fist was a second right hand, and the two strings crossed. Both are fixed.
 
 ## How it plays
 

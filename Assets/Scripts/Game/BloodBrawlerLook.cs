@@ -356,7 +356,9 @@ namespace Arena
                 Circle(rootR, 4f - 1.2f * Mathf.Sin(t * 8f), BsBright.WithAlpha(0.45f), 10);
             V2 face = held != null ? BsBody(held) : move != null ? BsBody(moveOn) : mark != null ? BsBody(mark) : hand + aim * 200f;
             var rim = BloodRim(p.Id);
+            wpMirror = true;  // (a left hand)
             BfDrawFist(st.L, st.SL, st.Up, st.TrailL, face, rim);
+            wpMirror = false;
             BfDrawFist(st.R, st.SR, st.Up, st.TrailR, face, rim);
             EfLevel(EfHand);
         }
