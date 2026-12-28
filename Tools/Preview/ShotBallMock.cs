@@ -24,6 +24,7 @@ namespace Arena {
 
     /// A ribbon through points, wide and hot at its head (0), gone at its tail.
     void BkRibbon(Func<float, Vector3> at, int n, float w, Rgba head, Rgba tail, float a = 1f) {
+      if (bkKind == 0) { EfTrail(at, n, w, head.B > 0.5f ? 1f : 0.72f, a, bkT); return; }
       Vector3 p = at(0f);
       for (int i = 1; i <= n; i++) {
         float u0 = (i - 1f) / n, u1 = i / (float)n; Vector3 q = at(u1);
@@ -60,12 +61,9 @@ namespace Arena {
         for (int i = 0; i < 3; i++) { float a = t * 7f + i * 2.09f + seed; Vector3 o = pvRight * Mathf.Cos(a) + pvUp * Mathf.Sin(a), o2 = pvRight * Mathf.Cos(a + 0.8f) + pvUp * Mathf.Sin(a + 0.8f); EfStick(p + o * (r * 0.78f), p + o2 * (r * 0.7f), r * 0.16f, 0.5f, BkCore.WithAlpha(0.8f), BkCore.WithAlpha(0.1f)); }
         BkBallAt(p + pvUp * (r * 0.45f) - pvRight * (r * 0.4f), r * 0.2f, BkCore); return;
       }
-      BkPuff(p, r * (1.9f + 0.15f * Mathf.Sin(t * 31f + seed)), BkEdge.WithAlpha(0.5f)); BkPuff(p, r * 1.3f, BkMid.WithAlpha(0.95f)); BkPuff(p, r * 0.95f, BkHot); BkPuff(p, r * 0.55f, BkCore);
-      for (int i = 0; i < 7; i++) {  // tongues licking off it
-        float a = i * 0.9f + t * 5f + seed, l = r * (0.7f + 0.5f * Mathf.Sin(t * 21f + i * 2.4f)); Vector3 o = pvRight * Mathf.Cos(a) + pvUp * Mathf.Sin(a), back = new Vector3(-dir.X, -dir.Y, 0.3f) * l;
-        EfStick(p + o * (r * 0.7f), p + o * (r * 1.05f) + back, r * 0.42f, 0.5f, BkHot.WithAlpha(0.5f), BkEdge.WithAlpha(0f));
-      }
+      EfFireball(p, r, bkWake ?? new Vector3(-dir.X, -dir.Y, 0.45f) * (r * 1.9f), charge, t, seed);
     }
+    Vector3? bkWake;
 
     /// Bits shed behind something flying: embers, drops or grit.
     void BkShed(Vector3 p, V2 dir, float r, float len, float t, int n, int seed) {
@@ -198,10 +196,7 @@ namespace Arena {
         if (bkKind == 2 && i % 2 == 0) BkRock(p, 3f + 4f * BkH(i + 5), d, a * 14f + i, 0.6f, i); else EfStick(p, way(Mathf.Max(0f, a - 0.05f)), bkKind == 1 ? 5f : 3.4f, 0.6f, BkCore.WithAlpha(Mathf.Clamp01(1.3f - a)), BkMid.WithAlpha(0.1f));
       }
       if (bkKind == 0) {
-        for (int i = 0; i < 9 && a < 0.45f; i++) { float s = a / 0.45f; V2 d = V2.FromAngle(i * 0.7f); BkPuff(Bk3(at + d * (R * 0.55f * e), 14f + 34f * s), (20f + 12f * BkH(i)) * (1f - 0.4f * s), BkEdge.Mix(BkMid, 1f - s).WithAlpha(0.8f * (1f - s))); BkPuff(Bk3(at + d * (R * 0.42f * e), 18f + 30f * s), 13f * (1f - s), BkHot.WithAlpha(0.95f * (1f - s))); }  // the fireball rolling up
-        for (int i = 0; i < 26; i++) { float ang = i * MathX.Tau / 26f, h = (44f + 34f * BkH(i)) * fade * Mathf.Clamp01(a / 0.08f); if (h < 2f) continue; int ii = i; V2 foot = at + V2.FromAngle(ang) * (R * (i % 2 == 0 ? 0.93f : 0.35f + 0.35f * BkH(i + 2)) * e);
-          for (int k = 0; k < 2; k++) { float tall = k == 0 ? h : h * 0.6f, wide = k == 0 ? 20f : 11f; BkRibbon(u => Bk3(foot + new V2(Mathf.Sin(t * 13f + ii * 2.1f - u * 3.5f) * 9f * u, 0f), 2f + tall * u), 12, wide * (0.4f + 0.6f * fade), k == 0 ? BkMid : BkHot, k == 0 ? BkEdge : BkMid, (k == 0 ? 0.6f : 0.7f) * fade); } }  // tongues of flame
-        for (int i = 0; i < 6; i++) { float s = Mathf.Clamp01((a - 0.1f) / 0.8f); if (s > 0f) BkPuff(Bk3(at + V2.FromAngle(i * 1.05f) * (R * 0.4f), 16f + 60f * s), 13f + 15f * s, new Rgba(0.2f, 0.17f, 0.18f, 0.4f * (1f - s))); }
+        BkFireBlast(at, R, a, t);
       } else if (bkKind == 1) {
         for (int i = 0; i < 18; i++) { V2 d = V2.FromAngle(i * MathX.Tau / 18f); float u = Mathf.Clamp01(a / 0.55f), h = 60f * 4f * u * (1f - u) * (0.7f + 0.5f * BkH(i)); if (h < 2f) continue; V2 foot = at + d * (R * (0.35f + 0.5f * e)); Vector3 top = Bk3(foot + d * (16f * e), h); EfStick(Bk3(foot, 1f), Vector3.Lerp(Bk3(foot, 1f), top, 0.6f), 17f, 8f, BkMid.WithAlpha(0.55f), BkHot.WithAlpha(0.8f)); EfStick(Vector3.Lerp(Bk3(foot, 1f), top, 0.6f), top, 8f, 3f, BkHot.WithAlpha(0.8f), BkCore); BkBallAt(top, 2.5f + 2.5f * BkH(i + 6), BkCore); }
         for (int k = 0; k < 3; k++) { float q = a - 0.12f * k; if (q > 0f) Arc(at, R * Mathf.Min(1f, q * 1.8f), 2f, BkCore.WithAlpha(0.6f * fade * (1f - Mathf.Min(1f, q * 1.2f))), 40); }
@@ -209,6 +204,15 @@ namespace Arena {
         for (int i = 0; i < 15; i++) { V2 d = V2.FromAngle(i * MathX.Tau / 15f * 2f + BkH(i) * 0.3f); float q = i % 3 == 0 ? 0.35f : 0.78f, k = BkOut((a - q * 0.08f) / 0.09f) * Mathf.Clamp01((0.95f - a) / 0.3f), h = (24f + 26f * BkH(i + 3)) * k; if (h < 1f) continue; V2 foot = at + d * (R * q); EfCrystal(Bk3(foot, 0f), Bk3(foot + d * (h * 0.35f), h), 7f, new Rgba(0.36f, 0.24f, 0.14f), new Rgba(0.75f, 0.54f, 0.34f), 0.4f, 1f, 0.3f); EfFlame(foot, 0f, 7f * k, 9f * k, BkHot.WithAlpha(0.7f), BkEdge.WithAlpha(0.2f), t, i); }
         for (int i = 0; i < 9; i++) { float s = Mathf.Clamp01(a / 0.9f); BkPuff(Bk3(at + V2.FromAngle(i * 0.7f) * (R * (0.4f + 0.7f * BkOut(s))), 8f + 14f * s), 13f + 14f * s, new Rgba(0.66f, 0.54f, 0.38f, 0.5f * (1f - s))); }
       }
+    }
+
+    void BkFireBlast(V2 at, float R, float a, float t) {
+      for (int i = 0; i < 20; i++) {  // the ring of fire standing up as it bursts, dying down unevenly
+        float ang = i * MathX.Tau / 20f + 0.2f * BkH(i), born = 0.02f + 0.05f * BkH(i + 4), die = 0.5f + 0.45f * BkH(i + 8), k = BkOut((a - born) / 0.12f) * Mathf.Clamp01((die - a) / 0.35f); if (k <= 0.02f) continue;
+        float q = i % 3 == 2 ? 0.45f : 0.86f; V2 d = V2.FromAngle(ang); EfFire(at + d * (R * q * BkOut(a / 0.16f)), 0f, (22f + 8f * BkH(i + 3)) * (0.5f + 0.5f * k), (40f + 34f * BkH(i + 5)) * k, Mathf.Clamp01(k * 1.6f), t, i, d.X * 0.18f * (1f - a)); }
+      for (int i = 0; i < 13; i++) {  // the fireball rolling up into smoke
+        float late = 0.05f * BkH(i + 30), s = Mathf.Clamp01((a - late) / (0.62f + 0.3f * BkH(i + 31))); if (s <= 0f || s >= 1f) continue; V2 d = V2.FromAngle(i * 2.4f); float o = i == 0 ? 0f : 0.25f + 0.35f * BkH(i + 32);
+        EfBillow(Bk3(at + d * (R * o * (0.4f + 0.6f * BkOut(s * 2f))), 16f + (34f + 40f * BkH(i + 33)) * (1f - (1f - s) * (1f - s))), (13f + 11f * BkH(i + 34)) * (0.6f + 0.6f * BkOut(s * 1.6f)), 1.05f - 2.3f * s, Mathf.Clamp01((1f - s) * 2.2f) * (0.95f - 0.5f * Mathf.Clamp01(s * 2.5f - 0.6f)), t, i); }
     }
 
     /// Where the throw would land `t` into the clip.

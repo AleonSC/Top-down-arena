@@ -955,8 +955,8 @@ namespace Arena
                 return;  // the Rivet Gun's Rivet Fan (RivetGun.cs)
             if (LocalLateAlts(me, aimAt, weaponAction, pressed && !me.Downed && me.StunT <= 0f, released, dt))
                 return;  // the Alts of the weapons that had none (LateAlts.cs)
-            if (LocalBallSwirl(me, pressed && !me.Downed && me.StunT <= 0f, dt))
-                return;  // the balls' Swirl (BallCharge.cs)
+            if (LocalBallLob(me, aimAt, weaponAction, dt))
+                return;  // the balls' Lob, held to aim (BallLob.cs)
             if (SacOn(me))
                 return;  // Sacrificial Ritual: the spirit has no Alt (SacrificialRitual.cs)
             if (LocalGolemClot(me, aimAt, pressed && !me.Downed, dt))
@@ -1511,9 +1511,9 @@ namespace Arena
                 HostRivetFan(p, target);  // the Rivet Gun's Alt (RivetGun.cs)
                 return;
             }
-            if (kind == WeaponAlt.BallSwirl)
+            if (kind == WeaponAlt.BallLob)
             {
-                HostBallSwirl(p, target);  // the balls' Swirl: target.X is the ball's charge (BallCharge.cs)
+                HostBallLob(p, target);  // the balls' Lob (BallLob.cs)
                 return;
             }
             if (kind == WeaponAlt.BumbleBurst)

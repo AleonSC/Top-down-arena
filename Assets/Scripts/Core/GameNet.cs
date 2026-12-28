@@ -376,9 +376,7 @@ namespace Arena
                         }
                         if (charge >= 0f)
                             SetBallCharge(b, charge);  // a Fireball, Waterball or Earthball's size (BallCharge.cs)
-                        if ((flags & 32) != 0)
-                            SetSwirl(b, vel.Angle - MathX.Pi / 2f);  // it swirls round its owner, starting where it is
-                        else if (owner == 0 && Defs.IsEnemyShot(kind))
+                        if (owner == 0 && Defs.IsEnemyShot(kind))
                             LeadEnemyShot(b);  // drawn where the host will judge it against us (lag compensation)
                     }
                     break;
@@ -1390,6 +1388,11 @@ namespace Arena
                 s.Float(ref z.Marched);
             if (z.Kind == ZoneKind.MedPylon)  // the teammate its laser is on, 0 none (Engineer.cs)
                 s.Int(ref z.Rider);
+            if (z.Kind == ZoneKind.BallLob)  // where it left the hand, and its shot kind (BallLob.cs)
+            {
+                s.Vec(ref z.Origin);
+                s.Int(ref z.Side);
+            }
             if (z.Kind == ZoneKind.MammothFall)  // where it lands, and the enemy it's charging (MammothFall.cs)
             {
                 s.Vec(ref z.Origin);
