@@ -27,7 +27,9 @@ namespace Arena
                     StartDodgeMove(s, game.DashDir);
                 s.Dodges = game.Dodges;
             }
-            else if (s.Dashing && juiceClock - s.DashAt < 0.1f && juiceClock - s.DodgeAt > 0.4f && p.InvulnT > 0.02f && p.InvulnT <= Game.DodgeInvuln + 0.01f)
+            else if (NjBlinks(p))
+                s.BlinkAt = juiceClock;  // (slid to its Kunai's mark: no Dodge)
+            else if (juiceClock - s.BlinkAt > 0.15f && s.Dashing && juiceClock - s.DashAt < 0.1f && juiceClock - s.DodgeAt > 0.4f && p.InvulnT > 0.02f && p.InvulnT <= Game.DodgeInvuln + 0.01f)
                 StartDodgeMove(s, s.RawDir.IsZero ? s.Dir : s.RawDir);
         }
 

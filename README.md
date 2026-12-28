@@ -127,7 +127,7 @@ How shot upgrades work on a melee weapon (the cards say so when you're a Knight)
 Ninjas are quick (+12% move speed; their Dodge comes back 30% sooner, 0.77 s, and their sprint is +70% over 3.1 s) and lightly protected (85% health). They mix thrown weapons with fast melee
 (the Kusarigama, Bo Staff and Katana swing like a Knight's weapons; the Bo Staff and Katana cut small bullets). In the 3D view each role moves its own way
 ([`Docs/NinjaMoves3D.md`](Docs/NinjaMoves3D.md)): the Tank stalks low, the Healer stands on one leg like a crane, the DPS runs in a crouch with its arms streaming back; every
-weapon has whole-body moves, abilities are cast with hand signs, and each ultimate has a move of its own.
+weapon has whole-body moves, its Alt too, abilities are cast with hand signs, and each ultimate has a move of its own.
 
 | | Weapons | 1st abilities | Ultimate |
 |---|---|---|---|

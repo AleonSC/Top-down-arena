@@ -30,7 +30,7 @@ namespace Arena
             public V2 RawDir;
             public readonly FeelGhost[] Ghosts = new FeelGhost[FeelGhostMax];
             public int GhostN;
-            public float DashAt = -9f, DodgeAt = -9f;  // the 3D view's dodge moves (DodgeLook.cs)
+            public float DashAt = -9f, DodgeAt = -9f, BlinkAt = -9f;  // the 3D view's dodge moves (DodgeLook.cs)
             public V2 DodgeWay;
             public int Dodges = -1;
         }
