@@ -147,6 +147,9 @@ namespace Arena
                     V2 end = game.BeamEnd(from, aim, range, p.Stats.Pierce, null, true, p.Id, Game.VeinBeamHalfWidth * wide);
                     float len = from.DistanceTo(end);
                     bool hit = len < range - 1f;
+                    from = HmFrom(p, 1, from, out float z, 9f);  // (the 3D view: out of the hand that holds it)
+                    len = from.DistanceTo(end); dir = (end - from).Normalized(); side = dir.Orthogonal();
+                    EfSlope(from, z, end, EfHand);
                     float pulse = 0.5f + 0.5f * Mathf.Sin(t * 18f + p.Id);
                     float tipFade = hit ? 1f : 0.55f;
                     Line(from, end, (15f + 3f * pulse) * wide, c.WithAlpha(0.1f * tipFade));
@@ -179,6 +182,7 @@ namespace Arena
                     }
                     else
                         Circle(end, 3f + pulse, c.WithAlpha(0.4f), 10);
+                    EfLevel(EfHand);
                 }
             }
         }
@@ -207,8 +211,8 @@ namespace Arena
                     {
                         // Roots spread across your front, so the tendrils fan out before they bend to their prey.
                         float rootAng = p.Aim + (max <= 1 ? 0f : (held / (max - 1f) - 0.5f) * half);
-                        V2 root = p.Disp + V2.FromAngle(rootAng) * p.Def.BodyR;
-                        V2 toE = e.Disp - root;
+                        V2 root = HmRoots(p, rootAng, out float z), toE = e.Disp - root;
+                        EfSlope(root, z, e.Disp, EfHand);
                         float len = toE.Length;
                         V2 end = len > e.Radius ? e.Disp - toE / len * (e.Radius * 0.7f) : e.Disp;
                         end += toE.Orthogonal() / Mathf.Max(1f, len) * (e.Radius * 0.5f * (on <= 1 ? 0f : j / (on - 1f) - 0.5f));  // several bite in side by side
@@ -222,6 +226,7 @@ namespace Arena
                             DrawDrop(at, 2.4f, ahead.IsZero ? -toE.Normalized() : ahead.Normalized(), new Rgba(1f, 0.55f, 0.6f, 0.95f * Mathf.Sin(f * MathX.Pi)));
                         }
                     }
+                    EfLevel(EfHand);
                     // Coiled round the enemy, tightening and loosening, faster and tighter as the blast builds up.
                     float charge = g < p.GraspCharge.Count ? p.GraspCharge[g] : 0f;
                     float squeeze = 0.5f + 0.5f * Mathf.Sin(t * (6f + 14f * charge) + id);
@@ -246,12 +251,23 @@ namespace Arena
                     float ang = p.Aim + spread * arc + 0.1f * sway;
                     float l = reach * (held > 0 ? 0.35f : 0.6f + 0.25f * Mathf.Sin(t * 3.1f + k * 1.7f));
                     V2.Axes(ang, out V2 dir, out V2 side);
-                    V2 root = p.Disp + V2.FromAngle(p.Aim + spread * 0.8f) * p.Def.BodyR;
+                    V2 root = HmRoots(p, p.Aim + spread * 0.8f, out float z);
                     V2 tip = root + dir * l + side * (l * 0.12f * Mathf.Sin(t * 4f + k));
+                    EfSlope(root, z, tip, EfHand);
                     DrawTendril(root, root + dir * (l * 0.5f) - side * (l * 0.1f * sway), tip, 5f, 1.2f, t * 11f + k * 3f, held > 0 ? 0.55f : 0.85f);
                 }
-                Circle(p.Disp + V2.FromAngle(p.Aim) * p.Def.BodyR, 5f + Mathf.Sin(t * 10f), c.WithAlpha(0.5f), 12);
+                V2 palm = HmFrom(p, 1, p.Disp + V2.FromAngle(p.Aim) * p.Def.BodyR, out float palmZ);
+                EfLevel(palmZ);
+                Circle(palm, 5f + Mathf.Sin(t * 10f), c.WithAlpha(0.5f), 12);
+                EfLevel(EfHand);
             }
+        }
+
+        /// Where a tendril that leaves `p` toward `angle` starts: across its front; in the 3D view out of its hand, fanning from the palm.
+        V2 HmRoots(Player p, float angle, out float z)
+        {
+            V2 front = p.Disp + V2.FromAngle(angle) * p.Def.BodyR, palm = HmFrom(p, 1, front, out z, 6f);
+            return palm + V2.FromAngle(p.Aim).Orthogonal() * (z == EfHand ? 0f : 9f * Mathf.Sin(angle - p.Aim));
         }
 
         static V2 Bezier(V2 a, V2 b, V2 c, float u) => a * ((1f - u) * (1f - u)) + b * (2f * u * (1f - u)) + c * (u * u);

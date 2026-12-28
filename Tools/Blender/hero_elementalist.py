@@ -88,7 +88,7 @@ def pad(r):
 def limbs():
     a = robe_arm(ROBE, DEEP, LIN, DEEP.mix(PALE, 0.25), 5.4, cord=GILT); a.add(wraps(17.6, 23.0, 2.5, 2.2, 4, on(LEATHER, 0.2), LEATHERDK))
     sh = lathe([(-1.8, 2.6), (2.0, 3.0), (5.0, 2.9), (8.6, 2.6)], DEEP, 11); f = shoe(LEATHER, LEATHERDK, [(-3.4, 1.2, 2.6), (-3.1, 1.8, 3.9), (-1.8, 2.1, 4.6), (0.0, 2.2, 4.6), (1.8, 2.3, 3.3), (3.8, 2.3, 2.5), (5.8, 1.8, 2.1), (7.4, 1.1, 2.1), (8.4, 0.5, 2.7)]); f.add(box((1.6, 0, 1.1), (0.4, 1.2, 0.9), on(GILT, 1.0), 0.2).turn('y', 0.6))
-    return dict(arm=(a, bent()), fist=fist(hx(0x3b2a6e, 0.2), GILTDK, None), thigh=sh.copy(), shin=sh, foot=f)
+    return dict(arm=(a, bent()), fist=fist(hx(0x3b2a6e, 0.2), GILTDK, None), palm=palm(hx(0x3b2a6e, 0.2), GILTDK), thigh=sh.copy(), shin=sh, foot=f)
 
 
 def parts():

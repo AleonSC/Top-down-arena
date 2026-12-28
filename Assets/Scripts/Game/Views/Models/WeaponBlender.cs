@@ -60,6 +60,7 @@ namespace Arena
         bool wpOn;             // a pose is being drawn
         Rgba wpTint = Rgba.White, wpHot;  // the next parts' colours (bmTint, bmHot)
         float wpFlap;  // over 0: WpLoose's next one beats its wings, this far into the beat (rad)
+        bool wpMirror;  // WpLoose: a left hand of a right-hand part (the Brawler's fists)
         float wpA = 1f, wpZ, wpSlope, wpRoll;  // and their opacity, lift (px over the hands' height), rise along them, roll
 
         bool WpReady => pvProject && PvHeroes && HeroBlender && !pvEye && pvMode != 2;
@@ -201,6 +202,7 @@ namespace Arena
                 body = new WpBody { R = V3(0f, wide, 31.5f), L = V3(0f, -wide, 31.5f), Aim = p.Aim, At = p.Disp };
             }
             SeeSwing(p);  // (which way it swings: Bodies.cs)
+            KmShape(p);  // (the Knight's: up, down and round with the body: KnightMoves.cs)
             WpBegin(body.At, body.Aim, p.Def.BodyR / 18f * MsHeroU, MsHeroEdge(p.Def.Color), out var keep);
             if (gmPose)  // (it shares the body's slice of the depth, so it's never sorted further back: what lay between the two, the glow on the floor say, would cover the body)
                 pvDepth = Mathf.Min(pvDepth, (p.Disp.X - pvCam.x) * pvFwd.x + (p.Disp.Y - pvCam.y) * pvFwd.y);
@@ -210,6 +212,7 @@ namespace Arena
                 gmAlpha = MsBase(Rgba.White).a;  // (a ghost among them is see-through by this)
             Vector3 hr = Vector3.zero, hl = Vector3.zero;
             int arms = 0;
+            CmPalms(p);  // (SpellMoves.cs)
             bool nj = NjOn(p);  // (a Ninja's own body carries it: NinjaMoves.cs)
             if (nj)
                 NjHold();
@@ -353,7 +356,7 @@ namespace Arena
             }
             WpBegin(at, ang, MsHeroU, edge ?? new Rgba(0.9f, 0.93f, 1f), out var keep);
             mAlpha = alpha;
-            var w = new WpItem { G = g, Px = px, Sx = 1f, Tint = wpTint, Hot = wpHot, Roll = roll, Flap = wpFlap };
+            var w = new WpItem { G = g, Px = px, Sx = 1f, Tint = wpTint, Hot = wpHot, Roll = roll, Flap = wpFlap, Mirror = wpMirror };
             Vector3 up = V3(0f, 0f, z / mU), x = V3(Mathf.Cos(spin), Mathf.Sin(spin), slope).normalized;
             WpDraw(w, up, x, px / mU);
             if (more != null && (w.G = g.M.Has(more) ? WpIn(g.M, more) : WpFind(more, Kit.Knight)) != null)

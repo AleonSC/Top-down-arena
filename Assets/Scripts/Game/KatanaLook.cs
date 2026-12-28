@@ -308,6 +308,7 @@ namespace Arena
         void DrawKatanaGlow()
         {
             KtTrails(true);
+            KmTrails(true);  // (KnightMoves.cs)
             foreach (var fx in game.Effects)
             {
                 if (Ef3D && (fx.Kind == FxKind.KatanaDash || fx.Kind == FxKind.KatanaSweep))

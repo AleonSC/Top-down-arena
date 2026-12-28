@@ -1,0 +1,43 @@
+# Summoner: its moves in the 3D view
+
+Status: **built** (Dec 2026). Drawing only: nothing is sent, no rule changes. The Bear Totem has its own (`BearMoves.cs`); the casts below lie over it.
+
+**The audit.** Before this, only the Bear Totem and the Bone Guard moved when they attacked: the other ten weapons were held still, no ability or
+ultimate had a gesture, Alts moved nobody, and the creatures slid through turns, popped in at full size and stood frozen when idle. The Bear Totem's
+arms were crossed over the chest, each to the wrong paw (fixed).
+
+## The body
+
+Every weapon has a guard, a pose while the button is held, a shot, an Alt and a fidget (after 7.5 s standing).
+
+| Weapon | Fire | Alt |
+|---|---|---|
+| Golem Staff | hauled back over the shoulder as it charges, heaved over the top | struck on the floor, flung at the spot |
+| Wyvern Staff | the staff levelled, the falconer's arm thrown out | the arm goes up with it, and comes down |
+| Bone Guard | sweep, backhand, a two-handed crush | the club raised, a fist hauling the bones up |
+| Sprite Staff | a flick from the toes | once round on the toes, staff overhead |
+| Treant Rod | a whip crack | driven into the floor in both hands, drawn out |
+| Spirit Chalk | stooped over the line, leaning into its curves | struck across the air like a match |
+| Hive Censer | swung round as it pours | hoisted, round, cast at them |
+| Wolf Whistle | at the lips, the chest behind each blast | a long howl at the sky |
+| Wisp Lantern | each wisp waved off with the free hand | hoisted, round once, arms thrown open |
+| Imp Caller | both hands gather overhead; a jab, or all of it thrown | arms crossed, torn apart |
+| Honeybee Staff | a stir and a tap a bee | a hose, held down with both hands |
+
+- **Each of the 23 abilities and ultimates has its own gesture** (`SmCasts`), with any weapon. Iron Armadillo has none: its ball hides you.
+- The weapon's head and the left hand light up, leave a ribbon and sparks; ultimates draw a summoning circle on the floor.
+
+## The creatures
+
+- **They arrive**: wolves leap in, imps pop out, the Treant grows from a seed, golems stand up.
+- **They have weight**: they lean into turns, stretch at speed, brake, and flinch when their guard is struck.
+- **They idle**: wolves glance and sniff, imps rub their claws, golems breathe, skeletons rap their shields.
+- **They answer you**: the pack howls on Alpha Call, imps quiver as you gather, the Treant slams on your lash, Hydra heads snap as they spit.
+
+## In code
+
+- `Game/Views/Models/SummonerMoves.cs`: poses in time, in the Katana's words (`KatanaMoves3D.md`): `SmKits` (weapons), `SmCasts`. A move starts from
+  what every screen already has (`SmSee`: effects; `SmShot`: bullets; `SmSlots`: a charge spent).
+- A hand's y in those clips is to its **right**, as in every pose (`KtAxes`, `KatanaMoves.cs`).
+- `Game/Views/Models/MinionMoves.cs`: what a creature's model asks about itself (`MnOf`).
+- Look one over: `Tools/Preview/fxaudit.py` with a list of your own; `warm=`, `follow=`, `walk=`, `move=` (`ShotFxAudit.cs`).

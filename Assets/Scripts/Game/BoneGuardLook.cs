@@ -130,12 +130,15 @@ namespace Arena
                 pose = new ClubPose { Rel = Mathf.Lerp(prev, ClubRest + 0.05f * Mathf.Sin(t * 2.1f + p.Id), 0.25f) };
             }
             clubRel[p.Id] = pose.Rel;
+            bool own = SmClub(p);  // (the 3D view: its whole body swings it, Views/Models/SummonerMoves.cs)
             V2 o = p.Disp;
             float ang = aim + pose.Rel, body = aim + Mathf.Clamp(pose.Rel * 0.3f, -0.55f, 0.55f);
 
             // the smear behind the head while it can hit, then the Crush's impact
             if (fx != null)
-                DrawClubTrail(fx, o, step, c, aim, t);
+                DrawClubTrail(fx, o, step, c, aim, t, !own);
+            if (own)
+                return;
 
             V2 dir = V2.FromAngle(ang);
             float len = 34f * (1f - 0.45f * pose.Lift), ws = 1f + 0.35f * pose.Lift;
@@ -228,8 +231,8 @@ namespace Arena
             }
         }
 
-        /// The smear of a swing (sampled back along its own pose) and, for the Crush, the impact.
-        void DrawClubTrail(Effect fx, V2 o, int step, float c, float aim, float t)
+        /// The smear of a swing (sampled back along its own pose; not where the club leaves its own) and, for the Crush, the impact.
+        void DrawClubTrail(Effect fx, V2 o, int step, float c, float aim, float t, bool smear)
         {
             int i = step - 1;
             float dur = Game.BoneStepDur[i], from;
@@ -237,7 +240,7 @@ namespace Arena
                 from = ClubRest;
             float u = c / dur;
             bool crush = step == 3;
-            if (u > (crush ? 0.42f : 0.18f) && u < (crush ? 0.8f : 0.92f))
+            if (smear && u > (crush ? 0.42f : 0.18f) && u < (crush ? 0.8f : 0.92f))
             {
                 const int n = 10;
                 V2 lastIn = default(V2), lastOut = default(V2);

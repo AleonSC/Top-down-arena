@@ -31,7 +31,13 @@ namespace Arena
                     abC[s] = (d * (4f + (len - 8f) * f * f * 0.9f + 5f * f) + q * bend * Mathf.Sin(f * 3.1f) + V3(0f, 0f, 15f + (hz - 15f) * Mathf.Sin(f * 1.9f) / 0.95f)) * k;
                 }
                 AbAlong("neck", 7, 62f, Vector3.forward, k);
-                float jaw = 0.10f + 0.34f * Mathf.Max(0f, Mathf.Sin(t * 5f + i * 1.7f));
+                float jaw = 0.10f + 0.34f * Mathf.Max(0f, Mathf.Sin(t * 5f + i * 1.7f)), spit = MnSpit(m, i, tg);  // (drawn back, then snapped forward as it spits)
+                if (spit != 0f)
+                {
+                    jaw = Mathf.Max(jaw, 0.75f * Mathf.Abs(spit));
+                    for (int s = 3; s < 7; s++)
+                        abC[s] += d * (spit * k * (s - 2) * (spit > 0f ? 4.4f : 2.6f)) + V3(0f, 0f, -spit * k * (s - 2) * 2.2f);
+                }
                 var head = BmBone.Along(abC[6] - d * (1.5f * k), d + V3(0f, 0f, -0.22f + 0.5f * jaw), Vector3.forward);
                 BmHang("head", head, 0.4f, k);
                 Vector3 hinge = V3(-1f, 0f, -0.6f);
@@ -48,12 +54,14 @@ namespace Arena
         {
             if (!BmAb("Octopus"))
                 return false;
-            float z = 30f + 3f * Mathf.Sin(t * 2.4f + m.Id), puff = 0.02f * Mathf.Sin(t * 2.4f + m.Id + 1f);
+            var mn = MnOf(m, t);  // (it swims along: a squeeze, a glide, its head tipped into it and its arms behind, MinionMoves.cs)
+            Vector3 go = MnWay(mn);
+            float z = 30f + 3f * Mathf.Sin(t * 2.4f + m.Id), puff = (0.02f + 0.05f * mn.Fast) * Mathf.Sin(t * (2.4f + 2f * Mathf.Round(mn.Fast)) + m.Id + 1f);
             for (int i = 0; i < Game.OctoArms; i++)
             {
                 float a = m.Aim - OctoArmAngle(m, i, t), k = octoStrike[i], wave = Mathf.Sin(t * 2.2f + i * 1.7f);
                 Vector3 d = V3(Mathf.Cos(a), Mathf.Sin(a), 0f), q = Vector3.Cross(Vector3.forward, d), root = d * 6f + V3(0f, 0f, z - 8f);
-                Vector3 idle = d * (27f + 3f * Mathf.Sin(t * 3f + i)) + q * wave * 7f + V3(0f, 0f, z - 21f + 3f * wave), tip = k > 0f ? Vector3.Lerp(idle, MsTo(octoGoal[i], 10f), k) : idle;
+                Vector3 idle = d * (27f + 3f * Mathf.Sin(t * 3f + i)) + q * wave * 7f - go * 11f + V3(0f, 0f, z - 21f + 3f * wave), tip = k > 0f ? Vector3.Lerp(idle, MsTo(octoGoal[i], 10f), k) : idle;
                 abC[0] = root;
                 for (int s = 1; s <= 5; s++)
                 {
@@ -62,7 +70,7 @@ namespace Arena
                 }
                 AbAlong("tent", 6, 40f, Vector3.forward);
             }
-            var body = BmBone.Root.Turn(Vector3.zero, 0.05f * Mathf.Sin(t * 1.7f + m.Id), 0f, 0.05f * Mathf.Sin(t * 1.3f + m.Id), V3(0f, 0f, z));
+            var body = MnTip(mn, z, 0.45f, 0f).Turn(Vector3.zero, 0.05f * Mathf.Sin(t * 1.7f + m.Id), 0.22f * MnGlance(t, m.Id), 0.05f * Mathf.Sin(t * 1.3f + m.Id), V3(0f, 0f, z));
             AbPut("body", body.O, body.X * (1f - puff), body.Y * (1f - puff), body.Z * (1f + 2f * puff));
             return true;
         }
@@ -73,17 +81,19 @@ namespace Arena
         {
             if (!BmAb("Phoenix"))
                 return false;
-            float age = m.Duration > 0f && m.T >= 0f ? m.Duration - m.T : t, w = age * 9f + m.Id, flap = Mathf.Sin(w), z = 26f - flap * 1.6f;
-            var body = BmBone.Root.Turn(Vector3.zero, -0.05f + 0.04f * Mathf.Cos(w), 0f, 0f, V3(0f, 0f, z));
+            var mn = MnOf(m, t);  // (it banks round you, rowing, then sailing on spread wings: MinionMoves.cs)
+            float age = m.Duration > 0f && m.T >= 0f ? m.Duration - m.T : t, w = age * 9f + m.Id, sail = KtSoft(Mathf.Sin(age * 1.5f + m.Id) * 3f - 1f), row = 1f - 0.85f * sail, turn = Mathf.Clamp(mn.Turn / 3f, -1f, 1f);
+            float flap = Mathf.Sin(w) * row, back = Mathf.Cos(w) * row, z = 26f - flap * 1.6f + 4f * Mathf.Sin(age * 1.5f + m.Id - 0.6f);
+            var body = BmBone.Root.Turn(Vector3.zero, -0.05f + 0.04f * back + 0.10f * Mathf.Cos(age * 1.5f + m.Id - 0.6f), 0f, -0.40f * turn, V3(0f, 0f, z));
             BmHang("body", body);
             for (int s = -1; s <= 1; s += 2)
-                AbWing(body, V3(3f, 3.6f, 2.4f), s, 40f, 0.25f + 0.58f * flap, 0.10f - 0.08f * flap, 0.42f * Mathf.Cos(w), 0.10f + 0.22f * Mathf.Max(0f, Mathf.Cos(w)));
+                AbWing(body, V3(3f, 3.6f, 2.4f), s, 40f, 0.25f + 0.08f * sail + 0.58f * flap, 0.10f - 0.08f * flap - 0.06f * sail, 0.42f * back, 0.10f + 0.22f * Mathf.Max(0f, back));
             for (int k = -1; k <= 1; k++)
             {
                 for (int i = 0; i <= 5; i++)
                 {
                     float u = i / 5f;
-                    abC[i] = V3(-11f - u * (k == 0 ? 44f : 37f), k * (0.8f + u * 15f) + Mathf.Sin(age * 8f - i * 1.3f + k * 1.3f) * 5f * u, z - 0.6f - u * 9f + Mathf.Sin(age * 6f - i) * 1.6f * u);
+                    abC[i] = V3(-11f - u * (k == 0 ? 44f : 37f), k * (0.8f + u * 15f) + Mathf.Sin(age * 8f - i * 1.3f + k * 1.3f) * 5f * u - 22f * turn * u * u, z - 0.6f - u * 9f + Mathf.Sin(age * 6f - i) * 1.6f * u);
                 }
                 AbAlong("plume", 6, 46f, Vector3.forward, 1f, k == 0 ? 0.5f : 0f);
             }

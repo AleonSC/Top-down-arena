@@ -133,6 +133,7 @@ namespace Arena
             for (int h = 0; h < 2; h++)
                 while (b.Tears[h].Count > 0 && now - b.Tears[h][0].T > BearTearLife)
                     b.Tears[h].RemoveAt(0);
+            SmCastOver(p, b.K, b.Step <= 0 || (now - b.At) * b.Pace > BearClipOf(b.Step).End, now);  // (its abilities: SummonerMoves.cs)
             b.K.Stepped = b.Step > 0; b.K.At = b.At; b.K.Legs = BearLegs[b.Step] / b.Pace;
             if (b.Step > 0 && now > b.Clock)
                 BearMoments(p, b, (b.Clock - b.At) * b.Pace, (now - b.At) * b.Pace);

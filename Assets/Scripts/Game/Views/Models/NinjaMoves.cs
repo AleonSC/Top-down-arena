@@ -373,13 +373,20 @@ namespace Arena
             return true;
         }
 
-        /// Its newest ability just called out; null: none.
-        KtClip NjCast(Player p, NjBody b, out float age)
+        /// The newest ability `p` used, by the callout over it (X of its Pos2: who, Y: the AbilityId); null: none lately.
+        Effect CalloutOf(Player p)
         {
             Effect cast = null;
             foreach (var fx in FxOf(FxKind.Callout))
                 if (fx.Kind == FxKind.Callout && (int)fx.Pos2.X == p.Id && (cast == null || fx.T < cast.T))
                     cast = fx;
+            return cast;
+        }
+
+        /// Its newest ability just called out; null: none.
+        KtClip NjCast(Player p, NjBody b, out float age)
+        {
+            var cast = CalloutOf(p);
             age = cast == null ? 0f : cast.T;
             if (cast == null || cast == b.Cast || cast.T > 0.15f)
                 return null;
