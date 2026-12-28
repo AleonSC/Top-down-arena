@@ -211,6 +211,7 @@ namespace Arena
                 gmAlpha = MsBase(Rgba.White).a;  // (a ghost among them is see-through by this)
             Vector3 hr = Vector3.zero, hl = Vector3.zero;
             int arms = 0;
+            CmPalms(p);  // (SpellMoves.cs)
             bool nj = NjOn(p);  // (a Ninja's own body carries it: NinjaMoves.cs)
             if (nj)
                 NjHold();

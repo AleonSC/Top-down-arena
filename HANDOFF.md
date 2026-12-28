@@ -342,6 +342,8 @@ The lobby fits about 8 class cards in a row before they get too small.
   the sheet alone, `KATANAZOOM`, `CROP`; it lists the rest).
 - **The Ninja's 3D moves:** `Tools/Preview/ninja.sh <every> <name>=<show> ...` (`stand: run: dodge: move:` a role, `fire: alt:` a weapon, `cast:` an ability): each played in the real game, as a video and a sheet (`NJZOOM`, `NJAIM`, `NJAT`, `NJSEAT=mate`, `CROP`).
 - **The Arc Knuckles' 3D moves:** `Tools/Preview/knuckles.sh <every> <show> ...` (`combo chain air heavy counter hang`): each played in the real game, as a video and a sheet (`ONLYSHEET=1`, `KNZOOM`, `KNAIM`, `KNAT`, `CROP`).
+- **The Elementalist's casting in the 3D view:** `Tools/Preview/cast.sh <out> <WeaponId>[:tap|:alt|:althold] a:<AbilityId> ...`: each close up through the real game, a sheet each (`CASTEVERY=2`: a video too; `CASTZOOM`, `CASTAIM`, `CASTWALK=1`,
+  `REDUCED=1`; needs what `gpu.py` needs). `CASTSTAT=1` measures how far the hands and body go instead (`ShotCast.cs`).
 - **Ground slams:** `Tools/Preview/slams.sh <every> <frames> [<WeaponId> ...]`: each weapon's slam and the ground rippling under it, as a sheet and a video (`ONLYSHEET=1`, `REDUCED=1`); no weapons: all 18.
 - **The Mender's Bow's other looks:** `python Tools/Blender/weapon_bow_looks.py <folder>` (needs `bpy`), then `Tools/Preview/bowlooks.sh <folder> [<look> ...]`: each at rest, drawn, from the front and in play (`now`: today's).
 - **The Orbital Laser in the 3D view:** `Tools/Preview/orbital.sh <out> <s>,<s>,...` (a sheet at those times since its cast) or `<from>:<to>:<fps>` (a video too), through the real game; `ORBCAP=1` mastered,

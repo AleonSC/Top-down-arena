@@ -44,7 +44,9 @@ namespace Arena
         /// The stance of what a player's own model holds (WpHeld), while it's in its hands; `share`: how far it's in it (a throw leaves it).
         bool WpStanceOf(Player p, out WpStanceAt st, out float share)
         {
-            st = default(WpStanceAt); share = 1f;
+            share = 1f;
+            if (CmStance(p, out st))
+                return true;  // (an Elementalist casts with it: SpellMoves.cs)
             if (!WpReady || p == null || p.Weapon == null || !WpStances.TryGetValue(p.Weapon.Id, out var all) || LookDrawsArms(p))
                 return false;
             if (p.Weapon.Id == WeaponId.StormHammer)

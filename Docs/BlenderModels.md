@@ -507,6 +507,8 @@ Status: **built (Dec 25)**. Every boss's file has two more clips, `Spawn` and `D
 streamers) and a `hero_<class>.py` each. Every class has the same groups, so one pose does for all: `BmHero` (`HeroBlender.cs`), with the hands where the
 figures built in code have them. A role is its own build (`BmHero` widens a Tank), head, gear and trim; trim is white in the model and takes the role's colour.
 
+The Elementalist has one group more, `palm`: an open hand (`hero_kit.palm`), drawn in place of a fist while it casts ([`SpellMoves3D.md`](SpellMoves3D.md)).
+
 | Class | Dressed as | Tank / Healer / DPS |
 |---|---|---|
 | Soldier | camouflaged fatigues, a plate carrier with pouches, a helmet with a lit visor, a pack | a throat guard, shoulder slabs, a belt of shells / white medic's panels and vials / night vision, a scarf, grenades |
