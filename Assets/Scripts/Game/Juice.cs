@@ -269,6 +269,8 @@ namespace Arena
             armVis.Clear();  // IronArmadilloLook.cs
             ironBroke.Clear(); ironSeen.Clear();  // IronhideLook.cs
             katanaBladeAng.Clear();  // KatanaLook.cs
+            ktBodies.Clear(); knBodies.Clear(); bearBodies.Clear(); bearMarks.Clear();  // KatanaMoves.cs, TwinMoves.cs, KnuckleMoves.cs, BearMoves.cs
+            fangViews.Clear();  // TwinBladesLook.cs
             standVis.Clear();  // LastStandLook.cs
             cycles.Clear();  // LightCycleTrail.cs
             mfDisp.Clear();  // MammothFallLook.cs
@@ -467,6 +469,7 @@ namespace Arena
         /// Called at the start of DrawWorld: catches up with what happened since the last frame.
         void UpdateJuice()
         {
+            juiceSalt = pwSalt;
             TickWalks();  // everyone's steps (Footsteps.cs)
             if (!fxOn)
             {
@@ -478,7 +481,7 @@ namespace Arena
                 ClearJuice();
                 juiceGame = game;
             }
-            float realDt = game.Paused ? 0f : Mathf.Min(0.05f, Time.unscaledDeltaTime), dt = realDt * EndSpeed;  // (slow motion as a run ends)
+            float realDt = game.Paused ? 0f : Mathf.Min(0.05f, Time.unscaledDeltaTime), dt = realDt * (game.ShowcaseMode && showcaseSlow ? 0.5f : EndSpeed);  // (slow motion as a run ends; the loadout preview's SLOW key: ShowcaseDeck.cs)
             holdGap = Mathf.Max(0f, holdGap - dt);
             if (holdT > 0f)
             {
@@ -606,6 +609,8 @@ namespace Arena
                 Shake(0.2f);  // your harvest bursting
             if (fx.Kind == FxKind.EmbolusBlast && me != null && (int)fx.Pos2.X == me.Id)
                 Shake(0.25f);  // your Embolus Spears bursting (EmbolusLook.cs)
+            if (fx.Kind == FxKind.FrostBurst && fx.Radius > 1.5f && fx.Radius < 4.5f && trauma < 0.35f && me != null && me.Pos.DistanceTo(fx.Pos) < 700f)
+                Shake(fx.Radius < 2.5f ? 0.24f : fx.Radius < 3.5f ? 0.28f : 0.12f);  // Winterfall landing, bursting; the Shatterquake's stamp (WinterfallLook.cs)
             KnightDpsFeel(fx, me);  // the DPS Knight's cut, impact and executions (KnightDpsLook.cs)
             if (fx.Kind == FxKind.TwinHit && (int)fx.Pos2.X == game.MyId)
                 TwinHitFeel((int)fx.Pos2.Y, (int)fx.Radius);  // your own Twin Blades cut something (below)
@@ -854,6 +859,8 @@ namespace Arena
                     NoteMuzzleLight(muzzle, Defs.BulletColor(b.Kind));  // a flash of light on the floor (LightingLook.cs)
                 }
                 partZ = 0f;
+                if (b.Owner <= 0 && GunShotOf(b, out var foe))
+                    OnGruntShot(b, foe);  // (BasicBlender.cs)
             }
             else if (b.Kind == Defs.Caltrop || b.Kind == Defs.GrenadeShot || b.Vel.Length <= 450f)
                 s.N = 0;  // slow (or a caltrop, which draws its own streak, KatanaLook.cs): no trail, and none left behind to stretch back to later
@@ -1048,6 +1055,11 @@ namespace Arena
                     // pouring into one spot (a boss under the whole team's fire) each one throws fewer, so the glow
                     // doesn't add up to a white blob.
                     float crowd = ImpactCrowd(s.Pos);
+                    if (s.Kind == Defs.HealerShot && ShotWeapon(s.Kind, s.Owner) == WeaponId.Revolver)
+                    {
+                        RevolverRoundHit(s, dir, crowd);  // RevolverRoundLook.cs
+                        break;
+                    }
                     int sparks = crowd < 3f ? 5 : crowd < 6f ? 2 : crowd < 10f ? 1 : 0;
                     if (crowd < 10f || juiceRng.Next(3) == 0)
                         AddPart(new Part { Kind = PSplash, Pos = s.Pos, Rot = dir.Angle, Life = 0.14f, Max = 0.14f, Size = r * 2.6f, Col = c });
@@ -1431,7 +1443,7 @@ namespace Arena
             DrawConduitWebGlow();  // Conduit Web's field, circuit and gold bolts (ConduitWebLook.cs)
             DrawStaticShockGlow();  // Static Shock's cone, circuit, Overcharge and Arc Cannon (StaticShockLook.cs)
             DrawBloodBlastGlow();  // the Blood Blast's Cleave, Tide and returning blood (BloodBlastLook.cs)
-            DrawFrostLanceGlow();  // the Frost Lance's head, slams, shatters and Absolute Zero (FrostLanceLook.cs)
+            DrawFrostLanceGlow();  // the Frost Lance's head, bursts and Winterfall (FrostLanceLook.cs)
             DrawWarhornGlow();  // Warhorn Volley's horn, burning arrowheads and fires (WarhornVolleyLook.cs)
             DrawSiegeBellGlow();  // Siege Bell's halo and shockwave (SiegeBellLook.cs)
             DrawCannonGlow();  // Cannon Call's flare, fuse and slam flash (CannonCallLook.cs)

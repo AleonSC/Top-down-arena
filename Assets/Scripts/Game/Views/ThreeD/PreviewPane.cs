@@ -53,6 +53,8 @@ namespace Arena
         Rect pwCut;                      // in screen pixels, y up
         float pwFade = 1f;
         int pwSalt;                      // added to its figures' keys
+        int juiceSalt;                   // the preview whose game the effects run with (UpdateJuice); 0: the run
+        bool PwLone => pwSalt != 0 && pwSalt != juiceSalt;  // a figure by itself in a menu, not a game being played (the loadout's stage, Practice), where everyone moves as in a run
         float? pwHeld;                   // the way its enemy is held facing, whatever it would face by itself (PwDrawEnemy)
         float pwRim;                     // over 0: only its shape, in pwRimIn with a rim this wide in pwRimLit (a boss you haven't met: ModeTabKit.cs)
         Color pwRimLit, pwRimIn;

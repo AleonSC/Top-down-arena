@@ -63,7 +63,7 @@ namespace Arena
         /// On a figure: the 3D view, a menu's preview too.
         bool GfOn(Player p) => GfHas(p) && In3D && WpReady;
 
-        KtBody GfOf(Player p) => ktBodies.TryGetValue(unchecked(p.Id + pwSalt), out var b) && b.Clock == KnClock ? b : GfTick(p);
+        KtBody GfOf(Player p) => ktBodies.TryGetValue(unchecked(p.Id + pwSalt), out var b) && b.Weapon == p.Weapon.Id && b.Clock == KtClock ? b : GfTick(p);
 
         /// Where its feet stand in the guard.
         static void GfStand(out V2 right, out V2 left)
@@ -103,10 +103,9 @@ namespace Arena
 
         KtBody GfTick(Player p)
         {
-            int key = unchecked(p.Id + pwSalt), count = p.Combo >> 3;
-            if (!ktBodies.TryGetValue(key, out var b))
-                ktBodies[key] = b = new KtBody();
-            float now = KnClock;
+            int count = p.Combo >> 3;
+            var b = KtBodyFor(p);
+            float now = KtClock;
             if (b.Count < 0 || now - b.Clock > 0.2f || now < b.Clock)
             {
                 b.Path.Clear(); b.Path2.Clear();
@@ -133,7 +132,7 @@ namespace Arena
                 V2 at = b.Disp + (p.Disp - b.Disp) * f;
                 float aim = b.Aim + turn * f, e = b.Now[KtCut];
                 Vector3 h = KtV(b.Now, KtHand), way = KtWay(b.Now[KtBlade], b.Now[KtBlade + 1]), tip = KtAt(b.Now, at, aim, u, h + way * GfLong);
-                if (pwSalt == 0)
+                if (!PwLone)
                     GfScrape(b, tip, t);
                 if (e <= 0.01f && (b.Path.Count == 0 || b.Path[b.Path.Count - 1].E <= 0f))
                     continue;
@@ -179,7 +178,7 @@ namespace Arena
                 return false;
             var v = b.Now;
             var was = b.Was;
-            GfShown(b, KnClock - 0.012f, was);
+            GfShown(b, KtClock - 0.012f, was);
             float u = p.Def.BodyR / 18f * MsHeroU;
             V2.Axes(p.Aim, out V2 dir, out V2 side);
             Vector3 hand = KtV(v, KtHand), x = KtWay(v[KtBlade], v[KtBlade + 1]), o = hand - x * 13f;

@@ -142,6 +142,7 @@ namespace Arena
             bool zoomed = camZoomOn;
             camZoomOn = false;  // the screen overlays below fill the screen, unzoomed (CameraZoom.cs)
             DrawMood(AW, AH);  // tint, red corners when hurt or low
+            DrawOrbitalFlash(AW, AH);  // an Orbital Laser: the dark before it strikes, and its flash (OrbitalLaserLook.cs)
 
             EndEndingWorld();  // the camera and colours back; the ending's vignette and flash (RunEnding.cs)
             if (game.State == MatchState.GameOver || game.State == MatchState.Victory)
@@ -224,7 +225,8 @@ namespace Arena
             foreach (var p in game.Players.Values)
                 if (p.Weapon.Id == WeaponId.Railgun)
                 {
-                    DrawRailAim(p);   // RailBeamLook.cs: your charge's beam and bounces
+                    DrawRailAim(p);   // RailBeamLook.cs: your charge's beam and bounce
+                    DrawRailCharge(p, t);  // RailBeam3D.cs: the rings, the ball and the arcs
                     DrawRailHeat(p);  // the heat gauge
                 }
             foreach (var p in game.Players.Values)
@@ -279,6 +281,8 @@ namespace Arena
         void DrawArenaOver(float t)
         {
             DrawBalls(t);      // the Fireball, Waterball and Earthball: round you, thrown, lobbed, bursting (BallOrbitLook.cs, BallLobLook.cs)
+            DrawFrostGarden(t);  // the Frost Lance's planted crystals (FrostLanceLook.cs)
+            DrawWinterfalls(t);  // the Frost Lance hurled: in the air, standing, on its way home (WinterfallLook.cs)
             DrawHelis(t);      // the Attack Helicopter, flying over the arena's contents (AttackHelicopterLook.cs)
             DrawDeployTurrets(t);  // the DPS Soldier's Deployable Turret and its rounds (DeployTurretLook.cs)
             DrawLandSharks(t);  // the DPS Summoner's Land Shark mid-leap (LandSharkLook.cs)
@@ -318,6 +322,7 @@ namespace Arena
             foreach (var p in game.Players.Values)
                 if (!PvHidesMe(p))  // (first person: your own auras would fill the screen, Views/Projection)
                     DrawPlayerAuras(p, t);
+            DrawOrbitalCorrupt();  // the circle an Orbital Laser corrupted, and it mending (Views/Arena/OrbitalCorrupt.cs)
             DrawGroundRipples();  // the floor rippling out from a weapon's slam, under every boss's warnings (GroundRippleLook.cs)
             DrawStaffFloor(t);  // the Quarterstaff's Slam marks and Lighthouse runes (QuarterstaffLook.cs)
             foreach (var b in game.Bullets.Values)

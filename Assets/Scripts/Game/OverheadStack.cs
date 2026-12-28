@@ -27,6 +27,8 @@ namespace Arena
                 return r + 10f;  // the revive ring
             if (PvHeroes)  // (the 3D view's figures stand taller: a pointed hat, a halo)
                 clear = Mathf.Max(clear, r * (p.Kit == Kit.Elementalist ? 1.95f : p.Role == Role.Healer ? 1.75f : p.Kit == Kit.Knight || p.Role == Role.Tank ? 1.65f : 1.5f));
+            if (Pv3D && Floats(p))
+                clear += FloatUp * HeroUnit(p);  // (Footsteps.cs)
             if (Pv3D && p.Weapon.Id == WeaponId.ArcKnuckles)
                 clear += KnBodyOf(p).Lift;  // (up in the air: Models/KnuckleMoves.cs)
             if (p.DebtT > 0f)
@@ -42,8 +44,15 @@ namespace Arena
             return clear;
         }
 
-        /// Start a player's stack (WorldPlayers.cs, before its bars).
-        void BeginOverhead(Player p) => ohCursor = -OverheadClear(p) - OverheadGap;
+        float ohAloft;
+
+        /// Start a player's stack (WorldPlayers.cs, before its bars). It keeps still over a body that floats up and down (Footsteps.cs).
+        void BeginOverhead(Player p)
+        {
+            ohCursor = -OverheadClear(p) - OverheadGap;
+            ohAloft = pvAloft;
+            pvAloft -= FloatLift(p, game.AnimT);
+        }
 
         /// The next row up, `h` tall: its top's y offset from the player's centre.
         float OverheadRow(float h)
@@ -54,7 +63,11 @@ namespace Arena
         }
 
         /// End a player's stack: keep its top for the name over it.
-        void EndOverhead(Player p) => ohTop[p.Id] = ohCursor + OverheadRowGap;
+        void EndOverhead(Player p)
+        {
+            ohTop[p.Id] = ohCursor + OverheadRowGap;
+            pvAloft = ohAloft;
+        }
 
         /// The stack's top over a player (a negative y offset), or just over the body if it hasn't been drawn yet.
         float OverheadTop(Player p) => ohTop.TryGetValue(p.Id, out float y) ? y : -OverheadClear(p) - OverheadGap;

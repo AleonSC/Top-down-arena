@@ -11,7 +11,6 @@ namespace Arena
     public enum FxKind : ushort  // (2 bytes on the wire since protocol 590: past 256 kinds)
     {
         // In name order, one per line: Tools/Ids/ids.py (CI checks it; --fix sorts). Numbers follow from the order.
-        AbsoluteZero,
         Airstrike,
         ArcBall,  // ArcBall: the Arc Cannon's ball rolling from Pos to Pos2 (Radius = the owner's id, Dur = its flight); ArcBurst: its burst (Radius = the burst's size); Overcharge: a teammate charged up (Pos2 = (their id, the giver's id), Radius = their size; Core/StaticShock.cs, Game/StaticShockLook.cs)
         ArcBurst,
@@ -275,6 +274,7 @@ namespace Arena
         WarhornVolley,  // WarhornVolley: the DPS Knight's Warhorn Volley, sent once at the cast (Pos = where they stood, Pos2 = the lane's far end, Radius = their id, Color.A = the lane's half width / 1000, Dur = Game.VolFxDur; Core/WarhornVolley.cs, Game/WarhornVolleyLook.cs);
         WindCatch,
         WindWave,
+        WinterfallBack,  // the hurled Frost Lance spinning home (Pos = where it stood, Pos2.X = its owner, Radius = its reach; Core/Winterfall.cs)
         WispNova,
         WwBurst,
         WwSplash,
@@ -607,15 +607,15 @@ namespace Arena
         FortressRaise,
         Freeze,
         FrostBackhand,
+        FrostBloom,
         FrostBreak,
-        FrostCrescent,  // The Frost Lance (FrostSoundBank.cs): the chain's five steps (the slam's swing, then its landing), a freeze, a shatter, a parry; breaking the lance, Absolute Zero's charge, wave and shatter. Sent.
+        FrostCrescent,  // The Frost Lance (FrostSoundBank.cs): the chain's four steps (the quake's wind-up, then its stamp), a crystal bursting, a freeze, a shatter, a parry breaking the lance. Sent.
         FrostFan,
         FrostFreeze,
         FrostNovaBurst,
         FrostShatter,
         FrostSlam,
         FrostSlamWind,
-        FrostWaltz,
         FtBallForm,  // a stream weapon's stream breaking off into a ball (FlameStreamSoundBank.cs)
         FtFireBurst,
         FtFireLoop,  // the Flamethrower's stream (a loop)
@@ -1199,6 +1199,10 @@ namespace Arena
         WindLance,
         WindRing,
         WindTempest,
+        WinterfallBack,
+        WinterfallBurst,
+        WinterfallLand,
+        WinterfallThrow,  // The Frost Lance hurled, landing, bursting, on its way home (FrostSoundBank.cs). Sent.
         WispRise,
         WispSend,
         WolfBark,
@@ -1212,9 +1216,6 @@ namespace Arena
         WyvernBreath,
         WyvernRise,
         WyvernRoar,
-        ZeroCharge,
-        ZeroShatter,
-        ZeroWave,
         ZombieBurst,
         ZombieGrab,
         ZombieGroan,  // Zombie Infection (Zombies.cs; SoundBank.cs recipes): a groan now and then, getting back up, spit, a grab, a scream, a burst, a mend.
@@ -1735,12 +1736,10 @@ namespace Arena
         public float BbLock, BbIdle, BbBlockT; // host: until the Brace can rise again, since it dropped (Ram drains after BbRamHold), until a block can sound again
         public float BbSwingT = 5f, BbSwingDur;  // host: since the last chain step and its length (the guard narrows while it plays)
         public int BbStored;                   // host: shots soaked since the last bash (the shards a full bash throws)
-        public int FlStep;                     // Frost Lance: the chain's next step, 0-4 (host; FrostLance.cs)
+        public int FlStep;                     // Frost Lance: the chain's next step, 0-3 (host; FrostLance.cs)
         public float FlIdle;                   // Frost Lance: since the last step (host: FlComboReset starts the chain over)
         public bool FlRime;                    // Frost Lance: a perfect parry primed the Rime Counter (replicated: the glow)
-        public float FlZeroT, FlZeroCd;        // Frost Lance: Absolute Zero playing (counts down from ZeroDur), its cooldown (replicated)
-        public V2 FlZeroAt;                    // host: where Absolute Zero was cast
-        public int FlZeroStage;                // host: Absolute Zero's waves gone (0, 1, 2)
+        public float WinterfallReadyAt;        // Frost Lance: host: when it can be hurled again, on the host clock (Winterfall.cs)
         public float BlastTideCd;              // Blood Blast: Crimson Tide's cooldown (host; BloodBlast.cs)
         public byte BlastStep;                 // Blood Blast: the chain's last step, 1-6 (0: none yet; host; BloodBlast.cs)
         public int WcStep;                     // Wind Clash: the combo's next step, 0-3 (host; WindClash.cs)
@@ -1932,7 +1931,7 @@ namespace Arena
         public float FlourishAt, StaticIdleT;  // host: Flourish's last hit (RunTime); Static Charge: seconds without firing (BossPerks2.cs)
         public readonly AbilitySlot[] Slots = { new AbilitySlot(), new AbilitySlot(), new AbilitySlot(), new AbilitySlot(), new AbilitySlot() };  // Upgrades.SlotCount
 
-        public float Speed => Def.Speed * Stats.SpeedMult * Game.MomentumMult(this) * Defs.KitSpeedMult(Kit) * (AdrenalineT > 0f ? Game.AdrenalineSpeed : 1f) * (OverchargeT > 0f ? Game.OverchargeMove : 1f) * (Game.Supplied(this) ? Game.SupplyMove : 1f) * Game.GustMult(GustT) * (DashT > 0f ? Game.HealDashSpeed : 1f) * (SwiftT > 0f ? Game.HolySwiftMult : 1f) * (CaltropT > 0f ? Game.CaltropSpeed : 1f) * (HarvestHold > 0f ? Game.HarvestSlow : 1f) * (RepelPull ? Game.RepelPullSelfSlow : 1f) * (RapierGuard ? Game.RapierStanceSlow : 1f) * (KusariWhirl ? Game.KusariWhirlSlow : 1f) * (NunGuard ? Game.NunGuardSlow : 1f) * (NodStance == 1 && Weapon.Id == WeaponId.Nodachi ? Game.NodGuardSlow : 1f) * (VgStance == 1 && Weapon.Id == WeaponId.Vowguard ? Game.VgSanctSlow : 1f) * (JuggT > 0f ? Game.JuggSlow : 1f) * Game.ColSpeed(this) * Game.GolSpeed(this) * Game.SpSpeed(this) * Game.BoltSpeed(this) * Game.GlvSpeed(this) * Game.ExcSpeed(this) * Game.RodentSpeed(this) * Game.RavagerSpeed(this) * Game.BoilSpeedMult(this) * (TankT > 0f ? Game.TankSlow : 1f) * (Game.RocketOn(this) ? Game.RocketSlow : 1f) * (Game.FoamOn(this) ? Game.FoamSlow : 1f) * (WcTempestT > 0f ? Game.TempestSlow : 1f) * (FlZeroT > Game.ZeroDur - Game.ZeroCharge ? Game.ZeroSlow : 1f) * (TitheClock > 0f ? Game.TitheSlow : 1f) * (BbBrace ? Game.BraceSlow : 1f) * (HbRend ? Game.RendSlow : 1f) * (ShardGuard ? Game.ShardGuardSlow : 1f) * (TpLaserT > 0f ? Game.TpLaserSlow : 1f) * (Game.EnergyDrinkOn(this) ? Game.EnergySpeed : 1f) * (PvpSlowT > 0f ? PvpSlowMult : 1f) * Game.FpSpeed(this) * Game.ApSpeed(this) * Game.SacSpeedOf(this) * Game.StaticRushSpeed(this) * Game.EyeSpeed(this) * (TtCharging ? Game.TtChargeSlow : 1f) * (TtTailT > 0f ? Game.TtTailSpeed : 1f) * Game.CrMoveMult(this) * Game.OmSpeed(this);
+        public float Speed => Def.Speed * Stats.SpeedMult * Game.MomentumMult(this) * Defs.KitSpeedMult(Kit) * (AdrenalineT > 0f ? Game.AdrenalineSpeed : 1f) * (OverchargeT > 0f ? Game.OverchargeMove : 1f) * (Game.Supplied(this) ? Game.SupplyMove : 1f) * Game.GustMult(GustT) * (DashT > 0f ? Game.HealDashSpeed : 1f) * (SwiftT > 0f ? Game.HolySwiftMult : 1f) * (CaltropT > 0f ? Game.CaltropSpeed : 1f) * (HarvestHold > 0f ? Game.HarvestSlow : 1f) * (RepelPull ? Game.RepelPullSelfSlow : 1f) * (RapierGuard ? Game.RapierStanceSlow : 1f) * (KusariWhirl ? Game.KusariWhirlSlow : 1f) * (NunGuard ? Game.NunGuardSlow : 1f) * (NodStance == 1 && Weapon.Id == WeaponId.Nodachi ? Game.NodGuardSlow : 1f) * (VgStance == 1 && Weapon.Id == WeaponId.Vowguard ? Game.VgSanctSlow : 1f) * (JuggT > 0f ? Game.JuggSlow : 1f) * Game.ColSpeed(this) * Game.GolSpeed(this) * Game.SpSpeed(this) * Game.BoltSpeed(this) * Game.GlvSpeed(this) * Game.ExcSpeed(this) * Game.RodentSpeed(this) * Game.RavagerSpeed(this) * Game.BoilSpeedMult(this) * (TankT > 0f ? Game.TankSlow : 1f) * (Game.RocketOn(this) ? Game.RocketSlow : 1f) * (Game.FoamOn(this) ? Game.FoamSlow : 1f) * (WcTempestT > 0f ? Game.TempestSlow : 1f) * (TitheClock > 0f ? Game.TitheSlow : 1f) * (BbBrace ? Game.BraceSlow : 1f) * (HbRend ? Game.RendSlow : 1f) * (ShardGuard ? Game.ShardGuardSlow : 1f) * (TpLaserT > 0f ? Game.TpLaserSlow : 1f) * (Game.EnergyDrinkOn(this) ? Game.EnergySpeed : 1f) * (PvpSlowT > 0f ? PvpSlowMult : 1f) * Game.FpSpeed(this) * Game.ApSpeed(this) * Game.SacSpeedOf(this) * Game.StaticRushSpeed(this) * Game.EyeSpeed(this) * (TtCharging ? Game.TtChargeSlow : 1f) * (TtTailT > 0f ? Game.TtTailSpeed : 1f) * Game.CrMoveMult(this) * Game.OmSpeed(this);
         public float BarrierRadius => Game.BarrierRadius * Stats.BarrierRadiusMult;
         public float AuraRange => Game.AuraRange * Stats.AuraRangeMult;
     }

@@ -167,7 +167,12 @@ namespace Arena
             LobbyKit.Spaced(LobbyPartyLabel, "PARTY (" + session.Lobby.Count + "/" + Session.MaxPlayers + ")", 11, CrtStyle.Head, TextAnchor.MiddleLeft, 1.56f);  // small teal caps, like the other headings
             float y = PartyTop;
             int slot = 0;
-            foreach (var e in session.Lobby.Values)
+            if (steamOpen)  // the Steam invite list in the cards' place (SteamUi.cs)
+            {
+                DrawSteamInvite(new Rect(lx, y, lw, PartyCardH + (PartySlotH + PartyGap) * (Session.MaxPlayers - 1)));
+                y += PartyCardH + (PartySlotH + PartyGap) * (Session.MaxPlayers - 1) + PartyGap;
+            }
+            else foreach (var e in session.Lobby.Values)
             {
                 float ch = slot == 0 ? PartyCardH : PartySlotH;  // the first card is a little taller (the mockup's 84 and 80)
                 var cardR = new Rect(lx, y, lw, ch);
@@ -176,7 +181,7 @@ namespace Arena
                 LobbyGlowBox(cardR);
                 y += ch + PartyGap;
             }
-            for (; slot < Session.MaxPlayers; slot++)
+            for (; slot < Session.MaxPlayers && !steamOpen; slot++)
             {
                 DrawOpenSlot(new Rect(lx, y, lw, PartySlotH), slot, t);
                 LobbyGlowBox(new Rect(lx, y, lw, PartySlotH));
@@ -474,7 +479,7 @@ namespace Arena
             ascOpen = -1;
             ascEquipPick = -1;
             ascBuyRect = ascEquipRects[0] = ascEquipRects[1] = default(Rect);
-            connInfoOpen = false;
+            connInfoOpen = steamOpen = false;
             showcaseMenuOpen = showcaseHueDrag = false;
             showcasePaused = showcaseSlow = false;
             botNameFor = -1;
@@ -492,6 +497,7 @@ namespace Arena
         {
             if (ascOpen >= 0) { ascOpen = -1; return true; }
             if (connInfoOpen) { connInfoOpen = false; return true; }
+            if (steamOpen) { steamOpen = false; return true; }
             if (showcaseMenuOpen) { showcaseMenuOpen = showcaseHueDrag = false; return true; }
             return false;
         }
@@ -605,15 +611,17 @@ namespace Arena
                 partyBots.SetStyle(bot, (BotStyle)(((int)style + 1) % 4));
         }
 
-        /// An empty seat: a dashed frame, "OPEN SLOT" and (for the host, while there is room) the "+ ADD A BOT" key.
+        /// An empty seat: a dashed frame, "OPEN SLOT" and the host's keys: "+ INVITE" (Steam friends, SteamUi.cs) and, while there is room, "+ ADD A BOT".
         void DrawOpenSlot(Rect r, int slot, float t)
         {
             bool calm = fxReduced;
             Ui.Fill(r, CrtStyle.Ink.WithAlpha(0.015f));
             CrtKit.Dashed(r, 1f, CrtStyle.Ink.WithAlpha(0.2f));  // faded: an empty seat should sit back
             bool canAdd = partyBots.CanAdd(session);
-            LobbyKit.Spaced(new Rect(r.x, r.y + (canAdd ? 8f : 0f), r.width, canAdd ? 26f : r.height), "OPEN SLOT", 14, CrtStyle.Dim.WithAlpha(0.5f), TextAnchor.MiddleCenter, 1.7f);
-            if (canAdd && DkKey(new Rect(r.center.x - 75f, r.y + 40f, 150f, 30f), "+ ADD A BOT", false, calm, size: 13, minSize: 10))
+            LobbyKit.Spaced(new Rect(r.x, r.y + (session.IsHost ? 8f : 0f), r.width, session.IsHost ? 26f : r.height), "OPEN SLOT", 14, CrtStyle.Dim.WithAlpha(0.5f), TextAnchor.MiddleCenter, 1.7f);
+            if (session.IsHost && DkKey(new Rect(canAdd ? r.center.x - 155f : r.center.x - 75f, r.y + 40f, 150f, 30f), "+ INVITE", false, calm, size: 13, minSize: 10))
+                OpenSteamInvite();
+            if (canAdd && DkKey(new Rect(r.center.x + 5f, r.y + 40f, 150f, 30f), "+ ADD A BOT", false, calm, size: 13, minSize: 10))
                 partyBots.Add(session);  // a bot takes the slot and plays with you
         }
 

@@ -15,7 +15,7 @@ partial class Shot {
   /// MODELTURN=<rad> their facing (default toward you); MODELAGE=<0-1> how far through its life a zone is.
   /// shots: every bullet kind halfway through its flight; cards: a chest card of each LootKind, turning.
   /// HEROFIRE=<s> (with MODELSHEET=players): each of them holding Fire that long, for their weapons mid-swing; HEROALT=<s>: Alt pressed then. HEROREST=<s>: that long with nothing held, for what takes a moment to settle.
-  /// MODELPOSE=<walk,way<units of ground into its stride>,wind,wind<how far, 0-1>,lob<s into its throw>,stomp<s from lifting its foot>,p<phase>,into<s into that phase>,y<rad turned>,l<Larder stage>,t<its time left>,h<health 0-1>,s<SeenT>,v<variant>,<field of a boss's state>=<value>> (a list's: Rings=Warn@0.2/Radius@60/Center@0*0, one more in it),r<radius>, or one's own after its name (Colossus~Stage=LastStand~ChargeLeft=1): the enemies caught walking (step by their place in the sheet), winding up, ...
+  /// MODELPOSE=<walk,way<units of ground into its stride>,wind,wind<how far, 0-1>,shot<s since a Grunt fired>,lob<s into its throw>,stomp<s from lifting its foot>,p<phase>,into<s into that phase>,y<rad turned>,l<Larder stage>,t<its time left>,h<health 0-1>,s<SeenT>,v<variant>,<field of a boss's state>=<value>> (a list's: Rings=Warn@0.2/Radius@60/Center@0*0, one more in it),r<radius>, or one's own after its name (Colossus~Stage=LastStand~ChargeLeft=1): the enemies caught walking (step by their place in the sheet), winding up, ...
   /// e.g. MODELSHEET=enemies VIEW=3d NINJA=0 ZOOM=1.6 CAMAT=640,360 shot.sh x hud -50 9 1 (the Devourer's open arena); bosses only when named
   static void HeroFire(Player me) {
     if (Environment.GetEnvironmentVariable("HEROOLD") == "1") ArenaApp.HeroBlender = false;  // HEROOLD=1: the players and their weapons built in code (HeroBlender.cs)
@@ -45,6 +45,7 @@ partial class Shot {
     if (Environment.GetEnvironmentVariable("PENUMBRALOLD") == "1") ArenaApp.PenumbralBlender = false;  // PENUMBRALOLD=1: the same for the Eclipse's faction (PenumbralBlender.cs)
     if (Environment.GetEnvironmentVariable("CULTOLD") == "1") ArenaApp.CultBlender = false;  // CULTOLD=1: the same for the Twin Reapers' cult (CultBlender.cs)
     if (Environment.GetEnvironmentVariable("INFALLOLD") == "1") ArenaApp.InfallBlender = false;  // INFALLOLD=1: the same for the Singularity's faction (InfallBlender.cs)
+    if (Environment.GetEnvironmentVariable("BASICOLD") == "1") ArenaApp.BasicBlender = false;  // BASICOLD=1: the same for the basic enemies, the Grunt so far (BasicBlender.cs)
     if (Environment.GetEnvironmentVariable("SQUALLOLD") == "1") ArenaApp.SquallBlender = false;  // SQUALLOLD=1: the same for the Storm Herald's faction (SquallBlender.cs)
     if (Environment.GetEnvironmentVariable("COURTOLD") == "1") ArenaApp.CourtBlender = false;  // COURTOLD=1: the same for the Duelist's faction (CourtBlender.cs)
     if (Environment.GetEnvironmentVariable("QUARRYOLD") == "1") ArenaApp.QuarryBlender = false;  // QUARRYOLD=1: the same for the Colossus's faction (QuarryBlender.cs)
@@ -115,6 +116,10 @@ partial class Shot {
               float far = float.Parse(pose.Substring(4), ic); var lunge = new object[] { e, 0f, 0f, false }; e.Winding = true;
               bool lunger = (bool)typeof(ArenaApp).GetMethod("LungeInfo", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).Invoke(null, lunge);
               ((Dictionary<int, float>)typeof(ArenaApp).GetField(lunger ? "laneSince" : "aimSince", f2).GetValue(app))[e.Id] = g.AnimT - far * (lunger ? (float)lunge[1] : Game.WindUpOf(e.Type));
+            }
+            else if (pose.StartsWith("shot")) {  // (a Grunt so many seconds after it fired: BasicBlender.cs)
+              var gun = typeof(ArenaApp).GetMethod("GruntGunOf", f2).Invoke(app, new object[] { e });
+              gun.GetType().GetField("ShotT").SetValue(gun, g.AnimT - float.Parse(pose.Substring(4), ic));
             }
             else if (pose.StartsWith("lob"))  // (a lobber so many seconds into its throw, which it lets go after 1)
               g.Effects.Add(new Effect { Kind = FxKind.GasLob, Pos = at + V2.FromAngle(e.Facing) * 300f, Pos2 = new V2(e.Id, 1f), Radius = 50f, Dur = 2f, T = float.Parse(pose.Substring(3), ic) });

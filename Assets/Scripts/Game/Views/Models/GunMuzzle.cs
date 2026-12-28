@@ -5,13 +5,14 @@ namespace Arena
 {
     /// Shots leave the gun in the 3D view: Core starts a round on the body's edge, on its centre line, which from above is under the
     /// barrel; in 3D the gun is held out to the right at chest height, so the round is drawn leaving its barrel instead. Drawing
-    /// only (hits, damage and the network never see it), and Top-down is never touched.
+    /// only (hits, damage and the network never see it). Top-down has it for the Scattergun, Flak Cannon and Riot Repeater alone (MarkFlatTip).
     ///   tips     each gun marks where its barrel ends as it is drawn (MarkGunTip: Soldier3D.cs, Engineer3D.cs, the Callings' guns in
     ///            CharacterModels.cs), kept relative to the body and its aim; GunTipOf is where that is now
     ///   rounds   the first time a gun's own round (LeavesGun) is seen it takes the way from its real start to the tip (GunShotOf) and
     ///            eases off it over its first GunEase px: ShotShown and GunRise, for the round (DrawStandingShot), its glow, trail and light
     ///   flashes  a shot's sparks, smoke, rings and brass start at the tip (ShotMuzzle), at its height (Part.Z, from partZ): PvStandPart
     ///            lifts each one off the floor; a casing falls to it
+    ///   foes     a Grunt's rounds leave the three barrels of its blaster the same way (GruntShotOf, BasicBlender.cs)
     ///   beam     the Railgun's beam runs at the rails' height from their end (RailBeamLook.cs)
     /// Preview: `SCATFIRE=<seconds since the shot> FIREW=<weapon> VIEW=3d ZOOM=4 shot.sh x hud`.
     public partial class ArenaApp
@@ -21,41 +22,75 @@ namespace Arena
         const float GunRingMost = 1.5f;  // a shot's ring stands up in 3D: at most this many times the gun's height
         const float GunTipReach = 90f;   // px: a round that starts further than this from the tip came from something else
 
-        struct GunTip { public WeaponId Gun; public float Along, Across, Z; }  // along the aim, to its right, off the floor (px)
-        readonly Dictionary<int, GunTip> gunTips = new Dictionary<int, GunTip>();  // by player id * 2 + gun (0: a second one, on the left; 1: the right hand's)
+        struct GunTip { public WeaponId Gun; public float Along, Across, Z; public bool Flat; }  // along the aim, to its right, off the floor (px); Flat: Top-down's
 
-        struct GunShotSeen { public V2 Tip, Off; public float Z, Ease; }  // Off: from the round's real start to the tip; Ease: seconds until it is off it
-        readonly Dictionary<int, GunShotSeen> gunShots = new Dictionary<int, GunShotSeen>();  // by bullet id
+        struct GunShotSeen { public V2 Tip, Off; public float Z, Ease, Born; }  // Off: from the round's real start to the tip; Ease: seconds until it is off it, from Born (its age then)
         readonly List<int> gunShotGone = new List<int>();
-        Game gunGame;  // whose tips and rounds these are
+
+        /// What is known of one game's guns. The lobby draws two in a frame (its own figures and the preview's), so each keeps its own.
+        class GunBook
+        {
+            public Game Of;
+            public readonly Dictionary<int, GunTip> Tips = new Dictionary<int, GunTip>();  // by player id * 3 + gun (0: a second one, on the left; 1: the right hand's; 2: the Grenade Launcher's as it fires, tilted up)
+            public readonly Dictionary<int, GunShotSeen> Shots = new Dictionary<int, GunShotSeen>();  // by bullet id
+            public readonly Dictionary<int, GruntGun> Grunts = new Dictionary<int, GruntGun>();  // by enemy id (BasicBlender.cs)
+        }
+        readonly List<GunBook> gunBooks = new List<GunBook>();  // the last used first
+        const int GunBooksMost = 4;
 
         V2 shotShift;  // the round being drawn: how far off its real place it is drawn now (DrawStandingShot)
         float partZ;  // over 0: particles added now start this far off the floor in the 3D view (AddPart, Juice.cs)
 
         bool In3D => viewNow == ViewMode.ThreeD;
 
+        /// The book of the game being drawn.
+        GunBook Guns
+        {
+            get
+            {
+                int i = 0;
+                while (i < gunBooks.Count && gunBooks[i].Of != game)
+                    i++;
+                if (i == 0 && gunBooks.Count > 0)
+                    return gunBooks[0];
+                var book = i < gunBooks.Count ? gunBooks[i] : new GunBook { Of = game };
+                if (i < gunBooks.Count)
+                    gunBooks.RemoveAt(i);
+                else if (gunBooks.Count == GunBooksMost)
+                    gunBooks.RemoveAt(GunBooksMost - 1);  // (an old preview, the last run)
+                gunBooks.Insert(0, book);
+                return book;
+            }
+        }
+
         /// The gun just drawn ends at `w` (arena x, y; z up).
         void MarkGunTip(Player p, int gun, Vector3 w)
         {
             if (!In3D || DodgeK(p, out _, out _))
                 return;  // (upside down in a roll: its shots keep to where the barrel was)
-            if (gunGame != game)
-            {
-                gunGame = game;
-                gunTips.Clear();
-                gunShots.Clear();
-            }
-            V2 d = new V2(w.x, w.y) - p.Disp, f = V2.FromAngle(p.Aim);
-            gunTips[p.Id * 2 + gun] = new GunTip { Gun = p.Weapon.Id, Along = d.Dot(f), Across = f.X * d.Y - f.Y * d.X, Z = w.z };
+            PutGunTip(p, gun, w, false);
         }
 
-        /// Where `p`'s gun ends in the 3D view and how high that is; false: not in 3D, not drawn yet, or poking through a wall.
+        /// Top-down: the flat gun just drawn ends at `at`.
+        void MarkFlatTip(Player p, V2 at)
+        {
+            if (viewNow == ViewMode.TopDown)
+                PutGunTip(p, 1, new Vector3(at.X, at.Y, 0f), true);
+        }
+
+        void PutGunTip(Player p, int gun, Vector3 w, bool flat)
+        {
+            V2 d = new V2(w.x, w.y) - p.Disp, f = V2.FromAngle(p.Aim);
+            Guns.Tips[p.Id * 3 + gun] = new GunTip { Gun = p.Weapon.Id, Along = d.Dot(f), Across = f.X * d.Y - f.Y * d.X, Z = w.z, Flat = flat };
+        }
+
+        /// Where `p`'s gun ends and how high that is (0 in Top-down); false: its end isn't marked in this view, not drawn yet, or poking through a wall.
         bool GunTipOf(Player p, int gun, out V2 at, out float z)
         {
             at = V2.Zero;
             z = 0f;
             GunTip k;
-            if (!In3D || gunGame != game || p.Weapon == null || !gunTips.TryGetValue(p.Id * 2 + gun, out k) || k.Gun != p.Weapon.Id)
+            if (p.Weapon == null || !Guns.Tips.TryGetValue(p.Id * 3 + gun, out k) || k.Gun != p.Weapon.Id || (k.Flat ? viewNow != ViewMode.TopDown : !In3D))
                 return false;
             V2 f = V2.FromAngle(p.Aim);
             at = p.Disp + f * k.Along + new V2(-f.Y, f.X) * k.Across;
@@ -104,22 +139,40 @@ namespace Arena
             return false;
         }
 
-        /// A round that left a drawn gun in the 3D view; false: draw it where it is.
+        /// Its rounds are first drawn right at the barrel's end, however far they have flown by the frame that shows them (big, slow
+        /// rounds: a step ahead of the gun shows).
+        static bool StartsAtTip(WeaponId id) => id == WeaponId.FlakCannon || id == WeaponId.RiotRepeater;
+
+        /// A round that left a drawn gun; false: draw it where it is.
         bool GunShotOf(Bullet b, out GunShotSeen g)
         {
             g = default(GunShotSeen);
-            if (b.Owner <= 0 || !In3D || gunGame != game)
+            if (!In3D && viewNow != ViewMode.TopDown)
                 return false;
+            var gunShots = Guns.Shots;
             if (gunShots.TryGetValue(b.Id, out g))
                 return true;
-            float age = b.Life0 - b.Life, speed = b.Vel.Length;
-            Player p;
-            if (age > GunShotFresh || speed < 1f || !game.Players.TryGetValue(b.Owner, out p) || p.Weapon == null || !LeavesGun(p.Weapon.Id, b.Kind))
+            float age = b.Life0 - b.Life, speed = b.Vel.Length, z;
+            if (age > GunShotFresh || speed < 1f)
                 return false;
-            V2 f = V2.FromAngle(p.Aim), from = b.Pos - b.Vel * Mathf.Max(0f, age), d = from - p.Pos, tip;
-            float z;
-            if (b.Vel.Dot(f) <= 0f || !GunTipOf(p, TwoGuns(p.Weapon.Id) && f.X * d.Y - f.Y * d.X < 0f ? 0 : 1, out tip, out z) || tip.DistanceTo(from) > GunTipReach)
-                return false;
+            V2 from = b.Pos - b.Vel * Mathf.Max(0f, age), tip;
+            bool atTip = false;
+            if (b.Owner <= 0)
+            {
+                if (!In3D || !GruntShotOf(b, from, out GunTip foe, out tip))  // (a Grunt's blaster, BasicBlender.cs; other enemies' start at their edge)
+                    return false;
+                z = foe.Z;
+            }
+            else
+            {
+                Player p;
+                if (!game.Players.TryGetValue(b.Owner, out p) || p.Weapon == null || !LeavesGun(p.Weapon.Id, b.Kind))
+                    return false;
+                V2 f = V2.FromAngle(p.Aim), d = from - p.Pos;
+                if (b.Vel.Dot(f) <= 0f || !GunTipOf(p, TwoGuns(p.Weapon.Id) && f.X * d.Y - f.Y * d.X < 0f ? 0 : 1, out tip, out z) || tip.DistanceTo(from) > GunTipReach)
+                    return false;
+                atTip = StartsAtTip(p.Weapon.Id);
+            }
             if (gunShots.Count > 256)  // forget the rounds that are gone
             {
                 gunShotGone.Clear();
@@ -129,7 +182,8 @@ namespace Arena
                 foreach (int id in gunShotGone)
                     gunShots.Remove(id);
             }
-            g = new GunShotSeen { Tip = tip, Off = tip - from, Z = z, Ease = (GunEase + tip.DistanceTo(from)) / speed };
+            V2 off = tip - (atTip ? b.Pos : from);
+            g = new GunShotSeen { Tip = tip, Off = off, Z = z, Ease = (GunEase + off.Length) / speed, Born = atTip ? age : 0f };
             gunShots[b.Id] = g;
             return true;
         }
@@ -137,7 +191,7 @@ namespace Arena
         /// How much of its way from the tip a round still has (1 as it leaves, 0 once it is on its real path).
         static float GunShotLeft(Bullet b, GunShotSeen g)
         {
-            float k = Mathf.Clamp01((b.Life0 - b.Life) / g.Ease);
+            float k = Mathf.Clamp01((b.Life0 - b.Life - g.Born) / g.Ease);
             return 1f - k * k * (3f - 2f * k);
         }
 
@@ -152,14 +206,14 @@ namespace Arena
         float GunRise(Bullet b, float z)
         {
             GunShotSeen g;
-            return GunShotOf(b, out g) ? (g.Z - z) * GunShotLeft(b, g) : 0f;
+            return In3D && GunShotOf(b, out g) ? (g.Z - z) * GunShotLeft(b, g) : 0f;
         }
 
         /// The height a gun's round is drawn at in the 3D view (0: not one, or another view).
         float GunShotZ(Bullet b)
         {
             GunShotSeen g;
-            if (!GunShotOf(b, out g))
+            if (!In3D || !GunShotOf(b, out g))
                 return 0f;
             float z = GunShotArc(b, out float arc) ? Mathf.Max(3f, b.Radius) + arc : PvShotLift;
             return z + (g.Z - (z - arc)) * GunShotLeft(b, g);
@@ -206,12 +260,14 @@ namespace Arena
         void StandingShotGlow(Bullet b)
         {
             GunShotSeen g;
+            V2 real = b.Pos, at = ShotShown(b);
             if (!Pv3D || !GunShotOf(b, out g))
             {
-                ShotGlow(b);  // ShotLooks.cs
+                b.Pos = at;  // (Top-down: on its way from the barrel too)
+                try { ShotGlow(b); }  // ShotLooks.cs
+                finally { b.Pos = real; }
                 return;
             }
-            V2 real = b.Pos, at = ShotShown(b);
             PvStandSprite(at, 0f, GunShotZ(b));
             GunShotArc(b, out float arc);
             b.Pos = at + new V2(0f, arc);  // (ShotGlow draws a lobbed one that much higher up the screen)

@@ -62,10 +62,12 @@ namespace Arena
             var p = PwPose(role, kit, weapon, aim);
             int keep = emoteBodyFor;
             emoteBodyFor = emote;
+            PvAloft(FloatLift(p, t));  // (Footsteps.cs)
             PvStandPlayer(p);
             DrawPlayer(p, t, true);
             DrawHeld(p, t);
             PvFloor();
+            PvAloft(0f);
             emoteBodyFor = keep;
         }
 
@@ -122,7 +124,7 @@ namespace Arena
             PvFloor();
         }
 
-        /// The skin picker's stage in 3D: whoever holds the weapon, firing a stream in the skin's tint, or dancing the Twin Blades' waltz.
+        /// The skin picker's stage in 3D: whoever holds the weapon, firing a stream in the skin's tint, or playing the Twin Blades' chain.
         void PwDrawSkin(WeaponDef weapon, WeaponSkinDef shown, Role role, Kit kit, int choice, float t)
         {
             bool twin = weapon != null && weapon.Id == WeaponId.TwinBlades;
@@ -135,10 +137,23 @@ namespace Arena
             if (twin)
             {
                 var p = PwPose(role, kit, choice, aim);
+                bool chicken = shown != null && shown.Id == Expertise.RubberChicken;
+                chickenShown = chicken;
+                p.Combo = TmChainAt(KtClock);
                 PvStandPlayer(p);
                 DrawPlayer(p, t, true);
                 PvReliefWeapon(p);
-                DrawTwinSkinPreview(shown != null && shown.Id == Expertise.RubberChicken, t, aim);
+                if (TmSabres(p))  // (TwinMoves.cs)
+                {
+                    PvFloor();
+                    EfBegin(p.Disp);
+                    TmTrails(KtOf(p), false);
+                    EfEnd();
+                }
+                else
+                    DrawTwinSkinPreview(chicken, t, aim);
+                p.Combo = 0;
+                chickenShown = false;
                 PvFloor();
                 return;
             }

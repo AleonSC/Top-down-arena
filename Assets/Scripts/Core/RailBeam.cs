@@ -5,16 +5,16 @@ namespace Arena
 {
     /// The Soldier DPS's Railgun (from Docs/Mockups/railgun-rework.html).
     ///   Fire: hold to charge, let go to fire (a ChargeWeapon, like the Mender's Bow: BowCharge, BowPerfect). The shot is
-    ///     an instant beam that ricochets off the arena's edge, walls and pillars (RailBounces: 1 for a tap, 3 at full),
+    ///     an instant beam that ricochets once (RailBounces) off the arena's edge, a wall or a pillar,
     ///     hitting each enemy once along the whole line. The charge sets its damage (RailDamage), width (RailWidth) and
     ///     how many enemies it passes (RailPierce, every one from RailPierceAllAt). A perfect release hits RailPerfectBonus
     ///     harder. From RailPathMin charge it leaves the line charged (the ion trail, KitWeapons.cs) for RailPathTime.
-    ///     Each shot heats the gun (RailHeatGain, up to RailHeatMax; Player.RailHeat). Multishot: one more bounce per extra
-    ///     projectile, and 12% harder.
+    ///     Each shot heats the gun (RailHeatGain, up to RailHeatMax; Player.RailHeat). Multishot: 25% harder per extra
+    ///     projectile.
     ///   Alt (Msg.WeaponDash WeaponAlt.HeatDump): Heat Dump. With at least DumpMin heat, empties the meter into a cone of fire in
     ///     front of you (DumpHalf either side of your aim): a hit, a burn and a shove that all grow with the heat dumped,
     ///     and it slows what it burns. DumpCd between dumps.
-    /// Looks: FxKind.RailBeam (one per stretch of the beam) and FxKind.HeatDump in Game/RailBeamLook.cs; the gun and the
+    /// Looks: FxKind.RailBeam (one per stretch of the beam) and FxKind.HeatDump in Game/RailBeamLook.cs (the 3D shot: RailBeam3D.cs); the gun and the
     /// heat gauge in Game/DpsGunLooks.cs.
     public partial class Game
     {
@@ -24,9 +24,10 @@ namespace Arena
         public const float RailPierceAllAt = 0.7f;  // from this charge the beam passes every enemy
         public const float RailPathMin = 0.25f;     // below this charge, no charged path
         public const float RailPathPerfect = 2f;    // a perfect shot's path lasts this long
-        public const float RailReachMax = 4000f;    // the whole line, bounces and all, at most
-        public const float RailBeamFx = 0.32f;      // the beam's flash (the charged path is drawn on after it)
-        public const float RailExtraDmg = 0.12f;    // each extra projectile: 12% harder (and one more bounce)
+        public const int RailBounces = 1;           // however long the charge, whatever the upgrades
+        public const float RailReachMax = 4000f;    // the whole line, bounce and all, at most
+        public const float RailBeamFx = 0.45f;      // the beam's flash (the charged path is drawn on after it)
+        public const float RailExtraDmg = 0.25f;    // each extra projectile: 25% harder
         public const float RailHeatMax = 100f, RailHeatTap = 5f, RailHeatFull = 20f, RailHeatPerfect = 5f;
 
         public const float DumpMin = 10f, DumpCd = 0.8f, DumpHalf = 0.61f;  // the cone is 70 degrees
@@ -42,7 +43,6 @@ namespace Arena
         public static float RailDamage(float c) => RailDmgTap + (RailDmgFull - RailDmgTap) * (float)Math.Pow(MathX.Clamp01(c), 1.2);
         public static float RailWidth(float c) => RailWideTap + (RailWideFull - RailWideTap) * (float)Math.Pow(MathX.Clamp01(c), 1.5);
         public static int RailPierce(float c) => c >= RailPierceAllAt ? 999 : 2 + (int)(c * 2.5f);
-        public static int RailBounces(float c, int extra) => 1 + (int)(MathX.Clamp01(c) * 2f + 0.2f) + extra;
         public static float RailPathTime(float c, bool perfect) => c < RailPathMin ? 0f : perfect ? RailPathPerfect : 0.55f + 0.95f * c;
         public static float RailPathDps(float c) => 15f + 15f * c;
         public static float RailHeatGain(float c, bool perfect) => RailHeatTap + (RailHeatFull - RailHeatTap) * c * c + (perfect ? RailHeatPerfect : 0f);
@@ -70,10 +70,10 @@ namespace Arena
         {
             float c = BowCharge(p, p.BowShotDraw);
             bool perfect = BowPerfect(p, p.BowShotDraw);
-            dmg *= 1f + RailExtraDmg * extra;  // (Multishot: harder, and a bounce more)
+            dmg *= 1f + RailExtraDmg * extra;  // (Multishot)
             float hit = RailDamage(c) * (perfect ? RailPerfectBonus : 1f) * dmg;
             float width = RailWidth(c) * p.Stats.ShotSizeMult, half = width * 0.5f;  // (Magnum Rounds)
-            int pierce = RailPierce(c) + p.Stats.Pierce, bounces = RailBounces(c, extra), passed = 0;
+            int pierce = RailPierce(c) + p.Stats.Pierce, passed = 0;
             float path = RailPathTime(c, perfect);
             path = path > 0f ? path + p.Stats.RailTrailBonus : 0f;  // (Supercharge: longer, hotter)
             float pathDps = RailPathDps(c) * dmg * p.Stats.RailBurnMult;
@@ -83,7 +83,7 @@ namespace Arena
             V2 from = muzzle;
             float left = RailReachMax;
             RailShots++;
-            for (int seg = 0; seg <= bounces && left > 1f; seg++)
+            for (int seg = 0; seg <= RailBounces && left > 1f; seg++)
             {
                 RailCast(from, dir, left, out float len, out V2 normal);
                 float end = len;
@@ -122,7 +122,7 @@ namespace Arena
                 if (path > 0f)
                     RailPath(p.Id, from, dir, end, path, pathDps, half);
                 left -= end;
-                if (stopped || seg == bounces)
+                if (stopped || seg == RailBounces)
                     break;
                 dir = dir - normal * (2f * dir.Dot(normal));  // bounce
                 from = to + normal * 0.5f;

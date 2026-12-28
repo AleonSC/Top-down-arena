@@ -22,7 +22,7 @@ namespace Arena
         public static volatile string Note;        // why it failed, for the popup
         public static int Port { get; private set; }
 
-        const string Description = "Top-Down Arena";
+        const string Description = "Vector Sector: Arena";
         const int LeaseSeconds = 7200;
         const int TimeoutMs = 3000;
         static readonly object gate = new object();

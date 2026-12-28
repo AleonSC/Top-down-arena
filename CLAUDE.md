@@ -1,4 +1,4 @@
-# Top-Down Arena
+# Vector Sector: Arena
 
 A 1-3 player co-op top-down bullet hell in **Unity 6** (`6000.6.7f1`, Unity 6.6). The game logic is plain C# in
 `Assets/Scripts/Core/` (namespace `Arena`, no Unity), and the Unity front end is in `Assets/Scripts/Game/`. There's

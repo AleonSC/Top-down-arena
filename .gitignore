@@ -17,6 +17,7 @@
 .idea/
 .vscode/
 crashlytics-buildsettings.properties
+/steam_appid.txt
 
 # Test harness output
 Tools/SimTest/*.exe

@@ -78,14 +78,12 @@ namespace Arena
 
         bool KnHas(Player p) => fxOn && p != null && p.Weapon != null && p.Weapon.Id == WeaponId.ArcKnuckles && !p.Downed;
 
-        /// Moving this way, whole body: the 3D view.
-        bool KnOn(Player p) => KnHas(p) && In3D && WpReady && pwSalt == 0;
+        /// Moving this way, whole body: the 3D view, a menu's preview too.
+        bool KnOn(Player p) => KnHas(p) && In3D && WpReady;
 
-        KnBody KnBodyOf(Player p) => knBodies.TryGetValue(unchecked(p.Id + pwSalt), out var b) && b.Clock == KnClock ? b : KnTick(p);
+        KnBody KnBodyOf(Player p) => knBodies.TryGetValue(unchecked(p.Id + pwSalt), out var b) && b.Clock == KtClock ? b : KnTick(p);
 
         KtBody KnOf(Player p) => KnBodyOf(p).K;
-
-        float KnClock => pwSalt == 0 ? juiceClock : game.AnimT;  // (a menu preview has its own game's)
 
         /// The right gauntlet's goal: the one the Chain Fist flies at or holds, else as far ahead as it goes.
         Vector3 KnGoal(Player p, KnBody b)
@@ -104,7 +102,7 @@ namespace Arena
             int id = unchecked(p.Id + pwSalt);
             if (!knBodies.TryGetValue(id, out var b))
                 knBodies[id] = b = new KnBody();
-            float now = KnClock, dt = now - b.Clock, u = p.Def.BodyR / 18f * MsHeroU;
+            float now = KtClock, dt = now - b.Clock, u = p.Def.BodyR / 18f * MsHeroU;
             var v = b.K.Now;
             if (b.Count < 0 || dt > 0.3f || dt < 0f)
             {
@@ -204,7 +202,7 @@ namespace Arena
                 }
             }
             b.K.Stepped = true;
-            b.K.At = juiceClock - 0.45f - 0.12f * (1f - b.Feet);  // (BmHero lets the feet go from .45 s on)
+            b.K.At = now - 0.45f - 0.12f * (1f - b.Feet);  // (BmHero lets the feet go from .45 s on)
             b.Clock = now; b.Disp = p.Disp;
             foreach (var path in b.Trails)
                 while (path.Count > 0 && now - path[0].T > KnTrailLife)
@@ -430,7 +428,7 @@ namespace Arena
             {
                 KnTrail q = knSmooth[i];
                 Vector3 d = knSmooth[Mathf.Min(knSmooth.Count - 1, i + 1)].At - knSmooth[Mathf.Max(0, i - 1)].At;
-                float left = Mathf.Clamp01(1f - (juiceClock - q.T) / KnTrailLife), a = alpha * q.E * left;
+                float left = Mathf.Clamp01(1f - (KtClock - q.T) / KnTrailLife), a = alpha * q.E * left;
                 if (d.sqrMagnitude > 0.02f)
                 {
                     Vector3 s = EfAcross(d);

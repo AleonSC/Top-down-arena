@@ -8,7 +8,7 @@ class cards, bot Alt rules. Numbers are first guesses. Previews: `ARCANIST=tank|
 ## The class
 
 A mage who moves things with their mind and writes runes in the air: violet force, gold glyphs. Indigo robes, a deep hood with
-a gold circlet. Health x0.9, speed x1.0. Passive **Kinetic Field**: enemy bullets within 90 px fly at 75% speed.
+a gold circlet. It floats just off the floor instead of running (3D view, looks only: `Floats` in `Game/Footsteps.cs`). Health x0.9, speed x1.0. Passive **Kinetic Field**: enemy bullets within 90 px fly at 75% speed.
 
 ## Kit (decided Nov 21)
 

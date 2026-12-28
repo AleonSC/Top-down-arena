@@ -188,7 +188,7 @@ namespace Arena
             if (hole != null)
                 PvFallBegin(hole);
             fallDown = Mathf.Max(0f, down);
-            PvAloft(-down);
+            PvAloft(FloatLift(p, t) - down);  // (Footsteps.cs)
             PvStandPlayer(p);
             DrawPlayerModel(p, r, t, p.Def.Color);
             DrawHeld(p, t);

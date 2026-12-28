@@ -36,7 +36,8 @@ every frame (before: every 2 to 6 for a small one). The Infall's gain is spent o
      code) give the card their corners. A shape bent by code (`bmWarp`: cloth) goes as corners too.
    - A depth buffer hides what's behind, so nothing is sorted: the altar's pillar, the riot shield's stripes and the Colossus's stones lose the wrong patches they had.
      Each model has a slice of it, so models still cover one another in the order they stood in. Solid ones are drawn first, near to far.
-   - A player's body and weapon (with the arms) are two models that share one slice (`pvJoin`), or one of them would cover all of the other.
+   - A player's body and weapon (with the arms) are two models that share one slice (`pvJoin`), or one of them would cover all of the other. The weapon is never sorted
+     further back than the body, or what's drawn between them (the glow on the floor) would cover the body; `Tools/RenderCheck/juice.sh held` checks it.
    - A slice reaches as far as its model does (`MsKept.Reach`; `pvJoinReach` for the two that share one), and there are no more slices than models: the finer
      the depth, the closer two surfaces may lie before they flicker.
    - Faces turned away from the camera are left out of solids and cloth built in code: a solid there is ordered by its middle, so its far side would fight with its near one.

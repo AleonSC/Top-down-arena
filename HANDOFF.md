@@ -1,4 +1,4 @@
-# Handoff: Top-Down Arena
+# Handoff: Vector Sector: Arena
 
 Everything a new session needs to pick up this project: what the game is, how the code is put together,
 how to test and preview changes without Unity, and the ideas still open from the code audits. How the owner likes
@@ -301,7 +301,9 @@ The lobby fits about 8 class cards in a row before they get too small.
     (Tank Knight, second weapon; `M` = Elementalist, `U` = Summoner, `N` = Ninja, `B` = Hemomancer, or the start of
     any class's name, e.g. `D/Hemo/0`).
 - **Visual effects check** (run by CI): `Tools/RenderCheck/juice.sh` drives the effects (`Game/Juice.cs`) through real frames and
-  checks each one fires; the render check below runs with effects off.
+  checks each one fires; the render check below runs with effects off. It also measures that no robed class's legs come out of its robe
+  (`RobeCheck.cs`; `juice.sh robes` runs that alone and lists every role and move), and that what a player holds is sorted with their body
+  (`HeldCheck.cs`; `juice.sh held`).
 - **Sound check:** `Tools/SoundCheck/render.sh [prefix]` renders the synthesized sound effects whose names start with
   prefix (default `Boss`) from `SoundBank.cs` to `Tools/SoundCheck/out/*.wav`, so they can be heard (and their levels
   checked) without Unity; `TAKES=1` writes every take of a sound, not just the first.
@@ -331,6 +333,8 @@ The lobby fits about 8 class cards in a row before they get too small.
   graphics card draws it (the real `View.shader` and `Figures.shader`, on Mesa) against the processor's version, pixels apart, and `out/<name>-gpu.png` / `-cpu.png`; `-bloom.png` is as bright as the game shows it, so judge looks by that one (Docs/ViewGpu.md);
   in a menu mode (`lobby`, `cosmetics`...) the menu's 3D previews instead, with `gpu.py <name> -o` (
   needs `apt-get install glslang-tools spirv-cross libegl1 libgl1-mesa-dri`, `pip install moderngl numpy pillow`). `GPU=2`: models as triangles. A new model: `Tools/Models/check.py` says if it goes around the kit.
+- **The lobby's loadout preview in the 3D view:** `Tools/Preview/stage.sh <out> <WeaponId>[:alt|:ability|:ult|:skin|:chicken] ...`: that weapon on the lobby's stage (or on the Look tab's skin stage), as the game plays it, a sheet each to
+  `out/<out>-<WeaponId>.png` (`STAGEEVERY=1`: videos too; `STAGEFROM`, `STAGETO`, `STAGEZOOM`; needs what `gpu.py` needs). Look a reworked weapon over with it: a move that's off in menus shows its old one there.
 - **The Twin Blades in the 3D view:** `Tools/Preview/twin.sh <out> [<every>]`: the chain, Twin Fang and a parry mid-chain, through the real game, as videos (`SHEET=7 ONLYSHEET=1`: sheets; `TWINONLY="chain fang"`: only those; needs what `gpu.py` needs).
 - **The Greatsword in the 3D view:** `Tools/Preview/great.sh <out> [<every>]`: the chain, Skewer and Hurl and a parry mid-chain, through the real game, as videos (`SHEET=6`: sheets too; `GREATONLY="chain skewer"`: only those; needs what `gpu.py` needs).
 - **The Katana's 3D moves:** `Tools/Preview/katana.sh <out> [<every>[,<from>,<to>]]`: the combo, the parry cancel and the dash on three grunts as a video and a sheet (`ONLYSHEET=1` for
@@ -338,6 +342,8 @@ The lobby fits about 8 class cards in a row before they get too small.
 - **The Arc Knuckles' 3D moves:** `Tools/Preview/knuckles.sh <every> <show> ...` (`combo chain air heavy counter hang`): each played in the real game, as a video and a sheet (`ONLYSHEET=1`, `KNZOOM`, `KNAIM`, `KNAT`, `CROP`).
 - **Ground slams:** `Tools/Preview/slams.sh <every> <frames> [<WeaponId> ...]`: each weapon's slam and the ground rippling under it, as a sheet and a video (`ONLYSHEET=1`, `REDUCED=1`); no weapons: all 18.
 - **The Mender's Bow's other looks:** `python Tools/Blender/weapon_bow_looks.py <folder>` (needs `bpy`), then `Tools/Preview/bowlooks.sh <folder> [<look> ...]`: each at rest, drawn, from the front and in play (`now`: today's).
+- **The Orbital Laser in the 3D view:** `Tools/Preview/orbital.sh <out> <s>,<s>,...` (a sheet at those times since its cast) or `<from>:<to>:<fps>` (a video too), through the real game; `ORBCAP=1` mastered,
+  `ORBROOM=1` the run's own crates, `WALLBOSS=<boss>` its arena, `REDUCED=1`. From above: `VIEW=top ORBITAL=<s> shot.sh x hud`.
 - **Finisher camera:** `Tools/Preview/finisher.sh <out> wave|<EnemyType> [<frames a second>]`: a wave's last kill or a boss's fall, without the camera move and with it side by side, to `out/<out>.mp4` (needs what `gpu.py` needs, plus ffmpeg).
 - **Light on figures:** `FIGSHOW=blast|beam FIGLIGHT=<strength, 0: none> GPU=1 VIEW=3d ZOOM=5.5 CAMAT=870,400 Tools/Preview/shot.sh <name> hud 3 0.5 2`, then `gpu.py <name> -o`.
 - **Walking:** `Tools/Preview/walk.sh <out> [<class>/<role>[/<WeaponId>] | <EnemyType>,...] [<every>[,<from>,<to>]]`: a player running, strafing, backing off, stopping, turning and running a circle in
@@ -433,7 +439,7 @@ The lobby fits about 8 class cards in a row before they get too small.
   drawn big), `NINJA=<weapon>` / `BLOOD=<weapon>` (like `KNIGHT=`), `MOUSE=x,y`, `AIMLINE=<px>` (mouse that far from
   you, with the aim line), `SOLO=1`, `INFO=1` (open the lobby's "!" connection popup), `BG=n` (also in `hud`: the
   arena background), `PICKCARDS=a,b,c` (picker: these three cards), `LOADOUT=role,kit,weapon,ability` / `ABILITY=n`
-  (click that ability key: picked, detail box, preview casting it) / `SHOWT=secs` (the lobby's live preview). The renderer is approximate (no text fields, faint seams in big
+  (click that ability key: picked, detail box, preview casting it) / `SHOWT=secs` (the lobby's live preview; `SHOWDRAW=<n>`: the last n steps drawn too, for looks that go by the frame before). The renderer is approximate (no text fields, faint seams in big
   circles, thin translucent lines look a few times brighter than in Unity; translucent UI and rimmed cards were fixed
   to match Unity in Oct 2026, so older preview PNGs look fainter); use it to check layout, then ask the owner to look
   in Unity.

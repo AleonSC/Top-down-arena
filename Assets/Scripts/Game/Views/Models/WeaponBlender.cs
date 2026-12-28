@@ -202,6 +202,8 @@ namespace Arena
             }
             SeeSwing(p);  // (which way it swings: Bodies.cs)
             WpBegin(body.At, body.Aim, p.Def.BodyR / 18f * MsHeroU, MsHeroEdge(p.Def.Color), out var keep);
+            if (gmPose)  // (it shares the body's slice of the depth, so it's never sorted further back: what lay between the two, the glow on the floor say, would cover the body)
+                pvDepth = Mathf.Min(pvDepth, (p.Disp.X - pvCam.x) * pvFwd.x + (p.Disp.Y - pvCam.y) * pvFwd.y);
             HeroLean(p);
             mAlpha = body.Alpha; mWhite = body.White;
             if (gmOn)
