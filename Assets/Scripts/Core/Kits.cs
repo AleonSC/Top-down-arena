@@ -90,6 +90,7 @@ namespace Arena
         AegisStandard,
         ArmorDrop,
         Ballista,
+        BallLob,
         BlastOfuda,
         Blizzard,
         Bloodbath,
@@ -143,7 +144,6 @@ namespace Arena
         PilgrimsStandard,
         ProximityShell,
         RiftOrb,
-        RingOfFire,
         RocketDrop,
         RocketFire,
         SafeRoom,
@@ -354,7 +354,7 @@ namespace Arena
             [ZoneKind.Caltrop] = new ZoneDef { Name = "Caltrop", Color = new Rgba(0.62f, 0.85f, 1f) },  // the DPS Knight's Caltrop Run (CaltropRun.cs): one caltrop, Pos where it lands, Aim the way it bounced, GuardFrac the catches left
             [ZoneKind.TidalTusker] = new ZoneDef { Name = "Tidal Tusker", Color = new Rgba(0.39f, 0.89f, 0.82f) },  // the Tank Summoner's fourth ultimate (TidalTusker.cs): Pos the elephant, Aim its facing, Radius the stream's reach, GuardFrac its health, Origin/Origin2 where its streams end, Side/Rider what they hit
             [ZoneKind.RocketDrop] = new ZoneDef { Name = "Rocket Drop", Color = new Rgba(1f, 0.54f, 0.11f) },  // the DPS Soldier's fourth ultimate (RocketDrop.cs): Pos the pod, Radius the slam; its timer gives the phase (call-in, landing, open, fold); Side (host) 1 = mastered
-            [ZoneKind.RingOfFire] = new ZoneDef { Name = "Ring of Fire", Color = new Rgba(1f, 0.5f, 0.15f) },  // a Fireball Swirl's ring (BallCharge.cs): Pos, Radius (the ring); Origin (host) the burn it sets
+            [ZoneKind.BallLob] = new ZoneDef { Name = "Lob", Color = new Rgba(1f, 0.5f, 0.15f) },  // a ball weapon's Alt in the air (BallLob.cs): Pos where it lands, Origin where it was thrown from, Side its shot kind
             [ZoneKind.RocketFire] = new ZoneDef { Name = "Rocket Fire", Color = new Rgba(1f, 0.45f, 0.1f) },  // a Rocket Drop rocket's burning ground (RocketDrop.cs): Pos, Radius; TickT (host) the time to the next burn
             [ZoneKind.AegisStandard] = new ZoneDef { Name = "Aegis Standard", Color = new Rgba(0.62f, 0.78f, 1f) },  // the Tank Knight's banner ultimate (KnightBanners.cs): Pos the pole's foot, Radius the ring, Aim 1 folding, Cap mastered
             [ZoneKind.PilgrimsStandard] = new ZoneDef { Name = "Pilgrim's Standard", Color = new Rgba(1f, 0.89f, 0.6f) },  // the Healer Knight's banner ultimate (KnightBanners.cs); TickT (host) the time to the next heal

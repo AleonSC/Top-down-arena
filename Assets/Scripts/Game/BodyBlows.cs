@@ -42,7 +42,7 @@ namespace Arena
                     if (fx.Pos2.X != 0f && fx.Pos2.X != Game.TitanEarth && fx.Pos2.X != Game.ColFxStomp)
                         return;  // (one standing up or crumbling)
                     break;
-                case FxKind.ArcBurst: case FxKind.BallBurst: case FxKind.BoneSlam: case FxKind.BumbleBurst: case FxKind.ClaymoreBlast: case FxKind.EmbolusBlast:
+                case FxKind.ArcBurst: case FxKind.BallBurst: case FxKind.BallLobBurst: case FxKind.BoneSlam: case FxKind.BumbleBurst: case FxKind.ClaymoreBlast: case FxKind.EmbolusBlast:
                 case FxKind.FtBurst: case FxKind.GraspBurst: case FxKind.GrimoireNova: case FxKind.HammerSlam: case FxKind.HeartBurst: case FxKind.KatanaBurst:
                 case FxKind.RadiantFlare: case FxKind.RocketBlast: case FxKind.Shockwave: case FxKind.StaticBurst:
                     break;

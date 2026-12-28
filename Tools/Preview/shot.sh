@@ -55,7 +55,7 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # DOMAIN=<s since the cast, from -1.5> [DOMAINCAP=1] (My Domain, ShotMyDomain.cs; ZOOM=1.05 CAMAT=640,500 shot.sh x hud 1 6 1; clip.sh live keeps you firing).
 # CAT=<s since the cast> [CATCAP=1] (Sleepy Cat, ShotSleepyCat.cs; ZOOM=1.3 CAMAT=560,500 shot.sh x hud 1 6 1).
 # REDWARN=<EnemyType>,<age 0-0.3> (a boss's warned red volley: three red lanes before it fires, RedVolleyLook.cs; mode hud, 1 player, ZOOM=1.4).
-# BALLS=<s> [BALLKIND=Fireball|Waterball|Earthball] [BALLHOLD=<s>] (the Fireball and its variants: taps, a full charge, the Swirl; ShotBalls.cs; ZOOM=1.4 CAMAT=600,500 shot.sh x hud 1 6 1).
+# BALLS=<s> [BALLKIND=Fireball|Waterball|Earthball] [BALLHOLD=<s>] (the Fireball and its variants: taps, a full charge, the Lob; ShotBalls.cs; ZOOM=1.4 CAMAT=600,500 shot.sh x hud 1 6 1).
 # ORACLE=<s since the cast> [ORACLECAP=1] (Tortoise Oracle, ShotTortoiseOracle.cs; ZOOM=1.3 CAMAT=720,520 shot.sh x hud 1 6 1).
 # FORBIDDEN=<s since the cast> [FPNEXT=<1-5>] (Forbidden Path, ShotForbiddenPath.cs; ZOOM=2.2 CAMAT=630,460 shot.sh x hud 1 6 1).
 # CROWD=<n> (a Warden mob of n round you, for a crowd's draw cost; NINJA=0, e.g. shot.sh x hud 3 1 2). VTXTRACE=1 (any shot: print the world frame's top vertex sources; run mono shot.exe in out/ to see it). VTXDEPTH=<n>: that many stack frames a source (default 5).

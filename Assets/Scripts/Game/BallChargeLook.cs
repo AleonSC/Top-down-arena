@@ -3,17 +3,16 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Fireball, the Waterball and the Earthball (Core/BallCharge.cs), drawn as in Docs/Mockups/fireball-rework.html:
+    /// The Fireball, the Waterball and the Earthball (Core/BallCharge.cs), drawn flat (Top-down; the 3D view's: BallOrbitLook.cs, BallLobLook.cs):
     ///   the balls   sized by their charge (Bullet.Radius): a fireball's glow, flame tongues trailing behind and a white-hot
     ///               core, a ring of fire with orbiting embers when full; a water ball that wobbles and stretches as it rolls, with a highlight,
     ///               swirling streaks and, from half charge, caustics; a lump of rock (its shape from its id) with cracks
-    ///               that glow molten as it charges. A swirling ball draws its sweep round you behind it.
+    ///               that glow molten as it charges.
     ///   charging    (DrawBallCharge) the ball growing at your staff tip, the embers, droplets or pebbles spiralling into it,
     ///               a ring tightening on it; at full a white flash, a steady ring and a turning gold dashed ring; your
     ///               charge filling round your feet.
     ///   the end     (FxKind.BallBurst) a burst, a splash or a crumble of rubble, a ring and sparks; small for a ball that
     ///               only burns out.
-    ///   the ring    (ZoneKind.RingOfFire) the Fireball Swirl's ring of fire, flames licking up off it, dying down.
     public partial class ArenaApp
     {
         static readonly Rgba FbCore = new Rgba(1f, 0.98f, 0.9f), FbHot = new Rgba(1f, 0.89f, 0.48f), FbMid = new Rgba(1f, 0.59f, 0.18f), FbEdge = new Rgba(1f, 0.27f, 0.08f);
@@ -49,20 +48,14 @@ namespace Arena
         void DrawBallShot(Bullet b, float t)
         {
             V2 dir = b.Vel.IsZero ? new V2(1f, 0f) : b.Vel.Normalized();
-            if (b.Swirl)
-                DrawSwirlSweep(b);
-            if (b.Kind == Defs.EarthballShot && ShotFlies("OrbEarth", b))  // (the 3D view: Views/Models/ShotModels.cs)
-            {
-                ShotRolling("OrbEarth", b, b.Pos, dir.Angle, b.Radius / 6.6f, t * 5f * (b.Swirl ? 2.5f : 1f) + b.Id, "EarthCracks",
-                    new Rgba(1f, 0.66f, 0.25f).Mix(Rgba.White, 0.5f * b.Charge).WithAlpha(0.4f + 0.6f * b.Charge));
-                return;
-            }
+            if (Ef3D)
+                return;  // (drawn over the arena, off its circle round you: BallOrbitLook.cs)
             if (b.Kind == Defs.FireballShot)
                 DrawFireBall(b.Pos, b.Radius, b.Charge, t, dir, true, b.Id, FireballSoftness());
             else if (b.Kind == Defs.WaterballShot)
                 DrawWaterBall(b.Pos, b.Radius, b.Charge, t, dir, true, b.Id);
             else
-                DrawEarthBall(b.Pos, b.Radius, b.Charge, t, t * 5f * (b.Swirl ? 2.5f : 1f) + b.Id, true, b.Id);
+                DrawEarthBall(b.Pos, b.Radius, b.Charge, t, t * 5f + b.Id, true, b.Id);
         }
 
         /// The fireball: a glow, flame tongues streaming behind it (circling it while held), the core, and a corona when full.
@@ -201,22 +194,6 @@ namespace Arena
 
         readonly V2[] rockPts = new V2[9];  // (Hash01: GrenadeLauncherLook.cs)
 
-        /// A swirling ball's sweep round its owner, fading behind it.
-        void DrawSwirlSweep(Bullet b)
-        {
-            Player o;
-            if (!game.Players.TryGetValue(b.Owner, out o))
-                return;
-            V2 rel = b.Pos - o.Pos;
-            float a = rel.Angle, R = rel.Length;
-            var col = Defs.BulletColor(b.Kind);
-            for (int i = 0; i < 6; i++)
-            {
-                float k = i / 6f;
-                Arc(o.Disp, R, b.Radius * (1.2f - k * 0.8f), col.WithAlpha(0.32f * (1f - k)), 8, a - 0.37f * (i + 1), 0.38f);
-            }
-        }
-
         /// The glow pass for a ball (ShotLooks.cs ShotGlow).
         void BallGlow(Bullet b)
         {
@@ -233,6 +210,8 @@ namespace Arena
         void EmitBall(Bullet b, V2 back, float dt)
         {
             float c = b.Charge, r = b.Radius;
+            if (Ef3D)
+                return;  // (BoShed, up where the ball flies: BallOrbitLook.cs)
             float n = dt * (26f + 70f * c);
             for (; n > 0f; n -= 1f)
             {
@@ -269,6 +248,8 @@ namespace Arena
         /// A ball weapon held down (WorldRenderer.cs): the ball growing at your staff tip, what streams into it, its rings.
         void DrawBallCharge(Player p, bool mine, float t)
         {
+            if (Ef3D)
+                return;  // (BallOrbitLook.cs)
             float draw = mine ? Mathf.Max(p.DrawT, 0f) : p.DrawT;
             float c = game.BowCharge(p, draw), full = game.BowFull(p);
             byte kind = Game.BallShotOf(p.Weapon.Id);
@@ -330,7 +311,7 @@ namespace Arena
             }
         }
 
-        // --- the end of a ball, and the Ring of Fire ---
+        // --- the end of a ball ---
 
         readonly HashSet<Effect> ballBursts = new HashSet<Effect>();
 
@@ -361,35 +342,15 @@ namespace Arena
                     }
                 }
             }
+            if (big && Ef3D)
+                return;  // (DrawBallBlast: BallLobLook.cs)
+            f = Mathf.Min(1f, f * (big ? 1.8f : 1f));  // (the flat one is over sooner)
             float e = 1f - (1f - f) * (1f - f);
             if (big)
                 GradDisc(fx.Pos, R * e, col.WithAlpha(0.3f * (1f - f)), col.WithAlpha(0.08f * (1f - f)), 28);
-            if (big)  // (3D: a bubble of it over the floor)
-                EfDome(fx.Pos, R * e, R * 0.6f * e, col.WithAlpha(0.3f * (1f - f)));
             Arc(fx.Pos, Mathf.Lerp(big ? 8f : R, big ? R : R + 24f, e), (3f + 3f * c) * (1f - f * 0.5f), col.WithAlpha(0.9f * (1f - f)), 32);
             if (big && kind == Defs.FireballShot && f < 0.3f)
                 GradDisc(fx.Pos, R * 0.5f, new Rgba(1f, 0.95f, 0.8f, 0.8f * (1f - f / 0.3f)), FbMid.WithAlpha(0f), 20);  // the flash
-        }
-
-        /// ZoneKind.RingOfFire: a ring of flames round where you swirled, dying down.
-        void DrawRingOfFire(Zone z, float t)
-        {
-            float a = Mathf.Clamp01(z.T / 0.5f) * Mathf.Clamp01((z.Duration - z.T) / 0.1f + 0.2f);
-            Arc(z.Pos, z.Radius, 16f, new Rgba(1f, 0.47f, 0.16f, 0.3f * a), 48);
-            Arc(z.Pos, z.Radius, 3f, new Rgba(1f, 0.82f, 0.47f, 0.6f * a), 48);
-            for (int i = 0; i < 18; i++)  // flames licking up off it
-            {
-                float ang = i * MathX.Tau / 18f + 0.15f * Mathf.Sin(t * 3f + i), fl = 0.5f + 0.5f * Mathf.Sin(t * 14f + i * 2.7f);
-                V2 at = z.Pos + V2.FromAngle(ang) * z.Radius;
-                if (Ef3D)
-                {
-                    EfFlame(at, 0f, 11f + 6f * fl, 20f + 16f * fl, new Rgba(1f, 0.86f, 0.45f, 0.95f * a), FbEdge.WithAlpha(0.8f * a), t, i);
-                    continue;
-                }
-                GradDisc(at + new V2(0f, -4f * fl), 6f + 5f * fl, new Rgba(1f, 0.8f, 0.35f, 0.55f * a), FbEdge.WithAlpha(0f), 10);
-            }
-            if (fxOn && Rnd(0f, 1f) < a)
-                AddPart(new Part { Kind = PSpark, Pos = z.Pos + V2.FromAngle(Rnd(0f, MathX.Tau)) * z.Radius, Vel = new V2(Rnd(-10f, 10f), Rnd(-50f, -15f)), Life = Rnd(0.3f, 0.7f), Max = 0.7f, Size = Rnd(1.2f, 2.2f), Col = new Rgba(1f, Rnd(0.55f, 0.85f), 0.25f) });
         }
     }
 }

@@ -117,7 +117,7 @@ namespace Arena
         bool LowWallStops(Bullet b)
         {
             var walls = LowWallsNow;
-            if (walls.Length == 0 || b.Swirl)
+            if (walls.Length == 0)
                 return false;
             foreach (int i in lowGrid.CellAt(b.Pos))
                 if (SolidBlocks(walls[i], b.HasPrev ? b.Prev : b.Pos, b.Pos, b.Radius) && !LowWallClears(walls[i], b.From))

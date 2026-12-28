@@ -388,7 +388,7 @@ namespace Arena
             && State != MatchState.GameOver && State != MatchState.Victory;
 
         /// Shot i of n, fanned out `step` radians apart around the aim (a lone shot flies straight). Use this for any spread.
-        static float Fanned(float aim, int i, int n, float step) => aim + (n == 1 ? 0f : (i / (n - 1f) - 0.5f) * step * (n - 1));
+        public static float Fanned(float aim, int i, int n, float step) => aim + (n == 1 ? 0f : (i / (n - 1f) - 0.5f) * step * (n - 1));
 
         /// What a Hemomancer's shot does when it hits, after the damage (dmg) is dealt.
         void BloodShotHit(Bullet b, Enemy e, float dmg)

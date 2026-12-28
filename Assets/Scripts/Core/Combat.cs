@@ -435,8 +435,6 @@ namespace Arena
                 b.HasPrev = true;
                 if (held && !InCellZone(b.Pos))
                     continue;  // shots in the arena hold still
-                if (SwirlStep(b, dt))
-                    continue;  // a ball swirling round its owner (BallCharge.cs)
                 if (b.AngVel != 0f && b.Kind != Defs.FumaStar)  // a Fuma Shuriken's AngVel only says which way it loops (Ninja.cs)
                     b.Vel = b.Vel.Rotated(b.AngVel * dt);
                 if (b.Homing > 0f)
@@ -499,7 +497,7 @@ namespace Arena
             foreach (int id in scratchIds)
                 Bullets.Remove(id);
             if (IsHost)
-                SettleBalls();  // the shots the Swirls ate, the balls that ended (BallCharge.cs)
+                SettleBalls();  // the balls that ended (BallCharge.cs)
             // Host only (Burst is never set on clients): landed mortar bombs and grenades explode.
             foreach (var b in landed)
             {
@@ -743,7 +741,7 @@ namespace Arena
             }
             foreach (var e in AllFoes(by: b.Owner))  // (with PvP on, the other players too: Pvp.cs)
             {
-                if (e.Id == b.LastHit || e.Id == b.PrevHit || b.Swept != null && b.Swept.Contains(e.Id) || DevourUnder(e) || GutwormUnder(e) || FangBit(b, e))
+                if (e.Id == b.LastHit || e.Id == b.PrevHit || DevourUnder(e) || GutwormUnder(e) || FangBit(b, e))
                     continue;  // (the Devourer underground: shots pass over it; a Dragon Fang over what it has bitten: DragonFang.cs)
                 float r = e.Radius + b.Radius;
                 if (b.Pos.DistanceSq(e.Pos) < r * r)
@@ -808,8 +806,6 @@ namespace Arena
             OnBulletHit(b, e);
             b.PrevHit = b.LastHit;
             b.LastHit = e.Id;
-            if (b.Swept != null)
-                b.Swept.Add(e.Id);  // a swirling ball hits each enemy once (BallCharge.cs)
             if (b.Frags > 0)
                 frags.Add(new Bullet { Pos = b.Pos, Vel = b.Vel, Owner = b.Owner, LastHit = e.Id, Frags = b.Frags, FragKind = b.FragKind,
                     FragDmg = b.FragDmg, FragSpeed = b.FragSpeed, FragLife = b.FragLife, FragSplash = b.FragSplash, FragSideways = b.FragSideways });

@@ -845,11 +845,6 @@ namespace Arena
                     TickBanner(z, dt);  // the Knight banners (KnightBanners.cs)
                     continue;
                 }
-                if (z.Kind == ZoneKind.RingOfFire)
-                {
-                    TickRingOfFire(z, dt);  // the burn on the ring (BallCharge.cs)
-                    continue;
-                }
                 if (z.Kind == ZoneKind.RocketFire)
                 {
                     TickRocketFire(z, dt);  // the burn (RocketDrop.cs)

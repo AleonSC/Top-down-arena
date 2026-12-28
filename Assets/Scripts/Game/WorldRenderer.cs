@@ -278,6 +278,7 @@ namespace Arena
         /// and the lobby's loadout preview all draw it, or these never show there.
         void DrawArenaOver(float t)
         {
+            DrawBalls(t);      // the Fireball, Waterball and Earthball: round you, thrown, lobbed, bursting (BallOrbitLook.cs, BallLobLook.cs)
             DrawHelis(t);      // the Attack Helicopter, flying over the arena's contents (AttackHelicopterLook.cs)
             DrawDeployTurrets(t);  // the DPS Soldier's Deployable Turret and its rounds (DeployTurretLook.cs)
             DrawLandSharks(t);  // the DPS Summoner's Land Shark mid-leap (LandSharkLook.cs)
@@ -1088,7 +1089,10 @@ namespace Arena
                 return;  // still on its way down in a pillar of light (LaunchIntro.cs)
             DrawNeedleSwarm(p, t);  // the Needle Swarm's ring and tendrils, under the player (NeedleSwarmLook.cs)
             DrawMoveGhosts(p, t);  // a dash's fading copies (MoveFeel.cs)
+            float aim = p.Aim;
+            p.Aim += BallTurn(p);  // (swinging into a ball weapon's throw: BallOrbitLook.cs)
             DrawPlayer(p, t);
+            p.Aim = aim;
             DrawSoldierMount(p, t);  // a Soldier Calling's shoulder mount (SoldierCallingsLook.cs)
             if (!p.Downed)
                 DrawStonespears(p, t);  // the hovering spears (StonespearLook.cs)

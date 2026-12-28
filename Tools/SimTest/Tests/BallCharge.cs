@@ -2,22 +2,21 @@ using System;
 using System.Linq;
 using Arena;
 
-// The Fireball, Waterball and Earthball as charge weapons, and their Swirl (Core/BallCharge.cs).
+// The Fireball, Waterball and Earthball as charge weapons (Core/BallCharge.cs), and their Lob (Core/BallLob.cs).
 static partial class Program
 {
     /// A tap throws a small ball, a full charge a big one (and a teammate's game draws it the same size); clicking fast
-    /// spams taps BallRecover apart; a full Fireball bursts where it ends; the Swirl goes once round you, hits each enemy
-    /// once, eats enemy shots and leaves a Ring of Fire (a client sees it swirl too); the Waterball's shoves, the
-    /// Earthball's stuns; the cooldown holds.
+    /// spams taps BallRecover apart; a full Fireball bursts where it ends; Alt held reaches out
+    /// from 90 to 380 px and, let go, lobs a ball to the cursor (a client sees it fly, and lobs its own) that bursts there: burning
+    /// (fire), shoving and soaking (water), stunning (earth); nothing under its path is hit, you don't shoot while aiming; the cooldown holds.
     static void BallChargeTest(float dt)
     {
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
         var volley = typeof(Game).GetMethod("FireVolley", flags);
         var spawn = typeof(Game).GetMethod("SpawnEnemyAt", flags);
         var dash = typeof(Game).GetMethod("HostWeaponDash", flags);
-        var spawnBullet = typeof(Game).GetMethod("SpawnBullet", flags);
         foreach (var id in new[] { WeaponId.Fireball, WeaponId.Waterball, WeaponId.Earthball })
-            Check(Defs.WeaponOf(id).Charge && Defs.WeaponOf(id).BotAlt != null && Defs.WeaponOf(id).Desc.Contains("Alternative Fire"), id + " charges, has a Swirl and a bot rule for it");
+            Check(Defs.WeaponOf(id).Charge && Defs.WeaponOf(id).BotAlt != null && Defs.WeaponOf(id).Desc.Contains("Alternative Fire"), id + " charges, has an Alt and a bot rule for it");
 
         int port = nextPort++;
         var host = HostAs(new Session { AutoStart = 2 }, port, false, "Solo", Role.Dps, 0, 0, Kit.Elementalist);
@@ -95,58 +94,82 @@ static partial class Program
         Check(nearEnd.Hp < nearEnd.MaxHp && nearEnd.BurnT > 0f, "a full Fireball bursts where it ends, hurting and burning what's beside it");
         Check(g.Effects.Any(e => e.Kind == FxKind.BallBurst) || client.Game.Effects.Any(e => e.Kind == FxKind.BallBurst), "the burst is shown");
 
-        // The Swirl: once round you, each enemy hit once, enemy shots eaten, a Ring of Fire left behind.
-        g.Enemies.Clear(); g.Bullets.Clear(); g.Zones.Clear();
-        var ring = Enumerable.Range(0, 6).Select(i => from + V2.FromAngle(i * MathX.Tau / 6f + 0.3f) * Game.SwirlR).ToArray();
-        var ds = ring.Select(at => dummy(EnemyType.Grunt, at)).ToArray();
-        var shot = (Bullet)spawnBullet.Invoke(g, new object[] { (byte)10, from + V2.FromAngle(2.5f) * Game.SwirlR, V2.Zero, 0f, 5f, 5f, 0, false, 0f });
-        me.Aim = 0f;
-        dash.Invoke(g, new object[] { 1, (int)WeaponAlt.BallSwirl, new V2(0.5f, 0f) });
-        var sw = g.Bullets.Values.FirstOrDefault(b => b.Owner == 1 && b.Swirl);
-        Check(sw != null && Math.Abs(sw.Charge - 0.5f) < 0.01f, "Alt swirls the ball you were holding, at its charge");
-        float hit = sw != null ? sw.Dmg : 0f;
-        bool clientSwirls = false, round = true;
-        run(Game.SwirlT + 0.1f, f =>
-        {
-            for (int k = 0; k < ds.Length; k++) ds[k].Pos = ring[k];
-            Bullet cs;
-            if (sw != null && client.Game.Bullets.TryGetValue(sw.Id, out cs))
-            {
-                clientSwirls |= cs.Swirl;
-                round &= Math.Abs(cs.Pos.DistanceTo(client.Game.Players[1].Pos) - Game.SwirlR) < 12f;
-            }
-            return idle(f);
-        });
-        Console.WriteLine("  swirl: hits {0}; shot eaten {1}; ring {2}", string.Join(" / ", ds.Select(e => (e.MaxHp - e.Hp).ToString("0"))), !g.Bullets.ContainsKey(shot.Id), g.Zones.Values.Any(z => z.Kind == ZoneKind.RingOfFire));
-        Check(ds.All(e => e.MaxHp - e.Hp >= hit - 1f && e.MaxHp - e.Hp < hit * 1.5f), "it hits every enemy round you once (and sets it burning)");
-        Check(!g.Bullets.ContainsKey(shot.Id), "it eats the enemy shot in its way");
-        Check(g.Bullets.Values.All(b => !b.Swirl), "it's gone after one loop");
-        Check(g.Zones.Values.Any(z => z.Kind == ZoneKind.RingOfFire), "the Fireball's Swirl leaves a Ring of Fire");
-        Check(clientSwirls && round, "a teammate's game shows it going round you");
-        dash.Invoke(g, new object[] { 1, (int)WeaponAlt.BallSwirl, new V2(0f, 0f) });
-        Check(g.Bullets.Values.All(b => !b.Swirl), "the Swirl is on cooldown");
-        var walker = dummy(EnemyType.Grunt, from + new V2(Game.SwirlR, 0f));
-        run(0.3f, f => { walker.Pos = from + new V2(Game.SwirlR, 0f); return idle(f); });
-        Check(walker.BurnT > 0f, "an enemy on the ring catches fire");
+        // The Lob: held, the spot runs out toward the cursor; let go, the ball flies over what's between and bursts on it.
+        Check(Game.BallLobReach(0f) == Game.BallLobMin && Game.BallLobReach(Game.BallLobDraw) == Game.BallLobMax && Game.BallLobReach(0.2f) > 200f, "the reach grows from 90 to 380 px while Alt is held");
+        run(0.3f, idle);
+        g.Enemies.Clear(); g.Bullets.Clear(); g.Zones.Clear(); g.Effects.Clear(); client.Game.Effects.Clear();
+        V2 spot = from + new V2(300f, 0f);
+        var under = dummy(EnemyType.Grunt, from + new V2(150f, 0f));
+        var hit = dummy(EnemyType.Grunt, spot + new V2(30f, 0f));
+        var far = dummy(EnemyType.Grunt, spot + new V2(0f, 130f));
+        Action pin = () => { under.Pos = from + new V2(150f, 0f); hit.Pos = spot + new V2(30f, 0f); far.Pos = spot + new V2(0f, 130f); };
+        Func<bool, PlayerInput> lob = alt => new PlayerInput { AimAt = spot, WeaponAction = alt, Fire = alt };
+        run(0.1f, f => { pin(); return lob(true); });
+        float early = g.BallLobSpot.DistanceTo(from);
+        run(0.7f, f => { pin(); return lob(true); });
+        Console.WriteLine("  aiming: {0:0} px out after 0.1 s, {1:0} after 0.8 s (cursor at 300)", early, g.BallLobSpot.DistanceTo(from));
+        Check(early > 90f && early < 290f && g.BallLobSpot.CloserThan(spot, 1f), "the spot runs out to the cursor and stays on it");
+        Check(g.Bullets.Values.All(b => b.Owner != 1) && me.DrawT == 0f, "you don't shoot or charge while aiming");
+        run(0.1f, f => { pin(); return lob(false); });
+        var z = g.Zones.Values.FirstOrDefault(q => q.Kind == ZoneKind.BallLob);
+        Zone cz = null;
+        if (z != null) client.Game.Zones.TryGetValue(z.Id, out cz);
+        Check(z != null && z.Pos.CloserThan(spot, 1f) && hit.Hp == hit.MaxHp, "letting go lobs the ball there; it's still in the air");
+        Check(cz != null && cz.Kind == ZoneKind.BallLob && cz.Side == Defs.FireballShot && cz.Origin.CloserThan(from, 1f) && cz.Pos.CloserThan(spot, 1f), "a teammate's game sees it fly from you to the spot");
+        run(Game.BallLobFlight, f => { pin(); return lob(false); });
+        Console.WriteLine("  fire: {0:0} dmg, burning {1}; under its path {2:0}, 130 px off {3:0}", hit.MaxHp - hit.Hp, hit.BurnT > 0f, under.MaxHp - under.Hp, far.MaxHp - far.Hp);
+        Check(hit.MaxHp - hit.Hp >= Game.FireLobDmg - 0.5f && hit.BurnT > 0f, "it bursts where it lands, hurting and burning what's there");
+        Check(under.Hp == under.MaxHp && far.Hp == far.MaxHp, "what it flew over, and what's outside the burst, isn't hit");
+        Check(g.Zones.Values.All(q => q.Kind != ZoneKind.BallLob) && client.Game.Effects.Any(e => e.Kind == FxKind.BallLobBurst), "the burst is shown to everyone");
+        dash.Invoke(g, new object[] { 1, (int)WeaponAlt.BallLob, spot });
+        Check(g.Zones.Values.All(q => q.Kind != ZoneKind.BallLob), "the Lob is on cooldown");
+        me.BallLobReadyAt = 0f;
+        dash.Invoke(g, new object[] { 1, (int)WeaponAlt.BallLob, from + new V2(0f, -2000f) });
+        z = g.Zones.Values.FirstOrDefault(q => q.Kind == ZoneKind.BallLob);
+        Check(z != null && z.Pos.DistanceTo(from) <= Game.BallLobMax + 1f, "it never goes past 380 px, whatever a client asks for");
 
-        // The Waterball's Swirl shoves out; the Earthball's stuns.
+        // The Waterball's shoves and soaks; the Earthball's stuns, a heavy for half as long.
+        var heavyType = HeavyFoe(moving: true);
         foreach (var id in new[] { WeaponId.Waterball, WeaponId.Earthball })
         {
             me.Weapon = Defs.WeaponOf(id);
-            me.SwirlReadyAt = 0f;
+            me.BallLobReadyAt = 0f;
             g.Enemies.Clear(); g.Bullets.Clear(); g.Zones.Clear();
-            V2 spot = from + new V2(Game.SwirlR, 0f);
-            var e = dummy(EnemyType.Grunt, spot);
-            dash.Invoke(g, new object[] { 1, (int)WeaponAlt.BallSwirl, new V2(0f, 0f) });
-            float stun = 0f;
-            run(0.2f, f => { stun = Math.Max(stun, e.StunT); return idle(f); });
-            float moved = e.Pos.DistanceTo(spot);
-            Console.WriteLine("  {0} swirl: moved {1:0} px, stun {2:0.00} s, wet {3:0.0} s", id, moved, stun, e.WetT);
+            V2 at = spot + new V2(30f, 0f);
+            var e = dummy(EnemyType.Grunt, at);
+            var big = dummy(heavyType, spot + new V2(-30f, 0f));
+            dash.Invoke(g, new object[] { 1, (int)WeaponAlt.BallLob, spot });
+            float stun = 0f, bigStun = 0f, moved = 0f;
+            run(Game.BallLobFlight + 0.4f, f =>
+            {
+                stun = Math.Max(stun, e.StunT); bigStun = Math.Max(bigStun, big.StunT);
+                if (e.Hp == e.MaxHp) e.Pos = at;
+                big.Pos = spot + new V2(-30f, 0f);
+                moved = e.Pos.DistanceTo(at);
+                return idle(f);
+            });
+            Console.WriteLine("  {0}: {1:0} dmg, moved {2:0} px, stun {3:0.00} s ({4} {5:0.00}), wet {6:0.0} s", id, e.MaxHp - e.Hp, moved, stun, heavyType, bigStun, e.WetT);
             if (id == WeaponId.Waterball)
-                Check(moved > 40f && e.WetT > 0f, "the Waterball's Swirl shoves enemies out and soaks them");
+                Check(moved > 40f && e.WetT > 2f && e.BurnT <= 0f, "the Waterball's shoves enemies out and soaks them");
             else
-                Check(stun > 0.3f && e.Hp < e.MaxHp, "the Earthball's Swirl stuns what it hits");
+                Check(stun > 0.5f && bigStun > 0.2f && bigStun < 0.4f && e.Hp < e.MaxHp, "the Earthball's stuns, a heavy for half as long");
         }
+
+        // A client's own Lob reaches the host.
+        var pal = g.Players[2];
+        var cp = client.Game.Players[2];
+        pal.Weapon = cp.Weapon = Defs.WeaponOf(WeaponId.Earthball);
+        g.Enemies.Clear(); g.Zones.Clear();
+        bool flew = false;
+        for (int f = 0; f < 60; f++)
+        {
+            pal.Weapon = cp.Weapon = Defs.WeaponOf(WeaponId.Earthball);
+            host.Poll(); g.FixedStep(dt, idle(f));
+            client.Poll(); client.Game.FixedStep(dt, new PlayerInput { AimAt = cp.Pos + new V2(200f, 0f), WeaponAction = f < 30 });
+            flew |= g.Zones.Values.Any(q => q.Kind == ZoneKind.BallLob && q.Owner == 2 && q.Side == Defs.EarthballShot);
+        }
+        Check(flew, "a client's Lob is thrown on the host");
+
         client.Leave("");
         host.Leave("");
     }
