@@ -1441,6 +1441,10 @@ Rarer cards show up a bit more often as you level. All the numbers live in
   next place, so nobody slides along the floor. You take longer steps the faster you go, turn your legs toward where you're going while you
   aim elsewhere, step backward when you back off, step back under yourself when you stop, and step round after your aim when you turn on
   the spot. The step's sound, dust and floor pulse come from the foot that lands. Enemies on two legs step the same way.
+- **The Soldier handles its gun** (3D view, [`Docs/SoldierAnims3D.md`](Docs/SoldierAnims3D.md)): slung low across the body while it stands by, up across the
+  chest on the run, and into the shoulder as you press Fire, side on with its cheek on the stock. It moves in short, low steps while
+  shooting, and heavy guns throw it back. The Revolver is fired from one straight arm. Reloads, thrown gear and flares, and calls on the radio
+  have moves of their own. Shots leave from where they always did.
 - **Bodies react to hits** (3D view): you step and turn into each swing, the other foot each time; enemies tip away from what hit them
   with their feet planted and spring back (heavies less, bosses barely). A rifle round tips one a little, a railgun, a big spell or a
   blast a lot; a blast tips everything outward. A kill knocks the body off its feet the way it was hit, a blast's highest of all, and it

@@ -24,7 +24,7 @@ if __name__ == '__main__':
     with mp.get_context('spawn').Pool(int(os.environ.get('JOBS', '4')), maxtasksperchild=1) as pool:  # (a new process each 20 frames: Mesa keeps memory for every one it draws)
         for name, files in jobs:
             if not files: sys.exit(name + ': no frames: ' + open(name + '.log').read()[-900:])
-            steps = open(name + '.steps').read().split('\n'); made = pool.map(draw, files, chunksize=20); ims = []
+            steps = open(name + '.steps').read().split('\n'); made = pool.map(draw, files, chunksize=int(os.environ.get("CHUNK", "20"))); ims = []
             for f, s in zip(made, steps):
                 im = Image.fromarray(np.load(f)); os.remove(f); d = ImageDraw.Draw(im); d.text((15, H - 35), s, fill=(0, 0, 0), font=font); d.text((14, H - 36), s, fill=(244, 240, 228), font=font); ims.append(im)
             cols = int(os.environ.get('SHEET', '6'))
