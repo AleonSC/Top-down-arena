@@ -154,6 +154,8 @@ namespace Arena
                 Game.ShowcaseStart(ability);
                 float reach = Game.WeaponRange(Me);
                 Distance = Me.Weapon.Melee ? reach * 0.75f : Math.Min(reach * 0.8f, Math.Max(200f, Math.Min(320f, reach * 0.55f)));
+                if (AltFire && ShowcaseAlt.Near(Me.Weapon.Id) > 0f)
+                    Distance = ShowcaseAlt.Near(Me.Weapon.Id);
                 Game.ShowcaseDummies(Home, Distance);
                 Extent = shown == AbilityId.Titan ? Math.Max(Distance, 340f)  // zoomed out for a 140 px titan
                     : shown == AbilityId.BonePhalanx ? Math.Max(Distance, Game.PhalanxAhead + Game.PhalanxMarch + 40f) : Distance;  // and for the whole march
@@ -197,7 +199,7 @@ namespace Arena
                 input.Fire = firing && MathX.Fmod(t, 1.3f) < Game.BowMinDraw + c * (Game.BowFull(me) - Game.BowMinDraw) + 0.02f;
             }
             if (AltFire)
-                input.Fire = false;  // ALT FIRE: only the Alt, never the trigger
+                input.Fire = firing && ShowcaseAlt.FiresFirst(me.Weapon.Id, t);  // ALT FIRE: only the Alt, never the trigger (but where the Alt needs it)
             if (firing && Game.IsFlameStream(me.Weapon.Id))
             {
                 // The Flamethrower and its variants (FlameStream.cs), on a 5 s loop. MAIN FIRE: the stream held and swept across
