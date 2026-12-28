@@ -45,6 +45,7 @@ partial class Shot {
     if (Environment.GetEnvironmentVariable("PENUMBRALOLD") == "1") ArenaApp.PenumbralBlender = false;  // PENUMBRALOLD=1: the same for the Eclipse's faction (PenumbralBlender.cs)
     if (Environment.GetEnvironmentVariable("CULTOLD") == "1") ArenaApp.CultBlender = false;  // CULTOLD=1: the same for the Twin Reapers' cult (CultBlender.cs)
     if (Environment.GetEnvironmentVariable("INFALLOLD") == "1") ArenaApp.InfallBlender = false;  // INFALLOLD=1: the same for the Singularity's faction (InfallBlender.cs)
+    if (Environment.GetEnvironmentVariable("SNIPER") != null) ArenaApp.SniperModel = "Sniper" + Environment.GetEnvironmentVariable("SNIPER");
     if (Environment.GetEnvironmentVariable("BASICOLD") == "1") ArenaApp.BasicBlender = false;  // BASICOLD=1: the same for the basic enemies, the Grunt so far (BasicBlender.cs)
     if (Environment.GetEnvironmentVariable("SQUALLOLD") == "1") ArenaApp.SquallBlender = false;  // SQUALLOLD=1: the same for the Storm Herald's faction (SquallBlender.cs)
     if (Environment.GetEnvironmentVariable("COURTOLD") == "1") ArenaApp.CourtBlender = false;  // COURTOLD=1: the same for the Duelist's faction (CourtBlender.cs)
@@ -118,8 +119,13 @@ partial class Shot {
               ((Dictionary<int, float>)typeof(ArenaApp).GetField(lunger ? "laneSince" : "aimSince", f2).GetValue(app))[e.Id] = g.AnimT - far * (lunger ? (float)lunge[1] : Game.WindUpOf(e.Type));
             }
             else if (pose.StartsWith("shot")) {  // (a Grunt so many seconds after it fired: BasicBlender.cs)
-              var gun = typeof(ArenaApp).GetMethod("GruntGunOf", f2).Invoke(app, new object[] { e });
+              var gun = typeof(ArenaApp).GetMethod("FoeGunOf", f2).Invoke(app, new object[] { e });
               gun.GetType().GetField("ShotT").SetValue(gun, g.AnimT - float.Parse(pose.Substring(4), ic));
+            }
+            else if (pose.StartsWith("hold")) {  // (hold<aim>/<wind>: its eased pose caught that far between low and aiming, as CultEase keeps it)
+              Walking(e, 0f, 0f); var held = ((System.Collections.IDictionary)typeof(ArenaApp).GetField("msSteps", f2).GetValue(app))[e.Id]; var to = pose.Substring(4).Split('/');
+              var places = new Vector3[16]; for (int q = 0; q < to.Length; q++) places[q] = new Vector3(float.Parse(to[q], ic), 0f, 0f);
+              held.GetType().GetField("Places").SetValue(held, places); held.GetType().GetField("PoseT").SetValue(held, g.AnimT);
             }
             else if (pose.StartsWith("lob"))  // (a lobber so many seconds into its throw, which it lets go after 1)
               g.Effects.Add(new Effect { Kind = FxKind.GasLob, Pos = at + V2.FromAngle(e.Facing) * 300f, Pos2 = new V2(e.Id, 1f), Radius = 50f, Dur = 2f, T = float.Parse(pose.Substring(3), ic) });
