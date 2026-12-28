@@ -161,6 +161,8 @@ namespace Arena
             public float Legs = 0.45f;  // s into a step its feet are the move's own
             public float LegsOn = 1f, Loose;  // how far they are; how much of its walk's sway its body keeps (SummonerMoves.cs)
             public bool Heads;          // its head has moves of its own (TmBlade: round, up)
+            public bool Walks;          // less of them the faster it walks (KnightMoves.cs)
+            public float Stand;         // how far a cast has its feet (KnightCasts.cs)
             public BmBone Head = BmBone.Root;  // its head as last drawn, in the figure's units (what sits on it: MsOniForm)
         }
         readonly Dictionary<int, KtBody> ktBodies = new Dictionary<int, KtBody>();
@@ -183,11 +185,19 @@ namespace Arena
         bool KtOn(Player p) => KtHas(p) && WpReady;
 
         /// Its pose this frame (the body, then the sword, ask); null: drawn as from above (KatanaLook.cs).
-        KtBody KtOf(Player p) => NjOn(p) ? NjOf(p).K : BearOn(p) ? BearBodyOf(p).K : SmOn(p) ? SmBodyOf(p).K : KnOn(p) ? KnOf(p) : GfHas(p) ? (GfOn(p) ? GfOf(p) : null) : !KtOn(p) ? null : ktBodies.TryGetValue(unchecked(p.Id + pwSalt), out var b) && b.Weapon == p.Weapon.Id && b.Clock == KtClock ? b : KtTick(p);
+        KtBody KtOf(Player p)
+        {
+            KcOff(p, true);  // (what a Knight casts, laid over it: KnightCasts.cs)
+            return KcLay(p, KtPose(p));
+        }
+
+        KtBody KtPose(Player p) => NjOn(p) ? NjOf(p).K : BearOn(p) ? BearBodyOf(p).K : SmOn(p) ? SmBodyOf(p).K : KnOn(p) ? KnOf(p) : KmSetOf(p) != null ? (KmOn(p) ? KmOf(p).K : null) : HmHas(p) ? (WpReady ? HmBodyOf(p).K : null) : GfHas(p) ? (GfOn(p) ? GfOf(p) : null) : !KtOn(p) ? null : ktBodies.TryGetValue(unchecked(p.Id + pwSalt), out var b) && b.Weapon == p.Weapon.Id && b.Clock == KtClock ? b : KtTick(p);
 
         /// UpdateJuice, before anything is drawn (a dash's ghosts move `Disp` about as they draw).
         void KtTickAll()
         {
+            foreach (var p in game.Players.Values)
+                KcOff(p);
             foreach (var p in game.Players.Values)
                 if (NjHas(p))
                     NjTick(p);  // (NinjaMoves.cs)
@@ -201,6 +211,12 @@ namespace Arena
                     BearTick(p);  // (BearMoves.cs)
                 else if (SmHas(p))
                     SmTick(p);  // (SummonerMoves.cs)
+                else if (KmOn(p))
+                    KmOf(p);  // (KnightMoves.cs)
+                else if (HmHas(p))
+                    HmTick(p);  // (HemoMoves.cs)
+                else if (CmHas(p) && WpReady)
+                    CmTick(p);  // (SpellMoves.cs)
             GfCarry();  // who's on a Greatsword's blade
         }
 
@@ -328,6 +344,11 @@ namespace Arena
         static Vector3 KtAt(float[] v, V2 at, float aim, float u, Vector3 p)
         {
             V2.Axes(aim, out V2 dir, out V2 side);
+            return KtAt(v, at, dir, side, u, p);
+        }
+
+        static Vector3 KtAt(float[] v, V2 at, V2 dir, V2 side, float u, Vector3 p)
+        {
             Vector3 d = KtTurn(v, p - new Vector3(0f, 0f, KtHips));
             float z = (d.z + KtHips + v[KtUp]) * u;
             return new Vector3(at.X + (dir.X * d.x + side.X * d.y) * u, at.Y + (dir.Y * d.x + side.Y * d.y) * u, 0.5f * (z + Mathf.Sqrt(z * z + 60f)));  // (never under the floor)
@@ -339,14 +360,17 @@ namespace Arena
             var b = KtOf(p);
             if (b == null || !(b.Stepped && KtClock - b.At < 0.3f) && DodgeK(p, out _, out _))
                 return false;  // (a Dodge has its own move)
-            var v = b.Now;
-            float u = p.Def.BodyR / 18f * MsHeroU;
             V2.Axes(p.Aim, out V2 dir, out V2 side);
+            KtLeanBy(b.Now, dir, side, p.Def.BodyR / 18f * MsHeroU);
+            return true;
+        }
+
+        void KtLeanBy(float[] v, V2 dir, V2 side, float u)
+        {
             Vector3 up = KtTurn(v, Vector3.forward);
             Vector3 z = KtArena(up, dir, side);
             M3Lean(KtArena(KtTurn(v, new Vector3(dir.X, side.X, 0f)), dir, side), KtArena(KtTurn(v, new Vector3(dir.Y, side.Y, 0f)), dir, side), z,
                 new Vector3(0f, 0f, (KtHips + v[KtUp]) * u) - z * (KtHips * u));
-            return true;
         }
 
         static Vector3 KtArena(Vector3 d, V2 dir, V2 side) => new Vector3(dir.X * d.x + side.X * d.y, dir.Y * d.x + side.Y * d.y, d.z);
@@ -389,8 +413,19 @@ namespace Arena
                 wpItems.Add(new WpItem { G = g, At = KtArena(new Vector3(at.x, at.y, at.z - MsHeldZ), dir, side) * u, X = KtArena(x, dir, side), Roll = roll, Px = u * size, Sx = sx, A = alpha, Tint = Rgba.White, Hot = wpHot });
         }
 
+        /// The Knight's three on this frame (KtArena: its y is to the figure's left) are drawn as their clips' mirror image: the right arm's part is its left's, and
+        /// so are the feet's and the body's turns. The weapons fly where they are said to.
+        static bool KtMirrors(Player p) => p != null && p.Weapon != null && (p.Weapon.Id == WeaponId.TwinBlades || p.Weapon.Id == WeaponId.Greatsword || p.Weapon.Id == WeaponId.ArcKnuckles);
+
+        /// A foot of `v`'s, `s` 1 its right.
+        static Vector3 KtFoot(float[] v, int s, bool mirror)
+        {
+            Vector3 f = KtV(v, s > 0 != mirror ? KtFootR : KtFootL);
+            return mirror ? new Vector3(f.x, -f.y, f.z) : f;
+        }
+
         void KtArm(int s, Vector3 at, Vector3 x, float u, V2 dir, V2 side) =>
-            wpItems.Add(new WpItem { Arm = s, At = KtArena(new Vector3(at.x, at.y, at.z - MsHeldZ), dir, side) * u, X = KtArena(x, dir, side), A = 1f, Px = 1f, Sx = 1f, Tint = Rgba.White });
+            wpItems.Add(new WpItem { Arm = KtMirrors(wpP) ? -s : s, At = KtArena(new Vector3(at.x, at.y, at.z - MsHeldZ), dir, side) * u, X = KtArena(x, dir, side), A = 1f, Px = 1f, Sx = 1f, Tint = Rgba.White });
 
         /// WpFlush, among the figure's parts: the scabbard through its belt, lacquer with a gold mouth and tip.
         void KtScabbard(Player p)
@@ -427,9 +462,11 @@ namespace Arena
             BearDraw(glow);  // (the Bear Totem's: BearMoves.cs)
             KnDraw(glow);  // (the Arc Knuckles': KnuckleMoves.cs)
             SmDraw(glow);  // (the Summoner's: SummonerMoves.cs)
+            HmDraw(glow);  // (the Hemomancer's hands: HemoMoves.cs)
+            CmDraw(glow);  // (an Elementalist's hands: SpellMoves.cs)
             foreach (var p in game.Players.Values)
             {
-                var b = BearHas(p) ? null : KtOf(p);
+                var b = BearHas(p) || KmOn(p) ? null : KtOf(p);  // (KmTrails: KnightMoves.cs)
                 if (b != null && (b.Path.Count > 1 || b.Path2.Count > 1))
                 {
                     EfBegin(p.Disp);

@@ -550,6 +550,7 @@ namespace Arena
                 fx.Juiced = true;
                 SmSee(fx);  // (a Summoner's shot or Alt moves its body: Views/Models/SummonerMoves.cs)
                 EffectFeel(fx, me);
+                HmSee(fx);  // (the Hemomancer's whole-body moves: Views/Models/HemoMoves.cs)
                 SeeBlast(fx);  // (it throws bodies out from its middle: BodyBlows.cs)
                 if (fx.Kind == FxKind.Boom)
                     BoomFeel(fx, me, ref boomShake);
@@ -838,6 +839,8 @@ namespace Arena
                 float cool;
                 MnShot(b);  // (a Hydra's head spits it: Views/Models/MinionMoves.cs)
                 bool fromGun = b.Owner > 0 && game.Players.TryGetValue(b.Owner, out owner) && b.Pos.DistanceTo(owner.Pos) < owner.Def.BodyR + 40f + (Game.IsTwinRifle(owner.Weapon.Id) ? Game.TwinMuzzleOut + 30f : 0f);  // (the Twin Rifle's rounds start out at its wide-held muzzles, 30 px to each side)
+                if (fromGun)
+                    HmShot(owner, b);  // (HemoMoves.cs)
                 partZ = fromGun ? GunShotZ(b) : 0f;  // (3D: what the shot throws off starts at the barrel's height)
                 if (fromGun)
                     SmShot(owner, b);  // (Views/Models/SummonerMoves.cs)

@@ -543,6 +543,7 @@ namespace Arena
                 DrawEffect(fx, t);
                 WpFlush();  // (the 3D view: a swing's weapon and arms, Views/Models/WeaponBlender.cs)
             }
+            KmTrails(false);  // the Knight's weapons' wakes (Views/Models/KnightMoves.cs)
         }
 
         // --- Per-frame buckets: the looks ask for their own kind instead of each filtering the whole list ---------------

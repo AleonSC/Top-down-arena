@@ -232,7 +232,7 @@ namespace Arena
         {
             Vector3 at = KtV(v, s > 0 ? KtHand : KtLeft), sh;
             if (wpBodies.TryGetValue(p.Id, out var b))
-                sh = s > 0 ? new Vector3(b.L.x, -b.L.y, b.L.z) : new Vector3(b.R.x, -b.R.y, b.R.z);  // (h is on its left here, l on its right)
+                sh = s > 0 ? new Vector3(b.L.x, -b.L.y, b.L.z) : new Vector3(b.R.x, -b.R.y, b.R.z);  // (KtMirrors)
             else
                 sh = new Vector3(0f, 10.4f * s, 31.5f);
             Vector3 d = at - sh;
@@ -269,7 +269,7 @@ namespace Arena
                 thumb = thumb.magnitude < 0.2f ? new Vector3(0f, -s, 0f) : thumb.normalized;
                 if (thumb.y * s > 0f)
                     thumb = -thumb;
-                KtArm(-s, at, thumb, u, dir, side);  // (and the gauntlet is a left one on h)
+                KtArm(s, at, thumb, u, dir, side);
                 float lit = Mathf.Clamp01(v[s > 0 ? KtBlade : KtBlade + 1]), hot = Mathf.Max(charge, lit * 0.8f);
                 Vector3 fist = at, trail = KtAt(v, p.Disp, p.Aim, u, at + way * 7f);
                 if (s > 0 && b.Off)  // fired off on its chain
@@ -389,7 +389,9 @@ namespace Arena
         static float KnUp(float u) { u = Mathf.Clamp01(u); return 1f - (1f - u) * (1f - u) * (1f - u); }
 
         /// A fist's path, rounded between the frames: a broad streak (gold behind the big ones), a white core.
-        void KnRibbon(List<KnTrail> path, bool glow, bool gold)
+        void KnRibbon(List<KnTrail> path, bool glow, bool gold) => KnRibbon(path, glow, gold ? KnSun : KnBlue, gold ? KnSunHot : KnHot, 1f, KnTrailLife);
+
+        void KnRibbon(List<KnTrail> path, bool glow, Rgba col, Rgba hot, float wide, float life)
         {
             const int sub = 4;
             int n = path.Count;
@@ -410,17 +412,17 @@ namespace Arena
                 }
             }
             if (glow)
-                KnStrip(26f, gold ? KnSun : KnBlue, 0.3f);
+                KnStrip(26f * wide, col, 0.3f, life);
             else
             {
-                KnStrip(15f, gold ? KnSun : KnBlue, 0.6f);
-                KnStrip(6f, gold ? KnSunHot : KnHot, 0.95f);
+                KnStrip(15f * wide, col, 0.6f, life);
+                KnStrip(6f * wide, hot, 0.95f, life);
             }
         }
         readonly List<KnTrail> knSmooth = new List<KnTrail>();
 
         /// The smoothed path as one strip facing the camera, `wide` at the fist and thinner to its tail.
-        void KnStrip(float wide, Rgba col, float alpha)
+        void KnStrip(float wide, Rgba col, float alpha, float life)
         {
             Vector3 l = Vector3.zero, r = Vector3.zero, side = Vector3.zero;
             float was = 0f;
@@ -428,7 +430,7 @@ namespace Arena
             {
                 KnTrail q = knSmooth[i];
                 Vector3 d = knSmooth[Mathf.Min(knSmooth.Count - 1, i + 1)].At - knSmooth[Mathf.Max(0, i - 1)].At;
-                float left = Mathf.Clamp01(1f - (KtClock - q.T) / KnTrailLife), a = alpha * q.E * left;
+                float left = Mathf.Clamp01(1f - (KtClock - q.T) / life), a = alpha * q.E * left;
                 if (d.sqrMagnitude > 0.02f)
                 {
                     Vector3 s = EfAcross(d);

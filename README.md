@@ -104,7 +104,8 @@ Knights fight up close. Holding fire **swings** instead of shooting: each swing 
 through, and bosses' red aimed shots always do. Knights have 105% health plus **Chainmail**: a 15-point shield that
 works like Ironhide (it takes half of every hit and refills at 25 a second 3 s after the last one; on a Tank Knight it
 adds to Ironhide for 40, and Shared Plating doesn't halve it). Their **parry shield** is 30% wider and sticks out
-32 px instead of 20.
+32 px instead of 20. In the 3D view every swing, Alt and ability moves the whole body
+([`Docs/KnightMoves3D.md`](Docs/KnightMoves3D.md)).
 
 | | Weapons | 1st abilities | Ultimate |
 |---|---|---|---|
@@ -148,6 +149,8 @@ Health is the Hemomancer's resource. It has full health and normal speed, and:
 - **No wounds:** hits never leave a wound on you, so every heal can bring you back to full.
 - **No lifesteal:** your hits don't heal you. Instead, 15% of your kills drop a crimson **blood orb** with a red
   drop on it (a slab disc with crimson scanlines whose ring beats like a heart): a small health orb (15 HP) that **only you** see and drink. It lasts 20 s and drifts to you from up to 600 px away. None from a boss's own drop or where health orbs are off (Famine, Bloodlust, Blood Moon).
+- **Its body** (3D view): it throws all of itself into each swing, shot, Alt, ability and ultimate, and blood trails off, gathers in and drips
+  from its hands ([`Docs/HemomancerMoves3D.md`](Docs/HemomancerMoves3D.md)).
 
 | | Weapons | 1st abilities (cost) | Ultimate |
 |---|---|---|---|
@@ -1437,6 +1440,10 @@ Rarer cards show up a bit more often as you level. All the numbers live in
 - **Melee weight** (Visual effects on): every melee weapon holds the picture and shakes it on your own hits, longer the harder the
   move; the fast ones (Nunchaku, Twin Tessen, Vector Blade, Vowguard, ...) and the Bulwark Barrier the least. Each has a hit sound
   apart from its swing's, and the view leans 2-6 px along your blow, the way the blade was going.
+- **The Elementalist casts with its whole body** (3D view): every weapon, Alt, ability and ultimate has a move of its own. Fireballs go sidearm, one hand
+  after the other; Stonespear leaps and slams both palms down; Meteor is reached for in the sky and hauled out of it; Aeroaegis and Eye of Calm spin on the
+  spot; the guns buck and are leant into. Its hands open to cast, the element runs off them (flames, drops, ice slivers, threads of wind, grit, arcs, motes of light),
+  and what floats over its palm leaves with the shot and gathers again. Reduced effects keeps the moves without the light and the shaking.
 - **Feet stay where they land** (3D view): a foot is planted, the body goes over it, and it's picked up behind and swung ahead to the
   next place, so nobody slides along the floor. You take longer steps the faster you go, turn your legs toward where you're going while you
   aim elsewhere, step backward when you back off, step back under yourself when you stop, and step round after your aim when you turn on

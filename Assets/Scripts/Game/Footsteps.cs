@@ -72,17 +72,28 @@ namespace Arena
             }
             if (GfHas(p) && In3D)
             {
-                GfStand(out w.Stand[1], out w.Stand[0]);  // (GreatswordMoves.cs)
+                GfStand(out w.Stand[0], out w.Stand[1]);  // (GreatswordMoves.cs)
+                w.Stand[0].Y *= -1f; w.Stand[1].Y *= -1f;  // (KtMirrors)
                 return;
             }
             if (KtHas(p))
             {
                 KtStand(out w.Stand[1], out w.Stand[0]);
+                if (KtMirrors(p))
+                {
+                    V2 right = w.Stand[1];
+                    w.Stand[1] = new V2(w.Stand[0].X, -w.Stand[0].Y); w.Stand[0] = new V2(right.X, -right.Y);
+                }
+                return;
+            }
+            if (KmHas(p) && In3D)
+            {
+                KmStand(p, out w.Stand[1], out w.Stand[0]);  // (KnightMoves.cs)
                 return;
             }
             if (KnHas(p) && In3D)
             {
-                w.Stand[0] = new V2(8f, -6f); w.Stand[1] = new V2(-7f, 7f);  // (KnMoves' guard)
+                w.Stand[0] = new V2(-7f, -7f); w.Stand[1] = new V2(8f, 6f);  // (KnMoves' guard)
                 return;
             }
             if (BearHas(p))
@@ -93,6 +104,16 @@ namespace Arena
             if (SmHas(p))
             {
                 SmFeet(p, out w.Stand[1], out w.Stand[0]);  // (SummonerMoves.cs)
+                return;
+            }
+            if (HmHas(p))
+            {
+                w.Stand[0] = new V2(5.5f, -6f); w.Stand[1] = new V2(-5f, 6.5f);  // (its guards: HemoClips.cs)
+                return;
+            }
+            if (CmHas(p))
+            {
+                w.Stand[0] = new V2(4f, -5.5f); w.Stand[1] = new V2(-3.5f, 6f);  // (a caster's, half turned: SpellMoves.cs)
                 return;
             }
             if (In3D && BowStance(p, w))
