@@ -247,7 +247,7 @@ namespace Arena
         /// A place in the arena, in the figure's frame (KtAt, back).
         static Vector3 KnLocal(float[] v, V2 at, float aim, float u, Vector3 p)
         {
-            V2.Axes(aim, out V2 dir, out V2 side);
+            KtAxes(aim, out V2 dir, out V2 side);
             V2 d = new V2(p.x - at.X, p.y - at.Y);
             return KtUnturn(v, new Vector3(d.Dot(dir) / u, d.Dot(side) / u, p.z / u - KtHips - v[KtUp])) + new Vector3(0f, 0f, KtHips);
         }
@@ -261,7 +261,7 @@ namespace Arena
             var v = b.K.Now;
             float u = p.Def.BodyR / 18f * MsHeroU, charge = Mathf.Clamp01(v[KtGrip]);
             bool gold = p.KnuckleArmed || p.KnuckleHooked || b.Move >= KnuckleMove.Haymaker || b.Move == KnuckleMove.Hammer;
-            V2.Axes(p.Aim, out V2 dir, out V2 side);
+            KtAxes(p.Aim, out V2 dir, out V2 side);
             for (int s = 1; s >= -1; s -= 2)
             {
                 Vector3 at = KnFist(p, v, s, out Vector3 way);
