@@ -18,7 +18,7 @@ The Katana keeps its own moves ([`KatanaMoves3D.md`](KatanaMoves3D.md)); a Ninja
 
   | | |
   |---|---|
-  | Hundred Paper Cranes | folds at the chest, lifts them on both palms with a turn, points: go |
+  | Hundred Paper Cranes | folds at the chest, lifts them on both palms, turning the way they circle, points: go |
   | Oni Mask | drags the mask down over its face, then roars, arms wide |
   | Forbidden Path | a hand sign, a hop, down on all fours |
   | Dragon's Dogma | both palms thrust out as the jaws, braced till the tail is out |
