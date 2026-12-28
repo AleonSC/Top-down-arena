@@ -14,9 +14,10 @@ namespace Arena
         enum ArKind { Made, Torn, Holo, Clay }
 
         /// How a piece looks now: Dim its light (1: its lamps on), Flash a front passing over it.
-        struct ArStage { public ArKind Kind; public float Dim, Flash; }
+        /// Inked: in the walls' colour, as a slam's (an Orbital Laser's: OrbitalCorrupt.cs), not the crash's cyan.
+        struct ArStage { public ArKind Kind; public float Dim, Flash; public bool Inked; }
 
-        bool ArFxOn => ArCrashAge >= 0f || ArLoadAge >= 0f || ArRippleAge >= 0f || ArUnstable > 0f || GcOn;
+        bool ArFxOn => ArCrashAge >= 0f || ArLoadAge >= 0f || ArRippleAge >= 0f || ArUnstable > 0f || GcOn || OcOn;
         /// The whole arena is a hologram (the ground past its edge and the props go by this).
         static bool ArAllHolo => ArLoadAge >= 0f ? ArLoadAge < 0.25f : ArCrashAge > 0.5f;
 
@@ -37,12 +38,15 @@ namespace Arena
             return ArDice(x + n * 37f, y - n * 11f, k + 1);
         }
 
-        ArStage ArStageAt(float x, float y, bool floor)
+        /// `slab`: a slab of the floor or the paint on it (an Orbital Laser's corruption lies over those, in smaller squares).
+        ArStage ArStageAt(float x, float y, bool floor, bool slab = false)
         {
             var s = new ArStage { Kind = ArKind.Made, Dim = 1f };
             float px = Mathf.Floor((x + 1f) / ArHalf) * ArHalf, py = Mathf.Floor((y + 1f) / ArHalf) * ArHalf, dice = ArDice(px, py, 61);
             if (GcBreaks && GcStage(x, y, dice, floor, ref s))
                 return s;  // (the boss gate corrupts it: GateCorrupt.cs)
+            if (OcOn && !slab && ArCrashAge < 0f && ArLoadAge < 0f && OcStage(x, y, dice, ref s))
+                return s;  // (an Orbital Laser did: OrbitalCorrupt.cs)
             if (arCalm)
             {
                 bool holo = ArLoadAge >= 0f ? ArLoadAge < 0.4f : ArCrashAge >= 0.5f;
@@ -105,8 +109,17 @@ namespace Arena
 
         static readonly Color ArGlass = new Color(0.373f, 0.941f, 1f), ArFringe = new Color(1f, 0.22f, 0.72f), ArVoid = new Color(0.055f, 0.105f, 0.135f);
 
+        Color arGlass = ArGlass, arVoid = ArVoid;  // the light and the dark of the piece being drawn
+
+        void ArInk(bool inked)
+        {
+            arGlass = inked ? Ink.WithAlpha(1f).ToColor() : ArGlass;
+            arVoid = inked ? OcDarkOf(Ink.WithAlpha(1f)).Mix(Ink, 0.05f).ToColor() : ArVoid;
+        }
+
         void ArPutAs(ArPiece p, in ArStage s)
         {
+            ArInk(s.Inked);
             bool dressing = p.Solid && !p.Top;  // (a lamp)
             arDim = s.Dim;
             switch (s.Kind)
@@ -127,16 +140,18 @@ namespace Arena
             arDim = 1f;
             if (s.Flash > 0.02f && !dressing)
                 ArPutFlash(p, s.Flash);
+            ArInk(false);
         }
 
         /// One of the theme's crates (ArCrate) at its stage, in step with the walls and floor round it; as a hologram it's the plain one (ArCrated).
         void ArPutCrate(ArPiece k, in ArStage s)
         {
+            ArInk(s.Inked);
             arDim = s.Dim;
             if (s.Kind == ArKind.Clay)
             {
                 ArPutClay(k);
-                ArCrateOver(k, ArGlass.WithAlpha(0.32f), 1.4f);
+                ArCrateOver(k, arGlass.WithAlpha(0.32f), 1.4f);
             }
             else if (s.Kind == ArKind.Torn)
                 ArPutCrateTorn(k);
@@ -151,9 +166,10 @@ namespace Arena
             if (s.Flash > 0.02f)
             {
                 bool was = ArGlow();
-                ArCrateOver(k, Color.Lerp(ArGlass, Color.white, 0.35f).WithAlpha(0.42f * s.Flash), 0f);
+                ArCrateOver(k, Color.Lerp(arGlass, Color.white, 0.35f).WithAlpha(0.42f * s.Flash), 0f);
                 pvGlowNow = was;
             }
+            ArInk(false);
         }
 
         /// Over each side of a crate that shows: a colour, or (`line` wide) the mesh's lines along its top and one end.
@@ -199,7 +215,7 @@ namespace Arena
                     if (Mathf.Abs(off) <= most * 0.45f)
                         continue;
                     bool was = ArGlow();
-                    ArQuadPart(ArBandOf(q, i / 3f, (i + 1) / 3f, off * 1.6f), 0f, 1f, 0f, 1f, ArGlass.WithAlpha(0.22f));
+                    ArQuadPart(ArBandOf(q, i / 3f, (i + 1) / 3f, off * 1.6f), 0f, 1f, 0f, 1f, arGlass.WithAlpha(0.22f));
                     ArQuadPart(ArBandOf(q, i / 3f, (i + 1) / 3f, -off), 0f, 1f, 0f, 1f, ArFringe.WithAlpha(0.18f));
                     pvGlowNow = was;
                 }
@@ -253,7 +269,7 @@ namespace Arena
 
         void ArPutFlash(ArPiece p, float k)
         {
-            var c = Color.Lerp(ArGlass, Color.white, 0.35f).WithAlpha(0.46f * k);
+            var c = Color.Lerp(arGlass, Color.white, 0.35f).WithAlpha(0.46f * k);
             {
                 bool was = ArGlow();
                 if (p.Top) ArFlat(p.X0, p.Y0, p.X1, p.Y1, PvWallH, c.WithAlpha(c.a * 0.8f));
@@ -265,7 +281,7 @@ namespace Arena
         /// Not coloured in yet: its shape in plain grey, lit, with the mesh's lines on it.
         void ArPutClay(ArPiece p)
         {
-            var mesh = ArGlass.WithAlpha(0.32f);
+            var mesh = arGlass.WithAlpha(0.32f);
             for (int i = 0; i < p.Quads.Count; i++)
             {
                 var q = p.Quads[i];
@@ -327,7 +343,7 @@ namespace Arena
         void ArPutTorn(ArPiece p)
         {
             const float most = 14f;
-            ArFaceBand(p, 0f, PvWallH, 0f, ArVoid);
+            ArFaceBand(p, 0f, PvWallH, 0f, arVoid);
             foreach (var q in p.Quads)
             {
                 if (q.C.z <= q.A.z || q.Side)
@@ -342,7 +358,7 @@ namespace Arena
                     if (Mathf.Abs(off) > most * 0.45f && q.V0 >= 0f && !q.Glow)  // (once a row: not for what hangs on it)
                     {
                         float z0 = Mathf.Lerp(q.A.z, q.C.z, (float)k / rows), z1 = Mathf.Lerp(q.A.z, q.C.z, (k + 1f) / rows);
-                        { bool was = ArGlow(); ArFaceBand(p, z0, z1, off * 1.6f, ArGlass.WithAlpha(0.22f)); ArFaceBand(p, z0, z1, -off, ArFringe.WithAlpha(0.18f)); pvGlowNow = was; }
+                        { bool was = ArGlow(); ArFaceBand(p, z0, z1, off * 1.6f, arGlass.WithAlpha(0.22f)); ArFaceBand(p, z0, z1, -off, ArFringe.WithAlpha(0.18f)); pvGlowNow = was; }
                     }
                 }
             }
@@ -362,12 +378,12 @@ namespace Arena
                 on = 0.92f * arDim;
             if (p.Top) { ArHoloTop(p, on); return; }
             float side = 0.75f + 0.25f * Mathf.Abs(p.Out.X);
-            var ink = ArGlass.WithAlpha(0.85f * on);
-            ArFaceBand(p, 0f, PvWallH, 0f, new Color(ArVoid.r * 1.3f * side * (0.6f + 0.4f * on), ArVoid.g * 1.75f * side * (0.6f + 0.4f * on), ArVoid.b * 1.75f * side * (0.6f + 0.4f * on), 1f));
+            var ink = arGlass.WithAlpha(0.85f * on);
+            ArFaceBand(p, 0f, PvWallH, 0f, new Color(arVoid.r * 1.3f * side * (0.6f + 0.4f * on), arVoid.g * 1.75f * side * (0.6f + 0.4f * on), arVoid.b * 1.75f * side * (0.6f + 0.4f * on), 1f));
             float run = arCalm ? 0f : Mathf.Repeat(Time.time * 9f, 6f), t = Time.time;
             for (float z = run - 6f; z < PvWallH; z += 6f)
                 if (z > -1f)
-                    ArFaceBand(p, z, z + 1.7f, 0f, ArGlass.WithAlpha(0.2f * on * side));
+                    ArFaceBand(p, z, z + 1.7f, 0f, arGlass.WithAlpha(0.2f * on * side));
             if (!arCalm)
                 ArHoloNoise(p, on, t);
             { bool was = ArGlow(); ArFaceBand(p, PvWallH - 5.4f, PvWallH - 3f, 0f, ArFringe.WithAlpha(0.38f * on)); pvGlowNow = was; }
@@ -383,7 +399,7 @@ namespace Arena
             if (bar < PvWallH + 14f)
             {
                 bool was = ArGlow();
-                ArFaceBand(p, bar - 14f, bar, 0f, ArGlass.WithAlpha(0.17f * on));
+                ArFaceBand(p, bar - 14f, bar, 0f, arGlass.WithAlpha(0.17f * on));
                 pvGlowNow = was;
             }
             // A row torn out along a stretch of wall, its two colours apart.
@@ -391,11 +407,11 @@ namespace Arena
             if (tear < 0.34f && into < 0.5f)
             {
                 float z0 = 5f + tear / 0.34f * 48f + Mathf.Floor(into * 9f) * 3f, bit = ArBeat(p.Mid.x, p.Mid.y, 9f, 101, out _), a = 0.18f + 0.5f * bit;
-                ArFaceBand(p, z0 - 1f, z0 + 10f, 0f, ArVoid);
+                ArFaceBand(p, z0 - 1f, z0 + 10f, 0f, arVoid);
                 {
                     bool was = ArGlow();
-                    ArFaceBand(p, z0 + 4f, z0 + 9f, 0f, ArGlass.WithAlpha(a)); ArFaceBand(p, z0, z0 + 4f, 0f, ArFringe.WithAlpha(a * 0.8f));
-                    if (bit > 0.6f) ArFaceBand(p, z0 + 13f, z0 + 15f, 0f, ArGlass.WithAlpha(0.35f));
+                    ArFaceBand(p, z0 + 4f, z0 + 9f, 0f, arGlass.WithAlpha(a)); ArFaceBand(p, z0, z0 + 4f, 0f, ArFringe.WithAlpha(a * 0.8f));
+                    if (bit > 0.6f) ArFaceBand(p, z0 + 13f, z0 + 15f, 0f, arGlass.WithAlpha(0.35f));
                     if (bit < 0.3f) ArFaceBand(p, z0 - 6f, z0 - 4f, 0f, ArFringe.WithAlpha(0.3f));
                     pvGlowNow = was;
                 }
@@ -406,13 +422,13 @@ namespace Arena
             {
                 float z = 8f + ArDice(p.Mid.x, p.Mid.y + Mathf.Floor(Time.time * 3f), 7) * 44f;
                 V2 m = V2.Lerp(p.P, p.Q, 0.3f + speck * 6f);
-                { bool was = ArGlow(); PvWallQuad(p.P, m, z, z + 12f, ArGlass.WithAlpha(0.30f)); PvWallQuad(m, p.Q, z - 6f, z + 4f, ArGlass.WithAlpha(0.18f)); pvGlowNow = was; }
+                { bool was = ArGlow(); PvWallQuad(p.P, m, z, z + 12f, arGlass.WithAlpha(0.30f)); PvWallQuad(m, p.Q, z - 6f, z + 4f, arGlass.WithAlpha(0.18f)); pvGlowNow = was; }
             }
         }
 
         void ArHoloTop(ArPiece p, float on)
         {
-            var fill = new Color(ArVoid.r * 1.25f, ArVoid.g * 1.25f, ArVoid.b * 1.3f, 1f);
+            var fill = new Color(arVoid.r * 1.25f, arVoid.g * 1.25f, arVoid.b * 1.3f, 1f);
             for (int i = 0; i < p.Quads.Count; i++)
             {
                 var q = p.Quads[i];
@@ -421,7 +437,7 @@ namespace Arena
             }
             if (p.Rims != null)
                 foreach (var e in p.Rims)
-                    ArFlat(e.x, e.y, e.z, e.w, PvWallH, ArGlass.WithAlpha(0.6f * on));
+                    ArFlat(e.x, e.y, e.z, e.w, PvWallH, arGlass.WithAlpha(0.6f * on));
         }
 
         // --- The floor ----------------------------------------------------------------------------------------------------------------------
@@ -430,7 +446,7 @@ namespace Arena
         {
             ArQuad first = p.Quads[0], last = p.Quads[p.Quads.Count - 1];
             float x0 = first.A.x, y0 = first.D.y, x1 = last.B.x, y1 = last.A.y;
-            var s = ArStageAt((x0 + x1) * 0.5f, (y0 + y1) * 0.5f, true);
+            var s = ArStageAt((x0 + x1) * 0.5f, (y0 + y1) * 0.5f, true, true);
             arDim = s.Dim;
             if (s.Kind == ArKind.Holo)
             {

@@ -16,7 +16,7 @@ namespace Arena
                 var s = new EfShape[System.Enum.GetValues(typeof(FxKind)).Length];
                 for (int i = 0; i < s.Length; i++)
                     s[i] = EfPlain;
-                foreach (var f in new[] { FxKind.Target, FxKind.RedWarn, FxKind.SquadWarn, FxKind.PitFall, FxKind.PhaseRune })
+                foreach (var f in new[] { FxKind.Target, FxKind.RedWarn, FxKind.SquadWarn, FxKind.PitFall, FxKind.PhaseRune, FxKind.OrbitalLaser })
                     s[(int)f] = new EfShape { Floor = true };
                 efShapes = s;
             }

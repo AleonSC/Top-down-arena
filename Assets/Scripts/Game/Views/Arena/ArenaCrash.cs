@@ -204,7 +204,7 @@ namespace Arena
                 PvFacePart(p.P, p.Q, p.Out, lit);
                 if (lit < 1f && !arCalm)  // (its mesh, till its own lines are on)
                 {
-                    var mesh = ArGlass.WithAlpha(0.3f * (1f - lit));
+                    var mesh = arGlass.WithAlpha(0.3f * (1f - lit));
                     float w = (p.Q - p.P).Length;
                     ArFaceLine(p, 0f, 0f, 0f, PvWallH, 0.7f, mesh);
                     ArFaceLine(p, 0f, 36f, w, 36f, 0.6f, mesh);
@@ -222,7 +222,7 @@ namespace Arena
                 {
                     ArTri2(a, b, c, PvToCam(q.D.x, q.D.y, q.D.z), i == 0 ? lid : ink);
                     if (i == 0 && lit < 1f && !arCalm)
-                        ArTopLines(p, ArGlass.WithAlpha(0.3f * (1f - lit)), 0.6f);
+                        ArTopLines(p, arGlass.WithAlpha(0.3f * (1f - lit)), 0.6f);
                     continue;
                 }
                 float k = 1f - 2.5f / p.Round;  // (a pillar's: a slice, lit at the rim)
@@ -248,9 +248,9 @@ namespace Arena
                 if (row < 0.45f)
                     continue;
                 pvGlowNow = false;
-                ArFaceBand(p, z, z + h, 0f, ArVoid.WithAlpha(0.85f));
+                ArFaceBand(p, z, z + h, 0f, arVoid.WithAlpha(0.85f));
                 pvGlowNow = true;
-                ArFaceBand(p, z + h * 0.45f, z + h * 0.95f, 0f, ArGlass.WithAlpha(0.12f + 0.5f * bit));
+                ArFaceBand(p, z + h * 0.45f, z + h * 0.95f, 0f, arGlass.WithAlpha(0.12f + 0.5f * bit));
                 ArFaceBand(p, z, z + h * 0.4f, 0f, ArFringe.WithAlpha(0.08f + 0.35f * (1f - bit)));
             }
             pvGlowNow = was;
