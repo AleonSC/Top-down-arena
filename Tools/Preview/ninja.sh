@@ -7,6 +7,6 @@ export GPU=1 VIEW=3d KNIGHT=1 NINJA=0 NOHUD=1
 cd "$here"; shopt -s globstar; mkdir -p out; R=../../Assets/Scripts; exe="${NJEXE:-ninja.$$.exe}"; [ -n "$NJEXE" ] || trap 'rm -f "out/$exe"' EXIT
 [ -n "$NJEXE" ] && [ "$NJBUILD" != 1 ] || mcs -langversion:7.2 -nowarn:414,168,1717,169,649,219,618 -out:"out/$exe" Stubs.cs Shot*.cs $R/Core/*.cs $R/Game/**/*.cs > "out/$exe.log" 2>&1 || { grep error "out/$exe.log"; exit 1; }
 rm -f "out/$exe.log"; cd out; [ $# -gt 0 ] || exit 0; names=()
-for s in "$@"; do n="nj-${s%%=*}"; names+=("$n"); rm -f "$n"-[0-9]*.gpu; echo "$n ${s#*=}"; done | xargs -P "${JOBS:-4}" -L1 sh -c 'NINJACLIP="$2,'"$how"'" mono "$0" "$1" 3 0.5 1 hud > /dev/null 2> "$1.log"' "$exe"
+for s in "$@"; do n="nj-${s%%=*}"; names+=("$n"); rm -f "$n"-[0-9]*.gpu; echo "$n ${s#*=}"; done | xargs -P "${JOBS:-4}" -L1 sh -c 'NINJACLIP="$2,'"$how"'" mono "$0" "$1" 3 0.5 "${NJPLAYERS:-1}" hud > /dev/null 2> "$1.log"' "$exe"
 for s in "$@"; do names+=("nj-${s%%=*}"); done
 python3 ../katana.py "${CROP:-640x480}" "${names[@]}"

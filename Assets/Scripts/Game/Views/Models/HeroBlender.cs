@@ -90,6 +90,7 @@ namespace Arena
                 hips = bmRoot.Turn(V3(0f, 0f, 17.5f), 0.5f * bend, 0.7f * turn, -kt.Now[KtSide] * Mathf.Deg2Rad, V3(0f, 0f, bob * (1f - ktLegs) - kt.Now[KtCrouch]));
                 chest = hips.Turn(V3(0f, 0f, 18.5f), lean, 0.3f * turn, 0f, V3(0f, 0f, breath));
                 head = chest.Turn(V3(0f, 0f, 36f), -bend * 0.75f, -turn * 0.85f, kt.Now[KtSide] * 0.7f * Mathf.Deg2Rad);
+                kt.Head = head;
             }
 
             // legs

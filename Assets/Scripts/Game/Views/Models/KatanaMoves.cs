@@ -159,6 +159,7 @@ namespace Arena
             public float Began;         // the game's own clock as it started
             public V2 Scrape; public float ScrapeT = -9f;  // where and when the Greatsword's point was last on the floor
             public float Legs = 0.45f;  // s into a step its feet are the move's own
+            public BmBone Head = BmBone.Root;  // its head as last drawn, in the figure's units (what sits on it: MsOniForm)
         }
         readonly Dictionary<int, KtBody> ktBodies = new Dictionary<int, KtBody>();
 

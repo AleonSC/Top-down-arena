@@ -218,7 +218,7 @@ namespace Arena
                 Vector3 at = V3(w.At.x * mDir.X + w.At.y * mDir.Y, w.At.x * mSide.X + w.At.y * mSide.Y, w.At.z) / mU + V3(0f, 0f, MsHeldZ);
                 Vector3 x = V3(w.X.x * mDir.X + w.X.y * mDir.Y, w.X.x * mSide.X + w.X.y * mSide.Y, w.X.z).normalized;
                 mAlpha = body.Alpha * w.A;
-                if (nj && !NjPlace(p, w.Arm, w.G == null || w.G.Name != "Fuma" && w.G.Name != "GreatStar", ref at, ref x))
+                if (nj && !NjPlace(p, w, ref at, ref x))
                     continue;
                 if (w.Arm != 0)
                 {

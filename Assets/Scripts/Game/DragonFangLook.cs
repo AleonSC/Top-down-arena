@@ -103,7 +103,10 @@ namespace Arena
                 return;
             kunaiLastId[owner.Id] = b.Id;
             if (b.Life > owner.Weapon.Life - 0.25f)  // (not one already out when this screen joined)
+            {
                 kunaiThrown[owner.Id] = juiceClock;
+                NjThrew(b);  // (its body throws it: Views/Models/NinjaMoves.cs)
+            }
         }
 
         /// Seconds since this player's last throw (99 with Visual effects off or never).

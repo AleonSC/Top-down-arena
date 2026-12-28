@@ -1,34 +1,32 @@
 # Ninja: its body moves in the 3D view
 
-Status: **mock-up, waiting for the owner's picks** (Dec 2026). Nothing plays in the game yet: `NjLook` is null there.
-Pick page: [Ninja body animations](https://claude.ai/artifact/PBtnsKV7dpYJzhtbYpB4TL). The Katana keeps its own moves ([`KatanaMoves3D.md`](KatanaMoves3D.md)).
-
-## Audit: what the body does today
-
-- **Stand, run, dodge:** the same upright stand and run as every class, and one front flip for all three roles.
-- **Weapons:** the Katana has whole-body moves. Shuriken, Fuma Shuriken, Needles, Spirit Fan and Ofuda leave the body frozen; the Kunai
-  moves one arm; the Tessen, Kusarigama, Bo, Nodachi and Nunchaku swing flat at chest height on a still body.
-- **Abilities and ultimates:** none of the 16 filmed (the 12 abilities, Death Lotus, Blossom Storm, Thousand Clones, Hundred Paper Cranes) moves
-  the body, only effects play. The other 8 ultimates were not filmed.
-
-## The mock-up
+Status: **built** (Dec 2026), as the owner picked on [Ninja body animations](https://claude.ai/artifact/PBtnsKV7dpYJzhtbYpB4TL).
+The Katana keeps its own moves ([`KatanaMoves3D.md`](KatanaMoves3D.md)); a Ninja with one dodges with the old flip.
 
 | | DPS | Healer | Tank |
 |---|---|---|---|
-| Stand and run **A** | low crouch, arms streaming back | crane on one leg, light bounds | horse stance, shoulder charge |
-| Stand and run **B** | side-on behind a hand sign, blade run | floating monk, glide | iron gate bow stance, low stalk |
-| Dodge **A** | flat corkscrew | turning split leap | knee slide |
-| Dodge **B** | no-hands side wheel | stretched backflip | cartwheel over both hands |
+| Stand | low crouch | crane on one leg | iron gate: a low bow stance |
+| Run | flat out, arms streaming back | light bounds | low stalk |
+| Dodge | swallow corkscrew | crane leap: a turning split | knee slide |
 
-Every weapon but the Katana has its own set of moves, one per step of its combo. Twelve abilities and three ultimates (Death Lotus, Blossom Storm,
-Thousand Clones) have a cast, most with hand signs; the other ultimates have none yet.
+- **Weapons:** the other 11 each have their own set, one move per step of the combo. The Fuma Shuriken has more for its Orbit stance.
+- **Acupuncture Needles** (the owner's note: "make the arms swing back and then snap forward and put needles in both hands"): needles in both
+  hands (from above too); both arms swing back and snap forward. They fly every 0.18 s, so the throws between two full swings are flicks.
+- **Casts:** the 12 abilities, Death Lotus, Blossom Storm and Thousand Clones, most with hand signs; the weapon goes on the back meanwhile.
+- **The Oni Mask** sits on the head wherever the pose puts it (the Katana's poses too).
 
-## To build after the picks
+## How it plays
 
-1. Keep the picked looks, take the others and the `NjLook` switch out.
-2. Start a move for everyone: the mock-up reads `FireCd`, which only the host has. Teammates' moves should start from the newest bullet of
-   each owner (as `OnKunaiThrow` does) and the steps already sent (`BoStep`, `KusariStep`, the step effects). No protocol change.
-3. The other ultimates' casts.
+- Every Ninja on every screen, from what each screen sees anyway: a shot leaving the hand, a combo's effect, the chain going out, an
+  ability's name. No message was added.
+- A wind-up starts before its throw while Fire is held, timed by the last gap between two throws.
+- A lone figure in a menu only stands.
+- `Game/Views/Models/NinjaMoves.cs`: `NjStand`, `NjRun`, `NjDodge`, `NjFire`, `NjCasts`, each a line of poses in time in the Katana's pose
+  language. `Tools/Preview/ninja.sh` makes the clips.
 
-`Game/Views/Models/NinjaMoves.cs`: `NjStand`, `NjRun`, `NjDodge`, `NjFire`, `NjCasts`, each a line of poses in time in the Katana's pose language.
-`Tools/Preview/ninja.sh` makes the clips.
+## Not built
+
+- Casts for the other nine ultimates (Hundred Paper Cranes, Oni Mask, Forbidden Path, Dragon's Dogma, Spirit Avatar, Five Shadow Gong,
+  Astral Projection, Pressure Point Press, Shadow Clone Medics), and moves for the weapons' Alts.
+- The looks not picked are in commit `caa42fc`: DPS side-on stance, blade run, side wheel; Healer floating monk, glide, backflip; Tank
+  horse stance, shoulder charge, cartwheel.

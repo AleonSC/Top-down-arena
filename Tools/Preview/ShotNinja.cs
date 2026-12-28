@@ -2,11 +2,10 @@ using System; using System.Collections.Generic; using System.IO; using System.Li
 // NINJACLIP=<show>[,<every>[,<from>,<to>]] (GPU=1 VIEW=3d; ninja.sh runs it): what a Ninja's body does, played in the real game, each frame as it goes to the
 // graphics card (x-0000.gpu, ...) and x.steps. Shows:
 //   stand:<Role>[/<WeaponId>]   run:<Role>[/..]   dodge:<Role>[/..]   move:<Role>[/..] (stands, runs, stops)   reel:<AbilityId>/<WeaponId> (runs, attacks, dodges, casts)   fire:<WeaponId>   alt:<WeaponId>   cast:<AbilityId>[/<WeaponId>]
-// a show ending @A or @B: with that look of NinjaMoves.cs's mockup (else the game as it is). NJZOOM (4), NJTILT (the camera's degrees; as in the game), NJAIM=<degrees>, NJAT=<x>,<y> (the picture's middle, px from the player), NJFOES=0 (nobody to hit), NJMOVE=<deg> (running that way through it).
+// NJSTANCE=1: in its other stance (the Great Star, the Fuma orbit, ...). NJSEAT=mate (with NJPLAYERS=2): as a teammate's screen shows it. NJZOOM (4), NJTILT (the camera's degrees; as in the game), NJAIM=<degrees>, NJAT=<x>,<y> (the picture's middle, px from the player), NJFOES=0 (nobody to hit), NJMOVE=<deg> (running that way through it).
 static partial class Shot {
   static bool NinjaClip(string name, Action frame) {
     var env = Environment.GetEnvironmentVariable("NINJACLIP"); if (env == null) return false;
-    typeof(ArenaApp).GetField("NjLook", BindingFlags.NonPublic | BindingFlags.Static).SetValue(null, env.Contains("@") ? env.Substring(env.IndexOf('@') + 1, 1) : null); env = System.Text.RegularExpressions.Regex.Replace(env, "@.", "");
     Func<string, string, string> var_ = (k, no) => Environment.GetEnvironmentVariable(k) ?? no;
     var q = env.Split(','); string show = q[0].Split(':')[0], what = q[0].Split(':')[1]; int every = q.Length > 1 ? int.Parse(q[1]) : 1;
     const BindingFlags inst = BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance; var g = host.Game; g.Bot = false;
@@ -30,6 +29,8 @@ static partial class Shot {
     float zoom = F(var_("NJZOOM", "4")), tilt = F(var_("NJTILT", "0")); int len = q.Length > 3 ? int.Parse(q[3]) : show == "cast" ? 120 : show == "move" ? 150 : show == "reel" ? 270 : show == "stand" ? 90 : show == "run" ? 120 : show == "dodge" ? 120 : 170, from = q.Length > 2 ? int.Parse(q[2]) : 0;
     var atq = var_("NJAT", hits ? "30,-14" : "0,-14").Split(','); V2 at0 = new V2(F(atq[0]), F(atq[1])); var steps = new List<string>(); int n = 0; V2 cam = home; Input.mousePosition = new Vector3(1275f, 5f, 0f); bool pressed = false; string mv = var_("NJMOVE", "");
     var set = new Action<string, object>((k, v) => typeof(ArenaApp).GetField(k, f2).SetValue(app, v));
+    var seat = var_("NJSEAT", "") == "mate" ? others[0] : host; var seen = seat.Game.Players[me.Id];  // whose screen it is, and the Ninja there
+    if (seat != host) { var c = seat.Game; c.Bot = false; c.RoomsUp = false; c.Layout = LayoutId.Open; c.LayoutAge = 5f; seen.Kit = me.Kit; seen.Role = me.Role; seen.Def = me.Def; seen.Weapon = me.Weapon; seen.Stats = new Stats(); foreach (var sl in seen.Slots) sl.Id = AbilityId.None; if (cast != null) seen.Slots[slot].Id = cast.Id; set("session", seat); set("game", c); }
     for (int i = -40; i < len; i++) {
       g.State = MatchState.Fighting; me.InvulnT = Math.Min(me.InvulnT, 0.2f); me.Hp = show == "cast" ? me.MaxHp * 0.6f : me.MaxHp; me.Flash = 0f;
       foreach (var id in g.Enemies.Keys.ToList()) if (!foes.ContainsKey(g.Enemies[id])) g.Enemies.Remove(id);
@@ -40,13 +41,13 @@ static partial class Shot {
       if (show == "move") move = i >= 40 && i < 110 ? new V2(1f, 0f).Rotated(turn) : V2.Zero;
       if (show == "dodge") { dodge = i == 10 || i == 66; if (i >= 6 && i < 27) move = V2.FromAngle(F(var_("NJMOVE", "0")) * Mathf.Deg2Rad); if (i >= 62 && i < 83) move = V2.FromAngle((F(var_("NJMOVE", "0")) + 180f) * Mathf.Deg2Rad); }
       else if (mv != "") move = V2.FromAngle(F(mv) * Mathf.Deg2Rad);
-      if (show == "fire") fire = i >= 0 && i < len - 30; if (show == "alt") alt = i >= 4 && i < 60; if (cast != null) ab = show == "reel" ? i >= 186 && i < 190 : i >= 12 && i < 16;
+      if (show == "fire") fire = i >= 0 && i < len - 30; if (show == "alt") alt = i >= 4 && i < 60; if (var_("NJSTANCE", "") == "1") alt = i >= -30 && i < -27; if (cast != null) ab = show == "reel" ? i >= 186 && i < 190 : i >= 12 && i < 16;
       if (show == "reel") { move = i >= 18 && i < 60 ? V2.FromAngle(turn) : i >= 118 && i < 136 ? V2.FromAngle(turn + 2.6f) : i >= 226 ? V2.FromAngle(turn + 3f) : V2.Zero; fire = i >= 30 && i < 118 || i >= 136 && i < 176; dodge = i == 120; }
       V2 aimAt = me.Pos + V2.FromAngle(turn) * (cast != null ? 140f : 220f); if (cast != null && role == Role.Healer && cast.Choice != AbilityDef.Ult && others2.Count > 0) aimAt = there[0];
       HostInput = () => new PlayerInput { AimAt = aimAt, Move = move, Fire = fire, WeaponAction = alt, Dodge = dodge, DodgeHeld = dodge, Ability = ab && slot == 0, Ultimate = ab && slot != 0 };
-      Step(host); me.Disp = me.Pos; g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); pressed |= ab;
+      Step(host); me.Disp = me.Pos; if (seat != host) { Step(seat); seat.Game.Orbs.Clear(); seat.Game.Coins.Clear(); } g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); pressed |= ab;
       Time.time += 1f / 60f; Time.unscaledTime += 1f / 60f; Time.deltaTime = Time.unscaledDeltaTime = 1f / 60f; Time.frameCount++;
-      if (show == "run" || show == "move" || show == "dodge" || mv != "") cam = me.Disp; else if (show == "reel" || cast != null && (cast.Id == AbilityId.ShadowStep || cast.Id == AbilityId.Substitution)) cam += (me.Disp - cam) * (show == "reel" ? 0.12f : 0.3f);
+      if (show == "run" || show == "move" || show == "dodge" || mv != "") cam = seen.Disp; else if (show == "reel" || cast != null && (cast.Id == AbilityId.ShadowStep || cast.Id == AbilityId.Substitution)) cam += (seen.Disp - cam) * (show == "reel" ? 0.12f : 0.3f);
       var lean = (V2)typeof(ArenaApp).GetField("tdLean", f2).GetValue(app); if (tilt > 0f) { set("tdLoaded", true); set("tdTiltV", tilt); }
       set("camZoom", zoom); set("camFocus", cam - new V2(lean.X, -lean.Y) + at0); set("trauma", 0f);
       if (i >= from && (i - from) % every == 0) { GpuRecord(name + "-" + n++.ToString("0000"), true, frame); steps.Add(var_("NJLABEL", what)); }
