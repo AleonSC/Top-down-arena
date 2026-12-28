@@ -142,6 +142,7 @@ namespace Arena
             bool zoomed = camZoomOn;
             camZoomOn = false;  // the screen overlays below fill the screen, unzoomed (CameraZoom.cs)
             DrawMood(AW, AH);  // tint, red corners when hurt or low
+            DrawOrbitalFlash(AW, AH);  // an Orbital Laser: the dark before it strikes, and its flash (OrbitalLaserLook.cs)
 
             EndEndingWorld();  // the camera and colours back; the ending's vignette and flash (RunEnding.cs)
             if (game.State == MatchState.GameOver || game.State == MatchState.Victory)
@@ -321,6 +322,7 @@ namespace Arena
             foreach (var p in game.Players.Values)
                 if (!PvHidesMe(p))  // (first person: your own auras would fill the screen, Views/Projection)
                     DrawPlayerAuras(p, t);
+            DrawOrbitalCorrupt();  // the circle an Orbital Laser corrupted, and it mending (Views/Arena/OrbitalCorrupt.cs)
             DrawGroundRipples();  // the floor rippling out from a weapon's slam, under every boss's warnings (GroundRippleLook.cs)
             DrawStaffFloor(t);  // the Quarterstaff's Slam marks and Lighthouse runes (QuarterstaffLook.cs)
             foreach (var b in game.Bullets.Values)

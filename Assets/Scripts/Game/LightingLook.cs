@@ -315,6 +315,9 @@ namespace Arena
                 case FxKind.GraspBurst:  // Kinetic Grasp's knot landing (ArcanistLook.cs)
                     AddLight(fx.Pos, fx.Radius * 2f + 60f, 0.5f * k2, new Rgba(0.75f, 0.6f, 1f));
                     break;
+                case FxKind.OrbitalLaser:  // its beam, then what it left burning (OrbitalLaserLook.cs)
+                    OrbitalLight(fx);
+                    break;
                 case FxKind.Shockwave:  // the light rides out with the wave
                     AddLight(fx.Pos, Mathf.Max(80f, fx.Radius * f) + 80f, 0.4f * k2, new Rgba(0.8f, 0.9f, 1f));
                     break;

@@ -694,7 +694,7 @@ namespace Arena
                     continue;  // (or it goes with a wall's face, and that's its back)
                 if (ArFxOn)
                 {
-                    var s = ArStageAt(p.Mid.x, p.Mid.y, true);
+                    var s = ArStageAt(p.Mid.x, p.Mid.y, true, true);
                     if (s.Kind != ArKind.Made)
                         continue;  // (no paint on a hologram)
                     arDim = s.Dim;

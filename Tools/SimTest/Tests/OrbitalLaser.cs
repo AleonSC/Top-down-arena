@@ -118,6 +118,13 @@ static partial class Program
         float after = walker.Hp;
         step(1f);
         Check(walker.Hp == after, "it stops burning after 4 s");
+        // What it leaves is drawn from the effect's age, which only Update moves on (`step` doesn't call it).
+        Func<Game, bool> corrupted = game => game.Effects.Any(e => e.Kind == FxKind.OrbitalLaser);
+        Action<float> look = secs => { for (int f = 0; f < secs / dt; f++) { g.Update(dt); client.Game.Update(dt); } };
+        look(Game.OrbScorchEndT + Game.OrbHealT - 0.5f);
+        Check(corrupted(g) && corrupted(client.Game), "...the arena there still corrupted on both screens, slowly mending for 6 s");
+        look(1f);
+        Check(!corrupted(g) && !corrupted(client.Game), "...then itself again");
 
         // --- Mastered ----------------------------------------------------------------------------------------------------
         reset();

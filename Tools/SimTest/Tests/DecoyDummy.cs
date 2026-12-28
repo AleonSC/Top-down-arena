@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using Arena;
 
-// Decoy Dummy (DecoyDummy.cs), the Healer Soldier's 4th choice: the table (three charges, 4 s), the pick reaching the match,
+// Decoy Dummy (DecoyDummy.cs), the Healer Soldier's 4th choice: the table (three charges, 8 s), the pick reaching the match,
 // the throw to the cursor (280 px at most), up only after it lands and puffs up, regular enemies near it drawn to it (bosses only
 // for a glance), enemy shots and bites wearing it, enemies kept off it, a 4th deflating the oldest, the pop's confetti blast
 // (shove and stun, bosses untouched), deflating when its time is up and when the wave ends, replicated (health left and the
@@ -19,8 +19,8 @@ static partial class Program
         var decoyTarget = typeof(Game).GetMethod("DecoyTarget", flags);
 
         var def = Upgrades.Ability(AbilityId.DecoyDummy);
-        Check(def.Name == "Decoy Dummy" && def.Choice == AbilityDef.Fourth && def.Kit == Kit.Soldier && def.Role == Role.Healer && def.Cooldown == 4f && def.ExtraCharges == 2,
-            "Decoy Dummy: a 4 s, three-charge Healer Soldier 1st ability on the 4th key");
+        Check(def.Name == "Decoy Dummy" && def.Choice == AbilityDef.Fourth && def.Kit == Kit.Soldier && def.Role == Role.Healer && def.Cooldown == 8f && def.ExtraCharges == 2,
+            "Decoy Dummy: an 8 s, three-charge Healer Soldier 1st ability on the 4th key");
         Check(Upgrades.AbilityLimit(Role.Healer, Kit.Soldier) == 4 && Upgrades.FirstAbility(Role.Healer, Kit.Soldier, 3) == AbilityId.DecoyDummy
             && Upgrades.FirstAbility(Role.Healer, Kit.Soldier, 2) == AbilityId.Medkit, "the Healer Soldier's 4th key is Decoy Dummy; its first three are unchanged");
 
