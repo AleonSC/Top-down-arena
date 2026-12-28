@@ -403,12 +403,15 @@ namespace Arena
             if (Game.IsColossus(m) || !BmAb("BoneSoldier"))
                 return false;
             var v = SkelViewOf(m, t);
+            var mn = MnOf(m, t);  // (MinionMoves.cs: it looks about, raps its sword on its buckler, and gets behind that when it's struck)
             float st = Mathf.Sin(v.Phase), w = m.Wind, cut = w > 0f ? ClubEase(Mathf.Clamp01(w / 0.55f)) : 0f, a = w > 0f ? Mathf.Lerp(1.4f, -1.2f, cut) : 0.30f + st * 0.05f * v.Run;
-            var body = AbBones(0f, st, v.Run, 0.06f + 0.10f * v.Run + 0.10f * cut, w > 0f ? 0.4f - 0.8f * cut : 0f, 0.04f, m.Id % 3 == 1, m.Id % 3 == 2, t + m.Id);
+            float idle = w > 0f ? 0f : 1f - v.Run, look = MnGlance(t, m.Id), rap = idle * KtSoft((MnGlance(t, m.Id + 17, 3.4f) - 0.3f) * 6f), knock = Mathf.Abs(Mathf.Sin(t * 9f + m.Id)), sink = 0.10f * mn.Hit + 0.03f * idle * Mathf.Sin(t * 2.2f + m.Id);
+            var body = AbBones(-1.6f * mn.Hit, st, v.Run, 0.06f + 0.10f * v.Run + 0.10f * cut + sink, w > 0f ? 0.4f - 0.8f * cut : 0.16f * idle * look + 0.12f * mn.Hit, 0.04f, m.Id % 3 == 1, m.Id % 3 == 2, t + m.Id);
             Vector3 d = V3(Mathf.Cos(a), Mathf.Sin(a), w > 0f ? 0.05f : 0.62f).normalized, h = V3(4.4f + Mathf.Cos(a) * 5f, 5.6f + Mathf.Sin(a) * 4f, 17.4f);
+            d = Vector3.Lerp(d, V3(0.55f, -0.75f + 0.35f * knock, 0.5f), rap).normalized;
             BmHang("sword", BmBone.Along(h, d, Vector3.forward));
             AbBoneArm(body, 1f, h, V3(-0.4f, 0.7f, -0.6f), d);
-            Vector3 lh = V3(6.4f, -5.8f - st * 0.6f * v.Run, 17f);
+            Vector3 lh = V3(6.4f + 1.6f * mn.Hit + 1.4f * rap, -5.8f - st * 0.6f * v.Run + 3f * mn.Hit + 2.4f * rap, 17f + 3.5f * mn.Hit + 1f * rap);
             AbBoneArm(body, -1f, lh, V3(-0.5f, -0.6f, -0.6f), Vector3.forward);
             BmHang("buckler", BmBone.Root.Turn(Vector3.zero, -0.05f, -0.3f, 0f, lh + V3(1.6f, -0.4f, 0f)), 0.3f);
             return true;

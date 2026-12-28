@@ -101,6 +101,11 @@ namespace Arena
                 w.Stand[0] = new V2(8f, -7f); w.Stand[1] = new V2(-6f, 8f);  // (BearMoves' guard)
                 return;
             }
+            if (SmHas(p))
+            {
+                SmFeet(p, out w.Stand[1], out w.Stand[0]);  // (SummonerMoves.cs)
+                return;
+            }
             if (HmHas(p))
             {
                 w.Stand[0] = new V2(5.5f, -6f); w.Stand[1] = new V2(-5f, 6.5f);  // (its guards: HemoClips.cs)

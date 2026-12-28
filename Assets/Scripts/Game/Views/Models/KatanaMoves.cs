@@ -159,6 +159,8 @@ namespace Arena
             public float Began;         // the game's own clock as it started
             public V2 Scrape; public float ScrapeT = -9f;  // where and when the Greatsword's point was last on the floor
             public float Legs = 0.45f;  // s into a step its feet are the move's own
+            public float LegsOn = 1f, Loose;  // how far they are; how much of its walk's sway its body keeps (SummonerMoves.cs)
+            public bool Heads;          // its head has moves of its own (TmBlade: round, up)
             public bool Walks;          // less of them the faster it walks (KnightMoves.cs)
             public float Stand;         // how far a cast has its feet (KnightCasts.cs)
             public BmBone Head = BmBone.Root;  // its head as last drawn, in the figure's units (what sits on it: MsOniForm)
@@ -189,7 +191,7 @@ namespace Arena
             return KcLay(p, KtPose(p));
         }
 
-        KtBody KtPose(Player p) => NjOn(p) ? NjOf(p).K : BearOn(p) ? BearBodyOf(p).K : KnOn(p) ? KnOf(p) : KmSetOf(p) != null ? (KmOn(p) ? KmOf(p).K : null) : HmHas(p) ? (WpReady ? HmBodyOf(p).K : null) : GfHas(p) ? (GfOn(p) ? GfOf(p) : null) : !KtOn(p) ? null : ktBodies.TryGetValue(unchecked(p.Id + pwSalt), out var b) && b.Weapon == p.Weapon.Id && b.Clock == KtClock ? b : KtTick(p);
+        KtBody KtPose(Player p) => NjOn(p) ? NjOf(p).K : BearOn(p) ? BearBodyOf(p).K : SmOn(p) ? SmBodyOf(p).K : KnOn(p) ? KnOf(p) : KmSetOf(p) != null ? (KmOn(p) ? KmOf(p).K : null) : HmHas(p) ? (WpReady ? HmBodyOf(p).K : null) : GfHas(p) ? (GfOn(p) ? GfOf(p) : null) : !KtOn(p) ? null : ktBodies.TryGetValue(unchecked(p.Id + pwSalt), out var b) && b.Weapon == p.Weapon.Id && b.Clock == KtClock ? b : KtTick(p);
 
         /// UpdateJuice, before anything is drawn (a dash's ghosts move `Disp` about as they draw).
         void KtTickAll()
@@ -207,6 +209,8 @@ namespace Arena
                     KnTick(p);  // (KnuckleMoves.cs)
                 else if (BearHas(p))
                     BearTick(p);  // (BearMoves.cs)
+                else if (SmHas(p))
+                    SmTick(p);  // (SummonerMoves.cs)
                 else if (KmOn(p))
                     KmOf(p);  // (KnightMoves.cs)
                 else if (HmHas(p))
@@ -457,6 +461,7 @@ namespace Arena
                 return;
             BearDraw(glow);  // (the Bear Totem's: BearMoves.cs)
             KnDraw(glow);  // (the Arc Knuckles': KnuckleMoves.cs)
+            SmDraw(glow);  // (the Summoner's: SummonerMoves.cs)
             HmDraw(glow);  // (the Hemomancer's hands: HemoMoves.cs)
             CmDraw(glow);  // (an Elementalist's hands: SpellMoves.cs)
             foreach (var p in game.Players.Values)

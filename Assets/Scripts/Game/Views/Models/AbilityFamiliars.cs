@@ -231,13 +231,18 @@ namespace Arena
         {
             if (!BmAb("Sprite"))
                 return false;
-            float s = t * 4f + m.Id, flap = 0.30f + 0.55f * Mathf.Sin(t * 17f + m.Id), lag = Mathf.Sin(s - 1.1f);
-            var b = BmBone.Root.Turn(Vector3.zero, -0.10f + 0.05f * Mathf.Cos(s), 0.12f * Mathf.Sin(t * 1.3f + m.Id), 0.09f * Mathf.Sin(t * 2.1f + m.Id), V3(0f, 0f, 16f + Mathf.Sin(s) * 2f));
-            BmHang("tail", BmBone.Along(b.At(V3(-0.4f, 0f, -4.8f)), V3(-0.35f, 0.35f * Mathf.Sin(t * 5f + m.Id), -1f + 0.15f * lag), V3(-1f, 0f, 0f)));
+            // it leans the way it darts, its sprout and tail left behind; now and then, and each time you flick the staff, a skip and a twirl (MinionMoves.cs)
+            var mn = MnOf(m, t);
+            Vector3 go = MnWay(mn);
+            float own = MathX.Fmod(t + m.Id * 1.37f, 6.3f), skip = Mathf.Max(MnOnce(t, mn.Cue, 0.34f), 0.7f * MnOnce(own, 0f, 0.7f)), twirl = MathX.Tau * Mathf.Max(KtSoft((t - mn.Cue) / 0.36f) * (t - mn.Cue < 0.36f ? 1f : 0f), own < 0.7f ? KtSoft(own / 0.7f) : 0f);
+            twirl += MathX.Tau * 1.5f * (1f - KtSoft(MnIn(mn, m, t)));
+            float s = t * 4f + m.Id, flap = 0.30f + 0.35f * skip + 0.55f * Mathf.Sin(t * (17f + 9f * Mathf.Round(mn.Fast)) + m.Id), lag = Mathf.Sin(s - 1.1f);
+            var b = MnTip(mn, 16f, 0.42f, 0f).Turn(Vector3.zero, -0.10f + 0.05f * Mathf.Cos(s), 0.12f * Mathf.Sin(t * 1.3f + m.Id) + 0.35f * MnGlance(t, m.Id) + twirl, 0.09f * Mathf.Sin(t * 2.1f + m.Id), V3(0f, 0f, 16f + Mathf.Sin(s) * 2f + 7f * skip));
+            BmHang("tail", BmBone.Along(b.At(V3(-0.4f, 0f, -4.8f)), V3(-0.35f - 0.9f * go.x, 0.35f * Mathf.Sin(t * 5f + m.Id) - 0.9f * go.y, -1f + 0.15f * lag), V3(-1f, 0f, 0f)));
             for (int k = -1; k <= 1; k += 2)
                 AbPut("wing", b.At(V3(-3.6f, k * 3.4f, 1.4f)), b.Way(V3(-0.36f, k * Mathf.Cos(flap), Mathf.Sin(flap)).normalized), b.Way(V3(0f, -k * Mathf.Sin(flap), Mathf.Cos(flap))), b.Way(V3(0.93f, 0.36f * k * Mathf.Cos(flap), 0f)));
             BmHang("body", b);
-            BmHang("sprout", BmBone.Along(b.At(V3(-0.4f, 0f, 9.4f)), b.Way(V3(-0.12f - 0.16f * lag, 0.22f * Mathf.Sin(t * 2.1f + m.Id - 0.9f), 1f)), b.Way(V3(1f, 0f, 0.1f))));
+            BmHang("sprout", BmBone.Along(b.At(V3(-0.4f, 0f, 9.4f)), b.Way(V3(-0.12f - 0.16f * lag, 0.22f * Mathf.Sin(t * 2.1f + m.Id - 0.9f), 1f + 0.5f * skip)) - go * 0.7f, b.Way(V3(1f, 0f, 0.1f))));
             return true;
         }
 
@@ -246,15 +251,18 @@ namespace Arena
         {
             if (!BmAb("LanternWisp"))
                 return false;
-            float s = t * 4f + m.Id;
-            var b = BmBone.Root.Turn(V3(0f, 0f, -8f), -0.08f + 0.05f * Mathf.Cos(s), 0.10f * Mathf.Sin(t * 1.3f + m.Id), 0.10f * Mathf.Sin(t * 2.3f + m.Id), V3(0f, 0f, 15f + Mathf.Sin(s) * 2f));
-            BmHang("link", BmBone.Along(b.At(V3(0f, 0f, -9.2f)), V3(0.10f * Mathf.Sin(s - 1f), 0.34f * Mathf.Sin(t * 2.3f + m.Id - 0.9f), -1f), Vector3.right));
+            // sent, it's a comet: over on its side, its flames and its bit of chain streaming out behind (MinionMoves.cs)
+            var mn = MnOf(m, t);
+            Vector3 go = MnWay(mn);
+            float s = t * 4f + m.Id, rush = KtSoft((go.magnitude - 0.55f) / 0.7f), spin = MathX.Tau * 1.5f * (1f - KtSoft(MnIn(mn, m, t)));
+            var b = MnTip(mn, 15f, 0.22f + 0.42f * rush, 0f).Turn(V3(0f, 0f, -8f), -0.08f + 0.05f * Mathf.Cos(s), 0.10f * Mathf.Sin(t * 1.3f + m.Id) + 0.4f * (1f - rush) * MnGlance(t, m.Id) + spin, 0.10f * Mathf.Sin(t * 2.3f + m.Id), V3(0f, 0f, 15f + Mathf.Sin(s) * 2f));
+            BmHang("link", BmBone.Along(b.At(V3(0f, 0f, -9.2f)), V3(0.10f * Mathf.Sin(s - 1f) - 1.3f * go.x, 0.34f * Mathf.Sin(t * 2.3f + m.Id - 0.9f) - 1.3f * go.y, -1f), Vector3.right));
             for (int k = 0; k < 5; k++)
             {
                 float a = MathX.Pi + (k - 2) * 0.92f, f = Mathf.Sin(t * 11f + k * 2.3f + m.Id);
-                Vector3 o = V3(Mathf.Cos(a), Mathf.Sin(a), 0f), x = b.Way(V3(o.x * 0.42f, o.y * 0.42f, 0.9f + 0.05f * f).normalized), z = b.Way(o);
+                Vector3 o = V3(Mathf.Cos(a), Mathf.Sin(a), 0f), x = (b.Way(V3(o.x * 0.42f, o.y * 0.42f, 0.9f + 0.05f * f).normalized) - go * (0.35f + 0.5f * rush)).normalized, z = b.Way(o);
                 z = (z - x * Vector3.Dot(z, x)).normalized;
-                AbPut("lick", b.At(V3(o.x * 4.3f, o.y * 4.6f, -2.6f)), x, Vector3.Cross(z, x), z, -0.35f + 0.45f * Mathf.Sin(t * 7f + k * 1.9f + m.Id), 0f, 0f, 0.98f + 0.14f * f + (k == 2 ? 0.25f : 0f));
+                AbPut("lick", b.At(V3(o.x * 4.3f, o.y * 4.6f, -2.6f)), x, Vector3.Cross(z, x), z, -0.35f + 0.45f * Mathf.Sin(t * 7f + k * 1.9f + m.Id), 0f, 0f, 0.98f + 0.14f * f + (k == 2 ? 0.25f : 0f) + 0.45f * rush);
             }
             BmHang("body", b);
             return true;
