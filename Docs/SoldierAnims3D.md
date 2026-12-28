@@ -1,6 +1,7 @@
 # The Soldier's animations in the 3D view
 
-Status: **built** (Dec 2026), as the owner picked on [Soldier animations](https://claude.ai/artifact/T3PvukvHyidKpkGakG7UmH).
+Status: **built** (Dec 2026), as the owner picked on [Soldier animations](https://claude.ai/artifact/T3PvukvHyidKpkGakG7UmH) and
+[Soldier ability moves](https://claude.ai/artifact/SBm3do43zoF9ChBXhNATAN).
 
 | Moment | What it does |
 |---|---|
@@ -16,19 +17,41 @@ Status: **built** (Dec 2026), as the owner picked on [Soldier animations](https:
 | Throws | Overarm with the left hand: Airstrike, Supply Drop, Armor Drop, Deployable Medkit, Decoy Dummy, Deployable Cover |
 | Calls | The left hand to the helmet's radio: Attack Helicopter, Orbital Laser, Rocket Drop |
 
+Every other ability has a move of its own, for the whole body:
+
+| Ability | Its move |
+|---|---|
+| Barrier | Drops to a knee and drives a fist into the floor |
+| Roar | Beats its chest twice, then points at them |
+| Bulldoze | Rams with the gun held crosswise in both hands |
+| Fortress | Halt: the gun planted on its butt, the other palm out |
+| Juggernaut Suit | Arms out, a jolt as each plate lands, then a heavy squat |
+| Mend Pulse | A hand to the heart on the first beat, swept out to the team on the second |
+| Adrenaline Shot | A syringe into its own thigh; for an ally it's thrown, overarm |
+| Lifeline | Rally: an arm straight up, the hand circling |
+| Field Hospital | Points at it, then waves the team in |
+| Hazard Foam | A solid sprayer (canister, hose, wand) clamped under the arm like a fire hose, for as long as it lasts |
+| Poison Dart | Flicked sidearm from across the chest |
+| Claymore | Kneels and slides it out along the floor |
+| Tactical Vest | Rips a cord across the chest |
+| Deployable Turret, A Literal Tank | Waves it down, then ducks under an arm |
+
 ## How it plays
 
 - Drawing only: aiming, shots and messages are as they were. Rounds leave the barrel of the aimed pose, whatever the gun is doing.
 - Every Soldier on every screen, from what each screen sees anyway: Fire held, a shot, a reload, an ability's callout.
 - The gun comes up when Fire is pressed, and stays up while it's held and 0.7 s after the last shot.
-- A throw or a call while shooting keeps the gun up in the right hand; else it hangs low.
+- A throw, a call or a move while shooting keeps the gun up in the right hand; else it hangs low. The Twin Rifle's and Out of Ammo's guns stay on their arms.
+- A move begins as the ability is cast, so nothing gets slower. On the run the legs go on running: no kneeling, less of a bow.
 - What is thrown leaves the moment it's cast, so the wind-up is short.
-- The Twin Pistols, the Mender's Bow and Out of Ammo keep their own poses and only throw and call: the left pistol goes on the hip meanwhile, the bow
-  stays in the left hand and the right one throws.
-- `Game/Views/Models/SoldierPose3D.cs`; clips: `Tools/Preview/soldier.sh`.
+- The Twin Pistols, the Mender's Bow and Out of Ammo keep their own poses but for a cast: the left pistol goes on the hip meanwhile, the bow
+  stays in the left hand and the right one does it, the move the other way round.
+- `Game/Views/Models/SoldierPose3D.cs`, the moves in `SoldierCasts.cs`; clips: `Tools/Preview/soldier.sh`.
 
 ## Not built
 
 - The looks not picked are in commit `c14f107`: low ready, low sprint, combat crouch, firm recoil, the Revolver in both hands, the Twin Pistols tucked or
   punched out in turn, hands on the Twin Rifle's straps, loading with eyes up.
-- Moves for the other abilities and ultimates.
+- The ability moves not picked are in commit `57b3d0e`: braced behind the forearm, a war cry, shoulder charge, the dome held up, bursting out of the plates,
+  a palm up for the pulse, a shot in the neck, a palm to the floor, the radio for the hospital, the sprayer from the hip, a wrist launcher, an underarm toss,
+  slapping the vest, only ducking.
