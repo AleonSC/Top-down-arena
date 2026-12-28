@@ -662,6 +662,7 @@ namespace Arena
             float across = own ? arNow.GroundOver : 1f, gx = own ? ArQuarter(x, sx) : 0f, gy = own ? ArQuarter(y, sy) : 0f;
             var p = new ArPiece();
             var up = new Vector3(0f, 0f, 1f);
+            bool strip = !own && FloorStep == CellLayouts.Square;
             for (int j = 0; j < 2; j++)
                 for (int i = 0; i < 2; i++)
                 {
@@ -669,9 +670,17 @@ namespace Arena
                     float ox = own ? Mathf.Repeat(gx + i, across * 2f) * 0.5f - i * 0.5f : 0f, oy = own ? Mathf.Repeat(gy + j, across * 2f) * 0.5f - j * 0.5f : 0f;
                     if (qx1 - qx0 > 0.1f && qy1 - qy0 > 0.1f)
                         p.Quads.Add(ArOf(pic, new Vector3(qx0, qy1, 0f), new Vector3(qx1, qy1, 0f), new Vector3(qx1, qy0, 0f), new Vector3(qx0, qy0, 0f), up, Color.white,
-                            ((qx0 - x) / sx + ox) / across, 1f - ((qy1 - y) / sy + oy) / across, ((qx1 - x) / sx + ox) / across, 1f - ((qy0 - y) / sy + oy) / across));
+                            (ArAlong(qx0, x, sx, ax, bx, strip) + ox) / across, 1f - (ArAlong(qy1, y, sy, ay, by, strip) + oy) / across, (ArAlong(qx1, x, sx, ax, bx, strip) + ox) / across, 1f - (ArAlong(qy0, y, sy, ay, by, strip) + oy) / across));
                 }
             return p;
+        }
+
+        /// How far along its picture the slab at `at` (s across, only from..to of it laid here) is at v. Two grid cells meet in a `strip` half a slab wide,
+        /// a quarter from each: the whole picture goes across that strip, so it carries on over the line between them.
+        static float ArAlong(float v, float at, float s, float from, float to, bool strip)
+        {
+            float k = (v - at) / s;
+            return !strip ? k : from > at + 0.5f ? 1f - (1f - k) * 2f : to < at + s - 0.5f ? k * 2f : k;
         }
 
         /// Which half slab of the world a slab at v (s across) begins on; the same for two rooms' halves of one, and in step where the grid jumps half a slab.

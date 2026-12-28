@@ -105,6 +105,12 @@ namespace Arena
         /// The model's kick (CharacterModels.cs slides both hands back by it).
         float GlKick(Player p) => Juicy ? 7f * GlU * Mathf.Exp(-11f * Mathf.Max(0f, juiceClock - GlOf(p.Id).ShotAt)) : 0f;
 
+        const float GlRaise = 0.32f, GlRaiseHold = 0.12f, GlRaiseEase = 0.35f;  // the 3D gun's muzzle lifts this far (radians) as it fires, stays, comes down
+
+        /// How far the 3D gun is tilted up now, to lob its grenade (Soldier3D.cs); `firing`: as a shot leaves it.
+        float GlTiltUp(Player p, bool firing = false) => !Juicy || !HeroBlender ? 0f
+            : firing ? GlRaise : GlRaise * (1f - GlSmooth((juiceClock - GlOf(p.Id).ShotAt - GlRaiseHold) / GlRaiseEase));
+
         /// The front hand on the foregrip, following the gun's tilt (CharacterModels.cs, hold 1).
         void GlFrontHand(Player p, float wk, float rhx, float rhy, ref float lhx, ref float lhy)
         {
@@ -386,7 +392,7 @@ namespace Arena
                 Player p;
                 V2 tip;
                 float z;
-                if (flown < 0.15f && game.Players.TryGetValue(owner, out p) && p.Weapon.Id == WeaponId.GrenadeLauncher && GunTipOf(p, 1, out tip, out z) && tip.DistanceTo(origin) < 60f)
+                if (flown < 0.15f && game.Players.TryGetValue(owner, out p) && p.Weapon.Id == WeaponId.GrenadeLauncher && GunTipOf(p, 2, out tip, out z) && tip.DistanceTo(origin) < 60f)
                 {
                     glLaunchZ[key] = z;  // (the 3D view: out of the drawn barrel, Views/Models/GunMuzzle.cs)
                     glLaunchOff[key] = off = tip - origin;
@@ -430,7 +436,7 @@ namespace Arena
         void OnGlShot(Player p, GlSeen s, bool smoke)
         {
             V2 dir = V2.FromAngle(p.Aim), side = dir.Orthogonal(), feet = p.Disp;
-            V2 at = GunMuzzleNow(p, 1, !s.Muzzle.IsZero && s.Muzzle.DistanceTo(p.Disp) < 110f ? s.Muzzle : p.Disp + dir * 52f);
+            V2 at = GunMuzzleNow(p, 2, !s.Muzzle.IsZero && s.Muzzle.DistanceTo(p.Disp) < 110f ? s.Muzzle : p.Disp + dir * 52f);
             float k = smoke ? 0.65f : 1f;
             for (int i = 0; i < 18; i++)  // the backblast: dust kicked up behind and round your feet
             {
@@ -438,7 +444,7 @@ namespace Arena
                 float life = Rnd(0.5f, 0.95f);
                 AddPart(new Part { Kind = PDust, Pos = feet + d * Rnd(6f, 14f), Vel = d * Rnd(70f, 175f) * k, Life = life, Max = life, Size = Rnd(5f, 10f), Col = GlBackblast });
             }
-            partZ = GunHeight(p);
+            partZ = GunHeight(p, 2);
             for (int j = -1; j <= 1; j += 2)  // smoke venting out of the barrel's slots, both sides
                 for (int i = 0; i < 5; i++)
                 {
