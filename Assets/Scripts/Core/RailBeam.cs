@@ -9,7 +9,7 @@ namespace Arena
     ///     hitting each enemy once along the whole line. The charge sets its damage (RailDamage), width (RailWidth) and
     ///     how many enemies it passes (RailPierce, every one from RailPierceAllAt). A perfect release hits RailPerfectBonus
     ///     harder. From RailPathMin charge it leaves the line charged (the ion trail, KitWeapons.cs) for RailPathTime.
-    ///     Each shot heats the gun (RailHeatGain, up to RailHeatMax; Player.RailHeat). Multishot: 12% harder per extra
+    ///     Each shot heats the gun (RailHeatGain, up to RailHeatMax; Player.RailHeat). Multishot: 25% harder per extra
     ///     projectile.
     ///   Alt (Msg.WeaponDash WeaponAlt.HeatDump): Heat Dump. With at least DumpMin heat, empties the meter into a cone of fire in
     ///     front of you (DumpHalf either side of your aim): a hit, a burn and a shove that all grow with the heat dumped,
@@ -27,7 +27,7 @@ namespace Arena
         public const int RailBounces = 1;           // however long the charge, whatever the upgrades
         public const float RailReachMax = 4000f;    // the whole line, bounce and all, at most
         public const float RailBeamFx = 0.45f;      // the beam's flash (the charged path is drawn on after it)
-        public const float RailExtraDmg = 0.12f;    // each extra projectile: 12% harder
+        public const float RailExtraDmg = 0.25f;    // each extra projectile: 25% harder
         public const float RailHeatMax = 100f, RailHeatTap = 5f, RailHeatFull = 20f, RailHeatPerfect = 5f;
 
         public const float DumpMin = 10f, DumpCd = 0.8f, DumpHalf = 0.61f;  // the cone is 70 degrees
