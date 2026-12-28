@@ -6,6 +6,7 @@ using System; using System.Collections.Generic; using System.IO; using System.Li
 static partial class Shot {
   static bool NinjaClip(string name, Action frame) {
     var env = Environment.GetEnvironmentVariable("NINJACLIP"); if (env == null) return false;
+    typeof(ArenaApp).GetField("NjUltLook", BindingFlags.NonPublic | BindingFlags.Static).SetValue(null, env.Contains("@") ? env.Substring(env.IndexOf('@') + 1, 1) : null); env = System.Text.RegularExpressions.Regex.Replace(env, "@.", "");  // a show ending @A or @B: that look of NinjaUltimates.cs's mock-up
     Func<string, string, string> var_ = (k, no) => Environment.GetEnvironmentVariable(k) ?? no;
     var q = env.Split(','); string show = q[0].Split(':')[0], what = q[0].Split(':')[1]; int every = q.Length > 1 ? int.Parse(q[1]) : 1;
     const BindingFlags inst = BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance; var g = host.Game; g.Bot = false;
@@ -42,6 +43,7 @@ static partial class Shot {
       if (show == "dodge") { dodge = i == 10 || i == 66; if (i >= 6 && i < 27) move = V2.FromAngle(F(var_("NJMOVE", "0")) * Mathf.Deg2Rad); if (i >= 62 && i < 83) move = V2.FromAngle((F(var_("NJMOVE", "0")) + 180f) * Mathf.Deg2Rad); }
       else if (mv != "") move = V2.FromAngle(F(mv) * Mathf.Deg2Rad);
       if (show == "fire") fire = i >= 0 && i < len - 30; if (show == "alt") alt = i >= 4 && i < 60; if (var_("NJSTANCE", "") == "1") alt = i >= -30 && i < -27; if (cast != null) ab = show == "reel" ? i >= 186 && i < 190 : i >= 12 && i < 16;
+      if (cast != null && cast.Id == AbilityId.SpiritAvatar) fire = i >= 84; if (cast != null && cast.Id == AbilityId.AstralProjection) fire = i >= 60 && i < 130;
       if (show == "reel") { move = i >= 18 && i < 60 ? V2.FromAngle(turn) : i >= 118 && i < 136 ? V2.FromAngle(turn + 2.6f) : i >= 226 ? V2.FromAngle(turn + 3f) : V2.Zero; fire = i >= 30 && i < 118 || i >= 136 && i < 176; dodge = i == 120; }
       V2 aimAt = me.Pos + V2.FromAngle(turn) * (cast != null ? 140f : 220f); if (cast != null && role == Role.Healer && cast.Choice != AbilityDef.Ult && others2.Count > 0) aimAt = there[0];
       HostInput = () => new PlayerInput { AimAt = aimAt, Move = move, Fire = fire, WeaponAction = alt, Dodge = dodge, DodgeHeld = dodge, Ability = ab && slot == 0, Ultimate = ab && slot != 0 };

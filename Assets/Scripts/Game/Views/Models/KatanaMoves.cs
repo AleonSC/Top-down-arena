@@ -159,6 +159,7 @@ namespace Arena
             public float Began;         // the game's own clock as it started
             public V2 Scrape; public float ScrapeT = -9f;  // where and when the Greatsword's point was last on the floor
             public float Legs = 0.45f;  // s into a step its feet are the move's own
+            public float Knees;         // how far out its knees point, crossed under it (radians)
             public BmBone Head = BmBone.Root;  // its head as last drawn, in the figure's units (what sits on it: MsOniForm)
         }
         readonly Dictionary<int, KtBody> ktBodies = new Dictionary<int, KtBody>();
@@ -315,6 +316,13 @@ namespace Arena
             d = new Vector3(d.x, d.y * c + d.z * s, d.z * c - d.y * s);
             c = Mathf.Cos(v[KtPitch] * Mathf.Deg2Rad); s = Mathf.Sin(v[KtPitch] * Mathf.Deg2Rad);
             return new Vector3(d.x * c + d.z * s, d.y, d.z * c - d.x * s);
+        }
+
+        /// A bone of the figure as the whole body's turn carries it (KtBodyLean), for what is drawn after it.
+        static BmBone KtCarried(float[] v, BmBone b)
+        {
+            var hips = new Vector3(0f, 0f, KtHips);
+            return new BmBone { O = KtTurn(v, b.O - hips) + hips + new Vector3(0f, 0f, v[KtUp]), X = KtTurn(v, b.X), Y = KtTurn(v, b.Y), Z = KtTurn(v, b.Z) };
         }
 
         static Vector3 KtUnturn(float[] v, Vector3 d) =>

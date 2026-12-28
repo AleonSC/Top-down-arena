@@ -680,8 +680,10 @@ namespace Arena
             {
                 m3Bias = 3f;
                 float hz = (kit == Kit.Elementalist ? 62f : kit == Kit.Arcanist && HeroBlender ? 58.5f : kit == Kit.Knight ? 55f : 53.5f) + b + Mathf.Sin(t * 2f) * 0.6f;
+                var kt = p == null ? null : KtOf(p);
+                var head = kt == null ? BmBone.Root : kt.Head;  // (a body with moves of its own: over its head, wherever that is)
                 for (int q = 0; q < 2; q++)
-                    MsBand(V3(-1f, 0f, hz), Vector3.right, Vector3.up, 6f, 7.7f, new Rgba(0.45f, 1f, 0.62f), q * MathX.Pi, MathX.Pi);
+                    MsBand(head.At(V3(-1f, 0f, hz)), head.X, head.Y, 6f, 7.7f, new Rgba(0.45f, 1f, 0.62f), q * MathX.Pi, MathX.Pi);
                 m3Bias = 0f;
             }
         }

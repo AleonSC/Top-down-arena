@@ -26,7 +26,20 @@ The Katana keeps its own moves ([`KatanaMoves3D.md`](KatanaMoves3D.md)); a Ninja
 
 ## Not built
 
-- Casts for the other nine ultimates (Hundred Paper Cranes, Oni Mask, Forbidden Path, Dragon's Dogma, Spirit Avatar, Five Shadow Gong,
-  Astral Projection, Pressure Point Press, Shadow Clone Medics), and moves for the weapons' Alts.
+- **The other nine ultimates: a mock-up**, two looks each, waiting for the owner's picks. It's off in the game: `NjUltLook` in
+  `Game/Views/Models/NinjaUltimates.cs` is null; `Tools/Preview/ninja.sh 1 x=cast:OniMask@A` (or `@B`) shows one.
+
+  | | A | B |
+  |---|---|---|
+  | Hundred Paper Cranes | fold and fling | crane wings |
+  | Oni Mask | pull it down, roar | kneel to it, burst up |
+  | Forbidden Path | fall on all fours | torn open |
+  | Dragon's Dogma | dragon's breath: both palms | rising dragon: a spinning uppercut |
+  | Spirit Avatar | puppeteer, swinging with the giant | vessel, afloat inside it |
+  | Five Shadow Gong | big wind-up | whirl; both really hold the mallet |
+  | Astral Projection | lotus, afloat | empty shell, on its knees |
+  | Pressure Point Press | needles | open palm |
+  | Shadow Clone Medics | three seals | smoke pellets |
+- Moves for the weapons' Alts.
 - The looks not picked are in commit `caa42fc`: DPS side-on stance, blade run, side wheel; Healer floating monk, glide, backflip; Tank
   horse stance, shoulder charge, cartwheel.

@@ -157,7 +157,7 @@ namespace Arena
             if (Ef3D)
                 disc = g;
             Player p;
-            if (game.Players.TryGetValue(Mathf.RoundToInt(fx.Radius), out p) && !p.Downed && age > Game.FsgLand - 0.1f && age < Game.FsgSpawn + 0.2f
+            if (game.Players.TryGetValue(Mathf.RoundToInt(fx.Radius), out p) && !p.Downed && !NjHasMallet(p) && age > Game.FsgLand - 0.1f && age < Game.FsgSpawn + 0.2f
                 && p.Disp.CloserThan(disc, 200f))
             {
                 float toward = (disc - p.Disp).Angle;
