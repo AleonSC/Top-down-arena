@@ -20,7 +20,7 @@ namespace Arena
     /// DecoyFold the deflate (Game/DecoyDummyLook.cs draws them and the dummy).
     public partial class Game
     {
-        public const float DecoyCooldown = 4f, DecoyRange = 280f, DecoyR = 16f;
+        public const float DecoyCooldown = 8f, DecoyRange = 280f, DecoyR = 16f;
         public const float DecoyHp = 40f, DecoyHpPerWave = 4f, DecoyHpMastered = 1.5f;
         public const float DecoyFly = 0.3f, DecoyInflate = 0.4f, DecoyLife = 12f;
         public const float DecoyPull = 240f, DecoyBossGlance = 1f, DecoyContactEvery = 0.5f;
