@@ -90,6 +90,11 @@ namespace Arena
                 w.Stand[0] = new V2(8f, -7f); w.Stand[1] = new V2(-6f, 8f);  // (BearMoves' guard)
                 return;
             }
+            if (HmHas(p))
+            {
+                w.Stand[0] = new V2(5.5f, -6f); w.Stand[1] = new V2(-5f, 6.5f);  // (its guards: HemoClips.cs)
+                return;
+            }
             if (CmHas(p))
             {
                 w.Stand[0] = new V2(4f, -5.5f); w.Stand[1] = new V2(-3.5f, 6f);  // (a caster's, half turned: SpellMoves.cs)

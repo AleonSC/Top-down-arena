@@ -148,6 +148,8 @@ Health is the Hemomancer's resource. It has full health and normal speed, and:
 - **No wounds:** hits never leave a wound on you, so every heal can bring you back to full.
 - **No lifesteal:** your hits don't heal you. Instead, 15% of your kills drop a crimson **blood orb** with a red
   drop on it (a slab disc with crimson scanlines whose ring beats like a heart): a small health orb (15 HP) that **only you** see and drink. It lasts 20 s and drifts to you from up to 600 px away. None from a boss's own drop or where health orbs are off (Famine, Bloodlust, Blood Moon).
+- **Its body** (3D view): it throws all of itself into each swing, shot, Alt, ability and ultimate, and blood trails off, gathers in and drips
+  from its hands ([`Docs/HemomancerMoves3D.md`](Docs/HemomancerMoves3D.md)).
 
 | | Weapons | 1st abilities (cost) | Ultimate |
 |---|---|---|---|

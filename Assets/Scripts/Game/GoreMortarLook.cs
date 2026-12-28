@@ -308,14 +308,16 @@ namespace Arena
             var pink = new Rgba(1f, 0.63f + 0.31f * pulse, 0.67f + 0.27f * pulse);
             float ringR = p.Def.BodyR + 12f;
             IndRing(p.Disp, ringR, 3f, new Rgba(1f, 1f, 1f, 0.08f), full ? 4.5f : 3f, full ? pink : red.WithAlpha(0.9f), Mathf.Max(0.02f, c), 32);
-            V2 hand = ClotHand(p), aim = V2.FromAngle(p.Aim);
-            float clotR = 6f + 9f * ClotEase(c);
-            DrawClotBlob(hand + aim * (clotR * 0.5f), clotR, t, 1.3f, 0.4f + 0.6f * c * (full ? 1f : 0.5f), BloodRim(p.Id));
+            float clotR = 6f + 9f * ClotEase(c), z;
+            V2 aim = V2.FromAngle(p.Aim), hand = HmFrom(p, 1, ClotHand(p) + aim * (clotR * 0.5f), out z, 17f + clotR * 0.6f);  // (the 3D view: in the mortar's mouth)
+            EfLevel(z);
+            DrawClotBlob(hand, clotR, t, 1.3f, 0.4f + 0.6f * c * (full ? 1f : 0.5f), BloodRim(p.Id));
             if (full && clotFullAt.TryGetValue(p.Id, out fullAt) && t - fullAt < 0.35f)  // it's full: a snap of light
             {
                 float f = (t - fullAt) / 0.35f;
                 Arc(hand, 10f + 30f * f, 3f * (1f - f) + 0.5f, new Rgba(1f, 0.78f, 0.82f, 1f - f), 24);
             }
+            EfLevel(EfHand);
             if (!mine)
                 return;
             PvFloor();  // (the 3D view: the rest is on the floor, or stands on it)

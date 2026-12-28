@@ -29,6 +29,8 @@ namespace Arena
                 if (size < 1f)
                     CmShrink(had, WpStancePx(st.R, mAim, mU * MsHeroU), size);
             }
+            else if (wpItems.Count > had && HmOn(p))
+                HmCarry(p, had);  // (HemoMoves.cs)
             wpOn = false;
             WpPlain();
             bool none = wpNone;

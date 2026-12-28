@@ -1,7 +1,7 @@
 #!/bin/bash
 # The lobby's loadout preview playing a weapon, as the game draws it in the 3D view (ShotStage.cs): a sheet of frames each, and a video.
-#   Tools/Preview/stage.sh <out> <WeaponId>[:alt|:ability|:ult|:skin|:chicken] ...   -> out/<out>-<WeaponId>[-alt].png (and .mp4 with STAGEEVERY=1)
-# Env: STAGEFROM, STAGETO (s), STAGEEVERY (frames), STAGEZOOM, STAGETURN (deg), SHEET=<columns> (8), SHEETK (0.5), JOBS (4), EXE=<built shot.exe> (not built again).
+#   Tools/Preview/stage.sh <out> <WeaponId>[:alt|:ability|:ult|:skin|:chicken] ... (:ability2, :ult4: another of its role's)   -> out/<out>-<WeaponId>[-alt].png (and .mp4 with STAGEEVERY=1)
+# Env: STAGEFROM, STAGETO (s), STAGEEVERY (frames), STAGEZOOM, STAGETURN (deg), STAGENEAR (px: framed on the player), SHEET=<columns> (8), SHEETK (0.5), JOBS (4), EXE=<built shot.exe> (not built again).
 here="$(dirname "$0")"; out="$1"; shift
 export GPU=1 VIEW=3d BIG=1 SHEET="${SHEET:-8}" STAGEEVERY="${STAGEEVERY:-6}"; [ "$STAGEEVERY" = 1 ] || export ONLYSHEET=1
 cd "$here"; shopt -s globstar; mkdir -p out; R=../../Assets/Scripts; exe="${EXE:-stage.$$.exe}"
