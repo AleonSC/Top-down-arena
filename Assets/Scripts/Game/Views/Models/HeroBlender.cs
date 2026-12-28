@@ -78,6 +78,10 @@ namespace Arena
                 twist = cm.Now[KtTwist] * Mathf.Deg2Rad; cmBend = cm.Now[KtLean] * Mathf.Deg2Rad; cmSide = cm.Now[KtSide] * Mathf.Deg2Rad; cmUp = cm.Now[CmHead] * Mathf.Deg2Rad;
                 lean += 0.6f * cmBend; bob -= cm.Now[KtCrouch]; cmFeet = cm.Step * (1f - amt);
             }
+            if (sdOn)
+            {
+                bob = bob * sdPose.Bob - sdPose.Crouch; lean = lean * (0.4f + 0.6f * sdPose.Sway) + sdPose.Lean;  // (SoldierPose3D.cs)
+            }
             float step = SwingLunge(p, out int stepOn) * (1f - 0.6f * amt);  // (into a swing: a foot forward, the hips low behind it, the chest over it; Bodies.cs)
             lean += 0.2f * step; bob -= 1.8f * step;
             float tuck = DodgeTuck(p);  // (rolling, flipping or bounding: DodgeLook.cs)
@@ -88,6 +92,13 @@ namespace Arena
             var hips = bmRoot.Turn(V3(0f, 0f, 17.5f), 0.04f * tip * mv.X * amt + 0.05f * step + 0.4f * cmBend, twist * (0.35f + 0.25f * step) + 0.10f * swing * amt + turned, -0.06f * tip * mv.Y * amt + 0.16f * pullSide - cmSide, V3(3.6f * step - 1.8f * pullOn - 1.3f * heroBrace, -1.8f * pullSide, bob));
             var chest = hips.Turn(V3(0f, 0f, 18.5f), lean, twist * 0.65f - 0.14f * swing * amt - turned, 0.2f * pullSide, V3(0f, 0f, breath));
             var head = chest.Turn(V3(0f, 0f, 36f), -lean * 0.8f - 0.3f * cmBend - cmUp, -twist, 0.04f * mv.Y * amt + 0.13f * heroBrace + 0.7f * cmSide);
+            if (sdOn)
+            {
+                var q = sdPose;
+                hips = bmRoot.Turn(V3(0f, 0f, 17.5f), 0.35f * lean, twist * 0.35f + 0.10f * swing * amt + turned, -0.06f * tip * mv.Y * amt, V3(-q.Back, 0f, bob));
+                chest = hips.Turn(V3(0f, 0f, 18.5f), lean, twist * 0.65f - (0.10f + 0.14f * q.Sway) * swing * amt - turned, 0f, V3(0f, 0f, breath));
+                head = chest.Turn(V3(0f, 0f, 36f), -lean * 1.2f + q.Nod, -twist + q.Look + 0.14f * q.Sway * swing * amt, -q.Tilt, q.Head);
+            }
             var kt = KtOf(p);  // (the Katana's moves: KatanaMoves.cs)
             float ktLegs = kt == null || !kt.Stepped ? 0f : 1f - Mathf.Clamp01((KtClock - kt.At - kt.Legs) / 0.12f);
             if (kt != null)

@@ -16,7 +16,7 @@ namespace Arena
             const float k = M3Scale / MsHeroU;
             float unit = mU;
             mU = unit / M3Scale * MsHeroU;
-            WpDraw(new WpItem { G = g, Sx = sx, Roll = roll, Tint = wpTint, Hot = wpHot, Mirror = mirror }, G(x, y, z) * k, gF + V3(0f, 0f, pitch), k);
+            WpDraw(new WpItem { G = g, Sx = sx, Roll = roll, Tint = wpTint, Hot = wpHot, Mirror = mirror }, G(x, y, z) * k, gF + gU * pitch, k);
             mU = unit;
         }
 
@@ -26,7 +26,7 @@ namespace Arena
             if (!HeroBlender || WpFind("Scattergun", Kit.Soldier) == null)
                 return false;
             WpPlain();
-            S3Frame(rh, yawR);
+            if (sdGun) SdFrame(rh, sdPose.Yaw, sdPose.Pitch); else S3Frame(rh, yawR);
             switch (id)
             {
                 case WeaponId.TwinRifle: case WeaponId.TwinRifleAuto: case WeaponId.OutOfAmmo:
@@ -39,11 +39,12 @@ namespace Arena
                 }
                 case WeaponId.TwinPistols:
                     GnPut("Pistol");
-                    S3Frame(lh, yawL); GnPut("Pistol");
+                    if (sdAway > 0.4f) SdFrame(new Vector3(0.5f, -8.6f, 14.5f), 0f, -1.35f); else S3Frame(lh, yawL);  // (put away on its hip: SoldierPose3D.cs)
+                    GnPut("Pistol");
                     break;
                 case WeaponId.MendersBow:
                     S3Frame(lh, 0f);
-                    GnBow(rh, ref glow, ref glowAt);
+                    GnBow(gunR, ref glow, ref glowAt);
                     glowCol = Hx(0x9dffcf);
                     break;
                 case WeaponId.Scattergun:
@@ -62,9 +63,9 @@ namespace Arena
                     break;
                 case WeaponId.GrenadeLauncher:
                 {
-                    float up = GlTiltUp(p), slope = Mathf.Tan(up);
+                    float up = sdGun ? 0f : GlTiltUp(p), slope = Mathf.Tan(up), out1 = sdGun ? sdOpen : 0f;  // (loading: the drum swung out to its left)
                     Vector3 drum = S3Tilt(new Vector3(7.5f, 0f, 2f), up);
-                    GnPut("GrenadeLauncher", 0f, 0f, 0f, 0f, 1f, slope); GnPut("GrenadeDrum", drum.x, 0f, drum.z, spin + t * 0.4f, 1f, slope);
+                    GnPut("GrenadeLauncher", 0f, 0f, 0f, 0f, 1f, slope); GnPut("GrenadeDrum", drum.x, -5f * out1, drum.z - 1.5f * out1, spin + t * 0.4f + 5f * out1, 1f, slope);
                     break;
                 }
                 case WeaponId.RepulsionCannon:
@@ -83,7 +84,7 @@ namespace Arena
                 {
                     float ch = Mathf.Clamp01(mCharge);
                     var coil = Hx(0x52c9ff);
-                    float climb = mRailClimb, slam = mDAge < RailKick ? 3f * mRailShotC * Sq(1f - mDAge / RailKick) : 0f;  // (the shot throws the muzzle up and the coils back)
+                    float climb = sdGun ? 0f : mRailClimb, slam = mDAge < RailKick ? 3f * mRailShotC * Sq(1f - mDAge / RailKick) : 0f;  // (the shot throws the muzzle up and the coils back)
                     GnPut("Railgun", 0f, 0f, 0f, 0f, 1f, climb);
                     wpHot = Hx(0xbff3ff).Mix(MWhite, ch).WithAlpha(1f);
                     GnPut("RailgunCore", 0f, 0f, 0f, 0f, 1f, climb);
@@ -102,7 +103,7 @@ namespace Arena
                     GnPut("BurstSmg"); GnPut("SmgBarrels", 14.8f, 0f, 2.2f, mSpinPhase + t * 0.5f);
                     break;
                 case WeaponId.DoubleBarrel:
-                    GnPut("DoubleBarrel");
+                    if (sdGun && sdOpen > 0.01f) SdBroken(); else GnPut("DoubleBarrel");
                     break;
                 default:
                     return false;
