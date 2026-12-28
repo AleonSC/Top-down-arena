@@ -832,6 +832,7 @@ namespace Arena
                 s = shotPool.Count > 0 ? shotPool.Pop() : new ShotSeen();
                 s.N = 0;
                 seenShots[b.Id] = s;
+                NjThrew(b);  // (out of a Ninja's hand: its body throws it, Views/Models/NinjaMoves.cs)
                 Player owner = null;
                 float cool;
                 bool fromGun = b.Owner > 0 && game.Players.TryGetValue(b.Owner, out owner) && b.Pos.DistanceTo(owner.Pos) < owner.Def.BodyR + 40f + (Game.IsTwinRifle(owner.Weapon.Id) ? Game.TwinMuzzleOut + 30f : 0f);  // (the Twin Rifle's rounds start out at its wide-held muzzles, 30 px to each side)

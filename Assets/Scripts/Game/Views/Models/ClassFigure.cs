@@ -138,6 +138,7 @@ namespace Arena
                 }
                 HammerHands(figP);  // (StormHammerLook.cs)
                 HmHands(figP);  // (HemoMoves.cs)
+                NjHands(figP);  // (NinjaMoves.cs)
                 V2 held = mDir * 13f + mSide * ((rhy + lhy) * 0.5f);
                 figLast = held.X * pvFwd.x + held.Y * pvFwd.y > 3f;
                 if (!figLast)
