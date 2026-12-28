@@ -6,8 +6,16 @@ using Arena;
 // The lobby's loadout preview presses every weapon's Alt (ShowcaseAlt.cs).
 static partial class Program
 {
+    /// The Alts that hurt nobody by themselves: a stance, a guard, a mode, smoke, gas, honey, a heal or a shield. Every other one must land on a dummy.
+    static readonly HashSet<WeaponId> NoHitAlts = new HashSet<WeaponId>
+    {
+        WeaponId.TwinPistols, WeaponId.IceShards, WeaponId.HoneybeeStaff, WeaponId.Shuriken, WeaponId.DragonFangKunai, WeaponId.RiotRepeater, WeaponId.GrenadeLauncher,
+        WeaponId.BulwarkBarrier, WeaponId.FumaShuriken, WeaponId.Nodachi, WeaponId.BurstSmg, WeaponId.Lightbringer,
+        WeaponId.TransfusionDarts, WeaponId.SanguineOrb,
+    };
+
     /// Every weapon with an Alt in the preview: a 20 s run with Alt pressed shows something a run without it never does (a field of
-    /// you taking a new value, a bullet kind, an enemy status), so the Alt really fires there.
+    /// you taking a new value, a bullet kind, an enemy status), so the Alt really fires there, and an Alt that deals damage hits a dummy.
     static void ShowcaseAltsTest(float dt)
     {
         var fields = typeof(Player).GetFields().Where(f => f.FieldType.IsPrimitive && f.FieldType != typeof(float) || f.FieldType.IsEnum).ToArray();
@@ -45,6 +53,7 @@ static partial class Program
                     seen.Add("hp " + (int)(e.Hp / 40f));
                     if (e.Burning) seen.Add("burning");
                     if (e.Penned) seen.Add("penned");
+                    if (e.Hp < e.MaxHp - 0.5f) seen.Add("a hit");
                 }
                 seen.Add("pos " + (int)(g.Me.Pos.X / 30f) + "," + (int)(g.Me.Pos.Y / 30f));
             }
@@ -67,8 +76,9 @@ static partial class Program
                     var b = run(false, id, off);
                     off.Stop();
                     var extra = a.Where(x => !b.Contains(x) && !x.StartsWith("pos ") && !x.StartsWith("hp ") && !x.StartsWith("enemies")).ToList();
-                    Console.WriteLine("  {0} ({1}/{2}): {3}", id, role, kit, string.Join(", ", extra.Take(6)));
+                    Console.WriteLine("  {0} ({1}/{2}): {3}", id, role, kit, (a.Contains("a hit") ? "" : "[NO HIT] ") + string.Join(", ", extra.Take(6)));
                     Check(extra.Count > 0, "the preview's Alt shows on the " + id);
+                    Check(a.Contains("a hit") || NoHitAlts.Contains(id), "the preview's Alt hits a dummy on the " + id);
                 }
     }
 }

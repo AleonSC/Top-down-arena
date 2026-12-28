@@ -32,8 +32,8 @@ namespace Arena
         /// A player's weapon as posed this frame (its parts still waiting: WpFlush).
         void SeeSwing(Player p)
         {
-            if (!Juicy || pwSalt != 0)
-                return;  // (a menu's preview)
+            if (!Juicy || PwLone)
+                return;  // (a lone figure in a menu)
             if (!swings.TryGetValue(p.Id, out var s))
                 swings[p.Id] = s = new SwingSeen();
             float dt = juiceClock - s.At;
@@ -149,7 +149,9 @@ namespace Arena
                 return;  // (the Katana's and the Arc Knuckles' moves: Views/Models/KatanaMoves.cs)
             if (DodgeLean(p))
                 return;  // (its class's move: DodgeLook.cs)
-            if (FxCalm || p == null || p.Downed || pwSalt != 0 || !feel.TryGetValue(p.Id, out var s) || Mathf.Abs(s.S) < 0.01f)
+            if (CmBodyLean(p))
+                return;  // (an Elementalist's casting: Views/Models/SpellMoves.cs)
+            if (FxCalm || p == null || p.Downed || PwLone || !feel.TryGetValue(p.Id, out var s) || Mathf.Abs(s.S) < 0.01f)
                 return;
             float along = (s.S > 0f ? 0.35f : 0.7f) * s.S, tall = 1f + (s.S > 0f ? -0.15f : 0.8f) * s.S;
             V2 d = s.Dir;
@@ -210,7 +212,7 @@ namespace Arena
                 M3Lean(along * w.X - across * w.Y, along * w.Y + across * w.X, new Vector3(w.X * k * flat, w.Y * k * flat, c * wide));
                 return;
             }
-            if (FxCalm || pwSalt != 0 || !Juicy || !seenEnemies.TryGetValue(e.Id, out var s) || s.Tip.LengthSq < 1e-5f)
+            if (FxCalm || PwLone || !Juicy || !seenEnemies.TryGetValue(e.Id, out var s) || s.Tip.LengthSq < 1e-5f)
                 return;
             M3Lean(Vector3.right, Vector3.up, new Vector3(s.Tip.X, s.Tip.Y, 1f - 0.3f * s.Tip.Length));
         }

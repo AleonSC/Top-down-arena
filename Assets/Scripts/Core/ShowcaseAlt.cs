@@ -39,6 +39,15 @@ namespace Arena
             return p >= DoubleQuietFrom && p < DoubleAt + 0.15f;
         }
 
+        public const float HiveEvery = 6.5f, HiveAt = 3f, LeashEvery = 8f, LeashAt = 2.4f;
+
+        /// On ALT FIRE the trigger is never pulled, but for an Alt that works on what Fire leaves: held a moment before it (Hive Call's swarms, Martyr's Leash's chains).
+        public static bool FiresFirst(WeaponId id, float t) =>
+            id == WeaponId.HiveCenser ? Hold(t, HiveEvery, 0.4f, HiveAt - 0.5f) : id == WeaponId.BloodLash && Hold(t, LeashEvery, 0.4f, LeashAt - 0.5f);
+
+        /// How close the dummies stand on ALT FIRE, for an Alt that reaches less than the weapon's Fire (the Pistol Whip, Sacrifice); 0: as for its Fire.
+        public static float Near(WeaponId id) => id == WeaponId.Revolver ? Game.WhipReach * 0.75f : id == WeaponId.ImpCaller ? Game.SacrificeReach * 0.8f : 0f;
+
         static readonly Dictionary<WeaponId, Demo> Table = new Dictionary<WeaponId, Demo>
         {
             // The Flamethrower and its variants: the stream breaks into a ball 0.7 s into each 5 s loop (Showcase holds Fire round it).
@@ -69,7 +78,7 @@ namespace Arena
             { WeaponId.SpiritChalk, (g, me, t, dt) => Tap(t, dt, ChalkEvery, ChalkIgniteAt) },
 
             // --- Soldier ---
-            // The Scattergun: Double Barrel, shells topped up first (they refill slowly); the kick sends you back, and you walk home.
+            // The Scattergun: the Shock Grenade, the grenades topped up first (they load back slowly).
             { WeaponId.Scattergun, (g, me, t, dt) => Fill(Tap(t, dt, 3f, 1.5f), () => { if (me.ScatShells < 2) me.ScatShells = Game.ScatShellMax; }) },
             { WeaponId.FlakCannon, (g, me, t, dt) => Tap(t, dt, 5.5f, 1.5f) },      // a proximity mine (5 s cooldown)
             { WeaponId.RiotRepeater, (g, me, t, dt) => Tap(t, dt, 9.5f, 1.5f) },    // tear gas (9 s cooldown)
@@ -77,7 +86,7 @@ namespace Arena
             { WeaponId.Revolver, (g, me, t, dt) => Tap(t, dt, 2.5f, 1.5f) },        // the Pistol Whip (2 s cooldown)
             { WeaponId.MendersBow, (g, me, t, dt) => Tap(t, dt, 3.5f, 1.5f) },      // Scatter (3 s cooldown)
             // The Repulsion Cannon: Undertow pulls them in while held, with the meter full.
-            { WeaponId.RepulsionCannon, (g, me, t, dt) => Fill(Hold(t, 6f, 1.5f, 1.8f), () => me.RepelMeter = 100) },
+            { WeaponId.RepulsionCannon, (g, me, t, dt) => Fill(Hold(t, 6f, 1.5f, 1.8f), () => { me.RepelMeterF = Game.RepelMeterMax; me.RepelMeter = (byte)Game.RepelMeterMax; }) },
             // The Double Barrel: both barrels, reloaded in between.
             { WeaponId.DoubleBarrel, (g, me, t, dt) => Tap(t, dt, DoubleEvery, DoubleAt) },
             { WeaponId.BurstSmg, (g, me, t, dt) => Tap(t, dt, 3f, 1.5f) },          // the fire mode, there and back
@@ -105,7 +114,7 @@ namespace Arena
             { WeaponId.BumbleRemote, (g, me, t, dt) => Tap(t, dt, 6.5f, 1.5f) },    // the Swarm Burst (6 s cooldown)
             { WeaponId.WyvernStaff, (g, me, t, dt) => Tap(t, dt, 7.5f, 1.5f) },     // the Wyrm Slam (7 s cooldown)
             { WeaponId.GolemStaff, (g, me, t, dt) => Tap(t, dt, 7.5f, 2.5f) },      // Rally (7 s cooldown; the Golem has stood up by then)
-            { WeaponId.SpriteStaff, (g, me, t, dt) => Tap(t, dt, 6.5f, 2.5f) },     // Bloom (6 s cooldown), once fireflies have seeded the dummies
+            { WeaponId.SpriteStaff, (g, me, t, dt) => Primed(t, dt, 6.5f, 2.5f, () => SeedDummies(g, me)) },  // Bloom (6 s cooldown), the dummies seeded as fireflies would
             { WeaponId.TreantRod, (g, me, t, dt) => Tap(t, dt, 8.5f, 2f) },         // Replant (8 s cooldown)
             { WeaponId.WispLantern, (g, me, t, dt) => Tap(t, dt, 6.5f, 1.5f) },     // Nova (6 s cooldown)
             { WeaponId.ImpCaller, (g, me, t, dt) => Tap(t, dt, 5.5f, 2f) },         // Sacrifice (5 s cooldown), with the imps waiting
@@ -134,7 +143,7 @@ namespace Arena
             { WeaponId.Shuriken, (g, me, t, dt) => Tap(t, dt, 8f, 1.5f) || Tap(t, dt, 8f, 5.5f) },  // the fan to the Great Star and back
             { WeaponId.Nunchaku, (g, me, t, dt) => Tap(t, dt, 8f, 1.5f) || Tap(t, dt, 8f, 5.5f) },  // the guard up, then down
             // --- Hemomancer ---
-            { WeaponId.BloodLash, (g, me, t, dt) => Hold(t, 8f, 2f, 2.5f) },        // Martyr's Leash, held
+            { WeaponId.BloodLash, (g, me, t, dt) => Hold(t, LeashEvery, LeashAt, 2.5f) },        // Martyr's Leash, held
             { WeaponId.BloodBrawler, (g, me, t, dt) => Tap(t, dt, 11f, 1.5f) },      // Grip & Pound (10 s cooldown)
             { WeaponId.Implosion, (g, me, t, dt) => Tap(t, dt, 4f, 2f) },     // Hemorrhage on the dummy (a charge back every click)
             { WeaponId.NeedleSwarm, (g, me, t, dt) => Tap(t, dt, 5f, 3f) },     // a fan of needles out of the swarm every 5 s
@@ -150,7 +159,7 @@ namespace Arena
             { WeaponId.ArcKnuckles, (g, me, t, dt) => Tap(t, dt, 4.5f, 1.5f) },     // Chain Fist (4 s cooldown)
             { WeaponId.Stonespear, (g, me, t, dt) => Primed(t, dt, 4f, 2f, () => { if (me.SsMask == 0) { int n = g.SsSideCount(me); me.SsSide = n; me.SsMask = (1 << (2 * n)) - 1; me.SsAge = 0f; } }) },          // the spear volley
             { WeaponId.GrenadeLauncher, (g, me, t, dt) => Tap(t, dt, 8f, 1.5f) || Tap(t, dt, 8f, 5.5f) },  // the drum: smoke, then back to HE
-            { WeaponId.HiveCenser, (g, me, t, dt) => Tap(t, dt, 6.5f, 3f) },       // Hive Call (6 s cooldown)
+            { WeaponId.HiveCenser, (g, me, t, dt) => Tap(t, dt, HiveEvery, HiveAt) },       // Hive Call (6 s cooldown)
             { WeaponId.HeartFlail, (g, me, t, dt) => me.HfMode == Game.HfRoot ? me.HfT > 1.5f && me.HfT < 1.5f + dt * 2f : me.HfCd <= 0f && Tap(t, dt, 6f, 2f) },  // Open Heart (12 s cooldown: the key waits for it), then the Rupture
             { WeaponId.StaticShock, (g, me, t, dt) => Tap(t, dt, 5.5f, 1.5f) },
             { WeaponId.AcupunctureNeedles, (g, me, t, dt) => Tap(t, dt, 1.5f, 0.6f) },  // Bloodletting (0.9 s cooldown)
@@ -206,6 +215,17 @@ namespace Arena
                 if (e.Hp > 0f && (best == null || e.Pos.DistanceTo(at) < best.Pos.DistanceTo(at)))
                     best = e;
             return best;
+        }
+
+        /// The Sprite Staff: a firefly's seed in every dummy, for Bloom.
+        static void SeedDummies(Game g, Player me)
+        {
+            foreach (var e in g.Enemies.Values)
+                if (e.Hp > 0f)
+                {
+                    e.SeededT = Game.SeedTime;
+                    e.SeededBy = me.Id;
+                }
         }
 
         /// The Embolus Spears: both spears pinned into the aimed dummy, ready to burst.

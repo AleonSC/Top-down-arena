@@ -38,7 +38,9 @@ namespace Arena
         void MsTitan(Minion m, Enemy e, float t)
         {
             MsWalk(e, out float swing, out float amt, out V2 mv);
+            StLife(MnOf(m, t), m.Id, t);  // (its breath, its look, a blow taken: AbilityStones.cs)
             MsTitanBody(swing, amt, mv, m.Wind);
+            StLife(null, 0, t);
         }
 
         /// (the Stone Colossus too: SculptedForms.cs) `w`: the slam, wound up to 0.5 and down by 0.62.

@@ -78,14 +78,12 @@ namespace Arena
 
         bool KnHas(Player p) => fxOn && p != null && p.Weapon != null && p.Weapon.Id == WeaponId.ArcKnuckles && !p.Downed;
 
-        /// Moving this way, whole body: the 3D view.
-        bool KnOn(Player p) => KnHas(p) && In3D && WpReady && pwSalt == 0;
+        /// Moving this way, whole body: the 3D view, a menu's preview too.
+        bool KnOn(Player p) => KnHas(p) && In3D && WpReady;
 
-        KnBody KnBodyOf(Player p) => knBodies.TryGetValue(unchecked(p.Id + pwSalt), out var b) && b.Clock == KnClock ? b : KnTick(p);
+        KnBody KnBodyOf(Player p) => knBodies.TryGetValue(unchecked(p.Id + pwSalt), out var b) && b.Clock == KtClock ? b : KnTick(p);
 
         KtBody KnOf(Player p) => KnBodyOf(p).K;
-
-        float KnClock => pwSalt == 0 ? juiceClock : game.AnimT;  // (a menu preview has its own game's)
 
         /// The right gauntlet's goal: the one the Chain Fist flies at or holds, else as far ahead as it goes.
         Vector3 KnGoal(Player p, KnBody b)
@@ -104,7 +102,7 @@ namespace Arena
             int id = unchecked(p.Id + pwSalt);
             if (!knBodies.TryGetValue(id, out var b))
                 knBodies[id] = b = new KnBody();
-            float now = KnClock, dt = now - b.Clock, u = p.Def.BodyR / 18f * MsHeroU;
+            float now = KtClock, dt = now - b.Clock, u = p.Def.BodyR / 18f * MsHeroU;
             var v = b.K.Now;
             if (b.Count < 0 || dt > 0.3f || dt < 0f)
             {
@@ -204,7 +202,7 @@ namespace Arena
                 }
             }
             b.K.Stepped = true;
-            b.K.At = juiceClock - 0.45f - 0.12f * (1f - b.Feet);  // (BmHero lets the feet go from .45 s on)
+            b.K.At = now - 0.45f - 0.12f * (1f - b.Feet);  // (BmHero lets the feet go from .45 s on)
             b.Clock = now; b.Disp = p.Disp;
             foreach (var path in b.Trails)
                 while (path.Count > 0 && now - path[0].T > KnTrailLife)
@@ -234,7 +232,7 @@ namespace Arena
         {
             Vector3 at = KtV(v, s > 0 ? KtHand : KtLeft), sh;
             if (wpBodies.TryGetValue(p.Id, out var b))
-                sh = s > 0 ? b.R : b.L;
+                sh = s > 0 ? new Vector3(b.L.x, -b.L.y, b.L.z) : new Vector3(b.R.x, -b.R.y, b.R.z);  // (KtMirrors)
             else
                 sh = new Vector3(0f, 10.4f * s, 31.5f);
             Vector3 d = at - sh;
@@ -292,7 +290,7 @@ namespace Arena
                 wpHot = hot > 0.02f ? (gold ? KnSun : KnBlue).Mix(Rgba.White, (gold ? 0.4f : 0.75f) * hot).WithAlpha(1f) : default(Rgba);
                 var g = WpFind("Gauntlet", wpP.Kit);
                 if (g != null)
-                    wpItems.Add(new WpItem { G = g, At = KtArena(new Vector3(fist.x, fist.y, fist.z - MsHeldZ), dir, side) * u, X = KtArena(way, dir, side), Roll = -0.6f * s, Px = u * KnBig, Sx = 1f, A = 1f, Mirror = s < 0, Tint = Rgba.White, Hot = wpHot });
+                    wpItems.Add(new WpItem { G = g, At = KtArena(new Vector3(fist.x, fist.y, fist.z - MsHeldZ), dir, side) * u, X = KtArena(way, dir, side), Roll = -0.6f * s, Px = u * KnBig, Sx = 1f, A = 1f, Mirror = s > 0, Tint = Rgba.White, Hot = wpHot });
                 wpHot = default(Rgba);
                 KnTrailAdd(b, s > 0 ? 0 : 1, trail, lit);
             }
@@ -391,7 +389,9 @@ namespace Arena
         static float KnUp(float u) { u = Mathf.Clamp01(u); return 1f - (1f - u) * (1f - u) * (1f - u); }
 
         /// A fist's path, rounded between the frames: a broad streak (gold behind the big ones), a white core.
-        void KnRibbon(List<KnTrail> path, bool glow, bool gold)
+        void KnRibbon(List<KnTrail> path, bool glow, bool gold) => KnRibbon(path, glow, gold ? KnSun : KnBlue, gold ? KnSunHot : KnHot, 1f, KnTrailLife);
+
+        void KnRibbon(List<KnTrail> path, bool glow, Rgba col, Rgba hot, float wide, float life)
         {
             const int sub = 4;
             int n = path.Count;
@@ -412,17 +412,17 @@ namespace Arena
                 }
             }
             if (glow)
-                KnStrip(26f, gold ? KnSun : KnBlue, 0.3f);
+                KnStrip(26f * wide, col, 0.3f, life);
             else
             {
-                KnStrip(15f, gold ? KnSun : KnBlue, 0.6f);
-                KnStrip(6f, gold ? KnSunHot : KnHot, 0.95f);
+                KnStrip(15f * wide, col, 0.6f, life);
+                KnStrip(6f * wide, hot, 0.95f, life);
             }
         }
         readonly List<KnTrail> knSmooth = new List<KnTrail>();
 
         /// The smoothed path as one strip facing the camera, `wide` at the fist and thinner to its tail.
-        void KnStrip(float wide, Rgba col, float alpha)
+        void KnStrip(float wide, Rgba col, float alpha, float life)
         {
             Vector3 l = Vector3.zero, r = Vector3.zero, side = Vector3.zero;
             float was = 0f;
@@ -430,7 +430,7 @@ namespace Arena
             {
                 KnTrail q = knSmooth[i];
                 Vector3 d = knSmooth[Mathf.Min(knSmooth.Count - 1, i + 1)].At - knSmooth[Mathf.Max(0, i - 1)].At;
-                float left = Mathf.Clamp01(1f - (juiceClock - q.T) / KnTrailLife), a = alpha * q.E * left;
+                float left = Mathf.Clamp01(1f - (KtClock - q.T) / life), a = alpha * q.E * left;
                 if (d.sqrMagnitude > 0.02f)
                 {
                     Vector3 s = EfAcross(d);

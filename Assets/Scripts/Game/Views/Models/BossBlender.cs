@@ -197,13 +197,18 @@ namespace Arena
         /// ripples `wave` far, `wide` times as wide; `rag`: its hem torn up that far.
         void BmCloth(string group, BmBone on, Vector3 top, Vector3 pull, float wave, float t, float wide = 1f, float hang = 0.8f, float rag = 0f, float bias = 0f)
         {
-            bmcOn = on; bmcPull = bmRoot.Way(pull); bmcDrift = on.At(top) - bmRoot.At(top);
-            bmcWave = wave; bmcT = t; bmcWide = wide; bmcHang = hang; bmcRag = rag;
+            BmClothSet(on, top, pull, wave, t, wide, hang, rag);
             if (bmcWarp == null)
                 bmcWarp = BmClothAt;
             BmPlace(Vector3.zero, Vector3.right, Vector3.forward);
             bmWarp = bmcWarp;
             BmDraw(bmM.Part(group, bmLv), 1f, bias);
+        }
+
+        void BmClothSet(BmBone on, Vector3 top, Vector3 pull, float wave, float t, float wide, float hang, float rag)
+        {
+            bmcOn = on; bmcPull = bmRoot.Way(pull); bmcDrift = on.At(top) - bmRoot.At(top);
+            bmcWave = wave; bmcT = t; bmcWide = wide; bmcHang = hang; bmcRag = rag;
         }
 
         Vector3 BmClothAt(Vector3 p, float w)

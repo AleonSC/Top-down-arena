@@ -57,6 +57,7 @@ namespace Arena
         {
             if (!PvSculpted(m.Kind))
                 return false;
+            MnCome(m, t, ref size, ref z);  // (as it comes in: MinionMoves.cs)
             float r = m.Def.Radius * m.Scale, unit = Mathf.Max(0.02f, size) * MsMinionUnit(m), wide = Mathf.Max(r * 3f, unit * 40f);
             if (alpha < 0.02f || PvOffScreen(m.Disp.X - wide, m.Disp.Y - wide, 0f, m.Disp.X + wide, m.Disp.Y + wide, wide + 60f + z) || !PvModelBegin(m.Disp))
                 return true;

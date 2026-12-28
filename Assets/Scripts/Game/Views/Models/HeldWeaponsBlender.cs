@@ -19,11 +19,18 @@ namespace Arena
             WpPlain();
             wpA = wpBodies.TryGetValue(p.Id, out var b) && b.Alpha > 0.01f ? Mathf.Clamp01(mAlpha / b.Alpha) : 1f;
             WpHeldParts(p, t);
-            if (had == 0 && wpItems.Count > 0 && WpStanceOf(p, out var st, out float share))
+            if (had == 0 && wpItems.Count > 0 && !SmPlace(p) && WpStanceOf(p, out var st, out float share))
             {
                 V2 g = MW(0f, 0f) - wpO;
-                WpTurn(st, new Vector3(g.X, g.Y, wpItems[0].At.z), wpItems[0].X, mAim, mU * MsHeroU, false, share);  // (ReadyStance.cs)
+                bool cast = CmStance(p, out _);  // (SpellMoves.cs: what floats over a palm turns as it likes, so it's carried by the hand's own frame)
+                V2 way = mDir * Mathf.Cos(mAng) + mSide * Mathf.Sin(mAng);
+                WpTurn(st, new Vector3(g.X, g.Y, cast ? 0f : wpItems[0].At.z), cast ? new Vector3(way.X, way.Y, 0f) : wpItems[0].X, mAim, mU * MsHeroU, false, share);  // (ReadyStance.cs)
+                float size = cast ? CmFloat(p) : 1f;
+                if (size < 1f)
+                    CmShrink(had, WpStancePx(st.R, mAim, mU * MsHeroU), size);
             }
+            else if (wpItems.Count > had && HmOn(p))
+                HmCarry(p, had);  // (HemoMoves.cs)
             wpOn = false;
             WpPlain();
             bool none = wpNone;
@@ -129,6 +136,7 @@ namespace Arena
 
         void WpHeldParts(Player p, float t)
         {
+            float work = SmLit(p, ref t);  // (a Summoner's weapon at work: its light grows and what circles it quickens, SummonerMoves.cs)
             switch (p.Weapon.Id)
             {
                 // the Soldier's Callings
@@ -378,7 +386,7 @@ namespace Arena
                 case WeaponId.HiveCenser:
                     WpPut("HiveCenser");
                     for (int i = 0; i < 5; i++)
-                        WpBee(15f, 0f, -8f + 3f * Mathf.Sin(t * 2.3f + i * 1.9f), t * (2.4f + i * 0.5f) * (i % 2 == 0 ? 1f : -1f) + i * 1.3f, 7.5f + 1.5f * Mathf.Sin(t * 4f + i), i % 2 == 0, 0.8f);
+                        WpBee(15f, 0f, -8f + (3f + 2f * work) * Mathf.Sin(t * 2.3f + i * 1.9f), t * (2.4f + i * 0.5f) * (i % 2 == 0 ? 1f : -1f) + i * 1.3f, 7.5f + 3.5f * work + 1.5f * Mathf.Sin(t * 4f + i), i % 2 == 0, 0.8f + 0.25f * work);
                     break;
                 case WeaponId.HoneybeeStaff:
                 {
@@ -388,17 +396,23 @@ namespace Arena
                     WpPut("StaffHoney");
                     wpTint = Rgba.White;
                     WpPut("HoneyDrop", 18f, 1f, -7f - 8f * fall, 0f, 1f - 0.5f * fall, 1f, 0f, 6f);
-                    WpBee(20f, 0f, 3f, t * 3.4f, 10f, true, 1f);
-                    WpBee(20f, 0f, -1f, -t * 2.6f + 2f, 9f, false, 0.85f);
+                    WpBee(20f, 0f, 3f, t * 3.4f, 10f + 3f * work, true, 1f);
+                    WpBee(20f, 0f, -1f, -t * 2.6f + 2f, 9f + 3f * work, false, 0.85f);
                     break;
                 }
                 case WeaponId.GolemStaff:
-                    WpPut("GolemStaff"); WpPut("GolemCore", 31f, 0f, 0f, 0f, 1f + 0.08f * Mathf.Sin(t * 3f), 1f, t * 0.8f);
-                    for (int i = 0; i < 3; i++)
+                {
+                    float draw = SmDrawn(p), near = 1f - 0.45f * draw;  // (the boulder gathers as it's drawn)
+                    WpPut("GolemStaff");
+                    wpTint = Rgba.White.Mix(new Rgba(1.7f, 1.3f, 0.9f), Mathf.Max(work * 0.7f, draw));
+                    WpPut("GolemCore", 31f, 0f, 0f, 0f, 1f + 0.08f * Mathf.Sin(t * 3f) + 0.25f * work + 0.4f * draw, 1f, t * 0.8f);
+                    wpTint = Rgba.White;
+                    for (int i = 0; i < 3 + Mathf.RoundToInt(3f * draw); i++)
                     {
-                        float a = t * 1.1f + i * 2.09f;
-                        WpPut("GolemChip", 31f + 3f * Mathf.Sin(t + i), Mathf.Cos(a) * 11f, Mathf.Sin(a) * 9f, a, 1f, 1f, t + i);
+                        float a = t * (1.1f + 0.35f * (i / 3)) + i * 2.09f, wide = near * (1f + 0.35f * work * (1f - draw));
+                        WpPut("GolemChip", 31f + 3f * Mathf.Sin(t + i), Mathf.Cos(a) * 11f * wide, Mathf.Sin(a) * 9f * wide, a, 1f, 1f, t + i);
                     }
+                }
                     break;
                 case WeaponId.BoneGuard: WpPut("FemurClub"); WpPut("FemurRunes"); break;
                 case WeaponId.WyvernStaff:
@@ -413,35 +427,46 @@ namespace Arena
                     break;
                 }
                 case WeaponId.SpriteStaff:
-                    WpPut("SpriteStaff"); WpPut("SpriteCore", 28f, 0f, 0f, t * 1.2f, 1f + 0.08f * Mathf.Sin(t * 4f), 1f, t * 0.7f);
+                    WpPut("SpriteStaff");
+                    wpTint = Rgba.White.Mix(new Rgba(1.2f, 1.6f, 1.2f), work);
+                    WpPut("SpriteCore", 28f, 0f, 0f, t * 1.2f, 1f + 0.08f * Mathf.Sin(t * 4f) + 0.35f * work, 1f, t * 0.7f);
+                    wpTint = Rgba.White;
                     for (int i = 0; i < 2; i++)
                     {
                         float a = t * 3f + i * MathX.Pi;
-                        WpPut("Sprite", 28f + Mathf.Cos(a) * 10f, Mathf.Sin(a) * 10f, 2f + 2f * Mathf.Sin(t * 5f + i * 2f), a + 1.57f);
+                        WpPut("Sprite", 28f + Mathf.Cos(a) * (10f + 5f * work), Mathf.Sin(a) * (10f + 5f * work), 2f + 2f * Mathf.Sin(t * 5f + i * 2f), a + 1.57f);
                     }
                     break;
-                case WeaponId.TreantRod: WpPut("TreantRod"); WpPut("TreantBud", 29f, 0.3f, 0f, 0f, 1f + 0.1f * Mathf.Sin(t * 3f), 1f, t * 0.6f); break;
+                case WeaponId.TreantRod:
+                    WpPut("TreantRod");
+                    wpTint = Rgba.White.Mix(new Rgba(1.3f, 1.6f, 1.2f), work);
+                    WpPut("TreantBud", 29f, 0.3f, 0f, 0f, 1f + 0.1f * Mathf.Sin(t * 3f) + 0.5f * work, 1f, t * 0.6f);  // (it swells before the root goes out)
+                    wpTint = Rgba.White;
+                    break;
                 case WeaponId.SpiritChalk:
-                    WpPut("SpiritChalk"); WpPut("ChalkTip", 20.5f, 0f, 0f, 0f, 1f + 0.08f * Mathf.Sin(t * 6f), 1f, t * 2.5f);
+                    WpPut("SpiritChalk"); WpPut("ChalkTip", 20.5f, 0f, 0f, 0f, 1f + 0.08f * Mathf.Sin(t * 6f) + 0.5f * work, 1f, t * 2.5f);
                     for (int i = 0; i < 3; i++)
                     {
                         float a = t * 3f + i * 2.1f;
-                        WpPut("SpiritMote", 23f + 2f * Mathf.Sin(t * 2f + i), Mathf.Cos(a) * 6f, Mathf.Sin(a) * 5f, a);
+                        WpPut("SpiritMote", 23f + 2f * Mathf.Sin(t * 2f + i), Mathf.Cos(a) * (6f + 4f * work), Mathf.Sin(a) * (5f + 3f * work), a);
                     }
                     break;
                 case WeaponId.WolfWhistle: WpPut("WolfWhistle"); break;
                 case WeaponId.WispLantern:
-                    WpPut("WispLantern"); WpPut("WispFlame", 15f, 0f, -7f, t * 1.5f, 0.95f + 0.08f * Mathf.Sin(t * 9f));
+                    WpPut("WispLantern");
+                    wpTint = Rgba.White.Mix(new Rgba(1.4f, 1.6f, 1.8f), work);
+                    WpPut("WispFlame", 15f, 0f, -7f, t * 1.5f, 0.95f + 0.08f * Mathf.Sin(t * 9f) + 0.5f * work);
+                    wpTint = Rgba.White;
                     for (int i = 0; i < 3; i++)
                     {
                         float a = t * 2.5f + i * 2.09f;
-                        WpPut("Wisp", 15f + Mathf.Cos(a) * 11f, Mathf.Sin(a) * 11f, -4f + 3f * Mathf.Sin(t * 3f + i * 2f), a + 1.57f);
+                        WpPut("Wisp", 15f + Mathf.Cos(a) * (11f + 4f * work), Mathf.Sin(a) * (11f + 4f * work), -4f + 3f * Mathf.Sin(t * 3f + i * 2f), a + 1.57f);
                     }
                     break;
                 case WeaponId.ImpCaller:
                     WpPut("ImpCaller");
                     for (int i = 0; i < 2; i++)
-                        WpPut("ImpFlame", 11f + Mathf.Sin(t * 4f + i) * 1.5f, i == 0 ? -8f : 8f, 1f + 2f * Mathf.Sin(t * 3f + i * 2f), t * 3f, 0.9f + 0.15f * Mathf.Sin(t * 11f + i * 3f));
+                        WpPut("ImpFlame", 11f + Mathf.Sin(t * 4f + i) * 1.5f + 3f * work, (i == 0 ? -8f : 8f) * (1f - 0.35f * work), 1f + 2f * Mathf.Sin(t * 3f + i * 2f), t * 3f, 0.9f + 0.15f * Mathf.Sin(t * 11f + i * 3f) + 0.7f * work);
                     break;
 
                 // the Arcanist

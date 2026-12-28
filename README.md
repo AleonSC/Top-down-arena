@@ -104,7 +104,8 @@ Knights fight up close. Holding fire **swings** instead of shooting: each swing 
 through, and bosses' red aimed shots always do. Knights have 105% health plus **Chainmail**: a 15-point shield that
 works like Ironhide (it takes half of every hit and refills at 25 a second 3 s after the last one; on a Tank Knight it
 adds to Ironhide for 40, and Shared Plating doesn't halve it). Their **parry shield** is 30% wider and sticks out
-32 px instead of 20.
+32 px instead of 20. In the 3D view every swing, Alt and ability moves the whole body
+([`Docs/KnightMoves3D.md`](Docs/KnightMoves3D.md)).
 
 | | Weapons | 1st abilities | Ultimate |
 |---|---|---|---|
@@ -124,7 +125,9 @@ How shot upgrades work on a melee weapon (the cards say so when you're a Knight)
 ### The Ninja
 
 Ninjas are quick (+12% move speed; their Dodge comes back 30% sooner, 0.77 s, and their sprint is +70% over 3.1 s) and lightly protected (85% health). They mix thrown weapons with fast melee
-(the Kusarigama, Bo Staff and Katana swing like a Knight's weapons; the Bo Staff and Katana cut small bullets).
+(the Kusarigama, Bo Staff and Katana swing like a Knight's weapons; the Bo Staff and Katana cut small bullets). In the 3D view each role moves its own way
+([`Docs/NinjaMoves3D.md`](Docs/NinjaMoves3D.md)): the Tank stalks low, the Healer stands on one leg like a crane, the DPS runs in a crouch with its arms streaming back; every
+weapon has whole-body moves, and abilities are cast with hand signs.
 
 | | Weapons | 1st abilities | Ultimate |
 |---|---|---|---|
@@ -146,6 +149,8 @@ Health is the Hemomancer's resource. It has full health and normal speed, and:
 - **No wounds:** hits never leave a wound on you, so every heal can bring you back to full.
 - **No lifesteal:** your hits don't heal you. Instead, 15% of your kills drop a crimson **blood orb** with a red
   drop on it (a slab disc with crimson scanlines whose ring beats like a heart): a small health orb (15 HP) that **only you** see and drink. It lasts 20 s and drifts to you from up to 600 px away. None from a boss's own drop or where health orbs are off (Famine, Bloodlust, Blood Moon).
+- **Its body** (3D view): it throws all of itself into each swing, shot, Alt, ability and ultimate, and blood trails off, gathers in and drips
+  from its hands ([`Docs/HemomancerMoves3D.md`](Docs/HemomancerMoves3D.md)).
 
 | | Weapons | 1st abilities (cost) | Ultimate |
 |---|---|---|---|
@@ -1435,20 +1440,31 @@ Rarer cards show up a bit more often as you level. All the numbers live in
 - **Melee weight** (Visual effects on): every melee weapon holds the picture and shakes it on your own hits, longer the harder the
   move; the fast ones (Nunchaku, Twin Tessen, Vector Blade, Vowguard, ...) and the Bulwark Barrier the least. Each has a hit sound
   apart from its swing's, and the view leans 2-6 px along your blow, the way the blade was going.
+- **The Elementalist casts with its whole body** (3D view): every weapon, Alt, ability and ultimate has a move of its own. Fireballs go sidearm, one hand
+  after the other; Stonespear leaps and slams both palms down; Meteor is reached for in the sky and hauled out of it; Aeroaegis and Eye of Calm spin on the
+  spot; the guns buck and are leant into. Its hands open to cast, the element runs off them (flames, drops, ice slivers, threads of wind, grit, arcs, motes of light),
+  and what floats over its palm leaves with the shot and gathers again. Reduced effects keeps the moves without the light and the shaking.
 - **Feet stay where they land** (3D view): a foot is planted, the body goes over it, and it's picked up behind and swung ahead to the
   next place, so nobody slides along the floor. You take longer steps the faster you go, turn your legs toward where you're going while you
   aim elsewhere, step backward when you back off, step back under yourself when you stop, and step round after your aim when you turn on
   the spot. The step's sound, dust and floor pulse come from the foot that lands. Enemies on two legs step the same way.
+- **The Soldier handles its gun** (3D view, [`Docs/SoldierAnims3D.md`](Docs/SoldierAnims3D.md)): slung low across the body while it stands by, up across the
+  chest on the run, and into the shoulder as you press Fire, side on with its cheek on the stock. It moves in short, low steps while
+  shooting, and heavy guns throw it back. The Revolver is fired from one straight arm. Reloads, thrown gear and flares, and calls on the radio
+  have moves of their own. Shots leave from where they always did.
 - **Bodies react to hits** (3D view): you step and turn into each swing, the other foot each time; enemies tip away from what hit them
   with their feet planted and spring back (heavies less, bosses barely). A rifle round tips one a little, a railgun, a big spell or a
   blast a lot; a blast tips everything outward. A kill knocks the body off its feet the way it was hit, a blast's highest of all, and it
   breaks where it lands, a quarter of a second later (bosses keep their own deaths). One that meets a **wall** on the way smacks into it, slides down
   and breaks there; an enemy shoved into a wall alive jolts off it. Big weapons do all of it in full, medium ones about two thirds, small
   ones 40%. It's on your screen only: where enemies really are doesn't change. Reduced effects leaves the bodies still.
+- **The Summoner calls with the whole body** (3D view): every weapon has its own guard, throw, Alt and idle fidget, and every ability and ultimate
+  its own gesture, with a summoning circle under an ultimate. The creatures arrive (wolves leap in, a Treant grows from a seed), lean into their
+  turns, look about when idle, and answer you: the pack howls on Alpha Call. Drawing only. Reduced effects leaves it all still.
 - **Thrown weapons** (3D view): what you throw flies as the thing you held (stars, kunai, needles, charms, boulders, arrows), turning and rolling;
   earth spears, grenades, senbon, caltrops, paper cranes and the enemies' daggers and burning bottles are models too
-- **Dodge moves** (3D view): each class dodges its own way, weapon and all. Soldier: a shoulder roll. Ninja: a flip in the air. Knight: a
-  shoulder barge. Engineer: a feet-first slide. Hemomancer: a low swoop. Summoner: a bound. Elementalist and Arcanist: a spin, one
+- **Dodge moves** (3D view): each class dodges its own way, weapon and all. Soldier: a shoulder roll. Ninja: a knee slide (Tank),
+  a turning split leap (Healer) or a flat corkscrew (DPS; a flip with the Katana). Knight: a shoulder barge. Engineer: a feet-first slide. Hemomancer: a low swoop. Summoner: a bound. Elementalist and Arcanist: a spin, one
   each way. The dodge itself is the same for all of them (distance, safe time, where you aim). Reduced effects keeps the plain slide.
 - **Daze:** a close-in hit (every melee hit, Bulldoze, the Katana's Momentum Burst, the Bo Staff's shove, the Kusarigama's
   whirl) dazes the enemy for 0.4 s (bosses 0.2 s): it still moves, but can't shoot, use its special attacks or hurt you by

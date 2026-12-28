@@ -47,6 +47,7 @@ namespace Arena
             var m = HeroOf(p.Kit);
             if (m == null)
                 return false;
+            bool plate = arms && (KcSwordHands(p, ref rh, ref lh) || KmPlateHands(p, ref rh, ref lh));  // (on Excalibur, KnightCasts.cs; behind the Bulwark Barrier, KnightMoves.cs)
             bmM = m; bmLv = BmLevel;
             bmTint = Rgba.White; bmHot = default(Rgba); bmRoot = BmBone.Root;
             var g = HeroGroups[role];
@@ -71,6 +72,17 @@ namespace Arena
             if (!float.IsNaN(heroTwist))
                 twist = heroTwist;
             bob -= BowCrouch * heroBrace; lean -= 0.05f * heroBrace;
+            var cm = CmOf(p);  // (an Elementalist casting: SpellMoves.cs; over its walk, not in place of it)
+            float cmBend = 0f, cmSide = 0f, cmUp = 0f, cmFeet = 0f;
+            if (cm != null)
+            {
+                twist = cm.Now[KtTwist] * Mathf.Deg2Rad; cmBend = cm.Now[KtLean] * Mathf.Deg2Rad; cmSide = cm.Now[KtSide] * Mathf.Deg2Rad; cmUp = cm.Now[CmHead] * Mathf.Deg2Rad;
+                lean += 0.6f * cmBend; bob -= cm.Now[KtCrouch]; cmFeet = cm.Step * (1f - amt);
+            }
+            if (sdOn)
+            {
+                bob = bob * sdPose.Bob - sdPose.Crouch; lean = lean * (0.4f + 0.6f * sdPose.Sway) + sdPose.Lean;  // (SoldierPose3D.cs)
+            }
             float step = SwingLunge(p, out int stepOn) * (1f - 0.6f * amt);  // (into a swing: a foot forward, the hips low behind it, the chest over it; Bodies.cs)
             lean += 0.2f * step; bob -= 1.8f * step;
             float tuck = DodgeTuck(p);  // (rolling, flipping or bounding: DodgeLook.cs)
@@ -78,21 +90,35 @@ namespace Arena
             V2 pull = FlailPull(p);  // (leaning back against a swung heart: HeartFlailLook.cs)
             float pullOn = pull.Dot(mDir), pullSide = pull.Dot(mSide);
             lean -= 0.34f * pullOn; bob -= 1.6f * pull.Length;
-            var hips = bmRoot.Turn(V3(0f, 0f, 17.5f), 0.04f * tip * mv.X * amt + 0.05f * step, twist * (0.35f + 0.25f * step) + 0.10f * swing * amt + turned, -0.06f * tip * mv.Y * amt + 0.16f * pullSide, V3(3.6f * step - 1.8f * pullOn - 1.3f * heroBrace, -1.8f * pullSide, bob));
+            var hips = bmRoot.Turn(V3(0f, 0f, 17.5f), 0.04f * tip * mv.X * amt + 0.05f * step + 0.4f * cmBend, twist * (0.35f + 0.25f * step) + 0.10f * swing * amt + turned, -0.06f * tip * mv.Y * amt + 0.16f * pullSide - cmSide, V3(3.6f * step - 1.8f * pullOn - 1.3f * heroBrace, -1.8f * pullSide, bob));
             var chest = hips.Turn(V3(0f, 0f, 18.5f), lean, twist * 0.65f - 0.14f * swing * amt - turned, 0.2f * pullSide, V3(0f, 0f, breath));
-            var head = chest.Turn(V3(0f, 0f, 36f), -lean * 0.8f, -twist, 0.04f * mv.Y * amt + 0.13f * heroBrace);
+            var head = chest.Turn(V3(0f, 0f, 36f), -lean * 0.8f - 0.3f * cmBend - cmUp, -twist, 0.04f * mv.Y * amt + 0.13f * heroBrace + 0.7f * cmSide);
+            if (sdOn)
+            {
+                var q = sdPose;
+                hips = bmRoot.Turn(V3(0f, 0f, 17.5f), 0.35f * lean, twist * 0.35f + 0.10f * swing * amt + turned, -0.06f * tip * mv.Y * amt, V3(-q.Back, 0f, bob));
+                chest = hips.Turn(V3(0f, 0f, 18.5f), lean, twist * 0.65f - (0.10f + 0.14f * q.Sway) * swing * amt - turned, 0f, V3(0f, 0f, breath));
+                head = chest.Turn(V3(0f, 0f, 36f), -lean * 1.2f + q.Nod, -twist + q.Look + 0.14f * q.Sway * swing * amt, -q.Tilt, q.Head);
+            }
             var kt = KtOf(p);  // (the Katana's moves: KatanaMoves.cs)
-            float ktLegs = kt == null || !kt.Stepped ? 0f : 1f - Mathf.Clamp01((juiceClock - kt.At - kt.Legs) / 0.12f);
+            float ktLegs = kt == null || !kt.Stepped ? 0f : kt.LegsOn * (1f - Mathf.Clamp01((KtClock - kt.At - kt.Legs) / 0.12f));
+            if (kt != null && kt.Walks)
+                ktLegs *= 1f - 0.85f * amt;  // (its feet keep walking)
+            if (kt != null)
+                ktLegs = Mathf.Max(ktLegs, kt.Stand * (1f - 0.85f * amt));  // (a cast: KnightCasts.cs)
             if (kt != null)
             {
-                float bend = kt.Now[KtLean] * Mathf.Deg2Rad, turn = kt.Now[KtTwist] * Mathf.Deg2Rad;
-                lean = 0.5f * bend + 0.05f * mv.X * amt;
-                hips = bmRoot.Turn(V3(0f, 0f, 17.5f), 0.5f * bend, 0.7f * turn, -kt.Now[KtSide] * Mathf.Deg2Rad, V3(0f, 0f, bob * (1f - ktLegs) - kt.Now[KtCrouch]));
-                chest = hips.Turn(V3(0f, 0f, 18.5f), lean, 0.3f * turn, 0f, V3(0f, 0f, breath));
-                head = chest.Turn(V3(0f, 0f, 36f), -bend * 0.75f, -turn * 0.85f, kt.Now[KtSide] * 0.7f * Mathf.Deg2Rad);
+                float way = KtMirrors(p) ? -1f : 1f, bend = kt.Now[KtLean] * Mathf.Deg2Rad, turn = way * kt.Now[KtTwist] * Mathf.Deg2Rad, loose = kt.Loose, sway = loose * swing * amt;
+                float look = kt.Heads ? kt.Now[TmBlade] * Mathf.Deg2Rad : 0f, up = kt.Heads ? kt.Now[TmBlade + 1] * Mathf.Deg2Rad : 0f;
+                lean = 0.5f * bend + (0.05f + 0.05f * loose) * mv.X * amt;
+                hips = bmRoot.Turn(V3(0f, 0f, 17.5f), 0.5f * bend + 0.04f * loose * mv.X * amt, 0.7f * turn + 0.10f * sway + loose * turned, -way * kt.Now[KtSide] * Mathf.Deg2Rad - 0.06f * loose * mv.Y * amt, V3(0f, 0f, bob * (1f - ktLegs) - kt.Now[KtCrouch]));
+                chest = hips.Turn(V3(0f, 0f, 18.5f), lean, 0.3f * turn - 0.14f * sway - loose * turned, 0f, V3(0f, 0f, breath));
+                head = chest.Turn(V3(0f, 0f, 36f), -bend * 0.75f - up, -turn * 0.85f + look, way * kt.Now[KtSide] * 0.7f * Mathf.Deg2Rad);
+                kt.Head = head;
             }
 
             // legs
+            RobeLegs(thick);
             for (int s = -1; s <= 1; s += 2)
             {
                 float gap = (robed ? 4.2f : 5.2f) * wd, toes = s * WalkMotion.Splay, heel = 0f;
@@ -107,16 +133,21 @@ namespace Arena
                 {
                     int i = s > 0 ? 1 : 0;
                     V2 at = (p.Disp - mO + walk.Foot[i]) / mU;
-                    toes = MathX.WrapPi(walk.Toes[i] - mDir.Angle); heel = walk.Heel[i] * (1f - tuck);
+                    toes = MathX.WrapPi(walk.Toes[i] - mDir.Angle); heel = walk.Heel[i] * (1f - tuck) * (robed ? 0.55f : 1f);  // (a robe is walked in, not kicked up)
                     float ball = heel > 0f ? 4f : -2f;  // (rolling over the ball of the foot, or its heel)
                     foot = V3(at.Dot(mDir) + ball * (1f - Mathf.Cos(heel)) * Mathf.Cos(toes), at.Dot(mSide) + ball * (1f - Mathf.Cos(heel)) * Mathf.Sin(toes),
-                        3.7f + walk.Up[i] * (robed ? 0.6f : 1f) + ball * Mathf.Sin(heel));
+                        3.7f + walk.Up[i] * (robed ? 0.32f : 1f) + ball * Mathf.Sin(heel));
                 }
                 foot += V3((s == stepOn ? 9f : -5f) * step, s * 1.1f * step, 0f) + V3(5.5f - 1.5f * s, 0f, 8.5f) * tuck;
                 if (kt != null)
                 {
-                    foot = Vector3.Lerp(foot, KtV(kt.Now, s > 0 ? KtFootR : KtFootL) + V3(0f, 0f, 3.7f), ktLegs);
+                    foot = Vector3.Lerp(foot, KtFoot(kt.Now, s, KtMirrors(p)) + V3(0f, 0f, 3.7f), ktLegs);
                     toes = Mathf.Lerp(toes, s * WalkMotion.Splay, ktLegs); heel *= 1f - ktLegs;
+                }
+                else if (cmFeet > 0f)
+                {
+                    foot = Vector3.Lerp(foot, KtV(cm.Now, s > 0 ? KtFootR : KtFootL) + V3(0f, 0f, 3.7f), cmFeet);
+                    toes = Mathf.Lerp(toes, s * WalkMotion.Splay, cmFeet); heel *= 1f - cmFeet;
                 }
                 float under = legs - turned, bend = legs + 0.16f * s;  // (its hips and knees go with its feet)
                 Vector3 hip = hips.At(V3(-Mathf.Sin(under) * s * gap * 0.86f, Mathf.Cos(under) * s * gap * 0.86f, 16.8f)), ahead = V3(Mathf.Cos(bend), Mathf.Sin(bend), 0f), behind = V3(-Mathf.Cos(legs), -Mathf.Sin(legs), 0f);
@@ -128,8 +159,10 @@ namespace Arena
                     BmHang("thigh", HeroSide(BmBone.Along(hip, knee - hip, behind), s), 0f, thick, (knee - hip).magnitude / 7.3f / thick);
                     BmHang("shin", HeroSide(BmBone.Along(knee, foot - knee, behind), s), 0.2f, thick, (foot - knee).magnitude / 7.3f / thick);
                 }
-                Vector3 point = V3(Mathf.Cos(toes) * Mathf.Cos(heel), Mathf.Sin(toes) * Mathf.Cos(heel), -Mathf.Sin(heel));
-                BmHang("foot", HeroSide(BmBone.Along(foot, point, V3(Mathf.Cos(toes) * Mathf.Sin(heel), Mathf.Sin(toes) * Mathf.Sin(heel), Mathf.Cos(heel))), s), 0.1f, thick);
+                Vector3 point = V3(Mathf.Cos(toes) * Mathf.Cos(heel), Mathf.Sin(toes) * Mathf.Cos(heel), -Mathf.Sin(heel)), up = V3(Mathf.Cos(toes) * Mathf.Sin(heel), Mathf.Sin(toes) * Mathf.Sin(heel), Mathf.Cos(heel));
+                BmHang("foot", HeroSide(BmBone.Along(foot, point, up), s), 0.1f, thick);
+                if (robed)
+                    RobeLeg(knee, foot, point, up);
             }
 
             // the body and what it wears
@@ -144,14 +177,7 @@ namespace Arena
                 bmTint = Rgba.White;
             }
             if (robed)
-            {
-                BmCloth(g.Skirt, hips, V3(0f, 0f, 20f), trail * 0.8f + V3(-1.5f * amt, 0f, 0f), 0.5f + 0.7f * amt, t + p.Id, 1f, 0.8f);
-                if (HeroTrim(g.SkirtT, RC))
-                {
-                    BmCloth(g.SkirtT, hips, V3(0f, 0f, 20f), trail * 0.8f + V3(-1.5f * amt, 0f, 0f), 0.5f + 0.7f * amt, t + p.Id, 1f, 0.8f, 0f, 0.2f);
-                    bmTint = Rgba.White;
-                }
-            }
+                BmRobe(g.Skirt, g.SkirtT, RC, hips, V3(0f, 0f, 20f), trail * 0.8f + V3(-1.5f * amt, 0f, 0f), 0.5f + 0.7f * amt, t + p.Id);  // (round its legs: RobeLegs.cs)
             if (m.Has(g.Cape))
             {
                 Vector3 fly = trail * 1.3f + V3(-1f, 0f, 3.5f * amt * Mathf.Max(0f, mv.X));
@@ -167,10 +193,13 @@ namespace Arena
             body.R = chest.At(V3(0f, 10.4f * wd, 31.5f)); body.L = chest.At(V3(0f, -10.4f * wd, 31.5f));
             body.At = mO; body.Thick = thick; body.Aim = mDir.Angle; body.Alpha = mAlpha; body.White = mWhite; body.Frame = DrawnFrame;
             pvJoin = p.Id + 1;
+            CmPalms(p);  // (its hands open: SpellMoves.cs)
             for (int s = 1; s >= -1; s -= 2)
             {
                 Vector3 sh = chest.At(V3(0f, s * 10.4f * wd, 31.5f)), h = s > 0 ? rh : lh;
                 float shrug = arms ? Mathf.Clamp((h.z - sh.z + 6f) / 14f, 0f, 1f) : 0f;
+                if (plate)
+                    h = WpReach(sh, h, (h - sh).normalized);
                 if (arms)
                     BmHeroArm(s, sh, h, s > 0 ? heroRodR : heroRodL, thick);
                 if (!pads)
@@ -183,6 +212,9 @@ namespace Arena
                     bmTint = Rgba.White;
                 }
             }
+
+            if (arms)
+                NjFingers(p, rh, lh);  // (a hand sign: NinjaMoves.cs)
 
             // the head, and what streams off it and the shoulders
             BmHang(g.Head, head, 0.2f);
@@ -203,7 +235,10 @@ namespace Arena
                 BmStream(g.ScarfT, chest, trail * 1.4f, 1.6f + amt, t + p.Id);
                 bmTint = Rgba.White;
             }
+            Vector3 brow = V3(0f, 0f, 47f);
+            heroHalo = kt != null && kt.Heads ? head.At(brow) - brow - V3(0f, 0f, bob + breath) : Vector3.zero;  // (stooping, it goes with the head)
             MsHeroAura(p, p.Kit, role, bob + breath, t);
+            heroHalo = Vector3.zero;
             return true;
         }
 
@@ -232,6 +267,7 @@ namespace Arena
             bmM = m; bmLv = BmLevel;
             bmTint = Rgba.White; bmHot = default(Rgba);
             var b = WpBodyOf(p.Id);
+            CmPalms(p);
             BmHeroArm(1, b.R, rh, heroRodR, b.Thick, true);
             BmHeroArm(-1, b.L, lh, heroRodL, b.Thick, true);
             return true;
@@ -272,7 +308,7 @@ namespace Arena
             BmDraw(bmM.Part(group, bmLv), 1f, 0f);
         }
 
-        /// An arm from its shoulder to a hand closed at `at` round something that runs along `rod`: `s` 1 its right, -1 its left.
+        /// An arm from its shoulder to a hand closed at `at` round something that runs along `rod` (or open there: heroOpenR, heroOpenL): `s` 1 its right, -1 its left.
         void BmHeroArm(int s, Vector3 sh, Vector3 at, Vector3 rod, float thick, bool fistOnly = false)
         {
             Vector3 d = at - sh;
@@ -281,6 +317,11 @@ namespace Arena
             d = d.normalized;
             Vector3 across = d - rod * Vector3.Dot(d, rod) + V3(0f, -s * 0.18f, -0.18f);  // (the way the fist points: the arm's, square to what it holds)
             across = (across - rod * Vector3.Dot(across, rod)).normalized;
+            float open = s > 0 ? heroOpenR : heroOpenL;
+            bool palm = open > -0.5f && bmM.Has("palm");  // (an open hand: SpellMoves.cs)
+            Vector3 back = Vector3.zero;
+            if (palm)
+                CmOpen(open, d, s, out across, out back);
             Vector3 wrist = at - (across * 0.75f + d * 0.25f).normalized * (3.3f * thick), bend = s > 0 && heroElbowR.sqrMagnitude > 0.01f ? heroElbowR : V3(-0.7f, s * 0.55f, -0.9f);
             float far = Mathf.Max(0.1f, (wrist - sh).magnitude), stretch = Mathf.Max(1f, far / 23.9f), half = 12f * stretch;
             Vector3 joint = BmKnee(sh, wrist, half, half, bend), up = (joint - sh).normalized, end = (wrist - joint).normalized;
@@ -294,7 +335,10 @@ namespace Arena
                 bmBendX = 12f; bmBendZ = 0f; bmScale = thick;
                 BmDraw(bmM.Part("arm", bmLv), stretch / thick, 0f);
             }
-            BmHang("fist", HeroSide(BmBone.Along(at, across, rod), s), 0.4f, thick);
+            if (palm)
+                BmHang("palm", HeroSide(BmBone.Along(at, across, Vector3.Cross(across, back) * s), s), 0.4f, thick);
+            else
+                BmHang("fist", HeroSide(BmBone.Along(at, across, rod), s), 0.4f, thick);
         }
 
         // A streamer hung on a bone: what BmStreamAt needs of it

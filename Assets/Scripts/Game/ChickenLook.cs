@@ -10,7 +10,9 @@ namespace Arena
     {
         bool chickenOn;  // the Twin Blades being drawn now are chickens: each draw entry (TwinBladesLook.cs) sets it from its swinger's skin
 
-        bool IsChicken(Player p) => p != null && game.SkinOf(p.Id, WeaponId.TwinBlades) == Expertise.RubberChicken;
+        bool chickenShown;  // the skin picker is showing the previews' player with them (PwDrawSkin)
+
+        bool IsChicken(Player p) => p != null && (chickenShown || game.SkinOf(p.Id, WeaponId.TwinBlades) == Expertise.RubberChicken);
 
         struct ChickState { public float Bend, Stretch, Squash; public bool Scream; }
         ChickState chickR, chickL, chickCur;

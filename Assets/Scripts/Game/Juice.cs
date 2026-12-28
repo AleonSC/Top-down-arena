@@ -269,6 +269,9 @@ namespace Arena
             armVis.Clear();  // IronArmadilloLook.cs
             ironBroke.Clear(); ironSeen.Clear();  // IronhideLook.cs
             katanaBladeAng.Clear();  // KatanaLook.cs
+            ktBodies.Clear(); knBodies.Clear(); bearBodies.Clear(); bearMarks.Clear();  // KatanaMoves.cs, TwinMoves.cs, KnuckleMoves.cs, BearMoves.cs
+            smBodies.Clear(); smSeals.Clear(); mnViews.Clear();  // SummonerMoves.cs, MinionMoves.cs
+            fangViews.Clear();  // TwinBladesLook.cs
             standVis.Clear();  // LastStandLook.cs
             cycles.Clear();  // LightCycleTrail.cs
             mfDisp.Clear();  // MammothFallLook.cs
@@ -467,6 +470,7 @@ namespace Arena
         /// Called at the start of DrawWorld: catches up with what happened since the last frame.
         void UpdateJuice()
         {
+            juiceSalt = pwSalt;
             TickWalks();  // everyone's steps (Footsteps.cs)
             if (!fxOn)
             {
@@ -478,7 +482,7 @@ namespace Arena
                 ClearJuice();
                 juiceGame = game;
             }
-            float realDt = game.Paused ? 0f : Mathf.Min(0.05f, Time.unscaledDeltaTime), dt = realDt * EndSpeed;  // (slow motion as a run ends)
+            float realDt = game.Paused ? 0f : Mathf.Min(0.05f, Time.unscaledDeltaTime), dt = realDt * (game.ShowcaseMode && showcaseSlow ? 0.5f : EndSpeed);  // (slow motion as a run ends; the loadout preview's SLOW key: ShowcaseDeck.cs)
             holdGap = Mathf.Max(0f, holdGap - dt);
             if (holdT > 0f)
             {
@@ -544,7 +548,9 @@ namespace Arena
                 if (fx.Juiced)
                     continue;
                 fx.Juiced = true;
+                SmSee(fx);  // (a Summoner's shot or Alt moves its body: Views/Models/SummonerMoves.cs)
                 EffectFeel(fx, me);
+                HmSee(fx);  // (the Hemomancer's whole-body moves: Views/Models/HemoMoves.cs)
                 SeeBlast(fx);  // (it throws bodies out from its middle: BodyBlows.cs)
                 if (fx.Kind == FxKind.Boom)
                     BoomFeel(fx, me, ref boomShake);
@@ -828,10 +834,16 @@ namespace Arena
                 s = shotPool.Count > 0 ? shotPool.Pop() : new ShotSeen();
                 s.N = 0;
                 seenShots[b.Id] = s;
+                NjThrew(b);  // (out of a Ninja's hand: its body throws it, Views/Models/NinjaMoves.cs)
                 Player owner = null;
                 float cool;
+                MnShot(b);  // (a Hydra's head spits it: Views/Models/MinionMoves.cs)
                 bool fromGun = b.Owner > 0 && game.Players.TryGetValue(b.Owner, out owner) && b.Pos.DistanceTo(owner.Pos) < owner.Def.BodyR + 40f + (Game.IsTwinRifle(owner.Weapon.Id) ? Game.TwinMuzzleOut + 30f : 0f);  // (the Twin Rifle's rounds start out at its wide-held muzzles, 30 px to each side)
+                if (fromGun)
+                    HmShot(owner, b);  // (HemoMoves.cs)
                 partZ = fromGun ? GunShotZ(b) : 0f;  // (3D: what the shot throws off starts at the barrel's height)
+                if (fromGun)
+                    SmShot(owner, b);  // (Views/Models/SummonerMoves.cs)
                 if (fromGun && owner.Weapon.Id == WeaponId.Revolver && b.Kind == Defs.HealerShot)
                     OnRevolverShot(owner, b);  // the Revolver's smoke, brass and pan (GunBowLooks.cs)
                 else if (fromGun && owner.Weapon.Id == WeaponId.TwinPistols && b.Kind == Defs.DpsShot)

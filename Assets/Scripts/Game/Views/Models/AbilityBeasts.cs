@@ -68,19 +68,25 @@ namespace Arena
             if (!BmAb(alpha ? "WolfAlpha" : "Wolf"))
                 return false;
             var v = BearViewOf(m, t);
-            MsBiteOf(v, 6f, out float jaw, out float lunge);
-            float ph = v.Phase * 1.9f, bound = v.Run * Mathf.Sin(ph + 0.6f), still = 1f - v.Run, breath = Mathf.Sin(t * 3.4f + m.Id) * still;
-            var body = BmBone.Root.Turn(V3(-2f, 0f, 13f), 0.13f * bound - 0.03f * jaw, 0f, 0f, V3(lunge * 0.25f, 0f, 0.2f * breath + v.Run * (0.8f + 1.1f * Mathf.Cos(ph * 2f))));
+            MsBiteOf(v, 8f, out float jaw, out float lunge);
+            var mn = MnOf(m, t);  // (MinionMoves.cs)
+            float ph = v.Phase * 1.9f, bound = v.Run * Mathf.Sin(ph + 0.6f), still = 1f - v.Run, breath = Mathf.Sin(t * 3.4f + m.Id) * still, come = 1f - KtSoft(MnIn(mn, m, t) / 0.85f);
+            // a howl, its forelegs braced and its muzzle up; or a look about, now and then with its nose to the floor
+            float howl = MnHeld(t, mn.Calls, 0.16f, 0.95f, 0.25f), calm = still * (1f - howl) * (v.Biting ? 0.2f : 1f), look = MnGlance(t, m.Id), sniff = calm * KtSoft((MnGlance(t, m.Id + 50, 3.3f) - 0.35f) * 5f);
+            float turn = Mathf.Clamp(mn.Turn / 5f, -1f, 1f), brace = Mathf.Clamp(mn.Push.Dot(mDir) / 1400f, -1f, 1f), worry = lunge > 0f && jaw <= 0f ? 0.3f * Mathf.Sin(t * 55f) : 0f;  // (what it has bitten, shaken)
+            var body = BmBone.Root.Turn(V3(-2f, 0f, 13f), 0.17f * bound - 0.03f * jaw - 0.014f * lunge - 0.10f * howl - 0.14f * brace - 0.35f * come, 0.10f * turn * v.Run, -0.20f * turn * v.Run,
+                V3(lunge * 0.45f, 0f, 0.2f * breath + 0.3f * lunge + v.Run * (0.8f + 1.4f * Mathf.Cos(ph * 2f))));
             BmHang("body", body);
-            AbLegs(wolfGait, body, ph, v.Run);
-            var neck = body.Turn(V3(5f, 0f, 16f), 0.20f * v.Run - 0.16f * bound - 0.1f * jaw + 0.02f * breath, 0.10f * still * Mathf.Sin(t * 0.8f + m.Id), 0f, V3(lunge * 0.35f, 0f, 0f));
+            AbLegs(wolfGait, body, ph, Mathf.Max(v.Run, come));
+            var neck = body.Turn(V3(5f, 0f, 16f), 0.20f * v.Run - 0.20f * bound - 0.1f * jaw + 0.02f * breath - 0.62f * howl + 0.42f * sniff, 0.16f * calm * look + 0.18f * turn * v.Run + 0.4f * worry, 0f, V3(lunge * 0.3f, 0f, -1.4f * sniff));
             BmHang("neckF", neck);
-            var head = neck.Turn(V3(13f, 0f, 22f), 0.02f - 0.08f * v.Run - 0.22f * jaw, 0.16f * still * Mathf.Sin(t * 0.8f + m.Id + 0.4f), 0f, V3(lunge * 0.4f, 0f, 0f));
+            var head = neck.Turn(V3(13f, 0f, 22f), 0.02f - 0.08f * v.Run - 0.22f * jaw - 0.42f * howl + sniff * (0.30f + 0.05f * Mathf.Sin(t * 14f)), 0.30f * calm * look + worry, 0.10f * calm * look, V3(lunge * 0.4f, 0f, 0f));
+            jaw = Mathf.Max(jaw, howl * (0.42f + 0.06f * Mathf.Sin(t * 34f)));
             bmHot = jaw > 0.5f ? BeastRage : default(Rgba);
             BmHang("head", head, 0.5f);
             bmHot = default(Rgba);
             BmHang("jaw", head.Turn(V3(14.6f, 0f, 20.2f), 0.10f + 0.62f * jaw), 0.5f);
-            float sway = v.Run > 0.3f ? Mathf.Sin(ph) * 2.6f * v.Run : 2.4f * Mathf.Sin(t * 5f + m.Id), lift = 2.6f * v.Run;
+            float sway = (v.Run > 0.3f ? Mathf.Sin(ph) * 2.6f * v.Run : 2.4f * Mathf.Sin(t * (sniff > 0.5f ? 11f : 5f) + m.Id)) - 4f * turn * v.Run, lift = 2.6f * v.Run + 2.4f * howl - 1.2f * brace;
             abC[0] = body.At(V3(-13.4f, 0f, 16f)); abC[1] = abC[0] + V3(-5.6f, sway * 0.3f, -1.6f + lift * 0.6f); abC[2] = abC[0] + V3(-10.6f, sway * 0.8f, -4.4f + lift * 1.3f); abC[3] = abC[0] + V3(-15f, sway * 1.5f, -6.4f + lift * 2f);
             AbAlong("tail", 4, 18f, Vector3.forward);
             return true;
@@ -154,11 +160,14 @@ namespace Arena
         {
             if (!BmAb("Bat"))
                 return false;
-            float w = t * 30f + m.Id * 1.7f, flap = Mathf.Sin(w), glide = 0.5f + 0.5f * Mathf.Sin(t * 1.9f + m.Id * 2.3f);
-            var body = BmBone.Root.Turn(Vector3.zero, 0.10f + 0.12f * Mathf.Sin(t * 5f + m.Id), 0f, 0.3f * Mathf.Sin(t * 2.4f + m.Id * 1.3f), V3(0f, 0f, 24f - flap * 1.4f));
+            var mn = MnOf(m, t);  // (MinionMoves.cs)
+            MsBiteOf(BearViewOf(m, t), 1f, out float jaw, out float snap);
+            // it beats hard, glides on still wings a moment, throws them up over its back as it drops on something
+            float w = t * 30f + m.Id * 1.7f, glide = KtSoft(Mathf.Sin(t * 1.9f + m.Id * 2.3f) * 3f - 1f) * (1f - snap), flap = Mathf.Sin(w) * (1f - 0.8f * glide), beat = Mathf.Cos(w) * (1f - 0.8f * glide);
+            var body = MnTip(mn, 24f, 0.30f, 0.55f).Turn(Vector3.zero, 0.06f + 0.12f * Mathf.Sin(t * 5f + m.Id) + 0.5f * snap - 0.4f * jaw, 0f, 0.22f * Mathf.Sin(t * 2.4f + m.Id * 1.3f), V3(4f * snap, 0f, 24f - flap * 1.4f + 3f * jaw - 7f * snap));
             BmHang("body", body);
             for (int s = -1; s <= 1; s += 2)
-                AbWing(body, V3(1.4f, 2.4f, 1.2f), s, 20f, 0.22f + 0.72f * flap, 0.12f - 0.10f * flap, 0.55f * Mathf.Cos(w), 0.18f + 0.30f * Mathf.Max(0f, Mathf.Cos(w)) * (1.2f - glide));
+                AbWing(body, V3(1.4f, 2.4f, 1.2f), s, 20f, Mathf.Lerp(0.22f + 0.72f * flap, 1.05f + 0.1f * flap, snap), 0.12f - 0.10f * flap + 0.4f * snap, 0.55f * beat, 0.18f + 0.30f * Mathf.Max(0f, beat) + 0.4f * snap);
             return true;
         }
 
@@ -167,18 +176,37 @@ namespace Arena
         {
             if (!BmAb(name))
                 return false;
-            float w = t * 26f + m.Id * 1.9f, flap = Mathf.Sin(w), strike = Mathf.Clamp01(m.Wind), tail = Mathf.Sin(t * 9f + m.Id);
-            var body = BmBone.Root.Turn(Vector3.zero, 0.12f + 0.35f * strike, 0f, 0.08f * Mathf.Sin(t * 3f + m.Id), V3(1.5f * strike, 0f, 13f - flap * 0.6f));
+            var mn = m.Kind == MinionKind.Imp ? MnOf(m, t) : null;  // (MinionMoves.cs)
+            float w = t * 26f + m.Id * 1.9f, flap = Mathf.Sin(w), strike = Mathf.Clamp01(m.Wind), tail = Mathf.Sin(t * 9f + m.Id), rush = 0f, urge = 0f, gleeful = 0f, look = 0f;
+            var tip = BmBone.Root;
+            if (mn != null)  // sent: head first, claws back; waiting: it rubs them, looks round, cackles, and shakes to be off as you draw
+            {
+                rush = KtSoft((mn.Fast - 0.45f) / 0.4f); urge = MnUrge(m) * (1f - rush);
+                gleeful = (1f - rush) * KtSoft((MnGlance(t, m.Id + 31, 2.7f) - 0.4f) * 5f); look = (1f - rush) * MnGlance(t, m.Id, 1.4f);
+                tip = MnTip(mn, 13f, 0.55f, 0.4f);
+                w += 14f * urge * t; flap = Mathf.Sin(w);
+                bmHot = new Rgba(1f, 0.45f, 0.2f, 0.45f * urge);
+            }
+            float shake = 0.7f * Mathf.Max(urge, gleeful) * Mathf.Sin(t * 46f + m.Id);
+            var body = tip.Turn(Vector3.zero, 0.12f + 0.35f * strike - 0.14f * gleeful + 0.2f * urge, 0.45f * look, 0.08f * Mathf.Sin(t * 3f + m.Id), V3(1.5f * strike, 0f, 13f - flap * 0.6f + shake + 3f * gleeful * Mathf.Abs(Mathf.Sin(t * 9f + m.Id))));
             BmHang("body", body);
             for (int s = -1; s <= 1; s += 2)
             {
                 AbWing(body, V3(-1.4f, 1.6f, 2.4f), s, 13.5f, 0.42f + 0.62f * flap, 0.35f, 0.5f * Mathf.Cos(w), 0.25f);
                 float up = s > 0 ? strike : strike * 0.3f;
-                Vector3 from = body.At(V3(1.2f, s * 3.2f, 2.2f)), to = body.At(V3(6.2f + 3f * up, s * (4.4f - 1.6f * up), -1.2f + 3f * Mathf.Sin(up * MathX.Pi) - 1.5f * up));
+                Vector3 from = body.At(V3(1.2f, s * 3.2f, 2.2f)), hand = V3(6.2f + 3f * up, s * (4.4f - 1.6f * up), -1.2f + 3f * Mathf.Sin(up * MathX.Pi) - 1.5f * up);
+                if (mn != null && strike <= 0f)
+                {
+                    hand = Vector3.Lerp(hand, V3(7.4f + 1.1f * s * Mathf.Sin(t * 15f + m.Id), s * 1.1f, 0.4f), (1f - gleeful) * 0.85f);      // rubbed together
+                    hand = Vector3.Lerp(hand, V3(4.5f, s * 6.6f, 6.5f + 1.2f * Mathf.Sin(t * 20f + s)), Mathf.Max(gleeful, urge));           // thrown up
+                    hand = Vector3.Lerp(hand, V3(-3.6f, s * 5.2f, 0.6f), rush);                                                            // trailed
+                }
+                Vector3 to = body.At(hand);
                 BmLimb("armU", "armL", 4.2f, 5.2f, from, to, V3(-0.5f, s * 0.9f, -0.4f), out _, 0.4f);
             }
             abC[0] = body.At(V3(-2f, 0f, -4.4f)); abC[1] = abC[0] + V3(-3.6f, tail * 1.2f, -1.6f); abC[2] = abC[0] + V3(-7f, tail * 2.6f, 0.6f); abC[3] = abC[0] + V3(-9.6f, tail * 3.4f, 4.4f);
             AbAlong("tail", 4, 14.6f, Vector3.up);
+            bmHot = default(Rgba);
             return true;
         }
     }
