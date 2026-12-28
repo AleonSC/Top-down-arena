@@ -1,4 +1,4 @@
-# Top-Down Arena
+# Vector Sector: Arena
 
 A co-op top-down bullet hell for **1 to 3 players** over the network, made in **Unity 6**.
 
@@ -3166,6 +3166,25 @@ pulling an update, everyone should rebuild (or the host should send the new buil
 
 One person **hosts**, the other **joins**. The host's game acts as the server, so you don't need anything else.
 
+### Over Steam (the easy way)
+
+No addresses and no router settings. Everybody needs Steam running, this game open, and to be **Steam friends** with the host.
+
+1. Host: in the lobby, click **+ Invite** on an OPEN SLOT and pick a friend (those with the game open come first).
+2. Friend: accept in Steam's chat **with the game already open**, and you're in the lobby. **Join Game** in Steam's friends list works too.
+3. If a friend drops out of a run, **Join game** in their main menu has a **Rejoin** key.
+
+- **Your Steam status** has the mode and the wave, e.g. `Campaign · Wave 12 of 100`, `Warden Hunt · Wave 7 of 20 · Boss`, `Quick Play lobby (1/3)`.
+- For now this runs on Valve's free test app (ID 480), so Steam calls the game **Spacewar**, and the friends list puts one of Spacewar's words in
+  front (`Winning: Campaign · Wave 12 of 100`). **View Game Info** on a friend has the plain line. Accepting an invitation with the game closed starts the real Spacewar.
+- Steam connects the two PCs directly where it can (each then sees the other's IP address, like any direct link), else over Valve's relays.
+- **The name and icon on Steam:** builds carry both by themselves, but Steam shows them for the game only once it has an app ID of its own: change `App` in
+  `Assets/Scripts/Game/SteamLine.cs` and the number in `steam_appid.txt`. Until then, for your own library: **Add a Non-Steam Game**, pick the built `.exe`,
+  and under **Properties** name it `Vector Sector: Arena` and choose `Tools/Icon/steam/icon.png`.
+- The Steam library is [Steamworks.NET](https://github.com/rlabrecque/Steamworks.NET) 2025.165.0 (MIT), in `Packages/com.rlabrecque.steamworks.net`.
+
+### By address (Tailscale, or an open port)
+
 1. Both of you install [Tailscale](https://tailscale.com/download) (free) and join the same tailnet.
 2. Host: open the game, click **Play**, then **New run** (or **Continue** a saved run). Click the **!** next to the Lobby title to see your port and addresses;
    give your friend the one starting with `100.`.
@@ -3247,8 +3266,8 @@ path). Record a few waves of a normal run, ideally into a boss or a bullet storm
 
 ## Making a build to send to your friend
 
-In Unity, use the menu **Arena → Build Windows Game**. It builds to `Build/TopDownArena/` and opens the folder. Zip
-the whole `TopDownArena` folder (the `.exe` needs the files next to it) and send the zip. On first launch Windows may
+In Unity, use the menu **Arena → Build Windows Game**. It builds to `Build/VectorSectorArena/` and opens the folder. Zip
+the whole `VectorSectorArena` folder (the `.exe` needs the files next to it) and send the zip. On first launch Windows may
 say "Windows protected your PC"; click **More info → Run anyway** (the game isn't code-signed).
 
 To test multiplayer on one computer, run the built `.exe` twice (or the `.exe` plus the editor): host in one, join
@@ -3259,8 +3278,8 @@ To test multiplayer on one computer, run the built `.exe` twice (or the `.exe` p
 The built game accepts command-line flags so you can skip the menus:
 
 ```
-TopDownArena.exe --host --role=tank --autostart=2     # host and auto-start when a friend joins
-TopDownArena.exe --join=127.0.0.1 --role=dps          # join a local host
+"Vector Sector Arena.exe" --host --role=tank --autostart=2     # host and auto-start when a friend joins
+"Vector Sector Arena.exe" --join=127.0.0.1 --role=dps          # join a local host
 ```
 
 Also: `--name=X`, `--port=N`, `--class=soldier|elementalist|summoner|knight|ninja|hemomancer|engineer`, `--weapon=1-4`, `--ability=1-4`, `--ultimate=N`, `--start-wave=N`

@@ -12,7 +12,7 @@ namespace Arena.EditorTools
     static class ArenaEditor
     {
         const string ScenePath = "Assets/Scenes/Main.unity";
-        const string BuildPath = "Build/TopDownArena/TopDownArena.exe";
+        const string BuildPath = "Build/VectorSectorArena/Vector Sector Arena.exe";
 
         static ArenaEditor()
         {
@@ -33,7 +33,7 @@ namespace Arena.EditorTools
             if (EditorBuildSettings.scenes.Length == 0)
                 EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
 
-            PlayerSettings.productName = "Top-Down Arena";
+            PlayerSettings.productName = "Top-Down Arena";  // the old name, kept: settings and saves live under it (Game/GameTitle.cs puts the new one on the window)
             PlayerSettings.runInBackground = true;
             PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
             PlayerSettings.defaultScreenWidth = 1280;
@@ -63,7 +63,7 @@ namespace Arena.EditorTools
             BuildReport report = BuildPipeline.BuildPlayer(options);
             if (report.summary.result == BuildResult.Succeeded)
             {
-                Debug.Log("Arena: built " + BuildPath + ". Zip the whole TopDownArena folder and send it to your friend.");
+                Debug.Log("Arena: built " + BuildPath + ". Zip the whole VectorSectorArena folder and send it to your friend.");
                 EditorUtility.RevealInFinder(BuildPath);
             }
             else
