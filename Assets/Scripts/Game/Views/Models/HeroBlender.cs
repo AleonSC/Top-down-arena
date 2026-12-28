@@ -177,6 +177,9 @@ namespace Arena
                 }
             }
 
+            if (arms)
+                NjFingers(p, rh, lh);  // (a hand sign: NinjaMoves.cs)
+
             // the head, and what streams off it and the shoulders
             BmHang(g.Head, head, 0.2f);
             if (HeroTrim(g.HeadT, RC))

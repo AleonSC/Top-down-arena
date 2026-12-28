@@ -73,7 +73,8 @@ namespace Arena
                     LeanAbout(way, turn, 0f, 1f - 0.26f * on, 1f, mid, Mathf.Lerp(mid, 13f * u, on));
                     break;
                 case Kit.Ninja:
-                    LeanAbout(way, turn, 0f, 1f - 0.2f * on, 1f, mid, mid + 24f * u * hop);
+                    if (!NjDodgeLean(p, k, way))  // (NinjaMoves.cs)
+                        LeanAbout(way, turn, 0f, 1f - 0.2f * on, 1f, mid, mid + 24f * u * hop);
                     break;
                 case Kit.Knight:
                     LeanAbout(way, 0.72f * on, 0.8f * side * on, 1f - 0.1f * on, 1f + 0.05f * on, 6f * u, 6f * u);

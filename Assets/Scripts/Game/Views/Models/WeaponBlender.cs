@@ -208,11 +208,16 @@ namespace Arena
                 gmAlpha = MsBase(Rgba.White).a;  // (a ghost among them is see-through by this)
             Vector3 hr = Vector3.zero, hl = Vector3.zero;
             int arms = 0;
+            bool nj = NjOn(p);  // (a Ninja's own body carries it: NinjaMoves.cs)
+            if (nj)
+                NjHold();
             foreach (var w in wpItems)
             {
                 Vector3 at = V3(w.At.x * mDir.X + w.At.y * mDir.Y, w.At.x * mSide.X + w.At.y * mSide.Y, w.At.z) / mU + V3(0f, 0f, MsHeldZ);
                 Vector3 x = V3(w.X.x * mDir.X + w.X.y * mDir.Y, w.X.x * mSide.X + w.X.y * mSide.Y, w.X.z).normalized;
                 mAlpha = body.Alpha * w.A;
+                if (nj && !NjPlace(p, w.Arm, w.G == null || w.G.Name != "Fuma" && w.G.Name != "GreatStar", ref at, ref x))
+                    continue;
                 if (w.Arm != 0)
                 {
                     bmM = HeroOf(p.Kit); bmLv = BmLevel;
@@ -227,6 +232,8 @@ namespace Arena
                 WpDraw(w, at, x, w.Px / mU);
             }
             KtScabbard(p);  // (KatanaMoves.cs)
+            if (arms == 3)
+                NjFingers(p, hr, hl);
             if (arms == 3)
             {
                 body.HandR = hr; body.HandL = hl; body.Hands = DrawnFrame;

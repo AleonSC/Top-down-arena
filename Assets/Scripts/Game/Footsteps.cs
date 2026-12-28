@@ -48,6 +48,11 @@ namespace Arena
         void WalkStance(Player p, WalkMotion w)
         {
             w.Turn[0] = w.Turn[1] = 0f;
+            if (NjHas(p))
+            {
+                NjFeet(p, w);  // (NinjaMoves.cs)
+                return;
+            }
             if (GfHas(p) && In3D)
             {
                 GfStand(out w.Stand[1], out w.Stand[0]);  // (GreatswordMoves.cs)

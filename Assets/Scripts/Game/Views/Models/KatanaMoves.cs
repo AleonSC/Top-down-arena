@@ -167,13 +167,15 @@ namespace Arena
         bool KtOn(Player p) => KtHas(p) && WpReady && pwSalt == 0;
 
         /// Its pose this frame (the body, then the sword, ask); null: drawn as from above (KatanaLook.cs).
-        KtBody KtOf(Player p) => BearOn(p) ? BearBodyOf(p).K : KnOn(p) ? KnOf(p) : GfHas(p) ? (GfOn(p) ? GfOf(p) : null) : !KtOn(p) ? null : ktBodies.TryGetValue(p.Id, out var b) ? b : KtTick(p);
+        KtBody KtOf(Player p) => NjOn(p) ? NjOf(p).K : BearOn(p) ? BearBodyOf(p).K : KnOn(p) ? KnOf(p) : GfHas(p) ? (GfOn(p) ? GfOf(p) : null) : !KtOn(p) ? null : ktBodies.TryGetValue(p.Id, out var b) ? b : KtTick(p);
 
         /// UpdateJuice, before anything is drawn (a dash's ghosts move `Disp` about as they draw).
         void KtTickAll()
         {
             foreach (var p in game.Players.Values)
-                if (GfHas(p))
+                if (NjHas(p))
+                    NjTick(p);  // (NinjaMoves.cs)
+                else if (GfHas(p))
                     GfTick(p);  // (GreatswordMoves.cs: from above too)
                 else if (KtHas(p))
                     KtTick(p);
