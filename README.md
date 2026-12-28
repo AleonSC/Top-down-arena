@@ -127,7 +127,7 @@ How shot upgrades work on a melee weapon (the cards say so when you're a Knight)
 Ninjas are quick (+12% move speed; their Dodge comes back 30% sooner, 0.77 s, and their sprint is +70% over 3.1 s) and lightly protected (85% health). They mix thrown weapons with fast melee
 (the Kusarigama, Bo Staff and Katana swing like a Knight's weapons; the Bo Staff and Katana cut small bullets). In the 3D view each role moves its own way
 ([`Docs/NinjaMoves3D.md`](Docs/NinjaMoves3D.md)): the Tank stalks low, the Healer stands on one leg like a crane, the DPS runs in a crouch with its arms streaming back; every
-weapon has whole-body moves, and abilities are cast with hand signs.
+weapon has whole-body moves, abilities are cast with hand signs, and each ultimate has a move of its own.
 
 | | Weapons | 1st abilities | Ultimate |
 |---|---|---|---|
@@ -1564,7 +1564,7 @@ enemies ignore the sides and scatter (spawn gates). Between surges they come fro
 | Wave | Shooter | What it does |
 |---|---|---|
 | 1 | Grunt | Aimed 3-shot spreads, one from each barrel of its blaster (3D view: it raises it as it winds up, the barrels glow, then it kicks) |
-| 5 | Sniper | Fast, accurate shots from far away |
+| 5 | Sniper | Fast, accurate shots from far away (3D view: a yellow-plated trooper with a rail rifle; it shoulders it as it takes aim, the coils charge and its scope glints, then it draws the bolt) |
 | 7 | Spinner | Wanders and sprays spirals in **bursts** (about 1.3 s on, 2 s off); it glows and spins up while bursting |
 | 15 | **Mortar** | Lobs bombs at where you're standing; they burst into a ring when they land. Keep moving |
 | 17 | **Shielder** | A shield on its front blocks your shots. It turns slowly, so flank it. The shield (60% of its health) wears down as it blocks and crumbles on its own (about 33 s), cracking as it goes, then shatters |
