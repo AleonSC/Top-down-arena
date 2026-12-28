@@ -64,6 +64,7 @@ namespace Arena
         void WalkStance(Player p, WalkMotion w)
         {
             w.Turn[0] = w.Turn[1] = 0f;
+            w.Glide = Mathf.MoveTowards(w.Glide, SdGlides(p) ? 1f : 0f, Time.deltaTime / 0.15f);  // (SoldierPose3D.cs)
             if (NjHas(p))
             {
                 NjFeet(p, w);  // (NinjaMoves.cs)
@@ -96,6 +97,8 @@ namespace Arena
             }
             if (In3D && BowStance(p, w))
                 return;  // (side on: BowPose3D.cs)
+            if (In3D && SdStance(p, w))
+                return;  // (SoldierPose3D.cs)
             float gap = HeroGap(p) * 1.12f;
             w.Stand[0] = new V2(-0.4f, -gap); w.Stand[1] = new V2(-0.4f, gap);
         }
