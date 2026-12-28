@@ -194,6 +194,8 @@ namespace Arena
                     KnTick(p);  // (KnuckleMoves.cs)
                 else if (BearHas(p))
                     BearTick(p);  // (BearMoves.cs)
+                else if (CmHas(p) && WpReady)
+                    CmTick(p);  // (SpellMoves.cs)
             GfCarry();  // who's on a Greatsword's blade
         }
 
@@ -321,6 +323,11 @@ namespace Arena
         static Vector3 KtAt(float[] v, V2 at, float aim, float u, Vector3 p)
         {
             V2.Axes(aim, out V2 dir, out V2 side);
+            return KtAt(v, at, dir, side, u, p);
+        }
+
+        static Vector3 KtAt(float[] v, V2 at, V2 dir, V2 side, float u, Vector3 p)
+        {
             Vector3 d = KtTurn(v, p - new Vector3(0f, 0f, KtHips));
             float z = (d.z + KtHips + v[KtUp]) * u;
             return new Vector3(at.X + (dir.X * d.x + side.X * d.y) * u, at.Y + (dir.Y * d.x + side.Y * d.y) * u, 0.5f * (z + Mathf.Sqrt(z * z + 60f)));  // (never under the floor)
@@ -332,14 +339,17 @@ namespace Arena
             var b = KtOf(p);
             if (b == null || !(b.Stepped && KtClock - b.At < 0.3f) && DodgeK(p, out _, out _))
                 return false;  // (a Dodge has its own move)
-            var v = b.Now;
-            float u = p.Def.BodyR / 18f * MsHeroU;
             V2.Axes(p.Aim, out V2 dir, out V2 side);
+            KtLeanBy(b.Now, dir, side, p.Def.BodyR / 18f * MsHeroU);
+            return true;
+        }
+
+        void KtLeanBy(float[] v, V2 dir, V2 side, float u)
+        {
             Vector3 up = KtTurn(v, Vector3.forward);
             Vector3 z = KtArena(up, dir, side);
             M3Lean(KtArena(KtTurn(v, new Vector3(dir.X, side.X, 0f)), dir, side), KtArena(KtTurn(v, new Vector3(dir.Y, side.Y, 0f)), dir, side), z,
                 new Vector3(0f, 0f, (KtHips + v[KtUp]) * u) - z * (KtHips * u));
-            return true;
         }
 
         static Vector3 KtArena(Vector3 d, V2 dir, V2 side) => new Vector3(dir.X * d.x + side.X * d.y, dir.Y * d.x + side.Y * d.y, d.z);
@@ -419,6 +429,7 @@ namespace Arena
                 return;
             BearDraw(glow);  // (the Bear Totem's: BearMoves.cs)
             KnDraw(glow);  // (the Arc Knuckles': KnuckleMoves.cs)
+            CmDraw(glow);  // (an Elementalist's hands: SpellMoves.cs)
             foreach (var p in game.Players.Values)
             {
                 var b = BearHas(p) ? null : KtOf(p);

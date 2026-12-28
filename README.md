@@ -1435,6 +1435,10 @@ Rarer cards show up a bit more often as you level. All the numbers live in
 - **Melee weight** (Visual effects on): every melee weapon holds the picture and shakes it on your own hits, longer the harder the
   move; the fast ones (Nunchaku, Twin Tessen, Vector Blade, Vowguard, ...) and the Bulwark Barrier the least. Each has a hit sound
   apart from its swing's, and the view leans 2-6 px along your blow, the way the blade was going.
+- **The Elementalist casts with its whole body** (3D view): every weapon, Alt, ability and ultimate has a move of its own. Fireballs go sidearm, one hand
+  after the other; Stonespear leaps and slams both palms down; Meteor is reached for in the sky and hauled out of it; Aeroaegis and Eye of Calm spin on the
+  spot; the guns buck and are leant into. Its hands open to cast, the element runs off them (flames, drops, ice slivers, threads of wind, grit, arcs, motes of light),
+  and what floats over its palm leaves with the shot and gathers again. Reduced effects keeps the moves without the light and the shaking.
 - **Feet stay where they land** (3D view): a foot is planted, the body goes over it, and it's picked up behind and swung ahead to the
   next place, so nobody slides along the floor. You take longer steps the faster you go, turn your legs toward where you're going while you
   aim elsewhere, step backward when you back off, step back under yourself when you stop, and step round after your aim when you turn on

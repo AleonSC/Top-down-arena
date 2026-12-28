@@ -210,6 +210,7 @@ namespace Arena
                 gmAlpha = MsBase(Rgba.White).a;  // (a ghost among them is see-through by this)
             Vector3 hr = Vector3.zero, hl = Vector3.zero;
             int arms = 0;
+            CmPalms(p);  // (SpellMoves.cs)
             foreach (var w in wpItems)
             {
                 Vector3 at = V3(w.At.x * mDir.X + w.At.y * mDir.Y, w.At.x * mSide.X + w.At.y * mSide.Y, w.At.z) / mU + V3(0f, 0f, MsHeldZ);
