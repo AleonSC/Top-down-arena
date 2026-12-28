@@ -301,7 +301,8 @@ The lobby fits about 8 class cards in a row before they get too small.
     (Tank Knight, second weapon; `M` = Elementalist, `U` = Summoner, `N` = Ninja, `B` = Hemomancer, or the start of
     any class's name, e.g. `D/Hemo/0`).
 - **Visual effects check** (run by CI): `Tools/RenderCheck/juice.sh` drives the effects (`Game/Juice.cs`) through real frames and
-  checks each one fires; the render check below runs with effects off.
+  checks each one fires; the render check below runs with effects off. It also measures that no robed class's legs come out of its robe
+  (`RobeCheck.cs`; `juice.sh robes` runs that alone and lists every role and move).
 - **Sound check:** `Tools/SoundCheck/render.sh [prefix]` renders the synthesized sound effects whose names start with
   prefix (default `Boss`) from `SoundBank.cs` to `Tools/SoundCheck/out/*.wav`, so they can be heard (and their levels
   checked) without Unity; `TAKES=1` writes every take of a sound, not just the first.

@@ -329,7 +329,7 @@ def robe_arm(m, trim, inner, under, r=5.4, mouth=19.0, droop=3.2, tear=0.0, seed
     if trim is not None:
         for i in range(n * (len(prof) - 2), n * (len(prof) - 1)): q.m[i] = trim
         if best(): q.add(tube(g[-1], 0.34, on(cord or trim, 0.6), 5, closed=True, up=(1, 0, 0)))
-    return q.add(lathe([(12.0, 2.5), (18.0, 2.45), (21.0, 2.3), (23.6, 2.2)], under, 11, True, False))
+    return q.add(lathe([(14.8, 1.9), (17.0, 2.45), (18.6, 2.45), (21.0, 2.3), (23.6, 2.2)], under, 11, True, False))  # (it starts past the elbow: at the bend it would come through the sleeve)
 
 
 COWL = ((5.4, 0.3, 6.9, 8.2, 7.0, 2.4), (2.6, 0.3, 7.8, 9.0, 7.7, 1.2), (-1.6, 0.4, 7.9, 9.1, 7.5, 0), (-5.4, 0.6, 6.5, 7.6, 6.2, 0), (-8.2, 1.2, 3.9, 4.6, 3.8, 0), (-10.4, 1.4, 1.6, 1.9, 1.6, 0), (-12.0, 0.6, 0.15, 0.15, 0.15, 0))

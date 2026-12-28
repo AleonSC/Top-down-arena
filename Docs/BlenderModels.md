@@ -518,6 +518,9 @@ figures built in code have them. A role is its own build (`BmHero` widens a Tank
 | Hemomancer | a robe in tatters, ribs clasped over a beating heart, vials, clawed gauntlets, a pale mask | a crown of bone, skulls / bone horns, a white stole / crimson horns, blades of blood |
 | Arcanist | an indigo robe sown with stars, a circlet over a hood, a great book, scrolls | gold plates, a crown of spikes / a white stole, a sun behind the head / swept gold wings, a strap of crystals |
 
+**Robes go round the legs** (`RobeLegs.cs`): a robed class (one with a `skirt` group: Elementalist, Summoner, Hemomancer, Arcanist) has its skirt pushed outside its
+shins and shoes each frame, whatever the stride, and its hem lifted over its toes. A new robed class gets it from the group's name; `Tools/RenderCheck/juice.sh robes` measures it.
+
 ## The weapons
 
 `weapons.py` builds a file a class (`build.sh weapons [Knight ...]`: 2 to 30 s each) from `weapon_kit.py` (blades, barrels, stocks, shafts, chains). A weapon's frame is the look's own from
