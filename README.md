@@ -249,7 +249,8 @@ ignore it and keep coming for you. While you're down it hovers over you and hold
 
 A mage of telekinesis, runes and enchantments: violet force and gold glyphs (Docs/Arcanist.md). Each role has one weapon, one
 1st ability (the Healer two: Possess on key 2; the DPS three: Sigil of Ruin on key 2, Phase Step on key 3) and one ultimate for now; the lobby locks its other keys. It wears indigo robes and a deep hood with a gold
-circlet, small runes drifting round its head. 90% health, normal speed.
+circlet, small runes drifting round its head. 90% health, normal speed. In the 3D view it **floats** just off the floor instead of running: it
+glides, leaning the way it goes, its robe trailing, with no footsteps or dust (looks only: it still falls down pits).
 
 - **Kinetic Field** (passive): enemy bullets within 90 px of an Arcanist fly at 75% speed (a faint dashed ring shows it).
 
@@ -1812,7 +1813,7 @@ Devourer's inhale, the Colossus's rumbles and breaking stone, cages slamming, th
 thunder and a deep gong for rites, last stands and the Eclipse's totality. They follow the Enemies volume.
 (`Tools/SoundCheck/render.sh` writes them to WAV files.)
 
-**Players have footsteps.** A quiet digital tick over a short low pulse, faster, louder and brighter the faster you move (about 5 steps a second at 240 px/s), each as a foot lands; silent when standing still, during a dodge's dash and while downed. Your own steps are loudest; allies' play quieter and fade out by 700 px. They follow the Effects volume. (Mockup: `Docs/Mockups/footstep-sounds.html`, option D.)
+**Players have footsteps.** A quiet digital tick over a short low pulse, faster, louder and brighter the faster you move (about 5 steps a second at 240 px/s), each as a foot lands; silent when standing still, during a dodge's dash and while downed (the Arcanist floats, so it has none). Your own steps are loudest; allies' play quieter and fade out by 700 px. They follow the Effects volume. (Mockup: `Docs/Mockups/footstep-sounds.html`, option D.)
 
 **Melee rushers have sounds, and far sounds are quieter.** They all have footsteps (a crowd of one kind makes one step at a time, at the nearest one's volume). Swarmers chomp and pop, Brutes thud, grunt and bash, and Lungers zip when their pink line shows and again at the leap and the landing. Every kind dies with its own sound, but a pack of one kind dying together makes one. Enemy sounds and enemy shots get quieter with distance from you: full volume within 260 px, down to about an eighth at 1100 px or more. They follow the Enemies volume. (Mockup: `Docs/Mockups/melee-enemy-sounds.html`.)
 
