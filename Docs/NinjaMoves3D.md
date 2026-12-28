@@ -13,6 +13,19 @@ The Katana keeps its own moves ([`KatanaMoves3D.md`](KatanaMoves3D.md)); a Ninja
 - **Acupuncture Needles** (the owner's note: "make the arms swing back and then snap forward and put needles in both hands"): needles in both
   hands (from above too); both arms swing back and snap forward. They fly every 0.18 s, so the throws between two full swings are flicks.
 - **Casts:** the 12 abilities, Death Lotus, Blossom Storm and Thousand Clones, most with hand signs; the weapon goes on the back meanwhile.
+- **The other nine ultimates**, as picked on [Ninja ultimate animations](https://claude.ai/artifact/13fYjHqhbumUzSKwqRwwd2):
+
+  | | |
+  |---|---|
+  | Hundred Paper Cranes | folds at the chest, lifts them on both palms with a turn, points: go |
+  | Oni Mask | drags the mask down over its face, then roars, arms wide |
+  | Forbidden Path | a hand sign, a hop, down on all fours |
+  | Dragon's Dogma | both palms thrust out as the jaws, braced till the tail is out |
+  | Spirit Avatar | hauls the giant up, then swings an unseen brush in time with its |
+  | Five Shadow Gong | winds the mallet over its shoulder, a step, and strikes: it really holds it |
+  | Astral Projection | afloat, legs crossed, till the spirit is back (it still runs if it can) |
+  | Pressure Point Press | a needle in from the right, the left, then both, press by press; a hand sign to end on |
+  | Shadow Clone Medics | three quick seals, then both arms show the clone out |
 - **The Oni Mask** sits on the head wherever the pose puts it (the Katana's poses too).
 
 ## How it plays
@@ -21,12 +34,12 @@ The Katana keeps its own moves ([`KatanaMoves3D.md`](KatanaMoves3D.md)); a Ninja
   ability's name. No message was added.
 - A wind-up starts before its throw while Fire is held, timed by the last gap between two throws.
 - A lone figure in a menu only stands.
+- `Game/Views/Models/NinjaUltimates.cs` has the nine ultimates' (`NjUlts`, `NjKeeps`, `NjPress`).
 - `Game/Views/Models/NinjaMoves.cs`: `NjStand`, `NjRun`, `NjDodge`, `NjFire`, `NjCasts`, each a line of poses in time in the Katana's pose
   language. `Tools/Preview/ninja.sh` makes the clips.
 
 ## Not built
 
-- Casts for the other nine ultimates (Hundred Paper Cranes, Oni Mask, Forbidden Path, Dragon's Dogma, Spirit Avatar, Five Shadow Gong,
-  Astral Projection, Pressure Point Press, Shadow Clone Medics), and moves for the weapons' Alts.
-- The looks not picked are in commit `caa42fc`: DPS side-on stance, blade run, side wheel; Healer floating monk, glide, backflip; Tank
+- Moves for the weapons' Alts.
+- The ultimates' looks not picked (B on that page) are in commit `3efd5bc`; the others are in commit `caa42fc`: DPS side-on stance, blade run, side wheel; Healer floating monk, glide, backflip; Tank
   horse stance, shoulder charge, cartwheel.

@@ -350,7 +350,7 @@ namespace Arena
             var head = BmBone.Root;
             if (kt != null)
             {
-                head = kt.Head;
+                head = KtCarried(kt.Now, kt.Head);
                 head.O = head.At(V3(Ahead, 0f, 0f)) - V3(Ahead, 0f, 0f);
             }
             if (!MsThingBegin(FormThings + p.Id * 16 + 5, at, p.Aim, unit, Game.OmRed, 24f, kt != null ? FormPose(KtClock) * 2 + (cracked ? 1 : 0) : (int)(glow * 12f) + (cracked ? 64 : 0), alpha, 0f, up))

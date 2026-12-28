@@ -36,6 +36,7 @@ namespace Arena
             public float Threw = -9f, Took = -9f, Gap, Snap = -9f;  // its newest throw, the one its body last made, the time between two, the needles' last snap
             public float Hook, Orbit = -1f;   // the Kusarigama's throw left, the Fuma Shuriken's last lash
             public bool Drawn;                // the Spirit Fan: that gust was drawn in
+            public AbilityId Keeps; public float Keep, Swept = -9f; public int Presses;  // (NinjaUltimates.cs)
         }
         readonly Dictionary<int, NjBody> njBodies = new Dictionary<int, NjBody>();
 
@@ -390,8 +391,9 @@ namespace Arena
             age = cast == null ? 0f : cast.T;
             if (cast == null || cast == b.Cast || cast.T > 0.15f)
                 return null;
-            b.Cast = cast;
-            return NjCasts.TryGetValue((AbilityId)(int)cast.Pos2.Y, out var move) ? move.Clip : null;
+            b.Cast = cast; b.Presses = 0;
+            var id = (AbilityId)(int)cast.Pos2.Y;
+            return NjCasts.TryGetValue(id, out var move) ? move.Clip : NjUlts.TryGetValue(id, out move) ? move.Clip : null;  // (NinjaUltimates.cs)
         }
 
         // --- Its pose now ----------------------------------------------------------------------------------------------------------
@@ -443,6 +445,7 @@ namespace Arena
             }
             else if (role == 0)
                 v[KtUp] += 2.5f * rise;
+            float keep = NjKeep(p, b, now, fresh ? 1f : dt, v);  // (an ultimate it is in: NinjaUltimates.cs)
 
             // something begins? (nothing for a lone figure in a menu)
             int kind = 0;
@@ -458,6 +461,10 @@ namespace Arena
                     }
                 }
                 else if ((clip = NjCast(p, b, out float called)) != null)
+                {
+                    kind = 2; at = now - called;
+                }
+                else if ((clip = NjPressed(p, b, out called)) != null)
                 {
                     kind = 2; at = now - called;
                 }
@@ -503,9 +510,9 @@ namespace Arena
             bool feet = b.Kind != 0 && b.Clip.T[KtFootR] != null;
             act = Mathf.Max(act, wound);
             float legs = feet ? act * (b.Kind == 3 ? 1f : 1f - 0.92f * b.Run) : 0f;
-            legs = Mathf.Max(legs, air);
+            legs = Mathf.Max(legs, Mathf.Max(air, keep * (1f - 0.92f * b.Run)));
             b.Legs = legs = fresh ? legs : b.Legs + (legs - b.Legs) * (1f - Mathf.Exp(-dt * 45f));
-            b.HandL = !swung ? 1f : b.Kind == 2 && b.Clip.T[KtLeft] != null ? act : 0f;  // (in a Dodge both hands stay on what it swings)
+            b.HandL = !swung ? 1f : Mathf.Max(keep, b.Kind == 2 && b.Clip.T[KtLeft] != null ? act : 0f);  // (in a Dodge both hands stay on what it swings)
             b.HandR = !swung ? 1f : Mathf.Clamp01(n[KtCut]);
             b.K.Legs = 0.45f; b.K.Stepped = legs > 0.01f; b.K.At = now - 0.45f - 0.12f * (1f - legs);
             b.K.Clock = now;
@@ -618,8 +625,8 @@ namespace Arena
                 x = away > 0.5f ? new Vector3(0.2f, x.y, x.x).normalized : way;
                 return true;
             }
-            if (away > 0.5f && (p.Weapon.Id == WeaponId.TwinTessen || part == "ChainLink" || part == "KusariWeight"))
-                return false;  // (fans up the sleeves, a chain wound up)
+            if (away > 0.5f && (p.Weapon.Id == WeaponId.TwinTessen || arm == 0 && p.Weapon.Id == WeaponId.Nunchaku || part == "ChainLink" || part == "KusariWeight"))
+                return false;  // (fans up the sleeves, nunchaku in the belt, a chain wound up)
             NjTip(v, ref at, ref x);
             if (arm > 0 && b.HandR > 0f)
             {
