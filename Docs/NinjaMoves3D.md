@@ -26,7 +26,8 @@ The Katana keeps its own moves ([`KatanaMoves3D.md`](KatanaMoves3D.md)); a Ninja
 
 ## Not built
 
-- **The other nine ultimates: a mock-up**, two looks each, waiting for the owner's picks. It's off in the game: `NjUltLook` in
+- **The other nine ultimates: a mock-up**, two looks each, waiting for the owner's picks on
+  [Ninja ultimate animations](https://claude.ai/artifact/13fYjHqhbumUzSKwqRwwd2). It's off in the game: `NjUltLook` in
   `Game/Views/Models/NinjaUltimates.cs` is null; `Tools/Preview/ninja.sh 1 x=cast:OniMask@A` (or `@B`) shows one.
 
   | | A | B |
