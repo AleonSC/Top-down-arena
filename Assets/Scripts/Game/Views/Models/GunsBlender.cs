@@ -26,7 +26,7 @@ namespace Arena
             if (!HeroBlender || WpFind("Scattergun", Kit.Soldier) == null)
                 return false;
             WpPlain();
-            if (sdGun) SdFrame(rh, sdPose.Yaw + (id == WeaponId.TwinPistols ? yawR : 0f), sdPose.Pitch); else S3Frame(rh, yawR);
+            if (sdGun) SdFrame(rh, sdPose.Yaw, sdPose.Pitch); else S3Frame(rh, yawR);
             switch (id)
             {
                 case WeaponId.TwinRifle: case WeaponId.TwinRifleAuto: case WeaponId.OutOfAmmo:
@@ -39,12 +39,12 @@ namespace Arena
                 }
                 case WeaponId.TwinPistols:
                     GnPut("Pistol");
-                    if (sdGun) SdFrame(lh, yawL - sdPose.Yaw, sdPitchL); else S3Frame(lh, yawL);
+                    if (sdAway > 0.4f) SdFrame(new Vector3(0.5f, -8.6f, 14.5f), 0f, -1.35f); else S3Frame(lh, yawL);  // (put away on its hip: SoldierPose3D.cs)
                     GnPut("Pistol");
                     break;
                 case WeaponId.MendersBow:
                     S3Frame(lh, 0f);
-                    GnBow(rh, ref glow, ref glowAt);
+                    GnBow(gunR, ref glow, ref glowAt);
                     glowCol = Hx(0x9dffcf);
                     break;
                 case WeaponId.Scattergun:

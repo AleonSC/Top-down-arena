@@ -1,37 +1,34 @@
 # The Soldier's animations in the 3D view
 
-**Status: mockups, waiting for the owner's picks (Dec 28).** Everything is behind the `sd...` switches in `Game/Views/Models/SoldierPose3D.cs`, 0 (today's look) in
-the game and set only by `Tools/Preview/soldier.sh`. Drawing only: aiming, shots and the protocol don't change.
+Status: **built** (Dec 2026), as the owner picked on [Soldier animations](https://claude.ai/artifact/T3PvukvHyidKpkGakG7UmH).
 
-## What isn't soldier-like today
+| Moment | What it does |
+|---|---|
+| Standing by | Patrol carry: the gun slung low across the body, the head looking about |
+| Running, not shooting | Port arms: the gun up across the chest, the shoulders swinging against the hips |
+| Shooting | Rifleman: side on, the stock in the shoulder, the cheek on it. The Flak and Repulsion Cannons have no stock: on the hip |
+| Moving while shooting | Glide: short, low, quick steps (`WalkMotion.Glide`), whatever the gun |
+| Recoil | Heavy: the muzzle climbs, the shoulder goes back, the knees give, each gun by its own weight (`SdHard`) |
+| Revolver | The duellist: side on, one straight arm, the other hand behind |
+| Twin Pistols | As they were |
+| Twin Rifle | Braced: a fist on each control grip, the knees bent |
+| Reloads | Eyes down, the left hand from the gun to a pouch and back (Grenade Launcher: its drum swings out; Double Barrel: it breaks open; Revolver: after a fan). The Twin Rifle's fists haul back as its guns tip up |
+| Throws | Overarm with the left hand: Airstrike, Supply Drop, Armor Drop, Deployable Medkit, Decoy Dummy, Deployable Cover |
+| Calls | The left hand to the helmet's radio: Attack Helicopter, Orbital Laser, Rocket Drop |
 
-- One pose for everything: standing, running and shooting all hold the gun level at the chest.
-- The stock never reaches the shoulder, the head never comes down to the sights.
-- Standing, the feet are side by side and the body is nearly square to the aim (but for the Mender's Bow).
-- Running, a full sprint stride under a rigid upper body, the same one while shooting.
-- Recoil moves the gun and hands; the shoulders, chest and head stay still.
-- The Revolver is held in one hand, the other hanging; the Twin Pistols' arms are locked straight; the Twin Rifle's own hands hang at the hips.
-- In the 3D view the Grenade Launcher's and Double Barrel's reloads show nothing.
-- Throws (Airstrike's and Supply Drop's flares, Deployable Medkit, Decoy Dummy, Deployable Cover) and calls (Attack Helicopter, Orbital Laser) have no move of the body.
+## How it plays
 
-## The options
+- Drawing only: aiming, shots and messages are as they were. Rounds leave the barrel of the aimed pose, whatever the gun is doing.
+- Every Soldier on every screen, from what each screen sees anyway: Fire held, a shot, a reload, an ability's callout.
+- The gun comes up when Fire is pressed, and stays up while it's held and 0.7 s after the last shot.
+- A throw or a call while shooting keeps the gun up in the right hand; else it hangs low.
+- What is thrown leaves the moment it's cast, so the wind-up is short.
+- The Twin Pistols, the Mender's Bow and Out of Ammo keep their own poses and only throw and call: the left pistol goes on the hip meanwhile, the bow
+  stays in the left hand and the right one throws.
+- `Game/Views/Models/SoldierPose3D.cs`; clips: `Tools/Preview/soldier.sh`.
 
-| Moment | Switch | 1 | 2 |
-|---|---|---|---|
-| Standing by | `sdReady` | Low ready | Patrol carry |
-| Shooting | `sdAim` | Rifleman | Combat crouch |
-| Running, not shooting | `sdRun` | Port arms | Low sprint |
-| Moving while shooting | `sdGait` | Glide (short, low, quick steps: `WalkMotion.Glide`) | |
-| Recoil | `sdKick` | Firm | Heavy |
-| Revolver, Twin Pistols | `sdSide` | Two hands, Tucked | Duelist, One-two |
-| Twin Rifle's hands | `sdTwin` | Braced | On the straps |
-| Reload | `sdLoad` | Eyes down | Eyes up |
-| Gestures | `sdAct` | Overarm throw | On the radio |
+## Not built
 
-From the play camera a carry across the body (Patrol, Port arms) reads clearly; a muzzle only pointed down (Low ready) hardly shows.
-
-## To build once picked
-
-- The picked poses always on, the switches and the other poses gone; `sdActAt` set by the real casts.
-- The gun comes up when the trigger is pulled, not once the shot has left (the first shot after a carry leaves the aimed muzzle while the gun is still swinging down).
-- The Revolver's reload after a fan and the Twin Rifle's get a move of the body too.
+- The looks not picked are in commit `c14f107`: low ready, low sprint, combat crouch, firm recoil, the Revolver in both hands, the Twin Pistols tucked or
+  punched out in turn, hands on the Twin Rifle's straps, loading with eyes up.
+- Moves for the other abilities and ultimates.

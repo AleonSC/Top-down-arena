@@ -64,6 +64,7 @@ namespace Arena
         void WalkStance(Player p, WalkMotion w)
         {
             w.Turn[0] = w.Turn[1] = 0f;
+            w.Glide = Mathf.MoveTowards(w.Glide, SdGlides(p) ? 1f : 0f, Time.deltaTime / 0.15f);  // (SoldierPose3D.cs)
             if (NjHas(p))
             {
                 NjFeet(p, w);  // (NinjaMoves.cs)

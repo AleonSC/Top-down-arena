@@ -36,7 +36,7 @@ namespace Arena
         static BmModel HeroOf(Kit kit) => HeroBlender ? BmModel.Get(HeroNames[(int)kit]) : null;
 
         // Which way each hand's thumb points while this figure is drawn (along what it holds, away from its butt)
-        Vector3 heroRodR = Vector3.right, heroRodL = Vector3.right, heroElbowR, heroElbowL;  // (and which way its right elbow points; zero: down and out)
+        Vector3 heroRodR = Vector3.right, heroRodL = Vector3.right, heroElbowR;  // (and which way its right elbow points; zero: down and out)
         float heroBrace;  // 0-1: braced behind a drawn bow (hips low and back over the rear foot, chest up, the jaw to the string)
         const float FloatTip = 2.4f;
         float heroTwist = float.NaN;  // how far the chest is turned; NaN: by what its hands do
@@ -292,7 +292,7 @@ namespace Arena
             d = d.normalized;
             Vector3 across = d - rod * Vector3.Dot(d, rod) + V3(0f, -s * 0.18f, -0.18f);  // (the way the fist points: the arm's, square to what it holds)
             across = (across - rod * Vector3.Dot(across, rod)).normalized;
-            Vector3 wrist = at - (across * 0.75f + d * 0.25f).normalized * (3.3f * thick), bend = s > 0 && heroElbowR.sqrMagnitude > 0.01f ? heroElbowR : s < 0 && heroElbowL.sqrMagnitude > 0.01f ? heroElbowL : V3(-0.7f, s * 0.55f, -0.9f);
+            Vector3 wrist = at - (across * 0.75f + d * 0.25f).normalized * (3.3f * thick), bend = s > 0 && heroElbowR.sqrMagnitude > 0.01f ? heroElbowR : V3(-0.7f, s * 0.55f, -0.9f);
             float far = Mathf.Max(0.1f, (wrist - sh).magnitude), stretch = Mathf.Max(1f, far / 23.9f), half = 12f * stretch;
             Vector3 joint = BmKnee(sh, wrist, half, half, bend), up = (joint - sh).normalized, end = (wrist - joint).normalized;
             if (!fistOnly)
