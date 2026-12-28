@@ -1,6 +1,8 @@
 using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Reflection; using Arena; using UnityEngine;
 // FXAUDIT=<file> (with VIEW=3d, mode hud): the effects of the 3D view, one after another in one run, each in an open arena with grunts round you. A line each:
 //   <picture>|fire|<WeaponId>|<seconds>,<seconds>,..[|<zoom>[|<x>,<y>]]     Fire held from 0 (x, y: how far from you the camera looks)
+//   <picture>|tap|<WeaponId>|..                                   Fire clicked eight times a second (the Revolver: four shots), one grunt 270 px ahead
+//   <picture>|hold|<WeaponId>|..                                  Fire held for a second, then let go (the Revolver: Fan the Hammer), the same grunt
 //   <picture>|alt|<WeaponId>|..                                   Alt pressed at 0 (held 0.3 s, then let go)
 //   <picture>|cast|<ability's name>|..                            it goes off at 0 (its weapon: the class's first)
 //   <picture>|fx|<FxKind>|..                                      that effect alone, from you to 160 px ahead, radius 90, 0.6 s long
@@ -32,8 +34,8 @@ static partial class Shot {
         gm.Enemies.Clear(); gm.Bullets.Clear(); gm.Effects.Clear(); gm.Zones.Clear(); gm.Minions.Clear(); gm.Props.Clear(); gm.Layout = LayoutId.Open; gm.RoomsUp = false; gm.LayoutAge = 99f; clearJuice.Invoke(app, null);
         foreach (int id in gm.Players.Keys.ToList()) if (id != me0.Id) gm.Players.Remove(id);
         var me = new Player { Id = me0.Id, Name = me0.Name, Role = Role.Dps, Def = Defs.Get(Role.Dps), Kit = Kit.Soldier, Weapon = Defs.Weapon(Role.Dps, Kit.Soldier, 0) }; gm.Players[me.Id] = me;
-        AbilityDef cast = null; int slot = 0;
-        if (q[1] == "fire" || q[1] == "alt" || q[1] == "show" || q[1] == "foe" || q[1] == "minion") { var w = Defs.WeaponOf(q[1] == "foe" || q[1] == "minion" ? WeaponId.TwinRifle : (WeaponId)Enum.Parse(typeof(WeaponId), q[2])); me.Weapon = w; me.Role = w.Role; me.Kit = w.Kit; }
+        AbilityDef cast = null; int slot = 0; bool tap = q[1] == "tap", hold = q[1] == "hold";
+        if (q[1] == "fire" || tap || hold || q[1] == "alt" || q[1] == "show" || q[1] == "foe" || q[1] == "minion") { var w = Defs.WeaponOf(q[1] == "foe" || q[1] == "minion" ? WeaponId.TwinRifle : (WeaponId)Enum.Parse(typeof(WeaponId), q[2])); me.Weapon = w; me.Role = w.Role; me.Kit = w.Kit; }
         else if (q[1] == "cast") { cast = Upgrades.Abilities.First(a => a != null && a.Name == q[2]); slot = cast.Choice == AbilityDef.Ult ? Upgrades.UltSlot : 0; if (cast.Choice != AbilityDef.CardOnly) { me.Kit = cast.Kit; me.Role = cast.Role; me.Weapon = Defs.Weapon(cast.Role, cast.Kit, 0); } }
         me.Def = Defs.Get(me.Role); me.MaxHp = me.Hp = me.Def.Hp * Defs.KitHpMult(me.Kit); me.Pos = me.Disp = home; me.Aim = (cursor - home).Angle; me.AimAt = cursor;
         var ally = new Player { Id = 77, Name = "", Role = Role.Tank, Def = Defs.Get(Role.Tank), Kit = Kit.Knight, Weapon = Defs.Weapon(Role.Tank, Kit.Knight, 0), MaxHp = 100f, Hp = 50f }; ally.Pos = ally.Disp = home + new V2(-110f, 40f); gm.Players[77] = ally;
@@ -42,7 +44,7 @@ static partial class Shot {
         if (foeOnly) { var o = new V2(120f, -10f); var e = (Enemy)spawnAt.Invoke(gm, new object[] { (EnemyType)Enum.Parse(typeof(EnemyType), q[2]), home + o, 0f, 0, false }); e.SpawnT = 0f; e.Spawning = false; e.Disp = e.Pos = home + o; e.Facing = MathX.Pi; foes[e] = home + o;
           if (e.Boss == null) { if (e.Type == EnemyType.Warden) e.Warden = new WardenState(); else if (e.Type == EnemyType.Lich) e.Lich = new LichState(); else if (e.Type == EnemyType.Colossus) e.Colossus = new ColossusState(); }
           if (e.Type == EnemyType.IronBall) { var w = (Enemy)spawnAt.Invoke(gm, new object[] { EnemyType.Warden, home + new V2(300f, -160f), 0f, 0, false }); w.SpawnT = 0f; w.Spawning = false; w.Warden = w.Warden ?? new WardenState(); foes[w] = w.Pos; } }  // (his ball: drawn with him)
-        else foreach (var o in new[] { new V2(95f, -35f), new V2(130f, 40f), new V2(190f, -40f), new V2(60f, 95f), new V2(-90f, -60f), new V2(20f, -120f), new V2(240f, 60f) }) {
+        else foreach (var o in tap || hold ? new[] { V2.FromAngle(me.Aim) * 270f } : new[] { new V2(95f, -35f), new V2(130f, 40f), new V2(190f, -40f), new V2(60f, 95f), new V2(-90f, -60f), new V2(20f, -120f), new V2(240f, 60f) }) {
           var e = (Enemy)spawnAt.Invoke(gm, new object[] { EnemyType.Grunt, home + o, 0f, 0, false }); e.SpawnT = 0f; e.Spawning = false; e.MaxHp = e.Hp = 1e6f; e.Speed = 0f; e.FireT = 99f; e.Disp = e.Pos = home + o; foes[e] = home + o; }
         F("camZoom").SetValue(app, zoom); F("camFocus").SetValue(app, home + (q.Length > 5 ? new V2(float.Parse(q[5].Split(',')[0], ci), float.Parse(q[5].Split(',')[1], ci)) : new V2(60f, 10f))); Input.mousePosition = new Vector3(640f, 360f, 0f);
         if (cast != null) { me.Slots[slot].Id = cast.Id; me.Slots[slot].Charges = 1; typeof(Game).GetMethod("HostAbility", f2).Invoke(gm, new object[] { me.Id, slot, cursor, false }); }
@@ -60,7 +62,7 @@ static partial class Shot {
           float t = f / 60f; bool shot = t >= times[at0] - 0.001f;
           Time.deltaTime = Time.unscaledDeltaTime = 1f / 60f; Time.unscaledTime += 1f / 60f; Time.time += 1f / 60f; Time.frameCount++;
           if (show) { gm.State = MatchState.Fighting; gm.AnimT += 1f / 60f; foreach (var h in held) if (foeOnly) FoeHold(foes.Keys.First(), me, home, h[0], h[1]); else if (mine != null) FxHold(mine, h[0], h[1], 0); else FxHold(h[0].StartsWith("g.") ? (object)gm : me, h[0].StartsWith("g.") ? h[0].Substring(2) : h[0], h[1], foes.Keys.First().Id); }
-          else if (f > 0) { gm.State = MatchState.Fighting; gm.FixedStep(1f / 60f, new PlayerInput { AimAt = cursor, Fire = q[1] == "fire", WeaponAction = q[1] == "alt" && t < 0.3f }); gm.Update(1f / 60f); }
+          else if (f > 0) { gm.State = MatchState.Fighting; gm.FixedStep(1f / 60f, new PlayerInput { AimAt = cursor, Fire = q[1] == "fire" || tap && f % 8 < 4 || hold && t < 1f, WeaponAction = q[1] == "alt" && t < 0.3f }); gm.Update(1f / 60f); }
           bool own = (me.Pos - home).Length < 220f; if (!own) me.Pos = home; me.Disp = me.Pos; me.Hp = me.MaxHp; me.InvulnT = 0f; me.AimAt = cursor; ally.Hp = Math.Max(20f, ally.Hp); ally.Disp = ally.Pos;
           foreach (var id in gm.Enemies.Keys.ToList()) if (!foes.ContainsKey(gm.Enemies[id])) gm.Enemies.Remove(id);
           foreach (var e in foes.Keys) { e.FireT = 99f; if ((e.Pos - foes[e]).Length > 90f) e.Pos = foes[e]; e.Disp = e.Pos; if (!foeOnly) e.Hp = e.MaxHp; }

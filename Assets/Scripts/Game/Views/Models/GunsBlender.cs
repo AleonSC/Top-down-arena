@@ -61,8 +61,12 @@ namespace Arena
                     if (lit >= 0) GnPut("RiotRib", 5.4f + 2.4f * lit);
                     break;
                 case WeaponId.GrenadeLauncher:
-                    GnPut("GrenadeLauncher"); GnPut("GrenadeDrum", 7.5f, 0f, 2f, spin + t * 0.4f);
+                {
+                    float up = GlTiltUp(p), slope = Mathf.Tan(up);
+                    Vector3 drum = S3Tilt(new Vector3(7.5f, 0f, 2f), up);
+                    GnPut("GrenadeLauncher", 0f, 0f, 0f, 0f, 1f, slope); GnPut("GrenadeDrum", drum.x, 0f, drum.z, spin + t * 0.4f, 1f, slope);
                     break;
+                }
                 case WeaponId.RepulsionCannon:
                 {
                     float pulse = 0.5f + 0.5f * Mathf.Sin(t * 6f);
