@@ -1,7 +1,7 @@
 #!/bin/bash
 # What a Ninja's body (NJKIT=Knight: a Knight's, or any class's) does in the 3D view (ShotNinja.cs), several shows at once, as videos and sheets.
 #   Tools/Preview/ninja.sh <every>[,<from>,<to>] <name>=<show> ...   -> out/nj-<name>.mp4 (60 a second) and .png (a sheet)
-# Shows: stand:<Role>[/<WeaponId>] run:... dodge:... fire:<WeaponId> alt:<WeaponId> cast:<AbilityId>[/<WeaponId>]. Env: ShotNinja.cs's, CROP=<w>x<h> (640x480), SHEET, SHEETK, ONLYSHEET=1, JOBS (4), NJEXE=<name> (keeps the program in out/ and uses it again; NJBUILD=1 builds it).
+# Shows: stand:<Role>[/<WeaponId>] run:... dodge:... fire:<WeaponId> alt:<WeaponId>[@A|@B] (NinjaAlts.cs's mock-ups; NJKEYS="alt 10-13;fire 80-83") cast:<AbilityId>[/<WeaponId>]. Env: ShotNinja.cs's, CROP=<w>x<h> (640x480), SHEET, SHEETK, ONLYSHEET=1, JOBS (4), NJEXE=<name> (keeps the program in out/ and uses it again; NJBUILD=1 builds it).
 here="$(dirname "$0")"; how="$1"; shift
 export GPU=1 VIEW=3d KNIGHT=1 NINJA=0 NOHUD=1
 cd "$here"; shopt -s globstar; mkdir -p out; R=../../Assets/Scripts; exe="${NJEXE:-ninja.$$.exe}"; [ -n "$NJEXE" ] || trap 'rm -f "out/$exe"' EXIT
