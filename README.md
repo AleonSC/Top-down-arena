@@ -1564,7 +1564,7 @@ enemies ignore the sides and scatter (spawn gates). Between surges they come fro
 | Wave | Shooter | What it does |
 |---|---|---|
 | 1 | Grunt | Aimed 3-shot spreads, one from each barrel of its blaster (3D view: it raises it as it winds up, the barrels glow, then it kicks) |
-| 5 | Sniper | Fast, accurate shots from far away |
+| 5 | Sniper | Fast, accurate shots from far away (3D view: a yellow-plated trooper with a rail rifle; it shoulders it as it takes aim, the coils charge and its scope glints, then it draws the bolt) |
 | 7 | Spinner | Wanders and sprays spirals in **bursts** (about 1.3 s on, 2 s off); it glows and spins up while bursting |
 | 15 | **Mortar** | Lobs bombs at where you're standing; they burst into a ring when they land. Keep moving |
 | 17 | **Shielder** | A shield on its front blocks your shots. It turns slowly, so flank it. The shield (60% of its health) wears down as it blocks and crumbles on its own (about 33 s), cracking as it goes, then shatters |
