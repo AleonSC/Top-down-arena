@@ -20,4 +20,5 @@ The steps, damage and timing: [`KatanaCombo.md`](KatanaCombo.md).
   dries, edged steel for the slashes and the dash and rose for the two big moves.
 
 `Game/Views/Models/KatanaMoves.cs`: each move is a line of poses in time (`KtMoves`: hand, blade, body turn, lean, crouch, feet), run through
-smoothly from wherever the last one left you. `Tools/Preview/katana.sh` makes the clips.
+smoothly from wherever the last one left you. A pose's y is to the figure's **right**: take its frame from `KtAxes`, never `V2.Axes` (that gives the left).
+`Tools/Preview/katana.sh` makes the clips.

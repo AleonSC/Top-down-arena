@@ -108,12 +108,12 @@ namespace Arena
                 ktLegs = Mathf.Max(ktLegs, kt.Stand * (1f - 0.85f * amt));  // (a cast: KnightCasts.cs)
             if (kt != null)
             {
-                float way = KtMirrors(p) ? -1f : 1f, bend = kt.Now[KtLean] * Mathf.Deg2Rad, turn = way * kt.Now[KtTwist] * Mathf.Deg2Rad, loose = kt.Loose, sway = loose * swing * amt;
+                float bend = kt.Now[KtLean] * Mathf.Deg2Rad, turn = kt.Now[KtTwist] * Mathf.Deg2Rad, loose = kt.Loose, sway = loose * swing * amt;
                 float look = kt.Heads ? kt.Now[TmBlade] * Mathf.Deg2Rad : 0f, up = kt.Heads ? kt.Now[TmBlade + 1] * Mathf.Deg2Rad : 0f;
                 lean = 0.5f * bend + (0.05f + 0.05f * loose) * mv.X * amt;
-                hips = bmRoot.Turn(V3(0f, 0f, 17.5f), 0.5f * bend + 0.04f * loose * mv.X * amt, 0.7f * turn + 0.10f * sway + loose * turned, -way * kt.Now[KtSide] * Mathf.Deg2Rad - 0.06f * loose * mv.Y * amt, V3(0f, 0f, bob * (1f - ktLegs) - kt.Now[KtCrouch]));
+                hips = bmRoot.Turn(V3(0f, 0f, 17.5f), 0.5f * bend + 0.04f * loose * mv.X * amt, 0.7f * turn + 0.10f * sway + loose * turned, -kt.Now[KtSide] * Mathf.Deg2Rad - 0.06f * loose * mv.Y * amt, V3(0f, 0f, bob * (1f - ktLegs) - kt.Now[KtCrouch]));
                 chest = hips.Turn(V3(0f, 0f, 18.5f), lean, 0.3f * turn - 0.14f * sway - loose * turned, 0f, V3(0f, 0f, breath));
-                head = chest.Turn(V3(0f, 0f, 36f), -bend * 0.75f - up, -turn * 0.85f + look, way * kt.Now[KtSide] * 0.7f * Mathf.Deg2Rad);
+                head = chest.Turn(V3(0f, 0f, 36f), -bend * 0.75f - up, -turn * 0.85f + look, kt.Now[KtSide] * 0.7f * Mathf.Deg2Rad);
                 kt.Head = head;
             }
 
@@ -141,8 +141,8 @@ namespace Arena
                 foot += V3((s == stepOn ? 9f : -5f) * step, s * 1.1f * step, 0f) + V3(5.5f - 1.5f * s, 0f, 8.5f) * tuck;
                 if (kt != null)
                 {
-                    foot = Vector3.Lerp(foot, KtFoot(kt.Now, s, KtMirrors(p)) + V3(0f, 0f, 3.7f), ktLegs);
-                    toes = Mathf.Lerp(toes, s * WalkMotion.Splay, ktLegs); heel *= 1f - ktLegs;
+                    foot = Vector3.Lerp(foot, KtV(kt.Now, s > 0 ? KtFootR : KtFootL) + V3(0f, 0f, 3.7f), ktLegs);
+                    toes = Mathf.Lerp(toes, s * (WalkMotion.Splay - 1.2f * kt.Knees), ktLegs); heel *= 1f - ktLegs;
                 }
                 else if (cmFeet > 0f)
                 {
@@ -155,7 +155,7 @@ namespace Arena
                     foot = Vector3.Lerp(foot, (s > 0 ? sdMoveNow.FootR : sdMoveNow.FootL) + V3(4f * (1f - Mathf.Cos(kneel)), 0f, 3.7f + 2.2f * Mathf.Sin(kneel)), to) + V3(0f, 0f, 6f * to * (1f - to));
                     toes = Mathf.Lerp(toes, s > 0 ? 0.1f + sdMoveNow.ToesR : -0.1f, to); heel = Mathf.Lerp(heel, kneel, to);
                 }
-                float under = legs - turned, bend = legs + 0.16f * s;  // (its hips and knees go with its feet)
+                float under = legs - turned, bend = legs + (0.16f + (kt == null ? 0f : kt.Knees)) * s;  // (its hips and knees go with its feet)
                 Vector3 hip = hips.At(V3(-Mathf.Sin(under) * s * gap * 0.86f, Mathf.Cos(under) * s * gap * 0.86f, 16.8f)), ahead = V3(Mathf.Cos(bend), Mathf.Sin(bend), 0f), behind = V3(-Mathf.Cos(legs), -Mathf.Sin(legs), 0f);
                 Vector3 knee = BmKnee(hip, foot, 7.3f, 7.3f, ahead);
                 if (robed)
@@ -242,7 +242,7 @@ namespace Arena
                 bmTint = Rgba.White;
             }
             Vector3 brow = V3(0f, 0f, 47f);
-            heroHalo = kt != null && kt.Heads ? head.At(brow) - brow - V3(0f, 0f, bob + breath) : Vector3.zero;  // (stooping, it goes with the head)
+            heroHalo = head.At(brow) - brow - V3(0f, 0f, bob + breath);  // (stooping, it goes with the head)
             MsHeroAura(p, p.Kit, role, bob + breath, t);
             heroHalo = Vector3.zero;
             return true;

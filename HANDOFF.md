@@ -352,6 +352,8 @@ The lobby fits about 8 class cards in a row before they get too small.
 - **Light on figures:** `FIGSHOW=blast|beam FIGLIGHT=<strength, 0: none> GPU=1 VIEW=3d ZOOM=5.5 CAMAT=870,400 Tools/Preview/shot.sh <name> hud 3 0.5 2`, then `gpu.py <name> -o`.
 - **Walking:** `Tools/Preview/walk.sh <out> [<class>/<role>[/<WeaponId>] | <EnemyType>,...] [<every>[,<from>,<to>]]`: a player running, strafing, backing off, stopping, turning and running a circle in
   the 3D view (or enemies walking) as a video and a sheet; `WALKTILT=78 WALKZOOM=6` is close up from the side, to see the feet (`ONLYSHEET=1`, `CROP` up to 1280x720).
+- **An enemy's attack:** `Tools/Preview/foeclip.sh <out> <EnemyType>,<seconds>[,<every>[,<how far you stand>]]`: one enemy attacking you for real in the 3D view, its shots and all, to
+  `out/<out>.png` (`ANIM=1`: a looping `out/<out>-r0.webp`; `ZOOM`, `FOETURN=<deg>`, `BASICOLD=1`; needs what `gpu.py` needs).
 - **A melee weapon's swing:** `Tools/Preview/melee.sh <out> <WeaponId>,<from>,<to>,<every> ["<label>=<step>,<flinch>,<kill 0-2>[,<flow 0-1>]" ...]`: its real swings on three enemies in the 3D view,
   a row of frames per look to `out/<out>.png` (`MELEEHP=10`: they die; `ANIM=1`: a looping `.webp` a row too; needs what `gpu.py` needs).
   (`KEEP=1` keeps every frame, `NOBUILD=1` skips the compile).

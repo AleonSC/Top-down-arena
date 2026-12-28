@@ -129,13 +129,6 @@ namespace Arena
                 v[k] = c.Rest.At(k, 0f, v[k]);
         }
 
-        /// The way it faces and its right, as the figures have them (V2.Axes gives the other side).
-        static void CmAxes(Player p, out V2 ahead, out V2 right)
-        {
-            ahead = V2.FromAngle(p.Aim);
-            right = new V2(-ahead.Y, ahead.X);
-        }
-
         static void CmPut(float[] v, int k, float x, float y, float z)
         {
             v[k] = x; v[k + 1] = y; v[k + 2] = z;
@@ -575,7 +568,7 @@ namespace Arena
                 var w = wpItems[i];
                 if (w.Arm >= 0)
                     continue;
-                CmAxes(p, out V2 dir, out V2 right);
+                KtAxes(p.Aim, out V2 dir, out V2 right);
                 w.At = Vector3.Lerp(w.At, to, b.Free);
                 w.X = Vector3.Lerp(w.X, KtArena(off.normalized, dir, right), b.Free).normalized;  // (WpReach draws it in along its arm)
                 wpItems[i] = w;
@@ -592,7 +585,7 @@ namespace Arena
             float turn = v[KtYaw] - 360f * Mathf.Round(v[KtYaw] / 360f);
             if (Mathf.Abs(turn) + Mathf.Abs(v[KtPitch]) + Mathf.Abs(v[KtRoll]) + Mathf.Abs(v[KtUp]) < 0.05f || DodgeK(p, out _, out _))
                 return false;
-            CmAxes(p, out V2 dir, out V2 right);
+            KtAxes(p.Aim, out V2 dir, out V2 right);
             KtLeanBy(v, dir, right, HammerUnit(p));
             return true;
         }
@@ -636,7 +629,7 @@ namespace Arena
                 hand = sh + d.normalized * 28f;
             if (path.Count == 0 || path[path.Count - 1].T < b.Clock)
             {
-                CmAxes(p, out V2 dir, out V2 right);
+                KtAxes(p.Aim, out V2 dir, out V2 right);
                 path.Add(new KnTrail { At = KtAt(b.Now, p.Disp, dir, right, HammerUnit(p), hand), T = b.Clock, E = Mathf.Clamp01(lit) });
             }
         }
