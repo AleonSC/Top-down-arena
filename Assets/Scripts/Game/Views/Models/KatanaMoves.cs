@@ -159,6 +159,7 @@ namespace Arena
             public float Began;         // the game's own clock as it started
             public V2 Scrape; public float ScrapeT = -9f;  // where and when the Greatsword's point was last on the floor
             public float Legs = 0.45f;  // s into a step its feet are the move's own
+            public BmBone Head = BmBone.Root;  // its head as last drawn, in the figure's units (what sits on it: MsOniForm)
         }
         readonly Dictionary<int, KtBody> ktBodies = new Dictionary<int, KtBody>();
 
@@ -180,13 +181,15 @@ namespace Arena
         bool KtOn(Player p) => KtHas(p) && WpReady;
 
         /// Its pose this frame (the body, then the sword, ask); null: drawn as from above (KatanaLook.cs).
-        KtBody KtOf(Player p) => BearOn(p) ? BearBodyOf(p).K : KnOn(p) ? KnOf(p) : GfHas(p) ? (GfOn(p) ? GfOf(p) : null) : !KtOn(p) ? null : ktBodies.TryGetValue(unchecked(p.Id + pwSalt), out var b) && b.Weapon == p.Weapon.Id && b.Clock == KtClock ? b : KtTick(p);
+        KtBody KtOf(Player p) => NjOn(p) ? NjOf(p).K : BearOn(p) ? BearBodyOf(p).K : KnOn(p) ? KnOf(p) : GfHas(p) ? (GfOn(p) ? GfOf(p) : null) : !KtOn(p) ? null : ktBodies.TryGetValue(unchecked(p.Id + pwSalt), out var b) && b.Weapon == p.Weapon.Id && b.Clock == KtClock ? b : KtTick(p);
 
         /// UpdateJuice, before anything is drawn (a dash's ghosts move `Disp` about as they draw).
         void KtTickAll()
         {
             foreach (var p in game.Players.Values)
-                if (GfHas(p))
+                if (NjHas(p))
+                    NjTick(p);  // (NinjaMoves.cs)
+                else if (GfHas(p))
                     GfTick(p);  // (GreatswordMoves.cs: from above too)
                 else if (KtHas(p))
                     KtTick(p);
