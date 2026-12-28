@@ -6,7 +6,6 @@ using System; using System.Collections.Generic; using System.IO; using System.Li
 static partial class Shot {
   static bool NinjaClip(string name, Action frame) {
     var env = Environment.GetEnvironmentVariable("NINJACLIP"); if (env == null) return false;
-    typeof(ArenaApp).GetField("NjUltLook", BindingFlags.NonPublic | BindingFlags.Static).SetValue(null, env.Contains("@") ? env.Substring(env.IndexOf('@') + 1, 1) : null); env = System.Text.RegularExpressions.Regex.Replace(env, "@.", "");  // a show ending @A or @B: that look of NinjaUltimates.cs's mock-up
     Func<string, string, string> var_ = (k, no) => Environment.GetEnvironmentVariable(k) ?? no;
     var q = env.Split(','); string show = q[0].Split(':')[0], what = q[0].Split(':')[1]; int every = q.Length > 1 ? int.Parse(q[1]) : 1;
     const BindingFlags inst = BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance; var g = host.Game; g.Bot = false;

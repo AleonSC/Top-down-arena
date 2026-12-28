@@ -393,7 +393,7 @@ namespace Arena
                 return null;
             b.Cast = cast; b.Presses = 0;
             var id = (AbilityId)(int)cast.Pos2.Y;
-            return NjCasts.TryGetValue(id, out var move) ? move.Clip : NjUltLook != null && NjUlts.TryGetValue(id, out var looks) ? looks[NjUltI].Clip : null;
+            return NjCasts.TryGetValue(id, out var move) ? move.Clip : NjUlts.TryGetValue(id, out move) ? move.Clip : null;  // (NinjaUltimates.cs)
         }
 
         // --- Its pose now ----------------------------------------------------------------------------------------------------------
@@ -625,8 +625,8 @@ namespace Arena
                 x = away > 0.5f ? new Vector3(0.2f, x.y, x.x).normalized : way;
                 return true;
             }
-            if (away > 0.5f && (p.Weapon.Id == WeaponId.TwinTessen || part == "ChainLink" || part == "KusariWeight"))
-                return false;  // (fans up the sleeves, a chain wound up)
+            if (away > 0.5f && (p.Weapon.Id == WeaponId.TwinTessen || arm == 0 && p.Weapon.Id == WeaponId.Nunchaku || part == "ChainLink" || part == "KusariWeight"))
+                return false;  // (fans up the sleeves, nunchaku in the belt, a chain wound up)
             NjTip(v, ref at, ref x);
             if (arm > 0 && b.HandR > 0f)
             {

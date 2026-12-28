@@ -75,7 +75,8 @@ namespace Arena
                 float a = 0.28f * (i + 1) / v.Trail.Count * k;
                 Circle(v.Trail[i], r * 0.95f, Game.OmRed.WithAlpha(a), 20);
             }
-            // the flames: three wobbling rings of tongues, dark red under, orange on top
+            // the flames: three wobbling rings of tongues, dark red under, orange on top (3D view: on the floor; any higher, the near half would lie over the body)
+            EfDown();
             for (int layer = 0; layer < 3; layer++)
             {
                 Rgba col = (layer == 0 ? Game.OmDeep : layer == 1 ? Game.OmRed : OmFlame).WithAlpha((layer == 0 ? 0.42f : layer == 1 ? 0.3f : 0.16f) * k * sp);
