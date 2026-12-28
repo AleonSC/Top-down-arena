@@ -61,8 +61,12 @@ namespace Arena
                     if (lit >= 0) GnPut("RiotRib", 5.4f + 2.4f * lit);
                     break;
                 case WeaponId.GrenadeLauncher:
-                    GnPut("GrenadeLauncher"); GnPut("GrenadeDrum", 7.5f, 0f, 2f, spin + t * 0.4f);
+                {
+                    float up = GlTiltUp(p), slope = Mathf.Tan(up);
+                    Vector3 drum = S3Tilt(new Vector3(7.5f, 0f, 2f), up);
+                    GnPut("GrenadeLauncher", 0f, 0f, 0f, 0f, 1f, slope); GnPut("GrenadeDrum", drum.x, 0f, drum.z, spin + t * 0.4f, 1f, slope);
                     break;
+                }
                 case WeaponId.RepulsionCannon:
                 {
                     float pulse = 0.5f + 0.5f * Mathf.Sin(t * 6f);
@@ -88,7 +92,8 @@ namespace Arena
                         float on = Mathf.Clamp01(ch * 3f - i);
                         wpHot = new Rgba(0f, 0f, 0f).Mix(coil.Mix(MWhite, on * 0.7f), 0.45f + 0.55f * on);
                         float cx = 10.4f + i * 7f + 1.2f * on - slam;  // (each runs forward as it lights)
-                        GnPut("RailgunCoil", cx, 0f, cx * climb, 0f, 1f, climb);
+                        Vector3 ring = S3Tilt(new Vector3(cx, 0f, 0f), Mathf.Atan2(climb, 1f));
+                        GnPut("RailgunCoil", ring.x, 0f, ring.z, 0f, 1f, climb);
                     }
                     glow = 0.5f + ch; glowAt = G(33f, 0f, 2.4f + 33f * climb); glowCol = coil;
                     break;

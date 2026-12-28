@@ -603,6 +603,7 @@ namespace Arena
             if (mHeat > 0.1f)
                 MLine(32f, -8f, 32f, 8f, 2f, new Rgba(1f, 0.48f, 0.24f, mHeat * 0.7f));
         }
+            MarkFlatTip(p, MW(32f, 0f));  // (its shells leave from here: Views/Models/GunMuzzle.cs)
         }
 
         void DrawHeldRiotRepeater(Player p, float t, int hold)
@@ -610,6 +611,7 @@ namespace Arena
             MRect(-8f, -2.5f, 8f, 5f, MWood); MRect(0f, -3.5f, 26f, 7f, MDark); MRect(6f, -5.5f, 14f, 11f, Hx(0x4c5a68));
             for (int i = 0; i < 4; i++) MLine(8f + i * 3.2f, -4f, 8f + i * 3.2f, 4f, i == mLit ? 1.4f : 1f, i == mLit ? Hx(0x7bd8ff) : Hx(0x1b2026));  // one rib lights as a round cycles
             MLine(24f, -1.5f, 31f, -1.5f, 2.2f, MSteel);
+            MarkFlatTip(p, MW(31f, -1.5f));
         }
 
         void DrawHeldRepulsionCannon(Player p, float t, int hold)
