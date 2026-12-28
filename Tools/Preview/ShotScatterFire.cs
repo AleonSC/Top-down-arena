@@ -6,7 +6,7 @@ using UnityEngine;
 
 // SCATFIRE=<s since the shot>: the Tank Soldier's Scattergun fired once by the game's own code (its look: Game/TankGunLooks.cs):
 // you at (520, 450) aiming right at three grunts, the volley 0.1 s into the scene, the frame that long after it.
-// TANKGUN=1|2|3: the Flak Cannon, Riot Repeater or Grenade Launcher instead; FIREW=<WeaponId> any weapon. SCATAIM=<deg> aims another way. SCATSHAKE=0|1|2 the Screen shake setting (default 1, Low). Use with mode hud, ZOOM=2.2 CAMAT=640,450 (VIEW=3d ZOOM=4 CAMAT=590,450: the round leaving the barrel); clip.sh SCATFIRE=0:0.6:0.0333.
+// TANKGUN=1|2|3: the Flak Cannon, Riot Repeater or Grenade Launcher instead; FIREW=<WeaponId> any weapon. SCATAIM=<deg> aims another way. SCATSHAKE=0|1|2 the Screen shake setting (default 1, Low). SCATHOLD=<s between shots> keeps firing, SCATMOVE=<x>,<y> px/s walks you there while you do. Use with mode hud, ZOOM=2.2 CAMAT=640,450 (VIEW=3d ZOOM=4 CAMAT=590,450: the round leaving the barrel); clip.sh SCATFIRE=0:0.6:0.0333.
 static partial class Shot {
   static void ScatFireScene() {
     string ts = Environment.GetEnvironmentVariable("SCATFIRE");
@@ -33,16 +33,20 @@ static partial class Shot {
     typeof(ArenaApp).GetField("fxShake", flags).SetValue(app, int.Parse(Environment.GetEnvironmentVariable("SCATSHAKE") ?? "1"));
     var draw = typeof(ArenaApp).GetMethod("UpdateJuice", flags);
     var fire = typeof(Game).GetMethod("FireVolley", flags);
-    bool in3D = (Environment.GetEnvironmentVariable("VIEW") ?? "").StartsWith("3d");
+    float every = float.Parse(Environment.GetEnvironmentVariable("SCATHOLD") ?? "0", ci), next = every;
+    string[] mv = (Environment.GetEnvironmentVariable("SCATMOVE") ?? "0,0").Split(',');
+    V2 walk = new V2(float.Parse(mv[0], ci), float.Parse(mv[1], ci));
     int frames = (int)Math.Round((float.Parse(ts, ci) + 0.1f) * 60f);
     for (int f = 0; f < frames + 14; f++) {  // (14 frames first: the juice sees everyone)
       if (f == 20) { fire.Invoke(gm, new object[] { me, turn, 0 }); if (me.Weapon.Id == WeaponId.GrenadeLauncher) { me.GlShot = (byte)(me.GlShot + 1); me.GlUsed++; } }  // (the launcher counts its shots outside FireVolley, GrenadeLauncher.cs)
+      if (every > 0f && f > 20 && (f - 20) / 60f >= next) { next += every; fire.Invoke(gm, new object[] { me, turn, 0 }); }
+      home += walk * (1f / 60f); aimAt += walk * (1f / 60f);
       me.Pos = me.Disp = home; me.Aim = turn; me.InvulnT = 0f;
       foreach (var e in mobs) { e.FireT = 99f; e.Disp = e.Pos; }
       Time.unscaledDeltaTime = 1f / 60f; Time.unscaledTime += 1f / 60f;
       host.Poll(); gm.FixedStep(1f / 60f, new PlayerInput { AimAt = aimAt }); gm.Update(1f / 60f);
       me.Pos = me.Disp = home; me.Aim = turn;
-      if (in3D && f == 19) typeof(ArenaApp).GetMethod("DrawWorld", flags).Invoke(app, null);  // (a whole frame before the shot: a round leaves the gun as it was last drawn, GunMuzzle.cs)
+      if ((f == 19 || f > 19 && (every > 0f || !walk.IsZero))) typeof(ArenaApp).GetMethod("DrawWorld", flags).Invoke(app, null);  // (a whole frame before the shot: a round leaves the gun as it was last drawn, GunMuzzle.cs)
       else draw.Invoke(app, null);
     }
     GL.Tris.Clear(); GUI.Log.Clear();
