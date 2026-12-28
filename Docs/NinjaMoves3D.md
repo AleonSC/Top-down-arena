@@ -1,7 +1,7 @@
 # Ninja: its body moves in the 3D view
 
 Status: **mock-up, waiting for the owner's picks** (Dec 2026). Nothing plays in the game yet: `NjLook` is null there.
-Pick page: "Ninja body animations". The Katana keeps its own moves ([`KatanaMoves3D.md`](KatanaMoves3D.md)).
+Pick page: [Ninja body animations](https://claude.ai/artifact/PBtnsKV7dpYJzhtbYpB4TL). The Katana keeps its own moves ([`KatanaMoves3D.md`](KatanaMoves3D.md)).
 
 ## Audit: what the body does today
 
