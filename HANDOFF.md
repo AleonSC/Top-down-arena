@@ -1,4 +1,4 @@
-# Handoff: Top-Down Arena
+# Handoff: Vector Sector: Arena
 
 Everything a new session needs to pick up this project: what the game is, how the code is put together,
 how to test and preview changes without Unity, and the ideas still open from the code audits. How the owner likes
@@ -338,6 +338,8 @@ The lobby fits about 8 class cards in a row before they get too small.
 - **The Arc Knuckles' 3D moves:** `Tools/Preview/knuckles.sh <every> <show> ...` (`combo chain air heavy counter hang`): each played in the real game, as a video and a sheet (`ONLYSHEET=1`, `KNZOOM`, `KNAIM`, `KNAT`, `CROP`).
 - **Ground slams:** `Tools/Preview/slams.sh <every> <frames> [<WeaponId> ...]`: each weapon's slam and the ground rippling under it, as a sheet and a video (`ONLYSHEET=1`, `REDUCED=1`); no weapons: all 18.
 - **The Mender's Bow's other looks:** `python Tools/Blender/weapon_bow_looks.py <folder>` (needs `bpy`), then `Tools/Preview/bowlooks.sh <folder> [<look> ...]`: each at rest, drawn, from the front and in play (`now`: today's).
+- **The Orbital Laser in the 3D view:** `Tools/Preview/orbital.sh <out> <s>,<s>,...` (a sheet at those times since its cast) or `<from>:<to>:<fps>` (a video too), through the real game; `ORBCAP=1` mastered,
+  `ORBROOM=1` the run's own crates, `WALLBOSS=<boss>` its arena, `REDUCED=1`. From above: `VIEW=top ORBITAL=<s> shot.sh x hud`.
 - **Finisher camera:** `Tools/Preview/finisher.sh <out> wave|<EnemyType> [<frames a second>]`: a wave's last kill or a boss's fall, without the camera move and with it side by side, to `out/<out>.mp4` (needs what `gpu.py` needs, plus ffmpeg).
 - **Light on figures:** `FIGSHOW=blast|beam FIGLIGHT=<strength, 0: none> GPU=1 VIEW=3d ZOOM=5.5 CAMAT=870,400 Tools/Preview/shot.sh <name> hud 3 0.5 2`, then `gpu.py <name> -o`.
 - **Walking:** `Tools/Preview/walk.sh <out> [<class>/<role>[/<WeaponId>] | <EnemyType>,...] [<every>[,<from>,<to>]]`: a player running, strafing, backing off, stopping, turning and running a circle in

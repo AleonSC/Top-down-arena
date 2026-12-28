@@ -72,7 +72,7 @@ namespace Arena
                 Directory.CreateDirectory(dir);
                 string stem = Path.Combine(dir, "perf-" + perf.StartedAt.ToString("yyyyMMdd-HHmmss"));
                 string path = stem + ".html";
-                File.WriteAllText(path, perf.Html("Top-Down Arena " + Application.version + " · protocol " + Session.ProtocolVersion));
+                File.WriteAllText(path, perf.Html(GameTitle.Name + " " + Application.version + " · protocol " + Session.ProtocolVersion));
                 File.WriteAllText(stem + ".csv", perf.ToCsv());  // the raw frames, and what Shift+F3 compares
                 perfSaved = path;
                 perfNote = "Performance report saved (+ .csv) · opened in your browser";
@@ -116,7 +116,7 @@ namespace Arena
         void PerfInfo()
         {
             Action<string, string> Add = (k, v) => perf.Info.Add(new System.Collections.Generic.KeyValuePair<string, string>(k, v));
-            Add("Game", "Top-Down Arena " + Application.version + " (protocol " + Session.ProtocolVersion + ", Unity " + Application.unityVersion + ")");
+            Add("Game", GameTitle.Name + " " + Application.version + " (protocol " + Session.ProtocolVersion + ", Unity " + Application.unityVersion + ")");
             Add("OS", SystemInfo.operatingSystem);
             Add("CPU", SystemInfo.processorType + " (" + SystemInfo.processorCount + " threads)");
             Add("RAM", (SystemInfo.systemMemorySize / 1024f).ToString("0.#") + " GB");

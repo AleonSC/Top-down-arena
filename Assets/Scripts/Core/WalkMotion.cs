@@ -9,6 +9,7 @@ namespace Arena
     ///   stopping  the foot in the air comes down and the feet step back under it, one after the other
     ///   turning   standing, the feet stay as they are until it has turned well past them, then step round after it
     ///   dashing   both feet are off the floor (`flying`)
+    ///   floating  no steps at all: Pace and Heading follow its drift, which picks up and dies away softly (Float, in place of Update)
     /// Drawing only: each screen keeps its own, a player each (Game/Footsteps.cs), and the step's sound, dust and floor pulse go with Landed.
     /// Lengths are in the figure's units (about 50 tall), but for the feet's places: px from the body, along the arena's axes.
     public sealed class WalkMotion
@@ -41,7 +42,9 @@ namespace Arena
         readonly V2[] from = new V2[2];
         readonly float[] u = new float[2], span = new float[2], fromUp = new float[2], fromHeel = new float[2], fromToes = new float[2], time = new float[2];
         float cycle, still = 9f;
-        bool started, flew, back;
+        bool started, flew, back, floated;
+        V2 drift;                                // floating: the way it goes, units a second
+        const float FloatEase = 7f;
 
         public static float StepLength(float pace) => StepShort + StepTime * pace;
 
@@ -90,6 +93,7 @@ namespace Arena
         public void Update(V2 d, float face, float unit, float dt, bool flying = false)
         {
             Landed = 0;
+            floated = false;
             if (!started)
                 Reset(face, unit);
             if (dt <= 0f || unit <= 0f)
@@ -204,6 +208,35 @@ namespace Arena
             float on = MathX.Tau * (cycle - share * 0.5f), ease = Ease(60f, dt);
             Swing += (Sin(on) * Going - Swing) * ease;
             Rise += ((0.5f - 0.5f * Cos(2f * on)) * Going - Rise) * ease;
+        }
+
+        /// One frame of a body that floats (as Update's): its feet hang off the floor under it and never land.
+        public void Float(V2 d, float face, float unit, float dt)
+        {
+            Landed = 0;
+            if (!started)
+                Reset(face, unit);
+            if (dt <= 0f || unit <= 0f)
+                return;
+            if (!floated)
+                drift = V2.FromAngle(Heading) * Pace;
+            floated = flew = true;
+            drift += (d * (1f / (unit * dt)) - drift) * Ease(FloatEase, dt);
+            Pace = drift.Length;
+            if (Pace > 1f)
+                Heading = drift.Angle;
+            Moving = false;
+            Run = 0f;
+            float soft = Ease(25f, dt);
+            Legs -= Legs * soft; Swing -= Swing * soft; Rise -= Rise * soft; Going -= Going * soft;
+            for (int i = 0; i < 2; i++)
+            {
+                Foot[i] += (Place(i, face, 1f, 1f) * unit - Foot[i]) * soft;
+                Up[i] += (5f - Up[i]) * soft;
+                Heel[i] += (0.3f - Heel[i]) * soft;
+                Toes[i] += MathX.WrapPi(face + (i == 0 ? -Splay : Splay) - Toes[i]) * soft;
+                PickUp(i, SetTime);  // (walking again, it steps down from here)
+            }
         }
 
         void PickUp(int i, float s)

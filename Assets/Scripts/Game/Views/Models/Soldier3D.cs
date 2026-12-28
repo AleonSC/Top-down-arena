@@ -50,7 +50,7 @@ namespace Arena
             bool ammo = id == WeaponId.OutOfAmmo;
             if (ammo && !PvHeroes)
                 return false;
-            EngFrame(p.Disp - V2.FromAngle(p.Aim) * TwinJolt(p), p.Aim, r, t, col.A, p.Flash > 0f ? 0.85f : 0f);
+            EngFrame(p.Disp - V2.FromAngle(p.Aim) * (TwinJolt(p) + RailJolt(p)), p.Aim, r, t, col.A, p.Flash > 0f ? 0.85f : 0f);
             float wk = (0.8f + 0.2f * mU) / mU, aim = p.Aim;
             if (ammo)
             {
@@ -99,7 +99,7 @@ namespace Arena
             Vector3 rh, lh;
             bool onGun = false, bow = id == WeaponId.MendersBow;  // (both hands on one gun)
             float bowDraw3D = 0f, bowUp3D = 0f;
-            float z = 18.5f;
+            float z = 18.5f, tilt = id == WeaponId.GrenadeLauncher ? GlTiltUp(p) : id == WeaponId.Railgun ? Mathf.Atan2(mRailClimb, 1f) : 0f;  // (the Grenade Launcher points up as it fires, a Railgun's shot throws it up)
             switch (id)
             {
                 case WeaponId.TwinRifle: case WeaponId.TwinRifleAuto: case WeaponId.OutOfAmmo:
@@ -112,7 +112,7 @@ namespace Arena
                     bowDraw3D = BowDraw3D(p); bowUp3D = BowRaise(p, bowDraw3D);
                     BowHands(bowUp3D, bowDraw3D, out rh, out lh); break;  // (BowPose3D.cs)
                 default:
-                    rh = new Vector3(10f - kick * 0.6f, 4.5f, z); lh = rh + S3Fore(id) - new Vector3(pump, 0f, 0f); onGun = true; break;
+                    rh = new Vector3(10f - kick * 0.6f, 4.5f, z); lh = rh + S3Tilt(S3Fore(id), tilt) - new Vector3(pump, 0f, 0f); onGun = true; break;
             }
             Vector3 gunR = rh, gunL = lh;
             S3MarkTips(p, id, gunR, gunL, twist, climbR, climbL, headR, headL);
@@ -120,6 +120,8 @@ namespace Arena
             AmmoPose fight = ammo ? AmmoCompute(p, AmmoOf(p), 0f) : null;
             if (ammo)  // (the knife and the guns' headings move too)
                 pose = pose * 31 + Mathf.RoundToInt(fight.KRX) + 64 * (Mathf.RoundToInt(fight.KRY) + 64 * (Mathf.RoundToInt(fight.KAk * 12f) + 64 * Mathf.RoundToInt((headR - headL) * 12f)));
+            if (tilt != 0f)
+                pose = pose * 31 + Mathf.RoundToInt(tilt * 60f);
             if (bow)  // (its rise and turn too)
                 pose = pose * 31 + Mathf.RoundToInt(bowUp3D * 24f) + 32 * Mathf.RoundToInt(bowDraw3D * 24f);
             if (sculpt && MsHeroAgain(p.Id, aim, pose))  // (a small one: as it was a frame ago)
@@ -143,7 +145,10 @@ namespace Arena
             }
             else
                 rh = S3Reach(new Vector3(-0.5f, ry - 2f, 24.5f), rh);  // (a wide pose kept in an arm's length)
+            float foreX = lh.x;
             lh = bow && sculpt ? lh : onGun && sculpt ? S3OnGun(role, lh) : S3Reach(new Vector3(-0.5f, -(ry - 2f), 24.5f), lh);
+            if (tilt != 0f && onGun)
+                lh.z += (lh.x - foreX) * Mathf.Tan(tilt);  // (slid back along the tilted gun)
             if (sculpt)
             {
                 mU = unit * MsHeroU;
@@ -417,12 +422,26 @@ namespace Arena
                 case WeaponId.Scattergun: S3Tip(p, 1, rh, 0f, 24f, 0f, 2.6f); break;
                 case WeaponId.FlakCannon: S3Tip(p, 1, rh, 0f, 26f, 0f, 2.4f); break;
                 case WeaponId.RiotRepeater: S3Tip(p, 1, rh, 0f, 25f, 0f, 1.8f); break;
-                case WeaponId.GrenadeLauncher: S3Tip(p, 1, rh, 0f, 22f, 0f, 2.6f); break;
+                case WeaponId.GrenadeLauncher: GlTip(p, 1, rh, GlTiltUp(p)); GlTip(p, 2, rh, GlTiltUp(p, true)); break;
                 case WeaponId.RepulsionCannon: S3Tip(p, 1, rh, 0f, 18f, 0f, 2.2f); break;
                 case WeaponId.Revolver: S3Tip(p, 1, rh, 0f, 15f, 0f, 2.2f); break;
                 case WeaponId.Railgun: S3Tip(p, 1, rh, 0f, 32f, 0f, 2.4f); break;
                 case WeaponId.BurstSmg: S3Tip(p, 1, rh, 0f, 19f, 0f, 2.2f); break;
             }
+        }
+
+        /// The Grenade Launcher's muzzle with the gun tilted `up` (radians).
+        void GlTip(Player p, int gun, Vector3 grip, float up)
+        {
+            Vector3 tip = S3Tilt(new Vector3(22f, 0f, 2.6f), up);
+            S3Tip(p, gun, grip, 0f, tip.x, 0f, tip.z);
+        }
+
+        /// A point of a gun's frame once its muzzle is tilted `up` (radians) about the grip.
+        static Vector3 S3Tilt(Vector3 v, float up)
+        {
+            float c = Mathf.Cos(up), s = Mathf.Sin(up);
+            return new Vector3(v.x * c - v.z * s, v.y, v.x * s + v.z * c);
         }
 
         void S3Tip(Player p, int gun, Vector3 grip, float yaw, float x, float y, float z)

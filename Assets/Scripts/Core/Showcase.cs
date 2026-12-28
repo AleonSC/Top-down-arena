@@ -125,7 +125,7 @@ namespace Arena
                     : shown == AbilityId.SpiritAvatar ? Game.SpRise + Game.SpTime + 1.5f  // (it bursts before the next)
                     : shown == AbilityId.Vortex ? Game.VortexWindup + Game.VortexTime + 1.5f  // (the dummies walk home before the next)
                     : shown == AbilityId.AttackHelicopter ? Game.HeliTime + 2f  // (it flies away before the next)
-                    : shown == AbilityId.OrbitalLaser ? Game.OrbFxDur + 1f  // (the crater cools before the next)
+                    : shown == AbilityId.OrbitalLaser ? Game.OrbFxDur + 1f  // (the arena is whole again before the next)
                     : shown == AbilityId.ChaliceOfLife ? Game.ChLife + Game.ChFade + 0.5f  // (it fades before the next)
                     : shown == AbilityId.HolyLanceRain ? Game.LrRain + Game.LrWarn + Game.LrGlowT + 1f  // (the glows fade before the next)
                     : shown == AbilityId.TidalTusker ? Game.TkTotal(Game.TkLife) + 1.5f  // (it stomps and fades before the next)

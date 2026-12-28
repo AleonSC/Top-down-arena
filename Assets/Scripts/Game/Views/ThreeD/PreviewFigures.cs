@@ -62,10 +62,12 @@ namespace Arena
             var p = PwPose(role, kit, weapon, aim);
             int keep = emoteBodyFor;
             emoteBodyFor = emote;
+            PvAloft(FloatLift(p, t));  // (Footsteps.cs)
             PvStandPlayer(p);
             DrawPlayer(p, t, true);
             DrawHeld(p, t);
             PvFloor();
+            PvAloft(0f);
             emoteBodyFor = keep;
         }
 
