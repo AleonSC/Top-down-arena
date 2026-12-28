@@ -304,6 +304,7 @@ namespace Arena
             public int Slot0 = -1;
             public readonly int[] Charges = new int[Upgrades.SlotCount];
             public readonly AbilityId[] Ids = new AbilityId[Upgrades.SlotCount];
+            public readonly Vector2[] CastAt = new Vector2[Upgrades.SlotCount]; public Effect Called;  // (SmBegan); the newest callout seen
             public int Bee, Seen;                   // the newest bee; how many ticks it's been watched
             public float Pack, Wind;                // its biggest wolf; its wyvern's state
             public readonly HashSet<int> Out = new HashSet<int>();  // wisps away from it
@@ -324,6 +325,8 @@ namespace Arena
             smBodies[key] = b = new SmBody { Weapon = p.Weapon.Id, Who = p, Clock = now, Aim = p.Aim, Disp = p.Disp, ActedAt = now };
             b.K.Heads = true;
             b.K.Loose = 1f;
+            for (int i = 0; i < b.CastAt.Length; i++)
+                b.CastAt[i] = SmNoCast;
             return b;
         }
 
@@ -518,14 +521,19 @@ namespace Arena
         }
         const float SmWispRing = 58f;  // px: farther from you than its ring, it has been sent
 
-        /// An ability's charge gone since the last frame: it was cast.
+        /// An ability of its was cast: a charge went since the last frame (your own at once, without the round trip), or its callout is new (a cast in the
+        /// Hangout has its charge back in the same step, and one a little early never had it). Whichever is second is the same cast.
         bool SmSlots(Player p, SmBody b)
         {
             bool cast = false;
+            float now = KtClock;
+            var call = CalloutOf(p);
+            var called = call != null && call != b.Called && call.T <= 0.15f ? (AbilityId)(int)call.Pos2.Y : AbilityId.None;
+            b.Called = call ?? b.Called;
             for (int k = 0; k < p.Slots.Length && k < b.Charges.Length; k++)
             {
                 var s = p.Slots[k];
-                if (b.Slot0 >= 0 && s.Id == b.Ids[k] && s.Id != AbilityId.None && s.Charges < b.Charges[k])
+                if (b.Slot0 >= 0 && s.Id == b.Ids[k] && s.Id != AbilityId.None && SmBegan(ref b.CastAt[k], s.Charges < b.Charges[k], s.Id == called, now))
                 {
                     SmBegin(b, SmCastOf(s.Id), SmMove.Cast);
                     b.CastGlow = SmGlowOf(p, s.Id);
@@ -539,6 +547,22 @@ namespace Arena
             b.Slot0 = 0;
             return cast;
         }
+
+        /// Whether a cast begins now. `at`: when one began of which only one sign was seen: x its charge gone, y its callout.
+        static bool SmBegan(ref Vector2 at, bool spent, bool called, float now)
+        {
+            const float twin = 1.5f;  // s: how far behind the second sign may be
+            if (spent == called)
+                return spent;
+            if (spent ? now - at.y < twin : now - at.x < twin)
+            {
+                at = SmNoCast;
+                return false;
+            }
+            at = spent ? new Vector2(now, -99f) : new Vector2(-99f, now);
+            return true;
+        }
+        static readonly Vector2 SmNoCast = new Vector2(-99f, -99f);
 
         /// JuiceNewEffects, each new effect: the ones that are a Summoner's shot or Alt.
         void SmSee(Effect fx)

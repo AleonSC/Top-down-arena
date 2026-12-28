@@ -320,7 +320,7 @@ namespace Arena
                             lob = Mathf.Max(lob, z.Id);
                     if (lob > b.Lob && !fresh)
                         CmPlay(b, CmMove.LobThrow, 0f, false, 0.1f);
-                    b.Lob = Mathf.Max(lob, fresh ? 0 : b.Lob);
+                    b.Lob = lob;  // (the newest in the air, as in CmShot)
                     break;
                 }
                 case WeaponId.ArcLightning:
@@ -427,10 +427,10 @@ namespace Arena
             }
         }
 
-        /// A shot of `p`'s that wasn't there a frame ago.
+        /// A shot of `p`'s that wasn't there a frame ago: newer than the newest in the air then (each run counts its shots from 1 again).
         bool CmShot(Player p, CmBody b, bool fresh)
         {
-            int last = b.Shot;
+            int last = 0;
             foreach (var s in game.Bullets.Values)
                 if (s.Owner == p.Id && s.Id > last && (p.Weapon.Id != WeaponId.Stonespear || s.Kind == Defs.StoneSpear))
                     last = s.Id;

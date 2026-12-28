@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Arena
 {
     /// The Ninja's own body in the 3D view (Docs/NinjaMoves3D.md): how each role stands, runs and dodges, what its whole body does with each weapon
-    /// (the Katana has KatanaMoves.cs) and the hand signs of its abilities. Drawing only, everyone's Ninja on every screen: what starts a move is what each
+    /// (the Katana has KatanaMoves.cs, and NinjaKatana.cs for the casts) and the hand signs of its abilities. Drawing only, everyone's Ninja on every screen: what starts a move is what each
     /// screen sees anyway (a shot leaving the hand, a combo's effect, an ability's name). In KatanaMoves.cs's language (KtNames), with these channels its own way:
     ///   g  a hand sign: 1 two fingers up on the left hand, 2 both hands together
     ///   B  what a swung weapon's flat swing is tipped by: nose down, right side down (degrees);  E  and lifted
@@ -37,6 +37,7 @@ namespace Arena
             public float Hook, Orbit = -1f;   // the Kusarigama's throw left, the Fuma Shuriken's last lash
             public bool Drawn;                // the Spirit Fan: that gust was drawn in
             public AbilityId Keeps; public float Keep, Swept = -9f; public int Presses;  // (NinjaUltimates.cs)
+            public KtBody On; public float Swing;  // the Katana's pose its cast is laid on, and how far a swing has that back (NinjaKatana.cs)
         }
         readonly Dictionary<int, NjBody> njBodies = new Dictionary<int, NjBody>();
 
@@ -484,7 +485,30 @@ namespace Arena
             }
 
             // the pose
-            float t = now - b.At, back = b.Kind == 0 ? 1f : KtSoft((t - b.Clip.End) / (b.Kind == 1 ? 0.22f : 0.26f)), into;
+            float act = 1f - NjActed(b, now, v, n), wound = NjWind(p, b, now, n);
+            if (wound <= 0f && b.Wound > 0f && kind == 0)  // (wound up, and nothing thrown: down again)
+            {
+                NjFrom(b);
+                b.Set = now - Mathf.Min(dt, 0.017f); b.Into = 0.24f;
+            }
+            b.Wound = wound;
+            NjInto(b, now, n);
+            bool feet = b.Kind != 0 && b.Clip.T[KtFootR] != null;
+            act = Mathf.Max(act, wound);
+            float legs = feet ? act * (b.Kind == 3 ? 1f : 1f - 0.92f * b.Run) : 0f;
+            legs = Mathf.Max(legs, Mathf.Max(air, keep * (1f - 0.92f * b.Run)));
+            b.Legs = legs = fresh ? legs : b.Legs + (legs - b.Legs) * (1f - Mathf.Exp(-dt * 45f));
+            b.HandL = !swung ? 1f : Mathf.Max(keep, b.Kind == 2 && b.Clip.T[KtLeft] != null ? act : 0f);  // (in a Dodge both hands stay on what it swings)
+            b.HandR = !swung ? 1f : Mathf.Clamp01(n[KtCut]);
+            b.K.Legs = 0.45f; b.K.Stepped = legs > 0.01f; b.K.At = now - 0.45f - 0.12f * (1f - legs);
+            b.K.Clock = now;
+            return b;
+        }
+
+        /// `n`: its rest `v` with its move over it. How far it's back at rest (1: it's in no move).
+        static float NjActed(NjBody b, float now, float[] v, float[] n)
+        {
+            float t = now - b.At, back = b.Kind == 0 ? 1f : KtSoft((t - b.Clip.End) / (b.Kind == 1 ? 0.22f : 0.26f));
             for (int k = 0; k < KtN; k++)
             {
                 float rest = v[k];
@@ -496,27 +520,16 @@ namespace Arena
                     rest += 360f * Mathf.Round((to - rest) / 360f);
                 n[k] = to + (rest - to) * back;
             }
-            float act = 1f - back, wound = NjWind(p, b, now, n);
-            if (wound <= 0f && b.Wound > 0f && kind == 0)  // (wound up, and nothing thrown: down again)
-            {
-                NjFrom(b);
-                b.Set = now - Mathf.Min(dt, 0.017f); b.Into = 0.24f;
-            }
-            b.Wound = wound;
-            into = KtSoft((now - b.Set) / b.Into);
+            return back;
+        }
+
+        /// ... eased into, from what it was in as that began.
+        static void NjInto(NjBody b, float now, float[] n)
+        {
+            float into = KtSoft((now - b.Set) / b.Into);
             if (into < 1f)
                 for (int k = 0; k < KtN; k++)
                     n[k] = b.K.From[k] + (n[k] - b.K.From[k]) * into;
-            bool feet = b.Kind != 0 && b.Clip.T[KtFootR] != null;
-            act = Mathf.Max(act, wound);
-            float legs = feet ? act * (b.Kind == 3 ? 1f : 1f - 0.92f * b.Run) : 0f;
-            legs = Mathf.Max(legs, Mathf.Max(air, keep * (1f - 0.92f * b.Run)));
-            b.Legs = legs = fresh ? legs : b.Legs + (legs - b.Legs) * (1f - Mathf.Exp(-dt * 45f));
-            b.HandL = !swung ? 1f : Mathf.Max(keep, b.Kind == 2 && b.Clip.T[KtLeft] != null ? act : 0f);  // (in a Dodge both hands stay on what it swings)
-            b.HandR = !swung ? 1f : Mathf.Clamp01(n[KtCut]);
-            b.K.Legs = 0.45f; b.K.Stepped = legs > 0.01f; b.K.At = now - 0.45f - 0.12f * (1f - legs);
-            b.K.Clock = now;
-            return b;
         }
 
         /// What it was in a frame ago is what it goes on from.
@@ -681,10 +694,10 @@ namespace Arena
         /// BmHero, after its arms: the two fingers of a hand sign.
         void NjFingers(Player p, Vector3 rh, Vector3 lh)
         {
-            if (!NjOn(p))
+            var b = NjCaster(p);
+            if (b == null || b.Swing > 0.5f)
                 return;
-            var v = NjOf(p).K.Now;
-            float sign = v[KtGrip];
+            float sign = b.K.Now[KtGrip];
             if (sign < 0.5f)
                 return;
             Rgba skin = NjSkin;

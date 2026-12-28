@@ -270,6 +270,8 @@ namespace Arena
             ironBroke.Clear(); ironSeen.Clear();  // IronhideLook.cs
             katanaBladeAng.Clear();  // KatanaLook.cs
             ktBodies.Clear(); knBodies.Clear(); bearBodies.Clear(); bearMarks.Clear();  // KatanaMoves.cs, TwinMoves.cs, KnuckleMoves.cs, BearMoves.cs
+            kmBodies.Clear(); kcBodies.Clear(); njBodies.Clear();  // KnightMoves.cs, KnightCasts.cs, NinjaMoves.cs
+            cmBodies.Clear(); hmBodies.Clear(); sdBodies.Clear();  // SpellMoves.cs, HemoMoves.cs, SoldierPose3D.cs
             smBodies.Clear(); smSeals.Clear(); mnViews.Clear();  // SummonerMoves.cs, MinionMoves.cs
             fangViews.Clear();  // TwinBladesLook.cs
             standVis.Clear();  // LastStandLook.cs
