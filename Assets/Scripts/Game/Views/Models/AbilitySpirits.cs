@@ -220,14 +220,14 @@ namespace Arena
             }
         }
 
-        /// The Oni Mask (MsOniForm).
-        void AbOni(float glow, bool cracked)
+        /// The Oni Mask on `head` (MsOniForm).
+        void AbOni(BmBone head, float glow, bool cracked)
         {
             bmHot = Rgba.White.WithAlpha(0.6f * glow);
-            BmHang("mask", BmBone.Root);
+            BmHang("mask", head);
             bmHot = default(Rgba);
             if (cracked)
-                BmHang("crack", BmBone.Root);
+                BmHang("crack", head);
         }
 
         /// Forbidden Path's beast (MsBeastForm): `ph` its stride, `leap` how far off the ground it is (0..1).

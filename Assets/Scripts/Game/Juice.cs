@@ -833,6 +833,7 @@ namespace Arena
                 s = shotPool.Count > 0 ? shotPool.Pop() : new ShotSeen();
                 s.N = 0;
                 seenShots[b.Id] = s;
+                NjThrew(b);  // (out of a Ninja's hand: its body throws it, Views/Models/NinjaMoves.cs)
                 Player owner = null;
                 float cool;
                 MnShot(b);  // (a Hydra's head spits it: Views/Models/MinionMoves.cs)

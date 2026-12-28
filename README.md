@@ -124,7 +124,9 @@ How shot upgrades work on a melee weapon (the cards say so when you're a Knight)
 ### The Ninja
 
 Ninjas are quick (+12% move speed; their Dodge comes back 30% sooner, 0.77 s, and their sprint is +70% over 3.1 s) and lightly protected (85% health). They mix thrown weapons with fast melee
-(the Kusarigama, Bo Staff and Katana swing like a Knight's weapons; the Bo Staff and Katana cut small bullets).
+(the Kusarigama, Bo Staff and Katana swing like a Knight's weapons; the Bo Staff and Katana cut small bullets). In the 3D view each role moves its own way
+([`Docs/NinjaMoves3D.md`](Docs/NinjaMoves3D.md)): the Tank stalks low, the Healer stands on one leg like a crane, the DPS runs in a crouch with its arms streaming back; every
+weapon has whole-body moves, and abilities are cast with hand signs.
 
 | | Weapons | 1st abilities | Ultimate |
 |---|---|---|---|
@@ -1450,8 +1452,8 @@ Rarer cards show up a bit more often as you level. All the numbers live in
   turns, look about when idle, and answer you: the pack howls on Alpha Call. Drawing only. Reduced effects leaves it all still.
 - **Thrown weapons** (3D view): what you throw flies as the thing you held (stars, kunai, needles, charms, boulders, arrows), turning and rolling;
   earth spears, grenades, senbon, caltrops, paper cranes and the enemies' daggers and burning bottles are models too
-- **Dodge moves** (3D view): each class dodges its own way, weapon and all. Soldier: a shoulder roll. Ninja: a flip in the air. Knight: a
-  shoulder barge. Engineer: a feet-first slide. Hemomancer: a low swoop. Summoner: a bound. Elementalist and Arcanist: a spin, one
+- **Dodge moves** (3D view): each class dodges its own way, weapon and all. Soldier: a shoulder roll. Ninja: a knee slide (Tank),
+  a turning split leap (Healer) or a flat corkscrew (DPS; a flip with the Katana). Knight: a shoulder barge. Engineer: a feet-first slide. Hemomancer: a low swoop. Summoner: a bound. Elementalist and Arcanist: a spin, one
   each way. The dodge itself is the same for all of them (distance, safe time, where you aim). Reduced effects keeps the plain slide.
 - **Daze:** a close-in hit (every melee hit, Bulldoze, the Katana's Momentum Burst, the Bo Staff's shove, the Kusarigama's
   whirl) dazes the enemy for 0.4 s (bosses 0.2 s): it still moves, but can't shoot, use its special attacks or hurt you by
