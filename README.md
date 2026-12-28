@@ -127,7 +127,7 @@ How shot upgrades work on a melee weapon (the cards say so when you're a Knight)
 Ninjas are quick (+12% move speed; their Dodge comes back 30% sooner, 0.77 s, and their sprint is +70% over 3.1 s) and lightly protected (85% health). They mix thrown weapons with fast melee
 (the Kusarigama, Bo Staff and Katana swing like a Knight's weapons; the Bo Staff and Katana cut small bullets). In the 3D view each role moves its own way
 ([`Docs/NinjaMoves3D.md`](Docs/NinjaMoves3D.md)): the Tank stalks low, the Healer stands on one leg like a crane, the DPS runs in a crouch with its arms streaming back; every
-weapon has whole-body moves, and abilities are cast with hand signs.
+weapon has whole-body moves, its Alt too, abilities are cast with hand signs, and each ultimate has a move of its own.
 
 | | Weapons | 1st abilities | Ultimate |
 |---|---|---|---|
@@ -1451,7 +1451,9 @@ Rarer cards show up a bit more often as you level. All the numbers live in
 - **The Soldier handles its gun** (3D view, [`Docs/SoldierAnims3D.md`](Docs/SoldierAnims3D.md)): slung low across the body while it stands by, up across the
   chest on the run, and into the shoulder as you press Fire, side on with its cheek on the stock. It moves in short, low steps while
   shooting, and heavy guns throw it back. The Revolver is fired from one straight arm. Reloads, thrown gear and flares, and calls on the radio
-  have moves of their own. Shots leave from where they always did.
+  have moves of their own, and so does every other ability and ultimate: a fist driven into the floor for Barrier, a chest beaten for Roar, a mine slid out
+  from one knee, the Field Hospital pointed out and the team waved in. Hazard Foam's sprayer is held like a fire hose. Casting while you shoot, the gun stays
+  up and the other hand does it. Shots leave from where they always did.
 - **Bodies react to hits** (3D view): you step and turn into each swing, the other foot each time; enemies tip away from what hit them
   with their feet planted and spring back (heavies less, bosses barely). A rifle round tips one a little, a railgun, a big spell or a
   blast a lot; a blast tips everything outward. A kill knocks the body off its feet the way it was hit, a blast's highest of all, and it

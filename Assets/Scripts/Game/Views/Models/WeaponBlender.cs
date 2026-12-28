@@ -215,7 +215,10 @@ namespace Arena
             CmPalms(p);  // (SpellMoves.cs)
             bool nj = NjOn(p);  // (a Ninja's own body carries it: NinjaMoves.cs)
             if (nj)
+            {
                 NjHold();
+                NjAltChain(p);  // (NinjaAlts.cs)
+            }
             foreach (var w in wpItems)
             {
                 Vector3 at = V3(w.At.x * mDir.X + w.At.y * mDir.Y, w.At.x * mSide.X + w.At.y * mSide.Y, w.At.z) / mU + V3(0f, 0f, MsHeldZ);
@@ -245,6 +248,7 @@ namespace Arena
             }
             pvJoin = p.Id + 1;
             MsEnd(MsHeroKey(p.Id, 2), body.Aim, 0);
+            pvJoin = 0;  // (nothing drawn, its weapon put away: what comes next isn't part of the body)
             WpEnd(keep);
             wpItems.Clear();
         }

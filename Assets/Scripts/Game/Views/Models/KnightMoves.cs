@@ -95,7 +95,6 @@ namespace Arena
                 b.By = null; b.Own = b.OwnFrom = 0f; b.Seen = false;
                 for (int i = 0; i < KtN; i++)
                     k.From[i] = k.Now[i] = set.Clips[0].At(i, 0f, 0f);
-                KmTurned(k.Now);
             }
             var m = KmMoveOf(p);
             m.Clip = Mathf.Clamp(m.Clip, 0, set.Clips.Length - 1);
@@ -105,7 +104,6 @@ namespace Arena
             {
                 var c = set.Clips[m.Clip];
                 System.Array.Copy(k.Now, k.From, KtN);
-                KmTurned(k.From);
                 System.Array.Copy(b.Held, b.HeldFrom, 6);
                 b.OwnFrom = b.Own;
                 k.Step = m.Clip; k.At = now; k.Stepped = !rests; k.Legs = c.End;
@@ -119,12 +117,6 @@ namespace Arena
             k.Clock = now; k.Aim = p.Aim; k.Disp = p.Disp;
             while (k.Path.Count > 0 && now - k.Path[0].T > KmLife)
                 k.Path.RemoveAt(0);
-        }
-
-        /// y and r are to its right in a clip, as its other channels are; KtBodyLean turns and rolls it to its left by them.
-        static void KmTurned(float[] v)
-        {
-            v[KtYaw] = -v[KtYaw]; v[KtRoll] = -v[KtRoll];
         }
 
         /// The pose `s` into the move: out of the last one, and back into the guard once its clip is over.
@@ -149,7 +141,6 @@ namespace Arena
                 v[i] = k.From[i] + (v[i] - k.From[i]) * into;
             }
             v[KtCrouch] += 0.4f * Mathf.Sin(now * 2.6f) * back;
-            KmTurned(v);
             b.Own = b.OwnFrom + ((own ? 1f - back : 0f) - b.OwnFrom) * into;
         }
 
@@ -225,9 +216,6 @@ namespace Arena
             }
         }
 
-        /// KtAt, whose y is to its left.
-        static Vector3 KmAt(float[] v, Player p, float u, Vector3 at) => KtAt(v, p.Disp, p.Aim, u, new Vector3(at.x, -at.y, at.z));
-
         /// The weapon and the hands on it, turned about `hold`.
         Vector3 KmGroup(Player p, KmBody b, KmSet set, int main, Vector3 hold, int apart, V2 dir, V2 side, float u, out Vector3 along)
         {
@@ -243,7 +231,7 @@ namespace Arena
                     tip = Mathf.Max(tip, Mathf.Max(at, far)); tail = Mathf.Max(tail, -at);
                 }
             // laid over the look: its bearing kept as the body turns under it
-            float spin = v[KtBlade] + v[KtYaw], tilt = v[KtBlade + 1];
+            float spin = v[KtBlade] - v[KtYaw], tilt = v[KtBlade + 1];
             Vector3 to = KmSpin(hold, spin) + KmSpin(KtV(v, KtHand), round + spin);
             float slide = 0f;
             if (own > 0f)
@@ -293,10 +281,10 @@ namespace Arena
             if (set.Plate != null)  // (its rim, top to bottom)
             {
                 b.Plate = to; b.Face = new Vector3(along.x, along.y, 0f).normalized; b.PlateAt = DrawnFrame;
-                KmSample(p, b, set, KmAt(v, p, u, to + along * 4f + new Vector3(0f, 0f, 13f)), KmAt(v, p, u, to + along * 4f - new Vector3(0f, 0f, 13f)));
+                KmSample(p, b, set, KtAt(v, p.Disp, p.Aim, u, to + along * 4f + new Vector3(0f, 0f, 13f)), KtAt(v, p.Disp, p.Aim, u, to + along * 4f - new Vector3(0f, 0f, 13f)));
             }
             else
-                KmSample(p, b, set, KmAt(v, p, u, to + along * (tip + slide)), KmAt(v, p, u, to + along * Mathf.Max(10f, tip + slide - set.Wide)));
+                KmSample(p, b, set, KtAt(v, p.Disp, p.Aim, u, to + along * (tip + slide)), KtAt(v, p.Disp, p.Aim, u, to + along * Mathf.Max(10f, tip + slide - set.Wide)));
             return to;
         }
 
@@ -315,7 +303,7 @@ namespace Arena
         {
             int lead = shield >= 0 ? shield : l;
             Vector3 hold = wpItems[lead].At, x = wpItems[lead].X;
-            float spin = v[TmBlade] + v[KtYaw], bearing = Mathf.Atan2(x.y, x.x) * Mathf.Rad2Deg + spin, tilt = v[TmBlade + 1];
+            float spin = v[TmBlade] - v[KtYaw], bearing = Mathf.Atan2(x.y, x.x) * Mathf.Rad2Deg + spin, tilt = v[TmBlade + 1];
             Vector3 to = KmSpin(hold, spin) + KmSpin(KtV(v, KtLeft), bearing);
             for (int n = 0; n < 2; n++)
             {

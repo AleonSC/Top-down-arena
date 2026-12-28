@@ -180,7 +180,7 @@ namespace Arena
             var was = b.Was;
             GfShown(b, KtClock - 0.012f, was);
             float u = p.Def.BodyR / 18f * MsHeroU;
-            V2.Axes(p.Aim, out V2 dir, out V2 side);
+            KtAxes(p.Aim, out V2 dir, out V2 side);
             Vector3 hand = KtV(v, KtHand), x = KtWay(v[KtBlade], v[KtBlade + 1]), o = hand - x * 13f;
             // its edge the way it cuts; at rest, down
             Vector3 cut = KtUnturn(v, KtTurn(v, hand + x * GfLong) - KtTurn(was, KtV(was, KtHand) + KtWay(was[KtBlade], was[KtBlade + 1]) * GfLong));

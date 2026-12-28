@@ -223,16 +223,7 @@ namespace Arena
             float free = w * (1f - b.Swing), body = w * (1f - 0.5f * b.Swing), legs = k.Stepped ? 1f - Mathf.Clamp01((now - k.At - k.Legs) / 0.12f) : 0f;
             var a = b.Add;
             var n = k.Now;
-            float left = -1f;  // (KtBodyLean turns it to its left by these)
-            if (KtMirrors(p))
-            {
-                left = 1f;
-                if (sword)  // (only the clips are in the mirror)
-                    KcMirror(v);
-                else if (b.Id == AbilityId.WarhornVolley)
-                    v[KtLeft + 1] *= -1f;  // (the horn isn't either)
-            }
-            a[KtYaw] = left * v[KtYaw] * w; a[KtRoll] = left * v[KtRoll] * body; a[KtPitch] = v[KtPitch] * body; a[KtUp] = v[KtUp] * body;
+            a[KtYaw] = v[KtYaw] * w; a[KtRoll] = v[KtRoll] * body; a[KtPitch] = v[KtPitch] * body; a[KtUp] = v[KtUp] * body;
             foreach (int i in KcBends)
                 a[i] = (v[i] - n[i]) * body;
             for (int i = KtFootR; i < KtFootL + 3; i++)
@@ -263,16 +254,6 @@ namespace Arena
             return k;
         }
         static readonly int[] KcBends = { KtCrouch, KtLean, KtTwist, KtSide };
-
-        static void KcMirror(float[] v)
-        {
-            v[KtYaw] *= -1f; v[KtTwist] *= -1f; v[KtSide] *= -1f;
-            for (int i = 0; i < 3; i++)
-            {
-                float r = v[KtFootR + i], way = i == 1 ? -1f : 1f;
-                v[KtFootR + i] = way * v[KtFootL + i]; v[KtFootL + i] = way * r;
-            }
-        }
 
         /// Excalibur: the whole body behind each swing of it, and up under a Judgement. How far it is into it.
         float KcSword(Player p, float[] v)

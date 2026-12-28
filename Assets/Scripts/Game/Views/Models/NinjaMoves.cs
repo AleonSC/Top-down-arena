@@ -36,6 +36,11 @@ namespace Arena
             public float Threw = -9f, Took = -9f, Gap, Snap = -9f;  // its newest throw, the one its body last made, the time between two, the needles' last snap
             public float Hook, Orbit = -1f;   // the Kusarigama's throw left, the Fuma Shuriken's last lash
             public bool Drawn;                // the Spirit Fan: that gust was drawn in
+            public AbilityId Keeps; public float Keep, Swept = -9f; public int Presses;  // (NinjaUltimates.cs)
+            // its Alt (NinjaAlts.cs): on, the move it's in is one, the throw was one; the Blast Ofuda out; the kunai's mark, and where it was itself
+            public bool AltOn, Alt, AltThrew, Charm;
+            public float AltKeep, AltFor, CharmAt = -9f, MarkAt = -9f;
+            public Effect AltFx; public V2 Mark, MarkBy;
         }
         readonly Dictionary<int, NjBody> njBodies = new Dictionary<int, NjBody>();
 
@@ -139,7 +144,7 @@ namespace Arena
             {
                 // wound right round, and let go like a discus
                 "h 0 4 22 24,.12 -14 22 22,.17 -17 20 24,.27 16 20 27,.31 26 6 28,.38 14 -16 34,.6 -4 17 32|b 0 60 0,.15 130 -10,.27 40 0,.31 0 5,.38 -70 20,.6 130 40|l 0 12 -8 28,.12 20 -4 27,.27 -8 -20 26,.38 -14 -16 24,.6 18 -6 26"
-                    + "|y 0 0,.12 -34,.16 -40,.31 360|u .15 0,.22 6,.31 0|c 0 7,.14 10,.22 3,.31 11,.6 8|n 0 14,.14 20,.31 34,.6 18|w 0 20,.14 46,.31 -34,.6 34|s 0 0,.14 10,.31 -10,.6 0"
+                    + "|y 0 0,.12 34,.16 40,.31 -360|u .15 0,.22 6,.31 0|c 0 7,.14 10,.22 3,.31 11,.6 8|n 0 14,.14 20,.31 34,.6 18|w 0 20,.14 46,.31 -34,.6 34|s 0 0,.14 10,.31 -10,.6 0"
                     + "|R 0 -6 13,.14 -10 13,.22 -2 9 5,.31 -14 11 0,.6 -13 9|L 0 6 -13,.14 8 -13 2,.22 4 -9 6,.31 15 -11 0,.6 12 -7",
                 // the Orbit stance: the star lashed out across, and back
                 "h 0 -6 22 32,.04 -8 22 32,.13 26 8 28,.22 18 -14 27,.4 -4 18 32|b 0 120 20,.13 0 0,.22 -70 -10,.4 140 40|l 0 16 -6 28,.13 -8 -18 25,.4 17 -6 26|c 0 7,.04 6,.13 10.5,.4 7|n 0 8,.04 2,.13 32,.4 13|w 0 44,.04 52,.13 -34,.22 -38,.4 34|s 0 0|R 0 -13 9,.13 -15 9,.4 -14 8|L 0 11 -6 2,.13 15 -7 0,.4 12 -6",
@@ -180,7 +185,7 @@ namespace Arena
                 "B 0 -16 -22,.1 14 24,.2 8 16|E 0 -5,.1 3|c 0 4,.1 2|n 0 16,.1 6|w 0 30,.1 -34,.2 -26|s 0 8,.1 -8|u 0 0|R 0 -8 5 0,.1 -10 4 3|L 0 8 -5 0|l 0 0 0 0",
                 "B 0 -16 22,.1 14 -24,.2 8 -16|E 0 -5,.1 3|c 0 4,.1 2|n 0 16,.1 6|w 0 -30,.1 34,.2 26|s 0 -8,.1 8|u 0 0|R 0 8 5 0|L 0 -8 -5 0,.1 -10 -4 3",
                 "B 0 -20 0,.12 16 0,.24 12 0|E 0 4,.12 -3|c 0 0,.06 -2,.12 7,.24 6|n 0 -10,.06 -16,.12 34,.24 26|w 0 0|u .02 0,.07 7,.12 0|R 0 -4 4 4,.12 -11 6 0|L 0 6 -4 9,.12 13 -5 0",
-                "B 0 0 10,.18 0 -10,.36 0 0|E 0 0,.1 6,.3 0|c 0 2,.05 6,.14 -2,.36 3|n 0 6|w 0 0|r 0 0,.18 10,.36 0|u .04 0,.16 14,.24 13,.36 0|R 0 0 2 0,.12 -3 3 6,.24 3 2 8,.36 0 3 0|L 0 5 -4 8,.12 9 -7 13,.24 -9 -7 13,.36 -5 -4 0",
+                "B 0 0 10,.18 0 -10,.36 0 0|E 0 0,.1 6,.3 0|c 0 2,.05 6,.14 -2,.36 3|n 0 6|w 0 0|r 0 0,.18 -10,.36 0|u .04 0,.16 14,.24 13,.36 0|R 0 0 2 0,.12 -3 3 6,.24 3 2 8,.36 0 3 0|L 0 5 -4 8,.12 9 -7 13,.24 -9 -7 13,.36 -5 -4 0",
                 "B 0 12 0,.12 -16 0,.3 -12 0|E 0 -4,.12 6|c 0 7,.12 -2,.3 -1|n 0 34,.12 -16,.3 -10|w 0 0|u .06 0,.14 6,.24 0|R 0 -4 4 0|L 0 6 -4 0,.12 8 -3 12,.3 7 -3 11,.42 3 -4 9",
             },
             [WeaponId.Kusarigama] = new NjMove[]
@@ -194,7 +199,7 @@ namespace Arena
                 // slash: up from the floor; jab: the long bow; spin: off the ground, a leg flung round
                 "B 0 -10 -26,.05 -12 -30,.14 10 26,.3 4 8|E 0 -4,.05 -6,.14 4,.3 0|c 0 9,.05 11,.14 5,.32 7|n 0 24,.05 30,.14 10,.32 12|w 0 26,.05 34,.14 -34,.32 28|s 0 8,.14 -10,.32 -4|R 0 -10 12,.14 -12 12,.32 -13 9|L 0 9 -12,.05 10 -12 3,.14 14 -12 0,.32 12 -7",
                 "B 0 -6 0,.05 -10 0,.11 6 0,.3 2 0|E 0 2,.11 -5,.3 -2|c 0 5,.05 4,.11 12,.2 11,.3 8|n 0 4,.05 -10,.11 38,.2 34,.32 14|w 0 30,.05 44,.11 -38,.2 -34,.32 28|R 0 -10 11,.11 -18 9,.32 -14 9|L 0 8 -10,.06 13 -9 5,.11 19 -8 0,.32 13 -7 0",
-                "B 0 0 -10,.12 0 14,.3 0 -14,.45 0 0|E 0 -4,.12 5,.3 5,.45 0|c 0 8,.06 11,.16 0,.28 0,.4 11,.7 7|n 0 20,.16 8,.28 14,.4 26,.7 13|w 0 0,.4 0,.7 38|r 0 0,.16 -14,.28 14,.4 0|u .06 0,.18 17,.26 16,.38 0"
+                "B 0 0 -10,.12 0 14,.3 0 -14,.45 0 0|E 0 -4,.12 5,.3 5,.45 0|c 0 8,.06 11,.16 0,.28 0,.4 11,.7 7|n 0 20,.16 8,.28 14,.4 26,.7 13|w 0 0,.4 0,.7 38|r 0 0,.16 14,.28 -14,.4 0|u .06 0,.18 17,.26 16,.38 0"
                     + "|R 0 -4 12 0,.12 -2 8 5,.18 4 17 12,.28 -4 17 12,.4 -6 14 0,.7 -13 9 0|L 0 4 -12 0,.12 2 -7 6,.18 0 -5 10,.28 1 -5 10,.4 6 -14 0,.7 12 -7 0",
             },
             [WeaponId.Nodachi] = new NjMove[]
@@ -210,9 +215,9 @@ namespace Arena
             [WeaponId.Nunchaku] = new NjMove[]
             {
                 "B 0 -10 0,.1 14 0,.3 4 0|E 0 8,.05 10,.1 0|c 0 3,.05 1,.1 9,.3 6|n 0 -6,.05 -12,.1 38,.3 28|w 0 34,.05 42,.1 -34,.3 -10|R 0 -9 7,.1 -14 7,.3 -9 7|L 0 7 -6,.05 9 -6 5,.1 15 -6 0,.3 8 -7",
-                "B 0 6 24,.05 8 28,.14 -8 -24,.32 0 0|E 0 -3,.14 4,.32 0|c 0 7,.05 9,.14 3,.32 6|n 0 34,.14 4,.32 26|w 0 -36,.05 -44,.14 40,.32 10|r 0 0,.14 10,.32 0|R 0 8 7 0,.08 12 8 10,.14 19 6 20,.2 14 7 12,.3 -8 8 0|L 0 -4 -5 0,.3 6 -7 0",
+                "B 0 6 24,.05 8 28,.14 -8 -24,.32 0 0|E 0 -3,.14 4,.32 0|c 0 7,.05 9,.14 3,.32 6|n 0 34,.14 4,.32 26|w 0 -36,.05 -44,.14 40,.32 10|r 0 0,.14 -10,.32 0|R 0 8 7 0,.08 12 8 10,.14 19 6 20,.2 14 7 12,.3 -8 8 0|L 0 -4 -5 0,.3 6 -7 0",
                 "B 0 0 20,.12 0 -20,.25 0 20,.38 0 -20,.5 0 0|E 0 2|c 0 6,.12 4,.25 7,.38 4,.5 7|n 0 26|w 0 30,.12 -30,.25 30,.38 -30,.5 0|s 0 10,.12 -10,.25 10,.38 -10,.5 0|R 0 -6 7,.25 6 8 0,.5 -9 7|L 0 6 -7,.25 -6 -8 0,.5 8 -7",
-                "B 0 0 0,.35 -24 0,.44 20 0,.75 4 0|E 0 4,.35 16,.44 -5,.75 0|c 0 8,.12 11,.3 -2,.44 12,.6 10,.75 7|n 0 24,.3 -28,.44 52,.6 40,.75 30|w 0 0|y .12 0,.36 360|u .1 0,.25 20,.36 16,.44 0"
+                "B 0 0 0,.35 -24 0,.44 20 0,.75 4 0|E 0 4,.35 16,.44 -5,.75 0|c 0 8,.12 11,.3 -2,.44 12,.6 10,.75 7|n 0 24,.3 -28,.44 52,.6 40,.75 30|w 0 0|y .12 0,.36 -360|u .1 0,.25 20,.36 16,.44 0"
                     + "|R 0 -6 7 0,.12 -6 7 0,.25 -8 4 12,.35 -9 4 13,.44 -12 9 0|L 0 6 -7 0,.12 6 -7 0,.25 -2 -4 13,.35 -6 -4 13,.44 11 -9 0",
             },
         };
@@ -239,12 +244,12 @@ namespace Arena
             // DPS
             [AbilityId.ShadowStep] = "l 0 12 0 33,.05 12 1 36,.2 12 1 36|g 0 1|c 0 6,.1 9|n 0 20|w 0 40|h 0 -10 9 20|b 0 170 0",  // (gone at once)
             [AbilityId.Vanish] = "l 0 10 -4 26,.05 12 1 36,.42 12 1 36,.55 14 -6 20|g 0 1,.45 1,.5 0|h 0 -8 14 20,.08 -4 22 14,.5 -4 22 14|b 0 170 -30|c 0 4,.06 9.5,.42 9.5,.55 8|n 0 20,.06 34,.42 34|w 0 10,.06 40,.42 40,.55 24|y 0 0|R 0 -9 7,.06 -9 9 0,.42 -9 9|L 0 8 -7,.06 9 -7 0,.42 9 -7",
-            [AbilityId.BladeFan] = "h 0 6 -10 28,.07 4 -12 30,.13 2 26 33,.38 0 26 31,.5 -8 16 27|b 0 -100 0,.13 90 0|l 0 6 10 26,.07 4 12 24,.13 2 -26 33,.38 0 -26 31,.5 12 -10 12|y 0 0,.05 -20,.24 700,.28 720|u .03 0,.12 14,.18 13,.27 0"
+            [AbilityId.BladeFan] = "h 0 6 -10 28,.07 4 -12 30,.13 2 26 33,.38 0 26 31,.5 -8 16 27|b 0 -100 0,.13 90 0|l 0 6 10 26,.07 4 12 24,.13 2 -26 33,.38 0 -26 31,.5 12 -10 12|y 0 0,.05 20,.24 -700,.28 -720|u .03 0,.12 14,.18 13,.27 0"
                 + "|c 0 7,.05 10,.12 -1,.27 9,.42 9|n 0 26,.12 0,.27 26,.42 34|w 0 0|R 0 -4 5 0,.12 -3 3 5,.27 -7 10 0,.42 -9 9 0|L 0 4 -5 0,.12 5 -4 11,.27 8 -10 0,.42 9 -8 0",
             [AbilityId.SenbonSeekers] = "e 0 0,.03 1,.4 1,.5 0|h 0 10 3 30,.05 11 1.5 33,.17 11 1.5 33,.23 -8 23 40,.42 -8 23 38,.52 -8 14 26|b 0 90 70|l 0 10 -3 30,.05 11 -1.5 33,.17 11 -1.5 33,.23 -8 -23 40,.42 -8 -23 38,.52 14 -9 8|g 0 2,.17 2,.2 0"
                 + "|c 0 4,.05 6,.17 7,.23 3,.42 5,.52 8|n 0 14,.17 20,.23 -14,.42 -6,.52 40|w 0 0|R 0 -7 6,.23 -6 8|L 0 6 -6,.23 6 -8",
             [AbilityId.DeathLotus] = "e 0 0,.03 1,.55 1,.65 0|h 0 10 3 30,.05 11 1.5 34,.09 11 3 30,.13 11 1.5 35,.17 11 3 30,.21 11 1.5 35,.34 11 1.5 35,.42 0 25 36,.6 0 25 34|b 0 90 80|l 0 10 -3 30,.05 11 -1.5 34,.09 11 -3 32,.13 11 -1.5 35,.17 11 -3 32,.21 11 -1.5 35,.34 11 -1.5 35,.42 0 -25 36,.6 0 -25 34|g 0 2,.34 2,.4 0"
-                + "|u .3 0,.42 16,.55 16,.72 0|c 0 7,.3 10,.42 -2,.6 -1,.74 9|n 0 20,.34 26,.42 -12,.6 -6,.74 36|w 0 0|y .34 0,.6 360|R 0 -6 7 0,.42 -3 4 5,.72 -10 8 0|L 0 6 -7 0,.42 5 -4 11,.72 9 -8 0",
+                + "|u .3 0,.42 16,.55 16,.72 0|c 0 7,.3 10,.42 -2,.6 -1,.74 9|n 0 20,.34 26,.42 -12,.6 -6,.74 36|w 0 0|y .34 0,.6 -360|R 0 -6 7 0,.42 -3 4 5,.72 -10 8 0|L 0 6 -7 0,.42 5 -4 11,.72 9 -8 0",
             // Tank
             [AbilityId.ShadowClone] = "e 0 0,.04 1,.4 1,.5 0|h 0 12 4 28,.05 13 2 33,.3 13 2 33,.36 24 12 29,.46 22 13 28,.6 -4 18 32|b 0 90 80|l 0 12 -4 28,.05 13 -1 33,.3 13 -1 33,.36 24 -12 29,.46 22 -13 28,.6 18 -6 27|g 0 2,.3 2,.33 0|c 0 7,.05 9,.3 10,.36 9,.6 7|n 0 10,.3 10,.36 30,.5 22,.6 13|w 0 0,.46 0,.6 40|R 0 -8 12 3,.08 1 17 0,.46 1 17,.6 -13 9|L 0 8 -10 3,.08 1 -17 0,.46 1 -17,.6 12 -7",
             [AbilityId.SmokeBomb] = "h 0 6 16 40,.05 2 16 53,.1 15 13 20,.13 17 12 9,.3 15 13 12,.48 -4 18 31|b 0 60 60,.13 0 -60|e 0 .0,.03 1,.34 1,.45 0|l 0 12 -10 30,.1 8 -20 34,.13 12 -3 37,.34 12 -3 37,.48 18 -6 27|g 0 0,.1 0,.13 1,.34 1,.4 0"
@@ -255,8 +260,8 @@ namespace Arena
             [AbilityId.ThousandClones] = "e 0 0,.04 1,.7 1,.8 0|h 0 12 4 28,.05 12 2 34,.1 13 4 28,.15 12 2 34,.2 13 4 28,.25 12 2 35,.7 12 2 35,.85 -4 18 32|b 0 90 80|l 0 12 -4 28,.05 12 -1 34,.1 13 -4 30,.15 12 -1 34,.2 13 -4 30,.25 12 -1 35,.7 12 -1 35,.85 18 -6 27|g 0 2,.7 2,.74 0"
                 + "|c 0 7,.25 5,.3 11,.7 11,.85 7|n 0 10,.25 0,.3 20,.7 16,.85 13|w 0 0,.7 0,.85 40|R 0 -6 13 3,.08 2 14.5 0,.25 2 15 8,.3 1 18 0,.7 1 18,.85 -13 9|L 0 6 -11 3,.08 2 -14.5 0,.3 1 -16,.7 1 -16,.85 12 -7",
             // Healer
-            [AbilityId.HealingDash] = "h 0 12 14 30,.06 -6 23 34,.4 -9 21 31|b 0 60 20|l 0 12 -4 30,.06 -6 -23 34,.4 -9 -21 31|y 0 0,.04 0,.26 360|u .02 0,.12 11,.26 1|c 0 4,.12 -2,.3 0|n 0 20,.12 4,.3 18|w 0 0|R 0 0 2 0,.12 0 1.5 1,.3 0 1.5 0|L 0 4 -4 8,.12 -9 -4 14,.3 -8 -4 8",
-            [AbilityId.Substitution] = "e 0 0,.03 1|h 0 11 3 32,.05 11 1.5 34,.3 11 1.5 34|b 0 90 80|l 0 11 -3 32,.05 11 -1.5 34,.3 11 -1.5 34|g 0 2,.3 2,.36 0|y 0 0,.3 360|u 0 0,.12 9,.3 .6|c 0 1|n 0 8|w 0 0|R 0 1 1.5 0|L 0 2 -3 7",
+            [AbilityId.HealingDash] = "h 0 12 14 30,.06 -6 23 34,.4 -9 21 31|b 0 60 20|l 0 12 -4 30,.06 -6 -23 34,.4 -9 -21 31|y 0 0,.04 0,.26 -360|u .02 0,.12 11,.26 1|c 0 4,.12 -2,.3 0|n 0 20,.12 4,.3 18|w 0 0|R 0 0 2 0,.12 0 1.5 1,.3 0 1.5 0|L 0 4 -4 8,.12 -9 -4 14,.3 -8 -4 8",
+            [AbilityId.Substitution] = "e 0 0,.03 1|h 0 11 3 32,.05 11 1.5 34,.3 11 1.5 34|b 0 90 80|l 0 11 -3 32,.05 11 -1.5 34,.3 11 -1.5 34|g 0 2,.3 2,.36 0|y 0 0,.3 -360|u 0 0,.12 9,.3 .6|c 0 1|n 0 8|w 0 0|R 0 1 1.5 0|L 0 2 -3 7",
             [AbilityId.SpiritWard] = "e 0 0,.03 1,.42 1,.52 0|h 0 10 2 38,.06 10 2 40,.14 26 5 28,.4 25 6 28,.54 13 15 33|b 0 90 40|l 0 10 -2 38,.06 10 -2 40,.14 26 -5 28,.4 25 -6 28,.54 -5 -24 40|g 0 2,.06 2,.09 0|c 0 0,.14 7,.4 6,.54 -1|n 0 -8,.06 -12,.14 32,.4 26,.54 3|w 0 0"
                 + "|R 0 0 2 0,.06 -4 3 0,.14 -13 6 0,.4 -12 6 0,.54 0 1.5 0|L 0 4 -4 8,.06 7 -4 12,.14 13 -6 0,.4 12 -6 0,.54 5 -4 10.5",
             [AbilityId.ChakraReserves] = "e 0 0,.03 1,.6 1,.7 0|h 0 11 3 28,.06 11 1.2 29,.44 11 1.2 30,.52 0 22 42,.64 2 21 40|b 0 90 80|l 0 11 -3 28,.06 11 -1.2 29,.44 11 -1.2 30,.52 0 -22 42,.64 2 -21 40|g 0 2,.44 2,.48 0|u 0 .6,.14 9,.44 11,.56 12,.72 .6|c 0 0|n 0 10,.06 16,.44 14,.52 -12,.7 3|w 0 0"
@@ -295,14 +300,13 @@ namespace Arena
             float gap = now - b.Threw;
             if (gap >= 0f && gap < 0.05f)
                 return;  // (the same volley)
+            b.AltThrew = s.Kind == Defs.BloodNeedle || s.Kind == Defs.BlastOfudaShot;
             if (gap < 0f || gap > 2.2f * p.Weapon.FireInterval)
                 b.Gap = 0f;
-            else
+            else if (!b.AltThrew)
                 b.Gap = b.Gap > 0f && Mathf.Abs(gap - b.Gap) < 0.35f * b.Gap ? (gap + b.Gap) * 0.5f : gap;
             b.Threw = now;
             b.Drawn = fan && s.Vel.Dot(from) < 0f;
-            if (s.Kind == Defs.BloodNeedle)
-                b.Snap = -9f;  // (three at once: always the whole throw)
         }
 
         /// Which of its throws one leaving the hand at `when` is.
@@ -390,8 +394,9 @@ namespace Arena
             age = cast == null ? 0f : cast.T;
             if (cast == null || cast == b.Cast || cast.T > 0.15f)
                 return null;
-            b.Cast = cast;
-            return NjCasts.TryGetValue((AbilityId)(int)cast.Pos2.Y, out var move) ? move.Clip : null;
+            b.Cast = cast; b.Presses = 0;
+            var id = (AbilityId)(int)cast.Pos2.Y;
+            return NjCasts.TryGetValue(id, out var move) ? move.Clip : NjUlts.TryGetValue(id, out move) ? move.Clip : null;  // (NinjaUltimates.cs)
         }
 
         // --- Its pose now ----------------------------------------------------------------------------------------------------------
@@ -403,7 +408,7 @@ namespace Arena
             int role = Mathf.Min((int)p.Role, 2);
             bool swung = NjSwung(p), fresh = dt > 0.2f || dt < 0f;
             if (dt < 0f)
-                b.Threw = b.Took = b.Snap = now - 9f;  // (the clock began again)
+                b.Threw = b.Took = b.Snap = b.CharmAt = b.MarkAt = now - 9f;  // (the clock began again)
             if (fresh)
             {
                 b.Kind = 0; b.Wound = 0f; b.At = b.Set = now - 9f;
@@ -443,6 +448,8 @@ namespace Arena
             }
             else if (role == 0)
                 v[KtUp] += 2.5f * rise;
+            float keep = NjKeep(p, b, now, fresh ? 1f : dt, v);  // (an ultimate it is in: NinjaUltimates.cs)
+            float alt = NjAltKeep(p, b, now, fresh ? 1f : dt, v);  // (its Alt: NinjaAlts.cs)
 
             // something begins? (nothing for a lone figure in a menu)
             int kind = 0;
@@ -461,10 +468,19 @@ namespace Arena
                 {
                     kind = 2; at = now - called;
                 }
-                if (NjFire.TryGetValue(p.Weapon.Id, out var moves) && NjBegan(p, b, now, out int i, out float age) && kind == 0
-                    && !(b.Kind == 2 && now - b.At < b.Clip.End) && !(b.Kind == 3 && now - b.At < DodgeMove))
+                else if ((clip = NjPressed(p, b, out called)) != null)
                 {
-                    kind = 1; clip = moves[i].Clip; at = now - age;
+                    kind = 2; at = now - called;
+                }
+                bool busy = kind != 0 || b.Kind == 2 && now - b.At < b.Clip.End || b.Kind == 3 && now - b.At < DodgeMove;
+                var other = NjAltBegan(p, b, now, fresh, out float since);
+                if (other != null && !busy)
+                {
+                    kind = 1; clip = other; at = now - since; b.Alt = true;
+                }
+                if (NjFire.TryGetValue(p.Weapon.Id, out var moves) && NjBegan(p, b, now, out int i, out float age) && !busy && kind == 0)
+                {
+                    kind = 1; clip = moves[i].Clip; at = now - age; b.Alt = false;
                 }
             }
             var n = b.K.Now;
@@ -503,10 +519,11 @@ namespace Arena
             bool feet = b.Kind != 0 && b.Clip.T[KtFootR] != null;
             act = Mathf.Max(act, wound);
             float legs = feet ? act * (b.Kind == 3 ? 1f : 1f - 0.92f * b.Run) : 0f;
-            legs = Mathf.Max(legs, air);
+            legs = Mathf.Max(legs, Mathf.Max(air, Mathf.Max(keep, alt) * (1f - 0.92f * b.Run)));
             b.Legs = legs = fresh ? legs : b.Legs + (legs - b.Legs) * (1f - Mathf.Exp(-dt * 45f));
-            b.HandL = !swung ? 1f : b.Kind == 2 && b.Clip.T[KtLeft] != null ? act : 0f;  // (in a Dodge both hands stay on what it swings)
-            b.HandR = !swung ? 1f : Mathf.Clamp01(n[KtCut]);
+            float loose = NjAltHands(p, b, now, act);
+            b.HandL = !swung ? 1f : Mathf.Max(Mathf.Max(keep, p.Weapon.Id == WeaponId.Kusarigama ? Mathf.Max(alt, loose) : loose), b.Kind == 2 && b.Clip.T[KtLeft] != null ? act : 0f);  // (in a Dodge both hands stay on what it swings)
+            b.HandR = !swung ? 1f : Mathf.Max(Mathf.Clamp01(n[KtCut]), p.Weapon.Id == WeaponId.BoStaff ? loose : 0f);
             b.K.Legs = 0.45f; b.K.Stepped = legs > 0.01f; b.K.At = now - 0.45f - 0.12f * (1f - legs);
             b.K.Clock = now;
             return b;
@@ -618,9 +635,16 @@ namespace Arena
                 x = away > 0.5f ? new Vector3(0.2f, x.y, x.x).normalized : way;
                 return true;
             }
-            if (away > 0.5f && (p.Weapon.Id == WeaponId.TwinTessen || part == "ChainLink" || part == "KusariWeight"))
-                return false;  // (fans up the sleeves, a chain wound up)
+            if (away > 0.5f && (p.Weapon.Id == WeaponId.TwinTessen || arm == 0 && p.Weapon.Id == WeaponId.Nunchaku || part == "ChainLink" || part == "KusariWeight"))
+                return false;  // (fans up the sleeves, nunchaku in the belt, a chain wound up)
+            if (njWhirls && (part == "ChainLink" || part == "KusariWeight"))
+            {
+                NjWhirled(v, ref at, ref x);  // (NinjaAlts.cs)
+                return true;
+            }
             NjTip(v, ref at, ref x);
+            if (b.Alt && b.Kind == 1)
+                at.x = Mathf.Min(at.x, NjAltOf(p).Reach);  // (no further than its arms)
             if (arm > 0 && b.HandR > 0f)
             {
                 at = Vector3.Lerp(at, KtV(v, KtHand), b.HandR);

@@ -22,7 +22,7 @@ namespace Arena
             bool leaping = !p.Downed && LeapHeight(p, out leapH);  // the Knight's Leap Slam (LeapSlamLook.cs)
             if (p.Downed)
                 col = new Rgba(0.45f, 0.45f, 0.5f);
-            else if (!leaping && p.InvulnT > 0f && MathX.Fmod(t, 0.12f) < 0.06f)
+            else if (!leaping && p.InvulnT > 0f && !NjSteady(p) && MathX.Fmod(t, 0.12f) < 0.06f)
                 col = col.WithAlpha(0.35f);
             if (p.Flash > 0f)
                 col = Rgba.White;
@@ -65,6 +65,8 @@ namespace Arena
                         RoleGlow(p.Disp, r, role);
                     Circle(p.Disp, r, p.Flash > 0f ? Rgba.White.WithAlpha(0.25f * col.A) : role.WithAlpha(0.14f * col.A), 28);
                     Arc(p.Disp, r, 2.2f, p.Flash > 0f ? Rgba.White : role.WithAlpha(0.6f * col.A), 28);
+                    if (Pv3D && !preview)
+                        DrawOniFlames(p, t);  // Oni Mask's flames (OniMaskLook.cs)
                     FootEnd();
                 }
                 V2 groundAt = p.Disp;
@@ -119,6 +121,7 @@ namespace Arena
                     if (!golem)
                         DrawColossus(p, t, col.A);  // the rise: rocks gathering onto you (StoneColossusLook.cs)
                     DrawGolemGather(p, modelR, t, col.A);  // Blood Golem's gather: coats piling onto you (BloodGolemLook.cs)
+                    NjGongMallet(p, col.A);  // the Five Shadow Gong's mallet (NinjaUltimates.cs)
                     DrawOniMask(p, t, col.A);  // Oni Mask on the head and its timer ring (OniMaskLook.cs)
                     DrawJuggernaut(p, modelR, t, col.A);  // the Juggernaut Suit's plates (JuggernautLook.cs)
                     DrawDebtRing(p, modelR, t, col.A);  // Blood Debt and Arterial Spray: any class can have them (Wildcard)

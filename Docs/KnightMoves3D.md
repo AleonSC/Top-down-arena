@@ -33,10 +33,9 @@ Status: **built** (Dec 2026). Drawing only: hits, reach, timing and damage are w
   the way the weapon points to itself. The body goes to `BmHero`; the wake is `KmTrails`.
 - `Game/Views/Models/KnightClips.cs`: the nine weapons' clips, and which is playing (`KmMoveOf`).
 - `Game/Views/Models/KnightCasts.cs`: the casts (`KcCasts`), laid over whatever pose the weapon gave (`KcLay`), and Excalibur in the hands (`KcSword`).
-- `KtMirrors` (`KatanaMoves.cs`): the three weapons whose clips are mirrored; the body is mirrored with them.
+- `KtAxes` (`KatanaMoves.cs`): the frame every pose is in, y to the figure's right, for the weapon, the arms, the feet and the trail alike.
 - Clips: `NJKIT=Knight Tools/Preview/ninja.sh 5,2,95 a=fire:Halberd b=alt:Lance c=cast:SiegeBell/Warhammer`.
 
 ## Not built
 
 - A stand, run and dodge of each role's own, as the Ninja has.
-- The Katana (a Ninja's) has the same mirrored body as the three above had: it can take the same fix (`KtMirrors`).
