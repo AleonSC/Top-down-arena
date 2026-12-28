@@ -82,14 +82,15 @@ namespace Arena
             var chest = hips.Turn(V3(0f, 0f, 18.5f), lean, twist * 0.65f - 0.14f * swing * amt - turned, 0.2f * pullSide, V3(0f, 0f, breath));
             var head = chest.Turn(V3(0f, 0f, 36f), -lean * 0.8f, -twist, 0.04f * mv.Y * amt + 0.13f * heroBrace);
             var kt = KtOf(p);  // (the Katana's moves: KatanaMoves.cs)
-            float ktLegs = kt == null || !kt.Stepped ? 0f : 1f - Mathf.Clamp01((KtClock - kt.At - kt.Legs) / 0.12f);
+            float ktLegs = kt == null || !kt.Stepped ? 0f : kt.LegsOn * (1f - Mathf.Clamp01((KtClock - kt.At - kt.Legs) / 0.12f));
             if (kt != null)
             {
-                float bend = kt.Now[KtLean] * Mathf.Deg2Rad, turn = kt.Now[KtTwist] * Mathf.Deg2Rad;
-                lean = 0.5f * bend + 0.05f * mv.X * amt;
-                hips = bmRoot.Turn(V3(0f, 0f, 17.5f), 0.5f * bend, 0.7f * turn, -kt.Now[KtSide] * Mathf.Deg2Rad, V3(0f, 0f, bob * (1f - ktLegs) - kt.Now[KtCrouch]));
-                chest = hips.Turn(V3(0f, 0f, 18.5f), lean, 0.3f * turn, 0f, V3(0f, 0f, breath));
-                head = chest.Turn(V3(0f, 0f, 36f), -bend * 0.75f, -turn * 0.85f, kt.Now[KtSide] * 0.7f * Mathf.Deg2Rad);
+                float bend = kt.Now[KtLean] * Mathf.Deg2Rad, turn = kt.Now[KtTwist] * Mathf.Deg2Rad, loose = kt.Loose, sway = loose * swing * amt;
+                float look = kt.Heads ? kt.Now[TmBlade] * Mathf.Deg2Rad : 0f, up = kt.Heads ? kt.Now[TmBlade + 1] * Mathf.Deg2Rad : 0f;
+                lean = 0.5f * bend + (0.05f + 0.05f * loose) * mv.X * amt;
+                hips = bmRoot.Turn(V3(0f, 0f, 17.5f), 0.5f * bend + 0.04f * loose * mv.X * amt, 0.7f * turn + 0.10f * sway + loose * turned, -kt.Now[KtSide] * Mathf.Deg2Rad - 0.06f * loose * mv.Y * amt, V3(0f, 0f, bob * (1f - ktLegs) - kt.Now[KtCrouch]));
+                chest = hips.Turn(V3(0f, 0f, 18.5f), lean, 0.3f * turn - 0.14f * sway - loose * turned, 0f, V3(0f, 0f, breath));
+                head = chest.Turn(V3(0f, 0f, 36f), -bend * 0.75f - up, -turn * 0.85f + look, kt.Now[KtSide] * 0.7f * Mathf.Deg2Rad);
             }
 
             // legs
@@ -199,7 +200,10 @@ namespace Arena
                 BmStream(g.ScarfT, chest, trail * 1.4f, 1.6f + amt, t + p.Id);
                 bmTint = Rgba.White;
             }
+            Vector3 brow = V3(0f, 0f, 47f);
+            heroHalo = kt != null && kt.Heads ? head.At(brow) - brow - V3(0f, 0f, bob + breath) : Vector3.zero;  // (stooping, it goes with the head)
             MsHeroAura(p, p.Kit, role, bob + breath, t);
+            heroHalo = Vector3.zero;
             return true;
         }
 
