@@ -104,7 +104,8 @@ Knights fight up close. Holding fire **swings** instead of shooting: each swing 
 through, and bosses' red aimed shots always do. Knights have 105% health plus **Chainmail**: a 15-point shield that
 works like Ironhide (it takes half of every hit and refills at 25 a second 3 s after the last one; on a Tank Knight it
 adds to Ironhide for 40, and Shared Plating doesn't halve it). Their **parry shield** is 30% wider and sticks out
-32 px instead of 20.
+32 px instead of 20. In the 3D view every swing, Alt and ability moves the whole body
+([`Docs/KnightMoves3D.md`](Docs/KnightMoves3D.md)).
 
 | | Weapons | 1st abilities | Ultimate |
 |---|---|---|---|

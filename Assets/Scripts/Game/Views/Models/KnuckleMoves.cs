@@ -232,7 +232,7 @@ namespace Arena
         {
             Vector3 at = KtV(v, s > 0 ? KtHand : KtLeft), sh;
             if (wpBodies.TryGetValue(p.Id, out var b))
-                sh = s > 0 ? b.R : b.L;
+                sh = s > 0 ? new Vector3(b.L.x, -b.L.y, b.L.z) : new Vector3(b.R.x, -b.R.y, b.R.z);  // (KtMirrors)
             else
                 sh = new Vector3(0f, 10.4f * s, 31.5f);
             Vector3 d = at - sh;
@@ -290,7 +290,7 @@ namespace Arena
                 wpHot = hot > 0.02f ? (gold ? KnSun : KnBlue).Mix(Rgba.White, (gold ? 0.4f : 0.75f) * hot).WithAlpha(1f) : default(Rgba);
                 var g = WpFind("Gauntlet", wpP.Kit);
                 if (g != null)
-                    wpItems.Add(new WpItem { G = g, At = KtArena(new Vector3(fist.x, fist.y, fist.z - MsHeldZ), dir, side) * u, X = KtArena(way, dir, side), Roll = -0.6f * s, Px = u * KnBig, Sx = 1f, A = 1f, Mirror = s < 0, Tint = Rgba.White, Hot = wpHot });
+                    wpItems.Add(new WpItem { G = g, At = KtArena(new Vector3(fist.x, fist.y, fist.z - MsHeldZ), dir, side) * u, X = KtArena(way, dir, side), Roll = -0.6f * s, Px = u * KnBig, Sx = 1f, A = 1f, Mirror = s > 0, Tint = Rgba.White, Hot = wpHot });
                 wpHot = default(Rgba);
                 KnTrailAdd(b, s > 0 ? 0 : 1, trail, lit);
             }
