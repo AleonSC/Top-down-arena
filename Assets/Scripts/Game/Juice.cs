@@ -269,6 +269,8 @@ namespace Arena
             armVis.Clear();  // IronArmadilloLook.cs
             ironBroke.Clear(); ironSeen.Clear();  // IronhideLook.cs
             katanaBladeAng.Clear();  // KatanaLook.cs
+            ktBodies.Clear(); knBodies.Clear(); bearBodies.Clear(); bearMarks.Clear();  // KatanaMoves.cs, TwinMoves.cs, KnuckleMoves.cs, BearMoves.cs
+            fangViews.Clear();  // TwinBladesLook.cs
             standVis.Clear();  // LastStandLook.cs
             cycles.Clear();  // LightCycleTrail.cs
             mfDisp.Clear();  // MammothFallLook.cs
@@ -467,6 +469,7 @@ namespace Arena
         /// Called at the start of DrawWorld: catches up with what happened since the last frame.
         void UpdateJuice()
         {
+            juiceSalt = pwSalt;
             TickWalks();  // everyone's steps (Footsteps.cs)
             if (!fxOn)
             {
@@ -478,7 +481,7 @@ namespace Arena
                 ClearJuice();
                 juiceGame = game;
             }
-            float realDt = game.Paused ? 0f : Mathf.Min(0.05f, Time.unscaledDeltaTime), dt = realDt * EndSpeed;  // (slow motion as a run ends)
+            float realDt = game.Paused ? 0f : Mathf.Min(0.05f, Time.unscaledDeltaTime), dt = realDt * (game.ShowcaseMode && showcaseSlow ? 0.5f : EndSpeed);  // (slow motion as a run ends; the loadout preview's SLOW key: ShowcaseDeck.cs)
             holdGap = Mathf.Max(0f, holdGap - dt);
             if (holdT > 0f)
             {

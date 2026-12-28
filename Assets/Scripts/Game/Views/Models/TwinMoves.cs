@@ -81,9 +81,8 @@ namespace Arena
 
         KtBody TmTick(Player p)
         {
-            if (!ktBodies.TryGetValue(p.Id, out var b))
-                ktBodies[p.Id] = b = new KtBody();
-            float now = juiceClock;
+            var b = KtBodyFor(p);
+            float now = KtClock;
             int step = TwinBladesMotion.StepOf(p.Combo), count = p.Combo >> 3;
             if (step > TwinBladesMotion.Steps.Length)
                 step = 0;
@@ -155,7 +154,7 @@ namespace Arena
                 return false;
             var v = b.Now;
             var was = b.Was;
-            TmShown(b, juiceClock - 0.012f, was);
+            TmShown(b, KtClock - 0.012f, was);
             float u = p.Def.BodyR / 18f * MsHeroU;
             V2.Axes(p.Aim, out V2 dir, out V2 side);
             for (int s = 1; s >= -1; s -= 2)
@@ -176,6 +175,21 @@ namespace Arena
             return true;
         }
 
+        /// The chain on a loop, as someone holding Fire plays it (the skin picker's stage): what their Combo is at `t`.
+        static int TmChainAt(float t)
+        {
+            const float rest = 0.9f;  // the guard, before it starts again
+            var steps = TwinBladesMotion.Steps;
+            float loop = rest;
+            foreach (var s in steps)
+                loop += s.Dur * s.Next;
+            int round = Mathf.FloorToInt(t / loop), i = 0;
+            t -= round * loop;
+            for (; i < steps.Length - 1 && t >= steps[i].Dur * steps[i].Next; i++)
+                t -= steps[i].Dur * steps[i].Next;
+            return ((round * steps.Length + i + 1) & 0xffff) << 3 | (i + 1);
+        }
+
         /// Moonlight: a clear film behind each blade, brighter to its edge.
         void TmTrails(KtBody b, bool glow)
         {
@@ -185,7 +199,7 @@ namespace Arena
                 for (int i = 1; i < path.Count; i++)
                 {
                     KtPath p = path[i - 1], q = path[i];
-                    float a = p.E * Mathf.Clamp01(1f - (juiceClock - p.T) / TmLife), c = q.E * Mathf.Clamp01(1f - (juiceClock - q.T) / TmLife);
+                    float a = p.E * Mathf.Clamp01(1f - (KtClock - p.T) / TmLife), c = q.E * Mathf.Clamp01(1f - (KtClock - q.T) / TmLife);
                     if (a + c < 0.01f || (q.Tip - p.Tip).sqrMagnitude < 0.01f)
                         continue;
                     a *= a; c *= c;

@@ -22,7 +22,7 @@ namespace Arena
             for (int i = 1; i < b.Path.Count; i++)  // its wake
             {
                 KtPath q = b.Path[i - 1], r = b.Path[i];
-                float a = r.E * Mathf.Clamp01(1f - (KnClock - r.T) / GfLife);
+                float a = r.E * Mathf.Clamp01(1f - (KtClock - r.T) / GfLife);
                 if (a < 0.02f)
                     continue;
                 Rgba col = r.Rose ? GreatGold : GreatMoon;

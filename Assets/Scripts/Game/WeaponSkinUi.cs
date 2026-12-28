@@ -43,7 +43,7 @@ namespace Arena
                 GlowDisc(from + dir * 3f, 11f, tint, 0.6f);
         }
 
-        /// The Twin Blades' preview: the Crescent Waltz on a loop (each step, then its settle), with the sabres or the chickens
+        /// The Twin Blades' preview from above (in 3D, the chickens' only: PwDrawSkin): the Crescent Waltz on a loop (each step, then its settle), with the sabres or the chickens
         /// (model space, facing right).
         void DrawTwinSkinPreview(bool chicken, float t, float aim = 0f)
         {
@@ -130,7 +130,8 @@ namespace Arena
                 Role role = skinRole;
                 Kit kit = skinKit;
                 int choice = skinWeapon;
-                var shot = PwAbout(new PwShot { On = at, Zoom = zoom * 1.1f, Up = PwHeroUp, Tilt = PwTiltFigure }, HbScope.center.x);  // (it turns round the scope's middle, its shots with it)
+                bool leaps = weapon != null && weapon.Id == WeaponId.TwinBlades;  // (Moonfall goes high over the stage)
+                var shot = PwAbout(new PwShot { On = leaps ? at + new V2(0f, 16f) : at, Zoom = zoom * (leaps ? 0.95f : 1.1f), Up = PwHeroUp, Tilt = PwTiltFigure }, HbScope.center.x);  // (it turns round the scope's middle, its shots with it)
                 PwShow("skin", PwOnTable(shot, "skin", ((int)role * 31 + (int)kit) * 97 + choice, HbScope), HbScope, () => PwDrawSkin(weapon, shown, role, kit, choice, t));
                 return;
             }

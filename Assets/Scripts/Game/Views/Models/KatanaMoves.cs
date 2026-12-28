@@ -148,6 +148,7 @@ namespace Arena
         sealed class KtBody
         {
             public readonly float[] From = new float[KtN], Now = new float[KtN], Was = new float[KtN];
+            public WeaponId Weapon;     // whose moves (a menu's figure changes weapons)
             public int Step, Count = -1;
             public float At, Clock = -99f, Aim;
             public V2 Disp;
@@ -161,13 +162,25 @@ namespace Arena
         }
         readonly Dictionary<int, KtBody> ktBodies = new Dictionary<int, KtBody>();
 
-        /// Moving this way: the 3D view, the Katana in hand.
+        /// The moves' clock: the effects' (UpdateJuice), in a run and in a preview that plays a game; a lone figure in a menu goes by the wall's.
+        float KtClock => PwLone ? Time.unscaledTime : juiceClock;
+
+        /// `p`'s with the weapon in hand, a new one if it has none (each menu preview's figure has its own: pwSalt).
+        KtBody KtBodyFor(Player p)
+        {
+            int key = unchecked(p.Id + pwSalt);
+            if (!ktBodies.TryGetValue(key, out var b) || b.Weapon != p.Weapon.Id)
+                ktBodies[key] = b = new KtBody { Weapon = p.Weapon.Id };
+            return b;
+        }
+
+        /// Moving this way: the 3D view (a menu's preview too), the Katana in hand.
         bool KtHas(Player p) => In3D && fxOn && p != null && p.Weapon != null && (p.Weapon.Id == WeaponId.Katana || TmHas(p) || GfHas(p)) && !p.Downed;
 
-        bool KtOn(Player p) => KtHas(p) && WpReady && pwSalt == 0;
+        bool KtOn(Player p) => KtHas(p) && WpReady;
 
         /// Its pose this frame (the body, then the sword, ask); null: drawn as from above (KatanaLook.cs).
-        KtBody KtOf(Player p) => BearOn(p) ? BearBodyOf(p).K : KnOn(p) ? KnOf(p) : GfHas(p) ? (GfOn(p) ? GfOf(p) : null) : !KtOn(p) ? null : ktBodies.TryGetValue(p.Id, out var b) ? b : KtTick(p);
+        KtBody KtOf(Player p) => BearOn(p) ? BearBodyOf(p).K : KnOn(p) ? KnOf(p) : GfHas(p) ? (GfOn(p) ? GfOf(p) : null) : !KtOn(p) ? null : ktBodies.TryGetValue(unchecked(p.Id + pwSalt), out var b) && b.Weapon == p.Weapon.Id && b.Clock == KtClock ? b : KtTick(p);
 
         /// UpdateJuice, before anything is drawn (a dash's ghosts move `Disp` about as they draw).
         void KtTickAll()
@@ -188,9 +201,8 @@ namespace Arena
         {
             if (TmHas(p))
                 return TmTick(p);
-            if (!ktBodies.TryGetValue(p.Id, out var b))
-                ktBodies[p.Id] = b = new KtBody();
-            float now = juiceClock;
+            var b = KtBodyFor(p);
+            float now = KtClock;
             if (b.Count < 0 || now - b.Clock > 0.2f || now < b.Clock)
             {
                 b.Stepped = false; b.Step = p.KatanaStep; b.Count = p.KatanaCount;
@@ -318,7 +330,7 @@ namespace Arena
         bool KtBodyLean(Player p)
         {
             var b = KtOf(p);
-            if (b == null || !(b.Stepped && juiceClock - b.At < 0.3f) && DodgeK(p, out _, out _))
+            if (b == null || !(b.Stepped && KtClock - b.At < 0.3f) && DodgeK(p, out _, out _))
                 return false;  // (a Dodge has its own move)
             var v = b.Now;
             float u = p.Def.BodyR / 18f * MsHeroU;
@@ -344,7 +356,7 @@ namespace Arena
             Vector3 hand = KtV(v, KtHand), x = KtWay(v[KtBlade], v[KtBlade + 1]), o = hand - x * 4.5f, left = Vector3.Lerp(KtV(v, KtLeft), hand - x * 7f, v[KtGrip]);
             // its edge the way it cuts; at rest, down
             var was = b.Was;
-            float t = juiceClock;
+            float t = KtClock;
             KtShown(b, t - 0.012f, was);
             Vector3 cut = KtUnturn(v, KtTurn(v, hand + x * KtLong) - KtTurn(was, KtV(was, KtHand) + KtWay(was[KtBlade], was[KtBlade + 1]) * KtLong));
             Vector3 edge = Vector3.Lerp(new Vector3(0f, 0f, -1f), cut.normalized, Mathf.Clamp01(cut.magnitude / 5f));
@@ -427,7 +439,7 @@ namespace Arena
         static Rgba KtLight(bool rose) => rose ? Game.KatanaRose : Game.KatanaSteel;
 
         /// How much of a point of the path is left: bright at the blade, gone at the tail.
-        float KtLeft01(KtPath q) => q.E * Mathf.Clamp01(1f - (juiceClock - q.T) / KtLife);
+        float KtLeft01(KtPath q) => q.E * Mathf.Clamp01(1f - (KtClock - q.T) / KtLife);
 
         const int KtHairs = 9;
 
