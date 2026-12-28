@@ -38,6 +38,6 @@ Every weapon has a guard, a pose while the button is held, a shot, an Alt and a 
 
 - `Game/Views/Models/SummonerMoves.cs`: poses in time, in the Katana's words (`KatanaMoves3D.md`): `SmKits` (weapons), `SmCasts`. A move starts from
   what every screen already has (`SmSee`: effects; `SmShot`: bullets; `SmSlots`: a charge spent).
-- A hand's y in those clips is to its **right**; the Katana's is to its left (`SmOther` turns one into the other).
+- A hand's y in those clips is to its **right**, as in every pose (`KtAxes`, `KatanaMoves.cs`).
 - `Game/Views/Models/MinionMoves.cs`: what a creature's model asks about itself (`MnOf`).
 - Look one over: `Tools/Preview/fxaudit.py` with a list of your own; `warm=`, `follow=`, `walk=`, `move=` (`ShotFxAudit.cs`).

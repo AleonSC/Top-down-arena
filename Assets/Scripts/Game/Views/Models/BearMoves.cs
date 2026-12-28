@@ -195,13 +195,13 @@ namespace Arena
                 return false;
             var v = BearBodyOf(p).K.Now;
             float u = HeroUnit(p), glow = 0f;
-            V2.Axes(p.Aim, out V2 dir, out V2 side);
+            KtAxes(p.Aim, out V2 dir, out V2 side);
             for (int s = 1; s >= -1; s -= 2)
             {
                 Vector3 at = BearFist(v, s, out Vector3 way, out Vector3 across, out Vector3 back);
                 float roll = v[s > 0 ? KtBlade : KtBlade + 1] * Mathf.Deg2Rad, lit = Mathf.Clamp01(v[s > 0 ? KtCut : TmCut]);
                 glow = Mathf.Max(glow, lit);
-                KtArm(-s, at, across, u, dir, side);  // (h is on its left here, l on its right)
+                KtArm(s, at, across, u, dir, side);
                 Vector3 paw = at + way * (2.5f * BearBig);
                 BearPart("BearPaw", paw, way, roll, BearBig, 1f, u, dir, side, BearPawTint, default(Rgba));
                 for (int k = 0; k < BearClawN; k++)
@@ -295,11 +295,12 @@ namespace Arena
         /// The move went from `was` to `now` s: what happens in between.
         void BearMoments(Player p, BearBody b, float was, float now)
         {
-            V2 dir = V2.FromAngle(p.Aim), side = dir.Orthogonal(), at = p.Disp;
+            KtAxes(p.Aim, out V2 dir, out V2 side);
+            V2 at = p.Disp;
             if (b.Step < 3)
             {
                 if (was < Game.BearSwatAt && now >= Game.BearSwatAt)
-                    BearCuts(p, at, p.Weapon.Reach, 0.9f, b.Step == 1 ? -0.35f : MathX.Pi + 0.35f);
+                    BearCuts(p, at, p.Weapon.Reach, 0.9f, b.Step == 1 ? 0.35f : MathX.Pi - 0.35f);
                 return;
             }
             if (b.Step == 3)
@@ -307,7 +308,7 @@ namespace Arena
                 if (was >= Game.BearMaulAt || now < Game.BearMaulAt)
                     return;
                 for (int s = -1; s <= 1; s += 2)
-                    BearNote(BearMarkKind.Rip, at + dir * 28f + side * (13f * s), p.Aim + 0.12f * s, 88f);
+                    BearNote(BearMarkKind.Rip, at + dir * 28f + side * (13f * s), p.Aim - 0.12f * s, 88f);
                 BearNote(BearMarkKind.Slam, at + dir * 44f, p.Aim, 98f);
                 if (b.With)
                 {

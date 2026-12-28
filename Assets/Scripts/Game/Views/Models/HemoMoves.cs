@@ -398,7 +398,7 @@ namespace Arena
         {
             var v = b.K.Now;
             Vector3 h = KtV(v, s > 0 ? KtHand : KtLeft) + KtWay(v[s > 0 ? KtBlade : TmBlade], v[s > 0 ? KtBlade + 1 : TmBlade + 1]) * ahead;
-            return KtAt(v, p.Disp, p.Aim, p.Def.BodyR / 18f * MsHeroU, new Vector3(h.x, -h.y, h.z));  // (KtAt, and KtBodyLean's turn, count y to its left: V2.Axes)
+            return KtAt(v, p.Disp, p.Aim, p.Def.BodyR / 18f * MsHeroU, h);
         }
 
         /// For a look that draws out of a Hemomancer's hand (`s` 1 its right, -1 its left): the floor under it, and how high it is. `flat`, at an

@@ -156,7 +156,7 @@ namespace Arena
             var was = b.Was;
             TmShown(b, KtClock - 0.012f, was);
             float u = p.Def.BodyR / 18f * MsHeroU;
-            V2.Axes(p.Aim, out V2 dir, out V2 side);
+            KtAxes(p.Aim, out V2 dir, out V2 side);
             for (int s = 1; s >= -1; s -= 2)
             {
                 int h = s > 0 ? KtHand : KtLeft, bl = s > 0 ? KtBlade : TmBlade;
