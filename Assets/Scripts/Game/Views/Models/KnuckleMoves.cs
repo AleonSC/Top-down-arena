@@ -232,7 +232,7 @@ namespace Arena
         {
             Vector3 at = KtV(v, s > 0 ? KtHand : KtLeft), sh;
             if (wpBodies.TryGetValue(p.Id, out var b))
-                sh = s > 0 ? b.R : b.L;
+                sh = s > 0 ? new Vector3(b.L.x, -b.L.y, b.L.z) : new Vector3(b.R.x, -b.R.y, b.R.z);  // (h is on its left here, l on its right)
             else
                 sh = new Vector3(0f, 10.4f * s, 31.5f);
             Vector3 d = at - sh;
@@ -269,7 +269,7 @@ namespace Arena
                 thumb = thumb.magnitude < 0.2f ? new Vector3(0f, -s, 0f) : thumb.normalized;
                 if (thumb.y * s > 0f)
                     thumb = -thumb;
-                KtArm(s, at, thumb, u, dir, side);
+                KtArm(-s, at, thumb, u, dir, side);  // (and the gauntlet is a left one on h)
                 float lit = Mathf.Clamp01(v[s > 0 ? KtBlade : KtBlade + 1]), hot = Mathf.Max(charge, lit * 0.8f);
                 Vector3 fist = at, trail = KtAt(v, p.Disp, p.Aim, u, at + way * 7f);
                 if (s > 0 && b.Off)  // fired off on its chain
@@ -290,7 +290,7 @@ namespace Arena
                 wpHot = hot > 0.02f ? (gold ? KnSun : KnBlue).Mix(Rgba.White, (gold ? 0.4f : 0.75f) * hot).WithAlpha(1f) : default(Rgba);
                 var g = WpFind("Gauntlet", wpP.Kit);
                 if (g != null)
-                    wpItems.Add(new WpItem { G = g, At = KtArena(new Vector3(fist.x, fist.y, fist.z - MsHeldZ), dir, side) * u, X = KtArena(way, dir, side), Roll = -0.6f * s, Px = u * KnBig, Sx = 1f, A = 1f, Mirror = s < 0, Tint = Rgba.White, Hot = wpHot });
+                    wpItems.Add(new WpItem { G = g, At = KtArena(new Vector3(fist.x, fist.y, fist.z - MsHeldZ), dir, side) * u, X = KtArena(way, dir, side), Roll = -0.6f * s, Px = u * KnBig, Sx = 1f, A = 1f, Mirror = s > 0, Tint = Rgba.White, Hot = wpHot });
                 wpHot = default(Rgba);
                 KnTrailAdd(b, s > 0 ? 0 : 1, trail, lit);
             }

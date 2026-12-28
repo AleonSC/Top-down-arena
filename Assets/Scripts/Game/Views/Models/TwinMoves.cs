@@ -169,7 +169,7 @@ namespace Arena
                 if (p.FangOut < 2)  // (thrown: empty hands)
                     KtPart("Sabre", hand, x, Mathf.Atan2(Vector3.Dot(edge, z), Vector3.Dot(edge, y)), 1f, u, dir, side);
                 wpHot = default(Rgba);
-                KtArm(s, hand, x, u, dir, side);
+                KtArm(-s, hand, x, u, dir, side);  // (h is on its left here, l on its right)
             }
             WpDone();
             return true;
