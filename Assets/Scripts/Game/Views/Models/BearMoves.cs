@@ -70,14 +70,15 @@ namespace Arena
         readonly Dictionary<int, BearBody> bearBodies = new Dictionary<int, BearBody>();
 
         bool BearHas(Player p) => In3D && fxOn && p != null && p.Weapon != null && p.Weapon.Id == WeaponId.BearTotem && !p.Downed;
-        bool BearOn(Player p) => BearHas(p) && WpReady && pwSalt == 0;
-        BearBody BearBodyOf(Player p) => bearBodies.TryGetValue(p.Id, out var b) && juiceClock - b.Clock < 0.2f ? b : BearTick(p);
+        bool BearOn(Player p) => BearHas(p) && WpReady;
+        BearBody BearBodyOf(Player p) => bearBodies.TryGetValue(unchecked(p.Id + pwSalt), out var b) && b.Clock == KtClock ? b : BearTick(p);
 
         BearBody BearTick(Player p)
         {
-            if (!bearBodies.TryGetValue(p.Id, out var b))
-                bearBodies[p.Id] = b = new BearBody();
-            float now = juiceClock;
+            int key = unchecked(p.Id + pwSalt);
+            if (!bearBodies.TryGetValue(key, out var b))
+                bearBodies[key] = b = new BearBody();
+            float now = KtClock;
             int count = p.Combo >> 3, step = Mathf.Min(Game.BearStepOf(p.Combo), Game.BearRushStep);
             if (b.Count < 0 || now - b.Clock > 0.2f || now < b.Clock)
             {
@@ -234,7 +235,7 @@ namespace Arena
             if (!b.With || i < 0)
                 return false;
             var c = bearBesides[i] ?? (bearBesides[i] = new KtClip(BearBesides[i]));
-            float t = (juiceClock - b.At) * b.Pace;
+            float t = (KtClock - b.At) * b.Pace;
             if (t > c.End)
                 return false;
             float run = c.At(KtTwist, t, 0f);
@@ -378,7 +379,7 @@ namespace Arena
         {
             foreach (var p in game.Players.Values)
             {
-                if (!BearOn(p) || !bearBodies.TryGetValue(p.Id, out var b) || b.Tears[0].Count + b.Tears[1].Count < 2)
+                if (!BearOn(p) || !bearBodies.TryGetValue(unchecked(p.Id + pwSalt), out var b) || b.Tears[0].Count + b.Tears[1].Count < 2)
                     continue;
                 EfBegin(p.Disp);
                 bool both = b.Step >= 3;  // (side by side: thinner still, so the eight stay apart)

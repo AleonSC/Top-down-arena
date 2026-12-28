@@ -15,7 +15,7 @@ def draw(f):
     px = bloom.draw(card.draw(os.path.abspath(f))); os.remove(f)
     for more in ('.sheet', '.bumps'):  # (each frame's own copy of the arena's pictures)
         if os.path.exists(f[:-4] + more): os.remove(f[:-4] + more)
-    x, y = (px.shape[1] - W) // 2, (px.shape[0] - H) // 2
+    x, y = [int(q) for q in os.environ['CROPAT'].split(',')] if 'CROPAT' in os.environ else ((px.shape[1] - W) // 2, (px.shape[0] - H) // 2)
     im = px[y:y + H, x:x + W]; out = f[:-4] + '.npy'; np.save(out, im); return out
 
 if __name__ == '__main__':

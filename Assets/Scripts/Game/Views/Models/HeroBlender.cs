@@ -82,7 +82,7 @@ namespace Arena
             var chest = hips.Turn(V3(0f, 0f, 18.5f), lean, twist * 0.65f - 0.14f * swing * amt - turned, 0.2f * pullSide, V3(0f, 0f, breath));
             var head = chest.Turn(V3(0f, 0f, 36f), -lean * 0.8f, -twist, 0.04f * mv.Y * amt + 0.13f * heroBrace);
             var kt = KtOf(p);  // (the Katana's moves: KatanaMoves.cs)
-            float ktLegs = kt == null || !kt.Stepped ? 0f : 1f - Mathf.Clamp01((juiceClock - kt.At - kt.Legs) / 0.12f);
+            float ktLegs = kt == null || !kt.Stepped ? 0f : 1f - Mathf.Clamp01((KtClock - kt.At - kt.Legs) / 0.12f);
             if (kt != null)
             {
                 float bend = kt.Now[KtLean] * Mathf.Deg2Rad, turn = kt.Now[KtTwist] * Mathf.Deg2Rad;

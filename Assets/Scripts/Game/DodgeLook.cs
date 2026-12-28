@@ -42,7 +42,7 @@ namespace Arena
         {
             k = 0f;
             way = V2.Zero;
-            if (!In3D || FxCalm || p == null || p.Downed || pwSalt != 0 || !feel.TryGetValue(p.Id, out var s))
+            if (!In3D || FxCalm || p == null || p.Downed || PwLone || !feel.TryGetValue(p.Id, out var s))
                 return false;
             k = (juiceClock - s.DodgeAt) / DodgeMove;
             way = s.DodgeWay;
