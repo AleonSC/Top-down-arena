@@ -93,6 +93,7 @@ namespace Arena
             }
 
             // legs
+            RobeLegs(thick);
             for (int s = -1; s <= 1; s += 2)
             {
                 float gap = (robed ? 4.2f : 5.2f) * wd, toes = s * WalkMotion.Splay, heel = 0f;
@@ -107,10 +108,10 @@ namespace Arena
                 {
                     int i = s > 0 ? 1 : 0;
                     V2 at = (p.Disp - mO + walk.Foot[i]) / mU;
-                    toes = MathX.WrapPi(walk.Toes[i] - mDir.Angle); heel = walk.Heel[i] * (1f - tuck);
+                    toes = MathX.WrapPi(walk.Toes[i] - mDir.Angle); heel = walk.Heel[i] * (1f - tuck) * (robed ? 0.55f : 1f);  // (a robe is walked in, not kicked up)
                     float ball = heel > 0f ? 4f : -2f;  // (rolling over the ball of the foot, or its heel)
                     foot = V3(at.Dot(mDir) + ball * (1f - Mathf.Cos(heel)) * Mathf.Cos(toes), at.Dot(mSide) + ball * (1f - Mathf.Cos(heel)) * Mathf.Sin(toes),
-                        3.7f + walk.Up[i] * (robed ? 0.6f : 1f) + ball * Mathf.Sin(heel));
+                        3.7f + walk.Up[i] * (robed ? 0.32f : 1f) + ball * Mathf.Sin(heel));
                 }
                 foot += V3((s == stepOn ? 9f : -5f) * step, s * 1.1f * step, 0f) + V3(5.5f - 1.5f * s, 0f, 8.5f) * tuck;
                 if (kt != null)
@@ -128,8 +129,10 @@ namespace Arena
                     BmHang("thigh", HeroSide(BmBone.Along(hip, knee - hip, behind), s), 0f, thick, (knee - hip).magnitude / 7.3f / thick);
                     BmHang("shin", HeroSide(BmBone.Along(knee, foot - knee, behind), s), 0.2f, thick, (foot - knee).magnitude / 7.3f / thick);
                 }
-                Vector3 point = V3(Mathf.Cos(toes) * Mathf.Cos(heel), Mathf.Sin(toes) * Mathf.Cos(heel), -Mathf.Sin(heel));
-                BmHang("foot", HeroSide(BmBone.Along(foot, point, V3(Mathf.Cos(toes) * Mathf.Sin(heel), Mathf.Sin(toes) * Mathf.Sin(heel), Mathf.Cos(heel))), s), 0.1f, thick);
+                Vector3 point = V3(Mathf.Cos(toes) * Mathf.Cos(heel), Mathf.Sin(toes) * Mathf.Cos(heel), -Mathf.Sin(heel)), up = V3(Mathf.Cos(toes) * Mathf.Sin(heel), Mathf.Sin(toes) * Mathf.Sin(heel), Mathf.Cos(heel));
+                BmHang("foot", HeroSide(BmBone.Along(foot, point, up), s), 0.1f, thick);
+                if (robed)
+                    RobeLeg(knee, foot, point, up);
             }
 
             // the body and what it wears
@@ -144,14 +147,7 @@ namespace Arena
                 bmTint = Rgba.White;
             }
             if (robed)
-            {
-                BmCloth(g.Skirt, hips, V3(0f, 0f, 20f), trail * 0.8f + V3(-1.5f * amt, 0f, 0f), 0.5f + 0.7f * amt, t + p.Id, 1f, 0.8f);
-                if (HeroTrim(g.SkirtT, RC))
-                {
-                    BmCloth(g.SkirtT, hips, V3(0f, 0f, 20f), trail * 0.8f + V3(-1.5f * amt, 0f, 0f), 0.5f + 0.7f * amt, t + p.Id, 1f, 0.8f, 0f, 0.2f);
-                    bmTint = Rgba.White;
-                }
-            }
+                BmRobe(g.Skirt, g.SkirtT, RC, hips, V3(0f, 0f, 20f), trail * 0.8f + V3(-1.5f * amt, 0f, 0f), 0.5f + 0.7f * amt, t + p.Id);  // (round its legs: RobeLegs.cs)
             if (m.Has(g.Cape))
             {
                 Vector3 fly = trail * 1.3f + V3(-1f, 0f, 3.5f * amt * Mathf.Max(0f, mv.X));
