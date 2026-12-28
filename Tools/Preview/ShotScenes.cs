@@ -2318,8 +2318,8 @@ static partial class Shot {
       foreach (var q in gm.Players.Values) q.Disp = q.Pos;
     }
     // FROSTLANCE=<s>: the Tank Elementalist's Frost Lance (Core/FrostLance.cs, Game/FrostLanceLook.cs) that long into its chain, Fire
-    // held from 0: Shiver Crescent at 0, Backhand Rime at 0.34 s, Frost Waltz at 0.68 s, Crystal Fan at 1.08 s, Avalanche Slam at 1.5 s.
-    // FLALT=1: Alt (Absolute Zero) at 0 instead. FLCHILL=<n>: the grunts start with n chill (2: the next hit freezes them).
+    // held from 0: Shiver Crescent at 0, Backhand Rime at 0.36 s, Crystal Row at 0.72 s, Shatterquake at 1.2 s.
+    // FLALT=1: Alt (Winterfall) at 0 instead. FLCHILL=<n>: the grunts start with n chill (2: the next hit freezes them).
     if (Environment.GetEnvironmentVariable("FROSTLANCE") != null) {
       var ci = System.Globalization.CultureInfo.InvariantCulture;
       var gm = host.Game; gm.Bot = false; gm.Bullets.Clear(); gm.Effects.Clear(); gm.Enemies.Clear();

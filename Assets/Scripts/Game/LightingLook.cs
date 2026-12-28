@@ -319,8 +319,8 @@ namespace Arena
                     AddLight(fx.Pos, Mathf.Max(80f, fx.Radius * f) + 80f, 0.4f * k2, new Rgba(0.8f, 0.9f, 1f));
                     break;
                 case FxKind.FrostBurst:
-                case FxKind.AbsoluteZero:
-                    AddLight(fx.Pos, fx.Kind == FxKind.AbsoluteZero ? 320f : 180f, 0.45f * k2, FrostLight);
+                case FxKind.WinterfallBack:
+                    AddLight(fx.Pos, fx.Kind == FxKind.WinterfallBack || fx.Radius > 1.5f && fx.Radius < 3.5f ? 320f : 180f, 0.45f * k2, FrostLight);
                     break;
                 case FxKind.EmbolusBlast:
                     AddLight(fx.Pos, 200f, 0.45f * k2, BloodLight);

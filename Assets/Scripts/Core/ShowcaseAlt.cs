@@ -82,7 +82,7 @@ namespace Arena
             { WeaponId.DoubleBarrel, (g, me, t, dt) => Tap(t, dt, DoubleEvery, DoubleAt) },
             { WeaponId.BurstSmg, (g, me, t, dt) => Tap(t, dt, 3f, 1.5f) },          // the fire mode, there and back
             // --- Elementalist ---
-            { WeaponId.FrostLance, (g, me, t, dt) => Tap(t, dt, 14.5f, 1.5f) },     // Absolute Zero (14 s cooldown)
+            { WeaponId.FrostLance, (g, me, t, dt) => Tap(t, dt, 10.5f, 1.5f) || Tap(t, dt, 10.5f, 3.4f) },  // Winterfall (10 s cooldown), then back
             { WeaponId.StormHammer, (g, me, t, dt) => Tap(t, dt, 6.5f, 1.5f) },     // the slam (6 s cooldown)
             { WeaponId.RadiantOrb, (g, me, t, dt) => Tap(t, dt, 6.5f, 1.5f) },      // Flare at the cursor (6 s cooldown; the orb isn't out without the trigger)
             // Chain Light: the Storm Rod among the dummies, then casts (ALT FIRE never pulls the trigger) so its arcs show.

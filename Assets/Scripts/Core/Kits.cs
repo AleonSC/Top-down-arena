@@ -117,6 +117,7 @@ namespace Arena
         FieldHospital,
         FlameWall,
         Flood,
+        FrostCrystal,  // a crystal the Frost Lance planted, waiting for its Shatterquake (Core/FrostLance.cs)
         GasGrenade,
         GongSmoke,
         GrandSigil,
@@ -169,6 +170,7 @@ namespace Arena
         VeinTrail,
         WardOfLight,
         WarStandard,
+        Winterfall,  // the Frost Lance hurled: in the air, then standing (Core/Winterfall.cs)
         WorldTree,
     }
 
@@ -281,6 +283,8 @@ namespace Arena
         // Indexed by ZoneKind.
         public static readonly ZoneDef[] Zones = IdTable.Of(new Dictionary<ZoneKind, ZoneDef>
         {
+            [ZoneKind.FrostCrystal] = new ZoneDef { Name = "Frost Crystal", Color = Game.FlColor },
+            [ZoneKind.Winterfall] = new ZoneDef { Name = "Winterfall", Color = Game.FlColor },
             [ZoneKind.FlameWall] = new ZoneDef { Name = "Flame Wall", Color = new Rgba(1f, 0.45f, 0.15f), Dps = 30f, BlockCapacity = 300f },
             [ZoneKind.Blizzard] = new ZoneDef { Name = "Blizzard", Color = new Rgba(0.6f, 0.85f, 1f), Dps = 20f, Slow = 0.6f },
             [ZoneKind.Meteor] = new ZoneDef { Name = "Meteor", Color = new Rgba(1f, 0.35f, 0.15f), BlastDamage = 150f },

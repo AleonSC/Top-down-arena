@@ -3,53 +3,56 @@ using System.Collections.Generic;
 
 namespace Arena
 {
-    /// The Tank Elementalist's Frost Lance, reworked into a chain (Docs/Mockups/frost-lance-rework.html, the owner's pick:
-    /// F3 F4 F9 F7 F12, Alt A4).
-    ///   Fire: five steps, each a host-side FrostStrike whose hits land at fixed moments of its life (FlHits), so the look
+    /// The Tank Elementalist's Frost Lance (Docs/FrostLanceRework.md; the owner's picks: Ice Garden, Alt Winterfall).
+    ///   Fire: four steps, each a host-side FrostStrike whose hits land at fixed moments of its life (FlHitAt), so the look
     ///   (Game/FrostLanceLook.cs, drawn from FxKind.FrostStep's age) and the hits agree:
-    ///     0 Shiver Crescent: a 158° sweep in front (FlArcR).
-    ///     1 Backhand Rime: the sweep back, a little wider; the ground it crosses stays rimed.
-    ///     2 Frost Waltz: a full spin, hitting all round you.
-    ///     3 Crystal Fan: you stab the floor and five crystals erupt in a fan (each ray hits on its own; one chill a strike).
-    ///     4 Avalanche Slam: the finisher, an overhead slam FlSlamAt px ahead: a blast that shatters frozen enemies.
+    ///     0 Shiver Crescent: a 158° sweep in front (FlArcR); it plants 3 crystals.
+    ///     1 Backhand Rime: the sweep back, a little wider; it plants 2.
+    ///     2 Crystal Row: you stab the floor, a line ahead (FlRowX1); it plants 4 down it.
+    ///     3 Shatterquake: the lance's butt stamped down. A ring runs out at FlQuakeSpeed and every crystal of yours bursts as it
+    ///       passes (FlBurstR, FlMult[3] each, at most FlBurstMost on one enemy, FlBurstMostBig on a heavy one or a boss), shattering what's frozen.
+    ///   Crystals (ZoneKind.FrostCrystal, FlPlants) stand FlCrystalTime s and only burst with the quake; FlCrystalMost a player.
     ///   Each step's end pose is the next one's start (the look blends what's left), so held Fire flows round the chain.
     ///   FlGap[step] (x the fire interval / FlBaseInterval, / the fire rate) until the next step; stop for FlComboReset and it
     ///   starts over.
     ///   Chill: every strike that lands adds chill to the enemy (Enemy.FrostChill, replicated for the pips; FlChillHold s, then it
     ///   wears off) and slows it FlChillSlow. At FlFreezeAt it freezes (Enemy.FrozenT: FlFreezeTime, heavies FlHeavyFreeze,
-    ///   Glacier longer; bosses never freeze, they only slow). A shattering hit (the Avalanche Slam, Absolute Zero's second wave)
-    ///   on a frozen enemy breaks the ice for FlShatterMult x the damage (FxKind.FrostBurst Radius 1).
+    ///   Glacier longer; bosses never freeze, they only slow). A shattering hit (a crystal's burst, Winterfall's recall) on a
+    ///   frozen enemy breaks the ice for FlShatterMult x the damage (FxKind.FrostBurst Radius 1).
     ///   Parry: raising the shield cancels the step in your hands (its hits still to come never land; FxKind.FrostBreak shows
-    ///   the lance bursting) but keeps your place in the chain. A perfect parry with the Rime Counter card primes it (Player.FlRime,
-    ///   replicated): the next step skips its wind-up (FlWind) and adds one more chill.
-    ///   Alt (Msg.WeaponDash WeaponAlt.Zero): Absolute Zero. A ZeroCharge s charge (you move at ZeroSlow and can't attack), then a
-    ///   white wave ZeroR round where you cast it: ZeroMult x the damage and ZeroChill chill (freezing all but bosses); at
-    ///   ZeroShatterAt a second wave, ZeroShatterMult x and shattering. ZeroCd cooldown. Player.FlZeroT/FlZeroCd replicated.
+    ///   the lance bursting) but keeps your place in the chain, and the crystals. A perfect parry with the Rime Counter card primes
+    ///   it (Player.FlRime, replicated): the next step skips its wind-up (FlWind) and adds one more chill.
+    ///   Alt: Winterfall (Winterfall.cs).
     ///   Extra projectiles: +20% damage and 10% more size each. Homing Rounds make it all bigger (AreaDesc). Glacier: 20% more
     ///   reach, freezes last 0.6 s longer.
     public partial class Game
     {
         public const float FlBaseInterval = 0.4f, FlComboReset = 1.0f, FlShatterMult = 2.5f;
-        public const float FlArcR = 178f, FlArcHalf = 1.38f, FlBackR = 176f, FlBackHalf = 1.48f, FlSpinR = 170f;
-        public const float FlRayX0 = 38f, FlRayX1 = 198f, FlRayW = 14f, FlSlamAt = 140f, FlSlamR = 112f;
-        public static readonly float[] FlRays = { -0.52f, -0.26f, 0f, 0.26f, 0.52f };
-        public static readonly float[] FlDur = { 0.54f, 0.56f, 0.6f, 0.66f, 1.02f };   // how long each step's look plays
-        public static readonly float[] FlLife = { 0.6f, 2.4f, 0.66f, 0.72f, 2.8f };    // the effect's life (the rime and the crater linger)
-        public static readonly float[] FlGap = { 0.34f, 0.34f, 0.4f, 0.42f, 0.78f };   // until the next step (at the base interval)
-        public static readonly float[] FlWind = { 0f, 0f, 0f, 0f, 0.2f };              // the wind-up a Rime Counter skips
-        public static readonly float[] FlMult = { 0.8f, 0.8f, 0.7f, 0.5f, 1.35f };     // x the weapon's damage (the fan: each ray)
-        public static readonly float[] FlKnock = { 40f, 45f, 42f, 26f, 75f };          // px shoved
+        public const float FlArcR = 178f, FlArcHalf = 1.38f, FlBackR = 200f, FlBackHalf = 1.48f;
+        public const float FlRowX0 = 30f, FlRowX1 = 285f, FlRowW = 34f;
+        public const float FlBurstR = 70f, FlQuakeSpeed = 820f, FlCrystalTime = 6f;
+        public const int FlSteps = 4, FlBurstMost = 2, FlBurstMostBig = 3, FlCrystalMost = 14;
+        /// Where each step plants its crystals, aim-relative px (x ahead), before the size cards.
+        public static readonly V2[][] FlPlants =
+        {
+            new[] { V2.FromAngle(-0.95f) * 112f, V2.FromAngle(-0.05f) * 118f, V2.FromAngle(0.85f) * 112f },
+            new[] { V2.FromAngle(0.52f) * 188f, V2.FromAngle(-0.42f) * 186f },
+            new[] { new V2(150f, 0f), new V2(200f, 22f), new V2(250f, 6f), new V2(262f, 74f) },
+            new V2[0],
+        };
+        public static readonly float[] FlDur = { 0.54f, 0.56f, 0.6f, 0.95f };    // how long each step's look plays
+        public static readonly float[] FlLife = { 0.6f, 2.4f, 0.72f, 1f };       // the effect's life (the rime lingers)
+        public static readonly float[] FlGap = { 0.36f, 0.36f, 0.46f, 0.8f };    // until the next step (at the base interval)
+        public static readonly float[] FlWind = { 0f, 0f, 0f, 0.2f };            // the wind-up a Rime Counter skips
+        public static readonly float[] FlMult = { 0.7f, 0.7f, 0.8f, 0.7f };      // x the weapon's damage (the quake: each crystal)
+        public static readonly float[] FlKnock = { 40f, 45f, 26f, 45f };         // px shoved
         public const int FlFreezeAt = 3;
         public const float FlChillHold = 3f, FlChillSlow = 0.3f, FlFreezeTime = 2.4f, FlHeavyFreeze = 1.2f;
-        public const float ZeroCharge = 0.7f, ZeroWaveAt = 0.78f, ZeroShatterAt = 1.5f, ZeroDur = 1.95f, ZeroR = 290f, ZeroCd = 14f, ZeroSlow = 0.5f;
-        public const float ZeroMult = 0.67f, ZeroShatterMult = 1f;
-        public const int ZeroChill = 3;
         public static readonly Rgba FlColor = new Rgba(0.56f, 0.89f, 1f);
-        static readonly Sfx[] FlStepSounds = { Sfx.FrostCrescent, Sfx.FrostBackhand, Sfx.FrostWaltz, Sfx.FrostFan, Sfx.FrostSlamWind };  // FrostSoundBank.cs
+        static readonly Sfx[] FlStepSounds = { Sfx.FrostCrescent, Sfx.FrostBackhand, Sfx.FrostFan, Sfx.FrostSlamWind };  // FrostSoundBank.cs
 
-        /// When each of a step's hits lands (s into the step): one for the sweeps, spin and slam, one per ray for the fan.
-        public static float FlHitAt(int step, int hit) => step == 0 || step == 1 ? 0.1f : step == 2 ? 0.18f : step == 3 ? 0.1f + Math.Abs(hit - 2) * 0.03f : 0.25f;
-        public static int FlHits(int step) => step == 3 ? FlRays.Length : 1;
+        /// When a step's hit lands (s into the step).
+        public static float FlHitAt(int step) => step == 3 ? 0.25f : 0.1f;
 
         class FrostStrike
         {
@@ -57,10 +60,18 @@ namespace Arena
             public V2 O;
             public float Aim, Age, Scale, Dmg, Knock;
             public bool Counted;
-            public readonly bool[] Done = new bool[5];
-            public readonly HashSet<int> Chilled = new HashSet<int>();  // one chill a strike, however many rays catch it
+            public bool Done;
         }
         readonly List<FrostStrike> frostStrikes = new List<FrostStrike>();
+
+        /// A crystal the Shatterquake has caught: it bursts when the ring gets to it.
+        class FrostFuse
+        {
+            public int Zone, Owner, Bonus;
+            public float T, Dmg;
+            public Dictionary<int, int> Hits;  // the quake's bursts on each enemy so far (FlBurstMost)
+        }
+        readonly List<FrostFuse> frostFuses = new List<FrostFuse>();
 
         float FlScale(Player p) => AreaMult(p) * (1f + 0.1f * ExtraShots(p)) * p.Stats.IceReachMult;
 
@@ -70,9 +81,9 @@ namespace Arena
             p.FlIdle += dt;
             if (p.FlIdle > FlComboReset)
                 p.FlStep = 0;
-            if (p.FlZeroT > ZeroDur - ZeroCharge || !p.Firing || p.ParryActive || p.FireCd > 0f || State == MatchState.GameOver)
+            if (!p.Firing || p.ParryActive || p.FireCd > 0f || State == MatchState.GameOver)
                 return;
-            int step = p.FlStep % 5, extra = ExtraShots(p);
+            int step = p.FlStep % FlSteps, extra = ExtraShots(p);
             var s = new FrostStrike
             {
                 Owner = p.Id, Step = step, O = p.Pos, Aim = p.Aim, Scale = FlScale(p),
@@ -90,12 +101,12 @@ namespace Arena
             BroadcastFx(FxKind.FrostStep, s.O, new V2(s.Aim, p.Id * 8 + step), FlColor.WithAlpha(s.Bonus > 0 ? 0.5f : 1f), s.Scale, FlLife[step],
                 FlStepSounds[step]);
             p.FireCd = FlGap[step] * (p.Weapon.FireInterval / FlBaseInterval) / FireRate(p);
-            p.FlStep = (step + 1) % 5;
+            p.FlStep = (step + 1) % FlSteps;
             p.FlIdle = 0f;
             p.Run.ShotsFired++;
         }
 
-        /// Host, every tick: each strike's hits land at their moments; chill wears off; Absolute Zero's waves.
+        /// Host, every tick: each strike's hits land at their moments; chill wears off; the quake's bursts.
         void TickFrostStrikes(float dt)
         {
             for (int i = frostStrikes.Count - 1; i >= 0; i--)
@@ -108,64 +119,113 @@ namespace Arena
                     frostStrikes.RemoveAt(i);
                     continue;
                 }
-                for (int h = 0; h < FlHits(s.Step); h++)
+                if (s.Done || s.Age < FlHitAt(s.Step))
+                    continue;
+                s.Done = true;
+                if (s.Step == 3)
+                    Shatterquake(owner, s);
+                else
                 {
-                    if (s.Done[h] || s.Age < FlHitAt(s.Step, h))
-                        continue;
-                    s.Done[h] = true;
-                    if (s.Step == 4)
-                        BroadcastFx(FxKind.FrostBurst, s.O + V2.FromAngle(s.Aim) * (FlSlamAt * s.Scale), FlColor, 4f, 0.9f, Sfx.FrostSlam);
-                    LandFrostHit(owner, s, h);
+                    LandFrostHit(owner, s);
+                    PlantCrystals(owner, s);
                 }
             }
+            TickFrostFuses(dt);
             foreach (var e in Enemies.Values)
                 if (e.FrostChill > 0 && (e.FrostChillT -= dt) <= 0f)
                     e.FrostChill = 0;
-            foreach (var p in Players.Values)
-                TickAbsoluteZero(p, dt);
         }
 
-        /// Is this enemy (rel: from the strike's origin, aim-relative frame) inside the step's hit `h`?
-        static bool FrostTouches(int step, int h, float scale, V2 rel, float r)
+        /// Is this enemy (rel: from the strike's origin, aim-relative frame) inside the step's hit?
+        static bool FrostTouches(int step, float scale, V2 rel, float r)
         {
-            float d = rel.Length, a = (float)Math.Atan2(rel.Y, rel.X);
-            switch (step)
-            {
-                case 0: return d <= FlArcR * scale + r && Math.Abs(a) <= FlArcHalf + r / Math.Max(d, 1f);
-                case 1: return d <= FlBackR * scale + r && Math.Abs(a) <= FlBackHalf + r / Math.Max(d, 1f);
-                case 2: return d <= FlSpinR * scale + r;
-                case 3:
-                {
-                    float c = (float)Math.Cos(-FlRays[h]), sn = (float)Math.Sin(-FlRays[h]);
-                    float x = rel.X * c - rel.Y * sn, y = rel.X * sn + rel.Y * c;
-                    return x >= FlRayX0 * scale - r && x <= FlRayX1 * scale + r && Math.Abs(y) <= FlRayW * scale + r;
-                }
-                default: return new V2(rel.X - FlSlamAt * scale, rel.Y).Length <= FlSlamR * scale + r;
-            }
+            if (step == 2)
+                return rel.X >= FlRowX0 * scale - r && rel.X <= FlRowX1 * scale + r && Math.Abs(rel.Y) <= FlRowW * scale + r;
+            float d = rel.Length, a = Math.Abs((float)Math.Atan2(rel.Y, rel.X));
+            return d <= (step == 0 ? FlArcR : FlBackR) * scale + r && a <= (step == 0 ? FlArcHalf : FlBackHalf) + r / Math.Max(d, 1f);
         }
 
-        void LandFrostHit(Player owner, FrostStrike s, int h)
+        void LandFrostHit(Player owner, FrostStrike s)
         {
             float c = (float)Math.Cos(-s.Aim), sn = (float)Math.Sin(-s.Aim);
-            bool any = false;
-            V2 from = s.Step == 4 ? s.O + V2.FromAngle(s.Aim) * (FlSlamAt * s.Scale) : s.O;
             foreach (var e in AllFoes(by: owner.Id))
             {
                 if (!Targetable(e))
                     continue;
                 V2 w = e.Pos - s.O, rel = new V2(w.X * c - w.Y * sn, w.X * sn + w.Y * c);
-                if (!FrostTouches(s.Step, h, s.Scale, rel, e.Radius))
+                if (!FrostTouches(s.Step, s.Scale, rel, e.Radius))
                     continue;
-                any = true;
-                int chill = s.Chilled.Add(e.Id) ? (s.Step == 4 ? 2 : 1) + s.Bonus : 0;
-                V2 push = e.Pos - from;
-                push = push.Length > 1f ? push / push.Length : V2.FromAngle(s.Aim);
-                FrostHit(owner, e, s.Dmg, chill, s.Step == 4, push * s.Knock);
+                if (!s.Counted)
+                {
+                    s.Counted = true;
+                    owner.Run.ShotsHit++;
+                }
+                V2 push = w.Length > 1f ? w / w.Length : V2.FromAngle(s.Aim);
+                FrostHit(owner, e, s.Dmg, 1 + s.Bonus, false, push * s.Knock);
             }
-            if (any && !s.Counted)
+        }
+
+        // ---- the ice garden
+
+        void PlantCrystals(Player owner, FrostStrike s)
+        {
+            foreach (V2 at in FlPlants[s.Step])
+                AddZone(ZoneKind.FrostCrystal, owner, ClampToArena(s.O + at.Rotated(s.Aim) * s.Scale, 14f), FlBurstR * s.Scale, FlCrystalTime);
+            int n = 0;
+            Zone oldest = null;
+            foreach (var z in Zones.Values)
+                if (z.Kind == ZoneKind.FrostCrystal && z.Owner == owner.Id)
+                {
+                    n++;
+                    if (oldest == null || z.Id < oldest.Id)
+                        oldest = z;
+                }
+            for (; n > FlCrystalMost; n--)  // (they come in order of their ids)
             {
-                s.Counted = true;
-                owner.Run.ShotsHit++;
+                Zones.Remove(oldest.Id);
+                oldest = null;
+                foreach (var z in Zones.Values)
+                    if (z.Kind == ZoneKind.FrostCrystal && z.Owner == owner.Id && (oldest == null || z.Id < oldest.Id))
+                        oldest = z;
+            }
+        }
+
+        /// The butt of the lance hits the floor: every crystal of theirs bursts as the ring reaches it.
+        void Shatterquake(Player owner, FrostStrike s)
+        {
+            BroadcastFx(FxKind.FrostBurst, s.O, FlColor, 4f, 0.9f, Sfx.FrostSlam);
+            var hits = new Dictionary<int, int>();
+            foreach (var z in Zones.Values)
+                if (z.Kind == ZoneKind.FrostCrystal && z.Owner == owner.Id && !frostFuses.Exists(f => f.Zone == z.Id))
+                    frostFuses.Add(new FrostFuse { Zone = z.Id, Owner = owner.Id, Bonus = s.Bonus, T = z.Pos.DistanceTo(s.O) / FlQuakeSpeed, Dmg = s.Dmg, Hits = hits });
+        }
+
+        void TickFrostFuses(float dt)
+        {
+            for (int i = frostFuses.Count - 1; i >= 0; i--)
+            {
+                var f = frostFuses[i];
+                if ((f.T -= dt) > 0f)
+                    continue;
+                frostFuses.RemoveAt(i);
+                Zone z;
+                Player owner;
+                if (!Zones.TryGetValue(f.Zone, out z) || z.Kind != ZoneKind.FrostCrystal || !Players.TryGetValue(f.Owner, out owner))
+                    continue;
+                Zones.Remove(z.Id);
+                BroadcastFx(FxKind.FrostBurst, z.Pos, new V2(z.Radius, 0f), FlColor, 5f, 0.9f, Sfx.FrostBloom);
+                foreach (var e in FoesInCircle(z.Pos, z.Radius, by: owner.Id))
+                {
+                    int had;
+                    f.Hits.TryGetValue(e.Id, out had);
+                    if (had >= (Heavy(e) ? FlBurstMostBig : FlBurstMost))
+                        continue;
+                    if (f.Hits.Count == 0)
+                        owner.Run.ShotsHit++;
+                    f.Hits[e.Id] = had + 1;
+                    V2 push = e.Pos - z.Pos;
+                    FrostHit(owner, e, f.Dmg, 1 + f.Bonus, true, push.Length > 1f ? push / push.Length * FlKnock[3] : V2.Zero);
+                }
             }
         }
 
@@ -212,91 +272,10 @@ namespace Arena
                 p.FlRime = true;
         }
 
-        // ---- Absolute Zero (Alt)
-
-        public static float ZeroROf(Player p) => ZeroR * AreaMult(p);
-
-        float zeroLocalCd;  // your own game: until the Alt can go again (the ring under your feet)
-        public float ZeroLocalCd => zeroLocalCd;
-
-        /// Your own game: Alt with the Frost Lance. True when it sent something.
-        bool LocalZero(Player me, V2 aimAt, bool pressed, float dt)
-        {
-            zeroLocalCd = Math.Max(0f, zeroLocalCd - dt);
-            if (!pressed || me.Weapon.Id != WeaponId.FrostLance || zeroLocalCd > 0f || me.FlZeroT > 0f)
-                return false;
-            zeroLocalCd = ZeroCd;
-            me.FlZeroT = ZeroDur;  // (the charge's slow starts at once on your own screen; the host's snapshot agrees)
-            if (IsHost)
-                HostWeaponDash(MyId, WeaponAlt.Zero, aimAt);
-            else
-            {
-                var w = Proto.Begin(Msg.WeaponDash);
-                w.Write(WeaponAlt.Zero);
-                w.Write(aimAt);
-                session.SendToHost(Proto.End(w));
-            }
-            return true;
-        }
-
-        /// Host: Alt pressed with the Frost Lance: the charge starts, if the cooldown is done.
-        void HostAbsoluteZero(Player p)
-        {
-            if (p.Weapon.Id != WeaponId.FrostLance || p.Downed || p.StunT > 0f || p.FlZeroCd > 0f || State == MatchState.GameOver)
-                return;
-            p.FlZeroCd = ZeroCd;
-            p.FlZeroT = ZeroDur;
-            p.FlZeroAt = p.Pos;
-            p.FlZeroStage = 0;
-            BroadcastFx(FxKind.AbsoluteZero, p.Pos, new V2(p.Id, p.Aim), FlColor, ZeroROf(p), ZeroDur, Sfx.ZeroCharge);
-        }
-
-        /// Host, every tick: the charge, the freezing wave, the shattering wave.
-        void TickAbsoluteZero(Player p, float dt)
-        {
-            p.FlZeroCd = Math.Max(0f, p.FlZeroCd - dt);
-            if (p.FlZeroT <= 0f)
-                return;
-            if (p.Downed || p.Weapon.Id != WeaponId.FrostLance)
-            {
-                p.FlZeroT = 0f;
-                return;
-            }
-            p.FlZeroT = Math.Max(0f, p.FlZeroT - dt);
-            float age = ZeroDur - p.FlZeroT;
-            if (p.FlZeroStage == 0 && age >= ZeroWaveAt)
-                ZeroWave(p, ZeroMult, ZeroChill, false, 2f, Sfx.ZeroWave);
-            else if (p.FlZeroStage == 1 && age >= ZeroShatterAt)
-                ZeroWave(p, ZeroShatterMult, 0, true, 3f, Sfx.ZeroShatter);
-        }
-
-        void ZeroWave(Player p, float mult, int chill, bool shatter, float mark, Sfx sound)
-        {
-            p.FlZeroStage++;
-            float R = ZeroROf(p), dmg = p.Weapon.Damage * mult * p.Stats.DmgMult * (1f + 0.2f * ExtraShots(p));
-            BroadcastFx(FxKind.FrostBurst, p.FlZeroAt, FlColor, mark, 0.6f, sound);
-            bool any = false;
-            var hit = new List<Enemy>();
-            foreach (var e in AllFoes(by: p.Id))
-                if (Targetable(e) && e.Pos.WithinReach(p.FlZeroAt, R + e.Radius))
-                    hit.Add(e);
-            foreach (var e in hit)
-            {
-                any = true;
-                V2 rel = e.Pos - p.FlZeroAt;
-                V2 push = rel.Length > 1f ? rel / rel.Length : V2.FromAngle(p.Aim);
-                FrostHit(p, e, dmg, chill, shatter, push * (shatter ? 55f : 30f));
-            }
-            p.Run.ShotsFired++;
-            if (any)
-                p.Run.ShotsHit++;
-        }
-
-        /// Off when you put it away or go down: the chain starts over, the charge stops.
+        /// Off when you put it away or go down: the chain starts over.
         void ClearFrostLance(Player p)
         {
             p.FlStep = 0;
-            p.FlZeroT = 0f;
             p.FlRime = false;
         }
 
@@ -304,16 +283,7 @@ namespace Arena
 
         void SyncFrostLance(NetSync s, Player p)
         {
-            s.Float(ref p.FlZeroT);  // the Frost Lance's Absolute Zero and Rime Counter
-            s.Float(ref p.FlZeroCd);
-            s.Bool(ref p.FlRime);
-        }
-
-        /// WeaponDef.BotAlt (BotWeaponAlt.cs): Absolute Zero round you, with nothing about to hit during the charge
-        static bool FrostLanceBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
-        {
-            var me = v.Me;
-            return g.Tap(g.ZeroLocalCd <= 0f && me.FlZeroT <= 0f && g.EnemiesNear(me.Pos, 250f) >= 3 && g.IncomingShots(me, 0.8f) == 0, 1f);
+            s.Bool(ref p.FlRime);  // the Frost Lance's Rime Counter
         }
     }
 }

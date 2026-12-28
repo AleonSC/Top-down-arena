@@ -1388,6 +1388,8 @@ namespace Arena
                 s.Float(ref z.Marched);
             if (z.Kind == ZoneKind.MedPylon)  // the teammate its laser is on, 0 none (Engineer.cs)
                 s.Int(ref z.Rider);
+            if (z.Kind == ZoneKind.Winterfall)  // where it was thrown from (Winterfall.cs)
+                s.Vec(ref z.Origin);
             if (z.Kind == ZoneKind.BallLob)  // where it left the hand, and its shot kind (BallLob.cs)
             {
                 s.Vec(ref z.Origin);

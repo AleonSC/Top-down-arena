@@ -965,8 +965,8 @@ namespace Arena
                 return;  // the Blood Blast's Crimson Tide (BloodBlast.cs)
             if (LocalBearRush(me, aimAt, pressed && !me.Downed && me.StunT <= 0f, dt))
                 return;  // the Bear Totem's Bear Rush: a charge on all fours (BearClaws.cs)
-            if (LocalZero(me, aimAt, pressed && !me.Downed && me.StunT <= 0f, dt))
-                return;  // the Frost Lance's Absolute Zero (FrostLance.cs)
+            if (LocalWinterfall(me, aimAt, pressed && !me.Downed && me.StunT <= 0f, dt))
+                return;  // the Frost Lance's Winterfall (Winterfall.cs)
             if (LocalHeatDump(me, aimAt, pressed && !me.Downed && me.StunT <= 0f, dt))
                 return;  // the Railgun's Heat Dump (RailBeam.cs)
             if (LocalKatana(me, aimAt, pressed, dt))
@@ -1486,9 +1486,9 @@ namespace Arena
                 HostHeatDump(p, target);  // the Railgun's Alt (RailBeam.cs)
                 return;
             }
-            if (kind == WeaponAlt.Zero)
+            if (kind == WeaponAlt.Winterfall)
             {
-                HostAbsoluteZero(p);  // the Frost Lance's Alt (FrostLance.cs)
+                HostWinterfall(p, target);  // the Frost Lance's Alt (Winterfall.cs)
                 return;
             }
             if (kind == WeaponAlt.Tide)
