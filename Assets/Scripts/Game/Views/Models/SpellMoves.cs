@@ -449,7 +449,9 @@ namespace Arena
         {
             heroOpenR = heroOpenL = -1f;
             if (sdOn && sdMoveNow != null)
-                heroOpenL = sdPose.Palm;  // (SoldierCasts.cs)
+            {
+                if (sdMirror) heroOpenR = sdPose.Palm; else heroOpenL = sdPose.Palm;  // (SoldierCasts.cs)
+            }
             var b = CmOf(p);
             if (b == null)
                 return;

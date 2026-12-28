@@ -2,7 +2,7 @@ using System; using System.Collections.Generic; using System.IO; using System.Li
 // SDCLIP=<every> (GPU=1 VIEW=3d; soldier.sh runs it and makes the videos): how the Soldier carries itself (Views/Models/SoldierPose3D.cs), a frame after another
 // as it goes to the graphics card (<name>-000.gpu, ...) and <name>.steps. One run may film several: SDJOBS="<name>|<Role>/<WeaponId>|<scene>|<camera>;..." ("<sheet>#<nnn>" for a name: one frame of a sheet)
 //   scenes: ready, fire, run, movefire, runfire (runs, turns to shoot, runs on), reload, dodge, still (one frame, aiming), cast:<AbilityId> (the real cast), castfire:<AbilityId> (shooting meanwhile), castrun:<AbilityId> (running)
-//   camera (may be left out): aim=, zoom=, side=, up=, tilt=, cast= (the frame it casts on: 20), reach= (px ahead it casts at), alt= (the mocked moves: SoldierCasts.cs), total= (frames), at=<n> (that frame only).   SDZOOM (6), SDTILT (56: the camera's, degrees; 30 as in the game), SDAIM (0.5: the way it faces, radians, toward the camera), SDUP (px the camera aims above its feet)
+//   camera (may be left out): aim=, zoom=, side=, up=, tilt=, cast= (the frame it casts on: 20), reach= (px ahead it casts at), ally=1 (someone stands there), total= (frames), at=<n> (that frame only).   SDZOOM (6), SDTILT (56: the camera's, degrees; 30 as in the game), SDAIM (0.5: the way it faces, radians, toward the camera), SDUP (px the camera aims above its feet)
 static partial class Shot {
   static bool SoldierClip(string name, Action frame) {
     var env = Environment.GetEnvironmentVariable("SDCLIP"); if (env == null) return false;
@@ -15,7 +15,7 @@ static partial class Shot {
     foreach (var p in g.Players.Values) if (p != me) p.Pos = p.Disp = new V2(150f, 820f);
     foreach (var job in Environment.GetEnvironmentVariable("SDJOBS").Split(';')) {
       var f = job.Split('|'); Func<string, float, float> own = (k, d) => { var kv = (f.Length > 3 ? f[3] : "").Split(',').FirstOrDefault(x => x.StartsWith(k + "=")); return kv == null ? d : float.Parse(kv.Substring(k.Length + 1), inv); };
-      zoom = own("zoom", num("SDZOOM", 6f)); tilt = own("tilt", num("SDTILT", 56f)); face = own("aim", num("SDAIM", 0.5f)); lift = own("up", num("SDUP", 26f)); float beside = own("side", num("SDSIDE", 14f)); string file = f[0], scene = f[2]; typeof(ArenaApp).GetField("sdAlt", BindingFlags.NonPublic | BindingFlags.Static).SetValue(null, (int)own("alt", 0f)); var who = f[1].Split('/');
+      zoom = own("zoom", num("SDZOOM", 6f)); tilt = own("tilt", num("SDTILT", 56f)); face = own("aim", num("SDAIM", 0.5f)); lift = own("up", num("SDUP", 26f)); float beside = own("side", num("SDSIDE", 14f)); string file = f[0], scene = f[2]; var who = f[1].Split('/');
       g.Enemies.Clear(); g.Bullets.Clear(); g.Zones.Clear(); g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); g.Patches.Clear(); g.Props.Clear(); g.Gadgets.Clear(); g.Minions.Clear(); g.Effects.Clear();
       typeof(Game).GetField("rng", inst).SetValue(g, new System.Random(4));
       me.Kit = Kit.Soldier; me.Role = (Role)Enum.Parse(typeof(Role), who[0]); me.Def = Defs.Get(me.Role); me.Weapon = Defs.WeaponOf((WeaponId)Enum.Parse(typeof(WeaponId), who[1]));
@@ -27,6 +27,11 @@ static partial class Shot {
       var steps = new List<string>(); bool acted = false; string cast = scene.Contains(":") ? scene.Split(':')[1] : null;
       for (int i = -lead; i < total; i++) {
         g.State = MatchState.Fighting; me.InvulnT = 0f; me.Hp = me.MaxHp; me.Flash = 0f; far.Pos = far.Disp = scene.EndsWith(":PoisonDart") ? home + V2.FromAngle(face) * 330f : new V2(1500f, 80f);  // (the dart goes to it)
+        if (own("ally", 0f) > 0f) {
+          if (!g.Players.TryGetValue(77, out var ally)) g.Players[77] = ally = new Player { Id = 77, Name = "", Role = Role.Tank, Def = Defs.Get(Role.Tank), Kit = Kit.Soldier, Weapon = Defs.Weapon(Role.Tank, Kit.Soldier, 0), MaxHp = 100f };
+          ally.Pos = ally.Disp = home + V2.FromAngle(face) * own("reach", 260f); ally.Hp = 100f; ally.Aim = face + 3f;
+        }
+        else g.Players.Remove(77);
         far.FireT = 99f; far.Hp = far.MaxHp = 1e6f;
         foreach (var id in g.Enemies.Keys.ToList()) if (g.Enemies[id] != far) g.Enemies.Remove(id);
         V2 move = V2.Zero; bool fire = false; float aim = face; var id0 = me.Weapon.Id; bool charge = id0 == WeaponId.Railgun;

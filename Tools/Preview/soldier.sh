@@ -1,7 +1,7 @@
 #!/bin/bash
 # The Soldier in the 3D view, how it carries itself (Views/Models/SoldierPose3D.cs, ShotSoldier.cs) as videos and sheets, each clip a job:
 #   Tools/Preview/soldier.sh "<name>|<Role>/<WeaponId>|<scene>|<camera>" ...   -> out/<name>.mp4 (and .png with SHEET=<columns>)
-# scenes: ready, fire, run, movefire, runfire, reload, dodge, still, cast:<AbilityId>, castfire:<AbilityId> (shooting meanwhile), castrun:<AbilityId> (running). camera (may be left out): aim=,zoom=,side=,up=,tilt=,cast=,reach=,alt=,total=,at=<frame> (that one only)
+# scenes: ready, fire, run, movefire, runfire, reload, dodge, still, cast:<AbilityId>, castfire:<AbilityId> (shooting meanwhile), castrun:<AbilityId> (running). camera (may be left out): aim=,zoom=,side=,up=,tilt=,cast=,reach=,ally=,total=,at=<frame> (that one only)
 # Env: SDCLIP=<every> (2: 30 a second), SDZOOM (6), SDTILT (56; 30 as in the game), SDAIM (0.5), SDUP (26), SDTOTAL (frames), CROP=<w>x<h> (400x440), SHEET (0), SHEETK, ONLYSHEET=1, JOBS (4), EXE=<a build to use>.
 here="$(dirname "$0")"
 export GPU=1 VIEW=3d KNIGHT=1 NINJA=0 NOHUD=1 SHEET="${SHEET:-0}" SDCLIP="${SDCLIP:-2}"; export CLIPFPS="${CLIPFPS:-$((60 / SDCLIP))}"

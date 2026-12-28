@@ -15,7 +15,7 @@ namespace Arena
     ///            (DpsGunPose), the Twin Rifle's spread and the Twin Pistols' hands (TwinSpreadPose, TpHandPose), the Revolver's
     ///            kick and cylinder (GunLook), the bow's draw (LiveDraw), Out of Ammo's bashes and knife (AmmoCompute)
     ///   left     the class figure keeps the Soldier's other weapons (the Callings' guns, Training pistol) and the
-    ///            ultimates that hold their own (Rocket Drop, Hazard Foam, A Literal Tank). Top-down is never touched.
+    ///            ultimates that hold their own (Rocket Drop, A Literal Tank once it has landed). Top-down is never touched.
     /// Preview: `MYKIT=Soldier,<Role>,<choice> VIEW=3d ZOOM=5 shot.sh x hud`.
     public partial class ArenaApp
     {
@@ -39,7 +39,7 @@ namespace Arena
         bool PvSoldier3D(Player p, float r, float t, Rgba col)
         {
             if (!pvProject || pvMode != 1 || p.Kit != Kit.Soldier || p.Weapon == null || !HasSoldier3D(p.Weapon.Id)
-                || Game.RocketOn(p) || Game.FoamOn(p) && !(sdAlt > 0 && PvHeroes && HeroBlender) || Game.TankOn(p) && !(sdAlt > 0 && Game.TankSince(p) < Game.TankDrop) || p.Recruit || PacSkin)
+                || Game.RocketOn(p) || Game.FoamOn(p) && !(PvHeroes && HeroBlender) || Game.TankOn(p) && !(PvHeroes && HeroBlender && Game.TankSince(p) < Game.TankDrop) || p.Recruit || PacSkin)
                 return false;
             int role = Mathf.Min((int)p.Role, 2);
             if (tankLookMock >= 0 && role == 0)
@@ -129,12 +129,12 @@ namespace Arena
             }
             S3MarkTips(p, id, sd && !mech ? aimed.R / SdK : gunR, sd && !mech ? aimed.L / SdK : gunL, twist, climbR, climbL, headR, headL);
             Vector3 free = Vector3.zero;  // (the others' free hand, throwing or calling)
-            float turn = 0f, acting = sd || !sculpt ? 0f : SdGesture(p, bow, out free, out turn);
+            float turn = 0f, acting = sd || !sculpt ? 0f : SdGesture(p, bow, rh, lh, id == WeaponId.TwinPistols ? -twist : 0f, out free, out turn);
             int pose = MsHeroPose(gunR, gunL, true);
             if (sd)
                 pose = pose * 31 + SdHash();
             else if (acting > 0f)
-                pose = pose * 31 + Mathf.RoundToInt(acting * 16f) + 32 * (Mathf.RoundToInt(free.x) + 64 * (Mathf.RoundToInt(free.y) + 64 * Mathf.RoundToInt(free.z)));
+                pose = (sdMoveNow != null ? pose * 31 + SdHash() : pose) * 31 + Mathf.RoundToInt(acting * 16f) + 32 * (Mathf.RoundToInt(free.x) + 64 * (Mathf.RoundToInt(free.y) + 64 * Mathf.RoundToInt(free.z)));
             AmmoPose fight = ammo ? AmmoCompute(p, AmmoOf(p), 0f) : null;
             if (ammo)  // (the knife and the guns' headings move too)
                 pose = pose * 31 + Mathf.RoundToInt(fight.KRX) + 64 * (Mathf.RoundToInt(fight.KRY) + 64 * (Mathf.RoundToInt(fight.KAk * 12f) + 64 * Mathf.RoundToInt((headR - headL) * 12f)));
@@ -170,6 +170,15 @@ namespace Arena
                 rh = S3Reach(new Vector3(-0.5f, ry - 2f, 24.5f), rh);  // (a wide pose kept in an arm's length)
             float foreX = lh.x;
             lh = sd || bow && sculpt ? lh : onGun && sculpt ? S3OnGun(role, lh) : S3Reach(new Vector3(-0.5f, -(ry - 2f), 24.5f), lh);
+            if (acting > 0f && sdMoveNow != null)  // (a move of the whole body: SoldierCasts.cs)
+            {
+                SdOwnTurn(bow ? heroTwist : Mathf.Clamp((lh.x - rh.x) * SdK * 0.018f, -0.3f, 0.3f), acting);
+                if (id == WeaponId.TwinPistols)  // (the right one goes as a gun does)
+                {
+                    sdGun = true;
+                    rh = sdPose.R / SdK; heroRodR = SdWay(sdPose.Yaw, sdPose.Pitch);
+                }
+            }
             if (acting > 0f)
             {
                 if (bow) rh = Vector3.Lerp(rh, free, acting); else lh = Vector3.Lerp(lh, free, acting);

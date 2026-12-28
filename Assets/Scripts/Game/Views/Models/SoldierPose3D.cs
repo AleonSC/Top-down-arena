@@ -3,8 +3,8 @@ using UnityEngine;
 namespace Arena
 {
     /// How the 3D Soldier carries itself and its gun (Docs/SoldierAnims3D.md), as the owner picked: patrol carry standing by, port arms on the run, the
-    /// rifleman's stance to shoot, the duellist's with the Revolver, eyes down to load, a throw and a call on the radio. The Twin Pistols, the Mender's
-    /// Bow and Out of Ammo keep their own poses (Soldier3D.cs) and only throw and call. A pose (SdPose) is the gun's place and lie, the free hand and
+    /// rifleman's stance to shoot, the duellist's with the Revolver, eyes down to load, a throw, a call on the radio and the other abilities' own moves
+    /// (SoldierCasts.cs). The Twin Pistols, the Mender's Bow and Out of Ammo keep their own poses (Soldier3D.cs) but for a cast (SdGesture). A pose (SdPose) is the gun's place and lie, the free hand and
     /// the body round them, in the figure's units (x ahead, y to its right, z off the floor), eased from one to the next (SdTick).
     /// Drawing only: rounds still leave the barrel of the aimed pose (S3MarkTips), whatever the gun is doing.
     public partial class ArenaApp
@@ -33,7 +33,7 @@ namespace Arena
             public SdPose Now;
             public float Clock = -9f, ActAt = -9f;  // ActAt: when its last throw or call began (juiceClock)
             public bool Call;                       // that was a call on the radio
-            public SdMove Move;                     // that was one of its own (SoldierCasts.cs); null: a throw or a call
+            public SdMove Move;                     // that was a move of its own (SoldierCasts.cs); null: a throw or a call
             public Effect Cast;                     // the callout it was read from
         }
         readonly System.Collections.Generic.Dictionary<int, SdBody> sdBodies = new System.Collections.Generic.Dictionary<int, SdBody>();
@@ -222,7 +222,7 @@ namespace Arena
             if (cast != null && cast != b.Cast && cast.T < 0.15f)
             {
                 var a = (AbilityId)(int)cast.Pos2.Y;
-                var move = SdMoveOf(a);
+                var move = SdMoveOf(a, cast);
                 if (SdThrown(a) || SdCalled(a) || move != null)
                 {
                     b.ActAt = juiceClock - cast.T; b.Call = SdCalled(a); b.Move = move;
@@ -278,15 +278,32 @@ namespace Arena
         }
 
         /// A weapon with a pose of its own: how far its free hand (the left; with the bow the `right`) is into a throw or a call, 0 to 1, and `hand`, where
-        /// that has it (the solid Soldier's units). `twist`: the chest's turn with it, for the bow.
-        float SdGesture(Player p, bool right, out Vector3 hand, out float twist)
+        /// that has it (the solid Soldier's units). `twist`: the chest's turn with it, for the bow. In a move of its own (SoldierCasts.cs) sdPose has the
+        /// whole body, eased in and out of its weapon's pose (hands `rh` and `lh`, the right gun turned `yaw`), all but its Twist (SdOwnTurn).
+        float SdGesture(Player p, bool right, Vector3 rh, Vector3 lh, float yaw, out Vector3 hand, out float twist)
         {
             hand = Vector3.zero; twist = 0f;
             var b = SdBodyOf(p);
             float t = SdActOf(b);
-            if (!HeroBlender || t < 0f || right && p.DrawT > 0f || b.Move != null)
+            if (!HeroBlender || t < 0f || right && p.DrawT > 0f)
                 return 0f;
-            float len = b.Call ? SdCallTime : SdThrowTime, on = GlSmooth(Mathf.Clamp01(Mathf.Min(t / 0.05f, (len - t) / 0.16f)));
+            float len = b.Move != null ? b.Move.Time : b.Call ? SdCallTime : SdThrowTime, on = GlSmooth(Mathf.Clamp01(Mathf.Min(t / 0.05f, (len - t) / 0.16f)));
+            if (b.Move != null)
+            {
+                var id = p.Weapon.Id;
+                var q = SdMoving(b.Move, t, new SdPose { R = rh * SdK, Yaw = yaw }, id, Mathf.Min((int)p.Role, 2), SdFiring(p) || id == WeaponId.OutOfAmmo);
+                sdMoveNow = b.Move; sdMoveT = t; sdMirror = right;
+                SdAfoot(ref q, p);
+                if (right)
+                {
+                    q.L.y = -q.L.y; q.Twist = -q.Twist; q.Look = -q.Look; q.Tilt = -q.Tilt;
+                }
+                hand = q.L / SdK;
+                q.L = Vector3.Lerp((right ? rh : lh) * SdK, q.L, on); q.R = Vector3.Lerp(rh * SdK, q.R, on); q.Yaw = Mathf.Lerp(yaw, q.Yaw, on); q.Pitch *= on;
+                q.Lean *= on; q.Crouch *= on; q.Back *= on; q.Nod *= on; q.Look *= on; q.Tilt *= on; q.Feet *= on; q.Bob = Mathf.Lerp(1f, q.Bob, on); q.Sway = Mathf.Lerp(1f, q.Sway, on);
+                sdPose = q;
+                return on;
+            }
             hand = SdActHand(b.Call, t, out twist) / SdK;
             if (right)
             {
@@ -296,6 +313,24 @@ namespace Arena
             return on;
         }
 
+        /// The body in that move, its chest turned from its `own` as far as the move has it (`acting`, 0 to 1).
+        void SdOwnTurn(float own, float acting)
+        {
+            sdOn = true;
+            heroTwist = sdPose.Twist = Mathf.Lerp(own, sdPose.Twist, acting);
+        }
+
+        /// Casting on the move, its legs go on running: no kneeling, less of a bow.
+        void SdAfoot(ref SdPose q, Player p)
+        {
+            var walk = WalkOf(p);
+            if (walk == null)
+                return;
+            float go = Mathf.Clamp01(walk.Pace * HeroUnit(p) / FeelWalkRef), rise = go * Mathf.Max(0f, q.Crouch - 2.5f);
+            q.L.z += rise; q.R.z += rise; q.Crouch -= rise;
+            q.Lean = Mathf.Lerp(q.Lean, Mathf.Clamp(q.Lean, -0.2f, 0.4f), go);
+        }
+
         // --- Each frame ----------------------------------------------------------------------------------------------------
 
         /// The pose of the Soldier about to be drawn; false: its weapon has its own. `aimed`: the pose its rounds leave from.
@@ -303,7 +338,7 @@ namespace Arena
         {
             aimed = default(SdPose);
             bool foam = Game.FoamOn(p), two = foam || SdTwo(id), rev = !foam && id == WeaponId.Revolver, mech = !foam && SdMech(id);
-            sdMoveNow = null; sdFoam = foam;
+            sdMoveNow = null; sdMirror = false; sdFoam = foam;
             if (!HeroBlender || !(two || rev || mech))
                 return false;
             var b = SdBodyOf(p);
@@ -326,12 +361,8 @@ namespace Arena
             b.Clock = juiceClock;
 
             var q = b.Now;
-            if (sdMoveNow != null && walk != null)  // (on the move its legs go on running: no kneeling, less of a bow)
-            {
-                float go = Mathf.Clamp01(walk.Pace * HeroUnit(p) / FeelWalkRef);
-                q.L.z += go * Mathf.Max(0f, q.Crouch - 2.5f); q.R.z += go * Mathf.Max(0f, q.Crouch - 2.5f);
-                q.Crouch = Mathf.Lerp(q.Crouch, Mathf.Min(q.Crouch, 2.5f), go); q.Lean = Mathf.Lerp(q.Lean, Mathf.Clamp(q.Lean, -0.2f, 0.4f), go);
-            }
+            if (sdMoveNow != null)
+                SdAfoot(ref q, p);
             // with the running body: up and down, side to side, its shoulders against its hips
             if (walk != null && q.Sway > 0f)
             {
