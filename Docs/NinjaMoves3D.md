@@ -1,7 +1,7 @@
 # Ninja: its body moves in the 3D view
 
 Status: **built** (Dec 2026), as the owner picked on [Ninja body animations](https://claude.ai/artifact/PBtnsKV7dpYJzhtbYpB4TL).
-The Katana keeps its own moves ([`KatanaMoves3D.md`](KatanaMoves3D.md)); a Ninja with one dodges with the old flip.
+The Katana keeps its own moves ([`KatanaMoves3D.md`](KatanaMoves3D.md)); a Ninja with one dodges with the old flip, and casts as with any other weapon.
 
 | | DPS | Healer | Tank |
 |---|---|---|---|
@@ -13,6 +13,7 @@ The Katana keeps its own moves ([`KatanaMoves3D.md`](KatanaMoves3D.md)); a Ninja
 - **Acupuncture Needles** (the owner's note: "make the arms swing back and then snap forward and put needles in both hands"): needles in both
   hands (from above too); both arms swing back and snap forward. They fly every 0.18 s, so the throws between two full swings are flicks.
 - **Casts:** the 12 abilities, Death Lotus, Blossom Storm and Thousand Clones, most with hand signs; the weapon goes on the back meanwhile.
+- **With the Katana** the same casts are laid over the sword's pose: it waits in its scabbard, and a swing begun meanwhile takes it out again.
 - **The other nine ultimates**, as picked on [Ninja ultimate animations](https://claude.ai/artifact/13fYjHqhbumUzSKwqRwwd2):
 
   | | |
@@ -51,6 +52,7 @@ The Katana keeps its own moves ([`KatanaMoves3D.md`](KatanaMoves3D.md)); a Ninja
 - A lone figure in a menu only stands.
 - `Game/Views/Models/NinjaAlts.cs` has the Alts' (`NjAlts`).
 - `Game/Views/Models/NinjaUltimates.cs` has the nine ultimates' (`NjUlts`, `NjKeeps`, `NjPress`).
+- `Game/Views/Models/NinjaKatana.cs` lays the casts over the Katana's pose (`NjLay`).
 - `Game/Views/Models/NinjaMoves.cs`: `NjStand`, `NjRun`, `NjDodge`, `NjFire`, `NjCasts`, each a line of poses in time in the Katana's pose
   language. `Tools/Preview/ninja.sh` makes the clips.
 

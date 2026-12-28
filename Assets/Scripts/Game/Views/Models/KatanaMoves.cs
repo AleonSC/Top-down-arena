@@ -164,6 +164,7 @@ namespace Arena
             public bool Heads;          // its head has moves of its own (TmBlade: round, up)
             public bool Walks;          // less of them the faster it walks (KnightMoves.cs)
             public float Stand;         // how far a cast has its feet (KnightCasts.cs)
+            public readonly float[] Over = new float[KtN]; public float Off;  // a Ninja's cast laid on Now, and how far its hands are off the sword for it (NinjaKatana.cs)
             public BmBone Head = BmBone.Root;  // its head as last drawn, in the figure's units (what sits on it: MsOniForm)
         }
         readonly Dictionary<int, KtBody> ktBodies = new Dictionary<int, KtBody>();
@@ -189,7 +190,8 @@ namespace Arena
         KtBody KtOf(Player p)
         {
             KcOff(p, true);  // (what a Knight casts, laid over it: KnightCasts.cs)
-            return KcLay(p, KtPose(p));
+            NjOff(p, true);  // (and a Ninja with the Katana: NinjaKatana.cs)
+            return NjLay(p, KcLay(p, KtPose(p)));
         }
 
         KtBody KtPose(Player p) => NjOn(p) ? NjOf(p).K : BearOn(p) ? BearBodyOf(p).K : SmOn(p) ? SmBodyOf(p).K : KnOn(p) ? KnOf(p) : KmSetOf(p) != null ? (KmOn(p) ? KmOf(p).K : null) : HmHas(p) ? (WpReady ? HmBodyOf(p).K : null) : GfHas(p) ? (GfOn(p) ? GfOf(p) : null) : !KtOn(p) ? null : ktBodies.TryGetValue(unchecked(p.Id + pwSalt), out var b) && b.Weapon == p.Weapon.Id && b.Clock == KtClock ? b : KtTick(p);
@@ -198,7 +200,10 @@ namespace Arena
         void KtTickAll()
         {
             foreach (var p in game.Players.Values)
+            {
                 KcOff(p);
+                NjOff(p);
+            }
             foreach (var p in game.Players.Values)
                 if (NjHas(p))
                     NjTick(p);  // (NinjaMoves.cs)
@@ -399,12 +404,25 @@ namespace Arena
             var v = b.Now;
             float u = p.Def.BodyR / 18f * MsHeroU;
             KtAxes(p.Aim, out V2 dir, out V2 side);
-            Vector3 hand = KtV(v, KtHand), x = KtWay(v[KtBlade], v[KtBlade + 1]), o = hand - x * 4.5f, left = Vector3.Lerp(KtV(v, KtLeft), hand - x * 7f, v[KtGrip]);
+            float off = b.Off;
+            Vector3 hand = KtV(v, KtHand), held = hand - KtV(b.Over, KtHand), x = KtWay(v[KtBlade] - b.Over[KtBlade], v[KtBlade + 1] - b.Over[KtBlade + 1]);
+            if (off > 0f)  // (a cast has the hands: it waits in its scabbard)
+            {
+                var g = KtClipOf(0);
+                var belt = KtBelt(v);
+                Vector3 to = belt.At(new Vector3(g.At(KtHand, 0f, 0f), g.At(KtHand + 1, 0f, 0f), g.At(KtHand + 2, 0f, 0f))), way = belt.Way(KtWay(g.At(KtBlade, 0f, 0f), g.At(KtBlade + 1, 0f, 0f)));
+                held = Vector3.Lerp(held, to, off);
+                x = Vector3.Lerp(x, way, off);
+                x = x.sqrMagnitude < 0.01f ? way : x.normalized;
+            }
+            Vector3 o = held - x * 4.5f, left = Vector3.Lerp(KtV(v, KtLeft), hand - x * 7f, v[KtGrip]);
             // its edge the way it cuts; at rest, down
             var was = b.Was;
             float t = KtClock;
             KtShown(b, t - 0.012f, was);
-            Vector3 cut = KtUnturn(v, KtTurn(v, hand + x * KtLong) - KtTurn(was, KtV(was, KtHand) + KtWay(was[KtBlade], was[KtBlade + 1]) * KtLong));
+            for (int i = KtYaw; i < KtUp; i++)
+                was[i] += b.Over[i];
+            Vector3 cut = (1f - off) * KtUnturn(v, KtTurn(v, held + x * KtLong) - KtTurn(was, KtV(was, KtHand) + KtWay(was[KtBlade], was[KtBlade + 1]) * KtLong));
             Vector3 edge = Vector3.Lerp(new Vector3(0f, 0f, -1f), cut.normalized, Mathf.Clamp01(cut.magnitude / 5f));
             Vector3 y = Vector3.Cross(Vector3.forward, x).normalized, z = Vector3.Cross(x, y);
             float roll = Mathf.Atan2(-Vector3.Dot(edge, z), -Vector3.Dot(edge, y));
@@ -413,8 +431,8 @@ namespace Arena
             KtPart("KatanaBlade", o + x * 12.5f, x, roll, KtLong / 100f, u, dir, side);
             wpHot = default(Rgba);
             KtPart("Katana", o, x, roll, 1f, u, dir, side);
-            KtArm(1, hand, x, u, dir, side);
-            KtArm(-1, left, v[KtGrip] > 0.5f ? x : Vector3.Lerp(new Vector3(-0.93f, -0.15f, -0.33f), x, v[KtGrip]).normalized, u, dir, side);
+            KtArm(1, hand, Vector3.Lerp(x, NjUp, off).normalized, u, dir, side);
+            KtArm(-1, left, Vector3.Lerp(v[KtGrip] > 0.5f ? x : Vector3.Lerp(new Vector3(-0.93f, -0.15f, -0.33f), x, v[KtGrip]).normalized, NjUp, off).normalized, u, dir, side);
             ktSaya = p.Id;
             WpDone();
             return true;
@@ -444,6 +462,12 @@ namespace Arena
             float away = KtSoft((KtV(b.Now, KtHand) - new Vector3(11f, -9f, 20.5f)).magnitude / 14f) * b.Now[KtGrip], w = b.Now[KtTwist] * 0.4f * Mathf.Deg2Rad;
             Vector3 d = Vector3.Lerp(new Vector3(-0.93f, -0.15f, -0.33f), new Vector3(-0.8f * Mathf.Cos(w), -0.3f - 0.4f * Mathf.Sin(w), -0.42f), away).normalized;
             Vector3 m = Vector3.Lerp(new Vector3(6f, -9.5f, 19f), new Vector3(3f, -9f, 19f - b.Now[KtCrouch] * 0.6f), away);
+            if (b.Off > 0f)  // (a cast: it goes with the belt)
+            {
+                var belt = KtBelt(b.Now);
+                m = Vector3.Lerp(m, belt.At(m), b.Off);
+                d = Vector3.Lerp(d, belt.Way(d), b.Off).normalized;
+            }
             Rgba lacquer = new Rgba(0.1f, 0.1f, 0.15f), gold = new Rgba(0.84f, 0.65f, 0.32f);
             msGloss = 0.9f;
             MsLimb(m, m + d * (KtLong - 2f), 2.1f, 1.5f, lacquer, 8);

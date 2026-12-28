@@ -31,7 +31,7 @@ namespace Arena
         sealed class SdBody
         {
             public SdPose Now;
-            public float Clock = -9f, ActAt = -9f;  // ActAt: when its last throw or call began (juiceClock)
+            public float Clock = -9f, ActAt = -9f;  // ActAt: when its last throw or call began (KtClock: a menu's figure has a clock of its own)
             public bool Call;                       // that was a call on the radio
             public SdMove Move;                     // that was a move of its own (SoldierCasts.cs); null: a throw or a call
             public Effect Cast;                     // the callout it was read from
@@ -88,6 +88,9 @@ namespace Arena
             if (p.Weapon.Id == WeaponId.GrenadeLauncher) at = Mathf.Max(at, GlOf(p.Id).ShotAt);
             return at;
         }
+
+        /// How long ago that was, s. (A lone figure in a menu never fired.)
+        float SdShotAge(Player p) => PwLone ? 99f : juiceClock - SdShotAt(p);
 
         /// Where along its reload it is, 0 to 1; -1: it isn't.
         static float SdLoadAt(Player p)
@@ -225,7 +228,7 @@ namespace Arena
                 var move = SdMoveOf(a, cast);
                 if (SdThrown(a) || SdCalled(a) || move != null)
                 {
-                    b.ActAt = juiceClock - cast.T; b.Call = SdCalled(a); b.Move = move;
+                    b.ActAt = KtClock - cast.T; b.Call = SdCalled(a); b.Move = move;
                 }
             }
             b.Cast = cast ?? b.Cast;
@@ -235,7 +238,7 @@ namespace Arena
         /// How far through its throw or call it is, s; -1: neither.
         float SdActOf(SdBody b)
         {
-            float t = juiceClock - b.ActAt;
+            float t = KtClock - b.ActAt;
             return t >= 0f && t < (b.Move != null ? b.Move.Time : b.Call ? SdCallTime : SdThrowTime) ? t : -1f;
         }
 
@@ -343,7 +346,7 @@ namespace Arena
                 return false;
             var b = SdBodyOf(p);
             var walk = WalkOf(p);
-            float shot = juiceClock - SdShotAt(p), load = SdLoadAt(p), act = SdActOf(b);
+            float shot = SdShotAge(p), load = SdLoadAt(p), act = SdActOf(b);
             bool firing = SdFiring(p), up = shot < 0.7f || firing, run = walk != null && walk.Going > 0.5f;
             if (rev && (firing || shot < 0.25f))
                 load = -1f;  // (it still shoots while its hammer is being seen to)
@@ -356,9 +359,9 @@ namespace Arena
                 : up ? aimed
                 : rev ? SdRevolver(false, run) : mech ? SdMounted(false, run) : run ? SdPortArms(id) : SdPatrol(id, role, t);
 
-            float dt = juiceClock - b.Clock;
+            float dt = KtClock - b.Clock;
             b.Now = dt > 0.3f || dt < 0f ? to : SdPose.Lerp(b.Now, to, 1f - Mathf.Exp(-dt * (sdMoveNow != null ? 46f : act >= 0f ? 34f : load >= 0f ? 18f : !up ? 10f : shot < 0.15f ? 60f : 30f)));  // (snapped up for a first shot)
-            b.Clock = juiceClock;
+            b.Clock = KtClock;
 
             var q = b.Now;
             if (sdMoveNow != null)
@@ -436,7 +439,7 @@ namespace Arena
 
         /// Shooting on the move, whatever the gun: short, low, quick steps that keep it steady (WalkMotion.Glide).
         bool SdGlides(Player p) =>
-            In3D && HeroBlender && p.Kit == Kit.Soldier && p.Weapon != null && p.Weapon.Id != WeaponId.OutOfAmmo && HasSoldier3D(p.Weapon.Id) && (SdFiring(p) || juiceClock - SdShotAt(p) < 0.7f);
+            In3D && HeroBlender && p.Kit == Kit.Soldier && p.Weapon != null && p.Weapon.Id != WeaponId.OutOfAmmo && HasSoldier3D(p.Weapon.Id) && (SdFiring(p) || SdShotAge(p) < 0.7f);
 
         /// Where the feet stand: a step apart, the left one ahead; wider with a gun up. False: its weapon has its own.
         bool SdStance(Player p, WalkMotion w)
@@ -447,7 +450,7 @@ namespace Arena
             bool rev = id == WeaponId.Revolver, mech = SdMech(id);
             if (!(rev || mech || SdTwo(id)))
                 return false;
-            if (juiceClock - SdShotAt(p) < 1.3f || SdFiring(p) || SdLoadAt(p) >= 0f)
+            if (SdShotAge(p) < 1.3f || SdFiring(p) || SdLoadAt(p) >= 0f)
             {
                 w.Stand[0] = rev ? new V2(-7.5f, -3.5f) : mech ? new V2(6f, -7.4f) : new V2(6.8f, -4.6f); w.Stand[1] = rev ? new V2(7.5f, 2.5f) : mech ? new V2(-6f, 8f) : new V2(-7f, 6.6f);
                 w.Turn[0] = rev ? -1.1f : 0.1f; w.Turn[1] = rev ? -0.05f : mech ? 0.45f : 0.85f;

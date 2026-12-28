@@ -15,7 +15,7 @@ The steps, damage and timing: [`KatanaCombo.md`](KatanaCombo.md).
 | Momentum Burst | over the head, off the floor, and into it |
 | Dash | drawn through them and past, the arm flung wide |
 
-- When nothing follows, the blade goes back into the scabbard.
+- When nothing follows, the blade goes back into the scabbard. It also waits there while a Ninja casts ([`NinjaMoves3D.md`](NinjaMoves3D.md)).
 - **The trail** is the blade's real path through the air, in **ink** (the owner's pick): a loaded brush, solid at the blade, its hairs parting as it
   dries, edged steel for the slashes and the dash and rose for the two big moves.
 

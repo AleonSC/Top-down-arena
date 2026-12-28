@@ -122,9 +122,9 @@ namespace Arena
         /// The Five Shadow Gong's mallet, in its hands (WorldPlayers, on the body).
         void NjGongMallet(Player p, float alpha)
         {
-            if (!NjOn(p))
+            var b = NjCaster(p);
+            if (b == null || b.Swing > 0.5f)
                 return;
-            var b = NjOf(p);
             float t = b.K.Clock - b.At;
             if (b.Kind != 2 || NjCalled(b) != AbilityId.FiveShadowGong || t < 0.14f || t > b.Clip.End - 0.06f)
                 return;
@@ -144,10 +144,8 @@ namespace Arena
         /// In the cast of one of these it doesn't blink while it can't be hit: that would hide what it does.
         bool NjSteady(Player p)
         {
-            if (!NjOn(p))
-                return false;
-            var b = NjOf(p);
-            return b.Kind == 2 && b.K.Clock - b.At < b.Clip.End && NjUlts.ContainsKey(NjCalled(b));
+            var b = NjCaster(p);
+            return b != null && b.Kind == 2 && b.K.Clock - b.At < b.Clip.End && NjUlts.ContainsKey(NjCalled(b));
         }
     }
 }
