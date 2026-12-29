@@ -1,7 +1,7 @@
 using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Reflection; using Arena; using UnityEngine;
 // SDCLIP=<every> (GPU=1 VIEW=3d; soldier.sh runs it and makes the videos): how the Soldier carries itself (Views/Models/SoldierPose3D.cs), a frame after another
 // as it goes to the graphics card (<name>-000.gpu, ...) and <name>.steps. One run may film several: SDJOBS="<name>|<Role>/<WeaponId>|<scene>|<camera>;..." ("<sheet>#<nnn>" for a name: one frame of a sheet)
-//   scenes: ready, fire, run, movefire, runfire (runs, turns to shoot, runs on), reload, dodge, still (one frame, aiming), cast:<AbilityId> (the real cast), castfire:<AbilityId> (shooting meanwhile), castrun:<AbilityId> (running)
+//   scenes: ready, fire, run, movefire, runfire (runs, turns to shoot, runs on), reload, dodge, laser (the Twin Pistols' Laser Sights), still (one frame, aiming), cast:<AbilityId> (the real cast), castfire:<AbilityId> (shooting meanwhile), castrun:<AbilityId> (running)
 //   camera (may be left out): aim=, zoom=, side=, up=, tilt=, cast= (the frame it casts on: 20), reach= (px ahead it casts at), ally=1 (someone stands there), total= (frames), at=<n> (that frame only).   SDZOOM (6), SDTILT (56: the camera's, degrees; 30 as in the game), SDAIM (0.5: the way it faces, radians, toward the camera), SDUP (px the camera aims above its feet)
 static partial class Shot {
   static bool SoldierClip(string name, Action frame) {
@@ -39,6 +39,7 @@ static partial class Shot {
         else if (scene == "movefire") { move = V2.FromAngle(face + (i < 60 ? 0f : 2.4f)); fire = !charge || (i + 600) % 60 < 52; }
         else if (scene == "fire") fire = i >= 10 && i < 118 && (!charge || i % 66 < 60);
         else if (scene == "still") fire = i > -30;
+        else if (scene == "laser") { fire = i >= 10 && i < 100; me.TpLaserT = i >= 40 && i < 100 ? 2f : 0f; }  // (the Twin Pistols, Laser Sights on halfway)
         else if (scene == "reload") { fire = id0 == WeaponId.DoubleBarrel && (i >= -20 && i < -10 || i >= 10 && i < 20); if (i == 12) { if (id0 == WeaponId.GrenadeLauncher) { me.GlUsed = 9; me.GlReload = Game.GlReloadTime; } if (id0 == WeaponId.TwinRifle) me.TwinReload = Game.TwinReloadTime; if (id0 == WeaponId.Revolver) me.RevFanReload = Game.RevFanReload; } }
         else if (scene == "dodge") move = V2.FromAngle(face); else if (scene.StartsWith("castfire")) fire = true; else if (scene.StartsWith("castrun")) move = V2.FromAngle(face);
         else if (scene == "runfire") { bool sh = i >= 70 && i < 130; aim = sh ? face : face; move = V2.FromAngle(i < 70 ? face : i < 130 ? face + 1.6f : face); fire = sh; }

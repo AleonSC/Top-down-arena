@@ -254,6 +254,8 @@ namespace Arena
             if (arms == 3)
             {
                 body.HandR = hr; body.HandL = hl; body.Hands = DrawnFrame;
+                if (p.Weapon.Id == WeaponId.StaticShock)
+                    MarkGunTip(p, 1, M3W((hr + hl) * 0.5f + V3(5f, 0f, 1f)));  // (its lightning starts between its palms: StaticShock3D.cs)
             }
             pvJoin = p.Id + 1;
             MsEnd(MsHeroKey(p.Id, 2), body.Aim, 0);

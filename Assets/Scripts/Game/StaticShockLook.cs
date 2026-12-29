@@ -15,6 +15,7 @@ namespace Arena
     ///   - the Arc Cannon (FxKind.ArcBall): a violet ball with a white core, a pulsing rim and arcs inside, a trail of light
     ///     and sparks; its burst (FxKind.ArcBurst): a flash, an easing ring, ten radial bolts, a violet scorch and sparks,
     ///     and small arcs crackling on the enemies it stunned.
+    /// In the 3D view all of it stands in the arena: StaticShock3D.cs (called from the glow pass here).
     /// With Visual effects off: the cone's outline, straight links, a plain ball, a ring for the burst and the gold ring.
     public partial class ArenaApp
     {
@@ -245,6 +246,11 @@ namespace Arena
 
         void DrawStaticCone(Player p, float t, int fr)
         {
+            if (Ef3D)
+            {
+                DrawStaticCone3D(p, t, fr);
+                return;
+            }
             V2 h = Game.StaticHand(p, p.Disp);
             float R = Game.StaticRangeOf(p), aim = p.Aim, half = Game.StaticHalf;
             uint fs = ShkSeed(fr, p.Id, 7);
@@ -300,6 +306,11 @@ namespace Arena
         void DrawOverchargeGlow(Player p, float t, int fr)
         {
             float r = p.Def.BodyR, fade = p.OverchargeT < 1.5f && Mathf.Sin(t * 30f) > 0.3f ? 0.5f : 1f;
+            if (Ef3D)
+            {
+                Overcharge3D(p, t, fr, fade);
+                return;
+            }
             List<V2> tr;
             if (ocTrail.TryGetValue(p.Id, out tr))
                 for (int i = 0; i < tr.Count; i += 2)
@@ -316,6 +327,11 @@ namespace Arena
 
         void DrawArcBallGlow(Effect fx, int fr)
         {
+            if (Ef3D)
+            {
+                ArcBall3D(fx);
+                return;
+            }
             float dur = Mathf.Max(0.05f, fx.Dur), age = fx.T, R = Game.CannonBallR;
             if (age >= dur)
                 return;
@@ -343,6 +359,11 @@ namespace Arena
 
         void DrawArcBurstGlow(Effect fx, int fr)
         {
+            if (Ef3D)
+            {
+                ArcBurst3D(fx);
+                return;
+            }
             float T = fx.T, R = fx.Radius, k = Mathf.Clamp01(T / 0.35f), e = 1f - (1f - k) * (1f - k) * (1f - k);
             GlowDisc(fx.Pos, R * 1.2f, AcHalo, 0.35f * (1f - T / Game.CannonBurstFx));
             if (T < 0.12f)
