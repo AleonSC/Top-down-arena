@@ -125,7 +125,7 @@ namespace Arena
         }
 
         /// The move for ability `a`, called out as `cast`; null: none.
-        SdMove SdMoveOf(AbilityId a, Effect cast) => a == AbilityId.Adrenaline && SdForAlly(cast) ? SdToss : SdMoves.TryGetValue(a, out var m) ? m : null;
+        SdMove SdMoveOf(AbilityId a, Effect cast) => a == AbilityId.Adrenaline && SdForAlly(cast) ? SdToss : SdMoves.TryGetValue(a, out var m) ? m : CgSoldier(a);  // (SharedCasts.cs)
 
         /// That Adrenaline Shot went to someone else: its first ring, sent just before the callout, isn't round the one who cast it (Adrenaline.cs).
         bool SdForAlly(Effect cast)

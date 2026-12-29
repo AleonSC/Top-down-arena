@@ -140,6 +140,7 @@ namespace Arena
                 HmHands(figP);  // (HemoMoves.cs)
                 CmHands(figP);  // (an Elementalist's casting: SpellMoves.cs)
                 NjHands(figP);  // (NinjaMoves.cs)
+                CgHands(figP);  // (SharedCasts.cs)
                 V2 held = mDir * 13f + mSide * ((rhy + lhy) * 0.5f);
                 figLast = held.X * pvFwd.x + held.Y * pvFwd.y > 3f;
                 if (!figLast)
