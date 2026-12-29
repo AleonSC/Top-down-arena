@@ -113,7 +113,7 @@ namespace Arena
                 {
                     if (move == Game.KusariSlam)
                     {
-                        k.Landed = p.Disp + dir * Game.KusariSlamAhead;
+                        k.Landed = p.Disp + dir * p.KusariFar;
                         KsStruck(k.Landed, game.KusariCrater(p));
                     }
                     else if (move == Game.KusariChop)
@@ -204,7 +204,7 @@ namespace Arena
                     return false;
                 Vector3 top = KsV(-46f, 0f, 128f);
                 at = t < 0.21f ? Vector3.Lerp(hang, KsBez(KsV(14f, -12f, 14f), KsV(-90f, -30f, 40f), top, KsS(t, 0f, 0.23f)), KsS(t, 0f, 0.06f))
-                    : t < land ? KsBez(top, KsV(90f, 0f, 190f), KsV(Game.KusariSlamAhead, 0f, 7f), Mathf.Pow(KsL(t, 0.19f, land), 2f) * 0.6f + 0.4f * KsL(t, 0.21f, land))
+                    : t < land ? KsBez(top, KsV(0.6f * p.KusariFar, 0f, 190f), KsV(p.KusariFar, 0f, 7f), Mathf.Pow(KsL(t, 0.19f, land), 2f) * 0.6f + 0.4f * KsL(t, 0.21f, land))
                     : Vector3.Lerp(lies, hang, KsS(t, 0.49f, 0.65f));
                 return true;
             }

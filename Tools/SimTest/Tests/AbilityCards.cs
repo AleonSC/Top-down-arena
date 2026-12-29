@@ -600,7 +600,7 @@ static partial class Program
         Check(cr0 > 0f && near(cr1 / cr0, 1.4f, 0.01f) && near(me.Stats.ImplodeReachMult, 1.3f, 0.001f), "Event Horizon: the crush hits 40% harder and pulls from 30% farther");
 
         arm(WeaponId.BloodBrawler, "Puppeteer", 1);
-        Check(me.Stats.GripBonus == 1 && Math.Abs(me.Stats.GripStunBonus - 0.5f) < 0.001f, "Puppeteer: Grip & Pound grips 1 more enemy and stuns 0.5 s longer");
+        Check(me.Stats.PuppetRounds == 1, "Puppeteer: the Puppet Flail swings one more round");
 
         // --- Summoner weapon cards (Docs/UpgradePools.md step 10) ---
         Check(new[] { "Granite Golem", "Ossuary", "Deep Claws", "Wildfire Seeds", "Deep Roots", "Alpha Pack", "Will-o'-Wisp", "Imp Horde" }

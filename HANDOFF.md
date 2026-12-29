@@ -341,12 +341,12 @@ The lobby fits about 8 class cards in a row before they get too small.
 - **The Katana's 3D moves:** `Tools/Preview/katana.sh <out> [<every>[,<from>,<to>]]`: the combo, the parry cancel and the dash on three grunts as a video and a sheet (`ONLYSHEET=1` for
   the sheet alone, `KATANAZOOM`, `CROP`; it lists the rest).
 - **The Ninja's 3D moves:** `Tools/Preview/ninja.sh <every> <name>=<show> ...` (`stand: run: dodge: move:` a role, `fire: alt:` a weapon, `cast:` an ability): each played in the real game, as a video and a sheet (`NJZOOM`, `NJAIM`, `NJAT`, `NJSEAT=mate`, `CROP`). `NJKIT=Knight`: the same for the Knight (`Docs/KnightMoves3D.md`), or any class; `NJFOLLOW=1`: the camera goes with it.
-- **The Kusarigama rework's mockups:** `Tools/Preview/kusari.sh <every> reap meteor twin grinder leash bound mill dragnet` (`Docs/KusarigamaRework.md`).
 - **The Arc Knuckles' 3D moves:** `Tools/Preview/knuckles.sh <every> <show> ...` (`combo chain air heavy counter hang`): each played in the real game, as a video and a sheet (`ONLYSHEET=1`, `KNZOOM`, `KNAIM`, `KNAT`, `CROP`).
 - **The Elementalist's casting in the 3D view:** `Tools/Preview/cast.sh <out> <WeaponId>[:tap|:alt|:althold] a:<AbilityId> ...`: each close up through the real game, a sheet each (`CASTEVERY=2`: a video too; `CASTZOOM`, `CASTAIM`, `CASTWALK=1`,
   `REDUCED=1`; needs what `gpu.py` needs). `CASTSTAT=1` measures how far the hands and body go instead (`ShotCast.cs`).
 - **Ground slams:** `Tools/Preview/slams.sh <every> <frames> [<WeaponId> ...]`: each weapon's slam and the ground rippling under it, as a sheet and a video (`ONLYSHEET=1`, `REDUCED=1`); no weapons: all 18.
 - **The Mender's Bow's other looks:** `python Tools/Blender/weapon_bow_looks.py <folder>` (needs `bpy`), then `Tools/Preview/bowlooks.sh <folder> [<look> ...]`: each at rest, drawn, from the front and in play (`now`: today's).
+- **The Blood Brawler, and its rework's mockups:** `Tools/Preview/brawlermock.sh <show> ...` (`today todayflail todayhammer`: the game itself; the rest are in its header): videos, or with `SHEET=6 EVERY=5` a sheet of frames.
 - **The Orbital Laser in the 3D view:** `Tools/Preview/orbital.sh <out> <s>,<s>,...` (a sheet at those times since its cast) or `<from>:<to>:<fps>` (a video too), through the real game; `ORBCAP=1` mastered,
   `ORBROOM=1` the run's own crates, `WALLBOSS=<boss>` its arena, `REDUCED=1`. From above: `VIEW=top ORBITAL=<s> shot.sh x hud`.
 - **Finisher camera:** `Tools/Preview/finisher.sh <out> wave|<EnemyType> [<frames a second>]`: a wave's last kill or a boss's fall, without the camera move and with it side by side, to `out/<out>.mp4` (needs what `gpu.py` needs, plus ffmpeg).
@@ -441,7 +441,7 @@ The lobby fits about 8 class cards in a row before they get too small.
   Hammers in flight and an electrified enemy arcing), `BOULDER=<draw secs>` (the Golem Staff charging, with its
   landing marker, and boulders in flight), `WYVERN=<s>` (the Wyvern Staff hovering, then breathing; `WYALT=1` the slam), `WEAPONS5=1` (Fuma
   Shuriken, Chain Light, Sanguine Orb coating, Fireballs and Arc Lightning in one scene), `HEMO=1` (enemies with 1-4
-  bleed stacks), `NEEDLESWARM=<s held>` (`NSALT=<s>`: the Needle Swarm's tendrils, wraps and Alt fan), `HOOK=whirl` or `HOOK=<0..0.65 s into the throw>` (a Kusarigama's whirl, or its thrown weight). Env flags: `KNIGHT=<weapon>`,
+  bleed stacks), `NEEDLESWARM=<s held>` (`NSALT=<s>`: the Needle Swarm's tendrils, wraps and Alt fan), `HOOK=<piece 1 to 6>,<s into it>` (a Kusarigama's string, 6: its Dragnet). Env flags: `KNIGHT=<weapon>`,
   `POSE=1`, `THRUST=<0..1>`, `BOW=<draw>`, `MASTERY=1`, `KIT=n` with mode `kitgrid` (every role and weapon of a class,
   drawn big), `NINJA=<weapon>` / `BLOOD=<weapon>` (like `KNIGHT=`), `MOUSE=x,y`, `AIMLINE=<px>` (mouse that far from
   you, with the aim line), `SOLO=1`, `INFO=1` (open the lobby's "!" connection popup), `BG=n` (also in `hud`: the

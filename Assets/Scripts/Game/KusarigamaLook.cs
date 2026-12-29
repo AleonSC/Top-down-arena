@@ -28,7 +28,7 @@ namespace Arena
                 DrawKusariSickle(at, p.KusariAim + KsSpin(p.KusariMove, t), 1f, 1f);
             }
             var hang = new Vector3(10f, -14f, 14f);
-            if (KsWeightAt(p, p.KusariMove, t, hang, new Vector3(Game.KusariSlamAhead, 0f, 7f), out Vector3 w))
+            if (KsWeightAt(p, p.KusariMove, t, hang, new Vector3(p.KusariFar, 0f, 7f), out Vector3 w))
             {
                 V2 at = o + dir * w.x + side * w.y;
                 DrawKusariChain(o + dir * hang.x + side * hang.y, at, 0f, 1f);
@@ -41,7 +41,7 @@ namespace Arena
             if (p.KusariMove == Game.KusariCut || p.KusariMove == Game.KusariBackhand)
                 Arc(o, game.KusariCutFar(p), 6f, col, 24, p.KusariAim - Game.KusariCutArc * MathX.Pi / 360f, Game.KusariCutArc * MathX.Pi / 180f);
             else if (p.KusariMove == Game.KusariSlam && t >= hit)
-                Arc(o + dir * Game.KusariSlamAhead, game.KusariCrater(p), 5f, col, 40);
+                Arc(o + dir * p.KusariFar, game.KusariCrater(p), 5f, col, 40);
             else if (p.KusariMove == Game.KusariChop && t >= hit)
                 Arc(o + dir * Game.KusariChopAhead, Game.KusariChopRadius, 5f, col, 32);
         }

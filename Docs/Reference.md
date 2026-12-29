@@ -111,7 +111,7 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 
 | Weapon | Role | Interval | Damage | Speed x life | Reach | Sim DPS | What it does |
 |---|---|---|---|---|---|---|---|
-| Kusarigama | Tank | 0.55 s | 26 | - | 280 | 37 | Primary Fire: Cut with the sickle, then throw the weight to drag an enemy to you.  Alternative Fire: Whirl the weight around you, pulling enemies in. |
+| Kusarigama | Tank | 0.55 s | 26 | - | 200 | 37 | Primary Fire: Two cuts, the sickle thrown out, the weight slammed down, then a leaping chop.  Alternative Fire: Dragnet: haul everyone in front of you to your feet. |
 | Bo Staff | Tank | 0.47 s | 16 | - | 105 | 48 | Primary Fire: A three-swing staff combo that cuts small bullets.  Alternative Fire: Shove a wall of staff ahead of you. |
 | Fuma Shuriken | Tank | 0.7 s | 39 | - | - | 109 | Primary Fire: A giant star thrown in a loop that cuts everything both ways.  Alternative Fire: Switch to the Orbit stance: the star circles you, cutting small shots, and Fire lashes it out. |
 | Nodachi | Tank | 0.3 s | 20 | - | 150 | 52 | Primary Fire: A tall katana with two five-step combo stances: wide sweeps, or fast jabs that block.  Alternative Fire: Switch stance. |
@@ -138,7 +138,7 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 | Heart Flail | Healer | 0.45 s | 26 | - | 105 | 18 | Primary Fire: Click to swing a living heart that makes enemies bleed and sprays healing blood; every third click smashes down over shields. Its chain catches enemies too close for the heart: click to yank them in. Hold to spin it, healing allies near you with every heartbeat. Hits quicken the beat: at 180 the next beat is a Cardiac Burst.  Alternative Fire: Open Heart: throw the heart to your cursor, harder out of a spin; it roots and heals every ally near it through its veins. Press again to Rupture it: it bursts, bleeding enemies round it, and comes home. |
 | Needle Swarm | Dps | 0.1 s | 4 | - | 260 | 160 | A swarm of blood needles circles you, blocking shots. Lost needles are siphoned from your health.  Primary Fire: Hold to grow a tendril to the enemy nearest your cursor; it wraps them and cuts until they die.  Alternative Fire: Throw a fan of needles from the swarm. |
 | Implosion | Dps | 0.45 s | 12 | - | 480 | 109 | Primary Fire: Click an enemy again and again to collapse its blood, each click harder; the 5th implodes it, pulling enemies in and blasting them.  Alternative Fire: Burst its blood out as thorns that cut it and the enemies round it. Each Implosion click gives a charge back. |
-| Blood Brawler | Dps | 0.22 s | 15 | - | 320 | 108 | Primary Fire: Two blood fists on strings beat an enemy at mid range with a seven-move string.  Alternative Fire: Grip & Pound: yank enemies in and stun them, punch them with every click, then shove them away. |
+| Blood Brawler | Dps | 0.22 s | 15 | - | 320 | 108 | Primary Fire: A phantom boxer of blood on your strings beats an enemy at mid range with a seven-move string.  Alternative Fire: Puppet Flail: grab an enemy, swing it round you into the others, then slam it down where you aim. One too heavy to lift is hammered instead. |
 | Embolus Spears | Dps | 0.25 s | 42 | 1100 x 0 s | - | 97 | Primary Fire: Throw a spear from each hand that pierces everything, then recall them to get health back.  Alternative Fire: Burst the spears where they are. |
 
 ### Engineer

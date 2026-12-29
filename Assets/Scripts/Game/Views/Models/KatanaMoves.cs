@@ -224,6 +224,7 @@ namespace Arena
                 else if (CmHas(p) && WpReady)
                     CmTick(p);  // (SpellMoves.cs)
             GfCarry();  // who's on a Greatsword's blade
+            BfCarry();  // ...and in a Blood Brawler's claws (BloodBoxer3D.cs)
         }
 
         KtBody KtTick(Player p)

@@ -87,6 +87,21 @@ static partial class Program
         for (int f = 0; f < 90; f++) kframe(new PlayerInput { AimAt = hp.Pos + new V2(300f, 0f) });
         Check(hp.KusariMove == 0 && hp.KusariStep == 0, "left alone, the string starts over");
 
+        // The Slam lands where you aim (60 to 150 px out), and the Chop leaps no farther than that takes: both hit an enemy right next to you.
+        var close = new float[7]; float closeX = 0f;
+        place(1, 400f); hp.FireCd = 0f; hp.KusariGap = 5f; run(0.1f);
+        for (int f = 0; f < 130; f++)
+        {
+            V2 by = hp.Pos + new V2(nigh.Radius + hp.Def.BodyR + 6f, 0f); nigh.Pos = nigh.AirT > 0f ? nigh.Pos : by; line.Pos = new V2(900f, 700f);
+            float was = nigh.Hp; byte move = hp.KusariMove;
+            if (move == Game.KusariSlam) closeX = hp.Pos.X;
+            kframe(new PlayerInput { Fire = true, AimAt = nigh.Pos });
+            close[hp.KusariMove] += was - nigh.Hp;
+            if (move == Game.KusariChop && hp.KusariMove == Game.KusariCut) break;
+        }
+        Console.WriteLine("  on an enemy right next to you: " + string.Join(" ", close.Select(h => h.ToString("0"))) + ", leapt " + (hp.Pos.X - closeX).ToString("0"));
+        Check(close[4] > 40f && close[5] > 35f && hp.Pos.X - closeX < 25f, "aimed at an enemy next to you, the Slam and the Chop both land on it and you don't leap past");
+
         // A parry takes back the piece still on its way, whichever it is, and the string starts over at once.
         bool allBack = true, allOver = true, stopped = true;
         for (int piece = Game.KusariCut; piece <= Game.KusariDragnet; piece++)

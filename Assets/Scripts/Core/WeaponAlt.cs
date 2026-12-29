@@ -46,7 +46,7 @@ namespace Arena
         public const byte BraceOff = 41;          // Bulwark Barrier: brace off
         public const byte PistolWhip = 42;        // Revolver: the Pistol Whip (PistolWhip.cs)
         public const byte Winterfall = 44;        // Frost Lance: Winterfall, hurled and called back (Winterfall.cs)
-        public const byte Grip = 45;              // Blood Brawler: Grip & Pound
+        public const byte Puppet = 45;            // Blood Brawler: Puppet Flail
         public const byte Tide = 46;              // Blood Blast: Tide
         public const byte Ignite = 47;            // Chalk: ignite
         public const byte NodStance = 48;         // Nodachi: stance

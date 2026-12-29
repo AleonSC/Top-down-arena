@@ -5,7 +5,8 @@ namespace Arena
 {
     /// The Tank Ninja's Kusarigama: a sickle and an iron weight on one chain (Docs/KusarigamaRework.md).
     ///   - Fire is a string of five, a press each (held, it runs on): Cut and Backhand (the sickle, low and back), Out (the sickle thrown through a line; it flies home by
-    ///     itself), Slam (the weight, up and down on what's ahead: stunned and thrown up, Launch.cs) and Chop (a leap onto the crater, the sickle overhead).
+    ///     itself), Slam (the weight, up and down where you aim, up to 150 px out:
+    ///     stunned and thrown up, Launch.cs) and Chop (a leap of up to 70 px that stops short of what you aim at, the sickle overhead).
     ///   - Alt is Dragnet: both ends flung out, and everyone in the chain between them hauled to your feet. Heavies and bosses take the damage but aren't moved.
     ///   - Raising the parry takes back whatever hasn't landed yet and starts the string over, as for every melee combo (ResetAttackChains, Katana.cs).
     /// What's playing is state (`Player.KusariMove`, `KusariT`, `KusariAim`): the host lands the blows off it (KusariPieces has the times) and every screen draws it
@@ -39,7 +40,7 @@ namespace Arena
 
         public const float KusariCutReach = 110f, KusariCutArc = 144f, KusariCutDmg = 14f, KusariCutStun = 0.12f;
         public const float KusariOutReach = 200f, KusariOutHalf = 16f, KusariOutDmg = 16f;
-        public const float KusariSlamAhead = 150f, KusariSlamRadius = 75f, KusariSlamDmg = 45f, KusariSlamStun = 0.5f;
+        public const float KusariSlamNear = 60f, KusariSlamAhead = 150f, KusariSlamRadius = 75f, KusariSlamDmg = 45f, KusariSlamStun = 0.5f;
         public const float KusariChopAhead = 62f, KusariChopRadius = 60f, KusariChopDmg = 40f, KusariChopStun = 0.3f;
         public const float KusariNetReach = 240f, KusariNetArc = 100f, KusariNetDmg = 30f, KusariNetStun = 0.6f, KusariNetCd = 7f, KusariNetGap = 24f;  // KusariNetGap: left between you and who is hauled in
         public const float KusariExtraDmg = 0.2f;
@@ -72,7 +73,7 @@ namespace Arena
         static byte KusariNext(Player p) => p.KusariStep >= KusariChop ? KusariCut : (byte)(p.KusariStep + 1);
 
         /// A press of Fire: the string's next piece.
-        void FireKusarigama(Player p, float aim, float dmg, int extra)
+        void FireKusarigama(Player p, float aim, V2 aimAt, float dmg, int extra)
         {
             byte move = KusariNext(p);
             float rate = FireRate(p), grow = p.Weapon.Grow * extra;
@@ -80,6 +81,8 @@ namespace Arena
             p.FireCd = KusariPieces[move].Hold / rate;
             p.KusariGap = -p.FireCd;
             StartKusariMove(p, move, aim, rate);
+            float off = aimAt.DistanceTo(p.Pos);  // the last two land where you aim, as far as they go
+            p.KusariFar = move == KusariSlam ? Math.Min(KusariSlamAhead, Math.Max(KusariSlamNear, off)) : move == KusariChop ? Math.Min(KusariPieces[KusariChop].Step, Math.Max(0f, off - KusariChopAhead)) : 0f;
             dmg *= p.Weapon.Damage / KusariBase * (1f + KusariExtraDmg * extra);
             switch (move)
             {
@@ -110,9 +113,9 @@ namespace Arena
                 }
                 case KusariSlam:
                 {
-                    var s = KusariSwing(p, NewSwing(p, aim, KusariSlamAhead, 360f, KusariSlamDmg * dmg), move, KusariSlamStun + p.Stats.KusariStunBonus);
+                    var s = KusariSwing(p, NewSwing(p, aim, p.KusariFar, 360f, KusariSlamDmg * dmg), move, KusariSlamStun + p.Stats.KusariStunBonus);
                     s.Circle = KusariSlamR(p, grow);
-                    s.CircleAt = KusariSlamAhead;
+                    s.CircleAt = p.KusariFar;
                     s.Launch = LaunchAir;
                     s.Heavy = true;
                     s.Sound = Sfx.KusariSnap;
@@ -315,9 +318,12 @@ namespace Arena
             if (me.Downed || me.StunT > 0f || DashT > 0f || me.Parrying)
                 return;
             var d = KusariPieces[move];
-            V2 dir = V2.FromAngle(me.KusariAim), to = ClampToArena(me.Pos + dir * d.Step, me.Def.BodyR);
+            float far = move == KusariChop ? me.KusariFar : d.Step;
+            if (far < 1f)
+                return;
+            V2 dir = V2.FromAngle(me.KusariAim), to = ClampToArena(me.Pos + dir * far, me.Def.BodyR);
             DashDir = dir;
-            dashSpeed = d.Step / d.StepFor * me.KusariRate;
+            dashSpeed = far / d.StepFor * me.KusariRate;
             DashT = to.DistanceTo(me.Pos) / dashSpeed;
             kusariCarried = true;
         }
@@ -330,6 +336,7 @@ namespace Arena
             s.Float(ref p.KusariT);
             s.Float(ref p.KusariRate);
             s.Float(ref p.KusariAim);
+            s.Float(ref p.KusariFar);
             s.Byte(ref p.KusariStep);
         }
 

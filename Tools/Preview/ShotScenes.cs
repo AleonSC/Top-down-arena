@@ -1969,8 +1969,8 @@ static partial class Shot {
     }
     // BONESPEAR=<s>: the Hemomancer DPS's Blood Brawler, the Puppet Fists (Core/BloodBrawler.cs, Game/BloodBrawlerLook.cs) that long into a
     // loop on one Grunt with four around it: the string, a press each move (Left Jab at 0 s, Right Cross 0.3, Uppercut 0.65, Double Rise 1.05,
-    // Flurry 1.5, Grab & Reel 2.05, Heart Rip 2.55), then Alt (Grip & Pound) at 3.4 s, a punch every 0.12 s from 3.6 to 5.5 s, and the
-    // shove when the stun runs out at 5.9 s. BSAIM=<deg> tilts the line; BSHAND=1 centres on the Hemomancer's bleeding hand (zoom in with ZOOM=4).
+    // Flurry 1.5, Grab & Reel 2.05, Heart Rip 2.55), then Alt (the Puppet Flail)
+    // at 3.4 s, its slam at 5 s. BSAIM=<deg> tilts the line; BSHAND=1 centres on the Hemomancer's bleeding hand (zoom in with ZOOM=4).
     if (Environment.GetEnvironmentVariable("BONESPEAR") != null) {
       var ci = System.Globalization.CultureInfo.InvariantCulture;
       var gm = host.Game; gm.Bot = false; gm.Bullets.Clear(); gm.Effects.Clear(); gm.Enemies.Clear();
@@ -1988,8 +1988,7 @@ static partial class Shot {
       Func<float, float, bool> At = (tt, c) => tt >= c && tt < c + 2f / 60f;
       for (int f = 0; f < frames; f++) {
         float tt = f / 60f;
-        bool fire = At(tt, 0f) || At(tt, 0.3f) || At(tt, 0.65f) || At(tt, 1.05f) || At(tt, 1.5f) || At(tt, 2.05f) || At(tt, 2.55f)
-          || tt >= 3.6f && tt < 5.5f && ((int)Math.Round((tt - 3.6f) * 60f)) % 7 < 2;
+        bool fire = At(tt, 0f) || At(tt, 0.3f) || At(tt, 0.65f) || At(tt, 1.05f) || At(tt, 1.5f) || At(tt, 2.05f) || At(tt, 2.55f);
         bool alt = tt >= 3.4f && tt < 3.4f + 3f / 60f;
         V2 cursor = target.Pos;
         foreach (var e in foes) { e.Disp = e.Pos; e.FireT = 99f; }

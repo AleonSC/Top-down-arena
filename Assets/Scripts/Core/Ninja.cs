@@ -54,7 +54,7 @@ namespace Arena
             switch (w.Id)
             {
                 case WeaponId.Kusarigama:
-                    FireKusarigama(p, aim, dmg, extra);  // its string of five (Kusarigama.cs)
+                    FireKusarigama(p, aim, p.AimAt, dmg, extra);  // its string of five (Kusarigama.cs)
                     break;
                 case WeaponId.BoStaff:
                 {
@@ -1128,8 +1128,8 @@ namespace Arena
                 return;  // the Embolus Spears burst (EmbolusSpears.cs)
             if (LocalNeedleBurst(me, pressed, aimAt))
                 return;  // the Needle Swarm's burst (NeedleSwarm.cs)
-            if (LocalGrip(me, pressed, aimAt))
-                return;  // the Blood Brawler's Grip & Pound (BloodBrawler.cs)
+            if (LocalPuppet(me, pressed, aimAt))
+                return;  // the Blood Brawler's Puppet Flail (BloodBrawlerPuppet.cs)
             if (LocalHemorrhage(me, pressed, aimAt))
                 return;  // the Implosion's Hemorrhage (Implosion.cs)
             if (LocalPistolWhip(me, pressed, aimAt, dt))
@@ -1440,9 +1440,9 @@ namespace Arena
                 HostScatter(p, target);  // the Mender's Bow's Alt (BowFocus.cs)
                 return;
             }
-            if (kind == WeaponAlt.Grip)
+            if (kind == WeaponAlt.Puppet)
             {
-                HostGrip(p, target);  // the Blood Brawler's Alt (BloodBrawler.cs)
+                HostPuppet(p, target);  // the Blood Brawler's Alt (BloodBrawlerPuppet.cs)
                 return;
             }
             if (kind == WeaponAlt.Hemorrhage)
