@@ -1450,7 +1450,8 @@ Rarer cards show up a bit more often as you level. All the numbers live in
   the spot. The step's sound, dust and floor pulse come from the foot that lands. Enemies on two legs step the same way.
 - **The Soldier handles its gun** (3D view, [`Docs/SoldierAnims3D.md`](Docs/SoldierAnims3D.md)): slung low across the body while it stands by, up across the
   chest on the run, and into the shoulder as you press Fire, side on with its cheek on the stock. It moves in short, low steps while
-  shooting, and heavy guns throw it back. The Revolver is fired from one straight arm. Reloads, thrown gear and flares, and calls on the radio
+  shooting, and heavy guns throw it back. The Revolver is fired from one straight arm. The Twin Pistols hang
+  at the hips, kick back in turn as they fire, stretch out for Laser Sights and get a twirl when the shooting stops. Reloads, thrown gear and flares, and calls on the radio
   have moves of their own, and so does every other ability and ultimate: a fist driven into the floor for Barrier, a chest beaten for Roar, a mine slid out
   from one knee, the Field Hospital pointed out and the team waved in. Hazard Foam's sprayer is held like a fire hose. Casting while you shoot, the gun stays
   up and the other hand does it. Shots leave from where they always did.
