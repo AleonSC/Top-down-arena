@@ -10,10 +10,10 @@ static partial class Program
     /// stunned), Double Rise (airborne hits +25%), Flurry (six hits, bleeds), Grab & Reel (pulled in), Heart Rip (heals);
     /// 1% health a move; it starts over after the Heart Rip, on another enemy or after the window; it sticks to the mark
     /// when the cursor drifts off it and carries on to the next enemy when the mark dies; nothing near the cursor or out of
-    /// reach fires nothing. Alt, Grip & Pound: grabs the enemy and the ones near it (not far ones), yanks them in and stuns
-    /// them, 4% health; the other screen sees the grip; fresh presses punch fast and held Fire slower, hitting the held one
-    /// and the one on that side; when the stun runs out they're shoved away for 20 + 3 a punch; then the cooldown; Puppeteer;
-    /// putting the weapon away drops it all.
+    /// reach fires nothing. Alt, the Puppet Flail: grabs the enemy at the cursor, 4% health; the other screen sees it; it's swung
+    /// round you twice, off the floor, hitting those round you once a round (not ones farther off), Fire waits; it's slammed where you
+    /// aim, the crater hitting who's there; the cooldown; Puppeteer: another round; it dies on the way: the slam still comes; a Phylactery is
+    /// hammered twice where it stands; putting the weapon away drops it all.
     static void BloodBrawlerTest(float dt)
     {
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
@@ -151,57 +151,92 @@ static partial class Program
         g.Bullets.Clear();
         Step(Game.BfThread + 0.5f, () => from, false, false);
 
-        // Alt, Grip & Pound: the enemy at the cursor and the ones near it are yanked in and stunned; a far one isn't
-        var t = Dummy(from + new V2(280f, 0f));
-        var c1 = Dummy(from + new V2(290f, 60f));
-        var c2 = Dummy(from + new V2(300f, -60f));
-        var off = Dummy(from + new V2(280f, 220f));
+        // Alt, the Puppet Flail: the enemy at the cursor is grabbed, carried round and slammed; the ones round you are swung into
+        Func<V2, Enemy> Light = at =>
+        {
+            var d = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Grunt, at, 0f, 0, false });
+            d.MaxHp = d.Hp = 1e6f; d.Speed = 0f; d.FireT = 99f; d.SpawnT = 0f;
+            return d;
+        };
+        V2 slam = from + new V2(0f, 150f);
+        var t = Light(from + new V2(250f, 0f));
+        var c1 = Light(from + new V2(-90f, 10f));
+        var c2 = Light(from + new V2(10f, -105f));
+        var off = Light(from + new V2(-260f, -60f));
+        var under = Light(slam + new V2(50f, 40f));
         me.Hp = me.MaxHp * 0.8f; hpBefore = me.Hp;
         Step(dt * 4f, On(t), false, true);
-        Check(me.GripT > 0f && me.GripSrc == t.Id && me.GripBound.Contains(c1.Id) && me.GripBound.Contains(c2.Id) && !me.GripBound.Contains(off.Id),
-            "Alt grips the enemy at the cursor and the ones within " + Game.GripNear + " px of it, not one farther off (" + me.GripBound.Count + " more)");
-        Check(Math.Abs(hpBefore - me.Hp - me.MaxHp * Game.GripCost) < 0.3f, "the grip costs 4% of max health (" + Cost() + ")");
-        Step(0.35f, On(t), false, false);
-        float held = t.Pos.DistanceTo(from);
-        Check(held < 150f && t.StunT > 0f && c1.StunT > 0f && c2.StunT > 0f && off.StunT <= 0f, "they're yanked in front of you (" + held.ToString("0") + " px) and stunned");
-        Check(client.Game.Players[1].GripT > 0f && client.Game.Players[1].GripBound.Count == me.GripBound.Count, "the other screen sees the grip");
-
-        // punches: fresh presses fast, held Fire slower; each hits the held one and the one on that side
-        float tB = t.Hp, c1B = c1.Hp, c2B = c2.Hp;
-        Run2(0.6f, On(t), f => f % 4 == 0, false);  // a press every 4 frames (15 a second: the 0.1 s gap holds it to about 10)
-        int tapped = me.GripN;
-        Check(tapped >= 4 && tapped <= 7, "tapping Fire punches about " + (1f / Game.GripPunchCd).ToString("0") + " times a second (" + tapped + " in 0.6 s)");
-        Check(t.Hp < tB && c1.Hp < c1B && c2.Hp < c2B, "the punches hit the held enemy and the gripped ones on each side");
-        float per = (tB - t.Hp) / tapped;
-        Check(per > D * Game.GripPunchMult * 0.9f && per < D * Game.GripPunchMult * 1.6f, "a punch hits the held one for " + (D * Game.GripPunchMult).ToString("0.#") + " (" + per.ToString("0.#") + ")");
-        Step(0.6f, On(t), true, false);
-        int heldN = me.GripN - tapped;
-        Check(heldN >= 1 && heldN < tapped, "holding Fire punches slower than tapping (" + heldN + " in 0.6 s)");
-
-        // the stun runs out: shoved away for 20 + 3 a punch
-        int punches = me.GripN;
-        float before = t.Hp;
-        V2 tAt = t.Pos;
-        Step(me.GripT + 0.1f, On(t), false, false);
-        Step(0.35f, On(t), false, false);
-        float push = before - t.Hp;
-        Check(me.GripT <= 0f && me.GripBound.Count == 0 && t.Pos.DistanceTo(from) - tAt.DistanceTo(from) > 150f, "when the stun runs out they're shoved away (" + (t.Pos.DistanceTo(from) - tAt.DistanceTo(from)).ToString("0") + " px)");
-        Check(push >= D * (Game.GripPushBase + Game.GripPushPer * punches) - 1f, "the shove hits for 20 + 3 a punch (" + push.ToString("0") + " after " + punches + ")");
+        Check(me.PuppetT > 0f && me.PuppetSrc == t.Id && me.PuppetTurns == Game.PuppetRounds, "Alt grabs the enemy at the cursor for " + Game.PuppetRounds + " rounds (" + me.PuppetTurns + ")");
+        Check(Math.Abs(hpBefore - me.Hp - me.MaxHp * Game.PuppetCost) < 0.3f, "it costs 4% of max health (" + Cost() + ")");
+        Step(Game.PuppetYank - me.PuppetT + 0.05f, () => slam, false, false);
+        Check(Math.Abs(t.Pos.DistanceTo(from) - Game.PuppetR) < 4f && Game.Airborne(t) && t.StunT > 0f, "it's yanked in, off the floor and stunned (" + t.Pos.DistanceTo(from).ToString("0") + " px from you)");
+        var there = client.Game.Players[1];
+        Check(there.PuppetT > 0f && there.PuppetSrc == t.Id && there.PuppetTurns == me.PuppetTurns && Math.Abs(there.PuppetArc - me.PuppetArc) < 0.001f, "the other screen sees it");
+        float c1B = c1.Hp, c2B = c2.Hp, offB = off.Hp, uB = under.Hp, round = 0f;
+        int combo = me.Combo, shots = 0;
+        V2 last = t.Pos;
+        while (me.PuppetT < Game.PuppetSpun(me.PuppetTurns) - dt)
+        {
+            Step(dt, () => slam, true, false);
+            round += Math.Abs(MathX.WrapPi((t.Pos - from).Angle - (last - from).Angle));
+            last = t.Pos;
+            shots += me.Combo != combo ? 1 : 0;
+        }
+        float bash = D * Game.PuppetBash;
+        Check(round > MathX.Tau * 1.8f && round < MathX.Tau * 2.1f, "it goes round you twice (" + (round / MathX.Tau).ToString("0.00") + ")");
+        Check(shots == 0, "Fire waits while you swing it");
+        Check(c1B - c1.Hp >= 2f * bash - 1f && c1B - c1.Hp < 2.8f * bash && c2B - c2.Hp >= 2f * bash - 1f, "those round you are hit once a round for " + bash + " (" + (c1B - c1.Hp).ToString("0") + ", " + (c2B - c2.Hp).ToString("0") + ")");
+        Check(off.Hp == offB, "one farther off isn't");
+        float tB = t.Hp;
+        uB = under.Hp;
+        Step(Game.PuppetLands(me.PuppetTurns) - me.PuppetT + dt * 2f, () => slam, false, false);
+        Check(t.Pos.DistanceTo(slam) < 30f && !Game.Airborne(t) && t.StunT > 0.5f, "it's slammed where you aim (" + t.Pos.DistanceTo(slam).ToString("0") + " px off)");
+        Check(tB - t.Hp >= D * Game.PuppetCrash - 1f && uB - under.Hp >= D * Game.PuppetCrash - 1f, "the crater hits it and who's there for " + D * Game.PuppetCrash + " (" + (tB - t.Hp).ToString("0") + ", " + (uB - under.Hp).ToString("0") + ")");
+        Step(Game.PuppetAfter + 0.05f, () => slam, false, false);
+        Check(me.PuppetT <= 0f && me.PuppetSrc == 0, "then the fists are home");
         Step(dt * 4f, On(t), false, true);
-        Check(me.GripT <= 0f, "Grip & Pound then waits out its " + Game.GripCooldown + " s cooldown");
+        Check(me.PuppetT <= 0f, "the Puppet Flail waits out its " + Game.PuppetCooldown + " s cooldown");
 
-        // Puppeteer: one more gripped, 0.5 s longer
+        // Puppeteer: one more round
         var card = Upgrades.All.First(u => u.Name == "Puppeteer");
         Check(card.Weapons != null && card.Weapons.Contains(WeaponId.BloodBrawler), "Puppeteer is a Blood Brawler card");
-
-        // putting the weapon away drops the mark and the grip
-        me.GripCd = 0f;
+        card.Apply(me.Stats);
+        me.PuppetCd = 0f;
         Step(dt * 4f, On(t), false, true);
-        Check(me.GripT > 0f, "after the cooldown it grips again");
+        Check(me.PuppetTurns == Game.PuppetRounds + 1, "Puppeteer swings it one more round (" + me.PuppetTurns + ")");
+
+        // it dies on the way: the fists finish without it
+        Step(0.6f, () => slam, false, false);
+        t.Hp = 0f;
+        uB = under.Hp;
+        under.Pos = slam;
+        Step(Game.PuppetLands(me.PuppetTurns) - me.PuppetT + dt * 2f, () => slam, false, false);
+        Check(uB - under.Hp >= D * Game.PuppetCrash - 1f, "if it dies on the way the slam still comes (" + (uB - under.Hp).ToString("0") + ")");
+        Step(Game.PuppetAfter + 0.05f, () => slam, false, false);
+
+        // too heavy to lift: hammered twice where it stands
+        foreach (var e in g.Enemies.Values.ToList())
+            if (e.Type == EnemyType.Brute)
+                e.Pos = from + new V2(-900f, 300f);
+        var heavy = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Phylactery, from + new V2(220f, -40f), 0f, 0, false });
+        heavy.MaxHp = heavy.Hp = 1e6f; heavy.Speed = 0f; heavy.FireT = 99f; heavy.SpawnT = 0f;
+        V2 stood = heavy.Pos;
+        float hB = heavy.Hp;
+        me.PuppetCd = 0f;
+        Step(dt * 4f, On(heavy), false, true);
+        Check(me.PuppetT > 0f && me.PuppetTurns == 0, "a Phylactery is too heavy to lift");
+        Step(Game.PuppetOver(0) + 0.05f, On(heavy), false, false);
+        float took = hB - heavy.Hp, want = D * (Game.PuppetPoundMult + Game.PuppetCrash);
+        Check(took >= want - 1f && took < want * 1.5f && heavy.Pos.DistanceTo(stood) < 2f, "it's hammered twice where it stands (" + took.ToString("0") + " of " + want + ")");
+
+        // putting the weapon away drops the mark and the puppet
+        me.PuppetCd = 0f;
+        Step(dt * 20f, On(under), false, true);
+        Check(me.PuppetT > 0f && Game.Airborne(under), "after the cooldown it grabs again");
         var keep = me.Weapon;
         me.Weapon = Defs.Weapons.First(w => w.Id == WeaponId.Implosion);
-        Step(dt * 2f, On(t), false, false);
-        Check(me.BsTarget == 0 && me.GripT <= 0f && me.GripBound.Count == 0, "putting the weapon away drops the mark and the grip");
+        Step(dt * 2f, On(under), false, false);
+        Check(me.BsTarget == 0 && me.PuppetT <= 0f && me.PuppetSrc == 0, "putting the weapon away drops the mark and the puppet");
         me.Weapon = keep;
     }
 }

@@ -21,7 +21,7 @@ moved an arm, no ability or ultimate moved anything, and the blood came out of a
 | | Heart Flail | Turns and leans with the swing |
 | DPS | Needle Swarm | Conducts the ring |
 | | Implosion | Clenches harder at each stage, then crushes |
-| | Blood Brawler | A punch for each of its seven steps, the grab and the shove |
+| | Blood Brawler | A punch for each of its seven steps; the Puppet Flail (it spins with the puppet, `HmSpin`) and its two-blow hammering |
 | | Embolus Spears | Throws with each arm, calls them back, catches them |
 
 - **Alts, the 12 abilities and the 12 ultimates:** each has a cast. What lasts has a pose it holds: Blood Shell, Blood Wall, Arterial Spray,

@@ -29,7 +29,7 @@ namespace Arena
             public readonly int[] Es = new int[2];
             public int Combo, Stage, Beats;
             public float DrawT, ShotAt = -9f, CollapseAt = -9f;
-            public bool Grasp, Wall, Spray, Sunk, Grip, Leash;
+            public bool Grasp, Wall, Spray, Sunk, Leash;
             public V2 Mark;                                   // Implosion: where its target last was
             // the blood
             public readonly List<KnTrail>[] Trails = { new List<KnTrail>(), new List<KnTrail>() };
@@ -79,7 +79,7 @@ namespace Arena
         /// What changed about `p` since the last frame (`first`: nothing to compare it with yet).
         void HmWatch(Player p, HmBody b, bool first)
         {
-            bool wall = p.BloodWallOn, spray = p.SprayOn, sunk = p.VeinPoolT > 0f, grip = p.GripT > 0f, leash = p.LeashOn;
+            bool wall = p.BloodWallOn, spray = p.SprayOn, sunk = p.VeinPoolT > 0f, leash = p.LeashOn;
             if (!first)
             {
                 if (b.Wall && !wall) HmPlay(p, HmMove.WallSet, 0f, 1f, false);
@@ -87,7 +87,7 @@ namespace Arena
                 if (b.Sunk && !sunk) HmPlay(p, HmMove.VeinSurface, 0f, 1f, false);
                 if (!b.Leash && leash) HmPlay(p, HmMove.LeashCast);
             }
-            b.Wall = wall; b.Spray = spray; b.Sunk = sunk; b.Grip = grip; b.Leash = leash;
+            b.Wall = wall; b.Spray = spray; b.Sunk = sunk; b.Leash = leash;
 
             int beats = Game.HbOn(p) ? HmBeats(p.HbT, Game.HbBeatAt) : Game.HsOn(p) ? HmBeats(p.HsT, Game.HsBeatAt) : 0;
             if (!first && beats > b.Beats)
@@ -208,12 +208,8 @@ namespace Arena
                     var p = BlbOwner((int)fx.Pos2.Y);
                     if (c >= 1 && c <= Game.BfSteps)
                         HmPlay(p, HmMove.Jab + (c - 1), fx.T, Game.BsFxDur(c) / Mathf.Max(0.05f, fx.Dur));
-                    else if (c == Game.BfCodeGrab || c == Game.BfCodePush || c == Game.BfCodePunchL || c == Game.BfCodePunchR)
-                    {
-                        var move = c == Game.BfCodeGrab ? HmMove.Seize : c == Game.BfCodePush ? HmMove.Shove : c == Game.BfCodePunchL ? HmMove.GripL : HmMove.GripR;
-                        if (p != null && HmHas(p) && !(HmBodyOf(p).Move == move && KtClock - HmBodyOf(p).Began < 0.05f))
-                            HmPlay(p, move, fx.T);
-                    }
+                    else if (c == Game.BfCodeGrab)  // (as many rounds as its length says: Core/BloodBrawlerPuppet.cs)
+                        HmPlay(p, fx.Dur < Game.PuppetOver(1) - 0.1f ? HmMove.Hammer : HmMove.Flail2 + Mathf.Clamp(Mathf.RoundToInt((fx.Dur - Game.PuppetOver(2)) / Game.PuppetRound), 0, 2), fx.T);
                     break;
                 }
                 case FxKind.EmbolusBlast:
@@ -276,7 +272,6 @@ namespace Arena
                 case WeaponId.VeinTether: if (game.BeamOn(p)) return HmHold.Tether; break;
                 case WeaponId.NeedleSwarm: if (p.NsLen[0] > 4f || p.NsLen[1] > 4f || p.NsLen[2] > 4f) return HmHold.Swarm; break;
                 case WeaponId.Implosion: if (p.ClStage > 0) return HmHold.Collapse; break;
-                case WeaponId.BloodBrawler: if (p.GripT > 0f) return HmHold.Grip; break;
             }
             return Game.HsOn(p) ? HmHold.Heart : Game.RavagerOn(p) ? HmHold.Ravager : Game.BoilOn(p) ? HmHold.Boil : Game.TitheActive(p) ? HmHold.Tithe : game.ActiveBath(p) != null ? HmHold.Bath : HmHold.None;
         }
@@ -366,6 +361,8 @@ namespace Arena
             float tuck = DodgeTuck(p);
             v[KtLean] += 43f * tuck; v[KtCrouch] += 2f * tuck;
             HmFlail(p, v, quiet);
+            if (b.Move >= HmMove.Flail2 && b.Move <= HmMove.Flail4)
+                HmSpin(p, v, t);
 
             // its feet: the move's or the hold's, unless it's walking
             if (dt > 0f)
@@ -391,6 +388,17 @@ namespace Arena
             V2 pull = FlailPull(p);
             float ahead = pull.Dot(V2.FromAngle(p.Aim)), aside = pull.Dot(V2.FromAngle(p.Aim + MathX.Pi / 2f));
             v[KtLean] = Mathf.Lerp(v[KtLean], 5f - 26f * ahead, quiet); v[KtSide] -= 10f * aside * quiet; v[KtCrouch] += 2f * pull.Length * quiet;
+        }
+
+        /// The Puppet Flail: it spins with the puppet, and comes round to face where it slams it.
+        void HmSpin(Player p, float[] v, float t)
+        {
+            if (!bfFists.TryGetValue(p.Id, out var st) || BfFlailOf(st) == null)
+                return;
+            var u = st.Puppet;
+            float spun = Game.PuppetSpun(u.Turns), to = (u.Arc + Game.PuppetTurn(Mathf.Min(t, spun), u.Turns) - p.Aim) * Mathf.Rad2Deg;
+            float k = t < spun ? KtSoft(t / Game.PuppetGrab) : 1f - KtSoft((t - spun) / 0.2f);
+            v[KtYaw] = (Mathf.Repeat(to + 180f, 360f) - 180f) * k;
         }
 
         /// A hand of `p`'s in the arena now, px (z up): `s` 1 its right, -1 its left.
