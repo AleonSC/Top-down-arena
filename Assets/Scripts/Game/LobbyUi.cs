@@ -772,6 +772,10 @@ namespace Arena
         /// The ability the detail box and the preview show: a Wildcard's second when that was clicked last, else the first.
         int ShownAbility(LobbyEntry me) => me.Role == Role.Wildcard && detailSecond ? Defs.WildSecond(me.Wild) : me.Ability;
 
+        /// The dropdown mockup's hooks (Tools/Preview/ShotDropMock.cs, preview only: in the game they compile to nothing).
+        partial void LoadoutMockLine(ref float right, Rect r);
+        partial void LoadoutMock(LobbyEntry me, Rect r, bool calm, ref bool drawn);
+
         /// The big loadout screen (Docs/Mockups/lobby-declutter.html). Left: the live preview filling the column, the role / class
         /// title and the glowing stat bars. Right: Role, Class, Weapon (each with its ascension button), Ability and Ultimate keys,
         /// then one detail box for whichever weapon, ability or ultimate was clicked last.
@@ -794,7 +798,9 @@ namespace Arena
             }
             DrawShowcase(me, view, roleColor);
             DrawPreviewRunner(view, roleColor, t);
-            DrawLoadoutSeparator(view.x, r.x + 334f + 454f, r.y + SeparatorY, roleColor, t);  // across the loadout, over the bottom boxes (LobbyFx.cs)  // the neon dot running round the frame (LobbyFx.cs)
+            float lineEnd = r.x + 334f + 454f;
+            LoadoutMockLine(ref lineEnd, r);
+            DrawLoadoutSeparator(view.x, lineEnd, r.y + SeparatorY, roleColor, t);  // across the loadout, over the bottom boxes (LobbyFx.cs)  // the neon dot running round the frame (LobbyFx.cs)
             if (!self)
             {
                 // The bot's name: type to rename it (up to 16 letters), under the stage's caption.
@@ -860,6 +866,10 @@ namespace Arena
                 DrawWildPickWindow(me, tgt, self, new Rect(x - 12f, r.y + 6f, w + 24f, r.height - 12f), calm);  // the Wildcard's pick window (WildcardGearUi.cs)
                 return;
             }
+            bool mocked = false;
+            LoadoutMock(me, r, calm, ref mocked);
+            if (mocked)
+                return;
             const float gap = 6f;
             float quarter = (w - gap * 3f) / 4f;  // roles: 4 in a row
             LobbyKit.Heading(x, y, w, "Role", null, calm, 15);
