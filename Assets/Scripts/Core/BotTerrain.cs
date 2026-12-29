@@ -11,8 +11,13 @@ namespace Arena
         const float CoverHurt = 0.5f;   // below this share of its health a bot wants cover
         const float CoverCost = 0.35f;  // what being in the open costs it then
 
-        /// A step into a pit (unless the bot floats over them); a bridge over one is ground (Bridges.cs).
-        float PitDanger(V2 p, float hitR) => PitDangerIn(WalkPits, p, hitR);
+        /// A step into a pit (unless the bot floats over them); a bridge over one is ground (Bridges.cs), and so is a floor that moves
+        /// while the bot rides it or steps on or off (Ferries.cs).
+        float PitDanger(V2 p, float hitR)
+        {
+            float d = PitDangerIn(WalkPits, p, hitR);
+            return d > 0f && ActiveFloors.Length > 0 && (botFerrying || RidingOn(Me.Pos) != null) && !StepHole(null, p, hitR * 0.5f) ? 0f : d;
+        }
 
         static float PitDangerIn(Solid[] pits, V2 p, float hitR)
         {

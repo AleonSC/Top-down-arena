@@ -1004,7 +1004,7 @@ namespace Arena
             if (goal.HasValue)
             {
                 V2 straight = (goal.Value - me.Pos).LimitLength(1f);
-                move = RoomsOn && straight.Length > 0.01f ? SteerDir(-1000 - me.Id, me.Pos, botT, me.Def.BodyR + 4f, goal.Value, straight.Normalized()) : straight;  // through the Rooms arena's doors (LayoutRules.cs)
+                move = RoomsOn && straight.Length > 0.01f ? BotSteer(-1000 - me.Id, me, botT, goal.Value, straight.Normalized()) : straight;  // through the Rooms arena's doors (LayoutRules.cs)
             }
         }
 

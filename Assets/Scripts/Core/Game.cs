@@ -1233,6 +1233,7 @@ namespace Arena
             var held = heldScratch;  // (one array, filled each tick)
             held[0] = input.Ability; held[1] = input.AbilityQ; held[2] = input.AbilityE; held[3] = input.AbilityShift; held[4] = input.Ultimate;
 
+            botFerrying = botFerryRun = false;  // (BotSteer sets them: Ferries.cs)
             if (Bot && BotLevel != BotSkill.Off)
             {
                 botT += dt;

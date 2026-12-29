@@ -29,7 +29,11 @@ Status: **built** (steps 1-5) (Dec 4, 2026; owner picked the scope the same day)
   `Ferry` between any two of a floor's docks, taken where that beats walking round (`GoalCosts`; a wait and the ride count as walking time).
   Enemies wait at the dock, walk onto a PLATFORM once it's in, wait at the side they get off at, and walk off when it's in there. A
   RETRACTING floor carries no one: they run over it, only setting off while it rests long enough. A floor that never comes against
-  ground has no docks, so nobody walks onto it. Bots don't ride.
+  ground has no docks, so nobody walks onto it.
+- **Bots** (Dec 29, `Game.BotSteer`, suite `botferries`): the same docks and ways, fighting or walking between waves. They stand still while
+  they wait unless there's something to dodge, count a floor under them as ground (`PitDanger`), and always ride on to get off, unless
+  their target rides too. They run over a retracting floor at their own speed (`BotFerryPace`), so one that's too quick for them isn't
+  on their route.
 - **Walking**: otherwise an enemy (and a bot) on the ground treats the rest of every pit as a wall; one
   already on a floor that moves keeps to it (only the void counts, `HolesFrom`).
 - **Safe ground** (where a fallen player lands) is always real ground, never a floor.
@@ -40,7 +44,7 @@ Status: **built** (steps 1-5) (Dec 4, 2026; owner picked the scope the same day)
 2. **Crumbling floors** (built): the host starts a crumble when anyone stands on one (a player up, an enemy that doesn't hover):
    it shakes `CrumbleShake` (0.7 s, still ground), is gone `CrumbleGone` (2.5 s, void), then comes back and can go again
    (`TickCrumbles`, `crumbleAt`, `FloorShaking`/`FloorGone`); `Msg.FloorCrumble` sends the clock it began at, so every machine
-   drops it together; a map reset brings them all back. Bots never step onto one that shakes or moves.
+   drops it together; a map reset brings them all back. Bots never step onto one that shakes.
 3. **Look** (built, `Game/MovingFloorLook.cs`; owner picked HOLOGRAM on Dec 4 over STONE SLAB and FLOOR TILE): the walls' Slate
    hologram laid flat with drifting scanlines and a cyan rim, its shadow on the pit's bottom (parallax), the GHOST of the next pose;
    in the 3D view a slab with sides over the pit's real shaft (`Views/ThreeD/ThreeDFloors.cs`);

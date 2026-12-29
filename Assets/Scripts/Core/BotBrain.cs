@@ -156,6 +156,8 @@ namespace Arena
             move = botMove;
             if (!routeWay.IsZero && BotDanger < 1.2f)
                 move = routeWay;  // on the way round a wall and nothing to dodge: walk the route (the dodge scoring would rub on door jambs)
+            else if (botHolding && BotDanger < 0.3f)
+                move = V2.Zero;
             move = AroundProps(me, move);
 
             bool aimSettled = BotAim(me, sk, dt, ref shootAt, pref, ref aimAt);
@@ -177,6 +179,9 @@ namespace Arena
                 firing = false;
                 aimAt = me.Pos + V2.FromAngle(me.Aim) * 120f;
             }
+
+            if (botFerryRun)  // over a retracting floor before it goes: nothing that slows it
+                firing = weaponAction = parry = false;
 
             BotDodge(me, sk, dt, anchor, pref, firing, parry, ref move, ref dodge, ref dodgeHeld);  // BotDodge.cs
 
@@ -322,20 +327,26 @@ namespace Arena
             // --- The Rooms arena (Rooms.cs): with a wall between us and where we're going, head for the next corner or
             // doorway on the way round instead (the enemies' steering, LayoutRules.cs).
             routeWay = V2.Zero;
-            if (RoomsOn && anchor.FartherThan(me.Pos, pref + 40f))
+            botHolding = false;
+            // On a floor that moves (Ferries.cs) it always rides on to where it gets off, unless what it's after rides it too.
+            var riding = RidingOn(me.Pos);
+            bool getOff = riding != null && RidingOn(anchor) != riding;
+            if ((RoomsOn || BossArenaOn && ActiveFloors.Length > 0) && (getOff || anchor.FartherThan(me.Pos, pref + 40f)))
             {
                 V2 straight = (anchor - me.Pos).Normalized();
-                V2 way = SteerDir(-me.Id, me.Pos, botClock, me.Def.BodyR + 4f, anchor, straight);
-                if (way.FartherThan(straight, 0.01f))
+                V2 way = BotSteer(-me.Id, me, botClock, anchor, straight);
+                if (getOff || botAtDock || way.FartherThan(straight, 0.01f))
                 {
                     anchor = me.Pos + way * 140f;
                     pref = 0f;
                     routeWay = way;
+                    botHolding = way.IsZero;  // waiting for the floor to come in, or to get there
                 }
             }
             return anchor;
         }
 
+        bool botHolding;    // it stands still for a floor that moves (Ferries.cs)
         V2? botScoutAt;  // the unexplored cell a scouting bot walks to: it looks that way (room fog)
 
         /// Turns the aim onto the shot's lead (with a skill wobble), or onto something already in reach. False while it is still swinging round.

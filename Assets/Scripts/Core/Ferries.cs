@@ -10,15 +10,17 @@ namespace Arena
         public MovingFloor Floor;
         public int A, B;     // waypoints of the plan it's in
         public V2 InA, InB;  // on the floor, just in from the pit's edge, when it rests at A and at B
+        public float Need;   // a retracting floor: the speed (px/s) it takes to get over while it rests (0: a platform)
         public float Cost;   // the walk it's worth: the way across, the ride and half a wait at `Ferries.WalkSpeed`
     }
 
-    /// Enemies ride moving bridges (owner, Dec 29). A moving floor's DOCKS are where it rests (each pause of its beat) right against
+    /// Enemies and bots ride moving bridges (owner, Dec 29). A moving floor's DOCKS are where it rests (each pause of its beat) right against
     /// the ground: a steering spot off each, and a `Ferry` between any two. Enemies' routes take them where that's the shorter way (`GoalCosts`).
     /// - A PLATFORM: they wait at the dock, walk on once it's in, go to the side they get off at, and walk off when that side is in. It
     ///   carries them, so nobody falls by riding.
     /// - A RETRACTING floor carries no one: they run over it (`Game.BridgeRun`), only setting off while it rests long enough to make it.
-    /// A floor that never comes against the ground has no docks: nobody walks onto it. Bots don't ride (their moves aren't a plain walk).
+    /// A floor that never comes against the ground has no docks: nobody walks onto it.
+    /// Bots ride too (`Game.BotSteer`), at their own speed: a retracting floor they couldn't make isn't on their routes.
     public static class Ferries
     {
         public const float WalkSpeed = 110f;  // px/s: a wait or a ride counts as this much walking
@@ -87,7 +89,7 @@ namespace Arena
                                 d.Wp = wps.Count;
                                 wps.Add(d.Out);
                             }
-                        list.Add(new Ferry { Floor = f, A = a.Wp, B = b.Wp, InA = a.In, InB = b.In, Cost = a.Out.DistanceTo(b.Out) + WalkSpeed * f.Motion.Beat * (ride + beats * 0.5f) });
+                        list.Add(new Ferry { Floor = f, A = a.Wp, B = b.Wp, InA = a.In, InB = b.In, Need = f.Kind == FloorKind.Retracting ? (a.Out.DistanceTo(b.Out) - Layouts.WayPad) / Math.Max(0.01f, f.Motion.Pause - 0.25f) : 0f, Cost = a.Out.DistanceTo(b.Out) + WalkSpeed * f.Motion.Beat * (ride + beats * 0.5f) });
                     }
             }
             return list.ToArray();
@@ -122,7 +124,7 @@ namespace Arena
 
     public partial class Game
     {
-        const float FerryNear = 70f;   // this near a dock its route rides from, an enemy waits for the floor or walks on
+        const float FerryNear = 70f;   // this near a dock its route rides from, it waits for the floor or walks on
         const float FerryWait = 55f;   // it stands and waits this near the dock
         const float RiderIn = 16f;     // a rider waits this far in from the side it gets off at
 
@@ -147,15 +149,61 @@ namespace Arena
 
         static V2 Toward(V2 from, V2 to, float near) => from.CloserThan(to, near) ? V2.Zero : (to - from).Normalized();
 
-        /// Which way a walking enemy heads for its target (`SteerDir`), riding floors that move where its route does (`Enemy.Ferrying`
-        /// while it may step on or off one).
-        V2 FerryDir(Enemy e, V2 tpos, V2 dir)
+        /// Who asks `FerryDir` the way, and what comes of it.
+        sealed class FerryWalker
         {
-            float r = e.Radius * 0.8f + 3f;
+            public int Key;            // its steering memory (SteerDir): an enemy's id, below 0 a bot
+            public V2 Pos;
+            public float Now, R;
+            public float Pace;         // how fast it runs over a retracting floor
+            public bool AtDock;        // out: it's by a dock its route rides from, waiting or walking on
+            public bool Ferrying, Run; // out: it may step on or off a floor that moves; it runs over it
+        }
+        readonly FerryWalker ferryWalker = new FerryWalker();  // (one, reused)
+
+        FerryWalker WalkerFor(int key, V2 pos, float now, float r, float pace)
+        {
+            var e = ferryWalker;
+            e.Key = key; e.Pos = pos; e.Now = now; e.R = r; e.Pace = pace;
+            e.AtDock = e.Ferrying = e.Run = false;
+            return e;
+        }
+
+        /// Which way a walking enemy heads for its target.
+        V2 EnemyFerryDir(Enemy e, V2 tpos, V2 dir)
+        {
+            var w = WalkerFor(e.Id, e.Pos, e.T, e.Radius * 0.8f + 3f, BridgeRun);
+            V2 way = FerryDir(w, tpos, dir);
+            e.Ferrying |= w.Ferrying;  // (kept for the tick: it may ask more than once)
+            e.FerryRun |= w.Run;
+            return way;
+        }
+
+        // --- Bots (owner, Dec 29): the same ways, at their own walking speed (BotBrain.cs BotAnchor, and their walks between waves).
+        bool botFerrying, botFerryRun, botAtDock;  // this tick: it may step on or off a floor that moves; it runs over a retracting one; it's by a dock
+
+        /// How fast a bot counts on getting over a retracting floor (its own speed, with a little to spare).
+        float BotFerryPace => (Me?.Speed ?? 0f) * 0.85f;
+
+        /// Which way your own bot walks to `goal`: `SteerDir`, and over floors that move. Zero: it waits for one.
+        V2 BotSteer(int key, Player me, float now, V2 goal, V2 dir)
+        {
+            var w = WalkerFor(key, me.Pos, now, me.Def.BodyR + 4f, BotFerryPace);
+            V2 way = FerryDir(w, goal, dir);
+            botFerrying |= w.Ferrying;
+            botFerryRun |= w.Run;
+            botAtDock = w.AtDock;
+            return way;
+        }
+
+        /// The way to `tpos` (`SteerDir`), riding floors that move where the route does.
+        V2 FerryDir(FerryWalker e, V2 tpos, V2 dir)
+        {
+            float r = e.R;
             var d = SteerLayout;
             var ferries = d?.Ferries;
             if (ferries == null || ferries.Length == 0)
-                return SteerDir(e.Id, e.Pos, e.T, r, tpos, dir);
+                return SteerDir(e.Key, e.Pos, e.Now, r, tpos, dir);
             var on = RidingOn(e.Pos);
             if (on != null)
                 return RideDir(e, on, d, tpos, r, dir);
@@ -165,24 +213,25 @@ namespace Arena
                 e.Ferrying = true;
                 return dir;
             }
-            V2 way = SteerDir(e.Id, e.Pos, e.T, r, tpos, dir);
-            if (!SteerBlocked(d, ClearOfWalls(d, e.Pos, r), ClearOfWalls(d, tpos, r), r) || !steerMem.TryGetValue(e.Id, out var m) || m.Def != d || m.Wp < 0)
+            V2 way = SteerDir(e.Key, e.Pos, e.Now, r, tpos, dir);
+            if (!SteerBlocked(d, ClearOfWalls(d, e.Pos, r), ClearOfWalls(d, tpos, r), r) || !steerMem.TryGetValue(e.Key, out var m) || m.Def != d || m.Wp < 0)
                 return way;
-            var goal = GoalCosts(d, ClearOfWalls(d, tpos, r), r, false);
+            var goal = GoalCosts(d, ClearOfWalls(d, tpos, r), r, e.Key < 0);
             foreach (var f in ferries)
             {
                 V2 a = d.Waypoints[f.A];
                 if (m.Wp != f.A && m.Wp != f.B || goal.Ferry[f.A] != f || e.Pos.FartherThan(a, FerryNear) || Array.IndexOf(ActiveFloors, f.Floor) < 0)
                     continue;
+                e.AtDock = true;
                 bool docked = PathClear(a, f.InA);
                 if (f.Floor.Kind == FloorKind.Retracting)
                 {
                     V2 b = d.Waypoints[f.B];
                     var pose = f.Floor.Motion.PoseAt(TrapClock);
                     if (!docked || pose.Moving || !PathClear(e.Pos, f.InA) || !PathClear(f.InA, b)
-                        || pose.Wait < (e.Pos.DistanceTo(f.InA) + f.InA.DistanceTo(b)) / BridgeRun + 0.15f)
+                        || pose.Wait < (e.Pos.DistanceTo(f.InA) + f.InA.DistanceTo(b) - Layouts.WayPad) / e.Pace + 0.15f)
                         return Toward(e.Pos, a, docked ? 6f : FerryWait);
-                    e.Ferrying = e.FerryRun = true;
+                    e.Ferrying = e.Run = true;
                     return Toward(e.Pos, f.InA, 1f);
                 }
                 if (docked && PathClear(e.Pos, f.InA))
@@ -197,13 +246,13 @@ namespace Arena
 
         /// On a floor that moves: off at the dock with the shortest way on to its target, once the floor is in there; till then it waits
         /// by that side.
-        V2 RideDir(Enemy e, MovingFloor on, LayoutDef d, V2 tpos, float r, V2 dir)
+        V2 RideDir(FerryWalker e, MovingFloor on, LayoutDef d, V2 tpos, float r, V2 dir)
         {
             e.Ferrying = true;
-            e.FerryRun = !on.Carries;
+            e.Run = !on.Carries;
             if (PathClear(e.Pos, tpos))
                 return dir;
-            var goal = GoalCosts(d, ClearOfWalls(d, tpos, r), r, false);
+            var goal = GoalCosts(d, ClearOfWalls(d, tpos, r), r, e.Key < 0);
             Ferry best = null;
             float bestCost = float.MaxValue;
             foreach (var f in d.Ferries)

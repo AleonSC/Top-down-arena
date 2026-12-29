@@ -997,7 +997,8 @@ namespace Arena
                 if (cost[j] != float.MaxValue)
                     HeapPush(heap, cost[j], j);
             }
-            var ferries = portals ? null : d.Ferries;  // (enemies ride floors that move, bots don't: Ferries.cs)
+            var ferries = d.Ferries;  // (floors that move, Ferries.cs: less the retracting ones it's too slow for)
+            float pace = portals ? BotFerryPace : BridgeRun;
             var rides = new Ferry[n];
             var last = (float[])cost.Clone();  // corners that see the target: the walk's last leg
             while (heap.Count > 0)
@@ -1023,7 +1024,7 @@ namespace Arena
                 }
                 if (ferries != null)
                     foreach (var f in ferries)
-                        if (f.B == k && top.Key + f.Cost < cost[f.A])
+                        if (f.B == k && f.Need <= pace && top.Key + f.Cost < cost[f.A])
                         {
                             cost[f.A] = top.Key + f.Cost;
                             HeapPush(heap, cost[f.A], f.A);
@@ -1056,7 +1057,7 @@ namespace Arena
                 }
                 if (ferries != null)
                     foreach (var f in ferries)
-                        if (f.A == i && done[f.B] && f.Cost + cost[f.B] < nb)
+                        if (f.A == i && f.Need <= pace && done[f.B] && f.Cost + cost[f.B] < nb)
                         {
                             nb = f.Cost + cost[f.B];
                             next[i] = f.B;
@@ -1104,7 +1105,7 @@ namespace Arena
         /// Which way a walking enemy heads for its target: straight at it, or, with a wall in the way, along the
         /// shortest route through the wall corners (as many as it takes). It sticks to the corner it chose for a
         /// moment so it doesn't dither.
-        V2 LayoutDir(Enemy e, V2 tpos, V2 dir) => FerryDir(e, tpos, dir);  // (Ferries.cs: SteerDir, and floors that move)
+        V2 LayoutDir(Enemy e, V2 tpos, V2 dir) => EnemyFerryDir(e, tpos, dir);  // (Ferries.cs: SteerDir, and floors that move)
 
         /// LayoutDir for anything that walks (an enemy, or a bot heading through the Rooms arena's doors: BotBrain.cs):
         /// key names its steering memory, now is its own clock, r how fat it is.
