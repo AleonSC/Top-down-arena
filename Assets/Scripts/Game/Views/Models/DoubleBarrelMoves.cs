@@ -442,7 +442,7 @@ namespace Arena
                     {
                         float g = i * 2.4f, h = EfNoise(seed + i * 9);
                         V2 q = c + (dir * (Mathf.Cos(g) * 1.35f) + side * Mathf.Sin(g)) * (r * 0.7f * grow * (0.5f + 0.5f * Mathf.Abs(h)));
-                        EfPuff(q, Mathf.Max(5f, DqGunZ + r * 0.3f * h * grow), r * (0.24f - 0.12f * u), (i % 3 == 0 ? TgPale : i % 3 == 1 ? TgHot : TgFire).WithAlpha(0.85f * fade));
+                        EfPuff(q, Mathf.Max(5f, DqGunZ + r * 0.3f * h * grow), r * (0.24f - 0.12f * u), (i % 3 == 0 ? TgPale : i % 3 == 1 ? TgHot : TgFire).Mix(TgPale, Mathf.Clamp01(1f - 3f * u)).WithAlpha(0.85f * fade));  // (white-hot as it goes off)
                     }
                 }
             }
