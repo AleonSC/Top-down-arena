@@ -62,7 +62,10 @@ namespace Arena
         }
         readonly Dictionary<int, TgState> tgStates = new Dictionary<int, TgState>();
 
-        bool TgOn(Player p) => In3D && WpReady && p != null && p.Weapon != null && p.Weapon.Id == WeaponId.TwinRifle && !p.Downed && !IsChicken(p) && !Game.FoamOn(p) && !Game.RocketOn(p) && !Game.TankOn(p);
+        bool TgOn(Player p) => WpReady && TgHas(p);
+
+        /// Its body is this file's: also asked while the effects catch up (TgShot), before the 3D pass begins and WpReady is true.
+        bool TgHas(Player p) => In3D && msOn && HeroBlender && p != null && p.Weapon != null && p.Weapon.Id == WeaponId.TwinRifle && !p.Downed && !IsChicken(p) && !Game.FoamOn(p) && !Game.RocketOn(p) && !Game.TankOn(p);
 
         static float TgTime(TgState s, float now) => s.Start + (now - s.At) * s.Rate;
 
@@ -188,7 +191,7 @@ namespace Arena
         /// A round has just left rifle `gun` (0 the left): it kicks and flashes. False: this isn't the one drawing it.
         bool TgShot(Player p, int gun)
         {
-            if (!TgOn(p))
+            if (!TgHas(p))
                 return false;
             TgOf(p).Fired[gun].Add(KtClock);
             return true;

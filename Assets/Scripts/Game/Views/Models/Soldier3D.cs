@@ -52,6 +52,8 @@ namespace Arena
                 return OaSoldier(p, r, t, col);  // (its whole body: AmmoMoves.cs)
             if (id == WeaponId.TwinRifle && TgOn(p))
                 return TgSoldier(p, r, t, col);  // (TwinRifleMoves.cs)
+            if (id == WeaponId.RiotRepeater && RrOn(p))
+                return RrSoldier(p, r, t, col);  // (RiotMoves.cs)
             if (id == WeaponId.DoubleBarrel && DqOn(p))
                 return DqSoldier(p, r, t, col);  // (DoubleBarrelMoves.cs)
             if (ammo && !PvHeroes)

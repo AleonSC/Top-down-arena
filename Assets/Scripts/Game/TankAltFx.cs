@@ -8,8 +8,6 @@ namespace Arena
     ///                   ScatterMoves.cs), a shake on your own screen; a grenade loading pops into its pip.
     ///   Proximity Shell a mortar puff at the cannon, a smoke trail on the way in, a thump of dust and sparks on landing, shrapnel
     ///                   and a kick when it goes off.
-    ///   Tear Gas        the canister trails gas as it tumbles in, bursts with a ring of puffs on landing, the cloud sheds wisps
-    ///                   from its edge, and enemies inside drip tears and cough little puffs.
     public partial class ArenaApp
     {
         class AltSeen { public float DumpT = -99f, LoadT = -99f; public int Shells; }
@@ -18,10 +16,8 @@ namespace Arena
         readonly Dictionary<int, AltSeen> altSeen = new Dictionary<int, AltSeen>();
         readonly Dictionary<int, AltZone> altZones = new Dictionary<int, AltZone>();
         readonly List<int> altGone = new List<int>();
-        float tearDripT;
 
         public const float DumpKick = 0.2f, DumpBreak = 0.55f, ShellPop = 0.35f;
-        static readonly Rgba GasWisp = new Rgba(0.9f, 0.9f, 0.72f), TearBlue = new Rgba(0.7f, 0.88f, 1f);
 
         void ClearTankAltLooks()
         {
@@ -88,7 +84,7 @@ namespace Arena
                 Shake(0.12f);
         }
 
-        /// Each frame: shells popping into their pips, and the mines' and canisters' flight, landing, bursting and gas.
+        /// Each frame: shells popping into their pips, and the mines' flight, landing and bursting.
         void UpdateTankAltLooks(float dt)
         {
             foreach (var p in game.Players.Values)
@@ -105,18 +101,18 @@ namespace Arena
             }
             foreach (var z in game.Zones.Values)
             {
-                if (z.Kind != ZoneKind.ProximityShell && z.Kind != ZoneKind.TearGas)
+                if (z.Kind != ZoneKind.ProximityShell)
                     continue;
                 AltZone a;
                 if (!altZones.TryGetValue(z.Id, out a))
                 {
-                    float seenAge = z.Duration - z.T, flight = z.Kind == ZoneKind.ProximityShell ? Game.MineArm : Game.TearGasFlight;
-                    altZones[z.Id] = a = new AltZone { Kind = z.Kind, Owner = z.Owner, Landed = seenAge > flight + 0.15f };  // (already down when first seen: no thump)
+                    float seenAge = z.Duration - z.T;
+                    altZones[z.Id] = a = new AltZone { Kind = z.Kind, Owner = z.Owner, Landed = seenAge > Game.MineArm + 0.15f };  // (already down when first seen: no thump)
                     Player owner;
                     if (seenAge < 0.15f && game.Players.TryGetValue(z.Owner, out owner))  // the launch: a puff and a flash at the gun
                     {
                         V2 m = owner.Disp + V2.FromAngle(z.Aim) * (owner.Def.BodyR + 16f);
-                        AddPart(new Part { Kind = PMuzzle, Pos = m, Rot = z.Aim, Life = 0.07f, Max = 0.07f, Size = z.Kind == ZoneKind.ProximityShell ? 30f : 18f, Col = z.Kind == ZoneKind.ProximityShell ? MineAmber : GasWisp });
+                        AddPart(new Part { Kind = PMuzzle, Pos = m, Rot = z.Aim, Life = 0.07f, Max = 0.07f, Size = 30f, Col = MineAmber });
                         for (int i = 0; i < 5; i++)
                         {
                             float life = Rnd(0.4f, 0.7f);
@@ -125,47 +121,28 @@ namespace Arena
                     }
                 }
                 a.Pos = z.Pos; a.T = z.T; a.Duration = z.Duration; a.Aim = z.Aim; a.Radius = z.Radius;
-                float age = z.Duration - z.T, fly = z.Kind == ZoneKind.ProximityShell ? Game.MineArm : Game.TearGasFlight;
-                if (age < fly)
+                float age = z.Duration - z.T;
+                if (age < Game.MineArm)
                 {
                     float lift;
-                    V2 at = LobbedAt(z, age / fly, out lift) + new V2(0f, -lift);
-                    if (Rnd(0f, 1f) < 0.7f)  // the trail: smoke behind the shell, gas behind the canister
+                    V2 at = LobbedAt(z, age / Game.MineArm, out lift) + new V2(0f, -lift);
+                    if (Rnd(0f, 1f) < 0.7f)  // the trail: smoke behind the shell
                     {
                         float life = Rnd(0.3f, 0.55f);
-                        AddPart(new Part { Kind = PDust, Pos = at, Vel = new V2(Rnd(-12f, 12f), Rnd(-20f, 0f)), Life = life, Max = life, Size = Rnd(3f, 5.5f), Col = z.Kind == ZoneKind.ProximityShell ? SmokeCol : GasWisp.WithAlpha(0.7f) });
+                        AddPart(new Part { Kind = PDust, Pos = at, Vel = new V2(Rnd(-12f, 12f), Rnd(-20f, 0f)), Life = life, Max = life, Size = Rnd(3f, 5.5f), Col = SmokeCol });
                     }
                     continue;
                 }
                 if (!a.Landed)
                 {
                     a.Landed = true;
-                    if (z.Kind == ZoneKind.ProximityShell)
+                    Ring(z.Pos, 30f, 0.3f, new Rgba(0.75f, 0.7f, 0.6f, 0.6f));
+                    Sparks(z.Pos, MineAmber, 8, 140f, 0.2f, 1.5f);
+                    for (int i = 0; i < 8; i++)
                     {
-                        Ring(z.Pos, 30f, 0.3f, new Rgba(0.75f, 0.7f, 0.6f, 0.6f));
-                        Sparks(z.Pos, MineAmber, 8, 140f, 0.2f, 1.5f);
-                        for (int i = 0; i < 8; i++)
-                        {
-                            float ang = MathX.Tau * i / 8f, life = Rnd(0.35f, 0.6f);
-                            AddPart(new Part { Kind = PDust, Pos = z.Pos, Vel = V2.FromAngle(ang) * Rnd(50f, 90f), Life = life, Max = life, Size = Rnd(4f, 7f), Col = DustColor });
-                        }
+                        float ang = MathX.Tau * i / 8f, life = Rnd(0.35f, 0.6f);
+                        AddPart(new Part { Kind = PDust, Pos = z.Pos, Vel = V2.FromAngle(ang) * Rnd(50f, 90f), Life = life, Max = life, Size = Rnd(4f, 7f), Col = DustColor });
                     }
-                    else
-                    {
-                        AddPart(new Part { Kind = PFlash, Pos = z.Pos, Life = 0.1f, Max = 0.1f, Size = 18f, Col = GasWisp });
-                        Ring(z.Pos, z.Radius, 0.45f, GasWisp.WithAlpha(0.7f));
-                        for (int i = 0; i < 16; i++)  // the burst: puffs racing out to the cloud's edge
-                        {
-                            float ang = MathX.Tau * i / 16f + Rnd(-0.1f, 0.1f), life = Rnd(0.5f, 0.8f);
-                            AddPart(new Part { Kind = PDust, Pos = z.Pos, Vel = V2.FromAngle(ang) * z.Radius * Rnd(1.6f, 2.2f), Life = life, Max = life, Size = Rnd(10f, 16f), Col = GasWisp.WithAlpha(0.6f) });
-                        }
-                    }
-                }
-                if (z.Kind == ZoneKind.TearGas && z.T > 0.6f && Rnd(0f, 1f) < dt * 10f)  // wisps curling off the cloud's edge
-                {
-                    float ang = Rnd(0f, MathX.Tau), life = Rnd(0.8f, 1.4f);
-                    V2 edge = z.Pos + V2.FromAngle(ang) * z.Radius * Rnd(0.75f, 0.95f);
-                    AddPart(new Part { Kind = PDust, Pos = edge, Vel = V2.FromAngle(ang) * Rnd(8f, 22f) + new V2(0f, -Rnd(6f, 16f)), Life = life, Max = life, Size = Rnd(8f, 13f), Col = GasWisp.WithAlpha(0.35f) });
                 }
             }
             // Gone: an armed mine that went before its time burst under an enemy.
@@ -190,26 +167,6 @@ namespace Arena
                 Player mine;
                 if (game.Players.TryGetValue(game.MyId, out mine) && mine.Pos.DistanceTo(a.Pos) < 420f)
                     Shake(a.Owner == game.MyId ? 0.16f : 0.08f);
-            }
-            // Gassed enemies: tears dripping and a cough now and then.
-            tearDripT -= dt;
-            if (tearDripT > 0f)
-                return;
-            tearDripT = 0.12f;
-            foreach (var z in game.Zones.Values)
-            {
-                if (z.Kind != ZoneKind.TearGas || Game.TankAltInFlight(z))
-                    continue;
-                foreach (var e in game.Enemies.Values)
-                {
-                    if (e.Pos.DistanceTo(z.Pos) > z.Radius + e.Radius || Rnd(0f, 1f) > 0.35f)
-                        continue;
-                    float side = Rnd(0f, 1f) < 0.5f ? -1f : 1f;
-                    V2 eye = e.Disp + new V2(side * e.Radius * 0.4f, -e.Radius * 0.3f);
-                    AddPart(new Part { Kind = PSpark, Pos = eye, Vel = new V2(side * Rnd(10f, 30f), Rnd(40f, 80f)), Life = 0.35f, Max = 0.35f, Size = 1.8f, Col = TearBlue });
-                    if (Rnd(0f, 1f) < 0.3f)  // a cough
-                        AddPart(new Part { Kind = PDust, Pos = e.Disp + new V2(0f, -e.Radius), Vel = new V2(Rnd(-30f, 30f), -Rnd(30f, 60f)), Life = 0.4f, Max = 0.4f, Size = 4f, Col = GasWisp.WithAlpha(0.6f) });
-                }
             }
         }
     }

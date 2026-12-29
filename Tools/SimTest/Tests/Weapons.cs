@@ -30,7 +30,7 @@ static partial class Program
                     if (i % 2 == 0)
                         Nap(1);
                     foreach (var b in host.Game.Bullets.Values)
-                        if (b.Kind < Defs.SmallShot)
+                        if (!Defs.IsEnemyShot(b.Kind))  // (a player's: rubber balls and arrows have later ids than the first enemy shot)
                             fired++;
                     fired += host.Game.Effects.Count(fx => fx.Kind == FxKind.RailBeam);  // (the Railgun's beam has no bullets)
                     if (i % 30 == 0)
@@ -42,7 +42,7 @@ static partial class Program
                     }
                 }
                 string names = Defs.Weapon(roles[0], Kit.Soldier, w).Name + " + " + Defs.Weapon(roles[1], Kit.Soldier, w).Name;
-                Check(fired > 0 && ghosts == 0, "weapons fire and stay in sync: " + names);
+                Check(fired > 0 && ghosts == 0, "weapons fire and stay in sync: " + names + " (" + fired + " shots seen, " + ghosts + " ghosts)");
                 host.Leave("");
                 client.Leave("");
             }

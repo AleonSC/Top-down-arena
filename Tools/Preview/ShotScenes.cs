@@ -2483,7 +2483,7 @@ static partial class Shot {
       foreach (var q in gm.Players.Values) q.Disp = q.Pos;
     }
     // TANKALT=<s>: the Tank Soldier's Alt fires (TankAltLook.cs): you with the Scattergun and one Shock Grenade loaded (the next filling),
-    // a Shock Grenade lobbed that long ago (flight 0.5 s, then the burst), an armed Proximity Shell, one still flying in, and a Tear Gas cloud. FXOFF=1 for plain looks.
+    // a Shock Grenade lobbed that long ago (flight 0.5 s, then the burst), an armed Proximity Shell, and one still flying in. FXOFF=1 for plain looks.
     if (Environment.GetEnvironmentVariable("TANKALT") != null) {
       var ci = System.Globalization.CultureInfo.InvariantCulture;
       var gm = host.Game; gm.Bot = false; gm.Bullets.Clear(); gm.Effects.Clear(); gm.Enemies.Clear(); gm.Zones.Clear();
@@ -2496,7 +2496,6 @@ static partial class Shot {
       Func<ZoneKind, V2, float, float, float, Zone> Z = (k, zp, r, life, age) => { var z = (Zone)add.Invoke(gm, new object[] { k, me, zp, r, life }); z.T = life - age; z.Aim = (zp - home).Angle; return z; };
       Z(ZoneKind.ProximityShell, new V2(760f, 220f), Game.MineBurst, Game.MineLife, 3f);
       Z(ZoneKind.ProximityShell, new V2(600f, 600f), Game.MineBurst, Game.MineLife, Game.MineArm * 0.55f);
-      Z(ZoneKind.TearGas, new V2(800f, 520f), Game.TearGasRadius, Game.TearGasFlight + Game.TearGasLife, 2f);
       Action frame = () => { me.Pos = me.Disp = home; me.Aim = 0f; Time.unscaledDeltaTime = 1f / 60f; Time.unscaledTime += 1f / 60f; foreach (var z in gm.Zones.Values) if (z.Kind != ZoneKind.ShockGrenade) z.T += 1f / 60f; gm.FixedStep(1f / 60f, new PlayerInput { AimAt = aimAt }); me.Disp = me.Pos = home; me.Aim = 0f; draw.Invoke(app, null); };
       for (int f = 0; f < 6; f++) frame();
       me.ScatShells = 2;

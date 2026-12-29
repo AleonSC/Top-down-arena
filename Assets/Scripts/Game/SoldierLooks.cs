@@ -47,7 +47,7 @@ namespace Arena
         /// Your dash's ribbon, under your model (DrawPlayer). Remembers where the dash began and where it is now.
         void DrawDashStreak(Player p, float t)
         {
-            if (KtHas(p) || KsOn(p) && p.KusariMove != 0 || game.TwinThrown || game.DbBothNow >= 0f)
+            if (KtHas(p) || KsOn(p) && p.KusariMove != 0 || game.TwinThrown || game.BagThrown || game.DbBothNow >= 0f)
                 return;  // (their own light instead: Views/Models/KatanaMoves.cs, KusariMoves.cs, TwinRifleMoves.cs)
             if (t < dashEndT - 0.5f)  // the clock went back (a new run)
                 ClearSoldierLooks();

@@ -54,7 +54,7 @@ namespace Arena
 
         /// A gun's shot as Juice saw it appear, for WeaponLook.DpsShot and TankShot: the aim, its left, the round's heading
         /// and where it is (the muzzle), and whether it starts a volley (DPS guns only).
-        internal struct GunShot { public V2 Dir, Side, Bd, At; public bool Volley; }
+        internal struct GunShot { public V2 Dir, Side, Bd, At; public bool Volley; public byte Kind; }
 
         void ClearDpsGunLooks() { dpsSeen.Clear(); }
 

@@ -935,6 +935,7 @@ namespace Arena
             if (LocalHalberd(me, aimAt, pressed, released, dt))
                 return;  // the Halberd's Ground Rend, held (Halberd.cs)
             LocalAmmoSteps(me, dt);  // (OutOfAmmo.cs)
+            LocalBagKick(me);  // the Riot Repeater's Beanbag shoves you back (RiotRepeater.cs)
             if (LocalBlowback(me, aimAt, pressed, dt))
                 return;  // the Twin Rifle's Blowback, and its last burst's kick (TwinBlowback.cs, TwinRifle.cs)
             if (LocalBothBarrels(me, aimAt, pressed, dt))
@@ -1089,7 +1090,7 @@ namespace Arena
                 return;
             }
             if (LocalTankAlt(me, aimAt, pressed, dt))
-                return;  // the Tank Soldier's Double Barrel, Proximity Shell and Tear Gas (TankAlts.cs)
+                return;  // the Tank Soldier's Double Barrel, Proximity Shell and Beanbag (TankAlts.cs)
             if (LocalDrumSwap(me, aimAt, pressed, dt))
                 return;  // the Grenade Launcher's smoke canister (GrenadeLauncher.cs)
             if (LocalPackMerge(me, pressed, aimAt, dt))
@@ -1341,11 +1342,11 @@ namespace Arena
                 HostSunlance(p, target);  // (target: where they were aiming)
                 return;
             }
-            if (kind == WeaponAlt.Double || kind == WeaponAlt.Mine || kind == WeaponAlt.Gas)
+            if (kind == WeaponAlt.Double || kind == WeaponAlt.Mine || kind == WeaponAlt.Beanbag)
             {
                 if (kind == WeaponAlt.Double) HostSkeet(p, target);  // the Tank Soldier's Alt fires (Scattergun.cs, TankAlts.cs)
                 else if (kind == WeaponAlt.Mine) HostFlakMine(p, target);
-                else HostTearGas(p, target);
+                else HostBeanbag(p);  // RiotRepeater.cs
                 return;
             }
             if (kind == WeaponAlt.Fork)

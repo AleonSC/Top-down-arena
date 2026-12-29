@@ -174,11 +174,8 @@ namespace Arena
                 case ZoneKind.ShockGrenade:  // the Scattergun's Shock Grenade (TankAltLook.cs)
                     DrawShockGrenade(z, t);
                     return;
-                case ZoneKind.TearGas:  // the Riot Repeater's Tear Gas (TankAltLook.cs)
-                    DrawTearGas(z, t);
-                    return;
-                case ZoneKind.GasGrenade:  // a Gas Grenade gadget's cloud (Tear Gas's look, purple: TankAltLook.cs)
-                    DrawTearGas(z, t, true);
+                case ZoneKind.GasGrenade:  // a Gas Grenade gadget's cloud (TankAltLook.cs)
+                    DrawGasGrenade(z, t);
                     return;
                 case ZoneKind.SmokeShell:  // the Grenade Launcher's smoke (GrenadeLauncherLook.cs)
                     DrawGlSmoke(z, t);

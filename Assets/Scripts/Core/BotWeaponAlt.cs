@@ -107,13 +107,6 @@ namespace Arena
             return !late && v.ShootAt != null && v.ShootD < 320f && g.Tap(g.MineLocalCd <= 0f, 2f);
         }
 
-        /// WeaponDef.BotAlt: tear gas on a crowd or the boss.
-        static bool RiotRepeaterBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
-        {
-            var e = v.ShootAt;
-            return !late && e != null && v.InReach && g.Tap(g.GasLocalCd <= 0f && (e.Def.IsBoss || g.EnemiesNear(e.Pos, TearGasRadius + BotCrowdPad) >= 3), 2f);  // (the cloud lingers as they walk in)
-        }
-
         /// WeaponDef.BotAlt: Heat Dump on a crowd in front once it's hot, or on anything in its face.
         static bool RailgunBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
         {
