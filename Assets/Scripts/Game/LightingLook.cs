@@ -234,6 +234,10 @@ namespace Arena
             }
             foreach (var fx in game.Effects)
                 EffectLight(fx);
+            if (In3D && fxOn)  // Static Shock's cone, flickering as it's re-struck (StaticShock3D.cs)
+                foreach (var p in game.Players.Values)
+                    if (ShkConeUp(p) && !LaunchHides(p))
+                        AddLight(Game.StaticHand(p, p.Disp) + V2.FromAngle(p.Aim) * (Game.StaticRangeOf(p) * 0.4f), Game.StaticRangeOf(p) * 0.9f, fxReduced ? 0.3f : 0.26f + 0.1f * RodHash(ShkFrame(t) + p.Id * 31), StrikeLight);
             foreach (var p in game.Props.Values)  // a chest opening floods the room with its light from its mouth (NodeLook.cs ChestBurstK)
                 if (p.Kind == PropKind.Chest && p.Open && p.OpenT < 2.4f)
                 {
