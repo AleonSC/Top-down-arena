@@ -323,7 +323,7 @@ namespace Arena
             mAlpha *= p.Weapon.Melee && fxOn && p.Weapon.Id != WeaponId.TwinTessen ? HeldPhase(p.Id) : 1f;  // a melee weapon phases out for its swing and back in after
             if (mAlpha > 0.01f && !ownArms)
             {
-                mHeldTube = 1;  // (the right hand's Twin Rifle carries the right grenade tube, DpsGunLooks.cs)
+                mHeldTube = 1;  // (the right hand's Twin Rifle carries the right launch tube, DpsGunLooks.cs)
                 mHeldOwner = p;
                 DrawHeld(p, t, hold);
                 MarkCallingTip(p);  // (SoldierCallingsLook.cs)

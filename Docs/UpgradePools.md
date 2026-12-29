@@ -265,7 +265,7 @@ Twin Rifle's Auto variant shares its card; Out of Ammo plays too differently and
 | Repulsion Cannon | Undertow Pump | The Undertow meter fills 30% faster, and the health orbs it knocks loose heal 30% more |
 | Revolver | Hot Lead | Reloads 25% faster, and the heavy last round deals triple instead of double |
 | Mender's Bow | Steady Draw | A full draw comes 20% sooner, and arrows pierce 1 more |
-| Twin Rifle (and Auto) | Kill Zone | The Twin Rifle holds 8 more shots and reloads 30% faster; the Auto's crossfire hits for 1.75× instead of 1.5×, in a 40% wider zone |
+| Twin Rifle (and Auto) | Kill Zone | The Twin Rifle fires 2 more bursts before it reloads, and reloads 30% faster; the Auto's crossfire hits for 1.75× instead of 1.5×, in a 40% wider zone |
 | Railgun | Supercharge | The charged path lasts 0.5 s longer and burns 40% harder |
 | Burst SMG (now the Healer's) | Redline | 2 more rounds a burst, and automatic fire 20% faster |
 | Double Barrel | Quick Loader | Reloads 25% faster, and its pellets keep full damage 30% farther (the 4th-key Double Barrel has no recoil: the recoil is the Scattergun's Alt) |

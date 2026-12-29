@@ -138,8 +138,7 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 #   WALLBOSS=Warden MOCKFIGHT=1 as above; GLITCHCLIP=<from>:<to>:<fps> writes x-000.gpu, ... for gpu.py; ShotGlitch.cs).
 # FPV=<yaw deg>|big[,<pitch deg>] (the first-person view looking that way, FirstPerson.cs; 0 east, 90 south; big: at the biggest enemy; <EnemyType>: at the nearest one (FPVNEAR=<units> you stand that close, FPVFACE=<deg> it turned that far from you, FPVVARIANT=<EnemyVariant>, FPVBOTTLE=1 a bottle Rioter); coin: at the nearest coin; FPVHIT=<deg>[,<age>] a hit just came from that way; FPVKICK=<1-0>[,<swings>] the weapon mid-kick; FPVWEAPON=<WeaponId> hold that weapon).
 # MAPSTYLE=<0-2> (the map's dress: 1 Holo, the default; 0 old, 2 Blueprint; MapStyleLook.cs). MAPVIEW=<from>,<to>,<t> (the Map key's switch: 0 minimap, 1 full map, 2 off, t of the way; MapView.cs), MAPCYCLE=<s> (a scripted M, M, M for clip.sh); with EXPANDMAP=6 ZOOM=1.5.
-# NADET=<s> (the Twin Rifle's Rocket assist that long after a launch), NADELOAD=<s> (a tube loading; TwinNadeLook.cs);
-#   with RIFLEFIRE=1 (holding fire: the Twin Rifle held wide, Spread arms) and CROSSAT=<px> (the cursor's distance).
+# TWINBLASTS=<loaded>,<hits toward the next> (the Twin Rifle with Blowbacks loaded; it firing or going off: ninja.sh fire:TwinRifle, alt:TwinRifle).
 # BALLISTA=<s since the cast> [BALLISTACAP=1 mastered] [BALLISTARIDE=<s>, -1 nobody] (the DPS Knight's Ballista played through the game, shot.sh x hud 1 6 1: falls 0-0.6, you climb on at 0.8 and fire a bolt every 0.9 s; use 0.3, 1, 3.2, 8.2; ShotBallista.cs).
 # DEPLOYTURRET=<s since the cast> [DEPLOYCAP=1 mastered] (the DPS Soldier's Deployable Turret played through the game, shot.sh x hud 1 6 1: drop 0-0.55, unfolds to 1.1, fires to 11.1 (spool full by ~2.3), overheats, blows at 11.9; use 0.3, 0.8, 3, 6, 10, 11.5, 12; FXOFF=1 plain; ShotDeployTurret.cs).
 # CANNON=<s since the cast> [CANNONCAP=1 mastered] (the DPS Knight's Cannon Call played through the game, shot.sh x hud 1 6 1: flare 0.08-0.3, ball drops 0.35-1.25, slam at 1.25, crater to 4.25; use 0.2, 0.9, 1.15, 1.3, 1.5, 2.5; ShotCannonCall.cs).
@@ -177,7 +176,6 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # TWINPISTOLS=<s> (the Soldier DPS Twin Pistols that long into a fight: fire held at a pack 260 px ahead; TPLASER=1 Alt (Laser Sights) at 0.1 s; TPIDLE=1 not firing; TwinPistolsLook.cs).
 # WHIP=<s> (the Revolver's Pistol Whip that long into a fight: grunts and enemy shots in front, Alt at 0.1 s; WHIPIDLE=1 no whip; WHIPFAN=1 Fire held 0.2-1 s, loading Fan the Hammer, then let go; REVOLVER=1|pull|charge,<n>|cool: the pips under you; mode hud).
 # UNDERTOW=<meter>,<s held> (the Repulsion Cannon's Undertow meter, and its pull held that long on a pack of grunts; mode hud).
-# TWINNADES=<loaded>,<next tube 0/1>,<charge> (the Twin Rifle's grenade tubes and pips; with CAST=Airstrike CASTT=<s> for the Airstrike).
 # JUGG=<s since cast> JUGGARMOR=<0-1> (the Tank Soldier's Juggernaut Suit: plates, armour bar, flak tracers; mode hud).
 # ARMORDROP=<s since the cast> [ARMORCAP=1] [ARMORHIT=<armor left>] (the Tank Soldier's Armor Drop: crate, vests, armor shell and bar; mode hud).
 # ROCKETDROP=<s since the cast> [ROCKETCAP=1] (the DPS Soldier's Rocket Drop: pod, launcher, rockets, blasts, fire; ShotRocketDrop.cs; ZOOM=1.1 CAMAT=780,480 shot.sh x hud 1 6 1).

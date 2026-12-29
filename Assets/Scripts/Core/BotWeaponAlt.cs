@@ -129,13 +129,6 @@ namespace Arena
             return g.Tap(me.RailHeat >= 60 && g.EnemiesAhead(me, DumpReach(me.RailHeat) * 0.8f, DumpHalf) >= 2 || me.RailHeat >= DumpMin && g.EnemiesAhead(me, 110f, DumpHalf) >= 1, DumpCd);
         }
 
-        /// WeaponDef.BotAlt: a loaded grenade at a crowd or the boss, or anything once both are loaded.
-        static bool TwinRifleBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
-        {
-            var e = v.ShootAt;
-            return !late && e != null && v.InReach && g.Tap(v.Me.TwinNades > 0 && (e.Def.IsBoss || v.Me.TwinNades >= TwinNadeMax || g.EnemiesNear(e.Pos, GrenadeRadius) >= 2), 0.6f);  // (the blast reaches a neighbour; both tubes full: hits load nothing more, so spend one)
-        }
-
         /// WeaponDef.BotAlt: Scatter at a crowd in front, not mid-draw.
         static bool MendersBowBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
         {

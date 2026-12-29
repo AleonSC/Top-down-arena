@@ -109,7 +109,7 @@ static partial class Program
 
     static void TwinSmgTest(float dt)
     {
-        // Twin Rifle: both streams meet on the first enemy in line; a magazine, then a reload.
+        // Twin Rifle: both rifles' rounds meet on the first enemy in line; the string of bursts, then a reload.
         // Burst SMG: a steady automatic fire, and Alt's fast bursts, sprayed wider.
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
         var volley = typeof(Game).GetMethod("FireVolley", flags);
@@ -133,41 +133,65 @@ static partial class Program
         };
         Func<V2, V2, float> Volley = (dummyAt, cursor) => VolleyAt(dummyAt, cursor, EnemyType.Brute);
         me.Weapon = Defs.Weapons.First(w => w.Id == WeaponId.TwinRifle);
-        // Both streams hit the first enemy in line, near or far, wherever the cursor is; nothing past about 575 px.
+        // Fired by hand (one from each rifle): both hit the first enemy in line, near or far, wherever the cursor is; nothing past about 575 px.
         float dmg1 = me.Weapon.Damage * me.Stats.DmgMult;
         foreach (float d in new[] { 32f, 70f, 200f, 450f })
             foreach (float cur in new[] { 130f, 600f })
             {
                 float got = VolleyAt(from + new V2(d, 0f), from + new V2(cur, 0f), d > 300f ? EnemyType.Brute : EnemyType.Swarmer);  // (a volley strays up to 2°)
-                Check(Math.Abs(got - 2f * dmg1) < 0.05f, "both Twin Rifle streams hit an enemy " + d + " px away with the cursor at " + cur + " (" + got.ToString("0.0") + " of " + (2f * dmg1).ToString("0.0") + ")");
+                Check(Math.Abs(got - 2f * dmg1) < 0.05f, "a round from each Twin Rifle hits an enemy " + d + " px away with the cursor at " + cur + " (" + got.ToString("0.0") + " of " + (2f * dmg1).ToString("0.0") + ")");
             }
         float far = Volley(from + new V2(650f, 0f), from + new V2(650f, 0f));
         Check(far == 0f, "the Twin Rifle reaches about 575 px");
         g.Enemies.Clear();
         me.AimAt = from + new V2(300f, 0f);
-        Check(Math.Abs(g.TwinMeetDistance(me, 0f) - 300f) < 0.5f, "with nobody in line the streams meet at your cursor");
+        Check(Math.Abs(g.TwinMeetDistance(me, 0f) - 300f) < 0.5f, "with nobody in line the rounds meet at your cursor");
 
-        // The magazine: TwinMag volleys, then a reload with the trigger held, then it fires again.
+        // One-Two: eight bursts of three, right rifle then left, twelve rounds from both, a kick back, then a reload with the trigger held, and again.
         {
             g.Enemies.Clear(); g.Bullets.Clear();
-            me.TwinShots = 0; me.TwinReload = 0f; me.FireCd = 0f;
-            var ids = new HashSet<int>();
-            int inMag = -1; float t = 0f, emptyAt = -1f, backAt = -1f;
-            for (; t < 7f && backAt < 0f; t += dt)
+            Action<bool> Tick = fire => { host.Poll(); g.FixedStep(dt, new PlayerInput { Fire = fire, AimAt = me.Pos + new V2(400f, 0f) }); };
+            for (int i = 0; i < 5; i++) Tick(false);
+            Func<int, List<string>> String = extra =>
             {
-                me.Pos = from;
-                int before = ids.Count;
-                host.Poll(); g.FixedStep(dt, new PlayerInput { Fire = true, AimAt = from + new V2(500f, 0f) });
-                foreach (var b in g.Bullets.Values) if (b.Owner == 1) ids.Add(b.Id);
-                if (emptyAt < 0f && me.TwinReload > 0f) { emptyAt = t; inMag = ids.Count; }
-                else if (emptyAt >= 0f && ids.Count > before) backAt = t;
-            }
-            Console.WriteLine("  twin rifle: {0} rounds, empty after {1:0.00} s, firing again {2:0.00} s later", inMag, emptyAt, backAt - emptyAt);
-            Check(inMag == 2 * Game.TwinMag && Math.Abs(backAt - emptyAt - Game.TwinReloadTime) < 0.1f, "the Twin Rifle fires 32 volleys, then reloads for 0.9 s and fires again");
+                g.Bullets.Clear(); me.Pos = from; me.Stats.ExtraShots = extra;
+                me.TwinShots = 0; me.TwinReload = 0f; me.TwinLeft = 0; me.FireCd = 0f;
+                var seen = new HashSet<int>(); var bursts = new List<string>();
+                for (float t = 0f; t < 5f && me.TwinReload <= 0f; t += dt)
+                {
+                    Tick(true);
+                    foreach (var b in g.Bullets.Values.OrderBy(b => b.Id))
+                        if (b.Owner == 1 && seen.Add(b.Id))
+                        {
+                            while (bursts.Count < me.TwinShots) bursts.Add("");
+                            bursts[me.TwinShots - 1] += b.Pos.Y > me.Pos.Y ? "R" : "L";  // (aiming right, your right is down the screen)
+                        }
+                }
+                me.Stats.ExtraShots = 0;
+                return bursts;
+            };
+            var one = String(0);
+            Console.WriteLine("  one-two: " + string.Join(" ", one));
+            Check(one.Count == Game.TwinBursts + 1 && one.Take(8).Select((x, i) => x == (i % 2 == 0 ? "RRR" : "LLL")).All(x => x), "eight bursts of three, right then left");
+            Check(one[8].Length == Game.TwinLast && one[8].Count(c => c == 'R') == Game.TwinLast / 2, "then twelve from both together");
+            float kicked = from.X - me.Pos.X, t0 = 0f;
+            Check(Math.Abs(kicked - Game.TwinKickBack) < 4f, "which kicks you back 22 px (" + kicked.ToString("0") + ")");
+            while (me.TwinReload > 0f && t0 < 3f) { Tick(true); t0 += dt; }
+            Check(Math.Abs(t0 - Game.TwinReloadTime) < 0.1f, "a reload of 0.9 s (" + t0.ToString("0.00") + ")");
+            int had = g.Bullets.Count;
+            Tick(true); Tick(true);
+            Check(me.TwinShots == 1 && g.Bullets.Count > had, "and it starts again with the trigger held");
+            // Let go mid-burst: the burst finishes, and the next press carries on where it was.
+            for (int i = 0; i < 40; i++) Tick(false);
+            Check(me.TwinShots == 1 && me.TwinLeft == 0, "let go of, the burst finishes and the string waits");
+            Tick(true);
+            Check(me.TwinShots == 2, "the next press is the other rifle's");
+            var more = String(1);
+            Check(more[0].Length == Game.TwinBurst + 1 && more[8].Length == Game.TwinLast + Game.TwinLastExtra, "an extra projectile: a round more a burst, six more in the last (" + string.Join(" ", more) + ")");
             me.TwinShots = 5; me.TwinReload = 0.5f;
             me.Weapon = Defs.Weapons.First(w => w.Id == WeaponId.Railgun);
             host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = from + new V2(500f, 0f) });
-            Check(me.TwinShots == 0 && me.TwinReload == 0f, "putting it away fills the magazine");
+            Check(me.TwinShots == 0 && me.TwinReload == 0f, "putting it away starts the string over");
             me.Weapon = Defs.Weapons.First(w => w.Id == WeaponId.TwinRifle);
         }
 

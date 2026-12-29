@@ -5,7 +5,7 @@ namespace Arena
     /// A short directional blur of the world (Visual effects on; off with Screen shake off or Reduced effects): the frame's
     /// triangles from the arena's contents up (recorded as they are drawn, by the hit-pause recorder in Juice.cs), drawn again as two faint copies pushed either
     /// way along a direction, fading out. No post-processing: it is the GL picture itself, smeared. Used by your own Twin Rifle
-    /// grenade launch (TwinNadeLook.cs `NadeLaunchFeel`).
+    /// Blowback (TwinTubeLook.cs `OnTwinBlast`).
     public partial class ArenaApp
     {
         float blurT, blurMax, blurPx;  // time left, its full length, the copies' offset at the start (arena units)
