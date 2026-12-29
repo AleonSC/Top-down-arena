@@ -7,8 +7,8 @@ namespace Arena
     /// to walk on, a CRUMBLING one too. Enemies and bots cross it: steering sees the pits with every bridge's box cut out
     /// (`Game.RoutePits`), and the corner graph has a spot off each end (`Spots`). Nobody walks onto a crumbling one while it shakes or is
     /// gone (`Game.WalkPits`): they wait at its edge for it to come back. Enemies
-    /// run over it (`Game.BridgeRun`), so they make it; one slowed or held up is on it when it goes, and falls. Floors that move stay
-    /// off their routes (they'd ride off or fall).
+    /// run over it (`Game.BridgeRun`), so they make it; one slowed or held up is on it when it goes, and falls. Floors that move
+    /// they ride (Ferries.cs).
     public static class Bridges
     {
         const float Sliver = 1f;  // what's left of a pit thinner than this (each way from its middle) is rounding, not a gap

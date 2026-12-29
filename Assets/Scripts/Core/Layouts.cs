@@ -59,6 +59,7 @@ namespace Arena
         public EdgeSpan[] EnemyGates;    // the holographic parts of the edge wall enemies come in through
         public V2[] Waypoints;           // corners enemies steer round (LayoutRules.cs)
         public int[] Links;              // pairs of waypoints joined by a portal (the Rooms map: Rooms.cs), or null
+        public Ferry[] Ferries;          // the ways over pits on floors that move, between waypoints (Ferries.cs), or null
         public PortalMouth[] Mouths;     // the wall portals' waypoints (World.With): there, walk into the wall to go through
         public bool HasHold;             // the Bunker's hold point
         public V2 HoldPos;

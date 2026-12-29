@@ -976,6 +976,7 @@ namespace Arena
         void MoveEnemy(Enemy e, V2 tpos, float dt)
         {
             V2 start = e.Pos;
+            e.Ferrying = e.FerryRun = false;  // (LayoutDir sets them: Ferries.cs)
             V2 to = tpos - e.Pos;
             float dist = to.Length;
             V2 dir = dist > 0.01f ? to / dist : V2.Zero;
@@ -1037,8 +1038,8 @@ namespace Arena
             }
             else
                 speed *= ThugRushMult(e);  // just after one
-            if (speed > 0f && speed < BridgeRun && OnCrumbling(e.Pos))
-                speed = BridgeRun;  // it runs over a crumbling bridge, before it goes (Bridges.cs)
+            if (speed > 0f && speed < BridgeRun && (e.FerryRun || OnCrumbling(e.Pos)))
+                speed = BridgeRun;  // it runs over a crumbling or retracting bridge, before it goes (Bridges.cs, Ferries.cs)
             if (e.SlowT > 0f && !Heavy(e))
                 speed *= e.SlowMult;
             else if (e.WadeT > 0f)
