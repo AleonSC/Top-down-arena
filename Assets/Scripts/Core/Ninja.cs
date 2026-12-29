@@ -934,6 +934,7 @@ namespace Arena
                 return;  // the Lance's Hook & Haul (Lance.cs)
             if (LocalHalberd(me, aimAt, pressed, released, dt))
                 return;  // the Halberd's Ground Rend, held (Halberd.cs)
+            LocalAmmoSteps(me, dt);  // (OutOfAmmo.cs)
             if (LocalBulwark(me, aimAt, pressed, released, dt))
                 return;  // the Bulwark Barrier's Brace, held, and its steps moving you (BulwarkBarrier.cs)
             LocalCenserTick(dt);    // Censer Cast's cooldown (Censer.cs)

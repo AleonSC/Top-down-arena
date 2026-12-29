@@ -3,7 +3,16 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// Out of Ammo (Core/OutOfAmmo.cs): the Twin Rifle's second variant, drawn with two sets of arms. The rifle arms are the Twin Rifle's held out
+    /// How long the moves of Out of Ammo's look from above take, seconds into the move.
+    static class AmmoFlat
+    {
+        // The rifle arms (left bash, right bash, left bash, rifle clap): wind-up end, strike end, total, the hit's moment
+        public static readonly float[] Wind = { .12f, .12f, .12f, .40f }, Strike = { .20f, .17f, .20f, .52f }, Total = { .42f, .42f, .42f, 1.20f }, Hit = { .20f, .17f, .20f, .50f };
+        // The knife (cross cut, reverse cut, lunging stab)
+        public static readonly float[] KWind = { .10f, .10f, .14f }, KStrike = { .22f, .22f, .30f }, KTotal = { .38f, .38f, .55f }, KHit = { .16f, .16f, .26f };
+    }
+
+    /// Out of Ammo (Core/OutOfAmmo.cs) from above; in the 3D view it moves as Views/Models/AmmoMoves.cs has it. The Twin Rifle's second variant, drawn with two sets of arms. The rifle arms are the Twin Rifle's held out
     /// at your sides (its guns, brass and heat), turned and thrust by the bashes, the clap and the swats; your own arms come out in front and hold the
     /// knife. Moves are keyframed in the Gun and Knife mockup's units (a model unit each) and played from a clock this look starts when a Seq rises.
     /// With Visual effects on: sparks, a flash and a ring where a hit lands, a slash mark, camera kicks, the clap's cracks and shockwave, afterimages
@@ -12,7 +21,7 @@ namespace Arena
     {
         class AmmoSeen
         {
-            public byte Seq, KSeq, SwL, SwR;
+            public byte Seq, SwL, SwR;
             public int Move, KMove;
             public float T0 = -99f, KT0 = -99f, SwT0L = -99f, SwT0R = -99f;
             public bool Fired, KFired;
@@ -82,10 +91,14 @@ namespace Arena
         {
             AmmoSeen s;
             if (!ammoSeen.TryGetValue(p.Id, out s))
-                ammoSeen[p.Id] = s = new AmmoSeen { Seq = p.AmmoSeq, KSeq = p.KnifeSeq, SwL = p.SwatSeqL, SwR = p.SwatSeqR };
+                ammoSeen[p.Id] = s = new AmmoSeen { Seq = p.AmmoSeq, SwL = p.SwatSeqL, SwR = p.SwatSeqR };
             float now = Time.unscaledTime;
-            if (p.AmmoSeq != s.Seq) { s.Seq = p.AmmoSeq; s.Move = p.AmmoMove; s.T0 = now; s.Fired = false; }
-            if (p.KnifeSeq != s.KSeq) { s.KSeq = p.KnifeSeq; s.KMove = p.KnifeMove; s.KT0 = now; s.KFired = false; }
+            if (p.AmmoSeq != s.Seq)  // (Pin and Carve in the moves this look has: the jab a bash, the Pincer the clap, the rest the knife's)
+            {
+                s.Seq = p.AmmoSeq;
+                if (p.AmmoMove == 2 || p.AmmoMove == AmmoMotion.Pincer) { s.Move = p.AmmoMove == 2 ? 2 : 4; s.T0 = now; s.Fired = false; }
+                else if (p.AmmoMove > 0) { s.KMove = p.AmmoMove == 1 ? 1 : p.AmmoMove - 2; s.KT0 = now; s.KFired = false; }
+            }
             if (p.SwatSeqL != s.SwL) { s.SwL = p.SwatSeqL; s.SwT0L = now; }
             if (p.SwatSeqR != s.SwR) { s.SwR = p.SwatSeqR; s.SwT0R = now; }
             return s;
@@ -113,10 +126,10 @@ namespace Arena
             // the rifle arms' bash: the arm cocks back and out, thrusts in, and comes home (the clap is both at once)
             float tau = at - s.T0;
             float lean = 0f;
-            if (s.Move > 0 && tau >= 0f && tau < AmmoMotion.Total[s.Move - 1])
+            if (s.Move > 0 && tau >= 0f && tau < AmmoFlat.Total[s.Move - 1])
             {
                 int m = s.Move - 1;
-                float w = AmmoMotion.Wind[m], st = AmmoMotion.Strike[m], tot = AmmoMotion.Total[m];
+                float w = AmmoFlat.Wind[m], st = AmmoFlat.Strike[m], tot = AmmoFlat.Total[m];
                 bool clap = m == 3;
                 float cock = AmmoPh(tau, 0f, w), thrust = AmmoPh(tau, w, st), home = AmmoPh(tau, clap ? .78f : st + .02f, tot);
                 float pull = cock * (1f - thrust), hit = thrust * (1f - home);
@@ -147,14 +160,14 @@ namespace Arena
             }
             // the knife arms
             float kt = at - s.KT0;
-            if (s.KMove > 0 && kt >= 0f && kt < AmmoMotion.KTotal[s.KMove - 1])
+            if (s.KMove > 0 && kt >= 0f && kt < AmmoFlat.KTotal[s.KMove - 1])
             {
                 int k = s.KMove - 1;
                 var r = AmmoTrack(KnifeR[k], kt); var l = AmmoTrack(KnifeL[k], kt);
                 o.KRX = r[1]; o.KRY = r[2]; o.KAk = r[3]; o.KLX = l[1]; o.KLY = l[2];
                 o.Face = AmmoTrack(KnifeFace[k], kt)[1];
                 lean += AmmoTrack(KnifeLean[k], kt)[1];
-                o.Glow = kt > AmmoMotion.KWind[k] - .02f && kt < AmmoMotion.KStrike[k] + .06f;
+                o.Glow = kt > AmmoFlat.KWind[k] - .02f && kt < AmmoFlat.KStrike[k] + .06f;
             }
             o.Lean = lean;
             return o;
@@ -223,7 +236,7 @@ namespace Arena
                 return;
             float now = Time.unscaledTime;
             V2 dir = V2.FromAngle(p.Aim);
-            if (s.Move > 0 && !s.Fired && now - s.T0 >= AmmoMotion.Hit[s.Move - 1])
+            if (s.Move > 0 && !s.Fired && now - s.T0 >= AmmoFlat.Hit[s.Move - 1])
             {
                 s.Fired = true;
                 int m = s.Move - 1;
@@ -241,7 +254,7 @@ namespace Arena
                 if (clap && p.Id == game.MyId)
                     Shake(0.3f);
             }
-            if (s.KMove > 0 && !s.KFired && now - s.KT0 >= AmmoMotion.KHit[s.KMove - 1])
+            if (s.KMove > 0 && !s.KFired && now - s.KT0 >= AmmoFlat.KHit[s.KMove - 1])
             {
                 s.KFired = true;
                 int k = s.KMove - 1;
@@ -351,7 +364,7 @@ namespace Arena
         /// World pass: ribbons behind the blade and the rifle tips while they swing, afterimages on the lunge, the clap's cracks, the spin's ring.
         void DrawAmmoSmears(Player p, float t)
         {
-            if (!fxOn || p.Downed || p.Weapon.Id != WeaponId.OutOfAmmo)
+            if (!fxOn || p.Downed || p.Weapon.Id != WeaponId.OutOfAmmo || OaOn(p))
                 return;
             float now = Time.unscaledTime;
             V2 dirF = V2.FromAngle(p.Aim);
@@ -407,7 +420,7 @@ namespace Arena
             // a slash mark across the target as a cut lands
             if (s.KMove > 0 && s.KMove < 3)
             {
-                float st = kt - AmmoMotion.KHit[s.KMove - 1];
+                float st = kt - AmmoFlat.KHit[s.KMove - 1];
                 if (st >= 0f && st < 0.14f)
                 {
                     V2 at = p.Disp + dirF * (p.Def.BodyR + 44f), n = dirF.Orthogonal();

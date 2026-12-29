@@ -75,7 +75,7 @@ namespace Arena
                 Desc = "Primary Fire: Two rifles that aim and fire on their own at the nearest enemies.\n\nAlternative Fire: Lock both onto the enemy nearest your cursor.",
                 Sound = Sfx.ShotAssault },
             new WeaponDef { Id = WeaponId.OutOfAmmo, Fire = (g, p, aim, dir, muzzle, dmg, extra) => { if (p.AmmoMove == 0) g.AmmoStart(p); }, Range = (g, p, w, x) => p.Def.BodyR + AmmoReach, BotAlt = OutOfAmmoBotAlt, Kit = Kit.Soldier, Role = Role.Dps, Choice = 5, Damage = 12f, Reach = 80f, Name = "Out of Ammo", Variant = true, FireInterval = 0.5f, ExtraDesc = "+50% damage on every strike and spin tick",
-                Desc = "Primary Fire: Empty rifles swat bullets away and bash enemies in a five-move chain.\n\nAlternative Fire: Spin for a moment, cutting everything and swatting every bullet.",
+                Desc = "Primary Fire: Cut, pin an enemy between your empty rifles, carve it and kick it into the rest. Each rifle swats bullets by itself.\n\nAlternative Fire: Spin through them, swatting every bullet, and throw them out.",
                 Sound = Sfx.SwingLight },
         };
 

@@ -286,7 +286,7 @@ namespace Arena
             octoFracSeen.Clear(); octoHurtAt.Clear();  // OctopusFamiliarLook.cs
             omViews.Clear();  // OniMaskLook.cs
             slipViews.Clear();  // MomentumLook.cs
-            ammoSeen.Clear();  // OutOfAmmoLook.cs
+            ammoSeen.Clear(); oaStates.Clear();  // OutOfAmmoLook.cs
             ohTop.Clear();  // OverheadStack.cs
             riotAngle.Clear(); riotBackAt.Clear(); riotPrevT.Clear();  // RiotGearLook.cs
             sacLast.Clear(); sacVel.Clear();  // SacrificialRitualLook.cs
@@ -596,6 +596,21 @@ namespace Arena
                 float more = Game.KatanaHoldPer * Mathf.Min(3f, fx.Radius - 1f);
                 Hold(step < Game.KatanaSlashes ? Game.KatanaSlashHold : step == Game.KatanaBurstStep ? 0.07f : more + (step == Game.KatanaMoon ? Game.KatanaMoonHold : Game.KatanaDashHold), 0.06f);
                 Shake(step == Game.KatanaBurstStep ? 0.35f : step == Game.KatanaMoon ? 0.16f : 0.04f);
+            }
+            if (fx.Kind == FxKind.AmmoHit && (int)fx.Pos2.X == game.MyId)
+                switch (Mathf.RoundToInt(fx.Pos2.Y))  // your own Out of Ammo landed: the Boot holds longest (Core/OutOfAmmo.cs)
+                {
+                    case 1: Hold(0.03f, 0.1f); Shake(0.05f); break;
+                    case 2: case AmmoMotion.Pincer: Hold(0.045f, 0.1f); Shake(0.09f); break;
+                    case AmmoMotion.Carve: Hold(0.016f, 0.08f); Shake(0.045f); break;
+                    case AmmoMotion.Boot: Hold(0.1f, 0.2f); Shake(0.3f); break;
+                    case Game.AmmoFxBowl: Shake(0.1f); break;
+                    default: Shake(0.035f); break;
+                }
+            if (fx.Kind == FxKind.AmmoWave && me != null && me.Pos.DistanceTo(fx.Pos) < 40f)
+            {
+                Hold(0.09f, 0.2f);  // the Mincer flung open
+                Shake(0.3f);
             }
             if (fx.Kind == FxKind.VeinCut && (int)(fx.Radius / 1000f) == game.MyId)
             {

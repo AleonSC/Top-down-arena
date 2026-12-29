@@ -12,6 +12,9 @@ namespace Arena
     {
         // In name order, one per line: Tools/Ids/ids.py (CI checks it; --fix sorts). Numbers follow from the order.
         Airstrike,
+        AmmoHit,
+        AmmoSwat,
+        AmmoWave,
         ArcBall,  // ArcBall: the Arc Cannon's ball rolling from Pos to Pos2 (Radius = the owner's id, Dur = its flight); ArcBurst: its burst (Radius = the burst's size); Overcharge: a teammate charged up (Pos2 = (their id, the giver's id), Radius = their size; Core/StaticShock.cs, Game/StaticShockLook.cs)
         ArcBurst,
         ArcFork,
@@ -1509,17 +1512,16 @@ namespace Arena
         public float CrushT, CrushOff, CrushLockT;
         public bool CrushMastered;
         public float TwinAutoCd;     // host: Alt can't lock or let go again for this long
-        public byte AmmoMove, AmmoSeq;   // Out of Ammo: the rifle arms' move running (1-4: left bash, right bash, left bash, rifle clap; 0 none) and a count that rises with every move started (replicated; OutOfAmmo.cs)
-        public byte KnifeMove, KnifeSeq; // Out of Ammo: the knife's move running (1-3: cross cut, reverse cut, lunge stab; 0 none) and its count (replicated)
-        public int KnifeCombo;           // host: the next knife move, 0-2
-        public float KnifeT, KnifeIdle;  // host: seconds into the knife move, and since the last one
-        public bool KnifeHit;            // host: this knife move has landed
+        public byte AmmoMove, AmmoSeq;   // Out of Ammo: the beat of Pin and Carve running (1-5: Cross Cut, Rifle Jab, Pincer, Carve, Boot; 0 none) and a count that rises with every beat started (replicated; OutOfAmmo.cs)
+        public int AmmoGrab;             // Out of Ammo: the enemy between its rifles, 0 none (replicated)
+        public bool AmmoLifts;           // host: they can lift it
+        public float AmmoGrabT, AmmoRest;  // host: seconds since they shut on it; until Fire works again after the Mincer
         public byte SwatSeqL, SwatSeqR;  // Out of Ammo: counts that rise with each rifle's swat (replicated)
         public float SwatAngL, SwatAngR; // Out of Ammo: the world angle each rifle last swatted at (replicated)
         public float AmmoSpin;           // Out of Ammo: seconds of Alt's spin left, 0 none (replicated)
-        public int AmmoCombo;            // host: the next move of the chain, 0-4
-        public float AmmoT, AmmoIdle, AmmoCd, AmmoSwatCdL, AmmoSwatCdR, AmmoTick;  // host: seconds into the move, since the last one, Alt's cooldown, each rifle's swat recovery, the spin's tick
-        public bool AmmoHit;             // host: this move has landed
+        public int AmmoCombo;            // host: the string's next beat, 0-4
+        public float AmmoT, AmmoIdle, AmmoCd, AmmoSwatCdL, AmmoSwatCdR, AmmoTick;  // host: seconds into the beat, since the last one, Alt's cooldown, each rifle's swat recovery, the spin's tick
+        public int AmmoHits;             // host: how many times this beat has landed
         public byte ScatShells;      // Scattergun: Shock Grenades loaded, 0 to 3, refilling over time (replicated; TankAlts.cs)
         public float ScatAcc;        // host: ScatCharge's exact value (the byte would drop each tick's fraction at the slow reload)
         public byte ScatCharge;      // Scattergun: percent toward the next grenade (replicated)

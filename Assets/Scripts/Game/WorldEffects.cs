@@ -138,6 +138,7 @@ namespace Arena
             d[(int)FxKind.SiegeBell] = (fx, f, t) => { };  // drawn in the floor, over and glow passes (SiegeBellLook.cs)
             d[(int)FxKind.FlashFire] = (fx, f, t) => { };  // drawn in the floor and body passes (FlashFireLook.cs)
             d[(int)FxKind.SpiritInk] = (fx, f, t) => DrawSpiritInkFx(fx);  // SpiritAvatarLook.cs (the strokes and stains are the floor pass: DrawSpiritFloor)
+            d[(int)FxKind.AmmoHit] = d[(int)FxKind.AmmoSwat] = d[(int)FxKind.AmmoWave] = (fx, f, t) => { };  // drawn with the moves (Views/Models/AmmoMoves.cs: OaDraw)
             d[(int)FxKind.BulwarkStep] = (fx, f, t) => DrawBulwarkStepFx(fx);  // BulwarkBarrierLook.cs
             d[(int)FxKind.BulwarkRepulse] = (fx, f, t) => DrawBulwarkRepulseFx(fx);  // BulwarkBarrierLook.cs
             d[(int)FxKind.BulwarkBlock] = (fx, f, t) => DrawBulwarkBlockFx(fx);  // BulwarkBarrierLook.cs

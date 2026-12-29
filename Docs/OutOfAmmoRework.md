@@ -1,8 +1,15 @@
 # Out of Ammo rework
 
-**Status: options, nothing built.** Eight moves mocked up for the owner to pick from: one Fire string, any number of Alts. Numbers are first guesses.
+**Status: built.** The owner picked `pin` and `mincer`. The mockups' code is gone (git history has it). Pick page: https://claude.ai/artifact/YBnaQJ1M7piRdcuJAuDW3g
 
-Clips: `Tools/Preview/ammomock.sh 1 <id>` (the real figure, rifles and arena, no game rules behind them). Pick page: https://claude.ai/artifact/YBnaQJ1M7piRdcuJAuDW3g
+## Built
+
+- **Fire, Pin and Carve:** Cross Cut 12 · Rifle Jab 14 · Pincer 10 (lifts the nearest) · Carve 7 × 4 (everyone in front) · Boot 26 (170 px, 13 to each it bowls over). 90 in 1.75 s, 50 DPS measured. Once someone is held the string finishes by itself.
+- **Alt, Mincer:** 14 every 0.2 s for 1.2 s within 96 px, then 30 and a 150 px shove; every shot in reach batted away; 6 s cooldown.
+- The rifles' own bashes and the clap are gone; each still swats a shot by itself.
+- Code: `Core/OutOfAmmo.cs`, `Game/Views/Models/AmmoMoves.cs` (`Game/OutOfAmmoLook.cs` is the retired view from above); test suite `outofammo`.
+
+The rest of this page is the options as offered.
 
 ## Before
 

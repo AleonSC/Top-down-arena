@@ -59,7 +59,7 @@ namespace Arena
             { WeaponId.Railgun, (g, me, t, dt) => Primed(t, dt, 3f, 1.5f, () => { me.RailHeatF = Game.RailHeatMax; me.RailHeat = (byte)Game.RailHeatMax; }) },
             // The Twin Rifle Auto: lock on, and let go again a few seconds later (a dummy under the cursor is locked if one is near; TwinAuto.cs).
             { WeaponId.TwinRifleAuto, (g, me, t, dt) => Tap(t, dt, 4f, 1f) || Tap(t, dt, 4f, 3f) },
-            // Out of Ammo: the spin, every 5 s.
+            // Out of Ammo: the Mincer, every 5 s.
             { WeaponId.OutOfAmmo, (g, me, t, dt) => Tap(t, dt, 5f, 2.5f) },
             // The Nimbus: the Eye of the Storm, every 14 s (its cooldown is 12).
             { WeaponId.Nimbus, (g, me, t, dt) => Tap(t, dt, 14f, 1f) },

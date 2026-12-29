@@ -21,7 +21,7 @@ namespace Arena
             { WeaponId.TwinPistols, 105f },
             { WeaponId.DoubleBarrel, 101f },
             { WeaponId.TwinRifleAuto, 60f },
-            { WeaponId.OutOfAmmo, 52f },
+            { WeaponId.OutOfAmmo, 50f },
             { WeaponId.Flamethrower, 104f },
             { WeaponId.FrostLance, 48f },
             { WeaponId.StormHammer, 60f },
