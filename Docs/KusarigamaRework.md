@@ -1,6 +1,6 @@
 # Kusarigama rework
 
-**Status: mockups, waiting for the owner's picks** (pick page "Kusarigama rework"). Nothing below is in the game. The clips are the game's own 3D drawing, acted out by
+**Status: mockups, waiting for the owner's picks** (pick page "Kusarigama rework": https://claude.ai/artifact/96bp8ZhUgQxSWbnwedfNZd). Nothing below is in the game. The clips are the game's own 3D drawing, acted out by
 `Tools/Preview/ShotKusari.cs` (`Tools/Preview/kusari.sh 1 reap`); the game's code only has empty hooks for it (`KusariMock...`, partial methods).
 
 ## Today
