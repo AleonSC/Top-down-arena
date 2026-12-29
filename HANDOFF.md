@@ -341,6 +341,7 @@ The lobby fits about 8 class cards in a row before they get too small.
 - **The Katana's 3D moves:** `Tools/Preview/katana.sh <out> [<every>[,<from>,<to>]]`: the combo, the parry cancel and the dash on three grunts as a video and a sheet (`ONLYSHEET=1` for
   the sheet alone, `KATANAZOOM`, `CROP`; it lists the rest).
 - **The Ninja's 3D moves:** `Tools/Preview/ninja.sh <every> <name>=<show> ...` (`stand: run: dodge: move:` a role, `fire: alt:` a weapon, `cast:` an ability): each played in the real game, as a video and a sheet (`NJZOOM`, `NJAIM`, `NJAT`, `NJSEAT=mate`, `CROP`). `NJKIT=Knight`: the same for the Knight (`Docs/KnightMoves3D.md`), or any class; `NJFOLLOW=1`: the camera goes with it.
+- **Enemy shots in a `ninja.sh` clip:** `NJSHOTS="<from>-<to>/<every>"` fires one at the player from ahead every so many frames (the Bulwark Barrier's Brace: `NJKIT=Knight NJSHOTS="10-70/5" NJKEYS="alt 6-76" ./ninja.sh 1,0,150 rep=alt:BulwarkBarrier`).
 - **The Arc Knuckles' 3D moves:** `Tools/Preview/knuckles.sh <every> <show> ...` (`combo chain air heavy counter hang`): each played in the real game, as a video and a sheet (`ONLYSHEET=1`, `KNZOOM`, `KNAIM`, `KNAT`, `CROP`).
 - **The Elementalist's casting in the 3D view:** `Tools/Preview/cast.sh <out> <WeaponId>[:tap|:alt|:althold] a:<AbilityId> ...`: each close up through the real game, a sheet each (`CASTEVERY=2`: a video too; `CASTZOOM`, `CASTAIM`, `CASTWALK=1`,
   `REDUCED=1`; needs what `gpu.py` needs). `CASTSTAT=1` measures how far the hands and body go instead (`ShotCast.cs`).

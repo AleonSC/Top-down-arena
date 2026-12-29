@@ -366,7 +366,7 @@ static partial class Program
         Test("fivemore", "Acupuncture Needles, Greatsword, Kunai, Wisp Lantern and Imp Caller", () => FiveMoreTest(Dt)),
         Test("fourmore", "Shuriken, Blood Brawler and Treant Rod", () => FourMoreTest(Dt)),
         Test("lightbringer", "the Lightbringer: Dawn, Mercy, Noon, the light gauge, a Radiant Noon and the Sunlance", () => LightbringerTest(Dt)),
-        Test("bulwark", "the Bulwark Barrier: the half guard, Rim Cut, Backhand, Boss Slam, the Shield Throw, the parry reset, the Brace soaking shots and melee into Ram, the Shield Bash and its shards", () => BulwarkTest(Dt)),
+        Test("bulwark", "the Bulwark Barrier: the half guard, Stab, Spike, Vault, the Shield Throw from enemy to enemy, the parry reset, the Brace soaking shots and melee into Ram, Repulse and the shots it sends back", () => BulwarkTest(Dt)),
         Test("lance", "the Lance: Jab, Second Jab, Wide Sweep, Breaching Thrust, Impact and Hook & Haul", () => LanceTest(Dt)),
         Test("healerfive", "Censer, Spirit Fan, Ofuda, Sprite Staff and Totem Staff", () => HealerFiveTest(Dt)),
         Test("grapple", "the Grapple card: a light enemy yanked in and stunned, a heavy one or a wall reels you (untouchable), a miss does nothing, a client's press", () => GrappleTest(Dt)),

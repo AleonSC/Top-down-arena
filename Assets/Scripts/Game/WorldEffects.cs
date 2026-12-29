@@ -139,9 +139,9 @@ namespace Arena
             d[(int)FxKind.FlashFire] = (fx, f, t) => { };  // drawn in the floor and body passes (FlashFireLook.cs)
             d[(int)FxKind.SpiritInk] = (fx, f, t) => DrawSpiritInkFx(fx);  // SpiritAvatarLook.cs (the strokes and stains are the floor pass: DrawSpiritFloor)
             d[(int)FxKind.BulwarkStep] = (fx, f, t) => DrawBulwarkStepFx(fx);  // BulwarkBarrierLook.cs
-            d[(int)FxKind.BulwarkBash] = (fx, f, t) => DrawBulwarkBashFx(fx, t);  // BulwarkBarrierLook.cs
+            d[(int)FxKind.BulwarkRepulse] = (fx, f, t) => DrawBulwarkRepulseFx(fx);  // BulwarkBarrierLook.cs
             d[(int)FxKind.BulwarkBlock] = (fx, f, t) => DrawBulwarkBlockFx(fx);  // BulwarkBarrierLook.cs
-            d[(int)FxKind.BulwarkThrow] = (fx, f, t) => DrawBulwarkThrowFx(fx, t);  // BulwarkBarrierLook.cs
+            d[(int)FxKind.BulwarkThrow] = (fx, f, t) => DrawBulwarkThrowFx(fx);  // BulwarkBarrierLook.cs
             d[(int)FxKind.GaleCatch] = (fx, f, t) => DrawGaleCatchFx(fx);  // GaleWallLook.cs
             d[(int)FxKind.GaleBlast] = (fx, f, t) => DrawGaleBlastFx(fx);  // GaleWallLook.cs
             d[(int)FxKind.GlassMote] = (fx, f, t) => DrawGlassMoteFx(fx);  // SanctumGlassLook.cs
@@ -214,7 +214,6 @@ namespace Arena
             d[(int)FxKind.CaltropHit] = (fx, f, t) => DrawCaltropHitFx(fx);  // CaltropRunLook.cs
             d[(int)FxKind.CaltropRun] = (fx, f, t) => DrawCaltropRunFx(fx);
             d[(int)FxKind.CaltropBreak] = (fx, f, t) => DrawCaltropBreakFx(fx);
-            d[(int)FxKind.SteelHit] = (fx, f, t) => DrawSteelHitFx(fx);  // KnightDpsLook.cs
             d[(int)FxKind.VeinCut] = (fx, f, t) => DrawVeinCutFx(fx, t);  // VeinRushLook.cs
             d[(int)FxKind.ClotShatter] = (fx, f, t) => DrawClotShatterFx(fx);  // ClotCrystalsLook.cs
             d[(int)FxKind.ThornBloom] = (fx, f, t) => DrawThornBloomFx(fx);  // ThornBloomLook.cs

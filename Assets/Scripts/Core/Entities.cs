@@ -46,10 +46,10 @@ namespace Arena
         BreachSmash,
         BridgeSpark,
         BsBlow,  // BsBlow: a Blood Brawler move on an enemy, sent at the press and drawn from its age (Pos = the enemy, Pos2 = (its id, the Hemomancer's id), Radius = the step 1-7 (+10 an echo), the Puppet Flail's grab 30, bash 21, hammer 32 or crater 31, Dur = Game.BsFxDur over Fire Rate; the hits land at Game.BfMoves' HitAt; Core/BloodBrawler.cs, Game/BloodBrawlerLook.cs);
-        BulwarkBash,
         BulwarkBlock,
+        BulwarkRepulse,
         BulwarkStep,
-        BulwarkThrow,  // BulwarkThrow: a thrown Bulwark Barrier in flight, drawn from its age (Pos = where it left the hand, Pos2 = its far end, Radius = the thrower's id, Dur = the flight + Game.BbThrowCatchFx (the catch); Core/BulwarkBarrier.cs, Game/BulwarkBarrierLook.cs);
+        BulwarkThrow,  // BulwarkThrow: a thrown Bulwark Barrier in flight, one leg of it, drawn from its age (Pos = where it sets off, Pos2 = where to, Radius = the thrower's id * 10, + 1 on the way home, Dur = the flight + Game.BbThrowCatchFx; Core/BulwarkBarrier.cs, Game/BulwarkBarrierLook.cs);
         BumbleBurst,
         BurrowSnap,
         Callout,
@@ -243,7 +243,6 @@ namespace Arena
         StaffStep,  // StaffStep: one Quarterstaff chain step (Pos = the swinger, Pos2 = Pos + aim * reach, Radius = id * 10 + step; Core/Quarterstaff.cs, Game/QuarterstaffLook.cs)
         StandHit,
         StaticBurst,  // StaticBurst: a Static Bubble going off (Pos = the caster, Pos2 = (their id, 1 full / 0 a smaller pop), Radius = the blast's reach; Core/StaticBubble.cs, Game/StaticBubbleLook.cs)
-        SteelHit,
         StoneSlam,
         Strike,
         Sunlance,
@@ -461,9 +460,9 @@ namespace Arena
         BubbleFeed,
         BubbleFizzle,
         BulldozeCharge,
-        BulwarkBash,
         BulwarkBrace,
         BulwarkFull,
+        BulwarkRepulse,
         BulwarkSlam,
         BulwarkSoak,
         BulwarkSwing,
@@ -1721,19 +1720,18 @@ namespace Arena
         public bool HoneyHeld;                 // host only: Alt is held (a dry staff refills once it's let go)
         public bool BbBrace;                   // Bulwark Barrier: braced, the weapon-action key held (replicated: the slow, the wide guard, the look; BulwarkBarrier.cs)
         public float BbRam;                    // Bulwark Barrier: Ram soaked into the shield, 0-100 (replicated: the pips)
-        public byte BbBashes;                  // Bulwark Barrier: Shield Bashes started (replicated; your own game dashes when it changes)
-        public V2 BbBashTo;                    //   where the last one ends (replicated)
+        public byte BbStored;                  // Bulwark Barrier: shots hanging in the shield's light, sent back by Repulse (replicated: the look)
         public bool HbRend;                    // Halberd: the blade dragged along the floor, Ground Rend (replicated: the slow, the look; Halberd.cs)
         public bool HbHeld;                    // host: the Halberd's weapon-action key is down
         public float HbRendCd, HbRendT;        // host: until Ground Rend can start again; how long this drag has gone on
         public readonly List<V2> HbCrack = new List<V2>();  // host: the crack cut so far, a point every Game.RendSeg px
         public float HbCrackLen;               // host: its length
         public int HbRends;                    // host: rends so far (tests)
-        public bool BbHeld;                    // host: the weapon-action key is down (the Brace comes back up after a bash or a stun)
+        public bool BbHeld;                    // host: the weapon-action key is down (the Brace comes back up after a Repulse or a stun)
         public float BbMeleeT;                 // host: until a body leaning on the braced plate counts again (BulwarkMelee)
         public float BbLock, BbIdle, BbBlockT; // host: until the Brace can rise again, since it dropped (Ram drains after BbRamHold), until a block can sound again
         public float BbSwingT = 5f, BbSwingDur;  // host: since the last chain step and its length (the guard narrows while it plays)
-        public int BbStored;                   // host: shots soaked since the last bash (the shards a full bash throws)
+        public float BbBlastT;                 // host: until Repulse, winding up, lands (0: none)
         public int FlStep;                     // Frost Lance: the chain's next step, 0-3 (host; FrostLance.cs)
         public float FlIdle;                   // Frost Lance: since the last step (host: FlComboReset starts the chain over)
         public bool FlRime;                    // Frost Lance: a perfect parry primed the Rime Counter (replicated: the glow)

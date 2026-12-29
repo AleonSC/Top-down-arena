@@ -53,7 +53,7 @@ namespace Arena
             { WeaponId.Warhammer, 64f },
             { WeaponId.Lance, 60f },
             { WeaponId.Halberd, 73f },
-            { WeaponId.BulwarkBarrier, 45f },
+            { WeaponId.BulwarkBarrier, 50f },
             { WeaponId.Quarterstaff, 41f },
             { WeaponId.Lightbringer, 58f },
             { WeaponId.Censer, 35f },

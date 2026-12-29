@@ -5,8 +5,6 @@ namespace Arena
 {
     /// The DPS Knight's 1st abilities, ported from Docs/Mockups/knight-dps-abilities.html (its drawing code, shape for
     /// shape and in world units, the mockup's stage being drawn at about the arena's own scale):
-    ///   The steel shard (Defs.SteelShard, the Bulwark Barrier's burst; Caught Steel's Forge II look, kept when Caltrop Run
-    ///     took its place): a faceted diamond in the colour of its heat, flying as a molten streak.
     ///   The Gauntlet, look Heraldic (Core/Gauntlet.cs): the spinning gauntlet and its glow trail, the clang (sparks, ring,
     ///     glint), the crest over the Challenged enemy with its timer ring and the gold ring turning under it, the crimson
     ///     and gold ribbon from you to it, the gauntlet lying where it hit, the charge's afterimages, bow wave and dust, the
@@ -16,8 +14,6 @@ namespace Arena
     ///     cut, dust where you land, and on a kill a gold burst, a glint and RESET over you.
     public partial class ArenaApp
     {
-        // Forge
-        static readonly Rgba ForgeGlow = C255(255, 110, 25), ForgeTrail = C255(255, 150, 60);
         // Heraldic
         static readonly Rgba HeraldGlow = C255(255, 200, 90), HeraldKnuckle = C255(216, 173, 78), HeraldAccent = C255(214, 170, 74), HeraldField = C255(142, 27, 40),
             HeraldRibbon = C255(200, 40, 55), HeraldDust = C255(150, 132, 108), HeraldSpark = C255(255, 214, 140);
@@ -195,103 +191,6 @@ namespace Arena
                     }
                     break;
             }
-        }
-
-        // =============================================================================================================
-        // The steel shard (Forge)
-        // =============================================================================================================
-
-        /// Forge II's heat ramp (Docs/Mockups/caught-steel-forge.html, look B): grey steel, cherry, orange, yellow, white-hot.
-        static Rgba ForgeHeat(float h)
-        {
-            h = Mathf.Clamp01(h);
-            if (h < 0.22f) return C255(118, 126, 140).Mix(C255(170, 48, 30), h / 0.22f);
-            if (h < 0.45f) return C255(170, 48, 30).Mix(C255(245, 105, 25), (h - 0.22f) / 0.23f);
-            if (h < 0.72f) return C255(245, 105, 25).Mix(C255(255, 196, 80), (h - 0.45f) / 0.27f);
-            return C255(255, 196, 80).Mix(C255(255, 250, 230), (h - 0.72f) / 0.28f);
-        }
-
-        /// Sparks with weight: thrown out, then falling (screen down is +Y), drawn as short streaks along their paths.
-        void ForgeFallSparks(V2 c, float age, int n, float seed, float ang, float spread, float sp, float dur, float grav, Rgba col, float lw = 1.3f)
-        {
-            if (age < 0f || age > dur)
-                return;
-            for (int i = 0; i < n; i++)
-            {
-                float h1 = KHash(seed + i * 1.7f), h2 = KHash(seed + i * 3.1f + 0.5f), h3 = KHash(seed + i * 5.3f + 0.2f);
-                float life = dur * (0.55f + 0.45f * h3), f = age / life;
-                if (f >= 1f)
-                    continue;
-                V2 v = V2.FromAngle(ang + (h1 - 0.5f) * spread) * (sp * (0.45f + 0.55f * h2));
-                float k = age * (1f - 0.45f * f);
-                V2 at = c + v * k + new V2(0f, grav * age * age), u = v * (1f - 0.9f * f) + new V2(0f, 2f * grav * age);
-                float ul = u.Length;
-                if (ul > 0.01f)
-                    Line(at - u * (5f * (1f - 0.6f * f) / ul), at, lw, col.WithAlpha(1f - f));
-            }
-        }
-
-        /// A steel shard striking (FxKind.SteelHit): on an enemy (Radius 1) a molten splash, a burn ring and droplets
-        /// falling away; on a bullet a small flash and sparks.
-        void DrawSteelHitFx(Effect fx)
-        {
-            float a = fx.T;
-            if (fx.Radius > 0.5f)
-            {
-                float g = Mathf.Clamp01(a / 0.25f), f = Mathf.Clamp01(a / 0.5f);
-                GlowDisc(fx.Pos, 24f * (1f - g), C255(255, 150, 50), 0.9f * (1f - g));
-                Arc(fx.Pos, 3f + 15f * KEo(f), 2f, C255(255, 120, 40).WithAlpha(0.6f * (1f - f)), 18);
-                ForgeFallSparks(fx.Pos, a, 12, fx.Pos.X + fx.Pos.Y * 0.7f, fx.Pos2.Angle + MathX.Pi, 2.6f, 270f, 0.5f, 380f, C255(255, 180, 70), 2f);
-            }
-            else
-            {
-                float f = Mathf.Clamp01(a / 0.35f);
-                GlowDisc(fx.Pos, 16f * (1f - f), C255(255, 160, 60), 0.9f * (1f - f));
-                ForgeFallSparks(fx.Pos, a, 8, fx.Pos.X * 0.37f + fx.Pos.Y, fx.Pos2.Angle, 2f, 200f, 0.35f, 200f, C255(255, 200, 90));
-            }
-        }
-
-        /// One shard: a faceted diamond in the colour of its heat (1 white-hot to 0 grey steel), lit face and shadow face,
-        /// a white ridge down the middle and, cooled, a dull red edge; glowing while hot.
-        void DrawSteelShard(V2 at, float ang, float heat, float alpha, float stretch)
-        {
-            Rgba c = ForgeHeat(heat), dk = c.Mix(C255(20, 16, 18), 0.38f);
-            if (heat > 0.12f)
-                GlowDisc(at, (7f + 15f * heat) * stretch, ForgeGlow, (0.15f + 0.5f * heat) * alpha);
-            float l = 8f * stretch, w = 3.4f;
-            V2 u = V2.FromAngle(ang), v = new V2(-u.Y, u.X);
-            V2 a = at + u * l, b = at + v * w, cc = at - u * (l * 0.75f), d = at - v * w;
-            SetColor(dk.Mix(C255(0, 0, 0), 0.4f).WithAlpha(alpha));
-            Quad(a + u, b + v, cc - u, d - v);
-            SetColor(c.WithAlpha(alpha));
-            Tri(a, b, cc);
-            SetColor(dk.WithAlpha(alpha));
-            Tri(a, cc, d);
-            Line(cc, a, 0.8f, Rgba.White.WithAlpha((0.25f + 0.6f * heat) * alpha));
-            if (heat < 0.25f)
-                Line(a, b, 0.9f, C255(255, 90, 40).WithAlpha(0.4f * (1f - heat * 4f) * alpha));
-        }
-
-        /// A thrown shard (Defs.SteelShard): a molten streak with a white core, embers dropping off behind it, and the
-        /// shard at its head, white-hot again.
-        void DrawSteelShardShot(Bullet b)
-        {
-            if (b.Vel.IsZero)
-                return;
-            V2 d = b.Vel.Normalized(), side = new V2(-d.Y, d.X);
-            float flown = (b.Life0 - b.Life) * b.Vel.Length, tl = Mathf.Min(56f, flown);
-            V2 tail = b.Pos - d * tl;
-            VTri(tail, ForgeGlow.WithAlpha(0f), b.Pos + side * 2.2f, ForgeTrail.WithAlpha(0.8f), b.Pos - side * 2.2f, ForgeTrail.WithAlpha(0.8f));  // the clear tail first: the preview leaves it out like glow
-            Line(b.Pos - d * (tl * 0.6f), b.Pos, 1.1f, C255(255, 240, 200).WithAlpha(0.9f));
-            float seed = b.Id * 0.37f;
-            for (int i = 0; i < 5; i++)
-            {
-                float ph = Mathf.Repeat(flown / 40f + KHash(seed + i), 1f), back = 10f + ph * 50f;
-                if (back < flown)
-                    Circle(b.Pos - d * back + side * ((KHash(seed + i * 2.3f) - 0.5f) * 6f) + new V2(0f, ph * ph * 10f), 1.2f, ForgeHeat(1f - ph).WithAlpha(1f - ph), 5);
-            }
-            GlowDisc(b.Pos, 18f, ForgeGlow, 0.5f);
-            DrawSteelShard(b.Pos, d.Angle, 1f, 1f, 1.5f);
         }
 
         // =============================================================================================================

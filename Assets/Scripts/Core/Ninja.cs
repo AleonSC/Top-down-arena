@@ -935,7 +935,7 @@ namespace Arena
             if (LocalHalberd(me, aimAt, pressed, released, dt))
                 return;  // the Halberd's Ground Rend, held (Halberd.cs)
             if (LocalBulwark(me, aimAt, pressed, released, dt))
-                return;  // the Bulwark Barrier's Brace, held, and its bash and steps moving you (BulwarkBarrier.cs)
+                return;  // the Bulwark Barrier's Brace, held, and its steps moving you (BulwarkBarrier.cs)
             LocalCenserTick(dt);    // Censer Cast's cooldown (Censer.cs)
             if (LocalArcFork(me, pressed, aimAt, dt))
                 return;  // Arc Lightning's Forked Volley (ArcLock.cs)
