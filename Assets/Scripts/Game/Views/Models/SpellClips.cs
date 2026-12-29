@@ -106,7 +106,7 @@ namespace Arena
 
         enum CmMove : byte
         {
-            None, Throw, BigThrow, LobThrow, ForkThrust, ForkVolley, LightCast, RodPlant, Strike, Storm, CannonOut, ShardFlick, StoneSlam, StoneThrow, Flare,
+            None, Throw, BigThrow, LobThrow, ForkThrust, ForkVolley, LightCast, RodPlant, Strike, Storm, CannonOut, ShardFlick, StoneSlam, StoneThrow, OrbServe, OrbBackhand, OrbSpike, OrbNova,
             WindSwipe, WindLance, WindRing, GaleBlast, GunKick, HammerThrow, HammerSlam, LanceSweep, LanceStab, LanceQuake,
         }
 
@@ -146,8 +146,18 @@ namespace Arena
             // a spear called off its shoulder and sent (Other: off the left)
             [CmMove.StoneThrow] = "h 0 -2 20 42,.03 8 17 42,.08 26 5 33,.15 23 -2 27,.32 16 6 23|l 0 16 -10 30,.08 -3 -19 22,.32 3 -14 20|B 0 0 3,.05 1 3,.2 2 3|w 0 30,.08 -30,.15 -34,.32 -14|n 0 -4,.08 24,.32 9|c 0 2,.08 7,.32 3|s 0 5,.08 -5,.32 0"
                 + "|R 0 -4 8,.08 11 7|L 0 5 -7,.08 -7 -7|e 0 1,.12 1,.34 0|E 0 0",
-            // the orb burst: thrown open, the face turned from it
-            [CmMove.Flare] = "H 0 15 6 28,.05 10 5 29,.12 16 21 44,.2 13 25 45,.5 13 20 38|F 0 3,.08 1|n 0 8,.05 14,.12 -12,.5 -4|c 0 3,.05 6,.12 -1,.5 1|g .05 -10,.14 16,.5 6|u .06 0,.14 2.5,.26 0|Q 0 1,.3 1,.56 0",
+            // Keep It Up (OrbMoves.cs): the ball tossed up and served over its head: the hand meets it at .24
+            [CmMove.OrbServe] = "h 0 14 7 28,.1 6 16 32,.17 -7 19 42,.24 24 4 46,.32 24 -8 28,.48 10 12 26,.6 10 16 26|l 0 12 -10 24,.14 17 -10 42,.24 2 -20 24,.48 6 -14 26,.6 0 8 28|w 0 0,.16 34,.25 -30,.45 -10,.6 -42|n 0 4,.16 -9,.25 20,.5 4,.6 9"
+                + "|c 0 2,.16 4,.25 5,.6 6|F 0 0,.16 0,.24 1,.6 .6|g 0 10,.16 10,.3 0,.6 3|R 0 0 6,.1 0 6,.16 -7 8,.25 7 7,.6 -3 7|L 0 5 -6,.1 5 -6,.16 8 -6,.25 -6 -7,.6 2 -7|Q 0 .3,.22 1,.6 1",
+            // wound up across itself and met with the back of the left, as it comes home: at .23
+            [CmMove.OrbBackhand] = "h 0 10 12 26,.12 10 16 26,.22 2 22 24,.47 8 16 26,.64 4 15 24|l 0 6 -14 26,.12 0 8 28,.17 4 3 30,.23 25 -12 34,.32 12 -28 38,.52 8 -16 28,.64 4 -16 24|w 0 -16,.12 -42,.23 32,.4 20,.64 0|n 0 5,.23 15,.52 2,.64 14"
+                + "|c 0 6,.23 3,.47 3,.64 9|F 0 .8,.64 .1|g 0 2,.64 8|R 0 0 7,.12 -3 7,.23 -8 8,.64 -4 7|L 0 -1 -7,.12 2 -7,.23 10 -6,.64 4 -6|Q 0 1",
+            // sunk, up off the floor with it, and smashed down in both hands: at .43, the feet down at .48
+            [CmMove.OrbSpike] = "h 0 7 16 25,.12 4 15 24,.28 -5 10 57,.36 -6 9 57,.43 23 5 46,.5 21 7 13,.95 19 8 14|l 0 8 -16 28,.12 4 -16 24,.28 -5 -8 57,.36 -6 -7 57,.43 23 -4 46,.5 21 -6 13,.95 19 -7 14|w 0 10,.12 0|n 0 2,.12 14,.3 -22,.36 -22,.48 42,.95 34"
+                + "|c 0 5,.12 9,.24 0,.48 11,.95 9|u 0 0,.12 0,.3 25,.38 25,.48 0|p .14 0,.46 14,.95 0|F 0 .2,.2 0,.36 1,.5 2|g 0 7,.15 8,.32 16,.48 -8|R 0 -5 7,.1 -4 7,.3 -8 6,.5 8 9|L 0 6 -6,.1 5 -6,.3 -3 -6,.5 -8 -8|Q 0 1,.6 1,.95 .3",
+            // Supernova: shoved out with both palms, then dragged shut in the fists, and thrown open as it goes off at .94
+            [CmMove.OrbNova] = "h 0 22 6 32,.12 27 10 34,.24 14 14 32,.5 10 6 26,.86 9 4 24,.93 4 36 42,1.4 4 34 40|l 0 22 -6 32,.12 27 -10 34,.24 14 -14 32,.5 10 -6 26,.86 9 -4 24,.93 4 -36 42,1.4 4 -34 40|F 0 1,.12 1,.22 -1,.86 -1,.93 1,1.4 .5"
+                + "|n 0 10,.12 14,.24 4,.5 28,.86 36,.94 -20,1.4 -12|c 0 3,.24 5,.86 11,.94 -2,1.4 0|g 0 -12,.86 -14,.94 22,1.4 14|u .88 0,.97 8,1.12 0|w 0 0,.24 0,.5 -10,.86 -16,.94 0|p .92 0,1.1 -9,1.4 0|R 0 6 7,.1 6 7,.25 -9 8|L 0 -6 -7,.1 -6 -7,.25 8 -7|Q 0 1,1.3 1,1.4 .8",
             // Wind Clash: a crescent off the right hand, across its front (Other: back again off the left)
             [CmMove.WindSwipe] = "h 0 2 27 26,.04 14 23 25,.1 26 0 28,.16 15 -16 31,.32 11 -11 28|l 0 14 -8 24,.1 -8 -20 22,.32 -4 -18 23|B 0 2 2|w 0 38,.1 -32,.17 -46,.32 -32|y 0 12,.12 -24,.32 -10|n 0 2,.1 16,.32 8|c 0 3,.1 8,.32 5|s 0 6,.12 -7,.32 0"
                 + "|R 0 -4 7,.1 9 6|L 0 6 -6,.1 -6 -7|e 0 1,.18 1,.34 0|E 0 .2,.1 0",
@@ -178,14 +188,13 @@ namespace Arena
 
         // --- What it does for as long as it's held -------------------------------------------------------------------------------
 
-        enum CmHold : byte { None, Charge, LobAim, Fork, Beam, Cone, Conduct, Spin, Volley, Tempest, Gather }
+        enum CmHold : byte { None, Charge, LobAim, Fork, Cone, Conduct, Spin, Volley, Tempest, Gather }
 
         static readonly Dictionary<CmHold, CmSpell> CmHolds = new Dictionary<CmHold, CmSpell>
         {
             [CmHold.Charge] = new CmSpell(CmEl.Fire, "H 0 19 13 24|F 0 3|n 0 8,.6 -5|c 0 3,.6 8|g .6 3|R 0 -8 8|L 0 9 -7|Q 0 .4,.6 1"),   // (the hands round the ball as it grows: CmLive)
             [CmHold.LobAim] = new CmSpell(CmEl.Fire, "h 0 -1 17 51|l 0 24 -6 34|b 0 0 74|B 0 0 1|w 0 26|n 0 -12|c 0 2.5|g 0 8|s 0 5|R 0 -8 7|L 0 8 -6|e 0 1"),
             [CmHold.Fork] = new CmSpell(CmEl.Spark, "h 0 15 10 39|b 0 -8 40|l 0 17 -10 33|B 0 0 1|w 0 -10|n 0 -2,.8 -6|c 0 4,.8 7|g 0 6|R 0 -6 7|L 0 8 -6|e 0 .4,.6 .7|E 0 .3,.6 .7"),
-            [CmHold.Beam] = new CmSpell(CmEl.Light, "h 0 23 7 34|l 0 19 -10 27|B 0 1 0|w 0 -14|n 0 10|c 0 4|g 0 4|R 0 8 6|L 0 -6 -7|e 0 1|E 0 .6"),
             [CmHold.Cone] = new CmSpell(CmEl.Spark, "H 0 24 5.5 30|F 0 1|n 0 16|c 0 6.5|g 0 2|R 0 -7 8|L 0 8 -7|Q 0 .55"),
             [CmHold.Conduct] = new CmSpell(CmEl.Spark, "h 0 18 11 36|b 0 -8 48|l 0 14 -15 31|B 0 0 0|n 0 2|c 0 2|g 0 6|w 0 -6|R 0 4 7|L 0 -3 -6|e 0 .5|E 0 .4"),
             [CmHold.Spin] = new CmSpell(CmEl.Ice, "H 0 3 33 33|F 0 2|n 0 -2|c 0 4|g 0 6|R 0 -2 9|L 0 2 -9|Q 0 1"),

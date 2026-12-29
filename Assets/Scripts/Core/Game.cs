@@ -1114,7 +1114,6 @@ namespace Arena
             UpdateQueenView(dt);   // Queen.cs
             UpdateReaperView(dt);  // Reapers.cs
             StepLightDisplay(dt);  // Searchlights (Stun.cs)
-            StepRadiantDisplay(dt);    // Radiant Orbs (RadiantOrb.cs)
             StepFtBallDisplay(dt);     // stream weapons' balls (FlameStream.cs)
             foreach (var p in Players.Values)
                 p.StunT = Math.Max(0f, p.StunT - dt);
@@ -2120,9 +2119,11 @@ namespace Arena
                 if (p.Weapon.Id == WeaponId.RadiantOrb)
                 {
                     string orbSrc = CreditTo("weapon");
-                    TickRadiantOrb(p, dt);  // held, not fired (RadiantOrb.cs); it lets go when you're down
+                    TickRadiantOrb(p, dt);  // the ball in flight; Fire swings at it below (RadiantOrb.cs)
                     dmgSrc = orbSrc;
                 }
+                else if (p.RadiantOn || p.Orb.Swing >= 0 || p.Orb.Step != 0)
+                    ClearRadiantOrb(p);
                 if (p.Downed || p.SwallowT > 0f || p.WarpT > 0f)
                     continue;  // (nothing to shoot from inside the Devourer, or mid beam-in)
                 if (Seated(p))
@@ -2203,6 +2204,8 @@ namespace Arena
                     TickWyvernStaff(p, dt);  // the gale, the Cinder meter, the breath; Fire is held, never a volley (WyvernStaff.cs)
                 else if (p.Weapon.Id == WeaponId.FrostLance)
                     TickFrostLance(p, dt);  // the four-step chain (FrostLance.cs)
+                else if (p.Weapon.Id == WeaponId.RadiantOrb)
+                    OrbTrigger(p);  // Keep It Up: serve, backhand, spike (RadiantOrb.cs)
                 else if (p.Weapon.Id == WeaponId.NeedleSwarm)
                     TickNeedleSwarm(p, dt);  // the siphon, the tendrils and the wrapped enemies; Fire is held, never a volley (NeedleSwarm.cs)
                 else if (p.Weapon.Id == WeaponId.EmbolusSpears)
@@ -2221,7 +2224,7 @@ namespace Arena
                     TickTwinAuto(p, dt);  // the guns aim and fire on their own, no trigger (TwinAuto.cs)
                 else if (p.Weapon.Id == WeaponId.ArcKnuckles)
                     TickKnuckleFire(p, dt);  // a click is a move, held runs on (ArcKnuckles.cs)
-                else if (p.Weapon.Id != WeaponId.RadiantOrb && p.Weapon.Id != WeaponId.StaticShock && !IsFlameStream(p.Weapon.Id) && p.Weapon.Id != WeaponId.HiveCenser && !InGreatStar(p) && (FangBuffered(p, dt) || p.Firing) && !p.ParryActive && !p.RapierGuard && !p.HbRend && !p.RepelPull && p.FireCd <= 0f && State != MatchState.GameOver && ImplodeReady(p))
+                else if (p.Weapon.Id != WeaponId.StaticShock && !IsFlameStream(p.Weapon.Id) && p.Weapon.Id != WeaponId.HiveCenser && !InGreatStar(p) && (FangBuffered(p, dt) || p.Firing) && !p.ParryActive && !p.RapierGuard && !p.HbRend && !p.RepelPull && p.FireCd <= 0f && State != MatchState.GameOver && ImplodeReady(p))
                 {
                     p.FireCd = p.Weapon.FireInterval / FireRate(p);
                     FirePlayer(p);

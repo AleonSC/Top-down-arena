@@ -1,10 +1,10 @@
 #!/bin/bash
 # The Radiant Orb rework's mockups (ShotOrbMock.cs, Docs/RadiantOrbRework.md) in the 3D view, through the game's shaders:
-#   Tools/Preview/orbmock.sh <every> [<look> ...]   -> out/om-<look>.mp4 (60 a second) and .png (a sheet); no looks: all ten
-# Looks: today keep noon stars (Fire) flare nova step lasso split rise (Alt). Env: ORBLABEL=1 (the time on the sheet), ORBZOOM, ORBBODY=1 (the camera on the body), NOBUILD=1, CROP (1080x560), SHEET (columns), SHEETK, ONLYSHEET=1, JOBS (4).
+#   Tools/Preview/orbmock.sh <every> [<look> ...]   -> out/om-<look>.mp4 (60 a second) and .png (a sheet); no looks: all eight
+# Looks: keep noon stars (Fire) nova step lasso split rise (Alt). Env: ORBLABEL=1 (the time on the sheet), ORBZOOM, ORBBODY=1 (the camera on the body), NOBUILD=1, CROP (1080x560), SHEET (columns), SHEETK, ONLYSHEET=1, JOBS (4).
 # Needs what gpu.py needs, and ffmpeg. The game's code has nothing of it: copies of three files are compiled here, changed to ask the mockup first.
 cd "$(dirname "$0")"; shopt -s globstar; S=out/omsrc; mkdir -p $S; R=../../Assets/Scripts; every="${1:-1}"; shift
-export GPU=1 VIEW=3d NINJA=0 NOHUD=1 NOOFFER=1; [ $# = 0 ] && set -- today keep noon stars flare nova step lasso split rise
+export GPU=1 VIEW=3d NINJA=0 NOHUD=1 NOOFFER=1; [ $# = 0 ] && set -- keep noon stars nova step lasso split rise
 if [ -z "$NOBUILD" ]; then
   sed 's/^\( *\)DrawHelis(t);/\1DrawOrbMock(t); DrawHelis(t);/' $R/Game/WorldRenderer.cs > $S/WorldRenderer.cs
   sed 's/^\( *\)CmWatch(p, b, now, fresh);/\1{ if (!RoPlay(p, b, now)) CmWatch(p, b, now, fresh); }/' $R/Game/Views/Models/SpellMoves.cs > $S/SpellMoves.cs

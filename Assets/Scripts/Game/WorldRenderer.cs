@@ -286,6 +286,7 @@ namespace Arena
             DrawBalls(t);      // the Fireball, Waterball and Earthball: round you, thrown, lobbed, bursting (BallOrbitLook.cs, BallLobLook.cs)
             DrawFrostGarden(t);  // the Frost Lance's planted crystals (FrostLanceLook.cs)
             DrawWinterfalls(t);  // the Frost Lance hurled: in the air, standing, on its way home (WinterfallLook.cs)
+            DrawOrbs(t);       // the Radiant Orb's ball, its Spike and Supernova (Views/Models/OrbMoves.cs)
             DrawHelis(t);      // the Attack Helicopter, flying over the arena's contents (AttackHelicopterLook.cs)
             DrawDeployTurrets(t);  // the DPS Soldier's Deployable Turret and its rounds (DeployTurretLook.cs)
             DrawLandSharks(t);  // the DPS Summoner's Land Shark mid-leap (LandSharkLook.cs)
@@ -489,7 +490,6 @@ namespace Arena
             DrawWardenOver(t);  // the Warden blinded or stunned (WardenLook.cs)
             EfAir();
             DrawVeinBeams(t);  // HemomancerLook.cs
-            DrawRadiantOrbs(t);
             DrawFlameStreams(t);  // the Flamethrower's (and its variants') streams, balls and particles (FlameStreamLook.cs)
             DrawLeechTendrils(t);
             DrawImplodeMark(t);
@@ -988,33 +988,6 @@ namespace Arena
             float f = 1f - MathX.Clamp01(h.T / Mathf.Max(0.01f, h.Duration));
             Circle(h.Pos, h.Radius * f, hc.WithAlpha(0.25f), 32);
             Arc(h.Pos, h.Radius, 2.5f, (f > 0.7f && MathX.Fmod(t, 0.1f) < 0.05f ? Rgba.White : hc).WithAlpha(0.85f), 40);
-        }
-
-        /// Radiant Orbs held out (RadiantOrb.cs): a faint beam of light back to the caster, and the orb itself, a soft
-        /// glow around a bright core with slow-turning rays.
-        void DrawRadiantOrbs(float t)
-        {
-            var c = Defs.BulletColor(Defs.HolyShot);
-            foreach (var p in game.Players.Values)
-            {
-                if (!p.RadiantOn || p.Downed || p.Weapon.Id != WeaponId.RadiantOrb)
-                    continue;
-                V2 o = p.RadiantDisp;
-                float r = Game.RadiantSize(p), pulse = 0.5f + 0.5f * Mathf.Sin(t * 8f + p.Id);
-                Line(p.Disp, o, 6f, c.WithAlpha(0.08f));
-                Line(p.Disp, o, 1.5f, c.WithAlpha(0.35f));
-                PvShotAt(o, r * 0.5f);  // (the 3D view: a ball in the air, Views/Models/ReliefShots.cs)
-                Circle(o, r * 1.6f, c.WithAlpha(0.1f + 0.05f * pulse), 28);
-                Circle(o, r, c.WithAlpha(0.28f), 28);
-                for (int k = 0; k < 6; k++)
-                {
-                    V2 d = V2.FromAngle(t * 1.5f + k * MathX.Tau / 6f);
-                    Line(o + d * (r * 0.55f), o + d * (r * (1.05f + 0.15f * pulse)), 2f, c.WithAlpha(0.6f));
-                }
-                Circle(o, r * 0.45f + 1.5f * pulse, c, 16);
-                Circle(o, r * 0.22f, Rgba.White, 10);
-                PvFloor();
-            }
         }
 
         /// Roar's ring.

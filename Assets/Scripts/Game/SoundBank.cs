@@ -348,7 +348,7 @@ namespace Arena
             Sfx.Throw, Sfx.SwingLight, Sfx.SwingHeavy, Sfx.ShotRepulse, Sfx.SpellChainCone, Sfx.SpellChainArc, Sfx.ShotKunai, Sfx.KatanaSwipe1,
             Sfx.KatanaSwipe2, Sfx.KatanaWindup, Sfx.KatanaLunge, Sfx.KatanaHit, Sfx.SwingRoot, Sfx.ShotSeed, Sfx.ShotSeedHit, Sfx.GreatCrash,
             Sfx.GreatHit, Sfx.GreatHitHeavy, Sfx.GreatHurl, Sfx.GreatSkewer, Sfx.GreatSwing, Sfx.TwinCut1, Sfx.TwinCut2, Sfx.TwinDraw, Sfx.TwinSpin, Sfx.TwinMoonfall, Sfx.TwinHit, Sfx.TwinHitHeavy, Sfx.TwinThrow,
-            Sfx.RiotBag, Sfx.RiotBagHit, Sfx.RiotBagLoad, Sfx.RiotBall, Sfx.RiotBounce, Sfx.TwinCross, Sfx.TwinBlast, Sfx.TwinBlastLoad, Sfx.BothBarrels, Sfx.DoubleBarrelSnap, Sfx.DragonBreath, Sfx.LightCut1, Sfx.LightCut2, Sfx.LightNoon, Sfx.LightRadiant, Sfx.LightHit, Sfx.LanceRelease, Sfx.CenserSweep1,
+            Sfx.RiotBag, Sfx.RiotBagHit, Sfx.RiotBagLoad, Sfx.RiotBall, Sfx.RiotBounce, Sfx.TwinCross, Sfx.TwinBlast, Sfx.TwinBlastLoad, Sfx.OrbServe, Sfx.OrbBackhand, Sfx.OrbBounce, Sfx.OrbHeal, Sfx.OrbSmash, Sfx.OrbSpike, Sfx.Supernova, Sfx.SupernovaBlast, Sfx.BothBarrels, Sfx.DoubleBarrelSnap, Sfx.DragonBreath, Sfx.LightCut1, Sfx.LightCut2, Sfx.LightNoon, Sfx.LightRadiant, Sfx.LightHit, Sfx.LanceRelease, Sfx.CenserSweep1,
             Sfx.CenserSweep2, Sfx.CenserWhirl, Sfx.CenserHit, Sfx.CenserHitHeavy, Sfx.LanceJab, Sfx.LanceSweep, Sfx.LanceBreach, Sfx.LanceHitSfx,
             Sfx.LanceHitHeavy, Sfx.LanceHookOut, Sfx.TankDouble, Sfx.TankMineLaunch, Sfx.TankGasLaunch, Sfx.SpellPullStart, Sfx.SpellPullHum,
             Sfx.SpellPullStop, Sfx.KnuckleJab, Sfx.KnuckleHook, Sfx.KnuckleUpper, Sfx.KnuckleSlam, Sfx.KnuckleCounter, Sfx.KnuckleArm,
@@ -472,6 +472,7 @@ namespace Arena
                 BuildTwinRifle,  // TwinRifleSoundBank.cs
                 BuildRiot,  // RiotSoundBank.cs
                 BuildDoubleBarrel,  // DoubleBarrelSoundBank.cs
+                BuildOrb,  // OrbSoundBank.cs
                 BuildOrbital,  // OrbitalSoundBank.cs
                 BuildRodent,  // RodentSoundBank.cs
                 BuildRioter,  // RioterSoundBank.cs
@@ -757,18 +758,6 @@ namespace Arena
             Set(Sfx.PauseClose, Finish(Reverse(Concat(Tone(0.03f, Osc.Square, 1500f, 1300f, 0.2f, lowpass: 0.6f, attack: 0.001f, decay: 1f), silence,
                 Tone(0.04f, Osc.Sine, 600f, 600f, 0.25f, noise: 1f, lowpass: 0.7f, attack: 0.001f, decay: 1f),
                 Tone(0.07f, Osc.Saw, 300f, 120f, 0.25f, noise: 0.4f, lowpass: 0.35f, attack: 0.001f, decay: 2f))), 0.26f), 0.15f);
-
-            // The Radiant Orb (RadiantOrb.cs): a rising shimmer as it's cast, a small twinkle (three takes, in turn) each time its
-            // tick touches an enemy or an ally, and a falling shimmer as it fades.
-            Set(Sfx.RadiantCast, Finish(Reverb(Mix(Tone(0.35f, Osc.Sine, 700f, 1400f, 0.18f, attack: 0.03f, decay: 2f),
-                Tone(0.4f, Osc.Triangle, 1047f, 2093f, 0.08f, attack: 0.05f, decay: 2f), Tone(0.3f, Osc.Sine, 1568f, 2349f, 0.05f, attack: 0.08f, decay: 2.5f))), 0.28f), 0.1f);
-            var twinkles = new float[3][];
-            float[][] pairs = { new[] { 2093f, 2637f }, new[] { 1760f, 2349f }, new[] { 1976f, 2794f } };
-            for (int k = 0; k < 3; k++)
-                twinkles[k] = Finish(Notes(pairs[k], 0.04f, Osc.Sine, 0.1f, 1f), 0.1f);
-            Set(Sfx.RadiantTouch, twinkles, 0.1f);
-            Set(Sfx.RadiantFade, Finish(Reverb(Mix(Tone(0.4f, Osc.Sine, 1400f, 500f, 0.16f, attack: 0.01f, decay: 2.2f),
-                Tone(0.4f, Osc.Triangle, 2100f, 900f, 0.06f, attack: 0.01f, decay: 2.5f))), 0.22f), 0.1f);
 
             // Zombie Infection: rasping, wet and low. Groans come in three takes so a horde doesn't repeat itself.
             Set(Sfx.ZombieGroan, new[] {

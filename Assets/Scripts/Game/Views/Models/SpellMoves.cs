@@ -236,9 +236,6 @@ namespace Arena
                 case CmHold.Cone:
                     shake = 0.55f;
                     break;
-                case CmHold.Beam:
-                    CmAdd(v, KtHand, 0f, 1.2f * Mathf.Sin(t * 2.1f), 1.4f * Mathf.Sin(t * 1.7f)); CmAdd(v, KtLeft, 0f, 1.5f * Mathf.Sin(t * 1.6f + 1f), 1.2f * Mathf.Sin(t * 2.2f));
-                    break;
                 case CmHold.Conduct:  // the wand led round in loops, the other hand answering
                 {
                     float a = t * 5.2f;
@@ -361,10 +358,22 @@ namespace Arena
                     break;
                 }
                 case WeaponId.RadiantOrb:
-                    hold = p.RadiantOn ? CmHold.Beam : CmHold.None;
-                    if (CmNew(b, 1, CmFx(FxKind.RadiantFlare, p, 3), fresh))
-                        CmPlay(b, CmMove.Flare, 0f, false, 0.7f);
+                {
+                    var swing = CmFx(FxKind.OrbSwing, p, 0);
+                    if (CmNew(b, 1, swing, fresh))
+                    {
+                        int step = (int)swing.Pos2.Y;
+                        if (step == Game.OrbBroken)
+                            b.Clip = b.Cast ? b.Clip : null;  // (dropped for a parry)
+                        else  // (begun so far in that the hand meets the ball when the host's does)
+                            CmPlay(b, step == Game.OrbServe ? CmMove.OrbServe : step == Game.OrbBackhand ? CmMove.OrbBackhand : CmMove.OrbSpike, OrbMeets[step] - swing.Radius + swing.T);
+                    }
+                    if (CmNew(b, 2, OrbNewest(FxKind.Supernova, p.Id), fresh))
+                        CmPlay(b, CmMove.OrbNova);
+                    if (OrbAway(p))
+                        b.Gone = now;
                     break;
+                }
                 case WeaponId.ChainLight:
                     if (CmNew(b, 1, CmFx(FxKind.LightCone, p, 2), fresh))
                         CmPlay(b, CmMove.LightCast);
@@ -558,8 +567,8 @@ namespace Arena
             if (b == null || CmCarries[b.Weapon].Grip != CmGrip.Palm)
                 return 1f;
             float k = KtSoft((KtClock - b.Gone - 0.06f) / 0.22f);
-            if (b.Hold == CmHold.Charge || b.Hold == CmHold.Beam)
-                k *= Mathf.Lerp(1f, b.Hold == CmHold.Beam ? 0.5f : 0f, KtSoft((KtClock - b.HeldAt) / 0.15f));
+            if (b.Hold == CmHold.Charge)
+                k *= 1f - KtSoft((KtClock - b.HeldAt) / 0.15f);
             if (b.Clip != null && b.Cast)  // (the hand is wanted for something else)
                 k *= 1f - KtSoft((KtClock - b.At) / 0.08f) * (1f - KtSoft((KtClock - b.At - b.Clip.End) / b.Out));
             if (b.Move == CmMove.StoneSlam && b.Clip != null)

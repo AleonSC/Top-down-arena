@@ -1,7 +1,8 @@
 using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Reflection; using Arena; using UnityEngine;
 // ORBMOCK=<look>[,<every>] (GPU=1 VIEW=3d; orbmock.sh runs it): the Radiant Orb's rework acted out by the real figure, ally and enemies in the real arena, with the game's 3D
-// draw code (Docs/RadiantOrbRework.md says what each look is). A mockup: no rules are played. Fire: today, keep, noon, stars. Alt: flare (today's), nova, step, lasso, split, rise.
-// The game has none of this: orbmock.sh compiles copies of WorldRenderer.cs and SpellMoves.cs that call DrawOrbMock and RoPlay.
+// draw code (Docs/RadiantOrbRework.md says what each look is). A mockup: no rules are played. Fire: keep, noon, stars. Alt: nova, step, lasso, split, rise.
+// keep and nova were picked and are in the game (Views/Models/OrbMoves.cs; orbclip.sh plays them).
+// The game has none of the others: orbmock.sh compiles copies of WorldRenderer.cs and SpellMoves.cs that call DrawOrbMock and RoPlay.
 namespace Arena {
   public partial class ArenaApp {
     public static string roLook; public static float roT; public static V2 roHome; static KtClip roClip;
@@ -44,27 +45,27 @@ namespace Arena {
 
     /// SpellMoves.cs, in place of CmWatch: this look's move, at its own time; the orb is over its palm only while the look says so.
     bool RoPlay(Player p, CmBody b, float now) {
-      if (roLook == null || roLook == "today" || roLook == "flare") return false;
+      if (roLook == null) return false;
       if (roClip == null) roClip = new KtClip(CmBoth(RoClips[roLook]));
       if (p.Weapon.Id != WeaponId.RadiantOrb) return false;
-      b.Clip = roClip; b.El = CmEl.Light; b.Move = CmMove.Flare; b.Cast = false; b.At = now - roT; b.Out = 0.3f; b.Hold = CmHold.None; Array.Copy(b.Rest, b.From, KtN);
+      b.Clip = roClip; b.El = CmEl.Light; b.Move = CmMove.OrbNova; b.Cast = false; b.At = now - roT; b.Out = 0.3f; b.Hold = CmHold.None; Array.Copy(b.Rest, b.From, KtN);
       b.Gone = roT > RoEnd - 0.45f ? now - (roT - (RoEnd - 0.45f)) : now; return true;
     }
 
     // ---- when and where
-    public static float RoEnd => roLook == "today" ? 2.6f : roLook == "flare" ? 1.9f : roLook == "keep" ? 2.7f : roLook == "noon" ? 3.3f : roLook == "stars" ? 3.2f : roLook == "nova" ? 2.1f : roLook == "step" ? 2.2f : roLook == "lasso" ? 2.7f : roLook == "split" ? 2.3f : 2.6f;
+    public static float RoEnd => roLook == "keep" ? 2.7f : roLook == "noon" ? 3.3f : roLook == "stars" ? 3.2f : roLook == "nova" ? 2.1f : roLook == "step" ? 2.2f : roLook == "lasso" ? 2.7f : roLook == "split" ? 2.3f : 2.6f;
     public static float[] RoStops => roLook == "keep" ? new[] { 0.24f, 0.03f, 0.36f, 0.03f, 0.71f, 0.04f, 0.84f, 0.03f, 1.5f, 0.08f } : roLook == "noon" ? new[] { 2.14f, 0.09f } : roLook == "stars" ? new[] { 1.96f, 0.05f } : roLook == "nova" ? new[] { 0.92f, 0.09f } :
       roLook == "step" ? new[] { 0.6f, 0.08f } : roLook == "lasso" ? new[] { 1.0f, 0.05f, 1.86f, 0.06f } : roLook == "split" ? new[] { 0.36f, 0.05f } : roLook == "rise" ? new[] { 0.92f, 0.05f } : new float[0];
     public static float[] RoShakes => roLook == "keep" ? new[] { 0.24f, 2f, 0.36f, 2f, 0.71f, 3f, 0.84f, 2f, 1.5f, 8f } : roLook == "noon" ? new[] { 2.14f, 10f } : roLook == "stars" ? new[] { 1.96f, 6f } : roLook == "nova" ? new[] { 0.94f, 11f } : roLook == "step" ? new[] { 0.6f, 7f } :
       roLook == "lasso" ? new[] { 1.0f, 4f, 1.86f, 7f } : roLook == "split" ? new[] { 0.36f, 5f } : roLook == "rise" ? new[] { 0.92f, 7f } : new float[0];
     /// The body's own way.
     public static V2 RoBody(float t) => new V2(roLook == "step" ? 255f * RoS(t, 0.44f, 0.58f) : roLook == "keep" ? 16f * RoS(t, 1.14f, 1.46f) : roLook == "lasso" ? -14f * RoS(t, 1.7f, 1.84f) : roLook == "nova" ? -10f * RoOut(t, 0.92f, 1.15f) : roLook == "split" ? -8f * RoL(t, 0.36f, 1.4f) : 0f, 0f);
-    public static readonly Dictionary<string, V2> RoLookAt = new Dictionary<string, V2> { ["today"] = new V2(140f, 0f), ["flare"] = new V2(125f, 0f), ["keep"] = new V2(150f, -14f), ["noon"] = new V2(118f, -34f), ["stars"] = new V2(140f, 0f), ["nova"] = new V2(120f, -8f), ["step"] = new V2(130f, 0f), ["lasso"] = new V2(125f, -8f), ["split"] = new V2(172f, 0f), ["rise"] = new V2(150f, -14f) };
-    public static readonly Dictionary<string, V2> RoAlly = new Dictionary<string, V2> { ["today"] = new V2(150f, 74f), ["flare"] = new V2(120f, 72f), ["keep"] = new V2(118f, 76f), ["noon"] = new V2(128f, 74f), ["stars"] = new V2(186f, 34f), ["nova"] = new V2(112f, 84f), ["step"] = new V2(-26f, 50f), ["lasso"] = new V2(70f, 80f), ["split"] = new V2(205f, 78f), ["rise"] = new V2(116f, 62f) };
+    public static readonly Dictionary<string, V2> RoLookAt = new Dictionary<string, V2> { ["keep"] = new V2(150f, -14f), ["noon"] = new V2(118f, -34f), ["stars"] = new V2(140f, 0f), ["nova"] = new V2(120f, -8f), ["step"] = new V2(130f, 0f), ["lasso"] = new V2(125f, -8f), ["split"] = new V2(172f, 0f), ["rise"] = new V2(150f, -14f) };
+    public static readonly Dictionary<string, V2> RoAlly = new Dictionary<string, V2> { ["keep"] = new V2(118f, 76f), ["noon"] = new V2(128f, 74f), ["stars"] = new V2(186f, 34f), ["nova"] = new V2(112f, 84f), ["step"] = new V2(-26f, 50f), ["lasso"] = new V2(70f, 80f), ["split"] = new V2(205f, 78f), ["rise"] = new V2(116f, 62f) };
     /// When the ally is healed.
     public static float[] RoHeals => roLook == "keep" ? new[] { 1.1f, 1.52f } : roLook == "noon" ? new[] { 1.3f, 1.6f, 2.16f } : roLook == "stars" ? new[] { 1.4f, 1.7f, 1.98f } : roLook == "nova" ? new[] { 1f } : roLook == "step" ? new[] { 0.5f, 0.9f, 1.3f } : roLook == "lasso" ? new[] { 1.95f } : roLook == "split" ? new[] { 0.45f, 0.8f, 1.15f } : roLook == "rise" ? new[] { 1.03f } : new float[0];
     public static readonly Dictionary<string, V2[]> RoFoes = new Dictionary<string, V2[]> {
-      ["today"] = new[] { new V2(200f, -44f), new V2(262f, -8f), new V2(214f, 26f) }, ["flare"] = new[] { new V2(175f, -44f), new V2(235f, -6f), new V2(188f, 34f) }, ["keep"] = new[] { new V2(170f, -42f), new V2(236f, 32f), new V2(292f, -22f) },
+      ["keep"] = new[] { new V2(170f, -42f), new V2(236f, 32f), new V2(292f, -22f) },
       ["noon"] = new[] { new V2(160f, -46f), new V2(214f, 2f), new V2(262f, 48f), new V2(236f, -52f) }, ["stars"] = new[] { new V2(210f, -36f), new V2(262f, 4f), new V2(228f, 58f), new V2(140f, -30f) }, ["nova"] = new[] { new V2(150f, -74f), new V2(285f, -50f), new V2(300f, 46f), new V2(200f, 78f) },
       ["step"] = new[] { new V2(225f, -62f), new V2(312f, -26f), new V2(290f, 58f), new V2(196f, 40f) }, ["lasso"] = new[] { new V2(170f, -52f), new V2(268f, -40f), new V2(280f, 34f), new V2(188f, 50f) },
       ["split"] = new[] { new V2(230f, -92f), new V2(285f, -34f), new V2(300f, 36f) }, ["rise"] = new[] { new V2(180f, -70f), new V2(230f, -6f), new V2(286f, -52f), new V2(262f, 62f) } };
@@ -274,9 +275,7 @@ static partial class Shot {
     for (int i = -60; i < len * 60f; i++) {
       float real = Mathf.Max(0f, i / 60f), t = script(real), dt = i <= 0 ? 1f / 60f : Mathf.Max(0f, t - was); was = t; ArenaApp.roT = t; g.State = MatchState.Fighting; g.Effects.Clear(); me.InvulnT = 0f; me.Flash = 0f; me.Hp = me.MaxHp; me.Pos = me.Disp = home + ArenaApp.RoBody(t); me.Aim = 0f; me.AimAt = me.Pos + new V2(220f, 0f);
       ally.Pos = ally.Disp = mate; ally.Aim = 0f; ally.InvulnT = 0f; ally.Flash = 0f; ally.Hp = ally.MaxHp * (0.35f + 0.2f * ArenaApp.RoHeals.Count(h => t > h));
-      if (look == "today" || look == "flare") { V2 to = look == "flare" ? new V2(200f, -4f) : t < 0.9f ? spots[0] + new V2(0f, 4f) : t < 1.5f ? V2.Lerp(spots[0], spots[2], Mathf.Clamp01((t - 0.9f) / 0.35f)) : V2.Lerp(spots[2], ArenaApp.RoAlly[look], Mathf.Clamp01((t - 1.5f) / 0.3f)); float from = 0.15f, cut = look == "flare" ? 0.7f : 2.3f; me.RadiantOn = t > from && t < cut; me.RadiantPos = me.RadiantDisp = home + to * Mathf.Clamp01((t - from) / 0.28f);
-        if (look == "flare" && t >= cut && t < cut + Game.FlareFxTime) g.Effects.Add(new Effect { Kind = FxKind.RadiantFlare, Pos = home + to, Pos2 = home, Color = Defs.BulletColor(Defs.HolyShot), Radius = Game.FlareRadius, T = t - cut, Dur = Game.FlareFxTime, Juiced = true, Heard = true }); }
-      for (int k = 0; k < foes.Count; k++) { var e = foes[k]; bool fl, st; Vector3 at = ArenaApp.RoFoe(k, t, out fl, out st); if (look == "today") fl = me.RadiantOn && (me.RadiantPos - home - spots[k]).Length < 34f && MathX.Fmod(t, 0.2f) < 0.06f; if (look == "flare") { fl = t >= 0.7f && t < 0.8f; st = t > 0.7f && t < 1.3f; }
+      for (int k = 0; k < foes.Count; k++) { var e = foes[k]; bool fl, st; Vector3 at = ArenaApp.RoFoe(k, t, out fl, out st);
         e.Pos = e.Disp = home + new V2(at.x, at.y); e.Ang = MathX.Pi; e.StunT = st ? 0.3f : 0f; e.FireT = 99f; e.AirFrom = 0f; e.AirMax = 0.96f; e.AirT = at.z <= 0.3f ? 0f : 0.96f * (1f - Mathf.Asin(Mathf.Clamp01(at.z / 60.8f)) / MathX.Pi); e.Flash = fl ? 0.1f : 0f; }
       Time.time += dt; Time.unscaledTime += dt; Time.deltaTime = Time.unscaledDeltaTime = dt; Time.frameCount++; V2 shake = V2.Zero; var sh = ArenaApp.RoShakes; for (int k = 0; k < sh.Length; k += 2) { float a = t - sh[k]; if (a >= 0f && a < 0.25f) shake += V2.FromAngle(real * 95f + k) * (sh[k + 1] * (1f - a / 0.25f) * 0.6f); }
       set("camZoom", zoom); set("camFocus", (Environment.GetEnvironmentVariable("ORBBODY") == "1" ? me.Pos + new V2(6f, -10f) : cam) + shake); set("tdLean", V2.Zero); set("aimLine", false); set("trauma", 0f);

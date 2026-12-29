@@ -194,7 +194,11 @@ namespace Arena
         OctoInk,
         OctoSlap,  // OctoSlap: an Octopus Familiar arm reaching out (Pos = the octopus, Pos2 = the enemy, Radius = the arm, Dur = Game.OctoStrike); OctoInk: its ink (Radius 0 the splash it pops out of, 1 the burst as it goes; Core/OctopusFamiliar.cs, Game/OctopusFamiliarLook.cs)
         OniMask,  // OniMask: an Oni Mask moment (Radius = Game.OmFx*; Core/OniMask.cs, Game/OniMaskLook.cs)
+        OrbFlight,  // the Radiant Orb: one leg of the ball's way (Pos, Pos2 = from and to, Radius = Game.OrbPack, Dur = its flight + Game.OrbTail; Core/RadiantOrb.cs, Game/Views/Models/OrbMoves.cs)
+        OrbHeal,  // ...someone it healed (Pos = them, Pos2.X = their id)
         OrbitalLaser,  // OrbitalLaser: the DPS Soldier's Orbital Laser, sent once at the cast (Pos = the point, Pos2 = where the beam ends up, Radius = the caster's id, Color.A = the circle's radius / 1000, Dur = Game.OrbFxDur; Core/OrbitalLaser.cs, Game/OrbitalLaserLook.cs)
+        OrbSpike,  // ...the Spike landing (Pos = where, Pos2.X = whose, Radius = its reach)
+        OrbSwing,  // ...a swing starting (Pos = the player, Pos2 = (their id, the step, Game.OrbBroken = dropped), Radius = s until the hand meets the ball)
         Overcharge,
         PactBind,
         PactDissolve,
@@ -211,7 +215,6 @@ namespace Arena
         PitFall,  // PitFall: a body falling into a pit (Pos = where it fell, Pos2 = where it lands back, Radius = its size, Color = its colour with A 1 a player (drops back in from above), 0.9 a player through a trapdoor (rises where it lands), 0.5 an enemy (dies); Core/Pits.cs, Game/PitLook.cs)
         PortalSeal,
         PressurePoint,  // PressurePoint: a Pressure Point Press moment (Radius = Game.PppFx*; Core/PressurePointPress.cs, Game/PressurePointPressLook.cs)
-        RadiantFlare,  // the Radiant Orb's Flare (Pos = the burst, Pos2 = the caster, Radius = its reach; Game/RodFlareLook.cs)
         RailBeam,  // RailBeam: one stretch of a Railgun beam (Pos = from, Pos2 = to, Radius = its width, Color = gold for a perfect shot, A = 0.5 + charge / 2, Dur = the flash or the charged path after it); HeatDump: the Railgun's Heat Dump (Pos = the shooter, Pos2 = the cone's far middle, Radius = the heat dumped; Core/RailBeam.cs, Game/RailBeamLook.cs)
         RainRelease,
         RavagerLash,
@@ -251,6 +254,8 @@ namespace Arena
         StoneSlam,
         Strike,
         Sunlance,
+        Supernova,  // the Radiant Orb's Alt gathering (Pos = where, Pos2 = the caster, Radius = owner * 1000 + its reach; Core/Supernova.cs)
+        SupernovaBlast,  // ...and going off (Pos2.X = whose, Radius = its reach)
         TalismanBurst,
         Target,
         TaserHit,
@@ -905,7 +910,13 @@ namespace Arena
         OniMaskOff,
         OniMaskRoar,
         OracleGong,
+        OrbBackhand,  // The Radiant Orb (RadiantOrb.cs, OrbSoundBank.cs): the backhand; off an enemy; through an ally; the serve; the smash; it landing.
+        OrbBounce,
+        OrbHeal,
         OrbitalLaser,  // Orbital Laser (OrbitalSoundBank.cs): the whole strike in one take (uplink chirp, lock-on beeps, charge whine, the impact, the beam's roar, the sizzle). Sent.
+        OrbServe,
+        OrbSmash,
+        OrbSpike,
         OverdriveCast,  // Overdrive card (ArcanistAbilitySoundBank.cs): the engine revving up.
         PactBreak,
         PactChains,
@@ -959,9 +970,6 @@ namespace Arena
         QuarterstaffBeam,
         QuarterstaffSlam,
         QuarterstaffSwipe,
-        RadiantCast,  // The Radiant Orb (RadiantOrb.cs): cast, a twinkle each tick that touches something, and fading out. Sent, so quieter for allies.
-        RadiantFade,
-        RadiantTouch,
         RailspikeShot,
         RainCast,
         RainEnd,
@@ -1108,6 +1116,8 @@ namespace Arena
         StunGunDraw,  // Stun Gun card (ArcanistAbilitySoundBank.cs): the gun drawn and charged, and each bolt.
         SubstitutionLog,
         Summon,
+        Supernova,  // Supernova.cs: gathering, and going off
+        SupernovaBlast,
         SupplyFlare,
         SupplyLand,
         SupplyPack,
@@ -1879,7 +1889,7 @@ namespace Arena
         public byte PactRez;         // replicated: how far along the soonest respawn is, 1..255 (0: none waiting; Game/ForcePactLook.cs)
         public float DroneCd, DroneBossCd, BomberCd;  // host: Hive Drones (next one back; next sting while hitting a boss) and Bomber Escort (QueenLoot.cs)
         public V2 LightPos, LightDisp;  // Searchlight: its pool (replicated), and where this screen draws it (Stun.cs)
-        public bool RadiantOn;              // Radiant Orb: held out (replicated; RadiantOrb.cs)
+        public bool RadiantOn;              // host: Radiant Orb: the ball is out of your hand (RadiantOrb.cs)
         public bool StaticOn;               // Static Shock: the cone is out (replicated; StaticShock.cs)
         public bool FtOn, FtBallOn;         // the Flamethrower and its variants: the stream is out; the ball is out (replicated; FlameStream.cs)
         public float FtLen, FtCool;  // ...the stream's length, until it relights after a ball (replicated)
@@ -1911,7 +1921,7 @@ namespace Arena
         public float SupplyT;               // standing in an open Supply Drop: faster cooldowns, shooting and moving while > 0 (replicated; SupplyDrop.cs)
         public float ArcCd;                 // host: until the Arc Cannon can go again
         public float OfudaCd;               // host: until the Ofuda's Blast Ofuda can go again (Ofuda.cs)
-        public V2 RadiantPos, RadiantDisp;      // ...where it is (replicated), and where this screen draws it
+        public V2 RadiantPos;               // host: ...and where it is
         public RunStats Run = new RunStats();
         public int ReviveBy;         // host: who is reviving this downed player (credited when it completes)
         public bool Ready;           // pressed Ready for the next wave (replicated by Msg.WaveReady; WaveReady.cs)

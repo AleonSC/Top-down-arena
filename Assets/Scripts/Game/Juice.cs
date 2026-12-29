@@ -497,7 +497,8 @@ namespace Arena
             juiceClock += dt;
             juiceFrame++;
             TickMoveFeel(dt);  // stretch, dust, dash ghosts (MoveFeel.cs)
-            UpdateRadiantStardust(dt);  // the Radiant Orb's trail (RadiantOrbLooks.cs)
+            UpdateRadiantStardust(dt);  // the Radiant Orb's Light Orbs' trails (RadiantOrbLooks.cs)
+            OrbTick();  // where the Radiant Orb's ball is (Views/Models/OrbMoves.cs)
             KtTickAll();  // the Katana's moves in the 3D view (Views/Models/KatanaMoves.cs)
             UpdateAirTrails(dt);  // the air trail behind fast movers (AirTrailLooks.cs)
             float t = game.AnimT;
@@ -613,6 +614,7 @@ namespace Arena
                 Hold(0.09f, 0.2f);  // the Mincer flung open
                 Shake(0.3f);
             }
+            OrbFeel(fx, me);  // the Radiant Orb's touches, its Spike and Supernova (Views/Models/OrbMoves.cs)
             if (fx.Kind == FxKind.TwinBlast)
                 OnTwinBlast(fx);  // the Twin Rifle's Blowback (TwinTubeLook.cs)
             if (fx.Kind == FxKind.BothBarrels)
@@ -1469,7 +1471,7 @@ namespace Arena
             DrawSkillGlow();    // perfect dodges and counter hits (SkillLook.cs)
             DrawLanceGlow();    // the Lance's hits and Impacts (LanceLook.cs)
             DrawChainLightGlow();  // Chain Light's radiance (ChainLightLooks.cs)
-            DrawRadiantStardust();  // the Radiant Orb's trail (RadiantOrbLooks.cs)
+            DrawRadiantStardust();  // its Light Orbs' trails (RadiantOrbLooks.cs)
             DrawArcLightningGlow();  // Arc Lightning's lock-on chain (ArcLockLook.cs)
             DrawWindClashGlow();  // Wind Clash's waves and Tempest (WindClashLook.cs)
             DrawTessenGlow();  // the Twin Tessen's gust and full Breeze (TwinTessenLook.cs)
