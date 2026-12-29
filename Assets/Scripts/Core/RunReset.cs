@@ -31,7 +31,7 @@ namespace Arena
         }
 
         /// Everything still in flight, waiting or counted per id when the run ended. Suite `restart` fails on a list that keeps
-        /// something from the last run: clear a new one here (or name it in the suite's Kept list, with the reason).
+        /// something from the last run: clear a new one here (or name it in the suite's KeptBetweenRuns, with the reason).
         void ResetAttacks()
         {
             // enemies on their way in: a gate left opening would let its enemy out in the next run's countdown
