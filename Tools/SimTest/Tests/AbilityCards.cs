@@ -422,22 +422,14 @@ static partial class Program
         var fireNinja = typeof(Game).GetMethod("FireNinjaWeapon", flags);
         Action fireN = () => fireNinja.Invoke(g, new object[] { me, 0f, new V2(1f, 0f), me.Pos + new V2(20f, 0f), 1f, 0 });
 
-        var throwK = typeof(Game).GetMethod("StartKusariThrow", flags);
-        var impactK = typeof(Game).GetMethod("KusariImpact", flags);
         Func<int, float[]> kusari = n =>
         {
-            arm(WeaponId.Kusarigama, "Heavy Weight", n);
-            var e = enemyAt(me.Pos + new V2(320f, 0f));  // past the 280 px throw, inside 350
-            throwK.Invoke(g, new object[] { me, 0f, 280f, 10f });
-            bool reached = me.HookId == e.Id;
-            var close = enemyAt(me.Pos + new V2(60f, 0f));
-            me.HookId = close.Id; me.KusariAim = 0f; me.KusariDmg = 10f;
-            impactK.Invoke(g, new object[] { me });
-            me.HookId = 0;
-            return new[] { reached ? 1f : 0f, close.FrozenT };
+            arm(WeaponId.Kusarigama, "Heavy Weight", n); me.KusariStep = Game.KusariOut;
+            fireN(); var slam = swings().Last(x => x.Kusari == Game.KusariSlam); swings().Clear(); me.KusariStep = 0;
+            return new[] { slam.Circle, slam.Stun };
         };
         var ku0 = kusari(0); var ku1 = kusari(1);
-        Check(ku0[0] == 0f && ku1[0] == 1f && near(ku1[1] - ku0[1], 0.4f, 0.01f), "Heavy Weight: the weight reaches an enemy 320 px out and stuns 0.4 s longer (" + ku0[1] + " -> " + ku1[1] + ")");
+        Check(near(ku1[0] / ku0[0], 1.25f, 0.01f) && near(ku1[1] - ku0[1], 0.4f, 0.01f), "Heavy Weight: the Slam is 25% wider and stuns 0.4 s longer (" + ku0[0] + " px, " + ku0[1] + " s -> " + ku1[0] + ", " + ku1[1] + ")");
 
         Func<int, float> bospin = n => { arm(WeaponId.BoStaff, "Iron Bo", n); me.BoStep = 2; fireN(); float d = swings().Max(x => x.Dmg); swings().Clear(); return d; };
         float bo0 = bospin(0), bo1 = bospin(1);

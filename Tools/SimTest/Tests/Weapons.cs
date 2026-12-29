@@ -984,8 +984,8 @@ static partial class Program
                 }
                 if (w.Id == WeaponId.Kusarigama)
                 {
-                    // The weight is state, not an effect: the aim line shows how far it is thrown (Game.KusariReachOf).
-                    if (Math.Abs(range - g.KusariReachOf(me)) < 0.5f) pass++; else off.Add(w.Name + (extra > 0 ? " +2" : "") + " (throws " + g.KusariReachOf(me).ToString("0") + " vs " + range.ToString("0") + ")");
+                    // Its pieces are state, not effects: the aim line shows how far the next one reaches (Game.KusariReachOf), the Cut first.
+                    if (Math.Abs(range - g.KusariCutFar(me)) < 0.5f) pass++; else off.Add(w.Name + (extra > 0 ? " +2" : "") + " (cuts " + g.KusariCutFar(me).ToString("0") + " vs " + range.ToString("0") + ")");
                     continue;
                 }
                 if (w.Id == WeaponId.OutOfAmmo)

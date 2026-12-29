@@ -39,7 +39,7 @@ hivecenser|show|HiveCenser|0.2|2.6|0,0|ChitinHp=30
 bostaff|show|BoStaff|0.2|2.6|0,0|BoStep=2
 katana|show|Katana|0.2|2.6|0,0|KatanaNext=3
 knuckles|show|ArcKnuckles|0.2|2.4|30,0|KnuckleStep=3;KnuckleHooked=1;KnuckleTarget=foe
-kusarigama|show|Kusarigama|0.3|2.2|20,0|KusariWhirl=1;KusariHeld=1
+kusarigama|show|Kusarigama|0.3|2.2|20,0|KusariMove=6;KusariT=0.4
 nodachi|show|Nodachi|0.2|2.6|0,0|
 nunchaku|show|Nunchaku|0.2|2.6|0,0|Combo=2
 windmill|show|Nunchaku|0.2|2.6|0,0|NunGuard=1;NunSwats=5

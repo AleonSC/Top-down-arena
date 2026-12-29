@@ -111,7 +111,7 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 
 | Weapon | Role | Interval | Damage | Speed x life | Reach | Sim DPS | What it does |
 |---|---|---|---|---|---|---|---|
-| Kusarigama | Tank | 0.55 s | 26 | - | 280 | 37 | Primary Fire: Cut with the sickle, then throw the weight to drag an enemy to you.  Alternative Fire: Whirl the weight around you, pulling enemies in. |
+| Kusarigama | Tank | 0.55 s | 26 | - | 200 | 37 | Primary Fire: Two cuts, the sickle thrown out, the weight slammed down, then a leaping chop.  Alternative Fire: Dragnet: haul everyone in front of you to your feet. |
 | Bo Staff | Tank | 0.47 s | 16 | - | 105 | 48 | Primary Fire: A three-swing staff combo that cuts small bullets.  Alternative Fire: Shove a wall of staff ahead of you. |
 | Fuma Shuriken | Tank | 0.7 s | 39 | - | - | 109 | Primary Fire: A giant star thrown in a loop that cuts everything both ways.  Alternative Fire: Switch to the Orbit stance: the star circles you, cutting small shots, and Fire lashes it out. |
 | Nodachi | Tank | 0.3 s | 20 | - | 150 | 52 | Primary Fire: A tall katana with two five-step combo stances: wide sweeps, or fast jabs that block.  Alternative Fire: Switch stance. |

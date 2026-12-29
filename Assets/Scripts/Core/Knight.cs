@@ -29,6 +29,7 @@ namespace Arena
         public float HalfWidth;       // > 0: hits a rectangle this wide either side of the aim line, out to Reach (Lance), not an arc
         public bool NoCut;            // doesn't cut bullets (the Ninja's Kusarigama: a chain, not a blade)
         public bool Deflect;          // bats enemy bullets in the arc back as your own (the Quarterstaff: it parries as it swings)
+        public byte Kusari;           // a Kusarigama piece (Game.KusariCut ...; Kusarigama.cs): its sparks, and the parry takes back one still winding up
         public float Bleed;           // each hit bleeds for this much of its damage per second (Bear Totem)
         public float ClawSide;        // != 0: a bear-claw swipe, drawn as claw marks raking this way (+1 / -1)
         public bool LaunchAgain;      // throws up even what's in the air or only just down (the Bear Totem's Bear Rush)
@@ -461,6 +462,8 @@ namespace Arena
                 }
                 if (s.Launch > 0f)
                     Launch(e, s.Launch, (s.TwinKind >= 4 || s.LaunchAgain) && e.Stand == null);  // up in the air (Launch.cs), after its own damage; the Twin Blades' last two keep up what their Low Reaper tripped, a Bear Rush's uppercut takes anything
+                if (s.Kusari > 0)
+                    BroadcastFx(FxKind.KusariHit, e.Pos, e.Pos + V2.FromAngle(s.Aim + (s.Kusari == KusariCut ? -1.2f : s.Kusari == KusariBackhand ? 1.2f : 0f)), KusariColor, s.Heavy ? 1.2f : 0.8f, 0.5f, Sfx.None);
                 if (s.LanceKind > 0)  // a Lance step: drives straight ahead (the sweep bats along its swing), sparks, and arms Impact (Lance.cs)
                 {
                     V2 away = (e.Pos - origin).Normalized(), kd = LanceKnockDir(s, away, dir);

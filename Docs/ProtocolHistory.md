@@ -5,6 +5,7 @@ One line per bump, newest first. When you bump `Session.ProtocolVersion`, add yo
 Before bumping, `git fetch origin main` and take main's number + 1, so two sessions don't ship the same number.
 New ids and cards need no bump (Session.IdsHash covers them): only a change to what is read or written does.
 
+- 644: the Kusarigama (Core/Kusarigama.cs): a player's part of it is `KusariMove` (byte), `KusariT`, `KusariRate`, `KusariAim`, `KusariFar` (floats) and `KusariStep` (byte); `HookId`, `HookT` and the whirl's fields are gone.
 - 643: the Blood Brawler (Core/BloodBrawlerPuppet.cs): a player's part of it is, after `BsT`, `PuppetT` (float), `PuppetSrc` (int), `PuppetTurns` (byte), `PuppetArc` (float), `PuppetFrom` and `PuppetTo` (vectors); the grip's `GripT`, `GripSrc`, `GripN` and `GripBound` are gone.
 - 642: the lobby's old Hangout room is gone: `Msg.LobbyMove`, `LobbyPos`, `LobbyFire`, `LobbyShot` and `LobbyAbility` (Practice, `Msg.HangoutOpen`, is untouched).
 - 641: the Frost Lance (Core/Winterfall.cs): a `Winterfall` zone ends with where it was thrown from (vec); a player's `FlZeroT` and `FlZeroCd` (floats) are gone, `FlRime` stays.

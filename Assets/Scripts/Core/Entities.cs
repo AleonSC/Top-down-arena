@@ -159,6 +159,7 @@ namespace Arena
         KnuckleArc,
         KnuckleHit,
         KnuckleSlam,
+        KusariHit,
         LanceHit,
         LanceHook,
         LanceImpact,
@@ -763,9 +764,9 @@ namespace Arena
         KnuckleThrow,  // The Haymaker's swing. Sent.
         KnuckleUpper,
         KusariCut,
+        KusariSlam,
         KusariSnap,
         KusariThrow,
-        KusariWhirl,
         LanceBreach,
         LanceFizzle,
         LanceGather,
@@ -1369,15 +1370,11 @@ namespace Arena
         public float ShoveCd;                         // host: the Bo Staff's shove cools down for this long
         public float KatanaIdle, KatanaDashCd;      // host (Katana): time since the last move (the combo starts over after a while); until the next dash
         public float PreyT, PackT;                    // host: until the mark fades; the window for every wolf to bite
-        public int HookId;                            // Kusarigama: the enemy the weight was thrown at, 0 for a miss (replicated; Kusarigama.cs)
-        public float HookT;                           //   the throw plays for this much longer, KusariThrowTime down to 0 (replicated)
-        public byte KusariStep;                       // Kusarigama: which piece of the combo landed last, 0 none, 1 the sickle cut, 2 the weight throw (replicated, drawn as pips behind you)
-        public float KusariAim;                       // Kusarigama: the angle the weight was thrown along (replicated)
-        public bool KusariWhirl;                      // Kusarigama: the weapon-action key is held, the weight circles you (replicated; you move slowly and can't swing)
-        public float KusariHeld, KusariAng;           //   how long it has whirled, and where the weight is on its circle (replicated)
-        public float KusariGap, KusariLock;           // host: seconds since the last piece; seconds before the whirl can start again
-        public float KusariDmg, KusariD0;             // host: the throw's damage; how far its target was from you when it landed
-        public bool KusariHit;                        // host: the throw landed and is dragging its target in
+        public byte KusariMove, KusariStep;           // Kusarigama: what's playing (Game.KusariCut ... KusariDragnet, 0 none), and the string's last piece (replicated; Kusarigama.cs)
+        public float KusariT, KusariRate = 1f, KusariAim;  //   how far into it (s at its own speed), how fast it plays, the way it was aimed (replicated)
+        public float KusariFar;                       //   how far out the Slam lands, or how far the Chop leaps (replicated)
+        public float KusariGap, KusariLock;           // host: seconds since the last piece was over (below 0 while it holds Fire); seconds before the next Dragnet
+        public readonly System.Collections.Generic.List<Game.KusariCaught> KusariNet = new System.Collections.Generic.List<Game.KusariCaught>();  // host: who the Dragnet has
         // The Fuma Shuriken's Orbit stance (FumaOrbit.cs; Docs/FumaRework.md). Replicated: the stance (0 Throw, 1 Orbit); the move under
         // way (0 circling, 1/2 a Lash either way, 3 the Cyclone) and the next one (0-2); stars circling; stolen stars; the stance's clock,
         // and the orbit's anchor (angle FumaAng0 at clock FumaClk0, turning FumaSpin radians a second) so every screen works out the same
@@ -1932,7 +1929,7 @@ namespace Arena
         public float FlourishAt, StaticIdleT;  // host: Flourish's last hit (RunTime); Static Charge: seconds without firing (BossPerks2.cs)
         public readonly AbilitySlot[] Slots = { new AbilitySlot(), new AbilitySlot(), new AbilitySlot(), new AbilitySlot(), new AbilitySlot() };  // Upgrades.SlotCount
 
-        public float Speed => Def.Speed * Stats.SpeedMult * Game.MomentumMult(this) * Defs.KitSpeedMult(Kit) * (AdrenalineT > 0f ? Game.AdrenalineSpeed : 1f) * (OverchargeT > 0f ? Game.OverchargeMove : 1f) * (Game.Supplied(this) ? Game.SupplyMove : 1f) * Game.GustMult(GustT) * (DashT > 0f ? Game.HealDashSpeed : 1f) * (SwiftT > 0f ? Game.HolySwiftMult : 1f) * (CaltropT > 0f ? Game.CaltropSpeed : 1f) * (HarvestHold > 0f ? Game.HarvestSlow : 1f) * (RepelPull ? Game.RepelPullSelfSlow : 1f) * (RapierGuard ? Game.RapierStanceSlow : 1f) * (KusariWhirl ? Game.KusariWhirlSlow : 1f) * (NunGuard ? Game.NunGuardSlow : 1f) * (NodStance == 1 && Weapon.Id == WeaponId.Nodachi ? Game.NodGuardSlow : 1f) * (VgStance == 1 && Weapon.Id == WeaponId.Vowguard ? Game.VgSanctSlow : 1f) * (JuggT > 0f ? Game.JuggSlow : 1f) * Game.ColSpeed(this) * Game.GolSpeed(this) * Game.SpSpeed(this) * Game.BoltSpeed(this) * Game.GlvSpeed(this) * Game.ExcSpeed(this) * Game.RodentSpeed(this) * Game.RavagerSpeed(this) * Game.BoilSpeedMult(this) * (TankT > 0f ? Game.TankSlow : 1f) * (Game.RocketOn(this) ? Game.RocketSlow : 1f) * (Game.FoamOn(this) ? Game.FoamSlow : 1f) * (WcTempestT > 0f ? Game.TempestSlow : 1f) * (TitheClock > 0f ? Game.TitheSlow : 1f) * (BbBrace ? Game.BraceSlow : 1f) * (HbRend ? Game.RendSlow : 1f) * (ShardGuard ? Game.ShardGuardSlow : 1f) * (TpLaserT > 0f ? Game.TpLaserSlow : 1f) * (Game.EnergyDrinkOn(this) ? Game.EnergySpeed : 1f) * (PvpSlowT > 0f ? PvpSlowMult : 1f) * Game.FpSpeed(this) * Game.ApSpeed(this) * Game.SacSpeedOf(this) * Game.StaticRushSpeed(this) * Game.EyeSpeed(this) * (TtCharging ? Game.TtChargeSlow : 1f) * (TtTailT > 0f ? Game.TtTailSpeed : 1f) * Game.CrMoveMult(this) * Game.OmSpeed(this);
+        public float Speed => Def.Speed * Stats.SpeedMult * Game.MomentumMult(this) * Defs.KitSpeedMult(Kit) * (AdrenalineT > 0f ? Game.AdrenalineSpeed : 1f) * (OverchargeT > 0f ? Game.OverchargeMove : 1f) * (Game.Supplied(this) ? Game.SupplyMove : 1f) * Game.GustMult(GustT) * (DashT > 0f ? Game.HealDashSpeed : 1f) * (SwiftT > 0f ? Game.HolySwiftMult : 1f) * (CaltropT > 0f ? Game.CaltropSpeed : 1f) * (HarvestHold > 0f ? Game.HarvestSlow : 1f) * (RepelPull ? Game.RepelPullSelfSlow : 1f) * (RapierGuard ? Game.RapierStanceSlow : 1f) * (NunGuard ? Game.NunGuardSlow : 1f) * (NodStance == 1 && Weapon.Id == WeaponId.Nodachi ? Game.NodGuardSlow : 1f) * (VgStance == 1 && Weapon.Id == WeaponId.Vowguard ? Game.VgSanctSlow : 1f) * (JuggT > 0f ? Game.JuggSlow : 1f) * Game.ColSpeed(this) * Game.GolSpeed(this) * Game.SpSpeed(this) * Game.BoltSpeed(this) * Game.GlvSpeed(this) * Game.ExcSpeed(this) * Game.RodentSpeed(this) * Game.RavagerSpeed(this) * Game.BoilSpeedMult(this) * (TankT > 0f ? Game.TankSlow : 1f) * (Game.RocketOn(this) ? Game.RocketSlow : 1f) * (Game.FoamOn(this) ? Game.FoamSlow : 1f) * (WcTempestT > 0f ? Game.TempestSlow : 1f) * (TitheClock > 0f ? Game.TitheSlow : 1f) * (BbBrace ? Game.BraceSlow : 1f) * (HbRend ? Game.RendSlow : 1f) * (ShardGuard ? Game.ShardGuardSlow : 1f) * (TpLaserT > 0f ? Game.TpLaserSlow : 1f) * (Game.EnergyDrinkOn(this) ? Game.EnergySpeed : 1f) * (PvpSlowT > 0f ? PvpSlowMult : 1f) * Game.FpSpeed(this) * Game.ApSpeed(this) * Game.SacSpeedOf(this) * Game.StaticRushSpeed(this) * Game.EyeSpeed(this) * (TtCharging ? Game.TtChargeSlow : 1f) * (TtTailT > 0f ? Game.TtTailSpeed : 1f) * Game.CrMoveMult(this) * Game.OmSpeed(this);
         public float BarrierRadius => Game.BarrierRadius * Stats.BarrierRadiusMult;
         public float AuraRange => Game.AuraRange * Stats.AuraRangeMult;
     }
@@ -2090,7 +2087,6 @@ namespace Arena
         public byte BlastStacks;             // Blood Blast stacks on it, up to Game.BlastStackMax: its blood heals BlastOwner when it dies (replicated, with the owner; BloodBlast.cs)
         public int BlastOwner, BlastPress;   // the player whose stacks they are (replicated); host: the last press that stacked it
         public int BleedStacks;              // bleed stacks on it from any source, up to five (KitWeapons.cs); a Needle Swarm cut that fills them bursts it (Hemomancer.cs NeedleBleed); replicated, drawn as drops
-        public float KusariCd;               // host: the Kusarigama's whirl can hit it again after this long
         public float Suppress;               // host: the Riot Repeater's suppression, 0 to SuppressMax (slows its shooting)
         public bool Suppressed;              // replicated, for drawing
         public float PoisonT, PoisonDps;     // host: Senbon Seekers' poison (stacking)
@@ -2319,6 +2315,6 @@ namespace Arena
         public bool Dodge;         // pressed: dodge (Ctrl or a double tap of a movement key; Dodge.cs); this machine only
         public bool DodgeHeld;     // held: the key that started the dodge is still down (keep holding to sprint; Dodge.cs); this machine only
         public bool SwapWeapon;    // pressed: a second-slot Calling's Swap weapon key (SoldierCallings.cs); this machine only
-        public bool WeaponAction;  // held: your weapon's secondary (Dragon Fang blink, Twin Blades lunge, Shuriken recall, Bo Staff vault, Kusarigama whirl); this machine only
+        public bool WeaponAction;  // held: your weapon's secondary (Dragon Fang blink, Twin Blades lunge, Shuriken recall, Bo Staff shove, Kusarigama Dragnet); this machine only
     }
 }

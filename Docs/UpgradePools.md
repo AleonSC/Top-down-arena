@@ -188,7 +188,7 @@ One Rare card per Ninja weapon (`Weapons = { that weapon }`, `MaxStacks = 2`), o
 
 | Weapon | Card | Effect (per stack) |
 |---|---|---|
-| Kusarigama | Heavy Weight | The thrown weight flies 25% farther and stuns 0.4 s longer |
+| Kusarigama | Heavy Weight | The Slam is 25% wider and stuns 0.4 s longer |
 | Bo Staff | Iron Bo | The staff shove knocks 40% farther, and the full spin hits 30% harder |
 | Fuma Shuriken | Long Loop | The thrown loop reaches 20% farther, and the Orbit circle is 20% wider |
 | Acupuncture Needles | Potent Dose | Each needle heals 30% more, and Bloodletting bleeds 30% harder |
@@ -200,7 +200,7 @@ One Rare card per Ninja weapon (`Weapons = { that weapon }`, `MaxStacks = 2`), o
 | Nunchaku | Iron Links | The Twin Windmill's discs are 25% wider, and each shot they swat adds 2 more to the Twin Counter |
 | Nodachi | Tamahagane | The sweeps and Tenchi's ring reach 15% farther, and Mamori's jabs block shots in a 30° wider cone |
 
-Built (owner approved all nine): in `Game.NinjaCards`. Hooks: `StartKusariThrow` (reach) and `KusariImpact` (stun),
+Built (owner approved all nine): in `Game.NinjaCards`. Hooks: `KusariSlamR` (width) and the Slam's `Swing.Stun`,
 the Bo Staff's shove push (`BoStaff.cs`) and full spin, the Fuma throw's starting speed (the oval scales with it) and
 `Game.FumaR` (the Orbit circle, Reversal ring and its look in `FumaLook.cs`), `DoseAlly` / `PoisonHit`
 (`DoseMultOf`), the Spirit Fan's reach and `HealAlly`, `BurstWard` (radius, heal reach, heal), `StarStuck` /

@@ -16,7 +16,7 @@ namespace Arena
         PathOffer, PathChosen, PathPatch,  // divergent paths: the two on offer; the one the host took (Paths.cs)
         Teleport,  // host -> all: a player is moved (the Ninja's Substitution); only that player's own game applies it
         Shop, ShopGift,  // the Bazaar: a player's shop action (client -> host); gold given to a teammate (host -> all) (Shop.cs)
-        WeaponDash,  // client -> host: a weapon moved its player (the Bo Staff's vault, the Kusarigama's whirl; Ninja.cs)
+        WeaponDash,  // client -> host: a weapon moved its player (the Bo Staff's vault, the Kusarigama's Dragnet; Ninja.cs)
         ReverseEnemyBullets,  // host -> all: the Singularity's white hole turns every enemy bullet round (Singularity.cs)
         Record,      // host -> all: a boss beaten, the run ended, or a resumed run's state, for each player's profile (RunSaves.cs)
         SeatRequest, // client -> host: the saved seat this player wants when continuing a run (Session.cs)
@@ -146,7 +146,7 @@ namespace Arena
         /// Bump this whenever the layout of the messages the two games send each other changes (a field read or written).
         /// Players on different versions can't play together; the host turns them away with a message. New ids and cards
         /// need no bump: `IdsHash` tells two builds with different ones apart by itself.
-        public const int ProtocolVersion = 643;  // history: Docs/ProtocolHistory.md
+        public const int ProtocolVersion = 644;  // history: Docs/ProtocolHistory.md
 
         static int idsHash;
 

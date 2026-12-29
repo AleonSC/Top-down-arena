@@ -31,7 +31,7 @@ The Katana keeps its own moves ([`KatanaMoves3D.md`](KatanaMoves3D.md)); a Ninja
 
   | | |
   |---|---|
-  | Kusarigama | rooted, swings the chain overhead with its hips against it, then yanks it down onto a knee |
+  | Kusarigama | Dragnet: both arms flung wide, then sat right back on the chain (`KusariMoves.cs`) |
   | Bo Staff | sinks back, then a long low lunge behind the bar, both hands on it |
   | Fuma Shuriken | flings the star up off a turn, leads it round with a hand, snatches it back |
   | Nodachi | flicks the blade clean and raises it by the ear, side on; swings it overhead on the way out |

@@ -48,87 +48,104 @@ static partial class Program
         Action<int, float> place = (id, x) => { var q = (id == 1 ? host : client).Game.Me; q.Pos = q.Disp = new V2(x, 450f); };
         clear(); run(0.3f);
 
-        // Kusarigama combo: a sickle cut, then the weight throw. It bites the first enemy in its lane (not the one behind), stuns it and
-        // drags it to your feet, where the next cut lands on it.
+        // Kusarigama string: five presses (held, it runs on). Cut and Backhand in reach, Out once each down a line, Slam a crater that stuns and throws up, Chop a leap onto it.
         place(1, 400f); run(0.2f);
-        var front = dummy(new V2(600f, 450f));
-        var behind = dummy(new V2(650f, 450f));
-        V2 frontAt = front.Pos, behindAt = behind.Pos;
-        front.Speed = behind.Speed = 0f;
-        Action pinBehind = () => { behind.Pos = behindAt; front.FireT = behind.FireT = 99f; };
-        float hitOnThrow = -1f, behindOnThrow = -1f, maxStun = 0f, nearest = 1e9f, hitAfterCut = 0f;
-        bool sawCut = false, sawThrow = false, clientSawThrow = false, clientSawStep = false;
-        for (int f = 0; f < 130; f++)
+        hp.FireCd = 0f;
+        var nigh = dummy(new V2(480f, 450f)); var line = dummy(new V2(565f, 450f)); var aside_ = dummy(new V2(565f, 620f));
+        var toss = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Grunt, new V2(570f, 400f), 0f, 0, false }); toss.Hp = toss.MaxHp = 1e6f; keep.Add(toss);
+        var spots = new Dictionary<Enemy, V2>(); foreach (var e in keep) spots[e] = e.Pos;
+        var hurt = new float[7]; var lineHurt = new float[7]; var asideHurt = 0f; bool tossed = false, iced = false; int clientSaw = 0;
+        Func<PlayerInput, bool> kframe = inp =>
         {
-            host.Poll(); g.FixedStep(dt, new PlayerInput { Fire = true, AimAt = frontAt }); g.Update(dt);
+            float n0 = nigh.Hp, l0 = line.Hp, a0 = aside_.Hp;
+            host.Poll(); g.FixedStep(dt, inp); g.Update(dt);
             client.Poll(); client.Game.FixedStep(dt, new PlayerInput()); client.Game.Update(dt);
-            clear(); pinBehind();
-            sawCut |= hp.KusariStep == 1;
-            sawThrow |= hp.KusariStep == 2;
-            if (hitOnThrow < 0f && hp.KusariHit) { hitOnThrow = front.MaxHp - front.Hp; behindOnThrow = behind.MaxHp - behind.Hp; }
-            clientSawThrow |= client.Game.Players[1].HookId == front.Id && client.Game.Players[1].HookT > 0f;
-            clientSawStep |= client.Game.Players[1].KusariStep == 2;
-            maxStun = Math.Max(maxStun, front.FrozenT);
-            if (hp.HookT <= 0f && hitOnThrow >= 0f) nearest = Math.Min(nearest, front.Pos.DistanceTo(hp.Pos));
-        }
-        float totalHit = front.MaxHp - front.Hp;
-        hitAfterCut = totalHit - hitOnThrow;
-        Console.WriteLine("  kusarigama: throw hit {0:0.0} (behind it {1:0.0}); dragged to {2:0} px; next cut brought it to {3:0.0}; stunned {4:0.00} s; client saw the throw {5}",
-            hitOnThrow, behindOnThrow, nearest, totalHit, maxStun, clientSawThrow && clientSawStep);
-        Check(sawCut && sawThrow && hitOnThrow > 30f && behindOnThrow == 0f && clientSawThrow && clientSawStep, "the Kusarigama cuts, then throws the weight at the first enemy in its lane (not the one behind it), and everyone sees it");
-        Check(nearest < front.Radius + hp.Def.BodyR + Game.KusariDragStop + 8f && maxStun > 0.3f, "the thrown weight stuns what it bites and drags it to your feet");
-        Check(hitAfterCut > 10f, "the sickle cut that follows lands on the dragged enemy");
-
-        // Kusarigama whirl: hold the weapon-action key and the weight circles you, dragging near enemies in and cutting what it sweeps;
-        // let go and the chain snaps in (a stunning shockwave), then it has to cool down.
-        front.Hp = behind.Hp = 0f; keep.Remove(front); keep.Remove(behind);
-        clear(); run(0.2f);
-        place(1, 500f);
-        hp.KusariLock = 0f; hp.FireCd = 0f; hp.KusariStep = 0;
-        V2 spot = hp.Pos;
-        var w1 = dummy(spot + new V2(150f, 0f)); var w2 = dummy(spot + new V2(0f, -170f)); var w3 = dummy(spot + new V2(390f, 0f));  // two inside the pull's 200 px, one outside
-        V2 w3at = w3.Pos;
-        w1.Speed = w2.Speed = w3.Speed = 0f;
-        float baseSpeed = hp.Speed, slowest = 1f, w1Near = 1e9f, w2Near = 1e9f, w3Moved = 0f, stunAfter = 0f, whirlDmg = 0f;
-        bool clientSawWhirl = false, fired = false;
-        int swings0 = hp.SwingCount;
-        Func<bool, V2, bool> frame = (held, aimPt) =>
-        {
-            host.Poll(); g.FixedStep(dt, new PlayerInput { WeaponAction = held, AimAt = aimPt }); g.Update(dt);
-            client.Poll(); client.Game.FixedStep(dt, new PlayerInput()); client.Game.Update(dt);
-            clear(); w3.FireT = w1.FireT = w2.FireT = 99f;
+            clear();
+            foreach (var e in keep) e.FireT = 99f;
+            hurt[hp.KusariMove] += n0 - nigh.Hp; lineHurt[hp.KusariMove] += l0 - line.Hp; asideHurt += a0 - aside_.Hp;
+            clientSaw |= 1 << client.Game.Players[1].KusariMove;
             return true;
         };
-        for (int f = 0; f < 100; f++)
+        Action pinned = () => { foreach (var q in spots) if (q.Key.AirT <= 0f) q.Key.Pos = q.Value; };
+        var order = new List<int>(); float x0 = hp.Pos.X, xChop = 0f, slamStun = 0f;
+        for (int f = 0; f < 125; f++)
         {
-            frame(true, spot + new V2(300f, 0f));
-            slowest = Math.Min(slowest, hp.Speed / baseSpeed);
-            w1Near = Math.Min(w1Near, w1.Pos.DistanceTo(hp.Pos));
-            w2Near = Math.Min(w2Near, w2.Pos.DistanceTo(hp.Pos));
-            w3Moved = Math.Max(w3Moved, w3.Pos.DistanceTo(w3at));
-            clientSawWhirl |= client.Game.Players[1].KusariWhirl;
-            fired |= hp.SwingCount > swings0;
+            pinned();
+            kframe(new PlayerInput { Fire = true, AimAt = hp.Pos + new V2(300f, 0f) });
+            if (hp.KusariMove != 0 && (order.Count == 0 || order[order.Count - 1] != hp.KusariMove)) order.Add(hp.KusariMove);
+            if (hp.KusariMove == Game.KusariSlam) xChop = hp.Pos.X;
+            tossed |= Game.Airborne(toss);
+            if (hp.KusariMove == Game.KusariSlam) slamStun = Math.Max(slamStun, line.StunT);
+            iced |= Game.IceFrozen(line) || Game.IceFrozen(nigh);
         }
-        whirlDmg = (w1.MaxHp - w1.Hp) + (w2.MaxHp - w2.Hp);
-        bool whirlingAtEnd = hp.KusariWhirl;
-        float beforeSnap = whirlDmg;
-        for (int f = 0; f < 30; f++)
+        Console.WriteLine("  kusarigama string {0}: on the near one {1}, on the line {2}; stepped {3:0} px, leapt {4:0}; stun {5:0.00}", string.Join(" ", order), string.Join(" ", hurt.Select(h => h.ToString("0"))), string.Join(" ", lineHurt.Select(h => h.ToString("0"))), xChop - x0, hp.Pos.X - xChop, slamStun);
+        Check(string.Join("", order).StartsWith("12345"), "the Kusarigama's string runs Cut, Backhand, Out, Slam, Chop");
+        Check(hurt[1] > 10f && hurt[2] > 10f && lineHurt[1] == 0f && lineHurt[3] > 12f && lineHurt[3] < 25f && asideHurt == 0f, "the cuts land in reach; the thrown sickle hits everyone in its line once, and nobody beside it");
+        Check(lineHurt[4] > 30f && slamStun > 0.35f && tossed && !iced && lineHurt[5] > 25f, "the Slam stuns (no ice) and throws up what it lands on, and the Chop hits them in the crater");
+        Check(xChop - x0 > 20f && xChop - x0 < 36f && hp.Pos.X - xChop > 55f && hp.Pos.X - xChop < 110f, "the cuts step you in and the Chop leaps 70 px");
+        Check((clientSaw & 62) == 62, "everyone sees every piece");
+        for (int f = 0; f < 90; f++) kframe(new PlayerInput { AimAt = hp.Pos + new V2(300f, 0f) });
+        Check(hp.KusariMove == 0 && hp.KusariStep == 0, "left alone, the string starts over");
+
+        // The Slam lands where you aim (60 to 150 px out), and the Chop leaps no farther than that takes: both hit an enemy right next to you.
+        var close = new float[7]; float closeX = 0f;
+        place(1, 400f); hp.FireCd = 0f; hp.KusariGap = 5f; run(0.1f);
+        for (int f = 0; f < 130; f++)
         {
-            frame(false, spot + new V2(300f, 0f));
-            stunAfter = Math.Max(stunAfter, Math.Max(w1.FrozenT, w2.FrozenT));
+            V2 by = hp.Pos + new V2(nigh.Radius + hp.Def.BodyR + 6f, 0f); nigh.Pos = nigh.AirT > 0f ? nigh.Pos : by; line.Pos = new V2(900f, 700f);
+            float was = nigh.Hp; byte move = hp.KusariMove;
+            if (move == Game.KusariSlam) closeX = hp.Pos.X;
+            kframe(new PlayerInput { Fire = true, AimAt = nigh.Pos });
+            close[hp.KusariMove] += was - nigh.Hp;
+            if (move == Game.KusariChop && hp.KusariMove == Game.KusariCut) break;
         }
-        float snapDmg = (w1.MaxHp - w1.Hp) + (w2.MaxHp - w2.Hp) - beforeSnap;
-        for (int f = 0; f < 40; f++)
-            frame(true, spot + new V2(300f, 0f));  // pressed again straight away: still cooling down
-        bool refused = !hp.KusariWhirl && hp.KusariLock > 0f;
-        Console.WriteLine("  kusarigama whirl: pulled the near ones to {0:0} and {1:0} px, the far one moved {2:0}; speed {3:0%}; chain hits {4:0.0}; snap {5:0.0}, stun {6:0.00} s; client saw it {7}; cools down {8}",
-            w1Near, w2Near, w3Moved, slowest, beforeSnap, snapDmg, stunAfter, clientSawWhirl, refused);
-        Check(w1Near < 90f && w2Near < 90f && w3Moved < 1f, "a Kusarigama whirl pulls enemies within 200 px close to you and leaves the ones beyond");
-        Check(beforeSnap > 20f && whirlingAtEnd && clientSawWhirl && !fired, "the whirling chain cuts what it sweeps, you can't swing meanwhile, and everyone sees it");
-        Check(slowest < 0.6f && slowest > 0.5f, "you move at 55% speed while whirling");
-        Check(snapDmg > 20f && stunAfter > 0.4f, "letting go snaps the chain in: a stunning shockwave");
-        Check(refused, "the whirl has to cool down before it starts again");
-        w1.Hp = w2.Hp = w3.Hp = 0f; keep.Remove(w1); keep.Remove(w2); keep.Remove(w3);
+        Console.WriteLine("  on an enemy right next to you: " + string.Join(" ", close.Select(h => h.ToString("0"))) + ", leapt " + (hp.Pos.X - closeX).ToString("0"));
+        Check(close[4] > 40f && close[5] > 35f && hp.Pos.X - closeX < 25f, "aimed at an enemy next to you, the Slam and the Chop both land on it and you don't leap past");
+
+        // A parry takes back the piece still on its way, whichever it is, and the string starts over at once.
+        bool allBack = true, allOver = true, stopped = true;
+        for (int piece = Game.KusariCut; piece <= Game.KusariDragnet; piece++)
+        {
+            place(1, 400f); hp.StunT = 0f; hp.ParryBroken = 0f; hp.ParryHp = 100f; hp.FireCd = 0f; hp.KusariLock = 0f; hp.KusariGap = 0f; hp.KusariStep = piece == Game.KusariDragnet ? (byte)0 : (byte)(piece - 1);
+            pinned();
+            kframe(new PlayerInput { Fire = piece != Game.KusariDragnet, WeaponAction = piece == Game.KusariDragnet, AimAt = hp.Pos + new V2(300f, 0f) });
+            bool began = hp.KusariMove == piece;
+            int wait = piece == Game.KusariChop ? 8 : piece == Game.KusariSlam || piece == Game.KusariDragnet ? 14 : 2;
+            for (int f = 0; f < wait; f++) { pinned(); kframe(new PlayerInput { AimAt = hp.Pos + new V2(300f, 0f) }); }
+            float hpNear = nigh.Hp, hpLine = line.Hp, xAt = 0f;
+            for (int f = 0; f < 30; f++) { pinned(); kframe(new PlayerInput { Parry = true, AimAt = hp.Pos + new V2(300f, 0f) }); if (f == 2) { xAt = hp.Pos.X; allOver &= hp.KusariMove == 0 && hp.KusariStep == 0 && hp.FireCd <= 0f && hp.KusariLock <= 0f; } }
+            if (!began || nigh.Hp != hpNear || line.Hp != hpLine) { allBack = false; Console.WriteLine("  piece " + piece + " began " + began + ", landed " + (hpNear - nigh.Hp) + " / " + (hpLine - line.Hp)); }
+            stopped &= Math.Abs(hp.Pos.X - xAt) < 1f && hp.Pos.X < 460f;
+            for (int f = 0; f < 6; f++) kframe(new PlayerInput { AimAt = hp.Pos + new V2(300f, 0f) });
+        }
+        Check(allBack, "a parry takes back a Kusarigama piece that hasn't landed, any of the five and Dragnet");
+        Check(allOver && stopped, "... the string starts over with no wait, the Chop's leap stops on the way, and a Dragnet that caught nobody costs no cooldown");
+
+        // Dragnet: everyone in the cone is hurt, stunned and hauled to your feet; a Heavy takes the damage but stays, and who's outside isn't touched.
+        foreach (var e in new[] { nigh, line, aside_, toss }) { e.Hp = 0f; keep.Remove(e); }
+        clear(); run(0.3f); place(1, 500f);
+        hp.KusariLock = 0f; hp.FireCd = 0f;
+        Func<EnemyType, V2, Enemy> foe = (type, at) => { var e = (Enemy)spawn.Invoke(g, new object[] { type, at, 0f, 0, false }); e.Hp = e.MaxHp = 1e6f; keep.Add(e); return e; };
+        var c1 = foe(EnemyType.Grunt, hp.Pos + new V2(200f, 60f)); var c2 = foe(EnemyType.Grunt, hp.Pos + new V2(150f, -80f)); var heavy = foe(EnemyType.Thunderhead, hp.Pos + new V2(190f, 0f));
+        var outside = foe(EnemyType.Grunt, hp.Pos + new V2(0f, -150f)); var far_ = foe(EnemyType.Grunt, hp.Pos + new V2(330f, 0f));
+        V2 heavyAt = heavy.Pos; float stunned = 0f; bool ice = false, sawNet = false;
+        foreach (var e in keep) e.FrozenT = e.StunT = 0f;
+        for (int f = 0; f < 50; f++)
+        {
+            foreach (var e in new[] { heavy, outside, far_ }) if (e.StunT <= 0f) { e.Speed = 0f; }
+            c1.Speed = c2.Speed = 0f;
+            kframe(new PlayerInput { WeaponAction = f < 3, AimAt = hp.Pos + new V2(300f, 0f) });
+            sawNet |= client.Game.Players[1].KusariMove == Game.KusariDragnet;
+            stunned = Math.Max(stunned, c1.StunT); ice |= Game.IceFrozen(c1) || Game.IceFrozen(c2);
+        }
+        float n1 = c1.Pos.DistanceTo(hp.Pos), n2 = c2.Pos.DistanceTo(hp.Pos), d1_ = 1e6f - c1.Hp;
+        Console.WriteLine("  dragnet: hauled to {0:0} and {1:0} px, {2:0} damage, stun {3:0.00}, the Heavy moved {4:0} and took {5:0}", n1, n2, d1_, stunned, heavy.Pos.DistanceTo(heavyAt), 1e6f - heavy.Hp);
+        Check(n1 < 110f && n2 < 110f && d1_ > 20f && d1_ < 45f && stunned > 0.8f && !ice && sawNet, "Dragnet hurts, stuns (no ice) and hauls in everyone in front of you, and everyone sees it");
+        Check(heavy.Pos.DistanceTo(heavyAt) < 15f && heavy.Hp < 1e6f && outside.Hp == 1e6f && far_.Hp == 1e6f, "a Heavy takes the damage but isn't hauled; nobody outside the cone is touched");
+        kframe(new PlayerInput { AimAt = hp.Pos + new V2(300f, 0f) }); for (int f = 0; f < 40; f++) kframe(new PlayerInput { AimAt = hp.Pos + new V2(300f, 0f) });
+        kframe(new PlayerInput { WeaponAction = true, AimAt = hp.Pos + new V2(300f, 0f) });
+        Check(hp.KusariMove != Game.KusariDragnet && hp.KusariLock > 4f, "Dragnet cools down for 7 s");
+        foreach (var e in new[] { c1, c2, heavy, outside, far_ }) { e.Hp = 0f; keep.Remove(e); }
         clear(); run(0.2f);
         var d1 = dummy(new V2(770f, 450f));
 
