@@ -56,10 +56,8 @@ namespace Arena
 
         void MeleeFlow(Player p)
         {
-            bool mock = false;
-            KusariMockOn(p, ref mock);
-            if (mock)
-                return;
+            if (KsOn(p))
+                return;  // (KusariMoves.cs)
             if (p.Weapon != null && FlowsHere(p.Weapon) && !p.Downed && !MeleeFlowOff && !KtOn(p) && !KnOn(p) && !BearOn(p) && !SmOn(p))
                 FlowPose(p);
         }

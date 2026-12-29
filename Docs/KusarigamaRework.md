@@ -1,15 +1,23 @@
 # Kusarigama rework
 
-**Status: picked, not built yet.** Fire: the owner's own string (below), its ending still to be chosen. Alt: Dragnet. The Whirl, its snap and the old drag throw are to be deleted (owner OK, Dec 29).
-Pick page: https://claude.ai/artifact/96bp8ZhUgQxSWbnwedfNZd. The clips are the game's own 3D drawing, acted out by `Tools/Preview/ShotKusari.cs` (`Tools/Preview/kusari.sh 1 string4 string5 dragnet`);
-the game's code only has empty hooks for it (`KusariMock...`, partial methods), to go when the moves are built.
+**Status: building** (owner's picks, Dec 29). Fire: Cut, Backhand, Out, Slam, Chop. Alt: Dragnet. The Whirl, its snap and the old drag throw are deleted (owner OK).
+Pick page: https://claude.ai/artifact/96bp8ZhUgQxSWbnwedfNZd.
 
-## The owner's string
+## The moves
 
-Cut 14 · Backhand 14 · Out 16 (the sickle thrown through a 200 px line, Twin Reaper's) · Slam 45 (the weight, 75 px, 150 px ahead, stun 0.5 s, Meteor's). Then one of:
+| Press | What | Damage | Holds Fire | Strikes at |
+|---|---|---|---|---|
+| 1 Cut | low, right to left, 144 degrees, 110 px | 14, stun 0.12 s | 0.30 s | 0.11 s |
+| 2 Backhand | back across, the same reach | 14, stun 0.12 s | 0.28 s | 0.07 s |
+| 3 Out | the sickle thrown through a 200 px line; it flies home by itself | 16 | 0.35 s | leaves at 0.11 s, 200 px by 0.28 s |
+| 4 Slam | the weight, up and down 150 px ahead, 75 px crater | 45, stun 0.5 s, thrown up | 0.65 s | 0.36 s |
+| 5 Chop | a leap of 70 px, then the sickle overhead, 60 px | 40, stun 0.3 s | 0.62 s | 0.23 s |
 
-- `string4`: it ends there, 89 in about 1.7 s, 52 DPS.
-- `string5`: a leap of 70 px onto the crater and the overhead Chop, 40 in 60 px: 129 in about 2.2 s, 59 DPS.
+129 in 2.2 s: 59 DPS. A press within 1 s goes on with the string. Dragnet (Alt, 7 s cooldown): both ends fly 240 px out, 100 degrees apart (leave at 0.19 s), the chain between them hauls
+everyone in it to your feet (0.50 to 0.72 s): 30, stun 0.6 s. Heavies and bosses take the damage but aren't moved.
+
+State (replicated): `KusariMove` (0 none, 1 to 5 the string, 6 Dragnet), `KusariT` (s into it, at its own speed) and `KusariAim`; `Core/Kusarigama.cs` plays it on the host and
+`Views/Models/KusariMoves.cs` draws body, weapon, chain, ink and blows from the same clock.
 
 ## Today
 

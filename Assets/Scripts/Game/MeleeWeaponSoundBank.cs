@@ -5,7 +5,7 @@ namespace Arena
     ///   Hammer*        Warhammer: a slow iron whoosh with the head's weight humming, the Millstone's whirl, the slam's thunk and anvil ring.
     ///   Quarterstaff*  a whippy wooden swish with a hollow knock; the jab's tock with a soft healing shimmer.
     ///   Rapier*        a thin fwip and a needle ring, the guard's steel slide, a bright parry tink, the Flourish's swishes.
-    ///   Kusari*        the sickle's hiss, the chain rattling out, the whirl's spinning links, the weight's thud and jangle.
+    ///   Kusari*        the sickle's hiss, the chain rattling out, the weight whipped up, its thud and jangle.
     ///   BoStaff*       hollow bamboo: a whup, a tok, a whirring spin, a wide shove.
     ///   Fuma*          a big steel star whirring, its lashes zinging, the Cyclone, the clink and ring of a catch.
     ///   Tessen*        iron-ribbed paper fans: flicks and flaps, a double snip, the fans snapping open, the Kamikaze Gust.
@@ -23,7 +23,7 @@ namespace Arena
         /// This bank's sounds on the Weapons volume (Categories, SoundBank.cs); everything else here is on Effects.
         static Sfx[] MeleeWeaponsVolume() => new Sfx[] {
             Sfx.EnemyLaunch, Sfx.HammerSwing, Sfx.HammerMill, Sfx.HammerSlam, Sfx.QuarterstaffSwipe, Sfx.QuarterstaffSlam, Sfx.QuarterstaffBeam, Sfx.RapierThrust, Sfx.RapierGuard,
-            Sfx.RapierFlourish, Sfx.KusariCut, Sfx.KusariThrow, Sfx.KusariWhirl, Sfx.KusariSnap, Sfx.BoStaffSlash, Sfx.BoStaffJab, Sfx.BoStaffSpin,
+            Sfx.RapierFlourish, Sfx.KusariCut, Sfx.KusariThrow, Sfx.KusariSlam, Sfx.KusariSnap, Sfx.BoStaffSlash, Sfx.BoStaffJab, Sfx.BoStaffSpin,
             Sfx.BoStaffShove, Sfx.FumaThrow, Sfx.FumaLash, Sfx.FumaCyclone, Sfx.TessenFlick, Sfx.TessenScissor, Sfx.TessenBloom, Sfx.TessenGust,
             Sfx.WindCrescent, Sfx.WindLance, Sfx.WindRing, Sfx.WindTempest, Sfx.IronFistPunch, Sfx.VectorBladeSlash, Sfx.FlailSwing, Sfx.FlailSpin,
             Sfx.FlailThrow, Sfx.FlailReel, Sfx.FlailSmash, Sfx.FlailCatch, Sfx.FlailRupture, Sfx.AmmoKnife, Sfx.AmmoStab, Sfx.AmmoSpin, Sfx.PistolWhipSwing, Sfx.HalberdSweep, Sfx.HalberdChop,
@@ -123,7 +123,7 @@ namespace Arena
             Set(Sfx.KusariThrow, Finish(Mix(
                 MwWhoosh(0.22f, 400f, 1200f, 0.16f, 0.5f, attack: 0.01f, decay: 1.6f),
                 MwChain(8, 0.01f, 0.025f, 2400f, 0.05f)), 0.4f), 0.06f);
-            Set(Sfx.KusariWhirl, Finish(Mix(
+            Set(Sfx.KusariSlam, Finish(Mix(
                 Tremolo(MwWhoosh(0.35f, 350f, 700f, 0.2f, 0.4f, attack: 0.1f, decay: 1.2f), 9f, 0.75f),
                 MwChain(6, 0.03f, 0.055f, 2100f, 0.035f)), 0.38f), 0.08f);
             Set(Sfx.KusariSnap, Finish(Mix(

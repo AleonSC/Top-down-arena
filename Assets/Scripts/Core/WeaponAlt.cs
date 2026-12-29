@@ -2,18 +2,17 @@ namespace Arena
 {
     /// Every weapon Alt id: the kind byte of Msg.WeaponDash (LocalWeaponDash / HostWeaponDash, Ninja.cs). This is the one
     /// registry of taken numbers. The values go over the network, so never renumber one; a new Alt takes the next free
-    /// number (43 is free: it was the Strider; the next new one is 102). The "classes" sim test (WeaponAltIdsTest,
+    /// number (10 and 43 are free: they were the Kusarigama's whirl and the Strider; the next new one is 102). The "classes" sim test (WeaponAltIdsTest,
     /// Tools/SimTest/Tests/Classes.cs) fails on a repeated value.
     public static class WeaponAlt
     {
-        public const byte WhirlOn = 1;            // Kusarigama: whirl on
+        public const byte Dragnet = 1;            // Kusarigama: Dragnet
         public const byte Strike = 2;             // Twin Blades / Greatsword: Twin Fang, Skewer and Hurl
         public const byte Blink = 3;              // Kunai: blink to the mark
         public const byte Recall = 4;             // Shuriken: the stars come back
         public const byte KatanaDash = 5;         // Katana: the Hayate dash
         public const byte Shove = 6;              // Bo Staff: shove
         public const byte Beam = 7;               // Quarterstaff: the Lighthouse
-        public const byte WhirlOff = 10;          // Kusarigama: whirl off
         public const byte HammerSlam = 11;        // Storm Hammer: slam
         public const byte Lance = 12;             // Lightbringer: lance
         public const byte Cast = 13;              // Censer: cast

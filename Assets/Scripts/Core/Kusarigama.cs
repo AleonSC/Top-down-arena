@@ -1,146 +1,196 @@
 using System;
+using System.Collections.Generic;
 
 namespace Arena
 {
-    /// The Kusarigama (Tank Ninja; Docs/Mockups/kusarigama-combo.html).
-    ///   - Combo: the primary button cuts with the sickle (a 144 degree arc, KusariCutReach out), then, if you press again within
-    ///     KusariWindow, throws the iron weight. The weight spins up, flies out to the first enemy in its lane, bites it (stun) and
-    ///     hauls it to your feet; the next cut lands on it. Player.KusariStep says which piece landed last.
-    ///   - Whirl (the weapon-action key, Left Alt, held): the weight circles you, its orbit growing to KusariOrbitMax. Everything within
-    ///     KusariPull is dragged toward you (never into you; bosses and heavies don't budge) and the chain cuts what it sweeps through.
-    ///     You move at KusariWhirlSlow and can't swing. Let go, or run out of KusariWhirlMax, and the chain snaps in: a shockwave
-    ///     that knocks back and stuns. Your game sends Msg.WeaponDash (WeaponAlt.WhirlOn / WeaponAlt.WhirlOff); the host does the rest.
-    ///   - The throw is state, not an effect: HookId, HookT and KusariAim are replicated and the screen draws the weight from them
-    ///     (Game/KusarigamaLook.cs); the host's timing is KusariThrowTime with the weight landing at KusariImpactAt.
+    /// The Tank Ninja's Kusarigama: a sickle and an iron weight on one chain (Docs/KusarigamaRework.md).
+    ///   - Fire is a string of five, a press each (held, it runs on): Cut and Backhand (the sickle, low and back), Out (the sickle thrown through a line; it flies home by
+    ///     itself), Slam (the weight, up and down on what's ahead: stunned and thrown up, Launch.cs) and Chop (a leap onto the crater, the sickle overhead).
+    ///   - Alt is Dragnet: both ends flung out, and everyone in the chain between them hauled to your feet. Heavies and bosses take the damage but aren't moved.
+    ///   - Raising the parry takes back whatever hasn't landed yet and starts the string over, as for every melee combo (ResetAttackChains, Katana.cs).
+    /// What's playing is state (`Player.KusariMove`, `KusariT`, `KusariAim`): the host lands the blows off it (KusariPieces has the times) and every screen draws it
+    /// (Game/Views/Models/KusariMoves.cs; without Visual effects, Game/KusarigamaLook.cs).
     public partial class Game
     {
-        public const float KusariCutReach = 96f, KusariCutArc = 144f, KusariCutStun = 0.12f;
-        public const float KusariCutMult = 16f / 26f, KusariThrowMult = 34f / 26f, KusariExtraDmg = 0.2f;  // damage against the weapon's own (26): 16 and 34
-        public const float KusariCutTime = 0.30f, KusariThrowTime = 0.65f, KusariWindow = 1f;  // each piece holds the next press off this long; a cut's chance to be followed
-        public const float KusariWindUp = 0.13f, KusariImpactAt = 0.26f, KusariDragFrom = 0.31f, KusariDragTo = 0.55f;  // seconds into the throw: the spin ends, the weight lands, the drag starts and ends
-        public const float KusariHalfWidth = 16f, KusariThrowStun = 0.4f, KusariDragStop = 24f;  // the lane's half width; the stun; the gap left between you and what it dragged in
+        /// A piece's times, s at the weapon's own speed: until the next press counts, until its blow lands, until it's back at its stance; and the step it carries you.
+        public struct KusariPiece
+        {
+            public float Hold, Strike, End, Step, StepAt, StepFor;
+            public KusariPiece(float hold, float strike, float end, float step = 0f, float stepAt = 0f, float stepFor = 0f)
+            {
+                Hold = hold; Strike = strike; End = end; Step = step; StepAt = stepAt; StepFor = stepFor;
+            }
+        }
 
-        public const float KusariWhirlDmg = 12f / 26f, KusariWhirlGap = 0.12f;  // a hit's damage against the weapon's own; how soon the chain can hit the same enemy again
-        public const float KusariSpinUp = 0.35f, KusariOmega = 14f, KusariOrbitMin = 70f, KusariOrbitMax = 150f;  // seconds to full speed, radians a second, the orbit's radius at the start and at full speed
-        public const float KusariPull = 200f, KusariPullSpeed = 240f, KusariSwirl = 80f, KusariWhirlSlow = 0.55f;  // the pull's reach and speed, how fast it swirls what it holds, your speed
-        public const float KusariWhirlMax = 3f, KusariWhirlCd = 3f, KusariSnapMin = 0.3f;  // the longest whirl, the wait before the next, the shortest whirl that snaps
-        public const float KusariSnapRadius = 110f, KusariSnapDmg = 30f, KusariSnapStun = 0.6f, KusariSnapKnock = 60f;
+        public const byte KusariCut = 1, KusariBackhand = 2, KusariOut = 3, KusariSlam = 4, KusariChop = 5, KusariDragnet = 6;  // Player.KusariMove (0: none)
+        public static readonly KusariPiece[] KusariPieces =
+        {
+            default(KusariPiece),
+            new KusariPiece(0.30f, 0.12f, 0.62f, 14f, 0.06f, 0.10f),
+            new KusariPiece(0.28f, 0.07f, 0.62f, 14f, 0.03f, 0.10f),
+            new KusariPiece(0.35f, 0.05f, 0.70f),                      // (Strike: the sickle leaves the hand)
+            new KusariPiece(0.65f, 0.36f, 1.00f),
+            new KusariPiece(0.62f, 0.23f, 0.92f, 70f, 0.06f, 0.17f),
+            new KusariPiece(0.95f, 0.38f, 1.43f),                      // (Strike: the net has them)
+        };
+        public const float KusariOutAt = 0.22f, KusariOutTurn = 0.23f, KusariOutHome = 0.35f;  // the thrown sickle: all the way out, turning back, in the hand again
+        public const float KusariNetOut = 0.19f, KusariHaulAt = 0.50f, KusariHaulTo = 0.72f;   // Dragnet: both ends leave the hands, the haul begins, it's over
+        public const float KusariWindow = 1f;  // how long after a piece the next press still goes on with the string
+
+        public const float KusariCutReach = 110f, KusariCutArc = 144f, KusariCutDmg = 14f, KusariCutStun = 0.12f;
+        public const float KusariOutReach = 200f, KusariOutHalf = 16f, KusariOutDmg = 16f;
+        public const float KusariSlamAhead = 150f, KusariSlamRadius = 75f, KusariSlamDmg = 45f, KusariSlamStun = 0.5f;
+        public const float KusariChopAhead = 62f, KusariChopRadius = 60f, KusariChopDmg = 40f, KusariChopStun = 0.3f;
+        public const float KusariNetReach = 240f, KusariNetArc = 100f, KusariNetDmg = 30f, KusariNetStun = 0.6f, KusariNetCd = 7f, KusariNetGap = 24f;  // KusariNetGap: left between you and who is hauled in
+        public const float KusariExtraDmg = 0.2f;
+        const float KusariBase = 26f;  // (the weapon's own damage, which the pieces' are told against)
+        const int KusariOutSteps = 4;
         public static readonly Rgba KusariColor = new Rgba(0.7f, 0.64f, 1f);
 
-        /// The weight's orbit while whirling, for a spin-up of 0 to 1.
-        public static float KusariOrbit(float spin)
+        /// How far the piece after `p`'s last one reaches: the thrown sickle's line is the weapon's own reach.
+        public static float KusariReachOf(Player p, float grow)
         {
-            float k = 1f - Math.Min(1f, Math.Max(0f, spin));
-            return KusariOrbitMin + (KusariOrbitMax - KusariOrbitMin) * (1f - k * k * k);
+            switch (KusariNext(p))
+            {
+                case KusariOut: return MeleeReach(p, KusariOutReach + grow);
+                case KusariSlam: return KusariSlamAhead + KusariSlamR(p, grow);
+                case KusariChop: return KusariPieces[KusariChop].Step + KusariChopAhead + MeleeReach(p, KusariChopRadius + grow);
+                default: return MeleeReach(p, KusariCutReach + grow);
+            }
         }
 
-        /// How far the weight is thrown (the weapon's reach with its upgrades).
-        public float KusariReachOf(Player p) => MeleeReach(p, p.Weapon.Reach + p.Weapon.Grow * ExtraShots(p));
+        // the same with the upgrades it has (for the drawing)
+        float KusariGrow(Player p) => p.Weapon.Grow * ExtraShots(p);
+        public float KusariCutFar(Player p) => MeleeReach(p, KusariCutReach + KusariGrow(p));
+        public float KusariLine(Player p) => MeleeReach(p, KusariOutReach + KusariGrow(p));
+        public float KusariCrater(Player p) => KusariSlamR(p, KusariGrow(p));
+        public float KusariNetFar(Player p) => MeleeReach(p, KusariNetReach + KusariGrow(p));
 
-        /// The primary button: the sickle cut, then the weight throw.
+        /// The Slam's crater (Heavy Weight: wider).
+        public static float KusariSlamR(Player p, float grow) => MeleeReach(p, KusariSlamRadius + grow) * p.Stats.KusariSlamMult;
+
+        static byte KusariNext(Player p) => p.KusariStep >= KusariChop ? KusariCut : (byte)(p.KusariStep + 1);
+
+        /// A press of Fire: the string's next piece.
         void FireKusarigama(Player p, float aim, float dmg, int extra)
         {
-            var w = p.Weapon;
-            dmg *= 1f + KusariExtraDmg * extra;
-            bool second = p.KusariStep == 1 && p.KusariGap <= KusariWindow;
-            p.KusariGap = 0f;
-            if (!second)
+            byte move = KusariNext(p);
+            float rate = FireRate(p), grow = p.Weapon.Grow * extra;
+            p.KusariStep = move;
+            p.FireCd = KusariPieces[move].Hold / rate;
+            p.KusariGap = -p.FireCd;
+            StartKusariMove(p, move, aim, rate);
+            dmg *= p.Weapon.Damage / KusariBase * (1f + KusariExtraDmg * extra);
+            switch (move)
             {
-                p.KusariStep = 1;
-                p.FireCd = KusariCutTime / FireRate(p);
-                var s = NewSwing(p, aim, KusariCutReach, KusariCutArc, w.Damage * dmg * KusariCutMult);
-                s.Stun = KusariCutStun;
-                s.NoCut = true;  // a chain, not a blade: it doesn't cut bullets
-                s.Sound = Sfx.KusariCut;
-                QueueSwing(s);
-                return;
+                case KusariCut:
+                case KusariBackhand:
+                {
+                    var s = KusariSwing(p, NewSwing(p, aim, KusariCutReach + grow, KusariCutArc, KusariCutDmg * dmg), move, KusariCutStun);
+                    s.Sound = Sfx.KusariCut;
+                    QueueSwing(s);
+                    break;
+                }
+                case KusariOut:
+                {
+                    int group = ++sweepCount;  // (each enemy once, as the sickle comes by)
+                    for (int i = 1; i <= KusariOutSteps; i++)
+                    {
+                        float far = (float)i / KusariOutSteps;
+                        var s = KusariSwing(p, NewSwing(p, aim, (KusariOutReach + grow) * far, 0f, KusariOutDmg * dmg), move, 0f);
+                        s.HalfWidth = KusariOutHalf;
+                        s.Sweep = group;
+                        s.Silent = true;
+                        s.Delay = (KusariPieces[KusariOut].Strike + (KusariOutAt - KusariPieces[KusariOut].Strike) * KusariFlown(far)) / rate;
+                        QueueSwing(s);
+                    }
+                    p.MeleeGraceT = Math.Max(p.MeleeGraceT, MeleeContactGrace);
+                    BroadcastSound(Sfx.KusariThrow);
+                    break;
+                }
+                case KusariSlam:
+                {
+                    var s = KusariSwing(p, NewSwing(p, aim, KusariSlamAhead, 360f, KusariSlamDmg * dmg), move, KusariSlamStun + p.Stats.KusariStunBonus);
+                    s.Circle = KusariSlamR(p, grow);
+                    s.CircleAt = KusariSlamAhead;
+                    s.Launch = LaunchAir;
+                    s.Heavy = true;
+                    s.Sound = Sfx.KusariSnap;
+                    QueueSwing(s);
+                    BroadcastSound(Sfx.KusariSlam);
+                    break;
+                }
+                default:
+                {
+                    var s = KusariSwing(p, NewSwing(p, aim, KusariChopAhead, 360f, KusariChopDmg * dmg), move, KusariChopStun);
+                    s.Circle = MeleeReach(p, KusariChopRadius + grow);
+                    s.CircleAt = KusariChopAhead;
+                    s.Heavy = true;
+                    s.Sound = Sfx.KusariSnap;
+                    QueueSwing(s);
+                    BroadcastSound(Sfx.KusariCut);
+                    break;
+                }
             }
-            p.KusariStep = 2;
-            p.FireCd = KusariThrowTime / FireRate(p);
-            StartKusariThrow(p, aim, w.Reach + w.Grow * extra, w.Damage * dmg * KusariThrowMult);
         }
 
-        /// The throw leaves: its target is the first enemy in the lane (it can still be blocked or die before the weight lands).
-        void StartKusariThrow(Player p, float aim, float reach, float dmg)
+        /// When in its flight out (0 to 1) the sickle has gone `far` (0 to 1): fast from the hand, slowing (KusariFar the other way round).
+        static float KusariFlown(float far) => 1f - (float)Math.Pow(1f - far, 1.0 / 3.0);
+
+        /// How far out the thrown sickle is, 0 to 1, `t` s into Out.
+        public static float KusariFar(float t)
         {
-            reach = MeleeReach(p, reach) * p.Stats.KusariReachMult;  // Heavy Weight: farther
-            V2.Axes(aim, out V2 dir, out V2 side);
-            Enemy first = null;
-            float firstAlong = float.MaxValue;
-            foreach (var e in AllFoes(by: p.Id))
-            {
-                if (!Targetable(e))
-                    continue;
-                V2 rel = e.Pos - p.Pos;
-                float along = Dot(rel, dir), across = Math.Abs(Dot(rel, side));
-                if (along < 0f || along > reach + e.Radius || across > KusariHalfWidth + e.Radius || along >= firstAlong)
-                    continue;
-                first = e;
-                firstAlong = along;
-            }
-            p.Run.ShotsFired++;
+            float from = KusariPieces[KusariOut].Strike, u = 1f - MathX.Clamp01((t - from) / (KusariOutAt - from)), back = MathX.Clamp01((t - KusariOutTurn) / (KusariOutHome - KusariOutTurn));
+            return (1f - u * u * u) * (1f - back * back);
+        }
+
+        static Swing KusariSwing(Player p, Swing s, byte move, float stun)
+        {
+            s.Kusari = move;
+            s.Delay = KusariPieces[move].Strike / Math.Max(0.01f, p.KusariRate);
+            s.Stun = stun;
+            s.StarStun = true;  // (stars, not ice)
+            s.NoCut = true;     // a chain, not a blade: it doesn't cut bullets
+            s.NoFx = true;      // drawn from the state
+            return s;
+        }
+
+        void StartKusariMove(Player p, byte move, float aim, float rate)
+        {
+            p.KusariMove = move;
+            p.KusariT = 0f;
             p.KusariAim = aim;
-            p.KusariDmg = dmg;
-            p.KusariHit = false;
-            p.HookId = first != null ? first.Id : 0;
-            p.HookT = KusariThrowTime;
+            p.KusariRate = rate;
+            p.KusariNet.Clear();
+        }
+
+        /// What hasn't landed never does, and the figure goes back to its stance: a parry, a Dragnet over the string, a new weapon, a down.
+        void DropKusariMove(Player p)
+        {
+            if (p.KusariMove == KusariDragnet && p.KusariT < KusariPieces[KusariDragnet].Strike)
+                p.KusariLock = 0f;  // (a net that caught nothing yet costs no cooldown)
+            p.KusariMove = 0;
+            p.KusariT = 0f;
+            p.KusariStep = 0;
+            p.KusariNet.Clear();
+            pendingSwings.RemoveAll(s => s.Owner == p.Id && s.Kusari > 0);
+        }
+
+        /// Host: the weapon-action key was pressed. Dragnet, out of the string or a stand.
+        void HostDragnet(Player p, V2 target)
+        {
+            if (p.Weapon.Id != WeaponId.Kusarigama || State == MatchState.GameOver || p.Downed || p.StunT > 0f || p.SwallowT > 0f || p.ParryActive || p.KusariLock > 0f)
+                return;
+            DropKusariMove(p);
+            float rate = FireRate(p);
+            V2 to = target - p.Pos;
+            StartKusariMove(p, KusariDragnet, to.IsZero ? p.Aim : to.Angle, rate);
+            p.KusariLock = KusariNetCd;
+            p.FireCd = KusariPieces[KusariDragnet].Hold / rate;
             BroadcastSound(Sfx.KusariThrow);
         }
 
-        /// Host: a player pressed (on = true) or let go of the weapon-action key with the Kusarigama.
-        void HostKusariWhirl(Player p, bool on)
-        {
-            if (p.Weapon.Id != WeaponId.Kusarigama || State == MatchState.GameOver)
-                return;
-            if (!on)
-            {
-                if (p.KusariWhirl)
-                    EndKusariWhirl(p);
-                return;
-            }
-            if (p.KusariWhirl || p.Downed || p.StunT > 0f || p.SwallowT > 0f || p.ParryActive || p.KusariLock > 0f)
-                return;
-            EndKusariThrow(p);  // (the weight comes back to start spinning)
-            p.KusariWhirl = true;
-            p.KusariHeld = 0f;
-            p.KusariAng = p.Aim;
-            p.KusariStep = 0;
-            BroadcastSound(Sfx.KusariWhirl);
-        }
-
-        void EndKusariThrow(Player p)
-        {
-            p.HookT = 0f;
-            p.HookId = 0;
-            p.KusariHit = false;
-        }
-
-        /// The whirl ends: the chain snaps in (when it ran long enough to count and you weren't taken out of it).
-        void EndKusariWhirl(Player p)
-        {
-            bool snap = p.KusariHeld >= KusariSnapMin && !p.Downed && p.StunT <= 0f && p.SwallowT <= 0f;
-            p.KusariWhirl = false;
-            p.KusariHeld = 0f;
-            p.KusariLock = KusariWhirlCd;
-            p.KusariGap = 5f;
-            if (!snap)
-                return;
-            p.FireCd = Math.Max(p.FireCd, 0.3f / FireRate(p));
-            var s = NewSwing(p, p.Aim, KusariSnapRadius, 360f, p.Weapon.Damage * p.Stats.DmgMult * KusariSnapDmg / 26f);
-            s.Circle = KusariSnapRadius;
-            s.CircleAt = 0f;
-            s.Stun = KusariSnapStun;
-            s.Knock = KusariSnapKnock;
-            s.Heavy = true;
-            s.NoCut = true;
-            s.NoFx = true;  // drawn here, not as a slash
-            s.Sound = Sfx.KusariSnap;
-            QueueSwing(s);
-            BroadcastFx(FxKind.Ring, p.Pos, new Rgba(1f, 1f, 1f), KusariSnapRadius, 0.3f, Sfx.None);
-            BroadcastFx(FxKind.Ring, p.Pos, KusariColor, KusariSnapRadius * 0.8f, 0.4f, Sfx.None);
-        }
-
-        /// Host, every tick: the combo forgets its place, the throw plays out, the whirl pulls and cuts.
+        /// Host, every tick: the string forgets its place, the move plays out, the net hauls.
         void TickKusari(float dt)
         {
             foreach (var p in Players.Values)
@@ -149,158 +199,145 @@ namespace Arena
                 p.KusariLock = Math.Max(0f, p.KusariLock - dt);
                 if (p.Weapon.Id != WeaponId.Kusarigama || p.Downed)
                 {
-                    p.KusariStep = 0;
-                    p.KusariWhirl = false;
-                    p.KusariHeld = 0f;
-                    EndKusariThrow(p);
+                    if (p.KusariMove != 0 || p.KusariStep != 0)
+                        DropKusariMove(p);
                     continue;
                 }
-                if (p.KusariStep != 0 && p.KusariGap > KusariWindow)
+                if (p.KusariGap > KusariWindow)
                     p.KusariStep = 0;
-                if (p.HookT > 0f)
-                    TickKusariThrow(p, dt);
-                if (p.KusariWhirl)
-                    TickKusariWhirl(p, dt);
+                if (p.KusariMove == 0)
+                    continue;
+                float was = p.KusariT;
+                p.KusariT += dt * p.KusariRate;
+                if (p.KusariMove == KusariDragnet)
+                    TickDragnet(p, was);
+                if (p.KusariT >= KusariPieces[p.KusariMove].End)
+                {
+                    p.KusariMove = 0;
+                    p.KusariT = 0f;
+                }
             }
         }
 
-        void TickKusariThrow(Player p, float dt)
+        /// Who a Dragnet has, from where to how near.
+        public struct KusariCaught
         {
-            float before = KusariThrowTime - p.HookT;
-            p.HookT -= dt;
-            float t = KusariThrowTime - p.HookT;
-            if (p.HookT <= 0f)
-            {
-                EndKusariThrow(p);
+            public int Id;
+            public float From, To, Ang;
+        }
+
+        void TickDragnet(Player p, float was)
+        {
+            float t = p.KusariT, at = KusariPieces[KusariDragnet].Strike;
+            if (was < at && t >= at)
+                CastDragnet(p);
+            if (was < KusariHaulTo && t >= KusariHaulTo && p.KusariNet.Count > 0)
+                BroadcastSound(Sfx.KusariSnap);
+            if (t < KusariHaulAt || was >= KusariHaulTo)
                 return;
-            }
-            if (before < KusariImpactAt && t >= KusariImpactAt)
-                KusariImpact(p);
-            Enemy e;
-            if (!p.KusariHit || t < KusariDragFrom || t >= KusariDragTo || !TryFoe(p.HookId, out e) || e.Hp <= 0f)
-                return;
-            if (Heavy(e))
-                return;  // a boss takes the bite but doesn't come
-            float k = Math.Min(1f, (t - KusariDragFrom) / (KusariDragTo - KusariDragFrom));
+            float k = MathX.Clamp01((t - KusariHaulAt) / (KusariHaulTo - KusariHaulAt));
             k = k * k * (3f - 2f * k);
-            V2 rel = e.Pos - p.Pos;
-            float cur = rel.Length, stop = e.Radius + p.Def.BodyR + KusariDragStop;
-            float want = p.KusariD0 + (stop - p.KusariD0) * k;
-            if (cur > 1f && want < cur)
-                e.Pos = ClampToArena(p.Pos + rel / cur * Math.Max(want, stop), e.Radius);
-            e.FrozenT = Math.Max(e.FrozenT, 0.12f);
+            foreach (var c in p.KusariNet)
+            {
+                if (!TryFoe(c.Id, out Enemy e) || e.Hp <= 0f)
+                    continue;
+                float want = c.From + (c.To - c.From) * k, now = e.Pos.DistanceTo(p.Pos);
+                if (want < now)  // (only ever nearer)
+                    e.Pos = ClampToArena(p.Pos + V2.FromAngle(c.Ang * (1f - 0.2f * k) + p.KusariAim) * want, e.Radius);
+            }
         }
 
-        /// The weight lands: its target is hurt and stunned, and the drag begins. A shield stops it; a miss just thuds.
-        void KusariImpact(Player p)
+        /// The net closes: everyone in the cone is hurt and stunned, and who can be moved is in it. A shield keeps its bearer out.
+        void CastDragnet(Player p)
         {
-            Enemy e;
-            V2 dir = V2.FromAngle(p.KusariAim);
-            if (p.HookId == 0 || !TryFoe(p.HookId, out e) || e.Hp <= 0f)
-            {
-                p.HookId = 0;
-                BroadcastFx(FxKind.Spark, p.Pos + dir * KusariReachOf(p), Steel, 10f, 0.2f, Sfx.None);
-                return;
-            }
-            if (BlocksShot(e, p.Pos))
-            {
-                WearShield(e, p.KusariDmg);
-                p.HookId = 0;
-                return;
-            }
-            float dmg = p.KusariDmg * NinjaHitMult(p.Id, Defs.KnightSlash, e);
-            p.Run.ShotsHit++;
-            p.KusariHit = true;
-            p.KusariD0 = e.Pos.DistanceTo(p.Pos);
-            WeaponHurt(e, dmg, p.Id);
-            ModHit(e, p.Id, dmg, Defs.KnightSlash, dir);
-            if (e.Hp > 0f && !e.Def.IsBoss)
-            {
-                float stun = KusariThrowStun + p.Stats.KusariStunBonus;  // (Heavy Weight: longer)
-                Hold(e, stun);
-            }
-            p.MeleeGraceT = MeleeContactGrace;
-            BroadcastFx(FxKind.Ring, e.Pos, KusariColor, e.Radius + 34f, 0.3f, Sfx.KusariSnap);
-            MeleeWeightCue(p, 1, dmg);  // the weight snaps taut (MeleeHit.cs)
-        }
-
-        void TickKusariWhirl(Player p, float dt)
-        {
-            if (p.StunT > 0f || p.SwallowT > 0f || p.ParryActive || State == MatchState.GameOver)
-            {
-                EndKusariWhirl(p);
-                return;
-            }
-            p.KusariHeld += dt;
-            if (p.KusariHeld >= KusariWhirlMax)
-            {
-                EndKusariWhirl(p);
-                return;
-            }
-            float spin = Math.Min(1f, p.KusariHeld / KusariSpinUp);
-            float sweep = KusariOmega * spin * dt, prev = MathX.Fmod(p.KusariAng, MathX.Tau), orbit = KusariOrbit(spin);
-            p.KusariAng = MathX.Fmod(prev + sweep, MathX.Tau);
-            int struck = 0;
+            int extra = ExtraShots(p), caught = 0;
+            float reach = MeleeReach(p, KusariNetReach + p.Weapon.Grow * extra), half = KusariNetArc * MathX.Pi / 360f, haul = (KusariHaulTo - p.KusariT) / Math.Max(0.01f, p.KusariRate);
+            float hurt = p.Weapon.Damage / KusariBase * KusariNetDmg * p.Stats.DmgMult * (1f + KusariExtraDmg * extra);
+            string src = CreditTo("weapon");
+            p.Run.ShotsFired++;
             foreach (var e in AllFoes(by: p.Id))
             {
-                e.KusariCd -= dt;
                 V2 rel = e.Pos - p.Pos;
-                float d = rel.Length;
-                if (d < 1f)
+                float d = rel.Length, off = MathX.WrapPi(rel.Angle - p.KusariAim);
+                if (!Targetable(e) || d > reach + e.Radius || Math.Abs(off) > half + BodySlack(d, e.Radius))
                     continue;
-                if (d < KusariPull && !Heavy(e))
-                {
-                    float stop = e.Radius + p.Def.BodyR + 14f;
-                    V2 inward = rel / d * -1f, swirl = rel.Orthogonal() / d;
-                    V2 at = e.Pos + swirl * (KusariSwirl * spin * dt);
-                    if (d > stop)
-                        at += inward * Math.Min(d - stop, KusariPullSpeed * spin * dt);
-                    e.Pos = ClampToArena(at, e.Radius);
-                }
-                if (sweep <= 0f || spin < 0.5f || e.KusariCd > 0f || d > orbit + e.Radius)
-                    continue;
-                float margin = (float)Math.Asin(Math.Min(0.99f, e.Radius / d));
-                float ahead = MathX.Fmod(rel.Angle - prev, MathX.Tau);
-                if (ahead > sweep + margin && ahead < MathX.Tau - margin)
-                    continue;
-                e.KusariCd = KusariWhirlGap;
                 if (BlocksShot(e, p.Pos))
                 {
-                    WearShield(e, p.Weapon.Damage * p.Stats.DmgMult * KusariWhirlDmg);
+                    WearShield(e, hurt);
                     continue;
                 }
-                float dmg = p.Weapon.Damage * p.Stats.DmgMult * (1f + KusariExtraDmg * ExtraShots(p)) * KusariWhirlDmg * NinjaHitMult(p.Id, Defs.KnightSlash, e);
-                struck++;
+                caught++;
+                float dmg = hurt * NinjaHitMult(p.Id, Defs.KnightSlash, e);
+                V2 dir = d > 1f ? rel / d : V2.FromAngle(p.KusariAim);
                 WeaponHurt(e, dmg, p.Id);
-                Daze(e);  // Daze.cs
-                ModHit(e, p.Id, dmg, Defs.KnightSlash, rel / d);
-                BroadcastFx(FxKind.Spark, p.Pos + rel / d * Math.Min(d, orbit), new Rgba(1f, 1f, 1f), 8f, 0.15f, Sfx.None);
+                Daze(e);
+                ModHit(e, p.Id, dmg, Defs.KnightSlash, dir);
+                BroadcastFx(FxKind.KusariHit, e.Pos, e.Pos - dir, KusariColor, 1.1f, 0.5f, Sfx.None);
+                if (e.Hp <= 0f)
+                    continue;
+                if (!e.Def.IsBoss)
+                    Stun(e, haul + KusariNetStun);
+                if (!Heavy(e) && e.Def.Speed > 0f)
+                    p.KusariNet.Add(new KusariCaught { Id = e.Id, From = d, To = Math.Min(d, e.Radius + p.Def.BodyR + KusariNetGap + 40f * d / reach), Ang = off });
             }
-            MeleeWeightCue(p, struck, 0f, spin: true);
-            if (struck > 0)
-                p.MeleeGraceT = MeleeContactGrace;  // you're in the thick of it: the bodies you've pulled in don't hurt
+            dmgSrc = src;
+            if (caught == 0)
+                return;
+            p.Run.ShotsHit++;
+            p.MeleeGraceT = Math.Max(MeleeContactGrace, haul + 0.3f);  // the bodies you haul in don't hurt
+            MeleeWeightCue(p, caught, hurt);
+        }
+
+        // --- Your own game ------------------------------------------------------------------------------------------
+
+        byte kusariMoveSeen;
+        float kusariStepWait = -1f;  // s until the piece begins to carry you
+        bool kusariCarried;
+
+        /// The Cut, the Backhand and the Chop's leap carry you forward as they play; a parry stops one on the way.
+        void LocalKusariStep(Player me, float dt)
+        {
+            if (kusariCarried && (DashT <= 0f || me.Parrying))
+            {
+                kusariCarried = false;
+                if (me.Parrying)
+                    DashT = 0f;
+            }
+            byte move = me.Weapon.Id == WeaponId.Kusarigama ? me.KusariMove : (byte)0;
+            if (move != kusariMoveSeen)
+            {
+                kusariMoveSeen = move;
+                kusariStepWait = KusariPieces[move].Step > 0f ? Math.Max(0f, KusariPieces[move].StepAt - me.KusariT) / Math.Max(0.01f, me.KusariRate) : -1f;
+            }
+            if (kusariStepWait < 0f || (kusariStepWait -= dt) >= 0f)
+                return;
+            kusariStepWait = -1f;
+            if (me.Downed || me.StunT > 0f || DashT > 0f || me.Parrying)
+                return;
+            var d = KusariPieces[move];
+            V2 dir = V2.FromAngle(me.KusariAim), to = ClampToArena(me.Pos + dir * d.Step, me.Def.BodyR);
+            DashDir = dir;
+            dashSpeed = d.Step / d.StepFor * me.KusariRate;
+            DashT = to.DistanceTo(me.Pos) / dashSpeed;
+            kusariCarried = true;
         }
 
         // --- Network: the player's Kusarigama fields (SyncPlayer) ---
 
         void SyncKusarigama(NetSync s, Player p)
         {
-            s.Int(ref p.HookId);
-            s.Float(ref p.HookT);
-            s.Byte(ref p.KusariStep);  // the Kusarigama's combo, throw and whirl
+            s.Byte(ref p.KusariMove);  // what's playing, how far into it, how fast, and which way
+            s.Float(ref p.KusariT);
+            s.Float(ref p.KusariRate);
             s.Float(ref p.KusariAim);
-            s.Bool(ref p.KusariWhirl);
-            s.Float(ref p.KusariHeld);
-            s.Float(ref p.KusariAng);
+            s.Byte(ref p.KusariStep);
         }
 
-        /// WeaponDef.BotAlt (BotWeaponAlt.cs): whirl a crowd in, let go for the snap once it's close (held)
+        /// WeaponDef.BotAlt (BotWeaponAlt.cs): Dragnet over a group in front
         static bool KusarigamaBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
         {
             var me = v.Me;
-            if (g.botAltWas)
-                return g.botAltHoldT < 2.5f && (g.botAltHoldT < 0.4f || g.EnemiesNear(me.Pos, 100f) < 3);
-            return !me.KusariWhirl && g.Tap(g.EnemiesNear(me.Pos, 200f) >= 3, 3.5f);
+            return me.KusariMove != KusariDragnet && !me.Parrying && g.Tap(g.EnemiesNear(me.Pos, KusariNetReach) >= 3, KusariNetCd);
         }
     }
 }

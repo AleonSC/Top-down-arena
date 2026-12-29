@@ -117,7 +117,7 @@ namespace Arena
                     s.SV += FeelSquashLand;
                 s.Dashing = dashing;
                 SeeDodge(p, s, dashStarts);
-                if (dashing && s.GhostCd <= 0f)
+                if (dashing && s.GhostCd <= 0f && !(KsOn(p) && p.KusariMove != 0))  // (the Kusarigama's steps leave ink instead)
                 {
                     s.GhostCd = FeelGhostGap;
                     for (int i = FeelGhostMax - 1; i > 0; i--)

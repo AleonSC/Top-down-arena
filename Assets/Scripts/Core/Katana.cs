@@ -335,7 +335,7 @@ namespace Arena
             }
             if (p.Weapon.Id == WeaponId.Kusarigama)
             {
-                p.KusariStep = 0;  // back to the sickle cut (a throw already away still lands)
+                DropKusariMove(p);  // back to the Cut (Kusarigama.cs)
                 p.FireCd = 0f;
                 return;
             }

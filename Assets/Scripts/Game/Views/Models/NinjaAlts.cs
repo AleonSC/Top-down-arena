@@ -13,18 +13,11 @@ namespace Arena
             public NjMove Go, End;      // as it's pressed (what's held: as it's let go), and as it's switched back or done
             public NjMove Hold;         // what it keeps to while it's on, in the time NjAltTime tells
             public float Leaves;        // s: when what's thrown leaves the hand, in Go
-            public float Loose = -1f, Caught;  // s: its hands are off what it swings from here to there (the pose has them)
             public float Reach = 999f;  // how far ahead its staff goes at most: as far as its arms
         }
 
         static readonly Dictionary<WeaponId, NjAlt> NjAlts = new Dictionary<WeaponId, NjAlt>
         {
-            [WeaponId.Kusarigama] = new NjAlt  // rooted: the chain swung round overhead, the hips against it; then it's yanked down onto a knee
-            {
-                Hold = "l 0 8 -3 57,1 1 5 57,2 -6 -3 57,3 1 -10 57,4 8 -3 57|c 0 9,1 11,2 9,3 11,4 9|n 0 -9,2 15,4 -9|w 0 0,1 -16,2 0,3 16,4 0|s 0 0,1 -12,2 0,3 12,4 0|R 0 -4 15 0|L 0 4 -15 0|B 0 0 0|E 0 -5",
-                Go = "l 0 2 -4 58,.09 4 10 20,.35 0 11 18,.6 8 -10 22|u 0 0|c 0 4,.09 14,.35 13.5,.6 7|n 0 -8,.09 34,.35 30,.6 12|w 0 -30,.09 44,.35 40,.6 34|s 0 -6,.09 8,.6 -4|B 0 0 0,.09 -30 -18,.35 -26 -14,.6 0 0|E 0 0,.09 14,.35 12,.6 0"
-                    + "|R 0 -6 15 0,.09 -15 8 0,.6 -13 9 0|L 0 6 -15 6,.09 11 -11 0,.6 12 -7 0", Loose = 0f, Caught = 0.5f,
-            },
             [WeaponId.BoStaff] = new NjAlt  // the gate slammed: sunk back, then the whole body behind the bar, a long low step under it
             {
                 Reach = 33f,
@@ -96,7 +89,6 @@ namespace Arena
         {
             switch (p.Weapon.Id)
             {
-                case WeaponId.Kusarigama: return p.KusariWhirl;
                 case WeaponId.FumaShuriken: return p.FumaStance == 1;
                 case WeaponId.Nodachi: return p.NodStance == 1;
                 case WeaponId.Shuriken: return p.StarStance == 1;
@@ -112,7 +104,6 @@ namespace Arena
         {
             switch (p.Weapon.Id)
             {
-                case WeaponId.Kusarigama: return Mathf.Repeat((p.KusariAng - p.Aim) / MathX.Tau, 1f) * 4f;
                 case WeaponId.FumaShuriken: return Mathf.Repeat((Game.FumaBaseAng(p, p.FumaClock) - p.Aim) / MathX.Tau, 1f) * 4f;
                 case WeaponId.TwinTessen: return Mathf.Clamp01(p.TtCharge / Game.TtChargeFull) * (1f - 0.03f * (0.5f + 0.5f * Mathf.Sin(now * 50f)));
                 case WeaponId.Nunchaku: return now * 2.6f % 2f;
@@ -160,11 +151,6 @@ namespace Arena
             Effect fx = null;
             switch (p.Weapon.Id)
             {
-                case WeaponId.Kusarigama:
-                    if (was && !on && b.AltFor > Game.KusariSnapMin && p.StunT <= 0f && !p.Downed)
-                        move = a.Go;
-                    b.AltFor = p.KusariHeld;
-                    break;
                 case WeaponId.FumaShuriken: case WeaponId.Nodachi: case WeaponId.Shuriken: move = on == was ? null : on ? a.Go : a.End; break;
                 case WeaponId.BoStaff: meleeNewest.TryGetValue(p.Id, out fx); fx = fx != null && fx.Kind == FxKind.StaffShove ? fx : null; break;
                 case WeaponId.SpiritFan: fx = NjAltFx(p, FxKind.SpiritGale); break;
@@ -219,53 +205,6 @@ namespace Arena
                 if (c.T[k] != null)
                     v[k] += (c.At(k, t, v[k]) - v[k]) * on * (k >= KtYaw && k < KtFootR ? 1f - 0.5f * b.Run : 1f);
             return on;
-        }
-
-        /// How far its hands are off what it swings, in its Alt.
-        float NjAltHands(Player p, NjBody b, float now, float act)
-        {
-            var a = NjAltOf(p);
-            if (a == null || !b.Alt || a.Loose < 0f || b.Kind != 1)
-                return 0f;
-            float t = now - b.At;
-            return act * Mathf.Clamp01((t - a.Loose) / 0.04f + (a.Loose <= 0f ? 1f : 0f)) * Mathf.Clamp01((a.Caught - t) / 0.06f);
-        }
-
-        // --- The Kusarigama's whirl: the chain out of the hand that has it, to where the weight really is ----------------------------------------
-
-        Vector3 njChainFrom, njChainTo;
-        bool njWhirls;
-
-        /// WpFlush, before its parts: the whirl's two ends, as its look has them.
-        void NjAltChain(Player p)
-        {
-            njWhirls = false;
-            if (p.Weapon.Id != WeaponId.Kusarigama || !p.KusariWhirl)
-                return;
-            float near = 1e9f;
-            foreach (var w in wpItems)
-            {
-                string part = w.G == null ? "" : w.G.Name;
-                var at = V3(w.At.x * mDir.X + w.At.y * mDir.Y, w.At.x * mSide.X + w.At.y * mSide.Y, w.At.z) / mU + V3(0f, 0f, MsHeldZ);
-                if (part == "KusariWeight")
-                {
-                    njChainTo = at; njWhirls = true;
-                }
-                else if (part == "ChainLink" && at.x * at.x + at.y * at.y < near)
-                {
-                    near = at.x * at.x + at.y * at.y; njChainFrom = at;
-                }
-            }
-        }
-
-        /// NjPlace, a link or the weight of it.
-        void NjWhirled(float[] v, ref Vector3 at, ref Vector3 x)
-        {
-            var hips = new Vector3(0f, 0f, KtHips);
-            Vector3 from = KtV(v, KtLeft), to = KtUnturn(v, njChainTo - hips - new Vector3(0f, 0f, v[KtUp])) + hips;
-            float f = Mathf.Clamp01((at - njChainFrom).magnitude / Mathf.Max(1f, (njChainTo - njChainFrom).magnitude));
-            at = Vector3.Lerp(from, to, f);
-            x = (to - from).normalized;
         }
     }
 }

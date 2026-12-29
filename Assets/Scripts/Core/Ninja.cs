@@ -54,7 +54,7 @@ namespace Arena
             switch (w.Id)
             {
                 case WeaponId.Kusarigama:
-                    FireKusarigama(p, aim, dmg, extra);  // the sickle cut, then the weight throw (Kusarigama.cs)
+                    FireKusarigama(p, aim, dmg, extra);  // its string of five (Kusarigama.cs)
                     break;
                 case WeaponId.BoStaff:
                 {
@@ -278,8 +278,8 @@ namespace Arena
         internal static readonly WeaponDef[] NinjaWeapons =
         {
             // Tank
-            new WeaponDef { Id = WeaponId.Kusarigama, BotAlt = KusarigamaBotAlt, BotAltHold = true, Kit = Kit.Ninja, Role = Role.Tank, Choice = 0, Damage = 26f, Reach = 280f, Grow = 40f, Melee = true, ExtraDesc = "+40 px throw and +20% damage", Name = "Kusarigama", FireInterval = 0.55f,
-                Desc = "Primary Fire: Cut with the sickle, then throw the weight to drag an enemy to you.\n\nAlternative Fire: Whirl the weight around you, pulling enemies in." },
+            new WeaponDef { Id = WeaponId.Kusarigama, Range = (g, p, w, x) => KusariReachOf(p, w.Grow * x), BotAlt = KusarigamaBotAlt, Kit = Kit.Ninja, Role = Role.Tank, Choice = 0, Damage = 26f, Reach = 200f, Grow = 20f, Melee = true, ExtraDesc = "+20 px reach and +20% damage", Name = "Kusarigama", FireInterval = 0.55f,
+                Desc = "Primary Fire: Two cuts, the sickle thrown out, the weight slammed down, then a leaping chop.\n\nAlternative Fire: Dragnet: haul everyone in front of you to your feet." },
             new WeaponDef { Id = WeaponId.BoStaff, Range = (g, p, w, x) => MeleeReach(p, (p.BoStep == 1 ? BoJabReach : p.BoStep == 2 ? BoSpinReach : w.Reach) + w.Grow * x), BotAlt = BoStaffBotAlt, Kit = Kit.Ninja, Role = Role.Tank, Choice = 1, Damage = 16f, Reach = 105f, Grow = 20f, Melee = true, ExtraDesc = "+20 px reach and +15% damage on every swing and the shove, and +20 px on the shove's push", Name = "Bo Staff", FireInterval = 0.47f,
                 Desc = "Primary Fire: A three-swing staff combo that cuts small bullets.\n\nAlternative Fire: Shove a wall of staff ahead of you." },
             new WeaponDef { Id = WeaponId.FumaShuriken, Range = (g, p, w, x) => FumaReach * FumaSize(x) * p.Stats.ShotSpeedMult * PierceReach(p), BotAlt = FumaShurikenBotAlt, Kit = Kit.Ninja, Role = Role.Tank, Choice = 2, Life = 1.1f, Damage = 39f, BotRange = 300f, ExtraDesc = "+1 shuriken, looping the other way", Name = "Fuma Shuriken", FireInterval = 0.7f, Sound = Sfx.FumaThrow,
@@ -350,8 +350,8 @@ namespace Arena
                 Apply = s => { s.FsgDmgMult += Game.FsgBronzeDmg; s.FsgSmokeMult += Game.FsgBronzeSmoke; } },
             new UpgradeDef { Rarity = Rarity.Rare, Kit = Arena.Kit.Ninja, MaxStacks = 2, Name = "Ghost Step", Desc = "+6% move speed, and you take 30% less damage for 1 s after you dodge (1 s longer per extra copy)",
                 Apply = s => { s.SpeedMult += 0.06f; s.GhostCut = 0.3f; s.GhostTime += 1f; } },
-            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Kusarigama }, MaxStacks = 2, Name = "Heavy Weight", Desc = "The Kusarigama's thrown weight flies 25% farther and stuns 0.4 s longer",
-                Apply = s => { s.KusariReachMult += 0.25f; s.KusariStunBonus += 0.4f; } },
+            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Kusarigama }, MaxStacks = 2, Name = "Heavy Weight", Desc = "The Kusarigama's Slam is 25% wider and stuns 0.4 s longer",
+                Apply = s => { s.KusariSlamMult += 0.25f; s.KusariStunBonus += 0.4f; } },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.BoStaff }, MaxStacks = 2, Name = "Iron Bo", Desc = "The Bo Staff's shove knocks 40% farther, and its full spin hits 30% harder",
                 Apply = s => { s.BoKnockMult += 0.4f; s.BoSpinDmgMult += 0.3f; } },
             new UpgradeDef { Kind = CardKind.WeaponMod, ShieldCard = true, Rarity = Rarity.Rare, Weapons = new[] { WeaponId.FumaShuriken }, MaxStacks = 1, Name = "Star Thief", Desc = "A perfect parry in the Fuma Shuriken's Orbit stance keeps the shot as a small star circling you (up to 5); they fly back at whoever fired them",
@@ -909,14 +909,12 @@ namespace Arena
         }
 
 
-        static readonly Rgba Steel = new Rgba(0.75f, 0.78f, 0.85f);
-
         // Local: this machine's player's weapon dashes.
         float reelCd, twinNadeLocalCd, fumaSwitchLocalCd;
         bool wasWeaponAction;
 
         /// Your own game, every tick: weapon secondaries go on the weapon-action key (Keybinds, Left Alt by default;
-        /// PlayerInput.WeaponAction). The Bo Staff shoves; the Kusarigama whirls its weight while held (Kusarigama.cs); Twin Blades lunge when the combo is full; the Kunai blinks to its mark; the Shuriken
+        /// PlayerInput.WeaponAction). The Bo Staff shoves; the Kusarigama throws its Dragnet (Kusarigama.cs); Twin Blades lunge when the combo is full; the Kunai blinks to its mark; the Shuriken
         /// stars come back.
         void LocalWeaponDash(Player me, V2 move, V2 aimAt, bool weaponAction, float dt)
         {
@@ -924,6 +922,7 @@ namespace Arena
             twinNadeLocalCd -= dt;
             bool pressed = weaponAction && !wasWeaponAction, released = !weaponAction && wasWeaponAction;
             wasWeaponAction = weaponAction;
+            LocalKusariStep(me, dt);  // the Kusarigama's Cut, Backhand and Chop (Kusarigama.cs)
             LocalTwinStep(me, dt);  // the Twin Blades' steps forward (TwinBlades.cs)
             LocalBearStep(me);      // the Bear Totem's steps carry you in (BearClaws.cs)
             LocalGreatStep(me);     // the Greatsword's moves carry you (GreatswordChain.cs)
@@ -990,15 +989,16 @@ namespace Arena
                 return;  // the Warhammer's stance flip (HammerSwing.cs)
             if (LocalNodachi(me, aimAt, pressed, dt))
                 return;  // the Nodachi's stance switch, Nagi's walk and Hiki-zuki's hop (Nodachi.cs)
-            if (me.Weapon.Id == WeaponId.Kusarigama && (pressed || released))  // the Kusarigama's whirl: held, so both edges go to the host (Kusarigama.cs)
+            if (me.Weapon.Id == WeaponId.Kusarigama)  // Dragnet (Kusarigama.cs)
             {
-                byte whirlKind = pressed ? WeaponAlt.WhirlOn : WeaponAlt.WhirlOff;
+                if (!pressed)
+                    return;
                 if (IsHost)
-                    HostWeaponDash(MyId, whirlKind, aimAt);
+                    HostWeaponDash(MyId, WeaponAlt.Dragnet, aimAt);
                 else
                 {
                     var ww = Proto.Begin(Msg.WeaponDash);
-                    ww.Write(whirlKind);
+                    ww.Write(WeaponAlt.Dragnet);
                     ww.Write(aimAt);
                     session.SendToHost(Proto.End(ww));
                 }
@@ -1284,9 +1284,9 @@ namespace Arena
                 return;  // the Honeybee Staff's spray (HoneybeeStaff.cs)
             if (HostShardSpinDash(p, kind))
                 return;  // Ice Shards' Shard Spin (IceShardSpin.cs)
-            if (kind == WeaponAlt.WhirlOn || kind == WeaponAlt.WhirlOff)
+            if (kind == WeaponAlt.Dragnet)
             {
-                HostKusariWhirl(p, kind == WeaponAlt.WhirlOn);
+                HostDragnet(p, target);
                 return;
             }
             if (kind == WeaponAlt.RendOn || kind == WeaponAlt.RendOff)
@@ -1705,7 +1705,7 @@ namespace Arena
                 if (p.Downed || p.Weapon.Id != WeaponId.BoStaff)
                     p.BoStep = 0;  // (a downed or re-armed Ninja starts the chain over)
             }
-            TickKusari(dt);  // Kusarigama.cs: the combo's place, the throw, the whirl
+            TickKusari(dt);  // Kusarigama.cs: the string's place, the move playing, the Dragnet's haul
             TickFuma(dt);    // FumaOrbit.cs: the Fuma Shuriken's Orbit stance
             clones.Clear();
             foreach (var m in Minions.Values)

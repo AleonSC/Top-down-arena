@@ -1049,13 +1049,13 @@ namespace Arena
             if (fxOn && !p.Downed)
                 return;  // with Visual effects on, MeleeLooks.cs draws it in hand, with arms (DrawMeleeHeldIdle)
             // The Ink Brush models (KusarigamaLook.cs) in miniature: the sickle on its grip, and the weight hanging on a short
-            // chain, ringed in lilac while the next press throws it.
+            // chain, ringed in lilac while the next press slams it.
             MLine(-4f, 0f, 11f, 0f, 2.6f, MWood); MPoly(MSteel, 11f, 1f, 17f, -5f, 15f, -12f, 9f, -14f, 13f, -8f, 11f, -2f); MLine(17f, -5f, 9f, -14f, 0.8f, Hx(0xffffff));
-            if (p.HookT <= 0f && !p.KusariWhirl)  // (a thrown or whirling weight is drawn in the world: KusarigamaLook.cs)
+            if (!KusariFlies(p))  // (off the hand it's drawn in the world: KusarigamaLook.cs)
             {
                 float sw = Mathf.Sin(t * 3.1f) * 2f;
                 for (int i = 0; i < 3; i++) MCirc(-3f + sw * i / 3f, 4f + i * 3.2f, 1.1f, Hx(0xc4c7d6), 6);
-                if (p.KusariStep == 1) MCirc(-3f + sw, 15f, 6.4f, Hx(0xb3a3ff), 12);
+                if (p.KusariMove == Game.KusariOut) MCirc(-3f + sw, 15f, 6.4f, Hx(0xb3a3ff), 12);
                 MCirc(-3f + sw, 15f, 4.6f, Hx(0xc7ccde), 10); MCirc(-3f + sw, 15f, 3.6f, Hx(0x3b3c4d), 10);
             }
         }
