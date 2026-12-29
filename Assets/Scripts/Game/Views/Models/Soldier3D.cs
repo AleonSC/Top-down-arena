@@ -48,6 +48,8 @@ namespace Arena
                 return true;
             var id = p.Weapon.Id;
             bool ammo = id == WeaponId.OutOfAmmo;
+            if (ammo && OaOn(p))
+                return OaSoldier(p, r, t, col);  // (its whole body: AmmoMoves.cs)
             if (ammo && !PvHeroes)
                 return false;
             EngFrame(p.Disp - V2.FromAngle(p.Aim) * (TwinJolt(p) + RailJolt(p)), p.Aim, r, t, col.A, p.Flash > 0f ? 0.85f : 0f);

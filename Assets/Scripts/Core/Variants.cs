@@ -26,7 +26,7 @@ namespace Arena
 
         static string BlurbStock(WeaponId variant) => variant == WeaponId.TwinRifleAuto
             ? "Both rifles aim and fire on their own at the nearest enemy on their side. Alt locks both onto one enemy until it dies."
-            : variant == WeaponId.OutOfAmmo ? "The rifles swat the nearest bullet each. A knife chain on close enemies, ending in a rifle clap. Alt: a spin."
+            : variant == WeaponId.OutOfAmmo ? "The rifles swat the nearest bullet each. Fire: pin an enemy between them, carve it, kick it away. Alt: a spin."
             : variant == WeaponId.Waterball ? "A ball of water that rolls through enemies and soaks them: wet enemies are slowed, and lightning arcs to them."
             : variant == WeaponId.WaterGun ? "A long spray of water: the enemy it hits and those near it are soaked wet (slowed, and lightning arcs to them)."
             : variant == WeaponId.GaleGun ? "An air blower: cutting wind that passes through enemies, slicing them (they bleed) and slowing them."

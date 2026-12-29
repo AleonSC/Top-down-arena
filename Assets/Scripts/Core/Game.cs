@@ -1865,6 +1865,7 @@ namespace Arena
             TickLightbringer(dt);  // Lightbringer.cs: Mercy's wards fading, Sunlances flying
             TickVowguard(dt);  // Vowguard.cs: steps, timed heals, Aegis Domes, Cover Ally
             TickHalberd(dt);  // Halberd.cs: Ground Rend's blade cutting its crack
+            TickAmmoKicks(dt);  // OutOfAmmo.cs: who the Boot sent flying bowls others over
             TickBulwark(dt);  // BulwarkBarrier.cs: the Brace held or dropped, Repulse, Ram draining, thrown shields
             TickLance(dt);  // Lance.cs: Hook & Haul's cooldown and hooks landing
             TickGrapple(dt);  // the Grapple card's hooks landing (Grapple.cs)
@@ -2066,10 +2067,8 @@ namespace Arena
                 p.FireCd -= dt;
                 if (p.Weapon.Id != WeaponId.TwinRifleAuto)
                     p.TwinLock = 0;  // (TwinAuto.cs)
-                if (p.Weapon.Id != WeaponId.OutOfAmmo)
-                    p.AmmoMove = p.KnifeMove = 0;  // (OutOfAmmo.cs)
-                if (p.Weapon.Id != WeaponId.OutOfAmmo)
-                    p.AmmoSpin = 0f;
+                if (p.Weapon.Id != WeaponId.OutOfAmmo && (p.AmmoMove != 0 || p.AmmoSpin > 0f || p.AmmoGrab != 0))
+                    StopAmmo(p);  // (OutOfAmmo.cs)
                 if ((p.Weapon.Id != WeaponId.HoneybeeStaff || p.Downed) && p.HoneyOn)
                     ClearHoneybee(p);  // (HoneybeeStaff.cs)
                 if (p.Weapon.Id == WeaponId.HoneybeeStaff && !p.Downed)
@@ -2209,7 +2208,7 @@ namespace Arena
                 else if (p.Weapon.Id == WeaponId.Katana || p.Weapon.Id == WeaponId.BoStaff || p.Weapon.Id == WeaponId.Nodachi || p.Weapon.Id == WeaponId.Warhammer)
                     TickKatanaFire(p);  // the Katana's combo, or the Bo Staff's slash, jab, spin, with the next one queued if you tap ahead (Katana.cs)
                 else if (p.Weapon.Id == WeaponId.OutOfAmmo)
-                    TickOutOfAmmo(p, dt);  // the swats, the knife chain and Alt's spin, no trigger (OutOfAmmo.cs)
+                    TickOutOfAmmo(p, dt);  // Pin and Carve while Fire is held, the swats and Alt's Mincer, never a volley (OutOfAmmo.cs)
                 else if (IsBotWeapon(p.Weapon.Id))
                     TickBotWeapon(p, dt);  // summon the robot, send it, the basic attack (EngineerBots.cs)
                 else if (p.Weapon.Id == WeaponId.BumbleRemote)
