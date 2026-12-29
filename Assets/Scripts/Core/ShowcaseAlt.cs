@@ -27,8 +27,7 @@ namespace Arena
         public const float BoStaffEvery = 5.2f, BoStaffShove = 3.3f;  // two full chains and a third cut short by the shove (BoStaff.cs)
         public const float TwinBlowEvery = 3f, TwinBlowAt = 0.8f;    // Blowback, then the walk back (TwinBlowback.cs)
 
-        // The Double Barrel's Alt needs both shells loaded: a press well after the last.
-        public const float DoubleEvery = 4f, DoubleAt = 2.2f;
+        public const float DoubleEvery = 5.5f, DoubleAt = 1.2f;      // Both Barrels (5 s cooldown; BothBarrels.cs)
 
         public const float HiveEvery = 6.5f, HiveAt = 3f, LeashEvery = 8f, LeashAt = 2.4f;
 
@@ -78,7 +77,7 @@ namespace Arena
             { WeaponId.MendersBow, (g, me, t, dt) => Tap(t, dt, 3.5f, 1.5f) },      // Scatter (3 s cooldown)
             // The Repulsion Cannon: Undertow pulls them in while held, with the meter full.
             { WeaponId.RepulsionCannon, (g, me, t, dt) => Fill(Hold(t, 6f, 1.5f, 1.8f), () => { me.RepelMeterF = Game.RepelMeterMax; me.RepelMeter = (byte)Game.RepelMeterMax; }) },
-            // The Double Barrel: both barrels, reloaded in between.
+            // The Double Barrel: Both Barrels.
             { WeaponId.DoubleBarrel, (g, me, t, dt) => Tap(t, dt, DoubleEvery, DoubleAt) },
             { WeaponId.BurstSmg, (g, me, t, dt) => Tap(t, dt, 3f, 1.5f) },          // the fire mode, there and back
             // --- Elementalist ---

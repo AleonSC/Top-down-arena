@@ -54,6 +54,8 @@ namespace Arena
                 return TgSoldier(p, r, t, col);  // (TwinRifleMoves.cs)
             if (id == WeaponId.RiotRepeater && RrOn(p))
                 return RrSoldier(p, r, t, col);  // (RiotMoves.cs)
+            if (id == WeaponId.DoubleBarrel && DqOn(p))
+                return DqSoldier(p, r, t, col);  // (DoubleBarrelMoves.cs)
             if (ammo && !PvHeroes)
                 return false;
             EngFrame(p.Disp - V2.FromAngle(p.Aim) * (TwinJolt(p) + RailJolt(p)), p.Aim, r, t, col.A, p.Flash > 0f ? 0.85f : 0f);

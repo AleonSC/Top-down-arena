@@ -938,6 +938,8 @@ namespace Arena
             LocalBagKick(me);  // the Riot Repeater's Beanbag shoves you back (RiotRepeater.cs)
             if (LocalBlowback(me, aimAt, pressed, dt))
                 return;  // the Twin Rifle's Blowback, and its last burst's kick (TwinBlowback.cs, TwinRifle.cs)
+            if (LocalBothBarrels(me, aimAt, pressed, dt))
+                return;  // the Double Barrel's Both Barrels (BothBarrels.cs)
             if (LocalBulwark(me, aimAt, pressed, released, dt))
                 return;  // the Bulwark Barrier's Brace, held, and its steps moving you (BulwarkBarrier.cs)
             LocalCenserTick(dt);    // Censer Cast's cooldown (Censer.cs)
@@ -1189,19 +1191,6 @@ namespace Arena
                     lw.Write(WeaponAlt.Lock);
                     lw.Write(aimAt);
                     session.SendToHost(Proto.End(lw));
-                }
-                return;
-            }
-            if (me.Weapon.Id == WeaponId.DoubleBarrel && pressed && me.DbUsed == 0 && me.DbReload <= 0f)
-            {
-                if (IsHost)
-                    HostWeaponDash(MyId, WeaponAlt.Both, aimAt);  // Alt: both barrels at once (the host checks the rest; DoubleBarrel.cs)
-                else
-                {
-                    var bw = Proto.Begin(Msg.WeaponDash);
-                    bw.Write(WeaponAlt.Both);
-                    bw.Write(aimAt);
-                    session.SendToHost(Proto.End(bw));
                 }
                 return;
             }
@@ -1527,7 +1516,12 @@ namespace Arena
             }
             if (kind == WeaponAlt.Both)
             {
-                HostBothBarrels(p, target);  // the Double Barrel's Alt (DoubleBarrel.cs)
+                HostBothBarrels(p);  // the Double Barrel's Alt (BothBarrels.cs)
+                return;
+            }
+            if (kind == WeaponAlt.Snap)
+            {
+                HostSnap(p);  // the Double Barrel's Fire, pressed right on the snap (DoubleBarrel.cs)
                 return;
             }
             if (kind == WeaponAlt.Spin)
