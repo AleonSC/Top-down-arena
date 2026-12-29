@@ -1,7 +1,7 @@
 # Bulwark Barrier rework
 
 **Status: mockups, nothing built yet.** Waiting for the owner's picks: one Fire string, any Alts.
-Pick page: link to follow. The clips are the game's own 3D drawing, acted out by `Tools/Preview/ShotBulwark.cs` (`Tools/Preview/bulwark.sh 1 breaker discus vault plough repulse surf rampart`);
+Pick page: https://claude.ai/artifact/BL7t7p9SyNTkfxMg5TduAE. The clips are the game's own 3D drawing, acted out by `Tools/Preview/ShotBulwark.cs` (`Tools/Preview/bulwark.sh 1 breaker discus vault plough repulse surf rampart`);
 the game's code only has empty hooks for it (`BulwarkMock...`, partial methods), to go when the moves are built. All numbers are first guesses.
 
 ## Today
