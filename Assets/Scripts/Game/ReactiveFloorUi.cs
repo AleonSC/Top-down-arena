@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// Profile > Look > Reactive floor design: the arena floor's pattern (FloorStylesLook.cs, FloorGridLook.cs) as the Hangar's
+    /// Profile > Look > Reactive floor design (hidden while the 2D game is retired: `Flat2D`, Views/ViewMode.cs): the arena floor's pattern (FloorStylesLook.cs, FloorGridLook.cs) as the Hangar's
     /// last slot (ProfileHangar.cs). The scope shows the real floor code live: a player walking a loop over it and a kill's
     /// ripple every few seconds (`DrawFloorDemo`); a card per pattern under it (hover tries it on, click picks it), and in the
     /// sidebar Bending / Static and what it is. Local prefs ("floor_style", "floor_bend"), never synced; all are free.
