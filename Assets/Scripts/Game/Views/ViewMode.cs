@@ -20,8 +20,9 @@ namespace Arena
     public partial class ArenaApp
     {
         /// The 2D game, retired for now (the owner, Dec 29): the Top-down view (F8) and the flat machine as the main menu (the menus' 3D DESK
-        /// switch, DeskScene.cs). True brings both back, each player's old choices with them.
-        static readonly bool Flat2D = false;
+        /// switch, DeskScene.cs), and Profile > Look > Reactive floor design, which only shows there (ProfileHangar.cs). True brings them all
+        /// back, each player's old choices with them. (A property: other files' static fields read it, in any order.)
+        static bool Flat2D => false;
 
         static readonly ViewMode[] ViewCycle = Flat2D ? new[] { ViewMode.TopDown, ViewMode.ThreeD } : new[] { ViewMode.ThreeD };  // F8 steps through these (first person is retired)
 

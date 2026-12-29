@@ -4,7 +4,7 @@
 
 **Top-down (the 2D game) is retired for now** (the owner, Dec 29), to come back later: the new combos are built round body moves and
 height it can't show. `Flat2D` in `Game/Views/ViewMode.cs` is the one switch: false hides F8's Top-down and the main menu's 3D DESK switch to the
-flat machine (`Docs/DeskMenu3D.md`); true brings both back with each player's old choices. Nothing new is built for it. Its drawing stays in
+flat machine (`Docs/DeskMenu3D.md`), and Profile > Look > Reactive floor design, which only shows in Top-down; true brings them all back with each player's old choices. Nothing new is built for it. Its drawing stays in
 use: the 3D view lays it on the floor, and it shows with you off the field. To do when it comes back: a flat look for what was only made in 3D
 since (the body moves, being up in the air).
 
