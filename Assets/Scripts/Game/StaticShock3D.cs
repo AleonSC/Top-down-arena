@@ -201,47 +201,53 @@ namespace Arena
                     EfPuff(q.Disp, c.z, 15f, OcGlow.WithAlpha(0.5f));
                 }
 
-            // The crackle in its palms.
-            EfPuff(foot, o.z, 24f, ShkHand.WithAlpha(0.3f * fl));
-            EfBall(foot, o.z, 3.6f + 1.4f * fl, Rgba.White, 12);
-            for (int i = 0; i < 5; i++)
-            {
-                uint s = ShkSeed(fr, p.Id * 8 + i, 31);
-                float a = Rand01(ref s) * MathX.Tau, up = Rand01(ref s) * 2f - 1f, L = 9f + 8f * Rand01(ref s);
-                Shk3Bolt(o, o + new Vector3(Mathf.Cos(a), Mathf.Sin(a), up).normalized * L, 2.6f, 0f, s, ShkLinkGlow, Rgba.White, 1f, 0.9f, 0, 0.3f);
-            }
+            Shk3Crackle(o, fl, fr, p.Id);
             EfEnd();
         }
 
+        /// The crackle in its palms: light, a white core and little arcs every way.
+        void Shk3Crackle(Vector3 o, float fl, int fr, int id, float alpha = 1f)
+        {
+            V2 at = new V2(o.x, o.y);
+            EfPuff(at, o.z, 24f, ShkHand.WithAlpha(0.3f * fl * alpha));
+            EfBall(at, o.z, 3.6f + 1.4f * fl, Rgba.White.WithAlpha(alpha), 12);
+            for (int i = 0; i < 5; i++)
+            {
+                uint s = ShkSeed(fr, id * 8 + i, 31);
+                float a = Rand01(ref s) * MathX.Tau, up = Rand01(ref s) * 2f - 1f, L = 9f + 8f * Rand01(ref s);
+                Shk3Bolt(o, o + new Vector3(Mathf.Cos(a), Mathf.Sin(a), up).normalized * L, 2.6f, 0f, s, ShkLinkGlow, Rgba.White, 1f, 0.9f * alpha, 0, 0.3f);
+            }
+        }
+
         /// A link of the circuit, thicker and whiter as the shock grows, a second strand round it from halfway there.
-        void Shk3Link(Vector3 a, Vector3 b, float heat, uint seed)
+        void Shk3Link(Vector3 a, Vector3 b, float heat, uint seed, float fat = 0f, float alpha = 1f, int forks = 2)
         {
             float len = (b - a).magnitude;
             Rgba glow = ShkHotGlow(heat * 0.5f);
-            Shk3Bolt(a, b, Mathf.Min(24f, len * 0.15f), Mathf.Min(16f, len * 0.09f), seed, glow, Rgba.White, 2f + 1.1f * heat, 1f, 2);
+            Shk3Bolt(a, b, Mathf.Min(24f, len * 0.15f), Mathf.Min(16f, len * 0.09f), seed, glow, Rgba.White, 2f + fat + 1.1f * heat, alpha, forks);
             float more = Mathf.Clamp01((heat - 0.25f) * 1.6f);
             if (more > 0f)
-                Shk3Bolt(a, b, Mathf.Min(34f, len * 0.24f), Mathf.Min(10f, len * 0.05f), seed * 31u + 7u, ShkLinkGlow, ShkCrackCore, 0.8f + 0.5f * more, 0.75f * more);
+                Shk3Bolt(a, b, Mathf.Min(34f, len * 0.24f), Mathf.Min(10f, len * 0.05f), seed * 31u + 7u, ShkLinkGlow, ShkCrackCore, 0.8f + 0.5f * more, 0.75f * more * alpha);
         }
 
         /// What the shock does to a body `r` px wide at `at`, `lift` px off the floor: light in its chest, jagged hoops round it, a bolt down to the floor.
-        void Shk3Wired(V2 at, float lift, float r, float heat, uint seed)
+        void Shk3Wired(V2 at, float lift, float r, float heat, uint seed, float alpha = 1f, bool lite = false)
         {
             float flick = 0.6f + 0.4f * Rand01(ref seed), tall = r * 1.95f;
-            EfPuff(at, lift + r * 1.15f, r * (1.4f + 0.5f * heat), ShkEnemyGlow.WithAlpha((0.13f + 0.05f * heat) * flick));
-            int hoops = FxCalm ? 1 : 2;
+            EfPuff(at, lift + r * 1.15f, r * (1.4f + 0.5f * heat), ShkEnemyGlow.WithAlpha((0.13f + 0.05f * heat) * flick * alpha));
+            int hoops = FxCalm || lite ? 1 : 2;
             for (int i = 0; i < hoops; i++)
             {
                 float z = lift + tall * (0.15f + 0.75f * Rand01(ref seed)), ang = Rand01(ref seed) * MathX.Tau, tilt = 0.5f * (Rand01(ref seed) - 0.5f);
                 Vector3 x = new Vector3(Mathf.Cos(ang), Mathf.Sin(ang), tilt), y = new Vector3(-Mathf.Sin(ang), Mathf.Cos(ang), -tilt * 0.5f);
-                Shk3Hoop(EfV(at, z), x, y, r * 1.12f, r * 0.2f, 1.1f + 0.7f * heat, ShkLinkGlow, Rgba.White, seed + (uint)i * 7919u, 0.85f, 12, 0.35f);
+                Shk3Hoop(EfV(at, z), x, y, r * 1.12f, r * 0.2f, 1.1f + 0.7f * heat, ShkLinkGlow, Rgba.White, seed + (uint)i * 7919u, 0.85f * alpha, 12, 0.35f);
             }
-            if (heat > 0.35f && lift < 4f)
+            if (heat > 0.35f && lift < 4f && !lite)
             {
                 float a = Rand01(ref seed) * MathX.Tau;
                 Vector3 end = EfV(at + V2.FromAngle(a) * (r * (1.7f + 0.8f * heat)), 1.5f);
-                Shk3Bolt(EfV(at, r * 1.4f), end, r * 0.4f, r * 0.4f, seed, ShkLinkGlow, Rgba.White, 1.2f + 0.5f * heat, 0.9f, 1, 0.5f);
-                Shk3Bite(end, r * 1.1f, ShkLinkGlow, 0.5f);
+                Shk3Bolt(EfV(at, r * 1.4f), end, r * 0.4f, r * 0.4f, seed, ShkLinkGlow, Rgba.White, 1.2f + 0.5f * heat, 0.9f * alpha, 1, 0.5f);
+                Shk3Bite(end, r * 1.1f, ShkLinkGlow, 0.5f * alpha);
             }
         }
 

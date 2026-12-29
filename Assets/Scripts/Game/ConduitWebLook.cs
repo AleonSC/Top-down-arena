@@ -12,6 +12,7 @@ namespace Arena
     ///   - the circuit: a bolt along each link (soft halo, blue glow, white core), the three from your hand thicker; each
     ///     thickens and runs whiter the longer its enemy is wired; wired enemies glow, flicker and throw sparks;
     ///   - gold bolts from your hand to the teammates in the field, a flare on your hand and a time ring round you.
+    /// In the 3D view it stands in the arena: ConduitWeb3D.cs (called from the glow pass here).
     /// With Visual effects off: the rim, straight links and gold lines.
     public partial class ArenaApp
     {
@@ -100,6 +101,11 @@ namespace Arena
             {
                 if (!CwShows(p) || LaunchHides(p))
                     continue;
+                if (Ef3D)
+                {
+                    DrawConduitWeb3D(p, t, fr);
+                    continue;
+                }
                 V2 c = p.Disp, h = Game.StaticHand(p, c);
                 float R = Game.CwReach(p), fade = CwFade(p), grow = Mathf.Clamp01((p.CwLen - p.CwT) / Game.CwGrow);
                 uint fs = ShkSeed(fr, p.Id, 7);

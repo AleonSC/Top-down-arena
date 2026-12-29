@@ -906,7 +906,8 @@ bursts out round you to **330 px** in 0.35 s and moves with you for **4 s**. Eve
 into one **circuit**, drawn like Static Shock's: **three conduits** leave your hand and each enemy joins the closest point
 already in the circuit, so it branches out in three arms. A wired enemy takes **12** when it's first wired, is **held stunned**
 while it stays wired (bosses are shocked but not stunned) and is **shocked every 0.5 s for 8**, growing to **16** after 3 s
-wired; the bolts to it thicken and run whiter as it grows. Every 0.5 s each teammate in the field (not you) heals **5**, with a
+wired; the bolts to it thicken and run whiter as it grows. In the 3D view the field bursts out as a standing wall of static and
+the bolts jump chest to chest. Every 0.5 s each teammate in the field (not you) heals **5**, with a
 gold bolt from your hand. When it ends (on time, when you go down or between waves) the enemies still wired stay stunned **1 s**
 more. Mastered: the field reaches 420 px and lasts 6 s. Damage scales by your damage. Design:
 [`Docs/Mockups/conduit-web.html`](Docs/Mockups/conduit-web.html)
