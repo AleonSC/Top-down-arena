@@ -1,6 +1,6 @@
 # Radiant Orb rework
 
-**Status: mocked up, waiting for the owner's picks.** Nothing is in the game. Clips: `Tools/Preview/orbmock.sh` (`ShotOrbMock.cs`). Damage, healing and cooldowns are first guesses.
+**Status: mocked up, waiting for the owner's picks.** Nothing is in the game. [Pick page](https://claude.ai/artifact/NB51ZhWAdRn9wqUNn4ed78). Clips: `Tools/Preview/orbmock.sh` (`ShotOrbMock.cs`). Damage, healing and cooldowns are first guesses.
 
 ## Before
 
