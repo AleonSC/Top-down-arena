@@ -209,7 +209,7 @@ namespace Arena
             if (DashT <= 0f)
                 me.Pos = CarryOnFloors(me.Pos, dt);  // riding a platform (MovingFloors.cs)
             if (Bot && BotLevel != BotSkill.Off && DashT <= 0f)
-                me.Pos = OffPits(before, me.Pos, 2f);
+                me.Pos = OffPits(CarryOnFloors(before, dt), me.Pos, 2f, botFerrying);  // (riding floors that move: Ferries.cs)
             int pit = VoidAt(me.Pos);
             if (DashT <= 0f && PitAt(me.Pos, me.Def.HitR + PitSafeGap) < 0)
                 pitSafe = me.Pos;

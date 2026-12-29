@@ -43,6 +43,7 @@ namespace Arena
         BoneSwing,  // one Bone Guard combo step (Pos = the swinger, Pos2 = Pos + aim * reach, Radius = id * 10 + step; Core/BoneGuard.cs)
         Boom,
         BossBeam,
+        BothBarrels,  // the Double Barrel's Both Barrels going off (Pos = the muzzles, Pos2 = the end of its cone, Radius = their id; BothBarrels.cs)
         BotOverdrive,  // the Assault Bot's Overdrive started (Pos = the robot, Radius = its body)
         BotRam,  // the Tank Bot's Ram ended (Pos = where it set off, Pos2 = where it stopped, Radius = the taunt's reach)
         BotTriage,  // the Medic Bot's Triage landed (Pos = where it set off, Pos2 = where it healed, Radius = the healed player's id)
@@ -93,6 +94,7 @@ namespace Arena
         DomainHit,  // DomainHit: an enemy's stored hits landing as My Domain ends (Radius = the damage, Pos = the enemy)
         DomainSand,  // DomainSand: a frozen enemy shot crumbling to sand as My Domain ends
         DragonBite,
+        DragonBreath,  // a Double Barrel shell loaded on the snap going off (Pos = the muzzle, Pos2 = where its fire ends, Radius = their id; DoubleBarrel.cs)
         DragonFangBite,  // a Dragon Fang Kunai bite: Pos the enemy, Pos2 (bullet id, bites so far; 0: it fades), Radius the flash (DragonFang.cs, Game/DragonFangLook.cs)
         Drain,
         EmbolusBlast,
@@ -448,6 +450,7 @@ namespace Arena
         BoStaffShove,
         BoStaffSlash,
         BoStaffSpin,
+        BothBarrels,  // the Double Barrel's Alt going off (DoubleBarrelSoundBank.cs)
         BrawlerCrash,
         BrawlerFinisher,
         BrawlerGrab,
@@ -564,7 +567,9 @@ namespace Arena
         DogmaHome,
         DogmaRoar,  // Dragon's Dogma (DogmaSoundBank.cs): the cast's roar, a devour, a big one bitten, it coiling back in. Sent.
         DoubleBarrelShot,
+        DoubleBarrelSnap,  // the Double Barrel's reload snapped shut on time (DoubleBarrelSoundBank.cs)
         Downed,
+        DragonBreath,  // a Double Barrel's dragon's breath shell going off (DoubleBarrelSoundBank.cs)
         DragPylonDeploy,  // Drag Pylon (ArcanistAbilitySoundBank.cs): the spike driven in and its gravity field humming up.
         DrawbridgeChains,  // Knight ability (KnightAbilitySoundBank.cs)
         DrawbridgeSlam,  // Knight ability (KnightAbilitySoundBank.cs)
@@ -1705,8 +1710,6 @@ namespace Arena
         public float RevHoldT;                   // host: how long Fire has been held (-1: wait for a release)
         public int RevFanLeft, RevFanCount;      // host: fan rounds still to go, and in this fan
         public float RevFanNext, RevFanAim, RevBotClick;  // host: until the next fan round; the fan's aim; a bot's next click
-        public int DbUsed, DbBarrel, DbShot;   // Double Barrel: shells spent, the barrel that fires next, volleys fired (replicated; DoubleBarrel.cs)
-        public float DbReload;                 // Double Barrel: reload time left (replicated)
         public byte TpSide;                    // Twin Pistols: the gun that fires next, 0 left, 1 right (replicated; TwinPistols.cs)
         public float TpLaserT, TpCd;           // Twin Pistols: Laser Sights time left, and until the key works again (replicated)
         public int GlMode, GlUsed, GlSmokeUsed, GlShot;  // Grenade Launcher: drum (0 HE, 1 smoke), HE rounds spent, smoke canisters spent, rounds fired (replicated; GrenadeLauncher.cs)
@@ -2144,6 +2147,7 @@ namespace Arena
         public bool Pins;         // host only: a mastered Ballista bolt pins what it passes (Ballista.cs)
         public bool Bolts;        // host only: a piercing shot whose hits fling Ricochet's bounce bolts instead of it bouncing (Combat.cs)
         public bool FanRound;     // host only: a Revolver's Fan the Hammer round (harder on stunned enemies: PistolWhip.cs)
+        public bool Breath;       // host only: a Double Barrel's dragon's breath pellet, which burns (DoubleBarrel.cs)
         public bool TwinRound;    // host only: a Twin Rifle round, whose hits load its Blowback (TwinBlowback.cs)
         public bool Crossfire;    // host only: a locked Twin Rifle Auto round, harder near Cross (where the streams meet)
         public V2 Cross;

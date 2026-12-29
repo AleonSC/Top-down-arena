@@ -799,6 +799,8 @@ namespace Arena
             dmgSrc = BulletSrc(b);  // (what the session recording credits the hit to)
             HurtEnemy(e, hit, b.Owner);
             dmgSrc = null;
+            if (b.Breath)
+                DragonBreathHit(b, e);  // the Double Barrel's shells loaded on the snap burn (DoubleBarrel.cs)
             if (b.TwinRound)
                 TwinRifleHit(b, e);  // Twin Rifle hits load its Blowback (TwinBlowback.cs)
             foreach (var onHit in Classes.HitHooks)  // each class's KitDef.OnShotHit (BloodShotHit: Hemomancer shots drain, pool and drop orbs)

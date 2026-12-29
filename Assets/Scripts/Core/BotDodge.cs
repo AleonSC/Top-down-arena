@@ -109,7 +109,7 @@ namespace Arena
             }
 
             // --- Travel: a long way to go, nothing to shoot and nothing coming: dodge and hold on into a sprint.
-            if (!firing && SprintT <= 0f && BotDanger < 0.3f && !move.IsZero && bowDraw < 0f && botClock - botLastSprint >= sprintGap
+            if (!firing && !botFerrying && SprintT <= 0f && BotDanger < 0.3f && !move.IsZero && bowDraw < 0f && botClock - botLastSprint >= sprintGap
                 && anchor.FartherThan(me.Pos, pref + BotSprintFar) && move.Normalized().Dot((anchor - me.Pos).Normalized()) > 0.7f)
             {
                 dodge = dodgeHeld = true;

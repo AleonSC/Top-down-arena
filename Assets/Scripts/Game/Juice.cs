@@ -286,7 +286,7 @@ namespace Arena
             octoFracSeen.Clear(); octoHurtAt.Clear();  // OctopusFamiliarLook.cs
             omViews.Clear();  // OniMaskLook.cs
             slipViews.Clear();  // MomentumLook.cs
-            ammoSeen.Clear(); oaStates.Clear(); tgStates.Clear();  // OutOfAmmoLook.cs, TwinRifleMoves.cs
+            ammoSeen.Clear(); oaStates.Clear(); tgStates.Clear(); dqStates.Clear();  // OutOfAmmoLook.cs, TwinRifleMoves.cs, DoubleBarrelMoves.cs
             ClearScatterLooks();  // ScatterMoves.cs
             ohTop.Clear();  // OverheadStack.cs
             riotAngle.Clear(); riotBackAt.Clear(); riotPrevT.Clear();  // RiotGearLook.cs
@@ -616,6 +616,10 @@ namespace Arena
             }
             if (fx.Kind == FxKind.TwinBlast)
                 OnTwinBlast(fx);  // the Twin Rifle's Blowback (TwinTubeLook.cs)
+            if (fx.Kind == FxKind.BothBarrels)
+                OnBothBarrels(fx);  // the Double Barrel's Alt (Views/Models/DoubleBarrelMoves.cs)
+            if (fx.Kind == FxKind.DragonBreath && (int)fx.Radius == game.MyId)
+                Shake(0.06f);  // (on top of the shot's own)
             if (fx.Kind == FxKind.VeinCut && (int)(fx.Radius / 1000f) == game.MyId)
             {
                 Hold(0.05f, 0.1f);  // your own Vein Rush cut something: the Needle's hit-stop (VeinRushLook.cs)
@@ -882,7 +886,7 @@ namespace Arena
                 else if (fromGun && (Game.IsTwinRifle(owner.Weapon.Id) && b.Kind == Defs.DpsShot || owner.Weapon.Id == WeaponId.BurstSmg && b.Kind == Defs.HealerShot || owner.Weapon.Id == WeaponId.Railgun && b.Kind == Defs.RailShot))
                     OnDpsGunShot(owner, b);
                 else if (fromGun && owner.Weapon.Id == WeaponId.DoubleBarrel && b.Kind == Defs.DpsShot)
-                    OnDoubleBarrelShot(owner, b);  // the Double Barrel's flash and smoke (DoubleBarrelLook.cs)  // the Soldier DPS guns' flash, brass and steam (DpsGunLooks.cs)
+                    OnDoubleBarrelShot(owner, b);  // the Double Barrel's flash and smoke (DoubleBarrelLook.cs)
                 else if (fromGun && b.Kind == Defs.FocusArrow)
                     OnFocusArrow(owner, b);  // the gold ring, wind crescents and FOCUS! (BowFocusLook.cs)
                 else if (fromGun && b.Kind == Defs.ScatterArrow)

@@ -2,7 +2,7 @@ namespace Arena
 {
     /// Every weapon Alt id: the kind byte of Msg.WeaponDash (LocalWeaponDash / HostWeaponDash, Ninja.cs). This is the one
     /// registry of taken numbers. The values go over the network, so never renumber one; a new Alt takes the next free
-    /// number (10 and 43 are free: they were the Kusarigama's whirl and the Strider; the next new one is 102). The "classes" sim test (WeaponAltIdsTest,
+    /// number (10 and 43 are free: they were the Kusarigama's whirl and the Strider; the next new one is 104). The "classes" sim test (WeaponAltIdsTest,
     /// Tools/SimTest/Tests/Classes.cs) fails on a repeated value.
     public static class WeaponAlt
     {
@@ -104,5 +104,6 @@ namespace Arena
         public const byte Triage = 100;           // Stasis Gun: Triage (NinjaEngineerAlts.cs)
         public const byte Overdrive = 101;        // Vector Blade: Overdrive (NinjaEngineerAlts.cs)
         public const byte GrappleLet = 102;       // the Grapple card: the Dodge key let go, ending the swing (Grapple.cs)
+        public const byte Snap = 103;             // Double Barrel: Fire pressed right as it snaps shut (DoubleBarrel.cs)
     }
 }
