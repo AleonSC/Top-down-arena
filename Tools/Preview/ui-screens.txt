@@ -35,6 +35,9 @@ settings-gameplay pause     PAUSESET=2
 settings-keys     pause     PAUSESET=3
 # Lobby; LOBBYTAB: 0 loadout, 2 modifiers, 3 difficulty, 5 perks; the Game Mode screen: 4 boss hunt, 8 quick play (boss hunt needs its mode: HUNT=1)
 lobby             lobby
+lobby-list-role   lobby     LOADDROP=0,2
+lobby-list-class  lobby     LOADDROP=1,3
+lobby-list-weapon lobby     LOADDROP=2,1
 lobby-mods        lobby     LOBBYTAB=2
 lobby-diff        lobby     LOBBYTAB=3
 lobby-hunt        lobby     HUNT=1 LOBBYTAB=4
