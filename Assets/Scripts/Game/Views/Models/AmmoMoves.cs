@@ -413,7 +413,7 @@ namespace Arena
                 else
                 {
                     oaCol = code == 2 || code == AmmoMotion.Pincer || code == Game.AmmoFxSpin && seed % 2 == 0 ? OaCyan : OaGold;
-                    float size = code == AmmoMotion.Boot ? 1.7f : code == 2 ? 1.1f : code == 1 ? 0.95f : code == Game.AmmoFxBowl ? 1f : 0.8f;
+                    float size = code == Game.AmmoFxBag ? 2.4f : code == AmmoMotion.Boot ? 1.7f : code == 2 ? 1.1f : code == 1 ? 0.95f : code == Game.AmmoFxBowl ? 1f : 0.8f;
                     OaHit(new Vector3(fx.Pos.X, fx.Pos.Y, code == AmmoMotion.Carve ? 36f : 24f), fx.Radius, size, fx.T, seed, glow);
                 }
                 EfEnd();

@@ -652,10 +652,10 @@ static partial class Program
         Console.WriteLine("  " + string.Join("; ", landed));
         Check(allAtCursor, "Velocity Rounds don't carry Flak Cannon shells past the cursor");
 
-        // Incendiary Rounds on a fast weapon (Riot Repeater) and a slow one (Revolver, as a Healer would): 6 s on one enemy.
+        // Incendiary Rounds on a fast weapon (Burst SMG) and a slow one (Revolver, as a Healer would): 6 s on one enemy.
         // (Kept out of stuns: on some seeds a wave enemy stuns you, and a stunned Revolver doesn't fire.)
         var gain = new List<float>();
-        foreach (var id in new[] { WeaponId.RiotRepeater, WeaponId.Revolver })
+        foreach (var id in new[] { WeaponId.BurstSmg, WeaponId.Revolver })
         {
             var dealt = new float[2];
             for (int pass = 0; pass < 2; pass++)
@@ -670,7 +670,7 @@ static partial class Program
             }
             gain.Add(dealt[1] / dealt[0] - 1f);
         }
-        Console.WriteLine("  incendiary (1 stack): Riot Repeater {0:+0}%, Revolver {1:+0}%", gain[0] * 100f, gain[1] * 100f);
+        Console.WriteLine("  incendiary (1 stack): Burst SMG {0:+0}%, Revolver {1:+0}%", gain[0] * 100f, gain[1] * 100f);
         Check(gain.All(x => x > 0.35f && x < 0.45f), "Incendiary Rounds add 40% of every hit as burn, on fast and slow weapons alike");
 
         // Hits that aren't bullets (a cone, a blast) carry weapon mods too: Explosive Rounds used to be

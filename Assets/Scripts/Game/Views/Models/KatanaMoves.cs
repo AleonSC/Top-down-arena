@@ -194,7 +194,7 @@ namespace Arena
             return NjLay(p, KcLay(p, KtPose(p)));
         }
 
-        KtBody KtPose(Player p) => TgOn(p) ? TgOf(p).K : OaOn(p) ? OaOf(p).K : NjOn(p) ? NjOf(p).K : BearOn(p) ? BearBodyOf(p).K : SmOn(p) ? SmBodyOf(p).K : KnOn(p) ? KnOf(p) : KmSetOf(p) != null ? (KmOn(p) ? KmOf(p).K : null) : HmHas(p) ? (WpReady ? HmBodyOf(p).K : null) : GfHas(p) ? (GfOn(p) ? GfOf(p) : null) : !KtOn(p) ? null : ktBodies.TryGetValue(unchecked(p.Id + pwSalt), out var b) && b.Weapon == p.Weapon.Id && b.Clock == KtClock ? b : KtTick(p);
+        KtBody KtPose(Player p) => RrOn(p) ? RrOf(p).K : TgOn(p) ? TgOf(p).K : DqOn(p) ? DqOf(p).K : OaOn(p) ? OaOf(p).K : NjOn(p) ? NjOf(p).K : BearOn(p) ? BearBodyOf(p).K : SmOn(p) ? SmBodyOf(p).K : KnOn(p) ? KnOf(p) : KmSetOf(p) != null ? (KmOn(p) ? KmOf(p).K : null) : HmHas(p) ? (WpReady ? HmBodyOf(p).K : null) : GfHas(p) ? (GfOn(p) ? GfOf(p) : null) : !KtOn(p) ? null : ktBodies.TryGetValue(unchecked(p.Id + pwSalt), out var b) && b.Weapon == p.Weapon.Id && b.Clock == KtClock ? b : KtTick(p);
 
         /// UpdateJuice, before anything is drawn (a dash's ghosts move `Disp` about as they draw).
         void KtTickAll()
@@ -490,6 +490,8 @@ namespace Arena
             if (!Ef3D)
                 return;
             TgDraw(glow);  // (the Twin Rifle's: TwinRifleMoves.cs)
+            RrDraw(glow);  // (the Riot Repeater's: RiotMoves.cs)
+            DqDraw(glow);  // (the Double Barrel's: DoubleBarrelMoves.cs)
             OaDraw(glow);  // (Out of Ammo's: AmmoMoves.cs)
             BkDraw(glow);  // (the Bulwark Barrier's: BulwarkMoves.cs)
             KsFx(glow);  // (the Kusarigama's: KusariMoves.cs)

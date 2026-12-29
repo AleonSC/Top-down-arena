@@ -40,14 +40,15 @@ namespace Arena
         public const float AmmoSpinTime = 1.36f, AmmoSpinCd = 6f, AmmoSpinTick = 0.2f, AmmoSpinRadius = 96f, AmmoSpinDamage = 14f, AmmoSpinKnock = 6f;
         public const float AmmoLastDamage = 30f, AmmoLastKnock = 150f, AmmoLastAir = 0.35f, AmmoLastRest = 0.2f;
         public const float AmmoHitFx = 0.55f, AmmoSwatFx = 0.4f, AmmoWaveFx = 0.4f;
-        public const byte AmmoFxSpin = 6, AmmoFxBowl = 7;  // FxKind.AmmoHit's codes (its Pos2.Y) past the string's beats, 1-5
+        public const byte AmmoFxSpin = 6, AmmoFxBowl = 7, AmmoFxBag = 8;  // FxKind.AmmoHit's codes (its Pos2.Y) past the string's beats, 1-5
         static readonly Rgba AmmoSteel = new Rgba(0.25f, 0.88f, 0.91f), AmmoEdge = new Rgba(1f, 0.76f, 0.24f);
 
         class AmmoKick
         {
             public int Owner, Target;
-            public float T, Dmg;
+            public float T, Time, Dmg;  // Time: how long the flight is
             public V2 Dir;
+            public bool Dead;           // the blow that threw it killed it: it dies where it comes down
             public readonly HashSet<int> Hit = new HashSet<int>();
         }
 
@@ -280,15 +281,25 @@ namespace Arena
             BroadcastFx(FxKind.AmmoHit, e.Pos - away * (e.Radius * 0.6f), new V2(p.Id, code), code == 2 || code == 3 ? AmmoSteel : AmmoEdge, away.Angle + turn, AmmoHitFx, Sfx.None);
 
         /// Host: the Boot sends `e` flying.
-        void KickAmmo(Player p, Enemy e, V2 dir, float dmg)
+        void KickAmmo(Player p, Enemy e, V2 dir, float dmg) => ThrowEnemy(p, e, dir, AmmoKickFar, AmmoKickTime, AmmoKickAir, AmmoKickStun, dmg * AmmoBowlMult);
+
+        /// Host: `e` goes flying `far` px in `time` s, bowling over whoever it runs into for `bowl` each (TickAmmoKicks): the Boot, and the Riot
+        /// Repeater's Beanbag (RiotRepeater.cs).
+        void ThrowEnemy(Player p, Enemy e, V2 dir, float far, float time, float air, float stun, float bowl, bool dead = false)
         {
+            foreach (var was in ammoKicks)
+                if (was.Target == e.Id)
+                {
+                    dead |= was.Dead;
+                    was.Dead = false;  // (this throw has it now)
+                }
             e.KnockLeft = V2.Zero;
-            KnockEnemy(e, dir * AmmoKickFar);
-            e.KnockSpeed = AmmoKickFar / AmmoKickTime;  // (a flight, slower than a shove: whoever it meets sees it come)
+            KnockEnemy(e, dir * far);
+            e.KnockSpeed = far / time;  // (a flight, slower than a shove: whoever it meets sees it come)
             e.AirRestT = 0f;
-            Launch(e, AmmoKickAir, true);
-            Stun(e, AmmoKickStun);
-            ammoKicks.Add(new AmmoKick { Owner = p.Id, Target = e.Id, Dir = dir, Dmg = dmg * AmmoBowlMult });
+            Launch(e, air, true);
+            Stun(e, stun);
+            ammoKicks.Add(new AmmoKick { Owner = p.Id, Target = e.Id, Dir = dir, Time = time, Dmg = bowl, Dead = dead });
         }
 
         /// Host, every tick: kicked enemies bowl over whoever they run into, once each.
@@ -300,8 +311,11 @@ namespace Arena
                 k.T += dt;
                 Player p;
                 Enemy e;
-                if (k.T > AmmoKickTime + 0.05f || !Players.TryGetValue(k.Owner, out p) || !TryFoe(k.Target, out e) || e.KnockLeft.IsZero && k.T > dt * 1.5f)
+                bool has = TryFoe(k.Target, out e);
+                if (k.T > k.Time + 0.05f || !Players.TryGetValue(k.Owner, out p) || !has || e.KnockLeft.IsZero && k.T > dt * 1.5f)
                 {
+                    if (has && k.Dead)
+                        e.Hp = Math.Min(e.Hp, 0f);
                     ammoKicks.RemoveAt(i);
                     continue;
                 }

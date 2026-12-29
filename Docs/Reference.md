@@ -35,7 +35,7 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 | Siege Cannon | Tank | 1.25 s | 55 | 480 x 1.1 s | - | 0 | Primary Fire: Huge, slow shells that burst and knock enemies back. You move 12% slower carrying it. |
 | Slug Breacher | Tank | 0.85 s | 38 | 900 x 0.55 s | - | 0 | Primary Fire: One heavy slug that blows through enemies, stunning and shoving them. |
 | Flak Cannon | Tank | 0.8 s | 39 | 380 x 1.1 s | - | 47 | Primary Fire: Shells that burst in the air at your cursor and destroy enemy bullets.  Alternative Fire: Lay a proximity shell that bursts when an enemy steps on it. |
-| Riot Repeater | Tank | 0.18 s | 11 | 600 x 0.8 s | - | 60 | Primary Fire: Steady shots that suppress enemies so they shoot slower.  Alternative Fire: Lob tear gas that slows and suppresses. |
+| Riot Repeater | Tank | 0.6 s | 36 | 640 x 0.75 s | - | 61 | Primary Fire: Rubber balls that bounce to two more enemies. Whoever they hit shoots slower.  Alternative Fire: Load a beanbag that sends an enemy flying into the others. |
 | Grenade Launcher | Tank | 0.42 s | 44 | 900 x 0.42 s | - | 65 | Primary Fire: Lob a drum of grenades that burst where they land.  Alternative Fire: Swap to smoke that slows enemies and stops them attacking. |
 | Defib Cannon | Healer | 0.9 s | 26 | 700 x 0.8 s | - | 0 | Primary Fire: Shocks that stun enemies and heal allies they pass. Every 5th is a full charge: twice as hard, and it stands up a downed ally it touches. |
 | Nano Sprayer | Healer | 0.12 s | 2.2 | - | 170 | 0 | Primary Fire: A mist of nanites that heals allies in it and corrodes enemies. |
@@ -48,7 +48,7 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 | Twin Rifle | Dps | 0.07 s | 6 | 820 x 0.7 s | - | 73 | Primary Fire: Hold to punch out bursts, right rifle, left rifle. After eight, both empty together and reload.  Alternative Fire: Blast the floor and flip backward, still firing. Every 60 hits load one, two at most. |
 | Railgun | Dps | 0.7 s | 120 | 1600 x 0.7 s | - | 116 | Primary Fire: Hold to charge a beam that ricochets once off a wall.  Alternative Fire: Dump the gun's heat as a cone of fire. |
 | Twin Pistols | Dps | 0.13 s | 14 | 780 x 0.8 s | - | 105 | Primary Fire: A pistol in each hand, firing in turn.  Alternative Fire: Laser Sights: both guns fire together for harder rounds. |
-| Double Barrel | Dps | 0.32 s | 7 | 900 x 0.5 s | - | 101 | Primary Fire: A two-shell shotgun, strongest up close, with pellets that pierce.  Alternative Fire: Fire both barrels at once. |
+| Double Barrel | Dps | 0.32 s | 7 | 900 x 0.5 s | - | 88 | Primary Fire: A two-shell shotgun, strongest up close. Press again right as it snaps shut to load two shells that burn.  Alternative Fire: Fire both barrels at once. Everyone in front is thrown back and you slide away. |
 | Twin Rifle Auto (variant) | Dps | 0.13 s | 4 | 820 x 0.5 s | - | 60 | Primary Fire: Two rifles that aim and fire on their own at the nearest enemies.  Alternative Fire: Lock both onto the enemy nearest your cursor. |
 | Out of Ammo (variant) | Dps | 0.5 s | 12 | - | 80 | 50 | Primary Fire: Cut, pin an enemy between your empty rifles, carve it and kick it into the rest. Each rifle swats bullets by itself.  Alternative Fire: Spin through them, swatting every bullet, and throw them out. |
 

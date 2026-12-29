@@ -5,6 +5,8 @@ One line per bump, newest first. When you bump `Session.ProtocolVersion`, add yo
 Before bumping, `git fetch origin main` and take main's number + 1, so two sessions don't ship the same number.
 New ids and cards need no bump (Session.IdsHash covers them): only a change to what is read or written does.
 
+- 649: the Riot Repeater's Beanbag (Core/RiotRepeater.cs): a player's `BagT` (float).
+- 648: the Double Barrel (Core/DoubleBarrel.cs, Core/BothBarrels.cs): after `DbReload`, a player's part of it has `DbHot` (byte), `DbAlt` and `DbAltCd` (floats).
 - 647: the Twin Rifle's Blowback (Core/TwinBlowback.cs): a player's part of it is `TwinBlasts`, `TwinCharge` (bytes) and `TwinBlow` (float); `TwinNades` and `TwinNext` are gone.
 - 646: Out of Ammo (Core/OutOfAmmo.cs): after `AmmoSeq`, a player's part has `AmmoGrab` (int); `KnifeMove` and `KnifeSeq` are gone.
 - 645: the Bulwark Barrier (Core/BulwarkBarrier.cs): after `BbRam`, a player's part has `BbStored` (byte); `BbBashes` and `BbBashTo` are gone.

@@ -119,7 +119,7 @@ namespace Arena
         {
             if (ActivePits.Length == 0 || HoversOverPits(e))
                 return;
-            e.Pos = OffPits(before, e.Pos, 4f);
+            e.Pos = OffPits(before, e.Pos, 4f, e.Ferrying);
         }
 
         /// Host: an enemy crowded aside by another (TickEnemies) isn't pushed over a pit's edge (a pack on a bridge kept knocking its
@@ -127,10 +127,10 @@ namespace Arena
         V2 CrowdStep(Enemy e, V2 to) => ActivePits.Length == 0 || HoversOverPits(e) ? to : OffPits(e.Pos, to, 0f);
 
         /// A step from `before` to `after` that would put a middle over a pit: kept on the ground (slides along one axis, or stays). A
-        /// body on a floor keeps to it, or walks on off it (`HolesFrom`, Bridges.cs).
-        V2 OffPits(V2 before, V2 after, float pad)
+        /// body on a floor keeps to it, or walks on off it (`HolesFrom`, Bridges.cs); one `ferrying` may step onto one that moves too (Ferries.cs).
+        V2 OffPits(V2 before, V2 after, float pad, bool ferrying = false)
         {
-            var holes = HolesFrom(before);
+            var holes = ferrying ? null : HolesFrom(before);
             if (StepHole(holes, before, pad))
             {
                 if (StepHole(holes, before, 0f))
@@ -146,7 +146,14 @@ namespace Arena
             return StepHole(holes, b, pad) ? before : b;
         }
 
-        bool StepHole(Solid[] holes, V2 p, float pad) => holes == null ? VoidAt(p, pad) >= 0 : InPits(holes, p, pad);
+        /// Is p, or a spot `pad` from it, in one of these holes (null: in the void, whatever floors are there now)?
+        bool StepHole(Solid[] holes, V2 p, float pad)
+        {
+            if (holes != null)
+                return InPits(holes, p, pad);
+            // (spot by spot, not `VoidAt(p, pad)`: where a floor lies against the ground, its edge and the pit's are no gap)
+            return VoidAt(p) >= 0 || pad > 0f && (VoidAt(p + new V2(pad, 0f)) >= 0 || VoidAt(p - new V2(pad, 0f)) >= 0 || VoidAt(p + new V2(0f, pad)) >= 0 || VoidAt(p - new V2(0f, pad)) >= 0);
+        }
 
         /// LayoutDef for steering with the pits as walls, less their bridges (cached per floor plan and `RoutePits`).
         LayoutDef pitPlanBase, pitPlan;
@@ -202,7 +209,7 @@ namespace Arena
             if (DashT <= 0f)
                 me.Pos = CarryOnFloors(me.Pos, dt);  // riding a platform (MovingFloors.cs)
             if (Bot && BotLevel != BotSkill.Off && DashT <= 0f)
-                me.Pos = OffPits(before, me.Pos, 2f);
+                me.Pos = OffPits(CarryOnFloors(before, dt), me.Pos, 2f, botFerrying);  // (riding floors that move: Ferries.cs)
             int pit = VoidAt(me.Pos);
             if (DashT <= 0f && PitAt(me.Pos, me.Def.HitR + PitSafeGap) < 0)
                 pitSafe = me.Pos;

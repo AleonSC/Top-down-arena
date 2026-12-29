@@ -5,7 +5,7 @@ using Arena;
 
 // Bridges (Core/Bridges.cs; owner, Dec 29: enemies couldn't find their way over them): a still floor over a pit is ground to walking and
 // steering, so a pack crosses it, whole, wherever you stand over the pit. A crumbling one too (owner, Dec 29), but nobody steps onto it once it shakes:
-// they wait for it to come back. They run over it and make it; one slowed or held up on it falls. One that moves stays off their route.
+// they wait for it to come back. They run over it and make it; one slowed or held up on it falls. One that moves: Ferries.cs.
 static partial class Program
 {
     static void BridgesTest(float dt)

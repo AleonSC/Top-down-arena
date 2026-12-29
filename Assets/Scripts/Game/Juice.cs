@@ -286,7 +286,7 @@ namespace Arena
             octoFracSeen.Clear(); octoHurtAt.Clear();  // OctopusFamiliarLook.cs
             omViews.Clear();  // OniMaskLook.cs
             slipViews.Clear();  // MomentumLook.cs
-            ammoSeen.Clear(); oaStates.Clear(); tgStates.Clear();  // OutOfAmmoLook.cs, TwinRifleMoves.cs
+            ammoSeen.Clear(); oaStates.Clear(); tgStates.Clear(); rrStates.Clear(); dqStates.Clear();  // OutOfAmmoLook.cs, TwinRifleMoves.cs, RiotMoves.cs, DoubleBarrelMoves.cs
             ohTop.Clear();  // OverheadStack.cs
             riotAngle.Clear(); riotBackAt.Clear(); riotPrevT.Clear();  // RiotGearLook.cs
             sacLast.Clear(); sacVel.Clear();  // SacrificialRitualLook.cs
@@ -598,13 +598,14 @@ namespace Arena
                 Shake(step == Game.KatanaBurstStep ? 0.35f : step == Game.KatanaMoon ? 0.16f : 0.04f);
             }
             if (fx.Kind == FxKind.AmmoHit && (int)fx.Pos2.X == game.MyId)
-                switch (Mathf.RoundToInt(fx.Pos2.Y))  // your own Out of Ammo landed: the Boot holds longest (Core/OutOfAmmo.cs)
+                switch (Mathf.RoundToInt(fx.Pos2.Y))  // your own Out of Ammo landed, the Boot holding longest (Core/OutOfAmmo.cs)
                 {
                     case 1: Hold(0.03f, 0.1f); Shake(0.05f); break;
                     case 2: case AmmoMotion.Pincer: Hold(0.045f, 0.1f); Shake(0.09f); break;
                     case AmmoMotion.Carve: Hold(0.016f, 0.08f); Shake(0.045f); break;
                     case AmmoMotion.Boot: Hold(0.1f, 0.2f); Shake(0.3f); break;
                     case Game.AmmoFxBowl: Shake(0.1f); break;
+                    case Game.AmmoFxBag: Hold(0.12f, 0.2f); Shake(0.35f); break;  // a Beanbag (Core/RiotRepeater.cs)
                     default: Shake(0.035f); break;
                 }
             if (fx.Kind == FxKind.AmmoWave && me != null && me.Pos.DistanceTo(fx.Pos) < 40f)
@@ -614,6 +615,10 @@ namespace Arena
             }
             if (fx.Kind == FxKind.TwinBlast)
                 OnTwinBlast(fx);  // the Twin Rifle's Blowback (TwinTubeLook.cs)
+            if (fx.Kind == FxKind.BothBarrels)
+                OnBothBarrels(fx);  // the Double Barrel's Alt (Views/Models/DoubleBarrelMoves.cs)
+            if (fx.Kind == FxKind.DragonBreath && (int)fx.Radius == game.MyId)
+                Shake(0.06f);  // (on top of the shot's own)
             if (fx.Kind == FxKind.VeinCut && (int)(fx.Radius / 1000f) == game.MyId)
             {
                 Hold(0.05f, 0.1f);  // your own Vein Rush cut something: the Needle's hit-stop (VeinRushLook.cs)
@@ -861,6 +866,7 @@ namespace Arena
                 float cool;
                 MnShot(b);  // (a Hydra's head spits it: Views/Models/MinionMoves.cs)
                 bool fromGun = b.Owner > 0 && game.Players.TryGetValue(b.Owner, out owner) && b.Pos.DistanceTo(owner.Pos) < owner.Def.BodyR + 40f + (Game.IsTwinRifle(owner.Weapon.Id) ? Game.TwinMuzzleOut + 30f : 0f);  // (the Twin Rifle's rounds start out at its wide-held muzzles, 30 px to each side)
+                fromGun = fromGun && !RrBounced(owner, b, b.Pos - b.Vel * Mathf.Max(0f, b.Life0 - b.Life));
                 if (fromGun)
                     HmShot(owner, b);  // (HemoMoves.cs)
                 partZ = fromGun ? GunShotZ(b) : 0f;  // (3D: what the shot throws off starts at the barrel's height)
@@ -870,17 +876,17 @@ namespace Arena
                     OnRevolverShot(owner, b);  // the Revolver's smoke, brass and pan (GunBowLooks.cs)
                 else if (fromGun && owner.Weapon.Id == WeaponId.TwinPistols && b.Kind == Defs.DpsShot)
                     OnTwinPistolShot(owner, b);  // which gun fired, its flash and casing (TwinPistolsLook.cs)
-                else if (fromGun && (owner.Weapon.Id == WeaponId.Scattergun && b.Kind == Defs.TankShot || owner.Weapon.Id == WeaponId.RiotRepeater && b.Kind == Defs.TankShot || owner.Weapon.Id == WeaponId.FlakCannon && b.Kind == Defs.FlakShell))
+                else if (fromGun && (owner.Weapon.Id == WeaponId.Scattergun && b.Kind == Defs.TankShot || owner.Weapon.Id == WeaponId.RiotRepeater && LeavesGun(WeaponId.RiotRepeater, b.Kind) || owner.Weapon.Id == WeaponId.FlakCannon && b.Kind == Defs.FlakShell))
                     OnTankGunShot(owner, b);  // the Tank guns' flash, smoke and brass (TankGunLooks.cs)
                 else if (fromGun && (Game.IsTwinRifle(owner.Weapon.Id) && b.Kind == Defs.DpsShot || owner.Weapon.Id == WeaponId.BurstSmg && b.Kind == Defs.HealerShot || owner.Weapon.Id == WeaponId.Railgun && b.Kind == Defs.RailShot))
                     OnDpsGunShot(owner, b);
                 else if (fromGun && owner.Weapon.Id == WeaponId.DoubleBarrel && b.Kind == Defs.DpsShot)
-                    OnDoubleBarrelShot(owner, b);  // the Double Barrel's flash and smoke (DoubleBarrelLook.cs)  // the Soldier DPS guns' flash, brass and steam (DpsGunLooks.cs)
+                    OnDoubleBarrelShot(owner, b);  // the Double Barrel's flash and smoke (DoubleBarrelLook.cs)
                 else if (fromGun && b.Kind == Defs.FocusArrow)
                     OnFocusArrow(owner, b);  // the gold ring, wind crescents and FOCUS! (BowFocusLook.cs)
                 else if (fromGun && b.Kind == Defs.ScatterArrow)
                     OnScatterArrow(owner, b);  // Scatter's fan of light (BowFocusLook.cs)
-                if (fromGun && b.Kind != Defs.GaleShot && !(owner.Weapon.Id == WeaponId.Scattergun && b.Kind == Defs.TankShot || owner.Weapon.Id == WeaponId.FlakCannon && b.Kind == Defs.FlakShell || owner.Weapon.Id == WeaponId.RiotRepeater && b.Kind == Defs.TankShot || owner.Weapon.Id == WeaponId.GrenadeLauncher || owner.Weapon.Id == WeaponId.Revolver && b.Kind == Defs.HealerShot) && (!muzzleT.TryGetValue(b.Owner, out cool) || cool <= juiceClock))  // (a Gale Gun blows, it doesn't flash; the Tank Soldier's guns and the Revolver have none, TankGunLooks.cs)
+                if (fromGun && b.Kind != Defs.GaleShot && !(owner.Weapon.Id == WeaponId.Scattergun && b.Kind == Defs.TankShot || owner.Weapon.Id == WeaponId.FlakCannon && b.Kind == Defs.FlakShell || owner.Weapon.Id == WeaponId.RiotRepeater && LeavesGun(WeaponId.RiotRepeater, b.Kind) || owner.Weapon.Id == WeaponId.GrenadeLauncher || owner.Weapon.Id == WeaponId.Revolver && b.Kind == Defs.HealerShot) && (!muzzleT.TryGetValue(b.Owner, out cool) || cool <= juiceClock))  // (a Gale Gun blows, it doesn't flash; the Tank Soldier's guns and the Revolver have none, TankGunLooks.cs)
                 {
                     muzzleT[b.Owner] = juiceClock + 0.05f;
                     V2 muzzle = ShotMuzzle(b);

@@ -43,6 +43,7 @@ namespace Arena
         BoneSwing,  // one Bone Guard combo step (Pos = the swinger, Pos2 = Pos + aim * reach, Radius = id * 10 + step; Core/BoneGuard.cs)
         Boom,
         BossBeam,
+        BothBarrels,  // the Double Barrel's Both Barrels going off (Pos = the muzzles, Pos2 = the end of its cone, Radius = their id; BothBarrels.cs)
         BotOverdrive,  // the Assault Bot's Overdrive started (Pos = the robot, Radius = its body)
         BotRam,  // the Tank Bot's Ram ended (Pos = where it set off, Pos2 = where it stopped, Radius = the taunt's reach)
         BotTriage,  // the Medic Bot's Triage landed (Pos = where it set off, Pos2 = where it healed, Radius = the healed player's id)
@@ -94,6 +95,7 @@ namespace Arena
         DomainSand,  // DomainSand: a frozen enemy shot crumbling to sand as My Domain ends
         DoubleBarrel,
         DragonBite,
+        DragonBreath,  // a Double Barrel shell loaded on the snap going off (Pos = the muzzle, Pos2 = where its fire ends, Radius = their id; DoubleBarrel.cs)
         DragonFangBite,  // a Dragon Fang Kunai bite: Pos the enemy, Pos2 (bullet id, bites so far; 0: it fades), Radius the flash (DragonFang.cs, Game/DragonFangLook.cs)
         Drain,
         EmbolusBlast,
@@ -447,6 +449,7 @@ namespace Arena
         BoStaffShove,
         BoStaffSlash,
         BoStaffSpin,
+        BothBarrels,  // the Double Barrel's Alt going off (DoubleBarrelSoundBank.cs)
         BrawlerCrash,
         BrawlerFinisher,
         BrawlerGrab,
@@ -563,7 +566,9 @@ namespace Arena
         DogmaHome,
         DogmaRoar,  // Dragon's Dogma (DogmaSoundBank.cs): the cast's roar, a devour, a big one bitten, it coiling back in. Sent.
         DoubleBarrelShot,
+        DoubleBarrelSnap,  // the Double Barrel's reload snapped shut on time (DoubleBarrelSoundBank.cs)
         Downed,
+        DragonBreath,  // a Double Barrel's dragon's breath shell going off (DoubleBarrelSoundBank.cs)
         DragPylonDeploy,  // Drag Pylon (ArcanistAbilitySoundBank.cs): the spike driven in and its gravity field humming up.
         DrawbridgeChains,  // Knight ability (KnightAbilitySoundBank.cs)
         DrawbridgeSlam,  // Knight ability (KnightAbilitySoundBank.cs)
@@ -970,6 +975,11 @@ namespace Arena
         RiftOrbCollapse,
         RiftOrbLob,
         RiotAttack,
+        RiotBag,  // The Riot Repeater (RiotSoundBank.cs): the Beanbag shot, landing and its shell going in; a rubber ball shot (and the lever), bouncing on
+        RiotBagHit,
+        RiotBagLoad,
+        RiotBall,
+        RiotBounce,
         RiotDie,
         RiotHup,
         RiotShatter,
@@ -1107,7 +1117,7 @@ namespace Arena
         SwingHeavy,
         SwingLight,
         SwingRoot,  // The Treant Rod (TreantSoundBank.cs, from Docs/Mockups/treant-rod-sounds-seeds.html): the root lash's leaf rustle, the Treant's seed shot (Pod Pop) and a seed landing (Tick). Sent, so quieter for allies.
-        TankDouble,  // The Tank Soldier's Alt fires (TankAltSoundBank.cs): Double Barrel and a shell loading, the Proximity Shell fired, armed and; going off, Tear Gas fired and hissing. Sent; the three launches use the Weapons volume.
+        TankDouble,  // The Tank Soldier's Alt fires (TankAltSoundBank.cs): Double Barrel and a shell loading, the Proximity Shell fired, armed and going off, a gas canister fired and hissing. Sent; the three launches use the Weapons volume.
         TankGasHiss,
         TankGasLaunch,
         TankMineArm,
@@ -1521,7 +1531,7 @@ namespace Arena
         public byte ScatShells;      // Scattergun: Shock Grenades loaded, 0 to 3, refilling over time (replicated; TankAlts.cs)
         public float ScatAcc;        // host: ScatCharge's exact value (the byte would drop each tick's fraction at the slow reload)
         public byte ScatCharge;      // Scattergun: percent toward the next grenade (replicated)
-        public float ScatCd, MineCd, GasCd;  // host: the Tank Soldier's Alt fires cool down (TankAlts.cs)
+        public float ScatCd, MineCd, GasCd;  // host: the Tank Soldier's Alt fires cool down (TankAlts.cs; GasCd: the Grenade Launcher's smoke)
         public float ChalkIgniteCd;  // host: the Spirit Chalk's Alt (ignite your loops) cooling down (Chalk.cs)
         public float NimbusStormCd, NimbusStormT, NimbusZapT;  // host: the Nimbus's Eye of the Storm cooling down, blowing, until its next bolt (Nimbus.cs)
         public float BoneFuseCd;             // host: the Bone Guard's Ossuary Fusion cooling down (BoneGuard.cs)
@@ -1690,7 +1700,7 @@ namespace Arena
         public float DogmaSince, DogmaSink;    // every game: seconds since it came out; how far the body has drained back in
         public float DomeT;                    // Fortress: the dome's time left (replicated; Dome.cs)
         public V2 DomePos;                     // Fortress: where the dome stands (replicated)
-        public int EchoLeft;                   // Riot Repeater: rounds still to fire in this burst
+        public int EchoLeft;                   // Riot Repeater: balls still to fire on this trigger pull
         public float EchoT, EchoGap;
         // The Revolver (Weapons.cs, PistolWhip.cs). Replicated: the step (RevIdle, RevCharge, RevFan), the rounds loaded for
         // Fan the Hammer, the hammer (cocked, or the pull's time left), the fan's reload left and the Pistol Whip's cooldown left.
@@ -1700,8 +1710,6 @@ namespace Arena
         public float RevHoldT;                   // host: how long Fire has been held (-1: wait for a release)
         public int RevFanLeft, RevFanCount;      // host: fan rounds still to go, and in this fan
         public float RevFanNext, RevFanAim, RevBotClick;  // host: until the next fan round; the fan's aim; a bot's next click
-        public int DbUsed, DbBarrel, DbShot;   // Double Barrel: shells spent, the barrel that fires next, volleys fired (replicated; DoubleBarrel.cs)
-        public float DbReload;                 // Double Barrel: reload time left (replicated)
         public byte TpSide;                    // Twin Pistols: the gun that fires next, 0 left, 1 right (replicated; TwinPistols.cs)
         public float TpLaserT, TpCd;           // Twin Pistols: Laser Sights time left, and until the key works again (replicated)
         public int GlMode, GlUsed, GlSmokeUsed, GlShot;  // Grenade Launcher: drum (0 HE, 1 smoke), HE rounds spent, smoke canisters spent, rounds fired (replicated; GrenadeLauncher.cs)
@@ -1950,6 +1958,7 @@ namespace Arena
         public int Home = -1;   // host only: the walled world's area it belongs to (Rooms.cs): a Gatekeeper room's mini-boss
         public V2 SpaceAt;         // host only: where it stood after the last enemy tick, and how long since something else moved it (a pull, a well, a shove: EnemySpacing.cs)
         public float PulledT;
+        public bool Ferrying, FerryRun; // host only: this tick it may step on or off a floor that moves, and runs over it (Ferries.cs)
         public V2 SpaceV, SpreadV; // host only: this tick's steer away from enemies beside it, and round its player away from shooters beside it (EnemySpacing.cs)
         public float FarT;         // host only: how long it has been far from every player (Recycling.cs)
         public float Hp, MaxHp, Radius, Speed;
@@ -2128,7 +2137,8 @@ namespace Arena
         public Bullet Sent;       // host only: its entry in the spawn message still to go out (so its Look can be set after)
         public float Sheds;       // host only: a Burst SMG round's chance to knock a tiny health orb out of what it hits (BurstSmg.cs)
         public bool Grazed;       // host only: it already skimmed past a player (each shot grazes once; Graze.cs)
-        public bool Suppressive;  // host only: a Riot Repeater round, which slows how fast what it hits shoots
+        public bool Suppressive;  // host only: a Riot Repeater ball, which slows how fast what it hits shoots
+        public HashSet<int> Struck;  // host only: a Riot Repeater ball: whom it has hit, bounces and all (RiotRepeater.cs)
         public bool Medicine;     // host only: an Acupuncture Needle: flies through enemies, sticks in a hurt teammate (AcupunctureNeedles.cs)
         public int ReturnTo;      // host only: a needle flying back from a dead enemy to this player, healing HealAlly on arrival
         public bool ShadowKunai;  // host only: a shadow kunai, which leaves a mark where it lands to blink to
@@ -2137,6 +2147,7 @@ namespace Arena
         public bool Pins;         // host only: a mastered Ballista bolt pins what it passes (Ballista.cs)
         public bool Bolts;        // host only: a piercing shot whose hits fling Ricochet's bounce bolts instead of it bouncing (Combat.cs)
         public bool FanRound;     // host only: a Revolver's Fan the Hammer round (harder on stunned enemies: PistolWhip.cs)
+        public bool Breath;       // host only: a Double Barrel's dragon's breath pellet, which burns (DoubleBarrel.cs)
         public bool TwinRound;    // host only: a Twin Rifle round, whose hits load its Blowback (TwinBlowback.cs)
         public bool Crossfire;    // host only: a locked Twin Rifle Auto round, harder near Cross (where the streams meet)
         public V2 Cross;
@@ -2201,7 +2212,7 @@ namespace Arena
     public class Zone
     {
         public int Id, Owner;
-        public bool Landed;         // host: a Proximity Shell or Tear Gas canister has come down (its landing sound sent; TankAlts.cs)
+        public bool Landed;         // host: a Proximity Shell or Gas Grenade has come down (its landing sound sent; TankAlts.cs)
         public ZoneKind Kind;
         public V2 Pos;
         public float Radius, T, Duration;

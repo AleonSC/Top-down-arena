@@ -10,7 +10,7 @@ namespace Arena
         {
             { WeaponId.Scattergun, 154f },
             { WeaponId.FlakCannon, 47f },
-            { WeaponId.RiotRepeater, 60f },
+            { WeaponId.RiotRepeater, 61f },
             { WeaponId.GrenadeLauncher, 65f },
             { WeaponId.RepulsionCannon, 13f },
             { WeaponId.Revolver, 100f },
@@ -19,7 +19,7 @@ namespace Arena
             { WeaponId.TwinRifle, 73f },
             { WeaponId.Railgun, 116f },
             { WeaponId.TwinPistols, 105f },
-            { WeaponId.DoubleBarrel, 101f },
+            { WeaponId.DoubleBarrel, 88f },
             { WeaponId.TwinRifleAuto, 60f },
             { WeaponId.OutOfAmmo, 50f },
             { WeaponId.Flamethrower, 104f },

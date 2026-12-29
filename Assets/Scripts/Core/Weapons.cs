@@ -26,20 +26,22 @@ namespace Arena
                 TwinPistolsFired(p);  // the other gun's turn, or Laser Sights' clock (TwinPistols.cs)
             if (p.Weapon.Id == WeaponId.RiotRepeater && extra > 0)
             {
-                // A burst of 1 + extra rounds, then a longer pause.
+                // 1 + extra balls close together, then a longer pause.
                 p.EchoLeft = extra;
-                p.EchoGap = p.EchoT = 0.06f;
+                p.EchoGap = p.EchoT = 0.1f;
                 p.FireCd *= 1f + 0.6f * extra;
             }
             firingWeapon = false;
         }
 
-        /// Riot Repeater: each round that hits slows how fast the enemy shoots by SuppressPerHit, up to SuppressMax (half
+        /// Riot Repeater: each rubber ball that hits slows how fast the enemy shoots by SuppressPerHit, up to SuppressMax (half
         /// that on bosses); it fades by SuppressFade a second. Shown from SuppressShown.
-        public const float SuppressPerHit = 0.08f, SuppressMax = 0.5f, SuppressFade = 0.25f, SuppressShown = 0.15f;
+        public const float SuppressPerHit = 0.25f, SuppressMax = 0.5f, SuppressFade = 0.25f, SuppressShown = 0.15f;
 
         void SuppressHit(Bullet b, Enemy e)
         {
+            if (b.Struck != null)
+                b.Struck.Add(e.Id);  // (it doesn't bounce back to it: RubberBounce)
             if (b.Suppressive)
                 e.Suppress = Math.Min(e.Def.IsBoss ? SuppressMax * 0.5f : SuppressMax, e.Suppress + SuppressPerHit * (Players.ContainsKey(b.Owner) ? Players[b.Owner].Stats.SuppressMult : 1f));  // (Crowd Control: faster)
         }
@@ -333,13 +335,6 @@ namespace Arena
             b.Burst = 1;  // marks it as bursting where its flight ends (MoveBullets)
             if (extra > 0)  // bomblets scatter round the burst and pop where they land
                 SetFrags(b, 2 * extra, Defs.GrenadeShot, 10f * dmg, 260f, 0.3f, 45f * AreaMult(p), false);
-        }
-
-        /// The Riot Repeater's Fire: one suppressive round, strayed a little.
-        void FireRiot(Player p, float aim, V2 muzzle, float dmg)
-        {
-            var w = p.Weapon;
-            SpawnBullet(Defs.TankShot, muzzle, V2.FromAngle(aim + Rand(-0.06f, 0.06f)) * w.Speed, 0f, w.Life, w.Damage * dmg, p.Id).Suppressive = true;
         }
 
         /// The Revolver's Fire: one hard, perfectly accurate round; each extra projectile lets it go through one more enemy.
