@@ -480,6 +480,10 @@ namespace Arena
         {
             if (p.Weapon.Id != WeaponId.BulwarkBarrier || p.Downed)
                 return;
+            bool mock = false;
+            BulwarkMockDraw(p, ref mock);
+            if (mock)
+                return;
             var o = BulwarkDrawn(p);
             if (!o.Hidden)
             {

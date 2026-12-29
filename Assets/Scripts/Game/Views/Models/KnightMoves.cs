@@ -117,7 +117,14 @@ namespace Arena
             k.Clock = now; k.Aim = p.Aim; k.Disp = p.Disp;
             while (k.Path.Count > 0 && now - k.Path[0].T > KmLife)
                 k.Path.RemoveAt(0);
+            BulwarkMockPose(p, k);
         }
+
+        // The Bulwark Barrier rework's mockup (Tools/Preview/ShotBulwark.cs has the bodies; without it, as in the game, the compiler leaves the calls out)
+        partial void BulwarkMockPose(Player p, KtBody k);
+        partial void BulwarkMockHands(Player p, ref Vector3 rh, ref Vector3 lh, ref bool placed);
+        partial void BulwarkMockDraw(Player p, ref bool drawn);
+        partial void BulwarkMockFx(bool glow);
 
         /// The pose `s` into the move: out of the last one, and back into the guard once its clip is over.
         static void KmShown(KmBody b, KmSet set, float s, float now)
@@ -328,6 +335,10 @@ namespace Arena
             if (!KmOn(p) || KmSetOf(p).Plate == null)
                 return false;
             var b = KmOf(p);
+            bool mock = false;
+            BulwarkMockHands(p, ref rh, ref lh, ref mock);
+            if (mock)
+                return true;
             float dt = Mathf.Clamp(KtClock - b.HoldsAt, 0f, 0.1f);
             b.HoldsAt = KtClock;
             b.Holds = Mathf.MoveTowards(b.Holds, DrawnFrame - b.PlateAt <= 3 ? 1f : 0f, dt / 0.1f);
