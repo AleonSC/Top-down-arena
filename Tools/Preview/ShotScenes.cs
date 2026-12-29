@@ -901,6 +901,7 @@ static partial class Shot {
       me.Pos = me.Disp = new V2(800f, 450f); me.Aim = -0.4f; me.AimAt = me.Pos + V2.FromAngle(me.Aim) * 200f;
       float mLv = float.Parse(Environment.GetEnvironmentVariable("MOMENTUM"), System.Globalization.CultureInfo.InvariantCulture);
       me.MomentumStacks = (int)mLv; me.MomentumKills = (int)Math.Round((mLv - (int)mLv) * Game.MomentumKillsPer); me.MomentumShow = mLv; me.MomentumT = 3f;
+      if (Environment.GetEnvironmentVariable("MOPICK") != null) ArenaApp.moPick = int.Parse(Environment.GetEnvironmentVariable("MOPICK"));
       foreach (var q in gm.Players.Values) if (q != me) { q.Pos = q.Disp = me.Pos + new V2(-240f, 90f); }
     }
     if (Environment.GetEnvironmentVariable("SHADOWSTEP") != null) {
@@ -2435,6 +2436,25 @@ static partial class Shot {
       }
       GL.Tris.Clear(); GUI.Log.Clear();
       foreach (var q in gm.Players.Values) q.Disp = q.Pos;
+    }
+    if (Environment.GetEnvironmentVariable("MOMENTUM") != null) {
+      var gm = host.Game;
+      // The last 0.8 s drawn frame by frame, so its trails are there: standing, or running a curve to the right (MOMENTUMRUN=1).
+      bool mRun = Environment.GetEnvironmentVariable("MOMENTUMRUN") != null;
+      var mDraw = typeof(ArenaApp).GetMethod("DrawWorld", f2);
+      typeof(ArenaApp).GetMethod("ClearMoveFeel", f2).Invoke(app, null);
+      gm.Effects.Clear(); gm.Enemies.Clear();
+      if (mRun) me.Pos = me.Disp = new V2(620f, 520f);
+      int mFrames = int.Parse(Environment.GetEnvironmentVariable("MOMENTUMRUN") ?? "48");
+      for (int f = 0; f < mFrames; f++) {
+        Time.deltaTime = Time.unscaledDeltaTime = 1f / 60f; Time.unscaledTime += 1f / 60f; Time.time += 1f / 60f;
+        V2 go = V2.FromAngle(0.45f - f * 0.028f);
+        gm.FixedStep(1f / 60f, new PlayerInput { Move = mRun ? go : V2.Zero, AimAt = me.Pos + V2.FromAngle(-0.4f) * 200f });
+        me.Disp = me.Pos; me.MomentumT = 3f; me.InvulnT = 0f; gm.AnimT += 1f / 60f;
+        mDraw.Invoke(app, null);
+      }
+      Console.Error.WriteLine("MOMENTUM at " + me.Pos.X.ToString("0") + "," + me.Pos.Y.ToString("0"));
+      GL.Tris.Clear(); GUI.Log.Clear();
     }
     // MOVEFEEL=walk|stop|dash (MoveFeel.cs): running right for 0.6 s and then: walk keeps running (the stretch, footstep dust),
     // stop lets go 0.07 s before the picture (the squash), dash dodges 0.09 s before it (the ghosts, the burst, the stretch).

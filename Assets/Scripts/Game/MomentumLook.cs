@@ -29,6 +29,7 @@ namespace Arena
             float n = p.MomentumShow;  // 0 to MomentumMax, fractional
             float k = n / Game.MomentumMax;
             float fade = Mathf.Clamp01(n * 1.5f);  // the first kill fades it in rather than popping
+            if (moPick > 0) { DrawMomentumMock(p, t, n, fade); return; }
             float gut = p.MomentumT < 1f && goal > 0f ? (0.7f + 0.3f * p.MomentumT) * (0.88f + 0.12f * Mathf.Sin(t * 22f)) : 1f;  // a soft gutter in the last second
             float seed = p.Id * 3.7f;
             float baseR = p.Def.BodyR + 6f + 3f * k;
