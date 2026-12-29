@@ -901,7 +901,6 @@ static partial class Shot {
       me.Pos = me.Disp = new V2(800f, 450f); me.Aim = -0.4f; me.AimAt = me.Pos + V2.FromAngle(me.Aim) * 200f;
       float mLv = float.Parse(Environment.GetEnvironmentVariable("MOMENTUM"), System.Globalization.CultureInfo.InvariantCulture);
       me.MomentumStacks = (int)mLv; me.MomentumKills = (int)Math.Round((mLv - (int)mLv) * Game.MomentumKillsPer); me.MomentumShow = mLv; me.MomentumT = 3f;
-      if (Environment.GetEnvironmentVariable("MOPICK") != null) ArenaApp.moPick = int.Parse(Environment.GetEnvironmentVariable("MOPICK"));
       foreach (var q in gm.Players.Values) if (q != me) { q.Pos = q.Disp = me.Pos + new V2(-240f, 90f); }
     }
     if (Environment.GetEnvironmentVariable("SHADOWSTEP") != null) {
@@ -2439,7 +2438,7 @@ static partial class Shot {
     }
     if (Environment.GetEnvironmentVariable("MOMENTUM") != null) {
       var gm = host.Game;
-      // The last 0.8 s drawn frame by frame, so its trails are there: standing, or running a curve to the right (MOMENTUMRUN=1).
+      // The last 48 steps drawn frame by frame, so its trails are there: standing, or running a curve to the right (MOMENTUMRUN=<frames>, e.g. 48).
       bool mRun = Environment.GetEnvironmentVariable("MOMENTUMRUN") != null;
       var mDraw = typeof(ArenaApp).GetMethod("DrawWorld", f2);
       typeof(ArenaApp).GetMethod("ClearMoveFeel", f2).Invoke(app, null);

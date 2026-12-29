@@ -1,125 +1,152 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Arena
 {
-    /// The DPS passive's stacks (Momentum.cs) as a power-up aura: a gold flame shape round the body that licks upward
-    /// in jagged spikes, taller and brighter with each stack, with streaks rising through it. At 4 stacks a white-hot
-    /// core shows; at 5 it crackles with lightning and pulses at its base. The shown level eases toward the stacks plus
-    /// the kills toward the next one (Player.MomentumShow), so every kill swells it a little and each tier fades in.
-    /// It gutters softly in the last second before the stacks age out, then sinks away. Drawn under the body (DrawPlayerAuras).
+    /// The DPS passive's stacks (Momentum.cs) as a slipstream: one streak of light per stack circles the body, each at its own height,
+    /// and unwinds into a long trail behind you as you run (a streak is where its head was over the last moments, so the trails
+    /// follow the way you came). Each kill grows the next streak a third; all of them spin faster and reach further back with each stack, and
+    /// at 5 their hearts burn white. The shown level eases toward the stacks plus the kills toward the next one (Player.MomentumShow).
+    /// They gutter in the last second before the stacks age out, then thin away. Drawn with the player's auras (DrawPlayerAuras).
     public partial class ArenaApp
     {
-        static readonly Rgba AuraGold = new Rgba(1f, 0.82f, 0.28f);
-        static readonly Rgba AuraHot = new Rgba(1f, 0.96f, 0.7f);
-        static readonly Rgba AuraSpark = new Rgba(0.72f, 0.9f, 1f);
-        const int AuraPts = 36;
-        static readonly V2[] auraPts = new V2[AuraPts];
+        static readonly Rgba SlipEmber = new Rgba(1f, 0.42f, 0.16f), SlipHeat = new Rgba(1f, 0.62f, 0.3f), SlipWhite = new Rgba(1f, 0.93f, 0.84f);
+        const int SlipJoints = 20;      // pieces to a streak
+        const int SlipKept = 64;        // places kept of the way you came
+        const float SlipGap = 1f / 90f; // seconds between them, at least (0.7 s of the way in all: more than the longest streak)
+        const float SlipJump = 90f;     // px in one frame: you were moved, not running (a teleport), so the way starts anew
 
-        static float AuraHash(float x) { float s = Mathf.Sin(x * 127.1f) * 43758.55f; return s - Mathf.Floor(s); }
+        class SlipView
+        {
+            public float Spin;  // how far round the streaks are (kept as a sum: the speed changes with the level)
+            public readonly V2[] At = new V2[SlipKept];
+            public readonly float[] T = new float[SlipKept];
+            public int Next, Count;
+            public V2 Last;
+        }
+
+        readonly Dictionary<int, SlipView> slipViews = new Dictionary<int, SlipView>();
+        static readonly Vector3[] slipP = new Vector3[SlipJoints + 1], slipCam = new Vector3[SlipJoints + 1], slipSide = new Vector3[SlipJoints + 1];
+        static readonly float[] slipW = new float[SlipJoints + 1];
+        static readonly Rgba[] slipC = new Rgba[SlipJoints + 1];
 
         void DrawMomentum(Player p, float t)
         {
-            // Ease the shown level toward the real one (stacks plus kills toward the next), so the aura swells with each
-            // kill and sinks away when the stacks fade, never jumping a size.
+            // Ease the shown level toward the real one (stacks plus kills toward the next), so a streak grows with each
+            // kill and they thin away when the stacks fade, never jumping a size.
             float goal = p.Downed ? 0f : Game.MomentumLevel(p);
             float rate = goal > p.MomentumShow ? 3f : 2f;
             p.MomentumShow += (goal - p.MomentumShow) * (1f - Mathf.Exp(-Time.deltaTime * rate));
             if (p.MomentumShow < 0.01f)
+            {
+                slipViews.Remove(p.Id);
                 return;
+            }
             float n = p.MomentumShow;  // 0 to MomentumMax, fractional
-            float k = n / Game.MomentumMax;
             float fade = Mathf.Clamp01(n * 1.5f);  // the first kill fades it in rather than popping
-            if (moPick > 0) { DrawMomentumMock(p, t, n, fade); return; }
-            float gut = p.MomentumT < 1f && goal > 0f ? (0.7f + 0.3f * p.MomentumT) * (0.88f + 0.12f * Mathf.Sin(t * 22f)) : 1f;  // a soft gutter in the last second
-            float seed = p.Id * 3.7f;
-            float baseR = p.Def.BodyR + 6f + 3f * k;
-            float height = (10f + 8f * n) * gut;  // how far the flame climbs above you
-            float jag = (3f + 1.6f * n) * gut;
-            float speed = 9f + 3f * n;
-            float core = Mathf.Clamp01(n - 2f), hot = Mathf.Clamp01(n - 3f), full = Mathf.Clamp01(n - 4f);  // ease in from 2, 3, 4
-            V2 c = p.Disp;
+            if (p.MomentumT < 1f && goal > 0f)  // a soft gutter in the last second
+                fade *= (0.55f + 0.45f * p.MomentumT) * (0.85f + 0.15f * Mathf.Sin(t * 22f));
+            float turn = 4.5f + 0.7f * n;  // radians a second
+            var v = SlipViewOf(p, t);
+            v.Spin = MathX.Fmod(v.Spin + Time.deltaTime * turn, MathX.Tau);
 
-            if (full > 0f)  // the base pulse, a ring pushing out along the floor
+            bool was = pvGlowNow;
+            pvGlowNow = true;  // (3D: it adds its light)
+            for (int i = 0; i < Game.MomentumMax; i++)
             {
-                float ph = MathX.Fmod(t * 1.8f, 1f);
-                Arc(c, baseR + 4f + ph * 22f, 2.5f * (1f - ph), AuraHot.WithAlpha(0.55f * (1f - ph) * full), 32);
-            }
-
-            // Three nested flame layers, each flickering on its own phase: wide pale gold, gold, white-hot core.
-            AuraLayer(c, baseR, height, jag, speed, t, seed, 1f, AuraGold.WithAlpha((0.19f + 0.1f * k) * gut * fade), true);
-            AuraLayer(c, baseR * 0.86f, height * 0.72f, jag * 0.8f, speed * 1.15f, t, seed + 11f, 0.95f, AuraGold.WithAlpha((0.22f + 0.12f * k) * gut * fade), false);
-            if (core > 0f)
-            {
-                var cc = new Rgba(Mathf.Lerp(AuraGold.R, AuraHot.R, hot), Mathf.Lerp(AuraGold.G, AuraHot.G, hot), Mathf.Lerp(AuraGold.B, AuraHot.B, hot));
-                AuraLayer(c, baseR * 0.7f, height * Mathf.Lerp(0.35f, 0.5f, hot), jag * 0.6f, speed * 1.3f, t, seed + 23f, 0.9f,
-                    cc.WithAlpha(Mathf.Lerp(0.24f, 0.38f, hot) * core * gut), false);
-            }
-
-            // Streaks rising through the aura.
-            int streaks = 2 + 2 * Mathf.CeilToInt(n);
-            for (int i = 0; i < streaks; i++)
-            {
-                float on = Mathf.Clamp01((n * 2f + 2f - i) * 0.5f) * fade;  // the newest streaks fade in with the level
-                float h = AuraHash(seed + i * 1.31f);
-                float s = MathX.Fmod(t * (0.9f + 0.5f * h + 0.15f * n) + h * 7f, 1f);
-                float x = (AuraHash(seed + i * 2.77f + Mathf.Floor(t * 0.9f + h * 7f)) - 0.5f) * 2f * baseR * 0.9f;
-                float y0 = baseR * 0.6f - s * (baseR + height * 0.9f);
-                float len = 4f + 2f * n;
-                Line(c + new V2(x, y0), c + new V2(x, y0 - len), 1.2f, AuraHot.WithAlpha(0.75f * (1f - s) * gut * on));
-            }
-
-            // Lightning at full stacks: two short zigzag bolts inside the aura, re-struck every few frames.
-            if (full > 0f)
-            {
-                float strike = Mathf.Floor(t * 14f);
-                for (int b = 0; b < 2; b++)
+                float s = Mathf.Clamp01(n - i);  // how far this streak has grown
+                if (s <= 0.01f)
+                    break;
+                float start = v.Spin + i * 2f * MathX.Tau / Game.MomentumMax;  // (every other fifth: two streaks already sit across from each other)
+                float span = 0.12f + 0.2f * s + 0.03f * n;  // seconds back to its tail
+                float reach = p.Def.BodyR + 9f + 1.2f * i, z = 7f + 6f * i;
+                for (int k = 0; k <= SlipJoints; k++)
                 {
-                    float bs = seed + strike * 5.1f + b * 17f;
-                    if (AuraHash(bs) < 0.25f)
-                        continue;  // a gap now and then, so it crackles
-                    float a0 = MathX.Tau * AuraHash(bs + 1f);
-                    V2 at = c + V2.FromAngle(a0) * (baseR * 0.7f);
-                    V2 dir = V2.FromAngle(a0 + (AuraHash(bs + 2f) - 0.5f) * 1.6f);
-                    for (int sgm = 0; sgm < 4; sgm++)
-                    {
-                        V2 nx = at + dir * 6f + dir.Orthogonal() * ((AuraHash(bs + 3f + sgm) - 0.5f) * 9f);
-                        nx.Y -= 3f;  // bolts climb with the flame
-                        Line(at, nx, 1.3f, AuraSpark.WithAlpha(0.95f * full));
-                        at = nx;
-                    }
+                    float u = (float)k / SlipJoints, ago = u * span, a = start - ago * turn, f = 1f - u;
+                    V2 at = SlipWhere(v, p.Disp, t, ago) + V2.FromAngle(a) * (reach * (1f - 0.25f * u));
+                    slipP[k] = new Vector3(at.X, at.Y, Mathf.Max(2f, z + 3f * Mathf.Sin(a + i)));
+                    slipW[k] = (0.3f + 2.7f * f) * Mathf.Clamp01((k + 0.3f) / 3f);  // a pointed head, a long thin tail
+                    slipC[k] = SlipHeat.Mix(SlipEmber, Mathf.Clamp01(u * 1.8f)).WithAlpha(Mathf.Pow(f, 1.3f) * fade * (0.4f + 0.6f * s));
                 }
+                SlipStreak(0.7f + 0.3f * Mathf.Clamp01(n - 4f));
+            }
+            pvGlowNow = was;
+        }
+
+        SlipView SlipViewOf(Player p, float t)
+        {
+            SlipView v;
+            if (!slipViews.TryGetValue(p.Id, out v))
+                slipViews[p.Id] = v = new SlipView { Spin = p.Id * 1.7f, Last = p.Disp };
+            int newest = (v.Next + SlipKept - 1) % SlipKept;
+            if (!p.Disp.CloserThan(v.Last, SlipJump) || v.Count > 0 && t < v.T[newest])
+                v.Count = 0;
+            v.Last = p.Disp;
+            if (v.Count == 0 || t - v.T[newest] >= SlipGap)
+            {
+                v.At[v.Next] = p.Disp;
+                v.T[v.Next] = t;
+                v.Next = (v.Next + 1) % SlipKept;
+                v.Count = Mathf.Min(SlipKept, v.Count + 1);
+            }
+            return v;
+        }
+
+        /// Where this screen drew the player `ago` seconds ago (the oldest place kept, past that).
+        static V2 SlipWhere(SlipView v, V2 now, float t, float ago)
+        {
+            float want = t - ago, lt = t;
+            V2 last = now;
+            for (int i = 1; i <= v.Count; i++)
+            {
+                int j = (v.Next - i + SlipKept) % SlipKept;
+                if (v.T[j] <= want)
+                    return last + (v.At[j] - last) * Mathf.Clamp01((lt - want) / Mathf.Max(1e-4f, lt - v.T[j]));
+                last = v.At[j];
+                lt = v.T[j];
+            }
+            return last;
+        }
+
+        /// The streak along slipP: a wide ember glow, its own colour, and a thin white heart `hot` strong, each soft at its edges.
+        void SlipStreak(float hot)
+        {
+            if (!Ef3D)  // (from above: plain strokes)
+            {
+                for (int i = 1; i <= SlipJoints; i++)
+                {
+                    V2 a = new V2(slipP[i - 1].x, slipP[i - 1].y), b = new V2(slipP[i].x, slipP[i].y);
+                    float w = (slipW[i - 1] + slipW[i]) * 0.5f;
+                    Rgba c = slipC[i];
+                    Line(a, b, w * 2.6f, c.WithAlpha(c.A * 0.2f));
+                    Line(a, b, w * 0.9f, c.Mix(SlipWhite, hot * c.A).WithAlpha(c.A * 0.9f));
+                }
+                return;
+            }
+            for (int i = 0; i <= SlipJoints; i++)  // each joint's way across, shared by the pieces on both sides of it, so there is no seam
+            {
+                slipCam[i] = EfCam(slipP[i]);
+                Vector3 a = EfAcross(slipP[Mathf.Max(1, i)] - slipP[Mathf.Max(1, i) - 1]), b = i < SlipJoints ? EfAcross(slipP[i + 1] - slipP[i]) : a;
+                slipSide[i] = (a + b).normalized * (slipW[i] * 0.5f);
+            }
+            for (int i = 1; i <= SlipJoints; i++)
+            {
+                EfSolidAt(new V2((slipP[i - 1].x + slipP[i].x) * 0.5f, (slipP[i - 1].y + slipP[i].y) * 0.5f));
+                SlipPiece(i, 4.5f, 0.3f, 0f);
+                SlipPiece(i, 1.9f, 0.9f, 0f);
+                if (i <= SlipJoints * 2 / 3)  // (its tail is too faint for one)
+                    SlipPiece(i, 0.9f, 0.9f * hot, 1f);
+                EfSolidDone();
             }
         }
 
-        /// One flame layer: a closed outline round `c`, round at the bottom and climbing up into jagged spikes at the
-        /// top (screen up), filled flat from the centre; `rim` also draws its bright edge.
-        void AuraLayer(V2 c, float baseR, float height, float jag, float speed, float t, float seed, float sway, Rgba col, bool rim)
+        void SlipPiece(int i, float wide, float alpha, float white)
         {
-            float lean = Mathf.Sin(t * 2.3f + seed) * 0.12f * sway;  // the whole flame sways side to side a little
-            for (int i = 0; i < AuraPts; i++)
-            {
-                float a = MathX.Tau * i / AuraPts;
-                V2 d = V2.FromAngle(a);
-                float up = Mathf.Clamp01((-d.Y + 0.25f) / 1.25f);  // 0 at the bottom, 1 straight up
-                float climb = height * up * up;
-                float ph = AuraHash(seed + i * 0.73f) * MathX.Tau;
-                float flick = 0.5f + 0.5f * Mathf.Sin(t * speed + ph) * Mathf.Sin(t * speed * 0.61f + ph * 1.9f);
-                float spike = (i % 2 == 0 ? 1f : -0.25f) * jag * (0.5f + 0.5f * up) * (0.45f + 0.55f * flick);
-                float r = baseR + climb * (0.75f + 0.35f * flick) + spike;
-                V2 q = c + d * r;
-                q.Y -= Mathf.Max(0f, spike) * 0.9f;  // tips curl upward, so even the side spikes climb
-                q.X += lean * (q.Y < c.Y ? c.Y - q.Y : 0f);
-                auraPts[i] = q;
-            }
-            SetColor(col);
-            for (int i = 0; i < AuraPts; i++)
-                Tri(c, auraPts[i], auraPts[(i + 1) % AuraPts]);
-            if (rim)
-            {
-                var edge = AuraHot.WithAlpha(Mathf.Min(0.7f, col.A * 2.6f));
-                for (int i = 0; i < AuraPts; i++)
-                    Line(auraPts[i], auraPts[(i + 1) % AuraPts], 1.3f, edge);
-            }
+            Vector3 p = slipCam[i - 1], q = slipCam[i], hp = slipSide[i - 1] * wide, hq = slipSide[i] * wide;
+            Rgba cp = slipC[i - 1].Mix(SlipWhite, white), cq = slipC[i].Mix(SlipWhite, white);
+            Color mp = EfInk(cp.WithAlpha(slipC[i - 1].A * alpha)), mq = EfInk(cq.WithAlpha(slipC[i].A * alpha)), ep = EfInk(cp.WithAlpha(0f)), eq = EfInk(cq.WithAlpha(0f));
+            EfQuadCam(p + hp, q + hq, q, p, ep, eq, mq, mp);
+            EfQuadCam(p, q, q - hq, p - hp, mp, mq, eq, ep);
         }
     }
 }
