@@ -164,8 +164,9 @@ namespace Arena
     }
 
     /// Moving floors in play (Docs/MovingFloors.md). The void is a pit not covered by a floor now (`VoidAt`): falling (players' `PitLocal`,
-    /// enemies' `PitEnemy`) asks it; walking (`KeepEnemyOffPits`, bots) and steering (`PitSteerLayout`) still see every pit, so an
-    /// enemy never walks onto a moving floor, but one shoved onto it stands there, rides it and keeps to it. A PLATFORM carries a body
+    /// enemies' `PitEnemy`) asks it. Walking (`KeepEnemyOffPits`, bots) and steering (`PitSteerLayout`) see the pits less the BRIDGES
+    /// (`WalkPits`: floors that stand still and don't crumble, Bridges.cs), so enemies and bots cross those; they never walk onto one that
+    /// moves or crumbles, but one shoved onto it stands there, rides it and keeps to it. A PLATFORM carries a body
     /// whose middle is on it and over a pit (`CarryOnFloors`: your own game moves you, the host its enemies). Safe ground
     /// (`pitSafe`) is still ground, never a floor.
     /// CRUMBLING (host): anyone standing on one (a player up, an enemy that doesn't hover) starts it: it shakes `CrumbleShake` s (still
@@ -297,11 +298,11 @@ namespace Arena
             return p;
         }
 
-        /// Pits as walking sees them: every pit for a body on the ground (it never walks onto a floor), only the void for one already
-        /// on a floor (it keeps to it).
-        int WalkHole(V2 p, float pad, bool onFloor) => onFloor ? VoidAt(p, pad) : PitAt(p, pad);
+        /// Pits as walking sees them: every pit less its bridges (Bridges.cs) for a body on the ground (it never walks onto a floor that
+        /// moves or crumbles), only the void for one already on such a floor (it keeps to it).
+        int WalkHole(V2 p, float pad, bool onFloor) => onFloor ? VoidAt(p, pad) : WalkPitAt(p, pad);
 
-        /// Is a body at p standing on a floor over a pit?
-        bool OnMovingFloor(V2 p) => ActiveFloors.Length > 0 && PitAt(p) >= 0 && FloorAt(p) >= 0;
+        /// Is a body at p standing over a pit on a floor that moves or crumbles?
+        bool OnMovingFloor(V2 p) => ActiveFloors.Length > 0 && WalkPitAt(p) >= 0 && FloorAt(p) >= 0;
     }
 }

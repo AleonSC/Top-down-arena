@@ -821,8 +821,8 @@ namespace Arena
                             wb = 1f - wa;
                         }
                         V2 push = dir * (minD - l);
-                        a.Pos -= push * wa;
-                        b.Pos += push * wb;
+                        a.Pos = CrowdStep(a, a.Pos - push * wa);  // (never over a pit's edge: Pits.cs)
+                        b.Pos = CrowdStep(b, b.Pos + push * wb);
                         d = b.Pos - a.Pos;
                         l2 = d.LengthSq;
                     }

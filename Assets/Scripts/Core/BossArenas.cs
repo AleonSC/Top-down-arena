@@ -121,7 +121,10 @@ namespace Arena
                 PlayerGates = new EdgeSpan[0],
                 EnemyGates = new EdgeSpan[0],
             };
-            d.Waypoints = Layouts.MakeWaypoints(d, lo, hi, PitCorners(pits, lo, hi));
+            var floors = FloorsOf(a.Pieces);
+            var spots = PitCorners(pits, lo, hi);
+            spots.AddRange(Bridges.Spots(pits.ToArray(), floors));  // (either end of each bridge over a pit, Bridges.cs)
+            d.Waypoints = Layouts.MakeWaypoints(d, lo, hi, spots);
             return new BossArenaPlan
             {
                 Arena = a,
@@ -137,7 +140,7 @@ namespace Arena
                 Pits = pits.ToArray(),
                 Traps = CoreLayouts.Traps(a.Pieces, ToWorld, FrameToWorld),
                 Shifts = ShiftsOf(a.Pieces),
-                Floors = FloorsOf(a.Pieces),
+                Floors = floors,
             };
         }
 
