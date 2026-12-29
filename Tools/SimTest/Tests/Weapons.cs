@@ -829,21 +829,20 @@ static partial class Program
             Check(scatter2.Count == 3 * scatter0.Count && Width(scatter2) > Width(scatter0) + 0.25f, "Barrage stacks into a wall: a Scattergun with two copies fires three cones side by side");
             me.Stats.Fan = 0;
         }
-        // Twin Rifle: barrels side by side, not a line.
+        // Twin Rifle: extra projectiles are more rounds in a burst, all of it from one rifle, before the other's turn.
         {
             g.Bullets.Clear();
             me.Weapon = Defs.Weapon(Role.Dps, Kit.Soldier, 0);
             me.Stats.ExtraShots = 2;
+            me.TwinShots = 0; me.TwinReload = 0f; me.TwinLeft = 0;
             var seen = new HashSet<int>();
-            var first = new List<Bullet>();
-            for (int f = 0; f < 60 && first.Count == 0; f++)
+            var first = new List<float>();
+            for (int f = 0; f < 60 && me.TwinShots < 2; f++)
             {
                 foreach (var x in s) { x.Poll(); x.Game.FixedStep(dt, x == s[0] ? new PlayerInput { AimAt = me.Pos + new V2(300f, 0f), Fire = true } : new PlayerInput()); }
-                foreach (var b in g.Bullets.Values) if (b.Owner == 1 && seen.Add(b.Id)) first.Add(b);
+                foreach (var b in g.Bullets.Values) if (b.Owner == 1 && seen.Add(b.Id) && me.TwinShots == 1) first.Add(b.Pos.Y - me.Pos.Y);
             }
-            float spreadY = 0f;
-            foreach (var b in first) foreach (var c in first) spreadY = Math.Max(spreadY, Math.Abs(b.Pos.Y - c.Pos.Y));
-            Check(first.Count == 4 && spreadY > 25f, "the Twin Rifle with +2 fires four parallel barrels at once");
+            Check(first.Count == Game.TwinBurst + 2 && first.All(y => y > 10f), "the Twin Rifle with +2 fires bursts of five, each from one rifle (" + first.Count + ")");
         }
         s[0].Leave(""); s[1].Leave("");
     }

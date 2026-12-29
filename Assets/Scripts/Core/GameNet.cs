@@ -867,7 +867,7 @@ namespace Arena
             byte relic = (byte)p.Relic;
             s.Byte(ref relic);          // the relic slot (Relics.cs)
             if (s.Reading && (RelicId)relic != p.Relic) { p.Relic = (RelicId)relic; Recalc(p); } else p.Relic = (RelicId)relic;  // (a faction relic changes stats)
-            SyncTwinGrenades(s, p);  // TwinGrenades.cs
+            SyncBlowback(s, p);  // TwinBlowback.cs
             SyncTwinAuto(s, p);  // TwinAuto.cs
             SyncTwinFang(s, p);  // TwinBlades.cs
             SyncOutOfAmmo(s, p);  // OutOfAmmo.cs

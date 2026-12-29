@@ -12,8 +12,8 @@ Status: **built** (Dec 2026), as the owner picked on [Soldier animations](https:
 | Recoil | Heavy: the muzzle climbs, the shoulder goes back, the knees give, each gun by its own weight (`SdHard`) |
 | Revolver | The duellist: side on, one straight arm, the other hand behind |
 | Twin Pistols | Standing by: low at the hips, now and then a twirl. Running: the arms pump. Shooting: the arm that fired is thrown back and up while the other punches out, the shoulders rolling. Laser Sights: both arms out, kicking together. After a fight: both twirled as they come down. Dodging: tucked to the chest |
-| Twin Rifle | Braced: a fist on each control grip, the knees bent |
-| Reloads | Eyes down, the left hand from the gun to a pouch and back (Grenade Launcher: its drum swings out; Double Barrel: it breaks open; Revolver: after a fan). The Twin Rifle's fists haul back as its guns tip up |
+| Twin Rifle | Its own moves, a fist on each control grip: One-Two and Blowback (`TwinRifleMoves.cs`, `Docs/TwinRifleRework.md`) |
+| Reloads | Eyes down, the left hand from the gun to a pouch and back (Grenade Launcher: its drum swings out; Double Barrel: it breaks open; Revolver: after a fan). |
 | Throws | Overarm with the left hand: Airstrike, Supply Drop, Armor Drop, Deployable Medkit, Decoy Dummy, Deployable Cover |
 | Calls | The left hand to the helmet's radio: Attack Helicopter, Orbital Laser, Rocket Drop |
 

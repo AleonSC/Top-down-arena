@@ -103,7 +103,7 @@ static partial class Program
             if (wid == WeaponId.BoneGuard)
                 g.ShowcaseSkeletons(bot, Game.BoneSkelMax(bot));  // a full squad to fuse (hits would take 6 each)
             if (wid == WeaponId.TwinRifle)
-                bot.TwinNades = 1;  // one grenade loaded (60 crossfire hits load one: about 10 s on enemies that keep apart, EnemySpacing.cs)
+                bot.TwinBlasts = 2;  // both Blowbacks loaded (60 hits each: about 10 s of fire)
             int presses0 = g.BotAltPresses;
             for (float t = 0f; t < 10f; t += dt)
             {

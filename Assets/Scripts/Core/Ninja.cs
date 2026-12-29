@@ -910,7 +910,7 @@ namespace Arena
 
 
         // Local: this machine's player's weapon dashes.
-        float reelCd, twinNadeLocalCd, fumaSwitchLocalCd;
+        float reelCd, twinLocalCd, fumaSwitchLocalCd;
         bool wasWeaponAction;
 
         /// Your own game, every tick: weapon secondaries go on the weapon-action key (Keybinds, Left Alt by default;
@@ -919,7 +919,7 @@ namespace Arena
         void LocalWeaponDash(Player me, V2 move, V2 aimAt, bool weaponAction, float dt)
         {
             reelCd -= dt;
-            twinNadeLocalCd -= dt;
+            twinLocalCd -= dt;
             bool pressed = weaponAction && !wasWeaponAction, released = !weaponAction && wasWeaponAction;
             wasWeaponAction = weaponAction;
             LocalKusariStep(me, dt);  // the Kusarigama's Cut, Backhand and Chop (Kusarigama.cs)
@@ -935,6 +935,8 @@ namespace Arena
             if (LocalHalberd(me, aimAt, pressed, released, dt))
                 return;  // the Halberd's Ground Rend, held (Halberd.cs)
             LocalAmmoSteps(me, dt);  // (OutOfAmmo.cs)
+            if (LocalBlowback(me, aimAt, pressed, dt))
+                return;  // the Twin Rifle's Blowback, and its last burst's kick (TwinBlowback.cs, TwinRifle.cs)
             if (LocalBulwark(me, aimAt, pressed, released, dt))
                 return;  // the Bulwark Barrier's Brace, held, and its steps moving you (BulwarkBarrier.cs)
             LocalCenserTick(dt);    // Censer Cast's cooldown (Censer.cs)
@@ -1175,23 +1177,9 @@ namespace Arena
                 }
                 return;
             }
-            if (me.Weapon.Id == WeaponId.TwinRifle && pressed && twinNadeLocalCd <= 0f && me.TwinNades > 0)
+            if (me.Weapon.Id == WeaponId.TwinRifleAuto && pressed && twinLocalCd <= 0f)
             {
-                twinNadeLocalCd = TwinNadeCd;  // one grenade a press, the tubes taking turns (TwinGrenades.cs)
-                if (IsHost)
-                    HostWeaponDash(MyId, WeaponAlt.Nade, aimAt);  // no move: the grenade flies to where the streams cross
-                else
-                {
-                    var nw = Proto.Begin(Msg.WeaponDash);
-                    nw.Write(WeaponAlt.Nade);
-                    nw.Write(aimAt);
-                    session.SendToHost(Proto.End(nw));
-                }
-                return;
-            }
-            if (me.Weapon.Id == WeaponId.TwinRifleAuto && pressed && twinNadeLocalCd <= 0f)
-            {
-                twinNadeLocalCd = AutoLockCd;  // one press locks the enemy nearest your cursor, the next lets go (TwinAuto.cs)
+                twinLocalCd = AutoLockCd;  // one press locks the enemy nearest your cursor, the next lets go (TwinAuto.cs)
                 if (IsHost)
                     HostWeaponDash(MyId, WeaponAlt.Lock, aimAt);
                 else
@@ -1216,9 +1204,9 @@ namespace Arena
                 }
                 return;
             }
-            if (me.Weapon.Id == WeaponId.OutOfAmmo && pressed && twinNadeLocalCd <= 0f)
+            if (me.Weapon.Id == WeaponId.OutOfAmmo && pressed && twinLocalCd <= 0f)
             {
-                twinNadeLocalCd = AutoLockCd;  // Alt: the spin (the host checks its cooldown; OutOfAmmo.cs)
+                twinLocalCd = AutoLockCd;  // Alt: the spin (the host checks its cooldown; OutOfAmmo.cs)
                 if (IsHost)
                     HostWeaponDash(MyId, WeaponAlt.Spin, aimAt);
                 else
@@ -1551,9 +1539,9 @@ namespace Arena
                 HostTwinAutoLock(p, target);  // (target: where they were aiming; TwinAuto.cs)
                 return;
             }
-            if (kind == WeaponAlt.Nade)
+            if (kind == WeaponAlt.Blowback)
             {
-                HostTwinGrenade(p, target);  // (target: where they were aiming; TwinGrenades.cs)
+                HostBlowback(p, target);  // (target: where they were aiming; TwinBlowback.cs)
                 return;
             }
             if (kind == WeaponAlt.Beam)
