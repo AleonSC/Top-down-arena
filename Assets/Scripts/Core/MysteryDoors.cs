@@ -768,7 +768,7 @@ namespace Arena
                 return;
             }
             V2 straight = (goal - me.Pos).LimitLength(1f);
-            move = RoomsOn && straight.Length > 0.01f ? SteerDir(-2000 - me.Id, me.Pos, botT, me.Def.BodyR + 4f, goal, straight.Normalized()) : straight;
+            move = RoomsOn && straight.Length > 0.01f ? BotSteer(-2000 - me.Id, me, botT, goal, straight.Normalized()) : straight;
         }
     }
 }
