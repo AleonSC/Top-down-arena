@@ -474,6 +474,8 @@ namespace Arena
             Nodes.Clear();
             Openings.Clear();
             Links.Clear();
+            Placed.Clear();  // (the last run's traps and turrets: Market.cs)
+            crumbleAt.Clear();  // (and its crumbled floors: MovingFloors.cs)
             ResetGates();
             ResetMysteryDoors();  // MysteryDoors.cs
             ClearTrapWrecks();  // (RoomTraps.cs: turrets are placed by cell, so the next run's would start shot up)

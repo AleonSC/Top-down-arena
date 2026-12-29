@@ -17,10 +17,7 @@ namespace Arena
             public BotSkill Skill;
             public string Name;
             public float ReadyT;  // seconds until it asks to be ready again
-            public V2 Goal;       // the Hangout: where it's strolling to
-            public float Idle;    // ...and how long it stands about once it gets there
             public float EmoteT;  // seconds until it next emotes
-            public bool HasGoal;
             public int Id => S.MyId;
         }
 
@@ -151,7 +148,7 @@ namespace Arena
                     continue;
                 if (b.S.Screen == AppScreen.Lobby)
                 {
-                    Wander(b, dt);
+                    Emote(b, dt);
                     LobbyEntry me;
                     b.ReadyT -= dt;
                     if (b.S.Lobby.TryGetValue(b.Id, out me) && !me.Ready && b.ReadyT <= 0f)
@@ -171,42 +168,14 @@ namespace Arena
             }
         }
 
-        /// In the lobby's Hangout room a bot strolls about like a person: walks to a spot, stands a while, then picks another,
-        /// and now and then plays an emote. (It moves its character the way a player does; everyone sees it whichever tab they're on.)
-        void Wander(PartyBot b, float dt)
+        /// In the lobby a bot plays an emote now and then, like a person.
+        void Emote(PartyBot b, float dt)
         {
-            Avatar a;
-            if (!b.S.Avatars.TryGetValue(b.Id, out a) || a.Hp <= 0f)
-                return;
             b.EmoteT -= dt;
-            if (b.EmoteT <= 0f)
-            {
-                b.EmoteT = 4f + (float)rng.NextDouble() * 8f;
-                b.S.SendEmote(1 + rng.Next(Arena.Rank.EmoteCount));
-            }
-            if (b.Idle > 0f)
-            {
-                b.Idle -= dt;
+            if (b.EmoteT > 0f)
                 return;
-            }
-            if (!b.HasGoal)
-            {
-                // somewhere in the middle of the room most of the time, anywhere now and then
-                float cx = Session.RoomW / 2f, cy = Session.RoomH / 2f;
-                float spread = rng.NextDouble() < 0.7 ? 0.35f : 0.9f;
-                b.Goal = new V2(cx + ((float)rng.NextDouble() * 2f - 1f) * cx * spread, cy + ((float)rng.NextDouble() * 2f - 1f) * cy * spread);
-                b.HasGoal = true;
-            }
-            V2 to = b.Goal - a.Pos;
-            float step = Session.AvatarSpeed * 0.55f * dt;
-            if (to.Length <= step)
-            {
-                b.S.MoveMyAvatar(b.Goal, a.Aim);
-                b.HasGoal = false;
-                b.Idle = 1f + (float)rng.NextDouble() * 4f;
-                return;
-            }
-            b.S.MoveMyAvatar(a.Pos + to.Normalized() * step, to.Angle);
+            b.EmoteT = 4f + (float)rng.NextDouble() * 8f;
+            b.S.SendEmote(1 + rng.Next(Arena.Rank.EmoteCount));
         }
 
         public void Update(float dt)

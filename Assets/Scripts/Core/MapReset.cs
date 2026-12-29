@@ -166,8 +166,10 @@ namespace Arena
                 FoldRooms.AddRange(before);
             }
             if (n != MapNumber)
+            {
                 ClearTrapWrecks();  // (a client: the old map's turret health bars go with it)
                 crumbleAt.Clear();  // (and its crumbling floors)
+            }
             MapNumber = Math.Max(1, n);
         }
 

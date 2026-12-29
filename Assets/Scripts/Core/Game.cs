@@ -262,12 +262,8 @@ namespace Arena
 
         void ReadStart(BinaryReader r)
         {
-            Stop();
+            ClearForStart();
             RunsStarted++;
-            ResetPaths();
-            ResetHuntMap();  // HuntMapGame.cs
-            ResetExpansion();  // ExpansionGame.cs
-            ResetRoom();  // Challenges.cs
             int startWave = r.ReadInt32();
             Quick = r.ReadBoolean();
             QuickOrder = null;
@@ -352,6 +348,16 @@ namespace Arena
             BeginRunRecord(resumed);  // RunSaves.cs
             Tutorial.Begin(this);  // a profile's first Quick Play: the guided prompts (Tutorial.cs)
             DoLog("game started with " + Players.Count + " player(s)");
+        }
+
+        /// A new run starts on a clean slate: the last one ended, its map, paths and rooms gone (suite `restart` checks it).
+        void ClearForStart()
+        {
+            Stop();
+            ResetPaths();
+            ResetHuntMap();  // HuntMapGame.cs
+            ResetExpansion();  // ExpansionGame.cs
+            ResetRoom();  // Challenges.cs
         }
 
         /// Ends the run; `how` is what its recording says happened ("left", or "quit" when the game is closed).

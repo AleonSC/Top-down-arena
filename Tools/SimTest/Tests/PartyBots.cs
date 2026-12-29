@@ -30,16 +30,10 @@ static partial class Program
         Check(added1 && added2 && !added3 && filled, "two bots fill the open slots and a third is refused");
         Check(rolesDiffer && ready && full, "bots take the free roles and ready up by themselves");
 
-        // In the Hangout the bots stroll about and emote.
-        var startAt = new System.Collections.Generic.Dictionary<int, V2>();
-        foreach (var bt in pb.Bots) startAt[bt.Id] = host.Avatars[bt.Id].Pos;
+        // In the lobby the bots emote.
         bool emoted = false;
         run(14f, () => { foreach (var bt in pb.Bots) { int ix; float age; emoted |= host.EmoteOf(bt.Id, out ix, out age); } return false; });
-        float moved = 0f;
-        foreach (var bt in pb.Bots) moved = Math.Max(moved, host.Avatars[bt.Id].Pos.DistanceTo(startAt[bt.Id]));
-        Console.WriteLine("  hangout: a bot walked {0:0} px, emoted {1}", moved, emoted);
-        Check(moved > 100f, "bots walk around the Hangout");
-        Check(emoted, "bots emote in the Hangout (any emote, whatever the rank)");
+        Check(emoted, "bots emote in the lobby (any emote, whatever the rank)");
 
         // Remove one, add another, then start together.
         pb.Remove(pb.Bots[0]);

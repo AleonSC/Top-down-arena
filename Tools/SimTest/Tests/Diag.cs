@@ -29,6 +29,21 @@ static partial class Program
             }
             finally { File.Delete(blocker); }
 
+            // A message that can't be read tells the player "different version": the log says what really happened.
+            var host = new Session();
+            host.Game.ProfileOverride = new Profile();
+            int port = nextPort++;
+            host.Host(port, "Host", Role.Tank);
+            var guest = new Session();
+            guest.Join("127.0.0.1", port, "Friend", Role.Healer);
+            WaitForLobby(host, guest);
+            int before = got.Count;
+            host.Broadcast(new[] { (byte)Msg.Welcome });  // (cut off: nothing after its kind)
+            PollBoth(host, guest);
+            Check(guest.Net == null && got.Count == before + 1 && got[before].StartsWith("Session: couldn't read a Welcome message from the host: System.IO.EndOfStreamException") && got[before].Contains("HandleClientMessage"),
+                "a message that can't be read is in the log with its real error: " + (got.Count > before ? got[before].Split('\n')[0] : "nothing"));
+            host.Leave("");
+
             Diag.Sink = msg => throw new InvalidOperationException("log broken");
             Diag.Warn("test: another");
             Check(true, "a log that throws doesn't break the caller");

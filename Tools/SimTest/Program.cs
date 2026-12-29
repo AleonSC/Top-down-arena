@@ -161,7 +161,7 @@ static partial class Program
     }
 
     /// Wait a moment: over real TCP (SIMTEST_TCP=1) a real sleep, for the network; over loopback (which delivers on the next
-    /// Poll) the session's test clock moves on instead (Session.TestClock: the Hangout room's send rate reads it).
+    /// Poll) the session's test clock moves on instead (Session.TestClock: the emotes' pauses read it).
     static double napClock;
     static void Nap(int ms) { if (NetPeer.Loopback) napClock += ms / 1000.0; else Thread.Sleep(ms); }
 
@@ -709,6 +709,7 @@ static partial class Program
         Test("genericchest", "the Generic chest (GenericChest.cs): its loot table, one drop of their own per player, relic and room kit items, Contraband's rare cards", () => GenericChestTest(Dt)),
         Test("challenges", "challenge rooms: a locked Data Gate every five waves, its countdown, the pocket arena and late joins, the five challenges, the altar's \"?\" prize cards, failing safely", () => ChallengesTest(Dt)),
         Test("bossgate", "the boss gate (BossGate.cs): opens before the boss, holds the wave until everyone stands in it, bots walk in", () => BossGateTest(Dt)),
+        Test("restart", "a new run keeps nothing from the last one: every list in Game is emptied, your own cooldowns are ready, no enemy steps out of an old gate in the countdown", () => RestartTest(Dt)),
         Test("quick", "Quick Play (QuickPlay.cs): the default mode, ten faction waves, a random boss after wave 10, its records, endless", () => QuickPlayTest(Dt), () => QuickBuildTest(Dt), () => TutorialTest(Dt), () => QuickBossHpReport()),
         Test("setpieces", "the boss faction's set piece comes when it should, for every boss: a Quick Play's fifth and tenth wave of each ten, a hunt's Elite nodes, step 10 and step 19", () => QuickSetPieceTest(), () => HuntSetPieceTest()),
         Test("bossschedule", "boss schedules (BossSchedule.cs): the Campaign's and a hunt's match the old formulas, BossesBefore, OldNames", () => BossScheduleTest()),
@@ -731,7 +732,6 @@ static partial class Program
         Test("pvp", "PvP in the Hangout (Pvp.cs): attacks hurt other players at PvpDamage, never yourself; every weapon and ability works on a player", () => PvpTest(Dt)),
         Test("training", "Training (Training.cs): the drills, their medals and best times, the lobby mode that never starts a run from START", () => TrainingTest(Dt)),
         Test("hangoutmode", "the Hangout mode (HangoutGame.cs): opened by a client, held between waves, dummies, real weapon, no XP, back to lobby", () => HangoutModeTest(Dt)),
-        Test("hangout", "the lobby's Hangout room: everyone's character, moves over the network, the walls", () => HangoutTest(Dt)),
         Test("zombies", "Zombie Infection: melee hordes, the cap, the dead rising", () => ZombieTest(Dt)),
         Test("scratch", "V2 distance tests without the square root, the bullet table, and the reusable lists", ScratchTest),
         Test("refdoc", "Docs/Reference.md (weapon, ability and enemy tables) matches the definitions (run.sh 1 1 refdocwrite)", RefDocTest),
@@ -790,7 +790,7 @@ static partial class Program
         Report("refdocwrite", "rewrite Docs/Reference.md from the definitions", args => RefDocReport(true)),
         Report("wavemix", "what a regular wave is made of: shooters, melee and support, wave by wave", args => WaveMixReport()),
         Report("survperf", "Survival frame cost: two kept-alive bots, clock started late (run.sh 1 1 survperf [seconds] [start min])", args => SurvivalPerfReport(Dt, Arg(args, 3, 60), Arg(args, 4, 12))),
-        Report("perf", "frame cost of a heavy wave: Quick Play from a breach wave with a boss's approach (run.sh 1 1 perf [seconds] [boss] [wave])", args => PerfReport(Dt, Arg(args, 3, 60), args.Length > 4 ? args[4] : "ReaperOfDusk", Arg(args, 5, 7))),
+        Report("simcost", "frame cost of a heavy wave: Quick Play from a breach wave with a boss's approach (run.sh 1 1 simcost [seconds] [boss] [wave])", args => PerfReport(Dt, Arg(args, 3, 60), args.Length > 4 ? args[4] : "ReaperOfDusk", Arg(args, 5, 7))),
         Report("breachcrowd", "a breach wave's crowd as played: timed spawning, the Warden's approach, six breaches, bots fighting (run.sh 1 1 breachcrowd [seconds] [wave])", args => BreachCrowdReport(Dt, Arg(args, 3, 90), Arg(args, 4, 3))),
         Report("bulletcount", "enemy bullets on screen through a wave", args => BulletCountReport(Dt)),
         Report("grid", "the balance grid: every role, class and weapon vs each listed boss (run.sh 1 1 grid <waves> [runs] [roles DTH] [skill] [classes]; Tools/BalanceGrid/grid.sh draws it)", args => BalanceGrid(args)),
