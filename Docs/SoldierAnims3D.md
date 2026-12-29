@@ -11,7 +11,7 @@ Status: **built** (Dec 2026), as the owner picked on [Soldier animations](https:
 | Moving while shooting | Glide: short, low, quick steps (`WalkMotion.Glide`), whatever the gun |
 | Recoil | Heavy: the muzzle climbs, the shoulder goes back, the knees give, each gun by its own weight (`SdHard`) |
 | Revolver | The duellist: side on, one straight arm, the other hand behind |
-| Twin Pistols | As they were |
+| Twin Pistols | Standing by: low at the hips, now and then a twirl. Running: the arms pump. Shooting: the arm that fired is thrown back and up while the other punches out, the shoulders rolling. Laser Sights: both arms out, kicking together. After a fight: both twirled as they come down. Dodging: tucked to the chest |
 | Twin Rifle | Braced: a fist on each control grip, the knees bent |
 | Reloads | Eyes down, the left hand from the gun to a pouch and back (Grenade Launcher: its drum swings out; Double Barrel: it breaks open; Revolver: after a fan). The Twin Rifle's fists haul back as its guns tip up |
 | Throws | Overarm with the left hand: Airstrike, Supply Drop, Armor Drop, Deployable Medkit, Decoy Dummy, Deployable Cover |
@@ -44,14 +44,15 @@ Every other ability has a move of its own, for the whole body:
 - A throw, a call or a move while shooting keeps the gun up in the right hand; else it hangs low. The Twin Rifle's and Out of Ammo's guns stay on their arms.
 - A move begins as the ability is cast, so nothing gets slower. On the run the legs go on running: no kneeling, less of a bow.
 - What is thrown leaves the moment it's cast, so the wind-up is short.
-- The Twin Pistols, the Mender's Bow and Out of Ammo keep their own poses but for a cast: the left pistol goes on the hip meanwhile, the bow
+- The Twin Pistols (`TwinPistols3D.cs`; first left as they were, animated Dec 29) put the left one on the hip for a cast.
+- The Mender's Bow and Out of Ammo keep their own poses but for a cast: the bow
   stays in the left hand and the right one does it, the move the other way round.
 - `Game/Views/Models/SoldierPose3D.cs`, the moves in `SoldierCasts.cs`; clips: `Tools/Preview/soldier.sh`.
 
 ## Not built
 
-- The looks not picked are in commit `c14f107`: low ready, low sprint, combat crouch, firm recoil, the Revolver in both hands, the Twin Pistols tucked or
-  punched out in turn, hands on the Twin Rifle's straps, loading with eyes up.
+- The looks not picked are in commit `c14f107`: low ready, low sprint, combat crouch, firm recoil, the Revolver in both hands, the Twin Pistols tucked,
+  hands on the Twin Rifle's straps, loading with eyes up.
 - The ability moves not picked are in commit `57b3d0e`: braced behind the forearm, a war cry, shoulder charge, the dome held up, bursting out of the plates,
   a palm up for the pulse, a shot in the neck, a palm to the floor, the radio for the hospital, the sprayer from the hip, a wrist launcher, an underarm toss,
   slapping the vest, only ducking.

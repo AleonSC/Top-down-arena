@@ -12,7 +12,7 @@ namespace Arena
     ///   guns     S3Gun builds each in its own frame at the right hand (GBox/GTube; the Twin Rifles ride mechanical arms off the
     ///            shoulder pads, S3MechArm, the hands resting at the hips), with the flat look's poses: the Tank guns'
     ///            kick, pump, heat and lit rib (TankGunPose), the DPS guns' kick, the Railgun's coil charge and the SMG's spin
-    ///            (DpsGunPose), the Twin Rifle's spread and the Twin Pistols' hands (TwinSpreadPose, TpHandPose), the Revolver's
+    ///            (DpsGunPose), the Twin Rifle's spread and the Twin Pistols' hands (TwinSpreadPose, TpHandPose; the solid Soldier's: TwinPistols3D.cs), the Revolver's
     ///            kick and cylinder (GunLook), the bow's draw (LiveDraw), Out of Ammo's bashes and knife (AmmoCompute)
     ///   left     the class figure keeps the Soldier's other weapons (the Callings' guns, Training pistol) and the
     ///            ultimates that hold their own (Rocket Drop, A Literal Tank once it has landed). Top-down is never touched.
@@ -120,7 +120,7 @@ namespace Arena
                 onGun = true; bow = ammo = mech = false;
             }
             Vector3 gunR = rh, gunL = lh;
-            bool sd = SdTick(p, id, role, t, out SdPose aimed);  // (SoldierPose3D.cs)
+            bool sd = SdTick(p, id, role, t, twist, out SdPose aimed);  // (SoldierPose3D.cs)
             if (sd && !mech)
             {
                 rh = gunR = sdPose.R / SdK;
@@ -129,7 +129,7 @@ namespace Arena
             }
             S3MarkTips(p, id, sd && !mech ? aimed.R / SdK : gunR, sd && !mech ? aimed.L / SdK : gunL, twist, climbR, climbL, headR, headL);
             Vector3 free = Vector3.zero;  // (the others' free hand, throwing or calling)
-            float turn = 0f, acting = sd || !sculpt ? 0f : SdGesture(p, bow, rh, lh, id == WeaponId.TwinPistols ? -twist : 0f, out free, out turn);
+            float turn = 0f, acting = sd || !sculpt ? 0f : SdGesture(p, bow, rh, lh, 0f, out free, out turn);
             int pose = MsHeroPose(gunR, gunL, true);
             if (sd)
                 pose = pose * 31 + SdHash();
@@ -173,17 +173,11 @@ namespace Arena
             if (acting > 0f && sdMoveNow != null)  // (a move of the whole body: SoldierCasts.cs)
             {
                 SdOwnTurn(bow ? heroTwist : Mathf.Clamp((lh.x - rh.x) * SdK * 0.018f, -0.3f, 0.3f), acting);
-                if (id == WeaponId.TwinPistols)  // (the right one goes as a gun does)
-                {
-                    sdGun = true;
-                    rh = sdPose.R / SdK; heroRodR = SdWay(sdPose.Yaw, sdPose.Pitch);
-                }
             }
             if (acting > 0f)
             {
                 if (bow) rh = Vector3.Lerp(rh, free, acting); else lh = Vector3.Lerp(lh, free, acting);
             }
-            sdAway = acting;
             if (tilt != 0f && onGun)
                 lh.z += (lh.x - foreX) * Mathf.Tan(tilt);  // (slid back along the tilted gun)
             if (sculpt)

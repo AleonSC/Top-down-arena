@@ -5,7 +5,7 @@ namespace Arena
 {
     /// The Soldier DPS's Twin Pistols (Core/TwinPistols.cs). Drawing only:
     ///   - the guns: a pistol in each hand held out in front, the one that fired kicking back (TpGunKick), turned in to
-    ///     meet at your cursor while Laser Sights is on, a red emitter under each barrel (TpHandPose, DrawHeldTwinPistols);
+    ///     meet at your cursor while Laser Sights is on, a red emitter under each barrel (TpHandPose, DrawHeldTwinPistols; the solid Soldier's own moves: Views/Models/TwinPistols3D.cs);
     ///   - the shots: a short gold tracer, red and fatter down the beams (DrawTpShot), a flash and a casing per round (OnTwinPistolShot);
     ///   - Laser Sights: two thin red beams from the muzzles to where they meet, a dot there, flickering a little (DrawTwinLasers);
     ///   - the key: over your head, a red bar draining while the lasers are on, then an arc filling while it cools down (DrawTwinLaserReady).
@@ -98,10 +98,11 @@ namespace Arena
             float fade = Mathf.Clamp01(p.TpLaserT / 0.3f);  // eases out as it runs dry
             float flick = 0.85f + 0.15f * Mathf.Sin(t * 47f + p.Id);
             var col = Game.TpLaserColor;
-            EfAir(19f);  // (3D: level with the pistols)
+            float high = GunHeight(p);
+            EfAir(high > 0f ? high : 19f);  // (3D: level with the pistols)
             for (int gun = 0; gun < 2; gun++)
             {
-                V2 from = Game.TpMuzzle(p, aim, gun) + (p.Disp - p.Pos);
+                V2 from = GunMuzzleNow(p, gun, Game.TpMuzzle(p, aim, gun) + (p.Disp - p.Pos));
                 if (fxOn)
                     Line(from, meet, 4f, col.WithAlpha(0.18f * fade * flick));
                 Line(from, meet, 1.2f, col.WithAlpha(0.85f * fade * flick));
