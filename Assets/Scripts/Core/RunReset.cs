@@ -81,7 +81,7 @@ namespace Arena
             rallyLocalCd = ravLocalCd = reelCd = replantLocalCd = rivetLocalCd = sacrificeLocalCd = scatLocalCd = 0f;
             scatterLocalCd = smgSwitchLocalCd = staffBeamLocalCd = starSwitchLocalCd = starThrowLocalCd = stormLocalCd = tempestLocalCd = 0f;
             tideLocalCd = twinLocalCd = vgSwitchLocalCd = wfLocalCd = whipLocalCd = wispNovaLocalCd = wyvLocalCd = 0f;
-            twinStepWait = lanceStepWait = -1f;  // no step still winding up (TwinBlades.cs, Lance.cs)
+            twinStepWait = lanceStepWait = dbU = dbBothT = -1f;  // no step still winding up (TwinBlades.cs, Lance.cs)
         }
     }
 }

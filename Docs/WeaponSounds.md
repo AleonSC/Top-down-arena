@@ -10,7 +10,7 @@ protocol bump (`Session.IdsHash`).
 ## Audit (what each weapon plays now)
 
 Already unique (own sound bank): Arc Knuckles, Arc Lightning, Blood Blast, Censer, Fireball, Frost Lance, Greatsword,
-Katana, Lance, Lightbringer, Nodachi, Nunchaku, Stonespear, Treant Rod, Twin Blades, Twin Rifle (Blowback),
+Katana, Lance, Lightbringer, Nodachi, Nunchaku, Stonespear, Treant Rod, Twin Blades, Twin Rifle (Blowback), Double Barrel (snap, dragon's breath, Both Barrels),
 Dragon Fang Kunai (Ninja DPS set).
 
 ## Steps
