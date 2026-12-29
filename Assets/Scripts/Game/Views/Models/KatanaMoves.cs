@@ -490,6 +490,7 @@ namespace Arena
             if (!Ef3D)
                 return;
             OaDraw(glow);  // (Out of Ammo's: AmmoMoves.cs)
+            ScDraw(glow);  // (the Scattergun's: ScatterMoves.cs)
             BkDraw(glow);  // (the Bulwark Barrier's: BulwarkMoves.cs)
             KsFx(glow);  // (the Kusarigama's: KusariMoves.cs)
             BearDraw(glow);  // (the Bear Totem's: BearMoves.cs)

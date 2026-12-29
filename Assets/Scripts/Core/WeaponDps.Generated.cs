@@ -8,7 +8,7 @@ namespace Arena
     {
         static readonly Dictionary<WeaponId, float> MeasuredDps = new Dictionary<WeaponId, float>
         {
-            { WeaponId.Scattergun, 154f },
+            { WeaponId.Scattergun, 148f },
             { WeaponId.FlakCannon, 47f },
             { WeaponId.RiotRepeater, 60f },
             { WeaponId.GrenadeLauncher, 65f },

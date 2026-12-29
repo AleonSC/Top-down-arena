@@ -4,7 +4,7 @@ using System.Reflection;
 using Arena;
 using UnityEngine;
 
-// SHOCKNADE=<s since the throw>: the Scattergun's Shock Grenade (Alt) lobbed by the game's own code (HostDoubleBarrel) from (480, 450)
+// SHOCKNADE=<s since the throw>: the Scattergun's Skeet (Alt), the grenade tossed up by the game's own code (HostSkeet) from (480, 450)
 // to (760, 450), four grunts round the landing; the burst stuns them. Its look: Game/ShockGrenadeLook.cs. Mode hud, ZOOM=2 CAMAT=620,450.
 static partial class Shot {
   static void ShockNadeScene() {
@@ -27,7 +27,7 @@ static partial class Shot {
       e.SpawnT = 0f; e.Hp = e.MaxHp = 1e5f; e.Pos = e.Disp = at; e.FireT = 99f; mobs.Add(e);
     }
     var draw = typeof(ArenaApp).GetMethod("UpdateJuice", flags);
-    var throwIt = typeof(Game).GetMethod("HostDoubleBarrel", flags);
+    var throwIt = typeof(Game).GetMethod("HostSkeet", flags);
     float secs = float.Parse(ts, ci);
     int frames = 20 + (int)Math.Round(secs * 60f);
     for (int f = 0; f < frames; f++) {

@@ -490,7 +490,7 @@ namespace Arena
                     Effects[Effects.Count - 1].Pos2 = pos2;
                     Sounds.Add(sound);
                     if (kind == FxKind.PerfectParry && color.A > 0.75f)
-                        StartWorldSlow();  // the host's world slowed: this one's shots slow with it (Parry.cs)
+                        worldSlowSoon = true;  // the host's world slowed: this one's shots slow with it (Parry.cs)
                     if (kind == FxKind.PerfectDodge && (int)pos2.X == MyId && Me != null)
                         RewardDodge(Me);  // PerfectDodge.cs
                     break;
@@ -871,7 +871,7 @@ namespace Arena
             SyncTwinAuto(s, p);  // TwinAuto.cs
             SyncTwinFang(s, p);  // TwinBlades.cs
             SyncOutOfAmmo(s, p);  // OutOfAmmo.cs
-            SyncScattergun(s, p);  // TankAlts.cs
+            SyncScattergun(s, p);  // Scattergun.cs
             SyncRepulsion(s, p);  // Repulsion.cs
             s.Byte(ref p.RailHeat);     // the Railgun's heat (RailBeam.cs)
             s.Byte(ref p.Embers);       // the Censer's Embers (Censer.cs)

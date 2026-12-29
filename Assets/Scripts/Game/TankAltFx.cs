@@ -4,8 +4,8 @@ using UnityEngine;
 namespace Arena
 {
     /// The Tank Soldier's Alt fires, animated with Visual effects on (Juice.cs runs this; TankAltLook.cs draws the shapes):
-    ///   Double Barrel   a twin muzzle blast with a shockwave, sparks and rolling smoke, both spent shells spinning out, the gun
-    ///                   kicked hard and broken open (TankAltPose), a shake on your own screen; a shell loading pops into its pip.
+    ///   Skeet           from above, a blast with a shockwave, sparks and rolling smoke, the gun kicked hard (TankAltPose; the 3D view's is
+    ///                   ScatterMoves.cs), a shake on your own screen; a grenade loading pops into its pip.
     ///   Proximity Shell a mortar puff at the cannon, a smoke trail on the way in, a thump of dust and sparks on landing, shrapnel
     ///                   and a kick when it goes off.
     ///   Tear Gas        the canister trails gas as it tumbles in, bursts with a ring of puffs on landing, the cloud sheds wisps
@@ -37,11 +37,11 @@ namespace Arena
             return s;
         }
 
-        /// Seconds since this player's Double Barrel went off and since a shell last loaded (large when never).
+        /// Seconds since this player's Skeet shot and since a shell last loaded (large when never).
         float DumpAge(Player p) { AltSeen s; return altSeen.TryGetValue(p.Id, out s) ? juiceClock - s.DumpT : 99f; }
         float ShellLoadAge(Player p) { AltSeen s; return altSeen.TryGetValue(p.Id, out s) ? juiceClock - s.LoadT : 99f; }
 
-        /// The Scattergun after a Double Barrel: kicked well back, then broken open and snapped shut (`pump` slides the fore-end).
+        /// The Scattergun after a Skeet shot, from above: kicked well back, then pumped (`pump` slides the fore-end).
         void TankAltPose(Player p, ref float kick, ref float pump)
         {
             if (p.Weapon.Id != WeaponId.Scattergun)
@@ -54,10 +54,21 @@ namespace Arena
                 pump = Mathf.Max(pump, 14f * Mathf.Sin(MathX.Pi * tb));
         }
 
-        /// Juice's effects pass: a Double Barrel blast (FxKind.DoubleBarrel).
-        void DoubleBarrelFeel(Effect fx)
+        /// Juice's effects pass: a grenade shot out of the air (FxKind.Skeet).
+        void SkeetFeel(Effect fx)
         {
             int owner = (int)(fx.Radius / 10f);
+            if (In3D)
+            {
+                if (game.Players.TryGetValue(owner, out var by))
+                    ScSkeetShot(by, fx);  // (ScatterMoves.cs)
+                if (owner == game.MyId)
+                {
+                    Hold(0.05f, 0.15f);
+                    TankGunPan((fx.Pos2 - fx.Pos).Normalized(), ScatterPushPx, 0.24f);
+                }
+                return;
+            }
             AltOf(owner).DumpT = juiceClock;
             V2 dir = (fx.Pos2 - fx.Pos).Normalized(), at = fx.Pos;
             AddPart(new Part { Kind = PMuzzle, Pos = at, Rot = dir.Angle, Life = 0.08f, Max = 0.08f, Size = 30f, Col = new Rgba(0.6f, 0.9f, 1f) });

@@ -1,8 +1,14 @@
 # Scattergun rework
 
-**Status: mockups, waiting for the owner's picks.** Nothing is built. Pick page: https://claude.ai/artifact/Sn4XyfAtQerRFNu1vo2jwd (picks in its `db`, collection `picks`)
+**Status: built** (protocol 647): **Slamfire** (Fire) and **Skeet** (Alt), the owner's picks from https://claude.ai/artifact/Sn4XyfAtQerRFNu1vo2jwd. The other options below are kept as offered, not built.
 
-Clips: `Tools/Preview/scattermock.sh 1 <id> ...` (`ShotScatterMock.cs`; preview only, the game's code has nothing of it).
+## Built
+
+- Rules: `Core/Scattergun.cs`. Moves and effects (3D view): `Game/Views/Models/ScatterMoves.cs`, played through the Soldier's own pose, so it walks, casts and dodges as before.
+- **Slamfire:** pellets of 6; five blasts of 5, then one of 11. Gaps 0.38, 0.32, 0.25, 0.2, 0.42 s, reload 1.13 s (all shorter with fire rate). The sixth throws light enemies up to 90 px (half at the end of its range, stopped by walls) and stuns them 0.8 s. Not firing loses a blast of pace every 0.4 s, so letting go never skips the reload.
+- **Skeet:** as offered; the shot comes 0.6 s after the press, and the gun fires again 0.2 s after that.
+- Kept: double damage within 120 px, no drawn muzzle flash, Point Blank (its shove counts for the sixth blast too).
+- Tests: `slamfire`, `tankalts`, `scatterflak`.
 
 ## Before
 

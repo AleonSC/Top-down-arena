@@ -92,7 +92,6 @@ namespace Arena
         DomainEnd,  // DomainEnd: My Domain ending, the clock snapping shut (Radius = its reach; Core/MyDomain.cs, Game/MyDomainLook.cs)
         DomainHit,  // DomainHit: an enemy's stored hits landing as My Domain ends (Radius = the damage, Pos = the enemy)
         DomainSand,  // DomainSand: a frozen enemy shot crumbling to sand as My Domain ends
-        DoubleBarrel,
         DragonBite,
         DragonFangBite,  // a Dragon Fang Kunai bite: Pos the enemy, Pos2 (bullet id, bites so far; 0: it fades), Radius the flash (DragonFang.cs, Game/DragonFangLook.cs)
         Drain,
@@ -226,6 +225,7 @@ namespace Arena
         RootSnare,
         RuinBurst,
         SacScythe,
+        ScatterSlam,  // Slamfire's sixth blast throwing an enemy (Pos where, Pos2.X the shooter, Radius the way it went)
         SeedBloom,
         Sentry,
         ShadowStep,
@@ -234,6 +234,7 @@ namespace Arena
         ShellPop,
         Shockwave,
         SiegeBell,  // SiegeBell: the Tank Knight's Siege Bell for its life (Pos = the bell, Pos2 = (the caster's id, the stun), Radius = the shockwave's reach; Core/SiegeBell.cs, Game/SiegeBellLook.cs)
+        Skeet,  // the Scattergun's Alt: the grenade shot out of the air (Pos the muzzle, Pos2 under the grenade, Radius the shooter * 10; Core/Scattergun.cs)
         Slash,
         Spark,
         SpawnGate,  // a single enemy's gate (Pos = where it opens, Pos2 = Pos + the way it faces x 100, Radius = its size, Color = the enemy's colour, Dur = SpawnGates.OpenTime + CloseTime; Core/SpawnGates.cs, Game/SpawnGateLook.cs)
@@ -1522,9 +1523,13 @@ namespace Arena
         public int AmmoCombo;            // host: the string's next beat, 0-4
         public float AmmoT, AmmoIdle, AmmoCd, AmmoSwatCdL, AmmoSwatCdR, AmmoTick;  // host: seconds into the beat, since the last one, Alt's cooldown, each rifle's swat recovery, the spin's tick
         public int AmmoHits;             // host: how many times this beat has landed
-        public byte ScatShells;      // Scattergun: Shock Grenades loaded, 0 to 3, refilling over time (replicated; TankAlts.cs)
+        public byte ScatShells;      // Scattergun: Skeet's shock grenades loaded, 0 to 3, refilling over time (replicated; Scattergun.cs)
         public float ScatAcc;        // host: ScatCharge's exact value (the byte would drop each tick's fraction at the slow reload)
         public byte ScatCharge;      // Scattergun: percent toward the next grenade (replicated)
+        public byte ScatBlast, ScatSeq;  // Scattergun: Slamfire's last blast (1-6, 0 none yet) and a count that rises with each (replicated)
+        public int ScatStep, ScatLoad;   // host: how far up Slamfire's pace is (0-5: the next blast's place in ScatGap), the shells thumbed in this reload
+        public float ScatIdle;           // host: s since it last fired or lost a step
+        public readonly HashSet<int> ScatSlammed = new HashSet<int>();  // host: who the last sixth blast has thrown
         public float ScatCd, MineCd, GasCd;  // host: the Tank Soldier's Alt fires cool down (TankAlts.cs)
         public float ChalkIgniteCd;  // host: the Spirit Chalk's Alt (ignite your loops) cooling down (Chalk.cs)
         public float NimbusStormCd, NimbusStormT, NimbusZapT;  // host: the Nimbus's Eye of the Storm cooling down, blowing, until its next bolt (Nimbus.cs)
@@ -2128,6 +2133,7 @@ namespace Arena
         public int Hellfire;      // host only: a Calling demon's fireball with this many Hellfire cards: its burst leaves the ground burning (Callings.cs)
         public V2 FallOrigin;     // host only: a Double Barrel pellet: where it left the gun, for its damage falling off with distance (DoubleBarrel.cs)
         public bool PointBlank;   // host only: a Scattergun pellet (double damage and a shove up close)
+        public bool Slam;         // host only: one of Slamfire's sixth blast (Scattergun.cs)
         public ShotLook Look;     // its shape: a dart (aimed), a crescent (curving) or round (sent with its spawn; Readability.cs)
         public Bullet Sent;       // host only: its entry in the spawn message still to go out (so its Look can be set after)
         public float Sheds;       // host only: a Burst SMG round's chance to knock a tiny health orb out of what it hits (BurstSmg.cs)

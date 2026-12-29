@@ -8,7 +8,8 @@ namespace Arena
     /// as before. The lobby's loadout preview runs the same Juice pass, so it shows all of this too.
     ///   Scattergun      a shock ring, sparks and smoke; your own shot kicks the view along your aim (easing
     ///                   back) over a light rumble; a 13 px recoil kick over 0.14 s, then a pump: the front hand slides back and
-    ///                   forward (0.14 to 0.34 s) and a red shell drops out of the side. The flechette shots are ShotLooks.cs's.
+    ///                   forward (0.14 to 0.34 s) and a red shell drops out of the side. The flechette shots are ShotLooks.cs's. That is from
+    ///                   above; the 3D view's Slamfire is Views/Models/ScatterMoves.cs.
     ///   Flak Cannon     sparks and smoke (no muzzle flash), your own shot panning the view, a 0.3 s breech recoil, the orange bands glowing hot and cooling over
     ///                   0.8 s. The shell is lifted off the ground on an arc with a shadow (it flies over enemies), and its
     ///                   airburst is a flash, an orange disc, two rings, shrapnel and smoke (the glow is Juice.cs's).
@@ -48,6 +49,11 @@ namespace Arena
         {
             V2 dir = g.Dir, side = g.Side, at = g.At;
             s.Ejected = false;
+            if (In3D)
+            {
+                ScFired(owner, new Vector3(at.X, at.Y, partZ > 1f ? partZ : 34f));  // (ScatterMoves.cs: its own light, sparks and smoke)
+                return;
+            }
             Ring(at, 64f, 0.2f, ScatHot);                                                                            // the shock ring
             AddPart(new Part { Kind = PRing, Pos = at + dir * 10f, Life = 0.45f, Max = 0.45f, Size = 30f, Col = SmokeCol });  // the smoke ring
             Sparks(at + dir * 8f, ScatHot, 8, 380f, 0.14f, 1.4f);
@@ -112,7 +118,7 @@ namespace Arena
             {
                 var s = kv.Value;
                 Player p;
-                if (s.Ejected || juiceClock - s.T < ScatterEject || !game.Players.TryGetValue(kv.Key, out p))
+                if (s.Ejected || !game.Players.TryGetValue(kv.Key, out p) || juiceClock - s.T < (In3D ? ScEject(p) : ScatterEject))
                     continue;
                 s.Ejected = true;
                 V2.Axes(p.Aim, out V2 dir, out V2 side);
@@ -144,12 +150,17 @@ namespace Arena
         /// WeaponLook.TankPose of the Scattergun: the recoil kick, then the pump.
         void ScattergunPose(Player p, float age, ref TankGunPoseOut o)
         {
+            if (In3D)
+            {
+                o.Pump = 8f * ScPump(p, age); o.Heat = ScOf(p).Heat;  // (its kick is the body's: SoldierPose3D.cs)
+                return;
+            }
             if (age < ScatterKick)
                 o.Kick = ScatterKickPx * Sq(1f - age / ScatterKick);
             float tp = (age - ScatterKick) / ScatterPump;
             if (tp > 0f && tp < 1f)
                 o.Pump = 11f * Mathf.Sin(MathX.Pi * tp);
-            TankAltPose(p, ref o.Kick, ref o.Pump);  // a Double Barrel kicks harder and breaks open (TankAltFx.cs)
+            TankAltPose(p, ref o.Kick, ref o.Pump);  // a Skeet shot kicks harder (TankAltFx.cs)
         }
 
         /// WeaponLook.TankPose of the Flak Cannon: the breech recoil and the bands' heat.

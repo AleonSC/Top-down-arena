@@ -164,7 +164,8 @@ namespace Arena
             d[(int)FxKind.HeartDrops] = (fx, f, t) => DrawHeartDrops(fx);  // HeartFlailLook.cs
             d[(int)FxKind.HeartPulse] = (fx, f, t) => DrawHeartPulse(fx);
             d[(int)FxKind.HeartBurst] = (fx, f, t) => DrawHeartBurst(fx);
-            d[(int)FxKind.DoubleBarrel] = (fx, f, t) => DrawDoubleBarrelFx(fx);  // TankAltLook.cs
+            d[(int)FxKind.Skeet] = (fx, f, t) => { if (!In3D) DrawSkeetShot(fx); };  // ShockGrenadeLook.cs (3D: ScatterMoves.cs)
+            d[(int)FxKind.ScatterSlam] = (fx, f, t) => { };  // drawn with the moves (Views/Models/ScatterMoves.cs: ScDraw)
             d[(int)FxKind.JuggShard] = (fx, f, t) => DrawJuggShardFx(fx);  // JuggernautLook.cs
             d[(int)FxKind.BossBeam] = (fx, f, t) => DrawBossBeamFx(fx);  // BossBeamLook.cs
             d[(int)FxKind.RedWarn] = (fx, f, t) => DrawRedWarnFx(fx);  // RedVolleyLook.cs
@@ -761,6 +762,8 @@ namespace Arena
         {
             if (ChainLightDrawnAsRadiance(fx))
                 return;  // Chain Light's beam, drawn in the glow pass (ChainLightLooks.cs)
+            if (In3D && fxOn && fx.Color.R == Game.ShockColor.R && fx.Color.G == Game.ShockColor.G && fx.Color.B == Game.ShockColor.B)
+                return;  // Skeet's comes down from the grenade (Views/Models/ScatterMoves.cs)
             if (DrawJuicyBolt(fx, f))
                 return;  // flickering, with a white-hot core (ShotLooks.cs)
             V2 a = fx.Pos, b = fx.Pos2, n = (b - a).Normalized().Orthogonal();

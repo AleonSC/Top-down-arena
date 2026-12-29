@@ -1366,7 +1366,7 @@ namespace Arena
             }
             if (kind == WeaponAlt.Double || kind == WeaponAlt.Mine || kind == WeaponAlt.Gas)
             {
-                if (kind == WeaponAlt.Double) HostDoubleBarrel(p, target);  // the Tank Soldier's Alt fires (TankAlts.cs)
+                if (kind == WeaponAlt.Double) HostSkeet(p, target);  // the Tank Soldier's Alt fires (Scattergun.cs, TankAlts.cs)
                 else if (kind == WeaponAlt.Mine) HostFlakMine(p, target);
                 else HostTearGas(p, target);
                 return;
