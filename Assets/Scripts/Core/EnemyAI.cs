@@ -821,8 +821,8 @@ namespace Arena
                             wb = 1f - wa;
                         }
                         V2 push = dir * (minD - l);
-                        a.Pos -= push * wa;
-                        b.Pos += push * wb;
+                        a.Pos = CrowdStep(a, a.Pos - push * wa);  // (never over a pit's edge: Pits.cs)
+                        b.Pos = CrowdStep(b, b.Pos + push * wb);
                         d = b.Pos - a.Pos;
                         l2 = d.LengthSq;
                     }
@@ -1037,6 +1037,8 @@ namespace Arena
             }
             else
                 speed *= ThugRushMult(e);  // just after one
+            if (speed > 0f && speed < BridgeRun && OnCrumbling(e.Pos))
+                speed = BridgeRun;  // it runs over a crumbling bridge, before it goes (Bridges.cs)
             if (e.SlowT > 0f && !Heavy(e))
                 speed *= e.SlowMult;
             else if (e.WadeT > 0f)
