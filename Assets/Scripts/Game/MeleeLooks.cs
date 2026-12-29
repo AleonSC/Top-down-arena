@@ -92,6 +92,10 @@ namespace Arena
             WeaponId id = p.Weapon.Id;
             if (id != WeaponId.Kusarigama && id != WeaponId.BloodLash)
                 return;
+            bool mock = false;
+            KusariMockDraw(p, ref mock);
+            if (mock)
+                return;
             float ang, reach, bend;
             if (!MeleeRest(p, id, out ang, out reach, out bend) || MeleeSwingShowing(p))
                 return;

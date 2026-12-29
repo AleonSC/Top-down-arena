@@ -512,8 +512,15 @@ namespace Arena
             b.HandR = !swung ? 1f : Mathf.Max(Mathf.Clamp01(n[KtCut]), p.Weapon.Id == WeaponId.BoStaff ? loose : 0f);
             b.K.Legs = 0.45f; b.K.Stepped = legs > 0.01f; b.K.At = now - 0.45f - 0.12f * (1f - legs);
             b.K.Clock = now;
+            KusariMockPose(p, b);
             return b;
         }
+
+        // The Kusarigama rework's mockup (Tools/Preview/ShotKusari.cs has their bodies; without it, as in the game, the compiler leaves the calls out)
+        partial void KusariMockPose(Player p, NjBody b);
+        partial void KusariMockDraw(Player p, ref bool drawn);
+        partial void KusariMockOn(Player p, ref bool on);
+        partial void KusariMockFx(bool glow);
 
         /// `n`: its rest `v` with its move over it. How far it's back at rest (1: it's in no move).
         static float NjActed(NjBody b, float now, float[] v, float[] n)
@@ -632,6 +639,10 @@ namespace Arena
         /// WpFlush: a part or a hand of its weapon (in the figure's frame), carried to where the pose has it. False: it isn't seen now.
         bool NjPlace(Player p, WpItem w, ref Vector3 at, ref Vector3 x)
         {
+            bool mock = false;
+            KusariMockOn(p, ref mock);
+            if (mock)
+                return true;
             int arm = w.Arm;
             string part = w.G == null ? "" : w.G.Name;
             var b = NjOf(p);
