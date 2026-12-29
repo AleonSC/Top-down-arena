@@ -157,12 +157,12 @@ namespace Arena
             p.ScatCharge = (byte)Math.Min(99f, p.ScatAcc);
         }
 
-        /// WeaponDef.BotAlt: Skeet over two or more of them, a boss, or whoever is in its face.
+        /// WeaponDef.BotAlt: Skeet over two or more of them, or whoever is in its face (never a boss from afar: its stuns would stall the fight).
         static bool ScattergunBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
         {
             var me = v.Me;
             var e = v.ShootAt;
-            return !late && g.Tap(me.ScatShells > 0 && (e != null && v.ShootD < ScatLobRange && (e.Def.IsBoss || v.ShootD < 150f || g.EnemiesNear(e.Pos, ScatShockRadius * 0.8f) >= 2) || g.BotDanger > 2f && v.Near > 0), 1f);
+            return !late && g.Tap(me.ScatShells > 0 && (e != null && v.ShootD < ScatLobRange && (v.ShootD < 150f || g.EnemiesNear(e.Pos, ScatShockRadius * 0.8f) >= 2) || g.BotDanger > 2f && v.Near > 0), 1f);
         }
 
         // --- Network: the player's Scattergun fields (SyncPlayer) ---
