@@ -213,6 +213,8 @@ namespace Arena
             Vector3 hr = Vector3.zero, hl = Vector3.zero;
             int arms = 0;
             CmPalms(p);  // (SpellMoves.cs)
+            var cg = CgOf(p);  // (SharedCasts.cs)
+            var cgRoot = cg != null ? CgRoot(cg) : BmBone.Root;
             bool nj = NjOn(p);  // (a Ninja's own body carries it: NinjaMoves.cs)
             if (nj)
             {
@@ -226,12 +228,19 @@ namespace Arena
                 mAlpha = body.Alpha * w.A;
                 if (nj && !NjPlace(p, w, ref at, ref x))
                     continue;
+                if (cg != null)
+                {
+                    at = CgHand(p, cg, cgRoot, at, w.Arm < 0); x = cgRoot.Way(x);
+                }
                 if (w.Arm != 0)
                 {
                     bmM = HeroOf(p.Kit); bmLv = BmLevel;
                     bmTint = Rgba.White; bmHot = default(Rgba);
                     Vector3 sh = w.Arm > 0 ? body.R : body.L;
-                    at = WpReach(sh, at, x);
+                    if (cg != null && w.Arm < 0 && !CgFull(p))  // (let go: as far as its arm goes, not back along the weapon)
+                        at = Vector3.Lerp(WpReach(sh, at, x), sh + Vector3.ClampMagnitude(at - sh, 27.5f), cg.Now[KtGrip]);
+                    else
+                        at = WpReach(sh, at, x);
                     if (w.Arm > 0) hr = at; else hl = at;
                     arms |= w.Arm > 0 ? 1 : 2;
                     BmHeroArm(w.Arm, sh, at, x, body.Thick);
