@@ -1953,6 +1953,7 @@ namespace Arena
         public int Home = -1;   // host only: the walled world's area it belongs to (Rooms.cs): a Gatekeeper room's mini-boss
         public V2 SpaceAt;         // host only: where it stood after the last enemy tick, and how long since something else moved it (a pull, a well, a shove: EnemySpacing.cs)
         public float PulledT;
+        public bool Ferrying, FerryRun; // host only: this tick it may step on or off a floor that moves, and runs over it (Ferries.cs)
         public V2 SpaceV, SpreadV; // host only: this tick's steer away from enemies beside it, and round its player away from shooters beside it (EnemySpacing.cs)
         public float FarT;         // host only: how long it has been far from every player (Recycling.cs)
         public float Hp, MaxHp, Radius, Speed;
