@@ -2,7 +2,7 @@
 
 **Status: options, nothing built.** Eight moves mocked up for the owner to pick from: one Fire, any number of Alts. Numbers are first guesses. This is the Soldier's Double Barrel; the Tank's Scattergun stays as it is.
 
-Clips: `Tools/Preview/doublemock.sh 1 <id>` (the real figure, gun and arena, no game rules behind them: no damage is dealt). Pick page: to follow
+Clips: `Tools/Preview/doublemock.sh 1 <id>` (the real figure, gun and arena, no game rules behind them: no damage is dealt). Pick page: https://claude.ai/artifact/BNcuvg3n55QfqETR3HeQyi
 
 ## Before
 
