@@ -26,11 +26,11 @@ namespace Arena
         float punchK;
 
         /// Your own Twin Rifle fired a volley along `dir`: kick the screen (push and punch).
-        void TwinScreenKick(V2 dir)
+        void TwinScreenKick(V2 dir, float part = 1f)
         {
             if (fxShake == 0 || fxReduced)
                 return;
-            float k = fxShake == 1 ? 1f : 1.6f;  // Low (the default) is the mockup's 1x; Full a stronger kick
+            float k = part * (fxShake == 1 ? 1f : 1.6f);  // Low (the default) is the mockup's 1x; Full a stronger kick
             twinPushIn += dir * (TwinPushPx * k);
             twinPunchIn = Mathf.Min(TwinPunchMax, twinPunchIn + TwinPunchStep * k);
         }
@@ -134,7 +134,7 @@ namespace Arena
             }
         }
 
-        /// How far the body is jolted back by the Twin Rifle right now (world px): each volley, and harder for a grenade.
+        /// How far the body is jolted back by the Twin Rifle right now (world px): each volley, and harder for Blowback.
         float TwinJolt(Player p)
         {
             DpsSeen s;

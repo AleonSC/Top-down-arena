@@ -25,7 +25,7 @@ namespace Arena
         }
 
         public const float BoStaffEvery = 5.2f, BoStaffShove = 3.3f;  // two full chains and a third cut short by the shove (BoStaff.cs)
-        public const float TwinNadeEvery = 1.6f, TwinNadeAt = 0.8f;   // a grenade every 1.6 s, the tubes taking turns (TwinGrenades.cs)
+        public const float TwinBlowEvery = 3f, TwinBlowAt = 0.8f;    // Blowback, then the walk back (TwinBlowback.cs)
 
         // The Double Barrel's Alt needs both shells loaded: a press well after the last.
         public const float DoubleEvery = 4f, DoubleAt = 2.2f;
@@ -47,12 +47,12 @@ namespace Arena
             { WeaponId.GaleGun, (g, me, t, dt) => Tap(t, dt, Showcase.FtLoop, 0.7f) },
             // The Bo Staff: the shove, partway into a chain so the reset shows.
             { WeaponId.BoStaff, (g, me, t, dt) => Tap(t, dt, BoStaffEvery, BoStaffShove) },
-            // The Twin Rifle: hits would load the tubes (60 of them each), too slow for a preview, so an empty pair is refilled just before the press.
+            // The Twin Rifle: hits would load Blowback (60 of them each), too slow for a preview, so it is loaded just before the press.
             { WeaponId.TwinRifle, (g, me, t, dt) =>
                 {
-                    bool tap = Tap(t, dt, TwinNadeEvery, TwinNadeAt);
-                    if (tap && me.TwinNades == 0)
-                        me.TwinNades = (byte)Game.TwinNadeMax;
+                    bool tap = Tap(t, dt, TwinBlowEvery, TwinBlowAt);
+                    if (tap && me.TwinBlasts == 0)
+                        me.TwinBlasts = 1;
                     return tap;
                 } },
             // The Railgun: Heat Dump every 6 s, once a few charged shots have heated it.

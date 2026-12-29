@@ -3,13 +3,13 @@ using System;
 using System.Collections.Generic;
 using Arena;
 
-// The Soldier DPS: the Twin Rifle's grenade tubes (TwinGrenades.cs), Airstrike (Airstrike.cs) and Poison Dart (PoisonDart.cs).
+// The Soldier DPS: the Twin Rifle's Blowback (TwinBlowback.cs), Airstrike (Airstrike.cs) and Poison Dart (PoisonDart.cs).
 static partial class Program
 {
     /// The tubes: rifle hits load them (60 each), two at most; the weapon-action key fires one a press, left then
     /// right, and the turn order holds when a tube is refilled in between; the grenade bursts at your cursor; the
     /// tubes empty when the rifle is put away, and the screens see all of it.
-    static void TwinGrenadeTest(float dt)
+    static void TwinBlowbackTest(float dt)
     {
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
         var spawn = typeof(Game).GetMethod("SpawnEnemyAt", flags);
@@ -26,90 +26,88 @@ static partial class Program
         Check(me.Weapon.Id == WeaponId.TwinRifle, "the Soldier DPS's first weapon is the Twin Rifle");
         var queue = (List<EnemyType>)typeof(Game).GetField("spawnQueue", flags).GetValue(g);
         V2 from = new V2(400f, 450f), aimAt = new V2(700f, 450f);
-        Func<V2, Enemy> Dummy = at =>
+        Func<V2, EnemyType, Enemy> Dummy = (at, type) =>
         {
-            var d = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Brute, at, 0f, 0, false });
+            var d = (Enemy)spawn.Invoke(g, new object[] { type, at, 0f, 0, false });
             d.MaxHp = d.Hp = 1e6f; d.Speed = 0f; d.FireT = 99f; d.SpawnT = 0f;
             return d;
         };
+        bool stay = true;  // you and the dummy held where they are
+        Enemy dummy = null;
         Action<float, bool, bool> Step = (secs, fire, alt) =>
         {
             for (int f = 0; f < secs / dt; f++)
             {
-                me.Pos = from; queue.Clear();
+                queue.Clear();
                 foreach (var id in g.Enemies.Values.Where(e => e.MaxHp < 1e5f).Select(e => e.Id).ToList()) g.Enemies.Remove(id);  // only the test's dummies: the wave's own spawns (portals, squads) would soak rounds, more or fewer by the seed
-                foreach (var e in g.Enemies.Values) e.Pos = aimAt;
+                if (stay) { me.Pos = from; if (dummy != null) dummy.Pos = aimAt; }
                 foreach (var x in s) { x.Poll(); x.Game.FixedStep(dt, x == host ? new PlayerInput { AimAt = aimAt, Fire = fire, WeaponAction = alt && f < 3 } : new PlayerInput()); }
             }
         };
-        Func<Bullet> NewGrenade = () => g.Bullets.Values.Where(b => b.Kind == Defs.GrenadeShot && b.Owner == 1).OrderByDescending(b => b.Life).FirstOrDefault();
         queue.Clear(); g.Enemies.Clear(); g.Bullets.Clear();
-        Check(me.TwinNades == 0, "the tubes start empty");
-        Step(0.3f, false, true);
-        Check(NewGrenade() == null, "the weapon-action key does nothing with the tubes empty");
+        Check(me.TwinBlasts == 0, "no Blowback to start with");
+        stay = false; me.Pos = from;
+        Step(0.5f, false, true);
+        Check(me.TwinBlow == 0f && me.Pos.DistanceTo(from) < 1f, "Alt does nothing with none loaded");
 
-        var dummy = Dummy(aimAt);
-        Step(5.5f, true, false);  // 60 hits at two a volley, with the magazine's reload on the way
-        Console.WriteLine("  twin tubes: after 5.5 s of fire, {0} loaded, charge {1}", me.TwinNades, me.TwinCharge);
-        Check(me.TwinNades == 1, "60 hits load a grenade, in about four seconds and a reload");
-        Step(6f, true, false);
-        Check(me.TwinNades == Game.TwinNadeMax && me.TwinCharge == 0, "the tubes hold two at most (" + me.TwinNades + ", charge " + me.TwinCharge + ")");
-        Step(0.3f, false, false);
-        Check(client.Game.Players[1].TwinNades == 2 && client.Game.Players[1].TwinNext == 0, "the other screen sees two loaded, the left one next");
-
-        // Fire: the left tube first (arena y runs down the screen, so the left of an aim to the right is up).
-        g.Bullets.Clear();
-        Step(dt * 2f, false, true);
-        var g1 = NewGrenade();
-        Check(g1 != null && g1.Pos.Y < from.Y - 10f, "the first press fires the left tube (" + (g1 == null ? "none" : g1.Pos.ToString()) + ")");
-        Check(me.TwinNades == 1 && me.TwinNext == 1, "one left, and the right tube is next");
-        Step(0.1f, false, true);
-        Check(me.TwinNades == 1, "a second press within 0.25 s does nothing");
-        Step(0.3f, false, false);
-        var before2 = g.Bullets.Values.Where(b => b.Kind == Defs.GrenadeShot).Select(b => b.Id).ToList();
-        Step(dt * 2f, false, true);
-        var g2 = g.Bullets.Values.FirstOrDefault(b => b.Kind == Defs.GrenadeShot && !before2.Contains(b.Id));
-        Check(me.TwinNades == 0 && me.TwinNext == 0 && g2 != null && g2.Pos.Y > from.Y + 10f, "the next press fires the right one");
-
-        // Fire the left, refill, and the right still goes next.
-        g.Bullets.Clear();
-        Step(11f, true, false);
-        Check(me.TwinNades == 2 && me.TwinNext == 0, "reloaded: two, the left next");
-        Step(0.3f, false, false);
-        Step(0.05f, false, true);
-        Check(me.TwinNades == 1 && me.TwinNext == 1, "the left fired");
+        // Hits load it: 60 a charge, two at most.
+        stay = true;
+        dummy = Dummy(aimAt, EnemyType.Brute);
         Step(5.5f, true, false);
-        Check(me.TwinNades == 2, "the left tube is refilled");
-        g.Bullets.Clear();
-        Step(0.3f, false, false);
-        Step(dt * 2f, false, true);
-        var g3 = NewGrenade();
-        Check(g3 != null && g3.Pos.Y > from.Y + 10f && me.TwinNext == 0, "after a refill the next press still fires the right tube");
+        Console.WriteLine("  blowback: after 5.5 s of fire, {0} loaded, charge {1}", me.TwinBlasts, me.TwinCharge);
+        Check(me.TwinBlasts == 1, "60 hits load one, in about five seconds");
+        Step(6.5f, true, false);
+        Check(me.TwinBlasts == Game.TwinBlastMax && me.TwinCharge == 0, "two at most (" + me.TwinBlasts + ", charge " + me.TwinCharge + ")");
+        Step(1.5f, false, false);
+        Check(client.Game.Players[1].TwinBlasts == 2, "the other screen sees two loaded");
 
-        // The blast lands at the cursor.
-        Step(1f, false, false);
-        float hp0 = dummy.Hp;
-        g.Bullets.Clear();
-        Step(dt * 2f, false, true);
-        Step(1f, false, false);
-        Console.WriteLine("  twin tubes: a grenade at the cursor took {0:0}", hp0 - dummy.Hp);
-        Check(hp0 - dummy.Hp >= Game.TwinNadeDamage * me.Stats.DmgMult - 1f, "the grenade bursts at the cursor for at least 60");
+        // The press: a crouch, the blast at your feet, and back you go. A light enemy is thrown and stunned, a heavy one only hurt, one out of reach nothing.
+        g.Enemies.Clear(); g.Bullets.Clear(); dummy = null; stay = false;
+        me.Pos = from = new V2(700f, 450f); aimAt = new V2(1000f, 450f); me.TwinShots = 0; me.TwinReload = 0f;
+        var light = Dummy(from + new V2(60f, 12f), EnemyType.Grunt); var heavy = Dummy(from + new V2(70f, -40f), EnemyType.Thunderhead); var off = Dummy(from + new V2(24f, 200f), EnemyType.Grunt);
+        V2 light0 = light.Pos, heavy0 = heavy.Pos;
+        var ids = new HashSet<int>();
+        Step(0.1f, false, true);
+        Check(me.TwinBlow > 0f && me.TwinBlasts == 1 && light.Hp == light.MaxHp, "the press spends one and crouches first");
+        Check(client.Game.Players[1].TwinBlow > 0f, "the other screen sees it start");
+        Step(0.1f, false, false);
+        float want = Game.TwinBlastDamage * me.Stats.DmgMult, gone = light.MaxHp - light.Hp;
+        Check(Math.Abs(gone - want) < 1f && heavy.MaxHp - heavy.Hp >= want - 1f, "the blast deals " + want.ToString("0") + " (" + gone.ToString("0") + ")");
+        Check(off.Hp == off.MaxHp, "and only within reach");
+        Check(me.InvulnT > 0.4f, "nothing can hit you in the air");
+        for (int i = 0; i < 60; i++) { Step(dt, true, false); foreach (var b in g.Bullets.Values) if (b.Owner == 1 && b.Kind == Defs.DpsShot && me.TwinBlow > 0f) ids.Add(b.Id); }
+        float back = from.X - me.Pos.X;
+        Console.WriteLine("  blowback: thrown {0:0} px back, {1} rounds on the way, the light one {2:0} px off, the heavy one {3:0}", back, ids.Count, light.Pos.DistanceTo(light0), heavy.Pos.DistanceTo(heavy0));
+        Check(Math.Abs(back - Game.TwinBlowFar - Game.TwinSlideFar) < 12f && Math.Abs(me.Pos.Y - from.Y) < 2f, "it throws you about 200 px straight back (" + back.ToString("0") + ")");
+        Check(ids.Count == Game.TwinAirRounds, "the rifles fire 14 rounds on the way (" + ids.Count + ")");
+        Check(light.Pos.DistanceTo(light0) > 40f && light.Pos.X > light0.X && heavy.Pos.DistanceTo(heavy0) < 12f, "the light enemy is thrown the other way, the heavy one stays");
+        Check(me.TwinBlow == 0f && g.DashT <= 0f && me.TwinBlasts == 1, "then it's over, with one still loaded");
 
-        // Put the rifle away and the tubes empty.
+        // A stun ends it.
+        Step(0.5f, false, false);
+        V2 at0 = me.Pos;
+        Step(0.05f, false, true);
+        me.StunT = 0.5f;
+        Step(0.4f, false, false);
+        Check(me.TwinBlow == 0f && me.Pos.DistanceTo(at0) < 5f, "a stun in the crouch calls it off");
+        me.StunT = 0f;
+
+        me.TwinBlasts = 2; me.TwinCharge = 9;
         me.Weapon = Defs.Weapon(Role.Dps, Kit.Soldier, 1);
         Step(0.1f, false, false);
-        Check(me.TwinNades == 0 && me.TwinCharge == 0, "putting the rifle away empties the tubes");
+        Check(me.TwinBlasts == 0 && me.TwinCharge == 0, "putting the rifles away unloads it");
         host.Leave(""); client.Leave("");
-        // The lobby's loadout preview presses Alt for it (ShowcaseAlt.cs): grenades fly with no hits needed, and not while idle.
+        // The lobby's loadout preview presses Alt for it (ShowcaseAlt.cs), with no hits needed, and not while idle.
         var show = new Showcase { AltFire = true };
         show.Show(Role.Dps, Kit.Soldier, 0, Upgrades.FirstAbility(Role.Dps, Kit.Soldier, 0), false);
-        int nades = 0;
-        for (int i = 0; i < 60 * 6; i++) { show.Step(dt); nades = Math.Max(nades, show.Game.Bullets.Values.Count(b => b.Kind == Defs.GrenadeShot)); }
-        Check(nades > 0, "the lobby's preview fires the Twin Rifle's grenades");
+        bool seen = false;
+        for (int i = 0; i < 60 * 6; i++) { show.Step(dt); seen |= show.Me.TwinBlow > 0f; }
+        Check(seen, "the lobby's preview shows Blowback");
         show.Idle = true;
-        show.Game.Bullets.Clear();
-        for (int i = 0; i < 60 * 4; i++) show.Step(dt);
-        Check(!show.Game.Bullets.Values.Any(b => b.Kind == Defs.GrenadeShot), "and holds them while idle");
+        for (int i = 0; i < 90; i++) show.Step(dt);
+        seen = false;
+        for (int i = 0; i < 60 * 4; i++) { show.Step(dt); seen |= show.Me.TwinBlow > 0f; }
+        Check(!seen, "and not while idle");
         show.Stop();
     }
 

@@ -1,8 +1,15 @@
 # Twin Rifle rework
 
-**Status: options, nothing built.** Eight moves mocked up for the owner to pick from: one Fire, any number of Alts. Numbers are first guesses. This is the base Twin Rifle; its variants (Twin Rifle Auto, Out of Ammo) stay as they are.
+**Status: built.** The owner picked `onetwo` and `blowback`. The mockups' code is gone (git history has it). Pick page: https://claude.ai/artifact/A9EbyZCksmKxpaWbBXRErD
 
-Clips: `Tools/Preview/twinmock.sh 1 <id>` (the real figure, rifles and arena, no game rules behind them; its rounds fly at 1300 px/s, today's at 820). Pick page: https://claude.ai/artifact/A9EbyZCksmKxpaWbBXRErD
+## Built
+
+- **Fire, One-Two:** 8 bursts of 3, right rifle then left, one every 0.2 s; then 12 from both, a 22 px kick back and a 0.9 s reload. 6 a round, 73 DPS measured. Let go and it carries on from there at the next press. Kill Zone: 2 more bursts, a 30% faster reload. An extra projectile: 1 more a burst, 6 more in the last.
+- **Alt, Blowback:** 60 hits load one, two at most. 80 in 90 px, light enemies thrown and stunned for 0.5 s; back 170 px in the air (can't be hit, over pits) and 34 px sliding; 14 rounds on the way, which load nothing.
+- Gone: the two streams, the 32-volley magazine, the grenades and their launch look.
+- Code: `Core/TwinRifle.cs`, `Core/TwinBlowback.cs`, `Game/Views/Models/TwinRifleMoves.cs`; test suites `twinsmg`, `blowback`. The variants (Twin Rifle Auto, Out of Ammo) stay as they were.
+
+The rest of this page is the options as offered.
 
 ## Before
 

@@ -1476,9 +1476,9 @@ static partial class Shot {
       foreach (var e in gm.Enemies.Values) e.Disp = e.Pos;
       foreach (var q in gm.Players.Values) q.Disp = q.Pos;
     }
-    if (Environment.GetEnvironmentVariable("TWINNADES") != null) {  // TWINNADES=<loaded>,<next tube 0/1>,<charge>: the Twin Rifle's grenade tubes (TwinGrenades.cs)
-      var tn = Environment.GetEnvironmentVariable("TWINNADES").Split(',');
-      me.Weapon = Defs.Weapon(Role.Dps, Kit.Soldier, 0); me.TwinNades = byte.Parse(tn[0]); me.TwinNext = byte.Parse(tn[1]); me.TwinCharge = byte.Parse(tn[2]);
+    if (Environment.GetEnvironmentVariable("TWINBLASTS") != null) {  // TWINBLASTS=<loaded>,<charge>: the Twin Rifle's Blowback (TwinBlowback.cs)
+      var tn = Environment.GetEnvironmentVariable("TWINBLASTS").Split(',');
+      me.Weapon = Defs.Weapon(Role.Dps, Kit.Soldier, 0); me.TwinBlasts = byte.Parse(tn[0]); me.TwinCharge = byte.Parse(tn[1]);
     }
     if (Environment.GetEnvironmentVariable("REVOLVER") != null) { me.Weapon = Defs.Weapon(Role.Healer, Kit.Soldier, 1); me.RevCocked = Environment.GetEnvironmentVariable("REVOLVER") != "pull"; me.RevCockT = me.RevCocked ? 0f : 0.07f; var rv = Environment.GetEnvironmentVariable("REVOLVER").Split(','); if (rv[0] == "charge") { me.RevStep = Game.RevCharge; me.RevCharge = (byte)(rv.Length > 1 ? int.Parse(rv[1]) : 3); } if (rv[0] == "cool") { me.RevWhipCd = 1f; me.RevFanReload = 0.6f; } host.Game.Bot = false; me.Pos = me.Disp = new V2(800f, 450f); }  // REVOLVER=1 cocked, pull: the hammer coming back, charge[,n]: n Fan the Hammer rounds loaded, cool: the whip and the fan cooling down
   }
@@ -1579,9 +1579,6 @@ static partial class Shot {
     BossGateScene();  // GATE=<fill> [GATEIN=<players in>] [GATEAGE=<s>] (ShotBossGate.cs)
     RoomKitScene();  // KITTOAST=shop,FrozenLake,... [KITAGE=<s>] [KITHELD=<n>] (ShotRoomKit.cs)
     GL.Additive = false;  // a scene that drew the world ahead (its glow pass) leaves the stub's blend additive; the shot itself starts plain, as Unity does
-    // NADET=<s>: the Twin Rifle's Rocket assist (TwinNadeLook.cs), a grenade fired from the left tube that long ago (aiming
-    // right, the arena otherwise empty). NADELOAD=<s>: instead, the left tube loading that long ago (its breech and shell).
-    // RIFLEFIRE=1 holds fire as well (NADET=0.4 RIFLEFIRE=1 shows the rifles mid-burst); CROSSAT=<px> sets the cursor distance.
     // UNDERTOW=<meter>,<s held>: the Repulsion Cannon's Undertow (Repulsion.cs, RepulseLook.cs): the meter at that much, then
     // Alt held that long (0 = not pulling, just the meter) on a pack of grunts in the cone.
     if (Environment.GetEnvironmentVariable("UNDERTOW") != null) {
@@ -1606,25 +1603,6 @@ static partial class Shot {
       GL.Tris.Clear(); GUI.Log.Clear();
       foreach (var q in gm.Players.Values) q.Disp = q.Pos;
       foreach (var e in gm.Enemies.Values) e.Disp = e.Pos;
-    }
-    if (Environment.GetEnvironmentVariable("NADET") != null || Environment.GetEnvironmentVariable("NADELOAD") != null) {
-      var ci = System.Globalization.CultureInfo.InvariantCulture;
-      var gm = host.Game; gm.Bot = false; gm.Bullets.Clear(); gm.Effects.Clear(); gm.Enemies.Clear();
-      me.Role = Role.Dps; me.Kit = Kit.Soldier; me.Def = Defs.Get(Role.Dps); me.Weapon = Defs.Weapon(Role.Dps, Kit.Soldier, 0); me.MaxHp = me.Hp = me.Def.Hp; foreach (var sl in me.Slots) sl.Id = AbilityId.None; foreach (var q0 in gm.Players.Values) { q0.AegisT = 0f; q0.UltT = 0f; }
-      V2 home = new V2(450f, 330f); me.Pos = me.Disp = home; me.Aim = 0f;
-      bool load = Environment.GetEnvironmentVariable("NADELOAD") != null;
-      me.TwinNades = (byte)(load ? 0 : 2); me.TwinNext = 0;
-      bool fire = Environment.GetEnvironmentVariable("RIFLEFIRE") != null;  // RIFLEFIRE=1: holding fire too (Spread arms, DpsGunLooks.cs)
-      V2 aimAt = home + new V2(float.Parse(Environment.GetEnvironmentVariable("CROSSAT") ?? "320", ci), 0f);
-      var draw = typeof(ArenaApp).GetMethod("DrawWorld", f2);
-      Action frame = () => { me.Pos = me.Disp = home; me.Aim = 0f; Time.unscaledDeltaTime = 1f / 60f; Time.unscaledTime += 1f / 60f; gm.FixedStep(1f / 60f, new PlayerInput { AimAt = aimAt, Fire = fire }); me.Disp = me.Pos; me.Aim = 0f; draw.Invoke(app, null); };
-      for (int f = 0; f < 6; f++) frame();
-      if (load) me.TwinNades = 1;
-      else typeof(Game).GetMethod("HostTwinGrenade", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(gm, new object[] { me, aimAt });
-      float at = float.Parse(Environment.GetEnvironmentVariable(load ? "NADELOAD" : "NADET"), ci);
-      for (int f = 0; f < Math.Round(at * 60f); f++) { if (load) me.TwinNades = 1; frame(); }
-      GL.Tris.Clear(); GUI.Log.Clear();  // (only the mode's own draw goes in the picture)
-      foreach (var q in gm.Players.Values) q.Disp = q.Pos;
     }
     // TWINAUTO=<s>: the Soldier DPS's Twin Rifle Auto (Core/TwinAuto.cs, TwinAutoLook.cs) that long into a fight: two grunts either side of
     // you and a third further out, aiming right, nobody pulling the trigger. TWINLOCK=1: Alt pressed 0.3 s in, locking the one lower down

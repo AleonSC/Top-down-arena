@@ -128,8 +128,7 @@ namespace Arena
                 case WeaponId.FlakCannon: return kind == Defs.FlakShell;
                 case WeaponId.Revolver: case WeaponId.BurstSmg: return kind == Defs.HealerShot;
                 case WeaponId.MendersBow: return kind == Defs.ArrowShot || kind == Defs.FocusArrow || kind == Defs.ScatterArrow;
-                case WeaponId.TwinRifle: return kind == Defs.DpsShot || kind == Defs.GrenadeShot;
-                case WeaponId.TwinRifleAuto: case WeaponId.TwinPistols: case WeaponId.DoubleBarrel: case WeaponId.RivetGun: return kind == Defs.DpsShot;
+                case WeaponId.TwinRifle: case WeaponId.TwinRifleAuto: case WeaponId.TwinPistols: case WeaponId.DoubleBarrel: case WeaponId.RivetGun: return kind == Defs.DpsShot;
                 case WeaponId.Railgun: return kind == Defs.RailShot;
                 case WeaponId.SiegeCannon: return kind == Defs.SiegeShell;
                 case WeaponId.SlugBreacher: return kind == Defs.SlugRound;

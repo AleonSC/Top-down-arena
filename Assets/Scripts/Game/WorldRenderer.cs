@@ -188,7 +188,7 @@ namespace Arena
             foreach (var p in game.Players.Values)
                 if (p.Weapon.Id == WeaponId.TwinRifle)
                 {
-                    DrawTwinNadePips(p);  // DpsGunLooks.cs
+                    DrawTwinBlastPips(p);  // DpsGunLooks.cs
                     DrawTwinReload(p);
                 }
             foreach (var p in game.Players.Values)
