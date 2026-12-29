@@ -1883,7 +1883,7 @@ namespace Arena
             TickBallistaBolts(dt);  // Ballista.cs: its bolts knocking what they pass and the shots in their path
             dmgSrc = tickSrc;
             TickRepulsion(dt);  // Repulsion.cs: the Undertow pulling and draining its meter
-            TickTwinRifle(dt);  // TwinGrenades.cs: the grenade tubes' cooldown, emptied with the rifle
+            TickTwinRifle(dt);  // TwinBlowback.cs: Blowback's blast and rounds; all of it reset with the rifle put away
             TickTankAlts(dt);   // TankAlts.cs: Double Barrel, Proximity Shells, Tear Gas
             TickWinterfall(dt);  // Winterfall.cs: the Frost Lance hurled, landing, coming home
             TickBallLobs(dt);   // BallLob.cs: lobbed Fireballs, Waterballs and Earthballs landing
@@ -2185,7 +2185,7 @@ namespace Arena
                 else if (p.Weapon.Id == WeaponId.DoubleBarrel)
                     TickDoubleBarrel(p, dt);
                 else if (p.Weapon.Id == WeaponId.TwinRifle)
-                    TickTwinRifleFire(p, dt);  // the magazine, the reload (TwinRifle.cs)
+                    TickTwinRifleFire(p, dt);  // One-Two: the bursts, the reload (TwinRifle.cs)
                 else if (p.Weapon.Id == WeaponId.BurstSmg)
                     TickBurstSmg(p);  // automatic, or bursts (BurstSmg.cs)
                 else if (p.Weapon.Id == WeaponId.HeartFlail)

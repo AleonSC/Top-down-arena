@@ -124,7 +124,9 @@ namespace Arena
             var floors = FloorsOf(a.Pieces);
             var spots = PitCorners(pits, lo, hi);
             spots.AddRange(Bridges.Spots(pits.ToArray(), floors));  // (either end of each bridge over a pit, Bridges.cs)
-            d.Waypoints = Layouts.MakeWaypoints(d, lo, hi, spots);
+            var wps = new List<V2>(Layouts.MakeWaypoints(d, lo, hi, spots));
+            d.Ferries = Ferries.Build(pits.ToArray(), floors, d.Solids, wps);  // (where the floors that move come in, Ferries.cs)
+            d.Waypoints = wps.ToArray();
             return new BossArenaPlan
             {
                 Arena = a,

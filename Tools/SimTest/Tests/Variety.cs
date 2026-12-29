@@ -21,23 +21,31 @@ static partial class Program
         var c = s[1].Game;
         Run(s, dt, 15, () => g.State == MatchState.Fighting);
 
-        // Squads: a regular wave is about 70% squads, unlocked by its wave, none more than twice.
-        int tried = 0, okShare = 0, okRepeat = 0, okUnlock = 0;
+        // Squads: a regular wave is about 70% squads (on average: one roll swings from none to 92%, squads growing on top of the wave's count,
+        // SpawnRules.cs), unlocked by its wave, none more than twice in any roll.
+        const int Rolls = 60;
+        bool okShare = true, okRepeat = true, okUnlock = true;
         foreach (int w in new[] { 4, 12, 22, 33, 44 })
         {
-            g.Wave = w; g.BossSlot = (w) % 5 == 0 && (w) > 0;
-            buildWave.Invoke(g, new object[] { w });
-            var squads = (List<SquadDef>)squadField.GetValue(g);
-            var singles = (List<EnemyType>)queueField.GetValue(g);
-            int members = squads.Sum(q => q.Members.Length), total = members + singles.Count;
-            float share = total > 0 ? members / (float)total : 0f;
-            Console.WriteLine("  wave {0}: {1} squads ({2}), {3} of {4} enemies in squads", w, squads.Count, string.Join(", ", squads.Select(q => q.Name)), members, total);
-            tried++;
-            if (share > 0.25f && share <= 0.85f) okShare++;  // (small early waves swing with the roll)
-            if (squads.GroupBy(q => q).All(q => q.Count() <= 2)) okRepeat++;
-            if (squads.All(q => q.From <= w)) okUnlock++;
+            float shares = 0f;
+            for (int k = 0; k < Rolls; k++)
+            {
+                g.Wave = w; g.BossSlot = false;
+                buildWave.Invoke(g, new object[] { w });
+                var squads = (List<SquadDef>)squadField.GetValue(g);
+                var singles = (List<EnemyType>)queueField.GetValue(g);
+                int members = squads.Sum(q => q.Members.Length);
+                shares += members / (float)Math.Max(1, members + singles.Count);
+                okRepeat &= squads.GroupBy(q => q).All(q => q.Count() <= 2);
+                okUnlock &= squads.All(q => q.From <= w);
+                if (k == 0)
+                    Console.WriteLine("  wave {0}: {1} squads ({2}), {3} of {4} enemies in squads", w, squads.Count, string.Join(", ", squads.Select(q => q.Name)), members, members + singles.Count);
+            }
+            Console.WriteLine("  wave {0}: {1:0}% in squads over {2} rolls", w, 100f * shares / Rolls, Rolls);
+            okShare &= shares / Rolls > 0.4f && shares / Rolls <= 0.8f;  // (measured 48-57% on wave 4, 73-77% on wave 12)
         }
-        Check(okShare == tried && okRepeat == tried && okUnlock == tried, "waves are about 70% squads, only ones unlocked by then, none more than twice");
+        Check(okShare, "waves are about 70% squads on average");
+        Check(okRepeat && okUnlock, "only squads unlocked by then, none more than twice, on every roll");
         // At most MaxPulsars Pulsars a wave, squads included (CapSentries).
         var cap = typeof(Game).GetMethod("CapSentries", flags);
         int mostPulsars = 0;

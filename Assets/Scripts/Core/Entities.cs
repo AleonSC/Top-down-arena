@@ -264,6 +264,7 @@ namespace Arena
         TreantReplant,
         TrojanEnd,  // TrojanEnd: a Trojan Horse coming down (Pos = the horse, Pos2 = one px along its heading, Radius = 1 it broke / 0 Sally Forth, Dur = the planks' tumble; Core/TrojanHorse.cs, Game/TrojanHorseLook.cs)
         Tsunami,
+        TwinBlast,  // the Twin Rifle's Blowback going off: Radius its reach, Pos2.X whose (Core/TwinBlowback.cs, Game/Views/Models/TwinRifleMoves.cs)
         TwinFang,
         TwinHit,
         TwinStep,
@@ -1147,6 +1148,8 @@ namespace Arena
         TurretFold,
         TuskerStomp,
         TuskerTrumpet,
+        TwinBlast,
+        TwinBlastLoad,  // the Twin Rifle's Blowback (TwinRifleSoundBank.cs): the tubes going off into the floor, a charge loaded.
         TwinCatch,
         TwinCross,
         TwinCut1,  // The Twin Blades (TwinSoundBank.cs, the Crescent Waltz): Rise and Fall's two cuts, the Cross Draw, the two turns, the Moonfall, a cut landing (and a heavy one),; Twin Fang thrown, its burst where the sabres cross, and the catch. Sent by the host; all but the catch use the Weapons volume.
@@ -1155,9 +1158,6 @@ namespace Arena
         TwinHit,
         TwinHitHeavy,
         TwinMoonfall,
-        TwinNadeBoom,
-        TwinNadeLaunch,
-        TwinNadeLoad,  // Twin Rifle grenade tubes (TwinRifleSoundBank.cs): a tube loaded, a grenade fired, its blast.
         TwinPistolsShot,
         TwinSpin,
         TwinThrow,
@@ -1482,10 +1482,6 @@ namespace Arena
         public byte Radiance;        // Quarterstaff: the Radiance gauge, 0 to 100 (replicated, lights the lantern and the pips behind you; Quarterstaff.cs)
         public bool StaffBeam;       // Quarterstaff: the Lighthouse is planted (replicated: your own game roots you)
         public float StaffBeamT, StaffBeamAim;  // host: how long the Lighthouse has run, and where its beam points (it follows your aim at Game.LhTurn)
-        public byte TwinNades;       // Twin Rifle: grenades loaded in the tubes, 0 to 2 (replicated; TwinGrenades.cs)
-        public byte TwinNext;        // Twin Rifle: the tube the weapon-action key fires next, 0 left, 1 right (replicated)
-        public byte TwinCharge;      // Twin Rifle: hits toward the next grenade, 0 to TwinNadeHits (replicated)
-        public float TwinNadeCd;     // host: the tubes can't fire again for this long
         public float TwinAimL, TwinAimR;  // Twin Rifle Auto: each gun's heading relative to your facing, radians, + toward your right (replicated; TwinAuto.cs)
         public int TwinLock;         // Twin Rifle Auto: the enemy id both guns are locked on, 0 none (replicated)
         public float BotCd;          // host: Engineer: seconds until a broken robot can be summoned again (EngineerBots.cs)
@@ -1959,6 +1955,7 @@ namespace Arena
         public int Home = -1;   // host only: the walled world's area it belongs to (Rooms.cs): a Gatekeeper room's mini-boss
         public V2 SpaceAt;         // host only: where it stood after the last enemy tick, and how long since something else moved it (a pull, a well, a shove: EnemySpacing.cs)
         public float PulledT;
+        public bool Ferrying, FerryRun; // host only: this tick it may step on or off a floor that moves, and runs over it (Ferries.cs)
         public V2 SpaceV, SpreadV; // host only: this tick's steer away from enemies beside it, and round its player away from shooters beside it (EnemySpacing.cs)
         public float FarT;         // host only: how long it has been far from every player (Recycling.cs)
         public float Hp, MaxHp, Radius, Speed;
@@ -2147,7 +2144,7 @@ namespace Arena
         public bool Pins;         // host only: a mastered Ballista bolt pins what it passes (Ballista.cs)
         public bool Bolts;        // host only: a piercing shot whose hits fling Ricochet's bounce bolts instead of it bouncing (Combat.cs)
         public bool FanRound;     // host only: a Revolver's Fan the Hammer round (harder on stunned enemies: PistolWhip.cs)
-        public bool TwinRound;    // host only: a Twin Rifle round, whose hits load the grenade tubes (TwinGrenades.cs)
+        public bool TwinRound;    // host only: a Twin Rifle round, whose hits load its Blowback (TwinBlowback.cs)
         public bool Crossfire;    // host only: a locked Twin Rifle Auto round, harder near Cross (where the streams meet)
         public V2 Cross;
         public float HealAlly;    // host only: heals an ally it passes through
@@ -2171,7 +2168,6 @@ namespace Arena
         public float FragDmg, FragSpeed, FragLife, FragSplash;
         public bool FragSideways; // fragments fly out to the sides (shatter, shrapnel) rather than all around (bomblets)
         public bool GlNade;       // host only: a Grenade Launcher HE grenade (it bursts with GlBlast: GrenadeLauncher.cs)
-        public bool TwinNade;     // host only: a Twin Rifle tube grenade (its own blast sound, Sfx.TwinNadeBoom)
         public bool Incendiary;   // host only: an Incendiary gadget's bottle: it lands as burning ground (IncendiaryBurst: Gadgets.cs; Dmg is its damage multiplier)
         public bool Bomblet;      // host only: a Flak Cannon bomblet; it pops where it lands (Burst marks it as landing)
         public bool Pulled;       // host only: bent by a gravity well (so the host sends its course)

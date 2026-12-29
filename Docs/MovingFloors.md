@@ -9,8 +9,8 @@ Status: **built** (steps 1-5) (Dec 4, 2026; owner picked the scope the same day)
 - All three kinds: **platforms** over pits (ride them), **retracting floors** (slide or shrink away, opening the void),
   **crumbling floors** (drop away a moment after you step on them, then come back).
 - Floors and pits are **customizable** in the editors (shape, size, motion, kind).
-- Enemies never walk onto a floor that moves; one shoved onto it stands there and rides it. (Until Dec 29: onto any moving floor.
-  The owner then wanted them over the bridges: a floor that stands still is ground to them, a crumbling one too.)
+- Enemies cross them all (Dec 29; until then they never walked onto one): a floor that stands still is ground to them, a crumbling one
+  they run over, one that moves they ride.
 
 ## How it works
 
@@ -25,8 +25,13 @@ Status: **built** (steps 1-5) (Dec 4, 2026; owner picked the scope the same day)
 - **Crumbling bridges**: nobody steps onto one that shakes or is gone (`Game.WalkPits`): they wait at its edge until it's back. An
   enemy runs over it (at least `BridgeRun`, 240 px/s) and makes it; one slowed or held up falls with it (`StandPits`: it can still walk off
   while it shakes).
-- **Walking**: an enemy (and a bot) on the ground treats the rest of every pit as a wall, so it never walks onto a floor that moves; one
-  already on such a floor keeps to it (only the void counts, `HolesFrom`).
+- **Riding** (`Core/Ferries.cs`, suite `ferries`): where a floor that moves comes to rest against the ground is a DOCK: a steering spot, and a
+  `Ferry` between any two of a floor's docks, taken where that beats walking round (`GoalCosts`; a wait and the ride count as walking time).
+  Enemies wait at the dock, walk onto a PLATFORM once it's in, wait at the side they get off at, and walk off when it's in there. A
+  RETRACTING floor carries no one: they run over it, only setting off while it rests long enough. A floor that never comes against
+  ground has no docks, so nobody walks onto it. Bots don't ride.
+- **Walking**: otherwise an enemy (and a bot) on the ground treats the rest of every pit as a wall; one
+  already on a floor that moves keeps to it (only the void counts, `HolesFrom`).
 - **Safe ground** (where a fallen player lands) is always real ground, never a floor.
 
 ## Steps

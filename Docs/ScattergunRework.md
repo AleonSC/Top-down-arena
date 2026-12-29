@@ -1,6 +1,6 @@
 # Scattergun rework
 
-**Status: built** (protocol 647): **Slamfire** (Fire) and **Skeet** (Alt), the owner's picks from https://claude.ai/artifact/Sn4XyfAtQerRFNu1vo2jwd. The other options below are kept as offered, not built.
+**Status: built** (protocol 648): **Slamfire** (Fire) and **Skeet** (Alt), the owner's picks from https://claude.ai/artifact/Sn4XyfAtQerRFNu1vo2jwd. The other options below are kept as offered, not built.
 
 ## Built
 
