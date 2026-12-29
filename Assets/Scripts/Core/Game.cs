@@ -1865,7 +1865,7 @@ namespace Arena
             TickLightbringer(dt);  // Lightbringer.cs: Mercy's wards fading, Sunlances flying
             TickVowguard(dt);  // Vowguard.cs: steps, timed heals, Aegis Domes, Cover Ally
             TickHalberd(dt);  // Halberd.cs: Ground Rend's blade cutting its crack
-            TickBulwark(dt);  // BulwarkBarrier.cs: the Brace held or dropped, Ram draining, a full bash's shards
+            TickBulwark(dt);  // BulwarkBarrier.cs: the Brace held or dropped, Repulse, Ram draining, thrown shields
             TickLance(dt);  // Lance.cs: Hook & Haul's cooldown and hooks landing
             TickGrapple(dt);  // the Grapple card's hooks landing (Grapple.cs)
             TickCenser(dt);      // Censer.cs: the rite forgetting its place, Censer Cast landing

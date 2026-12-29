@@ -909,7 +909,7 @@ namespace Arena
             FireflyShot = 55,  // the Sprite Staff's firefly: seeds what it hits, then hops to the nearest enemy that isn't seeded (KitWeapons.cs)
             MedkitShot = 56,   // the Deployable Medkit, lobbed: it flies over everything and bursts into healing orbs where it lands (Medkit.cs)
             TreantSeed = 57,   // a tiny seed the Treant Rod's Treant flicks at enemies, drawn as a thorn dart (KitWeapons.cs, Game/SeedLook.cs)
-            SteelShard = 58,   // a sliver of steel: the Bulwark Barrier's burst (BulwarkBarrier.cs; drawn in Game/KnightDpsLook.cs)
+            RepulsedShot = 58,   // a shot the Bulwark Barrier held and sent back (BulwarkBarrier.cs; drawn in Game/BulwarkBarrierLook.cs)
             ParryNeedle = 59,  // a perfectly parried shot, sent straight back as a fast white needle (Parry.cs, Game/ParryLook.cs)
             Caltrop = 60,      // a Katana caltrop: thrown, then lying (it hurts and slows what steps on it) (Katana.cs, Game/KatanaLook.cs)
             TaserBolt = 61,    // the Taser Guard's Fork Bolt: a white lightning glyph that stuns you for a second (WardenFaction.cs, Game/TaserLook.cs)
@@ -1004,7 +1004,7 @@ namespace Arena
             Row(table, SeedShot, radius: 4f, color: new Rgba(0.55f, 0.9f, 0.35f));
             Row(table, FireflyShot, radius: 5f, color: new Rgba(0.89f, 0.97f, 0.56f));
             Row(table, TreantSeed, radius: 2.5f, color: new Rgba(0.74f, 0.94f, 0.54f));
-            Row(table, SteelShard, radius: 4f, color: new Rgba(1f, 0.59f, 0.24f));
+            Row(table, RepulsedShot, radius: 5f, color: new Rgba(1f, 0.82f, 0.48f));
             Row(table, ParryNeedle, radius: 4f, color: new Rgba(1f, 1f, 1f));
             Row(table, Caltrop, radius: 5f, color: new Rgba(0.81f, 0.84f, 0.9f));
             Row(table, BoneShot, radius: 3.5f, color: new Rgba(0.92f, 0.9f, 0.8f));

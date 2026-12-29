@@ -81,8 +81,8 @@ namespace Arena
                 BallGlow(b);  // sized by its charge (BallChargeLook.cs)
                 return;
             }
-            if (b.Kind == Defs.SteelShard)
-                return;  // it carries its own glow (KnightDpsLook.cs)
+            if (b.Kind == Defs.RepulsedShot)
+                return;  // it carries its own glow (BulwarkBarrierLook.cs)
             if (b.Kind == Defs.Caltrop)
                 return;  // a caltrop has no glow (KatanaLook.cs)
             if (b.Kind == Defs.RodentShot || b.Kind == Defs.Senbon || b.Kind == Defs.PaperCrane)

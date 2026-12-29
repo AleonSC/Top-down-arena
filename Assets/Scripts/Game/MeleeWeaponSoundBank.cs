@@ -14,7 +14,7 @@ namespace Arena
     ///   Flail*         the Heart Flail: wet whooshes and a heartbeat (lub-dub), the reel creaking back.
     ///   Ammo*          Out of Ammo's knife (swish, stab) and the rifles' spin; PistolWhipSwing the gun butt with a rattle.
     ///   Halberd*       a long polearm: the wide sweep, the overhead chop, the wheel, the blade grinding along the floor (Ground Rend's drag) and the crack erupting.
-    ///   Bulwark*       a kite shield: flat plate whumps, the slam, the spinning throw, the bash, the brace, soaking and Ram full.
+    ///   Bulwark*       a kite shield: flat plate whumps, the slam, the spinning throw, Repulse's blast, the brace, soaking and Ram full.
     ///   Vow*           the Vowguard's holy sword and shield: steel with a soft bell over it.
     ///   DancingBlade*  the Arcanist's floating blades: a glassy detuned sing, several together for the crossing cut.
     ///   BearClaw, BearMaul   the Bear Totem: a ragged tearing rake with a growl under it; a Maul's or a Bear Rush's last blow, both paws into the floor.
@@ -27,7 +27,7 @@ namespace Arena
             Sfx.BoStaffShove, Sfx.FumaThrow, Sfx.FumaLash, Sfx.FumaCyclone, Sfx.TessenFlick, Sfx.TessenScissor, Sfx.TessenBloom, Sfx.TessenGust,
             Sfx.WindCrescent, Sfx.WindLance, Sfx.WindRing, Sfx.WindTempest, Sfx.IronFistPunch, Sfx.VectorBladeSlash, Sfx.FlailSwing, Sfx.FlailSpin,
             Sfx.FlailThrow, Sfx.FlailReel, Sfx.FlailSmash, Sfx.FlailCatch, Sfx.FlailRupture, Sfx.AmmoKnife, Sfx.AmmoStab, Sfx.AmmoSpin, Sfx.PistolWhipSwing, Sfx.HalberdSweep, Sfx.HalberdChop,
-            Sfx.HalberdWheel, Sfx.HalberdDrag, Sfx.HalberdRend, Sfx.BulwarkSwing, Sfx.BulwarkSlam, Sfx.BulwarkThrow, Sfx.BulwarkBash,
+            Sfx.HalberdWheel, Sfx.HalberdDrag, Sfx.HalberdRend, Sfx.BulwarkSwing, Sfx.BulwarkSlam, Sfx.BulwarkThrow, Sfx.BulwarkRepulse,
             Sfx.BulwarkBrace, Sfx.VowCut, Sfx.VowThrust, Sfx.VowBash, Sfx.VowSpin, Sfx.VowCleave, Sfx.VowCharge, Sfx.VowSlam, Sfx.VowGuard, Sfx.VowStep,
             Sfx.DancingBladeCut, Sfx.DancingBladeCross, Sfx.BearClaw, Sfx.BearMaul };
 
@@ -286,10 +286,11 @@ namespace Arena
             Set(Sfx.BulwarkThrow, Finish(Mix(
                 Tremolo(Tone(0.6f, S, 240f, 380f, 0.25f, noise: 0.8f, lowpass: 0.2f, attack: 0.04f, decay: 1.2f), 12f, 0.8f),
                 Tone(0.6f, S, 880f, 900f, 0.02f, attack: 0.04f, decay: 1.4f)), 0.46f), 0.1f);
-            Set(Sfx.BulwarkBash, Finish(Mix(
-                Reverse(Tone(0.2f, S, 200f, 500f, 0.12f, noise: 0.9f, lowpass: 0.3f, decay: 1.4f)),
-                Delay(MwWhoosh(0.3f, 180f, 400f, 0.3f, 0.25f, attack: 0.01f, decay: 1.6f), 0.15f),
-                Delay(Tone(0.35f, T, 70f, 90f, 0.12f, lowpass: 0.3f, decay: 1.6f), 0.15f)), 0.56f), 0.1f);
+            Set(Sfx.BulwarkRepulse, Finish(Room(Mix(
+                MwThump(0.4f, 130f, 34f, 0.6f),
+                MwWhoosh(0.45f, 900f, 160f, 0.3f, 0.35f, attack: 0.004f, decay: 1.8f),
+                Partials(0.6f, 330f, 0.06f, new[] { 1f, 1.5f, 2.4f }, new[] { 1f, 0.6f, 0.3f }, new[] { 1f, 0.7f, 0.4f }, 0.002f),
+                Delay(Tone(0.4f, T, 90f, 60f, 0.1f, lowpass: 0.3f, decay: 1.6f), 0.05f)), 0.22f), 0.62f), 0.1f);
             Set(Sfx.BulwarkBrace, Finish(Mix(
                 Tone(0.12f, S, 400f, 220f, 0.15f, noise: 0.8f, lowpass: 0.25f, attack: 0.02f, decay: 2f),
                 Delay(MwThump(0.12f, 160f, 90f, 0.25f), 0.08f),
@@ -365,7 +366,7 @@ namespace Arena
                 Tremolo(Tone(0.4f, W, 82f, 58f, 0.12f, lowpass: 0.12f, attack: 0.03f, decay: 1.5f), 24f, 0.7f)), 0.5f)), 0.06f);
 
             Jitter(0.06f, Sfx.HammerSwing, Sfx.HammerMill, Sfx.HammerSlam, Sfx.HalberdSweep, Sfx.HalberdChop, Sfx.HalberdWheel, Sfx.HalberdRend,
-                Sfx.BulwarkSwing, Sfx.BulwarkSlam, Sfx.BulwarkBash, Sfx.BulwarkFull, Sfx.VowCleave, Sfx.VowSlam, Sfx.VowDome, Sfx.VowGuard, Sfx.WindTempest,
+                Sfx.BulwarkSwing, Sfx.BulwarkSlam, Sfx.BulwarkRepulse, Sfx.BulwarkFull, Sfx.VowCleave, Sfx.VowSlam, Sfx.VowDome, Sfx.VowGuard, Sfx.WindTempest,
                 Sfx.TessenGust, Sfx.FlailSwing, Sfx.FlailSmash);
         }
     }

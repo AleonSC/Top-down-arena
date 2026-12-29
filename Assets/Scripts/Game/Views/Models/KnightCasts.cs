@@ -219,7 +219,7 @@ namespace Arena
             bool swings = !sword && (k.Stepped && now - k.At < k.Legs || p.Parrying || KnOn(p) && p.KnuckleMove != KnuckleMove.None);
             b.Swing = Mathf.MoveTowards(b.Swing, swings ? 1f : 0f, Mathf.Clamp(now - b.SwingAt, 0f, 0.1f) / 0.08f);
             b.SwingAt = now;
-            bool km = KmSetOf(p) != null, wall = km && KmSetOf(p).Plate != null;
+            bool km = KmSetOf(p) != null, wall = km && KmSetOf(p).Whole;
             float free = w * (1f - b.Swing), body = w * (1f - 0.5f * b.Swing), legs = k.Stepped ? 1f - Mathf.Clamp01((now - k.At - k.Legs) / 0.12f) : 0f;
             var a = b.Add;
             var n = k.Now;

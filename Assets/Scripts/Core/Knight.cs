@@ -62,7 +62,7 @@ namespace Arena
         public byte Ham;              // a Warhammer Swing stance step (1 Hook, 2 Backhand, 3 Millstone; HammerSwing.cs): its hit cue and push, and the parry takes back one still winding up
         public float HamAcross;       // the way a Swing stance sweep bats what it hits (HamKnockDir)
         public byte Halberd;          // a Reaper's Wheel step (1-4; Halberd.cs): the parry takes back one still winding up
-        public byte Bulwark;          // a Bulwark Barrier hit (1-3 the chain, 4 the Shield Bash; BulwarkBarrier.cs): the parry takes back a chain step still winding up
+        public byte Bulwark;          // a Bulwark Barrier hit (1-4 the chain, 6 Repulse; BulwarkBarrier.cs): the parry takes back a chain step still winding up
         public byte Knuckle;          // an Arc Knuckles hit (its KnuckleMove; ArcKnuckles.cs): the parry takes back one still winding up
         public bool Nun;              // a Nunchaku hit (Nunchaku.cs): a stick landing sounds Sfx.NunHit
         public byte Tessen;           // a Twin Tessen step (1-5, 6 the Petal Spin's second turn; TwinTessen.cs): Breeze, its healing and petals
@@ -161,7 +161,7 @@ namespace Arena
                     FireLance(p, aim, dmg, extra);  // the Breach's next step (Lance.cs)
                     break;
                 case WeaponId.BulwarkBarrier:
-                    FireBulwark(p, aim, dmg, extra);  // the Shield Chain's next step, or the Shield Bash while braced (BulwarkBarrier.cs)
+                    FireBulwark(p, aim, dmg, extra);  // the chain's next step, or Repulse while braced (BulwarkBarrier.cs)
                     break;
                 case WeaponId.Halberd:
                     FireHalberd(p, aim, dmg, extra);  // Reaper's Wheel's next step (Halberd.cs)
@@ -437,6 +437,8 @@ namespace Arena
                 RapierGainTempo(p, hits.Count);
             if (s.Knuckle > 0)
                 KnuckleLands(p, s, hits);  // an Arc Knuckles blow: up in the air, down again, its crack, your hit-pause and shake (ArcKnuckles.cs)
+            if (s.Bulwark > 0 && hits.Count > 0)
+                BulwarkLands(p, s, hits);  // a mark on what the Bulwark Barrier struck (BulwarkBarrier.cs)
             int healed = 0;
             foreach (var e in hits)
             {
@@ -484,7 +486,7 @@ namespace Arena
                 }
                 else if (knock > 0f && !Heavy(e))
                 {
-                    ShoveFrom(e, circle && p.Weapon.Id == WeaponId.Warhammer ? circleAt : origin, knock, dir);  // the Warhammer's shockwave spreads from the slam's centre  // slides (Knock.cs)
+                    ShoveFrom(e, circle && p.Weapon.Id == WeaponId.Warhammer ? circleAt : s.Bulwark == 4 ? origin - dir * 60f : origin, knock, dir);  // the Warhammer's shockwave spreads from the slam's centre, the Vault's kick goes ahead  // slides (Knock.cs)
                 }
                 else if (knock < 0f && !Heavy(e))  // pulled in (Kusarigama), but never into you
                 {
@@ -638,7 +640,7 @@ namespace Arena
             Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireKnightWeapon(p, aim, dmg, extra),
             Ability = (g, p, id, target) => g.KnightAbility(p, id, target),
             OnKill = (g, e) => { g.GauntletKill(e); g.KnuckleGrabKill(e); },  // a Challenged enemy's death sends the gauntlet back (Gauntlet.cs); a Chain Fist's catch takes half its cooldown off (ArcKnucklesChain.cs)
-            OnShotHit = (g, b, e, hit) => g.SteelShardHit(b, e),  // the Bulwark Barrier's steel shards striking (BulwarkBarrier.cs)
+            OnShotHit = (g, b, e, hit) => g.RepulsedShotHit(b, e),  // the shots the Bulwark Barrier sends back striking (BulwarkBarrier.cs)
         };
 
         /// The Knight's weapons (swung in FireKnightWeapon).
@@ -652,8 +654,8 @@ namespace Arena
                 Desc = "Primary Fire: A four-step lance combo that ends in a thrust that shoves and stuns.\n\nAlternative Fire: Hook the nearest enemy and haul it in." },
             new WeaponDef { Id = WeaponId.Halberd, BotAlt = HalberdBotAlt, BotAltHold = true, Kit = Kit.Knight, Role = Role.Tank, Choice = 2, Damage = 30f, Reach = 200f, Grow = 30f, Melee = true, ExtraDesc = "+30 px reach and +10% damage on every step and the rend", Name = "Halberd", FireInterval = 0.6f,
                 Desc = "Primary Fire: A long, thin sweep that hits each enemy once.\n\nAlternative Fire: Hold to drag the blade and cut a crack in the ground, let go and it erupts, stunning everything on it." },
-            new WeaponDef { Id = WeaponId.BulwarkBarrier, BotAlt = BulwarkBarrierBotAlt, BotAltHold = true, Kit = Kit.Knight, Role = Role.Tank, Choice = 3, Damage = 12f, Reach = 80f, Grow = 15f, Melee = true, ExtraDesc = "+15 px reach and +10% damage on the chain, and +20% Shield Bash damage", Name = "Bulwark Barrier", FireInterval = 0.3f,
-                Desc = "Primary Fire: A shield that stops every shot at your front, plus a three-hit combo that ends in a stun.\n\nAlternative Fire: Hold to brace, then bash with a dash." },
+            new WeaponDef { Id = WeaponId.BulwarkBarrier, BotAlt = BulwarkBarrierBotAlt, BotAltHold = true, Kit = Kit.Knight, Role = Role.Tank, Choice = 3, Damage = 12f, Reach = 80f, Grow = 15f, Melee = true, ExtraDesc = "+15 px reach and +10% damage on the chain, and +20% Repulse damage", Name = "Bulwark Barrier", FireInterval = 0.3f,
+                Desc = "Primary Fire: A shield that stops every shot at your front. Two stabs, spike it into the floor, vault over it into them, then throw it: it bounces between enemies and comes back.\n\nAlternative Fire: Hold to brace and catch shots, let go to send them all back in one blast." },
             // Healer
             new WeaponDef { Id = WeaponId.Quarterstaff, BotAlt = QuarterstaffBotAlt, BotAltHold = true, Kit = Kit.Knight, Role = Role.Healer, Choice = 0, Damage = 12f, Reach = 120f, Melee = true, ExtraDesc = "The Lantern Slam's ring 10% wider", Name = "Quarterstaff", FireInterval = 0.5f,
                 Desc = "Primary Fire: Sweep, Return Sweep, then a Lantern Slam that throws enemies in the air. Swings bat bullets back and heal you and allies.\n\nAlternative Fire: With full Radiance, plant the Lighthouse: a beam that burns enemies, heals allies and erases bullets." },
@@ -712,8 +714,8 @@ namespace Arena
                 Apply = s => { s.BreachKnockMult += 0.3f; s.ImpactMult += 0.5f; } },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Halberd }, MaxStacks = 2, Name = "Long Haft", Desc = "The Halberd's blade reaches 15% farther and sweeps 20° wider",
                 Apply = s => { s.HalberdReachMult += 0.15f; s.HalberdSweepBonus += 10f * MathX.Pi / 180f; } },
-            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.BulwarkBarrier }, MaxStacks = 2, Name = "Iron Boss", Desc = "Bulwark Barrier: Ram fills 30% faster, and the Shield Bash and its shards hit 30% harder",
-                Apply = s => { s.BbRamMult += 0.3f; s.BbBashMult += 0.3f; } },
+            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.BulwarkBarrier }, MaxStacks = 2, Name = "Iron Boss", Desc = "Bulwark Barrier: Ram fills 30% faster, and Repulse and the shots it sends back hit 30% harder",
+                Apply = s => { s.BbRamMult += 0.3f; s.BbBlastMult += 0.3f; } },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Quarterstaff }, MaxStacks = 2, Name = "Pilgrim's Staff", Desc = "Each Quarterstaff hit heals 1 more, and Radiance fills 25% faster",
                 Apply = s => { s.StaffHealBonus += 1f; s.StaffGainMult += 0.25f; } },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Lightbringer }, MaxStacks = 2, Name = "Daybreak", Desc = "The light gauge fills 30% faster and the Sunlance heals 30% more",

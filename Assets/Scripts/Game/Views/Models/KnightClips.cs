@@ -162,27 +162,39 @@ namespace Arena
                     + "|n 0 17,.156 32,.26 -16,.42 -12,.64 17|w 0 24,.156 20,.26 0,.42 0,.64 24|R 0 -10 8,.156 -10 9,.26 -7 9,.42 -7 9,.64 -10 8|L 0 10 -5,.156 10 -7,.26 8 -8,.42 8 -8,.64 10 -5")
                 { Guards = 2, Shield = "VowShield", OneHand = true, Slip = 2f, Wide = 40f, Light = new Rgba(1f, 0.92f, 0.66f), Deep = new Rgba(0.78f, 0.52f, 0.16f), Rare = new Rgba(0.66f, 1f, 0.82f) },
 
+            // h: the shield's middle, b: the way its face looks, E: its turn about its face, l and g: the left hand, and how far it is on the shield too (BulwarkMoves.cs)
             [WeaponId.BulwarkBarrier] = new KmSet(
-                "c 0 3|n 0 12|R 0 -8 8|L 0 8 -7",
-                "c 0 11|n 0 26|h 0 -2 0 -2|R 0 -16 9|L 0 12 -8",  // the Brace: a shoulder in it, the back leg out
-                // 1: across from its left, swept up
-                "h 0 0,.068 -2 0 -5,.12 3 0 1,.184 3 0 8,.25 2 0 7,.4 0|b 0 0,.068 0 -14,.12 0 2,.184 0 20,.25 0 18,.42 0|y 0 0,.068 -54,.12 -4,.184 50,.25 54,.44 0|w 0 0,.068 -30,.184 34,.25 36,.44 0|c 0 3,.068 10,.184 2,.44 3|n 0 12,.068 26,.184 2,.44 12|s .068 -9,.184 9,.44 0"
-                    + "|R 0 -8 8,.068 5 9 0,.19 -10 10,.3 -10 10,.44 -8 8|L 0 8 -7,.068 -6 -9 0,.12 8 -8 5,.184 15 -7 0,.3 15 -7,.44 8 -7|e .068 0,.08 1,.18 1,.23 0",
-                // 2: back the other way, down on them
-                "h 0 0 0 5,.076 -2 0 10,.13 3 0 5,.205 3 0 -4,.28 2 0 -3,.42 0|b 0 0 14,.076 0 24,.13 0 6,.205 0 -14,.28 0 -12,.44 0|y 0 40,.076 58,.13 6,.205 -52,.28 -56,.46 0|w 0 26,.076 32,.205 -34,.28 -36,.46 0|c 0 2,.076 -1,.205 11,.46 3|n 0 2,.076 -8,.205 32,.46 12|s .076 9,.205 -10,.46 0"
-                    + "|R 0 -10 10,.076 -9 10 4,.15 10 8 4,.205 15 8 0,.32 15 8,.46 -8 8 0|L 0 15 -7,.1 8 -8,.205 -9 -10,.32 -9 -10,.46 8 -7|e .076 0,.09 1,.2 1,.25 0",
-                // 3 Boss Slam: sunk behind it, then driven through them off the back leg
-                "h 0 0,.134 0 0 -4,.224 5 0 5,.26 6 0 5,.36 4 0 3,.56 0|b 0 0,.134 0 -10,.224 0 12,.3 0 10,.56 0|y 0 0,.134 -26,.224 16,.3 14,.6 0|w 0 0,.134 -22,.224 26,.3 22,.6 0|c 0 3,.134 13,.18 4,.224 8,.32 8,.6 3|n 0 12,.134 34,.224 40,.32 34,.6 12|u .14 0,.185 6,.224 0"
-                    + "|R 0 -8 8,.134 -10 9,.224 -17 9,.34 -17 9,.6 -8 8|L 0 8 -7,.134 4 -7 0,.18 13 -7 7,.224 22 -6 0,.34 22 -6,.6 8 -7 0",
-                // 4 Shield Throw: wound right round, and flung
-                "h 0 0,.096 -2 0 2,.16 6 0 6,.24 6 9 9,.32 4 8 5,.48 0|b 0 0,.096 0 -8,.16 0 4,.3 0|y 0 0,.096 -76,.16 36,.24 50,.46 0|w 0 0,.096 -40,.16 36,.24 42,.46 0|c 0 3,.096 10,.16 6,.24 8,.46 3|n 0 12,.096 8,.16 32,.24 28,.46 12|s .096 -8,.2 8,.46 0"
-                    + "|R 0 -8 8,.096 7 9,.2 -11 9,.32 -11 9,.48 -8 8|L 0 8 -7,.08 -8 -8 0,.12 6 -8 6,.16 17 -7 0,.32 17 -7,.48 8 -7 0",
-                // 5 caught: knocked back a step by it
-                "h 0 -4 0 2,.05 -7 0 4,.22 0|b 0 0 12,.05 0 18,.24 0|y 0 14,.05 22,.24 0|n 0 0,.05 -14,.24 12|c 0 5,.06 8,.24 3|R 0 -8 8,.05 -14 9 0,.24 -8 8|L 0 8 -7,.05 9 -7 4,.12 8 -7 0,.24 8 -7",
-                // 6 the Bash: head down behind it, legs driving; then it stops dead
-                "h 0 0,.25 3 0 2,.29 -4 0 0,.5 0|b 0 0 -4,.25 0 -4,.29 0 8,.5 0|w 0 0,.05 18,.25 18,.3 -4,.5 0|y 0 0,.05 14,.25 14,.3 0|c 0 8,.25 9,.3 12,.55 3|n 0 26,.05 40,.25 44,.31 16,.55 12|u .02 0,.08 3,.2 3,.25 0"
-                    + "|R 0 -14 8,.06 10 7 7,.12 12 7 0,.18 -10 7 6,.25 -15 9 0,.4 -15 9,.55 -8 8|L 0 11 -7,.06 -11 -7 0,.12 -10 -7 7,.18 12 -7 0,.25 15 -7 0,.4 14 -7,.55 8 -7|e 0 0")
-                { Guards = 2, Plate = "BulwarkBoss", Light = new Rgba(0.75f, 0.9f, 1f), Deep = new Rgba(0.18f, 0.4f, 0.85f) },
+                // the guard: the shield up before it on its right arm, knees bent
+                "h 0 17 3 23|b 0 0 6|l 0 8 -13 24|g 0 0|c 0 5"
+                    + "|n 0 10|w 0 10|R 0 -10 8 0|L 0 9 -7 0",
+                // the Brace: both hands and a shoulder in it, the back leg out
+                "h 0 15 0 20|b 0 0 10|l 0 8 -13 24|g 0 1|c 0 12"
+                    + "|n 0 28|w 0 -10|R 0 -17 9 0|L 0 11 -8 0",
+                // thrown: a hand up for it
+                "h 0 14 12 34|b 0 0 84|l 0 -4 -15 24|g 0 0"
+                    + "|c 0 6|n 0 8|w 0 8|R 0 -8 9 0|L 0 9 -8 0",
+                // 1 Stab: the point of it, driven through them
+                "h 0 17 3 23,.08 -6 15 26,.15 30 4 27,.22 28 4 27|b 0 0 6,.08 0 80,.22 0 82|l 0 14.1 -10.8 27.3,.08 19 -9 30,.15 -9 -15 25,.22 -8 -15 25|g 0 0|c 0 7.2,.08 9,.15 10,.22 9"
+                    + "|n 0 4.4,.08 0,.15 36,.22 30|w 0 30,.08 46,.15 -36,.22 -32|u 0 0|p 0 0|R 0 -10 8 0,.04 -10 8 0,.09 0 8 5,.15 18 6 0,.24 18 6 0|L 0 9 -7 0,.08 9 -7 0,.15 -14 -8 0",
+                // 2 Stab: again, higher, off the other foot
+                "h 0 28 4 27,.08 -4 15 32,.15 31 2 36,.22 28 3 36|b 0 0 82,.08 0 96,.22 0 98|l 0 -8 -15 25,.08 18 -8 34,.15 -9 -15 26,.24 0 -12 34|g 0 0,.24 0|c 0 9,.08 8,.15 5,.22 5"
+                    + "|n 0 30,.08 -4,.15 26,.22 20|w 0 -32,.08 46,.15 -38,.22 -32|u 0 0|p 0 0|R 0 18 6 0,.02 18 6 0,.08 10 7 0,.15 20 6 0,.24 18 6 0|L 0 -14 -8 0,.22 -14 -8 0",
+                // 3 Spike: up in both hands, and down into the floor
+                "h 0 28 3 36,.12 6 4 58,.18 8 2 60,.25 22 1 24,.38 21 1 36|b 0 0 98,.12 0 30,.18 0 24,.25 0 0|l 0 -2 -12.7 32.2,.02 0 -12 34|g 0 0,.02 0,.1 1,.38 1|c 0 5,.12 -1,.18 -1,.25 14,.32 13|n 0 20,.12 -20,.18 -24,.25 48,.32 44"
+                    + "|w 0 -32,.12 0|u 0 0,.06 0,.16 7,.25 0,.34 0|p 0 0,.34 0|R 0 18.4 6 0,.02 18 6 0,.12 12 7 5,.25 -12 9 0,.34 -14 9 0|L 0 -14 -8 0,.12 -8 -8 5,.25 13 -9 0,.34 13 -9 0|e .12 0,.16 1,.25 1,.3 0",
+                // 4 Vault: over the top of it with both boots; the shield comes after
+                "h 0 21.2 1 34.2,.02 21 1 36,.1 14 2 40,.22 -4 18 34,.34 -10 16 48,.46 10 14 40,.6 17 3 23|b 0 0 0,.4 0 0,.6 0 6|l 0 10.8 -5.8 38.6,.1 14 -4 40,.22 2 -17 34,.4 10 -15 30,.6 8 -13 24|g 0 1,.02 1,.08 0|c 0 7.9,.03 4,.22 0,.32 4,.4 14,.52 10,.7 5|n 0 35.1,.05 24,.15 10,.22 -6,.34 8,.4 26,.7 10|w 0 0,.4 0,.7 10"
+                    + "|u 0 4.7,.1 28,.2 27,.28 20,.39 0|p 0 6,.06 24,.12 0,.19 -58,.25 -56,.39 -4,.46 0|R 0 -11.2 8.6 2,.08 0 7 10,.14 14 6 18,.19 15 5 1,.25 15 5 1,.39 11 9 0,.5 11 9 0,.7 -10 8 0|L 0 11.2 -8.6 2,.08 4 -7 10,.14 13 -6 18,.19 13 -5 -3,.25 13 -5 -3,.39 -12 -9 0,.5 -12 -9 0,.7 9 -7 0|e .25 0,.27 .8,.48 .8,.52 0",
+                // 5 Shield Throw: wound round, and flung
+                "h 0 17 3 23,.08 -9 20 30,.13 -10 20 29,.17 14 16 32,.2 27 0 33,.31 22 -8 30,.5 14 12 34|b 0 0 6,.08 130 78,.13 135 78,.17 50 82,.2 0 84,.5 0 84|l 0 8 -13 24,.08 19 -9 30,.13 20 -8 31,.2 -12 -16 24,.5 -6 -16 24|g 0 0|c 0 5,.08 13,.2 9,.31 8,.5 6"
+                    + "|n 0 10,.08 14,.2 36,.31 28,.5 6|w 0 10,.08 58,.13 60,.2 -40,.31 -44,.5 6|R 0 -10 8 0,.1 -13 11 0,.15 0 10 6,.2 18 7 0,.36 18 7 0,.5 -8 9 0|L 0 9 -7 0,.15 14 -9 0,.2 -12 -9 0,.36 -12 -9 0,.5 9 -8 0|e .12 0,.14 .8,.2 .8,.22 0",
+                // 6 caught
+                "h 0 20 7 30,.06 9 8 27,.24 17 3 23|b 0 0 70,.09 0 14,.24 0 6|l 0 14 -10 27,.24 8 -13 24|g 0 .6,.04 1,.14 0"
+                    + "|c 0 6,.06 10,.24 5|n 0 6,.06 -12,.24 10|w 0 6,.24 10|R 0 -8 9 0,.1 -14 9 0,.24 -10 8 0|L 0 9 -7 0",
+                // 7 Repulse: drawn in, and everything let go
+                "h 0 15 0 20,.12 5 2 20,.18 29 0 27,.36 27 0 27,.6 17 3 23|b 0 0 10,.12 0 26,.18 0 -2,.36 0 0,.6 0 6|g 0 1,.4 1,.52 0|l 0 8 -13 24|c 0 13,.12 16,.18 8,.36 8,.6 5|n 0 30,.12 10,.18 40,.36 34,.6 10"
+                    + "|w 0 -10,.12 14,.18 -8,.6 10|R 0 -17 9 0,.1 -17 9 0,.18 -20 9 0,.42 -20 9 0,.6 -10 8 0|L 0 11 -8 0,.08 11 -8 0,.13 14 -8 5,.18 21 -8 0,.42 21 -8 0,.6 9 -7 0")
+                { Guards = 3, Whole = true, Light = Game.BbGlow, Deep = new Rgba(0.12f, 0.3f, 0.75f) },
 
             [WeaponId.Rapier] = new KmSet(
                 "c 0 4|n 0 5|w 0 -36|b 0 0 12|l 0 0 0 16|R 0 10 3|L 0 -9 -4",  // en garde: side on, the free hand up behind
@@ -277,25 +289,18 @@ namespace Arena
 
         void KmBulwark(Player p, ref KmMove o)
         {
-            o.Clip = o.Guard = p.BbBrace ? 1 : 0;
-            var bash = BbLatest(FxKind.BulwarkBash, p.Id, 1000);
-            var st = BbLatest(FxKind.BulwarkStep, p.Id, 10);
-            float time = bash == null ? 1f : Game.BashTime(Mathf.Repeat(bash.Radius, 1000f));
-            if (bash != null && bash.T < time + 0.35f)
+            var thrown = BbThrown(p.Id, out var caught);
+            o.Clip = o.Guard = thrown != null ? 2 : p.BbBrace ? 1 : 0;
+            var st = p.Parrying ? null : BbLatest(FxKind.BulwarkStep, p.Id, 10);
+            int step = st == null ? 0 : BbStepOf(st);
+            if (step > 0 && !(caught != null && step == 5) && st.T < KmSetOf(p).Clips[step == Game.BbBlastStep ? 9 : 2 + step].End + 0.2f)
             {
-                o.Clip = 7; o.T = bash.T < time ? bash.T / time * 0.25f : 0.25f + bash.T - time; o.By = bash;
-                return;
+                o.Clip = step == Game.BbBlastStep ? 9 : 2 + step; o.T = st.T; o.By = st;
             }
-            if (st != null && !p.Parrying && st.T < Game.BbDur[Mathf.Clamp(Mathf.RoundToInt(st.Radius) % 10, 1, 4) - 1] + 0.2f)
+            else if (caught != null)
             {
-                o.Clip = 1 + Mathf.Clamp(Mathf.RoundToInt(st.Radius) % 10, 1, 4); o.T = st.T; o.By = st;
-                return;
+                o.Clip = 8; o.T = caught.T - BbLegTime(caught); o.By = caught;
             }
-            foreach (var fx in FxOf(FxKind.BulwarkThrow))
-                if (fx.Kind == FxKind.BulwarkThrow && fx.T >= Game.BbThrowFlight && fx.T < fx.Dur && Mathf.RoundToInt(fx.Radius) == p.Id)
-                {
-                    o.Clip = 6; o.T = fx.T - Game.BbThrowFlight; o.By = fx;
-                }
         }
 
         readonly Dictionary<int, KmThrust> kmThrusts = new Dictionary<int, KmThrust>();

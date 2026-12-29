@@ -977,7 +977,7 @@ namespace Arena
 
         void DrawHeldBulwarkBarrier(Player p, float t, int hold)
         {
-            return;  // BulwarkBarrierLook.cs draws the shield round your front half
+            return;  // BulwarkBarrierLook.cs draws the shield
         }
 
         void DrawHeldLance(Player p, float t, int hold)

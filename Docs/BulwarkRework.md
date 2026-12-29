@@ -1,10 +1,17 @@
 # Bulwark Barrier rework
 
-**Status: mockups, nothing built yet.** Waiting for the owner's picks: one Fire string, any Alts.
-Pick page: https://claude.ai/artifact/BL7t7p9SyNTkfxMg5TduAE. The clips are the game's own 3D drawing, acted out by `Tools/Preview/ShotBulwark.cs` (`Tools/Preview/bulwark.sh 1 breaker discus vault plough repulse surf rampart`);
-the game's code only has empty hooks for it (`BulwarkMock...`, partial methods), to go when the moves are built. All numbers are first guesses.
+**Status: built.** The owner picked `vault` with a throw on the end, and `repulse`. The mockups' code is gone (git history has it).
 
-## Today
+## Built
+
+- **Fire:** Stab 14 · Stab 14 · Spike 20 (150 px line, stun) · Vault 26 (shoves 160 px) · Shield Throw 20 each on up to 4 enemies (`discus`'s throw), flies home; no guard while away. About 50 DPS on one enemy.
+- **Alt:** hold to Brace, let go (or Fire) for Repulse: 200 px, 100°, 10-80 by Ram, up to 16 caught shots sent back for 10 each.
+- **Look:** one solid kite shield in the hand, the guard a thin arc of light. Rim Cut, Backhand, Boss Slam, the Shield Bash and the curved wall are deleted.
+- Code: `Core/BulwarkBarrier.cs`, `Game/BulwarkBarrierLook.cs`, `Game/Views/Models/BulwarkMoves.cs`, `KmBulwark` in `KnightClips.cs`; test suite `bulwark`.
+
+The rest of this page is the options as offered.
+
+## Before
 
 - Fire: Rim Cut 12 · Backhand 14 · Boss Slam 26 · Shield Throw 18 out, 18 back. About 45 DPS. Alt held: Brace, shots fill Ram; Fire while braced: Shield Bash, 20-110 with Ram.
 - The shield is a curved wall of panels sliding round the knight: it hides the body, and the body hardly takes part.

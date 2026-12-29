@@ -3,48 +3,48 @@ using System.Collections.Generic;
 
 namespace Arena
 {
-    /// The Tank Knight's Bulwark Barrier (the lobby's 4th key; mockup Docs/Mockups/bastion-shield.html): a kite shield.
+    /// The Tank Knight's Bulwark Barrier (the lobby's 4th key; Docs/BulwarkRework.md): a kite shield.
     ///   Guard (always on): the shield covers your front half. Every enemy shot coming at it from the front stops there, red
     ///     aimed shots included (BulwarkBlocks, from the bullet loop in Combat.cs); 180° across, 150° while a chain step plays.
-    ///   Fire: Shield Chain, three steps sharing Player.Combo with the Lance (step in the low 3 bits, a count above them):
-    ///     1 Rim Cut (a 110° cut with the rim), 2 Backhand (a 160° return sweep), 3 Boss Slam (a 60° thrust of the boss that
-    ///     shoves BbKnock[2] and stuns BbSlamStun). The next press counts once BbNext of a step has played; BbChainWindow after
-    ///     a step ends without one, the chain starts over. Each step moves you in a little on your own game (LocalBulwark).
-    ///     4 Shield Throw: the press after the Boss Slam winds up (BbThrowWind) and throws the shield along your aim: it
-    ///     spins out BbThrowRange px, hangs, and comes back to you (BbThrowAt, the same path on every screen), cutting through
-    ///     every enemy it passes (once out, once back) and the small shots in its way. While it is away there is no guard and
-    ///     no Brace; the chain starts over when it is caught. The parry takes back a throw still winding up.
+    ///   Fire: five steps sharing Player.Combo with the Lance (step in the low 3 bits, a count above them):
+    ///     1, 2 the Stabs with the shield's point, 3 the Spike (driven into the floor: a line of force along it), 4 the Vault
+    ///     (over the top of it, both boots into them), 5 the Shield Throw. The next press counts once BbNext of a step has
+    ///     played; BbChainWindow after a step ends without one, the chain starts over. Each step moves you in on your own game
+    ///     (LocalBulwark). The parry takes back a step that hasn't landed and a throw that hasn't left the hand.
+    ///     The Shield Throw winds up (BbThrowWind), flies along your aim to the first enemy in its way (or BbThrowRange px), and
+    ///     bounces on to the nearest one it hasn't hit, BbThrowTargets in all, then home. Each leg is an FxKind.BulwarkThrow, so
+    ///     every screen draws the same flight (BbThrowAt). While it is away there is no guard and no Brace.
     ///   Alt (hold the weapon-action key; Msg.WeaponDash WeaponAlt.BraceOn / WeaponAlt.BraceOff): Brace. You move at BraceSlow, the guard
-    ///     widens to 220° and every shot it stops is soaked into Ram (Player.BbRam, 0-100: BbRamShot a shot, BbRamBig a red or
-    ///     big one). Ram drains BbRamDrain a second once you have been out of the Brace for BbRamHold. Braced, the plate also
-    ///     stops enemy melee from the front (bodies, cuts, rakes; BulwarkMelee, from ParryContact and ParryStrike): the hit is
-    ///     blocked, the enemy shoved BbMeleeShove, and BbRamMelee goes into Ram (slower than a shot; a body at most every BbMeleeGap).
-    ///   Fire while braced: Shield Bash. A dash of BbBashBase + BbBashPer x Ram px along your aim (untouchable while it runs);
-    ///     everything in its lane takes BbBashDmg + BbBashDmgPer x Ram (at the weapon's 12 damage), is shoved and stunned, more
-    ///     with more Ram. A bash with no Ram is allowed: a short shove. At full Ram the soaked shots burst out ahead of you as up
-    ///     to BbShardsMax steel shards. Your own game moves you when Player.BbBashes changes (LocalBulwark), as the Arc Knuckles'
-    ///     Chain Fist does; the host lands the hit as one box Swing along the lane.
-    ///   Extra projectiles: +15 px chain reach, +10% chain damage and +20% bash damage each. Iron Boss (Rare card): Ram fills 30% faster, the bash
-    ///     hits 30% harder.
-    ///   The look (Game/BulwarkBarrierLook.cs) draws the shield round you from the replicated aim, BbBrace and BbRam, each chain
-    ///   step from its FxKind.BulwarkStep, the bash from its FxKind.BulwarkBash, and each stopped shot from FxKind.BulwarkBlock.
+    ///     widens to 220° and every shot it stops hangs in its light (Player.BbStored) and fills Ram (Player.BbRam, 0-100: BbRamShot
+    ///     a shot, BbRamBig a red or big one). Ram drains BbRamDrain a second once you have been out of the Brace for BbRamHold. Braced,
+    ///     the shield also stops enemy melee from the front (bodies, cuts, rakes; BulwarkMelee, from ParryContact and ParryStrike):
+    ///     the hit is blocked, the enemy shoved BbMeleeShove, and BbRamMelee goes into Ram (slower than a shot; a body at most every BbMeleeGap).
+    ///   Letting go (or Fire while braced): Repulse, if there is any Ram. After BbBlastWind a cone of force hits, shoves and stuns
+    ///     by the Ram spent, and every shot held flies back out (Defs.RepulsedShot).
+    ///   Extra projectiles: +15 px chain reach, +10% chain damage and +20% Repulse damage each. Iron Boss (Rare card): Ram fills 30% faster,
+    ///     Repulse and the shots it sends back hit 30% harder.
+    ///   The look (Game/BulwarkBarrierLook.cs) draws all of it from the replicated aim, BbBrace, BbRam and BbStored, and from
+    ///   FxKind.BulwarkStep (a chain step, or 6: Repulse's wind-up), BulwarkThrow, BulwarkRepulse and BulwarkBlock (a shot stopped, an enemy struck).
     public partial class Game
     {
         public const float BbChainWindow = 0.9f;
-        public static readonly float[] BbDur = { 0.34f, 0.38f, 0.56f, 0.3f };  // each step's length (at the base fire rate; 4: the throw's wind-up and release)
-        public static readonly float[] BbNext = { 0.7f, 0.7f, 0.9f };       // how much of a step plays before the next press counts
-        public static readonly float[] BbHitAt = { 0.4f, 0.4f, 0.38f };      // where in the step its hit lands
-        public static readonly float[] BbMult = { 1f, 14f / 12f, 26f / 12f };  // each step against the weapon's Damage (12, 14, 26)
-        public static readonly float[] BbArc = { 110f, 160f, 60f };          // degrees across
-        public static readonly float[] BbExtraReach = { 0f, 6f, 16f };       // past the weapon's Reach
-        public static readonly float[] BbKnock = { 18f, 40f, 200f };         // px shoved
-        public static readonly float[] BbStepIn = { 10f, 10f, 26f, 8f };     // px you move in (your own game)
-        public const float BbSlamStun = 0.6f;
+        // The chain, a value a step: Stab, Stab, Spike, Vault, Shield Throw (s, px, degrees)
+        public static readonly float[] BbDur = { 0.34f, 0.34f, 0.5f, 0.56f, 0.2f };  // each step's length (at the base fire rate; the throw's: its wind-up)
+        public static readonly float[] BbNext = { 0.7f, 0.7f, 0.72f, 0.9f };        // how much of a step plays before the next press counts
+        public static readonly float[] BbHitAt = { 0.15f, 0.15f, 0.25f, 0.2f };     // s into the step its hit lands
+        public static readonly float[] BbMult = { 14f / 12f, 14f / 12f, 20f / 12f, 26f / 12f, 20f / 12f };  // against the weapon's Damage (12)
+        public static readonly float[] BbExtraReach = { 0f, 6f, 70f, 0f };          // past the weapon's Reach
+        public static readonly float[] BbHalfWidth = { 20f, 20f, 28f, 0f };         // the lane it hits, either side of the aim (0: an arc, BbKickArc across)
+        public static readonly float[] BbKnock = { 16f, 22f, 12f, 160f };           // px shoved
+        public static readonly float[] BbStun = { 0f, 0f, 0.35f, 0.6f };
+        public static readonly float[] BbStepIn = { 12f, 12f, 8f, 68f, 8f };        // px you move in (your own game)
+        public static readonly float[] BbStepAt = { 0.07f, 0.08f, 0.08f, 0f, 0.13f }, BbStepTime = { 0.09f, 0.08f, 0.16f, 0.22f, 0.07f };  // from when, and for how long
+        public const float BbKickArc = 130f, BbKickAir = 0.35f, BbStepShy = 8f;  // (BbStepShy: how short of an enemy a step stops)
 
-        // The Shield Throw (step 4): wind-up, then out, a hang at the far end, and back (seconds); 18 a pass at the weapon's 12.
-        public const float BbThrowWind = 0.16f, BbThrowOut = 0.3f, BbThrowHang = 0.07f, BbThrowBack = 0.28f;
-        public const float BbThrowRange = 230f, BbThrowHitR = 24f, BbThrowMult = 18f / 12f, BbThrowKnock = 34f, BbThrowStun = 0.25f;
-        public const float BbThrowFlight = BbThrowOut + BbThrowHang + BbThrowBack, BbThrowCatchFx = 0.22f;
+        // The Shield Throw (step 5): wind-up, then from one enemy to the next, and home.
+        public const float BbThrowWind = 0.2f, BbThrowSpeed = 900f, BbThrowRange = 230f, BbThrowHitR = 24f, BbThrowBounce = 170f, BbThrowKnock = 24f, BbThrowStun = 0.35f;
+        public const float BbLegMin = 0.08f, BbHomeMin = 0.16f, BbHomeMax = 0.4f, BbThrowCatchFx = 0.3f;
+        public const int BbThrowTargets = 4;
 
         // Melee stopped on the braced plate.
         public const float BbRamMelee = 4f, BbMeleeGap = 0.3f, BbMeleeShove = 70f, BbMeleeReach = 8f;
@@ -54,12 +54,13 @@ namespace Arena
         public const float BraceSlow = 0.38f, BbLockout = 0.35f, BbBlockSoundGap = 0.08f;
 
         public const float BbRamMax = 100f, BbRamShot = 7f, BbRamBig = 14f, BbRamHold = 4f, BbRamDrain = 12f;
-        public const int BbShardsMax = 16, BbShardsMin = 8;
+        public const int BbStoredMax = 16;
 
-        public const float BbBashBase = 70f, BbBashPer = 2f, BbBashTime = 0.2f, BbBashTimePer = 0.0013f, BbBashWidth = 30f, BbBashFront = 34f;
-        public const float BbBashDmg = 20f, BbBashDmgPer = 0.9f, BbBashKnock = 120f, BbBashKnockPer = 2f, BbBashStun = 0.4f, BbBashStunPer = 0.01f;
-        public const float BbBashLandAt = 0.7f, BbBashFxTail = 0.9f, BbBashGrace = 0.1f;
-        public const float BbShardDmg = 12f, BbShardSpeed = 560f, BbShardLife = 0.45f, BbShardFan = 1.24f;
+        // Repulse: the cone, and the shots sent back.
+        public const float BbBlastWind = 0.18f, BbBlastReach = 200f, BbBlastArc = 100f, BbBlastRest = 0.3f, BbBlastFx = 1.2f;
+        public const float BbBlastDmg = 10f, BbBlastDmgPer = 0.7f, BbBlastKnock = 50f, BbBlastKnockPer = 1f, BbBlastStun = 0.3f, BbBlastStunPer = 0.007f, BbBlastAir = 0.35f;
+        public const float BbBackDmg = 10f, BbBackSpeed = 640f, BbBackLife = 0.6f;
+        public const byte BbBlastStep = 6;  // FxKind.BulwarkStep's code for its wind-up
 
         public static readonly Rgba BbGlow = new Rgba(0.56f, 0.82f, 1f), BbGold = new Rgba(1f, 0.82f, 0.48f), BbSpark = new Rgba(1f, 0.85f, 0.55f);
 
@@ -69,36 +70,29 @@ namespace Arena
         /// Half the guard's width for `p` now: wider braced, narrower while a chain step plays.
         public static float BulwarkHalf(Player p) => p.BbBrace ? BbBraceHalf : p.BbSwingT < p.BbSwingDur ? BbSwingHalf : BbGuardHalf;
 
-        /// Where a thrown shield is `t` s after it left the hand at `from` for `apex`, coming back to `home` (the thrower now):
-        /// out fast and easing, a hang at the far end, then pulled home faster and faster. `back` once it has turned.
-        public static V2 BbThrowAt(V2 from, V2 apex, V2 home, float t, out bool back)
-        {
-            back = t >= BbThrowOut + BbThrowHang * 0.5f;
-            if (t < BbThrowOut)
-            {
-                float u = t / BbThrowOut;
-                return from + (apex - from) * (1f - (1f - u) * (1f - u) * (1f - u));
-            }
-            if (t < BbThrowOut + BbThrowHang)
-                return apex;
-            float k = Math.Min(1f, (t - BbThrowOut - BbThrowHang) / BbThrowBack);
-            return apex + (home - apex) * (k * k);
-        }
+        /// How long a leg of the thrown shield's flight takes.
+        public static float BbLegTime(V2 from, V2 to, bool home) =>
+            home ? Math.Min(BbHomeMax, Math.Max(BbHomeMin, from.DistanceTo(to) / BbThrowSpeed)) : Math.Max(BbLegMin, from.DistanceTo(to) / BbThrowSpeed);
+
+        /// Where a thrown shield is `t` s into a leg that takes `time`.
+        public static V2 BbThrowAt(V2 from, V2 to, float t, float time) => from + (to - from) * Math.Min(1f, t / time);
+
+        /// Where the `k`th shot held hangs, off the aim (radians): spread over the shield's light, the middle first.
+        public static float BbSlot(int k) => (k % 2 == 0 ? 1f : -1f) * ((k * 11 % 16) + 0.5f) / 16f * 0.9f;
 
         class ShieldThrow
         {
-            public int Owner;
-            public float Wait, T, Aim, Range;
-            public V2 From, Apex;
-            public bool Flying;
-            public float Dmg;
-            public readonly HashSet<int> HitOut = new HashSet<int>(), HitBack = new HashSet<int>();
+            public int Owner, Target = -1, Left = BbThrowTargets;
+            public float Wait, Range, Dmg, T, Time;
+            public V2 From, To;
+            public bool Flying, Home;
+            public readonly HashSet<int> Hit = new HashSet<int>();
         }
 
         readonly List<ShieldThrow> shieldThrows = new List<ShieldThrow>();
 
         /// Host: `p`'s shield is out of their hand (thrown, or winding up to be).
-        bool BulwarkAway(Player p)
+        public bool BulwarkAway(Player p)
         {
             foreach (var th in shieldThrows)
                 if (th.Owner == p.Id)
@@ -106,76 +100,57 @@ namespace Arena
             return false;
         }
 
-        /// How far a Shield Bash with `ram` goes, and how long it takes.
-        public static float BashLength(float ram) => BbBashBase + BbBashPer * ram;
-        public static float BashTime(float ram) => BbBashTime + BbBashTimePer * ram;
-
-        class BashShards
-        {
-            public int Owner, N;
-            public float T, Aim;
-        }
-
-        readonly List<BashShards> bashShards = new List<BashShards>();
-
-        /// Host: one press of the primary with the Bulwark Barrier (from FireKnightWeapon): the next chain step, or the Shield
-        /// Bash while braced.
+        /// Host: one press of the primary with the Bulwark Barrier (from FireKnightWeapon): the next chain step, or Repulse
+        /// while braced with something to let go (with nothing, the step comes out of the Brace).
         void FireBulwark(Player p, float aim, float dmg, int extra)
         {
-            if (p.BbBrace)
+            if (p.BbBrace && p.BbRam > 0f)
             {
-                HostBulwarkBash(p, aim, dmg, extra);
+                StartRepulse(p);
                 return;
             }
-            if (BulwarkAway(p))
+            if (BulwarkAway(p) || p.BbBlastT > 0f)
                 return;  // (nothing to swing until it comes back)
             var w = p.Weapon;
             int last = TwinBladesMotion.StepOf(p.Combo);
-            int step = last >= 1 && last < 4 && p.ComboT > 0f ? last + 1 : 1;
+            int step = last >= 1 && last < 5 && p.ComboT > 0f ? last + 1 : 1;
             int count = ((p.Combo >> 3) + 1) & 31;
             p.Combo = (count << 3) | step;
             float dur = BbDur[step - 1];
-            if (step == 4)
+            p.BbBrace = false;
+            p.BbLock = Math.Max(p.BbLock, dur);
+            p.BbSwingT = 0f;
+            p.BbSwingDur = dur;
+            if (step == 5)
             {
-                StartShieldThrow(p, aim, dmg, extra);
+                p.ComboT = BbThrowWind + 0.05f;  // (the chain starts over after it)
+                p.FireCd = BbThrowWind + BbHomeMin;
+                float range = BbThrowRange + w.Grow * extra;
+                shieldThrows.Add(new ShieldThrow { Owner = p.Id, Wait = BbThrowWind, Range = range, Dmg = w.Damage * dmg * BbMult[4] * (1f + 0.1f * extra) });
+                BroadcastFx(FxKind.BulwarkStep, p.Pos, p.Pos + V2.FromAngle(aim) * range, BbGlow, p.Id * 10 + 5, 2.5f, Sfx.BulwarkBrace);
                 return;
             }
             p.ComboT = dur + BbChainWindow;
             p.FireCd = dur * BbNext[step - 1] / FireRate(p);
-            p.BbSwingT = 0f;
-            p.BbSwingDur = dur;
             float reach = w.Reach + BbExtraReach[step - 1] + w.Grow * extra;
-            var s = NewSwing(p, aim, reach, BbArc[step - 1], w.Damage * dmg * BbMult[step - 1] * (1f + 0.1f * extra));
-            s.Delay = dur * BbHitAt[step - 1];
+            var s = NewSwing(p, aim, reach, BbKickArc, w.Damage * dmg * BbMult[step - 1] * (1f + 0.1f * extra));
+            s.Delay = BbHitAt[step - 1];
+            s.HalfWidth = BbHalfWidth[step - 1];
             s.Knock = BbKnock[step - 1];
+            s.Stun = BbStun[step - 1];
+            s.StarStun = true;
+            s.Heavy = step >= 3;
+            s.Launch = step == 4 ? BbKickAir : 0f;
+            s.Thrust = step < 4;
             s.NoFx = true;  // the step's own effect draws it
             s.Bulwark = (byte)step;
-            s.Sound = step == 3 ? Sfx.BulwarkSlam : Sfx.BulwarkSwing;
-            if (step == 3)
-            {
-                s.Heavy = true;
-                s.Stun = BbSlamStun;
-                s.StarStun = true;
-            }
+            s.Sound = step >= 3 ? Sfx.BulwarkSlam : Sfx.BulwarkSwing;
             QueueSwing(s);
             // The whole step, drawn from its age: Radius carries who and which step.
-            BroadcastFx(FxKind.BulwarkStep, p.Pos, p.Pos + V2.FromAngle(aim) * MeleeReach(p, reach), BbGlow, p.Id * 10 + step, dur + 0.2f, Sfx.None);
+            BroadcastFx(FxKind.BulwarkStep, p.Pos, p.Pos + V2.FromAngle(aim) * MeleeReach(p, reach), BbGlow, p.Id * 10 + step, dur + 1f, Sfx.None);
         }
 
-        /// Host: the Shield Throw, the step after the Boss Slam: a wind-up (the parry can still take it back), then it flies.
-        void StartShieldThrow(Player p, float aim, float dmg, int extra)
-        {
-            var w = p.Weapon;
-            p.ComboT = BbThrowWind + 0.05f;  // (the chain starts over after it: step 4 has no next)
-            p.FireCd = BbThrowWind + BbThrowFlight;
-            p.BbSwingT = 0f;
-            p.BbSwingDur = BbThrowWind;
-            float range = BbThrowRange + w.Grow * extra;
-            shieldThrows.Add(new ShieldThrow { Owner = p.Id, Wait = BbThrowWind, Range = range, Dmg = w.Damage * dmg * BbThrowMult * (1f + 0.1f * extra) });
-            BroadcastFx(FxKind.BulwarkStep, p.Pos, p.Pos + V2.FromAngle(aim) * range, BbGlow, p.Id * 10 + 4, BbDur[3], Sfx.BulwarkBrace);
-        }
-
-        /// Host, every tick: wind-ups let go, thrown shields fly and cut, and come back to hand.
+        /// Host, every tick: wind-ups let go, thrown shields fly from enemy to enemy, and come back to hand.
         void TickShieldThrows(float dt)
         {
             for (int i = shieldThrows.Count - 1; i >= 0; i--)
@@ -197,87 +172,119 @@ namespace Arena
                         shieldThrows.RemoveAt(i);
                         continue;
                     }
-                    th.Flying = true;
-                    th.Aim = p.Aim;  // thrown along the aim as it leaves the hand
-                    th.From = p.Pos + V2.FromAngle(th.Aim) * BulwarkRadius(p);
-                    th.Apex = ClampToArena(th.From + V2.FromAngle(th.Aim) * th.Range, 16f);
-                    // The flight, drawn from its age: Pos where it left the hand, Pos2 its far end, Radius the thrower.
-                    BroadcastFx(FxKind.BulwarkThrow, th.From, th.Apex, BbGlow, p.Id, BbThrowFlight + BbThrowCatchFx, Sfx.BulwarkThrow);
+                    th.Flying = true;  // thrown along the aim as it leaves the hand
+                    V2 dir = V2.FromAngle(p.Aim), from = p.Pos + dir * BulwarkRadius(p);
+                    var first = FirstInThrow(p, from, dir, th.Range);
+                    ThrowLeg(p, th, from, first != null ? first.Pos : ClampToArena(from + dir * th.Range, 16f), first, false);
                 }
                 th.T += dt;
-                bool back;
-                V2 at = BbThrowAt(th.From, th.Apex, p.Pos, th.T, out back);
-                if (th.T >= BbThrowFlight || back && at.CloserThan(p.Pos, p.Def.BodyR + 12f))
+                V2 to = th.Home ? p.Pos : th.To, at = BbThrowAt(th.From, to, th.T, th.Time);
+                CutShotsNear(at, BbThrowHitR);
+                if (th.T < th.Time && !(th.Home && at.CloserThan(p.Pos, p.Def.BodyR + 8f)))
+                    continue;
+                if (th.Home)
                 {
                     shieldThrows.RemoveAt(i);
                     p.FireCd = Math.Min(p.FireCd, 0.12f);
-                    p.Combo &= ~7;  // caught: the chain starts over at the Rim Cut
+                    p.Combo &= ~7;  // caught: the chain starts over
                     p.ComboT = 0f;
                     BroadcastSound(Sfx.BulwarkSoak);
                     continue;
                 }
-                var hit = back ? th.HitBack : th.HitOut;
-                float dmg = th.Dmg * p.Stats.DmgMult;
-                foreach (var e in FoesInCircle(at, BbThrowHitR, by: p.Id))
+                Enemy e;
+                if (Enemies.TryGetValue(th.Target, out e) && e.Hp > 0f && e.Pos.CloserThan(at, BbThrowHitR * 2f + e.Radius))
                 {
-                    if (!hit.Add(e.Id))
-                        continue;
-                    V2 dir = e.Pos - at;
-                    dir = dir.IsZero ? V2.FromAngle(th.Aim) : dir.Normalized();
+                    V2 way = (th.To - th.From).Normalized();
+                    float dmg = th.Dmg;
+                    BroadcastFx(FxKind.BulwarkBlock, e.Pos - way * (e.Radius * 0.5f), new V2(p.Id, 3), BbSpark, way.Angle, 0.5f, Sfx.Hit);
                     WeaponHurt(e, dmg, p.Id);
-                    ModHit(e, p.Id, dmg, Defs.KnightSlash, dir);
+                    ModHit(e, p.Id, dmg, Defs.KnightSlash, way);
                     if (!Heavy(e))
                     {
-                        KnockEnemy(e, dir * BbThrowKnock);
+                        KnockEnemy(e, way * BbThrowKnock);
                         Stun(e, BbThrowStun);
                     }
-                    BroadcastFx(FxKind.BulwarkBlock, e.Pos, new V2(p.Id, 3), BbSpark, e.Radius, 0.3f, Sfx.Hit);
+                    th.Left--;
                 }
-                CutShotsNear(at, BbThrowHitR);
+                Enemy next = null;
+                if (th.Left > 0 && th.Hit.Count > 0)
+                    foreach (var o in FoesInCircle(at, BbThrowBounce, by: p.Id))
+                        if (!th.Hit.Contains(o.Id) && (next == null || o.Pos.DistanceTo(at) < next.Pos.DistanceTo(at)))
+                            next = o;
+                ThrowLeg(p, th, at, next != null ? next.Pos : p.Pos, next, next == null);
             }
         }
 
-        /// Host: the Shield Bash, `p` braced and pressing Fire along `aim`. Ram sets how far, how hard and how long it stuns; at
-        /// full Ram the soaked shots burst out as shards when it lands.
-        void HostBulwarkBash(Player p, float aim, float dmg, int extra)
+        /// The first enemy the shield meets, thrown from `from` along `dir`.
+        Enemy FirstInThrow(Player p, V2 from, V2 dir, float range)
         {
-            if (p.Downed || p.StunT > 0f || p.ParryActive || p.SwallowT > 0f || State == MatchState.GameOver)
-                return;
-            float ram = Math.Max(0f, Math.Min(BbRamMax, p.BbRam));
-            V2 from = p.Pos, dir = V2.FromAngle(aim);
-            V2 to = ClampToArena(from + dir * BashLength(ram), p.Def.BodyR);
-            float len = to.DistanceTo(from), time = BashTime(ram);
-            bool full = ram >= BbRamMax - 0.01f;
-            p.BbBashes++;
-            p.BbBashTo = to;
-            p.InvulnT = Math.Max(p.InvulnT, time + BbBashGrace);
-            p.FireCd = Math.Max(p.FireCd, time + 0.2f);
+            Enemy first = null;
+            float best = 0f;
+            foreach (var e in FoesInBox(from, from + dir * range, BbThrowHitR, by: p.Id))
+            {
+                float along = e.Pos.DistanceTo(p.Pos);
+                if (first == null || along < best)
+                {
+                    first = e;
+                    best = along;
+                }
+            }
+            return first;
+        }
+
+        /// The thrown shield sets off for `target` (null: nobody there), or home.
+        void ThrowLeg(Player p, ShieldThrow th, V2 from, V2 to, Enemy target, bool home)
+        {
+            th.From = from; th.To = to; th.T = 0f; th.Home = home;
+            th.Time = BbLegTime(from, to, home);
+            th.Target = target == null ? -1 : target.Id;
+            if (target != null)
+                th.Hit.Add(target.Id);
+            // A leg, drawn from its age: Radius carries who, and 1 for the way home (it ends at the thrower, wherever they are by then).
+            BroadcastFx(FxKind.BulwarkThrow, from, to, BbGlow, p.Id * 10 + (home ? 1 : 0), th.Time + BbThrowCatchFx, th.Hit.Count <= 1 && !home ? Sfx.BulwarkThrow : Sfx.None);
+        }
+
+        bool CanRepulse(Player p) => !p.Downed && p.StunT <= 0f && p.SwallowT <= 0f && !p.ParryActive && State != MatchState.GameOver;
+
+        /// Host: `p` lets the Brace go with Ram in it: the wind-up of Repulse.
+        void StartRepulse(Player p)
+        {
             p.BbBrace = false;
-            p.BbLock = time + BbLockout;
-            p.Combo &= ~7;
-            p.ComboT = 0f;
+            if (p.BbBlastT > 0f || !CanRepulse(p))
+                return;
+            p.BbBlastT = BbBlastWind;
+            p.BbLock = BbBlastWind + BbBlastRest;
+            p.FireCd = Math.Max(p.FireCd, BbBlastWind + BbBlastRest);
+            p.Combo = ((((p.Combo >> 3) + 1) & 31) << 3) | BbBlastStep;  // (your own game steps into it; the chain starts over after)
+            p.ComboT = BbBlastWind + BbBlastRest;
+            BroadcastFx(FxKind.BulwarkStep, p.Pos, p.Pos + V2.FromAngle(p.Aim) * BbBlastReach, BbGold, p.Id * 10 + BbBlastStep, 1f, Sfx.BulwarkBrace);
+        }
+
+        /// Host: Repulse lands: the cone, and every shot held back out the way it hung.
+        void HostRepulse(Player p)
+        {
+            float ram = Math.Max(0f, Math.Min(BbRamMax, p.BbRam)), aim = p.Aim;
             var w = p.Weapon;
-            var s = NewSwing(p, aim, 0f, 0f, w.Damage / 12f * dmg * (BbBashDmg + BbBashDmgPer * ram) * (1f + 0.2f * extra) * p.Stats.BbBashMult);
-            s.Reach = len + BbBashFront;  // the lane, out to the shield where you stop
-            s.HalfWidth = BbBashWidth;
-            s.FromSet = true;
-            s.From = from;
-            s.Knock = BbBashKnock + BbBashKnockPer * ram;
-            s.Stun = BbBashStun + BbBashStunPer * ram;
-            s.StarStun = true;
-            s.Heavy = true;
-            s.Thrust = true;
-            s.NoFx = true;
-            s.Bulwark = 4;
-            s.Sound = Sfx.BulwarkSlam;
-            s.Delay = time * BbBashLandAt;
+            int extra = ExtraShots(p);
+            float mult = w.Damage / 12f * (1f + 0.2f * extra) * p.Stats.BbBlastMult * p.Stats.DmgMult;
+            var s = NewSwing(p, aim, 0f, BbBlastArc, mult * (BbBlastDmg + BbBlastDmgPer * ram));
+            s.Reach = BbBlastReach;
+            s.Knock = BbBlastKnock + BbBlastKnockPer * ram;
+            s.Stun = BbBlastStun + BbBlastStunPer * ram;
+            s.Launch = ram >= 40f ? BbBlastAir : 0f;
+            s.StarStun = s.Heavy = s.NoFx = true;
+            s.Bulwark = BbBlastStep;
+            s.Sound = Sfx.BulwarkRepulse;
             QueueSwing(s);
-            if (full)
-                bashShards.Add(new BashShards { Owner = p.Id, T = time, Aim = aim, N = Math.Max(BbShardsMin, Math.Min(BbShardsMax, p.BbStored)) });
+            for (int k = 0; k < p.BbStored; k++)
+            {
+                V2 d = V2.FromAngle(aim + BbSlot(k));
+                SpawnBullet(Defs.RepulsedShot, p.Pos + d * (BulwarkRadius(p) + 8f), d * BbBackSpeed, 0f, BbBackLife, BbBackDmg * mult, p.Id).Pierce = 0;
+            }
+            // The blast, drawn from its age: Radius carries who and the Ram spent.
+            BroadcastFx(FxKind.BulwarkRepulse, p.Pos, p.Pos + V2.FromAngle(aim) * BbBlastReach, BbGold, p.Id * 1000 + (int)Math.Round(ram), BbBlastFx, Sfx.None);
             p.BbRam = 0f;
             p.BbStored = 0;
-            // The dash, its impact and (at full Ram) the shards, drawn from its age: Radius carries who and the Ram spent.
-            BroadcastFx(FxKind.BulwarkBash, from, to, full ? BbGold : BbGlow, p.Id * 1000 + (int)Math.Round(ram), time + BbBashFxTail, Sfx.BulwarkBash);
         }
 
         /// Host: the weapon-action key went down (on) or up with the Bulwark Barrier.
@@ -288,13 +295,15 @@ namespace Arena
             p.BbHeld = on;
             if (!on)
             {
+                if (p.BbBrace && p.BbRam > 0f)
+                    StartRepulse(p);
                 p.BbBrace = false;
                 return;
             }
             TryRaiseBrace(p);
         }
 
-        bool CanBrace(Player p) => !BulwarkAway(p) && !p.Downed && p.StunT <= 0f && p.SwallowT <= 0f && !p.ParryActive && p.BbLock <= 0f && State != MatchState.GameOver;
+        bool CanBrace(Player p) => !BulwarkAway(p) && !p.Downed && p.StunT <= 0f && p.SwallowT <= 0f && !p.ParryActive && p.BbLock <= 0f && p.BbBlastT <= 0f && State != MatchState.GameOver;
 
         void TryRaiseBrace(Player p)
         {
@@ -305,7 +314,7 @@ namespace Arena
             BroadcastSound(Sfx.BulwarkBrace);
         }
 
-        /// Host, every tick: the Brace held or dropped, Ram draining, shards leaving a full bash.
+        /// Host, every tick: the Brace held or dropped, Repulse's wind-up, Ram draining, thrown shields.
         void TickBulwark(float dt)
         {
             foreach (var p in Players.Values)
@@ -320,6 +329,13 @@ namespace Arena
                         ClearBulwark(p);
                     continue;
                 }
+                if (p.BbBlastT > 0f)
+                {
+                    if (!CanRepulse(p))
+                        p.BbBlastT = 0f;  // (broken off: the Ram stays)
+                    else if ((p.BbBlastT -= dt) <= 0f)
+                        HostRepulse(p);
+                }
                 if (p.BbBrace && !CanBrace(p) && p.BbLock <= 0f)
                     p.BbBrace = false;  // (stunned, swallowed or parrying: the Brace drops; the key still held raises it again)
                 if (!p.BbBrace && p.BbHeld)
@@ -329,36 +345,19 @@ namespace Arena
                 else if ((p.BbIdle += dt) > BbRamHold && p.BbRam > 0f)
                 {
                     p.BbRam = Math.Max(0f, p.BbRam - BbRamDrain * dt);
+                    p.BbStored = (byte)Math.Min(p.BbStored, (int)Math.Ceiling(p.BbRam / BbRamShot));  // (the shots it holds fade with it)
                     if (p.BbRam <= 0f)
                         p.BbStored = 0;
                 }
             }
             TickShieldThrows(dt);
-            for (int i = bashShards.Count - 1; i >= 0; i--)
-            {
-                var sh = bashShards[i];
-                sh.T -= dt;
-                if (sh.T > 0f)
-                    continue;
-                bashShards.RemoveAt(i);
-                Player p;
-                if (!Players.TryGetValue(sh.Owner, out p) || p.Downed)
-                    continue;
-                V2 at = p.Pos + V2.FromAngle(sh.Aim) * (BulwarkRadius(p) + 8f);
-                for (int k = 0; k < sh.N; k++)
-                {
-                    float a = sh.Aim + BbShardFan * ((sh.N > 1 ? k / (float)(sh.N - 1) : 0.5f) - 0.5f);
-                    var b = SpawnBullet(Defs.SteelShard, at, V2.FromAngle(a) * BbShardSpeed, 0f, BbShardLife, BbShardDmg * p.Stats.DmgMult * p.Stats.BbBashMult, p.Id);
-                    b.Pierce = 0;
-                }
-            }
         }
 
         /// Everything the shield holds goes (put away, or its owner down).
         void ClearBulwark(Player p)
         {
             p.BbBrace = p.BbHeld = false;
-            p.BbRam = 0f;
+            p.BbRam = p.BbBlastT = 0f;
             p.BbStored = 0;
         }
 
@@ -388,7 +387,7 @@ namespace Arena
                 bool wasFull = p.BbRam >= BbRamMax - 0.01f;
                 bool big = b.Kind == Defs.PierceShot || b.Kind == Defs.BigShot;
                 p.BbRam = Math.Min(BbRamMax, p.BbRam + (big ? BbRamBig : BbRamShot) * p.Stats.BbRamMult);
-                p.BbStored = Math.Min(BbShardsMax, p.BbStored + 1);
+                p.BbStored = (byte)Math.Min(BbStoredMax, p.BbStored + 1);
                 bool nowFull = !wasFull && p.BbRam >= BbRamMax - 0.01f;
                 BroadcastFx(FxKind.BulwarkBlock, at, new V2(p.Id, 1), BbGlow, b.Radius, 0.3f, nowFull ? Sfx.BulwarkFull : sound ? Sfx.BulwarkSoak : Sfx.None);
             }
@@ -421,47 +420,30 @@ namespace Arena
             return true;
         }
 
-        /// Raising the parry cancels the chain: back to the Rim Cut, a step still winding up never lands, and a throw still
-        /// winding up stays in hand.
+        /// Raising the parry cancels the chain: back to the first Stab, a step still winding up never lands, a throw still
+        /// winding up stays in hand, and a Repulse still winding up keeps its Ram.
         void ResetBulwarkChain(Player p)
         {
             p.Combo &= ~7;
             p.ComboT = 0f;
             p.FireCd = 0f;
+            p.BbBlastT = 0f;
             p.BbSwingT = 5f;
-            pendingSwings.RemoveAll(s => s.Owner == p.Id && s.Bulwark >= 1 && s.Bulwark <= 3 && s.Delay > 0f);
+            pendingSwings.RemoveAll(s => s.Owner == p.Id && s.Bulwark >= 1 && s.Bulwark < BbBlastStep && s.Delay > 0f);
             shieldThrows.RemoveAll(th => th.Owner == p.Id && !th.Flying);
         }
 
         // --- Your own game ------------------------------------------------------------------------------------------
 
-        int bulwarkCountSeen = -1, bulwarkBashSeen = -1;
+        int bulwarkCountSeen = -1;
         float bulwarkStepWait = -1f, bulwarkStepFwd, bulwarkStepTime;
         V2 bulwarkStepDir;
 
-        /// Your own game, every tick: a bash the host started moves you, each chain step moves you in a little, and the
-        /// weapon-action key's edges go to the host (the Brace is held). True while the Bulwark Barrier is out.
+        /// Your own game, every tick: each chain step (and Repulse) moves you in, and the weapon-action key's edges go
+        /// to the host (the Brace is held). True while the Bulwark Barrier is out.
         bool LocalBulwark(Player me, V2 aimAt, bool pressed, bool released, float dt)
         {
             bool mine = me.Weapon.Id == WeaponId.BulwarkBarrier;
-            if (!mine || bulwarkBashSeen < 0)
-                bulwarkBashSeen = me.BbBashes;  // (picking the weapon up never replays an old count)
-            if (me.BbBashes != bulwarkBashSeen)
-            {
-                bulwarkBashSeen = me.BbBashes;
-                bulwarkStepWait = -1f;
-                V2 d = me.BbBashTo - me.Pos;
-                float len = d.Length;
-                if (len > 1f && !me.Downed && me.StunT <= 0f)
-                {
-                    float time = BashTime(Math.Max(0f, (len - BbBashBase) / BbBashPer));
-                    dashSpeed = len / Math.Max(0.05f, time);
-                    DashDir = d / len;
-                    DashT = time;
-                }
-                if (!IsHost)
-                    me.BbBrace = false;
-            }
             if (bulwarkStepWait >= 0f && (bulwarkStepWait -= dt) < 0f)
                 StartBulwarkStep(me);
             int count = me.Combo >> 3;
@@ -474,13 +456,13 @@ namespace Arena
             {
                 bulwarkCountSeen = count;
                 int step = TwinBladesMotion.StepOf(me.Combo);
-                if (step >= 1 && step <= 4 && !me.Downed && me.StunT <= 0f && !me.Parrying)
+                if (step >= 1 && step <= BbBlastStep && !me.Downed && me.StunT <= 0f && !me.Parrying)
                 {
-                    float dur = BbDur[step - 1];
+                    bool blast = step == BbBlastStep;
                     bulwarkStepDir = V2.FromAngle(me.Aim);
-                    bulwarkStepFwd = BbStepIn[step - 1];
-                    bulwarkStepTime = dur * 0.3f;
-                    bulwarkStepWait = step == 4 ? BbThrowWind * 0.7f : dur * (step == 3 ? 0.3f : 0.12f);
+                    bulwarkStepFwd = blast ? 12f : BbStepIn[step - 1];
+                    bulwarkStepTime = blast ? 0.1f : BbStepTime[step - 1];
+                    bulwarkStepWait = blast ? BbBlastWind - 0.05f : BbStepAt[step - 1];
                 }
             }
             if (me.Parrying)
@@ -512,7 +494,17 @@ namespace Arena
             bulwarkStepWait = -1f;
             if (me.Downed || me.StunT > 0f || DashT > 0f || me.Parrying || me.Weapon.Id != WeaponId.BulwarkBarrier)
                 return;
-            V2 to = ClampToArena(me.Pos + bulwarkStepDir * bulwarkStepFwd, me.Def.BodyR);
+            float fwd = bulwarkStepFwd, body = me.Def.BodyR;
+            foreach (var e in Enemies.Values)  // (up to the first of them, not through it)
+            {
+                V2 d = e.Pos - me.Pos;
+                float along = d.X * bulwarkStepDir.X + d.Y * bulwarkStepDir.Y, off = Math.Abs(d.X * bulwarkStepDir.Y - d.Y * bulwarkStepDir.X);
+                if (e.Hp > 0f && along > 0f && off < e.Radius + body)
+                    fwd = Math.Min(fwd, along - e.Radius - body - BbStepShy);
+            }
+            if (fwd < 2f)
+                return;
+            V2 to = ClampToArena(me.Pos + bulwarkStepDir * fwd, body);
             DashDir = bulwarkStepDir;
             dashSpeed = bulwarkStepFwd / bulwarkStepTime;
             DashT = to.DistanceTo(me.Pos) / dashSpeed;
@@ -524,28 +516,41 @@ namespace Arena
         {
             s.Bool(ref p.BbBrace);  // the Bulwark Barrier
             s.Float(ref p.BbRam);
-            s.Byte(ref p.BbBashes);
-            s.Vec(ref p.BbBashTo);
+            s.Byte(ref p.BbStored);
         }
 
-        /// WeaponDef.BotAlt (BotWeaponAlt.cs): Brace into a barrage; bash with it once Ram has built (held)
+        /// WeaponDef.BotAlt (BotWeaponAlt.cs): Brace into a barrage; let it go (Repulse) once Ram has built and someone is in the cone (held)
         static bool BulwarkBarrierBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
         {
             var me = v.Me;
             if (g.botAltWas)
             {
-                if (me.BbRam >= 60f && v.ShootAt != null && v.ShootD < 260f)
-                    firing = true;  // the Shield Bash
+                firing = false;
+                if (me.BbRam >= 60f && v.ShootAt != null && v.ShootD < BbBlastReach)
+                    return false;  // Repulse
                 return g.botAltHoldT < 4f && (v.Incoming >= 1 || g.BotDanger > 0.8f);
             }
             return g.Tap(v.Incoming >= 3 || g.EnemiesAhead(me, 70f, 1.2f) >= 2 || v.Near >= 3, 0.8f);  // (or a crowd close round it)
         }
 
-        /// Host, a steel shard striking an enemy (KnightKit.OnShotHit): sparks where it stuck.
-        void SteelShardHit(Bullet b, Enemy e)
+        /// Host: a chain step or Repulse struck: a mark on the nearest few (heavier for the Vault's kick).
+        void BulwarkLands(Player p, Swing s, List<Enemy> hits)
         {
-            if (b.Kind == Defs.SteelShard)
-                BroadcastFx(FxKind.SteelHit, b.Pos, b.Vel.Normalized(), new Rgba(1f, 0.59f, 0.24f), 1f, 0.35f, Sfx.None);
+            int n = 0;
+            foreach (var e in hits)
+            {
+                if (++n > 5)
+                    break;
+                V2 way = AwayFrom(e.Pos, p.Pos, V2.FromAngle(s.Aim));
+                BroadcastFx(FxKind.BulwarkBlock, e.Pos - way * (e.Radius * 0.6f), new V2(p.Id, s.Bulwark == 4 ? 4 : 3), BbSpark, way.Angle, 0.5f, Sfx.None);
+            }
+        }
+
+        /// Host, a shot sent back striking an enemy (KnightKit.OnShotHit): sparks where it struck.
+        void RepulsedShotHit(Bullet b, Enemy e)
+        {
+            if (b.Kind == Defs.RepulsedShot)
+                BroadcastFx(FxKind.BulwarkBlock, b.Pos, new V2(b.Owner, 3), BbGold, b.Vel.Angle, 0.5f, Sfx.None);
         }
     }
 }
