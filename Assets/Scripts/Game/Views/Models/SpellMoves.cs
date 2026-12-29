@@ -13,6 +13,7 @@ namespace Arena
     public partial class ArenaApp
     {
         const int CmPalm = TmBlade, CmHead = KtGrip;  // two channels read another way (SpellClips.cs)
+        const float CmLeave = 0.14f;                  // s: a hold's own hands, let go of
         const float CmIn = 0.05f;                     // s: out of the pose it was in
         static readonly Vector3 CmShoulder = new Vector3(0f, 10.4f, 31.5f);
 
@@ -28,6 +29,9 @@ namespace Arena
             public bool Cast;                   // it's an ability's
             public CmHold Hold;
             public float HeldAt;
+            public readonly float[] Lived = new float[KtN], Left0 = new float[KtN];  // what it never stops doing, as it was shown; what of the last hold's is still to go
+            public CmHold LivedIn;              // the hold that was in
+            public float LivedAt = -9f;         // when it changed
             public float Free = 0f, Step = 0f;  // how far the left hand is off a weapon of both hands; how much the feet are the move's
             public float Gone = -9f;            // when what floats over its palm was last thrown
             // what it had seen (CmWatch)
@@ -77,6 +81,7 @@ namespace Arena
             var v = b.Now;
             System.Array.Copy(b.Base, v, KtN);
             CmLive(p, b, c, now, v);
+            CmLetGo(b, now, fresh, v);
 
             // the last thing it cast, over that
             float s = now - b.At, free = 0f;
@@ -110,6 +115,27 @@ namespace Arena
                 }
             CmTrail(p, b, 0, v[KtCut], KtV(v, KtHand)); CmTrail(p, b, 1, v[TmCut], KtV(v, KtLeft));
             return b;
+        }
+
+        /// Out of a hold (its palms round a charged ball, say) its hands leave from where the hold had them.
+        static void CmLetGo(CmBody b, float now, bool fresh, float[] v)
+        {
+            if (fresh)
+                b.LivedAt = now - 9f;
+            else if (b.Hold != b.LivedIn)
+            {
+                b.LivedAt = now;
+                for (int k = 0; k < KtN; k++)
+                    b.Left0[k] = b.Lived[k] - v[k];
+            }
+            b.LivedIn = b.Hold;
+            float left = 1f - KtSoft((now - b.LivedAt) / CmLeave);
+            for (int k = 0; k < KtN; k++)
+            {
+                if (left > 0f)
+                    v[k] += b.Left0[k] * left;
+                b.Lived[k] = v[k];
+            }
         }
 
         /// How it carries its weapon, in every channel.

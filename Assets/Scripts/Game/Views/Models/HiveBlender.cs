@@ -96,7 +96,7 @@ namespace Arena
             switch (e.Type)
             {
                 case EnemyType.Soldier: wind = BeeEase(0, Game.SoldierCharging(e) ? 1f : 0f); break;
-                case EnemyType.CombShield: wind = Mathf.Max(0f, LungeWindT(e, t)); strike = riot == Game.RiotLunging ? 1f : 0f; break;
+                case EnemyType.CombShield: wind = BeeEase(2, Mathf.Max(0f, LungeWindT(e, t))); strike = BeeEase(0, riot == Game.RiotLunging ? 1f : 0f); break;
                 case EnemyType.Hornet: wind = Mathf.Max(0f, LungeWindT(e, t)); strike = BeeEase(0, e.Phase == 2 ? 1f : 0f); break;
                 case EnemyType.Stinger: wind = !e.Winding ? 0f : aimSince.TryGetValue(e.Id, out float since) ? MathX.Clamp01((t - since) / Game.WindUpOf(e.Type)) : 1f; break;
                 case EnemyType.Needler: wind = BeeEase(0, e.Winding ? 1f : 0f); strike = e.Phase > 0 && e.Phase < Game.SecurityMag ? Mathf.Clamp01(1f - e.SeenT * 5f) : 0f; break;
@@ -141,7 +141,7 @@ namespace Arena
             MsWhole();
             switch (e.Type)
             {
-                case EnemyType.CombShield: BmCombPlate(m, lv, e, unit / o.S * 0.66f, shR, shL, wind, t); break;
+                case EnemyType.CombShield: BmCombPlate(m, lv, e, unit / o.S * 0.66f, shR, shL, wind, strike, t); break;
                 case EnemyType.Stinger: BmBeeLance(m, lv, mouth, tip - 3f * wind, 45f); BmVenom(tip - 3f * wind, mouth.z, wind, e.Id, t); break;
                 case EnemyType.Needler:
                     BmBeeLance(m, lv, mouth, tip - 6f * strike, 53f);
@@ -321,12 +321,12 @@ namespace Arena
 
         /// The Comb Shield's plate, standing where MsCombPlate has it: seven cells bowed round it, lost and cracked as in DrawCombPlate
         /// (HiveLook.cs), and the two arms behind it. `w`: figure units to one of the mockup's.
-        void BmCombPlate(BmModel m, int lv, Enemy e, float w, Vector3 shR, Vector3 shL, float wind, float t)
+        void BmCombPlate(BmModel m, int lv, Enemy e, float w, Vector3 shR, Vector3 shL, float wind, float strike, float t)
         {
             byte st = Game.RiotState(e), crack = Game.RiotCrack(e);
             bool gone = crack >= Game.RiotCracked, low = st == Game.RiotLow, flash = st == Game.RiotWinding && Mathf.Floor(t * 14f) % 2f == 0f || st == Game.RiotLunging;
             float k = BeeEase(1, low ? 1f : 0f), shake = wind > 0.6f ? 0.7f * Mathf.Sin(t * 55f) : 0f;
-            Vector3 mid = V3((30f + (st == Game.RiotLunging ? 14f : 0f)) * w - 6f * wind, 14f * w * k + shake, 26f - 11f * k);
+            Vector3 mid = V3((30f + 14f * strike) * w - 6f * wind, 14f * w * k + shake, 26f - 11f * k);
             var arm = m.Part("arm", lv);
             for (int s = -1; s <= 1; s += 2)
             {

@@ -42,7 +42,7 @@ namespace Arena
         internal static bool gmPixelLight;  // lit at each pixel; false: at each corner, as the kit does
 
         const int GmTexels = 5;    // a group's (three rows of its place, its bend, its colours and bias) and a colour's
-        const int GmHeavy = 200;   // corners built here for a figure (no Blender model): over this it is built again only every few frames (MsAgain), as without the card
+        const int GmHeavy = 400;   // corners built here for a figure (no Blender model), its cloth aside (GmCloth is quick): over this it is built again only every few frames (MsAgain), as without the card
 
         bool gmPose;  // this frame's models are posed on the card (PvBegin)
         bool gmOn;    // the figure being built is (MsBegin .. MsEnd)
@@ -55,7 +55,7 @@ namespace Arena
         Vector3[] gmP = new Vector3[8192], gmN = new Vector3[8192];
         Color[] gmC = new Color[8192];
         Vector4[] gmA = new Vector4[8192], gmE = new Vector4[8192];
-        int gmV, gmFrom;
+        int gmV, gmFrom, gmClothV;  // (gmClothV: how many are cloth's)
         int[] gmIx = new int[32768], gmSeeIx = new int[4096];
         int gmIxN, gmSeeN, gmSolids;
         readonly Vector4[] gmMids = new Vector4[8];  // the last solids built: their middles, their depths
@@ -134,7 +134,7 @@ namespace Arena
         void GmBegin()
         {
             gmOn = true;
-            gmV = gmIxN = gmSeeN = gmSolids = gmGroupN = gmSetN = 0;
+            gmV = gmClothV = gmIxN = gmSeeN = gmSolids = gmGroupN = gmSetN = 0;
             gmLast = default(GmTint);
             gmAlpha = -1f;
             gmFaded = gmSeeEdge = false;
@@ -356,24 +356,27 @@ namespace Arena
             GmRoom(n, s.Solid.Length + s.See.Length);
             Vector3 o = MsW(bmO), x = MsTurn(bmX), y = MsTurn(bmY), z = MsTurn(bmZ);
             float big = mU * bmScale;
-            for (int i = 0; i < n; i++)
-            {
-                Vector3 v = bmWarp(s.V[i], s.On[i].z), k = s.N[i], e = s.Edge[i];
-                if (bmWarpWay != null)
+            if (bmWarp == bmcWarp && bmWarpWay == null)
+                GmCloth(s, set, o, x, y, z, sx * big, big, bias);
+            else
+                for (int i = 0; i < n; i++)
                 {
-                    k = bmWarpWay(k); e = bmWarpWay(e);
+                    Vector3 v = bmWarp(s.V[i], s.On[i].z), k = s.N[i], e = s.Edge[i];
+                    if (bmWarpWay != null)
+                    {
+                        k = bmWarpWay(k); e = bmWarpWay(e);
+                    }
+                    float a = v.x * sx * big, b = v.y * big, h = v.z * big;
+                    GmCorner(new Vector3(o.x + x.x * a + y.x * b + z.x * h, o.y + x.y * a + y.y * b + z.y * h, o.z + x.z * a + y.z * b + z.z * h), x * k.x + y * k.y + z * k.z,
+                        GmTurned(s.On[i].y < -1.5f ? set + GmTexels : set, s.C[i]), x * e.x + y * e.y + z * e.z, s.Edge[i].w);
+                    gmA[first + i] = new Vector4(-1f, 0f, 1f, (s.On[i].w + bias + m3Bias) * mU);
                 }
-                float a = v.x * sx * big, b = v.y * big, h = v.z * big;
-                GmCorner(new Vector3(o.x + x.x * a + y.x * b + z.x * h, o.y + x.y * a + y.y * b + z.y * h, o.z + x.z * a + y.z * b + z.z * h), x * k.x + y * k.y + z * k.z,
-                    GmTurned(s.On[i].y < -1.5f ? set + GmTexels : set, s.C[i]), x * e.x + y * e.y + z * e.z, s.Edge[i].w);
-                gmA[first + i] = new Vector4(-1f, 0f, 1f, (s.On[i].w + bias + m3Bias) * mU);
-            }
             bool turned = Vector3.Dot(Vector3.Cross(x, y), z) < 0f;
             Vector3 cam = pvCam - new Vector3(mO.X, mO.Y, 0f);
             for (int i = 0; i < s.Solid.Length; i += 3)  // (a cloth's far side is as good as where its near one is: left out, or the two fight)
             {
                 int a = first + s.Solid[i], b = first + s.Solid[i + 1], c = first + s.Solid[i + 2];
-                if (Vector3.Dot(Vector3.Cross(gmP[b] - gmP[a], gmP[c] - gmP[a]), cam - gmP[a]) > 0f != turned)
+                if (GmFaces(a, b, c, cam) != turned)
                     GmTri(false, a, b, c);
             }
             if (s.See.Length == 0)
@@ -383,13 +386,76 @@ namespace Arena
             for (int i = 0; i < s.See.Length; i += 3)
             {
                 int a = first + s.See[i], b = first + s.See[i + 1], c = first + s.See[i + 2];
-                if (Vector3.Dot(Vector3.Cross(gmP[b] - gmP[a], gmP[c] - gmP[a]), cam - gmP[a]) > 0f == turned)
+                if (GmFaces(a, b, c, cam) == turned)
                     continue;
                 GmTri(true, a, b, c);
                 deep += Vector3.Dot(gmP[a], pvFwd);
             }
             if (gmSeeN > from)
                 gmSees.Add(new GmSee { Deep = deep / ((gmSeeN - from) / 3) - (bias + m3Bias) * mU, From = from, Count = gmSeeN - from });
+        }
+
+        /// Whether the face of those three corners looks at `cam`.
+        bool GmFaces(int a, int b, int c, Vector3 cam)
+        {
+            Vector3 p = gmP[a], q = gmP[b], r = gmP[c];
+            float ux = q.x - p.x, uy = q.y - p.y, uz = q.z - p.z, vx = r.x - p.x, vy = r.y - p.y, vz = r.z - p.z;
+            return (uy * vz - uz * vy) * (cam.x - p.x) + (uz * vx - ux * vz) * (cam.y - p.y) + (ux * vy - uy * vx) * (cam.z - p.z) > 0f;
+        }
+
+        /// A cloth's corners (BmCloth), each where BmClothAt has it, in plain numbers: a mob's capes are most of what its figures cost, so one is
+        /// worked out in one go. `o`, `x`, `y`, `z`: the figure's frame in the world; `wide`, `big`: a unit of it along x, along y and z.
+        void GmCloth(GmShape s, int set, Vector3 o, Vector3 x, Vector3 y, Vector3 z, float wide, float big, float bias)
+        {
+            // the bone it hangs on and the figure's own frame, both as the world has them
+            Vector3 ax = x * wide, ay = y * big, az = z * big, at = o - new Vector3(mO.X, mO.Y, 0f);
+            BmBone on = bmcOn, root = bmRoot;
+            Vector3 hung = root.O + bmcDrift;
+            Vector3 onO = at + ax * on.O.x + ay * on.O.y + az * on.O.z, onX = ax * on.X.x + ay * on.X.y + az * on.X.z, onY = ax * on.Y.x + ay * on.Y.y + az * on.Y.z,
+                onZ = ax * on.Z.x + ay * on.Z.y + az * on.Z.z;
+            Vector3 toO = at + ax * hung.x + ay * hung.y + az * hung.z, toX = ax * root.X.x + ay * root.X.y + az * root.X.z, toY = ax * root.Y.x + ay * root.Y.y + az * root.Y.z,
+                toZ = ax * root.Z.x + ay * root.Z.y + az * root.Z.z;
+            Vector3 pull = ax * bmcPull.x + ay * bmcPull.y + az * bmcPull.z;
+            float t = bmcT * 4.5f, over = bias + m3Bias;
+            gmClothV += s.V.Length;
+            Color32 was = default(Color32);
+            int wasSet = -1;
+            Color col = default(Color);
+            for (int i = 0; i < s.V.Length; i++)
+            {
+                Vector3 p = s.V[i], k = s.N[i];
+                Vector4 how = s.On[i], e = s.Edge[i];
+                float w = how.z, f = 0f, far = 0f, px = p.x, py = p.y, pz = p.z, lift = 0f;
+                if (w > 0f)
+                {
+                    float root2 = Mathf.Sqrt(w);
+                    py *= 1f + (bmcWide - 1f) * w;
+                    if (bmcRag > 0f)
+                        pz += bmcRag * w * w * w * w * Mathf.Abs(Mathf.Sin(py * 0.7f + px * 0.4f) + 0.4f * Mathf.Sin(py * 1.9f));
+                    float ripple = Mathf.Sin(t - w * 4f + py * 0.28f) * bmcWave * w;
+                    px += ripple; py += ripple * 0.35f;
+                    far = w * root2;
+                    f = Mathf.Clamp01(root2 * bmcHang);
+                    float up = on.O.z + on.X.z * px + on.Y.z * py + on.Z.z * pz, down = hung.z + root.X.z * px + root.Y.z * py + root.Z.z * pz;
+                    lift = Mathf.Max(0f, 0.5f - (up + (down - up) * f + bmcPull.z * far));  // (it lies on the floor, not under it)
+                }
+                float g = 1f - f;
+                int q = gmV++;
+                gmP[q].x = (onO.x + onX.x * px + onY.x * py + onZ.x * pz) * g + (toO.x + toX.x * px + toY.x * py + toZ.x * pz) * f + pull.x * far + az.x * lift;
+                gmP[q].y = (onO.y + onX.y * px + onY.y * py + onZ.y * pz) * g + (toO.y + toX.y * px + toY.y * py + toZ.y * pz) * f + pull.y * far + az.y * lift;
+                gmP[q].z = (onO.z + onX.z * px + onY.z * py + onZ.z * pz) * g + (toO.z + toX.z * px + toY.z * py + toZ.z * pz) * f + pull.z * far + az.z * lift;
+                gmN[q].x = x.x * k.x + y.x * k.y + z.x * k.z; gmN[q].y = x.y * k.x + y.y * k.y + z.y * k.z; gmN[q].z = x.z * k.x + y.z * k.y + z.z * k.z;
+                gmE[q].x = x.x * e.x + y.x * e.y + z.x * e.z; gmE[q].y = x.y * e.x + y.y * e.y + z.y * e.z; gmE[q].z = x.z * e.x + y.z * e.y + z.z * e.z; gmE[q].w = e.w;
+                var c = s.C[i];
+                int by = how.y < -1.5f ? set + GmTexels : set;
+                if (by != wasSet || c.r != was.r || c.g != was.g || c.b != was.b || c.a != was.a)  // (most corners share their neighbour's)
+                {
+                    was = c; wasSet = by;
+                    col = GmTurned(by, c);
+                }
+                gmC[q] = col;
+                gmA[q].x = -1f; gmA[q].y = 0f; gmA[q].z = 1f; gmA[q].w = (how.w + over) * mU;
+            }
         }
 
         /// The group's corners as the card takes them; made once.
@@ -602,7 +668,7 @@ namespace Arena
             k.Gm = true;
             k.Clear = gmAlpha;
             k.Ink = MsBase(msEdge);  // (as it is now: a tint of its own may be gone by the time it's drawn again)
-            k.Heavy = gmV > GmHeavy;
+            k.Heavy = gmV - gmClothV > GmHeavy;
             k.Draws.Clear();
             k.Draws.AddRange(gmDraws);
             k.Faded = gmFaded;

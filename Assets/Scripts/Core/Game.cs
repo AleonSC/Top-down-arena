@@ -257,9 +257,13 @@ namespace Arena
             return p;
         }
 
+        /// Runs started in this game, on this screen: PLAY AGAIN and a retry use the same Game, its ids from 1 again, so what the views remember by id must go (Juice.cs).
+        public int RunsStarted;
+
         void ReadStart(BinaryReader r)
         {
             Stop();
+            RunsStarted++;
             ResetPaths();
             ResetHuntMap();  // HuntMapGame.cs
             ResetExpansion();  // ExpansionGame.cs

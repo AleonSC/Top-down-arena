@@ -346,7 +346,7 @@ namespace Arena
             e.Facing = dir.IsZero ? e.Facing : dir.Angle;
             if (e.FrenzyT > 0f)
                 speed *= Zombies.FrenzySpeed;
-            return V2.FromAngle(dir.Angle + 0.45f * (float)Math.Sin(AnimT * 2.4f + e.Id));
+            return dir.IsZero ? dir : V2.FromAngle(dir.Angle + 0.45f * (float)Math.Sin(AnimT * 2.4f + e.Id));
         }
 
         /// (moved from ZombieMove, Crawler)
@@ -357,7 +357,7 @@ namespace Arena
                 speed *= Zombies.FrenzySpeed;
             if ((e.Phase & Zombies.PhGrab) != 0)
                 return V2.Zero;  // holding on
-            return V2.FromAngle(dir.Angle + 0.25f * (float)Math.Sin(AnimT * 5f + e.Id));
+            return dir.IsZero ? dir : V2.FromAngle(dir.Angle + 0.25f * (float)Math.Sin(AnimT * 5f + e.Id));
         }
 
         /// (moved from ZombieMove, Spitter)

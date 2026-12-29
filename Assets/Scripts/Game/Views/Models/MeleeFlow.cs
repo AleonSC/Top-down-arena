@@ -18,12 +18,14 @@ namespace Arena
     public partial class ArenaApp
     {
         const float FlowJump = 28f, FlowOwnJump = 75f;   // px in a frame that count as a jump (a look that blends its own moves: only a big one)
+        const float FlowLashJump = 7f;                  // (the Blood Lash: its handle's short, its hands start each swing close by)
         const float FlowEnd = 50f;                       // measured this far along the weapon
         const float FlowRest = 26f, FlowCut = 44f;       // the spring (1/s): settling into a pose, chasing a cut
         const float FlowCutSpeed = 1500f;                // px/s at the weapon's end: a cut
         const float FlowKeep = 0.5f, FlowKeepMost = 11f; // how much of its speed the weapon keeps through a jump (rad/s at most)
         const float FlowSwing = 60f, FlowFlight = 90f;   // px a frame that are a fast cut, not a jump: just after a jump or a hit-pause; on a chain already flying
         const float FlowGather = 0.25f;                  // how much of a new move's speed it has to gather first
+        const float FlowGripRate = 14f, FlowGripMost = 40f;  // a grip sliding into a stance's (1/s; px)
         const float FlowLift = 0.6f;                     // how far a half turn goes up on its way (rad)
 
         /// One hand's (or both hands', or a flying end's) way from where it was shown to where its look has it.
@@ -44,6 +46,8 @@ namespace Arena
             public readonly FlowHand Right = new FlowHand(), Left = new FlowHand(), Both = new FlowHand(), End = new FlowHand();
             public bool Joined;               // it was in both hands last frame
             public bool Rested;               // it was at its stance then (ReadyStance.cs)
+            public readonly float[] Grip = new float[3], Slip = new float[3];  // in both hands: where along it the right one, the left one and the weapon itself are, and what's left of a jump in that
+            public int Gripped = -99;         // when that was last taken
             public readonly Dictionary<string, Vector3> Long = new Dictionary<string, Vector3>();  // a part's length shown, its speed, the frame
         }
         readonly Dictionary<int, FlowBody> flowBodies = new Dictionary<int, FlowBody>();
@@ -71,7 +75,7 @@ namespace Arena
 
         void FlowPose(Player p)
         {
-            flowJump = FlowsItself(p.Weapon.Id) ? FlowOwnJump : FlowJump;
+            flowJump = FlowsItself(p.Weapon.Id) ? FlowOwnJump : p.Weapon.Id == WeaponId.BloodLash ? FlowLashJump : FlowJump;
             int key = unchecked(p.Id + pwSalt);  // (a menu preview's own)
             if (!flowBodies.TryGetValue(key, out var b))
                 flowBodies[key] = b = new FlowBody();
@@ -99,7 +103,7 @@ namespace Arena
                 return;
             }
             bool joined = false;
-            if (r >= 0 && l >= 0)
+            if (r >= 0 && l >= 0 && p.Weapon.Id != WeaponId.BloodLash)  // (a whip's in one hand, however near the other one comes)
             {
                 Vector3 x = wpItems[r].X.normalized, off = wpItems[l].At - wpItems[r].At;
                 joined = Vector3.Dot(x, wpItems[l].X.normalized) > 0.97f && (off - x * Vector3.Dot(off, x)).sqrMagnitude < 20f;
@@ -136,6 +140,8 @@ namespace Arena
                 if (l >= 0)
                     FlowStep(b.Left, wpItems[l].At, wpItems[inL >= 0 ? inL : l].X.normalized, p.Aim, inL < 0, lit);
             }
+            if (joined)
+                FlowGrip(b, r, l, inR >= 0 ? inR : inL);
             b.Joined = joined;
 
             var hands = flowHands;
@@ -164,6 +170,8 @@ namespace Arena
                 else
                 {
                     var by = joined ? b.Both : w.Arm > 0 ? b.Right : w.Arm < 0 ? b.Left : FlowNearest(b, w, r, l);
+                    if (joined)
+                        w.At += b.Both.X * b.Slip[w.Arm > 0 ? 0 : w.Arm < 0 ? 1 : 2];
                     if (by != null && by.Frame == DrawnFrame)
                         FlowMove(by, ref w.At, ref w.X);
                     if (w.G != null && !FlowChain(w.G.Name))
@@ -180,6 +188,24 @@ namespace Arena
                     h.At = w.At;
                     h.P = hands[s];
                 }
+        }
+
+        /// In both hands: where along the weapon each one is, and the weapon in them. A stance's grip isn't its moves', so into or out of one the hands
+        /// slide along it (and it through them) from where they were.
+        void FlowGrip(FlowBody b, int r, int l, int main)
+        {
+            if (b.Gripped == DrawnFrame)
+                return;  // (drawn twice in a frame: as it was)
+            bool slides = b.Joined && flowStance && DrawnFrame - b.Gripped <= 5;
+            float keep = b.Joined && DrawnFrame - b.Gripped <= 5 ? Mathf.Exp(-FlowGripRate * Mathf.Clamp(Time.unscaledDeltaTime, 0f, 0.05f)) : 0f;
+            for (int s = 0; s < 3; s++)
+            {
+                int i = s == 0 ? r : s == 1 ? l : main;
+                float at = i < 0 ? 0f : Vector3.Dot(wpItems[i].At - b.Both.P, b.Both.X);
+                b.Slip[s] = (b.Slip[s] + (slides && i >= 0 ? Mathf.Clamp(b.Grip[s] - at, -FlowGripMost, FlowGripMost) : 0f)) * keep;
+                b.Grip[s] = at;
+            }
+            b.Gripped = DrawnFrame;
         }
 
         /// A pose without arms of its own (the model's hands hold it, or it floats): all of it goes as one.

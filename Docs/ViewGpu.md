@@ -43,8 +43,9 @@ every frame (before: every 2 to 6 for a small one). The Infall's gain is spent o
    - Faces turned away from the camera are left out of solids and cloth built in code: a solid there is ordered by its middle, so its far side would fight with its near one.
    - The lit edge is the model once more, a little bigger, behind it. Faces without an edge (`ink=False` in `warden_kit.py`) keep none.
    - See-through parts come last; a faint model (a ghost, an echo) shows only its nearest faces, so its inside doesn't show through.
-   - A model with more than 200 corners built in code (`GmHeavy`) is built every few frames, as before; the rest, and every player's body (or its
-     arms and weapon would move without it), are posed every frame.
+   - A model with more than 400 corners built in code (`GmHeavy`) is built every few frames, as before; the rest, and every player's body (or its
+     arms and weapon would move without it), are posed every frame. Cloth hung with `BmCloth` (capes, robes, tails) doesn't count: `GmCloth` works it out in
+     one go, about 3 times as fast as corner by corner, so a crowd in capes is posed every frame for what a quarter of that cost (Dec 29).
 3. **More of the solids built in code** kept on the card, where it pays: the Infall and the players.
 
 ## Light from shots, blasts and beams (Dec 27)
