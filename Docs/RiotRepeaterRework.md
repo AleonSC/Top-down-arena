@@ -1,8 +1,15 @@
 # Riot Repeater rework
 
-**Status: options, nothing built.** Eight moves mocked up for the owner to pick from: one Fire, any number of Alts. Numbers are first guesses.
+**Status: built.** The owner picked `lever` and `beanbag`. The mockups' code is gone (git history has it). Pick page: https://claude.ai/artifact/9W5DQ5mTxcq8tECdkP3xJD
 
-Clips: `Tools/Preview/riotmock.sh 1 <id>` (the real figure, gun and arena, no game rules behind them). Pick page: https://claude.ai/artifact/9W5DQ5mTxcq8tECdkP3xJD
+## Built
+
+- **Fire, Lever Action:** 36 a ball, one every 0.6 s, then 22 to each of 2 more (never the same enemy twice). A hit suppresses 25%, to the same caps as before. Crowd Control: 1 more bounce a stack, suppression builds 50% faster. An extra projectile: 1 more ball right behind the first, then a longer pause.
+- **Alt, Beanbag:** 0.6 s to load (0.8 in the clip), then 110 and a 200 px flight that bowls the others over for 30 each; back 40 px; 8 s. One it kills dies where it comes down.
+- Gone: Tear Gas (`ZoneKind.TearGas`). The Gas Grenade gadget and the Warden's gas are their own.
+- Code: `Core/RiotRepeater.cs`, `Game/Views/Models/RiotMoves.cs`, `Game/RiotSoundBank.cs`; test suites `missilesriot`, `tankalts`.
+
+The rest of this page is the options as offered.
 
 ## Before
 

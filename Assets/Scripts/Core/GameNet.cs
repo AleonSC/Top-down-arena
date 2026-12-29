@@ -872,6 +872,7 @@ namespace Arena
             SyncTwinFang(s, p);  // TwinBlades.cs
             SyncOutOfAmmo(s, p);  // OutOfAmmo.cs
             SyncScattergun(s, p);  // TankAlts.cs
+            s.Float(ref p.BagT);        // the Riot Repeater's Beanbag (RiotRepeater.cs)
             SyncRepulsion(s, p);  // Repulsion.cs
             s.Byte(ref p.RailHeat);     // the Railgun's heat (RailBeam.cs)
             s.Byte(ref p.Embers);       // the Censer's Embers (Censer.cs)

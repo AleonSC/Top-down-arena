@@ -365,7 +365,7 @@ static partial class Program
 
     static void MissilesRiotBladesTest(float dt)
     {
-        // Ice Shards bank in orbit and launch at enemies that come near. Riot Repeater rounds suppress (slow the
+        // Ice Shards bank in orbit and launch at enemies that come near. Riot Repeater balls bounce and suppress (slow the
         // enemy's shooting). Twin Blades: 10 slashes in a row prime a dash-strike.
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
         var volley = typeof(Game).GetMethod("FireVolley", flags);
@@ -398,22 +398,30 @@ static partial class Program
         Check(banked == Game.OrbitCap(0) && flying == 3 && held, "Ice Shards bank in orbit (a full orbit's cast flies at your aim instead) and wait while no enemy is near");
         Check(me.Orbiters == 0 && target.Hp < t0, "orbiting missiles launch at an enemy that comes near");
 
-        // Riot Repeater.
+        // Riot Repeater: Lever Action (RiotRepeater.cs).
         me.Weapon = Defs.Weapons.First(w => w.Id == WeaponId.RiotRepeater);
         g.Enemies.Clear(); g.Bullets.Clear();
-        var gunner = dummy(from + new V2(200f, 0f));
-        for (int k = 0; k < 10; k++)
+        var row = new[] { new V2(200f, 0f), new V2(260f, 70f), new V2(260f, -70f), new V2(330f, 0f) }.Select(o => dummy(from + o)).ToArray();
+        var most = new float[row.Length];  // how suppressed each has been
+        Action<int> stand = frames => { for (int f = 0; f < frames; f++) { for (int k = 0; k < row.Length; k++) row[k].Pos = from + new[] { new V2(200f, 0f), new V2(260f, 70f), new V2(260f, -70f), new V2(330f, 0f) }[k]; step(1, new PlayerInput()); for (int k = 0; k < row.Length; k++) most[k] = Math.Max(most[k], row[k].Suppress); } };
+        volley.Invoke(g, new object[] { me, 0f, 0 });
+        stand(70);
+        var lost = row.Select(e => e.MaxHp - e.Hp).ToArray();
+        float first = me.Weapon.Damage * me.Stats.DmgMult, second = first * Game.RubberBounceShare;
+        Console.WriteLine("  riot repeater: one ball took {0}", string.Join(", ", lost.Select(x => x.ToString("0"))));
+        Check(Math.Abs(lost[0] - first) < 1f && lost.Count(x => Math.Abs(x - second) < 1f) == Game.RubberBounces && lost.Count(x => x == 0f) == 1, "a rubber ball bounces on to two more enemies, once each");
+        Check(Enumerable.Range(0, row.Length).All(k => lost[k] > 0f == most[k] > 0.2f), "every one it hits is suppressed, and nobody else");
+        foreach (var e in row) e.Suppress = 0f;
+        for (int k = 0; k < 4; k++)
         {
-            var b = (Bullet)shoot.Invoke(g, new object[] { Defs.TankShot, from + new V2(150f, 0f), new V2(600f, 0f), 0f, 0.5f, 11f, 1, false, 0f });
-            b.Suppressive = true;
-            step(8, new PlayerInput());
-            gunner.Pos = from + new V2(200f, 0f);
+            volley.Invoke(g, new object[] { me, 0f, 0 });
+            stand(20);
         }
-        float suppressed = gunner.Suppress;
-        bool shown = gunner.Suppressed;
-        step(150, new PlayerInput());
-        Console.WriteLine("  riot repeater: 10 rounds suppressed it to {0:0.00} (shown {1}); 2.5 s later {2:0.00}", suppressed, shown, gunner.Suppress);
-        Check(Math.Abs(suppressed - Game.SuppressMax) < 0.05f && shown && gunner.Suppress == 0f, "Riot Repeater rounds suppress an enemy up to 50% slower shooting, and it fades");
+        float suppressed = row[0].Suppress;
+        bool shown = row[0].Suppressed;
+        stand(150);
+        Console.WriteLine("  riot repeater: 4 balls suppressed it to {0:0.00} (shown {1}); 2.5 s later {2:0.00}", suppressed, shown, row[0].Suppress);
+        Check(suppressed > Game.SuppressMax - 0.12f && suppressed <= Game.SuppressMax && shown && row[0].Suppress == 0f, "Riot Repeater balls suppress an enemy up to 50% slower shooting, and it fades");
 
         // Twin Blades: the Crescent Waltz (TwinBlades.cs).
         me.Weapon = Defs.Weapons.First(w => w.Id == WeaponId.TwinBlades);

@@ -124,7 +124,8 @@ namespace Arena
         {
             switch (gun)
             {
-                case WeaponId.Scattergun: case WeaponId.RiotRepeater: return kind == Defs.TankShot;
+                case WeaponId.Scattergun: return kind == Defs.TankShot;
+                case WeaponId.RiotRepeater: return kind == Defs.RubberBall || kind == Defs.Beanbag;
                 case WeaponId.FlakCannon: return kind == Defs.FlakShell;
                 case WeaponId.Revolver: case WeaponId.BurstSmg: return kind == Defs.HealerShot;
                 case WeaponId.MendersBow: return kind == Defs.ArrowShot || kind == Defs.FocusArrow || kind == Defs.ScatterArrow;
@@ -168,7 +169,7 @@ namespace Arena
             else
             {
                 Player p;
-                if (!game.Players.TryGetValue(b.Owner, out p) || p.Weapon == null || !LeavesGun(p.Weapon.Id, b.Kind))
+                if (!game.Players.TryGetValue(b.Owner, out p) || p.Weapon == null || !LeavesGun(p.Weapon.Id, b.Kind) || RrBounced(p, b, from))
                     return false;
                 V2 f = V2.FromAngle(p.Aim), d = from - p.Pos;
                 if (b.Vel.Dot(f) <= 0f || !GunTipOf(p, TwoGuns(p.Weapon.Id) && f.X * d.Y - f.Y * d.X < 0f ? 0 : 1, out tip, out z) || tip.DistanceTo(from) > GunTipReach)

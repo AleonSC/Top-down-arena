@@ -948,6 +948,8 @@ namespace Arena
             PodRocket = 94,    // a Rocket Pod rocket: homes in and bursts (SoldierCallings.cs)
             MinigunRound = 95, // a Shoulder Minigun round (SoldierCallings.cs)
             GrimoireBolt = 97, // the Grimoire's Bolt page: a violet arcane bolt that pierces (Grimoire.cs, Game/RiftGrimoireLook.cs)
+            RubberBall = 98,   // a Riot Repeater ball: bounces from enemy to enemy (RiotRepeater.cs, Game/Views/Models/RiotMoves.cs)
+            Beanbag = 99,      // the Riot Repeater's Beanbag: throws whoever it hits (RiotRepeater.cs)
             EarthballShot = 72; // the Earthball: stops on the first enemy, stuns it and breaks into rubble (ElementBalls.cs, Game/ElementBallLook.cs)
 
         public static bool IsEnemyShot(byte kind) => kind >= 10 && kind < 20 || kind == CrescentShot || kind == TaserBolt || kind == TracerRound || kind == StingBolt || kind == MagmaBolt || kind == ThrownDagger || kind == EmberSpark || kind == BottleShot;
@@ -972,6 +974,8 @@ namespace Arena
             for (int i = 0; i < table.Length; i++)
                 table[i] = new BulletInfo { Radius = 6f, Damage = 12f, Color = new Rgba(1f, 0.3f, 0.45f) };
             Row(table, TankShot, radius: 5f, color: new Rgba(0.5f, 0.75f, 1f));
+            Row(table, RubberBall, radius: 7f, color: new Rgba(1f, 0.52f, 0.16f));
+            Row(table, Beanbag, radius: 10f, color: new Rgba(0.86f, 0.74f, 0.5f));
             Row(table, HealerShot, radius: 4.5f, color: new Rgba(0.5f, 1f, 0.65f));
             Row(table, DpsShot, radius: 3.5f, color: new Rgba(1f, 0.7f, 0.35f));
             Row(table, TurretShot, radius: 4f, color: new Rgba(0.6f, 0.95f, 1f));

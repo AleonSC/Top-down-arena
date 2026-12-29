@@ -55,7 +55,7 @@ namespace Arena
                 Tone(0.05f, S, 3000f, 900f, 0.3f, noise: 1f, lowpass: 0.95f, attack: 0.001f, decay: 3.5f),
                 Delay(Crackle(0.35f, 14), 0.02f),
                 Tone(0.25f, S, 110f, 45f, 0.3f, lowpass: 0.25f, decay: 2.5f)), 0.7f), 0.1f);
-            // Tear Gas fired: the launcher's hollow thunk and the tube ringing.
+            // A gas canister fired (the Gas Grenade, the Grenade Launcher's smoke): the launcher's hollow thunk and the tube ringing.
             Set(Sfx.TankGasLaunch, Finish(Mix(
                 Tone(0.16f, S, 240f, 110f, 0.35f, noise: 0.25f, lowpass: 0.35f, decay: 2.5f),
                 Tone(0.05f, S, 900f, 400f, 0.12f, noise: 1f, lowpass: 0.5f, decay: 3f),

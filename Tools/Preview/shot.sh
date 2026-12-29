@@ -152,7 +152,7 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # AIMPICK=<AbilityId> (an ability's ghost while aiming, cursor on a teammate at 820,420 beside grunts: AIMPICK=BulletRain ZOOM=1.4 shot.sh x hud 1 6 2; ShotAimPick.cs).
 # OCTO=<s since the cast> [OCTOHP=<0-1>] or OCTOPICK=1 (the Healer Summoner's Octopus Familiar guarding a teammate among grunts, ZOOM=2 shot.sh x hud 1 6 2: pops out by 0.45, arms slap from then; use 0.2, 0.5, 1.4; ShotOctopus.cs).
 # ROD=<s since the cast> (you take Lightning Rod, the tank Elementalist's second ultimate, and cast it that long before the shot; mode hud).
-# TANKALT=<s> (the Tank Soldier's Alt fires: Double Barrel that long after firing, shells pips, Proximity Shells, Tear Gas; TankAltLook.cs).
+# TANKALT=<s> (the Tank Soldier's Alt fires: Double Barrel that long after firing, shells pips, Proximity Shells; TankAltLook.cs).
 # HORSE=<s since the cast> [HORSEALL=1] [HORSEWEAR=<0-1>] [HORSEEND=broke|sally] (the Tank Knight's Trojan Horse rolling out, teammates inside shooting arrows; HORSEALL: you too, enemies go for it; mode hud, 3 players, ZOOM=2; ShotTrojanHorse.cs).
 # HONEYBEE=<s> (the Summoner DPS Honeybee Staff that long into a scripted loop: clicks that swarm a dummy at 0-0.8 s, the honey spray held 1.0-1.9 s, a harvest at ~2.5 s; mode hud; HoneybeeLook.cs).
 # BONESPEAR=<s> (the Hemomancer DPS Blood Brawler that long into its loop: the seven moves from 0 s, the Puppet Flail at 3.4, its slam at 5.0; BSAIM=<deg> tilts it; BSHAND=1 centres on the bleeding hand; BloodBrawlerLook.cs).
