@@ -1,8 +1,8 @@
 using System; using System.Collections.Generic; using System.Globalization; using System.IO; using System.Linq; using System.Reflection; using Arena; using UnityEngine;
-// Mockups for the Blood Brawler's rework (Docs/BloodBrawler.md, "Rework"): looks and Alts the game doesn't have yet, drawn with its real 3D draw code and shown by brawlermock.sh.
-//   BWMOCK=<show>[,<every>[,<from>,<to>]] (GPU=1 VIEW=3d). Shows: today (the string as it is), heavy, boxer (the same string, the new looks: the real Fire, the real hits),
-//   todaygrip (the Alt as it is), grip, flail, barrage, falling, clap (new Alts, from their own clock: BwAlts has who is where, who is hit and when).
-// The game has none of this: brawlermock.sh compiles copies of WorldRenderer.cs and WorldEffects.cs that ask BwDraw first. The hands and the boxer are Tools/Blender/weapon_brawler_looks.py's.
+// The Blood Brawler as the game has it, and the mockups its rework was picked from (Docs/BloodBrawler.md), drawn with the real 3D draw code and shown by brawlermock.sh.
+//   BWMOCK=<show>[,<every>[,<from>,<to>]] (GPU=1 VIEW=3d). Shows: today (the string as the game draws it), todayflail, todayhammer (its Alt, the Puppet Flail; on a heavy one), then the mockups: heavy, boxer (the same string,
+//   the real Fire, the real hits), grip, flail, barrage, falling, clap (new Alts, from their own clock: BwAlts has who is where, who is hit and when).
+// The game has its own of `boxer` and `flail` (BloodBoxer3D.cs): brawlermock.sh compiles copies of WorldRenderer.cs and WorldEffects.cs that ask BwDraw first. The hands and the boxer are Tools/Blender/weapon_brawler.py's.
 namespace Arena {
   public partial class ArenaApp {
     public static string bwLook, bwAlt; public static float bwT; public static V2 bwHome; public static readonly List<Enemy> bwFoes = new List<Enemy>(); public static readonly List<V2> bwFrom = new List<V2>();
@@ -316,9 +316,9 @@ namespace Arena {
     /// The body's moves for the Alt that's on, as the clock passes each.
     public void BwBody(Player p, float was, float now) {
       Action<float, HmMove, float> at = (t, m, pace) => { if (was < t && now >= t) HmPlay(p, m, now - t, pace, false); };
-      if (bwAlt == "grip") { at(0f, HmMove.Seize, 0.62f); for (int k = 0; k < BwHooks; k++) at(BwHookAt(k) - 0.05f, k % 2 == 0 ? HmMove.GripL : HmMove.GripR, 1f); at(BwGripSwing - 0.45f, HmMove.HarvestThrow, 1f); }
+      if (bwAlt == "grip") { at(0f, HmMove.Reel, 0.62f); for (int k = 0; k < BwHooks; k++) at(BwHookAt(k) - 0.05f, k % 2 == 0 ? HmMove.Jab : HmMove.Cross, 1f); at(BwGripSwing - 0.45f, HmMove.HarvestThrow, 1f); }
       if (bwAlt == "flail") at(0f, HmMove.Ravager, 1f); if (bwAlt == "falling") at(0f, HmMove.Boil, 1f); if (bwAlt == "clap") at(0f, HmMove.Ritual, 1f);
-      if (bwAlt == "barrage") { at(0f, HmMove.Seize, 1f); for (int k = 0; k < 4; k++) at(0.34f + 0.47f * k, HmMove.Flurry, 1.08f); at(BwBarEnd - 0.31f, HmMove.Harvest, 1f); }
+      if (bwAlt == "barrage") { at(0f, HmMove.Reel, 1f); for (int k = 0; k < 4; k++) at(0.34f + 0.47f * k, HmMove.Flurry, 1.08f); at(BwBarEnd - 0.31f, HmMove.Harvest, 1f); }
     }
   }
 }
@@ -330,15 +330,15 @@ static partial class Shot {
     V2 home = new V2(700f, 450f); foreach (var p in g.Players.Values) { p.Stats = new Stats(); if (p != me) p.Pos = p.Disp = new V2(150f, 820f); } var w = Defs.WeaponOf(WeaponId.BloodBrawler); me.Kit = Kit.Hemomancer; me.Role = w.Role; me.Def = Defs.Get(w.Role); me.Weapon = w; me.MaxHp = me.Hp = 500f; me.Pos = me.Disp = home; me.Aim = 0f; me.FireCd = 0f; foreach (var sl in me.Slots) sl.Id = AbilityId.None;
     ArenaApp.bwLook = now ? "today" : str ? show : "heavy"; ArenaApp.bwAlt = str || now ? null : show; ArenaApp.bwHome = home; ArenaApp.BwClips();
     var foes = ArenaApp.bwFoes; Action<V2, EnemyType> put = (at, type) => { var e = (Enemy)typeof(Game).GetMethod("SpawnEnemyAt", inst).Invoke(g, new object[] { type, home + at, 0f, 0, false }); e.SpawnT = 0f; e.Spawning = false; e.Pos = e.Disp = home + at; e.Speed = 0f; e.Hp = e.MaxHp = 1e6f; e.Ang = MathX.Pi; foes.Add(e); ArenaApp.bwFrom.Add(home + at); };
-    if (str) put(new V2(150f, 0f), EnemyType.Grunt); else if (now) foreach (var v in new[] { new V2(180f, 0f), new V2(206f, -38f), new V2(206f, 38f) }) put(v, EnemyType.Grunt); else for (int i = 0; i < ArenaApp.BwCount; i++) put(ArenaApp.BwPlace(i), EnemyType.Grunt);
-    var far = new List<Enemy>(foes); put(new V2(800f, -370f), EnemyType.Brute); var blows = ArenaApp.bwAlt == null ? null : ArenaApp.BwBlows();
-    float lead = str ? 0.25f : 0.4f, len = str ? 4.15f : now ? 3.9f : show == "grip" ? 3.8f : show == "flail" ? 2.8f : show == "barrage" ? 3.9f : show == "falling" ? 2.6f : 2.5f; int from = q.Length > 2 ? int.Parse(q[2]) : 0, to = q.Length > 3 ? int.Parse(q[3]) : (int)(len * 60f), n = 0, done = 0;
-    float zoom = float.Parse(var_("BWZOOM", str ? "3.6" : show == "flail" ? "2.6" : show == "falling" ? "2.3" : show == "clap" ? "2.45" : show == "barrage" ? "2.6" : "2.9"), inv); V2 look = str ? new V2(82f, -20f) : show == "flail" ? new V2(24f, -14f) : show == "falling" ? new V2(126f, -56f) : show == "grip" ? new V2(120f, -14f) : show == "barrage" ? new V2(142f, -14f) : new V2(126f, -14f); Input.mousePosition = new Vector3(1275f, 5f, 0f);
+    if (str) put(new V2(150f, 0f), EnemyType.Grunt); else if (show == "todayhammer") { put(new V2(190f, 0f), EnemyType.RiotCaptain); put(new V2(215f, -52f), EnemyType.Grunt); put(new V2(215f, 52f), EnemyType.Grunt); } else if (now) { ArenaApp.bwAlt = "flail"; for (int i = 0; i < 6; i++) put(i == 0 ? new V2(190f, 0f) : ArenaApp.BwPlace(i), EnemyType.Grunt); ArenaApp.bwAlt = null; } else for (int i = 0; i < ArenaApp.BwCount; i++) put(ArenaApp.BwPlace(i), EnemyType.Grunt);
+    if (now && !str) { me.PuppetCd = 0f; me.Stats.PuppetRounds = int.Parse(var_("BWROUNDS", "0")); } var far = new List<Enemy>(foes); put(new V2(800f, -370f), EnemyType.Brute); var blows = ArenaApp.bwAlt == null ? null : ArenaApp.BwBlows();
+    float lead = str ? 0.25f : 0.4f, len = str ? 4.15f : now ? 2.8f : show == "grip" ? 3.8f : show == "flail" ? 2.8f : show == "barrage" ? 3.9f : show == "falling" ? 2.6f : 2.5f; int from = q.Length > 2 ? int.Parse(q[2]) : 0, to = q.Length > 3 ? int.Parse(q[3]) : (int)(len * 60f), n = 0, done = 0;
+    float zoom = float.Parse(var_("BWZOOM", str ? "3.6" : show.EndsWith("flail") ? "2.6" : show == "falling" ? "2.3" : show == "clap" ? "2.45" : show == "barrage" ? "2.6" : "2.9"), inv); V2 look = str ? new V2(82f, -20f) : show.EndsWith("flail") ? new V2(24f, -14f) : show == "falling" ? new V2(126f, -56f) : show == "grip" ? new V2(120f, -14f) : show == "barrage" ? new V2(142f, -14f) : new V2(126f, -14f); Input.mousePosition = new Vector3(1275f, 5f, 0f);
     var set = new Action<string, object>((k, v) => typeof(ArenaApp).GetField(k, f2).SetValue(app, v)); var hurt = typeof(Game).GetMethod("HurtEnemy", inst, null, new[] { typeof(Enemy), typeof(float), typeof(int) }, null); var steps = new List<string>(); float clock = -lead - 1f / 60f;
     for (int i = -40; i < to; i++) {
       float t = i / 60f - lead; g.State = MatchState.Fighting; me.InvulnT = Math.Min(me.InvulnT, 0.2f); me.Hp = me.MaxHp; me.Flash = 0f; foreach (var id in g.Enemies.Keys.ToList()) if (!foes.Contains(g.Enemies[id])) g.Enemies.Remove(id);
-      foreach (var e in foes) { e.FireT = 99f; e.Hp = e.MaxHp; }
-      bool fire = str ? t >= 0f && t < 2.75f : now && t > 0.55f && t < 2.4f && i % 11 < 5, alt = now && !str && t >= 0f && t < 0.1f; V2 aimAt = home + new V2(str ? 150f : 180f, 0f);
+      foreach (var e in foes) { e.FireT = 99f; e.Hp = e.MaxHp; if (e.Type == EnemyType.RiotCaptain) { e.StunT = Math.Max(e.StunT, 0.1f); e.Pos = e.Disp = home + new V2(190f, 0f); } }
+      bool fire = str ? t >= 0f && t < 2.75f : false, alt = now && !str && t >= 0f && t < 0.1f; V2 aimAt = home + (str ? new V2(150f, 0f) : now && t > 0.15f ? new V2(160f, show == "todayhammer" ? 0f : 10f) : new V2(190f, 0f));
       HostInput = () => new PlayerInput { AimAt = aimAt, Fire = fire, WeaponAction = alt }; Step(host); g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); me.Pos = me.Disp = home; me.Aim = 0f;
       Time.time += 1f / 60f; Time.unscaledTime += 1f / 60f; Time.deltaTime = Time.unscaledDeltaTime = 1f / 60f; Time.frameCount++;
       if (str) { var e = foes[0]; if (t > 3f || t < 0f) e.Pos += (home + new V2(150f, 0f) - e.Pos) * 0.05f; e.Disp = e.Pos; }

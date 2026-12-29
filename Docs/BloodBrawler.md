@@ -1,7 +1,8 @@
 # Blood Brawler: the Puppet Fists
 
-**Status: built (protocol 573); a rework is proposed at the end (mockups only).** Code `Assets/Scripts/Core/BloodBrawler.cs`, look `Assets/Scripts/Game/BloodBrawlerLook.cs`
-(preview `BONESPEAR=<s> BSAIM=-12 ZOOM=2.2 Tools/Preview/shot.sh x hud`), tests `Tools/SimTest/run.sh 1 30 bloodbrawler`.
+**Status: built (protocol 643).** Rules `Assets/Scripts/Core/BloodBrawler.cs` (the string) and `BloodBrawlerPuppet.cs` (the Alt); look
+`Assets/Scripts/Game/BloodBoxer3D.cs` (preview `Tools/Preview/brawlermock.sh today todayflail todayhammer`) and `BloodBrawlerLook.cs` (from
+above); tests `Tools/SimTest/run.sh 1 30 bloodbrawler`.
 Mockup `Docs/Mockups/puppet-fists.html`. Second rework of the DPS Hemomancer's third weapon (it was the Bone Spear, then the
 Marionette string of Pulse, Reel, Heart Lift and Marrow Burst with Sympathy; the owner found that one weird to play).
 
@@ -10,8 +11,9 @@ Marionette string of Pulse, Reel, Heart Lift and Marrow Burst with Sympathy; the
 - A mid-range "puppet" weapon: two phantom blood fists on strings from your hand perform a melee combo.
 - Fire string, in this order: **Left Jab > Right Cross > Uppercut > Double Rise > Flurry > Grab & Reel > Heart Rip**
   (picked from the mockup's 18 moves).
-- Alt is **Grip & Pound**, on a plain Alt press: pull the enemies in close, stun them, click to punch them in each side
-  until the stun wears off, then push them away.
+- December 2026 rework, picked from clips: the string is thrown by a **Blood Boxer** (same moves, damage and timing), and the Alt is the
+  **Puppet Flail**, in place of Grip & Pound (pull in, stun, punch, shove), whose code is deleted.
+- Puppeteer (Rare card, 2 stacks): one more round before the slam.
 - The defensive guard stance (a 10-move Alt string) was dropped. Its picks, kept for later: Brace > Cross Guard > Orbit
   Ward > Clot Shell > Blood Tithe > Bulwark Wall > Parry Slap > Counter Jab > Palm Push > Riposte Slam.
 
@@ -36,53 +38,37 @@ Marionette string of Pulse, Reel, Heart Lift and Marrow Burst with Sympathy; the
 A full string is 194 damage (more with the airborne bonus) in 2.82 s. Each extra projectile lands every move on one
 more enemy near the mark at 50%.
 
-## Alt: Grip & Pound
+## Alt: Puppet Flail
 
-- Press Alt (4% of your max health, 10 s cooldown): the fists grab the enemy near the cursor and up to 2 more within
-  90 px of it, yank them about 70 px in front of you (the others one on each side) and stun them 2.5 s. Heavies and
-  bosses are stunned and punched but not moved.
-- While they're held, each Fire press punches, left and right in turn: 8 to the held enemy and to the gripped one on
-  that side, a bleed stack every 4th punch. Clicking punches up to about 12 a second; holding Fire, 4.
-- When the stun runs out the fists wind back and shove them all 220 px away for 20 + 3 a punch landed (a full grip of
-  25 punches: 95 each).
-- Puppeteer (Rare card, 2 stacks): the stun lasts 0.5 s longer and the fists grip 1 more enemy.
+- Press Alt (4% of your max health, 10 s cooldown): the claws grab the enemy near the cursor (320 px), yank it in and swing it twice round
+  you, 112 px out. It's harmless and airborne meanwhile. You can walk and aim, not fire.
+- Each enemy in its way is hit once a round: 30, and 12 to the puppet. The first round knocks them along, so the next can hit them again; the last
+  throws them up and out.
+- Then it goes over your head and down where you aim, 60 to 200 px away (short of a wall): 90 to it and to everything within 80 px of there;
+  it's stunned 1 s, the others thrown up. From the press to the slam: 1.62 s, +0.49 s a round of Puppeteer.
+- If it dies on the way, the fists finish the swing and the slam without it.
+- Heavies, bosses and what never moves aren't lifted: both fists hammer them where they stand, 45 at 0.42 s, then 90 and the crater at 0.86 s.
+- A stun, going down or putting the weapon away drops it.
 
-## Look
+## Look (the 3D view)
 
-- The fists hover by you, fly out to hover by the mark while the string is going, and play each move's keyframes (taken
-  from the mockup) relative to it, blending out of wherever they were, so moves flow into each other. They streak when
-  they move fast and rise off their shadows for the uppercuts.
-- Strings sag when slack and pull taut at range, with beads of blood running to the fists.
-- Every hit: a white flash, sparks and blood thrown out the far side; your own hits shake the screen a little and the
-  big ones (uppercuts, Heart Rip, the shove) hold the picture for a moment.
-- The grip: the fists hold the enemy by its sides and punch in from each side, a teal ring empties as the stun runs
-  out, a bead appears for each punch, threads tie the others to it; then the shove's shock ring.
+- While the string is going a horned phantom of blood stands before your target, your twisted vein cords in his back, a beat of blood running down
+  the cord with each punch. He turns, leans and lunges after his leading hand; about a second after the last move he sinks away and the
+  two hands hover by you.
+- The hands open, claw and swell on impact: the Cross corkscrews from behind the shoulder, the Uppercut ploughs the floor, the Flurry leaves
+  ghost fists, Grab & Reel clamps two claws on, the Heart Rip digs out a beating heart and crushes it.
+- Every hit: hoops across the way it went and the blood out of the far side; your own shake the screen, the big ones hold the picture.
+- The flail: claws and cords only, a crescent behind the puppet, a ring where it will land (only on your own screen), a cracked crater.
+- Your own body throws each punch too, spins with the puppet and heaves it over its head.
 
-## Rework (proposal, nothing built)
+## Not picked
 
-Mockups for the owner to pick from; the game is unchanged. `Tools/Preview/brawlermock.sh <show> ...` renders each as a video from the
-real draw code (`Tools/Preview/ShotBrawlerMock.cs`; the new hands and the boxer are `Tools/Blender/weapon_brawler_looks.py`). The numbers
-are first guesses, to tune when one is built.
+Still in `Tools/Preview/ShotBrawlerMock.cs`, for later:
 
-**What's wrong today:** the fists are one clenched model that never opens, turns or winds up; the Uppercut looks like a jab; every
-hit is the same pink bloom over the action; the strings are hairlines; Grip & Pound is 2.5 s of two fists shaking in place. And a bug:
-the shove knocks its victims away at once, but the fists only reach them 0.23 s later (`BfPushFx` × 0.42), so they fly off untouched.
-
-**The string's animations** (same moves, damage and timing):
-
-| Show | Look |
+| Show | What |
 |---|---|
-| `heavy` | **Heavy Fists**: hands that open, claw, twist and swell on impact. The Cross corkscrews from behind your shoulder, the Uppercut ploughs the floor and rises past its victim, the Flurry leaves a storm of ghost fists, Grab & Reel clamps two claws on, Heart Rip digs out a beating heart and crushes it. Twisted vein cords that pulse with each punch |
-| `boxer` | **Blood Boxer**: the same hands on a horned phantom that fights for you: he lunges, twists and leans with each punch, your cords in his back |
-
-**The Alt** (one replaces, or stays as, Grip & Pound; 4% health and 10 s cooldown unless said):
-
-| Show | Alt | Proposed numbers |
-|---|---|---|
-| `grip` | **Grip & Pound, redone**: claws scoop them into one bunch hung in a noose, wide hooks from each side, then both hands lock and swing them away; they leave when hit | As today: up to 3, stunned 2.5 s, 8 a punch, 20 + 3 a punch landed, 220 px |
-| `flail` | **Puppet Flail**: grab one, swing it twice round you, slam it where you aim | 30 to each it hits (about 110 px round you), 90 and an 80 px crater; a heavy or boss is hit twice where it stands |
-| `barrage` | **Crimson Barrage**: hold; eight fists hammer a cone, let go for one giant straight | 25 hits a second at 6, 2% health a second, up to 2 s; the straight 45 and 130 px; cooldown 8 s |
-| `falling` | **Falling Fist**: both hands fuse over the cursor into one huge fist and drop | 95 px, lands after 0.95 s, 85, thrown up; cooldown 9 s |
-| `clap` | **Blood Clap**: two giant palms sweep the crowd together and crush it | 125 × 200 px, lands after 0.66 s, 55, stunned 1 s and left bunched up for the string |
-
-Whichever is picked, the shove's timing gets fixed. Heavies and bosses take the hits but aren't moved.
+| `heavy` | **Heavy Fists**: the same hands without the boxer |
+| `grip` | **Grip & Pound, redone**: claws scoop up to 3 into a noose, wide hooks from each side, then both hands swing them away |
+| `barrage` | **Crimson Barrage**: hold; eight fists hammer a cone, let go for one giant straight |
+| `falling` | **Falling Fist**: both hands fuse over the cursor into one huge fist and drop |
+| `clap` | **Blood Clap**: two giant palms sweep the crowd together and crush it |

@@ -1,6 +1,5 @@
-"""Mockup parts for the Blood Brawler's rework (Docs/BloodBrawler.md, "Rework"; drawn by Tools/Preview/ShotBrawlerMock.cs): the phantom hand open and
-clawed, to go with the game's PhantomFist, and the blood boxer (his bust, his arms' lengths, his horned head).
-  python weapon_brawler_looks.py <folder>   (needs `bpy`)  -> <folder>/WeaponsBrawler.bytes"""
+"""What the Blood Brawler throws in the 3D view (Assets/Scripts/Game/BloodBoxer3D.cs): the phantom hand closed, open and clawed, and the blood boxer
+(his bust, his arms' lengths, his horned head). `Tools/Blender/build.sh weapons Brawler` writes Assets/Resources/Models/WeaponsBrawler.bytes."""
 import os, sys
 from weapon_hemomancer import *
 
@@ -53,7 +52,3 @@ def limb(r0, r1, belly, m, band=False):
 
 
 def parts(): return dict(PhantomPalm=hand(0.10, 0.16, 0.95, -0.12), PhantomClaw=hand(0.52, 0.10, 0.75, -0.25), BoxerBust=bust(), BoxerHead=head(), BoxerUpper=limb(5.6, 4.6, 6.4, BLOOD), BoxerFore=limb(4.8, 4.8, 6.2, BLOOD, True))
-
-
-if __name__ == '__main__':
-    os.makedirs(sys.argv[1], exist_ok=True); from weapon_kit import write_weapons; write_weapons(sys.argv[1], 'Brawler', parts)

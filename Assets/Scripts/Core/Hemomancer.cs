@@ -109,7 +109,7 @@ namespace Arena
                 case WeaponId.HeartFlail:
                     break;  // never a volley: HfTrigger and TickHeartFlail swing and spin it (HeartFlail.cs)
                 case WeaponId.BloodBrawler:
-                    FireBloodBrawler(p, dmg, extra);  // the Puppet Fists' string, or a Grip & Pound punch (BloodBrawler.cs)
+                    FireBloodBrawler(p, dmg, extra);  // the Puppet Fists' string (BloodBrawler.cs)
                     break;
             }
         }
@@ -335,8 +335,8 @@ namespace Arena
             return best;
         }
 
-        /// Implosion only fires with an enemy under the cursor, the Blood Brawler with one near it (or while gripping); otherwise holding fire waits (and keeps the cooldown).
-        bool ImplodeReady(Player p) => p.Weapon.Id == WeaponId.BloodBrawler ? p.GripT > 0f || BfTarget(p, p.AimAt) != null  // (the Blood Brawler's string, or a punch while gripping: BloodBrawler.cs)
+        /// Implosion only fires with an enemy under the cursor, the Blood Brawler with one near it; otherwise holding fire waits (and keeps the cooldown).
+        bool ImplodeReady(Player p) => p.Weapon.Id == WeaponId.BloodBrawler ? BfTarget(p, p.AimAt) != null  // (BloodBrawler.cs)
             : p.Weapon.Id != WeaponId.Implosion || ImplodeTarget(p, p.AimAt) != null;
 
         void HitImplode(Player p, Enemy e, float dmg)
@@ -690,7 +690,7 @@ namespace Arena
                 Desc = "Primary Fire: Click an enemy again and again to collapse its blood, each click harder; the 5th implodes it, pulling enemies in and blasting them.\n\nAlternative Fire: Burst its blood out as thorns that cut it and the enemies round it. Each Implosion click gives a charge back.",
                 Sound = Sfx.ImplodeSqueeze, AreaDesc = "the implosion's blast reaches 25% farther" },
             new WeaponDef { Id = WeaponId.BloodBrawler, Range = (g, p, w, x) => p.Def.BodyR + w.Reach * p.Stats.ShotSpeedMult, BotAlt = BloodBrawlerBotAlt, Kit = Kit.Hemomancer, Role = Role.Dps, Choice = 2, Damage = 15f, Reach = 320f, ExtraDesc = "+1 echo: every move also lands on the next enemy nearest the mark (50% damage)", Name = "Blood Brawler", FireInterval = 0.22f,
-                Desc = "Primary Fire: Two blood fists on strings beat an enemy at mid range with a seven-move string.\n\nAlternative Fire: Grip & Pound: yank enemies in and stun them, punch them with every click, then shove them away.",
+                Desc = "Primary Fire: A phantom boxer of blood on your strings beats an enemy at mid range with a seven-move string.\n\nAlternative Fire: Puppet Flail: grab an enemy, swing it round you into the others, then slam it down where you aim. One too heavy to lift is hammered instead.",
                 Sound = Sfx.BrawlerJab },
             new WeaponDef { Id = WeaponId.EmbolusSpears, Range = (g, p, w, x) => EsRange, BotAlt = EmbolusSpearsBotAlt, Kit = Kit.Hemomancer, Role = Role.Dps, Choice = 3, Speed = Game.EsSpeed, Damage = 42f, ExtraDesc = "+20% spear and blast damage", Name = "Embolus Spears", FireInterval = 0.25f, BotRange = 600f,
                 Desc = "Primary Fire: Throw a spear from each hand that pierces everything, then recall them to get health back.\n\nAlternative Fire: Burst the spears where they are.",
@@ -749,8 +749,8 @@ namespace Arena
                 Apply = s => { s.HemoHitCut += 1; s.HemoRadiusMult += 0.3f; } },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Implosion }, MaxStacks = 2, Name = "Event Horizon", Desc = "Implosion pulls enemies in from 30% farther, and its implosion hits 40% harder",
                 Apply = s => { s.ImplodeReachMult += 0.3f; s.ImplodeDmgMult += 0.4f; } },
-            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.BloodBrawler }, MaxStacks = 2, Name = "Puppeteer", Desc = "The Blood Brawler's Grip & Pound stuns 0.5 s longer and grips 1 more enemy",
-                Apply = s => { s.GripStunBonus += 0.5f; s.GripBonus += 1; } },
+            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.BloodBrawler }, MaxStacks = 2, Name = "Puppeteer", Desc = "The Blood Brawler's Puppet Flail swings one more round before the slam",
+                Apply = s => { s.PuppetRounds += 1; } },
         };
 
         /// The Hemomancer's abilities and ultimates: every 1st ability costs health. (Upgrades.Abilities gathers every class's list.)
@@ -1014,7 +1014,7 @@ namespace Arena
                     p.UltT = 0f;
             TickReels(dt);  // Exsanguinate.cs
             TickBloodLash(dt);  // BloodLash.cs: chains, Reap, Martyr's Leash
-            TickBloodBrawler(dt);  // BloodBrawler.cs: the string, the mark, Grip & Pound
+            TickBloodBrawler(dt);  // BloodBrawler.cs: the string, the mark, the Puppet Flail
             TickImplosion(dt);  // Implosion.cs: Collapse holding and dropping, the falls and blasts
             TickThornBloom(dt);  // ThornBloom.cs: needles and tendrils landing
             TickBloodTotems(dt);  // BloodTotem.cs: the veins slow (and, mastered, drain) what they hold

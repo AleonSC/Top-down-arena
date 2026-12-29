@@ -3,19 +3,14 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Blood Brawler's look, the Puppet Fists (Core/BloodBrawler.cs; mockup Docs/Mockups/puppet-fists.html).
-    ///   - Two phantom blood fists on strings from the held hand (DrawBsFists, every frame for each player holding it): they
+    /// The Blood Brawler's look, the Puppet Fists (Core/BloodBrawler.cs; its Alt, the Puppet Flail: BloodBrawlerPuppet.cs).
+    ///   - In the 3D view a blood boxer throws them and the claws swing the puppet: DrawBloodBoxer (BloodBoxer3D.cs).
+    ///   - From above, two phantom blood fists on strings from the held hand (DrawBsFists, every frame for each player holding it): they
     ///     hover by you, fly out to hover by the marked enemy while the string is going, and play each move's keyframes
     ///     (BfPose, from the newest FxKind.BsBlow: the move's step and age) relative to it, blending out of wherever they were
-    ///     so one move flows into the next. They leave a streak when they move fast, rise off their shadows for the Uppercut
-    ///     and Double Rise, and plunge into it for the Heart Rip. The strings sag when slack and pull taut at range, with
-    ///     beads of blood running out to the fists; the mark is three bone ticks circling the enemy.
-    ///   - Grip & Pound (`Player.GripT`, `GripSrc`, `GripBound`, `GripN`): the fists hold the gripped enemy by its sides and
-    ///     punch in from each side with each press (codes 21/22); a ring round it empties as the stun runs out, threads tie
-    ///     the others to it; then the fists wind back and drive it all away (code 31).
-    ///   - Each hit (DrawBsBlowFx, from the fx's age): a white flash, sparks and blood thrown out the far side; your own hits
-    ///     shake the screen a little and the big ones hold the picture for a moment. Enemies thrown up ride above their
-    ///     shadows (LiftOf, LaunchLook.cs).
+    ///     so one move flows into the next; through the Puppet Flail they hold the puppet's sides. The strings sag when slack and pull taut at
+    ///     range; the mark is three bone ticks circling the enemy (DrawBsMark). Each hit there: DrawBsBlowFx, from the fx's age.
+    ///   - Both: your own hits shake the screen a little and the big ones hold the picture for a moment (FeelBsHits); the held hand (BsHandPose).
     public partial class ArenaApp
     {
         static readonly Rgba BsDark = Hx(0x5a0610), BsRedC = Hx(0xe0283e), BsBright = Hx(0xff5a6a), BsHot = Hx(0xffd8dc);
@@ -123,6 +118,8 @@ namespace Arena
             public float Up;  // the 3D view: how high what they're on is off the floor
             public Effect Move;
             public readonly V2[] TrailL = new V2[4], TrailR = new V2[4];
+            public BxState Boxer;     // the 3D view's (BloodBoxer3D.cs)
+            public BfPuppet Puppet;   // the Puppet Flail it's in (BfCarry)
         }
 
         readonly Dictionary<int, BfFists> bfFists = new Dictionary<int, BfFists>();
@@ -163,7 +160,7 @@ namespace Arena
         /// Where an enemy is drawn (thrown in the air: from above, further up the screen; the 3D view lifts it off the floor, PvAloft).
         V2 BsBody(Enemy e) => Pv3D ? e.Disp : e.Disp - new V2(0f, LiftOf(e));
 
-        /// Called each frame for each player holding the Blood Brawler: the fists, their strings, the mark and the grip.
+        /// Called each frame for each player holding the Blood Brawler: the fists, their strings and the mark.
         void DrawBsFists(Player p, float t)
         {
             if (p.Downed || p.Weapon.Id != WeaponId.BloodBrawler)
@@ -179,11 +176,13 @@ namespace Arena
             V2 hand = BsHand(p), aim = V2.FromAngle(p.Aim);
             bool mine = p.Id == game.MyId;
             FeelBsHits(p, dt, mine);
+            if (DrawBloodBoxer(p, st, t))
+                return;
 
             Enemy mark = null, held = null;
             if (p.BsTarget != 0 && p.BsT > 0f && game.Enemies.TryGetValue(p.BsTarget, out var m0) && m0.Hp > 0f)
                 mark = m0;
-            if (p.GripT > 0f && game.Enemies.TryGetValue(p.GripSrc, out var h0) && h0.Hp > 0f)
+            if (p.PuppetT > Game.PuppetGrab && game.Enemies.TryGetValue(p.PuppetSrc, out var h0) && h0.Hp > 0f)
                 held = h0;
 
             // what the fists want to do this frame
@@ -191,8 +190,7 @@ namespace Arena
             float wsl = 1f, wsr = 1f, rate = 14f;
             bool direct = false;
             float bob = Mathf.Sin(t * 3f + p.Id) * 2.5f;
-            var push = BfLatest(p, Game.BfCodePush, Game.BfCodePush);
-            var move = held == null ? BfLatest(p, 1, Game.BfSteps) : null;
+            var move = held == null && p.PuppetT <= 0f ? BfLatest(p, 1, Game.BfSteps) : null;
             Enemy moveOn = null;
             int step = move != null ? BfCode(move) : 0;
             float u = 0f;
@@ -205,37 +203,11 @@ namespace Arena
             if (held != null)
             {
                 V2 c = BsBody(held), d = (c - hand).Normalized(), n = BsRight(d);
-                float r = held.Radius;
-                var pl = BfLatest(p, Game.BfCodePunchL, Game.BfCodePunchL);
-                var pr = BfLatest(p, Game.BfCodePunchR, Game.BfCodePunchR);
-                float fl = pl != null && pl.T < 0.13f ? BfPoke(pl.T / 0.13f, 0.35f) : 0f;
-                float fr = pr != null && pr.T < 0.13f ? BfPoke(pr.T / 0.13f, 0.35f) : 0f;
-                wl = c - d * 2f - n * Mathf.Lerp(r + 22f, r * 0.45f, fl);
-                wr = c - d * 2f + n * Mathf.Lerp(r + 22f, r * 0.45f, fr);
-                wsl = 1f + 0.15f * fl;
-                wsr = 1f + 0.15f * fr;
-                rate = 40f;
-                direct = fl > 0f || fr > 0f;
-            }
-            else if (push != null && push.T < Game.BfPushFx && game.Enemies.TryGetValue((int)push.Pos2.X, out var pe))
-            {
-                V2 c = pe.Disp, d = (c - hand).Normalized(), n = BsRight(d);
-                float k = push.T / Game.BfPushFx;
-                if (k < 0.42f)  // wind back to you...
-                {
-                    wl = hand + d * 22f - n * 30f;
-                    wr = hand + d * 22f + n * 30f;
-                    rate = 30f;
-                }
-                else  // ...and drive it away
-                {
-                    float f = BfEase(2, BfSeg(k, 0.42f, 0.52f));
-                    wl = V2.Lerp(hand + d * 22f - n * 30f, c - d * (pe.Radius + 4f) - n * 10f, f);
-                    wr = V2.Lerp(hand + d * 22f + n * 30f, c - d * (pe.Radius + 4f) + n * 10f, f);
-                    wsl = wsr = 1f + 0.3f * f;
-                    direct = k < 0.6f;
-                    rate = 20f;
-                }
+                float r = held.Radius * 0.6f;
+                wl = c - d * 2f - n * r;
+                wr = c - d * 2f + n * r;
+                wsl = wsr = 1.2f;
+                direct = true;
             }
             else if (move != null)
             {
@@ -309,40 +281,8 @@ namespace Arena
                     st.TrailR[i] = st.R;
                 }
 
-            // the grip: the stun running out round the held one, threads to the others
-            if (held != null)
-            {
-                V2 c = BsBody(held);
-                float left = Mathf.Clamp01(p.GripT / Game.GripStun);
-                IndRing(c, held.Radius + 16f, 3f, BsClot.WithAlpha(0.25f), 3f, BsClot.WithAlpha(0.9f), left, 36);
-                for (int i = 0; i < Mathf.Min(p.GripN, 40); i++)  // a bead round it for each punch
-                {
-                    V2 bp = c + V2.FromAngle(-MathX.Pi / 2f + i * MathX.Tau / 40f) * (held.Radius + 23f);
-                    Circle(bp, 1.6f, BsBright.WithAlpha(0.9f), 6);
-                }
-                foreach (int id in p.GripBound)
-                    if (game.Enemies.TryGetValue(id, out var o) && o.Hp > 0f)
-                    {
-                        V2 op = BsBody(o), dd = op - c;
-                        int nseg = Mathf.Max(4, (int)(dd.Length / 10f));
-                        for (int i = 0; i < nseg; i += 2)
-                            Line(c + dd * ((float)i / nseg), c + dd * ((float)(i + 1) / nseg), 1.6f, BsRedC.WithAlpha(0.75f));
-                        Arc(op, o.Radius + 6f, 1.6f, BsClot.WithAlpha(0.7f), 24, t * 1.5f + id, MathX.Tau * 0.75f);
-                    }
-            }
-            else if (mark != null)  // the mark: three bone ticks circling it
-            {
-                V2 to = BsBody(mark);
-                float alpha = Mathf.Clamp01(p.BsT / 0.4f), R = mark.Radius + 9f;
-                for (int i = 0; i < 3; i++)
-                {
-                    float a = t * 1.8f + i * MathX.Tau / 3f;
-                    Arc(to, R, 2f, BsBoneC.WithAlpha(0.9f * alpha), 8, a, 0.6f);
-                    V2 dir = V2.FromAngle(a + 0.3f), tip = to + dir * (R + 7f), bb = to + dir * (R + 1.5f);
-                    SetColor(BsBoneC.WithAlpha(alpha));
-                    Tri(tip, bb + dir.Orthogonal() * 2.6f, bb - dir.Orthogonal() * 2.6f);
-                }
-            }
+            if (mark != null && held == null)
+                DrawBsMark(BsBody(mark), mark.Radius, Mathf.Clamp01(p.BsT / 0.4f), t);
 
             // the strings, then the fists
             V2 side = BsRight(aim);
@@ -361,6 +301,20 @@ namespace Arena
             wpMirror = false;
             BfDrawFist(st.R, st.SR, st.Up, st.TrailR, face, rim);
             EfLevel(EfHand);
+        }
+
+        /// The mark: three bone ticks circling it.
+        void DrawBsMark(V2 to, float r, float alpha, float t)
+        {
+            float R = r + 9f;
+            for (int i = 0; i < 3; i++)
+            {
+                float a = t * 1.8f + i * MathX.Tau / 3f;
+                Arc(to, R, 2f, BsBoneC.WithAlpha(0.9f * alpha), 8, a, 0.6f);
+                V2 dir = V2.FromAngle(a + 0.3f), tip = to + dir * (R + 7f), bb = to + dir * (R + 1.5f);
+                SetColor(BsBoneC.WithAlpha(alpha));
+                Tri(tip, bb + dir.Orthogonal() * 2.6f, bb - dir.Orthogonal() * 2.6f);
+            }
         }
 
         /// A string from the hand to a fist: it sags when slack and pulls taut at range, with beads of blood running out along it.
@@ -493,27 +447,12 @@ namespace Arena
                     if (code >= 10)
                         big *= 0.5f;
                 }
-                else if (code == Game.BfCodePunchL || code == Game.BfCodePunchR)
-                {
-                    if (was < Game.BfPunchHit && fx.T >= Game.BfPunchHit)
-                    {
-                        n = 1;
-                        big = 0.18f;
-                    }
-                }
-                else if (code == Game.BfCodePush)
-                {
-                    float h = Game.BfPushFx * 0.42f;
-                    if (was < h && fx.T >= h)
-                    {
-                        n = 1;
-                        big = 0.8f;
-                    }
-                }
-                else if (code == Game.BfCodeGrab && was < 0.02f && fx.T >= 0.02f)
+                else if (code >= Game.BfCodeBash && was < 0.01f && fx.T >= 0.01f)  // the flail: the grab, something swung into, the hammer, the crater
                 {
                     n = 1;
-                    big = 0.3f;
+                    big = code == Game.BfCodeCrash ? 0.9f : code == Game.BfCodePound ? 0.6f : 0.3f;
+                    if (code == Game.BfCodeCrash)
+                        at = fx.Pos;
                 }
                 if (n == 0)
                     continue;
@@ -541,9 +480,11 @@ namespace Arena
             bfLive.Clear();
         }
 
-        /// FxKind.BsBlow: a move's impacts, a punch, the grab or the shove on one enemy, from its age.
+        /// FxKind.BsBlow from above: a move's impacts, the grab, what the puppet hits and its crater, from its age.
         void DrawBsBlowFx(Effect fx)
         {
+            if (BxHas)
+                return;  // (the 3D view: BxBlows, BloodBoxer3D.cs)
             int code = BfCode(fx), step = code % 10;
             bool echo = code >= 10 && code < 20;
             float s = echo ? 0.7f : 1f, al = echo ? 0.7f : 1f;
@@ -564,7 +505,9 @@ namespace Arena
             float seed = fx.Pos.X * 0.37f + fx.Pos.Y * 0.71f + code;
             if (code == Game.BfCodeGrab)  // the grab: the threads snap taut and chevrons run back to you
             {
-                float k = Mathf.Clamp01(fx.T / Game.BfGrabFx);
+                float k = Mathf.Clamp01(fx.T / 0.35f);
+                if (k >= 1f)
+                    return;
                 Line(from, at, 3.5f * (1f - k) + 1f, BsHot.WithAlpha(0.7f * (1f - k)));
                 for (int i = 0; i < 4; i++)
                 {
@@ -576,31 +519,20 @@ namespace Arena
                 Arc(at, r + 18f - 10f * k, 2.5f, BsClot.WithAlpha(1f - k), 24);
                 return;
             }
-            if (code == Game.BfCodePush)  // the shove: a shock ring and a crown of blood
+            if (code == Game.BfCodeCrash)  // the crater: a shock ring and a crown of blood
             {
-                float h = Game.BfPushFx * 0.42f, a = fx.T - h;
-                if (a < 0f)
-                    return;
-                float k = Mathf.Clamp01(a / (Game.BfPushFx - h));
-                if (a < 0.06f)
-                    Circle(at, r + 14f, BsHot.WithAlpha(0.85f * (1f - a / 0.06f)), 20);
-                Circle(at, r + 50f * BsEase(k), BsDark.WithAlpha(0.45f * (1f - k)), 28);
-                Arc(at, r + 56f * BsEase(k), 5f * (1f - k) + 1f, BsBright.WithAlpha(1f - k), 32);
+                at = fx.Pos;
+                float k = Mathf.Clamp01(fx.T / 0.6f), R = Game.PuppetCrater;
+                Circle(at, R * BsEase(k), BsDark.WithAlpha(0.45f * (1f - k)), 28);
+                Arc(at, R * BsEase(k), 5f * (1f - k) + 1f, BsBright.WithAlpha(1f - k), 32);
                 for (int i = 0; i < 12; i++)
-                {
-                    float ang = Mathf.Atan2(dir.Y, dir.X) + (BsHash(seed + i) - 0.5f) * 1.6f;
-                    V2 dp = at + V2.FromAngle(ang) * (r + 70f * BsHash(seed + i * 2.1f) * BsEase(k));
-                    Circle(dp, 2.6f * (1f - 0.6f * k), BsRedC.WithAlpha(1f - k), 8);
-                }
+                    Circle(at + V2.FromAngle(i * MathX.Tau / 12f + seed) * (R * (0.4f + 0.9f * BsHash(seed + i * 2.1f)) * BsEase(k)), 2.6f * (1f - 0.6f * k), BsRedC.WithAlpha(1f - k), 8);
                 return;
             }
-            if (code == Game.BfCodePunchL || code == Game.BfCodePunchR)
+            if (code == Game.BfCodeBash || code == Game.BfCodePound)
             {
-                float a = fx.T - Game.BfPunchHit;
-                if (a < 0f || a > 0.25f)
-                    return;
-                V2 sideDir = n * (code == Game.BfCodePunchL ? -1f : 1f);
-                BfImpact(at - sideDir * (r * 0.5f), -sideDir, a / 0.25f, seed, 0.8f, 1f);
+                if (fx.T < 0.25f)
+                    BfImpact(at, dir, fx.T / 0.25f, seed, code == Game.BfCodePound ? 1.4f : 1f, 1f);
                 return;
             }
             if (step < 1 || step > Game.BfSteps)
@@ -657,37 +589,17 @@ namespace Arena
         static readonly Rgba BsSkin = Hx(0x7a3a36), BsSkinDark = Hx(0x2a080b), BsCut = Hx(0x1e0306);
         float bsCurl, bsSpread = 1f;  // the hand's pose for DrawBsHand: fingers curled into a fist (0-1), and how wide they spread
 
-        /// The model's right hand with the Blood Brawler (CharacterModels.cs): it works the strings, jerking with each move,
-        /// clenched into a fist through a grip, and flung open for the shove.
+        /// The model's right hand with the Blood Brawler (CharacterModels.cs): it works the strings, jerking with each move, clenched through a
+        /// Puppet Flail.
         void BsHandPose(Player p, ref float rhx, ref float rhy)
         {
             bsCurl = 0f;
             bsSpread = 1f;
             if (p.Downed)
                 return;
-            if (p.GripT > 0f)
+            if (p.PuppetT > 0f)
             {
                 bsCurl = 0.85f;
-                var pn = BfLatest(p, Game.BfCodePunchL, Game.BfCodePunchR);
-                if (pn != null && pn.T < 0.13f)
-                    rhx += 4f * Mathf.Sin(MathX.Pi * pn.T / 0.13f);
-                return;
-            }
-            var push = BfLatest(p, Game.BfCodePush, Game.BfCodePush);
-            if (push != null && push.T < Game.BfPushFx)
-            {
-                float k = push.T / Game.BfPushFx;
-                if (k < 0.42f)
-                {
-                    rhx -= 6f * (k / 0.42f);
-                    bsCurl = 1f;
-                }
-                else
-                {
-                    float f = 1f - BfSeg(k, 0.42f, 1f);
-                    rhx += 8f * f;
-                    bsSpread = 1f + 0.6f * f;
-                }
                 return;
             }
             var last = BfLatest(p, 1, Game.BfSteps);

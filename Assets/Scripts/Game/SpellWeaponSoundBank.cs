@@ -4,7 +4,7 @@ namespace Arena
     ///   Hemomancer   GoreMortarLob (a wet thoomp and a gloop rising), LeechGrab / LeechDrain (a lash that latches with a suck; a slurping gurgle
     ///                while held), SanguineOrbCast (a lub-dub and a thick swirl), VeinTetherHum / VeinTetherDrain (a taut throbbing drone; wetter
     ///                while it drains), NeedleReach / NeedleSpray (a sinew stretching out; a hissing fan of flechettes), ImplodeSqueeze /
-    ///                ImplodeBlast (a wet crunch; an in-rush to a crushing thud), BrawlerJab / BrawlerFinisher / BrawlerGrip (meaty slaps on
+    ///                ImplodeBlast (a wet crunch; an in-rush to a crushing thud), BrawlerJab / BrawlerFinisher / BrawlerGrab / BrawlerCrash (meaty slaps on
     ///                a string; a two-fisted smash; strings snapping out and a yank).
     ///   Arcanist     ShardFling (a glassy whirr and ping), GlyphScribe / GlyphBrand (a quick scribble and chime; a sizzling seal),
     ///                RiftOrbLob / RiftOrbCollapse (a hollow warbling whoom; an in-rush to a deep gold thump), GrimoireBolt / GrimoireArc /
@@ -22,7 +22,7 @@ namespace Arena
         /// This bank's sounds on the Weapons volume (Categories, SoundBank.cs); everything else here is on Effects.
         static Sfx[] SpellWeaponsVolume() => new Sfx[] {
             Sfx.GoreMortarLob, Sfx.LeechGrab, Sfx.LeechDrain, Sfx.SanguineOrbCast, Sfx.VeinTetherHum, Sfx.VeinTetherDrain, Sfx.NeedleReach,
-            Sfx.NeedleSpray, Sfx.ImplodeSqueeze, Sfx.ImplodeBlast, Sfx.BrawlerJab, Sfx.BrawlerFinisher, Sfx.BrawlerGrip, Sfx.ShardFling,
+            Sfx.NeedleSpray, Sfx.ImplodeSqueeze, Sfx.ImplodeBlast, Sfx.BrawlerJab, Sfx.BrawlerFinisher, Sfx.BrawlerGrab, Sfx.BrawlerCrash, Sfx.ShardFling,
             Sfx.GlyphScribe, Sfx.GlyphBrand, Sfx.RiftOrbLob, Sfx.RiftOrbCollapse, Sfx.GrimoireBolt, Sfx.GrimoireArc, Sfx.GrimoireNova, Sfx.WispSend, Sfx.WyvernRoar, Sfx.WyvernBreath,
             Sfx.IceShardsForm, Sfx.IceShardsLaunch, Sfx.HammerHurl, Sfx.HammerThunder, Sfx.ChainLightCone, Sfx.ChainLightArc, Sfx.NimbusBolt,
             Sfx.StaticBuzz, Sfx.StaticCrackle, Sfx.EarthballHurl, Sfx.WaterballLob, Sfx.WaterballBurst };
@@ -98,7 +98,7 @@ namespace Arena
                 Delay(Tone(0.25f, S, 600f, 200f, 0.35f, noise: 1f, lowpass: 0.2f, attack: 0.001f, decay: 2.5f), 0.4f),
                 Delay(Plips(0.4f, 6, 0.1f, 200f, 450f), 0.42f)), 0.2f), 0.6f), 0.2f);
 
-            // Blood Brawler: meaty slaps with the puppet string's twang; the last move a two-fisted smash; the grip strings snapping out and a yank.
+            // Blood Brawler: meaty slaps with the puppet string's twang; the last move a two-fisted smash; the grab strings snapping out and a yank; the Puppet Flail's slam a body through the floor.
             Set(Sfx.BrawlerJab, Takes(4, () => Finish(Mix(
                 Tone(0.09f, S, SwRand(140f, 180f), 70f, 0.9f, noise: 0.3f, lowpass: 0.25f, attack: 0.001f, decay: 3f),
                 Tone(0.05f, S, 2500f, 900f, 0.25f, noise: 1f, lowpass: 0.5f, attack: 0.001f, decay: 3f),
@@ -108,10 +108,15 @@ namespace Arena
                 Delay(Tone(0.3f, S, 110f, 40f, 1f, noise: 0.25f, lowpass: 0.2f, attack: 0.001f, decay: 2.4f), 0.12f),
                 Delay(Tone(0.15f, S, 1800f, 400f, 0.35f, noise: 1f, lowpass: 0.35f, attack: 0.001f, decay: 3f), 0.12f),
                 Delay(Plips(0.35f, 6, 0.12f, 220f, 520f), 0.15f)), 0.2f), 0.6f), 0.15f);
-            Set(Sfx.BrawlerGrip, Finish(Mix(
+            Set(Sfx.BrawlerGrab, Finish(Mix(
                 Tremolo(Tone(0.25f, T, 300f, 900f, 0.2f, attack: 0.005f, decay: 1.5f), 45f, 0.5f),
                 Delay(Tone(0.2f, S, 140f, 260f, 0.6f, noise: 0.3f, lowpass: 0.15f, attack: 0.003f, decay: 2.2f), 0.12f),
                 Delay(Tone(0.08f, S, 160f, 70f, 0.7f, lowpass: 0.3f, attack: 0.001f, decay: 3f), 0.25f)), 0.5f), 0.2f);
+            Set(Sfx.BrawlerCrash, Finish(Room(Mix(
+                Tone(0.55f, S, 95f, 30f, 1f, noise: 0.2f, lowpass: 0.18f, attack: 0.001f, decay: 2.2f),
+                Tone(0.12f, S, 1500f, 300f, 0.5f, noise: 1f, lowpass: 0.35f, attack: 0.001f, decay: 3f),
+                Delay(Tone(0.4f, S, 260f, 90f, 0.3f, noise: 1f, lowpass: 0.12f, attack: 0.004f, decay: 1.8f), 0.05f),
+                Delay(Plips(0.4f, 9, 0.12f, 180f, 460f), 0.1f)), 0.25f), 0.75f), 0.2f);
 
             // --- Arcanist -----------------------------------------------------------------------------------
 
