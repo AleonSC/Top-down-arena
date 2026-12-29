@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Arena
 {
     /// The profile's Look tab (a page of the full-screen profile, ProfileScreen.cs), in the Game Mode page's CRT look
-    /// (ModePageUi.cs): one glass panel with a header band; the nine slots (the last, Reactive floor design, ReactiveFloorUi.cs) as a numbered list on the left, you in a
+    /// (ModePageUi.cs): one glass panel with a header band; the eight slots (and Reactive floor design, ReactiveFloorUi.cs, while there is a 2D game) as a numbered list on the left, you in a
     /// scope in the middle (your background, name in its effect, title) with the open slot's choices as cards under it, and
     /// your lobby card, the slot's records and its note in the sidebar, the columns split by the ticked rails. Hover a card to
     /// try it on, click an unlocked one to equip it. The Weapon skin slot shows your weapon in the scope, its skins under it,
@@ -14,7 +14,8 @@ namespace Arena
         int hangarScrollFor = -1;   // the slot hangarScroll belongs to
         int skinScroll;             // the Weapon skin chooser's first card
 
-        static readonly int[] HbOrder = { 0, 3, 4, 2, 1, 5, 6, SkinSection, FloorSection };  // your card and menus, then the arena (the floor: ReactiveFloorUi.cs)
+        /// Your card and menus, then the arena. The floor (ReactiveFloorUi.cs) only shows in Top-down: hidden while that is retired (`Flat2D`).
+        static readonly int[] HbOrder = Flat2D ? new[] { 0, 3, 4, 2, 1, 5, 6, SkinSection, FloorSection } : new[] { 0, 3, 4, 2, 1, 5, 6, SkinSection };
 
         // The panel and its columns (the Game Mode page's sizes).
         static Rect HbPanel => new Rect(PartyX, ModePageTop, W - 2f * PartyX, ModePageBottom - ModePageTop);

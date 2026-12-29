@@ -2,12 +2,18 @@
 
 **First person is retired** (the owner, Dec 24): out of F8's cycle and Settings, its code kept in `Views/FirstPerson/`, nothing new built for it. Steps 5 and 6 below are history.
 
+**Top-down (the 2D game) is retired for now** (the owner, Dec 29), to come back later: the new combos are built round body moves and
+height it can't show. `Flat2D` in `Game/Views/ViewMode.cs` is the one switch: false hides F8's Top-down and the main menu's 3D DESK switch to the
+flat machine (`Docs/DeskMenu3D.md`), and Profile > Look > Reactive floor design, which only shows in Top-down; true brings them all back with each player's old choices. Nothing new is built for it. Its drawing stays in
+use: the 3D view lays it on the floor, and it shows with you off the field. To do when it comes back: a flat look for what was only made in 3D
+since (the body moves, being up in the air).
+
 Status: **step 5 first pass built** (Nov 30): the seam (`Game/Views/ViewMode.cs`), the projection, first person and the 3D
 view in their folders, `Tools/Views/hooks.sh`, the 3D view's polish, the first real models (the Engineer; every class as a
 figure), and first person's first playability fixes; the Soldier as a full 3D model with its twelve guns (Dec 9, `Models/Soldier3D.cs`,
 the sample for every class and weapon); the Holo player model for every class behind Settings → Gameplay → Holo models, a test (Dec 9, `Models/Holo3D.cs`, picked from the digital mockups in `Tools/Preview/ShotDigitalMock.cs`). Dec 12 audit fixes built (see step 5). Next: enemy and boss models (the owner picked both, from preview sheets), the other classes' models, step 6.
 
-**The 3D view is the default** (the owner, Dec 25), and the menus' previews stand up with it (step 5, "Menu previews"). F8 still goes to Top-down.
+**The 3D view is the default** (the owner, Dec 25), and the menus' previews stand up with it (step 5, "Menu previews").
 
 How the 3D view is drawn on the graphics card: `Docs/ViewGpu.md`.
 
@@ -211,7 +217,7 @@ Opera stage, Sun and moon temple, Basalt deep, Graveyard, Event horizon, Storm c
 - **Meters, charges and marks** (Dec 27): everything a weapon shows round you or where it will land stands too, from the kit in `Models/Indicators.cs`. Use it for a new weapon:
   `IndRing` (a ring filling: a charge, a cooldown), `IndGauge` (a meter behind you), `IndGem` (a pip) and `IndOver` (a row of them over the health bar), `IndWall` (round where it lands), `IndCone`,
   `IndHold` (brackets on a target), `IndLob` (the way a lob flies), `IndAim` (the aim line, from the gun's end to the pointer). `IndRing`, `IndOver` and `IndHold` draw the flat ones in Top-down themselves; the
-  others do nothing there or are only for the 3D view. The Mender's Bow's Focus bar is `Models/BowMeter.cs`, every padlock `MsPadlock` (`Models/Padlock.cs`).
+  others do nothing there or are only for the 3D view. Every padlock `MsPadlock` (`Models/Padlock.cs`).
   `python3 Tools/Preview/fxaudit.py indicators.txt` draws them all: add a line for a new one.
 - **Time left** (Dec 27): an ability's, zone's, summon's or gadget's clock ring stands as well: `IndClock` (running out from the top), `IndRing` when it has a track, `IndSpan` for a timer along a short arc
   (the buff timers under a player, `DrawBuffTimers`). All three draw the flat one in Top-down themselves; use them instead of an `Arc` with a `MathX.Tau * left` sweep.

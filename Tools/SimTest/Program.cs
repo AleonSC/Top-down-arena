@@ -656,6 +656,7 @@ static partial class Program
         Test("orbital", "Orbital Laser: the DPS Soldier's key 2 ultimate; nothing hit in the 1.9 s lock-on, then every regular and heavy enemy in 260 px killed, bosses lose 20% once, shots erased, allies safe; the scorch burns 25/s and slows 30% for 4 s, then the arena mends for 6 s; mastered 340 px and the beam ploughs 200 px on", () => OrbitalLaserTest(Dt)),
         Test("cavalry", "Cavalry Call: two lancers (four mastered) ride the aim, hit each enemy once, shove, slow and hurt, Heavy ones barely move, the 20% guard", () => CavalryTest(Dt)),
         Test("fireflyroot", "the Sprite Staff's firefly hops and the Treant Rod's root lash", () => FireflyRootTest(Dt)),
+        Test("healcircles", "who the healing aura shows on: hurt allies in a Healer's aura and the healing zones, on every screen", () => HealingCirclesTest(Dt)),
         Test("healersolo", "Healers alone: aura self-heal, overheal shields, Martyr's ward, Phoenix, Adrenaline Shot", () => HealerSoloTest(Dt)),
         Test("ironhide", "the Tank role passive Ironhide: shield before health, the wait and refill, breaking, downed, snapshot, Tanks only; the Healer aura's falloff", () => IronhideTest(Dt)),
         Test("momentum", "the DPS role passive Momentum: kill stacks, speed and fire rate, ageing, downed, snapshot, DPS only", () => MomentumTest(Dt)),

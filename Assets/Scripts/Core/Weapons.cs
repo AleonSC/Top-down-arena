@@ -366,7 +366,7 @@ namespace Arena
                 float a = aim + (k == 0 ? 0f : (k % 2 == 1 ? 1f : -1f) * 0.07f * ((k + 1) / 2));
                 if (k == 0 && focus)
                 {
-                    FocusArrow(p, muzzle, a, dmg).Radius = 6f * p.Stats.ShotSizeMult;  // (Magnum Rounds)
+                    FocusArrow(p, muzzle, a, dmg);
                     continue;
                 }
                 float d = baseDmg * (k == 0 ? 1f : 0.5f);

@@ -221,6 +221,9 @@ namespace Arena
 
         static bool clickedThisEvent;
 
+        /// A click taken by hand (a dropdown's row): it gets the click sound like any other.
+        public static void NoteClick() { clickedThisEvent = true; }
+
         /// True once after a button, toggle or click area was clicked (ArenaApp plays the click sound).
         public static bool TakeClick()
         {
