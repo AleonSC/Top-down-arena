@@ -167,7 +167,7 @@ namespace Arena
         void DrawPlayerOverlays(float t, V2 cursor, bool aim)
         {
             IndFlush();  // (the 3D view: rings and pips asked for while a body was being raised, Views/Models/Indicators.cs)
-            if (aim && game.Me != null && !game.Me.Downed && !game.Me.ParryActive && !LaunchHides(game.Me) && !(game.Me.Weapon.Id == WeaponId.MendersBow && game.Me.DrawT > 0f))  // (a drawn bow has its own: BowFocusLook.cs)
+            if (aim && game.Me != null && !game.Me.Downed && !game.Me.ParryActive && !LaunchHides(game.Me) && !(game.Me.Weapon.Id == WeaponId.MendersBow && game.Me.DrawT > 0f))  // (a drawn bow has its own: BowJawsLook.cs)
                 DrawAimLine(game.Me, cursor, t);
             if (game.Me != null && !game.Me.Downed && game.Me.Weapon.Id == WeaponId.Revolver && game.Me.StunShots == 0)
                 DrawRevolverPips(game.Me, t);
@@ -273,7 +273,7 @@ namespace Arena
             }
             PvFloor();
             IndFlush();
-            DrawBowFocusUi(t);  // your Mender's Bow: the Focus bar and Scatter's cooldown (BowFocusLook.cs)
+            DrawBowFocusUi(t);  // your Mender's Bow: its jaws (the Focus meter) and Scatter's cooldown (BowFocusLook.cs)
         }
 
         /// What stands or flies over the arena's contents, after DrawArenaContents: the run, the Practice window (HangoutUi.cs)
@@ -749,6 +749,7 @@ namespace Arena
                     }
             if (p.Role == Role.Healer)
                 DrawHealerAura(p, t);  // HealerAuraLook.cs
+            DrawHealingAura(p, t);  // round anyone a healing circle is healing (HealingAuraLook.cs)
             if (fxOn)
                 DrawBulwark(p, t);  // eight armour plates (BarrierLook.cs)
             else if (p.BarrierT > 0f)
@@ -769,7 +770,7 @@ namespace Arena
                 EfEnd();
             }
             if (p.MomentumStacks > 0 || p.MomentumKills > 0 || p.MomentumShow > 0.01f)
-                DrawMomentum(p, t);  // a gold power-up aura under you, easing up with each kill (MomentumLook.cs)
+                DrawMomentum(p, t);  // a streak of light circling you per stack, trailing behind as you run (MomentumLook.cs)
             if (p.AdrenalineT > 0f)
             {
                 EfZone(p.Disp);

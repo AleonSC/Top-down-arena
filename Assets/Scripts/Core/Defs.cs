@@ -1011,9 +1011,9 @@ namespace Arena
             Row(table, RockShot, radius: 6f, color: new Rgba(0.7f, 0.6f, 0.5f));
             Row(table, MinionShot, radius: 3.5f, color: new Rgba(0.85f, 1f, 0.95f));
             Row(table, KnightWave, radius: 11f, color: new Rgba(0.85f, 0.92f, 1f));
-            Row(table, ArrowShot, radius: 4.5f, color: new Rgba(0.5f, 1f, 0.65f));
-            Row(table, FocusArrow, radius: 6f, color: Rgba.Gold);
-            Row(table, ScatterArrow, radius: 3.5f, color: new Rgba(0.5f, 0.9f, 0.85f));
+            Row(table, ArrowShot, radius: 8f, color: new Rgba(0.5f, 1f, 0.65f));
+            Row(table, FocusArrow, radius: 12f, color: Rgba.Gold);
+            Row(table, ScatterArrow, radius: 5.5f, color: new Rgba(0.5f, 0.9f, 0.85f));
             Row(table, StarShot, radius: 5.5f, color: new Rgba(0.8f, 0.85f, 0.95f));
             Row(table, NeedleShot, radius: 3f, color: new Rgba(0.55f, 1f, 0.75f));
             Row(table, BloodNeedle, radius: 3.5f, color: new Rgba(1f, 0.3f, 0.38f));

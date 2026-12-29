@@ -980,7 +980,7 @@ namespace Arena
                     break;
             }
             Ui.NoHit = false;
-            DrawDeskToggle();  // the 2D / 3D switch at the menus' top left (DeskScene.cs)
+            DrawDeskToggle();  // the 2D / 3D switch at the menus' top left, retired for now (DeskScene.cs)
             DrawScreens();  // the top tool screen: the F1 menu or the Cell Editor (UiScreens.cs)
             DrawWikiPickTag();  // the eyedropper's tag by the pointer (WikiPick.cs)
             Ui.EndPick();

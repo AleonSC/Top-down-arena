@@ -130,6 +130,8 @@ namespace Arena
                 Event.current.Use();
             }
 
+            TickLoadDrop();  // an open loadout list takes its click first (LoadoutBoxes.cs)
+
             // The Game Mode screen takes the whole lobby while it's open (the party and connection carry on behind it).
             if (OnModeScreen)
             {
@@ -464,7 +466,7 @@ namespace Arena
         /// The Loadout's preview window (the live mini-arena on the hero card).
         static Rect ShowcaseRect(Rect body)
         {
-            return new Rect(body.x + 16f, body.y + PreviewTop, 300f, PreviewEnd - PreviewTop);  // its top level with the Role heading's letters
+            return new Rect(body.x + 16f, body.y + PreviewTop, 300f, PreviewEnd - PreviewTop);  // its top level with the Role box
         }
 
         // --- Party ----------------------------------------------------------------
@@ -478,6 +480,7 @@ namespace Arena
         {
             ascOpen = -1;
             ascEquipPick = -1;
+            CloseLoadDrop();
             ascBuyRect = ascEquipRects[0] = ascEquipRects[1] = default(Rect);
             connInfoOpen = steamOpen = false;
             showcaseMenuOpen = showcaseHueDrag = false;
@@ -496,6 +499,7 @@ namespace Arena
         bool CloseLobbyPopup()
         {
             if (ascOpen >= 0) { ascOpen = -1; return true; }
+            if (loadDrop >= 0) { CloseLoadDrop(); return true; }
             if (connInfoOpen) { connInfoOpen = false; return true; }
             if (steamOpen) { steamOpen = false; return true; }
             if (showcaseMenuOpen) { showcaseMenuOpen = showcaseHueDrag = false; return true; }
@@ -767,14 +771,14 @@ namespace Arena
         readonly int[] ascEquipTo = new int[2];       // the weapon pick each Equip button would set
         int ascEquipPick = -1;                        // a click waiting to be applied
         string ascWeapon;  // the weapon whose variants window is open   // the weapon slot whose ascension window is open (-1 = closed; any click closes it)
-        int detailSel;      // what the detail box shows: 0 = weapon, 1 = ability, 2 = ultimate, DetailRole, DetailClass (whichever was clicked last)
+        int detailSel;      // what the detail box shows: 0 = weapon, 1 = ability, 2 = ultimate, DetailRole (whichever was picked or clicked last); the preview plays it
 
         /// The ability the detail box and the preview show: a Wildcard's second when that was clicked last, else the first.
         int ShownAbility(LobbyEntry me) => me.Role == Role.Wildcard && detailSecond ? Defs.WildSecond(me.Wild) : me.Ability;
 
         /// The big loadout screen (Docs/Mockups/lobby-declutter.html). Left: the live preview filling the column, the role / class
-        /// title and the glowing stat bars. Right: Role, Class, Weapon (each with its ascension button), Ability and Ultimate keys,
-        /// then one detail box for whichever weapon, ability or ultimate was clicked last.
+        /// title and the glowing stat bars. Right: Role, Class, Weapon (with its variants button), Ability and Ultimate as dropdown
+        /// boxes over the build panel (LoadoutBoxes.cs).
         void DrawLoadout(LobbyEntry me, Rect r, float t, PartyBots.PartyBot bot = null)
         {
             Session tgt = bot != null ? bot.S : session;  // whose loadout the keys change: yours, or a bot's (its own session asks the host)
@@ -794,7 +798,8 @@ namespace Arena
             }
             DrawShowcase(me, view, roleColor);
             DrawPreviewRunner(view, roleColor, t);
-            DrawLoadoutSeparator(view.x, r.x + 334f + 454f, r.y + SeparatorY, roleColor, t);  // across the loadout, over the bottom boxes (LobbyFx.cs)  // the neon dot running round the frame (LobbyFx.cs)
+            // Under the preview only: the right column splits at its own height (a Wildcard's splits with it).
+            DrawLoadoutSeparator(view.x, me.Role == Role.Wildcard ? r.x + 334f + 454f : view.xMax, r.y + SeparatorY, roleColor, t);  // across the loadout, over the bottom boxes (LobbyFx.cs)  // the neon dot running round the frame (LobbyFx.cs)
             if (!self)
             {
                 // The bot's name: type to rename it (up to 16 letters), under the stage's caption.
@@ -838,7 +843,7 @@ namespace Arena
             var ult = Upgrades.Ability(me.UltId);  // the one picked on the Ultimate row
 
             // Right column: role, class, weapon and ability, the ultimate, then one detail box.
-            float x = r.x + 334f, w = 454f, y = r.y + LoadoutTop;
+            float x = r.x + 334f, w = 454f;
             vgEditable = self && session.Resume == null;
             if (!vgEditable || wdef.Id != WeaponId.Vowguard)
                 vgEditOpen = false;
@@ -860,185 +865,8 @@ namespace Arena
                 DrawWildPickWindow(me, tgt, self, new Rect(x - 12f, r.y + 6f, w + 24f, r.height - 12f), calm);  // the Wildcard's pick window (WildcardGearUi.cs)
                 return;
             }
-            const float gap = 6f;
-            float quarter = (w - gap * 3f) / 4f;  // roles: 4 in a row
-            LobbyKit.Heading(x, y, w, "Role", null, calm, 15);
-            // Every row shows a few locked slots for content still to come (hover one: "Coming soon").
-            int roleSlots = Mathf.Max(RoleSlots, Defs.Roles.Length);
-            for (int i = 0; i < roleSlots; i++)
-            {
-                var b = new Rect(x + i * (quarter + gap), y + CarKeyY, quarter, CarKeyH);
-                if (i >= Defs.Roles.Length)
-                {
-                    LockedSlot(b);
-                    continue;
-                }
-                if ((Role)i == Role.Wildcard && !WildcardOpen)
-                {
-                    LockedSlot(b, WildcardLockText);  // the role can't be picked until it's unlocked
-                    continue;
-                }
-                if (DkKey(b, Defs.Roles[i].Name.ToUpperInvariant(), (int)me.Role == i, calm, PixelArt.Get(RoleIcons[i]), colorIcon: true, size: 17, minSize: 11, accent: (Defs.Roles[i].Color).ToColor()))
-                {
-                    tgt.RequestRole((Role)i);
-                    detailSel = DetailRole;
-                    if (self)
-                    {
-                        hostRole = (Role)i;
-                        joinRole = (Role)i;
-                        weaponChoice = 0;
-                        abilityChoice = 0;
-                        ultChoice = 0;
-                        wildSecond = 1;
-                        wildPickOpen = -1;
-                        detailSecond = false;
-                    }
-                }
-            }
-            y += RoleRowStep;
-            float ultY;
-            int from, to;
-            if (me.Role == Role.Wildcard)
-            {
-                ultY = r.y + LoadoutTop + RoleRowStep + (LoadoutRows - 2f) * CarRowStep;  // (the Ultimate row where the others have it)
-                DrawWildSlots(me, x, y, w, ultY + CarKeyY + CarKeyH);  // the four slot cards, over the Ultimate row too (WildcardGearUi.cs)
-            }
-            else
-            {
-                // Each of Class, Weapon, Ability is one long row that slides sideways (LoadoutCarousel.cs).
-                LobbyKit.Heading(x, y, w, "Class", null, calm, 15);
-                int classSlots = Mathf.Max(ClassSlots, Defs.KitCount);
-                BeginCarousel(CarClass, new Rect(x, y + CarKeyY, w, CarKeyH), classSlots, ClassesInView, (int)me.Kit, out from, out to);
-                for (int j = from; j <= to; j++)
-                {
-                    int i = CarIndex(j);
-                    var b = CarItem(j);
-                    if (i >= Defs.KitCount)
-                    {
-                        LockedSlot(b, null, true);
-                        continue;
-                    }
-                    if (!KitOpen((Kit)i))
-                    {
-                        LockedSlot(b, EngineerLockText, true);  // a locked class: its card shows the padlock until it's unlocked
-                        continue;
-                    }
-                    if (Defs.KitLocked(me.Role, (Kit)i))
-                    {
-                        LockedSlot(b, Defs.KitName((Kit)i) + ": DPS only for now", true);  // a class still being built (the Engineer)
-                        continue;
-                    }
-                    if (DkKey(b, Defs.KitName((Kit)i).ToUpperInvariant(), me.Kit == (Kit)i, calm, PixelArt.Get(Classes.Get((Kit)i).Icon), stack: true, colorIcon: true, size: 13, minSize: 9))
-                    {
-                        tgt.RequestKit((Kit)i);
-                        detailSel = DetailClass;
-                        if (self)
-                        {
-                            kitChoice = (Kit)i;
-                            weaponChoice = 0;
-                            abilityChoice = 0;
-                            ultChoice = 0;
-                        }
-                    }
-                }
-                EndCarousel();
-                y += CarRowStep;
-
-                // Weapons: each key gives its right part to the variants (ascension) button.
-                LobbyKit.Heading(x, y, w, "Weapon", null, calm, 15);
-                int weaponCount = Defs.WeaponCount(me.Role, me.Kit), weaponSlots = Mathf.Max(WeaponSlots, weaponCount);
-                int weaponOn = -1;
-                for (int i = 0; i < weaponCount; i++)
-                    if (weaponOn < 0 && WeaponKeyOn(me, i))
-                        weaponOn = i;
-                BeginCarousel(CarWeapon, new Rect(x, y + CarKeyY, w, CarKeyH), weaponSlots, KeysInView, weaponOn, out from, out to, CarScrolls[CarWeapon]);
-                for (int j = from; j <= to; j++)
-                {
-                    int i = CarIndex(j);
-                    var b = CarItem(j);
-                    if (i >= weaponCount || Defs.WeaponGap(me.Role, me.Kit, i))  // (the 4th key is a weapon where the class has a fourth: the Knight DPS's Arc Knuckles; a class still being built has locked keys)
-                    {
-                        LockedSlot(b, null, true);
-                        continue;
-                    }
-                    var main = new Rect(b.x, b.y, Mathf.Round(b.width * 0.8f), b.height);  // (most of the key for the name: FLAMETHROWER is one long word)
-                    if (DkKey(main, (Defs.Weapon(me.Role, me.Kit, i).KeyLabel ?? Defs.Weapon(me.Role, me.Kit, i).Name).ToUpperInvariant(), WeaponKeyOn(me, i), calm, size: 14, minSize: 7))
-                    {
-                        tgt.RequestWeapon(i);
-                        if (self)
-                            weaponChoice = i;
-                        detailSel = 0;
-                    }
-                    if (AscensionKey(new Rect(main.xMax - 2f, b.y, b.xMax - (main.xMax - 2f), b.height), Defs.Weapon(me.Role, me.Kit, i).Name, WeaponKeyOn(me, i), calm))
-                        ascOpen = i;
-                    if (WeaponKeyOn(me, i) && PlayingRow(me) == 0)
-                        LiveKeyMark(main, roleColor, t, calm);  // (the name's part, not the ascension button)
-                }
-                EndCarousel();
-                y += CarRowStep;
-
-                LobbyKit.Heading(x, y, w, "Ability", null, calm, 15);
-                int abilitySlots = Mathf.Max(AbilitySlots, Upgrades.FirstAbilityChoices);
-                BeginCarousel(CarAbility, new Rect(x, y + CarKeyY, w, CarKeyH), abilitySlots, KeysInView, me.Ability, out from, out to, CarScrolls[CarAbility]);
-                for (int j = from; j <= to; j++)
-                {
-                    int i = CarIndex(j);
-                    var b = CarItem(j);
-                    if (i >= Upgrades.AbilityLimit(me.Role, me.Kit) || Upgrades.AbilityGap(me.Role, me.Kit, i))
-                    {
-                        LockedSlot(b, null, true);
-                        continue;
-                    }
-                    if (DkKey(b, Upgrades.Ability(Upgrades.FirstAbility(me.Role, me.Kit, i)).Name.ToUpperInvariant(), me.Ability == i, calm, size: 14, minSize: 9))
-                    {
-                        tgt.RequestAbility(i);
-                        if (self)
-                            abilityChoice = i;
-                        detailSel = 1;
-                        detailSecond = false;
-                    }
-                    if (me.Ability == i && PlayingRow(me) == 1)
-                        LiveKeyMark(b, roleColor, t, calm);
-                }
-                EndCarousel();
-                y += CarRowStep;
-                ultY = y;
-            }
-
-            // The ultimate: key 0 is the role and class's default one, keys 1-3 the others it has (the Tank Soldier's Juggernaut Suit on
-            // key 1), locked while empty. Click one to pick it (inverse video, like the weapon and ability keys) and watch it in the preview.
-            if (me.Role != Role.Wildcard)  // (a Wildcard picks its ultimate on its slot cards)
-            {
-                LobbyKit.Heading(x, ultY, w, "Ultimate", null, calm, 15);
-                int ultOn = me.Ult < Upgrades.UltKeys ? me.Ult : -1;
-                BeginCarousel(CarUlt, new Rect(x, ultY + CarKeyY, w, CarKeyH), Upgrades.UltKeys, KeysInView, ultOn, out from, out to, CarScrolls[CarUlt]);
-                for (int j = from; j <= to; j++)
-                {
-                    int i = CarIndex(j);
-                    var b = CarItem(j);
-                    var id = i == 0 ? Upgrades.Ultimate(me.Role, me.UltKit) : Upgrades.AltUltimate(me.Role, me.Kit, i);
-                    if (id == AbilityId.None)
-                    {
-                        LockedSlot(b, null, true);
-                        continue;
-                    }
-                    if (DkKey(b, Upgrades.Ability(id).Name.ToUpperInvariant(), me.Ult == i, calm, size: 15, minSize: 9))
-                    {
-                        if (me.Ult != i)
-                            tgt.RequestUlt(i);
-                        if (self)
-                            ultChoice = i;
-                        detailSel = 2;  // (the preview then casts it until you click something else)
-                    }
-                    if (me.Ult == i && PlayingRow(me) == 2)
-                        LiveKeyMark(b, roleColor, t, calm);
-                }
-                EndCarousel();
-            }
-
-            float dy = r.y + BottomTop + 3f;  // level with the class title's letters
             var ability = Upgrades.Ability(Upgrades.FirstAbility(me.Role, me.Kit, ShownAbility(me)));
-            DrawDetailBox(new Rect(x, dy, w, r.yMax - 12f - dy), me, wdef, ability, ult);
+            DrawLoadoutBoxes(me, tgt, self, r, x, w, wdef, ability, ult, roleColor, t, calm);  // LoadoutBoxes.cs
 
             if (ascEquipPick >= 0)
             {
@@ -1187,7 +1015,32 @@ namespace Arena
             Ui.Label(new Rect(win.x, win.yMax - 26f, win.width, 18f), "CLICK ANYWHERE ELSE TO CLOSE", 10, CrtStyle.Dim, TextAnchor.MiddleCenter, true);
         }
 
-        /// One detail box for whichever role, class, weapon, ability or ultimate was clicked last: the kind and name on the left, the
+        /// A weapon's number tiles: its companions, damage and rate.
+        static System.Collections.Generic.List<string[]> WeaponTiles(WeaponDef wdef)
+        {
+            var tiles = new System.Collections.Generic.List<string[]>();
+            if (wdef.Companion != MinionKind.None && wdef.CompanionCount > 0)
+                tiles.Add(new[] { wdef.CompanionCount.ToString(), "COMPANIONS" });
+            if (wdef.Damage > 0f)
+                tiles.Add(new[] { Mathf.RoundToInt(wdef.Damage).ToString(), wdef.Melee ? "PER SWING" : "PER HIT" });
+            if (wdef.FireInterval > 0f)
+                tiles.Add(new[] { (1f / wdef.FireInterval).ToString(wdef.FireInterval >= 0.5f ? "0.0" : "0"), wdef.Melee ? "SWINGS / S" : "SHOTS / S" });
+            return tiles;
+        }
+
+        /// An ability's or ultimate's: its cooldown, charges and health cost.
+        static System.Collections.Generic.List<string[]> AbilityTiles(AbilityDef a, bool ult)
+        {
+            var tiles = new System.Collections.Generic.List<string[]>();
+            tiles.Add(new[] { a.Cooldown.ToString("0.#") + " s", ult ? "TO CHARGE" : "COOLDOWN" });
+            if (a.ExtraCharges > 0)
+                tiles.Add(new[] { (1 + a.ExtraCharges).ToString(), "CHARGES" });
+            if (a.HealthCost > 0f)
+                tiles.Add(new[] { Mathf.RoundToInt(a.HealthCost * 100f) + "%", a.CostsCurrent ? "OF CURRENT HP" : "OF MAX HP" });
+            return tiles;
+        }
+
+        /// A Wildcard's detail box: its role, or whichever weapon, ability or ultimate was clicked last: the kind and name on the left, the
         /// number tiles on the right, a rule, then the description (and what mastering it adds, for an ability or ultimate).
         void DrawDetailBox(Rect r, LobbyEntry me, WeaponDef wdef, AbilityDef ability, AbilityDef ult)
         {
@@ -1197,40 +1050,16 @@ namespace Arena
             Ui.Fill(r, CrtStyle.Ink.WithAlpha(0.04f));
             CrtKit.Frame(r, 1f, CrtStyle.Ink.WithAlpha(0.35f));
             var inner = new Rect(r.x + 14f, r.y + 8f, r.width - 28f, r.height - 16f);
-            bool rolePage = detailSel == DetailRole, classPage = detailSel == DetailClass && me.Role != Role.Wildcard;
-            if (detailSel == DetailClass && !classPage)
-                rolePage = true;  // (a Wildcard has no class: its role)
+            bool rolePage = detailSel == DetailRole;
             var roleDef = Defs.Get(me.Role);
-            string kind = rolePage ? "ROLE" : classPage ? "CLASS" : detailSel == 1 ? "ABILITY" : detailSel == 2 ? "ULTIMATE" : "WEAPON";
-            string name = rolePage ? roleDef.Name : classPage ? Defs.KitName(me.Kit) : detailSel == 1 ? ability.Name : detailSel == 2 ? ult.Name : wdef.Name;
-            var tiles = new System.Collections.Generic.List<string[]>();
-            if (rolePage || classPage)
-            {
-                float hpMult = classPage ? Defs.KitHpMult(me.Kit) : 1f, spMult = classPage ? Defs.KitSpeedMult(me.Kit) : 1f;
-                tiles.Add(new[] { Mathf.RoundToInt(roleDef.Hp * hpMult).ToString(), "HEALTH" });
-                float shield = Game.StartShield(me.Role, classPage ? me.Kit : Kit.Soldier);
-                if (shield > 0f)
-                    tiles.Add(new[] { ((int)shield).ToString(), "SHIELD" });  // Ironhide, plus the Knight's Chainmail on its class page (Ironhide.cs)
-                tiles.Add(new[] { Mathf.RoundToInt(roleDef.Speed * spMult).ToString(), "SPEED" });
-            }
-            else if (detailSel == 0)
-            {
-                if (wdef.Companion != MinionKind.None && wdef.CompanionCount > 0)
-                    tiles.Add(new[] { wdef.CompanionCount.ToString(), "COMPANIONS" });
-                if (wdef.Damage > 0f)
-                    tiles.Add(new[] { Mathf.RoundToInt(wdef.Damage).ToString(), wdef.Melee ? "PER SWING" : "PER HIT" });
-                if (wdef.FireInterval > 0f)
-                    tiles.Add(new[] { (1f / wdef.FireInterval).ToString(wdef.FireInterval >= 0.5f ? "0.0" : "0"), wdef.Melee ? "SWINGS / S" : "SHOTS / S" });
-            }
-            else
-            {
-                var a = detailSel == 1 ? ability : ult;
-                tiles.Add(new[] { a.Cooldown.ToString("0.#") + " s", detailSel == 2 ? "TO CHARGE" : "COOLDOWN" });
-                if (a.ExtraCharges > 0)
-                    tiles.Add(new[] { (1 + a.ExtraCharges).ToString(), "CHARGES" });
-                if (a.HealthCost > 0f)
-                    tiles.Add(new[] { Mathf.RoundToInt(a.HealthCost * 100f) + "%", a.CostsCurrent ? "OF CURRENT HP" : "OF MAX HP" });
-            }
+            string kind = rolePage ? "ROLE" : detailSel == 1 ? "ABILITY" : detailSel == 2 ? "ULTIMATE" : "WEAPON";
+            string name = rolePage ? roleDef.Name : detailSel == 1 ? ability.Name : detailSel == 2 ? ult.Name : wdef.Name;
+            var tiles = rolePage ? new System.Collections.Generic.List<string[]>
+                {
+                    new[] { Mathf.RoundToInt(roleDef.Hp).ToString(), "HEALTH" },
+                    new[] { Mathf.RoundToInt(roleDef.Speed).ToString(), "SPEED" },
+                }
+                : detailSel == 0 ? WeaponTiles(wdef) : AbilityTiles(detailSel == 1 ? ability : ult, detailSel == 2);
             float tileW = 92f, tw = tiles.Count * tileW + Mathf.Max(0, tiles.Count - 1) * 6f;
             SpecTiles(new Rect(inner.xMax - tw, inner.y, tw, 38f), tiles, calm);
             var head = new Rect(inner.x, inner.y, inner.width - tw - 12f, 40f);
@@ -1240,16 +1069,13 @@ namespace Arena
             Ui.Fill(new Rect(inner.x, inner.y + 46f, inner.width, 1f), CrtStyle.Ink.WithAlpha(0.25f));
             var body = new Rect(inner.x, inner.y + 54f, inner.width, inner.height - 54f);
             var text = CrtStyle.SpecText;
-            if (rolePage || classPage)
-                FitText(body, rolePage ? roleDef.Desc : KitBlurb(me.Kit), 13, text);
+            if (rolePage)
+                FitText(body, roleDef.Desc, 13, text);
             else if (detailSel == 0)
                 FitText(body, KeyText.Fill(wdef.Desc), 13, text);
             else
                 DrawDescAndMastery(body, KeyText.Fill(detailSel == 1 ? ability.Desc : ult.Desc), detailSel == 1 ? ability.Id : ult.Id, 13, text);
         }
-
-        // How many slots each loadout row shows; the ones past the real content are locked ("Coming soon").
-        const int RoleSlots = 4, ClassSlots = 8, WeaponSlots = 4, AbilitySlots = 4;
 
         string lockedTipText = "Coming soon";
         const string WildcardLockText = "Win a run as a Tank, a Healer and a DPS to unlock";
@@ -1284,7 +1110,7 @@ namespace Arena
             i == 0 ? Defs.Weapon(Role.Wildcard, Kit.Soldier, me.Weapon).Name
             : i == 3 ? Upgrades.Ability(me.UltId).Name : Upgrades.Ability(Upgrades.FirstAbility(Role.Wildcard, Kit.Soldier, i == 1 ? me.Ability : second)).Name;
 
-        /// The row whose picked key the preview is playing: 0 the weapon (also on the role and class pages), 1 the ability, 2 the ultimate.
+        /// What the preview is playing: 0 the weapon (also on the role page), 1 the ability, 2 the ultimate.
         int PlayingRow(LobbyEntry me) => detailSel == 1 || detailSel == 2 ? detailSel : 0;
 
         /// A small pixel play triangle pointing right, h px tall, its left edge at x.
@@ -1297,7 +1123,7 @@ namespace Arena
             }
         }
 
-        /// The "now playing" mark on the key the preview is showing: a play triangle by the name and a playhead sweeping
+        /// The "now playing" mark on the box the preview is showing: a play triangle by the name and a playhead sweeping
         /// along the key's bottom edge, in the role's colour (calm: the bar stands full).
         void LiveKeyMark(Rect b, Color c, float t, bool calm)
         {
@@ -1382,6 +1208,8 @@ namespace Arena
         /// An ability's description with what mastering it (level 5) adds under it in gold, both always shown in r: when
         /// they don't fit, the text gets smaller (down to 9), then the description is shortened with "…" (the mastery
         /// line comes first: it's the part people look for). centre: centred, without the star (upgrade cards).
+        const string MasteryLead = "Mastered (mastery 5): ";
+
         void DrawDescAndMastery(Rect r, string desc, AbilityId id, int size, Color descColor, bool centre = false)
         {
             var align = centre ? TextAnchor.UpperCenter : TextAnchor.UpperLeft;
@@ -1393,7 +1221,7 @@ namespace Arena
                 GUI.EndGroup();
                 return;
             }
-            string mastery = "Mastered (mastery 5): " + cap, descFull = desc;
+            string mastery = MasteryLead + cap, descFull = desc;
             float starW = centre ? 0f : 14f;
             int s = size, ms = Mathf.Max(9, size - 1);
             float dh = Ui.TextHeight(desc, s, r.width), mh = Ui.TextHeight(mastery, ms, r.width - starW);
@@ -1540,7 +1368,7 @@ namespace Arena
             // the lobby sliding away as a run launches: no live preview (it would start up again) (LaunchIntro.cs)
             int shown = ShownAbility(me);
             showcaseHasAlt = ShowcaseAlt.Has(Defs.Weapon(me.Role, me.Kit, me.Weapon).Id);
-            deckStage = DeckSlotFor(detailSel);  // what you last clicked (a weapon, an ability or the ultimate) is on the stage (the role and class pages: the weapon)
+            deckStage = DeckSlotFor(detailSel);  // what you last clicked (a weapon, an ability or the ultimate) is on the stage (the role page: the weapon)
             int pw = me.Weapon, pu = me.Ult;
             if (me.Role == Role.Wildcard && wildPickOpen >= 0 && wildHoverSlot >= 0)  // the Wildcard's pick window: play the hovered option (WildcardPicksMockup.cs)
             {

@@ -211,6 +211,35 @@ namespace Arena
             return Ui.HitArea(r);
         }
 
+        const float DkPickCaretW = 36f;
+
+        /// A tall dropdown box: its small caption over the value, an icon before them, a divider and a caret, in colour `c`. `keyW` leaves
+        /// room before the divider for a key of the caller's own. Returns true when clicked (not on that key).
+        static bool DkPick(Rect r, string caption, string value, Texture2D icon, Color c, bool open, bool calm, float keyW = 0f)
+        {
+            bool hot = GUI.enabled && !Ui.NoHit && r.Contains(Event.current.mousePosition);
+            Ui.Fill(r, CrtStyle.Bg.WithAlpha(0.55f));
+            Ui.Fill(r, c.WithAlpha(open ? 0.2f : hot ? 0.16f : 0.09f));
+            CrtKit.Frame(r, open ? 2f : 1f, open ? Color.Lerp(c, Color.white, 0.45f) : c.WithAlpha(hot ? 0.95f : 0.6f));
+            if (open && !calm)
+                Ui.NeonRim(r, c, 0.5f);
+            float tx = r.x + 16f, end = r.xMax - DkPickCaretW - keyW;
+            if (icon != null)
+            {
+                Ui.Icon(new Rect(tx, Mathf.Round(r.center.y - 12f), 24f, 24f), icon);
+                tx += 34f;
+            }
+            Ui.Label(new Rect(tx, r.y + 6f, end - tx - 6f, 14f), caption, 11, Color.Lerp(c, CrtStyle.Dim, 0.35f), TextAnchor.MiddleLeft, true);
+            LobbyKit.Fit(new Rect(tx, r.y + 19f, end - tx - 6f, 24f), value, 17, 11, Color.white, TextAnchor.MiddleLeft, calm, false);
+            if (keyW <= 0f)
+                Ui.Fill(new Rect(end, r.y + 7f, 1f, r.height - 14f), c.WithAlpha(0.35f));
+            DkCaret(r.xMax - 18f, r.y + r.height / 2f, open, open || hot ? Color.white : Color.Lerp(c, Color.white, 0.3f));
+            if (keyW <= 0f)
+                return Ui.HitArea(r);
+            bool left = Ui.HitArea(new Rect(r.x, r.y, end - r.x, r.height));
+            return Ui.HitArea(new Rect(r.xMax - DkPickCaretW, r.y, DkPickCaretW, r.height)) || left;
+        }
+
         /// A small pixel-step triangle pointing down (or up).
         static void DkCaret(float cx, float cy, bool up, Color c)
         {
@@ -222,50 +251,64 @@ namespace Arena
         }
 
         /// Where a dropdown's open list goes: just above (up) or below its field, a row per item.
-        static Rect DkDropListRect(Rect field, int count, bool up)
+        static Rect DkDropListRect(Rect field, int count, bool up, float rowH = DkDropRowH)
         {
-            float h = count * DkDropRowH + 8f;
+            float h = count * rowH + 8f;
             return new Rect(field.x, up ? field.y - h - 4f : field.yMax + 4f, field.width, h);
         }
 
         /// An open dropdown's click, taken before anything under its list sees it: the row picked (a locked one is ignored), -2 for
         /// a click elsewhere (close it), -1 for none. Call it before drawing the screen; draw the list (DkDropList) last.
-        static int DkDropClick(Rect field, int count, bool up, bool[] locked = null)
+        static int DkDropClick(Rect field, int count, bool up, bool[] locked = null, float rowH = DkDropRowH)
         {
             var e = Event.current;
             if (e.type != EventType.MouseDown || Ui.NoHit)
                 return -1;
-            var lr = DkDropListRect(field, count, up);
             e.Use();
-            if (!lr.Contains(e.mousePosition))
+            int i = DkDropRowAt(field, count, up, rowH);
+            if (i < 0)
                 return -2;
-            int i = Mathf.Clamp((int)((e.mousePosition.y - lr.y - 4f) / DkDropRowH), 0, count - 1);
             return locked != null && locked[i] ? -1 : i;
         }
 
+        /// The row of an open list under the mouse (-1: it's off the list).
+        static int DkDropRowAt(Rect field, int count, bool up, float rowH = DkDropRowH)
+        {
+            var lr = DkDropListRect(field, count, up, rowH);
+            var m = Event.current.mousePosition;
+            return lr.Contains(m) ? Mathf.Clamp((int)((m.y - lr.y - 4f) / rowH), 0, count - 1) : -1;
+        }
+
         /// An open dropdown's list over everything: the chosen row lit with a bar and a tick, the hovered row lifted, locked rows dim
-        /// with a lock.
-        static void DkDropList(Rect field, string[] items, int sel, bool up, bool[] locked = null)
+        /// with a lock. `icons` and `tints` (a colour a row) are optional.
+        static void DkDropList(Rect field, string[] items, int sel, bool up, bool[] locked = null, Texture2D[] icons = null, Color[] tints = null, float rowH = DkDropRowH)
         {
             var ink = CrtStyle.Ink;
-            var r = DkDropListRect(field, items.Length, up);
+            var r = DkDropListRect(field, items.Length, up, rowH);
             var m = Event.current.mousePosition;
             Ui.Fill(new Rect(r.x + 4f, r.y + 6f, r.width, r.height), new Color(0f, 0f, 0f, 0.5f));  // its shadow
-            Ui.Fill(r, CrtStyle.Bg.WithAlpha(0.97f));
+            Ui.Fill(r, CrtStyle.Bg);
             CrtKit.Frame(r, 1f, ink.WithAlpha(0.8f));
             for (int i = 0; i < items.Length; i++)
             {
-                var row = new Rect(r.x + 4f, r.y + 4f + i * DkDropRowH, r.width - 8f, DkDropRowH);
+                var row = new Rect(r.x + 4f, r.y + 4f + i * rowH, r.width - 8f, rowH);
                 bool off = locked != null && locked[i], on = i == sel, hot = !off && !Ui.NoHit && row.Contains(m);
+                Color c = tints != null ? tints[i] : ink;
                 if (on || hot)
-                    Ui.Fill(row, ink.WithAlpha(on ? 0.22f : 0.1f));
+                    Ui.Fill(row, c.WithAlpha(on ? 0.22f : 0.1f));
                 if (on)
                     Ui.Fill(new Rect(row.x, row.y + 4f, 3f, row.height - 8f), Color.white);
                 if (!off)
                     Ui.NoteHover(row);
-                Ui.Label(new Rect(row.x + 12f, row.y, row.width - 40f, row.height), items[i], 13, off ? CrtStyle.Dim : on || hot ? Color.white : ink, TextAnchor.MiddleLeft, true);
+                float tx = row.x + 12f;
+                if (icons != null)
+                {
+                    Ui.Icon(new Rect(tx, Mathf.Round(row.center.y - 10f), 20f, 20f), icons[i], off ? 0.35f : 1f);
+                    tx += 30f;
+                }
+                Ui.Label(new Rect(tx, row.y, row.xMax - 28f - tx, row.height), items[i], rowH > DkDropRowH ? 14 : 13, off ? CrtStyle.Dim : on || hot ? Color.white : c, TextAnchor.MiddleLeft, true);
                 if (off || on)
-                    Ui.Icon(new Rect(row.xMax - 22f, row.y + 6f, 14f, 14f), PixelArt.Get(off ? "ui_lock" : "ui_check"), off ? CrtStyle.Dim : Color.white);
+                    Ui.Icon(new Rect(row.xMax - 22f, Mathf.Round(row.center.y - 7f), 14f, 14f), PixelArt.Get(off ? "ui_lock" : "ui_check"), off ? CrtStyle.Dim : Color.white);
             }
         }
 

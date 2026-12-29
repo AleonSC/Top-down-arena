@@ -889,6 +889,7 @@ static partial class Shot {
       me.Pos = me.Disp = new V2(800f, 450f); me.Aim = -0.4f; me.AimAt = me.Pos + V2.FromAngle(me.Aim) * 200f;
       int n = 0;
       foreach (var q in gm.Players.Values) if (q != me) { var r = n == 0 ? Role.Tank : Role.Dps; q.Role = r; q.Kit = Kit.Soldier; q.Def = Defs.Get(r); q.Weapon = Defs.Weapon(r, Kit.Soldier, 0); q.MaxHp = q.Hp = q.Def.Hp; q.Pos = q.Disp = me.Pos + (n++ == 0 ? (Environment.GetEnvironmentVariable("HEALAURA") == "2" ? new V2(-130f, 95f) : new V2(-60f, 45f)) : new V2(230f, 40f)); }
+      if (Environment.GetEnvironmentVariable("HEALHURT") != null) foreach (var q in gm.Players.Values) if (q != me) { q.Hp = q.MaxHp * 0.5f; q.HealShow = gm.CircleHealing(q) > 0f ? 0.9f : 0f; }  // both hurt: the healing aura on the one inside (HealingAuraLook.cs)
     }
     if (Environment.GetEnvironmentVariable("MOMENTUM") != null) {
       // Momentum (MomentumLook.cs): MOMENTUM=<level 0-5, fractions too (2.5 = 2 stacks and half the kills to the next)>, a DPS Soldier standing in the middle.
@@ -2435,6 +2436,25 @@ static partial class Shot {
       }
       GL.Tris.Clear(); GUI.Log.Clear();
       foreach (var q in gm.Players.Values) q.Disp = q.Pos;
+    }
+    if (Environment.GetEnvironmentVariable("MOMENTUM") != null) {
+      var gm = host.Game;
+      // The last 48 steps drawn frame by frame, so its trails are there: standing, or running a curve to the right (MOMENTUMRUN=<frames>, e.g. 48).
+      bool mRun = Environment.GetEnvironmentVariable("MOMENTUMRUN") != null;
+      var mDraw = typeof(ArenaApp).GetMethod("DrawWorld", f2);
+      typeof(ArenaApp).GetMethod("ClearMoveFeel", f2).Invoke(app, null);
+      gm.Effects.Clear(); gm.Enemies.Clear();
+      if (mRun) me.Pos = me.Disp = new V2(620f, 520f);
+      int mFrames = int.Parse(Environment.GetEnvironmentVariable("MOMENTUMRUN") ?? "48");
+      for (int f = 0; f < mFrames; f++) {
+        Time.deltaTime = Time.unscaledDeltaTime = 1f / 60f; Time.unscaledTime += 1f / 60f; Time.time += 1f / 60f;
+        V2 go = V2.FromAngle(0.45f - f * 0.028f);
+        gm.FixedStep(1f / 60f, new PlayerInput { Move = mRun ? go : V2.Zero, AimAt = me.Pos + V2.FromAngle(-0.4f) * 200f });
+        me.Disp = me.Pos; me.MomentumT = 3f; me.InvulnT = 0f; gm.AnimT += 1f / 60f;
+        mDraw.Invoke(app, null);
+      }
+      Console.Error.WriteLine("MOMENTUM at " + me.Pos.X.ToString("0") + "," + me.Pos.Y.ToString("0"));
+      GL.Tris.Clear(); GUI.Log.Clear();
     }
     // MOVEFEEL=walk|stop|dash (MoveFeel.cs): running right for 0.6 s and then: walk keeps running (the stretch, footstep dust),
     // stop lets go 0.07 s before the picture (the squash), dash dodges 0.09 s before it (the ghosts, the burst, the stretch).
