@@ -32,7 +32,7 @@ namespace Arena
                 : "the host picks these. they last the whole run, for everyone."), 11, CrtStyle.Muted);
             y += 46f;
 
-            // One carousel row per tier (Easier, Risky, Harder), headed like the Loadout's rows (LoadoutCarousel.cs): three cards
+            // One carousel row per tier (Easier, Risky, Harder; LoadoutCarousel.cs): three cards
             // in view, a bare arrow at each end, the wheel over the row. The Enabled box along the bottom holds what's on.
             float trayTop = r.yMax - 12f - ModTrayH - CarKeyY;
             float rowStep = (trayTop - 4f - y) / LeanOrder.Length, cardH = rowStep - CarKeyY - 8f;

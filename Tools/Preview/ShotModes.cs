@@ -376,9 +376,15 @@ static partial class Shot {
       // The hero card's live mini-arena: run it for a moment first. LOADOUT=role,kit,weapon,ability[,ultimate pick]; ABILITY=n clicks that ability key: it's picked, its detail box opens and the preview casts it (the lobby has no hover state since the declutter).
       var lo = Environment.GetEnvironmentVariable("LOADOUT");
       if (lo != null) { var q = lo.Split(','); var le = host.Lobby[host.MyId]; le.Role = (Role)int.Parse(q[0]); le.Kit = (Kit)int.Parse(q[1]); le.Weapon = byte.Parse(q[2]); le.Ability = byte.Parse(q[3]); if (q.Length > 4) le.Ult = byte.Parse(q[4]); }  // (a fifth number: the Ultimate row's key)
-      var dsel = Environment.GetEnvironmentVariable("DETAIL");  // DETAIL=role|class: the detail box's role or class page (as after clicking that key)
-      if (dsel != null) set("detailSel", dsel == "role" ? ArenaApp.DetailRole : ArenaApp.DetailClass);
-      var car = Environment.GetEnvironmentVariable("CAROUSEL");  // CAROUSEL=row,first: a loadout carousel row (0 class, 1 weapon, 2 ability, 3 ultimate; 4-6 the Modifiers tab's Easier, Risky, Harder) scrolled to that key
+      var dsel = Environment.GetEnvironmentVariable("DETAIL");  // DETAIL=role: a Wildcard's detail box on its role page (as after picking the role)
+      if (dsel != null) set("detailSel", ArenaApp.DetailRole);
+      var ldrop = Environment.GetEnvironmentVariable("LOADDROP");  // LOADDROP=<box 0-4: role, class, weapon, ability, ultimate>[,<row the mouse is on>]: that loadout box's list open (LoadoutBoxes.cs)
+      if (ldrop != null) {
+        var dq = ldrop.Split(','); int dbox = int.Parse(dq[0]);
+        set("loadDrop", dbox); set("loadDropFor", (int)host.MyId);
+        if (dq.Length > 1) Event.current.mousePosition = new Vector2(dbox == 1 || dbox == 4 ? 1100f : 860f, 70f + 16f + (dbox < 2 ? 0 : dbox == 2 ? 1 : 2) * 56f + 48f + 8f + (int.Parse(dq[1]) + 0.5f) * 32f);
+      }
+      var car = Environment.GetEnvironmentVariable("CAROUSEL");  // CAROUSEL=row,first: a row of the Modifiers tab (0-2: Easier, Risky, Harder) scrolled to that key
       if (car != null) { var cq = car.Split(','); var cf = typeof(ArenaApp).GetField("carFirst", f2); var cp = typeof(ArenaApp).GetField("carPos", f2); var cs = typeof(ArenaApp).GetField("carSeen", f2);
         int crow = int.Parse(cq[0]), cfirst = int.Parse(cq[1]); ((int[])cf.GetValue(app))[crow] = cfirst; ((float[])cp.GetValue(app))[crow] = cfirst; ((int[])cs.GetValue(app))[crow] = -1; }
       // SHOWCASEALT=1: ALT picked in the preview's strip; SHOWPAUSE=1 / SHOWSLOW=1: its PAUSE / SLOW keys on (ShowcaseDeck.cs); DECKOPEN=1: its strip shown.
@@ -457,6 +463,19 @@ static partial class Shot {
       {
         // READYFX=<seconds>: your seat readied that long ago (the Ready shockwave, LobbyFx.cs).
         if (Environment.GetEnvironmentVariable("READYFX") != null) { var ra = (System.Collections.Generic.Dictionary<int, float>)typeof(ArenaApp).GetField("readyAt", f2).GetValue(app); ra[host.MyId] = Time.unscaledTime - float.Parse(Environment.GetEnvironmentVariable("READYFX"), System.Globalization.CultureInfo.InvariantCulture); }
+        // LOBBYCLICKS=x,y;x,y;...: those left clicks played first (press and release, 1280x720), your loadout printed after each; the picture is what they leave.
+        foreach (var ck in (Environment.GetEnvironmentVariable("LOBBYCLICKS") ?? "").Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries)) {
+          var cxy = ck.Split(',');
+          foreach (var ct in new[] { EventType.MouseDown, EventType.MouseUp, EventType.Repaint }) {
+            Event.current = new Event { type = ct, mousePosition = new Vector2(float.Parse(cxy[0]), float.Parse(cxy[1])) };
+            if (ct == EventType.MouseDown) Ui.ForgetPress();
+            typeof(ArenaApp).GetMethod("DrawLobby", f2).Invoke(app, null);
+          }
+          GL.Tris.Clear(); GUI.Log.Clear();
+          var cm = host.Lobby[host.MyId];
+          Func<string, object> cg = n => typeof(ArenaApp).GetField(n, f2).GetValue(app);
+          Console.WriteLine("click " + ck + ": " + cm.Role + " " + cm.Kit + " weapon " + cm.Weapon + " ability " + cm.Ability + " ult " + cm.Ult + (cm.Ready ? " READY" : "") + ", list " + cg("loadDrop") + ", variants " + cg("ascOpen") + ", playing " + cg("detailSel"));
+        }
         typeof(ArenaApp).GetMethod("DrawLobby", f2).Invoke(app, null);
       }
       if (lobbyScan == null) crtDraw("DrawLobbyCrtGlass");
