@@ -749,6 +749,7 @@ namespace Arena
                     }
             if (p.Role == Role.Healer)
                 DrawHealerAura(p, t);  // HealerAuraLook.cs
+            DrawHealingAura(p, t);  // round anyone a healing circle is healing (HealingAuraLook.cs)
             if (fxOn)
                 DrawBulwark(p, t);  // eight armour plates (BarrierLook.cs)
             else if (p.BarrierT > 0f)

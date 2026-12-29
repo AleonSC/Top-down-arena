@@ -889,6 +889,7 @@ static partial class Shot {
       me.Pos = me.Disp = new V2(800f, 450f); me.Aim = -0.4f; me.AimAt = me.Pos + V2.FromAngle(me.Aim) * 200f;
       int n = 0;
       foreach (var q in gm.Players.Values) if (q != me) { var r = n == 0 ? Role.Tank : Role.Dps; q.Role = r; q.Kit = Kit.Soldier; q.Def = Defs.Get(r); q.Weapon = Defs.Weapon(r, Kit.Soldier, 0); q.MaxHp = q.Hp = q.Def.Hp; q.Pos = q.Disp = me.Pos + (n++ == 0 ? (Environment.GetEnvironmentVariable("HEALAURA") == "2" ? new V2(-130f, 95f) : new V2(-60f, 45f)) : new V2(230f, 40f)); }
+      if (Environment.GetEnvironmentVariable("HEALHURT") != null) foreach (var q in gm.Players.Values) if (q != me) { q.Hp = q.MaxHp * 0.5f; q.HealShow = gm.CircleHealing(q) > 0f ? 0.9f : 0f; }  // both hurt: the healing aura on the one inside (HealingAuraLook.cs)
     }
     if (Environment.GetEnvironmentVariable("MOMENTUM") != null) {
       // Momentum (MomentumLook.cs): MOMENTUM=<level 0-5, fractions too (2.5 = 2 stacks and half the kills to the next)>, a DPS Soldier standing in the middle.
