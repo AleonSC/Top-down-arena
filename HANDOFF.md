@@ -346,6 +346,7 @@ The lobby fits about 8 class cards in a row before they get too small.
   `REDUCED=1`; needs what `gpu.py` needs). `CASTSTAT=1` measures how far the hands and body go instead (`ShotCast.cs`).
 - **Ground slams:** `Tools/Preview/slams.sh <every> <frames> [<WeaponId> ...]`: each weapon's slam and the ground rippling under it, as a sheet and a video (`ONLYSHEET=1`, `REDUCED=1`); no weapons: all 18.
 - **The Mender's Bow's other looks:** `python Tools/Blender/weapon_bow_looks.py <folder>` (needs `bpy`), then `Tools/Preview/bowlooks.sh <folder> [<look> ...]`: each at rest, drawn, from the front and in play (`now`: today's).
+- **The Blood Brawler rework's mockups:** `Tools/Preview/brawlermock.sh <show> ...` (needs `bpy` in `Tools/Blender/.venv`; the shows are in its header): videos, or with `SHEET=6 EVERY=5` a sheet of frames.
 - **The Orbital Laser in the 3D view:** `Tools/Preview/orbital.sh <out> <s>,<s>,...` (a sheet at those times since its cast) or `<from>:<to>:<fps>` (a video too), through the real game; `ORBCAP=1` mastered,
   `ORBROOM=1` the run's own crates, `WALLBOSS=<boss>` its arena, `REDUCED=1`. From above: `VIEW=top ORBITAL=<s> shot.sh x hud`.
 - **Finisher camera:** `Tools/Preview/finisher.sh <out> wave|<EnemyType> [<frames a second>]`: a wave's last kill or a boss's fall, without the camera move and with it side by side, to `out/<out>.mp4` (needs what `gpu.py` needs, plus ffmpeg).
