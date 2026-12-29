@@ -5,8 +5,8 @@ namespace Arena
 {
     /// The Mender's Bow's Focus shot and Scatter, its Alt (Docs/Mockups/menders-bow-rework.html).
     ///
-    /// Focus: once a draw is full, your aim line turns into a meter. A marker runs out along it and back (BowFocusPeriod
-    /// for a round trip) into a gold zone at its far end (the last BowFocusZone of it). Let go while the marker is in
+    /// Focus: once a draw is full, the jaws round your feet turn into a meter. A marker runs in from each end and back out
+    /// (BowFocusPeriod for a round trip), the two meeting in a gold zone in the middle (the last BowFocusZone of the way). Let go while the marker is in
     /// the zone and the arrow is a Focus arrow (Defs.FocusArrow): it hits much harder, goes through everything, and
     /// carries a gust of wind that shoves every enemy near its path. Let go anywhere else and it's a plain full shot.
     /// The shooter's game runs the meter and decides (LocalBow); the host is told with the release (Msg.Input), like the
@@ -16,8 +16,8 @@ namespace Arena
     /// it meets. Your game sends Msg.WeaponDash (WeaponAlt.Scatter); the host checks the cooldown and looses them.
     public partial class Game
     {
-        public const float BowFocusPeriod = 1.3f;  // the marker goes out to the end of the aim line and back in this long
-        public const float BowFocusZone = 0.2f;    // the gold zone: this share of the aim line, at its far end
+        public const float BowFocusPeriod = 1.3f;  // the markers run in to the middle of the jaws and back out in this long
+        public const float BowFocusZone = 0.2f;    // the gold zone: this share of each marker's way, at the middle
         public const float BowFocusDmg = 90f, BowFocusHeal = 30f, BowFocusSpeed = 1150f, BowFocusReach = 1100f;
         public const float BowWindR = 34f;         // the gust shoves enemies this close to the arrow's path (plus their size)
         public const float BowWindShove = 70f;     // this far (heavies half; bosses not at all)
@@ -33,11 +33,11 @@ namespace Arena
 
         bool bowFocusOut;           // the release this frame was in the zone (sent with it)
 
-        /// Where the gold zone starts along the aim-line meter (0 at the bow, 1 at the line's far end): always the last
+        /// Where the gold zone starts along the meter (0 at the jaws' ends, 1 at their middle): always the last
         /// BowFocusZone of it.
         public float BowZone => 1f - BowFocusZone;
 
-        /// The marker on the aim-line meter, `sinceFull` seconds after the draw was full: 0 at the bow, 1 at the far end.
+        /// The marker on the meter, `sinceFull` seconds after the draw was full: 0 at the jaws' ends, 1 at their middle.
         public static float BowMarker(float sinceFull)
         {
             float ph = (float)(sinceFull / BowFocusPeriod - Math.Floor(sinceFull / BowFocusPeriod));

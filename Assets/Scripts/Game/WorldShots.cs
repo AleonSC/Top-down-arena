@@ -241,29 +241,19 @@ namespace Arena
                 DrawBallistaBolt(b);  // BallistaLook.cs
                 return;
             }
-            if (b.Kind == Defs.FocusArrow)
+            if (b.Kind == Defs.ArrowShot || b.Kind == Defs.FocusArrow || b.Kind == Defs.ScatterArrow)
             {
-                DrawFocusArrow(b, t);  // BowFocusLook.cs
+                DrawBowShot(b, t);  // BowJawsLook.cs
                 return;
             }
-            if (b.Kind == Defs.ScatterArrow)
-            {
-                DrawScatterArrow(b);  // BowFocusLook.cs
-                return;
-            }
-            if (b.Kind == Defs.ArrowShot || b.Kind == Defs.HorseArrow)  // a Mender's Bow arrow: wooden shaft, steel head, green fletching (a Trojan Horse's: gold, TrojanHorse.cs)
+            if (b.Kind == Defs.HorseArrow)  // a Trojan Horse's arrow: wooden shaft, steel head, gold fletching (TrojanHorse.cs)
             {
                 V2 dir = b.Vel.Normalized(), side = dir.Orthogonal();
                 V2 tip = b.Pos + dir * 9f, neck = b.Pos + dir * 3f, tail = b.Pos - dir * 15f;
                 if (Juicy)
-                    DrawArrowStreak(b, dir, tail, c);                                     // a longer streak, by how hard it was drawn (GunBowLooks.cs)
+                    DrawArrowStreak(b, dir, tail, c);                                     // a longer streak (GunBowLooks.cs)
                 else
-                    Line(tail - dir * 10f, tail, 2f, c.WithAlpha(0.25f));                // faint green streak behind
-                if (ShotFlies("BowArrow", b))  // (the 3D view: Views/Models/ShotModels.cs)
-                {
-                    ShotPart("BowArrow", b, tip, dir.Angle, 1.5f);
-                    return;
-                }
+                    Line(tail - dir * 10f, tail, 2f, c.WithAlpha(0.25f));                // faint streak behind
                 Line(tail, neck, 2f, new Rgba(0.78f, 0.6f, 0.38f));                      // shaft
                 SetColor(new Rgba(0.9f, 0.95f, 1f));                                      // head
                 Tri(tip, neck + side * 3.5f, neck - side * 3.5f);
@@ -422,7 +412,7 @@ namespace Arena
         /// The aim line: a soft glow from your gun along your aim in your role's color, out to your weapon's
         /// range (Game.WeaponRange) with a small cap there, fading with distance, motes drifting outward.
         /// Mender's Bow: a ring that fills as you draw (gold at full draw, pulsing while a release would be a
-        /// Focus shot); your own aim line and Focus meter are BowFocusLook.cs.
+        /// Focus shot); your own jaws, the Focus meter at full draw, are BowJawsLook.cs.
         void DrawBowDraw(Player p, bool mine, float t)
         {
             float c = game.BowCharge(p, p.DrawT);
@@ -433,7 +423,6 @@ namespace Arena
             PvFloor();
             IndRing(p.Disp, r, 2.5f, new Rgba(1f, 1f, 1f, 0.12f), perfect ? 4f : 2.5f, (full ? gold : role).WithAlpha(perfect ? 0.75f + 0.25f * Mathf.Sin(t * 30f) : 0.85f), Mathf.Max(0.02f, c), 32);
             DrawBowFullPop(p);  // a gold ring as the draw reaches full (GunBowLooks.cs)
-            // Your own aim line, and the Focus meter it becomes at full draw: BowFocusLook.cs DrawBowFocusUi.
         }
 
         /// A gust of air: three crescents one behind the other, each thinner and fainter, so a fan of gusts joins into one wave.

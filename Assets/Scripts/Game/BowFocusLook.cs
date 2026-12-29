@@ -3,15 +3,13 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Mender's Bow's aim line and Focus meter, Focus arrow, Scatter and its new held look (Core/BowFocus.cs; Docs/Mockups/menders-bow-rework.html).
+    /// The Mender's Bow's Focus shot, Scatter and held look (Core/BowFocus.cs; Docs/Mockups/menders-bow-rework.html). The jaws round your feet as you
+    /// draw (the Focus meter) and the arrows of light are in BowJawsLook.cs.
     ///
-    /// Always (it's how you play): your aim line closing from a wedge to a line as you draw, then at full draw turning into
-    /// the Focus meter, a marker running out along it and back into the gold zone at its far end; Scatter's cooldown as a
-    /// teal arc under you; the gold Focus arrow wrapped in two wind ribbons and the small teal Scatter arrows.
+    /// Always: Scatter's cooldown as a teal arc under you.
     /// With Visual effects on: the bow drawn 30% bigger (dark outline, gold tips, a green grip wrap) glowing gold while
     /// the meter is up; after every shot the hand pulls a fresh arrow from the quiver on your back and swings it over your
-    /// shoulder onto the string; the meter snaps in, its zone bursts into shards on a Focus release (or it goes red, shakes
-    /// and fades on a miss);
+    /// shoulder onto the string;
     /// a Focus release flashes a gold ring and three wind crescents at the bow, says FOCUS!, and holds and shakes your
     /// own screen; the Focus arrow sheds wind streaks, bursts gold on each enemy it goes through and ends in a gust;
     /// Scatter snaps a fan of light, and its arrows that hit nothing stick in the floor a moment.
@@ -20,9 +18,9 @@ namespace Arena
         const byte PBowCrescent = 20, PBowFan = 21, PBowWind = 22, PBowGust = 23, PBowStick = 24, PBowImpact = 25;  // particle kinds (Juice.cs draws them through DrawBowFocusPart)
         public const float BowScale = 1.3f;   // the held bow, against the old model
         const float BowSwing = 0.25f;          // a fresh arrow from the quiver to the string (the bow's recovery)
-        const float BarPop = 0.15f, BarFxLife = 0.6f;  // the meter snapping in, and its look after a release
+        const float BarPop = 0.15f;  // the meter snapping in
 
-        static readonly Rgba BowWind = new Rgba(0.86f, 0.96f, 1f), ScatterTeal = new Rgba(0.5f, 0.9f, 0.85f), ScatterShaft = new Rgba(0.81f, 0.93f, 0.91f);
+        static readonly Rgba BowWind = new Rgba(0.86f, 0.96f, 1f), ScatterTeal = new Rgba(0.5f, 0.9f, 0.85f);
         static readonly Rgba FocusShaft = new Rgba(1f, 0.95f, 0.77f), BowGoldHot = new Rgba(1f, 0.89f, 0.48f), BowLeaf = new Rgba(0.35f, 1f, 0.55f);
 
         int barSeen;
@@ -150,72 +148,7 @@ namespace Arena
                 AddPart(new Part { Kind = PBowStick, Pos = s.Pos, Rot = s.Vel.Angle, Life = 0.7f, Max = 0.7f, Col = ScatterTeal });
         }
 
-        // --- The arrows (WorldShots.cs) ------------------------------------------------------------------------------
-
-        /// An arrow in the world: shaft from `tail` along `dir`, `len` long at `sc`, its head the last 5, two pairs of fletching at the tail.
-        void ArrowShape(V2 tail, V2 dir, float sc, float len, Rgba shaft, Rgba head, float lw)
-        {
-            V2 side = dir.Orthogonal();
-            V2 neck = tail + dir * ((len - 5f) * sc);
-            Line(tail, neck, lw * sc, shaft);
-            SetColor(head);
-            Tri(tail + dir * (len * sc), neck + side * (2f * sc), neck - side * (2f * sc));
-            var fl = new Rgba(0.91f, 0.94f, 0.91f);
-            Line(tail, tail + (-dir * 3f + side * 2.2f) * sc, sc, fl); Line(tail, tail + (-dir * 3f - side * 2.2f) * sc, sc, fl);
-            V2 t2 = tail + dir * (2f * sc);
-            Line(t2, t2 + (-dir * 3f + side * 2.2f) * sc, sc, fl); Line(t2, t2 + (-dir * 3f - side * 2.2f) * sc, sc, fl);
-        }
-
-        /// A Focus arrow: a gold streak with a glow, two wind ribbons twisting round its path, and the gold arrow at its head.
-        void DrawFocusArrow(Bullet b, float t)
-        {
-            V2 dir = b.Vel.Normalized(), side = dir.Orthogonal();
-            float speed = b.Vel.Length, flown = Mathf.Max(0f, (b.Life0 - b.Life) * speed);
-            float step = speed / 60f;
-            // The ribbons: the path as it was flown, each point pushed out to the side on a turning sine.
-            for (int r = 0; r < 2; r++)
-            {
-                float ph = r * Mathf.PI;
-                V2 prev = b.Pos;
-                for (int i = 1; i < 16 && step * i <= flown + step; i++)
-                {
-                    float amp = 4f + i * 1.3f, off = Mathf.Sin(i * 0.8f - t * 40f + ph) * amp;
-                    V2 at = b.Pos - dir * (step * i + i * 2f) + side * off;
-                    Line(prev, at, 1.6f, BowWind.WithAlpha(0.55f));
-                    prev = at;
-                }
-            }
-            float len = Mathf.Min(110f, flown);
-            Line(b.Pos - dir * len, b.Pos, 12f, BowGold.WithAlpha(0.12f));  // the glow
-            for (int i = 0; i < 6; i++)
-                Line(b.Pos - dir * (len * (i + 1) / 6f), b.Pos - dir * (len * i / 6f), 5f, BowGoldHot.WithAlpha(0.9f * (1f - (i + 0.5f) / 6f)));
-            Circle(b.Pos, 9f, BowGold.WithAlpha(0.25f), 12);
-            ArrowShape(b.Pos - dir * 30f, dir, 1.25f, 26f, FocusShaft, BowGold, 2f);
-        }
-
-        /// A Scatter arrow: small and teal, with a short streak.
-        void DrawScatterArrow(Bullet b)
-        {
-            V2 dir = b.Vel.Normalized();
-            float len = Mathf.Min(26f, Mathf.Max(0f, (b.Life0 - b.Life) * b.Vel.Length));
-            Line(b.Pos - dir * len, b.Pos, 1.6f, ScatterTeal.WithAlpha(0.35f));
-            ArrowShape(b.Pos - dir * 18f, dir, 0.7f, 26f, ScatterShaft, ScatterTeal, 1.4f);
-        }
-
-        // --- Your aim line, the Focus meter and Scatter's cooldown (WorldRenderer.cs, always) ----------------------------
-
-        const float AimFrom = 42f;     // the line starts this far past your body (past the drawn arrow's head)
-        const float AimLenMin = 120f, AimLenMax = 280f;  // its length at the start of a draw and at full (the meter's length)
-
-        /// The point `u` (0..1) along the meter (your aim line at full draw), `off` px to its side.
-        static V2 MeterPt(V2 a, V2 dir, float u, float off) => a + dir * (u * AimLenMax) + new V2(-dir.Y, dir.X) * off;
-
-        /// A band along the meter from u0 to u1, `half` px either side of the line.
-        void MeterBand(V2 a, V2 dir, float u0, float u1, float half, Rgba col)
-        {
-            SetColor(col);
-            Quad(MeterPt(a, dir, u0, -half), MeterPt(a, dir, u1, -half), MeterPt(a, dir, u1, half), MeterPt(a, dir, u0, half));
-        }
+        // --- Your own marks (WorldRenderer.cs, always) -------------------------------------------------------------------
 
         void DrawBowFocusUi(float t)
         {
@@ -225,129 +158,8 @@ namespace Arena
             float cd = game.ScatterCooldown;
             if (cd > 0f)
                 IndRing(me.Disp, me.Def.BodyR + 7f, 1.6f, default(Rgba), 1.6f, ScatterTeal.WithAlpha(0.75f), Mathf.Clamp01(cd / Game.ScatterCd), 24);
-            if (me.ParryActive || LaunchHides(me))
-                return;
-            V2 dir = V2.FromAngle(me.Aim);
-            V2 a = me.Disp + dir * (me.Def.BodyR + AimFrom);
-            if (IndBowAt(me))  // (the 3D view: along the arrow's flight, Views/Models/BowMeter.cs)
-            {
-                if (me.DrawT > 0f && !game.BowFocusBar(me, me.DrawT))
-                    IndBowClosing(me, a, dir, game.BowCharge(me, me.DrawT), t);
-                else if (me.DrawT > 0f)
-                    IndBowMeter(a, dir, me.DrawT - game.BowFull(me), t);
-                else if (Juicy && barFxT < BarFxLife)
-                    IndBowGone(a, dir);
-                return;
-            }
-            if (me.DrawT > 0f && !game.BowFocusBar(me, me.DrawT))
-                DrawBowAimClosing(me, a, dir, game.BowCharge(me, me.DrawT), t);
-            else if (me.DrawT > 0f)
-                DrawBowMeter(a, dir, me.DrawT - game.BowFull(me), t);
-            else if (Juicy && barFxT < BarFxLife)
-                DrawBowMeterGone(a, dir);
-        }
-
-        /// Drawing, before full: two rails close in from a soft wedge to one line as the charge builds, a bright core grows
-        /// out along the middle with the charge, and chevrons stream out along it, quicker and brighter as you near full.
-        void DrawBowAimClosing(Player me, V2 a, V2 dir, float c, float t)
-        {
-            var col = me.Def.Color.Mix(Rgba.White, 0.35f).Mix(BowGold, c * c);
-            float cone = 0.2f * (1f - c), len = Mathf.Lerp(AimLenMin, AimLenMax, c);
-            V2 l = V2.FromAngle(me.Aim - cone), r = V2.FromAngle(me.Aim + cone);
-            const int n = 8;
-            for (int i = 0; i < n; i++)  // the wedge between the rails, fading out
-            {
-                float u0 = i / (float)n, u1 = (i + 1f) / n, fade = 1f - (i + 0.5f) / n;
-                SetColor(col.WithAlpha(0.07f * fade * (0.6f + 0.4f * c)));
-                Quad(a + l * (len * u0), a + l * (len * u1), a + r * (len * u1), a + r * (len * u0));
-                var rail = col.WithAlpha((0.15f + 0.55f * fade) * (0.7f + 0.3f * c));
-                Line(a + l * (len * u0), a + l * (len * u1), 1.4f, rail);
-                Line(a + r * (len * u0), a + r * (len * u1), 1.4f, rail);
-            }
-            V2 le = a + l * len, re = a + r * len, side = new V2(-dir.Y, dir.X);  // little ticks at the rails' ends, turned inward
-            Line(le, le + (r - l).Normalized() * 5f + dir * -2f, 1.4f, col.WithAlpha(0.6f));
-            Line(re, re + (l - r).Normalized() * 5f + dir * -2f, 1.4f, col.WithAlpha(0.6f));
-            float core = len * c;  // the charge, along the middle
-            Line(a, a + dir * core, 2.2f, col.WithAlpha(0.18f));
-            Line(a, a + dir * core, 1.1f, Rgba.White.WithAlpha(0.55f + 0.3f * c));
-            Circle(a + dir * core, 2.2f + 0.8f * c, Rgba.White.WithAlpha(0.8f), 8);
-            for (int k = 0; k < 3; k++)  // chevrons streaming out
-            {
-                float u = Mathf.Repeat(t * (0.6f + 1.2f * c) + k / 3f, 1f);
-                V2 p = a + dir * (len * u);
-                float s = 3f, al = Mathf.Sin(u * MathX.Pi) * (0.25f + 0.45f * c);
-                Line(p - dir * s + side * s, p, 1.2f, col.WithAlpha(al));
-                Line(p - dir * s - side * s, p, 1.2f, col.WithAlpha(al));
-            }
-        }
-
-        /// Full draw: the aim line becomes the Focus meter. A slim dark track with ticks, the gold zone at its far end, and a
-        /// bright marker running out and back along it with a short trail; the track fills gold behind the marker, and the
-        /// zone flares while the marker is in it.
-        void DrawBowMeter(V2 a, V2 dir, float since, float t)
-        {
-            float pop = Juicy ? BarEaseBack(since / BarPop) : 1f;  // the rails snapping into a track
-            float half = 3.2f * pop, z = game.BowZone, m = Game.BowMarker(since);
-            bool hot = m >= z;
-            V2 side = new V2(-dir.Y, dir.X);
-            MeterBand(a, dir, 0f, 1f, half + 1.5f, new Rgba(0.03f, 0.045f, 0.06f, 0.6f));  // the track
-            var edge = BowGold.WithAlpha(0.45f);
-            Line(MeterPt(a, dir, 0f, -half - 1.5f), MeterPt(a, dir, 1f, -half - 1.5f), 1f, edge);
-            Line(MeterPt(a, dir, 0f, half + 1.5f), MeterPt(a, dir, 1f, half + 1.5f), 1f, edge);
-            for (int i = 1; i < 10; i++)  // ticks
-                Line(MeterPt(a, dir, i / 10f, -half - 1.5f), MeterPt(a, dir, i / 10f, -half + 0.5f), 0.8f, new Rgba(1f, 1f, 1f, 0.22f));
-            MeterBand(a, dir, 0f, m, half * 0.55f, BowGold.WithAlpha(0.28f));  // the fill behind the marker
-            // The zone: gold, flaring (a glow round it and a pulse) while the marker is in it.
-            if (hot)
-                MeterBand(a, dir, z - 0.015f, 1.015f, half + 6f + Mathf.Sin(t * 30f) * 1.2f, BowGold.WithAlpha(0.22f));
-            MeterBand(a, dir, z, 1f, half, hot ? BowGoldHot : BowGold.WithAlpha(0.6f));
-            V2 tip = MeterPt(a, dir, 1f, 0f);  // a chevron capping the far end
-            Line(tip + dir * 7f, tip - dir * 1f + side * (half + 5f), 1.6f, BowGold.WithAlpha(hot ? 1f : 0.7f));
-            Line(tip + dir * 7f, tip - dir * 1f - side * (half + 5f), 1.6f, BowGold.WithAlpha(hot ? 1f : 0.7f));
-            // The marker: a bright arrowhead pointing the way it's going, ghosts of where it just was behind it.
-            float goingOut = Mathf.Repeat(since / Game.BowFocusPeriod, 1f) < 0.5f ? 1f : -1f;
-            for (int g = 3; g >= 0; g--)
-            {
-                float mg = Game.BowMarker(Mathf.Max(0f, since - g * 0.025f));
-                V2 p = MeterPt(a, dir, mg, 0f);
-                float al = g == 0 ? 1f : 0.22f / g, w = (half + 4.5f) * (g == 0 ? 1f : 0.75f);
-                var mc = (hot ? Rgba.White : new Rgba(0.95f, 0.97f, 1f)).WithAlpha(al);
-                SetColor(mc);
-                Tri(p + dir * (6f * goingOut), p + side * w - dir * (2f * goingOut), p - side * w - dir * (2f * goingOut));
-            }
-            Circle(MeterPt(a, dir, m, 0f), 2f, (hot ? BowGoldHot : Rgba.White), 8);
-        }
-
-        /// Just let go: the meter's last look. A Focus shot flashes the zone white, swells it and throws shards off it; a
-        /// miss turns the track red, shakes it sideways and fades it.
-        void DrawBowMeterGone(V2 a, V2 dir)
-        {
-            float k = Mathf.Clamp01(barFxT / BarFxLife), z = game.BowZone;
-            V2 side = new V2(-dir.Y, dir.X);
-            if (barFxOk)
-            {
-                float q = Mathf.Clamp01(barFxT / 0.35f), al = 1f - q;
-                MeterBand(a, dir, 0f, 1f, 4.7f, new Rgba(0.03f, 0.045f, 0.06f, 0.85f * al));
-                MeterBand(a, dir, z - 0.02f * q, 1f + 0.02f * q, 3.2f + 9f * EaseOut3(q), Rgba.White.Mix(BowGold, q).WithAlpha(al));
-                V2 mid = MeterPt(a, dir, z + Game.BowFocusZone / 2f, 0f);
-                if (barFxT < 0.4f)
-                    for (int i = 0; i < 10; i++)
-                    {
-                        float an = i / 10f * MathX.Tau + 0.3f, rr = 8f + 46f * EaseOut3(barFxT / 0.4f);
-                        Star4(mid + new V2(Mathf.Cos(an) * rr * 1.3f, Mathf.Sin(an) * rr), 3.2f * (1f - barFxT / 0.4f), BowGoldHot.WithAlpha(0.9f));
-                    }
-                return;
-            }
-            float al2 = 1f - k;
-            V2 off = side * (Mathf.Sin(barFxT * 90f) * 3f * (1f - k));
-            var red = new Rgba(0.88f, 0.33f, 0.37f);
-            MeterBand(a + off, dir, 0f, 1f, 4.7f, new Rgba(0.03f, 0.045f, 0.06f, 0.85f * al2));
-            MeterBand(a + off, dir, z, 1f, 3.2f, new Rgba(0.55f, 0.55f, 0.55f, 0.5f * al2));
-            Line(MeterPt(a + off, dir, 0f, -4.7f), MeterPt(a + off, dir, 1f, -4.7f), 1f, red.WithAlpha(0.8f * al2));
-            Line(MeterPt(a + off, dir, 0f, 4.7f), MeterPt(a + off, dir, 1f, 4.7f), 1f, red.WithAlpha(0.8f * al2));
-            V2 p = MeterPt(a + off, dir, barFxM, 0f);
-            SetColor(red.WithAlpha(al2));
-            Tri(p + dir * 6f, p + side * 7.7f - dir * 2f, p - side * 7.7f - dir * 2f);
+            if (!me.ParryActive && !LaunchHides(me))
+                DrawBowJaws(me, t);  // BowJawsLook.cs
         }
 
         /// The HUD pass (Juice.cs, with the damage numbers): FOCUS! over whoever let a Focus shot go.
@@ -568,7 +380,7 @@ namespace Arena
                 case PBowStick:  // a Scatter arrow that hit nothing, stuck in the floor
                 {
                     V2 dir = V2.FromAngle(p.Rot);
-                    ArrowShape(p.Pos - dir * 18f, dir, 0.7f, 26f, ScatterShaft.WithAlpha(f), p.Col.WithAlpha(f), 1.4f);
+                    DrawLightArrow(p.Pos, dir, 0.7f, 5f, p.Col, f);
                     break;
                 }
                 case PBowImpact:  // a Focus arrow going through an enemy: a gold star and a ring
