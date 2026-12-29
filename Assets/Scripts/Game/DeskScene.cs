@@ -10,7 +10,8 @@ namespace Arena
     /// carousel's own place and clicks, DiskCarousel.cs; its keys and windows in DeskWho.cs). The monitor shows a standby screen until a disk is
     /// picked: the disk flies into the drive, the drive reads it, and the camera zooms into the glass, where the digital main menu
     /// (DeskMenu.cs) takes over the whole screen. Ejecting plays it backwards. Delete and N still work from the real keyboard
-    /// (DeskKeyAction). The 2D / 3D switch at the menus' top left goes back to the flat machine (DrawDeskToggle).
+    /// (DeskKeyAction). The 2D / 3D switch at the menus' top left, back to the flat machine (DrawDeskToggle),
+    /// is retired with the rest of the 2D game (`Flat2D`, Views/ViewMode.cs).
     public partial class ArenaApp
     {
         const int DeskLayer = 31;
@@ -66,7 +67,7 @@ namespace Arena
             if (!deskPrefLoaded)
             {
                 deskPrefLoaded = true;
-                deskPref = PlayerPrefs.GetInt("desk_menu", 1) == 1;
+                deskPref = !Flat2D || PlayerPrefs.GetInt("desk_menu", 1) == 1;
             }
             if (!DeskMode && (deskLoad || deskEject))
                 EndDeskMove();  // the switch went off (or the screen changed) mid-move: finish it at once
@@ -788,10 +789,10 @@ namespace Arena
             return false;
         }
 
-        /// The 2D / 3D switch at the top left of the menus (over everything).
+        /// The 2D / 3D switch at the top left of the menus (over everything), while there is a 2D game (`Flat2D`).
         void DrawDeskToggle()
         {
-            if (session.Screen != AppScreen.Menu || pacOpen || deskLoad || deskEject || profTr)
+            if (!Flat2D || session.Screen != AppScreen.Menu || pacOpen || deskLoad || deskEject || profTr)
                 return;
             bool v = DkSwitch(new Rect(14f, 10f, 130f, 24f), deskPref, "3D DESK");
             if (v != deskPref)

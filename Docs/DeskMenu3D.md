@@ -74,7 +74,7 @@ fills the screen, and the **digital main menu** takes over, drawn flat. Eject pl
 | After the zoom | A new digital CRT menu: PLAY / JOIN GAME / WIKI / SETTINGS / QUIT keys down the left, the page each opens in the middle (the bay's own pages), the profile card and EJECT DISK on the right |
 | Menu look (Nov 28) | **Synthwave Horizon in blue** (picked from three renders, https://claude.ai/artifact/Fx2ScDTvTH75Z3FAUWDZAc): striped sun (with a soft glow that swells on the beat) behind a chrome title, an equalizer of the music behind wireframe mountains, neon grid floor; slanted program keys on glass; the idle screen spins your disk; PLAYER ONE with an XP ring and records |
 | Keyboard | Kept: keys press as you type, its lit keys work |
-| 2D menu | Kept: the **3D DESK** switch at the menus' top left goes back to the flat machine |
+| 2D menu | Retired for now with the rest of the 2D game (Dec 29): the flat machine's code stays, and the **3D DESK** switch to it is hidden until `Flat2D` (`Game/Views/ViewMode.cs`) is true again |
 
 ## How it works
 

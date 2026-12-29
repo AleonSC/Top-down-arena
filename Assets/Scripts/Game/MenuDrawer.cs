@@ -557,7 +557,7 @@ namespace Arena
                     float mate = Mathf.Max(0.25f, WinSlider(new Rect(x + halfW - 216f, y + 3f, 216f, 48f), mateShotAlpha));
                     if (Mathf.Abs(mate - mateShotAlpha) > 0.0001f)
                         SetMateShotAlpha(mate);
-                    WinLabel(new Rect(hx, y + 3f, halfW - 226f, 48f), "3D view", "Camera tilt (F8 view): " + TdTiltText(TdTiltToBar(TdTiltSetting)));  // (Views/ThreeD)
+                    WinLabel(new Rect(hx, y + 3f, halfW - 226f, 48f), "3D view", "Camera tilt: " + TdTiltText(TdTiltToBar(TdTiltSetting)));  // (Views/ThreeD)
                     float tilt2 = WinSlider(new Rect(hx + halfW - 216f, y + 3f, 216f, 48f), TdTiltToBar(TdTiltSetting));
                     if (Mathf.Abs(TdTiltFromBar(tilt2) - TdTiltSetting) > 0.01f)
                         SetTdTilt(TdTiltFromBar(tilt2));

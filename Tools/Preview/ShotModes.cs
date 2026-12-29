@@ -619,6 +619,7 @@ static partial class Shot {
       } else
       typeof(ArenaApp).GetMethod(mode == "menu" ? "DrawMenu" : mode == "records" || mode == "cosmetics" || mode == "profile" ? "DrawProfile" : mode == "who" ? "DrawWho" : mode == "pacman" ? "DrawPacman" : "DrawProfTr", f2).Invoke(app, null);
       if (mode == "who") typeof(ArenaApp).GetMethod("DrawWhoBootFade", f2).Invoke(app, null);
+      if (mode == "menu" || mode == "who") { host.Screen = AppScreen.Menu; typeof(ArenaApp).GetMethod("DrawDeskToggle", f2).Invoke(app, null); }  // (hidden while the 2D game is retired: Flat2D, ViewMode.cs)
       GL.ToUi = false;
     }
     else if (mode == "keys")

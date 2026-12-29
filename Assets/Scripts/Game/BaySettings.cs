@@ -376,7 +376,7 @@ namespace Arena
             if (Mathf.Abs(mate - mateShotAlpha) > 0.0001f)
                 SetMateShotAlpha(mate);
             float tilt = TdTiltToBar(TdTiltSetting);
-            y = SetBar(y, w, "3D view", "Camera tilt from straight down (F8 view)", ref tilt, live, calm, 0f, TdTiltText);
+            y = SetBar(y, w, "3D view", "Camera tilt from straight down", ref tilt, live, calm, 0f, TdTiltText);
             if (Mathf.Abs(TdTiltFromBar(tilt) - TdTiltSetting) > 0.01f)
                 SetTdTilt(TdTiltFromBar(tilt));
             bool drag = SetToggle(ref y, w, "Middle click to rotate", "3D: drag with it to turn the view or a preview", CamDragOn, live, calm);

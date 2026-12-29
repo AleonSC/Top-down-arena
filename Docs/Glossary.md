@@ -110,7 +110,7 @@ Abilities are named by slot, not by key (keys are rebindable; the old defaults w
 | Term | Means | Code |
 |---|---|---|
 | **view** | how the arena is seen; drawing and input only, never in Core or the network (Docs/Views.md) | `ViewMode` (Game/Views/ViewMode.cs) |
-| **Top-down** | today's view from straight above | `ViewMode.TopDown` |
+| **Top-down** | the view from straight above; the 2D game is retired for now (Dec 29, to come back later): its code stays, nothing opens it | `ViewMode.TopDown`, `ArenaApp.Flat2D` |
 | **3D** | the same game from a tilted camera, with height | `ViewMode.ThreeD`, `Td*` |
 | **First person** | retired (Dec 24): through your character's eyes; its code stays, nothing opens it | `ViewMode.FirstPerson`, `Fpv*` (was `Fp*`, not Forbidden Path's `Game.Fp*`) |
 

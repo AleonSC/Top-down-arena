@@ -5,7 +5,8 @@ namespace Arena
     /// The views (Docs/Views.md): how the arena is seen, drawing and input only (Core, the network and snapshots never
     /// know). This file is the seam: the rest of the game calls only the View* members here and the projection's Pv*
     /// (Projection/Projection.cs), and only these switches name a view's folder. `Tools/Views/hooks.sh` lists every hook line.
-    ///   TopDown      from straight above (no folder: the plain drawing)
+    ///   TopDown      from straight above (no folder: the plain drawing): retired for now, to come back later (the owner, Dec 29: `Flat2D` below).
+    ///                Its drawing stays: the 3D view lays it on the floor, and it's what shows with you off the field
     ///   FirstPerson  through your eyes (FirstPerson/): retired (the owner, Dec 24): its code stays, nothing opens it, no new work for it
     ///   ThreeD       the default: Top-down's framing seen from a tilted camera, with height (ThreeD/). The menus' previews follow it (ThreeD/PreviewPane.cs)
     /// Retiring a view: delete its folder, its enum value and its cases below.
@@ -18,7 +19,11 @@ namespace Arena
 
     public partial class ArenaApp
     {
-        static readonly ViewMode[] ViewCycle = { ViewMode.TopDown, ViewMode.ThreeD };  // F8 steps through these (first person is retired)
+        /// The 2D game, retired for now (the owner, Dec 29): the Top-down view (F8) and the flat machine as the main menu (the menus' 3D DESK
+        /// switch, DeskScene.cs). True brings both back, each player's old choices with them.
+        static readonly bool Flat2D = false;
+
+        static readonly ViewMode[] ViewCycle = Flat2D ? new[] { ViewMode.TopDown, ViewMode.ThreeD } : new[] { ViewMode.ThreeD };  // F8 steps through these (first person is retired)
 
         ViewMode viewWant = ViewMode.ThreeD;  // the player's choice (F8, PlayerPrefs ViewPref); 3D until they pick
         const string ViewPref = "view_choice";  // (it was "view_mode" while Top-down was the default: everyone starts in 3D once)
@@ -58,7 +63,7 @@ namespace Arena
         void UpdateViews()
         {
             ViewLoad();
-            if (Input.GetKeyDown(KeyCode.F8) && !Keybinds.Busy && GUIUtility.keyboardControl == 0)
+            if (ViewCycle.Length > 1 && Input.GetKeyDown(KeyCode.F8) && !Keybinds.Busy && GUIUtility.keyboardControl == 0)
                 SetView(ViewCycle[(System.Array.IndexOf(ViewCycle, viewWant) + 1) % ViewCycle.Length]);
             if (viewAskT > 0f)
                 viewAskT = Mathf.Max(0f, viewAskT - Time.deltaTime);
