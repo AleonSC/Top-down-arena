@@ -126,7 +126,7 @@ static partial class Program
         clear(); run(0.3f); place(1, 500f);
         hp.KusariLock = 0f; hp.FireCd = 0f;
         Func<EnemyType, V2, Enemy> foe = (type, at) => { var e = (Enemy)spawn.Invoke(g, new object[] { type, at, 0f, 0, false }); e.Hp = e.MaxHp = 1e6f; keep.Add(e); return e; };
-        var c1 = foe(EnemyType.Grunt, hp.Pos + new V2(200f, 60f)); var c2 = foe(EnemyType.Grunt, hp.Pos + new V2(150f, -80f)); var heavy = foe(EnemyType.RiotCaptain, hp.Pos + new V2(190f, 0f));
+        var c1 = foe(EnemyType.Grunt, hp.Pos + new V2(200f, 60f)); var c2 = foe(EnemyType.Grunt, hp.Pos + new V2(150f, -80f)); var heavy = foe(EnemyType.Thunderhead, hp.Pos + new V2(190f, 0f));
         var outside = foe(EnemyType.Grunt, hp.Pos + new V2(0f, -150f)); var far_ = foe(EnemyType.Grunt, hp.Pos + new V2(330f, 0f));
         V2 heavyAt = heavy.Pos; float stunned = 0f; bool ice = false, sawNet = false;
         foreach (var e in keep) e.FrozenT = e.StunT = 0f;
