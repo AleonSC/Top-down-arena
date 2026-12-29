@@ -314,7 +314,7 @@ namespace Arena
         /// Shots thrown in an arc (grenades, boulders, Gore Mortar clots, medkits): they fly over what's below and land.
         static bool Lobbed(byte kind) => kind == Defs.GrenadeShot || kind == Defs.BoulderShot || kind == Defs.ClotShot || kind == Defs.MedkitShot || kind == Defs.HoneyGlob || kind == Defs.FoamGlob;
 
-        static bool Moddable(byte kind) => !Defs.IsEnemyShot(kind) && kind != Defs.GrenadeShot && kind != Defs.SwarmShot && kind != Defs.MedkitShot && kind != Defs.TreantSeed && kind != Defs.RepulsedShot && kind != Defs.Caltrop && kind != Defs.HoneyGlob && kind != Defs.FoamGlob && kind != Defs.TankShell && kind != Defs.RocketShell && kind != Defs.HorseArrow && kind != Defs.RodentShot && kind != Defs.Senbon && kind != Defs.PaperCrane && kind != Defs.BallistaBolt;
+        static bool Moddable(byte kind) => !Defs.IsEnemyShot(kind) && kind != Defs.GrenadeShot && kind != Defs.SwarmShot && kind != Defs.MedkitShot && kind != Defs.TreantSeed && kind != Defs.RepulsedShot && kind != Defs.Caltrop && kind != Defs.HoneyGlob && kind != Defs.FoamGlob && kind != Defs.TankShell && kind != Defs.RocketShell && kind != Defs.HorseArrow && kind != Defs.RodentShot && kind != Defs.Senbon && kind != Defs.PaperCrane && kind != Defs.BallistaBolt && kind != Defs.Beanbag;
 
         Bullet MakeBullet(int id, byte kind, int owner, V2 pos, V2 vel, float angVel, float life, bool fromBoss = false, float homing = 0f, Sfx? sound = null)
         {
@@ -1088,6 +1088,11 @@ namespace Arena
         {
             foreach (var rb in ricochets)
             {
+                if (rb.Struck != null)
+                {
+                    RubberBounce(rb);  // a Riot Repeater ball has its own way of bouncing (RiotRepeater.cs)
+                    continue;
+                }
                 Enemy next = BounceTarget(rb.Pos, rb.LastHit);
                 if (next == null)
                     continue;
@@ -1474,8 +1479,9 @@ namespace Arena
             StunBoltHit(b, e);  // Stun.cs
             PsShotHit(b);  // a possessed enemy's shot: Soul Siphon (Possess.cs)
             CallShotHit(b, e);  // a Soldier Calling weapon's shot (SoldierCallings.cs)
+            BeanbagHit(b, e);  // the Riot Repeater's Beanbag throws it (RiotRepeater.cs)
             WolfDartHit(b, e);  // the Wolf Whistle's darts mark the pack's prey (KitWeapons.cs)
-            SuppressHit(b, e);  // Riot Repeater rounds slow its shooting (Weapons.cs)
+            SuppressHit(b, e);  // Riot Repeater balls slow its shooting (Weapons.cs)
             ShedRoundHit(b, e);  // Burst SMG rounds knock health orbs loose (BurstSmg.cs)
             BloodNeedleHit(b, e);  // a Bloodletting needle sticks and bleeds it (AcupunctureNeedles.cs)
             SenbonHit(b, e);    // a Senbon Seekers needle poisons it (SenbonSeekers.cs)

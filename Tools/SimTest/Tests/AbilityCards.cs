@@ -665,7 +665,7 @@ static partial class Program
         var suppress = typeof(Game).GetMethod("SuppressHit", flags);
         Func<int, float> sup = n => { arm(WeaponId.RiotRepeater, "Crowd Control", n); var e = enemyAt(there); suppress.Invoke(g, new object[] { new Bullet { Suppressive = true, Owner = me.Id }, e }); return e.Suppress; };
         float su0 = sup(0), su1 = sup(1);
-        Check(near(su1 / su0, 1.5f, 0.001f) && near(me.Stats.TearGasMult, 1.25f, 0.001f), "Crowd Control: suppression builds 50% faster and Tear Gas is 25% bigger");
+        Check(near(su1 / su0, 1.5f, 0.001f) && fireV(WeaponId.RiotRepeater, "Crowd Control", 0)[0].Bounces == Game.RubberBounces && fireV(WeaponId.RiotRepeater, "Crowd Control", 1)[0].Bounces == Game.RubberBounces + 1, "Crowd Control: suppression builds 50% faster and the balls bounce to one more enemy");
 
         arm(WeaponId.RepulsionCannon, "Undertow Pump", 1);
         var orb = new Orb { Tiny = true, Boost = me.Stats.ShedHealMult };

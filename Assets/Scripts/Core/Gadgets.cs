@@ -56,7 +56,7 @@ namespace Arena
         public const float ThrowGap = 0.6f, ThrowMin = 60f;
         public const float GadgetNadeDmg = 90f, GadgetNadeRadius = 95f;
         public const float SmokeBombLife = 7f, SmokeBombRadius = 115f;
-        public const float GadgetGasLife = 6f, GadgetGasRadius = 100f, GadgetGasDps = 22f, GadgetGasSlow = 0.3f;
+        public const float GadgetGasFlight = 0.5f, GadgetGasLife = 6f, GadgetGasRadius = 100f, GadgetGasDps = 22f, GadgetGasSlow = 0.3f;
         public const float GadgetFireLife = 5f, GadgetFireRadius = 85f;
         /// The Cloak (CloakTime s in all) and the Overclock Chip (OverclockTime s in all, OverclockMult fire rate and cooldowns).
         public const float CloakTime = 15f, OverclockTime = 30f, OverclockMult = 1.4f;
@@ -475,7 +475,7 @@ namespace Arena
                 }
                 case GadgetId.GasGrenade:
                 {
-                    var z = AddZone(ZoneKind.GasGrenade, p, at, GadgetGasRadius, TearGasFlight + GadgetGasLife);
+                    var z = AddZone(ZoneKind.GasGrenade, p, at, GadgetGasRadius, GadgetGasFlight + GadgetGasLife);
                     z.Aim = dir.Angle;
                     z.DmgMult = power;
                     break;

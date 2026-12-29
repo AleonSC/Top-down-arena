@@ -31,7 +31,8 @@ namespace Arena
                 case Defs.DpsShot: return w == WeaponId.TwinRifleAuto ? WeaponId.TwinRifle : w == WeaponId.TwinRifle || w == WeaponId.TwinPistols || w == WeaponId.DoubleBarrel ? w : (WeaponId?)null;  // (the Twin Rifle Auto's rounds look like the Twin Rifle's)
                 case Defs.RailShot: return w == WeaponId.Railgun ? w : (WeaponId?)null;
                 case Defs.HealerShot: return w == WeaponId.Revolver || w == WeaponId.BurstSmg ? w : (WeaponId?)null;
-                case Defs.TankShot: return w == WeaponId.Scattergun || w == WeaponId.RiotRepeater ? w : (WeaponId?)null;
+                case Defs.TankShot: return w == WeaponId.Scattergun ? w : (WeaponId?)null;
+                case Defs.RubberBall: case Defs.Beanbag: return WeaponId.RiotRepeater;  // (whatever its owner holds by now)
                 case Defs.FlakShell: return w == WeaponId.FlakCannon ? w : (WeaponId?)null;
                 case Defs.GrenadeShot: return w == WeaponId.GrenadeLauncher ? w : (WeaponId?)null;
                 case Defs.ArcaneShot: return w == WeaponId.IceShards ? w : (WeaponId?)null;

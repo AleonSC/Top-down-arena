@@ -168,10 +168,11 @@ p=Pic(); fl=lambda k:[(12+x*k,12+y*k) for x,y in((-10,0),(-5.6,-2.4),(-6.6,-6.6)
 for a in(-37,37,143,217): u=T(12,12,a); p.add(u.poly((8.6,-1.2),(10.6,-2.6),(14,0),(10.6,2.2),(8.6,1.2)),'steel',mid=2.8)
 for i,k in enumerate((1,.78,.52)): p.add(poly(*fl(k)),'fire',flat=i+1,sep=i==0)
 p.add(circ(12,12,1.9),'fire',flat=4,sep=False); P['Wide Burst']=p
-# Crowd Control: a tear gas canister rolling, a thick cloud pouring out of it
-p=Pic(); 
-for x,y,r in((19,4.6,3.4),(5.4,6,3.6),(12,5.4,4.8),(18.4,10,4.2),(8.6,10.6,4)): p.add(circ(x,y,r),'teal',mid=3,sep=False)
-t=T(9.4,16.4,58); p.add(t.rect(-3.6,-5,7.2,11.4),'steel',mid=2.2); p.add(t.rect(-3.6,-1,7.2,3.4),'gold',mid=2.2,sep=False); p.add(t.rect(-2,-7,4,2.4),'steel',mid=1.6); P['Crowd Control']=p
+# Crowd Control: a fat rubber ball bouncing its way across, three hops
+p=Pic(); hop=[(1+k*.5,17.6-9.6*abs(math.sin((k*.5)/6.2*math.pi))) for k in range(0,32)]
+[p.ln('gold',3,a,b) for a,b in zip(hop,hop[1:])]; p.add(rect(1,20,22,2.2,.6),'steel',mid=2.2)
+for x in(7.2,13.4): p.add(poly((x-2.4,20),(x-1.4,17.6),(x,19),(x+1.4,17.6),(x+2.4,20)),'fire',mid=2.8)
+p.add(circ(17.4,7.4,5.2),'fire',mid=2.6); p.add(circ(15.6,5.6,1.5),'fire',flat=4,sep=False); P['Crowd Control']=p
 # Undertow Pump: a violet whirl dragging a health orb into its middle
 p=Pic()
 for s in(-20,160): p.add(path([(12+(10.4-6.2*q)*math.cos(math.radians(s+q*270)),12+(10.4-6.2*q)*math.sin(math.radians(s+q*270))) for q in np.linspace(0,1,30)],1.6,3.6),'violet',mid=2.4)

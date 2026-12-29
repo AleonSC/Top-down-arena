@@ -1867,7 +1867,7 @@ namespace Arena
             TickLightbringer(dt);  // Lightbringer.cs: Mercy's wards fading, Sunlances flying
             TickVowguard(dt);  // Vowguard.cs: steps, timed heals, Aegis Domes, Cover Ally
             TickHalberd(dt);  // Halberd.cs: Ground Rend's blade cutting its crack
-            TickAmmoKicks(dt);  // OutOfAmmo.cs: who the Boot sent flying bowls others over
+            TickAmmoKicks(dt);  // OutOfAmmo.cs: who the Boot or a Beanbag sent flying bowls others over
             TickBulwark(dt);  // BulwarkBarrier.cs: the Brace held or dropped, Repulse, Ram draining, thrown shields
             TickLance(dt);  // Lance.cs: Hook & Haul's cooldown and hooks landing
             TickGrapple(dt);  // the Grapple card's hooks landing (Grapple.cs)
@@ -1883,8 +1883,9 @@ namespace Arena
             dmgSrc = tickSrc;
             TickRepulsion(dt);  // Repulsion.cs: the Undertow pulling and draining its meter
             TickTwinRifle(dt);  // TwinBlowback.cs: Blowback's blast and rounds; all of it reset with the rifle put away
-            TickBothBarrels(dt);  // BothBarrels.cs: the Double Barrel\'s Alt going off and cooling down; the gun reset when put away
-            TickTankAlts(dt);   // TankAlts.cs: Double Barrel, Proximity Shells, Tear Gas
+            TickBothBarrels(dt);  // BothBarrels.cs: the Double Barrel's Alt going off and cooling down; the gun reset when put away
+            TickTankAlts(dt);   // TankAlts.cs: Shock Grenades, Proximity Shells
+            TickBeanbags(dt);   // RiotRepeater.cs
             TickWinterfall(dt);  // Winterfall.cs: the Frost Lance hurled, landing, coming home
             TickBallLobs(dt);   // BallLob.cs: lobbed Fireballs, Waterballs and Earthballs landing
             TickSmokeShells(dt);  // GrenadeLauncher.cs: smoke clouds; the launcher refills when put away
@@ -2225,7 +2226,7 @@ namespace Arena
                     p.FireCd = p.Weapon.FireInterval / FireRate(p);
                     FirePlayer(p);
                 }
-                // Riot Repeater: the rest of the burst.
+                // Riot Repeater: the balls right behind the first.
                 if (p.EchoLeft > 0)
                 {
                     if (p.ParryActive)

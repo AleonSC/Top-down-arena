@@ -2,7 +2,7 @@ namespace Arena
 {
     /// Every weapon Alt id: the kind byte of Msg.WeaponDash (LocalWeaponDash / HostWeaponDash, Ninja.cs). This is the one
     /// registry of taken numbers. The values go over the network, so never renumber one; a new Alt takes the next free
-    /// number (10 and 43 are free: they were the Kusarigama's whirl and the Strider; the next new one is 104). The "classes" sim test (WeaponAltIdsTest,
+    /// number (10, 23 and 43 are free: they were the Kusarigama's whirl, Tear Gas and the Strider; the next new one is 105). The "classes" sim test (WeaponAltIdsTest,
     /// Tools/SimTest/Tests/Classes.cs) fails on a repeated value.
     public static class WeaponAlt
     {
@@ -25,7 +25,6 @@ namespace Arena
         public const byte PullOff = 20;           // Repulsion / Blood Lash: pull off
         public const byte Double = 21;            // tank Alt (TankAlts.cs)
         public const byte Mine = 22;              // tank Alt (TankAlts.cs)
-        public const byte Gas = 23;               // tank Alt (TankAlts.cs)
         public const byte FumaStance = 24;        // Fuma Shuriken: stance switch
         public const byte ChainFist = 25;         // Arc Knuckles: Chain Fist
         public const byte Lock = 26;              // Twin Rifle Auto: lock
@@ -105,5 +104,6 @@ namespace Arena
         public const byte Overdrive = 101;        // Vector Blade: Overdrive (NinjaEngineerAlts.cs)
         public const byte GrappleLet = 102;       // the Grapple card: the Dodge key let go, ending the swing (Grapple.cs)
         public const byte Snap = 103;             // Double Barrel: Fire pressed right as it snaps shut (DoubleBarrel.cs)
+        public const byte Beanbag = 104;          // Riot Repeater: Beanbag (RiotRepeater.cs)
     }
 }
