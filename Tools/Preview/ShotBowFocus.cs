@@ -4,12 +4,11 @@ using System.Reflection;
 using Arena;
 using UnityEngine;
 
-// BOWFOCUS=<phase>,<s>: the Mender's Bow's Focus shot and Scatter (Core/BowFocus.cs, Game/BowFocusLook.cs) played through
+// BOWFOCUS=<phase>,<s>: the Mender's Bow's Focus shot and Scatter (Core/BowFocus.cs, Game/BowFocusLook.cs, BowJawsLook.cs) played through
 // the real game and Juice.cs: you, a Healer Soldier with the bow, at (520, 450) aiming right at a loose line of grunts.
 //   rest     standing with an arrow on the string (s ignored)
-//   draw     drawing: s seconds into the draw (the camera easing out and back, ChargeCameraFx.cs)
-//   draw     drawing: s seconds into the draw (the aim line closing)
-//   bar      drawing: s seconds after the draw is full (the aim line turned Focus meter, the bow glowing)
+//   draw     drawing: s seconds into the draw (the jaws filling; the camera easing out and back, ChargeCameraFx.cs)
+//   bar      drawing: s seconds after the draw is full (the jaws turned Focus meter, the bow glowing)
 //   focus    let go in the gold zone: s seconds after (the Focus arrow, its wind, FOCUS!, the bar bursting)
 //   miss     let go outside the zone: s seconds after (a plain full arrow, the bar shaking away)
 //   swing    a tap: s seconds after it (0 to 0.25: the fresh arrow swung from the quiver to the string)
@@ -83,6 +82,7 @@ static partial class Shot {
     Time.unscaledDeltaTime = Time.deltaTime = 0f;
     foreach (var e in gm.Enemies.Values) e.Disp = e.Pos;
     foreach (var q in gm.Players.Values) q.Disp = q.Pos;
+    typeof(ArenaApp).GetField("holdT", flags).SetValue(app, 0f);  // (or the frame a hit-pause holds is what's drawn)
     if (cam != null) {
       if (cam.Length < 3) me.DrawT = 0f;  // (the bow stays drawn: Game.LiveDraw; no charge ring over it)
       typeof(ArenaApp).GetField("tdLean", flags).SetValue(app, V2.Zero);  // (no pan toward the mouse)

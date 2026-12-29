@@ -171,6 +171,7 @@ static partial class Program
             "let go in the Focus bar's zone: a Focus arrow (90 damage, through everything, heals an ally 30, fast)");
         Check(full.Count == 1 && full[0].Kind == Defs.ArrowShot && Math.Abs(full[0].Dmg - 40f) < 0.01f && full[0].Pierce == 2 && full[0].Vel.Length > 900f,
             "let go outside the zone: a plain full shot (40 damage, fast, pierces 2)");
+        Check(full[0].Radius == 8f && focus[0].Radius == 12f, "a full arrow hits 8 px round, a Focus arrow 12 px (the size they are drawn)");
         Check(barSeen && watch.Count == 1, "holding at full draw keeps the bar up and never fires by itself");
         Check(Game.BowMarker(0f) == 0f && Math.Abs(Game.BowMarker(Game.BowFocusPeriod / 2f) - 1f) < 1e-4f && Math.Abs(Game.BowMarker(Game.BowFocusPeriod * 0.75f) - 0.5f) < 1e-4f,
             "the marker sweeps bottom to top and back every 1.3 s");
