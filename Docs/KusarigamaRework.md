@@ -1,7 +1,15 @@
 # Kusarigama rework
 
-**Status: mockups, waiting for the owner's picks** (pick page "Kusarigama rework": https://claude.ai/artifact/96bp8ZhUgQxSWbnwedfNZd). Nothing below is in the game. The clips are the game's own 3D drawing, acted out by
-`Tools/Preview/ShotKusari.cs` (`Tools/Preview/kusari.sh 1 reap`); the game's code only has empty hooks for it (`KusariMock...`, partial methods).
+**Status: picked, not built yet.** Fire: the owner's own string (below), its ending still to be chosen. Alt: Dragnet. The Whirl, its snap and the old drag throw are to be deleted (owner OK, Dec 29).
+Pick page: https://claude.ai/artifact/96bp8ZhUgQxSWbnwedfNZd. The clips are the game's own 3D drawing, acted out by `Tools/Preview/ShotKusari.cs` (`Tools/Preview/kusari.sh 1 string4 string5 dragnet`);
+the game's code only has empty hooks for it (`KusariMock...`, partial methods), to go when the moves are built.
+
+## The owner's string
+
+Cut 14 · Backhand 14 · Out 16 (the sickle thrown through a 200 px line, Twin Reaper's) · Slam 45 (the weight, 75 px, 150 px ahead, stun 0.5 s, Meteor's). Then one of:
+
+- `string4`: it ends there, 89 in about 1.7 s, 52 DPS.
+- `string5`: a leap of 70 px onto the crater and the overhead Chop, 40 in 60 px: 129 in about 2.2 s, 59 DPS.
 
 ## Today
 

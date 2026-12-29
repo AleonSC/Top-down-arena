@@ -1,7 +1,7 @@
 #!/bin/bash
 # The Kusarigama rework's moves acted out in the 3D view (ShotKusari.cs), several at once, as videos and sheets.
 #   Tools/Preview/kusari.sh <every>[,<from>,<to>] <move> ...   -> out/nj-ks-<move>.mp4 (60 a second) and .png (a sheet)
-# Moves: reap meteor twin grinder leash bound mill dragnet. Env: KSZOOM, KSLABEL=1 (the move's own time on the sheet), and ninja.sh's CROP, SHEET, SHEETK, ONLYSHEET, JOBS.
+# Moves: string4 string5 reap meteor twin grinder leash bound mill dragnet. Env: KSZOOM, KSLABEL=1 (the move's own time on the sheet), and ninja.sh's CROP, SHEET, SHEETK, ONLYSHEET, JOBS.
 here="$(dirname "$0")"; how="$1"; shift
 export GPU=1 VIEW=3d KNIGHT=1 NINJA=0 NOHUD=1
 NJEXE=kusari.exe NJBUILD=1 "$here/ninja.sh" 1 || exit 1
