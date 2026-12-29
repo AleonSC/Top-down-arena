@@ -211,7 +211,7 @@ Opera stage, Sun and moon temple, Basalt deep, Graveyard, Event horizon, Storm c
 - **Meters, charges and marks** (Dec 27): everything a weapon shows round you or where it will land stands too, from the kit in `Models/Indicators.cs`. Use it for a new weapon:
   `IndRing` (a ring filling: a charge, a cooldown), `IndGauge` (a meter behind you), `IndGem` (a pip) and `IndOver` (a row of them over the health bar), `IndWall` (round where it lands), `IndCone`,
   `IndHold` (brackets on a target), `IndLob` (the way a lob flies), `IndAim` (the aim line, from the gun's end to the pointer). `IndRing`, `IndOver` and `IndHold` draw the flat ones in Top-down themselves; the
-  others do nothing there or are only for the 3D view. The Mender's Bow's Focus bar is `Models/BowMeter.cs`, every padlock `MsPadlock` (`Models/Padlock.cs`).
+  others do nothing there or are only for the 3D view. Every padlock `MsPadlock` (`Models/Padlock.cs`).
   `python3 Tools/Preview/fxaudit.py indicators.txt` draws them all: add a line for a new one.
 - **Time left** (Dec 27): an ability's, zone's, summon's or gadget's clock ring stands as well: `IndClock` (running out from the top), `IndRing` when it has a track, `IndSpan` for a timer along a short arc
   (the buff timers under a player, `DrawBuffTimers`). All three draw the flat one in Top-down themselves; use them instead of an `Arc` with a `MathX.Tau * left` sweep.
