@@ -739,7 +739,8 @@ namespace Arena
             }
             Player owner;
             bool charging = game.Players.TryGetValue(seen.Owner, out owner) && owner.DrawT > 0f;  // raised again for the next slam
-            if (!aftershock && !charging)
+            bool flipped = owner != null && (owner.HamStance == 1 || HamPlaying(owner.Id, FxKind.HammerStance) != null);  // the stance flipped on its way back: that draws it (HammerSwingLook.cs)
+            if (!aftershock && !charging && !flipped)
             {
                 // It stays in the floor a moment, is drawn back up, then settles into the held pose (DrawHammerIdle takes over there).
                 float f, sTrack;

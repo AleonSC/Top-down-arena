@@ -27,10 +27,12 @@ static partial class Program
         Run(s, dt, 15f, () => g.State == MatchState.Fighting, () => { Alone(g, e, queueField); e.Pos = home + new V2(-400f, 0f); me.Pos = home; });  // (the cleared wave's break first)
         float farthestSwing = 0f, still = 0f;
         int fore = 0, back = 0, hits = 0; byte last = 0; V2 lastPos = e.Pos;
+        float at = 0f;  // you stroll round a small ring: it has somewhere to walk all along (at your feet it would rightly stand still)
         Run(s, dt, 8f, null, () =>
         {
             bool hurt = me.Hp < me.MaxHp;
-            me.Pos = home; me.Hp = me.MaxHp; me.InvulnT = 0f;
+            at += dt;
+            me.Pos = home + V2.FromAngle(at) * 30f; me.Hp = me.MaxHp; me.InvulnT = 0f;
             friend.Pos = new V2(150f, 820f); friend.Downed = true;
             if (e.LarderStage != last && (e.LarderStage == Game.BatonActing || e.LarderStage == Game.BatonActingBack))
             {

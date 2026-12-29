@@ -860,9 +860,13 @@ namespace Arena
             }
         }
 
+        const float FaceNear = 3f;  // px
+
         void Face(Enemy e, V2 tpos, float dt)
         {
-            float want = (tpos - e.Pos).Angle;
+            float want = (tpos - e.Pos).Angle, near = Math.Max(FaceNear, e.Speed * dt);
+            if (!e.Def.IsBoss && (tpos - e.Pos).LengthSq < near * near)
+                return;  // on top of its target: the way it came, not a new way each step
             if (LarderFaceLocked(e))
                 return;  // a Butcher's chop, a Gulper's cone (LarderFaction.cs)
             if (DuelGuarding(e))
@@ -982,7 +986,7 @@ namespace Arena
                 dir = PropDir(e, dir, PropReach(e, dir, straight, dist));  // round crates and barrels if there's a way; shove them if not (Props.cs)
             SpreadStrafe(e, dir);  // a shooter strafes away from the ones beside it, round its player (EnemySpacing.cs)
             V2 v = V2.Zero;
-            float speed = e.Speed * BruteSpeedMult(e);  // Brutes enrage as they are shot (BruteEnrage.cs)
+            float speed = e.Speed * BruteSpeedMult(e), walk = speed;  // Brutes enrage as they are shot (BruteEnrage.cs)
             var brain = BrainOf(e.Type);
             if (brain != null && brain.Move != null)
                 v = brain.Move.Move(this, e, tpos, dir, dist, dt, ref speed);  // Brain.cs
@@ -1007,6 +1011,7 @@ namespace Arena
                 if (IsLateGame(e.Type))
                     v = LateMove(e, tpos, dir, dist, dt, ref speed);
             }
+            bool charging = speed > 1.5f * walk || ThugRushing(e);  // a dash or a leap: it carries on past you
             if (RoomsOn && !e.Def.IsBoss && !e.Def.Melee && e.Home < 0 && dist > 0.01f && (SegBlocked(ActiveLayout, e.Pos, tpos, 4f) || LowWallCuts(e.Pos, tpos)))
                 v = dir;  // the Rooms map: a shooter with a wall between it and you comes round (steered) instead of holding its distance behind the wall
             V2 squadV = SquadMove(e, tpos, dir, v);  // squads keep together (Variety.cs)
@@ -1038,7 +1043,11 @@ namespace Arena
                 speed *= e.WadeMult;  // Heavy enemies and bosses ignore the usual slow, but not a Bloodbath (Bloodbath.cs)
             if (e.FoamT > 0f)
                 speed *= FoamEnemySlow;  // pressed against Hazard Foam (HazardFoam.cs)
-            e.Pos += v.LimitLength(1f) * speed * dt;
+            V2 step = v.LimitLength(1f) * speed * dt;
+            // Walking at its spot (a zombie weaves a little), it stops there: stepping past it, it would turn round and come back, every tick, on top of you.
+            if (!e.Def.IsBoss && !charging && dist > 0.01f && step.LengthSq > dist * dist && step.Dot(straight) > 0.85f * step.Length)
+                step = to;
+            e.Pos += step;
             e.Pos = ClampToArena(e.Pos, e.Radius);
             if (IsHost && Props.Count > 0 && !e.Def.IsBoss)
                 ShoveProps(e.Pos, e.Radius * 0.8f, PushEnemy, dt, 0f, V2.Zero);  // they shove crates and barrels, very slowly (Props.cs)

@@ -19,7 +19,7 @@ namespace Arena
         const int NunTrailN = 9;
         const float NunTrailDt = 0.014f;
 
-        class NunView { public int Key = -1; public float Since = 99f; public NunchakuMotion.Pose From, Last; public float GuardSince = 99f, Disc; public bool Guard; }
+        class NunView { public int Key = -1; public float Since = 99f; public NunchakuMotion.Pose From, Last; public float GuardSince = 99f, Disc, Rest = 1f; public bool Guard; }  // (Rest: how far they're in their rest hold)
         readonly Dictionary<int, NunView> nunViews = new Dictionary<int, NunView>();
 
         /// The step effect of this player that is playing now (the newest), or null.
@@ -100,9 +100,10 @@ namespace Arena
                 DrawNunDiscs(p, o, p.Aim, t, v.Disc * v.Disc * (3f - 2f * v.Disc));
             if (step != null)
                 DrawNunTrail(o, aim, fx, step, t);
-            nunRest = step == null && !v.Guard;
+            v.Rest = Mathf.MoveTowards(v.Rest, step == null && !v.Guard ? 1f : 0f, dt / NunBlend);
+            nunRest = v.Rest * v.Rest * (3f - 2f * v.Rest);
             DrawNunPose(o, aim, now, lag, 1f);
-            nunRest = false;
+            nunRest = 0f;
             DrawNunPips(p, t);
         }
 
@@ -148,7 +149,7 @@ namespace Arena
         }
 
         /// Both arms, both chucks (their shadows on the floor first) and the wrapped hands.
-        bool nunRest;
+        float nunRest;  // how far they're in the rest hold (the 3D view)
         void DrawNunPose(V2 o, float aim, NunchakuMotion.Pose m, NunchakuMotion.Pose lag, float alpha)
         {
             V2 hR, aR, bR, cR, hL, aL, bL, cL;
@@ -156,39 +157,28 @@ namespace Arena
             NunPoints(o, aim, m.L, lag.L, out hL, out aL, out bL, out cL);
             if (WpPose(o, alpha, "NunStick"))  // (the 3D view: Views/Models/WeaponBlender.cs)
             {
-                if (nunRest)  // (at rest: a stick up in each fist, the other hanging from it)
+                // at rest: a stick up in each fist, the other hanging from it; a move, or the guard, takes them from there and leaves them there
+                float u = wpP.Def.BodyR / 18f * MsHeroU;
+                V2 f = V2.FromAngle(aim), sd = new V2(-f.Y, f.X);
+                for (int k = 1; k >= -1; k -= 2)
                 {
-                    float u = wpP.Def.BodyR / 18f * MsHeroU;
-                    V2 f = V2.FromAngle(aim), sd = new V2(-f.Y, f.X);
-                    for (int k = 1; k >= -1; k -= 2)
-                    {
-                        V2 h = o + f * (12f * u) + sd * (11f * k * u), rod = f * 0.75f + sd * (0.35f * k);
-                        float z = -3f * u, sl = 0.85f, n = NunchakuMotion.Handle / Mathf.Sqrt(rod.Dot(rod) + sl * sl);
-                        V2 a = h + rod * n, b = a + (f * 0.3f + sd * (0.5f * k)) * 7f;
-                        wpZ = z + sl * n; wpSlope = -sl;
-                        WpAdd("NunStick", a, rod * -1f);
-                        wpSlope = 0f;
-                        float za = wpZ;
-                        wpZ = za - 6f; wpSlope = -1f;
-                        WpAdd("NunStick", b, f * 0.12f + sd * (0.1f * k));
-                        wpZ = za; wpSlope = 0f;
-                        WpChain(a, b, 0f, 3.6f, 0.52f, "ChainLink", -6f);
-                        wpZ = z; wpSlope = sl;
-                        WpArm(k, h, rod);
-                    }
-                    wpZ = wpSlope = 0f;
-                    WpDone();
-                    return;
+                    V2 h = k > 0 ? hR : hL, a = k > 0 ? aR : aL, b = k > 0 ? bR : bL, c = k > 0 ? cR : cL;
+                    V2 rod = (a - h).IsZero ? f : (a - h).Normalized(), free = (c - b).IsZero ? rod : (c - b).Normalized();
+                    V2 up = f * 0.75f + sd * (0.35f * k), hung = f * 0.12f + sd * (0.1f * k), fist = o + f * (12f * u) + sd * (11f * k * u), off = (f * 0.3f + sd * (0.5f * k)) * 7f;
+                    Vector3 rod0 = new Vector3(up.X, up.Y, 0.85f).normalized, h0 = new Vector3(fist.X, fist.Y, -3f * u), a0 = h0 + rod0 * NunchakuMotion.Handle, b0 = a0 + new Vector3(off.X, off.Y, -6f);
+                    Vector3 hand = Vector3.Lerp(new Vector3(h.X, h.Y, 0f), h0, nunRest), end = Vector3.Lerp(new Vector3(a.X, a.Y, 0f), a0, nunRest), link = Vector3.Lerp(new Vector3(b.X, b.Y, 0f), b0, nunRest);
+                    Vector3 held = Vector3.Lerp(new Vector3(rod.X, rod.Y, 0f), rod0, nunRest).normalized, loose = Vector3.Lerp(new Vector3(free.X, free.Y, 0f), new Vector3(hung.X, hung.Y, -1f).normalized, nunRest).normalized;
+                    V2 end2 = new V2(end.x, end.y), link2 = new V2(link.x, link.y);
+                    wpZ = end.z; wpSlope = -held.z;
+                    WpAdd("NunStick", end2, new V2(-held.x, -held.y));
+                    wpSlope = 0f;
+                    WpChain(end2, link2, 0f, 3.6f, 0.52f, "ChainLink", link.z - end.z);
+                    wpZ = link.z; wpSlope = loose.z;
+                    WpAdd("NunStick", link2, new V2(loose.x, loose.y));
+                    wpZ = hand.z; wpSlope = held.z;
+                    WpArm(k, new V2(hand.x, hand.y), new V2(held.x, held.y));
                 }
-                for (int k = 0; k < 2; k++)
-                {
-                    V2 h = k == 0 ? hR : hL, a = k == 0 ? aR : aL, b = k == 0 ? bR : bL, c = k == 0 ? cR : cL;
-                    V2 rod = (a - h).IsZero ? V2.FromAngle(aim) : (a - h).Normalized(), free = (c - b).IsZero ? rod : (c - b).Normalized();
-                    WpAdd("NunStick", a, rod * -1f);
-                    WpChain(a, b, 0f, 3.6f, 0.52f);
-                    WpAdd("NunStick", b, free);
-                    WpArm(k == 0 ? 1 : -1, h, rod);
-                }
+                wpZ = wpSlope = 0f;
                 WpDone();
                 return;
             }

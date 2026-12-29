@@ -299,6 +299,7 @@ namespace Arena
             public float At = -99f, Pace = 1f, Clock = -99f, ShotAt = -99f, Aim, FiredAt = -99f, ActedAt;
             public float Ready, ReadyT, Draw;       // how far it's in the held pose (0-1), for how long, its charge
             public bool Spray;                      // (the Honeybee Staff's Alt, held)
+            public float SprayK;                    // how far it's in that
             public float DrawT, Lit, Spin, Walk;    // its raw draw; how bright the weapon's head is; its orbits' own time; 0-1 walking
             public V2 Disp, Sway;                   // (Sway: how fast its aim goes round, smoothed: the chalk leans into its line)
             public int Slot0 = -1;
@@ -421,6 +422,7 @@ namespace Arena
             b.DrawT = draw;
             b.Draw = held ? charge : b.Draw * Mathf.Exp(-dt * 12f);
             b.ReadyT = held ? b.ReadyT + dt : b.Ready < 0.02f ? 0f : b.ReadyT;
+            b.SprayK = b.Ready <= 0f ? b.Spray ? 1f : 0f : Mathf.MoveTowards(b.SprayK, b.Spray ? 1f : 0f, dt / 0.14f);
             b.Ready = Mathf.MoveTowards(b.Ready, held ? 1f : 0f, dt * (held ? 9f : p.Weapon.Charge ? 14f : 5f));
 
             float pace = 0f;
@@ -670,10 +672,14 @@ namespace Arena
             float on = KtSoft(b.Ready);
             if (on <= 0f)
                 return;
-            var c = b.Spray ? kit.AltC : kit.ReadyC;
-            float at = kit.Charged ? b.Draw : b.ReadyT, live = on;
+            float at = kit.Charged ? b.Draw : b.ReadyT, live = on, spray = KtSoft(b.SprayK);
             for (int k = 0; k < KtN; k++)
-                v[k] = Mathf.Lerp(v[k], c.At(k, at, v[k]), on);
+            {
+                float held = spray < 1f ? kit.ReadyC.At(k, at, v[k]) : 0f;
+                if (spray > 0f)
+                    held += (kit.AltC.At(k, at, v[k]) - held) * spray;
+                v[k] = Mathf.Lerp(v[k], held, on);
+            }
             switch (b.Weapon)
             {
                 case WeaponId.GolemStaff: case WeaponId.ImpCaller:  // straining, the harder the fuller

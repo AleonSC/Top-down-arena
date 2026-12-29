@@ -157,6 +157,7 @@ namespace Arena
         struct Burst { public float At; public V2 Pos; public Rgba Col; public float R; }
 
         Game juiceGame;
+        int juiceRun;  // its RunsStarted: a new run of the same game starts clean too
         int juiceFrame;
         readonly Dictionary<int, EnemySeen> seenEnemies = new Dictionary<int, EnemySeen>();
         readonly Dictionary<int, ShotSeen> seenShots = new Dictionary<int, ShotSeen>();
@@ -294,6 +295,7 @@ namespace Arena
             wallVis.Clear();  // ShieldWallLook.cs
             catDisp.Clear(); catStride.Clear();  // SleepyCatLook.cs
             ocTrail.Clear();  // StaticShockLook.cs
+            hammerGrips.Clear();  // StormHammerLook.cs
             tkViews.Clear();  // TidalTuskerLook.cs
             horseFlash.Clear(); horseFrac.Clear(); horseGhost.Clear();  // TrojanHorseLook.cs
             tpSeen.Clear();  // TwinPistolsLook.cs
@@ -479,10 +481,10 @@ namespace Arena
                 juiceGame = null;
                 return;
             }
-            if (juiceGame != game)
+            if (juiceGame != game || juiceRun != game.RunsStarted)
             {
                 ClearJuice();
-                juiceGame = game;
+                juiceGame = game; juiceRun = game.RunsStarted;
             }
             float realDt = game.Paused ? 0f : Mathf.Min(0.05f, Time.unscaledDeltaTime), dt = realDt * (game.ShowcaseMode && showcaseSlow ? 0.5f : EndSpeed);  // (slow motion as a run ends; the loadout preview's SLOW key: ShowcaseDeck.cs)
             holdGap = Mathf.Max(0f, holdGap - dt);

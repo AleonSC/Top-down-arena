@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Arena
@@ -196,10 +197,24 @@ namespace Arena
             V2 to = crater.Pos2 + new V2(at.x, at.y) - mO;
             low.R = new Vector3((to.X * f.X + to.Y * f.Y) / u, (to.X * r.X + to.Y * r.Y) / u, low.R.z);
             low.X = new Vector3(x.x * f.X + x.y * f.Y, x.x * r.X + x.y * r.Y, x.z);
-            HammerGrip(low, 1f - Mathf.SmoothStep(0f, 1f, ((low.R - was).magnitude - 2f) / 14f));
+            // out of its reach (a dodge away): the hands come off it from where they last had it
+            int key = unchecked(p.Id + pwSalt);
+            if (!hammerGrips.TryGetValue(key, out var g))
+                hammerGrips[key] = g = new HammerLeft();
+            float k = 1f - Mathf.SmoothStep(0f, 1f, ((low.R - was).magnitude - 2f) / 14f), dt = KtClock - g.Clock;
+            g.K = dt < 0f || dt > 0.25f || k > g.K ? k : Mathf.MoveTowards(g.K, k, dt / HammerLeave);
+            g.Clock = KtClock;
+            if (g.K <= k)
+                g.Low = low;
+            HammerGrip(g.Low, g.K);
             if (q.Age >= Game.HammerSlamHold)
                 HammerGrip(HammerRest(q.Scale), Mathf.SmoothStep(0f, 1f, (q.Age - Game.HammerSlamHold) / 0.15f));
         }
+
+        /// A slammed hammer's hold as it was last in reach, and how much of it is left.
+        sealed class HammerLeft { public HammerHold Low; public float K, Clock = -99f; }
+        readonly Dictionary<int, HammerLeft> hammerGrips = new Dictionary<int, HammerLeft>();
+        const float HammerLeave = 0.14f;  // s
 
         void HammerGrip(HammerHold h, float k)
         {

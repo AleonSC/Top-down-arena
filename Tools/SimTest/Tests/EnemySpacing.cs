@@ -64,6 +64,30 @@ static partial class Program
         for (int i = 0; i < 400; i++)
             if ((int)pick.Invoke(g, new object[] { crowd[0] }) == ps[1].Id) other++;
         Check(other > 300, "a pack splits between players (" + other + "/400 picks go to the other player, was ~200)");
+
+        // At your feet a walker stands and faces the way it came; it used to step past you and turn round every tick. (Shambler and Crawler weave as they come.)
+        foreach (var type in new[] { EnemyType.Grunt, EnemyType.Rioter, EnemyType.Runner, EnemyType.Shambler, EnemyType.Crawler, EnemyType.Thug })
+        {
+            crowd = clear();
+            var e = (Enemy)spawn.Invoke(g, new object[] { type, me + new V2(-90f, 4f), 0f, -1, false });
+            e.SpawnT = 0f;
+            int turns = 0;
+            float was = 0f;
+            Run(s, dt, 6f, null, () =>
+            {
+                hold();
+                e.TargetId = ps[0].Id; e.RetargetT = 9f; e.Hp = e.MaxHp;
+                if (Math.Abs(MathX.WrapPi(e.Facing - was)) > 2f) turns++;
+                was = e.Facing;
+            });
+            Check(turns <= 6, "a " + type + " at your feet doesn't spin (" + turns + " turns in 6 s)");
+        }
+
+        // PLAY AGAIN: the same Game, its ids from 1 again, so the views are told that it is a new run (Juice.cs).
+        int runs = g.RunsStarted, theirs = client.Game.RunsStarted;
+        g.HostStart();
+        Run(s, dt, 0.5f);
+        Check(g.RunsStarted == runs + 1 && client.Game.RunsStarted == theirs + 1, "a run started again counts as a new one, for the host and a friend");
         clear();
     }
 }
