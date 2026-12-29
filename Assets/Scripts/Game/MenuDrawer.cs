@@ -57,15 +57,6 @@ namespace Arena
             return 1f;
         }
 
-        /// A coloured chip with a label (path, modifiers, difficulty).
-        float Chip(float x, float y, string text, Color col)
-        {
-            float w = Ui.TextWidth(text, 11, true) + 18f;
-            Ui.Pill(new Rect(x, y, w, 22f), col.WithAlpha(0.16f));
-            Ui.Label(new Rect(x, y, w, 22f), text, 11, col, TextAnchor.MiddleCenter, true);
-            return w;
-        }
-
         /// An icon tile on a screen: a faint tint of its colour in a frame of that colour.
         void IconTile(Rect r, Texture2D icon, Color col, float iconSize)
         {

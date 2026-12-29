@@ -21,12 +21,6 @@ namespace Arena
             }
         }
 
-        void SlatePolyFill(V2 c, float r, int n, float rot, Rgba col)
-        {
-            for (int i = 0; i < n; i++)
-                Tri3(c, c + V2.FromAngle(rot + MathX.Tau * i / n) * r, c + V2.FromAngle(rot + MathX.Tau * (i + 1) / n) * r, col);
-        }
-
         /// A slab disc with the hologram's 1 px scanlines every 3 px, a soft halo and a crisp ring.
         void SlateDisc(V2 c, float r, Rgba col)
         {
@@ -52,31 +46,6 @@ namespace Arena
             Ellipse(at, r * 1.5f * k, r * 0.55f * k, new Rgba(0f, 0f, 0f, 0.35f * k));
             Ellipse(at, r * 1.1f * k, r * 0.38f * k, new Rgba(0f, 0f, 0f, 0.5f * k));
             Ellipse(at, r * 0.7f * k, r * 0.24f * k, new Rgba(0f, 0f, 0f, 0.6f * k));
-        }
-
-        /// A neon outline round a box: a wide faint glow, a mid halo and a thin bright core line.
-        void NeonFrame(float x, float y, float w, float h, Rgba col)
-        {
-            FrameRect(x - 3f, y - 3f, w + 6f, h + 6f, 4f, col.WithAlpha(0.14f));
-            FrameRect(x - 1.75f, y - 1.75f, w + 3.5f, h + 3.5f, 2.5f, col.WithAlpha(0.35f));
-            FrameRect(x - 1f, y - 1f, w + 2f, h + 2f, 1.25f, col.Mix(Rgba.White, 0.35f));
-        }
-
-        /// A neon outline round a disc of radius `r`, the same three layers as `NeonFrame`.
-        void NeonRing(V2 c, float r, Rgba col)
-        {
-            Arc(c, r + 3f, 4f, col.WithAlpha(0.14f), 24);
-            Arc(c, r + 1.75f, 2.5f, col.WithAlpha(0.35f), 24);
-            Arc(c, r + 1f, 1.25f, col.Mix(Rgba.White, 0.35f), 24);
-        }
-
-        /// A box outline of width `th` drawn inward from (x, y, w, h).
-        void FrameRect(float x, float y, float w, float h, float th, Rgba col)
-        {
-            FillRect(x, y, w, th, col);
-            FillRect(x, y + h - th, w, th, col);
-            FillRect(x, y + th, th, h - th * 2f, col);
-            FillRect(x + w - th, y + th, th, h - th * 2f, col);
         }
     }
 }

@@ -33,7 +33,7 @@ namespace Arena
             public float CapeFace;
         }
 
-        const float DlVolley = 0.9f, DlSettled = 0.43f, DlVanish = 0.5f, DlFlurry = 4f, DlFlurryEnd = 3.4f, DlMaskTurn = 0.62f, DlParryEvery = 0.15f, DlLetGo = 0.55f, DlThrown = 0.77f;  // (duelist_moves.py's times: a volley's round and when he's back on guard after one, and so on for the rest)
+        const float DlSettled = 0.43f, DlVanish = 0.5f, DlFlurry = 4f, DlFlurryEnd = 3.4f, DlMaskTurn = 0.62f, DlParryEvery = 0.15f, DlLetGo = 0.55f, DlThrown = 0.77f;  // (duelist_moves.py's times: a volley's round and when he's back on guard after one, and so on for the rest)
 
         /// Whether he plays Blender's moves, in the 3D view.
         static bool DlMoves => BossBlender && DuelClips.Get() != null && BmModel.Get("Duelist") != null;

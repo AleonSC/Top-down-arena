@@ -34,11 +34,6 @@ namespace Arena
         // --- your own game -------------------------------------------------------------------------------------------------------
 
         float rallyLocalCd, bloomLocalCd, replantLocalCd, wispNovaLocalCd, sacrificeLocalCd;
-        public float RallyLocalCd => rallyLocalCd;
-        public float BloomLocalCd => bloomLocalCd;
-        public float ReplantLocalCd => replantLocalCd;
-        public float WispNovaLocalCd => wispNovaLocalCd;
-        public float SacrificeLocalCd => sacrificeLocalCd;
 
         bool LocalSummonerAlts(Player me, V2 aimAt, bool held, bool pressed, bool released, float dt)
         {

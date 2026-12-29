@@ -62,9 +62,6 @@ namespace Arena
         /// Its full health on this wave.
         public static float TkHealth(int wave) => TkHp + TkHpPerWave * Math.Max(0, wave - 1);
 
-        /// Its health left, 0-1 (the host's own numbers, or the snapshot's GuardFrac on a client).
-        public float TkFrac(Zone z) => IsHost && z.SoakMax > 0f ? Math.Max(0f, z.BlockHp / z.SoakMax) : z.GuardFrac;
-
         /// Where its trunk starts.
         public static V2 TkTrunk(Zone z) => z.Pos + V2.FromAngle(z.Aim) * TkHead;
 

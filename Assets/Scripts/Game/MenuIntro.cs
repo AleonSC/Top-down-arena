@@ -7,8 +7,7 @@ namespace Arena
     /// second 0 is the boot's 2.6 s: the title types on the monitor (0 to 0.7 s), the case drops out from under it and lands (0.3 to
     /// 1.1 s), then powers on (to 2.2 s). Any key or click skips to the end, under a quick channel flip (SkipStatic.cs). Nothing in the
     /// menu takes a click until it's over (MenuIntroPlaying). Coming back from the lobby or a run doesn't play it again. Reduced
-    /// effects or Visual effects off: a 0.45 s fade instead. Each piece of the menu asks MenuIntroK(a, b) how far in it is (1 when no
-    /// intro is playing).
+    /// effects or Visual effects off: a 0.45 s fade instead.
     public partial class ArenaApp
     {
         const float MenuIntroLenFull = 2.2f, MenuIntroLenFade = 0.45f;
@@ -22,9 +21,6 @@ namespace Arena
         bool MenuIntroFull => fxOn && !fxReduced;
         float MenuIntroLen => MenuIntroFull ? MenuIntroLenFull : MenuIntroLenFade;
         bool MenuIntroPlaying => menuIntroT >= 0f && menuIntroT < MenuIntroLen;
-
-        /// How far a piece of the menu is into its part of the intro (0 to 1), or 1 when the full intro isn't playing.
-        float MenuIntroK(float a, float b) => MenuIntroPlaying && MenuIntroFull ? Seg(menuIntroT, a, b) : 1f;
 
         /// Update: start the intro the first time the main menu shows, run its clock, and skip it on any key or click.
         void TickMenuIntro(float dt)

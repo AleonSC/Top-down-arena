@@ -13,9 +13,9 @@ namespace Arena
         /// The Role row to the Class heading: the same step as the carousels', so every section is the same distance above the next.
         const float RoleRowStep = CarRowStep;
         /// The loadout's grid: the right column's first heading (Role) is LoadoutTop below the body's top (just above it), so its
-        /// letters (HeadingInk lower) sit on the preview's top, PreviewTop down. The preview ends on the Ultimate keys' bottom
+        /// letters sit on the preview's top, PreviewTop down. The preview ends on the Ultimate keys' bottom
         /// (PreviewEnd), a separator runs across the gap (SeparatorY), and the class title and detail box start BottomTop down.
-        const float LoadoutTop = -1f, HeadingInk = 17f, LoadoutRows = 5f, PreviewTop = 16f, BottomTop = 387f;
+        const float LoadoutTop = -1f, LoadoutRows = 5f, PreviewTop = 16f, BottomTop = 387f;
         const float PreviewEnd = LoadoutTop + RoleRowStep + (LoadoutRows - 2f) * CarRowStep + CarKeyY + CarKeyH - 1f;  // (its 1.5 px frame line centred on the keys' bottom edge)
         const float SeparatorY = (PreviewEnd + 6f + BottomTop) / 2f;  // (between the Ultimate keys and the boxes)
         const int ClassesInView = 4, KeysInView = 4;   // keys in view on every row (the same size as the class keys)

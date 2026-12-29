@@ -37,7 +37,7 @@ namespace Arena
             public float RelT = -1f;
         }
 
-        const float TwinKick = 0.07f, RailKick = 0.34f, RailFlash = 0.1f, RailVent = 0.45f, RailCharge = 0.62f, SmgKick = 0.05f, TwinHeatUp = 0.045f, TwinHeatDown = 0.28f;
+        const float TwinKick = 0.07f, RailKick = 0.34f, RailFlash = 0.1f, RailVent = 0.45f, SmgKick = 0.05f, TwinHeatUp = 0.045f, TwinHeatDown = 0.28f;
 
         static readonly Rgba TwinFlashCol = new Rgba(1f, 0.95f, 0.82f), TwinFlashOrange = new Rgba(1f, 0.62f, 0.23f), RailCyan = new Rgba(0.32f, 0.79f, 1f),
             RailFlashCol = new Rgba(0.75f, 0.95f, 1f), SteamCol = new Rgba(0.81f, 0.91f, 0.96f), CoilOff = Hx(0x2c3a46), SmgHot = Hx(0xff9a40), SmgWhite = Hx(0xfff1cc);

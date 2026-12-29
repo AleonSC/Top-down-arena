@@ -19,9 +19,6 @@ namespace Arena
         public const float EmitEvery = 0.35f;      // one enemy out every this many seconds
         public const float CloseTime = 0.45f;      // empty: it shrinks shut (no reward)
         public const float Emerge = 0.3f;          // an enemy's spawn-in as it steps out
-        public const int FlankFrom = 3;            // flanks from this wave
-        public const int FlankOdds = 4;            // one burst in this many is a flank (never the wave's first)
-        public const int OpenMax = 2, SurgeOpenMax = 3;  // portals open at once (during a surge)
         public const int SealGold = 2;             // gold per enemy still inside when it is shot closed (Expanding arena coins)
         public const int SealScore = 5;            // score per enemy still inside
         public const float SealFx = 0.6f;          // the sealed flash's length (SpawnPortalLook.cs)
@@ -42,9 +39,6 @@ namespace Arena
 
         /// How long a portal in this phase takes to open.
         public static float OpenTimeOf(byte phase) => IsFlank(phase) ? FlankOpenTime : IsSquad(phase) ? SquadOpenTime : OpenTime;
-
-        /// Enemies a burst carries: 3 on wave 1, one more every 4 waves, up to 8 (±1).
-        public static int BurstSize(int wave) => Math.Min(8, 3 + Math.Max(0, wave - 1) / 4);
     }
 
     public partial class Game
@@ -62,15 +56,6 @@ namespace Arena
             int n = 0;
             foreach (var c in portalCargo.Values)
                 n += c.Count;
-            return n;
-        }
-
-        int PortalsOpen()
-        {
-            int n = 0;
-            foreach (var e in Enemies.Values)
-                if (e.Type == EnemyType.SpawnPortal && e.Phase != SpawnPortals.Closing)
-                    n++;
             return n;
         }
 

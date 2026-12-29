@@ -16,7 +16,7 @@ namespace Arena
         class BowSeen { public float Prev, SnapT = -99f; public bool Perfect, Focus; }  // (Focus: the last arrow was a Focus arrow, BowFocusLook.cs)
 
         const byte PMuzzle = 8, PCasing = 9, PSnap = 10;  // particle kinds (Juice.cs draws them through DrawGunPart)
-        const float GunKickRate = 22f, GunClick = 0.1f, BowSnapHide = 0.3f, BowSnapRing = 0.4f, BowRingLife = 0.2f;
+        const float GunKickRate = 22f, GunClick = 0.1f, BowSnapRing = 0.4f, BowRingLife = 0.2f;
 
         readonly Dictionary<int, GunSeen> gunSeen = new Dictionary<int, GunSeen>();
         readonly Dictionary<int, BowSeen> bowSeen = new Dictionary<int, BowSeen>();

@@ -34,7 +34,6 @@ namespace Arena
         public const int WebCharges = 2, WebMax = 3;
         public static readonly Rgba WebColor = new Rgba(0.87f, 0.91f, 1f);    // the silk
         public static readonly Rgba WebGreen = new Rgba(0.35f, 0.95f, 0.5f);  // the healing dew
-        public static readonly Rgba WebVenom = new Rgba(0.72f, 0.49f, 1f);    // the spider, the poison
 
         /// How long a web of half length `half` takes to build: the line across, then the weave back.
         public static float WebBuildT(float half) => 2f * half / WebLaySpeed + WebWeaveT;

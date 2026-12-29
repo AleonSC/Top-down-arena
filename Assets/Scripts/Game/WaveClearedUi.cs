@@ -12,7 +12,6 @@ namespace Arena
     {
         // The box's size and place (UI Editor: "wc.box"; the default sits high enough that the new-enemy chips under it clear the XP strip).
         static UiBox WcBox => UiTune.Box("wc.box", new UiBox(W / 2f - 470f, 70f, 940f, 454f));
-        static float WcW => WcBox.W;
         static float WcH => WcBox.H;
         static float WcY => WcBox.Y;
         int wcStep;                   // the tab: 0 Results, 2 Next wave (Build isn't a tab of the box: it opens the build window); any order
@@ -441,40 +440,6 @@ namespace Arena
                 HudCrt(new Rect(row.xMax - 56f, row.y, 52f, row.height), Mathf.RoundToInt(h.Value).ToString("N0"), 18, danger, TextAnchor.MiddleRight);
                 hy += 22f;
             }
-        }
-
-        /// Results' build panel, in a gold dashed frame: the pieces in your hand (by name), your vectors and the key to the build window.
-        void DrawWcBuildPanel(Player me, Rect r, bool calm)
-        {
-            var g = CrtStyle.Gold;
-            int n = WcPieces(me);
-            LobbyKit.Panel(r, false, false);
-            if (n > 0)
-                CrtKit.Frame(r, 1f, g.WithAlpha(0.7f));  // gold while pieces wait in your hand
-            float x = r.x + 14f, y = r.y + 12f, w = r.width - 28f;
-            LobbyKit.Heading(x, y - 10f, w, "Build the arena", null, calm, 13);
-            y += 24f;
-            BreakTitle(new Rect(x, y, 60f, 40f), n.ToString(), 38, n > 0 ? g : CrtStyle.Dim, TextAnchor.MiddleLeft, calm);
-            HudCrt(new Rect(x + 34f, y + 9f, w - 34f, 22f), n == 1 ? "ROOM IN HAND" : "ROOMS IN HAND", 20, n > 0 ? g : CrtStyle.Dim);
-            y += 44f;
-            int shown = 0;
-            foreach (var c in me.Hand)  // the cards by name, three at most
-            {
-                if (c == (int)PieceCard.None)
-                    continue;
-                if (shown == (n > 3 ? 2 : 3))  // (two names and "+n more" when there are more than three: the vectors line sits under them)
-                {
-                    HudCrt(new Rect(x, y, w, 18f), "+" + (n - shown) + " MORE", 17, CrtStyle.Dim);
-                    y += 20f;
-                    break;
-                }
-                HudCrt(new Rect(x, y, w, 18f), "· " + Expansion.CardName((PieceCard)c).ToUpperInvariant(), 17, Color.white);
-                y += 20f;
-                shown++;
-            }
-            HudCrt(new Rect(x, r.yMax - 72f, w, 18f), "VECTORS  " + me.Vectors, 17, CrtStyle.Dim);
-            if (DkKey(new Rect(x, r.yMax - 48f, w, 38f), "OPEN BUILD MAP", false, calm, size: 20, minSize: 13, accent: n > 0 ? g : (Color?)null))
-                WcOpenBuild();
         }
 
         /// Results' right column under the clear time and score: your vectors earned, the chests opened and your elite kills as tiles,

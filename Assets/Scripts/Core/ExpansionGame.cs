@@ -269,7 +269,7 @@ namespace Arena
         bool MiniRoomDue => !LongLegs && !Quick || ApproachWaveOf(Wave) >= MiniRoomWave;
 
         /// Host, as a regular wave starts: a new boss cycle gets its nodes off the connected map (chest, relic, rule, vein; Docs/Nodes.md). Nothing placed is ever
-        /// placed again: at most MaxNodesWaiting nodes wait. Shop, Black Market and Gatekeeper rooms are no longer placed here (room cards and mystery doors only).
+        /// placed again. Shop, Black Market and Gatekeeper rooms are no longer placed here (room cards and mystery doors only).
         void PlaceFloatingRooms()
         {
             if (!IsHost || !ExpandingOn || !ModeRules.RunEvents)

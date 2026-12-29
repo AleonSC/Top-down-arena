@@ -33,7 +33,7 @@ namespace Arena
         const float StepRange = 450f, StepDamage = 80f;
         public const float ShadowStepFxTime = 1f;
         V2? StepFrom;  // where the caster stood when they pressed Shadow Step (set around HostAbility; null: use their position)
-        const float CloneWallTime = 7f, CloneTime = 5f, CloneBurst = 60f, CloneBurstRadius = 110f;
+        const float CloneWallTime = 7f, CloneBurst = 60f, CloneBurstRadius = 110f;
         const int ThousandClonesCount = 12, ThousandClonesCapstone = 20;
         const float CloneSpacing = 140f, CloneNinjaGap = 90f, CloneEdge = 60f;
         const float SmokeRadius = 140f, SmokeTime = 5f, SmokeCut = 0.3f, SmokeBulletSpeed = 0.5f;
@@ -895,7 +895,6 @@ namespace Arena
 
         // --- Kunai: the shadow kunai ---------------------------------------------------------------
 
-        public const int KunaiShadowEvery = 1;
         public const float KunaiAmbush = 1.5f;  // after a blink, your next hit within this long lands double
         public const float KunaiMarkTime = 3f;  // the mark lasts this long; the weapon-action key blinks you to it
 

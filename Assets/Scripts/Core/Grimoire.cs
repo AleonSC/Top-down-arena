@@ -22,8 +22,6 @@ namespace Arena
         public const float GrNovaR = 90f, GrNovaDmg = 30f, GrNovaShove = 30f, GrNovaEcho = 0.15f, GrNovaStep = 1.35f;
         public const float GrHeldMult = 0.6f, GrHover = 36f, GrFlip = 4f;
 
-        public static readonly string[] GrPageNames = { "Bolt", "Chain arc", "Nova" };
-
         /// The page a book is open at, and whether it's held (every game: from the replicated minion).
         public static int GrimoirePage(Minion m) => m != null ? Math.Max(0, Math.Min(GrPages - 1, m.Stacks & 3)) : GrBolt;
         public static bool GrimoireHeld(Minion m) => m != null && (m.Stacks & GrHeldBit) != 0;

@@ -494,15 +494,5 @@ namespace Arena
             EfQuadCam(EfCam(EfV(a, z0)), EfCam(EfV(b, z0)), EfCam(EfV(b + lean, z1)), EfCam(EfV(a + lean, z1)), l, l, h, h);
             EfSolidDone();
         }
-
-        /// A blade of grass, a reed, a thorn: from `at` up to `h`, bending by `bend`, `w` thick at its foot and nothing at its tip.
-        void EfBlade(V2 at, float h, float w, V2 bend, Rgba low, Rgba high)
-        {
-            if (!Ef3D || h < 0.5f)
-                return;
-            Vector3 a = EfV(at, 0f), m = EfV(at + bend * 0.35f, h * 0.6f), b = EfV(at + bend, h);
-            EfStick(a, m, w, w * 0.75f, low, high);
-            EfStick(m, b, w * 0.75f, w * 0.1f, high, high);
-        }
     }
 }

@@ -1693,20 +1693,6 @@ namespace Arena
             PlayerPrefs.SetFloat("showcase_hue", h);
         }
 
-        /// The wheel key's face: twelve hue dots round a ring, the picked colour in the middle.
-        void DrawHueWheel(Rect r, Color now)
-        {
-            var c = r.center;
-            const float R = 5.5f, D = 2.6f;
-            for (int i = 0; i < 12; i++)
-            {
-                float a = i / 12f * Mathf.PI * 2f;
-                var at = c + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * R;
-                Ui.Fill(new Rect(at.x - D / 2f, at.y - D / 2f, D, D), Color.HSVToRGB(i / 12f, 0.75f, 1f));
-            }
-            Ui.Fill(new Rect(c.x - 2f, c.y - 2f, 4f, 4f), now);
-        }
-
         /// The gear menu's LIGHT row: a rainbow strip to drag along and a ROLE key (back to the role's colour). box: on its own dark panel.
         void DrawHuePanel(Rect panel, Color roleColor, bool box = true)
         {

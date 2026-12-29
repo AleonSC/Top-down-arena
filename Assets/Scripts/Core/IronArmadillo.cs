@@ -36,7 +36,7 @@ namespace Arena
         // The lobby preview (Showcase.cs): the ball rolls at the dummies in a pen the size of the preview's view, slower, and
         // flings them less far, so it stays in the picture and the view doesn't zoom out after them.
         public const float ArmShowTop = 300f, ArmShowFling = 0.35f, ArmShowHalfW = 160f, ArmShowAbove = 340f, ArmShowBelow = 90f;
-        public static readonly Rgba ArmShell = new Rgba(0.79f, 0.71f, 0.54f), ArmSpirit = new Rgba(0.37f, 0.88f, 0.82f),
+        public static readonly Rgba ArmSpirit = new Rgba(0.37f, 0.88f, 0.82f),
             ArmGold = Rgba.Gold;
 
         /// Its entry: key 2 of the Tank Summoner's Ultimate row. Upgrades.Abilities gathers it.

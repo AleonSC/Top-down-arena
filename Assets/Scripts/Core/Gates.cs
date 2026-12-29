@@ -194,9 +194,6 @@ namespace Arena
             gatePlanCount = 0;
         }
 
-        /// How many steering plans are kept now (tests).
-        public int GatePlansKept => gatePlanCount;
-
         /// The floor plan steering uses (SteerPlan), or while a new one's corner graph builds, the last one ready (LayoutRules.cs RoutedLayout).
         LayoutDef SteerLayout => RoutedLayout(SteerPlan);
 

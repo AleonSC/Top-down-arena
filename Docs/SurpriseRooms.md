@@ -31,7 +31,7 @@ the footprint at the base scale (one size each for now).
 | **T hall** | a 15 tile bar with a 9 tile stem down the middle, 3 wide (63) | Two exits, one choke. |
 | **Chamfer** | 9 x 7 with the four corners notched 2 x 2 (47) | Rounded corners: no dead corner to be pinned in. |
 
-Each is tried in all 8 turns and mirrors (duplicates dropped). `Expansion.SurpriseBase`/`SurpriseMask` give the floor as a tile mask.
+Each is tried in all 8 turns and mirrors (duplicates dropped).
 
 All five go through the same code as a drawn outline (`FromTiles`: cut into boxes, `Leg = PieceBase + n`, joined open), so the ring's
 hole is simply unbuilt floor. A ring is 4 boxes; where two of its boxes meet away from their parent seam they get an ordinary door

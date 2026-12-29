@@ -727,17 +727,6 @@ namespace Arena
             WLine(new V2(x0, y1), new V2(x0, y0), w, col, glow);
         }
 
-        void WBrackets(V2 c, float hx, float hy, float len, float w, Rgba col)
-        {
-            for (int sx = -1; sx <= 1; sx += 2)
-                for (int sy = -1; sy <= 1; sy += 2)
-                {
-                    var k = c + new V2(sx * hx, sy * hy);
-                    WLine(k, k + new V2(-sx * len, 0f), w, col, true);
-                    WLine(k, k + new V2(0f, -sy * len), w, col, true);
-                }
-        }
-
         /// A point `s` px round a rectangle's edge, clockwise from its top left.
         static V2 PerimPoint(float x0, float y0, float w, float h, float s)
         {
@@ -749,18 +738,6 @@ namespace Arena
             s -= h;
             if (s < w) return new V2(x0 + w - s, y0 + h);
             return new V2(x0, y0 + h - (s - w));
-        }
-
-        void WRing(V2 c, float r, float w, Rgba col, bool glow)
-        {
-            const int segs = 48;
-            V2 prev = TW(c + new V2(r, 0f));
-            for (int i = 1; i <= segs; i++)
-            {
-                V2 q = TW(c + V2.FromAngle(MathX.Tau * i / segs) * r);
-                if (glow) GlowLine(prev, q, w, col); else Line(prev, q, w, col);
-                prev = q;
-            }
         }
 
     }

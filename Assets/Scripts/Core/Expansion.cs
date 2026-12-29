@@ -264,7 +264,6 @@ namespace Arena
 
         public const int NodeClear = 90;                  // cover keeps this far off a node
         public const int NodeApart = 1200;                // and at least this far from every other node (800 with the old 600 px cells)
-        public const int MaxNodesWaiting = 8;             // unclaimed nodes on the map at once
 
         /// A chest node's kind (Props.cs ChestKind), by its tier (NodeTier): inner Vector, middle Piece chest or Buildables
         /// (Buildables with room cards off), outer Upgrade.
@@ -429,15 +428,6 @@ namespace Arena
                 if (NodeEnclosedBy(built, i, n))
                     return true;
             return false;
-        }
-
-        public static int UnclaimedCount(IList<ExpansionRoom> built, IList<MapNode> nodes)
-        {
-            int n = 0;
-            foreach (var nd in nodes)
-                if (!NodeClaimed(built, nd))
-                    n++;
-            return n;
         }
 
         public const int ShopRoomSide = 400;  // a floating shop or Black Market room is this square (4 x 4 tiles, owner Nov 11)  // floating rooms waiting to be connected at once

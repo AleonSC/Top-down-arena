@@ -18,7 +18,7 @@ namespace Arena
     {
         public const float CoverCooldown = 12f, CoverCdMastered = 0.75f;
         public const float CoverHp = 400f, CoverHpMastered = 600f;
-        public const int CoverMax = 3, CoverCharges = 2;
+        public const int CoverMax = 3;
         public const float CoverAhead = 64f, CoverSolid = 0.4f, CoverLife = 100000f;
         /// The bracket in its own frame (x out along Aim, y across): the back wall and the two arms reaching back from its ends.
         public const float CoverHalf = 41f, CoverThick = 5f, CoverArm = 31f, CoverArmW = 10f;

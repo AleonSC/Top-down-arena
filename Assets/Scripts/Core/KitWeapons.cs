@@ -578,7 +578,7 @@ namespace Arena
 
         // --- Railgun: the ion trail --------------------------------------------------------------
 
-        public const float IonTrailTime = 1f, IonTrailDps = 25f, IonTrailWidth = 10f;
+        public const float IonTrailTime = 1f, IonTrailWidth = 10f;
 
         class Trail
         {
@@ -588,16 +588,6 @@ namespace Arena
         }
 
         readonly List<Trail> ionTrails = new List<Trail>();
-
-        /// A Railgun shot charges the line it flies along: for a second after the round passes, anything touching
-        /// that stretch takes IonTrailDps.
-        void IonTrail(Player p, V2 from, V2 dir, float speed, float life, float dmg)
-        {
-            float len = speed * life;
-            float time = IonTrailTime + p.Stats.RailTrailBonus;  // Supercharge: longer, hotter
-            ionTrails.Add(new Trail { Owner = p.Id, From = from, Dir = dir, Speed = speed, Len = len, Dps = IonTrailDps * dmg * p.Stats.RailBurnMult, Time = time });
-            BroadcastFx(FxKind.IonTrail, from, from + dir * len, Defs.BulletColor(Defs.RailShot), speed, time + life, Sfx.None);
-        }
 
         readonly Dictionary<int, Trail> trailOn = new Dictionary<int, Trail>();  // each enemy's hottest trail this tick
 

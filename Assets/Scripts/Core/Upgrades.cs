@@ -894,8 +894,6 @@ namespace Arena
 
         public static Rgba RarityColor(Rarity r) => LookColor((CardLook)r);
 
-        public static string RarityName(Rarity r) => LookName((CardLook)r);
-
         /// The colour of a look: a rarity's, the weapon mods' teal or the milestones' gold.
         public static Rgba LookColor(CardLook l)
         {

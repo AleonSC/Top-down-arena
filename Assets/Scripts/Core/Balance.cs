@@ -112,7 +112,6 @@ namespace Arena
         public const float BarrierRadius = 105f;
         const float PulseRange = 260f;
         const float PulseHeal = 60f;
-        public const float DashTime = 0.18f;
         // Walking has a little weight (Game.cs, your own movement): full speed in WalkStartTime, a turn of more than 90 degrees
         // in WalkStopTime, and letting go of every move key glides to a stop over WalkCoastTime. Short enough to dodge with,
         // long enough to feel.

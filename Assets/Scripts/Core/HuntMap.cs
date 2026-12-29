@@ -29,7 +29,6 @@ namespace Arena
     public class HuntMap
     {
         public const int Steps = Hunts.Length;     // rows of the short hunt, the boss's included (a long hunt has Hunts.LongLength: see Length)
-        public const int Lanes = 3;
 
         /// The row of a long hunt's miniboss (step 10 of 20), or -1 for the short hunt.
         public static int MiniBossRow(int length) => length > Steps ? length / 2 - 1 : -1;

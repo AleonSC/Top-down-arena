@@ -44,19 +44,5 @@ namespace Arena
                 GUI.color = oldColor;
             }
         }
-
-        // --- The CRT tube ------------------------------------------------------------------------------------------------------------
-
-        /// A CRT tube (the lobby's blue screen, CrtUi.Begin / End) that comes in with `k` 0..1 (faded, rising 30 px unless `slide` is
-        /// off); `draw` runs between the screen and its glass.
-        void RoundTube(Rect r, float k, bool slide, System.Action draw)
-        {
-            RoundPart(k, slide ? new Vector2(0f, 30f * (1f - Ease(k))) : Vector2.zero, () =>
-            {
-                CrtUi.Begin(r);
-                draw();
-                CrtUi.End(r, Time.unscaledTime, fxReduced);
-            });
-        }
     }
 }

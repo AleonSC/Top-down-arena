@@ -206,7 +206,7 @@ static partial class Shot {
       set("menuBg", int.Parse(Environment.GetEnvironmentVariable("BG")));
       set("menuBgOverride", true);  // (the main menu would show the Holo Floor otherwise)
       FakeBeat(app);  // BEAT=<pulse 0-1>: the Holo Floor mid-song (MenuBeat.cs)
-      // POINTER=x,y (the pointer, in 1280x720 canvas coordinates), PCLICK=x,y,age (a click that long ago), PENERGY=0-1: for the reactive ones.
+      // POINTER=x,y (the pointer, in 1280x720 canvas coordinates), PCLICK=x,y,age (a click that long ago): for the reactive ones.
       var ptr = Environment.GetEnvironmentVariable("POINTER");
       if (ptr != null)
       {
@@ -214,7 +214,6 @@ static partial class Shot {
         set("bgReactFrame", UnityEngine.Time.frameCount);
         set("bgPointerUi", new V2(float.Parse(pp[0]), float.Parse(pp[1])));
         ((Game)typeof(ArenaApp).GetField("game", f2).GetValue(app)).Running = false;  // the menus: the reactions are on
-        set("bgEnergy", Environment.GetEnvironmentVariable("PENERGY") != null ? float.Parse(Environment.GetEnvironmentVariable("PENERGY")) : 0.5f);
         var pc = Environment.GetEnvironmentVariable("PCLICK");
         if (pc != null)
         {

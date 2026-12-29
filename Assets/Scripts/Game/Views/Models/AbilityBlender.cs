@@ -137,16 +137,6 @@ namespace Arena
             return false;
         }
 
-        /// A thing with nothing that moves: its one group, `body`, as modelled. Between MsThingBegin and MsThingEnd (AbStill does it all).
-        void AbStill(string name, int id, V2 at, float face, float unit, Rgba edge, float tall, float alpha = 1f, float white = 0f, float z = 0f, int pose = 0)
-        {
-            if (!MsThingBegin(id, at, face, unit, edge, tall, pose, alpha, white, z))
-                return;
-            if (BmAb(name))
-                BmHang("body", BmBone.Root);
-            MsThingEnd();
-        }
-
         // --- Pieces -----------------------------------------------------------------------------------------------------
 
         /// A group at `o` with its three axes as given (y the other way round: its mirror image), bent by `bend` round its own y at (`bx`, 0, `bz`).
@@ -282,14 +272,5 @@ namespace Arena
         }
 
         Vector3 AbCurveWay(Vector3 d) => abWx * d.x + abWy * d.y + abWz * d.z;
-
-        // --- Its lights -------------------------------------------------------------------------------------------------
-
-        /// A place in the figure's frame as one of the arena's, and how high (for what a look draws at a model's own lamp or muzzle).
-        V2 AbOnFloor(Vector3 p, out float z)
-        {
-            z = p.z * mU + m3Rise;
-            return mO + mDir * (p.x * mU) + mSide * (p.y * mU);
-        }
     }
 }

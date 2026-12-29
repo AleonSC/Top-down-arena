@@ -27,17 +27,8 @@ namespace Arena
         public const float BoStaffEvery = 5.2f, BoStaffShove = 3.3f;  // two full chains and a third cut short by the shove (BoStaff.cs)
         public const float TwinNadeEvery = 1.6f, TwinNadeAt = 0.8f;   // a grenade every 1.6 s, the tubes taking turns (TwinGrenades.cs)
 
-        // The Double Barrel's Alt needs both shells loaded, so the trigger is let go for a moment before it (HoldsFire): the reload finishes.
-        public const float DoubleEvery = 4f, DoubleAt = 2.2f, DoubleQuietFrom = 1.0f;
-
-        /// Does the preview let go of Fire right now, so the Alt has what it needs (the Double Barrel's reload)?
-        public static bool HoldsFire(WeaponId id, float t)
-        {
-            if (Off || id != WeaponId.DoubleBarrel)
-                return false;
-            float p = MathX.Fmod(t, DoubleEvery);
-            return p >= DoubleQuietFrom && p < DoubleAt + 0.15f;
-        }
+        // The Double Barrel's Alt needs both shells loaded: a press well after the last.
+        public const float DoubleEvery = 4f, DoubleAt = 2.2f;
 
         public const float HiveEvery = 6.5f, HiveAt = 3f, LeashEvery = 8f, LeashAt = 2.4f;
 

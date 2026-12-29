@@ -124,15 +124,6 @@ namespace Arena
             return true;
         }
 
-        /// Everyone pressed Ready this break (auto-ready doesn't count): a Data Gate nobody went into closes (Challenges.cs).
-        bool AllPressedReady()
-        {
-            foreach (var p in Players.Values)
-                if (!p.Ready)
-                    return false;
-            return true;
-        }
-
         public bool AllAutoReady()
         {
             foreach (var p in Players.Values)

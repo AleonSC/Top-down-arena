@@ -139,17 +139,6 @@ namespace Arena
         /// A thrown gadget's damage: the thrower's damage, growing with the wave as the enemies' health does.
         float GadgetPower(Player p) => p.Stats.DmgMult * (1f + 0.15f * Math.Max(0, Wave - 1));
 
-        /// This player has a gadget of this kind: held, or their own copy on the floor.
-        bool HasGadget(Player p, GadgetId kind)
-        {
-            if (p.Gadget == kind || Array.IndexOf(p.BagKind, kind) >= 0)
-                return true;
-            foreach (var g in Gadgets.Values)
-                if (g.Kind == kind && g.Owner == p.Id)
-                    return true;
-            return false;
-        }
-
         /// Room for one more gadget: an empty hand or a free bag slot.
         public static bool CanHoldGadget(Player p) => p.Gadget == GadgetId.None || Array.IndexOf(p.BagKind, GadgetId.None) >= 0;
 

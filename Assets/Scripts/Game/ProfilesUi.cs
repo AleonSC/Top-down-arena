@@ -42,7 +42,6 @@ namespace Arena
             LoadJukebox();  // the music player is the profile's (MusicPlayerUi.cs)
             nameText = Profile.Current.Name.Length > 0 ? Profile.Current.Name : nameText;
             SaveMenuFields();
-            savesCountT = 0f;  // the Continue count is this profile's (SavesUi.cs)
             whoEdit = null;
             StartProfTrIn(id);  // closes the screen: the move to the menu, or at once (ProfileTransition.cs)
         }

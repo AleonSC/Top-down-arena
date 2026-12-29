@@ -185,16 +185,6 @@ namespace Arena
             return row;
         }
 
-        /// A short tag for a row's motion: "SLIDE · SPIN", "STILL OCTAGON" ...
-        static string ShiftTag(int[] row)
-        {
-            var parts = new System.Collections.Generic.List<string>();
-            if (row[ShiftingWalls.SlideDir] != 0 && row[ShiftingWalls.SlideDist] != 0) parts.Add("SLIDE");
-            if (row[ShiftingWalls.Spin] != 0) parts.Add("SPIN");
-            if (ShiftingWalls.StopCount(row) > 0) parts.Add("MORPH");
-            return parts.Count == 0 ? "STILL " + ShiftShapeNames[Mathf.Clamp(row[ShiftingWalls.Shape], 0, 2)] : string.Join(" · ", parts.ToArray());
-        }
-
         // --- On a canvas ------------------------------------------------------------------------------------------------------
 
         readonly Vector2[] shiftPts = new Vector2[8];

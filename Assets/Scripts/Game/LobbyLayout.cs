@@ -48,7 +48,6 @@ namespace Arena
         static Rect LobbySavedKey => new Rect(LobbyBodyRect.x + 30f, LobbyTabY, LobbySavedW, LobbyTabH);
         /// The Loadout tab, fixed right of the star.
         static Rect LobbyLoadoutKey => new Rect(LobbySavedKey.xMax + 4f, LobbyTabY, LobbyLoadoutKeyW, LobbyTabH);
-        const float LobbyTabKeyGap = 4f;
         /// Two fused pairs, Loadout + Perks and Difficulty + Modifiers, a gap apart, each under a caption (DrawTabGroups, LobbyUi.cs).
         const float LobbyTabGroupGap = 18f;
         const float LobbyPerksKeyW = 112f, LobbyDiffKeyW = 120f, LobbyModsKeyW = 132f;

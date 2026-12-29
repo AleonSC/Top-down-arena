@@ -24,7 +24,7 @@ namespace Arena
 
         // lich_moves.py's times: a throw and the next; one hand and the other; the dead stir; a sweep's round; a prison's, and when he's done with one; the spirits
         // fly out, and two of them sent; he's gone; the storm's arms are out
-        const float LiFan = 0.85f, LiHand = 0.9f, LiRaise = 0.8f, LiPrison = 2.5f, LiPrisonDone = 2f, LiGather = 0.35f, LiFling = 0.8f, LiGone = 0.75f, LiUnfold = 0.6f, LiRite = 2f, LiRise = 0.5f, LiReel = 1.25f;
+        const float LiFan = 0.85f, LiHand = 0.9f, LiRaise = 0.8f, LiPrisonDone = 2f, LiGather = 0.35f, LiGone = 0.75f, LiUnfold = 0.6f, LiRite = 2f, LiRise = 0.5f, LiReel = 1.25f;
         const float LiBeamDown = 62f;  // how far ahead of him the soul beam, out of his staff's head, meets the floor
 
         /// Where the soul beam's bright core starts along the floor: where it comes down from his staff, if he has just been drawn so; else at his feet.

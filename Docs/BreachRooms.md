@@ -12,7 +12,7 @@ Builds on [`SurpriseRooms.md`](SurpriseRooms.md) (placement, free rooms) and [`R
 
 ## Mock
 
-- `SurpriseShape.Stash` (end of the enum) and `Expansion.SurpriseBase`: 5 x 3 floor.
+- `SurpriseShape.Stash` (end of the enum): 5 x 3 floor.
 - Preview: `BREACHROOMS=1 EXPANDVOTE=6 EXPANDMIDWAVE=1 EXPANDDRAW=0,0,0,0` (mode hud; minimap) puts a Stash behind each breach with `SurpriseOptions(..., through: breach wall + Behind)` and `PinBreaches`.
   In the 6-room map, 3 of the 4 breaches had a legal spot (one was blocked by a neighbour).
 
