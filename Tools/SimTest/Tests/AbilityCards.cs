@@ -687,11 +687,11 @@ static partial class Program
             arm(WeaponId.TwinRifle, "Kill Zone", n);
             var e = enemyAt(there);
             float m = (float)crossMult.Invoke(g, new object[] { new Bullet { Crossfire = true, Cross = e.Pos, Owner = me.Id }, e });
-            return new[] { Game.TwinMagOf(me), me.Stats.TwinReloadMult, m };
+            return new[] { Game.TwinBurstsOf(me), me.Stats.TwinReloadMult, m };
         };
         var kz0 = kz(0); var kz1 = kz(1);
-        Check(kz0[0] == Game.TwinMag && kz1[0] == Game.TwinMag + 8 && near(kz1[1], 0.7f, 0.001f) && near(kz0[2], 1.5f, 0.001f) && near(kz1[2], 1.75f, 0.001f),
-            "Kill Zone: the Twin Rifle holds 8 more shots and reloads 30% faster, and the Auto's crossfire hits for 1.75x");
+        Check(kz0[0] == Game.TwinBursts && kz1[0] == Game.TwinBursts + 2 && near(kz1[1], 0.7f, 0.001f) && near(kz0[2], 1.5f, 0.001f) && near(kz1[2], 1.75f, 0.001f),
+            "Kill Zone: the Twin Rifle fires 2 more bursts and reloads 30% faster, and the Auto's crossfire hits for 1.75x");
 
         var trailsF = typeof(Game).GetField("ionTrails", flags);
         Func<int, float[]> rail = n =>

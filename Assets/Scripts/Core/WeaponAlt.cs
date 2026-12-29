@@ -17,7 +17,7 @@ namespace Arena
         public const byte Lance = 12;             // Lightbringer: lance
         public const byte Cast = 13;              // Censer: cast
         public const byte Hook = 14;              // Lance: hook
-        public const byte Nade = 15;              // Twin Rifle: grenade
+        public const byte Blowback = 15;          // Twin Rifle: Blowback
         public const byte Flourish = 16;          // Rapier: Flourish
         public const byte RapierOn = 17;          // Rapier: Riposte on
         public const byte RapierOff = 18;         // Rapier: Riposte off
