@@ -770,7 +770,7 @@ namespace Arena
                 EfEnd();
             }
             if (p.MomentumStacks > 0 || p.MomentumKills > 0 || p.MomentumShow > 0.01f)
-                DrawMomentum(p, t);  // a gold power-up aura under you, easing up with each kill (MomentumLook.cs)
+                DrawMomentum(p, t);  // a streak of light circling you per stack, trailing behind as you run (MomentumLook.cs)
             if (p.AdrenalineT > 0f)
             {
                 EfZone(p.Disp);

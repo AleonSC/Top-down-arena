@@ -34,7 +34,7 @@ shopt -s globstar  # (Game/**/*.cs: the views live in Game/Views/<view>/)
 # OVERLAYS=<role 0-2>|all [OVERBARS=1] (every class in a row at 60% health: the overhead stack, OverheadStack.cs; OVERBARS adds a wound and a vest; ZOOM=3.2 CAMAT=665,450, mode hud, wave 0).
 # HURTBAR=<s>[,armor] (every player was hurt, or only lost vest armor, that long ago: the health and armor bars over them, up 2.5 s then fading 0.5 s; hidden without it; mode hud).
 # RIOT=ready|wait,17|block,0.1 (Riot Gear: the plate, the recharge, a block that long ago; use with mode hud).
-# MOMENTUM=<0-5> (the DPS passive's power-up aura round you; mode hud, 2 players).
+# MOMENTUM=<0-5> [MOMENTUMRUN=<frames, e.g. 48>] (the DPS passive's streaks round you, MomentumLook.cs: standing, or trailing behind you that long into a run; mode hud, ZOOM=3.6).
 # IRONHIDE=<shield 0-75>[,<wait s>] (the Tank's Ironhide bar over the health; mode hud, 1 player, ZOOM=3).
 # HEALAURA=1|2 (the Healer aura, HealerAuraLook.cs: a Tank near the Healer (2: near the rim) and a DPS outside; HEALHURT=1 both hurt: the healing aura on the one inside, HealingAuraLook.cs; mode hud, 3 players, ZOOM=2.2).
 # NONSHOOT=1 (the Hook Thrower caught mid-move: aiming, harpoon out, spinning, open after a miss).

@@ -90,7 +90,7 @@ namespace Arena
             for (int i = 0; i < n; i++)
             {
                 float life = t * 0.7f + i / (float)n + p.Id * 0.13f, f = MathX.Fmod(life, 1f);
-                float h = AuraHash(p.Id * 3.1f + i * 1.7f + Mathf.Floor(life) * 5.3f);  // a new spot each time round
+                float h = Hash01(p.Id * 3.1f + i * 1.7f + Mathf.Floor(life) * 5.3f);  // a new spot each time round
                 V2 foot = c + V2.FromAngle(MathX.Tau * (i / (float)n + 0.12f * h)) * (r * (0.75f + 0.4f * h));
                 float size = (2.6f + 1.6f * h) * (0.6f + 0.4f * Mathf.Sin(f * Mathf.PI));
                 var col = AuraGreen.Mix(HaPale, 0.35f).WithAlpha(0.95f * Mathf.Sin(f * Mathf.PI) * k);
