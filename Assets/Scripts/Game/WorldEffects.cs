@@ -268,6 +268,7 @@ namespace Arena
             d[(int)FxKind.TwinFang] = (fx, f, t) => DrawTwinFangFx(fx);
             d[(int)FxKind.LanceStep] = (fx, f, t) => DrawLanceStepFx(fx);  // LanceLook.cs
             d[(int)FxKind.LanceHook] = (fx, f, t) => DrawLanceHookFx(fx);
+            d[(int)FxKind.KusariHit] = (fx, f, t) => DrawKusariHitFx(fx, f);
             d[(int)FxKind.LanceSpark] = (fx, f, t) => DrawLanceSparkFx(fx);
             d[(int)FxKind.LanceImpact] = (fx, f, t) => DrawLanceImpactFx(fx);
             d[(int)FxKind.GrappleHook] = (fx, f, t) => DrawGrappleFx(fx);  // GrappleLook.cs
@@ -324,8 +325,6 @@ namespace Arena
                 return;  // the Shadow Step's plain ring: its look draws from FxKind.ShadowStep (ShadowStepLook.cs)
             if (IsTankRing(fx))
                 return;  // Roar's and Bulldoze's plain rings: their looks draw from the cast's Callout (TankLooks.cs)
-            if (IsKusariRing(fx))
-                return;  // the Kusarigama's bite and snap: drawn as ink splashes in the glow pass (KusarigamaLook.cs)
             Arc(fx.Pos, fx.Radius * (0.2f + 0.8f * f), 4f, fx.Color.WithAlpha(1f - f), 64);
         }
 

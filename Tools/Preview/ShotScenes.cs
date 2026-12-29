@@ -2718,7 +2718,7 @@ static partial class Shot {
           if (leash != null) { me.LeashOn = true; me.LeashT = float.Parse(leash, System.Globalization.CultureInfo.InvariantCulture); }
           break;
         }
-        case WeaponId.Kusarigama: gm.Effects.Add(new Effect { Kind = FxKind.Slash, Pos = me.Pos, Pos2 = me.Pos + V2.FromAngle(me.Aim) * Game.MeleeReach(me, Game.KusariCutReach), Color = col, Radius = Game.KusariCutArc * MathX.Pi / 360f, T = st, Dur = 0.16f }); break;  // the sickle cut
+        case WeaponId.Kusarigama: me.KusariMove = Game.KusariCut; me.KusariT = Game.KusariPieces[Game.KusariCut].Strike + st; me.KusariAim = me.Aim; break;  // the Cut
         case WeaponId.Halberd:  // HALBERDSTEP=1..4 Sweep, Return Sweep, Overhead Chop, Reaping Wheel (SWING = seconds after the click); REND=1: Ground Rend dragged, its crack curving behind; REND=2: the crack erupting (RENDT = seconds after letting go)
         {
           int hs = int.Parse(Environment.GetEnvironmentVariable("HALBERDSTEP") ?? "1");
@@ -3361,18 +3361,11 @@ static partial class Shot {
       for (int k = 0; k < hm.Count && k < 4; k++) { hm[k].Pos = hm[k].Disp = new V2(560f + 130f * k, 450f); hm[k].BleedStacks = k + 1; }
     }
     if (Environment.GetEnvironmentVariable("HOOK") != null) {
-      // The Kusarigama: HOOK=whirl (the weight circling you, enemies drawn in) or HOOK=<seconds into the throw, 0 to 0.65> (a throw biting an enemy).
-      string hookMode = Environment.GetEnvironmentVariable("HOOK");
+      // The Kusarigama: HOOK=<piece 1 to 6 (Game.KusariCut ... KusariDragnet)>,<seconds into it>.
+      var hq = Environment.GetEnvironmentVariable("HOOK").Split(',');
       me.Kit = Kit.Ninja; me.Weapon = Defs.Weapon(Role.Tank, Kit.Ninja, 0); host.Game.Bot = false;
-      me.Pos = me.Disp = new V2(500f, 450f); me.Aim = 0f;
-      var hk = new System.Collections.Generic.List<Enemy>(host.Game.Enemies.Values);
-      if (hookMode == "whirl") {
-        me.KusariWhirl = true; me.KusariHeld = 1.4f; me.KusariAng = 2.2f; me.Aim = 0f;
-        for (int k = 0; k < hk.Count && k < 6; k++) { V2 at = me.Pos + V2.FromAngle(k * 1.05f) * (70f + 22f * (k % 3)); hk[k].Pos = hk[k].Disp = at; }
-      } else {
-        float tk = float.Parse(hookMode);
-        if (hk.Count > 0) { hk[0].Pos = hk[0].Disp = new V2(720f, 450f); me.HookId = hk[0].Id; me.HookT = Game.KusariThrowTime - tk; me.KusariAim = 0f; me.KusariStep = 2; }
-      }
+      me.Pos = me.Disp = new V2(500f, 450f); me.Aim = me.KusariAim = 0f;
+      me.KusariMove = byte.Parse(hq[0]); me.KusariT = float.Parse(hq[1], System.Globalization.CultureInfo.InvariantCulture);
     }
     if (Environment.GetEnvironmentVariable("ARROWS") != null) {
       var sb = typeof(Game).GetMethod("SpawnBullet", BindingFlags.NonPublic | BindingFlags.Instance);

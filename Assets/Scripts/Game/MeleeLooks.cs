@@ -92,6 +92,11 @@ namespace Arena
             WeaponId id = p.Weapon.Id;
             if (id != WeaponId.Kusarigama && id != WeaponId.BloodLash)
                 return;
+            if (KsOn(p))
+            {
+                KsDraw(p);  // (KusariMoves.cs)
+                return;
+            }
             float ang, reach, bend;
             if (!MeleeRest(p, id, out ang, out reach, out bend) || MeleeSwingShowing(p))
                 return;
@@ -277,7 +282,6 @@ namespace Arena
                     else if (fx.Kind == FxKind.HammerStance && fx.T < fx.Dur && game.Players.TryGetValue(Mathf.RoundToInt(fx.Pos2.X), out Player hp) && !hp.Downed)
                         DrawHamFlip(hp, fx, true);
                 }
-            DrawKusariInk();  // the Kusarigama's throw line, ensō and splashes (KusarigamaLook.cs)
         }
 
         // --- Sweeps, thrusts and the Halberd ----------------------------------------------------------------------
@@ -351,8 +355,8 @@ namespace Arena
             // The Halberd's sweep takes its six steps' 0.21 s at a steady speed, in step with its hits; the others ease out
             // over 0.11 s (the hit has already landed).
             bool full = half >= MathX.Pi - 0.01f, halberd = seen.Weapon == WeaponId.Halberd;
-            float sweepTime = halberd ? HalberdSweepTime : seen.Weapon == WeaponId.Kusarigama ? KusariSweepTime : MeleeSweepTime;
-            float s = seen.Sign, e = halberd ? Mathf.Clamp01(T / sweepTime) : seen.Weapon == WeaponId.Kusarigama ? SwingEase(T / sweepTime) : EaseOut3(Mathf.Clamp01(T / sweepTime));
+            float sweepTime = halberd ? HalberdSweepTime : MeleeSweepTime;
+            float s = seen.Sign, e = halberd ? Mathf.Clamp01(T / sweepTime) : EaseOut3(Mathf.Clamp01(T / sweepTime));
             float fadeOut = T < sweepTime ? 1f : 1f - Mathf.Clamp01((T - sweepTime) / MeleeTail);
             float start = full ? aim + T * 14f * s - 1.6f * s : aim - half * s;
             float at = full ? aim + T * 14f * s : start + 2f * half * s * e;
@@ -368,8 +372,6 @@ namespace Arena
                 KatanaCrescent(o, reach, start, at, T, sweepTime, col, half > 1.5f ? 0.4f : 0.3f, false);  // one long crescent, thin at the tail and fat at the blade (fatter for the overhead rend)
                 KatanaMarks(o, aim, half, s, reach, T, sweepTime, false, col);
             }
-            else if (light && seen.Weapon == WeaponId.Kusarigama && !full)
-                KusariCutLook(fx, o, reach, start, at, T, col);  // KusarigamaLook.cs: the brush stroke, drying out
             else if (light)
                 GlowArcBand(o, reach, start, at, col, 0.05f * fadeOut, MeleeBright * fadeOut);
             else
@@ -392,14 +394,7 @@ namespace Arena
                         DrawMeleeModel(seen.Weapon, o, ga, reach, hold * (0.34f - g * 0.09f), col, false, s);  // (ghosts of the blade only, no arms)
                     }
                 float endT = sweepTime + SwingFollow, atEnd = full ? aim + endT * 14f * s : start + 2f * half * s;
-                float held = T < endT ? at : atEnd, far = reach;
-                if (seen.Weapon == WeaponId.Kusarigama && !full && T < KusariPayOut && game.Players.TryGetValue(seen.Owner, out Player by) && MeleeRest(by, seen.Weapon, out float ra, out float rr, out _))
-                {
-                    float paid = Smooth01(T / KusariPayOut);  // the sickle paid out from the hand, drawn back into its cut
-                    held = ra + MathX.WrapPi(held - ra) * paid;
-                    far = Mathf.Lerp(rr, reach, paid);
-                }
-                DrawSwingModel(fx, seen, o, T, endT, held, far, s, T < sweepTime, hold, col);
+                DrawSwingModel(fx, seen, o, T, endT, T < endT ? at : atEnd, reach, s, T < sweepTime, hold, col);
             }
             return true;
         }
@@ -1239,8 +1234,8 @@ namespace Arena
         {
             V2 o = m.O, dir = m.Dir, side = m.Side; float ang = m.Ang, reach = m.Reach, alpha = m.Alpha; Rgba arm = m.Arm;
             // The Ink Brush models (KusarigamaLook.cs): the sickle on its chain at the tip, paid out in a cut; in hand the off
-            // hand holds the weight hanging at your side on a short chain (not while it's thrown or whirling: KusarigamaLook.cs
-            // draws it then), glowing lilac while the next press throws it.
+            // hand holds the weight hanging at your side on a short chain (not while it's off the hand: KusarigamaLook.cs
+            // draws it then), glowing lilac while the next press slams it.
             float tip = reach * 0.97f;
             V2 blade = o + dir * tip;
             if (WpPose(o, alpha, "KusariSickle"))  // (the 3D view: Views/Models/WeaponBlender.cs)
@@ -1250,12 +1245,10 @@ namespace Arena
                 if (own)
                     WpArms(grip, off, dir);
                 V2 wt = off + V2.FromAngle(ang + MathX.Pi * 0.72f + Mathf.Sin(game.AnimT * 3.1f) * 0.35f) * 6f;
-                if (own)
-                    kusariHolds[ownerOfModel] = new KusariHold { Hand = off - o, Hang = wt - o };
                 if (!own || tip - 16f > (grip - o).Length + 6f)
                     WpChain(grip + dir * 2f, blade - sd * 18f, 0f);  // paid out to the sickle
                 WpAdd("KusariSickle", blade, sd);
-                if (own && game.Players.TryGetValue(ownerOfModel, out Player who) && who.HookT <= 0f && !who.KusariWhirl)  // the weight hangs from the other hand
+                if (own && game.Players.TryGetValue(ownerOfModel, out Player who) && !KusariFlies(who))  // the weight hangs from the other hand
                 {
                     WpChain(grip - dir * 2f, off, 5f);
                     float keep = wpZ;
@@ -1263,10 +1256,10 @@ namespace Arena
                     WpAdd("ChainLink", off + (wt - off) * 0.35f, (wt - off).Normalized()); wpRoll = 1.57f; wpZ = keep - 10f;
                     WpAdd("ChainLink", off + (wt - off) * 0.8f, (wt - off).Normalized());
                     wpRoll = 0f; wpZ = keep + KusariHangs; wpSlope = 4f;
-                    wpHot = KusariLilac.WithAlpha(who.KusariStep == 1 ? 1f : 0.3f);
+                    wpHot = KusariLilac.WithAlpha(who.KusariMove == Game.KusariOut ? 1f : 0.3f);
                     WpAdd("KusariWeight", wt, (off - wt).Normalized(), 0.8f);
                     wpZ = keep;
-                    if (who.KusariStep == 1)
+                    if (who.KusariMove == Game.KusariOut)
                         GlowDisc(wt, 22f, KusariLilac, 0.45f * alpha);
                 }
                 WpDone();
@@ -1277,9 +1270,8 @@ namespace Arena
                 V2 grip = o + dir * Mathf.Min(20f, tip - 14f) - side * 3f, off = o + dir * 6f + side * 13f;
                 DrawMeleeArms(o, side, grip, off, arm, alpha);
                 Player kp;
-                bool hangs = game.Players.TryGetValue(ownerOfModel, out kp) && kp.HookT <= 0f && !kp.KusariWhirl;
+                bool hangs = game.Players.TryGetValue(ownerOfModel, out kp) && !KusariFlies(kp);
                 V2 wt = off + V2.FromAngle(ang + MathX.Pi * 0.72f + Mathf.Sin(game.AnimT * 3.1f) * 0.35f) * 17f;
-                kusariHolds[ownerOfModel] = new KusariHold { Hand = off - o, Hang = wt - o };
                 if (hangs)
                     DrawKusariChain(grip - dir * 2f, off, 3f, 0.7f * alpha);  // the chain between the hands
                 if (tip - 16f > (grip - o).Length + 6f)
@@ -1290,7 +1282,7 @@ namespace Arena
                 if (hangs)
                 {
                     DrawKusariChain(off, wt, 2f, 0.9f * alpha);
-                    DrawKusariWeight(wt, alpha, game.AnimT * 2f, -1f, kp.KusariStep == 1 ? 1f : 0f);
+                    DrawKusariWeight(wt, alpha, game.AnimT * 2f, kp.KusariMove == Game.KusariOut ? 1f : 0f);
                 }
                 DrawMeleeGloves(grip, off, new Rgba(0.03f, 0.03f, 0.05f, alpha), new Rgba(0.17f, 0.17f, 0.23f, alpha));
                 return;

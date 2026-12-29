@@ -34,13 +34,14 @@ namespace Arena
             // what this screen last saw it do
             public Effect Step, Cast;         // its combo's newest step, its newest ability
             public float Threw = -9f, Took = -9f, Gap, Snap = -9f;  // its newest throw, the one its body last made, the time between two, the needles' last snap
-            public float Hook, Orbit = -1f;   // the Kusarigama's throw left, the Fuma Shuriken's last lash
+            public float Orbit = -1f;         // the Fuma Shuriken's last lash
+            public float Turned;              // the Kusarigama's KsBody.Yaw in Now
             public bool Drawn;                // the Spirit Fan: that gust was drawn in
             public AbilityId Keeps; public float Keep, Swept = -9f; public int Presses;  // (NinjaUltimates.cs)
             public KtBody On; public float Swing;  // the Katana's pose its cast is laid on, and how far a swing has that back (NinjaKatana.cs)
             // its Alt (NinjaAlts.cs): on, the move it's in is one, the throw was one; the Blast Ofuda out; the kunai's mark, and where it was itself
             public bool AltOn, Alt, AltThrew, Charm;
-            public float AltKeep, AltFor, CharmAt = -9f, MarkAt = -9f;
+            public float AltKeep, CharmAt = -9f, MarkAt = -9f;
             public Effect AltFx; public V2 Mark, MarkBy;
         }
         readonly Dictionary<int, NjBody> njBodies = new Dictionary<int, NjBody>();
@@ -189,12 +190,7 @@ namespace Arena
                 "B 0 0 10,.18 0 -10,.36 0 0|E 0 0,.1 6,.3 0|c 0 2,.05 6,.14 -2,.36 3|n 0 6|w 0 0|r 0 0,.18 -10,.36 0|u .04 0,.16 14,.24 13,.36 0|R 0 0 2 0,.12 -3 3 6,.24 3 2 8,.36 0 3 0|L 0 5 -4 8,.12 9 -7 13,.24 -9 -7 13,.36 -5 -4 0",
                 "B 0 12 0,.12 -16 0,.3 -12 0|E 0 -4,.12 6|c 0 7,.12 -2,.3 -1|n 0 34,.12 -16,.3 -10|w 0 0|u .06 0,.14 6,.24 0|R 0 -4 4 0|L 0 6 -4 0,.12 8 -3 12,.3 7 -3 11,.42 3 -4 9",
             },
-            [WeaponId.Kusarigama] = new NjMove[]
-            {
-                // the sickle, reaped from low across; then the weight, slung from the hips
-                "B 0 10 -26,.06 14 -30,.16 -8 26,.3 -4 14|E 0 -2,.16 5,.3 0|c 0 7,.05 11,.16 5,.3 7|n 0 20,.06 34,.16 8,.32 13|w 0 0,.06 26,.16 -34,.32 28|s 0 0,.06 10,.16 -10,.32 -4|p 0 0|R 0 -4 14 0,.06 -8 14 0,.16 10 13 0,.24 -1 12 3,.32 -13 9 0|L 0 6 -14 0,.16 -4 -15 0,.24 4 -12 3,.32 11 -7 0",
-                "B 0 0 0,.13 -10 12,.26 14 -8,.55 -14 0,.65 0 0|E 0 0,.13 7,.26 -2,.65 0|c 0 7,.13 4,.26 11,.36 9,.55 12,.65 7|n 0 10,.13 -14,.26 40,.36 26,.55 -20,.65 6|w 0 0,.13 40,.26 -36,.36 -20,.55 40,.65 44|R 0 -8 12,.13 -10 12,.26 -15 11,.55 -17 11,.65 -14 9|L 0 9 -10 0,.13 9 -12 6,.26 17 -11 0,.55 15 -9 0,.65 12 -7",
-            },
+            [WeaponId.Kusarigama] = KsMoves,  // KusariMoves.cs
             [WeaponId.BoStaff] = new NjMove[]
             {
                 // slash: up from the floor; jab: the long bow; spin: off the ground, a leg flung round
@@ -331,19 +327,11 @@ namespace Arena
             int step = 0;
             switch (p.Weapon.Id)
             {
-                case WeaponId.BoStaff: case WeaponId.Kusarigama:  // (its swing's own effect: MeleeLooks.cs)
-                    bool thrown = p.HookT > b.Hook + 0.05f;
-                    b.Hook = p.HookT;
-                    if (thrown)
-                    {
-                        move = 1; age = Mathf.Max(0f, Game.KusariThrowTime - p.HookT);
-                        return true;
-                    }
+                case WeaponId.Kusarigama: return KsBegan(p, out move, out age);  // (KusariMoves.cs)
+                case WeaponId.BoStaff:  // (its swing's own effect: MeleeLooks.cs)
                     if (!meleeNewest.TryGetValue(p.Id, out fx) || fx.Kind == FxKind.StaffShove)
                         return false;
                     step = fx.Radius < 0f ? 1 : fx.Radius >= MathX.Pi - 0.01f ? 2 : 0;  // a thrust, all round, or a slash
-                    if (p.Weapon.Id == WeaponId.Kusarigama && step != 0)
-                        return false;
                     break;
                 case WeaponId.TwinTessen: fx = TtStepFx(p.Id); step = fx == null ? 0 : Mathf.RoundToInt(fx.Radius) % 10 - 1; break;
                 case WeaponId.Nunchaku: fx = NunFxOf(p.Id); step = fx == null ? 0 : Mathf.RoundToInt(fx.Radius) % 10 - 1; break;
@@ -426,7 +414,8 @@ namespace Arena
                 b.Mv = fresh ? d : b.Mv + (d - b.Mv) * Mathf.Clamp01(dt * 14f);
             }
             b.Run += (amt - b.Run) * (fresh ? 1f : 1f - Mathf.Exp(-dt * 14f));
-            KtClip S = NjStand[role].Clip, R = NjRun[role].Clip;
+            bool kusari = p.Weapon.Id == WeaponId.Kusarigama;
+            KtClip S = (kusari ? KsStance : NjStand[role]).Clip, R = NjRun[role].Clip;
             var v = b.Rest;
             float ahead = Mathf.Clamp(b.Mv.X, -1f, 1f), breath = Mathf.Sin(now * 2.4f), arms = Mathf.Clamp01(0.35f + ahead * 0.8f);
             for (int k = 0; k < KtN; k++)
@@ -485,6 +474,7 @@ namespace Arena
                 }
             }
             var n = b.K.Now;
+            n[KtYaw] -= b.Turned; b.Turned = 0f;
             System.Array.Copy(n, b.Was, KtN);
             if (kind != 0)
             {
@@ -492,6 +482,9 @@ namespace Arena
                 b.Into = kind == 3 ? 0.05f : 0.035f;
                 b.Kind = kind; b.Clip = clip; b.At = at; b.Set = now - Mathf.Min(dt, 0.017f);
             }
+
+            if (kusari)
+                KsKeep(p, b, now);
 
             // the pose
             float act = 1f - NjActed(b, now, v, n), wound = NjWind(p, b, now, n);
@@ -507,11 +500,16 @@ namespace Arena
             float legs = feet ? act * (b.Kind == 3 ? 1f : 1f - 0.92f * b.Run) : 0f;
             legs = Mathf.Max(legs, Mathf.Max(air, Mathf.Max(keep, alt) * (1f - 0.92f * b.Run)));
             b.Legs = legs = fresh ? legs : b.Legs + (legs - b.Legs) * (1f - Mathf.Exp(-dt * 45f));
-            float loose = NjAltHands(p, b, now, act);
-            b.HandL = !swung ? 1f : Mathf.Max(Mathf.Max(keep, p.Weapon.Id == WeaponId.Kusarigama ? Mathf.Max(alt, loose) : loose), b.Kind == 2 && b.Clip.T[KtLeft] != null ? act : 0f);  // (in a Dodge both hands stay on what it swings)
-            b.HandR = !swung ? 1f : Mathf.Max(Mathf.Clamp01(n[KtCut]), p.Weapon.Id == WeaponId.BoStaff ? loose : 0f);
+            b.HandL = !swung ? 1f : Mathf.Max(keep, b.Kind == 2 && b.Clip.T[KtLeft] != null ? act : 0f);  // (in a Dodge both hands stay on what it swings)
+            b.HandR = !swung ? 1f : Mathf.Clamp01(n[KtCut]);
             b.K.Legs = 0.45f; b.K.Stepped = legs > 0.01f; b.K.At = now - 0.45f - 0.12f * (1f - legs);
             b.K.Clock = now;
+            if (kusari)  // (both hands are its own, and it faces the way the piece was aimed: KusariMoves.cs)
+            {
+                b.HandL = b.HandR = 1f;
+                b.Turned = b.Kind == 1 ? KsNow(p).Yaw : 0f;
+                n[KtYaw] += b.Turned;
+            }
             return b;
         }
 
@@ -632,6 +630,8 @@ namespace Arena
         /// WpFlush: a part or a hand of its weapon (in the figure's frame), carried to where the pose has it. False: it isn't seen now.
         bool NjPlace(Player p, WpItem w, ref Vector3 at, ref Vector3 x)
         {
+            if (p.Weapon.Id == WeaponId.Kusarigama)
+                return true;  // (placed already: KusariMoves.cs)
             int arm = w.Arm;
             string part = w.G == null ? "" : w.G.Name;
             var b = NjOf(p);
@@ -648,13 +648,8 @@ namespace Arena
                 x = away > 0.5f ? new Vector3(0.2f, x.y, x.x).normalized : way;
                 return true;
             }
-            if (away > 0.5f && (p.Weapon.Id == WeaponId.TwinTessen || arm == 0 && p.Weapon.Id == WeaponId.Nunchaku || part == "ChainLink" || part == "KusariWeight"))
-                return false;  // (fans up the sleeves, nunchaku in the belt, a chain wound up)
-            if (njWhirls && (part == "ChainLink" || part == "KusariWeight"))
-            {
-                NjWhirled(v, ref at, ref x);  // (NinjaAlts.cs)
-                return true;
-            }
+            if (away > 0.5f && (p.Weapon.Id == WeaponId.TwinTessen || arm == 0 && p.Weapon.Id == WeaponId.Nunchaku || part == "ChainLink"))
+                return false;  // (fans up the sleeves, nunchaku in the belt)
             NjTip(v, ref at, ref x);
             if (b.Alt && b.Kind == 1)
                 at.x = Mathf.Min(at.x, NjAltOf(p).Reach);  // (no further than its arms)
@@ -677,7 +672,7 @@ namespace Arena
             return true;
         }
         static readonly Vector3 NjBack = new Vector3(-9f, 1f, 24f);
-        Vector3 njHold;  // what a swung weapon turns about on its way to the back: the middle of its two hands, the Kusarigama's sickle (WpFlush)
+        Vector3 njHold;  // what a swung weapon turns about on its way to the back: the middle of its two hands (WpFlush)
 
         /// WpFlush, before its parts: finds njHold.
         void NjHold()
@@ -686,15 +681,9 @@ namespace Arena
             int n = 0;
             foreach (var w in wpItems)
             {
-                bool sickle = w.G != null && w.G.Name == "KusariSickle";
-                if (w.Arm == 0 && !sickle)
+                if (w.Arm == 0)
                     continue;
                 var at = V3(w.At.x * mDir.X + w.At.y * mDir.Y, w.At.x * mSide.X + w.At.y * mSide.Y, w.At.z) / mU + V3(0f, 0f, MsHeldZ);
-                if (sickle)
-                {
-                    njHold = at;
-                    return;
-                }
                 sum += at;
                 n++;
             }
@@ -704,7 +693,7 @@ namespace Arena
         /// WalkStance: where its feet stand.
         void NjFeet(Player p, WalkMotion w)
         {
-            var c = NjStand[Mathf.Min((int)p.Role, 2)].Clip;
+            var c = (p.Weapon.Id == WeaponId.Kusarigama ? KsStance : NjStand[Mathf.Min((int)p.Role, 2)]).Clip;
             w.Stand[1] = new V2(c.At(KtFootR, 0f, 0f), c.At(KtFootR + 1, 0f, 0f)); w.Stand[0] = new V2(c.At(KtFootL, 0f, 0f), c.At(KtFootL + 1, 0f, 0f));
         }
 

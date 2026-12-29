@@ -489,6 +489,7 @@ namespace Arena
             if (!Ef3D)
                 return;
             BkDraw(glow);  // (the Bulwark Barrier's: BulwarkMoves.cs)
+            KsFx(glow);  // (the Kusarigama's: KusariMoves.cs)
             BearDraw(glow);  // (the Bear Totem's: BearMoves.cs)
             KnDraw(glow);  // (the Arc Knuckles': KnuckleMoves.cs)
             SmDraw(glow);  // (the Summoner's: SummonerMoves.cs)

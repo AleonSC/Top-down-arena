@@ -352,7 +352,7 @@ namespace Arena
         public int SkewerBonus; public float TempoHoldBonus;               // Rapier: Duelist's Edge
         public float KnuckleChainMult = 1f, KnuckleStunBonus;               // Arc Knuckles: Live Wire
         // Ninja weapon cards (Docs/UpgradePools.md step 8)
-        public float KusariReachMult = 1f, KusariStunBonus;                // Kusarigama: Heavy Weight
+        public float KusariSlamMult = 1f, KusariStunBonus;                 // Kusarigama: Heavy Weight
         public float BoKnockMult = 1f, BoSpinDmgMult = 1f;                 // Bo Staff: Iron Bo
         public float FumaLoopMult = 1f, FumaOrbitMult = 1f;                // Fuma Shuriken: Long Loop
         public float DoseMult = 1f;                                        // Acupuncture Needles: Potent Dose (needle healing and bleed)
