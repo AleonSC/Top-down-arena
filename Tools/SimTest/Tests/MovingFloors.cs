@@ -143,15 +143,15 @@ static partial class Program
             Check(g.Enemies.ContainsKey(e.Id) && g.PitKills == pk && plat.Holds(g.TrapClock, e.Pos), "an enemy on a platform rides it and keeps to it (" + (e.Pos - plat.Motion.PoseAt(g.TrapClock).Mid).Length.ToString("0") + " px from its middle)");
             g.Enemies.Remove(e.Id);
 
-            // walking: never onto one that crumbles, over one that stands still (a bridge: Bridges.cs)
-            foreach (var kind in new[] { FloorKind.Crumbling, FloorKind.Platform })
+            // walking: never onto one that moves, over one that stands still (a bridge: Bridges.cs)
+            foreach (bool moves in new[] { true, false })
             {
-                place(make(kind, false));
+                place(make(FloorKind.Platform, moves));
                 var w2 = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Rioter, pit.Pos - across * (half + 40f), 0f, 0, false });
                 keep.Add(w2.Id); w2.T = 5f; w2.SpawnT = 0f;
                 bool onIt = false;
                 Run(s, dt, 3f, null, () => { calm(); foreach (var p in g.Players.Values) p.Pos = pit.Pos + across * (half + 80f); cg.Me.Pos = pit.Pos + across * (half + 80f); onIt |= g.Enemies.ContainsKey(w2.Id) && g.PitAt(w2.Pos) >= 0; });
-                Check(onIt == (kind == FloorKind.Platform) && g.Enemies.ContainsKey(w2.Id), kind == FloorKind.Platform ? "an enemy walks over a floor that stands still" : "an enemy never walks onto a crumbling floor");
+                Check(onIt == !moves && g.Enemies.ContainsKey(w2.Id), moves ? "an enemy never walks onto a moving floor" : "an enemy walks over a floor that stands still");
                 g.Enemies.Remove(w2.Id);
             }
 

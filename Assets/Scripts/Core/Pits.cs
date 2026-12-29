@@ -119,34 +119,43 @@ namespace Arena
         {
             if (ActivePits.Length == 0 || HoversOverPits(e))
                 return;
-            e.Pos = OffPits(before, e.Pos, 4f, OnMovingFloor(before));
+            e.Pos = OffPits(before, e.Pos, 4f);
         }
 
         /// Host: an enemy crowded aside by another (TickEnemies) isn't pushed over a pit's edge (a pack on a bridge kept knocking its
         /// own off): it slides along the edge, or stays.
-        V2 CrowdStep(Enemy e, V2 to) => ActivePits.Length == 0 || HoversOverPits(e) ? to : OffPits(e.Pos, to, 0f, OnMovingFloor(e.Pos));
+        V2 CrowdStep(Enemy e, V2 to) => ActivePits.Length == 0 || HoversOverPits(e) ? to : OffPits(e.Pos, to, 0f);
 
-        /// A step from `before` to `after` that would put a middle over a pit: kept on the ground (slides along one axis, or stays).
-        /// `onFloor`: it stands on a moving floor, and keeps to it (only the void counts: `WalkHole`, MovingFloors.cs).
-        V2 OffPits(V2 before, V2 after, float pad, bool onFloor = false)
+        /// A step from `before` to `after` that would put a middle over a pit: kept on the ground (slides along one axis, or stays). A
+        /// body on a floor keeps to it, or walks on off it (`HolesFrom`, Bridges.cs).
+        V2 OffPits(V2 before, V2 after, float pad)
         {
-            if (WalkHole(after, pad, onFloor) < 0 || WalkHole(before, pad, onFloor) >= 0)
+            var holes = HolesFrom(before);
+            if (StepHole(holes, before, pad))
+            {
+                if (StepHole(holes, before, 0f))
+                    return after;  // (over it already)
+                pad = 0f;  // (nearer the edge than pad, a bridge gone in front of it: still not in)
+            }
+            if (!StepHole(holes, after, pad))
                 return after;
             var a = new V2(after.X, before.Y);
-            if (WalkHole(a, pad, onFloor) < 0)
+            if (!StepHole(holes, a, pad))
                 return a;
             var b = new V2(before.X, after.Y);
-            return WalkHole(b, pad, onFloor) < 0 ? b : before;
+            return StepHole(holes, b, pad) ? before : b;
         }
 
-        /// LayoutDef for steering with the pits as walls, less their bridges (cached per floor plan and `WalkPits`).
+        bool StepHole(Solid[] holes, V2 p, float pad) => holes == null ? VoidAt(p, pad) >= 0 : InPits(holes, p, pad);
+
+        /// LayoutDef for steering with the pits as walls, less their bridges (cached per floor plan and `RoutePits`).
         LayoutDef pitPlanBase, pitPlan;
         Solid[] pitPlanPits;
         LayoutDef PitSteerLayout(LayoutDef d)
         {
             if (d == null || !RoomsOn && !BossArenaOn)
                 return d;
-            var pits = WalkPits;
+            var pits = RoutePits;
             if (pits.Length == 0)
                 return d;
             if (pitPlanBase != d || pitPlanPits != pits)
@@ -193,7 +202,7 @@ namespace Arena
             if (DashT <= 0f)
                 me.Pos = CarryOnFloors(me.Pos, dt);  // riding a platform (MovingFloors.cs)
             if (Bot && BotLevel != BotSkill.Off && DashT <= 0f)
-                me.Pos = OffPits(before, me.Pos, 2f, OnMovingFloor(before));
+                me.Pos = OffPits(before, me.Pos, 2f);
             int pit = VoidAt(me.Pos);
             if (DashT <= 0f && PitAt(me.Pos, me.Def.HitR + PitSafeGap) < 0)
                 pitSafe = me.Pos;

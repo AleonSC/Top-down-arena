@@ -1037,6 +1037,8 @@ namespace Arena
             }
             else
                 speed *= ThugRushMult(e);  // just after one
+            if (speed > 0f && speed < BridgeRun && OnCrumbling(e.Pos))
+                speed = BridgeRun;  // it runs over a crumbling bridge, before it goes (Bridges.cs)
             if (e.SlowT > 0f && !Heavy(e))
                 speed *= e.SlowMult;
             else if (e.WadeT > 0f)
