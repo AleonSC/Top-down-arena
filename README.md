@@ -90,7 +90,8 @@ use your damage and attack-speed bonuses too.
 
 **Healers** (every class): the healing aura heals allies within 170 px, more the closer they stand: 17 HP/s right next to you,
 falling evenly to 5 HP/s at the rim (about 9 HP/s averaged over the circle), and you for 1 HP/s. It also **mends wounds**,
-yours and theirs: 0.4% of max health a second off the wound (24% a minute; x the aura's heal multiplier). The aura's glow fades out the same way, and a tether to each ally in it is brighter the closer they are. Each
+yours and theirs: 0.4% of max health a second off the wound (24% a minute; x the aura's heal multiplier). The aura's glow fades out the same way, and a tether to each ally in it is brighter the closer they are. Anyone a healing circle is healing (this aura, or a zone
+like Sanctum Sigil or Healing Rain) has a green **healing aura** rising round them until they're full. Each
 **Sanctuary** card adds the base rate again (2x, then 3x; and 40% reach) and +1 HP/s for you. A Healer's healing past
 someone's full health becomes a shield (up to 20% of their max health, for 4 s; the aura's own ticks don't count).
 Healer abilities work alone too: the **Adrenaline Shot** goes to you, **Chakra Reserves** goes on you at half strength, **Spirit Ward** takes your own

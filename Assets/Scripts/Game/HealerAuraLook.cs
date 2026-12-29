@@ -50,7 +50,7 @@ namespace Arena
             float f = MathX.Fmod(t * (0.6f + 0.8f * k) + q.Id * 0.3f, 1f);  // a bead running down the tether to them
             Circle(a + (b - a) * f, 2.2f, AuraGreen.WithAlpha((0.4f + 0.4f * k) * Mathf.Sin(f * Mathf.PI)), 6);
             float pulse = 0.5f + 0.5f * Mathf.Sin(t * 5f + q.Id);
-            Arc(q.Disp, q.Def.BodyR + 6f, 1.5f, AuraGreen.WithAlpha(0.12f + 0.12f * k + 0.12f * pulse), 32);
+            Arc(q.Disp, q.Def.BodyR + 6f, 1.5f, AuraGreen.WithAlpha((0.12f + 0.12f * k + 0.12f * pulse) * (1f - Mathf.Clamp01(q.HealShow))), 32);  // (the healing aura takes its place: HealingAuraLook.cs)
             AuraCross(q.Disp + new V2(0f, -q.Def.BodyR - 12f - 2f * pulse), 3f + 1.5f * k, AuraGreen.WithAlpha(0.5f + 0.4f * pulse));
         }
 
