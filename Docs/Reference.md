@@ -50,7 +50,7 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 | Twin Pistols | Dps | 0.13 s | 14 | 780 x 0.8 s | - | 105 | Primary Fire: A pistol in each hand, firing in turn.  Alternative Fire: Laser Sights: both guns fire together for harder rounds. |
 | Double Barrel | Dps | 0.32 s | 7 | 900 x 0.5 s | - | 101 | Primary Fire: A two-shell shotgun, strongest up close, with pellets that pierce.  Alternative Fire: Fire both barrels at once. |
 | Twin Rifle Auto (variant) | Dps | 0.13 s | 4 | 820 x 0.5 s | - | 60 | Primary Fire: Two rifles that aim and fire on their own at the nearest enemies.  Alternative Fire: Lock both onto the enemy nearest your cursor. |
-| Out of Ammo (variant) | Dps | 0.5 s | 12 | - | 80 | 52 | Primary Fire: Empty rifles swat bullets away and bash enemies in a five-move chain.  Alternative Fire: Spin for a moment, cutting everything and swatting every bullet. |
+| Out of Ammo (variant) | Dps | 0.5 s | 12 | - | 80 | 50 | Primary Fire: Cut, pin an enemy between your empty rifles, carve it and kick it into the rest. Each rifle swats bullets by itself.  Alternative Fire: Spin through them, swatting every bullet, and throw them out. |
 
 ### Elementalist
 
