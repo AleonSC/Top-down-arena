@@ -1,8 +1,16 @@
 # Double Barrel rework
 
-**Status: options, nothing built.** Eight moves mocked up for the owner to pick from: one Fire, any number of Alts. Numbers are first guesses. This is the Soldier's Double Barrel; the Tank's Scattergun stays as it is.
+**Status: built.** The owner picked `snap` and `both`. The mockups' code is gone (git history has it). Pick page: https://claude.ai/artifact/BNcuvg3n55QfqETR3HeQyi
 
-Clips: `Tools/Preview/doublemock.sh 1 <id>` (the real figure, gun and arena, no game rules behind them: no damage is dealt). Pick page: https://claude.ai/artifact/BNcuvg3n55QfqETR3HeQyi
+## Built
+
+- **Fire, Snap Shut:** 9 pellets of 7 a barrel, 0.32 s apart, then a 1 s reload that shuts at 0.74 s. Fire pressed from 0.1 s before that to 0.16 s after loads it at once with two dragon's breath shells: 15 a second for 2.5 s. A miss costs only the chance. 88 DPS with Fire held (`weapondps`); point blank in the test, 94 held against 128 with every reload snapped. Quick Loader and fire rate shorten the reload, and the window never drops under 0.07 s before and 0.13 s after.
+- **Alt, Both Barrels:** 0.2 s planted, then 140 up close to 50 at 300 px; light enemies thrown and stunned for 0.5 s; back 92 px; 5 s. Its own two shells, a fresh reload after.
+- Fixed on the way: a Barrage copy no longer spends a shell.
+- Bots time 6 reloads in 10.
+- Code: `Core/DoubleBarrel.cs`, `Core/BothBarrels.cs`, `Game/Views/Models/DoubleBarrelMoves.cs`; test suite `doublebarrel`. The Tank's Scattergun stays as it was.
+
+The rest of this page is the options as offered.
 
 ## Before
 

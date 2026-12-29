@@ -348,7 +348,7 @@ namespace Arena
             Sfx.Throw, Sfx.SwingLight, Sfx.SwingHeavy, Sfx.ShotRepulse, Sfx.SpellChainCone, Sfx.SpellChainArc, Sfx.ShotKunai, Sfx.KatanaSwipe1,
             Sfx.KatanaSwipe2, Sfx.KatanaWindup, Sfx.KatanaLunge, Sfx.KatanaHit, Sfx.SwingRoot, Sfx.ShotSeed, Sfx.ShotSeedHit, Sfx.GreatCrash,
             Sfx.GreatHit, Sfx.GreatHitHeavy, Sfx.GreatHurl, Sfx.GreatSkewer, Sfx.GreatSwing, Sfx.TwinCut1, Sfx.TwinCut2, Sfx.TwinDraw, Sfx.TwinSpin, Sfx.TwinMoonfall, Sfx.TwinHit, Sfx.TwinHitHeavy, Sfx.TwinThrow,
-            Sfx.TwinCross, Sfx.TwinBlast, Sfx.TwinBlastLoad, Sfx.LightCut1, Sfx.LightCut2, Sfx.LightNoon, Sfx.LightRadiant, Sfx.LightHit, Sfx.LanceRelease, Sfx.CenserSweep1,
+            Sfx.TwinCross, Sfx.TwinBlast, Sfx.TwinBlastLoad, Sfx.BothBarrels, Sfx.DoubleBarrelSnap, Sfx.DragonBreath, Sfx.LightCut1, Sfx.LightCut2, Sfx.LightNoon, Sfx.LightRadiant, Sfx.LightHit, Sfx.LanceRelease, Sfx.CenserSweep1,
             Sfx.CenserSweep2, Sfx.CenserWhirl, Sfx.CenserHit, Sfx.CenserHitHeavy, Sfx.LanceJab, Sfx.LanceSweep, Sfx.LanceBreach, Sfx.LanceHitSfx,
             Sfx.LanceHitHeavy, Sfx.LanceHookOut, Sfx.TankDouble, Sfx.TankMineLaunch, Sfx.TankGasLaunch, Sfx.SpellPullStart, Sfx.SpellPullHum,
             Sfx.SpellPullStop, Sfx.KnuckleJab, Sfx.KnuckleHook, Sfx.KnuckleUpper, Sfx.KnuckleSlam, Sfx.KnuckleCounter, Sfx.KnuckleArm,
@@ -470,6 +470,7 @@ namespace Arena
                 BuildSiegeBell,  // SiegeBellSoundBank.cs
                 BuildSleepyCat,  // SleepyCatSoundBank.cs
                 BuildTwinRifle,  // TwinRifleSoundBank.cs
+                BuildDoubleBarrel,  // DoubleBarrelSoundBank.cs
                 BuildOrbital,  // OrbitalSoundBank.cs
                 BuildRodent,  // RodentSoundBank.cs
                 BuildRioter,  // RioterSoundBank.cs

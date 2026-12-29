@@ -192,6 +192,9 @@ namespace Arena
                     DrawTwinReload(p);
                 }
             foreach (var p in game.Players.Values)
+                if (p.Weapon.Id == WeaponId.DoubleBarrel)
+                    DrawDoubleBarrelMarks(p);  // Views/Models/DoubleBarrelMoves.cs
+            foreach (var p in game.Players.Values)
                 if (p.Weapon.Id == WeaponId.BurstSmg)
                     DrawSmgMode(p);  // SmgModeLook.cs
             foreach (var p in game.Players.Values)

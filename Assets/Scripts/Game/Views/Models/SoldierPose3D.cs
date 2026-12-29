@@ -102,7 +102,7 @@ namespace Arena
             switch (p.Weapon.Id)
             {
                 case WeaponId.GrenadeLauncher: return GlReloadAt(p);
-                case WeaponId.DoubleBarrel: { float t = DbReloadAt(p); return t < 0f ? -1f : Mathf.Clamp01(t / Game.DbReloadTime); }
+                case WeaponId.DoubleBarrel: return Game.DbReloadU(p);
                 case WeaponId.TwinRifle: return p.TwinReload > 0f ? Game.TwinReloadAt(p) : -1f;
                 case WeaponId.Revolver: return p.RevFanReload > 0f ? 1f - Mathf.Clamp01(p.RevFanReload / Game.RevFanReload) : -1f;  // (after a fan)
             }

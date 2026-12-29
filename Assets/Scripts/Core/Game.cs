@@ -1743,6 +1743,7 @@ namespace Arena
                 firing = false;  // electrified: Fire is the dash (LivingBolt.cs)
             if (LocalRavager(me, firing && !HoldControls, dt))
                 firing = false;  // the blood legs are out: Fire lashes (BloodRavager.cs)
+            LocalSnap(me, firing && !HoldControls, dt);  // the Double Barrel: Fire pressed as it snaps shut (DoubleBarrel.cs)
             if (LocalGreatStar(me, firing && !HoldControls, aimAt, dt))
                 firing = false;  // the Great Star stance: Fire draws the route and throws instead (GreatStar.cs)
             V2 edgeWant = RoomsHold(before, me.Pos, me.Def.BodyR);  // (a room locks behind you: Rooms.cs)
@@ -1881,6 +1882,7 @@ namespace Arena
             dmgSrc = tickSrc;
             TickRepulsion(dt);  // Repulsion.cs: the Undertow pulling and draining its meter
             TickTwinRifle(dt);  // TwinBlowback.cs: Blowback's blast and rounds; all of it reset with the rifle put away
+            TickBothBarrels(dt);  // BothBarrels.cs: the Double Barrel\'s Alt going off and cooling down; the gun reset when put away
             TickTankAlts(dt);   // TankAlts.cs: Double Barrel, Proximity Shells, Tear Gas
             TickWinterfall(dt);  // Winterfall.cs: the Frost Lance hurled, landing, coming home
             TickBallLobs(dt);   // BallLob.cs: lobbed Fireballs, Waterballs and Earthballs landing
@@ -2176,7 +2178,7 @@ namespace Arena
                 else if (p.Weapon.Id == WeaponId.Revolver)
                     RevolverTrigger(p, dt);  // a single-action gun, hold for Fan the Hammer (Weapons.cs, PistolWhip.cs)
                 else if (p.Weapon.Id == WeaponId.DoubleBarrel)
-                    TickDoubleBarrel(p, dt);
+                    TickDoubleBarrel(p, dt);  // two shells, a break-open reload, the snap (DoubleBarrel.cs)
                 else if (p.Weapon.Id == WeaponId.TwinRifle)
                     TickTwinRifleFire(p, dt);  // One-Two: the bursts, the reload (TwinRifle.cs)
                 else if (p.Weapon.Id == WeaponId.BurstSmg)
@@ -2184,7 +2186,7 @@ namespace Arena
                 else if (p.Weapon.Id == WeaponId.HeartFlail)
                     HfTrigger(p, dt);  // a click swings, held spins; never a volley (HeartFlail.cs)
                 else if (p.Weapon.Id == WeaponId.GrenadeLauncher)
-                    TickGrenadeLauncher(p, dt);  // the drums, the reload, the smoke (GrenadeLauncher.cs)  // two shells, a break-open reload (DoubleBarrel.cs)
+                    TickGrenadeLauncher(p, dt);  // the drums, the reload, the smoke (GrenadeLauncher.cs)
                 else if (p.Weapon.Id == WeaponId.Stonespear)
                     TickStonespear(p, dt);  // the slam, the hovering spears, the volley (Stonespear.cs)
                 else if (p.Weapon.Id == WeaponId.WindClash)
