@@ -38,7 +38,7 @@ namespace Arena
         /// The multiplier on speed and fire rate: 1 with no stacks.
         public static float MomentumMult(Player p) => 1f + MomentumPer * p.MomentumStacks;
 
-        /// The aura's level: the stacks plus the way to the next one (0 to MomentumMax), which MomentumLook.cs eases toward.
+        /// The look's level: the stacks plus the way to the next one (0 to MomentumMax), which MomentumLook.cs eases toward.
         public static float MomentumLevel(Player p) => p.MomentumStacks >= MomentumMax ? MomentumMax : p.MomentumStacks + p.MomentumKills / (float)MomentumKillsPer;
 
         // --- Network: the player's Momentum fields (SyncPlayer) ---

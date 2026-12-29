@@ -285,6 +285,7 @@ namespace Arena
             nunViews.Clear();  // NunchakuLook.cs
             octoFracSeen.Clear(); octoHurtAt.Clear();  // OctopusFamiliarLook.cs
             omViews.Clear();  // OniMaskLook.cs
+            slipViews.Clear();  // MomentumLook.cs
             ammoSeen.Clear();  // OutOfAmmoLook.cs
             ohTop.Clear();  // OverheadStack.cs
             riotAngle.Clear(); riotBackAt.Clear(); riotPrevT.Clear();  // RiotGearLook.cs
