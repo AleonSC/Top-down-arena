@@ -65,7 +65,7 @@ namespace Arena
             new CoBlow("Buckle", 0.42f, "bFall"), new CoBlow("ToLastStand", 1.18f, "bFall"), new CoBlow("ToLastStand", 1.64f, "bSlam"),
         };
 
-        const float CoLetGo = 1.55f, CoTorn = 0.35f, CoRip = 0.55f, CoCrash = 0.45f, CoCave = 0.65f, CoClap = 0.50f, CoFlick = 0.38f;  // (colossus_moves.py: the boulder leaves, is torn out; the fissure opens; ...)
+        const float CoLetGo = 1.55f, CoRip = 0.55f, CoCrash = 0.45f, CoCave = 0.65f, CoClap = 0.50f, CoFlick = 0.38f;  // (colossus_moves.py: the boulder leaves, is torn out; the fissure opens; ...)
         const float CoStride = 67f;    // ground covered in a turn of its gallop, in its units
         const float CoStray = 5.5f;    // how far a foot is left behind before it steps
         const float CoStepTime = 0.34f, CoBurstTime = 1.9f;

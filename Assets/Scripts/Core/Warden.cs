@@ -64,14 +64,13 @@ namespace Arena
 
         // The last stand, in the middle: a pause (red lanes show where the next burst goes, and an orb ring goes out as it
         // starts), then a long "+" burst of straight streams; each burst turns 45 degrees from the last (+, x, +, ...).
-        // Every LastStandStunEvery seconds, a stun round at you (much slower than the searchlight turn's StunEvery).
         // Going into the last stand it puts on armor (during its 5 s phase change, plates locking on at these seconds in), worth
         // WardenArmorFrac of its max health; hits wear the armor before its health. It makes the last stand last without
         // touching the rest of the fight.
         public const float WardenArmorFrac = 0.235f;  // half the old 0.47 (owner's call). Boss Lab (Good bots, Knight Tank + Elementalist DPS, LABLOG=1) at the old values: armor 0.3: ~19 s, 0.42: ~24 s, 0.47: ~30 s, 0.55: ~39 s (runs vary by +-8 s)
         public static readonly float[] ArmorPlateAt = { 1.2f, 1.75f, 2.3f, 2.85f, 3.4f };  // kneeling, through the 5 s change (WardenBodyLook.cs)
 
-        public const float LastStandGap = 1f, LastStandBurst = 2.2f, LastStandCycle = LastStandGap + LastStandBurst, LastStandStunEvery = 3f;
+        public const float LastStandGap = 1f, LastStandBurst = 2.2f, LastStandCycle = LastStandGap + LastStandBurst;
 
         /// Which way the last stand's current (or next) burst faces: 0 for "+", 45 degrees for "x".
         public static float LastStandFacing(float turnT) => ((int)(turnT / LastStandCycle) % 2) * MathX.Pi / 4f;
@@ -93,7 +92,7 @@ namespace Arena
         // throws his net at whoever is in the light (WardenNet.cs): get out of its shadow, or it's a Holding Cell. The
         // light is dark until that's over.
         public const float LightRadius = 105f;
-        const float LightSpeed = 150f, LightCatch = 0.25f, LightLock = 0.6f, StunEvery = 0.75f, StunShotSpeed = 280f;
+        const float LightSpeed = 150f, LightCatch = 0.25f, LightLock = 0.6f, StunEvery = 0.75f;
         public const float StunTime = 1f;
         // The gates (Lockdown): three per cross turn, 4 s apart, alternating top and bottom.
         public const int GateRows = 2;

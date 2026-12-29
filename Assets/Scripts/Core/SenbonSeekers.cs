@@ -25,13 +25,6 @@ namespace Arena
             rad = SbOrbitR + SbWobble * (float)Math.Sin(clock * 2.1f + i * 1.7f);
         }
 
-        public static V2 SbNeedle(Player p, int i)
-        {
-            float a, r;
-            SbSlot(i, p.SbN, p.SbClock, out a, out r);
-            return p.Pos + V2.FromAngle(a) * r;
-        }
-
         /// How many needles this Ninja can hold (12 mastered).
         public static int SbMaxOf(Player p) => p.SbCap ? SbMaxMastered : SbMax;
 

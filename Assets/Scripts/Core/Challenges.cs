@@ -27,7 +27,7 @@ namespace Arena
 
         public const float PortalR = 70f;       // stand this close to its middle to be in it
         public const float GatherTime = 5f;     // the countdown once someone steps in, for the others to join
-        public const float IntroTime = 2f, ClaimTime = 1.4f, LostTime = 2.6f, AltarR = 46f;
+        public const float IntroTime = 2f, ClaimTime = 1.4f, LostTime = 2.6f;
         /// Won: how long the altar's prize cards wait in the room; any still lying there then go out to the gate with you.
         public const float AltarWait = 25f;
         public const float SafetyTime = 150f;   // the duels give up after this long (sent back, no prize)

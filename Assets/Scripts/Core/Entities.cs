@@ -1331,7 +1331,6 @@ namespace Arena
         public V2 KunaiMark;                          // Dragon Fang Kunai: where it bit last or stopped, to blink to (replicated)
         public float KunaiMarkT;                      //   for this much longer (replicated)
         public float FangBuffer;                      // host: a Dragon Fang click kept this much longer, to throw once one is ready (DragonFang.cs)
-        public int KunaiCount;                        // host: kunai thrown (every KunaiShadowEvery-th is a shadow kunai)
         public int Light;                             // Lightbringer: its light gauge, hits landed toward a Radiant Noon or a Sunlance (replicated; Lightbringer.cs)
         public int Combo;                             // Twin Blades, Censer and Bear Totem: the chain step last thrown, 1 to 5 (0: the next is the first), in the low 3 bits, and a count of steps thrown above them (replicated; your own game steps you forward when the count changes); ComboT: until the chain starts over (host)
         public float ComboT;
@@ -1958,7 +1957,6 @@ namespace Arena
         public float PulledT;
         public V2 SpaceV, SpreadV; // host only: this tick's steer away from enemies beside it, and round its player away from shooters beside it (EnemySpacing.cs)
         public float FarT;         // host only: how long it has been far from every player (Recycling.cs)
-        public float PortalT;      // host only: just came out of a portal (it can't take one again until this runs out)
         public float Hp, MaxHp, Radius, Speed;
         public int Score;
         public float T, SpawnT, FireT, Ang, Strafe = 1f, RetargetT, Flash, T2;
@@ -2160,7 +2158,6 @@ namespace Arena
         public float SlowAmt;     // host only: frost slows enemies hit
         public float Ignite;      // host only: sets enemies hit burning for this much a second (Flamethrower)
         public float IgniteBonus; // host only: and this much longer than FlameBurnTime (Wildfire)
-        public bool Pierced;      // host only: a Flamethrower flame that has hit its first enemy (it does less after)
         public bool FromBoss;     // fired by a boss (only these wear blockers down; drawn with a dark core)
         public float Homing;      // Homing Rounds: turn rate toward the nearest enemy (host corrects clients)
         public int Bounces;       // host only: Ricochet bounces left

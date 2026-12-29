@@ -104,18 +104,6 @@ namespace Arena
             : r == MysteryRoom.Medium ? new[] { PieceShape.Domino, PieceShape.TriL, PieceShape.TetO, PieceShape.TetT, PieceShape.TetS, PieceShape.TetL }
             : new[] { PieceShape.TriI, PieceShape.TetI };
 
-        /// The size a planned room counts as: one cell is small, a single straight line of cells a hallway, the rest medium.
-        public static MysteryRoom RoomOf(List<ExpansionRoom> rooms)
-        {
-            int cells = 0;
-            foreach (var q in rooms)
-                cells += q.W / Expansion.GridCell * (q.H / Expansion.GridCell);
-            if (cells <= 1)
-                return MysteryRoom.Small;
-            var r = rooms[0];
-            return rooms.Count == 1 && Math.Min(r.W, r.H) == Expansion.GridCell && Math.Max(r.W, r.H) >= 3 * Expansion.GridCell ? MysteryRoom.Hallway : MysteryRoom.Medium;
-        }
-
         /// What a door costs: by the cells behind it (you don't pick its shape or spot): 9 for one cell, 24 for four.
         public static int PriceForCells(int cells) => PriceBase + PricePerCell * cells;
 

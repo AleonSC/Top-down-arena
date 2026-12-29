@@ -38,15 +38,6 @@ namespace Arena
             on = z.T > LumenClose;
         }
 
-        /// Is this point in the light?
-        public static bool InLumen(Zone z, V2 p)
-        {
-            float len, half;
-            bool on;
-            LumenShape(z, out len, out half, out on);
-            return InLumen(z, p, len, half);
-        }
-
         /// Is a circle of radius r at p in the light or touching it (r = 0: the point itself)?
         static bool InLumen(Zone z, V2 p, float len, float half, float r = 0f)
         {

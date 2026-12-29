@@ -233,9 +233,6 @@ namespace Arena
         /// Is a row a good length (12, plus 3 a stop)?
         public static bool RowOk(int[] row) => row != null && row.Length >= RowLen && (row.Length - RowLen) % 3 == 0 && StopCount(row) * 3 + RowLen == row.Length;
 
-        /// Does the row move at all (any property switched on)?
-        public static bool RowMoves(int[] row) => (row[SlideDir] != 0 && row[SlideDist] != 0) || row[Spin] != 0 || StopCount(row) > 0;
-
         /// A row as a wall in the world: `toWorld` takes a frame point to the world, `scale` frame px to world px.
         public static ShiftWall Of(int[] row, Func<float, float, V2> toWorld, float scale)
         {

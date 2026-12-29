@@ -20,23 +20,6 @@ namespace Arena
             ProfileStore.Init(Application.persistentDataPath, PlayerPrefs.GetString("player_name", ""));
         }
 
-        float savesCountT;
-        int savesCount;
-
-        /// How many runs are saved (for the menu's button), looked up every few seconds rather than every frame.
-        int savedRunsCount
-        {
-            get
-            {
-                if (Time.unscaledTime >= savesCountT)
-                {
-                    savesCountT = Time.unscaledTime + 3f;
-                    savesCount = SaveStore.List().Count;
-                }
-                return savesCount;
-            }
-        }
-
         // --- Play: the saved runs on the bay's screen, behind the case's shutter (MenuMachine.cs) ------------------
 
         float menuListScroll;   // the saved-runs list's scroll target, in pixels from the top

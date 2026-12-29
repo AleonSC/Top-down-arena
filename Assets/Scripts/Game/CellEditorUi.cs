@@ -132,13 +132,6 @@ namespace Arena
             return folded.Count > 0 ? Path.GetFileName(codeFile) : null;
         }
 
-        /// FOLDER: opens where SAVE writes the layouts (the code's Core folder in the Unity editor, the save folder in a build).
-        void LayoutFolderKey(Rect r)
-        {
-            if (DkKey(r, "FOLDER", false, 11))
-                OpenLayoutFolder();
-        }
-
         void OpenLayoutFolder() => OpenFolder(Application.isEditor ? Path.GetFullPath(Path.Combine(Application.dataPath, "Scripts", "Core")) : Application.persistentDataPath);
 
         /// The layout editors (cell, hub, core) and their edits files: only in the Unity editor or a development build. A shipped

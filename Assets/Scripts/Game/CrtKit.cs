@@ -11,7 +11,7 @@ namespace Arena
     /// that stops at 1 s; after that nothing here animates).
     public static class CrtKit
     {
-        public const float EraseLen = 0.24f, TypeLen = 0.4f, PowerLen = 1f;
+        public const float EraseLen = 0.24f, TypeLen = 0.4f;
 
         /// A label that swaps to another label is overwritten in place over MorphLen: a cursor sweeps left to right, the
         /// new text behind it, MorphRun scrambled glyphs at it, the old text still ahead of it (`Morph`).

@@ -25,7 +25,7 @@ namespace Arena
         public const int PppFxMark = 0, PppFxTarget = 1, PppFxDash = 2, PppFxPress = 3, PppFxWisp = 4, PppFxSeal = 5, PppFxSealLine = 6;
         public const float PppFxDashT = 0.35f, PppFxPressT = 0.5f, PppFxWispT = 0.5f, PppFxSealT = 0.7f;
 
-        public static readonly Rgba PppJade = new Rgba(0.31f, 0.88f, 0.66f), PppGold = new Rgba(1f, 0.8f, 0.35f), PppPoison = new Rgba(0.61f, 0.89f, 0.29f);
+        public static readonly Rgba PppJade = new Rgba(0.31f, 0.88f, 0.66f), PppGold = new Rgba(1f, 0.8f, 0.35f);
 
         /// Pressure Point Press's entry: key 2 of the Healer Ninja's Ultimate row. Upgrades.Abilities gathers it.
         internal static readonly AbilityDef[] PressUltimates =

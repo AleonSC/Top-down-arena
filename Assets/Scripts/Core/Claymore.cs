@@ -26,9 +26,6 @@ namespace Arena
         public const int ClaymoreMax = 3, ClaymoreCharges = 2;
         public const float ClaymoreArming = 0f, ClaymoreArmed = 1f, ClaymoreTripped = 2f;  // GuardFrac: 0-1 arming, then these
 
-        /// Is this claymore watching its cone (armed, not tripped)?
-        public static bool ClaymoreWatching(Zone z) => z.Kind == ZoneKind.Claymore && z.T > 0f && z.GuardFrac >= ClaymoreArmed && z.GuardFrac < ClaymoreTripped;
-
         /// Is something of this radius at pos in this cone of the mine?
         public static bool InClaymoreCone(Zone z, V2 pos, float radius, float half, float reach)
             => MathX.InCone(z.Pos, z.Aim, half, reach, pos, radius, inner: radius, padBody: true);  // (its body counts)

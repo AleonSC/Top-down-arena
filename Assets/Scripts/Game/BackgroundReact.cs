@@ -7,7 +7,6 @@ namespace Arena
     /// RewardBackgrounds in MenuBackgrounds.cs). It draws like any other background, and reads its input from here:
     ///   ReactPointer(out V2 at)  the pointer in the background's own (W x H) coordinates; false if it isn't over this view
     ///                            (a thumbnail the pointer is outside, or the background is frozen to STILL)
-    ///   ReactEnergy              0..1, how fast the pointer has been moving lately (eased)
     ///   bgRipples                clicks, in screen UI coordinates; use ReactRipple(i, t, out at, out age) to read them in background coordinates
     /// BackgroundArena.cs has the reactive ones. Nothing here goes on the wire or into a save.
     public partial class ArenaApp
@@ -20,8 +19,7 @@ namespace Arena
         readonly BgRipple[] bgRipples = new BgRipple[BgRippleSlots];
         int bgRippleNext;
         int bgReactFrame = -1;
-        V2 bgPointerUi, bgPointerPrev;
-        float bgEnergy;
+        V2 bgPointerUi;
         bool menuBgAnimate = true;
 
         // What the thumbnail being drawn maps to (BackgroundThumb sets these; the full screen is the identity).
@@ -38,9 +36,6 @@ namespace Arena
             BeatTick();  // MenuBeat.cs: the music's spectrum and beats
             var m = Input.mousePosition;
             bgPointerUi = new V2((m.x - offX) / scale, (UnityEngine.Screen.height - m.y - offY) / scale);
-            float speed = (bgPointerUi - bgPointerPrev).Length / Mathf.Max(0.001f, Time.unscaledDeltaTime) / 900f;
-            bgPointerPrev = bgPointerUi;
-            bgEnergy = Mathf.Lerp(bgEnergy, Mathf.Clamp01(speed), 1f - Mathf.Exp(-6f * Time.unscaledDeltaTime));
             if (menuBgAnimate && Input.GetMouseButtonDown(0) && !BgInRun)
                 AddRipple(bgPointerUi, time);
         }
@@ -64,8 +59,6 @@ namespace Arena
             at = (bgPointerUi - bgViewOrigin) / bgViewScale;
             return true;
         }
-
-        float ReactEnergy => menuBgAnimate ? bgEnergy : 0f;
 
         /// Ripple i in background coordinates, and its age in seconds; false for an empty or finished slot.
         bool ReactRipple(int i, float time, out V2 at, out float age)

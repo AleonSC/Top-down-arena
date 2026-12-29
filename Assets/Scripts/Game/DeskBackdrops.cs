@@ -13,7 +13,6 @@ namespace Arena
     /// The desk top's texture is built here too (DressDeskTop). Preview: DESK=backdrop,<0-4> shot.sh x menu.
     public partial class ArenaApp
     {
-        public const int DeskBackdropCount = 5;
         int deskBg;
         Material deskBackMat, deskTopMat;
         Mesh deskBackMesh;

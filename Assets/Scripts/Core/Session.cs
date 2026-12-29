@@ -26,16 +26,11 @@ namespace Arena
         Loot,         // client -> host: take or discard the chest item you're standing on (Props.cs)
         Recall,       // host -> all: everyone's beamed out (the Game screen's Recall.cs), then ToLobby follows
         Cosmetics,    // client -> host: this player's rank and equipped frame, for the lobby (Rank.cs; the host answers with a Lobby)
-        LobbyMove,    // client -> host: where this player's character stands in the lobby's Hangout room (LobbyAvatars.cs)
-        LobbyPos,     // host -> all: where everyone's character stands in the Hangout room
         Emote,        // client -> host: the emote number to play; host -> all: (player id, emote number) to show over that player (Session.cs, Game/EmoteLooks.cs)
         Chat,         // client -> host: a line of text; host -> all: (player id, name, text) to add to everyone's chat box (Session.cs, Game/ChatBox.cs)
         PingMark,     // client -> host: ping kind and arena position; host -> all: (owner id, kind, position, target enemy id or -1) to show (Pings.cs, Game/PingLooks.cs)
         WaveReady,    // client -> host: (kind 0 Ready / 1 Auto-ready, on or off); host -> all: everyone's ready and auto-ready flags (WaveReady.cs)
         WaveSummary,  // host -> all: how the wave just cleared went: clear time, score, each player's kills, damage, damage taken and awards (WaveReady.cs)
-        LobbyFire,    // client -> host: this player fired in the Hangout, aimed at this angle (LobbyCombat.cs)
-        LobbyShot,    // host -> all: (owner id, position, angle) of a shot fired in the Hangout, for everyone to draw (LobbyCombat.cs)
-        LobbyAbility, // client -> host: cast your Hangout ability (a dash, barrier or burst heal by role) toward this angle; host -> all: (owner id, kind, position, angle) to show and apply (LobbyCombat.cs)
         Dodge,        // client -> host: this player dodged from this spot; the host gives them a moment of invulnerability (Dodge.cs)
         WildcardRequest, // client -> host: a Wildcard's whole loadout at once: weapon, 1st ability, Wildcard ability and its key (Session.SetWildcard)
         Carry,        // host -> all: (player id, where to, seconds, kind) a Knight ability carries a player (the Gauntlet's charge, Bladed Dive's rush); only that player's own game moves them
@@ -151,7 +146,7 @@ namespace Arena
         /// Bump this whenever the layout of the messages the two games send each other changes (a field read or written).
         /// Players on different versions can't play together; the host turns them away with a message. New ids and cards
         /// need no bump: `IdsHash` tells two builds with different ones apart by itself.
-        public const int ProtocolVersion = 641;  // history: Docs/ProtocolHistory.md
+        public const int ProtocolVersion = 642;  // history: Docs/ProtocolHistory.md
 
         static int idsHash;
 
@@ -287,7 +282,6 @@ namespace Arena
             Lobby[1] = new LobbyEntry { Id = 1, Name = CleanName(name), Role = role, Kit = kit, Weapon = (byte)ClampWeapon(weapon), Ability = (byte)ClampAbility(ability), Wild = (byte)wild, Ult = (byte)ClampUltByte(ult) };
             ClampLoadout(Lobby[1]);
             SyncOwnCosmetics();  // your rank, frame and trail show from the start (not only after the first lobby broadcast, e.g. pressing ready)
-            SyncAvatars();       // (and your Hangout character stands in the room from the start too)
             Screen = AppScreen.Lobby;
             LastModeFromProfile();
             return true;
@@ -387,13 +381,9 @@ namespace Arena
             joinFriend = null;
             awaitingWelcome = false;
             Lobby.Clear();
-            Avatars.Clear();
             Emotes.Clear();
             emoteLast.Clear();
             emoteReadyAt = 0;
-            Shots.Clear();  // the Hangout's shots, hits and ability effects (LobbyCombat.cs)
-            Hits.Clear();
-            Fx.Clear();
             Pings.Clear();
             pingLast.Clear();
             Chat.Clear();
@@ -448,14 +438,12 @@ namespace Arena
                     Game.Log?.Invoke("Session: error handling a " + ev.Type + " event from peer " + ev.Peer + ": " + e);
                 }
             }
-            StepLobbyCombat();  // (the Hangout's shots, health and respawns: LobbyCombat.cs)
-            SendAvatars();
             Game.SyncPractice();  // host: Practice follows the lobby's loadouts and newcomers (HangoutGame.cs)
         }
 
         // --- Emotes ------------------------------------------------------------
         // A short bubble over a player (Rank.cs lists them; Game/EmoteLooks.cs draws them). Anyone can play one their rank has,
-        // in the lobby's Hangout and in a run, with a short pause between (the host keeps the pause for everyone).
+        // in the lobby and in a run, with a short pause between (the host keeps the pause for everyone).
 
         public const float EmoteCooldown = 2f, EmoteHangoutCooldown = 0.75f, EmoteLife = 2.4f;
         public struct EmoteShow { public byte Index; public double At; }
@@ -464,7 +452,10 @@ namespace Arena
         readonly Dictionary<int, double> emoteLast = new Dictionary<int, double>();
         double emoteReadyAt;
         static readonly System.Diagnostics.Stopwatch clock = System.Diagnostics.Stopwatch.StartNew();
-        public static double Clock => TestClock != null ? TestClock() : clock.Elapsed.TotalSeconds;  // (tests: their own clock, LobbyAvatars.cs TestClock)
+        public static double Clock => TestClock != null ? TestClock() : clock.Elapsed.TotalSeconds;
+
+        /// Tests: a clock to read instead of the real one (seconds), so a test can move time on without sleeping (Tools/SimTest's Nap).
+        public static Func<double> TestClock;
 
         public bool AnyEmote;  // a lobby bot (PartyBots.cs): every emote is its own, whatever its rank
         public readonly HashSet<int> BotSeats = new HashSet<int>();  // host: the lobby seats that belong to lobby bots (they may play any emote)
@@ -647,6 +638,10 @@ namespace Arena
         static bool Garbled(Exception e) => e is EndOfStreamException || e is IOException || e is ArgumentException || e is FormatException
             || e is IndexOutOfRangeException || e is KeyNotFoundException || e is InvalidDataException || e is OverflowException;
 
+        /// The player is told "different version", which a bug on the same version looks just like: the log says what really happened.
+        static void LogGarbled(NetEvent ev, string from, Exception e) =>
+            Diag.Warn("Session: couldn't read a " + (ev.Length > 0 ? ((Msg)ev.Data[0]).ToString() : "blank") + " message from " + from + ": " + e);
+
         void HandleHostEvent(NetEvent ev)
         {
             switch (ev.Type)
@@ -659,6 +654,7 @@ namespace Arena
                     catch (Exception e) when (Garbled(e))
                     {
                         // Garbled or old-format message: most likely a different version of the game.
+                        LogGarbled(ev, "a friend", e);
                         Reject(ev.Peer, "Couldn't understand your game. Make sure you're both on the same version (the host is on " + VersionText + ").");
                         Status = "Someone tried to join with a different version of the game. You're on " + VersionText + ".";
                     }
@@ -890,23 +886,6 @@ namespace Arena
                 case Msg.SeatRequest:
                     SetSeat(peer, r.ReadByte());
                     break;
-                case Msg.LobbyMove:
-                    HostAvatarMove(peer, r);
-                    break;
-                case Msg.LobbyFire:
-                {
-                    float fireAim = r.ReadSingle();
-                    V2 fireFrom = r.ReadV2();
-                    HostFire(peer, fireAim, true, fireFrom.IsFinite ? fireFrom : (V2?)null);
-                    break;
-                }
-                case Msg.LobbyAbility:
-                {
-                    float castAim = r.ReadSingle();
-                    V2 castFrom = r.ReadV2();
-                    HostAbility(peer, castAim, true, castFrom.IsFinite ? castFrom : (V2?)null);
-                    break;
-                }
                 case Msg.Emote:
                     HostEmote(peer, r.ReadByte());
                     break;
@@ -1468,7 +1447,6 @@ namespace Arena
             SyncOwnCosmetics();
             foreach (var le in Lobby.Values)
                 le.PerkIds = ShownPerks(le);
-            SyncAvatars();  // (a new arrival gets a spot, and the next position broadcast tells everyone)
             var w = Proto.Begin(Msg.Lobby);
             w.Write((byte)Lobby.Count);
             foreach (var e in Lobby.Values)
@@ -1818,6 +1796,7 @@ namespace Arena
                     }
                     catch (Exception e) when (Garbled(e))
                     {
+                        LogGarbled(ev, "the host", e);
                         Leave("Couldn't understand the host's game. Make sure you're both on the same version (you're on " + VersionText + ").");
                     }
                     break;
@@ -1843,15 +1822,6 @@ namespace Arena
                 case Msg.Rejoin:  // back in the run we dropped out of (Rejoin.cs)
                     ClientRejoin(r);
                     break;
-                case Msg.LobbyPos:
-                    ClientAvatarPositions(r);
-                    break;
-                case Msg.LobbyShot:
-                    ClientLobbyShot(r);
-                    break;
-                case Msg.LobbyAbility:
-                    ClientLobbyAbility(r);
-                    break;
                 case Msg.Lobby:
                 {
                     Lobby.Clear();
@@ -1862,7 +1832,6 @@ namespace Arena
                         SyncLobbyEntry(null, r, e);
                         Lobby[e.Id] = e;
                     }
-                    SyncAvatars();
                     Modifiers = (RunMod)r.ReadInt32();
                     Diff = Difficulty.Read(r);
                     Mode = (GameMode)r.ReadByte();

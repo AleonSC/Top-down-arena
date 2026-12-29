@@ -297,7 +297,10 @@ namespace Arena
             twinCountSeen = count;
             twinStepNow = TwinBladesMotion.StepOf(me.Combo);
             if (twinStepNow < 1)
+            {
+                twinStepWait = -1f;  // the chain was taken back (a new run or body): the step still winding up goes with it
                 return;
+            }
             twinStepDir = V2.FromAngle(me.Aim);
             twinStepWait = TwinBladesMotion.Steps[twinStepNow - 1].FwdAt;
         }

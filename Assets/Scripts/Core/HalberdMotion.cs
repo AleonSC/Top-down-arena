@@ -190,12 +190,5 @@ namespace Arena
                 default: return CrossTime(Math.Max(-Sweep, Math.Min(Sweep, rel)), 1);
             }
         }
-
-        /// When step `i` (0..5) of a sweep lands: the edge reaches its bearing. pass 1 sweeps up, 2 back down.
-        public static float StepTime(int pass, int i, int steps)
-        {
-            float f = (float)i / (steps - 1) * 2f - 1f;
-            return CrossTime((pass == 1 ? f : -f) * Sweep, pass);
-        }
     }
 }

@@ -23,7 +23,6 @@ namespace Arena
 
         static float BbEaseIO(float x) { x = Mathf.Clamp01(x); return x < 0.5f ? 2f * x * x : 1f - Mathf.Pow(-2f * x + 2f, 2f) / 2f; }
         static float BbEaseOut(float x) { x = Mathf.Clamp01(x); return 1f - (1f - x) * (1f - x) * (1f - x); }
-        static float BbBack(float x) { x = Mathf.Clamp01(x); const float c = 1.9f; float u = x - 1f; return 1f + (c + 1f) * u * u * u + c * u * u; }
         static float BbHash(float x) { float s = Mathf.Sin(x * 12.9898f) * 43758.5453f; return s - Mathf.Floor(s); }
 
         /// Where the shield is now: its middle angle, its distance out, half its width and how thick it is; Smear (0-1) how

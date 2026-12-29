@@ -314,8 +314,6 @@ namespace Arena
             }
         }
 
-        public int BotLoopsStarted => botLooping ? 1 : 0;  // (tests)
-
         /// WeaponDef.BotAlt: set a loop alight once it has penned something in (an unlit loop of yours and a penned
         /// enemy; the host spends nothing if they turn out to be apart).
         static bool SpiritChalkBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)

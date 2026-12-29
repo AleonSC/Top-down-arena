@@ -392,20 +392,6 @@ namespace Arena
             s.Byte(ref d.FiredKind);
         }
 
-        /// Every player in the drill is done.
-        public bool DrillAllDone
-        {
-            get
-            {
-                if (!DrillOn || DrillRunners.Count == 0)
-                    return false;
-                foreach (var d in DrillRunners.Values)
-                    if (!d.Done)
-                        return false;
-                return true;
-            }
-        }
-
         /// The snapshot's part: each runner's step, clock, finish and dummy.
         void SyncDrill(NetSync s)
         {

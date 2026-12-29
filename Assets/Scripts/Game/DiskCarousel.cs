@@ -379,7 +379,6 @@ namespace Arena
                     MenuSound(Sfx.RunDelete);
                     ProfileStore.Delete(p.Id);
                     whoArmed = null;
-                    savesCountT = 0f;
                     WhoRefresh();
                     whoCarPos = whoCarTarget = Mathf.Clamp(Mathf.Round(whoCarTarget), 0f, Mathf.Max(0, whoList.Count - 1));
                 }

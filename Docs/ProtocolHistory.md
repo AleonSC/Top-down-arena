@@ -5,6 +5,7 @@ One line per bump, newest first. When you bump `Session.ProtocolVersion`, add yo
 Before bumping, `git fetch origin main` and take main's number + 1, so two sessions don't ship the same number.
 New ids and cards need no bump (Session.IdsHash covers them): only a change to what is read or written does.
 
+- 642: the lobby's old Hangout room is gone: `Msg.LobbyMove`, `LobbyPos`, `LobbyFire`, `LobbyShot` and `LobbyAbility` (Practice, `Msg.HangoutOpen`, is untouched).
 - 641: the Frost Lance (Core/Winterfall.cs): a `Winterfall` zone ends with where it was thrown from (vec); a player's `FlZeroT` and `FlZeroCd` (floats) are gone, `FlRime` stays.
 - 640: the balls' Lob (Core/BallLob.cs): a `BallLob` zone ends with where it was thrown from (vec) and its shot kind (int); a ball shot's Swirl flag (32) in Msg.Spawn is gone.
 - 639: the Greatsword (Core/GreatswordSkewer.cs): after a player's `GreatStep` comes who is on their blade (`Skewered`: a count, byte, then that many enemy ids, ints).

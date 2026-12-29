@@ -42,8 +42,5 @@ namespace Arena
             }
             LobbyKit.Fit(r, text, Mathf.RoundToInt(size * 0.62f), 12, c, a, calm, false);
         }
-
-        /// BreakTitle's width (for the blinking cursor after it).
-        float BreakTitleWidth(string text, int size) => breakSans ? Ui.TextWidth(text, Mathf.RoundToInt(size * 0.62f), true) : CrtUi.TitleWidth(text, size);
     }
 }

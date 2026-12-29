@@ -21,7 +21,6 @@ namespace Arena
         public const float VeinInkMax = 720f, VeinPoolTime = 2.5f, VeinRushSpeed = 1900f, VeinTipSpeed = 1700f;  // the most vein you can draw; how long you can draw it; the rush's speed; how fast the vein's tip follows the cursor
         public const float VeinMinInk = 30f, VeinPointGap = 16f;  // less vein than this closes it for free; the gap between the line's points
         public const int VeinMaxPoints = 64;
-        public const float VeinRushTime = VeinRushReach / VeinRushSpeed;  // (a bot's straight rush)
         public const float VeinRushFxTime = 0.6f;          // the streak and its afterimages fade out after the rush passes
         public const float VeinCutFxTime = 1f;             // a cut's slash, and the blood flying back to the rusher
         public const float TrailBurstAtPublic = 1f;        // (for drawing: when a mastered trail bursts)

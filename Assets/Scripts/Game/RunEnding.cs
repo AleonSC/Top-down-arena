@@ -16,7 +16,7 @@ namespace Arena
     {
         const float EndSlowIn = 0.35f, EndSlow = 0.07f, EndSlowHold = 1.6f, EndSlowOut = 1.9f, EndFloor = 0.02f,
             EndStampAt = 1.05f, EndStampLen = 0.25f, EndBgAt = 1.9f, EndLiftAt = 2.0f, EndTilesAt = 2.45f, EndCardsAt = 2.8f,
-            EndButtonsAt = 3.35f, EndLen = 4.0f, EndZoom = 0.25f;
+            EndButtonsAt = 3.35f, EndZoom = 0.25f;
 
         float endT = -1f;  // seconds since the run ended; below 0 when it hasn't
         bool endWin, endStamped;

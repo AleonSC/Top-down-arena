@@ -201,16 +201,6 @@ namespace Arena
         /// A tier's name ("Hard"), for the Mechanics knob.
         public static string TierName(float v) => Names[Math.Max(0, Math.Min(3, (int)Math.Round(v)))];
 
-        /// The knobs that differ from Normal, for summaries ("Enemy damage 1.5x, Revive time 6 s").
-        public List<string> Changes()
-        {
-            var list = new List<string>();
-            foreach (var k in Knobs)
-                if (Math.Abs(this[k.Knob] - k.Normal) > 1e-5f)
-                    list.Add(k.Name + " " + k.Format(this[k.Knob]));
-            return list;
-        }
-
         // --- Network and saves ---------------------------------------------------------------------------------------
 
         public void Write(BinaryWriter w)

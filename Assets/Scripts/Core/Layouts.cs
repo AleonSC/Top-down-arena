@@ -136,15 +136,8 @@ namespace Arena
         {
             return new Solid { Pos = new V2(cx, cy), HW = w / 2f, HH = h / 2f, Edge = edge };
         }
-        static Solid HWall(float x1, float x2, float y) { return Box((x1 + x2) / 2f, y, x2 - x1, WallT); }
-        static Solid VWall(float x, float y1, float y2) { return Box(x, (y1 + y2) / 2f, WallT, y2 - y1); }
         static Solid Pillar(float cx, float cy, float r) { return new Solid { Round = true, Pos = new V2(cx, cy), R = r }; }
         static LayoutCrate Crate(float x, float y, bool heavy = false) { return new LayoutCrate { Pos = new V2(x, y), Heavy = heavy }; }
-
-        static void Block(List<LayoutCrate> to, float cx, float cy)
-        {
-            Pair(to, cx, cy - 25f, false); Pair(to, cx, cy + 25f, false);
-        }
 
         static void Pair(List<LayoutCrate> to, float cx, float cy, bool vertical)
         {

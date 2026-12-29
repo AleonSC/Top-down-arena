@@ -116,12 +116,6 @@ namespace Arena
             return new Vector3(rlRight.X * x + rlFace.X * up, rlRight.Y * x + rlFace.Y * up, d.X * rlAxU.X + d.Y * rlAxU.Y);
         }
 
-        void RlLit(V2 p, float z, Vector3 way, Color own)
-        {
-            glCur = MsShade(own, way);
-            RlVtx(p, z);
-        }
-
         bool RlSeen(V2 p, float z, Vector3 way)
         {
             var w = RlWorld(p, z);

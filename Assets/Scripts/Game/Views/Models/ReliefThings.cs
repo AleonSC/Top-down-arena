@@ -133,15 +133,6 @@ namespace Arena
             return true;
         }
 
-        /// A square post at a point, `h` high, with a lit cap.
-        void PvPost(V2 at, float hw, float h, Rgba col, Rgba cap)
-        {
-            PvTall(at, hw * 1.5f, h);
-            FillRect(at.X - hw, at.Y - hw, hw * 2f, hw * 2f, col);
-            FillRect(at.X - hw * 0.55f, at.Y - hw * 0.55f, hw * 1.1f, hw * 1.1f, cap);
-            PvFloor();
-        }
-
         /// A dome of light over a circle: bands of a half sphere, faint face on and brighter toward its rim.
         void PvDome(V2 c, float r, Rgba col, float alpha)
         {

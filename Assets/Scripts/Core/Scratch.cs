@@ -38,14 +38,6 @@ namespace Arena
             return l;
         }
 
-        /// A copy of a dictionary's keys. Give it back with `Free`.
-        List<int> SnapKeys<V>(IDictionary<int, V> d)
-        {
-            var l = idLists.Rent();
-            l.AddRange(d.Keys);
-            return l;
-        }
-
         /// A copy of the players' ids (in id order). Give it back with `Free`.
         List<int> SnapKeys(PlayerMap d)
         {

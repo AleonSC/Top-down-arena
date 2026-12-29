@@ -41,9 +41,6 @@ namespace Arena
         /// Is `e` held by real ice, not only a Stun (a freeze lasting longer than the stun counts as ice)?
         internal static bool IceFrozen(Enemy e) => e.FrozenT > e.StunT + StunSlack;
 
-        /// Is `e` slowed by something other than a Stun (EnemyAI keeps SlowT at FrozenT while it's held)?
-        internal static bool IceSlowed(Enemy e) => e.SlowT > e.StunT + StunSlack;
-
         const float StunSlack = 0.02f;
 
         /// Each tick, for each enemy.

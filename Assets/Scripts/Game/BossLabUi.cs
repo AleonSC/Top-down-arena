@@ -39,7 +39,6 @@ namespace Arena
         static readonly Rgba[] LabSeatInk = { new Rgba(1f, 0.8f, 0.35f), new Rgba(0.35f, 0.82f, 0.95f), new Rgba(0.69f, 0.55f, 1f) };
         const int LabBatchSteps = 12;  // fixed steps a physics tick while a batch runs (as fast as it goes)
 
-        bool LabRunning => lab.Active;
         bool LabBatchOn => labRuns > 1 && labRunsDone < labRuns;
         bool LabControlling => lab.Active && lab.IsHuman(labFocus);
         LabRecord LabRec => lab.Record;

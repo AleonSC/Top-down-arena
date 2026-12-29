@@ -35,9 +35,6 @@ namespace Arena
         /// Seconds since the cast (prowling) or since the nap started.
         public static float ScAge(Zone z) => z.Duration - z.T;
 
-        /// Is the cat napping?
-        public static bool ScNapping(Zone z) => z.Kind == ZoneKind.SleepyCat && z.Quiet;
-
         /// Is `p`'s cat prowling (Fire is put away: it meows)?
         public bool CatOn(Player p) => CatOf(p) != null;
 

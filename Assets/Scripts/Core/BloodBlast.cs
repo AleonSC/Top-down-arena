@@ -6,7 +6,7 @@ namespace Arena
     /// The tank Hemomancer's Blood Blast (the 4th weapon key; Docs/BloodBlast.md, mockup Docs/Mockups/blood-blast.html):
     /// blood shaped into a blade, a six-step chain that never times out:
     ///   1 Crimson Slash, 2 Backcut (sweeps), 3 Thorn Flurry (three quick cuts), 4 Vein Whirl (a full spin),
-    ///   5 Sanguine Cleave (a slam on a circle ahead), 6 Crescent Flight (a crescent flung out to BlastFlightReach), then 1 again.
+    ///   5 Sanguine Cleave (a slam on a circle ahead), 6 Crescent Flight (a crescent flung out), then 1 again.
     /// Every press costs BlastCostFrac[step] of your max health (PayHealth). Every press adds one blood stack (Enemy.BlastStacks, up to
     /// BlastStackMax) to each enemy it hits, however many of its cuts land (Enemy.BlastPress). The stacks are the last Blood Blast
     /// user's to hit it (Enemy.BlastOwner); when the enemy dies (BlastKill, the Hemomancer's KitDef.OnKill) its blood flies back
@@ -28,7 +28,7 @@ namespace Arena
         public static readonly float[] BlastReach = { 115f, 108f, 85f, 95f, 105f, 260f };
         public static readonly float[] BlastArc = { 120f, 130f, 100f, 360f, 0f, 80f };
         public static readonly float[] BlastDelay = { 0.08f, 0.08f, 0.05f, 0.2f, 0.38f, 0.3f };
-        public const float BlastFlurryGap = 0.15f, BlastCleaveRadius = 70f, BlastCleaveKnock = 130f, BlastFlightReach = 260f;
+        public const float BlastFlurryGap = 0.15f, BlastCleaveRadius = 70f, BlastCleaveKnock = 130f;
         public const float BlastFxTail = 0.45f, BlastReturnFx = 1.15f;  // a cut's look outlasts it (drops landing); the Blood Vortex's whole show (it lands at BlastReturnTime)
         static readonly Sfx[] BlastSfx = { Sfx.BlastSlash, Sfx.BlastSlash, Sfx.BlastFlurry, Sfx.BlastWhirl, Sfx.BlastCleave, Sfx.BlastFlight };
         static readonly Rgba BlastRed = new Rgba(0.88f, 0.12f, 0.24f);

@@ -57,9 +57,6 @@ namespace Arena
         /// The pod is open with the launcher still on its rack (not taken, not folding).
         public static bool RocketReady(Zone z) => RocketAge(z) >= RocketCallIn + RocketOpen && z.T > RocketFold;
 
-        /// The burn under a rocket's blast is this far through (0-1); for the look.
-        public static float RocketFireLeft(Zone z) => MathX.Clamp01(z.T / Math.Max(0.01f, z.Duration));
-
         /// Host: call the pod.
         void CastRocketDrop(Player p, V2 target, bool mastered)
         {

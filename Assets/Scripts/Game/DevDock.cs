@@ -81,18 +81,6 @@ namespace Arena
             return new Rect(r.x + 14f, r.y + 38f, r.width - 28f, r.height - 52f);
         }
 
-        /// A switch with its hotkey drawn as a small keycap on the right.
-        bool DockSwitch(Rect r, bool value, string label, string hot = null)
-        {
-            if (string.IsNullOrEmpty(hot))
-                return DkSwitch(r, value, label);
-            bool now = DkSwitch(new Rect(r.x, r.y, r.width - 46f, r.height), value, label);
-            var kc = new Rect(r.xMax - 40f, r.y + r.height / 2f - 10f, 40f, 20f);
-            CrtKit.Frame(kc, 1f, CrtStyle.Ink.WithAlpha(0.5f));
-            Ui.Label(kc, hot, 11, CrtStyle.Desc, TextAnchor.MiddleCenter, true);
-            return now;
-        }
-
         /// The screen: the window (DevWindow.cs) with the pinned keys, the drawer tabs and the open drawer in it; the stat editor
         /// and the big sheets beside it.
         void DrawDevMenu()
