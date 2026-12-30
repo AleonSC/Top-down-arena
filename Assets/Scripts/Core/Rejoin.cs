@@ -189,6 +189,8 @@ namespace Arena
                 case "horsePressT":
                 case "blastPresses":
                 case "lastMyHp":
+                case "metSlot":
+                case "metT":
                 case "trapClockOffset":
                     return true;
             }

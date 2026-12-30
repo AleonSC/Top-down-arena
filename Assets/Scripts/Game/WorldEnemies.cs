@@ -72,8 +72,8 @@ namespace Arena
                 return;  // the last six bosses' legendaries (LateLootLook.cs)
             switch (z.Kind)
             {
-                case ZoneKind.Meteor:  // warning circle that fills in while the meteor falls (ElementalistLooks.cs)
-                    DrawMeteorWarning(z, t);
+                case ZoneKind.Meteor:  // held over its caster's cursor, then falling (MeteorLook.cs)
+                    DrawMeteor(z, t);
                     return;
                 case ZoneKind.FlameWall:  // a ring of flickering flames; lower once it's done blocking
                 {

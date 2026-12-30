@@ -237,7 +237,7 @@ namespace Arena
             d[(int)FxKind.NimbusStrike] = (fx, f, t) => DrawNimbusStrikeFx(fx);  // NimbusLook.cs
             d[(int)FxKind.NimbusStorm] = DrawFxNimbusStorm;
             d[(int)FxKind.Lifeline] = (fx, f, t) => DrawLifelineFx(fx);  // LifelineLook.cs
-            d[(int)FxKind.Meteor] = (fx, f, t) => DrawMeteorFx(fx);  // ElementalistLooks.cs
+            d[(int)FxKind.Meteor] = (fx, f, t) => DrawMeteorFx(fx);  // MeteorLook.cs
             d[(int)FxKind.Tsunami] = (fx, f, t) => DrawTsunamiFx(fx, t);  // ElementalistLooks.cs
             d[(int)FxKind.DeathLotus] = (fx, f, t) => DrawDeathLotusFx(fx);  // DeathLotusLook.cs
             d[(int)FxKind.CereBlock] = (fx, f, t) => DrawCereBlockFx(fx);  // CeremonialArmorLook.cs

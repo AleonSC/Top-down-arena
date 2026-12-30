@@ -10,7 +10,10 @@ namespace Arena
     ///   FrostNovaBurst   Frost Nova: a sharp ice crack, a cold blast sweeping out, shards tinkling, a low thump
     ///   HealRainCast     Healing Rain: a soft hiss of rain, drops patting, a gentle rising arpeggio
     ///   LumenWardCast    Lumen Ward: a radiant open fifth swelling in, a bright shimmer on top
-    ///   MeteorFall       Meteor: a burning roar screaming down over the warning (it lands 0.9 s later)
+    ///   MeteorGrow       Meteor called: a rumble that climbs for the 1.5 s it grows, stones ticking up to it
+    ///   MeteorFull       Meteor full grown: a flare and a bell under it
+    ///   MeteorDrop       Meteor let go of: a short falling roar (it lands 0.3 s later)
+    ///   MeteorFall       the Colossus's Meteor Call: a burning roar screaming down over the warning
     ///   MeteorImpact     Meteor landing: a huge boom, rock debris raining, a fiery tail
     ///   TsunamiCast      Tsunami: a deep surge of water rising and breaking, foam and spray
     ///   TsunamiReturn    the mastered wave rolling back: a falling backwash, drops
@@ -116,6 +119,17 @@ namespace Arena
                 Tone(0.9f, S, 1900f, 260f, 0.25f, noise: 0.3f, attack: 0.8f, decay: 0.15f),                    // the scream down
                 Tone(0.9f, S, 1f, 1f, 0.5f, noise: 1f, lowpass: 0.12f, attack: 0.85f, decay: 0.1f),            // the burning roar
                 Tremolo(Tone(0.9f, S, 90f, 60f, 0.25f, noise: 0.6f, lowpass: 0.04f, attack: 0.85f, decay: 0.1f), 13f, 0.4f)), 0.5f));
+            Set(Sfx.MeteorGrow, Finish(Mix(
+                Tremolo(Tone(1.7f, S, 38f, 74f, 0.7f, attack: 0.75f, decay: 0.5f), 9f, 0.35f),                 // its weight, climbing
+                Tone(1.7f, S, 1f, 1f, 0.45f, noise: 1f, lowpass: 0.09f, attack: 0.8f, decay: 0.4f),            // the fire on it
+                Delay(ElRocks(1.4f, 16, 0.16f), 0.15f)), 0.4f), 0.05f);                                        // loose stone going up
+            Set(Sfx.MeteorFull, Finish(Mix(
+                Rush(0.3f, 500f, 2400f, 0.3f, 0.06f),                                                          // the flare
+                Tone(0.7f, S, 110f, 104f, 0.6f, attack: 0.004f, decay: 2f),                                    // a low bell
+                Delay(Chime(0.6f, 659.3f, 0.12f), 0.02f)), 0.42f), 0.03f);
+            Set(Sfx.MeteorDrop, Finish(Mix(
+                Tone(0.4f, S, 1300f, 240f, 0.2f, noise: 0.3f, attack: 0.6f, decay: 0.3f),                      // the scream down
+                Tone(0.4f, S, 1f, 1f, 0.6f, noise: 1f, lowpass: 0.14f, attack: 0.7f, decay: 0.25f)), 0.5f), 0.08f);  // the roar
             Set(Sfx.MeteorImpact, Finish(Room(Mix(
                 ElCrack(0.8f, 0.08f),
                 Tone(1.1f, S, 75f, 26f, 1f, attack: 0.002f, decay: 1.6f),                                      // the boom
