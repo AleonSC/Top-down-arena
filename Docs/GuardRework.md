@@ -1,6 +1,14 @@
 # Guard nightstick rework
 
-**Status: options offered, not built.** Clips and picks: https://claude.ai/artifact/Hce3GH24pXs915g3gLsXvG. Clips are made by `Tools/Preview/guardmock.sh`.
+**Status: built** (protocol 657, no change): **One, two, down** (`drill`) and **Move along** (`bat`), the owner's picks from https://claude.ai/artifact/Hce3GH24pXs915g3gLsXvG, "make the indicator zone look nicer" with the first. The other options below are kept as offered, not built (clips: `Tools/Preview/guardmock.sh`).
+
+## Built
+
+- Rules: `Core/GuardSwing.cs`, `Core/GuardBat.cs`. Zones, cracks and dust (3D view): `Game/GuardLook.cs`; moves: `Game/Views/Models/GuardModel.cs`, its clips in `Tools/Blender/guard.py`. Clips by the game's own rules: `Tools/Preview/guardfight.sh`.
+- **One, two, down:** as offered. It now stops 40 px from you instead of walking into you, and once begun the string runs to its end unless you get 150 px away. A shield stops each blow; one that stops the smash leaves it reeling for 0.9 s.
+- **Move along:** as offered. The aim stops following you 0.33 s before the blow. One Guard bats at a time, never over a pit, in the Warden's fight or in a Holding Cell. A Sergeant takes hold of both Rioters at the start.
+- **The zones:** rounded corners, colour rising toward the edge, a lit rim, a bright line at the front of the fill, running arrows; the smash and the bat turn red once their way is set.
+- The rally is unchanged (Whistle wasn't picked).
 
 ## Before
 

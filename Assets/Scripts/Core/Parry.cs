@@ -129,8 +129,8 @@ namespace Arena
         bool ParryContact(Player p, Enemy e, float dmg) => p.ParryActive && !InMaelstrom(p) && InParryArc(p, e.Pos, e.Radius) && ParryTake(p, e, dmg, ParryShove) || BulwarkMelee(p, e, dmg, false);  // (or a braced Bulwark Barrier: BulwarkBarrier.cs)
 
         /// A weapon strike (a sword cut, a rake, a reap) reaches past the shield's edge, so only the side counts: a
-        /// shield facing the striker takes it, and the striker is thrown back ParryStrikeShove px.
-        bool ParryStrike(Player p, Enemy e, float dmg) => p.ParryActive && !InMaelstrom(p) && Facing(p, e.Pos - p.Pos) && ParryTake(p, e, dmg, ParryStrikeShove) || BulwarkMelee(p, e, dmg, true);
+        /// shield facing the striker takes it, and the striker is thrown back ParryStrikeShove px (or `shove`).
+        bool ParryStrike(Player p, Enemy e, float dmg, float shove = ParryStrikeShove) => p.ParryActive && !InMaelstrom(p) && Facing(p, e.Pos - p.Pos) && ParryTake(p, e, dmg, shove) || BulwarkMelee(p, e, dmg, true);
 
         bool ParryTake(Player p, Enemy e, float dmg, float shove)
         {

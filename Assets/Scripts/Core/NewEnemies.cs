@@ -221,7 +221,7 @@ namespace Arena
                 case EnemyType.Sniper: return "One fast aimed shot. Watch its aim line, then move.";
                 case EnemyType.SecurityGuard: return "Locks on, then fires tracers straight at you. Keep moving, rush it as it reloads.";
                 case EnemyType.Rioter: return "Weaves at you in pairs, throwing punches. Don't get surrounded.";
-                case EnemyType.Guard: return "Swings its nightstick; the amber arc shows the reach. Stay out of it.";
+                case EnemyType.Guard: return "Two swings, then a smash: step aside and hit it while its stick is stuck.";
                 case EnemyType.RiotShield: return "Its shield stops shots and bashes you back. Go round it, or break it.";
                 case EnemyType.GasGrenadier: return "Lobs tear gas at the ring. Walk out before it lands; the cloud hurts.";
                 case EnemyType.Turnkey: return "Runs from you planting traps and cell doors. Chase it down while it works.";

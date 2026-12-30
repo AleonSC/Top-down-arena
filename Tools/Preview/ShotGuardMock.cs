@@ -1,6 +1,6 @@
 using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Reflection; using Arena; using UnityEngine;
 // GUARDMOCK=<id>[,<every>[,<from>,<to>]] (GPU=1 VIEW=3d; guardmock.sh runs it): a rework of the Guard's nightstick acted out by the real figures in the real arena (GuardMocks below).
-// A mockup: he follows a script, not the game's rules; Docs/GuardRework.md says what each is. guardmock.sh compiles copies of two of the game's files that ask this one first (GkPose,
+// Two are in the game now (GuardSwing.cs, GuardBat.cs). A mockup: he follows a script, not the game's rules; Docs/GuardRework.md says what each is. guardmock.sh compiles copies of two of the game's files that ask this one first (GkPose,
 // GkFloor, GkFx), so the game itself has nothing of it. His extra poses: Tools/Blender/guard_mock.py. "today" is the game's own Guard, fighting for real.
 static partial class Shot {
   static bool GuardClip(string name, Action frame) {
