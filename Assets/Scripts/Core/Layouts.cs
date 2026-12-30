@@ -137,14 +137,6 @@ namespace Arena
         {
             return new Solid { Pos = new V2(cx, cy), HW = w / 2f, HH = h / 2f, Edge = edge };
         }
-        static Solid Pillar(float cx, float cy, float r) { return new Solid { Round = true, Pos = new V2(cx, cy), R = r }; }
-        static LayoutCrate Crate(float x, float y, bool heavy = false) { return new LayoutCrate { Pos = new V2(x, y), Heavy = heavy }; }
-
-        static void Pair(List<LayoutCrate> to, float cx, float cy, bool vertical)
-        {
-            if (vertical) { to.Add(Crate(cx, cy - 25f)); to.Add(Crate(cx, cy + 25f)); }  // (a square apart: each on a square's middle)
-            else { to.Add(Crate(cx - 25f, cy)); to.Add(Crate(cx + 25f, cy)); }
-        }
 
         static EdgeSpan Span(int side, float from, float to) { return new EdgeSpan { Side = side, From = from, To = to }; }
 

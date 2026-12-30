@@ -286,7 +286,6 @@ namespace Arena
         class BearView
         {
             public V2 Last;
-            public bool Has;
             public float LastT, Phase, Run, Cycle, LastFlash;
             public bool Biting;
         }
@@ -343,7 +342,7 @@ namespace Arena
                     foreach (var k in gone)
                         bearViews.Remove(k);
                 }
-                bearViews[m.Id] = v = new BearView { Last = m.Disp, LastT = t, Has = true };
+                bearViews[m.Id] = v = new BearView { Last = m.Disp, LastT = t };
             }
             float dt = t - v.LastT;
             if (dt > 0.0005f && dt < 0.25f)

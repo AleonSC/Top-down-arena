@@ -45,7 +45,7 @@ namespace Arena
                 var b = bosses[i];
                 int wave = (i + 1) * 10, bt = profile.Beaten(b);
                 bool known = p.Rows[i].Known;
-                var f = new ModeFocus { Eyebrow = i == next && bt == 0 ? "NEXT TARGET" : "TARGET", ScopeL = i == next && bt == 0 ? "NEXT TARGET" : "TARGET", ScopeR = "WAVE " + wave,
+                var f = new ModeFocus { ScopeL = i == next && bt == 0 ? "NEXT TARGET" : "TARGET", ScopeR = "WAVE " + wave,
                     Unknown = !known, Model = b, Name = known ? BossName(b).ToUpperInvariant() : "???",
                     Copy = bt > 0 ? BossName(b) + " holds wave " + wave + " of the 100. Beaten " + bt + (bt == 1 ? " time." : " times.")
                         : known ? "Wave " + wave + ": you've reached " + BossName(b) + " but not beaten it yet." : "Wave " + wave + ": reach it in a Campaign run to meet this boss.",

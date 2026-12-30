@@ -34,7 +34,7 @@ namespace Arena
             public float Face, Lean;
             public float GX0, GY0, GH0, GX1, GY1, GH1;       // each rifle's grip and heading (0 left, 1 right)
             public float KRX, KRY, KAk, KLX, KLY;            // the knife hand (and its blade's angle) and the guard hand
-            public bool Glow, Hot0, Hot1;
+            public bool Glow;
         }
 
         readonly Dictionary<int, AmmoSeen> ammoSeen = new Dictionary<int, AmmoSeen>();
@@ -109,7 +109,7 @@ namespace Arena
         {
             var o = ammoPose;
             float u = p.Def.BodyR / 18f, gx = Game.AutoForward / u, gy = Game.AutoShoulder / u, at = Time.unscaledTime - back;
-            o.Face = 0f; o.Lean = 0f; o.Glow = o.Hot0 = o.Hot1 = false;
+            o.Face = 0f; o.Lean = 0f; o.Glow = false;
             o.GX0 = gx; o.GY0 = -gy; o.GH0 = -Game.AutoRestOut; o.GX1 = gx; o.GY1 = gy; o.GH1 = Game.AutoRestOut;
             o.KRX = 26f; o.KRY = 12f; o.KAk = -.15f; o.KLX = 24f; o.KLY = -14f;
             if (p.AmmoSpin > 0f && back <= 0f)
@@ -120,7 +120,7 @@ namespace Arena
                 o.GX0 = gx + 14f * ease; o.GX1 = gx + 14f * ease;
                 o.KRX = Mathf.Lerp(26f, 32f, ease); o.KRY = Mathf.Lerp(12f, 40f, ease); o.KAk = Mathf.Lerp(-.15f, .7f, ease);
                 o.KLX = Mathf.Lerp(24f, 30f, ease); o.KLY = Mathf.Lerp(-14f, -38f, ease);
-                o.Glow = o.Hot0 = o.Hot1 = true;
+                o.Glow = true;
                 return o;
             }
             // the rifle arms' bash: the arm cocks back and out, thrusts in, and comes home (the clap is both at once)
@@ -142,8 +142,8 @@ namespace Arena
                     float ext = -9f * pull + (clap ? 52f : 44f) * hit;
                     float lat = side * (9f * pull * (clap ? 1f : 0f)) - side * (clap ? 38f : 22f) * hit;
                     float head = side * (Game.AutoRestOut + (clap ? .7f : .45f) * pull) * (1f - hit) + -side * (clap ? .16f : .1f) * hit;
-                    if (g == 0) { o.GX0 = gx + ext; o.GY0 = -gy + lat; o.GH0 = head; o.Hot0 = hit > .3f; }
-                    else { o.GX1 = gx + ext; o.GY1 = gy + lat; o.GH1 = head; o.Hot1 = hit > .3f; }
+                    if (g == 0) { o.GX0 = gx + ext; o.GY0 = -gy + lat; o.GH0 = head; }
+                    else { o.GX1 = gx + ext; o.GY1 = gy + lat; o.GH1 = head; }
                 }
                 lean = (clap ? 14f : 3f) * hit - (clap ? 8f : 0f) * pull;
             }
@@ -155,8 +155,8 @@ namespace Arena
                     continue;
                 float ph = st / AmmoSwatTime, sw = Mathf.Sin(ph * Mathf.PI), world = g == 0 ? p.SwatAngL : p.SwatAngR;
                 float a = MathX.WrapPi(world - (p.Aim + o.Face)) + sw * .9f * (g == 0 ? -1f : 1f);
-                if (g == 0) { o.GH0 = Mathf.Lerp(o.GH0, a, sw); o.GX0 += 14f * sw; o.Hot0 = ph > .3f && ph < .7f; }
-                else { o.GH1 = Mathf.Lerp(o.GH1, a, sw); o.GX1 += 14f * sw; o.Hot1 = ph > .3f && ph < .7f; }
+                if (g == 0) { o.GH0 = Mathf.Lerp(o.GH0, a, sw); o.GX0 += 14f * sw; }
+                else { o.GH1 = Mathf.Lerp(o.GH1, a, sw); o.GX1 += 14f * sw; }
             }
             // the knife arms
             float kt = at - s.KT0;

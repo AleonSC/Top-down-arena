@@ -84,7 +84,7 @@ namespace Arena
 
         // Host only.
         public int SlideGap, NextTarget, StompSide = 1, HoldTarget;
-        public float GapA, ShockA, MeteorT, LavaTickT;
+        public float ShockA, MeteorT, LavaTickT;
         public readonly Dictionary<int, V2> LastPos = new Dictionary<int, V2>(), Vel = new Dictionary<int, V2>();
     }
 
@@ -377,8 +377,6 @@ namespace Arena
             c.NextTurn(this, ColTurns, ColTimes);
             c.ActT = ColFirstAct;
             c.Fired = 0;
-            if (c.Turn == ColTurn.Stomps || c.Turn == ColTurn.Last)
-                c.GapA = RandAngle();
             c.Cycling = c.Turn == ColTurn.Fissures && c.Cracks.Count >= ColMaxCracks;
             if (c.Turn == ColTurn.Rockslide)
             {

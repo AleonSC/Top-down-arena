@@ -246,15 +246,6 @@ namespace Arena
             OpenWalls(w);
         }
 
-        /// The entry whose box holds this point, or -1.
-        public static int At(List<Entry> list, V2 p)
-        {
-            for (int i = 0; i < list.Count; i++)
-                if (p.X >= list[i].X0 && p.X <= list[i].X1 && p.Y >= list[i].Y0 && p.Y <= list[i].Y1)
-                    return i;
-            return -1;
-        }
-
         /// Every wall span of the world cut open at each lattice cell's door spot along it (`Arena.Rooms.DoorW` wide, at the cell's middle,
         /// where a door between two cells would go), so each room opens onto the floor round it.
         public static void OpenWalls(World w)

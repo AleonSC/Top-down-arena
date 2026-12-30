@@ -1,6 +1,6 @@
 # Buff rooms: every room card is a strong, named room
 
-Status: **built, steps 1-6 (owner Dec 26, 2026; protocol 632).** The code it replaced is unused but still there ("Clean-up", below). Campaign and Quick Play (Expanding arena). Replaces the shape
+Status: **built, steps 1-6 (owner Dec 26, 2026; protocol 632).** The card dealing it replaced is deleted ("Clean-up", below). Campaign and Quick Play (Expanding arena). Replaces the shape
 cards of [`GridPieces.md`](GridPieces.md) and [`PieceMods.md`](PieceMods.md); keeps the lattice, door spots, arriving rooms,
 [`MysteryDoors.md`](MysteryDoors.md), [`NodeRooms.md`](NodeRooms.md) and [`MapReset.md`](MapReset.md).
 
@@ -130,10 +130,9 @@ stands (the mini-boss room needs none). With no design of its own a buff room us
 5. **Your own insides** (built): a job per room on the Cell Editor's ROOMS tab.
 6. **Balance** (built): the crowd a cell brings, the `buffbal` report.
 
-## Clean-up (waiting for the owner's OK to delete)
+## Clean-up
 
-Nothing in play uses these any more; old saves can still place the shape cards they hold.
+The code that dealt shape cards is deleted (owner, Dec 30). Nothing in a new run uses these either, but they stay: old saves can still place the shape cards they hold.
 
-- Shape cards being dealt: `GridStartOffer`, `GridStartHand`, `GridRoundCard`, `GridDropCard`, `GridBuilderOffers` (`GridPieces.cs`).
 - Card modifiers being rolled: `PieceMods.Roll` and its chances (`PieceMods.cs`; the dev window's RANDOM key still uses it).
 - Rooms that waited on the map: `PlaceFloatingRooms`, `GridMiniFor`, `GridNodeRoomFor`.

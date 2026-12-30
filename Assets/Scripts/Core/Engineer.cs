@@ -71,7 +71,7 @@ namespace Arena
                 Desc = "Primary Fire: Summon a fast Assault Bot with a rapid rivet gun. With the bot out, swipe a cyan blade in front of you.\n\nAlternative Fire: Overdrive, the Assault Bot fires twice as fast for 3 s (10 s cooldown).",
                 ExtraDesc = "the swipe reaches 12 px further" },
             new WeaponDef { Id = WeaponId.BumbleRemote, Range = (g, p, w, x) => BumbleLeash, BotAlt = BumbleRemoteBotAlt, Kit = Kit.Engineer, Role = Role.Dps, Choice = 1, Damage = 7f, FireInterval = BumbleAuto, BotRange = 260f,
-                Name = "Bumble Remote", KeyLabel = "Bumble\nRemote", Sound = Sfx.BumbleSting, Companion = MinionKind.BumbleBot, CompanionCount = 1,
+                Name = "Bumble Remote", Sound = Sfx.BumbleSting, Companion = MinionKind.BumbleBot, CompanionCount = 1,
                 Desc = "You can't attack: a giant robot bee follows your cursor and fights for you. Enemies still go for you.\n\nPrimary Fire: Hold to double its stinger rate.\n\nAlternative Fire: Swarm Burst: it dives to your cursor, blasts enemies away and releases a swarm of bees.",
                 ExtraDesc = "one more stinger a shot and one more bee in the Swarm Burst" },
             new WeaponDef { Id = WeaponId.RivetGun, Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireRivetGun(p, aim, muzzle, dmg, extra), BotAlt = RivetGunBotAlt, Kit = Kit.Engineer, Role = Role.Dps, Choice = 3, Speed = 900f, Life = 0.55f, Damage = 9f, FireInterval = 0.16f, BotRange = 420f,

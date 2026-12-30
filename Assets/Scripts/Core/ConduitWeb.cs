@@ -129,7 +129,6 @@ namespace Arena
             p.CwLen = p.CwT = mastered ? CwTimeMastered : CwTime;
             p.CwR = mastered ? CwRadiusMastered : CwRadius;
             p.CwPulseT = CwPulse;
-            p.CwMastered = mastered;
             p.CwUp = true;
             p.UltT = p.CwT;
             cwFirst.RemoveWhere(k => (int)(k >> 32) == p.Id);

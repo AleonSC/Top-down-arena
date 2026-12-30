@@ -836,7 +836,7 @@ namespace Arena
                 {
                     if (!BossFalling(id) && !FallKill(s) && !ThrowKill(s))  // (a boss falls its own way: BossShow.cs; down a pit, its body does: ThreeDFalls.cs; a kill is knocked flying the way it was hit: Bodies.cs)
                         Shatter(s, s.Boss && !bossLeft);
-                    frameKills.Add(new KillSeen { Pos = s.Pos, R = s.R, Boss = s.Boss, Mid = s.R >= 16f || s.Max >= 120f });  // whose it was: KillMoments (JuiceMoments.cs)
+                    frameKills.Add(new KillSeen { Pos = s.Pos, R = s.R, Mid = s.R >= 16f || s.Max >= 120f });  // whose it was: KillMoments (JuiceMoments.cs)
                 }
                 s.E = null;
                 enemyPool.Push(s);

@@ -32,7 +32,7 @@ namespace Arena
 
         class ReapRun
         {
-            public int Owner, Target, Links;
+            public int Owner, Target;
             public V2 From;
             public float T, Dmg;
             public bool Moves;
@@ -169,7 +169,7 @@ namespace Arena
                 if (!TryFoe(p.Chains[k], out e) || !Targetable(e) || e.Pos.DistanceTo(p.Pos) > LashReapRange + e.Radius)
                     continue;
                 int links = p.ChainLinks[k];
-                reapRuns.Add(new ReapRun { Owner = p.Id, Target = e.Id, Links = links, From = e.Pos, Dmg = (LashReapBase + LashReapPer * links) * dmg, Moves = !Heavy(e) });
+                reapRuns.Add(new ReapRun { Owner = p.Id, Target = e.Id, From = e.Pos, Dmg = (LashReapBase + LashReapPer * links) * dmg, Moves = !Heavy(e) });
                 if (!Heavy(e))
                     Stun(e, LashReapTime + LashReapStun);
                 BroadcastFx(FxKind.Drain, e.Pos, p.Pos, LashRed, 2f + links, LashReapTime, Sfx.None);

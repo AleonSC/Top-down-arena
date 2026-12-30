@@ -340,7 +340,7 @@ namespace Arena
                 MeleeWeightCue(p, cut, cutDmg);  // MeleeHit.cs
         }
 
-        public const float HfFxPulse = 0f, HfFxSplat = 1f, HfFxSlam = 2f, HfFxRupture = 3f, HfFxClang = 4f, HfFxCatch = 5f;  // FxKind.HeartPulse's Pos2.Y
+        public const float HfFxSplat = 1f, HfFxSlam = 2f, HfFxRupture = 3f, HfFxClang = 4f, HfFxCatch = 5f;  // FxKind.HeartPulse's Pos2.Y
 
         /// Regular enemies are stunned; a boss or a Heavy is only dazed.
         void HfStun(Enemy e, float t)

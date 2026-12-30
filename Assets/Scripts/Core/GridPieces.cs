@@ -70,60 +70,6 @@ namespace Arena
             int n = PieceShapeCells(ShapeOfPieceCard(c));
             return (n == 1 ? "One cell" : n + " cells joined into one open room") + ", " + PieceMods.Blurb(PieceCardMods(c)) + ". Place it on a door spot; R turns it.";
         }
-
-        static readonly PieceShape[] gridSmall = { PieceShape.Mono, PieceShape.Domino };
-        static readonly PieceShape[] gridTri = { PieceShape.TriI, PieceShape.TriL };
-        static readonly PieceShape[] gridTet = { PieceShape.TetI, PieceShape.TetO, PieceShape.TetT, PieceShape.TetS, PieceShape.TetL };
-
-        static readonly PieceShape[] gridStart = { PieceShape.Mono, PieceShape.Domino, PieceShape.TriI, PieceShape.TriL, PieceShape.TetI, PieceShape.TetO, PieceShape.TetT, PieceShape.TetS, PieceShape.TetL };
-
-        /// The starting hand: one seeded piece card (any 1 to 4 cell shape), its modifiers rolled like any offered card.
-        public static PieceCard[] GridStartHand(int seed)
-        {
-            var rng = new DetRandom(seed);
-            var shape = gridStart[rng.Int(gridStart.Length)];
-            return new[] { MakePieceCardMods(shape, PieceMods.Roll(rng, 1)) };
-        }
-
-        /// The starting piece pick: two seeded piece cards of different shapes (any 1 to 4 cells), modifiers rolled; the first is GridStartHand's.
-        public static PieceCard[] GridStartOffer(int seed)
-        {
-            var rng = new DetRandom(seed);
-            var shape = gridStart[rng.Int(gridStart.Length)];
-            var first = MakePieceCardMods(shape, PieceMods.Roll(rng, 1));
-            var other = gridStart[(System.Array.IndexOf(gridStart, shape) + 1 + rng.Int(gridStart.Length - 1)) % gridStart.Length];
-            return new[] { first, MakePieceCardMods(other, PieceMods.Roll(rng, 1)) };
-        }
-
-        /// The basic card each build round gives: a domino after odd waves, a single after even ones, its modifiers rolled.
-        public static PieceCard GridRoundCard(DetRandom rng, int wave) => MakePieceCardMods(wave % 2 == 1 ? PieceShape.Domino : PieceShape.Mono, PieceMods.Roll(rng, wave));
-
-        /// A dropped card (a wave drop, a chest, a boss pick): a service card 1 in ServiceCardChance times, else a piece (a single or domino 35%, a tromino 30%,
-        /// a tetromino 35%) with its modifiers rolled (service cards carry none).
-        public static PieceCard GridDropCard(DetRandom rng, int wave)
-        {
-            if (rng.Int(ServiceCardChance) == 0)
-                return ServiceCards[rng.Int(ServiceCards.Length)];
-            int roll = rng.Int(100);
-            var set = roll < 35 ? gridSmall : roll < 65 ? gridTri : gridTet;
-            var shape = set[rng.Int(set.Length)];
-            return MakePieceCardMods(shape, PieceMods.Roll(rng, wave));
-        }
-
-        /// The shop room's piece cards in a Grid run: a domino, a tromino, a tetromino and a modified tetromino (seeded by wave); every card rolls modifiers.
-        public static PieceCard[] GridBuilderOffers(int seed, int wave)
-        {
-            var rng = new DetRandom(seed * 7919 + wave * 389 + 43);
-            var tri = gridTri[rng.Int(gridTri.Length)];
-            var tet = gridTet[rng.Int(gridTet.Length)];
-            var tet2 = gridTet[rng.Int(gridTet.Length)];
-            return new[]
-            {
-                MakePieceCardMods(PieceShape.Domino, PieceMods.Roll(rng, wave)),
-                MakePieceCardMods(tri, PieceMods.Roll(rng, wave)), MakePieceCardMods(tet, PieceMods.Roll(rng, wave)),
-                MakePieceCardMods(tet2, PieceMods.Roll(rng, wave, true)),
-            };
-        }
     }
 
     public static partial class Expansion

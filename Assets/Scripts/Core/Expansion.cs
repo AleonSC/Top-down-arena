@@ -12,7 +12,6 @@ namespace Arena
         public bool Vertical;
         public short At, From, Till;
         public bool Equals(WallCut o) => Vertical == o.Vertical && At == o.At && From == o.From && Till == o.Till;
-        public int Length => Till - From;
     }
 
     /// A portal pair the team bought (the Expanding arena, Docs/RoomBuilding2.md step 2): two spots on the 100 px grid, each on a
@@ -816,22 +815,6 @@ namespace Arena
                 });
             }
             return made;
-        }
-
-        /// Doors an area has (to its parent, children and loops).
-        static int Doors(IList<ExpansionRoom> rooms, int area)
-        {
-            int n = 0, ax0, ay0, ax1, ay1;
-            BoxOf(rooms, area, out ax0, out ay0, out ax1, out ay1);
-            for (int b = 0; b <= rooms.Count; b++)
-            {
-                if (b == area) continue;
-                int bx0, by0, bx1, by1;
-                BoxOf(rooms, b, out bx0, out by0, out bx1, out by1);
-                if (SharedRun(ax0, ay0, ax1, ay1, bx0, by0, bx1, by1) >= MinDoorRun || Joined(rooms, area, b))
-                    n++;
-            }
-            return n;
         }
 
         // --- Offers ------------------------------------------------------------------------------------------------

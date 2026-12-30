@@ -19,7 +19,6 @@ namespace Arena
     public static class AmmoMotion
     {
         // Pin and Carve, a value a beat: Cross Cut, Rifle Jab, Pincer, Carve, Boot
-        public static readonly string[] Names = { "Cross Cut", "Rifle Jab", "Pincer", "Carve", "Boot" };
         public static readonly float[] From = { 0f, 0.30f, 0.56f, 0.80f, 1.34f };         // s into the string each begins (one clip plays through them all)
         public static readonly float[] Total = { 0.30f, 0.26f, 0.24f, 0.54f, 0.41f };     // how long each is
         public static readonly float[][] Hits = { new[] { 0.185f }, new[] { 0.14f }, new[] { 0.18f }, new[] { 0.06f, 0.18f, 0.30f, 0.42f }, new[] { 0.21f } };  // s into the beat it lands

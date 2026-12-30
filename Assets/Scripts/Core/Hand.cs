@@ -17,7 +17,6 @@ namespace Arena
         /// The service cards: each builds one cell with a job (Docs/ArmsDealer.md).
         public static readonly PieceCard[] ServiceCards = { PieceCard.Shop, PieceCard.Arms, PieceCard.Medic };
 
-        public const int ServiceCardChance = 5;  // a dropped card (a wave drop, a chest) is a service card 1 in this many times
 
         public static bool IsServiceCard(PieceCard c) => c == PieceCard.Shop || c == PieceCard.Arms || c == PieceCard.Medic;
 

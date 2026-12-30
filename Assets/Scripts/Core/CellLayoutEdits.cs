@@ -569,8 +569,6 @@ namespace Arena
 
         public static int Load(string path) => File.Exists(path) ? Parse(File.ReadAllText(path)) : 0;
 
-        public static void Save(string path) => Save(path, null);
-
         /// Writes the file (`skip`: as `Serialize`) and remembers each line written.
         public static void Save(string path, ICollection<string> skip)
         {

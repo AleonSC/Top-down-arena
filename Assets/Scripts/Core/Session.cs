@@ -614,13 +614,6 @@ namespace Arena
                 Net.Broadcast(msg);
         }
 
-        /// msg[0..length): a reused buffer (the snapshot's), copied before this returns.
-        public void Broadcast(byte[] msg, int length)
-        {
-            if (Net != null && IsHost)
-                Net.Broadcast(msg, length);
-        }
-
         /// Host: a message for one guest (their player id is their peer id).
         public void SendTo(int peer, byte[] msg)
         {

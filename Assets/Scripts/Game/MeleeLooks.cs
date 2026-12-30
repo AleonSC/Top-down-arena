@@ -1151,7 +1151,7 @@ namespace Arena
             V2.Axes(ang, out V2 dir, out V2 side);
             var edge = col.WithAlpha(0.9f * alpha);
             var model = LookOf(id)?.Model;  // the weapon's own (WeaponLook.Model), or the blade
-            var m = new MeleeModel { Id = id, O = o, Dir = dir, Side = side, Ang = ang, Reach = reach, Alpha = alpha, Bend = bend, Col = col, Edge = edge, Arm = arm, Bright = bright };
+            var m = new MeleeModel { Id = id, O = o, Dir = dir, Side = side, Ang = ang, Reach = reach, Alpha = alpha, Bend = bend, Edge = edge, Arm = arm, Bright = bright };
             if (model != null)
                 model(this, m);
             else
@@ -1159,7 +1159,7 @@ namespace Arena
         }
 
         /// What DrawMeleeModel hands a weapon's model: its arguments, the aim's axes (dir, side) and the blade's edge colour.
-        internal struct MeleeModel { public WeaponId Id; public V2 O, Dir, Side; public float Ang, Reach, Alpha, Bend; public Rgba Col, Edge, Arm; public bool Bright; }
+        internal struct MeleeModel { public WeaponId Id; public V2 O, Dir, Side; public float Ang, Reach, Alpha, Bend; public Rgba Edge, Arm; public bool Bright; }
 
         /// WeaponLook.Model of the Rapier (Needle): the arm reaching with the thrust, a flexing blade and a swept hilt.
         void DrawRapierModel(MeleeModel m)
@@ -1332,11 +1332,6 @@ namespace Arena
                 prev = p;
             }
         }
-
-        static float Smooth01(float u) => u <= 0f ? 0f : u >= 1f ? 1f : u * u * (3f - 2f * u);
-
-        /// A cut's way through its arc: quick to its full speed, then easing out (it leaves its wind-up without a jerk).
-        static float SwingEase(float k) => k <= 0f ? 0f : k >= 1f ? 1f : k < 0.25f ? k * k * (16f / 3f) : 1f - (2f / 3f) * Mathf.Pow((1f - k) / 0.75f, 3f);
 
         /// WeaponLook.Model of the Greatsword, from above (in the 3D view: GreatswordMoves.cs): a wide blade, a gold guard, two gloved hands.
         void DrawGreatswordModel(MeleeModel m)

@@ -522,7 +522,6 @@ namespace Arena
         public int MaxStacks = 99;
         public Role? Role;                          // only offered to this role
         public AbilityId Grants = AbilityId.None;   // very rare: a new 2nd, 3rd or 4th ability
-        public bool NeedsExtraAbility;              // only offered once you have a 2nd–4th ability
         public AbilityId RequiresAbility = AbilityId.None;  // only offered if you have this ability (on any key)
         public WeaponId[] Weapons;                  // only offered if your weapon is one of these (Docs/UpgradePools.md step 3)
         public Kit? Kit;                            // only offered to this class (a Wildcard: any class its gear comes from)
@@ -1112,8 +1111,6 @@ namespace Arena
                     grants++;
             int own = role == Role.Wildcard ? 1 : 0;  // a Wildcard ability already sits on one of the 2nd–4th ability slots
             if (u.Grants != AbilityId.None && grants + own >= CardAbilitySlots)
-                return false;
-            if (u.NeedsExtraAbility && grants + own == 0)
                 return false;
             return true;
         }

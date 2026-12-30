@@ -22,7 +22,6 @@ namespace Arena
 
     public class PacChomper : PacMover
     {
-        public int Id;
         public int WantX, WantY;        // the turn the player is holding: it happens at the next junction it fits
         public float DeadT;              // > 0: dying (counts down); then it respawns, or stays Out when there are no lives left
         public float InvulnT;            // just respawned: ghosts pass through
@@ -37,8 +36,6 @@ namespace Arena
         public GhostRole Role;
         public GhostMode Mode;
         public bool Reverse;             // turn round at the next tile centre (a mode change)
-        public int HomeX, HomeY;
-        public int TargetX, TargetY;     // the tile it is heading for (for readouts and tests)
         public float StuckT;             // time in the house (the release timer)
     }
 
@@ -133,7 +130,7 @@ namespace Arena
             int n = Math.Max(1, Math.Min(3, players));
             int[] sx = { 13, 14, 12 };
             for (int i = 0; i < n; i++)
-                Chompers.Add(new PacChomper { Id = i, StartX = sx[i], StartY = 23 });
+                Chompers.Add(new PacChomper { StartX = sx[i], StartY = 23 });
             for (int i = 0; i < 4; i++)
                 Ghosts[i] = new PacGhost { Role = (GhostRole)i };
             LoadLevel();
@@ -188,7 +185,7 @@ namespace Arena
             for (int i = 0; i < 4; i++)
             {
                 var g = Ghosts[i];
-                g.X = g.HomeX = hx[i]; g.Y = g.HomeY = hy[i];
+                g.X = hx[i]; g.Y = hy[i];
                 g.Dx = i == 0 ? -1 : 0; g.Dy = 0;
                 g.Mode = i == 0 ? GhostMode.Scatter : GhostMode.House;
                 g.Reverse = false; g.StuckT = 0f;
@@ -570,7 +567,6 @@ namespace Arena
             long bestD = long.MaxValue;
             int tx, ty;
             GhostTarget(g, out tx, out ty);
-            g.TargetX = tx; g.TargetY = ty;
             int open = 0;
             for (int d = 0; d < 4; d++)
             {

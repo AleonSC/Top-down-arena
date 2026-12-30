@@ -51,7 +51,7 @@ namespace Arena
 
         public const float BbGuardGap = 12f;                                   // the plate's distance outside your body
         public const float BbGuardHalf = MathX.Pi / 2f, BbSwingHalf = 75f * MathX.Pi / 180f, BbBraceHalf = 110f * MathX.Pi / 180f;
-        public const float BraceSlow = 0.38f, BbLockout = 0.35f, BbBlockSoundGap = 0.08f;
+        public const float BraceSlow = 0.38f, BbBlockSoundGap = 0.08f;
 
         public const float BbRamMax = 100f, BbRamShot = 7f, BbRamBig = 14f, BbRamHold = 4f, BbRamDrain = 12f;
         public const int BbStoredMax = 16;

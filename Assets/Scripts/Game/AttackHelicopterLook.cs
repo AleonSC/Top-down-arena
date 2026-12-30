@@ -23,10 +23,9 @@ namespace Arena
             public V2 From;  // where it came in from
             public readonly int[] Tgt = new int[2];
             public readonly float[] LockAt = { -9f, -9f }, Gun = new float[2], Barrel = new float[2], Next = new float[2], Flash = new float[2];
-            public int Rounds;
         }
 
-        struct HeliTracer { public V2 From, To; public float Age, Len; public bool Hit; public int Tgt; }
+        struct HeliTracer { public V2 From, To; public float Age, Len; public bool Hit; }
         struct HeliBrass { public V2 Pos, Vel; public float Z, Vz, Age, Spin, Landed; }
 
         readonly Dictionary<int, HeliVis> heliVis = new Dictionary<int, HeliVis>();
@@ -197,9 +196,8 @@ namespace Arena
                     v.Next[g] += 1f / Game.HeliRate;
                     V2 muzzle = m + V2.FromAngle(v.Gun[g]) * (20f * HeliK(v));
                     V2 to = e.Disp + new V2(Rnd(-0.7f, 0.7f), Rnd(-0.7f, 0.7f)) * e.Radius;
-                    heliTracers.Add(new HeliTracer { From = muzzle, To = to, Len = (to - muzzle).Length, Tgt = e.Id });
+                    heliTracers.Add(new HeliTracer { From = muzzle, To = to, Len = (to - muzzle).Length });
                     v.Flash[g] = 0.05f;
-                    v.Rounds++;
                     if (Juicy)
                     {
                         V2 side = V2.FromAngle(v.Ang).Orthogonal() * (g == 0 && guns == 2 ? -1f : 1f);

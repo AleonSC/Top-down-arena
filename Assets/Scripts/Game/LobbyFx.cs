@@ -9,7 +9,7 @@ namespace Arena
     /// Look: the Lobby FX Lab mockup's "Holo boot". Reduced effects or Visual effects off: callers skip it.
     public static class HoloBoot
     {
-        public const float Wipe = 0.42f, Flicker = 0.18f, Len = Wipe + Flicker;
+        public const float Wipe = 0.42f, Flicker = 0.18f;
 
         /// How much of the box shows, 0..1 from the top, `e` seconds into its boot over `wipe` seconds.
         public static float Reveal(float e, float wipe = Wipe)

@@ -451,9 +451,6 @@ namespace Arena
         /// lack it: the shown cell's contents in that slot, as they lie in the room, turned into each cell's own frame, each thing that would
         /// land in that cell's walls or pits moved to the nearest free spot (`CellSets.FitInto`: `moved`; `stuck` found none and stays put,
         /// `VariantProblems` flags it). Copies by index in `CellLayouts.All`.
-        public static Dictionary<int, CellLayout> SpreadVariant(RoomDesign d, IList<RoomPick> shown, int tier, int v)
-            => SpreadVariant(d, shown, tier, v, out _, out _);
-
         public static Dictionary<int, CellLayout> SpreadVariant(RoomDesign d, IList<RoomPick> shown, int tier, int v, out int moved, out int stuck)
         {
             moved = stuck = 0;

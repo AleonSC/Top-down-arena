@@ -83,8 +83,7 @@ static partial class Program
         Check(Upgrades.Count(friend.Taken, fm) == 1 && friend.Vectors == 300 - g.Priced(Game.ModPrices[0]) && cg.Players[2].Vectors == friend.Vectors, "the friend buys a mod too, and sees their gold drop");
 
         // No guaranteed card: the Arms Dealer card comes only from the drop tables, like the other service cards.
-        Check(typeof(Game).GetMethod("GuaranteeArmsCard", flags) == null && Expansion.ServiceCards.Contains(PieceCard.Arms)
-              && Enumerable.Range(0, 2000).Any(i => Expansion.GridDropCard(new DetRandom(i * 37 + 1), 10) == PieceCard.Arms), "the Arms Dealer card is a normal drop, never dealt each boss cycle");
+        Check(typeof(Game).GetMethod("GuaranteeArmsCard", flags) == null && Expansion.ServiceCards.Contains(PieceCard.Arms), "the Arms Dealer card is an ordinary service card, never dealt each boss cycle");
 
         // The Medic (Medic.cs): heals and revive tokens, only in its room, and nothing else.
         V2 medicAt = play(PieceCard.Medic);

@@ -13,7 +13,7 @@ namespace Arena
     {
         class GolemVis
         {
-            public float Frac = 1f, HitAt = -9f, Born, Aim;
+            public float Frac = 1f, HitAt = -9f, Born;
             public V2 Pos;
         }
 
@@ -25,7 +25,7 @@ namespace Arena
         const float GwRise = 0.7f, GwRubbleLife = 2.4f;
         static readonly V2[] GwTorso = new V2[10], GwTmp = new V2[10];
 
-        struct GolemRubble { public V2 Pos; public float At, Aim; public int Seed; }
+        struct GolemRubble { public V2 Pos; public float At; public int Seed; }
 
         void ClearGolemWallLook() { golemVis.Clear(); golemRubble.Clear(); }
 
@@ -74,7 +74,7 @@ namespace Arena
                 golemVis.Remove(id);
                 if (!Juicy)
                     continue;
-                golemRubble.Add(new GolemRubble { Pos = v.Pos, At = t, Aim = v.Aim, Seed = id });
+                golemRubble.Add(new GolemRubble { Pos = v.Pos, At = t, Seed = id });
                 Sparks(v.Pos, GwEmber, 10, 220f, 0.6f, 2.6f);
                 Sparks(v.Pos, GwDust, 8, 150f, 0.7f, 3.4f);
                 Ring(v.Pos, 54f, 0.35f, GwHot);
@@ -127,7 +127,6 @@ namespace Arena
             }
             v.Frac = frac;
             v.Pos = m.Disp;
-            v.Aim = m.Aim;
 
             float age = t - v.Born, rise = GwEase(age / GwRise);
             float hit = Mathf.Clamp01(1f - (t - v.HitAt) / 0.14f), dmg = 1f - frac;
