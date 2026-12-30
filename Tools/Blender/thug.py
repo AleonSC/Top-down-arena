@@ -303,7 +303,40 @@ def rush(u):
     p['lean'] = 0.98; p['hips'] = (0.4, -0.16 * math.cos(a), 0); p['yaw'] = 0.1 * math.cos(a); p['head'] = (0.3, 0); p['chain'] = (-1.3, 0.3 * math.sin(a)); return p
 
 
-CLIPS = [('Idle', idle, 8, True), ('Walk', walk, 16, True), ('Wind', wind, 8, False), ('Jab', jab, 7, False), ('Brace', brace, 6, False), ('Rush', rush, 10, True)]  # name, pose(0-1), frames, loops
+def keys(*ks):  # (u, pose), ... eased between
+    def f(u):
+        if u <= ks[0][0]: return ks[0][1]
+        for (a, p), (b, q) in zip(ks, ks[1:]):
+            if u <= b: return blend(p, q, smooth(a, b, u))
+        return ks[-1][1]
+    return f
+
+
+def P(**k): return dict(STAND, **k)
+
+
+FT = [(-7, 1.5, 0, 0.3), (6, -1, 0, 0)]
+OUT = [(0, 1, -0.4), (0, -1, -0.4)]
+
+
+# a throw: down for him, up over its head, thrown
+GR = P(root=(2, 0, -6.6), hips=(0.5, 0, 0), lean=1.12, head=(0.1, 0), fists=[(27, 11, 12), (27, -11, 12)], elbows=[(-0.3, 1, 0.2), (-0.3, -1, 0.2)], backs=[(1, 0.6, 0.2), (1, -0.6, 0.2)], feet=[(-5, 3, 0, 0), (4, -3, 0, 0)])
+HU = P(root=(-1, 0, -2.2), hips=(0, 0, 0), lean=0.02, head=(-0.12, 0), fists=[(1, 14, 59), (1, -14, 59)], elbows=[(-0.2, 1, 0), (-0.2, -1, 0)], backs=[(-0.4, 0.2, -1), (-0.4, -0.2, -1)], feet=[(-3, 3, 0, 0), (4, -3, 0, 0)])
+CK = P(root=(-4.5, 0, -3), hips=(-0.15, 0, 0), lean=-0.34, head=(0.1, 0), fists=[(-16, 13, 53), (-16, -13, 53)], elbows=[(-0.2, 1, 0), (-0.2, -1, 0)], backs=[(-0.4, 0.2, -1), (-0.4, -0.2, -1)], feet=[(-8, 3, 0, 0.3), (5, -3, 0, 0)])
+TH = P(root=(6, 0, -3), hips=(0.25, 0, 0), lean=0.7, head=(0, 0), fists=[(33, 12, 38), (33, -12, 38)], elbows=[(0, 1, -0.2), (0, -1, -0.2)], backs=[(0.3, 0.2, 1), (0.3, -0.2, 1)], feet=[(-9, 2, 0, 0.75), (8, -2, 0, 0)])
+FO = P(root=(6, 0, -4), hips=(0.3, 0, 0), lean=0.95, head=(-0.2, 0), fists=[(26, 14, 16), (26, -14, 16)], elbows=[(-0.2, 1, 0), (-0.2, -1, 0)], backs=[(1, 0.4, 0.3), (1, -0.4, 0.3)], feet=[(-9, 2, 0, 0.6), (8, -2, 0, 0)])
+heft = keys((0, STAND), (0.35, GR), (0.5, GR), (1, HU))
+def aloft(u): p = dict(HU); b = math.sin(math.tau * u); p['root'] = (-1, 1.0 * b, -2.4 + 0.4 * math.cos(2 * math.tau * u)); p['fists'] = [(1, 14, 59 + 0.8 * b), (1, -14, 59 - 0.8 * b)]; return p
+toss = keys((0, HU), (0.32, CK), (0.42, CK), (0.54, TH), (0.72, FO), (1, blend(FO, STAND, 0.5)))
+# into a wall: thrown back off it, then swaying on its feet
+C0 = P(root=(5, 0, -2), hips=(0, 0, 0), lean=0.3, head=(-0.5, 0), fists=[(16, 21, 40), (16, -21, 40)], elbows=OUT, feet=FT, plate=1.0)
+C1 = P(root=(-8, 0, -4), hips=(-0.35, 0.1, 0), lean=-0.5, yaw=0.2, roll=0.15, head=(-0.5, 0.2), fists=[(4, 34, 36), (6, -34, 42)], elbows=[(-0.3, 1, -0.6), (-0.3, -1, -0.6)], feet=[(-12, 2, 0, 0), (2, -2, 3, -0.4)])
+crash = keys((0, C0), (0.25, C0), (0.7, C1), (1, P(root=(-3, 0, -3), lean=0.62, head=(0.4, 0.2), fists=[(8, 21, 10), (11, -20, 9)], feet=[(-6, 3, 0, 0), (2, -3, 0, 0)])))
+def daze(u):
+    a = math.tau * u; s, c = math.sin(a), math.cos(a); return P(root=(-2 + 1.4 * c, 2.2 * s, -3.4), hips=(0.12, 0.1 * s, 0.05 * s), lean=0.6 + 0.12 * c, yaw=0.18 * s, roll=0.16 * s, head=(0.3 + 0.12 * c, 0.3 * s), fists=[(9 + 2 * c, 20 + 2 * s, 10), (9 - 2 * c, -20 + 2 * s, 10)], feet=[(-4, 3, 0, 0), (2, -3, 0, 0)])
+
+CLIPS = [('Idle', idle, 8, True), ('Walk', walk, 16, True), ('Wind', wind, 8, False), ('Jab', jab, 7, False), ('Brace', brace, 6, False), ('Rush', rush, 10, True),
+         ('Heft', heft, 14, False), ('Aloft', aloft, 10, True), ('Toss', toss, 20, False), ('Crash', crash, 12, False), ('Daze', daze, 16, True)]  # name, pose(0-1), frames, loops
 
 
 if __name__ == '__main__': make('Thug', BONES, build, CLIPS, pose)

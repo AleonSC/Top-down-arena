@@ -756,7 +756,7 @@ namespace Arena
             }
             foreach (var e in AllFoes(by: b.Owner))  // (with PvP on, the other players too: Pvp.cs)
             {
-                if (e.Id == b.LastHit || e.Id == b.PrevHit || DevourUnder(e) || GutwormUnder(e) || FangBit(b, e))
+                if (e.Id == b.LastHit || e.Id == b.PrevHit || DevourUnder(e) || GutwormUnder(e) || HeldUp(e) || FangBit(b, e))
                     continue;  // (the Devourer underground: shots pass over it; a Dragon Fang over what it has bitten: DragonFang.cs)
                 float r = e.Radius + b.Radius;
                 if (b.Pos.DistanceSq(e.Pos) < r * r)
@@ -1324,8 +1324,8 @@ namespace Arena
                 return;  // immune until its twin is brought down to match
             if (ShardPassesHit(e, dmg, attacker))
                 return;  // a Singularity shard: the core takes it (Singularity.cs)
-            if (BossImmune(e) || (SingImmune(e) && !shardPass) || GutwormUnder(e))
-                return;  // a boss changing phase, the Queen up in a dive, the Singularity split, the Lich guarded
+            if (BossImmune(e) || (SingImmune(e) && !shardPass) || GutwormUnder(e) || HeldUp(e))
+                return;  // a boss changing phase, the Queen up in a dive, the Singularity split, the Lich guarded, a Rioter over a Thug's head (ThugToss.cs)
             if (ColossusDazed(e))
                 dmg *= ColDazeMult;  // it charged into a plate (Colossus.cs)
             if (ColossusBreakHit(e, dmg))
@@ -1344,8 +1344,7 @@ namespace Arena
                 dmg *= RiotBrokenMult;  // its shield's gone (WardenFaction.cs)
             if (SoldierCharging(e))
                 dmg *= SoldierArmor;  // a charging Soldier's armour (HiveBees.cs)
-            if (ThugArmored(e))
-                dmg *= ChargeArmor;  // a Thug braced for its charge (ThugPunch.cs)
+            dmg *= ThugHitMult(e);  // a Thug: braced for its charge, dazed on a wall, tougher the more it's hurt (ThugPunch.cs)
             if (e.Type == EnemyType.RiotCaptain && e.Phase == CapDazed)
                 dmg *= CaptainDazedMult;  // ran into a wall (RiotCaptain.cs)
             if (WardenExposed(e))

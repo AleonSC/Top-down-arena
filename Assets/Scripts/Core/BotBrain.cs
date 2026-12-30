@@ -1037,6 +1037,8 @@ namespace Arena
                     if (along > -e.Radius && along < CaptainDash * CaptainDashTime + e.Radius && across < e.Radius + hitR + 30f)
                         d += w * 3f;
                 }
+                else if (e.Type == EnemyType.Thug)
+                    d += w * ThugBotDanger(e, p, t, hitR);  // its throw's ring, its charge's line (ThugToss.cs)
                 else if (IsWallKin(e.Type) && (RiotState(e) == RiotWinding || RiotState(e) == RiotLunging))
                 {
                     // A Riot Shield about to bash: get out from in front of the shield (WardenFaction.cs).

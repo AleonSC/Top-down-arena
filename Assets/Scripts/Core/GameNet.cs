@@ -1262,8 +1262,10 @@ namespace Arena
                 SyncStomper(s, e);   // QuarryFaction.cs
             else if (kind == EnemyType.Driller || kind == EnemyType.Geomancer)
                 SyncCrack(s, e);     // QuarryFaction.cs
-            else if (kind == EnemyType.Butcher || kind == EnemyType.Gulper || kind == EnemyType.Gnawling || kind == EnemyType.Gutworm || kind == EnemyType.Guard || kind == EnemyType.Thug)
-                SyncLarder(s, e);    // LarderFaction.cs (a Guard's swing: GuardSwing.cs, a Thug's punch: ThugPunch.cs)
+            else if (kind == EnemyType.Butcher || kind == EnemyType.Gulper || kind == EnemyType.Gnawling || kind == EnemyType.Gutworm || kind == EnemyType.Guard)
+                SyncLarder(s, e);    // LarderFaction.cs (a Guard's swing: GuardSwing.cs)
+            else if (kind == EnemyType.Thug)
+                SyncThug(s, e);      // ThugToss.cs: its punch, charge and throw
             else if (kind == EnemyType.IronBall)
                 SyncIronBall(s, e);    // WardenBall.cs: its age, whose it is
             else if (IsNonShooter(kind))

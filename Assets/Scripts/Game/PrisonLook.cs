@@ -69,7 +69,10 @@ namespace Arena
                 V2 pos = e.Disp;
                 if (e.LarderStage >= Game.ThugAiming)
                 {
-                    DrawThugCharge(e, pos, t);
+                    if (Game.ThugBracing(e))
+                        DrawThugCharge(e, pos, t);
+                    else
+                        DrawThugRing(e, t);  // where the Rioter it throws will land (Views/Models/ThugMoves.cs)
                     continue;
                 }
                 float half = Game.PunchHalf, R = Game.PunchReach, jab = Game.PunchJabT(e);
