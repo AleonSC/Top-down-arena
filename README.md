@@ -23,7 +23,7 @@ New to the code? Read [`HANDOFF.md`](HANDOFF.md) for the architecture, tools, te
 2. In Unity Hub: **Add → Add project from disk** and pick this folder. If Hub says the exact
    editor version isn't installed, pick any Unity 6 version you have.
 3. When it finishes importing, press **Play**. (The project creates `Assets/Scenes/Main.unity`
-   for you the first time it opens.)
+   for you the first time it opens. If it asks to restart Unity, say yes: that turns the keyboard and mouse on for the game.)
 4. Commit the `.meta` files Unity generates on first import; Unity needs them to keep
    references stable.
 

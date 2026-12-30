@@ -17,6 +17,7 @@ namespace Arena.EditorTools
         static ArenaEditor()
         {
             EditorApplication.delayCall += EnsureSetup;
+            EditorApplication.delayCall += EnsureInput;
         }
 
         static void EnsureSetup()
@@ -47,6 +48,31 @@ namespace Arena.EditorTools
                 PlayerSettings.colorSpace = ColorSpace.Gamma;
                 Debug.Log("Arena: switched the colour space to Gamma so colours, glows and fades look as designed (it was " + "Linear).");
             }
+        }
+
+        /// The game reads keys and the mouse with UnityEngine.Input, which throws on every read when Active Input Handling is
+        /// "Input System Package (New)" (a new Unity 6 project's default, and what installing that package offers to pick).
+        /// Then it's set to Both, which Unity only takes up when it restarts.
+        static void EnsureInput()
+        {
+            const int newOnly = 1, both = 2;  // (0 is the old Input Manager alone)
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+                return;
+            var assets = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset");
+            if (assets.Length == 0)
+                return;
+            var settings = new SerializedObject(assets[0]);
+            var handler = settings.FindProperty("activeInputHandler");  // (PlayerSettings has no public member for it)
+            if (handler == null || handler.intValue != newOnly)
+                return;
+            handler.intValue = both;
+            settings.ApplyModifiedProperties();
+            AssetDatabase.SaveAssets();
+            Debug.LogWarning("Arena: switched Active Input Handling to Both, since the game reads keys and the mouse the old way. Restart Unity for it to take effect.");
+            if (!Application.isBatchMode
+                && EditorUtility.DisplayDialog("Restart Unity", "Keys and the mouse were switched off for this game in Player Settings. That's fixed now, but Unity has to restart for it to take effect.", "Restart now", "Later")
+                && EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+                EditorApplication.OpenProject(Directory.GetCurrentDirectory());
         }
 
         [MenuItem("Arena/Build Windows Game")]
