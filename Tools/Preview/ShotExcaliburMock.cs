@@ -87,7 +87,8 @@ namespace Arena
         public Action<ArenaApp, bool> Fx = (a, glow) => { }; public Action<ArenaApp> Floor = a => { };
         public List<Loose> Swords = new List<Loose>();
         /// A sword nobody holds, from From to To: its grip's end, the way it points, the way its flat faces; Ghost: made of light.
-        public sealed class Loose { public float From, To = 99f, Size = 1f, Cut = -99f, Alpha = 1f; public Func<float, Vector3> At, Way, Flat = t => Vector3.forward; public bool Ghost; }
+        public sealed class Loose { public float From, To = 99f, Size = 1f, Cut = -99f, Alpha = 1f; public Func<float, Vector3> At, Way, Under;  // (Under: who stands on it, so it's drawn before them)
+            public Func<float, Vector3> Flat = t => Vector3.forward; public bool Ghost; }
 
         public sealed class Foe
         {
@@ -234,7 +235,7 @@ namespace Arena
                         m.Base = way; m.Bare = t => t > 0.2f && t < got; m.Spread = t => t < 0.2f || t > got ? 4.5f : Mathf.Lerp(4.5f, 22f, S(t, 0.2f, 0.34f) * (1f - S(t, 1.9f, got)));
                         Func<float, V2> head = t => { Vector3 d = way(Mathf.Min(off, t + 0.03f)) - way(Mathf.Min(off, t + 0.03f) - 0.06f); d.x = Mathf.Max(d.x, 8f); return new V2(d.x, d.y).Normalized(); };
                         Func<float, float> bank = t => 0.5f * Mathf.Cos(MathX.Tau * L(t, on, off) + 1.57f);
-                        m.Swords.Add(new ExcalMock.Loose { From = 0.2f, To = off, At = t => { V2 d = head(t); float k = S(t, 0.2f, 0.32f); return way(t) + V(-92f * d.X * k + 14f * (1f - k), -92f * d.Y * k, Mathf.Lerp(26f, 7f, k)); }, Way = t => { V2 d = head(t); return V(d.X, d.Y, 0.045f + 0.3f * S(t, off - 0.08f, off)); }, Flat = t => { V2 d = head(t); float b = bank(t); return V(d.Y * b, -d.X * b, 1f); } });
+                        m.Swords.Add(new ExcalMock.Loose { From = 0.2f, To = off, Under = way, At = t => { V2 d = head(t); float k = S(t, 0.2f, 0.32f); return way(t) + V(-92f * d.X * k + 14f * (1f - k), -92f * d.Y * k, Mathf.Lerp(26f, 7f, k)); }, Way = t => { V2 d = head(t); return V(d.X, d.Y, 0.045f + 0.3f * S(t, off - 0.08f, off)); }, Flat = t => { V2 d = head(t); float b = bank(t); return V(d.Y * b, -d.X * b, 1f); } });
                         m.Swords.Add(new ExcalMock.Loose { From = off, To = got, At = t => { float k = L(t, off, got), g = (0.3f + k * (MathX.Tau + 1.25f)); Vector3 mid = Vector3.Lerp(way(off) + V(0f, 0f, 26f), way(got) + V(0f, 0f, 176f), KnOut(k)); return mid - V(Mathf.Cos(g), 0f, Mathf.Sin(g)) * (92f * (1f - 0.1f * k)); }, Way = t => { float k = L(t, off, got), g = (0.3f + k * (MathX.Tau + 1.25f)); return V(Mathf.Cos(g), 0f, Mathf.Sin(g)); }, Flat = t => V(0f, 1f) });
                         Stand(m, 142f, 40f, 150f, 78f, 196f, 58f, 206f, 14f, 258f, 6f, 282f, -44f, 306f, -82f, 340f, -50f, 366f, -18f, 566f, -26f, 574f, 20f, 612f, -4f, 520f, 40f, 526f, -58f);
                         foreach (var f in m.Foes) { if (f.Stand.x > 500f) continue; float t = on; while (t < off) { V2 d = head(t); Vector3 tip = way(t) + V(d.X, d.Y) * 78f; if (tip.x > f.Stand.x - 8f) break; t += 0.004f; } V2 h = head(t); float side = Mathf.Sign((f.Stand.y - way(t).y - h.Y * 78f) * h.X + 0.01f); m.Knock(f, t, V(30f, side * 46f), 56f, 0.7f, 0.5f); m.Hits.Add(H(t, f.Stand.x - 6f, f.Stand.y, 1f, side * 0.8f, 0.012f, 2.6f)); }
@@ -466,11 +467,12 @@ namespace Arena
             Vector3 at = XkRaw(s.At(XkT)), x = s.Way(XkT).normalized; float size = s.Size, full = size;
             if (s.Cut > -90f && x.z < -0.05f) size = Mathf.Min(size, ((at.z - s.Cut) / -x.z - XkRoot * full) / (XkLong - XkRoot));
             if (s.Cut > -90f && at.z + 24f * x.z < s.Cut) return;  // (all of it under)
+            V2 o = new V2(at.x, at.y); if (s.Under != null) { Vector3 q = XkRaw(s.Under(XkT)); o = new V2(q.x, q.y - 4f); }
             PvFloor();
-            if (!MsThingBegin(KwThings + 3000000 + n * 977 + Time.frameCount % 7 * 100003, new V2(at.x, at.y), 0f, 1f, XkGold, 195f, Time.frameCount, s.Ghost ? 0.82f : 1f, s.Ghost ? 0.25f : 0f, at.z)) return;
+            if (!MsThingBegin(KwThings + 3000000 + n * 977 + Time.frameCount % 7 * 100003, o, 0f, 1f, XkGold, 195f, Time.frameCount, s.Ghost ? 0.82f : 1f, s.Ghost ? 0.25f : 0f, at.z)) return;
             if (BmAb("Excalibur"))
             {
-                Vector3 flat = s.Flat(XkT); var b = BmBone.Along(Vector3.zero, new Vector3(x.x, -x.y, x.z), new Vector3(flat.x, -flat.y, flat.z));  // (the model's y is to its left)
+                Vector3 flat = s.Flat(XkT); var b = BmBone.Along(new Vector3(at.x - o.X, o.Y - at.y, 0f), new Vector3(x.x, -x.y, x.z), new Vector3(flat.x, -flat.y, flat.z));  // (the model's y is to its left)
                 if (s.Ghost) bmHot = new Rgba(1f, 0.93f, 0.62f, 0.55f);
                 BmHang("hilt", b, 0f, full); if (size > 0.02f) { b.O += b.X * (XkRoot * (full - size)); BmHang("blade", b, 0f, full, size / full); }
                 bmHot = default(Rgba);
@@ -603,7 +605,7 @@ namespace Arena
                 {
                     V2 p = c + s * (e * (9f + 74f * KnUp(v))); float z = 3f + 150f * a - 330f * a * a; if (z < 0f) continue;
                     if (glow) { if (i % 2 == 0) EfPuff(p, z, 15f, XkGold.WithAlpha(0.32f * (1f - v))); continue; }
-                    EfPuff(p, z, 7f + 9f * v, XkHoly.WithAlpha(0.5f * (1f - v))); V2 q = c + s * (e * (6f + 48f * KnUp(v))); EfBar(new Vector3(q.X, q.Y, Mathf.Max(1f, z * 0.45f)), new Vector3(p.X, p.Y, z + 5f), 7f * (1f - v), 1f, XkGold.WithAlpha(0.6f * (1f - v)), XkHoly.WithAlpha(0.9f * (1f - v)));
+                    EfPuff(p, z, 7f + 9f * v, XkHoly.WithAlpha(0.5f * (1f - v))); V2 q = c + s * (e * (6f + 48f * KnUp(v))); EfBar(new Vector3(q.X, q.Y, Mathf.Max(1f, z * 0.45f)), new Vector3(p.X, p.Y, z + 5f), 7f * (1f - v), 1f, XkGold.WithAlpha(0.3f * (1f - v)), XkHoly.WithAlpha(0.4f * (1f - v)));
                 }
                 EfEnd();
             }
