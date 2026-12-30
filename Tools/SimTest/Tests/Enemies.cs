@@ -322,8 +322,9 @@ static partial class Program
                         break;
                 }
                 if (++frame % 60 == 0)
-                {
                     for (int k = 0; k < 5; k++) { Nap(2); s[1].Poll(); }
+                if (frame % 10 == 0)
+                {
                     int g = Ghosts(s);
                     if (g > 0)
                         foreach (var b in s[1].Game.Bullets.Values)

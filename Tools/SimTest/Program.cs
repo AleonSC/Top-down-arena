@@ -192,16 +192,31 @@ static partial class Program
         return ghosts;
     }
 
-    /// A client bullet the host doesn't have, unless the client drops it itself on its next tick: it leaves the arena
-    /// (MoveBullets' edge, 40 px out on an open arena) or runs out of life, which the host, a tick ahead, has already seen.
+    /// How far a client's copy of a shot can honestly trail the host's, in ticks. Each game flies its own copy, and nobody
+    /// is told when one leaves the arena or runs out of life. The copies drift a little: a slow zone (the Bubble) follows a
+    /// player who's a step elsewhere on the other screen, a perfect parry's slowdown starts a tick later, and the measured
+    /// (real time) ping moves new shots on. 132 late copies over 8 wave 30 fights at pings of 0-50 ms: 127 went after one
+    /// tick, the last after 3.
+    const int GhostTrail = 4;
+
+    /// A client bullet the host doesn't have, unless the client is about to drop it itself (GhostTrail): it leaves the
+    /// arena (MoveBullets' edge, 40 px out on an open arena) or runs out of life, which the host has already seen. One that
+    /// flies on in the arena was stopped on the host without a word to the client: a real ghost.
     static bool IsGhost(Session[] s, Bullet b)
     {
-        if (s[0].Game.Bullets.ContainsKey(b.Id) || b.Life <= Dt)
+        if (s[0].Game.Bullets.ContainsKey(b.Id) || b.Life <= Dt * GhostTrail)
             return false;
         var g = s[1].Game;
         float m = g.Walled ? 0f : 40f;
-        V2 n = b.Pos + b.Vel * Dt, lo = g.ArenaMin, hi = g.ArenaMax;
-        return !(n.X < lo.X - m || n.Y < lo.Y - m || n.X > hi.X + m || n.Y > hi.Y + m);
+        V2 n = b.Pos, v = b.Vel, lo = g.ArenaMin, hi = g.ArenaMax;
+        for (int i = 0; i < GhostTrail; i++)
+        {
+            v = v.Rotated(b.AngVel * Dt);
+            n += v * Dt;
+            if (n.X < lo.X - m || n.Y < lo.Y - m || n.X > hi.X + m || n.Y > hi.Y + m)
+                return false;
+        }
+        return true;
     }
 
     static bool BossAlive(Session s)
