@@ -412,18 +412,19 @@ static partial class Shot {
       portal = (Enemy)spawn.Invoke(g, new object[] { EnemyType.SpawnPortal, c, 0f, 0, false }); portal.Radius = portal.Def.Radius * SpawnPortals.SquadScale;
       foreach (var ty in new[] { EnemyType.Brute, EnemyType.Grunt, EnemyType.Grunt }) squad.Add((Enemy)spawn.Invoke(g, new object[] { ty, new V2(-9000f, -9000f), 0f, 0, false }));
     };
-    // a squad's portal `age` s into `state`; its members come out one every 0.45 s
+    // a squad's portal `age` s into `state`; its members come out one every 0.2 s, through the game's own hop
     Action<string, float, float> pose = (state, age, deg) => {
       float face = deg * 0.017453292f; V2 fwd = V2.FromAngle(face);
       if (portal != null) {
         portal.Pos = portal.Disp = c; portal.Facing = face; portal.SpawnT = 0f; portal.Spawning = false; portal.Hp = portal.MaxHp;
         portal.Phase = state == "load" ? SpawnPortals.SquadOpening : state == "out" ? SpawnPortals.SquadEmitting : SpawnPortals.Closing;
         if (portal.Phase != was) { was = portal.Phase; since = Time.time - age; }
+        if (state == "shut") { byte ph = portal.Phase; portal.Phase = SpawnPortals.SquadEmitting; ageOf.Invoke(app, new object[] { portal }); portal.Phase = ph; }  // (known as a squad's)
         float keep = Time.time; Time.time = since; ageOf.Invoke(app, new object[] { portal }); Time.time = keep;
-        float outFor = state == "load" ? -1f : state == "out" ? age : 1.75f + age;
+        float outFor = state == "load" ? -1f : state == "out" ? age : 1.1f + age;
         for (int i = 0; i < squad.Count; i++) {
-          float k = outFor - 0.15f - 0.45f * i; var s = squad[i]; s.SpawnT = 0f; s.Spawning = false; s.Hp = s.MaxHp; s.Facing = face;
-          s.Pos = s.Disp = k < 0f ? new V2(-9000f, -9000f) : c + fwd * (24f + 85f * k) + fwd.Orthogonal() * ((i - 1) * 16f * Mathf.Clamp01(k));
+          float k = outFor - 0.05f - SpawnPortals.SquadEmitEvery * i, hop = SpawnPortals.SquadHop; var s = squad[i]; s.SpawnT = k < 0f ? 0f : Mathf.Max(0f, hop - k); s.Spawning = s.SpawnT > 0f; s.Hp = s.MaxHp; s.Facing = face;
+          s.Pos = s.Disp = k < 0f ? new V2(-9000f, -9000f) : c + fwd * (SpawnPortals.SquadLand + 85f * Mathf.Max(0f, k - hop)) + fwd.Orthogonal() * ((i - 1) * 28f);
         }
         me0.Pos = me0.Disp = c + new V2(-150f, 74f); me0.Aim = (c - me0.Pos).Angle; g.State = MatchState.Fighting;
         return;
@@ -443,7 +444,7 @@ static partial class Shot {
     if (shots != null)
       foreach (var s in shots.Split(',')) {
         var q = s.Split(':'); set2(q[0], q[1]); float k = F1(q[3]), deg = q.Length > 4 ? F1(q[4]) : 65f, zoom = q.Length > 5 ? F1(q[5]) : q[0] == "squad" ? 3.6f : 3f;
-        float age = q[2] == "load" ? k * SpawnPortals.SquadOpenTime : q[2] == "out" ? k * 1.75f : q[2] == "shut" ? k * SpawnPortals.CloseTime : q[2] == "gather" || q[2] == "seal" ? k : k * 4f;
+        float age = q[2] == "load" ? k * SpawnPortals.SquadOpenTime : q[2] == "out" ? k * 1.1f : q[2] == "shut" ? k * SpawnPortals.CloseTime : q[2] == "gather" || q[2] == "seal" ? k : k * 4f;
         for (int i = 0; i < 4; i++) { tick(1f / 30f); if (q[0] == "squad") { was = 255; ((System.Collections.IDictionary)typeof(ArenaApp).GetField("portalSeen", f2).GetValue(app)).Clear(); } pose(q[2], age, deg); cam(zoom, q[0] == "squad" ? -20f : -34f); if (q[2] == "seal") { portal.Pos = portal.Disp = new V2(-9000f, -9000f); g.Effects.Add(new Effect { Kind = FxKind.PortalSeal, Pos = c, Color = Game.SquadWarnColor, Radius = portal.Radius, Dur = SpawnPortals.SealFx, T = SpawnPortals.SealFx * k }); } if (q[2] == "load" && k == 0.5f) portal.Hp = portal.MaxHp * 0.6f; if (i < 3) unseen(frame); }
         GpuRecord(name + "-" + (n++).ToString("0000"), true, frame); GL.Tris.Clear(); GUI.Log.Clear();
       }
@@ -451,7 +452,7 @@ static partial class Shot {
       var q = clip.Split(':'); set2(q[0], q[1]); int fps = int.Parse(q[2]); float dt = 1f / fps, deg = q.Length > 3 ? F1(q[3]) : 65f, zoom = q.Length > 4 ? F1(q[4]) : q[0] == "squad" ? 3.4f : 3f; bool sq = q[0] == "squad"; float all = sq ? 4.6f : 6f;
       for (float t = -4 * dt; t < all; t += dt) {
         tick(dt); float at = Mathf.Max(0f, t), a = at - 0.3f;
-        if (sq) { if (a < SpawnPortals.SquadOpenTime) pose("load", Mathf.Max(0f, a), deg); else if (a < SpawnPortals.SquadOpenTime + 1.75f) pose("out", a - SpawnPortals.SquadOpenTime, deg); else if (a < SpawnPortals.SquadOpenTime + 1.75f + SpawnPortals.CloseTime) pose("shut", a - SpawnPortals.SquadOpenTime - 1.75f, deg); else if (portal != null && portal.Hp > 0f) { g.Enemies.Remove(portal.Id); } }
+        if (sq) { if (a < SpawnPortals.SquadOpenTime) pose("load", Mathf.Max(0f, a), deg); else if (a < SpawnPortals.SquadOpenTime + 1.1f) pose("out", a - SpawnPortals.SquadOpenTime, deg); else if (a < SpawnPortals.SquadOpenTime + 1.1f + SpawnPortals.CloseTime) pose("shut", a - SpawnPortals.SquadOpenTime - 1.1f, deg); else if (portal != null && portal.Hp > 0f) { g.Enemies.Remove(portal.Id); } }
         else if (at < 1.1f) pose("locked", 5f + at, 0f); else if (at < 3.1f) { pose("open", at - 1.1f, 0f); float k = Mathf.Clamp01((at - 2.1f) / 1f); me0.Pos = me0.Disp = V2.Lerp(c + new V2(-150f, 70f), c + new V2(-8f, 14f), k); if (k > 0f) me0.Aim = -0.5f; } else pose("gather", Mathf.Min(1f, (at - 3.1f) / 2.6f), 0f);  // (its 5 s run in 2.6)
         cam(zoom, q[0] == "squad" ? -20f : -34f);
         while (System.IO.Directory.GetFiles(".", name + "-*.gpu").Length > 10) System.Threading.Thread.Sleep(10);

@@ -93,6 +93,68 @@ static partial class Program
         Check(g.Enemies.Values.Count(e => e.Type == EnemyType.Grunt) == 0 && g.PortalCargoCount() == 0, "the burst inside a sealed portal is cancelled");
         Check(g.Score - scoreBefore >= 5 * SpawnPortals.SealScore, "sealing it pays out for each enemy it held");
 
+        // A squad's portal: its members hover out over the hatch's petals and come down in front of it, out of reach till they land.
+        Run(s, dt, 60, () => g.State == MatchState.Fighting);  // (mid-wave, as above)
+        g.Enemies.Clear();
+        ((List<EnemyType>)queueField.GetValue(g)).Clear();
+        g.Effects.Clear();
+        var hatchOf = typeof(Game).GetMethod("OpenSquadPortalAt", flags);
+        Func<V2, int, Enemy> hatch = (spot, n) => (Enemy)hatchOf.Invoke(g, new object[] { spot, Enumerable.Repeat(EnemyType.Grunt, n).ToList(), 900, 0, 1 });
+        p = hatch(new V2(900f, 450f), 3);
+        p.Hp = p.MaxHp = 1e6f;  // (the players shoot at it)
+        V2 way = V2.FromAngle(p.Facing);
+        float left = -1f, shutAt = -1f, ran = 0f;
+        var landing = new Dictionary<int, V2>();
+        float slid = 0f;
+        bool front = true, clientSpawning = false;
+        Run(s, dt, SpawnPortals.Appear + SpawnPortals.SquadOpenTime + 2f * SpawnPortals.SquadHop + SpawnPortals.SquadLinger, null, () =>
+        {
+            ran += dt;
+            foreach (var e in g.Enemies.Values)
+            {
+                if (e.Type != EnemyType.Grunt || e.SquadId != 900)
+                    continue;
+                if (!landing.ContainsKey(e.Id))
+                {
+                    landing[e.Id] = e.Pos;
+                    float out_ = (e.Pos - p.Pos).Dot(way);
+                    front &= out_ > SpawnPortals.SquadLand - 41f && out_ < SpawnPortals.SquadLand + 1f;
+                    left = ran;
+                }
+                if (e.SpawnT > 0f)
+                    slid = Math.Max(slid, e.Pos.DistanceTo(landing[e.Id]));
+                Enemy seen;
+                clientSpawning |= s[1].Game.Enemies.TryGetValue(e.Id, out seen) && seen.Spawning && seen.Pos.CloserThan(landing[e.Id], 30f);
+            }
+            if (shutAt < 0f && p.Phase == SpawnPortals.Closing)
+                shutAt = ran;
+        });
+        Check(landing.Count == 3 && front, "a squad's members come down in front of its hatch, clear of the petals (" + landing.Count + " out)");
+        Check(slid < 30f, "each stands where it will land through its hop, but for making room for the next (" + slid.ToString("0") + " px)");
+        Check(clientSpawning, "the client sees them on their way out, where they will land");
+        Check(shutAt - left > SpawnPortals.SquadLinger - 0.1f, string.Format("the hatch stays open till the last one is over its edge ({0:0.00} s)", shutAt - left));
+
+        // And never into a wall, or with one in between, on every floor plan.
+        int stuck = 0, landed = 0;
+        var landOf = typeof(Game).GetMethod("SquadLanding", flags);
+        for (int li = 0; li < Layouts.Count; li++)
+        {
+            g.DevSetLayout((LayoutId)li);
+            var plan = g.ActiveLayout;
+            for (int k = 0; k < 40; k++)
+            {
+                g.Enemies.Clear();
+                var q = g.OpenPortal(new List<EnemyType> { EnemyType.Grunt });
+                q.Facing = MathX.Tau * k / 40f;
+                V2 lands = (V2)landOf.Invoke(g, new object[] { q, 24f });
+                landed++;
+                if (g.PushOutOfSolids(lands, 23f).DistanceTo(lands) > 0.6f || plan != null && plan.Solids.Any(sd => !(sd.Edge && g.Walled) && Layouts.Inside(sd, (lands + q.Pos) * 0.5f, 0f)))
+                    stuck++;
+            }
+        }
+        Check(stuck == 0, stuck + " of " + landed + " landings in or behind a wall");
+        g.Enemies.Clear();
+
         // A portal never opens clipping into a wall, pillar or the arena edge, on every floor plan.
         int clipped = 0, opened = 0;
         for (int li = 0; li < Layouts.Count; li++)

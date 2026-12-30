@@ -143,6 +143,86 @@ namespace Arena
             msPlain = false;
         }
 
+        // --- Out of the hatch ---------------------------------------------------------------------------------------------
+
+        /// One of a squad on its way out: where the hatch is and since when (a guest isn't sent its spawn timer). Seen: any other enemy spawning in.
+        struct HatchOut { public V2 From; public float Since; public bool Out; }
+        readonly System.Collections.Generic.Dictionary<int, HatchOut> hatchOuts = new System.Collections.Generic.Dictionary<int, HatchOut>();
+        Enemy hopOn;          // the one being drawn now, if it's on its way out; how high, and how much of it is there yet
+        float hopUp, hopIn;
+        const float HopHigh = 58f;
+
+        /// Before enemy `e` is drawn: on its way out of a hatch, up out of the shaft, over the petals and gently down to where it stands, it's drawn there. HopEnd puts it back.
+        V2 HopBegin(Enemy e, float t)
+        {
+            V2 stands = e.Disp;
+            hopOn = null;
+            bool known = hatchOuts.Count > 0 && hatchOuts.TryGetValue(e.Id, out _);
+            if (!game.IsSpawning(e))
+            {
+                if (known)
+                {
+                    if (hatchOuts[e.Id].Out)
+                        HopLand(e);
+                    hatchOuts.Remove(e.Id);
+                }
+                return stands;
+            }
+            if (e.Type == EnemyType.SpawnPortal || e.Def.IsBoss)
+                return stands;
+            if (!known)
+            {
+                if (hatchOuts.Count > 256)
+                    hatchOuts.Clear();
+                hatchOuts[e.Id] = HatchOf(e, t);
+            }
+            var h = hatchOuts[e.Id];
+            if (!h.Out)
+                return stands;
+            float k = Mathf.Clamp01(e.SpawnT > 0f ? 1f - e.SpawnT / SpawnPortals.SquadHop : (t - h.Since) / SpawnPortals.SquadHop);
+            float bob = fxReduced ? 0f : 2.5f * Mathf.Sin(t * 5f + e.Id) * Smooth(k, 0.2f, 0.4f) * (1f - Smooth(k, 0.6f, 0.8f));
+            hopOn = e;
+            hopIn = Smooth(k, 0f, 0.14f);
+            hopUp = HopHigh * Smooth(k, 0f, 0.42f) * (1f - Smooth(k, 0.6f, 1f)) + bob;
+            e.Disp = V2.Lerp(h.From, stands, Smooth(k, 0.28f, 0.8f));
+            GlowDisc(e.Disp, e.Radius * 2.2f, Game.SquadWarnColor, 0.3f * hopUp / HopHigh);  // the light that carries it
+            return stands;
+        }
+
+        void HopEnd(Enemy e, V2 stands)
+        {
+            if (hopOn == e)
+                e.Disp = stands;
+            hopOn = null;
+        }
+
+        /// The open hatch a new enemy came out of: one that lets a squad out, with it standing in front.
+        HatchOut HatchOf(Enemy e, float t)
+        {
+            foreach (var p in game.Enemies.Values)
+            {
+                if (p.Type != EnemyType.SpawnPortal || p.Phase != SpawnPortals.SquadEmitting)
+                    continue;
+                V2 fwd = V2.FromAngle(p.Facing), d = e.Pos - p.Pos;
+                float out_ = d.Dot(fwd), across = Mathf.Abs(d.Dot(fwd.Orthogonal()));
+                if (out_ > 0f && out_ < SpawnPortals.SquadLand + 8f && across < p.Def.Radius * SpawnPortals.SquadScale + 8f)
+                    return new HatchOut { From = p.Disp, Since = t, Out = true };
+            }
+            return default(HatchOut);
+        }
+
+        /// It touches down: a soft ring of dust.
+        void HopLand(Enemy e)
+        {
+            if (FxCalm)
+                return;
+            for (int i = 0; i < 8; i++)
+            {
+                V2 way = V2.FromAngle((i + Rnd(-0.3f, 0.3f)) * MathX.Tau / 8f);
+                AddPart(new Part { Kind = PDust, Pos = e.Disp + way * (e.Radius * 0.7f), Vel = way * (55f * Rnd(0.7f, 1f)), Life = 0.4f * Rnd(0.8f, 1.1f), Max = 0.4f, Size = 5.5f * Rnd(0.75f, 1.15f), Col = DustColor });
+            }
+        }
+
         /// Down the hatch: dark panels, warmer toward the bottom, and strips of light running up between them.
         void DrawHatchShaft(V2 c, float M, float t)
         {
