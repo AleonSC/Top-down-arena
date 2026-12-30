@@ -453,11 +453,13 @@ namespace Arena
                 {
                     if (MysteryWarp(e.Disp, e.Id, e.Def.Radius))  // (a mystery room just opened: its enemies warp in last, MysteryDoorLook.cs)
                         continue;
+                    V2 stands = HopBegin(e, t);  // (hovering out of a squad's hatch: FloorShaftLook.cs)
                     PvAloft(LiftOf(e));  // (the 3D view: thrown in the air, LaunchLook.cs)
                     PvStandEnemy(e);  // (a camera view: stood up, shown through walls in 3D, Views/Projection)
                     DrawEnemy(e, t);
                     PvEnemyDone();
                     PvAloft(0f);
+                    HopEnd(e, stands);
                 }
             segTol = SegTol;
             DrawThrown(t);  // (the 3D view: the ones a melee kill knocked flying, Bodies.cs)

@@ -728,6 +728,8 @@ namespace Arena
                     pos -= new V2(0f, stood.Z); r *= stood.K;
                 }
             }
+            else if (hopOn == e)
+                col = col.WithAlpha(hopIn);  // (hovering out of a squad's hatch, all there: FloorShaftLook.cs)
             else if (spawning)
             {
                 IndRim(pos, r + 6f + 4f * Mathf.Sin(t * 12f), 2f, col.WithAlpha(0.6f), 32, 5f);
