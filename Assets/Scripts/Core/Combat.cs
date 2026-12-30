@@ -470,6 +470,8 @@ namespace Arena
                 if (domesUp && Defs.IsEnemyShot(b.Kind) && InDome(b.Pos))
                 {
                     scratchIds.Add(b.Id);  // an enemy shot touching a dome is gone
+                    if (IsHost)
+                        pendingRemoved.Add(b.Id);  // the guests are told: their copy flies a round trip ahead (LeadEnemyShot) and can miss the dome
                     continue;
                 }
                 bool gone = b.Pos.X < lo.X || b.Pos.Y < lo.Y || b.Pos.X > hi.X || b.Pos.Y > hi.Y;
