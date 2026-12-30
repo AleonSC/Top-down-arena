@@ -18,6 +18,7 @@ static partial class Shot {
       float t = i / 60f; const float dt = 1f / 60f; bool fire = alt ? t >= 0.1f && t < 0.12f || t > 2.1f : t >= 0.15f, press = alt && t >= 0.75f && t < 0.79f;
       foreach (int id in new List<int>(g.Enemies.Keys)) if (!foes.Contains(g.Enemies[id])) g.Enemies.Remove(id);
       for (int k = 0; k < foes.Count; k++) { var e = foes[k]; e.FireT = 99f; e.Hp = 1e6f; e.Ang = MathX.Pi; if (t < 0f) e.Pos = home + spots[k]; } g.State = MatchState.Fighting; me.Pos = home; me.InvulnT = 0f; ally.Pos = mate; ally.InvulnT = 0f; ally.Flash = 0f;
+      foreach (var c in others) c.Poll();  // (drawing is slow: a guest that stays silent is dropped)
       host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = aim, Fire = fire, WeaponAction = press }); g.Update(dt); me.Disp = me.Pos = home; ally.Disp = mate; ally.Aim = 0f;
       Time.time += dt; Time.unscaledTime += dt; Time.deltaTime = Time.unscaledDeltaTime = dt; Time.frameCount++;
       set("camZoom", zoom); set("camFocus", home + new V2(alt ? 130f : 145f, -10f)); set("tdLean", V2.Zero); set("aimLine", false);
