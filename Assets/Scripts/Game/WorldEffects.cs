@@ -61,7 +61,7 @@ namespace Arena
             d[(int)FxKind.Jab] = (fx, f, t) => DrawJabFx(fx, f);
             d[(int)FxKind.Claw] = DrawFxClaw;
             d[(int)FxKind.Bolt] = (fx, f, t) => DrawBoltFx(fx, f);
-            d[(int)FxKind.Shatter] = (fx, f, t) => DrawShatterFx(fx, f);
+            d[(int)FxKind.Shatter] = (fx, f, t) => { if (!CshBroke(fx)) DrawShatterFx(fx, f); };  // (ParryShields.cs)
             d[(int)FxKind.Implode] = (fx, f, t) => DrawImplodeFx(fx, f);  // HemomancerLook.cs
             d[(int)FxKind.Bleed] = (fx, f, t) => DrawBleedFx(fx, f);  // HemomancerLook.cs, like the four below
             d[(int)FxKind.BloodShell] = (fx, f, t) => DrawBloodShellFx(fx, f);

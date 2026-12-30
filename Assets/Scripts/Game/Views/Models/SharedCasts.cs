@@ -135,11 +135,17 @@ namespace Arena
             }
             float t = now - b.At;
             b.On = b.Clip != null && t >= 0f && t < b.Clip.End;
+            if (!b.On && CshBody(p, b.Now))  // behind its parry shield (ParryShields.cs)
+            {
+                b.On = true;
+                return b;
+            }
             if (!b.On)
             {
                 System.Array.Clear(b.Now, 0, KtN);
                 return null;
             }
+            CshLetGo(p);  // (a gesture comes before the pose behind its shield)
             float into = GlSmooth(Mathf.Clamp01(t / CgIn));
             for (int k = 0; k < KtN; k++)
             {

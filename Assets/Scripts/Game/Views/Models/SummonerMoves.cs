@@ -353,6 +353,7 @@ namespace Arena
             {
                 float f = (float)i / n, t = now - dt * (1f - f);
                 SmShown(p, b, kit, t, b.K.Now);
+                CshSummonerBody(p, b.K.Now);  // behind its parry shield (ParryShields.cs)
                 var v = b.K.Now;
                 V2 at = b.Disp + (p.Disp - b.Disp) * f;
                 float aim = b.Aim + turn * f;

@@ -16,10 +16,15 @@ namespace Arena
             return game.Players.TryGetValue((int)fx.Pos2.X, out p) ? p : null;
         }
 
+        /// The first of the shots sent back at once: only it gets the full light (a burst's together would hide the shield).
+        static bool ParryLeads(Effect fx) => fx.Color.A > 0.75f;
+
         /// The body pass: the flashing shield arc, the ring where the shot met it and the sparks thrown off.
         void DrawPerfectParryFx(Effect fx)
         {
             var p = PerfectParrier(fx);
+            if (CshHas(p))
+                return;  // (its class's shield has its own: ParryShields.cs)
             float age = fx.T, aim = fx.Pos2.Y, half = fx.Radius;
             Rgba col = fx.Color.WithAlpha(1f);
             V2 c = p != null ? p.Disp : fx.Pos - V2.FromAngle(aim) * 24f;
@@ -52,7 +57,7 @@ namespace Arena
         {
             foreach (var fx in FxOf(FxKind.PerfectParry))
             {
-                if (fx.Kind != FxKind.PerfectParry || fx.T > 0.3f)
+                if (fx.Kind != FxKind.PerfectParry || fx.T > 0.3f || !ParryLeads(fx))
                     continue;
                 float k = 1f - fx.T / 0.3f;
                 GlowDisc(fx.Pos, 46f, fx.Color.WithAlpha(1f), 0.7f * k);

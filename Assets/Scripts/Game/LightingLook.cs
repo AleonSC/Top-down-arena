@@ -356,7 +356,8 @@ namespace Arena
                     AddLight(fx.Pos, Mathf.Clamp(fx.Radius, 30f, 160f) * 1.6f + 60f, 0.45f * k2, fx.Kind == FxKind.DecoyPop ? FragOrange : rgb);
                     break;
                 case FxKind.PerfectParry:
-                    AddLight(fx.Pos, 170f, 0.5f * k2, ParryLight);
+                    if (ParryLeads(fx))  // ParryLook.cs
+                        AddLight(fx.Pos, 170f, 0.5f * k2, ParryLight);
                     break;
                 case FxKind.PerfectDodge:
                     AddLight(fx.Pos, 130f, 0.35f * k2, DodgeIce);
