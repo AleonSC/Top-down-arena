@@ -4,52 +4,208 @@ using Arena;
 
 static partial class Program
 {
-    /// The riot Guard's baton (GuardSwing.cs): close to you it swings without stopping, forehand then backhand, each swing
-    /// landing BatonDamage in its arc, and it never swings at someone out of reach.
+    /// A host's fight with a Guard in it, put where a test wants it (GuardSwing.cs, GuardBat.cs).
+    sealed class GuardRig
+    {
+        const System.Reflection.BindingFlags Hidden = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+        readonly System.Reflection.MethodInfo spawn = typeof(Game).GetMethod("SpawnEnemyAt", Hidden);
+        readonly Session[] s;
+        readonly float dt;
+        readonly Enemy keep;
+        public readonly Game G;
+        public readonly Player Me, Friend;
+        public readonly V2 Home = new V2(800f, 450f);
+        public V2 You;
+        public Action Each;
+
+        public GuardRig(float dt, int seed)
+        {
+            this.dt = dt;
+            s = StartPlain(dt, seed);
+            G = s[0].Game;
+            Me = G.Players[1]; Friend = G.Players[2];
+            Run(s, dt, 8f, () => G.State == MatchState.Fighting);
+            ((List<EnemyType>)typeof(Game).GetField("spawnQueue", Hidden).GetValue(G)).Clear(); ClearSquads(G);
+            keep = Put(EnemyType.Grunt, new V2(1500f, 80f));  // (keeps the wave fighting)
+            You = Home;
+            Clear();
+        }
+
+        public Enemy Put(EnemyType type, V2 at)
+        {
+            var e = (Enemy)spawn.Invoke(G, new object[] { type, at, 0f, 0, false });
+            e.SpawnT = 0f; e.Pos = at; e.Hp = e.MaxHp = 1e6f; e.Variant = EnemyVariant.None; e.BatCd = 99f; e.Phase = (byte)(type == EnemyType.Rioter ? 2 : 0);
+            return e;
+        }
+
+        public void Clear()
+        {
+            foreach (var e in G.Enemies.Values) if (e != keep) e.Hp = 0f;
+            Step(0.2f);
+        }
+
+        /// Runs for `time` s (or until), you held at You with full health each tick; Each sees every tick, with what it cost you still to read.
+        public void Step(float time, Func<bool> until = null) => Run(s, dt, time, until, () =>
+        {
+            Each?.Invoke();
+            keep.Hp = keep.MaxHp; keep.Pos = new V2(1500f, 80f); keep.FireT = 99f; keep.FrozenT = 1f;
+            Friend.Pos = new V2(150f, 820f); Friend.Downed = true;
+            Me.Pos = You; Me.Hp = Me.MaxHp; Me.InvulnT = 0f; G.Bullets.Clear();
+        });
+    }
+
+    /// The riot Guard's string (GuardSwing.cs): forehand, backhand, then the smash, in that order; only near you; each lands in its own zone; the
+    /// stick is stuck after a smash; a shield stops the blows; a Sergeant's crack reaches past the wedge.
     static void GuardSwingTest(float dt)
     {
-        var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
-        var spawn = typeof(Game).GetMethod("SpawnEnemyAt", flags);
-        var queueField = typeof(Game).GetField("spawnQueue", flags);
-        var s = StartPlain(dt, 23);
-        var g = s[0].Game;
-        var me = g.Players[1]; var friend = g.Players[2];
-        Run(s, dt, 8f, () => g.State == MatchState.Fighting);
-        ((List<EnemyType>)queueField.GetValue(g)).Clear(); ClearSquads(g);
-        foreach (var e0 in g.Enemies.Values) e0.Hp = 0f;
-        Run(s, dt, 0.2f);
-        g.Bullets.Clear();
-
-        // Far away: it walks in and doesn't swing until it's close.
-        V2 home = new V2(800f, 450f);
-        var e = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Guard, home + new V2(-400f, 0f), 0f, 0, false });
-        e.SpawnT = 0f; e.Hp = e.MaxHp = 1e6f;
-        Run(s, dt, 15f, () => g.State == MatchState.Fighting, () => { Alone(g, e, queueField); e.Pos = home + new V2(-400f, 0f); me.Pos = home; });  // (the cleared wave's break first)
-        float farthestSwing = 0f, still = 0f;
-        int fore = 0, back = 0, hits = 0; byte last = 0; V2 lastPos = e.Pos;
-        float at = 0f;  // you stroll round a small ring: it has somewhere to walk all along (at your feet it would rightly stand still)
-        Run(s, dt, 8f, null, () =>
+        var r = new GuardRig(dt, 23);
+        var g = r.G;
+        var e = r.Put(EnemyType.Guard, r.Home + new V2(-300f, 0f));
+        var blows = new List<byte>(); var cost = new Dictionary<byte, float>();
+        float start = 0f, swungAt = 0f, stuckMoved = 0f, stuckFor = 0f, nearest = 1e9f, contact = 0f; byte last = 0; V2 was = e.Pos;
+        float dealt = r.Me.Run.DamageTaken;
+        r.Each = () =>
         {
-            bool hurt = me.Hp < me.MaxHp;
-            at += dt;
-            me.Pos = home + V2.FromAngle(at) * 30f; me.Hp = me.MaxHp; me.InvulnT = 0f;
-            friend.Pos = new V2(150f, 820f); friend.Downed = true;
-            if (e.LarderStage != last && (e.LarderStage == Game.BatonActing || e.LarderStage == Game.BatonActingBack))
+            float took = r.Me.Run.DamageTaken - dealt; dealt = r.Me.Run.DamageTaken;
+            byte st = e.LarderStage;
+            if (st != last && last == Game.LarderIdle) start = Math.Max(start, e.Pos.DistanceTo(r.Me.Pos));
+            if (st != last && (st == Game.BatonActing || st == Game.BatonActingBack || st == Game.SmashStuck)) { blows.Add(st); cost[st] = took; swungAt = Math.Max(swungAt, e.Pos.DistanceTo(r.Me.Pos)); }
+            else contact += took;
+            if (st == Game.SmashStuck && last == st) { stuckMoved += e.Pos.DistanceTo(was); stuckFor += dt; }
+            nearest = Math.Min(nearest, e.Pos.DistanceTo(r.Me.Pos));
+            was = e.Pos; last = st;
+        };
+        r.Step(8f, () => blows.Count >= 6 && e.LarderStage == Game.LarderIdle);
+        Console.WriteLine("  guard's string: {0}; took {1:0}, {2:0}, {3:0}; begins {4:0} px off; stuck {5:0.00} s; nearest {6:0} px, {7:0} by touch", string.Join(" ", blows), cost.GetValueOrDefault(Game.BatonActing), cost.GetValueOrDefault(Game.BatonActingBack), cost.GetValueOrDefault(Game.SmashStuck), start, stuckFor / 2f, nearest, contact);
+        bool order = blows.Count >= 6;
+        for (int i = 0; i < blows.Count; i++) order &= blows[i] == (i % 3 == 0 ? Game.BatonActing : i % 3 == 1 ? Game.BatonActingBack : Game.SmashStuck);
+        Check(order, "it swings forehand, then backhand, then smashes, every time");
+        Check(start <= Game.BatonTrigger + e.Radius + 6f, "it only begins when you're close");
+        Check(cost[Game.BatonActing] > 0f && cost[Game.BatonActingBack] > 0f && cost[Game.SmashStuck] > cost[Game.BatonActing] * 2f, "each blow lands on you standing there, the smash hardest");
+        Check(stuckMoved < 0.5f && Math.Abs(stuckFor / 2f - Game.StuckTime) < 0.1f, "after a smash its stick is stuck: it stands for StuckTime");
+        Check(contact < 0.01f && nearest > Game.GuardStand - 6f, "it keeps to arm's length: none of it is from touching you");
+
+        // Out of the wedge once its way is set: the smash misses. Then right up against it while it's stuck: that doesn't hurt.
+        blows.Clear(); cost.Clear(); contact = 0f; last = e.LarderStage;
+        r.Step(4f, () => Game.SmashLocked(e));
+        Check(Game.SmashLocked(e), "it gets to a smash whose way is set");
+        float way = e.Facing;
+        r.You = e.Pos + V2.FromAngle(way + 1.2f) * 44f;
+        r.Step(1f, () => e.LarderStage == Game.SmashStuck);
+        r.Step(dt * 2f);
+        Check(Math.Abs(MathX.WrapPi(e.Facing - way)) < 1e-3f && cost.GetValueOrDefault(Game.SmashStuck) == 0f, "a step to the side once it's set and the smash misses");
+        contact = 0f; r.You = e.Pos + V2.FromAngle(way + 1.2f) * 8f;
+        r.Step(0.4f);
+        Check(e.LarderStage == Game.SmashStuck && contact == 0f, "a Guard with its stick stuck doesn't hurt by touch");
+
+        // Gone far off in the middle of the string: it breaks off.
+        r.You = r.Home; e.Pos = r.Home + new V2(-60f, 0f);
+        r.Step(4f, () => e.LarderStage == Game.BatonActing);
+        r.You = e.Pos + new V2(Game.BreakOff + 60f, 0f);
+        r.Step(0.3f);
+        Check(e.LarderStage == Game.LarderIdle, "with you gone it breaks the string off");
+
+        // A shield facing it stops all three, and the smash leaves it reeling, not stuck.
+        r.You = r.Home; e.Pos = r.Home + new V2(-60f, 0f); e.LarderCd = 0f; blows.Clear(); cost.Clear();
+        r.Me.Pos = r.You;
+        bool smashed = false, reeled = false; float hurt0 = r.Me.Run.DamageTaken; var watch = r.Each;
+        r.Each = () => { watch(); g.HoldParry = true; r.Me.ParryHp = 100f; r.Me.ParryBroken = 0f; r.Me.Aim = (e.Pos - r.Me.Pos).Angle; smashed |= e.LarderStage == Game.SmashWinding; reeled |= smashed && e.StunT > 0.5f; };
+        r.Step(5f, () => reeled);
+        Console.WriteLine("  on a raised shield: hurt {0:0}, reeling {1}", r.Me.Run.DamageTaken - hurt0, reeled);
+        Check(reeled && e.LarderStage == Game.LarderIdle, "a smash on a shield leaves it reeling");
+        Check(r.Me.Run.DamageTaken - hurt0 < 0.01f, "a shield facing it stops every blow");
+        g.HoldParry = false; r.Each = watch; e.Hp = 0f; r.Step(0.3f);
+
+        // Past the wedge: only a Sergeant's crack gets there.
+        Func<bool, float> Past = sergeant =>
+        {
+            var o = r.Put(EnemyType.Guard, r.Home + new V2(-130f, 0f));
+            if (sergeant) o.Variant = EnemyVariant.Sergeant;
+            float d0 = r.Me.Run.DamageTaken;
+            r.Each = () => { o.Pos = r.Home + new V2(-130f, 0f); if (o.LarderStage == Game.LarderIdle) { o.LarderStage = Game.SmashWinding; o.LarderT = 0.2f; o.Facing = 0f; } };
+            r.Step(0.8f);
+            o.Hp = 0f; r.Each = null; r.Step(0.3f);
+            return r.Me.Run.DamageTaken - d0;
+        };
+        float plain = Past(false), sarge = Past(true);
+        Console.WriteLine("  130 px ahead of a smash: a Guard's {0:0}, a Sergeant's {1:0}", plain, sarge);
+        Check(plain == 0f && sarge > 0f, "a Sergeant's smash cracks the floor on past the wedge, a Guard's doesn't");
+    }
+
+    /// "Move along" (GuardBat.cs): a Guard bats a Rioter down the lane it showed; it hurts and shoves you, misses if you leave the lane, stops at a wall, and
+    /// lies stunned; a Sergeant bats two; a hit on the Guard makes it let go; none of it with nobody to bat, or without a clear line.
+    static void GuardBatTest(float dt)
+    {
+        var r = new GuardRig(dt, 23);
+        var g = r.G;
+        Enemy e = null, o = null;
+        float hurt = 0f, far = 0f, stun = 0f; int flights = 0; bool held = false, flying = false; var lanes = new List<float>();
+        Action<bool, int> Set = (sergeant, rioters) =>
+        {
+            r.Each = null; r.Clear();
+            r.You = r.Home + new V2(80f, 0f);
+            e = r.Put(EnemyType.Guard, r.Home + new V2(-90f, 0f)); e.BatCd = 0f; if (sergeant) e.Variant = EnemyVariant.Sergeant;
+            o = null;
+            for (int i = 0; i < rioters; i++) { var x = r.Put(EnemyType.Rioter, e.Pos + new V2(-20f, i % 2 == 0 ? 45f : -45f)); if (!sergeant) x.Speed = 0f; o = o ?? x; }
+            float d0 = r.Me.Run.DamageTaken; hurt = far = stun = 0f; flights = 0; held = false; flying = false; lanes.Clear();
+            typeof(Game).GetField("lastBat", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(g, -99f);
+            r.Each = () =>
             {
-                if (e.LarderStage == Game.BatonActing) fore++; else back++;
-                farthestSwing = Math.Max(farthestSwing, e.Pos.DistanceTo(me.Pos));
-                if (hurt) hits++;
-            }
-            if (e.LarderStage != Game.LarderIdle && e.Pos.DistanceTo(lastPos) < 0.01f) still += dt;
-            last = e.LarderStage; lastPos = e.Pos;
-        });
-        Console.WriteLine("  guard 8 s: forehands {0}, backhands {1}, swings that hit {2}, farthest swing start {3:0} px, still while swinging {4:0.00} s",
-            fore, back, hits, farthestSwing, still);
-        Check(fore >= 3 && back >= 3 && Math.Abs(fore - back) <= 1, "it swings forehand and backhand in turn");
-        Check(hits >= (fore + back) / 2, "its swings land on you when you're in the arc");
-        Check(farthestSwing <= Game.BatonTrigger + e.Radius + 30f, "it only swings when you're close");
-        Check(still < 0.5f, "it keeps walking while it swings (no plant)");
-        e.Hp = 0f; Run(s, dt, 0.3f);
+                hurt = r.Me.Run.DamageTaken - d0;
+                bool now = false;
+                foreach (var x in g.Enemies.Values)
+                    if (x.Type == EnemyType.Rioter) { held |= x.BatBy != 0; now |= !x.BatWay.IsZero; if (!x.BatWay.IsZero) far = Math.Max(far, x.Pos.DistanceTo(e.Pos)); stun = Math.Max(stun, x.StunT); }
+                if (now && !flying) { flights++; lanes.Add(e.Facing); }
+                flying = now;
+            };
+        };
+        Func<bool> Done = () => flights > 0 && !flying;
+
+        Set(false, 1);
+        r.Step(3f, Done);
+        Console.WriteLine("  bat: held {0}, flights {1}, hurt {2:0}, stunned {3:0.00} s", held, flights, hurt, stun);
+        Check(held && flights == 1 && hurt > 0f, "a Guard hauls a Rioter in and bats it into you");
+        Check(stun > Game.BatDaze - 0.1f, "the Rioter lies stunned where it lands");
+        Check(e.BatCd > Game.BatEvery - 2f, "then not again for BatEvery");
+
+        Set(false, 1);
+        r.Step(3f, () => Game.BatLocked(e));
+        float way = e.Facing;
+        r.You += new V2(0f, 70f);
+        r.Step(2f, Done);
+        Console.WriteLine("  out of the lane: hurt {0:0}, it flew {1:0} px", hurt, far);
+        Check(hurt == 0f && Math.Abs(MathX.WrapPi(lanes[0] - way)) < 1e-3f, "leave the lane once it's set and it misses");
+        Check(Math.Abs(far - Game.BatLane) < 25f, "a Rioter that hits nobody flies to the lane's end");
+
+        Set(true, 2);
+        r.Step(4f, () => flights >= 2 && !flying);
+        Check(flights == 2, "a Sergeant bats two, one after the other (" + flights + ")");
+
+        Set(false, 0);
+        r.Step(1.5f);
+        Check(!held && flights == 0 && e.LarderStage != Game.BatWinding, "with no Rioter by it, no bat");
+
+        Set(false, 1);
+        r.Step(3f, () => held);
+        r.Step(0.2f);
+        Check(Game.WindingUp(e), "hauling one in is a wind-up a hit can counter");
+        typeof(Game).GetMethod("CancelAttack", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(g, new object[] { e });
+        r.Step(0.6f);
+        Check(flights == 0 && o.BatBy == 0, "countered, it lets the Rioter go");
+
+        Set(false, 1);
+        r.Step(3f, () => held);
+        e.Hp = 0f;
+        r.Step(1f);
+        Check(flights == 0 && o.BatBy == 0 && o.Hp > 0f, "killed, it lets the Rioter go");
+
+        // On a shield: nothing gets through.
+        Set(false, 1);
+        var watch = r.Each;
+        r.Each = () => { watch(); g.HoldParry = true; r.Me.ParryHp = 100f; r.Me.ParryBroken = 0f; r.Me.Aim = MathX.Pi; };
+        r.Step(3f, Done);
+        Check(flights == 1 && hurt == 0f, "a shield stops a batted Rioter (" + hurt.ToString("0") + ")");
+        g.HoldParry = false;
     }
     /// A Guard's rally (RiotBrains.cs): a Rioter near a Guard runs GuardRallySpeedUp faster than one alone.
     static void GuardRallyTest(float dt)

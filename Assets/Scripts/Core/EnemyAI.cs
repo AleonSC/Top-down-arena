@@ -591,6 +591,8 @@ namespace Arena
                     }
                     continue;  // the Hangout's target dummies and a drill's stand still and never shoot
                 }
+                if (e.Type == EnemyType.Rioter && TickBatted(e, dt * OracleEnemyTime(e) * DomainEnemyTime(e)))
+                    continue;  // in a Guard's hands, or flying off its stick (GuardBat.cs)
                 if (e.FrozenT > 0f)  // Glacial Tomb: frozen solid, no moving or shooting
                 {
                     e.FrozenT -= dt;
@@ -712,9 +714,9 @@ namespace Arena
                 if (ShowcaseMode)
                     continue;  // (a melee weapon's dummies stand close: they shoot, but don't bump)
                 if (e.Hp <= 0f || e.Type == EnemyType.HiveBomber || e.Type == EnemyType.HiveEgg || e.Type == EnemyType.ReaperPillar || QueenAirborne(e)
-                    || e.Type == EnemyType.Morsel || IsPlanted(e.Type) || DevourUnder(e) || GutwormUnder(e) || e.DazeT > 0f || Airborne(e) || HeldUp(e) || ThugOut(e)
+                    || e.Type == EnemyType.Morsel || IsPlanted(e.Type) || DevourUnder(e) || GutwormUnder(e) || e.DazeT > 0f || Airborne(e) || HeldUp(e) || ThugOut(e) || GuardStuck(e)
                     || e.Type == EnemyType.SmallWell || e.Type == EnemyType.Implosion || e.Type == EnemyType.MummerCopy)
-                    continue;  // blew up this tick, explodes instead of bumping, an egg, the Hive Queen up in a dive, a morsel, the Devourer underground, dazed (Daze.cs), up in the air (Launch.cs), over a Thug's head or a Thug seeing stars (ThugToss.cs)
+                    continue;  // blew up this tick, explodes instead of bumping, an egg, the Hive Queen up in a dive, a morsel, the Devourer underground, dazed (Daze.cs), up in the air (Launch.cs), over a Thug's head or a Thug seeing stars (ThugToss.cs), a Guard with its stick in the floor
                 // Heavies hurt to stand in; bosses only hurt guards (below) (the difficulty's per-wave damage growth scales all of these).
                 var cb = BrainOf(e.Type);
                 float brainContact = cb != null && cb.Move != null ? cb.Move.Contact(this, e) : -1f;  // a lunger's leap (Brain.cs)
@@ -870,8 +872,8 @@ namespace Arena
             float want = (tpos - e.Pos).Angle, near = Math.Max(FaceNear, e.Speed * dt);
             if (!e.Def.IsBoss && (tpos - e.Pos).LengthSq < near * near)
                 return;  // on top of its target: the way it came, not a new way each step
-            if (LarderFaceLocked(e))
-                return;  // a Butcher's chop, a Gulper's cone (LarderFaction.cs)
+            if (LarderFaceLocked(e) || GuardFaceLocked(e))
+                return;  // a Butcher's chop, a Gulper's cone (LarderFaction.cs), a Guard's smash (GuardSwing.cs)
             if (DuelGuarding(e))
                 return;  // the Duelist's guard turns slowly, by itself (DuelistSpecial, Duelist.cs)
             var brain = BrainOf(e.Type);
@@ -1034,6 +1036,7 @@ namespace Arena
                 speed = 0f;  // (a Mummer and its copies are carried round you while masked)  // a Blade Dancer's lunge moves it itself (CourtFaction.cs)
             if (LarderPlanted(e))
                 speed = 0f;  // a Butcher chopping, a Gulper breathing in (LarderFaction.cs)
+            speed *= GuardPace(e, tpos);  // a Guard at its string, or at arm's length (GuardSwing.cs)
             if (ThugRushing(e))
             {
                 v = V2.FromAngle(e.Facing);  // a Thug's charge (ThugPunch.cs)

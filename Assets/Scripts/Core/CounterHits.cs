@@ -26,7 +26,7 @@ namespace Arena
                 case EnemyType.Thug: return e.LarderStage == LarderWinding || e.LarderStage == ThugAiming || e.LarderStage == ThugLocked || ThugHolding(e);
                 case EnemyType.Butcher:
                 case EnemyType.Gulper: return e.LarderStage == LarderWinding;
-                case EnemyType.Guard: return e.LarderStage == BatonWinding || e.LarderStage == BatonWindingBack;
+                case EnemyType.Guard: return e.LarderStage == BatonWinding || e.LarderStage == BatonWindingBack || e.LarderStage == SmashWinding || e.LarderStage == BatWinding;
                 case EnemyType.Stomper: return StomperPlanted(e);
                 case EnemyType.Pulsar:
                 case EnemyType.Heliograph:
@@ -81,7 +81,7 @@ namespace Arena
                     e.LarderCd = e.Type == EnemyType.Gulper ? GulpEvery - GulpWind - GulpTime : ChopEvery;
                     break;
                 case EnemyType.Guard:
-                    e.LarderStage = LarderIdle;
+                    EndBat(e);  // (the Rioter it was about to bat too: GuardBat.cs)
                     e.LarderCd = CounterHold;
                     break;
                 case EnemyType.Stomper:
