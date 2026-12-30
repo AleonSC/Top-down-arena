@@ -19,7 +19,7 @@ namespace Arena
     {
         internal class TankSeen { public float T = -99f; public bool Ejected = true; }
 
-        const float ScatterKick = 0.14f, ScatterKickPx = 13f, ScatterShake = 0.15f, ScatterPushPx = 11f, ScatterPump = 0.2f, ScatterEject = 0.24f, FlakKick = 0.3f, FlakPushPx = 9f, FlakShake = 0.12f, FlakHeat = 0.8f, RiotKick = 0.16f, RiotPushPx = 6f, RiotShake = 0.07f, RiotBagPushPx = 14f, RiotBagShake = 0.22f, FlakLiftMax = 34f;
+        const float ScatterKick = 0.14f, ScatterKickPx = 13f, ScatterShake = 0.15f, ScatterPushPx = 11f, ScatterPump = 0.2f, ScatterEject = 0.24f, FlakKick = 0.3f, FlakPushPx = 9f, FlakShake = 0.12f, FlakHeat = 0.8f, RiotKick = 0.16f, FlakLiftMax = 34f;
 
         static readonly Rgba FlakHotOrange = new Rgba(1f, 0.7f, 0.36f), FlakWhiteHot = new Rgba(1f, 0.95f, 0.77f), FlakGrey = new Rgba(0.54f, 0.57f, 0.61f),
             ShellRed = new Rgba(0.78f, 0.25f, 0.18f),
@@ -101,7 +101,7 @@ namespace Arena
                 TankGunPan(dir, FlakPushPx, FlakShake);
         }
 
-        /// WeaponLook.TankShot of the Riot Repeater: the body's own in the 3D view (RiotMoves.cs), else a puff and a spent case; your own shots pan the view (TankGunPan).
+        /// WeaponLook.TankShot of the Riot Repeater: the body's own in the 3D view (RiotMoves.cs), else a puff and a spent case; your own shots push the view (RiotOut).
         void RiotRepeaterShot(Player owner, TankSeen s, GunShot g)
         {
             V2 dir = g.Dir, side = g.Side, at = g.At;
@@ -112,7 +112,7 @@ namespace Arena
                 AddPart(new Part { Kind = PCasing, Pos = owner.Disp + dir * 8f + side * 8f, Vel = side * Rnd(90f, 140f) + dir * Rnd(-15f, 15f), Rot = Rnd(0f, MathX.Tau), Spin = Rnd(-16f, 16f), Life = 0.7f, Max = 0.7f, Size = 4f, Col = BrassCol });
             }
             if (owner == game.Me)
-                TankGunPan(dir, bag ? RiotBagPushPx : RiotPushPx, bag ? RiotBagShake : RiotShake);
+                RiotOut(dir, bag);  // ClipFeel.cs
         }
 
         /// Each frame: a pumped Scattergun's shell drops out at the back of the stroke.

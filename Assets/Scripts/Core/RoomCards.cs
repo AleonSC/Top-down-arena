@@ -153,7 +153,7 @@ namespace Arena
     {
         // --- The map's size (owner Dec 26): cells, not rooms ---
 
-        public const int CellsPerMap = 12;       // one full ring round the 2 x 2 core
+        public const int CellsPerMap = 12;       // a ring round the 2 x 1 core and two more
         public const int QuickCellsPerBoss = 4;  // Quick Play keeps its map after a boss: this many more a boss beaten (up to MaxRooms)
         public const int MaxStashes = 3;         // breach Stashes a map can get (they use no cells)
 

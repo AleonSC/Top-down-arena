@@ -178,6 +178,8 @@ namespace Arena
                 {
                     s.BlowHard = b.Hard;
                     s.BlowAt = juiceClock;
+                    if (b.Shot != null && b.Shot == game.Me)
+                        ClipPellets();  // ClipFeel.cs
                 }
                 else if (b.By == game.Me)
                 {
@@ -225,7 +227,7 @@ namespace Arena
         /// Once a frame, after the enemies: the view leans along what you just hit (as KillNudgePx does for a kill).
         void BlowKick()
         {
-            if (blowHard > 0f && juiceClock - blowAt >= BlowGap && blowWay.Length > 0.01f)
+            if (!ClippedNow && blowHard > 0f && juiceClock - blowAt >= BlowGap && blowWay.Length > 0.01f)
             {
                 blowAt = juiceClock;
                 TankGunPan(blowWay.Normalized(), Mathf.Lerp(BlowLight, BlowHeavy, Mathf.Clamp01((blowHard - 8f) / 32f)), 0f);

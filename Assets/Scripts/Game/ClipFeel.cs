@@ -1,0 +1,340 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Arena
+{
+    /// How your own hits, shots and landings feel with the reworked weapons (Clipped), as the owner's picked clips had it: the
+    /// same numbers, in the same units (seconds of hit-stop, world px of camera). Every weapon's are in the tables here.
+    ///   ClipBlow a hit-stop and a rattle: the camera shaken round fast (about 15 turns a second), gone in RattleTime. It runs
+    ///            on real time, so it goes on while the picture holds (the held frame is moved: JoltHeld). Trauma (Juice.cs
+    ///            Shake) can't do either: it drifts slowly, and stops with the picture.
+    ///   Recoil   a shot's push on the camera, all there at once and gone in a moment.
+    /// The Screen shake setting: Low is the clips' own, Full JoltFull times that, Off (and Reduced effects) none.
+    public partial class ArenaApp
+    {
+        const float RattleTime = 0.22f, RattleSpin = 95f, JoltFull = 1.6f, JoltMost = 20f;  // (JoltMost: world px, all of them together)
+        const float ClipHoldGap = 0.05f;  // between two hit-stops, so a crowd's hits don't run into one long freeze
+
+        struct Jolt
+        {
+            public float T, Life, Px, Seed;
+            public V2 Way;       // a recoil's (a rattle's: zero)
+            public bool Square;  // a recoil dying away faster at first
+        }
+
+        readonly List<Jolt> jolts = new List<Jolt>();
+        float clipGap;
+        V2 joltBase;  // this frame's shake in screen px, without the jolts
+
+        static bool Clipped(WeaponId w)
+        {
+            switch (w)
+            {
+                case WeaponId.BulwarkBarrier: case WeaponId.DoubleBarrel: case WeaponId.Kusarigama: case WeaponId.OutOfAmmo:
+                case WeaponId.RadiantOrb: case WeaponId.RiotRepeater: case WeaponId.Scattergun: case WeaponId.TwinRifle:
+                    return true;
+            }
+            return false;
+        }
+
+        /// You hold one of them.
+        bool ClippedNow => game.Me != null && game.Me.Weapon != null && Clipped(game.Me.Weapon.Id);
+
+        // --- The camera ----------------------------------------------------------------------------------------------------------
+
+        void ClipBlow(float hold, float px, float life = RattleTime)
+        {
+            ClipHold(hold);
+            Rattle(px, life);
+        }
+
+        /// The picture holds for `seconds`; one that comes while it holds only makes up the longer of the two.
+        void ClipHold(float seconds)
+        {
+            if (fxReduced || seconds <= 0f || clipGap > 0f && holdT <= 0f)
+                return;
+            holdT = Mathf.Max(holdT, seconds);
+            clipGap = ClipHoldGap;
+        }
+
+        void Rattle(float px, float life = RattleTime) => AddJolt(new Jolt { Life = life, Px = px, Seed = Rnd(0f, MathX.Tau) });
+
+        /// The picture is pushed `px` along `way`.
+        void Recoil(V2 way, float px, float life, bool square = false) => AddJolt(new Jolt { Life = life, Px = px, Way = way, Square = square });
+
+        void AddJolt(Jolt j)
+        {
+            if (fxShake == 0 || fxReduced || j.Px <= 0f || jolts.Count >= 32)
+                return;
+            j.Px *= fxShake == 1 ? 1f : JoltFull;
+            jolts.Add(j);
+        }
+
+        void ClearJolts()
+        {
+            jolts.Clear();
+            clipGap = 0f;
+        }
+
+        /// UpdateJuice, held picture or not: `realDt` s went by.
+        void JoltStep(float realDt)
+        {
+            if (holdT <= 0f)
+                clipGap = Mathf.Max(0f, clipGap - realDt);
+            for (int i = jolts.Count - 1; i >= 0; i--)
+            {
+                var j = jolts[i];
+                j.T += realDt;
+                if (j.T >= j.Life)
+                    jolts.RemoveAt(i);
+                else
+                    jolts[i] = j;
+            }
+        }
+
+        /// How far the picture is off now, in world px (y down, before the camera's turn).
+        V2 JoltNow()
+        {
+            V2 at = V2.Zero;
+            foreach (var j in jolts)
+            {
+                float left = 1f - j.T / j.Life;
+                at += j.Way.IsZero ? V2.FromAngle(j.T * RattleSpin + j.Seed) * (j.Px * left) : j.Way * (j.Px * (j.Square ? left * left : left));
+            }
+            return at.LimitLength(JoltMost * (fxShake == 2 ? JoltFull : 1f));
+        }
+
+        /// ... in screen px (y up): as if the camera itself had moved, so it grows with the zoom and the tilt flattens it.
+        V2 JoltPx()
+        {
+            if (jolts.Count == 0)
+                return V2.Zero;
+            V2 at = RotateView(JoltNow()) * (drawScale * (CamZoomed ? camZoom : 1f));
+            return new V2(at.X, -at.Y * (In3D ? Mathf.Cos(tdTiltV * Mathf.Deg2Rad) : 1f));
+        }
+
+        /// BeginJuiceFrame, last: added to the frame's shake.
+        void BeginJolts()
+        {
+            joltBase = new V2(shakeX, shakeY);
+            V2 px = JoltPx();
+            shakeX += px.X;
+            shakeY += px.Y;
+        }
+
+        /// ReplayHeldFrame: the held 3D picture goes on rattling.
+        void JoltHeld()
+        {
+            V2 px = JoltPx();
+            pvShakeX = joltBase.X + px.X;
+            pvShakeY = joltBase.Y + px.Y;
+        }
+
+        // --- The weapons: what each move does ------------------------------------------------------------------------------------
+
+        /// FxKind.MeleeHit, your own: a hit of the Kusarigama's or the Bulwark Barrier's. False: another weapon's (MeleeWeightFeel).
+        /// What strikes the floor rattles hit or not (KsFloor, BbSpiked), once: whichever comes first, the blow seen or the hit's word.
+        bool ClipMelee()
+        {
+            var me = game.Me;
+            if (me == null || me.Weapon == null)
+                return false;
+            if (me.Weapon.Id == WeaponId.Kusarigama)
+            {
+                switch (me.KusariMove)
+                {
+                    case Game.KusariBackhand: ClipBlow(0.03f, 2.5f); break;
+                    case Game.KusariOut: ClipBlow(0.025f, 2.5f); break;
+                    case Game.KusariSlam: FloorBlow(0.12f, 11f); break;
+                    case Game.KusariChop: FloorBlow(0.1f, 8f); break;
+                    case Game.KusariDragnet: ClipBlow(0.05f, 4f); ksNetted = juiceClock; break;
+                    default: ClipBlow(0.04f, 2.5f); break;
+                }
+                return true;
+            }
+            if (me.Weapon.Id == WeaponId.BulwarkBarrier)
+            {
+                switch (BbStepNow())
+                {
+                    case 2: ClipBlow(0.05f, 3.5f); break;
+                    case 3: FloorBlow(0.09f, 8f); break;
+                    case 4: ClipBlow(0.12f, 9f); break;
+                    case Game.BbBlastStep: break;  // (Repulse: with its blast)
+                    default: ClipBlow(0.04f, 3f); break;
+                }
+                return true;
+            }
+            return false;
+        }
+
+        void FloorBlow(float hold, float px)
+        {
+            ClipHold(hold);
+            if (juiceClock - floorAt < 0.3f)
+                return;
+            floorAt = juiceClock;
+            Rattle(px);
+        }
+
+        float floorAt = -9f;
+        float ksNetted = -9f;  // when your Dragnet last caught somebody
+
+        /// Your own Kusarigama strikes the floor (KsNow): the Slam's ball, the Chop, the Dragnet's catch thrown at your feet.
+        void KsFloor(byte move)
+        {
+            if (move == Game.KusariDragnet)
+                ClipBlow(juiceClock - ksNetted < 1.2f ? 0.1f : 0f, 8f);
+            else
+                FloorBlow(0f, move == Game.KusariSlam ? 11f : 8f);
+        }
+
+        /// Your last Bulwark step (FxKind.BulwarkStep), 0 none.
+        int BbStepNow()
+        {
+            var fx = BbLatest(FxKind.BulwarkStep, game.MyId, 10);
+            return fx == null ? 0 : BbStepOf(fx);
+        }
+
+        /// Your own shield driven into the floor (BkNow).
+        void BbSpiked() => FloorBlow(0f, 8f);
+
+        /// Juice's new-effects pass (EffectFeel): the moves that send an effect of their own.
+        void ClipEffect(Effect fx, Player me)
+        {
+            if (me == null)
+                return;
+            switch (fx.Kind)
+            {
+                case FxKind.BulwarkBlock:
+                    if ((int)fx.Pos2.X != game.MyId || (int)fx.Pos2.Y != 3)
+                        return;
+                    if (SameRgb(fx.Color, Game.BbGold))
+                        ClipBlow(0.012f, 3f);  // a shot sent back
+                    else if (BbStepNow() == 5)
+                        ClipBlow(0.035f, 3f);  // the thrown shield
+                    return;
+                case FxKind.BulwarkRepulse:
+                    if (Mathf.FloorToInt(fx.Radius / 1000f + 0.0001f) == game.MyId)
+                        ClipBlow(0.09f, 9f);
+                    return;
+                case FxKind.AmmoHit:
+                    if ((int)fx.Pos2.X == game.MyId)
+                        AmmoBlow(Mathf.RoundToInt(fx.Pos2.Y), me);
+                    return;
+                case FxKind.AmmoSwat:
+                    if (me.Weapon != null && me.Weapon.Id == WeaponId.OutOfAmmo && me.Pos.DistanceTo(fx.Pos) < Game.AmmoSwatReach * me.Stats.SwatReachMult + 40f)
+                        Rattle(0.6f);
+                    return;
+                case FxKind.AmmoWave:
+                    if (me.Pos.DistanceTo(fx.Pos) < 40f)
+                        ClipBlow(0.11f, 10f);  // the Mincer flung open
+                    return;
+                case FxKind.DragonBreath:
+                    if ((int)fx.Radius == game.MyId)
+                    {
+                        dbHotAt = juiceClock;
+                        Recoil(V2.FromAngle(me.Aim), DbPushPx * 0.2f, DbPushTime);  // (on top of the shot's own)
+                    }
+                    return;
+            }
+        }
+
+        /// Out of Ammo's blows (Core/OutOfAmmo.cs), and the Beanbag's (Core/RiotRepeater.cs), which bowls people over the same way.
+        void AmmoBlow(int code, Player me)
+        {
+            switch (code)
+            {
+                case 1: ClipBlow(0.035f, 2.5f); break;
+                case 2: case AmmoMotion.Pincer: ClipBlow(0.05f, 4f); break;
+                case AmmoMotion.Carve: ClipBlow(0.018f, 2f); break;
+                case AmmoMotion.Boot: ClipBlow(0.12f, 9f); break;
+                case Game.AmmoFxBowl:
+                    if (me.Weapon != null && me.Weapon.Id == WeaponId.RiotRepeater)
+                        ClipBlow(0.03f, 5f);
+                    else
+                        ClipBlow(0.02f, 3f);
+                    break;
+                case Game.AmmoFxBag: ClipBlow(0.12f, 13f); break;
+                default: ClipBlow(0.008f, 1.6f); break;  // a turn of the Mincer
+            }
+        }
+
+        const float TwinPushRound = 1.1f, TwinPushLife = 0.06f, DbPushPx = 4f, DbPushTime = 0.12f, RiotPush = 0.7f, RiotPushTime = 0.06f, ScatPushPx = 9f, ScatPushTime = 0.3f;
+
+        /// Your own Twin Rifle: a round out along `dir`; `last`, one of the last burst's.
+        void TwinRound(V2 dir, bool last) => Recoil(dir, TwinPushRound * (last ? 1.35f : 1.15f), TwinPushLife);
+
+        /// ... the last burst starting (0), both magazines caught (1), and Blowback going off (2) and landing (3).
+        void TwinBeat(int beat)
+        {
+            switch (beat)
+            {
+                case 0: Rattle(4f); break;
+                case 1: ClipBlow(0.04f, 3f); break;
+                case 2: ClipBlow(0.1f, 13f); break;
+                case 3: ClipBlow(0.02f, 5f); break;
+            }
+        }
+
+        /// Your own Double Barrel: a barrel, `kick` 1 (Both Barrels 1.8, and what they do to whoever's in front).
+        void DbBlast(V2 dir, float kick)
+        {
+            Recoil(dir, DbPushPx * kick, DbPushTime);
+            if (kick <= 1.5f)
+                return;
+            pelletAt = juiceClock;
+            ClipBlow(0.11f, 13f);
+        }
+
+        /// ... the gun shut: on the snap, or by itself.
+        void DbShut(bool snap)
+        {
+            if (snap)
+                ClipBlow(0.05f, 2f);
+            else
+                ClipBlow(0.015f, 1f);
+        }
+
+        /// Your own Riot Repeater: a ball or a bag out.
+        void RiotOut(V2 dir, bool bag) => Recoil(dir, RiotPush * (bag ? 5f : 2.6f), RiotPushTime);
+
+        /// Your own Scattergun: blast `num` of Slamfire's six (0: Skeet's, and its grenade going off), kicking `kick`. The view is thrown back, not along.
+        void ScatBlast(V2 dir, int num, float kick)
+        {
+            Recoil(dir * -1f, ScatPushPx * kick, ScatPushTime, true);
+            if (num == 0)
+                ClipBlow(0.11f, 9f);
+            else
+                ClipHold(num == Game.ScatBlasts ? 0.11f : 0.02f);
+        }
+
+        /// The Radiant Orb's (its clip shook 0.6 as far as it said, a little longer).
+        void OrbBlow(float hold, float px) => ClipBlow(hold, px * 0.6f, 0.25f);
+
+        float dbHotAt = -9f, pelletAt = -9f;
+
+        /// ShotsGone: a shot of yours ended in an enemy: the Riot Repeater's balls.
+        void ClipShotHit(ShotSeen s)
+        {
+            if (s.Owner != game.MyId || s.Kind != Defs.RubberBall)
+                return;
+            if (s.Bounced)
+                Rattle(1f);
+            else
+                ClipBlow(0.03f, 3f);
+        }
+
+        /// Flinch: your shots just hurt an enemy: the Double Barrel's pellets (they go on through, so no shot ends there), one blow a barrel.
+        void ClipPellets()
+        {
+            var me = game.Me;
+            if (me.Weapon == null || me.Weapon.Id != WeaponId.DoubleBarrel || juiceClock - pelletAt < 0.15f)
+                return;
+            pelletAt = juiceClock;
+            if (juiceClock - dbHotAt < 0.4f)
+                ClipBlow(0.05f, 4f);
+            else
+                ClipBlow(0.03f, 2.5f);
+        }
+    }
+}

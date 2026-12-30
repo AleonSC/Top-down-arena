@@ -149,7 +149,9 @@ static partial class Program
         var w2 = g.CurrentWorld;
         Check(g.MysteryDoors.All(x => !w2.Doors.Any(o => o.Pos.CloserThan(x.Pos, 2f))), "a door whose room was built over is re-planned or gone, never left in a doorway");
 
-        // Mid-wave: a door opens during a fight too.
+        // Mid-wave: a door opens during a fight too (on a map with cells to spare: the rooms above used up nearly all 12).
+        g.Expanded.RemoveAll(r => !Expansion.IsGridCore(r));
+        typeof(Game).GetField("expWorld", flags).SetValue(g, null);
         g.Wave = 9;
         roll(g);
         g.State = MatchState.Fighting;
