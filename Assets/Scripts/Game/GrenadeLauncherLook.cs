@@ -302,7 +302,7 @@ namespace Arena
             // grenades in flight: their smoke trail and embers, a puff of dust where each lands and hops
             foreach (var b in game.Bullets.Values)
             {
-                if (b.Kind != Defs.GrenadeShot || ShotWeapon(b) != WeaponId.GrenadeLauncher || In3D && Game.Skips(b))
+                if (b.Kind != Defs.GrenadeShot || ShotWeapon(b) != WeaponId.GrenadeLauncher || In3D && Game.GlSkips(b))
                     continue;
                 float z;
                 int phase;
@@ -433,10 +433,10 @@ namespace Arena
         /// How far along its way (0-1) a skipping grenade is, `u` of its time gone; how high, and how many times it has touched the floor.
         static float GlSkipAlong(float u, out float z, out int touched)
         {
-            touched = u < Game.SkipWhen[0] ? 0 : u < Game.SkipWhen[1] ? 1 : 2;
-            float t0 = touched == 0 ? 0f : Game.SkipWhen[touched - 1], a0 = touched == 0 ? 0f : Game.SkipAt[touched - 1], k = Mathf.Clamp01((u - t0) / (Game.SkipWhen[touched] - t0));
+            touched = u < Game.GlSkipWhen[0] ? 0 : u < Game.GlSkipWhen[1] ? 1 : 2;
+            float t0 = touched == 0 ? 0f : Game.GlSkipWhen[touched - 1], a0 = touched == 0 ? 0f : Game.GlSkipAt[touched - 1], k = Mathf.Clamp01((u - t0) / (Game.GlSkipWhen[touched] - t0));
             z = touched == 0 ? 0f : (touched == 1 ? 30f : 24f) * Mathf.Sin(MathX.Pi * k);
-            return Mathf.Lerp(a0, Game.SkipAt[touched], k);
+            return Mathf.Lerp(a0, Game.GlSkipAt[touched], k);
         }
 
         /// Where an HE grenade is drawn (on the floor under it), how high it is, and its phase: 0 flying, 1 hopping.
@@ -445,8 +445,8 @@ namespace Arena
         {
             float T = Mathf.Max(0.05f, b.Life0), e = Mathf.Clamp(T - b.Life, 0f, T), sp = b.Vel.Length;
             V2 dir = sp > 0.01f ? b.Vel / sp : new V2(1f, 0f), origin = b.Pos - b.Vel * e;
-            if (Game.Skips(b))
-                return origin + b.Vel * (T * GlSkipAlong(e / T, out z, out phase)) + GlLaunchOff(b.Id, b.Owner, origin, e, T * Game.SkipWhen[0]);
+            if (Game.GlSkips(b))
+                return origin + b.Vel * (T * GlSkipAlong(e / T, out z, out phase)) + GlLaunchOff(b.Id, b.Owner, origin, e, T * Game.GlSkipWhen[0]);
             float tm = Mathf.Max(0.01f, T - Game.GlHopTime), dm = Mathf.Max(1f, sp * T - Game.GlHop);
             if (e < tm)
             {
@@ -465,7 +465,7 @@ namespace Arena
         float GlNadeUp(Bullet b)
         {
             float T = Mathf.Max(0.05f, b.Life0);
-            return GlLaunchUp(b.Id, Mathf.Clamp(T - b.Life, 0f, T), Game.Skips(b) ? T * Game.SkipWhen[0] : Mathf.Max(0.01f, T - Game.GlHopTime));
+            return GlLaunchUp(b.Id, Mathf.Clamp(T - b.Life, 0f, T), Game.GlSkips(b) ? T * Game.GlSkipWhen[0] : Mathf.Max(0.01f, T - Game.GlHopTime));
         }
 
         /// Where smoke comes off a lobbed round over `at`, `z` up: that much higher up the screen from above; in the 3D view really
@@ -498,7 +498,7 @@ namespace Arena
         /// ShotLooks.cs DrawWeaponShot: the grenade's shadow on the floor, and the grenade up on its arc, swelling as it climbs.
         void DrawGlGrenade(Bullet b, float t)
         {
-            if (Ef3D && Game.Skips(b))
+            if (Ef3D && Game.GlSkips(b))
                 return;  // (NadeMoves.cs: NmNade)
             float z;
             int phase;

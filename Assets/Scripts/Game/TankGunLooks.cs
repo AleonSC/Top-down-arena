@@ -10,16 +10,15 @@ namespace Arena
     ///                   back) over a light rumble; a 13 px recoil kick over 0.14 s, then a pump: the front hand slides back and
     ///                   forward (0.14 to 0.34 s) and a red shell drops out of the side. The flechette shots are ShotLooks.cs's. That is from
     ///                   above; the 3D view's Slamfire is Views/Models/ScatterMoves.cs.
-    ///   Flak Cannon     sparks and smoke (no muzzle flash), your own shot panning the view, a 0.3 s breech recoil, the orange bands glowing hot and cooling over
-    ///                   0.8 s. The shell is lifted off the ground on an arc with a shadow (it flies over enemies), and its
-    ///                   airburst is a flash, an orange disc, two rings, shrapnel and smoke (the glow is Juice.cs's).
+    ///   Flak Cannon     its body, shells and bursts in the 3D view are Views/Models/FlakMoves.cs. From above: sparks and smoke (no muzzle flash), a 0.3 s breech recoil,
+    ///                   the orange bands glowing hot and cooling over 0.8 s, the shell hopping along with a shadow, and its bursts a flash, an orange disc, two rings.
     ///   Riot Repeater   no muzzle flash, your own shots panning the view, harder for the Beanbag; its body, balls and bags in the 3D view are
     ///                   Views/Models/RiotMoves.cs. From above: a kick, a case out of the side, one magazine rib lighting up, and its balls glowing orbs with a tapered tracer.
     public partial class ArenaApp
     {
         internal class TankSeen { public float T = -99f; public bool Ejected = true; }
 
-        const float ScatterKick = 0.14f, ScatterKickPx = 13f, ScatterShake = 0.15f, ScatterPushPx = 11f, ScatterPump = 0.2f, ScatterEject = 0.24f, FlakKick = 0.3f, FlakPushPx = 9f, FlakShake = 0.12f, FlakHeat = 0.8f, RiotKick = 0.16f, FlakLiftMax = 34f;
+        const float ScatterKick = 0.14f, ScatterKickPx = 13f, ScatterShake = 0.15f, ScatterPushPx = 11f, ScatterPump = 0.2f, ScatterEject = 0.24f, FlakKick = 0.3f, FlakHeat = 0.8f, RiotKick = 0.16f, FlakLiftMax = 20f;
 
         static readonly Rgba FlakHotOrange = new Rgba(1f, 0.7f, 0.36f), FlakWhiteHot = new Rgba(1f, 0.95f, 0.77f), FlakGrey = new Rgba(0.54f, 0.57f, 0.61f),
             ShellRed = new Rgba(0.78f, 0.25f, 0.18f),
@@ -75,18 +74,21 @@ namespace Arena
                 twinPushIn += dir * (px * (fxShake == 1 ? 1f : 1.4f));  // Low (the default) 1x, Full a harder pan
         }
 
-        /// WeaponLook.TankShot of the Flak Cannon: a few sparks and smoke (no muzzle flash); your own shot pans the view (TankGunPan).
+        /// WeaponLook.TankShot of the Flak Cannon: the body's own in the 3D view (FlakMoves.cs), else a few sparks and smoke (no muzzle flash); your own shot pushes the view (FlakOut).
         void FlakCannonShot(Player owner, TankSeen s, GunShot g)
         {
             V2 dir = g.Dir, side = g.Side, at = g.At;
-            Sparks(at, FlakHotOrange, 5, 260f, 0.14f, 1.4f);
-            for (int i = 0; i < 8; i++)
+            if (!FkFired(owner))
             {
-                float life = Rnd(0.5f, 0.9f);
-                AddPart(new Part { Kind = PDust, Pos = at, Vel = dir * Rnd(40f, 140f) + side * Rnd(-60f, 60f), Life = life, Max = life, Size = Rnd(6f, 10f), Col = SmokeCol });
+                Sparks(at, FlakHotOrange, 5, 260f, 0.14f, 1.4f);
+                for (int i = 0; i < 8; i++)
+                {
+                    float life = Rnd(0.5f, 0.9f);
+                    AddPart(new Part { Kind = PDust, Pos = at, Vel = dir * Rnd(40f, 140f) + side * Rnd(-60f, 60f), Life = life, Max = life, Size = Rnd(6f, 10f), Col = SmokeCol });
+                }
             }
             if (owner == game.Me)
-                TankGunPan(dir, FlakPushPx, FlakShake);
+                FlakOut(dir, true);  // ClipFeel.cs
         }
 
         /// WeaponLook.TankShot of the Riot Repeater: the body's own in the 3D view (RiotMoves.cs), else a puff and a spent case; your own shots push the view (RiotOut).
@@ -176,16 +178,18 @@ namespace Arena
 
         // --- the shells and rounds in flight --------------------------------------------------------------------------
 
-        /// How high a Flak shell is above the ground (0 at the muzzle and where it bursts, FlakLiftMax halfway).
+        /// From above: how high a Flak Cannon's shell is off the floor (0 where it skips, FlakLiftMax halfway).
         float FlakLift(Bullet b)
         {
             float flight = Mathf.Max(0.01f, b.Life0), k = 1f - MathX.Clamp01(b.Life / flight);
             return FlakLiftMax * Mathf.Sin(k * MathX.Pi);
         }
 
-        /// The Flak shell: its shadow on the ground, and the glowing shell itself lifted along its arc, swelling as it climbs.
+        /// A Flak Cannon's shell from above (the 3D view: FkShell, FlakMoves.cs): its shadow on the ground, and the glowing shell itself lifted along its hop, swelling as it climbs.
         void DrawFlakShell(Bullet b, Rgba c)
         {
+            if (Ef3D)
+                return;
             float lift = FlakLift(b), sc = 1f + lift / 70f;
             V2 at = b.Pos + new V2(0f, -lift);
             Circle(b.Pos + new V2(0f, 3f), b.Radius * 0.75f, new Rgba(0f, 0f, 0f, 0.35f), 12);

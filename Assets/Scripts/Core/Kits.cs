@@ -115,6 +115,7 @@ namespace Arena
         Drawbridge,
         FaultLine,  // Fault Line's crack: Pos its start, Aim its way, Radius its length; erupts as it ends (ColossusLoot.cs)
         FieldHospital,
+        FlakRound,
         FlameWall,
         Flood,
         FrostCrystal,  // a crystal the Frost Lance planted, waiting for its Shatterquake (Core/FrostLance.cs)
@@ -329,6 +330,7 @@ namespace Arena
             [ZoneKind.RiftOrb] = new ZoneDef { Name = "Rift Orb", Color = new Rgba(0.72f, 0.55f, 1f) },  // the DPS Arcanist's Rift Orb (RiftOrb.cs): a lobbed orb, then a well that pulls and grinds
             [ZoneKind.TelekineticCrush] = new ZoneDef { Name = "Telekinetic Crush", Color = new Rgba(0.72f, 0.55f, 1f) },  // the DPS Arcanist's 1st ability (TelekineticCrush.cs): the grip that follows the cursor
             [ZoneKind.DangerClose] = new ZoneDef { Name = "Danger Close", Color = new Rgba(1f, 0.62f, 0.27f) },  // the Grenade Launcher's Alt (GrenadeLauncher.cs): the volley's middle; Aim the way it was called
+            [ZoneKind.FlakRound] = new ZoneDef { Name = "Fire for Effect", Color = new Rgba(1f, 0.6f, 0.24f) },  // a Fire for Effect shell on its way down (FlakCannon.cs): Pos where, Radius its burst's reach
             [ZoneKind.ShockGrenade] = new ZoneDef { Name = "Shock Grenade", Color = new Rgba(0.45f, 0.85f, 1f) },
             [ZoneKind.FieldHospital] = new ZoneDef { Name = "Field Hospital", Color = new Rgba(0.4f, 1f, 0.6f) },  // the Healer Soldier's second ultimate (FieldHospital.cs): Pos the cell's middle (or the tent's), Radius half the cell, Aim the way to its door (NaN: a tent), Side who has used its shrine (a bit per player id)  // the Tank Soldier's Scattergun Alt (TankAlts.cs): lobbed in, shocks and stuns on landing; Aim the way it flew in, Radius its reach
             [ZoneKind.Steam] = new ZoneDef { Name = "Steam", Color = new Rgba(0.9f, 0.93f, 0.95f) },  // fire + water (Steam.cs): scalds and jams by its own tick

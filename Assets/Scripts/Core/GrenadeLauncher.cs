@@ -4,9 +4,9 @@ using System.Collections.Generic;
 namespace Arena
 {
     /// The Tank Soldier's Grenade Launcher (the 4th weapon key; Docs/GrenadeLauncherRework.md): a revolving drum launcher.
-    ///   Fire, Skipping Stones: each shot swings a grenade out low (Defs.GrenadeShot, Bullet.GlSkip). It skips along the floor toward the cursor (SkipMin to
-    ///     GlRange px) and goes off at every touch: SkipAt says how far along each is, SkipWhen when, SkipTime how long all of it takes. The first two do
-    ///     SkipShare of the damage in SkipRadius; the last, at the cursor, all of it in GlRadius, and throws who it hits up (GlAir). Half at each edge (GlEdge).
+    ///   Fire, Skipping Stones: each shot swings a grenade out low (Defs.GrenadeShot, Bullet.GlSkip). It skips along the floor toward the cursor (GlSkipMin to
+    ///     GlRange px) and goes off at every touch: GlSkipAt says how far along each is, GlSkipWhen when, GlSkipTime how long all of it takes. The first two do
+    ///     GlSkipShare of the damage in GlSkipRadius; the last, at the cursor, all of it in GlRadius, and throws who it hits up (GlAir). Half at each edge (GlEdge).
     ///     An enemy takes only the best of a grenade's touches (Bullet.SkipHurt), so it's strong down a line, not three times over on whoever's close.
     ///     Shots are GlGap apart. GlDrum rounds (Heavy Drum: more), then a reload of GlReloadTime (Player.GlReload counts it down, speeding up with fire rate).
     ///     Player.GlUsed counts the rounds spent.
@@ -26,8 +26,8 @@ namespace Arena
         public const float GlSmokeRadius = 105f, GlSmokeSlow = 0.45f, GlSmokeBossSlow = 0.3f, GlSmokeGrow = 0.7f;
         public const float GlSmokeHop1 = 16f, GlSmokeHop2 = 6f, GlSmokeHopT1 = 0.16f, GlSmokeHopT2 = 0.1f;
         // Skipping Stones
-        public const float SkipMin = 150f, SkipShare = 0.65f, SkipRadius = 42f, SkipPush = 12f, LastPush = 26f, GlAir = 0.42f;
-        public static readonly float[] SkipAt = { 0.41f, 0.71f, 1f }, SkipWhen = { 0.27f, 0.65f, 1f };  // each touch: how far along the way, and through the time
+        public const float GlSkipMin = 150f, GlSkipShare = 0.65f, GlSkipRadius = 42f, GlSkipPush = 12f, LastPush = 26f, GlAir = 0.42f;
+        public static readonly float[] GlSkipAt = { 0.41f, 0.71f, 1f }, GlSkipWhen = { 0.27f, 0.65f, 1f };  // each touch: how far along the way, and through the time
         // Danger Close
         public const float RainCd = 9f, RainBusy = 0.95f, RainRadius = 130f, RainDamage = 45f, RainBlast = 48f, RainLast = 78f, RainPush = 20f, RainLastPush = 50f, RainAir = 0.7f;
         public const float RainFirst = 0.2f, RainEvery = 0.085f, RainLand = 1.5f, RainGap = 0.13f, RainWait = 0.1f, RainLife = RainLand + 5f * RainGap + RainWait + 0.1f;
@@ -45,10 +45,10 @@ namespace Arena
         public static float GlSmokeLand(float dist) => GlFlight(dist) + GlSmokeHopT1 + GlSmokeHopT2;
 
         /// Seconds a skipping grenade takes to its last touch, `dist` px out.
-        public static float SkipTime(float dist) => 0.22f + dist * 0.0012f;
+        public static float GlSkipTime(float dist) => 0.22f + dist * 0.0012f;
 
         /// Is this grenade a skipping one? Every game can tell from its flight (a gadget's takes longer).
-        public static bool Skips(Bullet b) => b.Kind == Defs.GrenadeShot && Math.Abs(b.Life0 - SkipTime(b.Vel.Length * b.Life0)) < 0.1f;
+        public static bool GlSkips(Bullet b) => b.Kind == Defs.GrenadeShot && Math.Abs(b.Life0 - GlSkipTime(b.Vel.Length * b.Life0)) < 0.1f;
 
         /// Danger Close, s after the press: round `i` leaves the gun; lands.
         public static float RainUp(int i) => RainFirst + RainEvery * i;
@@ -126,16 +126,16 @@ namespace Arena
             p.GlReload = 0f;
         }
 
-        /// Where a shot from `p` along `aim` ends: the cursor's distance (SkipMin to GlRange), inside the arena. `from` is the muzzle.
+        /// Where a shot from `p` along `aim` ends: the cursor's distance (GlSkipMin to GlRange), inside the arena. `from` is the muzzle.
         V2 GlTarget(Player p, float aim, out V2 from)
         {
             V2 dir = V2.FromAngle(aim);
             from = p.Pos + dir * GlMuzzle;
-            float dist = Math.Max(SkipMin, Math.Min(GlRange * p.Stats.ShotSpeedMult, p.AimAt.DistanceTo(p.Pos)));
+            float dist = Math.Max(GlSkipMin, Math.Min(GlRange * p.Stats.ShotSpeedMult, p.AimAt.DistanceTo(p.Pos)));
             return ClampToArena(p.Pos + dir * dist, 12f);
         }
 
-        /// One shot (FireVolley's case): a grenade skipping to the cursor (TickSkips, and SkipLast where its flight ends).
+        /// One shot (FireVolley's case): a grenade skipping to the cursor (TickGlSkips, and GlSkipLast where its flight ends).
         void LaunchGrenade(Player p, float aim, float dmg, int extra)
         {
             for (int k = 0; k <= extra; k++)  // each extra projectile: one more grenade, fanned out to alternating sides
@@ -146,18 +146,18 @@ namespace Arena
         {
             V2 from, at = GlTarget(p, aim, out from);
             V2 dir = (at - from).Length > 1f ? (at - from).Normalized() : V2.FromAngle(aim);
-            float dist = at.DistanceTo(from), life = SkipTime(dist);
+            float dist = at.DistanceTo(from), life = GlSkipTime(dist);
             var b = SpawnBullet(Defs.GrenadeShot, from, dir * (dist / life), 0f, life, p.Weapon.Damage * dmg, p.Id);
             b.Splash = AreaMult(p);
             b.GlSkip = 1;
             b.Burst = 1;  // (marks it as landing where its flight ends: MoveBullets)
         }
 
-        /// Host, every tick: the skipping grenades touch the floor on their way (the last touch is SkipLast's).
-        void TickSkips()
+        /// Host, every tick: the skipping grenades touch the floor on their way (the last touch is GlSkipLast's).
+        void TickGlSkips()
         {
             foreach (var b in Bullets.Values)
-                if (b.GlSkip > 0 && b.GlSkip < SkipAt.Length && b.Life0 - b.Life >= SkipWhen[b.GlSkip - 1] * b.Life0)
+                if (b.GlSkip > 0 && b.GlSkip < GlSkipAt.Length && b.Life0 - b.Life >= GlSkipWhen[b.GlSkip - 1] * b.Life0)
                 {
                     skipped.Add(b);
                     b.GlSkip++;
@@ -165,14 +165,14 @@ namespace Arena
             foreach (var b in skipped)
             {
                 V2 way = b.Vel.Normalized(), from = b.Pos - b.Vel * (b.Life0 - b.Life);
-                NadeBurst(from + b.Vel * (b.Life0 * SkipAt[b.GlSkip - 2]), b.Dmg * SkipShare, SkipRadius * b.Splash, b.Owner, NadeSkip, SkipPush, way * 5f, b);
+                NadeBurst(from + b.Vel * (b.Life0 * GlSkipAt[b.GlSkip - 2]), b.Dmg * GlSkipShare, GlSkipRadius * b.Splash, b.Owner, NadeSkip, GlSkipPush, way * 5f, b);
             }
             skipped.Clear();
         }
         readonly List<Bullet> skipped = new List<Bullet>();
 
         /// Host (ExplodeGrenade): the last touch.
-        void SkipLast(Bullet b) => NadeBurst(b.Pos, b.Dmg, GlRadius * b.Splash, b.Owner, NadeLast, LastPush, b.Vel.Normalized() * 5f, b);
+        void GlSkipLast(Bullet b) => NadeBurst(b.Pos, b.Dmg, GlRadius * b.Splash, b.Owner, NadeLast, LastPush, b.Vel.Normalized() * 5f, b);
 
         /// Host: one of the launcher's own goes off: full damage at the middle, GlEdge of it at the rim, a shove outward (from a little behind it, so one it lands on goes on along `drift`); the bigger ones throw up.
         void NadeBurst(V2 at, float dmg, float r, int owner, int kind, float push, V2 drift, Bullet skip = null)
@@ -268,7 +268,7 @@ namespace Arena
                 if (p.Weapon.Id != WeaponId.GrenadeLauncher)
                     ResetGrenadeLauncher(p);
             }
-            TickSkips();
+            TickGlSkips();
             TickDangerClose();
             foreach (var z in Zones.Values)
             {

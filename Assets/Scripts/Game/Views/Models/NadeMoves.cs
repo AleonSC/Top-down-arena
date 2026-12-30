@@ -126,7 +126,7 @@ namespace Arena
                 if (z.Kind == ZoneKind.DangerClose && nmVolleys.TryGetValue(z.Id, out var v))
                     NmRainDraw(z, v, juiceClock - v.At, glow);
             foreach (var b in game.Bullets.Values)
-                if (b.Kind == Defs.GrenadeShot && Game.Skips(b))
+                if (b.Kind == Defs.GrenadeShot && Game.GlSkips(b))
                 {
                     float age = Mathf.Clamp(b.Life0 - b.Life, 0f, b.Life0);
                     NmNade(t => NmSkipAt(b, t), age, 1.25f, 1500f, false, b.Id, glow);
@@ -146,7 +146,7 @@ namespace Arena
         /// Where a skipping grenade is, `t` s after its shot: out of the drawn muzzle, down to the floor, and over it in hops.
         Vector3 NmSkipAt(Bullet b, float t)
         {
-            float u = Mathf.Clamp01(t / b.Life0), first = Game.SkipWhen[0] * b.Life0, along = GlSkipAlong(u, out float z, out _);
+            float u = Mathf.Clamp01(t / b.Life0), first = Game.GlSkipWhen[0] * b.Life0, along = GlSkipAlong(u, out float z, out _);
             V2 from = b.Pos - b.Vel * (b.Life0 - b.Life), at = from + b.Vel * (b.Life0 * along) + GlLaunchOff(b.Id, b.Owner, from, t, first);
             return new Vector3(at.X, at.Y, z + GlLaunchUp(b.Id, t, first) + 3f);
         }

@@ -260,7 +260,7 @@ Twin Rifle's Auto variant shares its card; Out of Ammo plays too differently and
 | Weapon | Card | Effect (per stack) |
 |---|---|---|
 | Scattergun | Point Blank | The close-range double-damage zone reaches 30% farther, and its shove is 30% harder |
-| Flak Cannon | Wide Burst | Airbursts are 25% wider, and the Proximity Shell recharges 1 s sooner |
+| Flak Cannon | Wide Burst | Flak bursts are 25% wider, and Fire for Effect recharges 1 s sooner |
 | Riot Repeater | Crowd Control | Suppression builds 50% faster, and its rubber balls bounce to 1 more enemy |
 | Repulsion Cannon | Undertow Pump | The Undertow meter fills 30% faster, and the health orbs it knocks loose heal 30% more |
 | Revolver | Hot Lead | Reloads 25% faster, and the heavy last round deals triple instead of double |
@@ -271,7 +271,7 @@ Twin Rifle's Auto variant shares its card; Out of Ammo plays too differently and
 | Double Barrel | Quick Loader | Reloads 25% faster, and its pellets keep full damage 30% farther (the 4th-key Double Barrel has no recoil: the recoil is the Scattergun's Alt) |
 
 Built (owner approved all ten): in `Game.SoldierCards`. Hooks: `PointBlankMult` (reach, shove), the Flak shell's
-`Splash` and `MineCd` (host and your own cooldown), `SuppressHit` and `FireRiot`, `RepelGain` and the tiny orbs'
+`Splash` and `FfeCooldown` (host and your own cooldown), `SuppressHit` and `FireRiot`, `RepelGain` and the tiny orbs'
 `Orb.Boost`, the Revolver's reload and heavy rounds, `BowFull` (the Mender's Bow only) and the arrows' `Pierce`,
 `Game.TwinMagOf` and the reload, `CrossfireMult` / `Game.CrossZone` (the Auto), the ion trail's `Time` and `Dps`,
 `Game.SmgRoundsOf` and the automatic interval, `DbReload` and `Game.DbFullOf` (and the pellets' fade in `DoubleBarrelLook.cs`). The 4th-key Double

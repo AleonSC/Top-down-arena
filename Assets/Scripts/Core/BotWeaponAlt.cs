@@ -101,12 +101,6 @@ namespace Arena
 
         // The rules of weapons with no file of their own; the others sit with their weapon (e.g. LanceBotAlt in Lance.cs).
 
-        /// WeaponDef.BotAlt: a proximity mine where the enemies are coming from.
-        static bool FlakCannonBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
-        {
-            return !late && v.ShootAt != null && v.ShootD < 320f && g.Tap(g.MineLocalCd <= 0f, 2f);
-        }
-
         /// WeaponDef.BotAlt: Heat Dump on a crowd in front once it's hot, or on anything in its face.
         static bool RailgunBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
         {

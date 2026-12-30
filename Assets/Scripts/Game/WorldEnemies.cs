@@ -165,7 +165,11 @@ namespace Arena
                     }
                     return;  // no timer ring: it's a trail
                 }
-                case ZoneKind.ProximityShell:  // the Flak Cannon's Proximity Shell (TankAltLook.cs)
+                case ZoneKind.FlakRound:  // the Flak Cannon's Fire for Effect coming down (3D: FlakMoves.cs)
+                    if (!Ef3D && Game.FfeLeft(z) > 0f)
+                        IndRing(z.Pos, z.Radius, 2f, new Rgba(1f, 1f, 1f, 0.12f), 2f, z.Def.Color.WithAlpha(0.7f), 1f - Game.FfeLeft(z) / Mathf.Max(0.1f, z.Duration), 36);
+                    return;
+                case ZoneKind.ProximityShell:  // a Land Mine (TankAltLook.cs)
                     DrawFlakMine(z, t);
                     return;
                 case ZoneKind.Steam:  // fire + water (SteamLook.cs)

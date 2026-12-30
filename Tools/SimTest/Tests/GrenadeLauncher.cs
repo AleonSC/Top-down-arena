@@ -50,18 +50,18 @@ static partial class Program
 
         // Fire: a grenade skips to the cursor; each touch hurts who's there, not who's between two of them or beside the line
         float reach = 300f - Game.GlMuzzle;  // (from the muzzle to the cursor)
-        Func<int, V2> Touch = i => from + new V2(Game.GlMuzzle + reach * Game.SkipAt[i], 0f);
+        Func<int, V2> Touch = i => from + new V2(Game.GlMuzzle + reach * Game.GlSkipAt[i], 0f);
         var foes = new[] { Dummy(EnemyType.Grunt, Touch(0)), Dummy(EnemyType.Grunt, Touch(1)), Dummy(EnemyType.Grunt, Touch(2)) };
         var beside = Dummy(EnemyType.Grunt, Touch(1) + new V2(0f, 120f));
         V2 cursor0 = from + new V2(300f, 0f);
         Step(dt * 2f, cursor0, true, false);
-        Check(me.GlUsed == 1 && g.Bullets.Values.Count(b => b.Owner == 1 && Game.Skips(b)) == 1, "a click skips one grenade (used " + me.GlUsed + ")");
+        Check(me.GlUsed == 1 && g.Bullets.Values.Count(b => b.Owner == 1 && Game.GlSkips(b)) == 1, "a click skips one grenade (used " + me.GlUsed + ")");
         Check(foes.All(e => e.Hp >= e.MaxHp), "nothing is hurt before it touches the floor");
-        float whole = Game.SkipTime(reach);
-        Step(whole * Game.SkipWhen[0] + 0.03f, cursor0, false, false);
-        Check(client.Game.Bullets.Values.Any(b => b.Owner == 1 && Game.Skips(b)), "the other screen can tell it's a skipping one");
+        float whole = Game.GlSkipTime(reach);
+        Step(whole * Game.GlSkipWhen[0] + 0.03f, cursor0, false, false);
+        Check(client.Game.Bullets.Values.Any(b => b.Owner == 1 && Game.GlSkips(b)), "the other screen can tell it's a skipping one");
         Check(foes[0].Hp < foes[0].MaxHp && foes[1].Hp >= foes[1].MaxHp && foes[2].Hp >= foes[2].MaxHp, "the first touch hurts only the first");
-        Step(whole * (Game.SkipWhen[1] - Game.SkipWhen[0]), cursor0, false, false);
+        Step(whole * (Game.GlSkipWhen[1] - Game.GlSkipWhen[0]), cursor0, false, false);
         Check(foes[1].Hp < foes[1].MaxHp && foes[2].Hp >= foes[2].MaxHp, "the second touch the second");
         bool up = false;
         for (int i = 0; i < 20; i++) { Step(dt * 2f, cursor0, false, false); up |= Game.Airborne(foes[2]); }
@@ -78,16 +78,16 @@ static partial class Program
 
         // one enemy under all three touches takes only the best of them
         g.Enemies.Clear(); hold(); Step(1f, cursor0, false, false);
-        var close = Dummy(FirstEnemy(d => d.IsBoss), from + new V2(Game.SkipMin, 0f));
+        var close = Dummy(FirstEnemy(d => d.IsBoss), from + new V2(Game.GlSkipMin, 0f));
         Step(dt * 2f, close.Pos, true, false);
         Step(0.8f, close.Pos, false, false);
         Check(close.MaxHp - close.Hp > 35f && close.MaxHp - close.Hp < me.Weapon.Damage * 1.3f, "up close one enemy takes only the best touch (" + (close.MaxHp - close.Hp).ToString("0") + ")");
 
-        // closer than SkipMin it still goes SkipMin
+        // closer than GlSkipMin it still goes GlSkipMin
         g.Enemies.Clear(); g.Bullets.Clear(); hold(); Step(1f, cursor0, false, false);
         Step(dt * 2f, from + new V2(50f, 0f), true, false);
         var near = g.Bullets.Values.First(b => b.Owner == 1 && b.Kind == Defs.GrenadeShot);
-        Check(Math.Abs(near.Vel.Length * near.Life0 - (Game.SkipMin - Game.GlMuzzle)) < 2f, "at least SkipMin px (" + (near.Vel.Length * near.Life0).ToString("0") + ")");
+        Check(Math.Abs(near.Vel.Length * near.Life0 - (Game.GlSkipMin - Game.GlMuzzle)) < 2f, "at least GlSkipMin px (" + (near.Vel.Length * near.Life0).ToString("0") + ")");
         Step(1f, cursor0, false, false);
         me.GlUsed = 0;
 

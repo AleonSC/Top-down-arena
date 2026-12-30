@@ -33,7 +33,7 @@ namespace Arena
                 case Defs.HealerShot: return w == WeaponId.Revolver || w == WeaponId.BurstSmg ? w : (WeaponId?)null;
                 case Defs.TankShot: return w == WeaponId.Scattergun ? w : (WeaponId?)null;
                 case Defs.RubberBall: case Defs.Beanbag: return WeaponId.RiotRepeater;  // (whatever its owner holds by now)
-                case Defs.FlakShell: return w == WeaponId.FlakCannon ? w : (WeaponId?)null;
+                case Defs.SkipShell: return WeaponId.FlakCannon;
                 case Defs.GrenadeShot: return w == WeaponId.GrenadeLauncher ? w : (WeaponId?)null;
                 case Defs.ArcaneShot: return w == WeaponId.IceShards ? w : (WeaponId?)null;
                 case Defs.BloodShot: return w == WeaponId.NeedleSwarm ? w : (WeaponId?)null;
@@ -153,6 +153,8 @@ namespace Arena
                     return;
                 case WeaponId.FlakCannon:
                 {
+                    if (Ef3D)
+                        return;  // (FkShell, FlakMoves.cs)
                     float sc = 1f + FlakLift(b) / 70f;  // the shell's glow rides up the arc with it (TankGunLooks.cs)
                     GlowDisc(b.Pos + new V2(0f, -FlakLift(b)), Mathf.Max(14f, b.Radius * 4.5f) * sc, c, 0.5f);
                     return;

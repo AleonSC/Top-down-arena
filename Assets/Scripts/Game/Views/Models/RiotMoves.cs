@@ -181,8 +181,8 @@ namespace Arena
             return true;
         }
 
-        /// A rubber ball that bounced off someone, not one out of the gun (they can start close to you too).
-        static bool RrBounced(Player owner, Bullet b, V2 from) => b.Kind == Defs.RubberBall && from.DistanceTo(owner.Pos) > owner.Def.BodyR + 18f;
+        /// A rubber ball that bounced off someone, or a Flak Cannon shell on from a skip: not one out of the gun (they can start close to you too).
+        static bool ShotBounced(Player owner, Bullet b, V2 from) => (b.Kind == Defs.RubberBall || b.Kind == Defs.SkipShell) && from.DistanceTo(owner.Pos) > owner.Def.BodyR + 18f;
 
         // --- The figure ----------------------------------------------------------------------------------------------------------
 

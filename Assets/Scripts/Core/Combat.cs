@@ -266,12 +266,12 @@ namespace Arena
         }
 
         /// A landed boulder (KitWeapons.cs), clot (Hemomancer.cs), rocket (RocketDrop.cs), tank shell (LiteralTank.cs) or
-        /// flak shell (Weapons.cs) bursts, its damage credited to the weapon or the shot that threw it. False: none of those.
+        /// flak shell (Weapons.cs, FlakCannon.cs) bursts, its damage credited to the weapon or the shot that threw it. False: none of those.
         bool LandShell(Bullet b)
         {
             switch (b.Kind)
             {
-                case Defs.BoulderShot: case Defs.ClotShot: case Defs.RocketShell: case Defs.TankShell: case Defs.FlakShell: break;
+                case Defs.BoulderShot: case Defs.ClotShot: case Defs.RocketShell: case Defs.TankShell: case Defs.FlakShell: case Defs.SkipShell: break;
                 default: return false;
             }
             string landSrc = CreditTo(BulletSrc(b));
@@ -281,6 +281,7 @@ namespace Arena
                 case Defs.ClotShot: LandClot(b); break;
                 case Defs.RocketShell: RocketBurst(b); break;
                 case Defs.TankShell: TankShellBurst(b); break;
+                case Defs.SkipShell: SkipBurst(b, b.Life > 0f); break;  // (FlakCannon.cs)
                 default: FlakAirburst(b); break;
             }
             dmgSrc = landSrc;
@@ -396,7 +397,7 @@ namespace Arena
             }
             if (b.GlSkip > 0)
             {
-                SkipLast(b);  // the Grenade Launcher's (GrenadeLauncher.cs)
+                GlSkipLast(b);  // the Grenade Launcher's (GrenadeLauncher.cs)
                 return;
             }
             if (b.GlNade)
@@ -491,8 +492,8 @@ namespace Arena
                     scratchIds.Add(b.Id);
                     if (Walled && b.Life > 0f)
                         AddFx(FxKind.Ring, b.Pos.Clamp(lo, hi), Defs.BulletColor(b.Kind), 7f, 0.18f);  // a spark on the wall
-                    if (b.Burst > 0 && (b.Life <= 0f || b.Kind == Defs.RocketShell))
-                        landed.Add(b);  // (a rocket bursts at the arena's edge too: RocketDrop.cs)
+                    if (b.Burst > 0 && (b.Life <= 0f || b.Kind == Defs.RocketShell || b.Kind == Defs.SkipShell))
+                        landed.Add(b);  // (a rocket or a skipping shell bursts at the arena's edge too: RocketDrop.cs, FlakCannon.cs)
                     if (IsHost && b.Life <= 0f && IsBallShot(b.Kind))
                         ballEnds.Add(b);  // a ball's burst, splash or crumble (BallCharge.cs)
                     if (IsHost && b.Life <= 0f && b.Kind == Defs.WaterJet)
@@ -677,6 +678,12 @@ namespace Arena
             {
                 if (Lobbed(b.Kind) || b.Kind == Defs.FlakShell || b.Tossed)
                     continue;  // grenades, boulders, Gore Mortar clots, medkits, flak shells and tossed caltrops fly over enemies and land or burst where you aimed
+                if (b.Kind == Defs.SkipShell)
+                {
+                    if (WorldStops(b))
+                        skipStops.Add(b);  // it bursts on a wall; enemies, only where it comes down (FlakCannon.cs)
+                    continue;
+                }
                 if (WorldStops(b))
                 {
                     scratchIds.Add(b.Id);
@@ -689,6 +696,7 @@ namespace Arena
                     EnemyShotHits(b);
             }
             RemoveStoppedShots();
+            StopSkips();  // FlakCannon.cs
             SpendTalismans();  // Ofuda.cs
             SendReflects();
             SpawnRicochets();
@@ -1114,7 +1122,7 @@ namespace Arena
             }
         }
 
-        /// Fragments from Frost Lance, Railgun, Flak Cannon and Fireball hits, and bounce bolts.
+        /// Fragments from Frost Lance, Railgun and Fireball hits, and bounce bolts.
         void SpawnFragsAndBolts()
         {
             foreach (var f in frags)

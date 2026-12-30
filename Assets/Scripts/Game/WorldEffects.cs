@@ -167,6 +167,7 @@ namespace Arena
             d[(int)FxKind.HeartPulse] = (fx, f, t) => DrawHeartPulse(fx);
             d[(int)FxKind.HeartBurst] = (fx, f, t) => DrawHeartBurst(fx);
             d[(int)FxKind.Skeet] = (fx, f, t) => { if (!In3D) DrawSkeetShot(fx); };  // ShockGrenadeLook.cs (3D: ScatterMoves.cs)
+            d[(int)FxKind.FlakBurst] = (fx, f, t) => { if (!In3D) DrawFlakBlast(fx, Mathf.Clamp01(fx.T / 0.3f)); };  // TankGunLooks.cs (3D: FlakMoves.cs)
             d[(int)FxKind.SmgPop] = (fx, f, t) => { };  // over the arena: DrawSmgMoves (Views/Models/SmgMoves.cs)
             d[(int)FxKind.ScatterSlam] = (fx, f, t) => { };  // drawn with the moves (Views/Models/ScatterMoves.cs: ScDraw)
             d[(int)FxKind.NadeBlast] = (fx, f, t) => { if (!In3D) DrawGlBlast(fx, f); };  // GrenadeLauncherLook.cs (3D: Views/Models/NadeMoves.cs)
