@@ -3480,7 +3480,7 @@ static partial class Shot {
         if (arAll.Count > 0) {
           foreach (var arr in arAll[arAll.Count / 2].Rooms) { var a2 = arr; a2.Arriving = true; a2.Owner = 1; xg.Expanded.Add(a2); }
           var arField = typeof(Game).GetField("expWorld", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance); arField.SetValue(xg, null);
-          var aw = xg.ExpansionWorld; var ad = aw.Arrivals[0]; V2 aout = -aw.ArrivalInward(ad); int pi = 0;
+          var aw = xg.ExpansionWorld; var ad = aw.Arrivals[0]; V2 aout = -aw.ArrivalInward(ad); int pi = 0; Console.Error.WriteLine("ARRIVING: door at " + ad.Pos.X + "," + ad.Pos.Y);
           foreach (var pl in xg.Players.Values) { pl.Pos = pl.Disp = ad.Pos + ad.Along * (-70f + 140f * pi) + aout * 300f; pi++; }
           string aburst = Environment.GetEnvironmentVariable("ARRIVALBURST");
           if (aburst != null) {
