@@ -26,15 +26,15 @@ namespace Arena
     }
 
     /// A mystery door's risk band (owner Dec 3): danger and reward rise together. The door shows it; what's behind stays hidden.
-    /// I: a small room (its placed enemies, or a vendor now and then). II: a medium room or a hallway with a chest.
+    /// I: a small room (its placed enemies, or a vendor now and then). II: a medium room or a hallway, guards round its chests.
     /// III: a medium room or a hallway whose placed enemies have elites, and a sure chest.
     public enum MysteryTier : byte { I, II, III }
 
     /// The room behind a mystery door (host only, never sent; owner Nov 17): a small or medium square or rectangle, or a long hallway.
     public enum MysteryRoom : byte { Small, Medium, Hallway }
 
-    /// What is in it (host only, never sent): enemies (most square rooms), nothing (rarer), a shop, an Arms Dealer or a Medic (small
-    /// rooms only), or a chest at the far end (hallways).
+    /// What is in it (host only, never sent): enemies (most square rooms), nothing but its chests (rarer), a shop, an Arms Dealer or a Medic (small
+    /// rooms only), or a tier II hallway's guards and chests (Chest).
     public enum MysteryKind : byte { Enemies, Empty, Shop, BlackMarket, Chest, Arms, Medic }  // (BlackMarket: retired Dec 2, kept so the codes stay the same; the Relic Gauntlet, once last, was removed Dec 9)
 
     /// The rules of mystery doors.
@@ -50,7 +50,7 @@ namespace Arena
         static readonly int[] TierWeights = { 35, 40, 25 };
         /// Each tier's price before the wave's rise (Shop.cs Priced; was 8 / 16 / 26, raised after the bot run: vectors weren't scarce): I 8, II 20, III 34.
         static readonly int[] TierPrices = { 8, 20, 34 };
-        /// The room a tier holds: II a medium room 70 or a hallway 30 (its chest); III a medium room 65 or a hallway 35 (both the tier III enemies and sure chest). I is always small.
+        /// The room a tier holds: II a medium room 70 or a hallway 30; III a medium room 65 or a hallway 35 (both the tier III enemies and sure chest). I is always small.
         static readonly int[] TierTwoRooms = { 0, 70, 30 }, TierThreeRooms = { 0, 65, 35 };
         /// A tier III room's sure chest: Upgrade 8 or Relic 3 (Upgrade or rarer, RoomChestWeights).
         static readonly int[] TierThreeChests = { 8, 3 };
@@ -82,8 +82,8 @@ namespace Arena
         public static MysteryRoom RoomFor(int seed, int wave, int n, MysteryTier tier) =>
             tier == MysteryTier.I ? MysteryRoom.Small : (MysteryRoom)Pick(new DetRandom(seed * 7121 + wave * 389 + n * 53 + 3), tier == MysteryTier.II ? TierTwoRooms : TierThreeRooms);
 
-        /// What is in it, seeded. I: a pack, or a vendor now and then (never empty, owner Nov 19). II: a medium room's enemies or nothing,
-        /// a hallway's chest. III: a medium room's or a hallway's enemies (the Relic Gauntlet hallway: removed Dec 9). Without enemies (round a boss) a medium room that
+        /// What is in it, seeded. I: a pack, or a vendor now and then (never empty, owner Nov 19). II: a medium room's enemies and chests, or its chests alone,
+        /// a hallway's guards and chests. III: a medium room's or a hallway's enemies (the Relic Gauntlet hallway: removed Dec 9). Without enemies (round a boss) a medium room that
         /// rolled them is empty (a tier III one keeps its sure chest); a small room keeps its pack.
         public static MysteryKind KindFor(int seed, int wave, int n, MysteryRoom room, bool enemies, MysteryTier tier)
         {
@@ -541,7 +541,7 @@ namespace Arena
                 q.Surprise = 0;  // (a bought room, not a gift)
                 q.Price = k == 0 ? price : 0;
                 q.Owner = p.Id;
-                q.Tier = kind == MysteryKind.Enemies || kind == MysteryKind.Empty ? (byte)(tier + 1) : (byte)0;  // (its cells take the tier's layouts; a vendor or hallway keeps its own)
+                q.Tier = Mystery.IsVendor(kind) ? (byte)0 : (byte)(tier + 1);  // (its cells take the tier's contents; a vendor keeps its own)
                 q.Arriving = State == MatchState.Intermission && !Mystery.IsVendor(kind);  // (bought in the break: sealed till the wave starts, a vendor open at once; ArrivingRooms.cs)
                 if (kind == MysteryKind.Shop) q.Kind = Arena.RoomKind.Shop;
                 else if (kind == MysteryKind.Arms) q.Kind = Arena.RoomKind.Arms;
@@ -552,19 +552,19 @@ namespace Arena
             V2 doorAt = MysteryDoors[i].Pos;
             RemoveMysteryDoor(i);
             var head = rooms[0];
-            if (kind == MysteryKind.Chest)
+            int roomsFrom = Expanded.Count;
+            Expanded.AddRange(rooms);
+            if (kind == MysteryKind.Chest && !PlaceSetChests(rooms, "mystery hallway"))  // (the chests its cells place; none: one at its far end)
             {
                 V2 end = Mystery.FarEnd(head, doorAt);
                 Nodes.Add(new MapNode { X = (short)end.X, Y = (short)end.Y, Kind = NodeKind.Chest });  // (TickNodes puts the chest there)
             }
-            int roomsFrom = Expanded.Count;
-            Expanded.AddRange(rooms);
             if (kind == MysteryKind.Enemies || kind == MysteryKind.Empty)
             {
                 if (tier == MysteryTier.III)
                 {
                     var crg = new DetRandom(expandSeed * 853 + Expanded.Count * 29 + head.X * 3 + head.Y * 7 + Wave);
-                    PlaceRoomChest(rooms, "tier III mystery room", Mystery.TierThreeChest(crg));  // (a sure chest, Upgrade or rarer, at the first chest spot its cells place; none: none)
+                    PlaceRoomChest(rooms, "tier III mystery room", Mystery.TierThreeChest(crg));  // (a sure chest, Upgrade or rarer, in place of the best chest its cells place)
                 }
                 else
                     PlaceSetChests(rooms, "mystery room");  // (the chests its cells place, Docs/CleanSlate.md; never a vendor's)
@@ -579,7 +579,7 @@ namespace Arena
             Sounds.Add(Sfx.Pick);
             DoLog(p.Name + " opens a tier " + tier + " mystery door: " + kind + " (" + Expansion.SurpriseName(plan.Value.Shape) + ") for " + price + " vectors");
             PlantSetCameras(rooms);  // (the cameras its cells place: SecurityCamera.cs)
-            if (kind == MysteryKind.Enemies)  // (they sleep in the fog at the spots its cells place, and wake when seen; no burst on opening. Docs/CleanSlate.md)
+            if (kind == MysteryKind.Enemies || kind == MysteryKind.Chest && !BossNow && !BossNext)  // (they sleep in the fog at the spots its cells place, and wake when seen; no burst on opening. Docs/CleanSlate.md)
             {
                 var planted = PlantedIn(rooms, () => PlantSetSpawns(rooms));  // (only the enemies its cells place: a tier's set's ENEMY spots)
                 if (tier == MysteryTier.III)

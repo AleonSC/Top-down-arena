@@ -490,14 +490,14 @@ static partial class Program
 
         // The Dec 2 2026 audit's editor fixes.
         // The real CellLayouts.cs and CoreLayouts.cs: every layout's own line folds back byte for byte (hand comments kept).
-        // (the cells: CellLayouts.cs with every layout saved in, as above; the core: CoreLayouts.cs as it ships, its plans bare)
+        // (the cells: CellLayouts.cs with every layout saved in, as above; the core: CoreLayouts.cs with the plans it ships)
         string realCells = src;
         var f1 = new List<string>();
         bool realRound = LayoutFold.Cells(realCells, string.Join("\n", asMine.Select(CellLayoutEdits.Line)), out rest, f1) == realCells && rest == "" && f1.Count == CellLayouts.All.Length;
         string realCores = File.ReadAllText(Path.Combine(ScriptsDir, "Core", "CoreLayouts.cs")).Replace("\r\n", "\n");
         var f2 = new List<string>();
-        bool coreRound = false;
-        BareSlate(() => coreRound = LayoutFold.Cores(realCores, CoreLayoutEdits.Whole + "\n" + string.Join("\n", CoreLayouts.All.Select(l => CoreLayoutEdits.Line(l.Name, l.Pieces))), out rest, f2) == realCores && rest == "" && f2.Count == CoreLayouts.All.Length);
+        bool coreRound;
+        coreRound = LayoutFold.Cores(realCores, CoreLayoutEdits.Whole + "\n" + string.Join("\n", shippedCore.Select(l => CoreLayoutEdits.Line(l.Name, l.Pieces))), out rest, f2) == realCores && rest == "" && f2.Count == shippedCore.Length;
         Check(realRound && coreRound, "re-saving every unchanged cell layout and core plan leaves the real code files byte for byte the same (" + realRound + "/" + coreRound + ")");
         // A core plan with no pieces writes `new int[0][]` (`new[] { }` doesn't compile), and only its own plan changes.
         string two = "new CoreLayout { Name = \"Ring\", Mirror = 1,\n    Pieces = new int[0][] },\nnew CoreLayout { Name = \"Other\", Mirror = 1,\n    Pieces = new[] { P(2, 1, 1) } },\n";
