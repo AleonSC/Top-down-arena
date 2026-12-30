@@ -755,19 +755,22 @@ bolt laid on it while loaded; a gold pip per bolt left, its time (steel) and hea
 arc; each bolt kicks the bow back with a flash; the planks fly apart when it breaks. A "F MOUNT BALLISTA" tag shows by a
 free one ("F LEAVE · n BOLTS" while you ride it). Design: the "Knight Ballista Ultimate" mockup.
 
-**Excalibur** (DPS Knight, key 3 of the Ultimate row, 70 s): a shaft of light comes down on you and a giant glowing sword
-grows in your hands over **0.5 s** (you walk at half speed and can't swing). Then for **10 s** your weapon is put away and
-Fire swings the sword, left and right by turns, once every **0.38 s** while held (you move at 90%). Each swing cuts
-**60** into everything in a **150°** arc out to **230 px**, then throws a **shockwave**: a crescent of light that flies
-out at 900 px/s to **700 px**, hitting every enemy it reaches once for **90** and cutting the small enemy shots it
-passes. Every **4th** swing is a **Judgement**: an overhead chop for **140**, then a taller, wider wave that flies
-**1,000 px** for **180**, shoves enemies 120 px back and cuts every enemy shot it passes, red aimed shots too (the next
-swing waits 0.5 s). When the time runs out the sword bursts into light: **120** to everything within **200 px**; going
-down or the run ending puts it away with no burst. Shoves skip heavies and bosses; all damage scales with your damage.
-Mastered: **13 s** and the waves fly **30%** farther. Look: a blade of white light with gold edges, guard and pommel and
-a blue gem, glowing and shedding motes; a gold fan behind each swing; a Judgement lifts it overhead and drives it down
-your aim with a flash; under you a pool of gold light, a gold ring draining with the time left and four diamonds counting
-to the next Judgement. Design: the "Excalibur Ability Mockup" artifact.
+**Excalibur** (DPS Knight, key 3 of the Ultimate row, 70 s): the Lady of the Lake lends you a sword too heavy to swing.
+- **The draw** (1.45 s, at half speed): a pool opens ahead of you and an arm of water holds the sword up. You take it, and your
+  first turn with it flings the lake out: **60** to everything within **220 px**, thrown up and pushed 90 px back.
+- **Then for 10 s** your weapon is put away (you move at 90%) and **Fire**, while held, runs three swings, one into the next:
+  the **Heave** (0.86 s), dragged behind you, then round in front from your right to your left: **200** out to 210 px; the
+  **Spin** (0.38 s), its weight taking you all the way round: **260** on every side; and the **Chop** (1.16 s), overhead and
+  down: **650** in a crater 122 px wide each way, 126 px ahead of you, and along the floor split 130 px further. The sword sticks
+  and lifts you off your feet: you can't walk until it's out. A swing begun is finished; half a second without one starts over
+  from the Heave. The Heave and the Spin cut the small enemy shots they meet, the Chop every shot in its crater, red ones too.
+- **The end, the Round Table** (2.3 s): you hold it up and twelve swords of light come down round you (**60** where each
+  lands), go round once with your swing (**180** within 190 px, small shots cut) and fly outward 500 px (**120**). You drive the
+  sword into the floor, and the water comes up and takes it back.
+
+Going down or the run ending puts it away at once, with no Round Table. Heavies and bosses take the damage but aren't moved; all damage scales
+with your damage. Mastered: **13 s**, and the crater and its split are **30%** bigger. Under you: a pool of gold light, a gold ring
+draining with the time left and three diamonds for the swing you're on. Design: `Docs/ExcaliburRework.md`.
 
 **Knight Banners** (one per role: **Aegis Standard**, Tank Knight key 3, 75 s; **Pilgrim's Standard**, Healer Knight key 1, 80 s; **War Standard**, DPS Knight key 2, 70 s): you throw a standard up to **160 px** toward your cursor; it drops in and slams down 0.35 s later and its ring grows out. It stands for **60 s**, or until you press the ultimate again; it also comes down if you go down or the wave ends. The cooldown starts when it comes down. Allies standing in its ring (you too) get its effect, and lose it when they step out:
 - **Aegis Standard** (220 px ring): an **80**-point shield that fills as you step in and takes every hit before your health and any other shield; 1.5 s after the last hit it regenerates **25 a second**. Out of the ring it fades over 1.5 s. Mastered: 120 and it regenerates after 0.75 s.
@@ -1206,7 +1209,7 @@ the key, pops "MASTERY 3" over it and shows a line above the keys with what it g
 | **Blood Boil** | Up to +90% damage at full boil. | **Ballista** | 10 bolts, and each one pins what it hits. |
 | **Aegis Standard** | A 120-point shield that regenerates after 0.75 s. | **Pilgrim's Standard** | Allies inside heal 5% a second. |
 | **War Standard** | +55% attack speed and +35% damage. | **Holy Lance Rain** | 32 spears, and the glows last 6 s. |
-| **Excalibur** | Lasts 13 s and the shockwaves fly 30% farther. | **Chalice of Life** | The shield is 60 and lasts 6 s. |
+| **Excalibur** | Lasts 13 s, and the chop's crater and split are 30% bigger. | **Chalice of Life** | The shield is 60 and lasts 6 s. |
 
 A popup appears when an ability gains mastery. The **Tab** menu shows each ability's mastery as five pips (the next one
 fills as it earns XP). What mastery 5 unlocks is always written in gold under each ability's description: in the lobby

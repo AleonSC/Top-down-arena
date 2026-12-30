@@ -1,10 +1,10 @@
 # Excalibur rework
 
-**Status: mockups, waiting for the owner's pick** on the [pick page](https://claude.ai/artifact/PXV44f7jtTkhgMUuS39YTU). Nothing is in the game yet.
+**Status: in the game** (`lake`, `heavy` and `table`; the owner's picks from the [pick page](https://claude.ai/artifact/PXV44f7jtTkhgMUuS39YTU)). Rules: `Core/Excalibur.cs`; the 3D look: `Game/Views/Models/ExcaliburMoves.cs`.
 
-Clips: `Tools/Preview/excaliburmock.sh 1 <id> ...` (`ShotExcaliburMock.cs`; preview only). Numbers are first guesses.
+Clips: `Tools/Preview/excaliburmock.sh 1 <id> ...` (`ShotExcaliburMock.cs`; preview only). The numbers below are the mockups' first guesses; `README.md` has the game's.
 
-## Before (`today`, `today-end`)
+## Before the rework
 
 - Draw: 0.5 s in a shaft of light; the sword appears from nowhere and nobody is hit.
 - Fire (10 s): a swing every 0.38 s, 60 in 230 px, and a shockwave of 90 out to 700 px; every fourth a Judgement, 140 and 180. About 470 DPS on one enemy, most of it from the waves.
@@ -37,8 +37,10 @@ All three drop the shockwaves: the sword does the hitting, so the reach is each 
 
 Heavies and bosses take the damage but aren't moved. A part with nothing picked stays as it is today.
 
-## Open when building
+## As built
 
-- The waves also cut enemy shots (Judgement's the red ones too): decide what the picked Fire cuts.
-- Mastered (13 s, waves 30% further) needs a new second half if the waves go.
-- The draw and the end aren't part of the 10 s.
+- The end, in the owner's words: "instead of pulling it out of the ground, have the water pool come up and take it". So the pool and the arm of the draw come back for the sword.
+- What Fire cuts: the Heave and the Spin the small shots they meet, the Chop every shot in its crater, red ones too.
+- Mastered: 13 s as before; in place of the waves' reach, the Chop's crater and split are 30% bigger.
+- The draw and the end aren't part of the 10 s, and a swing under way when the time is up is finished first.
+- The Round Table stays where it was called down and finishes on its own; going down before it starts means none.

@@ -8,7 +8,7 @@ export GPU=1 VIEW=3d NINJA=0 NOHUD=1
 if [ "$EXBUILD" != 0 ]; then
   M=$R/Game/Views/Models
   sed 's/^\( *\)OaDraw(glow);/\1XkFx(glow); OaDraw(glow);/' $M/KatanaMoves.cs > $S/KatanaMoves.cs
-  sed 's/static KmSet KmSetOf(Player p) => /&XkSets(p) ?? (/; /static KmSet KmSetOf/s/;\s*$/);/; s/KmSample(p, b, set, KtAt(/XkSword(KtAt(v, p.Disp, p.Aim, u, to), KtAt(v, p.Disp, p.Aim, u, to + along * (tip + slide))); &/; s/if (moved \&\& end < 90f/if (!XkPierce \&\& moved \&\& end < 90f/; s/tail = Mathf.Max(tail, -at);/if (w.G.Name != "blade") &/' $M/KnightMoves.cs > $S/KnightMoves.cs
+  sed 's/KmSet KmSetOf(Player p) => /&XkSets(p) ?? (/; /KmSet KmSetOf(Player p) =>/s/;\s*$/);/; s/KmSample(p, b, set, KtAt(/XkSword(KtAt(v, p.Disp, p.Aim, u, to), KtAt(v, p.Disp, p.Aim, u, to + along * (tip + slide))); &/; s/if (moved \&\& end < 90f/if (!XkPierce \&\& moved \&\& end < 90f/; s/tail = Mathf.Max(tail, -at);/if (w.G.Name != "blade") &/' $M/KnightMoves.cs > $S/KnightMoves.cs
   sed 's/case WeaponId.Warhammer: KmHammer/case WeaponId.Warhammer: if (!XkMove(ref o)) KmHammer/' $M/KnightClips.cs > $S/KnightClips.cs
   sed '/void DrawHammerIdle(Player p, float t)/{n;s/{/{ if (p.Weapon.Id == WeaponId.Warhammer \&\& !p.Downed \&\& XkHold(p)) return;/}; /void DrawHammerFloor()/{n;s/{/{ XkFloor();/}' $R/Game/MeleeLooks.cs > $S/MeleeLooks.cs
   sed 's/float LiftOf(Enemy e) => /&XkLift(e, out float hk) ? hk : /' $R/Game/LaunchLook.cs > $S/LaunchLook.cs

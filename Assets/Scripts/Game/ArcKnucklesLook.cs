@@ -265,7 +265,7 @@ namespace Arena
         /// Your own Chain Fist's target: a faint reticle on the enemy it would go for, a bright one on the one it has.
         void DrawKnuckleLock(Player p, float t)
         {
-            if (p.Id != game.MyId || p.Weapon.Id != WeaponId.ArcKnuckles || p.Downed)
+            if (p.Id != game.MyId || p.Weapon.Id != WeaponId.ArcKnuckles || p.Downed || Game.ExcOn(p))
                 return;
             Enemy e;
             bool locked = p.KnuckleHooked || p.KnuckleMove == KnuckleMove.ChainFist || p.KnuckleMove == KnuckleMove.Reel || p.KnuckleMove == KnuckleMove.Drag;

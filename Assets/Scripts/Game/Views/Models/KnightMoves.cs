@@ -57,7 +57,7 @@ namespace Arena
         }
         readonly Dictionary<int, KmBody> kmBodies = new Dictionary<int, KmBody>();
 
-        static KmSet KmSetOf(Player p) => p != null && p.Weapon != null && KmSets.TryGetValue(p.Weapon.Id, out var s) ? s : null;
+        KmSet KmSetOf(Player p) => ExkOn(p) ? ExkSet : p != null && p.Weapon != null && KmSets.TryGetValue(p.Weapon.Id, out var s) ? s : null;
 
         bool KmHas(Player p) => KmSetOf(p) != null && (fxOn || KmSetOf(p).Whole) && !p.Downed;
 
@@ -69,7 +69,7 @@ namespace Arena
 
         KmBody KmOf(Player p)
         {
-            int key = unchecked(p.Id + pwSalt);
+            int key = ExkOn(p) ? ExkKey(p) : unchecked(p.Id + pwSalt);  // (Excalibur, in place of any weapon: ExcaliburMoves.cs)
             if (!kmBodies.TryGetValue(key, out var b) || b.K.Weapon != p.Weapon.Id)
             {
                 kmBodies[key] = b = new KmBody();
@@ -225,7 +225,9 @@ namespace Arena
                 if (w.Arm == 0 && w.G.Name != set.Shield)
                 {
                     float at = Vector3.Dot(w.At - hold, x), far = at + WpReachOf(w.G) * w.Px / u * w.Sx * Vector3.Dot(w.X, x);
-                    tip = Mathf.Max(tip, Mathf.Max(at, far)); tail = Mathf.Max(tail, -at);
+                    tip = Mathf.Max(tip, Mathf.Max(at, far));
+                    if (w.G != exkBlade)  // (what is drawn of it may begin behind its guard)
+                        tail = Mathf.Max(tail, -at);
                 }
             // laid over the look: its bearing kept as the body turns under it
             float spin = v[KtBlade] - v[KtYaw], tilt = v[KtBlade + 1];
@@ -243,7 +245,11 @@ namespace Arena
             // off the floor: the point stops at it, the tail is drawn up through the hands
             float end = up + tilt, low = (3f - to.z) / Mathf.Max(1f, tip + slide), rise = Mathf.Sin(end * Mathf.Deg2Rad);
             bool moved = b.K.Step >= set.Guards || own > 0f || Mathf.Abs(tilt) > 0.5f;
-            if (moved && end < 90f && rise < low && tip + slide > 20f)
+            if (set == ExkSet && ExkPlants(p))
+            {
+                // (Excalibur driven in: through the floor it goes, ExcaliburMoves.cs)
+            }
+            else if (moved && end < 90f && rise < low && tip + slide > 20f)
                 tilt = Mathf.Asin(Mathf.Clamp(low, -1f, 1f)) * Mathf.Rad2Deg - up;
             else if (moved && rise > 0.05f)
                 slide = Mathf.Max(slide, tail - Mathf.Max(6f, (to.z - 2f) / rise));

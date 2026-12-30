@@ -224,6 +224,9 @@ namespace Arena
                     if (Mathf.FloorToInt(fx.Radius / 1000f + 0.0001f) == game.MyId)
                         ClipBlow(0.09f, 9f);
                     return;
+                case FxKind.Excalibur:
+                    ExkFeel(fx);  // (Views/Models/ExcaliburMoves.cs)
+                    return;
                 case FxKind.HammerSwingHit:
                     if ((int)fx.Pos2.X != game.MyId)
                         return;

@@ -1929,7 +1929,7 @@ namespace Arena
             KeepOutOfAegis(dt);  // Aeroaegis's vortex (Aegis.cs)
             KeepOutOfBarriers();  // the Tank Soldier's Barrier (Barrier.cs)
             TickRockGloves(dt);  // Rock Gloves: its clock, the punches' swing and the crumble (RockGloves.cs)
-            TickExcalibur(dt);  // Excalibur: its clock, the swing, the shockwaves and the burst (Excalibur.cs)
+            TickExcalibur(dt);  // Excalibur: its clock, the lake, the swings and the Round Table (Excalibur.cs)
             TickLivingBolt(dt);  // Living Bolt: its clock, the discharge and the residue's damage (LivingBolt.cs)
             TickRavager(dt);  // Blood Ravager: its clock, the legs' walk and stomps, the ram and the lashes (BloodRavager.cs)
             TickBoil(dt);  // Blood Boil: its clock and the drain (BloodBoil.cs)

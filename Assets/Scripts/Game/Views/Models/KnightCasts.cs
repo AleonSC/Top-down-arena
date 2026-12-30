@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Arena
 {
     /// What a Knight's body does as it casts, whatever it holds (Docs/KnightMoves3D.md): the 24 abilities and ultimates, each a clip laid over the pose its weapon's
-    /// moves gave it (KtOf). A cast is known by its Callout, on every screen; Last Stand and Excalibur go on for as long as they last.
+    /// moves gave it (KtOf). A cast is known by its Callout, on every screen; Last Stand goes on for as long as it lasts. Excalibur has moves of its own (ExcaliburMoves.cs).
     /// The letters (KatanaMoves.cs, KtNames), all to its right and up:
     ///   - y p r u c n w s R L: the body, as in the weapons' clips.
     ///   - l: the left hand in the body's own frame, g: how far it is off the weapon to do that (its shield goes with it).
@@ -159,7 +159,7 @@ namespace Arena
         /// KtOf: what it casts laid over its pose this frame, once. (Nothing for a lone figure in a menu.)
         KtBody KcLay(Player p, KtBody k)
         {
-            if (k == null || PwLone || game == null || p.Kit != Kit.Knight)
+            if (k == null || PwLone || game == null || p.Kit != Kit.Knight || ExkOn(p))  // (Excalibur's: ExcaliburMoves.cs)
                 return k;
             int key = unchecked(p.Id + pwSalt);
             if (!kcBodies.TryGetValue(key, out var b))
@@ -169,21 +169,14 @@ namespace Arena
             float now = KtClock;
             b.Clock = now;
             KcSee(p, b, now);
-            bool stands = p.StandOn, sword = Game.ExcOn(p);
+            bool stands = p.StandOn;
             if (stands && b.Id != AbilityId.LastStand)
                 KcGo(b, AbilityId.LastStand, KcCasts[AbilityId.LastStand], now - 1f);  // (someone who joined late)
             float t = now - b.At, w = 0f;
             System.Array.Clear(b.Add, 0, KtN);
             b.Left = 0f;
             var v = b.Pose;
-            if (sword)
-            {
-                w = KcSword(p, v);
-                b.Id = AbilityId.Excalibur; b.At = now;
-            }
-            else if (b.Id == AbilityId.Excalibur)
-                w = 1f - KtSoft(t / KcBack);
-            else if (b.Clip != null && t >= 0f && (stands && b.Id == AbilityId.LastStand || t < b.Clip.End + KcBack))
+            if (b.Clip != null && t >= 0f && (stands && b.Id == AbilityId.LastStand || t < b.Clip.End + KcBack))
             {
                 var c = b.Clip;
                 if (stands && b.Id == AbilityId.LastStand)
@@ -216,7 +209,7 @@ namespace Arena
             w *= 1f - Mathf.Clamp01(DodgeTuck(p) * 4f);
 
             // a swing under way keeps its weapon
-            bool swings = !sword && (k.Stepped && now - k.At < k.Legs || p.Parrying || KnOn(p) && p.KnuckleMove != KnuckleMove.None);
+            bool swings = k.Stepped && now - k.At < k.Legs || p.Parrying || KnOn(p) && p.KnuckleMove != KnuckleMove.None;
             b.Swing = Mathf.MoveTowards(b.Swing, swings ? 1f : 0f, Mathf.Clamp(now - b.SwingAt, 0f, 0.1f) / 0.08f);
             b.SwingAt = now;
             bool km = KmSetOf(p) != null, wall = km && KmSetOf(p).Whole;
@@ -254,50 +247,6 @@ namespace Arena
             return k;
         }
         static readonly int[] KcBends = { KtCrouch, KtLean, KtTwist, KtSide };
-
-        /// Excalibur: the whole body behind each swing of it, and up under a Judgement. How far it is into it.
-        float KcSword(Player p, float[] v)
-        {
-            int no = Game.ExcSwingNo(p);
-            float k = p.ExcSwing - no, side = no % 2 == 1 ? 1f : -1f, draw = Mathf.Clamp01(p.ExcAge / Game.ExcDraw);
-            for (int i = 0; i < KtN; i++)
-                v[i] = KcRest.At(i, 0f, 0f);
-            bool judge = no > 0 && Game.ExcIsJudge(no) && k > 0f;
-            float to = no == 0 ? -1f : side;  // which side the sword is on
-            if (p.ExcAge < Game.ExcDraw)
-            {
-                v[KtCrouch] = Mathf.Lerp(9f, 2f, KtSoft(draw)); v[KtLean] = Mathf.Lerp(24f, -8f, KtSoft(draw)); v[KtTwist] = -30f * draw;
-            }
-            else if (judge)
-            {
-                float up = KtSoft(Mathf.Clamp01(k / 0.45f)), down = KtSoft(Mathf.Clamp01((k - 0.45f) / 0.22f));
-                v[KtCrouch] = Mathf.Lerp(Mathf.Lerp(4f, -2f, up), 13f, down); v[KtLean] = Mathf.Lerp(Mathf.Lerp(12f, -22f, up), 44f, down);
-                v[KtUp] = 7f * Mathf.Sin(Mathf.PI * Mathf.Clamp01((k - 0.2f) / 0.4f));
-            }
-            else
-            {
-                float at = no > 0 && k > 0f ? -side + 2f * side * (1f - Mathf.Pow(1f - Mathf.Clamp01(k), 3f)) : to * 0.7f, mid = 1f - Mathf.Abs(at);
-                v[KtTwist] = 42f * at; v[KtYaw] = 24f * at; v[KtSide] = 9f * at;
-                v[KtCrouch] = 5f + 5f * Mathf.Max(0f, mid); v[KtLean] = 14f + 16f * Mathf.Max(0f, mid);
-                float step = Mathf.Clamp01(0.5f + 0.5f * at);  // (the foot on the side it comes from steps in)
-                v[KtFootR] = Mathf.Lerp(13f, -12f, step); v[KtFootL] = Mathf.Lerp(-12f, 13f, step);
-                return KtSoft(p.ExcAge / 0.1f);
-            }
-            v[KtFootR] = -13f; v[KtFootR + 1] = 9f; v[KtFootL] = 13f; v[KtFootL + 1] = -9f;
-            return KtSoft(p.ExcAge / 0.1f);
-        }
-
-        /// BmHero: both its hands on Excalibur's grip, which its look places. False: it has none.
-        bool KcSwordHands(Player p, ref Vector3 rh, ref Vector3 lh)
-        {
-            if (!fxOn || p.Kit != Kit.Knight || p.Weapon == null || PwLone || !Game.ExcOn(p))
-                return false;
-            ExcPose(p, out float ang, out _, out _);
-            float u = p.Def.BodyR / 18f * MsHeroU, a = ang - p.Aim, r = (p.Def.BodyR - 4f) / u;
-            Vector3 way = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f), at = way * r + Vector3.forward * MsHeldZ;
-            rh = at - way * 1f; lh = at - way * 7f;
-            return true;
-        }
 
         /// KmShape: the left hand, and the shield on it, off to its cast.
         void KcHand(Player p, int shield, int l)
