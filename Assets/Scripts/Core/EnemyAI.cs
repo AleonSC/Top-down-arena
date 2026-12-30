@@ -128,7 +128,7 @@ namespace Arena
             int count = WaveNumbers.Picks(n);  // (the first waves get a little extra so the opening isn't too quiet)
             if (LayoutOn && Layout != LayoutId.Open)  // (the Rooms world alone doesn't count: Rooms.cs)
                 count = (int)Math.Round(count * LayoutEnemyMult);  // a floor plan's walls and gates make the crowd easier to read: more of them (Balance.cs)
-            count = (int)Math.Round(count * ExpansionScale);  // a bigger Expanding map: more of them (ExpansionGame.cs)
+            count = (int)Math.Round(count * ExpansionScale);  // the Expanding arena: more of them, however much is built (ExpansionGame.cs)
             count = (int)Math.Round(count * BuffRooms.Up(BuffRooms.TreasuryCrowd, BuffCount(BuffRoomId.Treasury)));  // each Treasury's downside (BuffRooms.cs)
             OweMintElites();  // each Mint's downside
             if (Players.Count >= 3)

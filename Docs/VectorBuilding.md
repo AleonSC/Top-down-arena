@@ -47,8 +47,8 @@ random offers. Boss kills refill the stock, upgrades raise how much you can hold
   the next wave starts (the optional kind: the countdown never waits). Most votes wins, **ties are a random pick**, no proposals or
   "no room" winning means nothing is built. A proposal that no longer fits (it can't: only one room is built a round) or whose
   drawer can no longer afford it is dropped before the count.
-- **Waves**: as now (the map is up on regular waves, boss waves are fought in the hub). A bigger map still means more enemies
-  (`ExpansionScale`).
+- **Waves**: as now (the map is up on regular waves, boss waves are fought in the hub). A bigger map brings no more enemies
+  (since Dec 30: `Game.CrowdAt`).
 - **Bots**: bots spend their vectors on a simple rule (a room that touches the hub or a loop) so test runs grow a map.
 
 ## What goes, what stays
@@ -104,7 +104,7 @@ random offers. Boss kills refill the stock, upgrades raise how much you can hold
 
 ## Step 5 (built, no protocol change): balance
 
-Report: `run.sh 1 1 vecbal [last wave] [seed] [1 = skip the Classic run]` (a duo of Good bots; `VECSCALE=<rate>` tries another crowd rate, `VECMAX=<x>` another ceiling).
+Report: `run.sh 1 1 vecbal [last wave] [seed] [1 = skip the Classic run]` (a duo of Good bots; `CROWD=<waves 3-10>,<after>` tries other wave sizes).
 First numbers (start 25, cap 40, +6 a wave, boss +10, 12 rooms, crowd up to 2x): the duo built **11 rooms in 12 rounds** (the map
 was full by wave 14 of 50), 10 of 24 player-rounds opened at the cap (a lot of income wasted), the crowd reached 2.0x, and the
 bots died at **wave 13** (Classic: wave 26+).

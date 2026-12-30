@@ -71,6 +71,8 @@ namespace Arena
                     aimSince.Clear();  // dead enemies leave entries behind
                 since = aimSince[e.Id] = t;
             }
+            if (foeQuiet)
+                return;  // (no lane in the lobby's preview: FoeShotLook.cs; its ring still reads aimSince)
             float p = MathX.Clamp01((t - since) / Game.WindUpOf(e.Type));
             Rgba c = AimTint(e);
             V2 from = pos + V2.FromAngle(e.Facing) * e.Radius;

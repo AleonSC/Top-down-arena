@@ -1442,6 +1442,7 @@ namespace Arena
             Circle(Showcase.Home, 46f, rc.WithAlpha(0.08f), 32);  // where you stand
             var real = game;
             game = sg;  // the drawing code reads `game`
+            foeQuiet = true;  // its enemies' shots and warnings faint (FoeShotLook.cs)
             bool muffle = false, hush = false;
             if (sounds != null)
             {
@@ -1477,6 +1478,7 @@ namespace Arena
             finally
             {
                 game = real;
+                foeQuiet = false;
                 if (sounds != null)
                 {
                     sounds.Muffle = muffle;
