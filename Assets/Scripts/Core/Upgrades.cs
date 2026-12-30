@@ -399,7 +399,7 @@ namespace Arena
         public int TwinBurstBonus; public float TwinReloadMult = 1f;       // Twin Rifle: Kill Zone (more bursts to a magazine, a shorter reload)
         public float CrossZoneMult = 1f, CrossBonus;                       // Twin Rifle Auto: Kill Zone
         public float RailTrailBonus, RailBurnMult = 1f;                    // Railgun: Supercharge
-        public int SmgBurstBonus; public float SmgAutoMult = 1f;           // Burst SMG: Redline (rounds a burst, automatic's fire interval)
+        public int SmgBurstBonus; public float SmgPaceMult = 1f;           // Burst SMG: Redline (rounds a burst, the string's gaps and pauses)
         public float DbReloadMult = 1f, DbFullMult = 1f;                   // Double Barrel: Quick Loader
         public int GlDrumBonus;                                             // Grenade Launcher: Heavy Drum (HE rounds a drum)
         public float GlRainMult = 1f;                                       // Grenade Launcher: Heavy Drum (Danger Close's size)

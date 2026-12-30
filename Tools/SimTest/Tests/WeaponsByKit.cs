@@ -243,41 +243,6 @@ static partial class Program
             else
                 Check(false, "found a wall to test the Twin Rifle against");
         }
-
-        me.Weapon = Defs.Weapons.First(w => w.Id == WeaponId.BurstSmg);
-        var mode = typeof(Game).GetMethod("HostSmgMode", flags);
-        // Fires for `secs` (the trigger let go after `hold`); each round's time and stray from the aim.
-        Func<float, float, List<KeyValuePair<float, float>>> Spray = (secs, hold) =>
-        {
-            g.Enemies.Clear(); g.Bullets.Clear();
-            var seen = new HashSet<int>(); var got = new List<KeyValuePair<float, float>>();
-            for (int f = 0; f * dt < secs; f++)
-            {
-                me.Pos = from;
-                host.Poll(); g.FixedStep(dt, new PlayerInput { Fire = f * dt < hold, AimAt = from + new V2(500f, 0f) });
-                foreach (var b in g.Bullets.Values)
-                    if (b.Owner == 1 && seen.Add(b.Id)) got.Add(new KeyValuePair<float, float>(f * dt, Math.Abs(b.Vel.Angle)));
-            }
-            return got;
-        };
-        Func<List<KeyValuePair<float, float>>, float> stray = l => l.Max(x => x.Value);
-        Func<List<KeyValuePair<float, float>>, float> biggestGap = l => { float m = 0f; for (int i = 1; i < l.Count; i++) m = Math.Max(m, l[i].Key - l[i - 1].Key); return m; };
-        Check(!me.SmgBurst, "the Burst SMG comes out in automatic");
-        var auto = Spray(3f, 3f);
-        Check(auto.Count >= 24 && auto.Count <= 32 && biggestGap(auto) < 0.14f && stray(auto) <= Game.SmgAutoSpray + 0.001f, "automatic: about ten rounds a second with no pause (" + auto.Count + " in 3 s)");
-        Spray(0.3f, 0f);
-        mode.Invoke(g, new object[] { me });
-        Check(me.SmgBurst, "Alt switches to burst");
-        var burst = Spray(3f, 3f);
-        float inBurst = burst[Game.SmgBurstRounds - 1].Key - burst[0].Key, pause = burst[Game.SmgBurstRounds].Key - burst[Game.SmgBurstRounds - 1].Key;
-        Console.WriteLine("  burst smg: automatic {0} rounds in 3 s, stray {1:0.000}; burst {2} rounds, stray {3:0.000}, five in {4:0.00} s then {5:0.00} s off", auto.Count, stray(auto), burst.Count, stray(burst), inBurst, pause);
-        Check(inBurst < 0.3f && pause > 0.18f && burst.Count > auto.Count, "burst: five fast rounds, then a pause");
-        Check(stray(burst) > Game.SmgAutoSpray && stray(burst) <= Game.SmgBurstSpray + 0.001f, "bursts spray wider than automatic");
-        Spray(0.5f, 0f);
-        Check(Spray(1f, 0.02f).Count == Game.SmgBurstRounds, "one tap in burst mode fires the whole burst");
-        Spray(0.3f, 0f);
-        mode.Invoke(g, new object[] { me });
-        Check(!me.SmgBurst && Spray(0.5f, 0.02f).Count == 1, "Alt switches back: one tap, one round");
         host.Leave("");
     }
 

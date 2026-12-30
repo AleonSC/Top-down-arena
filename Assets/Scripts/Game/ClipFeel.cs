@@ -30,7 +30,7 @@ namespace Arena
         {
             switch (w)
             {
-                case WeaponId.BulwarkBarrier: case WeaponId.DoubleBarrel: case WeaponId.GrenadeLauncher: case WeaponId.Kusarigama: case WeaponId.OutOfAmmo:
+                case WeaponId.BulwarkBarrier: case WeaponId.BurstSmg: case WeaponId.DoubleBarrel: case WeaponId.GrenadeLauncher: case WeaponId.Kusarigama: case WeaponId.OutOfAmmo:
                 case WeaponId.RadiantOrb: case WeaponId.RiotRepeater: case WeaponId.Scattergun: case WeaponId.TwinRifle:
                     return true;
             }
@@ -217,6 +217,9 @@ namespace Arena
                     if (Mathf.FloorToInt(fx.Radius / 1000f + 0.0001f) == game.MyId)
                         ClipBlow(0.09f, 9f);
                     return;
+                case FxKind.SmgPop:
+                    SgEffect(fx);  // the Burst SMG's (SmgMoves.cs)
+                    return;
                 case FxKind.AmmoHit:
                     if ((int)fx.Pos2.X == game.MyId)
                         AmmoBlow(Mathf.RoundToInt(fx.Pos2.Y), me);
@@ -243,7 +246,7 @@ namespace Arena
             }
         }
 
-        /// Out of Ammo's blows (Core/OutOfAmmo.cs), and the Beanbag's (Core/RiotRepeater.cs), which bowls people over the same way.
+        /// Out of Ammo's blows (Core/OutOfAmmo.cs), and the Beanbag's (Core/RiotRepeater.cs) and Mag Dump's (Core/MagDump.cs), which bowl people over the same way.
         void AmmoBlow(int code, Player me)
         {
             switch (code)
@@ -255,6 +258,8 @@ namespace Arena
                 case Game.AmmoFxBowl:
                     if (me.Weapon != null && me.Weapon.Id == WeaponId.RiotRepeater)
                         ClipBlow(0.03f, 5f);
+                    else if (me.Weapon != null && me.Weapon.Id == WeaponId.BurstSmg)
+                        OrbBlow(0f, 5f);  // (Mag Dump's boot)
                     else
                         ClipBlow(0.02f, 3f);
                     break;
@@ -332,7 +337,7 @@ namespace Arena
             }
         }
 
-        /// The Radiant Orb's (its clip shook 0.6 as far as it said, a little longer).
+        /// The Radiant Orb's and the Burst SMG's (their clips shook 0.6 as far as they said, a little longer).
         void OrbBlow(float hold, float px) => ClipBlow(hold, px * 0.6f, 0.25f);
 
         float dbHotAt = -9f, pelletAt = -9f;

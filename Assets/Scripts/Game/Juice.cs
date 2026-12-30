@@ -291,6 +291,7 @@ namespace Arena
             ammoSeen.Clear(); oaStates.Clear(); tgStates.Clear(); rrStates.Clear(); dqStates.Clear();  // OutOfAmmoLook.cs, TwinRifleMoves.cs, RiotMoves.cs, DoubleBarrelMoves.cs
             ClearScatterLooks();  // ScatterMoves.cs
             ClearNadeMoves();  // NadeMoves.cs
+            ClearSmgLooks();  // SmgMoves.cs
             ohTop.Clear();  // OverheadStack.cs
             riotAngle.Clear(); riotBackAt.Clear(); riotPrevT.Clear();  // RiotGearLook.cs
             sacLast.Clear(); sacVel.Clear();  // SacrificialRitualLook.cs
@@ -304,7 +305,6 @@ namespace Arena
             tkViews.Clear();  // TidalTuskerLook.cs
             horseFlash.Clear(); horseFrac.Clear(); horseGhost.Clear();  // TrojanHorseLook.cs
             tpSeen.Clear();  // TwinPistolsLook.cs
-            smgSeen.Clear();  // SmgModeLook.cs
             ttFlows.Clear();  // TwinTessenLook.cs
             vgViews.Clear();  // VowguardLook.cs
             wallTouchLvl.Clear();  // WallTouchLook.cs
@@ -533,6 +533,7 @@ namespace Arena
             UpdateBowLooks();    // GunBowLooks.cs: the string snapping and the ring of light on a release
             UpdateBowFocusLooks(dt);  // BowFocusLook.cs: the Focus bar's burst, Focus arrows' wind and hits
             UpdateScatterLooks();  // ScatterMoves.cs: Slamfire's blasts, Skeet's grenades
+            UpdateSmgLooks();  // SmgMoves.cs: Stitch's bursts, Mag Dumps
             UpdateTankGunLooks();  // TankGunLooks.cs: a pumped Scattergun's shell dropping out
             UpdateGrenadeLauncherLooks(dt);  // GrenadeLauncherLook.cs: shots, the reload, trails, the smoke
             UpdateNadeMoves();  // Views/Models/NadeMoves.cs: Danger Close's rounds going up
@@ -1083,6 +1084,7 @@ namespace Arena
                 case Ending.HitEnemy:
                 {
                     ClipShotHit(s);  // ClipFeel.cs
+                    SgHit(s);  // SmgMoves.cs: a stitch
                     // A splash flattened against the enemy, and sparks bouncing back the way it came. Where hits are
                     // pouring into one spot (a boss under the whole team's fire) each one throws fewer, so the glow
                     // doesn't add up to a white blob.
