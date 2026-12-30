@@ -2,9 +2,9 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The lobby loadout preview's enemies fire at you only for show (nothing in it can hurt you), so there their aimed shots, the
-    /// lanes that warn of them and the ring round a shooter winding up are small, thin and faint: the weapon on show stays the thing
-    /// you look at. In a run they keep their full looks (VarietyLook.cs, ShooterAimLook.cs). On while `foeQuiet` (DrawShowcaseScene).
+    /// The lobby loadout preview's enemies fire at you only for show (nothing in it can hurt you), so there their aimed shots
+    /// and the ring round a shooter winding up are small, thin and faint, and no lane warns of a shot: the weapon on show stays the
+    /// thing you look at. In a run they keep their full looks (VarietyLook.cs, ShooterAimLook.cs). On while `foeQuiet` (DrawShowcaseScene).
     public partial class ArenaApp
     {
         bool foeQuiet;  // the lobby's loadout preview is being drawn
@@ -32,24 +32,6 @@ namespace Arena
             Tri(at + dir * (r * 1.3f), at + side * (r * 0.3f) - dir * (r * 0.1f), at - side * (r * 0.3f) - dir * (r * 0.1f));
         }
 
-        /// DrawAimLane's lane: a hairline that fades out, small chevrons running along the part filled so far (`p`, 0-1), a dot where it ends.
-        void DrawQuietLane(V2 from, V2 dir, float reach, float p, Rgba c, float alpha)
-        {
-            const float gap = 24f;
-            V2 side = new V2(-dir.Y, dir.X), tip = from + dir * reach;
-            float fill = reach * SecEase(p);
-            Rgba red = c.Mix(FoeRed, 0.75f), warm = red.Mix(FoeWarm, 0.5f);
-            QuietStrip(from, tip, 0.45f, red.WithAlpha(0.3f * alpha), red.WithAlpha(0.05f * alpha));
-            for (float d = MathX.Fmod(game.AnimT * 70f, gap); d < fill; d += gap)
-            {
-                float show = Mathf.Min(1f, Mathf.Min(d / 16f, (reach - d) / 30f));
-                V2 at = from + dir * d, back = dir * 2.4f, thick = dir * 1.1f;
-                for (int s = -1; s <= 1; s += 2)
-                    Quad(at, at + thick, at + side * (3f * s) - back + thick, at + side * (3f * s) - back, warm.WithAlpha(0.42f * show * alpha));
-            }
-            Circle(tip, 1.6f, warm.WithAlpha((0.12f + 0.3f * p) * alpha), 10);
-        }
-
         /// DrawWindRing's ring, `p` (0-1) of the wind-up gone: three thin arcs that turn and close in, brighter as the shot comes due.
         void DrawQuietWindRing(V2 pos, float r, float p, Rgba own)
         {
@@ -57,14 +39,6 @@ namespace Arena
             Rgba c = own.Mix(FoeRed, 0.6f).Mix(FoeWarm, 0.4f * p).WithAlpha(0.18f + 0.3f * p);
             for (int k = 0; k < 3; k++)
                 QuietArc(pos, R, 1.4f, c, turn + k * MathX.Tau / 3f, 1.35f);
-        }
-
-        /// A strip `half` wide each way from `a` to `b`, its colour running from `ca` to `cb`.
-        void QuietStrip(V2 a, V2 b, float half, Rgba ca, Rgba cb)
-        {
-            V2 n = (b - a).Normalized().Orthogonal() * half;
-            VTri(a + n, ca, b + n, cb, b - n, cb);
-            VTri(a + n, ca, b - n, cb, a - n, ca);
         }
 
         /// An arc that stays flat on the floor (Arc raises a thin one into a rim in the 3D view).

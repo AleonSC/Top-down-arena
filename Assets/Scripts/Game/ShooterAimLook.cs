@@ -36,11 +36,6 @@ namespace Arena
         /// `alpha` dims it (the Grunt's outer shots).
         void DrawAimLane(V2 from, V2 dir, float reach, float p, Rgba c, float alpha)
         {
-            if (foeQuiet)
-            {
-                DrawQuietLane(from, dir, reach, p, c, alpha);  // the lobby's preview (FoeShotLook.cs)
-                return;
-            }
             const float hw = 3f;
             V2 n = new V2(-dir.Y, dir.X) * hw, tip = from + dir * reach;
             float edgeA = (0.45f + 0.5f * p) * alpha;
@@ -76,6 +71,8 @@ namespace Arena
                     aimSince.Clear();  // dead enemies leave entries behind
                 since = aimSince[e.Id] = t;
             }
+            if (foeQuiet)
+                return;  // (no lane in the lobby's preview: FoeShotLook.cs; its ring still reads aimSince)
             float p = MathX.Clamp01((t - since) / Game.WindUpOf(e.Type));
             Rgba c = AimTint(e);
             V2 from = pos + V2.FromAngle(e.Facing) * e.Radius;
