@@ -328,7 +328,7 @@ namespace Arena
             Vector3 to = new Vector3(floor.X, floor.Y, on != null ? 22f + Game.AirHeight(on) : 1f);
             s.Shots.Add(new PmShot { T = juiceClock, Fly = Mathf.Max(0.02f, (to - from).magnitude / 1500f), From = from, To = to, Way = (to - from).normalized, Gun = gun, Seed = seed, Big = 0.8f, Hit = on != null });
             if (i % 2 == 0)
-                NoteMuzzleLight(p.Disp, PmGold, 130f);
+                NoteMuzzleLight(p.Disp, PmGold, 130f, MuzzleLightA * 0.55f);
         }
 
         /// The whole Soldier in it (PvSoldier3D).

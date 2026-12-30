@@ -140,14 +140,14 @@ namespace Arena
             return true;
         }
 
-        /// WeaponDef.BotAlt (BotWeaponAlt.cs): over a crowd or a boss, with floor to land on.
+        /// WeaponDef.BotAlt (BotWeaponAlt.cs): over a pair or more, or a boss, with floor to land on.
         static bool TwinPistolsBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
         {
             var me = v.Me;
             if (late || me.TpCd > 0f || v.ShootAt == null || v.ShootD > PourFar)
                 return false;
             V2 dir = AwayFrom(v.ShootAt.Pos, me.Pos, V2.FromAngle(me.Aim)), land = me.Pos + dir * PourFar;
-            bool worth = v.ShootAt.Def.IsBoss && v.ShootD > 90f || g.EnemiesNear(me.Pos + dir * PourAt(PourFrom + PourFor * 0.5f), 90f) >= 3;
+            bool worth = v.ShootAt.Def.IsBoss && v.ShootD > 90f || g.EnemiesNear(me.Pos + dir * PourAt(PourFrom + PourFor * 0.5f), 90f) >= 2;  // (24 rounds of 9 on them: more than it'd shoot meanwhile)
             return g.Tap(worth && g.VoidAt(land) < 0 && g.ClampToArena(land, me.Def.BodyR).CloserThan(land, 60f), 1f);
         }
     }
