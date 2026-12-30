@@ -12,7 +12,7 @@ namespace Arena
     ///   strain    as it fills it brightens and turns from wind teal toward white gale, its sparks speed up, and past 80% it flickers.
     /// A countdown along the outer edge and a charge bar under the caster; the caster's own screen outlines the cone. FxKind.GaleBlast is
     /// the unleash: the lens collapsing to a bright core, then a fan with rings rolling out and the held shots flung along it.
-    /// Sounds: GaleWallSoundBank.cs, played from TickGaleWallSounds below.
+    /// The 3D view has a look of its own: GaleWall3D.cs. Sounds: GaleWallSoundBank.cs, played from TickGaleWallSounds below.
     public partial class ArenaApp
     {
         static readonly Rgba GaleRim = new Rgba(0.84f, 1f, 0.97f), GaleCore = new Rgba(0.96f, 1f, 1f), GaleHot = new Rgba(0.93f, 1f, 1f);
@@ -65,6 +65,11 @@ namespace Arena
         {
             if (p.GaleT <= 0f)
                 return;
+            if (Ef3D)
+            {
+                DrawGaleWall3D(p, t);  // GaleWall3D.cs
+                return;
+            }
             galeRipples.Clear();
             foreach (var fx in FxOf(FxKind.GaleCatch))  // this lens's recent catches; Pos2.Y becomes their lens coordinate
                 if (fx.Kind == FxKind.GaleCatch && (int)fx.Pos2.X == p.Id && fx.T < GaleRipple)
@@ -197,6 +202,11 @@ namespace Arena
         void DrawGaleCatchFx(Effect fx)
         {
             float f = Mathf.Clamp01(fx.T / Mathf.Max(0.01f, fx.Dur)), ease = 1f - (1f - f) * (1f - f);
+            if (Ef3D)
+            {
+                DrawGaleCatch3D(fx);
+                return;
+            }
             V2 dir = V2.FromAngle(fx.Pos2.Y);
             V2 at = fx.Pos - dir * (16f * (1f - ease)), tail = at - dir * (14f * (1f - f));
             Line(tail, at, 2f, GaleRim.WithAlpha(0.55f * (1f - f)));
@@ -208,6 +218,11 @@ namespace Arena
         void DrawGaleBlastFx(Effect fx)
         {
             float T = fx.T;
+            if (Ef3D)
+            {
+                DrawGaleBlast3D(fx);
+                return;
+            }
             V2 o = fx.Pos, far = fx.Pos2 - fx.Pos;
             float face = far.Angle, reach = far.Length, half = Game.GaleConeHalf;
             var col = fx.Color;
