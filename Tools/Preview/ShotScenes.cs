@@ -3795,16 +3795,19 @@ static partial class Shot {
         if (xg.MysteryDoors.Count < 2) typeof(Game).GetMethod("RollMysteryDoors", mfl).Invoke(xg, null);
         MysteryTiersForShot(xg);
         Console.Error.WriteLine("mystery doors: " + xg.MysteryDoors.Count);
-        if (Environment.GetEnvironmentVariable("MYSTERYHALL") != null) {  // MYSTERYHALL=1: a hallway door opened, its chest at the far end, you at the door
+        if (Environment.GetEnvironmentVariable("MYSTERYHALL") != null) {  // MYSTERYHALL=1: a tier II hallway opened, its guards and chests, you in its middle; MYSTERYHALL=<PieceShape>[,<tier 1-3>] another room
           typeof(Game).GetMethod("ResetMysteryDoors", mfl).Invoke(xg, null);
-          foreach (var o in Expansion.GridMysteryOptions(xg.Expanded, PieceShape.TetI)) {
+          var hallOf = Environment.GetEnvironmentVariable("MYSTERYHALL").Split(',');
+          var hallShape = hallOf[0] == "1" ? PieceShape.TetI : (PieceShape)Enum.Parse(typeof(PieceShape), hallOf[0]);
+          var hallTier = hallOf.Length > 1 ? (MysteryTier)(int.Parse(hallOf[1]) - 1) : MysteryTier.II;
+          foreach (var o in Expansion.GridMysteryOptions(xg.Expanded, hallShape)) {
             var args = new object[] { o, null, null };
             if (!(bool)typeof(Game).GetMethod("MysteryDoorOf", mfl).Invoke(xg, args)) continue;
-            var hd = (MysteryDoor)args[1];
+            var hd = (MysteryDoor)args[1]; hd.Tier = hallTier;
             xg.MysteryDoors.Add(hd);
             ((System.Collections.Generic.List<SurpriseOption>)typeof(Game).GetField("mysteryPlans", mfl).GetValue(xg)).Add(o);
             ((System.Collections.Generic.List<V2>)typeof(Game).GetField("mysteryBehind", mfl).GetValue(xg)).Add((V2)args[2]);
-            ((System.Collections.Generic.List<MysteryKind>)typeof(Game).GetField("mysteryKinds", mfl).GetValue(xg)).Add(MysteryKind.Chest);
+            ((System.Collections.Generic.List<MysteryKind>)typeof(Game).GetField("mysteryKinds", mfl).GetValue(xg)).Add(hallShape == PieceShape.TetI && hallTier == MysteryTier.II ? MysteryKind.Chest : MysteryKind.Enemies);
             Player op = null; foreach (var pq in xg.Players.Values) { op = pq; break; }
             op.Vectors = 999; op.Pos = op.Disp = hd.Pos;
             typeof(Game).GetMethod("OpenMysteryDoor", mfl).Invoke(xg, new object[] { op, 0, false });

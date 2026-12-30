@@ -6,11 +6,12 @@ using Arena;
 
 // The retired layouts as test data (Docs/CleanSlate.md): the game ships with no cell layouts and bare core plans, so the suites that
 // test how layouts work (rooms, traps, sets, the Cell Editor's lines and folding) load the retired ones from Retired/ first.
-// `BareSlate` runs a check on the game as it ships (no cells, bare core, only the Default hub).
+// `BareSlate` runs a check on an empty game (no cells, bare core, only the Default hub); `ShippedSlate` on the cells and core plans it ships.
 static partial class Program
 {
     static readonly int CoreBoxes = Expansion.GridCore().Count;  // a Grid run's core in `Game.Expanded`: the first room built is Expanded[CoreBoxes]
     static CellLayout[] retiredCells;
+    static CellLayout[] shippedCells;  // the cells in the code (before the retired ones took their place)
     static int[][][] retiredCore;
     static CoreLayout[] shippedCore;  // the core plans in the code (before the retired ones took their place)
 
@@ -32,6 +33,7 @@ static partial class Program
             if (raw.Length > 0 && !raw.StartsWith("#"))
                 cells.Add(CellLayoutEdits.FromLine(raw.Split('\t'), 0));
         retiredCells = cells.ToArray();
+        shippedCells = CellLayouts.All;
         CellLayouts.All = (CellLayout[])retiredCells.Clone();
         CellLayouts.OldRoll = true;  // (the retired roll, so the suites can test how cells work: Docs/RoomTiers.md)
         CellLayouts.ForgetTurned();
@@ -104,7 +106,30 @@ static partial class Program
         }
     }
 
-    /// Runs `check` on the game as it ships: no cell layouts, no core plans, no old roll; then the retired ones are back.
+    /// Runs `check` on the cells and core plans the game ships, with no old roll; then the retired ones are back.
+    static void ShippedSlate(Action check)
+    {
+        var cells = CellLayouts.All;
+        var core = CoreLayouts.All;
+        bool oldRoll = CellLayouts.OldRoll;
+        try
+        {
+            CellLayouts.All = shippedCells;
+            CellLayouts.OldRoll = false;
+            CoreLayouts.All = shippedCore;
+            CellLayouts.ForgetTurned();
+            check();
+        }
+        finally
+        {
+            CellLayouts.All = cells;
+            CoreLayouts.All = core;
+            CellLayouts.OldRoll = oldRoll;
+            CellLayouts.ForgetTurned();
+        }
+    }
+
+    /// Runs `check` on an empty game: no cell layouts, no core plans, no old roll; then the retired ones are back.
     static void BareSlate(Action check)
     {
         var cells = CellLayouts.All;

@@ -9,6 +9,9 @@ Suite `roomtiers` (`Tools/SimTest/Tests/RoomTiers.cs`); preview `CEDTAB=1 CEDSHA
 Every room on the grid is one of the owner's hand-made rooms. A room has a **BASE** version plus **tier I / II / III**
 versions the owner edits one at a time, for variations of loot, enemies and traps.
 
+**Contents (owner Dec 30):** every ready-made room of 2+ cells has two tier II and two tier III variants (guards, chests, some traps); the one-cell rooms have the
+owner's own.
+
 ## Decisions (owner Dec 4)
 
 - **Which rooms are hand-made:** placed pieces, **mystery rooms** (every tier) and **surprise rooms** (the boss gift room, breach Stashes,
