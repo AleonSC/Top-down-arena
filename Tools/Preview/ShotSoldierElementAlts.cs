@@ -2,9 +2,9 @@ using System;
 using System.Reflection;
 using Arena;
 
-// SEALT=<smgauto|smgburst|nova|rod>[,<s after the press>]: the Soldier and Elementalist late Alts (Core/SoldierElementAlts.cs,
-// Game/SmgModeLook.cs, Game/ChainRodLook.cs, Game/Views/Models/OrbMoves.cs) played through the real game: you at (520, 450) facing five grunts on the right.
-//   smgauto  the Burst SMG firing at the pack that long (default 0.5) in automatic; smgburst: in burst mode, switched just before
+// SEALT=<smg|nova|rod>[,<s after the press>]: the Soldier and Elementalist late Alts (Core/SoldierElementAlts.cs,
+// Game/ChainRodLook.cs, Game/Views/Models/OrbMoves.cs) played through the real game: you at (520, 450) facing five grunts on the right.
+//   smg      the Burst SMG's Stitch, fired at the pack that long (default 0.5)
 //   nova     the Radiant Orb played on the grunts with a hurt ally beside them, then the Supernova (default 1 after: going off)
 //   rod      Chain Light's Storm Rod planted in the pack, cast at the grunts nearest you (default 1.6 after the plant)
 // Use with mode hud, 2 players, e.g. ZOOM=1.5 CAMAT=660,450 SEALT=rod Tools/Preview/shot.sh rod hud 3 1 2.
@@ -24,7 +24,7 @@ static partial class Shot {
     if (gm.Profile != null) foreach (EnemyType et in Enum.GetValues(typeof(EnemyType))) gm.Profile.TagSeen[et.ToString()] = 99;
     for (int i = 0; i < 3; i++) Step(host);
     gm.Bullets.Clear(); gm.Effects.Clear(); gm.Zones.Clear(); gm.Minions.Clear(); gm.Orbs.Clear();
-    bool smg = which == "smgauto" || which == "smgburst";
+    bool smg = which == "smg";
     me.Role = Role.Healer; me.Kit = smg ? Kit.Soldier : Kit.Elementalist; me.Def = Defs.Get(me.Role);
     me.Weapon = smg ? Defs.Weapon(Role.Healer, Kit.Soldier, 3) : Defs.Weapon(Role.Healer, Kit.Elementalist, which == "rod" ? 1 : 0);
     me.MaxHp = me.Def.Hp; me.Hp = me.MaxHp; me.AegisT = 0f;
@@ -46,7 +46,7 @@ static partial class Shot {
     for (int f = 0; f <= frames; f++) {
       bool fire = smg && f > pressAt || which == "nova" && f < pressAt || which == "rod" && f > pressAt;
       V2 aim = which == "rod" && f > pressAt ? new V2(720f, 470f) : cursor;
-      if (f == pressAt && which != "smgauto") dash.Invoke(gm, new object[] { me.Id, (int)(which == "nova" ? WeaponAlt.Supernova : which == "rod" ? WeaponAlt.StormRod : WeaponAlt.SmgMode), cursor });
+      if (f == pressAt && !smg) dash.Invoke(gm, new object[] { me.Id, (int)(which == "nova" ? WeaponAlt.Supernova : WeaponAlt.StormRod), cursor });
       for (int i = 0; i < mobs.Length; i++) { mobs[i].Pos = spots[i]; mobs[i].FireT = 99f; mobs[i].Hp = Math.Max(mobs[i].Hp, 100f); }
       me.Pos = home; me.InvulnT = 1f; me.AegisT = 0f;
       if (ally != null && which == "nova") ally.Pos = new V2(745f, 545f);

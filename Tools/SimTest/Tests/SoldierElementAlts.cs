@@ -3,12 +3,11 @@ using System.Linq;
 using System.Collections.Generic;
 using Arena;
 
-// The late Alts of SoldierElement (Assets/Scripts/Core/SoldierElementAlts.cs): the Burst SMG's fire modes (BurstSmg.cs), Radiant Orb Supernova, Chain Light Storm Rod.
+// The late Alts of SoldierElement (Assets/Scripts/Core/SoldierElementAlts.cs): Radiant Orb Supernova, Chain Light Storm Rod. (The Burst SMG's: BurstSmg.cs.)
 static partial class Program
 {
     static void SoldierElementAltsTest(float dt)
     {
-        SmgModeTest(dt);
         SupernovaTest(dt);
         ChainRodTest(dt);
     }
@@ -79,39 +78,6 @@ static partial class Program
     static void AltPress(AltRig r, byte kind, V2 at) => typeof(Game).GetMethod("HostWeaponDash", NonPub).Invoke(r.G, new object[] { 1, (int)kind, at });
 
     static bool ClientSees(AltRig r, FxKind kind) => r.Client.Game.Effects.Any(fx => fx.Kind == kind);
-
-    static void SmgModeTest(float dt)
-    {
-        var r = AltRigFor(Role.Healer, Kit.Soldier, 3);
-        var me = r.Me;
-        V2 aim = new V2(700f, 450f);
-        Check(me.Weapon.Id == WeaponId.BurstSmg, "the Healer Soldier's fourth weapon is the Burst SMG");
-        AltDummy(r, new V2(650f, 450f));
-        AltPress(r, WeaponAlt.SmgMode, aim);
-        AltPlay(r, 0.1f, false, aim);
-        Check(me.SmgBurst && r.Client.Game.Players[1].SmgBurst, "Alt switches to burst, and your friend sees it");
-        bool part = false;
-        for (int i = 0; i < 20; i++) { AltPlay(r, dt0, true, aim); part |= r.Client.Game.Players[1].SmgShot > 0; }
-        Check(part, "your friend sees the burst running down");
-        var orbs = new HashSet<int>();
-        for (int i = 0; i < 60; i++) { AltPlay(r, 0.2f, true, aim); foreach (var o in r.G.Orbs.Values) if (o.Tiny) orbs.Add(o.Id); }
-        Check(orbs.Count >= 1 && orbs.Count <= 9, "12 s on one enemy knocks a few tiny health orbs loose, never more than one every 1.5 s (" + orbs.Count + ")");
-        // your own key: one press, one switch; a second in the same moment does nothing
-        AltPlay(r, 0.5f, false, aim);
-        var local = typeof(Game).GetMethod("LocalSoldierElementAlts", NonPub);
-        bool a = (bool)local.Invoke(r.G, new object[] { me, aim, true, true, false, 1f });
-        bool b2 = (bool)local.Invoke(r.G, new object[] { me, aim, true, true, false, dt0 });
-        Check(a && !b2 && !me.SmgBurst, "your key: one press, back to automatic");
-        // put away: it comes back out in automatic
-        AltPlay(r, 0.5f, false, aim);
-        AltPress(r, WeaponAlt.SmgMode, aim);
-        me.Weapon = Defs.Weapon(Role.Healer, Kit.Soldier, 1);
-        AltPlay(r, 0.1f, false, aim);
-        Check(!me.SmgBurst, "put away, it goes back to automatic");
-        AltPress(r, WeaponAlt.SmgMode, aim);
-        Check(!me.SmgBurst, "the switch does nothing with another weapon");
-        r.Host.Leave(""); r.Client.Leave("");
-    }
 
     static void SupernovaTest(float dt)
     {

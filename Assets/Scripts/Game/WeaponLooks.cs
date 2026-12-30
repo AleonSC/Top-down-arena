@@ -93,7 +93,7 @@ namespace Arena
                                                  DpsPose = (ArenaApp a, Player p, ArenaApp.DpsSeen s, float age, ref float kick) => a.RailgunPose(p, s, age, ref kick) });
             L(WeaponId.BurstSmg, new WeaponLook { Held = (a, p, t, hold) => a.DrawHeldBurstSmg(p, t, hold),
                                                   Hold = 1, HoldOffX = 8f,
-                                                  DpsShot = (a, o, b, s, g) => a.BurstSmgShot(o, s, g), DpsTick = (a, p, s, dt) => a.BurstSmgTick(p, s, dt),
+                                                  DpsShot = (a, o, b, s, g) => a.BurstSmgShot(o, b, s, g), DpsTick = (a, p, s, dt) => a.BurstSmgTick(p, s, dt),
                                                   DpsPose = (ArenaApp a, Player p, ArenaApp.DpsSeen s, float age, ref float kick) => a.BurstSmgPose(p, s, age, ref kick) });
             // ---- Elementalist
             L(WeaponId.Flamethrower, new WeaponLook { Held = (a, p, t, hold) => a.DrawHeldFlamethrower(p, t, hold),

@@ -212,7 +212,7 @@ namespace Arena
             if (!In3D || !GunShotOf(b, out g))
                 return 0f;
             float left = GunShotLeft(b, g);
-            return (g.Z - z) * left + FoeHop(b, left);
+            return (g.Z - z) * left + FoeHop(b, left) + SgRise(b);  // (SgRise: the Burst SMG's, SmgMoves.cs)
         }
 
         /// The height a gun's round is drawn at in the 3D view (0: not one, or another view).
@@ -223,7 +223,7 @@ namespace Arena
                 return 0f;
             float z = GunShotArc(b, out float arc) ? Mathf.Max(3f, b.Radius) + arc : PvShotLift;
             float left = GunShotLeft(b, g);
-            return z + (g.Z - (z - arc)) * left + FoeHop(b, left);
+            return z + (g.Z - (z - arc)) * left + FoeHop(b, left) + SgRise(b);
         }
 
         /// A Flak shell flies up an arc (the look lifts it, PvShotUp); any other round flies level.

@@ -42,7 +42,7 @@ namespace Arena
         }
         readonly System.Collections.Generic.Dictionary<int, SdBody> sdBodies = new System.Collections.Generic.Dictionary<int, SdBody>();
         SdPose sdPose;      // the one being drawn
-        bool scClip;        // the Scattergun's own moves have it (ScatterMoves.cs)
+        bool scClip;        // the Scattergun's or the Burst SMG's own moves have it (ScatterMoves.cs, SmgMoves.cs)
         bool sdFoam;        // Hazard Foam's sprayer in its hands, in place of its gun
         bool sdOn, sdGun;   // the figure being drawn has one; its gun lies as the pose says
         float sdOpen;       // loading: the Double Barrel's barrels, broken open (radians); how far the Grenade Launcher's drum is out
@@ -124,6 +124,7 @@ namespace Arena
                 case WeaponId.Revolver: return 0.9f;
                 case WeaponId.GrenadeLauncher: return 0.7f;
                 case WeaponId.RiotRepeater: return 0.34f;
+                case WeaponId.BurstSmg: return scClip ? 0f : 0.2f;  // (the clip's kick is its own: SgPose)
             }
             return 0.2f;
         }
@@ -361,11 +362,15 @@ namespace Arena
                 aimed = SdFoaming(true, false, t);
             sdMoveNow = act >= 0f ? b.Move : null; sdMoveT = act;
             float when = 0f;
-            var clip = foam || act >= 0f ? null : ScClipOf(p, out when);  // Slamfire or Skeet (ScatterMoves.cs)
+            bool smg = id == WeaponId.BurstSmg;
+            var clip = foam || act >= 0f ? null : smg ? SgClipOf(p, out when) : ScClipOf(p, out when);  // Stitch or Mag Dump (SmgMoves.cs), Slamfire or Skeet (ScatterMoves.cs)
             scClip = clip != null;
-            ScStand(p, scClip);
+            if (smg)
+                SgStand(p, scClip);
+            else
+                ScStand(p, scClip);
             if (scClip)
-                aimed = ScPose(p, clip, when);
+                aimed = smg ? SgPose(p, clip, when) : ScPose(p, clip, when);
             SdPose to = scClip ? aimed : foam ? SdFoaming(p.Firing && p.FoamTank > 0f, run, t) : sdMoveNow != null ? SdMoving(sdMoveNow, act, aimed, id, role, up && load < 0f && firing) : act >= 0f ? SdActing(aimed, id, role, b.Call, act, up && load < 0f)
                 : load >= 0f ? SdLoading(id, load)
                 : up ? aimed

@@ -10,7 +10,7 @@ static partial class Program
     static readonly HashSet<WeaponId> NoHitAlts = new HashSet<WeaponId>
     {
         WeaponId.TwinPistols, WeaponId.IceShards, WeaponId.HoneybeeStaff, WeaponId.Shuriken, WeaponId.DragonFangKunai, WeaponId.GrenadeLauncher,
-        WeaponId.BulwarkBarrier, WeaponId.FumaShuriken, WeaponId.Nodachi, WeaponId.BurstSmg, WeaponId.Lightbringer,
+        WeaponId.BulwarkBarrier, WeaponId.FumaShuriken, WeaponId.Nodachi, WeaponId.Lightbringer,
         WeaponId.TransfusionDarts, WeaponId.SanguineOrb,
     };
 

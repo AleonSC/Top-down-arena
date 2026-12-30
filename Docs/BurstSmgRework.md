@@ -1,12 +1,20 @@
 # Burst SMG rework
 
-**Status: mockups, waiting for the owner's picks** (one Fire, one Alt). No game code changed. Clips: `Tools/Preview/smgmock.sh` (`ShotSmgMock.cs`); pick page: <https://claude.ai/artifact/NF6zFURvRXKAKKgjxyR9tm>.
+**Status: built (Dec 30): Stitch and Mag Dump**, the owner's picks. Rules: `Core/BurstSmg.cs`, `Core/MagDump.cs`; look: `Game/Views/Models/SmgMoves.cs`. The other options stay here as ideas; their clips are on the pick page: <https://claude.ai/artifact/NF6zFURvRXKAKKgjxyR9tm>.
 
 ## Before
 
 - Fire: 5.5 a round, automatic (one every 0.095 s) or bursts of five; about 55 DPS. 8% of hits knock a tiny health orb loose (6 health).
 - Alt: switches between the two.
 - One pose for both modes, nothing builds up or lands, and the healing is luck.
+
+## Built
+
+- **Stitch**: as in the table. The third burst lifts light enemies with every hit, the last round shoves them 40 px and stuns 0.6 s. One orb a string, also when the third burst kills first. The steps in (12 and 18 px) only happen while you stand still. Hits on an airborne enemy do the usual 25% more.
+- **Mag Dump**: as in the table, with a 50 px lunge. A miss sends the magazine ahead as plain rounds and costs 3 s instead of 7. Whoever is held can't act, and dies at the boot at the earliest.
+- **Redline** (Rare card): 2 more rounds a burst, the string 20% faster.
+
+## The options
 
 In every option below the mode switch goes. Orbs are the usual 15-health ones, not the tiny 6. All numbers are first guesses. Heavies and bosses take the damage but aren't moved.
 

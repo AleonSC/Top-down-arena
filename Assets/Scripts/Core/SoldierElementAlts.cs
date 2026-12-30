@@ -3,7 +3,7 @@ using System;
 namespace Arena
 {
     /// The late Alts of the Soldier and Elementalist (hub LateAlts.cs), each over Msg.WeaponDash with its WeaponAlt kind:
-    ///   - Burst SMG (WeaponAlt.SmgMode): switch between automatic and burst fire; its rules are in BurstSmg.cs.
+    ///   - Burst SMG, Mag Dump (WeaponAlt.MagDump): its rules and its press are in MagDump.cs.
     ///   - Radiant Orb, Supernova (WeaponAlt.Supernova): its rules are in Supernova.cs.
     ///   - Chain Light, Storm Rod (WeaponAlt.StormRod): a rod planted at the cursor (at most ChainRodMaxReach from you) for ChainRodTime;
     ///     while it stands, each Chain Light cast (KitWeapons.cs) also arcs from the rod's tip to the enemies within ChainRodReach of it,
@@ -16,12 +16,11 @@ namespace Arena
 
         public static readonly Rgba ChainRodLight = new Rgba(1f, 0.93f, 0.6f);
 
-        float smgSwitchLocalCd, chainRodLocalCd;  // your own game: until each is ready again
+        float chainRodLocalCd;  // your own game: until it's ready again
         public float ChainRodLocalCd => chainRodLocalCd;
 
         bool LocalSoldierElementAlts(Player me, V2 aimAt, bool held, bool pressed, bool released, float dt)
         {
-            smgSwitchLocalCd = Math.Max(0f, smgSwitchLocalCd - dt);
             supernovaLocalCd = Math.Max(0f, supernovaLocalCd - dt);
             chainRodLocalCd = Math.Max(0f, chainRodLocalCd - dt);
             if (!pressed)
@@ -29,11 +28,6 @@ namespace Arena
             byte kind;
             switch (me.Weapon.Id)
             {
-                case WeaponId.BurstSmg:
-                    if (smgSwitchLocalCd > 0f) return false;
-                    smgSwitchLocalCd = SmgSwitchCd;
-                    kind = WeaponAlt.SmgMode;  // (BurstSmg.cs)
-                    break;
                 case WeaponId.RadiantOrb:
                     if (supernovaLocalCd > 0f) return false;
                     supernovaLocalCd = SupernovaCd;
@@ -55,7 +49,7 @@ namespace Arena
         {
             switch (kind)
             {
-                case WeaponAlt.SmgMode: HostSmgMode(p); return true;
+                case WeaponAlt.MagDump: HostMagDump(p); return true;
                 case WeaponAlt.Supernova: HostSupernova(p, target); return true;
                 case WeaponAlt.StormRod: HostStormRod(p, target); return true;
             }
@@ -147,10 +141,10 @@ namespace Arena
         }
 
         public float SoldierElementAltCd(WeaponId id) =>
-            id == WeaponId.RadiantOrb ? supernovaLocalCd / SupernovaCd : id == WeaponId.ChainLight ? chainRodLocalCd / ChainRodCd : 0f;
+            id == WeaponId.RadiantOrb ? supernovaLocalCd / SupernovaCd : id == WeaponId.ChainLight ? chainRodLocalCd / ChainRodCd : id == WeaponId.BurstSmg && Me != null ? Me.MagCd / MagCd : 0f;
 
         public static Rgba? SoldierElementAltColor(WeaponId id) =>
-            id == WeaponId.RadiantOrb ? Defs.BulletColor(Defs.HolyShot) : id == WeaponId.ChainLight ? ChainRodLight : (Rgba?)null;
+            id == WeaponId.RadiantOrb ? Defs.BulletColor(Defs.HolyShot) : id == WeaponId.ChainLight ? ChainRodLight : id == WeaponId.BurstSmg ? SmgGreen : (Rgba?)null;
     }
 
     public partial class Player
