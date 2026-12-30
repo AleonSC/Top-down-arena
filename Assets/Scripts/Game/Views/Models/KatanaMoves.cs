@@ -226,6 +226,7 @@ namespace Arena
             GfCarry();  // who's on a Greatsword's blade
             BfCarry();  // ...and in a Blood Brawler's claws (BloodBoxer3D.cs)
             OaCarry();  // ...and between Out of Ammo's rifles (AmmoMoves.cs)
+            SgCarry();  // ...and in a Mag Dump's grip (SmgMoves.cs)
         }
 
         KtBody KtTick(Player p)

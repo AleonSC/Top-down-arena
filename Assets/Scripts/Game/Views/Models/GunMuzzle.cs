@@ -212,7 +212,7 @@ namespace Arena
             if (!In3D || !GunShotOf(b, out g))
                 return 0f;
             float left = GunShotLeft(b, g);
-            return (g.Z - z) * left + FoeHop(b, left);
+            return (g.Z - z) * left + FoeHop(b, left) + SgRise(b);  // (SgRise: the Burst SMG's, SmgMoves.cs)
         }
 
         /// The height a gun's round is drawn at in the 3D view (0: not one, or another view).
@@ -222,7 +222,7 @@ namespace Arena
             if (!In3D || !GunShotOf(b, out g))
                 return 0f;
             float left = GunShotLeft(b, g);
-            return PvShotLift + (g.Z - PvShotLift) * left + FoeHop(b, left);
+            return PvShotLift + (g.Z - PvShotLift) * left + FoeHop(b, left) + SgRise(b);
         }
 
         /// Where a shot just seen left: the barrel's tip in the 3D view, else where it is (its start, near enough).

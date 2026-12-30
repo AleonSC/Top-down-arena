@@ -708,9 +708,9 @@ static partial class Program
         var rl0 = rail(0); var rl1 = rail(1);
         Check(near(rl1[0] - rl0[0], 0.5f, 0.001f) && near(rl1[1] / rl0[1], 1.4f, 0.001f), "Supercharge: the Railgun's charged path lasts 0.5 s longer and burns 40% harder");
 
-        arm(WeaponId.BurstSmg, "Redline", 0); int rl5 = Game.SmgRoundsOf(me);
-        arm(WeaponId.BurstSmg, "Redline", 1); int rl7 = Game.SmgRoundsOf(me);
-        Check(rl5 == 5 && rl7 == 7 && near(1f / me.Stats.SmgAutoMult, 1.2f, 0.001f), "Redline: the Burst SMG fires 7 rounds a burst, and its automatic fire is 20% faster");
+        arm(WeaponId.BurstSmg, "Redline", 0); int rl5 = Game.StitchRoundsOf(me, 0);
+        arm(WeaponId.BurstSmg, "Redline", 1); int rl7 = Game.StitchRoundsOf(me, 0);
+        Check(rl5 == 5 && rl7 == 7 && near(1f / me.Stats.SmgPaceMult, 1.2f, 0.001f), "Redline: the Burst SMG fires 7 rounds a burst instead of 5, and its string goes 20% faster");
 
         arm(WeaponId.DoubleBarrel, "Quick Loader", 0); float df0 = Game.DbFullOf(me);
         arm(WeaponId.DoubleBarrel, "Quick Loader", 1); float df1 = Game.DbFullOf(me);

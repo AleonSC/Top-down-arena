@@ -19,7 +19,7 @@ namespace Arena
     ///                you back (all bigger with the charge) and steam off the coils. The rest of the shot is RailBeam3D.cs,
     ///                the fire cone and the heat gauge RailBeamLook.cs.
     ///   Burst SMG    (the Healer's) three barrel tubes that turn faster and heat from steel to white-hot the longer it fires (SmgHeatNow),
-    ///                a flash that grows with the heat, brass every other round and smoke once it is hot. Its fire mode is SmgModeLook.cs.
+    ///                a flash that grows with the heat, brass every other round and smoke once it is hot. Its moves are Views/Models/SmgMoves.cs.
     public partial class ArenaApp
     {
         internal class DpsSeen
@@ -119,13 +119,14 @@ namespace Arena
             }
         }
 
-        /// WeaponLook.DpsShot of the Burst SMG: a volley's flash, brass every other round and smoke once it is hot.
-        void BurstSmgShot(Player owner, DpsSeen s, GunShot g)
+        /// WeaponLook.DpsShot of the Burst SMG: a round's flash, brass every other one and smoke once it is hot.
+        void BurstSmgShot(Player owner, Bullet b, DpsSeen s, GunShot g)
         {
             V2 dir = g.Dir, side = g.Side, bd = g.Bd, at = g.At;
-            bool volley = g.Volley;
-            if (!volley)
-                return;
+            if (juiceClock - s.T < 0.012f)
+                return;  // (an extra projectile's; its rounds are too close together for g.Volley)
+            if (b != null)
+                SgFired(owner, b);  // SmgMoves.cs
             s.Heat = Mathf.Min(1f, SmgHeatNow(s) + SmgHeatUp);
             s.T = juiceClock;
             s.N++;

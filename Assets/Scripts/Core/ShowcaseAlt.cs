@@ -36,7 +36,7 @@ namespace Arena
             id == WeaponId.HiveCenser ? Hold(t, HiveEvery, 0.4f, HiveAt - 0.5f) : id == WeaponId.BloodLash && Hold(t, LeashEvery, 0.4f, LeashAt - 0.5f);
 
         /// How close the dummies stand on ALT FIRE, for an Alt that reaches less than the weapon's Fire (the Pistol Whip, Sacrifice); 0: as for its Fire.
-        public static float Near(WeaponId id) => id == WeaponId.Revolver ? Game.WhipReach * 0.75f : id == WeaponId.ImpCaller ? Game.SacrificeReach * 0.8f : 0f;
+        public static float Near(WeaponId id) => id == WeaponId.Revolver ? Game.WhipReach * 0.75f : id == WeaponId.ImpCaller ? Game.SacrificeReach * 0.8f : id == WeaponId.BurstSmg ? Game.MagReach : 0f;
 
         static readonly Dictionary<WeaponId, Demo> Table = new Dictionary<WeaponId, Demo>
         {
@@ -79,7 +79,7 @@ namespace Arena
             { WeaponId.RepulsionCannon, (g, me, t, dt) => Fill(Hold(t, 6f, 1.5f, 1.8f), () => { me.RepelMeterF = Game.RepelMeterMax; me.RepelMeter = (byte)Game.RepelMeterMax; }) },
             // The Double Barrel: Both Barrels.
             { WeaponId.DoubleBarrel, (g, me, t, dt) => Tap(t, dt, DoubleEvery, DoubleAt) },
-            { WeaponId.BurstSmg, (g, me, t, dt) => Tap(t, dt, 3f, 1.5f) },          // the fire mode, there and back
+            { WeaponId.BurstSmg, (g, me, t, dt) => Tap(t, dt, 7.5f, 1.5f) },        // Mag Dump (7 s cooldown)
             // --- Elementalist ---
             { WeaponId.FrostLance, (g, me, t, dt) => Tap(t, dt, 10.5f, 1.5f) || Tap(t, dt, 10.5f, 3.4f) },  // Winterfall (10 s cooldown), then back
             { WeaponId.StormHammer, (g, me, t, dt) => Tap(t, dt, 6.5f, 1.5f) },     // the slam (6 s cooldown)

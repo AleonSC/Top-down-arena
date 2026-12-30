@@ -138,10 +138,11 @@ namespace Arena
                 tilt = 0f;
             }
             S3MarkTips(p, id, sd && !mech ? aimed.R / SdK : gunR, sd && !mech ? aimed.L / SdK : gunL, twist, climbR, climbL, headR, headL);
-            if (sd && scClip)  // (Skeet's points up: ScatterMoves.cs)
+            if (sd && scClip)  // (Skeet's points up, Stitch's climbs: ScatterMoves.cs, SmgMoves.cs)
             {
-                SdFrame(aimed.R / SdK, aimed.Yaw, aimed.Pitch); MarkGunTip(p, 1, M3W(G(24f, 0f, 2.6f)));
-                ScOf(p).Hand = M3W(lh);
+                SdFrame(aimed.R / SdK, aimed.Yaw, aimed.Pitch); MarkGunTip(p, 1, M3W(id == WeaponId.BurstSmg ? G(19f, 0f, 2.2f) : G(24f, 0f, 2.6f)));
+                if (id == WeaponId.Scattergun)
+                    ScOf(p).Hand = M3W(lh);
             }
             Vector3 free = Vector3.zero;  // (the others' free hand, throwing or calling)
             float turn = 0f, acting = sd || !sculpt ? 0f : SdGesture(p, bow, rh, lh, 0f, out free, out turn);

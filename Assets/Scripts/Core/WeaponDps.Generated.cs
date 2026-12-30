@@ -15,7 +15,7 @@ namespace Arena
             { WeaponId.RepulsionCannon, 13f },
             { WeaponId.Revolver, 100f },
             { WeaponId.MendersBow, 35f },
-            { WeaponId.BurstSmg, 55f },
+            { WeaponId.BurstSmg, 58f },
             { WeaponId.TwinRifle, 73f },
             { WeaponId.Railgun, 116f },
             { WeaponId.TwinPistols, 105f },

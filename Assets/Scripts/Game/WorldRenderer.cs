@@ -195,9 +195,6 @@ namespace Arena
                 if (p.Weapon.Id == WeaponId.DoubleBarrel)
                     DrawDoubleBarrelMarks(p);  // Views/Models/DoubleBarrelMoves.cs
             foreach (var p in game.Players.Values)
-                if (p.Weapon.Id == WeaponId.BurstSmg)
-                    DrawSmgMode(p);  // SmgModeLook.cs
-            foreach (var p in game.Players.Values)
                 if (p.Weapon.Id == WeaponId.TwinRifleAuto)
                     DrawTwinAutoLock(p, t);  // TwinAutoLook.cs
             foreach (var p in game.Players.Values)
@@ -287,6 +284,7 @@ namespace Arena
             DrawFrostGarden(t);  // the Frost Lance's planted crystals (FrostLanceLook.cs)
             DrawWinterfalls(t);  // the Frost Lance hurled: in the air, standing, on its way home (WinterfallLook.cs)
             DrawOrbs(t);       // the Radiant Orb's ball, its Spike and Supernova (Views/Models/OrbMoves.cs)
+            DrawSmgMoves();    // the Burst SMG's seams, pops and Mag Dump (Views/Models/SmgMoves.cs)
             DrawHelis(t);      // the Attack Helicopter, flying over the arena's contents (AttackHelicopterLook.cs)
             DrawDeployTurrets(t);  // the DPS Soldier's Deployable Turret and its rounds (DeployTurretLook.cs)
             DrawLandSharks(t);  // the DPS Summoner's Land Shark mid-leap (LandSharkLook.cs)

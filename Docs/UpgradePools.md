@@ -267,7 +267,7 @@ Twin Rifle's Auto variant shares its card; Out of Ammo plays too differently and
 | Mender's Bow | Steady Draw | A full draw comes 20% sooner, and arrows pierce 1 more |
 | Twin Rifle (and Auto) | Kill Zone | The Twin Rifle fires 2 more bursts before it reloads, and reloads 30% faster; the Auto's crossfire hits for 1.75× instead of 1.5×, in a 40% wider zone |
 | Railgun | Supercharge | The charged path lasts 0.5 s longer and burns 40% harder |
-| Burst SMG (now the Healer's) | Redline | 2 more rounds a burst, and automatic fire 20% faster |
+| Burst SMG (now the Healer's) | Redline | 2 more rounds a burst, and its bursts come 20% faster |
 | Double Barrel | Quick Loader | Reloads 25% faster, and its pellets keep full damage 30% farther (the 4th-key Double Barrel has no recoil: the recoil is the Scattergun's Alt) |
 
 Built (owner approved all ten): in `Game.SoldierCards`. Hooks: `PointBlankMult` (reach, shove), the Flak shell's
