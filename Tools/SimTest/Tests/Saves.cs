@@ -245,12 +245,12 @@ static partial class Program
         Check(g.RoomsOn && g.CurrentWorld.Areas.Length >= 2 && cg.CurrentWorld.Areas.Length == g.CurrentWorld.Areas.Length, "the next wave is fought on the saved map");
         host.Leave(""); client.Leave("");
 
-        // A map saved while the core was 2 x 1 cells (until Dec 25): it doesn't fit round today's, so the run goes on from the bare core, all it cost paid back.
+        // A map saved while the core was 2 x 2 cells (Dec 25 to 30): it doesn't fit round today's, so the run goes on from the bare core, all it cost paid back.
         var older = RunSave.Parse(back.ToText(), back.Id);
         older.Rooms.Clear(); older.Cuts.Clear(); older.Nodes.Clear();
-        older.Rooms.Add(new ExpansionRoom { X = -100, Y = 0, W = 100, H = 900, Kind = RoomKind.Combat });
-        older.Rooms.Add(new ExpansionRoom { X = 1600, Y = 0, W = 100, H = 900, Kind = RoomKind.Combat });
-        older.Rooms.Add(new ExpansionRoom { X = 1700, Y = 0, W = 900, H = 900, Kind = RoomKind.Combat, Owner = 2 });
+        older.Rooms.Add(new ExpansionRoom { X = -100, Y = -450, W = 100, H = 1800, Kind = RoomKind.Combat });
+        older.Rooms.Add(new ExpansionRoom { X = 1600, Y = -450, W = 100, H = 1800, Kind = RoomKind.Combat });
+        older.Rooms.Add(new ExpansionRoom { X = 1700, Y = -450, W = 900, H = 900, Kind = RoomKind.Combat, Owner = 2 });
         older.Cuts.Add(new WallCut { Vertical = true, At = 0, From = 0, Till = 900 });
         older.Nodes.Add(new MapNode { X = 3950, Y = 450, Kind = NodeKind.Shrine });
         older.Seats[1].MapSpent = 12;
@@ -267,7 +267,7 @@ static partial class Program
         pal = g.Players.Values.FirstOrDefault(p => p.Name == "Pal");
         Check(Expansion.OldCore(older.Rooms) == false && g.Expanded.Count == CoreBoxes && cg.Expanded.Count == CoreBoxes && g.Expanded.All(Expansion.IsGridCore) && g.Openings.Count == Expansion.GridCoreCuts().Count
               && !g.Nodes.Any(n => n.X == 3950) && pal != null && pal.Vectors == 31 + 12 && pal.MapSpent == 0,
-            "a run saved on the old 2 x 1 core goes on from the bare square one on every game, each seat paid back all its map cost (" + g.Expanded.Count + " rooms, " + pal?.Vectors + " vectors)");
+            "a run saved on the 2 x 2 core goes on from the bare 2 x 1 one on every game, each seat paid back all its map cost (" + g.Expanded.Count + " rooms, " + pal?.Vectors + " vectors)");
         host.Leave(""); client.Leave("");
     }
 
