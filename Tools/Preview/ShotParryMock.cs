@@ -4,7 +4,7 @@ using System; using System.Collections.Generic; using System.Globalization; usin
 // One show for all: raised, four shots blocked, lowered, raised again just in time (a perfect parry), then worn through until it breaks; then (whole again)
 // two bursts blocked, five shots at once from all round and four on nearly the same spot, and a perfect parry on five at once.
 // Those the game doesn't have: parrymock.sh compiles copies of WorldRenderer.cs, WorldEffects.cs, SharedCasts.cs and ParryShields.cs that ask PkShield and PkBody first.
-// A class's name (soldier, knight, ...): the game's own shield for it (Game/ParryShields.cs), in a shorter show; tatami, ink, blades, seals: more for the Ninja (ShotParryNinja.cs).
+// A class's name (soldier, knight, ...): the game's own shield for it (Game/ParryShields.cs), in a shorter show; tatami, ink, blades, warfan: the ones the Ninja didn't get (ShotParryNinja.cs).
 namespace Arena {
   public partial class ArenaApp {
     public static string pkLook;  // null: the game's own
@@ -199,7 +199,7 @@ namespace Arena {
   }
 }
 static partial class Shot {
-  static readonly Dictionary<string, string> PmWho = new Dictionary<string, string> { ["soldier"] = "Scattergun", ["elementalist"] = "IceShards", ["summoner"] = "WolfWhistle", ["knight"] = "ArcKnuckles", ["ninja"] = "Katana", ["warfan"] = "Katana", ["hemomancer"] = "TransfusionDarts", ["engineer"] = "IronFist", ["arcanist"] = "RiftOrb", ["tatami"] = "Katana", ["ink"] = "Katana", ["blades"] = "Katana", ["seals"] = "Katana" };
+  static readonly Dictionary<string, string> PmWho = new Dictionary<string, string> { ["soldier"] = "Scattergun", ["elementalist"] = "IceShards", ["summoner"] = "WolfWhistle", ["knight"] = "ArcKnuckles", ["ninja"] = "Katana", ["warfan"] = "Katana", ["hemomancer"] = "TransfusionDarts", ["engineer"] = "IronFist", ["arcanist"] = "RiftOrb", ["tatami"] = "Katana", ["ink"] = "Katana", ["blades"] = "Katana" };
   static bool ParryClip(string name, Action frame) {
     var env = Environment.GetEnvironmentVariable("PARRYMOCK"); if (env == null) return false; var inv = CultureInfo.InvariantCulture; Func<string, string, string> var_ = (k, no) => Environment.GetEnvironmentVariable(k) ?? no;
     var q = env.Split(','); string look = q[0]; int every = q.Length > 1 ? int.Parse(q[1]) : 1, from = q.Length > 2 ? int.Parse(q[2]) : 0, to = q.Length > 3 ? int.Parse(q[3]) : PmWho.ContainsKey(look) ? 288 : 510; var only = Environment.GetEnvironmentVariable("PMFRAMES")?.Split(',').Select(int.Parse).ToArray();

@@ -7,7 +7,7 @@ namespace Arena
     /// A parry shield of its own for each class, in the 3D view (Core/Parry.cs; the looks: ParryShieldLooks.cs). Everything here is read from what
     /// every screen already has (the shield up or broken, its strength, the sparks of its blocks, FxKind.PerfectParry), so nothing is sent for it.
     /// The player holds one still pose behind it for as long as it's up, and the shield stays where it is: a shot only lights the place it lands on.
-    /// Every shield is its own gauge. The Ninja still has the plain one (DrawParryShield, WorldRenderer.cs).
+    /// Every shield is its own gauge. The plain one (DrawParryShield, WorldRenderer.cs) is for the flat view and for effects off.
     public partial class ArenaApp
     {
         const float CshDownTime = 0.16f;      // s: a lowered shield's way out
@@ -46,7 +46,7 @@ namespace Arena
         static readonly Vector3 CshUp = new Vector3(0f, 0f, 1f);
 
         /// `p` has a class shield: not with a swap card in place of the parry (MoveSwapsLook.cs), nor with Visual effects off.
-        bool CshHas(Player p) => In3D && fxOn && p != null && game != null && p.Kit != Kit.Ninja && p.Stats.Parry == ParryKind.Shield;
+        bool CshHas(Player p) => In3D && fxOn && p != null && game != null && p.Stats.Parry == ParryKind.Shield;
 
         // --- What has happened to it --------------------------------------------------------------------------------------------
 
@@ -158,6 +158,7 @@ namespace Arena
                 case Kit.Knight: s.Spark = CshGold; DrawOathshield(s); break;
                 case Kit.Hemomancer: s.Spark = new Rgba(1f, 0.25f, 0.28f); DrawBloodVeil(s); break;
                 case Kit.Engineer: s.Spark = CshIce; DrawHexWard(s); break;
+                case Kit.Ninja: s.Spark = CshSealRed; DrawPaperSeals(s); break;
                 default: s.Spark = CshRune; DrawRuneCircle(s); break;
             }
             if (!broken)
@@ -351,6 +352,7 @@ namespace Arena
                 case Kit.Knight: return new CshPose { X = 20f, Y = -2f, Z = 27f, Twist = 34f, Lean = 17f, Crouch = 8f };       // the shoulder driven in
                 case Kit.Hemomancer: return new CshPose { X = 17f, Y = -11f, Z = 43f, Twist = 6f, Lean = -7f, Crouch = 1f };   // up, the hand it hangs from
                 case Kit.Engineer: return new CshPose { X = 22f, Y = -5f, Z = 30f, Twist = 18f, Lean = 11f, Crouch = 5f };     // a fist at the projector
+                case Kit.Ninja: return new CshPose { X = 15f, Y = -1f, Z = 23f, Twist = 40f, Lean = 7f, Crouch = 9f };         // low and side on, the hand sign that holds them
                 default: return new CshPose { X = 23f, Y = -2f, Z = 32f, Twist = 30f, Lean = -2f, Crouch = 1f };                // an arm out at the circle's middle
             }
         }

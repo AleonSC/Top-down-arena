@@ -5,13 +5,14 @@ using UnityEngine;
 namespace Arena
 {
     /// The class parry shields' looks (ParryShields.cs), solid in the 3D view: Breach Shield (Soldier), Prism Wall (Elementalist), Spirit Maw
-    /// (Summoner), Oathshield (Knight), Blood Veil (Hemomancer), Hex Ward (Engineer), Rune Circle (Arcanist). Each follows the parry's own arc and
+    /// (Summoner), Oathshield (Knight), Paper Seals (Ninja), Blood Veil (Hemomancer), Hex Ward (Engineer), Rune Circle (Arcanist). Each follows the parry's own arc and
     /// reach, and is drawn up, wearing away, sending shots back, lowered and broken.
     public partial class ArenaApp
     {
         static readonly Rgba CshSteel = new Rgba(0.42f, 0.47f, 0.5f), CshAmber = new Rgba(1f, 0.72f, 0.24f), CshFire = new Rgba(1f, 0.46f, 0.16f), CshFrost = new Rgba(0.5f, 0.88f, 1f),
             CshStorm = new Rgba(0.7f, 0.46f, 1f), CshSpirit = new Rgba(0.4f, 1f, 0.72f), CshGold = new Rgba(1f, 0.8f, 0.36f), CshRoyal = new Rgba(0.16f, 0.27f, 0.62f),
-            CshBlood = new Rgba(0.82f, 0.06f, 0.12f), CshRune = new Rgba(0.72f, 0.5f, 1f), CshJaw = new Rgba(0.04f, 0.32f, 0.3f), CshClot = new Rgba(0.3f, 0f, 0.05f);
+            CshBlood = new Rgba(0.82f, 0.06f, 0.12f), CshRune = new Rgba(0.72f, 0.5f, 1f), CshJaw = new Rgba(0.04f, 0.32f, 0.3f), CshClot = new Rgba(0.3f, 0f, 0.05f),
+            CshSealRed = new Rgba(0.95f, 0.18f, 0.16f), CshPaper = new Rgba(0.98f, 0.94f, 0.82f), CshEmber = new Rgba(1f, 0.56f, 0.18f);
 
         // --- Soldier: Breach Shield -----------------------------------------------------------------------------------------------
         // Steel plates that jack up from the floor, with a glass slit to look through. The lamps along the top go out as it wears; a perfect parry rams the plates forward.
@@ -318,6 +319,123 @@ namespace Arena
             Rgba lit = c.Mix(Rgba.White, 0.6f);
             EfStick(a, b, w, w, c, c);
             EfStick(a + up, b + up, w * 0.3f, w * 0.3f, lit, lit);
+        }
+
+        // --- Ninja: Paper Seals ---------------------------------------------------------------------------------------------------
+        // Talismans hung on a red thread with a thin ward between them. They burn to ash from the ends in as it wears; a perfect parry flares them all and sends a seal out.
+
+        void DrawPaperSeals(in CshAt s)
+        {
+            int n = Mathf.Max(5, Mathf.RoundToInt(s.Half * 2f / 0.27f)) | 1;
+            Vector3 up = new Vector3(0f, 0f, 1f);
+            if (s.Broke < 90f)
+            {
+                CshSealsTorn(s, n * 2, s.Broke / 0.7f);
+                CshRail(s, CshSealRed);
+                return;
+            }
+            float k = s.Down < 90f ? 1f - CshOut(s.Down / 0.14f) : CshOut(s.Up / 0.16f), punch = CshPunch(s, 0.3f), half = s.Half * k;
+            if (k <= 0.03f)
+                return;
+            Rgba ward = CshWorn(s, CshSealRed), thread = ward.Mix(Rgba.White, 0.2f + 0.7f * s.White), low = thread.WithAlpha(0.8f);
+            EfShield(s.C, s.R - 1f, s.Aim - half, half * 2f, 3f, 40f, ward.WithAlpha((0.14f + 0.35f * s.White) * k), ward.WithAlpha(0.04f), 0.4f, 20);
+            // the thread they hang on, sagging between them, and the one along their feet
+            Vector3 top0 = Vector3.zero, low0 = Vector3.zero;
+            for (int i = 0; i <= 24; i++)
+            {
+                float u = -1f + i / 12f, a = s.Aim + half * u;
+                Vector3 top1 = CshOn(s.C, a, s.R, 38.5f + CshSway(s, u) - 2.4f * Mathf.Abs(Mathf.Sin(u * n * MathX.Pi / 2f))), low1 = CshOn(s.C, a, s.R, 6f + CshSway(s, u + 0.4f));
+                if (i > 0)
+                {
+                    EfStick(top0, top1, 2f, 2f, thread, thread);
+                    EfStick(low0, low1, 1.6f, 1.6f, low, low);
+                }
+                top0 = top1;
+                low0 = low1;
+            }
+            float spin = s.Down > 90f ? (1f - CshOut(s.Up / 0.24f)) * 5f : 0f;  // they whirl into place
+            for (int i = 0; i < n; i++)
+            {
+                float u = -1f + 2f * (i + 0.5f) / n, a = s.Aim + half * u;
+                bool whole = CshWhole(i, n, s.Hp);
+                Vector3 x = CshSide(a) * Mathf.Cos(spin) + CshAhead(a) * Mathf.Sin(spin), m = CshOn(s.C, a, s.R + 1.5f + 10f * punch, 23f + CshSway(s, u) + (i % 2 == 0 ? 1.5f : -1.5f));
+                CshTalisman(s, m, x, up, Vector3.Cross(up, x), 4.3f, 13f, i, Mathf.Max(CshHeat(s, a, 0.18f), s.White), Mathf.Clamp01(k * 1.5f), whole ? 0f : 1f);
+                if (!whole)
+                {
+                    float t = MathX.Fmod(s.Now * 0.9f + CshHash(i), 1f);  // an ember off its burnt edge
+                    EfBall(CshXY(m), m.z + 10f + 14f * t, 1.6f * (1f - t), CshEmber.WithAlpha(1f - t), 6);
+                }
+            }
+            if (s.Perfect < 0.44f)
+                CshSealOut(s, n, s.Perfect / 0.44f);
+        }
+
+        /// The thread and the talismans on it, stirring.
+        static float CshSway(in CshAt s, float u) => 1.6f * Mathf.Sin(s.Now * 2.4f + u * 6f);
+
+        /// One talisman, `w` and `h` its half sizes, bent as it hangs, written on both faces: whole (`burnt` 0) to a charred stub with a glowing edge (1).
+        void CshTalisman(in CshAt s, Vector3 m, Vector3 x, Vector3 y, Vector3 n, float w, float h, int seed, float hot, float al, float burnt)
+        {
+            Rgba paper = CshPaper.Mix(new Rgba(0.16f, 0.1f, 0.08f), burnt).Mix(Rgba.White, 0.6f * hot).WithAlpha(al), foot = CshPaper.Mix(CshEmber, 0.18f).Mix(new Rgba(0.1f, 0.06f, 0.05f), burnt).Mix(Rgba.White, 0.6f * hot).WithAlpha(al);
+            Rgba red = CshSealRed.Mix(CshEmber, 0.5f * hot).Mix(new Rgba(0.05f, 0.04f, 0.1f), 0.7f * burnt).WithAlpha(al);
+            h *= 1f - 0.45f * burnt;
+            Vector3 bend = n * (1.6f + 0.6f * Mathf.Sin(s.Now * 4f + seed)), a = m - x * w - y * h + bend, b = m + x * w - y * h + bend, c = m + x * w, d = m - x * w;
+            EfSolidAt(CshXY(m));
+            CshQuad(a, b, c, d, foot, paper);
+            CshQuad(d, c, c + y * h, d + y * h, paper, paper);
+            EfSolidDone();
+            for (int side = -1; side <= 1; side += 2)
+            {
+                Vector3 q = m + n * (0.5f * side), hi = q + y * (h * 0.82f), lo = q - y * (h * 0.8f) + bend * 0.8f;
+                EfStick(hi - x * (w * 0.6f), hi + x * (w * 0.6f), 1.2f, 1.2f, red, red);
+                CshGlyph(q + y * (h * 0.38f), x, y, seed * 3 + 1, 0f, h * 0.55f, 1.5f, red);
+                CshGlyph(q - y * (h * 0.28f) + bend * 0.3f, x, y, seed * 5 + 2, 0f, h * 0.55f, 1.5f, red);
+                EfStick(lo - x * (w * 0.5f), lo + x * (w * 0.5f), 1f, 1f, red, red);
+            }
+            if (burnt > 0f)
+                EfStick(a, b, 1.6f, 1.6f, CshEmber.WithAlpha(0.8f * al), CshEmber.WithAlpha(0.8f * al));
+        }
+
+        /// Broken: the thread is gone and the talismans flutter down burning, `g` from 0 to 1.
+        void CshSealsTorn(in CshAt s, int n, float g)
+        {
+            if (g >= 1f)
+                return;
+            float t = s.Broke, f = 1f - g;
+            for (int i = 0; i < n; i++)
+            {
+                float a = s.Aim - s.Half + 2f * s.Half * (i + 0.5f) / n, turn = t * 7f * (CshHash(i + 2) - 0.5f) + i;
+                Vector3 o = CshAhead(a), up = new Vector3(0f, 0f, 1f), x = CshSide(a) * Mathf.Cos(turn) + o * Mathf.Sin(turn);
+                Vector3 m = CshOn(s.C, a, s.R + 40f * CshHash(i + 5) * CshOut(g), 24f + 34f * CshHash(i) * t - 90f * t * t);
+                CshTalisman(s, m, x, (up + o * Mathf.Sin(turn * 1.7f)).normalized, Vector3.Cross(x, up), 3.6f * f, 8f * f, i, 0f, 1f - g * g, Mathf.Clamp01(g * 2f));
+                if (i % 2 == 0)
+                    EfFlame(CshXY(m), m.z - 4f, 4f * f, 12f * f, new Rgba(1f, 0.86f, 0.4f, f), CshSealRed.WithAlpha(f), s.Now, i);
+            }
+        }
+
+        /// A perfect parry: a great red seal flies out with a flame off every talisman, `g` from 0 to 1.
+        void CshSealOut(in CshAt s, int n, float g)
+        {
+            float f = 1f - g, r = 18f + 8f * CshOut(g), w = 3f * f + 0.3f;
+            Vector3 face = CshAhead(s.Aim, 0.12f).normalized, m = CshOn(s.C, s.Aim, s.R + 8f + 60f * CshOut(g), 27f);
+            Rgba c = CshSealRed.Mix(Rgba.White, 0.4f * f).WithAlpha(f);
+            CshAxes(face, out var x, out var y);
+            CshHoop(m, face, r, 5f * f + 0.4f, c, 0f, 1f, 28);
+            Vector3 p = m + (x + y) * (r * 0.65f);
+            for (int i = 1; i <= 4; i++)  // a square inside the ring
+            {
+                float a = (i + 0.5f) * MathX.Pi / 2f;
+                Vector3 q = m + (x * Mathf.Cos(a) + y * Mathf.Sin(a)) * (r * 0.92f);
+                EfStick(p, q, w, w, c, c);
+                p = q;
+            }
+            CshGlyph(m, x, y, 1, 0f, r * 1.1f, 4f * f + 0.3f, c);
+            CshGlyph(m + x * 3f, y, x, 4, 0f, r, 3.4f * f + 0.3f, c);
+            for (int i = 0; i < n; i++)
+            {
+                float a = s.Aim + s.Half * (-1f + 2f * (i + 0.5f) / n);
+                EfFlame(s.C + V2.FromAngle(a) * (s.R + 12f + 26f * CshOut(g)), 6f, 7f * f + 1f, 24f * f + 2f, new Rgba(1f, 0.86f, 0.4f, f), CshSealRed.WithAlpha(f), s.Now, i);
+            }
         }
 
         // --- Hemomancer: Blood Veil -----------------------------------------------------------------------------------------------

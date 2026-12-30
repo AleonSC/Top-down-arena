@@ -1,14 +1,14 @@
 using System; using System.Collections.Generic; using Arena; using UnityEngine;
-// MOCKUPS: four more parry shields for the Ninja (the War Fan was turned down), in the 3D view, on the game's own class shields (Game/ParryShields.cs); ShotParryMock.cs plays them, parrymock.sh runs it.
-//   tatami (Tatami Flip), ink (Ink Stroke), blades (Blade Fence), seals (Paper Seals), warfan
+// MOCKUPS: the parry shields the Ninja didn't get (Paper Seals was picked and is in the game: DrawPaperSeals), in the 3D view, on the game's own class shields (Game/ParryShields.cs); ShotParryMock.cs plays them, parrymock.sh runs it.
+//   tatami (Tatami Flip), ink (Ink Stroke), blades (Blade Fence), warfan
 namespace Arena {
   public partial class ArenaApp {
     static string pnLook;  // which; null: the game's own
-    static bool PnIs(string look) => look == "warfan" || look == "tatami" || look == "ink" || look == "blades" || look == "seals";
+    static bool PnIs(string look) => look == "warfan" || look == "tatami" || look == "ink" || look == "blades";
     static readonly Rgba PnStraw = new Rgba(0.8f, 0.76f, 0.46f), PnMoss = new Rgba(0.12f, 0.26f, 0.2f), PnInk = new Rgba(0.05f, 0.04f, 0.1f), PnRed = new Rgba(0.95f, 0.18f, 0.16f), PnPaper = new Rgba(0.98f, 0.94f, 0.82f), PnOrange = new Rgba(1f, 0.56f, 0.18f);
 
-    static Rgba PnSpark() => pnLook == "tatami" ? PnStraw : pnLook == "ink" ? CshStorm : pnLook == "blades" ? Rgba.White : pnLook == "seals" ? PnRed : CshGold;
-    void PnShield(in CshAt s) { switch (pnLook) { case "tatami": PnTatami(s); break; case "ink": PnInkStroke(s); break; case "blades": PnBlades(s); break; case "seals": PnSeals(s); break; default: PnWarFan(s); break; } }
+    static Rgba PnSpark() => pnLook == "tatami" ? PnStraw : pnLook == "ink" ? CshStorm : pnLook == "blades" ? Rgba.White : CshGold;
+    void PnShield(in CshAt s) { switch (pnLook) { case "tatami": PnTatami(s); break; case "ink": PnInkStroke(s); break; case "blades": PnBlades(s); break; default: PnWarFan(s); break; } }
 
     // --- War Fan (turned down). Pleated black leaves swept open, a red sun on them, gold ribs; the spent leaves are torn. ---
     void PnWarFan(in CshAt s) {
@@ -97,26 +97,6 @@ namespace Arena {
         Vector3 g0 = foot + d * guard; EfStick(g0 - x * 4f, g0 + x * 4f, 2.6f, 2.6f, CshGold.WithAlpha(al), CshGold.WithAlpha(al)); EfStick(g0, top, 3.1f, 2.8f, wrap.WithAlpha(al), wrap.WithAlpha(al)); for (int q = 1; q < 4; q++) { Vector3 m = g0 + (top - g0) * (q / 4f); EfStick(m - x * 1.9f - d, m + x * 1.9f + d, 1.3f, 1.3f, PnOrange.Mix(Rgba.White, 0.5f * hot).WithAlpha(al), PnOrange.WithAlpha(al)); } EfBall(CshXY(top), top.z, 1.7f, CshGold.WithAlpha(al), 8);
       }
       if (s.Perfect < 0.4f) { float g = s.Perfect / 0.4f, f = 1f - g; Vector3 m = CshOn(s.C, s.Aim, s.R + 10f + 58f * CshOut(g), 25f), sd = CshSide(s.Aim), up = new Vector3(0f, 0f, 1f); foreach (float q in new[] { -1f, 1f }) { Vector3 d = (sd * q + up * 0.62f) * (38f * (0.5f + 0.5f * CshOut(g * 3f))); EfStick(m, m + d, 7f * f, 0.4f, PnOrange.WithAlpha(0.8f * f), PnOrange.WithAlpha(0f)); EfStick(m, m - d, 7f * f, 0.4f, PnOrange.WithAlpha(0.8f * f), PnOrange.WithAlpha(0f)); EfStick(m, m + d * 0.95f, 3f * f, 0.2f, Rgba.White.WithAlpha(f), Rgba.White.WithAlpha(0f)); EfStick(m, m - d * 0.95f, 3f * f, 0.2f, Rgba.White.WithAlpha(f), Rgba.White.WithAlpha(0f)); } CshRing(s, 48f, 16f, Rgba.White.Mix(PnOrange, 0.3f)); }
-    }
-
-    // --- Paper Seals: talismans on a red thread, a thin ward between them. Worn: they burn to ash from the ends in. Perfect: all flare, and a seal goes out. ---
-    void PnTag(Vector3 m, Vector3 x, Vector3 y, Vector3 n, float w, float h, int seed, float hot, float al, float burnt) {
-      Rgba paper = PnPaper.Mix(new Rgba(0.16f, 0.1f, 0.08f), burnt).Mix(Rgba.White, 0.6f * hot), low = PnPaper.Mix(PnOrange, 0.18f).Mix(new Rgba(0.1f, 0.06f, 0.05f), burnt).Mix(Rgba.White, 0.6f * hot), red = PnRed.Mix(PnOrange, 0.5f * hot).Mix(PnInk, 0.7f * burnt).WithAlpha(al); paper = paper.WithAlpha(al); low = low.WithAlpha(al); h *= 1f - 0.45f * burnt; Vector3 bend = n * (1.6f + 0.6f * Mathf.Sin(KtClock * 4f + seed));
-      Vector3 a = m - x * w - y * h + bend, b = m + x * w - y * h + bend, c = m + x * w, d = m - x * w, e = m + x * w + y * h, f = m - x * w + y * h; EfSolidAt(CshXY(m)); CshQuad(a, b, c, d, low, paper); CshQuad(d, c, e, f, paper, paper); EfSolidDone();
-      foreach (float o in new[] { 0.5f, -0.5f }) { Vector3 q = n * o; EfStick(m + y * (h * 0.82f) - x * (w * 0.6f) + q, m + y * (h * 0.82f) + x * (w * 0.6f) + q, 1.2f, 1.2f, red, red); CshGlyph(m + y * (h * 0.38f) + q, x, y, seed * 3 + 1, 0f, h * 0.55f, 1.5f, red); CshGlyph(m - y * (h * 0.28f) + q + bend * 0.3f, x, y, seed * 5 + 2, 0f, h * 0.55f, 1.5f, red); EfStick(m - y * (h * 0.8f) - x * (w * 0.5f) + q + bend * 0.8f, m - y * (h * 0.8f) + x * (w * 0.5f) + q + bend * 0.8f, 1f, 1f, red, red); }
-      if (burnt > 0f) EfStick(a, b, 1.6f, 1.6f, PnOrange.WithAlpha(0.8f * al), PnOrange.WithAlpha(0.8f * al));
-    }
-    void PnSeals(in CshAt s) {
-      int n = Mathf.Max(5, Mathf.RoundToInt(s.Half * 2f / 0.27f)) | 1; Vector3 up = new Vector3(0f, 0f, 1f); Rgba ward = CshWorn(s, PnRed);
-      if (s.Broke < 90f) { float g = s.Broke / 0.7f; if (g < 1f) for (int i = 0; i < n * 2; i++) { float a = s.Aim - s.Half + 2f * s.Half * (i + 0.5f) / (n * 2), t = s.Broke, tn = t * 7f * (CshHash(i + 2) - 0.5f) + i; Vector3 m = CshOn(s.C, a, s.R + 40f * CshHash(i + 5) * CshOut(g), 24f + 34f * CshHash(i) * t - 90f * t * t), x = CshSide(a) * Mathf.Cos(tn) + CshAhead(a) * Mathf.Sin(tn); PnTag(m, x, (up + CshAhead(a) * Mathf.Sin(tn * 1.7f)).normalized, Vector3.Cross(x, up), 3.6f * (1f - g), 8f * (1f - g), i, 0f, 1f - g * g, Mathf.Clamp01(g * 2f)); if (i % 2 == 0) EfFlame(CshXY(m), m.z - 4f, 4f * (1f - g), 12f * (1f - g), new Rgba(1f, 0.86f, 0.4f, 1f - g), PnRed.WithAlpha(1f - g), s.Now, i); } CshRail(s, PnRed); return; }
-      float k = s.Down < 90f ? 1f - CshOut(s.Down / 0.14f) : CshOut(s.Up / 0.16f), punch = CshPunch(s, 0.3f); if (k <= 0.03f) return;
-      EfShield(s.C, s.R - 1f, s.Aim - s.Half * k, s.Half * 2f * k, 3f, 40f, ward.WithAlpha((0.14f + 0.35f * s.White) * k), ward.WithAlpha(0.04f), 0.4f, 20);
-      var cs = s; Func<float, float> bob = u => 1.6f * Mathf.Sin(s.Now * 2.4f + u * 6f); Vector3 pr = Vector3.zero, pl = pr; for (int i = 0; i <= 24; i++) { float u = -1f + i / 12f; Vector3 q = CshOn(s.C, s.Aim + s.Half * k * u, s.R, 38.5f + bob(u) - 2.4f * Mathf.Abs(Mathf.Sin(u * n * MathX.Pi / 2f)) ), l = CshOn(s.C, s.Aim + s.Half * k * u, s.R, 6f + bob(u + 0.4f)); Rgba c = ward.Mix(Rgba.White, 0.2f + 0.7f * s.White); if (i > 0) { EfStick(pr, q, 2f, 2f, c, c); EfStick(pl, l, 1.6f, 1.6f, c.WithAlpha(0.8f), c.WithAlpha(0.8f)); } pr = q; pl = l; }  // the thread
-      for (int i = 0; i < n; i++) {
-        float u = n == 1 ? 0f : -1f + 2f * (i + 0.5f) / n, a = s.Aim + s.Half * k * u; bool on = CshWhole(i, n, s.Hp); float hot = Mathf.Max(CshHeat(s, a, 0.18f), s.White), spin = s.Down > 90f ? (1f - CshOut(s.Up / 0.24f)) * 5f : 0f; Vector3 o = CshAhead(a), x = CshSide(a) * Mathf.Cos(spin) + o * Mathf.Sin(spin), m = CshOn(s.C, a, s.R + 1.5f + 10f * punch, 23f + bob(u) + (i % 2 == 0 ? 1.5f : -1.5f));
-        PnTag(m, x, up, Vector3.Cross(x, up) * -1f, 4.3f, 13f, i, hot, Mathf.Clamp01(k * 1.5f), on ? 0f : 1f); if (!on) { float t = MathX.Fmod(s.Now * 0.9f + CshHash(i), 1f); EfBall(CshXY(m), m.z + 10f + 14f * t, 1.6f * (1f - t), PnOrange.WithAlpha(1f - t), 6); }
-      }
-      if (s.Perfect < 0.44f) { float g = s.Perfect / 0.44f, f = 1f - g; Vector3 w = CshAhead(s.Aim, 0.12f).normalized, m = CshOn(s.C, s.Aim, s.R + 8f + 60f * CshOut(g), 27f); float r = 18f + 8f * CshOut(g); Rgba c = PnRed.Mix(Rgba.White, 0.4f * f).WithAlpha(f); CshAxes(w, out var x, out var y); CshHoop(m, w, r, 5f * f + 0.4f, c, 0f, 1f, 28); for (int i = 0; i < 4; i++) { Vector3 p0 = m + (x * Mathf.Cos(i * MathX.Pi / 2f + 0.785f) + y * Mathf.Sin(i * MathX.Pi / 2f + 0.785f)) * (r * 0.92f), p1 = m + (x * Mathf.Cos((i + 1) * MathX.Pi / 2f + 0.785f) + y * Mathf.Sin((i + 1) * MathX.Pi / 2f + 0.785f)) * (r * 0.92f); EfStick(p0, p1, 3f * f + 0.3f, 3f * f + 0.3f, c, c); } CshGlyph(m, x, y, 1, 0f, r * 1.1f, 4f * f + 0.3f, c); CshGlyph(m + x * 3f, y, x, 4, 0f, r, 3.4f * f + 0.3f, c); for (int i = 0; i < n; i++) { float a = s.Aim + s.Half * (-1f + 2f * (i + 0.5f) / n); EfFlame(s.C + V2.FromAngle(a) * (s.R + 12f + 26f * CshOut(g)), 6f, 7f * f + 1f, 24f * f + 2f, new Rgba(1f, 0.86f, 0.4f, f), PnRed.WithAlpha(f), s.Now, i); } }
     }
   }
 }
