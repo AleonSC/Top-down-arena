@@ -129,44 +129,58 @@ namespace Arena
             M3Box(fx, 0f, dz, th, th * 1.6f, th * 1.6f, col, false);
         }
 
-        /// PvWalls: a wall box (into pvBoxes) with the doorway of every mystery door standing in it taken out (its model fills the gap).
+        /// PvWalls: a wall box (into pvBoxes) with every doorway in it that a model fills taken out: mystery doors, and arriving rooms' blast doors (BlastDoor.cs).
         void PvMysteryDoorCut(float x0, float y0, float x1, float y1, int from = 0)
         {
-            if (game.ExpandingOn)
+            for (int i = from; PvDoorway(i, out bool shows, out V2 at, out bool vertical, out float half); i++)
             {
-                int nd = game.MysteryDoors.Count;
-                for (int i = from; i < nd + game.MysteryOpened.Count; i++)
+                if (!shows)
+                    continue;
+                float wt = Rooms.WallT / 2f + 4f;
+                float hx = vertical ? wt : half, hy = vertical ? half : wt;
+                float cx0 = Mathf.Max(x0, at.X - hx), cy0 = Mathf.Max(y0, at.Y - hy), cx1 = Mathf.Min(x1, at.X + hx), cy1 = Mathf.Min(y1, at.Y + hy);
+                if (cx1 - cx0 < 1f || cy1 - cy0 < 1f)
+                    continue;
+                if (vertical)  // (the box's pieces either side of the doorway, its full thickness)
                 {
-                    MysteryDoor d;
-                    if (i < nd)
-                        d = game.MysteryDoors[i];
-                    else
-                    {
-                        var rv = game.MysteryOpened[i - nd];
-                        float age = game.AnimT - rv.At;
-                        if (age < 0f || age >= 0.7f)
-                            continue;
-                        d = rv.Door;
-                    }
-                    float half = Rooms.DoorW / 2f, wt = Rooms.WallT / 2f + 4f;
-                    float hx = d.Vertical ? wt : half, hy = d.Vertical ? half : wt;
-                    float cx0 = Mathf.Max(x0, d.X - hx), cy0 = Mathf.Max(y0, d.Y - hy), cx1 = Mathf.Min(x1, d.X + hx), cy1 = Mathf.Min(y1, d.Y + hy);
-                    if (cx1 - cx0 < 1f || cy1 - cy0 < 1f)
-                        continue;
-                    if (d.Vertical)  // (the box's pieces either side of the doorway, its full thickness)
-                    {
-                        if (cy0 > y0 + 0.5f) PvMysteryDoorCut(x0, y0, x1, cy0, i + 1);
-                        if (cy1 < y1 - 0.5f) PvMysteryDoorCut(x0, cy1, x1, y1, i + 1);
-                    }
-                    else
-                    {
-                        if (cx0 > x0 + 0.5f) PvMysteryDoorCut(x0, y0, cx0, y1, i + 1);
-                        if (cx1 < x1 - 0.5f) PvMysteryDoorCut(cx1, y0, x1, y1, i + 1);
-                    }
-                    return;
+                    if (cy0 > y0 + 0.5f) PvMysteryDoorCut(x0, y0, x1, cy0, i + 1);
+                    if (cy1 < y1 - 0.5f) PvMysteryDoorCut(x0, cy1, x1, y1, i + 1);
                 }
+                else
+                {
+                    if (cx0 > x0 + 0.5f) PvMysteryDoorCut(x0, y0, cx0, y1, i + 1);
+                    if (cx1 < x1 - 0.5f) PvMysteryDoorCut(cx1, y0, x1, y1, i + 1);
+                }
+                return;
             }
             pvBoxes.Add(new PvRect(x0, y0, x1, y1));
+        }
+
+        /// The map's i-th doorway with a model in it, `half` to each side: the sealed mystery doors, the ones opening, the arriving rooms' (`shows` false:
+        /// no model in it now). False past the last.
+        bool PvDoorway(int i, out bool shows, out V2 at, out bool vertical, out float half)
+        {
+            shows = vertical = false; at = V2.Zero; half = Rooms.DoorW / 2f;
+            if (!game.ExpandingOn)
+                return false;
+            int sealedDoors = game.MysteryDoors.Count, opening = game.MysteryOpened.Count;
+            if (i < sealedDoors + opening)
+            {
+                var d = i < sealedDoors ? game.MysteryDoors[i] : game.MysteryOpened[i - sealedDoors].Door;
+                float age = i < sealedDoors ? 0f : game.AnimT - game.MysteryOpened[i - sealedDoors].At;
+                shows = age >= 0f && age < 0.7f;
+                at = d.Pos; vertical = d.Vertical;
+                return true;
+            }
+            var arrivals = game.CurrentWorld.Arrivals;
+            i -= sealedDoors + opening;
+            if (i >= arrivals.Length)
+                return false;
+            var a = arrivals[i];
+            shows = MsFigures && SealShut(a) > 0f;
+            at = a.Pos; half = a.W / 2f;
+            vertical = a.Vertical;
+            return true;
         }
     }
 }

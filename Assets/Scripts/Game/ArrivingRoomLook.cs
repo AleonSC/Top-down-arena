@@ -17,7 +17,7 @@ namespace Arena
         readonly System.Collections.Generic.Dictionary<long, float> sealSeen = new System.Collections.Generic.Dictionary<long, float>();  // each sealed door's first frame (AnimT): it slams shut
 
         bool sealPrimed;  // the first frame drawn: doors already there count as long shut (a join mid-break, the preview)
-        const float SealDelay = 0.45f, SealShut = 0.22f;  // a new sealed door waits (the build map's slam, a mystery door's slats), then its plates slam shut
+        const float SealDelay = 0.45f, SealSlam = 0.22f;  // a new sealed door waits (the build map's slam, a mystery door's slats), then its plates slam shut
 
         /// Each frame (ArenaApp.Update): the wave start that opened the arriving rooms plays its boom once, shakes your screen if you're
         /// near one, and throws a ring and rubble at every door.
@@ -64,6 +64,18 @@ namespace Arena
             DrawArrivalTourMark(wd, t);  // the room the tour is on (ArrivalTour.cs)
         }
 
+        /// When sealed door d was first seen (AnimT): noted the first time it's asked for.
+        float SealSeen(RoomDoor d)
+        {
+            long key = ((long)Mathf.RoundToInt(d.Pos.X) << 32) ^ (uint)Mathf.RoundToInt(d.Pos.Y);
+            if (!sealSeen.TryGetValue(key, out float seen))
+                sealSeen[key] = seen = sealPrimed ? game.AnimT : game.AnimT - 10f;
+            return seen;
+        }
+
+        /// How far sealed door d's plates have slammed shut: 0 not yet there (its wall is whole) .. 1 shut.
+        float SealShut(RoomDoor d) => MEaseIn((game.AnimT - SealSeen(d) - SealDelay) / SealSlam);
+
         /// One sealed blast door. `outward`: the way out of the arriving room (toward where you stand).
         void DrawSealedDoor(RoomDoor d, V2 outward, float t, float seed)
         {
@@ -78,30 +90,26 @@ namespace Arena
                 SetColor(ArrivalGold.WithAlpha((0.1f - k * 0.025f) * pulse));
                 Quad(c - al * (half + 6f) + outward * wt, c + al * (half + 6f) + outward * wt, c + al * half + outward * (wt + reach), c - al * half + outward * (wt + reach));
             }
-            long key = ((long)Mathf.RoundToInt(c.X) << 32) ^ (uint)Mathf.RoundToInt(c.Y);
-            if (!sealSeen.TryGetValue(key, out float seen))
-                sealSeen[key] = seen = sealPrimed ? game.AnimT : game.AnimT - 10f;
-            float shut = MEaseIn((game.AnimT - seen - SealDelay) / SealShut);  // 0 open .. 1 shut
+            float shut = SealShut(d);
             if (shut <= 0f)
                 return;  // (not yet: the wall shows through)
-            DrawBlastPlate(c, al, ac, half, wt, 1f - shut, t, seed, pulse, shut < 1f ? 0f : Mathf.Clamp01(1f - (game.AnimT - seen - SealDelay - SealShut) / 0.25f));
+            float flash = shut < 1f ? 0f : Mathf.Clamp01(1f - (game.AnimT - SealSeen(d) - SealDelay - SealSlam) / 0.25f);
+            if (MsBlastDoor(c, ac, half, 1f - shut, pulse, flash))  // (the 3D view: Views/Models/BlastDoor.cs)
+            {
+                if (shut >= 1f)
+                    MsPadlock(c + outward * (wt + 26f), 1.35f, 13f, ArrivalGold, new Rgba(0.8f, 0.84f, 0.92f), pulse, t);
+                return;
+            }
+            DrawBlastPlate(c, al, ac, half, wt, 1f - shut, t, seed, pulse, flash);
             // clamps at both jambs, on both faces
             foreach (int sa in new[] { -1, 1 })
                 foreach (int sc in new[] { -1, 1 })
                 {
                     V2 k0 = c + al * (sa * (half - 2f)) + ac * (sc * wt), k1 = k0 - al * (sa * 12f) + ac * (sc * 6f);
-                    if (Ef3D)  // (the 3D view: a clamp gripping the plate at its middle)
-                    {
-                        V2 grip = k0 + ac * (sc * 2.5f);
-                        EfSlab(grip + al * (sa * 5f), grip - al * (sa * 11f), 7f, PvWallH * 0.3f, PvWallH * 0.58f, ArrivalGold.Darkened(0.12f), ArrivalGold.Mix(Rgba.White, 0.5f));
-                        continue;
-                    }
                     SetColor(ArrivalGold.WithAlpha(0.95f));
                     Quad(k0, k0 - al * (sa * 12f), k1, k0 + ac * (sc * 6f));
                 }
             // a padlock on the outside, breathing
-            if (MsPadlock(c + outward * (wt + 26f), 1.35f, 13f, ArrivalGold, new Rgba(0.8f, 0.84f, 0.92f), pulse, t))
-                return;  // (the 3D view: Views/Models/Padlock.cs)
             PvThingUp(c + outward * (wt + 26f) + new V2(0f, 14f), 11f, 8f);
             DrawPadlock(c + outward * (wt + 26f), 11f, pulse);
             PvFloor();
@@ -155,7 +163,7 @@ namespace Arena
             float half = d.W / 2f, wt = Rooms.WallT / 2f + 3f;
             float flash = 1f - Mathf.Clamp01(age / 0.16f);
             float open = MEaseOut((age - 0.06f) / 0.22f);
-            if (open < 1f)
+            if (!MsBlastDoor(c, ac, half, open, 1f, flash, Mathf.Clamp01((age - 0.3f) / 0.3f)) && open < 1f)  // (the 3D view: Views/Models/BlastDoor.cs)
                 DrawBlastPlate(c, al, ac, half, wt, open, t, 0f, 1f, flash);
             // the shockwave: two half rings rolling out of the room
             float ang = Mathf.Atan2(o.Y, o.X);

@@ -1126,6 +1126,12 @@ static partial class Shot {
       if (followAt != null && followAt.Contains(",")) { var fp = followAt.Split(','); follow = new V2(float.Parse(fp[0], System.Globalization.CultureInfo.InvariantCulture), float.Parse(fp[1], System.Globalization.CultureInfo.InvariantCulture)); }
       typeof(ArenaApp).GetField("camFocus", f2).SetValue(app, follow);
       if (Environment.GetEnvironmentVariable("MODELCLEAN") == "1") me.Pos = me.Disp = new V2(0f, 9000f);  // MODELCLEAN=1 (with MODELSHEET and CAMAT): you out of the picture
+      string sealAge = Environment.GetEnvironmentVariable("ARRIVALSEAL");  // ARRIVALSEAL=<s> (with ARRIVING): its blast doors first seen that long ago (they slam shut from 0.45 to 0.67 s; ArrivingRoomLook.cs)
+      if (sealAge != null) {
+        const System.Reflection.BindingFlags sf = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+        var sealSeen = (System.Collections.Generic.Dictionary<long, float>)typeof(ArenaApp).GetField("sealSeen", sf).GetValue(app);
+        foreach (var sd in host.Game.CurrentWorld.Arrivals) sealSeen[((long)Mathf.RoundToInt(sd.Pos.X) << 32) ^ (uint)Mathf.RoundToInt(sd.Pos.Y)] = host.Game.AnimT - float.Parse(sealAge, System.Globalization.CultureInfo.InvariantCulture);
+      }
       if (Environment.GetEnvironmentVariable("REVEALCAM") != null) {  // REVEALCAM=1 (with MYSTERYOPEN or ARRIVING): the camera zoomed out on the new room (ArrivalTour.cs), mid-hold
         var mfa = BindingFlags.NonPublic | BindingFlags.Instance;
         object[] ra = { follow, z, null, null };

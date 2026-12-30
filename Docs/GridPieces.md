@@ -27,6 +27,7 @@ you can still build further pieces off it (they arrive too). As the wave starts 
 plates slam into the wall, a shockwave and dust, gold chevrons streaming out, a boom and a shake near you) and its **sleepers wake and
 pour out**. Before a **boss wave** the rooms open quietly and their sleepers keep sleeping. Pieces placed mid-wave and **service cards**
 (shop, Arms Dealer, Medic) open at once. **Mystery rooms** bought in the break arrive too (owner Dec 3), except a vendor behind the door.
+In the 3D view the blast door is a model of its own in the doorway, the wall cut out behind it (`Views/Models/BlastDoor.cs`, Dec 30).
 
 **The arrival tour** (only the builder's screen; owner Dec 3: right after each placement): 0.55 s after you place a piece (the build map's own
 slam first) the map steps aside, your camera flies to the new room (pan 0.45 s, hold 0.75 s, back 0.45 s), gold brackets slam round it and its
