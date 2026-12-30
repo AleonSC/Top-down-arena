@@ -351,6 +351,7 @@ front-end `partial class`. Older, more detailed per-file notes (not maintained):
 - `Game/Views/Models/EffectFlames.cs`: fire for the 3D view: `EfTongue`, `EfTrail`, `EfFire` (standing), `EfBillow` (fire rolling into smoke), `EfFireball`
 - `Tools/Preview/ShotBallMock.cs`, `Tools/Preview/ballmock.sh`, `Tools/Preview/ballmock.py`, `Docs/FireballThrow.md`: the mockups the Fireball rework was picked from (Orbit and Cursor are in the game, the rest aren't): three primary looks and three throw indicators for Alt, each in fire, water and earth, as videos
 - `Tools/Preview/ShotOrbMock.cs`, `Tools/Preview/orbmock.sh`: the Radiant Orb rework's mockups (`Docs/RadiantOrbRework.md`), as videos or a sheet of frames; Keep It Up and Supernova were picked and are in the game, the rest aren't
+- `Tools/Preview/ShotSmgMock.cs`, `Tools/Preview/smgmock.sh`: the Burst SMG rework's mockups (`Docs/BurstSmgRework.md`), as videos or a sheet of frames; none is in the game yet
 - `Tools/Preview/ShotOrb.cs`, `Tools/Preview/orbclip.sh`: the Radiant Orb through the real game as clips (`fire`, `alt`)
 - `Tools/Preview/ShotBrawlerMock.cs`, `Tools/Preview/brawlermock.sh`: the Blood Brawler as the game draws it (`today`, `todayflail`, `todayhammer`) and the mockups its rework was picked from (`heavy boxer`, `grip flail barrage falling clap`), as videos
 - `Tools/Preview/ShotFrost.cs`, `Tools/Preview/frostclip.sh`, `Docs/FrostLanceRework.md`: the Frost Lance through the real game as clips (`garden`, `winterfall`, `both`); the rework's options and what was picked
