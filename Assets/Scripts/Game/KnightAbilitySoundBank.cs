@@ -59,6 +59,14 @@ namespace Arena
             Func<float[]> Plant = () => Mix(
                 Thud(0.3f, 110f, 0.5f),
                 Delay(Tremolo(Tone(0.35f, S, 600f, 900f, 0.14f, noise: 1f, lowpass: 0.35f, attack: 0.02f, decay: 1.6f), 24f, 0.8f), 0.05f));
+            // `n` drops of water falling back, `step` s apart from `at`.
+            Func<int, float, float, float, float[]> Drips = (n, at, step, vol) =>
+            {
+                var parts = new float[n][];
+                for (int k = 0; k < n; k++)
+                    parts[k] = Delay(Tone(0.07f, S, R(900f, 1500f), 650f, vol * R(0.6f, 1f), attack: 0.002f, decay: 3f), at + step * k);
+                return Mix(parts);
+            };
             // A whistle falling from the sky over dur (bright to low, louder as it comes).
             Func<float, float, float, float, float[]> Fall = (dur, f0, f1, vol) =>
                 Reverse(Tone(dur, S, f1, f0, vol, noise: 0.15f, lowpass: 0.6f, decay: 1.5f));
@@ -252,34 +260,52 @@ namespace Arena
                 Tone(0.08f, T, 600f, 120f, 0.3f, lowpass: 0.6f, attack: 0.001f, decay: 2.5f),
                 Delay(Crackle(0.45f, 34), 0.04f),
                 Delay(Thud(0.5f, 95f, 0.6f), 0.1f)), 0.3f), 0.75f), 0.3f);
-            // Excalibur: drawn from the stone (a grind over ExcDraw), then the blade ringing free.
-            float draw = Game.ExcDraw;
+            // Excalibur. The draw: the lake welling up under the arm, then the blade ringing as you take it (ExcGrab).
+            float grab = Game.ExcGrab;
             Set(Sfx.ExcaliburDraw, Finish(Room(Mix(
-                Tone(draw, S, 220f, 330f, 0.25f, noise: 1f, lowpass: 0.12f, attack: 0.05f, decay: 0.8f),
-                Tone(draw, S, 2200f, 3800f, 0.05f, noise: 0.6f, lowpass: 0.9f, attack: 0.1f, decay: 0.7f),
-                Delay(Shine(1.4f, new[] { 523f, 659f, 784f, 1046f }, 0.12f, 0.03f), draw * 0.9f),
-                Delay(Choir(1.3f, new[] { 262f, 330f, 392f }, 0.08f, 0.15f), draw * 0.8f)), 0.35f), 0.75f), 0.5f);
-            // Each swing: a broad bright sweep and the blade's ring.
+                Tone(grab + 0.3f, S, 1, 1, 0.45f, noise: 1f, lowpass: 0.09f, attack: 0.3f, decay: 1.2f),
+                Drips(7, 0.1f, 0.09f, 0.1f),
+                Delay(Choir(1.1f, new[] { 262f, 330f, 392f }, 0.07f, 0.2f), 0.2f),
+                Delay(Shine(1.3f, new[] { 523f, 659f, 784f, 1046f }, 0.13f, 0.03f), grab)), 0.35f), 0.7f), 0.5f);
+            // The lake flung out: a rushing sheet of water.
+            Set(Sfx.ExcaliburFlood, Finish(Room(Mix(
+                Tone(0.75f, S, 1, 1, 0.9f, noise: 1f, lowpass: 0.22f, attack: 0.03f, decay: 1.8f),
+                Tone(0.4f, S, 150f, 60f, 0.5f, attack: 0.006f, decay: 2.2f),
+                Drips(6, 0.25f, 0.06f, 0.14f)), 0.2f), 0.75f), 0.3f);
+            // The Heave and the Spin: a broad, low sweep of heavy iron and the blade's ring.
             Set(Sfx.ExcaliburSwing, Takes(3, () => Finish(Mix(
-                Tone(0.22f, S, R(500f, 600f), 1800f, 0.26f, noise: 0.85f, lowpass: 0.6f, attack: 0.02f, decay: 1.8f),
-                Delay(Partials(0.4f, R(1240f, 1320f), 0.06f, new[] { 1f, 2.01f, 3.02f }, new[] { 1f, 0.5f, 0.25f }, new[] { 1f, 0.6f, 0.4f }, 0.004f), 0.05f)), 0.5f)), 0.1f);
-            // The Judgement (every 4th swing): a heavier sweep with a sung chord behind it...
-            Set(Sfx.ExcaliburJudgement, Finish(Room(Mix(
-                Tone(0.32f, S, 300f, 1400f, 0.3f, noise: 0.85f, lowpass: 0.5f, attack: 0.04f, decay: 1.6f),
-                Tone(0.25f, S, 120f, 60f, 0.3f, lowpass: 0.25f, decay: 2.5f),
-                Choir(0.8f, new[] { 196f, 247f, 294f, 392f }, 0.08f, 0.04f),
-                Delay(Shine(0.7f, new[] { 784f, 988f, 1175f }, 0.08f, 0.02f), 0.05f)), 0.3f), 0.75f), 0.2f);
-            // ...and its great wave going out: a roar of light rushing away.
-            Set(Sfx.ExcaliburJudgeWave, Finish(Mix(
-                Tone(0.9f, S, 600f, 250f, 0.25f, noise: 1f, lowpass: 0.25f, attack: 0.02f, decay: 1.4f),
-                Tone(0.8f, S, 98f, 92f, 0.3f, lowpass: 0.3f, attack: 0.02f, decay: 1.5f),
-                Choir(0.9f, new[] { 392f, 494f, 587f }, 0.05f, 0.02f)), 0.7f), 0.2f);
-            // The end: a radiant burst, the chord blooming out with a thump.
-            Set(Sfx.ExcaliburBurst, Finish(Room(Mix(
-                Thud(0.5f, 90f, 0.7f),
-                Shine(1.4f, new[] { 523f, 784f, 1046f, 1318f, 1568f }, 0.12f, 0.025f),
-                Choir(1.4f, new[] { 262f, 392f, 523f }, 0.1f, 0.03f),
-                Reverse(Tone(0.3f, S, 400f, 1200f, 0.12f, noise: 1f, lowpass: 0.4f, decay: 1.5f))), 0.4f), 0.85f), 0.5f);
+                Tone(0.34f, S, R(300f, 360f), 1100f, 0.34f, noise: 0.85f, lowpass: 0.42f, attack: 0.05f, decay: 1.6f),
+                Tone(0.3f, S, 110f, 70f, 0.25f, lowpass: 0.25f, attack: 0.04f, decay: 1.8f),
+                Delay(Partials(0.5f, R(820f, 880f), 0.06f, new[] { 1f, 2.01f, 3.02f }, new[] { 1f, 0.5f, 0.25f }, new[] { 1f, 0.6f, 0.4f }, 0.004f), 0.08f)), 0.55f)), 0.1f);
+            // Hauled up overhead: a strained rise, air drawn in towards the blow (ExcChopAt).
+            Set(Sfx.ExcaliburRaise, Finish(Mix(
+                Reverse(Tone(Game.ExcChopAt, S, 900f, 200f, 0.22f, noise: 0.9f, lowpass: 0.35f, decay: 1.8f)),
+                Tone(0.45f, S, 80f, 130f, 0.2f, lowpass: 0.25f, attack: 0.1f, decay: 1.2f),
+                Delay(Partials(0.6f, 640f, 0.05f, new[] { 1f, 2.01f, 3.02f }, new[] { 1f, 0.5f, 0.25f }, new[] { 1f, 0.6f, 0.4f }, 0.02f), 0.1f)), 0.5f), 0.2f);
+            // The Chop: the floor split open, stone cracking on ahead, the blade shuddering in it.
+            Set(Sfx.ExcaliburChop, Finish(Room(Mix(
+                Thud(0.7f, 62f, 1f),
+                Tone(0.14f, S, 1, 1, 0.6f, noise: 1f, lowpass: 0.6f, attack: 0.001f, decay: 3f),
+                Delay(Crackle(0.55f, 40), 0.04f),
+                Tone(0.8f, S, 1, 1, 0.5f, noise: 1f, lowpass: 0.06f, attack: 0.01f, decay: 1.8f),
+                Tremolo(Partials(0.8f, 410f, 0.09f, new[] { 1f, 2.76f, 5.4f }, new[] { 1f, 0.5f, 0.25f }, new[] { 1f, 0.6f, 0.4f }, 0.002f), 24f, 0.6f)), 0.3f), 0.9f), 0.2f);
+            // The Round Table called down: light swelling and a sung chord.
+            Set(Sfx.ExcaliburTable, Finish(Room(Mix(
+                Shine(1.6f, new[] { 523f, 784f, 1046f, 1318f, 1568f }, 0.1f, 0.04f),
+                Choir(1.9f, new[] { 196f, 262f, 392f, 523f }, 0.11f, 0.2f)), 0.4f), 0.75f), 0.5f);
+            // Each of the twelve landing: a short stab of steel into stone.
+            Set(Sfx.ExcaliburLand, Takes(3, () => Finish(Mix(
+                Thud(0.18f, 130f, 0.5f),
+                Tone(0.05f, S, 1, 1, 0.35f, noise: 1f, lowpass: 0.7f, attack: 0.001f, decay: 3f),
+                Partials(0.45f, R(1240f, 1500f), 0.09f, new[] { 1f, 2.01f, 3.02f }, new[] { 1f, 0.5f, 0.25f }, new[] { 1f, 0.6f, 0.4f }, 0.002f)), 0.4f)), 0.03f);
+            // Driven in, and the lake come to take it back: the blow, water welling up, the blade's last ring going under, the pool shut.
+            Set(Sfx.ExcaliburTake, Finish(Room(Mix(
+                Thud(0.55f, 80f, 0.8f),
+                Partials(0.9f, 620f, 0.09f, new[] { 1f, 2.01f, 3.02f }, new[] { 1f, 0.5f, 0.25f }, new[] { 1f, 0.6f, 0.4f }, 0.002f),
+                Delay(Tone(1.2f, S, 1, 1, 0.42f, noise: 1f, lowpass: 0.1f, attack: 0.2f, decay: 1.2f), 0.12f),
+                Delay(Tone(0.7f, S, 784f, 392f, 0.07f, attack: 0.15f, decay: 1.6f), 0.8f),
+                Delay(Tone(0.4f, S, 260f, 90f, 0.4f, attack: 0.004f, decay: 2.4f), 1.3f),
+                Delay(Drips(5, 0f, 0.09f, 0.14f), 1.35f)), 0.3f), 0.8f), 0.5f);
             // War Standard: the plant, then war drums and a short horn.
             var drums = new float[5][];
             drums[0] = Plant();
@@ -383,7 +409,7 @@ namespace Arena
                 Tremolo(Tone(0.4f, S, 800f, 400f, 0.14f, noise: 1f, lowpass: 0.3f, attack: 0.02f, decay: 1.6f), 16f, 0.8f),
                 Delay(Tone(0.1f, S, 150f, 90f, 0.2f, lowpass: 0.3f, decay: 3f), 0.2f)), 0.4f), 0.2f);
 
-            Jitter(0.12f, Sfx.BladedDiveCut, Sfx.CaltropDrop, Sfx.HolyLanceLand, Sfx.TrojanHorseArrow, Sfx.ExcaliburSwing);
+            Jitter(0.12f, Sfx.BladedDiveCut, Sfx.CaltropDrop, Sfx.HolyLanceLand, Sfx.TrojanHorseArrow, Sfx.ExcaliburSwing, Sfx.ExcaliburLand);
             Jitter(0.03f, Sfx.SanctumGlassChime, Sfx.CavalryCharge, Sfx.DrawbridgeChains, Sfx.CannonCallFire);
         }
     }

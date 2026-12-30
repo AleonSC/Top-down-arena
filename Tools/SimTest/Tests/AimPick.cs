@@ -37,19 +37,19 @@ static partial class Program
                 Nap(1);
             }
         };
-        Func<int> meteors = () => g.Zones.Values.Count(z => z.Kind == ZoneKind.Meteor && z.Owner == 1);
+        Func<int> storms = () => g.Zones.Values.Count(z => z.Kind == ZoneKind.Blizzard && z.Owner == 1);
         Action press = () => { hin.Ability = true; frames(1); hin.Ability = false; frames(1); };
         Action click = () => { hin.Fire = true; frames(1); hin.Fire = false; frames(1); };
         Action rclick = () => { hin.Parry = true; frames(1); hin.Parry = false; frames(1); };
         g.Zones.Clear(); g.Bullets.Clear();
-        me.Slots[0].Id = AbilityId.Meteor; me.Slots[0].Charges = 1; me.Slots[0].Timer = 0f;
+        me.Slots[0].Id = AbilityId.Blizzard; me.Slots[0].Charges = 1; me.Slots[0].Timer = 0f;
         frames(2);
 
         press();
-        Check(g.AimPickSlot == 0 && meteors() == 0 && me.Slots[0].Charges == 1, "the key brings up the ghost and spends nothing");
+        Check(g.AimPickSlot == 0 && storms() == 0 && me.Slots[0].Charges == 1, "the key brings up the ghost and spends nothing");
         Check(g.AimPickSpot(me, mePos + new V2(1000f, 0f)).DistanceTo(mePos + new V2(420f, 0f)) < 0.5f, "the ghost stops at the spell's reach");
         press();
-        Check(g.AimPickSlot < 0 && meteors() == 0 && me.Slots[0].Charges == 1, "the key again cancels, nothing spent");
+        Check(g.AimPickSlot < 0 && storms() == 0 && me.Slots[0].Charges == 1, "the key again cancels, nothing spent");
 
         press();
         hin.Parry = true; frames(1);
@@ -65,7 +65,7 @@ static partial class Program
         int shots = g.Bullets.Values.Count(b => b.Owner == 1);
         press();
         hin.Fire = true; frames(1);
-        var m = g.Zones.Values.FirstOrDefault(z => z.Kind == ZoneKind.Meteor && z.Owner == 1);
+        var m = g.Zones.Values.FirstOrDefault(z => z.Kind == ZoneKind.Blizzard && z.Owner == 1);
         Check(m != null && m.Pos.DistanceTo(hin.AimAt) < 1f && me.Slots[0].Charges == 0 && g.AimPickSlot < 0, "the click casts it at the cursor and spends the charge");
         frames(10);
         Check(g.Bullets.Values.Count(b => b.Owner == 1) == shots, "the click (held) fires no shot");
@@ -79,7 +79,7 @@ static partial class Program
         g.Zones.Clear(); me.Slots[0].Charges = 1; me.Slots[0].Timer = 0f;
         g.AimPicksOn = false;
         press();
-        Check(g.AimPickSlot < 0 && meteors() == 1, "with the setting off the key casts at once");
+        Check(g.AimPickSlot < 0 && storms() == 1, "with the setting off the key casts at once");
         g.AimPicksOn = true;
 
         // Aeroaegis: the ghost picks the player nearest the cursor.

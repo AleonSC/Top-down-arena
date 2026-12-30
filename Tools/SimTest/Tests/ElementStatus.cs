@@ -67,7 +67,7 @@ static partial class Program
         var met = g.AddZone(ZoneKind.Meteor, me, new V2(800f, 300f), 120f, 0.2f);
         float m0 = under.Hp;
         step(0.4f);
-        float blast = Kits.Get(ZoneKind.Meteor).BlastDamage * met.DmgMult;
+        float blast = Game.MeteorDamage(0f) * met.DmgMult;  // (just called: Meteor.cs)
         Console.WriteLine("  meteor: {0:0.0} (base {1:0.0})", m0 - under.Hp, blast);
         Check(under.BrittleT > 0f && Math.Abs(m0 - under.Hp - blast * Game.BrittleMult) < 1f, "Meteor makes what it hits brittle, and its blast counts it");
 

@@ -3,10 +3,10 @@ using System;
 using System.Collections.Generic;
 using Arena;
 
-// Excalibur (Excalibur.cs): key 3 of the DPS Knight's Ultimate row; the draw (slowed, no swings); a swing cuts the 150° arc in
-// front out to 230 px (nothing behind) and throws a shockwave that goes through everything in its crescent (once each) and cuts
-// small shots; the 0.38 s rate; every 4th swing a Judgement (harder blade, a wider, longer wave that shoves and cuts red shots);
-// the weapon put away; the fields reaching a client; the burst on time; going down (no burst); mastered; the bot's rule.
+// Excalibur (Excalibur.cs): key 3 of the DPS Knight's Ultimate row; the draw (slowed, no swings) and the lake flung out at its end;
+// Fire's three swings, one into the next (who each hits, once; the shots they cut; the crater and the split; the sword stuck), starting over
+// when Fire is let go; the weapon put away; the fields reaching a client; the Round Table (the twelve landing, going round, flying
+// out; the sword driven in and gone); going down (no end); mastered; the bot's rule.
 static partial class Program
 {
     static void ExcaliburTest(float dt)
@@ -46,17 +46,18 @@ static partial class Program
         var ally = g.Players[cid];
         g.DevSetGod(cid, true);
         g.DevSetGod(1, true);
-        V2 home = new V2(400f, 450f);
+        V2 home = new V2(700f, 450f);
         var mine = new HashSet<int>();
         var pinned = new Dictionary<Enemy, V2>();
-        Func<V2, EnemyType, Enemy> pin = (at, type) =>
+        Func<V2, EnemyType, Enemy> put = (at, type) =>
         {
             var e = (Enemy)spawn.Invoke(g, new object[] { type, at, 0f, 0, false });
-            e.Hp = e.MaxHp = 1e6f; e.SpawnT = 0f; e.Pos = at; mine.Add(e.Id); pinned[e] = at; return e;
+            e.Hp = e.MaxHp = 1e6f; e.SpawnT = 0f; e.Pos = at; mine.Add(e.Id); return e;
         };
-        bool fire = false;
+        Func<V2, EnemyType, Enemy> pin = (at, type) => { var e = put(at, type); pinned[e] = at; return e; };
+        Func<float, float, V2> polar = (deg, r) => home + V2.FromAngle(deg * MathX.Pi / 180f) * r;
+        bool fire = false, keepShots = false, free = false;
         V2 aim = home + new V2(300f, 0f);
-        bool keepShots = false;
         Action<float> step = secs =>
         {
             int n = Math.Max(1, (int)Math.Round(secs / dt));
@@ -67,7 +68,7 @@ static partial class Program
                     foreach (var id in g.Bullets.Values.Where(x => x.Owner != 1).Select(x => x.Id).ToList()) g.Bullets.Remove(id);
                 foreach (var kv in pinned) { kv.Key.Pos = kv.Value; kv.Key.FireT = 99f; }  // (they stay put and hold fire)
                 ally.Pos = new V2(150f, 150f);
-                me.Pos = home;
+                if (!free) me.Pos = home;
                 host.Poll(); client.Poll();
                 g.FixedStep(dt, new PlayerInput { AimAt = aim, Fire = fire });
             }
@@ -75,138 +76,188 @@ static partial class Program
         Action reset = () =>
         {
             foreach (var id in mine) g.Enemies.Remove(id);
+            me.ExcT = 0f; me.ExcUp = false;
+            fire = false; keepShots = false; free = false; aim = home + new V2(300f, 0f);
+            step(1.2f);  // (what the last one left on its way: the table flying out)
             mine.Clear(); pinned.Clear(); g.Bullets.Clear(); g.Effects.Clear();
             var sq = (List<EnemyType>)typeof(Game).GetField("spawnQueue", flags).GetValue(g);
             while (sq.Count < 400) sq.Add(EnemyType.Grunt);
-            me.Hp = me.MaxHp; me.Downed = false; me.UltT = 0f; me.ExcT = 0f; me.ExcUp = false; me.ExcCd = 0f;
-            me.ExcSwings = me.ExcJudges = me.ExcHits = me.ExcCuts = 0;
+            me.Hp = me.MaxHp; me.Downed = false; me.UltT = 0f;
+            me.ExcHits = me.ExcCuts = 0; Array.Clear(me.ExcSwung, 0, Game.ExcSwings);
             me.Slots[Upgrades.UltSlot].Charges = 1; me.Slots[Upgrades.UltSlot].Timer = 0f; me.Pos = home; masteredField.SetValue(g, false);
-            fire = false; keepShots = false; aim = home + new V2(300f, 0f);
             g.State = MatchState.Fighting;
         };
         Action cast = () => hostAbility.Invoke(g, new object[] { 1, Upgrades.UltSlot, me.Pos, false });
+        Action drawn = () => { cast(); step(Game.ExcDraw + 0.25f); };  // (and the lake gone by)
         Func<Enemy, float> took = e => e.MaxHp - e.Hp;
         float dmg = me.Stats.DmgMult;
+        Func<Enemy, float, bool> hurt = (e, by) => Math.Abs(took(e) - by * dmg) < 1f;
+        Func<V2, bool, int> shot = (at, wide) => ((Bullet)spawnBullet.Invoke(g, new object[] { wide ? Defs.BigShot : Defs.SmallShot, at, new V2(0f, 0f), 0f, 5f, 5f, 0, false, 0f })).Id;
 
-        // The draw: slowed, and Fire does nothing yet.
+        // --- The draw, and the lake flung out --------------------------------------------------------------------------------
         reset();
+        var near = pin(polar(180f, 100f), EnemyType.Grunt);
+        var rim = pin(polar(-90f, 200f), EnemyType.Grunt);
+        var dry = pin(polar(90f, 300f), EnemyType.Grunt);
+        var heavyType = HeavyFoe(moving: true);
+        var heavy = pin(polar(45f, 150f), heavyType);
         cast();
-        Check(Math.Abs(me.ExcT - (Game.ExcDraw + Game.ExcTime)) < 1e-3f && me.UltT == me.ExcT && Game.ExcOn(me) && !Game.ExcReady(me),
-            "casting: a 0.5 s draw, then 10 s");
+        Check(Math.Abs(me.ExcT - (Game.ExcDraw + Game.ExcTime + Game.ExcEnd)) < 1e-3f && me.UltT == me.ExcT && Game.ExcOn(me) && !Game.ExcReady(me),
+            "casting: the draw, then 10 s, then the end");
         Check(Game.ExcSpeed(me) == Game.ExcDrawMove, "you walk at half speed while the sword is drawn");
-        fire = true; step(0.25f); fire = false;
-        Check(me.ExcSwings == 0, "Fire in the draw doesn't swing");
-        step(Game.ExcDraw);
+        fire = true; step(Game.ExcFloodAt - 0.05f); fire = false;
+        Check(me.ExcSwung.Sum() == 0 && took(near) == 0f, "Fire in the draw doesn't swing, and nothing is hit yet");
+        float nearD = near.Pos.DistanceTo(home);
+        pinned.Remove(near); pinned.Remove(rim);
+        step(0.22f);
+        Check(hurt(near, Game.ExcFloodDamage) && took(rim) == 0f && near.AirT > 0f, "the lake is flung out from you: 60 and off its feet, the near ones first");
+        step(0.5f);
+        Console.WriteLine("  excalibur: the flood: 100 px off {0:0} (pushed {1:0} px), 200 px {2:0}, a heavy {3:0}, 300 px {4:0}", took(near), near.Pos.DistanceTo(home) - nearD, took(rim), took(heavy), took(dry));
+        Check(hurt(near, Game.ExcFloodDamage) && hurt(rim, Game.ExcFloodDamage) && hurt(heavy, Game.ExcFloodDamage) && took(dry) == 0f, "once each, out to 220 px, not past it");
+        Check(near.Pos.DistanceTo(home) - nearD > 60f && heavy.AirT <= 0f, "and pushed back; a heavy keeps its feet");
         Check(Game.ExcReady(me) && Game.ExcSpeed(me) == Game.ExcMove, "past the draw the sword is out and you move at 90%");
 
-        // A swing: the blade's arc in front, then the wave through everything in its crescent, once each.
-        var front = pin(home + new V2(150f, 20f), EnemyType.Grunt);
-        var behind = pin(home + new V2(-120f, 0f), EnemyType.Grunt);
-        var far = pin(home + new V2(500f, 40f), EnemyType.Grunt);
-        var past = pin(home + new V2(Game.ExcWaveRange + 120f, 0f), EnemyType.Grunt);
-        var wide = pin(home + new V2(300f, 300f), EnemyType.Grunt);  // 45° off the aim: in the blade's arc reach? no (424 px), outside the wave's 36°
-        fire = true; step(dt); fire = false;
-        Check(me.ExcSwings == 1 && Math.Abs(took(front) - Game.ExcBladeDamage * dmg) < 1f && took(far) == 0f,
-            "a swing's blade hits what's within 230 px in front (60), not further");
-        step(1f);
-        Console.WriteLine("  excalibur: one swing: in front took {0:0}, 500 px out {1:0}, behind {2:0}, past the wave {3:0}, 45° off {4:0}",
-            took(front), took(far), took(behind), took(past), took(wide));
-        Check(Math.Abs(took(front) - (Game.ExcBladeDamage + Game.ExcWaveDamage) * dmg) < 1f, "the wave then goes through the near one too (60 + 90)");
-        Check(Math.Abs(took(far) - Game.ExcWaveDamage * dmg) < 1f, "and reaches 500 px out (90, once)");
-        Check(took(behind) == 0f && took(past) == 0f && took(wide) == 0f, "nothing behind, past 700 px or outside the crescent");
-
-        // Small shots in the wave's path are cut; red aimed ones aren't (until a Judgement).
+        // --- The Heave --------------------------------------------------------------------------------------------------------
         reset();
-        cast();
-        step(Game.ExcDraw + dt);
-        keepShots = true;
-        var small = (Bullet)spawnBullet.Invoke(g, new object[] { (byte)10, home + new V2(300f, 0f), new V2(0f, 0f), 0f, 5f, 5f, 0, false, 0f });
-        int smallId = small.Id;
+        drawn();
+        var front = pin(polar(0f, 150f), EnemyType.Grunt);
+        var right = pin(polar(80f, 180f), EnemyType.Grunt);
+        var left = pin(polar(-80f, 180f), EnemyType.Grunt);
+        var behind = pin(polar(180f, 120f), EnemyType.Grunt);
+        var past = pin(polar(0f, 260f), EnemyType.Grunt);
         fire = true; step(dt); fire = false;
-        step(0.5f);
-        Check(!g.Bullets.ContainsKey(smallId) && me.ExcCuts >= 1, "the wave cuts the small enemy shots it passes");
-
-        // Held Fire: a swing every 0.38 s, the 4th a Judgement.
-        reset();
-        cast();
-        step(Game.ExcDraw + dt);
-        var target = pin(home + new V2(120f, 0f), EnemyType.Grunt);
-        var heavyType = HeavyFoe(moving: true);
-        var heavy = pin(home + new V2(160f, 60f), heavyType);
-        fire = true;
-        float t0 = 0f;
-        while (me.ExcSwings < 3 && t0 < 3f) { step(dt); t0 += dt; }
-        Console.WriteLine("  excalibur: 3 swings in {0:0.00} s (one every {1:0.000} s)", t0, t0 / 2f);
-        Check(t0 <= 2f * Game.ExcSwingEvery + 3f * dt + 0.02f, "held Fire swings about every 0.38 s");
-        Check(Game.ExcSwingNo(me) == 3 && me.ExcJudges == 0, "the swing number is replicated through ExcSwing");
-        while (me.ExcJudges < 1 && t0 < 4f) { step(dt); t0 += dt; }
-        Check(me.ExcJudges == 1 && Game.ExcIsJudge(Game.ExcSwingNo(me)), "the 4th swing is the Judgement");
-        int stepAt = me.ExcStep;
-        step(Game.ExcJudgeRecover - 2f * dt);
-        Check(me.ExcStep == stepAt, "the next swing waits 0.5 s after a Judgement");
-        int shots = g.Bullets.Values.Count(b => b.Owner == 1);
+        Check(me.ExcSwung[0] == 1 && Game.ExcSwingNo(me) == 1 && Game.ExcSwingAge(me) >= 0f, "Fire starts the Heave");
+        step(Game.ExcHeaveFrom - 2f * dt);
+        Check(took(front) + took(right) + took(left) == 0f, "it's dragged round first: nothing hit for 0.7 s");
+        step(0.07f);
+        Check(took(right) > 0f && took(left) == 0f, "then it comes round from your right");
         step(0.4f);
-        fire = false;
-        Check(me.ExcStep > stepAt && g.Bullets.Values.Count(b => b.Owner == 1) == shots, "then the swings go on, and your weapon fires nothing: it's put away");
-        Check(took(heavy) > 0f, "the swings hurt heavies too (" + heavyType + ")");
+        Check(hurt(front, Game.ExcSwingDamage[0]) && hurt(right, Game.ExcSwingDamage[0]) && hurt(left, Game.ExcSwingDamage[0]) && took(behind) == 0f && took(past) == 0f,
+            "to your left: 200 once each in front, none behind or past its reach");
+        Check(Game.ExcSwingAge(me) < 0f && me.ExcSwung.Sum() == 1, "with Fire let go it stops there");
 
-        // The Judgement: harder, a wider and longer wave.
+        // --- Held Fire: all three, one into the next --------------------------------------------------------------------------
         reset();
-        cast();
-        step(Game.ExcDraw + dt);
-        me.ExcStep = Game.ExcJudgeEvery - 1;
-        var nearJ = pin(home + new V2(150f, 0f), EnemyType.Grunt);
-        var farJ = pin(home + new V2(900f, 0f), EnemyType.Grunt);
-        var wideJ = pin(home + V2.FromAngle(0.85f) * 400f, EnemyType.Grunt);  // outside a plain wave's crescent, inside a Judgement's
-        fire = true; step(dt); fire = false;
-        Check(me.ExcJudges == 1 && Math.Abs(took(nearJ) - Game.ExcJudgeDamage * dmg) < 1f, "the Judgement's blade hits for 140");
-        step(1.3f);
-        Console.WriteLine("  excalibur: Judgement: near {0:0}, 900 px out {1:0}, 49° off at 400 px {2:0}", took(nearJ), took(farJ), took(wideJ));
-        Check(Math.Abs(took(farJ) - Game.ExcJudgeWaveDamage * dmg) < 1f && Math.Abs(took(wideJ) - Game.ExcJudgeWaveDamage * dmg) < 1f,
-            "its wave flies 1,000 px and wider, for 180");
+        drawn();
+        front = pin(polar(0f, 150f), EnemyType.Grunt);
+        behind = pin(polar(180f, 120f), EnemyType.Grunt);
+        var split = pin(polar(0f, Game.ExcCraterAt + Game.ExcCraterR + 80f), EnemyType.Grunt);
+        var aside = pin(home + new V2(Game.ExcCraterAt + Game.ExcCraterR + 60f, 90f), EnemyType.Grunt);
+        heavy = pin(polar(20f, 170f), heavyType);
+        int shots = g.Bullets.Values.Count(b => b.Owner == 1);
+        float up = Game.ExcSwingDamage[1] * Game.LaunchMult;  // (the Heave threw it up: 25% more while it is)
+        fire = true;
+        step(Game.ExcSwingTime[0] + Game.ExcSwingTime[1] - 0.02f);
+        Check(me.ExcSwung[0] == 1 && me.ExcSwung[1] == 1 && hurt(behind, Game.ExcSwingDamage[1]) && hurt(front, Game.ExcSwingDamage[0] + up),
+            "the Spin goes all the way round: 260, behind you too (25% more to what the Heave threw up)");
+        step(0.2f);
+        Check(me.ExcSwung[2] == 1 && Game.ExcSpeed(me) == Game.ExcChopMove, "then the sword goes up overhead, and you slow down");
+        step(Game.ExcChopAt - 0.1f);
+        Console.WriteLine("  excalibur: the three: in front {0:0}, behind {1:0}, on the split {2:0}, beside it {3:0}, a heavy ({4}) {5:0}", took(front), took(behind), took(split), took(aside), heavyType, took(heavy));
+        Check(hurt(front, Game.ExcSwingDamage[0] + up + Game.ExcSwingDamage[2]) && hurt(split, Game.ExcSwingDamage[2]) && took(aside) == 0f && hurt(behind, Game.ExcSwingDamage[1]),
+            "the Chop: 650 in its crater and along the split, not beside it or behind you");
+        Check(hurt(heavy, Game.ExcSwingDamage.Sum()) && front.AirT > 0f && heavy.AirT <= 0f, "it throws them up, not heavies, who take it all the same");
+        Check(Game.ExcSpeed(me) == 0f, "and the sword is stuck: you can't walk");
+        step(Game.ExcSwingTime.Sum() - (Game.ExcSwingTime[0] + Game.ExcSwingTime[1] - 0.02f + 0.2f + Game.ExcChopAt - 0.1f) + 0.03f);
+        Check(me.ExcSwung[0] == 2 && Game.ExcSwingOf(Game.ExcSwingNo(me)) == 0 && Game.ExcSpeed(me) == Game.ExcMove, "held on, it starts again from the Heave");
+        float before = took(front);
+        step(4f * Game.ExcSwingTime.Sum() / 2f);
+        Console.WriteLine("  excalibur: held on one enemy: {0:0} a second", (took(front) - before) / (2f * Game.ExcSwingTime.Sum()));
+        Check(g.Bullets.Values.Count(b => b.Owner == 1) == shots, "your weapon fires nothing: it's put away");
 
-        // The fields reach the client.
+        // Let go: a swing under way is finished, and soon it starts over from the Heave.
         reset();
-        cast();
-        step(Game.ExcDraw + dt);
+        drawn();
+        fire = true; step(Game.ExcSwingTime[0] + 0.1f); fire = false;
+        step(Game.ExcSwingTime[1]);
+        Check(me.ExcSwung[1] == 1 && me.ExcSwung[2] == 0, "let go in the Spin: it's finished, and no Chop follows");
         fire = true; step(dt); fire = false;
+        Check(me.ExcSwung[2] == 1, "Fire again at once goes on to the Chop");
+        step(Game.ExcSwingTime[2]);
+        fire = true; step(Game.ExcSwingTime[0] - 0.1f); fire = false;
+        step(0.1f + Game.ExcChain + 0.2f);
+        fire = true; step(dt); fire = false;
+        Check(me.ExcSwung[0] == 3 && me.ExcSwung[1] == 1 && Game.ExcSwingOf(Game.ExcSwingNo(me)) == 0, "left alone for half a second it starts over from the Heave");
+
+        // --- Shots cut --------------------------------------------------------------------------------------------------------
+        reset();
+        drawn();
+        keepShots = true;
+        int small = shot(polar(0f, 120f), false), big = shot(polar(30f, 120f), true), back = shot(polar(180f, 120f), false);
+        fire = true; step(dt); fire = false;
+        step(Game.ExcHeaveTo + 0.03f);
+        Check(!g.Bullets.ContainsKey(small) && g.Bullets.ContainsKey(big) && g.Bullets.ContainsKey(back) && me.ExcCuts == 1, "the Heave cuts the small shots it meets, not big ones or those behind you");
+        g.Bullets.Clear();
+        me.ExcStep = 2; me.ExcRest = 0f;
+        fire = true; step(dt); fire = false;
+        big = shot(polar(5f, 140f), true);
+        step(Game.ExcChopAt + 0.03f);
+        Check(!g.Bullets.ContainsKey(big), "the Chop breaks every shot in its crater, big ones too");
+
+        // --- The fields reach the client ---------------------------------------------------------------------------------------
+        reset();
+        drawn();
+        fire = true; step(0.2f); fire = false;
         for (int i = 0; i < 4; i++) { host.Poll(); client.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = aim }); cg.FixedStep(dt, new PlayerInput()); Nap(1); }
         var seen = cg.Players[1];
-        Check(seen.ExcT > 0f && Math.Abs(seen.ExcAge - me.ExcAge) < 0.2f && Game.ExcSwingNo(seen) == 1 && Game.ExcOn(seen), "the client sees the sword, its age and the swing");
+        Check(seen.ExcT > 0f && Math.Abs(seen.ExcAge - me.ExcAge) < 0.2f && Game.ExcSwingNo(seen) == 1 && Math.Abs(Game.ExcSwingAge(seen) - Game.ExcSwingAge(me)) < 0.2f && Game.ExcOn(seen),
+            "the client sees the sword, its age and how far the swing is");
 
-        // On time: the sword bursts into light.
+        // --- The Round Table --------------------------------------------------------------------------------------------------
         reset();
-        cast();
-        step(Game.ExcDraw + dt);
-        var ringIn = pin(home + new V2(0f, 150f), EnemyType.Grunt);
-        var ringOut = pin(home + new V2(0f, -320f), EnemyType.Grunt);
-        me.ExcT = 0.02f;
-        step(0.05f);
-        Check(me.ExcT == 0f && me.UltT == 0f && !me.ExcUp && !Game.ExcOn(me), "it ends on time");
-        Check(Math.Abs(took(ringIn) - Game.ExcBurstDamage * dmg) < 1f && took(ringOut) == 0f, "and bursts: 120 to everything within 200 px");
+        drawn();
+        fire = true; step(0.3f);
+        me.ExcT = Game.ExcEnd + 0.02f;
+        step(0.3f);
+        Check(!Game.ExcEnding(me) && Game.ExcSwingAge(me) > 0f, "its time up mid-swing: the swing is finished first");
+        while (!Game.ExcEnding(me)) step(dt);
+        Check(me.ExcSwung.Sum() == 1 && Game.ExcSpeed(me) == Game.ExcEndMove, "then the end begins, whatever you press");
+        var under = pin(home + V2.FromAngle(Game.ExcRingAngle(0)) * Game.ExcRingR, EnemyType.Grunt);  // where the first comes down
+        var inside = pin(polar(180f, 100f), EnemyType.Grunt);
+        var path = pin(home + V2.FromAngle(Game.ExcRingAngle(2) + Game.ExcRingTurned(9f)) * 480f, EnemyType.Grunt);
+        var between = pin(home + V2.FromAngle(Game.ExcRingAngle(2) + Game.ExcRingTurned(9f) + MathX.Pi / 12f) * 480f, EnemyType.Grunt);
+        step(Game.ExcRingAt - 0.05f);
+        Check(took(under) == 0f, "nothing before they land");
+        step(0.1f);
+        Check(hurt(under, Game.ExcRingLand) && took(inside) == 0f, "a sword of light lands on one: 60");
+        step(Game.ExcRingHit - Game.ExcRingAt);
+        Check(hurt(under, Game.ExcRingLand + Game.ExcRingRound) && hurt(inside, Game.ExcRingRound), "the twelve go round: 180 to everyone at the table");
+        step(Game.ExcPlantAt - Game.ExcRingHit);
+        Check(Game.ExcOn(me) && Game.ExcSpeed(me) == 0f, "you drive the sword into the floor");
+        step(0.3f);
+        Console.WriteLine("  excalibur: the Round Table: where one lands {0:0}, inside {1:0}, 480 px out in one's way {2:0}, between two {3:0}", took(under), took(inside), took(path), took(between));
+        Check(hurt(under, Game.ExcRingLand + Game.ExcRingRound + Game.ExcRingFly) && hurt(inside, Game.ExcRingRound + Game.ExcRingFly), "and fly out: 120 to all of them");
+        Check(hurt(path, Game.ExcRingFly) && took(between) == 0f, "and to who is in a sword's way further out, not between two");
+        step(0.2f);
+        Check(me.ExcT == 0f && me.UltT == 0f && !me.ExcUp && !Game.ExcOn(me) && me.ExcSwung.Sum() == 1, "then it's over");
+        fire = false;
 
-        // Going down ends it with no burst.
+        // Going down ends it at once.
         reset();
-        cast();
-        step(Game.ExcDraw + dt);
-        var nearD = pin(home + new V2(0f, 150f), EnemyType.Grunt);
+        drawn();
+        behind = pin(polar(180f, 100f), EnemyType.Grunt);
         me.Downed = true;
         step(dt);
         me.Downed = false; me.Hp = me.MaxHp;
-        step(0.2f);
-        Check(me.ExcT == 0f && !me.ExcUp && took(nearD) == 0f, "going down ends it at once, with no burst");
+        step(2f);
+        Check(me.ExcT == 0f && !me.ExcUp && took(behind) == 0f, "going down ends it at once, with no Round Table");
 
         // Mastered.
         reset();
         me.MasteryXp[AbilityId.Excalibur] = 1e6f;
         cast();
-        Check(Math.Abs(me.ExcT - (Game.ExcDraw + Game.ExcTimeMastered)) < 1e-3f && me.ExcMastered && Game.ExcRange(false, true) > Game.ExcWaveRange * 1.25f,
-            "mastered: 13 s and the waves fly 30% farther");
+        Check(Math.Abs(me.ExcT - (Game.ExcDraw + Game.ExcTimeMastered + Game.ExcEnd)) < 1e-3f && me.ExcMastered, "mastered: 13 s");
+        step(Game.ExcDraw + 2f * dt);
+        split = pin(polar(0f, Game.ExcCraterAt + (Game.ExcCraterR + Game.ExcSplit) * 1.25f), EnemyType.Grunt);
+        me.ExcStep = 2; me.ExcRest = 0f;
+        fire = true; step(dt); fire = false;
+        step(Game.ExcChopAt + 0.03f);
+        Check(hurt(split, Game.ExcSwingDamage[2]), "and the split reaches 30% further");
         me.MasteryXp.Remove(AbilityId.Excalibur);
 
         // The bot's rule.
-        Check(def.Bot(new BotSense { Me = me, HaveTarget = true, TargetD = 300f }) && !def.Bot(new BotSense { Me = me, HaveTarget = true, TargetD = 600f }),
-            "a bot casts it with a target within 420 px");
+        Check(def.Bot(new BotSense { Me = me, HaveTarget = true, TargetD = 200f }) && !def.Bot(new BotSense { Me = me, HaveTarget = true, TargetD = 400f }),
+            "a bot casts it with a target within 260 px");
 
         host.Leave(""); client.Leave("");
     }

@@ -2,75 +2,13 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Elementalist DPS's three abilities, drawn (look A of each in Docs/Mockups/elementalist-dps-abilities.html):
-    ///   Meteor:   a spinning-tick warning circle, a fireball streaking in with a long tail (DrawMeteorWarning, from DrawZone),
-    ///             then a white-hot flash, shockwave, sparks and a scorch mark (FxKind.Meteor, DrawMeteorFx).
+    /// Two of the Elementalist DPS's abilities, drawn (look A of each in Docs/Mockups/elementalist-dps-abilities.html; Meteor: MeteorLook.cs):
     ///   Blizzard: a long lane of fog fading out at every edge, full of fast wind-driven snow streaks (DrawBlizzard, from DrawZone).
     ///   Tsunami:  a curling crest with foam, ripple lines and spray (FxKind.Tsunami, DrawTsunamiFx), and wet enemies
     ///             dripping (DrawWet, from DrawEnemyStatus). Game logic: Core/Tsunami.cs.
     public partial class ArenaApp
     {
-        static readonly Rgba MeteorFire = new Rgba(1f, 0.59f, 0.24f), MeteorHot = new Rgba(1f, 0.86f, 0.59f), WaveColor = new Rgba(0.31f, 0.82f, 0.91f);
-        public const float MeteorFxTime = 2.8f;
-
-        // --- Meteor ----------------------------------------------------------------------------------------------------
-
-        /// While the zone counts down (z.T is what's left): the warning circle fills in, and the rock comes down the sky.
-        void DrawMeteorWarning(Zone z, float t)
-        {
-            var c = z.Def.Color;
-            float f = 1f - Mathf.Clamp01(z.T / Mathf.Max(0.01f, z.Duration));  // 0 as it's called, 1 as it lands
-            float r = z.Radius;
-            Circle(z.Pos, r * f, c.WithAlpha(0.22f), 40);
-            Arc(z.Pos, r, 3f, c.WithAlpha(MathX.Fmod(t, 0.2f) < 0.1f ? 0.9f : 0.5f), 48);
-            for (int k = 0; k < 8; k++)  // ticks turning round the rim
-            {
-                V2 d = V2.FromAngle(k * MathX.Tau / 8f + t * 1.5f);
-                Line(z.Pos + d * (r - 8f), z.Pos + d * (r + 12f), 2.5f, c.WithAlpha(0.8f));
-            }
-            Line(z.Pos - new V2(12f, 0f), z.Pos + new V2(12f, 0f), 2f, c.WithAlpha(0.8f));
-            Line(z.Pos - new V2(0f, 12f), z.Pos + new V2(0f, 12f), 2f, c.WithAlpha(0.8f));
-            // The rock: in from the upper right, faster as it falls, with a tail of fading glow.
-            if (Ef3D && AbMade("Meteor"))  // (3D: down out of the sky, AbilityStones.cs)
-            {
-                AbMeteorFall(z, f, t);
-                return;
-            }
-            V2 sky = z.Pos + new V2(430f, -500f);
-            float size = 11f + 18f * f * f;
-            for (int k = 18; k >= 1; k--)
-            {
-                float ff = Mathf.Max(0f, f - k * 0.018f), a = 1f - k / 18f;
-                GlowDisc(V2.Lerp(sky, z.Pos, ff * ff), size * (1.2f + a), MeteorFire, 0.55f * a);
-            }
-            V2 head = V2.Lerp(sky, z.Pos, f * f);
-            GlowDisc(head, size * 3f, MeteorFire, 0.8f);
-            Circle(head, size, new Rgba(0.35f, 0.16f, 0.1f), 14);
-            Circle(head - new V2(size * 0.2f, size * 0.2f), size * 0.6f, MeteorFire.WithAlpha(0.95f), 12);
-            Circle(head - new V2(size * 0.25f, size * 0.25f), size * 0.3f, Rgba.White.WithAlpha(0.95f), 8);
-        }
-
-        /// FxKind.Meteor: it lands (Pos, Radius = its blast). A flash, a ring, sparks, and a scorch mark that fades over MeteorFxTime.
-        void DrawMeteorFx(Effect fx)
-        {
-            float ti = fx.T, r = fx.Radius;
-            float scorch = Mathf.Clamp01(1f - ti / MeteorFxTime);
-            Circle(fx.Pos, r * 0.8f, new Rgba(0.1f, 0.055f, 0.04f, 0.55f * scorch), 32);
-            if (ti < 0.35f)
-                GlowDisc(fx.Pos, r * 3f * (1f - ti / 0.35f), MeteorHot, 0.95f);
-            if (ti < 0.5f)
-            {
-                float k = 1f - Mathf.Pow(1f - ti / 0.5f, 3f);
-                Arc(fx.Pos, r * 1.25f * k, 5f * (1f - ti / 0.5f) + 0.5f, MeteorHot.WithAlpha(1f - ti / 0.5f), 40);
-            }
-            if (ti < 0.9f)
-                for (int k = 0; k < 20; k++)
-                {
-                    float a = Hash01(k) * MathX.Tau, v = 200f + Hash01(k + 5f) * 330f;
-                    V2 at = fx.Pos + new V2(Mathf.Cos(a) * v * ti, Mathf.Sin(a) * v * ti * 0.7f + 250f * ti * ti);
-                    Circle(at, 3.5f * (1f - ti / 0.9f), MeteorHot.WithAlpha(1f - ti / 0.9f), 6);
-                }
-        }
+        static readonly Rgba WaveColor = new Rgba(0.31f, 0.82f, 0.91f);
 
         // --- Blizzard --------------------------------------------------------------------------------------------------
 

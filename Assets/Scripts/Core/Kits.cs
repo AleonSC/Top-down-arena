@@ -182,7 +182,7 @@ namespace Arena
         public float Dps, Slow;              // damage per second to enemies inside; slow amount (0..1)
         public float BlockCapacity;          // enemy bullets coming in are destroyed until this much boss damage is soaked
         public bool PreventDown;             // allies inside can't drop below 1 HP
-        public float BlastDamage;            // explodes when it expires (meteor)
+        public float BlastDamage;            // explodes when it expires (Hallowed Blade's sword)
     }
 
     public static class Kits
@@ -287,7 +287,7 @@ namespace Arena
             [ZoneKind.Winterfall] = new ZoneDef { Name = "Winterfall", Color = Game.FlColor },
             [ZoneKind.FlameWall] = new ZoneDef { Name = "Flame Wall", Color = new Rgba(1f, 0.45f, 0.15f), Dps = 30f, BlockCapacity = 300f },
             [ZoneKind.Blizzard] = new ZoneDef { Name = "Blizzard", Color = new Rgba(0.6f, 0.85f, 1f), Dps = 20f, Slow = 0.6f },
-            [ZoneKind.Meteor] = new ZoneDef { Name = "Meteor", Color = new Rgba(1f, 0.35f, 0.15f), BlastDamage = 150f },
+            [ZoneKind.Meteor] = new ZoneDef { Name = "Meteor", Color = new Rgba(1f, 0.35f, 0.15f) },
             [ZoneKind.Sanctum] = new ZoneDef { Name = "Sanctum", Color = new Rgba(1f, 0.92f, 0.55f), PreventDown = true, BlockCapacity = 1500f },  // heals in pulses (Sanctum.cs), not by HealRate
             [ZoneKind.WorldTree] = new ZoneDef { Name = "World Tree", Color = new Rgba(0.4f, 0.9f, 0.4f), HealRate = 18f, Dps = 20f, Slow = 0.4f },
             [ZoneKind.HallowedBladeFall] = new ZoneDef { Name = "Hallowed Blade Fall", Color = new Rgba(1f, 0.95f, 0.65f), BlastDamage = 200f },

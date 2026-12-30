@@ -235,7 +235,7 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 | Eye of Calm | Healer | ultimate | 85 s | - | The wall reaches 335 px instead of 280, and the final gust hits for 80. | A hurricane round you for 10 s: its wall grinds enemies and sweeps their shots away, and allies in its calm eye heal 12 a second, safe from bullets. It ends in a gust that flings them out. |
 | Conduit Web | Healer | ultimate | 80 s | - | The field reaches 420 px and lasts 6 s. | A 330 px field of static round you for 4 s: three conduits from your hand chain through every enemy in it, holding them stunned and shocking them harder the longer they're wired. Teammates in it heal 5 every half second. |
 | Water Ward | Healer | 1st, choice 5 | 3 s | - | Splashes and bursts reach 40% farther. | Water drops orbit you and splash enemies and eat shots. |
-| Meteor | Dps | 1st, choice 1 | 10 s | - | Leaves burning ground for 3 s. | Call a meteor down at your cursor. |
+| Meteor | Dps | 1st, choice 1 | 12 s | - | A full-grown one leaves burning ground for 3 s. | Hold: a meteor grows over your cursor and drags enemies in. Let go to drop it. |
 | Blizzard | Dps | 1st, choice 2 | 14 s | - | Lasts 10 s. | A storm at your cursor that slows and damages enemies. |
 | Tsunami | Dps | 1st, choice 3 | 16 s | - | Wet lasts 14 s, and the wave rolls back to you, wetting what it missed. | A wave that soaks enemies, so lightning arcs to every one. |
 | Bullet Rain | Dps | ultimate | 70 s | - | Lasts 9 s. | A downpour of needles that hurts and soaks everything in a big square. |
@@ -299,7 +299,7 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 | Warhorn Volley | Dps | ultimate | 70 s | - | The volley is 40% wider and the fire burns for 8 s. | A volley of fire arrows sweeps the field, burning and pinning enemies. |
 | Ballista | Dps | ultimate | 75 s | - | 10 bolts, and each one pins what it hits. | A giant ballista drops in front of you. Anyone can mount it (Interact) and fire 8 giant bolts that go through everything. |
 | War Standard | Dps | ultimate | 70 s | - | +55% attack speed and +35% damage. | Plant a standard for 60 s: allies inside attack 40% faster and hit 25% harder. Press again to lift it. |
-| Excalibur | Dps | ultimate | 70 s | - | Lasts 13 s and the shockwaves fly 30% farther. | Draw a giant glowing sword for 10 s: every swing throws a shockwave that goes through enemies, and every 4th is a Judgement. |
+| Excalibur | Dps | ultimate | 70 s | - | Lasts 13 s, and the chop's crater and split are 30% bigger. | The Lady of the Lake hands you a sword too heavy to swing. For 10 s Fire heaves it round, spins you and chops the floor open. Twelve more join in at the end. |
 | Cannon Call | Dps | 1st, choice 5 | 12 s | - | Two smaller balls land either side of the mark along your aim. | Flare a spot and a cannonball slams into it, blasting and stunning the pack; 3 kills give back half the cooldown. |
 
 ### Ninja

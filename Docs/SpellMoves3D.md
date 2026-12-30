@@ -90,7 +90,7 @@ How far the hands went from where they rested when each was cast, in the figure'
 | Frost Nova, Flood, Rock Gloves, Stone Colossus | down to the floor with both hands; the last two haul something up out of it |
 | Flame Wall, Gust Gate | drawn with the left hand: a line along the floor, a ring in the air |
 | Healing Rain, Lumen Ward, Sanctum, Static Bubble, Lightning Rod | arms to the sky |
-| Meteor, Bullet Rain | reached for and dragged down out of the sky |
+| Meteor, Bullet Rain | reached for and dragged down out of the sky (Meteor: held up over the head for as long as the key is) |
 | Blizzard, Vortex | stirred overhead; wound between the hands and let go |
 | Tsunami, Gale Wall | heaved up from behind; swept up from both sides |
 | Glacial Tomb, Living Bolt, Flash Fire, Conduit Web | drawn in tight, then thrown open |

@@ -52,9 +52,9 @@ namespace Arena
             // turned right round, the water led round it from hand to hand
             [AbilityId.WaterWard] = new CmSpell(CmEl.Water, "h 0 14 4 24,.12 4 25 24,.26 -8 22 30,.4 10 20 34,.62 16 8 27|l 0 -6 -18 24,.12 12 -14 20,.26 20 4 24,.4 4 -22 30,.62 16 -8 26|y 0 0,.08 -16,.46 360"
                 + "|c 0 3,.24 7,.62 2|n 0 8,.24 14,.62 6|s .12 6,.3 -6,.46 0|F 0 2,.36 1,.56 0|Q 0 .4,.05 1,.52 1,.74 0"),
-            // reached for, held in the sky, and dragged down out of it (it lands 1 s after)
-            [AbilityId.Meteor] = new CmSpell(CmEl.Fire, "H 0 9 12 32,.14 5 16 53,.44 4 17 55,.6 22 9 26,.68 19 9 14,1 17 10 15|F 0 0,.4 0,.56 2|n 0 6,.14 -14,.44 -18,.62 30,1 22|c 0 3,.14 -1.5,.44 -1,.64 8,1 6"
-                + "|g .14 26,.44 32,.62 -4|R .44 -4 7,.6 8 8|L .44 5 -6,.6 -8 -7|u .44 0,.52 2.5,.62 0|Q 0 .3,.1 1,.66 1,1 0"),
+            // both arms up under the weight of it, sinking and shaking for as long as it's held (its feet still walk); let go: CmMove.MeteorDrop
+            [AbilityId.Meteor] = new CmSpell(CmEl.Fire, "H 0 9 12 32,.16 5 16 52,.6 4 18 56,1 5 17 53,1.4 4 19 56,1.7 2 20 58,2.2 3 19 55,2.7 2 20 58,3.2 3 19 55,4.2 2 20 57|F 0 0|n 0 6,.16 -12,1 -8,1.7 -16|c 0 3,.16 0,.6 3,1.2 6,1.6 7"
+                + "|g .16 26,1.7 34|s .5 -2,.8 2,1.1 -3,1.4 3,1.7 -3,2 3,2.3 -3,2.6 3,2.9 -3,3.2 3,3.5 -3,3.8 3,4.2 0|Q 0 .4,.2 1"),
             // stirred round overhead, twice, then sent out over them
             [AbilityId.Blizzard] = new CmSpell(CmEl.Ice, "h 0 12 12 36,.08 15 17 50,.16 8 23 50,.24 1 18 52,.32 8 14 54,.4 15 17 50,.48 8 23 50,.56 5 15 52,.68 24 6 31,.9 23 7 30|l 0 10 -12 24,.1 18 -12 26,.56 14 -14 32,.68 24 -6 31,.9 23 -7 30"
                 + "|b 0 -8 60,.1 -8 80,.56 -8 80,.68 -4 6|B 0 0 1,.5 0 1,.66 1 1|w 0 -6,.16 12,.32 -10,.48 12,.68 0|s .08 5,.24 -5,.4 5,.56 -3,.7 0|g .1 14,.5 14,.68 0|n .1 -6,.5 -8,.68 18|c 0 2,.1 0,.5 0,.68 5"
@@ -107,11 +107,14 @@ namespace Arena
         enum CmMove : byte
         {
             None, Throw, BigThrow, LobThrow, ForkThrust, ForkVolley, LightCast, RodPlant, Strike, Storm, CannonOut, ShardFlick, StoneSlam, StoneThrow, OrbServe, OrbBackhand, OrbSpike, OrbNova,
-            WindSwipe, WindLance, WindRing, GaleBlast, GunKick, HammerThrow, HammerSlam, LanceSweep, LanceStab, LanceQuake,
+            WindSwipe, WindLance, WindRing, GaleBlast, GunKick, HammerThrow, HammerSlam, LanceSweep, LanceStab, LanceQuake, MeteorDrop,
         }
 
         static readonly Dictionary<CmMove, string> CmMoves = new Dictionary<CmMove, string>
         {
+            // the Meteor held overhead (CmCasts), the whole of it dragged down
+            [CmMove.MeteorDrop] = "H 0 2 20 58,.05 2 20 60,.2 23 9 26,.28 20 9 9,.75 18 10 11,1.15 13 9 26|F 0 0,.05 0,.18 2,.75 2,1.15 0|n 0 -18,.05 -22,.24 42,.75 34,1.15 3|c 0 7,.05 -1,.28 12,.75 10,1.15 2|g 0 34,.24 -8,1.15 0"
+                + "|R .05 -4 9,.28 9 9,.75 9 9|L .05 5 -8,.28 -9 -8,.75 -9 -8|u .04 0,.12 6,.26 0|Q 0 1,.28 1,.75 .2",
             // a ball, sidearm, the hips through it; the next with the other hand (Other)
             [CmMove.Throw] = "h 0 6 19 36,.03 16 13 36,.07 26 3 31,.14 22 -4 25,.26 17 1 23|l 0 13 -12 27,.07 -3 -18 22,.26 2 -15 21|b 0 40 50,.07 -6 10,.26 -20 -6|B 0 0 3,.05 1 2,.18 2 3|w 0 26,.07 -30,.14 -34,.26 -18"
                 + "|n 0 0,.07 20,.26 11|c 0 1,.08 5,.26 3|s 0 5,.08 -5,.26 0|R 0 -2 7,.07 10 6,.26 10 6|L 0 4 -6,.07 -7 -7,.26 -7 -7|e 0 1,.1 1,.3 0|E 0 0",

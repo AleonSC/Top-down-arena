@@ -47,7 +47,7 @@ namespace Arena
             var m = HeroOf(p.Kit);
             if (m == null)
                 return false;
-            bool plate = arms && (KcSwordHands(p, ref rh, ref lh) || BkHands(p, ref rh, ref lh));  // (on Excalibur, KnightCasts.cs; on the Bulwark Barrier, BulwarkMoves.cs)
+            bool plate = arms && BkHands(p, ref rh, ref lh);  // (on the Bulwark Barrier, BulwarkMoves.cs)
             bmM = m; bmLv = BmLevel;
             bmTint = Rgba.White; bmHot = default(Rgba); bmRoot = BmBone.Root;
             var cg = CgOf(p);  // (an ability anyone can hold: the whole torso goes with its gesture; SharedCasts.cs)

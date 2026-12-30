@@ -199,8 +199,8 @@ namespace Arena
             new AbilityDef
             {
                 Id = AbilityId.Meteor, Kit = Kit.Elementalist, Role = Role.Dps, Choice = 0,
-                Name = "Meteor", Cooldown = 10f, Desc = "Call a meteor down at your cursor.",
-                Capstone = "Leaves burning ground for 3 s.",
+                Name = "Meteor", Cooldown = 12f, Desc = "Hold: a meteor grows over your cursor and drags enemies in. Let go to drop it.",
+                Capstone = "A full-grown one leaves burning ground for 3 s.",
             },
             new AbilityDef
             {
