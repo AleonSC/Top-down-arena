@@ -65,8 +65,7 @@ namespace Arena
             s.Launch[0] = s.Launch[1] = juiceClock;
             if (id != game.MyId || game.Me == null)
                 return;
-            Hold(0.07f, 0.2f);
-            Shake(0.35f);
+            TwinBeat(2);  // ClipFeel.cs
             ScreenBlur(V2.FromAngle(game.Me.Aim), TwinBlastBlurPx, TwinBlastBlurTime);
         }
 

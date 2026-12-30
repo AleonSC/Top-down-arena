@@ -46,7 +46,10 @@ namespace Arena
         }
         readonly Dictionary<int, DqState> dqStates = new Dictionary<int, DqState>();
 
-        bool DqOn(Player p) => In3D && WpReady && p != null && p.Weapon != null && p.Weapon.Id == WeaponId.DoubleBarrel && !p.Downed && !IsChicken(p) && !Game.FoamOn(p) && !Game.RocketOn(p) && !Game.TankOn(p);
+        bool DqOn(Player p) => WpReady && DqHas(p);
+
+        /// Its body is this file's: also asked while the effects catch up (DqShoot), before the 3D pass begins and WpReady is true.
+        bool DqHas(Player p) => In3D && msOn && HeroBlender && p != null && p.Weapon != null && p.Weapon.Id == WeaponId.DoubleBarrel && !p.Downed && !IsChicken(p) && !Game.FoamOn(p) && !Game.RocketOn(p) && !Game.TankOn(p);
 
         /// How far into Both Barrels `p` is, s; under 0: not in it. (Your own starts as you press, before the host has heard.)
         float DqBoth(Player p) => PwLone ? -1f : p.Id == game.MyId ? game.DbBothNow : p.DbAlt > 0f ? Game.DbBothTime - p.DbAlt : -1f;
@@ -122,11 +125,17 @@ namespace Arena
                 if (!(s.Gold && now - s.SnapT < 0.6f))  // (yours showed as you pressed; the host's word follows)
                 {
                     s.SnapT = now; s.Gold = snapped;
+                    if (!PwLone && p == game.Me)
+                        DbShut(snapped);  // ClipFeel.cs
                     s.SnapAt = TgArena(p, TgPx(b.Now, DqPart(at, way, up, 6f, 0f, 3f), u));
                 }
             }
             if (s.Clip == 2 && s.Move >= Game.DbBothWind && s.Move < Game.DbBothWind + 0.36f && (s.Dust.Count == 0 || now - s.Dust[s.Dust.Count - 1].T > 0.07f))
+            {
                 s.Dust.Add(new DqPuff { T = now, R = 24f, At = p.Disp + V2.FromAngle(p.Aim).Orthogonal() * (s.Dust.Count % 2 == 0 ? 7f : -7f) });
+                if (!PwLone && p == game.Me)
+                    Rattle(1f);  // (the slide)
+            }
             s.Clock = b.Clock = now; b.Disp = p.Disp; b.Aim = p.Aim;
             return s;
         }
@@ -175,7 +184,7 @@ namespace Arena
         /// Barrel `bar` (2: both) has just gone off: it kicks and flashes. False: this isn't the one drawing it.
         bool DqShoot(Player p, int bar, float size, float kick)
         {
-            if (!DqOn(p))
+            if (!DqHas(p))
                 return false;
             var s = DqOf(p);
             float u = p.Def.BodyR / 18f * MsHeroU;
@@ -194,8 +203,7 @@ namespace Arena
                 DqShoot(p, 2, 2.2f, 1.8f);
             if (id != game.MyId || game.Me == null)
                 return;
-            Hold(0.09f, 0.2f);
-            Shake(0.4f);
+            DbBlast(V2.FromAngle(game.Me.Aim), 1.8f);  // ClipFeel.cs
             ScreenBlur(V2.FromAngle(game.Me.Aim), TwinBlastBlurPx, TwinBlastBlurTime);
         }
 

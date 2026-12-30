@@ -109,7 +109,7 @@ namespace Arena
             if (turn > 0.01f && lat > 4f && owner.Weapon.Id == WeaponId.TwinRifle)
                 s.Cross += (Mathf.Clamp(TwinOut(owner) + lat / Mathf.Tan(turn), TwinOut(owner) + 6f, 600f) - s.Cross) * 0.3f;
             if (own && owner == game.Me)
-                TwinScreenKick(dir, owner.TwinShots > Game.TwinBurstsOf(owner) ? 0.25f : 0.5f);  // (every round, the last burst's a little each)
+                TwinRound(dir, owner.TwinShots > Game.TwinBurstsOf(owner));  // ClipFeel.cs
             if (volley)
             {
                 s.Heat = Mathf.Min(1f, Mathf.Max(0f, s.Heat - TwinHeatDown * (juiceClock - s.T)) + TwinHeatUp);

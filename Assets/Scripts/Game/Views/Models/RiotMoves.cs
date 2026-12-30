@@ -43,7 +43,7 @@ namespace Arena
             public int Clip;
             public float T, Rate = 1f, Clock = -9f, Bag;                 // s into the clip; how fast it plays; Player.BagT as last seen
             public readonly List<RrShot> Shots = new List<RrShot>();
-            public V2 Dust; public float DustT = -9f;
+            public V2 Dust; public float DustT = -9f, ShellAt = -9f;
             public Vector3 Tip; public bool Tipped;                      // the barrel's end while it's on its mark, px from its feet
         }
         readonly Dictionary<int, RrState> rrStates = new Dictionary<int, RrState>();
@@ -94,6 +94,11 @@ namespace Arena
                     RrGo(s, 2, at, now);
                 else if (Mathf.Abs(s.T - at) > 0.12f)
                     s.T = at;
+                if (p == game.Me && s.T >= RrShellIn && s.T < RrShellIn + 0.15f && now - s.ShellAt > 0.6f)
+                {
+                    s.ShellAt = now;
+                    ClipBlow(0.02f, 2f);  // (the shell pushed home: ClipFeel.cs)
+                }
             }
             else if (s.Clip == 2 && (s.Bag > Game.BagRest + 0.05f || s.T > RrBagEnd || p.Parrying || p.StunT > 0f) || s.Clip == 1 && (s.T > RrLeverEnd || p.Parrying || p.StunT > 0f))
                 RrGo(s, 0, 0f, now);  // (over, or cut short)

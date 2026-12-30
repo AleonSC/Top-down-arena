@@ -1441,8 +1441,11 @@ Rarer cards show up a bit more often as you level. All the numbers live in
   Moves with their own push keep it (nearly every move of the Quarterstaff, Lance, Warhammer, Heart Flail, Iron Fist, Arc Knuckles,
   Bone Guard and Bulwark Barrier, the Greatsword, other finishers, the rifle clap, Alts and abilities).
 - **Melee weight** (Visual effects on): every melee weapon holds the picture and shakes it on your own hits, longer the harder the
-  move; the fast ones (Nunchaku, Twin Tessen, Vector Blade, Vowguard, ...) and the Bulwark Barrier the least. Each has a hit sound
+  move; the fast ones (Nunchaku, Twin Tessen, Vector Blade, Vowguard, ...) the least. Each has a hit sound
   apart from its swing's, and the view leans 2-6 px along your blow, the way the blade was going.
+- **Hits that rattle** (Visual effects on): with the Kusarigama, Bulwark Barrier, Out of Ammo, Twin Rifle, Double Barrel, Riot Repeater, Scattergun
+  and Radiant Orb, each of your own moves has its own hit-stop and a sharp, quick rattle of the camera that goes on through it, from a tick for a jab
+  or a pellet to a jolt for the Slam, the Vault, the Boot, Both Barrels and Blowback; each shot shoves the view a little. Low is the full feel, Full 1.6 times it.
 - **The Elementalist casts with its whole body** (3D view): every weapon, Alt, ability and ultimate has a move of its own. Fireballs go sidearm, one hand
   after the other; Stonespear leaps and slams both palms down; Meteor is reached for in the sky and hauled out of it; Aeroaegis and Eye of Calm spin on the
   spot; the guns buck and are leant into. Its hands open to cast, the element runs off them (flames, drops, ice slivers, threads of wind, grit, arcs, motes of light),
