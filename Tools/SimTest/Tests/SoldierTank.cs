@@ -73,31 +73,50 @@ static partial class Program
         me.ScatShells = 0;
         Step(0.3f, false, true);
         Check(g.Bullets.Values.Count(b => b.Kind == Defs.TankShot && b.Owner == 1) == 0 && !g.Zones.Values.Any(z => z.Kind == ZoneKind.ShockGrenade), "Alt does nothing with no grenades loaded");
+        Check(!heard.Contains(Sfx.ShotCannon), "Skeet has its own blast, not the Flak Cannon's");
         me.Weapon = Defs.Weapon(Role.Tank, Kit.Soldier, 1);
         Step(0.1f, false, false);
         Check(me.ScatShells == Game.ScatShellMax, "putting the Scattergun away refills it");
 
         var dummy = Dummy(foePos);
 
-        // --- Proximity Shell
+        // --- Fire for Effect
         Check(me.Weapon.Id == WeaponId.FlakCannon, "the second weapon is the Flak Cannon");
         aimAt = new V2(700f, 450f);
-        foePos = new V2(700f, 750f);  // the dummy waits well away
+        foePos = aimAt;
+        me.FireCd = 0f;
         g.Bullets.Clear();
+        float hp0 = dummy.Hp;
         Step(dt * 2f, false, true);
-        Step(1f, false, false);
-        var mine = g.Zones.Values.FirstOrDefault(z => z.Kind == ZoneKind.ProximityShell && z.Owner == 1);
-        Check(mine != null && mine.Pos.DistanceTo(aimAt) < 5f, "Alt lays a shell at the cursor");
-        Check(client.Game.Zones.Values.Any(z => z.Kind == ZoneKind.ProximityShell), "the other screen sees it");
+        Check(me.FfeT > 0f, "Alt stands the gun up");
+        Check(me.Speed < me.Def.Speed * 0.6f, "you walk slowly with it stood up");
+        Step(Game.FfeShot[0] - 0.1f, true, false);
+        Check(!g.Zones.Values.Any(z => z.Kind == ZoneKind.FlakRound) && !g.Bullets.Values.Any(b => b.Owner == 1), "nothing is up yet, and Fire waits");
+        Check(client.Game.Players[1].FfeT > 0f, "the other screen sees it");
+        Step(0.2f, false, false);
+        var up = g.Zones.Values.Where(z => z.Kind == ZoneKind.FlakRound && z.Owner == 1).ToList();
+        Check(up.Count == 1 && up[0].Pos.DistanceTo(aimAt) < 35f && client.Game.Zones.Values.Any(z => z.Kind == ZoneKind.FlakRound), "the first shell is on its way to the cursor, on both screens");
+        Step(Game.FfeShot[2] - Game.FfeShot[0], false, false);
+        up = g.Zones.Values.Where(z => z.Kind == ZoneKind.FlakRound).ToList();
+        Check(up.Count == 3 && up.Max(z => z.Radius) > up.Min(z => z.Radius) * 1.2f && dummy.Hp == hp0, "three go up, the last a bigger one, none down yet");
+        Step(1.1f, false, false);
+        float shelled = hp0 - dummy.Hp, each = Game.FfeDamage * me.Stats.DmgMult;
+        Console.WriteLine("  fire for effect: three shells took {0:0} ({1:0} each)", shelled, each);
+        Check(shelled > 3f * each - 2f && shelled < 3f * each * 1.25f + 2f && dummy.StunT > 0f, "all three come down on who stands there, and stun (the first throws them up, so the others do up to 25% more)");
+        Check(!g.Zones.Values.Any(z => z.Kind == ZoneKind.FlakRound) && me.FfeT == 0f, "then it's over");
         Step(dt * 2f, false, true);
         Step(0.2f, false, false);
-        Check(g.Zones.Values.Count(z => z.Kind == ZoneKind.ProximityShell) == 1, "a second press inside the cooldown lays nothing");
-        float hp0 = dummy.Hp;
-        foePos = aimAt + new V2(0f, 20f);
-        Step(0.3f, false, false);
-        Console.WriteLine("  proximity shell: the burst took {0:0}", hp0 - dummy.Hp);
-        Check(!g.Zones.Values.Any(z => z.Kind == ZoneKind.ProximityShell), "an enemy stepping on it sets it off");
-        Check(hp0 - dummy.Hp >= Game.MineDamage * me.Stats.DmgMult - 1f, "the burst hurts for at least 45");
+        Check(me.FfeT == 0f, "a second press inside the cooldown does nothing");
+        Step(Game.FfeWait, false, false);
+        Step(dt * 2f, false, true);
+        Step(Game.FfeShot[0] + 0.05f, false, false);
+        me.InvulnT = 0f; me.StunT = 0.3f;
+        Step(0.6f, false, false);
+        Check(me.FfeT == 0f && g.Zones.Values.Count(z => z.Kind == ZoneKind.FlakRound) == 1, "a stun stops it, and the shell already up still comes down");
+        me.StunT = 0f;  // (it runs down in Game.Update, which this test leaves out)
+        Step(1f, false, false);
+        Step(0.1f, true, false);
+        Step(1f, false, false);
 
         // --- Beanbag
         me.Weapon = Defs.Weapon(Role.Tank, Kit.Soldier, 2);
@@ -118,8 +137,8 @@ static partial class Program
         V2 stood = hit.Pos, pinStood = pin.Pos;
         Step(dt * 2f, false, true);
         Check(me.BagT > 0f && !g.Bullets.Values.Any(b => b.Kind == Defs.Beanbag), "Alt loads a beanbag first");
-        Check(client.Game.Players[1].BagT > 0f, "the other screen sees it");
         Step(Game.BagLoad - 0.1f, true, false);
+        Check(client.Game.Players[1].BagT > 0f, "the other screen sees it");
         Check(!g.Bullets.Values.Any(b => b.Owner == 1), "Fire waits while it loads");
         Step(0.15f, false, false);
         Check(g.Bullets.Values.Any(b => b.Kind == Defs.Beanbag && b.Owner == 1) || hit.Hp < 1e6f, "then it fires");
@@ -165,9 +184,8 @@ static partial class Program
         me.InvulnT = 0f; me.StunT = 0.3f;
         Step(1f, false, false);
         Check(me.BagT == 0f && !g.Bullets.Values.Any(b => b.Kind == Defs.Beanbag), "a stun stops the loading");
-        foreach (var cue in new[] { Sfx.TankDouble, Sfx.TankShellLoad, Sfx.TankMineLaunch, Sfx.TankMineArm, Sfx.TankMineBurst, Sfx.RiotBagLoad, Sfx.RiotBag, Sfx.RiotBagHit })
+        foreach (var cue in new[] { Sfx.TankDouble, Sfx.TankShellLoad, Sfx.TankMineLaunch, Sfx.FlakPlant, Sfx.FlakFall, Sfx.FlakSkip, Sfx.RiotBagLoad, Sfx.RiotBag, Sfx.RiotBagHit })
             Check(heard.Contains(cue), "the other screen hears " + cue);
-        Check(!heard.Contains(Sfx.ShotCannon), "Skeet has its own blast, not the Flak Cannon's");
         host.Leave(""); client.Leave("");
     }
 }

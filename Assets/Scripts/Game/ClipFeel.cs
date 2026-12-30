@@ -30,7 +30,7 @@ namespace Arena
         {
             switch (w)
             {
-                case WeaponId.BulwarkBarrier: case WeaponId.BurstSmg: case WeaponId.DoubleBarrel: case WeaponId.Kusarigama: case WeaponId.OutOfAmmo:
+                case WeaponId.BulwarkBarrier: case WeaponId.BurstSmg: case WeaponId.DoubleBarrel: case WeaponId.FlakCannon: case WeaponId.Kusarigama: case WeaponId.OutOfAmmo:
                 case WeaponId.RadiantOrb: case WeaponId.RiotRepeater: case WeaponId.Scattergun: case WeaponId.TwinRifle:
                     return true;
             }
@@ -272,7 +272,7 @@ namespace Arena
             }
         }
 
-        const float TwinPushRound = 1.1f, TwinPushLife = 0.06f, DbPushPx = 4f, DbPushTime = 0.12f, RiotPush = 0.7f, RiotPushTime = 0.06f, ScatPushPx = 9f, ScatPushTime = 0.3f;
+        const float TwinPushRound = 1.1f, TwinPushLife = 0.06f, DbPushPx = 4f, DbPushTime = 0.12f, RiotPush = 0.7f, RiotPushTime = 0.06f, ScatPushPx = 9f, ScatPushTime = 0.3f, FlakPushPx = 9.9f, FlakPushTime = 0.3f, FlakRattle = 0.26f;
 
         /// Your own Twin Rifle: a round out along `dir`; `last`, one of the last burst's.
         void TwinRound(V2 dir, bool last) => Recoil(dir, TwinPushRound * (last ? 1.35f : 1.15f), TwinPushLife);
@@ -319,6 +319,40 @@ namespace Arena
                 ClipBlow(0.11f, 9f);
             else
                 ClipHold(num == Game.ScatBlasts ? 0.11f : 0.02f);
+        }
+
+        /// Your own Flak Cannon: a shell out along `dir` (`skip`), or one of Fire for Effect's up.
+        void FlakOut(V2 dir, bool skip)
+        {
+            Recoil(dir, FlakPushPx, FlakPushTime, true);
+            ClipHold(skip ? 0.03f : 0.02f);
+        }
+
+        /// FxKind.FlakBurst: yours holds the picture if it caught somebody; anybody's shakes a little when it's near.
+        void FlakBurstFeel(Effect fx, Player me)
+        {
+            if (!In3D)
+                FlakBurstParts(fx);
+            int what = Mathf.RoundToInt(fx.Pos2.Y);
+            if (what >= Game.FlakEffect)
+            {
+                Scorch(fx.Pos, fx.Radius * 1.4f);
+                ripples.Add(new Ripple { Pos = fx.Pos, Power = fx.Radius / 110f });
+            }
+            if (me == null)
+                return;
+            if (Mathf.RoundToInt(fx.Pos2.X) != me.Id)
+            {
+                Shake(0.05f * Mathf.Clamp01(1.2f - me.Pos.DistanceTo(fx.Pos) / 500f) * fx.Radius / 60f);
+                return;
+            }
+            bool hit = false;
+            foreach (var e in game.Enemies.Values)
+                hit |= e.Disp.DistanceTo(fx.Pos) < fx.Radius + e.Radius;
+            float px = what == Game.FlakSkip ? 4f : what == Game.FlakSkipLast ? 6f : what == Game.FlakEffect ? 7f : 12f;
+            if (hit)
+                ClipHold(what == Game.FlakSkip ? 0.025f : what == Game.FlakSkipLast ? 0.05f : what == Game.FlakEffect ? 0.04f : 0.11f);
+            Rattle(hit ? px : px * 0.5f, FlakRattle);
         }
 
         /// The Radiant Orb's and the Burst SMG's (their clips shook 0.6 as far as they said, a little longer).

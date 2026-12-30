@@ -1092,7 +1092,7 @@ namespace Arena
                 return;
             }
             if (LocalTankAlt(me, aimAt, pressed, dt))
-                return;  // the Tank Soldier's Double Barrel, Proximity Shell and Beanbag (TankAlts.cs)
+                return;  // the Tank Soldier's Skeet, Fire for Effect and Beanbag (TankAlts.cs)
             if (LocalDrumSwap(me, aimAt, pressed, dt))
                 return;  // the Grenade Launcher's smoke canister (GrenadeLauncher.cs)
             if (LocalPackMerge(me, pressed, aimAt, dt))
@@ -1344,10 +1344,10 @@ namespace Arena
                 HostSunlance(p, target);  // (target: where they were aiming)
                 return;
             }
-            if (kind == WeaponAlt.Double || kind == WeaponAlt.Mine || kind == WeaponAlt.Beanbag)
+            if (kind == WeaponAlt.Double || kind == WeaponAlt.Effect || kind == WeaponAlt.Beanbag)
             {
-                if (kind == WeaponAlt.Double) HostSkeet(p, target);  // the Tank Soldier's Alt fires (Scattergun.cs, TankAlts.cs)
-                else if (kind == WeaponAlt.Mine) HostFlakMine(p, target);
+                if (kind == WeaponAlt.Double) HostSkeet(p, target);  // the Tank Soldier's Alt fires (Scattergun.cs, FlakCannon.cs)
+                else if (kind == WeaponAlt.Effect) HostFireForEffect(p);
                 else HostBeanbag(p);  // RiotRepeater.cs
                 return;
             }

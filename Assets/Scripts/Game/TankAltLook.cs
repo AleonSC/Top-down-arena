@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Tank Soldier's Alt fires (Core/TankAlts.cs): Double Barrel's shells behind you and its blast, the Proximity Shell lobbed in and
+    /// The Tank Soldier's Alt fires (Core/TankAlts.cs): Double Barrel's shells behind you and its blast, the Land Mine gadget's shell lobbed in and
     /// lying armed (ZoneKind.ProximityShell), the Gas Grenade gadget's canister and cloud (ZoneKind.GasGrenade), and a ring under your own feet while the
     /// shell or canister comes back.
     public partial class ArenaApp
@@ -12,14 +12,14 @@ namespace Arena
         static readonly Rgba GasPale = new Rgba(0.92f, 0.9f, 0.7f), CanisterGrey = new Rgba(0.55f, 0.58f, 0.6f);
 
         /// Behind you: the Scattergun's three shock grenades as Tesla canisters, prongs pointing away (grey with a glowing coil and a spark between the prongs, lit when loaded, the next one filling ringed by its progress).
-        /// Under your own feet: the Proximity Shell's or Beanbag's cooldown filling.
+        /// Under your own feet: Fire for Effect's or the Beanbag's cooldown filling.
         void DrawTankAltPips(Player p)
         {
             if (p.Downed)
                 return;
             if (p.Id == game.MyId)
             {
-                float cd = p.Weapon.Id == WeaponId.FlakCannon ? game.MineLocalCd / Game.MineCd : p.Weapon.Id == WeaponId.RiotRepeater ? game.BagLocalCd / Game.BagCd
+                float cd = p.Weapon.Id == WeaponId.FlakCannon ? game.FfeLocalCd / Game.FfeWait : p.Weapon.Id == WeaponId.RiotRepeater ? game.BagLocalCd / Game.BagCd
                     : p.Weapon.Id == WeaponId.BoneGuard ? game.BoneFuseLocalCd / Game.BoneFuseCd
                     : p.Weapon.Id == WeaponId.Nimbus ? game.StormLocalCd / Game.NimbusStormCd
                     : p.Weapon.Id == WeaponId.WindClash ? game.TempestLocalCd / Game.TempestCd

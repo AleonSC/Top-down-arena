@@ -71,10 +71,6 @@ namespace Arena
         /// Scattergun: pellets that hit within ScatterClose of you (to the enemy's edge) do double and shove it back.
         public const float ScatterClose = 120f, ScatterPointBlank = 2f, ScatterShove = 4f;
 
-        /// Flak Cannon: the shell bursts at your cursor (never nearer than FlakMin), hurting enemies and destroying
-        /// enemy bullets within FlakBurst (red aimed shots get through).
-        public const float FlakMin = 60f, FlakBurst = 80f;
-
         float PointBlankMult(Bullet b, Enemy e)
         {
             Player p;
@@ -89,9 +85,9 @@ namespace Arena
             return ScatterPointBlank;
         }
 
-        readonly List<int> flakScratch = new List<int>();  // (FlakAirburst: the enemy shots it pops)
+        readonly List<int> flakScratch = new List<int>();  // (PopShots)
 
-        /// A Flak Cannon shell reached the end of its flight: the airburst.
+        /// A flak airburst: the Flak Mount's Return Fire (SoldierCallings.cs) and the Land Mine (Gadgets.cs). The Flak Cannon's own: FlakBlow (FlakCannon.cs).
         void FlakAirburst(Bullet b)
         {
             foreach (var e in FoesInCircle(b.Pos, b.Splash, b.Pos, by: b.Owner))
@@ -99,10 +95,19 @@ namespace Arena
                 HurtEnemy(e, b.Dmg, b.Owner);
                 OnBulletHit(b, e);
             }
+            PopShots(b.Pos, b.Splash);
+            GateLockBlast(b.Pos, b.Splash, b.Owner);  // Warden.cs
+            BroadcastFx(FxKind.Boom, b.Pos, Defs.BulletColor(Defs.FlakShell), b.Splash, 0.3f, Sfx.Explode);
+            BroadcastFx(FxKind.Ring, b.Pos, Rgba.White, b.Splash * 1.15f, 0.2f, Sfx.None);
+        }
+
+        /// Flak destroys the enemy shots within `r` of `at` (red aimed ones get through).
+        void PopShots(V2 at, float r)
+        {
             var shot = flakScratch;
             shot.Clear();
             foreach (var o in Bullets.Values)
-                if (Defs.IsEnemyShot(o.Kind) && !Defs.Unblockable(o.Kind) && o.Pos.CloserThan(b.Pos, b.Splash + o.Radius))
+                if (Defs.IsEnemyShot(o.Kind) && !Defs.Unblockable(o.Kind) && o.Pos.CloserThan(at, r + o.Radius))
                     shot.Add(o.Id);
             foreach (int id in shot)
             {
@@ -110,18 +115,6 @@ namespace Arena
                 AddFx(FxKind.Spark, o.Pos, Defs.BulletColor(o.Kind), 8f, 0.25f);
                 KillBullet(id);
             }
-            float offset = RandAngle();
-            for (int i = 0; i < b.Frags; i++)  // extra projectiles: bomblets scattering round the burst, popping where they land
-            {
-                V2 d = V2.FromAngle(offset + MathX.Tau * i / b.Frags);
-                var nb = SpawnBullet(b.FragKind, b.Pos + d * 6f, d * b.FragSpeed, 0f, b.FragLife, b.FragDmg, b.Owner);
-                nb.Splash = b.FragSplash;
-                nb.Bomblet = true;
-                nb.Burst = 1;
-            }
-            GateLockBlast(b.Pos, b.Splash, b.Owner);  // Warden.cs
-            BroadcastFx(FxKind.Boom, b.Pos, Defs.BulletColor(Defs.FlakShell), b.Splash, 0.3f, Sfx.Explode);
-            BroadcastFx(FxKind.Ring, b.Pos, Rgba.White, b.Splash * 1.15f, 0.2f, Sfx.None);
         }
 
         /// Barrage: the volley, plus a copy per stack fanned out to alternating sides (8 degrees apart).
@@ -312,21 +305,6 @@ namespace Arena
         {
             var w = p.Weapon;
             SpawnBullet(Defs.DpsShot, muzzle, dir * w.Speed, 0f, w.Life, w.Damage * dmg, p.Id);
-        }
-
-        /// The Flak Cannon's Fire: an airburst. The shell flies over enemies to your cursor (as far as its range) and bursts
-        /// there, shredding enemies and enemy bullets in the burst. Velocity Rounds speed the shell up (SpawnBullet) and reach
-        /// farther, but it still bursts at the cursor.
-        void FireFlak(Player p, V2 dir, V2 muzzle, float dmg, int extra)
-        {
-            var w = p.Weapon;
-            float fast = w.Speed * p.Stats.ShotSpeedMult;
-            float far = Math.Min(fast * w.Life, Math.Max(FlakMin, p.AimAt.DistanceTo(p.Pos) - p.Def.BodyR));
-            var b = SpawnBullet(Defs.FlakShell, muzzle, dir * w.Speed, 0f, far / fast, w.Damage * dmg, p.Id);
-            b.Splash = FlakBurst * AreaMult(p) * p.Stats.FlakBurstMult;  // (Wide Burst: wider)
-            b.Burst = 1;  // marks it as bursting where its flight ends (MoveBullets)
-            if (extra > 0)  // bomblets scatter round the burst and pop where they land
-                SetFrags(b, 2 * extra, Defs.GrenadeShot, 10f * dmg, 260f, 0.3f, 45f * AreaMult(p), false);
         }
 
         /// The Revolver's Fire: one hard, perfectly accurate round; each extra projectile lets it go through one more enemy.
