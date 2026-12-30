@@ -254,7 +254,7 @@ namespace Arena
             stepDue.Clear();  // FloorStylesLook.cs
             flStates.Clear();  // FrostLanceLook.cs
             fumaShotTrail.Clear(); fumaViews.Clear();  // FumaLook.cs
-            galeSeen.Clear();  // GaleWallLook.cs
+            galeSeen.Clear(); galeBelts.Clear();  // GaleWallLook.cs, GaleWall3D.cs
             glyphSeen.Clear();  // GlyphStylusLook.cs
             clotFullAt.Clear(); clotHandAt.Clear(); clotIdle.Clear(); clotShownD.Clear(); clotWalked.Clear(); clotsFlying.Clear();  // GoreMortarLook.cs
             gsTrails.Clear();  // GreatStarLook.cs
@@ -606,6 +606,7 @@ namespace Arena
                 Shake(step == Game.KatanaBurstStep ? 0.35f : step == Game.KatanaMoon ? 0.16f : 0.04f);
             }
             ClipEffect(fx, me);  // your own Out of Ammo, Beanbag, Bulwark Barrier and dragon's breath (ClipFeel.cs)
+            GaleFeel(fx, me);  // Gale Wall let go (GaleWall3D.cs)
             OrbFeel(fx, me);  // the Radiant Orb's touches, its Spike and Supernova (Views/Models/OrbMoves.cs)
             if (fx.Kind == FxKind.TwinBlast)
                 OnTwinBlast(fx);  // the Twin Rifle's Blowback (TwinTubeLook.cs)
