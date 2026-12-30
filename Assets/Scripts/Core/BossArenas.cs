@@ -64,12 +64,6 @@ namespace Arena
             return Array.FindIndex(All, a => a.Boss == boss);
         }
 
-        public static BossArena For(EnemyType boss)
-        {
-            int i = IndexOf(boss);
-            return i >= 0 ? All[i] : null;
-        }
-
         /// Untouched: the hub's own box and nothing in it. A plain arena plays as the hub always has (wraps round the edges, the boss
         /// cycle's open floor), so only a drawn one is put up (BossArenaGame.cs).
         public static bool Plain(BossArena a) => a.Left == 0 && a.Right == 0 && a.Top == 0 && a.Bottom == 0 && a.Pieces.Length == 0;

@@ -182,7 +182,7 @@ namespace Arena
                 hit++;
             }
             Free(snap3);
-            CutBulletsInCircle(p.Pos, r, false);  // the small bullets in the ring
+            CutBulletsInCircle(p.Pos, r);  // the small bullets in the ring
             BroadcastFx(FxKind.KatanaBurst, p.Pos, new V2(p.Id, p.Aim), KatanaRose, r, 0.9f, Sfx.KatanaBurstSfx);
             if (hit > 0)
                 KatanaHitCue(p, KatanaBurstStep, hit);

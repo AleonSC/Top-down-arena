@@ -254,7 +254,6 @@ namespace Arena
         public Kit Kit;            // whose weapon it is: FireVolley sends it to that class's Fire (Classes.cs) unless it has its own Fire
         public Role Role;          // with Kit and Choice, its place in the lobby (Defs.Weapons is gathered from each class's list)
         public int Choice;         // 0-2: first, second or third weapon of its role and class
-        public string KeyLabel;    // the lobby key's text when the name is one word too long for it (a line break where it splits); null: the name
         public string Name, Desc;
         public Sfx Sound = Sfx.Throw;  // the sound of its shots (summoner staffs, darts and rocks just throw)
         public string AreaDesc;    // set on weapons whose damage lands in an area (Game.AreaWeapon): what Homing Rounds grow instead of bending shots

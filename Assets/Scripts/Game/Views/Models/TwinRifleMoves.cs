@@ -16,7 +16,7 @@ namespace Arena
         // The guard: fists on the arms' grips, the rifles out at its sides
         const string TgH0 = "15 10 24", TgL0 = "15 -10 24", TgR0 = "-7 9 0", TgF0 = "8 -8 0", TgGr = "9 21 27", TgGl = "9 -21 27";
         const float TgLastAt = 0.06f, TgLoadAt = 0.28f, TgDrop = 0.38f, TgToss = 0.56f, TgCatch = 0.92f, TgEnd = 1.19f;  // s into the last burst's clip: it fires, the reload begins, the magazines fall, go up, go in; the guard again
-        const float TgBlowFrom = 0.15f, TgBlast = 0.3f, TgLand = 0.98f, TgBlowEnd = 1.7f;                              // s into Blowback's: a press, the blast, the boots down; the guard again
+        const float TgBlowFrom = 0.15f, TgLand = 0.98f, TgBlowEnd = 1.7f;                              // s into Blowback's: a press, the blast, the boots down; the guard again
         const float TgFlash = 0.05f;
 
         /// 0 the guard, 1 the right rifle's punch, 2 the left's (and after the eighth, both brought up), 3 both at once and the reload, 4 Blowback.

@@ -1188,8 +1188,6 @@ namespace Arena
                 if (b.Hellfire > 0)
                     HellfireGround(b);  // a Calling demon's fireball (Callings.cs)
                 CallShotBurst(b);  // a Siege Cannon shell's knockback (SoldierCallings.cs)
-                if (b.HealBurst > 0f)
-                    CharmHeal(b);  // Ofuda (Ninja.cs)
             }
             splits.Clear();
             splashes.Clear();

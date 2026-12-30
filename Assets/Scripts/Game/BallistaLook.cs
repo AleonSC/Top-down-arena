@@ -14,7 +14,7 @@ namespace Arena
     {
         class BaVis
         {
-            public int Bolts = -1, Max, Seen;
+            public int Bolts = -1, Max;
             public float Recoil, Flash, HitT, Frac = 1f, LastT = -1f;
             public bool Landed, Broke;
         }
@@ -38,7 +38,7 @@ namespace Arena
             if (dt <= 0f)
                 return v;  // (a second draw this frame changes nothing)
             v.LastT = t;
-            v.Seen = ++baFrame;
+            baFrame++;
             float age = Game.BaAge(z);
             Player rider;
             game.Players.TryGetValue(z.Rider, out rider);

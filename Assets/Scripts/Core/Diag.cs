@@ -23,9 +23,6 @@ namespace Arena
             catch (Exception) { }  // (the log itself failing must never break the caller)
         }
 
-        /// How many distinct messages were reported (tests).
-        public static int Count { get { lock (seen) return seen.Count; } }
-
         /// Forgets what was reported (tests).
         public static void Reset() { lock (seen) seen.Clear(); }
     }

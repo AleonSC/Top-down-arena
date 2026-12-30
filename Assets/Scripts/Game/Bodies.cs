@@ -18,7 +18,7 @@ namespace Arena
         sealed class SwingSeen
         {
             public readonly List<V2> Tips = new List<V2>(), Butts = new List<V2>();  // each part's far end and its origin, from the player
-            public float At = -9f, Fast, Lunge;  // when last seen (juiceClock), its quickest end's speed (px a second), how far into a step (0-1)
+            public float At = -9f, Lunge;  // when last seen (juiceClock), how far into a step (0-1)
             public V2 Way = new V2(1f, 0f);
             public float WayAt = -9f;            // when it last cut that way
             public int Foot = 1;                 // which foot steps (1 its right)
@@ -64,7 +64,6 @@ namespace Arena
                 }
             s.Tips.Clear(); s.Tips.AddRange(swingTips);
             s.At = juiceClock;
-            s.Fast = fast;
             float want = Mathf.Clamp01((fast - SwingCuts) / (SwingFull - SwingCuts));
             if (want > 0.3f && s.Lunge < 0.1f)
                 s.Foot = -s.Foot;  // (the other foot, each swing)

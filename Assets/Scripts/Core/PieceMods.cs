@@ -9,14 +9,13 @@ namespace Arena
     /// To remove one: delete it from All; cards still carrying it just lose it (PieceMods.Clean), nothing breaks.
     public abstract class PieceMod
     {
-        public readonly string Id;
         public readonly int Shift, Bits;
         /// The chance each shape card rolls this modifier when it is offered (a plain 0..1, per modifier, so a card can roll several).
         public float Chance;
 
-        protected PieceMod(string id, int shift, int bits, float chance)
+        protected PieceMod(int shift, int bits, float chance)
         {
-            Id = id; Shift = shift; Bits = bits; Chance = chance;
+            Shift = shift; Bits = bits; Chance = chance;
         }
 
         public int Max => (1 << Bits) - 1;
@@ -42,7 +41,7 @@ namespace Arena
     /// Floor modifier: the piece's rooms get a rule floor's ground (Burning Grounds, Sanctuary, ...). Values 1..10 are the PathId, so old cards read the same.
     public sealed class FloorMod : PieceMod
     {
-        public FloorMod() : base("floor", 0, 4, 0.3f) { }
+        public FloorMod() : base(0, 4, 0.3f) { }
 
         public override bool Valid(int value) => value >= 1 && value <= (int)PathId.Bazaar;
 
@@ -71,7 +70,7 @@ namespace Arena
     /// inside (asleep, DormantGroups.cs: every piece plants its cells' placed enemies, `Game.PlantSetSpawns`).
     public sealed class CombatMod : PieceMod
     {
-        public CombatMod() : base("combat", 4, 1, 0.3f) { }
+        public CombatMod() : base(4, 1, 0.3f) { }
 
         public override bool Valid(int value) => value == 1;
 
@@ -92,7 +91,7 @@ namespace Arena
     /// 30% room chest roll a piece otherwise gets (RoomChests.cs), and the kind is rolled by rarity like a room chest's.
     public sealed class LootMod : PieceMod
     {
-        public LootMod() : base("loot", 5, 3, 0.2f) { }
+        public LootMod() : base(5, 3, 0.2f) { }
 
         public override bool Valid(int value) => value >= 1 && value <= 7;
 
@@ -118,7 +117,7 @@ namespace Arena
     /// always works both ways, and a piece with a single door is both ways. Players, bots and enemies all obey them.
     public sealed class OneWayMod : PieceMod
     {
-        public OneWayMod() : base("oneway", 8, 1, 0.2f) { }
+        public OneWayMod() : base(8, 1, 0.2f) { }
 
         public override bool Valid(int value) => value == 1;
 

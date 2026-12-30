@@ -219,7 +219,7 @@ namespace Arena
         public struct PerfSecond
         {
             public float T, Fps, AvgMs, MaxMs, Sim, Upd, Gui, Mem, Enemies, Shots, Effects;
-            public int Frames, Hitches, Gcs;
+            public int Hitches;
         }
 
         public List<PerfSecond> PerSecond()
@@ -241,9 +241,7 @@ namespace Arena
                     mem = Math.Max(mem, f.MemMb);
                     s.MaxMs = Math.Max(s.MaxMs, f.Ms);
                     if (f.Ms > HitchMs) s.Hitches++;
-                    if (f.Gc) s.Gcs++;
                 }
-                s.Frames = n;
                 s.AvgMs = (float)(ms / n);
                 s.Fps = 1000f / Math.Max(0.01f, s.AvgMs);
                 s.Sim = (float)(sim / n); s.Upd = (float)(upd / n); s.Gui = (float)(gui / n);

@@ -22,7 +22,7 @@ namespace Arena
         /// What the page shows for one row: the scope's labels and model, the name, the copy and the records.
         class ModeFocus
         {
-            public string ScopeL, ScopeR, Eyebrow, Name, Copy;
+            public string ScopeL, ScopeR, Name, Copy;
             public bool Unknown;
             public EnemyType Model;
             public Color CopyCol = Color.white;

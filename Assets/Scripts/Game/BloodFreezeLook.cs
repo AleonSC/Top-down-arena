@@ -18,7 +18,7 @@ namespace Arena
         static readonly Rgba BfBlood = new Rgba(224f / 255f, 40f / 255f, 74f / 255f), BfIce = new Rgba(143f / 255f, 227f / 255f, 1f);
 
         /// One frozen enemy: when its crystal starts to grow (renderer clock), when the freeze should end, and when it broke (0 = still held).
-        class BfState { public float Start, End, Thaw, Seed, R; public V2 Pos; public bool Boss; }
+        class BfState { public float Start, End, Thaw, Seed; }
         readonly Dictionary<int, BfState> bfStates = new Dictionary<int, BfState>();
         class BfCrack { public V2[] Pts; public bool Red; public float W; }
         readonly Dictionary<Effect, List<BfCrack>> bfCracks = new Dictionary<Effect, List<BfCrack>>();
@@ -325,7 +325,7 @@ namespace Arena
                     continue;
                 float hold = Game.FreezeHold(e.Def.IsBoss, fx.Pos2.Y - Game.FreezeTime);
                 float start = t - fx.T + Game.FreezeWaveAt(Mathf.Max(0f, d - r));
-                s = new BfState { Start = start, End = start + hold, Seed = e.Id * 1.37f, R = r, Pos = e.Disp, Boss = e.Def.IsBoss };
+                s = new BfState { Start = start, End = start + hold, Seed = e.Id * 1.37f };
                 bfStates[e.Id] = s;
                 return s;
             }
@@ -339,8 +339,6 @@ namespace Arena
             if (s == null)
                 return false;
             s.Thaw = 0f;
-            s.Pos = pos;
-            s.R = r;
             float age = t - s.Start, remain = s.End - t;
             if (age < 0f)
                 return true;  // the wave hasn't reached it yet

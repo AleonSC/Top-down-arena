@@ -187,7 +187,7 @@ namespace Arena
 
             BotAbilities(me, held, target, downed, lowest, ref aimAt);
             if (BotDebugOn)
-                NoteBotDebug(me, anchor, pref, routeWay, target, shootAt, downed, move, aimAt, firing, parry, dodge);  // BotDebug.cs
+                NoteBotDebug(me, anchor, pref, routeWay, target, shootAt, downed, aimAt, firing, parry, dodge);  // BotDebug.cs
         }
 
         /// Who to go for (the boss, the team's Mark, the adds that protect it) and who to shoot at (something close, and only what the bot can see).

@@ -15,7 +15,7 @@ namespace Arena
         {
             public bool Up;
             public float OnAt = -9f, OffAt = -9f;
-            public V2 Last, OffAt2;
+            public V2 Last;
             public float Dist, Head, Spd, DustT;
             public readonly List<ArmDust> Dust = new List<ArmDust>();
         }
@@ -49,10 +49,7 @@ namespace Arena
                 v.Spd = 0f;
             }
             else if (!on && v.Up)
-            {
                 v.OffAt = t;
-                v.OffAt2 = p.Disp;
-            }
             v.Up = on;
             float dt = Mathf.Max(0f, Time.deltaTime);
             if (on && dt > 0f)

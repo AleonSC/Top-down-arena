@@ -49,8 +49,7 @@ namespace Arena
         public int Plant = -1, GatesSent, DoorsOpened;
         public bool BallsCalled;         // this phase's iron balls (WardenBall.cs)
         public bool GuardsCalled;        // the riot: rioters were left at 10 s, so the guards came
-        public float Caught, RingT, GasTickT, ChargeLeft, ExposeHold, ExposeCd;
-        public float StunShotAt;         // the last stand: when its next stun round fires (TurnT)
+        public float Caught, GasTickT, ChargeLeft, ExposeHold, ExposeCd;
         public float Armor, ArmorMax;    // replicated: the armor it puts on for its last stand, which takes hits before its health
         public float RiotShield, RiotShieldMax;  // replicated: the riot shield's strength this riot turn (0 = broken: it's exposed)
         public float RioterDealt;        // host: what rioters have taken off it this riot turn (capped at RioterCap)
@@ -450,7 +449,6 @@ namespace Arena
             w.NextTurn(this, StageTurns, StageTimes);
             w.Dashing = false;
             w.Plant = -1;
-            w.StunShotAt = 1.5f;  // the last stand's first stun round
             w.GatesSent = 0;
             w.DoorsOpened = 0;
             w.GuardsCalled = false;

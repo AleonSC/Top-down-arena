@@ -910,7 +910,7 @@ namespace Arena
 
 
         // Local: this machine's player's weapon dashes.
-        float reelCd, twinLocalCd, fumaSwitchLocalCd;
+        float twinLocalCd, fumaSwitchLocalCd;
         bool wasWeaponAction;
 
         /// Your own game, every tick: weapon secondaries go on the weapon-action key (Keybinds, Left Alt by default;
@@ -918,7 +918,6 @@ namespace Arena
         /// stars come back.
         void LocalWeaponDash(Player me, V2 move, V2 aimAt, bool weaponAction, float dt)
         {
-            reelCd -= dt;
             twinLocalCd -= dt;
             bool pressed = weaponAction && !wasWeaponAction, released = !weaponAction && wasWeaponAction;
             wasWeaponAction = weaponAction;
@@ -1597,16 +1596,6 @@ namespace Arena
             b.Vel = v0 * c1 + v0.Orthogonal() * (s * sn1);
             if (a0 < MathX.Pi && a1 >= MathX.Pi)
                 b.LastHit = b.PrevHit = 0;  // at the far end: it can cut the same enemy again on the way back
-        }
-
-        /// Ofuda charms heal allies near where they burst.
-        void CharmHeal(Bullet b)
-        {
-            Player owner;
-            Players.TryGetValue(b.Owner, out owner);
-            foreach (var q in Players.Values)
-                if (!q.Downed && q.Pos.CloserThan(b.Pos, b.Splash + 40f))
-                    Heal(q, b.HealBurst, owner);
         }
 
         // --- Timed effects ---------------------------------------------------------------

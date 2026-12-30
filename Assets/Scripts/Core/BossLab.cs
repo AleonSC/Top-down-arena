@@ -307,7 +307,7 @@ namespace Arena
             st.TakenFrom.TryGetValue(source, out had);
             st.TakenFrom[source] = had + amount;
             if (bossSeen && amount > 0f)
-                Record.Hits.Add(new LabMark { Seat = SeatOf(p.Id), Pos = p.Pos, T = FightTime, Amount = amount, Source = source });
+                Record.Hits.Add(new LabMark { Seat = SeatOf(p.Id), Pos = p.Pos, T = FightTime, Amount = amount });
         }
 
         /// Samples for the graphs every LabRecord.Every seconds, and the spots and downs for the heatmaps.
@@ -318,7 +318,7 @@ namespace Arena
                 bool was;
                 wasDown.TryGetValue(p.Id, out was);
                 if (p.Downed && !was)
-                    Record.Downs.Add(new LabMark { Seat = SeatOf(p.Id), Pos = p.Pos, T = FightTime, Amount = 1f, Source = "down" });
+                    Record.Downs.Add(new LabMark { Seat = SeatOf(p.Id), Pos = p.Pos, T = FightTime, Amount = 1f });
                 wasDown[p.Id] = p.Downed;
             }
             sampleT -= dt;

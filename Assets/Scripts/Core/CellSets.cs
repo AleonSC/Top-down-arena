@@ -88,9 +88,6 @@ namespace Arena
             return false;
         }
 
-        /// A set carrying this tag, by weight (1 + its index in `Sets`), or 0 if the layout has none.
-        public static int Pick(CellLayout l, SetTag tag, DetRandom rng) => Pick(l, s => (s.Tag & tag) != 0, rng);
-
         /// A set that fits, by weight (1 + its index in `Sets`), or 0 if none does.
         public static int Pick(CellLayout l, Func<CellSet, bool> fits, DetRandom rng)
         {

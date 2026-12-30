@@ -21,7 +21,6 @@ namespace Arena
         class SsState
         {
             public readonly Dictionary<int, SsSpear> Slots = new Dictionary<int, SsSpear>();
-            public float Last = -1f;
         }
 
         class SsShot { public V2 Pos; public float Ang, Life; public int Owner; public readonly List<V2> Trail = new List<V2>(); public bool Seen; }

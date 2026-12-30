@@ -306,7 +306,7 @@ namespace Arena
 
         // --- The squad --------------------------------------------------------------
 
-        class SkelView { public V2 Last; public float Seen = -1f, LastT, Phase, Run; }
+        class SkelView { public V2 Last; public float LastT, Phase, Run; }
         readonly Dictionary<int, SkelView> skelViews = new Dictionary<int, SkelView>();
 
         SkelView SkelViewOf(Minion m, float t)
@@ -323,7 +323,7 @@ namespace Arena
                     foreach (var id in gone)
                         skelViews.Remove(id);
                 }
-                skelViews[m.Id] = v = new SkelView { Last = m.Disp, Seen = t, LastT = t };
+                skelViews[m.Id] = v = new SkelView { Last = m.Disp, LastT = t };
             }
             float dt = Mathf.Max(0f, t - v.LastT);
             if (dt > 0f)

@@ -7,7 +7,7 @@ namespace Arena
     public class BotDebugInfo
     {
         public bool Valid;
-        public V2 Pos, Anchor, AimAt, Move, RouteWay;
+        public V2 Pos, Anchor, AimAt;
         public float Pref, Danger, GateX, GateUrg;
         public readonly float[] DirDanger = new float[9];  // the 8 WASD ways and standing still (index 8): the danger it scored
         public readonly float[] DirCost = new float[9];    // danger + where it wants to be
@@ -27,7 +27,7 @@ namespace Arena
         public readonly BotDebugInfo BotDbg = new BotDebugInfo();
 
         /// The end of a SmartBot step: what it chose and why, in a few words (BotBrain.cs).
-        void NoteBotDebug(Player me, V2 anchor, float pref, V2 routeWay, Enemy target, Enemy shootAt, Player downed, V2 move, V2 aimAt, bool firing, bool parry, bool dodge)
+        void NoteBotDebug(Player me, V2 anchor, float pref, V2 routeWay, Enemy target, Enemy shootAt, Player downed, V2 aimAt, bool firing, bool parry, bool dodge)
         {
             var d = BotDbg;
             d.Valid = true;
@@ -35,10 +35,8 @@ namespace Arena
             d.Pos = me.Pos;
             d.Anchor = anchor;
             d.Pref = pref;
-            d.RouteWay = routeWay;
             d.Route = !routeWay.IsZero && BotDanger < 1.2f;
             d.Danger = BotDanger;
-            d.Move = move;
             d.AimAt = aimAt;
             d.Firing = firing;
             d.Parry = parry;
