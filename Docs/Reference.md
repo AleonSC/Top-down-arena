@@ -94,7 +94,7 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 
 | Weapon | Role | Interval | Damage | Speed x life | Reach | Sim DPS | What it does |
 |---|---|---|---|---|---|---|---|
-| Warhammer | Tank | 0.75 s | 80 | - | 130 | 64 | Primary Fire: Hold to charge, let go to slam the ground: longer charges hit harder and stun longer, a full one throws enemies in the air.  Alternative Fire: Switch to the Swing stance: wide sweeps round you that bat enemies aside, ending in a full spin. |
+| Warhammer | Tank | 0.52 s | 60 | - | 110 | 60 | Primary Fire: Sweep their legs, swing them up into the air, then leap and drive them back into the floor.  Alternative Fire: Batter Up: knock the nearest enemy like a ball, through everyone behind it (6 s cooldown). |
 | Lance | Tank | 0.24 s | 14 | - | 178 | 60 | Primary Fire: A four-step lance combo that ends in a thrust that shoves and stuns.  Alternative Fire: Hook the nearest enemy and haul it in. |
 | Halberd | Tank | 0.6 s | 30 | - | 200 | 73 | Primary Fire: A long, thin sweep that hits each enemy once.  Alternative Fire: Hold to drag the blade and cut a crack in the ground, let go and it erupts, stunning everything on it. |
 | Bulwark Barrier | Tank | 0.3 s | 12 | - | 80 | 50 | Primary Fire: A shield that stops every shot at your front. Two stabs, spike it into the floor, vault over it into them, then throw it: it bounces between enemies and comes back.  Alternative Fire: Hold to brace and catch shots, let go to send them all back in one blast. |
@@ -111,7 +111,7 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 
 | Weapon | Role | Interval | Damage | Speed x life | Reach | Sim DPS | What it does |
 |---|---|---|---|---|---|---|---|
-| Kusarigama | Tank | 0.55 s | 26 | - | 200 | 37 | Primary Fire: Two cuts, the sickle thrown out, the weight slammed down, then a leaping chop.  Alternative Fire: Dragnet: haul everyone in front of you to your feet. |
+| Kusarigama | Tank | 0.55 s | 26 | - | 200 | 38 | Primary Fire: Two cuts, the sickle thrown out, the weight slammed down, then a leaping chop.  Alternative Fire: Dragnet: haul everyone in front of you to your feet. |
 | Bo Staff | Tank | 0.47 s | 16 | - | 105 | 48 | Primary Fire: A three-swing staff combo that cuts small bullets.  Alternative Fire: Shove a wall of staff ahead of you. |
 | Fuma Shuriken | Tank | 0.7 s | 39 | - | - | 109 | Primary Fire: A giant star thrown in a loop that cuts everything both ways.  Alternative Fire: Switch to the Orbit stance: the star circles you, cutting small shots, and Fire lashes it out. |
 | Nodachi | Tank | 0.3 s | 20 | - | 150 | 52 | Primary Fire: A tall katana with two five-step combo stances: wide sweeps, or fast jabs that block.  Alternative Fire: Switch stance. |

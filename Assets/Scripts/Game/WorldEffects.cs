@@ -120,8 +120,6 @@ namespace Arena
             d[(int)FxKind.WinterfallBack] = (fx, f, t) => { };  // (over the arena: WinterfallLook.cs)
             d[(int)FxKind.HalberdStep] = (fx, f, t) => DrawHalberdStepFx(fx, false);  // HalberdLook.cs
             d[(int)FxKind.HalberdRend] = (fx, f, t) => DrawHalberdRendFx(fx, false);  // HalberdLook.cs
-            d[(int)FxKind.HammerSwing] = (fx, f, t) => DrawHamStepFx(fx, false);  // HammerSwingLook.cs (the flip is drawn with the held hammer)
-            d[(int)FxKind.HammerSwingHit] = (fx, f, t) => DrawHamHitFx(fx);  // HammerSwingLook.cs
             d[(int)FxKind.EyeGust] = (fx, f, t) => DrawEyeGustFx(fx);  // EyeOfCalmLook.cs
             d[(int)FxKind.VortexWisp] = (fx, f, t) => DrawVortexWispFx(fx);  // VortexLook.cs
             d[(int)FxKind.LivingBolt] = (fx, f, t) => DrawLivingBoltFx(fx);
@@ -284,8 +282,6 @@ namespace Arena
 
         void DrawFxBoom(Effect fx, float f, float t)
         {
-            if (HammerBoomDrawnByMelee(fx))
-                return;  // the Warhammer's own slam draws its impact (MeleeLooks.cs)
             if (IsGrenadeBoom(fx))
             {
                 DrawFragBlast(fx, f);  // SoldierLooks.cs
@@ -700,8 +696,11 @@ namespace Arena
         {
             if (DrawJabE(fx, Time.unscaledTime))
                 return;  // the Lance or the Warhammer with Visual effects on (MeleeLooks.cs)
-            if (fx.Color.R == Game.HammerBoomColor.R && fx.Color.G == Game.HammerBoomColor.G && fx.Color.B == Game.HammerBoomColor.B)
-                return;  // the Warhammer's slam is a circle: with the melee look off, its blast ring (a Boom beside it) shows it
+            if (IsHammerSlam(fx))
+            {
+                Arc(fx.Pos2, fx.Radius * (0.6f + 0.4f * f), 5f * (1f - f) + 1f, HammerFlash.WithAlpha(0.8f * (1f - f)), 40);  // the Warhammer's Slam with the melee look off: a plain ring
+                return;
+            }
             V2 to = fx.Pos2 - fx.Pos;
             float reach = to.Length, w = fx.Radius;
             if (reach < 1f)

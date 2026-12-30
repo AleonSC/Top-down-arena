@@ -47,7 +47,7 @@ static partial class Program
         {
             for (int f = 0; f < secs * 60; f++)
             {
-                host.Poll(); g.FixedStep(dt, new PlayerInput { Fire = !Game.ChargeWeapon(me.Weapon.Id) || f % 60 < 45, AimAt = aimAt }); g.Update(dt);  // the Warhammer charges, then slams
+                host.Poll(); g.FixedStep(dt, new PlayerInput { Fire = !Game.ChargeWeapon(me.Weapon.Id) || f % 60 < 45, AimAt = aimAt }); g.Update(dt);
                 client.Poll(); client.Game.FixedStep(dt, new PlayerInput { AimAt = new V2(800, 450) }); client.Game.Update(dt);
                 Clear();
                 if (dummy != null) { dummy.FrozenT = 1f; dummy.Pos = new V2(700f, 450f); }

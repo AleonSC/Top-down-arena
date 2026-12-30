@@ -24,7 +24,7 @@ namespace Arena
         public float Stun;            // freezes what it hits for this long (not bosses)
         public float Launch;          // throws what it hits up in the air for this long (Launch.cs; not Heavies or bosses)
         public bool StarStun;         // the Stun is a plain stun (Daze.cs Stun: stars, not ice; the Arc Knuckles)
-        public float Circle, CircleAt, Power;  // Circle > 0: hits everything within this radius of the point CircleAt px along the aim (the Warhammer's slam); Power 0..1 is how charged it was (its look)
+        public float Circle, CircleAt, Power;  // Circle > 0: hits everything within this radius of the point CircleAt px along the aim (the Warhammer's Slam); Power 0..1 is how strong it looks
         public float HalfWidth;       // > 0: hits a rectangle this wide either side of the aim line, out to Reach (Lance), not an arc
         public bool NoCut;            // doesn't cut bullets (the Ninja's Kusarigama: a chain, not a blade)
         public bool Deflect;          // bats enemy bullets in the arc back as your own (the Quarterstaff: it parries as it swings)
@@ -55,8 +55,7 @@ namespace Arena
         public byte CenserStep;       // a Censer step (1-3; Censer.cs): its hits light Embers, and it leaves incense as it lands
         public byte LanceKind;        // a Lance step (1-4; Lance.cs): its hits are cued and spark, and what it shoves can Impact; Hook & Haul takes back one still winding up
         public float LanceAcross;     // the Lance's Wide Sweep: the way its swing bats what it hits (LanceKnockDir)
-        public byte Ham;              // a Warhammer Swing stance step (1 Hook, 2 Backhand, 3 Millstone; HammerSwing.cs): its hit cue and push, and the parry takes back one still winding up
-        public float HamAcross;       // the way a Swing stance sweep bats what it hits (HamKnockDir)
+        public byte Ham;              // a Warhammer step (1 Sweep, 2 Upswing, 3 Slam; Warhammer.cs): its hit cue and push, and the parry takes back one still winding up
         public byte Halberd;          // a Reaper's Wheel step (1-4; Halberd.cs): the parry takes back one still winding up
         public byte Bulwark;          // a Bulwark Barrier hit (1-4 the chain, 6 Repulse; BulwarkBarrier.cs): the parry takes back a chain step still winding up
         public byte Knuckle;          // an Arc Knuckles hit (its KnuckleMove; ArcKnuckles.cs): the parry takes back one still winding up
@@ -78,18 +77,16 @@ namespace Arena
         public static readonly Rgba LeapBoomColor = new Rgba(0.6f, 0.78f, 1f);  // the landing's Boom: the Bulwark look draws its own impact
         const float WallCapacity = 400f, WallHalfArc = 1.05f;  // 120 degrees across; the capacity is shared out between the plates
         public const float RootHalfWidth = 22f, RootHeal = 10f, RootFxTime = 0.5f;  // the Treant Rod's root lash (KitWeapons.cs)
-        // The Warhammer: a slam on a fixed circle in front of you. Holding charges its damage and stun, never its area.
-        public const float HammerRadius = 80f, HammerCentreBase = 16f;
+        // The Warhammer's Slam: a circle in front of you.
+        public const float HammerRadius = 80f;
         /// How far in front of you the Warhammer's circle is centred, for a weapon reach (Reach upgrades push it out and, through the radius, widen it).
-        public static float HammerCentre(float reach) => HammerCentreBase + 0.65f * reach;
+        public static float HammerCentre(float reach) => 0.53f * reach;
         /// The Warhammer's blast colour: it also marks the blast as the hammer's, so the screen's melee look (MeleeLooks.cs),
         /// which draws the whole slam itself, can leave it out.
         public static readonly Rgba HammerBoomColor = new Rgba(0.85f, 0.8f, 0.7f);
         /// The Warhammer's slam radius for this player: Reach upgrades widen it, and Quake Hammer.
         public static float HammerR(Player p) => HammerRadius * MeleeReach(p, p.Weapon.Reach) / p.Weapon.Reach * p.Stats.HammerAreaMult;
 
-        const float HammerKnockMin = 30f, HammerKnockMax = 55f;  // the slam's shockwave push, px, by charge (it radiates from the slam's centre)
-        const float HammerTap = 0.25f, HammerStunMin = 0.25f, HammerStunMax = 0.9f;
         // The Halberd's sweeps (Reaper's Wheel steps 1 and 2; Halberd.cs): a thin 18-degree cone swept across 80 degrees in six steps.
         public const int HalberdSteps = 6;
         const float HalberdSweep = 0.7f, HalberdConeDeg = 18f;
@@ -122,37 +119,8 @@ namespace Arena
             switch (w.Id)
             {
                 case WeaponId.Warhammer:
-                {
-                    if (p.HamStance == 1)
-                    {
-                        FireHammerSwing(p, aim, dmg, extra);  // the Swing stance's chain (HammerSwing.cs)
-                        break;
-                    }
-                    // Hold to charge, let go to slam a fixed circle in front of you. The charge sets the damage (a quarter
-                    // for a tap, all of it at full) and how long what it hits is stunned.
-                    float c = BowCharge(p, p.BowShotDraw);
-                    float stun = HammerStunMin + (HammerStunMax - HammerStunMin) * c + p.Stats.HammerStunBonus, power = HammerTap + (1f - HammerTap) * c;  // (Quake Hammer: longer)
-                    float radius = HammerR(p);  // Reach upgrades widen the circle too (and Quake Hammer)
-                    for (int k = 0; k <= extra; k++)  // each extra projectile: an aftershock slam, further out
-                    {
-                        var s = NewSwing(p, aim, w.Reach + w.Grow * k, 0f, w.Damage * dmg * power * (k == 0 ? 1f : 0.6f));
-                        s.Circle = radius;
-                        s.CircleAt = HammerCentre(s.Reach);
-                        s.Power = c;
-                        s.Stun = stun;
-                        s.Knock = HammerKnockMin + (HammerKnockMax - HammerKnockMin) * c;  // the shockwave: a charged slam shoves further
-                        s.Heavy = true;
-                        s.Thrust = true;
-                        s.Sound = Sfx.HammerSlam;
-                        s.Launch = c > 0.95f && k == 0 ? LaunchAir : 0f;  // fully charged: up they go (Launch.cs)
-                        s.StarStun = s.Launch > 0f;  // (dazed, not iced)
-                        s.Delay = 0.2f * k;
-                        QueueSwing(s);
-                    }
-                    // The blast's old ring (drawn when the screen's melee look is off; with it on, the slam draws its own impact).
-                    BroadcastFx(FxKind.Boom, p.Pos + V2.FromAngle(aim) * HammerCentre(MeleeReach(p, w.Reach)), HammerBoomColor, radius * (0.5f + 0.5f * c), 0.35f, c > 0.95f ? Sfx.BigExplode : Sfx.Explode);
+                    FireHammer(p, aim, dmg, extra);  // Hammer and Nail's next step (Warhammer.cs)
                     break;
-                }
                 case WeaponId.Lance:
                     FireLance(p, aim, dmg, extra);  // the Breach's next step (Lance.cs)
                     break;
@@ -407,8 +375,8 @@ namespace Arena
                 TwinHitCue(p, s.TwinKind, hits.Count);  // a Twin Blades step cut something: its sound, your hit-pause and shake (TwinBlades.cs)
             if (s.Great > 0)
                 GreatLands(p, s, origin, hits);  // a Greatsword hit: its cue, who stays on the blade (GreatswordSkewer.cs)
-            if (hits.Count > 0 && s.Ham > 0)
-                HamHitCue(p, s.Ham, hits.Count, hits[0].Pos);  // a Swing stance step connected: its sound, sparks and your hit-pause (HammerSwing.cs)
+            if (s.Ham > 0)
+                HammerLands(p, s, hits);  // a mark on what the Warhammer struck, and its sound (Warhammer.cs)
             if (hits.Count > 0 && s.LanceKind > 0)
                 LanceHitCue(p, s.LanceKind, hits.Count);  // a Lance step hit something: its sound, your hit-pause and shake (Lance.cs)
             if (hits.Count > 0 && s.FromWeapon)
@@ -452,7 +420,8 @@ namespace Arena
                 {
                     Hold(e, s.Stun);
                 }
-                if (s.Launch > 0f)
+                bool nailed = s.Ham == 3 && HamNail(e);  // the Warhammer's Slam on one in the air: straight down (Warhammer.cs)
+                if (s.Launch > 0f && !nailed)
                     Launch(e, s.Launch, (s.TwinKind >= 4 || s.LaunchAgain) && e.Stand == null);  // up in the air (Launch.cs), after its own damage; the Twin Blades' last two keep up what their Low Reaper tripped, a Bear Rush's uppercut takes anything
                 if (s.Kusari > 0)
                     BroadcastFx(FxKind.KusariHit, e.Pos, e.Pos + V2.FromAngle(s.Aim + (s.Kusari == KusariCut ? -1.2f : s.Kusari == KusariBackhand ? 1.2f : 0f)), KusariColor, s.Heavy ? 1.2f : 0.8f, 0.5f, Sfx.None);
@@ -467,10 +436,10 @@ namespace Arena
                     }
                     BroadcastFx(FxKind.LanceSpark, e.Pos, e.Pos + kd, LanceGlow, s.LanceKind == 4 ? 1f : 0.5f, 0.4f, Sfx.None);
                 }
-                else if (s.Ham > 0)  // a Warhammer sweep bats along its swing, the Millstone shoves straight out (HammerSwing.cs)
+                else if (s.Ham > 0)  // the Warhammer's Sweep bats along its swing, the Slam throws out from its middle (Warhammer.cs)
                 {
-                    if (knock > 0f && !Heavy(e))
-                        KnockEnemy(e, HamKnockDir(s, (e.Pos - origin).Normalized(), dir) * knock);
+                    if (knock > 0f && !nailed && !Heavy(e))
+                        KnockEnemy(e, HamKnockDir(s, (e.Pos - (circle ? circleAt : origin)).Normalized(), dir) * knock);
                 }
                 else if (s.Drive)
                 {
@@ -479,7 +448,7 @@ namespace Arena
                 }
                 else if (knock > 0f && !Heavy(e))
                 {
-                    ShoveFrom(e, circle && p.Weapon.Id == WeaponId.Warhammer ? circleAt : s.Bulwark == 4 ? origin - dir * 60f : origin, knock, dir);  // the Warhammer's shockwave spreads from the slam's centre, the Vault's kick goes ahead  // slides (Knock.cs)
+                    ShoveFrom(e, s.Bulwark == 4 ? origin - dir * 60f : origin, knock, dir);  // the Vault's kick goes ahead  // slides (Knock.cs)
                 }
                 else if (knock < 0f && !Heavy(e))  // pulled in (Kusarigama), but never into you
                 {
@@ -641,8 +610,8 @@ namespace Arena
         internal static readonly WeaponDef[] KnightWeapons =
         {
             // Tank
-            new WeaponDef { Id = WeaponId.Warhammer, Charge = true, Range = WarhammerRange, BotAlt = WarhammerBotAlt, Kit = Kit.Knight, Role = Role.Tank, Choice = 0, Damage = 80f, Reach = 130f, Grow = 40f, Melee = true, ExtraDesc = "+1 aftershock: another slam 0.2 s later, 40 px further out, at 60% damage", Name = "Warhammer", FireInterval = 0.75f,
-                Desc = "Primary Fire: Hold to charge, let go to slam the ground: longer charges hit harder and stun longer, a full one throws enemies in the air.\n\nAlternative Fire: Switch to the Swing stance: wide sweeps round you that bat enemies aside, ending in a full spin." },
+            new WeaponDef { Id = WeaponId.Warhammer, Range = WarhammerRange, BotAlt = WarhammerBotAlt, Kit = Kit.Knight, Role = Role.Tank, Choice = 0, Damage = 60f, Reach = 110f, Grow = 75f, Melee = true, ExtraDesc = "+1 aftershock: another slam 0.2 s later, 40 px further out, at 60% damage. The swings reach 20 px further and hit 10% harder", Name = "Warhammer", FireInterval = 0.52f,
+                Desc = "Primary Fire: Sweep their legs, swing them up into the air, then leap and drive them back into the floor.\n\nAlternative Fire: Batter Up: knock the nearest enemy like a ball, through everyone behind it (6 s cooldown)." },
             new WeaponDef { Id = WeaponId.Lance, Range = (g, p, w, x) => MeleeReach(p, p.LancePrimed || TwinBladesMotion.StepOf(p.Combo) == 3 ? w.Reach + BreachExtraReach + w.Grow * x : w.Reach), BotAlt = LanceBotAlt, Kit = Kit.Knight, Role = Role.Tank, Choice = 1, Damage = 14f, Reach = 178f, Grow = 30f, Melee = true, ExtraDesc = "The Breaching Thrust: +30 px reach, 24 px wider and +60 px knockback", Name = "Lance", FireInterval = 0.24f,
                 Desc = "Primary Fire: A four-step lance combo that ends in a thrust that shoves and stuns.\n\nAlternative Fire: Hook the nearest enemy and haul it in." },
             new WeaponDef { Id = WeaponId.Halberd, BotAlt = HalberdBotAlt, BotAltHold = true, Kit = Kit.Knight, Role = Role.Tank, Choice = 2, Damage = 30f, Reach = 200f, Grow = 30f, Melee = true, ExtraDesc = "+30 px reach and +10% damage on every step and the rend", Name = "Halberd", FireInterval = 0.6f,
@@ -701,7 +670,7 @@ namespace Arena
                 Apply = s => { s.BaWindlass++; } },
             new UpgradeDef { Rarity = Rarity.Rare, Kit = Arena.Kit.Knight, MaxStacks = 2, Name = "Plate Armour", Desc = "Take 8% less damage, and your swings cut bullets out of the air 20% farther out",
                 Apply = s => { s.DamageTaken *= 0.92f; s.CutReachMult += 0.2f; } },
-            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Warhammer }, MaxStacks = 2, Name = "Quake Hammer", Desc = "The Warhammer's slam is 20% wider and stuns 0.3 s longer",
+            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Warhammer }, MaxStacks = 2, Name = "Quake Hammer", Desc = "The Warhammer's Slam is 20% wider and stuns 0.3 s longer",
                 Apply = s => { s.HammerAreaMult += 0.2f; s.HammerStunBonus += 0.3f; } },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.Lance }, MaxStacks = 2, Name = "Breacher", Desc = "Breaching Thrust shoves 30% farther, and Impact damage is 50% higher",
                 Apply = s => { s.BreachKnockMult += 0.3f; s.ImpactMult += 0.5f; } },

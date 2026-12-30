@@ -496,44 +496,25 @@ static partial class Program
             }
         };
 
-        // The Warhammer: tap or charge, then slam a fixed circle in front of you.
+        // The Warhammer's Slam: a fixed circle in front of you (the rest: Tests/Warhammer.cs).
         me.Weapon = Defs.Weapon(Role.Tank, Kit.Knight, 0);
-        Check(me.Weapon.Name == "Warhammer" && Game.ChargeWeapon(me.Weapon.Id), "the Warhammer charges up like a bow");
+        Check(me.Weapon.Name == "Warhammer", "the Knight Tank's first weapon is the Warhammer");
         queue.Clear(); g.Enemies.Clear(); g.Bullets.Clear();
-        var front = Dummy(new V2(610f, 450f));
-        var side = Dummy(new V2(560f, 560f));  // off to the side: inside a wide arc, outside the circle
-        var edge = Dummy(new V2(500f + Game.HammerCentre(me.Weapon.Reach) + Game.HammerRadius - 6f, 450f));  // on the circle's far rim: still hit
-        var beyond = Dummy(new V2(500f + Game.HammerCentre(me.Weapon.Reach) + Game.HammerRadius + 60f, 450f));  // past it: safe
-        var behind = Dummy(new V2(420f, 450f));  // behind you: safe
-        float stunTap = 0f, stunFull = 0f;
-        Attack(3, new V2(800f, 450f));
-        float tap = front.MaxHp - front.Hp;
-        front.Hp = front.MaxHp; front.FrozenT = 0f;
-        for (int f = 0; f < 140; f++)
-        {
-            me.Pos = from; queue.Clear();
-            foreach (var x in s) { x.Poll(); x.Game.FixedStep(dt, x == s[0] ? new PlayerInput { AimAt = new V2(800f, 450f), Fire = f < 80 } : new PlayerInput()); }
-            stunFull = Math.Max(stunFull, front.FrozenT);
-        }
-        float full = front.MaxHp - front.Hp;
-        front.Hp = front.MaxHp; front.FrozenT = 0f;
-        for (int f = 0; f < 70; f++)
-        {
-            me.Pos = from; queue.Clear();
-            foreach (var x in s) { x.Poll(); x.Game.FixedStep(dt, x == s[0] ? new PlayerInput { AimAt = new V2(800f, 450f), Fire = f < 3 } : new PlayerInput()); }
-            stunTap = Math.Max(stunTap, front.FrozenT);
-        }
-        Console.WriteLine("  warhammer: tap {0:0} dmg, stun {1:0.00} s; full charge {2:0} dmg, stun {3:0.00} s; side dummy took {4:0}",
-            tap, stunTap, full, stunFull, side.MaxHp - side.Hp);
-        Check(tap > 0f && full > tap * 2.5f, "the slam's damage grows with the charge");
-        Check(stunTap > 0f && stunFull > stunTap + 0.3f, "the slam stuns what it hits, longer at full charge");
-        Check(side.Hp == side.MaxHp, "the slam hits a circle in front, not the sides");
+        float rimAt = 500f + Game.HammerCentre(me.Weapon.Reach) + Game.HammerRadius;
+        var front = Dummy(new V2(580f, 450f));
+        var side = Dummy(new V2(500f, 570f));  // off to the side: inside the swings' reach, outside the circle
+        var edge = Dummy(new V2(rimAt - 6f, 450f));  // on the circle's far rim: still hit
+        var beyond = Dummy(new V2(rimAt + 60f, 450f));  // past it: safe
+        var behind = Dummy(new V2(400f, 450f));  // behind you: safe
+        me.Combo = 2; me.ComboT = 1f;  // (the Upswing just played)
+        Attack(1, new V2(800f, 450f));
+        Check(front.Hp < front.MaxHp && side.Hp == side.MaxHp, "the slam hits a circle in front, not the sides");
         Check(edge.Hp < edge.MaxHp && beyond.Hp == beyond.MaxHp && behind.Hp == behind.MaxHp, "the slam's circle is a fixed size: its far rim is hit, past it and behind you are safe");
 
         // The Halberd: a thin cone swept across; each enemy hit once a sweep.
         me.Weapon = Defs.Weapon(Role.Tank, Kit.Knight, 2);
         Check(me.Weapon.Name == "Halberd", "the Knight Tank's third weapon is the Halberd");
-        queue.Clear(); g.Enemies.Clear(); g.Bullets.Clear();
+        me.Combo = 0; me.ComboT = 0f; queue.Clear(); g.Enemies.Clear(); g.Bullets.Clear();
         var a = Dummy(new V2(500f + 170f * (float)Math.Cos(0.6), 450f - 170f * (float)Math.Sin(0.6)));
         var b = Dummy(new V2(670f, 450f));
         var c = Dummy(new V2(500f + 170f * (float)Math.Cos(0.6), 450f + 170f * (float)Math.Sin(0.6)));
@@ -1134,7 +1115,7 @@ static partial class Program
                         if (first.Contains(b.Id))
                             far = Math.Max(far, b.Pos.DistanceTo(new V2(120f, 450f)));
                     foreach (var fx in g.Effects)
-                        if (fx.Kind == FxKind.Slash || fx.Kind == FxKind.Jab || fx.Kind == FxKind.Claw || fx.Kind == FxKind.RootLash || fx.Kind == FxKind.TwinStep || fx.Kind == FxKind.CenserStep || fx.Kind == FxKind.StaffStep || fx.Kind == FxKind.BoneSwing || fx.Kind == FxKind.LanceStep || fx.Kind == FxKind.BulwarkStep || fx.Kind == FxKind.NunStep || fx.Kind == FxKind.NodStep || fx.Kind == FxKind.VgStep || fx.Kind == FxKind.KatanaDash || fx.Kind == FxKind.BlastCut || fx.Kind == FxKind.HalberdStep || fx.Kind == FxKind.TessenStep)
+                        if (fx.Kind == FxKind.Slash || fx.Kind == FxKind.Jab || fx.Kind == FxKind.HammerSwing || fx.Kind == FxKind.Claw || fx.Kind == FxKind.RootLash || fx.Kind == FxKind.TwinStep || fx.Kind == FxKind.CenserStep || fx.Kind == FxKind.StaffStep || fx.Kind == FxKind.BoneSwing || fx.Kind == FxKind.LanceStep || fx.Kind == FxKind.BulwarkStep || fx.Kind == FxKind.NunStep || fx.Kind == FxKind.NodStep || fx.Kind == FxKind.VgStep || fx.Kind == FxKind.KatanaDash || fx.Kind == FxKind.BlastCut || fx.Kind == FxKind.HalberdStep || fx.Kind == FxKind.TessenStep)
                             far = Math.Max(far, fx.Pos2.DistanceTo(fx.Pos));
                         else if (fx.Kind == FxKind.FlakBurst && w.Id == WeaponId.FlakCannon)
                             far = Math.Max(far, fx.Pos.DistanceTo(new V2(120f, 450f)) + fx.Radius);  // (each skip is a shot of its own: to the far edge of the last burst)

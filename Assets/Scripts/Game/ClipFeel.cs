@@ -31,7 +31,7 @@ namespace Arena
             switch (w)
             {
                 case WeaponId.BulwarkBarrier: case WeaponId.BurstSmg: case WeaponId.DoubleBarrel: case WeaponId.FlakCannon: case WeaponId.GrenadeLauncher: case WeaponId.Kusarigama: case WeaponId.OutOfAmmo:
-                case WeaponId.RadiantOrb: case WeaponId.RiotRepeater: case WeaponId.Scattergun: case WeaponId.TwinPistols: case WeaponId.TwinRifle:
+                case WeaponId.RadiantOrb: case WeaponId.RiotRepeater: case WeaponId.Scattergun: case WeaponId.TwinPistols: case WeaponId.TwinRifle: case WeaponId.Warhammer:
                     return true;
             }
             return false;
@@ -132,7 +132,7 @@ namespace Arena
 
         // --- The weapons: what each move does ------------------------------------------------------------------------------------
 
-        /// FxKind.MeleeHit, your own: a hit of the Kusarigama's or the Bulwark Barrier's. False: another weapon's (MeleeWeightFeel).
+        /// FxKind.MeleeHit, your own: a hit of the Kusarigama's, the Bulwark Barrier's or the Warhammer's. False: another weapon's (MeleeWeightFeel).
         /// What strikes the floor rattles hit or not (KsFloor, BbSpiked), once: whichever comes first, the blow seen or the hit's word.
         bool ClipMelee()
         {
@@ -164,6 +164,8 @@ namespace Arena
                 }
                 return true;
             }
+            if (me.Weapon.Id == WeaponId.Warhammer)
+                return true;  // (with its own effects: ClipEffect)
             return false;
         }
 
@@ -221,6 +223,22 @@ namespace Arena
                 case FxKind.BulwarkRepulse:
                     if (Mathf.FloorToInt(fx.Radius / 1000f + 0.0001f) == game.MyId)
                         ClipBlow(0.09f, 9f);
+                    return;
+                case FxKind.HammerSwingHit:
+                    if ((int)fx.Pos2.X != game.MyId)
+                        return;
+                    switch (Mathf.RoundToInt(fx.Pos2.Y))
+                    {
+                        case 1: ClipBlow(0.018f, 2f); break;
+                        case 2: ClipBlow(0.07f, 5f); break;
+                        case 3: break;  // (with the Slam itself, below)
+                        case Game.HamBat: ClipBlow(0.15f, 9f); break;
+                        default: ClipBlow(0.012f, 3.5f); break;  // the ball going through somebody
+                    }
+                    return;
+                case FxKind.Jab:
+                    if (IsHammerSlam(fx) && me.Weapon != null && me.Weapon.Id == WeaponId.Warhammer && me.Pos.DistanceTo(fx.Pos) < 44f)
+                        FloorBlow(0.12f, 13f);  // your own Slam
                     return;
                 case FxKind.SmgPop:
                     SgEffect(fx);  // the Burst SMG's (SmgMoves.cs)

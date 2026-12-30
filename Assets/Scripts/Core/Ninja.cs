@@ -995,8 +995,8 @@ namespace Arena
                 return;  // the Nunchaku's guard switch (Nunchaku.cs)
             if (LocalVowguard(me, aimAt, pressed, dt))
                 return;  // the Vowguard's stance switch and its dashes (Vowguard.cs)
-            if (LocalHammerStance(me, aimAt, pressed, dt))
-                return;  // the Warhammer's stance flip (HammerSwing.cs)
+            if (LocalHammer(me, aimAt, pressed, dt))
+                return;  // the Warhammer's Batter Up, and its steps moving you (Warhammer.cs)
             if (LocalNodachi(me, aimAt, pressed, dt))
                 return;  // the Nodachi's stance switch, Nagi's walk and Hiki-zuki's hop (Nodachi.cs)
             if (me.Weapon.Id == WeaponId.Kusarigama)  // Dragnet (Kusarigama.cs)
@@ -1361,9 +1361,9 @@ namespace Arena
                 HostVgSwitch(p);  // the Vowguard's Valor to Sanctuary and back (Vowguard.cs)
                 return;
             }
-            if (kind == WeaponAlt.HamStance)
+            if (kind == WeaponAlt.HamBatter)
             {
-                HostHammerStance(p);  // the Warhammer's Slam to Swing stance and back (HammerSwing.cs)
+                HostHammerBat(p);  // the Warhammer's Batter Up (Warhammer.cs)
                 return;
             }
             if (kind == WeaponAlt.NodStance)
@@ -1676,7 +1676,7 @@ namespace Arena
                 TickNeedlesInPlayer(p, dt);  // AcupunctureNeedles.cs
                 p.KunaiMarkT = Math.Max(0f, p.KunaiMarkT - dt);
                 TickKatana(p, dt);
-                TickHammerStance(p, dt);  // the Warhammer's stance flip (HammerSwing.cs)
+                TickHammer(p, dt);  // the Warhammer's Batter Up (Warhammer.cs)
                 p.ShoveCd = Math.Max(0f, p.ShoveCd - dt);
                 if (p.Downed || p.Weapon.Id != WeaponId.BoStaff)
                     p.BoStep = 0;  // (a downed or re-armed Ninja starts the chain over)

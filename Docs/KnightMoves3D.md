@@ -15,7 +15,7 @@ Status: **built** (Dec 2026). Drawing only: hits, reach, timing and damage are w
 | Censer | the Benediction hardly turned the body | whirled over the head, down to a knee |
 | Vowguard | every step was the sword pointing another way | 18 steps from two guards, the shield with moves of its own |
 | Rapier | every thrust was the same arm | en garde, a lunge, a low thrust, one over the top, the Riposte laid out flat |
-| Warhammer | a good raise, then a still body for the slam | bent back under the weight, a hop, the floor takes it, dragged back out; three Swing-stance steps |
+| Warhammer | a good raise, then a still body for the slam | Hammer and Nail and Batter Up, a clip each (`Docs/WarhammerRework.md`) |
 | Their trails | flat on the floor | the path of the weapon as drawn |
 | Twin Blades, Greatsword, Arc Knuckles | had moves, but the body was the mirror image of them: each weapon held by the wrong arm across the chest, the twist and the feet the wrong way | the body on the weapons' side |
 | 24 abilities and ultimates | the body did nothing (only Leap Slam rose) | a gesture each: a standard thrown overarm, a horn blown, a bell struck, a portcullis hauled, ... |

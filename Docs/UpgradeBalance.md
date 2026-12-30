@@ -17,7 +17,7 @@ cap, or 3 for uncapped cards), in three fights:
 The numbers are the **median gain over all 54 weapons**, with the 10th-90th percentile when the spread matters.
 
 Limits: enemies are pinned in place (so slows are worth nothing here and Homing only shows its cost), charge
-weapons release on a fixed timer (the Golem Staff, Warhammer and Mender's Bow read low), and there is no aim
+weapons release on a fixed timer (the Golem Staff and Mender's Bow read low), and there is no aim
 error. The Fuma Shuriken reads -100% against the boss (its loop misses a target that close); that's the
 test's geometry. Treat it as a guide, not the truth; the session recordings are the check.
 

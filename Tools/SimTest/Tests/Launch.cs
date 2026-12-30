@@ -109,16 +109,12 @@ static partial class Program
         };
         Action<Role, int> Wield = (role, slot) => { Clear(); me.Weapon = Defs.Weapon(role, Kit.Knight, slot); me.Combo = 0; me.ComboT = 0f; me.FireCd = 0f; Step(0.5f, false, false); };
         Wield(Role.Tank, 0);
-        a = Foe(EnemyType.Grunt, S + new V2(120f, 0f));
-        heavy = Foe(FirstEnemy(d => d.Heavy && !d.IsBoss), S + new V2(120f, 60f));
-        Step(0.1f, true, false);
-        float tap = Air(a, null, 0.6f, false);
-        a.Pos = S + new V2(120f, 0f);
-        Step(3f, true, false);
+        a = Foe(EnemyType.Grunt, S + new V2(95f, 0f));
+        heavy = Foe(FirstEnemy(d => d.Heavy && !d.IsBoss && d.Speed > 0f), S + new V2(40f, 100f));
         float hp0 = heavy.Hp;
-        float full = Air(a, null, 0.6f, false);
-        Check(me.Weapon.Id == WeaponId.Warhammer && tap == 0f && full == Game.LaunchAir && heavy.Hp < hp0 && !Game.Airborne(heavy),
-            "the Warhammer: a full charge throws them up, a tap doesn't, and a Heavy only takes the hit (" + tap + ", " + full + ")");
+        float hamTrip = Air(a, () => TwinBladesMotion.StepOf(me.Combo) == 2, 2f, true), hamUp = Air(a, () => TwinBladesMotion.StepOf(me.Combo) == 3, 2f, true);
+        Check(me.Weapon.Id == WeaponId.Warhammer && hamTrip == Game.HamTripAir && hamUp == Game.HamUpAir && heavy.Hp < hp0 && !Game.Airborne(heavy),
+            "the Warhammer: the Sweep trips them, the Upswing throws them up, and a Heavy only takes the hit (" + hamTrip + ", " + hamUp + ")");
 
         Wield(Role.Healer, 0);
         a = Foe(EnemyType.Grunt, S + new V2(95f, 0f));

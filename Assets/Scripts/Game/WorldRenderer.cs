@@ -257,8 +257,6 @@ namespace Arena
                     PvReliefWeapon(p);
                 if (p.Weapon.Id == WeaponId.MendersBow && p.DrawT > 0f && !p.Downed)
                     DrawBowDraw(p, p.Id == game.MyId, t);
-                else if (p.Weapon.Id == WeaponId.Warhammer && p.DrawT > 0f && !p.Downed)
-                    DrawHammerCharge(p, p.Id == game.MyId, t);
                 else if (p.Weapon.Id == WeaponId.GolemStaff && p.DrawT > 0f && !p.Downed)
                     DrawBoulderCharge(p, p.Id == game.MyId, t);
                 else if (p.Weapon.Id == WeaponId.ArcLightning && p.DrawT > 0f && !p.Downed)
@@ -1047,7 +1045,7 @@ namespace Arena
             PvReliefWeapon(p);
             if (!holoP) DrawCenser(p, t);  // the Censer held, swung and thrown (CenserLook.cs)
             if (!holoP) DrawBoneGuard(p, t);  // the Bone Guard's femur club held and swung (BoneGuardLook.cs)
-            if (!holoP) DrawHammerIdle(p, t);  // the Warhammer held at the ready (MeleeLooks.cs)
+            if (!holoP) DrawHammerIdle(p, t);  // the Warhammer (MeleeLooks.cs)
             PvCardAgain(p.Disp, p.Def.BodyR);
             DrawStunned(p, t);  // WardenLook.cs
             DrawRodSparks(p, t);  // Lightning Rod's arcs on the body (LightningRodLook.cs)

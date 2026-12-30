@@ -76,7 +76,7 @@ namespace Arena
             arcLocalCd = ballLobCd = bearRushLocalCd = bloodletLocalCd = bloomLocalCd = boltLocalCd = boneFuseLocalCd = 0f;
             bagLocalCd = bagSeen = bowCd = bumbleLocalCd = censerLocalCd = chainRodLocalCd = dumpLocalCd = fangLocalCd = supernovaLocalCd = 0f;
             forkLocalCd = ftLocalTapCd = fumaSwitchLocalCd = glLocalCd = golLocalCd = hammerSlamLocalCd = 0f;
-            hamSwitchLocalCd = hiveLocalCd = hookLocalCd = igniteLocalCd = katanaDashLocalCd = knuckleChainLocalCd = lanceLocalCd = 0f;
+            hamBatLocalCd = hiveLocalCd = hookLocalCd = igniteLocalCd = katanaDashLocalCd = knuckleChainLocalCd = lanceLocalCd = 0f;
             ffeLocalCd = neLocalCd = nodSwitchLocalCd = nunSwitchLocalCd = ofudaLocalCd = packLocalCd = pourLocalCd = 0f;
             rallyLocalCd = ravLocalCd = replantLocalCd = rivetLocalCd = sacrificeLocalCd = scatLocalCd = 0f;
             scatterLocalCd = staffBeamLocalCd = starSwitchLocalCd = starThrowLocalCd = stormLocalCd = tempestLocalCd = 0f;

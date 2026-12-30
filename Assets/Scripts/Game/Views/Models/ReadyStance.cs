@@ -30,9 +30,7 @@ namespace Arena
             [WeaponId.Greatsword] = new[] { St(14f, 5f, 27f, 10f, 2f, 21f, 16f) },        // raised, ahead
             [WeaponId.Nodachi] = new[] { St(3f, 14f, 22f, 12f, 3f, 23f),                  // Storm: trailing from the right hip
                                          St(14f, 4f, 26f, 8f, 5f, 21f) },                 // Guard: its point at their eyes
-            [WeaponId.Warhammer] = new[] { St(5f, 13f, 17f, 18f, -6f, 24f),               // Slam: across the body, its head up
-                                           St(12f, 1f, 24f, 9f, 14f, 21f),                // Swing: low at its right
-                                           St(9f, -1f, 21f, 9f, -14f, 21f) },             //        and at its left
+            [WeaponId.Warhammer] = new[] { St(5f, 13f, 17f, 18f, -6f, 24f) },             // across the body, its head up
             [WeaponId.StormHammer] = new[] { St(5f, 13f, 16f, 17f, -4f, 23f, 12f) },
             [WeaponId.GolemStaff] = StaffAtSide, [WeaponId.WyvernStaff] = StaffAtSide, [WeaponId.SpriteStaff] = StaffAtSide, [WeaponId.HoneybeeStaff] = StaffAtSide,
             [WeaponId.SpiritChalk] = StaffAtSide, [WeaponId.HiveCenser] = StaffAtSide, [WeaponId.Nimbus] = StaffAtSide,

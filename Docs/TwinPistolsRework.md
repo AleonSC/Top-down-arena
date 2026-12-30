@@ -1,6 +1,6 @@
 # Twin Pistols rework
 
-**Status: built** (protocol 656): **Juggler** (Fire) and **Downpour** (Alt), the owner's picks from https://claude.ai/artifact/TT5292PrWLWPP76e8Zz29r. The other options below are kept as offered, not built.
+**Status: built** (protocol 657): **Juggler** (Fire) and **Downpour** (Alt), the owner's picks from https://claude.ai/artifact/TT5292PrWLWPP76e8Zz29r. The other options below are kept as offered, not built.
 
 ## Built
 

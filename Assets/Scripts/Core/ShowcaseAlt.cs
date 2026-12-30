@@ -112,6 +112,7 @@ namespace Arena
             { WeaponId.HoneybeeStaff, (g, me, t, dt) => Hold(t, 6f, 1.5f, 2f) },
             { WeaponId.TwinTessen, (g, me, t, dt) => Hold(t, 10f, 1.5f, 1.2f) },  // the Kamikaze Gust: held back, let go (9 s cooldown)
             // --- Knight ---
+            { WeaponId.Warhammer, (g, me, t, dt) => Tap(t, dt, 6.5f, 1.5f) },      // Batter Up (6 s cooldown)
             { WeaponId.Lance, (g, me, t, dt) => Tap(t, dt, 4.5f, 1.5f) },           // Hook & Haul (4 s cooldown)
             // The Lightbringer: the Sunlance through a teammate (stand-ins are there for it), with the light gauge filled.
             { WeaponId.Lightbringer, (g, me, t, dt) => Fill(Tap(t, dt, 3f, 1.5f), () => { if (me.Light < Game.LanceNeed) me.Light = Game.LanceNeed; }) },
