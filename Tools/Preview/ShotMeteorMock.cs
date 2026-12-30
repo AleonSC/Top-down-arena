@@ -1,7 +1,7 @@
 using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Reflection; using Arena; using UnityEngine;
 // METEORMOCK=<look>[,<every>] (GPU=1 VIEW=3d; meteormock.sh runs it): reworks of the Elementalist's Meteor acted out by the real figure and enemies in the real arena, with the game's
 // 3D draw code and its Blender rock (Docs/MeteorRework.md says what each is). A mockup: no rules are played. Looks: now (the game's own drawing), grow, core, skip, roll.
-// The game has none of it: meteormock.sh compiles copies of WorldRenderer.cs and SpellMoves.cs that call DrawMeteorMock and MmPlay. The small helpers (Ro...) are ShotOrbMock.cs's.
+// The game has only grow (Core/Meteor.cs, Game/MeteorLook.cs), and now is that: meteormock.sh compiles copies of WorldRenderer.cs and SpellMoves.cs that call DrawMeteorMock and MmPlay. The small helpers (Ro...) are ShotOrbMock.cs's.
 namespace Arena {
   public partial class ArenaApp {
     public static string mmLook; public static float mmT; public static V2 mmHome; static KtClip mmClip;

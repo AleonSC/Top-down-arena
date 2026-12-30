@@ -1,6 +1,13 @@
 # Meteor rework
 
-**Status: mockups, waiting for the owner's pick** on the [pick page](https://claude.ai/artifact/GfhroAFoqZYhLFPHe8Prem). Nothing is built. Clips: `Tools/Preview/meteormock.sh` (`ShotMeteorMock.cs`).
+**Status: built** (protocol 658): the owner picked **Big One** (`grow`) on the [pick page](https://claude.ai/artifact/GfhroAFoqZYhLFPHe8Prem). Rules `Core/Meteor.cs`, look `Game/MeteorLook.cs`, tests `run.sh 1 1 meteor`; see it with `CASTCAM=150 CASTZOOM=1.7 CASTHOLD=1.7 CASTTO=4.6 Tools/Preview/cast.sh big a:Meteor`. The four mockups: `Tools/Preview/meteormock.sh` (`ShotMeteorMock.cs`).
+
+## Built
+
+- Hold: it grows for 1.5 s (90 in 80 px to 300 in 170 px), follows the cursor within 420 px (520 px/s, 240 when full) and drags light enemies up to 50 px past its reach in (30 px/s, 130 when full). You walk at half speed and can still shoot, dodge and parry.
+- Let go: it lands 0.3 s later (a tap: 0.45 s). Brittle first, then the damage, then light enemies are thrown. It drops by itself after 4 s, or when you go down.
+- 12 s cooldown from the press. Mastery 5: only a full one leaves burning ground (100 px, 3 s). Cataclysm: +50% damage and +30% reach a card, as before.
+- No aim ghost: the rock over the cursor is its own. Bots hold it until it's full, or let go early in danger.
 
 ## Before
 

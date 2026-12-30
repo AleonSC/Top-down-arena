@@ -251,11 +251,13 @@ namespace Arena
             foreach (var z in game.Zones.Values)
             {
                 float fade = Mathf.Clamp01(z.T / 0.6f);  // gone in its last moments
-                if (z.Kind == ZoneKind.FlameWall || (z.Kind == ZoneKind.Meteor && z.Embers && z.T < z.Duration * 0.5f))
+                if (z.Kind == ZoneKind.FlameWall)
                 {
                     float flick = 0.85f + 0.1f * Mathf.Sin(t * 17f + z.Id) + 0.05f * Mathf.Sin(t * 31f + z.Id * 2.3f);
                     AddLight(z.Pos, z.Radius * 1.5f + 90f, FireLightA * flick * fade, FireLight);
                 }
+                else if (z.Kind == ZoneKind.Meteor)  // the rock over the floor, brighter as it grows
+                    AddLight(z.Pos, z.Radius * 1.6f + 80f, FireLightA * (0.45f + 0.55f * z.Marched) * (0.9f + 0.1f * Mathf.Sin(t * 19f + z.Id)), FireLight);
                 else if (z.Kind == ZoneKind.ShockGrenade || z.Kind == ZoneKind.TelekineticCrush)
                 {
                     float crackle = 0.7f + 0.3f * Mathf.Abs(Mathf.Sin(t * 23f + z.Id * 1.7f));
