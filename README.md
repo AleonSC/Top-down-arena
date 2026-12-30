@@ -2090,7 +2090,7 @@ instead; Boss Hunts and runs saved before the Campaign use the open arena). Desi
 
     - **Turning one on**: it goes up sealed and opens as the next wave starts, with **15 guards** inside (lamps round its machine count them). Clear them and the machine starts: buff and downside turn on together, for everyone, everywhere, until the map resets. Mini-boss, Shrine and vendor rooms open at once.
     - **Copies stack in full**: three Foundries are +60% damage and 24% more damage taken. Once one is on, every pick and the shop offer a copy of a room you have. The HUD's **ROOMS** row shows what's on.
-    - **Where they come from**: a **starting pick** (one of two; always a Relic Room), a **wave pick** every five waves (one of two; a map's first always has a Mini-boss Room), wave drops, Room chests, the shop room and the boss pick (always a Relic Room).
+    - **Where they come from**: a **starting pick** (one of two; always a Relic Room), a **wave pick** every five waves (one of two; a map's first always has a Mini-boss Room), Room chests, the shop room and the boss pick (always a Relic Room).
     - **Placing**: free, on the build screen's **Rooms** tool: pick one from your hand, point at a glowing door spot, **R** turns it, click. The screen shows the map's cells (**7 / 12**). **SCRAP IT** turns a card into vectors.
     - **Quick Play** keeps its map after a boss, so each boss beaten adds 4 cells. A kept buff room (KEEP ONE ROOM) stays on with no new fight.
   - **Build map** (Grid): the core is drawn as one room; a faint lattice of cells fades out from the map; a piece you place slides in from a cell out and slams into the wall (a flash, the wall pulsing gold, sparks at the door). The Constructables tab lists **Teleporter** and traps only while you own one; there is **no Open wall** in a Grid run.
@@ -2246,8 +2246,8 @@ instead; Boss Hunts and runs saved before the Campaign use the open arena). Desi
   pedestals. While the shop is open, buy **any weapon mod** for vectors: **60** for your first stack of a mod, **100** the second,
   **160** the third (3 stacks at most, as before; a maxed one greys out). With chests, it is the only place to get weapon mods (Docs/CardKinds.md).
   Its **buildables** (Teleporter pair 60, Turret 48, Landmine 32, Slow field 36) each grey out once your stash of it is full (5).
-  Its card comes like the other service cards: wave drops, chests and the boss card pick.
-- **Medic**: a tiny rose room from its service card (wave drops, chests, the boss pick) or a mystery door, with a
+  Its card comes like the other service cards: card picks, chests and the shop room.
+- **Medic**: a tiny rose room from its service card (card picks, chests, the shop room) or a mystery door, with a
   **Full heal** (40) and a **Revive token** (120; one at a time) on its pedestals. It is the only room shop that sells them (the Bazaar's shop, which has no rooms, still does).
 - **Breaches**: a rare event: on wave 5 and every 8th wave after it (13, 21, 29, ...), once the first room is built, enemies come in through **breaches** in the outer wall: a stretch of wall cracks open
   and a **red holographic barrier** stands in the gap (you can't go out through it; red chevrons on the floor point where they come

@@ -130,7 +130,6 @@ namespace Arena
             bool boss = BossNow;
             if (boss && IsHost && ModeRules.RunEvents && !BossCardPicks)  // (with room cards the boss's card pick offers kits instead)
                 GrantRoomToken(Expansion.FloorToken(expandSeed, Wave, Expanded, RoomTokens));
-            DropWaveCards(boss);  // Pieces.cs
             foreach (var p in Players.Values)
             {
                 if (boss)
