@@ -75,8 +75,8 @@ namespace Arena
             { WeaponId.TwinPistols, (g, me, t, dt) => Tap(t, dt, 8.5f, 1.2f) },     // Downpour (8 s cooldown), then the walk back
             { WeaponId.Revolver, (g, me, t, dt) => Tap(t, dt, 2.5f, 1.5f) },        // the Pistol Whip (2 s cooldown)
             { WeaponId.MendersBow, (g, me, t, dt) => Tap(t, dt, 3.5f, 1.5f) },      // Scatter (3 s cooldown)
-            // The Repulsion Cannon: Undertow pulls them in while held, with the meter full.
-            { WeaponId.RepulsionCannon, (g, me, t, dt) => Fill(Hold(t, 6f, 1.5f, 1.8f), () => { me.RepelMeterF = Game.RepelMeterMax; me.RepelMeter = (byte)Game.RepelMeterMax; }) },
+            // The Air Cannon: Undertow pulls them in while held, with the meter full.
+            { WeaponId.AirCannon, (g, me, t, dt) => Fill(Hold(t, 6f, 1.5f, 1.8f), () => { me.RepelMeterF = Game.RepelMeterMax; me.RepelMeter = (byte)Game.RepelMeterMax; }) },
             // The Double Barrel: Both Barrels.
             { WeaponId.DoubleBarrel, (g, me, t, dt) => Tap(t, dt, DoubleEvery, DoubleAt) },
             { WeaponId.BurstSmg, (g, me, t, dt) => Tap(t, dt, 7.5f, 1.5f) },        // Mag Dump (7 s cooldown)

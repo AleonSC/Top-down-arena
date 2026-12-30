@@ -1014,7 +1014,7 @@ namespace Arena
                 }
                 return;
             }
-            if ((me.Weapon.Id == WeaponId.RepulsionCannon || me.Weapon.Id == WeaponId.BloodLash) && (pressed || released))  // the Repulsion Cannon's Undertow and the Blood Lash's Martyr's Leash: held, so both edges go to the host (Repulsion.cs, BloodLash.cs)
+            if ((me.Weapon.Id == WeaponId.AirCannon || me.Weapon.Id == WeaponId.BloodLash) && (pressed || released))  // the Air Cannon's Undertow and the Blood Lash's Martyr's Leash: held, so both edges go to the host (AirCannon.cs, BloodLash.cs)
             {
                 byte pullKind = pressed ? WeaponAlt.PullOn : WeaponAlt.PullOff;
                 if (IsHost)
@@ -1295,7 +1295,7 @@ namespace Arena
                 if (w.Id == WeaponId.BloodLash)
                     HostLeash(p, kind == WeaponAlt.PullOn);  // Martyr's Leash (BloodLash.cs)
                 else
-                    HostRepelPull(p, kind == WeaponAlt.PullOn);  // (Repulsion.cs)
+                    HostRepelPull(p, kind == WeaponAlt.PullOn);  // (AirCannon.cs)
                 return;
             }
             if (kind == WeaponAlt.KatanaDash)

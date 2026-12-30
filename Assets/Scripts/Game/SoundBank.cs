@@ -631,7 +631,7 @@ namespace Arena
             Set(Sfx.SpellFrost, Tone(0.18f, Osc.Triangle, 1800f, 2600f, 0.16f, noise: 0.15f), 0.08f);
             Set(Sfx.SpellZap, Tone(0.12f, Osc.Saw, 900f, 300f, 0.2f, noise: 0.3f, lowpass: 0.6f), 0.07f);
             Set(Sfx.SpellArcane, Tone(0.2f, Osc.Sine, 500f, 1100f, 0.2f, attack: 0.01f), 0.06f);
-            // The Repulsion Cannon: a compressed-air thump with a crack on the front, a rush of air through the cone, and a short room tail.
+            // The Air Cannon: a compressed-air thump with a crack on the front, a rush of air through the cone, and a short room tail.
             {
                 var dry = Mix(
                     Tone(0.03f, Osc.Sine, 2600f, 800f, 0.55f, noise: 1f, lowpass: 0.85f, attack: 0.0005f, decay: 3f),                       // the crack
@@ -645,7 +645,7 @@ namespace Arena
                     all[i] = (i < dry.Length ? dry[i] : 0f) + (i < wet.Length ? wet[i] * 0.7f : 0f);
                 Set(Sfx.ShotRepulse, Finish(all, 0.6f), 0.1f);
             }
-            // The Undertow (the Repulsion Cannon's Alt pull): the blast run backwards. The start is an inhale, air rushing in and rising
+            // The Undertow (the Air Cannon's Alt pull): the blast run backwards. The start is an inhale, air rushing in and rising
             // to the muzzle with a vacuum motor spinning up under it; the hum is that motor and a swirl of air, made to overlap itself as
             // it's repeated (RepelHumEvery); letting go is a soft cork-like pop and a sigh of air.
             {

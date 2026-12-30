@@ -141,7 +141,7 @@ namespace Arena
             var st = CshOf(p);
             float now = st.Clock, down = st.Up ? 99f : now - st.DownAt;
             bool broken = st.Broken && !st.Up;
-            if (!broken && down < 99f && down > CshDownTime)
+            if (!broken && !st.Up && down > CshDownTime)
                 return false;
             var s = new CshAt
             {

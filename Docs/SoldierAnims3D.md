@@ -7,7 +7,7 @@ Status: **built** (Dec 2026), as the owner picked on [Soldier animations](https:
 |---|---|
 | Standing by | Patrol carry: the gun slung low across the body, the head looking about |
 | Running, not shooting | Port arms: the gun up across the chest, the shoulders swinging against the hips |
-| Shooting | Rifleman: side on, the stock in the shoulder, the cheek on it. The Repulsion Cannon has no stock: on the hip. The Scattergun, Flak Cannon and Riot Repeater have moves of their own |
+| Shooting | Rifleman: side on, the stock in the shoulder, the cheek on it. The Air Cannon has no stock: on the hip. The Scattergun, Flak Cannon and Riot Repeater have moves of their own |
 | Moving while shooting | Glide: short, low, quick steps (`WalkMotion.Glide`), whatever the gun |
 | Recoil | Heavy: the muzzle climbs, the shoulder goes back, the knees give, each gun by its own weight (`SdHard`) |
 | Revolver | The duellist: side on, one straight arm, the other hand behind |

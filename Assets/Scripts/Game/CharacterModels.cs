@@ -615,7 +615,7 @@ namespace Arena
             MarkFlatTip(p, MW(31f, -1.5f));
         }
 
-        void DrawHeldRepulsionCannon(Player p, float t, int hold)
+        void DrawHeldAirCannon(Player p, float t, int hold)
         {
             MRect(-4f, -3f, 10f, 6f, MDark); MPoly(Hx(0x3d6b5a), 6f, 0f, 6f, -4f, 22f, -11f, 22f, 11f, 6f, 4f);
             for (int i = 0; i < 3; i++) MArc(10f, 0f, 6f + i * 4f, -0.85f, 0.85f, 1.5f, Hx(0x9dffcf));

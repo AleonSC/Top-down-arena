@@ -18,7 +18,7 @@ namespace Arena
     ///     chained enemy is taunted, held (its chain doesn't fade) and dragged back in if it's farther than LeashLength; LeashShare
     ///     of each hit you take is taken off and runs down the chains into them, LeashReturn times over, split by their links.
     ///     LeashCooldown s after it ends before it can start again. Your game sends Msg.WeaponDash (WeaponAlt.PullOn on press,
-    ///     WeaponAlt.PullOff on release, the Repulsion Cannon's kinds); the host does the rest (TickBloodLash).
+    ///     WeaponAlt.PullOff on release, the Air Cannon's kinds); the host does the rest (TickBloodLash).
     public partial class Game
     {
         public const float LashChainWindow = 0.8f;

@@ -63,7 +63,7 @@ namespace Arena
             L(WeaponId.RiotRepeater, new WeaponLook { Held = (a, p, t, hold) => a.DrawHeldRiotRepeater(p, t, hold),
                                                       Hold = 1, HoldOffX = 14f,
                                                       TankShot = (a, o, s, g) => a.RiotRepeaterShot(o, s, g), TankPose = (ArenaApp a, Player p, float age, ref ArenaApp.TankGunPoseOut o) => a.RiotRepeaterPose(p, age, ref o) });
-            L(WeaponId.RepulsionCannon, new WeaponLook { Held = (a, p, t, hold) => a.DrawHeldRepulsionCannon(p, t, hold),
+            L(WeaponId.AirCannon, new WeaponLook { Held = (a, p, t, hold) => a.DrawHeldAirCannon(p, t, hold),
                                                          Hold = 1, HoldOffX = 8f });
             L(WeaponId.Revolver, new WeaponLook { Held = (a, p, t, hold) => a.DrawHeldRevolver(p, t, hold) });
             L(WeaponId.MendersBow, new WeaponLook { Held = (a, p, t, hold) => a.DrawHeldMendersBow(p, t, hold),

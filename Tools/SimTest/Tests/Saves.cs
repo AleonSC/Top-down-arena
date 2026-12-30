@@ -48,6 +48,8 @@ static partial class Program
             Check(OldNames.Enemy("Boss") == "Warden" && OldNames.Enemy("TwinA:20") == "ReaperOfDusk:20" && OldNames.Enemy("Grunt") == "Grunt"
                 && OldNames.Ability("BloodBoil") == "BloodBoil" && OldNames.Ability("Nova") == "Starburst" && OldNames.Ability("Grenade") == "Airstrike" && OldNames.Ability("Meteor") == "Meteor",
                 "old code names (Boss, TwinA, Nova, ...) map to the renamed ids, and a current id (BloodBoil) stays itself");
+            Check(RunSave.WeaponSlotOf(Role.Healer, Kit.Soldier, "RepulsionCannon", 3) == 0 && OldNames.Weapon("Repulsion Cannon") == "Air Cannon" && OldNames.Weapon("Revolver") == "Revolver",
+                "a loadout saved with the Repulsion Cannon loads with the Air Cannon");
             Check(RunSave.Parse("not a save") == null && RunSave.Parse("") == null, "a file that isn't a save isn't read as one");
             Check(OldNames.Upgrade("Nova") == "Starburst" && OldNames.Upgrade("Lifeline") == "Red Thread" && OldNames.Upgrade("Stormcaller") == "Forked Thunder"
                 && OldNames.Upgrade("Extra Use: Q") == "Extra Use: 2nd Ability" && OldNames.Upgrade("Barrage") == "Barrage" && OldNames.Ability("Nova") == "Starburst"

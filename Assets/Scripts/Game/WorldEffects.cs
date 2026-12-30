@@ -420,7 +420,7 @@ namespace Arena
 
         /// A parry shield breaking: cracks flash across it, then it bursts into jagged pieces with sparks.
         /// The pieces come from a generator seeded by where it broke, so everyone sees the same burst.
-        /// The Repulsion Cannon's blast: a cone of air that flashes, then pressure waves rolling out to its reach,
+        /// The Air Cannon's blast: a cone of air that flashes, then pressure waves rolling out to its reach,
         /// with streaks flying along it. Pos is the gun, Pos2 the reach along the aim, Radius half the cone.
         static readonly Rgba KnockDust = new Rgba(0.78f, 0.72f, 0.62f);
 
@@ -482,7 +482,7 @@ namespace Arena
         {
             if (fxOn)
             {
-                DrawRepulseBlast(fx, f);  // the cannon blast (RepulseLook.cs); with Visual effects off, the plain cone below
+                DrawRepulseBlast(fx, f);  // the cannon blast (AirCannonLook.cs); with Visual effects off, the plain cone below
                 return;
             }
             f = Mathf.Min(1f, f * (Game.RepulseFxTime / 0.35f));  // (the effect lives longer now, for the smoke; this look keeps its timing)

@@ -73,7 +73,7 @@ static partial class Program
         V2 center = new V2(Game.Width / 2f, Game.Height / 2f);
         var weapons = new[]
         {
-            WeaponId.Scattergun, WeaponId.FlakCannon, WeaponId.RiotRepeater, WeaponId.TwinRifle, WeaponId.Revolver, WeaponId.RepulsionCannon,
+            WeaponId.Scattergun, WeaponId.FlakCannon, WeaponId.RiotRepeater, WeaponId.TwinRifle, WeaponId.Revolver, WeaponId.AirCannon,
             WeaponId.FrostLance, WeaponId.StormHammer, WeaponId.Nimbus, WeaponId.ArcLightning, WeaponId.BoneGuard,
             WeaponId.Lance, WeaponId.Quarterstaff, WeaponId.Lightbringer, WeaponId.Censer, WeaponId.TwinBlades, WeaponId.Greatsword, WeaponId.Rapier,
             WeaponId.Kusarigama, WeaponId.BoStaff, WeaponId.FumaShuriken, WeaponId.Katana, WeaponId.DragonFangKunai,

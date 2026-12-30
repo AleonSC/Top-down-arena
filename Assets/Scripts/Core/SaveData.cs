@@ -476,6 +476,7 @@ namespace Arena
         /// The slot of the weapon saved by this name for this class, or `fallback` (the saved slot) when it has none by that name.
         internal static int WeaponSlotOf(Role role, Kit kit, string name, int fallback)
         {
+            name = OldNames.Weapon(name);
             for (int i = 0; i < Defs.WeaponLimit(role, kit); i++)
                 if (WeaponName(role, kit, i) == name)
                     return i;

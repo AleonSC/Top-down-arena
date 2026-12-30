@@ -74,13 +74,24 @@ def launcher():
     return dict(GrenadeLauncher=q, GrenadeDrum=d)
 
 
-def repulsion():
+def air_cannon():
     q = pistol_grip(POLY, 4.8, 1.1); q.add(side([(-5.6, 0.0), (-6.4, 2.4), (-5.2, 4.8), (3.0, 5.2), (3.6, 4.0), (3.6, 0.2), (1, -0.5)], 4.6, TEALM, 0.7), box((-1.4, 0, 5.1), (2.2, 1.1, 0.5), GUNDK, 0.25))
     q.add(turned([(3.0, 2.6, GUNDK), (3.6, 3.3, TEALDK), (8.6, 3.6), (9.2, 3.2)], 16, (0, 0, 2.2))); prof = [(9.0, 3.3, TEALM), (11.0, 4.2), (13.6, 5.7), (16.0, 7.4), (18.0, 8.7), (18.6, 8.8, TEALLT), (18.6, 8.2, TEALDK), (16.2, 6.7, CARD), (13.0, 4.6), (10.0, 2.6), (9.6, 0.05, VOID)]; q.add(turned(prof, 26, (0, 0, 2.2), cap1=False))
     for a in ang(R(8, 5)): d = np.array([0, math.cos(a), math.sin(a)]); q.add(tube([d * (r + 0.1) + (x, 0, 2.2) for x, r in ((8.8, 3.4), (11.0, 4.2), (13.6, 5.7), (16.0, 7.4), (18.3, 8.8))], [0.5, 0.45, 0.45, 0.4, 0.35], TEALLT, 5))
     for s in (-1, 1): q.add(tube(smooth_path([(-3.6, s * 2.4, 3.6), (0.5, s * 3.7, 3.4), (4.5, s * 3.5, 2.8), (8.4, s * 3.6, 2.6)], R(9, 5)), 0.5, RUBBER, 6), cabochon((-3.0, s * 2.35, 2.2), (0, s, 0), 1.0, MINT, GUNLT, 0.6), box((0.6, s * 2.36, 2.2), (1.5, 0.12, 0.9), GUNDK, 0.1), *[box((-0.3 + 0.9 * i, s * 2.45, 2.2), (0.24, 0.1, 0.55), MINT) for i in range(3)])
     q.add(side([(5.0, -1.0), (8.6, -1.0), (8.2, -5.0), (6.2, -5.0)], 2.2, RUBBER, 0.4))
-    g = Part().add(*[hoop((x, 0, 2.2), X, r, 0.34, MINT, 26, 5) for x, r in ((11.2, 3.5), (13.8, 5.1), (16.6, 7.05))], ball((10.6, 0, 2.2), (0.8, 1.7, 1.7), MINT, 10, 6)); return dict(RepulsionCannon=q, RepulsionGlow=g)
+    g = Part().add(*[hoop((x, 0, 2.2), X, r, 0.34, MINT, 26, 5) for x, r in ((11.2, 3.5), (13.8, 5.1), (16.6, 7.05))], ball((10.6, 0, 2.2), (0.8, 1.7, 1.7), MINT, 10, 6)); 
+    # Undertow, the suction (its Alt): a fan that comes up the bell, and eight vanes round its rim that flip from its outside to a wide mouth (GunsBlender.cs GnSuction). Both round their own axis.
+    f = turned([(-1.6, 1.5, GUNDK), (0.4, 1.7, TEALLT), (1.6, 1.25), (2.6, 0.5, MINT), (2.9, 0.05)], 14)
+    for a in ang(7):
+        d = np.array([0, math.cos(a), math.sin(a)]); e = np.array([0, -math.sin(a), math.cos(a)]); n = R(6, 3); st = []
+        for i in range(n + 1):  # (each blade twists flatter and sweeps back as it goes out)
+            t = i / n; r = 1.2 + 5.2 * t; w = 1.0 + 1.15 * math.sin(pi * (0.18 + 0.72 * t)); q0 = 0.95 - 0.5 * t; sw = d * math.cos(0.5 * t * t) + e * math.sin(0.5 * t * t); al = np.array([math.sin(q0), 0, 0]) + np.cross((1, 0, 0), sw) * math.cos(q0); up = np.cross(sw, al)
+            st.append(np.array([sw * r + al * w, sw * r + up * 0.17, sw * r - al * w, sw * r - up * 0.17]))
+        f.add(skin(st, STEEL))
+    f.add(hoop((0, 0, 0), X, 6.4, 0.3, on(MINT, 0.3), 26, 5))
+    v = flat([(-0.3, -2.0), (-0.3, 2.0), (4.6, 1.55), (6.6, 0.75), (7.2, 0.0), (6.6, -0.75), (4.6, -1.55)], 0.55, TEALLT, 0.14); v.add(tube([(0, -2.3, 0), (0, 2.3, 0)], 0.5, GUNDK, 7), *[flat([(1.0, -0.42), (1.0, 0.42), (5.4, 0.2), (5.4, -0.2)], 0.16, on(MINT, 0.4), 0, z) for z in (-0.36, 0.36)], *[flat([(0.6, y - 0.16), (0.6, y + 0.16), (4.4, y * 0.78 + 0.16), (4.4, y * 0.78 - 0.16)], 0.2, TEALDK, 0, z) for y in (-1.25, 1.25) for z in (-0.34, 0.34)])
+    return dict(AirCannon=q, AirCannonGlow=g, AirCannonFan=f, AirCannonVane=v)
 
 
 def revolver():
@@ -239,5 +250,5 @@ def rocket_pod():
 
 def parts():
     r = dict(DoubleBarrel=double_barrel(), TwinRifle=twin_rifle(), Pistol=pistol(), SiegeCannon=siege(), SlugBreacher=breacher(), NanoSprayer=nano(), RocketPod=rocket_pod())
-    for f in (scattergun, flak, riot, launcher, repulsion, revolver, railgun, smg, bow, mech, ammo_knife, defib, railspike): r.update(f())
+    for f in (scattergun, flak, riot, launcher, air_cannon, revolver, railgun, smg, bow, mech, ammo_knife, defib, railspike): r.update(f())
     return r

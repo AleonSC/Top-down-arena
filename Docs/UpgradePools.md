@@ -262,7 +262,7 @@ Twin Rifle's Auto variant shares its card; Out of Ammo plays too differently and
 | Scattergun | Point Blank | The close-range double-damage zone reaches 30% farther, and its shove is 30% harder |
 | Flak Cannon | Wide Burst | Flak bursts are 25% wider, and Fire for Effect recharges 1 s sooner |
 | Riot Repeater | Crowd Control | Suppression builds 50% faster, and its rubber balls bounce to 1 more enemy |
-| Repulsion Cannon | Undertow Pump | The Undertow meter fills 30% faster, and the health orbs it knocks loose heal 30% more |
+| Air Cannon | Undertow Pump | The Undertow meter fills 30% faster, and the health orbs it knocks loose heal 30% more |
 | Revolver | Hot Lead | Reloads 25% faster, and the heavy last round deals triple instead of double |
 | Mender's Bow | Steady Draw | A full draw comes 20% sooner, and arrows pierce 1 more |
 | Twin Rifle (and Auto) | Kill Zone | The Twin Rifle fires 2 more bursts before it reloads, and reloads 30% faster; the Auto's crossfire hits for 1.75× instead of 1.5×, in a 40% wider zone |

@@ -1579,26 +1579,26 @@ static partial class Shot {
     BossGateScene();  // GATE=<fill> [GATEIN=<players in>] [GATEAGE=<s>] (ShotBossGate.cs)
     RoomKitScene();  // KITTOAST=shop,FrozenLake,... [KITAGE=<s>] [KITHELD=<n>] (ShotRoomKit.cs)
     GL.Additive = false;  // a scene that drew the world ahead (its glow pass) leaves the stub's blend additive; the shot itself starts plain, as Unity does
-    // UNDERTOW=<meter>,<s held>: the Repulsion Cannon's Undertow (Repulsion.cs, RepulseLook.cs): the meter at that much, then
+    // UNDERTOW=<meter>,<s held>: the Air Cannon's Undertow (AirCannon.cs, AirCannonLook.cs): the meter at that much, then
     // Alt held that long (0 = not pulling, just the meter) on a pack of grunts in the cone.
     if (Environment.GetEnvironmentVariable("UNDERTOW") != null) {
       var ci = System.Globalization.CultureInfo.InvariantCulture;
       var ut = Environment.GetEnvironmentVariable("UNDERTOW").Split(',');
-      var gm = host.Game; gm.Bot = false; gm.Bullets.Clear(); gm.Effects.Clear(); gm.Enemies.Clear();
+      var gm = host.Game; gm.Bot = false; gm.Bullets.Clear(); gm.Effects.Clear(); gm.Enemies.Clear(); gm.Minions.Clear(); gm.Zones.Clear(); float look = float.Parse(Environment.GetEnvironmentVariable("UNDERAIM") ?? "0", ci) * MathX.Pi / 180f;
       me.Role = Role.Healer; me.Kit = Kit.Soldier; me.Def = Defs.Get(Role.Healer); me.Weapon = Defs.Weapon(Role.Healer, Kit.Soldier, 0); me.MaxHp = me.Hp = me.Def.Hp; foreach (var sl in me.Slots) sl.Id = AbilityId.None; foreach (var q0 in gm.Players.Values) { q0.AegisT = 0f; q0.UltT = 0f; }
-      V2 home = new V2(450f, 450f); me.Pos = me.Disp = home; me.Aim = 0f;
+      V2 home = new V2(450f, 450f); me.Pos = me.Disp = home; me.Aim = look;
       var spawnAt = typeof(Game).GetMethod("SpawnEnemyAt", BindingFlags.NonPublic | BindingFlags.Instance);
       foreach (var at0 in new[] { new V2(700f, 360f), new V2(680f, 430f), new V2(730f, 470f), new V2(660f, 520f), new V2(740f, 550f), new V2(620f, 330f) }) {
         var e = (Enemy)spawnAt.Invoke(gm, new object[] { EnemyType.Grunt, at0, 0f, 0, false }); e.Speed = 0f; e.FireT = 99f; e.SpawnT = 0f; e.MaxHp = e.Hp = 1e5f; }
       typeof(Game).GetMethod("SetRepelMeter", BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, new object[] { me, float.Parse(ut[0], ci) });
       float held = ut.Length > 1 ? float.Parse(ut[1], ci) : 0f;
-      V2 aimAt = home + new V2(300f, 0f);
+      V2 aimAt = home + V2.FromAngle(look) * 300f;
       var draw = typeof(ArenaApp).GetMethod("DrawWorld", f2);
       int frames = Math.Max(6, (int)Math.Round(held * 60f));
       for (int f = 0; f < frames; f++) {
-        me.Pos = me.Disp = home; me.Aim = 0f; Time.unscaledDeltaTime = 1f / 60f; Time.unscaledTime += 1f / 60f;
+        me.Pos = me.Disp = home; me.Aim = look; Time.unscaledDeltaTime = 1f / 60f; Time.unscaledTime += 1f / 60f;
         gm.FixedStep(1f / 60f, new PlayerInput { AimAt = aimAt, WeaponAction = held > 0f });
-        me.Disp = me.Pos; me.Aim = 0f; foreach (var e in gm.Enemies.Values) e.Disp = e.Pos; draw.Invoke(app, null);
+        me.Disp = me.Pos; me.Aim = look; foreach (var e in gm.Enemies.Values) e.Disp = e.Pos; draw.Invoke(app, null);
       }
       GL.Tris.Clear(); GUI.Log.Clear();
       foreach (var q in gm.Players.Values) q.Disp = q.Pos;
@@ -2874,7 +2874,7 @@ static partial class Shot {
       me.Aim = (target - me.Pos).Angle;
     }
     if (Environment.GetEnvironmentVariable("REPULSE") != null) {
-      // The Repulsion Cannon's blast REPULSE=<seconds> after the shot.
+      // The Air Cannon's blast REPULSE=<seconds> after the shot.
       float rt = float.Parse(Environment.GetEnvironmentVariable("REPULSE"));
       me.Pos = me.Disp = new V2(600f, 450f); me.Aim = -0.2f; host.Game.Bot = false;
       host.Game.Effects.Add(new Effect { Kind = FxKind.Repulse, Pos = me.Pos, Pos2 = me.Pos + V2.FromAngle(me.Aim) * 253f, Color = new Rgba(0.55f, 0.95f, 1f), Radius = 0.61f, Dur = Game.RepulseFxTime, T = rt });
@@ -3328,7 +3328,7 @@ static partial class Shot {
       for (int k = 0; k < 4; k++) { float a = -0.6f + k * 0.45f; sb.Invoke(host.Game, new object[] { Defs.ArrowShot, me.Pos + V2.FromAngle(a) * (60f + k * 30f), V2.FromAngle(a) * 900f, 0f, 1f, 40f, 1, false, 0f }); }
     }
     if (Environment.GetEnvironmentVariable("REPULSE") != null) {
-      // The Repulsion Cannon's blast at REPULSE=<0..1> of the way through, with tiny orbs knocked loose.
+      // The Air Cannon's blast at REPULSE=<0..1> of the way through, with tiny orbs knocked loose.
       float rf = float.Parse(Environment.GetEnvironmentVariable("REPULSE"));
       me.Weapon = Defs.Weapon(Role.Healer, Kit.Soldier, 0); host.Game.Bot = false; me.Pos = me.Disp = new V2(600f, 450f); me.Aim = 0f;
       host.Game.Effects.Clear();

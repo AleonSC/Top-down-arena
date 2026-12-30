@@ -21,8 +21,8 @@ namespace Arena
         public const byte Flourish = 16;          // Rapier: Flourish
         public const byte RapierOn = 17;          // Rapier: Riposte on
         public const byte RapierOff = 18;         // Rapier: Riposte off
-        public const byte PullOn = 19;            // Repulsion / Blood Lash: pull on
-        public const byte PullOff = 20;           // Repulsion / Blood Lash: pull off
+        public const byte PullOn = 19;            // Air Cannon / Blood Lash: pull on
+        public const byte PullOff = 20;           // Air Cannon / Blood Lash: pull off
         public const byte Double = 21;            // tank Alt (TankAlts.cs)
         public const byte Effect = 22;            // the Flak Cannon's Fire for Effect (FlakCannon.cs)
         public const byte FumaStance = 24;        // Fuma Shuriken: stance switch

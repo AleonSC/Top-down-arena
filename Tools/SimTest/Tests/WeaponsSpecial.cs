@@ -510,7 +510,7 @@ static partial class Program
         Console.WriteLine("  homing x3 on a Flak Cannon: blast {0:0} px ({1:0} normally), turn {2:0}, damage {3:0.0}", ball.Splash, Game.SkipRadius, ball.Homing, ball.Dmg / hp.Stats.DmgMult);
         Check(Math.Abs(ball.Splash - Game.SkipRadius * 1.75f) < 0.01f && ball.Homing == 0f && Math.Abs(ball.Dmg / hp.Stats.DmgMult - hp.Weapon.Damage * 0.85f) < 0.05f,
             "on area weapons Homing Rounds widen the blast (25% a stack) instead of bending shots, for the same damage cost");
-        // Cone weapons condense instead: Leech Tendrils, Chain Light and the Repulsion Cannon are 15% narrower and 10%
+        // Cone weapons condense instead: Leech Tendrils, Chain Light and the Air Cannon are 15% narrower and 10%
         // stronger a stack, so 3 stacks give 55% of the width and 130% of the damage. Tendrils: 70 -> 38.5 degrees, so
         // an enemy 30 degrees off your aim is grabbed normally but not with Homing.
         hp.Weapon = Defs.Weapon(Role.Tank, Kit.Hemomancer, 2);
@@ -534,14 +534,14 @@ static partial class Program
             };
             float cl0 = blast(WeaponId.ChainLight, 0f), cl3 = blast(WeaponId.ChainLight, homing);
             float half3 = Game.LightConeHalfFor(hp, 1);
-            float rp0 = blast(WeaponId.RepulsionCannon, 0f), rp3 = blast(WeaponId.RepulsionCannon, homing);
+            float rp0 = blast(WeaponId.AirCannon, 0f), rp3 = blast(WeaponId.AirCannon, homing);
             hp.Stats.Homing = homing; hp.Stats.CritChance = crit0;
             string card = Upgrades.DescFor(Upgrades.All[Array.FindIndex(Upgrades.All, u => u.Name == "Homing Rounds")], Defs.Weapons.First(w => w.Id == WeaponId.ChainLight));
-            Console.WriteLine("  homing x3, condensed cones: chain light {0:0.0} -> {1:0.0} ({2:0} degrees across), repulsion {3:0.0} -> {4:0.0}; card: {5}",
+            Console.WriteLine("  homing x3, condensed cones: chain light {0:0.0} -> {1:0.0} ({2:0} degrees across), air cannon {3:0.0} -> {4:0.0}; card: {5}",
                 cl0, cl3, 2f * half3 * 180f / MathX.Pi, rp0, rp3, card);
             Check(cl0 > 0f && Math.Abs(cl3 / cl0 - 1.3f) < 0.01f && Math.Abs(half3 - Game.LightConeHalf * 0.55f) < 0.001f && card.StartsWith("Chain Light: the cone of light 15% narrower"),
                 "Chain Light with Homing Rounds is a narrower cone that hits 30% harder at 3 stacks, and the card says so");
-            Check(rp0 > 0f && Math.Abs(rp3 / rp0 - 1.3f) < 0.01f, "the Repulsion Cannon with Homing Rounds is a narrower blast that hits 30% harder at 3 stacks");
+            Check(rp0 > 0f && Math.Abs(rp3 / rp0 - 1.3f) < 0.01f, "the Air Cannon with Homing Rounds is a narrower blast that hits 30% harder at 3 stacks");
         }
         hp.Weapon = Defs.Weapon(Role.Dps, Kit.Hemomancer, 1);
         var core = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Grunt, new V2(500f, 600f), 0f, 0, false });
@@ -703,7 +703,7 @@ static partial class Program
         // dropped for them (their splashes were cleared before they were spent), and some never applied mods at all.
         var res = new List<string>();
         bool modsRide = true;
-        foreach (var id in new[] { WeaponId.ChainLight, WeaponId.RepulsionCannon })
+        foreach (var id in new[] { WeaponId.ChainLight, WeaponId.AirCannon })
         {
             var dealt = new float[2];
             bool burned = false;
@@ -725,10 +725,10 @@ static partial class Program
                 dealt[pass] = (a1.MaxHp - a1.Hp) + (a2.MaxHp - a2.Hp);
             }
             res.Add(string.Format("{0} {1:+0}%{2}", Defs.WeaponOf(id).Name, (dealt[1] / Math.Max(1f, dealt[0]) - 1f) * 100f, burned ? " burning" : " NOT burning"));
-            modsRide &= burned && dealt[1] > dealt[0] * 1.03f;  // the Repulsion Cannon shoves enemies out of its own explosions, so it gains least
+            modsRide &= burned && dealt[1] > dealt[0] * 1.03f;  // the Air Cannon shoves enemies out of its own explosions, so it gains least
         }
         Console.WriteLine("  Explosive + Incendiary Rounds on non-bullet weapons: " + string.Join(", ", res));
-        Check(modsRide, "weapon mods (Explosive, Incendiary) apply to Chain Light and Repulsion Cannon hits");
+        Check(modsRide, "weapon mods (Explosive, Incendiary) apply to Chain Light and Air Cannon hits");
 
         // Ricochet on a weapon whose hits can't bounce (Chain Light's cone): a bounce bolt carries on to an enemy outside it.
         var outside = new float[2];
@@ -754,7 +754,7 @@ static partial class Program
         // Piercing Rounds on weapons without bullets that run out of pierce: each stack reaches 10% farther.
         var longer = new List<string>();
         bool allLonger = true;
-        foreach (var id in new[] { WeaponId.Flamethrower, WeaponId.FumaShuriken, WeaponId.RepulsionCannon, WeaponId.RadiantOrb,
+        foreach (var id in new[] { WeaponId.Flamethrower, WeaponId.FumaShuriken, WeaponId.AirCannon, WeaponId.RadiantOrb,
             WeaponId.ChainLight, WeaponId.SpiritFan, WeaponId.Ofuda, WeaponId.ArcLightning, WeaponId.WispLantern, WeaponId.ImpCaller })
         {
             me.Weapon = Defs.Weapons.First(w => w.Id == id);

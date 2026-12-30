@@ -533,14 +533,14 @@ namespace Arena
                         case "xp": p.Xp = Math.Max(0, long.Parse(f[0], System.Globalization.CultureInfo.InvariantCulture)); break;
                         case "devall": p.DevAllUnlocked = RunSave.I(f[0]) != 0; break;
                         case "cores": p.Cores = Math.Max(0, RunSave.I(f[0])); break;
-                        case "variant": p.VariantTiers[UnDash(f[0]).Replace('_', ' ')] = Math.Max(0, Math.Min(Variants.Tiers, RunSave.I(f[1]))); break;
+                        case "variant": p.VariantTiers[OldNames.Weapon(UnDash(f[0]).Replace('_', ' '))] = Math.Max(0, Math.Min(Variants.Tiers, RunSave.I(f[1]))); break;
                         case "expertise": p.ClassXp[f[0]] = Math.Max(0, long.Parse(f[1], System.Globalization.CultureInfo.InvariantCulture)); break;
                         case "juke":
                             p.JukeShuffle = RunSave.I(f[0]) != 0; p.JukeRepeatOne = f.Length > 1 && RunSave.I(f[1]) != 0; p.JukeBossThemes = f.Length < 3 || RunSave.I(f[2]) != 0;
                             p.JukeTrack = f.Length > 3 ? string.Join(" ", f, 3, f.Length - 3).Trim() : "";
                             break;
                         case "vgchain": p.VgChain = VowguardMotion.FromLine(f[0]); break;
-                        case "skin": if (Expertise.Skin(f[1]) != null) p.WeaponSkins[f[0]] = f[1]; break;  // (a skin that no longer exists is dropped)
+                        case "skin": if (Expertise.Skin(f[1]) != null) p.WeaponSkins[OldNames.Weapon(f[0])] = f[1]; break;  // (a skin that no longer exists is dropped)
                         case "equip": p.Frame = UnDash(f[0]); p.Trail = UnDash(f[1]); p.Background = UnDash(f[2]); if (f.Length > 3) p.CardBg = UnDash(f[3]); if (f.Length > 4) p.NameFx = UnDash(f[4]); if (f.Length > 5) p.AimLine = UnDash(f[5]); if (f.Length > 6) p.Cursor = UnDash(f[6]); break;
                         case "rlog":
                             if (p.Recent.Count < RecentKept)

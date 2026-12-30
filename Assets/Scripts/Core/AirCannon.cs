@@ -2,19 +2,19 @@ using System;
 
 namespace Arena
 {
-    /// The Repulsion Cannon (the Soldier Healer's first weapon, WeaponId.RepulsionCannon): a cone blast that shoves enemies
+    /// The Air Cannon (the Soldier Healer's first weapon, WeaponId.AirCannon): a cone blast that shoves enemies
     /// away, does a little damage, and knocks tiny health orbs loose from what it hits.
     /// Alt (the weapon-action key), the Undertow (Docs/Mockups/repulsion-pull.html, option B): every blast fills the Undertow
     /// meter by RepelGain(enemies hit), more per enemy the more it hits at once. Hold Alt (at least RepelPullMin in the meter)
     /// and a current fills a narrower, longer cone, dragging enemies toward you at RepelPullSpeed (stopping RepelPullStop in
     /// front of you), slowing them and stinging a little, while the meter drains at RepelDrain a second. You can't fire while
     /// pulling: let go (or run dry) and the next blast lands on the crowd you pulled in, which fills the meter back up. Your game
-    /// sends Msg.WeaponDash (WeaponAlt.PullOn when you press, WeaponAlt.PullOff when you let go); the host does the rest (TickRepulsion).
+    /// sends Msg.WeaponDash (WeaponAlt.PullOn when you press, WeaponAlt.PullOff when you let go); the host does the rest (TickAirCannon).
     public partial class Game
     {
         readonly System.Collections.Generic.List<Enemy> repelTargets = new System.Collections.Generic.List<Enemy>();
 
-        /// The foes a Repulsion blast can reach, copied (the blast moves and kills them as it goes).
+        /// The foes an Air Cannon blast can reach, copied (the blast moves and kills them as it goes).
         System.Collections.Generic.List<Enemy> RepelTargets(int by)
         {
             repelTargets.Clear();
@@ -45,7 +45,7 @@ namespace Arena
 
         const float ShedChance = 0.3f, ShedEvery = 1.5f;  // a hit knocks a tiny orb loose 30% of the time, at most every 1.5 s per enemy
 
-        void FireRepulsion(Player p, float aim, float dmg, int extra)
+        void FireAirCannon(Player p, float aim, float dmg, int extra)
         {
             var w = p.Weapon;
             // Homing Rounds condense the blast: narrower, and harder hitting and pushing (Combat.cs, ConeNarrow / ConeFocus).
@@ -99,10 +99,10 @@ namespace Arena
             p.RepelMeter = (byte)Math.Ceiling(p.RepelMeterF);
         }
 
-        /// Host: a player pressed (on = true) or let go of the weapon-action key with the Repulsion Cannon.
+        /// Host: a player pressed (on = true) or let go of the weapon-action key with the Air Cannon.
         void HostRepelPull(Player p, bool on)
         {
-            if (p.Weapon.Id != WeaponId.RepulsionCannon || State == MatchState.GameOver)
+            if (p.Weapon.Id != WeaponId.AirCannon || State == MatchState.GameOver)
                 return;
             if (!on)
             {
@@ -128,11 +128,11 @@ namespace Arena
 
         /// Host, every tick: the current drags what's in its cone toward you and drains the meter; the meter empties when
         /// the cannon is put away.
-        void TickRepulsion(float dt)
+        void TickAirCannon(float dt)
         {
             foreach (var p in Players.Values)
             {
-                if (p.Weapon.Id != WeaponId.RepulsionCannon)
+                if (p.Weapon.Id != WeaponId.AirCannon)
                 {
                     p.RepelPull = false;
                     SetRepelMeter(p, 0f);
@@ -196,11 +196,11 @@ namespace Arena
             }
         }
 
-        // --- Network: the player's Repulsion Cannon fields (SyncPlayer) ---
+        // --- Network: the player's Air Cannon fields (SyncPlayer) ---
 
-        void SyncRepulsion(NetSync s, Player p)
+        void SyncAirCannon(NetSync s, Player p)
         {
-            s.Byte(ref p.RepelMeter);   // the Repulsion Cannon's Undertow
+            s.Byte(ref p.RepelMeter);   // the Air Cannon's Undertow
             s.Bool(ref p.RepelPull);
         }
     }

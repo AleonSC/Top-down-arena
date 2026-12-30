@@ -1884,7 +1884,7 @@ namespace Arena
             TickBowWind(dt);    // BowFocus.cs: Focus arrows' wind shoving what they pass
             TickBallistaBolts(dt);  // Ballista.cs: its bolts knocking what they pass and the shots in their path
             dmgSrc = tickSrc;
-            TickRepulsion(dt);  // Repulsion.cs: the Undertow pulling and draining its meter
+            TickAirCannon(dt);  // AirCannon.cs: the Undertow pulling and draining its meter
             TickTwinRifle(dt);  // TwinBlowback.cs: Blowback's blast and rounds; all of it reset with the rifle put away
             TickBothBarrels(dt);  // BothBarrels.cs: the Double Barrel's Alt going off and cooling down; the gun reset when put away
             TickTankAlts(dt);   // TankAlts.cs: Shock Grenades, Land Mines
