@@ -68,7 +68,7 @@ namespace Arena
         CenserStep,
         CereBlock,
         CereBreak,
-        ChainRod,  // Chain Light's Storm Rod standing (Pos = the rod, Pos2 = its planter, Radius = its arcs' reach; SoldierElementAlts.cs, Game/RodFlareLook.cs)
+        ChainRod,  // Chain Light's Storm Rod standing (Pos = the rod, Pos2 = its planter, Radius = its arcs' reach; SoldierElementAlts.cs, Game/ChainRodLook.cs)
         ChakraThread,  // ChakraThread: Chakra Reserves' thread and lotus (Pos = the caster, Pos2 = the teammate, Radius = their id + 0.5 when it refreshed their cooldowns, Dur = Game.CrFxDur; Core/ChakraReserves.cs, Game/ChakraReservesLook.cs)
         ChaliceOfLife,  // Chalice of Life standing where it dropped (ChaliceOfLife.cs, ChaliceOfLifeLook.cs)
         ChaliceSip,  // a player drinking from a Chalice of Life (it also counts the sips for the liquid level)
