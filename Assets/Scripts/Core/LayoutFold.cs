@@ -431,7 +431,7 @@ namespace Arena
         }
 
         /// Core plan lines into CoreLayouts.cs's text (each replaces that plan's `Pieces`; a file from before Dec 2 holds quarters
-        /// or halves, unfolded into whole rooms here; one from before the 2 x 2 core has its pieces moved to the middle, `CoreLayouts.Lift`).
+        /// or halves, unfolded into whole rooms here; one drawn for the 2 x 2 core is left as it is, its plans don't fit).
         public static string Cores(string code, string edits, out string rest, List<string> folded)
         {
             bool whole = edits.Contains(CoreLayoutEdits.Whole), square = edits.Contains(CoreLayoutEdits.Square);
@@ -440,11 +440,11 @@ namespace Arena
             {
                 var f = line.Split('\t');
                 int from = -1, to = -1;
-                bool found = f.Length == 2 && PiecesSpan(code, f[0], out from, out to);
-                if (!found && f.Length == 2 && whole && f[0].Trim().Length > 0 && code.IndexOf("Name = \"" + f[0] + "\",", StringComparison.Ordinal) < 0)
+                bool found = !square && f.Length == 2 && PiecesSpan(code, f[0], out from, out to);
+                if (!found && !square && f.Length == 2 && whole && f[0].Trim().Length > 0 && code.IndexOf("Name = \"" + f[0] + "\",", StringComparison.Ordinal) < 0)
                 {
                     var made = CorePieces(f[1]);  // (a plan of yours: a new entry at the end of `all`)
-                    if (made != null && AppendCore(ref code, CoreEntry(f[0], "", CoreCalls(made, square))))
+                    if (made != null && AppendCore(ref code, CoreEntry(f[0], "", CoreCalls(made))))
                     {
                         folded.Add(f[0]);
                         continue;
@@ -461,7 +461,7 @@ namespace Arena
                     keep.Append(line).Append('\n');
                     continue;
                 }
-                var calls = CoreCalls(whole ? parsed : CoreLayouts.Unfold(f[0], parsed), square);  // (a file from before Dec 2: the quarter or half, unfolded into the whole room)
+                var calls = CoreCalls(whole ? parsed : CoreLayouts.Unfold(f[0], parsed));  // (a file from before Dec 2: the quarter or half, unfolded into the whole room)
                 string pieces = calls.Count == 0 ? "new int[0][]" : NewArray(calls);  // (`new[] { }` has no type to infer: it wouldn't compile)
                 code = code.Substring(0, from) + pieces + " " + code.Substring(to);
                 folded.Add(f[0]);
@@ -485,12 +485,12 @@ namespace Arena
             return parsed.ToArray();
         }
 
-        /// The pieces as code (`P(...)` calls), moved to the middle of today's core unless they were drawn for it.
-        static List<string> CoreCalls(int[][] pieces, bool square)
+        /// The pieces as code (`P(...)` calls).
+        static List<string> CoreCalls(int[][] pieces)
         {
             var calls = new List<string>();
             foreach (var p in pieces)
-                calls.Add("P(" + string.Join(", ", Array.ConvertAll(square ? p : CoreLayouts.Lift(p), v => v.ToString(CultureInfo.InvariantCulture))) + ")");
+                calls.Add("P(" + string.Join(", ", Array.ConvertAll(p, v => v.ToString(CultureInfo.InvariantCulture))) + ")");
             return calls;
         }
 

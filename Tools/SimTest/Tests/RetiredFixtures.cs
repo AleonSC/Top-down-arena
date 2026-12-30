@@ -43,7 +43,7 @@ static partial class Program
                 continue;
             var pieces = new List<int[]>();
             foreach (var item in f[1].Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries))
-                pieces.Add(CoreLayouts.Lift(Array.ConvertAll(item.Split(','), int.Parse)));  // (drawn on the 2 x 1 core: its middle now)
+                pieces.Add(Array.ConvertAll(item.Split(','), int.Parse));
             core.Add(new CoreLayout { Name = f[0], Blurb = "", Pieces = pieces.ToArray() });
         }
         shippedCore = CoreLayouts.All;

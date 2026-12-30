@@ -33,13 +33,13 @@ static partial class Program
         // Gaps: a single on the core's top left and one up the right side leave one cell between them over the core; a piece fits in it if it
         // fits, and nothing overlaps what is built.
         var map = new List<ExpansionRoom>(core);
-        foreach (var at in new[] { new[] { -100, -1350 }, new[] { 1700, -450 }, new[] { 1700, -1350 } })
+        foreach (var at in new[] { new[] { -100, -900 }, new[] { 1700, 0 }, new[] { 1700, -900 } })
         {
             var r = Expansion.PieceShapeRooms(map, PieceShape.Mono, 0, at[0], at[1], out why);
             Check(r != null, "a single at (" + at[0] + ", " + at[1] + ") (" + why + ")");
             if (r != null) map.AddRange(r);
         }
-        Func<PieceShape, bool> coversGap = p => Expansion.PlacementsFor(map, p).Any(o => o.Rooms.Any(r => 1250 > r.X && 1250 < r.X1 && -900 > r.Y && -900 < r.Y1));
+        Func<PieceShape, bool> coversGap = p => Expansion.PlacementsFor(map, p).Any(o => o.Rooms.Any(r => 1250 > r.X && 1250 < r.X1 && -450 > r.Y && -450 < r.Y1));
         Check(coversGap(PieceShape.Mono) && coversGap(PieceShape.Domino) && coversGap(PieceShape.TriI) && coversGap(PieceShape.TetI) && coversGap(PieceShape.TetL), "the gap takes a single, a domino, a line of 3, a line of 4 and an L");
         bool clean = true;
         foreach (PieceShape p in Enum.GetValues(typeof(PieceShape)))

@@ -9,11 +9,11 @@ static partial class Program
 {
     static void GridRoomsTest()
     {
-        var empty = Expansion.GridCore();  // (the start room with its core: 2 x 2 cells)
+        var empty = Expansion.GridCore();  // (the start room with its core: 2 x 1 cells)
         Check(empty.All(Expansion.IsGridCore) && empty.Min(r => r.X) == Expansion.CoreMin.X && empty.Max(r => r.X1) == Expansion.CoreMax.X && empty.Min(r => r.Y) == Expansion.CoreMin.Y && empty.Max(r => r.Y1) == Expansion.CoreMax.Y
-            && Expansion.CoreMax.X - Expansion.CoreMin.X == 1800f && Expansion.CoreMax.Y - Expansion.CoreMin.Y == 1800f && Expansion.BoughtCount(empty) == 0, "the core is free rooms, a square of 1800, that don't count towards the room cap");
+            && Expansion.CoreMax.X - Expansion.CoreMin.X == 1800f && Expansion.CoreMax.Y - Expansion.CoreMin.Y == 900f && Expansion.BoughtCount(empty) == 0, "the core is free rooms, 1800 x 900, that don't count towards the room cap");
         var cw = Expansion.Build(empty, Expansion.GridCoreCuts());
-        Check(cw.Doors.Length == Expansion.GridCoreCuts().Count && cw.Doors.All(d => d.Width == 450 || d.Width == 900 || d.Width == 1600), "the core's inner walls are opened all along: the hub's four sides and the strips above and below it (" + string.Join(",", cw.Doors.Select(d => d.Width)) + ")");
+        Check(cw.Doors.Length == Expansion.GridCoreCuts().Count && cw.Doors.All(d => d.Width == 900), "the core's inner walls are opened all along: the hub's two sides (" + string.Join(",", cw.Doors.Select(d => d.Width)) + ")");
         Func<float, float, bool> walled = (px, py) => cw.Walls().Any(c => Math.Abs(c.Pos.X - px) <= c.HW && Math.Abs(c.Pos.Y - py) <= c.HH);
         int inside = 0;
         for (float px = Expansion.CoreMin.X + 20f; px < Expansion.CoreMax.X - 19f; px += 10f)
@@ -22,7 +22,7 @@ static partial class Program
         Check(inside == 0 && walled(800f, Expansion.CoreMin.Y) && walled(800f, Expansion.CoreMax.Y) && walled(Expansion.CoreMin.X, 450f) && walled(Expansion.CoreMax.X, 450f),
             "no bit of wall stands inside the core, not even where its rooms' walls cross, but its outer walls do: one open room (" + inside + " walled)");
         var rooms = Expansion.PlacementsFor(empty, PieceShape.Mono);
-        Check(rooms.Count == 8 && Enumerable.Range(0, 4).All(sd => rooms.Count(o => o.Side == sd) == 2), "eight door spots round the core, two a side (" + rooms.Count + ")");
+        Check(rooms.Count == 6 && rooms.Count(o => o.Rooms[0].Y1 == 0) == 2 && rooms.Count(o => o.Rooms[0].Y == 900) == 2, "six door spots round the core: two above, two below, one each side (" + rooms.Count + ")");
         int gc = Expansion.GridCell;
         Check(rooms.All(o => (o.Rooms[0].X - Expansion.GridX0) % gc == 0 && (o.Rooms[0].Y - Expansion.GridY0) % gc == 0 && o.Rooms[0].W == gc && o.Rooms[0].H == gc), "every one is a 9 x 9 cell on the one lattice");
         var right = rooms.First(o => o.Side == 3);
