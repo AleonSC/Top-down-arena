@@ -21,7 +21,7 @@ namespace Arena
             ResetHive();  // HiveCenser.cs
             heartDrops.Clear(); hfHost.Clear();  // HeartFlail.cs
             // enemies and bosses
-            dives.Clear(); scytheCuts.Clear(); throwHits.Clear();
+            dives.Clear(); scytheCuts.Clear(); throwHits.Clear(); skipStops.Clear();
             steerMem.Clear();  // LayoutRules.cs: keyed by enemy id
             propRoutes.Clear();  // PropRoute.cs: keyed by enemy id
             ForgetRoutes();  // LayoutRules.cs: no steering on the last run's map while this one's graph builds
