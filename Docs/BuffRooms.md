@@ -108,7 +108,8 @@ Enemies pay XP and vectors too, so a bigger wave isn't all bad. Check it with `T
 
 ## Where cards come from
 
-The sources stay (starting pick, a pick every 5 waves, wave drops, Room chests, the shop room, the boss pick); each now rolls a named room
+The sources stay (starting pick, a pick every 5 waves, Room chests, the shop room, the boss pick) but the 1 in 4 wave drops, removed Dec 30 (owner: cards
+aren't abundant, mystery rooms are the easy way to grow the map); each now rolls a named room
 instead of a shape (`RoomCards.Roll`): each buff room 9%, Loot Room 7%, Relic Room 5%, Mini-boss Room 4%, Shrine Room 3%, each vendor 6%. A pick
 never shows the same room twice. Shop price: 45 vectors. Scrapping a card pays half of that.
 
