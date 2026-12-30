@@ -300,7 +300,7 @@ namespace Arena
             else if (spread)
                 TwinSpreadPose(p, wk, ref rhx, ref rhy, ref lhx, ref lhy, out twist, out climbR, out climbL);
             else if (p.Weapon.Id == WeaponId.TwinPistols)
-                TpHandPose(p, wk, ref rhx, ref rhy, ref lhx, ref lhy, out twist);  // held out in front, turned in with Laser Sights (TwinPistolsLook.cs)
+                TpHandPose(p, wk, ref rhx, ref rhy, ref lhx, ref lhy);  // held out in front (TwinPistolsLook.cs)
             else if (p.Weapon.Id == WeaponId.TwinTessen)
                 TtHandPose(p, ref rhx, ref rhy, ref lhx, ref lhy, out twist, out climbR, out climbL);  // each fan swept, spun or pulled back (TwinTessenLook.cs)
             bool ownArms = LookDrawsArms(p);

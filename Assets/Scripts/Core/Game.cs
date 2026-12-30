@@ -2109,7 +2109,7 @@ namespace Arena
                 TickRapier(p, dt);  // the Rapier's Tempo and Flourish (Rapier.cs)
                 TickNunchaku(p, dt);  // the Nunchaku's guard: its discs swat shots back (Nunchaku.cs)
                 TickNodachi(p, dt);  // the Nodachi's step clock and the Guard's cone (Nodachi.cs)
-                TickTwinPistols(p, dt);  // Laser Sights running down, its key cooling down (TwinPistols.cs)
+                TickTwinPistols(p, dt);  // the gun in the air, Downpour and its cooldown (TwinPistols.cs)
                 TickTessen(p, dt);  // the Twin Tessen's gust charge and cooldown, Tailwind (TwinTessen.cs)
                 TickHeartFlail(p, dt);  // the Heart Flail's swing, spin, thrown heart and beat (HeartFlail.cs)
                 p.DumpCd = Math.Max(0f, p.DumpCd - dt);  // the Railgun's Heat Dump (RailBeam.cs)

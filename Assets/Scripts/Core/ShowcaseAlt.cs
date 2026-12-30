@@ -36,7 +36,7 @@ namespace Arena
             id == WeaponId.HiveCenser ? Hold(t, HiveEvery, 0.4f, HiveAt - 0.5f) : id == WeaponId.BloodLash && Hold(t, LeashEvery, 0.4f, LeashAt - 0.5f);
 
         /// How close the dummies stand on ALT FIRE, for an Alt that reaches less than the weapon's Fire (the Pistol Whip, Sacrifice); 0: as for its Fire.
-        public static float Near(WeaponId id) => id == WeaponId.Revolver ? Game.WhipReach * 0.75f : id == WeaponId.ImpCaller ? Game.SacrificeReach * 0.8f : id == WeaponId.BurstSmg ? Game.MagReach : 0f;
+        public static float Near(WeaponId id) => id == WeaponId.Revolver ? Game.WhipReach * 0.75f : id == WeaponId.ImpCaller ? Game.SacrificeReach * 0.8f : id == WeaponId.TwinPistols ? Game.PourOver * 0.65f : id == WeaponId.BurstSmg ? Game.MagReach : 0f;
 
         static readonly Dictionary<WeaponId, Demo> Table = new Dictionary<WeaponId, Demo>
         {
@@ -72,7 +72,7 @@ namespace Arena
             { WeaponId.Scattergun, (g, me, t, dt) => Fill(Tap(t, dt, 3f, 1.5f), () => { if (me.ScatShells < 2) me.ScatShells = Game.ScatShellMax; }) },
             { WeaponId.FlakCannon, (g, me, t, dt) => Tap(t, dt, 9.5f, 1f) },        // Fire for Effect (9 s cooldown)
             { WeaponId.RiotRepeater, (g, me, t, dt) => Tap(t, dt, 8.5f, 1.5f) },    // the Beanbag (8 s cooldown)
-            { WeaponId.TwinPistols, (g, me, t, dt) => Tap(t, dt, 12.5f, 1.5f) },    // Laser Sights (12 s cooldown)
+            { WeaponId.TwinPistols, (g, me, t, dt) => Tap(t, dt, 8.5f, 1.2f) },     // Downpour (8 s cooldown), then the walk back
             { WeaponId.Revolver, (g, me, t, dt) => Tap(t, dt, 2.5f, 1.5f) },        // the Pistol Whip (2 s cooldown)
             { WeaponId.MendersBow, (g, me, t, dt) => Tap(t, dt, 3.5f, 1.5f) },      // Scatter (3 s cooldown)
             // The Repulsion Cannon: Undertow pulls them in while held, with the meter full.

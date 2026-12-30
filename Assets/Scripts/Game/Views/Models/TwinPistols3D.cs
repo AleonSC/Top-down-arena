@@ -5,7 +5,7 @@ namespace Arena
     /// How the 3D Soldier handles its Twin Pistols (Docs/SoldierAnims3D.md): SdTick (SoldierPose3D.cs) with a gun in each hand. In the figure's units.
     ///   lowered   standing by: both at its hips, muzzles down, the head looking about, now and then a twirl of one; running: the arms pump (TpLowered)
     ///   up        crouched behind both; each shot throws its own arm back and up while the other punches out, the shoulders rolling with them (TpMoves)
-    ///   lasers    both arms out, turned in to where the beams meet, kicking together (TpAimed)
+    ///   shooting  Juggler's own clip, one gun in the air by turns, and Downpour: PistolMoves.cs; only the kicks are from here
     ///   after     a fight, standing: both twirled as they come down; in a dodge: tucked in to the chest; a cast: the left one on the hip, its hand free
     /// Drawing only: rounds leave the barrels of TpAimed, wherever the arms are.
     public partial class ArenaApp
@@ -14,17 +14,12 @@ namespace Arena
 
         const float TpSpinTime = 0.5f, TpSpinEvery = 5f;
 
-        /// Both guns up; with Laser Sights on (`turn`: turned in to the beams' meeting) further out and lower behind them.
-        static SdPose TpAimed(Player p, float turn)
+        /// Both guns up.
+        static SdPose TpAimed() => new SdPose
         {
-            bool laser = p.TpLaserT > 0f;
-            float x = laser ? 26f : 21.5f, y = 12.5f, z = laser ? 31f : 29.5f;
-            return new SdPose
-            {
-                Lean = laser ? 0.2f : 0.14f, Crouch = laser ? 4f : 2.8f, Back = laser ? 2f : 1.2f, Nod = laser ? 0.1f : 0.04f, Head = new Vector3(1f, 0f, -0.8f), Bob = 0.45f,
-                R = new Vector3(x, y, z), L = new Vector3(x, -y, z), Yaw = -turn, YawL = turn,
-            };
-        }
+            Lean = 0.14f, Crouch = 2.8f, Back = 1.2f, Nod = 0.04f, Head = new Vector3(1f, 0f, -0.8f), Bob = 0.45f,
+            R = new Vector3(21.5f, 12.5f, 29.5f), L = new Vector3(21.5f, -12.5f, 29.5f),
+        };
 
         /// Nothing to shoot: at its hips, or out to its sides on the run.
         static SdPose TpLowered(bool run, float t)
@@ -55,13 +50,15 @@ namespace Arena
             if (kR > 0f || kL > 0f)
             {
                 bool two = act < 0f;
-                q.R += SdWay(q.Yaw, q.Pitch) * (-6.5f * kR + (two ? 3f * kL * (1f - kR) : 0f)) + new Vector3(0f, 0f, 2.8f * kR);
+                float punch = scClip ? 0f : 3f;  // (the other hand punches out, unless it's juggling)
+                q.R += SdWay(q.Yaw, q.Pitch) * (-6.5f * kR + (two ? punch * kL * (1f - kR) : 0f)) + new Vector3(0f, 0f, 2.8f * kR);
                 q.Pitch += 0.5f * kR;
                 if (two)
                 {
-                    q.L += SdWay(q.YawL, q.PitchL) * (-6.5f * kL + 3f * kR * (1f - kL)) + new Vector3(0f, 0f, 2.8f * kL);
+                    q.L += SdWay(q.YawL, q.PitchL) * (-6.5f * kL + punch * kR * (1f - kL)) + new Vector3(0f, 0f, 2.8f * kL);
                     q.PitchL += 0.5f * kL;
                 }
+                if (scClip) { d *= 0.4f; both *= 0.6f; }
                 q.Twist += 0.3f * d; q.Tilt += 0.05f * d; q.Lean -= 0.16f * both; q.Back += 0.6f * Mathf.Max(kR, kL) + 1.8f * both; q.Crouch += 0.5f * Mathf.Max(kR, kL) + both;
             }
 

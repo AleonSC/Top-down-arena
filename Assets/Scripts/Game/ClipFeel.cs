@@ -31,7 +31,7 @@ namespace Arena
             switch (w)
             {
                 case WeaponId.BulwarkBarrier: case WeaponId.BurstSmg: case WeaponId.DoubleBarrel: case WeaponId.FlakCannon: case WeaponId.GrenadeLauncher: case WeaponId.Kusarigama: case WeaponId.OutOfAmmo:
-                case WeaponId.RadiantOrb: case WeaponId.RiotRepeater: case WeaponId.Scattergun: case WeaponId.TwinRifle:
+                case WeaponId.RadiantOrb: case WeaponId.RiotRepeater: case WeaponId.Scattergun: case WeaponId.TwinPistols: case WeaponId.TwinRifle:
                     return true;
             }
             return false;
@@ -292,6 +292,12 @@ namespace Arena
                 case 3: ClipBlow(0.02f, 5f); break;
             }
         }
+
+        /// Your own Twin Pistols: a round out of a hand along `dir`; `both`, one of the pair after the catch.
+        void PistolShot(V2 dir, bool both) => Recoil(dir * -1f, both ? 2.6f : 0.9f, both ? 0.12f : 0.06f, true);
+
+        /// ... Downpour leaving the floor (0) and coming down (1).
+        void PistolBeat(int beat) => ClipBlow(beat == 0 ? 0f : 0.05f, beat == 0 ? 2f : 6f);
 
         /// Your own Double Barrel: a barrel, `kick` 1 (Both Barrels 1.8, and what they do to whoever's in front).
         void DbBlast(V2 dir, float kick)

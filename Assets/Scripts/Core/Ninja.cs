@@ -940,6 +940,8 @@ namespace Arena
             LocalBagKick(me);  // the Riot Repeater's Beanbag shoves you back (RiotRepeater.cs)
             if (LocalBlowback(me, aimAt, pressed, dt))
                 return;  // the Twin Rifle's Blowback, and its last burst's kick (TwinBlowback.cs, TwinRifle.cs)
+            if (LocalDownpour(me, aimAt, pressed, dt))
+                return;  // the Twin Pistols' Downpour (Downpour.cs)
             if (LocalBothBarrels(me, aimAt, pressed, dt))
                 return;  // the Double Barrel's Both Barrels (BothBarrels.cs)
             if (LocalBulwark(me, aimAt, pressed, released, dt))
@@ -1144,8 +1146,6 @@ namespace Arena
                 return;  // the Revolver's Pistol Whip (PistolWhip.cs)
             if (LocalScatter(me, pressed, aimAt, dt))
                 return;  // the Mender's Bow's Scatter (BowFocus.cs)
-            if (LocalTwinLaser(me, pressed, aimAt, dt))
-                return;  // the Twin Pistols' Laser Sights (TwinPistols.cs)
             if (LocalOfudaBlast(me, pressed, aimAt, dt))
                 return;  // the Ofuda's Blast Ofuda (Ofuda.cs)
             if (LocalBloodletting(me, pressed, aimAt, dt))
@@ -1406,9 +1406,9 @@ namespace Arena
                 HostArcCannon(p, target);  // Static Shock's Alt (StaticShock.cs)
                 return;
             }
-            if (kind == WeaponAlt.Laser)
+            if (kind == WeaponAlt.Downpour)
             {
-                HostTwinLaser(p);  // the Twin Pistols' Alt (TwinPistols.cs)
+                HostDownpour(p);  // the Twin Pistols' Alt (Downpour.cs)
                 return;
             }
             if (kind == WeaponAlt.PistolWhip)

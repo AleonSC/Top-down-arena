@@ -23,7 +23,7 @@ namespace Arena
             int extra = ExtraShots(p);
             FireFanned(p, p.Aim + (spread > 0f ? Rand(-spread, spread) : 0f), extra);
             if (p.Weapon.Id == WeaponId.TwinPistols)
-                TwinPistolsFired(p);  // the other gun's turn, or Laser Sights' clock (TwinPistols.cs)
+                TwinPistolsFired(p);  // Juggler's next step (TwinPistols.cs)
             if (p.Weapon.Id == WeaponId.RiotRepeater && extra > 0)
             {
                 // 1 + extra balls close together, then a longer pause.

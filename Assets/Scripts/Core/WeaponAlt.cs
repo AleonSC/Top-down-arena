@@ -50,7 +50,7 @@ namespace Arena
         public const byte Ignite = 47;            // Chalk: ignite
         public const byte NodStance = 48;         // Nodachi: stance
         public const byte WyvernSlam = 49;        // Wyvern Staff: slam
-        public const byte Laser = 50;             // Twin Pistols: laser
+        public const byte Downpour = 50;          // Twin Pistols: Downpour
         public const byte VgStance = 51;          // Vowguard: stance
         public const byte ShardOn = 52;           // Arcanist: Shard Guard on
         public const byte ShardOff = 53;          // Arcanist: Shard Guard off
