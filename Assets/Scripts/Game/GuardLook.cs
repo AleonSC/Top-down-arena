@@ -319,7 +319,8 @@ namespace Arena
             const int Turns = 8;
             for (int k = 1; k <= Turns && k <= run * Turns; k++)
             {
-                V2 to = from + f * ((Game.CrackReach - Game.SmashReach + 8f) * k / Turns) + f.Orthogonal() * ((k % 2 == 0 ? 1f : -1f) * (3f + 3f * Mathf.Abs(EfNoise(seed + k))));
+                float n = Mathf.Repeat(Mathf.Sin((seed + k) * 12.9898f) * 43758.5f, 1f), m = Mathf.Repeat(n * 7.13f, 1f);  // (uneven steps and turns)
+                V2 to = from + f * ((Game.CrackReach - Game.SmashReach + 8f) * (k - (k < Turns ? 0.55f * m : 0f)) / Turns) + f.Orthogonal() * ((k % 3 == 0 ? -1f : 1f) * (k % 2 == 0 ? 1f : -1f) * (0.5f + 7f * n));
                 float w = 5.5f * (1f - 0.7f * k / Turns);
                 Line(was, to, w, GuCrack.WithAlpha(0.9f * cool));
                 if (late > 0f)
