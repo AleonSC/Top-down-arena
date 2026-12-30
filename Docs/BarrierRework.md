@@ -1,8 +1,18 @@
 # Barrier rework
 
-**Status: mockups, waiting for the owner's pick.** Nothing is built. Pick page: https://claude.ai/artifact/2ykcZU7qf95SigR1QRmdS1 (picks in its `db`, collection `picks`)
+**Status: Payback is built** (the owner's pick, Dec 30: "Payback only"; "i want this to work while the player is moving, so no animation for the payback part"). The other four options stay mockups. Pick page: https://claude.ai/artifact/2ykcZU7qf95SigR1QRmdS1 (picks in its `db`, collection `picks`)
 
-Clips: `Tools/Preview/barriermock.sh 1 <id> ...` (`ShotBarrierMock.cs`; preview only, the game's code has nothing of it).
+Clips: `Tools/Preview/barriermock.sh 1 <id> ...` (`ShotBarrierMock.cs`; preview only).
+
+## Built: Payback
+
+- Rules (`Core/Barrier.cs`): every shot it stops adds its damage to the heat; full at 240 damage (about 20 ordinary shots). Ordinary shots still don't wear it down; a boss's do (360).
+- Press again (0.35 s or more after the cast), out of time, or shattered: 40 damage cold to 160 at full heat, everyone within 200 px; all but heavies and bosses are thrown 110 px. Going down ends it without a blast.
+- The press is no cast: no body animation, no stop, no cooldown of its own. The cooldown runs from the cast, as before.
+- Bastion and mastery raise the blast and the heat it takes together, so the same share of soaked damage comes back.
+- Walking at a shot no longer carries the ring past it (it used to slip through).
+- Look: `Game/Views/Models/BarrierPlates.cs`. Feel: `ClipFeel.cs`. Sound: `Sfx.BarrierBlast`. Tests: suite `payback`.
+- Clip: `NJKIT=Soldier NJZOOM=2.2 NJFOLLOW=1 NJMOVE=75 NJSHOTS="24-190/4" NJKEYS="cast 12-16 130-134;move 96-160;fire 100-190" ninja.sh 1,0,190 pay=cast:Barrier`
 
 ## Before
 

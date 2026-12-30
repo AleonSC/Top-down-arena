@@ -341,6 +341,7 @@ static partial class Program
         Test("wolfpack", "Wolf Whistle pack: grows with kills to 5, soaks 10% of your damage, Alt merges an alpha", () => WolfPackTest(Dt)),
         Test("dome", "Fortress's dome: enemies and their shots stay out, player shots cross", () => DomeTest(Dt)),
         Test("barrierpush", "the Tank Soldier's Barrier: enemies are thrown out and held out", () => BarrierPushTest(Dt)),
+        Test("payback", "the Tank Soldier's Barrier: the shots it stops heat it, and it goes off", () => PaybackTest(Dt)),
         Test("aim", "aim precision, weapon range, the Frost Lance", () => AimTest(Dt), () => WeaponRangeTest(Dt), () => FrostLanceTest(Dt)),
         Test("abilityshots", "an ability's shots play their own sound (shotSfx), on the host and on clients, never the weapon's", () => AbilityShotSoundsTest(Dt)),
         Test("weaponsounds", "the Repulsion Cannon's blast and Chain Light's cone and arcs make their own sounds", () => WeaponSoundsTest(Dt)),

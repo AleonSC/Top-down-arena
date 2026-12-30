@@ -83,7 +83,7 @@ namespace Arena
         /// (Weapons) or the whole class (Kit). Upgrades.All gathers every class's list (Docs/UpgradePools.md).
         internal static readonly UpgradeDef[] SoldierCards =
         {
-            new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.Barrier, MaxStacks = 2, Name = "Bastion", Desc = "Barrier is 40% bigger, lasts 1.5 s longer and soaks 50% more",
+            new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.Barrier, MaxStacks = 2, Name = "Bastion", Desc = "Barrier is 40% bigger, lasts 1.5 s longer, soaks 50% more and can blow harder",
                 Apply = s => { s.BarrierRadiusMult += 0.4f; s.BarrierBonusTime += 1.5f; s.BarrierCapacityMult += 0.5f; } },
             new UpgradeDef { Rarity = Rarity.Rare, RequiresAbility = AbilityId.Roar, MaxStacks = 2, Name = "Bellow", Desc = "Roar lasts 2 s longer and blocks 15% more damage",
                 Apply = s => { s.RoarBonusTime += 2f; s.RoarExtraReduction += 0.15f; } },
@@ -140,7 +140,7 @@ namespace Arena
             new AbilityDef
             {
                 Id = AbilityId.Barrier, Kit = Kit.Soldier, Role = Role.Tank, Choice = 0,
-                Name = "Barrier", Cooldown = 12f, Desc = "A bubble that stops enemy bullets, throws enemies out and keeps them out.",
+                Name = "Barrier", Cooldown = 12f, Desc = "A ring of plates that stops bullets and keeps enemies out. Press again to blow it outward: the more it stopped, the harder it hits.",
                 Capstone = "Bullets that hit the barrier are reflected back as your own.",
                 Bot = b => b.Danger,
             },

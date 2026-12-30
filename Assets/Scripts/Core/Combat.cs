@@ -146,7 +146,7 @@ namespace Arena
             p.Flow = 0f;
             SendDownedBy(p, source);
             p.Revive = 0f;
-            p.BarrierT = 0f;
+            p.BarrierT = p.BarrierHeat = 0f;
             p.OverdriveT = 0f;
             p.AdrenalineT = 0f;
             p.OverchargeT = 0f;
@@ -997,17 +997,15 @@ namespace Arena
                     p.AegisT = 0f;
                 return true;
             }
-            if (blockable && p.BarrierT > 0f && Enters(b, p.Pos, p.BarrierRadius))
+            if (blockable && p.BarrierT > 0f && (Enters(b, p.Pos, p.BarrierRadius) || BarrierWalkedOver(p, b)))
             {
                 scratchIds.Add(b.Id);
                 if (p.BarrierReflect)
                     reflects.Add(new Bullet { Pos = b.Pos, Vel = b.Vel, Owner = p.Id });
                 p.BarrierHp -= BlockerWear(b);
+                BarrierHot(p, b.Dmg * EnemyDamageScale(Math.Max(1, Wave)));  // (Barrier.cs)
                 if (p.BarrierHp <= 0f)
-                {
-                    p.BarrierT = 0f;  // shattered
-                    BroadcastFx(FxKind.Boom, p.Pos, new Rgba(0.5f, 0.8f, 1f), p.BarrierRadius, 0.4f, Sfx.BarrierShatter);
-                }
+                    p.BarrierBroke = true;  // shattered: it goes off on its next tick (not here, in the middle of the shots)
                 return true;
             }
             return false;

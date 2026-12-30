@@ -136,9 +136,10 @@ namespace Arena
             if (same && n == arRounds.Count)
                 return true;
             arRounds.Clear();
-            foreach (var s in d.Solids)
-                if (s.Round && !(s.Edge && game.Walled))
-                    arRounds.Add(s);
+            if (d != null)  // (none: the last layout's columns are gone)
+                foreach (var s in d.Solids)
+                    if (s.Round && !(s.Edge && game.Walled))
+                        arRounds.Add(s);
             return false;
         }
 
