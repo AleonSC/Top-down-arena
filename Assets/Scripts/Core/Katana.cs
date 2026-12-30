@@ -374,9 +374,9 @@ namespace Arena
                 ResetLanceChain(p);  // Lance.cs
                 return;
             }
-            if (HamSwinging(p))
+            if (p.Weapon.Id == WeaponId.Warhammer)
             {
-                ResetHammerChain(p);  // the Warhammer's Swing stance (HammerSwing.cs)
+                ResetHammerChain(p);  // Warhammer.cs
                 return;
             }
             if (p.Weapon.Id == WeaponId.Halberd)

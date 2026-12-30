@@ -300,7 +300,7 @@ static partial class Program
             recalc.Invoke(g, new object[] { me });
             me.Weapon = Defs.WeaponOf(wid);
             swings().Clear();
-            me.FireCd = 0f; me.Combo = 0; me.ComboT = 0f;
+            me.FireCd = 0f; me.Combo = wid == WeaponId.Warhammer ? 2 : 0; me.ComboT = wid == WeaponId.Warhammer ? 1f : 0f;  // (the Warhammer: its Slam next)
         };
         Func<WeaponId, string, int, List<Swing>> swing = (wid, card, n) =>
         {
