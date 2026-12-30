@@ -218,7 +218,8 @@ namespace Arena
             {
                 rh = body.R + Vector3.ClampMagnitude(rh - body.R, 27f); lh = body.L + Vector3.ClampMagnitude(lh - body.L, 27f);
             }
-            float acting = s.Clip == 4 ? 0f : SdGesture(p, false, rh / SdK, lh / SdK, 0f, out var free, out _);  // (its free hand throws and calls: SoldierPose3D.cs)
+            Vector3 free = Vector3.zero;
+            float acting = s.Clip == 4 ? 0f : SdGesture(p, false, rh / SdK, lh / SdK, 0f, out free, out _);  // (its free hand throws and calls: SoldierPose3D.cs)
             if (acting > 0f)
             {
                 if (sdMoveNow != null)

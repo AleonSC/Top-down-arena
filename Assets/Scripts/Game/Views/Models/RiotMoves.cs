@@ -200,7 +200,8 @@ namespace Arena
                 rh = body.R + Vector3.ClampMagnitude(rh - body.R, 27f);
             float grip = Mathf.Clamp01(v[KtGrip]);
             Vector3 lh = Vector3.Lerp(KtV(v, KtLeft), rh + way * (11.4f * SdK) - up * (1.4f * SdK), grip);
-            float acting = s.Clip == 2 ? 0f : SdGesture(p, false, rh / SdK, lh / SdK, 0f, out var free, out _);  // (its free hand throws and calls: SoldierPose3D.cs)
+            Vector3 free = Vector3.zero;
+            float acting = s.Clip == 2 ? 0f : SdGesture(p, false, rh / SdK, lh / SdK, 0f, out free, out _);  // (its free hand throws and calls: SoldierPose3D.cs)
             if (acting > 0f)
             {
                 if (sdMoveNow != null)
