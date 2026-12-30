@@ -759,7 +759,7 @@ namespace Arena
                 bool failing = p.BarrierT < 1f || strength < 0.25f;
                 float a = !failing || MathX.Fmod(t, 0.2f) < 0.1f ? 0.3f + 0.5f * strength : 0.15f;
                 Circle(p.Disp, p.BarrierRadius, new Rgba(0.4f, 0.7f, 1f, 0.04f + 0.1f * strength), 64);
-                Arc(p.Disp, p.BarrierRadius, 1.5f + 2.5f * strength, new Rgba(0.5f, 0.8f, 1f, a), 64);
+                Arc(p.Disp, p.BarrierRadius, 1.5f + 2.5f * strength, new Rgba(0.5f, 0.8f, 1f).Mix(BpLamp(p.BarrierHeat), p.BarrierHeat).WithAlpha(a), 64);
             }
             if (p.OverdriveT > 0f)
                 EfHoop(p.Disp, 14f + 10f * Mathf.Sin(t * 5f), p.Def.BodyR + 7f + 2f * Mathf.Sin(t * 20f), 2.5f, new Rgba(1f, 0.4f, 0.3f, 0.8f), 32);

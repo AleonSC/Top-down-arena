@@ -146,7 +146,7 @@ namespace Arena
             p.Flow = 0f;
             SendDownedBy(p, source);
             p.Revive = 0f;
-            p.BarrierT = 0f;
+            p.BarrierT = p.BarrierHeat = 0f;
             p.OverdriveT = 0f;
             p.AdrenalineT = 0f;
             p.OverchargeT = 0f;
@@ -984,7 +984,7 @@ namespace Arena
                 BulwarkHit(p, b);
                 return true;
             }
-            if (p.ShellOn && Enters(b, p.Pos, ShellRadius))
+            if (p.ShellOn && Enters(b, p, ShellRadius))
             {
                 scratchIds.Add(b.Id);  // Blood Shell: stops everything, red aimed shots too, and bills its owner (BloodShell.cs)
                 ShellHit(p, b);
@@ -996,7 +996,7 @@ namespace Arena
                 NsBlockHit(p, b);
                 return true;
             }
-            if (blockable && p.AegisT > 0f && Enters(b, p.Pos, AegisRadius))
+            if (blockable && p.AegisT > 0f && Enters(b, p, AegisRadius))
             {
                 reflects.Add(new Bullet { Pos = b.Pos, Vel = b.Vel, Owner = p.Id, Dmg = p.AegisReflectMult, Kind = Defs.ArcaneShot });  // Aeroaegis
                 scratchIds.Add(b.Id);
@@ -1005,17 +1005,15 @@ namespace Arena
                     p.AegisT = 0f;
                 return true;
             }
-            if (blockable && p.BarrierT > 0f && Enters(b, p.Pos, p.BarrierRadius))
+            if (blockable && p.BarrierT > 0f && Enters(b, p, p.BarrierRadius))
             {
                 scratchIds.Add(b.Id);
                 if (p.BarrierReflect)
                     reflects.Add(new Bullet { Pos = b.Pos, Vel = b.Vel, Owner = p.Id });
                 p.BarrierHp -= BlockerWear(b);
+                BarrierHot(p, b.Dmg * EnemyDamageScale(Math.Max(1, Wave)));  // (Barrier.cs)
                 if (p.BarrierHp <= 0f)
-                {
-                    p.BarrierT = 0f;  // shattered
-                    BroadcastFx(FxKind.Boom, p.Pos, new Rgba(0.5f, 0.8f, 1f), p.BarrierRadius, 0.4f, Sfx.BarrierShatter);
-                }
+                    p.BarrierBroke = true;  // shattered: it goes off on its next tick (not here, in the middle of the shots)
                 return true;
             }
             return false;
@@ -1281,14 +1279,24 @@ namespace Arena
 
         /// Did this bullet just come in from outside the circle? Bullets that started inside
         /// (fired from within a barrier or wall) pass through, so a blocker can't smother a shooter.
-        bool Enters(Bullet b, V2 center, float radius)
+        bool Enters(Bullet b, V2 center, float radius) => Enters(b, center, center, radius);
+
+        /// Round a player, who carries the circle along: walking at a shot takes the circle past it between two ticks, and it came in all the same.
+        bool Enters(Bullet b, Player p, float radius) => Enters(b, p.Pos, p.ShotsWas, radius);
+
+        /// `was`: where the circle stood at the last tick's shots (Player.ShotsWas, Minion.ShotsWas).
+        bool Enters(Bullet b, V2 center, V2 was, float radius)
         {
             float r = radius + b.Radius;
             if (b.Pos.DistanceSq(center) >= r * r)
                 return false;
             V2 before = b.HasPrev ? b.Prev : b.Pos - b.Vel * tickDt;  // its real last spot: slowed (parry slow, smoke) or frozen shots move less than Vel (fired this tick: a guess)
-            return before.DistanceSq(center) >= r * r;
+            if (!b.HasPrev || was.FartherThan(center, BlockerStep))
+                was = center;  // (a blink, or only just here: shots it lands on were inside)
+            return before.DistanceSq(was) >= r * r;
         }
+
+        const float BlockerStep = 60f;  // px: further than this in one tick is no walk or dash
 
         /// A boss that takes no damage right now (making its entrance, changing phase, the Queen up in a dive, the Lich guarded...);
         /// the Singularity's split is checked on its own (SingImmune), since its shards pass hits to the core.

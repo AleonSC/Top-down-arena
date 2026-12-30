@@ -751,6 +751,7 @@ namespace Arena
             if (!s.Reading)
                 p.BarrierFrac = p.BarrierMax > 0f ? p.BarrierHp / p.BarrierMax : 1f;  // the host draws from this too
             s.Float(ref p.BarrierFrac);
+            s.Float(ref p.BarrierHeat);
             s.Float(ref p.InvulnT);
             float phase = p.PhaseShiftT;
             s.Float(ref phase);  // Phase Shift (MoveSwaps.cs)

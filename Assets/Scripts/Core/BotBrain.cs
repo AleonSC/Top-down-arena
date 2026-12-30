@@ -476,7 +476,7 @@ namespace Arena
             }
         }
 
-        /// A channel or toggle the bot is in (Last Stand, Bloodbath, Arterial Spray, Blood Wall, Blood Shell): true when this slot is handled (pressed again to stop it, or left on).
+        /// A channel or toggle the bot is in (Last Stand, Bloodbath, Arterial Spray, Blood Wall, Blood Shell, Barrier): true when this slot is handled (pressed again to stop it, or left on).
         bool BotHoldChannel(Player me, AbilitySlot s, int slot, bool[] held, Player downed, Enemy target, float targetD)
         {
             if (s.Id == AbilityId.LastStand && me.StandOn)
@@ -497,6 +497,14 @@ namespace Arena
             {
                 held[slot] = botHeldLast[slot] = false;
                 if (BathAge(bath) > 1.5f && (BathWading(bath) == 0 || me.Hp < me.MaxHp * 0.25f))  // nothing wading, or bled enough: stop the channel
+                    held[slot] = botHeldLast[slot] = true;
+                return true;
+            }
+            if (s.Id == AbilityId.Barrier && me.BarrierT > 0f)
+            {
+                held[slot] = botHeldLast[slot] = false;
+                int near = me.BarrierHeat < 0.6f ? 0 : EnemiesNear(me.Pos, me.BarrierRadius + BarrierBlastPast);
+                if (near >= 3 || near > 0 && me.BarrierHeat >= 1f)  // hot, and somebody to catch: set it off (else it does so by itself at the end)
                     held[slot] = botHeldLast[slot] = true;
                 return true;
             }

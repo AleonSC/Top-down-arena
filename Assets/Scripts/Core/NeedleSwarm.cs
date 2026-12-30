@@ -189,7 +189,7 @@ namespace Arena
         /// Combat.cs ShieldsStop: does an enemy shot coming in through p's ring stop on a needle? A thin swarm lets some through.
         bool NsBlocks(Player p, Bullet b)
         {
-            if (p.Weapon.Id != WeaponId.NeedleSwarm || p.NsCount <= 0 || !Enters(b, p.Pos, NsOuter))
+            if (p.Weapon.Id != WeaponId.NeedleSwarm || p.NsCount <= 0 || !Enters(b, p, NsOuter))
                 return false;
             float thick = p.NsCount / (NsMax(p) * NsBlockFull);
             return thick >= 1f || sideRng.NextDouble() < thick;

@@ -1,6 +1,6 @@
 # Flak Cannon rework
 
-**Status: built** (protocol 653): **Skip Shot** (Fire) and **Fire for Effect** (Alt), the owner's picks from https://claude.ai/artifact/YUfc71PVc7az66oTR1T3BU. The other options below are kept as offered, not built.
+**Status: built** (protocol 654): **Skip Shot** (Fire) and **Fire for Effect** (Alt), the owner's picks from https://claude.ai/artifact/YUfc71PVc7az66oTR1T3BU. The other options below are kept as offered, not built.
 
 ## Built
 

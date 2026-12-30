@@ -23,6 +23,7 @@ namespace Arena
         BallBurst,  // a Fireball, Waterball or Earthball ending (Pos = where, Pos2 = (its shot kind, its charge), Radius = the burst's reach, or the ball's size when it only burns out; Core/BallCharge.cs, Game/BallChargeLook.cs)
         BallLobBurst,  // a lobbed Fireball, Waterball or Earthball landing (Pos2.X = its shot kind, Radius = its reach; Core/BallLob.cs, Game/BallLobLook.cs)
         BambooGrove,  // BambooGrove: the Tank Ninja's Bamboo Grove for its life (Pos = the middle, Pos2 = (the caster's id, the fence's life), Radius = its radius; Core/BambooGrove.cs, Game/BambooGroveLook.cs)
+        BarrierBlast,  // a Tank Soldier's Barrier going off (Pos = its middle, Pos2 = (the owner's id, its heat 0-1), Radius = the blast's reach; Core/Barrier.cs, Game/BarrierLook.cs)
         BarrierPush,  // an enemy bounced off a Tank Soldier's Barrier (Pos = where it touched, Pos2 = the bubble's centre, Radius = its radius; Core/Barrier.cs, Game/BarrierLook.cs)
         BathHeal,
         BeeSting,
@@ -341,8 +342,8 @@ namespace Arena
         BallistaMount,  // Knight ability (KnightAbilitySoundBank.cs)
         BambooGroveBlock,
         BambooGroveBurst,
+        BarrierBlast,
         BarrierRaise,
-        BarrierShatter,
         BastionRaise,  // Bastion (ArcanistAbilitySoundBank.cs): the ring of force tiles rising round you.
         BatSwarmCall,
         BayClack,  // The main menu's bay (MenuMachine.cs, version 2 of Docs/Mockups/menu-bay-doors.html): a flap click per header letter, a clamp, the doors' servo whine (and backwards) and the keys' tick. Never sent.
@@ -1812,6 +1813,10 @@ namespace Arena
         public bool ParryActive => Parrying && ParryBroken <= 0f && !Downed && ApT <= 0f;  // (Astral Projection: the parry key switches teammate instead)
         public float BarrierHp, BarrierMax, AegisHp;  // damage the Barrier / Aegis can still soak (host)
         public bool BarrierReflect;                   // host: a mastered Barrier sends bullets back
+        public V2 ShotsWas;                           // host: where they stood at the last tick's shots (Combat.Enters)
+        public float BarrierFull, BarrierPower = 1f;  // host: how long this one lasts, its mastery power
+        public bool BarrierBroke;                     // host: shattered this tick
+        public float BarrierHeat;                     // how much of a full Payback the shots it stopped have heated it to, 0-1 (Barrier.cs; replicated)
         public float AegisReflectMult = 1f;           // host: a mastered Aegis reflects twice as hard
         public Dictionary<AbilityId, float> MasteryXp = new Dictionary<AbilityId, float>();  // ability mastery (Mastery.cs)
         public float BarrierFrac;                     // replicated BarrierHp / BarrierMax, for drawing
@@ -2266,6 +2271,7 @@ namespace Arena
         public float Aim;
         public float T = -1f, Duration;  // seconds left; -1 = a companion that stays
         public float Cd, Ang, HealRate;
+        public V2 ShotsWas;              // host: where it stood at the last tick's shots (Combat.Enters)
         public float BlockHp, StaggerT;  // host: damage it can still soak; a staggered companion doesn't block
         public float GuardFrac = 1f;     // replicated: 0 while staggered or broken
         public bool Companion;

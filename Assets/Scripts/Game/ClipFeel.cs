@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// How your own hits, shots and landings feel with the reworked weapons (Clipped), as the owner's picked clips had it: the
+    /// How your own hits, shots and landings feel with the reworked weapons (Clipped) and the Tank Soldier's Barrier, as the owner's picked clips had it: the
     /// same numbers, in the same units (seconds of hit-stop, world px of camera). Every weapon's are in the tables here.
     ///   ClipBlow a hit-stop and a rattle: the camera shaken round fast (about 15 turns a second), gone in RattleTime. It runs
     ///            on real time, so it goes on while the picture holds (the held frame is moved: JoltHeld). Trauma (Juice.cs
@@ -205,6 +205,11 @@ namespace Arena
                 return;
             switch (fx.Kind)
             {
+                case FxKind.BarrierBlast:
+                    BpWentOff(fx);  // (Views/Models/BarrierPlates.cs)
+                    if ((int)fx.Pos2.X == game.MyId)
+                        ClipBlow(0.06f + 0.06f * Mathf.Clamp01(fx.Pos2.Y), 8f + 6f * Mathf.Clamp01(fx.Pos2.Y));
+                    return;
                 case FxKind.BulwarkBlock:
                     if ((int)fx.Pos2.X != game.MyId || (int)fx.Pos2.Y != 3)
                         return;
@@ -241,6 +246,9 @@ namespace Arena
                     return;
             }
         }
+
+        /// Your own Barrier's plates down round you, your fist in the floor.
+        void BarrierLands() => ClipBlow(0.05f, 8f);
 
         /// Out of Ammo's blows (Core/OutOfAmmo.cs), and the Beanbag's (Core/RiotRepeater.cs) and Mag Dump's (Core/MagDump.cs), which bowl people over the same way.
         void AmmoBlow(int code, Player me)
