@@ -258,6 +258,16 @@ namespace Arena
             }
         }
 
+        /// Is it in a Mag Dump's grip? Then only the grip says how high it is (on a guest the air it's kept in runs on between the host's words).
+        bool SgGrips(Enemy e)
+        {
+            if (Pv3D)
+                foreach (var p in game.Players.Values)
+                    if (p.MagGrab == e.Id && SgHas(p))
+                        return OaLifts(e);
+            return false;
+        }
+
         /// How high the grip has it (LiftOf), and coming down from it.
         float SgLift(Enemy e)
         {

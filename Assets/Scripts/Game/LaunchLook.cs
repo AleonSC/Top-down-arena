@@ -8,7 +8,7 @@ namespace Arena
     public partial class ArenaApp
     {
         /// How high (px) an enemy is off the floor: thrown up, on a Greatsword's blade (GreatswordMoves.cs), or on top of a low wall (LowWalls.cs).
-        float LiftOf(Enemy e) => Mathf.Max(Game.AirHeight(e), Mathf.Max(Mathf.Max(Mathf.Max(OaLift(e), SgLift(e)), Mathf.Max(GfLift(e), BfLift(e))), game.LowWallLift(e)));
+        float LiftOf(Enemy e) => SgGrips(e) ? SgLift(e) : Mathf.Max(Game.AirHeight(e), Mathf.Max(Mathf.Max(Mathf.Max(OaLift(e), SgLift(e)), Mathf.Max(GfLift(e), BfLift(e))), game.LowWallLift(e)));
 
         static readonly Rgba AirGold = CrtStyle.Gold.ToRgba(1f);
         const float AirLimp = 0.22f;  // how much of a body's stiffness (Bodies.cs Flinch) it keeps in the air
