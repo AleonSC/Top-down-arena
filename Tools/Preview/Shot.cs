@@ -1271,7 +1271,6 @@ static partial class Shot {
     typeof(ArenaApp).GetMethod("DrawWorld", f2).Invoke(app, null);
     Ui.Init();
     Event.current = new Event { mousePosition = new Vector2 { x = -100, y = -100 } };
-    if ((Environment.GetEnvironmentVariable("SEALT") ?? "").StartsWith("smgburst")) app.smgSeen[me.Id] = new ArenaApp.SmgSeen { Burst = true, T = Time.unscaledTime - 0.2f };  // (just switched: the mode's name)
     mode = args.Length > 4 ? args[4] : "hud";
     if (Environment.GetEnvironmentVariable("MASTERY") != null) {
       Func<string, int> U0 = n => Array.FindIndex(Upgrades.All, u => u.Name == n);

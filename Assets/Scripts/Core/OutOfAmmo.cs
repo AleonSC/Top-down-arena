@@ -156,11 +156,11 @@ namespace Arena
             return best;
         }
 
-        /// Is it between some player's rifles?
+        /// Is it between some player's rifles, or in a Mag Dump's grip (MagDump.cs)?
         bool IsPinned(int id)
         {
             foreach (var p in Players.Values)
-                if (p.AmmoGrab == id && id != 0 && p.AmmoLifts)
+                if (id != 0 && (p.AmmoGrab == id && p.AmmoLifts || p.MagGrab == id && p.MagLifts))
                     return true;
             return false;
         }
@@ -282,8 +282,8 @@ namespace Arena
         /// Host: the Boot sends `e` flying.
         void KickAmmo(Player p, Enemy e, V2 dir, float dmg) => ThrowEnemy(p, e, dir, AmmoKickFar, AmmoKickTime, AmmoKickAir, AmmoKickStun, dmg * AmmoBowlMult);
 
-        /// Host: `e` goes flying `far` px in `time` s, bowling over whoever it runs into for `bowl` each (TickAmmoKicks): the Boot, and the Riot
-        /// Repeater's Beanbag (RiotRepeater.cs).
+        /// Host: `e` goes flying `far` px in `time` s, bowling over whoever it runs into for `bowl` each (TickAmmoKicks): the Boot, the Riot
+        /// Repeater's Beanbag (RiotRepeater.cs) and Mag Dump's boot (MagDump.cs).
         void ThrowEnemy(Player p, Enemy e, V2 dir, float far, float time, float air, float stun, float bowl, bool dead = false)
         {
             foreach (var was in ammoKicks)
