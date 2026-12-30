@@ -19,14 +19,14 @@ def draw(f):
     im = px[y:y + H, x:x + W]; out = f[:-4] + '.npy'; np.save(out, im); return out
 
 if __name__ == '__main__':
-    font = ImageFont.truetype(FONT, 20) if os.path.exists(FONT) else ImageFont.load_default()
+    size = int(os.environ.get('SAYPX', '20')); font = ImageFont.truetype(FONT, size) if os.path.exists(FONT) else ImageFont.load_default()
     jobs = [(n, sorted(glob.glob(n + '-[0-9]*.gpu'))) for n in sys.argv[2:]]
     with mp.get_context('spawn').Pool(int(os.environ.get('JOBS', '4')), maxtasksperchild=1) as pool:  # (a new process each 20 frames: Mesa keeps memory for every one it draws)
         for name, files in jobs:
             if not files: sys.exit(name + ': no frames: ' + open(name + '.log').read()[-900:])
             steps = open(name + '.steps').read().split('\n'); made = pool.map(draw, files, chunksize=int(os.environ.get("CHUNK", "20"))); ims = []
             for f, s in zip(made, steps):
-                im = Image.fromarray(np.load(f)); os.remove(f); d = ImageDraw.Draw(im); d.text((15, H - 35), s, fill=(0, 0, 0), font=font); d.text((14, H - 36), s, fill=(244, 240, 228), font=font); ims.append(im)
+                im = Image.fromarray(np.load(f)); os.remove(f); d = ImageDraw.Draw(im); d.text((15, H - 15 - size), s, fill=(0, 0, 0), font=font); d.text((14, H - 16 - size), s, fill=(244, 240, 228), font=font); ims.append(im)
             cols = int(os.environ.get('SHEET', '6'))
             if cols:
                 rows = (len(ims) + cols - 1) // cols; k = float(os.environ.get('SHEETK', '0.5')); w, h = int(W * k), int(H * k); sheet = Image.new('RGB', (cols * w, rows * h))

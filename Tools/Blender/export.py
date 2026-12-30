@@ -14,6 +14,7 @@ src = next((a for a in sys.argv[1:] if a.endswith('.blend')), None)
 if src and bpy.data.filepath != os.path.abspath(src): bpy.ops.wm.open_mainfile(filepath=os.path.abspath(src))
 name = os.path.splitext(os.path.basename(bpy.data.filepath))[0]
 out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'Assets', 'Resources', 'Figures', name + '.bytes')
+if '-o' in sys.argv: out = sys.argv[sys.argv.index('-o') + 1]  # (somewhere else: a mockup's)
 sc = bpy.context.scene; rig = next(o for o in sc.collection.all_objects if o.type == 'ARMATURE')
 order = []
 def walk(b): order.append(b); [walk(c) for c in b.children]
