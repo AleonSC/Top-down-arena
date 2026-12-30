@@ -3,11 +3,11 @@ using System;
 using System.Collections.Generic;
 using Arena;
 
-// The Tank Soldier's Alt fires (TankAlts.cs): Shock Grenade, Proximity Shell, Beanbag (RiotRepeater.cs).
+// The Tank Soldier's Alt fires (Scattergun.cs, TankAlts.cs): Skeet, Proximity Shell, Beanbag (RiotRepeater.cs).
 static partial class Program
 {
-    /// Double Barrel: point-blank hits load two shells at most, Alt dumps both as one wide blast and kicks you back, putting the
-    /// Scattergun away empties them. Proximity Shell: lands at the cursor, waits, bursts when an enemy steps on it, a cooldown.
+    /// Skeet: three grenades; Alt tosses one up, its burst hurts and stuns, they load back over time and at once when the
+    /// Scattergun is put away (the rest: Tests/Scattergun.cs). Proximity Shell: lands at the cursor, waits, bursts when an enemy steps on it, a cooldown.
     /// Beanbag: loaded, then fired; who it hits flies and bowls the others over, you slide back. The screens see all of it.
     static void TankAltTest(float dt)
     {
@@ -48,7 +48,7 @@ static partial class Program
         };
         queue.Clear(); g.Enemies.Clear(); g.Bullets.Clear();
 
-        // --- Shock Grenade
+        // --- Skeet (more in Tests/Scattergun.cs)
         Check(me.ScatShells == Game.ScatShellMax && Game.ScatShellMax == 3, "the Scattergun starts with its three grenades");
         foePos = from + new V2(0f, 150f);
         g.Bullets.Clear();
@@ -58,7 +58,7 @@ static partial class Program
         float shockHp0 = shockFoe.Hp;
         aimAt = foePos;
         Step(dt * 2f, false, true);
-        Check(g.Zones.Values.Any(z => z.Kind == ZoneKind.ShockGrenade && z.Owner == 1), "Alt lobs a grenade");
+        Check(g.Zones.Values.Any(z => z.Kind == ZoneKind.ShockGrenade && z.Owner == 1), "Alt tosses a grenade up");
         Check(me.ScatShells == Game.ScatShellMax - 1, "one grenade is spent");
         Check(client.Game.Players[1].ScatShells == Game.ScatShellMax - 1, "the other screen sees it");
         Check(shockFoe.Hp == shockHp0 && shockFoe.StunT <= 0f, "it hasn't gone off in flight");
@@ -167,7 +167,7 @@ static partial class Program
         Check(me.BagT == 0f && !g.Bullets.Values.Any(b => b.Kind == Defs.Beanbag), "a stun stops the loading");
         foreach (var cue in new[] { Sfx.TankDouble, Sfx.TankShellLoad, Sfx.TankMineLaunch, Sfx.TankMineArm, Sfx.TankMineBurst, Sfx.RiotBagLoad, Sfx.RiotBag, Sfx.RiotBagHit })
             Check(heard.Contains(cue), "the other screen hears " + cue);
-        Check(!heard.Contains(Sfx.ShotCannon), "Double Barrel has its own blast, not the Flak Cannon's");
+        Check(!heard.Contains(Sfx.ShotCannon), "Skeet has its own blast, not the Flak Cannon's");
         host.Leave(""); client.Leave("");
     }
 }

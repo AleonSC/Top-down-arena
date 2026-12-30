@@ -369,7 +369,7 @@ namespace Arena
                 if (!cell.Out && cell.PlayerId != me.Id)
                 {
                     aimAt = cell.At;  // a teammate's padlock: every hit is a quarter second off
-                    firing = true;
+                    firing = me.Pos.CloserThan(cell.At, WeaponRange(me) + CellLockR);  // (not on the way: Slamfire would be reloading by the time it's there)
                     if (me.Pos.FartherThan(cell.At, Math.Max(40f, Math.Min(360f, WeaponRange(me) * 0.75f))))
                         move = (cell.At - me.Pos).Normalized();  // into range first
                     me.Aim = (aimAt - me.Pos).Angle;

@@ -2499,7 +2499,7 @@ static partial class Shot {
       Action frame = () => { me.Pos = me.Disp = home; me.Aim = 0f; Time.unscaledDeltaTime = 1f / 60f; Time.unscaledTime += 1f / 60f; foreach (var z in gm.Zones.Values) if (z.Kind != ZoneKind.ShockGrenade) z.T += 1f / 60f; gm.FixedStep(1f / 60f, new PlayerInput { AimAt = aimAt }); me.Disp = me.Pos = home; me.Aim = 0f; draw.Invoke(app, null); };
       for (int f = 0; f < 6; f++) frame();
       me.ScatShells = 2;
-      typeof(Game).GetMethod("HostDoubleBarrel", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(gm, new object[] { me, aimAt });
+      typeof(Game).GetMethod("HostSkeet", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(gm, new object[] { me, aimAt });
       me.ScatShells = 1; me.ScatCharge = 9;
       float at = float.Parse(Environment.GetEnvironmentVariable("TANKALT"), ci);
       for (int f = 0; f < Math.Round(at * 60f); f++) frame();

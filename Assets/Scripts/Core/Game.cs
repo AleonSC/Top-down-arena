@@ -1058,6 +1058,9 @@ namespace Arena
             else
             {
                 MoveBullets(dt * WorldRate);  // (a perfect parry slows every shot on every screen: Parry.cs)
+                if (worldSlowSoon)
+                    StartWorldSlow();
+                worldSlowSoon = false;
                 TickHeartFlailLook(dt);  // HeartFlail.cs
                 tick++;
                 if (tick % 120 == 0 && Log != null)  // (no formatting when nothing reads it)
@@ -2073,6 +2076,8 @@ namespace Arena
                     p.TwinLock = 0;  // (TwinAuto.cs)
                 if (p.Weapon.Id != WeaponId.OutOfAmmo && (p.AmmoMove != 0 || p.AmmoSpin > 0f || p.AmmoGrab != 0))
                     StopAmmo(p);  // (OutOfAmmo.cs)
+                if ((p.Weapon.Id != WeaponId.Scattergun || p.Downed) && p.ScatBlast != 0)
+                    ResetScattergun(p);  // (Scattergun.cs)
                 if ((p.Weapon.Id != WeaponId.HoneybeeStaff || p.Downed) && p.HoneyOn)
                     ClearHoneybee(p);  // (HoneybeeStaff.cs)
                 if (p.Weapon.Id == WeaponId.HoneybeeStaff && !p.Downed)
@@ -2179,6 +2184,8 @@ namespace Arena
                     TickStunGun(p);  // the Stun Gun is out instead of your weapon (Stun.cs)
                 else if (p.Weapon.Id == WeaponId.Revolver)
                     RevolverTrigger(p, dt);  // a single-action gun, hold for Fan the Hammer (Weapons.cs, PistolWhip.cs)
+                else if (p.Weapon.Id == WeaponId.Scattergun)
+                    TickScattergun(p, dt);  // held, each blast sooner than the last (Scattergun.cs)
                 else if (p.Weapon.Id == WeaponId.DoubleBarrel)
                     TickDoubleBarrel(p, dt);  // two shells, a break-open reload, the snap (DoubleBarrel.cs)
                 else if (p.Weapon.Id == WeaponId.TwinRifle)

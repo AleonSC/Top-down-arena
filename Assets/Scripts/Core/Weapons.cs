@@ -69,7 +69,7 @@ namespace Arena
         public static float CrossZone(Player p) => TwinCrossZone * (p != null ? p.Stats.CrossZoneMult : 1f);
 
         /// Scattergun: pellets that hit within ScatterClose of you (to the enemy's edge) do double and shove it back.
-        public const float ScatterClose = 120f, ScatterPointBlank = 2f, ScatterShove = 16f;
+        public const float ScatterClose = 120f, ScatterPointBlank = 2f, ScatterShove = 4f;
 
         /// Flak Cannon: the shell bursts at your cursor (never nearer than FlakMin), hurting enemies and destroying
         /// enemy bullets within FlakBurst (red aimed shots get through).
@@ -78,12 +78,14 @@ namespace Arena
         float PointBlankMult(Bullet b, Enemy e)
         {
             Player p;
-            if (!b.PointBlank || !Players.TryGetValue(b.Owner, out p) || p.Pos.DistanceTo(e.Pos) - e.Radius > ScatterClose * p.Stats.PointBlankReachMult)  // (Point Blank: farther, harder)
+            if (!b.PointBlank || !Players.TryGetValue(b.Owner, out p))
                 return 1f;
-            if (!Heavy(e))
-            {
+            if (b.Slam)
+                ScatterSlam(p, b, e);  // Slamfire's sixth blast (Scattergun.cs)
+            if (p.Pos.DistanceTo(e.Pos) - e.Radius > ScatterClose * p.Stats.PointBlankReachMult)  // (Point Blank: farther, harder)
+                return 1f;
+            if (!Heavy(e) && !b.Slam)
                 ShoveFrom(e, p.Pos, ScatterShove * p.Stats.ScatterShoveMult, b.Vel.Normalized());  // slides (Knock.cs)
-            }
             return ScatterPointBlank;
         }
 
@@ -310,16 +312,6 @@ namespace Arena
         {
             var w = p.Weapon;
             SpawnBullet(Defs.DpsShot, muzzle, dir * w.Speed, 0f, w.Life, w.Damage * dmg, p.Id);
-        }
-
-        /// The Scattergun's Fire: +2 pellets and a 15% tighter cone per extra projectile.
-        void FireScattergun(Player p, float aim, V2 muzzle, float dmg, int extra)
-        {
-            var w = p.Weapon;
-            int n = 5 + 2 * extra;
-            float cone = 0.52f * (float)Math.Pow(0.85, extra);
-            for (int i = 0; i < n; i++)
-                SpawnBullet(Defs.TankShot, muzzle, V2.FromAngle(aim + (i / (n - 1f) - 0.5f) * cone) * w.Speed, 0f, w.Life, w.Damage * dmg, p.Id).PointBlank = true;
         }
 
         /// The Flak Cannon's Fire: an airburst. The shell flies over enemies to your cursor (as far as its range) and bursts

@@ -35,8 +35,8 @@ namespace Arena
         internal static readonly WeaponDef[] SoldierWeapons =
         {
             // Tank
-            new WeaponDef { Id = WeaponId.Scattergun, Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireScattergun(p, aim, muzzle, dmg, extra), BotAlt = ScattergunBotAlt, Kit = Kit.Soldier, Role = Role.Tank, Choice = 0, Speed = 520f, Life = 0.5f, Damage = 7f, BotRange = 210f, ExtraDesc = "+2 pellets and a 15% tighter cone", Name = "Scattergun", FireInterval = 0.45f,
-                Desc = "Primary Fire: A short-range shotgun spread, brutal up close.\n\nAlternative Fire: Lob a shock grenade that stuns enemies where it lands.",
+            new WeaponDef { Id = WeaponId.Scattergun, Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireScattergun(p, aim, muzzle, dmg, extra), BotAlt = ScattergunBotAlt, Kit = Kit.Soldier, Role = Role.Tank, Choice = 0, Speed = 520f, Life = 0.5f, Damage = 6f, BotRange = 210f, ExtraDesc = "+2 pellets (the sixth blast +4) and a 15% tighter cone", Name = "Scattergun", FireInterval = 0.45f,
+                Desc = "Primary Fire: Slamfire. Hold it: each blast comes sooner than the last, and the sixth throws them back. Brutal up close.\n\nAlternative Fire: Skeet. Toss up a shock grenade and shoot it over their heads: lightning stuns everyone under it.",
                 Sound = Sfx.ShotShotgun },
             new WeaponDef { Id = WeaponId.FlakCannon, Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireFlak(p, dir, muzzle, dmg, extra), BotAlt = FlakCannonBotAlt, Kit = Kit.Soldier, Role = Role.Tank, Choice = 1, Speed = 380f, Life = 1.1f, Damage = 39f, ExtraDesc = "Shells burst into 2 more bomblets", Name = "Flak Cannon", FireInterval = 0.8f,
                 Desc = "Primary Fire: Shells that burst in the air at your cursor and destroy enemy bullets.\n\nAlternative Fire: Lay a proximity shell that bursts when an enemy steps on it.",

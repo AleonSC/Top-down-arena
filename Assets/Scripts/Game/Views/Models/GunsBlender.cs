@@ -49,7 +49,9 @@ namespace Arena
                     glowCol = Hx(0x9dffcf);
                     break;
                 case WeaponId.Scattergun:
-                    GnPut("Scattergun"); GnPut("ScattergunPump", 13.5f - pump);
+                    GnPut("ScattergunPump", 13.5f - pump);
+                    if (heat > 0.02f) wpHot = new Rgba(1f, 0.45f, 0.12f, 0.6f * heat);  // (hotter with every blast of Slamfire: ScatterMoves.cs)
+                    GnPut("Scattergun");
                     break;
                 case WeaponId.FlakCannon:
                     GnPut("FlakCannon");

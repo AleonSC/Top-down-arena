@@ -287,6 +287,7 @@ namespace Arena
             omViews.Clear();  // OniMaskLook.cs
             slipViews.Clear();  // MomentumLook.cs
             ammoSeen.Clear(); oaStates.Clear(); tgStates.Clear(); rrStates.Clear(); dqStates.Clear();  // OutOfAmmoLook.cs, TwinRifleMoves.cs, RiotMoves.cs, DoubleBarrelMoves.cs
+            ClearScatterLooks();  // ScatterMoves.cs
             ohTop.Clear();  // OverheadStack.cs
             riotAngle.Clear(); riotBackAt.Clear(); riotPrevT.Clear();  // RiotGearLook.cs
             sacLast.Clear(); sacVel.Clear();  // SacrificialRitualLook.cs
@@ -524,6 +525,7 @@ namespace Arena
 
             UpdateBowLooks();    // GunBowLooks.cs: the string snapping and the ring of light on a release
             UpdateBowFocusLooks(dt);  // BowFocusLook.cs: the Focus bar's burst, Focus arrows' wind and hits
+            UpdateScatterLooks();  // ScatterMoves.cs: Slamfire's blasts, Skeet's grenades
             UpdateTankGunLooks();  // TankGunLooks.cs: a pumped Scattergun's shell dropping out
             UpdateGrenadeLauncherLooks(dt);  // GrenadeLauncherLook.cs: shots, the drum swap and reload, trails, the smoke
             UpdateTankAltLooks(dt);  // TankAltFx.cs: the Tank Soldier's Alt fires
@@ -624,8 +626,13 @@ namespace Arena
                 Hold(0.05f, 0.1f);  // your own Vein Rush cut something: the Needle's hit-stop (VeinRushLook.cs)
                 Shake(0.05f);
             }
-            if (fx.Kind == FxKind.DoubleBarrel)
-                DoubleBarrelFeel(fx);  // TankAltFx.cs
+            if (fx.Kind == FxKind.Skeet)
+                SkeetFeel(fx);  // TankAltFx.cs
+            if (fx.Kind == FxKind.ScatterSlam && (int)fx.Pos2.X == game.MyId)
+            {
+                Hold(0.07f, 0.18f);  // your own Slamfire's sixth blast threw them (Core/Scattergun.cs)
+                Shake(0.12f);
+            }
             RailBeamFeel(fx, me);  // a Railgun beam leaving its gun (RailBeamLook.cs)
             if (fx.Kind == FxKind.HeatDump && me != null && fx.Pos.DistanceTo(me.Pos) < 30f)
                 Shake(0.08f + 0.25f * fx.Radius / Game.RailHeatMax);  // your own Heat Dump
