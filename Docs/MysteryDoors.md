@@ -158,10 +158,14 @@ First-guess numbers (tune after bots measure them):
 | Tier | Weight | Price | Behind it |
 |---|---|---|---|
 | I (Steel) | 35 | 8 | small room: a pack of 15 basic enemies (88%), or a shop / Arms Dealer / Medic (4% each); always a bonus loot stash |
-| II (Gold) | 40 | 20 | medium room 70: sleeping groups (78%) or empty (22%), 30% room chest; hallway 30: a chest at the far end |
-| III (Danger) | 25 | 34 | medium room 65: a sleeping group at **every** sleeper slot, 2 elites (`TierThreeElites`), a **sure chest** (Upgrade 8 : Relic 3); hallway 35: the same (the Relic Gauntlet was removed Dec 9) |
+| II (Gold) | 40 | 20 | medium room 70: 19 to 31 guards round 3 chests (Upgrade, 2 Vector), or the chests unguarded (22%); hallway 30: the same guards and chests |
+| III (Danger) | 25 | 34 | medium room 65: 24 to 38 guards, 2 of them elites (`TierThreeElites`), turrets, lasers or plates, 4 chests: a **sure one** (Upgrade 8 : Relic 3), a Gadget, 2 Vector; hallway 35: the same (the Relic Gauntlet was removed Dec 9) |
 
-Round a boss (no enemies), tiers II and III still roll; their enemy rooms turn empty as today, the chest stays.
+Round a boss (no enemies), tiers II and III still roll; their rooms and hallways hold only their chests.
+
+**Stocked (owner Dec 30: "Fill mystery rooms"):** until then the ready-made rooms of 2+ cells had walls only, so most tier II doors led to nothing.
+Each of the eight now has two tier II and two tier III variants (`CellSet`s on their cells, Docs/RoomTiers.md), open to edit in the Cell Editor's ROOMS tab. Test:
+`StockedRoomsTest` (suite `mysterydoor`).
 
 Steps:
 1. **Core + wire** (built, protocol 601): `MysteryTier` on `MysteryDoor` (rolled in `RollMysteryDoors`, sent in `Msg.ExpandState`: **protocol bump**),
