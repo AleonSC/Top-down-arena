@@ -31,13 +31,6 @@ namespace Arena
         /// This slot is a Barrier that's up: pressing it sets it off instead of casting again.
         public bool BarrierPress(Player p, int slot) => p.Slots[slot].Id == AbilityId.Barrier && p.BarrierT > 0f;
 
-        /// Walking at a shot, you carry the ring past it between two ticks: it came in all the same (Enters asks only where the ring is now).
-        bool BarrierWalkedOver(Player p, Bullet b)
-        {
-            float r = p.BarrierRadius + b.Radius;
-            return b.HasPrev && b.Prev.DistanceSq(p.BarrierWas) >= r * r && b.Pos.DistanceSq(p.Pos) < r * r;
-        }
-
         /// It just stopped a shot for `dmg`: hotter.
         void BarrierHot(Player p, float dmg)
         {

@@ -1966,7 +1966,9 @@ namespace Arena
             MoveBullets(dt * WorldRate);
             Collide();
             foreach (var p in Players.Values)
-                p.BarrierWas = p.Pos;  // (BarrierWalkedOver: Barrier.cs)
+                p.ShotsWas = p.Pos;  // (Enters: Combat.cs)
+            foreach (var m in Minions.Values)
+                m.ShotsWas = m.Pos;
             FirePendingClaps();  // Squall.cs: Grounders' Thunderclaps charged by this tick's hits
             SendBounces();    // Relics.cs: shots that bounced off a wall this tick
             TickRods(dt);     // LightningRod.cs: the charge running down, and the bolts this tick's hits called

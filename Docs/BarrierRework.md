@@ -10,7 +10,7 @@ Clips: `Tools/Preview/barriermock.sh 1 <id> ...` (`ShotBarrierMock.cs`; preview 
 - Press again (0.35 s or more after the cast), out of time, or shattered: 40 damage cold to 160 at full heat, everyone within 200 px; all but heavies and bosses are thrown 110 px. Going down ends it without a blast.
 - The press is no cast: no body animation, no stop, no cooldown of its own. The cooldown runs from the cast, as before.
 - Bastion and mastery raise the blast and the heat it takes together, so the same share of soaked damage comes back.
-- Walking at a shot no longer carries the ring past it (it used to slip through).
+- Walking at a shot no longer carries the ring past it (it used to slip through); the same goes for every shield that moves with you (`Enters`, Combat.cs).
 - Look: `Game/Views/Models/BarrierPlates.cs`. Feel: `ClipFeel.cs`. Sound: `Sfx.BarrierBlast`. Tests: suite `payback`.
 - Clip: `NJKIT=Soldier NJZOOM=2.2 NJFOLLOW=1 NJMOVE=75 NJSHOTS="24-190/4" NJKEYS="cast 12-16 130-134;move 96-160;fire 100-190" ninja.sh 1,0,190 pay=cast:Barrier`
 

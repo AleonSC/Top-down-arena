@@ -1803,8 +1803,8 @@ namespace Arena
         public bool ParryActive => Parrying && ParryBroken <= 0f && !Downed && ApT <= 0f;  // (Astral Projection: the parry key switches teammate instead)
         public float BarrierHp, BarrierMax, AegisHp;  // damage the Barrier / Aegis can still soak (host)
         public bool BarrierReflect;                   // host: a mastered Barrier sends bullets back
+        public V2 ShotsWas;                           // host: where they stood at the last tick's shots (Combat.Enters)
         public float BarrierFull, BarrierPower = 1f;  // host: how long this one lasts, its mastery power
-        public V2 BarrierWas;                         // host: where it stood at the last tick's shots
         public bool BarrierBroke;                     // host: shattered this tick
         public float BarrierHeat;                     // how much of a full Payback the shots it stopped have heated it to, 0-1 (Barrier.cs; replicated)
         public float AegisReflectMult = 1f;           // host: a mastered Aegis reflects twice as hard
@@ -2258,6 +2258,7 @@ namespace Arena
         public float Aim;
         public float T = -1f, Duration;  // seconds left; -1 = a companion that stays
         public float Cd, Ang, HealRate;
+        public V2 ShotsWas;              // host: where it stood at the last tick's shots (Combat.Enters)
         public float BlockHp, StaggerT;  // host: damage it can still soak; a staggered companion doesn't block
         public float GuardFrac = 1f;     // replicated: 0 while staggered or broken
         public bool Companion;

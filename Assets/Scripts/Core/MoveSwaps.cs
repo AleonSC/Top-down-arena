@@ -88,7 +88,7 @@ namespace Arena
         /// Host: a shot reaching the body of someone in a Bubble hits the dome instead (ShieldsStop, Combat.cs).
         bool BubbleStops(Player p, Bullet b)
         {
-            if (!BubbleOn(p) || Defs.Unblockable(b.Kind) || !Enters(b, p.Pos, p.Def.HitR + 4f))
+            if (!BubbleOn(p) || Defs.Unblockable(b.Kind) || !Enters(b, p, p.Def.HitR + 4f))
                 return false;
             scratchIds.Add(b.Id);
             ParryHit(p, b.Dmg, b.Pos);
