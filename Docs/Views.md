@@ -238,6 +238,7 @@ Opera stage, Sun and moon temple, Basalt deep, Graveyard, Event horizon, Storm c
 - **What a player turns into** (golems, the tank, the beast, the ball, the ink giant) is a figure from the kit: `SculptedForms.cs`.
 - **The Repulsion Cannon's blast** (Dec 28): `DrawRepulseBlast3D` (`RepulseLook.cs`), a lens of air from the gun's bell with its foot on the cone's own floor. `FXAIM=<degrees>` turns your aim in `fxaudit.py`.
 - **Static Shock** (Dec 29): `StaticShock3D.cs`, called from its glow pass: bolts from between the palms (`WpFlush` marks them, `MarkGunTip`) to chests, the Arc Cannon's ball rolling at its own height, its burst a dome. `Shk3Bolt` is a forked bolt between any two points in the air; Conduit Web is built from the same (`ConduitWeb3D.cs`).
+- **Gale Wall** (Dec 30): `GaleWall3D.cs` (Slipstream): nine lanes of streaks round a standing belt, each stream drawn from points laid in `galePts` (`GaleWind`: halo, body, bright thread). The blast starts from the wall this screen last saw (`GaleBelt`).
 - **See them all:** `python3 Tools/Preview/fxaudit.py cast` (or `fire`, `alt`, `fx`, `all`): labelled sheets, and how much of each effect still lies on the floor.
 - **Elemental statuses** (Dec 27, the owner's pick "Living"): the element stands on the enemy's body, and bleeding, venom and Mark for Death the same way (`EffectsStatus.cs`), drawn after the enemies like the ice; Top-down keeps its flat marks. `ELEMROW=1` previews them.
 
