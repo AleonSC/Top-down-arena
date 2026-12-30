@@ -1471,6 +1471,7 @@ namespace Arena
                 knockLeft = 0f;
             }
 
+            LocalMeteor(me, held, dt);  // the Meteor you hold over your cursor: the key up drops it (Meteor.cs)
             for (int slot = 0; slot < held.Length; slot++)
             {
                 bool pressed = held[slot] && !abilityWasDown[slot];
@@ -1701,8 +1702,11 @@ namespace Arena
                     case AbilityId.Airstrike:
                         target = ClampToArena(aimAt, AirEdgeInset);  // the flare lands anywhere in the arena (Airstrike.cs)
                         break;
-                    case AbilityId.FlameWall:
                     case AbilityId.Meteor:
+                        target = MeteorSpot(me, aimAt);
+                        HoldMeteor(me, slot);  // Meteor.cs: until the key comes up
+                        break;
+                    case AbilityId.FlameWall:
                     case AbilityId.Blizzard:
                         target = ClampToArena(me.Pos + (aimAt - me.Pos).LimitLength(SpellRange), 10f);
                         break;
@@ -1929,7 +1933,7 @@ namespace Arena
             KeepOutOfAegis(dt);  // Aeroaegis's vortex (Aegis.cs)
             KeepOutOfBarriers();  // the Tank Soldier's Barrier (Barrier.cs)
             TickRockGloves(dt);  // Rock Gloves: its clock, the punches' swing and the crumble (RockGloves.cs)
-            TickExcalibur(dt);  // Excalibur: its clock, the swing, the shockwaves and the burst (Excalibur.cs)
+            TickExcalibur(dt);  // Excalibur: its clock, the lake, the swings and the Round Table (Excalibur.cs)
             TickLivingBolt(dt);  // Living Bolt: its clock, the discharge and the residue's damage (LivingBolt.cs)
             TickRavager(dt);  // Blood Ravager: its clock, the legs' walk and stomps, the ram and the lashes (BloodRavager.cs)
             TickBoil(dt);  // Blood Boil: its clock and the drain (BloodBoil.cs)

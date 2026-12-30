@@ -73,14 +73,9 @@ namespace Arena
                 case AbilityId.LumenWard:  // Lumen Ward (LumenWard.cs)
                     CastLumenWard(p, target, cap);
                     break;
-                case AbilityId.Meteor:
-                {
-                    var met = AddZone(ZoneKind.Meteor, p, target, 120f * s.MeteorRadiusMult, 0.9f);  // the zone is the warning; it hits when it expires
-                    met.Embers = cap;
-                    met.DmgMult *= s.MeteorDmgMult;  // Cataclysm
-                    Sounds.Add(Sfx.MeteorFall);
+                case AbilityId.Meteor:  // Meteor.cs
+                    CallMeteor(p, target, cap);
                     break;
-                }
                 case AbilityId.Blizzard:
                     AddZone(ZoneKind.Blizzard, p, target, 130f * s.BlizzardRadiusMult, (cap ? 10f : 5f) + s.BlizzardBonusTime).Aim = p.Aim;  // Whiteout; a lane along your aim
                     Sounds.Add(Sfx.BlizzardCast);
@@ -820,6 +815,11 @@ namespace Arena
                 }
                 if (TickLateZone(z, dt))
                     continue;  // the last six bosses' legendaries (LateLoot.cs)
+                if (z.Kind == ZoneKind.Meteor)
+                {
+                    TickMeteor(z, dt);  // held over its caster's cursor, or falling (Meteor.cs)
+                    continue;
+                }
                 if (z.Kind == ZoneKind.MendingWeb)
                 {
                     TickWeb(z, dt);  // a band between two walls, not a circle (MendingWeb.cs)
@@ -1021,31 +1021,19 @@ namespace Arena
                 if (z.Kind == ZoneKind.SpiritWard)
                     WardEnds(z);  // Ninja.cs
                 LateZoneEnds(z);  // the last six bosses' legendaries (LateLoot.cs)
-                if (z.Def.BlastDamage > 0f)  // the meteor lands
+                if (z.Kind == ZoneKind.Meteor)
+                    MeteorHits(z);  // Meteor.cs
+                if (z.Def.BlastDamage > 0f)
                 {
                     foreach (var e in FoesInCircle(z.Pos, z.Radius, by: z.Owner))
-                    {
-                        if (z.Kind == ZoneKind.Meteor)
-                            Embrittle(e, z.Owner);  // earth: cracked first, so the blast lands harder (Brittle.cs)
                         HurtEnemy(e, z.Def.BlastDamage * z.DmgMult, z.Owner);
-                    }
-                    if (z.Kind == ZoneKind.Meteor)
-                        BroadcastFx(FxKind.Meteor, z.Pos, z.Def.Color, z.Radius, 2.8f, Sfx.MeteorImpact);  // flash, ring, sparks and a scorch mark (ElementalistLooks.cs)
-                    else
-                        BroadcastFx(FxKind.Boom, z.Pos, z.Def.Color, z.Radius, 0.5f, z.Kind == ZoneKind.HallowedBladeFall ? Sfx.HallowedBladeLand : Sfx.BigExplode);  // (Hallowed Blade's sword lands)
+                    BroadcastFx(FxKind.Boom, z.Pos, z.Def.Color, z.Radius, 0.5f, z.Kind == ZoneKind.HallowedBladeFall ? Sfx.HallowedBladeLand : Sfx.BigExplode);  // (Hallowed Blade's sword lands)
                     Player caster;
                     if (z.Consecrates && Players.TryGetValue(z.Owner, out caster))
                     {
                         var holy = AddZone(ZoneKind.HallowedBlade, caster, z.Pos, z.Radius, HallowedLife);  // the sword stays planted (HallowedBlade.cs)
                         holy.DmgMult = z.DmgMult;
                         holy.HealMult = z.HealMult;
-                    }
-                    if (z.Embers && Players.TryGetValue(z.Owner, out caster))
-                    {
-                        // A mastered Meteor leaves burning ground (it doesn't block bullets).
-                        var burn = AddZone(ZoneKind.FlameWall, caster, z.Pos, 60f, 3f);
-                        burn.DmgMult = z.DmgMult;
-                        burn.BlockHp = 0f;
                     }
                 }
                 Zones.Remove(z.Id);

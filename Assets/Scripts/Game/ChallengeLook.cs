@@ -122,13 +122,22 @@ namespace Arena
                 DrawAltar(game.AltarPos, t);
         }
 
+        internal static System.Func<ArenaApp, V2, float, bool> dataGateMock;  // (another look in its place: Tools/Preview/ShotPortalMock.cs)
+
         /// A Data Gate (Docs/Mockups/challenge-portals-digital.html, "Data Gate"): rows of data scrolling round a dark core
         /// in the challenge's colour, dashed rings turning, bytes streaming in, and a ring of pips. Locked (through its
         /// wave) it's grey and still, a padlock in the middle; open, the pips breathe; counting down, they fill as the
         /// countdown runs; with a challenge on, they show how many of the party are in, and it dims once the challenge
-        /// is over. Reduced effects stops the scrolling and the streaming.
+        /// is over. Reduced effects stops the scrolling and the streaming. In the 3D view it's the Data Well (FloorShaftLook.cs).
         void DrawPortal(V2 pos, float t)
         {
+            if (dataGateMock != null && dataGateMock(this, pos, t))
+                return;
+            if (MsThings)
+            {
+                DrawDataWell(pos, t);
+                return;
+            }
             var phase = game.ChallengePhase;
             bool locked = phase == RoomPhase.Locked, ending = phase >= RoomPhase.Won;
             var acc = Challenges.Accent(game.ChallengeNow);

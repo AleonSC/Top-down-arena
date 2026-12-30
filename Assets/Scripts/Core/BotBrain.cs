@@ -440,6 +440,12 @@ namespace Arena
         {
             for (int i = 0; i < held.Length; i++)
                 held[i] = false;
+            if (BotKeepsMeteor(target))  // Meteor.cs: over what it's fighting until it's full
+            {
+                held[metSlot] = botHeldLast[metSlot] = true;
+                aimAt = target.Pos;
+                return;
+            }
             bool inDanger = BotDanger > 1.5f || me.Hp < me.MaxHp * 0.35f;
             bool allyHurt = me.Hp < me.MaxHp * 0.55f || downed != null || lowest != null && lowest.Hp < lowest.MaxHp * 0.55f;
             float targetD = target != null ? target.Pos.DistanceTo(me.Pos) : 9999f;

@@ -19,7 +19,7 @@ Status: **built** (Dec 2026). Drawing only: hits, reach, timing and damage are w
 | Their trails | flat on the floor | the path of the weapon as drawn |
 | Twin Blades, Greatsword, Arc Knuckles | had moves, but the body was the mirror image of them: each weapon held by the wrong arm across the chest, the twist and the feet the wrong way | the body on the weapons' side |
 | 24 abilities and ultimates | the body did nothing (only Leap Slam rose) | a gesture each: a standard thrown overarm, a horn blown, a bell struck, a portcullis hauled, ... |
-| Excalibur | floated beside the hands | drawn, swung and held in both hands, Judgement overhead |
+| Excalibur | floated beside the hands | moves of its own in place of the weapon's (`ExcaliburMoves.cs`): taken from the lake, heaved, spun and chopped, driven in |
 
 ## How it plays
 
@@ -32,7 +32,7 @@ Status: **built** (Dec 2026). Drawing only: hits, reach, timing and damage are w
 - `Game/Views/Models/KnightMoves.cs`: the engine. A clip is laid over the look's pose (`KmShape`, from `WpFlush`); one that starts with `!` has the hands and
   the way the weapon points to itself. The body goes to `BmHero`; the wake is `KmTrails`.
 - `Game/Views/Models/KnightClips.cs`: the nine weapons' clips, and which is playing (`KmMoveOf`).
-- `Game/Views/Models/KnightCasts.cs`: the casts (`KcCasts`), laid over whatever pose the weapon gave (`KcLay`), and Excalibur in the hands (`KcSword`).
+- `Game/Views/Models/KnightCasts.cs`: the casts (`KcCasts`), laid over whatever pose the weapon gave (`KcLay`); Excalibur has its own set (`ExcaliburMoves.cs`).
 - `KtAxes` (`KatanaMoves.cs`): the frame every pose is in, y to the figure's right, for the weapon, the arms, the feet and the trail alike.
 - Clips: `NJKIT=Knight Tools/Preview/ninja.sh 5,2,95 a=fire:Halberd b=alt:Lance c=cast:SiegeBell/Warhammer`.
 

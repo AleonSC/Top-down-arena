@@ -23,7 +23,7 @@ namespace Arena
 
         static readonly FxKind[] GrKinds =
         {
-            FxKind.BlastCut, FxKind.BoneSlam, FxKind.BumbleBurst, FxKind.FrostBurst, FxKind.HammerSlam, FxKind.HeartPulse, FxKind.Jab, FxKind.KatanaBurst, FxKind.KnuckleSlam,
+            FxKind.BlastCut, FxKind.BoneSlam, FxKind.BumbleBurst, FxKind.Excalibur, FxKind.FrostBurst, FxKind.HammerSlam, FxKind.HeartPulse, FxKind.Jab, FxKind.KatanaBurst, FxKind.KnuckleSlam,
             FxKind.NodStep, FxKind.NunStep, FxKind.OrbitalLaser, FxKind.Ring, FxKind.StaffStep, FxKind.StoneSlam, FxKind.TitanSlam, FxKind.VgStep, FxKind.WyvernSlam,
         };
 
@@ -83,6 +83,11 @@ namespace Arena
                     return fx.Pos2.X >= 1f;
                 case FxKind.TitanSlam:     // Golem Staff: the Golem's slams and Rally (the Titan's, an ultimate, reach further)
                     return fx.Pos2.X == 0f && reach < GrGolem;
+                case FxKind.Excalibur:     // the Chop, and the sword driven in at the end
+                    code = ExkCode(fx);
+                    at = ExkChop(code) ? fx.Pos2 : ExkPlanted(fx);
+                    reach = ExkChop(code) ? ExkCraterOf(fx) : 92f;
+                    return ExkChop(code) || code == Game.ExcFxTake;
                 case FxKind.OrbitalLaser:  // the strike: its ring leaves the floor corrupted behind it (Views/Arena/OrbitalCorrupt.cs)
                     reach = OrbR(fx);
                     age -= Game.OrbHitT;

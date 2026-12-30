@@ -163,19 +163,6 @@ namespace Arena
             FormDone(at, mode);
         }
 
-        /// The Elementalist's Meteor (DrawMeteorWarning, `f` 0 as it's called to 1 as it lands), down out of the sky from the upper right.
-        void AbMeteorFall(Zone z, float f, float t)
-        {
-            float high = 14f + 620f * (1f - f * f), size = 15f + 18f * f * f;
-            V2 lean = new V2(0.5f, -0.16f), at = z.Pos + lean * (high - 14f);
-            EfBegin(at, high);
-            for (int q = 1; q <= 9; q++)
-                EfPuff(at + lean * (q * 19f) + new V2(Hash01(q * 3.1f + z.Id) - 0.5f, Hash01(q * 5.3f) - 0.5f) * 12f, high + q * 19f, size * (1.15f - q * 0.07f), q < 4 ? MeteorFire.WithAlpha(0.5f - q * 0.1f) : new Rgba(0.33f, 0.28f, 0.26f, 0.42f - q * 0.035f));
-            EfPuff(at, high, size * 2.1f, MeteorFire.WithAlpha(0.35f));
-            EfEnd();
-            AbMeteor(z.Id, at, high, lean, size, t);
-        }
-
         /// Cave-In's pillar: its top drum slips as it is worn down, its cracks open under 60% health, and its light flickers before it crumbles.
         void BmCaveIn(Zone z, float drop)
         {

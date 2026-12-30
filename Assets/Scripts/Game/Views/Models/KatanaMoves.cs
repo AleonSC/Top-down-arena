@@ -182,7 +182,7 @@ namespace Arena
         }
 
         /// Moving this way: the 3D view (a menu's preview too), the Katana in hand.
-        bool KtHas(Player p) => In3D && fxOn && p != null && p.Weapon != null && (p.Weapon.Id == WeaponId.Katana || TmHas(p) || GfHas(p)) && !p.Downed;
+        bool KtHas(Player p) => In3D && fxOn && p != null && p.Weapon != null && !ExkOn(p) && (p.Weapon.Id == WeaponId.Katana || TmHas(p) || GfHas(p)) && !p.Downed;
 
         bool KtOn(Player p) => KtHas(p) && WpReady;
 
@@ -501,6 +501,7 @@ namespace Arena
             BpDraw(glow);  // (the Tank Soldier's Barrier: BarrierPlates.cs)
             BkDraw(glow);  // (the Bulwark Barrier's: BulwarkMoves.cs)
             HkDraw(glow);  // (the Warhammer's: HammerMoves.cs)
+            ExkDraw(glow);  // (Excalibur's: ExcaliburMoves.cs)
             KsFx(glow);  // (the Kusarigama's: KusariMoves.cs)
             BearDraw(glow);  // (the Bear Totem's: BearMoves.cs)
             KnDraw(glow);  // (the Arc Knuckles': KnuckleMoves.cs)
