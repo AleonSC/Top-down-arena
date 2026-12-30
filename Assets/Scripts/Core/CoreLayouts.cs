@@ -8,8 +8,8 @@ namespace Arena
     /// Walls are the only hard obstacles (a pillar is a square wall block, one or two squares); every other obstacle is crates, always a
     /// pair, a 2 x 2 block, or a heavy pair. Everything sits on the core's own grid (CoreLayouts.Sq squares, the cells' size in the world): walls
     /// one square thick with their edges on grid lines, crates one to a square on its middle.
-    /// A core plan: its index in `CoreLayouts.All` (owner Dec 4: the plans are yours, made with the Grid Core tab's NEW; none
-    /// ship since Dec 30), or None (a bare core).
+    /// A core plan: its index in `CoreLayouts.All` (owner Dec 4: the plans are yours, made with the Grid Core tab's NEW; three
+    /// with sparse cover ship since Dec 30), or None (a bare core).
     public enum CoreLayoutId : byte { None = 255 }
 
     public class CoreLayout
@@ -162,10 +162,16 @@ namespace Arena
         public const float FrameToWorld = Square / Sq;
 
         // The plans: yours, made with the Grid Core tab's NEW (SAVE adds them here). Their `Id` is their place in the list (`Reindex`): a run
-        // saves its plan by place, so add new ones at the end. None ship since the core is 2 x 1 cells again (owner Dec 30): the ten drawn for
+        // saves its plan by place, so add new ones at the end. The three here are sparse cover for the 2 x 1 core (owner Dec 30); the ten drawn for
         // the 2 x 2 one are in Retired/CoreLayouts2x2.txt, the ten before those in Retired/CoreLayouts.txt.
         static CoreLayout[] all =
         {
+            new CoreLayout { Name = "Four Posts", Blurb = "",
+                Pieces = new[] { P(0, 800, 250, 100, 100), P(0, 1500, 250, 100, 100), P(0, 800, 850, 100, 100), P(0, 1500, 850, 100, 100), P(2, 250, 250), P(2, 350, 250), P(2, 2150, 950), P(2, 2050, 950), P(1, 2150, 250, 50), P(1, 250, 950, 50) } },
+            new CoreLayout { Name = "Low Walls", Blurb = "",
+                Pieces = new[] { P(0, 400, 400, 200, 50), P(0, 1800, 400, 200, 50), P(0, 400, 750, 200, 50), P(0, 1800, 750, 200, 50), P(1, 1200, 150, 50), P(1, 1200, 1050, 50), P(2, 950, 150), P(2, 1450, 1050) } },
+            new CoreLayout { Name = "Offset", Blurb = "",
+                Pieces = new[] { P(0, 850, 150, 50, 250), P(0, 1500, 800, 50, 250), P(0, 400, 750, 200, 50), P(0, 1800, 400, 200, 50), P(2, 1550, 150), P(2, 1550, 250), P(2, 850, 1050), P(2, 850, 950), P(1, 250, 250, 50), P(1, 2150, 950, 50) } },
         };
 
         /// The plans, in order (an id is a place in the list). Most this many: `Game.CoreLayoutsUsed` keeps a bit each.
