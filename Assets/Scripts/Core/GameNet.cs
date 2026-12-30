@@ -30,7 +30,7 @@ namespace Arena
             if (!pos.IsFinite || !aimAt.IsFinite || !Finite(aim) || !Finite(draw) || !Finite(release))
                 return;  // a broken or tampered message: NaN or infinity would spread through the host's game and every snapshot
             p.DrawT = draw;
-            if (release > 0f && ChargesNow(p))
+            if (release > 0f && ChargeWeapon(p.Weapon.Id))
             {
                 p.BowRelease = Math.Min(10f, release);  // the shooter timed it; one release per message
                 p.BowFocus = focus;                     // and saw the Focus bar (BowFocus.cs)
@@ -910,7 +910,6 @@ namespace Arena
             s.Float(ref p.Cinder);  // the Wyvern Staff (WyvernStaff.cs)
             SyncNunchaku(s, p);  // Nunchaku.cs
             SyncNodachi(s, p);  // Nodachi.cs
-            SyncHammerSwing(s, p);  // the Warhammer's stance (HammerSwing.cs)
             SyncVowguard(s, p);  // Vowguard.cs
             SyncTwinPistols(s, p);  // TwinPistols.cs
             SyncStaticShock(s, p);  // StaticShock.cs

@@ -48,6 +48,7 @@ namespace Arena
             public float T, Time, Dmg;  // Time: how long the flight is
             public V2 Dir;
             public bool Dead;           // the blow that threw it killed it: it dies where it comes down
+            public bool Ham;            // the Warhammer's ball: it strikes wider and harder (HamBowlOver, Warhammer.cs)
             public readonly HashSet<int> Hit = new HashSet<int>();
         }
 
@@ -283,8 +284,8 @@ namespace Arena
         void KickAmmo(Player p, Enemy e, V2 dir, float dmg) => ThrowEnemy(p, e, dir, AmmoKickFar, AmmoKickTime, AmmoKickAir, AmmoKickStun, dmg * AmmoBowlMult);
 
         /// Host: `e` goes flying `far` px in `time` s, bowling over whoever it runs into for `bowl` each (TickAmmoKicks): the Boot, the Riot
-        /// Repeater's Beanbag (RiotRepeater.cs) and Mag Dump's boot (MagDump.cs).
-        void ThrowEnemy(Player p, Enemy e, V2 dir, float far, float time, float air, float stun, float bowl, bool dead = false)
+        /// Repeater's Beanbag (RiotRepeater.cs), Mag Dump's boot (MagDump.cs) and the Warhammer's Batter Up (Warhammer.cs).
+        void ThrowEnemy(Player p, Enemy e, V2 dir, float far, float time, float air, float stun, float bowl, bool dead = false, bool ham = false)
         {
             foreach (var was in ammoKicks)
                 if (was.Target == e.Id)
@@ -298,7 +299,7 @@ namespace Arena
             e.AirRestT = 0f;
             Launch(e, air, true);
             Stun(e, stun);
-            ammoKicks.Add(new AmmoKick { Owner = p.Id, Target = e.Id, Dir = dir, Time = time, Dmg = bowl, Dead = dead });
+            ammoKicks.Add(new AmmoKick { Owner = p.Id, Target = e.Id, Dir = dir, Time = time, Dmg = bowl, Dead = dead, Ham = ham });
         }
 
         /// Host, every tick: kicked enemies bowl over whoever they run into, once each.
@@ -318,10 +319,15 @@ namespace Arena
                     ammoKicks.RemoveAt(i);
                     continue;
                 }
-                foreach (var o in FoesInCircle(e.Pos, e.Radius + 6f, by: k.Owner))
+                foreach (var o in FoesInCircle(e.Pos, e.Radius + (k.Ham ? HamBowlWide : 6f), by: k.Owner))
                 {
                     if (o == e || !Targetable(o) || !k.Hit.Add(o.Id))
                         continue;
+                    if (k.Ham)
+                    {
+                        HamBowlOver(p, e, o, k.Dir, k.Dmg);
+                        continue;
+                    }
                     V2 side = k.Dir.Orthogonal(), off = o.Pos - e.Pos;
                     V2 way = (k.Dir + side * (off.Dot(side) >= 0f ? 0.6f : -0.6f)).Normalized();
                     WeaponHurt(o, k.Dmg, k.Owner);

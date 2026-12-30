@@ -261,7 +261,7 @@ namespace Arena
             gfMarks.Clear(); gfRiders.Clear();  // GreatswordMoves.cs
             gustHeading.Clear(); gustLastDisp.Clear();  // GustGateLook.cs
             halberdNewest.Clear(); rendTrail.Clear();  // HalberdLook.cs
-            hamNewest.Clear(); hamShown.Clear();  // HammerSwingLook.cs
+            HkForget();  // HammerMoves.cs
             fmShown.Clear();  // HazardFoamLook.cs
             woundSeen.Clear();  // HealthBars.cs
             hfViews.Clear();  // HeartFlailLook.cs
@@ -281,7 +281,6 @@ namespace Arena
             cycles.Clear();  // LightCycleTrail.cs
             mfDisp.Clear();  // MammothFallLook.cs
             flowBodies.Clear();  // MeleeFlow.cs
-            hammerS.Clear(); hammerSAt.Clear(); meleeFlip.Clear(); meleeNewest.Clear(); swingFrom.Clear(); swingTo.Clear();  // MeleeLooks.cs
             vanishEnd.Clear(); vanishLast.Clear(); vanishPeak.Clear();  // NinjaLooks.cs
             nodViews.Clear();  // NodachiLook.cs
             nunViews.Clear();  // NunchakuLook.cs
@@ -649,17 +648,11 @@ namespace Arena
                 GreatHitFeel((Game.GreatMove)(int)fx.Pos2.Y, (int)fx.Radius);  // your own Greatsword hit something (below)
             if (fx.Kind == FxKind.KnuckleHit)
                 KnuckleHitFeel(fx, (int)fx.Pos2.X == game.MyId);  // an Arc Knuckles punch connected: sparks, and for your own a hit-stop and shake (below)
-            HamFeel(fx, me);  // the Warhammer's stance flip and Swing stance hits (HammerSwingLook.cs)
+            HamFeel(fx);  // the Warhammer's hits (HammerMoves.cs)
             if (fx.Kind == FxKind.LanceHit && (int)fx.Pos2.X == game.MyId)
                 LanceHitFeel((int)fx.Pos2.Y, (int)fx.Radius);  // your own Lance hit something (below)
             if (fx.Kind == FxKind.LanceImpact)
                 ImpactNumber(fx);  // a Lance shove's Impact: its own orange number (below)
-            if (fx.Kind == FxKind.Jab && me != null && fx.Color.R == Game.HammerBoomColor.R && fx.Color.G == Game.HammerBoomColor.G && fx.Color.B == Game.HammerBoomColor.B && me.Pos.DistanceTo(fx.Pos) < 44f)
-            {
-                float hp = Mathf.Clamp01((fx.Color.A - 0.2f) / 0.8f);  // your own hammer slam: a hit-stop and a kick, harder the more it was charged
-                Hold(0.04f + 0.03f * hp);
-                Shake(0.1f + 0.26f * hp);  // Quake: the ground takes it, so it kicks harder
-            }
             if (fx.Kind == FxKind.HammerSlam && me != null && me.Pos.DistanceTo(fx.Pos2) < 40f)
             {
                 Hold(0.06f);  // your own Storm Hammer slam: the picture holds and the ground kicks
@@ -774,7 +767,7 @@ namespace Arena
                 if (s.Squash < 0.35f)
                     s.Squash = 1f - 0.6f * e.FlashHeat;
                 s.Flash = 0.09f;
-                ChargeHitCheck(e);  // a full Railgun or Warhammer charge landing: hold a moment (ChargeCameraFx.cs)
+                ChargeHitCheck(e);  // a full Railgun charge landing: hold a moment (ChargeCameraFx.cs)
             }
             Flinch(e, s, !fresh && struck && !spawning, lost, dt);  // tipped by a blow, a shot or a blast (Bodies.cs)
             LaunchSeen(e, s, fresh);  // thrown in the air, or landing (LaunchLook.cs)
@@ -1458,7 +1451,7 @@ namespace Arena
                 PvFloor();
             EfBegin(game.Me != null ? game.Me.Disp : V2.Zero, PvShotLift);  // (3D: the effects' light hangs in the air with them, Views/Models/EffectsAir.cs)
             foreach (var fx in FxOf(FxKind.Boom))
-                if (fx.Kind == FxKind.Boom && !HammerBoomDrawnByMelee(fx) && !IsLeapBoom(fx) && !IsFallBoom(fx))
+                if (fx.Kind == FxKind.Boom && !IsLeapBoom(fx) && !IsFallBoom(fx))
                 {
                     float f = fx.Dur > 0f ? Mathf.Clamp01(fx.T / fx.Dur) : 1f;
                     if (IsGlBoom(fx))

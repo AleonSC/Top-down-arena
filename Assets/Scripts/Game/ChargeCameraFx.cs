@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The charge camera: your own hold-and-release weapon (Game.ChargeWeapon: the Mender's Bow, Railgun, Warhammer, Golem
+    /// The charge camera: your own hold-and-release weapon (Game.ChargeWeapon: the Mender's Bow, Railgun, Golem
     /// Staff, Arc Lightning, Imp Caller, Gore Mortar), with Visual effects on. Drawing only: nothing is sent, the game is unchanged.
     ///   - the draw: as you charge, the picture eases out round you (the weapon's Out at full charge) and slides back against
     ///     your aim (Pull), like the camera riding an arrow back on the string; a full charge held stays still;
@@ -11,7 +11,7 @@ namespace Arena
     ///     a full charge fully; the bow's Focus shot most (CamFocusPower) and its Scatter a medium kick (CamScatterPower);
     ///   - a charge dropped without a release (Scatter, the shield, going down, a weapon swap) eases back slowly, with no kick;
     ///   - a Focus arrow's first hit holds the picture a frame or two (FocusHitPause, BowFocusLook.cs); so does the first
-    ///     enemy struck by a full-charge Railgun beam (RailHitPause) or Warhammer slam (HammerHitPause) (ChargeHitCheck).
+    ///     enemy struck by a full-charge Railgun beam (RailHitPause; ChargeHitCheck).
     /// Each weapon's numbers are a CamProfile (CamProfileOf). Applied through the Twin Rifle's push and punch (TwinRifleFx.cs,
     /// Px in WorldRenderer.cs); MouseArena undoes the zoom so the cursor stays on what it's over. Off with Screen shake off or
     /// Reduced effects; 1.5x with Screen shake on Full.
@@ -30,7 +30,6 @@ namespace Arena
             {
                 case WeaponId.MendersBow: return new CamProfile(0.05f, 6f, 0.022f, 5f);   // the arrow drawn back and loosed
                 case WeaponId.Railgun: return new CamProfile(0.06f, 7f, 0.03f, 8f);       // the longest wind-up, the hardest kick
-                case WeaponId.Warhammer: return new CamProfile(0.04f, 4f, 0.035f, 3f);    // raised high, then slammed: more punch in than push
                 case WeaponId.GolemStaff: return new CamProfile(0.045f, 5f, 0.026f, 6f);  // the boulder heaved and hurled
                 case WeaponId.GoreMortar: return new CamProfile(0.04f, 5f, 0.02f, 5f);    // a lob
                 case WeaponId.ArcLightning: return new CamProfile(0.035f, 3f, 0.018f, 3f); // tags gathered, the chain let go
@@ -42,9 +41,9 @@ namespace Arena
         const float CamSnapTime = 0.08f, CamSettle = 14f, CamLetGo = 3.5f;  // snap in; settle (per s); a dropped charge easing back
         const float CamTapPower = 0.25f, CamFocusPower = 1.35f, CamScatterPower = 0.6f;
         const float FocusHitPause = 0.03f;  // a Focus arrow's first hit: about two frames held
-        const float RailHitPause = 0.035f, HammerHitPause = 0.05f;  // a full-charge Railgun beam's or Warhammer slam's first hit
-        const float RailHitWindow = 0.15f, HammerHitWindow = 0.4f;  // how long after the release a hit still counts (the slam lands after its swing)
-        const float RailHitLane = 40f, HammerHitReach = 170f;       // where: within this of the beam's line, or of you
+        const float RailHitPause = 0.035f;  // a full-charge Railgun beam's first hit
+        const float RailHitWindow = 0.15f;  // how long after the release a hit still counts
+        const float RailHitLane = 40f;      // where: within this of the beam's line
         const float HeavyFull = 0.95f;                              // a release charged at least this far is a full one
 
         float camDraw;          // the charge's share, eased (0 none, 1 full)
@@ -56,8 +55,7 @@ namespace Arena
         float camRelAim;        // its aim
         CamProfile camRelProf;  // and its weapon
         int camSeen = -1, camScatter = -1;
-        bool heavyArmed;        // a full Railgun or Warhammer release still waiting for its first hit
-        WeaponId heavyWeapon;
+        bool heavyArmed;        // a full Railgun release still waiting for its first hit
         V2 heavyFrom;           // where you stood
         float heavyAim;         // and aimed
         float camZoomK;         // this frame: how much bigger the picture is drawn round you (negative: smaller)
@@ -100,8 +98,8 @@ namespace Arena
                     : w == WeaponId.MendersBow && game.BowLastFocus ? CamFocusPower
                     : Mathf.Lerp(CamTapPower, 1f, game.ChargeLastCharge);
                 camDraw = 0f;
-                heavyArmed = heavyFirstHit != camSeen && !scatter && (w == WeaponId.Railgun || w == WeaponId.Warhammer) && game.ChargeLastCharge >= HeavyFull;
-                heavyWeapon = w; heavyFrom = me.Disp; heavyAim = me.Aim;
+                heavyArmed = heavyFirstHit != camSeen && !scatter && w == WeaponId.Railgun && game.ChargeLastCharge >= HeavyFull;
+                heavyFrom = me.Disp; heavyAim = me.Aim;
             }
             else if (me.DrawT > 0f && prof.Out > 0f)
             {
@@ -115,7 +113,7 @@ namespace Arena
             if (camDraw < 0.001f)
                 camDraw = 0f;
             camRelT += realDt;
-            if (heavyArmed && camRelT > (heavyWeapon == WeaponId.Railgun ? RailHitWindow : HammerHitWindow))
+            if (heavyArmed && camRelT > RailHitWindow)
                 heavyArmed = false;  // it hit nothing
 
             float k = fxShake == 2 ? 1.5f : 1f;
@@ -177,7 +175,7 @@ namespace Arena
         /// MouseArena: undo the charge camera's zoom so the cursor's arena point is what's drawn under it.
         V2 ChargeCamUnpunch(V2 a) => camZoomK == 0f || !Juicy ? a : camAt + (a - camAt) * (1f / (1f + camZoomK));
 
-        /// Juice.cs, an enemy struck this frame: if it's the first hit of your full Railgun beam or Warhammer slam, hold.
+        /// Juice.cs, an enemy struck this frame: if it's the first hit of your full Railgun beam, hold.
         /// A release this same frame that ChargeCamStep hasn't seen yet counts too (the beam lands with it).
         void ChargeHitCheck(Enemy e)
         {
@@ -188,23 +186,21 @@ namespace Arena
             if (game.ChargeReleases != camSeen && camSeen >= 0)
             {
                 w = game.ChargeLastWeapon;
-                if ((w != WeaponId.Railgun && w != WeaponId.Warhammer) || game.ChargeLastCharge < HeavyFull)
+                if (w != WeaponId.Railgun || game.ChargeLastCharge < HeavyFull)
                     return;
                 from = me.Disp; aim = me.Aim;
             }
             else if (heavyArmed)
             {
-                w = heavyWeapon; from = heavyFrom; aim = heavyAim;
+                from = heavyFrom; aim = heavyAim;
             }
             else
                 return;
             V2 d = e.Disp - from, dir = V2.FromAngle(aim);
-            bool near = w == WeaponId.Railgun
-                ? d.Dot(dir) > 0f && Mathf.Abs(d.Dot(dir.Orthogonal())) < RailHitLane + e.Radius
-                : d.Length < HammerHitReach + e.Radius;
+            bool near = d.Dot(dir) > 0f && Mathf.Abs(d.Dot(dir.Orthogonal())) < RailHitLane + e.Radius;
             if (!near)
                 return;
-            holdT = Mathf.Max(holdT, w == WeaponId.Railgun ? RailHitPause : HammerHitPause);
+            holdT = Mathf.Max(holdT, RailHitPause);
             heavyArmed = false;
             if (game.ChargeReleases != camSeen)
                 heavyFirstHit = game.ChargeReleases;  // (so ChargeCamStep doesn't arm it again)

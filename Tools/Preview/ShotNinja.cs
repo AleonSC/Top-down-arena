@@ -26,7 +26,9 @@ static partial class Shot {
     if (cast != null) { me.Slots[slot].Id = cast.Id; me.Slots[slot].Charges = 1; me.Slots[slot].Timer = 0f; }
     var foes = new Dictionary<Enemy, V2>(); Action<V2, EnemyType> put = (at, type) => { var e = (Enemy)typeof(Game).GetMethod("SpawnEnemyAt", inst).Invoke(g, new object[] { type, at, 0f, 0, false }); e.SpawnT = 0f; e.Spawning = false; e.Pos = e.Disp = at; e.Speed = 0f; e.Hp = e.MaxHp = 1e6f; foes[e] = at; };
     bool hits = var_("NJFOES", show == "fire" || show == "alt" || show == "cast" || show == "reel" ? "1" : "0") == "1"; float dist = F(var_("NJDIST", w.Melee ? "70" : "150")); if (cast != null) dist = show == "reel" ? w.Melee ? 230f : 330f : 130f;
-    if (hits) foreach (float y in new[] { -38f, 0f, 38f }) put(home + new V2(dist + (y == 0f ? 12f : 0f), y).Rotated(turn), EnemyType.Grunt);
+    var spots = var_("NJSPOTS", "");  // NJSPOTS="90,0;166,-22": grunts there (px from you) instead of the three
+    if (spots != "") foreach (var sp in spots.Split(';')) put(home + new V2(F(sp.Split(',')[0]), F(sp.Split(',')[1])).Rotated(turn), EnemyType.Grunt);
+    else if (hits) foreach (float y in new[] { -38f, 0f, 38f }) put(home + new V2(dist + (y == 0f ? 12f : 0f), y).Rotated(turn), EnemyType.Grunt);
     put(new V2(1500f, 80f), EnemyType.Brute);
     float zoom = F(var_("NJZOOM", "4")), tilt = F(var_("NJTILT", "0")); int len = q.Length > 3 ? int.Parse(q[3]) : show == "cast" ? 120 : show == "move" ? 150 : show == "reel" ? 270 : show == "stand" ? 90 : show == "run" ? 120 : show == "dodge" ? 120 : 170, from = q.Length > 2 ? int.Parse(q[2]) : 0;
     var atq = var_("NJAT", hits ? "30,-14" : "0,-14").Split(','); V2 at0 = new V2(F(atq[0]), F(atq[1])); var steps = new List<string>(); int n = 0; V2 cam = home; Input.mousePosition = new Vector3(1275f, 5f, 0f); bool pressed = false; string mv = var_("NJMOVE", "");
@@ -37,7 +39,7 @@ static partial class Shot {
     for (int i = -40; i < len; i++) {
       g.State = MatchState.Fighting; me.InvulnT = Math.Min(me.InvulnT, 0.2f); me.Hp = show == "cast" ? me.MaxHp * 0.6f : me.MaxHp; me.Flash = 0f;
       foreach (var id in g.Enemies.Keys.ToList()) if (!foes.ContainsKey(g.Enemies[id])) g.Enemies.Remove(id);
-      foreach (var e in foes.Keys) { e.FrostChillT = e.FrozenT = e.IceT = e.IceSlowT = e.WetT = e.WetLeft = e.SlowT = e.SlowT2 = 0f; e.FireT = 99f; e.Hp = e.MaxHp; e.Pos += (foes[e] - e.Pos) * 0.06f; }
+      foreach (var e in foes.Keys) { e.FrostChillT = e.FrozenT = e.IceT = e.IceSlowT = e.WetT = e.WetLeft = e.SlowT = e.SlowT2 = 0f; e.FireT = 99f; e.Hp = e.MaxHp; if (i < 0 || var_("NJFREE", "0") != "1") e.Pos += (foes[e] - e.Pos) * 0.06f; }  // (NJFREE=1: they stay where they're knocked)
       if (cast != null) for (int k = 0; k < others2.Count; k++) { if (cast.Id != AbilityId.Substitution || i < 12) others2[k].Pos = others2[k].Disp = there[k]; others2[k].Hp = others2[k].MaxHp * 0.5f; }
       V2 move = V2.Zero; bool fire = false, alt = false, dodge = false, ab = false;
       if (show == "run") move = i < 0 ? V2.Zero : new V2(1f, 0f).Rotated(turn);

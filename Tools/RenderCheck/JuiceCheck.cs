@@ -305,23 +305,19 @@ class JuiceCheck {
         return new[] { frames, missed, slashes };
       };
       var halberd = swing(WeaponId.Halberd);
-      // The Warhammer: its slam (a Jab) draws the new look, and its blast (a Boom beside it) isn't drawn twice.
+      // The Warhammer: its Slam (a Jab, once the chain is round to it) is drawn by the melee look.
       pl.Weapon = Defs.Weapons.First(x => x.Id == WeaponId.Warhammer);
       g.Effects.Clear();
+      pl.Combo = 2; pl.ComboT = 1f;  // (the Upswing just played)
       fire.Invoke(g, new object[] { pl, 0f, 1f, 0 });
-      var boomOld = typeof(ArenaApp).GetMethod("HammerBoomDrawnByMelee", f2);
-      int hammerJabs = 0, hammerJabsSeen = 0, booms = 0, boomsLeftOut = 0;
+      int hammerJabs = 0, hammerJabsSeen = 0;
       var hs = new HashSet<Effect>();
-      for (int i = 0; i < 20; i++) {
+      for (int i = 0; i < 40; i++) {
         tick(); frame();
-        foreach (var fx in g.Effects) {
-          if (!hs.Add(fx)) continue;
-          if (fx.Kind == FxKind.Jab) { hammerJabs++; if (seenMap.Contains(fx)) hammerJabsSeen++; }
-          if (fx.Kind == FxKind.Boom) { booms++; if ((bool)boomOld.Invoke(app, new object[] { fx })) boomsLeftOut++; }
-        }
+        foreach (var fx in g.Effects)
+          if (fx.Kind == FxKind.Jab && hs.Add(fx)) { hammerJabs++; if (seenMap.Contains(fx)) hammerJabsSeen++; }
       }
-      Check(hammerJabs >= 1 && hammerJabsSeen == hammerJabs && booms >= 1 && boomsLeftOut == booms,
-        "a Warhammer slam draws only the new look (its blast's old ring is left out: " + boomsLeftOut + "/" + booms + ")");
+      Check(hammerJabs == 1 && hammerJabsSeen == 1, "the Warhammer's Slam is drawn by the melee look (" + hammerJabsSeen + " of " + hammerJabs + ")");
       pl.Weapon = keep;
       g.Bot = botWas;
       Console.WriteLine("  melee: Halberd {0} effect(s), {1} frames missed", halberd[2], halberd[1]);

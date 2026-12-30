@@ -2,7 +2,7 @@ namespace Arena
 {
     /// The melee weapons' own sounds (Docs/WeaponSounds.md, steps 2 and 4): weapons that used the shared swings or borrowed other weapons' cues.
     ///   EnemyLaunch    any heavy move throwing an enemy up in the air: a thump and air rushing up.
-    ///   Hammer*        Warhammer: a slow iron whoosh with the head's weight humming, the Millstone's whirl, the slam's thunk and anvil ring.
+    ///   Hammer*        Warhammer: a slow iron whoosh with the head's weight humming, Batter Up's deep wind-up, the Slam's thunk and anvil ring.
     ///   Quarterstaff*  a whippy wooden swish with a hollow knock; the jab's tock with a soft healing shimmer.
     ///   Rapier*        a thin fwip and a needle ring, the guard's steel slide, a bright parry tink, the Flourish's swishes.
     ///   Kusari*        the sickle's hiss, the chain rattling out, the weight whipped up, its thud and jangle.
@@ -75,10 +75,9 @@ namespace Arena
                 Tremolo(MwWhoosh(0.6f, 140f, 280f, 0.3f, 0.18f, attack: 0.18f, decay: 1.2f), 5.5f, 0.55f),
                 Tone(0.6f, T, 70f, 95f, 0.08f, lowpass: 0.25f, attack: 0.15f, decay: 1.4f)), 0.55f), 0.1f);
             Set(Sfx.HammerSlam, Finish(Room(Mix(
-                MwWhoosh(0.12f, 500f, 160f, 0.18f, 0.35f, attack: 0.06f, decay: 1.2f),
-                Delay(MwThump(0.32f, 85f, 38f, 0.6f), 0.09f),
-                Delay(Tone(0.04f, S, 1800f, 600f, 0.12f, noise: 1f, lowpass: 0.6f, decay: 3f), 0.09f),
-                Delay(Partials(0.5f, 610f, 0.06f, new[] { 1f, 2.41f, 3.93f }, new[] { 1f, 0.5f, 0.25f }, new[] { 1f, 0.5f, 0.3f }, 0.002f), 0.09f)), 0.2f), 0.6f), 0.1f);
+                MwThump(0.32f, 85f, 38f, 0.6f),  // (it plays as the Slam lands)
+                Tone(0.04f, S, 1800f, 600f, 0.12f, noise: 1f, lowpass: 0.6f, decay: 3f),
+                Partials(0.5f, 610f, 0.06f, new[] { 1f, 2.41f, 3.93f }, new[] { 1f, 0.5f, 0.25f }, new[] { 1f, 0.5f, 0.3f }, 0.002f)), 0.2f), 0.6f), 0.1f);
 
             // ---- Quarterstaff: a long whippy wooden staff, a healer's.
             Set(Sfx.QuarterstaffSwipe, Takes(2, () => Finish(Mix(

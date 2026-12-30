@@ -284,7 +284,7 @@ namespace Arena
                     break;
                 }
                 case FxKind.Boom:
-                    if (!HammerBoomDrawnByMelee(fx) && !IsLeapBoom(fx) && !IsFallBoom(fx))
+                    if (!IsLeapBoom(fx) && !IsFallBoom(fx))
                         AddLight(fx.Pos, fx.Radius * BoomReachK + 60f, BoomLightA * k2, IsGrenadeBoom(fx) || IsFlakBoom(fx) || IsGlBoom(fx) || IsTankBoom(fx) ? FragOrange : rgb);
                     break;
                 case FxKind.FlakBurst:

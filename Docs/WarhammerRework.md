@@ -1,8 +1,16 @@
 # Warhammer rework
 
-**Status: mockups, waiting for the owner's pick** on the [pick page](https://claude.ai/artifact/UjwcarKZ9c23DK7jYuhB7w). Nothing is in the game yet.
+**Status: built.** The owner picked `nail` and `batter`. The mockups' code is gone (git history has it).
 
-Clips: `Tools/Preview/hammermock.sh 1 <id> ...` (`ShotHammerMock.cs`; preview only). Numbers are first guesses.
+## Built
+
+- **Fire, Hammer and Nail:** Sweep 18 (170°, trips) · Upswing 22 (110°, launches 0.75 s) · Slam 60 (a leap, 80 px, drives whoever is in the air straight down, stun 0.6 s). About 60 DPS on one enemy.
+- **Alt, Batter Up:** the nearest one takes 60 and flies 300 px; each one it goes through takes 40 and is thrown aside. 6 s cooldown.
+- **Gone:** the charged slam, and the Swing stance (Hook, Backhand, Millstone) with its Alt.
+- Quake Hammer and the extra-projectile aftershock are on the Slam.
+- Code: `Core/Warhammer.cs`, `Game/Views/Models/HammerMoves.cs`, `KmHammer` in `KnightClips.cs`; test suite `warhammer`.
+
+The rest of this page is the options as offered.
 
 ## Before
 
@@ -27,8 +35,3 @@ Clips: `Tools/Preview/hammermock.sh 1 <id> ...` (`ShotHammerMock.cs`; preview on
 | `fly` | Don't Let Go | one spin, then the hammer takes off with the knight holding on, into a crater | 230 px, 30 to each on the way, crater 60 (72 px), untouchable, 7 s cooldown |
 
 Heavies and bosses take the damage but aren't moved.
-
-## Open when building
-
-- Quake Hammer (the slam 20% wider, +0.3 s stun) and the extra-projectile aftershock move to the picked Fire's slam.
-- Stun, launch and hit-stop through the game's own (`LaunchLook`, `ClipFeel.cs`), by the mockup's numbers.
