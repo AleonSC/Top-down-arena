@@ -29,8 +29,13 @@ namespace Arena
         static bool WindGlows(Enemy e) => e.Winding && !Game.IsSecurity(e.Type) && Game.SharesWith(e.Type) != EnemyType.GasGrenadier;
 
         /// A wind-up's ring, closing in on it.
-        void DrawWindRing(Enemy e, V2 pos, float r, float k) =>
-            Arc(pos, r + 5f + 5f * (1f - k), 2.5f, e.Def.Color.Mix(Rgba.White, 0.6f).WithAlpha(0.9f), 22);
+        void DrawWindRing(Enemy e, V2 pos, float r, float k)
+        {
+            if (foeQuiet && aimSince.TryGetValue(e.Id, out float since))  // (the lobby's preview: FoeShotLook.cs)
+                DrawQuietWindRing(pos, r, MathX.Clamp01((game.AnimT - since) / Game.WindUpOf(e.Type)), e.Def.Color);
+            else
+                Arc(pos, r + 5f + 5f * (1f - k), 2.5f, e.Def.Color.Mix(Rgba.White, 0.6f).WithAlpha(0.9f), 22);
+        }
         static float WindPulse(float t) => 0.5f + 0.5f * Mathf.Sin(t * 30f);
 
         /// Over an enemy's body: the wind-up glow, a bubble, a Core Carrier's halo, and trait markers.
@@ -131,6 +136,11 @@ namespace Arena
         {
             V2 dir = b.Vel.IsZero ? new V2(1f, 0f) : b.Vel.Normalized(), side = dir.Orthogonal();
             float r = b.Radius;
+            if (b.Look == ShotLook.Dart && foeQuiet)
+            {
+                DrawQuietDart(b, c);  // the lobby's preview (FoeShotLook.cs)
+                return;
+            }
             if (b.Look == ShotLook.Dart)
             {
                 V2 tip = b.Pos + dir * (r * 1.7f), back = b.Pos - dir * (r * 1.5f);
