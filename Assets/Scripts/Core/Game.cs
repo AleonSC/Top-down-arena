@@ -1886,7 +1886,8 @@ namespace Arena
             TickRepulsion(dt);  // Repulsion.cs: the Undertow pulling and draining its meter
             TickTwinRifle(dt);  // TwinBlowback.cs: Blowback's blast and rounds; all of it reset with the rifle put away
             TickBothBarrels(dt);  // BothBarrels.cs: the Double Barrel's Alt going off and cooling down; the gun reset when put away
-            TickTankAlts(dt);   // TankAlts.cs: Shock Grenades, Proximity Shells
+            TickTankAlts(dt);   // TankAlts.cs: Shock Grenades, Land Mines
+            TickFlakCannon(dt);  // FlakCannon.cs: Fire for Effect
             TickBeanbags(dt);   // RiotRepeater.cs
             TickWinterfall(dt);  // Winterfall.cs: the Frost Lance hurled, landing, coming home
             TickBallLobs(dt);   // BallLob.cs: lobbed Fireballs, Waterballs and Earthballs landing

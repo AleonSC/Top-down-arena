@@ -1,8 +1,15 @@
 # Flak Cannon rework
 
-**Status: mockups, waiting for the owner's picks.** Nothing is built. Pick page: https://claude.ai/artifact/YUfc71PVc7az66oTR1T3BU (picks in its `db`, collection `picks`)
+**Status: built** (protocol 652): **Skip Shot** (Fire) and **Fire for Effect** (Alt), the owner's picks from https://claude.ai/artifact/YUfc71PVc7az66oTR1T3BU. The other options below are kept as offered, not built.
 
-Clips: `Tools/Preview/flakmock.sh 1 <id> ...` (`ShotFlakMock.cs`; preview only, the game's code has nothing of it).
+## Built
+
+- Rules: `Core/FlakCannon.cs`. Moves and effects (3D view): `Game/Views/Models/FlakMoves.cs`.
+- **Skip Shot:** every 0.8 s, side-arm and backhand in turn. Three bursts of 26: the first 98 px out (or on whoever stands nearer), then every 66 px; 50 px wide, the last 60. Each throws light enemies up and 13 px out, 26 px backhand. A wall ends it with a burst. An extra projectile is one more skip, closer together, all bursts 10% wider.
+- **Fire for Effect:** 9 s from the press. Shells go up at 0.68, 1.04 and 1.4 s, each at the cursor as it is then (420 px at most), and land 1.27, 1.11 and 0.95 s later: 50 in 66 px, the last in 84 px, stun 0.8 s. You walk at 45% meanwhile. A stun, a parry, going down or changing weapon stops it; shells already up still land.
+- Damage a second in the lobby's table: 96 (47 before): the bursts overlap on a big target.
+- The old Proximity Shell lives on only as the Land Mine gadget; its Wide Burst card now widens the skips and brings Fire for Effect back 1 s sooner.
+- Tests: `scatterflak`, `tankalts`.
 
 ## Before
 

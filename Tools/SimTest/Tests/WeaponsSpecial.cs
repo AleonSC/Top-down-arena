@@ -507,8 +507,8 @@ static partial class Program
         g.Bullets.Clear();
         volley.Invoke(g, new object[] { hp, 0f, 0 });
         var ball = g.Bullets.Values.First(b => b.Owner == 2);
-        Console.WriteLine("  homing x3 on a Flak Cannon: blast {0:0} px ({1:0} normally), turn {2:0}, damage {3:0.0}", ball.Splash, Game.FlakBurst, ball.Homing, ball.Dmg / hp.Stats.DmgMult);
-        Check(Math.Abs(ball.Splash - Game.FlakBurst * 1.75f) < 0.01f && ball.Homing == 0f && Math.Abs(ball.Dmg / hp.Stats.DmgMult - hp.Weapon.Damage * 0.85f) < 0.05f,
+        Console.WriteLine("  homing x3 on a Flak Cannon: blast {0:0} px ({1:0} normally), turn {2:0}, damage {3:0.0}", ball.Splash, Game.SkipRadius, ball.Homing, ball.Dmg / hp.Stats.DmgMult);
+        Check(Math.Abs(ball.Splash - Game.SkipRadius * 1.75f) < 0.01f && ball.Homing == 0f && Math.Abs(ball.Dmg / hp.Stats.DmgMult - hp.Weapon.Damage * 0.85f) < 0.05f,
             "on area weapons Homing Rounds widen the blast (25% a stack) instead of bending shots, for the same damage cost");
         // Cone weapons condense instead: Leech Tendrils, Chain Light and the Repulsion Cannon are 15% narrower and 10%
         // stronger a stack, so 3 stacks give 55% of the width and 130% of the damage. Tendrils: 70 -> 38.5 degrees, so
@@ -662,26 +662,21 @@ static partial class Program
         Action clear = () => { foreach (var e in g.Enemies.Values) e.Hp = 0f; for (int f = 0; f < 3; f++) { host.Poll(); g.FixedStep(dt, new PlayerInput()); } g.Bullets.Clear(); g.Zones.Clear(); g.Minions.Clear(); };
         Func<V2, Enemy> dummy = at => { var e = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Brute, at, 0f, 0, false }); e.Hp = e.MaxHp = 1e6f; e.SpawnT = 0f; e.FireT = 99f; return e; };
 
-        // Velocity Rounds: where a Flak shell bursts, aimed 250 px away.
-        var landed = new List<string>();
-        bool allAtCursor = true;
-        foreach (var id in new[] { WeaponId.FlakCannon })
-            foreach (int stacks in new[] { 0, 3 })
-            {
-                clear();
-                build("Velocity Rounds", stacks);
-                me.Weapon = Defs.Weapons.First(w => w.Id == id);
-                me.Pos = from;
-                me.AimAt = from + new V2(250f, 0f);
-                volley.Invoke(g, new object[] { me, 0f, 0 });
-                var b = g.Bullets.Values.First(x => x.Owner == 1);
-                V2 last = b.Pos + b.Vel * b.Life;  // where its flight ends (it bursts or lands there)
-                float dist = last.DistanceTo(me.AimAt);
-                landed.Add(string.Format("{0} x{1}: {2:0} px from the cursor", me.Weapon.Name, stacks, dist));
-                allAtCursor &= dist < 30f;
-            }
-        Console.WriteLine("  " + string.Join("; ", landed));
-        Check(allAtCursor, "Velocity Rounds don't carry Flak Cannon shells past the cursor");
+        // Velocity Rounds: a Flak Cannon's skips are longer.
+        var reach = new List<float>();
+        foreach (int stacks in new[] { 0, 3 })
+        {
+            clear();
+            build("Velocity Rounds", stacks);
+            me.Weapon = Defs.Weapons.First(w => w.Id == WeaponId.FlakCannon);
+            me.Pos = from;
+            me.AimAt = from + new V2(250f, 0f);
+            volley.Invoke(g, new object[] { me, 0f, 0 });
+            var b = g.Bullets.Values.First(x => x.Owner == 1);
+            reach.Add((b.Pos + b.Vel * b.Life - me.Pos).X / me.Stats.ShotSpeedMult);
+        }
+        Console.WriteLine("  velocity rounds: a Flak Cannon's first skip lands at {0:0} px, with 3 at {1:0} px times the shot speed", reach[0], reach[1]);
+        Check(Math.Abs(reach[0] - Game.SkipFirst) < 1f && Math.Abs(reach[1] - Game.SkipFirst) < 1f && me.Stats.ShotSpeedMult > 1.1f, "Velocity Rounds make a Flak Cannon's skips that much longer");
 
         // Incendiary Rounds on a fast weapon (Burst SMG) and a slow one (Revolver, as a Healer would): 6 s on one enemy.
         // (Kept out of stuns: on some seeds a wave enemy stuns you, and a stunned Revolver doesn't fire.)

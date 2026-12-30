@@ -24,7 +24,7 @@ namespace Arena
         public const byte PullOn = 19;            // Repulsion / Blood Lash: pull on
         public const byte PullOff = 20;           // Repulsion / Blood Lash: pull off
         public const byte Double = 21;            // tank Alt (TankAlts.cs)
-        public const byte Mine = 22;              // tank Alt (TankAlts.cs)
+        public const byte Effect = 22;            // the Flak Cannon's Fire for Effect (FlakCannon.cs)
         public const byte FumaStance = 24;        // Fuma Shuriken: stance switch
         public const byte ChainFist = 25;         // Arc Knuckles: Chain Fist
         public const byte Lock = 26;              // Twin Rifle Auto: lock

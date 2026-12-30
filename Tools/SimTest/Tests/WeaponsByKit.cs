@@ -66,21 +66,32 @@ static partial class Program
 
         // Flak Cannon.
         me.Weapon = Defs.Weapons.First(w => w.Id == WeaponId.FlakCannon);
-        V2 cursor = from + new V2(260f, 0f);
-        var fl = place(new[] { cursor, cursor + new V2(0f, 50f), from + new V2(130f, 0f) });
-        me.AimAt = cursor;
+        var fk = place(new[] { from + new V2(164f, 0f), from + new V2(230f, 45f), from + new V2(164f, 110f) });
+        me.AimAt = from + new V2(400f, 0f);
         var foes = new List<Bullet>();
         for (int k = 0; k < 4; k++)
-            foes.Add((Bullet)shoot.Invoke(g, new object[] { Defs.SmallShot, cursor + V2.FromAngle(k * 1.6f) * 40f, new V2(0f, 0f), 0f, 5f, 5f, 0, false, 0f }));
-        var far = (Bullet)shoot.Invoke(g, new object[] { Defs.SmallShot, cursor + new V2(0f, 200f), new V2(0f, 0f), 0f, 5f, 5f, 0, false, 0f });
+            foes.Add((Bullet)shoot.Invoke(g, new object[] { Defs.SmallShot, from + new V2(98f + 44f * k, 30f), new V2(0f, 0f), 0f, 5f, 5f, 0, false, 0f }));
+        var far = (Bullet)shoot.Invoke(g, new object[] { Defs.SmallShot, from + new V2(164f, 150f), new V2(0f, 0f), 0f, 5f, 5f, 0, false, 0f });
         volley.Invoke(g, new object[] { me, 0f, 0 });
-        step(1f, true);
-        float[] took = fl.Select(e => e.MaxHp - e.Hp).ToArray();
+        var bursts = new List<float>();
+        int fxSeen = 0;
+        for (int k = 0; k < 40; k++)
+        {
+            step(dt, true);
+            foreach (var fx in g.Effects.Where(x => x.Kind == FxKind.FlakBurst).Skip(fxSeen)) bursts.Add(fx.Pos.X - from.X);
+            fxSeen = bursts.Count;
+        }
+        float[] took = fk.Select(e => e.MaxHp - e.Hp).ToArray();
         int popped = foes.Count(b => !g.Bullets.ContainsKey(b.Id));
-        Console.WriteLine("  flak cannon: at the cursor {0:0.0}, 50 px off {1:0.0}, under its path {2:0.0}; enemy bullets in the burst destroyed {3}/4, one far off kept {4}",
-            took[0], took[1], took[2], popped, g.Bullets.ContainsKey(far.Id));
-        Check(took[0] > 0f && took[1] > 0f && took[2] == 0f, "a Flak Cannon shell flies over enemies and bursts at the cursor");
-        Check(popped == 4 && g.Bullets.ContainsKey(far.Id), "its burst destroys enemy bullets caught in it, not ones outside");
+        Console.WriteLine("  flak cannon: bursts at {0} px; an enemy on the second skip took {1:0.0}, one by the third {2:0.0}, one 110 px aside {3:0.0}; enemy bullets destroyed {4}/4, one far off kept {5}",
+            string.Join(", ", bursts.Select(x => x.ToString("0"))), took[0], took[1], took[2], popped, g.Bullets.ContainsKey(far.Id));
+        Check(bursts.Count == Game.SkipBursts && Math.Abs(bursts[0] - Game.SkipFirst) < 10f && Math.Abs(bursts[2] - bursts[0] - 2f * Game.SkipGap) < 12f, "a Flak Cannon shell bursts at every skip, evenly along your aim");
+        Check(took[0] >= 2f * 26f * me.Stats.DmgMult - 1f && took[1] > 0f && took[2] == 0f, "whoever stands by the line is caught by every burst that reaches them, not one well off it");
+        Check(popped == 4 && g.Bullets.ContainsKey(far.Id), "its bursts destroy enemy bullets caught in them, not ones outside");
+        var near = place(new[] { from + new V2(60f, 0f) });
+        volley.Invoke(g, new object[] { me, 0f, 0 });
+        var first = g.Bullets.Values.First(b => b.Kind == Defs.SkipShell);
+        Check(Math.Abs((first.Pos + first.Vel * first.Life).X - from.X - 60f) < 10f, "with somebody nearer, the first skip is on them");
         g.Bullets.Clear();
 
         // The Needle Swarm's bleed (its wrap adds a stack every half second: NeedleSwarm.cs; the swarm itself: the needleswarm suite).

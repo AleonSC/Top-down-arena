@@ -660,7 +660,7 @@ static partial class Program
         Check(pk0 == 1f && pk1 == Game.ScatterPointBlank && near(me.Stats.ScatterShoveMult, 1.3f, 0.001f), "Point Blank: double damage reaches an enemy 140 px out (past 120) and shoves 30% harder");
 
         var fl0 = fireV(WeaponId.FlakCannon, "Wide Burst", 0); var fl1 = fireV(WeaponId.FlakCannon, "Wide Burst", 1);
-        Check(near(fl1[0].Splash / fl0[0].Splash, 1.25f, 0.001f) && near(me.Stats.MineCdCut, 1f, 0.001f), "Wide Burst: airbursts are 25% wider and the Proximity Shell is back 1 s sooner");
+        Check(near(fl1[0].Splash / fl0[0].Splash, 1.25f, 0.001f) && near(me.Stats.FfeCdCut, 1f, 0.001f), "Wide Burst: bursts are 25% wider and Fire for Effect is back 1 s sooner");
 
         var suppress = typeof(Game).GetMethod("SuppressHit", flags);
         Func<int, float> sup = n => { arm(WeaponId.RiotRepeater, "Crowd Control", n); var e = enemyAt(there); suppress.Invoke(g, new object[] { new Bullet { Suppressive = true, Owner = me.Id }, e }); return e.Suppress; };

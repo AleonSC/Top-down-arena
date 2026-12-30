@@ -19,7 +19,7 @@ twinrifle|show|TwinRifle|0.2|2.6|0,0|TwinBlasts=1;TwinCharge=8;TwinReload=0.8
 doublebarrel|show|DoubleBarrel|0.2|2.6|0,0|DbAltCd=2;DbHot=2
 smg|show|BurstSmg|0.2|2.6|0,0|SmgBurst=1;SmgShot=1
 twinauto|show|TwinRifleAuto|0.2|2|70,0|TwinLock=foe
-flak|show|FlakCannon|0.2|2.6|0,0|g.mineLocalCd=4
+flak|show|FlakCannon|0.2|2.6|0,0|g.ffeLocalCd=4
 launcher|show|GrenadeLauncher|0.2|2.6|-10,0|GlUsed=2;GlSmokeUsed=1;GlCharge=0.6
 wolves|show|WolfWhistle|0.2|2.6|0,0|PackKills=4
 boneguard|show|BoneGuard|0.2|2.6|0,0|BoneCharge=3
