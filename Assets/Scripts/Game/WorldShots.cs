@@ -73,8 +73,8 @@ namespace Arena
             glAlpha = keep;
         }
 
-        /// How opaque a shot is drawn: 1 for yours and the enemies', the Settings > Gameplay "Teammate shots" value for another player's.
-        float TeammateShotAlpha(Bullet b) => mateShotAlpha < 1f && b.Owner != game.MyId && !Defs.IsEnemyShot(b.Kind) && game.Players.ContainsKey(b.Owner) ? mateShotAlpha : 1f;
+        /// How opaque a shot is drawn: 1 for yours and the enemies', the Settings > Gameplay "Teammate shots" value for another player's; the lobby preview's enemies' are faint (FoeShotLook.cs).
+        float TeammateShotAlpha(Bullet b) => foeQuiet && Defs.IsEnemyShot(b.Kind) ? FoeQuietShot : mateShotAlpha < 1f && b.Owner != game.MyId && !Defs.IsEnemyShot(b.Kind) && game.Players.ContainsKey(b.Owner) ? mateShotAlpha : 1f;
 
         void DrawSmallShotLook(Bullet b, float t)
         {
