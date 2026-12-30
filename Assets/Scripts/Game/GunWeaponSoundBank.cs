@@ -13,6 +13,7 @@ namespace Arena
     ///   RailspikeShot    Railspike: an electric whine released into a hard crack, the spike's fizz and a steel ring.
     ///   BumbleSting      Bumble Remote: the robot bee's tiny buzzy zap (BumbleRemote.cs).
     ///   RocketPodShot    Rocket Pod: a ripple of ignition pops and the salvo's whoosh away.
+    ///   GrenadeSkip      Grenade Launcher: a grenade going off as it touches the floor: a short, tight crack and thump, a ping as it skips on.
     ///   GrenadeThump     Grenade Launcher: a hollow tube "thoomp", a puff, and the drum ratcheting round.
     ///   NanoSpray        Nano Sprayer: a soft aerosol hiss with a faint sparkle, raised every NanoHissEvery while it sprays.
     ///   DefibShot        Defib Cannon: a capacitor thump and a crackling zap.
@@ -25,7 +26,7 @@ namespace Arena
         static Sfx[] GunWeaponsVolume() => new Sfx[]
         {
             Sfx.RevolverShot, Sfx.TwinPistolsShot, Sfx.RivetShot, Sfx.RivetFan, Sfx.DoubleBarrelShot, Sfx.SlugShot, Sfx.SiegeShot,
-            Sfx.RailspikeShot, Sfx.BumbleSting, Sfx.RocketPodShot, Sfx.GrenadeThump, Sfx.NanoSpray, Sfx.DefibShot, Sfx.DefibFull,
+            Sfx.RailspikeShot, Sfx.BumbleSting, Sfx.RocketPodShot, Sfx.GrenadeSkip, Sfx.GrenadeThump, Sfx.NanoSpray, Sfx.DefibShot, Sfx.DefibFull,
             Sfx.StasisShot,
         };
 
@@ -200,6 +201,12 @@ namespace Arena
                 Hiss(0.12f, 300f, 1800f, 0.35f, 0.005f, 2.5f),                                                                                                   // the puff
                 Delay(Tone(0.02f, Osc.Square, 1500f, 1100f, 0.05f, noise: 0.4f, lowpass: 0.6f, decay: 3f), 0.17f),                                            // the drum
                 Delay(Tone(0.02f, Osc.Square, 1700f, 1200f, 0.04f, noise: 0.4f, lowpass: 0.6f, decay: 3f), 0.2f)), 0.6f)), 0.08f);
+
+            // ... and going off at a touch, on its way past: shorter and tighter than the last one's Explode.
+            Set(Sfx.GrenadeSkip, Takes(Variants, () => Finish(Mix(
+                Tone(0.2f, S, 190f + (float)rng.NextDouble() * 30f, 52f, 0.6f, noise: 0.5f, lowpass: 0.24f, attack: 0.001f, decay: 2.8f),
+                Hiss(0.09f, 900f, 5200f, 0.4f, 0.001f, 3f),
+                Delay(Partials(0.12f, 1150f + (float)rng.NextDouble() * 160f, 0.05f, new[] { 1f, 2.7f }, new[] { 1f, 0.4f }, new[] { 1f, 0.5f }, 0.001f), 0.03f)), 0.55f)), 0.05f);
 
             // --- Nano Sprayer: a soft aerosol hiss with a faint sparkle of nanites. Raised every NanoHissEvery (0.3 s) while
             // it sprays, so the takes overlap into one steady mist.

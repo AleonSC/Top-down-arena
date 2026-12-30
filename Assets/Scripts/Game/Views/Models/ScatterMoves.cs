@@ -187,7 +187,7 @@ namespace Arena
             return ScSlam;
         }
 
-        /// SdTick: its pose in that clip, `c` at `t`.
+        /// SdTick: its pose in that clip, `c` at `t` (the Grenade Launcher's too: NadeMoves.cs).
         SdPose ScPose(Player p, KtClip c, float t)
         {
             var s = ScOf(p);
@@ -214,7 +214,7 @@ namespace Arena
         void ScStand(Player p, bool on)
         {
             scFeet = 0f;
-            if (PwLone || p.Weapon.Id != WeaponId.Scattergun)
+            if (PwLone || p.Weapon.Id != WeaponId.Scattergun && p.Weapon.Id != WeaponId.GrenadeLauncher)
                 return;
             var s = ScOf(p);
             s.Feet = Mathf.MoveTowards(s.Feet, on ? 1f : 0f, Time.deltaTime / 0.12f);

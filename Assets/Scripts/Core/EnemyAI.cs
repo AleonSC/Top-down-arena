@@ -571,7 +571,7 @@ namespace Arena
                     continue;  // removed by a class hook this tick
                 e.Suppress = Math.Max(0f, e.Suppress - SuppressFade * dt);
                 e.FsgSmokeT = Math.Max(0f, e.FsgSmokeT - dt);  // a Five Shadow Gong cloud's slow wears off out of it (FiveShadowGong.cs)
-                e.SmokeT = Math.Max(0f, e.SmokeT - dt);  // a Grenade Launcher smoke cloud's jam wears off out of it (GrenadeLauncher.cs)
+                e.SmokeT = Math.Max(0f, e.SmokeT - dt);  // a smoke cloud's jam wears off out of it (GrenadeLauncher.cs)
                 KeepOutOfDuel(e);  // GatekeeperRoom.cs
                 if (e.SpawnT > 0f)
                 {

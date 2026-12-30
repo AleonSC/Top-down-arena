@@ -290,6 +290,7 @@ namespace Arena
             slipViews.Clear();  // MomentumLook.cs
             ammoSeen.Clear(); oaStates.Clear(); tgStates.Clear(); rrStates.Clear(); dqStates.Clear();  // OutOfAmmoLook.cs, TwinRifleMoves.cs, RiotMoves.cs, DoubleBarrelMoves.cs
             ClearScatterLooks();  // ScatterMoves.cs
+            ClearNadeMoves();  // NadeMoves.cs
             ohTop.Clear();  // OverheadStack.cs
             riotAngle.Clear(); riotBackAt.Clear(); riotPrevT.Clear();  // RiotGearLook.cs
             sacLast.Clear(); sacVel.Clear();  // SacrificialRitualLook.cs
@@ -533,7 +534,8 @@ namespace Arena
             UpdateBowFocusLooks(dt);  // BowFocusLook.cs: the Focus bar's burst, Focus arrows' wind and hits
             UpdateScatterLooks();  // ScatterMoves.cs: Slamfire's blasts, Skeet's grenades
             UpdateTankGunLooks();  // TankGunLooks.cs: a pumped Scattergun's shell dropping out
-            UpdateGrenadeLauncherLooks(dt);  // GrenadeLauncherLook.cs: shots, the drum swap and reload, trails, the smoke
+            UpdateGrenadeLauncherLooks(dt);  // GrenadeLauncherLook.cs: shots, the reload, trails, the smoke
+            UpdateNadeMoves();  // Views/Models/NadeMoves.cs: Danger Close's rounds going up
             UpdateTankAltLooks(dt);  // TankAltFx.cs: the Tank Soldier's Alt fires
             UpdateDpsGunLooks(dt);  // DpsGunLooks.cs: the SMG's barrels turning, a fired Railgun's steam
             UpdateOrbs();        // Ambience.cs: orb trails, pickup pulses
@@ -702,7 +704,7 @@ namespace Arena
             else if (IsTankBoom(fx))
                 TankBlastParts(fx);  // A Literal Tank's shell or wreck: fireballs, smoke, debris, a big shake (LiteralTankLook.cs)
             else if (IsGlBoom(fx))
-                GlBlastParts(fx);  // the Grenade Launcher's fireballs, smoke, debris and scorch (GrenadeLauncherLook.cs)  // a Flak airburst's shrapnel and smoke (TankGunLooks.cs)
+                GlBlastParts(fx);  // a Grenade gadget's fireballs, smoke, debris and scorch (GrenadeLauncherLook.cs)  // a Flak airburst's shrapnel and smoke (TankGunLooks.cs)
             else if (!IsLeapBoom(fx) && !IsFallBoom(fx))  // (the Leap Slam's landing draws its own: LeapSlamLook.cs)
                 Sparks(fx.Pos, fx.Color, Mathf.Clamp((int)(fx.Radius / 4f), 4, 40), 160f + fx.Radius * 2f, 0.5f, 2.4f);
             if (fx.Radius >= 80f)
@@ -1791,7 +1793,7 @@ namespace Arena
         {
             if (!Juicy)
                 return;
-            DrawGlHud();  // the Grenade Launcher's drum names, dry clicks and SLOWED tags (GrenadeLauncherLook.cs)
+            DrawGlHud();  // smoke clouds' dry clicks and SLOWED tags (GrenadeLauncherLook.cs)
             DrawBowFocusHud();  // FOCUS! over a Focus shot (BowFocusLook.cs)
             DrawJuiceNumbers();
             if (introT > 0f)

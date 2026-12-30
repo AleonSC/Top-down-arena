@@ -402,7 +402,7 @@ namespace Arena
         public int SmgBurstBonus; public float SmgAutoMult = 1f;           // Burst SMG: Redline (rounds a burst, automatic's fire interval)
         public float DbReloadMult = 1f, DbFullMult = 1f;                   // Double Barrel: Quick Loader
         public int GlDrumBonus;                                             // Grenade Launcher: Heavy Drum (HE rounds a drum)
-        public float GlCloudMult = 1f;                                      // Grenade Launcher: Heavy Drum (smoke cloud size)
+        public float GlRainMult = 1f;                                       // Grenade Launcher: Heavy Drum (Danger Close's size)
         // Elementalist weapon cards (Docs/UpgradePools.md step 12)
         public float FlameReachMult = 1f, FlameBurnMult = 1f;              // Flamethrower: Napalm
         public float IceReachMult = 1f, IceFreezeBonus;                    // Frost Lance: Glacier (reach, seconds more a freeze lasts)

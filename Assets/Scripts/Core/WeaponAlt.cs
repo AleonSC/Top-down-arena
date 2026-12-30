@@ -35,7 +35,7 @@ namespace Arena
         public const byte Pack = 31;              // Wolf Pack
         public const byte Fork = 32;              // Arc Lock: fork
         public const byte Storm = 33;             // Nimbus: Eye of the Storm
-        public const byte Drum = 34;              // Grenade Launcher: smoke
+        public const byte DangerClose = 34;       // Grenade Launcher: Danger Close
         public const byte HoneyOn = 35;           // Honeybee Staff: on
         public const byte HoneyOff = 36;          // Honeybee Staff: off
         public const byte NunGuard = 37;          // Nunchaku: guard

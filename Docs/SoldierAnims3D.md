@@ -15,6 +15,7 @@ Status: **built** (Dec 2026), as the owner picked on [Soldier animations](https:
 | Twin Rifle | Its own moves, a fist on each control grip: One-Two and Blowback (`TwinRifleMoves.cs`, `Docs/TwinRifleRework.md`) |
 | Riot Repeater | Its own moves: Lever Action, the gun spun round its lever, and Beanbag (`RiotMoves.cs`, `Docs/RiotRepeaterRework.md`) |
 | Double Barrel | Its own moves: the kick, the reload flicked shut with one hand, Both Barrels (`DoubleBarrelMoves.cs`, `Docs/DoubleBarrelRework.md`) |
+| Grenade Launcher | Its own moves: Skipping Stones, swung low from the hip, and Danger Close, leaning back to fire straight up (`NadeMoves.cs`, `Docs/GrenadeLauncherRework.md`) |
 | Reloads | Eyes down, the left hand from the gun to a pouch and back (Grenade Launcher: its drum swings out; Revolver: after a fan). |
 | Throws | Overarm with the left hand: Airstrike, Supply Drop, Armor Drop, Deployable Medkit, Decoy Dummy, Deployable Cover |
 | Calls | The left hand to the helmet's radio: Attack Helicopter, Orbital Laser, Rocket Drop |

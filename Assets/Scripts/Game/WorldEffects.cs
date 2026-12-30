@@ -168,6 +168,7 @@ namespace Arena
             d[(int)FxKind.HeartBurst] = (fx, f, t) => DrawHeartBurst(fx);
             d[(int)FxKind.Skeet] = (fx, f, t) => { if (!In3D) DrawSkeetShot(fx); };  // ShockGrenadeLook.cs (3D: ScatterMoves.cs)
             d[(int)FxKind.ScatterSlam] = (fx, f, t) => { };  // drawn with the moves (Views/Models/ScatterMoves.cs: ScDraw)
+            d[(int)FxKind.NadeBlast] = (fx, f, t) => { if (!In3D) DrawGlBlast(fx, f); };  // GrenadeLauncherLook.cs (3D: Views/Models/NadeMoves.cs)
             d[(int)FxKind.JuggShard] = (fx, f, t) => DrawJuggShardFx(fx);  // JuggernautLook.cs
             d[(int)FxKind.BossBeam] = (fx, f, t) => DrawBossBeamFx(fx);  // BossBeamLook.cs
             d[(int)FxKind.RedWarn] = (fx, f, t) => DrawRedWarnFx(fx);  // RedVolleyLook.cs

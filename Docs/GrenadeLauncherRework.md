@@ -1,6 +1,15 @@
 # Grenade Launcher rework
 
-**Status: proposed.** Nothing is built. The owner picks one Fire and any Alts on the pick page: https://claude.ai/artifact/1gqq59cA7vMgNbwxhQs1HC. The clips come from `Tools/Preview/nademock.sh`.
+**Status: built** (protocol 652): **Skipping Stones** (Fire) and **Don't Look Back** (Alt), the owner's picks from https://claude.ai/artifact/1gqq59cA7vMgNbwxhQs1HC. The Alt is only the volley ("no turn away and walk, just the move itself"), so in the game it's called **Danger Close**. The other options below are kept as offered, not built.
+
+## Built
+
+- Rules: `Core/GrenadeLauncher.cs`. Moves and effects (3D view): `Game/Views/Models/NadeMoves.cs`, played through the Soldier's own pose, so it walks, casts and dodges as before.
+- **Skipping Stones:** as offered, toward the cursor (150 to 380 px): touches at 41%, 71% and 100% of the way, 42, 42 and 58 px. One enemy takes only the best of a grenade's touches: with all three, it did 94 DPS on one enemy instead of about 55. Measured: 59.
+- **Danger Close:** as offered: 45 each in 48 px, the last in 78 px. The gun fires again 0.95 s after the press; the drum isn't touched.
+- Extra Projectile: +1 skipping grenade, fanned out. Heavy Drum: +2 grenades a drum, Danger Close 20% wider.
+- Gone: the smoke canister. The Smoke Bomb gadget keeps its cloud.
+- Test: `grenadelauncher`.
 
 ## Before
 
@@ -27,5 +36,3 @@ Kept in every option: no drawn muzzle flash (light, dust and smoke only). Heavie
 | `rain` | Don't Look Back | all six straight up, gun on the shoulder, back turned, walking away as they land | 6 blasts of 45 in 130 px, about 1.2 s later; 9 s cooldown |
 | `deliver` | Special Delivery | a grenade stuck in an enemy's belly at point blank, and a boot back into their friends | 30, then 110 in 110 px; 7 s cooldown |
 | `swing` | Home Run | the gun flipped and held by the barrel, a grenade tossed up and hit with the stock | 60 to each one it goes through, 90 where it bursts, up to 420 px; 8 s cooldown |
-
-To settle when building: what the extra-grenade upgrade does for the pick.

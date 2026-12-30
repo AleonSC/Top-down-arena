@@ -1084,14 +1084,14 @@ namespace Arena
             if (me.Downed || DashT > 0f || me.StunT > 0f)
             {
                 LocalTankAlt(me, aimAt, false, dt);  // (just the cooldowns)
-                LocalDrumSwap(me, aimAt, false, dt);
+                LocalDangerClose(me, aimAt, false, dt);
                 LocalPackMerge(me, false, aimAt, dt);
                 return;
             }
             if (LocalTankAlt(me, aimAt, pressed, dt))
                 return;  // the Tank Soldier's Double Barrel, Proximity Shell and Beanbag (TankAlts.cs)
-            if (LocalDrumSwap(me, aimAt, pressed, dt))
-                return;  // the Grenade Launcher's smoke canister (GrenadeLauncher.cs)
+            if (LocalDangerClose(me, aimAt, pressed, dt))
+                return;  // the Grenade Launcher's Danger Close (GrenadeLauncher.cs)
             if (LocalPackMerge(me, pressed, aimAt, dt))
                 return;  // the Wolf Whistle's alpha (WolfPack.cs)
             starSwitchLocalCd -= dt;
@@ -1503,9 +1503,9 @@ namespace Arena
                 HostWyvernSlam(p, target);  // the Wyvern Staff's Alt (WyvernStaff.cs)
                 return;
             }
-            if (kind == WeaponAlt.Drum)
+            if (kind == WeaponAlt.DangerClose)
             {
-                HostSmokeLob(p, target);  // the Grenade Launcher's Alt (GrenadeLauncher.cs)
+                HostDangerClose(p, target);  // the Grenade Launcher's Alt (GrenadeLauncher.cs)
                 return;
             }
             if (kind == WeaponAlt.BoneFuse)

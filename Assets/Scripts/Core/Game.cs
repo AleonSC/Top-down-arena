@@ -1890,7 +1890,7 @@ namespace Arena
             TickBeanbags(dt);   // RiotRepeater.cs
             TickWinterfall(dt);  // Winterfall.cs: the Frost Lance hurled, landing, coming home
             TickBallLobs(dt);   // BallLob.cs: lobbed Fireballs, Waterballs and Earthballs landing
-            TickSmokeShells(dt);  // GrenadeLauncher.cs: smoke clouds; the launcher refills when put away
+            TickGrenades(dt);  // GrenadeLauncher.cs: skipping grenades, Danger Close, smoke clouds; the launcher refills when put away
             TickWindWaves(dt);  // WindClash.cs: Wind Clash's waves and Tempests
             TickArcBalls(dt);   // StaticShock.cs: Arc Cannon balls and bursts
             TickTessenPetals(dt);  // TwinTessen.cs: the Petal Spin's petals landing
@@ -2196,7 +2196,7 @@ namespace Arena
                 else if (p.Weapon.Id == WeaponId.HeartFlail)
                     HfTrigger(p, dt);  // a click swings, held spins; never a volley (HeartFlail.cs)
                 else if (p.Weapon.Id == WeaponId.GrenadeLauncher)
-                    TickGrenadeLauncher(p, dt);  // the drums, the reload, the smoke (GrenadeLauncher.cs)
+                    TickGrenadeLauncher(p, dt);  // the drum and its reload (GrenadeLauncher.cs)
                 else if (p.Weapon.Id == WeaponId.Stonespear)
                     TickStonespear(p, dt);  // the slam, the hovering spears, the volley (Stonespear.cs)
                 else if (p.Weapon.Id == WeaponId.WindClash)

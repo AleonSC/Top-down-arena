@@ -122,7 +122,7 @@ namespace Arena
                 case WeaponId.DoubleBarrel: return 1.15f;
                 case WeaponId.Railgun: return 0.5f + 0.8f * mRailShotC;
                 case WeaponId.Revolver: return 0.9f;
-                case WeaponId.GrenadeLauncher: return 0.7f;
+                case WeaponId.GrenadeLauncher: return 0.6f;
                 case WeaponId.RiotRepeater: return 0.34f;
             }
             return 0.2f;
@@ -361,7 +361,7 @@ namespace Arena
                 aimed = SdFoaming(true, false, t);
             sdMoveNow = act >= 0f ? b.Move : null; sdMoveT = act;
             float when = 0f;
-            var clip = foam || act >= 0f ? null : ScClipOf(p, out when);  // Slamfire or Skeet (ScatterMoves.cs)
+            var clip = foam || act >= 0f ? null : ScClipOf(p, out when) ?? NmClipOf(p, out when);  // Slamfire or Skeet (ScatterMoves.cs), Skipping Stones or Danger Close (NadeMoves.cs)
             scClip = clip != null;
             ScStand(p, scClip);
             if (scClip)
@@ -397,7 +397,7 @@ namespace Arena
             if (pair)
                 TpMoves(p, b, ref q, up, run, act);  // (TwinPistols3D.cs)
             // the kick, all of it thrown back; the gun turns about its butt
-            float tip = !foam && id == WeaponId.GrenadeLauncher && load < 0f && up ? GlTiltUp(p) * 0.6f : 0f, stock = SdStock(id) * SdK;
+            float tip = 0f, stock = SdStock(id) * SdK;
             if (shot >= 0f && shot < 1f && !mech && !foam && !pair)
             {
                 float k = (shot < 0.025f ? shot / 0.025f : Mathf.Exp(-(shot - 0.025f) * 7.5f)) * SdHard(p);
