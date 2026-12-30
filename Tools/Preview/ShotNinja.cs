@@ -18,7 +18,7 @@ static partial class Shot {
     if (parts.Length > 1) w = Defs.WeaponOf((WeaponId)Enum.Parse(typeof(WeaponId), parts[1]));
     if (w == null) w = Defs.Weapon(role, kit, 0);
     V2 home = new V2(700f, 450f); var others2 = g.Players.Values.Where(p => p != me).ToList(); for (int i = 0; i < others2.Count; i++) others2[i].Pos = others2[i].Disp = cast != null && role == Role.Healer && i == 0 ? home + new V2(130f, -36f) : new V2(150f + 40f * i, 820f);
-    var ks = var_("NJKEYS", ""); Func<string, int, bool> keys = null;  // NJKEYS="alt 10-13 110-113;fire 80-83": when the keys are down, in frames
+    var ks = var_("NJKEYS", ""); Func<string, int, bool> keys = null;  // NJKEYS="alt 10-13 110-113;fire 80-83;cast 12-16 130-134;move 90-150": when the keys are down, in frames
     if (ks != "") keys = (k, i) => ks.Split(';').Any(l => l.StartsWith(k + " ") && l.Split(' ').Skip(1).Any(r => i >= int.Parse(r.Split('-')[0]) && i < int.Parse(r.Split('-')[1])));
     var there = others2.Select(p => p.Pos).ToList();
     me.Kit = kit; me.Role = role; foreach (var pl in g.Players.Values) pl.Stats = new Stats(); me.Def = Defs.Get(role); me.Weapon = w; me.MaxHp = me.Hp = 500f; me.Pos = me.Disp = home; me.Aim = F(var_("NJAIM", "0")) * Mathf.Deg2Rad; me.FireCd = 0f; float turn = me.Aim;
@@ -43,8 +43,8 @@ static partial class Shot {
       if (show == "run") move = i < 0 ? V2.Zero : new V2(1f, 0f).Rotated(turn);
       if (show == "move") move = i >= 40 && i < 110 ? new V2(1f, 0f).Rotated(turn) : V2.Zero;
       if (show == "dodge") { dodge = i == 10 || i == 66; if (i >= 6 && i < 27) move = V2.FromAngle(F(var_("NJMOVE", "0")) * Mathf.Deg2Rad); if (i >= 62 && i < 83) move = V2.FromAngle((F(var_("NJMOVE", "0")) + 180f) * Mathf.Deg2Rad); }
-      else if (mv != "") move = V2.FromAngle(F(mv) * Mathf.Deg2Rad);
-      if (show == "fire") fire = i >= 0 && i < len - 30; if (show == "alt") alt = i >= 4 && i < 60; if (keys != null) { alt = keys("alt", i); fire = keys("fire", i); } if (var_("NJSTANCE", "") == "1") alt = i >= -30 && i < -27; if (cast != null) ab = show == "reel" ? i >= 186 && i < 190 : i >= 12 && i < 16;
+      else if (mv != "" && (!ks.Contains("move ") || keys("move", i))) move = V2.FromAngle(F(mv) * Mathf.Deg2Rad);
+      if (show == "fire") fire = i >= 0 && i < len - 30; if (show == "alt") alt = i >= 4 && i < 60; if (keys != null) { alt = keys("alt", i); fire = keys("fire", i); } if (var_("NJSTANCE", "") == "1") alt = i >= -30 && i < -27; if (cast != null) ab = show == "reel" ? i >= 186 && i < 190 : i >= 12 && i < 16; if (cast != null && keys != null && ks.Contains("cast ")) ab = keys("cast", i);
       if (cast != null && cast.Id == AbilityId.SpiritAvatar) fire = i >= 84; if (cast != null && cast.Id == AbilityId.AstralProjection) fire = i >= 60 && i < 130;
       if (show == "reel") { move = i >= 18 && i < 60 ? V2.FromAngle(turn) : i >= 118 && i < 136 ? V2.FromAngle(turn + 2.6f) : i >= 226 ? V2.FromAngle(turn + 3f) : V2.Zero; fire = i >= 30 && i < 118 || i >= 136 && i < 176; dodge = i == 120; }
       if (cast != null && cast.Id == AbilityId.GuardiansOath) { ab = false; if (i == 12 && there.Count > 0) typeof(Game).GetMethod("HostAbility", inst).Invoke(g, new object[] { me.Id, slot, there[0], false }); }  /* (past its pick; NJPLAYERS=2: whom it goes to) */ if (cast != null && cast.Id == AbilityId.Excalibur) fire = i >= 44;

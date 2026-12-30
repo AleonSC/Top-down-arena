@@ -38,6 +38,14 @@ namespace Arena
                 UnleashGaleWall(p);
                 return;
             }
+            if (BarrierPress(p, slot))  // Barrier pressed again: it goes off (no cast, no cooldown spent; Barrier.cs)
+            {
+                if (p.BarrierFull - p.BarrierT < BarrierPressAfter)
+                    return;
+                p.Run.AbilitiesUsed++;
+                BarrierGoesOff(p);
+                return;
+            }
             if (RainPress(p, slot))  // Sanguine Rain pressed again: the healer cancels it (no cooldown spent)
             {
                 EndRain(p, true);
@@ -136,11 +144,14 @@ namespace Arena
             switch (p.Slots[slot].Id)
             {
                 case AbilityId.Barrier:
-                    p.BarrierT = BarrierTime + s.BarrierBonusTime;
+                    p.BarrierT = p.BarrierFull = BarrierTime + s.BarrierBonusTime;
+                    p.BarrierHeat = 0f;
+                    p.BarrierBroke = false;
+                    p.BarrierPower = pw;
                     p.BarrierMax = p.BarrierHp = BarrierCapacity * s.BarrierCapacityMult * pw;
                     p.BarrierReflect = cap;
                     BroadcastFx(FxKind.Ring, p.Pos, new Rgba(0.5f, 0.8f, 1f), p.BarrierRadius, 0.4f, Sfx.BarrierRaise);  // (SoldierAbilitySoundBank.cs)
-                    BarrierBlast(p);  // enemies inside are thrown out (Barrier.cs)
+                    BarrierThrow(p);  // enemies inside are thrown out (Barrier.cs)
                     break;
                 case AbilityId.Roar:
                     p.TauntT = (RoarTime + s.RoarBonusTime) * pw;

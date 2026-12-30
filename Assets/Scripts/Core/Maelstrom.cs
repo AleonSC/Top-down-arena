@@ -55,7 +55,7 @@ namespace Arena
         /// Host, in ShieldsStop: a shot reaching a held Maelstrom is caught (true), up to the cap.
         bool MaelstromCatches(Player p, Bullet b)
         {
-            if (!MaelstromOn(p) || p.MaelstromN >= MaelstromCap || !Defs.IsEnemyShot(b.Kind) || Defs.Unblockable(b.Kind) || !Enters(b, p.Pos, MaelstromCatch))
+            if (!MaelstromOn(p) || p.MaelstromN >= MaelstromCap || !Defs.IsEnemyShot(b.Kind) || Defs.Unblockable(b.Kind) || !Enters(b, p, MaelstromCatch))
                 return false;
             scratchIds.Add(b.Id);
             p.MaelstromN++;

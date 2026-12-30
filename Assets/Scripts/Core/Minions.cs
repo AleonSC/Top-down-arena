@@ -732,7 +732,7 @@ namespace Arena
             foreach (var m in Minions.Values)
             {
                 if (m.Kind == MinionKind.ClotCrystal ? !ClotCatches(m, b)  // a crystal jerks onto shots, so it eats what it touches, not just what flies in (ClotCrystals.cs)
-                    : m.Def.BlockRadius <= 0f || m.StaggerT > 0f || m.BlockHp <= 0f || (IsTitanLike(m.Kind) && !TitanBlocking(m)) || !Enters(b, m.Pos, m.Def.BlockRadius * m.Scale))
+                    : m.Def.BlockRadius <= 0f || m.StaggerT > 0f || m.BlockHp <= 0f || (IsTitanLike(m.Kind) && !TitanBlocking(m)) || !Enters(b, m.Pos, m.ShotsWas, m.Def.BlockRadius * m.Scale))
                     continue;
                 m.BlockHp -= m.Kind == MinionKind.ShadowCloneWall || m.Kind == MinionKind.ShadowClone || m.Kind == MinionKind.BasaltGolem || m.Kind == MinionKind.VectorBlock || m.Kind == MinionKind.BloodImp || m.Kind == MinionKind.BroodQueen || m.Kind == MinionKind.ClotCrystal ? b.Dmg * EnemyDamageScale(Wave) : BlockerWear(b);  // a wall clone or a golem wears from every shot, not just a boss's
                 if (m.BlockHp <= 0f)

@@ -189,7 +189,7 @@ namespace Arena
         /// From ShieldsStop: a shot that reaches the shell ricochets off it (true: it's dealt with).
         bool ArmStops(Player p, Bullet b)
         {
-            if (!ArmOn(p) || !Enters(b, p.Pos, ArmR))
+            if (!ArmOn(p) || !Enters(b, p, ArmR))
                 return false;
             scratchIds.Add(b.Id);
             if (Defs.Unblockable(b.Kind))

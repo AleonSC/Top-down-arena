@@ -1,6 +1,6 @@
 # Grenade Launcher rework
 
-**Status: built** (protocol 653): **Skipping Stones** (Fire) and **Don't Look Back** (Alt), the owner's picks from https://claude.ai/artifact/1gqq59cA7vMgNbwxhQs1HC. The Alt is only the volley ("no turn away and walk, just the move itself"), so in the game it's called **Danger Close**. The other options below are kept as offered, not built.
+**Status: built** (protocol 654): **Skipping Stones** (Fire) and **Don't Look Back** (Alt), the owner's picks from https://claude.ai/artifact/1gqq59cA7vMgNbwxhQs1HC. The Alt is only the volley ("no turn away and walk, just the move itself"), so in the game it's called **Danger Close**. The other options below are kept as offered, not built.
 
 ## Built
 

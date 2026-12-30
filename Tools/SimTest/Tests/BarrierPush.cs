@@ -50,3 +50,95 @@ static partial class Program
         s[0].Leave(""); s[1].Leave("");
     }
 }
+
+// Payback (Docs/BarrierRework.md): the shots a Barrier stops heat it, and pressed again, out of time or shattered it goes off.
+static partial class Program
+{
+    static void PaybackTest(float dt)
+    {
+        const System.Reflection.BindingFlags inst = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+        barriersAllowed = true;
+        var s = StartScripted(dt, 3, 0);
+        Run(s, dt, 20, () => s[0].Game.Enemies.Values.Any(e => !e.Def.IsBoss && e.SpawnT <= 0f));
+        var g = s[0].Game;
+        var me = g.Players[1];
+        foreach (var x in s) x.Game.Bot = false;
+        g.Props.Clear(); g.Layout = LayoutId.Open; g.RoomsUp = false;
+        V2 c = new V2(Game.Width / 2f, Game.Height / 2f);
+        var spawnFoe = typeof(Game).GetMethod("SpawnEnemyAt", inst);
+        var spawnShot = typeof(Game).GetMethod("SpawnBullet", inst);
+        var ability = typeof(Game).GetMethod("HostAbility", inst, null, new[] { typeof(int), typeof(int), typeof(V2), typeof(bool) }, null);
+        g.Enemies.Clear();
+        Func<EnemyType, V2, Enemy> foe = (type, at) =>
+        {
+            var e = (Enemy)spawnFoe.Invoke(g, new object[] { type, at, 0f, 0, false });
+            e.SpawnT = 0f; e.Speed = 0f; e.MaxHp = e.Hp = 1e5f; e.Pos = at; e.FireT = 99f;
+            return e;
+        };
+        var near = foe(EnemyType.Grunt, c + new V2(150f, 0f));
+        var heavy = foe(HeavyFoe(), c + new V2(-190f, 0f));
+        var far = foe(EnemyType.Grunt, c + new V2(0f, 330f));
+        Action hold = () =>
+        {
+            foreach (var id in g.Enemies.Keys.ToList()) if (id != near.Id && id != heavy.Id && id != far.Id) g.Enemies.Remove(id);
+            foreach (var q in g.Players.Values) if (q != me) { q.Pos = new V2(40f, 40f); q.InvulnT = 1f; }
+            me.Hp = me.MaxHp; me.FireCd = 1f; near.FireT = heavy.FireT = far.FireT = 99f;
+        };
+        Action<float> go = t => Run(s, dt, t, null, hold);
+        Action reset = () =>
+        {
+            g.Bullets.Clear(); g.Effects.Clear();
+            me.Pos = c; me.BarrierT = 0f; me.Slots[0].Id = AbilityId.Barrier; me.Slots[0].Charges = 1; me.Slots[0].Timer = 0f; me.Slots[1].Id = AbilityId.None;
+            near.Pos = c + new V2(150f, 0f); heavy.Pos = c + new V2(-190f, 0f); far.Pos = c + new V2(0f, 330f);
+            foreach (var e in new[] { near, heavy, far }) { e.Hp = e.MaxHp; e.KnockLeft = V2.Zero; }
+        };
+        Action press = () => ability.Invoke(g, new object[] { me.Id, 0, c, false });
+        Action<int, float, bool> shots = (n, dmg, boss) =>
+        {
+            for (int i = 0; i < n; i++)
+            {
+                V2 d = V2.FromAngle(i * 0.7f + 0.4f);
+                spawnShot.Invoke(g, new object[] { Defs.SmallShot, me.Pos + d * (me.BarrierRadius + 30f), d * -400f, 0f, 3f, dmg, 0, boss, 0f });
+            }
+        };
+        Func<Enemy, float> hurt = e => e.MaxHp - e.Hp;
+        Func<Effect> blast = () => g.Effects.LastOrDefault(e => e.Kind == FxKind.BarrierBlast);
+        float scale = g.EnemyDamageScale(Math.Max(1, g.Wave));
+
+        reset(); press();
+        Check(me.BarrierT > 3.9f && me.BarrierHeat == 0f && me.Slots[0].Charges == 0, "a cast puts it up cold");
+        press();
+        Check(me.BarrierT > 0f && blast() == null, "a double tap doesn't set it off");
+        shots(10, 12f / scale, false);
+        go(0.5f);
+        Check(Math.Abs(me.BarrierHeat - 0.5f) < 0.02f && me.BarrierHp == me.BarrierMax, "ten ordinary shots heat it halfway and don't wear it down (heat " + me.BarrierHeat + ")");
+        Check(Math.Abs(s[1].Game.Players[1].BarrierHeat - 0.5f) < 0.02f, "other screens see its heat");
+        float d0 = near.Pos.DistanceTo(c), h0 = heavy.Pos.DistanceTo(c), want = Game.BarrierBlastDamage(me) * me.Stats.DmgMult, timer = me.Slots[0].Timer;
+        me.Pos = c + new V2(20f, 0f);  // (on the move)
+        press();
+        Check(me.BarrierT == 0f && blast() != null && Math.Abs(blast().Pos2.Y - 0.5f) < 0.02f, "pressed again it goes off, with its heat");
+        Check(!g.Effects.Any(e => e.Kind == FxKind.Callout && e.T < 0.3f), "going off is no cast: the body does nothing for it");
+        Check(me.Slots[0].Timer == timer, "and it costs no cooldown");
+        Check(Math.Abs(want - 100f * me.Stats.DmgMult) < 3f && Math.Abs(hurt(near) - want) < 1f && Math.Abs(hurt(heavy) - want) < 1f, "half hot it hits everyone in reach for 100 (" + hurt(near) + ", " + hurt(heavy) + ")");
+        Check(hurt(far) == 0f, "nobody past its reach is hit");
+        go(0.5f);
+        Check(near.Pos.DistanceTo(c) > d0 + 60f, "it throws them back (" + (near.Pos.DistanceTo(c) - d0) + " px)");
+        Check(Math.Abs(heavy.Pos.DistanceTo(c) - h0) < 5f, "heavies aren't moved");
+        Check(s[1].Game.Effects.Any(e => e.Kind == FxKind.BarrierBlast && (int)e.Pos2.X == 1), "other screens see it go off");
+
+        reset(); press(); go(4.3f);
+        Check(me.BarrierT == 0f && Math.Abs(hurt(near) - 40f * me.Stats.DmgMult) < 1f, "out of time it goes off by itself, cold for 40 (" + hurt(near) + ")");
+
+        reset(); press(); shots(40, 12f / scale, false);
+        for (int i = 0; i < 24; i++) { me.Pos += new V2(4f, 0f); go(dt); }
+        Check(me.BarrierHeat == 1f && !g.Bullets.Values.Any(b => b.Owner == 0 && b.Pos.DistanceTo(me.Pos) < me.BarrierRadius - 10f), "walking into the shots, none slip through it");
+
+        reset(); press(); shots(40, 12f / scale, false); go(0.4f);
+        Check(me.BarrierHeat == 1f && Math.Abs(Game.BarrierBlastDamage(me) - 160f) < 0.1f, "it tops out at 160");
+
+        reset(); press(); shots(4, 100f, true); go(0.4f);
+        Check(me.BarrierT == 0f && blast() != null && Math.Abs(hurt(near) - 160f * me.Stats.DmgMult) < 1f, "a boss's shots shatter it, and that sets it off (" + hurt(near) + ")");
+        barriersAllowed = false;
+        s[0].Leave(""); s[1].Leave("");
+    }
+}
