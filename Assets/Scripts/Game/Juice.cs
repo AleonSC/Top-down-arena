@@ -108,6 +108,7 @@ namespace Arena
             public float Life, Radius, Z;  // Z: how high such a shot flies (0: any other)
             public int Owner, Frame, N;
             public byte Kind;
+            public bool Bounced;  // a Riot Repeater's ball off somebody else (RiotMoves.cs)
             public readonly V2[] Trail = new V2[6];
         }
 
@@ -213,6 +214,7 @@ namespace Arena
             juggVis.Clear();  // (the same for the Juggernaut Suit: JuggernautLook.cs)
             ClearLookCaches();  // the rest of them (below)
             trauma = holdT = holdGap = hurtTint = introT = 0f;
+            ClearJolts();  // ClipFeel.cs
             ClearChargeCam();  // ChargeCameraFx.cs
             myHp = -1f; myLevel = -1; myLegendaries = -1;
             heldFrame = holdOwed = false;
@@ -346,6 +348,8 @@ namespace Arena
         /// `weight` (0 a light hit, 100 a finisher). A whirl's hit (under 0) only kicks: a hold mid-turn reads as a stutter.
         void MeleeWeightFeel(float weight, int hits)
         {
+            if (ClipMelee())
+                return;  // (the Kusarigama's and the Bulwark Barrier's moves each have their own: ClipFeel.cs)
             float more = Mathf.Min(3, Mathf.Max(0, hits - 1));
             if (weight < 0f)
             {
@@ -490,6 +494,7 @@ namespace Arena
             }
             float realDt = game.Paused ? 0f : Mathf.Min(0.05f, Time.unscaledDeltaTime), dt = realDt * (game.ShowcaseMode && showcaseSlow ? 0.5f : EndSpeed);  // (slow motion as a run ends; the loadout preview's SLOW key: ShowcaseDeck.cs)
             holdGap = Mathf.Max(0f, holdGap - dt);
+            JoltStep(realDt);  // the reworked weapons' rattle and recoil, held picture or not (ClipFeel.cs)
             if (holdT > 0f)
             {
                 holdT -= dt;
@@ -600,29 +605,12 @@ namespace Arena
                 Hold(step < Game.KatanaSlashes ? Game.KatanaSlashHold : step == Game.KatanaBurstStep ? 0.07f : more + (step == Game.KatanaMoon ? Game.KatanaMoonHold : Game.KatanaDashHold), 0.06f);
                 Shake(step == Game.KatanaBurstStep ? 0.35f : step == Game.KatanaMoon ? 0.16f : 0.04f);
             }
-            if (fx.Kind == FxKind.AmmoHit && (int)fx.Pos2.X == game.MyId)
-                switch (Mathf.RoundToInt(fx.Pos2.Y))  // your own Out of Ammo landed, the Boot holding longest (Core/OutOfAmmo.cs)
-                {
-                    case 1: Hold(0.03f, 0.1f); Shake(0.05f); break;
-                    case 2: case AmmoMotion.Pincer: Hold(0.045f, 0.1f); Shake(0.09f); break;
-                    case AmmoMotion.Carve: Hold(0.016f, 0.08f); Shake(0.045f); break;
-                    case AmmoMotion.Boot: Hold(0.1f, 0.2f); Shake(0.3f); break;
-                    case Game.AmmoFxBowl: Shake(0.1f); break;
-                    case Game.AmmoFxBag: Hold(0.12f, 0.2f); Shake(0.35f); break;  // a Beanbag (Core/RiotRepeater.cs)
-                    default: Shake(0.035f); break;
-                }
-            if (fx.Kind == FxKind.AmmoWave && me != null && me.Pos.DistanceTo(fx.Pos) < 40f)
-            {
-                Hold(0.09f, 0.2f);  // the Mincer flung open
-                Shake(0.3f);
-            }
+            ClipEffect(fx, me);  // your own Out of Ammo, Beanbag, Bulwark Barrier and dragon's breath (ClipFeel.cs)
             OrbFeel(fx, me);  // the Radiant Orb's touches, its Spike and Supernova (Views/Models/OrbMoves.cs)
             if (fx.Kind == FxKind.TwinBlast)
                 OnTwinBlast(fx);  // the Twin Rifle's Blowback (TwinTubeLook.cs)
             if (fx.Kind == FxKind.BothBarrels)
                 OnBothBarrels(fx);  // the Double Barrel's Alt (Views/Models/DoubleBarrelMoves.cs)
-            if (fx.Kind == FxKind.DragonBreath && (int)fx.Radius == game.MyId)
-                Shake(0.06f);  // (on top of the shot's own)
             if (fx.Kind == FxKind.VeinCut && (int)(fx.Radius / 1000f) == game.MyId)
             {
                 Hold(0.05f, 0.1f);  // your own Vein Rush cut something: the Needle's hit-stop (VeinRushLook.cs)
@@ -630,11 +618,6 @@ namespace Arena
             }
             if (fx.Kind == FxKind.Skeet)
                 SkeetFeel(fx);  // TankAltFx.cs
-            if (fx.Kind == FxKind.ScatterSlam && (int)fx.Pos2.X == game.MyId)
-            {
-                Hold(0.07f, 0.18f);  // your own Slamfire's sixth blast threw them (Core/Scattergun.cs)
-                Shake(0.12f);
-            }
             RailBeamFeel(fx, me);  // a Railgun beam leaving its gun (RailBeamLook.cs)
             if (fx.Kind == FxKind.HeatDump && me != null && fx.Pos.DistanceTo(me.Pos) < 30f)
                 Shake(0.08f + 0.25f * fx.Radius / Game.RailHeatMax);  // your own Heat Dump
@@ -875,7 +858,8 @@ namespace Arena
                 float cool;
                 MnShot(b);  // (a Hydra's head spits it: Views/Models/MinionMoves.cs)
                 bool fromGun = b.Owner > 0 && game.Players.TryGetValue(b.Owner, out owner) && b.Pos.DistanceTo(owner.Pos) < owner.Def.BodyR + 40f + (Game.IsTwinRifle(owner.Weapon.Id) ? Game.TwinMuzzleOut + 30f : 0f);  // (the Twin Rifle's rounds start out at its wide-held muzzles, 30 px to each side)
-                fromGun = fromGun && !RrBounced(owner, b, b.Pos - b.Vel * Mathf.Max(0f, b.Life0 - b.Life));
+                s.Bounced = owner != null && RrBounced(owner, b, b.Pos - b.Vel * Mathf.Max(0f, b.Life0 - b.Life));
+                fromGun = fromGun && !s.Bounced;
                 if (fromGun)
                     HmShot(owner, b);  // (HemoMoves.cs)
                 partZ = fromGun ? GunShotZ(b) : 0f;  // (3D: what the shot throws off starts at the barrel's height)
@@ -1095,6 +1079,7 @@ namespace Arena
                     break;
                 case Ending.HitEnemy:
                 {
+                    ClipShotHit(s);  // ClipFeel.cs
                     // A splash flattened against the enemy, and sparks bouncing back the way it came. Where hits are
                     // pouring into one spot (a boss under the whole team's fire) each one throws fewer, so the glow
                     // doesn't add up to a white blob.
@@ -1266,6 +1251,7 @@ namespace Arena
             }
             BeginTwinKick(game.Me);  // the Twin Rifle's push and punch (TwinRifleFx.cs)
             BeginChargeCam(game.Me); // a charge weapon's pull-back and kick (ChargeCameraFx.cs)
+            BeginJolts();            // the reworked weapons' rattle and recoil (ClipFeel.cs)
             BeginBlurFrame();        // a launch's blur records the frame (LaunchBlur.cs)
         }
 
@@ -1720,6 +1706,8 @@ namespace Arena
                 holdOwed = false;
             recording = false;
             heldFrames++;
+            if (recPvAt >= 0)
+                JoltHeld();  // (it goes on rattling: ClipFeel.cs)
             int glow = 0;
             for (int i = 0; i < recVerts.Count; i++)
             {

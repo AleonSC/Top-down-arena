@@ -59,10 +59,7 @@ namespace Arena
                 if (game.Players.TryGetValue(owner, out var by))
                     ScSkeetShot(by, fx);  // (ScatterMoves.cs)
                 if (owner == game.MyId)
-                {
-                    Hold(0.05f, 0.15f);
-                    TankGunPan((fx.Pos2 - fx.Pos).Normalized(), ScatterPushPx, 0.24f);
-                }
+                    ScatBlast((fx.Pos2 - fx.Pos).Normalized(), 0, ScKick(0));  // ClipFeel.cs
                 return;
             }
             AltOf(owner).DumpT = juiceClock;

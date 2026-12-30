@@ -57,6 +57,7 @@ namespace Arena
             public bool Loading;
             public float Meet = 220f, Clock = -9f;  // px ahead: where the rounds meet
             public readonly List<float>[] Fired = { new List<float>(), new List<float>() };  // when each rifle's last rounds left (0 the left)
+            public float CaughtT = -9f;                                                      // when they were last caught out of the air
             public V2 DropFrom, DropWay; public float DropT = -9f;                           // the magazines on the floor
             public V2 Dust; public float DustT = -9f, DustR;                                 // boots coming down hard
         }
@@ -101,7 +102,7 @@ namespace Arena
             }
             float dt = Mathf.Clamp(now - s.Clock, 0f, 0.05f), at = TgTime(s, now), rate = PwLone ? 1f : game.FireRate(p);
             int last = Game.TwinBurstsOf(p) + 1;
-            bool loading = p.TwinReload > 0f, held = p.Firing || p.FiringSeen;
+            bool mine = !PwLone && p == game.Me, loading = p.TwinReload > 0f, held = p.Firing || p.FiringSeen;
             if (blow >= 0f && s.Clip != 4)
                 TgGo(s, 4, TgBlowFrom + blow, 1f, now);
             else if (s.Clip == 4 && (blow >= 0f || at > TgLand && at < TgBlowEnd && p.TwinShots == s.Shots)) { }  // (on through it)
@@ -120,7 +121,11 @@ namespace Arena
             {
                 TgGo(s, p.TwinShots >= last ? 3 : p.TwinShots % 2 == 1 ? 1 : 2, p.TwinShots >= last ? TgLastAt : 0f, rate, now);
                 if (p.TwinShots >= last)
+                {
                     TgDustAt(s, p.Disp + V2.FromAngle(p.Aim) * 14f, 24f, now);
+                    if (mine)
+                        TwinBeat(0);  // ClipFeel.cs
+                }
             }
             else if (s.Clip == 3 && at > TgEnd || (s.Clip == 1 || s.Clip == 2) && (p.Parrying || p.StunT > 0f || at > 0.45f || !held && at > 0.12f) || s.Clip == 4)
                 TgGo(s, 0, 0f, 1f, now);  // (let go of, or cut short)
@@ -130,7 +135,13 @@ namespace Arena
             b.Loose = 1f - b.LegsOn;
             at = TgTime(s, now);
             if (s.Clip == 3 && at >= TgDrop && now - s.DropT > 0.7f) { s.DropT = now; s.DropFrom = p.Disp; s.DropWay = V2.FromAngle(p.Aim); }
-            if (s.Clip == 4 && at >= TgLand && at < TgLand + 0.1f && now - s.DustT > 0.4f) TgDustAt(s, p.Disp, 26f, now);
+            if (mine && s.Clip == 3 && s.Loading && at >= TgCatch && at < TgCatch + 0.15f && now - s.CaughtT > 0.5f) { s.CaughtT = now; TwinBeat(1); }
+            if (s.Clip == 4 && at >= TgLand && at < TgLand + 0.1f && now - s.DustT > 0.4f)
+            {
+                TgDustAt(s, p.Disp, 26f, now);
+                if (mine)
+                    TwinBeat(3);
+            }
             if (!PwLone)
                 s.Meet += (Mathf.Clamp(game.TwinMeetDistance(p, p.Aim), 70f, 420f) - s.Meet) * (1f - Mathf.Exp(-18f * dt));
             foreach (var f in s.Fired)
