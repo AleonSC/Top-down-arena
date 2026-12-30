@@ -246,6 +246,11 @@ namespace Arena
         KmMove KmMoveOf(Player p)
         {
             var o = new KmMove();
+            if (ExkOn(p))
+            {
+                ExkMove(p, ref o);  // (Excalibur: ExcaliburMoves.cs)
+                return o;
+            }
             switch (p.Weapon.Id)
             {
                 case WeaponId.Halberd: KmHalberd(p, ref o); break;

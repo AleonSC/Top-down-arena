@@ -584,11 +584,14 @@ namespace Arena
         EmbolusThrow,
         EnemyLaunch,
         EnemyShot,
-        ExcaliburBurst,  // Knight ability (KnightAbilitySoundBank.cs)
+        ExcaliburChop,  // Knight ability (KnightAbilitySoundBank.cs)
         ExcaliburDraw,  // Knight ability (KnightAbilitySoundBank.cs)
-        ExcaliburJudgement,  // Knight ability (KnightAbilitySoundBank.cs)
-        ExcaliburJudgeWave,  // Knight ability (KnightAbilitySoundBank.cs)
+        ExcaliburFlood,  // Knight ability (KnightAbilitySoundBank.cs)
+        ExcaliburLand,  // Knight ability (KnightAbilitySoundBank.cs)
+        ExcaliburRaise,  // Knight ability (KnightAbilitySoundBank.cs)
         ExcaliburSwing,  // Knight ability (KnightAbilitySoundBank.cs)
+        ExcaliburTable,  // Knight ability (KnightAbilitySoundBank.cs)
+        ExcaliburTake,  // Knight ability (KnightAbilitySoundBank.cs)
         Explode,
         ExsanguinateDrain,
         ExsanguinateLash,
@@ -1605,10 +1608,12 @@ namespace Arena
         public float GlvCd, GlvSwingT = -1f;  // host: until the next punch is taken, the swing's clock (-1 = none)
         public int GlvStep, GlvJabs, GlvHays, GlvHits;  // host: punches thrown; jabs, Haymakers and enemy hits this run (tests)
         public bool GlvUp, GlvMastered;       // host (GlvUp: the fists are out, so they crumble when GlvT runs out)
-        public float ExcT, ExcAge, ExcSwing;  // Excalibur (Excalibur.cs), replicated: time left (the draw included; 0 = off), seconds since the cast, the swing number + its progress 0..1
-        public float ExcCd, ExcSwingT = -1f;  // host: until the next swing is taken, the swing's clock (-1 = none)
-        public int ExcStep, ExcSwings, ExcJudges, ExcHits, ExcCuts;  // host: swings taken; swings, Judgements, enemy hits and shots cut this run (tests)
-        public bool ExcUp, ExcMastered;       // host (ExcUp: the sword is out, so it bursts when ExcT runs out)
+        public float ExcT, ExcAge, ExcSwing;  // Excalibur (Excalibur.cs), replicated: time left (the draw and the end included; 0 = off), seconds since the cast, the swing number + its progress 0..1
+        public float ExcSwingT = -1f, ExcRest;  // host: the swing's clock (-1 = none), how long since the last one ended
+        public int ExcStep, ExcHits, ExcCuts;  // host: the last swing's number; enemy hits and shots cut this run (tests)
+        public readonly int[] ExcSwung = new int[Game.ExcSwings];  // host: how many of each swing this run (tests)
+        public readonly HashSet<int> ExcStruck = new HashSet<int>();  // host: who this swing has hit
+        public bool ExcUp, ExcMastered, ExcTabled, ExcPlanted;  // host (ExcUp: the sword is out; its end's two moments gone by)
         public bool BoltUp, BoltMastered;  // host (BoltUp: electrified, so it ends with the discharge)
         public float RvT, RvLen;  // Blood Ravager (BloodRavager.cs), replicated: seconds since the cast (0 = off), its length
         public float RvPw, RvLashCd;  // host: the ultimate's power at the cast, until the next lash is taken

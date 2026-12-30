@@ -3,10 +3,11 @@ using System.Collections.Generic;
 using System.Reflection;
 using Arena;
 
-// EXCALIBUR=<seconds since the cast>: the DPS Knight's Excalibur ultimate (Core/Excalibur.cs, Game/ExcaliburLook.cs) played
+// EXCALIBUR=<seconds since the cast>: the DPS Knight's Excalibur ultimate (Core/Excalibur.cs, Game/Views/Models/ExcaliburMoves.cs) played
 // through the real game: you at (700, 470) facing right with grunts in front, the cast 0.3 s into the scene, Fire held from the
-// end of the draw (0.5 s). Try 0.25 (the draw), 0.62 (mid-swing, first wave out), 0.9 (two waves), 1.75 (the Judgement's chop),
-// 1.95 (its wave). EXCIDLE=1 holds Fire off; EXCEND=1 shows the burst at the end. Use with `ZOOM=1.1 shot.sh x hud 1 6 1`.
+// end of the draw (1.45 s). Try 0.6 (the sword held out of the lake), 1.35 (the lake flung out), 2.2 (the Heave), 2.5 (the Spin), 3.35 (the Chop).
+// EXCIDLE=1 holds Fire off; EXCEND=1: no swings, the Round Table straight after the draw (1.5 on: 2.0 they land, 2.9 they go round, 3.55 the lake takes the sword).
+// Use with `VIEW=3d NINJA=0 NOOFFER=1 ZOOM=1.6 CAMAT=760,450 shot.sh x hud 1 6 1`. In motion: `NJKIT=Knight NJZOOM=2 NJKEYS="cast 12-16;fire 80-420" ninja.sh 1,0,430 x=cast:Excalibur`.
 static partial class Shot {
   static void ExcaliburScene() {
     string ts = Environment.GetEnvironmentVariable("EXCALIBUR");
@@ -39,14 +40,14 @@ static partial class Shot {
     int frames = (int)Math.Round((float.Parse(ts, inv) + 0.3f) * 60f);
     for (int f = 0; f < frames; f++) {
       if (f == 18) cast.Invoke(gm, new object[] { me.Id, Upgrades.UltSlot, aimAt, false });
-      if (end && f == 19) me.ExcT = Game.ExcDraw + 0.02f;
+      if (end && f == 19) me.ExcT = Game.ExcDraw + Game.ExcEnd + 0.02f;
       foreach (var e in mobs) { e.FireT = 99f; e.Pos = e.Disp = spots[e]; }  // (held in place)
       me.Pos = me.Disp = home;
-      bool fire = !idle && !end && f >= 18 + 30;
+      bool fire = !idle && !end && f >= 18 + (int)(Game.ExcDraw * 60f);
       host.Poll(); gm.FixedStep(1f / 60f, new PlayerInput { AimAt = aimAt, Fire = fire }); gm.Update(1f / 60f);
       foreach (var q in gm.Players.Values) q.Disp = q.Pos;
       foreach (var e in gm.Enemies.Values) e.Disp = e.Pos;
     }
-    Console.Error.WriteLine("excalibur: swing {0:0.00} t {1:0.00} swings {2} judges {3} hits {4}", me.ExcSwing, me.ExcT, me.ExcSwings, me.ExcJudges, me.ExcHits);
+    Console.Error.WriteLine("excalibur: swing {0:0.00} t {1:0.00} swings {2} hits {3}", me.ExcSwing, me.ExcT, me.ExcStep, me.ExcHits);
   }
 }

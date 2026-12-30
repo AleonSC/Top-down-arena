@@ -58,7 +58,7 @@ namespace Arena
         readonly List<GfMark> gfMarks = new List<GfMark>();
 
         /// Moving this way, in either view.
-        bool GfHas(Player p) => fxOn && p != null && p.Weapon != null && p.Weapon.Id == WeaponId.Greatsword && !p.Downed;
+        bool GfHas(Player p) => fxOn && p != null && p.Weapon != null && p.Weapon.Id == WeaponId.Greatsword && !p.Downed && !ExkOn(p);
 
         /// On a figure: the 3D view, a menu's preview too.
         bool GfOn(Player p) => GfHas(p) && In3D && WpReady;

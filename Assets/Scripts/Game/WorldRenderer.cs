@@ -357,6 +357,7 @@ namespace Arena
             DrawSpiritFloor();       // Spirit Avatar's ink strokes and stains (SpiritAvatarLook.cs)
             DrawForbiddenFloor(t);   // Forbidden Path's rakes, claw marks and black sun (ForbiddenPathLook.cs)
             DrawHammerFloor();       // the Warhammer slam's crater, under the enemies (MeleeLooks.cs)
+            ExkFloor();              // Excalibur's pools, craters and cuts (Views/Models/ExcaliburMoves.cs)
             DrawStormSlamFloor();    // the Storm Hammer's Thunder Slam crater (StormHammerLook.cs)
             DrawSprayStains(t);      // Arterial Spray's spatter (ArterialSprayLook.cs)
             DrawClotStains(t);       // the Gore Mortar's drops on the floor (GoreMortarLook.cs)
@@ -650,7 +651,7 @@ namespace Arena
             DrawLivingBoltAura(p, t);  // Living Bolt's channel, halo and time ring (LivingBoltLook.cs)
             EfEnd();
             DrawRockGlovesUnder(p, t);  // Rock Gloves' cracks, fist shadows, time ring and Haymaker pips (RockGlovesLook.cs)
-            DrawExcaliburUnder(p, t);  // Excalibur's pool of light, time ring and Judgement pips (ExcaliburLook.cs)
+            DrawExcaliburUnder(p, t);  // Excalibur's pool of light, time ring and swing pips (ExcaliburLook.cs)
             DrawRodentPortal(p, t);  // the Rodent Minigun's portal (RodentMinigunLook.cs)
             EfZone(p.Disp);
             DrawRavagerUnder(p, t);  // Blood Ravager's glow, reach ring and back legs (BloodRavagerLook.cs)
@@ -1023,7 +1024,8 @@ namespace Arena
         void DrawHeld(Player p, float t)
         {
             bool form = FormHides(p), holoP = form || PvHoloShown(p);  // a hologram holds its own weapon (Views/Models/Holo3D.cs); what a player turned into, none (SculptedForms.cs)
-            if (!Game.ExcOn(p) && !holoP)  // Excalibur puts the weapon away (ExcaliburLook.cs draws the giant sword); a hologram holds its own (Holo3D.cs)
+            bool held = !holoP && !Game.ExcOn(p);  // Excalibur puts the weapon away (ExcaliburLook.cs draws the giant sword)
+            if (held)
             {
                 PvReliefWeapon(p);  // (a camera view: solid, at chest height, Views/Models/Relief.cs)
                 DrawHalberdIdle(p, t);  // the Halberd held at the ready (HalberdLook.cs)
@@ -1042,16 +1044,16 @@ namespace Arena
             PvCardAgain(p.Disp, p.Def.BodyR);
             DrawKnuckleLock(p, t);  // the Arc Knuckles' target reticle (ArcKnucklesLook.cs)
             PvReliefWeapon(p);
-            if (!holoP) DrawLightIdle(p, t);  // the Lightbringer held at the ready (LightbringerLook.cs)
-            if (!holoP) DrawLanceIdle(p, t);  // the Lance and shield held at the ready (LanceLook.cs)
-            if (!holoP) DrawFrostLanceHeld(p, t);  // the Frost Lance held and swung, its chain pips (FrostLanceLook.cs)
+            if (held) DrawLightIdle(p, t);  // the Lightbringer held at the ready (LightbringerLook.cs)
+            if (held) DrawLanceIdle(p, t);  // the Lance and shield held at the ready (LanceLook.cs)
+            if (held) DrawFrostLanceHeld(p, t);  // the Frost Lance held and swung, its chain pips (FrostLanceLook.cs)
             DrawBulwarkHeld(p, t);  // the Bulwark Barrier, and its Ram pips (BulwarkBarrierLook.cs)
             PvCardAgain(p.Disp, p.Def.BodyR);
             DrawMercyWard(p, t);  // a Lightbringer's ward on anyone (LightbringerLook.cs)
             PvReliefWeapon(p);
-            if (!holoP) DrawCenser(p, t);  // the Censer held, swung and thrown (CenserLook.cs)
-            if (!holoP) DrawBoneGuard(p, t);  // the Bone Guard's femur club held and swung (BoneGuardLook.cs)
-            if (!holoP) DrawHammerIdle(p, t);  // the Warhammer (MeleeLooks.cs)
+            if (held) DrawCenser(p, t);  // the Censer held, swung and thrown (CenserLook.cs)
+            if (held) DrawBoneGuard(p, t);  // the Bone Guard's femur club held and swung (BoneGuardLook.cs)
+            if (held) DrawHammerIdle(p, t);  // the Warhammer (MeleeLooks.cs)
             PvCardAgain(p.Disp, p.Def.BodyR);
             DrawStunned(p, t);  // WardenLook.cs
             DrawRodSparks(p, t);  // Lightning Rod's arcs on the body (LightningRodLook.cs)
@@ -1071,7 +1073,7 @@ namespace Arena
             DrawNeedleSwarm(p, t);  // the Needle Swarm's ring and tendrils, under the player (NeedleSwarmLook.cs)
             DrawMoveGhosts(p, t);  // a dash's fading copies (MoveFeel.cs)
             float aim = p.Aim;
-            p.Aim += BallTurn(p);  // (swinging into a ball weapon's throw: BallOrbitLook.cs)
+            p.Aim += BallTurn(p) + ExkTurn(p);  // (swinging into a ball weapon's throw: BallOrbitLook.cs; facing Excalibur while it's in the floor: ExcaliburMoves.cs)
             DrawPlayer(p, t);
             p.Aim = aim;
             DrawSoldierMount(p, t);  // a Soldier Calling's shoulder mount (SoldierCallingsLook.cs)

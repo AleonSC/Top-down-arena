@@ -2,56 +2,56 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// Excalibur's look (Core/Excalibur.cs; from its mockup). Drawing only, from the replicated ExcT, ExcAge and ExcSwing and
-    /// FxKind.Excalibur.
-    ///   - Draw: a shaft of light comes down on you (the fx) and the sword grows in your hand, a ring of light closing in.
-    ///   - Held: a giant sword of white light with a gold edge, guard and pommel and a blue gem, glowing and shedding motes. At
-    ///     rest it's held out to the side the last swing ended on; a swing sweeps it across 150° in front of you with a gold fan
-    ///     behind it; a Judgement lifts it overhead (shorter, seen from above) and drives it down your aim with a flash.
-    ///   - Under you: a pool of gold light, a gold ring draining with the time left (flashing near the end) and four diamonds
-    ///     counting the swings to the next Judgement.
-    ///   - The fx: the shockwaves (gold crescents edged white, a Judgement's taller with a blue rim), the burst at the end.
+    /// Excalibur's look (Core/Excalibur.cs). Drawing only, from the replicated ExcT, ExcAge and ExcSwing and FxKind.Excalibur.
+    ///   - In the 3D view its moves, water and swords are Views/Models/ExcaliburMoves.cs. Here: the pool of gold light under you, a gold ring draining with
+    ///     the time left (flashing near the end) and three diamonds for the swing you're on.
+    ///   - Where those moves can't play (effects turned down, no model, the flat view) a plain version: the sword held and swung in front of you, and rings
+    ///     and bands on the floor for the flood, the crater and its split, the twelve swords and the lake taking it back.
     public partial class ArenaApp
     {
         static float ExcH(float n) { float x = Mathf.Sin(n * 78.233f + 12.9898f) * 43758.5453f; return x - Mathf.Floor(x); }
         static float ExcEase(float k) { k = Mathf.Clamp01(k); return k * k * (3f - 2f * k); }
 
-        /// Where the sword points and how long it is, from the swing.
+        /// The plain version: where the sword points, how long it's seen (shorter when raised) and how bright it flashes.
         static void ExcPose(Player p, out float ang, out float len, out float flash)
         {
-            float half = Game.ExcArcDeg * 0.5f * MathX.Pi / 180f;
-            int n = Game.ExcSwingNo(p);
-            float k = p.ExcSwing - n;
-            float side = n % 2 == 1 ? 1f : -1f;  // odd swings go left to right and end on the right
+            const float deg = MathX.Pi / 180f;
+            float t = Game.ExcSwingAge(p), off = -40f, seen = 1f;
             flash = 0f;
-            len = Game.ExcSwordLen;
-            if (p.ExcAge < Game.ExcDraw)
+            if (p.ExcAge < Game.ExcDraw)  // up out of the lake, then flung round
             {
-                float g = Mathf.Clamp01(p.ExcAge / Game.ExcDraw);
-                ang = p.Aim - 0.9f;
-                len = Mathf.Lerp(30f, Game.ExcSwordLen, EaseOut3(g));
-                return;
+                float k = Mathf.Clamp01((p.ExcAge - Game.ExcFloodAt + 0.1f) / 0.3f);
+                seen = Mathf.Lerp(0.2f, 0.5f, ExcEase(p.ExcAge / Game.ExcGrab)) + 0.5f * ExcEase(k * 3f);
+                off = -40f - 360f * ExcEase(k);
             }
-            if (n > 0 && k > 0f && Game.ExcIsJudge(n))
+            else if (Game.ExcEnding(p))
             {
-                ang = p.Aim;
-                if (k < 0.45f)  // raised overhead: foreshortened
-                    len = Game.ExcSwordLen * Mathf.Lerp(1f, 0.35f, ExcEase(k / 0.45f));
-                else
+                float e = Game.ExcEnd - p.ExcT;
+                off = -40f + 40f * ExcEase(e / 0.2f) - 360f * ExcEase((e - Game.ExcRingTurn) / (Game.ExcRingStop - Game.ExcRingTurn));
+                seen = e > Game.ExcRingTurn - 0.1f && e < Game.ExcRingStop ? 1f : 0.35f;
+                flash = e > Game.ExcPlantAt ? 1f - ExcEase((e - Game.ExcPlantAt) / 0.3f) : 0f;
+            }
+            else if (t >= 0f)
+                switch (Game.ExcSwingOf(Game.ExcSwingNo(p)))
                 {
-                    float d = (k - 0.45f) / 0.55f;
-                    len = Game.ExcSwordLen * Mathf.Lerp(0.35f, 1.12f, EaseOut3(Mathf.Clamp01(d * 2.5f)));
-                    flash = 1f - d;
+                    case 0:
+                        off = t < Game.ExcHeaveFrom ? Mathf.Lerp(-40f, 170f, ExcEase(t / 0.2f)) - 70f * ExcEase((t - 0.6f) / 0.1f)
+                            : 100f - Game.ExcHeaveArc * Mathf.Clamp01((t - Game.ExcHeaveFrom) / (Game.ExcHeaveTo - Game.ExcHeaveFrom));
+                        flash = t < Game.ExcHeaveFrom ? 0f : 1f;
+                        break;
+                    case 1:
+                        off = 20f - 360f * Mathf.Clamp01(t / Game.ExcSpinTo);
+                        flash = 1f;
+                        break;
+                    default:
+                        float down = Mathf.Clamp01((t - Game.ExcChopDown) / (Game.ExcChopAt - Game.ExcChopDown));
+                        off = 0f;
+                        seen = Mathf.Lerp(1f, 0.3f, ExcEase(t / 0.3f)) + 0.7f * down;
+                        flash = t < Game.ExcChopAt ? 0f : 1f - Mathf.Clamp01((t - Game.ExcChopAt) / 0.4f);
+                        break;
                 }
-                return;
-            }
-            if (n > 0 && k > 0f)
-            {
-                ang = p.Aim - side * half + side * 2f * half * EaseOut3(k);
-                flash = k < 0.6f ? 1f : 1f - (k - 0.6f) / 0.4f;
-                return;
-            }
-            ang = p.Aim + (n == 0 ? -0.9f : side * 0.9f);
+            ang = p.Aim + off * deg;
+            len = Game.ExcSwordLen * seen;
         }
 
         /// The sword from c along ang, len long (hilt at c).
@@ -86,7 +86,7 @@ namespace Arena
             }
         }
 
-        /// WorldRenderer.DrawPlayerAuras: the pool of light, the time ring and the Judgement pips.
+        /// WorldRenderer.DrawPlayerAuras: the pool of light, the time ring and the pips.
         void DrawExcaliburUnder(Player p, float t)
         {
             if (!Game.ExcOn(p))
@@ -94,141 +94,107 @@ namespace Arena
             V2 c = p.Disp;
             float r = p.Def.BodyR;
             if (fxOn)
-                GlowDisc(c, 130f, Game.ExcGold, 0.2f);
-            if (p.ExcAge < Game.ExcDraw)
-            {
-                float k = Mathf.Clamp01(p.ExcAge / Game.ExcDraw);
-                Arc(c, r + 8f + 70f * (1f - EaseOut3(k)), 2.5f, Game.ExcHoly.WithAlpha(0.3f + 0.6f * k), 40);
+                GlowDisc(c, 130f, Game.ExcGold, 0.2f * ExcEase((p.ExcAge - Game.ExcGrab) / 0.2f));
+            if (!Game.ExcReady(p))
                 return;
-            }
-            float total = Mathf.Max(0.01f, p.ExcAge + p.ExcT - Game.ExcDraw), left = Mathf.Clamp01(p.ExcT / total);
-            Rgba ring = p.ExcT < 1.5f && Mathf.Sin(t * 30f) > 0f ? Game.ExcHoly : Game.ExcGold;
-            IndRing(c, r + 13f, 3f, ring.WithAlpha(0.18f), 2.5f, ring.WithAlpha(0.9f), left, 40);
-            int n = Game.ExcSwingNo(p), done = n % Game.ExcJudgeEvery;
-            if (Game.ExcIsJudge(n) && p.ExcSwing - n > 0f)
-                done = Game.ExcJudgeEvery;
-            for (int i = 0; i < Game.ExcJudgeEvery; i++)
+            float left = p.ExcT - Game.ExcEnd, total = Mathf.Max(0.01f, p.ExcAge + left - Game.ExcDraw);
+            Rgba ring = left < 1.5f && Mathf.Sin(t * 30f) > 0f ? Game.ExcHoly : Game.ExcGold;
+            IndRing(c, r + 13f, 3f, ring.WithAlpha(0.18f), 2.5f, ring.WithAlpha(0.9f), Mathf.Clamp01(left / total), 40);
+            int on = Game.ExcSwingAge(p) >= 0f ? Game.ExcSwingOf(Game.ExcSwingNo(p)) : -1;
+            for (int i = 0; i < Game.ExcSwings; i++)
             {
-                float a = MathX.Pi / 2f + (i - (Game.ExcJudgeEvery - 1) * 0.5f) * 0.24f;  // a short row under you
+                float a = MathX.Pi / 2f + (i - (Game.ExcSwings - 1) * 0.5f) * 0.24f;  // a short row under you
                 V2 at = c + V2.FromAngle(a) * (r + 22f);
-                bool lit = i < done, last = i == Game.ExcJudgeEvery - 1;
-                float s = lit ? 3.4f : 2.4f;
+                bool lit = i <= on, last = i == Game.ExcSwings - 1;
+                float s = (lit ? 3.4f : 2.4f) * (last ? 1.3f : 1f);
                 Quad(at + new V2(0f, -s), at + new V2(s, 0f), at + new V2(0f, s), at + new V2(-s, 0f),
                     (lit ? (last ? Game.ExcHoly : Game.ExcGold) : Game.ExcGold.Mix(new Rgba(0f, 0f, 0f), 0.55f)).WithAlpha(lit ? 1f : 0.6f));
             }
         }
 
-        /// WorldRenderer, after the player's body: the swing's fan, then the sword, then motes off it.
+        /// WorldRenderer, after the player's body: the sword in its hands.
         void DrawExcaliburOver(Player p, float t)
         {
             if (!Game.ExcOn(p) || LaunchHides(p))
                 return;
-            V2 c = p.Disp;
+            if (ExkOn(p))
+            {
+                DrawExkHeld(p);  // (Views/Models/ExcaliburMoves.cs)
+                return;
+            }
+            if (Game.ExcEnding(p) && Game.ExcEnd - p.ExcT >= Game.ExcLetGo)
+                return;  // (the lake has it)
             ExcPose(p, out float ang, out float len, out float flash);
-            int n = Game.ExcSwingNo(p);
-            float k = p.ExcSwing - n;
-            if (n > 0 && k > 0f && !Game.ExcIsJudge(n) && p.ExcAge >= Game.ExcDraw)  // the fan the blade sweeps
+            V2 hilt = p.Disp + V2.FromAngle(ang) * (p.Def.BodyR - 4f);
+            if (AbThing("Excalibur"))  // (the 3D view: its model, Views/Models/AbilityRelics.cs)
             {
-                float half = Game.ExcArcDeg * 0.5f * MathX.Pi / 180f, side = n % 2 == 1 ? 1f : -1f, from = p.Aim - side * half;
-                const int segs = 14;
-                for (int i = 0; i < segs; i++)
-                {
-                    float a0 = Mathf.Lerp(from, ang, (float)i / segs), a1 = Mathf.Lerp(from, ang, (float)(i + 1) / segs);
-                    float al = 0.05f + 0.3f * (i + 1f) / segs;
-                    V2 d0 = V2.FromAngle(a0), d1 = V2.FromAngle(a1);
-                    Quad(c + d0 * 30f, c + d0 * Game.ExcReach, c + d1 * Game.ExcReach, c + d1 * 30f, Game.ExcGold.WithAlpha(al * flash * 0.6f));
-                }
-                Arc(c, Game.ExcReach, 3f, Game.ExcHoly.WithAlpha(0.7f * flash), 30, Mathf.Min(from, ang), Mathf.Abs(ang - from));
-            }
-            V2 hilt = c + V2.FromAngle(ang) * (p.Def.BodyR - 4f);
-            if (Game.ExcIsJudge(n) && k > 0.45f && fxOn)  // the Judgement's flash down the aim
-            {
-                V2 X = V2.FromAngle(p.Aim);
-                Line(c, c + X * (Game.ExcSwordLen * 1.4f), 26f * flash, Game.ExcHoly.WithAlpha(0.35f * flash));
-                GlowDisc(c + X * (Game.ExcSwordLen * 0.9f), 60f, Game.ExcHoly, 0.6f * flash);
-            }
-            float glow = 0.75f + 0.25f * Mathf.Sin(t * 9f) + flash * 0.5f;
-            if (AbThing("Excalibur"))  // (the 3D view: its model, Views/Models/AbilityRelics.cs, in the same light)
-            {
-                if (fxOn)
-                    for (int i = 0; i < 4; i++)
-                        GlowDisc(hilt + V2.FromAngle(ang) * (len * (0.25f + i * 0.2f)), 30f * len / Game.ExcSwordLen + 6f, Game.ExcGold, 0.22f * glow);
                 PvFloor();
                 AbExcalibur(p, hilt, ang, len, flash);
                 PvReliefWeapon(p);
             }
             else
-                DrawExcSword(hilt, ang, len, glow, t, 1f);
-            if (fxOn)  // motes drifting off the blade
-                for (int i = 0; i < 6; i++)
-                {
-                    float ph = Mathf.Repeat(t * 0.8f + ExcH(i + p.Id * 3), 1f), along = ExcH(i * 2.3f + 1f);
-                    V2 at = hilt + V2.FromAngle(ang) * (len * (0.2f + 0.75f * along)) + new V2(Mathf.Sin(i * 5f + t) * 6f, -ph * 26f);
-                    Circle(at, 1.6f, Game.ExcHoly.WithAlpha(0.8f * Mathf.Sin(ph * MathX.Pi)), 6);
-                }
+                DrawExcSword(hilt, ang, len, 0.75f + 0.25f * Mathf.Sin(t * 9f) + flash * 0.5f, t, 1f);
         }
 
-        /// One crescent band: `span` wide round `mid`, radius r, thickness th (thinning to the tips).
-        void ExcCrescent(V2 c, float mid, float span, float r, float th, Rgba col)
-        {
-            const int segs = 22;
-            for (int i = 0; i < segs; i++)
-            {
-                float u0 = (float)i / segs, u1 = (float)(i + 1) / segs;
-                float a0 = mid + (u0 - 0.5f) * span, a1 = mid + (u1 - 0.5f) * span;
-                float t0 = th * Mathf.Sin(MathX.Pi * u0) * 0.5f, t1 = th * Mathf.Sin(MathX.Pi * u1) * 0.5f;
-                V2 d0 = V2.FromAngle(a0), d1 = V2.FromAngle(a1);
-                Quad(c + d0 * (r - t0), c + d0 * (r + t0), c + d1 * (r + t1), c + d1 * (r - t1), col);
-            }
-        }
-
-        /// FxKind.Excalibur: a shockwave, the burst at the end, or the shaft of light on the draw.
+        /// FxKind.Excalibur (WorldEffects.cs): in the 3D view the swords nobody holds, else its plain marks.
         void DrawExcalibur(Effect fx)
         {
-            int code = Mathf.RoundToInt(fx.Radius);
-            float q = Mathf.Clamp01(fx.T / Mathf.Max(0.05f, fx.Dur));
+            if (fxOn && In3D)
+            {
+                ExkThings(fx);
+                return;
+            }
+            int code = ExkCode(fx);
+            float q = Mathf.Clamp01(fx.T / Mathf.Max(0.05f, fx.Dur)), fade = 1f - q;
+            Rgba water = Game.ExcGem;
             if (code == Game.ExcFxDraw)
             {
-                Player owner;
-                V2 c = game.Players.TryGetValue((int)fx.Pos2.X, out owner) ? owner.Disp : fx.Pos;
-                float w = 30f * (1f - 0.6f * q), fade = 1f - q * q;
-                for (int i = 0; i < 6; i++)  // the shaft, brighter toward you
-                {
-                    float y0 = -620f + i * 100f, y1 = y0 + 100f, sa = (0.1f + 0.12f * i) * fade;
-                    Quad(c + new V2(-w, y0), c + new V2(w, y0), c + new V2(w, y1), c + new V2(-w, y1), Game.ExcHoly.WithAlpha(sa));
-                }
-                Quad(c + new V2(-w * 0.35f, -620f), c + new V2(w * 0.35f, -620f), c + new V2(w * 0.35f, 0f), c + new V2(-w * 0.35f, 0f), Rgba.White.WithAlpha(0.5f * fade));
-                if (fxOn)
-                    GlowDisc(c, 70f, Game.ExcHoly, 0.6f * fade);
-                return;
+                V2 c = fx.Pos + (fx.Pos2 - fx.Pos).Normalized() * 24f;
+                float r = 54f * ExcEase(q * 4f) * (1f - ExcEase((q - 0.8f) / 0.2f));
+                if (r < 2f)
+                    return;
+                Circle(c, r, water.WithAlpha(0.25f), 32);
+                Arc(c, r, 3f, water.WithAlpha(0.8f), 32);
             }
-            if (code == Game.ExcFxBurst)
+            else if (code == Game.ExcFxFlood)
             {
-                float e = EaseOut3(q), R = Game.ExcBurstRadius * e, fade = 1f - q;
-                if (fxOn)
-                    GlowDisc(fx.Pos, Game.ExcBurstRadius * 0.8f, Game.ExcHoly, 0.7f * fade);
-                Arc(fx.Pos, R, 10f * fade + 1f, Game.ExcGold.WithAlpha(0.5f * fade), 48);
-                Arc(fx.Pos, R, 3f, Rgba.White.WithAlpha(0.95f * fade), 48);
-                for (int i = 0; i < 14; i++)  // shards of the blade flying out
-                {
-                    V2 d = V2.FromAngle(MathX.Tau * i / 14f + ExcH(i + fx.Pos.X) * 0.4f);
-                    float s = R * (0.6f + 0.4f * ExcH(i * 1.7f + fx.Pos.Y));
-                    Line(fx.Pos + d * s, fx.Pos + d * (s + 18f), 3f, (i % 2 == 0 ? Game.ExcGold : Game.ExcHoly).WithAlpha(fade));
-                }
-                return;
+                float r = Mathf.Min(Game.ExcFloodR, Game.ExcFloodFrom + Game.ExcFloodSpeed * fx.T);
+                Arc(fx.Pos, r - 7f, 14f, water.WithAlpha(0.35f * fade), 48);
+                Arc(fx.Pos, r, 4f, Rgba.White.WithAlpha(0.9f * fade), 48);
             }
-            bool judge = code == Game.ExcFxJudge;
-            float range = fx.Pos2.DistanceTo(fx.Pos), aim = (fx.Pos2 - fx.Pos).Angle;
-            float life = (range - Game.ExcWaveFrom) / Game.ExcWaveSpeed, Rw = Game.ExcWaveR(fx.T, range);
-            float al = fx.T <= life ? 1f : Mathf.Clamp01(1f - (fx.T - life) / Game.ExcWaveTail);
-            al *= 1f - 0.35f * Mathf.Clamp01((Rw - Game.ExcWaveFrom) / range);
-            float span = 2f * (judge ? Game.ExcJudgeHalf : Game.ExcWaveHalf), th = judge ? 34f : 20f;
-            ExcCrescent(fx.Pos, aim, span * 0.9f, Rw - th * 1.1f, th * 0.8f, Game.ExcGold.WithAlpha(0.14f * al));  // the trail
-            ExcCrescent(fx.Pos, aim, span, Rw, th * 1.9f, Game.ExcGold.WithAlpha(0.28f * al));
-            ExcCrescent(fx.Pos, aim, span, Rw, th, Game.ExcHoly.WithAlpha(0.75f * al));
-            ExcCrescent(fx.Pos, aim, span * 0.94f, Rw + th * 0.1f, th * 0.35f, Rgba.White.WithAlpha(0.95f * al));
-            if (judge)
-                Arc(fx.Pos, Rw + th * 0.9f, 3f, Game.ExcGem.WithAlpha(0.7f * al), 30, aim - span * 0.4f, span * 0.8f);
+            else if (code == Game.ExcFxHit)
+            {
+                V2 d = (fx.Pos2 - fx.Pos).Normalized();
+                Line(fx.Pos - d * 14f, fx.Pos + d * (26f * q + 14f), 4f * fade, Game.ExcHoly.WithAlpha(fade));
+            }
+            else if (ExkChop(code))
+            {
+                V2 d = (fx.Pos2 - fx.Pos).Normalized();
+                float r = ExkCraterOf(fx), grow = Mathf.Clamp01(fx.T / 0.2f);
+                Circle(fx.Pos2, r, Game.ExcGold.WithAlpha(0.18f * fade), 40);
+                Arc(fx.Pos2, r * grow, 4f, Game.ExcGold.WithAlpha(0.9f * fade), 40);
+                Line(fx.Pos2, fx.Pos2 + d * (r * (1f + Game.ExcSplit / Game.ExcCraterR) * grow), 9f * fade, Game.ExcHoly.WithAlpha(fade));
+            }
+            else if (code == Game.ExcFxRing)
+                for (int i = 0; i < Game.ExcRingN; i++)
+                {
+                    float out_ = Game.ExcRingOut(fx.T), a = 1f - Mathf.Clamp01((out_ - Game.ExcRingR - Game.ExcRingFar + 150f) / 150f);
+                    if (fx.T < Game.ExcRingAt + Game.ExcRingEvery * i || a <= 0f)
+                        continue;
+                    V2 d = V2.FromAngle((fx.Pos2 - fx.Pos).Angle + Game.ExcRingAngle(i) + Game.ExcRingTurned(fx.T)), at = fx.Pos + d * out_;
+                    Line(at - d * 26f, at + d * 26f, 6f, Game.ExcHoly.WithAlpha(a));
+                    Circle(at - d * 20f, 6f, Game.ExcGold.WithAlpha(a), 8);
+                }
+            else if (code == Game.ExcFxTake)
+            {
+                V2 c = ExkPlanted(fx);
+                float r = 50f * ExcEase((fx.T - ExkOpens) / 0.3f) * (1f - ExcEase((fx.T - ExkGone) / 0.4f));
+                Arc(c, 92f, 3f, Game.ExcGold.WithAlpha(0.7f * fade), 40);
+                if (r < 2f)
+                    return;
+                Circle(c, r, water.WithAlpha(0.25f), 32);
+                Arc(c, r, 3f, water.WithAlpha(0.8f), 32);
+            }
         }
     }
 }

@@ -76,7 +76,7 @@ namespace Arena
 
         static readonly Rgba KnBlue = new Rgba(0.3f, 0.72f, 1f), KnHot = new Rgba(0.86f, 0.97f, 1f), KnSun = new Rgba(1f, 0.74f, 0.22f), KnSunHot = new Rgba(1f, 0.95f, 0.78f);
 
-        bool KnHas(Player p) => fxOn && p != null && p.Weapon != null && p.Weapon.Id == WeaponId.ArcKnuckles && !p.Downed;
+        bool KnHas(Player p) => fxOn && p != null && p.Weapon != null && p.Weapon.Id == WeaponId.ArcKnuckles && !p.Downed && !ExkOn(p);
 
         /// Moving this way, whole body: the 3D view, a menu's preview too.
         bool KnOn(Player p) => KnHas(p) && In3D && WpReady;
