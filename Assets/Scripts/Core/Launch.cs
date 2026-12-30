@@ -85,7 +85,7 @@ namespace Arena
         public static float AirHeight(Enemy e)
         {
             if (e.AirT <= 0f || e.AirMax <= 0f)
-                return 0f;
+                return e.LiftZ;  // (over a Thug's head: ThugToss.cs; else 0)
             float u = 1f - Math.Min(1f, e.AirT / e.AirMax);
             return LaunchHigh * Math.Min(1.6f, e.AirMax / 0.6f) * (float)Math.Sin(Math.PI * u) + e.AirFrom * (1f - u);
         }

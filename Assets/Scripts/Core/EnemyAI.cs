@@ -712,9 +712,9 @@ namespace Arena
                 if (ShowcaseMode)
                     continue;  // (a melee weapon's dummies stand close: they shoot, but don't bump)
                 if (e.Hp <= 0f || e.Type == EnemyType.HiveBomber || e.Type == EnemyType.HiveEgg || e.Type == EnemyType.ReaperPillar || QueenAirborne(e)
-                    || e.Type == EnemyType.Morsel || IsPlanted(e.Type) || DevourUnder(e) || GutwormUnder(e) || e.DazeT > 0f || Airborne(e)
+                    || e.Type == EnemyType.Morsel || IsPlanted(e.Type) || DevourUnder(e) || GutwormUnder(e) || e.DazeT > 0f || Airborne(e) || HeldUp(e) || ThugOut(e)
                     || e.Type == EnemyType.SmallWell || e.Type == EnemyType.Implosion || e.Type == EnemyType.MummerCopy)
-                    continue;  // blew up this tick, explodes instead of bumping, an egg, the Hive Queen up in a dive, a morsel, the Devourer underground, dazed (Daze.cs), up in the air (Launch.cs)
+                    continue;  // blew up this tick, explodes instead of bumping, an egg, the Hive Queen up in a dive, a morsel, the Devourer underground, dazed (Daze.cs), up in the air (Launch.cs), over a Thug's head or a Thug seeing stars (ThugToss.cs)
                 // Heavies hurt to stand in; bosses only hurt guards (below) (the difficulty's per-wave damage growth scales all of these).
                 var cb = BrainOf(e.Type);
                 float brainContact = cb != null && cb.Move != null ? cb.Move.Contact(this, e) : -1f;  // a lunger's leap (Brain.cs)
@@ -797,9 +797,12 @@ namespace Arena
             // Keep enemies from stacking on top of each other.
             var list = separateEnemies;
             list.Clear();
-            list.AddRange(Enemies.Values);
-            foreach (var e in list)
+            foreach (var e in Enemies.Values)
+            {
                 e.SpaceV = e.SpreadV = V2.Zero;
+                if (!HeldUp(e) && e.TossBy == 0)
+                    list.Add(e);  // (over a Thug's head, or on his way out of its hands: he pushes nobody, ThugToss.cs)
+            }
             for (int i = 0; i < list.Count; i++)
             {
                 for (int j = i + 1; j < list.Count; j++)
@@ -807,7 +810,7 @@ namespace Arena
                     Enemy a = list[i], b = list[j];
                     V2 d = b.Pos - a.Pos;
                     float minD = a.Radius + b.Radius, l2 = d.LengthSq;
-                    if (l2 < minD * minD)  // (squared first: no square root for the pairs far apart)
+                    if (l2 < minD * minD && a.ThugHeld != b.Id && b.ThugHeld != a.Id)  // (squared first: no square root for the pairs far apart; a Thug and the Rioter in its hands stay close)
                     {
                         float l = (float)Math.Sqrt(l2);
                         V2 dir = l > 0.001f ? d / l : V2.FromAngle((a.Id * 7 + b.Id * 13) * 0.618f);  // on the very same spot (both clamped into one corner): split them a set way

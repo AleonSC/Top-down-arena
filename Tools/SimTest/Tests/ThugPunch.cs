@@ -66,7 +66,7 @@ static partial class Program
     }
 
     /// The Thug's charge (ThugPunch.cs): from mid range it plants, armoured, its line follows you, locks, then it rushes
-    /// along it; standing still you're hit and shoved, stepping aside as it locks dodges it; then a 15 s cooldown with a
+    /// along it; standing still you're hit and shoved, stepping aside as it locks dodges it, and it goes once more; then a 15 s cooldown with a
     /// fading speed boost.
     static void ThugChargeTest(float dt)
     {
@@ -131,21 +131,22 @@ static partial class Program
         Check(boost > 1f + Game.ChargeRush * 0.85f && later < 1f + Game.ChargeRush * 0.3f && later > 1f, "the speed boost fades over the cooldown");
         Check(charges == 0, "no second charge during the cooldown");
 
-        // Dodging: step aside as the line locks; the rush misses.
+        // Dodging: step aside as the line locks; the rush misses, it goes once more, and that can be dodged the same way.
         e.ChargeCd = 0f; e.LarderCd = 0f; e.LarderStage = Game.LarderIdle; e.Pos = start;
         int tried = 0, dodged = 0; float hp0 = 0f, clock = 0f; bool going = false; V2 side = home; last = 0;
-        Run(s, dt, 8f, () => tried >= 1 && e.LarderStage == Game.LarderIdle, () =>
+        Run(s, dt, 8f, () => tried >= 2 && e.LarderStage == Game.LarderIdle, () =>
         {
             Alone(g, e, queueField); friend.Downed = true; me.InvulnT = 0f;
             if (e.LarderStage == Game.ThugLocked && last == Game.ThugAiming) { going = true; side = me.Pos + V2.FromAngle(e.Facing + MathX.Pi / 2f) * 70f; hp0 = me.Hp; }
             clock += dt;
             if (!going) { me.Pos = home + new V2(0f, 60f * (float)Math.Sin(clock * 2f)); me.Hp = me.MaxHp; }  // (moving: the line follows)
             else me.Pos = side;
-            if (e.LarderStage == Game.LarderIdle && last == Game.ThugRushStage) { tried++; if (me.Hp >= hp0 - 1f) dodged++; going = false; }
+            if (e.LarderStage != Game.ThugRushStage && last == Game.ThugRushStage) { tried++; if (me.Hp >= hp0 - 1f) dodged++; going = false; home = me.Pos; }
             last = e.LarderStage;
         });
         Console.WriteLine("  sidestep as it locks: {0} of {1} charges dodged", dodged, tried);
-        Check(tried == 1 && dodged == 1, "a step aside as the line locks dodges the charge");
+        Check(tried == 2 && dodged == 2, "a missed charge comes again once, and a step aside as the line locks dodges both");
+        Check(e.ChargeCd > Game.ChargeEvery - 1f, "after the second it's on cooldown");
         e.Hp = 0f; Run(s, dt, 0.3f);
     }
 

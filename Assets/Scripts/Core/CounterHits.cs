@@ -23,7 +23,7 @@ namespace Arena
         {
             switch (e.Type)
             {
-                case EnemyType.Thug: return e.LarderStage == LarderWinding || e.LarderStage == ThugAiming || e.LarderStage == ThugLocked;
+                case EnemyType.Thug: return e.LarderStage == LarderWinding || e.LarderStage == ThugAiming || e.LarderStage == ThugLocked || ThugHolding(e);
                 case EnemyType.Butcher:
                 case EnemyType.Gulper: return e.LarderStage == LarderWinding;
                 case EnemyType.Guard: return e.LarderStage == BatonWinding || e.LarderStage == BatonWindingBack;
@@ -64,6 +64,11 @@ namespace Arena
             switch (e.Type)
             {
                 case EnemyType.Thug:
+                    if (ThugHolding(e))
+                    {
+                        ThugDrop(e);  // the Rioter it had up falls at its feet (ThugToss.cs)
+                        break;
+                    }
                     if (e.LarderStage == LarderWinding)
                         e.LarderCd = PunchEvery;
                     else
