@@ -33,6 +33,7 @@ namespace Arena
                 rate = 40f;
             }
             FigureEase(step, t, rate);
+            FigureTumble(m, e, step, t);  // bowled over by a Thug (ThugMoves.cs)
 
             Rgba skin = RioterSkin.Mix(new Rgba(0.8f, 0.42f, 0.3f), 0.3f);
             FigurePaint(m);

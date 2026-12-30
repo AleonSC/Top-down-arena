@@ -116,7 +116,7 @@ namespace Arena
         {
             Enemy best = null;
             foreach (var r in EnemiesOf(EnemyType.Rioter))
-                if (r.Type == EnemyType.Rioter && StillIn(r) && CanBat(r) && r.Pos.CloserThan(e.Pos, BatGrab) && (best == null || r.Pos.DistanceSq(e.Pos) < best.Pos.DistanceSq(e.Pos))
+                if (r.Type == EnemyType.Rioter && StillIn(r) && CanBat(r) && !ThugHas(r) && r.Pos.CloserThan(e.Pos, BatGrab) && (best == null || r.Pos.DistanceSq(e.Pos) < best.Pos.DistanceSq(e.Pos))
                     && BottleClear(e.Pos, r.Pos))
                     best = r;
             return best;

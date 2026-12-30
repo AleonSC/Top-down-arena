@@ -679,6 +679,8 @@ namespace Arena
             }
             if (fx.Kind == FxKind.DeathLotus && fx.Pos2.X < 0f && me != null && me.Pos.DistanceTo(fx.Pos) < 900f)
                 Shake(0.3f);  // the cast: one kick that dies away over the cuts (DeathLotusLook.cs)
+            if (fx.Kind == FxKind.ThugSlam && trauma < 0.4f && me != null && me.Pos.DistanceTo(fx.Pos) < 700f)
+                Shake(fx.Pos2.X >= Game.SlamWall ? 0.3f : fx.Pos2.X == Game.SlamLand ? 0.18f : 0.1f);  // a Thug into a wall, a Rioter landing (Core/ThugToss.cs)
             if (fx.Kind == FxKind.TitanSlam && me != null && fx.Pos2.X < 2f && me.Pos.DistanceTo(fx.Pos) < 1100f)
                 Shake(fx.Pos2.X > 0f ? 0.3f : 0.2f);  // a slam or the titan standing up (TitanLook.cs)
             if (fx.Kind == FxKind.TitanSlam && me != null && fx.Pos2.X >= Game.TitanEarth - 0.5f && me.Pos.DistanceTo(fx.Pos) < 1100f)

@@ -226,6 +226,8 @@ namespace Arena
             public float PoseT;
             public int Phase = -1;  // its Enemy.Phase as last drawn, and since when (FigurePhase)
             public float PhaseT;
+            public bool WasUp, Tumbles;  // a prisoner off his feet (FigureTumble, ThugMoves.cs): he was up as last drawn, and he goes over as he is
+            public float Tip, Turn, DownT, TumbleT;  // lying head first 0-1, how far he has turned over, s since he landed, and when last drawn
         }
         readonly Dictionary<int, MsStep> msSteps = new Dictionary<int, MsStep>();
         readonly List<int> msStepsGone = new List<int>();

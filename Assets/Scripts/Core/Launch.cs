@@ -82,11 +82,14 @@ namespace Arena
         }
 
         /// How high (px) it is off the floor.
-        public static float AirHeight(Enemy e)
+        public static float AirHeight(Enemy e) => AirHeightAt(e, e.AirT);
+
+        /// How high it is with `left` s in the air to go.
+        public static float AirHeightAt(Enemy e, float left)
         {
-            if (e.AirT <= 0f || e.AirMax <= 0f)
-                return 0f;
-            float u = 1f - Math.Min(1f, e.AirT / e.AirMax);
+            if (left <= 0f || e.AirMax <= 0f)
+                return e.LiftZ;  // (over a Thug's head: ThugToss.cs; else 0)
+            float u = 1f - Math.Min(1f, left / e.AirMax);
             return LaunchHigh * Math.Min(1.6f, e.AirMax / 0.6f) * (float)Math.Sin(Math.PI * u) + e.AirFrom * (1f - u);
         }
 

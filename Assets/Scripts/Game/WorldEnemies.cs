@@ -925,7 +925,7 @@ namespace Arena
                 }
             LevelRound(pos);
             bool aloft = Game.Airborne(e) && !spawning;
-            if (e.Dazed && !spawning && !aloft)
+            if (e.Dazed && !spawning && !aloft && !Game.HeldUp(e))
                 DrawDazeStars(pos + new V2(0f, -r - 7f), r, t);
             if (e.Open && !spawning && !Ef3D)
                 DrawOpenMark(pos, r, t);  // left open by a perfect parry (SkillLook.cs; the 3D view's stands round it: ElOpened, EffectsStatus.cs)

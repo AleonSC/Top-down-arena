@@ -266,7 +266,7 @@ namespace Arena
         /// Host: a shove carried e into a low wall: kept out, or through it.
         void LowWallKnock(Enemy e)
         {
-            if (Airborne(e) || !e.LowDir.IsZero)
+            if (Airborne(e) || HeldUp(e) || !e.LowDir.IsZero)
                 return;
             int i = LowWallAt(e.Pos, e.Radius * 0.8f);
             if (i < 0)
