@@ -97,7 +97,7 @@ namespace Arena
         {
             // A shake or a charge camera's zoom out (ChargeCameraFx.cs) moves the arena's edges in from the screen's: the
             // backdrop reaches past them by that much, so the screen's edge never shows the background undimmed.
-            float more = (punchK < 0f ? -punchK * Mathf.Max(AW, AH) : 0f) + (shakeX != 0f || shakeY != 0f ? 24f : 0f);
+            float more = (punchK < 0f ? -punchK * Mathf.Max(AW, AH) : 0f) + (shakeX != 0f || shakeY != 0f ? Mathf.Max(24f, (Mathf.Abs(shakeX) + Mathf.Abs(shakeY)) / drawScale + 4f) : 0f);
             if (game.RoomsOn || game.BossArenaOn)  // the Rooms world (Rooms.cs) or a boss's arena: dimmed inside its box, solid past its walls for a whole
             {                  // screen round it, so a camera at its edge never shows the background outside the world
                 V2 lo = game.RoomsOn ? game.CurrentWorld.Min : game.ArenaMin, hi = game.RoomsOn ? game.CurrentWorld.Max : game.ArenaMax;

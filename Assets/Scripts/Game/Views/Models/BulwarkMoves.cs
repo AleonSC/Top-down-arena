@@ -48,7 +48,11 @@ namespace Arena
                 float down = Game.BbHitAt[2];
                 want = KtSoft((t - down + 0.03f) / 0.03f) * (1f - KtSoft((t - 0.42f) / 0.16f));
                 if (want > 0f && b.By != st)
+                {
                     BkPlant(b, p, st);
+                    if (!PwLone && p == game.Me)
+                        BbSpiked();  // ClipFeel.cs
+                }
             }
             else if (step == 4)
             {

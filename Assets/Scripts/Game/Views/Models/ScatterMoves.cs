@@ -143,7 +143,7 @@ namespace Arena
             if (num != s.Num)
                 ScBlastIs(p, s, num);
             if (p == game.Me)
-                TankGunPan(V2.FromAngle(p.Aim), ScatterPushPx * (num == Game.ScatBlasts ? 2f : 0.65f), num == Game.ScatBlasts ? 0.3f : 0.09f);
+                ScatBlast(V2.FromAngle(p.Aim), num, ScKick(num));  // ClipFeel.cs
         }
 
         /// FxKind.Skeet: it shoots the grenade at fx.Pos2.

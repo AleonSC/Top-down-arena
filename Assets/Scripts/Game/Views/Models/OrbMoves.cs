@@ -173,17 +173,14 @@ namespace Arena
                 if (owner != game.MyId || from != Game.OrbFromHand && from != Game.OrbToFoe)
                     return;
                 bool hand = from == Game.OrbFromHand;
-                Hold(hand && step == Game.OrbBackhand ? 0.04f : 0.03f, 0.06f);
-                Shake(hand ? 0.05f + 0.03f * step : 0.05f);
+                bool back = hand && step == Game.OrbBackhand;
+                OrbBlow(back ? 0.04f : 0.03f, back ? 3f : 2f);  // ClipFeel.cs
             }
             else if (fx.Kind == FxKind.OrbSpike || fx.Kind == FxKind.SupernovaBlast)
             {
                 bool nova = fx.Kind == FxKind.SupernovaBlast;
                 if ((int)fx.Pos2.X == game.MyId)
-                {
-                    Hold(nova ? 0.09f : 0.08f, 0.1f);
-                    Shake(nova ? 0.42f : 0.3f);
-                }
+                    OrbBlow(nova ? 0.09f : 0.08f, nova ? 11f : 8f);
                 else if (trauma < 0.3f && me.Pos.DistanceTo(fx.Pos) < 500f)
                     Shake(nova ? 0.15f : 0.08f);
             }

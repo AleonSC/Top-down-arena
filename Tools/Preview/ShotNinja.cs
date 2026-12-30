@@ -33,6 +33,7 @@ static partial class Shot {
     var set = new Action<string, object>((k, v) => typeof(ArenaApp).GetField(k, f2).SetValue(app, v));
     var seat = var_("NJSEAT", "") == "mate" ? others[0] : host; var seen = seat.Game.Players[me.Id];  // whose screen it is, and the Ninja there
     if (seat != host) { var c = seat.Game; c.Bot = false; c.RoomsUp = false; c.Layout = LayoutId.Open; c.LayoutAge = 5f; seen.Kit = me.Kit; seen.Role = me.Role; seen.Def = me.Def; seen.Weapon = me.Weapon; seen.Stats = new Stats(); foreach (var sl in seen.Slots) sl.Id = AbilityId.None; if (cast != null) seen.Slots[slot].Id = cast.Id; set("session", seat); set("game", c); }
+    var feel = var_("NJFEEL", "") == "1" ? new List<string>() : null;  // NJFEEL=1: x.feel, a line a frame: the hit-stop left (s) and how far the picture is shaken (world px at drawScale 1)
     for (int i = -40; i < len; i++) {
       g.State = MatchState.Fighting; me.InvulnT = Math.Min(me.InvulnT, 0.2f); me.Hp = show == "cast" ? me.MaxHp * 0.6f : me.MaxHp; me.Flash = 0f;
       foreach (var id in g.Enemies.Keys.ToList()) if (!foes.ContainsKey(g.Enemies[id])) g.Enemies.Remove(id);
@@ -56,11 +57,12 @@ static partial class Shot {
       Time.time += 1f / 60f; Time.unscaledTime += 1f / 60f; Time.deltaTime = Time.unscaledDeltaTime = 1f / 60f; Time.frameCount++;
       if (show == "run" || show == "move" || show == "dodge" || mv != "") cam = seen.Disp; else if (show == "reel" || var_("NJFOLLOW", "") == "1" || cast != null && (cast.Id == AbilityId.ShadowStep || cast.Id == AbilityId.Substitution)) cam += (seen.Disp - cam) * (show == "reel" ? 0.12f : 0.3f);
       var lean = (V2)typeof(ArenaApp).GetField("tdLean", f2).GetValue(app); if (tilt > 0f) { set("tdLoaded", true); set("tdTiltV", tilt); }
-      set("camZoom", zoom); set("camFocus", cam - new V2(lean.X, -lean.Y) + at0); set("trauma", 0f);
+      set("camZoom", zoom); set("camFocus", cam - new V2(lean.X, -lean.Y) + at0); if (var_("NJSTILL", "") == "1") { set("trauma", 0f); set("fxShake", 0); }  // (else as the game shakes it)
       if (i >= from && (i - from) % every == 0) { GpuRecord(name + "-" + n++.ToString("0000"), true, frame); steps.Add(var_("NJLABEL", what)); }
       else { Graphics.Card = (m, x, y, z) => { }; frame(); Graphics.Card = null; }
+      if (feel != null && i >= 0) { Func<string, float> got = k => (float)typeof(ArenaApp).GetField(k, f2).GetValue(app); feel.Add(string.Format("{0} {1:0.000} {2:0.00} {3:0.00}", i, Mathf.Max(0f, got("holdT")), got("pvShakeX") / zoom, got("pvShakeY") / zoom)); }
       GL.Tris.Clear(); GUI.Log.Clear();
     }
-    File.WriteAllLines(name + ".steps", steps); Console.Error.WriteLine("{0} frames", n); Environment.Exit(0); return true;
+    if (feel != null) File.WriteAllLines(name + ".feel", feel); File.WriteAllLines(name + ".steps", steps); Console.Error.WriteLine("{0} frames", n); Environment.Exit(0); return true;
   }
 }
