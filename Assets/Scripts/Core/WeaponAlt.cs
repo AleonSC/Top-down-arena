@@ -86,7 +86,7 @@ namespace Arena
         public const byte BearRush = 83;          // Bear Totem: Bear Rush (BearClaws.cs)
         public const byte Grapple = 84;           // the Grapple card, on the Dodge key (Grapple.cs)
         public const byte SmgMode = 85;           // Burst SMG: switch between automatic and burst fire (BurstSmg.cs)
-        public const byte Flare = 86;             // Radiant Orb: Flare (SoldierElementAlts.cs)
+        public const byte Supernova = 86;         // Radiant Orb: Supernova (Supernova.cs)
         public const byte StormRod = 87;          // Chain Light: Storm Rod (SoldierElementAlts.cs)
         public const byte Rally = 88;             // Golem Staff: Rally (SummonerAlts.cs)
         public const byte Bloom = 89;             // Sprite Staff: Bloom (SummonerAlts.cs)

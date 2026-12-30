@@ -897,8 +897,6 @@ namespace Arena
             s.Byte(ref p.StunShots);
             s.Byte(ref p.PactRez);
             s.Vec(ref p.LightPos);
-            s.Bool(ref p.RadiantOn);
-            s.Vec(ref p.RadiantPos);
             SyncDoubleBarrel(s, p);  // DoubleBarrel.cs
             SyncGrenadeLauncher(s, p);  // GrenadeLauncher.cs
             SyncWindClash(s, p);  // WindClash.cs

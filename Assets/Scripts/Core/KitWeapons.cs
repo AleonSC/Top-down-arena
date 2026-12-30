@@ -66,7 +66,7 @@ namespace Arena
                 case WeaponId.StaticShock:
                     break;  // held, never fired (StaticShock.cs)
                 case WeaponId.RadiantOrb:
-                    break;  // held on the cursor instead of fired (RadiantOrb.cs); extra projectiles become Light Orbs circling you (TickMinions)
+                    break;  // its chain goes from OrbTrigger, never from FireVolley (RadiantOrb.cs); extra projectiles become Light Orbs circling you (TickMinions)
                 case WeaponId.ChainLight:
                 {
                     float total = w.Damage * (1f + LightConeGrow * extra) * ConeFocus(p) * dmg;

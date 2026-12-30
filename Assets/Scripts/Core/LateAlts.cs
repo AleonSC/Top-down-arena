@@ -2,7 +2,7 @@ namespace Arena
 {
     /// The hub for the Alts of the seventeen weapons that had none (owner, Dec 1 2026): each class group keeps its Alts in its own
     /// file and plugs in here, so the groups never edit the same lines.
-    ///   - SoldierElementAlts.cs: Burst SMG (the fire mode), Radiant Orb (Flare), Chain Light (Storm Rod)
+    ///   - SoldierElementAlts.cs: Burst SMG (the fire mode), Radiant Orb (Supernova), Chain Light (Storm Rod)
     ///   - SummonerAlts.cs: Golem Staff (Rally), Sprite Staff (Bloom), Treant Rod (Replant), Wisp Lantern (Nova), Imp Caller (Sacrifice)
     ///   - HemomancerAlts.cs: Gore Mortar (Burst Pool), Leech Tendrils (Reel), Transfusion Darts (Blood Bond), Sanguine Orb (Outpour),
     ///     Vein Tether (Snap)

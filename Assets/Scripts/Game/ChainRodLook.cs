@@ -2,49 +2,16 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Elementalist Healer's late Alts (Core/SoldierElementAlts.cs), in Chain Light's and the Radiant Orb's warm light. Drawing only.
-    ///   - FxKind.RadiantFlare: the orb bursting: a white flash, a shock ring rolling out to the Flare's reach, a second thin ring,
-    ///     twelve rays and motes flung out, the reach's disc lit faintly as it fades;
+    /// Chain Light's Alt, the Storm Rod (Core/SoldierElementAlts.cs), in its warm light. Drawing only.
     ///   - FxKind.ChainRod (Chain Light's Storm Rod), for its whole life: struck in by a bolt from the sky (white flash, a ring
     ///     on the floor), then an iron rod with gold bands and a glowing crystal on top, small arcs crackling off the crystal, its
     ///     reach marked by a dashed ring that breathes; it flickers over its last second and sinks away. Its arcs to enemies
     ///     are Chain Light's own beams (FxKind.Bolt in the light's colour: ChainLightLooks.cs).
-    /// With Visual effects off: plain rings and a plain rod.
+    /// With Visual effects off: a plain ring and rod.
     public partial class ArenaApp
     {
         static readonly Rgba RodIron = new Rgba(0.2f, 0.19f, 0.22f), RodIronHi = new Rgba(0.45f, 0.42f, 0.46f), RodGold = new Rgba(0.95f, 0.76f, 0.3f);
         const float ChainRodStrike = 0.3f;  // the bolt that plants it
-
-        /// WorldEffects.cs: FxKind.RadiantFlare.
-        void DrawRadiantFlareFx(Effect fx, float t)
-        {
-            V2 c = fx.Pos;
-            float R = fx.Radius, T = fx.T, f = Mathf.Clamp01(T / fx.Dur), fade = 1f - f;
-            var col = fx.Color;
-            float roll = EaseOut3(Mathf.Clamp01(T / 0.28f));
-            if (!fxOn)
-            {
-                Arc(c, R * roll, 3f, col.WithAlpha(fade), 36);
-                Circle(c, R * 0.4f * fade, col.WithAlpha(0.4f * fade), 18);
-                return;
-            }
-            GlowDisc(c, R * (0.6f + 0.5f * roll), col, 0.35f * fade);  // the reach lit
-            GlowDisc(c, R * 0.55f * (1f - 0.5f * f), Rgba.White, 0.9f * fade * fade);  // the flash
-            Arc(c, R * roll, 1.5f + 4f * fade, col.WithAlpha(0.85f * fade), 40);  // the shock ring
-            Arc(c, R * roll * 0.82f, 1.4f, Rgba.White.WithAlpha(0.8f * fade), 40);
-            Arc(c, R + 4f, 1.2f, col.WithAlpha(0.35f * fade), 40);  // the reach's edge
-            uint s = (uint)(c.X * 7f + c.Y * 13f);
-            for (int i = 0; i < 12; i++)  // rays
-            {
-                float a = i * MathX.Tau / 12f + 0.13f * Rand01(ref s), len = R * (0.75f + 0.45f * Rand01(ref s)) * roll;
-                SoftLineFade(c + V2.FromAngle(a) * (R * 0.12f), c + V2.FromAngle(a) * len, 3.5f, Rgba.White.WithAlpha(0.7f * fade), col.WithAlpha(0f));
-            }
-            for (int i = 0; i < 22; i++)  // motes flung out
-            {
-                float a = Rand01(ref s) * MathX.Tau, d = R * (0.2f + 0.95f * Rand01(ref s)) * (0.4f + 0.6f * roll) + T * 40f;
-                Square(c + V2.FromAngle(a) * d, 2.2f, (i % 3 == 0 ? Rgba.White : col).WithAlpha(0.9f * fade));
-            }
-        }
 
         /// WorldEffects.cs: FxKind.ChainRod, for the rod's whole life.
         void DrawChainRodFx(Effect fx, float t)

@@ -419,6 +419,11 @@ namespace Arena
                 ResetNodChain(p);  // both stances back to their first step (Nodachi.cs)
                 return;
             }
+            if (p.Weapon.Id == WeaponId.RadiantOrb)
+            {
+                ResetOrbSwing(p);  // RadiantOrb.cs: a swing not landed yet is dropped, the ball flies on
+                return;
+            }
             if (p.Weapon.Id == WeaponId.FrostLance)
             {
                 ResetFrostChain(p);  // FrostLance.cs: the step breaks, the chain keeps its place

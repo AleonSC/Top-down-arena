@@ -3,12 +3,10 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Radiant Orb's trail with Visual effects on: style B, "Stardust" (Docs/Mockups/radiant-orb-trails.html, the
-    /// owner's pick). The orb sheds glittering motes and four-point sparkles that drift off and twinkle out, over a thin
-    /// faint tail of where it has just been; it keeps shedding a little when it sits still. The orb's Light Orbs (Multishot,
-    /// Barrage) get the same at half size. All light, so it's drawn in the additive glow pass (DrawRadiantStardust, from
-    /// DrawGlowPass), which the lobby's loadout preview runs too. The front end replays where each orb has been
-    /// (UpdateRadiantStardust, from UpdateJuice): nothing is sent over the network. Off, the orb draws as before.
+    /// The Radiant Orb's Light Orbs (Multishot, Barrage) with Visual effects on: "Stardust" (Docs/Mockups/radiant-orb-trails.html, the owner's pick).
+    /// Each sheds glittering motes and four-point sparkles that drift off and twinkle out, over a thin faint tail of where it has just been. All light, so
+    /// it's drawn in the additive glow pass (DrawRadiantStardust, from DrawGlowPass), which the lobby's loadout preview runs too. The front end replays where
+    /// each has been (UpdateRadiantStardust, from UpdateJuice): nothing is sent. The orb itself: Views/Models/OrbMoves.cs.
     public partial class ArenaApp
     {
         const float StardustTail = 0.55f;                      // seconds of path the faint tail keeps
@@ -25,24 +23,17 @@ namespace Arena
         }
 
         readonly Dictionary<int, RadiantTrail> radiantTrails = new Dictionary<int, RadiantTrail>();
-        const int LightOrbKey = 1 << 20;  // Light Orbs' trails are keyed after the players'
 
-        /// Each frame (UpdateJuice): follow every Radiant Orb and its Light Orbs, shed motes, age what's shed.
+        /// Each frame (UpdateJuice): follow every Light Orb, shed motes, age what's shed.
         void UpdateRadiantStardust(float dt)
         {
             foreach (var tr in radiantTrails.Values)
                 tr.Seen = false;
-            foreach (var p in game.Players.Values)
-                if (p.Weapon.Id == WeaponId.RadiantOrb && !p.Downed)
-                {
-                    if (p.RadiantOn)
-                        FeedStardust(p.Id, p.RadiantDisp, Game.RadiantSize(p) / Game.RadiantRadius, dt);
-                }
             foreach (var m in game.Minions.Values)
             {
                 Player owner;
                 if (m.Kind == MinionKind.LightOrb && game.Players.TryGetValue(m.Owner, out owner) && owner.Weapon.Id == WeaponId.RadiantOrb && !owner.Downed)
-                    FeedStardust(LightOrbKey + m.Id, m.Disp, 0.5f, dt);
+                    FeedStardust(m.Id, m.Disp, 0.5f, dt);
             }
             List<int> gone = null;
             foreach (var kv in radiantTrails)

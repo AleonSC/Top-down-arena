@@ -244,8 +244,8 @@ namespace Arena
             d[(int)FxKind.ShadowStep] = (fx, f, t) => DrawShadowStepFx(fx);  // ShadowStepLook.cs
             d[(int)FxKind.LeapSlam] = (fx, f, t) => DrawLeapSlamFx(fx);  // LeapSlamLook.cs
             d[(int)FxKind.LightCone] = (fx, f, t) => DrawLightConeFx(fx, f, t);
-            d[(int)FxKind.ChainRod] = (fx, f, t) => DrawChainRodFx(fx, t);  // Chain Light's Storm Rod (RodFlareLook.cs)
-            d[(int)FxKind.RadiantFlare] = (fx, f, t) => DrawRadiantFlareFx(fx, t);  // the Radiant Orb's Flare (RodFlareLook.cs)
+            d[(int)FxKind.ChainRod] = (fx, f, t) => DrawChainRodFx(fx, t);  // Chain Light's Storm Rod (ChainRodLook.cs)
+            d[(int)FxKind.OrbFlight] = d[(int)FxKind.OrbHeal] = d[(int)FxKind.OrbSpike] = d[(int)FxKind.OrbSwing] = d[(int)FxKind.Supernova] = d[(int)FxKind.SupernovaBlast] = (fx, f, t) => { };  // over the arena: DrawOrbs (Views/Models/OrbMoves.cs)
             d[(int)FxKind.BoneSwing] = (fx, f, t) => { };  // drawn with its swinger (DrawBoneGuard, BoneGuardLook.cs)
             d[(int)FxKind.BoneRise] = (fx, f, t) => DrawBoneRiseFx(fx, f, t);  // BoneGuardLook.cs
             d[(int)FxKind.BoneCrumble] = (fx, f, t) => DrawBoneCrumbleFx(fx, f, t);
