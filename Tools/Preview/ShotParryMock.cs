@@ -41,7 +41,7 @@ namespace Arena {
     void PkGlint(Vector3 at, float ang, float a, float size) {
       if (a < 0f || a > 0.32f) return; float k = a / 0.32f, f = 1f - k; Vector3 side = new Vector3(-Mathf.Sin(ang), Mathf.Cos(ang), 0f), up = new Vector3(0f, 0f, 1f), fw = new Vector3(Mathf.Cos(ang), Mathf.Sin(ang), 0f); float l = size * (0.7f + 0.6f * PkOut(k * 2f)) * f;
       if (a < 0.2f) { float w = 4.6f * Mathf.Min(1f, size / 22f) * (1f - a / 0.2f); foreach (var d in new[] { side, side * -1f, up, up * -1f }) EfStick(at, at + d * (l * 1.5f), w, 0.2f, Rgba.White, PkHot.WithAlpha(0.2f)); foreach (var d in new[] { side + up, side - up, up - side, (side + up) * -1f }) EfStick(at, at + d * (l * 0.45f), w * 0.6f, 0.2f, Rgba.White, PkHot.WithAlpha(0.1f)); if (size > 15f) EfBall(PkXY(at), at.z, 5f * (1f - a / 0.2f), Rgba.White); }
-      PkHoop(at + fw * (5f * k), fw, 5f + size * 0.9f * PkOut(k * 1.3f), 3.4f * f * f + 0.2f, PkHot.WithAlpha(f));
+      if (!PcIs(pkLook)) PkHoop(at + fw * (5f * k), fw, 5f + size * 0.9f * PkOut(k * 1.3f), 3.4f * f * f + 0.2f, PkHot.WithAlpha(f));
     }
     void PkHoop(Vector3 c, Vector3 way, float r, float w, Rgba col, float a0 = 0f, float share = 1f, int n = 28) {
       Vector3 s = Vector3.Cross(way, Mathf.Abs(way.z) > 0.9f ? new Vector3(1f, 0f, 0f) : new Vector3(0f, 0f, 1f)).normalized, u = Vector3.Cross(s, way); Vector3 p = c + s * (Mathf.Cos(a0) * r) + u * (Mathf.Sin(a0) * r); n = Mathf.Max(2, (int)(n * share));
@@ -57,6 +57,7 @@ namespace Arena {
     bool PkShield(Player p, float t) {
       if (pkLook == null) return false; if (p.Id != game.MyId || p.Downed) return true;
       float hp = Mathf.Clamp01(p.ParryHp / Game.ParryMax(p)), up = PkSince(pkUpAt), down = pkIsUp ? 99f : PkSince(pkDownAt), broke = PkSince(pkBreakAt); bool cracked = broke < 3f && !pkIsUp;
+      if (PcShield(p, hp, up, down, cracked ? broke : 99f)) return true;  // a class's own (ShotParryClass.cs)
       if (pkLook == "hex") PkHex(p, hp, up, down, cracked ? broke : 99f); else if (pkLook == "fan") PkFan(p, hp, up, down, cracked ? broke : 99f); else if (pkLook == "buckler") PkBuckler(p, hp, up, down, cracked ? broke : 99f); else PkDeflect(p, hp, up, down, cracked ? broke : 99f);
       return true;
     }
@@ -88,7 +89,7 @@ namespace Arena {
         float hot = up < 0.3f ? Mathf.Clamp01(1f - (up - 0.022f * q.D - 0.05f) / 0.12f) * 0.7f : 0f, push = 0f; bool on = q.N < lit; float gone = 0f; Vector3 m = PkAt(c, a, R, q.Z);
         foreach (var h in pkHits) { float g = PkSince(h.At); if (g > 0.5f || g < 0f || h.Perfect) continue; float d = (PkAt(c, h.Ang, R, h.Z) - m).magnitude, w = d - g * 190f; hot = Mathf.Max(hot, Mathf.Exp(-w * w / 60f) * (1f - g / 0.5f)); if (d < 11f) hot = Mathf.Max(hot, 1f - g / 0.16f); push += 5f * Mathf.Exp(-d * d / 160f) * Mathf.Clamp01(1f - g / 0.18f); }
         if (!on) { var last = pkHits.Count > 0 ? PkSince(pkHits[pkHits.Count - 1].At) : 9f; int was = Mathf.CeilToInt(pkHpWas * cells.Count); if (q.N < was && last < 0.22f) gone = 1f - last / 0.22f; }
-        hot = Mathf.Max(hot, white); push = 8f * (1f - Mathf.Exp(-push / 6f)); float shine = 0.07f * Mathf.Sin(pkNow * 2.4f - q.A * 3f + q.Z * 0.09f); m = PkAt(c, a, R - push + 5f * white, q.Z);
+        hot = Mathf.Max(hot, white); push = PcIs(pkLook) ? 0f : 8f * (1f - Mathf.Exp(-push / 6f)); float shine = 0.07f * Mathf.Sin(pkNow * 2.4f - q.A * 3f + q.Z * 0.09f); m = PkAt(c, a, R - push + 5f * white, q.Z);
         if (on) PkCellDraw(m, a, S * 0.93f * grow, 0f, 1.5f + 1.1f * hot, tone.Mix(Rgba.White, hot).WithAlpha(0.42f + shine + 0.5f * hot), tone.Mix(Rgba.White, 0.35f + 0.65f * hot));
         else { PkCellDraw(m, a, S * 0.86f * grow, 0f, 0.8f, PkDeep.WithAlpha(0.05f + 0.5f * white), PkDeep.Mix(PkIce, 0.3f).WithAlpha(0.32f + 0.6f * white)); if (gone > 0f) { float g = 1f - gone; for (int j = 0; j < 3; j++) { float n = j * 2.1f + q.N; EfShard(PkAt(c, a + 0.12f * Mathf.Cos(n) * g, R + 14f * g, q.Z + 9f * Mathf.Sin(n) * g - 20f * g * g), 3.4f * gone, n + 9f * g, PkHot); } } }
       }
@@ -184,7 +185,7 @@ namespace Arena {
     // --- The body: braced behind it, giving with each blow --------------------------------------------------------------------------
     static float pkOn; static float pkOnAt;
     bool PkBody(Player p, CgBody b, float now) {
-      if (pkLook == null || p.Id != game.MyId) return false; float dt = Mathf.Clamp(pkNow - pkOnAt, 0f, 0.05f); pkOnAt = pkNow; float broke = PkSince(pkBreakAt); pkOn = Mathf.MoveTowards(pkOn, pkIsUp || broke < 0.4f ? 1f : 0f, dt / (pkIsUp ? 0.09f : 0.16f)); if (pkOn <= 0f) return false;
+      if (pkLook == null || p.Id != game.MyId) return false; if (PcIs(pkLook)) return PcBody(p, b); float dt = Mathf.Clamp(pkNow - pkOnAt, 0f, 0.05f); pkOnAt = pkNow; float broke = PkSince(pkBreakAt); pkOn = Mathf.MoveTowards(pkOn, pkIsUp || broke < 0.4f ? 1f : 0f, dt / (pkIsUp ? 0.09f : 0.16f)); if (pkOn <= 0f) return false;
       float k = GlSmooth(pkOn), hit = 0f, way = 0f, side = 0f; PkHit ph; float pf = PkPerfect(out ph), shove = pf < 0.36f ? Mathf.Sin(PkOut(pf / 0.36f) * MathX.Pi) : 0f, reel = broke < 0.5f && !pkIsUp ? Mathf.Sin(Mathf.Clamp01(broke / 0.5f) * MathX.Pi) : 0f, up = PkSince(pkUpAt);
       foreach (var h in pkHits) { float g = PkSince(h.At); if (g < 0f || g > 0.4f || h.Perfect) continue; hit = Mathf.Max(hit, Mathf.Exp(-g * 11f)); side = MathX.WrapPi(h.Ang - p.Aim); way = (h.G % 2 == 0 ? 1f : -1f) * Mathf.Sin(PkOut(g / 0.3f) * MathX.Pi); }
       float x = 22f, y = -4f, z = 32f, tw = 18f, ln = 12f, cr = 5f;
@@ -197,20 +198,23 @@ namespace Arena {
   }
 }
 static partial class Shot {
+  static readonly Dictionary<string, string> PmWho = new Dictionary<string, string> { ["soldier"] = "Scattergun", ["elementalist"] = "IceShards", ["summoner"] = "WolfWhistle", ["knight"] = "ArcKnuckles", ["ninja"] = "Katana", ["hemomancer"] = "TransfusionDarts", ["engineer"] = "IronFist", ["arcanist"] = "RiftOrb" };
   static bool ParryClip(string name, Action frame) {
     var env = Environment.GetEnvironmentVariable("PARRYMOCK"); if (env == null) return false; var inv = CultureInfo.InvariantCulture; Func<string, string, string> var_ = (k, no) => Environment.GetEnvironmentVariable(k) ?? no;
-    var q = env.Split(','); string look = q[0]; int every = q.Length > 1 ? int.Parse(q[1]) : 1, from = q.Length > 2 ? int.Parse(q[2]) : 0, to = q.Length > 3 ? int.Parse(q[3]) : 510; var only = Environment.GetEnvironmentVariable("PMFRAMES")?.Split(',').Select(int.Parse).ToArray();
+    var q = env.Split(','); string look = q[0]; int every = q.Length > 1 ? int.Parse(q[1]) : 1, from = q.Length > 2 ? int.Parse(q[2]) : 0, to = q.Length > 3 ? int.Parse(q[3]) : PmWho.ContainsKey(look) ? 288 : 510; var only = Environment.GetEnvironmentVariable("PMFRAMES")?.Split(',').Select(int.Parse).ToArray();
     const BindingFlags inst = BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance; var g = host.Game; g.Bot = false; g.Enemies.Clear(); g.Bullets.Clear(); g.Zones.Clear(); g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); g.Patches.Clear(); g.Props.Clear(); g.Minions.Clear(); g.Effects.Clear(); g.RoomsUp = false; g.Layout = LayoutId.Open; g.LayoutAge = 5f;
     typeof(Game).GetField("rng", inst).SetValue(g, new System.Random(4)); V2 home = new V2(700f, 450f); foreach (var p in g.Players.Values) { p.Stats = new Stats(); if (p != me) p.Pos = p.Disp = new V2(150f, 820f); }
-    var w = Defs.WeaponOf((WeaponId)Enum.Parse(typeof(WeaponId), var_("PMWHO", "IronFist"))); me.Kit = w.Kit; me.Role = w.Role; me.Def = Defs.Get(w.Role); me.Weapon = w; me.MaxHp = me.Hp = 500f; me.Pos = me.Disp = home; me.FireCd = 0f; me.ParryHp = Game.ParryMax(me); me.ParryDown = 9f; me.ShieldHp = 0f; foreach (var sl in me.Slots) sl.Id = AbilityId.None;
-    float aim = float.Parse(var_("PMAIM", "18"), inv) * Mathf.Deg2Rad, zoom = float.Parse(var_("PMZOOM", "5"), inv); me.Aim = aim; ArenaApp.pkLook = look == "now" ? null : look;
+    string held; bool one = PmWho.TryGetValue(look, out held);  // (a class's own shield: its own, shorter show)
+    var w = Defs.WeaponOf((WeaponId)Enum.Parse(typeof(WeaponId), var_("PMWHO", held ?? "IronFist"))); me.Kit = w.Kit; me.Role = w.Role; me.Def = Defs.Get(w.Role); me.Weapon = w; me.MaxHp = me.Hp = 500f; me.Pos = me.Disp = home; me.FireCd = 0f; me.ParryHp = Game.ParryMax(me); me.ParryDown = 9f; me.ShieldHp = 0f; foreach (var sl in me.Slots) sl.Id = AbilityId.None;
+    float aim = float.Parse(var_("PMAIM", one ? "46" : "18"), inv) * Mathf.Deg2Rad, zoom = float.Parse(var_("PMZOOM", "5"), inv); me.Aim = aim; ArenaApp.pkLook = look == "now" ? null : look;
     var spawn = typeof(Game).GetMethod("SpawnEnemyAt", inst); Enemy foe = null; var foes = new Dictionary<Enemy, V2>();
     Action<V2, EnemyType> put = (at, type) => { var e = (Enemy)spawn.Invoke(g, new object[] { type, at, 0f, 0, false }); e.SpawnT = 0f; e.Spawning = false; e.Pos = e.Disp = at; e.Speed = 0f; e.Hp = e.MaxHp = 1e6f; e.Ang = (home - at).Angle; foes[e] = at; };
     put(home + V2.FromAngle(aim) * 124f, EnemyType.Grunt); foe = foes.Keys.First(); put(new V2(1500f, 80f), EnemyType.Brute);
     // shots: when each lands, from where round the aim, how hard
     var shots = new List<Vector3> { new Vector3(0.85f, -0.5f, 12f), new Vector3(1.12f, 0.36f, 12f), new Vector3(1.34f, -0.08f, 12f), new Vector3(1.62f, 0.62f, 12f), new Vector3(2.68f, 0f, 17f), new Vector3(3.55f, 0.42f, 30f), new Vector3(3.72f, -0.4f, 30f), new Vector3(3.89f, 0.1f, 32f), new Vector3(4.08f, -0.12f, 40f) };
     foreach (float a in new[] { -0.72f, -0.36f, 0f, 0.36f, 0.72f }) shots.Add(new Vector3(5.85f, a, 10f)); for (int k = 0; k < 4; k++) shots.Add(new Vector3(6.4f + 0.017f * k, 0.3f + new[] { 0f, 0.09f, -0.07f, 0.04f }[k], 10f)); foreach (float a in new[] { -0.72f, -0.36f, 0f, 0.36f, 0.72f }) shots.Add(new Vector3(7.6f, a, 15f));  // the bursts
-    const float speed = 380f, hitR = 40f, far = 190f;
+    if (one) { shots.Clear(); shots.Add(new Vector3(0.8f, -0.5f, 12f)); shots.Add(new Vector3(1.05f, 0.36f, 12f)); foreach (float a in new[] { -0.72f, -0.36f, 0f, 0.36f, 0.72f }) shots.Add(new Vector3(1.45f, a, 10f)); foreach (float a in new[] { -0.4f, 0f, 0.4f }) shots.Add(new Vector3(2.6f, a, 15f)); shots.Add(new Vector3(3.35f, 0.42f, 20f)); shots.Add(new Vector3(3.5f, -0.4f, 20f)); shots.Add(new Vector3(3.65f, 0.1f, 20f)); shots.Add(new Vector3(3.85f, -0.12f, 40f)); }
+    const float speed = 380f, far = 190f; float hitR = me.Def.BodyR + Game.ParryReachOf(me) + 6f;
     var shoot = typeof(Game).GetMethod("SpawnBullet", inst); var acting = typeof(Game).GetField("actingEnemy", inst); var set = new Action<string, object>((k, v) => typeof(ArenaApp).GetField(k, f2).SetValue(app, v));
     int n = 0, sent = 0, perfects = me.Run.PerfectParries; bool whole = false; float hpWas = me.ParryHp; bool wasUp = false; var steps = new List<string>(); string say = ""; Input.mousePosition = new Vector3(1275f, 5f, 0f);
     for (int i = -36; i < to; i++) {
@@ -218,11 +222,11 @@ static partial class Shot {
       foreach (var e in foes.Keys) { e.FireT = 99f; e.Hp = e.MaxHp; e.Pos = e.Disp = foes[e]; }
       while (sent < shots.Count && t >= shots[sent].x - (far - hitR) / speed) { var s = shots[sent++]; V2 d = V2.FromAngle(aim + s.y); acting.SetValue(g, foe); shoot.Invoke(g, new object[] { (byte)10, home + d * far, d * -speed, 0f, 3f, s.z, 0, false, 0f }); acting.SetValue(g, null); }
       bool hold = t >= 0.4f && t < 2f || t >= 2.52f && t < 4.35f || t >= 5.4f && t < 6.9f || t >= 7.44f; HostInput = () => new PlayerInput { AimAt = home + V2.FromAngle(aim) * 220f, Parry = hold };
-      if (t >= 5.15f && !whole) { whole = true; me.ParryBroken = 0f; me.ParryHp = hpWas = Game.ParryMax(me); ArenaApp.pkBreakAt = -9f; ArenaApp.pkHits.Clear(); say = ""; }  // (whole again, for the bursts)
+      if (one) hold = t >= 0.3f && t < 1.85f || t >= 2.45f && t < 4.2f; if (!one && t >= 5.15f && !whole) { whole = true; me.ParryBroken = 0f; me.ParryHp = hpWas = Game.ParryMax(me); ArenaApp.pkBreakAt = -9f; ArenaApp.pkHits.Clear(); say = ""; }  // (whole again, for the bursts)
       var coming = g.Bullets.Values.Where(b => b.Owner == 0 && b.Pos.DistanceTo(home) < 75f).ToDictionary(b => b.Id, b => b.Pos);
       Step(host); g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); me.Pos = me.Disp = home;
       float now = ArenaApp.pkNow = t; bool isUp = me.ParryActive; if (isUp && !wasUp) { ArenaApp.pkUpAt = now; say = "Raised"; } if (!isUp && wasUp) { ArenaApp.pkDownAt = now; if (me.ParryBroken > 0f) { ArenaApp.pkBreakAt = now; say = "Broken"; } else say = "Lowered"; } ArenaApp.pkIsUp = wasUp = isUp;
-      if (me.ParryHp < hpWas - 0.5f || me.Run.PerfectParries > perfects) { bool perfect = me.Run.PerfectParries > perfects; ArenaApp.pkHpWas = hpWas / Game.ParryMax(me); var met = coming.Where(b => !g.Bullets.ContainsKey(b.Key)).Select(b => (b.Value - home).Angle).ToList(); ArenaApp.PkNote(met, aim, perfect); if (say != "Broken") say = (perfect ? "Perfect parry" : "Block") + (t > 5.2f ? ": a burst" : ""); } hpWas = me.ParryHp; perfects = me.Run.PerfectParries;
+      if (me.ParryHp < hpWas - 0.5f || me.Run.PerfectParries > perfects) { bool perfect = me.Run.PerfectParries > perfects; ArenaApp.pkHpWas = hpWas / Game.ParryMax(me); var met = coming.Where(b => !g.Bullets.ContainsKey(b.Key)).Select(b => (b.Value - home).Angle).ToList(); ArenaApp.PkNote(met, aim, perfect); if (say != "Broken") say = (perfect ? "Perfect parry" : "Block") + ((one ? t > 1.3f && t < 3f : t > 5.2f) ? ": a burst" : ""); } hpWas = me.ParryHp; perfects = me.Run.PerfectParries;
       ArenaApp.pkDiscWas = ArenaApp.pkDisc; float want = 0f, nearest = 78f; foreach (var b in g.Bullets.Values) if (b.Owner == 0) nearest = Math.Min(nearest, b.Pos.DistanceTo(home)); float off = 9f; if (nearest < 78f) foreach (var b in g.Bullets.Values) if (b.Owner == 0 && b.Pos.DistanceTo(home) < nearest + 8f) { float w2 = MathX.WrapPi((b.Pos - home).Angle - aim); if (Math.Abs(w2 - ArenaApp.pkDisc) < off) { off = Math.Abs(w2 - ArenaApp.pkDisc); want = w2; } }
       if (nearest >= 78f) foreach (var h in ArenaApp.pkHits) if (h.Lead && now - h.At < 0.13f) want = MathX.WrapPi(h.Ang - aim); ArenaApp.pkDisc += (want - ArenaApp.pkDisc) * (want == 0f ? 0.16f : 0.42f);  // (the Buckler goes to meet the nearest shot)
       Time.time += 1f / 60f; Time.unscaledTime += 1f / 60f; Time.deltaTime = Time.unscaledDeltaTime = 1f / 60f; Time.frameCount++;
