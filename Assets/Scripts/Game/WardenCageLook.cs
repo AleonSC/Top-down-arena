@@ -7,7 +7,7 @@ namespace Arena
     /// opens, and what to do about it written over it.
     public partial class ArenaApp
     {
-        static readonly Rgba CageShade = new Rgba(0.02f, 0.02f, 0.04f), CageAim = new Rgba(1f, 0.74f, 0.3f), CageSet = new Rgba(1f, 0.28f, 0.22f), CageSteel = new Rgba(0.66f, 0.72f, 0.84f);
+        static readonly Rgba CageShade = new Rgba(0.02f, 0.02f, 0.04f), CageSteel = new Rgba(0.66f, 0.72f, 0.84f);
 
         /// How high over the floor a cage is, 0 down to 1 out of sight (above 1: not on its way yet).
         static float CageHeight(WardenCage c)
@@ -32,14 +32,9 @@ namespace Arena
                 {
                     float k = Mathf.Clamp01(c.T / Game.CageWarn);
                     bool set = c.T >= Game.CageWarn - Game.CageLock;
-                    var ink = set ? CageSet : CageAim;
                     for (int q = 0; q < 4; q++)  // the shadow, soft at its edge
                         Circle(c.Pos, r * (0.35f + 0.65f * k) * (1.12f - q * 0.1f), CageShade.WithAlpha(0.09f + 0.1f * k), 32);
-                    Arc(c.Pos, r, set ? 4f : 2.5f, ink.WithAlpha(set ? 0.95f : 0.6f), 48);
-                    for (int q = 0; q < 4; q++)  // brackets closing in as it comes
-                        Arc(c.Pos, r + 8f + 34f * (1f - k), 4f, ink.WithAlpha(0.8f), 8, t * (set ? 0f : 1.4f) + q * MathX.Pi / 2f - 0.28f, 0.56f);
-                    if (set)
-                        Circle(c.Pos, r, CageSet.WithAlpha(0.14f), 40);
+                    ZnWarnDisc(c.Pos, r, k, set, t);  // (red: it stands still)
                 }
                 else
                 {

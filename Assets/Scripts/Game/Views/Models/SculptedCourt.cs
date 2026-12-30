@@ -243,7 +243,7 @@ namespace Arena
             }
         }
 
-        /// The court's warnings round the body, as in CourtLook.cs: the Parrier's guard, the Second's dagger lanes, the Gallant's salute.
+        /// The court's warnings round the body, as in CourtLook.cs: the Parrier's guard, the Gallant's salute (the Second's dagger lanes: DrawFoeZone).
         void MsCourtTells(Enemy e, V2 pos, float r, float t)
         {
             float face = e.Facing;
@@ -256,13 +256,6 @@ namespace Arena
                 Arc(pos, r + 10f, 9f, CourtGold.WithAlpha(0.22f * a), 20, face - 1.15f, 2.3f);
                 Arc(pos, r + 10f, 2.5f, CourtGold.WithAlpha(0.95f * a), 20, face - 1.15f, 2.3f);
             }
-            else if (e.Type == EnemyType.Second && e.Winding)
-                for (int i = 0; i < Game.SecondFan; i++)
-                {
-                    V2 d = V2.FromAngle(face + (i - (Game.SecondFan - 1) / 2f) * Game.SecondSpread);
-                    for (float u = r + 14f; u < 230f; u += 22f)
-                        Line(pos + d * u, pos + d * (u + 10f), 1.5f, CourtSteel.WithAlpha(0.28f));
-                }
             else if (e.Type == EnemyType.Harlequin && e.Duel != null && e.Duel.Dash != DuelDash.None && e.Duel.DashWarn > 0f)
                 Circle(pos, r + 6f + 2f * Mathf.Sin(t * 30f), CourtCrimson.WithAlpha(0.25f), 24);
             else if (e.Type == EnemyType.Gallant && e.Duel != null && e.Duel.SaluteT > 0f)

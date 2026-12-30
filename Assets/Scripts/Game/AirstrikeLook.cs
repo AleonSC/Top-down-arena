@@ -53,22 +53,8 @@ namespace Arena
             if (la > 0.01f)
             {
                 float g = CavEaseOut((age - laneT0) / 0.35f), s0 = flareAlong * (1f - g), s1 = flareAlong + (len - flareAlong) * g;
-                float pulse = 0.5f + 0.5f * Mathf.Sin(age * 14f);
-                V2 p0 = from + dir * s0, p1 = from + dir * s1;
-                var fill = AirRed.WithAlpha((0.07f + 0.05f * pulse) * la);
-                VQuad(p0 + side * half, fill, p1 + side * half, fill, p1 - side * half, fill, p0 - side * half, fill);
-                for (float s = Mathf.Repeat(age * 160f, 40f) + s0; s < s1; s += 40f)  // dashed edges marching the jet's way
-                {
-                    float e = Mathf.Min(s1, s + 22f);
-                    Line(from + dir * s + side * half, from + dir * e + side * half, 3f, AirRed.WithAlpha(0.8f * la));
-                    Line(from + dir * s - side * half, from + dir * e - side * half, 3f, AirRed.WithAlpha(0.8f * la));
-                }
-                for (float s = Mathf.Repeat(age * 260f, 120f) + s0; s < s1; s += 120f)  // chevrons pointing the way the jet flies
-                {
-                    V2 c = from + dir * s;
-                    Line(c - dir * 12f + side * (half * 0.4f), c + dir * 8f, 4f, AirRed.WithAlpha(0.45f * la));
-                    Line(c - dir * 12f - side * (half * 0.4f), c + dir * 8f, 4f, AirRed.WithAlpha(0.45f * la));
-                }
+                float w = Mathf.Clamp01((age - laneT0) / Mathf.Max(0.05f, Game.AirBombTime(0) - laneT0));
+                ZnWarnLane(from + dir * s0, dir, s1 - s0, half, w, ZnLate(w), age, la, AirRed);  // (ZoneLook.cs)
             }
 
             // The burning strip, after the last bomb.

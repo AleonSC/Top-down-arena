@@ -377,7 +377,7 @@ namespace Arena
             V2 at = ClampToArena(tpos + RandDir() * Rand(0f, GravitonScatter), 30f);
             var w = SpawnEnemyAt(EnemyType.SmallWell, at, GravitonFlight, e.Id);
             w.PhaseT = SmallWellLife;
-            BroadcastFx(FxKind.Ring, at, e.Def.Color, 26f, GravitonFlight, Sfx.Throw);
+            BroadcastFx(FxKind.Target, at, e.Def.Color, 26f, GravitonFlight, Sfx.Throw);
         }
 
         /// Host: a Collapsar died; it collapses where it stood.

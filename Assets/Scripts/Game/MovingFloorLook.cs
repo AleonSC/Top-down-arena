@@ -65,7 +65,7 @@ namespace Arena
                 if (f.Kind == FloorKind.Crumbling)
                     DrawFloorCracks(floorQ, pose, (uint)i, 0.35f + 0.65f * Mathf.Max(shake, sink > 0f ? 1f : 0f), a);
                 if (f.Kind == FloorKind.Retracting)
-                    DrawFloorWarn(floorQ, a, t);
+                    DrawFloorWarn(floorQ, m.GhostOn(clock) ? 1f - pose.Wait / ShiftingWalls.GhostLead : 0f, a, t);
                 if (falling)
                     PvHoleEnd();
                 if (m.GhostOn(clock) && f.Kind != FloorKind.Crumbling)
@@ -121,22 +121,16 @@ namespace Arena
             }
         }
 
-        /// A retracting floor's warning: a red dashed line just inside its edge, crawling.
-        void DrawFloorWarn(V2[] q, float a, float t)
+        /// A retracting floor's warning (ZoneLook.cs), filling over the last moments before it moves: `w`.
+        void DrawFloorWarn(V2[] q, float w, float a, float t)
         {
             V2 mid = ShiftingWalls.Middle(q);
-            var red = CrtStyle.Danger.ToRgba(0.7f * a);
             for (int i = 0; i < q.Length; i++)
-            {
-                V2 p = q[i], r = q[(i + 1) % q.Length];
-                if (p.DistanceSq(r) < 1f)
-                    continue;
-                V2 dir = (r - p).Normalized(), n = new V2(-dir.Y, dir.X);
-                if (n.Dot(mid - p) < 0f)
-                    n = -n;
-                PhosDash(p + n * 6f, r + n * 6f, 8f, 6f, t * 18f, 2f, red);
-            }
+                znFloor[i] = V2.Lerp(q[i], mid, 0.06f);
+            ZnWarnPoly(znFloor, w, ZnLate(w), t, 0.8f * a);
         }
+
+        readonly V2[] znFloor = new V2[8];
 
         void DrawFloorOutline(V2[] q, Rgba c, float t)
         {

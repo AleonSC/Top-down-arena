@@ -106,8 +106,7 @@ namespace Arena
             {
                 EfDown();
                 float p = a / Game.LeapTime;
-                Circle(at, R, LeapSteel.WithAlpha(0.07f + 0.12f * p), 40);
-                Arc(at, R, 1.8f, LeapSteel.WithAlpha(0.35f + 0.4f * p), 48);
+                ZnWarnDisc(at, R, p, ZnLate(p), game.AnimT, 1f, -1, LeapSteel);  // (ZoneLook.cs)
                 LeapHex(at, R * (1.7f - 0.7f * EaseOut3(p)), a * 2f, 3f, LeapHot.WithAlpha(0.9f));
                 for (int i = 0; i < 4; i++)
                 {

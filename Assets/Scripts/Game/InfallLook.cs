@@ -65,12 +65,8 @@ namespace Arena
                 V2 tip = pos + u * s;
                 if (e.Phase == 1)
                 {
-                    // The warning: a dashed line that flickers faster as it runs out.
                     float k = Mathf.Clamp01(e.SeenT / Game.PulsarWarn);
-                    float on = Mathf.Sin(t * (24f + 30f * k));
-                    Line(pos, tip, 6f, InfRed.WithAlpha(0.08f + 0.1f * k));
-                    if (on > -0.2f)
-                        DashedLine(pos, tip, 2f, InfRed.WithAlpha(0.45f + 0.35f * k));
+                    ZnWarnLine(pos, tip, Game.PulsarBeamWidth * 0.5f, k, ZnLate(k), t);
                 }
                 else
                 {

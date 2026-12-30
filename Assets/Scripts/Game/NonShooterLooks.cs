@@ -8,42 +8,19 @@ namespace Arena
     /// Drawn the same with Visual effects on or off; the timers come from the snapshot (PhaseT, T2).
     public partial class ArenaApp
     {
-        static readonly Rgba HookCable = new Rgba(0.85f, 0.8f, 0.96f), FuseDanger = new Rgba(1f, 0.3f, 0.3f);  // (FuseDanger: the Turnkey's trap rings, TurnkeyLook.cs)
+        static readonly Rgba HookCable = new Rgba(0.85f, 0.8f, 0.96f);
 
-        /// Behind the body: the hook's aim line, cable and hook, the Acolyte's cone, the Turnkey's traps.
+        /// Behind the body: the hook's cable and hook (its aim: DrawFoeZone, ZoneLook.cs).
         void DrawNonShooterUnder(Enemy e, V2 pos, float r, float t)
         {
-            if (Game.IsTurnkeyKin(e.Type))
-            {
-                DrawTurnkeyUnder(e, pos, r, t);  // TurnkeyLook.cs
-                return;
-            }
-            switch (e.Type)
-            {
-                case EnemyType.HookThrower:
-                    DrawHookUnder(e, pos, r, t);
-                    break;
-                case EnemyType.Acolyte:
-                    DrawSwordsmanUnder(e, pos, r, t);  // the cone it cuts (SwordsmanLook.cs)
-                    break;
-            }
+            if (e.Type == EnemyType.HookThrower)
+                DrawHookUnder(e, pos, r, t);
         }
 
         void DrawHookUnder(Enemy e, V2 pos, float r, float t)
         {
             V2 dir = V2.FromAngle(e.Facing);
-            if (e.Phase == 1)
-            {
-                // The aim: a thin line to the harpoon's reach, blinking faster as the throw nears, with a chevron at the end.
-                float f = 1f - Mathf.Clamp01(e.PhaseT / Game.HookThrowAim), rate = 6f + f * 22f;
-                bool on = Mathf.Sin(t * rate) > -0.2f;
-                var c = e.Def.Color.WithAlpha(on ? 0.9f : 0.25f);
-                V2 end = pos + dir * Game.HookReach;
-                Line(pos + dir * r, end, 2f, c);
-                Line(end - V2.FromAngle(e.Facing - 0.5f) * 14f, end, 2f, c);
-                Line(end - V2.FromAngle(e.Facing + 0.5f) * 14f, end, 2f, c);
-            }
-            else if (e.Phase >= 2 && e.T2 > r)
+            if (e.Phase >= 2 && e.T2 > r)  // (its aim: DrawFoeZone, ZoneLook.cs)
             {
                 V2 tip = pos + dir * e.T2;
                 Line(pos, tip, 1.6f, HookCable.WithAlpha(0.9f));

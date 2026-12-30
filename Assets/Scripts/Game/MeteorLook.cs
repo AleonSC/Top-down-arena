@@ -158,8 +158,7 @@ namespace Arena
             FanGradient(c, R * (0.45f + 0.5f * g), new Rgba(0f, 0f, 0f, 0.2f + 0.45f * g), new Rgba(0f, 0f, 0f, 0f), 40);
             FanGradient(c, R, MtFire.WithAlpha(0.1f), MtFire.WithAlpha(0.16f + 0.16f * g), 48);
             MtCracks(c, 4f, R * 0.7f, 0.35f + 0.5f * g, g * g, 0.8f, 5, 9);
-            Arc(c, R, 6f, MtEmber.WithAlpha(0.35f), 64);
-            Arc(c, R, 2.6f, MtGold.WithAlpha(0.95f), 64);
+            ZnWarnDisc(c, R, g, ZnLate(g), t, 1f, -1, MtGold);  // (ZoneLook.cs)
             for (int k = 0; k < 4; k++)
             {
                 V2 d = V2.FromAngle(k * MathX.Tau / 4f + MathX.Pi / 4f);

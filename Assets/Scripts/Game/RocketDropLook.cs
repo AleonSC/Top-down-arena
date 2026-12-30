@@ -30,10 +30,8 @@ namespace Arena
             V2 c = z.Pos;
             if (age < Game.RocketCallIn)
             {
-                float f = age / Game.RocketCallIn, pulse = 0.5f + 0.5f * Mathf.Sin(t * 16f);
-                Circle(c, Game.RocketSlamR, RdRed.WithAlpha(0.07f + 0.12f * f), 40);
-                IndRim(c, Game.RocketSlamR, 2.5f, RdRed.WithAlpha(0.4f + 0.45f * pulse), 48, 6f);
-                IndRim(c, Game.RocketSlamR * (1f - f) + 8f, 1.5f, RdRed.WithAlpha(0.6f * f), 32, 5f);  // closing in on the spot
+                float f = age / Game.RocketCallIn;
+                ZnWarnDisc(c, Game.RocketSlamR, f, ZnLate(f), t, 1f, -1, RdRed);  // (ZoneLook.cs)
                 for (int i = 0; i < 4; i++)  // gold brackets turning round the rim
                     IndRim(c, Game.RocketSlamR - 12f * f, 3f, Rgba.Gold.WithAlpha(0.9f), 6, 7f, t * 2f + i * MathX.Pi / 2f - 0.25f, 0.5f);
                 Line(c + new V2(-7f, 0f), c + new V2(7f, 0f), 1.5f, RdRed.WithAlpha(0.8f));

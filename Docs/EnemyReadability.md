@@ -13,6 +13,9 @@ Body art stays; the marker is the second read. Three looks in the mockup (Pip, U
 because shape carries the job, color only helps.
 
 ## 2. Stronger telegraphs
+**Now (Dec 30):** every warning on the floor is drawn by `Game/ZoneLook.cs` in the riot Guard's look (`ZnWarnLane`, `ZnWarnSector`, `ZnWarnDisc`, `ZnWarnBand`,
+`ZnWarnLine`, `ZnWarnPoly`): amber, then red once the aim is set or it's about to land. The colours and looks below are how each began.
+
 One wind-up per attack, one look per attack kind: line (shots, beams), cone (melee swings), ring (blasts, zones),
 tether (grabs). Wind-up length and the fill color follow the job color. Audit every enemy against that table; the
 ones that already have a good telegraph (Beam Sentry, Riot Shield, Spike Block, Reaver) are the reference.

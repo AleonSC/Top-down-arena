@@ -275,7 +275,7 @@ namespace Arena
             if (!pt.Active)
             {
                 float k = Mathf.Clamp01(pt.Age / Mathf.Max(0.01f, pt.Warn));
-                IndClock(pt.Pos, r, 3f, CourtGold.WithAlpha(0.45f + 0.3f * Mathf.Sin(t * 30f)), k, 48);
+                ZnWarnBand(pt.Pos, r - 14f, r, k, ZnLate(k), t);
                 return;
             }
             Circle(pt.Pos, r, CourtGold.WithAlpha(0.04f * a), 48);

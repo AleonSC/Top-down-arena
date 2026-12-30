@@ -184,18 +184,12 @@ namespace Arena
             DrawBrood(pos, r, e.Facing, 0.15f + 0.6f * swell, col, e.Id, 1f + swell * 0.4f);
         }
 
-        /// A Bile Spitter's lob (GasLobLook.cs): a green ring on where you were heading that fills over the wind-up, then the
+        /// A Bile Spitter's lob (GasLobLook.cs): a circle where you were heading that fills until it lands (ZoneLook.cs), the
         /// glob on an arc with its shadow under it.
         void DrawBileLobFx(Enemy e, Effect fx, float age, float throwAt, float flight, V2 land, float R)
         {
-            var green = Game.BileColor;
-            float tellP = throwAt > 0f ? Mathf.Clamp01(age / Mathf.Max(0.01f, throwAt)) : 1f;
             if (age < throwAt + flight)
-            {
-                Circle(land, R, green.WithAlpha(0.07f), 32);
-                Circle(land, R * tellP, green.WithAlpha(0.14f), 32);
-                Arc(land, R, 2f, green.WithAlpha(0.85f), 32);
-            }
+                ZnLob(land, R, age, throwAt + flight, game.AnimT);
             if (age >= throwAt && age < throwAt + flight)
             {
                 float u = (age - throwAt) / flight;
@@ -252,7 +246,6 @@ namespace Arena
         void DrawLarderFloor(float t)
         {
             var red = new Rgba(1f, 0.35f, 0.42f);
-            var pink = new Rgba(0.91f, 0.53f, 0.6f);
             foreach (var e in game.Enemies.Values)
             {
                 if (e.Type == EnemyType.Butcher && e.LarderStage != Game.LarderIdle)
@@ -262,9 +255,7 @@ namespace Arena
                     if (e.LarderStage == Game.LarderWinding)
                     {
                         float w = Game.LarderWind(e);
-                        Wedge(pos, R, e.Facing, half, red.WithAlpha(0.1f), 20);
-                        Wedge(pos, R * w, e.Facing, half, red.WithAlpha(0.18f), 20);
-                        Arc(pos, R, 2f, red.WithAlpha(0.75f), 20, e.Facing - half, half * 2f);
+                        ZnWarnSector(pos, e.Facing, half, 0f, R, w, ZnLate(w), t);
                     }
                     else
                     {
@@ -286,9 +277,7 @@ namespace Arena
                     if (e.LarderStage == Game.LarderActing)
                     {
                         float k = 1f - Mathf.Clamp01(e.LarderT / Game.GutMark);
-                        Circle(pos, Game.GutMarkR, red.WithAlpha(0.08f + 0.12f * k), 28);
-                        Arc(pos, Game.GutMarkR, 2f, red.WithAlpha(0.85f), 28);
-                        Circle(pos, Game.GutMarkR * k, red.WithAlpha(0.18f), 28);
+                        ZnWarnDisc(pos, Game.GutMarkR, k, ZnLate(k), t, 1f, 1);
                     }
                 }
                 else if (e.Type == EnemyType.MawPriest && !game.IsSpawning(e))
@@ -312,13 +301,13 @@ namespace Arena
                     if (e.LarderStage == Game.LarderWinding)
                     {
                         float w = Game.LarderWind(e);
-                        Wedge(pos, R, e.Facing, half, pink.WithAlpha(0.06f + 0.08f * w), 20);
-                        Arc(pos, R, 1.5f, pink.WithAlpha(0.3f + 0.4f * w), 20, e.Facing - half, half * 2f);
+                        ZnWarnSector(pos, e.Facing, half, e.Radius, R, w, ZnLate(w), t);
                     }
                     else
                     {
-                        Wedge(pos, R, e.Facing, half, pink.WithAlpha(0.2f), 20);
-                        Arc(pos, R, 2f, pink.WithAlpha(0.8f), 20, e.Facing - half, half * 2f);
+                        ZnSector(pos, e.Facing, half, e.Radius, R, 16f);
+                        ZnBed(ZnHot, 1.6f);
+                        ZnRim(3f, ZnHot.WithAlpha(0.9f));
                         for (int i = 0; i < 9; i++)  // the breath: streaks rushing in to the mouth
                         {
                             float k = (t * 1.8f + i / 9f) % 1f, a = e.Facing + (i / 8f - 0.5f) * half * 1.8f, d = R * (1f - k);

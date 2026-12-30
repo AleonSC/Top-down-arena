@@ -66,10 +66,9 @@ namespace Arena
             if (age < Game.OrbLockT || age >= Game.OrbHitT)
                 return;  // (after it: OrbitalCorrupt.cs)
             V2 c = fx.Pos;
-            float lk = OrbLock(age), rr = OrbGrown(age, r), ring = OrbTimer(age, r), pulse = 0.5f + 0.5f * Mathf.Sin(t * 14f);
-            // The danger circle: a red wash, clear in its middle, and its rim.
-            OrbBand(c, rr * 0.45f, rr, OrbRed.WithAlpha(0.02f), OrbRed.WithAlpha(0.17f + 0.07f * pulse), 48);
-            IndRim(c, rr, 3f, OrbRed.WithAlpha(0.8f + 0.2f * pulse), 64, 5f);  // (Views/Models/Indicators.cs)
+            float lk = OrbLock(age), rr = OrbGrown(age, r), ring = OrbTimer(age, r);
+            // The danger circle, filling as the lock-on runs.
+            ZnWarnDisc(c, rr, lk, ZnLate(lk), t, 1f, -1, OrbRed);  // (ZoneLook.cs)
             // The timer: the ring the lasers ride in on, what they've swept glowing behind them.
             OrbBand(c, ring, Mathf.Min(rr, ring + 46f), OrbRed.WithAlpha(0.26f), OrbRed.WithAlpha(0f), 48);
             IndRim(c, ring, 1.6f, new Rgba(1f, 0.7f, 0.7f, 0.7f), 48, 3f);

@@ -35,21 +35,8 @@ namespace Arena
             if (e.Phase == Game.CamRest)
                 return;
             float lockF = CamLock(e, t);
-            var col = e.Phase == Game.CamAlarm ? CamRed : CamMix(CamGold, CamRed, lockF);
-            float a = e.Phase == Game.CamAlarm ? 0.2f + 0.08f * Mathf.Sin(t * 18f) : 0.1f + 0.08f * lockF;
-            const int steps = 14;
-            float r = Game.CamReach, h = Game.CamHalf;
-            V2 prev = pos + V2.FromAngle(e.Facing - h) * r;
-            SetColor(col.WithAlpha(a));
-            for (int i = 1; i <= steps; i++)
-            {
-                V2 next = pos + V2.FromAngle(e.Facing - h + 2f * h * i / steps) * r;
-                Tri(pos, prev, next);
-                prev = next;
-            }
-            Arc(pos, r, 1.5f, col.WithAlpha(a * 2.4f), 24, e.Facing - h, 2f * h);  // the light's soft edge
-            Line(pos, pos + V2.FromAngle(e.Facing - h) * r, 1f, col.WithAlpha(a * 1.6f));
-            Line(pos, pos + V2.FromAngle(e.Facing + h) * r, 1f, col.WithAlpha(a * 1.6f));
+            bool alarm = e.Phase == Game.CamAlarm;
+            ZnWarnSector(pos, e.Facing, Game.CamHalf, e.Radius, Game.CamReach, alarm ? 1f : lockF, alarm || ZnLate(lockF), t, alarm ? 0.8f : 0.55f + 0.3f * lockF);
         }
 
         /// The camera itself: the corner plate, the dome, the lens, the lock ring and the alarm's pulse.

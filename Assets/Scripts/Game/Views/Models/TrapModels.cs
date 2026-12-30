@@ -71,6 +71,7 @@ namespace Arena
         // --- The spike plate -------------------------------------------------------------------------------------------------
 
         /// The plate and its spikes, `warn`, `up`, `pulse` as SpikeState has them, `glow` how hot its lights are; false: draw it flat.
+        readonly V2[] znPlate = new V2[4];
         bool PvSpikePlate(V2 c, float hx, float hy, float warn, float up, float pulse, float glow, float flash, float t)
         {
             if (!AbThing("SpikePlate"))
@@ -92,6 +93,8 @@ namespace Arena
             WFill(c.X - hx, c.Y - hy, c.X + hx, c.Y + hy, hot.WithAlpha((warn > 0f ? 0.34f : 0.16f) * glow + 0.18f * flash));  // (the lamps' light on the steel)
             if (warn > 0f)  // the charge running round the rim
             {
+                znPlate[0] = c + new V2(-hx, -hy); znPlate[1] = c + new V2(hx, -hy); znPlate[2] = c + new V2(hx, hy); znPlate[3] = c + new V2(-hx, hy);
+                ZnWarnPoly(znPlate, warn, ZnLate(warn), t);
                 float ix = hx - 1.3f * u, iy = hy - 1.3f * u, per = 4f * (ix + iy), run = t * (260f + 420f * warn);
                 for (int k = 0; k < 16; k++)  // (two of them, eight short pieces each: round the corners)
                 {
@@ -257,7 +260,10 @@ namespace Arena
                 LaserAir(b, b.Half * 3f, LaserRed.WithAlpha(0.42f * pulse), b.Half * 0.95f, LaserRed.WithAlpha(0.9f * pulse), b.Half * 0.42f, new Rgba(1f, 0.92f, 0.94f, 0.95f));
                 return true;
             }
-            Line(b.A, b.B, 1.5f, LaserRed.WithAlpha(0.13f));  // the ghost of its path while it's off
+            if (b.Warm > 0f)
+                ZnWarnLine(b.A, b.B, Mathf.Max(4f, b.Half), b.Warm, ZnLate(b.Warm), t);
+            else
+                Line(b.A, b.B, 1.5f, LaserRed.WithAlpha(0.13f));  // the ghost of its path while it's off
             if (b.Since < BeamCollapse)
             {
                 float k = 1f - b.Since / BeamCollapse;

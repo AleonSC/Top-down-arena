@@ -177,7 +177,7 @@ namespace Arena
                 return;
             float on = Mathf.Clamp01(u * 4f);
             EfBegin(c, 1f); EfDown();
-            Circle(c, r * (0.15f + 0.4f * u), NmInk.WithAlpha(0.4f * u), 24); Arc(c, r, 0.8f, NmFire.WithAlpha(0.4f * on), 40); Circle(c, r * u, NmFire.WithAlpha(0.13f * on), 32);
+            Circle(c, r * (0.15f + 0.4f * u), NmInk.WithAlpha(0.4f * u), 24); ZnWarnDisc(c, r, u, false, game.AnimT, 0.55f * on, 0, NmFire);  // (ZoneLook.cs; faint: many at once)
             EfUp(); EfEnd();
         }
 

@@ -391,8 +391,6 @@ namespace Arena
         {
             if (e.Phase != 2)
                 return;
-            V2 dir = V2.FromAngle(e.Facing);
-            DashedLine(pos + dir * (r + 4f), pos + dir * 130f, 2f, new Rgba(1f, 0.4f, 0.25f, 0.55f));
             Circle(pos, r + 9f, new Rgba(1f, 0.28f, 0.12f, 0.25f), 16);
         }
 

@@ -355,20 +355,13 @@ namespace Arena
             HiveStroke(zig[4], Q(3f, 5f), 1.6f, HiveWhite, 6f);
         }
 
-        /// A Honey Lobber's lob (FxKind.GasLob): a red ring on the floor that fills as the wind-up goes, then a honey glob
-        /// flying in an arc to it, with a short trail. Drawn as in the mockup.
+        /// A Honey Lobber's lob (FxKind.GasLob): a circle on the floor that fills until it lands (ZoneLook.cs), then a honey glob
+        /// flying in an arc to it, with a short trail.
         void DrawHoneyLobFx(Enemy e, Effect fx, float age, float throwAt, float flight, V2 land, float R)
         {
-            var red = Hex(0xff5a3c);
             var amber = Hex(0xffc533);
-            float tellP = throwAt > 0f ? Mathf.Clamp01(age / Mathf.Max(0.01f, throwAt)) : 1f;
             if (age < throwAt + flight)
-            {
-                Circle(land, R, red.WithAlpha(0.06f), 32);
-                Arc(land, R, 2f, red.WithAlpha(0.9f), 32);
-                if (age < throwAt)
-                    IndClock(land, R, 4f, red, tellP, Mathf.Max(3, (int)(32 * tellP)));
-            }
+                ZnLob(land, R, age, throwAt + flight, game.AnimT);
             if (age >= throwAt && age < throwAt + flight)
             {
                 float u = (age - throwAt) / flight;

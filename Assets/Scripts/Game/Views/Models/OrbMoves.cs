@@ -252,7 +252,7 @@ namespace Arena
                         Arc(fx.Pos, fx.Radius * OrbEase(fx.T, 0f, 0.32f), 5f, OrbHot.WithAlpha(1f - fx.T / 0.5f), 48);
         }
 
-        /// Your own Spike: the ring it will fill, at your cursor until the smash, a second one closing on its middle.
+        /// Your own Spike: the ring it will fill, at your cursor until the smash, filling as it comes.
         void OrbMark(Player p)
         {
             var swing = CmFx(FxKind.OrbSwing, p, 0);
@@ -265,9 +265,7 @@ namespace Arena
             float r = Game.OrbSpikeRadius(p), k = Mathf.Clamp01(swing.T / (swing.Radius + Game.OrbSmash));
             EfBegin(at);
             EfDown();
-            Circle(at, r, OrbMid.WithAlpha(0.16f), 48);
-            Arc(at, r, 2.4f, OrbHot.WithAlpha(0.9f), 56);
-            Arc(at, r * (1f - k), 2.4f, OrbCore, 40);
+            ZnWarnDisc(at, r, k, ZnLate(k), game.AnimT, 1f, -1, OrbHot);  // (ZoneLook.cs)
             EfUp();
             EfEnd();
         }

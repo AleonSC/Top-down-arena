@@ -34,11 +34,11 @@ namespace Arena
             if (q.TransT <= 0f && q.Turn == QueenTurn.Spray)
             {
                 V2 d = V2.FromAngle((20f + 140f * q.Aux) * MathX.Pi / 180f);
-                Line(e.Disp, e.Disp + d * 640f, 26f, new Rgba(1f, 0.67f, 0.16f, 0.1f));
+                ZnWarnLine(e.Disp, e.Disp + d * 640f, 13f, 0f, false, t, 0.6f);
             }
         }
 
-        /// A cell that's about to seal: amber filling from the middle and a blinking rim, then a hard flash as it
+        /// A cell that's about to seal, filling from the middle (ZoneLook.cs), then a hard flash as it
         /// seals, fading out.
         void DrawSealingCell(V2 c, float ct, float t)
         {
@@ -46,10 +46,9 @@ namespace Arena
             if (ct < Game.CellWarn)
             {
                 float f = ct / Game.CellWarn;
-                HexFill(c, r, new Rgba(1f, 0.67f, 0.16f, 0.05f + 0.12f * f));
-                HexFill(c, r * f, new Rgba(1f, 0.78f, 0.31f, 0.16f));
-                bool on = ((int)(t * (f > 0.6f ? 16f : 8f)) & 1) == 0;
-                HexOutline(c, r, 3f, new Rgba(1f, 0.78f, 0.31f, on ? 0.9f : 0.5f));
+                for (int i = 0; i < 6; i++)
+                    znHex[i] = c + V2.FromAngle(MathX.Tau * i / 6f) * r;
+                ZnWarnPoly(znHex, f, ZnLate(f), t);
             }
             else
             {
@@ -58,6 +57,8 @@ namespace Arena
                 HexOutline(c, r, 4f, new Rgba(0.47f, 0.27f, 0.04f, 0.8f * (1f - f)));
             }
         }
+
+        readonly V2[] znHex = new V2[6];
 
         void HexFill(V2 c, float r, Rgba col)
         {
@@ -72,7 +73,7 @@ namespace Arena
                 Line(c + V2.FromAngle(MathX.Tau * i / 6f) * r, c + V2.FromAngle(MathX.Tau * (i + 1) / 6f) * r, w, col);
         }
 
-        /// Where she'll land: a shadow that darkens as she comes down, ringed in red (blinking once it's locked).
+        /// Where she'll land: a shadow that darkens as she comes down, in the warnings' look (ZoneLook.cs; red once it's locked).
         void DrawDiveShadow(QueenState q, float t)
         {
             float f = Mathf.Clamp01(q.DiveT / 1.3f), k = 0.4f + 0.6f * f;
@@ -84,8 +85,7 @@ namespace Arena
                 Tri(c, c + new V2(Mathf.Cos(a0) * Game.DiveRadius * k, Mathf.Sin(a0) * Game.DiveRadius * 0.72f * k), c + new V2(Mathf.Cos(a1) * Game.DiveRadius * k, Mathf.Sin(a1) * Game.DiveRadius * 0.72f * k));
             }
             bool locked = q.DiveT >= 0.5f;
-            float alpha = !locked ? 0.5f : ((int)(t * 14f) & 1) == 0 ? 1f : 0.6f;
-            Arc(q.Shadow, Game.DiveRadius, 3f, new Rgba(1f, 0.35f, 0.24f, alpha), 40);
+            ZnWarnDisc(q.Shadow, Game.DiveRadius, f, locked, t);
         }
 
         /// On top: the swarm cloud's bees.

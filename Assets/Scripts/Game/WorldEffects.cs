@@ -331,11 +331,15 @@ namespace Arena
             Arc(fx.Pos, fx.Radius * (0.2f + 0.8f * f), 4f, fx.Color.WithAlpha(1f - f), 64);
         }
 
+        static bool SameInk(Rgba a, Rgba b) => Mathf.Abs(a.R - b.R) + Mathf.Abs(a.G - b.G) + Mathf.Abs(a.B - b.B) < 0.03f;
+        static bool IsRiser(Effect fx) => SameInk(fx.Color, Zombies.RiserInk);
+        static bool IsBotPick(Effect fx) => SameInk(fx.Color, Kits.Get(MinionKind.AssaultBot).Color) || SameInk(fx.Color, Kits.Get(MinionKind.MedicBot).Color) || SameInk(fx.Color, Kits.Get(MinionKind.TankBot).Color);
+
+        /// Where something comes down, for as long as it's on its way.
         void DrawFxTarget(Effect fx, float f, float t)
         {
-            Circle(fx.Pos, fx.Radius, fx.Color.WithAlpha(0.08f + 0.12f * f), 32);
-            Arc(fx.Pos, fx.Radius, 2f, fx.Color.WithAlpha(0.5f), 32);
-            Arc(fx.Pos, fx.Radius * (1.8f - 0.8f * f), 2f, fx.Color.WithAlpha(0.3f + 0.5f * f), 32);
+            bool blow = !IsBotPick(fx) && !IsRiser(fx);  // (a robot of yours sent at an enemy, a zombie about to get up: their own colours)
+            ZnWarnDisc(fx.Pos, fx.Radius, f, blow && ZnLate(f), t, 1f, -1, blow ? (Rgba?)null : fx.Color);
         }
 
         void DrawFxSlash(Effect fx, float f, float t)

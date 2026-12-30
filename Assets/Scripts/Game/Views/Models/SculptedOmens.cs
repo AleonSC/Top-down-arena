@@ -655,16 +655,11 @@ namespace Arena
 
         // ---- the Gatekeeper ----
 
-        /// Its charge's line on the floor, and the glow it stands in.
+        /// The glow it stands in (its charge's lane: DrawFoeZone, ZoneLook.cs).
         void MsGateTells(Enemy e, V2 pos, float r, float t)
         {
             bool enraged = e.MaxHp > 0f && e.Hp < e.MaxHp * 0.5f;
             GlowDisc(pos, r * 2.2f, enraged ? new Rgba(1f, 0.35f, 0.2f) : e.Def.Color, enraged ? 0.35f : 0.18f);
-            if (e.Phase != 1)
-                return;
-            V2 end = pos + V2.FromAngle(e.Facing) * (Game.GateDash * Game.GateDashTime + r);
-            Line(pos, end, 10f, new Rgba(1f, 0.3f, 0.2f, 0.18f + 0.06f * Mathf.Sin(t * 30f)));
-            Line(pos, end, 2f, new Rgba(1f, 0.4f, 0.3f, 0.8f));
         }
 
         /// The Gatekeeper: a vault door on legs, eight-sided and riveted, a burning keyhole for an eye, its gate's bars turning round it.

@@ -35,11 +35,8 @@ namespace Arena
             V2 from = pos + u * e.Radius, tip = pos + u * Game.HelioLen;
             if (e.Phase == 1)
             {
-                // The warning: a thin dashed line that flickers faster as it runs out, the lane's width faintly under it.
                 float k = Mathf.Clamp01(e.SeenT / Game.HelioWarn);
-                Line(from, tip, Game.HelioWidth, PenRed.WithAlpha(0.04f + 0.08f * k));
-                if (Mathf.Sin(t * (22f + 34f * k)) > -0.2f)
-                    DashedLine(from, tip, 2f, PenRed.WithAlpha(0.5f + 0.35f * k));
+                ZnWarnLane(from, u, (tip - from).Length, Game.HelioWidth * 0.5f, k, ZnLate(k), t);
             }
             else
             {
@@ -252,16 +249,11 @@ namespace Arena
             Arc(at, rr * 0.6f, 1f, PenMoon.WithAlpha(0.7f), 8, t * 3f, 2f);
         }
 
-        /// A Dusk Lobber's throw: a violet ring filling on the landing spot, then the ball of night arcing over to it.
+        /// A Dusk Lobber's throw: a circle filling on the landing spot (ZoneLook.cs), then the ball of night arcing over to it.
         void DrawDuskLobFx(Enemy e, float age, float throwAt, float flight, V2 land, float R, float t)
         {
             if (age < throwAt + flight)
-            {
-                float fill = throwAt > 0f ? Mathf.Clamp01(age / throwAt) : 1f;
-                Circle(land, R, PenDusk.WithAlpha(0.08f), 32);
-                Circle(land, R * fill, PenDusk.WithAlpha(0.16f), 32);
-                Arc(land, R, 2.5f, PenDusk.WithAlpha(0.85f), 32);
-            }
+                ZnLob(land, R, age, throwAt + flight, t);
             if (age >= throwAt && age < throwAt + flight)
             {
                 float k = (age - throwAt) / flight;

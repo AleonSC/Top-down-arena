@@ -34,32 +34,28 @@ namespace Arena
             CoCracks(boss);  // where its blows broke it (the 3D view: Views/Models/ColMoves.cs)
             foreach (var k in c.Cracks)
                 DrawColCrack(k, t);
-            if (c.ChargeWarn > 0f)  // where it's about to charge: a wide red lane and a dashed centre line
+            if (c.ChargeWarn > 0f)  // where it's about to charge
             {
-                V2 dir = V2.FromAngle(c.ChargeDir), from = boss.Disp, to = from + dir * Game.ColChargeLength;
-                Line(from, to, boss.Radius * 2f, new Rgba(1f, 0.27f, 0.27f, 0.12f + 0.1f * Mathf.Sin(t * 25f)));
-                for (float d = 0f; d < Game.ColChargeLength; d += 24f)
-                    Line(from + dir * d, from + dir * Mathf.Min(Game.ColChargeLength, d + 14f), 2f, new Rgba(1f, 0.35f, 0.35f, 0.9f));
+                float w = 1f - Mathf.Clamp01(c.ChargeWarn / Game.ColChargeWarn);
+                ZnWarnLane(boss.Disp, V2.FromAngle(c.ChargeDir), Game.ColChargeLength, boss.Radius, w, ZnLate(w), t);
             }
-            if (c.HoldT > 0f)  // where the boulder it's holding up will land: a dashed red ring that follows its target
+            if (c.HoldT > 0f)  // where the boulder it's holding up will land: it follows its target
             {
                 float k = Mathf.Clamp01((Game.ColHoldTime - c.HoldT) / Game.ColHoldTime);
-                for (int i = 0; i < 16; i++)
-                    Arc(c.HoldAim, Game.ColBoulderR, 2.5f, new Rgba(1f, 0.32f, 0.38f, 0.25f + 0.6f * k), 4, MathX.Tau * i / 16f + t * 0.6f, MathX.Tau / 32f);
+                ZnWarnDisc(c.HoldAim, Game.ColBoulderR, 0f, false, t, 0.35f + 0.65f * k);
             }
             foreach (var d in c.Drops)
             {
-                float k = Mathf.Clamp01(d.T / d.Dur), blink = k > 0.7f ? 0.6f + 0.4f * Mathf.Sin(t * 30f) : 1f;
+                float k = Mathf.Clamp01(d.T / d.Dur);
                 if (d.Kind == ColDrop.Boulder)  // its shadow on the floor under it, all along the throw
                 {
                     float up = Mathf.Sin(k * Mathf.PI);
                     Circle(CoThrown(boss, d, out V2 under, out _) ? under : V2.Lerp(d.From, d.Pos, k), ColBoulderSize * (1f - 0.35f * up), new Rgba(0f, 0f, 0f, 0.4f - 0.2f * up), 20);
-                    Circle(d.Pos, d.Radius * k, new Rgba(1f, 0.25f, 0.3f, 0.08f + 0.14f * k), 28);
-                    Arc(d.Pos, d.Radius, 2.5f, new Rgba(1f, 0.35f, 0.38f, 0.9f * blink), 32);
+                    ZnWarnDisc(d.Pos, d.Radius, k, ZnLate(k), t);
                     continue;
                 }
                 Circle(d.Pos, d.Radius * (0.3f + 0.7f * k), new Rgba(0f, 0f, 0f, 0.25f + 0.35f * k), 28);
-                Arc(d.Pos, d.Radius, 2.5f, (d.Hot ? Magma : Stone).WithAlpha(0.85f * blink), 32);
+                ZnWarnDisc(d.Pos, d.Radius, k, ZnLate(k), t);
             }
             foreach (var s in c.Slabs)
             {
@@ -140,8 +136,8 @@ namespace Arena
             Rgba body = hot ? new Rgba(1f, 0.5f, 0.22f) : new Rgba(0.93f, 0.74f, 0.45f), rim = hot ? new Rgba(1f, 0.85f, 0.45f) : new Rgba(1f, 0.92f, 0.7f);
             if (r.Warn > 0f)
             {
-                float blink = 0.5f + 0.5f * Mathf.Sin(t * 22f);
-                Arc(r.Center, r.Radius, 6f, body.WithAlpha(0.3f + 0.35f * blink), 48);
+                float w = 1f - Mathf.Clamp01(r.Warn / Game.RingWarn);
+                ZnWarnBand(r.Center, r.Radius - 4f, r.Radius + 26f, w, ZnLate(w), t);
                 return;
             }
             float or = Game.ColOrbR;
@@ -162,13 +158,13 @@ namespace Arena
 
         /// A stomp ring: two rows of push blocks round its centre, staggered like bricks, each chevron pointing out;
         /// its gaps glow green. Before it moves, a pulse at its feet shows where the gaps will be.
-        void DrawStompRing(StompRing r, float t)
+        void DrawStompRing(StompRing r, float t, float wind = Game.RingWarn)
         {
             V2 lo = game.BossLo, hi = game.BossHi;  // (blocks well past the arena's box are not drawn)
             if (r.Warn > 0f)
             {
-                float blink = 0.5f + 0.5f * Mathf.Sin(t * 22f);
-                Arc(r.Center, r.Radius, 6f, PushCol.WithAlpha(0.35f + 0.35f * blink), 48);
+                float w = 1f - Mathf.Clamp01(r.Warn / wind);
+                ZnWarnBand(r.Center, r.Radius - 4f, r.Radius + 26f, w, ZnLate(w), t);
                 DrawRingGap(r, r.Gap1, r.Radius + 30f);
                 if (r.Gaps == 2)
                     DrawRingGap(r, r.Gap2, r.Radius + 30f);
@@ -220,6 +216,13 @@ namespace Arena
             Line(p + dir * 2.5f, p + side * 4f - dir * 2f, 2f, dark);
         }
 
+        /// A fissure coming at you, on the lane it will burst up along (`half` to each side, ZoneLook.cs).
+        void DrawCrackWarn(ColCrack k, float t, float half)
+        {
+            ZnWarnLane(k.From, V2.FromAngle(k.Ang), k.Max, half, k.Len / Mathf.Max(1f, k.Max), k.Len >= k.Max, t, 0.8f);
+            DrawCrack(k, t);
+        }
+
         /// A fissure: a dark jagged crack with a hot line in it, glowing and flickering once it's about to erupt.
         void DrawCrack(ColCrack k, float t)
         {
@@ -244,7 +247,7 @@ namespace Arena
         {
             if (k.State == ColCrack.Racing || k.State == ColCrack.Waiting)
             {
-                DrawCrack(k, t);
+                DrawCrackWarn(k, t, Game.CrackHurtR);
                 return;
             }
             const int segs = 20;

@@ -7,7 +7,7 @@ namespace Arena
         static readonly Rgba CaptainNavy = new Rgba(0.13f, 0.17f, 0.32f), CaptainSteel = new Rgba(0.62f, 0.74f, 0.98f), CaptainGold = Rgba.Gold;
 
         /// The Riot Captain (RiotCaptain.cs): a heavy officer in navy with gold epaulettes and a peaked cap, behind a curved tower
-        /// shield. Winding up a charge: its lane on the floor and the shield flashing; charging: after-images; dazed: the shield
+        /// shield. Winding up a charge: the shield flashing (its lane: DrawFoeZone, ZoneLook.cs); charging: after-images; dazed: the shield
         /// dropped beside it and stars round its cap; held low: the shield swung aside. A gas canister in hand for the volley, a
         /// whistle and rings for the call, a muzzle flash over the rim for the buckshot. Red glow below half health.
         void DrawRiotCaptain(Enemy e, V2 pos, float r, bool flash, bool spawning, float t)
@@ -16,19 +16,6 @@ namespace Arena
             V2.Axes(e.Facing, out V2 f, out V2 side);
             bool enraged = e.MaxHp > 0f && e.Hp < e.MaxHp * 0.5f;
             float a = spawning ? 0.4f : 1f;
-            if (st == Game.CapWinding)  // the charge's lane, pulsing
-            {
-                float w = 0.5f + 0.5f * Mathf.Sin(t * 30f), len = Game.CaptainDash * Game.CaptainDashTime + r;
-                Line(pos, pos + f * len, r * 2f, new Rgba(1f, 0.3f, 0.2f, 0.1f + 0.1f * w));
-                Line(pos + side * r, pos + side * r + f * len, 2f, new Rgba(1f, 0.4f, 0.3f, 0.75f));
-                Line(pos - side * r, pos - side * r + f * len, 2f, new Rgba(1f, 0.4f, 0.3f, 0.75f));
-                for (int k = 1; k <= 4; k++)  // chevrons along it
-                {
-                    V2 c = pos + f * (len * k / 5f);
-                    Line(c - side * 10f - f * 8f, c, 3f, new Rgba(1f, 0.5f, 0.35f, 0.6f * w));
-                    Line(c + side * 10f - f * 8f, c, 3f, new Rgba(1f, 0.5f, 0.35f, 0.6f * w));
-                }
-            }
             if (st == Game.CapCharging)
                 for (int k = 1; k <= 3; k++)
                     Circle(pos - f * (k * 20f), r * (1f - k * 0.15f), CaptainSteel.WithAlpha(0.22f / k), 20);

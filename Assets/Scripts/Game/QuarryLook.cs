@@ -121,18 +121,12 @@ namespace Arena
             Rock(hand, r * 0.6f, 8, t * 0.5f * back, 5, new Rgba(0.6f, 0.52f, 0.43f), 1.6f);
         }
 
-        /// A Rock Hurler's lob (GasLobLook.cs): an orange ring on where you were heading that fills over the wind-up, the
+        /// A Rock Hurler's lob (GasLobLook.cs): a circle where you were heading that fills until it lands (ZoneLook.cs), the
         /// boulder on an arc with its shadow growing under it.
         void DrawHurlerLobFx(Enemy e, Effect fx, float age, float throwAt, float flight, V2 land, float R, float t)
         {
-            var orange = Game.HurlerColor;
-            float tellP = throwAt > 0f ? Mathf.Clamp01(age / Mathf.Max(0.01f, throwAt)) : 1f;
             if (age < throwAt + flight)
-            {
-                Circle(land, R, orange.WithAlpha(0.07f), 32);
-                Arc(land, R, 2f, orange.WithAlpha(0.85f), 32);
-                IndClock(land, R - 3f, 4f, orange, tellP, Mathf.Max(3, (int)(32 * tellP)));
-            }
+                ZnLob(land, R, age, throwAt + flight, t);
             if (age >= throwAt && age < throwAt + flight)
             {
                 float u = (age - throwAt) / flight;
@@ -241,9 +235,9 @@ namespace Arena
             foreach (var e in game.Enemies.Values)
             {
                 if (e.Stomp != null && e.Type == EnemyType.Stomper)
-                    DrawStompRing(e.Stomp, t);
+                    DrawStompRing(e.Stomp, t, Game.StomperWind);
                 if (e.Crack != null)
-                    DrawCrack(e.Crack, t);
+                    DrawCrackWarn(e.Crack, t, Game.CrackHalfW);
             }
         }
 

@@ -45,14 +45,17 @@ namespace Arena
                     Line(a, b, 3f, new Rgba(0.8f, 0.96f, 1f, 0.75f + 0.25f * Mathf.Sin(t * 22f + i)));
                 }
             }
-            // The soul sweep: a flickering warning line, then the beam.
+            // The soul sweep: its warning (ZoneLook.cs), then the beam.
             if (s.SweepOn > 0)
             {
                 float diff = MathX.WrapPi(s.SweepA - sweepAngle);
                 sweepAngle += Mathf.Abs(diff) > 0.6f ? diff : diff * Mathf.Min(1f, Time.deltaTime * 12f);
                 V2 end = lich.Disp + V2.FromAngle(sweepAngle) * Game.LichSweepLen;
                 if (s.SweepOn == 1)
-                    Line(lich.Disp, end, 2f, SpiritCol.WithAlpha(MathX.Fmod(t, 0.12f) < 0.06f ? 0.9f : 0.35f));
+                {
+                    float w = ZnClock(lich, Game.LichSweepWarn, t);
+                    ZnWarnLine(lich.Disp, end, Game.LichSweepWidth, w, ZnLate(w), t);
+                }
                 else
                 {
                     Line(lich.Disp, end, Game.LichSweepWidth * 2f + 4f, SpiritCol.WithAlpha(0.22f));
@@ -70,7 +73,7 @@ namespace Arena
                 DrawWailingSpirit(s.Spirits[i], i, lich.Disp, t);
             // Where the spectre is about to appear.
             if (s.FadeT > 0f)
-                Arc(s.BlinkTo, 40f, 3f, SpectreCol.WithAlpha(0.5f + 0.5f * Mathf.Sin(t * 25f)), 32);
+                ZnWarnDisc(s.BlinkTo, 40f, 1f - Mathf.Clamp01(s.FadeT / 0.5f), false, t, 1f, -1, SpectreCol);
         }
 
         /// Under the Lich: the phase change, its guard (a tether to each phylactery and a shell), the open window, and
@@ -110,7 +113,7 @@ namespace Arena
         {
             float f = 1f - MathX.Clamp01(h.T / Mathf.Max(0.01f, h.Duration));
             Circle(h.Pos, h.Radius * (0.3f + 0.7f * f), new Rgba(0f, 0f, 0f, 0.3f + 0.3f * f), 28);
-            Arc(h.Pos, h.Radius, 2.5f, (f > 0.7f && MathX.Fmod(t, 0.1f) < 0.05f ? Rgba.White : BoneCol).WithAlpha(0.85f), 36);
+            ZnWarnDisc(h.Pos, h.Radius, f, ZnLate(f), t, 1f, 0);
             for (int k = -2; k <= 2; k++)
                 Line(h.Pos + new V2(k * 7f, 8f), h.Pos + new V2(k * 9f, -10f - (2 - Mathf.Abs(k)) * 6f * f), 4f, BoneCol.WithAlpha(0.4f + 0.6f * f));
         }

@@ -40,8 +40,8 @@ namespace Arena
             {
                 float k = Mathf.Clamp01(age / Game.HrFly);
                 Rgba gold = HoneyLight.WithAlpha(0.35f + 0.45f * k);
-                for (int i = 0; i < 28; i++)  // where it will land
-                    Arc(z.Pos, R, 2f, gold, 3, i * MathX.Tau / 28f + t * 0.3f, MathX.Tau / 56f);
+                float due = Mathf.Clamp01(age / Game.HrLandAt);
+                ZnWarnDisc(z.Pos, R, due, ZnLate(due), t, 0.8f, -1, HoneyLight);  // where it will land (ZoneLook.cs)
                 Circle(z.Pos, 4f, gold, 8);
                 if (age < Game.HrFly + Game.HrLeave)  // the bee's shadow
                 {

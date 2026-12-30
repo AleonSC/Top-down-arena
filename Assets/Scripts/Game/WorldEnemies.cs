@@ -11,7 +11,7 @@ namespace Arena
     {
         float laserAngle;  // the Singularity's laser sweep, smoothed between snapshots
 
-        /// The Singularity's three lasers (a flickering warning first, then the beams) and the cage rings.
+        /// The Singularity's three lasers (a warning first, ZoneLook.cs, then the beams) and the cage rings.
         void DrawSingularityHazards(float t)
         {
             Enemy sing = null;
@@ -28,12 +28,13 @@ namespace Arena
                     laserAngle += Game.SingLaserSpin(sing) * Time.deltaTime;
                 float diff = MathX.WrapPi(sing.Facing - laserAngle);
                 laserAngle += Mathf.Abs(diff) > 0.5f ? diff : diff * Mathf.Min(1f, Time.deltaTime * 8f);
+                float warm = sing.Phase == Game.SingLaserWarn ? ZnClock(sing, Game.LaserOnAt - Game.LaserWarnAt, t) : 1f;
                 for (int k = 0; k < lasers; k++)
                 {
                     V2 dir = V2.FromAngle(laserAngle + MathX.Tau * k / lasers);
                     V2 from = sing.Disp + dir * sing.Def.Radius, to = sing.Disp + dir * 2000f;
                     if (sing.Phase == Game.SingLaserWarn)
-                        Line(from, to, 2f, new Rgba(1f, 0.25f, 0.25f, 0.35f + 0.3f * Mathf.Sin(t * 30f)));
+                        ZnWarnLine(from, to, Game.LaserWidth * 0.5f + 2f, warm, ZnLate(warm), t);
                     else
                     {
                         if (SgDrawn)  // (they pour down to the floor from its middle: SgMuzzles; their light on the floor under that, where they hurt all the same)
@@ -777,15 +778,13 @@ namespace Arena
             }
             float lungeWind = spawning ? -1f : LungeCoil(e, ref pos, ref r, t);  // a lunger coiling back over its wind-up (LungeLaneLook.cs)
             if (Game.IsReaperCult(e.Type) && !pac)
-                DrawCultUnder(e, pos, r, col, spawning, t);  // a tether, a revive's ghost, a lantern's lanes (ReaperCultLook.cs)
+                DrawCultUnder(e, pos, r, col, spawning, t);  // a tether, a revive's ghost (ReaperCultLook.cs)
             if (pac)
                 col = PacRoleColor(e);
             if (Game.IsSecurity(e.Type) && e.Type != EnemyType.Second && !spawning)  // (a Second fans its daggers: CourtLook.cs)
-                DrawSecurityUnder(e, pos, r, t);  // its locked shot and its reload ring (SecurityLook.cs)
-            if (e.Type == EnemyType.SecurityCamera && !spawning)
-                DrawCameraCone(e, pos, t);  // its light across the floor (SecurityCameraLook.cs)
+                DrawSecurityUnder(e, pos, r, t);  // its reload ring (SecurityLook.cs)
             if (Game.IsNonShooter(e.Type) && !spawning)
-                DrawNonShooterUnder(e, pos, r, t);  // the hook's aim line and cable, the Acolyte's cone, the Turnkey's traps (NonShooterLooks.cs)
+                DrawNonShooterUnder(e, pos, r, t);  // the hook's cable (NonShooterLooks.cs)
             if (e.Elite)
                 IndRim(pos, r + 5f, 2.5f, new Rgba(1f, 0.85f, 0.3f, 0.9f), 32, 6f);
             col = DrawEnemyStatus(e, pos, r, col, t);
@@ -1014,15 +1013,10 @@ namespace Arena
                 case EnemyType.ScytheWraith:
                     DrawLungerTell(e, pos, r, col, t);
                     break;
-                case EnemyType.RiotShield:
-                    DrawLungeLane(e, pos, r, t);  // its bash wind-up, same lane as the others (LungeLaneLook.cs)
-                    break;
-                case EnemyType.HiveBomber:  // a hot glow and a faint streak along its flight line
+                case EnemyType.HiveBomber:  // a hot glow
                     if (!spawning)
                     {
                         Circle(pos, r + 5f + 2f * Mathf.Sin(t * 30f), new Rgba(1f, 0.5f, 0.15f, 0.3f), 16);
-                        V2 ahead = V2.FromAngle(e.Facing);
-                        Line(pos, pos + ahead * 90f, 3f, new Rgba(1f, 0.5f, 0.2f, 0.18f));
                     }
                     break;
                 case EnemyType.HiveQueen:
@@ -1082,15 +1076,13 @@ namespace Arena
             for (int k = 0; k < 4; k++)
             {
                 V2 d = V2.FromAngle(e.Facing + MathX.Pi / 2f * k);
-                Line(pos + d * r, pos + d * (r + 420f), 10f, new Rgba(1f, 0.35f, 0.45f, 0.07f));
-                Line(pos + d * r, pos + d * (r + 420f), 2f, new Rgba(1f, 0.45f, 0.55f, 0.18f));
+                ZnWarnLine(pos + d * r, pos + d * (r + 420f), 5f, 0f, false, game.AnimT, 0.4f);
             }
         }
 
-        /// Winding up: the shared lane. Leaping: a smear behind it.
+        /// Leaping: a smear behind it (winding up: its lane, DrawFoeZones).
         void DrawLungerTell(Enemy e, V2 pos, float r, Rgba col, float t)
         {
-            DrawLungeLane(e, pos, r, t);  // the wind-up: the shared lane (LungeLaneLook.cs)
             if (e.Phase == 2 && !(e.Type == EnemyType.Lunger && In3D && BasicBlender))  // (its figure's jets trail it: BasicBlender.cs)
                 for (int k = 1; k <= 3; k++)
                     Circle(pos - V2.FromAngle(e.Facing) * (r * 0.9f * k), r * (1f - 0.2f * k), col.WithAlpha(0.35f / k), 12);

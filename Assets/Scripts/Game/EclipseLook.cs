@@ -55,14 +55,14 @@ namespace Arena
                 Circle(sp.Pos, Game.SunspotRadius * 0.6f, SunGold.WithAlpha(0.08f), 32);
                 Arc(sp.Pos, Game.SunspotRadius, 2f, SunGold.WithAlpha(0.45f), 48);
             }
-            // Flares: a line that thickens over its warning, then a lane of fire.
+            // Flares: a lane that fills (ZoneLook.cs), then burns.
             foreach (var f in s.Flares)
             {
                 V2 tip = f.From + V2.FromAngle(f.Ang) * Game.FlareLen;
                 if (f.T < Game.FlareWarn)
                 {
                     float k = f.T / Game.FlareWarn;
-                    Line(f.From, tip, 2f + 6f * k, FlareOrange.WithAlpha(0.25f + 0.5f * k));
+                    ZnWarnLane(f.From, V2.FromAngle(f.Ang), Game.FlareLen, Game.FlareWidth * 0.5f, k, ZnLate(k), t);
                 }
                 else if (Game.FlareLiveNow(f))
                 {
@@ -88,14 +88,15 @@ namespace Arena
                     Arc(r.Center, r.R + Game.UmbraRingWidth / 2f, 2.5f, UmbraViolet.WithAlpha(0.9f), 1, a0, a1 - a0);
                 }
             }
-            // The Lich echo: dashed guides, then two soul beams.
+            // The Lich echo: two warnings (ZoneLook.cs), then two soul beams.
+            float warm = s.SweepOn == 1 ? ZnClock(e, Game.EchoSweepWarn, t) : 1f;
             if (s.SweepOn > 0)
                 for (int k = 0; k < 2; k++)
                 {
                     V2 tip = sun + V2.FromAngle(s.SweepA + k * MathX.Pi) * Game.EchoSweepLen;
                     var soul = new Rgba(0.43f, 1f, 0.69f);
                     if (s.SweepOn == 1)
-                        DashedLine(sun, tip, 3f, soul.WithAlpha(0.5f));
+                        ZnWarnLine(sun, tip, Game.EchoSweepWidth, warm, ZnLate(warm), t);
                     else
                     {
                         V2 from = sun + V2.FromAngle(s.SweepA + k * MathX.Pi) * EcPourDown(e);  // (the 3D view: down from between its blades, Views/Models/EclipseMoves.cs)

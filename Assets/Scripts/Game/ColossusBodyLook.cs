@@ -281,8 +281,8 @@ namespace Arena
                     SetColor(new Rgba(0f, 0f, 0f, 0.15f + 0.3f * k));
                     V2 hw = new V2(w * 0.5f * (1f - 0.3f * up), 0f), hh = new V2(0f, h * 0.5f * (1f - 0.3f * up));
                     Quad(ground - hw - hh, ground + hw - hh, ground + hw + hh, ground - hw + hh);
-                    if (k > 0.75f)  // about to land: a ring where it will hit
-                        Arc(Game.SlabSpots[j], Mathf.Max(w1, h1) * 0.6f, 2.5f, PlateEdge.WithAlpha((k - 0.75f) * 3f), 24);
+                    if (k > 0.3f)  // about to land
+                        ZnWarnDisc(Game.SlabSpots[j], Mathf.Max(w1, h1) * 0.6f, (k - 0.3f) / 0.7f, ZnLate(k), game.AnimT, Mathf.Clamp01((k - 0.3f) * 5f));
                     continue;
                 }
                 V2 at = ground - new V2(0f, up * ColPlateArc);

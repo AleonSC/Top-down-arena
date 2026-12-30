@@ -9,7 +9,7 @@ namespace Arena
     /// Timed from the age of the phase this peer sees (Enemy.SeenT), since PhaseT only arrives with each snapshot.
     public partial class ArenaApp
     {
-        static readonly Rgba SwordAmber = new Rgba(1f, 0.69f, 0.18f), SwordRed = new Rgba(1f, 0.28f, 0.2f), SwordCream = new Rgba(1f, 0.95f, 0.85f);
+        static readonly Rgba SwordCream = new Rgba(1f, 0.95f, 0.85f);
         static readonly Rgba SteelLight = new Rgba(0.82f, 0.86f, 0.89f), SteelDark = new Rgba(0.35f, 0.4f, 0.44f);
 
         static float SmoothStep(float u) { u = Mathf.Clamp01(u); return u * u * (3f - 2f * u); }
@@ -38,49 +38,30 @@ namespace Arena
             Arc(pos, (r0 + r1) * 0.5f, r1 - r0, c, Mathf.Max(6, (int)(sweep * 14f)), a0, sweep);
         }
 
-        /// On the floor under it: the cone.
-        void DrawSwordsmanUnder(Enemy e, V2 pos, float r, float t)
+        /// Under everyone: the slice it cuts. Faint while it walks, filling over the wind-up; as it cuts, what the blade has already passed turns cream.
+        void DrawSwordsmanZone(Enemy e, V2 pos, float t)
         {
             if (menuPreview && pvProject)
                 return;  // (a menu's figure in 3D: only itself, sized to fit)
-            int mode = pvMode;
-            if (Ef3D)
-                pvMode = 0;  // (on the floor itself, not on its card: the reach it shows is the reach it has)
             float R = Game.SwordReachOf(e.Type), I = Game.SwordInnerOf(e.Type), H = Game.SwordHalfOf(e.Type), f = e.Facing;
-            const int rings = 6;
-            float step = (R - I) / rings;
-            for (int k = 0; k < rings; k++)  // the reach: faint, a little stronger toward the tip
-                SwordBand(pos, I + step * k, I + step * (k + 1), f - H, H * 2f, SwordAmber.WithAlpha(0.025f + 0.02f * k));
-            Rgba edge = SwordAmber.WithAlpha(0.45f);
-            float w = 1.5f;
             if (e.Phase == 1)
             {
-                float fill = SmoothStep(e.SeenT / Game.SwordWindOf(e.Type)), top = I + (R - I) * fill;
-                for (int k = 0; k < rings; k++)
-                    SwordBand(pos, I + step * k, Mathf.Min(I + step * (k + 1), top), f - H, H * 2f, SwordRed.WithAlpha(0.14f + 0.07f * k));
-                edge = SwordRed.WithAlpha(0.95f);
-                w = 2.5f;
+                float fill = SmoothStep(e.SeenT / Game.SwordWindOf(e.Type));
+                ZnWarnSector(pos, f, H, I, R, fill, ZnLate(fill), t);
+                return;
             }
-            else if (e.Phase == 2)
+            ZnSector(pos, f, H, I, R, 16f);
+            if (e.Phase == 2)
             {
-                float u = Mathf.Clamp01(e.SeenT / Game.SwordCut), swept = (u * 2f) * H;
-                SwordBand(pos, I, R, f - H, H * 2f, SwordRed.WithAlpha(0.14f));
-                for (int k = 0; k < rings; k++)  // where the blade has already passed
-                    SwordBand(pos, I + step * k, I + step * (k + 1), f - H, swept, SwordCream.WithAlpha(0.09f + 0.05f * k));
-                IndRim(pos, R, 4f, SwordCream, 28, 7f, f - H, swept);
-                edge = SwordCream;
-                w = 2.5f;
+                float swept = Mathf.Clamp01(e.SeenT / Game.SwordCut);
+                ZnBed(ZnHot, 1.3f);
+                ZnFill(0f, swept, 0f, 1f, SwordCream.WithAlpha(0.06f), SwordCream.WithAlpha(0.45f));
+                ZnRim(3f, SwordCream);
+                return;
             }
-            else if (e.Phase == 3)
-            {
-                float fade = 1f - Mathf.Clamp01(e.SeenT / Game.SwordRecoverOf(e.Type));
-                SwordBand(pos, I, R, f - H, H * 2f, SwordCream.WithAlpha(0.1f * fade));
-                edge = SwordAmber.WithAlpha(0.35f);
-            }
-            IndRim(pos, R, w, edge, 28, 6f, f - H, H * 2f);
-            Line(pos + V2.FromAngle(f - H) * I, pos + V2.FromAngle(f - H) * R, w, edge);
-            Line(pos + V2.FromAngle(f + H) * I, pos + V2.FromAngle(f + H) * R, w, edge);
-            pvMode = mode;
+            float rest = e.Phase == 3 ? 0.4f + 0.6f * Mathf.Clamp01(e.SeenT / Game.SwordRecoverOf(e.Type)) : 1f;
+            ZnBed(ZnAmber, 0.5f * rest);
+            ZnRim(1.6f, ZnAmber.WithAlpha(0.4f * rest));
         }
 
         /// The body, in place of the usual polygon. col is already tinted by status and the hit flash.

@@ -79,7 +79,7 @@ namespace Arena
                 {
                     float k = 1f - Mathf.Clamp01(r.Fall / Game.RodFall);
                     Circle(r.Pos, 26f * (0.4f + 0.6f * k), new Rgba(0f, 0f, 0f, 0.3f + 0.3f * k), 16);
-                    Arc(r.Pos, 26f, 2f, StormBlue.WithAlpha(0.8f), 20);
+                    ZnWarnDisc(r.Pos, 26f, k, ZnLate(k), t);
                     Circle(r.Pos - new V2(0f, (1f - k) * 300f), 6f, StormWhite.WithAlpha(k), 10);
                     continue;
                 }
@@ -90,17 +90,14 @@ namespace Arena
                 Circle(r.Pos - new V2(0f, 32f), 7f + 1.5f * Mathf.Sin(t * 12f + r.Pos.X), StormWhite, 12);
                 PvFloor();
             }
-            // Arcs: a dashed flicker first, then the bolt.
+            // Arcs: a warning along the floor (ZoneLook.cs), then the bolt.
             foreach (var a in s.Arcs)
             {
                 if (a.A >= s.Rods.Count || a.B >= s.Rods.Count)
                     continue;
                 V2 pa = s.Rods[a.A].Pos - new V2(0f, 32f), pb = s.Rods[a.B].Pos - new V2(0f, 32f);
                 if (a.T < a.Warn)
-                {
-                    if (Mathf.Sin(t * 50f) > -0.2f)
-                        DashedLine(pa, pb, 2f, new Rgba(0.63f, 0.82f, 1f, 0.25f + 0.35f * a.T / a.Warn));
-                }
+                    ZnWarnLine(s.Rods[a.A].Pos, s.Rods[a.B].Pos, Game.RodArcWidth * 0.5f, a.T / a.Warn, ZnLate(a.T / a.Warn), t);
                 else if (Game.ArcLiveNow(a))
                     DrawBolt(pa, pb, 4f, StormWhite, seed + a.A * 11 + a.B);
             }
@@ -109,10 +106,7 @@ namespace Arena
             if (s.CondId != 0 && game.Players.TryGetValue(s.CondId, out c) && !c.Downed)
             {
                 float k = 1f - Mathf.Clamp01(s.CondT / Game.ConductorTime);
-                Circle(c.Disp, Game.ConductorRadius, StormViolet.WithAlpha(0.05f + 0.08f * k), 48);
-                float blink = 0.6f + 0.4f * Mathf.Sin(t * (10f + 20f * k));
-                for (int i = 0; i < 24; i += 2)  // a dashed ring, turning
-                    Arc(c.Disp, Game.ConductorRadius, 3f, StormViolet.WithAlpha(blink), 4, t + MathX.Tau * i / 24f, MathX.Tau / 24f);
+                ZnWarnDisc(c.Disp, Game.ConductorRadius, k, ZnLate(k), t, 1f, 1);
                 for (int i = 0; i < 3; i++)  // sparks crawling over the marked player
                 {
                     V2 p0 = c.Disp + V2.FromAngle(t * 9f + i * 2.1f) * 16f;

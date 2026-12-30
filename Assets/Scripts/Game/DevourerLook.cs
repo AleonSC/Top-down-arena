@@ -64,8 +64,9 @@ namespace Arena
             // The inhale: a cone with air rushing into its mouth.
             if (s.InhaleT > 0f)
             {
-                Wedge(pos, Game.InhaleReach, e.Facing, Game.InhaleHalf, BileGreen.WithAlpha(0.06f + 0.04f * Mathf.Sin(t * 12f)), 20);
-                Arc(pos, Game.InhaleReach, 2f, BileGreen.WithAlpha(0.35f), 20, e.Facing - Game.InhaleHalf, 2f * Game.InhaleHalf);
+                ZnSector(pos, e.Facing, Game.InhaleHalf, e.Radius, Game.InhaleReach, 16f);
+                ZnBed(ZnHot, 1.1f, 0.05f);
+                ZnRim(3f, ZnHot.WithAlpha(0.8f));
                 for (int k = 0; k < 18; k++)
                 {
                     float a = e.Facing + (k / 17f - 0.5f) * 2f * Game.InhaleHalf * 0.9f, d = Game.InhaleReach - Fmod(t * 420f + k * 97f, Game.InhaleReach - 40f);
@@ -79,14 +80,11 @@ namespace Arena
                 for (int side = -1; side <= 1; side += 2)
                     DashedLine(pos, pos + V2.FromAngle(e.Facing + side * Game.MawHalf) * 260f, 2f, MawRed.WithAlpha(0.45f));
             }
-            // A lunge's warning line, as wide as its body.
+            // A lunge's lane, as wide as its body and out to its bite.
             if (s.Lunging && s.LungeWarn > 0f)
             {
-                V2 end = s.LungeFrom + V2.FromAngle(s.LungeAng) * s.LungeLen;
-                float blink = Fmod(t, 0.16f) < 0.08f ? 1f : 0.6f;
-                Line(s.LungeFrom, end, e.Radius * 2f, new Rgba(1f, 0.27f, 0.4f, 0.12f));
-                Line(s.LungeFrom, end, 3f, new Rgba(1f, 0.43f, 0.55f, 0.9f * blink));
-                Arc(end, Game.BiteReach * 0.6f, 2.5f, new Rgba(1f, 0.43f, 0.55f, 0.7f * blink), 16, s.LungeAng - MathX.Pi / 2f, MathX.Pi);
+                float w = ZnClock(e, s.LungeWarn, t);
+                ZnWarnLane(s.LungeFrom, V2.FromAngle(s.LungeAng), s.LungeLen + Game.BiteReach * 0.6f, e.Radius, w, ZnLate(w), t);
             }
             // Underground: a ripple of earth that stops, then marks where it will burst out.
             if (s.BurrowT > 0f)
@@ -101,9 +99,7 @@ namespace Arena
                 if (s.BurrowT >= Game.BurrowChase)
                 {
                     float k = Mathf.Clamp01((s.BurrowT - Game.BurrowChase) / (Game.BurrowTime - Game.BurrowChase));
-                    Circle(pos, Game.EruptRadius, new Rgba(1f, 0.27f, 0.4f, 0.08f + 0.15f * k), 32);
-                    Arc(pos, Game.EruptRadius, 2.5f, new Rgba(1f, 0.43f, 0.55f, 0.9f), 32);
-                    Arc(pos, Game.EruptRadius * k, 3f, new Rgba(1f, 0.43f, 0.55f, 0.9f), 32);
+                    ZnWarnDisc(pos, Game.EruptRadius, k, ZnLate(k), t, 1f, 1);
                 }
             }
             // The Jaws: the teeth show where they'll fly from, blinking, until they close.
@@ -117,7 +113,8 @@ namespace Arena
                         Circle(at, 15f, MawRed.WithAlpha(0.3f * blink), 12);
                         Tooth(at, (s.JawsAt - at).Angle, 16f);
                     }
-                Arc(s.JawsAt, 24f, 2f, MawRed.WithAlpha(0.6f), 16);
+                float w = 1f - Mathf.Clamp01(s.JawsT / Game.JawsWarn);
+                ZnWarnDisc(s.JawsAt, 24f, w, ZnLate(w), t);
             }
             // The last stand: ten teeth turning around it, with two gaps.
             if (s.Stage == DevourStage.LastStand)
@@ -159,8 +156,7 @@ namespace Arena
             {
                 float k = Mathf.Clamp01(pt.Age / Mathf.Max(0.01f, pt.Warn));
                 Circle(pt.Pos, r * (0.4f + 0.6f * k), new Rgba(0f, 0f, 0f, 0.2f + 0.25f * k), 24);
-                for (int i = 0; i < 16; i += 2)  // a dashed rim
-                    Arc(pt.Pos, r, 2f, BileGreen.WithAlpha(0.7f), 3, MathX.Tau * i / 16f, MathX.Tau / 16f);
+                ZnWarnDisc(pt.Pos, r, k, ZnLate(k), t);
                 if (DvLobbed)
                     return;  // (the 3D view: over from its mouth, DrawDevourerAir)
                 V2 glob = pt.Pos - new V2(0f, (1f - k) * 260f);
