@@ -42,7 +42,7 @@ namespace Arena
         }
         readonly System.Collections.Generic.Dictionary<int, SdBody> sdBodies = new System.Collections.Generic.Dictionary<int, SdBody>();
         SdPose sdPose;      // the one being drawn
-        bool scClip;        // the Scattergun's or the Burst SMG's own moves have it (ScatterMoves.cs, SmgMoves.cs)
+        bool scClip;        // the Scattergun's, the Grenade Launcher's or the Burst SMG's own moves have it (ScatterMoves.cs, NadeMoves.cs, SmgMoves.cs)
         bool sdFoam;        // Hazard Foam's sprayer in its hands, in place of its gun
         bool sdOn, sdGun;   // the figure being drawn has one; its gun lies as the pose says
         float sdOpen;       // loading: the Double Barrel's barrels, broken open (radians); how far the Grenade Launcher's drum is out
@@ -122,7 +122,7 @@ namespace Arena
                 case WeaponId.DoubleBarrel: return 1.15f;
                 case WeaponId.Railgun: return 0.5f + 0.8f * mRailShotC;
                 case WeaponId.Revolver: return 0.9f;
-                case WeaponId.GrenadeLauncher: return 0.7f;
+                case WeaponId.GrenadeLauncher: return 0.6f;
                 case WeaponId.RiotRepeater: return 0.34f;
                 case WeaponId.BurstSmg: return scClip ? 0f : 0.2f;  // (the clip's kick is its own: SgPose)
             }
@@ -363,7 +363,7 @@ namespace Arena
             sdMoveNow = act >= 0f ? b.Move : null; sdMoveT = act;
             float when = 0f;
             bool smg = id == WeaponId.BurstSmg;
-            var clip = foam || act >= 0f ? null : smg ? SgClipOf(p, out when) : ScClipOf(p, out when);  // Stitch or Mag Dump (SmgMoves.cs), Slamfire or Skeet (ScatterMoves.cs)
+            var clip = foam || act >= 0f ? null : smg ? SgClipOf(p, out when) : ScClipOf(p, out when) ?? NmClipOf(p, out when);  // Stitch or Mag Dump (SmgMoves.cs), Slamfire or Skeet (ScatterMoves.cs), Skipping Stones or Danger Close (NadeMoves.cs)
             scClip = clip != null;
             if (smg)
                 SgStand(p, scClip);
@@ -402,7 +402,7 @@ namespace Arena
             if (pair)
                 TpMoves(p, b, ref q, up, run, act);  // (TwinPistols3D.cs)
             // the kick, all of it thrown back; the gun turns about its butt
-            float tip = !foam && id == WeaponId.GrenadeLauncher && load < 0f && up ? GlTiltUp(p) * 0.6f : 0f, stock = SdStock(id) * SdK;
+            float tip = 0f, stock = SdStock(id) * SdK;
             if (shot >= 0f && shot < 1f && !mech && !foam && !pair)
             {
                 float k = (shot < 0.025f ? shot / 0.025f : Mathf.Exp(-(shot - 0.025f) * 7.5f)) * SdHard(p);

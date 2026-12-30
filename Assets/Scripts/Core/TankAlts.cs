@@ -87,7 +87,6 @@ namespace Arena
         {
             foreach (var p in Players.Values)
             {
-                p.GasCd = Math.Max(0f, p.GasCd - dt);
                 LoadScattergun(p, dt);  // (Scattergun.cs)
             }
             List<Zone> burst = null;

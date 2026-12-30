@@ -496,6 +496,7 @@ namespace Arena
             DqDraw(glow);  // (the Double Barrel's: DoubleBarrelMoves.cs)
             OaDraw(glow);  // (Out of Ammo's: AmmoMoves.cs)
             ScDraw(glow);  // (the Scattergun's: ScatterMoves.cs)
+            NmDraw(glow);  // (the Grenade Launcher's: NadeMoves.cs)
             BpDraw(glow);  // (the Tank Soldier's Barrier: BarrierPlates.cs)
             BkDraw(glow);  // (the Bulwark Barrier's: BulwarkMoves.cs)
             KsFx(glow);  // (the Kusarigama's: KusariMoves.cs)

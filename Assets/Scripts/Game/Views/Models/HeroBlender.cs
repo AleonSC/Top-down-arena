@@ -152,7 +152,7 @@ namespace Arena
                     foot = Vector3.Lerp(foot, KtV(cm.Now, s > 0 ? KtFootR : KtFootL) + V3(0f, 0f, 3.7f), cmFeet);
                     toes = Mathf.Lerp(toes, s * WalkMotion.Splay, cmFeet); heel *= 1f - cmFeet;
                 }
-                if (sdOn && scFeet > 0f)  // (Slamfire's and Skeet's: ScatterMoves.cs)
+                if (sdOn && scFeet > 0f)  // (Slamfire's and Skeet's: ScatterMoves.cs; the Grenade Launcher's: NadeMoves.cs)
                 {
                     foot = Vector3.Lerp(foot, (s > 0 ? scFootR : scFootL) + V3(0f, 0f, 3.7f), scFeet * (1f - amt)); heel *= 1f - scFeet * (1f - amt);
                 }

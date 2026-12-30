@@ -36,7 +36,7 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 | Slug Breacher | Tank | 0.85 s | 38 | 900 x 0.55 s | - | 0 | Primary Fire: One heavy slug that blows through enemies, stunning and shoving them. |
 | Flak Cannon | Tank | 0.8 s | 26 | 508 x 0.13 s | - | 96 | Primary Fire: Skip Shot. The shell skims the floor and bursts at every skip, destroying enemy bullets.  Alternative Fire: Fire for Effect. Stand the gun up and drop three shells down it: they land at your cursor a second later. |
 | Riot Repeater | Tank | 0.6 s | 36 | 640 x 0.75 s | - | 61 | Primary Fire: Rubber balls that bounce to two more enemies. Whoever they hit shoots slower.  Alternative Fire: Load a beanbag that sends an enemy flying into the others. |
-| Grenade Launcher | Tank | 0.42 s | 44 | 900 x 0.42 s | - | 65 | Primary Fire: Lob a drum of grenades that burst where they land.  Alternative Fire: Swap to smoke that slows enemies and stops them attacking. |
+| Grenade Launcher | Tank | 0.5 s | 40 | 900 x 0.42 s | - | 59 | Primary Fire: Skip a grenade along the floor. It goes off at every touch; the last one throws them up.  Alternative Fire: Danger Close. Fire six straight up; they land on your cursor. |
 | Defib Cannon | Healer | 0.9 s | 26 | 700 x 0.8 s | - | 0 | Primary Fire: Shocks that stun enemies and heal allies they pass. Every 5th is a full charge: twice as hard, and it stands up a downed ally it touches. |
 | Nano Sprayer | Healer | 0.12 s | 2.2 | - | 170 | 0 | Primary Fire: A mist of nanites that heals allies in it and corrodes enemies. |
 | Repulsion Cannon | Healer | 0.7 s | 9 | - | 240 | 13 | Primary Fire: Blasts enemies away in a cone and knocks health orbs loose.  Alternative Fire: Hold to pull enemies in. |

@@ -170,6 +170,7 @@ namespace Arena
             d[(int)FxKind.FlakBurst] = (fx, f, t) => { if (!In3D) DrawFlakBlast(fx, Mathf.Clamp01(fx.T / 0.3f)); };  // TankGunLooks.cs (3D: FlakMoves.cs)
             d[(int)FxKind.SmgPop] = (fx, f, t) => { };  // over the arena: DrawSmgMoves (Views/Models/SmgMoves.cs)
             d[(int)FxKind.ScatterSlam] = (fx, f, t) => { };  // drawn with the moves (Views/Models/ScatterMoves.cs: ScDraw)
+            d[(int)FxKind.NadeBlast] = (fx, f, t) => { if (!In3D) DrawGlBlast(fx, f); };  // GrenadeLauncherLook.cs (3D: Views/Models/NadeMoves.cs)
             d[(int)FxKind.JuggShard] = (fx, f, t) => DrawJuggShardFx(fx);  // JuggernautLook.cs
             d[(int)FxKind.BossBeam] = (fx, f, t) => DrawBossBeamFx(fx);  // BossBeamLook.cs
             d[(int)FxKind.RedWarn] = (fx, f, t) => DrawRedWarnFx(fx);  // RedVolleyLook.cs

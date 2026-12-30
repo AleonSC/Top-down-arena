@@ -5,6 +5,7 @@ One line per bump, newest first. When you bump `Session.ProtocolVersion`, add yo
 Before bumping, `git fetch origin main` and take main's number + 1, so two sessions don't ship the same number.
 New ids and cards need no bump (Session.IdsHash covers them): only a change to what is read or written does.
 
+- 655: the Grenade Launcher's rework (Core/GrenadeLauncher.cs): a player's `GlMode`, `GlSmokeUsed`, `GlSwap` and `GlCharge` are gone; `GlRainCd` (float) comes after `GlReload`.
 - 654: the Flak Cannon's Fire for Effect (Core/FlakCannon.cs): after `BagT`, a player's `FfeT` (float).
 - 653: the Barrier's Payback (Core/Barrier.cs): after `BarrierFrac`, a player has `BarrierHeat` (float).
 - 652: the Burst SMG's Stitch and Mag Dump (Core/BurstSmg.cs, Core/MagDump.cs): a player's part of it is `SmgBurst`, `SmgSeq` (bytes), `MagT`, `MagCd` (floats) and `MagGrab` (int); the mode and `SmgShot` are gone.

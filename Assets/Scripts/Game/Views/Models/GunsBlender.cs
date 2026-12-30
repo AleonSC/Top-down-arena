@@ -66,9 +66,8 @@ namespace Arena
                     break;
                 case WeaponId.GrenadeLauncher:
                 {
-                    float up = sdGun ? 0f : GlTiltUp(p), slope = Mathf.Tan(up), out1 = sdGun ? sdOpen : 0f;  // (loading: the drum swung out to its left)
-                    Vector3 drum = S3Tilt(new Vector3(7.5f, 0f, 2f), up);
-                    GnPut("GrenadeLauncher", 0f, 0f, 0f, 0f, 1f, slope); GnPut("GrenadeDrum", drum.x, -5f * out1, drum.z - 1.5f * out1, spin + t * 0.4f + 5f * out1, 1f, slope);
+                    float out1 = sdGun ? sdOpen : 0f;  // (loading: the drum swung out to its left)
+                    GnPut("GrenadeLauncher"); GnPut("GrenadeDrum", 7.5f, -5f * out1, 2f - 1.5f * out1, spin + t * 0.4f + 5f * out1);
                     break;
                 }
                 case WeaponId.RepulsionCannon:

@@ -395,9 +395,14 @@ namespace Arena
                 IncendiaryBurst(b);  // an Incendiary gadget (Gadgets.cs)
                 return;
             }
+            if (b.GlSkip > 0)
+            {
+                GlSkipLast(b);  // the Grenade Launcher's (GrenadeLauncher.cs)
+                return;
+            }
             if (b.GlNade)
             {
-                GlBlast(b);  // the Grenade Launcher's HE (GrenadeLauncher.cs)
+                GlBlast(b);  // a Grenade gadget's (GrenadeLauncher.cs)
                 return;
             }
             foreach (var e in FoesInCircle(b.Pos, b.Splash, by: b.Owner))

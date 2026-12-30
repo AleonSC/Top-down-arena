@@ -30,7 +30,7 @@ namespace Arena
         {
             switch (w)
             {
-                case WeaponId.BulwarkBarrier: case WeaponId.BurstSmg: case WeaponId.DoubleBarrel: case WeaponId.FlakCannon: case WeaponId.Kusarigama: case WeaponId.OutOfAmmo:
+                case WeaponId.BulwarkBarrier: case WeaponId.BurstSmg: case WeaponId.DoubleBarrel: case WeaponId.FlakCannon: case WeaponId.GrenadeLauncher: case WeaponId.Kusarigama: case WeaponId.OutOfAmmo:
                 case WeaponId.RadiantOrb: case WeaponId.RiotRepeater: case WeaponId.Scattergun: case WeaponId.TwinRifle:
                     return true;
             }
@@ -237,6 +237,10 @@ namespace Arena
                     if (me.Pos.DistanceTo(fx.Pos) < 40f)
                         ClipBlow(0.11f, 10f);  // the Mincer flung open
                     return;
+                case FxKind.NadeBlast:
+                    if ((int)fx.Pos2.X == game.MyId)
+                        NadeBlow((int)fx.Pos2.Y);
+                    return;
                 case FxKind.DragonBreath:
                     if ((int)fx.Radius == game.MyId)
                     {
@@ -319,6 +323,26 @@ namespace Arena
                 ClipBlow(0.11f, 9f);
             else
                 ClipHold(num == Game.ScatBlasts ? 0.11f : 0.02f);
+        }
+
+        const float NadePushPx = 6f, NadePushTime = 0.3f;
+
+        /// How hard the Grenade Launcher kicks: a grenade swung out low, or straight `up`.
+        static float NadeKick(bool up) => up ? 0.9f : 1.1f;
+
+        /// Your own Grenade Launcher: a shot. The view is thrown back.
+        void NadeShot(V2 dir, bool up) => Recoil(dir * -1f, NadePushPx * NadeKick(up), NadePushTime, true);
+
+        /// ... and one going off (Game.NadeSkip, ...).
+        void NadeBlow(int kind)
+        {
+            switch (kind)
+            {
+                case Game.NadeSkip: ClipBlow(0.012f, 3f, 0.3f); break;
+                case Game.NadeLast: ClipBlow(0.012f, 5f, 0.3f); break;
+                case Game.NadeRain: ClipBlow(0.012f, 4f, 0.3f); break;
+                case Game.NadeRainLast: ClipBlow(0.08f, 12f, 0.3f); break;
+            }
         }
 
         /// Your own Flak Cannon: a shell out along `dir` (`skip`), or one of Fire for Effect's up.

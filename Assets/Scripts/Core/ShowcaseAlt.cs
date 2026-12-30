@@ -148,7 +148,7 @@ namespace Arena
             // --- Fourth weapons ---
             { WeaponId.ArcKnuckles, (g, me, t, dt) => Tap(t, dt, 4.5f, 1.5f) },     // Chain Fist (4 s cooldown)
             { WeaponId.Stonespear, (g, me, t, dt) => Primed(t, dt, 4f, 2f, () => { if (me.SsMask == 0) { int n = g.SsSideCount(me); me.SsSide = n; me.SsMask = (1 << (2 * n)) - 1; me.SsAge = 0f; } }) },          // the spear volley
-            { WeaponId.GrenadeLauncher, (g, me, t, dt) => Tap(t, dt, 8f, 1.5f) || Tap(t, dt, 8f, 5.5f) },  // the drum: smoke, then back to HE
+            { WeaponId.GrenadeLauncher, (g, me, t, dt) => Tap(t, dt, 10f, 3f) },  // Danger Close
             { WeaponId.HiveCenser, (g, me, t, dt) => Tap(t, dt, HiveEvery, HiveAt) },       // Hive Call (6 s cooldown)
             { WeaponId.HeartFlail, (g, me, t, dt) => me.HfMode == Game.HfRoot ? me.HfT > 1.5f && me.HfT < 1.5f + dt * 2f : me.HfCd <= 0f && Tap(t, dt, 6f, 2f) },  // Open Heart (12 s cooldown: the key waits for it), then the Rupture
             { WeaponId.StaticShock, (g, me, t, dt) => Tap(t, dt, 5.5f, 1.5f) },

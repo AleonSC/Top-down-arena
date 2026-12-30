@@ -1819,8 +1819,8 @@ static partial class Shot {
       foreach (var q in gm.Players.Values) q.Disp = q.Pos;
     }
     // GRENADE=<s>: the Tank Soldier's Grenade Launcher (Core/GrenadeLauncher.cs, Game/GrenadeLauncherLook.cs) that long into a fight: a pack of
-    // grunts and a brute GLAT px ahead (default 250), fire held (HE; the drum empties at 2.5 s and reloads). GLSMOKE=1: Alt at 0.1 s (the smoke drum),
-    // then fire held from 0.75 s (three canisters); GLSWAP=1: Alt at 0.1 s and nothing else; GLIDLE=1: not firing; GLONE=1: one shot only.
+    // grunts and a brute GLAT px ahead (default 250), fire held (the drum empties at 2.5 s and reloads). GLSMOKE=1: Danger Close at 0.3 s,
+    // then fire held from 0.9 s; GLSWAP=1: Danger Close at 0.3 s and nothing else; GLIDLE=1: not firing; GLONE=1: one shot only.
     if (Environment.GetEnvironmentVariable("GRENADE") != null) {
       var ci = System.Globalization.CultureInfo.InvariantCulture;
       var gm = host.Game; gm.Bot = false; gm.Bullets.Clear(); gm.Effects.Clear(); gm.Enemies.Clear(); gm.Zones.Clear();

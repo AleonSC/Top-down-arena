@@ -484,7 +484,7 @@ namespace Arena
             DrawBloodbathOver(t);  // enemies wading in a Bloodbath: tinted, bleeding drops (BloodbathLook.cs)
             EfEnd();
             DrawHiveOver(t);  // the Hive Censer: wrapped enemies darkened, plain insects (HiveCenserLook.cs)
-            DrawGlSmokeOver(t);  // the Grenade Launcher's clouds over the enemies, jammed ones greyed (GrenadeLauncherLook.cs)
+            DrawGlSmokeOver(t);  // smoke clouds over the enemies, jammed ones greyed (GrenadeLauncherLook.cs)
             DrawWardenOver(t);  // the Warden blinded or stunned (WardenLook.cs)
             EfAir();
             DrawVeinBeams(t);  // HemomancerLook.cs

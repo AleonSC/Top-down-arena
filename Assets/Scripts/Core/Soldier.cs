@@ -44,9 +44,9 @@ namespace Arena
             new WeaponDef { Id = WeaponId.RiotRepeater, Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireRiot(p, aim, muzzle, dmg), BotAlt = RiotRepeaterBotAlt, Kit = Kit.Soldier, Role = Role.Tank, Choice = 2, Speed = 640f, Life = 0.75f, Damage = 36f, ExtraDesc = "+1 rubber ball right behind the first, then a longer pause", Name = "Riot Repeater", FireInterval = 0.6f,
                 Desc = "Primary Fire: Rubber balls that bounce to two more enemies. Whoever they hit shoots slower.\n\nAlternative Fire: Load a beanbag that sends an enemy flying into the others.",
                 Sound = Sfx.RiotBall },
-            new WeaponDef { Id = WeaponId.GrenadeLauncher, Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.LaunchGrenade(p, aim, dmg, extra), BotAlt = GrenadeLauncherBotAlt, Kit = Kit.Soldier, Role = Role.Tank, Choice = 3, Speed = 900f, Life = 0.42f, Damage = 44f, BotRange = 340f, ExtraDesc = "+1 grenade a shot, fanned out", Name = "Grenade Launcher", FireInterval = 0.42f,
-                Desc = "Primary Fire: Lob a drum of grenades that burst where they land.\n\nAlternative Fire: Swap to smoke that slows enemies and stops them attacking.",
-                Sound = Sfx.GrenadeThump, AreaDesc = "blasts and clouds 25% wider" },
+            new WeaponDef { Id = WeaponId.GrenadeLauncher, Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.LaunchGrenade(p, aim, dmg, extra), BotAlt = GrenadeLauncherBotAlt, Kit = Kit.Soldier, Role = Role.Tank, Choice = 3, Speed = 900f, Life = 0.42f, Damage = 40f, BotRange = 340f, ExtraDesc = "+1 grenade a shot, fanned out", Name = "Grenade Launcher", FireInterval = Game.GlGap,
+                Desc = "Primary Fire: Skip a grenade along the floor. It goes off at every touch; the last one throws them up.\n\nAlternative Fire: Danger Close. Fire six straight up; they land on your cursor.",
+                Sound = Sfx.GrenadeThump, AreaDesc = "blasts 25% wider" },
             // Healer
             new WeaponDef { Id = WeaponId.RepulsionCannon, Cone = true, Fire = (g, p, aim, dir, muzzle, dmg, extra) => g.FireRepulsion(p, aim, dmg, extra), Range = (g, p, w, x) => p.Def.BodyR + w.Reach * AreaMult(p) * PierceReach(p), BotAlt = RepulsionCannonBotAlt, BotAltHold = true, Kit = Kit.Soldier, Role = Role.Healer, Choice = 0, Damage = 9f, Reach = 240f, ExtraDesc = "+20° wider blast, +2 damage and a harder push", Name = "Repulsion Cannon", FireInterval = 0.7f,
                 Desc = "Primary Fire: Blasts enemies away in a cone and knocks health orbs loose.\n\nAlternative Fire: Hold to pull enemies in.",
@@ -128,8 +128,8 @@ namespace Arena
                 Apply = s => { s.SmgBurstBonus += 2; s.SmgPaceMult /= 1.2f; } },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.DoubleBarrel }, MaxStacks = 2, Name = "Quick Loader", Desc = "The Double Barrel reloads 25% faster, and its pellets keep full damage 30% farther",
                 Apply = s => { s.DbReloadMult *= 0.75f; s.DbFullMult += 0.3f; } },
-            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.GrenadeLauncher }, MaxStacks = 2, Name = "Heavy Drum", Desc = "The Grenade Launcher holds 2 more HE grenades a drum, and its smoke clouds are 20% bigger",
-                Apply = s => { s.GlDrumBonus += 2; s.GlCloudMult += 0.2f; } },
+            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.GrenadeLauncher }, MaxStacks = 2, Name = "Heavy Drum", Desc = "The Grenade Launcher holds 2 more grenades a drum, and Danger Close is 20% wider",
+                Apply = s => { s.GlDrumBonus += 2; s.GlRainMult += 0.2f; } },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.OutOfAmmo }, MaxStacks = 2, Name = "Gun Kata", Desc = "Out of Ammo's rifle arms swat bullets 25% farther out and recover 30% faster",
                 Apply = s => { s.SwatReachMult += 0.25f; s.SwatCdMult *= 0.7f; } },
         };

@@ -3,16 +3,16 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Tank Soldier's Grenade Launcher with Visual effects on (Docs/Mockups/grenade-launcher.html). Drawing only: the drums,
-    /// rounds and clouds are Core/GrenadeLauncher.cs. With the effects off a plain model draws and nothing else here runs.
-    ///   The model: stock, receiver, a slotted barrel that glows after shots, and the revolving drum on top (its colour band amber
-    ///   for HE, teal for smoke; each loaded chamber shows its round). A shot kicks it back, snaps your camera back, kicks up a backblast of dust and vents smoke from the barrel (no flash)
-    ///   and indexes the drum one chamber. Alt (Player.GlSwap) spins the drum out sideways and slides the other in with a clack and a
-    ///   label over you; the reload (Player.GlReload) swings the drum out, spills the hulls and clicks rounds back in one by one.
-    ///   HE grenades fly on an arc over their shadow, spinning, with a smoke trail, hop once and burst (a flash, two shockwave rings,
-    ///   fireballs, smoke, sparks, debris, embers and a scorch). Smoke canisters arc in, bounce twice, vent from both ends and open
-    ///   into a churning teal-grey cloud with a dashed edge; regular enemies in it are greyed with a jammed-gun icon and coughs, and
-    ///   bosses get a SLOWED tag. Behind your own player: the drum's rounds and the smoke canisters, the next one ringed as it refills.
+    /// The Tank Soldier's Grenade Launcher with Visual effects on (Docs/Mockups/grenade-launcher.html). Drawing only: the drum, the
+    /// rounds and the clouds are Core/GrenadeLauncher.cs; in the 3D view its moves, its own grenades and their blasts are
+    /// Views/Models/NadeMoves.cs. With the effects off a plain model draws and nothing else here runs.
+    ///   The model: stock, receiver, a slotted barrel that glows after shots, and the revolving drum on top (each loaded chamber shows
+    ///   its round). A shot throws your camera back and indexes the drum one chamber; the reload (Player.GlReload) swings the drum
+    ///   out, spills the hulls and clicks rounds back in one by one.
+    ///   The Grenade gadget's fly on an arc over their shadow, spinning, with a smoke trail, hop once and burst (a flash, two shockwave
+    ///   rings, fireballs, smoke, sparks, debris, embers and a scorch). The Smoke Bomb gadget's canisters arc in, bounce twice, vent from
+    ///   both ends and open into a churning teal-grey cloud with a dashed edge; regular enemies in it are greyed with a jammed-gun icon
+    ///   and coughs, and bosses get a SLOWED tag. Behind your own player: the drum's rounds, and Danger Close, ringed as it comes back.
     public partial class ArenaApp
     {
         const byte PGlFire = 18, PGlPuff = 19;  // particle kinds (Juice.cs draws them through DrawGlPart)
@@ -21,16 +21,15 @@ namespace Arena
         static readonly Rgba GlStock = Hx(0x3b4234), GlPad = Hx(0x1d2119), GlRecv = Hx(0x4a5240), GlGroove = Hx(0x2a2f25),
             GlBarLight = Hx(0x86907c), GlBarMid = Hx(0x4b5446), GlBarDark = Hx(0x262b22), GlSlot = new Rgba(0.06f, 0.07f, 0.05f, 0.85f),
             GlRingCol = Hx(0x22271e), GlGrip = Hx(0x2e3428), GlAmber = Hx(0xe2a23c), GlTeal = Hx(0x4fd0b8), GlDrumCol = Hx(0x565f4b),
-            GlHole = Hx(0x0b0d0a), GlHeBody = Hx(0x5d6a3a), GlHeTip = Hx(0xe0562f), GlSmBody = Hx(0x7b888c), GlBrass = Hx(0xc9a24a),
-            GlBrassD = Hx(0x3a2c10), GlHeLabel = Hx(0xf0a640), GlSmLabel = Hx(0x5fd3bd), GlCanLight = Hx(0xa8b4b7), GlCanMid = Hx(0x6d7a7e),
+            GlHole = Hx(0x0b0d0a), GlHeBody = Hx(0x5d6a3a), GlHeTip = Hx(0xe0562f), GlBrass = Hx(0xc9a24a),
+            GlBrassD = Hx(0x3a2c10), GlHeLabel = Hx(0xf0a640), GlCanLight = Hx(0xa8b4b7), GlCanMid = Hx(0x6d7a7e),
             GlCanDark = Hx(0x3e4749), GlCanEnd = Hx(0x2b3133), GlShadow = new Rgba(0f, 0f, 0f, 0.42f),
-            GlBackblast = new Rgba(0.62f, 0.55f, 0.43f), GlVent = new Rgba(0.59f, 0.59f, 0.55f), GlVentTeal = new Rgba(0.59f, 0.78f, 0.76f);
-        const float GlRecoilPx = 14f, GlRecoilShake = 0.08f;  // the shot's camera snap (world px) and rumble
+            GlBackblast = new Rgba(0.62f, 0.55f, 0.43f), GlVent = new Rgba(0.59f, 0.59f, 0.55f);
 
         class GlSeen
         {
             public int Shot = -1;
-            public float ShotAt = -99f, Heat, Drum, DrumTo, Swap = -1f, Reload = -1f;
+            public float ShotAt = -99f, Heat, Drum, DrumTo, Reload = -1f;
             public V2 Muzzle, DrumAt;
         }
 
@@ -57,46 +56,33 @@ namespace Arena
         // --- the pose ---------------------------------------------------------------------------------------------------
 
         // what the model reads while it draws (GlPose)
-        float mGlKick, mGlHeat, mGlDrum, mGlDy, mGlSpin, mGlA = 1f, mGlTilt;
-        int mGlMode, mGlLoaded, mGlChambers, mGlFront;
+        float mGlKick, mGlHeat, mGlDrum, mGlDy, mGlSpin, mGlTilt;
+        int mGlLoaded, mGlChambers, mGlFront;
 
         static float GlSmooth(float x) { x = Mathf.Clamp01(x); return x * x * (3f - 2f * x); }
         static float GlEaseOut(float x) { x = Mathf.Clamp01(x); return 1f - (1f - x) * (1f - x) * (1f - x); }
 
-        /// Where along the swap (0..1) and reload (0..1) a launcher is; -1 when not.
-        static float GlSwapAt(Player p) => p.GlSwap > 0f ? 1f - p.GlSwap / Game.GlSwapTime : -1f;
+        /// Where along the reload (0..1) a launcher is; -1 when not.
         static float GlReloadAt(Player p) => p.GlReload > 0f ? Mathf.Clamp01(1f - p.GlReload / Game.GlReloadTime) : -1f;
 
-        /// The drum being drawn: the old one until the swap is GlSwapFlip through.
-        static int GlDrawnMode(Player p) { float s = GlSwapAt(p); return s >= 0f && s < Game.GlSwapFlip ? 1 - p.GlMode : p.GlMode; }
-
-        static int GlChambersOf(Player p, int mode) => mode == 0 ? Game.GlDrumOf(p) : 6;
-
-        /// The model's pose for the player being drawn (the mockup's drumPose): the drum sliding out and in, spinning, the gun tilting.
+        /// The model's pose for the player being drawn (the mockup's drumPose): the drum out and spinning, the gun tilting.
         void GlPose(Player p)
         {
             var s = GlOf(p.Id);
             float age = juiceClock - s.ShotAt;
             mGlKick = age >= 0f ? Mathf.Exp(-11f * age) : 0f;
             mGlHeat = s.Heat;
-            mGlMode = GlDrawnMode(p);
-            mGlChambers = GlChambersOf(p, mGlMode);
-            float sw = GlSwapAt(p), rl = mGlMode == 0 && sw < 0f ? GlReloadAt(p) : -1f;
-            mGlDy = mGlSpin = mGlTilt = 0f; mGlA = 1f;
-            if (sw >= 0f)
-            {
-                if (sw < Game.GlSwapFlip) { float k = GlSmooth(sw / Game.GlSwapFlip); mGlDy = k * 24f; mGlSpin = k * MathX.Tau * 0.9f; mGlA = 1f - k * 0.7f; mGlTilt = -k * 0.18f; }
-                else if (sw < 0.8f) { float k = GlEaseOut((sw - Game.GlSwapFlip) / (0.8f - Game.GlSwapFlip)); mGlDy = -24f * (1f - k); mGlSpin = -(1f - k) * MathX.Tau * 0.7f; mGlA = 0.3f + 0.7f * k; mGlTilt = -0.18f * (1f - k); }
-                else { float k = (sw - 0.8f) / 0.2f; mGlDy = -Mathf.Sin(k * MathX.Pi) * 2.5f; mGlTilt = Mathf.Sin(k * MathX.Pi) * 0.04f; }
-            }
-            else if (rl >= 0f)
+            mGlChambers = Game.GlDrumOf(p);
+            float rl = GlReloadAt(p);
+            mGlDy = mGlSpin = mGlTilt = 0f;
+            if (rl >= 0f)
             {
                 float o = rl < 0.88f ? GlSmooth(rl / 0.18f) : 1f - GlEaseOut((rl - 0.88f) / 0.12f);
                 mGlDy = o * 14f; mGlTilt = o * 0.22f;
                 if (rl > 0.18f && rl < 0.42f) mGlSpin = GlSmooth((rl - 0.18f) / 0.24f) * MathX.Tau * 1.5f;
             }
             mGlLoaded = rl >= 0f ? Mathf.FloorToInt(Mathf.Clamp01((rl - 0.45f) / 0.4f) * mGlChambers)
-                : mGlMode == 0 ? Mathf.Max(0, Game.GlDrumOf(p) - p.GlUsed) : Mathf.Max(0, Game.GlSmokeMax - p.GlSmokeUsed);
+                : Mathf.Max(0, Game.GlDrumOf(p) - p.GlUsed);
             float step = MathX.Tau / mGlChambers;
             mGlFront = ((Mathf.RoundToInt(-s.DrumTo / step) % mGlChambers) + mGlChambers) % mGlChambers;
             mGlDrum = s.Drum;
@@ -104,12 +90,6 @@ namespace Arena
 
         /// The model's kick (CharacterModels.cs slides both hands back by it).
         float GlKick(Player p) => Juicy ? 7f * GlU * Mathf.Exp(-11f * Mathf.Max(0f, juiceClock - GlOf(p.Id).ShotAt)) : 0f;
-
-        const float GlRaise = 0.32f, GlRaiseHold = 0.12f, GlRaiseEase = 0.35f;  // the 3D gun's muzzle lifts this far (radians) as it fires, stays, comes down
-
-        /// How far the 3D gun is tilted up now, to lob its grenade (Soldier3D.cs); `firing`: as a shot leaves it.
-        float GlTiltUp(Player p, bool firing = false) => !Juicy || !HeroBlender ? 0f
-            : firing ? GlRaise : GlRaise * (1f - GlSmooth((juiceClock - GlOf(p.Id).ShotAt - GlRaiseHold) / GlRaiseEase));
 
         /// The front hand on the foregrip, following the gun's tilt (CharacterModels.cs, hold 1).
         void GlFrontHand(Player p, float wk, float rhx, float rhy, ref float lhx, ref float lhy)
@@ -190,10 +170,10 @@ namespace Arena
         }
 
         /// A round seen end-on in its chamber (the mockup's drawRound).
-        void GlRound(float x, float y, float r, int mode)
+        void GlRound(float x, float y, float r)
         {
-            GlCirc(x, y, r, mode == 0 ? GlHeBody : GlSmBody, 10);
-            GlCirc(x, y, r * 0.55f, mode == 0 ? GlHeTip : GlTeal, 8);
+            GlCirc(x, y, r, GlHeBody, 10);
+            GlCirc(x, y, r * 0.55f, GlHeTip, 8);
             GlCirc(x - r * 0.3f, y - r * 0.3f, r * 0.25f, new Rgba(1f, 1f, 1f, 0.35f), 6);
         }
 
@@ -232,12 +212,10 @@ namespace Arena
             GlRR(34f, -10f, 6f, 5f, 1.5f, GlGrip);                       // foregrip
             GlRR(19f, -7.6f, 7f, 2f, 0.3f, GlRingCol); GlRR(24.6f, -7.6f, 1.2f, 2f, 0.2f, GlAmber);  // the flip-up sight
             // the drum
-            float keepA = mAlpha;
-            mAlpha *= mGlA;
             float dx = 15f, dy = mGlDy;
             GlShadowCirc(dx, dy, 10.5f, 2.5f + Mathf.Abs(dy) * 0.15f);
             GlCirc(dx, dy, 10.5f, GlDrumCol, 22);
-            GlCircRing(dx, dy, 10.2f, 1.6f, mGlMode == 0 ? GlAmber : GlTeal);
+            GlCircRing(dx, dy, 10.2f, 1.6f, GlAmber);
             float rot = mGlDrum + mGlSpin, step = MathX.Tau / mGlChambers;
             for (int i = 0; i < mGlChambers; i++)  // flutes between the chambers
             {
@@ -250,10 +228,9 @@ namespace Arena
                 float a = rot + i * step, x = dx + Mathf.Cos(a) * cd, y = dy + Mathf.Sin(a) * cd;
                 GlCirc(x, y, cr, GlHole, 10);
                 if (((i - mGlFront + mGlChambers) % mGlChambers) < mGlLoaded)
-                    GlRound(x, y, cr * 0.88f, mGlMode);
+                    GlRound(x, y, cr * 0.88f);
             }
             GlCirc(dx, dy, 1.8f, GlBrass, 10); GlCirc(dx, dy, 0.7f, GlBrassD, 6);
-            mAlpha = keepA;
             var s = GlOf(p.Id);
             float mx, my, ux, uy;
             GlXY(54f, 0f, out mx, out my);
@@ -277,7 +254,7 @@ namespace Arena
             GlCirc(15f, 0f, 10.5f, GlDrumCol, 18); GlCirc(15f, 0f, 3f, GlAmber, 10);
         }
 
-        // --- each frame: shots, the swap, the reload, the trails ----------------------------------------------------------
+        // --- each frame: shots, the reload, the trails ----------------------------------------------------------
 
         void UpdateGrenadeLauncherLooks(float dt)
         {
@@ -294,32 +271,16 @@ namespace Arena
                     continue;
                 var s = GlOf(p.Id);
                 V2.Axes(p.Aim, out V2 dir, out V2 side);
-                int mode = GlDrawnMode(p), n = GlChambersOf(p, mode);
+                int n = Game.GlDrumOf(p);
                 if (s.Shot < 0)
                     s.Shot = p.GlShot;
                 if (p.GlShot != s.Shot)
                 {
                     s.Shot = p.GlShot;
-                    s.ShotAt = juiceClock;
-                    s.Heat = Mathf.Min(1f, s.Heat + 0.45f);
-                    s.DrumTo -= MathX.Tau / n;
-                    OnGlShot(p, s, p.GlMode == 1);
+                    GlShotGone(p, s, false);
                 }
                 s.Heat *= Mathf.Exp(-1.6f * dt);
                 s.Drum += (s.DrumTo - s.Drum) * Mathf.Min(1f, dt * 20f);
-                float sw = GlSwapAt(p);
-                if (sw >= Game.GlSwapFlip && s.Swap < Game.GlSwapFlip)  // the new drum's name over you
-                    glTexts.Add(new GlText { Pos = p.Disp + new V2(0f, -34f), Text = p.GlMode == 0 ? "HE ROUNDS" : "SMOKE ROUNDS", Col = p.GlMode == 0 ? GlHeLabel : GlSmLabel, Life = 1.1f, Big = true });
-                if (sw >= 0.8f && s.Swap < 0.8f)  // it clacks home
-                {
-                    V2 at = DrumOrNear(p, s);
-                    Ring(at, 22f, 0.3f, p.GlMode == 0 ? GlHeLabel : GlSmLabel);
-                    Sparks(at, new Rgba(1f, 0.9f, 0.7f), 6, 140f, 0.18f, 1.2f);
-                    Shake(0.05f);
-                }
-                if (sw < 0f && s.Swap >= 0f)
-                    s.DrumTo = s.Drum = Mathf.Round(s.DrumTo / (MathX.Tau / n)) * (MathX.Tau / n);
-                s.Swap = sw;
                 float rl = GlReloadAt(p);
                 if (rl >= 0.25f && s.Reload < 0.25f)  // the hulls spill out of the swung-out drum
                 {
@@ -341,7 +302,7 @@ namespace Arena
             // grenades in flight: their smoke trail and embers, a puff of dust where each lands and hops
             foreach (var b in game.Bullets.Values)
             {
-                if (b.Kind != Defs.GrenadeShot || ShotWeapon(b) != WeaponId.GrenadeLauncher)
+                if (b.Kind != Defs.GrenadeShot || ShotWeapon(b) != WeaponId.GrenadeLauncher || In3D && Game.GlSkips(b))
                     continue;
                 float z;
                 int phase;
@@ -392,7 +353,7 @@ namespace Arena
                 Player p;
                 V2 tip;
                 float z;
-                if (flown < 0.15f && game.Players.TryGetValue(owner, out p) && p.Weapon.Id == WeaponId.GrenadeLauncher && GunTipOf(p, 2, out tip, out z) && tip.DistanceTo(origin) < 60f)
+                if (flown < 0.15f && game.Players.TryGetValue(owner, out p) && p.Weapon.Id == WeaponId.GrenadeLauncher && GunTipOf(p, 1, out tip, out z) && tip.DistanceTo(origin) < 60f)
                 {
                     glLaunchZ[key] = z;  // (the 3D view: out of the drawn barrel, Views/Models/GunMuzzle.cs)
                     glLaunchOff[key] = off = tip - origin;
@@ -428,36 +389,55 @@ namespace Arena
             glPhase[key] = phase;
         }
 
-        /// The "Recoil" shot (artifact "Grenade Launcher Shot Feel", option A, a little stronger), no muzzle flash: a backblast of
-        /// dust kicked up behind and round your feet and smoke venting sideways out of the barrel's slots; your own shot snaps the
-        /// camera back toward you in one frame (TankGunSnap) and it eases forward again, over a light rumble. Its muzzle flash is
-        /// light only (Lighting on): a warm burst that lights the floor round the muzzle and casts shadows. A smoke canister's shot
-        /// is the same, softer, its light teal.
-        void OnGlShot(Player p, GlSeen s, bool smoke)
+        /// A grenade has just left a launcher: skipping, or one of Danger Close's, straight `up` (NadeMoves.cs).
+        void GlShotGone(Player p, GlSeen s, bool up)
+        {
+            s.ShotAt = juiceClock;
+            s.Heat = Mathf.Min(1f, s.Heat + 0.45f);
+            s.DrumTo -= MathX.Tau / Game.GlDrumOf(p);
+            OnGlShot(p, s, up);
+        }
+
+        /// The shot, no muzzle flash: a backblast of dust kicked up behind and round your feet and smoke venting sideways out of the
+        /// barrel's slots (3D: NmPuffs); your own throws the view back (ClipFeel.cs). Its muzzle flash is light only (Lighting on): a
+        /// warm burst that lights the floor round the muzzle and casts shadows.
+        void OnGlShot(Player p, GlSeen s, bool up)
         {
             V2 dir = V2.FromAngle(p.Aim), side = dir.Orthogonal(), feet = p.Disp;
-            V2 at = GunMuzzleNow(p, 2, !s.Muzzle.IsZero && s.Muzzle.DistanceTo(p.Disp) < 110f ? s.Muzzle : p.Disp + dir * 52f);
-            float k = smoke ? 0.65f : 1f;
+            V2 at = GunMuzzleNow(p, 1, !s.Muzzle.IsZero && s.Muzzle.DistanceTo(p.Disp) < 110f ? s.Muzzle : p.Disp + dir * 52f);
+            NoteMuzzleLight(at + dir * 10f, GlAmber, 190f, 0.7f, 0.14f);  // the flash is light only: the floor and walls lit, shadows cast, no sprite (LightingLook.cs)
+            if (p.Id == game.MyId)
+                NadeShot(dir, up);
+            if (In3D)
+            {
+                float high = GunHeight(p, 1);
+                NmFired(p, new Vector3(at.X, at.Y, high > 0f ? high : 24f), up);
+                return;
+            }
             for (int i = 0; i < 18; i++)  // the backblast: dust kicked up behind and round your feet
             {
                 V2 d = V2.FromAngle(p.Aim + MathX.Pi + Rnd(-1.3f, 1.3f));
                 float life = Rnd(0.5f, 0.95f);
-                AddPart(new Part { Kind = PDust, Pos = feet + d * Rnd(6f, 14f), Vel = d * Rnd(70f, 175f) * k, Life = life, Max = life, Size = Rnd(5f, 10f), Col = GlBackblast });
+                AddPart(new Part { Kind = PDust, Pos = feet + d * Rnd(6f, 14f), Vel = d * Rnd(70f, 175f), Life = life, Max = life, Size = Rnd(5f, 10f), Col = GlBackblast });
             }
-            partZ = GunHeight(p, 2);
             for (int j = -1; j <= 1; j += 2)  // smoke venting out of the barrel's slots, both sides
                 for (int i = 0; i < 5; i++)
                 {
                     float life = Rnd(0.4f, 0.75f);
-                    AddPart(new Part { Kind = PDust, Pos = at - dir * Rnd(8f, 22f), Vel = side * (j * Rnd(55f, 125f)) + dir * Rnd(0f, 30f), Life = life, Max = life, Size = Rnd(3f, 5.5f), Col = smoke ? GlVentTeal : GlVent });
+                    AddPart(new Part { Kind = PDust, Pos = at - dir * Rnd(8f, 22f), Vel = side * (j * Rnd(55f, 125f)) + dir * Rnd(0f, 30f), Life = life, Max = life, Size = Rnd(3f, 5.5f), Col = GlVent });
                 }
-            partZ = 0f;
-            NoteMuzzleLight(at + dir * 10f, smoke ? GlTeal : GlAmber, 190f * k, 0.7f * k, 0.14f);  // the flash is light only: the floor and walls lit, shadows cast, no sprite (LightingLook.cs)
-            if (p.Id == game.MyId)
-                TankGunSnap(dir, GlRecoilPx * k, GlRecoilShake * k);
         }
 
         // --- HE grenades -----------------------------------------------------------------------------------------------
+
+        /// How far along its way (0-1) a skipping grenade is, `u` of its time gone; how high, and how many times it has touched the floor.
+        static float GlSkipAlong(float u, out float z, out int touched)
+        {
+            touched = u < Game.GlSkipWhen[0] ? 0 : u < Game.GlSkipWhen[1] ? 1 : 2;
+            float t0 = touched == 0 ? 0f : Game.GlSkipWhen[touched - 1], a0 = touched == 0 ? 0f : Game.GlSkipAt[touched - 1], k = Mathf.Clamp01((u - t0) / (Game.GlSkipWhen[touched] - t0));
+            z = touched == 0 ? 0f : (touched == 1 ? 30f : 24f) * Mathf.Sin(MathX.Pi * k);
+            return Mathf.Lerp(a0, Game.GlSkipAt[touched], k);
+        }
 
         /// Where an HE grenade is drawn (on the floor under it), how high it is, and its phase: 0 flying, 1 hopping.
         /// The host's bullet flies straight to its end; the look replays the arc and the hop from where it set out.
@@ -465,6 +445,8 @@ namespace Arena
         {
             float T = Mathf.Max(0.05f, b.Life0), e = Mathf.Clamp(T - b.Life, 0f, T), sp = b.Vel.Length;
             V2 dir = sp > 0.01f ? b.Vel / sp : new V2(1f, 0f), origin = b.Pos - b.Vel * e;
+            if (Game.GlSkips(b))
+                return origin + b.Vel * (T * GlSkipAlong(e / T, out z, out phase)) + GlLaunchOff(b.Id, b.Owner, origin, e, T * Game.GlSkipWhen[0]);
             float tm = Mathf.Max(0.01f, T - Game.GlHopTime), dm = Mathf.Max(1f, sp * T - Game.GlHop);
             if (e < tm)
             {
@@ -483,7 +465,7 @@ namespace Arena
         float GlNadeUp(Bullet b)
         {
             float T = Mathf.Max(0.05f, b.Life0);
-            return GlLaunchUp(b.Id, Mathf.Clamp(T - b.Life, 0f, T), Mathf.Max(0.01f, T - Game.GlHopTime));
+            return GlLaunchUp(b.Id, Mathf.Clamp(T - b.Life, 0f, T), Game.GlSkips(b) ? T * Game.GlSkipWhen[0] : Mathf.Max(0.01f, T - Game.GlHopTime));
         }
 
         /// Where smoke comes off a lobbed round over `at`, `z` up: that much higher up the screen from above; in the 3D view really
@@ -516,6 +498,8 @@ namespace Arena
         /// ShotLooks.cs DrawWeaponShot: the grenade's shadow on the floor, and the grenade up on its arc, swelling as it climbs.
         void DrawGlGrenade(Bullet b, float t)
         {
+            if (Ef3D && Game.GlSkips(b))
+                return;  // (NadeMoves.cs: NmNade)
             float z;
             int phase;
             V2 at = GlNadeAt(b, out z, out phase);
@@ -533,7 +517,7 @@ namespace Arena
 
         // --- the HE blast ------------------------------------------------------------------------------------------------
 
-        /// A Grenade Launcher blast: Core/GrenadeLauncher.cs sends it as a Boom in GlBoomColor (nothing else uses it).
+        /// A Grenade gadget's blast: Core/GrenadeLauncher.cs sends it as a Boom in GlBoomColor (nothing else uses it).
         bool IsGlBoom(Effect fx) => fxOn && fx.Kind == FxKind.Boom && SameRgb(fx.Color, Game.GlBoomColor);
 
         /// The blast over its 0.6 s: a white-hot flash, a hard shockwave ring and a slower orange one (the fireballs are parts).
@@ -811,28 +795,27 @@ namespace Arena
 
         // --- the stock behind you, and the words ------------------------------------------------------------------------
 
-        /// Behind your own player: the drum (its rounds lit, a ring filling while it reloads) and the three smoke canisters, the
-        /// next one ringed as it comes back.
+        /// Behind your own player: the drum (its rounds lit, a ring filling while it reloads) and Danger Close, ringed as it comes back.
         void DrawGlPips(Player p)
         {
             if (p.Downed || p.Id != game.MyId)
                 return;
             V2.Axes(p.Aim + MathX.Pi, out V2 back, out V2 side);
             V2 c = p.Disp + back * 34f - side * 14f;
-            int mode = p.GlMode, n = GlChambersOf(p, 0), he = Mathf.Max(0, Game.GlDrumOf(p) - p.GlUsed);
-            Rgba col = mode == 0 ? GlHeLabel : GlSmLabel;
-            if (Ef3D)  // (the drum and the canisters themselves: Views/Models/Indicators.cs)
+            int n = Game.GlDrumOf(p), he = Mathf.Max(0, n - p.GlUsed);
+            bool ready = p.GlRainCd <= 0f;
+            float back1 = Mathf.Clamp01(1f - p.GlRainCd / Game.RainCd);
+            if (Ef3D)  // (the drum and the grenade themselves: Views/Models/Indicators.cs)
             {
-                IndDrum(c, n, p.GlReload <= 0f ? he : 0, mode == 0, GlHeLabel, GlHeTip);
+                IndDrum(c, n, p.GlReload <= 0f ? he : 0, true, GlHeLabel, GlHeTip);
                 float busy = GlReloadAt(p);
-                if (busy >= 0f || p.GlSwap > 0f)
-                    IndRing(c, 14f, 2f, col.WithAlpha(0.14f), 2f, busy >= 0f ? GlHeLabel.WithAlpha(0.85f) : col.WithAlpha(0.8f), Mathf.Clamp01(busy >= 0f ? busy : GlSwapAt(p)), 24);
-                for (int i = 0; i < Game.GlSmokeMax; i++)
-                    IndCan(c + side * (24f + i * 11f), i < Game.GlSmokeMax - p.GlSmokeUsed, i == Game.GlSmokeMax - p.GlSmokeUsed ? p.GlCharge : 0f, GlTeal, GlSmLabel);
+                if (busy >= 0f)
+                    IndRing(c, 14f, 2f, GlHeLabel.WithAlpha(0.14f), 2f, GlHeLabel.WithAlpha(0.85f), busy, 24);
+                IndCan(c + side * 25f, ready, ready ? 0f : back1, GlHeTip, GlHeLabel);
                 return;
             }
             Circle(c, 11f, new Rgba(0.04f, 0.05f, 0.04f, 0.6f), 18);
-            Arc(c, 10f, 1.6f, GlHeLabel.WithAlpha(mode == 0 ? 0.9f : 0.35f), 22);
+            Arc(c, 10f, 1.6f, GlHeLabel.WithAlpha(0.9f), 22);
             for (int i = 0; i < n; i++)
             {
                 V2 at = c + V2.FromAngle(-MathX.Pi / 2f + MathX.Tau * i / n) * 6f;
@@ -841,21 +824,14 @@ namespace Arena
             float rl = GlReloadAt(p);
             if (rl >= 0f)
                 Arc(c, 13.5f, 2f, GlHeLabel.WithAlpha(0.8f), 24, -MathX.Pi / 2f, MathX.Tau * rl);
-            int smoke = Game.GlSmokeMax - p.GlSmokeUsed;
-            for (int i = 0; i < Game.GlSmokeMax; i++)
-            {
-                V2 at = c + side * (24f + i * 11f);
-                Rgba body = i < smoke ? GlTeal : new Rgba(0.11f, 0.13f, 0.1f, 0.8f);
-                SetColor(body);
-                Quad(at + new V2(-3.5f, -4.5f), at + new V2(3.5f, -4.5f), at + new V2(3.5f, 4.5f), at + new V2(-3.5f, 4.5f));
-                if (i == smoke && p.GlCharge > 0f)
-                    Arc(at, 7f, 1.6f, GlSmLabel.WithAlpha(0.85f), 16, -MathX.Pi / 2f, MathX.Tau * Mathf.Clamp01(p.GlCharge));
-            }
-            if (p.GlSwap > 0f)
-                Arc(c, 13.5f, 1.4f, col.WithAlpha(0.7f), 24, -MathX.Pi / 2f, MathX.Tau * Mathf.Clamp01(GlSwapAt(p)));
+            V2 can = c + side * 25f;
+            SetColor(ready ? GlHeTip : new Rgba(0.11f, 0.13f, 0.1f, 0.8f));
+            Quad(can + new V2(-3.5f, -4.5f), can + new V2(3.5f, -4.5f), can + new V2(3.5f, 4.5f), can + new V2(-3.5f, 4.5f));
+            if (!ready)
+                Arc(can, 7f, 1.6f, GlHeLabel.WithAlpha(0.85f), 16, -MathX.Pi / 2f, MathX.Tau * back1);
         }
 
-        /// The HUD pass (Juice.cs, with the damage numbers): the drum's name on a swap, dry clicks, and SLOWED over a boss in smoke.
+        /// The HUD pass (Juice.cs, with the damage numbers): dry clicks, and SLOWED over a boss in smoke.
         void DrawGlHud()
         {
             foreach (var g in glTexts)

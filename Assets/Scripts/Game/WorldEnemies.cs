@@ -181,7 +181,11 @@ namespace Arena
                 case ZoneKind.GasGrenade:  // a Gas Grenade gadget's cloud (TankAltLook.cs)
                     DrawGasGrenade(z, t);
                     return;
-                case ZoneKind.SmokeShell:  // the Grenade Launcher's smoke (GrenadeLauncherLook.cs)
+                case ZoneKind.DangerClose:  // the Grenade Launcher's volley: drawn with its moves (Views/Models/NadeMoves.cs)
+                    if (In3D)
+                        return;
+                    break;
+                case ZoneKind.SmokeShell:  // a Smoke Bomb gadget's smoke (GrenadeLauncherLook.cs)
                     DrawGlSmoke(z, t);
                     return;
                 case ZoneKind.BlastOfuda:  // a Blast Ofuda stuck to an enemy or lying lit, its fuse burning (OfudaLook.cs)

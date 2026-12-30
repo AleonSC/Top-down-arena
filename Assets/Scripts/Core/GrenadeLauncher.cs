@@ -1,27 +1,39 @@
 using System;
+using System.Collections.Generic;
 
 namespace Arena
 {
-    /// The Tank Soldier's Grenade Launcher (the 4th weapon key; Docs/Mockups/grenade-launcher.html): a revolving drum launcher.
-    ///   HE drum (Player.GlMode 0): each click lobs a grenade (Defs.GrenadeShot, Bullet.GlNade) over enemies to the cursor (GlMin to
-    ///     GlRange px), GlGap apart. It flies GlFlight(distance), hops GlHop px in GlHopTime, then bursts: WeaponDef damage in GlRadius,
-    ///     half at the edge, and a small shove (ExplodeGrenade in Combat.cs calls GlBlast). GlDrum rounds (Heavy Drum: more), then a
-    ///     reload of GlReloadTime (Player.GlReload counts it down, speeding up with fire rate). Player.GlUsed counts the rounds spent.
-    ///   Alt (Msg.WeaponDash, WeaponAlt.Drum): lobs a smoke canister to the cursor, GlSmokeGap apart, while the
-    ///     HE drum keeps firing. Player.GlMode and GlSwap stay 0 (the old drum swap, kept in the snapshot). The canister (ZoneKind.SmokeShell) flies like a grenade, bounces
-    ///     twice (GlSmokeHops) and opens into a cloud GlSmokeRadius round for GlSmokeLife. Regular enemies in it are slowed GlSmokeSlow
-    ///     and can't attack (Enemy.SmokeT, read with the daze in EnemyAI.cs); bosses and mini-bosses are only slowed GlSmokeBossSlow.
-    ///     GlSmokeMax canisters (Player.GlSmokeUsed counts the spent ones), one back every GlSmokeRegen s in either drum (Player.GlCharge).
-    ///   Put away, it is ready again: full drum, full smoke, HE drum. Zone.GuardFrac on a smoke zone is the canister's flight distance
-    ///   (muzzle to cursor), for drawing its arc (Game/GrenadeLauncherLook.cs).
+    /// The Tank Soldier's Grenade Launcher (the 4th weapon key; Docs/GrenadeLauncherRework.md): a revolving drum launcher.
+    ///   Fire, Skipping Stones: each shot swings a grenade out low (Defs.GrenadeShot, Bullet.GlSkip). It skips along the floor toward the cursor (GlSkipMin to
+    ///     GlRange px) and goes off at every touch: GlSkipAt says how far along each is, GlSkipWhen when, GlSkipTime how long all of it takes. The first two do
+    ///     GlSkipShare of the damage in GlSkipRadius; the last, at the cursor, all of it in GlRadius, and throws who it hits up (GlAir). Half at each edge (GlEdge).
+    ///     An enemy takes only the best of a grenade's touches (Bullet.SkipHurt), so it's strong down a line, not three times over on whoever's close.
+    ///     Shots are GlGap apart. GlDrum rounds (Heavy Drum: more), then a reload of GlReloadTime (Player.GlReload counts it down, speeding up with fire rate).
+    ///     Player.GlUsed counts the rounds spent.
+    ///   Alt, Danger Close (Msg.WeaponDash, WeaponAlt.DangerClose): six straight up (RainUp), and they come down round the cursor (RainDown, RainSpot), the
+    ///     last a bigger one that throws them up. One zone (ZoneKind.DangerClose) is the whole volley, its age the clock for every game. It takes no rounds
+    ///     from the drum, keeps the gun busy for RainBusy s, and is ready again RainCd s after the press (Player.GlRainCd, in hand or not).
+    ///   Put away, the drum is full again.
+    ///   The smoke cloud below (ZoneKind.SmokeShell) is the Smoke Bomb gadget's (Gadgets.cs): the canister flies like a gadget's grenade, bounces twice
+    ///     (GlSmokeHop1, 2) and opens. Regular enemies in it are slowed GlSmokeSlow and can't attack (Enemy.SmokeT, read with the daze in EnemyAI.cs); bosses and
+    ///     mini-bosses are only slowed GlSmokeBossSlow. Zone.GuardFrac is its flight distance, for drawing its arc (Game/GrenadeLauncherLook.cs).
+    ///   The Grenade gadget lobs its own (Bullet.GlNade, GlFlight, GlHop) and bursts by GlBlast.
     public partial class Game
     {
-        public const int GlDrum = 6, GlSmokeMax = 3;
-        public const float GlGap = 0.42f, GlReloadTime = 1.5f, GlRadius = 72f, GlRange = 380f, GlMin = 60f, GlEdge = 0.5f, GlShove = 22f;
-        public const float GlHop = 12f, GlHopTime = 0.16f, GlSwapTime = 0.55f, GlSmokeGap = 0.55f, GlSwapFlip = 0.42f, GlMuzzle = 30f;
-        public const float GlSmokeRadius = 105f, GlSmokeLife = 6f, GlSmokeRegen = 6f, GlSmokeSlow = 0.45f, GlSmokeBossSlow = 0.3f, GlSmokeGrow = 0.7f;
+        public const int GlDrum = 6, RainShots = 6;
+        public const float GlGap = 0.5f, GlReloadTime = 1.5f, GlRadius = 58f, GlRange = 380f, GlEdge = 0.5f, GlShove = 22f;
+        public const float GlHop = 12f, GlHopTime = 0.16f, GlMuzzle = 30f;
+        public const float GlSmokeRadius = 105f, GlSmokeSlow = 0.45f, GlSmokeBossSlow = 0.3f, GlSmokeGrow = 0.7f;
         public const float GlSmokeHop1 = 16f, GlSmokeHop2 = 6f, GlSmokeHopT1 = 0.16f, GlSmokeHopT2 = 0.1f;
-        public static readonly Rgba GlBoomColor = new Rgba(1f, 0.62f, 0.27f);  // a Grenade Launcher blast's Boom (nothing else uses it)
+        // Skipping Stones
+        public const float GlSkipMin = 150f, GlSkipShare = 0.65f, GlSkipRadius = 42f, GlSkipPush = 12f, LastPush = 26f, GlAir = 0.42f;
+        public static readonly float[] GlSkipAt = { 0.41f, 0.71f, 1f }, GlSkipWhen = { 0.27f, 0.65f, 1f };  // each touch: how far along the way, and through the time
+        // Danger Close
+        public const float RainCd = 9f, RainBusy = 0.95f, RainRadius = 130f, RainDamage = 45f, RainBlast = 48f, RainLast = 78f, RainPush = 20f, RainLastPush = 50f, RainAir = 0.7f;
+        public const float RainFirst = 0.2f, RainEvery = 0.085f, RainLand = 1.5f, RainGap = 0.13f, RainWait = 0.1f, RainLife = RainLand + 5f * RainGap + RainWait + 0.1f;
+        static readonly V2[] rainSpots = { new V2(-52f, -36f), new V2(24f, 48f), new V2(38f, -38f), new V2(-46f, 38f), new V2(56f, 6f), new V2(0f, 0f) };  // x along the aim, px at RainRadius
+        public const int NadeSkip = 0, NadeLast = 1, NadeRain = 2, NadeRainLast = 3;  // FxKind.NadeBlast's Pos2.Y
+        public static readonly Rgba GlBoomColor = new Rgba(1f, 0.62f, 0.27f);  // a Grenade Launcher blast's Boom (and the Grenade gadget's)
 
         /// Seconds a grenade or canister flies (before its hops) to land `dist` px out.
         public static float GlFlight(float dist) => 0.3f + dist / 950f;
@@ -31,6 +43,25 @@ namespace Arena
 
         /// Seconds from launch until a smoke canister flown `dist` px opens.
         public static float GlSmokeLand(float dist) => GlFlight(dist) + GlSmokeHopT1 + GlSmokeHopT2;
+
+        /// Seconds a skipping grenade takes to its last touch, `dist` px out.
+        public static float GlSkipTime(float dist) => 0.22f + dist * 0.0012f;
+
+        /// Is this grenade a skipping one? Every game can tell from its flight (a gadget's takes longer).
+        public static bool GlSkips(Bullet b) => b.Kind == Defs.GrenadeShot && Math.Abs(b.Life0 - GlSkipTime(b.Vel.Length * b.Life0)) < 0.1f;
+
+        /// Danger Close, s after the press: round `i` leaves the gun; lands.
+        public static float RainUp(int i) => RainFirst + RainEvery * i;
+        public static float RainDown(int i) => RainLand + RainGap * i + (i == RainShots - 1 ? RainWait : 0f);
+
+        /// ... and where it lands, how wide.
+        public static V2 RainSpot(Zone z, int i)
+        {
+            V2.Axes(z.Aim, out V2 dir, out V2 side);
+            float k = z.Radius / RainRadius;
+            return z.Pos + dir * (rainSpots[i].X * k) + side * (rainSpots[i].Y * k);
+        }
+        public static float RainReach(Zone z, int i) => (i == RainShots - 1 ? RainLast : RainBlast) * z.Radius / RainRadius;
 
         /// HE rounds in this player's drum (Heavy Drum: more).
         public static int GlDrumOf(Player p) => GlDrum + (p != null ? p.Stats.GlDrumBonus : 0);
@@ -61,21 +92,9 @@ namespace Arena
 
         float glLocalCd;  // your own game: until Alt lobs again
 
-        /// Host, every tick the launcher is out: the swap, the reload, the smoke coming back, and the trigger.
+        /// Host, every tick the launcher is out: the reload and the trigger.
         void TickGrenadeLauncher(Player p, float dt)
         {
-            if (p.GlSmokeUsed > 0)
-            {
-                p.GlCharge += dt / GlSmokeRegen;
-                if (p.GlCharge >= 1f)
-                {
-                    p.GlCharge -= 1f;
-                    p.GlSmokeUsed--;
-                    BroadcastFx(FxKind.Ring, p.Pos, GlSmokeColor, 24f, 0.25f, Sfx.TankShellLoad);
-                }
-            }
-            else
-                p.GlCharge = 0f;
             if (p.GlReload > 0f)
             {
                 p.GlReload -= dt * p.Stats.FireRateMult;
@@ -103,22 +122,20 @@ namespace Arena
         /// Host, every tick: a launcher put away is ready again when it comes back out.
         void ResetGrenadeLauncher(Player p)
         {
-            p.GlMode = 0;
             p.GlUsed = 0;
-            p.GlSmokeUsed = 0;
-            p.GlCharge = p.GlReload = p.GlSwap = 0f;
+            p.GlReload = 0f;
         }
 
-        /// Where a lob from `p` along `aim` lands: the cursor's distance (GlMin to GlRange), inside the arena. `from` is the muzzle.
-        V2 GlTarget(Player p, float aim, out V2 from, V2? at = null)
+        /// Where a shot from `p` along `aim` ends: the cursor's distance (GlSkipMin to GlRange), inside the arena. `from` is the muzzle.
+        V2 GlTarget(Player p, float aim, out V2 from)
         {
             V2 dir = V2.FromAngle(aim);
             from = p.Pos + dir * GlMuzzle;
-            float dist = Math.Max(GlMin, Math.Min(GlRange * p.Stats.ShotSpeedMult, (at ?? p.AimAt).DistanceTo(p.Pos)));
+            float dist = Math.Max(GlSkipMin, Math.Min(GlRange * p.Stats.ShotSpeedMult, p.AimAt.DistanceTo(p.Pos)));
             return ClampToArena(p.Pos + dir * dist, 12f);
         }
 
-        /// One HE grenade (FireVolley's case): flies to the cursor, hops, then bursts where its flight ends (Combat.cs: GlBlast).
+        /// One shot (FireVolley's case): a grenade skipping to the cursor (TickGlSkips, and GlSkipLast where its flight ends).
         void LaunchGrenade(Player p, float aim, float dmg, int extra)
         {
             for (int k = 0; k <= extra; k++)  // each extra projectile: one more grenade, fanned out to alternating sides
@@ -129,15 +146,63 @@ namespace Arena
         {
             V2 from, at = GlTarget(p, aim, out from);
             V2 dir = (at - from).Length > 1f ? (at - from).Normalized() : V2.FromAngle(aim);
-            float dist = at.DistanceTo(from), life = GlFlight(dist) + GlHopTime;
-            V2 end = at + dir * GlHop;
-            var b = SpawnBullet(Defs.GrenadeShot, from, (end - from) / life, 0f, life, p.Weapon.Damage * dmg, p.Id);
-            b.Splash = GlRadius * AreaMult(p);
-            b.GlNade = true;
+            float dist = at.DistanceTo(from), life = GlSkipTime(dist);
+            var b = SpawnBullet(Defs.GrenadeShot, from, dir * (dist / life), 0f, life, p.Weapon.Damage * dmg, p.Id);
+            b.Splash = AreaMult(p);
+            b.GlSkip = 1;
             b.Burst = 1;  // (marks it as landing where its flight ends: MoveBullets)
         }
 
-        /// Host: the HE burst (from ExplodeGrenade): full damage at the middle, GlEdge of it at the rim, a small shove outward.
+        /// Host, every tick: the skipping grenades touch the floor on their way (the last touch is GlSkipLast's).
+        void TickGlSkips()
+        {
+            foreach (var b in Bullets.Values)
+                if (b.GlSkip > 0 && b.GlSkip < GlSkipAt.Length && b.Life0 - b.Life >= GlSkipWhen[b.GlSkip - 1] * b.Life0)
+                {
+                    skipped.Add(b);
+                    b.GlSkip++;
+                }
+            foreach (var b in skipped)
+            {
+                V2 way = b.Vel.Normalized(), from = b.Pos - b.Vel * (b.Life0 - b.Life);
+                NadeBurst(from + b.Vel * (b.Life0 * GlSkipAt[b.GlSkip - 2]), b.Dmg * GlSkipShare, GlSkipRadius * b.Splash, b.Owner, NadeSkip, GlSkipPush, way * 5f, b);
+            }
+            skipped.Clear();
+        }
+        readonly List<Bullet> skipped = new List<Bullet>();
+
+        /// Host (ExplodeGrenade): the last touch.
+        void GlSkipLast(Bullet b) => NadeBurst(b.Pos, b.Dmg, GlRadius * b.Splash, b.Owner, NadeLast, LastPush, b.Vel.Normalized() * 5f, b);
+
+        /// Host: one of the launcher's own goes off: full damage at the middle, GlEdge of it at the rim, a shove outward (from a little behind it, so one it lands on goes on along `drift`); the bigger ones throw up.
+        void NadeBurst(V2 at, float dmg, float r, int owner, int kind, float push, V2 drift, Bullet skip = null)
+        {
+            foreach (var e in FoesInCircle(at, r, by: owner))
+            {
+                if (BlocksShot(e, at))
+                    continue;
+                float d = e.Pos.DistanceTo(at), k = Math.Min(1f, d / Math.Max(1f, r));
+                float hurt = dmg * (1f - (1f - GlEdge) * k), had = 0f;
+                if (skip != null)
+                {
+                    skip.SkipHurt = skip.SkipHurt ?? new Dictionary<int, float>();
+                    skip.SkipHurt.TryGetValue(e.Id, out had);
+                    skip.SkipHurt[e.Id] = Math.Max(had, hurt);
+                }
+                if (hurt > had)
+                    HurtEnemy(e, hurt - had, owner);
+                if (Heavy(e) || e.Def.Mini || e.Hp <= 0f)
+                    continue;
+                KnockEnemy(e, AwayFrom(e.Pos, at - drift, drift.IsZero ? new V2(1f, 0f) : drift.Normalized()) * (push * (1f - 0.5f * k)) + drift);
+                if (kind == NadeLast || kind == NadeRainLast)
+                    Launch(e, kind == NadeLast ? GlAir : RainAir);
+            }
+            BroadcastFx(FxKind.NadeBlast, at, new V2(owner, kind), GlBoomColor, r, 1.5f, kind == NadeSkip ? Sfx.GrenadeSkip : Sfx.Explode);
+            PropBlast(at, r, owner);
+            GateLockBlast(at, r, owner);
+        }
+
+        /// Host: the Grenade gadget's burst (from ExplodeGrenade): full damage at the middle, GlEdge of it at the rim, a small shove outward.
         void GlBlast(Bullet b)
         {
             foreach (var e in FoesInCircle(b.Pos, b.Splash, by: b.Owner))
@@ -156,38 +221,55 @@ namespace Arena
 
         public static readonly Rgba GlSmokeColor = new Rgba(0.37f, 0.83f, 0.74f);
 
-        /// Host: a smoke canister to the cursor (the smoke drum's shot).
-        void LaunchSmoke(Player p, V2 aimAt)
+        /// Host: Alt, Danger Close.
+        void HostDangerClose(Player p, V2 aimAt)
         {
-            V2 toward = aimAt - p.Pos;
-            float aim = toward.Length > 1f ? toward.Angle : p.Aim;
-            V2 from, at = GlTarget(p, aim, out from, aimAt);
-            V2 dir = (at - from).Length > 1f ? (at - from).Normalized() : V2.FromAngle(aim);
-            float dist = at.DistanceTo(from);
-            V2 rest = ClampToArena(at + dir * (GlSmokeHop1 + GlSmokeHop2), 12f);
-            var z = AddZone(ZoneKind.SmokeShell, p, rest, GlSmokeRadius * AreaMult(p) * p.Stats.GlCloudMult, GlSmokeLand(dist) + GlSmokeLife);
-            z.Aim = dir.Angle;
-            z.GuardFrac = dist;
-            p.GlSmokeUsed++;
-            p.GlShot = (byte)(p.GlShot + 1);
-            Sounds.Add(Sfx.TankGasLaunch);
-        }
-
-        /// Host: Alt. Lob a smoke canister to the cursor (if one is loaded).
-        void HostSmokeLob(Player p, V2 aimAt)
-        {
-            if (p.Weapon.Id != WeaponId.GrenadeLauncher || p.StunT > 0f || p.GasCd > 0f || p.GlSmokeUsed >= GlSmokeMax || State == MatchState.GameOver)
+            if (p.Weapon.Id != WeaponId.GrenadeLauncher || p.StunT > 0f || p.GlRainCd > 0f || State == MatchState.GameOver)
                 return;
-            p.GasCd = GlSmokeGap;
-            LaunchSmoke(p, aimAt);
+            V2 at = TankAltLanding(p, aimAt, GlRange * p.Stats.ShotSpeedMult);
+            var z = AddZone(ZoneKind.DangerClose, p, at, RainRadius * AreaMult(p) * p.Stats.GlRainMult, RainLife);
+            z.Aim = (at - p.Pos).Angle;
+            p.GlRainCd = RainCd;
+            p.FireCd = Math.Max(p.FireCd, RainBusy);
         }
 
-        /// Host, every tick: smoke clouds land, then slow and jam what's in them; the launcher refills when put away.
-        void TickSmokeShells(float dt)
+        /// Host, every tick: the volleys: each round's thump as it goes up, and its blast as it lands.
+        void TickDangerClose()
+        {
+            raining.Clear();
+            foreach (var z in Zones.Values)
+                if (z.Kind == ZoneKind.DangerClose)
+                    raining.Add(z);
+            foreach (var z in raining)
+            {
+                float age = z.Duration - z.T;
+                while (z.RainStep < RainShots && age >= RainUp(z.RainStep))
+                {
+                    z.RainStep++;
+                    BroadcastSound(Sfx.GrenadeThump);
+                }
+                while (z.RainStep >= RainShots && z.RainStep < 2 * RainShots && age >= RainDown(z.RainStep - RainShots))
+                {
+                    int i = z.RainStep++ - RainShots;
+                    bool last = i == RainShots - 1;
+                    V2 at = RainSpot(z, i);
+                    NadeBurst(at, RainDamage * z.DmgMult, RainReach(z, i), z.Owner, last ? NadeRainLast : NadeRain, last ? RainLastPush : RainPush, (z.Pos - at) * 0.12f);
+                }
+            }
+        }
+        readonly List<Zone> raining = new List<Zone>();
+
+        /// Host, every tick: the launcher's cooldown, skips and volleys, its refill when put away; and smoke clouds land, then slow and jam what's in them.
+        void TickGrenades(float dt)
         {
             foreach (var p in Players.Values)
+            {
+                p.GlRainCd = Math.Max(0f, p.GlRainCd - dt);
                 if (p.Weapon.Id != WeaponId.GrenadeLauncher)
                     ResetGrenadeLauncher(p);
+            }
+            TickGlSkips();
+            TickDangerClose();
             foreach (var z in Zones.Values)
             {
                 if (z.Kind != ZoneKind.SmokeShell || GlSmokeInFlight(z))
@@ -211,19 +293,19 @@ namespace Arena
             }
         }
 
-        /// Your own game: Alt with the launcher out. True when it sent the smoke lob.
-        bool LocalDrumSwap(Player me, V2 aimAt, bool pressed, float dt)
+        /// Your own game: Alt with the launcher out. True when it sent Danger Close.
+        bool LocalDangerClose(Player me, V2 aimAt, bool pressed, float dt)
         {
             glLocalCd = Math.Max(0f, glLocalCd - dt);
-            if (!pressed || me.Weapon.Id != WeaponId.GrenadeLauncher || glLocalCd > 0f)
+            if (!pressed || me.Weapon.Id != WeaponId.GrenadeLauncher || glLocalCd > 0f || me.GlRainCd > 0f)
                 return false;
-            glLocalCd = GlSmokeGap;
+            glLocalCd = 0.5f;
             if (IsHost)
-                HostWeaponDash(MyId, WeaponAlt.Drum, aimAt);
+                HostWeaponDash(MyId, WeaponAlt.DangerClose, aimAt);
             else
             {
                 var w = Proto.Begin(Msg.WeaponDash);
-                w.Write(WeaponAlt.Drum);
+                w.Write(WeaponAlt.DangerClose);
                 w.Write(aimAt);
                 session.SendToHost(Proto.End(w));
             }
@@ -234,20 +316,17 @@ namespace Arena
 
         void SyncGrenadeLauncher(NetSync s, Player p)
         {
-            s.Byte(ref p.GlMode);  // the Grenade Launcher
             s.Byte(ref p.GlUsed);
-            s.Byte(ref p.GlSmokeUsed);
             s.Byte(ref p.GlShot);
             s.Float(ref p.GlReload);
-            s.Float(ref p.GlSwap);
-            s.Float(ref p.GlCharge);
+            s.Float(ref p.GlRainCd);
         }
 
-        /// WeaponDef.BotAlt (BotWeaponAlt.cs): a smoke canister when a pack closes in
+        /// WeaponDef.BotAlt (BotWeaponAlt.cs): Danger Close on a pack.
         static bool GrenadeLauncherBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
         {
-            var me = v.Me;
-            return !late && me.GlSmokeUsed < GlSmokeMax && g.Tap(g.EnemiesNear(me.Pos, 220f) >= 3, 2f);
+            var e = v.ShootAt;
+            return !late && v.Me.GlRainCd <= 0f && e != null && v.ShootD < GlRange && g.Tap(e.Def.IsBoss || g.EnemiesNear(e.Pos, RainRadius) >= 3, 1f);
         }
     }
 }

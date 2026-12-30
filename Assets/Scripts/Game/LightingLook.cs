@@ -277,6 +277,12 @@ namespace Arena
             var rgb = fx.Color.WithAlpha(1f);
             switch (fx.Kind)
             {
+                case FxKind.NadeBlast:  // the Grenade Launcher's: as long as its fire, not its smoke
+                {
+                    float left = Mathf.Clamp01(1f - fx.T / 0.5f);
+                    AddLight(fx.Pos, fx.Radius * BoomReachK + 60f, BoomLightA * left * left, FragOrange);
+                    break;
+                }
                 case FxKind.Boom:
                     if (!HammerBoomDrawnByMelee(fx) && !IsLeapBoom(fx) && !IsFallBoom(fx))
                         AddLight(fx.Pos, fx.Radius * BoomReachK + 60f, BoomLightA * k2, IsGrenadeBoom(fx) || IsFlakBoom(fx) || IsGlBoom(fx) || IsTankBoom(fx) ? FragOrange : rgb);

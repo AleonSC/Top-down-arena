@@ -109,7 +109,7 @@ namespace Arena
             Vector3 rh, lh;
             bool onGun = false, bow = id == WeaponId.MendersBow;  // (both hands on one gun)
             float bowDraw3D = 0f, bowUp3D = 0f;
-            float z = 18.5f, tilt = id == WeaponId.GrenadeLauncher ? GlTiltUp(p) : id == WeaponId.Railgun ? Mathf.Atan2(mRailClimb, 1f) : 0f;  // (the Grenade Launcher points up as it fires, a Railgun's shot throws it up)
+            float z = 18.5f, tilt = id == WeaponId.Railgun ? Mathf.Atan2(mRailClimb, 1f) : 0f;  // (a Railgun's shot throws it up)
             switch (id)
             {
                 case WeaponId.TwinRifle: case WeaponId.TwinRifleAuto: case WeaponId.OutOfAmmo:
@@ -138,7 +138,7 @@ namespace Arena
                 tilt = 0f;
             }
             S3MarkTips(p, id, sd && !mech ? aimed.R / SdK : gunR, sd && !mech ? aimed.L / SdK : gunL, twist, climbR, climbL, headR, headL);
-            if (sd && scClip)  // (Skeet's points up, Stitch's climbs: ScatterMoves.cs, SmgMoves.cs)
+            if (sd && scClip)  // (Skeet's and Danger Close's point up, Stitch's climbs: ScatterMoves.cs, NadeMoves.cs, SmgMoves.cs)
             {
                 SdFrame(aimed.R / SdK, aimed.Yaw, aimed.Pitch); MarkGunTip(p, 1, M3W(id == WeaponId.BurstSmg ? G(19f, 0f, 2.2f) : G(24f, 0f, 2.6f)));
                 if (id == WeaponId.Scattergun)
@@ -479,19 +479,12 @@ namespace Arena
                 case WeaponId.Scattergun: S3Tip(p, 1, rh, 0f, 24f, 0f, 2.6f); break;
                 case WeaponId.FlakCannon: S3Tip(p, 1, rh, 0f, 26f, 0f, 2.4f); break;
                 case WeaponId.RiotRepeater: S3Tip(p, 1, rh, 0f, 25f, 0f, 1.8f); break;
-                case WeaponId.GrenadeLauncher: GlTip(p, 1, rh, GlTiltUp(p)); GlTip(p, 2, rh, GlTiltUp(p, true)); break;
+                case WeaponId.GrenadeLauncher: S3Tip(p, 1, rh, 0f, 22f, 0f, 2.6f); break;
                 case WeaponId.RepulsionCannon: S3Tip(p, 1, rh, 0f, 18f, 0f, 2.2f); break;
                 case WeaponId.Revolver: S3Tip(p, 1, rh, 0f, 15f, 0f, 2.2f); break;
                 case WeaponId.Railgun: S3Tip(p, 1, rh, 0f, 32f, 0f, 2.4f); break;
                 case WeaponId.BurstSmg: S3Tip(p, 1, rh, 0f, 19f, 0f, 2.2f); break;
             }
-        }
-
-        /// The Grenade Launcher's muzzle with the gun tilted `up` (radians).
-        void GlTip(Player p, int gun, Vector3 grip, float up)
-        {
-            Vector3 tip = S3Tilt(new Vector3(22f, 0f, 2.6f), up);
-            S3Tip(p, gun, grip, 0f, tip.x, 0f, tip.z);
         }
 
         /// A point of a gun's frame once its muzzle is tilted `up` (radians) about the grip.
