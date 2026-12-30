@@ -25,6 +25,8 @@ surges are **felt only** (no banner or sound).
 - The surge curve: the old ramp/plateau/taper times a pulse that is 1 at each surge (20%, 48%, 76% of the window,
   ±8%) and 0.4 between them. More portals may be open during a surge (3 vs 2).
 - Look (`SpawnPortalLook.cs`): a digital "loading" gate; in a surge its `Winding` is on (set in `TickPortals`) and the ring chases faster; shot closed it sends `FxKind.PortalSeal` (a white flash, the ring blown apart; protocol 334).
+  A squad's in the 3D view is the **Breach Hatch** (`FloorShaftLook.cs`, owner's pick, Dec 30): steel petals over a lit shaft; shot closed, the petals blow off.
+  A member stands where it will land (`SquadLanding`, up to 100 px out) and spawns in over `SquadHop` (1.1 s) while its look hovers out of the hatch to there (`HopBegin`); the hatch stays open `SquadLinger` (0.6 s) after the last.
 - Wire: no new fields. `Phase` (0 opening, 1 emitting, 4 closing, 5/6 a squad's) and `Facing` ride the enemy snapshot;
   clients time the opening and closing from when they saw the phase change.
 

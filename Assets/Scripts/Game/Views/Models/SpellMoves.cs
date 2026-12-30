@@ -37,7 +37,7 @@ namespace Arena
             // what it had seen (CmWatch)
             public readonly float[] Ages = new float[5];
             public int Shot, Orbs, Lob;
-            public bool Left, Tagged, Gale, Ball;
+            public bool Left, Tagged, Gale, Ball, Lift;  // (Lift: holding a Meteor up)
             public float BallAt = -9f;
             public V2 Stood;                    // where it was at Clock
             public readonly List<KnTrail>[] Trails = { new List<KnTrail>(), new List<KnTrail>() };
@@ -277,8 +277,8 @@ namespace Arena
         void CmPlay(CmBody b, KtClip clip, CmEl el, CmMove move, float age, bool cast, float gone = -1f)
         {
             float now = KtClock;
-            if (!cast && b.Cast && b.Clip != null && now - b.At < Mathf.Min(b.Clip.End, 0.6f))
-                return;  // (an ability is seen through first)
+            if (!cast && (b.Lift || b.Cast && b.Clip != null && now - b.At < Mathf.Min(b.Clip.End, 0.6f)))
+                return;  // (an ability is seen through first; both arms are under a Meteor)
             System.Array.Copy(b.Now, b.From, KtN);
             foreach (int k in KtRound)
                 b.From[k] -= 360f * Mathf.Round(b.From[k] / 360f);
@@ -455,6 +455,10 @@ namespace Arena
             var call = CmFx(FxKind.Callout, p, 0);
             if (CmNew(b, 0, call, fresh) && CmCasts.TryGetValue((AbilityId)Mathf.RoundToInt(call.Pos2.Y), out var spell))
                 CmPlay(b, spell.Clip, spell.El, CmMove.None, call.T, true);
+            bool lift = game.HeldMeteor(p.Id) != null;
+            if (b.Lift && !lift && !fresh)
+                CmPlay(b, CmOfMove(CmMove.MeteorDrop).Clip, CmEl.Fire, CmMove.MeteorDrop, 0f, true);  // let go of (MeteorLook.cs)
+            b.Lift = lift;
             if (hold != b.Hold)
             {
                 b.Hold = hold;

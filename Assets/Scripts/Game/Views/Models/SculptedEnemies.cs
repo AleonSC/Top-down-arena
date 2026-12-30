@@ -252,7 +252,7 @@ namespace Arena
             s.Frame = Time.frameCount;
             V2 d = e.Disp - s.Last;
             s.Last = e.Disp;
-            float dt = Time.deltaTime, len = d.Length;
+            float dt = Time.deltaTime, len = hopOn == e ? 0f : d.Length;  // (its legs hang while it hovers out of a hatch: FloorShaftLook.cs)
             if (dt <= 0f || len > 80f)  // (paused; or it blinked, or wrapped round the edge)
                 return;
             s.Speed = Mathf.Lerp(s.Speed, len / dt, 1f - Mathf.Exp(-dt * 12f));

@@ -83,6 +83,7 @@ namespace Arena
         RelicTake,    // client -> host: Interact at a relic pedestal takes its relic (ushort node index) (Relics.cs)
         ScrapCard,    // client -> host: scrap the card in this hand slot for vectors, in a build round (byte slot, ushort the card's code) (RoomCards.cs)
         RoomGuards,   // host -> all: how many guards a buff or loot room has left (ushort room, byte count) (BuffRooms.cs)
+        AbilityUp,    // client -> host: the key of the ability you hold came up: your Meteor drops (no payload) (Meteor.cs)
 
         // Hello and Reject keep fixed values so every version can understand them, whatever else changes.
         Reject = 200,
@@ -146,7 +147,7 @@ namespace Arena
         /// Bump this whenever the layout of the messages the two games send each other changes (a field read or written).
         /// Players on different versions can't play together; the host turns them away with a message. New ids and cards
         /// need no bump: `IdsHash` tells two builds with different ones apart by itself.
-        public const int ProtocolVersion = 657;  // history: Docs/ProtocolHistory.md
+        public const int ProtocolVersion = 658;  // history: Docs/ProtocolHistory.md
 
         static int idsHash;
 
@@ -753,6 +754,9 @@ namespace Arena
                     break;
                 case Msg.Ability:
                     Game.OnAbility(peer, r);
+                    break;
+                case Msg.AbilityUp:
+                    Game.OnAbilityUp(peer);  // Meteor.cs
                     break;
                 case Msg.Pick:
                     Game.OnPick(peer, r);

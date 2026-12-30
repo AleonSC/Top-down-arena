@@ -1416,8 +1416,11 @@ namespace Arena
                 s.Float(ref z.GunCd);
                 s.Float(ref z.Marched);
             }
-            if (z.Kind == ZoneKind.Meteor)  // a mastered Meteor's burning ground, for its light (LightingLook.cs)
-                s.Bool(ref z.Embers);
+            if (z.Kind == ZoneKind.Meteor)  // held or falling, and how far it has grown (Meteor.cs)
+            {
+                s.Bool(ref z.Held);
+                s.Float(ref z.Marched);
+            }
             if (z.Kind == ZoneKind.DeployableTurret)  // mastered: the lane's pierce count (DeployTurretLook.cs)
                 s.Bool(ref z.Cap);
             if (z.Kind == ZoneKind.HoneyRaid)  // where the bee came in (HoneyRaid.cs)

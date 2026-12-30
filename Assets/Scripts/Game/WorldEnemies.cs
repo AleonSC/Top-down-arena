@@ -72,8 +72,8 @@ namespace Arena
                 return;  // the last six bosses' legendaries (LateLootLook.cs)
             switch (z.Kind)
             {
-                case ZoneKind.Meteor:  // warning circle that fills in while the meteor falls (ElementalistLooks.cs)
-                    DrawMeteorWarning(z, t);
+                case ZoneKind.Meteor:  // held over its caster's cursor, then falling (MeteorLook.cs)
+                    DrawMeteor(z, t);
                     return;
                 case ZoneKind.FlameWall:  // a ring of flickering flames; lower once it's done blocking
                 {
@@ -728,6 +728,8 @@ namespace Arena
                     pos -= new V2(0f, stood.Z); r *= stood.K;
                 }
             }
+            else if (hopOn == e)
+                col = col.WithAlpha(hopIn);  // (hovering out of a squad's hatch, all there: FloorShaftLook.cs)
             else if (spawning)
             {
                 IndRim(pos, r + 6f + 4f * Mathf.Sin(t * 12f), 2f, col.WithAlpha(0.6f), 32, 5f);

@@ -233,7 +233,7 @@ namespace Arena
             {
                 castT -= dt;
                 if (castHeld)
-                    castHeld = false;
+                    castHeld = Game.HeldMeteor(Game.MyId) is Zone met && met.HeldT < Game.MeteorFull + 0.15f;  // (a Meteor is held until it's full: Meteor.cs)
                 else if (castT <= 0f)
                 {
                     Game.ShowcaseRefill(ultimate ? Upgrades.UltSlot : 0);

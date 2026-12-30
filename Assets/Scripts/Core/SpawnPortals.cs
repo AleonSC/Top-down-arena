@@ -33,6 +33,9 @@ namespace Arena
         public const float SquadOpenTime = SpawnRules.SquadSpawnIn;  // (its warning's length)
         public const float SquadEmitEvery = 0.2f;
         public const float SquadScale = 1.3f;  // its size against a burst's portal
+        public const float SquadHop = 1.1f;    // a member's way out: up out of the hatch, over its petals and gently down (nothing can hit it till it lands; FloorShaftLook.cs)
+        public const float SquadLand = 100f;   // how far out they come down, clear of the petals (closer where a wall or a pit is in the way: SquadLanding)
+        public const float SquadLinger = 0.6f; // empty: it stays open till the last one is over its edge
 
         /// How long a portal in this phase takes to open.
         public static float OpenTimeOf(byte phase) => IsSquad(phase) ? SquadOpenTime : OpenTime;
@@ -265,7 +268,7 @@ namespace Arena
                     case SpawnPortals.SquadEmitting:
                         if (cargo.Count > 0)
                         {
-                            var m = EmitFromPortal(e, cargo[0]);
+                            var m = SpawnPortals.IsSquad(e.Phase) ? EmitFromHatch(e, cargo[0]) : EmitFromPortal(e, cargo[0]);
                             cargo.RemoveAt(0);
                             int[] sq;
                             if (portalSquad.TryGetValue(e.Id, out sq))
@@ -274,7 +277,7 @@ namespace Arena
                                 m.SquadSlot = sq[1];
                                 sq[1] += sq[2];
                             }
-                            e.PhaseT = SpawnPortals.IsSquad(e.Phase) ? SpawnPortals.SquadEmitEvery : SpawnPortals.EmitEvery;
+                            e.PhaseT = !SpawnPortals.IsSquad(e.Phase) ? SpawnPortals.EmitEvery : cargo.Count > 0 ? SpawnPortals.SquadEmitEvery : SpawnPortals.SquadLinger;
                         }
                         else
                         {
@@ -306,14 +309,35 @@ namespace Arena
 
         Enemy EmitFromPortal(Enemy portal, EnemyType type)
         {
-            var d = Defs.Get(type);
             V2 fwd = V2.FromAngle(portal.Facing);
-            V2 pos = portal.Pos + fwd * (portal.Radius * 0.6f) + fwd.Orthogonal() * Rand(-portal.Radius * 0.5f, portal.Radius * 0.5f);
+            return EmitAt(portal, type, portal.Pos + fwd * (portal.Radius * 0.6f) + fwd.Orthogonal() * Rand(-portal.Radius * 0.5f, portal.Radius * 0.5f), SpawnPortals.Emerge);
+        }
+
+        /// A squad's member: it stands where it will land from the start, spawning in while its look hovers out of the hatch to there.
+        Enemy EmitFromHatch(Enemy portal, EnemyType type) => EmitAt(portal, type, SquadLanding(portal, Defs.Get(type).Radius), SpawnPortals.SquadHop);
+
+        Enemy EmitAt(Enemy portal, EnemyType type, V2 pos, float spawnT)
+        {
             spawnHome = portal.Home;
-            var e = SpawnEnemyAt(type, pos, SpawnPortals.Emerge, 0, RollElite(d));
+            var e = SpawnEnemyAt(type, pos, spawnT, 0, RollElite(Defs.Get(type)));
             spawnHome = -1;
-            e.Waypoint = e.Pos + fwd * 40f;
+            e.Waypoint = e.Pos + V2.FromAngle(portal.Facing) * 40f;
             return e;
+        }
+
+        /// Where a member of radius r comes down: in front of the hatch, a little to either side, with no wall on the way and clear of walls, props, pits and the edge.
+        V2 SquadLanding(Enemy portal, float r)
+        {
+            V2 fwd = V2.FromAngle(portal.Facing), side = fwd.Orthogonal();
+            float across = Rand(-1f, 1f) * portal.Radius;
+            for (int k = 0; k < 3; k++)
+            {
+                V2 at = portal.Pos + fwd * (SpawnPortals.SquadLand - 20f * k) + side * (across * (1f - 0.35f * k));
+                if (ClampToArena(at, r).CloserThan(at, 0.5f) && SnapIntoRooms(at, r).CloserThan(at, 0.5f) && PushOutOfProps(PushOutOfSolids(at, r), r).CloserThan(at, 0.5f)
+                    && (ActiveLayout == null || !SegBlocked(ActiveLayout, portal.Pos, at, 0f)) && !InPits(WalkPits, at, r))
+                    return at;
+            }
+            return portal.Pos + fwd * (portal.Radius * 0.6f) + side * (across * 0.5f);  // (hemmed in: at its lip, in the ground the portal needed clear)
         }
 
         /// Combat.cs, a portal shot closed: the rest of its burst is cancelled, and it pays out for each one.

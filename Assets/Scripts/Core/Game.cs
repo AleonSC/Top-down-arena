@@ -1471,6 +1471,7 @@ namespace Arena
                 knockLeft = 0f;
             }
 
+            LocalMeteor(me, held, dt);  // the Meteor you hold over your cursor: the key up drops it (Meteor.cs)
             for (int slot = 0; slot < held.Length; slot++)
             {
                 bool pressed = held[slot] && !abilityWasDown[slot];
@@ -1701,8 +1702,11 @@ namespace Arena
                     case AbilityId.Airstrike:
                         target = ClampToArena(aimAt, AirEdgeInset);  // the flare lands anywhere in the arena (Airstrike.cs)
                         break;
-                    case AbilityId.FlameWall:
                     case AbilityId.Meteor:
+                        target = MeteorSpot(me, aimAt);
+                        HoldMeteor(me, slot);  // Meteor.cs: until the key comes up
+                        break;
+                    case AbilityId.FlameWall:
                     case AbilityId.Blizzard:
                         target = ClampToArena(me.Pos + (aimAt - me.Pos).LimitLength(SpellRange), 10f);
                         break;

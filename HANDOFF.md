@@ -423,6 +423,9 @@ The lobby fits about 8 class cards in a row before they get too small.
 - **Mystery door looks:** `Tools/Preview/doorlooks.py . <name> shots now:2:0:-1:0:2.6:62:92:22` (from the repo's root) makes `out/<name>-0.png` and `... clip now:2:24:1.9` makes `out/<name>.mp4`,
   you walking up and it opening. `now` is the game's; for the ones that weren't picked (`vault`, `chained`, `blocks`, `keeper`, `signal`, `hblocks`, `hkeeper`) build the models with
   `Tools/Blender/.venv/bin/python Tools/Blender/mystery_door_looks.py <folder>` (and `mystery_door_holo.py`, those in light) and give that folder in place of `.`; `DOORHOLO=1` puts them in the arena as a run begins, a hologram. The settings are at the bottom of `ShotDoorMock.cs`. Build `out/shot.exe` first with any `shot.sh` run.
+- **Squad portal and Data Gate:** `Tools/Preview/portalclip.py <name> shots squad:now:out:0.4,data:now:gather:0.6` makes `out/<name>-0.png`, `-1.png` (`<kind>:<look>:<state>:<how far 0-1>`; a squad's
+  `load`, `out`, `shut`, `seal`; the gate's `locked`, `open`, `gather`, `join`), and `... clip squad:now:24` makes `out/<name>.mp4`, its whole life. `now` is the game's; `ring`, `loader`, `servers` and `arch` weren't picked
+  (`ShotPortalMock.cs`). `BIG=1`: twice the size. Build `out/shot.exe` first with any `shot.sh` run.
 - **Balance grid:** `Tools/BalanceGrid/grid.sh [waves=10,20,30] [runs=2] [roles=DTH] [skill=2] [classes]` runs the
   `grid` report (`Tests/BalanceGrid.cs`: each role, class and weapon fights each listed boss in the Boss Lab, through
   `LabFight`) on every core (`GRIDSHARD`, `PORTBASE`), writes `out/grid.csv` and draws `out/grid.png`: win rate, fight time
