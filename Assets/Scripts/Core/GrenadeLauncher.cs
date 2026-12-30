@@ -21,7 +21,7 @@ namespace Arena
     public partial class Game
     {
         public const int GlDrum = 6, RainShots = 6;
-        public const float GlGap = 0.5f, GlReloadTime = 1.5f, GlRadius = 58f, GlRange = 380f, GlMin = 60f, GlEdge = 0.5f, GlShove = 22f;
+        public const float GlGap = 0.5f, GlReloadTime = 1.5f, GlRadius = 58f, GlRange = 380f, GlEdge = 0.5f, GlShove = 22f;
         public const float GlHop = 12f, GlHopTime = 0.16f, GlMuzzle = 30f;
         public const float GlSmokeRadius = 105f, GlSmokeSlow = 0.45f, GlSmokeBossSlow = 0.3f, GlSmokeGrow = 0.7f;
         public const float GlSmokeHop1 = 16f, GlSmokeHop2 = 6f, GlSmokeHopT1 = 0.16f, GlSmokeHopT2 = 0.1f;
