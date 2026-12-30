@@ -224,7 +224,8 @@ namespace Arena
                 lh = body.L + Vector3.ClampMagnitude(lh - body.L, 27f);
                 lh = Vector3.Lerp(lh, WpReach(body.L, DqPart(at, way, up, 6.2f + 5.8f * c, 0f, -5.8f * n), (way * c - up * n).normalized), hold);
             }
-            float acting = s.Clip == 2 ? 0f : SdGesture(p, false, at / SdK, lh / SdK, 0f, out var free, out _);  // (its free hand throws and calls: SoldierPose3D.cs)
+            Vector3 free = Vector3.zero;
+            float acting = s.Clip == 2 ? 0f : SdGesture(p, false, at / SdK, lh / SdK, 0f, out free, out _);  // (its free hand throws and calls: SoldierPose3D.cs)
             if (acting > 0f)
             {
                 if (sdMoveNow != null)
