@@ -344,6 +344,7 @@ The lobby fits about 8 class cards in a row before they get too small.
 - **How a clip shakes:** `ninja.sh` shows the game's own shake and hit-stop (`NJSTILL=1`: a still camera); `NJFEEL=1` also writes `out/nj-<name>.feel`, a line a frame: the hit-stop left and
   how far the picture is off. A mock clip for a new move must shake through `ClipFeel.cs` (`ClipBlow`, `Recoil`) and use the numbers the game will, not a camera shake of its own, or the game won't feel like the clip that was picked.
 - **Enemy shots in a `ninja.sh` clip:** `NJSHOTS="<from>-<to>/<every>"` fires one at the player from ahead every so many frames (the Bulwark Barrier's Brace: `NJKIT=Knight NJSHOTS="10-70/5" NJKEYS="alt 6-76" ./ninja.sh 1,0,150 rep=alt:BulwarkBarrier`).
+- **The Barrier's rework mockups:** `Tools/Preview/barriermock.sh <every>[,<from>,<to>] <id> ...` (`today payback toss ball lockup spread`): each as a video and a sheet; only Payback is in the game (`Docs/BarrierRework.md`).
 - **The Arc Knuckles' 3D moves:** `Tools/Preview/knuckles.sh <every> <show> ...` (`combo chain air heavy counter hang`): each played in the real game, as a video and a sheet (`ONLYSHEET=1`, `KNZOOM`, `KNAIM`, `KNAT`, `CROP`).
 - **The Elementalist's casting in the 3D view:** `Tools/Preview/cast.sh <out> <WeaponId>[:tap|:alt|:althold] a:<AbilityId> ...`: each close up through the real game, a sheet each (`CASTEVERY=2`: a video too; `CASTZOOM`, `CASTAIM`, `CASTWALK=1`,
   `REDUCED=1`; needs what `gpu.py` needs). `CASTSTAT=1` measures how far the hands and body go instead (`ShotCast.cs`).

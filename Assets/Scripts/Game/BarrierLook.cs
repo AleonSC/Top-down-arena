@@ -7,13 +7,15 @@ namespace Arena
     /// ported from the mockup's numbers. Eight armour plates slam down in a ring when it's cast (a short stagger, a flash as
     /// each lands, a ring of light). A blocked bullet makes the nearest plate recoil and flash, with a white cross at the
     /// impact; as the soak runs down (BarrierFrac) plates are knocked off, the one nearest the last hit first, spinning away
-    /// with sparks; a faint energy disc and a slowly turning dashed ring fill the space between them. When it runs out the
-    /// plates slide outward and fade one after another; when it's shattered the rest blow out. Under a second or a quarter
+    /// with sparks; a faint energy disc and a slowly turning dashed ring fill the space between them. When it goes
+    /// off they are blown out; if you go down, they slide outward and fade one after another. Under a second or a quarter
     /// strength left, the plates flicker as the old ring did.
     ///
     /// Drawing only, with Visual effects on (off, WorldRenderer draws the old disc and ring). Everything is worked out on
     /// this screen from BarrierT and BarrierFrac, which are already replicated, and the blocks Juice.cs sees, so nothing
     /// here is synced and the plates a client loses may differ in order from another's, never in count.
+    /// Payback (Core/Barrier.cs): the shots it stops heat the plates (BarrierHeat), and pressed again, out of time or shattered they are
+    /// blown outward (FxKind.BarrierBlast). In the 3D view the plates are Views/Models/BarrierPlates.cs's; this keeps their state.
     /// (The mockup's mirror tint for the reflect capstone isn't drawn: BarrierReflect is host-only, and showing it
     /// everywhere would mean replicating it, a protocol bump.)
     public partial class ArenaApp
@@ -24,8 +26,8 @@ namespace Arena
 
         class BulwarkState
         {
-            public float Cast = -9f, Seen = -9f, PrevT, End = -9f;
-            public bool Broke;
+            public float Cast = -9f, Seen = -9f, PrevT, End = -9f, Heat;
+            public bool Broke, Landed;
             public int Alive = BulwarkPlates;
             public float[] LostAt = new float[BulwarkPlates];
             public List<BulwarkHit> Hits = new List<BulwarkHit>();
@@ -97,7 +99,7 @@ namespace Arena
                 {
                     st.Cast = t - Mathf.Max(0f, BulwarkBaseTime - p.BarrierT);  // first seen part-way through (a late join): already landed
                     st.End = -9f;
-                    st.Broke = false;
+                    st.Broke = st.Landed = false;
                     st.Alive = BulwarkPlates;
                     st.Hits.Clear();
                     for (int k = 0; k < BulwarkPlates; k++)
@@ -117,16 +119,22 @@ namespace Arena
                     st.LostAt[pick] = t;
                     st.Alive--;
                 }
+                if (!st.Landed && t - st.Cast >= BpFist)
+                {
+                    st.Landed = true;
+                    if (p.Id == game.MyId && t - st.Cast < 0.4f)
+                        BarrierLands();  // (ClipFeel.cs)
+                }
                 st.Seen = t;
+                st.Heat = p.BarrierHeat;
                 st.PrevT = p.BarrierT;
             }
             else if (st.PrevT > 0f)
             {
-                // Just ended. Down to its last few frames it ran out; with more time left it was shattered. Not seen for a
-                // moment (they were down, or this screen wasn't drawing them): no ending to play.
+                // Just ended: it went off, or they are down. Not seen for a moment (this screen wasn't drawing them): no ending to play.
                 if (t - st.Seen < 0.25f)
                 {
-                    st.Broke = st.PrevT > 0.12f;
+                    st.Broke = !p.Downed;
                     st.End = t;
                 }
                 else
@@ -140,6 +148,8 @@ namespace Arena
         {
             var st = BulwarkOf(p.Id);
             BulwarkUpdate(p, st, t);
+            if (Ef3D)
+                return;  // (BpDraw: Views/Models/BarrierPlates.cs)
             bool alive = p.BarrierT > 0f;
             float exitAge = alive || st.End < 0f ? -1f : t - st.End;
             if (!alive && (exitAge < 0f || exitAge > 0.75f))
@@ -227,21 +237,11 @@ namespace Arena
                     continue;
                 flash = Mathf.Clamp01(flash);
                 float a0 = ca - BulwarkSpan / 2f + rot, sweep = BulwarkSpan, rr = R - 4f * k + offr;
-                var mid = new Rgba(0.26f, 0.49f, 0.78f).Mix(Rgba.White, flash);
-                if (Ef3D)  // (a real plate, standing round you)
-                {
-                    float lift = Mathf.Max(0f, offr) * 0.35f, hk = 30f * k;
-                    EfPlate(o, rr - 4f * k, 7f * k, a0 + 0.02f, sweep - 0.04f, 3f + lift, 3f + lift + hk, new Rgba(0.24f, 0.46f, 0.76f).Mix(Rgba.White, flash * 0.8f).WithAlpha(alpha * 0.92f), new Rgba(0.78f, 0.89f, 1f, alpha), 4, 4f * k);
-                    for (int s = -1; s <= 1; s += 2)
-                        EfBall(o + V2.FromAngle(ca + s * BulwarkSpan * 0.36f + rot) * (rr + 4f * k), 3f + lift + hk * 0.72f, 1.8f, new Rgba(0.86f, 0.93f, 1f, alpha * 0.9f), 6);
-                }
-                else
-                    Arc(o, rr, 13f * k, new Rgba(0.12f, 0.26f, 0.46f, alpha), 8, a0, sweep);
-                if (!Ef3D)
-                    Arc(o, rr, 8f * k, mid.WithAlpha(alpha), 8, a0 + 0.02f, sweep - 0.04f);
-                if (!Ef3D)
-                    Arc(o, rr + 5.5f * k, 2f, new Rgba(0.78f, 0.89f, 1f, alpha * 0.9f), 8, a0 + 0.02f, sweep - 0.04f);
-                if (alive && !Ef3D)
+                var mid = new Rgba(0.26f, 0.49f, 0.78f).Mix(BpLamp(st.Heat), 0.75f * st.Heat).Mix(Rgba.White, flash);
+                Arc(o, rr, 13f * k, new Rgba(0.12f, 0.26f, 0.46f, alpha), 8, a0, sweep);
+                Arc(o, rr, 8f * k, mid.WithAlpha(alpha), 8, a0 + 0.02f, sweep - 0.04f);
+                Arc(o, rr + 5.5f * k, 2f, new Rgba(0.78f, 0.89f, 1f, alpha * 0.9f), 8, a0 + 0.02f, sweep - 0.04f);
+                if (alive)
                 {
                     float gl = MathX.Fmod(t * 0.9f, MathX.Tau), gd = Mathf.Abs(BulwarkDiff(gl, ca));
                     if (gd < BulwarkSpan / 2f)
@@ -250,7 +250,7 @@ namespace Arena
                         Arc(o, rr + 5.5f * k, 3f, new Rgba(1f, 1f, 1f, alpha * 0.9f), 1, ga - 0.05f, 0.1f);
                     }
                 }
-                for (int s = -1; s <= 1 && !Ef3D; s += 2)
+                for (int s = -1; s <= 1; s += 2)
                     Circle(o + V2.FromAngle(ca + s * BulwarkSpan * 0.36f + rot) * rr, 1.6f, new Rgba(0.86f, 0.93f, 1f, alpha * 0.9f), 6);
                 if (lostAge >= 0f && lostAge < 0.25f)
                 {
@@ -289,6 +289,18 @@ namespace Arena
                     EfEnd();
                 }
             }
+        }
+
+        /// FxKind.BarrierBlast, flat (and with Visual effects off): a ring thrown out as far as it reaches. (3D: BpBlast.)
+        void DrawBarrierBlastFx(Effect fx)
+        {
+            float f = fx.T / 0.4f;
+            if (f >= 1f || Ef3D && fxOn)
+                return;
+            float r = fx.Radius * BulwarkEase(f);
+            Rgba col = BpLamp(0.4f + 0.6f * Mathf.Clamp01(fx.Pos2.Y));
+            Circle(fx.Pos, r, col.WithAlpha(0.18f * (1f - f)), 48);
+            Arc(fx.Pos, r, 10f * (1f - f) + 2f, col.WithAlpha(0.9f * (1f - f)), 48);
         }
 
         /// FxKind.BarrierPush, from WorldEffects: an enemy bounced off a Barrier. A bright ripple runs along the bubble from
