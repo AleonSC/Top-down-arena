@@ -1,6 +1,6 @@
 # Buff rooms: every room card is a strong, named room
 
-Status: **built, steps 1-6 (owner Dec 26, 2026; protocol 632).** The code it replaced is unused but still there ("Clean-up", below). Campaign and Quick Play (Expanding arena). Replaces the shape
+Status: **built, steps 1-6 (owner Dec 26, 2026; protocol 632).** The card dealing it replaced is deleted ("Clean-up", below). Campaign and Quick Play (Expanding arena). Replaces the shape
 cards of [`GridPieces.md`](GridPieces.md) and [`PieceMods.md`](PieceMods.md); keeps the lattice, door spots, arriving rooms,
 [`MysteryDoors.md`](MysteryDoors.md), [`NodeRooms.md`](NodeRooms.md) and [`MapReset.md`](MapReset.md).
 
@@ -28,7 +28,7 @@ Building cost more than it gave:
 | What makes it a choice | **Every buff has a downside** for the team. No limit on buff rooms besides the map's cells. |
 | Stacking | **Copies of the same room stack**, and the base numbers are set so that stacking is a real plan (owner, Dec 26). |
 | When it turns on | **After its fight**: the room opens as the next wave starts with guards inside; clear them and it's on. |
-| Map size | **12 cells a map** (one full ring round the 2 x 2 core). Every room you place counts. |
+| Map size | **12 cells a map** (a ring round the 2 x 1 core and two more). Every room you place counts. |
 | Spare cards | Can be **scrapped for vectors**. |
 | 1.3x enemy damage | **Removed.** |
 | A sure chest with no chest spot | **Stands on a clear spot** (off walls, pits and doors). Placed chest spots still come first. |
@@ -69,22 +69,16 @@ How the numbers stay safe to stack:
 
 The owner picked the rooms, what they give, that each has a downside and that they stack; the numbers are ours (`BuffRooms.cs`).
 
-## Balance: a room must beat its own crowd
+## Balance: building brings no enemies
 
-Each cell also brings more enemies, and that alone used to eat the buff: +27.5% a cell on waves 1-10 (at most 2.4x), +15% later. Now it's
-**+8% a cell on waves 1-10** (`Game.CellCrowdEarly`, 2.1x with all 12) **and +4% later** (`CellCrowd`, at most 1.4x). Foundry's damage over how much bigger the wave got:
-
-| Copies | Waves 1-10: before | Now | After wave 10: before | Now |
-|---|---|---|---|---|
-| 1 | 0.97x | **1.12x** | 1.05x | **1.16x** |
-| 3 | 0.93x | **1.32x** | 1.23x | **1.44x** |
-| 5 | 0.95x | **1.48x** | 1.54x | **1.69x** |
-| 12 | 1.61x | **1.84x** | 2.61x | **2.61x** |
+Since Dec 30 (owner: "a big hub means they can just camp it until the boss") **waves are the same size however much is built** (`Game.CrowdAt`): 1.15x on
+wave 1, 1.25x on wave 2, 1.4x on waves 3-10, 1.2x later, about what three built cells used to bring. Before, each cell added 8% (4% after wave 10), so
+the smallest waves went to the team that stayed home. Now a buff room's gain is all gain: a Foundry is +20% damage a copy and nothing back but its downside.
 
 **Bunker** slows you 2% a copy, not 3%, because slower players get hit more. A duo of bots with six of them on wave 7 (health lost a minute, as a share
 of max health; six seeds, so rough): six plain rooms 98%, Bunkers at 3% slower 90%, **at 2% 59%**, at 1.5% 44%, with no slowdown 49%.
 
-Enemies pay XP and vectors too, so a bigger wave isn't all bad. Check it with `Tools/SimTest/run.sh 1 1 buffbal` (the table) or
+Check it with `Tools/SimTest/run.sh 1 1 buffbal` (the table) or
 `... buffbal <wave> <seeds> Foundry:3,Plain:3` (a duo of bots with those rooms on; "Plain" is as many ordinary rooms).
 
 ## How it plays
@@ -108,7 +102,8 @@ Enemies pay XP and vectors too, so a bigger wave isn't all bad. Check it with `T
 
 ## Where cards come from
 
-The sources stay (starting pick, a pick every 5 waves, wave drops, Room chests, the shop room, the boss pick); each now rolls a named room
+The sources stay (starting pick, a pick every 5 waves, Room chests, the shop room, the boss pick) but the 1 in 4 wave drops, removed Dec 30 (owner: cards
+aren't abundant, mystery rooms are the easy way to grow the map); each now rolls a named room
 instead of a shape (`RoomCards.Roll`): each buff room 9%, Loot Room 7%, Relic Room 5%, Mini-boss Room 4%, Shrine Room 3%, each vendor 6%. A pick
 never shows the same room twice. Shop price: 45 vectors. Scrapping a card pays half of that.
 
@@ -130,10 +125,9 @@ stands (the mini-boss room needs none). With no design of its own a buff room us
 5. **Your own insides** (built): a job per room on the Cell Editor's ROOMS tab.
 6. **Balance** (built): the crowd a cell brings, the `buffbal` report.
 
-## Clean-up (waiting for the owner's OK to delete)
+## Clean-up
 
-Nothing in play uses these any more; old saves can still place the shape cards they hold.
+The code that dealt shape cards is deleted (owner, Dec 30). Nothing in a new run uses these either, but they stay: old saves can still place the shape cards they hold.
 
-- Shape cards being dealt: `GridStartOffer`, `GridStartHand`, `GridRoundCard`, `GridDropCard`, `GridBuilderOffers` (`GridPieces.cs`).
 - Card modifiers being rolled: `PieceMods.Roll` and its chances (`PieceMods.cs`; the dev window's RANDOM key still uses it).
 - Rooms that waited on the map: `PlaceFloatingRooms`, `GridMiniFor`, `GridNodeRoomFor`.

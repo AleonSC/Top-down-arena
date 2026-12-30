@@ -22,7 +22,7 @@ namespace Arena
             public int Owner, Ally = -1;
             public float T;        // seconds until the next beat (the grab, then the plant)
             public bool Pulling;
-            public V2 Grab, Home, Dest;  // where the charge ends, the spot the Knight cast from, where the hauled ally ends
+            public V2 Home, Dest;  // the spot the Knight cast from, where the hauled ally ends
             public bool Mastered;
         }
 
@@ -98,7 +98,7 @@ namespace Arena
         bool OathCast(Player p, V2 target, bool mastered)
         {
             V2 home = StepFrom.HasValue && StepFrom.Value.CloserThan(target, OathRangeMastered + 100f) ? StepFrom.Value : p.Pos;  // (a far-off cast spot is ignored)
-            var run = new OathRun { Owner = p.Id, Grab = target, Home = ClampToArena(home, p.Def.BodyR), Mastered = mastered };
+            var run = new OathRun { Owner = p.Id, Home = ClampToArena(home, p.Def.BodyR), Mastered = mastered };
             float travel = Math.Min(p.Pos.DistanceTo(target), OathRangeMastered + 60f) / OathSpeed;
             run.T = travel + 0.05f;
             Player ally = null;

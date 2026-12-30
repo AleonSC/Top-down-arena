@@ -56,6 +56,8 @@ namespace Arena
 
         void MeleeFlow(Player p)
         {
+            if (KsOn(p))
+                return;  // (KusariMoves.cs)
             if (p.Weapon != null && FlowsHere(p.Weapon) && !p.Downed && !MeleeFlowOff && !KtOn(p) && !KnOn(p) && !BearOn(p) && !SmOn(p))
                 FlowPose(p);
         }
@@ -64,12 +66,12 @@ namespace Arena
         static bool FlowFlies(string part) => part == "KusariWeight" || part == "Heart" || part == "HeartGlow" || part == "Censer";
         static bool FlowChain(string part) => part == "ChainLink" || part == "VeinLink";
 
-        /// Not the Heart Flail (its physics never jump: HeartFlailRig.cs), nor the Nunchaku (its sticks change hands and ends as they turn: NunBlend) nor the Twin Tessen (in the model's own hands: TtFlow).
-        static bool FlowsHere(WeaponDef w) => (w.Melee && w.Id != WeaponId.HeartFlail && w.Id != WeaponId.Nunchaku && w.Id != WeaponId.TwinTessen) || w.Id == WeaponId.FrostLance;
+        /// Not the Heart Flail (its physics never jump: HeartFlailRig.cs), nor the Nunchaku (its sticks change hands and ends as they turn: NunBlend) nor the Twin Tessen (in the model's own hands: TtFlow) or the Bulwark Barrier (its clips have it whole: BulwarkMoves.cs).
+        static bool FlowsHere(WeaponDef w) => (w.Melee && w.Id != WeaponId.HeartFlail && w.Id != WeaponId.Nunchaku && w.Id != WeaponId.TwinTessen && w.Id != WeaponId.BulwarkBarrier) || w.Id == WeaponId.FrostLance;
 
         /// The looks whose own moves already run into each other.
         static bool FlowsItself(WeaponId id) => id == WeaponId.TwinBlades || id == WeaponId.Greatsword || id == WeaponId.Nodachi || id == WeaponId.Quarterstaff || id == WeaponId.Vowguard
-            || id == WeaponId.Lightbringer || id == WeaponId.Lance || id == WeaponId.Rapier || id == WeaponId.BulwarkBarrier || id == WeaponId.Kusarigama;
+            || id == WeaponId.Lightbringer || id == WeaponId.Lance || id == WeaponId.Rapier || id == WeaponId.Kusarigama;
         float flowJump = FlowJump;
         bool flowStance;                                 // into or out of its stance this frame: a jump, however short
 
@@ -213,7 +215,7 @@ namespace Arena
         {
             int lead = -1;
             for (int i = 0; i < wpItems.Count; i++)
-                if (wpItems[i].A >= 0.5f && !FlowFlies(wpItems[i].G.Name) && !FlowChain(wpItems[i].G.Name) && (lead < 0 || wpItems[i].G.Name == "BulwarkBoss"))
+                if (wpItems[i].A >= 0.5f && !FlowFlies(wpItems[i].G.Name) && !FlowChain(wpItems[i].G.Name) && lead < 0)
                     lead = i;
             if (lead >= 0)
                 FlowStep(b.Both, wpItems[lead].At, wpItems[lead].X.normalized, p.Aim, false);

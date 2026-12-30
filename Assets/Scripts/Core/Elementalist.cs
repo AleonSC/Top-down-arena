@@ -20,7 +20,7 @@ namespace Arena
         internal static readonly WeaponDef[] ElementalistWeapons =
         {
             // Tank
-            new WeaponDef { Id = WeaponId.Flamethrower, Range = FtRangeOf, BotAlt = FlameBotAlt, Reach = 240f, Kit = Kit.Elementalist, Role = Role.Tank, Choice = 0, Speed = 480f, Life = 0.4f, Damage = 3f, Grow = 0.25f, BotRange = 160f, ExtraDesc = "+50% damage and 25% more reach", Name = "Flamethrower", KeyLabel = "Flame-\nthrower", FireInterval = 0.06f,
+            new WeaponDef { Id = WeaponId.Flamethrower, Range = FtRangeOf, BotAlt = FlameBotAlt, Reach = 240f, Kit = Kit.Elementalist, Role = Role.Tank, Choice = 0, Speed = 480f, Life = 0.4f, Damage = 3f, Grow = 0.25f, BotRange = 160f, ExtraDesc = "+50% damage and 25% more reach", Name = "Flamethrower", FireInterval = 0.06f,
                 Desc = "Primary Fire: Hold for a stream of fire that reaches your cursor and burns everything it touches; drag it all the way round you. Tap to send a burst of fire.\n\nAlternative Fire: The stream breaks off into a fireball you drag round with your cursor while you hold Fire; let go and it bursts.",
                 Sound = Sfx.SpellFire },
             new WeaponDef { Id = WeaponId.FrostLance, Range = (g, p, w, x) => p.Def.BodyR + FlArcR * AreaMult(p) * (1f + 0.1f * x) * p.Stats.IceReachMult, BotAlt = FrostLanceBotAlt, Kit = Kit.Elementalist, Role = Role.Tank, Choice = 1, Damage = 18f, Reach = 178f, BotRange = 160f, ExtraDesc = "20% more damage and 10% more reach", Name = "Frost Lance", FireInterval = 0.4f,
@@ -33,9 +33,9 @@ namespace Arena
                 Desc = "Primary Fire: Throw a hammer that smashes one enemy and arcs lightning to its neighbours.\n\nAlternative Fire: Thunder Slam: drive the hammer into the floor ahead; a shockwave of lightning runs out around you, hurting, shoving and electrifying every enemy it crosses (6 s cooldown).",
                 Sound = Sfx.HammerHurl, AreaDesc = "the electrified enemy's lightning reaches 25% farther" },
             // Healer
-            new WeaponDef { Id = WeaponId.RadiantOrb, Range = (g, p, w, x) => g.RadiantReach(p), BotAlt = RadiantOrbBotAlt, Kit = Kit.Elementalist, Role = Role.Healer, Choice = 0, Damage = 8f, Reach = 520f, BotRange = 300f, ExtraDesc = "+1 light orb that circles your Radiant Orb (you, when it's not out), hurting enemies and healing allies it touches", Name = "Radiant Orb", FireInterval = 0.2f,
-                Desc = "Primary Fire: Hold to guide an orb of light: it burns enemies and heals allies it passes over.\n\nAlternative Fire: Flare: the orb (or a flash at your cursor when it isn't out) bursts, dealing 30 damage and stunning enemies within 120 px for 0.6 s and healing allies there for 20; the orb reforms after 1 s (6 s cooldown).",
-                Sound = Sfx.SpellHoly, BarrageDesc = "+1 light orb per stack that circles your orb, hurting enemies and healing allies it touches" },
+            new WeaponDef { Id = WeaponId.RadiantOrb, Range = (g, p, w, x) => g.RadiantReach(p), BotAlt = RadiantOrbBotAlt, Kit = Kit.Elementalist, Role = Role.Healer, Choice = 0, Damage = 14f, Reach = 520f, BotRange = 300f, ExtraDesc = "+1 light orb that circles your Radiant Orb (you, when it's in your hand), hurting enemies and healing allies it touches", Name = "Radiant Orb", FireInterval = 0.55f,
+                Desc = "Primary Fire: A ball of light played in three hits: a serve and a backhand, each off two enemies and back through a hurt ally, then a leaping spike that bursts at your cursor and heals allies there.\n\nAlternative Fire: Supernova: the ball hangs at your cursor, drags enemies within 130 px in and goes off for 70 damage, healing allies there for 25 (8 s cooldown).",
+                Sound = Sfx.SpellHoly, AreaDesc = "the spike and Supernova 25% bigger", BarrageDesc = "+1 light orb per stack that circles your orb, hurting enemies and healing allies it touches" },
             new WeaponDef { Id = WeaponId.ChainLight, Cone = true, Range = (g, p, w, x) => LightConeLength(p, x), BotAlt = ChainLightBotAlt, Kit = Kit.Elementalist, Role = Role.Healer, Choice = 1, Damage = 40f, BotRange = 240f, ExtraDesc = "+25% damage and a 15% longer cone", Name = "Chain Light", FireInterval = 0.5f,
                 Desc = "Primary Fire: A cone of light whose damage is shared between every enemy in it.\n\nAlternative Fire: Storm Rod: plant a rod at your cursor (up to 400 px away) for 5 s; each cast also arcs from it to the enemies within 200 px, sharing half the cast's damage (10 s cooldown).",
                 Sound = Sfx.ChainLightCone, AreaDesc = "the cone of light 25% wider", Mods = WeaponMods.Say(ModId.Homing, "the cone of light 15% narrower and 10% stronger per stack, instead of bending shots: fewer enemies share its damage"), BarrageDesc = "+1 cone of light beside the first, sharing its own damage. Reaches more enemies; a lone one is still in one cone" },
@@ -113,7 +113,7 @@ namespace Arena
                 Apply = s => { s.IceReachMult += 0.2f; s.IceFreezeBonus += 0.6f; } },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.StormHammer }, MaxStacks = 2, Name = "Forked Thunder", Desc = "The Storm Hammer's lightning arcs to 1 more enemy, and its arcs hit 40% harder",
                 Apply = s => { s.ShockJumpBonus += 1; s.ShockArcMult += 0.4f; } },
-            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.RadiantOrb }, MaxStacks = 2, Name = "Sunstone", Desc = "The Radiant Orb is 30% bigger and heals 30% more",
+            new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.RadiantOrb }, MaxStacks = 2, Name = "Sunstone", Desc = "The Radiant Orb, its spike and Supernova are 30% bigger, and it heals 30% more",
                 Apply = s => { s.OrbSizeMult += 0.3f; s.OrbHealMult2 += 0.3f; } },
             new UpgradeDef { Rarity = Rarity.Rare, Weapons = new[] { WeaponId.ChainLight }, MaxStacks = 2, Name = "Prism", Desc = "Chain Light's cone reaches 20% farther and is 20° wider",
                 Apply = s => { s.ConeReachMult += 0.2f; s.ConeWidenBonus += 10f * MathX.Pi / 180f; } },

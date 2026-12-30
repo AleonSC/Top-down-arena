@@ -52,7 +52,7 @@ namespace Arena
         public static float DumpBurn(float heat) => DumpBurnBase + DumpBurnPer * heat / RailHeatMax;
         public static float DumpShove(float heat) => DumpShoveBase + DumpShovePer * heat / RailHeatMax;
 
-        public int RailShots, RailBounceHits, HeatDumps;  // tests
+        public int RailBounceHits, HeatDumps;  // tests
 
         static void SetRailHeat(Player p, float v)
         {
@@ -82,7 +82,6 @@ namespace Arena
             railHit.Clear();
             V2 from = muzzle;
             float left = RailReachMax;
-            RailShots++;
             for (int seg = 0; seg <= RailBounces && left > 1f; seg++)
             {
                 RailCast(from, dir, left, out float len, out V2 normal);

@@ -3,10 +3,8 @@ using System;
 namespace Arena
 {
     /// The late Alts of the Soldier and Elementalist (hub LateAlts.cs), each over Msg.WeaponDash with its WeaponAlt kind:
-    ///   - Burst SMG (WeaponAlt.SmgMode): switch between automatic and burst fire; its rules are in BurstSmg.cs.
-    ///   - Radiant Orb, Flare (WeaponAlt.Flare): the orb (where it is, or at your cursor within its reach when it isn't out) bursts:
-    ///     FlareDmg and a FlareStun stun (not bosses) and a dazzle to enemies within FlareRadius, FlareHeal to allies there; the orb is
-    ///     gone for FlareReform (TickRadiantOrb waits on Player.FlareGoneT). The look: FxKind.RadiantFlare (Game/RadiantOrbLooks.cs).
+    ///   - Burst SMG, Mag Dump (WeaponAlt.MagDump): its rules and its press are in MagDump.cs.
+    ///   - Radiant Orb, Supernova (WeaponAlt.Supernova): its rules are in Supernova.cs.
     ///   - Chain Light, Storm Rod (WeaponAlt.StormRod): a rod planted at the cursor (at most ChainRodMaxReach from you) for ChainRodTime;
     ///     while it stands, each Chain Light cast (KitWeapons.cs) also arcs from the rod's tip to the enemies within ChainRodReach of it,
     ///     sharing ChainRodShare of the cast's damage like the cone does (ChainRodArcs). Chain Light doesn't heal, so the rod doesn't either.
@@ -14,34 +12,26 @@ namespace Arena
     /// Cooldowns run on the host clock (Player.*ReadyAt); your own screen keeps its own (*LocalCd) for the ring under you.
     public partial class Game
     {
-        public const float FlareCd = 6f, FlareRadius = 120f, FlareDmg = 30f, FlareHeal = 20f, FlareStun = 0.6f, FlareReform = 1f, FlareFxTime = 0.7f;
         public const float ChainRodCd = 10f, ChainRodTime = 5f, ChainRodMaxReach = 400f, ChainRodReach = 200f, ChainRodShare = 0.5f, ChainRodTip = 34f;
 
         public static readonly Rgba ChainRodLight = new Rgba(1f, 0.93f, 0.6f);
 
-        float smgSwitchLocalCd, flareLocalCd, chainRodLocalCd;  // your own game: until each is ready again
-        public float FlareLocalCd => flareLocalCd;
+        float chainRodLocalCd;  // your own game: until it's ready again
         public float ChainRodLocalCd => chainRodLocalCd;
 
         bool LocalSoldierElementAlts(Player me, V2 aimAt, bool held, bool pressed, bool released, float dt)
         {
-            smgSwitchLocalCd = Math.Max(0f, smgSwitchLocalCd - dt);
-            flareLocalCd = Math.Max(0f, flareLocalCd - dt);
+            supernovaLocalCd = Math.Max(0f, supernovaLocalCd - dt);
             chainRodLocalCd = Math.Max(0f, chainRodLocalCd - dt);
             if (!pressed)
                 return false;
             byte kind;
             switch (me.Weapon.Id)
             {
-                case WeaponId.BurstSmg:
-                    if (smgSwitchLocalCd > 0f) return false;
-                    smgSwitchLocalCd = SmgSwitchCd;
-                    kind = WeaponAlt.SmgMode;  // (BurstSmg.cs)
-                    break;
                 case WeaponId.RadiantOrb:
-                    if (flareLocalCd > 0f) return false;
-                    flareLocalCd = FlareCd;
-                    kind = WeaponAlt.Flare;
+                    if (supernovaLocalCd > 0f) return false;
+                    supernovaLocalCd = SupernovaCd;
+                    kind = WeaponAlt.Supernova;  // (Supernova.cs)
                     break;
                 case WeaponId.ChainLight:
                     if (chainRodLocalCd > 0f) return false;
@@ -59,54 +49,14 @@ namespace Arena
         {
             switch (kind)
             {
-                case WeaponAlt.SmgMode: HostSmgMode(p); return true;
-                case WeaponAlt.Flare: HostFlare(p, target); return true;
+                case WeaponAlt.MagDump: HostMagDump(p); return true;
+                case WeaponAlt.Supernova: HostSupernova(p, target); return true;
                 case WeaponAlt.StormRod: HostStormRod(p, target); return true;
             }
             return false;
         }
 
         bool AltBlocked(Player p, WeaponId id, float readyAt) => p.Weapon.Id != id || p.Downed || p.StunT > 0f || hostClock < readyAt || State == MatchState.GameOver;
-
-        // --- Radiant Orb: Flare --------------------------------------------------------------------------------------
-
-        void HostFlare(Player p, V2 target)
-        {
-            if (AltBlocked(p, WeaponId.RadiantOrb, p.FlareReadyAt))
-                return;
-            p.FlareReadyAt = hostClock + FlareCd;
-            V2 at = p.RadiantOn ? p.RadiantPos : RadiantGoal(p, target);
-            float r = FlareRadius * AreaMult(p), dmg = FlareDmg * p.Stats.DmgMult;
-            p.RadiantOn = false;
-            p.FlareGoneT = FlareReform;
-            BroadcastFx(FxKind.RadiantFlare, at, p.Pos, Defs.BulletColor(Defs.HolyShot), r, FlareFxTime, Sfx.LightRadiant);
-            bool hit = false;
-            foreach (var e in FoesInCircle(at, r, by: p.Id))
-            {
-                if (!Targetable(e))
-                    continue;
-                hit = true;
-                Dazzle(e);  // light (Dazzled.cs)
-                HurtEnemy(e, dmg, p.Id);
-                if (!e.Def.IsBoss)
-                    Stun(e, FlareStun);  // blinded for a moment: the daze stars (Daze.cs)
-            }
-            foreach (var q in Players.Values)
-                if (q != p && !q.Downed && q.Pos.WithinReach(at, r + q.Def.BodyR))
-                    Heal(q, FlareHeal * p.Stats.DmgMult * p.Stats.OrbHealMult2, p);
-            p.Run.ShotsFired++;
-            if (hit)
-                p.Run.ShotsHit++;
-        }
-
-        /// TickRadiantOrb: the orb can't be cast again until it has reformed after a Flare.
-        static bool FlareGone(Player p) => p.FlareGoneT > 0f;
-
-        static bool RadiantOrbBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
-        {
-            var me = v.Me;
-            return !late && me.RadiantOn && g.Tap(g.FlareLocalCd <= 0f && (g.EnemiesNear(me.RadiantPos, FlareRadius) >= 2 || v.ShootAt != null && v.ShootAt.Def.IsBoss && v.ShootAt.Pos.CloserThan(me.RadiantPos, FlareRadius)), 1f);
-        }
 
         // --- Chain Light: Storm Rod ------------------------------------------------------------------------------
 
@@ -184,24 +134,22 @@ namespace Arena
         {
             foreach (var p in Players.Values)
             {
-                if (p.FlareGoneT > 0f)
-                    p.FlareGoneT = Math.Max(0f, p.FlareGoneT - dt);
                 if (p.ChainRodT > 0f)
                     p.ChainRodT = Math.Max(0f, p.ChainRodT - dt);
             }
+            TickSupernovas(dt);  // (Supernova.cs)
         }
 
         public float SoldierElementAltCd(WeaponId id) =>
-            id == WeaponId.RadiantOrb ? flareLocalCd / FlareCd : id == WeaponId.ChainLight ? chainRodLocalCd / ChainRodCd : 0f;
+            id == WeaponId.RadiantOrb ? supernovaLocalCd / SupernovaCd : id == WeaponId.ChainLight ? chainRodLocalCd / ChainRodCd : id == WeaponId.BurstSmg && Me != null ? Me.MagCd / MagCd : 0f;
 
         public static Rgba? SoldierElementAltColor(WeaponId id) =>
-            id == WeaponId.RadiantOrb ? Defs.BulletColor(Defs.HolyShot) : id == WeaponId.ChainLight ? ChainRodLight : (Rgba?)null;
+            id == WeaponId.RadiantOrb ? Defs.BulletColor(Defs.HolyShot) : id == WeaponId.ChainLight ? ChainRodLight : id == WeaponId.BurstSmg ? SmgGreen : (Rgba?)null;
     }
 
     public partial class Player
     {
-        public float FlareReadyAt, ChainRodReadyAt;  // host: when each Alt is ready again, on the host clock (SoldierElementAlts.cs)
-        public float FlareGoneT;          // host: the Radiant Orb reforming after a Flare
+        public float ChainRodReadyAt;  // host: when the Storm Rod is ready again, on the host clock (SoldierElementAlts.cs)
         public float ChainRodT;                // host: the Storm Rod standing
         public V2 ChainRodPos;                 // host: where it stands
     }

@@ -18,7 +18,6 @@ namespace Arena
         const float MeleeSweepTime = 0.11f;   // the blade's sweep across its arc (the mockup's `active`)
         const float MeleeTail = 0.55f;        // the energy fading after it (the mockup's `tail`)
         const float MeleeThrustTime = 0.066f; // a thrust's stab out to full reach (60% of the sweep, as in the mockup)
-        const float HammerSwingTime = 0.08f;  // the Warhammer's arc from over your shoulder into the floor
         const float HalberdSweepTime = Game.HalberdStepTime * Game.HalberdSteps;  // the Halberd's sweep: its six steps' 0.21 s
         const float MeleeBright = 0.6f;       // the energy band at its brightest (added light; the mockup's 0.45 plus its blur)
 
@@ -92,6 +91,11 @@ namespace Arena
             WeaponId id = p.Weapon.Id;
             if (id != WeaponId.Kusarigama && id != WeaponId.BloodLash)
                 return;
+            if (KsOn(p))
+            {
+                KsDraw(p);  // (KusariMoves.cs)
+                return;
+            }
             float ang, reach, bend;
             if (!MeleeRest(p, id, out ang, out reach, out bend) || MeleeSwingShowing(p))
                 return;
@@ -272,12 +276,7 @@ namespace Arena
                         DrawHalberdStepFx(fx, true);  // HalberdLook.cs
                     else if (fx.Kind == FxKind.HalberdRend)
                         DrawHalberdRendFx(fx, true);
-                    else if (fx.Kind == FxKind.HammerSwing)
-                        DrawHamStepFx(fx, true);  // HammerSwingLook.cs
-                    else if (fx.Kind == FxKind.HammerStance && fx.T < fx.Dur && game.Players.TryGetValue(Mathf.RoundToInt(fx.Pos2.X), out Player hp) && !hp.Downed)
-                        DrawHamFlip(hp, fx, true);
                 }
-            DrawKusariInk();  // the Kusarigama's throw line, ensō and splashes (KusarigamaLook.cs)
         }
 
         // --- Sweeps, thrusts and the Halberd ----------------------------------------------------------------------
@@ -351,8 +350,8 @@ namespace Arena
             // The Halberd's sweep takes its six steps' 0.21 s at a steady speed, in step with its hits; the others ease out
             // over 0.11 s (the hit has already landed).
             bool full = half >= MathX.Pi - 0.01f, halberd = seen.Weapon == WeaponId.Halberd;
-            float sweepTime = halberd ? HalberdSweepTime : seen.Weapon == WeaponId.Kusarigama ? KusariSweepTime : MeleeSweepTime;
-            float s = seen.Sign, e = halberd ? Mathf.Clamp01(T / sweepTime) : seen.Weapon == WeaponId.Kusarigama ? SwingEase(T / sweepTime) : EaseOut3(Mathf.Clamp01(T / sweepTime));
+            float sweepTime = halberd ? HalberdSweepTime : MeleeSweepTime;
+            float s = seen.Sign, e = halberd ? Mathf.Clamp01(T / sweepTime) : EaseOut3(Mathf.Clamp01(T / sweepTime));
             float fadeOut = T < sweepTime ? 1f : 1f - Mathf.Clamp01((T - sweepTime) / MeleeTail);
             float start = full ? aim + T * 14f * s - 1.6f * s : aim - half * s;
             float at = full ? aim + T * 14f * s : start + 2f * half * s * e;
@@ -368,8 +367,6 @@ namespace Arena
                 KatanaCrescent(o, reach, start, at, T, sweepTime, col, half > 1.5f ? 0.4f : 0.3f, false);  // one long crescent, thin at the tail and fat at the blade (fatter for the overhead rend)
                 KatanaMarks(o, aim, half, s, reach, T, sweepTime, false, col);
             }
-            else if (light && seen.Weapon == WeaponId.Kusarigama && !full)
-                KusariCutLook(fx, o, reach, start, at, T, col);  // KusarigamaLook.cs: the brush stroke, drying out
             else if (light)
                 GlowArcBand(o, reach, start, at, col, 0.05f * fadeOut, MeleeBright * fadeOut);
             else
@@ -392,14 +389,7 @@ namespace Arena
                         DrawMeleeModel(seen.Weapon, o, ga, reach, hold * (0.34f - g * 0.09f), col, false, s);  // (ghosts of the blade only, no arms)
                     }
                 float endT = sweepTime + SwingFollow, atEnd = full ? aim + endT * 14f * s : start + 2f * half * s;
-                float held = T < endT ? at : atEnd, far = reach;
-                if (seen.Weapon == WeaponId.Kusarigama && !full && T < KusariPayOut && game.Players.TryGetValue(seen.Owner, out Player by) && MeleeRest(by, seen.Weapon, out float ra, out float rr, out _))
-                {
-                    float paid = Smooth01(T / KusariPayOut);  // the sickle paid out from the hand, drawn back into its cut
-                    held = ra + MathX.WrapPi(held - ra) * paid;
-                    far = Mathf.Lerp(rr, reach, paid);
-                }
-                DrawSwingModel(fx, seen, o, T, endT, held, far, s, T < sweepTime, hold, col);
+                DrawSwingModel(fx, seen, o, T, endT, T < endT ? at : atEnd, reach, s, T < sweepTime, hold, col);
             }
             return true;
         }
@@ -644,13 +634,15 @@ namespace Arena
 
         // --- The Lance and the Warhammer ----------------------------------------------------------------------------
 
+        const float LanceLasts = 0.58f;
+
         bool DrawJabLayer(Effect fx, bool light)
         {
             V2 to = fx.Pos2 - fx.Pos;
             float reach = to.Length, w = fx.Radius;
             if (reach < 1f)
                 return false;
-            var seen = MeleeOwnerOf(fx, HammerSwingTime + (fx.Color.R == Game.HammerBoomColor.R && fx.Color.G == Game.HammerBoomColor.G ? 2.3f : 0.5f), false, 0.5f);  // (a hammer slam's cracks cool over about 2 s)
+            var seen = MeleeOwnerOf(fx, IsHammerSlam(fx) ? HammerLasts : LanceLasts, false, 0.5f);  // (the Slam's cracks cool over about 2 s)
             if (seen == null || seen.Weapon != WeaponId.Lance && seen.Weapon != WeaponId.Warhammer)
                 return false;
             V2 o = MeleeOrigin(fx, seen), dir = to / reach, side = dir.Orthogonal();
@@ -659,7 +651,8 @@ namespace Arena
             var col = MeleeColor(seen.Weapon, fx.Color);
             if (seen.Weapon == WeaponId.Warhammer)
             {
-                DrawHammerSlamE(seen, o, aim, reach, w, fx.Color.A, T, seed, light, fx.Pos2);
+                if (light)
+                    DrawHammerSlamE(fx.Pos2, w, T);
                 return true;
             }
             // The Lance: the box glows from your body to its sliding front edge, the lance riding out at its front.
@@ -682,161 +675,62 @@ namespace Arena
             return true;
         }
 
-        /// The Warhammer: from over your shoulder, a burning arc into the floor in front of you, then the impact (a
-        /// glow, a ring with turning ticks, a pillar of light, embers). An aftershock (a later slam, further out) is just
-        /// the impact.
-        void DrawHammerSlamE(MeleeSeen seen, V2 o, float aim, float reach, float radius, float power01, float T, int seed, bool light, V2 centre)
+        /// The Warhammer's Slam (or an aftershock) landing at `c`, in the flat view: a flash and a ring of turning ticks. The 3D view's: HkSlam
+        /// (Views/Models/HammerMoves.cs). `after`: s since.
+        void DrawHammerSlamE(V2 c, float R, float after)
         {
-            var col = HammerDust;
-            bool aftershock = reach > Game.HammerCentre(seen.BaseReach) + 1f;  // `reach`: how far out the slam's circle is centred
-            float d = reach, R = radius, power = Mathf.Clamp01((power01 - 0.2f) / 0.8f);
-            V2 c = centre;  // where it hit: the circle stays put when the player moves
-            float after = aftershock ? T : T - HammerSwingTime;
-            if (!aftershock && T < HammerSwingTime)
-            {
-                float f = T / HammerSwingTime;
-                if (light)
-                {
-                    // The head's path so far: a wide pale ribbon with a white core, widening toward the head.
-                    const int n = 16;
-                    float t0 = Mathf.Max(0f, f - 0.7f);
-                    V2 prev = HammerHeadAt(o, aim, d, t0);
-                    for (int i = 1; i <= n; i++)
-                    {
-                        float fi = t0 + (f - t0) * i / n, k0 = (float)(i - 1) / n, k1 = (float)i / n;
-                        V2 p = HammerHeadAt(o, aim, d, fi);
-                        Ribbon(prev, p, 3f + 10f * k0, 3f + 10f * k1, col.WithAlpha(0.7f * k0), col.WithAlpha(0.7f * k1));
-                        Ribbon(prev, p, 1.2f, 1.2f, Rgba.White.WithAlpha(0.85f * k0 * k0), Rgba.White.WithAlpha(0.85f * k1 * k1));
-                        prev = p;
-                    }
-                }
-                else
-                {
-                    Rgba arm = ArmColor(seen.Owner);
-                    for (int gh = 2; gh >= 1; gh--)  // two lagging ghosts of the head
-                        HammerPose(o, aim, d, Mathf.Max(0f, f - gh * 0.2f), 0.3f / gh, false, 0f, false, arm);
-                    HammerPose(o, aim, d, f, 1f, false, 0f, true, arm);
-                }
+            if (Ef3D)
                 return;
-            }
-            float pw = 0.45f + 0.55f * power;
-            if (light)
-            {
-                // Quake: a brief flash, and a ring of turning ticks marking the circle. Everything else is solid (below).
-                float fl = 1f - Mathf.Clamp01(after / 0.1f);
-                if (fl > 0f)
-                    GlowDisc(c, R * 0.7f, HammerFlash, 0.5f * fl * pw);
-                float tk = 1f - Mathf.Clamp01(after / 0.8f);
-                if (tk > 0f)
-                    for (int i = 0; i < 28; i++)
-                    {
-                        float ta = (float)i / 28f * MathX.Tau + after * 1.5f;
-                        V2 dn = V2.FromAngle(ta);
-                        Line(c + dn * (R - 4f), c + dn * (R + 4f), 2f, HammerFlash.WithAlpha(0.5f * tk));
-                    }
-                HammerStunStars(c, R, power, after);
-                return;
-            }
-            Player owner;
-            bool charging = game.Players.TryGetValue(seen.Owner, out owner) && owner.DrawT > 0f;  // raised again for the next slam
-            bool flipped = owner != null && (owner.HamStance == 1 || HamPlaying(owner.Id, FxKind.HammerStance) != null);  // the stance flipped on its way back: that draws it (HammerSwingLook.cs)
-            if (!aftershock && !charging && !flipped)
-            {
-                // It stays in the floor a moment, is drawn back up, then settles into the held pose (DrawHammerIdle takes over there).
-                float f, sTrack;
-                if (after < 0.15f)
-                    sTrack = 2f;
-                else if (after < 0.55f)
-                    sTrack = Mathf.Lerp(2f, 1f, EaseOut3((after - 0.15f) / 0.4f));
-                else if (after < HammerReturn)
-                    sTrack = Mathf.Lerp(1f, 0.3f, EaseOut3((after - 0.55f) / (HammerReturn - 0.55f)));
-                else
-                    return;
-                f = HammerF(sTrack);
-                if (owner != null)
+            float fl = 1f - Mathf.Clamp01(after / 0.1f), tk = 1f - Mathf.Clamp01(after / 0.8f);
+            if (fl > 0f)
+                GlowDisc(c, R * 0.7f, HammerFlash, 0.5f * fl);
+            if (tk > 0f)
+                for (int i = 0; i < 28; i++)
                 {
-                    hammerS[owner.Id] = sTrack;
-                    hammerSAt[owner.Id] = Time.time;
+                    V2 dn = V2.FromAngle(i / 28f * MathX.Tau + after * 1.5f);
+                    Line(c + dn * (R - 4f), c + dn * (R + 4f), 2f, HammerFlash.WithAlpha(0.5f * tk));
                 }
-                HammerPose(o, aim, d, f, 1f, false, 0f, true, ArmColor(seen.Owner));
-            }
         }
 
-        const float HammerReturn = 0.85f;  // after the slam: when the hammer is back in the held pose
-        static readonly Rgba HammerDust = new Rgba(0.9f, 0.84f, 0.75f), HammerFlash = new Rgba(1f, 0.93f, 0.78f);
+        const float HammerLasts = 2.3f;  // s after the Slam its crater and cracks are still there
+        static readonly Rgba HammerFlash = new Rgba(1f, 0.93f, 0.78f);
 
-        /// The Warhammer's blast (Game.HammerBoomColor), sent beside its slam: with Visual effects on, the slam above draws the
-        /// impact, so the blast's old ring and its glow are left out (effects off: drawn as before).
-        bool HammerBoomDrawnByMelee(Effect fx) => fxOn && fx.Kind == FxKind.Boom && fx.Color.R == Game.HammerBoomColor.R && fx.Color.G == Game.HammerBoomColor.G
-            && fx.Color.B == Game.HammerBoomColor.B;
-
-        /// The Warhammer while it charges: raised up over your shoulder, higher the more it's charged.
-        void DrawHammerRaised(Player p, float charge)
-        {
-            if (!fxOn)
-                return;
-            float d = 16f + Game.MeleeReach(p, p.Weapon.Reach) * 0.65f;
-            HammerPose(p.Disp, p.Aim, d, HammerEase(p, 0.3f + 0.7f * charge), 1f, false, 0f, true, p.Def.Color);
-        }
-
-        // The held hammer's place on one track (2 in the floor, 1 over the shoulder, 0.3 at the ready): the slam's return
-        // and the charge share it, so a click mid-return carries on from where the hammer is instead of jumping.
-        readonly Dictionary<int, float> hammerS = new Dictionary<int, float>(), hammerSAt = new Dictionary<int, float>();
-
-        static float HammerF(float s) => s > 1f ? s - 1f : -s;
-
-        float HammerEase(Player p, float target)
-        {
-            float cur;
-            if (!hammerS.TryGetValue(p.Id, out cur) || Time.time - hammerSAt[p.Id] > 0.5f)
-                cur = target;
-            cur = Mathf.MoveTowards(cur, target, Mathf.Clamp(Time.deltaTime, 0.001f, 0.05f) * 5f);
-            hammerS[p.Id] = cur;
-            hammerSAt[p.Id] = Time.time;
-            return HammerF(cur);
-        }
-
-        /// The hammer held at the ready (no charge, no slam playing): the same pose a charge starts from and a slam settles back
-        /// into, so it moves smoothly in and out of the animation, as the Halberd does (HalberdLook.cs).
+        /// The Warhammer, held and swung. In the 3D view the body's clips move it (KnightClips.cs); in the flat one its head goes round here.
         void DrawHammerIdle(Player p, float t)
         {
             if (!fxOn || p.Weapon.Id != WeaponId.Warhammer || p.Downed)
                 return;
-            if (DrawHamStance(p, t) || HammerBusy(p))
-                return;  // the Swing stance or the flip (HammerSwingLook.cs), or the slam drawing it
-            float d = 16f + Game.MeleeReach(p, p.Weapon.Reach) * 0.65f;
             wpRest = 0;
-            HammerPose(p.Disp, p.Aim, d, HammerEase(p, 0.3f) - 0.03f * Mathf.Sin(t * 2.6f), 1f, false, 0f, true, p.Def.Color);
+            if (KmOn(p))
+                HammerAt(p.Disp, p.Aim, 0.33f, 74f, 1f, true, p.Def.Color);
+            else
+            {
+                float d = 16f + Game.MeleeReach(p, p.Weapon.Reach) * 0.65f, f = -0.3f - 0.03f * Mathf.Sin(t * 2.6f);
+                var fx = p.Parrying ? null : HamPlaying(p.Id);
+                if (fx != null)
+                {
+                    int step = HamStepOf(fx);
+                    float hit = Game.HamHitAt[step - 1], back = Mathf.Clamp01((fx.T - hit - 0.25f) / 0.3f);
+                    if (step < 3 || step == Game.HamBat)  // from behind one side, through the front at the blow, to the other
+                    {
+                        float u = Mathf.Clamp01((fx.T - hit + 0.08f) / 0.16f), way = step == 2 ? 1f : -1f;
+                        HammerAt(p.Disp, p.Aim + Mathf.Lerp(way * Mathf.Lerp(-1.9f, 1.6f, u), -1.1f, back), Mathf.Lerp(0.15f, 0.3f, back), Mathf.Lerp(d * 1.05f, d * 0.6f, back), 1f, true, p.Def.Color);
+                        wpRest = -1;
+                        return;
+                    }
+                    f = fx.T < hit ? Mathf.Lerp(-0.3f, -1f, Mathf.Clamp01(fx.T / (hit - 0.08f))) : 1f;
+                    if (fx.T > hit - 0.08f && fx.T < hit)
+                        f = (fx.T - hit + 0.08f) / 0.08f;
+                    else if (back > 0f)
+                        f = back < 0.5f ? 1f - 2f * back : -0.6f * (back - 0.5f);
+                }
+                HammerArc(p.Aim, d, f, out float a, out float h, out float r);
+                HammerAt(p.Disp, a, h, r, 1f, true, p.Def.Color);
+            }
             wpRest = -1;
         }
 
-        /// True while the hammer is being drawn by something else: charging, or the swing and its return after a slam.
-        bool HammerBusy(Player p)
-        {
-            if (p.DrawT > 0f)
-                return true;
-            foreach (var fx in FxOf(FxKind.Jab))
-                if (fx.Kind == FxKind.Jab && fx.Color.R == Game.HammerBoomColor.R && fx.Color.G == Game.HammerBoomColor.G && fx.Color.B == Game.HammerBoomColor.B
-                    && fx.T < HammerSwingTime + HammerReturn)
-                {
-                    // The slam's hammer follows its owner (MeleeOrigin), so match by owner: moving away from where the slam started
-                    // must not let the idle hammer show up beside the returning one.
-                    MeleeSeen seen;
-                    if (meleeSeen.TryGetValue(fx, out seen) ? seen.Owner == p.Id : (fx.Pos.DistanceTo(p.Pos) < 44f || fx.Pos.DistanceTo(p.Disp) < 44f))
-                        return true;
-                }
-            return false;
-        }
-
-        /// Where the hammer's head is at `f` through its swing (0 raised over your left shoulder, 1 in the floor at d).
-        /// Below 0: on the way up (-1 raised fully, -0.3 at your side).
-        static V2 HammerHeadAt(V2 o, float aim, float d, float f)
-        {
-            float a, h, r;
-            HammerArc(aim, d, f, out a, out h, out r);
-            return o + V2.FromAngle(a) * r + new V2(0f, -26f * h);
-        }
-
+        /// Where the flat view's hammer is at `f` through its slam: 0 raised over your left shoulder, 1 in the floor at d; below 0 on the way up (-1 raised fully, -0.3 at your side).
         static void HammerArc(float aim, float d, float f, out float a, out float h, out float r)
         {
             float rest = aim - 1.1f, up = aim - 2.6f;
@@ -854,21 +748,9 @@ namespace Arena
             r = d * (0.6f + 0.4f * e);
         }
 
-        /// The hammer itself at `f` through its arc: its handle from your body, its shadow on the floor, its head (18 x
-        /// 32 with coloured bands, as in the mockup) drawn bigger the higher it is.
-        void HammerPose(V2 o, float aim, float d, float f, float alpha, bool glow, float heat = 0f, bool hands = true, Rgba arm = default(Rgba))
-        {
-            if (alpha <= 0f)
-                return;
-            float a, h, r;
-            HammerArc(aim, d, f, out a, out h, out r);
-            HammerAt(o, a, h, r, alpha, hands, arm, 0f, 1f);
-        }
-
         /// The hammer with its head `r` px out at angle `a`, `h` up (0 the floor, 1 raised): the handle, the shadow, the hands
-        /// and the head. `spike` (0-1) grows the Swing stance's brass spikes on both faces; `twist` squeezes the head across
-        /// the handle (1 flat on, 0 edge-on: the stance flip's turn; HammerSwingLook.cs).
-        void HammerAt(V2 o, float a, float h, float r, float alpha, bool hands, Rgba arm, float spike, float twist)
+        /// and the head.
+        void HammerAt(V2 o, float a, float h, float r, float alpha, bool hands, Rgba arm)
         {
             V2.Axes(a, out V2 dir, out V2 side);
             if (hands && WpPose(o, alpha, "Warhammer"))  // (the 3D view: Views/Models/WeaponBlender.cs)
@@ -880,8 +762,6 @@ namespace Arena
                 wpZ = slope * (r - 20f);
                 wpHot = new Rgba(1f, 0.55f, 0.2f, 0.6f);
                 WpAdd("Warhammer", o + dir * r, dir);
-                if (spike > 0f)
-                    WpAdd("WarhammerSpikes", o + dir * r, dir);
                 wpZ = 0f;
                 WpArms(o + dir * 15f, o + dir * 30f, dir);
                 WpDone();
@@ -909,80 +789,42 @@ namespace Arena
                 Circle(h2, 4f, leather, 14);
             }
             float sc = 1f + 0.55f * h;
-            V2 hx = dir * 9f * sc, hy = side * 16f * sc * twist;
+            V2 hx = dir * 9f * sc, hy = side * 16f * sc;
             SetColor(new Rgba(0.42f, 0.4f, 0.37f, alpha));  // dull stone-grey iron, nothing glowing (Quake)
             Quad(head - hx - hy, head + hx - hy, head + hx + hy, head - hx + hy);
             SetColor(new Rgba(0.64f, 0.61f, 0.57f, alpha));
             Quad(head - hx - hy, head + hx - hy, head + hx - hy * 0.4f, head - hx - hy * 0.4f);  // the lit side
             Line(head - hx * 0.8f - hy, head - hx * 0.8f + hy, 1f, new Rgba(1f, 1f, 1f, 0.35f * alpha));
-            V2 bandY = side * 5f * sc * twist;
+            V2 bandY = side * 5f * sc;
             SetColor(new Rgba(0.72f, 0.6f, 0.29f, alpha));  // brass bands on both striking faces
             Quad(head - hx - hy, head + hx - hy, head + hx - hy + bandY, head - hx - hy + bandY);
             Quad(head - hx + hy - bandY, head + hx + hy - bandY, head + hx + hy, head - hx + hy);
-            if (spike > 0f)
-                HammerSpikes(head, hx, hy, spike, alpha);  // the Swing stance's brass spikes (HammerSwingLook.cs)
         }
 
-                /// The owner's body colour, for the arms that hold the hammer.
+        /// The owner's body colour, for the arms that hold the hammer.
         Rgba ArmColor(int owner)
         {
             Player p;
             return game.Players.TryGetValue(owner, out p) ? p.Def.Color : default(Rgba);
         }
 
-        /// Stun stars over each enemy the slam caught, for as long as it is stunned (not bosses). The host's stun is not sent to
-        /// the screens, so this works it out as the host does: the circle's enemies, for HammerStunMin..Max by the charge.
-        void HammerStunStars(V2 c, float R, float power, float after)
-        {
-            float stun = 0.25f + 0.65f * Mathf.Clamp01((power - 0.25f) / 0.75f);
-            if (after < 0f || after > stun + 0.05f)
-                return;
-            float a = Mathf.Clamp01((stun - after) / 0.15f) * 0.9f, t = Time.unscaledTime;
-            if (a <= 0f)
-                return;
-            foreach (var e in game.Enemies.Values)
-            {
-                if (e.Def.IsBoss || e.Disp.DistanceTo(c) > R + e.Radius * 0.5f)
-                    continue;
-                for (int i = 0; i < 3; i++)
-                {
-                    float an = t * 7f + i * MathX.Tau / 3f;
-                    V2 sp = e.Disp + new V2(Mathf.Cos(an) * 13f, -e.Radius - 6f + Mathf.Sin(an) * 4f);
-                    V2 u = V2.FromAngle(an) * 3.4f, v = u.Orthogonal();
-                    Line(sp - u, sp + u, 1.4f, new Rgba(1f, 0.88f, 0.47f, a));
-                    Line(sp - v, sp + v, 1.4f, new Rgba(1f, 0.88f, 0.47f, a));
-                }
-            }
-        }
-
         /// Quake: the ground taking the blow. A dark crater with a lighter rim that stays for about two seconds, dust
         /// puffs rolling out round the circle, and stone chips that land with a small shadow, all drawn on the floor before the enemies so they walk over
-        /// them (called from DrawArenaContents). Same geometry as DrawHammerSlamE.
+        /// them (called from DrawArenaContents).
         void DrawHammerFloor()
         {
             if (!fxOn)
                 return;
             foreach (var fx in FxOf(FxKind.Jab))
             {
-                if (fx.Kind != FxKind.Jab || fx.Color.R != Game.HammerBoomColor.R || fx.Color.G != Game.HammerBoomColor.G
-                    || fx.Color.B != Game.HammerBoomColor.B)
+                if (!IsHammerSlam(fx) || MeleeOwnerOf(fx, HammerLasts, false, 0.5f) == null)
                     continue;
-                V2 to = fx.Pos2 - fx.Pos;
-                float reach = to.Length;
-                if (reach < 1f)
-                    continue;
-                var seen = MeleeOwnerOf(fx, HammerSwingTime + 2.3f, false, 0.5f);
-                if (seen == null || seen.Weapon != WeaponId.Warhammer)
-                    continue;
-                bool aftershock = reach > Game.HammerCentre(seen.BaseReach) + 1f;
-                float after = aftershock ? fx.T : fx.T - HammerSwingTime;
-                if (after < 0f)
-                    continue;
-                float aim = to.Angle, power = Mathf.Clamp01((fx.Color.A - 0.2f) / 0.8f), pw = 0.45f + 0.55f * power;
+                float pw = 0.45f + 0.55f * Mathf.Clamp01((fx.Color.A - 0.2f) / 0.8f);
                 V2 c = fx.Pos2;  // where it hit, not where the player now stands
-                HammerCrater(c, fx.Radius, pw, after);
-                HammerDustPuffs(fx.Radius, c, pw, after, MeleeSeed(fx));
-                DrawHammerChips(pw, c, after, MeleeSeed(fx));
+                HammerCrater(c, fx.Radius, pw, fx.T);
+                HkCracks(c, fx.Radius, pw, fx.T, MeleeSeed(fx));
+                HammerDustPuffs(fx.Radius, c, pw, fx.T, MeleeSeed(fx));
+                DrawHammerChips(pw, c, fx.T, MeleeSeed(fx));
             }
         }
 
@@ -1156,7 +998,7 @@ namespace Arena
             V2.Axes(ang, out V2 dir, out V2 side);
             var edge = col.WithAlpha(0.9f * alpha);
             var model = LookOf(id)?.Model;  // the weapon's own (WeaponLook.Model), or the blade
-            var m = new MeleeModel { Id = id, O = o, Dir = dir, Side = side, Ang = ang, Reach = reach, Alpha = alpha, Bend = bend, Col = col, Edge = edge, Arm = arm, Bright = bright };
+            var m = new MeleeModel { Id = id, O = o, Dir = dir, Side = side, Ang = ang, Reach = reach, Alpha = alpha, Bend = bend, Edge = edge, Arm = arm, Bright = bright };
             if (model != null)
                 model(this, m);
             else
@@ -1164,7 +1006,7 @@ namespace Arena
         }
 
         /// What DrawMeleeModel hands a weapon's model: its arguments, the aim's axes (dir, side) and the blade's edge colour.
-        internal struct MeleeModel { public WeaponId Id; public V2 O, Dir, Side; public float Ang, Reach, Alpha, Bend; public Rgba Col, Edge, Arm; public bool Bright; }
+        internal struct MeleeModel { public WeaponId Id; public V2 O, Dir, Side; public float Ang, Reach, Alpha, Bend; public Rgba Edge, Arm; public bool Bright; }
 
         /// WeaponLook.Model of the Rapier (Needle): the arm reaching with the thrust, a flexing blade and a swept hilt.
         void DrawRapierModel(MeleeModel m)
@@ -1239,8 +1081,8 @@ namespace Arena
         {
             V2 o = m.O, dir = m.Dir, side = m.Side; float ang = m.Ang, reach = m.Reach, alpha = m.Alpha; Rgba arm = m.Arm;
             // The Ink Brush models (KusarigamaLook.cs): the sickle on its chain at the tip, paid out in a cut; in hand the off
-            // hand holds the weight hanging at your side on a short chain (not while it's thrown or whirling: KusarigamaLook.cs
-            // draws it then), glowing lilac while the next press throws it.
+            // hand holds the weight hanging at your side on a short chain (not while it's off the hand: KusarigamaLook.cs
+            // draws it then), glowing lilac while the next press slams it.
             float tip = reach * 0.97f;
             V2 blade = o + dir * tip;
             if (WpPose(o, alpha, "KusariSickle"))  // (the 3D view: Views/Models/WeaponBlender.cs)
@@ -1250,12 +1092,10 @@ namespace Arena
                 if (own)
                     WpArms(grip, off, dir);
                 V2 wt = off + V2.FromAngle(ang + MathX.Pi * 0.72f + Mathf.Sin(game.AnimT * 3.1f) * 0.35f) * 6f;
-                if (own)
-                    kusariHolds[ownerOfModel] = new KusariHold { Hand = off - o, Hang = wt - o };
                 if (!own || tip - 16f > (grip - o).Length + 6f)
                     WpChain(grip + dir * 2f, blade - sd * 18f, 0f);  // paid out to the sickle
                 WpAdd("KusariSickle", blade, sd);
-                if (own && game.Players.TryGetValue(ownerOfModel, out Player who) && who.HookT <= 0f && !who.KusariWhirl)  // the weight hangs from the other hand
+                if (own && game.Players.TryGetValue(ownerOfModel, out Player who) && !KusariFlies(who))  // the weight hangs from the other hand
                 {
                     WpChain(grip - dir * 2f, off, 5f);
                     float keep = wpZ;
@@ -1263,10 +1103,10 @@ namespace Arena
                     WpAdd("ChainLink", off + (wt - off) * 0.35f, (wt - off).Normalized()); wpRoll = 1.57f; wpZ = keep - 10f;
                     WpAdd("ChainLink", off + (wt - off) * 0.8f, (wt - off).Normalized());
                     wpRoll = 0f; wpZ = keep + KusariHangs; wpSlope = 4f;
-                    wpHot = KusariLilac.WithAlpha(who.KusariStep == 1 ? 1f : 0.3f);
+                    wpHot = KusariLilac.WithAlpha(who.KusariMove == Game.KusariOut ? 1f : 0.3f);
                     WpAdd("KusariWeight", wt, (off - wt).Normalized(), 0.8f);
                     wpZ = keep;
-                    if (who.KusariStep == 1)
+                    if (who.KusariMove == Game.KusariOut)
                         GlowDisc(wt, 22f, KusariLilac, 0.45f * alpha);
                 }
                 WpDone();
@@ -1277,9 +1117,8 @@ namespace Arena
                 V2 grip = o + dir * Mathf.Min(20f, tip - 14f) - side * 3f, off = o + dir * 6f + side * 13f;
                 DrawMeleeArms(o, side, grip, off, arm, alpha);
                 Player kp;
-                bool hangs = game.Players.TryGetValue(ownerOfModel, out kp) && kp.HookT <= 0f && !kp.KusariWhirl;
+                bool hangs = game.Players.TryGetValue(ownerOfModel, out kp) && !KusariFlies(kp);
                 V2 wt = off + V2.FromAngle(ang + MathX.Pi * 0.72f + Mathf.Sin(game.AnimT * 3.1f) * 0.35f) * 17f;
-                kusariHolds[ownerOfModel] = new KusariHold { Hand = off - o, Hang = wt - o };
                 if (hangs)
                     DrawKusariChain(grip - dir * 2f, off, 3f, 0.7f * alpha);  // the chain between the hands
                 if (tip - 16f > (grip - o).Length + 6f)
@@ -1290,7 +1129,7 @@ namespace Arena
                 if (hangs)
                 {
                     DrawKusariChain(off, wt, 2f, 0.9f * alpha);
-                    DrawKusariWeight(wt, alpha, game.AnimT * 2f, -1f, kp.KusariStep == 1 ? 1f : 0f);
+                    DrawKusariWeight(wt, alpha, game.AnimT * 2f, kp.KusariMove == Game.KusariOut ? 1f : 0f);
                 }
                 DrawMeleeGloves(grip, off, new Rgba(0.03f, 0.03f, 0.05f, alpha), new Rgba(0.17f, 0.17f, 0.23f, alpha));
                 return;
@@ -1340,11 +1179,6 @@ namespace Arena
                 prev = p;
             }
         }
-
-        static float Smooth01(float u) => u <= 0f ? 0f : u >= 1f ? 1f : u * u * (3f - 2f * u);
-
-        /// A cut's way through its arc: quick to its full speed, then easing out (it leaves its wind-up without a jerk).
-        static float SwingEase(float k) => k <= 0f ? 0f : k >= 1f ? 1f : k < 0.25f ? k * k * (16f / 3f) : 1f - (2f / 3f) * Mathf.Pow((1f - k) / 0.75f, 3f);
 
         /// WeaponLook.Model of the Greatsword, from above (in the 3D view: GreatswordMoves.cs): a wide blade, a gold guard, two gloved hands.
         void DrawGreatswordModel(MeleeModel m)

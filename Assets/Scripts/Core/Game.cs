@@ -1058,6 +1058,9 @@ namespace Arena
             else
             {
                 MoveBullets(dt * WorldRate);  // (a perfect parry slows every shot on every screen: Parry.cs)
+                if (worldSlowSoon)
+                    StartWorldSlow();
+                worldSlowSoon = false;
                 TickHeartFlailLook(dt);  // HeartFlail.cs
                 tick++;
                 if (tick % 120 == 0 && Log != null)  // (no formatting when nothing reads it)
@@ -1114,7 +1117,6 @@ namespace Arena
             UpdateQueenView(dt);   // Queen.cs
             UpdateReaperView(dt);  // Reapers.cs
             StepLightDisplay(dt);  // Searchlights (Stun.cs)
-            StepRadiantDisplay(dt);    // Radiant Orbs (RadiantOrb.cs)
             StepFtBallDisplay(dt);     // stream weapons' balls (FlameStream.cs)
             foreach (var p in Players.Values)
                 p.StunT = Math.Max(0f, p.StunT - dt);
@@ -1233,6 +1235,7 @@ namespace Arena
             var held = heldScratch;  // (one array, filled each tick)
             held[0] = input.Ability; held[1] = input.AbilityQ; held[2] = input.AbilityE; held[3] = input.AbilityShift; held[4] = input.Ultimate;
 
+            botFerrying = botFerryRun = false;  // (BotSteer sets them: Ferries.cs)
             if (Bot && BotLevel != BotSkill.Off)
             {
                 botT += dt;
@@ -1254,7 +1257,7 @@ namespace Arena
                     aimAt = nearest.Pos;
                     me.Aim = (aimAt - me.Pos).Angle;
                 }
-                firing = !me.Downed && (!ChargesNow(me) || MathX.Fmod(botT, 1.2f) < 1f);  // bow and Warhammer: charge, then let go
+                firing = !me.Downed && (!ChargeWeapon(me.Weapon.Id) || MathX.Fmod(botT, 1.2f) < 1f);  // charge weapons: charge, then let go
                 for (int i = 0; i < held.Length; i++)
                     held[i] = MathX.Fmod(botT + i * 1.3f, 4f) < 0.1f;
             }
@@ -1602,11 +1605,12 @@ namespace Arena
                 bool sprayOut = SprayRelease(me, slot);  // Arterial Spray pressed again: the host closes the vein (ArterialSpray.cs)
                 bool wallOut = WallRelease(me, slot);  // Blood Wall pressed again: the host stops it (BloodWall.cs)
                 bool galeOut = GalePress(me, slot);  // Gale Wall pressed again: the host unleashes it (GaleWall.cs)
+                bool barrierOut = BarrierPress(me, slot);  // Barrier pressed again: the host sets it off (Barrier.cs)
                 bool turretOut = TurretPress(me, slot);  // Deployable Turret pressed again: the host lets you out (DeployableTurret.cs)
                 bool graspOut = GraspRelease(me, slot);  // Kinetic Grasp pressed again: the host throws the knot (Arcanist.cs)
                 bool crushOut = CrushRelease(me, slot);  // Telekinetic Crush pressed again: the host lets go (TelekineticCrush.cs)
                 bool psOut = PsRelease(me, slot);  // Possess pressed again: the host lets your spirit go (Possess.cs)
-                if (!psOut && !bannerOut && !graspOut && !crushOut && !turretOut && !galeOut && !orbitOut && !standOut && !harvestOut && !rainOut && !boilOut && !bathOut && !shellOut && !sprayOut && !wallOut && !Consume(me, slot, false))
+                if (!psOut && !barrierOut && !bannerOut && !graspOut && !crushOut && !turretOut && !galeOut && !orbitOut && !standOut && !harvestOut && !rainOut && !boilOut && !bathOut && !shellOut && !sprayOut && !wallOut && !Consume(me, slot, false))
                     continue;
                 V2 target = aimAt, castFrom = me.Pos;  // (where you stood, for the Shadow Step's look)
                 switch (me.Slots[slot].Id)
@@ -1743,6 +1747,7 @@ namespace Arena
                 firing = false;  // electrified: Fire is the dash (LivingBolt.cs)
             if (LocalRavager(me, firing && !HoldControls, dt))
                 firing = false;  // the blood legs are out: Fire lashes (BloodRavager.cs)
+            LocalSnap(me, firing && !HoldControls, dt);  // the Double Barrel: Fire pressed as it snaps shut (DoubleBarrel.cs)
             if (LocalGreatStar(me, firing && !HoldControls, aimAt, dt))
                 firing = false;  // the Great Star stance: Fire draws the route and throws instead (GreatStar.cs)
             V2 edgeWant = RoomsHold(before, me.Pos, me.Def.BodyR);  // (a room locks behind you: Rooms.cs)
@@ -1865,7 +1870,8 @@ namespace Arena
             TickLightbringer(dt);  // Lightbringer.cs: Mercy's wards fading, Sunlances flying
             TickVowguard(dt);  // Vowguard.cs: steps, timed heals, Aegis Domes, Cover Ally
             TickHalberd(dt);  // Halberd.cs: Ground Rend's blade cutting its crack
-            TickBulwark(dt);  // BulwarkBarrier.cs: the Brace held or dropped, Ram draining, a full bash's shards
+            TickAmmoKicks(dt);  // OutOfAmmo.cs: who the Boot or a Beanbag sent flying bowls others over
+            TickBulwark(dt);  // BulwarkBarrier.cs: the Brace held or dropped, Repulse, Ram draining, thrown shields
             TickLance(dt);  // Lance.cs: Hook & Haul's cooldown and hooks landing
             TickGrapple(dt);  // the Grapple card's hooks landing (Grapple.cs)
             TickCenser(dt);      // Censer.cs: the rite forgetting its place, Censer Cast landing
@@ -1879,11 +1885,15 @@ namespace Arena
             TickBallistaBolts(dt);  // Ballista.cs: its bolts knocking what they pass and the shots in their path
             dmgSrc = tickSrc;
             TickRepulsion(dt);  // Repulsion.cs: the Undertow pulling and draining its meter
-            TickTwinRifle(dt);  // TwinGrenades.cs: the grenade tubes' cooldown, emptied with the rifle
-            TickTankAlts(dt);   // TankAlts.cs: Double Barrel, Proximity Shells, Tear Gas
+            TickTwinRifle(dt);  // TwinBlowback.cs: Blowback's blast and rounds; all of it reset with the rifle put away
+            TickBothBarrels(dt);  // BothBarrels.cs: the Double Barrel's Alt going off and cooling down; the gun reset when put away
+            TickTankAlts(dt);   // TankAlts.cs: Shock Grenades, Land Mines
+            TickFlakCannon(dt);  // FlakCannon.cs: Fire for Effect
+            TickBeanbags(dt);   // RiotRepeater.cs
+            TickMagDumps(dt);   // MagDump.cs
             TickWinterfall(dt);  // Winterfall.cs: the Frost Lance hurled, landing, coming home
             TickBallLobs(dt);   // BallLob.cs: lobbed Fireballs, Waterballs and Earthballs landing
-            TickSmokeShells(dt);  // GrenadeLauncher.cs: smoke clouds; the launcher refills when put away
+            TickGrenades(dt);  // GrenadeLauncher.cs: skipping grenades, Danger Close, smoke clouds; the launcher refills when put away
             TickWindWaves(dt);  // WindClash.cs: Wind Clash's waves and Tempests
             TickArcBalls(dt);   // StaticShock.cs: Arc Cannon balls and bursts
             TickTessenPetals(dt);  // TwinTessen.cs: the Petal Spin's petals landing
@@ -1957,6 +1967,10 @@ namespace Arena
             TickProps(dt);    // Props.cs: fuses, smashed health barrels, opened chests, breaks
             MoveBullets(dt * WorldRate);
             Collide();
+            foreach (var p in Players.Values)
+                p.ShotsWas = p.Pos;  // (Enters: Combat.cs)
+            foreach (var m in Minions.Values)
+                m.ShotsWas = m.Pos;
             FirePendingClaps();  // Squall.cs: Grounders' Thunderclaps charged by this tick's hits
             SendBounces();    // Relics.cs: shots that bounced off a wall this tick
             TickRods(dt);     // LightningRod.cs: the charge running down, and the bolts this tick's hits called
@@ -2022,7 +2036,8 @@ namespace Arena
                 TickSlots(p, dt);
                 TickGraze(p, dt);  // Graze.cs
                 TickFlow(p, dt);  // Flow.cs
-                p.BarrierT = Math.Max(0f, p.BarrierT - dt);
+                if (p.BarrierT > 0f && ((p.BarrierT -= dt) <= 0f || p.BarrierBroke))
+                    BarrierGoesOff(p);  // out of time, or shattered (Barrier.cs)
                 p.InvulnT = Math.Max(0f, p.InvulnT - dt);
                 p.HitGraceT = Math.Max(0f, p.HitGraceT - dt);
                 p.PhaseShiftT = Math.Max(0f, p.PhaseShiftT - dt);  // Phase Shift (MoveSwaps.cs)
@@ -2066,10 +2081,10 @@ namespace Arena
                 p.FireCd -= dt;
                 if (p.Weapon.Id != WeaponId.TwinRifleAuto)
                     p.TwinLock = 0;  // (TwinAuto.cs)
-                if (p.Weapon.Id != WeaponId.OutOfAmmo)
-                    p.AmmoMove = p.KnifeMove = 0;  // (OutOfAmmo.cs)
-                if (p.Weapon.Id != WeaponId.OutOfAmmo)
-                    p.AmmoSpin = 0f;
+                if (p.Weapon.Id != WeaponId.OutOfAmmo && (p.AmmoMove != 0 || p.AmmoSpin > 0f || p.AmmoGrab != 0))
+                    StopAmmo(p);  // (OutOfAmmo.cs)
+                if ((p.Weapon.Id != WeaponId.Scattergun || p.Downed) && p.ScatBlast != 0)
+                    ResetScattergun(p);  // (Scattergun.cs)
                 if ((p.Weapon.Id != WeaponId.HoneybeeStaff || p.Downed) && p.HoneyOn)
                     ClearHoneybee(p);  // (HoneybeeStaff.cs)
                 if (p.Weapon.Id == WeaponId.HoneybeeStaff && !p.Downed)
@@ -2089,12 +2104,12 @@ namespace Arena
                 if ((p.Weapon.Id != WeaponId.FrostLance || p.Downed) && (p.FlStep != 0 || p.FlRime))
                     ClearFrostLance(p);  // (FrostLance.cs)
                 TickArcLock(p, dt);  // Arc Lightning's tags, chain and Forked Volley (ArcLock.cs)
-                if ((p.Weapon.Id != WeaponId.BurstSmg || p.Downed) && (p.SmgBurst || p.SmgShot != 0))
+                if ((p.Weapon.Id != WeaponId.BurstSmg || p.Downed) && p.SmgBurst != 0)
                     ResetBurstSmg(p);  // (BurstSmg.cs)
                 TickRapier(p, dt);  // the Rapier's Tempo and Flourish (Rapier.cs)
                 TickNunchaku(p, dt);  // the Nunchaku's guard: its discs swat shots back (Nunchaku.cs)
                 TickNodachi(p, dt);  // the Nodachi's step clock and the Guard's cone (Nodachi.cs)
-                TickTwinPistols(p, dt);  // Laser Sights running down, its key cooling down (TwinPistols.cs)
+                TickTwinPistols(p, dt);  // the gun in the air, Downpour and its cooldown (TwinPistols.cs)
                 TickTessen(p, dt);  // the Twin Tessen's gust charge and cooldown, Tailwind (TwinTessen.cs)
                 TickHeartFlail(p, dt);  // the Heart Flail's swing, spin, thrown heart and beat (HeartFlail.cs)
                 p.DumpCd = Math.Max(0f, p.DumpCd - dt);  // the Railgun's Heat Dump (RailBeam.cs)
@@ -2117,9 +2132,11 @@ namespace Arena
                 if (p.Weapon.Id == WeaponId.RadiantOrb)
                 {
                     string orbSrc = CreditTo("weapon");
-                    TickRadiantOrb(p, dt);  // held, not fired (RadiantOrb.cs); it lets go when you're down
+                    TickRadiantOrb(p, dt);  // the ball in flight; Fire swings at it below (RadiantOrb.cs)
                     dmgSrc = orbSrc;
                 }
+                else if (p.RadiantOn || p.Orb.Swing >= 0 || p.Orb.Step != 0)
+                    ClearRadiantOrb(p);
                 if (p.Downed || p.SwallowT > 0f || p.WarpT > 0f)
                     continue;  // (nothing to shoot from inside the Devourer, or mid beam-in)
                 if (Seated(p))
@@ -2176,16 +2193,18 @@ namespace Arena
                     TickStunGun(p);  // the Stun Gun is out instead of your weapon (Stun.cs)
                 else if (p.Weapon.Id == WeaponId.Revolver)
                     RevolverTrigger(p, dt);  // a single-action gun, hold for Fan the Hammer (Weapons.cs, PistolWhip.cs)
+                else if (p.Weapon.Id == WeaponId.Scattergun)
+                    TickScattergun(p, dt);  // held, each blast sooner than the last (Scattergun.cs)
                 else if (p.Weapon.Id == WeaponId.DoubleBarrel)
-                    TickDoubleBarrel(p, dt);
+                    TickDoubleBarrel(p, dt);  // two shells, a break-open reload, the snap (DoubleBarrel.cs)
                 else if (p.Weapon.Id == WeaponId.TwinRifle)
-                    TickTwinRifleFire(p, dt);  // the magazine, the reload (TwinRifle.cs)
+                    TickTwinRifleFire(p, dt);  // One-Two: the bursts, the reload (TwinRifle.cs)
                 else if (p.Weapon.Id == WeaponId.BurstSmg)
-                    TickBurstSmg(p);  // automatic, or bursts (BurstSmg.cs)
+                    TickBurstSmg(p, dt);  // Stitch (BurstSmg.cs)
                 else if (p.Weapon.Id == WeaponId.HeartFlail)
                     HfTrigger(p, dt);  // a click swings, held spins; never a volley (HeartFlail.cs)
                 else if (p.Weapon.Id == WeaponId.GrenadeLauncher)
-                    TickGrenadeLauncher(p, dt);  // the drums, the reload, the smoke (GrenadeLauncher.cs)  // two shells, a break-open reload (DoubleBarrel.cs)
+                    TickGrenadeLauncher(p, dt);  // the drum and its reload (GrenadeLauncher.cs)
                 else if (p.Weapon.Id == WeaponId.Stonespear)
                     TickStonespear(p, dt);  // the slam, the hovering spears, the volley (Stonespear.cs)
                 else if (p.Weapon.Id == WeaponId.WindClash)
@@ -2200,16 +2219,18 @@ namespace Arena
                     TickWyvernStaff(p, dt);  // the gale, the Cinder meter, the breath; Fire is held, never a volley (WyvernStaff.cs)
                 else if (p.Weapon.Id == WeaponId.FrostLance)
                     TickFrostLance(p, dt);  // the four-step chain (FrostLance.cs)
+                else if (p.Weapon.Id == WeaponId.RadiantOrb)
+                    OrbTrigger(p);  // Keep It Up: serve, backhand, spike (RadiantOrb.cs)
                 else if (p.Weapon.Id == WeaponId.NeedleSwarm)
                     TickNeedleSwarm(p, dt);  // the siphon, the tendrils and the wrapped enemies; Fire is held, never a volley (NeedleSwarm.cs)
                 else if (p.Weapon.Id == WeaponId.EmbolusSpears)
                     TickEmbolus(p, dt);  // the spears thrown, stuck, recalled and hardening; Fire throws or recalls (EmbolusSpears.cs)  // the four-step combo of air waves (WindClash.cs)
-                else if (ChargesNow(p))
-                    TickBow(p);  // the bow and the Warhammer fire when you let go
+                else if (ChargeWeapon(p.Weapon.Id))
+                    TickBow(p);  // the bow fires when you let go
                 else if (p.Weapon.Id == WeaponId.Katana || p.Weapon.Id == WeaponId.BoStaff || p.Weapon.Id == WeaponId.Nodachi || p.Weapon.Id == WeaponId.Warhammer)
                     TickKatanaFire(p);  // the Katana's combo, or the Bo Staff's slash, jab, spin, with the next one queued if you tap ahead (Katana.cs)
                 else if (p.Weapon.Id == WeaponId.OutOfAmmo)
-                    TickOutOfAmmo(p, dt);  // the swats, the knife chain and Alt's spin, no trigger (OutOfAmmo.cs)
+                    TickOutOfAmmo(p, dt);  // Pin and Carve while Fire is held, the swats and Alt's Mincer, never a volley (OutOfAmmo.cs)
                 else if (IsBotWeapon(p.Weapon.Id))
                     TickBotWeapon(p, dt);  // summon the robot, send it, the basic attack (EngineerBots.cs)
                 else if (p.Weapon.Id == WeaponId.BumbleRemote)
@@ -2218,12 +2239,12 @@ namespace Arena
                     TickTwinAuto(p, dt);  // the guns aim and fire on their own, no trigger (TwinAuto.cs)
                 else if (p.Weapon.Id == WeaponId.ArcKnuckles)
                     TickKnuckleFire(p, dt);  // a click is a move, held runs on (ArcKnuckles.cs)
-                else if (p.Weapon.Id != WeaponId.RadiantOrb && p.Weapon.Id != WeaponId.StaticShock && !IsFlameStream(p.Weapon.Id) && p.Weapon.Id != WeaponId.HiveCenser && !InGreatStar(p) && (FangBuffered(p, dt) || p.Firing) && !p.ParryActive && !p.RapierGuard && !p.HbRend && !p.RepelPull && !p.KusariWhirl && p.FireCd <= 0f && State != MatchState.GameOver && ImplodeReady(p))
+                else if (p.Weapon.Id != WeaponId.StaticShock && !IsFlameStream(p.Weapon.Id) && p.Weapon.Id != WeaponId.HiveCenser && !InGreatStar(p) && (FangBuffered(p, dt) || p.Firing) && !p.ParryActive && !p.RapierGuard && !p.HbRend && !p.RepelPull && p.FireCd <= 0f && State != MatchState.GameOver && ImplodeReady(p))
                 {
                     p.FireCd = p.Weapon.FireInterval / FireRate(p);
                     FirePlayer(p);
                 }
-                // Riot Repeater: the rest of the burst.
+                // Riot Repeater: the balls right behind the first.
                 if (p.EchoLeft > 0)
                 {
                     if (p.ParryActive)

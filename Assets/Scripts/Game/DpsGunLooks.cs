@@ -11,20 +11,21 @@ namespace Arena
     ///                and turns toward where they meet; each gun kicks 0.07 s back along its own barrel and climbs outward, flicks
     ///                its charging handle, flashes at its muzzle with side-port puffs and flips brass out of its port; the barrels
     ///                heat from the tip the longer you hold fire (+0.045 a volley, cooling 0.28 a second), shimmer when hot and
-    ///                smoke after a burst. Its grenade tubes' launch (Rocket assist), breech and reload are TwinNadeLook.cs.
+    ///                smoke after a burst. Its launch tubes are TwinTubeLook.cs. In the 3D view
+    ///                the whole body does it (Views/Models/TwinRifleMoves.cs); this has the brass, the heat and the kick of the screen.
     ///   Railgun      three coils light one after another as you hold fire to charge, a ring closes on the muzzle (gold in
     ///                the perfect window); the rails heat from steel to white-hot with the heat meter and shimmer when hot;
     ///                firing is a white flash, arcs between the rails, a kick that shoves the rails apart, throws the muzzle up and
     ///                you back (all bigger with the charge) and steam off the coils. The rest of the shot is RailBeam3D.cs,
     ///                the fire cone and the heat gauge RailBeamLook.cs.
     ///   Burst SMG    (the Healer's) three barrel tubes that turn faster and heat from steel to white-hot the longer it fires (SmgHeatNow),
-    ///                a flash that grows with the heat, brass every other round and smoke once it is hot. Its fire mode is SmgModeLook.cs.
+    ///                a flash that grows with the heat, brass every other round and smoke once it is hot. Its moves are Views/Models/SmgMoves.cs.
     public partial class ArenaApp
     {
         internal class DpsSeen
         {
             public float T = -99f, Heat, Phase; public int N;
-            // the grenade tubes (TwinNadeLook.cs): when each last fired and loaded, which were loaded, where they were drawn
+            // the launch tubes (TwinTubeLook.cs): when each last fired and loaded, which were loaded, where they were drawn
             public readonly float[] Launch = { -99f, -99f }, Load = { -99f, -99f };
             public readonly bool[] Snapped = { true, true };
             public int Mask = -1;
@@ -53,9 +54,9 @@ namespace Arena
 
         /// A gun's shot as Juice saw it appear, for WeaponLook.DpsShot and TankShot: the aim, its left, the round's heading
         /// and where it is (the muzzle), and whether it starts a volley (DPS guns only).
-        internal struct GunShot { public V2 Dir, Side, Bd, At; public bool Volley; }
+        internal struct GunShot { public V2 Dir, Side, Bd, At; public bool Volley; public byte Kind; }
 
-        void ClearDpsGunLooks() { dpsSeen.Clear(); nadeSeen.Clear(); }
+        void ClearDpsGunLooks() { dpsSeen.Clear(); }
 
         static bool IsDpsGun(WeaponId id) => LookOf(id)?.DpsPose != null;  // (WeaponLook.DpsPose: the Twin Rifles, Railgun, Burst SMG and Double Barrel)
 
@@ -91,34 +92,41 @@ namespace Arena
             at = !drawn.IsZero && drawn.DistanceTo(owner.Disp) < 90f ? drawn : owner.Disp + dir * TwinOut(owner) + side * (b.Pos - owner.Pos).Dot(side);
             V2 bs = bd.Orthogonal(), port = at - bd * 17f + side * (sd * 1.5f);
             float fl = Rnd(0.75f, 1.15f);
+            bool own = TgShot(owner, gun);  // (the 3D view's flash is its own: Views/Models/TwinRifleMoves.cs)
             TwinShotFx(at, ShotShown(b), bd, port, side * sd);  // TwinRifleFx.cs: the light on the floor, the streak, the brass
-            AddPart(new Part { Kind = PMuzzle, Pos = at, Rot = bd.Angle, Life = 0.04f, Max = 0.04f, Size = 18f * fl, Col = TwinFlashCol });
-            AddPart(new Part { Kind = PMuzzle, Pos = at, Rot = bd.Angle, Life = 0.06f, Max = 0.06f, Size = 10f * fl, Col = TwinFlashOrange });
-            AddPart(new Part { Kind = PFlash, Pos = at, Life = 0.05f, Max = 0.05f, Size = 7f, Col = TwinFlashOrange });
-            for (int k = -1; k <= 1; k += 2)
-                AddPart(new Part { Kind = PDust, Pos = at - bd * 1.5f, Vel = bs * (k * Rnd(40f, 60f)), Life = 0.07f, Max = 0.07f, Size = 1.8f, Col = TwinFlashOrange.Mix(Rgba.White, 0.5f) });
+            if (!own)
+            {
+                AddPart(new Part { Kind = PMuzzle, Pos = at, Rot = bd.Angle, Life = 0.04f, Max = 0.04f, Size = 18f * fl, Col = TwinFlashCol });
+                AddPart(new Part { Kind = PMuzzle, Pos = at, Rot = bd.Angle, Life = 0.06f, Max = 0.06f, Size = 10f * fl, Col = TwinFlashOrange });
+                AddPart(new Part { Kind = PFlash, Pos = at, Life = 0.05f, Max = 0.05f, Size = 7f, Col = TwinFlashOrange });
+                for (int k = -1; k <= 1; k += 2)
+                    AddPart(new Part { Kind = PDust, Pos = at - bd * 1.5f, Vel = bs * (k * Rnd(40f, 60f)), Life = 0.07f, Max = 0.07f, Size = 1.8f, Col = TwinFlashOrange.Mix(Rgba.White, 0.5f) });
+            }
             if (Rnd(0f, 1f) < 0.5f)
                 AddPart(new Part { Kind = PDust, Pos = at, Vel = bd * 28f, Life = 0.4f, Max = 0.4f, Size = 2.6f, Col = SmokeCol });
             // where the streams cross, from how far this round turns in (for drawing other players' guns, TwinSpreadPose)
             float turn = Mathf.Abs(MathX.WrapPi(bd.Angle - owner.Aim)), lat = Mathf.Abs((b.Pos - owner.Pos).Dot(side));
             if (turn > 0.01f && lat > 4f && owner.Weapon.Id == WeaponId.TwinRifle)
                 s.Cross += (Mathf.Clamp(TwinOut(owner) + lat / Mathf.Tan(turn), TwinOut(owner) + 6f, 600f) - s.Cross) * 0.3f;
+            if (own && owner == game.Me)
+                TwinRound(dir, owner.TwinShots > Game.TwinBurstsOf(owner));  // ClipFeel.cs
             if (volley)
             {
                 s.Heat = Mathf.Min(1f, Mathf.Max(0f, s.Heat - TwinHeatDown * (juiceClock - s.T)) + TwinHeatUp);
                 s.T = juiceClock;
-                if (owner == game.Me)  // (the Twin Rifle and its Auto)
+                if (owner == game.Me && !own)
                     TwinScreenKick(dir);  // TwinRifleFx.cs
             }
         }
 
-        /// WeaponLook.DpsShot of the Burst SMG: a volley's flash, brass every other round and smoke once it is hot.
-        void BurstSmgShot(Player owner, DpsSeen s, GunShot g)
+        /// WeaponLook.DpsShot of the Burst SMG: a round's flash, brass every other one and smoke once it is hot.
+        void BurstSmgShot(Player owner, Bullet b, DpsSeen s, GunShot g)
         {
             V2 dir = g.Dir, side = g.Side, bd = g.Bd, at = g.At;
-            bool volley = g.Volley;
-            if (!volley)
-                return;
+            if (juiceClock - s.T < 0.012f)
+                return;  // (an extra projectile's; its rounds are too close together for g.Volley)
+            if (b != null)
+                SgFired(owner, b);  // SmgMoves.cs
             s.Heat = Mathf.Min(1f, SmgHeatNow(s) + SmgHeatUp);
             s.T = juiceClock;
             s.N++;
@@ -134,7 +142,6 @@ namespace Arena
         /// Each frame: the SMG's barrels turn (faster as it heats) and a fired Railgun's coils steam.
         void UpdateDpsGunLooks(float dt)
         {
-            UpdateNadeTrails(dt);  // TwinNadeLook.cs: the rockets' smoke
             UpdateDoubleBarrelLooks(dt);  // DoubleBarrelLook.cs: the hulls, the snap, the wisps
             foreach (var p in game.Players.Values)
             {
@@ -149,7 +156,7 @@ namespace Arena
         void TwinRifleTick(Player p, DpsSeen s, float dt)
         {
             if (p.Weapon.Id == WeaponId.TwinRifle)
-                UpdateTwinTubes(p, s);  // TwinNadeLook.cs: a tube loading
+                UpdateTwinTubes(p, s);  // TwinTubeLook.cs: a tube loading
             float age = juiceClock - s.T, heat = Mathf.Max(0f, s.Heat - TwinHeatDown * age);
             if (age > 0.15f && age < 1.05f && heat > 0.2f && Rnd(0f, 1f) < dt * 30f * heat)  // smoke curls out of both muzzles after a burst
             {
@@ -226,7 +233,7 @@ namespace Arena
                 mTwinClimb = -0.02f * k;
             }
             mDHeat = Mathf.Max(0f, s.Heat - TwinHeatDown * age);
-            NadeKick(juiceClock - s.Launch[0], out mNadeKick0, out mNadeClimb0);  // a grenade launch kicks its own gun (TwinNadeLook.cs)
+            NadeKick(juiceClock - s.Launch[0], out mNadeKick0, out mNadeClimb0);  // a grenade launch kicks its own gun (TwinTubeLook.cs)
             NadeKick(juiceClock - s.Launch[1], out mNadeKick1, out mNadeClimb1);
         }
 
@@ -343,22 +350,21 @@ namespace Arena
             headL -= mTwinClimb;
         }
 
-        // --- the Twin Rifle's grenade tubes (Core/TwinGrenades.cs) -----------------------------------------------------
+        // --- the Twin Rifle's launch tubes (Core/TwinBlowback.cs) -----------------------------------------------------
 
         static readonly Rgba TubeOlive = Hx(0x7c8c45), TubeEmpty = Hx(0x3f4728), TubeLit = Hx(0xd6ec8a);
         int mHeldTube;        // which tube the rifle being drawn carries: 0 left hand, 1 right (set by the model, CharacterModels.cs)
         Player mHeldOwner;
 
-        /// A launcher tube under the barrel: olive and glowing when a grenade is in it, dark when empty, with a light at the
-        /// muzzle on the tube that fires next.
+        /// A launcher tube under the barrel: olive when it's loaded, dark when empty.
         void DrawTwinTube()
         {
             var p = mHeldOwner;
             if (p == null || p.Weapon.Id != WeaponId.TwinRifle)
                 return;
-            bool loaded = Game.TwinTubeLoaded(p, mHeldTube), next = loaded && p.TwinNext == mHeldTube;
+            bool loaded = Game.TwinTubeLoaded(p, mHeldTube);
             var s = DpsOf(p.Id);
-            s.Mouth[mHeldTube] = MW(24.4f, 4.6f);  // where the launch effects go (TwinNadeLook.cs)
+            s.Mouth[mHeldTube] = MW(24.4f, 4.6f);  // where the launch effects go (TwinTubeLook.cs)
             s.Back[mHeldTube] = MW(11f, 4.6f);
             float open = 0f, slide = -1f;
             if (mDpsOn)
@@ -386,33 +392,27 @@ namespace Arena
                 MTubeQuad(open, x - 1f, 3.3f, x + 0.2f, 5.9f, BrassCol);
             }
             MRect(22f, 2.6f, 2.4f, 4f, Hx(0x2a301c));
-            if (next && open <= 0f)
-                MCirc(24.8f, 4.6f, 1.4f, TubeLit.WithAlpha(0.6f + 0.4f * Mathf.Sin(Time.unscaledTime * 8f)), 8);
         }
 
-        /// Two diamonds behind you, one a tube: olive when loaded, the next one to fire ringed, and the empty tube that loads next
-        /// ringed by its progress as your hits load it.
-        void DrawTwinNadePips(Player p)
+        /// Two rounds behind you, one a Blowback: olive when loaded, the next one ringed by its progress as your hits load it.
+        void DrawTwinBlastPips(Player p)
         {
-            if (!fxOn || p.Downed || p.TwinNades == 0 && p.TwinCharge == 0)
+            if (!fxOn || p.Downed || p.TwinBlasts == 0 && p.TwinCharge == 0)
                 return;
-            float pulse = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 6f);
-            int filling = p.TwinNades == 0 ? p.TwinNext : p.TwinNades == 1 ? 1 - p.TwinNext : -1;
-            for (int tube = 0; tube < Game.TwinNadeMax; tube++)
+            float pulse = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 6f), full = Mathf.Clamp01(p.TwinCharge / (float)Game.TwinHits);
+            for (int i = 0; i < Game.TwinBlastMax; i++)
             {
-                // tube 0 (left) sits to your left behind you: arena y runs down the screen, so Orthogonal is your left
-                V2 back = V2.FromAngle(p.Aim + MathX.Pi), left = V2.FromAngle(p.Aim).Orthogonal();
-                V2 c = p.Disp + back * 28f + left * (tube == 0 ? 11f : -11f);
-                bool on = Game.TwinTubeLoaded(p, tube);
-                if (IndNade(c, on, tube == filling ? Mathf.Clamp01(p.TwinCharge / (float)Game.TwinNadeHits) : on && p.TwinNext == tube && p.TwinNades == 2 ? 1f : 0f, pulse))
+                V2 back = V2.FromAngle(p.Aim + MathX.Pi), left = V2.FromAngle(p.Aim).Orthogonal();  // (arena y runs down the screen, so Orthogonal is your left)
+                V2 c = p.Disp + back * 28f + left * (i == 0 ? 11f : -11f);
+                bool on = Game.TwinTubeLoaded(p, i);
+                float k = i == p.TwinBlasts ? full : 0f;
+                if (IndNade(c, on, k, pulse))
                     continue;  // (the 3D view: the 40 mm rounds themselves)
                 if (on)
                     Circle(c, 8f, TubeLit.WithAlpha(0.12f + 0.1f * pulse), 12);
                 Polygon(c, 5f, 4, 0f, on ? TubeOlive.Mix(TubeLit, 0.35f) : new Rgba(1f, 1f, 1f, 0.14f));
-                if (tube == filling && p.TwinCharge > 0)  // a ring closing round it as your hits load it
-                    Arc(c, 8.5f, 1.8f, TubeLit.WithAlpha(0.75f), 16, -MathX.Pi / 2f, MathX.Tau * Mathf.Clamp01(p.TwinCharge / (float)Game.TwinNadeHits));
-                if (on && p.TwinNext == tube && p.TwinNades == 2)
-                    Arc(c, 8.5f, 1.4f, TubeLit.WithAlpha(0.8f), 14);
+                if (k > 0f)
+                    Arc(c, 8.5f, 1.8f, TubeLit.WithAlpha(0.75f), 16, -MathX.Pi / 2f, MathX.Tau * k);
             }
         }
 

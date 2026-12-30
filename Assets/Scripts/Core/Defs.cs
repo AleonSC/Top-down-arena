@@ -232,7 +232,7 @@ namespace Arena
         TransfusionDarts,
         TreantRod,
         TwinBlades,
-        TwinPistols,  // the Soldier DPS's third (TwinPistols.cs): a pistol in each hand, Laser Sights on Alt
+        TwinPistols,  // the Soldier DPS's third (TwinPistols.cs): a pistol in each hand, one of them in the air
         TwinRifle,
         TwinRifleAuto,
         TwinTessen,  // the Healer Ninja's fourth (TwinTessen.cs): an iron war fan in each hand, the Kamikaze Gust on Alt
@@ -254,7 +254,6 @@ namespace Arena
         public Kit Kit;            // whose weapon it is: FireVolley sends it to that class's Fire (Classes.cs) unless it has its own Fire
         public Role Role;          // with Kit and Choice, its place in the lobby (Defs.Weapons is gathered from each class's list)
         public int Choice;         // 0-2: first, second or third weapon of its role and class
-        public string KeyLabel;    // the lobby key's text when the name is one word too long for it (a line break where it splits); null: the name
         public string Name, Desc;
         public Sfx Sound = Sfx.Throw;  // the sound of its shots (summoner staffs, darts and rocks just throw)
         public string AreaDesc;    // set on weapons whose damage lands in an area (Game.AreaWeapon): what Homing Rounds grow instead of bending shots
@@ -909,7 +908,7 @@ namespace Arena
             FireflyShot = 55,  // the Sprite Staff's firefly: seeds what it hits, then hops to the nearest enemy that isn't seeded (KitWeapons.cs)
             MedkitShot = 56,   // the Deployable Medkit, lobbed: it flies over everything and bursts into healing orbs where it lands (Medkit.cs)
             TreantSeed = 57,   // a tiny seed the Treant Rod's Treant flicks at enemies, drawn as a thorn dart (KitWeapons.cs, Game/SeedLook.cs)
-            SteelShard = 58,   // a sliver of steel: the Bulwark Barrier's burst (BulwarkBarrier.cs; drawn in Game/KnightDpsLook.cs)
+            RepulsedShot = 58,   // a shot the Bulwark Barrier held and sent back (BulwarkBarrier.cs; drawn in Game/BulwarkBarrierLook.cs)
             ParryNeedle = 59,  // a perfectly parried shot, sent straight back as a fast white needle (Parry.cs, Game/ParryLook.cs)
             Caltrop = 60,      // a Katana caltrop: thrown, then lying (it hurts and slows what steps on it) (Katana.cs, Game/KatanaLook.cs)
             TaserBolt = 61,    // the Taser Guard's Fork Bolt: a white lightning glyph that stuns you for a second (WardenFaction.cs, Game/TaserLook.cs)
@@ -948,6 +947,9 @@ namespace Arena
             PodRocket = 94,    // a Rocket Pod rocket: homes in and bursts (SoldierCallings.cs)
             MinigunRound = 95, // a Shoulder Minigun round (SoldierCallings.cs)
             GrimoireBolt = 97, // the Grimoire's Bolt page: a violet arcane bolt that pierces (Grimoire.cs, Game/RiftGrimoireLook.cs)
+            RubberBall = 98,   // a Riot Repeater ball: bounces from enemy to enemy (RiotRepeater.cs, Game/Views/Models/RiotMoves.cs)
+            Beanbag = 99,      // the Riot Repeater's Beanbag: throws whoever it hits (RiotRepeater.cs)
+            SkipShell = 100,   // a Flak Cannon shell skimming the floor: one stretch between two bursts (FlakCannon.cs, Game/Views/Models/FlakMoves.cs)
             EarthballShot = 72; // the Earthball: stops on the first enemy, stuns it and breaks into rubble (ElementBalls.cs, Game/ElementBallLook.cs)
 
         public static bool IsEnemyShot(byte kind) => kind >= 10 && kind < 20 || kind == CrescentShot || kind == TaserBolt || kind == TracerRound || kind == StingBolt || kind == MagmaBolt || kind == ThrownDagger || kind == EmberSpark || kind == BottleShot;
@@ -972,6 +974,9 @@ namespace Arena
             for (int i = 0; i < table.Length; i++)
                 table[i] = new BulletInfo { Radius = 6f, Damage = 12f, Color = new Rgba(1f, 0.3f, 0.45f) };
             Row(table, TankShot, radius: 5f, color: new Rgba(0.5f, 0.75f, 1f));
+            Row(table, RubberBall, radius: 7f, color: new Rgba(1f, 0.52f, 0.16f));
+            Row(table, Beanbag, radius: 10f, color: new Rgba(0.86f, 0.74f, 0.5f));
+            Row(table, SkipShell, radius: 7f, color: new Rgba(1f, 0.6f, 0.24f));
             Row(table, HealerShot, radius: 4.5f, color: new Rgba(0.5f, 1f, 0.65f));
             Row(table, DpsShot, radius: 3.5f, color: new Rgba(1f, 0.7f, 0.35f));
             Row(table, TurretShot, radius: 4f, color: new Rgba(0.6f, 0.95f, 1f));
@@ -1004,7 +1009,7 @@ namespace Arena
             Row(table, SeedShot, radius: 4f, color: new Rgba(0.55f, 0.9f, 0.35f));
             Row(table, FireflyShot, radius: 5f, color: new Rgba(0.89f, 0.97f, 0.56f));
             Row(table, TreantSeed, radius: 2.5f, color: new Rgba(0.74f, 0.94f, 0.54f));
-            Row(table, SteelShard, radius: 4f, color: new Rgba(1f, 0.59f, 0.24f));
+            Row(table, RepulsedShot, radius: 5f, color: new Rgba(1f, 0.82f, 0.48f));
             Row(table, ParryNeedle, radius: 4f, color: new Rgba(1f, 1f, 1f));
             Row(table, Caltrop, radius: 5f, color: new Rgba(0.81f, 0.84f, 0.9f));
             Row(table, BoneShot, radius: 3.5f, color: new Rgba(0.92f, 0.9f, 0.8f));

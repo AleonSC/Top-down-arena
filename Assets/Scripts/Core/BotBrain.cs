@@ -156,6 +156,8 @@ namespace Arena
             move = botMove;
             if (!routeWay.IsZero && BotDanger < 1.2f)
                 move = routeWay;  // on the way round a wall and nothing to dodge: walk the route (the dodge scoring would rub on door jambs)
+            else if (botHolding && BotDanger < 0.3f)
+                move = V2.Zero;
             move = AroundProps(me, move);
 
             bool aimSettled = BotAim(me, sk, dt, ref shootAt, pref, ref aimAt);
@@ -178,11 +180,14 @@ namespace Arena
                 aimAt = me.Pos + V2.FromAngle(me.Aim) * 120f;
             }
 
+            if (botFerryRun)  // over a retracting floor before it goes: nothing that slows it
+                firing = weaponAction = parry = false;
+
             BotDodge(me, sk, dt, anchor, pref, firing, parry, ref move, ref dodge, ref dodgeHeld);  // BotDodge.cs
 
             BotAbilities(me, held, target, downed, lowest, ref aimAt);
             if (BotDebugOn)
-                NoteBotDebug(me, anchor, pref, routeWay, target, shootAt, downed, move, aimAt, firing, parry, dodge);  // BotDebug.cs
+                NoteBotDebug(me, anchor, pref, routeWay, target, shootAt, downed, aimAt, firing, parry, dodge);  // BotDebug.cs
         }
 
         /// Who to go for (the boss, the team's Mark, the adds that protect it) and who to shoot at (something close, and only what the bot can see).
@@ -322,20 +327,26 @@ namespace Arena
             // --- The Rooms arena (Rooms.cs): with a wall between us and where we're going, head for the next corner or
             // doorway on the way round instead (the enemies' steering, LayoutRules.cs).
             routeWay = V2.Zero;
-            if (RoomsOn && anchor.FartherThan(me.Pos, pref + 40f))
+            botHolding = false;
+            // On a floor that moves (Ferries.cs) it always rides on to where it gets off, unless what it's after rides it too.
+            var riding = RidingOn(me.Pos);
+            bool getOff = riding != null && RidingOn(anchor) != riding;
+            if ((RoomsOn || BossArenaOn && ActiveFloors.Length > 0) && (getOff || anchor.FartherThan(me.Pos, pref + 40f)))
             {
                 V2 straight = (anchor - me.Pos).Normalized();
-                V2 way = SteerDir(-me.Id, me.Pos, botClock, me.Def.BodyR + 4f, anchor, straight);
-                if (way.FartherThan(straight, 0.01f))
+                V2 way = BotSteer(-me.Id, me, botClock, anchor, straight);
+                if (getOff || botAtDock || way.FartherThan(straight, 0.01f))
                 {
                     anchor = me.Pos + way * 140f;
                     pref = 0f;
                     routeWay = way;
+                    botHolding = way.IsZero;  // waiting for the floor to come in, or to get there
                 }
             }
             return anchor;
         }
 
+        bool botHolding;    // it stands still for a floor that moves (Ferries.cs)
         V2? botScoutAt;  // the unexplored cell a scouting bot walks to: it looks that way (room fog)
 
         /// Turns the aim onto the shot's lead (with a skill wobble), or onto something already in reach. False while it is still swinging round.
@@ -412,7 +423,7 @@ namespace Arena
                 firing = false;
             if (me.Weapon.Id == WeaponId.MendersBow && BowFocusBar(me, bowDraw))
                 firing = !BowInZone(me, bowDraw) && bowDraw < BowFull(me) + BowFocusPeriod;  // the Mender's Bow: let go in the Focus bar's zone (one sweep at most: BowFocus.cs)
-            else if (ChargesNow(me) && bowDraw >= BowFull(me))
+            else if (ChargeWeapon(me.Weapon.Id) && bowDraw >= BowFull(me))
                 firing = false;
             else if (IsBall(me.Weapon.Id) && bowDraw >= 0f && EnemiesNear(me.Pos, 170f) > 0)
                 firing = false;  // a ball weapon: spam taps at enemies up close, charge the rest (BallCharge.cs)
@@ -465,7 +476,7 @@ namespace Arena
             }
         }
 
-        /// A channel or toggle the bot is in (Last Stand, Bloodbath, Arterial Spray, Blood Wall, Blood Shell): true when this slot is handled (pressed again to stop it, or left on).
+        /// A channel or toggle the bot is in (Last Stand, Bloodbath, Arterial Spray, Blood Wall, Blood Shell, Barrier): true when this slot is handled (pressed again to stop it, or left on).
         bool BotHoldChannel(Player me, AbilitySlot s, int slot, bool[] held, Player downed, Enemy target, float targetD)
         {
             if (s.Id == AbilityId.LastStand && me.StandOn)
@@ -486,6 +497,14 @@ namespace Arena
             {
                 held[slot] = botHeldLast[slot] = false;
                 if (BathAge(bath) > 1.5f && (BathWading(bath) == 0 || me.Hp < me.MaxHp * 0.25f))  // nothing wading, or bled enough: stop the channel
+                    held[slot] = botHeldLast[slot] = true;
+                return true;
+            }
+            if (s.Id == AbilityId.Barrier && me.BarrierT > 0f)
+            {
+                held[slot] = botHeldLast[slot] = false;
+                int near = me.BarrierHeat < 0.6f ? 0 : EnemiesNear(me.Pos, me.BarrierRadius + BarrierBlastPast);
+                if (near >= 3 || near > 0 && me.BarrierHeat >= 1f)  // hot, and somebody to catch: set it off (else it does so by itself at the end)
                     held[slot] = botHeldLast[slot] = true;
                 return true;
             }

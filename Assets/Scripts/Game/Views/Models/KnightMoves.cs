@@ -25,7 +25,7 @@ namespace Arena
             public string Shield;             // the part in the left hand
             public bool OneHand;              // the left hand isn't on the weapon (l and B move it, g puts it there)
             public float Slip = 14f;          // how far a hand may slide along it to be in reach: past that the weapon comes in with the hand
-            public string Plate;              // it is a wall of a shield, not something long: this part's face is the way it points
+            public bool Whole;                // its clips say all of where it is (a shield: BulwarkMoves.cs), with Visual effects off too
             public int Guards = 1;            // its first clips are guards
 
             public KmSet(params string[] moves)
@@ -54,15 +54,12 @@ namespace Arena
             public Vector3 Tip, In;                            // of the last sample, in the arena
             public V2 Disp;
             public float At = -9f;
-            public Vector3 Plate, Face = Vector3.right;        // where its wall of a shield is, and the way that faces
-            public int PlateAt = -9;                           // (the frame it was drawn)
-            public float Holds = 1f, HoldsAt;                  // its hands on it
         }
         readonly Dictionary<int, KmBody> kmBodies = new Dictionary<int, KmBody>();
 
         static KmSet KmSetOf(Player p) => p != null && p.Weapon != null && KmSets.TryGetValue(p.Weapon.Id, out var s) ? s : null;
 
-        bool KmHas(Player p) => fxOn && KmSetOf(p) != null && !p.Downed;
+        bool KmHas(Player p) => KmSetOf(p) != null && (fxOn || KmSetOf(p).Whole) && !p.Downed;
 
         /// On a figure: the 3D view, a menu's preview too.
         bool KmOn(Player p) => In3D && WpReady && KmHas(p);
@@ -169,7 +166,7 @@ namespace Arena
         /// WpFlush, after MeleeFlow: the parts waiting, by this frame's pose.
         void KmShape(Player p)
         {
-            if (!KmOn(p) || wpItems.Count == 0)
+            if (!KmOn(p) || wpItems.Count == 0 || KmSetOf(p).Whole)
                 return;
             var b = KmOf(p);
             KtOf(p);
@@ -196,7 +193,7 @@ namespace Arena
                 if (w.Arm > 0) r = i;
                 else if (w.Arm < 0) l = i;
                 else if (w.G.Name == set.Shield) shield = i;
-                else if (set.Plate != null ? w.G.Name == set.Plate : !FlowFlies(w.G.Name) && !FlowChain(w.G.Name)) main = i;
+                else if (!FlowFlies(w.G.Name) && !FlowChain(w.G.Name)) main = i;
             }
             if (main >= 0)
             {
@@ -245,7 +242,7 @@ namespace Arena
             }
             // off the floor: the point stops at it, the tail is drawn up through the hands
             float end = up + tilt, low = (3f - to.z) / Mathf.Max(1f, tip + slide), rise = Mathf.Sin(end * Mathf.Deg2Rad);
-            bool moved = set.Plate == null && (b.K.Step >= set.Guards || own > 0f || Mathf.Abs(tilt) > 0.5f);
+            bool moved = b.K.Step >= set.Guards || own > 0f || Mathf.Abs(tilt) > 0.5f;
             if (moved && end < 90f && rise < low && tip + slide > 20f)
                 tilt = Mathf.Asin(Mathf.Clamp(low, -1f, 1f)) * Mathf.Rad2Deg - up;
             else if (moved && rise > 0.05f)
@@ -278,13 +275,7 @@ namespace Arena
                 }
                 wpItems[i] = w;
             }
-            if (set.Plate != null)  // (its rim, top to bottom)
-            {
-                b.Plate = to; b.Face = new Vector3(along.x, along.y, 0f).normalized; b.PlateAt = DrawnFrame;
-                KmSample(p, b, set, KtAt(v, p.Disp, p.Aim, u, to + along * 4f + new Vector3(0f, 0f, 13f)), KtAt(v, p.Disp, p.Aim, u, to + along * 4f - new Vector3(0f, 0f, 13f)));
-            }
-            else
-                KmSample(p, b, set, KtAt(v, p.Disp, p.Aim, u, to + along * (tip + slide)), KtAt(v, p.Disp, p.Aim, u, to + along * Mathf.Max(10f, tip + slide - set.Wide)));
+            KmSample(p, b, set, KtAt(v, p.Disp, p.Aim, u, to + along * (tip + slide)), KtAt(v, p.Disp, p.Aim, u, to + along * Mathf.Max(10f, tip + slide - set.Wide)));
             return to;
         }
 
@@ -320,24 +311,6 @@ namespace Arena
                 }
                 wpItems[i] = w;
             }
-        }
-
-        /// The Bulwark Barrier's look draws no arms: the figure's own hands are on the back of the shield (off it once it's thrown). True: they are placed.
-        bool KmPlateHands(Player p, ref Vector3 rh, ref Vector3 lh)
-        {
-            if (!KmOn(p) || KmSetOf(p).Plate == null)
-                return false;
-            var b = KmOf(p);
-            float dt = Mathf.Clamp(KtClock - b.HoldsAt, 0f, 0.1f);
-            b.HoldsAt = KtClock;
-            b.Holds = Mathf.MoveTowards(b.Holds, DrawnFrame - b.PlateAt <= 3 ? 1f : 0f, dt / 0.1f);
-            Vector3 right = new Vector3(-b.Face.y, b.Face.x, 0f), at = b.Plate - b.Face * 6f;
-            rh = Vector3.Lerp(rh + KtV(b.K.Now, KtHand), at + right * 6.5f + Vector3.forward * 1.5f, b.Holds);
-            lh = Vector3.Lerp(lh, at - right * 6.5f - Vector3.forward, b.Holds);
-            KtOf(p);
-            if (kcBodies.TryGetValue(unchecked(p.Id + pwSalt), out var cast) && cast.On != null)
-                lh = Vector3.Lerp(lh, cast.Hand, cast.Left);
-            return true;
         }
 
         // --- The wake -------------------------------------------------------------------------------------------------------------

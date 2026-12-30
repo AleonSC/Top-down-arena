@@ -37,7 +37,7 @@ namespace Arena
             Slipped,   // it got loose
         }
 
-        public struct Event { public What Kind; public byte Mode; public int Id; public V2 At, Dir; public float Z, Speed; }
+        public struct Event { public What Kind; public byte Mode; public int Id; public V2 At, Dir; }
 
         /// Someone in reach, kept while their timers run.
         public sealed class Foe
@@ -103,7 +103,6 @@ namespace Arena
         /// 0-1: how near a full spin it is.
         public float Power => (float)Clamp(Speed / HfFeel.Spin, 0, 1);
         public bool Asleep => sleep > 0.4;
-        public bool Placed => placed;
         /// The heart is thrown, rooted or on its way back.
         public static bool Out(byte mode) => mode == Game.HfFly || mode == Game.HfRoot || mode == Game.HfReel;
 
@@ -113,8 +112,8 @@ namespace Arena
         static double Smooth(double x, double a, double b) { x = Clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }
         static double WrapPi(double a) { a = (a + Math.PI) % Tau; return a < 0 ? a + Math.PI : a - Math.PI; }
 
-        void Say(What kind, int id, double x, double y, double z, double speed, double dx = 0, double dy = 0) =>
-            Events.Add(new Event { Kind = kind, Mode = Mode, Id = id, At = new V2((float)x, (float)y), Z = (float)z, Speed = (float)speed, Dir = new V2((float)dx, (float)dy) });
+        void Say(What kind, int id, double x, double y, double dx = 0, double dy = 0) =>
+            Events.Add(new Event { Kind = kind, Mode = Mode, Id = id, At = new V2((float)x, (float)y), Dir = new V2((float)dx, (float)dy) });
 
         public void Go(byte mode, byte phase = Still) { Mode = mode; Phase = phase; T = 0f; sleep = 0; }
 
@@ -250,7 +249,7 @@ namespace Arena
             SpinDir = Math.Abs(c) > 4000 ? Math.Sign(c) : -Side;
             Combo = 0;
             Go(Game.HfSpin);
-            Say(What.Spun, 0, P[I], P[I + 1], P[I + 2], 0);
+            Say(What.Spun, 0, P[I], P[I + 1]);
         }
 
         /// Throw the heart at `at`: it goes round till it points there, then it's let go (sooner and faster out of a spin).
@@ -278,7 +277,7 @@ namespace Arena
             if (Mode != Game.HfRoot)
                 return;
             Go(Game.HfReel);
-            Say(What.Reel, 0, P[I], P[I + 1], P[I + 2], 0);
+            Say(What.Reel, 0, P[I], P[I + 1]);
         }
 
         void Yank()
@@ -288,7 +287,7 @@ namespace Arena
             Phase = Yanking;
             T = 0f;
             queued = 0;
-            Say(What.Yank, held.Id, held.X, held.Y, 20, 0);
+            Say(What.Yank, held.Id, held.X, held.Y);
         }
 
         // --- The hand ---------------------------------------------------------------------------------
@@ -378,7 +377,7 @@ namespace Arena
                         if ((on < -1.25 && T > F.Wind * 0.6) || T > F.Wind * 2.2)
                         {
                             Phase = Strike; T = 0f;
-                            Say(What.Whoosh, 0, P[I], P[I + 1], P[I + 2], 0);
+                            Say(What.Whoosh, 0, P[I], P[I + 1]);
                         }
                         else
                         {
@@ -415,7 +414,7 @@ namespace Arena
                         if ((to < 0.5 && T > F.Wind * 0.8) || T > F.Wind * 2.6)
                         {
                             Phase = Strike; T = 0f;
-                            Say(What.Whoosh, 0, P[I], P[I + 1], P[I + 2], 1);
+                            Say(What.Whoosh, 0, P[I], P[I + 1]);
                         }
                         else
                         {
@@ -610,7 +609,7 @@ namespace Arena
                 if (shield && vn < -160 && f.Clang <= 0f)
                 {
                     f.Clang = 0.3f; jar = 0;
-                    Say(What.Clang, f.Id, p[I] - nx * 12, p[I + 1] - ny * 12, p[I + 2], -vn, -nx, -ny);
+                    Say(What.Clang, f.Id, p[I] - nx * 12, p[I + 1] - ny * 12, -nx, -ny);
                     if (Mode == Game.HfSwing && Phase == Strike && vn < -350) { Phase = After; T = 0f; }  // (thrown back: that swing is over)
                 }
                 else if (!shield && f.Cool <= 0f && hit > 170 && vn < 0 && !(Mode == Game.HfSwing && f.Move == move))
@@ -642,7 +641,7 @@ namespace Arena
             if (vn < -250)
             {
                 jar = 0;
-                Say(What.Wall, 0, P[I] - nx * HeartR, P[I + 1] - ny * HeartR, P[I + 2], -vn, nx, ny);
+                Say(What.Wall, 0, P[I] - nx * HeartR, P[I + 1] - ny * HeartR, nx, ny);
             }
         }
 
@@ -651,16 +650,15 @@ namespace Arena
             jar = 0;
             f.Cool = cool;
             double l = Math.Sqrt(vx * vx + vy * vy) + 1e-9;
-            Say(What.Hit, f.Id, f.X, f.Y, P[I + 2], hit, vx / l, vy / l);
+            Say(What.Hit, f.Id, f.X, f.Y, vx / l, vy / l);
         }
 
         void Land(What kind, byte mode, byte phase)
         {
-            double speed = Speed;
             Go(mode, phase);
             vx = vy = vz = 0;
             q[I] = P[I]; q[I + 1] = P[I + 1]; q[I + 2] = P[I + 2];
-            Say(kind, 0, P[I], P[I + 1], P[I + 2], speed);
+            Say(kind, 0, P[I], P[I + 1]);
         }
 
         /// Let go of it: a flight to where it was thrown, timed to come down there.
@@ -671,7 +669,7 @@ namespace Arena
             ThrowSpeed = (float)sp;
             vx = dx / t; vy = dy / t; vz = (HeartR - P[I + 2]) / t + G * t / 2;
             Go(Game.HfFly, Strike);
-            Say(What.Loose, 0, P[I], P[I + 1], P[I + 2], sp);
+            Say(What.Loose, 0, P[I], P[I + 1]);
         }
 
         // --- A tick -----------------------------------------------------------------------------------
@@ -824,7 +822,7 @@ namespace Arena
                 if (Math.Abs(turn) <= (hx * hx + hy * hy < on * on ? 1.6 : 2.5))
                     continue;
                 Hold(f);
-                Say(What.Caught, f.Id, f.X, f.Y, 20, Speed);
+                Say(What.Caught, f.Id, f.X, f.Y);
                 return;
             }
         }
@@ -842,7 +840,7 @@ namespace Arena
             if (f == null)
                 return;
             f.Free = FreeTime; f.Cool = 0.3f;
-            Say(arrived ? What.Arrived : What.Slipped, f.Id, f.X, f.Y, 20, 900, px - f.X, py - f.Y);
+            Say(arrived ? What.Arrived : What.Slipped, f.Id, f.X, f.Y, px - f.X, py - f.Y);
             if (Mode == Game.HfCaught)
                 Go(Game.HfRest, Coast);
         }

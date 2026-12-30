@@ -36,9 +36,6 @@ namespace Arena
         static readonly Dictionary<string, string> texts = new Dictionary<string, string>();
         static readonly Dictionary<string, UiBox> boxes = new Dictionary<string, UiBox>();
 
-        /// Goes up on every change (caches built from tunables compare it).
-        public static int Version { get; private set; }
-
         static Def Reg(string key, Kind kind)
         {
             Def d;
@@ -131,25 +128,21 @@ namespace Arena
             if (d != null && d.Kind == Kind.Num)
                 v = Math.Max(d.Min, Math.Min(d.Max, v));
             nums[key] = v;
-            Version++;
         }
 
         public static void SetFlag(string key, bool v)
         {
             nums[key] = v ? 1f : 0f;
-            Version++;
         }
 
         public static void SetText(string key, string v)
         {
             texts[key] = v ?? "";
-            Version++;
         }
 
         public static void SetBox(string key, UiBox b)
         {
             boxes[key] = b;
-            Version++;
         }
 
         /// Back to the code's default.
@@ -158,7 +151,6 @@ namespace Arena
             nums.Remove(key);
             texts.Remove(key);
             boxes.Remove(key);
-            Version++;
         }
 
         /// Every edit whose key starts with `prefix` back to the default ("" for all).
@@ -167,7 +159,6 @@ namespace Arena
             foreach (var k in new List<string>(nums.Keys)) if (k.StartsWith(prefix, StringComparison.Ordinal)) nums.Remove(k);
             foreach (var k in new List<string>(texts.Keys)) if (k.StartsWith(prefix, StringComparison.Ordinal)) texts.Remove(k);
             foreach (var k in new List<string>(boxes.Keys)) if (k.StartsWith(prefix, StringComparison.Ordinal)) boxes.Remove(k);
-            Version++;
         }
 
         /// How many edits there are (the file's T lines).
@@ -216,7 +207,6 @@ namespace Arena
             {
                 return false;
             }
-            Version++;
             return true;
         }
 
@@ -235,7 +225,6 @@ namespace Arena
             nums.Clear(); foreach (var kv in s.N) nums[kv.Key] = kv.Value;
             texts.Clear(); foreach (var kv in s.S) texts[kv.Key] = kv.Value;
             boxes.Clear(); foreach (var kv in s.R) boxes[kv.Key] = kv.Value;
-            Version++;
         }
 
         /// Same edits?

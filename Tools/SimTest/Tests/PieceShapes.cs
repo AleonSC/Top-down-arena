@@ -33,13 +33,13 @@ static partial class Program
         // Gaps: a single on the core's top left and one up the right side leave one cell between them over the core; a piece fits in it if it
         // fits, and nothing overlaps what is built.
         var map = new List<ExpansionRoom>(core);
-        foreach (var at in new[] { new[] { -100, -1350 }, new[] { 1700, -450 }, new[] { 1700, -1350 } })
+        foreach (var at in new[] { new[] { -100, -900 }, new[] { 1700, 0 }, new[] { 1700, -900 } })
         {
             var r = Expansion.PieceShapeRooms(map, PieceShape.Mono, 0, at[0], at[1], out why);
             Check(r != null, "a single at (" + at[0] + ", " + at[1] + ") (" + why + ")");
             if (r != null) map.AddRange(r);
         }
-        Func<PieceShape, bool> coversGap = p => Expansion.PlacementsFor(map, p).Any(o => o.Rooms.Any(r => 1250 > r.X && 1250 < r.X1 && -900 > r.Y && -900 < r.Y1));
+        Func<PieceShape, bool> coversGap = p => Expansion.PlacementsFor(map, p).Any(o => o.Rooms.Any(r => 1250 > r.X && 1250 < r.X1 && -450 > r.Y && -450 < r.Y1));
         Check(coversGap(PieceShape.Mono) && coversGap(PieceShape.Domino) && coversGap(PieceShape.TriI) && coversGap(PieceShape.TetI) && coversGap(PieceShape.TetL), "the gap takes a single, a domino, a line of 3, a line of 4 and an L");
         bool clean = true;
         foreach (PieceShape p in Enum.GetValues(typeof(PieceShape)))
@@ -88,28 +88,8 @@ static partial class Program
         Check(none > 300 && flo > 100 && com > 100 && bo > 30 && PieceMods.Roll(new DetRandom(1), 1, true) != 0, "rolls: each modifier on its own chance, so a card gets none, one or both (" + none + " plain, " + flo + " floor, " + com + " combat, " + bo + " both)");
         var allPieces = new[] { MysteryRoom.Small, MysteryRoom.Medium, MysteryRoom.Hallway }.SelectMany(Mystery.PiecesOf).Distinct().Count();
         Check(allPieces == Enum.GetValues(typeof(PieceShape)).Length, "every piece shape can come from a mystery door (" + allPieces + " shapes)");
-        var hand = Expansion.GridStartHand(5);
-        Check(hand.Length == 1 && Expansion.IsShapePieceCard(hand[0]) && hand.SequenceEqual(Expansion.GridStartHand(5)), "the starting hand: one piece card (modifiers rolled), the same each time");
-        Check(Enumerable.Range(0, 40).Select(s => Expansion.GridStartHand(s)[0]).Distinct().Count() > 3, "the starting piece varies with the seed");
-        var so = Expansion.GridStartOffer(5);
-        Check(so.Length == 2 && so.All(Expansion.IsShapePieceCard) && Expansion.ShapeOfPieceCard(so[0]) != Expansion.ShapeOfPieceCard(so[1]) && so.SequenceEqual(Expansion.GridStartOffer(5))
-            && Enumerable.Range(0, 60).All(s2 => { var o = Expansion.GridStartOffer(s2); return Expansion.ShapeOfPieceCard(o[0]) != Expansion.ShapeOfPieceCard(o[1]); }), "the starting pick: two pieces of different shapes, the same each time");
-        Check(Expansion.ShapeOfPieceCard(Expansion.GridRoundCard(new DetRandom(4), 1)) == PieceShape.Domino && Expansion.ShapeOfPieceCard(Expansion.GridRoundCard(new DetRandom(4), 2)) == PieceShape.Mono, "the round card: a domino after odd waves, a single after even");
-        int service = 0, themed = 0, fighting = 0, tet = 0, pieces = 0, bad = 0;
-        for (int i = 0; i < 600; i++)
-        {
-            var c = Expansion.GridDropCard(new DetRandom(i * 37 + 1), 30);
-            if (!Expansion.IsGridPieceCard(c)) bad++;
-            if (!Expansion.IsShapePieceCard(c)) { service++; continue; }
-            pieces++;
-            if (Expansion.PieceCardFloor(c) != PathId.None) themed++;
-            if (Expansion.PieceCardCombat(c)) fighting++;
-            if (Expansion.PieceShapeCells(Expansion.ShapeOfPieceCard(c)) == 4) tet++;
-        }
-        Check(bad == 0 && service >= 80 && service <= 160 && themed >= 80 && themed <= 220 && fighting >= 80 && fighting <= 220 && tet >= 120, "drops: about 1 in 5 a service card, about 3 in 10 pieces on a floor and 3 in 10 Combat, a third tetrominoes (" + service + " service, " + themed + " floor, " + fighting + " combat, " + tet + " of " + pieces + " pieces)");
-        var shelf = Expansion.GridBuilderOffers(7, 3);
-        Check(shelf.Length == Expansion.BuilderOfferCount && shelf.All(Expansion.IsGridPieceCard) && Expansion.BuilderPrice(shelf[0]) < Expansion.CardPrice(shelf[0]), "the shop room's four are grid cards at a quarter off");
-        Check(Expansion.PieceCardMods(shelf[3]) != 0 && Enumerable.Range(0, 30).All(w => Expansion.PieceCardMods(Expansion.GridBuilderOffers(w, 4)[3]) != 0), "the shop room's last piece card always carries a modifier");
+        var domino = Expansion.MakePieceCard(PieceShape.Domino);
+        Check(Expansion.BuilderPrice(domino) < Expansion.CardPrice(domino), "the shop room sells a piece card at a quarter off");
         var spoils = BossCards.Offer(new DetRandom(3), Expansion.GridCore(), new List<RoomToken>(), 12);
         Check(spoils.Length == BossCards.OfferSize && spoils.Distinct().Count() == spoils.Length && spoils.All(c => BossCards.IsKit(c) || Expansion.IsGridPieceCard((PieceCard)c)) && !spoils.Contains((int)PieceCard.MiniBoss), "a Grid boss pick: pieces, service cards and floor kits, no Mini-boss card");
         Check(new Difficulty().ToText() == "Normal" && Difficulty.Parse("Normal").SameAs(new Difficulty()), "a preset saves as its name alone (the retired building knobs aren't written)");

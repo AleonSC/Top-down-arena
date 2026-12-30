@@ -90,7 +90,6 @@ namespace Arena
             MovePlayer(p, p.SacBody);
             p.Hp = Math.Max(1f, p.MaxHp * SacStored(p, p.SacMastered));
             p.SacReturns++;
-            p.SacLastHp = p.Hp;
             BroadcastFx(FxKind.Ring, p.Pos, SacRed, 90f, 0.6f, Sfx.SacrificialRitualReturn);
         }
 

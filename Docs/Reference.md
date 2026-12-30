@@ -31,26 +31,26 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 
 | Weapon | Role | Interval | Damage | Speed x life | Reach | Sim DPS | What it does |
 |---|---|---|---|---|---|---|---|
-| Scattergun | Tank | 0.45 s | 7 | 520 x 0.5 s | - | 154 | Primary Fire: A short-range shotgun spread, brutal up close.  Alternative Fire: Lob a shock grenade that stuns enemies where it lands. |
+| Scattergun | Tank | 0.45 s | 6 | 520 x 0.5 s | - | 148 | Primary Fire: Slamfire. Hold it: each blast comes sooner than the last, and the sixth throws them back. Brutal up close.  Alternative Fire: Skeet. Toss up a shock grenade and shoot it over their heads: lightning stuns everyone under it. |
 | Siege Cannon | Tank | 1.25 s | 55 | 480 x 1.1 s | - | 0 | Primary Fire: Huge, slow shells that burst and knock enemies back. You move 12% slower carrying it. |
 | Slug Breacher | Tank | 0.85 s | 38 | 900 x 0.55 s | - | 0 | Primary Fire: One heavy slug that blows through enemies, stunning and shoving them. |
-| Flak Cannon | Tank | 0.8 s | 39 | 380 x 1.1 s | - | 47 | Primary Fire: Shells that burst in the air at your cursor and destroy enemy bullets.  Alternative Fire: Lay a proximity shell that bursts when an enemy steps on it. |
-| Riot Repeater | Tank | 0.18 s | 11 | 600 x 0.8 s | - | 60 | Primary Fire: Steady shots that suppress enemies so they shoot slower.  Alternative Fire: Lob tear gas that slows and suppresses. |
-| Grenade Launcher | Tank | 0.42 s | 44 | 900 x 0.42 s | - | 65 | Primary Fire: Lob a drum of grenades that burst where they land.  Alternative Fire: Swap to smoke that slows enemies and stops them attacking. |
+| Flak Cannon | Tank | 0.8 s | 26 | 508 x 0.13 s | - | 96 | Primary Fire: Skip Shot. The shell skims the floor and bursts at every skip, destroying enemy bullets.  Alternative Fire: Fire for Effect. Stand the gun up and drop three shells down it: they land at your cursor a second later. |
+| Riot Repeater | Tank | 0.6 s | 36 | 640 x 0.75 s | - | 61 | Primary Fire: Rubber balls that bounce to two more enemies. Whoever they hit shoots slower.  Alternative Fire: Load a beanbag that sends an enemy flying into the others. |
+| Grenade Launcher | Tank | 0.5 s | 40 | 900 x 0.42 s | - | 59 | Primary Fire: Skip a grenade along the floor. It goes off at every touch; the last one throws them up.  Alternative Fire: Danger Close. Fire six straight up; they land on your cursor. |
 | Defib Cannon | Healer | 0.9 s | 26 | 700 x 0.8 s | - | 0 | Primary Fire: Shocks that stun enemies and heal allies they pass. Every 5th is a full charge: twice as hard, and it stands up a downed ally it touches. |
 | Nano Sprayer | Healer | 0.12 s | 2.2 | - | 170 | 0 | Primary Fire: A mist of nanites that heals allies in it and corrodes enemies. |
 | Repulsion Cannon | Healer | 0.7 s | 9 | - | 240 | 13 | Primary Fire: Blasts enemies away in a cone and knocks health orbs loose.  Alternative Fire: Hold to pull enemies in. |
 | Revolver | Healer | 0.5 s | 50 | 700 x 1.1 s | - | 100 | Primary Fire: Click to fire a hard, aimed shot, click again to pull the hammer back: it shoots as fast as you click. Hold to load Fan the Hammer one round at a time (up to 6), let go to fan them all in a cone (harder on stunned enemies).  Alternative Fire: Pistol Whip: swing the gun across the arc in front of you, stunning everything it hits for 1 s and cutting small shots (2 s cooldown). |
 | Mender's Bow | Healer | 0.9 s | 0 | - | - | 35 | Primary Fire: Hold to draw, release to fire a piercing arrow that heals allies it passes.  Alternative Fire: Loose five small arrows in a fan that heal allies they pass. |
-| Burst SMG | Healer | 0.1 s | 5.5 | 760 x 0.8 s | - | 55 | Primary Fire: Steady automatic fire, or rapid bursts of five; hits knock health orbs loose.  Alternative Fire: Switch between automatic and burst. |
+| Burst SMG | Healer | 0.11 s | 6 | 760 x 0.8 s | - | 58 | Primary Fire: Hold for three bursts. The third sews one enemy up into the air and pops a health orb out.  Alternative Fire: Grab an enemy, empty the magazine into it and boot it into the rest, for three orbs. |
 | Railspike | Dps | 0.6 s | 180 | 1800 x 0.8 s | - | 0 | Primary Fire: Hold to charge a steel spike that pierces everything across the arena. A full charge pins what it passes. |
 | Rocket Pod | Dps | 1.8 s | 14 | 520 x 1.3 s | - | 0 | Primary Fire: A salvo of homing rockets that burst on what they hit. |
-| Twin Rifle | Dps | 0.13 s | 6 | 820 x 0.7 s | - | 76 | Primary Fire: Two rifles whose streams meet on the first enemy in line. 32 shots, then a short reload.  Alternative Fire: Fire a grenade. Every 60 hits load one, two at most. |
+| Twin Rifle | Dps | 0.07 s | 6 | 820 x 0.7 s | - | 73 | Primary Fire: Hold to punch out bursts, right rifle, left rifle. After eight, both empty together and reload.  Alternative Fire: Blast the floor and flip backward, still firing. Every 60 hits load one, two at most. |
 | Railgun | Dps | 0.7 s | 120 | 1600 x 0.7 s | - | 116 | Primary Fire: Hold to charge a beam that ricochets once off a wall.  Alternative Fire: Dump the gun's heat as a cone of fire. |
-| Twin Pistols | Dps | 0.13 s | 14 | 780 x 0.8 s | - | 105 | Primary Fire: A pistol in each hand, firing in turn.  Alternative Fire: Laser Sights: both guns fire together for harder rounds. |
-| Double Barrel | Dps | 0.32 s | 7 | 900 x 0.5 s | - | 101 | Primary Fire: A two-shell shotgun, strongest up close, with pellets that pierce.  Alternative Fire: Fire both barrels at once. |
+| Twin Pistols | Dps | 0.12 s | 10 | 780 x 0.8 s | - | 87 | Primary Fire: Juggler. One gun shoots while the other spins in the air, shooting whoever is close.  Alternative Fire: Downpour. Leap over them, both guns straight down. |
+| Double Barrel | Dps | 0.32 s | 7 | 900 x 0.5 s | - | 88 | Primary Fire: A two-shell shotgun, strongest up close. Press again right as it snaps shut to load two shells that burn.  Alternative Fire: Fire both barrels at once. Everyone in front is thrown back and you slide away. |
 | Twin Rifle Auto (variant) | Dps | 0.13 s | 4 | 820 x 0.5 s | - | 60 | Primary Fire: Two rifles that aim and fire on their own at the nearest enemies.  Alternative Fire: Lock both onto the enemy nearest your cursor. |
-| Out of Ammo (variant) | Dps | 0.5 s | 12 | - | 80 | 52 | Primary Fire: Empty rifles swat bullets away and bash enemies in a five-move chain.  Alternative Fire: Spin for a moment, cutting everything and swatting every bullet. |
+| Out of Ammo (variant) | Dps | 0.5 s | 12 | - | 80 | 50 | Primary Fire: Cut, pin an enemy between your empty rifles, carve it and kick it into the rest. Each rifle swats bullets by itself.  Alternative Fire: Spin through them, swatting every bullet, and throw them out. |
 
 ### Elementalist
 
@@ -60,7 +60,7 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 | Frost Lance | Tank | 0.4 s | 18 | - | 178 | 48 | Primary Fire: A four-step lance combo that chills and freezes enemies and plants ice crystals; the last step bursts every crystal, shattering what's frozen.  Alternative Fire: Winterfall: hurl the lance to your cursor, where it freezes everything around it; press again to shatter them and call it back (10 s cooldown). |
 | Storm Hammer | Tank | 0.7 s | 40 | 460 x 1.1 s | - | 60 | Primary Fire: Throw a hammer that smashes one enemy and arcs lightning to its neighbours.  Alternative Fire: Thunder Slam: drive the hammer into the floor ahead; a shockwave of lightning runs out around you, hurting, shoving and electrifying every enemy it crosses (6 s cooldown). |
 | Wind Clash | Tank | 0.34 s | 18 | - | 170 | 50 | Primary Fire: Hold for a wind combo that hurts and shoves every enemy it passes.  Alternative Fire: A storm around you hurts enemies and catches their shots, but slows you. |
-| Radiant Orb | Healer | 0.2 s | 8 | - | 520 | 37 | Primary Fire: Hold to guide an orb of light: it burns enemies and heals allies it passes over.  Alternative Fire: Flare: the orb (or a flash at your cursor when it isn't out) bursts, dealing 30 damage and stunning enemies within 120 px for 0.6 s and healing allies there for 20; the orb reforms after 1 s (6 s cooldown). |
+| Radiant Orb | Healer | 0.55 s | 14 | - | 520 | 46 | Primary Fire: A ball of light played in three hits: a serve and a backhand, each off two enemies and back through a hurt ally, then a leaping spike that bursts at your cursor and heals allies there.  Alternative Fire: Supernova: the ball hangs at your cursor, drags enemies within 130 px in and goes off for 70 damage, healing allies there for 25 (8 s cooldown). |
 | Chain Light | Healer | 0.5 s | 40 | - | - | 80 | Primary Fire: A cone of light whose damage is shared between every enemy in it.  Alternative Fire: Storm Rod: plant a rod at your cursor (up to 400 px away) for 5 s; each cast also arcs from it to the enemies within 200 px, sharing half the cast's damage (10 s cooldown). |
 | Nimbus | Healer | 0.6 s | 16 | - | 380 | 33 | Primary Fire: A storm cloud over your cursor: click to call lightning, and its rain heals allies and soaks enemies.  Alternative Fire: The cloud becomes a hurricane that drags enemies in and heals allies. |
 | Static Shock | Healer | 0.1 s | 24 | - | 200 | 23 | Primary Fire: Hold for a short cone of static that wires enemies into one circuit and shocks them, harder the longer they stay. Teammates it touches get Overcharge: faster movement and shots for 10 s.  Alternative Fire: Arc Cannon: a giant ball of lightning rolls through everyone to your cursor and bursts into a stunning shock. |
@@ -94,10 +94,10 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 
 | Weapon | Role | Interval | Damage | Speed x life | Reach | Sim DPS | What it does |
 |---|---|---|---|---|---|---|---|
-| Warhammer | Tank | 0.75 s | 80 | - | 130 | 64 | Primary Fire: Hold to charge, let go to slam the ground: longer charges hit harder and stun longer, a full one throws enemies in the air.  Alternative Fire: Switch to the Swing stance: wide sweeps round you that bat enemies aside, ending in a full spin. |
+| Warhammer | Tank | 0.52 s | 60 | - | 110 | 60 | Primary Fire: Sweep their legs, swing them up into the air, then leap and drive them back into the floor.  Alternative Fire: Batter Up: knock the nearest enemy like a ball, through everyone behind it (6 s cooldown). |
 | Lance | Tank | 0.24 s | 14 | - | 178 | 60 | Primary Fire: A four-step lance combo that ends in a thrust that shoves and stuns.  Alternative Fire: Hook the nearest enemy and haul it in. |
 | Halberd | Tank | 0.6 s | 30 | - | 200 | 73 | Primary Fire: A long, thin sweep that hits each enemy once.  Alternative Fire: Hold to drag the blade and cut a crack in the ground, let go and it erupts, stunning everything on it. |
-| Bulwark Barrier | Tank | 0.3 s | 12 | - | 80 | 45 | Primary Fire: A shield that stops every shot at your front, plus a three-hit combo that ends in a stun.  Alternative Fire: Hold to brace, then bash with a dash. |
+| Bulwark Barrier | Tank | 0.3 s | 12 | - | 80 | 50 | Primary Fire: A shield that stops every shot at your front. Two stabs, spike it into the floor, vault over it into them, then throw it: it bounces between enemies and comes back.  Alternative Fire: Hold to brace and catch shots, let go to send them all back in one blast. |
 | Quarterstaff | Healer | 0.5 s | 12 | - | 120 | 41 | Primary Fire: Sweep, Return Sweep, then a Lantern Slam that throws enemies in the air. Swings bat bullets back and heal you and allies.  Alternative Fire: With full Radiance, plant the Lighthouse: a beam that burns enemies, heals allies and erases bullets. |
 | Lightbringer | Healer | 0.5 s | 17 | - | 80 | 58 | Primary Fire: A three-step sword combo that heals allies it passes and ends in a healing ring.  Alternative Fire: Fire a Sunlance that heals the ally nearest your cursor. |
 | Censer | Healer | 0.26 s | 13 | - | 85 | 35 | Primary Fire: A three-step censer swing that heals allies and leaves incense that makes enemy shots stray.  Alternative Fire: Throw the censer to your cursor for a burst and a big healing cloud. |
@@ -111,7 +111,7 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 
 | Weapon | Role | Interval | Damage | Speed x life | Reach | Sim DPS | What it does |
 |---|---|---|---|---|---|---|---|
-| Kusarigama | Tank | 0.55 s | 26 | - | 280 | 37 | Primary Fire: Cut with the sickle, then throw the weight to drag an enemy to you.  Alternative Fire: Whirl the weight around you, pulling enemies in. |
+| Kusarigama | Tank | 0.55 s | 26 | - | 200 | 38 | Primary Fire: Two cuts, the sickle thrown out, the weight slammed down, then a leaping chop.  Alternative Fire: Dragnet: haul everyone in front of you to your feet. |
 | Bo Staff | Tank | 0.47 s | 16 | - | 105 | 48 | Primary Fire: A three-swing staff combo that cuts small bullets.  Alternative Fire: Shove a wall of staff ahead of you. |
 | Fuma Shuriken | Tank | 0.7 s | 39 | - | - | 109 | Primary Fire: A giant star thrown in a loop that cuts everything both ways.  Alternative Fire: Switch to the Orbit stance: the star circles you, cutting small shots, and Fire lashes it out. |
 | Nodachi | Tank | 0.3 s | 20 | - | 150 | 52 | Primary Fire: A tall katana with two five-step combo stances: wide sweeps, or fast jabs that block.  Alternative Fire: Switch stance. |
@@ -176,7 +176,7 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 
 | Ability | Role | Slot | Cooldown | Cost | Mastery (level 5) | What it does |
 |---|---|---|---|---|---|---|
-| Barrier | Tank | 1st, choice 1 | 12 s | - | Bullets that hit the barrier are reflected back as your own. | A bubble that stops enemy bullets, throws enemies out and keeps them out. |
+| Barrier | Tank | 1st, choice 1 | 12 s | - | Bullets that hit the barrier are reflected back as your own. | A ring of plates that stops bullets and keeps enemies out. Press again to blow it outward: the more it stopped, the harder it hits. |
 | Roar | Tank | 1st, choice 2 | 14 s | - | Also knocks enemies within 250 px back and slows them for 2 s. | Every enemy targets you, and you take less damage. |
 | Bulldoze | Tank | 1st, choice 3 | 9 s | - | Erases enemy bullets along the charge. | Charge forward, damaging and knocking back everything in your path. |
 | Fortress | Tank | ultimate | 70 s | - | Lasts 14 s. | A dome only players and their bullets can cross. |

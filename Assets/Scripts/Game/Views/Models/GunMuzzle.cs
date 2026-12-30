@@ -124,12 +124,12 @@ namespace Arena
         {
             switch (gun)
             {
-                case WeaponId.Scattergun: case WeaponId.RiotRepeater: return kind == Defs.TankShot;
-                case WeaponId.FlakCannon: return kind == Defs.FlakShell;
+                case WeaponId.Scattergun: return kind == Defs.TankShot;
+                case WeaponId.RiotRepeater: return kind == Defs.RubberBall || kind == Defs.Beanbag;
+                case WeaponId.FlakCannon: return kind == Defs.SkipShell;
                 case WeaponId.Revolver: case WeaponId.BurstSmg: return kind == Defs.HealerShot;
                 case WeaponId.MendersBow: return kind == Defs.ArrowShot || kind == Defs.FocusArrow || kind == Defs.ScatterArrow;
-                case WeaponId.TwinRifle: return kind == Defs.DpsShot || kind == Defs.GrenadeShot;
-                case WeaponId.TwinRifleAuto: case WeaponId.TwinPistols: case WeaponId.DoubleBarrel: case WeaponId.RivetGun: return kind == Defs.DpsShot;
+                case WeaponId.TwinRifle: case WeaponId.TwinRifleAuto: case WeaponId.TwinPistols: case WeaponId.DoubleBarrel: case WeaponId.RivetGun: return kind == Defs.DpsShot;
                 case WeaponId.Railgun: return kind == Defs.RailShot;
                 case WeaponId.SiegeCannon: return kind == Defs.SiegeShell;
                 case WeaponId.SlugBreacher: return kind == Defs.SlugRound;
@@ -158,6 +158,7 @@ namespace Arena
                 return false;
             V2 from = b.Pos - b.Vel * Mathf.Max(0f, age), tip;
             bool atTip = false;
+            float ease = GunEase;
             var whose = default(EnemyType);
             if (b.Owner <= 0)
             {
@@ -169,10 +170,17 @@ namespace Arena
             else
             {
                 Player p;
-                if (!game.Players.TryGetValue(b.Owner, out p) || p.Weapon == null || !LeavesGun(p.Weapon.Id, b.Kind))
+                if (!game.Players.TryGetValue(b.Owner, out p) || p.Weapon == null || !LeavesGun(p.Weapon.Id, b.Kind) || ShotBounced(p, b, from))
                     return false;
                 V2 f = V2.FromAngle(p.Aim), d = from - p.Pos;
-                if (b.Vel.Dot(f) <= 0f || !GunTipOf(p, TwoGuns(p.Weapon.Id) && f.X * d.Y - f.Y * d.X < 0f ? 0 : 1, out tip, out z) || tip.DistanceTo(from) > GunTipReach)
+                bool air = p.Weapon.Id == WeaponId.TwinPistols && Game.TpFromAir(b);  // (from the gun in the air: PistolMoves.cs)
+                if (air)
+                {
+                    if (!In3D || !PmTossTip(p, out tip, out z))
+                        return false;
+                    ease = 70f;
+                }
+                else if (b.Vel.Dot(f) <= 0f || !GunTipOf(p, TwoGuns(p.Weapon.Id) && f.X * d.Y - f.Y * d.X < 0f ? 0 : 1, out tip, out z) || tip.DistanceTo(from) > GunTipReach)
                     return false;
                 atTip = StartsAtTip(p.Weapon.Id);
             }
@@ -186,7 +194,7 @@ namespace Arena
                     gunShots.Remove(id);
             }
             V2 off = tip - (atTip ? b.Pos : from);
-            g = new GunShotSeen { Tip = tip, Off = off, Z = z, Ease = (GunEase + off.Length) / speed, Born = atTip ? age : 0f, Foe = whose };
+            g = new GunShotSeen { Tip = tip, Off = off, Z = z, Ease = (ease + off.Length) / speed, Born = atTip ? age : 0f, Foe = whose };
             gunShots[b.Id] = g;
             return true;
         }
@@ -212,7 +220,7 @@ namespace Arena
             if (!In3D || !GunShotOf(b, out g))
                 return 0f;
             float left = GunShotLeft(b, g);
-            return (g.Z - z) * left + FoeHop(b, left);
+            return (g.Z - z) * left + FoeHop(b, left) + SgRise(b);  // (SgRise: the Burst SMG's, SmgMoves.cs)
         }
 
         /// The height a gun's round is drawn at in the 3D view (0: not one, or another view).
@@ -221,17 +229,8 @@ namespace Arena
             GunShotSeen g;
             if (!In3D || !GunShotOf(b, out g))
                 return 0f;
-            float z = GunShotArc(b, out float arc) ? Mathf.Max(3f, b.Radius) + arc : PvShotLift;
             float left = GunShotLeft(b, g);
-            return z + (g.Z - (z - arc)) * left + FoeHop(b, left);
-        }
-
-        /// A Flak shell flies up an arc (the look lifts it, PvShotUp); any other round flies level.
-        bool GunShotArc(Bullet b, out float arc)
-        {
-            bool lobbed = b.Kind == Defs.FlakShell && Juicy;
-            arc = lobbed ? FlakLift(b) : 0f;
-            return lobbed;
+            return PvShotLift + (g.Z - PvShotLift) * left + FoeHop(b, left) + SgRise(b);
         }
 
         /// Where a shot just seen left: the barrel's tip in the 3D view, else where it is (its start, near enough).
@@ -276,8 +275,7 @@ namespace Arena
                 return;
             }
             PvStandSprite(at, 0f, GunShotZ(b));
-            GunShotArc(b, out float arc);
-            b.Pos = at + new V2(0f, arc);  // (ShotGlow draws a lobbed one that much higher up the screen)
+            b.Pos = at;
             try { ShotGlow(b); }
             finally { b.Pos = real; }
             PvFloor();

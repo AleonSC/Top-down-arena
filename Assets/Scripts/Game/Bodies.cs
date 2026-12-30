@@ -18,7 +18,7 @@ namespace Arena
         sealed class SwingSeen
         {
             public readonly List<V2> Tips = new List<V2>(), Butts = new List<V2>();  // each part's far end and its origin, from the player
-            public float At = -9f, Fast, Lunge;  // when last seen (juiceClock), its quickest end's speed (px a second), how far into a step (0-1)
+            public float At = -9f, Lunge;  // when last seen (juiceClock), how far into a step (0-1)
             public V2 Way = new V2(1f, 0f);
             public float WayAt = -9f;            // when it last cut that way
             public int Foot = 1;                 // which foot steps (1 its right)
@@ -64,7 +64,6 @@ namespace Arena
                 }
             s.Tips.Clear(); s.Tips.AddRange(swingTips);
             s.At = juiceClock;
-            s.Fast = fast;
             float want = Mathf.Clamp01((fast - SwingCuts) / (SwingFull - SwingCuts));
             if (want > 0.3f && s.Lunge < 0.1f)
                 s.Foot = -s.Foot;  // (the other foot, each swing)
@@ -179,6 +178,8 @@ namespace Arena
                 {
                     s.BlowHard = b.Hard;
                     s.BlowAt = juiceClock;
+                    if (b.Shot != null && b.Shot == game.Me)
+                        ClipPellets();  // ClipFeel.cs
                 }
                 else if (b.By == game.Me)
                 {
@@ -194,7 +195,7 @@ namespace Arena
             while (dt > 0f)
             {
                 float h = Mathf.Min(dt, 1f / 60f);
-                s.TipV += (s.Tip * -FlinchSpring - s.TipV * FlinchDamp) * (h * (s.Up ? AirLimp : 1f));  // (limp in the air: LaunchLook.cs)
+                s.TipV += (s.Tip * -FlinchSpring - s.TipV * FlinchDamp) * (h * (OaPins(e) ? 1.6f : s.Up ? AirLimp : 1f));  // (limp in the air: LaunchLook.cs; held fast between Out of Ammo's rifles)
                 s.Tip = (s.Tip + s.TipV * h).LimitLength(FlinchMost);
                 dt -= h;
             }
@@ -226,7 +227,7 @@ namespace Arena
         /// Once a frame, after the enemies: the view leans along what you just hit (as KillNudgePx does for a kill).
         void BlowKick()
         {
-            if (blowHard > 0f && juiceClock - blowAt >= BlowGap && blowWay.Length > 0.01f)
+            if (!ClippedNow && blowHard > 0f && juiceClock - blowAt >= BlowGap && blowWay.Length > 0.01f)
             {
                 blowAt = juiceClock;
                 TankGunPan(blowWay.Normalized(), Mathf.Lerp(BlowLight, BlowHeavy, Mathf.Clamp01((blowHard - 8f) / 32f)), 0f);

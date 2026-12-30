@@ -6,7 +6,7 @@ using System.Threading;
 using Arena;
 
 // Weapons with their own rules: Flamethrower, Revolver reload, Mender's Bow, Bear Totem, the bullet budget
-// and homing, Radiant Orb, and the weapon-upgrade fixes.
+// and homing, the Radiant Orb's Keep It Up, and the weapon-upgrade fixes.
 static partial class Program
 {
     // The Flamethrower: a held stream that hits the first enemy along it hardest, the rest for a third, and sets them
@@ -507,8 +507,8 @@ static partial class Program
         g.Bullets.Clear();
         volley.Invoke(g, new object[] { hp, 0f, 0 });
         var ball = g.Bullets.Values.First(b => b.Owner == 2);
-        Console.WriteLine("  homing x3 on a Flak Cannon: blast {0:0} px ({1:0} normally), turn {2:0}, damage {3:0.0}", ball.Splash, Game.FlakBurst, ball.Homing, ball.Dmg / hp.Stats.DmgMult);
-        Check(Math.Abs(ball.Splash - Game.FlakBurst * 1.75f) < 0.01f && ball.Homing == 0f && Math.Abs(ball.Dmg / hp.Stats.DmgMult - hp.Weapon.Damage * 0.85f) < 0.05f,
+        Console.WriteLine("  homing x3 on a Flak Cannon: blast {0:0} px ({1:0} normally), turn {2:0}, damage {3:0.0}", ball.Splash, Game.SkipRadius, ball.Homing, ball.Dmg / hp.Stats.DmgMult);
+        Check(Math.Abs(ball.Splash - Game.SkipRadius * 1.75f) < 0.01f && ball.Homing == 0f && Math.Abs(ball.Dmg / hp.Stats.DmgMult - hp.Weapon.Damage * 0.85f) < 0.05f,
             "on area weapons Homing Rounds widen the blast (25% a stack) instead of bending shots, for the same damage cost");
         // Cone weapons condense instead: Leech Tendrils, Chain Light and the Repulsion Cannon are 15% narrower and 10%
         // stronger a stack, so 3 stacks give 55% of the width and 130% of the damage. Tendrils: 70 -> 38.5 degrees, so
@@ -555,61 +555,92 @@ static partial class Program
         s[0].Leave(""); s[1].Leave("");
     }
 
-    // Radiant Orb: held out on the cursor, dragged through enemies (it burns them) and over allies (it heals them).
+    // Radiant Orb: Keep It Up. Serve and backhand each off two enemies and back through a hurt ally, then the spike at the cursor; presses are kept
+    // while the ball is out, it starts over when left alone, a parry drops a swing, and your friend is sent every leg.
     static void RadiantOrbTest(float dt)
     {
-        var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
-        var spawn = typeof(Game).GetMethod("SpawnEnemyAt", flags);
-        var queueField = typeof(Game).GetField("spawnQueue", flags);
-        int port = nextPort++;
-        var host = HostAs(new Session { AutoStart = 2 }, port, false, "Healer", Role.Healer, 0, 0, Kit.Elementalist);
-        var client = JoinAs(port, false, "Friend", Role.Dps);
-        var s = new[] { host, client };
-        WaitForGame(host, client, dt);
-        var g = host.Game;
-        g.Bot = client.Game.Bot = false;
-        Run(s, dt, 6, () => g.State == MatchState.Fighting);
-        var me = g.Players[1];
-        var ally = g.Players[2];
-        g.DevSetGod(1, true);
+        var r = AltRigFor(Role.Healer, Kit.Elementalist, 0);
+        var me = r.Me;
+        var g = r.G;
+        var friend = g.Players[2];
         Check(me.Weapon.Id == WeaponId.RadiantOrb, "the Elementalist Healer's first weapon is the Radiant Orb");
-        var dummy = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Brute, new V2(700f, 300f), 0f, 0, false });
-        dummy.Hp = dummy.MaxHp = 1e5f; dummy.SpawnT = 0f;
-        Action<float, bool, V2> hold = (secs, fire, at) =>
+        V2 from = r.MePos;
+        V2 aim = from + new V2(220f, 0f);
+        var a = AltDummy(r, aim); var b = AltDummy(r, aim + new V2(60f, 110f)); var c = AltDummy(r, aim + new V2(0f, -300f));
+        r.FriendPos = from + new V2(120f, 110f);
+        AltPlay(r, 1.2f, false, aim);
+        Func<Enemy, float> lost = e => e.MaxHp - e.Hp;
+        Action heal = () => { a.Hp = a.MaxHp; b.Hp = b.MaxHp; c.Hp = c.MaxHp; friend.Hp = friend.MaxHp * 0.3f; };
+        float unit = me.Weapon.Damage * me.Stats.DmgMult;
+        Func<float, float, bool> about = (x, want) => x > want * 0.95f && x < want * 1.35f;
+
+        // one press: the serve, and nothing after it
+        heal();
+        float f0 = friend.Hp;
+        AltPlay(r, dt0, true, aim);
+        AltPlay(r, 0.1f, false, aim);
+        Check(ClientSees(r, FxKind.OrbSwing) && !me.RadiantOn, "a press starts the serve, and your friend sees the swing");
+        AltPlay(r, 0.12f, false, aim);
+        Check(me.RadiantOn && ClientSees(r, FxKind.OrbFlight), "the hand meets the ball and it's off, sent to your friend");
+        AltPlay(r, 0.9f, false, aim);
+        Console.WriteLine("  serve: {0:0.0} and {1:0.0} on two enemies, {2:0.0} on one far off; the friend healed {3:0.0}", lost(a), lost(b), lost(c), friend.Hp - f0);
+        Check(about(lost(a), unit) && about(lost(b), unit) && lost(c) == 0f, "the serve hits the enemy at your cursor for 14 and bounces to one near it");
+        Check(friend.Hp - f0 >= 11f && friend.Hp - f0 < 25f, "and comes back through a hurt ally for 12");
+        Check(!me.RadiantOn, "and home to your hand; one press is one hit");
+
+        // three quick presses: kept while the ball is out, and the chain goes on: backhand, spike
+        heal(); f0 = friend.Hp;
+        AltPlay(r, dt0, true, aim); AltPlay(r, 0.3f, false, aim);  // the backhand's away
+        AltPlay(r, dt0, true, aim); AltPlay(r, 0.45f, false, aim);
+        Console.WriteLine("  backhand: {0:0.0} and {1:0.0}", lost(a), lost(b));
+        Check(about(lost(a), unit * 20f / 14f) && about(lost(b), unit * 20f / 14f), "the next press within a second is the backhand, for 20 each");
+        AltPlay(r, 0.6f, false, aim);
+        float spikeA = lost(a) - unit * 20f / 14f;
+        Console.WriteLine("  spike: {0:0.0} more at the cursor; the friend healed {1:0.0} in all", spikeA, friend.Hp - f0);
+        Check(spikeA > unit * 40f / 14f * 0.95f && spikeA < unit * 40f / 14f * 1.6f, "a press while the ball is out is kept: the spike, 40 at your cursor");
+
+        // the spike's reach, and its healing
+        AltPlay(r, 1.5f, false, aim); heal();
+        r.FriendPos = aim + new V2(-60f, 60f);
+        bool sawSpike = false;
+        float inside = 0f;
+        for (int f = 0; f < 60 * 4 && !sawSpike; f++)
         {
-            for (int f = 0; f < secs * 60; f++)
-            {
-                ((List<EnemyType>)queueField.GetValue(g)).Clear(); ClearSquads(g);
-                foreach (var e in g.Enemies.Values) if (e != dummy) e.Hp = 0f;
-                dummy.Pos = new V2(700f, 300f); dummy.FrozenT = 1f; dummy.FireT = 9f;
-                me.Pos = me.Disp = new V2(400f, 450f);
-                client.Game.Players[2].Pos = new V2(400f, 650f);
-                host.Poll(); g.FixedStep(dt, new PlayerInput { Fire = fire, AimAt = at }); g.Update(dt);
-                client.Poll(); client.Game.FixedStep(dt, new PlayerInput { AimAt = new V2(400f, 900f) }); client.Game.Update(dt);
-                if (f % 2 == 0) Nap(1);
-            }
-        };
-        hold(0.3f, false, dummy.Pos);
-        float hp0 = dummy.Hp;
-        hold(2f, true, dummy.Pos);
-        float burned = hp0 - dummy.Hp;
-        var seen = client.Game.Players[1];
-        Console.WriteLine("  radiant orb: held on an enemy 2 s: {0:0} damage; the orb {1:0} px from it (the friend sees it on: {2}, {3:0} px off)",
-            burned, me.RadiantPos.DistanceTo(dummy.Pos), seen.RadiantOn, seen.RadiantPos.DistanceTo(me.RadiantPos));
-        Check(burned > 50f && me.RadiantPos.DistanceTo(dummy.Pos) < 5f && seen.RadiantOn && seen.RadiantPos.DistanceTo(me.RadiantPos) < 30f,
-            "holding fire casts the orb out to your cursor, where it burns the enemy (and your friend sees it)");
-        ally.Hp = ally.MaxHp * 0.3f;
-        float a0 = ally.Hp, hp1 = dummy.Hp;
-        hold(1.5f, true, new V2(400f, 650f));  // drag it over to your friend
-        Console.WriteLine("  radiant orb: dragged onto your friend: healed {0:0.0} in 1.5 s; the enemy took {1:0} meanwhile", ally.Hp - a0, hp1 - dummy.Hp);
-        Check(ally.Hp > a0 + 10f, "dragging the orb over an ally heals them");
-        hold(1f, true, new V2(1500f, 450f));
-        Check(me.RadiantPos.DistanceTo(me.Pos) <= g.RadiantReach(me) + 0.5f, "it stops at its reach (" + g.RadiantReach(me) + " px) however far your cursor goes");
-        hold(0.3f, false, dummy.Pos);
-        float hp2 = dummy.Hp;
-        hold(1f, false, dummy.Pos);
-        Check(!me.RadiantOn && !seen.RadiantOn && dummy.Hp == hp2, "let go and it's gone");
-        host.Leave(""); client.Leave("");
+            float h0 = friend.Hp;
+            AltPlay(r, dt0, true, aim);
+            if (g.Effects.Any(fx => fx.Kind == FxKind.OrbSpike && fx.T < 0.03f)) { sawSpike = true; inside = friend.Hp - h0; }
+        }
+        Check(sawSpike && inside >= 19f, "Fire held runs the whole chain, and the spike heals an ally in it for 20 (" + inside.ToString("0.0") + ")");
+        r.FriendPos = from + new V2(120f, 110f);
+
+        // left alone it starts over; a parry drops a swing before it lands
+        AltPlay(r, 2.5f, false, aim); heal();
+        AltPlay(r, dt0, true, aim); AltPlay(r, 1.2f, false, aim); AltPlay(r, 1.2f, false, aim);
+        Check(me.Orb.Step == Game.OrbServe, "left alone for a second, the chain starts over");
+        heal();
+        AltPlay(r, dt0, true, aim); AltPlay(r, 0.05f, false, aim);
+        typeof(Game).GetMethod("ResetOrbSwing", NonPub).Invoke(g, new object[] { me });
+        AltPlay(r, 1f, false, aim);
+        Check(lost(a) == 0f && !me.RadiantOn && me.Orb.Step == Game.OrbServe, "a parry drops the swing: nothing leaves your hand, and the chain keeps its place");
+
+        // nobody there: out to the cursor, no farther than its reach, and home
+        foreach (var e in r.Keep.ToList()) r.At[e] = new V2(from.X, from.Y + 420f);
+        float most = 0f;
+        for (int f = 0; f < 70; f++) { AltPlay(r, dt0, f == 0, from + new V2(2000f, 0f)); if (me.RadiantOn) most = Math.Max(most, me.RadiantPos.DistanceTo(from)); }
+        Check(most > 200f && most <= g.RadiantReach(me) + 0.5f && !me.RadiantOn, "with nobody to hit it goes to your cursor, within its reach (" + most.ToString("0") + " px), and comes home");
+
+        // held on one enemy: about what the other Healers' weapons do
+        foreach (var e in r.Keep) r.At[e] = e == a ? aim : new V2(from.X, from.Y + 420f);
+        AltPlay(r, 2f, false, aim); heal(); friend.Hp = friend.MaxHp;
+        AltPlay(r, 10f, true, aim);
+        Console.WriteLine("  held on one enemy: {0:0} damage a second", lost(a) / 10f);
+        Check(lost(a) / 10f > 36f && lost(a) / 10f < 56f, "held on one enemy it does about 45 a second");
+
+        // put away with the ball out: it's gone
+        me.Weapon = Defs.Weapon(Role.Healer, Kit.Elementalist, 1);
+        AltPlay(r, 0.1f, false, aim);
+        Check(!me.RadiantOn && me.Orb.Step == Game.OrbServe, "put away, the ball is gone");
+        r.Host.Leave(""); r.Client.Leave("");
     }
 
     // Upgrade fixes: Velocity Rounds no longer carry a Flak Cannon shell past the cursor, and Incendiary
@@ -631,31 +662,26 @@ static partial class Program
         Action clear = () => { foreach (var e in g.Enemies.Values) e.Hp = 0f; for (int f = 0; f < 3; f++) { host.Poll(); g.FixedStep(dt, new PlayerInput()); } g.Bullets.Clear(); g.Zones.Clear(); g.Minions.Clear(); };
         Func<V2, Enemy> dummy = at => { var e = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Brute, at, 0f, 0, false }); e.Hp = e.MaxHp = 1e6f; e.SpawnT = 0f; e.FireT = 99f; return e; };
 
-        // Velocity Rounds: where a Flak shell bursts, aimed 250 px away.
-        var landed = new List<string>();
-        bool allAtCursor = true;
-        foreach (var id in new[] { WeaponId.FlakCannon })
-            foreach (int stacks in new[] { 0, 3 })
-            {
-                clear();
-                build("Velocity Rounds", stacks);
-                me.Weapon = Defs.Weapons.First(w => w.Id == id);
-                me.Pos = from;
-                me.AimAt = from + new V2(250f, 0f);
-                volley.Invoke(g, new object[] { me, 0f, 0 });
-                var b = g.Bullets.Values.First(x => x.Owner == 1);
-                V2 last = b.Pos + b.Vel * b.Life;  // where its flight ends (it bursts or lands there)
-                float dist = last.DistanceTo(me.AimAt);
-                landed.Add(string.Format("{0} x{1}: {2:0} px from the cursor", me.Weapon.Name, stacks, dist));
-                allAtCursor &= dist < 30f;
-            }
-        Console.WriteLine("  " + string.Join("; ", landed));
-        Check(allAtCursor, "Velocity Rounds don't carry Flak Cannon shells past the cursor");
+        // Velocity Rounds: a Flak Cannon's skips are longer.
+        var reach = new List<float>();
+        foreach (int stacks in new[] { 0, 3 })
+        {
+            clear();
+            build("Velocity Rounds", stacks);
+            me.Weapon = Defs.Weapons.First(w => w.Id == WeaponId.FlakCannon);
+            me.Pos = from;
+            me.AimAt = from + new V2(250f, 0f);
+            volley.Invoke(g, new object[] { me, 0f, 0 });
+            var b = g.Bullets.Values.First(x => x.Owner == 1);
+            reach.Add((b.Pos + b.Vel * b.Life - me.Pos).X / me.Stats.ShotSpeedMult);
+        }
+        Console.WriteLine("  velocity rounds: a Flak Cannon's first skip lands at {0:0} px, with 3 at {1:0} px times the shot speed", reach[0], reach[1]);
+        Check(Math.Abs(reach[0] - Game.SkipFirst) < 1f && Math.Abs(reach[1] - Game.SkipFirst) < 1f && me.Stats.ShotSpeedMult > 1.1f, "Velocity Rounds make a Flak Cannon's skips that much longer");
 
-        // Incendiary Rounds on a fast weapon (Riot Repeater) and a slow one (Revolver, as a Healer would): 6 s on one enemy.
+        // Incendiary Rounds on a fast weapon (Burst SMG) and a slow one (Revolver, as a Healer would): 6 s on one enemy.
         // (Kept out of stuns: on some seeds a wave enemy stuns you, and a stunned Revolver doesn't fire.)
         var gain = new List<float>();
-        foreach (var id in new[] { WeaponId.RiotRepeater, WeaponId.Revolver })
+        foreach (var id in new[] { WeaponId.BurstSmg, WeaponId.Revolver })
         {
             var dealt = new float[2];
             for (int pass = 0; pass < 2; pass++)
@@ -670,7 +696,7 @@ static partial class Program
             }
             gain.Add(dealt[1] / dealt[0] - 1f);
         }
-        Console.WriteLine("  incendiary (1 stack): Riot Repeater {0:+0}%, Revolver {1:+0}%", gain[0] * 100f, gain[1] * 100f);
+        Console.WriteLine("  incendiary (1 stack): Burst SMG {0:+0}%, Revolver {1:+0}%", gain[0] * 100f, gain[1] * 100f);
         Check(gain.All(x => x > 0.35f && x < 0.45f), "Incendiary Rounds add 40% of every hit as burn, on fast and slow weapons alike");
 
         // Hits that aren't bullets (a cone, a blast) carry weapon mods too: Explosive Rounds used to be
@@ -781,8 +807,13 @@ static partial class Program
         V2 orbAt = from + new V2(220f, 60f);
         for (int f = 0; f < 120; f++) { me.Pos = from; me.CompanionCd = Math.Min(me.CompanionCd, 0.05f); host.Poll(); g.FixedStep(dt, new PlayerInput { Fire = true, AimAt = orbAt }); }
         var lights = g.Minions.Values.Where(m => m.Owner == 1 && m.Kind == MinionKind.LightOrb).ToList();
-        float farthest = lights.Count > 0 ? lights.Max(m => m.Pos.DistanceTo(me.RadiantPos)) : 999f;
-        Console.WriteLine("  radiant orb + Multishot + Barrage: {0} light orbs, farthest {1:0} px from the orb (ring {2})", lights.Count, farthest, Game.LightOrbRing);
+        float farthest = 999f;
+        for (int f = 0; f < 120; f++)  // (it moves: at the far end of its way they have caught up with it)
+        {
+            me.Pos = from; host.Poll(); g.FixedStep(dt, new PlayerInput { Fire = true, AimAt = orbAt });
+            if (me.RadiantOn && lights.Count > 0) farthest = Math.Min(farthest, lights.Max(m => m.Pos.DistanceTo(me.RadiantPos)));
+        }
+        Console.WriteLine("  radiant orb + Multishot + Barrage: {0} light orbs, {1:0} px from the ball at their nearest (ring {2})", lights.Count, farthest, Game.LightOrbRing);
         Check(lights.Count == 2 && farthest < Game.LightOrbRing + 5f, "Radiant Orb: Multishot and Barrage each add a light orb, circling the orb while it's out");
 
         // Wolf Whistle: a dart that clips an enemy farther from your cursor than the prey doesn't move the pack off it.

@@ -202,7 +202,18 @@ static partial class Program
         Check(g.RoomsOn && cg.RoomsOn && g.CurrentWorld.Areas.Length == CoreBoxes + 2 && g.ArenaMax.DistanceTo(g.CurrentWorld.Max) < 0.01f && cg.CurrentWorld.Areas.Length == CoreBoxes + 2 && g.Walled,
             "the built room is up on a regular wave: the hub, the core and the piece, walled, the same on the client");
         Check(g.LayoutOn && g.ActiveLayout.Name.Contains("Expanding") && g.ActiveLayout.Solids.Length >= g.CurrentWorld.Walls().Length, "its walls are part of the floor plan (" + g.ActiveLayout.Name + ")");
-        Check(g.ExpansionScale > 1f && g.ExpansionScale <= Game.MaxExpandScaleEarly, "a bigger map means a bigger crowd (x" + g.ExpansionScale.ToString("0.00") + ")");
+        {
+            // The wave's size is the wave's alone (owner Dec 30): the bare core and a big map bring the same crowd, so camping saves nothing.
+            float grown = g.ExpansionScale;
+            var built = g.Expanded.ToList();
+            g.Expanded.RemoveAll(r => !Expansion.IsGridCore(r));
+            typeof(Game).GetField("expWorld", flags).SetValue(g, null);
+            float bare = g.ExpansionScale;
+            g.Expanded.Clear(); g.Expanded.AddRange(built);
+            typeof(Game).GetField("expWorld", flags).SetValue(g, null);
+            Check(grown == bare && grown == Game.CrowdAt(g.Wave) && Game.CrowdAt(1) > 1f && Game.CrowdAt(1) < Game.CrowdAt(2) && Game.CrowdAt(2) < Game.CrowdAt(3) && Game.CrowdAt(Game.EarlyWaves + 1) == Game.CrowdLate,
+                "a wave is as big on the bare core as on a grown map (x" + bare.ToString("0.00") + " / x" + grown.ToString("0.00") + ")");
+        }
 
         // A teleport (Shadow Step, Blink) never lands in a gap between the rooms or in a wall: it backs up onto the floor.
         {

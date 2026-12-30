@@ -57,7 +57,7 @@ namespace Arena
                 string name = known ? BossName(b) : "this boss";
                 int played = profile.HuntPlayed(b, true);
                 float best = profile.HuntBestTime(b, true);
-                return new ModeFocus { Eyebrow = "TARGET LOCK", ScopeL = "TARGET LOCK", ScopeR = (i + 1).ToString("00") + " / 10", Unknown = !known, Model = b,
+                return new ModeFocus { ScopeL = "TARGET LOCK", ScopeR = (i + 1).ToString("00") + " / 10", Unknown = !known, Model = b,
                     Name = !known ? "???" : (h != null ? h.Name : name).ToUpperInvariant(),
                     Copy = h == null ? (known ? name + " has no hunt yet." : "Unknown boss: meet it in a run to learn more.")
                         : !can ? (host ? "Locked: beat " + name + " in a run to open this hunt." : "Locked for the host.")

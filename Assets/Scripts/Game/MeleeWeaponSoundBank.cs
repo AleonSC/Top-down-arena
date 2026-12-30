@@ -2,10 +2,10 @@ namespace Arena
 {
     /// The melee weapons' own sounds (Docs/WeaponSounds.md, steps 2 and 4): weapons that used the shared swings or borrowed other weapons' cues.
     ///   EnemyLaunch    any heavy move throwing an enemy up in the air: a thump and air rushing up.
-    ///   Hammer*        Warhammer: a slow iron whoosh with the head's weight humming, the Millstone's whirl, the slam's thunk and anvil ring.
+    ///   Hammer*        Warhammer: a slow iron whoosh with the head's weight humming, Batter Up's deep wind-up, the Slam's thunk and anvil ring.
     ///   Quarterstaff*  a whippy wooden swish with a hollow knock; the jab's tock with a soft healing shimmer.
     ///   Rapier*        a thin fwip and a needle ring, the guard's steel slide, a bright parry tink, the Flourish's swishes.
-    ///   Kusari*        the sickle's hiss, the chain rattling out, the whirl's spinning links, the weight's thud and jangle.
+    ///   Kusari*        the sickle's hiss, the chain rattling out, the weight whipped up, its thud and jangle.
     ///   BoStaff*       hollow bamboo: a whup, a tok, a whirring spin, a wide shove.
     ///   Fuma*          a big steel star whirring, its lashes zinging, the Cyclone, the clink and ring of a catch.
     ///   Tessen*        iron-ribbed paper fans: flicks and flaps, a double snip, the fans snapping open, the Kamikaze Gust.
@@ -14,7 +14,7 @@ namespace Arena
     ///   Flail*         the Heart Flail: wet whooshes and a heartbeat (lub-dub), the reel creaking back.
     ///   Ammo*          Out of Ammo's knife (swish, stab) and the rifles' spin; PistolWhipSwing the gun butt with a rattle.
     ///   Halberd*       a long polearm: the wide sweep, the overhead chop, the wheel, the blade grinding along the floor (Ground Rend's drag) and the crack erupting.
-    ///   Bulwark*       a kite shield: flat plate whumps, the slam, the spinning throw, the bash, the brace, soaking and Ram full.
+    ///   Bulwark*       a kite shield: flat plate whumps, the slam, the spinning throw, Repulse's blast, the brace, soaking and Ram full.
     ///   Vow*           the Vowguard's holy sword and shield: steel with a soft bell over it.
     ///   DancingBlade*  the Arcanist's floating blades: a glassy detuned sing, several together for the crossing cut.
     ///   BearClaw, BearMaul   the Bear Totem: a ragged tearing rake with a growl under it; a Maul's or a Bear Rush's last blow, both paws into the floor.
@@ -23,11 +23,11 @@ namespace Arena
         /// This bank's sounds on the Weapons volume (Categories, SoundBank.cs); everything else here is on Effects.
         static Sfx[] MeleeWeaponsVolume() => new Sfx[] {
             Sfx.EnemyLaunch, Sfx.HammerSwing, Sfx.HammerMill, Sfx.HammerSlam, Sfx.QuarterstaffSwipe, Sfx.QuarterstaffSlam, Sfx.QuarterstaffBeam, Sfx.RapierThrust, Sfx.RapierGuard,
-            Sfx.RapierFlourish, Sfx.KusariCut, Sfx.KusariThrow, Sfx.KusariWhirl, Sfx.KusariSnap, Sfx.BoStaffSlash, Sfx.BoStaffJab, Sfx.BoStaffSpin,
+            Sfx.RapierFlourish, Sfx.KusariCut, Sfx.KusariThrow, Sfx.KusariSlam, Sfx.KusariSnap, Sfx.BoStaffSlash, Sfx.BoStaffJab, Sfx.BoStaffSpin,
             Sfx.BoStaffShove, Sfx.FumaThrow, Sfx.FumaLash, Sfx.FumaCyclone, Sfx.TessenFlick, Sfx.TessenScissor, Sfx.TessenBloom, Sfx.TessenGust,
             Sfx.WindCrescent, Sfx.WindLance, Sfx.WindRing, Sfx.WindTempest, Sfx.IronFistPunch, Sfx.VectorBladeSlash, Sfx.FlailSwing, Sfx.FlailSpin,
             Sfx.FlailThrow, Sfx.FlailReel, Sfx.FlailSmash, Sfx.FlailCatch, Sfx.FlailRupture, Sfx.AmmoKnife, Sfx.AmmoStab, Sfx.AmmoSpin, Sfx.PistolWhipSwing, Sfx.HalberdSweep, Sfx.HalberdChop,
-            Sfx.HalberdWheel, Sfx.HalberdDrag, Sfx.HalberdRend, Sfx.BulwarkSwing, Sfx.BulwarkSlam, Sfx.BulwarkThrow, Sfx.BulwarkBash,
+            Sfx.HalberdWheel, Sfx.HalberdDrag, Sfx.HalberdRend, Sfx.BulwarkSwing, Sfx.BulwarkSlam, Sfx.BulwarkThrow, Sfx.BulwarkRepulse,
             Sfx.BulwarkBrace, Sfx.VowCut, Sfx.VowThrust, Sfx.VowBash, Sfx.VowSpin, Sfx.VowCleave, Sfx.VowCharge, Sfx.VowSlam, Sfx.VowGuard, Sfx.VowStep,
             Sfx.DancingBladeCut, Sfx.DancingBladeCross, Sfx.BearClaw, Sfx.BearMaul };
 
@@ -75,10 +75,9 @@ namespace Arena
                 Tremolo(MwWhoosh(0.6f, 140f, 280f, 0.3f, 0.18f, attack: 0.18f, decay: 1.2f), 5.5f, 0.55f),
                 Tone(0.6f, T, 70f, 95f, 0.08f, lowpass: 0.25f, attack: 0.15f, decay: 1.4f)), 0.55f), 0.1f);
             Set(Sfx.HammerSlam, Finish(Room(Mix(
-                MwWhoosh(0.12f, 500f, 160f, 0.18f, 0.35f, attack: 0.06f, decay: 1.2f),
-                Delay(MwThump(0.32f, 85f, 38f, 0.6f), 0.09f),
-                Delay(Tone(0.04f, S, 1800f, 600f, 0.12f, noise: 1f, lowpass: 0.6f, decay: 3f), 0.09f),
-                Delay(Partials(0.5f, 610f, 0.06f, new[] { 1f, 2.41f, 3.93f }, new[] { 1f, 0.5f, 0.25f }, new[] { 1f, 0.5f, 0.3f }, 0.002f), 0.09f)), 0.2f), 0.6f), 0.1f);
+                MwThump(0.32f, 85f, 38f, 0.6f),  // (it plays as the Slam lands)
+                Tone(0.04f, S, 1800f, 600f, 0.12f, noise: 1f, lowpass: 0.6f, decay: 3f),
+                Partials(0.5f, 610f, 0.06f, new[] { 1f, 2.41f, 3.93f }, new[] { 1f, 0.5f, 0.25f }, new[] { 1f, 0.5f, 0.3f }, 0.002f)), 0.2f), 0.6f), 0.1f);
 
             // ---- Quarterstaff: a long whippy wooden staff, a healer's.
             Set(Sfx.QuarterstaffSwipe, Takes(2, () => Finish(Mix(
@@ -123,7 +122,7 @@ namespace Arena
             Set(Sfx.KusariThrow, Finish(Mix(
                 MwWhoosh(0.22f, 400f, 1200f, 0.16f, 0.5f, attack: 0.01f, decay: 1.6f),
                 MwChain(8, 0.01f, 0.025f, 2400f, 0.05f)), 0.4f), 0.06f);
-            Set(Sfx.KusariWhirl, Finish(Mix(
+            Set(Sfx.KusariSlam, Finish(Mix(
                 Tremolo(MwWhoosh(0.35f, 350f, 700f, 0.2f, 0.4f, attack: 0.1f, decay: 1.2f), 9f, 0.75f),
                 MwChain(6, 0.03f, 0.055f, 2100f, 0.035f)), 0.38f), 0.08f);
             Set(Sfx.KusariSnap, Finish(Mix(
@@ -286,10 +285,11 @@ namespace Arena
             Set(Sfx.BulwarkThrow, Finish(Mix(
                 Tremolo(Tone(0.6f, S, 240f, 380f, 0.25f, noise: 0.8f, lowpass: 0.2f, attack: 0.04f, decay: 1.2f), 12f, 0.8f),
                 Tone(0.6f, S, 880f, 900f, 0.02f, attack: 0.04f, decay: 1.4f)), 0.46f), 0.1f);
-            Set(Sfx.BulwarkBash, Finish(Mix(
-                Reverse(Tone(0.2f, S, 200f, 500f, 0.12f, noise: 0.9f, lowpass: 0.3f, decay: 1.4f)),
-                Delay(MwWhoosh(0.3f, 180f, 400f, 0.3f, 0.25f, attack: 0.01f, decay: 1.6f), 0.15f),
-                Delay(Tone(0.35f, T, 70f, 90f, 0.12f, lowpass: 0.3f, decay: 1.6f), 0.15f)), 0.56f), 0.1f);
+            Set(Sfx.BulwarkRepulse, Finish(Room(Mix(
+                MwThump(0.4f, 130f, 34f, 0.6f),
+                MwWhoosh(0.45f, 900f, 160f, 0.3f, 0.35f, attack: 0.004f, decay: 1.8f),
+                Partials(0.6f, 330f, 0.06f, new[] { 1f, 1.5f, 2.4f }, new[] { 1f, 0.6f, 0.3f }, new[] { 1f, 0.7f, 0.4f }, 0.002f),
+                Delay(Tone(0.4f, T, 90f, 60f, 0.1f, lowpass: 0.3f, decay: 1.6f), 0.05f)), 0.22f), 0.62f), 0.1f);
             Set(Sfx.BulwarkBrace, Finish(Mix(
                 Tone(0.12f, S, 400f, 220f, 0.15f, noise: 0.8f, lowpass: 0.25f, attack: 0.02f, decay: 2f),
                 Delay(MwThump(0.12f, 160f, 90f, 0.25f), 0.08f),
@@ -365,7 +365,7 @@ namespace Arena
                 Tremolo(Tone(0.4f, W, 82f, 58f, 0.12f, lowpass: 0.12f, attack: 0.03f, decay: 1.5f), 24f, 0.7f)), 0.5f)), 0.06f);
 
             Jitter(0.06f, Sfx.HammerSwing, Sfx.HammerMill, Sfx.HammerSlam, Sfx.HalberdSweep, Sfx.HalberdChop, Sfx.HalberdWheel, Sfx.HalberdRend,
-                Sfx.BulwarkSwing, Sfx.BulwarkSlam, Sfx.BulwarkBash, Sfx.BulwarkFull, Sfx.VowCleave, Sfx.VowSlam, Sfx.VowDome, Sfx.VowGuard, Sfx.WindTempest,
+                Sfx.BulwarkSwing, Sfx.BulwarkSlam, Sfx.BulwarkRepulse, Sfx.BulwarkFull, Sfx.VowCleave, Sfx.VowSlam, Sfx.VowDome, Sfx.VowGuard, Sfx.WindTempest,
                 Sfx.TessenGust, Sfx.FlailSwing, Sfx.FlailSmash);
         }
     }

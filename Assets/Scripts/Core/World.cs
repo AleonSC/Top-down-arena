@@ -368,6 +368,10 @@ namespace Arena
                     wps.Add(p);
             }
             PitSpots(wps, d);  // (round the pits too: steering walks round them, Pits.cs)
+            foreach (var p in Bridges.Spots(Pits, Floors))  // (and either end of each bridge over one, Bridges.cs)
+                if (Array.TrueForAll(d.Solids, s => !Layouts.Inside(s, p, Layouts.TightClear)))
+                    wps.Add(p);
+            d.Ferries = Arena.Ferries.Build(Pits, Floors, d.Solids, wps);  // (and where the floors that move come in, Ferries.cs)
             // The portals: a steering spot in each, linked to its partner (LayoutRules.cs GraphFor), so enemies route through them.
             var links = new List<int>();
             var mouths = new List<PortalMouth>();

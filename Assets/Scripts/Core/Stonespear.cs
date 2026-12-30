@@ -40,8 +40,6 @@ namespace Arena
         /// The time after the slam's impact when slot k has finished rising (it can't be thrown before).
         public static float SsRisen(int k) => SsRise + SsRiseGap * k;
 
-        static int Bits(int mask) { int n = 0; for (; mask != 0; mask &= mask - 1) n++; return n; }
-
         /// Host, every tick the Stonespear is out (and you're up): the wind-up, the volley going out, the trigger.
         void TickStonespear(Player p, float dt)
         {

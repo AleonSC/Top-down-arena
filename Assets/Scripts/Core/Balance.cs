@@ -126,7 +126,7 @@ namespace Arena
         public const float HealDashSpeed = 1.7f;  // Healing Dash: the Ninja's sprint (Ninja.cs)
         const float LinkHeal = 8f;  // Soul Lantern's regeneration a second (SoulLantern.cs)
         const float MedkitCooldown = 14f, MedkitReach = 360f, MedkitFlight = 0.5f, MedkitLife = 6f;  // Medkit.cs
-        public const float GrenadeRadius = 110f;  // the Twin Rifle's grenades (TwinGrenades.cs; public: the grenade's flight look draws it, SoldierLooks.cs)
+        public const float GrenadeRadius = 110f;  // how far a grenade's ring reaches while nobody knows better (SoldierLooks.cs draws it)
         const float BlinkRange = 300f;
         public const float ShockwaveRange = 230f;  // (Shockwave.cs; public: the preview places its scene by it)
         const float ShockwaveDamage = 60f;

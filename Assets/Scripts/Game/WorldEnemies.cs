@@ -165,7 +165,11 @@ namespace Arena
                     }
                     return;  // no timer ring: it's a trail
                 }
-                case ZoneKind.ProximityShell:  // the Flak Cannon's Proximity Shell (TankAltLook.cs)
+                case ZoneKind.FlakRound:  // the Flak Cannon's Fire for Effect coming down (3D: FlakMoves.cs)
+                    if (!Ef3D && Game.FfeLeft(z) > 0f)
+                        IndRing(z.Pos, z.Radius, 2f, new Rgba(1f, 1f, 1f, 0.12f), 2f, z.Def.Color.WithAlpha(0.7f), 1f - Game.FfeLeft(z) / Mathf.Max(0.1f, z.Duration), 36);
+                    return;
+                case ZoneKind.ProximityShell:  // a Land Mine (TankAltLook.cs)
                     DrawFlakMine(z, t);
                     return;
                 case ZoneKind.Steam:  // fire + water (SteamLook.cs)
@@ -174,13 +178,14 @@ namespace Arena
                 case ZoneKind.ShockGrenade:  // the Scattergun's Shock Grenade (TankAltLook.cs)
                     DrawShockGrenade(z, t);
                     return;
-                case ZoneKind.TearGas:  // the Riot Repeater's Tear Gas (TankAltLook.cs)
-                    DrawTearGas(z, t);
+                case ZoneKind.GasGrenade:  // a Gas Grenade gadget's cloud (TankAltLook.cs)
+                    DrawGasGrenade(z, t);
                     return;
-                case ZoneKind.GasGrenade:  // a Gas Grenade gadget's cloud (Tear Gas's look, purple: TankAltLook.cs)
-                    DrawTearGas(z, t, true);
-                    return;
-                case ZoneKind.SmokeShell:  // the Grenade Launcher's smoke (GrenadeLauncherLook.cs)
+                case ZoneKind.DangerClose:  // the Grenade Launcher's volley: drawn with its moves (Views/Models/NadeMoves.cs)
+                    if (In3D)
+                        return;
+                    break;
+                case ZoneKind.SmokeShell:  // a Smoke Bomb gadget's smoke (GrenadeLauncherLook.cs)
                     DrawGlSmoke(z, t);
                     return;
                 case ZoneKind.BlastOfuda:  // a Blast Ofuda stuck to an enemy or lying lit, its fuse burning (OfudaLook.cs)

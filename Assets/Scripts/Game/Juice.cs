@@ -108,6 +108,7 @@ namespace Arena
             public float Life, Radius, Z;  // Z: how high such a shot flies (0: any other)
             public int Owner, Frame, N;
             public byte Kind;
+            public bool Bounced;  // a Riot Repeater's ball off somebody else, a Flak Cannon's shell on from a skip (RiotMoves.cs)
             public readonly V2[] Trail = new V2[6];
         }
 
@@ -213,6 +214,7 @@ namespace Arena
             juggVis.Clear();  // (the same for the Juggernaut Suit: JuggernautLook.cs)
             ClearLookCaches();  // the rest of them (below)
             trauma = holdT = holdGap = hurtTint = introT = 0f;
+            ClearJolts();  // ClipFeel.cs
             ClearChargeCam();  // ChargeCameraFx.cs
             myHp = -1f; myLevel = -1; myLegendaries = -1;
             heldFrame = holdOwed = false;
@@ -252,14 +254,14 @@ namespace Arena
             stepDue.Clear();  // FloorStylesLook.cs
             flStates.Clear();  // FrostLanceLook.cs
             fumaShotTrail.Clear(); fumaViews.Clear();  // FumaLook.cs
-            galeSeen.Clear();  // GaleWallLook.cs
+            galeSeen.Clear(); galeBelts.Clear();  // GaleWallLook.cs, GaleWall3D.cs
             glyphSeen.Clear();  // GlyphStylusLook.cs
             clotFullAt.Clear(); clotHandAt.Clear(); clotIdle.Clear(); clotShownD.Clear(); clotWalked.Clear(); clotsFlying.Clear();  // GoreMortarLook.cs
             gsTrails.Clear();  // GreatStarLook.cs
             gfMarks.Clear(); gfRiders.Clear();  // GreatswordMoves.cs
             gustHeading.Clear(); gustLastDisp.Clear();  // GustGateLook.cs
             halberdNewest.Clear(); rendTrail.Clear();  // HalberdLook.cs
-            hamNewest.Clear(); hamShown.Clear();  // HammerSwingLook.cs
+            HkForget();  // HammerMoves.cs
             fmShown.Clear();  // HazardFoamLook.cs
             woundSeen.Clear();  // HealthBars.cs
             hfViews.Clear();  // HeartFlailLook.cs
@@ -279,14 +281,18 @@ namespace Arena
             cycles.Clear();  // LightCycleTrail.cs
             mfDisp.Clear();  // MammothFallLook.cs
             flowBodies.Clear();  // MeleeFlow.cs
-            hammerS.Clear(); hammerSAt.Clear(); meleeFlip.Clear(); meleeNewest.Clear(); swingFrom.Clear(); swingTo.Clear();  // MeleeLooks.cs
             vanishEnd.Clear(); vanishLast.Clear(); vanishPeak.Clear();  // NinjaLooks.cs
             nodViews.Clear();  // NodachiLook.cs
             nunViews.Clear();  // NunchakuLook.cs
             octoFracSeen.Clear(); octoHurtAt.Clear();  // OctopusFamiliarLook.cs
             omViews.Clear();  // OniMaskLook.cs
             slipViews.Clear();  // MomentumLook.cs
-            ammoSeen.Clear();  // OutOfAmmoLook.cs
+            ammoSeen.Clear(); oaStates.Clear(); tgStates.Clear(); rrStates.Clear(); dqStates.Clear();  // OutOfAmmoLook.cs, TwinRifleMoves.cs, RiotMoves.cs, DoubleBarrelMoves.cs
+            ClearScatterLooks();  // ScatterMoves.cs
+            ClearNadeMoves();  // NadeMoves.cs
+            ClearPistolMoves();  // PistolMoves.cs
+            ClearFlakLooks();  // FlakMoves.cs
+            ClearSmgLooks();  // SmgMoves.cs
             ohTop.Clear();  // OverheadStack.cs
             riotAngle.Clear(); riotBackAt.Clear(); riotPrevT.Clear();  // RiotGearLook.cs
             sacLast.Clear(); sacVel.Clear();  // SacrificialRitualLook.cs
@@ -300,7 +306,6 @@ namespace Arena
             tkViews.Clear();  // TidalTuskerLook.cs
             horseFlash.Clear(); horseFrac.Clear(); horseGhost.Clear();  // TrojanHorseLook.cs
             tpSeen.Clear();  // TwinPistolsLook.cs
-            smgSeen.Clear();  // SmgModeLook.cs
             ttFlows.Clear();  // TwinTessenLook.cs
             vgViews.Clear();  // VowguardLook.cs
             wallTouchLvl.Clear();  // WallTouchLook.cs
@@ -345,6 +350,8 @@ namespace Arena
         /// `weight` (0 a light hit, 100 a finisher). A whirl's hit (under 0) only kicks: a hold mid-turn reads as a stutter.
         void MeleeWeightFeel(float weight, int hits)
         {
+            if (ClipMelee())
+                return;  // (the Kusarigama's and the Bulwark Barrier's moves each have their own: ClipFeel.cs)
             float more = Mathf.Min(3, Mathf.Max(0, hits - 1));
             if (weight < 0f)
             {
@@ -489,6 +496,7 @@ namespace Arena
             }
             float realDt = game.Paused ? 0f : Mathf.Min(0.05f, Time.unscaledDeltaTime), dt = realDt * (game.ShowcaseMode && showcaseSlow ? 0.5f : EndSpeed);  // (slow motion as a run ends; the loadout preview's SLOW key: ShowcaseDeck.cs)
             holdGap = Mathf.Max(0f, holdGap - dt);
+            JoltStep(realDt);  // the reworked weapons' rattle and recoil, held picture or not (ClipFeel.cs)
             if (holdT > 0f)
             {
                 holdT -= dt;
@@ -497,7 +505,8 @@ namespace Arena
             juiceClock += dt;
             juiceFrame++;
             TickMoveFeel(dt);  // stretch, dust, dash ghosts (MoveFeel.cs)
-            UpdateRadiantStardust(dt);  // the Radiant Orb's trail (RadiantOrbLooks.cs)
+            UpdateRadiantStardust(dt);  // the Radiant Orb's Light Orbs' trails (RadiantOrbLooks.cs)
+            OrbTick();  // where the Radiant Orb's ball is (Views/Models/OrbMoves.cs)
             KtTickAll();  // the Katana's moves in the 3D view (Views/Models/KatanaMoves.cs)
             UpdateAirTrails(dt);  // the air trail behind fast movers (AirTrailLooks.cs)
             float t = game.AnimT;
@@ -524,8 +533,12 @@ namespace Arena
 
             UpdateBowLooks();    // GunBowLooks.cs: the string snapping and the ring of light on a release
             UpdateBowFocusLooks(dt);  // BowFocusLook.cs: the Focus bar's burst, Focus arrows' wind and hits
+            UpdateScatterLooks();  // ScatterMoves.cs: Slamfire's blasts, Skeet's grenades
+            UpdateSmgLooks();  // SmgMoves.cs: Stitch's bursts, Mag Dumps
             UpdateTankGunLooks();  // TankGunLooks.cs: a pumped Scattergun's shell dropping out
-            UpdateGrenadeLauncherLooks(dt);  // GrenadeLauncherLook.cs: shots, the drum swap and reload, trails, the smoke
+            UpdateGrenadeLauncherLooks(dt);  // GrenadeLauncherLook.cs: shots, the reload, trails, the smoke
+            UpdateNadeMoves();  // Views/Models/NadeMoves.cs: Danger Close's rounds going up
+            UpdatePistolMoves();  // Views/Models/PistolMoves.cs: Juggler's turn, Downpour
             UpdateTankAltLooks(dt);  // TankAltFx.cs: the Tank Soldier's Alt fires
             UpdateDpsGunLooks(dt);  // DpsGunLooks.cs: the SMG's barrels turning, a fired Railgun's steam
             UpdateOrbs();        // Ambience.cs: orb trails, pickup pulses
@@ -597,13 +610,22 @@ namespace Arena
                 Hold(step < Game.KatanaSlashes ? Game.KatanaSlashHold : step == Game.KatanaBurstStep ? 0.07f : more + (step == Game.KatanaMoon ? Game.KatanaMoonHold : Game.KatanaDashHold), 0.06f);
                 Shake(step == Game.KatanaBurstStep ? 0.35f : step == Game.KatanaMoon ? 0.16f : 0.04f);
             }
+            ClipEffect(fx, me);  // your own Out of Ammo, Beanbag, Bulwark Barrier and dragon's breath (ClipFeel.cs)
+            GaleFeel(fx, me);  // Gale Wall let go (GaleWall3D.cs)
+            OrbFeel(fx, me);  // the Radiant Orb's touches, its Spike and Supernova (Views/Models/OrbMoves.cs)
+            if (fx.Kind == FxKind.TwinBlast)
+                OnTwinBlast(fx);  // the Twin Rifle's Blowback (TwinTubeLook.cs)
+            if (fx.Kind == FxKind.BothBarrels)
+                OnBothBarrels(fx);  // the Double Barrel's Alt (Views/Models/DoubleBarrelMoves.cs)
             if (fx.Kind == FxKind.VeinCut && (int)(fx.Radius / 1000f) == game.MyId)
             {
                 Hold(0.05f, 0.1f);  // your own Vein Rush cut something: the Needle's hit-stop (VeinRushLook.cs)
                 Shake(0.05f);
             }
-            if (fx.Kind == FxKind.DoubleBarrel)
-                DoubleBarrelFeel(fx);  // TankAltFx.cs
+            if (fx.Kind == FxKind.Skeet)
+                SkeetFeel(fx);  // TankAltFx.cs
+            if (fx.Kind == FxKind.FlakBurst)
+                FlakBurstFeel(fx, me);  // ClipFeel.cs
             RailBeamFeel(fx, me);  // a Railgun beam leaving its gun (RailBeamLook.cs)
             if (fx.Kind == FxKind.HeatDump && me != null && fx.Pos.DistanceTo(me.Pos) < 30f)
                 Shake(0.08f + 0.25f * fx.Radius / Game.RailHeatMax);  // your own Heat Dump
@@ -628,17 +650,11 @@ namespace Arena
                 GreatHitFeel((Game.GreatMove)(int)fx.Pos2.Y, (int)fx.Radius);  // your own Greatsword hit something (below)
             if (fx.Kind == FxKind.KnuckleHit)
                 KnuckleHitFeel(fx, (int)fx.Pos2.X == game.MyId);  // an Arc Knuckles punch connected: sparks, and for your own a hit-stop and shake (below)
-            HamFeel(fx, me);  // the Warhammer's stance flip and Swing stance hits (HammerSwingLook.cs)
+            HamFeel(fx);  // the Warhammer's hits (HammerMoves.cs)
             if (fx.Kind == FxKind.LanceHit && (int)fx.Pos2.X == game.MyId)
                 LanceHitFeel((int)fx.Pos2.Y, (int)fx.Radius);  // your own Lance hit something (below)
             if (fx.Kind == FxKind.LanceImpact)
                 ImpactNumber(fx);  // a Lance shove's Impact: its own orange number (below)
-            if (fx.Kind == FxKind.Jab && me != null && fx.Color.R == Game.HammerBoomColor.R && fx.Color.G == Game.HammerBoomColor.G && fx.Color.B == Game.HammerBoomColor.B && me.Pos.DistanceTo(fx.Pos) < 44f)
-            {
-                float hp = Mathf.Clamp01((fx.Color.A - 0.2f) / 0.8f);  // your own hammer slam: a hit-stop and a kick, harder the more it was charged
-                Hold(0.04f + 0.03f * hp);
-                Shake(0.1f + 0.26f * hp);  // Quake: the ground takes it, so it kicks harder
-            }
             if (fx.Kind == FxKind.HammerSlam && me != null && me.Pos.DistanceTo(fx.Pos2) < 40f)
             {
                 Hold(0.06f);  // your own Storm Hammer slam: the picture holds and the ground kicks
@@ -688,7 +704,7 @@ namespace Arena
             else if (IsTankBoom(fx))
                 TankBlastParts(fx);  // A Literal Tank's shell or wreck: fireballs, smoke, debris, a big shake (LiteralTankLook.cs)
             else if (IsGlBoom(fx))
-                GlBlastParts(fx);  // the Grenade Launcher's fireballs, smoke, debris and scorch (GrenadeLauncherLook.cs)  // a Flak airburst's shrapnel and smoke (TankGunLooks.cs)
+                GlBlastParts(fx);  // a Grenade gadget's fireballs, smoke, debris and scorch (GrenadeLauncherLook.cs)  // a Flak airburst's shrapnel and smoke (TankGunLooks.cs)
             else if (!IsLeapBoom(fx) && !IsFallBoom(fx))  // (the Leap Slam's landing draws its own: LeapSlamLook.cs)
                 Sparks(fx.Pos, fx.Color, Mathf.Clamp((int)(fx.Radius / 4f), 4, 40), 160f + fx.Radius * 2f, 0.5f, 2.4f);
             if (fx.Radius >= 80f)
@@ -753,7 +769,7 @@ namespace Arena
                 if (s.Squash < 0.35f)
                     s.Squash = 1f - 0.6f * e.FlashHeat;
                 s.Flash = 0.09f;
-                ChargeHitCheck(e);  // a full Railgun or Warhammer charge landing: hold a moment (ChargeCameraFx.cs)
+                ChargeHitCheck(e);  // a full Railgun charge landing: hold a moment (ChargeCameraFx.cs)
             }
             Flinch(e, s, !fresh && struck && !spawning, lost, dt);  // tipped by a blow, a shot or a blast (Bodies.cs)
             LaunchSeen(e, s, fresh);  // thrown in the air, or landing (LaunchLook.cs)
@@ -805,7 +821,7 @@ namespace Arena
                 {
                     if (!BossFalling(id) && !FallKill(s) && !ThrowKill(s))  // (a boss falls its own way: BossShow.cs; down a pit, its body does: ThreeDFalls.cs; a kill is knocked flying the way it was hit: Bodies.cs)
                         Shatter(s, s.Boss && !bossLeft);
-                    frameKills.Add(new KillSeen { Pos = s.Pos, R = s.R, Boss = s.Boss, Mid = s.R >= 16f || s.Max >= 120f });  // whose it was: KillMoments (JuiceMoments.cs)
+                    frameKills.Add(new KillSeen { Pos = s.Pos, R = s.R, Mid = s.R >= 16f || s.Max >= 120f });  // whose it was: KillMoments (JuiceMoments.cs)
                 }
                 s.E = null;
                 enemyPool.Push(s);
@@ -843,7 +859,9 @@ namespace Arena
                 Player owner = null;
                 float cool;
                 MnShot(b);  // (a Hydra's head spits it: Views/Models/MinionMoves.cs)
-                bool fromGun = b.Owner > 0 && game.Players.TryGetValue(b.Owner, out owner) && b.Pos.DistanceTo(owner.Pos) < owner.Def.BodyR + 40f + (Game.IsTwinRifle(owner.Weapon.Id) ? Game.TwinMuzzleOut + 30f : 0f);  // (the Twin Rifle's rounds start out at its wide-held muzzles, 30 px to each side)
+                bool fromGun = b.Owner > 0 && game.Players.TryGetValue(b.Owner, out owner) && b.Pos.DistanceTo(owner.Pos) < owner.Def.BodyR + 40f + (Game.IsTwinRifle(owner.Weapon.Id) || owner.Weapon.Id == WeaponId.TwinPistols ? Game.TwinMuzzleOut + 30f : 0f);  // (the Twin Rifle's rounds start out at its wide-held muzzles, 30 px to each side)
+                s.Bounced = owner != null && ShotBounced(owner, b, b.Pos - b.Vel * Mathf.Max(0f, b.Life0 - b.Life));
+                fromGun = fromGun && !s.Bounced;
                 if (fromGun)
                     HmShot(owner, b);  // (HemoMoves.cs)
                 partZ = fromGun ? GunShotZ(b) : 0f;  // (3D: what the shot throws off starts at the barrel's height)
@@ -853,19 +871,17 @@ namespace Arena
                     OnRevolverShot(owner, b);  // the Revolver's smoke, brass and pan (GunBowLooks.cs)
                 else if (fromGun && owner.Weapon.Id == WeaponId.TwinPistols && b.Kind == Defs.DpsShot)
                     OnTwinPistolShot(owner, b);  // which gun fired, its flash and casing (TwinPistolsLook.cs)
-                else if (fromGun && (owner.Weapon.Id == WeaponId.Scattergun && b.Kind == Defs.TankShot || owner.Weapon.Id == WeaponId.RiotRepeater && b.Kind == Defs.TankShot || owner.Weapon.Id == WeaponId.FlakCannon && b.Kind == Defs.FlakShell))
+                else if (fromGun && (owner.Weapon.Id == WeaponId.Scattergun && b.Kind == Defs.TankShot || owner.Weapon.Id == WeaponId.RiotRepeater && LeavesGun(WeaponId.RiotRepeater, b.Kind) || owner.Weapon.Id == WeaponId.FlakCannon && b.Kind == Defs.SkipShell))
                     OnTankGunShot(owner, b);  // the Tank guns' flash, smoke and brass (TankGunLooks.cs)
                 else if (fromGun && (Game.IsTwinRifle(owner.Weapon.Id) && b.Kind == Defs.DpsShot || owner.Weapon.Id == WeaponId.BurstSmg && b.Kind == Defs.HealerShot || owner.Weapon.Id == WeaponId.Railgun && b.Kind == Defs.RailShot))
                     OnDpsGunShot(owner, b);
                 else if (fromGun && owner.Weapon.Id == WeaponId.DoubleBarrel && b.Kind == Defs.DpsShot)
-                    OnDoubleBarrelShot(owner, b);  // the Double Barrel's flash and smoke (DoubleBarrelLook.cs)  // the Soldier DPS guns' flash, brass and steam (DpsGunLooks.cs)
+                    OnDoubleBarrelShot(owner, b);  // the Double Barrel's flash and smoke (DoubleBarrelLook.cs)
                 else if (fromGun && b.Kind == Defs.FocusArrow)
                     OnFocusArrow(owner, b);  // the gold ring, wind crescents and FOCUS! (BowFocusLook.cs)
                 else if (fromGun && b.Kind == Defs.ScatterArrow)
                     OnScatterArrow(owner, b);  // Scatter's fan of light (BowFocusLook.cs)
-                else if (fromGun && owner.Weapon.Id == WeaponId.TwinRifle && b.Kind == Defs.GrenadeShot)
-                    OnTwinNadeShot(owner, b);  // the grenade tube's Rocket assist launch (TwinNadeLook.cs)
-                if (fromGun && b.Kind != Defs.GaleShot && !(owner.Weapon.Id == WeaponId.Scattergun && b.Kind == Defs.TankShot || owner.Weapon.Id == WeaponId.FlakCannon && b.Kind == Defs.FlakShell || owner.Weapon.Id == WeaponId.RiotRepeater && b.Kind == Defs.TankShot || owner.Weapon.Id == WeaponId.GrenadeLauncher || owner.Weapon.Id == WeaponId.Revolver && b.Kind == Defs.HealerShot) && (!muzzleT.TryGetValue(b.Owner, out cool) || cool <= juiceClock))  // (a Gale Gun blows, it doesn't flash; the Tank Soldier's guns and the Revolver have none, TankGunLooks.cs)
+                if (fromGun && b.Kind != Defs.GaleShot && !(In3D && owner.Weapon.Id == WeaponId.TwinPistols || owner.Weapon.Id == WeaponId.Scattergun && b.Kind == Defs.TankShot || owner.Weapon.Id == WeaponId.FlakCannon && b.Kind == Defs.SkipShell || owner.Weapon.Id == WeaponId.RiotRepeater && LeavesGun(WeaponId.RiotRepeater, b.Kind) || owner.Weapon.Id == WeaponId.GrenadeLauncher || owner.Weapon.Id == WeaponId.Revolver && b.Kind == Defs.HealerShot) && (!muzzleT.TryGetValue(b.Owner, out cool) || cool <= juiceClock))  // (a Gale Gun blows, it doesn't flash; the Tank Soldier's guns and the Revolver have none, TankGunLooks.cs)
                 {
                     muzzleT[b.Owner] = juiceClock + 0.05f;
                     V2 muzzle = ShotMuzzle(b);
@@ -873,6 +889,8 @@ namespace Arena
                     NoteMuzzleLight(muzzle, Defs.BulletColor(b.Kind));  // a flash of light on the floor (LightingLook.cs)
                 }
                 partZ = 0f;
+                if (b.Kind == Defs.SkipShell)
+                    FkHopSeen(b, fromGun);  // (FlakMoves.cs)
                 if (b.Owner <= 0 && GunShotOf(b, out var foe))
                     OnFoeShot(b, foe);  // (BasicBlender.cs)
             }
@@ -1065,6 +1083,8 @@ namespace Arena
                     break;
                 case Ending.HitEnemy:
                 {
+                    ClipShotHit(s);  // ClipFeel.cs
+                    SgHit(s);  // SmgMoves.cs: a stitch
                     // A splash flattened against the enemy, and sparks bouncing back the way it came. Where hits are
                     // pouring into one spot (a boss under the whole team's fire) each one throws fewer, so the glow
                     // doesn't add up to a white blob.
@@ -1236,6 +1256,7 @@ namespace Arena
             }
             BeginTwinKick(game.Me);  // the Twin Rifle's push and punch (TwinRifleFx.cs)
             BeginChargeCam(game.Me); // a charge weapon's pull-back and kick (ChargeCameraFx.cs)
+            BeginJolts();            // the reworked weapons' rattle and recoil (ClipFeel.cs)
             BeginBlurFrame();        // a launch's blur records the frame (LaunchBlur.cs)
         }
 
@@ -1432,7 +1453,7 @@ namespace Arena
                 PvFloor();
             EfBegin(game.Me != null ? game.Me.Disp : V2.Zero, PvShotLift);  // (3D: the effects' light hangs in the air with them, Views/Models/EffectsAir.cs)
             foreach (var fx in FxOf(FxKind.Boom))
-                if (fx.Kind == FxKind.Boom && !HammerBoomDrawnByMelee(fx) && !IsLeapBoom(fx) && !IsFallBoom(fx))
+                if (fx.Kind == FxKind.Boom && !IsLeapBoom(fx) && !IsFallBoom(fx))
                 {
                     float f = fx.Dur > 0f ? Mathf.Clamp01(fx.T / fx.Dur) : 1f;
                     if (IsGlBoom(fx))
@@ -1448,7 +1469,7 @@ namespace Arena
             DrawSkillGlow();    // perfect dodges and counter hits (SkillLook.cs)
             DrawLanceGlow();    // the Lance's hits and Impacts (LanceLook.cs)
             DrawChainLightGlow();  // Chain Light's radiance (ChainLightLooks.cs)
-            DrawRadiantStardust();  // the Radiant Orb's trail (RadiantOrbLooks.cs)
+            DrawRadiantStardust();  // its Light Orbs' trails (RadiantOrbLooks.cs)
             DrawArcLightningGlow();  // Arc Lightning's lock-on chain (ArcLockLook.cs)
             DrawWindClashGlow();  // Wind Clash's waves and Tempest (WindClashLook.cs)
             DrawTessenGlow();  // the Twin Tessen's gust and full Breeze (TwinTessenLook.cs)
@@ -1690,6 +1711,8 @@ namespace Arena
                 holdOwed = false;
             recording = false;
             heldFrames++;
+            if (recPvAt >= 0)
+                JoltHeld();  // (it goes on rattling: ClipFeel.cs)
             int glow = 0;
             for (int i = 0; i < recVerts.Count; i++)
             {
@@ -1773,7 +1796,7 @@ namespace Arena
         {
             if (!Juicy)
                 return;
-            DrawGlHud();  // the Grenade Launcher's drum names, dry clicks and SLOWED tags (GrenadeLauncherLook.cs)
+            DrawGlHud();  // smoke clouds' dry clicks and SLOWED tags (GrenadeLauncherLook.cs)
             DrawBowFocusHud();  // FOCUS! over a Focus shot (BowFocusLook.cs)
             DrawJuiceNumbers();
             if (introT > 0f)

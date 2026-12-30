@@ -12,7 +12,6 @@ namespace Arena
     /// (`InRoom`: kept in by `ClampToArena`, its shots kept by `TickBullets`, no enemy targets you down there). Look: Game/TrapdoorLook.cs.
     public static class Trapdoors
     {
-        public const float Half = 50f;        // half a side in a cell's design frame (two floor squares a side; RoomTraps.Tile)
         public const float FxDur = 0.9f;      // the fall's look (FxKind.PitFall with Color.A 0.9: Game/PitLook.cs)
         public const float Drop = 0.55f;      // held on the open trapdoor before landing below
         public const float Edge = 6f;         // your middle must be this far inside its edge to fall

@@ -9,7 +9,8 @@ Status: **built** (steps 1-5) (Dec 4, 2026; owner picked the scope the same day)
 - All three kinds: **platforms** over pits (ride them), **retracting floors** (slide or shrink away, opening the void),
   **crumbling floors** (drop away a moment after you step on them, then come back).
 - Floors and pits are **customizable** in the editors (shape, size, motion, kind).
-- Enemies never walk onto a moving floor; one shoved onto it stands there and rides it.
+- Enemies cross them all (Dec 29; until then they never walked onto one): a floor that stands still is ground to them, a crumbling one
+  they run over, one that moves they ride.
 
 ## How it works
 
@@ -18,8 +19,23 @@ Status: **built** (steps 1-5) (Dec 4, 2026; owner picked the scope the same day)
 - **The void** is a pit no floor covers now (`Game.VoidAt`). Falling asks it (players `PitLocal`, enemies `PitEnemy`).
 - **Riding**: a PLATFORM carries a body whose middle is on it over a pit, slid, turned and stretched with it (`CarryOnFloors`;
   your own game moves you, the host its enemies). A RETRACTING floor carries no one: it moves out from under you.
-- **Walking**: an enemy (and a bot) on the ground treats every pit as a wall, so it never walks onto a floor; one already on a floor
-  keeps to it (only the void counts, `WalkHole`) and can walk off where the floor touches ground. Steering routes round pits.
+- **Bridges** (`Core/Bridges.cs`, suite `bridges`): a floor that stands still is ground to walk on, a crumbling one too. Steering
+  sees the pits with every bridge cut out (`Game.RoutePits`), with a steering spot off each of its ends (`Bridges.Spots`), so enemies
+  and bots find their way over; a pack crowding over one never pushes its own off the edge (`CrowdStep`, Pits.cs).
+- **Crumbling bridges**: nobody steps onto one that shakes or is gone (`Game.WalkPits`): they wait at its edge until it's back. An
+  enemy runs over it (at least `BridgeRun`, 240 px/s) and makes it; one slowed or held up falls with it (`StandPits`: it can still walk off
+  while it shakes).
+- **Riding** (`Core/Ferries.cs`, suite `ferries`): where a floor that moves comes to rest against the ground is a DOCK: a steering spot, and a
+  `Ferry` between any two of a floor's docks, taken where that beats walking round (`GoalCosts`; a wait and the ride count as walking time).
+  Enemies wait at the dock, walk onto a PLATFORM once it's in, wait at the side they get off at, and walk off when it's in there. A
+  RETRACTING floor carries no one: they run over it, only setting off while it rests long enough. A floor that never comes against
+  ground has no docks, so nobody walks onto it.
+- **Bots** (Dec 29, `Game.BotSteer`, suite `botferries`): the same docks and ways, fighting or walking between waves. They stand still while
+  they wait unless there's something to dodge, count a floor under them as ground (`PitDanger`), and always ride on to get off, unless
+  their target rides too. They run over a retracting floor at their own speed (`BotFerryPace`), so one that's too quick for them isn't
+  on their route.
+- **Walking**: otherwise an enemy (and a bot) on the ground treats the rest of every pit as a wall; one
+  already on a floor that moves keeps to it (only the void counts, `HolesFrom`).
 - **Safe ground** (where a fallen player lands) is always real ground, never a floor.
 
 ## Steps
@@ -28,7 +44,7 @@ Status: **built** (steps 1-5) (Dec 4, 2026; owner picked the scope the same day)
 2. **Crumbling floors** (built): the host starts a crumble when anyone stands on one (a player up, an enemy that doesn't hover):
    it shakes `CrumbleShake` (0.7 s, still ground), is gone `CrumbleGone` (2.5 s, void), then comes back and can go again
    (`TickCrumbles`, `crumbleAt`, `FloorShaking`/`FloorGone`); `Msg.FloorCrumble` sends the clock it began at, so every machine
-   drops it together; a map reset brings them all back. Bots never step onto any moving floor (they walk round pits).
+   drops it together; a map reset brings them all back. Bots never step onto one that shakes.
 3. **Look** (built, `Game/MovingFloorLook.cs`; owner picked HOLOGRAM on Dec 4 over STONE SLAB and FLOOR TILE): the walls' Slate
    hologram laid flat with drifting scanlines and a cyan rim, its shadow on the pit's bottom (parallax), the GHOST of the next pose;
    in the 3D view a slab with sides over the pit's real shaft (`Views/ThreeD/ThreeDFloors.cs`);

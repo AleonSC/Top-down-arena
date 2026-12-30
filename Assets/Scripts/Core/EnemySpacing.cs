@@ -92,7 +92,7 @@ namespace Arena
         /// it keeps its place: MoveEnemy skips this then).
         V2 SpaceMove(Enemy e, V2 v)
         {
-            if (e.SpaceV.LengthSq < 0.0001f || v.LengthSq < 0.0001f || InGap(e))
+            if (e.SpaceV.LengthSq < 0.0001f || v.LengthSq < 0.0001f || e.Ferrying || InGap(e))  // (stepping on or off a floor that moves: straight, Ferries.cs)
                 return v;
             float speed = Math.Min(1f, v.Length);
             V2 bent = v + e.SpaceV.LimitLength(1.5f);

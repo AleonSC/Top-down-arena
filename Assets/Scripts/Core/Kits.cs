@@ -101,7 +101,6 @@ namespace Arena
         BloodWall,
         BonePhalanx,
         BonePrison,  // Bone Prison: Pos its middle, Radius the Lich's PrisonR, Aim the gap (LichLoot.cs)
-        BoneSpear,
         BroodWeb,  // a Brood Queen web (BroodQueen.cs): slows enemies on it
         BulletRain,
         CalmEye,  // Calm Eye: on its player while they stand still (HeraldLoot.cs)
@@ -109,12 +108,14 @@ namespace Arena
         CaveInPillar,  // Meteor Call's pillar: blocks enemy bullets (ColossusLoot.cs)
         Claymore,
         Cover,
+        DangerClose,
         DecoyDummy,
         DeployableTurret,
         DragPylon,
         Drawbridge,
         FaultLine,  // Fault Line's crack: Pos its start, Aim its way, Radius its length; erupts as it ends (ColossusLoot.cs)
         FieldHospital,
+        FlakRound,
         FlameWall,
         Flood,
         FrostCrystal,  // a crystal the Frost Lance planted, waiting for its Shatterquake (Core/FrostLance.cs)
@@ -161,7 +162,6 @@ namespace Arena
         Steam,
         SupplyDrop,
         Swallow,  // Swallow's inhale: on its player, Aim their aim (DevourerLoot.cs)
-        TearGas,
         TelekineticCrush,
         TidalTusker,
         TortoiseOracle,
@@ -295,7 +295,6 @@ namespace Arena
             [ZoneKind.HealingFootprint] = new ZoneDef { Name = "Healing Footprint", Color = new Rgba(0.55f, 1f, 0.8f) },  // a Healing Dash footprint: heals whoever stands in it (Ninja.cs)
             [ZoneKind.SpiritWard] = new ZoneDef { Name = "Spirit Ward", Color = new Rgba(1f, 0.85f, 0.6f) },  // takes the damage allies near it would take, then pays some back as healing (Ninja.cs)
             [ZoneKind.BloodPool] = new ZoneDef { Name = "Blood Pool", Color = new Rgba(0.6f, 0.05f, 0.12f), Slow = 0.4f },  // a Gore Mortar's
-            [ZoneKind.BoneSpear] = new ZoneDef { Name = "Bone Spear", Color = new Rgba(0.95f, 0.9f, 0.82f) },
             [ZoneKind.Incense] = new ZoneDef { Name = "Incense", Color = new Rgba(0.85f, 0.8f, 0.6f), HealRate = 4f },  // the Censer's puffs and clouds (Censer.cs); enemy shots fired inside it stray
             [ZoneKind.BlastOfuda] = new ZoneDef { Name = "Blast Ofuda", Color = new Rgba(1f, 0.35f, 0.3f) },  // a Blast Ofuda stuck to an enemy or lying lit on the ground (Ofuda.cs)
             [ZoneKind.HoneyPool] = new ZoneDef { Name = "Honey Pool", Color = new Rgba(1f, 0.75f, 0.2f), HealRate = 6f, Slow = 0.4f },  // Royal Dive's landing (QueenLoot.cs)  // an Ofuda charm stuck to the ground: bursts when an enemy steps on it (Ninja.cs)  // a thrown Bone Spear stuck in the ground: walk over it for its health back (Hemomancer.cs)
@@ -311,8 +310,7 @@ namespace Arena
             [ZoneKind.BloodWall] = new ZoneDef { Name = "Blood Wall", Color = new Rgba(0.7f, 0.07f, 0.14f) },  // one node of the tank Hemomancer's Blood Wall (BloodWall.cs): Aim is the node before it
             [ZoneKind.BonePhalanx] = new ZoneDef { Name = "Bone Phalanx", Color = new Rgba(0.93f, 0.9f, 0.8f) },  // the Tank Summoner's second ultimate (BonePhalanx.cs): Pos is the middle of the shield face, Aim the heading
             [ZoneKind.ProximityShell] = new ZoneDef { Name = "Proximity Shell", Color = new Rgba(1f, 0.72f, 0.3f) },  // the Flak Cannon's Alt (TankAlts.cs): Radius is the burst, Aim the way it flew in
-            [ZoneKind.TearGas] = new ZoneDef { Name = "Tear Gas", Color = new Rgba(0.92f, 0.9f, 0.7f) },  // the Riot Repeater's Alt (TankAlts.cs): suppresses and slows by its own tick
-            [ZoneKind.SmokeShell] = new ZoneDef { Name = "Smoke Shell", Color = new Rgba(0.37f, 0.83f, 0.74f) },  // the Grenade Launcher's smoke (GrenadeLauncher.cs): Aim the way it flew in, GuardFrac its flight distance; slows and jams by its own tick
+            [ZoneKind.SmokeShell] = new ZoneDef { Name = "Smoke Shell", Color = new Rgba(0.37f, 0.83f, 0.74f) },  // the Smoke Bomb gadget's smoke (GrenadeLauncher.cs): Aim the way it flew in, GuardFrac its flight distance; slows and jams by its own tick
             [ZoneKind.HoneyPuddle] = new ZoneDef { Name = "Honey Puddle", Color = new Rgba(1f, 0.71f, 0.18f), Slow = 0.4f },
             [ZoneKind.Flood] = new ZoneDef { Name = "Flood", Color = new Rgba(0.31f, 0.82f, 0.91f) },  // the Tank Elementalist's Flood (Flood.cs): slows and soaks by its own tick  // the Honeybee Staff's spray (HoneybeeStaff.cs): slows enemies; an enemy dying in it bursts into bees
             [ZoneKind.Cover] = new ZoneDef { Name = "Cover", Color = new Rgba(0.44f, 0.69f, 0.94f) },
@@ -323,7 +321,7 @@ namespace Arena
             [ZoneKind.Stampede] = new ZoneDef { Name = "Stampede", Color = new Rgba(0.5f, 0.88f, 0.67f) },  // the Tank Summoner's 4th choice (Stampede.cs): Pos the middle of the line (it moves), Aim the heading, Radius half its length
             [ZoneKind.DecoyDummy] = new ZoneDef { Name = "Decoy Dummy", Color = new Rgba(0.95f, 0.85f, 0.71f) },  // the Healer Soldier's 4th choice (DecoyDummy.cs): Pos where it stands, Aim and Marched its throw, GuardFrac its health left
             [ZoneKind.DeployableTurret] = new ZoneDef { Name = "Deployable Turret", Color = new Rgba(1f, 0.78f, 0.29f) },  // the DPS Soldier's 4th choice (DeployableTurret.cs): Pos where it stands (you sit in it), Aim the way the guns point, Radius the seat
-            [ZoneKind.GasGrenade] = new ZoneDef { Name = "Gas Grenade", Color = new Rgba(0.72f, 0.42f, 1f) },  // a Gas Grenade gadget's cloud (Gadgets.cs): lobbed in like Tear Gas, Aim the way it flew; hurts and slows by its own tick
+            [ZoneKind.GasGrenade] = new ZoneDef { Name = "Gas Grenade", Color = new Rgba(0.72f, 0.42f, 1f) },  // a Gas Grenade gadget's cloud (Gadgets.cs): lobbed in, Aim the way it flew; hurts and slows by its own tick
             [ZoneKind.MendingWeb] = new ZoneDef { Name = "Mending Web", Color = new Rgba(0.87f, 0.91f, 1f) },  // the Healer Summoner's 1st choice (MendingWeb.cs): a band between two walls that heals allies, slows and poisons enemies (its own tick)
             [ZoneKind.GustGate] = new ZoneDef { Name = "Gust Gate", Color = new Rgba(0.78f, 0.96f, 1f) },  // the Healer Elementalist's 2nd choice (GustGate.cs): boosts players crossing its edge and pushes enemies out by its own tick
             [ZoneKind.GrandSigil] = new ZoneDef { Name = "Grand Sigil", Color = new Rgba(0.72f, 0.55f, 1f) },     // the Tank Arcanist's ultimate (Arcanist.cs): binds and taunts enemies inside, freezes enemy shots at its rim, sends them back as it ends
@@ -331,6 +329,8 @@ namespace Arena
             [ZoneKind.SanctumSigil] = new ZoneDef { Name = "Sanctum Sigil", Color = new Rgba(1f, 0.85f, 0.45f), HealRate = 25f },  // the Healer Arcanist's ultimate (Arcanist.cs): follows its caster; Aim = the six runes left (a bit mask)
             [ZoneKind.RiftOrb] = new ZoneDef { Name = "Rift Orb", Color = new Rgba(0.72f, 0.55f, 1f) },  // the DPS Arcanist's Rift Orb (RiftOrb.cs): a lobbed orb, then a well that pulls and grinds
             [ZoneKind.TelekineticCrush] = new ZoneDef { Name = "Telekinetic Crush", Color = new Rgba(0.72f, 0.55f, 1f) },  // the DPS Arcanist's 1st ability (TelekineticCrush.cs): the grip that follows the cursor
+            [ZoneKind.DangerClose] = new ZoneDef { Name = "Danger Close", Color = new Rgba(1f, 0.62f, 0.27f) },  // the Grenade Launcher's Alt (GrenadeLauncher.cs): the volley's middle; Aim the way it was called
+            [ZoneKind.FlakRound] = new ZoneDef { Name = "Fire for Effect", Color = new Rgba(1f, 0.6f, 0.24f) },  // a Fire for Effect shell on its way down (FlakCannon.cs): Pos where, Radius its burst's reach
             [ZoneKind.ShockGrenade] = new ZoneDef { Name = "Shock Grenade", Color = new Rgba(0.45f, 0.85f, 1f) },
             [ZoneKind.FieldHospital] = new ZoneDef { Name = "Field Hospital", Color = new Rgba(0.4f, 1f, 0.6f) },  // the Healer Soldier's second ultimate (FieldHospital.cs): Pos the cell's middle (or the tent's), Radius half the cell, Aim the way to its door (NaN: a tent), Side who has used its shrine (a bit per player id)  // the Tank Soldier's Scattergun Alt (TankAlts.cs): lobbed in, shocks and stuns on landing; Aim the way it flew in, Radius its reach
             [ZoneKind.Steam] = new ZoneDef { Name = "Steam", Color = new Rgba(0.9f, 0.93f, 0.95f) },  // fire + water (Steam.cs): scalds and jams by its own tick

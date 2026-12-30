@@ -26,8 +26,8 @@ namespace Arena
             return 0.35f + 0.65f * (Game.DbFalloff(flown, Game.DbFullOf(owner)) - Game.DbMinMult) / (1f - Game.DbMinMult);  // (Quick Loader: full farther)
         }
 
-        /// Where along its reload the gun is, in seconds (negative: not reloading).
-        static float DbReloadAt(Player p) => p.DbReload > 0f ? Game.DbReloadTime - p.DbReload : -1f;
+        /// Where along its reload the gun is, in this look's seconds, shut at DbCloseTo when the rules snap it shut (negative: not reloading).
+        static float DbReloadAt(Player p) => p.DbReload > 0f ? Game.DbReloadU(p) * DbCloseTo / Game.DbSnapAt : -1f;
 
         static float DbSmooth(float x) { x = Mathf.Clamp01(x); return x * x * (3f - 2f * x); }
 
@@ -55,6 +55,12 @@ namespace Arena
             if (juiceClock - s.Bar[bar] < 0.05f)
                 return;  // a barrel's pellets all appear together
             s.Bar[bar] = juiceClock;
+            if (DqShoot(owner, bar, 1f, 1f))  // (the 3D view's flash is its own: Views/Models/DoubleBarrelMoves.cs)
+            {
+                if (owner == game.Me)
+                    DbBlast(dir, 1f);  // ClipFeel.cs
+                return;
+            }
             GunShotSeen gun;
             V2 drawn = GunShotOf(b, out gun) ? gun.Tip : s.Muzzle[bar];  // (the 3D view: Views/Models/GunMuzzle.cs)
             V2 at = !drawn.IsZero && drawn.DistanceTo(owner.Disp) < 110f ? drawn : owner.Disp + dir * 40f + side * ((bar == 0 ? -1f : 1f) * 5f);
@@ -80,7 +86,8 @@ namespace Arena
                 s.RelT = t;
                 partZ = GunHeight(p);
                 V2.Axes(p.Aim, out V2 dir, out V2 side);
-                if (t >= DbEject && prev < DbEject)  // the hulls flip out of the chambers, back and to each side
+                bool own = DqHas(p);  // (the 3D view's hulls and snap are its own: Views/Models/DoubleBarrelMoves.cs)
+                if (!own && t >= DbEject && prev < DbEject)  // the hulls flip out of the chambers, back and to each side
                     for (int i = 0; i < 2; i++)
                     {
                         V2 at = !s.Back[i].IsZero && s.Back[i].DistanceTo(p.Disp) < 90f ? s.Back[i] : p.Disp + dir * 14f + side * ((i == 0 ? -1f : 1f) * 4f);
@@ -89,7 +96,7 @@ namespace Arena
                         for (int k = 0; k < 3; k++)
                             AddPart(new Part { Kind = PDust, Pos = at, Vel = new V2(Rnd(-12f, 12f), Rnd(-30f, -8f)), Life = Rnd(0.5f, 0.8f), Max = 0.8f, Size = Rnd(2.5f, 4f), Col = SmokeCol });
                     }
-                if (t >= DbCloseTo && prev < DbCloseTo && prev >= 0f)  // it snaps shut
+                if (!own && t >= DbCloseTo && prev < DbCloseTo && prev >= 0f)  // it snaps shut
                 {
                     V2 hinge = !s.Back[0].IsZero ? (s.Back[0] + s.Back[1]) * 0.5f : p.Disp + dir * 16f;
                     AddPart(new Part { Kind = PRing, Pos = hinge, Life = 0.2f, Max = 0.2f, Size = 18f, Col = TwinFlashCol });

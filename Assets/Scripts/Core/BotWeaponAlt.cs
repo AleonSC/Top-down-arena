@@ -101,39 +101,11 @@ namespace Arena
 
         // The rules of weapons with no file of their own; the others sit with their weapon (e.g. LanceBotAlt in Lance.cs).
 
-        /// WeaponDef.BotAlt: Double Barrel point-blank (its kick also gets you out).
-        static bool ScattergunBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
-        {
-            var me = v.Me;
-            var e = v.ShootAt;
-            return !late && g.Tap(me.ScatShells > 0 && (e != null && v.ShootD < 150f || g.BotDanger > 2f && v.Near > 0), 1f);
-        }
-
-        /// WeaponDef.BotAlt: a proximity mine where the enemies are coming from.
-        static bool FlakCannonBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
-        {
-            return !late && v.ShootAt != null && v.ShootD < 320f && g.Tap(g.MineLocalCd <= 0f, 2f);
-        }
-
-        /// WeaponDef.BotAlt: tear gas on a crowd or the boss.
-        static bool RiotRepeaterBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
-        {
-            var e = v.ShootAt;
-            return !late && e != null && v.InReach && g.Tap(g.GasLocalCd <= 0f && (e.Def.IsBoss || g.EnemiesNear(e.Pos, TearGasRadius + BotCrowdPad) >= 3), 2f);  // (the cloud lingers as they walk in)
-        }
-
         /// WeaponDef.BotAlt: Heat Dump on a crowd in front once it's hot, or on anything in its face.
         static bool RailgunBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
         {
             var me = v.Me;
             return g.Tap(me.RailHeat >= 60 && g.EnemiesAhead(me, DumpReach(me.RailHeat) * 0.8f, DumpHalf) >= 2 || me.RailHeat >= DumpMin && g.EnemiesAhead(me, 110f, DumpHalf) >= 1, DumpCd);
-        }
-
-        /// WeaponDef.BotAlt: a loaded grenade at a crowd or the boss, or anything once both are loaded.
-        static bool TwinRifleBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
-        {
-            var e = v.ShootAt;
-            return !late && e != null && v.InReach && g.Tap(v.Me.TwinNades > 0 && (e.Def.IsBoss || v.Me.TwinNades >= TwinNadeMax || g.EnemiesNear(e.Pos, GrenadeRadius) >= 2), 0.6f);  // (the blast reaches a neighbour; both tubes full: hits load nothing more, so spend one)
         }
 
         /// WeaponDef.BotAlt: Scatter at a crowd in front, not mid-draw.

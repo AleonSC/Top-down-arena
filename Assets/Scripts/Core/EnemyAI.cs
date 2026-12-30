@@ -128,7 +128,7 @@ namespace Arena
             int count = WaveNumbers.Picks(n);  // (the first waves get a little extra so the opening isn't too quiet)
             if (LayoutOn && Layout != LayoutId.Open)  // (the Rooms world alone doesn't count: Rooms.cs)
                 count = (int)Math.Round(count * LayoutEnemyMult);  // a floor plan's walls and gates make the crowd easier to read: more of them (Balance.cs)
-            count = (int)Math.Round(count * ExpansionScale);  // a bigger Expanding map: more of them (ExpansionGame.cs)
+            count = (int)Math.Round(count * ExpansionScale);  // the Expanding arena: more of them, however much is built (ExpansionGame.cs)
             count = (int)Math.Round(count * BuffRooms.Up(BuffRooms.TreasuryCrowd, BuffCount(BuffRoomId.Treasury)));  // each Treasury's downside (BuffRooms.cs)
             OweMintElites();  // each Mint's downside
             if (Players.Count >= 3)
@@ -571,7 +571,7 @@ namespace Arena
                     continue;  // removed by a class hook this tick
                 e.Suppress = Math.Max(0f, e.Suppress - SuppressFade * dt);
                 e.FsgSmokeT = Math.Max(0f, e.FsgSmokeT - dt);  // a Five Shadow Gong cloud's slow wears off out of it (FiveShadowGong.cs)
-                e.SmokeT = Math.Max(0f, e.SmokeT - dt);  // a Grenade Launcher smoke cloud's jam wears off out of it (GrenadeLauncher.cs)
+                e.SmokeT = Math.Max(0f, e.SmokeT - dt);  // a smoke cloud's jam wears off out of it (GrenadeLauncher.cs)
                 KeepOutOfDuel(e);  // GatekeeperRoom.cs
                 if (e.SpawnT > 0f)
                 {
@@ -821,8 +821,8 @@ namespace Arena
                             wb = 1f - wa;
                         }
                         V2 push = dir * (minD - l);
-                        a.Pos -= push * wa;
-                        b.Pos += push * wb;
+                        a.Pos = CrowdStep(a, a.Pos - push * wa);  // (never over a pit's edge: Pits.cs)
+                        b.Pos = CrowdStep(b, b.Pos + push * wb);
                         d = b.Pos - a.Pos;
                         l2 = d.LengthSq;
                     }
@@ -976,6 +976,7 @@ namespace Arena
         void MoveEnemy(Enemy e, V2 tpos, float dt)
         {
             V2 start = e.Pos;
+            e.Ferrying = e.FerryRun = false;  // (LayoutDir sets them: Ferries.cs)
             V2 to = tpos - e.Pos;
             float dist = to.Length;
             V2 dir = dist > 0.01f ? to / dist : V2.Zero;
@@ -1037,6 +1038,8 @@ namespace Arena
             }
             else
                 speed *= ThugRushMult(e);  // just after one
+            if (speed > 0f && speed < BridgeRun && (e.FerryRun || OnCrumbling(e.Pos)))
+                speed = BridgeRun;  // it runs over a crumbling or retracting bridge, before it goes (Bridges.cs, Ferries.cs)
             if (e.SlowT > 0f && !Heavy(e))
                 speed *= e.SlowMult;
             else if (e.WadeT > 0f)

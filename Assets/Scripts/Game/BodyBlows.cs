@@ -14,6 +14,7 @@ namespace Arena
             public float Hard;   // 0-1: a big weapon's swing is 1
             public float High;   // how high it throws one it kills
             public Player By;    // whose swing it was (null: not a swing)
+            public Player Shot;  // whose shot it was (null: not a shot)
             public bool Blast;
         }
 
@@ -48,8 +49,8 @@ namespace Arena
                     r = fx.Pos2.X;
                     break;
                 case FxKind.ArcBurst: case FxKind.BallBurst: case FxKind.BallLobBurst: case FxKind.BoneSlam: case FxKind.BumbleBurst: case FxKind.ClaymoreBlast: case FxKind.EmbolusBlast:
-                case FxKind.FtBurst: case FxKind.GraspBurst: case FxKind.GrimoireNova: case FxKind.HammerSlam: case FxKind.HeartBurst: case FxKind.KatanaBurst:
-                case FxKind.RadiantFlare: case FxKind.RocketBlast: case FxKind.Shockwave: case FxKind.StaticBurst:
+                case FxKind.FtBurst: case FxKind.GraspBurst: case FxKind.GrimoireNova: case FxKind.HammerSlam: case FxKind.HeartBurst: case FxKind.KatanaBurst: case FxKind.NadeBlast:
+                case FxKind.OrbSpike: case FxKind.RocketBlast: case FxKind.Shockwave: case FxKind.StaticBurst: case FxKind.SupernovaBlast:
                     break;
                 default:
                     return;
@@ -125,7 +126,7 @@ namespace Arena
                 return false;
             float dealt = lost > 0f ? lost / Mathf.Max(0.01f, from != null ? from.Stats.DmgMult : 1f) : each;
             float hard = Mathf.Lerp(BlowLeast, 1f, dealt / BlowWhole);
-            b = new Blow { Way = along.Normalized(), Hard = hard, High = 6f + 18f * hard };
+            b = new Blow { Shot = from, Way = along.Normalized(), Hard = hard, High = 6f + 18f * hard };
             return true;
         }
 

@@ -47,7 +47,7 @@ namespace Arena
             var m = HeroOf(p.Kit);
             if (m == null)
                 return false;
-            bool plate = arms && (KcSwordHands(p, ref rh, ref lh) || KmPlateHands(p, ref rh, ref lh));  // (on Excalibur, KnightCasts.cs; behind the Bulwark Barrier, KnightMoves.cs)
+            bool plate = arms && (KcSwordHands(p, ref rh, ref lh) || BkHands(p, ref rh, ref lh));  // (on Excalibur, KnightCasts.cs; on the Bulwark Barrier, BulwarkMoves.cs)
             bmM = m; bmLv = BmLevel;
             bmTint = Rgba.White; bmHot = default(Rgba); bmRoot = BmBone.Root;
             var cg = CgOf(p);  // (an ability anyone can hold: the whole torso goes with its gesture; SharedCasts.cs)
@@ -151,6 +151,10 @@ namespace Arena
                 {
                     foot = Vector3.Lerp(foot, KtV(cm.Now, s > 0 ? KtFootR : KtFootL) + V3(0f, 0f, 3.7f), cmFeet);
                     toes = Mathf.Lerp(toes, s * WalkMotion.Splay, cmFeet); heel *= 1f - cmFeet;
+                }
+                if (sdOn && scFeet > 0f)  // (Slamfire's and Skeet's: ScatterMoves.cs; the Grenade Launcher's: NadeMoves.cs)
+                {
+                    foot = Vector3.Lerp(foot, (s > 0 ? scFootR : scFootL) + V3(0f, 0f, 3.7f), scFeet * (1f - amt)); heel *= 1f - scFeet * (1f - amt);
                 }
                 if (sdOn && sdMoveNow != null && sdPose.Feet > 0f)  // (a cast's own stance: SoldierCasts.cs)
                 {

@@ -120,8 +120,6 @@ namespace Arena
             d[(int)FxKind.WinterfallBack] = (fx, f, t) => { };  // (over the arena: WinterfallLook.cs)
             d[(int)FxKind.HalberdStep] = (fx, f, t) => DrawHalberdStepFx(fx, false);  // HalberdLook.cs
             d[(int)FxKind.HalberdRend] = (fx, f, t) => DrawHalberdRendFx(fx, false);  // HalberdLook.cs
-            d[(int)FxKind.HammerSwing] = (fx, f, t) => DrawHamStepFx(fx, false);  // HammerSwingLook.cs (the flip is drawn with the held hammer)
-            d[(int)FxKind.HammerSwingHit] = (fx, f, t) => DrawHamHitFx(fx);  // HammerSwingLook.cs
             d[(int)FxKind.EyeGust] = (fx, f, t) => DrawEyeGustFx(fx);  // EyeOfCalmLook.cs
             d[(int)FxKind.VortexWisp] = (fx, f, t) => DrawVortexWispFx(fx);  // VortexLook.cs
             d[(int)FxKind.LivingBolt] = (fx, f, t) => DrawLivingBoltFx(fx);
@@ -138,10 +136,13 @@ namespace Arena
             d[(int)FxKind.SiegeBell] = (fx, f, t) => { };  // drawn in the floor, over and glow passes (SiegeBellLook.cs)
             d[(int)FxKind.FlashFire] = (fx, f, t) => { };  // drawn in the floor and body passes (FlashFireLook.cs)
             d[(int)FxKind.SpiritInk] = (fx, f, t) => DrawSpiritInkFx(fx);  // SpiritAvatarLook.cs (the strokes and stains are the floor pass: DrawSpiritFloor)
+            d[(int)FxKind.AmmoHit] = d[(int)FxKind.AmmoSwat] = d[(int)FxKind.AmmoWave] = (fx, f, t) => { };  // drawn with the moves (Views/Models/AmmoMoves.cs: OaDraw)
+            d[(int)FxKind.TwinBlast] = (fx, f, t) => { if (!Ef3D) DrawFragBlast(fx, Mathf.Clamp01(fx.T / 0.35f)); };  // (the 3D view's: Views/Models/TwinRifleMoves.cs)
+            d[(int)FxKind.BothBarrels] = d[(int)FxKind.DragonBreath] = (fx, f, t) => { };  // (the 3D view's: Views/Models/DoubleBarrelMoves.cs)
             d[(int)FxKind.BulwarkStep] = (fx, f, t) => DrawBulwarkStepFx(fx);  // BulwarkBarrierLook.cs
-            d[(int)FxKind.BulwarkBash] = (fx, f, t) => DrawBulwarkBashFx(fx, t);  // BulwarkBarrierLook.cs
+            d[(int)FxKind.BulwarkRepulse] = (fx, f, t) => DrawBulwarkRepulseFx(fx);  // BulwarkBarrierLook.cs
             d[(int)FxKind.BulwarkBlock] = (fx, f, t) => DrawBulwarkBlockFx(fx);  // BulwarkBarrierLook.cs
-            d[(int)FxKind.BulwarkThrow] = (fx, f, t) => DrawBulwarkThrowFx(fx, t);  // BulwarkBarrierLook.cs
+            d[(int)FxKind.BulwarkThrow] = (fx, f, t) => DrawBulwarkThrowFx(fx);  // BulwarkBarrierLook.cs
             d[(int)FxKind.GaleCatch] = (fx, f, t) => DrawGaleCatchFx(fx);  // GaleWallLook.cs
             d[(int)FxKind.GaleBlast] = (fx, f, t) => DrawGaleBlastFx(fx);  // GaleWallLook.cs
             d[(int)FxKind.GlassMote] = (fx, f, t) => DrawGlassMoteFx(fx);  // SanctumGlassLook.cs
@@ -163,7 +164,11 @@ namespace Arena
             d[(int)FxKind.HeartDrops] = (fx, f, t) => DrawHeartDrops(fx);  // HeartFlailLook.cs
             d[(int)FxKind.HeartPulse] = (fx, f, t) => DrawHeartPulse(fx);
             d[(int)FxKind.HeartBurst] = (fx, f, t) => DrawHeartBurst(fx);
-            d[(int)FxKind.DoubleBarrel] = (fx, f, t) => DrawDoubleBarrelFx(fx);  // TankAltLook.cs
+            d[(int)FxKind.Skeet] = (fx, f, t) => { if (!In3D) DrawSkeetShot(fx); };  // ShockGrenadeLook.cs (3D: ScatterMoves.cs)
+            d[(int)FxKind.FlakBurst] = (fx, f, t) => { if (!In3D) DrawFlakBlast(fx, Mathf.Clamp01(fx.T / 0.3f)); };  // TankGunLooks.cs (3D: FlakMoves.cs)
+            d[(int)FxKind.SmgPop] = (fx, f, t) => { };  // over the arena: DrawSmgMoves (Views/Models/SmgMoves.cs)
+            d[(int)FxKind.ScatterSlam] = (fx, f, t) => { };  // drawn with the moves (Views/Models/ScatterMoves.cs: ScDraw)
+            d[(int)FxKind.NadeBlast] = (fx, f, t) => { if (!In3D) DrawGlBlast(fx, f); };  // GrenadeLauncherLook.cs (3D: Views/Models/NadeMoves.cs)
             d[(int)FxKind.JuggShard] = (fx, f, t) => DrawJuggShardFx(fx);  // JuggernautLook.cs
             d[(int)FxKind.BossBeam] = (fx, f, t) => DrawBossBeamFx(fx);  // BossBeamLook.cs
             d[(int)FxKind.RedWarn] = (fx, f, t) => DrawRedWarnFx(fx);  // RedVolleyLook.cs
@@ -214,7 +219,6 @@ namespace Arena
             d[(int)FxKind.CaltropHit] = (fx, f, t) => DrawCaltropHitFx(fx);  // CaltropRunLook.cs
             d[(int)FxKind.CaltropRun] = (fx, f, t) => DrawCaltropRunFx(fx);
             d[(int)FxKind.CaltropBreak] = (fx, f, t) => DrawCaltropBreakFx(fx);
-            d[(int)FxKind.SteelHit] = (fx, f, t) => DrawSteelHitFx(fx);  // KnightDpsLook.cs
             d[(int)FxKind.VeinCut] = (fx, f, t) => DrawVeinCutFx(fx, t);  // VeinRushLook.cs
             d[(int)FxKind.ClotShatter] = (fx, f, t) => DrawClotShatterFx(fx);  // ClotCrystalsLook.cs
             d[(int)FxKind.ThornBloom] = (fx, f, t) => DrawThornBloomFx(fx);  // ThornBloomLook.cs
@@ -226,6 +230,7 @@ namespace Arena
             d[(int)FxKind.Callout] = (fx, f, t) => DrawTankCastFx(fx);  // Roar and Bulldoze's floor looks (TankLooks.cs); the name over the caster is on the HUD (AbilityLooks.cs)
             d[(int)FxKind.Repulse] = (fx, f, t) => DrawRepulseFx(fx, f);
             d[(int)FxKind.Knock] = (fx, f, t) => DrawKnockFx(fx);
+            d[(int)FxKind.BarrierBlast] = (fx, f, t) => DrawBarrierBlastFx(fx);  // BarrierLook.cs
             d[(int)FxKind.BarrierPush] = (fx, f, t) => DrawBarrierPushFx(fx, f);  // BarrierLook.cs
             d[(int)FxKind.RootLash] = (fx, f, t) => DrawRootLashFx(fx, f);  // RootLook.cs
             d[(int)FxKind.Strike] = (fx, f, t) => DrawStrikeFx(fx, f);  // NimbusLook.cs
@@ -241,8 +246,8 @@ namespace Arena
             d[(int)FxKind.ShadowStep] = (fx, f, t) => DrawShadowStepFx(fx);  // ShadowStepLook.cs
             d[(int)FxKind.LeapSlam] = (fx, f, t) => DrawLeapSlamFx(fx);  // LeapSlamLook.cs
             d[(int)FxKind.LightCone] = (fx, f, t) => DrawLightConeFx(fx, f, t);
-            d[(int)FxKind.ChainRod] = (fx, f, t) => DrawChainRodFx(fx, t);  // Chain Light's Storm Rod (RodFlareLook.cs)
-            d[(int)FxKind.RadiantFlare] = (fx, f, t) => DrawRadiantFlareFx(fx, t);  // the Radiant Orb's Flare (RodFlareLook.cs)
+            d[(int)FxKind.ChainRod] = (fx, f, t) => DrawChainRodFx(fx, t);  // Chain Light's Storm Rod (ChainRodLook.cs)
+            d[(int)FxKind.OrbFlight] = d[(int)FxKind.OrbHeal] = d[(int)FxKind.OrbSpike] = d[(int)FxKind.OrbSwing] = d[(int)FxKind.Supernova] = d[(int)FxKind.SupernovaBlast] = (fx, f, t) => { };  // over the arena: DrawOrbs (Views/Models/OrbMoves.cs)
             d[(int)FxKind.BoneSwing] = (fx, f, t) => { };  // drawn with its swinger (DrawBoneGuard, BoneGuardLook.cs)
             d[(int)FxKind.BoneRise] = (fx, f, t) => DrawBoneRiseFx(fx, f, t);  // BoneGuardLook.cs
             d[(int)FxKind.BoneCrumble] = (fx, f, t) => DrawBoneCrumbleFx(fx, f, t);
@@ -252,7 +257,6 @@ namespace Arena
             d[(int)FxKind.ArcTag] = (fx, f, t) => DrawArcLockFlatFx(fx);  // Arc Lightning's lock-on chain with Visual effects off (ArcLockLook.cs)
             d[(int)FxKind.ArcLink] = (fx, f, t) => DrawArcLockFlatFx(fx);  // Arc Lightning's lock-on chain with Visual effects off (ArcLockLook.cs)
             d[(int)FxKind.ArcFork] = (fx, f, t) => DrawArcLockFlatFx(fx);  // Arc Lightning's lock-on chain with Visual effects off (ArcLockLook.cs)
-            d[(int)FxKind.IonTrail] = (fx, f, t) => DrawIonTrailFx(fx);
             d[(int)FxKind.RailBeam] = (fx, f, t) => DrawRailBeamFx(fx);  // RailBeamLook.cs
             d[(int)FxKind.HeatDump] = (fx, f, t) => DrawHeatDumpFx(fx);
             d[(int)FxKind.TwinStep] = (fx, f, t) => DrawTwinStepFx(fx);  // TwinBladesLook.cs
@@ -269,6 +273,7 @@ namespace Arena
             d[(int)FxKind.TwinFang] = (fx, f, t) => DrawTwinFangFx(fx);
             d[(int)FxKind.LanceStep] = (fx, f, t) => DrawLanceStepFx(fx);  // LanceLook.cs
             d[(int)FxKind.LanceHook] = (fx, f, t) => DrawLanceHookFx(fx);
+            d[(int)FxKind.KusariHit] = (fx, f, t) => DrawKusariHitFx(fx, f);
             d[(int)FxKind.LanceSpark] = (fx, f, t) => DrawLanceSparkFx(fx);
             d[(int)FxKind.LanceImpact] = (fx, f, t) => DrawLanceImpactFx(fx);
             d[(int)FxKind.GrappleHook] = (fx, f, t) => DrawGrappleFx(fx);  // GrappleLook.cs
@@ -277,8 +282,6 @@ namespace Arena
 
         void DrawFxBoom(Effect fx, float f, float t)
         {
-            if (HammerBoomDrawnByMelee(fx))
-                return;  // the Warhammer's own slam draws its impact (MeleeLooks.cs)
             if (IsGrenadeBoom(fx))
             {
                 DrawFragBlast(fx, f);  // SoldierLooks.cs
@@ -325,8 +328,6 @@ namespace Arena
                 return;  // the Shadow Step's plain ring: its look draws from FxKind.ShadowStep (ShadowStepLook.cs)
             if (IsTankRing(fx))
                 return;  // Roar's and Bulldoze's plain rings: their looks draw from the cast's Callout (TankLooks.cs)
-            if (IsKusariRing(fx))
-                return;  // the Kusarigama's bite and snap: drawn as ink splashes in the glow pass (KusarigamaLook.cs)
             Arc(fx.Pos, fx.Radius * (0.2f + 0.8f * f), 4f, fx.Color.WithAlpha(1f - f), 64);
         }
 
@@ -662,31 +663,6 @@ namespace Arena
         }
 
         /// The Lance: its rectangular hitbox slides out from the Knight, lance tip leading.
-        /// A Railgun's ion trail: the stretch the round has passed through in the last second glows and crackles
-        /// (the same stretch the host hurts enemies in: KitWeapons.cs TickIonTrails).
-        void DrawIonTrailFx(Effect fx)
-        {
-            V2 to = fx.Pos2 - fx.Pos;
-            float len = to.Length, speed = fx.Radius;
-            if (len < 1f || speed <= 0f)
-                return;
-            V2 dir = to / len, side = dir.Orthogonal();
-            float head = Mathf.Min(len, speed * fx.T), tail = Mathf.Max(0f, speed * (fx.T - Game.IonTrailTime));
-            if (tail >= head)
-                return;
-            V2 a = fx.Pos + dir * tail, b = fx.Pos + dir * head;
-            Line(a, b, Game.IonTrailWidth * 2f, fx.Color.WithAlpha(0.14f));
-            Line(a, b, 2f, fx.Color.WithAlpha(0.7f));
-            int n = Math.Max(2, (int)((head - tail) / 30f));
-            for (int i = 0; i < n; i++)  // sparks jittering along it
-            {
-                float along = tail + (head - tail) * ((i + 0.5f) / n);
-                float j = Mathf.Sin(fx.T * 47f + i * 2.3f) * Game.IonTrailWidth;
-                V2 at = fx.Pos + dir * along;
-                Line(at, at + side * j + dir * 6f, 1.2f, Rgba.White.WithAlpha(0.6f));
-            }
-        }
-
         /// Chain Light's cone: a flash of light fanning out from the caster, brightest at its edges, with rays
         /// running out through it.
         void DrawLightConeFx(Effect fx, float f, float t)
@@ -720,8 +696,11 @@ namespace Arena
         {
             if (DrawJabE(fx, Time.unscaledTime))
                 return;  // the Lance or the Warhammer with Visual effects on (MeleeLooks.cs)
-            if (fx.Color.R == Game.HammerBoomColor.R && fx.Color.G == Game.HammerBoomColor.G && fx.Color.B == Game.HammerBoomColor.B)
-                return;  // the Warhammer's slam is a circle: with the melee look off, its blast ring (a Boom beside it) shows it
+            if (IsHammerSlam(fx))
+            {
+                Arc(fx.Pos2, fx.Radius * (0.6f + 0.4f * f), 5f * (1f - f) + 1f, HammerFlash.WithAlpha(0.8f * (1f - f)), 40);  // the Warhammer's Slam with the melee look off: a plain ring
+                return;
+            }
             V2 to = fx.Pos2 - fx.Pos;
             float reach = to.Length, w = fx.Radius;
             if (reach < 1f)
@@ -762,6 +741,8 @@ namespace Arena
         {
             if (ChainLightDrawnAsRadiance(fx))
                 return;  // Chain Light's beam, drawn in the glow pass (ChainLightLooks.cs)
+            if (In3D && fxOn && fx.Color.R == Game.ShockColor.R && fx.Color.G == Game.ShockColor.G && fx.Color.B == Game.ShockColor.B)
+                return;  // Skeet's comes down from the grenade (Views/Models/ScatterMoves.cs)
             if (DrawJuicyBolt(fx, f))
                 return;  // flickering, with a white-hot core (ShotLooks.cs)
             V2 a = fx.Pos, b = fx.Pos2, n = (b - a).Normalized().Orthogonal();

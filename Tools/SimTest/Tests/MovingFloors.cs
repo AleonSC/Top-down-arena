@@ -4,7 +4,7 @@ using System.Linq;
 using Arena;
 
 // Moving floors over a void (Core/MovingFloors.cs; Docs/MovingFloors.md): platforms carry, a retracting floor drops you, the void
-// is a pit no floor covers, enemies ride but never walk on.
+// is a pit no floor covers, enemies ride one that moves, but don't walk onto it where it never touches ground (one that stands still is a bridge: Bridges.cs).
 static partial class Program
 {
     static void MovingFloorsTest(float dt)
@@ -143,14 +143,17 @@ static partial class Program
             Check(g.Enemies.ContainsKey(e.Id) && g.PitKills == pk && plat.Holds(g.TrapClock, e.Pos), "an enemy on a platform rides it and keeps to it (" + (e.Pos - plat.Motion.PoseAt(g.TrapClock).Mid).Length.ToString("0") + " px from its middle)");
             g.Enemies.Remove(e.Id);
 
-            // a still bridge: walking never takes an enemy onto it
-            place(make(FloorKind.Platform, false));
-            var w2 = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Grunt, pit.Pos - across * (half + 40f), 0f, 0, false });
-            keep.Add(w2.Id); w2.T = 5f; w2.SpawnT = 0f;
-            bool onIt = false;
-            Run(s, dt, 3f, null, () => { calm(); foreach (var p in g.Players.Values) p.Pos = pit.Pos + across * (half + 80f); cg.Me.Pos = pit.Pos + across * (half + 80f); onIt |= g.Enemies.ContainsKey(w2.Id) && g.PitAt(w2.Pos) >= 0; });
-            Check(!onIt && g.Enemies.ContainsKey(w2.Id), "an enemy never walks onto a moving floor");
-            g.Enemies.Remove(w2.Id);
+            // walking: never onto one that moves without touching ground (one that does: Ferries.cs), over one that stands still (a bridge: Bridges.cs)
+            foreach (bool moves in new[] { true, false })
+            {
+                place(make(FloorKind.Platform, moves));
+                var w2 = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Rioter, pit.Pos - across * (half + 40f), 0f, 0, false });
+                keep.Add(w2.Id); w2.T = 5f; w2.SpawnT = 0f;
+                bool onIt = false;
+                Run(s, dt, 3f, null, () => { calm(); foreach (var p in g.Players.Values) p.Pos = pit.Pos + across * (half + 80f); cg.Me.Pos = pit.Pos + across * (half + 80f); onIt |= g.Enemies.ContainsKey(w2.Id) && g.PitAt(w2.Pos) >= 0; });
+                Check(onIt == !moves && g.Enemies.ContainsKey(w2.Id), moves ? "an enemy never walks onto a moving floor that never touches ground" : "an enemy walks over a floor that stands still");
+                g.Enemies.Remove(w2.Id);
+            }
 
             // a retracting floor slides out from under you: you fall
             var ret = make(FloorKind.Retracting, true);

@@ -59,7 +59,7 @@ namespace Arena
             if (here.HasValue && here.Value.Kind == botVendor && me.Pos.CloserThan(goal.Value, 140f))
                 return false;  // there: BotShop does the buying
             V2 straight = (goal.Value - me.Pos).LimitLength(1f);
-            move = RoomsOn && straight.Length > 0.01f ? SteerDir(-3000 - me.Id, me.Pos, botT, me.Def.BodyR + 4f, goal.Value, straight.Normalized()) : straight;
+            move = RoomsOn && straight.Length > 0.01f ? BotSteer(-3000 - me.Id, me, botT, goal.Value, straight.Normalized()) : straight;
             return true;
         }
 

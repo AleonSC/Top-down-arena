@@ -30,7 +30,7 @@ static partial class Program
                     if (i % 2 == 0)
                         Nap(1);
                     foreach (var b in host.Game.Bullets.Values)
-                        if (b.Kind < Defs.SmallShot)
+                        if (!Defs.IsEnemyShot(b.Kind))  // (a player's: rubber balls and arrows have later ids than the first enemy shot)
                             fired++;
                     fired += host.Game.Effects.Count(fx => fx.Kind == FxKind.RailBeam);  // (the Railgun's beam has no bullets)
                     if (i % 30 == 0)
@@ -42,7 +42,7 @@ static partial class Program
                     }
                 }
                 string names = Defs.Weapon(roles[0], Kit.Soldier, w).Name + " + " + Defs.Weapon(roles[1], Kit.Soldier, w).Name;
-                Check(fired > 0 && ghosts == 0, "weapons fire and stay in sync: " + names);
+                Check(fired > 0 && ghosts == 0, "weapons fire and stay in sync: " + names + " (" + fired + " shots seen, " + ghosts + " ghosts)");
                 host.Leave("");
                 client.Leave("");
             }
@@ -496,44 +496,25 @@ static partial class Program
             }
         };
 
-        // The Warhammer: tap or charge, then slam a fixed circle in front of you.
+        // The Warhammer's Slam: a fixed circle in front of you (the rest: Tests/Warhammer.cs).
         me.Weapon = Defs.Weapon(Role.Tank, Kit.Knight, 0);
-        Check(me.Weapon.Name == "Warhammer" && Game.ChargeWeapon(me.Weapon.Id), "the Warhammer charges up like a bow");
+        Check(me.Weapon.Name == "Warhammer", "the Knight Tank's first weapon is the Warhammer");
         queue.Clear(); g.Enemies.Clear(); g.Bullets.Clear();
-        var front = Dummy(new V2(610f, 450f));
-        var side = Dummy(new V2(560f, 560f));  // off to the side: inside a wide arc, outside the circle
-        var edge = Dummy(new V2(500f + Game.HammerCentre(me.Weapon.Reach) + Game.HammerRadius - 6f, 450f));  // on the circle's far rim: still hit
-        var beyond = Dummy(new V2(500f + Game.HammerCentre(me.Weapon.Reach) + Game.HammerRadius + 60f, 450f));  // past it: safe
-        var behind = Dummy(new V2(420f, 450f));  // behind you: safe
-        float stunTap = 0f, stunFull = 0f;
-        Attack(3, new V2(800f, 450f));
-        float tap = front.MaxHp - front.Hp;
-        front.Hp = front.MaxHp; front.FrozenT = 0f;
-        for (int f = 0; f < 140; f++)
-        {
-            me.Pos = from; queue.Clear();
-            foreach (var x in s) { x.Poll(); x.Game.FixedStep(dt, x == s[0] ? new PlayerInput { AimAt = new V2(800f, 450f), Fire = f < 80 } : new PlayerInput()); }
-            stunFull = Math.Max(stunFull, front.FrozenT);
-        }
-        float full = front.MaxHp - front.Hp;
-        front.Hp = front.MaxHp; front.FrozenT = 0f;
-        for (int f = 0; f < 70; f++)
-        {
-            me.Pos = from; queue.Clear();
-            foreach (var x in s) { x.Poll(); x.Game.FixedStep(dt, x == s[0] ? new PlayerInput { AimAt = new V2(800f, 450f), Fire = f < 3 } : new PlayerInput()); }
-            stunTap = Math.Max(stunTap, front.FrozenT);
-        }
-        Console.WriteLine("  warhammer: tap {0:0} dmg, stun {1:0.00} s; full charge {2:0} dmg, stun {3:0.00} s; side dummy took {4:0}",
-            tap, stunTap, full, stunFull, side.MaxHp - side.Hp);
-        Check(tap > 0f && full > tap * 2.5f, "the slam's damage grows with the charge");
-        Check(stunTap > 0f && stunFull > stunTap + 0.3f, "the slam stuns what it hits, longer at full charge");
-        Check(side.Hp == side.MaxHp, "the slam hits a circle in front, not the sides");
+        float rimAt = 500f + Game.HammerCentre(me.Weapon.Reach) + Game.HammerRadius;
+        var front = Dummy(new V2(580f, 450f));
+        var side = Dummy(new V2(500f, 570f));  // off to the side: inside the swings' reach, outside the circle
+        var edge = Dummy(new V2(rimAt - 6f, 450f));  // on the circle's far rim: still hit
+        var beyond = Dummy(new V2(rimAt + 60f, 450f));  // past it: safe
+        var behind = Dummy(new V2(400f, 450f));  // behind you: safe
+        me.Combo = 2; me.ComboT = 1f;  // (the Upswing just played)
+        Attack(1, new V2(800f, 450f));
+        Check(front.Hp < front.MaxHp && side.Hp == side.MaxHp, "the slam hits a circle in front, not the sides");
         Check(edge.Hp < edge.MaxHp && beyond.Hp == beyond.MaxHp && behind.Hp == behind.MaxHp, "the slam's circle is a fixed size: its far rim is hit, past it and behind you are safe");
 
         // The Halberd: a thin cone swept across; each enemy hit once a sweep.
         me.Weapon = Defs.Weapon(Role.Tank, Kit.Knight, 2);
         Check(me.Weapon.Name == "Halberd", "the Knight Tank's third weapon is the Halberd");
-        queue.Clear(); g.Enemies.Clear(); g.Bullets.Clear();
+        me.Combo = 0; me.ComboT = 0f; queue.Clear(); g.Enemies.Clear(); g.Bullets.Clear();
         var a = Dummy(new V2(500f + 170f * (float)Math.Cos(0.6), 450f - 170f * (float)Math.Sin(0.6)));
         var b = Dummy(new V2(670f, 450f));
         var c = Dummy(new V2(500f + 170f * (float)Math.Cos(0.6), 450f + 170f * (float)Math.Sin(0.6)));
@@ -829,21 +810,20 @@ static partial class Program
             Check(scatter2.Count == 3 * scatter0.Count && Width(scatter2) > Width(scatter0) + 0.25f, "Barrage stacks into a wall: a Scattergun with two copies fires three cones side by side");
             me.Stats.Fan = 0;
         }
-        // Twin Rifle: barrels side by side, not a line.
+        // Twin Rifle: extra projectiles are more rounds in a burst, all of it from one rifle, before the other's turn.
         {
             g.Bullets.Clear();
             me.Weapon = Defs.Weapon(Role.Dps, Kit.Soldier, 0);
             me.Stats.ExtraShots = 2;
+            me.TwinShots = 0; me.TwinReload = 0f; me.TwinLeft = 0;
             var seen = new HashSet<int>();
-            var first = new List<Bullet>();
-            for (int f = 0; f < 60 && first.Count == 0; f++)
+            var first = new List<float>();
+            for (int f = 0; f < 60 && me.TwinShots < 2; f++)
             {
                 foreach (var x in s) { x.Poll(); x.Game.FixedStep(dt, x == s[0] ? new PlayerInput { AimAt = me.Pos + new V2(300f, 0f), Fire = true } : new PlayerInput()); }
-                foreach (var b in g.Bullets.Values) if (b.Owner == 1 && seen.Add(b.Id)) first.Add(b);
+                foreach (var b in g.Bullets.Values) if (b.Owner == 1 && seen.Add(b.Id) && me.TwinShots == 1) first.Add(b.Pos.Y - me.Pos.Y);
             }
-            float spreadY = 0f;
-            foreach (var b in first) foreach (var c in first) spreadY = Math.Max(spreadY, Math.Abs(b.Pos.Y - c.Pos.Y));
-            Check(first.Count == 4 && spreadY > 25f, "the Twin Rifle with +2 fires four parallel barrels at once");
+            Check(first.Count == Game.TwinBurst + 2 && first.All(y => y > 10f), "the Twin Rifle with +2 fires bursts of five, each from one rifle (" + first.Count + ")");
         }
         s[0].Leave(""); s[1].Leave("");
     }
@@ -877,24 +857,24 @@ static partial class Program
                 float range = g.WeaponRange(me);
                 if (w.Id == WeaponId.RadiantOrb)
                 {
-                    // Held out to its reach (the aim line's end), the orb touches an enemy against its edge but not one just past it.
+                    // The spike's blast at its reach (the aim line's end) touches an enemy against its edge but not one just past it.
                     Func<float, bool> Touches = gap =>
                     {
                         g.Enemies.Clear();
                         var dummy = (Enemy)typeof(Game).GetMethod("SpawnEnemyAt", flags).Invoke(g, new object[] { EnemyType.Grunt, new V2(120f, 450f), 0f, 0, false });
                         dummy.Hp = dummy.MaxHp = 1e5f; dummy.SpawnT = 0f;
-                        V2 at = new V2(120f + range + Game.RadiantRadius + dummy.Radius + gap, 450f);
-                        for (int f = 0; f < 90; f++)
+                        V2 at = new V2(120f + range + Game.OrbSpikeRadius(me) + dummy.Radius + gap, 450f);
+                        for (int f = 0; f < 240; f++)
                         {
                             dummy.Pos = at; dummy.FrozenT = 1f; me.Pos = new V2(120f, 450f);
-                            foreach (var lo in g.Minions.Values.Where(m => m.Kind == MinionKind.LightOrb).ToList()) g.Minions.Remove(lo.Id);  // the orb alone: its light orbs circle it and reach past its edge
+                            foreach (var lo in g.Minions.Values.Where(m => m.Kind == MinionKind.LightOrb).ToList()) g.Minions.Remove(lo.Id);  // the ball alone: its light orbs circle it and reach past its edge
                             host.Poll(); g.FixedStep(dt, new PlayerInput { Fire = true, AimAt = new V2(1500f, 450f) });
                         }
-                        for (int f = 0; f < 10; f++) { host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = new V2(1500f, 450f) }); }  // let go
+                        for (int f = 0; f < 120; f++) { host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = new V2(1500f, 450f) }); }  // let go
                         return dummy.Hp < dummy.MaxHp;
                     };
                     bool touch = Touches(-4f), past = Touches(4f);
-                    if (touch && !past) pass++; else off.Add(w.Name + (extra > 0 ? " +2" : "") + " (orb: touching hit " + touch + ", past hit " + past + ")");
+                    if (touch && !past) pass++; else off.Add(w.Name + (extra > 0 ? " +2" : "") + " (spike: touching hit " + touch + ", past hit " + past + ")");
                     continue;
                 }
                 if (Game.IsBotWeapon(w.Id))
@@ -984,8 +964,8 @@ static partial class Program
                 }
                 if (w.Id == WeaponId.Kusarigama)
                 {
-                    // The weight is state, not an effect: the aim line shows how far it is thrown (Game.KusariReachOf).
-                    if (Math.Abs(range - g.KusariReachOf(me)) < 0.5f) pass++; else off.Add(w.Name + (extra > 0 ? " +2" : "") + " (throws " + g.KusariReachOf(me).ToString("0") + " vs " + range.ToString("0") + ")");
+                    // Its pieces are state, not effects: the aim line shows how far the next one reaches (Game.KusariReachOf), the Cut first.
+                    if (Math.Abs(range - g.KusariCutFar(me)) < 0.5f) pass++; else off.Add(w.Name + (extra > 0 ? " +2" : "") + " (cuts " + g.KusariCutFar(me).ToString("0") + " vs " + range.ToString("0") + ")");
                     continue;
                 }
                 if (w.Id == WeaponId.OutOfAmmo)
@@ -1135,8 +1115,10 @@ static partial class Program
                         if (first.Contains(b.Id))
                             far = Math.Max(far, b.Pos.DistanceTo(new V2(120f, 450f)));
                     foreach (var fx in g.Effects)
-                        if (fx.Kind == FxKind.Slash || fx.Kind == FxKind.Jab || fx.Kind == FxKind.Claw || fx.Kind == FxKind.RootLash || fx.Kind == FxKind.TwinStep || fx.Kind == FxKind.CenserStep || fx.Kind == FxKind.StaffStep || fx.Kind == FxKind.BoneSwing || fx.Kind == FxKind.LanceStep || fx.Kind == FxKind.BulwarkStep || fx.Kind == FxKind.NunStep || fx.Kind == FxKind.NodStep || fx.Kind == FxKind.VgStep || fx.Kind == FxKind.KatanaDash || fx.Kind == FxKind.BlastCut || fx.Kind == FxKind.HalberdStep || fx.Kind == FxKind.TessenStep)
+                        if (fx.Kind == FxKind.Slash || fx.Kind == FxKind.Jab || fx.Kind == FxKind.HammerSwing || fx.Kind == FxKind.Claw || fx.Kind == FxKind.RootLash || fx.Kind == FxKind.TwinStep || fx.Kind == FxKind.CenserStep || fx.Kind == FxKind.StaffStep || fx.Kind == FxKind.BoneSwing || fx.Kind == FxKind.LanceStep || fx.Kind == FxKind.BulwarkStep || fx.Kind == FxKind.NunStep || fx.Kind == FxKind.NodStep || fx.Kind == FxKind.VgStep || fx.Kind == FxKind.KatanaDash || fx.Kind == FxKind.BlastCut || fx.Kind == FxKind.HalberdStep || fx.Kind == FxKind.TessenStep)
                             far = Math.Max(far, fx.Pos2.DistanceTo(fx.Pos));
+                        else if (fx.Kind == FxKind.FlakBurst && w.Id == WeaponId.FlakCannon)
+                            far = Math.Max(far, fx.Pos.DistanceTo(new V2(120f, 450f)) + fx.Radius);  // (each skip is a shot of its own: to the far edge of the last burst)
                         else if (fx.Kind == FxKind.KatanaSweep)
                             far = Math.Max(far, fx.Radius % 1000f);  // (its crescent: the owner * 1000 + its reach)
                     host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = new V2(1500f, 450f) });

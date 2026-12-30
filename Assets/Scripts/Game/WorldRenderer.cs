@@ -171,11 +171,8 @@ namespace Arena
                 DrawAimLine(game.Me, cursor, t);
             if (game.Me != null && !game.Me.Downed && game.Me.Weapon.Id == WeaponId.Revolver && game.Me.StunShots == 0)
                 DrawRevolverPips(game.Me, t);
-            foreach (var p in game.Players.Values)
-                if (p.Weapon.Id == WeaponId.TwinPistols)
-                    DrawTwinLasers(p, t);  // Laser Sights' beams (TwinPistolsLook.cs)
             if (game.Me != null && !game.Me.Downed && game.Me.Weapon.Id == WeaponId.TwinPistols)
-                DrawTwinLaserReady(game.Me);  // its key over your head
+                DrawPourReady(game.Me);  // Downpour coming back, over your head (TwinPistolsLook.cs)
             foreach (var p in game.Players.Values)
                 if (p.Weapon.Id == WeaponId.Rapier)
                 {
@@ -188,12 +185,12 @@ namespace Arena
             foreach (var p in game.Players.Values)
                 if (p.Weapon.Id == WeaponId.TwinRifle)
                 {
-                    DrawTwinNadePips(p);  // DpsGunLooks.cs
+                    DrawTwinBlastPips(p);  // DpsGunLooks.cs
                     DrawTwinReload(p);
                 }
             foreach (var p in game.Players.Values)
-                if (p.Weapon.Id == WeaponId.BurstSmg)
-                    DrawSmgMode(p);  // SmgModeLook.cs
+                if (p.Weapon.Id == WeaponId.DoubleBarrel)
+                    DrawDoubleBarrelMarks(p);  // Views/Models/DoubleBarrelMoves.cs
             foreach (var p in game.Players.Values)
                 if (p.Weapon.Id == WeaponId.TwinRifleAuto)
                     DrawTwinAutoLock(p, t);  // TwinAutoLook.cs
@@ -260,8 +257,6 @@ namespace Arena
                     PvReliefWeapon(p);
                 if (p.Weapon.Id == WeaponId.MendersBow && p.DrawT > 0f && !p.Downed)
                     DrawBowDraw(p, p.Id == game.MyId, t);
-                else if (p.Weapon.Id == WeaponId.Warhammer && p.DrawT > 0f && !p.Downed)
-                    DrawHammerCharge(p, p.Id == game.MyId, t);
                 else if (p.Weapon.Id == WeaponId.GolemStaff && p.DrawT > 0f && !p.Downed)
                     DrawBoulderCharge(p, p.Id == game.MyId, t);
                 else if (p.Weapon.Id == WeaponId.ArcLightning && p.DrawT > 0f && !p.Downed)
@@ -283,6 +278,8 @@ namespace Arena
             DrawBalls(t);      // the Fireball, Waterball and Earthball: round you, thrown, lobbed, bursting (BallOrbitLook.cs, BallLobLook.cs)
             DrawFrostGarden(t);  // the Frost Lance's planted crystals (FrostLanceLook.cs)
             DrawWinterfalls(t);  // the Frost Lance hurled: in the air, standing, on its way home (WinterfallLook.cs)
+            DrawOrbs(t);       // the Radiant Orb's ball, its Spike and Supernova (Views/Models/OrbMoves.cs)
+            DrawSmgMoves();    // the Burst SMG's seams, pops and Mag Dump (Views/Models/SmgMoves.cs)
             DrawHelis(t);      // the Attack Helicopter, flying over the arena's contents (AttackHelicopterLook.cs)
             DrawDeployTurrets(t);  // the DPS Soldier's Deployable Turret and its rounds (DeployTurretLook.cs)
             DrawLandSharks(t);  // the DPS Summoner's Land Shark mid-leap (LandSharkLook.cs)
@@ -482,11 +479,10 @@ namespace Arena
             DrawBloodbathOver(t);  // enemies wading in a Bloodbath: tinted, bleeding drops (BloodbathLook.cs)
             EfEnd();
             DrawHiveOver(t);  // the Hive Censer: wrapped enemies darkened, plain insects (HiveCenserLook.cs)
-            DrawGlSmokeOver(t);  // the Grenade Launcher's clouds over the enemies, jammed ones greyed (GrenadeLauncherLook.cs)
+            DrawGlSmokeOver(t);  // smoke clouds over the enemies, jammed ones greyed (GrenadeLauncherLook.cs)
             DrawWardenOver(t);  // the Warden blinded or stunned (WardenLook.cs)
             EfAir();
             DrawVeinBeams(t);  // HemomancerLook.cs
-            DrawRadiantOrbs(t);
             DrawFlameStreams(t);  // the Flamethrower's (and its variants') streams, balls and particles (FlameStreamLook.cs)
             DrawLeechTendrils(t);
             DrawImplodeMark(t);
@@ -526,7 +522,6 @@ namespace Arena
                 PvAloft(0f);
             }
             DrawWardenNet(t);  // the Warden's net, thrown and wrapped round someone, over the bodies (WardenNetLook.cs)
-            DrawFlankArrows(t);  // a flank spawn portal behind you (SpawnPortalLook.cs)
             foreach (var b in game.Bullets.Values)
                 if (b.Kind >= Defs.SmallShot && !(enemyShotsLater && Defs.IsEnemyShot(b.Kind)))
                     DrawStandingShot(b, t, false);
@@ -759,7 +754,7 @@ namespace Arena
                 bool failing = p.BarrierT < 1f || strength < 0.25f;
                 float a = !failing || MathX.Fmod(t, 0.2f) < 0.1f ? 0.3f + 0.5f * strength : 0.15f;
                 Circle(p.Disp, p.BarrierRadius, new Rgba(0.4f, 0.7f, 1f, 0.04f + 0.1f * strength), 64);
-                Arc(p.Disp, p.BarrierRadius, 1.5f + 2.5f * strength, new Rgba(0.5f, 0.8f, 1f, a), 64);
+                Arc(p.Disp, p.BarrierRadius, 1.5f + 2.5f * strength, new Rgba(0.5f, 0.8f, 1f).Mix(BpLamp(p.BarrierHeat), p.BarrierHeat).WithAlpha(a), 64);
             }
             if (p.OverdriveT > 0f)
                 EfHoop(p.Disp, 14f + 10f * Mathf.Sin(t * 5f), p.Def.BodyR + 7f + 2f * Mathf.Sin(t * 20f), 2.5f, new Rgba(1f, 0.4f, 0.3f, 0.8f), 32);
@@ -987,33 +982,6 @@ namespace Arena
             Arc(h.Pos, h.Radius, 2.5f, (f > 0.7f && MathX.Fmod(t, 0.1f) < 0.05f ? Rgba.White : hc).WithAlpha(0.85f), 40);
         }
 
-        /// Radiant Orbs held out (RadiantOrb.cs): a faint beam of light back to the caster, and the orb itself, a soft
-        /// glow around a bright core with slow-turning rays.
-        void DrawRadiantOrbs(float t)
-        {
-            var c = Defs.BulletColor(Defs.HolyShot);
-            foreach (var p in game.Players.Values)
-            {
-                if (!p.RadiantOn || p.Downed || p.Weapon.Id != WeaponId.RadiantOrb)
-                    continue;
-                V2 o = p.RadiantDisp;
-                float r = Game.RadiantSize(p), pulse = 0.5f + 0.5f * Mathf.Sin(t * 8f + p.Id);
-                Line(p.Disp, o, 6f, c.WithAlpha(0.08f));
-                Line(p.Disp, o, 1.5f, c.WithAlpha(0.35f));
-                PvShotAt(o, r * 0.5f);  // (the 3D view: a ball in the air, Views/Models/ReliefShots.cs)
-                Circle(o, r * 1.6f, c.WithAlpha(0.1f + 0.05f * pulse), 28);
-                Circle(o, r, c.WithAlpha(0.28f), 28);
-                for (int k = 0; k < 6; k++)
-                {
-                    V2 d = V2.FromAngle(t * 1.5f + k * MathX.Tau / 6f);
-                    Line(o + d * (r * 0.55f), o + d * (r * (1.05f + 0.15f * pulse)), 2f, c.WithAlpha(0.6f));
-                }
-                Circle(o, r * 0.45f + 1.5f * pulse, c, 16);
-                Circle(o, r * 0.22f, Rgba.White, 10);
-                PvFloor();
-            }
-        }
-
         /// Roar's ring.
         void DrawPlayerLinks(Player p, float t)
         {
@@ -1071,13 +1039,13 @@ namespace Arena
             if (!holoP) DrawLightIdle(p, t);  // the Lightbringer held at the ready (LightbringerLook.cs)
             if (!holoP) DrawLanceIdle(p, t);  // the Lance and shield held at the ready (LanceLook.cs)
             if (!holoP) DrawFrostLanceHeld(p, t);  // the Frost Lance held and swung, its chain pips (FrostLanceLook.cs)
-            DrawBulwarkHeld(p, t);  // the Bulwark Barrier round your front half, and its Ram pips (BulwarkBarrierLook.cs)
+            DrawBulwarkHeld(p, t);  // the Bulwark Barrier, and its Ram pips (BulwarkBarrierLook.cs)
             PvCardAgain(p.Disp, p.Def.BodyR);
             DrawMercyWard(p, t);  // a Lightbringer's ward on anyone (LightbringerLook.cs)
             PvReliefWeapon(p);
             if (!holoP) DrawCenser(p, t);  // the Censer held, swung and thrown (CenserLook.cs)
             if (!holoP) DrawBoneGuard(p, t);  // the Bone Guard's femur club held and swung (BoneGuardLook.cs)
-            if (!holoP) DrawHammerIdle(p, t);  // the Warhammer held at the ready (MeleeLooks.cs)
+            if (!holoP) DrawHammerIdle(p, t);  // the Warhammer (MeleeLooks.cs)
             PvCardAgain(p.Disp, p.Def.BodyR);
             DrawStunned(p, t);  // WardenLook.cs
             DrawRodSparks(p, t);  // Lightning Rod's arcs on the body (LightningRodLook.cs)

@@ -94,7 +94,7 @@ namespace Arena
             LobbyEntry mine;
             session.Lobby.TryGetValue(session.MyId, out mine);
             float classBest = mine != null ? profile.SurvivalBest(Arena.Profile.ClassKey(mine.Role, mine.Kit)) : 0f;
-            p.Focus = i => new ModeFocus { Eyebrow = "PRESSURE", ScopeL = "PRESSURE", ScopeR = profile.SurvivalBestTime > 0f ? "BEST " + Game.SurvClock(profile.SurvivalBestTime) : "NO RUNS YET",
+            p.Focus = i => new ModeFocus { ScopeL = "PRESSURE", ScopeR = profile.SurvivalBestTime > 0f ? "BEST " + Game.SurvClock(profile.SurvivalBestTime) : "NO RUNS YET",
                 Name = SurvRowTitle(all, i), Copy = i == 0 ? "From the first second: the basic enemies, singles topping the field up and a squad every 45 s."
                     : "Joins at " + Game.SurvClock(i * Survival.PhaseLength) + ": " + SurvOwn(all[i]) + " own enemies come in with the rest, and the pressure keeps climbing.",
                 RecVals = new[] { profile.SurvivalPlays.ToString(), ModeClock(profile.SurvivalBestTime), ModeClock(classBest), best > 0 ? best.ToString() : "-" },

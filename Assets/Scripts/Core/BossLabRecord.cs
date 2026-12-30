@@ -10,13 +10,12 @@ namespace Arena
         public float[] Hp, Dmg, Danger;  // by seat
     }
 
-    /// A spot on the heatmaps: where a seat stood, was hit (Amount, Source) or went down.
+    /// A spot on the heatmaps: where a seat stood, was hit (Amount) or went down.
     public struct LabMark
     {
         public int Seat;
         public V2 Pos;
         public float T, Amount;
-        public string Source;
     }
 
     /// Everything one Boss Lab fight recorded (BossLab.RecordStep, OnDamage).

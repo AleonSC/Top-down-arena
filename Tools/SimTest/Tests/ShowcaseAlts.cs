@@ -9,8 +9,8 @@ static partial class Program
     /// The Alts that hurt nobody by themselves: a stance, a guard, a mode, smoke, gas, honey, a heal or a shield. Every other one must land on a dummy.
     static readonly HashSet<WeaponId> NoHitAlts = new HashSet<WeaponId>
     {
-        WeaponId.TwinPistols, WeaponId.IceShards, WeaponId.HoneybeeStaff, WeaponId.Shuriken, WeaponId.DragonFangKunai, WeaponId.RiotRepeater, WeaponId.GrenadeLauncher,
-        WeaponId.BulwarkBarrier, WeaponId.FumaShuriken, WeaponId.Nodachi, WeaponId.BurstSmg, WeaponId.Lightbringer,
+        WeaponId.TwinPistols, WeaponId.IceShards, WeaponId.HoneybeeStaff, WeaponId.Shuriken, WeaponId.DragonFangKunai, WeaponId.GrenadeLauncher,
+        WeaponId.BulwarkBarrier, WeaponId.FumaShuriken, WeaponId.Nodachi, WeaponId.Lightbringer,
         WeaponId.TransfusionDarts, WeaponId.SanguineOrb,
     };
 

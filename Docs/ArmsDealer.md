@@ -22,7 +22,7 @@ Status: **all four steps built** (protocols 394-396; step 4 Nov 30, no wire chan
 1. (built) **Service cards.** `PieceCard.Shop`, `Market`, `Arms` (added at the end of the enum); each plays a tiny 4 x 4 room (`SurpriseShape.Tiny`)
    of `RoomKind.Shop` / `Vendor` / `Arms` (new, at the end), already open. Card art in `PiecesUi.cs`. Sources as shape cards: the
    1 in 4 wave drop and chest nodes can roll them, and the boss pick. Tests in suite `roomcards` (since removed; now suites `gridrooms` and `armsdealer`).
-   Built: `Expansion.ServiceCards`, `IsServiceCard`, `CardRoomKind`, `DropCard` (1 in `ServiceCardChance` 5); the tiny room gets the floating rooms' mark
+   Built: `Expansion.ServiceCards`, `IsServiceCard`, `CardRoomKind`, `DropCard` (since removed); the tiny room gets the floating rooms' mark
    (`RoomsLook.TinyService`, also mystery-door shops), the card a coin / plus / crosshair (`PiecesUi.DrawServiceIcon`). Preview `CARDROOM=arms`.
 2. (built) **Arms Dealer room.** `RoomKind.Arms`, `MysteryKind.Arms` (in the shop / Black Market slot of the door table), a stall look (`NodeLook.cs`),
    its screen: every weapon mod as a CRT card with its stacks and price, `ShopAction.BuyMod` (host checks gold, room, stack cap). Saves.
@@ -47,4 +47,4 @@ Each step bumps `Session.ProtocolVersion`.
 - Mod prices: **150 / 250 / 400 gold** for your 1st / 2nd / 3rd stack of a mod.
 - Pool weights for the boss pick: shapes 40, Box / Hall 15, service cards 20, Floor kits 15, Mini-boss 10; no duplicates in one offer.
 - Service cards in the wave drop and chests: 1 in 5 of shape-card rolls.
-- The Black Market sells no cards (its card shelf was retired Nov 18). The Arms Dealer card comes only from the usual sources (wave drops, chests, the boss card pick, mystery doors); the per-cycle guarantee was removed Nov 19. Heals and revives moved to the Medic (`Medic.cs`).
+- The Black Market sells no cards (its card shelf was retired Nov 18). The Arms Dealer card comes only from the usual sources (card picks, chests, the shop room, mystery doors; wave drops removed Dec 30); the per-cycle guarantee was removed Nov 19. Heals and revives moved to the Medic (`Medic.cs`).

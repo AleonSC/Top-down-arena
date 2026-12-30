@@ -2,8 +2,8 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Tank Soldier's Alt fires (Core/TankAlts.cs): Double Barrel's shells behind you and its blast, the Proximity Shell lobbed in and
-    /// lying armed (ZoneKind.ProximityShell), the Tear Gas canister and its cloud (ZoneKind.TearGas), and a ring under your own feet while the
+    /// The Tank Soldier's Alt fires (Core/TankAlts.cs): Double Barrel's shells behind you and its blast, the Land Mine gadget's shell lobbed in and
+    /// lying armed (ZoneKind.ProximityShell), the Gas Grenade gadget's canister and cloud (ZoneKind.GasGrenade), and a ring under your own feet while the
     /// shell or canister comes back.
     public partial class ArenaApp
     {
@@ -12,14 +12,14 @@ namespace Arena
         static readonly Rgba GasPale = new Rgba(0.92f, 0.9f, 0.7f), CanisterGrey = new Rgba(0.55f, 0.58f, 0.6f);
 
         /// Behind you: the Scattergun's three shock grenades as Tesla canisters, prongs pointing away (grey with a glowing coil and a spark between the prongs, lit when loaded, the next one filling ringed by its progress).
-        /// Under your own feet: the Proximity Shell's or Tear Gas's cooldown filling.
+        /// Under your own feet: Fire for Effect's or the Beanbag's cooldown filling.
         void DrawTankAltPips(Player p)
         {
             if (p.Downed)
                 return;
             if (p.Id == game.MyId)
             {
-                float cd = p.Weapon.Id == WeaponId.FlakCannon ? game.MineLocalCd / Game.MineCd : p.Weapon.Id == WeaponId.RiotRepeater ? game.GasLocalCd / Game.TearGasCd
+                float cd = p.Weapon.Id == WeaponId.FlakCannon ? game.FfeLocalCd / Game.FfeWait : p.Weapon.Id == WeaponId.RiotRepeater ? game.BagLocalCd / Game.BagCd
                     : p.Weapon.Id == WeaponId.BoneGuard ? game.BoneFuseLocalCd / Game.BoneFuseCd
                     : p.Weapon.Id == WeaponId.Nimbus ? game.StormLocalCd / Game.NimbusStormCd
                     : p.Weapon.Id == WeaponId.WindClash ? game.TempestLocalCd / Game.TempestCd
@@ -34,12 +34,13 @@ namespace Arena
                     : p.Weapon.Id == WeaponId.BearTotem ? game.BearRushLocalCd / Game.BearRushCd  // (the Bear Totem's Bear Rush: BearClaws.cs)
                     : Game.IsBall(p.Weapon.Id) ? game.BallLobLocalCd / Game.BallLobCd  // (the balls' Lob: BallLob.cs)
                     : p.Weapon.Id == WeaponId.FrostLance ? game.WinterfallLocalCd / Game.WfCd  // (the Frost Lance's Winterfall: Winterfall.cs)
+                    : p.Weapon.Id == WeaponId.Warhammer ? game.HamBatLeft / Game.HamBatCd  // (Batter Up: Warhammer.cs)
                     : p.Weapon.Id == WeaponId.SpiritChalk ? game.IgniteLocalCd / Game.ChalkIgniteCd
                     : p.Weapon.Id == WeaponId.ArcKnuckles ? game.ChainFistLocalCd / Game.KnuckleChainCd  // (the Arc Knuckles' Chain Fist: ArcKnucklesChain.cs)
                     : game.LateAltCd(p.Weapon.Id) > 0f ? game.LateAltCd(p.Weapon.Id) : 0f;  // (the late Alts: LateAlts.cs)  // (Wind Clash's Tempest: WindClash.cs)  // (the Nimbus's Eye of the Storm: Nimbus.cs)  // (the Bone Guard's Ossuary Fusion: BoneGuard.cs)
                 if (cd > 0f)
                 {
-                    Rgba col = Game.HasLateAlt(p.Weapon.Id) ? Game.LateAltColor(p.Weapon.Id) : p.Weapon.Id == WeaponId.WyvernStaff ? Game.WyvColor : p.Weapon.Id == WeaponId.BumbleRemote ? Game.BumbleGold : p.Weapon.Id == WeaponId.FlakCannon ? MineAmber : p.Weapon.Id == WeaponId.BoneGuard ? Game.BoneSoul : p.Weapon.Id == WeaponId.Nimbus ? Game.NimbusBoltColor : p.Weapon.Id == WeaponId.WindClash ? Game.WcColor : p.Weapon.Id == WeaponId.TwinTessen ? Game.TtWind : p.Weapon.Id == WeaponId.StaticShock ? Game.CannonViolet : p.Weapon.Id == WeaponId.HiveCenser ? Game.HiveGold : p.Weapon.Id == WeaponId.Ofuda ? Game.OfudaRed : p.Weapon.Id == WeaponId.AcupunctureNeedles ? Game.NeedleBlood : p.Weapon.Id == WeaponId.BloodBlast ? new Rgba(0.88f, 0.12f, 0.24f) : p.Weapon.Id == WeaponId.BearTotem ? Game.BearClawColor : p.Weapon.Id == WeaponId.FrostLance ? Game.FlColor : p.Weapon.Id == WeaponId.SpiritChalk ? new Rgba(1f, 0.55f, 0.15f) : p.Weapon.Id == WeaponId.ArcKnuckles ? Game.ArcBlue : Game.IsBall(p.Weapon.Id) ? Defs.BulletColor(Game.BallShotOf(p.Weapon.Id)) : GasPale;
+                    Rgba col = Game.HasLateAlt(p.Weapon.Id) ? Game.LateAltColor(p.Weapon.Id) : p.Weapon.Id == WeaponId.Warhammer ? Game.HamGold : p.Weapon.Id == WeaponId.WyvernStaff ? Game.WyvColor : p.Weapon.Id == WeaponId.BumbleRemote ? Game.BumbleGold : p.Weapon.Id == WeaponId.FlakCannon ? MineAmber : p.Weapon.Id == WeaponId.BoneGuard ? Game.BoneSoul : p.Weapon.Id == WeaponId.Nimbus ? Game.NimbusBoltColor : p.Weapon.Id == WeaponId.WindClash ? Game.WcColor : p.Weapon.Id == WeaponId.TwinTessen ? Game.TtWind : p.Weapon.Id == WeaponId.StaticShock ? Game.CannonViolet : p.Weapon.Id == WeaponId.HiveCenser ? Game.HiveGold : p.Weapon.Id == WeaponId.Ofuda ? Game.OfudaRed : p.Weapon.Id == WeaponId.AcupunctureNeedles ? Game.NeedleBlood : p.Weapon.Id == WeaponId.BloodBlast ? new Rgba(0.88f, 0.12f, 0.24f) : p.Weapon.Id == WeaponId.BearTotem ? Game.BearClawColor : p.Weapon.Id == WeaponId.FrostLance ? Game.FlColor : p.Weapon.Id == WeaponId.SpiritChalk ? new Rgba(1f, 0.55f, 0.15f) : p.Weapon.Id == WeaponId.ArcKnuckles ? Game.ArcBlue : Game.IsBall(p.Weapon.Id) ? Defs.BulletColor(Game.BallShotOf(p.Weapon.Id)) : p.Weapon.Id == WeaponId.RiotRepeater ? Defs.BulletColor(Defs.RubberBall) : GasPale;
                     IndRing(p.Disp, p.Def.BodyR + 7f, 2f, new Rgba(1f, 1f, 1f, 0.1f), 2f, col.WithAlpha(0.6f), 1f - cd, 28);
                 }
             }
@@ -145,17 +146,16 @@ namespace Arena
             Circle(z.Pos, 4f, blink ? MineAmber : MineAmber.Mix(MineSteel, 0.6f), 8);
         }
 
-        /// Tear Gas: the canister tumbling in, then a pale churning cloud, the canister still hissing in its middle.
-        void DrawTearGas(Zone z, float t, bool toxic = false)
+        /// A Gas Grenade (Core/Gadgets.cs): the canister tumbling in, then a purple churning cloud, the canister still hissing in its middle.
+        void DrawGasGrenade(Zone z, float t)
         {
-            Rgba GasPale = toxic ? ToxicPale : ArenaApp.GasPale;  // (a Gas Grenade's cloud: purple; Gadgets.cs)
             float age = z.Duration - z.T;
-            if (age < Game.TearGasFlight)
+            if (age < Game.GadgetGasFlight)
             {
-                float k = age / Game.TearGasFlight, lift;
+                float k = age / Game.GadgetGasFlight, lift;
                 V2 at = LobbedAt(z, k, out lift);
-                Arc(z.Pos, z.Radius, 2f, GasPale.WithAlpha(0.25f + 0.35f * k), 32);
-                Arc(z.Pos, z.Radius * (1f - k), 1.5f, GasPale.WithAlpha(0.5f), 32);
+                Arc(z.Pos, z.Radius, 2f, ToxicPale.WithAlpha(0.25f + 0.35f * k), 32);
+                Arc(z.Pos, z.Radius * (1f - k), 1.5f, ToxicPale.WithAlpha(0.5f), 32);
                 Circle(at, 4f, new Rgba(0f, 0f, 0f, 0.25f), 8);
                 EfZone(at);
                 EfStand(at, 3f);
@@ -164,35 +164,35 @@ namespace Arena
                 EfEnd();
                         return;
             }
-            float grow = Mathf.Clamp01((age - Game.TearGasFlight) / 0.45f), fade = Mathf.Clamp01(z.T / 0.8f);
+            float grow = Mathf.Clamp01((age - Game.GadgetGasFlight) / 0.45f), fade = Mathf.Clamp01(z.T / 0.8f);
             float r = z.Radius * (0.4f + 0.6f * grow);
-            Circle(z.Pos, r, GasPale.WithAlpha(0.13f * fade), 36);
+            Circle(z.Pos, r, ToxicPale.WithAlpha(0.13f * fade), 36);
             int puffs = fxOn ? 9 : 5;
             for (int k = 0; k < puffs; k++)  // puffs churning round, drifting up
             {
                 float a = t * (0.4f + 0.07f * k) * (k % 2 == 0 ? 1f : -1f) + k * 0.7f + z.Id, d = r * (0.2f + 0.07f * k);
                 V2 at = z.Pos + V2.FromAngle(a) * Mathf.Min(d, r * 0.62f) + new V2(0f, -3f * Mathf.Sin(t * 1.3f + k));
                 if (Ef3D)
-                    EfPuff(at, r * (0.16f + 0.05f * (k % 4)) + 3f * Mathf.Sin(t * 1.3f + k), r * (0.34f + 0.05f * Mathf.Sin(t * 2f + k)), GasPale.WithAlpha(0.26f * fade));
+                    EfPuff(at, r * (0.16f + 0.05f * (k % 4)) + 3f * Mathf.Sin(t * 1.3f + k), r * (0.34f + 0.05f * Mathf.Sin(t * 2f + k)), ToxicPale.WithAlpha(0.26f * fade));
                 else
-                    Circle(at, r * (0.32f + 0.05f * Mathf.Sin(t * 2f + k)), GasPale.WithAlpha(0.11f * fade), 18);
+                    Circle(at, r * (0.32f + 0.05f * Mathf.Sin(t * 2f + k)), ToxicPale.WithAlpha(0.11f * fade), 18);
             }
-            Arc(z.Pos, r, 1.5f, GasPale.WithAlpha(0.3f * fade), 40);
+            Arc(z.Pos, r, 1.5f, ToxicPale.WithAlpha(0.3f * fade), 40);
             // The canister: a small bounce as it lands, then spinning slowly on the ground as it vents from both ends.
-            float since = age - Game.TearGasFlight, hop = fxOn && since < 0.35f ? 10f * Mathf.Sin(since / 0.35f * MathX.Pi) : 0f;
+            float since = age - Game.GadgetGasFlight, hop = fxOn && since < 0.35f ? 10f * Mathf.Sin(since / 0.35f * MathX.Pi) : 0f;
             float spin = fxOn ? z.Aim + since * 2.2f / (1f + since * 0.4f) : 0f;
             V2 cn = z.Pos + new V2(0f, Ef3D ? 0f : -hop), ax = V2.FromAngle(spin) * 6f;
             Circle(z.Pos + new V2(1f, 2f), 5f, new Rgba(0f, 0f, 0f, 0.25f * fade), 8);
             EfZone(cn, 3.5f + hop);
             Line(cn - ax, cn + ax, 5f, CanisterGrey.WithAlpha(fade));
-            Line(cn + ax * 0.6f, cn + ax, 5.4f, (toxic ? new Rgba(0.72f, 0.42f, 1f, fade) : new Rgba(0.85f, 0.75f, 0.3f, fade)));  // the yellow band (a Gas Grenade's: purple)
+            Line(cn + ax * 0.6f, cn + ax, 5.4f, new Rgba(0.72f, 0.42f, 1f, fade));  // its purple band
             if (fxOn)
                 for (int end = -1; end <= 1; end += 2)  // a jet of gas out of each end
                     for (int k = 0; k < 4; k++)
                     {
                         float f = Mathf.Repeat(t * 2.2f + k / 4f + (end > 0 ? 0.125f : 0f), 1f);
                         V2 jet = cn + ax * end * (1f + 3.5f * f) + ax.Orthogonal() * (0.6f * f * Mathf.Sin(t * 9f + k));
-                        Circle(jet, 2f + 6f * f, (toxic ? ToxicPale : Rgba.White).WithAlpha(0.4f * (1f - f) * fade), 8);
+                        Circle(jet, 2f + 6f * f, ToxicPale.WithAlpha(0.4f * (1f - f) * fade), 8);
                     }
             EfEnd();
         }

@@ -33,7 +33,6 @@ namespace Arena
         public const float GuardTime = 2.4f, GuardSpin = MathX.Tau * 10f / GuardTime;  // the guard's discs: turns a second (rad/s)
         public const float GuardSpinUp = 0.2f;  // seconds the discs take to come up to speed (raising the guard, or back from the counter)
         public const float GuardX = 18f * S, GuardY = 12f * S;  // where each disc spins, in the aim's frame
-        public static float Reach => Handle + Link + Stick;
 
         /// A key from the mockup: u, the handle's angle, the hand (mockup units) and the body's lunge (added to the hand here).
         static Key K(float t, float th, float x, float y, float bx = 0f, byte e = 0) => new Key { T = t, X = (x + bx) * S, Y = y * S, Th = th };

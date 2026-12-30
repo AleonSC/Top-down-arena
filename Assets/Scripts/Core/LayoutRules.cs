@@ -561,6 +561,7 @@ namespace Arena
         {
             public float[] Cost;  // from each corner to the target
             public int[] Next;    // the corner to head for from there (-1: straight at the target)
+            public Ferry[] Ferry; // the floor that moves it rides to Next (null: walks), Ferries.cs
         }
 
         // GraphR: the body a line between corners must clear; NarrowR: a slimmer one (most walkers: radius 16 and under) that may also
@@ -996,6 +997,9 @@ namespace Arena
                 if (cost[j] != float.MaxValue)
                     HeapPush(heap, cost[j], j);
             }
+            var ferries = d.Ferries;  // (floors that move, Ferries.cs: less the retracting ones it's too slow for)
+            float pace = portals ? BotFerryPace : BridgeRun;
+            var rides = new Ferry[n];
             var last = (float[])cost.Clone();  // corners that see the target: the walk's last leg
             while (heap.Count > 0)
             {
@@ -1018,6 +1022,13 @@ namespace Arena
                         HeapPush(heap, c, i);
                     }
                 }
+                if (ferries != null)
+                    foreach (var f in ferries)
+                        if (f.B == k && f.Need <= pace && top.Key + f.Cost < cost[f.A])
+                        {
+                            cost[f.A] = top.Key + f.Cost;
+                            HeapPush(heap, cost[f.A], f.A);
+                        }
             }
             var next = new int[n];
             for (int i = 0; i < n; i++)
@@ -1044,8 +1055,16 @@ namespace Arena
                         next[i] = k;
                     }
                 }
+                if (ferries != null)
+                    foreach (var f in ferries)
+                        if (f.A == i && f.Need <= pace && done[f.B] && f.Cost + cost[f.B] < nb)
+                        {
+                            nb = f.Cost + cost[f.B];
+                            next[i] = f.B;
+                            rides[i] = f;
+                        }
             }
-            goalCost[key] = info = new GoalInfo { Cost = cost, Next = next };
+            goalCost[key] = info = new GoalInfo { Cost = cost, Next = next, Ferry = rides };
             return info;
         }
 
@@ -1086,7 +1105,7 @@ namespace Arena
         /// Which way a walking enemy heads for its target: straight at it, or, with a wall in the way, along the
         /// shortest route through the wall corners (as many as it takes). It sticks to the corner it chose for a
         /// moment so it doesn't dither.
-        V2 LayoutDir(Enemy e, V2 tpos, V2 dir) => SteerDir(e.Id, e.Pos, e.T, e.Radius * 0.8f + 3f, tpos, dir);
+        V2 LayoutDir(Enemy e, V2 tpos, V2 dir) => EnemyFerryDir(e, tpos, dir);  // (Ferries.cs: SteerDir, and floors that move)
 
         /// LayoutDir for anything that walks (an enemy, or a bot heading through the Rooms arena's doors: BotBrain.cs):
         /// key names its steering memory, now is its own clock, r how fat it is.

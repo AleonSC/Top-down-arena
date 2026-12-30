@@ -11,8 +11,8 @@ namespace Arena
             pendingSwings.Clear(); skewerRuns.Clear(); slams.Clear();
             hookRuns.Clear(); lanceRuns.Clear(); gauntlets.Clear(); boShoves.Clear(); cavalry.Clear(); volleys.Clear(); cannonBalls.Clear(); cannonCalls.Clear(); oaths.Clear();
             holyCrosses.Clear(); bladedRuns.Clear(); castRuns.Clear(); chainRuns.Clear(); airRuns.Clear();
-            hammerThrows.Clear(); hammerSlams.Clear(); hammerSlamCd.Clear(); shieldThrows.Clear(); bashShards.Clear();
-            ionTrails.Clear(); packBiters.Clear(); shocks.Clear(); rodCap.Clear(); splashSeen.Clear();
+            hammerThrows.Clear(); hammerSlams.Clear(); hammerSlamCd.Clear(); shieldThrows.Clear();
+            ammoKicks.Clear(); ionTrails.Clear(); packBiters.Clear(); shocks.Clear(); rodCap.Clear(); splashSeen.Clear();
             // Ninja
             stuckStars.Clear(); fangRuns.Clear(); katanaLater.Clear(); caltrops.Clear(); groves.Clear(); groveBleeds.Clear(); bells.Clear();
             // Hemomancer and Elementalist
@@ -21,7 +21,7 @@ namespace Arena
             ResetHive();  // HiveCenser.cs
             heartDrops.Clear(); hfHost.Clear();  // HeartFlail.cs
             // enemies and bosses
-            dives.Clear(); scytheCuts.Clear(); throwHits.Clear();
+            dives.Clear(); scytheCuts.Clear(); throwHits.Clear(); skipStops.Clear();
             steerMem.Clear();  // LayoutRules.cs: keyed by enemy id
             propRoutes.Clear();  // PropRoute.cs: keyed by enemy id
             ForgetRoutes();  // LayoutRules.cs: no steering on the last run's map while this one's graph builds
@@ -46,7 +46,7 @@ namespace Arena
             pendingBeams.Clear(); pendingGrasps.Clear(); VeinFades.Clear(); VeinLines.Clear();
             // Elementalist
             arcBalls.Clear(); boltShocks.Clear(); boulders.Clear(); crushFlings.Clear(); crushHolds.Clear(); falling.Clear(); flashFires.Clear();
-            frostFuses.Clear(); frostStrikes.Clear(); lancesHome.Clear(); phaseRunes.Clear(); spinCd.Clear(); staticSeen.Clear(); staticShockT.Clear();
+            frostFuses.Clear(); frostStrikes.Clear(); supernovas.Clear(); lancesHome.Clear(); phaseRunes.Clear(); spinCd.Clear(); staticSeen.Clear(); staticShockT.Clear();
             cwFirst.Clear(); cwSeenAt.Clear(); cwWiredT.Clear();
             // Arcanist
             arcHits.Clear(); arrayRuns.Clear(); graspRuns.Clear(); grEchoes.Clear(); guardSince.Clear(); prisms.Clear(); prismReady.Clear(); shardHome.Clear(); tethers.Clear();
@@ -74,14 +74,14 @@ namespace Arena
         void ResetLocalCooldowns()
         {
             arcLocalCd = ballLobCd = bearRushLocalCd = bloodletLocalCd = bloomLocalCd = boltLocalCd = boneFuseLocalCd = 0f;
-            bowCd = bumbleLocalCd = censerLocalCd = chainRodLocalCd = dumpLocalCd = fangLocalCd = flareLocalCd = 0f;
-            forkLocalCd = ftLocalTapCd = fumaSwitchLocalCd = gasLocalCd = glLocalCd = golLocalCd = hammerSlamLocalCd = 0f;
-            hamSwitchLocalCd = hiveLocalCd = hookLocalCd = igniteLocalCd = katanaDashLocalCd = knuckleChainLocalCd = lanceLocalCd = 0f;
-            laserLocalCd = mineLocalCd = neLocalCd = nodSwitchLocalCd = nunSwitchLocalCd = ofudaLocalCd = packLocalCd = 0f;
-            rallyLocalCd = ravLocalCd = reelCd = replantLocalCd = rivetLocalCd = sacrificeLocalCd = scatLocalCd = 0f;
-            scatterLocalCd = smgSwitchLocalCd = staffBeamLocalCd = starSwitchLocalCd = starThrowLocalCd = stormLocalCd = tempestLocalCd = 0f;
-            tideLocalCd = twinNadeLocalCd = vgSwitchLocalCd = wfLocalCd = whipLocalCd = wispNovaLocalCd = wyvLocalCd = 0f;
-            twinStepWait = lanceStepWait = -1f;  // no step still winding up (TwinBlades.cs, Lance.cs)
+            bagLocalCd = bagSeen = bowCd = bumbleLocalCd = censerLocalCd = chainRodLocalCd = dumpLocalCd = fangLocalCd = supernovaLocalCd = 0f;
+            forkLocalCd = ftLocalTapCd = fumaSwitchLocalCd = glLocalCd = golLocalCd = hammerSlamLocalCd = 0f;
+            hamBatLocalCd = hiveLocalCd = hookLocalCd = igniteLocalCd = katanaDashLocalCd = knuckleChainLocalCd = lanceLocalCd = 0f;
+            ffeLocalCd = neLocalCd = nodSwitchLocalCd = nunSwitchLocalCd = ofudaLocalCd = packLocalCd = pourLocalCd = 0f;
+            rallyLocalCd = ravLocalCd = replantLocalCd = rivetLocalCd = sacrificeLocalCd = scatLocalCd = 0f;
+            scatterLocalCd = staffBeamLocalCd = starSwitchLocalCd = starThrowLocalCd = stormLocalCd = tempestLocalCd = 0f;
+            tideLocalCd = twinLocalCd = vgSwitchLocalCd = wfLocalCd = whipLocalCd = wispNovaLocalCd = wyvLocalCd = 0f;
+            twinStepWait = lanceStepWait = dbU = dbBothT = magLocalT = pourT = -1f;  // no step still winding up (TwinBlades.cs, Lance.cs)
         }
     }
 }

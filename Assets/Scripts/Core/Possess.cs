@@ -48,7 +48,6 @@ namespace Arena
             }
             castHits++;
             p.PsUp = true;
-            p.PsMastered = castMastered;
             p.PsT = ShowcaseMode ? PsShowcase : (castMastered ? PsTimeMastered : PsTime) + p.Stats.PsBonusTime;  // (Deep Possession: longer)  // (the loadout preview: short, so its 3.5 s loop shows the snap-back and casts again)
             p.PsEnemy = e.Id;
             p.PsBody = p.Pos;

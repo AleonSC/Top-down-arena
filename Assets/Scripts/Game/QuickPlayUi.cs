@@ -60,7 +60,7 @@ namespace Arena
             p.ListCap = met.Count + " of " + bosses.Length + " met";
             p.Default = met.Count > 0 ? met[(int)((t - modeRollHeld) / 2.5f) % met.Count] : 0;
             p.Focus = i => new ModeFocus {
-                Eyebrow = "BOSS DRAW", ScopeL = "BOSS DRAW", ScopeR = met.Count.ToString("00") + " / " + bosses.Length.ToString("00") + " MET",
+                ScopeL = "BOSS DRAW", ScopeR = met.Count.ToString("00") + " / " + bosses.Length.ToString("00") + " MET",
                 Unknown = !p.Rows[i].Known, Model = bosses[i], Name = p.Rows[i].Known ? BossName(bosses[i]).ToUpperInvariant() : "???",
                 Copy = p.Rows[i].Known ? BossBlurb(bosses[i]) : "Unknown boss: beat it in a run to learn more.",
                 RecVals = new[] { profile.QuickPlays.ToString(), profile.QuickWins.ToString(), profile.QuickBestWave > 0 ? profile.QuickBestWave.ToString() : "-", profile.QuickBosses.ToString() },

@@ -252,7 +252,7 @@ namespace Arena
                 {
                     V2 at = p.Pos + FumaPose(p, p.FumaClock, i, n);
                     int before = Bullets.Count;
-                    CutBulletsInCircle(at, FumaStarR, false);  // a blade: it slices small enemy bullets out of the air (Knight.cs)
+                    CutBulletsInCircle(at, FumaStarR);  // a blade: it slices small enemy bullets out of the air (Knight.cs)
                     if (Bullets.Count < before)
                         BroadcastFx(FxKind.Spark, at, FumaHot, 10f, 0.15f, Sfx.None);
                     bool moving = p.FumaMove != 0 && (i == 0 || p.FumaMove == 3);

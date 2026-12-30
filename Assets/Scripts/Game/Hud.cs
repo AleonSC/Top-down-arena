@@ -292,8 +292,6 @@ namespace Arena
             if (!tabHeld && game.Running)
                 DrawRuinHud();  // Sigil of Ruin's stored damage over each mark (SigilOfRuinLook.cs)
             if (!tabHeld && game.Running)
-                DrawSmgModeName();  // the Burst SMG's fire mode, just switched (SmgModeLook.cs)
-            if (!tabHeld && game.Running)
                 DrawVectorGainHud();  // "+10 VECTORS" over you and the shards into the chip (VectorGainLook.cs)
             if (!tabHeld && game.Running)
                 DrawOverchargeHud();

@@ -2,31 +2,29 @@ namespace Arena
 {
     /// Every weapon Alt id: the kind byte of Msg.WeaponDash (LocalWeaponDash / HostWeaponDash, Ninja.cs). This is the one
     /// registry of taken numbers. The values go over the network, so never renumber one; a new Alt takes the next free
-    /// number (43 is free: it was the Strider; the next new one is 102). The "classes" sim test (WeaponAltIdsTest,
+    /// number (10, 23 and 43 are free: they were the Kusarigama's whirl, Tear Gas and the Strider; the next new one is 105). The "classes" sim test (WeaponAltIdsTest,
     /// Tools/SimTest/Tests/Classes.cs) fails on a repeated value.
     public static class WeaponAlt
     {
-        public const byte WhirlOn = 1;            // Kusarigama: whirl on
+        public const byte Dragnet = 1;            // Kusarigama: Dragnet
         public const byte Strike = 2;             // Twin Blades / Greatsword: Twin Fang, Skewer and Hurl
         public const byte Blink = 3;              // Kunai: blink to the mark
         public const byte Recall = 4;             // Shuriken: the stars come back
         public const byte KatanaDash = 5;         // Katana: the Hayate dash
         public const byte Shove = 6;              // Bo Staff: shove
         public const byte Beam = 7;               // Quarterstaff: the Lighthouse
-        public const byte WhirlOff = 10;          // Kusarigama: whirl off
         public const byte HammerSlam = 11;        // Storm Hammer: slam
         public const byte Lance = 12;             // Lightbringer: lance
         public const byte Cast = 13;              // Censer: cast
         public const byte Hook = 14;              // Lance: hook
-        public const byte Nade = 15;              // Twin Rifle: grenade
+        public const byte Blowback = 15;          // Twin Rifle: Blowback
         public const byte Flourish = 16;          // Rapier: Flourish
         public const byte RapierOn = 17;          // Rapier: Riposte on
         public const byte RapierOff = 18;         // Rapier: Riposte off
         public const byte PullOn = 19;            // Repulsion / Blood Lash: pull on
         public const byte PullOff = 20;           // Repulsion / Blood Lash: pull off
         public const byte Double = 21;            // tank Alt (TankAlts.cs)
-        public const byte Mine = 22;              // tank Alt (TankAlts.cs)
-        public const byte Gas = 23;               // tank Alt (TankAlts.cs)
+        public const byte Effect = 22;            // the Flak Cannon's Fire for Effect (FlakCannon.cs)
         public const byte FumaStance = 24;        // Fuma Shuriken: stance switch
         public const byte ChainFist = 25;         // Arc Knuckles: Chain Fist
         public const byte Lock = 26;              // Twin Rifle Auto: lock
@@ -37,7 +35,7 @@ namespace Arena
         public const byte Pack = 31;              // Wolf Pack
         public const byte Fork = 32;              // Arc Lock: fork
         public const byte Storm = 33;             // Nimbus: Eye of the Storm
-        public const byte Drum = 34;              // Grenade Launcher: smoke
+        public const byte DangerClose = 34;       // Grenade Launcher: Danger Close
         public const byte HoneyOn = 35;           // Honeybee Staff: on
         public const byte HoneyOff = 36;          // Honeybee Staff: off
         public const byte NunGuard = 37;          // Nunchaku: guard
@@ -52,7 +50,7 @@ namespace Arena
         public const byte Ignite = 47;            // Chalk: ignite
         public const byte NodStance = 48;         // Nodachi: stance
         public const byte WyvernSlam = 49;        // Wyvern Staff: slam
-        public const byte Laser = 50;             // Twin Pistols: laser
+        public const byte Downpour = 50;          // Twin Pistols: Downpour
         public const byte VgStance = 51;          // Vowguard: stance
         public const byte ShardOn = 52;           // Arcanist: Shard Guard on
         public const byte ShardOff = 53;          // Arcanist: Shard Guard off
@@ -75,7 +73,7 @@ namespace Arena
         public const byte Clot = 70;              // Blood Golem: Hurl Clot (BloodGolem.cs)
         public const byte HeartThrow = 71;        // Heart Flail: Open Heart
         public const byte GlyphSwap = 72;         // Glyph Stylus: switch the Harm and Mend glyphs (GlyphStylus.cs)
-        public const byte HamStance = 73;         // Warhammer: Slam to Swing stance and back (HammerSwing.cs)
+        public const byte HamBatter = 73;         // Warhammer: Batter Up (Warhammer.cs)
         public const byte Hemorrhage = 74;        // Implosion: Hemorrhage (Implosion.cs)
         public const byte RivetFan = 75;          // Rivet Gun: Rivet Fan (RivetGun.cs)
         public const byte BallLob = 76;           // Fireball, Waterball, Earthball: the Lob (BallLob.cs)
@@ -87,8 +85,8 @@ namespace Arena
         public const byte GrimoireHold = 82;      // Grimoire: hold the open page, or let it go (Grimoire.cs)
         public const byte BearRush = 83;          // Bear Totem: Bear Rush (BearClaws.cs)
         public const byte Grapple = 84;           // the Grapple card, on the Dodge key (Grapple.cs)
-        public const byte SmgMode = 85;           // Burst SMG: switch between automatic and burst fire (BurstSmg.cs)
-        public const byte Flare = 86;             // Radiant Orb: Flare (SoldierElementAlts.cs)
+        public const byte MagDump = 85;           // Burst SMG: Mag Dump (MagDump.cs)
+        public const byte Supernova = 86;         // Radiant Orb: Supernova (Supernova.cs)
         public const byte StormRod = 87;          // Chain Light: Storm Rod (SoldierElementAlts.cs)
         public const byte Rally = 88;             // Golem Staff: Rally (SummonerAlts.cs)
         public const byte Bloom = 89;             // Sprite Staff: Bloom (SummonerAlts.cs)
@@ -105,5 +103,7 @@ namespace Arena
         public const byte Triage = 100;           // Stasis Gun: Triage (NinjaEngineerAlts.cs)
         public const byte Overdrive = 101;        // Vector Blade: Overdrive (NinjaEngineerAlts.cs)
         public const byte GrappleLet = 102;       // the Grapple card: the Dodge key let go, ending the swing (Grapple.cs)
+        public const byte Snap = 103;             // Double Barrel: Fire pressed right as it snaps shut (DoubleBarrel.cs)
+        public const byte Beanbag = 104;          // Riot Repeater: Beanbag (RiotRepeater.cs)
     }
 }

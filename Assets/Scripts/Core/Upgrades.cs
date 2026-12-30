@@ -341,7 +341,7 @@ namespace Arena
         public float HealthCostMult = 1f;                                  // Hemomancer: Bloodthirst (health paid for abilities)
         // Knight weapon cards (Weapons; Docs/UpgradePools.md step 7)
         public float HammerAreaMult = 1f, HammerStunBonus;                 // Warhammer: Quake Hammer
-        public float BbRamMult = 1f, BbBashMult = 1f;                     // Bulwark Barrier: Iron Boss
+        public float BbRamMult = 1f, BbBlastMult = 1f;                     // Bulwark Barrier: Iron Boss
         public float BreachKnockMult = 1f, ImpactMult = 1f;                // Lance: Breacher
         public float HalberdReachMult = 1f, HalberdSweepBonus;             // Halberd: Long Haft (sweep bonus in radians, each side)
         public float StaffHealBonus, StaffGainMult = 1f;                  // Quarterstaff: Pilgrim's Staff
@@ -352,7 +352,7 @@ namespace Arena
         public int SkewerBonus; public float TempoHoldBonus;               // Rapier: Duelist's Edge
         public float KnuckleChainMult = 1f, KnuckleStunBonus;               // Arc Knuckles: Live Wire
         // Ninja weapon cards (Docs/UpgradePools.md step 8)
-        public float KusariReachMult = 1f, KusariStunBonus;                // Kusarigama: Heavy Weight
+        public float KusariSlamMult = 1f, KusariStunBonus;                 // Kusarigama: Heavy Weight
         public float BoKnockMult = 1f, BoSpinDmgMult = 1f;                 // Bo Staff: Iron Bo
         public float FumaLoopMult = 1f, FumaOrbitMult = 1f;                // Fuma Shuriken: Long Loop
         public float DoseMult = 1f;                                        // Acupuncture Needles: Potent Dose (needle healing and bleed)
@@ -391,18 +391,18 @@ namespace Arena
         public int ImpExtra; public float ImpRateMult = 1f;                // Imp Caller: Imp Horde
         // Soldier weapon cards (Docs/UpgradePools.md step 11)
         public float PointBlankReachMult = 1f, ScatterShoveMult = 1f;      // Scattergun: Point Blank
-        public float FlakBurstMult = 1f, MineCdCut;                        // Flak Cannon: Wide Burst
-        public float SuppressMult = 1f, TearGasMult = 1f;                  // Riot Repeater: Crowd Control
+        public float FlakBurstMult = 1f, FfeCdCut;                         // Flak Cannon: Wide Burst
+        public float SuppressMult = 1f; public int RubberBounceBonus;  // Riot Repeater: Crowd Control
         public float UndertowGainMult = 1f, ShedHealMult = 1f;             // Repulsion Cannon: Undertow Pump
         public float RevolverCockMult = 1f, RevolverShotBonus;             // Revolver: Hot Lead (a faster hammer, a harder shot)
         public float BowDrawMult = 1f; public int BowPierceBonus;          // Mender's Bow: Steady Draw
-        public int TwinMagBonus; public float TwinReloadMult = 1f;         // Twin Rifle: Kill Zone (a bigger magazine, a shorter reload)
+        public int TwinBurstBonus; public float TwinReloadMult = 1f;       // Twin Rifle: Kill Zone (more bursts to a magazine, a shorter reload)
         public float CrossZoneMult = 1f, CrossBonus;                       // Twin Rifle Auto: Kill Zone
         public float RailTrailBonus, RailBurnMult = 1f;                    // Railgun: Supercharge
-        public int SmgBurstBonus; public float SmgAutoMult = 1f;           // Burst SMG: Redline (rounds a burst, automatic's fire interval)
+        public int SmgBurstBonus; public float SmgPaceMult = 1f;           // Burst SMG: Redline (rounds a burst, the string's gaps and pauses)
         public float DbReloadMult = 1f, DbFullMult = 1f;                   // Double Barrel: Quick Loader
         public int GlDrumBonus;                                             // Grenade Launcher: Heavy Drum (HE rounds a drum)
-        public float GlCloudMult = 1f;                                      // Grenade Launcher: Heavy Drum (smoke cloud size)
+        public float GlRainMult = 1f;                                       // Grenade Launcher: Heavy Drum (Danger Close's size)
         // Elementalist weapon cards (Docs/UpgradePools.md step 12)
         public float FlameReachMult = 1f, FlameBurnMult = 1f;              // Flamethrower: Napalm
         public float IceReachMult = 1f, IceFreezeBonus;                    // Frost Lance: Glacier (reach, seconds more a freeze lasts)
@@ -522,7 +522,6 @@ namespace Arena
         public int MaxStacks = 99;
         public Role? Role;                          // only offered to this role
         public AbilityId Grants = AbilityId.None;   // very rare: a new 2nd, 3rd or 4th ability
-        public bool NeedsExtraAbility;              // only offered once you have a 2nd–4th ability
         public AbilityId RequiresAbility = AbilityId.None;  // only offered if you have this ability (on any key)
         public WeaponId[] Weapons;                  // only offered if your weapon is one of these (Docs/UpgradePools.md step 3)
         public Kit? Kit;                            // only offered to this class (a Wildcard: any class its gear comes from)
@@ -1112,8 +1111,6 @@ namespace Arena
                     grants++;
             int own = role == Role.Wildcard ? 1 : 0;  // a Wildcard ability already sits on one of the 2nd–4th ability slots
             if (u.Grants != AbilityId.None && grants + own >= CardAbilitySlots)
-                return false;
-            if (u.NeedsExtraAbility && grants + own == 0)
                 return false;
             return true;
         }

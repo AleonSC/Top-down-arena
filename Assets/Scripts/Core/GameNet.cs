@@ -30,7 +30,7 @@ namespace Arena
             if (!pos.IsFinite || !aimAt.IsFinite || !Finite(aim) || !Finite(draw) || !Finite(release))
                 return;  // a broken or tampered message: NaN or infinity would spread through the host's game and every snapshot
             p.DrawT = draw;
-            if (release > 0f && ChargesNow(p))
+            if (release > 0f && ChargeWeapon(p.Weapon.Id))
             {
                 p.BowRelease = Math.Min(10f, release);  // the shooter timed it; one release per message
                 p.BowFocus = focus;                     // and saw the Focus bar (BowFocus.cs)
@@ -490,7 +490,7 @@ namespace Arena
                     Effects[Effects.Count - 1].Pos2 = pos2;
                     Sounds.Add(sound);
                     if (kind == FxKind.PerfectParry && color.A > 0.75f)
-                        StartWorldSlow();  // the host's world slowed: this one's shots slow with it (Parry.cs)
+                        worldSlowSoon = true;  // the host's world slowed: this one's shots slow with it (Parry.cs)
                     if (kind == FxKind.PerfectDodge && (int)pos2.X == MyId && Me != null)
                         RewardDodge(Me);  // PerfectDodge.cs
                     break;
@@ -751,6 +751,7 @@ namespace Arena
             if (!s.Reading)
                 p.BarrierFrac = p.BarrierMax > 0f ? p.BarrierHp / p.BarrierMax : 1f;  // the host draws from this too
             s.Float(ref p.BarrierFrac);
+            s.Float(ref p.BarrierHeat);
             s.Float(ref p.InvulnT);
             float phase = p.PhaseShiftT;
             s.Float(ref phase);  // Phase Shift (MoveSwaps.cs)
@@ -851,7 +852,7 @@ namespace Arena
             SyncKusarigama(s, p);  // Kusarigama.cs
             s.Byte(ref p.StarStance);  // the Shuriken's Great Star stance (GreatStar.cs)
             SyncFumaOrbit(s, p);  // FumaOrbit.cs
-            SyncBurstSmg(s, p);  // BurstSmg.cs
+            SyncBurstSmg(s, p);  // BurstSmg.cs, MagDump.cs
             SyncTwinRifle(s, p);  // TwinRifle.cs
             s.Int(ref p.PreyId);
             s.Byte(ref p.PackKills);
@@ -867,11 +868,13 @@ namespace Arena
             byte relic = (byte)p.Relic;
             s.Byte(ref relic);          // the relic slot (Relics.cs)
             if (s.Reading && (RelicId)relic != p.Relic) { p.Relic = (RelicId)relic; Recalc(p); } else p.Relic = (RelicId)relic;  // (a faction relic changes stats)
-            SyncTwinGrenades(s, p);  // TwinGrenades.cs
+            SyncBlowback(s, p);  // TwinBlowback.cs
             SyncTwinAuto(s, p);  // TwinAuto.cs
             SyncTwinFang(s, p);  // TwinBlades.cs
             SyncOutOfAmmo(s, p);  // OutOfAmmo.cs
-            SyncScattergun(s, p);  // TankAlts.cs
+            SyncScattergun(s, p);  // Scattergun.cs
+            s.Float(ref p.BagT);        // the Riot Repeater's Beanbag (RiotRepeater.cs)
+            s.Float(ref p.FfeT);        // the Flak Cannon's Fire for Effect (FlakCannon.cs)
             SyncRepulsion(s, p);  // Repulsion.cs
             s.Byte(ref p.RailHeat);     // the Railgun's heat (RailBeam.cs)
             s.Byte(ref p.Embers);       // the Censer's Embers (Censer.cs)
@@ -896,8 +899,6 @@ namespace Arena
             s.Byte(ref p.StunShots);
             s.Byte(ref p.PactRez);
             s.Vec(ref p.LightPos);
-            s.Bool(ref p.RadiantOn);
-            s.Vec(ref p.RadiantPos);
             SyncDoubleBarrel(s, p);  // DoubleBarrel.cs
             SyncGrenadeLauncher(s, p);  // GrenadeLauncher.cs
             SyncWindClash(s, p);  // WindClash.cs
@@ -909,7 +910,6 @@ namespace Arena
             s.Float(ref p.Cinder);  // the Wyvern Staff (WyvernStaff.cs)
             SyncNunchaku(s, p);  // Nunchaku.cs
             SyncNodachi(s, p);  // Nodachi.cs
-            SyncHammerSwing(s, p);  // the Warhammer's stance (HammerSwing.cs)
             SyncVowguard(s, p);  // Vowguard.cs
             SyncTwinPistols(s, p);  // TwinPistols.cs
             SyncStaticShock(s, p);  // StaticShock.cs

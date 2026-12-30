@@ -340,7 +340,11 @@ The lobby fits about 8 class cards in a row before they get too small.
 - **The Greatsword in the 3D view:** `Tools/Preview/great.sh <out> [<every>]`: the chain, Skewer and Hurl and a parry mid-chain, through the real game, as videos (`SHEET=6`: sheets too; `GREATONLY="chain skewer"`: only those; needs what `gpu.py` needs).
 - **The Katana's 3D moves:** `Tools/Preview/katana.sh <out> [<every>[,<from>,<to>]]`: the combo, the parry cancel and the dash on three grunts as a video and a sheet (`ONLYSHEET=1` for
   the sheet alone, `KATANAZOOM`, `CROP`; it lists the rest).
-- **The Ninja's 3D moves:** `Tools/Preview/ninja.sh <every> <name>=<show> ...` (`stand: run: dodge: move:` a role, `fire: alt:` a weapon, `cast:` an ability): each played in the real game, as a video and a sheet (`NJZOOM`, `NJAIM`, `NJAT`, `NJSEAT=mate`, `CROP`). `NJKIT=Knight`: the same for the Knight (`Docs/KnightMoves3D.md`), or any class; `NJFOLLOW=1`: the camera goes with it.
+- **The Ninja's 3D moves:** `Tools/Preview/ninja.sh <every> <name>=<show> ...` (`stand: run: dodge: move:` a role, `fire: alt:` a weapon, `cast:` an ability): each played in the real game, as a video and a sheet (`NJZOOM`, `NJAIM`, `NJAT`, `NJSEAT=mate`, `CROP`). `NJKIT=Knight`: the same for the Knight (`Docs/KnightMoves3D.md`), or any class; `NJFOLLOW=1`: the camera goes with it; `NJSPOTS="90,0;166,-22"`: grunts there (px from you), `NJFREE=1`: they stay where they're knocked.
+- **How a clip shakes:** `ninja.sh` shows the game's own shake and hit-stop (`NJSTILL=1`: a still camera); `NJFEEL=1` also writes `out/nj-<name>.feel`, a line a frame: the hit-stop left and
+  how far the picture is off. A mock clip for a new move must shake through `ClipFeel.cs` (`ClipBlow`, `Recoil`) and use the numbers the game will, not a camera shake of its own, or the game won't feel like the clip that was picked.
+- **Enemy shots in a `ninja.sh` clip:** `NJSHOTS="<from>-<to>/<every>"` fires one at the player from ahead every so many frames (the Bulwark Barrier's Brace: `NJKIT=Knight NJSHOTS="10-70/5" NJKEYS="alt 6-76" ./ninja.sh 1,0,150 rep=alt:BulwarkBarrier`).
+- **The Barrier's rework mockups:** `Tools/Preview/barriermock.sh <every>[,<from>,<to>] <id> ...` (`today payback toss ball lockup spread`): each as a video and a sheet; only Payback is in the game (`Docs/BarrierRework.md`).
 - **The Arc Knuckles' 3D moves:** `Tools/Preview/knuckles.sh <every> <show> ...` (`combo chain air heavy counter hang`): each played in the real game, as a video and a sheet (`ONLYSHEET=1`, `KNZOOM`, `KNAIM`, `KNAT`, `CROP`).
 - **The Elementalist's casting in the 3D view:** `Tools/Preview/cast.sh <out> <WeaponId>[:tap|:alt|:althold] a:<AbilityId> ...`: each close up through the real game, a sheet each (`CASTEVERY=2`: a video too; `CASTZOOM`, `CASTAIM`, `CASTWALK=1`,
   `REDUCED=1`; needs what `gpu.py` needs). `CASTSTAT=1` measures how far the hands and body go instead (`ShotCast.cs`).
@@ -442,7 +446,7 @@ The lobby fits about 8 class cards in a row before they get too small.
   Hammers in flight and an electrified enemy arcing), `BOULDER=<draw secs>` (the Golem Staff charging, with its
   landing marker, and boulders in flight), `WYVERN=<s>` (the Wyvern Staff hovering, then breathing; `WYALT=1` the slam), `WEAPONS5=1` (Fuma
   Shuriken, Chain Light, Sanguine Orb coating, Fireballs and Arc Lightning in one scene), `HEMO=1` (enemies with 1-4
-  bleed stacks), `NEEDLESWARM=<s held>` (`NSALT=<s>`: the Needle Swarm's tendrils, wraps and Alt fan), `HOOK=whirl` or `HOOK=<0..0.65 s into the throw>` (a Kusarigama's whirl, or its thrown weight). Env flags: `KNIGHT=<weapon>`,
+  bleed stacks), `NEEDLESWARM=<s held>` (`NSALT=<s>`: the Needle Swarm's tendrils, wraps and Alt fan), `HOOK=<piece 1 to 6>,<s into it>` (a Kusarigama's string, 6: its Dragnet). Env flags: `KNIGHT=<weapon>`,
   `POSE=1`, `THRUST=<0..1>`, `BOW=<draw>`, `MASTERY=1`, `KIT=n` with mode `kitgrid` (every role and weapon of a class,
   drawn big), `NINJA=<weapon>` / `BLOOD=<weapon>` (like `KNIGHT=`), `MOUSE=x,y`, `AIMLINE=<px>` (mouse that far from
   you, with the aim line), `SOLO=1`, `INFO=1` (open the lobby's "!" connection popup), `BG=n` (also in `hud`: the

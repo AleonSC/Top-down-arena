@@ -4,8 +4,8 @@ namespace Arena
     ///   TankDouble     Double Barrel: both barrels a hair apart, a deep shove of air, then the gun breaking open (a clack),
     ///                  the spent shells tinkling out, and snapping shut.
     ///   TankShellLoad  a shell thumbed into the breech: a short slide and a click.
-    ///   TankMineLaunch the Proximity Shell leaving the cannon: a hollow mortar thoomp and a short rising whistle.
-    ///   TankMineArm    it lands (a heavy clunk of steel on the floor), then two quick beeps: armed.
+    ///   TankMineLaunch the Flak Cannon's Fire for Effect, a shell going up: a hollow mortar thoomp and a short rising whistle.
+    ///   TankMineArm    a Land Mine lands (a heavy clunk of steel on the floor), then two quick beeps: armed.
     ///   TankMineBurst  it goes off: a sharp crack and shrapnel rattling out (on top of the flak burst's own boom).
     ///   TankGasLaunch  the canister popped from the launcher: a hollow thunk with a tube ring.
     ///   TankGasHiss    the canister clattering down, then the long hiss of the gas venting.
@@ -39,7 +39,7 @@ namespace Arena
                 Tone(0.07f, S, 1200f, 2400f, 0.06f, noise: 0.9f, lowpass: 0.55f, attack: 0.01f, decay: 2f),
                 Delay(Tone(0.03f, Osc.Square, 2200f, 1600f, 0.07f, lowpass: 0.6f, decay: 3f), 0.06f),
                 Delay(Tone(0.04f, S, 300f, 200f, 0.06f, lowpass: 0.4f, decay: 3f), 0.06f)), 0.3f), 0.1f);
-            // The Proximity Shell fired: a mortar's hollow thoomp, a puff, and a short whistle as it climbs.
+            // Fire for Effect: a mortar's hollow thoomp, a puff, and a short whistle as it climbs.
             Set(Sfx.TankMineLaunch, Finish(Room(Mix(
                 Tone(0.3f, S, 140f, 55f, 0.5f, noise: 0.15f, lowpass: 0.3f, decay: 2.2f),
                 Tone(0.1f, S, 600f, 300f, 0.15f, noise: 1f, lowpass: 0.4f, decay: 3f),
@@ -55,7 +55,7 @@ namespace Arena
                 Tone(0.05f, S, 3000f, 900f, 0.3f, noise: 1f, lowpass: 0.95f, attack: 0.001f, decay: 3.5f),
                 Delay(Crackle(0.35f, 14), 0.02f),
                 Tone(0.25f, S, 110f, 45f, 0.3f, lowpass: 0.25f, decay: 2.5f)), 0.7f), 0.1f);
-            // Tear Gas fired: the launcher's hollow thunk and the tube ringing.
+            // A gas canister fired (the Gas Grenade, the Grenade Launcher's smoke): the launcher's hollow thunk and the tube ringing.
             Set(Sfx.TankGasLaunch, Finish(Mix(
                 Tone(0.16f, S, 240f, 110f, 0.35f, noise: 0.25f, lowpass: 0.35f, decay: 2.5f),
                 Tone(0.05f, S, 900f, 400f, 0.12f, noise: 1f, lowpass: 0.5f, decay: 3f),

@@ -73,8 +73,8 @@ namespace Arena
             glAlpha = keep;
         }
 
-        /// How opaque a shot is drawn: 1 for yours and the enemies', the Settings > Gameplay "Teammate shots" value for another player's.
-        float TeammateShotAlpha(Bullet b) => mateShotAlpha < 1f && b.Owner != game.MyId && !Defs.IsEnemyShot(b.Kind) && game.Players.ContainsKey(b.Owner) ? mateShotAlpha : 1f;
+        /// How opaque a shot is drawn: 1 for yours and the enemies', the Settings > Gameplay "Teammate shots" value for another player's; the lobby preview's enemies' are faint (FoeShotLook.cs).
+        float TeammateShotAlpha(Bullet b) => foeQuiet && Defs.IsEnemyShot(b.Kind) ? FoeQuietShot : mateShotAlpha < 1f && b.Owner != game.MyId && !Defs.IsEnemyShot(b.Kind) && game.Players.ContainsKey(b.Owner) ? mateShotAlpha : 1f;
 
         void DrawSmallShotLook(Bullet b, float t)
         {
@@ -126,9 +126,9 @@ namespace Arena
             foreach (var look in KitLooks)  // a class's own shots (KitLook.Shot in ClassLooks.cs: the Ninja's, the Hemomancer's)
                 if (look.Shot != null && look.Shot(this, b, c, t))
                     return;
-            if (b.Kind == Defs.SteelShard)
+            if (b.Kind == Defs.RepulsedShot)
             {
-                DrawSteelShardShot(b);  // KnightDpsLook.cs
+                DrawRepulsedShot(b);  // BulwarkBarrierLook.cs
                 return;
             }
             if (b.Kind == Defs.HammerShot)
@@ -451,54 +451,6 @@ namespace Arena
                     d0 = d1; w0 = w1; c0 = c1;
                 }
             }
-        }
-
-        /// The Warhammer's charge: a ring filling round you (gold when full) and, in front, the circle it will slam: always the
-        /// same size, a faint outline with a glowing ring growing inside it as the charge builds.
-        void DrawHammerCharge(Player p, bool mine, float t)
-        {
-            float c = game.BowCharge(p, p.DrawT);
-            bool full = c >= 1f;
-            DrawHammerRaised(p, c);  // raised over the shoulder, with Visual effects on (MeleeLooks.cs)
-            var gold = Rgba.Gold;
-            PvFloor();
-            float r = p.Def.BodyR + 11f + (Ef3D && fxOn && c > 0.2f ? Mathf.Sin(t * 70f) * 0.8f * c : 0f);
-            if (Ef3D)
-                IndRing(p.Disp, r, 2.5f, new Rgba(1f, 1f, 1f, 0.12f), full ? 4f : 2.5f, (full ? gold : p.Def.Color).WithAlpha(full ? 0.75f + 0.25f * Mathf.Sin(t * 20f) : 0.85f), Mathf.Max(0.02f, c), 32);
-            else
-            {
-                Arc(p.Disp, r, 2.5f, new Rgba(1f, 1f, 1f, 0.12f), 32);
-                Arc(p.Disp, r + (fxOn && c > 0.2f ? Mathf.Sin(t * 70f) * 1.2f * c : 0f), full ? 4f : 2.5f, (full ? gold : p.Def.Color).WithAlpha(full ? 0.75f + 0.25f * Mathf.Sin(t * 20f) : 0.85f), 32, -MathX.Pi / 2f, MathX.Tau * Mathf.Max(0.02f, c));  // (Quake: the ring trembles as it fills)
-            }
-            // Where the slam will land: always the same circle. A faint outline marks the area; the charge grows an
-            // inner ring from a small core out to the outline, gold and pulsing when it's full.
-            V2 at = p.Disp + V2.FromAngle(p.Aim) * Game.HammerCentre(Game.MeleeReach(p, p.Weapon.Reach));
-            float R = Game.HammerR(p);  // (Quake Hammer widens it)
-            float a = mine ? 1f : 0.6f;
-            Circle(at, R, new Rgba(0.9f, 0.85f, 0.75f, 0.05f * a), 40);
-            Arc(at, R, 2f, new Rgba(0.9f, 0.85f, 0.75f, 0.3f * a), 48);
-            float inner = Mathf.Lerp(8f, R, c);
-            var fill = full ? gold : new Rgba(1f, 0.7f, 0.4f);
-            // A glow at its rim with the middle left clear, so the enemies you're aiming at show through, and four ticks that lengthen.
-            Circle(at, inner, fill.WithAlpha(0.05f * a), 40);
-            BfBand(at, inner * 0.72f, inner, fill.WithAlpha(0f), fill.WithAlpha((0.16f + 0.16f * c) * a), 40);
-            for (int k = 0; k < 4; k++)
-            {
-                V2 d = V2.FromAngle(p.Aim + MathX.Pi / 4f + k * MathX.Pi / 2f);
-                Line(at + d * (inner - 4f), at + d * (inner - 4f - 10f * c), 2.5f, fill.WithAlpha(0.8f * a));
-                if (c > 0.05f)
-                    EfSlab(at + d * (inner - 4f), at + d * (inner - 4f - 10f * c), 3f, 0f, 3f + 6f * c, fill.WithAlpha(0.8f * a), fill.Mix(Rgba.White, 0.5f).WithAlpha(a));  // (the 3D view: four wedges)
-            }
-            Arc(at, inner, full ? 4f : 2.5f, fill.WithAlpha((full ? 0.75f + 0.25f * Mathf.Sin(t * 20f) : 0.55f + 0.3f * c) * a), 40);
-            IndWall(at, R, 7f, new Rgba(0.9f, 0.85f, 0.75f, 0.3f * a));  // (and the edges standing: Views/Models/Indicators.cs)
-            IndWall(at, inner, full ? 17f : 8f + 7f * c, fill.WithAlpha((full ? 0.65f + 0.2f * Mathf.Sin(t * 20f) : 0.4f + 0.25f * c) * a));
-            if (fxOn && c > 0f)  // Quake: dust is pulled in toward the circle as the charge builds
-                for (int i = 0; i < 14; i++)
-                {
-                    float ph = Mathf.Repeat(t * 0.9f + i * 0.137f, 1f), an = i * 2.399f;
-                    float rr = R * (1.9f - 1.5f * ph);
-                    Circle(at + new V2(Mathf.Cos(an) * rr, Mathf.Sin(an) * rr * 0.9f), 2f + 2f * (1f - ph), new Rgba(0.69f, 0.64f, 0.57f, (1f - ph) * 0.5f * Mathf.Clamp01(c * 2f) * a), 8);
-                }
         }
 
         /// The Golem Staff's charge: a ring filling round you (gold when full) and, for your own, where the boulder

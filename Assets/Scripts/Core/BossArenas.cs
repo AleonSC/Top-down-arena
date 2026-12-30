@@ -64,12 +64,6 @@ namespace Arena
             return Array.FindIndex(All, a => a.Boss == boss);
         }
 
-        public static BossArena For(EnemyType boss)
-        {
-            int i = IndexOf(boss);
-            return i >= 0 ? All[i] : null;
-        }
-
         /// Untouched: the hub's own box and nothing in it. A plain arena plays as the hub always has (wraps round the edges, the boss
         /// cycle's open floor), so only a drawn one is put up (BossArenaGame.cs).
         public static bool Plain(BossArena a) => a.Left == 0 && a.Right == 0 && a.Top == 0 && a.Bottom == 0 && a.Pieces.Length == 0;
@@ -121,7 +115,12 @@ namespace Arena
                 PlayerGates = new EdgeSpan[0],
                 EnemyGates = new EdgeSpan[0],
             };
-            d.Waypoints = Layouts.MakeWaypoints(d, lo, hi, PitCorners(pits, lo, hi));
+            var floors = FloorsOf(a.Pieces);
+            var spots = PitCorners(pits, lo, hi);
+            spots.AddRange(Bridges.Spots(pits.ToArray(), floors));  // (either end of each bridge over a pit, Bridges.cs)
+            var wps = new List<V2>(Layouts.MakeWaypoints(d, lo, hi, spots));
+            d.Ferries = Ferries.Build(pits.ToArray(), floors, d.Solids, wps);  // (where the floors that move come in, Ferries.cs)
+            d.Waypoints = wps.ToArray();
             return new BossArenaPlan
             {
                 Arena = a,
@@ -137,7 +136,7 @@ namespace Arena
                 Pits = pits.ToArray(),
                 Traps = CoreLayouts.Traps(a.Pieces, ToWorld, FrameToWorld),
                 Shifts = ShiftsOf(a.Pieces),
-                Floors = FloorsOf(a.Pieces),
+                Floors = floors,
             };
         }
 

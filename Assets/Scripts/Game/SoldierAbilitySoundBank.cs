@@ -38,18 +38,20 @@ namespace Arena
         {
             const Osc S = Osc.Sine, Q = Osc.Square, W = Osc.Saw, T = Osc.Triangle;
 
-            // Barrier: a glassy energy bubble swelling up round you; shattered, it bursts like safety glass.
+            // Barrier: a glassy energy bubble swelling up round you; going off, the plates are blown out: a blast, steel ringing, safety glass.
             var barrier = Finish(Room(Mix(
                 Reverse(Tone(0.3f, S, 1400f, 500f, 0.35f, noise: 0.2f, lowpass: 0.3f, decay: 2f)),
                 Delay(Partials(0.7f, 660f, 0.35f, new[] { 1f, 1.5f, 2.01f, 3f }, new[] { 1f, 0.5f, 0.35f, 0.2f }, new[] { 1f, 0.8f, 0.6f, 0.4f }, 0.02f), 0.25f),
                 Delay(Tremolo(Tone(0.6f, T, 110f, 110f, 0.4f, lowpass: 0.2f, attack: 0.05f, decay: 1.5f), 14f, 0.4f), 0.22f)), 0.25f), 0.6f);
-            var shatter = Finish(Room(Mix(
+            var blast = Finish(Room(Mix(
+                SolThump(0.5f, 95f, 30f, 1f),
+                Delay(SolPlate(0.6f, 210f, 0.3f), 0.02f),
                 Crackle(0.45f, 60),
                 Tone(0.3f, S, 4000f, 2500f, 0.5f, noise: 1f, lowpass: 0.7f, attack: 0.001f, decay: 3f),
                 Partials(0.5f, 1760f, 0.25f, new[] { 1f, 1.33f, 2.1f, 2.9f }, new[] { 1f, 0.7f, 0.5f, 0.3f }, new[] { 0.6f, 0.5f, 0.4f, 0.3f }, 0.001f),
-                SolThump(0.2f, 140f, 70f, 0.5f)), 0.2f), 0.7f);
+                SolThump(0.2f, 140f, 70f, 0.5f)), 0.25f), 0.8f);
             Set(Sfx.BarrierRaise, barrier, 0.05f);
-            Set(Sfx.BarrierShatter, shatter, 0.05f);
+            Set(Sfx.BarrierBlast, blast, 0.05f);
 
             // Roar: a drill sergeant's bellow through a megaphone (growled saw, a nasal band), not a beast's.
             var roar = Finish(Room(Mix(
@@ -351,7 +353,7 @@ namespace Arena
             Set(Sfx.FoamBreak, foamBreak, 0.08f);
             Set(Sfx.FoamSputter, sputter, 0.1f);
 
-            Jitter(0.06f, Sfx.BarrierRaise, Sfx.BarrierShatter, Sfx.RoarTaunt, Sfx.BulldozeCharge, Sfx.AdrenalineShot, Sfx.MedkitToss,
+            Jitter(0.06f, Sfx.BarrierRaise, Sfx.BarrierBlast, Sfx.RoarTaunt, Sfx.BulldozeCharge, Sfx.AdrenalineShot, Sfx.MedkitToss,
                 Sfx.MedkitBurst, Sfx.AirstrikeCall, Sfx.ClaymorePlant, Sfx.VestStrip, Sfx.PoisonDartPuff, Sfx.PoisonDartSpread,
                 Sfx.MendPulseWave, Sfx.HospitalRaise, Sfx.HospitalPack, Sfx.SafeRoomSeal, Sfx.SafeRoomUnseal, Sfx.SupplyLand,
                 Sfx.SupplyPack, Sfx.ArmorLand, Sfx.ArmorVestsOut, Sfx.ArmorDon, Sfx.ArmorCrack, Sfx.RocketPodLand, Sfx.RocketTubeDrop,

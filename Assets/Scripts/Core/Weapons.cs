@@ -7,7 +7,7 @@ namespace Arena
     public partial class Game
     {
         /// Everything that speeds up firing: upgrades, Overdrive (Adrenaline Shot doesn't stack with it: the bigger wins), Counterstance.
-        float FireRate(Player p) => p.Stats.FireRateMult * MomentumMult(p) * Math.Max(p.OverdriveT > 0f ? 2f : 1f, p.AdrenalineT > 0f ? AdrenalineFire : 1f) * (p.OverchargeT > 0f ? OverchargeFire : 1f) * (p.RushT > 0f ? StaticRushFire : 1f)  // Overcharge (StaticShock.cs), Static Rush (StaticBubble.cs)
+        internal float FireRate(Player p) => p.Stats.FireRateMult * MomentumMult(p) * Math.Max(p.OverdriveT > 0f ? 2f : 1f, p.AdrenalineT > 0f ? AdrenalineFire : 1f) * (p.OverchargeT > 0f ? OverchargeFire : 1f) * (p.RushT > 0f ? StaticRushFire : 1f)  // Overcharge (StaticShock.cs), Static Rush (StaticBubble.cs)
             * (p.CounterT > 0f ? 1f + p.Stats.CounterFireRate : 1f) * (p.SurgeT > 0f ? 1f + p.Stats.SurgeRate : 1f)  // Arcane Surge
             * (OverclockOn(p) ? OverclockMult : 1f)  // an Overclock Chip (Gadgets.cs)
             * (Supplied(p) ? SupplyFire : 1f)  // a Supply Drop (SupplyDrop.cs)
@@ -23,23 +23,25 @@ namespace Arena
             int extra = ExtraShots(p);
             FireFanned(p, p.Aim + (spread > 0f ? Rand(-spread, spread) : 0f), extra);
             if (p.Weapon.Id == WeaponId.TwinPistols)
-                TwinPistolsFired(p);  // the other gun's turn, or Laser Sights' clock (TwinPistols.cs)
+                TwinPistolsFired(p);  // Juggler's next step (TwinPistols.cs)
             if (p.Weapon.Id == WeaponId.RiotRepeater && extra > 0)
             {
-                // A burst of 1 + extra rounds, then a longer pause.
+                // 1 + extra balls close together, then a longer pause.
                 p.EchoLeft = extra;
-                p.EchoGap = p.EchoT = 0.06f;
+                p.EchoGap = p.EchoT = 0.1f;
                 p.FireCd *= 1f + 0.6f * extra;
             }
             firingWeapon = false;
         }
 
-        /// Riot Repeater: each round that hits slows how fast the enemy shoots by SuppressPerHit, up to SuppressMax (half
+        /// Riot Repeater: each rubber ball that hits slows how fast the enemy shoots by SuppressPerHit, up to SuppressMax (half
         /// that on bosses); it fades by SuppressFade a second. Shown from SuppressShown.
-        public const float SuppressPerHit = 0.08f, SuppressMax = 0.5f, SuppressFade = 0.25f, SuppressShown = 0.15f;
+        public const float SuppressPerHit = 0.25f, SuppressMax = 0.5f, SuppressFade = 0.25f, SuppressShown = 0.15f;
 
         void SuppressHit(Bullet b, Enemy e)
         {
+            if (b.Struck != null)
+                b.Struck.Add(e.Id);  // (it doesn't bounce back to it: RubberBounce)
             if (b.Suppressive)
                 e.Suppress = Math.Min(e.Def.IsBoss ? SuppressMax * 0.5f : SuppressMax, e.Suppress + SuppressPerHit * (Players.ContainsKey(b.Owner) ? Players[b.Owner].Stats.SuppressMult : 1f));  // (Crowd Control: faster)
         }
@@ -67,27 +69,25 @@ namespace Arena
         public static float CrossZone(Player p) => TwinCrossZone * (p != null ? p.Stats.CrossZoneMult : 1f);
 
         /// Scattergun: pellets that hit within ScatterClose of you (to the enemy's edge) do double and shove it back.
-        public const float ScatterClose = 120f, ScatterPointBlank = 2f, ScatterShove = 16f;
-
-        /// Flak Cannon: the shell bursts at your cursor (never nearer than FlakMin), hurting enemies and destroying
-        /// enemy bullets within FlakBurst (red aimed shots get through).
-        public const float FlakMin = 60f, FlakBurst = 80f;
+        public const float ScatterClose = 120f, ScatterPointBlank = 2f, ScatterShove = 4f;
 
         float PointBlankMult(Bullet b, Enemy e)
         {
             Player p;
-            if (!b.PointBlank || !Players.TryGetValue(b.Owner, out p) || p.Pos.DistanceTo(e.Pos) - e.Radius > ScatterClose * p.Stats.PointBlankReachMult)  // (Point Blank: farther, harder)
+            if (!b.PointBlank || !Players.TryGetValue(b.Owner, out p))
                 return 1f;
-            if (!Heavy(e))
-            {
+            if (b.Slam)
+                ScatterSlam(p, b, e);  // Slamfire's sixth blast (Scattergun.cs)
+            if (p.Pos.DistanceTo(e.Pos) - e.Radius > ScatterClose * p.Stats.PointBlankReachMult)  // (Point Blank: farther, harder)
+                return 1f;
+            if (!Heavy(e) && !b.Slam)
                 ShoveFrom(e, p.Pos, ScatterShove * p.Stats.ScatterShoveMult, b.Vel.Normalized());  // slides (Knock.cs)
-            }
             return ScatterPointBlank;
         }
 
-        readonly List<int> flakScratch = new List<int>();  // (FlakAirburst: the enemy shots it pops)
+        readonly List<int> flakScratch = new List<int>();  // (PopShots)
 
-        /// A Flak Cannon shell reached the end of its flight: the airburst.
+        /// A flak airburst: the Flak Mount's Return Fire (SoldierCallings.cs) and the Land Mine (Gadgets.cs). The Flak Cannon's own: FlakBlow (FlakCannon.cs).
         void FlakAirburst(Bullet b)
         {
             foreach (var e in FoesInCircle(b.Pos, b.Splash, b.Pos, by: b.Owner))
@@ -95,10 +95,19 @@ namespace Arena
                 HurtEnemy(e, b.Dmg, b.Owner);
                 OnBulletHit(b, e);
             }
+            PopShots(b.Pos, b.Splash);
+            GateLockBlast(b.Pos, b.Splash, b.Owner);  // Warden.cs
+            BroadcastFx(FxKind.Boom, b.Pos, Defs.BulletColor(Defs.FlakShell), b.Splash, 0.3f, Sfx.Explode);
+            BroadcastFx(FxKind.Ring, b.Pos, Rgba.White, b.Splash * 1.15f, 0.2f, Sfx.None);
+        }
+
+        /// Flak destroys the enemy shots within `r` of `at` (red aimed ones get through).
+        void PopShots(V2 at, float r)
+        {
             var shot = flakScratch;
             shot.Clear();
             foreach (var o in Bullets.Values)
-                if (Defs.IsEnemyShot(o.Kind) && !Defs.Unblockable(o.Kind) && o.Pos.CloserThan(b.Pos, b.Splash + o.Radius))
+                if (Defs.IsEnemyShot(o.Kind) && !Defs.Unblockable(o.Kind) && o.Pos.CloserThan(at, r + o.Radius))
                     shot.Add(o.Id);
             foreach (int id in shot)
             {
@@ -106,18 +115,6 @@ namespace Arena
                 AddFx(FxKind.Spark, o.Pos, Defs.BulletColor(o.Kind), 8f, 0.25f);
                 KillBullet(id);
             }
-            float offset = RandAngle();
-            for (int i = 0; i < b.Frags; i++)  // extra projectiles: bomblets scattering round the burst, popping where they land
-            {
-                V2 d = V2.FromAngle(offset + MathX.Tau * i / b.Frags);
-                var nb = SpawnBullet(b.FragKind, b.Pos + d * 6f, d * b.FragSpeed, 0f, b.FragLife, b.FragDmg, b.Owner);
-                nb.Splash = b.FragSplash;
-                nb.Bomblet = true;
-                nb.Burst = 1;
-            }
-            GateLockBlast(b.Pos, b.Splash, b.Owner);  // Warden.cs
-            BroadcastFx(FxKind.Boom, b.Pos, Defs.BulletColor(Defs.FlakShell), b.Splash, 0.3f, Sfx.Explode);
-            BroadcastFx(FxKind.Ring, b.Pos, Rgba.White, b.Splash * 1.15f, 0.2f, Sfx.None);
         }
 
         /// Barrage: the volley, plus a copy per stack fanned out to alternating sides (8 degrees apart).
@@ -180,11 +177,8 @@ namespace Arena
             : p.Weapon != null && IsBall(p.Weapon.Id) ? BallFullDraw / FireRate(p)  // the Fireball and its variants (BallCharge.cs)
             : (p.Weapon != null && (p.Weapon.Id == WeaponId.Railgun || p.Weapon.Id == WeaponId.Railspike) ? RailFullDraw : BowFullDraw) / FireRate(p) * (p.Weapon != null && p.Weapon.Id == WeaponId.MendersBow ? p.Stats.BowDrawMult : p.Weapon != null && p.Weapon.Id == WeaponId.ArcLightning ? p.Stats.ArcChargeMult : p.Weapon != null && p.Weapon.Id == WeaponId.Railspike ? p.Stats.SpikeChargeMult : 1f);  // (Capacitors: SoldierCallings.cs)  // (Steady Draw, Static Field)  // (Steady Draw: sooner)
 
-        /// Weapons you hold to charge and let go to fire: the Mender's Bow, the Railgun, the Warhammer, the Golem Staff's boulder, Arc Lightning, the Imp Caller and the Gore Mortar.
+        /// Weapons you hold to charge and let go to fire: the Mender's Bow, the Railgun, the Golem Staff's boulder, Arc Lightning, the Imp Caller and the Gore Mortar.
         public static bool ChargeWeapon(WeaponId w) => Defs.WeaponOf(w).Charge;  // (WeaponDef.Charge)
-
-        /// The player's weapon charges right now: a charge weapon, but not the Warhammer in its Swing stance (HammerSwing.cs).
-        public static bool ChargesNow(Player p) => ChargeWeapon(p.Weapon.Id) && !HamSwinging(p);
 
         /// 0 for a tap, 1 at full draw.
         public float BowCharge(Player p, float draw) => MathX.Clamp01((draw - BowMinDraw) / Math.Max(0.01f, BowFull(p) - BowMinDraw));
@@ -223,7 +217,7 @@ namespace Arena
             bowCd -= dt;
             float release = 0f;
             bowFocusOut = false;
-            if (!ChargesNow(me) || me.Downed || me.ParryActive || me.StunShots > 0)
+            if (!ChargeWeapon(me.Weapon.Id) || me.Downed || me.ParryActive || me.StunShots > 0)
                 bowDraw = -1f;  // the shield (or going down) cancels a draw
             else if (firing)
             {
@@ -308,38 +302,6 @@ namespace Arena
         {
             var w = p.Weapon;
             SpawnBullet(Defs.DpsShot, muzzle, dir * w.Speed, 0f, w.Life, w.Damage * dmg, p.Id);
-        }
-
-        /// The Scattergun's Fire: +2 pellets and a 15% tighter cone per extra projectile.
-        void FireScattergun(Player p, float aim, V2 muzzle, float dmg, int extra)
-        {
-            var w = p.Weapon;
-            int n = 5 + 2 * extra;
-            float cone = 0.52f * (float)Math.Pow(0.85, extra);
-            for (int i = 0; i < n; i++)
-                SpawnBullet(Defs.TankShot, muzzle, V2.FromAngle(aim + (i / (n - 1f) - 0.5f) * cone) * w.Speed, 0f, w.Life, w.Damage * dmg, p.Id).PointBlank = true;
-        }
-
-        /// The Flak Cannon's Fire: an airburst. The shell flies over enemies to your cursor (as far as its range) and bursts
-        /// there, shredding enemies and enemy bullets in the burst. Velocity Rounds speed the shell up (SpawnBullet) and reach
-        /// farther, but it still bursts at the cursor.
-        void FireFlak(Player p, V2 dir, V2 muzzle, float dmg, int extra)
-        {
-            var w = p.Weapon;
-            float fast = w.Speed * p.Stats.ShotSpeedMult;
-            float far = Math.Min(fast * w.Life, Math.Max(FlakMin, p.AimAt.DistanceTo(p.Pos) - p.Def.BodyR));
-            var b = SpawnBullet(Defs.FlakShell, muzzle, dir * w.Speed, 0f, far / fast, w.Damage * dmg, p.Id);
-            b.Splash = FlakBurst * AreaMult(p) * p.Stats.FlakBurstMult;  // (Wide Burst: wider)
-            b.Burst = 1;  // marks it as bursting where its flight ends (MoveBullets)
-            if (extra > 0)  // bomblets scatter round the burst and pop where they land
-                SetFrags(b, 2 * extra, Defs.GrenadeShot, 10f * dmg, 260f, 0.3f, 45f * AreaMult(p), false);
-        }
-
-        /// The Riot Repeater's Fire: one suppressive round, strayed a little.
-        void FireRiot(Player p, float aim, V2 muzzle, float dmg)
-        {
-            var w = p.Weapon;
-            SpawnBullet(Defs.TankShot, muzzle, V2.FromAngle(aim + Rand(-0.06f, 0.06f)) * w.Speed, 0f, w.Life, w.Damage * dmg, p.Id).Suppressive = true;
         }
 
         /// The Revolver's Fire: one hard, perfectly accurate round; each extra projectile lets it go through one more enemy.

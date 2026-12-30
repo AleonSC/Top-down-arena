@@ -112,7 +112,7 @@ static partial class Shot {
     BoneGuardScene();  // BONEGUARD=<s into the scene> [FXOFF=1] (ShotBoneGuard.cs)
     CarrierScene();  // CARRIER=1 (ShotCarrier.cs)
     KnightDpsScene();  // KNIGHTDPS=steel|gauntlet|dive|bridge KDT=<s> (ShotKnightDps.cs)
-    SoldierElementAltsScene();  // SEALT=smgauto|smgburst|flare|rod[,<s>] (ShotSoldierElementAlts.cs)
+    SoldierElementAltsScene();  // SEALT=smgauto|smgburst|nova|rod[,<s>] (ShotSoldierElementAlts.cs)
     NinjaEngineerAltsScene();  // NEALT=gale|bulldoze|triage|overdrive [NEALTT=<s>] (ShotNinjaEngineerAlts.cs)
     if (Environment.GetEnvironmentVariable("POSE") != null) { host.Game.Bot = false; me.Pos = me.Disp = new V2(800f, 450f); me.Aim = -0.4f; }
     if (Environment.GetEnvironmentVariable("BOW") != null) { me.Weapon = Defs.Weapon(Role.Healer, Kit.Soldier, 2); host.Game.Bot = false; me.Pos = me.Disp = new V2(800f, 450f); me.Aim = -0.4f; me.DrawT = float.Parse(Environment.GetEnvironmentVariable("BOW")); }
@@ -186,7 +186,7 @@ static partial class Shot {
       }
     }
     if (Environment.GetEnvironmentVariable("RADIANT") != null) {
-      // The Radiant Orb held out on an enemy up and to the right.
+      // The Radiant Orb played on an enemy up and to the right, Fire held.
       me.Weapon = Defs.WeaponOf(WeaponId.RadiantOrb); host.Game.Bot = false; me.Pos = me.Disp = new V2(700f, 450f);
       V2 at = me.Pos + V2.FromAngle(-0.5f) * 250f;
       foreach (var e in host.Game.Enemies.Values) { e.Pos = e.Disp = at + new V2(10f, 0f); break; }
@@ -1476,9 +1476,9 @@ static partial class Shot {
       foreach (var e in gm.Enemies.Values) e.Disp = e.Pos;
       foreach (var q in gm.Players.Values) q.Disp = q.Pos;
     }
-    if (Environment.GetEnvironmentVariable("TWINNADES") != null) {  // TWINNADES=<loaded>,<next tube 0/1>,<charge>: the Twin Rifle's grenade tubes (TwinGrenades.cs)
-      var tn = Environment.GetEnvironmentVariable("TWINNADES").Split(',');
-      me.Weapon = Defs.Weapon(Role.Dps, Kit.Soldier, 0); me.TwinNades = byte.Parse(tn[0]); me.TwinNext = byte.Parse(tn[1]); me.TwinCharge = byte.Parse(tn[2]);
+    if (Environment.GetEnvironmentVariable("TWINBLASTS") != null) {  // TWINBLASTS=<loaded>,<charge>: the Twin Rifle's Blowback (TwinBlowback.cs)
+      var tn = Environment.GetEnvironmentVariable("TWINBLASTS").Split(',');
+      me.Weapon = Defs.Weapon(Role.Dps, Kit.Soldier, 0); me.TwinBlasts = byte.Parse(tn[0]); me.TwinCharge = byte.Parse(tn[1]);
     }
     if (Environment.GetEnvironmentVariable("REVOLVER") != null) { me.Weapon = Defs.Weapon(Role.Healer, Kit.Soldier, 1); me.RevCocked = Environment.GetEnvironmentVariable("REVOLVER") != "pull"; me.RevCockT = me.RevCocked ? 0f : 0.07f; var rv = Environment.GetEnvironmentVariable("REVOLVER").Split(','); if (rv[0] == "charge") { me.RevStep = Game.RevCharge; me.RevCharge = (byte)(rv.Length > 1 ? int.Parse(rv[1]) : 3); } if (rv[0] == "cool") { me.RevWhipCd = 1f; me.RevFanReload = 0.6f; } host.Game.Bot = false; me.Pos = me.Disp = new V2(800f, 450f); }  // REVOLVER=1 cocked, pull: the hammer coming back, charge[,n]: n Fan the Hammer rounds loaded, cool: the whip and the fan cooling down
   }
@@ -1579,9 +1579,6 @@ static partial class Shot {
     BossGateScene();  // GATE=<fill> [GATEIN=<players in>] [GATEAGE=<s>] (ShotBossGate.cs)
     RoomKitScene();  // KITTOAST=shop,FrozenLake,... [KITAGE=<s>] [KITHELD=<n>] (ShotRoomKit.cs)
     GL.Additive = false;  // a scene that drew the world ahead (its glow pass) leaves the stub's blend additive; the shot itself starts plain, as Unity does
-    // NADET=<s>: the Twin Rifle's Rocket assist (TwinNadeLook.cs), a grenade fired from the left tube that long ago (aiming
-    // right, the arena otherwise empty). NADELOAD=<s>: instead, the left tube loading that long ago (its breech and shell).
-    // RIFLEFIRE=1 holds fire as well (NADET=0.4 RIFLEFIRE=1 shows the rifles mid-burst); CROSSAT=<px> sets the cursor distance.
     // UNDERTOW=<meter>,<s held>: the Repulsion Cannon's Undertow (Repulsion.cs, RepulseLook.cs): the meter at that much, then
     // Alt held that long (0 = not pulling, just the meter) on a pack of grunts in the cone.
     if (Environment.GetEnvironmentVariable("UNDERTOW") != null) {
@@ -1606,25 +1603,6 @@ static partial class Shot {
       GL.Tris.Clear(); GUI.Log.Clear();
       foreach (var q in gm.Players.Values) q.Disp = q.Pos;
       foreach (var e in gm.Enemies.Values) e.Disp = e.Pos;
-    }
-    if (Environment.GetEnvironmentVariable("NADET") != null || Environment.GetEnvironmentVariable("NADELOAD") != null) {
-      var ci = System.Globalization.CultureInfo.InvariantCulture;
-      var gm = host.Game; gm.Bot = false; gm.Bullets.Clear(); gm.Effects.Clear(); gm.Enemies.Clear();
-      me.Role = Role.Dps; me.Kit = Kit.Soldier; me.Def = Defs.Get(Role.Dps); me.Weapon = Defs.Weapon(Role.Dps, Kit.Soldier, 0); me.MaxHp = me.Hp = me.Def.Hp; foreach (var sl in me.Slots) sl.Id = AbilityId.None; foreach (var q0 in gm.Players.Values) { q0.AegisT = 0f; q0.UltT = 0f; }
-      V2 home = new V2(450f, 330f); me.Pos = me.Disp = home; me.Aim = 0f;
-      bool load = Environment.GetEnvironmentVariable("NADELOAD") != null;
-      me.TwinNades = (byte)(load ? 0 : 2); me.TwinNext = 0;
-      bool fire = Environment.GetEnvironmentVariable("RIFLEFIRE") != null;  // RIFLEFIRE=1: holding fire too (Spread arms, DpsGunLooks.cs)
-      V2 aimAt = home + new V2(float.Parse(Environment.GetEnvironmentVariable("CROSSAT") ?? "320", ci), 0f);
-      var draw = typeof(ArenaApp).GetMethod("DrawWorld", f2);
-      Action frame = () => { me.Pos = me.Disp = home; me.Aim = 0f; Time.unscaledDeltaTime = 1f / 60f; Time.unscaledTime += 1f / 60f; gm.FixedStep(1f / 60f, new PlayerInput { AimAt = aimAt, Fire = fire }); me.Disp = me.Pos; me.Aim = 0f; draw.Invoke(app, null); };
-      for (int f = 0; f < 6; f++) frame();
-      if (load) me.TwinNades = 1;
-      else typeof(Game).GetMethod("HostTwinGrenade", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(gm, new object[] { me, aimAt });
-      float at = float.Parse(Environment.GetEnvironmentVariable(load ? "NADELOAD" : "NADET"), ci);
-      for (int f = 0; f < Math.Round(at * 60f); f++) { if (load) me.TwinNades = 1; frame(); }
-      GL.Tris.Clear(); GUI.Log.Clear();  // (only the mode's own draw goes in the picture)
-      foreach (var q in gm.Players.Values) q.Disp = q.Pos;
     }
     // TWINAUTO=<s>: the Soldier DPS's Twin Rifle Auto (Core/TwinAuto.cs, TwinAutoLook.cs) that long into a fight: two grunts either side of
     // you and a third further out, aiming right, nobody pulling the trigger. TWINLOCK=1: Alt pressed 0.3 s in, locking the one lower down
@@ -1784,24 +1762,24 @@ static partial class Shot {
       foreach (var q in gm.Players.Values) q.Disp = q.Pos;
     }
     // TWINPISTOLS=<s>: the Soldier DPS's Twin Pistols (Core/TwinPistols.cs, Game/TwinPistolsLook.cs) that long into a fight: fire held at a
-    // pack of grunts 260 px ahead (TPLASER=1: Alt pressed 0.1 s in, Laser Sights on; TPIDLE=1: not firing).
+    // pack of grunts 260 px ahead (TPALT=1: Alt pressed 0.1 s in, Downpour; TPIDLE=1: not firing).
     if (Environment.GetEnvironmentVariable("TWINPISTOLS") != null) {
       var ci = System.Globalization.CultureInfo.InvariantCulture;
       var gm = host.Game; gm.Bot = false; gm.Bullets.Clear(); gm.Effects.Clear(); gm.Enemies.Clear(); gm.Orbs.Clear();
       me.Role = Role.Dps; me.Kit = Kit.Soldier; me.Def = Defs.Get(Role.Dps); me.Weapon = Defs.Weapon(Role.Dps, Kit.Soldier, 2); me.MaxHp = me.Hp = me.Def.Hp; foreach (var sl in me.Slots) sl.Id = AbilityId.None; foreach (var q0 in gm.Players.Values) { q0.AegisT = 0f; q0.UltT = 0f; }
-      V2 home = new V2(420f, 330f); me.Pos = me.Disp = home; me.Aim = 0f; me.TpLaserT = me.TpCd = 0f;
+      V2 home = new V2(420f, 330f); me.Pos = me.Disp = home; me.Aim = 0f; me.TpCd = 0f;
       var spawnAt = typeof(Game).GetMethod("SpawnEnemyAt", BindingFlags.NonPublic | BindingFlags.Instance);
       var foes = new System.Collections.Generic.List<Enemy>();
       foreach (var at in new[] { new V2(250f, -45f), new V2(275f, 10f), new V2(240f, 55f), new V2(330f, -5f) }) {
         var e = (Enemy)spawnAt.Invoke(gm, new object[] { EnemyType.Grunt, home + at, 0f, 0, false }); e.Speed = 0f; e.FireT = 99f; e.SpawnT = 0f; e.MaxHp = e.Hp = 1e6f; e.Disp = e.Pos; foes.Add(e); }
-      bool laser = Environment.GetEnvironmentVariable("TPLASER") != null, idle = Environment.GetEnvironmentVariable("TPIDLE") != null;
+      bool alt = Environment.GetEnvironmentVariable("TPALT") != null, idle = Environment.GetEnvironmentVariable("TPIDLE") != null;
       var keep = new V2[foes.Count];
       for (int i = 0; i < foes.Count; i++) keep[i] = foes[i].Pos;
       var draw = typeof(ArenaApp).GetMethod("DrawWorld", f2);
       int frames = Math.Max(2, (int)Math.Round(float.Parse(Environment.GetEnvironmentVariable("TWINPISTOLS"), ci) * 60f));
       for (int f = 0; f < frames; f++) {
         me.Pos = me.Disp = home; me.Aim = 0f; for (int i = 0; i < foes.Count; i++) foes[i].Pos = foes[i].Disp = keep[i]; Time.unscaledDeltaTime = 1f / 60f; Time.unscaledTime += 1f / 60f;
-        gm.FixedStep(1f / 60f, new PlayerInput { AimAt = home + new V2(265f, 0f), Fire = !idle, WeaponAction = laser && f >= 6 && f < 9 });
+        gm.FixedStep(1f / 60f, new PlayerInput { AimAt = home + new V2(265f, 0f), Fire = !idle, WeaponAction = alt && f >= 6 && f < 9 });
         me.Disp = me.Pos = home; me.Aim = 0f; me.Hp = me.MaxHp; for (int i = 0; i < foes.Count; i++) foes[i].Disp = foes[i].Pos = keep[i]; draw.Invoke(app, null);
       }
       GL.Tris.Clear(); GUI.Log.Clear();
@@ -1841,8 +1819,8 @@ static partial class Shot {
       foreach (var q in gm.Players.Values) q.Disp = q.Pos;
     }
     // GRENADE=<s>: the Tank Soldier's Grenade Launcher (Core/GrenadeLauncher.cs, Game/GrenadeLauncherLook.cs) that long into a fight: a pack of
-    // grunts and a brute GLAT px ahead (default 250), fire held (HE; the drum empties at 2.5 s and reloads). GLSMOKE=1: Alt at 0.1 s (the smoke drum),
-    // then fire held from 0.75 s (three canisters); GLSWAP=1: Alt at 0.1 s and nothing else; GLIDLE=1: not firing; GLONE=1: one shot only.
+    // grunts and a brute GLAT px ahead (default 250), fire held (the drum empties at 2.5 s and reloads). GLSMOKE=1: Danger Close at 0.3 s,
+    // then fire held from 0.9 s; GLSWAP=1: Danger Close at 0.3 s and nothing else; GLIDLE=1: not firing; GLONE=1: one shot only.
     if (Environment.GetEnvironmentVariable("GRENADE") != null) {
       var ci = System.Globalization.CultureInfo.InvariantCulture;
       var gm = host.Game; gm.Bot = false; gm.Bullets.Clear(); gm.Effects.Clear(); gm.Enemies.Clear(); gm.Zones.Clear();
@@ -2348,27 +2326,27 @@ static partial class Shot {
       foreach (var q in gm.Players.Values) q.Disp = q.Pos;
     }
     // BULWARK=<s>: the Tank Knight's Bulwark Barrier (Core/BulwarkBarrier.cs, Game/BulwarkBarrierLook.cs) that long into a scene.
-    // BBMODE=chain (default): Fire held from 0 (Rim Cut, Backhand, Boss Slam) at a row of grunts; guard: grunts shooting at you,
-    // no input (the plate stops them); brace: the weapon-action key held, grunts shooting (shots soak into Ram); bash: braced at
-    // full Ram, Fire at 0.3 s (the Shield Bash and its shards); melee: braced, Brutes walking into the plate (blocked melee
-    // fills Ram). The chain runs on into the Shield Throw after the Boss Slam (about 1 s in).
+    // BBMODE=chain (default): Fire held from 0 (Stab, Stab, Spike, Vault, Shield Throw) at a row of grunts; guard: grunts shooting at you,
+    // no input (the plate stops them); brace: the weapon-action key held, grunts shooting (shots soak into Ram); repulse: braced at
+    // full Ram, let go at 0.3 s; melee: braced, Brutes walking into the plate (blocked melee
+    // fills Ram).
     if (Environment.GetEnvironmentVariable("BULWARK") != null) {
       var ci = System.Globalization.CultureInfo.InvariantCulture;
       var gm = host.Game; gm.Bot = false; gm.Bullets.Clear(); gm.Effects.Clear(); gm.Enemies.Clear();
       gm.Props.Clear(); gm.Layout = LayoutId.Open;
       me.Role = Role.Tank; me.Kit = Kit.Knight; me.Def = Defs.Get(Role.Tank); me.Weapon = Defs.Weapon(Role.Tank, Kit.Knight, 3); me.MaxHp = me.Hp = me.Def.Hp; foreach (var sl in me.Slots) sl.Id = AbilityId.None; foreach (var q0 in gm.Players.Values) { q0.AegisT = 0f; q0.UltT = 0f; q0.BarrierT = 0f; q0.ShieldHp = 0f; for (int wi = 0; wi < Player.WallPlates; wi++) { q0.WallPlate[wi] = 0; q0.WallPlateHp[wi] = 0f; } }
       string mode = Environment.GetEnvironmentVariable("BBMODE") ?? "chain";
-      bool shoot = mode == "guard" || mode == "brace", bash = mode == "bash", melee = mode == "melee";
-      V2 home = new V2(bash ? 380f : 480f, 420f); me.Pos = me.Disp = home; me.Aim = 0f;
+      bool shoot = mode == "guard" || mode == "brace", blast = mode == "repulse", melee = mode == "melee";
+      V2 home = new V2(blast ? 380f : 480f, 420f); me.Pos = me.Disp = home; me.Aim = 0f;
       var spawnAt = typeof(Game).GetMethod("SpawnEnemyAt", BindingFlags.NonPublic | BindingFlags.Instance);
       var foes = new System.Collections.Generic.List<Enemy>();
       var spots = mode == "chain" ? new[] { new V2(70f, -30f), new V2(80f, 35f), new V2(150f, 0f) }
                 : melee ? new[] { new V2(90f, -40f), new V2(110f, 30f), new V2(140f, -5f) }
-                : bash ? new[] { new V2(170f, -40f), new V2(190f, 30f), new V2(240f, -5f), new V2(300f, 50f) }
+                : blast ? new[] { new V2(170f, -40f), new V2(190f, 30f), new V2(240f, -5f), new V2(300f, 50f) }
                 : new[] { new V2(230f, -120f), new V2(260f, 0f), new V2(220f, 120f), new V2(160f, -200f), new V2(-200f, 60f) };
       foreach (var at0 in spots) {
         var e = (Enemy)spawnAt.Invoke(gm, new object[] { melee ? EnemyType.Brute : EnemyType.Grunt, home + at0, 0f, 0, false }); e.Speed = melee ? e.Speed : 0f; e.FireT = shoot ? 0.05f + 0.1f * foes.Count : 99f; e.SpawnT = 0f; e.MaxHp = e.Hp = 1e6f; e.Disp = e.Pos; foes.Add(e); }
-      if (bash) { me.BbRam = Game.BbRamMax; me.BbBrace = true; typeof(Player).GetField("BbStored").SetValue(me, 12); typeof(Player).GetField("BbHeld").SetValue(me, true); }
+      if (blast) { me.BbRam = Game.BbRamMax; me.BbBrace = true; typeof(Player).GetField("BbStored").SetValue(me, (byte)12); typeof(Player).GetField("BbHeld").SetValue(me, true); }
       var draw = typeof(ArenaApp).GetMethod("DrawWorld", f2);
       int frames = Math.Max(1, (int)Math.Round(float.Parse(Environment.GetEnvironmentVariable("BULWARK"), ci) * 60f));
       V2 cursor = home + new V2(300f, 0f);
@@ -2376,9 +2354,9 @@ static partial class Shot {
         float tt = f / 60f;
         foreach (var e in foes) { e.Disp = e.Pos; if (!shoot) e.FireT = 99f; }
         Time.unscaledDeltaTime = 1f / 60f; Time.unscaledTime += 1f / 60f;
-        gm.FixedStep(1f / 60f, new PlayerInput { AimAt = me.Pos + new V2(300f, 0f), Fire = mode == "chain" || bash && tt >= 0.3f && tt < 0.35f, WeaponAction = mode == "brace" || melee || bash && tt < 0.35f });
+        gm.FixedStep(1f / 60f, new PlayerInput { AimAt = me.Pos + new V2(300f, 0f), Fire = mode == "chain", WeaponAction = mode == "brace" || melee || blast && tt < 0.3f });
         gm.Update(1f / 60f);
-        if (!bash) me.Pos = home;
+        if (!blast) me.Pos = home;
         me.Disp = me.Pos; me.Aim = 0f; me.AimAt = me.Pos + new V2(300f, 0f); me.Hp = me.MaxHp; foreach (var e in foes) e.Disp = e.Pos; draw.Invoke(app, null);
       }
       GL.Tris.Clear(); GUI.Log.Clear();
@@ -2505,7 +2483,7 @@ static partial class Shot {
       foreach (var q in gm.Players.Values) q.Disp = q.Pos;
     }
     // TANKALT=<s>: the Tank Soldier's Alt fires (TankAltLook.cs): you with the Scattergun and one Shock Grenade loaded (the next filling),
-    // a Shock Grenade lobbed that long ago (flight 0.5 s, then the burst), an armed Proximity Shell, one still flying in, and a Tear Gas cloud. FXOFF=1 for plain looks.
+    // a Shock Grenade lobbed that long ago (flight 0.5 s, then the burst), an armed Proximity Shell, and one still flying in. FXOFF=1 for plain looks.
     if (Environment.GetEnvironmentVariable("TANKALT") != null) {
       var ci = System.Globalization.CultureInfo.InvariantCulture;
       var gm = host.Game; gm.Bot = false; gm.Bullets.Clear(); gm.Effects.Clear(); gm.Enemies.Clear(); gm.Zones.Clear();
@@ -2516,13 +2494,12 @@ static partial class Shot {
       var draw = typeof(ArenaApp).GetMethod("DrawWorld", f2);
       var add = typeof(Game).GetMethod("AddZone", BindingFlags.NonPublic | BindingFlags.Instance);
       Func<ZoneKind, V2, float, float, float, Zone> Z = (k, zp, r, life, age) => { var z = (Zone)add.Invoke(gm, new object[] { k, me, zp, r, life }); z.T = life - age; z.Aim = (zp - home).Angle; return z; };
-      Z(ZoneKind.ProximityShell, new V2(760f, 220f), Game.MineBurst, Game.MineLife, 3f);
-      Z(ZoneKind.ProximityShell, new V2(600f, 600f), Game.MineBurst, Game.MineLife, Game.MineArm * 0.55f);
-      Z(ZoneKind.TearGas, new V2(800f, 520f), Game.TearGasRadius, Game.TearGasFlight + Game.TearGasLife, 2f);
+      Z(ZoneKind.ProximityShell, new V2(760f, 220f), Game.MineBurst, Game.LandMineLife, 3f);
+      Z(ZoneKind.ProximityShell, new V2(600f, 600f), Game.MineBurst, Game.LandMineLife, Game.MineArm * 0.55f);
       Action frame = () => { me.Pos = me.Disp = home; me.Aim = 0f; Time.unscaledDeltaTime = 1f / 60f; Time.unscaledTime += 1f / 60f; foreach (var z in gm.Zones.Values) if (z.Kind != ZoneKind.ShockGrenade) z.T += 1f / 60f; gm.FixedStep(1f / 60f, new PlayerInput { AimAt = aimAt }); me.Disp = me.Pos = home; me.Aim = 0f; draw.Invoke(app, null); };
       for (int f = 0; f < 6; f++) frame();
       me.ScatShells = 2;
-      typeof(Game).GetMethod("HostDoubleBarrel", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(gm, new object[] { me, aimAt });
+      typeof(Game).GetMethod("HostSkeet", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(gm, new object[] { me, aimAt });
       me.ScatShells = 1; me.ScatCharge = 9;
       float at = float.Parse(Environment.GetEnvironmentVariable("TANKALT"), ci);
       for (int f = 0; f < Math.Round(at * 60f); f++) frame();
@@ -2638,33 +2615,12 @@ static partial class Shot {
       V2 to = me.Pos + V2.FromAngle(me.Aim) * reach;
       Action<FxKind, V2, float, float, float> fx = (kind, p2, rad, t0, dur) => gm.Effects.Add(new Effect { Kind = kind, Pos = me.Pos, Pos2 = p2, Color = col, Radius = rad, T = st - t0, Dur = dur });
       switch (me.Weapon.Id) {
-        case WeaponId.Warhammer:
+        case WeaponId.Warhammer:  // HAMSTEP=1..4: the Sweep, the Upswing, the Slam (landed too, once SWING is past it), Batter Up
         {
-          if (Environment.GetEnvironmentVariable("HAMSTEP") == null && Environment.GetEnvironmentVariable("HAMFLIP") == null) {
-            gm.Effects.Add(new Effect { Kind = FxKind.Jab, Pos = me.Pos, Pos2 = me.Pos + V2.FromAngle(me.Aim) * Game.HammerCentre(reach), Color = Game.HammerBoomColor.WithAlpha(float.Parse(Environment.GetEnvironmentVariable("HAMMERPOW") ?? "1", System.Globalization.CultureInfo.InvariantCulture)), Radius = Game.HammerRadius, T = st, Dur = 0.26f });
-            break;
-          }
-          // HAMSTEP=0..3: the Swing stance (0 held at the ready, 1 Hook, 2 Backhand, 3 Millstone; SWING = seconds after the click);
-          // HAMFLIP=<s>: the flip into the Swing stance that long in (HAMFLIPTO=0: back to the Slam stance) (HammerSwingLook.cs)
-          string hf = Environment.GetEnvironmentVariable("HAMFLIP");
-          int hsn = int.Parse(Environment.GetEnvironmentVariable("HAMSTEP") ?? "0");
-          int j = 0;
-          foreach (var en in gm.Enemies.Values) { if (en.Def.IsBoss) continue; float a = me.Aim + (j - 1) * 0.9f + (hsn == 3 && j == 2 ? 2.2f : 0f); en.Pos = en.Disp = me.Pos + V2.FromAngle(a) * 118f; if (++j >= 3) break; }
-          if (hf != null) {
-            int toS = int.Parse(Environment.GetEnvironmentVariable("HAMFLIPTO") ?? "1");
-            me.HamStance = (byte)toS;
-            gm.Effects.Add(new Effect { Kind = FxKind.HammerStance, Pos = me.Pos, Pos2 = new V2(me.Id, toS), Color = Game.HamBrass, Radius = 40f, T = float.Parse(hf, System.Globalization.CultureInfo.InvariantCulture), Dur = Game.HamSwitchTime + 0.15f });
-            break;
-          }
-          me.HamStance = 1;
-          me.Combo = hsn == 3 ? 2 : hsn == 2 ? 1 : 0;  // the step before, so the held hammer and the reach hint match
-          if (hsn > 0) {
-            me.Combo = (1 << 3) | hsn;
-            gm.Effects.Add(new Effect { Kind = FxKind.HammerSwing, Pos = me.Pos, Pos2 = me.Pos + V2.FromAngle(me.Aim) * Game.HamReach(me, 0), Color = Game.HamBrass, Radius = me.Id * 10 + hsn, T = st, Dur = HammerSwingMotion.StepTotal(hsn) });
-            float hitAt = HammerSwingMotion.CrossTime(hsn, 0f);
-            if (st > hitAt && st < hitAt + 0.3f)
-              gm.Effects.Add(new Effect { Kind = FxKind.HammerSwingHit, Pos = me.Pos + V2.FromAngle(me.Aim) * 110f, Pos2 = new V2(me.Id, hsn), Color = Game.HamSpark, Radius = 1f, T = st - hitAt, Dur = 0.3f });
-          }
+          int hsn = int.Parse(Environment.GetEnvironmentVariable("HAMSTEP") ?? "3");
+          gm.Effects.Add(new Effect { Kind = FxKind.HammerSwing, Pos = me.Pos, Pos2 = me.Pos + V2.FromAngle(me.Aim) * Game.HamReach(me, 0), Color = Game.HamGold, Radius = me.Id * 10 + hsn, T = st, Dur = Game.HamNext[hsn - 1] + 0.6f });
+          if (hsn == 3 && st >= Game.HamHitAt[2])
+            gm.Effects.Add(new Effect { Kind = FxKind.Jab, Pos = me.Pos, Pos2 = me.Pos + V2.FromAngle(me.Aim) * Game.HammerCentre(reach), Color = Game.HammerBoomColor, Radius = Game.HammerRadius, T = st - Game.HamHitAt[2], Dur = 2.4f });
           break;
         }
         case WeaponId.Lance:  // LANCESTEP=1..4 Jab, Second Jab, Wide Sweep, Breaching Thrust, hook Hook & Haul (at the nearest enemy), 0 held at the ready; PRIMED=1 a hook primed the thrust (SWING = seconds after the click)
@@ -2718,7 +2674,7 @@ static partial class Shot {
           if (leash != null) { me.LeashOn = true; me.LeashT = float.Parse(leash, System.Globalization.CultureInfo.InvariantCulture); }
           break;
         }
-        case WeaponId.Kusarigama: gm.Effects.Add(new Effect { Kind = FxKind.Slash, Pos = me.Pos, Pos2 = me.Pos + V2.FromAngle(me.Aim) * Game.MeleeReach(me, Game.KusariCutReach), Color = col, Radius = Game.KusariCutArc * MathX.Pi / 360f, T = st, Dur = 0.16f }); break;  // the sickle cut
+        case WeaponId.Kusarigama: me.KusariMove = Game.KusariCut; me.KusariT = Game.KusariPieces[Game.KusariCut].Strike + st; me.KusariAim = me.Aim; break;  // the Cut
         case WeaponId.Halberd:  // HALBERDSTEP=1..4 Sweep, Return Sweep, Overhead Chop, Reaping Wheel (SWING = seconds after the click); REND=1: Ground Rend dragged, its crack curving behind; REND=2: the crack erupting (RENDT = seconds after letting go)
         {
           int hs = int.Parse(Environment.GetEnvironmentVariable("HALBERDSTEP") ?? "1");
@@ -3361,18 +3317,11 @@ static partial class Shot {
       for (int k = 0; k < hm.Count && k < 4; k++) { hm[k].Pos = hm[k].Disp = new V2(560f + 130f * k, 450f); hm[k].BleedStacks = k + 1; }
     }
     if (Environment.GetEnvironmentVariable("HOOK") != null) {
-      // The Kusarigama: HOOK=whirl (the weight circling you, enemies drawn in) or HOOK=<seconds into the throw, 0 to 0.65> (a throw biting an enemy).
-      string hookMode = Environment.GetEnvironmentVariable("HOOK");
+      // The Kusarigama: HOOK=<piece 1 to 6 (Game.KusariCut ... KusariDragnet)>,<seconds into it>.
+      var hq = Environment.GetEnvironmentVariable("HOOK").Split(',');
       me.Kit = Kit.Ninja; me.Weapon = Defs.Weapon(Role.Tank, Kit.Ninja, 0); host.Game.Bot = false;
-      me.Pos = me.Disp = new V2(500f, 450f); me.Aim = 0f;
-      var hk = new System.Collections.Generic.List<Enemy>(host.Game.Enemies.Values);
-      if (hookMode == "whirl") {
-        me.KusariWhirl = true; me.KusariHeld = 1.4f; me.KusariAng = 2.2f; me.Aim = 0f;
-        for (int k = 0; k < hk.Count && k < 6; k++) { V2 at = me.Pos + V2.FromAngle(k * 1.05f) * (70f + 22f * (k % 3)); hk[k].Pos = hk[k].Disp = at; }
-      } else {
-        float tk = float.Parse(hookMode);
-        if (hk.Count > 0) { hk[0].Pos = hk[0].Disp = new V2(720f, 450f); me.HookId = hk[0].Id; me.HookT = Game.KusariThrowTime - tk; me.KusariAim = 0f; me.KusariStep = 2; }
-      }
+      me.Pos = me.Disp = new V2(500f, 450f); me.Aim = me.KusariAim = 0f;
+      me.KusariMove = byte.Parse(hq[0]); me.KusariT = float.Parse(hq[1], System.Globalization.CultureInfo.InvariantCulture);
     }
     if (Environment.GetEnvironmentVariable("ARROWS") != null) {
       var sb = typeof(Game).GetMethod("SpawnBullet", BindingFlags.NonPublic | BindingFlags.Instance);
@@ -3825,16 +3774,19 @@ static partial class Shot {
         if (xg.MysteryDoors.Count < 2) typeof(Game).GetMethod("RollMysteryDoors", mfl).Invoke(xg, null);
         MysteryTiersForShot(xg);
         Console.Error.WriteLine("mystery doors: " + xg.MysteryDoors.Count);
-        if (Environment.GetEnvironmentVariable("MYSTERYHALL") != null) {  // MYSTERYHALL=1: a hallway door opened, its chest at the far end, you at the door
+        if (Environment.GetEnvironmentVariable("MYSTERYHALL") != null) {  // MYSTERYHALL=1: a tier II hallway opened, its guards and chests, you in its middle; MYSTERYHALL=<PieceShape>[,<tier 1-3>] another room
           typeof(Game).GetMethod("ResetMysteryDoors", mfl).Invoke(xg, null);
-          foreach (var o in Expansion.GridMysteryOptions(xg.Expanded, PieceShape.TetI)) {
+          var hallOf = Environment.GetEnvironmentVariable("MYSTERYHALL").Split(',');
+          var hallShape = hallOf[0] == "1" ? PieceShape.TetI : (PieceShape)Enum.Parse(typeof(PieceShape), hallOf[0]);
+          var hallTier = hallOf.Length > 1 ? (MysteryTier)(int.Parse(hallOf[1]) - 1) : MysteryTier.II;
+          foreach (var o in Expansion.GridMysteryOptions(xg.Expanded, hallShape)) {
             var args = new object[] { o, null, null };
             if (!(bool)typeof(Game).GetMethod("MysteryDoorOf", mfl).Invoke(xg, args)) continue;
-            var hd = (MysteryDoor)args[1];
+            var hd = (MysteryDoor)args[1]; hd.Tier = hallTier;
             xg.MysteryDoors.Add(hd);
             ((System.Collections.Generic.List<SurpriseOption>)typeof(Game).GetField("mysteryPlans", mfl).GetValue(xg)).Add(o);
             ((System.Collections.Generic.List<V2>)typeof(Game).GetField("mysteryBehind", mfl).GetValue(xg)).Add((V2)args[2]);
-            ((System.Collections.Generic.List<MysteryKind>)typeof(Game).GetField("mysteryKinds", mfl).GetValue(xg)).Add(MysteryKind.Chest);
+            ((System.Collections.Generic.List<MysteryKind>)typeof(Game).GetField("mysteryKinds", mfl).GetValue(xg)).Add(hallShape == PieceShape.TetI && hallTier == MysteryTier.II ? MysteryKind.Chest : MysteryKind.Enemies);
             Player op = null; foreach (var pq in xg.Players.Values) { op = pq; break; }
             op.Vectors = 999; op.Pos = op.Disp = hd.Pos;
             typeof(Game).GetMethod("OpenMysteryDoor", mfl).Invoke(xg, new object[] { op, 0, false });

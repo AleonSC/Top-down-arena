@@ -33,7 +33,7 @@ namespace Arena
 
         class CannonTally
         {
-            public int Owner, Kills, Left;
+            public int Kills, Left;
             public bool Refunded;
         }
 
@@ -63,7 +63,7 @@ namespace Arena
             dir = dir.Length < 1f ? V2.FromAngle(p.Aim) : dir.Normalized();
             float mult = p.Stats.DmgMult * power * (1f + p.Stats.CannonDamage), r = CcRadiusOf(p);
             int call = ++nextCannonCall;
-            var tally = new CannonTally { Owner = p.Id };
+            var tally = new CannonTally();
             cannonCalls[call] = tally;
             AddCannonBall(p, call, tally, mark, CcLandT, r, CcCore * (r / CcRadius), mult);
             if (mastered)

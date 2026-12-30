@@ -82,7 +82,7 @@ namespace Arena
         /// Does the planted barrier stop this enemy bullet? It must be down, cross the plates' circle and be inside the crescent.
         bool StandBlocks(Player p, Bullet b)
         {
-            if (!p.StandOn || p.StandT < StandPlant || !Enters(b, p.Pos, StandRadius))
+            if (!p.StandOn || p.StandT < StandPlant || !Enters(b, p, StandRadius))
                 return false;
             float off = MathX.WrapPi((b.Pos - p.Pos).Angle - p.StandAim);
             return Math.Abs(off) < StandHalfArc;

@@ -146,7 +146,7 @@ namespace Arena
             p.Flow = 0f;
             SendDownedBy(p, source);
             p.Revive = 0f;
-            p.BarrierT = 0f;
+            p.BarrierT = p.BarrierHeat = 0f;
             p.OverdriveT = 0f;
             p.AdrenalineT = 0f;
             p.OverchargeT = 0f;
@@ -266,12 +266,12 @@ namespace Arena
         }
 
         /// A landed boulder (KitWeapons.cs), clot (Hemomancer.cs), rocket (RocketDrop.cs), tank shell (LiteralTank.cs) or
-        /// flak shell (Weapons.cs) bursts, its damage credited to the weapon or the shot that threw it. False: none of those.
+        /// flak shell (Weapons.cs, FlakCannon.cs) bursts, its damage credited to the weapon or the shot that threw it. False: none of those.
         bool LandShell(Bullet b)
         {
             switch (b.Kind)
             {
-                case Defs.BoulderShot: case Defs.ClotShot: case Defs.RocketShell: case Defs.TankShell: case Defs.FlakShell: break;
+                case Defs.BoulderShot: case Defs.ClotShot: case Defs.RocketShell: case Defs.TankShell: case Defs.FlakShell: case Defs.SkipShell: break;
                 default: return false;
             }
             string landSrc = CreditTo(BulletSrc(b));
@@ -281,6 +281,7 @@ namespace Arena
                 case Defs.ClotShot: LandClot(b); break;
                 case Defs.RocketShell: RocketBurst(b); break;
                 case Defs.TankShell: TankShellBurst(b); break;
+                case Defs.SkipShell: SkipBurst(b, b.Life > 0f); break;  // (FlakCannon.cs)
                 default: FlakAirburst(b); break;
             }
             dmgSrc = landSrc;
@@ -314,7 +315,7 @@ namespace Arena
         /// Shots thrown in an arc (grenades, boulders, Gore Mortar clots, medkits): they fly over what's below and land.
         static bool Lobbed(byte kind) => kind == Defs.GrenadeShot || kind == Defs.BoulderShot || kind == Defs.ClotShot || kind == Defs.MedkitShot || kind == Defs.HoneyGlob || kind == Defs.FoamGlob;
 
-        static bool Moddable(byte kind) => !Defs.IsEnemyShot(kind) && kind != Defs.GrenadeShot && kind != Defs.SwarmShot && kind != Defs.MedkitShot && kind != Defs.TreantSeed && kind != Defs.SteelShard && kind != Defs.Caltrop && kind != Defs.HoneyGlob && kind != Defs.FoamGlob && kind != Defs.TankShell && kind != Defs.RocketShell && kind != Defs.HorseArrow && kind != Defs.RodentShot && kind != Defs.Senbon && kind != Defs.PaperCrane && kind != Defs.BallistaBolt;
+        static bool Moddable(byte kind) => !Defs.IsEnemyShot(kind) && kind != Defs.GrenadeShot && kind != Defs.SwarmShot && kind != Defs.MedkitShot && kind != Defs.TreantSeed && kind != Defs.RepulsedShot && kind != Defs.Caltrop && kind != Defs.HoneyGlob && kind != Defs.FoamGlob && kind != Defs.TankShell && kind != Defs.RocketShell && kind != Defs.HorseArrow && kind != Defs.RodentShot && kind != Defs.Senbon && kind != Defs.PaperCrane && kind != Defs.BallistaBolt && kind != Defs.Beanbag;
 
         Bullet MakeBullet(int id, byte kind, int owner, V2 pos, V2 vel, float angVel, float life, bool fromBoss = false, float homing = 0f, Sfx? sound = null)
         {
@@ -394,15 +395,20 @@ namespace Arena
                 IncendiaryBurst(b);  // an Incendiary gadget (Gadgets.cs)
                 return;
             }
+            if (b.GlSkip > 0)
+            {
+                GlSkipLast(b);  // the Grenade Launcher's (GrenadeLauncher.cs)
+                return;
+            }
             if (b.GlNade)
             {
-                GlBlast(b);  // the Grenade Launcher's HE (GrenadeLauncher.cs)
+                GlBlast(b);  // a Grenade gadget's (GrenadeLauncher.cs)
                 return;
             }
             foreach (var e in FoesInCircle(b.Pos, b.Splash, by: b.Owner))
                 HurtEnemy(e, b.Dmg, b.Owner);
             SpawnRing(Defs.DpsShot, b.Pos, b.Burst, 520f, 0.45f, b.Dmg * 0.12f, b.Owner);
-            BroadcastFx(FxKind.Boom, b.Pos, Defs.BulletColor(Defs.GrenadeShot), b.Splash, 0.35f, b.TwinNade ? Sfx.TwinNadeBoom : Sfx.Explode);
+            BroadcastFx(FxKind.Boom, b.Pos, Defs.BulletColor(Defs.GrenadeShot), b.Splash, 0.35f, Sfx.Explode);
             PropBlast(b.Pos, b.Splash, b.Owner);  // sets barrels off (Props.cs)
             GateLockBlast(b.Pos, b.Splash, b.Owner);  // and cracks a Warden gate's lock (Warden.cs)
         }
@@ -470,6 +476,8 @@ namespace Arena
                 if (domesUp && Defs.IsEnemyShot(b.Kind) && InDome(b.Pos))
                 {
                     scratchIds.Add(b.Id);  // an enemy shot touching a dome is gone
+                    if (IsHost)
+                        pendingRemoved.Add(b.Id);  // the guests are told: their copy flies a round trip ahead (LeadEnemyShot) and can miss the dome
                     continue;
                 }
                 bool gone = b.Pos.X < lo.X || b.Pos.Y < lo.Y || b.Pos.X > hi.X || b.Pos.Y > hi.Y;
@@ -484,8 +492,8 @@ namespace Arena
                     scratchIds.Add(b.Id);
                     if (Walled && b.Life > 0f)
                         AddFx(FxKind.Ring, b.Pos.Clamp(lo, hi), Defs.BulletColor(b.Kind), 7f, 0.18f);  // a spark on the wall
-                    if (b.Burst > 0 && (b.Life <= 0f || b.Kind == Defs.RocketShell))
-                        landed.Add(b);  // (a rocket bursts at the arena's edge too: RocketDrop.cs)
+                    if (b.Burst > 0 && (b.Life <= 0f || b.Kind == Defs.RocketShell || b.Kind == Defs.SkipShell))
+                        landed.Add(b);  // (a rocket or a skipping shell bursts at the arena's edge too: RocketDrop.cs, FlakCannon.cs)
                     if (IsHost && b.Life <= 0f && IsBallShot(b.Kind))
                         ballEnds.Add(b);  // a ball's burst, splash or crumble (BallCharge.cs)
                     if (IsHost && b.Life <= 0f && b.Kind == Defs.WaterJet)
@@ -670,6 +678,12 @@ namespace Arena
             {
                 if (Lobbed(b.Kind) || b.Kind == Defs.FlakShell || b.Tossed)
                     continue;  // grenades, boulders, Gore Mortar clots, medkits, flak shells and tossed caltrops fly over enemies and land or burst where you aimed
+                if (b.Kind == Defs.SkipShell)
+                {
+                    if (WorldStops(b))
+                        skipStops.Add(b);  // it bursts on a wall; enemies, only where it comes down (FlakCannon.cs)
+                    continue;
+                }
                 if (WorldStops(b))
                 {
                     scratchIds.Add(b.Id);
@@ -682,6 +696,7 @@ namespace Arena
                     EnemyShotHits(b);
             }
             RemoveStoppedShots();
+            StopSkips();  // FlakCannon.cs
             SpendTalismans();  // Ofuda.cs
             SendReflects();
             SpawnRicochets();
@@ -799,8 +814,10 @@ namespace Arena
             dmgSrc = BulletSrc(b);  // (what the session recording credits the hit to)
             HurtEnemy(e, hit, b.Owner);
             dmgSrc = null;
+            if (b.Breath)
+                DragonBreathHit(b, e);  // the Double Barrel's shells loaded on the snap burn (DoubleBarrel.cs)
             if (b.TwinRound)
-                TwinRifleHit(b, e);  // Twin Rifle hits load the grenade tubes (TwinGrenades.cs)
+                TwinRifleHit(b, e);  // Twin Rifle hits load its Blowback (TwinBlowback.cs)
             foreach (var onHit in Classes.HitHooks)  // each class's KitDef.OnShotHit (BloodShotHit: Hemomancer shots drain, pool and drop orbs)
                 onHit(this, b, e, hit);
             OnBulletHit(b, e);
@@ -972,7 +989,7 @@ namespace Arena
                 BulwarkHit(p, b);
                 return true;
             }
-            if (p.ShellOn && Enters(b, p.Pos, ShellRadius))
+            if (p.ShellOn && Enters(b, p, ShellRadius))
             {
                 scratchIds.Add(b.Id);  // Blood Shell: stops everything, red aimed shots too, and bills its owner (BloodShell.cs)
                 ShellHit(p, b);
@@ -984,7 +1001,7 @@ namespace Arena
                 NsBlockHit(p, b);
                 return true;
             }
-            if (blockable && p.AegisT > 0f && Enters(b, p.Pos, AegisRadius))
+            if (blockable && p.AegisT > 0f && Enters(b, p, AegisRadius))
             {
                 reflects.Add(new Bullet { Pos = b.Pos, Vel = b.Vel, Owner = p.Id, Dmg = p.AegisReflectMult, Kind = Defs.ArcaneShot });  // Aeroaegis
                 scratchIds.Add(b.Id);
@@ -993,17 +1010,15 @@ namespace Arena
                     p.AegisT = 0f;
                 return true;
             }
-            if (blockable && p.BarrierT > 0f && Enters(b, p.Pos, p.BarrierRadius))
+            if (blockable && p.BarrierT > 0f && Enters(b, p, p.BarrierRadius))
             {
                 scratchIds.Add(b.Id);
                 if (p.BarrierReflect)
                     reflects.Add(new Bullet { Pos = b.Pos, Vel = b.Vel, Owner = p.Id });
                 p.BarrierHp -= BlockerWear(b);
+                BarrierHot(p, b.Dmg * EnemyDamageScale(Math.Max(1, Wave)));  // (Barrier.cs)
                 if (p.BarrierHp <= 0f)
-                {
-                    p.BarrierT = 0f;  // shattered
-                    BroadcastFx(FxKind.Boom, p.Pos, new Rgba(0.5f, 0.8f, 1f), p.BarrierRadius, 0.4f, Sfx.BarrierShatter);
-                }
+                    p.BarrierBroke = true;  // shattered: it goes off on its next tick (not here, in the middle of the shots)
                 return true;
             }
             return false;
@@ -1086,6 +1101,11 @@ namespace Arena
         {
             foreach (var rb in ricochets)
             {
+                if (rb.Struck != null)
+                {
+                    RubberBounce(rb);  // a Riot Repeater ball has its own way of bouncing (RiotRepeater.cs)
+                    continue;
+                }
                 Enemy next = BounceTarget(rb.Pos, rb.LastHit);
                 if (next == null)
                     continue;
@@ -1102,7 +1122,7 @@ namespace Arena
             }
         }
 
-        /// Fragments from Frost Lance, Railgun, Flak Cannon and Fireball hits, and bounce bolts.
+        /// Fragments from Frost Lance, Railgun and Fireball hits, and bounce bolts.
         void SpawnFragsAndBolts()
         {
             foreach (var f in frags)
@@ -1179,8 +1199,6 @@ namespace Arena
                 if (b.Hellfire > 0)
                     HellfireGround(b);  // a Calling demon's fireball (Callings.cs)
                 CallShotBurst(b);  // a Siege Cannon shell's knockback (SoldierCallings.cs)
-                if (b.HealBurst > 0f)
-                    CharmHeal(b);  // Ofuda (Ninja.cs)
             }
             splits.Clear();
             splashes.Clear();
@@ -1266,14 +1284,24 @@ namespace Arena
 
         /// Did this bullet just come in from outside the circle? Bullets that started inside
         /// (fired from within a barrier or wall) pass through, so a blocker can't smother a shooter.
-        bool Enters(Bullet b, V2 center, float radius)
+        bool Enters(Bullet b, V2 center, float radius) => Enters(b, center, center, radius);
+
+        /// Round a player, who carries the circle along: walking at a shot takes the circle past it between two ticks, and it came in all the same.
+        bool Enters(Bullet b, Player p, float radius) => Enters(b, p.Pos, p.ShotsWas, radius);
+
+        /// `was`: where the circle stood at the last tick's shots (Player.ShotsWas, Minion.ShotsWas).
+        bool Enters(Bullet b, V2 center, V2 was, float radius)
         {
             float r = radius + b.Radius;
             if (b.Pos.DistanceSq(center) >= r * r)
                 return false;
             V2 before = b.HasPrev ? b.Prev : b.Pos - b.Vel * tickDt;  // its real last spot: slowed (parry slow, smoke) or frozen shots move less than Vel (fired this tick: a guess)
-            return before.DistanceSq(center) >= r * r;
+            if (!b.HasPrev || was.FartherThan(center, BlockerStep))
+                was = center;  // (a blink, or only just here: shots it lands on were inside)
+            return before.DistanceSq(was) >= r * r;
         }
+
+        const float BlockerStep = 60f;  // px: further than this in one tick is no walk or dash
 
         /// A boss that takes no damage right now (making its entrance, changing phase, the Queen up in a dive, the Lich guarded...);
         /// the Singularity's split is checked on its own (SingImmune), since its shards pass hits to the core.
@@ -1472,9 +1500,10 @@ namespace Arena
             StunBoltHit(b, e);  // Stun.cs
             PsShotHit(b);  // a possessed enemy's shot: Soul Siphon (Possess.cs)
             CallShotHit(b, e);  // a Soldier Calling weapon's shot (SoldierCallings.cs)
+            BeanbagHit(b, e);  // the Riot Repeater's Beanbag throws it (RiotRepeater.cs)
             WolfDartHit(b, e);  // the Wolf Whistle's darts mark the pack's prey (KitWeapons.cs)
-            SuppressHit(b, e);  // Riot Repeater rounds slow its shooting (Weapons.cs)
-            ShedRoundHit(b, e);  // Burst SMG rounds knock health orbs loose (BurstSmg.cs)
+            SuppressHit(b, e);  // Riot Repeater balls slow its shooting (Weapons.cs)
+            StitchHit(b, e);  // the Burst SMG's third burst lifts who it hits, its last round pops them (BurstSmg.cs)
             BloodNeedleHit(b, e);  // a Bloodletting needle sticks and bleeds it (AcupunctureNeedles.cs)
             SenbonHit(b, e);    // a Senbon Seekers needle poisons it (SenbonSeekers.cs)
             CraneHit(b, e);     // a paper crane unfolds (HundredPaperCranes.cs)

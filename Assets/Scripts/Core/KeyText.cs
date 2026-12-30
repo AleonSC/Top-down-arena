@@ -8,17 +8,16 @@ namespace Arena
     /// labels that show the key itself (the stat sheet). Core has no Unity, so the front end sets these (Keybinds.cs).
     public static class KeyText
     {
-        public static string Alt = "Alt", Space = "Space", Q = "Q", E = "E", Shift = "Shift";
+        public static string Alt = "Alt", Q = "Q", E = "E", Shift = "Shift";
 
         static readonly Dictionary<string, string> cache = new Dictionary<string, string>();
         static readonly Regex AltWord = new Regex(@"\bAlt\b");
 
         static bool Stock => Alt == "Alt";
 
-        public static void Set(string alt, string space, string q, string e, string shift)
+        public static void Set(string alt, string q, string e, string shift)
         {
             Alt = alt;
-            Space = space;
             Q = q;
             E = e;
             Shift = shift;

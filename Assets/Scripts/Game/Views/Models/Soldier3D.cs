@@ -48,6 +48,18 @@ namespace Arena
                 return true;
             var id = p.Weapon.Id;
             bool ammo = id == WeaponId.OutOfAmmo;
+            if (ammo && OaOn(p))
+                return OaSoldier(p, r, t, col);  // (its whole body: AmmoMoves.cs)
+            if (id == WeaponId.TwinRifle && TgOn(p))
+                return TgSoldier(p, r, t, col);  // (TwinRifleMoves.cs)
+            if (id == WeaponId.TwinPistols && PmPouring(p))
+                return PmSoldier(p, r, t, col);  // (Downpour: PistolMoves.cs)
+            if (id == WeaponId.RiotRepeater && RrOn(p))
+                return RrSoldier(p, r, t, col);  // (RiotMoves.cs)
+            if (id == WeaponId.FlakCannon && FkOn(p))
+                return FkSoldier(p, r, t, col);  // (FlakMoves.cs)
+            if (id == WeaponId.DoubleBarrel && DqOn(p))
+                return DqSoldier(p, r, t, col);  // (DoubleBarrelMoves.cs)
             if (ammo && !PvHeroes)
                 return false;
             EngFrame(p.Disp - V2.FromAngle(p.Aim) * (TwinJolt(p) + RailJolt(p)), p.Aim, r, t, col.A, p.Flash > 0f ? 0.85f : 0f);
@@ -68,7 +80,7 @@ namespace Arena
             if (id == WeaponId.Revolver) GunLook(p, out rvKick, out rvSpin);
             float rhx = 14f, rhy = 11f, lhx = 14f, lhy = -11f, twist = 0f, climbR = 0f, climbL = 0f;
             if (id == WeaponId.TwinRifle) TwinSpreadPose(p, wk, ref rhx, ref rhy, ref lhx, ref lhy, out twist, out climbR, out climbL);
-            else if (id == WeaponId.TwinPistols) TpHandPose(p, wk, ref rhx, ref rhy, ref lhx, ref lhy, out twist);
+            else if (id == WeaponId.TwinPistols) TpHandPose(p, wk, ref rhx, ref rhy, ref lhx, ref lhy);
             float headR = 0f, headL = 0f;
             if (id == WeaponId.TwinRifleAuto) TwinAutoPose(p, ref rhx, ref rhy, ref lhx, ref lhy, out headR, out headL);
             else if (ammo) AmmoGunPose(p, ref rhx, ref rhy, ref lhx, ref lhy, out headR, out headL);
@@ -99,7 +111,7 @@ namespace Arena
             Vector3 rh, lh;
             bool onGun = false, bow = id == WeaponId.MendersBow;  // (both hands on one gun)
             float bowDraw3D = 0f, bowUp3D = 0f;
-            float z = 18.5f, tilt = id == WeaponId.GrenadeLauncher ? GlTiltUp(p) : id == WeaponId.Railgun ? Mathf.Atan2(mRailClimb, 1f) : 0f;  // (the Grenade Launcher points up as it fires, a Railgun's shot throws it up)
+            float z = 18.5f, tilt = id == WeaponId.Railgun ? Mathf.Atan2(mRailClimb, 1f) : 0f;  // (a Railgun's shot throws it up)
             switch (id)
             {
                 case WeaponId.TwinRifle: case WeaponId.TwinRifleAuto: case WeaponId.OutOfAmmo:
@@ -120,7 +132,7 @@ namespace Arena
                 onGun = true; bow = ammo = mech = false;
             }
             Vector3 gunR = rh, gunL = lh;
-            bool sd = SdTick(p, id, role, t, twist, out SdPose aimed);  // (SoldierPose3D.cs)
+            bool sd = SdTick(p, id, role, t, out SdPose aimed);  // (SoldierPose3D.cs)
             if (sd && !mech)
             {
                 rh = gunR = sdPose.R / SdK;
@@ -128,6 +140,12 @@ namespace Arena
                 tilt = 0f;
             }
             S3MarkTips(p, id, sd && !mech ? aimed.R / SdK : gunR, sd && !mech ? aimed.L / SdK : gunL, twist, climbR, climbL, headR, headL);
+            if (sd && scClip && id != WeaponId.TwinPistols)  // (Skeet's and Danger Close's point up, Stitch's climbs: ScatterMoves.cs, NadeMoves.cs, SmgMoves.cs)
+            {
+                SdFrame(aimed.R / SdK, aimed.Yaw, aimed.Pitch); MarkGunTip(p, 1, M3W(id == WeaponId.BurstSmg ? G(19f, 0f, 2.2f) : G(24f, 0f, 2.6f)));
+                if (id == WeaponId.Scattergun)
+                    ScOf(p).Hand = M3W(lh);
+            }
             Vector3 free = Vector3.zero;  // (the others' free hand, throwing or calling)
             float turn = 0f, acting = sd || !sculpt ? 0f : SdGesture(p, bow, rh, lh, 0f, out free, out turn);
             int pose = MsHeroPose(gunR, gunL, true);
@@ -187,6 +205,8 @@ namespace Arena
                 heroRodL = heroRodR = Vector3.right; heroElbowR = Vector3.zero; heroTwist = float.NaN; heroBrace = 0f;
                 if (sdOn)
                     SdHeld(p);
+                if (sdOn && scClip)
+                    ScHeld(p, lh * SdK);
                 if (foam)
                     SdSprayer(p, t);
                 sdOn = false;
@@ -461,19 +481,12 @@ namespace Arena
                 case WeaponId.Scattergun: S3Tip(p, 1, rh, 0f, 24f, 0f, 2.6f); break;
                 case WeaponId.FlakCannon: S3Tip(p, 1, rh, 0f, 26f, 0f, 2.4f); break;
                 case WeaponId.RiotRepeater: S3Tip(p, 1, rh, 0f, 25f, 0f, 1.8f); break;
-                case WeaponId.GrenadeLauncher: GlTip(p, 1, rh, GlTiltUp(p)); GlTip(p, 2, rh, GlTiltUp(p, true)); break;
+                case WeaponId.GrenadeLauncher: S3Tip(p, 1, rh, 0f, 22f, 0f, 2.6f); break;
                 case WeaponId.RepulsionCannon: S3Tip(p, 1, rh, 0f, 18f, 0f, 2.2f); break;
                 case WeaponId.Revolver: S3Tip(p, 1, rh, 0f, 15f, 0f, 2.2f); break;
                 case WeaponId.Railgun: S3Tip(p, 1, rh, 0f, 32f, 0f, 2.4f); break;
                 case WeaponId.BurstSmg: S3Tip(p, 1, rh, 0f, 19f, 0f, 2.2f); break;
             }
-        }
-
-        /// The Grenade Launcher's muzzle with the gun tilted `up` (radians).
-        void GlTip(Player p, int gun, Vector3 grip, float up)
-        {
-            Vector3 tip = S3Tilt(new Vector3(22f, 0f, 2.6f), up);
-            S3Tip(p, gun, grip, 0f, tip.x, 0f, tip.z);
         }
 
         /// A point of a gun's frame once its muzzle is tilted `up` (radians) about the grip.

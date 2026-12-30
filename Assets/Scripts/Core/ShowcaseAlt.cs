@@ -25,10 +25,9 @@ namespace Arena
         }
 
         public const float BoStaffEvery = 5.2f, BoStaffShove = 3.3f;  // two full chains and a third cut short by the shove (BoStaff.cs)
-        public const float TwinNadeEvery = 1.6f, TwinNadeAt = 0.8f;   // a grenade every 1.6 s, the tubes taking turns (TwinGrenades.cs)
+        public const float TwinBlowEvery = 3f, TwinBlowAt = 0.8f;    // Blowback, then the walk back (TwinBlowback.cs)
 
-        // The Double Barrel's Alt needs both shells loaded: a press well after the last.
-        public const float DoubleEvery = 4f, DoubleAt = 2.2f;
+        public const float DoubleEvery = 5.5f, DoubleAt = 1.2f;      // Both Barrels (5 s cooldown; BothBarrels.cs)
 
         public const float HiveEvery = 6.5f, HiveAt = 3f, LeashEvery = 8f, LeashAt = 2.4f;
 
@@ -37,7 +36,7 @@ namespace Arena
             id == WeaponId.HiveCenser ? Hold(t, HiveEvery, 0.4f, HiveAt - 0.5f) : id == WeaponId.BloodLash && Hold(t, LeashEvery, 0.4f, LeashAt - 0.5f);
 
         /// How close the dummies stand on ALT FIRE, for an Alt that reaches less than the weapon's Fire (the Pistol Whip, Sacrifice); 0: as for its Fire.
-        public static float Near(WeaponId id) => id == WeaponId.Revolver ? Game.WhipReach * 0.75f : id == WeaponId.ImpCaller ? Game.SacrificeReach * 0.8f : 0f;
+        public static float Near(WeaponId id) => id == WeaponId.Revolver ? Game.WhipReach * 0.75f : id == WeaponId.ImpCaller ? Game.SacrificeReach * 0.8f : id == WeaponId.TwinPistols ? Game.PourOver * 0.65f : id == WeaponId.BurstSmg ? Game.MagReach : 0f;
 
         static readonly Dictionary<WeaponId, Demo> Table = new Dictionary<WeaponId, Demo>
         {
@@ -47,19 +46,19 @@ namespace Arena
             { WeaponId.GaleGun, (g, me, t, dt) => Tap(t, dt, Showcase.FtLoop, 0.7f) },
             // The Bo Staff: the shove, partway into a chain so the reset shows.
             { WeaponId.BoStaff, (g, me, t, dt) => Tap(t, dt, BoStaffEvery, BoStaffShove) },
-            // The Twin Rifle: hits would load the tubes (60 of them each), too slow for a preview, so an empty pair is refilled just before the press.
+            // The Twin Rifle: hits would load Blowback (60 of them each), too slow for a preview, so it is loaded just before the press.
             { WeaponId.TwinRifle, (g, me, t, dt) =>
                 {
-                    bool tap = Tap(t, dt, TwinNadeEvery, TwinNadeAt);
-                    if (tap && me.TwinNades == 0)
-                        me.TwinNades = (byte)Game.TwinNadeMax;
+                    bool tap = Tap(t, dt, TwinBlowEvery, TwinBlowAt);
+                    if (tap && me.TwinBlasts == 0)
+                        me.TwinBlasts = 1;
                     return tap;
                 } },
             // The Railgun: Heat Dump every 6 s, once a few charged shots have heated it.
             { WeaponId.Railgun, (g, me, t, dt) => Primed(t, dt, 3f, 1.5f, () => { me.RailHeatF = Game.RailHeatMax; me.RailHeat = (byte)Game.RailHeatMax; }) },
             // The Twin Rifle Auto: lock on, and let go again a few seconds later (a dummy under the cursor is locked if one is near; TwinAuto.cs).
             { WeaponId.TwinRifleAuto, (g, me, t, dt) => Tap(t, dt, 4f, 1f) || Tap(t, dt, 4f, 3f) },
-            // Out of Ammo: the spin, every 5 s.
+            // Out of Ammo: the Mincer, every 5 s.
             { WeaponId.OutOfAmmo, (g, me, t, dt) => Tap(t, dt, 5f, 2.5f) },
             // The Nimbus: the Eye of the Storm, every 14 s (its cooldown is 12).
             { WeaponId.Nimbus, (g, me, t, dt) => Tap(t, dt, 14f, 1f) },
@@ -69,22 +68,22 @@ namespace Arena
             { WeaponId.SpiritChalk, (g, me, t, dt) => Tap(t, dt, ChalkEvery, ChalkIgniteAt) },
 
             // --- Soldier ---
-            // The Scattergun: the Shock Grenade, the grenades topped up first (they load back slowly).
+            // The Scattergun: Skeet, the grenades topped up first (they load back slowly).
             { WeaponId.Scattergun, (g, me, t, dt) => Fill(Tap(t, dt, 3f, 1.5f), () => { if (me.ScatShells < 2) me.ScatShells = Game.ScatShellMax; }) },
-            { WeaponId.FlakCannon, (g, me, t, dt) => Tap(t, dt, 5.5f, 1.5f) },      // a proximity mine (5 s cooldown)
-            { WeaponId.RiotRepeater, (g, me, t, dt) => Tap(t, dt, 9.5f, 1.5f) },    // tear gas (9 s cooldown)
-            { WeaponId.TwinPistols, (g, me, t, dt) => Tap(t, dt, 12.5f, 1.5f) },    // Laser Sights (12 s cooldown)
+            { WeaponId.FlakCannon, (g, me, t, dt) => Tap(t, dt, 9.5f, 1f) },        // Fire for Effect (9 s cooldown)
+            { WeaponId.RiotRepeater, (g, me, t, dt) => Tap(t, dt, 8.5f, 1.5f) },    // the Beanbag (8 s cooldown)
+            { WeaponId.TwinPistols, (g, me, t, dt) => Tap(t, dt, 8.5f, 1.2f) },     // Downpour (8 s cooldown), then the walk back
             { WeaponId.Revolver, (g, me, t, dt) => Tap(t, dt, 2.5f, 1.5f) },        // the Pistol Whip (2 s cooldown)
             { WeaponId.MendersBow, (g, me, t, dt) => Tap(t, dt, 3.5f, 1.5f) },      // Scatter (3 s cooldown)
             // The Repulsion Cannon: Undertow pulls them in while held, with the meter full.
             { WeaponId.RepulsionCannon, (g, me, t, dt) => Fill(Hold(t, 6f, 1.5f, 1.8f), () => { me.RepelMeterF = Game.RepelMeterMax; me.RepelMeter = (byte)Game.RepelMeterMax; }) },
-            // The Double Barrel: both barrels, reloaded in between.
+            // The Double Barrel: Both Barrels.
             { WeaponId.DoubleBarrel, (g, me, t, dt) => Tap(t, dt, DoubleEvery, DoubleAt) },
-            { WeaponId.BurstSmg, (g, me, t, dt) => Tap(t, dt, 3f, 1.5f) },          // the fire mode, there and back
+            { WeaponId.BurstSmg, (g, me, t, dt) => Tap(t, dt, 7.5f, 1.5f) },        // Mag Dump (7 s cooldown)
             // --- Elementalist ---
             { WeaponId.FrostLance, (g, me, t, dt) => Tap(t, dt, 10.5f, 1.5f) || Tap(t, dt, 10.5f, 3.4f) },  // Winterfall (10 s cooldown), then back
             { WeaponId.StormHammer, (g, me, t, dt) => Tap(t, dt, 6.5f, 1.5f) },     // the slam (6 s cooldown)
-            { WeaponId.RadiantOrb, (g, me, t, dt) => Tap(t, dt, 6.5f, 1.5f) },      // Flare at the cursor (6 s cooldown; the orb isn't out without the trigger)
+            { WeaponId.RadiantOrb, (g, me, t, dt) => Tap(t, dt, 8.5f, 1.5f) },      // Supernova at the cursor (8 s cooldown)
             // Chain Light: the Storm Rod among the dummies, then casts (ALT FIRE never pulls the trigger) so its arcs show.
             { WeaponId.ChainLight, (g, me, t, dt) => { if (me.ChainRodT > 0f) g.ShowcaseChainLight(me); return Tap(t, dt, 10.5f, 1.5f); } },
             // --- Summoner ---
@@ -113,6 +112,7 @@ namespace Arena
             { WeaponId.HoneybeeStaff, (g, me, t, dt) => Hold(t, 6f, 1.5f, 2f) },
             { WeaponId.TwinTessen, (g, me, t, dt) => Hold(t, 10f, 1.5f, 1.2f) },  // the Kamikaze Gust: held back, let go (9 s cooldown)
             // --- Knight ---
+            { WeaponId.Warhammer, (g, me, t, dt) => Tap(t, dt, 6.5f, 1.5f) },      // Batter Up (6 s cooldown)
             { WeaponId.Lance, (g, me, t, dt) => Tap(t, dt, 4.5f, 1.5f) },           // Hook & Haul (4 s cooldown)
             // The Lightbringer: the Sunlance through a teammate (stand-ins are there for it), with the light gauge filled.
             { WeaponId.Lightbringer, (g, me, t, dt) => Fill(Tap(t, dt, 3f, 1.5f), () => { if (me.Light < Game.LanceNeed) me.Light = Game.LanceNeed; }) },
@@ -125,7 +125,7 @@ namespace Arena
             // The Quarterstaff: Jab spends its stacks while the key is down.
             { WeaponId.Quarterstaff, (g, me, t, dt) => { if (Hold(t, 5f, 1.8f, 0.7f)) me.Radiance = (byte)Game.RadianceMax; return Hold(t, 5f, 2.5f, 0.3f); } },
             // --- Ninja ---
-            { WeaponId.Kusarigama, (g, me, t, dt) => Hold(t, 6f, 1f, 2.5f) },        // the whirl, held; let go for the snap
+            { WeaponId.Kusarigama, (g, me, t, dt) => Tap(t, dt, 8f, 4f) },        // Dragnet
             { WeaponId.FumaShuriken, (g, me, t, dt) => Tap(t, dt, 6f, 1.5f) || Tap(t, dt, 6f, 4.5f) },  // Orbit, then Throw again
             { WeaponId.Katana, (g, me, t, dt) => Tap(t, dt, 2.5f, 1.5f) },          // the Hayate dash
             { WeaponId.Nodachi, (g, me, t, dt) => Tap(t, dt, 4f, 1.5f) },
@@ -149,7 +149,7 @@ namespace Arena
             // --- Fourth weapons ---
             { WeaponId.ArcKnuckles, (g, me, t, dt) => Tap(t, dt, 4.5f, 1.5f) },     // Chain Fist (4 s cooldown)
             { WeaponId.Stonespear, (g, me, t, dt) => Primed(t, dt, 4f, 2f, () => { if (me.SsMask == 0) { int n = g.SsSideCount(me); me.SsSide = n; me.SsMask = (1 << (2 * n)) - 1; me.SsAge = 0f; } }) },          // the spear volley
-            { WeaponId.GrenadeLauncher, (g, me, t, dt) => Tap(t, dt, 8f, 1.5f) || Tap(t, dt, 8f, 5.5f) },  // the drum: smoke, then back to HE
+            { WeaponId.GrenadeLauncher, (g, me, t, dt) => Tap(t, dt, 10f, 3f) },  // Danger Close
             { WeaponId.HiveCenser, (g, me, t, dt) => Tap(t, dt, HiveEvery, HiveAt) },       // Hive Call (6 s cooldown)
             { WeaponId.HeartFlail, (g, me, t, dt) => me.HfMode == Game.HfRoot ? me.HfT > 1.5f && me.HfT < 1.5f + dt * 2f : me.HfCd <= 0f && Tap(t, dt, 6f, 2f) },  // Open Heart (12 s cooldown: the key waits for it), then the Rupture
             { WeaponId.StaticShock, (g, me, t, dt) => Tap(t, dt, 5.5f, 1.5f) },

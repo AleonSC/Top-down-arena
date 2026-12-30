@@ -156,6 +156,8 @@ namespace Arena
                 Distance = Me.Weapon.Melee ? reach * 0.75f : Math.Min(reach * 0.8f, Math.Max(200f, Math.Min(320f, reach * 0.55f)));
                 if (AltFire && ShowcaseAlt.Near(Me.Weapon.Id) > 0f)
                     Distance = ShowcaseAlt.Near(Me.Weapon.Id);
+                else if (Me.Weapon.Id == WeaponId.TwinPistols)
+                    Distance = Game.TpTossReach * 0.85f;  // (close enough for the one in the air to shoot them)
                 Game.ShowcaseDummies(Home, Distance);
                 Extent = shown == AbilityId.Titan ? Math.Max(Distance, 340f)  // zoomed out for a 140 px titan
                     : shown == AbilityId.BonePhalanx ? Math.Max(Distance, Game.PhalanxAhead + Game.PhalanxMarch + 40f) : Distance;  // and for the whole march
@@ -190,7 +192,7 @@ namespace Arena
                 input.Move = (stroll - me.Pos).Normalized();
             // The bow draws and lets go; everything else just holds the trigger.
             bool firing = !Idle && !demoAbility;  // an ability or ultimate demo shows just that: no trigger, no Alt
-            input.Fire = firing && (!Game.ChargesNow(me) || MathX.Fmod(t, 1.3f) < 1.05f);
+            input.Fire = firing && (!Game.ChargeWeapon(me.Weapon.Id) || MathX.Fmod(t, 1.3f) < 1.05f);
             if (me.Weapon.Id == WeaponId.Revolver)  // single-action: clicked, not held (a click fires, the next cocks it; PistolWhip.cs)
                 input.Fire = firing && MathX.Fmod(t, 0.25f) < 0.12f;
             if (me.Weapon.Id == WeaponId.GoreMortar)  // the Gore Mortar: held just long enough to lob the clot onto the dummies

@@ -10,7 +10,7 @@ protocol bump (`Session.IdsHash`).
 ## Audit (what each weapon plays now)
 
 Already unique (own sound bank): Arc Knuckles, Arc Lightning, Blood Blast, Censer, Fireball, Frost Lance, Greatsword,
-Katana, Lance, Lightbringer, Nodachi, Nunchaku, Stonespear, Treant Rod, Twin Blades, Twin Rifle (grenade tubes),
+Katana, Lance, Lightbringer, Nodachi, Nunchaku, Stonespear, Treant Rod, Twin Blades, Twin Rifle (Blowback), Double Barrel (snap, dragon's breath, Both Barrels), Riot Repeater,
 Dragon Fang Kunai (Ninja DPS set).
 
 ## Steps
@@ -27,5 +27,6 @@ Dragon Fang Kunai (Ninja DPS set).
    Hammer, Chain Light, Nimbus, Static Shock); `SpellFire` (Wyvern Staff, Flamethrower), `SpellFrost` (Water Gun),
    Stasis Gun (the generic `Ability` cue).
 6. **Shared guns**: `ShotPistol` (Revolver, Twin Pistols, Rivet Gun), `ShotShotgun` (Scattergun, Double Barrel, Slug
-   Breacher), `ShotCannon` (Flak, Siege), `ShotSniper` (Railgun, Railspike), `ShotSmg` (Burst SMG, Bumble Remote).
+   Breacher), `ShotCannon` (Flak, Siege), `ShotSniper` (Railgun, Railspike), `ShotSmg` (Burst SMG, Bumble Remote; the Burst SMG's
+   pop, grab and boot are its own: `SmgPop`, `SmgGrab`, `SmgBoot`).
    Training Pistol keeps `ShotPistol`; Twin Rifle and its Auto variant may share.

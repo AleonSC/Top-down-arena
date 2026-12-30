@@ -12,6 +12,9 @@ namespace Arena
     {
         // In name order, one per line: Tools/Ids/ids.py (CI checks it; --fix sorts). Numbers follow from the order.
         Airstrike,
+        AmmoHit,
+        AmmoSwat,
+        AmmoWave,
         ArcBall,  // ArcBall: the Arc Cannon's ball rolling from Pos to Pos2 (Radius = the owner's id, Dur = its flight); ArcBurst: its burst (Radius = the burst's size); Overcharge: a teammate charged up (Pos2 = (their id, the giver's id), Radius = their size; Core/StaticShock.cs, Game/StaticShockLook.cs)
         ArcBurst,
         ArcFork,
@@ -20,6 +23,7 @@ namespace Arena
         BallBurst,  // a Fireball, Waterball or Earthball ending (Pos = where, Pos2 = (its shot kind, its charge), Radius = the burst's reach, or the ball's size when it only burns out; Core/BallCharge.cs, Game/BallChargeLook.cs)
         BallLobBurst,  // a lobbed Fireball, Waterball or Earthball landing (Pos2.X = its shot kind, Radius = its reach; Core/BallLob.cs, Game/BallLobLook.cs)
         BambooGrove,  // BambooGrove: the Tank Ninja's Bamboo Grove for its life (Pos = the middle, Pos2 = (the caster's id, the fence's life), Radius = its radius; Core/BambooGrove.cs, Game/BambooGroveLook.cs)
+        BarrierBlast,  // a Tank Soldier's Barrier going off (Pos = its middle, Pos2 = (the owner's id, its heat 0-1), Radius = the blast's reach; Core/Barrier.cs, Game/BarrierLook.cs)
         BarrierPush,  // an enemy bounced off a Tank Soldier's Barrier (Pos = where it touched, Pos2 = the bubble's centre, Radius = its radius; Core/Barrier.cs, Game/BarrierLook.cs)
         BathHeal,
         BeeSting,
@@ -40,16 +44,17 @@ namespace Arena
         BoneSwing,  // one Bone Guard combo step (Pos = the swinger, Pos2 = Pos + aim * reach, Radius = id * 10 + step; Core/BoneGuard.cs)
         Boom,
         BossBeam,
+        BothBarrels,  // the Double Barrel's Both Barrels going off (Pos = the muzzles, Pos2 = the end of its cone, Radius = their id; BothBarrels.cs)
         BotOverdrive,  // the Assault Bot's Overdrive started (Pos = the robot, Radius = its body)
         BotRam,  // the Tank Bot's Ram ended (Pos = where it set off, Pos2 = where it stopped, Radius = the taunt's reach)
         BotTriage,  // the Medic Bot's Triage landed (Pos = where it set off, Pos2 = where it healed, Radius = the healed player's id)
         BreachSmash,
         BridgeSpark,
         BsBlow,  // BsBlow: a Blood Brawler move on an enemy, sent at the press and drawn from its age (Pos = the enemy, Pos2 = (its id, the Hemomancer's id), Radius = the step 1-7 (+10 an echo), the Puppet Flail's grab 30, bash 21, hammer 32 or crater 31, Dur = Game.BsFxDur over Fire Rate; the hits land at Game.BfMoves' HitAt; Core/BloodBrawler.cs, Game/BloodBrawlerLook.cs);
-        BulwarkBash,
         BulwarkBlock,
+        BulwarkRepulse,
         BulwarkStep,
-        BulwarkThrow,  // BulwarkThrow: a thrown Bulwark Barrier in flight, drawn from its age (Pos = where it left the hand, Pos2 = its far end, Radius = the thrower's id, Dur = the flight + Game.BbThrowCatchFx (the catch); Core/BulwarkBarrier.cs, Game/BulwarkBarrierLook.cs);
+        BulwarkThrow,  // BulwarkThrow: a thrown Bulwark Barrier in flight, one leg of it, drawn from its age (Pos = where it sets off, Pos2 = where to, Radius = the thrower's id * 10, + 1 on the way home, Dur = the flight + Game.BbThrowCatchFx; Core/BulwarkBarrier.cs, Game/BulwarkBarrierLook.cs);
         BumbleBurst,
         BurrowSnap,
         Callout,
@@ -64,7 +69,7 @@ namespace Arena
         CenserStep,
         CereBlock,
         CereBreak,
-        ChainRod,  // Chain Light's Storm Rod standing (Pos = the rod, Pos2 = its planter, Radius = its arcs' reach; SoldierElementAlts.cs, Game/RodFlareLook.cs)
+        ChainRod,  // Chain Light's Storm Rod standing (Pos = the rod, Pos2 = its planter, Radius = its arcs' reach; SoldierElementAlts.cs, Game/ChainRodLook.cs)
         ChakraThread,  // ChakraThread: Chakra Reserves' thread and lotus (Pos = the caster, Pos2 = the teammate, Radius = their id + 0.5 when it refreshed their cooldowns, Dur = Game.CrFxDur; Core/ChakraReserves.cs, Game/ChakraReservesLook.cs)
         ChaliceOfLife,  // Chalice of Life standing where it dropped (ChaliceOfLife.cs, ChaliceOfLifeLook.cs)
         ChaliceSip,  // a player drinking from a Chalice of Life (it also counts the sips for the liquid level)
@@ -89,8 +94,8 @@ namespace Arena
         DomainEnd,  // DomainEnd: My Domain ending, the clock snapping shut (Radius = its reach; Core/MyDomain.cs, Game/MyDomainLook.cs)
         DomainHit,  // DomainHit: an enemy's stored hits landing as My Domain ends (Radius = the damage, Pos = the enemy)
         DomainSand,  // DomainSand: a frozen enemy shot crumbling to sand as My Domain ends
-        DoubleBarrel,
         DragonBite,
+        DragonBreath,  // a Double Barrel shell loaded on the snap going off (Pos = the muzzle, Pos2 = where its fire ends, Radius = their id; DoubleBarrel.cs)
         DragonFangBite,  // a Dragon Fang Kunai bite: Pos the enemy, Pos2 (bullet id, bites so far; 0: it fades), Radius the flash (DragonFang.cs, Game/DragonFangLook.cs)
         Drain,
         EmbolusBlast,
@@ -98,6 +103,7 @@ namespace Arena
         Exsanguinate,
         EyeGust,  // EyeGust: an Eye of Calm's final gust (Pos = the caster, Pos2 = (their id, 1 mastered / 0), Radius = the wall's reach; Core/EyeOfCalm.cs, Game/EyeOfCalmLook.cs)
         FistShove,
+        FlakBurst,  // a Flak Cannon shell going off (Pos where, Pos2 (whose, Game.FlakSkip.. which kind), Radius its reach; Core/FlakCannon.cs, Game/Views/Models/FlakMoves.cs)
         FlashFire,  // FlashFire: the DPS Elementalist's Flash Fire for its life (Pos = the middle, Pos2 = (the caster's id, the fire's life), Radius = its radius; Core/FlashFire.cs, Game/FlashFireLook.cs)
         ForbiddenPath,
         FrostBreak,
@@ -128,9 +134,8 @@ namespace Arena
         HalberdRend,
         HalberdStep,
         HammerSlam,
-        HammerStance,  // HammerStance: the Warhammer flipped to the other stance (Pos = the player, Pos2 = (id, the new stance)); HammerSwing: a Swing stance step, drawn from its age (Pos = the player, Pos2 = along the aim at the reach, Radius = id * 10 + step, Dur = HammerSwingMotion.StepTotal); HammerSwingHit: a step connecting (Pos = where, Pos2 = (id, step), Radius = enemies hit; Core/HammerSwing.cs, Game/HammerSwingLook.cs)
-        HammerSwing,
-        HammerSwingHit,
+        HammerSwing,  // a Warhammer step, drawn from its age (Pos = the player, Pos2 = along the aim at the reach, Radius = id * 10 + step: 1 Sweep, 2 Upswing, 3 Slam, 4 Batter Up; Core/Warhammer.cs, Game/Views/Models/HammerMoves.cs)
+        HammerSwingHit,  // an enemy it struck (Pos = where, Pos2 = (id, step; 5 one the ball ran into), Radius = the way it went)
         HammerThrow,
         HarvestThrow,
         HeartBurst,
@@ -147,7 +152,6 @@ namespace Arena
         Implode,
         ImplosionBlast,  // ImplosionBlast: the reworked Implosion's 5th click: the enemy falling in for Game.ImplodeFall s, then the blast (Radius = its area; Core/Implosion.cs, Game/ImplosionLook.cs); Hemorrhage: its Alt's thorns (Pos2 = (the thorns, their seed), Radius = the enemy's radius)
         ImpSacrifice,
-        IonTrail,
         Jab,
         JuggShard,
         KatanaBurst,
@@ -159,6 +163,7 @@ namespace Arena
         KnuckleArc,
         KnuckleHit,
         KnuckleSlam,
+        KusariHit,
         LanceHit,
         LanceHook,
         LanceImpact,
@@ -177,6 +182,7 @@ namespace Arena
         MeleeHit,  // MeleeHit: a swing of a melee weapon with no hit cue of its own hit something; draws nothing (Pos = the attacker, Pos2 = (their id, its weight 0-100 or -1 a whirl's), Radius = enemies hit; Core/MeleeHit.cs, Game/Juice.cs)
         Meteor,
         MountTracer,  // a Soldier Calling's shoulder mount firing (Pos = the mount, Pos2 = where; SoldierCallings.cs, Game/SoldierCallingsLook.cs)
+        NadeBlast,  // a Grenade Launcher's blast (Pos2.X its owner, Pos2.Y which: Game.NadeSkip, NadeLast, NadeRain, NadeRainLast; Radius its reach; Game/Views/Models/NadeMoves.cs)
         NeedleBurst,  // NeedleBurst: Acupuncture Needles coming out of a body at once (Pos = it, Pos2 = (0 Meridian Open on a player / 1 Pressure Point on an enemy, its id), Radius = its size, Color = jade or blood; Core/AcupunctureNeedles.cs, Game/AcupunctureLook.cs)
         NeedleSwarm,  // NeedleSwarm: a needle of the DPS Hemomancer's Needle Swarm leaving the ring (Pos = where, Pos2 = (the owner's id, 0 broken by a shot / 1 the Alt's burst), Radius = the shot's size / needles thrown, Color = the shot's colour; Core/NeedleSwarm.cs, Game/NeedleSwarmLook.cs)
         NimbusStorm,
@@ -188,7 +194,11 @@ namespace Arena
         OctoInk,
         OctoSlap,  // OctoSlap: an Octopus Familiar arm reaching out (Pos = the octopus, Pos2 = the enemy, Radius = the arm, Dur = Game.OctoStrike); OctoInk: its ink (Radius 0 the splash it pops out of, 1 the burst as it goes; Core/OctopusFamiliar.cs, Game/OctopusFamiliarLook.cs)
         OniMask,  // OniMask: an Oni Mask moment (Radius = Game.OmFx*; Core/OniMask.cs, Game/OniMaskLook.cs)
+        OrbFlight,  // the Radiant Orb: one leg of the ball's way (Pos, Pos2 = from and to, Radius = Game.OrbPack, Dur = its flight + Game.OrbTail; Core/RadiantOrb.cs, Game/Views/Models/OrbMoves.cs)
+        OrbHeal,  // ...someone it healed (Pos = them, Pos2.X = their id)
         OrbitalLaser,  // OrbitalLaser: the DPS Soldier's Orbital Laser, sent once at the cast (Pos = the point, Pos2 = where the beam ends up, Radius = the caster's id, Color.A = the circle's radius / 1000, Dur = Game.OrbFxDur; Core/OrbitalLaser.cs, Game/OrbitalLaserLook.cs)
+        OrbSpike,  // ...the Spike landing (Pos = where, Pos2.X = whose, Radius = its reach)
+        OrbSwing,  // ...a swing starting (Pos = the player, Pos2 = (their id, the step, Game.OrbBroken = dropped), Radius = s until the hand meets the ball)
         Overcharge,
         PactBind,
         PactDissolve,
@@ -205,7 +215,6 @@ namespace Arena
         PitFall,  // PitFall: a body falling into a pit (Pos = where it fell, Pos2 = where it lands back, Radius = its size, Color = its colour with A 1 a player (drops back in from above), 0.9 a player through a trapdoor (rises where it lands), 0.5 an enemy (dies); Core/Pits.cs, Game/PitLook.cs)
         PortalSeal,
         PressurePoint,  // PressurePoint: a Pressure Point Press moment (Radius = Game.PppFx*; Core/PressurePointPress.cs, Game/PressurePointPressLook.cs)
-        RadiantFlare,  // the Radiant Orb's Flare (Pos = the burst, Pos2 = the caster, Radius = its reach; Game/RodFlareLook.cs)
         RailBeam,  // RailBeam: one stretch of a Railgun beam (Pos = from, Pos2 = to, Radius = its width, Color = gold for a perfect shot, A = 0.5 + charge / 2, Dur = the flash or the charged path after it); HeatDump: the Railgun's Heat Dump (Pos = the shooter, Pos2 = the cone's far middle, Radius = the heat dumped; Core/RailBeam.cs, Game/RailBeamLook.cs)
         RainRelease,
         RavagerLash,
@@ -222,6 +231,7 @@ namespace Arena
         RootSnare,
         RuinBurst,
         SacScythe,
+        ScatterSlam,  // Slamfire's sixth blast throwing an enemy (Pos where, Pos2.X the shooter, Radius the way it went)
         SeedBloom,
         Sentry,
         ShadowStep,
@@ -230,7 +240,9 @@ namespace Arena
         ShellPop,
         Shockwave,
         SiegeBell,  // SiegeBell: the Tank Knight's Siege Bell for its life (Pos = the bell, Pos2 = (the caster's id, the stun), Radius = the shockwave's reach; Core/SiegeBell.cs, Game/SiegeBellLook.cs)
+        Skeet,  // the Scattergun's Alt: the grenade shot out of the air (Pos the muzzle, Pos2 under the grenade, Radius the shooter * 10; Core/Scattergun.cs)
         Slash,
+        SmgPop,  // the Burst SMG's: Stitch's last round, Mag Dump's grab and boot (Pos where, Pos2 the shooter and which: Game.SmgFxStitch..., Radius the way it went)
         Spark,
         SpawnGate,  // a single enemy's gate (Pos = where it opens, Pos2 = Pos + the way it faces x 100, Radius = its size, Color = the enemy's colour, Dur = SpawnGates.OpenTime + CloseTime; Core/SpawnGates.cs, Game/SpawnGateLook.cs)
         SpiderWeb,  // a Calling spider's bite webs an enemy (Callings.cs, Game/CallingsLook.cs)
@@ -242,10 +254,11 @@ namespace Arena
         StaffStep,  // StaffStep: one Quarterstaff chain step (Pos = the swinger, Pos2 = Pos + aim * reach, Radius = id * 10 + step; Core/Quarterstaff.cs, Game/QuarterstaffLook.cs)
         StandHit,
         StaticBurst,  // StaticBurst: a Static Bubble going off (Pos = the caster, Pos2 = (their id, 1 full / 0 a smaller pop), Radius = the blast's reach; Core/StaticBubble.cs, Game/StaticBubbleLook.cs)
-        SteelHit,
         StoneSlam,
         Strike,
         Sunlance,
+        Supernova,  // the Radiant Orb's Alt gathering (Pos = where, Pos2 = the caster, Radius = owner * 1000 + its reach; Core/Supernova.cs)
+        SupernovaBlast,  // ...and going off (Pos2.X = whose, Radius = its reach)
         TalismanBurst,
         Target,
         TaserHit,
@@ -260,6 +273,7 @@ namespace Arena
         TreantReplant,
         TrojanEnd,  // TrojanEnd: a Trojan Horse coming down (Pos = the horse, Pos2 = one px along its heading, Radius = 1 it broke / 0 Sally Forth, Dur = the planks' tumble; Core/TrojanHorse.cs, Game/TrojanHorseLook.cs)
         Tsunami,
+        TwinBlast,  // the Twin Rifle's Blowback going off: Radius its reach, Pos2.X whose (Core/TwinBlowback.cs, Game/Views/Models/TwinRifleMoves.cs)
         TwinFang,
         TwinHit,
         TwinStep,
@@ -328,22 +342,15 @@ namespace Arena
         BallistaMount,  // Knight ability (KnightAbilitySoundBank.cs)
         BambooGroveBlock,
         BambooGroveBurst,
+        BarrierBlast,
         BarrierRaise,
-        BarrierShatter,
         BastionRaise,  // Bastion (ArcanistAbilitySoundBank.cs): the ring of force tiles rising round you.
         BatSwarmCall,
-        BayBack,
-        BayBeep,  // The main menu's bay (MenuMachine.cs, version 2 of Docs/Mockups/menu-bay-doors.html): beeps, the doors' servo whine (and backwards),; a clamp, the screen's power-on zap, the keys' whirr and tick, the box's lift, its seating thud, and a flap click per header letter. Never sent.
-        BayClack,
+        BayClack,  // The main menu's bay (MenuMachine.cs, version 2 of Docs/Mockups/menu-bay-doors.html): a flap click per header letter, a clamp, the doors' servo whine (and backwards) and the keys' tick. Never sent.
         BayClamp,
-        BayLift,
-        BaySeat,
         BayServo,
         BayServoBack,
         BayTick,
-        BayVault,
-        BayWhirr,
-        BayZap,
         BearClaw,
         BearMaul,
         BearRise,
@@ -443,6 +450,7 @@ namespace Arena
         BoStaffShove,
         BoStaffSlash,
         BoStaffSpin,
+        BothBarrels,  // the Double Barrel's Alt going off (DoubleBarrelSoundBank.cs)
         BrawlerCrash,
         BrawlerFinisher,
         BrawlerGrab,
@@ -460,9 +468,9 @@ namespace Arena
         BubbleFeed,
         BubbleFizzle,
         BulldozeCharge,
-        BulwarkBash,
         BulwarkBrace,
         BulwarkFull,
+        BulwarkRepulse,
         BulwarkSlam,
         BulwarkSoak,
         BulwarkSwing,
@@ -559,7 +567,9 @@ namespace Arena
         DogmaHome,
         DogmaRoar,  // Dragon's Dogma (DogmaSoundBank.cs): the cast's roar, a devour, a big one bitten, it coiling back in. Sent.
         DoubleBarrelShot,
+        DoubleBarrelSnap,  // the Double Barrel's reload snapped shut on time (DoubleBarrelSoundBank.cs)
         Downed,
+        DragonBreath,  // a Double Barrel's dragon's breath shell going off (DoubleBarrelSoundBank.cs)
         DragPylonDeploy,  // Drag Pylon (ArcanistAbilitySoundBank.cs): the spike driven in and its gravity field humming up.
         DrawbridgeChains,  // Knight ability (KnightAbilitySoundBank.cs)
         DrawbridgeSlam,  // Knight ability (KnightAbilitySoundBank.cs)
@@ -592,6 +602,9 @@ namespace Arena
         FlailSpin,
         FlailSwing,
         FlailThrow,
+        FlakFall,  // The Flak Cannon (FlakSoundBank.cs): a shell coming down, the gun stood on its butt, a skip's burst
+        FlakPlant,
+        FlakSkip,
         FlameWallCast,
         FlashFireCast,
         FloodCast,  // Flood (FloodSoundBank.cs): the stamp and splash, the water lapping, the pool draining. Played by each screen from the pool's clock, never sent.
@@ -671,8 +684,8 @@ namespace Arena
         GreatSkewer,
         GreatStarCatch,
         GreatStarThrow,  // The Shuriken's Great Star (NinjaSoundBank.cs; GreatStar.cs): the throw, the catch. Sent.
-        GreatSwing,
-        GreatWindup,  // The Greatsword (GreatswordSoundBank.cs): the overhead rend's blade lifting, the guard going up, a bullet stopped on it, Temper full and the Rend. Sent by the host; the wind-up and the Rend use the Weapons volume.
+        GreatSwing,  // The Greatsword (GreatswordSoundBank.cs): the guard going up, a bullet stopped on it, Temper full and the Rend. Sent by the host; the Rend uses the Weapons volume.
+        GrenadeSkip,  // Grenade Launcher: a skipping grenade going off as it touches the floor
         GrenadeThump,
         GrimoireArc,
         GrimoireBolt,
@@ -763,9 +776,9 @@ namespace Arena
         KnuckleThrow,  // The Haymaker's swing. Sent.
         KnuckleUpper,
         KusariCut,
+        KusariSlam,
         KusariSnap,
         KusariThrow,
-        KusariWhirl,
         LanceBreach,
         LanceFizzle,
         LanceGather,
@@ -836,7 +849,6 @@ namespace Arena
         MenuKey,
         MenuPlay,  // The main menu and saved-runs screen in the holo look (MenuSoundBank.cs): played by your own screen, never sent.
         MenuQuit,
-        MenuRooms,
         Meow,  // Sleepy Cat (SleepyCatSoundBank.cs): one meow, three takes. Sent with each meow.
         MeteorFall,
         MeteorImpact,
@@ -849,7 +861,6 @@ namespace Arena
         NeedleMeridian,
         NeedleReach,
         NeedleSpray,
-        NeonSpark,
         NimbusBolt,
         NimbusRise,
         NinjaBlink,
@@ -896,14 +907,19 @@ namespace Arena
         OniMaskOff,
         OniMaskRoar,
         OracleGong,
+        OrbBackhand,  // The Radiant Orb (RadiantOrb.cs, OrbSoundBank.cs): the backhand; off an enemy; through an ally; the serve; the smash; it landing.
+        OrbBounce,
+        OrbHeal,
         OrbitalLaser,  // Orbital Laser (OrbitalSoundBank.cs): the whole strike in one take (uplink chirp, lock-on beeps, charge whine, the impact, the beam's roar, the sizzle). Sent.
+        OrbServe,
+        OrbSmash,
+        OrbSpike,
         OverdriveCast,  // Overdrive card (ArcanistAbilitySoundBank.cs): the engine revving up.
         PactBreak,
         PactChains,
         PactReturn,
         PauseClose,
-        PauseSettle,
-        PauseType,  // The pause menu's sounds (WindowAnim.cs; the typing was its old glitch opening's): your own screen only, never sent.
+        PauseSettle,  // The pause menu's sounds (WindowAnim.cs): your own screen only, never sent.
         PerfectDodge,  // A perfect dodge (PerfectDodge.cs; SkillSoundBank.cs): a rushing swoop and a bright chime. Sent; the Effects volume.
         PerfectParry,  // A perfect parry (Parry.cs; ParrySoundBank.cs): a bright ping and the needle leaving. Sent; the Effects volume.
         PhalanxBoneBreak,
@@ -937,12 +953,7 @@ namespace Arena
         PressurePointJab,
         PressurePointMark,
         PressurePointSeal,
-        ProfBar,
-        ProfChord,
-        ProfScratch,
         ProfSelect,  // The profile picker and the menu trading places (ProfileTransition.cs): your own screen only, never sent.
-        ProfSweep,
-        ProfSweepBack,
         QuakeBreach,
         QuakeBurrow,
         QuakeSink,
@@ -950,9 +961,6 @@ namespace Arena
         QuarterstaffBeam,
         QuarterstaffSlam,
         QuarterstaffSwipe,
-        RadiantCast,  // The Radiant Orb (RadiantOrb.cs): cast, a twinkle each tick that touches something, and fading out. Sent, so quieter for allies.
-        RadiantFade,
-        RadiantTouch,
         RailspikeShot,
         RainCast,
         RainEnd,
@@ -966,6 +974,11 @@ namespace Arena
         RiftOrbCollapse,
         RiftOrbLob,
         RiotAttack,
+        RiotBag,  // The Riot Repeater (RiotSoundBank.cs): the Beanbag shot, landing and its shell going in; a rubber ball shot (and the lever), bouncing on
+        RiotBagHit,
+        RiotBagLoad,
+        RiotBall,
+        RiotBounce,
         RiotDie,
         RiotHup,
         RiotShatter,
@@ -1056,12 +1069,14 @@ namespace Arena
         SigilOfRuinMark,
         SkeletonSlash,
         SlugShot,
+        SmgBoot,  // the Burst SMG (SmgSoundBank.cs): Mag Dump's boot.
+        SmgGrab,  // ... its grab.
+        SmgPop,  // ... Stitch's last round popping an enemy.
         SmokeBombPop,
         SoulLanternLight,
         SoulLanternWisp,
         SpellArcane,
         SpellChainArc,
-        SpellChainCone,
         SpellFire,
         SpellFrost,
         SpellHoly,
@@ -1094,6 +1109,8 @@ namespace Arena
         StunGunDraw,  // Stun Gun card (ArcanistAbilitySoundBank.cs): the gun drawn and charged, and each bolt.
         SubstitutionLog,
         Summon,
+        Supernova,  // Supernova.cs: gathering, and going off
+        SupernovaBlast,
         SupplyFlare,
         SupplyLand,
         SupplyPack,
@@ -1103,7 +1120,7 @@ namespace Arena
         SwingHeavy,
         SwingLight,
         SwingRoot,  // The Treant Rod (TreantSoundBank.cs, from Docs/Mockups/treant-rod-sounds-seeds.html): the root lash's leaf rustle, the Treant's seed shot (Pod Pop) and a seed landing (Tick). Sent, so quieter for allies.
-        TankDouble,  // The Tank Soldier's Alt fires (TankAltSoundBank.cs): Double Barrel and a shell loading, the Proximity Shell fired, armed and; going off, Tear Gas fired and hissing. Sent; the three launches use the Weapons volume.
+        TankDouble,  // The Tank Soldier's Alt fires (TankAltSoundBank.cs): Double Barrel and a shell loading, the Proximity Shell fired, armed and going off, a gas canister fired and hissing. Sent; the three launches use the Weapons volume.
         TankGasHiss,
         TankGasLaunch,
         TankMineArm,
@@ -1143,6 +1160,8 @@ namespace Arena
         TurretFold,
         TuskerStomp,
         TuskerTrumpet,
+        TwinBlast,
+        TwinBlastLoad,  // the Twin Rifle's Blowback (TwinRifleSoundBank.cs): the tubes going off into the floor, a charge loaded.
         TwinCatch,
         TwinCross,
         TwinCut1,  // The Twin Blades (TwinSoundBank.cs, the Crescent Waltz): Rise and Fall's two cuts, the Cross Draw, the two turns, the Moonfall, a cut landing (and a heavy one),; Twin Fang thrown, its burst where the sabres cross, and the catch. Sent by the host; all but the catch use the Weapons volume.
@@ -1151,9 +1170,6 @@ namespace Arena
         TwinHit,
         TwinHitHeavy,
         TwinMoonfall,
-        TwinNadeBoom,
-        TwinNadeLaunch,
-        TwinNadeLoad,  // Twin Rifle grenade tubes (TwinRifleSoundBank.cs): a tube loaded, a grenade fired, its blast.
         TwinPistolsShot,
         TwinSpin,
         TwinThrow,
@@ -1187,7 +1203,6 @@ namespace Arena
         VowStep,
         VowThrust,
         WallHum,  // A player touching a wall (WallHumSoundBank.cs): a looping hum, played locally, never sent.
-        WallPush,  // retired with wall push, Nov 18: no sound
         Warhorn,  // Warhorn Volley (WarhornSoundBank.cs): the war horn and the whole volley after it (hiss, whistles, thuds, crackle) in one take. Sent.
         WarStandardPlant,  // Knight ability (KnightAbilitySoundBank.cs)
         WaterballBurst,
@@ -1369,15 +1384,11 @@ namespace Arena
         public float ShoveCd;                         // host: the Bo Staff's shove cools down for this long
         public float KatanaIdle, KatanaDashCd;      // host (Katana): time since the last move (the combo starts over after a while); until the next dash
         public float PreyT, PackT;                    // host: until the mark fades; the window for every wolf to bite
-        public int HookId;                            // Kusarigama: the enemy the weight was thrown at, 0 for a miss (replicated; Kusarigama.cs)
-        public float HookT;                           //   the throw plays for this much longer, KusariThrowTime down to 0 (replicated)
-        public byte KusariStep;                       // Kusarigama: which piece of the combo landed last, 0 none, 1 the sickle cut, 2 the weight throw (replicated, drawn as pips behind you)
-        public float KusariAim;                       // Kusarigama: the angle the weight was thrown along (replicated)
-        public bool KusariWhirl;                      // Kusarigama: the weapon-action key is held, the weight circles you (replicated; you move slowly and can't swing)
-        public float KusariHeld, KusariAng;           //   how long it has whirled, and where the weight is on its circle (replicated)
-        public float KusariGap, KusariLock;           // host: seconds since the last piece; seconds before the whirl can start again
-        public float KusariDmg, KusariD0;             // host: the throw's damage; how far its target was from you when it landed
-        public bool KusariHit;                        // host: the throw landed and is dragging its target in
+        public byte KusariMove, KusariStep;           // Kusarigama: what's playing (Game.KusariCut ... KusariDragnet, 0 none), and the string's last piece (replicated; Kusarigama.cs)
+        public float KusariT, KusariRate = 1f, KusariAim;  //   how far into it (s at its own speed), how fast it plays, the way it was aimed (replicated)
+        public float KusariFar;                       //   how far out the Slam lands, or how far the Chop leaps (replicated)
+        public float KusariGap, KusariLock;           // host: seconds since the last piece was over (below 0 while it holds Fire); seconds before the next Dragnet
+        public readonly System.Collections.Generic.List<Game.KusariCaught> KusariNet = new System.Collections.Generic.List<Game.KusariCaught>();  // host: who the Dragnet has
         // The Fuma Shuriken's Orbit stance (FumaOrbit.cs; Docs/FumaRework.md). Replicated: the stance (0 Throw, 1 Orbit); the move under
         // way (0 circling, 1/2 a Lash either way, 3 the Cyclone) and the next one (0-2); stars circling; stolen stars; the stance's clock,
         // and the orbit's anchor (angle FumaAng0 at clock FumaClk0, turning FumaSpin radians a second) so every screen works out the same
@@ -1482,10 +1493,6 @@ namespace Arena
         public byte Radiance;        // Quarterstaff: the Radiance gauge, 0 to 100 (replicated, lights the lantern and the pips behind you; Quarterstaff.cs)
         public bool StaffBeam;       // Quarterstaff: the Lighthouse is planted (replicated: your own game roots you)
         public float StaffBeamT, StaffBeamAim;  // host: how long the Lighthouse has run, and where its beam points (it follows your aim at Game.LhTurn)
-        public byte TwinNades;       // Twin Rifle: grenades loaded in the tubes, 0 to 2 (replicated; TwinGrenades.cs)
-        public byte TwinNext;        // Twin Rifle: the tube the weapon-action key fires next, 0 left, 1 right (replicated)
-        public byte TwinCharge;      // Twin Rifle: hits toward the next grenade, 0 to TwinNadeHits (replicated)
-        public float TwinNadeCd;     // host: the tubes can't fire again for this long
         public float TwinAimL, TwinAimR;  // Twin Rifle Auto: each gun's heading relative to your facing, radians, + toward your right (replicated; TwinAuto.cs)
         public int TwinLock;         // Twin Rifle Auto: the enemy id both guns are locked on, 0 none (replicated)
         public float BotCd;          // host: Engineer: seconds until a broken robot can be summoned again (EngineerBots.cs)
@@ -1511,23 +1518,27 @@ namespace Arena
         public int CrushZone;
         public V2 CrushVel;
         public float CrushT, CrushOff, CrushLockT;
-        public bool CrushMastered;
         public float TwinAutoCd;     // host: Alt can't lock or let go again for this long
-        public byte AmmoMove, AmmoSeq;   // Out of Ammo: the rifle arms' move running (1-4: left bash, right bash, left bash, rifle clap; 0 none) and a count that rises with every move started (replicated; OutOfAmmo.cs)
-        public byte KnifeMove, KnifeSeq; // Out of Ammo: the knife's move running (1-3: cross cut, reverse cut, lunge stab; 0 none) and its count (replicated)
-        public int KnifeCombo;           // host: the next knife move, 0-2
-        public float KnifeT, KnifeIdle;  // host: seconds into the knife move, and since the last one
-        public bool KnifeHit;            // host: this knife move has landed
+        public byte AmmoMove, AmmoSeq;   // Out of Ammo: the beat of Pin and Carve running (1-5: Cross Cut, Rifle Jab, Pincer, Carve, Boot; 0 none) and a count that rises with every beat started (replicated; OutOfAmmo.cs)
+        public int AmmoGrab;             // Out of Ammo: the enemy between its rifles, 0 none (replicated)
+        public bool AmmoLifts;           // host: they can lift it
+        public float AmmoGrabT, AmmoRest;  // host: seconds since they shut on it; until Fire works again after the Mincer
         public byte SwatSeqL, SwatSeqR;  // Out of Ammo: counts that rise with each rifle's swat (replicated)
         public float SwatAngL, SwatAngR; // Out of Ammo: the world angle each rifle last swatted at (replicated)
         public float AmmoSpin;           // Out of Ammo: seconds of Alt's spin left, 0 none (replicated)
-        public int AmmoCombo;            // host: the next move of the chain, 0-4
-        public float AmmoT, AmmoIdle, AmmoCd, AmmoSwatCdL, AmmoSwatCdR, AmmoTick;  // host: seconds into the move, since the last one, Alt's cooldown, each rifle's swat recovery, the spin's tick
-        public bool AmmoHit;             // host: this move has landed
-        public byte ScatShells;      // Scattergun: Shock Grenades loaded, 0 to 3, refilling over time (replicated; TankAlts.cs)
+        public int AmmoCombo;            // host: the string's next beat, 0-4
+        public float AmmoT, AmmoIdle, AmmoCd, AmmoSwatCdL, AmmoSwatCdR, AmmoTick;  // host: seconds into the beat, since the last one, Alt's cooldown, each rifle's swat recovery, the spin's tick
+        public int AmmoHits;             // host: how many times this beat has landed
+        public byte ScatShells;      // Scattergun: Skeet's shock grenades loaded, 0 to 3, refilling over time (replicated; Scattergun.cs)
         public float ScatAcc;        // host: ScatCharge's exact value (the byte would drop each tick's fraction at the slow reload)
         public byte ScatCharge;      // Scattergun: percent toward the next grenade (replicated)
-        public float ScatCd, MineCd, GasCd;  // host: the Tank Soldier's Alt fires cool down (TankAlts.cs)
+        public byte ScatBlast, ScatSeq;  // Scattergun: Slamfire's last blast (1-6, 0 none yet) and a count that rises with each (replicated)
+        public int ScatStep, ScatLoad;   // host: how far up Slamfire's pace is (0-5: the next blast's place in ScatGap), the shells thumbed in this reload
+        public float ScatIdle;           // host: s since it last fired or lost a step
+        public readonly HashSet<int> ScatSlammed = new HashSet<int>();  // host: who the last sixth blast has thrown
+        public float FfeT;               // Flak Cannon: s left of Fire for Effect (replicated; FlakCannon.cs)
+        public float FfeCd, SkipIdle = 9f; public bool SkipBack;  // host: ...its cooldown; Skip Shot: s since the last shell, and whether that was a backhand
+        public float ScatCd;             // host: the Scattergun's Alt cools down (TankAlts.cs)
         public float ChalkIgniteCd;  // host: the Spirit Chalk's Alt (ignite your loops) cooling down (Chalk.cs)
         public float NimbusStormCd, NimbusStormT, NimbusZapT;  // host: the Nimbus's Eye of the Storm cooling down, blowing, until its next bolt (Nimbus.cs)
         public float BoneFuseCd;             // host: the Bone Guard's Ossuary Fusion cooling down (BoneGuard.cs)
@@ -1573,7 +1584,7 @@ namespace Arena
         public float EyeTickT, EyeHumT, EyeHealed;  // host: the damage tick's clock, the hum's, HP healed this run (tests)
         public float CwT, CwLen, CwR;  // Conduit Web (ConduitWeb.cs), replicated: time left (0 = off), its length, the field's full reach
         public float CwPulseT, CwHealed;  // host: until the next pulse, HP healed this run (tests)
-        public bool CwUp, CwMastered;  // host
+        public bool CwUp;  // host
         public int CwWired, CwPulses, CwMostWired;  // host: enemies wired, pulses, most wired at once this run (tests)
         public bool EyeUp, EyeMastered;  // host (EyeUp: it blows, so it gusts when it ends)
         public int EyeHits, EyeSwept, EyeFlung;  // host: damage hits landed, shots gone, enemies caught in the gust (tests)
@@ -1641,7 +1652,7 @@ namespace Arena
         public float SacT, SacAge;              // Sacrificial Ritual (SacrificialRitual.cs), replicated: time left (0 = off), seconds since the cast
         public V2 SacBody;                      // ...where your body lies (replicated while on)
         public int SacKills;                    // ...kills' worth stored so far (replicated while on)
-        public float SacClawCd, SacLastHp;      // host: until the next scythe swing; health on the last return (tests)
+        public float SacClawCd;                 // host: until the next scythe swing
         public bool SacUp, SacMastered;         // host (SacUp: on, so it returns you when it ends)
         public int SacClaws, SacReturns;        // host: swings and returns this run (tests)
         public float HbT;                       // Heartbeat (Heartbeat.cs), replicated: seconds since the cast (0 = off)
@@ -1670,7 +1681,7 @@ namespace Arena
         public int PsEnemy;                    // ...the enemy you're in (replicated while PsT > 0)
         public V2 PsBody;                      // ...where your body stands as a statue (replicated while PsT > 0)
         public float PsFireCd, PsLinkCd;       // host: until the host's next attack, until the next Soul Siphon beam
-        public bool PsUp, PsMastered;          // host
+        public bool PsUp;                      // host
         public int PsAttacks;                  // host: attacks made in a host this run (tests)
         public float PsHealed;                 // host: HP Soul Siphon healed this run (tests)
         public int PppPresses;                 // Pressure Point Press (PressurePointPress.cs), host: presses this run (tests)
@@ -1696,7 +1707,7 @@ namespace Arena
         public float DogmaSince, DogmaSink;    // every game: seconds since it came out; how far the body has drained back in
         public float DomeT;                    // Fortress: the dome's time left (replicated; Dome.cs)
         public V2 DomePos;                     // Fortress: where the dome stands (replicated)
-        public int EchoLeft;                   // Riot Repeater: rounds still to fire in this burst
+        public int EchoLeft;                   // Riot Repeater: balls still to fire on this trigger pull
         public float EchoT, EchoGap;
         // The Revolver (Weapons.cs, PistolWhip.cs). Replicated: the step (RevIdle, RevCharge, RevFan), the rounds loaded for
         // Fan the Hammer, the hammer (cocked, or the pull's time left), the fan's reload left and the Pistol Whip's cooldown left.
@@ -1706,12 +1717,8 @@ namespace Arena
         public float RevHoldT;                   // host: how long Fire has been held (-1: wait for a release)
         public int RevFanLeft, RevFanCount;      // host: fan rounds still to go, and in this fan
         public float RevFanNext, RevFanAim, RevBotClick;  // host: until the next fan round; the fan's aim; a bot's next click
-        public int DbUsed, DbBarrel, DbShot;   // Double Barrel: shells spent, the barrel that fires next, volleys fired (replicated; DoubleBarrel.cs)
-        public float DbReload;                 // Double Barrel: reload time left (replicated)
-        public byte TpSide;                    // Twin Pistols: the gun that fires next, 0 left, 1 right (replicated; TwinPistols.cs)
-        public float TpLaserT, TpCd;           // Twin Pistols: Laser Sights time left, and until the key works again (replicated)
-        public int GlMode, GlUsed, GlSmokeUsed, GlShot;  // Grenade Launcher: drum (0 HE, 1 smoke), HE rounds spent, smoke canisters spent, rounds fired (replicated; GrenadeLauncher.cs)
-        public float GlReload, GlSwap, GlCharge;  // Grenade Launcher: reload and drum swap time left, progress to the next canister 0-1 (replicated)
+        public int GlUsed, GlShot;  // Grenade Launcher: rounds spent, shots fired (replicated; GrenadeLauncher.cs)
+        public float GlReload, GlRainCd;  // Grenade Launcher: reload time left, until Danger Close is ready (replicated)
         public int SsMask, SsSide = Game.SsPerSide;  // Stonespear: the spears up (a bit a slot) and how many a side (replicated; Stonespear.cs)
         public float Cinder = Game.CinderMax;  // Wyvern Staff: the Cinder meter (replicated; WyvernStaff.cs)
         public float WyvSlamCd, WyvTick, WyvFoes;  // host: the Wyrm Slam cooling down, the breath's next tick, enemies in the gale (WyvernStaff.cs)
@@ -1724,19 +1731,17 @@ namespace Arena
         public bool HoneyHeld;                 // host only: Alt is held (a dry staff refills once it's let go)
         public bool BbBrace;                   // Bulwark Barrier: braced, the weapon-action key held (replicated: the slow, the wide guard, the look; BulwarkBarrier.cs)
         public float BbRam;                    // Bulwark Barrier: Ram soaked into the shield, 0-100 (replicated: the pips)
-        public byte BbBashes;                  // Bulwark Barrier: Shield Bashes started (replicated; your own game dashes when it changes)
-        public V2 BbBashTo;                    //   where the last one ends (replicated)
+        public byte BbStored;                  // Bulwark Barrier: shots hanging in the shield's light, sent back by Repulse (replicated: the look)
         public bool HbRend;                    // Halberd: the blade dragged along the floor, Ground Rend (replicated: the slow, the look; Halberd.cs)
-        public bool HbHeld;                    // host: the Halberd's weapon-action key is down
         public float HbRendCd, HbRendT;        // host: until Ground Rend can start again; how long this drag has gone on
         public readonly List<V2> HbCrack = new List<V2>();  // host: the crack cut so far, a point every Game.RendSeg px
         public float HbCrackLen;               // host: its length
         public int HbRends;                    // host: rends so far (tests)
-        public bool BbHeld;                    // host: the weapon-action key is down (the Brace comes back up after a bash or a stun)
+        public bool BbHeld;                    // host: the weapon-action key is down (the Brace comes back up after a Repulse or a stun)
         public float BbMeleeT;                 // host: until a body leaning on the braced plate counts again (BulwarkMelee)
         public float BbLock, BbIdle, BbBlockT; // host: until the Brace can rise again, since it dropped (Ram drains after BbRamHold), until a block can sound again
         public float BbSwingT = 5f, BbSwingDur;  // host: since the last chain step and its length (the guard narrows while it plays)
-        public int BbStored;                   // host: shots soaked since the last bash (the shards a full bash throws)
+        public float BbBlastT;                 // host: until Repulse, winding up, lands (0: none)
         public int FlStep;                     // Frost Lance: the chain's next step, 0-3 (host; FrostLance.cs)
         public float FlIdle;                   // Frost Lance: since the last step (host: FlComboReset starts the chain over)
         public bool FlRime;                    // Frost Lance: a perfect parry primed the Rime Counter (replicated: the glow)
@@ -1756,8 +1761,7 @@ namespace Arena
         public float NunSwitchCd;              // host only: until the weapon-action key switches stance again
         public readonly Dictionary<int, float> NunDiscHit = new Dictionary<int, float>();  // host only: each enemy a disc hit, and how long until it can again
         public float NunAttackT;               // host only: a Twin Counter is playing (the discs are down: nothing is swatted)
-        public byte HamStance;                 // Warhammer: 0 Slam, 1 Swing (replicated; the weapon-action key switches; HammerSwing.cs)
-        public float HamSwitchCd;              // Warhammer: until the stance can switch again (host)
+        public float HamBatT, HamBatCd;        // Warhammer: Batter Up's wind-up still to go, and until the next (host; Warhammer.cs)
         public byte NodStance;                 // Nodachi: 0 Arashi (Storm), 1 Mamori (Guard) (replicated; Nodachi.cs)
         public byte NodStorm, NodGuard;        // Nodachi: each stance's place in its combo, the step the next press plays (replicated)
         public byte NodCode, NodCount;         // Nodachi: the last step's code (stance * 8 + step) and a count of steps (replicated: your game moves you)
@@ -1807,6 +1811,10 @@ namespace Arena
         public bool ParryActive => Parrying && ParryBroken <= 0f && !Downed && ApT <= 0f;  // (Astral Projection: the parry key switches teammate instead)
         public float BarrierHp, BarrierMax, AegisHp;  // damage the Barrier / Aegis can still soak (host)
         public bool BarrierReflect;                   // host: a mastered Barrier sends bullets back
+        public V2 ShotsWas;                           // host: where they stood at the last tick's shots (Combat.Enters)
+        public float BarrierFull, BarrierPower = 1f;  // host: how long this one lasts, its mastery power
+        public bool BarrierBroke;                     // host: shattered this tick
+        public float BarrierHeat;                     // how much of a full Payback the shots it stopped have heated it to, 0-1 (Barrier.cs; replicated)
         public float AegisReflectMult = 1f;           // host: a mastered Aegis reflects twice as hard
         public Dictionary<AbilityId, float> MasteryXp = new Dictionary<AbilityId, float>();  // ability mastery (Mastery.cs)
         public float BarrierFrac;                     // replicated BarrierHp / BarrierMax, for drawing
@@ -1878,7 +1886,7 @@ namespace Arena
         public byte PactRez;         // replicated: how far along the soonest respawn is, 1..255 (0: none waiting; Game/ForcePactLook.cs)
         public float DroneCd, DroneBossCd, BomberCd;  // host: Hive Drones (next one back; next sting while hitting a boss) and Bomber Escort (QueenLoot.cs)
         public V2 LightPos, LightDisp;  // Searchlight: its pool (replicated), and where this screen draws it (Stun.cs)
-        public bool RadiantOn;              // Radiant Orb: held out (replicated; RadiantOrb.cs)
+        public bool RadiantOn;              // host: Radiant Orb: the ball is out of your hand (RadiantOrb.cs)
         public bool StaticOn;               // Static Shock: the cone is out (replicated; StaticShock.cs)
         public bool FtOn, FtBallOn;         // the Flamethrower and its variants: the stream is out; the ball is out (replicated; FlameStream.cs)
         public float FtLen, FtCool;  // ...the stream's length, until it relights after a ball (replicated)
@@ -1910,7 +1918,7 @@ namespace Arena
         public float SupplyT;               // standing in an open Supply Drop: faster cooldowns, shooting and moving while > 0 (replicated; SupplyDrop.cs)
         public float ArcCd;                 // host: until the Arc Cannon can go again
         public float OfudaCd;               // host: until the Ofuda's Blast Ofuda can go again (Ofuda.cs)
-        public V2 RadiantPos, RadiantDisp;      // ...where it is (replicated), and where this screen draws it
+        public V2 RadiantPos;               // host: ...and where it is
         public RunStats Run = new RunStats();
         public int ReviveBy;         // host: who is reviving this downed player (credited when it completes)
         public bool Ready;           // pressed Ready for the next wave (replicated by Msg.WaveReady; WaveReady.cs)
@@ -1932,7 +1940,7 @@ namespace Arena
         public float FlourishAt, StaticIdleT;  // host: Flourish's last hit (RunTime); Static Charge: seconds without firing (BossPerks2.cs)
         public readonly AbilitySlot[] Slots = { new AbilitySlot(), new AbilitySlot(), new AbilitySlot(), new AbilitySlot(), new AbilitySlot() };  // Upgrades.SlotCount
 
-        public float Speed => Def.Speed * Stats.SpeedMult * Game.MomentumMult(this) * Defs.KitSpeedMult(Kit) * (AdrenalineT > 0f ? Game.AdrenalineSpeed : 1f) * (OverchargeT > 0f ? Game.OverchargeMove : 1f) * (Game.Supplied(this) ? Game.SupplyMove : 1f) * Game.GustMult(GustT) * (DashT > 0f ? Game.HealDashSpeed : 1f) * (SwiftT > 0f ? Game.HolySwiftMult : 1f) * (CaltropT > 0f ? Game.CaltropSpeed : 1f) * (HarvestHold > 0f ? Game.HarvestSlow : 1f) * (RepelPull ? Game.RepelPullSelfSlow : 1f) * (RapierGuard ? Game.RapierStanceSlow : 1f) * (KusariWhirl ? Game.KusariWhirlSlow : 1f) * (NunGuard ? Game.NunGuardSlow : 1f) * (NodStance == 1 && Weapon.Id == WeaponId.Nodachi ? Game.NodGuardSlow : 1f) * (VgStance == 1 && Weapon.Id == WeaponId.Vowguard ? Game.VgSanctSlow : 1f) * (JuggT > 0f ? Game.JuggSlow : 1f) * Game.ColSpeed(this) * Game.GolSpeed(this) * Game.SpSpeed(this) * Game.BoltSpeed(this) * Game.GlvSpeed(this) * Game.ExcSpeed(this) * Game.RodentSpeed(this) * Game.RavagerSpeed(this) * Game.BoilSpeedMult(this) * (TankT > 0f ? Game.TankSlow : 1f) * (Game.RocketOn(this) ? Game.RocketSlow : 1f) * (Game.FoamOn(this) ? Game.FoamSlow : 1f) * (WcTempestT > 0f ? Game.TempestSlow : 1f) * (TitheClock > 0f ? Game.TitheSlow : 1f) * (BbBrace ? Game.BraceSlow : 1f) * (HbRend ? Game.RendSlow : 1f) * (ShardGuard ? Game.ShardGuardSlow : 1f) * (TpLaserT > 0f ? Game.TpLaserSlow : 1f) * (Game.EnergyDrinkOn(this) ? Game.EnergySpeed : 1f) * (PvpSlowT > 0f ? PvpSlowMult : 1f) * Game.FpSpeed(this) * Game.ApSpeed(this) * Game.SacSpeedOf(this) * Game.StaticRushSpeed(this) * Game.EyeSpeed(this) * (TtCharging ? Game.TtChargeSlow : 1f) * (TtTailT > 0f ? Game.TtTailSpeed : 1f) * Game.CrMoveMult(this) * Game.OmSpeed(this);
+        public float Speed => Def.Speed * Stats.SpeedMult * Game.MomentumMult(this) * Defs.KitSpeedMult(Kit) * (AdrenalineT > 0f ? Game.AdrenalineSpeed : 1f) * (OverchargeT > 0f ? Game.OverchargeMove : 1f) * (Game.Supplied(this) ? Game.SupplyMove : 1f) * Game.GustMult(GustT) * (DashT > 0f ? Game.HealDashSpeed : 1f) * (SwiftT > 0f ? Game.HolySwiftMult : 1f) * (CaltropT > 0f ? Game.CaltropSpeed : 1f) * (HarvestHold > 0f ? Game.HarvestSlow : 1f) * (RepelPull ? Game.RepelPullSelfSlow : 1f) * (MagGrab != 0 ? Game.MagSlow : 1f) * (RapierGuard ? Game.RapierStanceSlow : 1f) * (NunGuard ? Game.NunGuardSlow : 1f) * (NodStance == 1 && Weapon.Id == WeaponId.Nodachi ? Game.NodGuardSlow : 1f) * (VgStance == 1 && Weapon.Id == WeaponId.Vowguard ? Game.VgSanctSlow : 1f) * (JuggT > 0f ? Game.JuggSlow : 1f) * Game.ColSpeed(this) * Game.GolSpeed(this) * Game.SpSpeed(this) * Game.BoltSpeed(this) * Game.GlvSpeed(this) * Game.ExcSpeed(this) * Game.RodentSpeed(this) * Game.RavagerSpeed(this) * Game.BoilSpeedMult(this) * (TankT > 0f ? Game.TankSlow : 1f) * (Game.RocketOn(this) ? Game.RocketSlow : 1f) * (Game.FoamOn(this) ? Game.FoamSlow : 1f) * (WcTempestT > 0f ? Game.TempestSlow : 1f) * (TitheClock > 0f ? Game.TitheSlow : 1f) * (BbBrace ? Game.BraceSlow : 1f) * (HbRend ? Game.RendSlow : 1f) * (ShardGuard ? Game.ShardGuardSlow : 1f) * (Game.EnergyDrinkOn(this) ? Game.EnergySpeed : 1f) * (PvpSlowT > 0f ? PvpSlowMult : 1f) * Game.FpSpeed(this) * Game.ApSpeed(this) * Game.SacSpeedOf(this) * Game.StaticRushSpeed(this) * Game.EyeSpeed(this) * (TtCharging ? Game.TtChargeSlow : 1f) * (TtTailT > 0f ? Game.TtTailSpeed : 1f) * Game.CrMoveMult(this) * Game.OmSpeed(this) * Game.FfeSpeed(this);
         public float BarrierRadius => Game.BarrierRadius * Stats.BarrierRadiusMult;
         public float AuraRange => Game.AuraRange * Stats.AuraRangeMult;
     }
@@ -1957,6 +1965,7 @@ namespace Arena
         public int Home = -1;   // host only: the walled world's area it belongs to (Rooms.cs): a Gatekeeper room's mini-boss
         public V2 SpaceAt;         // host only: where it stood after the last enemy tick, and how long since something else moved it (a pull, a well, a shove: EnemySpacing.cs)
         public float PulledT;
+        public bool Ferrying, FerryRun; // host only: this tick it may step on or off a floor that moves, and runs over it (Ferries.cs)
         public V2 SpaceV, SpreadV; // host only: this tick's steer away from enemies beside it, and round its player away from shooters beside it (EnemySpacing.cs)
         public float FarT;         // host only: how long it has been far from every player (Recycling.cs)
         public float Hp, MaxHp, Radius, Speed;
@@ -2035,7 +2044,7 @@ namespace Arena
         public float BoneMarkT;             // host: marked by a Bone Guard hit for this long (its skeletons go for it and hit it harder; BoneGuard.cs)
         public bool BoneMarked;             // replicated, for drawing the rune
         public float FsgSmokeT;              // host: in a Five Shadow Gong smoke cloud (it shoots slower; FiveShadowGong.cs)
-        public float SmokeT;                 // host: jammed in a Grenade Launcher smoke cloud (no attacking; GrenadeLauncher.cs)
+        public float SmokeT;                 // host: jammed in a smoke cloud (no attacking; GrenadeLauncher.cs)
         public float DazeT, DazeImmuneT;    // host: dazed by a close-in hit (no attacking), and until it can be dazed again (Daze.cs)
         public float AirT, AirMax;          // replicated: thrown in the air by a heavy move, seconds left and in all (Launch.cs)
         public float AirFrom;               // how high it already was as it was thrown (drawing)
@@ -2090,7 +2099,6 @@ namespace Arena
         public byte BlastStacks;             // Blood Blast stacks on it, up to Game.BlastStackMax: its blood heals BlastOwner when it dies (replicated, with the owner; BloodBlast.cs)
         public int BlastOwner, BlastPress;   // the player whose stacks they are (replicated); host: the last press that stacked it
         public int BleedStacks;              // bleed stacks on it from any source, up to five (KitWeapons.cs); a Needle Swarm cut that fills them bursts it (Hemomancer.cs NeedleBleed); replicated, drawn as drops
-        public float KusariCd;               // host: the Kusarigama's whirl can hit it again after this long
         public float Suppress;               // host: the Riot Repeater's suppression, 0 to SuppressMax (slows its shooting)
         public bool Suppressed;              // replicated, for drawing
         public float PoisonT, PoisonDps;     // host: Senbon Seekers' poison (stacking)
@@ -2132,11 +2140,16 @@ namespace Arena
         public int Hellfire;      // host only: a Calling demon's fireball with this many Hellfire cards: its burst leaves the ground burning (Callings.cs)
         public V2 FallOrigin;     // host only: a Double Barrel pellet: where it left the gun, for its damage falling off with distance (DoubleBarrel.cs)
         public bool PointBlank;   // host only: a Scattergun pellet (double damage and a shove up close)
+        public bool Slam;         // host only: one of Slamfire's sixth blast (Scattergun.cs)
         public ShotLook Look;     // its shape: a dart (aimed), a crescent (curving) or round (sent with its spawn; Readability.cs)
         public Bullet Sent;       // host only: its entry in the spawn message still to go out (so its Look can be set after)
-        public float Sheds;       // host only: a Burst SMG round's chance to knock a tiny health orb out of what it hits (BurstSmg.cs)
+        public byte Stitch;       // host only: a round of the Burst SMG's third burst, 2 its last (BurstSmg.cs)
         public bool Grazed;       // host only: it already skimmed past a player (each shot grazes once; Graze.cs)
-        public bool Suppressive;  // host only: a Riot Repeater round, which slows how fast what it hits shoots
+        public bool Suppressive;  // host only: a Riot Repeater ball, which slows how fast what it hits shoots
+        public int Skips;         // host only: a Flak Cannon shell: how often it still skips after this burst (FlakCannon.cs)
+        public float SkipStep, SkipShove;  // host only: ...how far apart, and how far each burst shoves (px)
+        public bool SkipHit;      // host only: ...it has already counted as a hit
+        public HashSet<int> Struck;  // host only: a Riot Repeater ball: whom it has hit, bounces and all (RiotRepeater.cs)
         public bool Medicine;     // host only: an Acupuncture Needle: flies through enemies, sticks in a hurt teammate (AcupunctureNeedles.cs)
         public int ReturnTo;      // host only: a needle flying back from a dead enemy to this player, healing HealAlly on arrival
         public bool ShadowKunai;  // host only: a shadow kunai, which leaves a mark where it lands to blink to
@@ -2145,12 +2158,12 @@ namespace Arena
         public bool Pins;         // host only: a mastered Ballista bolt pins what it passes (Ballista.cs)
         public bool Bolts;        // host only: a piercing shot whose hits fling Ricochet's bounce bolts instead of it bouncing (Combat.cs)
         public bool FanRound;     // host only: a Revolver's Fan the Hammer round (harder on stunned enemies: PistolWhip.cs)
-        public bool TwinRound;    // host only: a Twin Rifle round, whose hits load the grenade tubes (TwinGrenades.cs)
+        public bool Breath;       // host only: a Double Barrel's dragon's breath pellet, which burns (DoubleBarrel.cs)
+        public bool TwinRound;    // host only: a Twin Rifle round, whose hits load its Blowback (TwinBlowback.cs)
         public bool Crossfire;    // host only: a locked Twin Rifle Auto round, harder near Cross (where the streams meet)
         public V2 Cross;
         public float HealAlly;    // host only: heals an ally it passes through
         public float WardAlly;    // host only: wards an ally it passes through instead (Mercy Cut's crescent; Lightbringer.cs)
-        public float HealBurst;   // host only: heals allies near where it bursts (the Ninja's Ofuda)
         public float Pool, PoolTime;  // host only: leaves a Blood Pool this big, for this long, where it lands (the Gore Mortar)
         public int Burst;         // host only: mortar bombs burst into this many bullets when they land
         public float Course, FlySpeed;  // host only: a Sprite Staff sprite's heading under its flutter, and its cruising speed (SteerFirefly, KitWeapons.cs)
@@ -2164,14 +2177,15 @@ namespace Arena
         public float Homing;      // Homing Rounds: turn rate toward the nearest enemy (host corrects clients)
         public int Bounces;       // host only: Ricochet bounces left
         public byte WallHops;     // host only: times it has bounced off a wall (the Wall Bounce relic, Relics.cs)
-        public int Frags;         // host only: on hit, throws this many fragments (Frost Lance, Railgun, Flak, Fireball)
+        public int Frags;         // host only: on hit, throws this many fragments (Frost Lance, Railgun, Fireball)
         public byte FragKind;
         public float FragDmg, FragSpeed, FragLife, FragSplash;
         public bool FragSideways; // fragments fly out to the sides (shatter, shrapnel) rather than all around (bomblets)
-        public bool GlNade;       // host only: a Grenade Launcher HE grenade (it bursts with GlBlast: GrenadeLauncher.cs)
-        public bool TwinNade;     // host only: a Twin Rifle tube grenade (its own blast sound, Sfx.TwinNadeBoom)
+        public byte GlSkip;       // host only: a Grenade Launcher's skipping grenade: 1, and one more for each touch so far (TickGlSkips: GrenadeLauncher.cs; Splash is its owner's area multiplier)
+        public Dictionary<int, float> SkipHurt;  // host only: ... what its touches have done to each enemy so far
+        public bool GlNade;       // host only: a Grenade gadget's (it bursts with GlBlast: GrenadeLauncher.cs)
         public bool Incendiary;   // host only: an Incendiary gadget's bottle: it lands as burning ground (IncendiaryBurst: Gadgets.cs; Dmg is its damage multiplier)
-        public bool Bomblet;      // host only: a Flak Cannon bomblet; it pops where it lands (Burst marks it as landing)
+        public bool Bomblet;      // host only: a lobbed bomblet: it pops where it lands (Burst marks it as landing)
         public bool Pulled;       // host only: bent by a gravity well (so the host sends its course)
         public bool StunBack;     // host only: a Warden's stun shot sent back by a perfect parry (stuns the Warden)
         public bool Tossed;       // host only: a Katana caltrop still in the air: it flies over enemies and lies where it lands (Katana.cs)
@@ -2210,7 +2224,8 @@ namespace Arena
     public class Zone
     {
         public int Id, Owner;
-        public bool Landed;         // host: a Proximity Shell or Tear Gas canister has come down (its landing sound sent; TankAlts.cs)
+        public int RainStep;        // host: Danger Close's rounds up, then down, so far (GrenadeLauncher.cs)
+        public bool Landed;         // host: a Proximity Shell or Gas Grenade has come down (its landing sound sent; TankAlts.cs)
         public ZoneKind Kind;
         public V2 Pos;
         public float Radius, T, Duration;
@@ -2257,6 +2272,7 @@ namespace Arena
         public float Aim;
         public float T = -1f, Duration;  // seconds left; -1 = a companion that stays
         public float Cd, Ang, HealRate;
+        public V2 ShotsWas;              // host: where it stood at the last tick's shots (Combat.Enters)
         public float BlockHp, StaggerT;  // host: damage it can still soak; a staggered companion doesn't block
         public float GuardFrac = 1f;     // replicated: 0 while staggered or broken
         public bool Companion;
@@ -2319,6 +2335,6 @@ namespace Arena
         public bool Dodge;         // pressed: dodge (Ctrl or a double tap of a movement key; Dodge.cs); this machine only
         public bool DodgeHeld;     // held: the key that started the dodge is still down (keep holding to sprint; Dodge.cs); this machine only
         public bool SwapWeapon;    // pressed: a second-slot Calling's Swap weapon key (SoldierCallings.cs); this machine only
-        public bool WeaponAction;  // held: your weapon's secondary (Dragon Fang blink, Twin Blades lunge, Shuriken recall, Bo Staff vault, Kusarigama whirl); this machine only
+        public bool WeaponAction;  // held: your weapon's secondary (Dragon Fang blink, Twin Blades lunge, Shuriken recall, Bo Staff shove, Kusarigama Dragnet); this machine only
     }
 }

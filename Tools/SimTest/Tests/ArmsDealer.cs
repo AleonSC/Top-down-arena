@@ -83,8 +83,7 @@ static partial class Program
         Check(Upgrades.Count(friend.Taken, fm) == 1 && friend.Vectors == 300 - g.Priced(Game.ModPrices[0]) && cg.Players[2].Vectors == friend.Vectors, "the friend buys a mod too, and sees their gold drop");
 
         // No guaranteed card: the Arms Dealer card comes only from the drop tables, like the other service cards.
-        Check(typeof(Game).GetMethod("GuaranteeArmsCard", flags) == null && Expansion.ServiceCards.Contains(PieceCard.Arms)
-              && Enumerable.Range(0, 2000).Any(i => Expansion.GridDropCard(new DetRandom(i * 37 + 1), 10) == PieceCard.Arms), "the Arms Dealer card is a normal drop, never dealt each boss cycle");
+        Check(typeof(Game).GetMethod("GuaranteeArmsCard", flags) == null && Expansion.ServiceCards.Contains(PieceCard.Arms), "the Arms Dealer card is an ordinary service card, never dealt each boss cycle");
 
         // The Medic (Medic.cs): heals and revive tokens, only in its room, and nothing else.
         V2 medicAt = play(PieceCard.Medic);
@@ -193,10 +192,16 @@ static partial class Program
         nextOffer.Invoke(g, new object[] { me });
         Check(me.OfferCards && me.Offer != null && me.Offer.Length == BossCards.OfferSize, "after the legendary comes the card pick (" + string.Join(", ", me.Offer.Select(BossCards.Name)) + ")");
 
-        // No free drops: the wave's boss clear gives no shape card and no Floor kit.
+        // No free drops: a cleared wave, regular or boss, gives no room card and no Floor kit (owner Dec 30: the 1 in 4 wave drop is gone).
+        var grant = typeof(Game).GetMethod("GrantVectorsForWave", flags);
+        for (int w = 1; w < 40; w++)
+        {
+            g.Wave = w;
+            grant.Invoke(g, null);
+        }
+        Check(g.Players.Values.All(p => Game.HandCount(p) == 0), "cleared waves drop no room cards");
         g.Wave = 10;
-        typeof(Game).GetMethod("DropWaveCards", flags).Invoke(g, new object[] { true });
-        typeof(Game).GetMethod("GrantVectorsForWave", flags).Invoke(g, null);
+        grant.Invoke(g, null);
         Check(Game.HandCount(me) == 0 && g.RoomTokens.Count == 0, "a boss gives no free card or kit any more");
 
         // Reroll: a new set, one reroll spent.

@@ -31,8 +31,9 @@ namespace Arena
                 case Defs.DpsShot: return w == WeaponId.TwinRifleAuto ? WeaponId.TwinRifle : w == WeaponId.TwinRifle || w == WeaponId.TwinPistols || w == WeaponId.DoubleBarrel ? w : (WeaponId?)null;  // (the Twin Rifle Auto's rounds look like the Twin Rifle's)
                 case Defs.RailShot: return w == WeaponId.Railgun ? w : (WeaponId?)null;
                 case Defs.HealerShot: return w == WeaponId.Revolver || w == WeaponId.BurstSmg ? w : (WeaponId?)null;
-                case Defs.TankShot: return w == WeaponId.Scattergun || w == WeaponId.RiotRepeater ? w : (WeaponId?)null;
-                case Defs.FlakShell: return w == WeaponId.FlakCannon ? w : (WeaponId?)null;
+                case Defs.TankShot: return w == WeaponId.Scattergun ? w : (WeaponId?)null;
+                case Defs.RubberBall: case Defs.Beanbag: return WeaponId.RiotRepeater;  // (whatever its owner holds by now)
+                case Defs.SkipShell: return WeaponId.FlakCannon;
                 case Defs.GrenadeShot: return w == WeaponId.GrenadeLauncher ? w : (WeaponId?)null;
                 case Defs.ArcaneShot: return w == WeaponId.IceShards ? w : (WeaponId?)null;
                 case Defs.BloodShot: return w == WeaponId.NeedleSwarm ? w : (WeaponId?)null;
@@ -81,8 +82,8 @@ namespace Arena
                 BallGlow(b);  // sized by its charge (BallChargeLook.cs)
                 return;
             }
-            if (b.Kind == Defs.SteelShard)
-                return;  // it carries its own glow (KnightDpsLook.cs)
+            if (b.Kind == Defs.RepulsedShot)
+                return;  // it carries its own glow (BulwarkBarrierLook.cs)
             if (b.Kind == Defs.Caltrop)
                 return;  // a caltrop has no glow (KatanaLook.cs)
             if (b.Kind == Defs.RodentShot || b.Kind == Defs.Senbon || b.Kind == Defs.PaperCrane)
@@ -145,13 +146,16 @@ namespace Arena
                     GlowDisc(b.Pos, 9f, c, 0.55f * DbPelletFade(b));  // (dims as the pellet's damage falls off)
                     return;
                 case WeaponId.TwinPistols:
-                    GlowDisc(b.Pos, 11f, b.Radius >= 4.5f ? Game.TpLaserColor : TpGold, 0.6f);  // (TwinPistolsLook.cs)
+                    if (!Ef3D)  // (3D: PmRound, PistolMoves.cs)
+                        GlowDisc(b.Pos, 11f, TpGold, 0.6f);  // (TwinPistolsLook.cs)
                     return;
                 case WeaponId.Scattergun:
                     GlowDisc(b.Pos, 7f, c, 0.6f);  // flechettes: a pin of light each, not a blob
                     return;
                 case WeaponId.FlakCannon:
                 {
+                    if (Ef3D)
+                        return;  // (FkShell, FlakMoves.cs)
                     float sc = 1f + FlakLift(b) / 70f;  // the shell's glow rides up the arc with it (TankGunLooks.cs)
                     GlowDisc(b.Pos + new V2(0f, -FlakLift(b)), Mathf.Max(14f, b.Radius * 4.5f) * sc, c, 0.5f);
                     return;
@@ -165,7 +169,7 @@ namespace Arena
                     GlowDisc(b.Pos, 9f, new Rgba(0.59f, 0.04f, 0.11f), 0.3f);  // the swarm's needles' faint red glow
                     return;
             }
-            GlowDisc(b.Pos, Mathf.Max(14f, b.Radius * 4.5f), Defs.BulletColor(b.Kind), (b.Owner != 0 ? 0.47f : 0.5f) * ShotGlowShare(b));  // (a crowd of them shares its glow: GlowBudget.cs)
+            GlowDisc(b.Pos, Mathf.Max(14f, b.Radius * 4.5f), Defs.BulletColor(b.Kind), (b.Owner != 0 ? 0.47f : foeQuiet ? 0.5f * FoeQuietGlow : 0.5f) * ShotGlowShare(b));  // (a crowd of them shares its glow: GlowBudget.cs)
         }
 
         /// DrawBigShot / DrawSmallShot: draws the shot its new way and says so (false: draw it as before).
@@ -192,7 +196,8 @@ namespace Arena
                     return true;
                 }
                 case WeaponId.TwinPistols:
-                    DrawTpShot(b, c);  // TwinPistolsLook.cs
+                    if (!Ef3D)  // (3D: PmRound, PistolMoves.cs)
+                        DrawTpShot(b);  // TwinPistolsLook.cs
                     return true;
                 case WeaponId.GrenadeLauncher:
                     DrawGlGrenade(b, t);  // on its arc over its shadow (GrenadeLauncherLook.cs)

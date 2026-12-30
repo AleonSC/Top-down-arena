@@ -572,7 +572,7 @@ static partial class Shot {
       put(EnemyType.HookThrower, new V2(1150f, 450f), 0, 0.5f, 0f, MathX.Pi);                   // spinning
       put(EnemyType.HookThrower, new V2(1250f, 250f), 4, 0.6f, 60f, MathX.Pi);                  // open after a miss
     }
-    if (Environment.GetEnvironmentVariable("PORTALS") != null) {  // PORTALS=1: spawn portals opening, letting a burst out, a flank behind you (with its arrow) and one closing (SpawnPortalLook.cs)
+    if (Environment.GetEnvironmentVariable("PORTALS") != null) {  // PORTALS=1: spawn portals opening, letting a burst out and closing (SpawnPortalLook.cs)
       var pg = host.Game; pg.Enemies.Clear(); pg.Bullets.Clear();
       var psp = typeof(Game).GetMethod("SpawnEnemyAt", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
       var page = typeof(ArenaApp).GetMethod("PortalAge", f2);
@@ -582,7 +582,6 @@ static partial class Shot {
       Action<Enemy, byte, float> phase = (e, ph, age) => { e.Phase = ph; Time.time = 100f - age; page.Invoke(app, new object[] { e }); };
       var a = pput(EnemyType.SpawnPortal, new V2(1300f, 140f)); phase(a, SpawnPortals.Opening, 0.5f);
       var b = pput(EnemyType.SpawnPortal, new V2(1420f, 640f)); phase(b, SpawnPortals.Emitting, 1f); b.Hp = b.MaxHp * 0.55f;
-      var c = pput(EnemyType.SpawnPortal, new V2(170f, 520f)); phase(c, SpawnPortals.FlankOpening, 0.9f);
       var d = pput(EnemyType.SpawnPortal, new V2(560f, 820f)); phase(d, SpawnPortals.Closing, 0.2f);
       V2 fwd = V2.FromAngle(b.Facing);
       pput(EnemyType.Grunt, b.Pos + fwd * 55f + fwd.Orthogonal() * 18f).Facing = b.Facing;
@@ -609,7 +608,7 @@ static partial class Shot {
         foreach (var pe in pg.Enemies.Values) { pe.SpawnT = 0f; pe.Spawning = false; pe.Disp = pe.Pos; phase(pe, SpawnPortals.SquadOpening, 1.0f); }
         foreach (var fx in pg.Effects) fx.T = 1.0f;
       }
-      if (Environment.GetEnvironmentVariable("PORTALSURGE") != null) foreach (var o in new[] { a, b, c }) o.Winding = true;  // PORTALSURGE=1: a surge is on (faster chase, more bits)
+      if (Environment.GetEnvironmentVariable("PORTALSURGE") != null) foreach (var o in new[] { a, b }) o.Winding = true;  // PORTALSURGE=1: a surge is on (faster chase, more bits)
       var sealAt = Environment.GetEnvironmentVariable("PORTALSEAL");  // PORTALSEAL=<0-1>: a portal shot closed that far through its flash, by the opening one
       if (sealAt != null) pg.Effects.Add(new Effect { Kind = FxKind.PortalSeal, Pos = new V2(1050f, 330f), Color = new Rgba(0.78f, 0.35f, 1f), Radius = d.Radius, Dur = SpawnPortals.SealFx, T = SpawnPortals.SealFx * float.Parse(sealAt, System.Globalization.CultureInfo.InvariantCulture) });
       Time.time = 100f;
@@ -1272,7 +1271,6 @@ static partial class Shot {
     typeof(ArenaApp).GetMethod("DrawWorld", f2).Invoke(app, null);
     Ui.Init();
     Event.current = new Event { mousePosition = new Vector2 { x = -100, y = -100 } };
-    if ((Environment.GetEnvironmentVariable("SEALT") ?? "").StartsWith("smgburst")) app.smgSeen[me.Id] = new ArenaApp.SmgSeen { Burst = true, T = Time.unscaledTime - 0.2f };  // (just switched: the mode's name)
     mode = args.Length > 4 ? args[4] : "hud";
     if (Environment.GetEnvironmentVariable("MASTERY") != null) {
       Func<string, int> U0 = n => Array.FindIndex(Upgrades.All, u => u.Name == n);

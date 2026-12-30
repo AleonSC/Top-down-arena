@@ -182,7 +182,7 @@ namespace Arena
                 hit++;
             }
             Free(snap3);
-            CutBulletsInCircle(p.Pos, r, false);  // the small bullets in the ring
+            CutBulletsInCircle(p.Pos, r);  // the small bullets in the ring
             BroadcastFx(FxKind.KatanaBurst, p.Pos, new V2(p.Id, p.Aim), KatanaRose, r, 0.9f, Sfx.KatanaBurstSfx);
             if (hit > 0)
                 KatanaHitCue(p, KatanaBurstStep, hit);
@@ -335,7 +335,7 @@ namespace Arena
             }
             if (p.Weapon.Id == WeaponId.Kusarigama)
             {
-                p.KusariStep = 0;  // back to the sickle cut (a throw already away still lands)
+                DropKusariMove(p);  // back to the Cut (Kusarigama.cs)
                 p.FireCd = 0f;
                 return;
             }
@@ -374,9 +374,9 @@ namespace Arena
                 ResetLanceChain(p);  // Lance.cs
                 return;
             }
-            if (HamSwinging(p))
+            if (p.Weapon.Id == WeaponId.Warhammer)
             {
-                ResetHammerChain(p);  // the Warhammer's Swing stance (HammerSwing.cs)
+                ResetHammerChain(p);  // Warhammer.cs
                 return;
             }
             if (p.Weapon.Id == WeaponId.Halberd)
@@ -417,6 +417,11 @@ namespace Arena
             if (p.Weapon.Id == WeaponId.Nodachi)
             {
                 ResetNodChain(p);  // both stances back to their first step (Nodachi.cs)
+                return;
+            }
+            if (p.Weapon.Id == WeaponId.RadiantOrb)
+            {
+                ResetOrbSwing(p);  // RadiantOrb.cs: a swing not landed yet is dropped, the ball flies on
                 return;
             }
             if (p.Weapon.Id == WeaponId.FrostLance)

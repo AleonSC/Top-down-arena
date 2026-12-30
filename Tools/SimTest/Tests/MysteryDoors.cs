@@ -149,7 +149,9 @@ static partial class Program
         var w2 = g.CurrentWorld;
         Check(g.MysteryDoors.All(x => !w2.Doors.Any(o => o.Pos.CloserThan(x.Pos, 2f))), "a door whose room was built over is re-planned or gone, never left in a doorway");
 
-        // Mid-wave: a door opens during a fight too.
+        // Mid-wave: a door opens during a fight too (on a map with cells to spare: the rooms above used up nearly all 12).
+        g.Expanded.RemoveAll(r => !Expansion.IsGridCore(r));
+        typeof(Game).GetField("expWorld", flags).SetValue(g, null);
         g.Wave = 9;
         roll(g);
         g.State = MatchState.Fighting;
@@ -202,7 +204,7 @@ static partial class Program
             "a tier I room is mostly a pack, never empty, rarely a shop, an Arms Dealer or a Medic (vendors only here), never the retired Black Market (" + string.Join(" ", small) + ")");
         Check(medium[(int)MysteryKind.Enemies] > 2 * medium[(int)MysteryKind.Empty] && medium[(int)MysteryKind.Empty] > 0 && medium[(int)MysteryKind.Shop] + medium[(int)MysteryKind.Arms] + medium[(int)MysteryKind.Medic] + medium[(int)MysteryKind.Chest] == 0,
             "a tier II medium room is mostly enemies, rarely empty, never a vendor (" + string.Join(" ", medium) + ")");
-        Check(halls2 > 0 && chestsOff2 == 0 && halls3 > 0 && enemiesOff3 == 0 && empties3 == 0, "a tier II hallway holds a chest; a tier III hallway or medium room always holds enemies (no Relic Gauntlet)");
+        Check(halls2 > 0 && chestsOff2 == 0 && halls3 > 0 && enemiesOff3 == 0 && empties3 == 0, "a tier II hallway is its own kind (guards and chests); a tier III hallway or medium room always holds enemies (no Relic Gauntlet)");
         Check(quiet, "round a boss no medium room holds enemies, but a small room keeps its pack");
         Check(Mystery.AmbushCount(5) == 5 && Mystery.AmbushCount(100) == Mystery.AmbushMax && Mystery.AmbushCount(5, MysteryRoom.Small) == Mystery.SmallPack && Mystery.SmallPack == 15, "enemies grow with the waves; a small room is a pack of 15");
         Check(Mystery.PiecesOf(MysteryRoom.Small).All(pc => pc == PieceShape.Mono) && Mystery.PiecesOf(MysteryRoom.Hallway).All(pc => pc == PieceShape.TriI || pc == PieceShape.TetI), "a small room is one cell, a hallway a straight line of cells");
@@ -355,6 +357,89 @@ static partial class Program
         var kinds3 = Enumerable.Range(0, 400).Select(_ => Mystery.TierThreeChest(rg3)).ToList();
         Check(kinds3.All(k => k == ChestKind.Upgrade || k == ChestKind.Relic) && kinds3.Contains(ChestKind.Relic) && kinds3.Count(k => k == ChestKind.Upgrade) > kinds3.Count / 2, "a tier III chest is an Upgrade chest, now and then a Relic one");
         Check(lastDoor.Tier == MysteryTier.III && cg.MysteryDoors.Count == 0, "the opened door is gone for the friend too");
+    }
+}
+
+// The mystery rooms as they ship (owner Dec 30: "Fill mystery rooms"): every ready-made room of two or more cells has tier II and III contents
+// with guards and chests, and a tier II or III door opens onto them, a hallway too.
+static partial class Program
+{
+    static void StockedRoomsTest(float dt)
+    {
+        ShippedSlate(() =>
+        {
+            var flags = BindingFlags.NonPublic | BindingFlags.Instance;
+            var bad = new List<string>();
+            int seen = 0, fewest = 999, most = 0;
+            foreach (var d in RoomDesigns.All.Where(x => x.Live && !x.Node && x.SlotCount > 1))
+                foreach (int tier in new[] { 2, 3 })
+                {
+                    int variants = 0;
+                    for (int v = 1; v <= 2; v++)
+                    {
+                        var sets = d.SetList[0].Cells.Select(c => CellLayouts.All[CellLayouts.IndexOf(c.Cell)]).Select(l => (l.Sets ?? new CellSet[0]).FirstOrDefault(s => RoomDesigns.IsVariant(s, d.Name, tier, v))).ToList();
+                        if (sets.Any(s => s == null)) continue;
+                        variants++; seen++;
+                        int guards = sets.Sum(s => s.Spawns.Sum(q => q.Count)), chests = sets.Sum(s => s.Chests.Length), sure = sets.Sum(s => s.Chests.Count(c => c[0] == (int)ChestKind.Upgrade + 1));
+                        fewest = Math.Min(fewest, guards); most = Math.Max(most, guards);
+                        string at = d.Name + " tier " + tier + " no. " + v + ": ";
+                        if (guards < 15 || guards > 40) bad.Add(at + guards + " guards");
+                        if (chests != tier + 1 || sure != 1) bad.Add(at + chests + " chests, " + sure + " of them Upgrade");
+                        foreach (var p in RoomDesigns.VariantProblems(d, tier, v)) bad.Add(at + p);
+                    }
+                    if (variants < 2) bad.Add(d.Name + " tier " + tier + ": " + variants + " variants");
+                }
+            Check(seen > 0 && bad.Count == 0, "every ready-made room of 2+ cells holds guards and chests at tier II and III (" + seen + " versions, " + fewest + " to " + most + " guards; " + string.Join("; ", bad.Take(8)) + ")");
+
+            // Opened for real: each shape at each tier.
+            var host = HostAs(new Session { AutoStart = 1, StartWave = 8 }, nextPort++, false, "Host", Role.Tank);
+            var g = host.Game;
+            host.StartMatch();
+            for (int f = 0; f < 60 * 8 && g.State != MatchState.Fighting; f++) Step(host, dt);
+            g.Diff.Set(DiffKnob.ArenaExpanding, 1f); g.RoomsUp = true;
+            typeof(Game).GetField("expandSeed", flags).SetValue(g, 777);
+            g.ExtraCells = 60;
+            var hp = g.Players[g.MyId];
+            Func<PieceShape, MysteryKind, MysteryTier, List<ExpansionRoom>> open = (piece, kind, tier) =>
+            {
+                UseMap(new[] { g }, GridMap(PieceShape.Mono));
+                g.Enemies.Clear(); g.Nodes.Clear(); g.State = MatchState.Intermission; g.StateTimer = 99f; hp.Vectors = 999;
+                typeof(Game).GetMethod("ResetMysteryDoors", flags).Invoke(g, null);
+                foreach (var o in Expansion.GridMysteryOptions(g.Expanded, piece))
+                {
+                    var args = new object[] { o, null, null };
+                    if (!(bool)typeof(Game).GetMethod("MysteryDoorOf", flags).Invoke(g, args)) continue;
+                    var d = (MysteryDoor)args[1];
+                    d.Tier = tier;
+                    g.MysteryDoors.Add(d);
+                    ((List<SurpriseOption>)typeof(Game).GetField("mysteryPlans", flags).GetValue(g)).Add(o);
+                    ((List<V2>)typeof(Game).GetField("mysteryBehind", flags).GetValue(g)).Add((V2)args[2]);
+                    ((List<MysteryKind>)typeof(Game).GetField("mysteryKinds", flags).GetValue(g)).Add(kind);
+                    hp.Pos = hp.Disp = d.Pos;
+                    int before = g.Expanded.Count;
+                    g.UseMysteryDoor(false);
+                    return g.Expanded.Skip(before).ToList();
+                }
+                return new List<ExpansionRoom>();
+            };
+            var wrong = new List<string>();
+            foreach (var room in new[] { MysteryRoom.Medium, MysteryRoom.Hallway })
+                foreach (var shape in Mystery.PiecesOf(room).Distinct())
+                    foreach (var tier in new[] { MysteryTier.II, MysteryTier.III })
+                    {
+                        bool hall2 = room == MysteryRoom.Hallway && tier == MysteryTier.II;
+                        g.Wave = 8;
+                        var made = open(shape, hall2 ? MysteryKind.Chest : MysteryKind.Enemies, tier);
+                        int asleep = g.Enemies.Values.Count(e => e.Dormant), chests = g.Nodes.Count(n => n.Kind == NodeKind.Chest), best = g.Nodes.Count(n => n.Rule == (int)ChestKind.Upgrade + 1 || n.Rule == (int)ChestKind.Relic + 1);
+                        if (made.Count == 0 || asleep < 15 || chests != (int)tier + 2 || best != 1)
+                            wrong.Add(shape + " " + tier + ": " + made.Count + " rooms, " + asleep + " asleep, " + chests + " chests (" + best + " Upgrade or Relic)");
+                    }
+            Check(wrong.Count == 0, "a tier II door opens onto guards and 3 chests, a tier III onto guards and 4, one of them Upgrade or rarer, hallways too (" + string.Join("; ", wrong.Take(8)) + ")");
+            g.Wave = 10; g.BossSlot = true;
+            var calm = open(PieceShape.TetI, MysteryKind.Chest, MysteryTier.II);
+            Check(g.BossNow && calm.Count > 0 && g.Enemies.Values.Count(e => e.Dormant) == 0 && g.Nodes.Count(n => n.Kind == NodeKind.Chest) == 3, "round a boss a hallway's chests stand unguarded (wave " + g.Wave + ", " + calm.Count + " rooms, " + g.Enemies.Values.Count(e => e.Dormant) + " asleep, " + g.Nodes.Count(n => n.Kind == NodeKind.Chest) + " chests)");
+            host.Leave("");
+        });
     }
 }
 

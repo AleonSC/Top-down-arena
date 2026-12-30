@@ -66,21 +66,32 @@ static partial class Program
 
         // Flak Cannon.
         me.Weapon = Defs.Weapons.First(w => w.Id == WeaponId.FlakCannon);
-        V2 cursor = from + new V2(260f, 0f);
-        var fl = place(new[] { cursor, cursor + new V2(0f, 50f), from + new V2(130f, 0f) });
-        me.AimAt = cursor;
+        var fk = place(new[] { from + new V2(164f, 0f), from + new V2(230f, 45f), from + new V2(164f, 110f) });
+        me.AimAt = from + new V2(400f, 0f);
         var foes = new List<Bullet>();
         for (int k = 0; k < 4; k++)
-            foes.Add((Bullet)shoot.Invoke(g, new object[] { Defs.SmallShot, cursor + V2.FromAngle(k * 1.6f) * 40f, new V2(0f, 0f), 0f, 5f, 5f, 0, false, 0f }));
-        var far = (Bullet)shoot.Invoke(g, new object[] { Defs.SmallShot, cursor + new V2(0f, 200f), new V2(0f, 0f), 0f, 5f, 5f, 0, false, 0f });
+            foes.Add((Bullet)shoot.Invoke(g, new object[] { Defs.SmallShot, from + new V2(98f + 44f * k, 30f), new V2(0f, 0f), 0f, 5f, 5f, 0, false, 0f }));
+        var far = (Bullet)shoot.Invoke(g, new object[] { Defs.SmallShot, from + new V2(164f, 150f), new V2(0f, 0f), 0f, 5f, 5f, 0, false, 0f });
         volley.Invoke(g, new object[] { me, 0f, 0 });
-        step(1f, true);
-        float[] took = fl.Select(e => e.MaxHp - e.Hp).ToArray();
+        var bursts = new List<float>();
+        int fxSeen = 0;
+        for (int k = 0; k < 40; k++)
+        {
+            step(dt, true);
+            foreach (var fx in g.Effects.Where(x => x.Kind == FxKind.FlakBurst).Skip(fxSeen)) bursts.Add(fx.Pos.X - from.X);
+            fxSeen = bursts.Count;
+        }
+        float[] took = fk.Select(e => e.MaxHp - e.Hp).ToArray();
         int popped = foes.Count(b => !g.Bullets.ContainsKey(b.Id));
-        Console.WriteLine("  flak cannon: at the cursor {0:0.0}, 50 px off {1:0.0}, under its path {2:0.0}; enemy bullets in the burst destroyed {3}/4, one far off kept {4}",
-            took[0], took[1], took[2], popped, g.Bullets.ContainsKey(far.Id));
-        Check(took[0] > 0f && took[1] > 0f && took[2] == 0f, "a Flak Cannon shell flies over enemies and bursts at the cursor");
-        Check(popped == 4 && g.Bullets.ContainsKey(far.Id), "its burst destroys enemy bullets caught in it, not ones outside");
+        Console.WriteLine("  flak cannon: bursts at {0} px; an enemy on the second skip took {1:0.0}, one by the third {2:0.0}, one 110 px aside {3:0.0}; enemy bullets destroyed {4}/4, one far off kept {5}",
+            string.Join(", ", bursts.Select(x => x.ToString("0"))), took[0], took[1], took[2], popped, g.Bullets.ContainsKey(far.Id));
+        Check(bursts.Count == Game.SkipBursts && Math.Abs(bursts[0] - Game.SkipFirst) < 10f && Math.Abs(bursts[2] - bursts[0] - 2f * Game.SkipGap) < 12f, "a Flak Cannon shell bursts at every skip, evenly along your aim");
+        Check(took[0] >= 2f * 26f * me.Stats.DmgMult - 1f && took[1] > 0f && took[2] == 0f, "whoever stands by the line is caught by every burst that reaches them, not one well off it");
+        Check(popped == 4 && g.Bullets.ContainsKey(far.Id), "its bursts destroy enemy bullets caught in them, not ones outside");
+        var near = place(new[] { from + new V2(60f, 0f) });
+        volley.Invoke(g, new object[] { me, 0f, 0 });
+        var first = g.Bullets.Values.First(b => b.Kind == Defs.SkipShell);
+        Check(Math.Abs((first.Pos + first.Vel * first.Life).X - from.X - 60f) < 10f, "with somebody nearer, the first skip is on them");
         g.Bullets.Clear();
 
         // The Needle Swarm's bleed (its wrap adds a stack every half second: NeedleSwarm.cs; the swarm itself: the needleswarm suite).
@@ -109,7 +120,7 @@ static partial class Program
 
     static void TwinSmgTest(float dt)
     {
-        // Twin Rifle: both streams meet on the first enemy in line; a magazine, then a reload.
+        // Twin Rifle: both rifles' rounds meet on the first enemy in line; the string of bursts, then a reload.
         // Burst SMG: a steady automatic fire, and Alt's fast bursts, sprayed wider.
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
         var volley = typeof(Game).GetMethod("FireVolley", flags);
@@ -133,41 +144,65 @@ static partial class Program
         };
         Func<V2, V2, float> Volley = (dummyAt, cursor) => VolleyAt(dummyAt, cursor, EnemyType.Brute);
         me.Weapon = Defs.Weapons.First(w => w.Id == WeaponId.TwinRifle);
-        // Both streams hit the first enemy in line, near or far, wherever the cursor is; nothing past about 575 px.
+        // Fired by hand (one from each rifle): both hit the first enemy in line, near or far, wherever the cursor is; nothing past about 575 px.
         float dmg1 = me.Weapon.Damage * me.Stats.DmgMult;
         foreach (float d in new[] { 32f, 70f, 200f, 450f })
             foreach (float cur in new[] { 130f, 600f })
             {
                 float got = VolleyAt(from + new V2(d, 0f), from + new V2(cur, 0f), d > 300f ? EnemyType.Brute : EnemyType.Swarmer);  // (a volley strays up to 2°)
-                Check(Math.Abs(got - 2f * dmg1) < 0.05f, "both Twin Rifle streams hit an enemy " + d + " px away with the cursor at " + cur + " (" + got.ToString("0.0") + " of " + (2f * dmg1).ToString("0.0") + ")");
+                Check(Math.Abs(got - 2f * dmg1) < 0.05f, "a round from each Twin Rifle hits an enemy " + d + " px away with the cursor at " + cur + " (" + got.ToString("0.0") + " of " + (2f * dmg1).ToString("0.0") + ")");
             }
         float far = Volley(from + new V2(650f, 0f), from + new V2(650f, 0f));
         Check(far == 0f, "the Twin Rifle reaches about 575 px");
         g.Enemies.Clear();
         me.AimAt = from + new V2(300f, 0f);
-        Check(Math.Abs(g.TwinMeetDistance(me, 0f) - 300f) < 0.5f, "with nobody in line the streams meet at your cursor");
+        Check(Math.Abs(g.TwinMeetDistance(me, 0f) - 300f) < 0.5f, "with nobody in line the rounds meet at your cursor");
 
-        // The magazine: TwinMag volleys, then a reload with the trigger held, then it fires again.
+        // One-Two: eight bursts of three, right rifle then left, twelve rounds from both, a kick back, then a reload with the trigger held, and again.
         {
             g.Enemies.Clear(); g.Bullets.Clear();
-            me.TwinShots = 0; me.TwinReload = 0f; me.FireCd = 0f;
-            var ids = new HashSet<int>();
-            int inMag = -1; float t = 0f, emptyAt = -1f, backAt = -1f;
-            for (; t < 7f && backAt < 0f; t += dt)
+            Action<bool> Tick = fire => { host.Poll(); g.FixedStep(dt, new PlayerInput { Fire = fire, AimAt = me.Pos + new V2(400f, 0f) }); };
+            for (int i = 0; i < 5; i++) Tick(false);
+            Func<int, List<string>> String = extra =>
             {
-                me.Pos = from;
-                int before = ids.Count;
-                host.Poll(); g.FixedStep(dt, new PlayerInput { Fire = true, AimAt = from + new V2(500f, 0f) });
-                foreach (var b in g.Bullets.Values) if (b.Owner == 1) ids.Add(b.Id);
-                if (emptyAt < 0f && me.TwinReload > 0f) { emptyAt = t; inMag = ids.Count; }
-                else if (emptyAt >= 0f && ids.Count > before) backAt = t;
-            }
-            Console.WriteLine("  twin rifle: {0} rounds, empty after {1:0.00} s, firing again {2:0.00} s later", inMag, emptyAt, backAt - emptyAt);
-            Check(inMag == 2 * Game.TwinMag && Math.Abs(backAt - emptyAt - Game.TwinReloadTime) < 0.1f, "the Twin Rifle fires 32 volleys, then reloads for 0.9 s and fires again");
+                g.Bullets.Clear(); me.Pos = from; me.Stats.ExtraShots = extra;
+                me.TwinShots = 0; me.TwinReload = 0f; me.TwinLeft = 0; me.FireCd = 0f;
+                var seen = new HashSet<int>(); var bursts = new List<string>();
+                for (float t = 0f; t < 5f && me.TwinReload <= 0f; t += dt)
+                {
+                    Tick(true);
+                    foreach (var b in g.Bullets.Values.OrderBy(b => b.Id))
+                        if (b.Owner == 1 && seen.Add(b.Id))
+                        {
+                            while (bursts.Count < me.TwinShots) bursts.Add("");
+                            bursts[me.TwinShots - 1] += b.Pos.Y > me.Pos.Y ? "R" : "L";  // (aiming right, your right is down the screen)
+                        }
+                }
+                me.Stats.ExtraShots = 0;
+                return bursts;
+            };
+            var one = String(0);
+            Console.WriteLine("  one-two: " + string.Join(" ", one));
+            Check(one.Count == Game.TwinBursts + 1 && one.Take(8).Select((x, i) => x == (i % 2 == 0 ? "RRR" : "LLL")).All(x => x), "eight bursts of three, right then left");
+            Check(one[8].Length == Game.TwinLast && one[8].Count(c => c == 'R') == Game.TwinLast / 2, "then twelve from both together");
+            float kicked = from.X - me.Pos.X, t0 = 0f;
+            Check(Math.Abs(kicked - Game.TwinKickBack) < 4f, "which kicks you back 22 px (" + kicked.ToString("0") + ")");
+            while (me.TwinReload > 0f && t0 < 3f) { Tick(true); t0 += dt; }
+            Check(Math.Abs(t0 - Game.TwinReloadTime) < 0.1f, "a reload of 0.9 s (" + t0.ToString("0.00") + ")");
+            int had = g.Bullets.Count;
+            Tick(true); Tick(true);
+            Check(me.TwinShots == 1 && g.Bullets.Count > had, "and it starts again with the trigger held");
+            // Let go mid-burst: the burst finishes, and the next press carries on where it was.
+            for (int i = 0; i < 40; i++) Tick(false);
+            Check(me.TwinShots == 1 && me.TwinLeft == 0, "let go of, the burst finishes and the string waits");
+            Tick(true);
+            Check(me.TwinShots == 2, "the next press is the other rifle's");
+            var more = String(1);
+            Check(more[0].Length == Game.TwinBurst + 1 && more[8].Length == Game.TwinLast + Game.TwinLastExtra, "an extra projectile: a round more a burst, six more in the last (" + string.Join(" ", more) + ")");
             me.TwinShots = 5; me.TwinReload = 0.5f;
             me.Weapon = Defs.Weapons.First(w => w.Id == WeaponId.Railgun);
             host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = from + new V2(500f, 0f) });
-            Check(me.TwinShots == 0 && me.TwinReload == 0f, "putting it away fills the magazine");
+            Check(me.TwinShots == 0 && me.TwinReload == 0f, "putting it away starts the string over");
             me.Weapon = Defs.Weapons.First(w => w.Id == WeaponId.TwinRifle);
         }
 
@@ -219,41 +254,6 @@ static partial class Program
             else
                 Check(false, "found a wall to test the Twin Rifle against");
         }
-
-        me.Weapon = Defs.Weapons.First(w => w.Id == WeaponId.BurstSmg);
-        var mode = typeof(Game).GetMethod("HostSmgMode", flags);
-        // Fires for `secs` (the trigger let go after `hold`); each round's time and stray from the aim.
-        Func<float, float, List<KeyValuePair<float, float>>> Spray = (secs, hold) =>
-        {
-            g.Enemies.Clear(); g.Bullets.Clear();
-            var seen = new HashSet<int>(); var got = new List<KeyValuePair<float, float>>();
-            for (int f = 0; f * dt < secs; f++)
-            {
-                me.Pos = from;
-                host.Poll(); g.FixedStep(dt, new PlayerInput { Fire = f * dt < hold, AimAt = from + new V2(500f, 0f) });
-                foreach (var b in g.Bullets.Values)
-                    if (b.Owner == 1 && seen.Add(b.Id)) got.Add(new KeyValuePair<float, float>(f * dt, Math.Abs(b.Vel.Angle)));
-            }
-            return got;
-        };
-        Func<List<KeyValuePair<float, float>>, float> stray = l => l.Max(x => x.Value);
-        Func<List<KeyValuePair<float, float>>, float> biggestGap = l => { float m = 0f; for (int i = 1; i < l.Count; i++) m = Math.Max(m, l[i].Key - l[i - 1].Key); return m; };
-        Check(!me.SmgBurst, "the Burst SMG comes out in automatic");
-        var auto = Spray(3f, 3f);
-        Check(auto.Count >= 24 && auto.Count <= 32 && biggestGap(auto) < 0.14f && stray(auto) <= Game.SmgAutoSpray + 0.001f, "automatic: about ten rounds a second with no pause (" + auto.Count + " in 3 s)");
-        Spray(0.3f, 0f);
-        mode.Invoke(g, new object[] { me });
-        Check(me.SmgBurst, "Alt switches to burst");
-        var burst = Spray(3f, 3f);
-        float inBurst = burst[Game.SmgBurstRounds - 1].Key - burst[0].Key, pause = burst[Game.SmgBurstRounds].Key - burst[Game.SmgBurstRounds - 1].Key;
-        Console.WriteLine("  burst smg: automatic {0} rounds in 3 s, stray {1:0.000}; burst {2} rounds, stray {3:0.000}, five in {4:0.00} s then {5:0.00} s off", auto.Count, stray(auto), burst.Count, stray(burst), inBurst, pause);
-        Check(inBurst < 0.3f && pause > 0.18f && burst.Count > auto.Count, "burst: five fast rounds, then a pause");
-        Check(stray(burst) > Game.SmgAutoSpray && stray(burst) <= Game.SmgBurstSpray + 0.001f, "bursts spray wider than automatic");
-        Spray(0.5f, 0f);
-        Check(Spray(1f, 0.02f).Count == Game.SmgBurstRounds, "one tap in burst mode fires the whole burst");
-        Spray(0.3f, 0f);
-        mode.Invoke(g, new object[] { me });
-        Check(!me.SmgBurst && Spray(0.5f, 0.02f).Count == 1, "Alt switches back: one tap, one round");
         host.Leave("");
     }
 
@@ -341,7 +341,7 @@ static partial class Program
 
     static void MissilesRiotBladesTest(float dt)
     {
-        // Ice Shards bank in orbit and launch at enemies that come near. Riot Repeater rounds suppress (slow the
+        // Ice Shards bank in orbit and launch at enemies that come near. Riot Repeater balls bounce and suppress (slow the
         // enemy's shooting). Twin Blades: 10 slashes in a row prime a dash-strike.
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
         var volley = typeof(Game).GetMethod("FireVolley", flags);
@@ -374,22 +374,30 @@ static partial class Program
         Check(banked == Game.OrbitCap(0) && flying == 3 && held, "Ice Shards bank in orbit (a full orbit's cast flies at your aim instead) and wait while no enemy is near");
         Check(me.Orbiters == 0 && target.Hp < t0, "orbiting missiles launch at an enemy that comes near");
 
-        // Riot Repeater.
+        // Riot Repeater: Lever Action (RiotRepeater.cs).
         me.Weapon = Defs.Weapons.First(w => w.Id == WeaponId.RiotRepeater);
         g.Enemies.Clear(); g.Bullets.Clear();
-        var gunner = dummy(from + new V2(200f, 0f));
-        for (int k = 0; k < 10; k++)
+        var row = new[] { new V2(200f, 0f), new V2(260f, 70f), new V2(260f, -70f), new V2(330f, 0f) }.Select(o => dummy(from + o)).ToArray();
+        var most = new float[row.Length];  // how suppressed each has been
+        Action<int> stand = frames => { for (int f = 0; f < frames; f++) { for (int k = 0; k < row.Length; k++) row[k].Pos = from + new[] { new V2(200f, 0f), new V2(260f, 70f), new V2(260f, -70f), new V2(330f, 0f) }[k]; step(1, new PlayerInput()); for (int k = 0; k < row.Length; k++) most[k] = Math.Max(most[k], row[k].Suppress); } };
+        volley.Invoke(g, new object[] { me, 0f, 0 });
+        stand(70);
+        var lost = row.Select(e => e.MaxHp - e.Hp).ToArray();
+        float first = me.Weapon.Damage * me.Stats.DmgMult, second = first * Game.RubberBounceShare;
+        Console.WriteLine("  riot repeater: one ball took {0}", string.Join(", ", lost.Select(x => x.ToString("0"))));
+        Check(Math.Abs(lost[0] - first) < 1f && lost.Count(x => Math.Abs(x - second) < 1f) == Game.RubberBounces && lost.Count(x => x == 0f) == 1, "a rubber ball bounces on to two more enemies, once each");
+        Check(Enumerable.Range(0, row.Length).All(k => lost[k] > 0f == most[k] > 0.2f), "every one it hits is suppressed, and nobody else");
+        foreach (var e in row) e.Suppress = 0f;
+        for (int k = 0; k < 4; k++)
         {
-            var b = (Bullet)shoot.Invoke(g, new object[] { Defs.TankShot, from + new V2(150f, 0f), new V2(600f, 0f), 0f, 0.5f, 11f, 1, false, 0f });
-            b.Suppressive = true;
-            step(8, new PlayerInput());
-            gunner.Pos = from + new V2(200f, 0f);
+            volley.Invoke(g, new object[] { me, 0f, 0 });
+            stand(20);
         }
-        float suppressed = gunner.Suppress;
-        bool shown = gunner.Suppressed;
-        step(150, new PlayerInput());
-        Console.WriteLine("  riot repeater: 10 rounds suppressed it to {0:0.00} (shown {1}); 2.5 s later {2:0.00}", suppressed, shown, gunner.Suppress);
-        Check(Math.Abs(suppressed - Game.SuppressMax) < 0.05f && shown && gunner.Suppress == 0f, "Riot Repeater rounds suppress an enemy up to 50% slower shooting, and it fades");
+        float suppressed = row[0].Suppress;
+        bool shown = row[0].Suppressed;
+        stand(150);
+        Console.WriteLine("  riot repeater: 4 balls suppressed it to {0:0.00} (shown {1}); 2.5 s later {2:0.00}", suppressed, shown, row[0].Suppress);
+        Check(suppressed > Game.SuppressMax - 0.12f && suppressed <= Game.SuppressMax && shown && row[0].Suppress == 0f, "Riot Repeater balls suppress an enemy up to 50% slower shooting, and it fades");
 
         // Twin Blades: the Crescent Waltz (TwinBlades.cs).
         me.Weapon = Defs.Weapons.First(w => w.Id == WeaponId.TwinBlades);

@@ -17,7 +17,6 @@ namespace Arena
         /// The service cards: each builds one cell with a job (Docs/ArmsDealer.md).
         public static readonly PieceCard[] ServiceCards = { PieceCard.Shop, PieceCard.Arms, PieceCard.Medic };
 
-        public const int ServiceCardChance = 5;  // a dropped card (a wave drop, a chest) is a service card 1 in this many times
 
         public static bool IsServiceCard(PieceCard c) => c == PieceCard.Shop || c == PieceCard.Arms || c == PieceCard.Medic;
 
@@ -60,8 +59,6 @@ namespace Arena
 
     public partial class Game
     {
-        public const int CardWaveChance = 4;  // a cleared regular wave: 1 in this many players gets a card
-
         public static int HandCount(Player p)
         {
             int n = 0;
@@ -155,23 +152,6 @@ namespace Arena
         {
             var rng = new DetRandom(expandSeed * 31 + Wave * 1009 + p.Id * 67);
             return CardCodes(RoomCards.Offer(rng, 2, Expanded, FirstWavePick ? PieceCard.MiniBossRoom : PieceCard.None));
-        }
-
-        /// Host, when a wave is cleared (before the round opens): a regular wave gives each player a 1 in CardWaveChance card. A boss
-        /// gives nothing here: its reward is the card pick (BossCards.cs).
-        void DropWaveCards(bool boss)
-        {
-            if (!IsHost || !ExpandingOn || !ModeRules.RunEvents || boss)
-                return;
-            var ids = SnapKeys(Players);
-            ids.Sort();
-            for (int i = 0; i < ids.Count; i++)
-            {
-                var rng = new DetRandom(expandSeed * 13 + Wave * 977 + ids[i] * 61);
-                if (rng.Int(CardWaveChance) == 0)
-                    GiveCard(Players[ids[i]], RoomCards.Roll(rng), "wave drop");
-            }
-            Free(ids);
         }
 
         /// The room card a piece chest offers this player (seeded from its node, so a reload offers the same): they take it or scrap it for vectors

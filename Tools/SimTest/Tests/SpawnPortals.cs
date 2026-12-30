@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Arena;
 
-// Spawn gates, portals and surges (SpawnGates.cs, SpawnPortals.cs, TimedWaves.cs): singles one at a time through scattered gates, portals and sealing them, flanks, the surge rhythm.
+// Spawn gates, portals and surges (SpawnGates.cs, SpawnPortals.cs, TimedWaves.cs): singles one at a time through scattered gates, portals and sealing them, the surge rhythm.
 static partial class Program
 {
     static void SpawnPortalsTest(float dt)
@@ -73,7 +73,7 @@ static partial class Program
         g.Enemies.Clear();
         ((List<EnemyType>)queueField.GetValue(g)).Clear();
         int scoreBefore = g.Score;
-        var p = g.OpenPortal(new List<EnemyType> { EnemyType.Grunt, EnemyType.Grunt, EnemyType.Grunt }, false, new V2(200f, 200f));
+        var p = g.OpenPortal(new List<EnemyType> { EnemyType.Grunt, EnemyType.Grunt, EnemyType.Grunt }, new V2(200f, 200f));
         Run(s, dt, SpawnPortals.Appear + SpawnPortals.OpenTime + 3 * SpawnPortals.EmitEvery + SpawnPortals.CloseTime + 0.3f);
         int grunts = g.Enemies.Values.Count(e => e.Type == EnemyType.Grunt);
         Check(!g.Enemies.ContainsKey(p.Id) && g.PortalCargoCount() == 0, "an emptied portal shuts");
@@ -81,7 +81,7 @@ static partial class Program
 
         // Shot closed early: the rest of the burst never comes.
         g.Enemies.Clear();
-        p = g.OpenPortal(new List<EnemyType> { EnemyType.Grunt, EnemyType.Grunt, EnemyType.Grunt, EnemyType.Grunt, EnemyType.Grunt }, false, new V2(200f, 200f));
+        p = g.OpenPortal(new List<EnemyType> { EnemyType.Grunt, EnemyType.Grunt, EnemyType.Grunt, EnemyType.Grunt, EnemyType.Grunt }, new V2(200f, 200f));
         Run(s, dt, 0.4f);
         scoreBefore = g.Score;
         p.Hp = 0f;
@@ -103,7 +103,7 @@ static partial class Program
             for (int k = 0; k < 20; k++)
             {
                 g.Enemies.Clear();
-                var q = g.OpenPortal(new List<EnemyType> { EnemyType.Grunt }, k % 2 == 1);
+                var q = g.OpenPortal(new List<EnemyType> { EnemyType.Grunt });
                 opened++;
                 bool bad = q.Pos.X < SpawnPortals.Clearance - 1f || q.Pos.Y < SpawnPortals.Clearance - 1f || q.Pos.X > Game.Width - SpawnPortals.Clearance + 1f || q.Pos.Y > Game.Height - SpawnPortals.Clearance + 1f;
                 if (lay != null)
@@ -120,7 +120,7 @@ static partial class Program
         var clock = typeof(Game).GetField("timedClock", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
         Action at = null;
         Action<float> holdAt = x => { at = () => clock.SetValue(g, x * TimedWaves.WindowFor(g.Wave)); at(); };
-        p = g.OpenPortal(new List<EnemyType> { EnemyType.Grunt, EnemyType.Grunt, EnemyType.Grunt, EnemyType.Grunt, EnemyType.Grunt }, false, new V2(200f, 200f));
+        p = g.OpenPortal(new List<EnemyType> { EnemyType.Grunt, EnemyType.Grunt, EnemyType.Grunt, EnemyType.Grunt, EnemyType.Grunt }, new V2(200f, 200f));
         holdAt(TimedWaves.Surges[1]);
         Run(s, dt, 0.2f, null, () => at());
         Enemy cp;
@@ -128,26 +128,6 @@ static partial class Program
         holdAt(0.43f);
         Run(s, dt, 0.1f, null, () => at());
         Check(!p.Winding, "out of a surge it calms down");
-
-        // A flank opens behind the way the party is aiming.
-        g.Enemies.Clear();
-        foreach (var pl in g.Players.Values)
-        {
-            pl.Pos = new V2(Game.Width / 2f, Game.Height / 2f);
-            pl.Aim = 0f;  // facing right
-        }
-        int behind = 0, marked = 0;
-        for (int k = 0; k < 6; k++)
-        {
-            var f = g.OpenPortal(new List<EnemyType> { EnemyType.Grunt }, true);
-            if (f.Pos.X < Game.Width / 2f)
-                behind++;
-            if (SpawnPortals.IsFlank(f.Phase))
-                marked++;
-            g.Enemies.Remove(f.Id);
-        }
-        Check(marked == 6, "a flank portal is marked as one");
-        Check(behind >= 5, "flank portals open behind the party (" + behind + " of 6)");
 
         TimedWaves.Enabled = false;
     }

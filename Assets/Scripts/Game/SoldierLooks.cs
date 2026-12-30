@@ -47,8 +47,8 @@ namespace Arena
         /// Your dash's ribbon, under your model (DrawPlayer). Remembers where the dash began and where it is now.
         void DrawDashStreak(Player p, float t)
         {
-            if (KtHas(p))
-                return;  // (the blade's own light instead: Views/Models/KatanaMoves.cs)
+            if (KtHas(p) || KsOn(p) && p.KusariMove != 0 || game.TwinThrown || game.BagThrown || game.SmgThrown || game.DbBothNow >= 0f || In3D && game.PourNow >= 0f)
+                return;  // (their own light instead: Views/Models/KatanaMoves.cs, KusariMoves.cs, TwinRifleMoves.cs, PistolMoves.cs)
             if (t < dashEndT - 0.5f)  // the clock went back (a new run)
                 ClearSoldierLooks();
             if (game.DashT > 0f)
@@ -93,7 +93,7 @@ namespace Arena
                 }
         }
 
-        // --- Grenades (Twin Rifle tubes) and Airstrike bombs: Frag Burst -------------------------------------------------------------------------------
+        // --- Grenades and Airstrike bombs: Frag Burst -------------------------------------------------------------------------------
 
         /// A grenade's blast: Combat.cs sends it as a Boom in the grenade shot's colour (nothing else uses that colour).
         bool IsGrenadeBoom(Effect fx)
@@ -147,7 +147,7 @@ namespace Arena
             int dashes = Mathf.Max(6, (int)(MathX.Tau * R / 12f));
             for (int i = 0; i < dashes; i++)
                 Arc(land, R, 1.5f, FragOrange.WithAlpha(0.28f), 2, MathX.Tau * i / dashes, MathX.Tau / dashes * 0.5f);
-            DrawRocketNade(b, t);  // Rocket assist: nose first, with its flame (TwinNadeLook.cs)
+            DrawRocketNade(b, t);  // Rocket assist: nose first, with its flame (TwinTubeLook.cs)
         }
 
         // --- Mark for Death: Reticle Lock, with the skull ---------------------------------------------------------------

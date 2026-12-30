@@ -300,7 +300,7 @@ static partial class Program
             recalc.Invoke(g, new object[] { me });
             me.Weapon = Defs.WeaponOf(wid);
             swings().Clear();
-            me.FireCd = 0f; me.Combo = 0; me.ComboT = 0f;
+            me.FireCd = 0f; me.Combo = wid == WeaponId.Warhammer ? 2 : 0; me.ComboT = wid == WeaponId.Warhammer ? 1f : 0f;  // (the Warhammer: its Slam next)
         };
         Func<WeaponId, string, int, List<Swing>> swing = (wid, card, n) =>
         {
@@ -422,22 +422,14 @@ static partial class Program
         var fireNinja = typeof(Game).GetMethod("FireNinjaWeapon", flags);
         Action fireN = () => fireNinja.Invoke(g, new object[] { me, 0f, new V2(1f, 0f), me.Pos + new V2(20f, 0f), 1f, 0 });
 
-        var throwK = typeof(Game).GetMethod("StartKusariThrow", flags);
-        var impactK = typeof(Game).GetMethod("KusariImpact", flags);
         Func<int, float[]> kusari = n =>
         {
-            arm(WeaponId.Kusarigama, "Heavy Weight", n);
-            var e = enemyAt(me.Pos + new V2(320f, 0f));  // past the 280 px throw, inside 350
-            throwK.Invoke(g, new object[] { me, 0f, 280f, 10f });
-            bool reached = me.HookId == e.Id;
-            var close = enemyAt(me.Pos + new V2(60f, 0f));
-            me.HookId = close.Id; me.KusariAim = 0f; me.KusariDmg = 10f;
-            impactK.Invoke(g, new object[] { me });
-            me.HookId = 0;
-            return new[] { reached ? 1f : 0f, close.FrozenT };
+            arm(WeaponId.Kusarigama, "Heavy Weight", n); me.KusariStep = Game.KusariOut;
+            fireN(); var slam = swings().Last(x => x.Kusari == Game.KusariSlam); swings().Clear(); me.KusariStep = 0;
+            return new[] { slam.Circle, slam.Stun };
         };
         var ku0 = kusari(0); var ku1 = kusari(1);
-        Check(ku0[0] == 0f && ku1[0] == 1f && near(ku1[1] - ku0[1], 0.4f, 0.01f), "Heavy Weight: the weight reaches an enemy 320 px out and stuns 0.4 s longer (" + ku0[1] + " -> " + ku1[1] + ")");
+        Check(near(ku1[0] / ku0[0], 1.25f, 0.01f) && near(ku1[1] - ku0[1], 0.4f, 0.01f), "Heavy Weight: the Slam is 25% wider and stuns 0.4 s longer (" + ku0[0] + " px, " + ku0[1] + " s -> " + ku1[0] + ", " + ku1[1] + ")");
 
         Func<int, float> bospin = n => { arm(WeaponId.BoStaff, "Iron Bo", n); me.BoStep = 2; fireN(); float d = swings().Max(x => x.Dmg); swings().Clear(); return d; };
         float bo0 = bospin(0), bo1 = bospin(1);
@@ -668,12 +660,12 @@ static partial class Program
         Check(pk0 == 1f && pk1 == Game.ScatterPointBlank && near(me.Stats.ScatterShoveMult, 1.3f, 0.001f), "Point Blank: double damage reaches an enemy 140 px out (past 120) and shoves 30% harder");
 
         var fl0 = fireV(WeaponId.FlakCannon, "Wide Burst", 0); var fl1 = fireV(WeaponId.FlakCannon, "Wide Burst", 1);
-        Check(near(fl1[0].Splash / fl0[0].Splash, 1.25f, 0.001f) && near(me.Stats.MineCdCut, 1f, 0.001f), "Wide Burst: airbursts are 25% wider and the Proximity Shell is back 1 s sooner");
+        Check(near(fl1[0].Splash / fl0[0].Splash, 1.25f, 0.001f) && near(me.Stats.FfeCdCut, 1f, 0.001f), "Wide Burst: bursts are 25% wider and Fire for Effect is back 1 s sooner");
 
         var suppress = typeof(Game).GetMethod("SuppressHit", flags);
         Func<int, float> sup = n => { arm(WeaponId.RiotRepeater, "Crowd Control", n); var e = enemyAt(there); suppress.Invoke(g, new object[] { new Bullet { Suppressive = true, Owner = me.Id }, e }); return e.Suppress; };
         float su0 = sup(0), su1 = sup(1);
-        Check(near(su1 / su0, 1.5f, 0.001f) && near(me.Stats.TearGasMult, 1.25f, 0.001f), "Crowd Control: suppression builds 50% faster and Tear Gas is 25% bigger");
+        Check(near(su1 / su0, 1.5f, 0.001f) && fireV(WeaponId.RiotRepeater, "Crowd Control", 0)[0].Bounces == Game.RubberBounces && fireV(WeaponId.RiotRepeater, "Crowd Control", 1)[0].Bounces == Game.RubberBounces + 1, "Crowd Control: suppression builds 50% faster and the balls bounce to one more enemy");
 
         arm(WeaponId.RepulsionCannon, "Undertow Pump", 1);
         var orb = new Orb { Tiny = true, Boost = me.Stats.ShedHealMult };
@@ -695,11 +687,11 @@ static partial class Program
             arm(WeaponId.TwinRifle, "Kill Zone", n);
             var e = enemyAt(there);
             float m = (float)crossMult.Invoke(g, new object[] { new Bullet { Crossfire = true, Cross = e.Pos, Owner = me.Id }, e });
-            return new[] { Game.TwinMagOf(me), me.Stats.TwinReloadMult, m };
+            return new[] { Game.TwinBurstsOf(me), me.Stats.TwinReloadMult, m };
         };
         var kz0 = kz(0); var kz1 = kz(1);
-        Check(kz0[0] == Game.TwinMag && kz1[0] == Game.TwinMag + 8 && near(kz1[1], 0.7f, 0.001f) && near(kz0[2], 1.5f, 0.001f) && near(kz1[2], 1.75f, 0.001f),
-            "Kill Zone: the Twin Rifle holds 8 more shots and reloads 30% faster, and the Auto's crossfire hits for 1.75x");
+        Check(kz0[0] == Game.TwinBursts && kz1[0] == Game.TwinBursts + 2 && near(kz1[1], 0.7f, 0.001f) && near(kz0[2], 1.5f, 0.001f) && near(kz1[2], 1.75f, 0.001f),
+            "Kill Zone: the Twin Rifle fires 2 more bursts and reloads 30% faster, and the Auto's crossfire hits for 1.75x");
 
         var trailsF = typeof(Game).GetField("ionTrails", flags);
         Func<int, float[]> rail = n =>
@@ -716,9 +708,9 @@ static partial class Program
         var rl0 = rail(0); var rl1 = rail(1);
         Check(near(rl1[0] - rl0[0], 0.5f, 0.001f) && near(rl1[1] / rl0[1], 1.4f, 0.001f), "Supercharge: the Railgun's charged path lasts 0.5 s longer and burns 40% harder");
 
-        arm(WeaponId.BurstSmg, "Redline", 0); int rl5 = Game.SmgRoundsOf(me);
-        arm(WeaponId.BurstSmg, "Redline", 1); int rl7 = Game.SmgRoundsOf(me);
-        Check(rl5 == 5 && rl7 == 7 && near(1f / me.Stats.SmgAutoMult, 1.2f, 0.001f), "Redline: the Burst SMG fires 7 rounds a burst, and its automatic fire is 20% faster");
+        arm(WeaponId.BurstSmg, "Redline", 0); int rl5 = Game.StitchRoundsOf(me, 0);
+        arm(WeaponId.BurstSmg, "Redline", 1); int rl7 = Game.StitchRoundsOf(me, 0);
+        Check(rl5 == 5 && rl7 == 7 && near(1f / me.Stats.SmgPaceMult, 1.2f, 0.001f), "Redline: the Burst SMG fires 7 rounds a burst instead of 5, and its string goes 20% faster");
 
         arm(WeaponId.DoubleBarrel, "Quick Loader", 0); float df0 = Game.DbFullOf(me);
         arm(WeaponId.DoubleBarrel, "Quick Loader", 1); float df1 = Game.DbFullOf(me);

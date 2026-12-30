@@ -38,9 +38,9 @@ namespace Arena
                     break;
                 }
                 case WeaponId.TwinPistols:
-                    if (sdGun) SdFrame(rh, sdPose.Yaw, sdPose.Pitch + sdSpinR);
+                    if (pmToss == 1) SdFrame(pmAt / SdK, pmYaw, PmTilt); else if (sdGun) SdFrame(rh, sdPose.Yaw, sdPose.Pitch + sdSpinR);  // (one in the air: PistolMoves.cs)
                     GnPut("Pistol");
-                    if (sdAway > 0.4f) SdFrame(new Vector3(0.5f, -8.6f, 14.5f), 0f, -1.35f); else if (sdGun) SdFrame(lh, sdPose.YawL, sdPose.PitchL + sdSpinL); else S3Frame(lh, yawL);  // (put away on its hip: TwinPistols3D.cs)
+                    if (pmToss == 0) SdFrame(pmAt / SdK, pmYaw, PmTilt); else if (sdAway > 0.4f) SdFrame(new Vector3(0.5f, -8.6f, 14.5f), 0f, -1.35f); else if (sdGun) SdFrame(lh, sdPose.YawL, sdPose.PitchL + sdSpinL); else S3Frame(lh, yawL);  // (put away on its hip: TwinPistols3D.cs)
                     GnPut("Pistol");
                     break;
                 case WeaponId.MendersBow:
@@ -49,7 +49,9 @@ namespace Arena
                     glowCol = Hx(0x9dffcf);
                     break;
                 case WeaponId.Scattergun:
-                    GnPut("Scattergun"); GnPut("ScattergunPump", 13.5f - pump);
+                    GnPut("ScattergunPump", 13.5f - pump);
+                    if (heat > 0.02f) wpHot = new Rgba(1f, 0.45f, 0.12f, 0.6f * heat);  // (hotter with every blast of Slamfire: ScatterMoves.cs)
+                    GnPut("Scattergun");
                     break;
                 case WeaponId.FlakCannon:
                     GnPut("FlakCannon");
@@ -64,9 +66,8 @@ namespace Arena
                     break;
                 case WeaponId.GrenadeLauncher:
                 {
-                    float up = sdGun ? 0f : GlTiltUp(p), slope = Mathf.Tan(up), out1 = sdGun ? sdOpen : 0f;  // (loading: the drum swung out to its left)
-                    Vector3 drum = S3Tilt(new Vector3(7.5f, 0f, 2f), up);
-                    GnPut("GrenadeLauncher", 0f, 0f, 0f, 0f, 1f, slope); GnPut("GrenadeDrum", drum.x, -5f * out1, drum.z - 1.5f * out1, spin + t * 0.4f + 5f * out1, 1f, slope);
+                    float out1 = sdGun ? sdOpen : 0f;  // (loading: the drum swung out to its left)
+                    GnPut("GrenadeLauncher"); GnPut("GrenadeDrum", 7.5f, -5f * out1, 2f - 1.5f * out1, spin + t * 0.4f + 5f * out1);
                     break;
                 }
                 case WeaponId.RepulsionCannon:

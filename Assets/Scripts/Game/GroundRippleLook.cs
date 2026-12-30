@@ -94,13 +94,12 @@ namespace Arena
                     return code == 4;
                 case FxKind.Ring:          // Twin Blades: Moonfall; Greatsword: the Crater
                     return reach > 60f && SameRgb(fx.Color, Game.TwinMoon) || reach > 60f && SameRgb(fx.Color, Game.GreatRingColor);
-                case FxKind.Jab:           // Warhammer: the charge slam
+                case FxKind.Jab:           // Warhammer: the Slam
                 {
-                    if (!SameRgb(fx.Color, Game.HammerBoomColor))
+                    if (!IsHammerSlam(fx))
                         return false;
                     at = fx.Pos2;
-                    age -= HammerSwingTime;
-                    var seen = MeleeOwnerOf(fx, HammerSwingTime + 2.3f, false, 0.5f);  // (as DrawHammerFloor)
+                    var seen = MeleeOwnerOf(fx, HammerLasts, false, 0.5f);  // (as DrawHammerFloor)
                     return seen == null || fx.Pos2.DistanceTo(fx.Pos) <= Game.HammerCentre(seen.BaseReach) + 1f;
                 }
                 case FxKind.StaffStep:     // Quarterstaff: Lantern Slam

@@ -188,7 +188,7 @@ One Rare card per Ninja weapon (`Weapons = { that weapon }`, `MaxStacks = 2`), o
 
 | Weapon | Card | Effect (per stack) |
 |---|---|---|
-| Kusarigama | Heavy Weight | The thrown weight flies 25% farther and stuns 0.4 s longer |
+| Kusarigama | Heavy Weight | The Slam is 25% wider and stuns 0.4 s longer |
 | Bo Staff | Iron Bo | The staff shove knocks 40% farther, and the full spin hits 30% harder |
 | Fuma Shuriken | Long Loop | The thrown loop reaches 20% farther, and the Orbit circle is 20% wider |
 | Acupuncture Needles | Potent Dose | Each needle heals 30% more, and Bloodletting bleeds 30% harder |
@@ -200,7 +200,7 @@ One Rare card per Ninja weapon (`Weapons = { that weapon }`, `MaxStacks = 2`), o
 | Nunchaku | Iron Links | The Twin Windmill's discs are 25% wider, and each shot they swat adds 2 more to the Twin Counter |
 | Nodachi | Tamahagane | The sweeps and Tenchi's ring reach 15% farther, and Mamori's jabs block shots in a 30° wider cone |
 
-Built (owner approved all nine): in `Game.NinjaCards`. Hooks: `StartKusariThrow` (reach) and `KusariImpact` (stun),
+Built (owner approved all nine): in `Game.NinjaCards`. Hooks: `KusariSlamR` (width) and the Slam's `Swing.Stun`,
 the Bo Staff's shove push (`BoStaff.cs`) and full spin, the Fuma throw's starting speed (the oval scales with it) and
 `Game.FumaR` (the Orbit circle, Reversal ring and its look in `FumaLook.cs`), `DoseAlly` / `PoisonHit`
 (`DoseMultOf`), the Spirit Fan's reach and `HealAlly`, `BurstWard` (radius, heal reach, heal), `StarStuck` /
@@ -260,18 +260,18 @@ Twin Rifle's Auto variant shares its card; Out of Ammo plays too differently and
 | Weapon | Card | Effect (per stack) |
 |---|---|---|
 | Scattergun | Point Blank | The close-range double-damage zone reaches 30% farther, and its shove is 30% harder |
-| Flak Cannon | Wide Burst | Airbursts are 25% wider, and the Proximity Shell recharges 1 s sooner |
-| Riot Repeater | Crowd Control | Suppression builds 50% faster, and the Tear Gas cloud is 25% bigger |
+| Flak Cannon | Wide Burst | Flak bursts are 25% wider, and Fire for Effect recharges 1 s sooner |
+| Riot Repeater | Crowd Control | Suppression builds 50% faster, and its rubber balls bounce to 1 more enemy |
 | Repulsion Cannon | Undertow Pump | The Undertow meter fills 30% faster, and the health orbs it knocks loose heal 30% more |
 | Revolver | Hot Lead | Reloads 25% faster, and the heavy last round deals triple instead of double |
 | Mender's Bow | Steady Draw | A full draw comes 20% sooner, and arrows pierce 1 more |
-| Twin Rifle (and Auto) | Kill Zone | The Twin Rifle holds 8 more shots and reloads 30% faster; the Auto's crossfire hits for 1.75× instead of 1.5×, in a 40% wider zone |
+| Twin Rifle (and Auto) | Kill Zone | The Twin Rifle fires 2 more bursts before it reloads, and reloads 30% faster; the Auto's crossfire hits for 1.75× instead of 1.5×, in a 40% wider zone |
 | Railgun | Supercharge | The charged path lasts 0.5 s longer and burns 40% harder |
-| Burst SMG (now the Healer's) | Redline | 2 more rounds a burst, and automatic fire 20% faster |
+| Burst SMG (now the Healer's) | Redline | 2 more rounds a burst, and its bursts come 20% faster |
 | Double Barrel | Quick Loader | Reloads 25% faster, and its pellets keep full damage 30% farther (the 4th-key Double Barrel has no recoil: the recoil is the Scattergun's Alt) |
 
 Built (owner approved all ten): in `Game.SoldierCards`. Hooks: `PointBlankMult` (reach, shove), the Flak shell's
-`Splash` and `MineCd` (host and your own cooldown), `SuppressHit` and the Tear Gas zone, `RepelGain` and the tiny orbs'
+`Splash` and `FfeCooldown` (host and your own cooldown), `SuppressHit` and `FireRiot`, `RepelGain` and the tiny orbs'
 `Orb.Boost`, the Revolver's reload and heavy rounds, `BowFull` (the Mender's Bow only) and the arrows' `Pierce`,
 `Game.TwinMagOf` and the reload, `CrossfireMult` / `Game.CrossZone` (the Auto), the ion trail's `Time` and `Dps`,
 `Game.SmgRoundsOf` and the automatic interval, `DbReload` and `Game.DbFullOf` (and the pellets' fade in `DoubleBarrelLook.cs`). The 4th-key Double
@@ -287,7 +287,7 @@ One Rare card per Elementalist weapon (`Weapons = { that weapon }`, `MaxStacks =
 | Flamethrower | Napalm | The stream reaches 15% farther, and its burn is 40% hotter |
 | Frost Lance | Glacier | The icicle is 20% longer, and its slow is 15% stronger (30% → 45%) |
 | Storm Hammer | Stormcaller | The hammer's lightning arcs to 1 more enemy, and its arcs hit 40% harder |
-| Radiant Orb | Sunstone | The orb is 30% bigger and heals 30% more |
+| Radiant Orb | Sunstone | The orb, its spike and Supernova are 30% bigger, and it heals 30% more |
 | Chain Light | Prism | The cone reaches 20% farther and is 20° wider |
 | Nimbus | Cloudburst | The rain circle is 30% wider and heals 30% more |
 | Fireball | Wildfire | The burn is 50% hotter and lasts 1 s longer |

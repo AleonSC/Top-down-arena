@@ -4,8 +4,7 @@ using System.Collections.Generic;
 namespace Arena
 {
     /// The Security Camera (Docs/SecurityCamera.md, owner's design A, the Dome): a room hazard on a wall of a
-    /// built room, placed by hand in the Cell Editor (CAMERA, `PlantSetCameras`, owner Dec 5; the old corner roll `PlantCamera`, about 1 in
-    /// CamChance rooms from wave CamFromWave, is kept only for its tests). Its light sweeps the room; a player it touches is
+    /// built room, placed by hand in the Cell Editor (CAMERA, `PlantSetCameras`, owner Dec 5). Its light sweeps the room; a player it touches is
     /// locked on (the light follows them) and CamLockTime in the light raises the alarm; stepping out drains the lock.
     /// The alarm calls CamAlarmCount of the faction's basic enemy through red rings near it (CamTelegraph of warning),
     /// then it rests CamCooldown before it sweeps again. Shot down (CamHits hits, whatever they hit for) it calls
@@ -17,44 +16,12 @@ namespace Arena
     {
         public const byte CamSweep = 0, CamLock = 1, CamAlarm = 2, CamRest = 3;
         public const float CamReach = 320f, CamHalf = 0.3f, CamSweepHalf = 0.75f, CamSweepSpeed = 0.55f, CamFollow = 2.4f;
-        public const float CamLockTime = 0.7f, CamDrain = 1f, CamTelegraph = 0.9f, CamCooldown = 3f, CamInset = 34f;
-        public const int CamHits = 6, CamAlarmCount = 4, CamDownCount = 2, CamFromWave = 4, CamChance = 3;
+        public const float CamLockTime = 0.7f, CamDrain = 1f, CamTelegraph = 0.9f, CamCooldown = 3f;
+        public const int CamHits = 6, CamAlarmCount = 4, CamDownCount = 2;
 
         static void CameraBrains(Brain[] t)
         {
             t[(int)EnemyType.SecurityCamera] = new Brain { Move = new StillMove(), Special = new CodeSpecial((g, e, p, dt) => g.CameraSpecial(e, dt)) };
-        }
-
-        /// Host, as a piece is built (GridPieces.cs): about one room in CamChance from wave CamFromWave gets a camera in the
-        /// inner corner farthest from the doors, looking into the room.
-        internal Enemy PlantCamera(IList<ExpansionRoom> boxes, bool always = false)
-        {
-            if (!IsHost || !ExpandingOn || boxes.Count == 0 || !always && Wave < CamFromWave)
-                return null;
-            var roll = new DetRandom(expandSeed * 53 + boxes[0].X * 11 + boxes[0].Y * 17 + Wave);
-            if (!always && roll.Int(CamChance) != 0)
-                return null;
-            var b = boxes[0];
-            V2[] corners = { new V2(b.X, b.Y), new V2(b.X + b.W, b.Y), new V2(b.X, b.Y + b.H), new V2(b.X + b.W, b.Y + b.H) };
-            V2 best = corners[0], into = V2.Zero;
-            float bestD = -1f;
-            foreach (var c in corners)
-            {
-                V2 inward = new V2(c.X == b.X ? 1f : -1f, c.Y == b.Y ? 1f : -1f);
-                V2 at = c + inward * CamInset;
-                float near = float.MaxValue;
-                foreach (var d in ExpansionWorld.Doors)
-                    near = Math.Min(near, d.Pos.DistanceTo(at));
-                if (near > bestD) { bestD = near; best = at; into = inward; }
-            }
-            var e = SpawnEnemyAt(EnemyType.SecurityCamera, best, 0f, 0);
-            e.MaxHp = e.Hp = CamHits;  // six hits, whatever the wave (no health scaling)
-            e.Ang = into.Angle;
-            e.Facing = e.Ang;
-            e.Strafe = roll.Int(2) == 0 ? 1f : -1f;
-            e.Phase = CamSweep;
-            DoLog("a security camera watches a new room");
-            return e;
         }
 
         /// Is p in the camera's light now?
@@ -157,9 +124,6 @@ namespace Arena
 
         public const float CamWreckTime = 600f;  // the wreck smokes on for the rest of the run, near enough
 
-        /// Tests.
-        public Enemy PlantCameraForTest(IList<ExpansionRoom> boxes) => PlantCamera(boxes, true);
-
         /// Host, as a piece or mystery room is built: the cameras its cells place by hand (Cell Editor CAMERA, `Wiring.Camera` rows,
         /// turned with the cell): each on the wall nearest its spot, looking straight out, sweeping its own width. The only cameras
         /// since Dec 5 (owner: placed only, no roll). Returns how many.
@@ -185,12 +149,7 @@ namespace Arena
                             V2 at = CellLayouts.ToWorld(o, row[1], row[2]);
                             if (!RoomTraps.SnapToWall(at, world, out V2 pos, out V2 face))
                                 continue;  // (no wall there: the Cell Editor flags it)
-                            var e = SpawnEnemyAt(EnemyType.SecurityCamera, pos + face * CamOffWall, 0f, 0);
-                            e.MaxHp = e.Hp = CamHits;
-                            e.Ang = face.Angle;
-                            e.Facing = e.Ang;
-                            e.Strafe = roll.Int(2) == 0 ? 1f : -1f;
-                            e.Phase = CamSweep;
+                            var e = PlaceCamera(pos + face * CamOffWall, face.Angle, roll.Int(2) == 0 ? 1f : -1f);
                             e.CamSweepHalf = row.Length > 5 && row[5] > 0 ? row[5] * (float)Math.PI / 180f : 0f;
                             n++;
                         }
@@ -198,6 +157,17 @@ namespace Arena
             if (n > 0)
                 DoLog(n + " placed security camera(s) watch a new room");
             return n;
+        }
+
+        /// Host: a camera here, looking along `ang` (its middle), sweeping first to the `sweep` side (+1 or -1).
+        internal Enemy PlaceCamera(V2 at, float ang, float sweep)
+        {
+            var e = SpawnEnemyAt(EnemyType.SecurityCamera, at, 0f, 0);
+            e.MaxHp = e.Hp = CamHits;  // six hits, whatever the wave (no health scaling)
+            e.Ang = e.Facing = ang;
+            e.Strafe = sweep;
+            e.Phase = CamSweep;
+            return e;
         }
 
         /// How far a placed camera stands out from the wall's face, past the turret's spot (`RoomTraps.WallOut`).

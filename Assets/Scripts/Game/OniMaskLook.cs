@@ -20,7 +20,7 @@ namespace Arena
 
         class OmView
         {
-            public float Len, FlashT = -1f, FlashAt, TrailT;
+            public float Len, FlashT = -1f, TrailT;
             public readonly List<V2> Trail = new List<V2>();
         }
 
@@ -32,10 +32,7 @@ namespace Arena
             if (!omViews.TryGetValue(p.Id, out v))
                 omViews[p.Id] = v = new OmView { Len = p.OmLen };
             if (p.OmLen > v.Len + 0.01f && v.Len > 0f)
-            {
                 v.FlashT = 0f;  // a kill put time back on
-                v.FlashAt = p.OmT / Mathf.Max(0.01f, p.OmLen);
-            }
             v.Len = p.OmLen;
             if (v.FlashT >= 0f)
                 v.FlashT += Time.deltaTime;

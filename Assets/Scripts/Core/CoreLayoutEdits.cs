@@ -13,10 +13,10 @@ namespace Arena
         public const string FileName = "CoreLayoutEdits.txt";
         /// The header line that marks a file of whole-room edits (Dec 2); a file without it is unfolded (`CoreLayouts.Unfold`).
         public const string Whole = "#! whole rooms";
-        /// The header line that marks a file drawn for the 2 x 2 cell core (Dec 25); an older file's plans go to its middle (`CoreLayouts.Lift`).
+        /// The header line of a file drawn for the 2 x 2 cell core (Dec 25 to 30): its plans don't fit today's 2 x 1, so they're left out (`Load` keeps a copy of the file).
         public const string Square = "#! 2 x 2 cells";
-        /// Both header lines, as today's files have them.
-        public const string Header = Whole + "\n" + Square;
+        /// Where such a file's copy goes, beside it.
+        public const string SquareName = "CoreLayoutEdits.2x2.txt";
 
         static Dictionary<string, int[][]> original;  // (by name: the code's plans; a plan of yours not in the code yet has none)
 
@@ -195,7 +195,7 @@ namespace Arena
             var sb = new StringBuilder();
             sb.Append("#! Core floor plans edited in the game (F1 > LABS > CELL EDITOR > GRID CORE). One line per layout: name, pieces (kind,x,y,w,h / 1,x,y,r / 2,x,y / 3,x,y) separated by ;, tab separated.\n");
             sb.Append("#! SAVE in the Cell Editor (Unity editor, this file in the project folder) writes them into the code\n");
-            sb.Append(Header).Append('\n');
+            sb.Append(Whole).Append('\n');
             for (int i = 0; i < CoreLayouts.All.Length; i++)
                 if (IsEdited(i))
                     sb.Append(Line(CoreLayouts.All[i].Name, CoreLayouts.All[i].Pieces)).Append('\n');
@@ -206,7 +206,9 @@ namespace Arena
         {
             Snapshot();
             int n = 0;
-            bool whole = content.Contains(Whole), square = content.Contains(Square);
+            bool whole = content.Contains(Whole);
+            if (content.Contains(Square))
+                return 0;
             foreach (var raw in content.Split('\n'))
             {
                 string line = raw.TrimEnd('\r');
@@ -235,8 +237,7 @@ namespace Arena
                             if (CoreLayouts.Kept(v))  // (a retired sleeper or loot spot is dropped, Docs/CleanSlate.md)
                                 pieces.Add(v);
                         }
-                    var drawn = whole ? pieces.ToArray() : CoreLayouts.Unfold(f[0], pieces.ToArray());
-                    Set(index, square ? drawn : Array.ConvertAll(drawn, CoreLayouts.Lift));
+                    Set(index, whole ? pieces.ToArray() : CoreLayouts.Unfold(f[0], pieces.ToArray()));
                     n++;
                 }
                 catch (FormatException)
@@ -246,7 +247,16 @@ namespace Arena
             return n;
         }
 
-        public static int Load(string path) => File.Exists(path) ? Parse(File.ReadAllText(path)) : 0;
+        public static int Load(string path)
+        {
+            if (!File.Exists(path))
+                return 0;
+            string text = File.ReadAllText(path);
+            string aside = Path.Combine(Path.GetDirectoryName(path) ?? "", SquareName);
+            if (text.Contains(Square) && !File.Exists(aside))
+                File.Copy(path, aside);  // (the next SAVE writes over the file: your 2 x 2 plans stay in the copy)
+            return Parse(text);
+        }
 
         public static void Save(string path) => File.WriteAllText(path, Serialize());
     }
