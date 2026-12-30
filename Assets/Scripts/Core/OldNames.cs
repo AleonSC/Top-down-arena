@@ -30,6 +30,18 @@ namespace Arena
             { "Stormcaller", "Forked Thunder" }, { "Forged Edge", "Barbed Iron" },  // (Caught Steel's card; Caltrop Run took its place)
         };
 
+        static readonly Dictionary<string, string> Weapons = new Dictionary<string, string>
+        {
+            { "RepulsionCannon", "AirCannon" }, { "Repulsion Cannon", "Air Cannon" },  // (by id: loadouts, skins; by name: variant tiers)
+        };
+
+        /// A weapon's id or name as it is called now.
+        public static string Weapon(string name)
+        {
+            string now;
+            return Weapons.TryGetValue(name, out now) ? now : name;
+        }
+
         /// An upgrade card's name as it is called now (run saves keep taken cards by name).
         public static string Upgrade(string name)
         {

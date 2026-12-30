@@ -2,7 +2,7 @@ using System.Linq;
 using System;
 using Arena;
 
-// Weapon sounds for weapons that fire no bullets: the Repulsion Cannon's blast, and Chain Light's cone and arcs.
+// Weapon sounds for weapons that fire no bullets: the Air Cannon's blast, and Chain Light's cone and arcs.
 static partial class Program
 {
     static void WeaponSoundsTest(float dt)
@@ -11,13 +11,13 @@ static partial class Program
         var volley = typeof(Game).GetMethod("FireVolley", flags);
         var spawn = typeof(Game).GetMethod("SpawnEnemyAt", flags);
 
-        // The Repulsion Cannon: its own blast sound, and not the shared shockwave sweep.
+        // The Air Cannon: its own blast sound, and not the shared shockwave sweep.
         var host = HostAs(new Session { AutoStart = 1 }, nextPort++, false, "Solo", Role.Healer, 0, 0, Kit.Soldier);
         var g = host.Game;
         host.StartMatch();
         var me = g.Players[1];
         g.DevSetGod(1, true);
-        Check(me.Weapon.Id == WeaponId.RepulsionCannon, "the Soldier Healer's first weapon is the Repulsion Cannon");
+        Check(me.Weapon.Id == WeaponId.AirCannon, "the Soldier Healer's first weapon is the Air Cannon");
         g.Enemies.Clear(); g.Bullets.Clear();
         me.Pos = new V2(200f, 450f);
         var e1 = (Enemy)spawn.Invoke(g, new object[] { EnemyType.Grunt, new V2(320f, 450f), 0f, 0, false });
@@ -25,8 +25,8 @@ static partial class Program
         g.Sounds.Clear();
         volley.Invoke(g, new object[] { me, 0f, 0 });
         int blasts = g.Sounds.Count(s => s.Sfx == Sfx.ShotRepulse), sweeps = g.Sounds.Count(s => s.Sfx == Sfx.Shockwave);
-        Console.WriteLine("  repulsion cannon: {0} blast sound(s), {1} shockwave sound(s)", blasts, sweeps);
-        Check(blasts == 1 && sweeps == 0, "a Repulsion Cannon shot plays its own blast sound once");
+        Console.WriteLine("  air cannon: {0} blast sound(s), {1} shockwave sound(s)", blasts, sweeps);
+        Check(blasts == 1 && sweeps == 0, "an Air Cannon shot plays its own blast sound once");
 
         // Chain Light: one cast sound for the cone and one for the arcs, however many enemies are lit.
         var host2 = HostAs(new Session { AutoStart = 1 }, nextPort++, false, "Solo", Role.Healer, 1, 0, Kit.Elementalist);

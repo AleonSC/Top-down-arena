@@ -3,10 +3,10 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Repulsion Cannon as a cannon blast (Docs/Mockups/repulsion-cannon.html, look D), with Visual effects on: smoke
+    /// The Air Cannon as a cannon blast (Docs/Mockups/repulsion-cannon.html, look D), with Visual effects on: smoke
     /// billowing through the cone, a crisp shock ring and sparks (no muzzle flash), and your own shot's quick pan of the view (Juice.cs).
     /// In the 3D view it is a blast with a height of its own (DrawRepulseBlast3D); its light is in LightingLook.cs.
-    /// Also the Undertow (Alt pull) current and its meter. Drawing only; the cone, shove, orbs and pull are in Repulsion.cs.
+    /// Also the Undertow (Alt pull) current and its meter. Drawing only; the cone, shove, orbs and pull are in AirCannon.cs.
     public partial class ArenaApp
     {
         /// FxKind.Repulse. f is how far through the effect's life it is (Game.RepulseFxTime).
@@ -67,7 +67,7 @@ namespace Arena
             {
                 GunTip k;
                 float d = p.Disp.DistanceTo(c);
-                if (d >= near || p.Weapon == null || p.Weapon.Id != WeaponId.RepulsionCannon || !Guns.Tips.TryGetValue(p.Id * 3 + 1, out k) || k.Gun != p.Weapon.Id)
+                if (d >= near || p.Weapon == null || p.Weapon.Id != WeaponId.AirCannon || !Guns.Tips.TryGetValue(p.Id * 3 + 1, out k) || k.Gun != p.Weapon.Id)
                     continue;
                 near = d; along = k.Along; across = k.Across; gz = k.Z;
             }
@@ -202,53 +202,39 @@ namespace Arena
 
         static readonly Rgba PullViolet = new Rgba(0.77f, 0.61f, 1f), PullDeep = new Rgba(0.62f, 0.4f, 1f), PullPale = new Rgba(0.94f, 0.89f, 1f);
 
-        /// The Undertow (Repulsion.cs; Docs/Mockups/repulsion-pull.html, option B): while the pull is held, a violet current
+        /// The Undertow (AirCannon.cs; Docs/Mockups/repulsion-pull.html, option B): while the pull is held, a violet current
         /// fills its cone, flow lines crawl in toward the muzzle, the muzzle throbs, and every enemy caught gets a violet rim.
+        /// In the 3D view the current is a whirl of air sucked into the gun's bell (UndertowModel.cs).
         void DrawRepelPull(Player p)
         {
-            if (!fxOn || p.Downed || !p.RepelPull)
+            var suck = UndertowOf(p);
+            if (!fxOn || p.Downed || !p.RepelPull && !(Ef3D && suck.On > 0f))
                 return;
             float t = Time.unscaledTime, reach = game.RepelPullReachOf(p), half = game.RepelPullHalfOf(p), aim = p.Aim;
             V2 c = p.Disp, muzzle = c + V2.FromAngle(aim) * (p.Def.BodyR + 12f);
-            FanGradient(c, reach, PullViolet.WithAlpha(0.16f), PullViolet.WithAlpha(0.03f), 20, aim - half, 2f * half);
-            Arc(c, reach, 1.6f, PullViolet.WithAlpha(0.45f), 24, aim - half, 2f * half);
-            IndCone(c, aim, half, 34f, reach, 16f, PullViolet.WithAlpha(0.3f));  // (the 3D view: its edges standing, the lines in the air)
-            float gz = 0f;
+            float up = Ef3D ? suck.On : 1f;
+            FanGradient(c, reach, PullViolet.WithAlpha(0.16f * up), PullViolet.WithAlpha(0.03f * up), 20, aim - half, 2f * half);
+            Arc(c, reach, 1.6f, PullViolet.WithAlpha(0.45f * up), 24, aim - half, 2f * half);
             if (Ef3D)
-                GunTipOf(p, 1, out muzzle, out gz);
-            if (Ef3D && gz <= 0f)
-            {
-                muzzle = c + V2.FromAngle(aim) * (p.Def.BodyR + 12f);
-                gz = PvShotLift;
-            }
-            for (int i = 0; i < 14; i++)  // flow lines: three dashes a lane, crawling inward and swaying
-            {
-                float lane = (i / 13f - 0.5f) * 2f * half * 0.9f;
-                for (int j = 0; j < 3; j++)
-                {
-                    float u = (t * 1.4f + j / 3f + i * 0.13f) % 1f, d = reach * (1f - u) + 28f;
-                    float a1 = aim + lane + Mathf.Sin(u * 6f + i) * 0.08f, a2 = aim + lane + Mathf.Sin((u + 0.06f) * 6f + i) * 0.08f;
-                    if (Ef3D)  // (sucked in from all heights to the gun's mouth)
-                    {
-                        Rgba flow = PullViolet.WithAlpha(0.7f * Mathf.Sin(MathX.Pi * u));
-                        float far = gz + 14f * Mathf.Sin(i * 2.4f), e0 = Mathf.Max(24f, d - 26f);
-                        EfStick(EfV(c + V2.FromAngle(a1) * d, Mathf.Lerp(gz, far, d / reach)), EfV(c + V2.FromAngle(a2) * e0, Mathf.Lerp(gz, far, e0 / reach)), 2.6f, 1.2f, flow, flow);
-                    }
-                    else
-                        Line(c + V2.FromAngle(a1) * d, c + V2.FromAngle(a2) * Mathf.Max(24f, d - 26f), 2f, PullViolet.WithAlpha(0.7f * Mathf.Sin(MathX.Pi * u)));
-                }
-            }
-            float throb = 0.7f + 0.3f * Mathf.Sin(t * 20f);
-            if (Ef3D)
-            {
-                EfPuff(muzzle, gz, 14f, PullViolet.WithAlpha(0.35f * throb));
-                EfBall(muzzle, gz, 5f, PullPale.WithAlpha(0.8f * throb), 10);
-            }
+                DrawUndertow3D(p, suck, reach, half);  // the whirl (UndertowModel.cs)
             else
             {
+                for (int i = 0; i < 14; i++)  // flow lines: three dashes a lane, crawling inward and swaying
+                {
+                    float lane = (i / 13f - 0.5f) * 2f * half * 0.9f;
+                    for (int j = 0; j < 3; j++)
+                    {
+                        float u = (t * 1.4f + j / 3f + i * 0.13f) % 1f, d = reach * (1f - u) + 28f;
+                        float a1 = aim + lane + Mathf.Sin(u * 6f + i) * 0.08f, a2 = aim + lane + Mathf.Sin((u + 0.06f) * 6f + i) * 0.08f;
+                        Line(c + V2.FromAngle(a1) * d, c + V2.FromAngle(a2) * Mathf.Max(24f, d - 26f), 2f, PullViolet.WithAlpha(0.7f * Mathf.Sin(MathX.Pi * u)));
+                    }
+                }
+                float throb = 0.7f + 0.3f * Mathf.Sin(t * 20f);
                 Circle(muzzle, 14f, PullViolet.WithAlpha(0.3f * throb), 14);
                 Circle(muzzle, 6f, PullPale.WithAlpha(0.7f * throb), 10);
             }
+            if (!p.RepelPull)
+                return;
             foreach (var e in game.Enemies.Values)  // the caught
             {
                 if (e.Hp <= 0f || e.Def.IsBoss || e.Def.Heavy)

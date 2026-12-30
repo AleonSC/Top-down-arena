@@ -115,7 +115,7 @@ namespace Arena
         }
 
         /// WeaponDef.BotAlt: Undertow: pull a spread-out group in, then let go and blast (held).
-        static bool RepulsionCannonBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
+        static bool AirCannonBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
         {
             var me = v.Me;
             if (g.botAltWas)

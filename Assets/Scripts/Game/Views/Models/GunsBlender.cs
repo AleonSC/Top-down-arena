@@ -70,13 +70,16 @@ namespace Arena
                     GnPut("GrenadeLauncher"); GnPut("GrenadeDrum", 7.5f, -5f * out1, 2f - 1.5f * out1, spin + t * 0.4f + 5f * out1);
                     break;
                 }
-                case WeaponId.RepulsionCannon:
+                case WeaponId.AirCannon:
                 {
-                    float pulse = 0.5f + 0.5f * Mathf.Sin(t * 6f);
-                    GnPut("RepulsionCannon");
-                    wpHot = Hx(0x9dffcf).Mix(MWhite, 0.4f * pulse).WithAlpha(1f);
-                    GnPut("RepulsionGlow");
-                    glow = 0.8f + 0.3f * pulse; glowAt = G(15f, 0f, 2.2f); glowCol = Hx(0x9dffcf);
+                    var suck = UndertowOf(p);  // (its Alt: the bell opens to an intake, UndertowModel.cs)
+                    float pulse = 0.5f + 0.5f * Mathf.Sin(t * Mathf.Lerp(6f, 20f, suck.On));
+                    var light = Hx(0x9dffcf).Mix(PullViolet, suck.On);
+                    GnPut("AirCannon");
+                    GnSuction(suck, t, light.WithAlpha(1f));
+                    wpHot = light.Mix(MWhite, 0.4f * pulse).WithAlpha(1f);
+                    GnPut("AirCannonGlow");
+                    glow = (0.8f + 0.3f * pulse) * (1f - 0.6f * suck.On); glowAt = G(15f, 0f, 2.2f); glowCol = light;
                     break;
                 }
                 case WeaponId.Revolver:

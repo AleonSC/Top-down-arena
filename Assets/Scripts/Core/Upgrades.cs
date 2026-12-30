@@ -393,7 +393,7 @@ namespace Arena
         public float PointBlankReachMult = 1f, ScatterShoveMult = 1f;      // Scattergun: Point Blank
         public float FlakBurstMult = 1f, FfeCdCut;                         // Flak Cannon: Wide Burst
         public float SuppressMult = 1f; public int RubberBounceBonus;  // Riot Repeater: Crowd Control
-        public float UndertowGainMult = 1f, ShedHealMult = 1f;             // Repulsion Cannon: Undertow Pump
+        public float UndertowGainMult = 1f, ShedHealMult = 1f;             // Air Cannon: Undertow Pump
         public float RevolverCockMult = 1f, RevolverShotBonus;             // Revolver: Hot Lead (a faster hammer, a harder shot)
         public float BowDrawMult = 1f; public int BowPierceBonus;          // Mender's Bow: Steady Draw
         public int TwinBurstBonus; public float TwinReloadMult = 1f;       // Twin Rifle: Kill Zone (more bursts to a magazine, a shorter reload)

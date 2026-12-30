@@ -227,9 +227,9 @@ namespace Arena
                     DrawRailHeat(p);  // the heat gauge
                 }
             foreach (var p in game.Players.Values)
-                if (p.Weapon.Id == WeaponId.RepulsionCannon)
+                if (p.Weapon.Id == WeaponId.AirCannon)
                 {
-                    DrawRepelPull(p);  // RepulseLook.cs: the Undertow's current and meter
+                    DrawRepelPull(p);  // AirCannonLook.cs: the Undertow's current and meter
                     DrawRepelMeter(p);
                 }
             foreach (var p in game.Players.Values)

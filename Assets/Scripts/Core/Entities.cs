@@ -1052,7 +1052,7 @@ namespace Arena
         ShotKunai,  // The Ninja DPS (NinjaSoundBank.cs, the Shinobi set of Docs/Mockups/ninja-dps-sounds.html): the Kunai's whoosh (named Shot so it uses the Weapons; volume), its blink, Shadow Step's smoke and its strike, Vanish, Blade Fan opening and flying out, and Death Lotus darkening the arena. Sent, so quieter for allies.
         ShotNova,
         ShotPistol,
-        ShotRepulse,  // The Repulsion Cannon's blast, and Chain Light's cone and its first arc (SoundBank.cs recipes; named Shot/Spell so they use the Weapons volume).
+        ShotRepulse,  // The Air Cannon's blast, and Chain Light's cone and its first arc (SoundBank.cs recipes; named Shot/Spell so they use the Weapons volume).
         ShotRifle,
         ShotSeed,
         ShotSeedHit,
@@ -1081,7 +1081,7 @@ namespace Arena
         SpellFrost,
         SpellHoly,
         SpellPullHum,
-        SpellPullStart,  // The Repulsion Cannon's Undertow (SoundBank.cs; Repulsion.cs): the inhale as the pull starts, a swirling hum repeated while it holds, and the; soft pop as it lets go. Sent by the host; named Spell so they use the Weapons volume.
+        SpellPullStart,  // The Air Cannon's Undertow (SoundBank.cs; AirCannon.cs): the inhale as the pull starts, a swirling hum repeated while it holds, and the; soft pop as it lets go. Sent by the host; named Spell so they use the Weapons volume.
         SpellPullStop,
         SpellZap,
         SpiritAvatarCleave,
@@ -1543,12 +1543,12 @@ namespace Arena
         public float NimbusStormCd, NimbusStormT, NimbusZapT;  // host: the Nimbus's Eye of the Storm cooling down, blowing, until its next bolt (Nimbus.cs)
         public float BoneFuseCd;             // host: the Bone Guard's Ossuary Fusion cooling down (BoneGuard.cs)
         public byte BoneCharge;              // Bone Guard: enemies hit toward the next Skeleton Guard (replicated: the ring under your feet; BoneGuard.cs)
-                public byte RepelMeter;      // Repulsion Cannon: the Undertow meter, 0 to 100, filled by blasts that hit (replicated; Repulsion.cs)
+                public byte RepelMeter;      // Air Cannon: the Undertow meter, 0 to 100, filled by blasts that hit (replicated; AirCannon.cs)
         public float RepelMeterF;    // host: the exact meter
         public byte RailHeat;        // Railgun: the heat meter, 0 to 100, filled by shots, emptied by Heat Dump (replicated; RailBeam.cs)
         public float RailHeatF;      // host: the exact heat
         public float DumpCd;         // host: Heat Dump's cooldown
-        public bool RepelPull;       // Repulsion Cannon: the weapon-action key is held and the Undertow is pulling (replicated; you move at 75% and can't fire)
+        public bool RepelPull;       // Air Cannon: the weapon-action key is held and the Undertow is pulling (replicated; you move at 75% and can't fire)
         public float RepelTickT;     // host: till the pull's next sting
         public float RepelHumT;      // host: till the pull's hum plays again
         public byte GreatStep;       // Greatsword: the move that played last, a Game.GreatMove (replicated; GreatswordChain.cs)
@@ -2091,7 +2091,7 @@ namespace Arena
         public DuelState Duel { get { return Boss as DuelState; } set { Boss = value; } }              // the Duelist and the Court (Duelist.cs)
         public LichState Lich { get { return Boss as LichState; } set { Boss = value; } }              // Lich.cs
         public ColossusState Colossus { get { return Boss as ColossusState; } set { Boss = value; } }  // Colossus.cs
-        public float ShedT;           // host: until the Repulsion Cannon can knock another health orb out of it
+        public float ShedT;           // host: until the Air Cannon can knock another health orb out of it
         public int SweepMark;         // host: the last Halberd sweep that hit it (once a sweep)
         public float ShieldHp, ShieldMax;  // host: a Shielder's shield, worn down by blocked hits and time (its Phase shows the cracks)
         public byte FpBrands;                // Forbidden Path's Blood Brands on it, up to Game.FpBrandMax (replicated; ForbiddenPath.cs)
@@ -2205,7 +2205,7 @@ namespace Arena
     {
         public int Id;
         public int Owner;       // the player this copy is for (an enemy's or a crate's orb, Combat.cs SpawnOrbEach); 0: anyone's
-        public bool Big, Tiny;  // Tiny: knocked loose by the Repulsion Cannon
+        public bool Big, Tiny;  // Tiny: knocked loose by the Air Cannon
         public bool Blood;      // a blood orb: a Hemomancer's kill dropped it, for that Hemomancer only (Owner; Combat.cs DropBloodOrb)
         public bool Med;        // a Deployable Medkit's orb (Medkit.cs), or a Field Hospital's
         public int Supply;      // host: the Supply Drop or Armor Drop zone that threw it (SupplyDrop.cs, ArmorDrop.cs; 0: none)

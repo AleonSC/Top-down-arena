@@ -152,6 +152,7 @@ namespace Arena
     {
         // In name order, one per line: Tools/Ids/ids.py (CI checks it; --fix sorts). Numbers follow from the order.
         AcupunctureNeedles,
+        AirCannon,
         ArcKnuckles,  // Fourth weapons (Choice 3), where a class has one: the Knight DPS's Arc Knuckles (ArcKnuckles.cs), the Soldier DPS's Double Barrel (DoubleBarrel.cs), the Elementalist DPS's Stonespear (Stonespear.cs); the Twin Rifle's variants (Twin Rifle Auto, Out of Ammo) are Choice 4 and 5
         ArcLightning,
         BearTotem,
@@ -210,7 +211,6 @@ namespace Arena
         Railgun,
         Railspike,
         Rapier,
-        RepulsionCannon,
         Revolver,
         RiftOrb,
         RiotRepeater,
@@ -258,7 +258,7 @@ namespace Arena
         public Sfx Sound = Sfx.Throw;  // the sound of its shots (summoner staffs, darts and rocks just throw)
         public string AreaDesc;    // set on weapons whose damage lands in an area (Game.AreaWeapon): what Homing Rounds grow instead of bending shots
         public Dictionary<ModId, KindEffect> Mods;  // what weapon mods do for this weapon, where not what they do for its kind (WeaponMods.Say, As, Without)
-        public bool Cone;          // its damage lands in a cone (Chain Light, Leech Tendrils, the Repulsion Cannon): Homing Rounds condense it
+        public bool Cone;          // its damage lands in a cone (Chain Light, Leech Tendrils, the Air Cannon): Homing Rounds condense it
         /// How its damage lands, which picks what each weapon mod does for it (WeaponMods.cs).
         public WeaponKind Kind => Melee ? WeaponKind.Melee : Cone ? WeaponKind.Cone : AreaDesc != null ? WeaponKind.Area : WeaponKind.Shot;
         public string BarrageDesc; // what Barrage does for it, when that isn't the usual fanned copies (the card text after the weapon's name)

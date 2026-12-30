@@ -453,7 +453,7 @@ static partial class Program
         int port = nextPort++;
         var host = new Session { AutoStart = 2, StartWave = 3 };
         host.Game.Bot = true;
-        host.Host(port, "Host", Role.Healer, 0, 0);  // Repulsion Cannon + Mend Pulse
+        host.Host(port, "Host", Role.Healer, 0, 0);  // Air Cannon + Mend Pulse
         var client = JoinAs(port, true, "Friend", Role.Dps, 0, 0);
         var s = new[] { host, client };
         WaitForGame(host, client, dt);

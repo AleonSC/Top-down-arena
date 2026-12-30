@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Threading;
 using Arena;
 
-// Weapons: every weapon over the network, the Repulsion Cannon, Quarterstaff and Tank Knight, extra projectiles,
+// Weapons: every weapon over the network, the Air Cannon, Quarterstaff and Tank Knight, extra projectiles,
 // range and aim, and the Frost Lance, Storm Hammer, Golem Staff, Bone Guard, Light Cone, Sanguine Orb and Fireball.
 // More in WeaponsByKit.cs and WeaponsSpecial.cs.
 static partial class Program
@@ -52,9 +52,9 @@ static partial class Program
     // Extra projectiles upgrade each weapon in its own way. Every weapon fires at a cluster of dummies
     // with 0 and then 2 extra projectiles; each must get stronger in its own way, and none turns
     // into a line of bullets.
-    /// The Repulsion Cannon (Soldier Healer): a cone blast that shoves enemies away, does a little damage and knocks
+    /// The Air Cannon (Soldier Healer): a cone blast that shoves enemies away, does a little damage and knocks
     /// tiny health orbs loose.
-    static void RepulsionTest(float dt)
+    static void AirCannonTest(float dt)
     {
         var s = StartScripted(dt, 1, 0);
         s[0].Game.Bot = s[1].Game.Bot = false;
@@ -65,7 +65,7 @@ static partial class Program
         var queue = (List<EnemyType>)typeof(Game).GetField("spawnQueue", bf).GetValue(g);
         var me = g.Players[1];
         me.Weapon = Defs.Weapon(Role.Healer, Kit.Soldier, 0);
-        Check(me.Weapon.Name == "Repulsion Cannon", "the Soldier Healer's first weapon is the Repulsion Cannon");
+        Check(me.Weapon.Name == "Air Cannon", "the Soldier Healer's first weapon is the Air Cannon");
         queue.Clear(); g.Enemies.Clear(); g.Orbs.Clear();
         V2 from = new V2(500f, 450f);
         Func<V2, EnemyType, Enemy> Dummy = (at, t) => { var e = (Enemy)spawn.Invoke(g, new object[] { t, at, 0f, 0, false }); e.MaxHp = e.Hp = 1e5f; e.Speed = 0f; e.FireT = 99f; return e; };
@@ -81,7 +81,7 @@ static partial class Program
         float pushed = front.Pos.X - f0.X;
         Console.WriteLine("  knockback: {0:0} px on the blast's tick, {1:0} px once it has slid; streak effect {2}", pushedNow, pushed, knockFx);
         Check(pushedNow < pushed - 20f && knockFx, "the blast slides enemies back over a moment (with a streak) instead of jumping them there");
-        Console.WriteLine("  repulsion: front pushed {0:0} px, took {1:0}; side took {2:0}; boss moved {3:0} px, took {4:0}", pushed, front.MaxHp - front.Hp, side.MaxHp - side.Hp, boss.Pos.DistanceTo(b0), boss.MaxHp - boss.Hp);
+        Console.WriteLine("  air cannon: front pushed {0:0} px, took {1:0}; side took {2:0}; boss moved {3:0} px, took {4:0}", pushed, front.MaxHp - front.Hp, side.MaxHp - side.Hp, boss.Pos.DistanceTo(b0), boss.MaxHp - boss.Hp);
         Check(pushed > 60f && front.Hp < front.MaxHp && side.Hp == side.MaxHp, "it blasts enemies in its cone away and hurts them a little (not ones outside it)");
         Check(boss.Pos.DistanceTo(b0) < 1f && boss.Hp < boss.MaxHp, "bosses take the damage but don't budge");
         // Keep blasting: tiny orbs come loose, everyone sees them, and they heal a little.
@@ -94,7 +94,7 @@ static partial class Program
             clientTiny |= s[1].Game.Orbs.Values.Any(o => o.Tiny);
         }
         var orb = g.Orbs.Values.FirstOrDefault(o => o.Tiny);
-        Console.WriteLine("  repulsion: {0} tiny orbs about after 8 s of blasting (client saw them {1}), heal {2}", tiny, clientTiny, orb != null ? orb.Heal : 0f);
+        Console.WriteLine("  air cannon: {0} tiny orbs about after 8 s of blasting (client saw them {1}), heal {2}", tiny, clientTiny, orb != null ? orb.Heal : 0f);
         Check(tiny >= 2 && clientTiny && orb != null && orb.Heal < Game.OrbHeal && orb.Radius < 6f, "enemies it hits shed tiny health orbs (smaller than the others; everyone sees them)");
 
         // The Undertow (Alt): blasts that hit fill a meter, more per enemy the more they hit at once; holding Alt pulls
@@ -915,9 +915,9 @@ static partial class Program
                     if (inCone && !pastCone) pass++; else off.Add(w.Name + (extra > 0 ? " +2" : "") + " (inside " + inCone + ", outside " + pastCone + ")");
                     continue;
                 }
-                if (w.Id == WeaponId.VeinTether || w.Id == WeaponId.Implosion || w.Id == WeaponId.BloodBrawler || w.Id == WeaponId.LeechTendrils || w.Id == WeaponId.RepulsionCannon || w.Id == WeaponId.ChainLight || w.Id == WeaponId.NanoSprayer)
+                if (w.Id == WeaponId.VeinTether || w.Id == WeaponId.Implosion || w.Id == WeaponId.BloodBrawler || w.Id == WeaponId.LeechTendrils || w.Id == WeaponId.AirCannon || w.Id == WeaponId.ChainLight || w.Id == WeaponId.NanoSprayer)
                 {
-                    // A beam, an implosion, the Blood Brawler's string, a tendril, a repulsion blast or a cone of light has no shots to follow: an enemy just inside its range is hit, one just past it isn't.
+                    // A beam, an implosion, the Blood Brawler's string, a tendril, an air blast or a cone of light has no shots to follow: an enemy just inside its range is hit, one just past it isn't.
                     Func<float, bool> Hits = edge =>
                     {
                         me.Grasp.Clear(); me.GraspCharge.Clear(); me.GraspCd = 0f;

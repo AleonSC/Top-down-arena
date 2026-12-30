@@ -27,7 +27,7 @@ namespace Arena
             switch (id)
             {
                 case WeaponId.Scattergun: case WeaponId.FlakCannon: case WeaponId.RiotRepeater: case WeaponId.GrenadeLauncher:
-                case WeaponId.RepulsionCannon: case WeaponId.Revolver: case WeaponId.MendersBow: case WeaponId.TwinPistols:
+                case WeaponId.AirCannon: case WeaponId.Revolver: case WeaponId.MendersBow: case WeaponId.TwinPistols:
                 case WeaponId.TwinRifle: case WeaponId.TwinRifleAuto: case WeaponId.OutOfAmmo: case WeaponId.Railgun: case WeaponId.BurstSmg:
                 case WeaponId.DoubleBarrel:
                     return true;
@@ -267,7 +267,7 @@ namespace Arena
         struct S3GlowAt { public Vector3 At; public float Size; public Rgba Col; }
         readonly System.Collections.Generic.Dictionary<int, S3GlowAt> s3Glows = new System.Collections.Generic.Dictionary<int, S3GlowAt>();  // by player, from when its figure was last built
 
-        /// A glowing part (the Railgun's charge, the Repulsion Cannon's mouth, a healing arrow), an upright sprite.
+        /// A glowing part (the Railgun's charge, the Air Cannon's mouth, a healing arrow), an upright sprite.
         void S3Glow(Vector3 at, float size, Rgba col)
         {
             if (size <= 0f)
@@ -294,7 +294,7 @@ namespace Arena
                 case WeaponId.FlakCannon: return new Vector3(9.6f, 0f, 8.6f);  // (its carry handle)
                 case WeaponId.RiotRepeater: return new Vector3(11.4f, 0f, -1.4f);
                 case WeaponId.GrenadeLauncher: return new Vector3(13.4f, 0f, -2.6f);
-                case WeaponId.RepulsionCannon: return new Vector3(7f, 0f, -3f);
+                case WeaponId.AirCannon: return new Vector3(7f, 0f, -3f);
                 case WeaponId.Railgun: return new Vector3(15.6f, 0f, -1f);
                 case WeaponId.BurstSmg: return new Vector3(11f, 0f, -2.4f);
                 case WeaponId.DoubleBarrel: return new Vector3(12f, 0f, 0.2f);
@@ -482,7 +482,7 @@ namespace Arena
                 case WeaponId.FlakCannon: S3Tip(p, 1, rh, 0f, 26f, 0f, 2.4f); break;
                 case WeaponId.RiotRepeater: S3Tip(p, 1, rh, 0f, 25f, 0f, 1.8f); break;
                 case WeaponId.GrenadeLauncher: S3Tip(p, 1, rh, 0f, 22f, 0f, 2.6f); break;
-                case WeaponId.RepulsionCannon: S3Tip(p, 1, rh, 0f, 18f, 0f, 2.2f); break;
+                case WeaponId.AirCannon: S3Tip(p, 1, rh, 0f, 18f, 0f, 2.2f); break;
                 case WeaponId.Revolver: S3Tip(p, 1, rh, 0f, 15f, 0f, 2.2f); break;
                 case WeaponId.Railgun: S3Tip(p, 1, rh, 0f, 32f, 0f, 2.4f); break;
                 case WeaponId.BurstSmg: S3Tip(p, 1, rh, 0f, 19f, 0f, 2.2f); break;
@@ -553,7 +553,7 @@ namespace Arena
                     GBox(13f, 0f, -0.8f, 2.6f, 1.2f, 1.2f, black);  // the foregrip
                     break;
                 }
-                case WeaponId.RepulsionCannon:
+                case WeaponId.AirCannon:
                 {
                     GBox(-1f, 0f, 2f, 4f, 2f, 2.6f, dark);
                     GTube(3f, 9f, 0f, 2.2f, 2.8f, 3.4f, 10, Hx(0x3d6b5a));

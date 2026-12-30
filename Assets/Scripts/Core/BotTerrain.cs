@@ -59,7 +59,7 @@ namespace Arena
         }
 
         /// Weapons whose hits shove enemies back (a shove into a pit kills a regular enemy: Pits.cs PitEnemy).
-        static bool Shoves(WeaponId w) => w == WeaponId.Scattergun || w == WeaponId.RepulsionCannon || w == WeaponId.BoStaff || w == WeaponId.SpiritFan
+        static bool Shoves(WeaponId w) => w == WeaponId.Scattergun || w == WeaponId.AirCannon || w == WeaponId.BoStaff || w == WeaponId.SpiritFan
             || w == WeaponId.WindClash || w == WeaponId.GaleGun || w == WeaponId.Quarterstaff || w == WeaponId.IronFist || w == WeaponId.Warhammer
             || w == WeaponId.StormHammer || w == WeaponId.Greatsword;
 

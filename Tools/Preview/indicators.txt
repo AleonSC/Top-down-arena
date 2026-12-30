@@ -10,7 +10,7 @@ clot|show|GoreMortar|0.4|1.6|110,0|DrawT=0.7
 fireball|show|Fireball|0.2|2.4|20,0|DrawT=0.5
 arclock|show|ArcLightning|0.2|2|60,0|DrawT=0.6;ArcTags=3
 railgun|show|Railgun|0.2|1.8|90,0|DrawT=0.6;RailHeat=70
-repulsion|show|RepulsionCannon|0.3|1.8|90,0|RepelMeter=80;RepelPull=1
+aircannon|show|AirCannon|0.3|1.8|90,0|RepelMeter=80;RepelPull=1
 revolver|show|Revolver|0.2|3|0,10|RevStep=1;RevCharge=3;RevCocked=0;RevWhipCd=2;RevFanReload=1
 twinpistols|show|TwinPistols|0.2|2.4|30,0|TpCd=4
 rapier|show|Rapier|0.2|2.6|10,0|RapierTempo=4;RapierGraceLeft=160;RapierGuard=1;RapierCharge=140

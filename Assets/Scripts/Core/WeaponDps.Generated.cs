@@ -12,7 +12,7 @@ namespace Arena
             { WeaponId.FlakCannon, 96f },
             { WeaponId.RiotRepeater, 61f },
             { WeaponId.GrenadeLauncher, 59f },
-            { WeaponId.RepulsionCannon, 13f },
+            { WeaponId.AirCannon, 13f },
             { WeaponId.Revolver, 100f },
             { WeaponId.MendersBow, 35f },
             { WeaponId.BurstSmg, 58f },

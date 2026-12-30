@@ -430,7 +430,7 @@ namespace Arena
         static bool SdMech(WeaponId id) => id == WeaponId.TwinRifle || id == WeaponId.TwinRifleAuto;
 
         /// Its gun takes both hands.
-        static bool SdTwo(WeaponId id) => SdStock(id) > 0f || id == WeaponId.FlakCannon || id == WeaponId.RepulsionCannon;
+        static bool SdTwo(WeaponId id) => SdStock(id) > 0f || id == WeaponId.FlakCannon || id == WeaponId.AirCannon;
 
         /// A gun's frame at `grip` (its own units), lying as the pose has it.
         void SdFrame(Vector3 grip, float yaw, float pitch)

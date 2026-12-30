@@ -68,7 +68,7 @@ namespace Arena
         // run's difficulty (Difficulty.cs; Normal: 0.25 HP/s, 12%, 4 s, 0.25 s).
         const float BigOrbChance = 0.03f;   // rare large health orb
         public const float OrbHeal = 15f;
-        public const float TinyOrbHeal = 6f;   // the Repulsion Cannon knocks these loose (Repulsion.cs)
+        public const float TinyOrbHeal = 6f;   // the Air Cannon knocks these loose (AirCannon.cs)
         public const float BigOrbHeal = 60f;
         public const float OrbLifetime = 12f;
         public const int StageOrbBase = 2;  // a boss changing phase drops this many small health orbs, plus one per player (Warden.cs: StageOrbs)

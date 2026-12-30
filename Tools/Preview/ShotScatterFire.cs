@@ -18,7 +18,7 @@ static partial class Shot {
     gm.Enemies.Clear(); gm.Bullets.Clear(); gm.Effects.Clear(); gm.Zones.Clear(); gm.Minions.Clear(); gm.Orbs.Clear(); gm.Props.Clear();
     if (gm.Profile != null) foreach (EnemyType et in Enum.GetValues(typeof(EnemyType))) gm.Profile.TagSeen[et.ToString()] = 99;
     me.Kit = Kit.Soldier; me.Role = Role.Tank; me.Def = Defs.Get(Role.Tank); me.Weapon = Defs.Weapon(Role.Tank, Kit.Soldier, int.Parse(Environment.GetEnvironmentVariable("TANKGUN") ?? "0"));
-    string wid = Environment.GetEnvironmentVariable("FIREW");  // FIREW=<WeaponId>: any other weapon (e.g. RepulsionCannon)
+    string wid = Environment.GetEnvironmentVariable("FIREW");  // FIREW=<WeaponId>: any other weapon (e.g. AirCannon)
     if (wid != null) { var wd = Array.Find(Defs.Weapons, x => x.Id.ToString() == wid); me.Weapon = wd; me.Kit = wd.Kit; me.Role = wd.Role; me.Def = Defs.Get(wd.Role); }
     me.MaxHp = me.Hp = me.Def.Hp; foreach (var sl in me.Slots) sl.Id = AbilityId.None; foreach (var q0 in gm.Players.Values) { q0.AegisT = 0f; q0.UltT = 0f; }
     V2 home = new V2(520f, 450f), aimAt = home + new V2(300f, 0f);
