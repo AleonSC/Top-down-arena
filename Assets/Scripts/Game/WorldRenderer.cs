@@ -809,6 +809,10 @@ namespace Arena
                 DrawMaelstrom(p, t);  // the Maelstrom swap card (MoveSwapsLook.cs)
             else if (p.ParryActive && Game.Bubbled(p))
                 DrawBubble(p, t);  // the Bubble swap card (MoveSwapsLook.cs)
+            else if (DrawClassShield(p))
+            {
+                // the class's own shield, up, going down or broken (ParryShields.cs)
+            }
             else if (p.ParryActive)
                 DrawParryShield(p, t);
             else if (p.ParryBroken > 0f && !p.Downed && !Game.InMaelstrom(p))  // broken: cracked pieces until it's back

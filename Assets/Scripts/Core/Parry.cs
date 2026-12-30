@@ -15,7 +15,7 @@ namespace Arena
         const float ParrySlow = 0.7f;               // move speed while it's up
         public const float PerfectParry = 0.30f;    // seconds after raising that count as a perfect parry (0.22 before Nov 2026)
         const float PerfectRearm = 0.5f;            // it must have been down this long first (no spamming)
-        const float ParryBreakTime = 3f;            // locked out after it breaks
+        public const float ParryBreakTime = 3f;            // locked out after it breaks
         const float ParryRegenDelay = 0.8f, ParryRegen = 40f;
         const float CounterTime = 2.5f;             // Counterstance: faster fire after a perfect parry
         const float ShatterTime = 0.65f;            // how long the breaking shield's pieces fly

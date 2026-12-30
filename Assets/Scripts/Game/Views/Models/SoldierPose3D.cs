@@ -239,6 +239,7 @@ namespace Arena
                 }
             }
             b.Cast = cast ?? b.Cast;
+            CshSoldierBody(p, b);  // behind its parry shield (ParryShields.cs)
             return b;
         }
 

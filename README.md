@@ -516,6 +516,21 @@ takes **1.5x damage from everyone for 2 s**; a boss can be opened once every 6 s
 it wears and blinking red when it's nearly gone; when it breaks it cracks and shatters, and while it's lowered a faint
 bar shows it refilling. Against the Warden up close it holds for about 3 seconds of fire, enough to close the gap.
 
+**Class shields** (3D view, with Visual effects on): each class raises a shield of its own and holds one pose behind it. The shield wears away
+as it's hit, so it shows how much is left, and a rail on the floor fills while a broken one comes back.
+
+| Class | Shield | As it wears | On a perfect parry |
+|---|---|---|---|
+| **Soldier** | **Breach Shield**: steel plates jacked up from the floor | the lamps along the top go out | the plates ram forward |
+| **Elementalist** | **Prism Wall**: crystals of fire, frost and storm | the crystals sink to stumps | each part sends out its element |
+| **Summoner** | **Spirit Maw**: a ghost beast's jaws, its eyes above them | it loses teeth | it bites and roars |
+| **Knight** | **Oathshield**: one great heater shield, quartered blue and silver | the gold leaves its rim | its cross flies out as light |
+| **Hemomancer** | **Blood Veil**: blood pouring from a rope in the air | it runs dry from the bottom up | it stands out in spikes |
+| **Engineer** | **Hex Ward**: cells of light from a rail on the floor | the cells go out | the whole wall flies out |
+| **Arcanist** | **Rune Circle**: turning circles of runes | the runes go out one by one | the circle flies out |
+
+The Ninja still has the plain blue shield.
+
 **Animation cancel:** the Fuma Shuriken has its own parry moves (Reversal, stealing shots, catching a thrown star: see its row). Raising the parry sends an attack chain back to its first step, clears the wait for the next step and cancels an attack that hasn't landed yet. Today that is the Katana (back to its quick slashes; a spin or a Momentum Burst still winding up never lands) and the Bo Staff's slash, jab, spin (a shove still drawing back never lands and costs no cooldown). Streaks you have built (the Rapier's) are kept. The Twin Blades' chain goes back to the Cross Draw too, and a step still winding up never lands. So do the chains of the Lance, Lightbringer, Censer, Greatsword, Arc Knuckles, Nunchaku, Bulwark Barrier and Fuma Shuriken (Lash and Cyclone).
 
 Parry upgrades show up like any other card:

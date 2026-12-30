@@ -3,10 +3,12 @@ using System; using System.Collections.Generic; using System.Globalization; usin
 //   PARRYMOCK=<look>[,<every>[,<from>,<to>]] (GPU=1 VIEW=3d): now (the game's), hex (Hex Ward), fan (War Fan), buckler (Buckler), deflect (Deflect). PMWHO=<WeaponId>, PMAIM=<deg>, PMZOOM, PMFRAMES=<n>,<n>,... (only those).
 // One show for all: raised, four shots blocked, lowered, raised again just in time (a perfect parry), then worn through until it breaks; then (whole again)
 // two bursts blocked, five shots at once from all round and four on nearly the same spot, and a perfect parry on five at once.
-// The game doesn't have these: parrymock.sh compiles copies of WorldRenderer.cs, WorldEffects.cs, ParryLook.cs, LightingLook.cs and SharedCasts.cs that ask PkShield and PkBody first.
+// Those the game doesn't have: parrymock.sh compiles copies of WorldRenderer.cs, WorldEffects.cs, SharedCasts.cs and ParryShields.cs that ask PkShield and PkBody first.
+// A class's name (soldier, knight, ...): the game's own shield for it (Game/ParryShields.cs), in a shorter show; tatami, ink, blades, seals: more for the Ninja (ShotParryNinja.cs).
 namespace Arena {
   public partial class ArenaApp {
     public static string pkLook;  // null: the game's own
+    public static void PmLook(string look) { pkLook = look == "hex" || look == "fan" || look == "buckler" || look == "deflect" ? look : null; pnLook = PnIs(look) ? look : null; }
     public struct PkHit { public float At, Ang, Z; public bool Perfect, Lead, Extra; public int N, G; }  // G: the burst it came in (a lone shot is a burst of one); Lead: its first; Extra: far enough from the others to need a shield of its own (Buckler)
     public static readonly List<PkHit> pkHits = new List<PkHit>();
     public static float pkNow, pkUpAt = -9f, pkDownAt = -9f, pkBreakAt = -9f, pkHpWas = 1f, pkDisc, pkDiscWas; public static bool pkIsUp;
@@ -41,7 +43,7 @@ namespace Arena {
     void PkGlint(Vector3 at, float ang, float a, float size) {
       if (a < 0f || a > 0.32f) return; float k = a / 0.32f, f = 1f - k; Vector3 side = new Vector3(-Mathf.Sin(ang), Mathf.Cos(ang), 0f), up = new Vector3(0f, 0f, 1f), fw = new Vector3(Mathf.Cos(ang), Mathf.Sin(ang), 0f); float l = size * (0.7f + 0.6f * PkOut(k * 2f)) * f;
       if (a < 0.2f) { float w = 4.6f * Mathf.Min(1f, size / 22f) * (1f - a / 0.2f); foreach (var d in new[] { side, side * -1f, up, up * -1f }) EfStick(at, at + d * (l * 1.5f), w, 0.2f, Rgba.White, PkHot.WithAlpha(0.2f)); foreach (var d in new[] { side + up, side - up, up - side, (side + up) * -1f }) EfStick(at, at + d * (l * 0.45f), w * 0.6f, 0.2f, Rgba.White, PkHot.WithAlpha(0.1f)); if (size > 15f) EfBall(PkXY(at), at.z, 5f * (1f - a / 0.2f), Rgba.White); }
-      if (!PcIs(pkLook)) PkHoop(at + fw * (5f * k), fw, 5f + size * 0.9f * PkOut(k * 1.3f), 3.4f * f * f + 0.2f, PkHot.WithAlpha(f));
+      PkHoop(at + fw * (5f * k), fw, 5f + size * 0.9f * PkOut(k * 1.3f), 3.4f * f * f + 0.2f, PkHot.WithAlpha(f));
     }
     void PkHoop(Vector3 c, Vector3 way, float r, float w, Rgba col, float a0 = 0f, float share = 1f, int n = 28) {
       Vector3 s = Vector3.Cross(way, Mathf.Abs(way.z) > 0.9f ? new Vector3(1f, 0f, 0f) : new Vector3(0f, 0f, 1f)).normalized, u = Vector3.Cross(s, way); Vector3 p = c + s * (Mathf.Cos(a0) * r) + u * (Mathf.Sin(a0) * r); n = Mathf.Max(2, (int)(n * share));
@@ -57,7 +59,6 @@ namespace Arena {
     bool PkShield(Player p, float t) {
       if (pkLook == null) return false; if (p.Id != game.MyId || p.Downed) return true;
       float hp = Mathf.Clamp01(p.ParryHp / Game.ParryMax(p)), up = PkSince(pkUpAt), down = pkIsUp ? 99f : PkSince(pkDownAt), broke = PkSince(pkBreakAt); bool cracked = broke < 3f && !pkIsUp;
-      if (PcShield(p, hp, up, down, cracked ? broke : 99f)) return true;  // a class's own (ShotParryClass.cs)
       if (pkLook == "hex") PkHex(p, hp, up, down, cracked ? broke : 99f); else if (pkLook == "fan") PkFan(p, hp, up, down, cracked ? broke : 99f); else if (pkLook == "buckler") PkBuckler(p, hp, up, down, cracked ? broke : 99f); else PkDeflect(p, hp, up, down, cracked ? broke : 99f);
       return true;
     }
@@ -89,7 +90,7 @@ namespace Arena {
         float hot = up < 0.3f ? Mathf.Clamp01(1f - (up - 0.022f * q.D - 0.05f) / 0.12f) * 0.7f : 0f, push = 0f; bool on = q.N < lit; float gone = 0f; Vector3 m = PkAt(c, a, R, q.Z);
         foreach (var h in pkHits) { float g = PkSince(h.At); if (g > 0.5f || g < 0f || h.Perfect) continue; float d = (PkAt(c, h.Ang, R, h.Z) - m).magnitude, w = d - g * 190f; hot = Mathf.Max(hot, Mathf.Exp(-w * w / 60f) * (1f - g / 0.5f)); if (d < 11f) hot = Mathf.Max(hot, 1f - g / 0.16f); push += 5f * Mathf.Exp(-d * d / 160f) * Mathf.Clamp01(1f - g / 0.18f); }
         if (!on) { var last = pkHits.Count > 0 ? PkSince(pkHits[pkHits.Count - 1].At) : 9f; int was = Mathf.CeilToInt(pkHpWas * cells.Count); if (q.N < was && last < 0.22f) gone = 1f - last / 0.22f; }
-        hot = Mathf.Max(hot, white); push = PcIs(pkLook) ? 0f : 8f * (1f - Mathf.Exp(-push / 6f)); float shine = 0.07f * Mathf.Sin(pkNow * 2.4f - q.A * 3f + q.Z * 0.09f); m = PkAt(c, a, R - push + 5f * white, q.Z);
+        hot = Mathf.Max(hot, white); push = 8f * (1f - Mathf.Exp(-push / 6f)); float shine = 0.07f * Mathf.Sin(pkNow * 2.4f - q.A * 3f + q.Z * 0.09f); m = PkAt(c, a, R - push + 5f * white, q.Z);
         if (on) PkCellDraw(m, a, S * 0.93f * grow, 0f, 1.5f + 1.1f * hot, tone.Mix(Rgba.White, hot).WithAlpha(0.42f + shine + 0.5f * hot), tone.Mix(Rgba.White, 0.35f + 0.65f * hot));
         else { PkCellDraw(m, a, S * 0.86f * grow, 0f, 0.8f, PkDeep.WithAlpha(0.05f + 0.5f * white), PkDeep.Mix(PkIce, 0.3f).WithAlpha(0.32f + 0.6f * white)); if (gone > 0f) { float g = 1f - gone; for (int j = 0; j < 3; j++) { float n = j * 2.1f + q.N; EfShard(PkAt(c, a + 0.12f * Mathf.Cos(n) * g, R + 14f * g, q.Z + 9f * Mathf.Sin(n) * g - 20f * g * g), 3.4f * gone, n + 9f * g, PkHot); } } }
       }
@@ -185,7 +186,7 @@ namespace Arena {
     // --- The body: braced behind it, giving with each blow --------------------------------------------------------------------------
     static float pkOn; static float pkOnAt;
     bool PkBody(Player p, CgBody b, float now) {
-      if (pkLook == null || p.Id != game.MyId) return false; if (PcIs(pkLook)) return PcBody(p, b); float dt = Mathf.Clamp(pkNow - pkOnAt, 0f, 0.05f); pkOnAt = pkNow; float broke = PkSince(pkBreakAt); pkOn = Mathf.MoveTowards(pkOn, pkIsUp || broke < 0.4f ? 1f : 0f, dt / (pkIsUp ? 0.09f : 0.16f)); if (pkOn <= 0f) return false;
+      if (pkLook == null || p.Id != game.MyId) return false; float dt = Mathf.Clamp(pkNow - pkOnAt, 0f, 0.05f); pkOnAt = pkNow; float broke = PkSince(pkBreakAt); pkOn = Mathf.MoveTowards(pkOn, pkIsUp || broke < 0.4f ? 1f : 0f, dt / (pkIsUp ? 0.09f : 0.16f)); if (pkOn <= 0f) return false;
       float k = GlSmooth(pkOn), hit = 0f, way = 0f, side = 0f; PkHit ph; float pf = PkPerfect(out ph), shove = pf < 0.36f ? Mathf.Sin(PkOut(pf / 0.36f) * MathX.Pi) : 0f, reel = broke < 0.5f && !pkIsUp ? Mathf.Sin(Mathf.Clamp01(broke / 0.5f) * MathX.Pi) : 0f, up = PkSince(pkUpAt);
       foreach (var h in pkHits) { float g = PkSince(h.At); if (g < 0f || g > 0.4f || h.Perfect) continue; hit = Mathf.Max(hit, Mathf.Exp(-g * 11f)); side = MathX.WrapPi(h.Ang - p.Aim); way = (h.G % 2 == 0 ? 1f : -1f) * Mathf.Sin(PkOut(g / 0.3f) * MathX.Pi); }
       float x = 22f, y = -4f, z = 32f, tw = 18f, ln = 12f, cr = 5f;
@@ -198,7 +199,7 @@ namespace Arena {
   }
 }
 static partial class Shot {
-  static readonly Dictionary<string, string> PmWho = new Dictionary<string, string> { ["soldier"] = "Scattergun", ["elementalist"] = "IceShards", ["summoner"] = "WolfWhistle", ["knight"] = "ArcKnuckles", ["ninja"] = "Katana", ["hemomancer"] = "TransfusionDarts", ["engineer"] = "IronFist", ["arcanist"] = "RiftOrb" };
+  static readonly Dictionary<string, string> PmWho = new Dictionary<string, string> { ["soldier"] = "Scattergun", ["elementalist"] = "IceShards", ["summoner"] = "WolfWhistle", ["knight"] = "ArcKnuckles", ["ninja"] = "Katana", ["warfan"] = "Katana", ["hemomancer"] = "TransfusionDarts", ["engineer"] = "IronFist", ["arcanist"] = "RiftOrb", ["tatami"] = "Katana", ["ink"] = "Katana", ["blades"] = "Katana", ["seals"] = "Katana" };
   static bool ParryClip(string name, Action frame) {
     var env = Environment.GetEnvironmentVariable("PARRYMOCK"); if (env == null) return false; var inv = CultureInfo.InvariantCulture; Func<string, string, string> var_ = (k, no) => Environment.GetEnvironmentVariable(k) ?? no;
     var q = env.Split(','); string look = q[0]; int every = q.Length > 1 ? int.Parse(q[1]) : 1, from = q.Length > 2 ? int.Parse(q[2]) : 0, to = q.Length > 3 ? int.Parse(q[3]) : PmWho.ContainsKey(look) ? 288 : 510; var only = Environment.GetEnvironmentVariable("PMFRAMES")?.Split(',').Select(int.Parse).ToArray();
@@ -206,7 +207,7 @@ static partial class Shot {
     typeof(Game).GetField("rng", inst).SetValue(g, new System.Random(4)); V2 home = new V2(700f, 450f); foreach (var p in g.Players.Values) { p.Stats = new Stats(); if (p != me) p.Pos = p.Disp = new V2(150f, 820f); }
     string held; bool one = PmWho.TryGetValue(look, out held);  // (a class's own shield: its own, shorter show)
     var w = Defs.WeaponOf((WeaponId)Enum.Parse(typeof(WeaponId), var_("PMWHO", held ?? "IronFist"))); me.Kit = w.Kit; me.Role = w.Role; me.Def = Defs.Get(w.Role); me.Weapon = w; me.MaxHp = me.Hp = 500f; me.Pos = me.Disp = home; me.FireCd = 0f; me.ParryHp = Game.ParryMax(me); me.ParryDown = 9f; me.ShieldHp = 0f; foreach (var sl in me.Slots) sl.Id = AbilityId.None;
-    float aim = float.Parse(var_("PMAIM", one ? "46" : "18"), inv) * Mathf.Deg2Rad, zoom = float.Parse(var_("PMZOOM", "5"), inv); me.Aim = aim; ArenaApp.pkLook = look == "now" ? null : look;
+    float aim = float.Parse(var_("PMAIM", one ? "46" : "18"), inv) * Mathf.Deg2Rad, zoom = float.Parse(var_("PMZOOM", "5"), inv); me.Aim = aim; ArenaApp.PmLook(look);
     var spawn = typeof(Game).GetMethod("SpawnEnemyAt", inst); Enemy foe = null; var foes = new Dictionary<Enemy, V2>();
     Action<V2, EnemyType> put = (at, type) => { var e = (Enemy)spawn.Invoke(g, new object[] { type, at, 0f, 0, false }); e.SpawnT = 0f; e.Spawning = false; e.Pos = e.Disp = at; e.Speed = 0f; e.Hp = e.MaxHp = 1e6f; e.Ang = (home - at).Angle; foes[e] = at; };
     put(home + V2.FromAngle(aim) * 124f, EnemyType.Grunt); foe = foes.Keys.First(); put(new V2(1500f, 80f), EnemyType.Brute);
