@@ -1889,6 +1889,7 @@ namespace Arena
             TickBothBarrels(dt);  // BothBarrels.cs: the Double Barrel's Alt going off and cooling down; the gun reset when put away
             TickTankAlts(dt);   // TankAlts.cs: Shock Grenades, Proximity Shells
             TickBeanbags(dt);   // RiotRepeater.cs
+            TickMagDumps(dt);   // MagDump.cs
             TickWinterfall(dt);  // Winterfall.cs: the Frost Lance hurled, landing, coming home
             TickBallLobs(dt);   // BallLob.cs: lobbed Fireballs, Waterballs and Earthballs landing
             TickSmokeShells(dt);  // GrenadeLauncher.cs: smoke clouds; the launcher refills when put away
@@ -2102,7 +2103,7 @@ namespace Arena
                 if ((p.Weapon.Id != WeaponId.FrostLance || p.Downed) && (p.FlStep != 0 || p.FlRime))
                     ClearFrostLance(p);  // (FrostLance.cs)
                 TickArcLock(p, dt);  // Arc Lightning's tags, chain and Forked Volley (ArcLock.cs)
-                if ((p.Weapon.Id != WeaponId.BurstSmg || p.Downed) && (p.SmgBurst || p.SmgShot != 0))
+                if ((p.Weapon.Id != WeaponId.BurstSmg || p.Downed) && p.SmgBurst != 0)
                     ResetBurstSmg(p);  // (BurstSmg.cs)
                 TickRapier(p, dt);  // the Rapier's Tempo and Flourish (Rapier.cs)
                 TickNunchaku(p, dt);  // the Nunchaku's guard: its discs swat shots back (Nunchaku.cs)
@@ -2198,7 +2199,7 @@ namespace Arena
                 else if (p.Weapon.Id == WeaponId.TwinRifle)
                     TickTwinRifleFire(p, dt);  // One-Two: the bursts, the reload (TwinRifle.cs)
                 else if (p.Weapon.Id == WeaponId.BurstSmg)
-                    TickBurstSmg(p);  // automatic, or bursts (BurstSmg.cs)
+                    TickBurstSmg(p, dt);  // Stitch (BurstSmg.cs)
                 else if (p.Weapon.Id == WeaponId.HeartFlail)
                     HfTrigger(p, dt);  // a click swings, held spins; never a volley (HeartFlail.cs)
                 else if (p.Weapon.Id == WeaponId.GrenadeLauncher)

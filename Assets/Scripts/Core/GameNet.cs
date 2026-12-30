@@ -852,7 +852,7 @@ namespace Arena
             SyncKusarigama(s, p);  // Kusarigama.cs
             s.Byte(ref p.StarStance);  // the Shuriken's Great Star stance (GreatStar.cs)
             SyncFumaOrbit(s, p);  // FumaOrbit.cs
-            SyncBurstSmg(s, p);  // BurstSmg.cs
+            SyncBurstSmg(s, p);  // BurstSmg.cs, MagDump.cs
             SyncTwinRifle(s, p);  // TwinRifle.cs
             s.Int(ref p.PreyId);
             s.Byte(ref p.PackKills);

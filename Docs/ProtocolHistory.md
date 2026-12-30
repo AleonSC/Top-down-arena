@@ -5,7 +5,8 @@ One line per bump, newest first. When you bump `Session.ProtocolVersion`, add yo
 Before bumping, `git fetch origin main` and take main's number + 1, so two sessions don't ship the same number.
 New ids and cards need no bump (Session.IdsHash covers them): only a change to what is read or written does.
 
-- 652: the Barrier's Payback (Core/Barrier.cs): after `BarrierFrac`, a player has `BarrierHeat` (float).
+- 653: the Barrier's Payback (Core/Barrier.cs): after `BarrierFrac`, a player has `BarrierHeat` (float).
+- 652: the Burst SMG's Stitch and Mag Dump (Core/BurstSmg.cs, Core/MagDump.cs): a player's part of it is `SmgBurst`, `SmgSeq` (bytes), `MagT`, `MagCd` (floats) and `MagGrab` (int); the mode and `SmgShot` are gone.
 - 651: the Radiant Orb's Keep It Up (Core/RadiantOrb.cs): a player's `RadiantOn` and `RadiantPos` are gone; its flight goes out as effects.
 - 650: the Scattergun (Core/Scattergun.cs): after `ScatCharge`, a player's part has `ScatBlast` and `ScatSeq` (bytes).
 - 649: the Riot Repeater's Beanbag (Core/RiotRepeater.cs): a player's `BagT` (float).

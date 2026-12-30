@@ -42,7 +42,7 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 | Repulsion Cannon | Healer | 0.7 s | 9 | - | 240 | 13 | Primary Fire: Blasts enemies away in a cone and knocks health orbs loose.  Alternative Fire: Hold to pull enemies in. |
 | Revolver | Healer | 0.5 s | 50 | 700 x 1.1 s | - | 100 | Primary Fire: Click to fire a hard, aimed shot, click again to pull the hammer back: it shoots as fast as you click. Hold to load Fan the Hammer one round at a time (up to 6), let go to fan them all in a cone (harder on stunned enemies).  Alternative Fire: Pistol Whip: swing the gun across the arc in front of you, stunning everything it hits for 1 s and cutting small shots (2 s cooldown). |
 | Mender's Bow | Healer | 0.9 s | 0 | - | - | 35 | Primary Fire: Hold to draw, release to fire a piercing arrow that heals allies it passes.  Alternative Fire: Loose five small arrows in a fan that heal allies they pass. |
-| Burst SMG | Healer | 0.1 s | 5.5 | 760 x 0.8 s | - | 55 | Primary Fire: Steady automatic fire, or rapid bursts of five; hits knock health orbs loose.  Alternative Fire: Switch between automatic and burst. |
+| Burst SMG | Healer | 0.11 s | 6 | 760 x 0.8 s | - | 58 | Primary Fire: Hold for three bursts. The third sews one enemy up into the air and pops a health orb out.  Alternative Fire: Grab an enemy, empty the magazine into it and boot it into the rest, for three orbs. |
 | Railspike | Dps | 0.6 s | 180 | 1800 x 0.8 s | - | 0 | Primary Fire: Hold to charge a steel spike that pierces everything across the arena. A full charge pins what it passes. |
 | Rocket Pod | Dps | 1.8 s | 14 | 520 x 1.3 s | - | 0 | Primary Fire: A salvo of homing rockets that burst on what they hit. |
 | Twin Rifle | Dps | 0.07 s | 6 | 820 x 0.7 s | - | 73 | Primary Fire: Hold to punch out bursts, right rifle, left rifle. After eight, both empty together and reload.  Alternative Fire: Blast the floor and flip backward, still firing. Every 60 hits load one, two at most. |
@@ -176,7 +176,7 @@ Numbers are before upgrades. Player-facing prose is in [README.md](../README.md)
 
 | Ability | Role | Slot | Cooldown | Cost | Mastery (level 5) | What it does |
 |---|---|---|---|---|---|---|
-| Barrier | Tank | 1st, choice 1 | 12 s | - | Bullets that hit the barrier are reflected back as your own. | A bubble that stops enemy bullets, throws enemies out and keeps them out. |
+| Barrier | Tank | 1st, choice 1 | 12 s | - | Bullets that hit the barrier are reflected back as your own. | A ring of plates that stops bullets and keeps enemies out. Press again to blow it outward: the more it stopped, the harder it hits. |
 | Roar | Tank | 1st, choice 2 | 14 s | - | Also knocks enemies within 250 px back and slows them for 2 s. | Every enemy targets you, and you take less damage. |
 | Bulldoze | Tank | 1st, choice 3 | 9 s | - | Erases enemy bullets along the charge. | Charge forward, damaging and knocking back everything in your path. |
 | Fortress | Tank | ultimate | 70 s | - | Lasts 14 s. | A dome only players and their bullets can cross. |

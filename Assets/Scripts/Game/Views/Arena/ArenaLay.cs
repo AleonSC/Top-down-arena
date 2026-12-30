@@ -136,7 +136,7 @@ namespace Arena
             if (same && n == arRounds.Count)
                 return true;
             arRounds.Clear();
-            if (d != null)  // (none: the last layout's columns are gone)
+            if (d != null)  // (none: a plan with pillars gave way to the open arena)
                 foreach (var s in d.Solids)
                     if (s.Round && !(s.Edge && game.Walled))
                         arRounds.Add(s);
