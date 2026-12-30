@@ -8,7 +8,7 @@ namespace Arena
     ///             bits stream in along 8 spokes over a round floor grid; violet.
     ///   emitting  the lit segments chase round the ring, the core blinks like a cursor, chevrons show the burst's way.
     ///   closing   the whole thing shrinks shut.
-    /// A squad's portal (a Line squad on a portal wave) is orange and 1.3x the size, under the squad's warning.
+    /// A squad's portal (a Line squad on a portal wave) is orange and 1.3x the size, under the squad's warning; in the 3D view it's the Breach Hatch (FloorShaftLook.cs).
     /// Clients time the opening and closing from when they saw the phase change (the cargo and timers stay on the host).
     public partial class ArenaApp
     {
@@ -33,6 +33,8 @@ namespace Arena
             return now - s.Since;
         }
 
+        internal static System.Func<ArenaApp, Enemy, V2, float, float, float, bool, float, bool> portalMock;  // (another look in its place: Tools/Preview/ShotPortalMock.cs)
+
         void DrawSpawnPortal(Enemy e, V2 pos, float r, bool flash, bool spawning, float t)
         {
             float age = PortalAge(e);
@@ -42,6 +44,13 @@ namespace Arena
                 r = e.Def.Radius * SpawnPortals.SquadScale;  // a squad's portal: bigger, orange (Core/SpawnPortals.cs OpenSquadPortal)
             float open = SpawnPortals.IsOpening(e.Phase) ? Mathf.Clamp01(age / SpawnPortals.OpenTimeOf(e.Phase)) : 1f;
             float size = e.Phase == SpawnPortals.Closing ? 1f - Mathf.Clamp01(age / SpawnPortals.CloseTime) : 1f;
+            if (squad && MsThings)
+            {
+                if (portalMock == null || !portalMock(this, e, pos, r, open, 1f - size, flash, t))
+                    DrawBreachHatch(pos, V2.FromAngle(e.Facing), e.Id, r, open, 1f - size, flash, e.Winding, t);
+                DrawPortalHp(e, pos, r, spawning);
+                return;
+            }
             if (spawning)
                 size *= 0.4f;
             float R = r * size;
@@ -105,12 +114,19 @@ namespace Arena
                     Line(back - side, tip, 2.5f, c);
                 }
 
+            DrawPortalHp(e, pos, r, spawning);
+        }
+
+        void DrawPortalHp(Enemy e, V2 pos, float r, bool spawning)
+        {
             if (e.Hp < e.MaxHp && !spawning && e.Phase != SpawnPortals.Closing && EnemyHpBarsOn)  // (Settings > Gameplay > Health bars)
             {
                 float w = Mathf.Max(30f, r * 2f);
+                PvStandSprite(pos, 0f, 22f);  // (the 3D view: over it, clear of the hatch's petals)
                 LevelRound(pos);
                 GhostBar(pos + new V2(-w / 2f, -r - 18f), w, 4f, e.Hp / e.MaxHp, new Rgba(1f, 0.3f, 0.3f), EnemyKey(e.Id));  // HealthBars.cs
                 LevelEnd();
+                PvFloor();
             }
         }
 
@@ -119,6 +135,11 @@ namespace Arena
         void DrawPortalSeal(Effect fx, float f)
         {
             V2 pos = fx.Pos;
+            if (MsThings && fx.Color.B < 0.75f)  // (a squad's, orange: the hatch's petals, FloorShaftLook.cs)
+            {
+                DrawHatchSeal(pos, fx.Radius, f);
+                return;
+            }
             float R = fx.Radius, B = R * 1.25f, fade = 1f - f, ease = 1f - fade * fade;
             var col = fx.Color;
             var hot = col.Mix(Rgba.White, 0.55f);

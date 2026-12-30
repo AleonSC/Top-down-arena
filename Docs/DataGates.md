@@ -1,6 +1,6 @@
 # Data Gates as lock portals
 
-Status: **built** (Dec 2026). Decisions made with the owner; the code is `Core/Challenges.cs` (look: `Game/ChallengeLook.cs`).
+Status: **built** (Dec 2026). Decisions made with the owner; the code is `Core/Challenges.cs` (look: `Game/ChallengeLook.cs`; the gate in the 3D view, the Data Well: `Game/FloorShaftLook.cs`).
 
 ## How it plays
 
