@@ -31,8 +31,8 @@ namespace Arena
         /// A wind-up's ring, closing in on it.
         void DrawWindRing(Enemy e, V2 pos, float r, float k)
         {
-            if (foeShotLook > 0 && aimSince.TryGetValue(e.Id, out float since))  // (an aimed shooter: FoeShotLook.cs)
-                DrawFoeWindRing(pos, r, MathX.Clamp01((game.AnimT - since) / Game.WindUpOf(e.Type)), game.AnimT, e.Def.Color);
+            if (foeQuiet && aimSince.TryGetValue(e.Id, out float since))  // (the lobby's preview: FoeShotLook.cs)
+                DrawQuietWindRing(pos, r, MathX.Clamp01((game.AnimT - since) / Game.WindUpOf(e.Type)), e.Def.Color);
             else
                 Arc(pos, r + 5f + 5f * (1f - k), 2.5f, e.Def.Color.Mix(Rgba.White, 0.6f).WithAlpha(0.9f), 22);
         }
@@ -136,9 +136,9 @@ namespace Arena
         {
             V2 dir = b.Vel.IsZero ? new V2(1f, 0f) : b.Vel.Normalized(), side = dir.Orthogonal();
             float r = b.Radius;
-            if (b.Look == ShotLook.Dart && foeShotLook > 0)
+            if (b.Look == ShotLook.Dart && foeQuiet)
             {
-                DrawFoeDart(b, c);  // FoeShotLook.cs
+                DrawQuietDart(b, c);  // the lobby's preview (FoeShotLook.cs)
                 return;
             }
             if (b.Look == ShotLook.Dart)

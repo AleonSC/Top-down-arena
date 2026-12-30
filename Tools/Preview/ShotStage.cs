@@ -9,7 +9,6 @@ static partial class Shot {
     Func<string, float, float> num = (k, d) => { var v = Environment.GetEnvironmentVariable(k); return v == null ? d : float.Parse(v, ci); };
     float from = num("STAGEFROM", 0.4f), to = num("STAGETO", 4f); int every = (int)num("STAGEEVERY", 6f); float near = num("STAGENEAR", 0f);
     CS("showcaseMute", true); CS("showcaseZoom", num("STAGEZOOM", 1.6f)); CS("deckShut", true); CS("deckShutLoaded", true); CS("pwSpinLoaded", true); CS("pwSpinOn", false);
-    ArenaApp.foeShotLook = (int)num("FOELOOK", ArenaApp.foeShotLook);
     ArenaApp.pwFirstTurn = num("STAGETURN", 0f) * Mathf.Deg2Rad;
     var panes = (IDictionary)CF("pwPanes"); var box = (Rect)panes["showcase"].GetType().GetField("Box").GetValue(panes["showcase"]);
     var le = host.Lobby[host.MyId]; var steps = new List<string>(); int n = 0;

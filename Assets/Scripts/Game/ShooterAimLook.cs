@@ -36,9 +36,9 @@ namespace Arena
         /// `alpha` dims it (the Grunt's outer shots).
         void DrawAimLane(V2 from, V2 dir, float reach, float p, Rgba c, float alpha)
         {
-            if (foeShotLook > 0)
+            if (foeQuiet)
             {
-                DrawFoeLane(from, dir, reach, p, c, alpha);  // FoeShotLook.cs
+                DrawQuietLane(from, dir, reach, p, c, alpha);  // the lobby's preview (FoeShotLook.cs)
                 return;
             }
             const float hw = 3f;
