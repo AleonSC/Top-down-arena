@@ -42,6 +42,7 @@ namespace Arena
         }
         readonly System.Collections.Generic.Dictionary<int, SdBody> sdBodies = new System.Collections.Generic.Dictionary<int, SdBody>();
         SdPose sdPose;      // the one being drawn
+        bool scClip;        // the Scattergun's own moves have it (ScatterMoves.cs)
         bool sdFoam;        // Hazard Foam's sprayer in its hands, in place of its gun
         bool sdOn, sdGun;   // the figure being drawn has one; its gun lies as the pose says
         float sdOpen;       // loading: the Double Barrel's barrels, broken open (radians); how far the Grenade Launcher's drum is out
@@ -116,7 +117,8 @@ namespace Arena
         {
             switch (p.Weapon.Id)
             {
-                case WeaponId.Scattergun: case WeaponId.FlakCannon: return 1f;
+                case WeaponId.Scattergun: return ScHard(p);
+                case WeaponId.FlakCannon: return 1f;
                 case WeaponId.DoubleBarrel: return 1.15f;
                 case WeaponId.Railgun: return 0.5f + 0.8f * mRailShotC;
                 case WeaponId.Revolver: return 0.9f;
@@ -345,7 +347,7 @@ namespace Arena
         {
             aimed = default(SdPose);
             bool foam = Game.FoamOn(p), two = foam || SdTwo(id), rev = !foam && id == WeaponId.Revolver, mech = !foam && SdMech(id), pair = !foam && id == WeaponId.TwinPistols;
-            sdMoveNow = null; sdMirror = false; sdFoam = foam; sdAway = sdSpinR = sdSpinL = 0f;
+            sdMoveNow = null; sdMirror = false; scClip = false; scFeet = 0f; sdFoam = foam; sdAway = sdSpinR = sdSpinL = 0f;
             if (!HeroBlender || !(two || rev || mech || pair))
                 return false;
             var b = SdBodyOf(p);
@@ -358,13 +360,19 @@ namespace Arena
             if (foam)
                 aimed = SdFoaming(true, false, t);
             sdMoveNow = act >= 0f ? b.Move : null; sdMoveT = act;
-            SdPose to = foam ? SdFoaming(p.Firing && p.FoamTank > 0f, run, t) : sdMoveNow != null ? SdMoving(sdMoveNow, act, aimed, id, role, up && load < 0f && firing) : act >= 0f ? SdActing(aimed, id, role, b.Call, act, up && load < 0f)
+            float when = 0f;
+            var clip = foam || act >= 0f ? null : ScClipOf(p, out when);  // Slamfire or Skeet (ScatterMoves.cs)
+            scClip = clip != null;
+            ScStand(p, scClip);
+            if (scClip)
+                aimed = ScPose(p, clip, when);
+            SdPose to = scClip ? aimed : foam ? SdFoaming(p.Firing && p.FoamTank > 0f, run, t) : sdMoveNow != null ? SdMoving(sdMoveNow, act, aimed, id, role, up && load < 0f && firing) : act >= 0f ? SdActing(aimed, id, role, b.Call, act, up && load < 0f)
                 : load >= 0f ? SdLoading(id, load)
                 : up ? aimed
                 : pair ? TpLowered(run, t) : rev ? SdRevolver(false, run) : mech ? SdMounted(false, run) : run ? SdPortArms(id) : SdPatrol(id, role, t);
 
             float dt = KtClock - b.Clock;
-            b.Now = dt > 0.3f || dt < 0f ? to : SdPose.Lerp(b.Now, to, 1f - Mathf.Exp(-dt * (sdMoveNow != null ? 46f : act >= 0f ? 34f : load >= 0f ? 18f : !up ? 10f : shot < 0.15f ? 60f : 30f)));  // (snapped up for a first shot)
+            b.Now = dt > 0.3f || dt < 0f ? to : SdPose.Lerp(b.Now, to, 1f - Mathf.Exp(-dt * (sdMoveNow != null || scClip ? 46f : act >= 0f ? 34f : load >= 0f ? 18f : !up ? 10f : shot < 0.15f ? 60f : 30f)));  // (snapped up for a first shot)
             b.Clock = KtClock;
 
             var q = b.Now;

@@ -493,6 +493,7 @@ namespace Arena
             RrDraw(glow);  // (the Riot Repeater's: RiotMoves.cs)
             DqDraw(glow);  // (the Double Barrel's: DoubleBarrelMoves.cs)
             OaDraw(glow);  // (Out of Ammo's: AmmoMoves.cs)
+            ScDraw(glow);  // (the Scattergun's: ScatterMoves.cs)
             BkDraw(glow);  // (the Bulwark Barrier's: BulwarkMoves.cs)
             KsFx(glow);  // (the Kusarigama's: KusariMoves.cs)
             BearDraw(glow);  // (the Bear Totem's: BearMoves.cs)

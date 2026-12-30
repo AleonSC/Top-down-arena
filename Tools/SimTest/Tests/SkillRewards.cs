@@ -173,6 +173,16 @@ static partial class Program
         g.HoldParry = false;
         r.Step(1f);
         float plain = r.Hit(foe), plain2 = r.Hit(foe, 2);
+        var others = new HashSet<int>(g.Bullets.Keys);
+        r.Shot(r.MePos + new V2(-200f, 300f), new V2(20f, 0f), foe.Id);  // (another round, far off: it must stay in step on both screens)
+        int far = g.Bullets.Keys.First(id => !others.Contains(id));
+        Func<float> Apart = () =>
+        {
+            Bullet here, there;
+            return g.Bullets.TryGetValue(far, out here) && r.Client.Game.Bullets.TryGetValue(far, out there) ? (there.Life - here.Life) / dt : 99f;
+        };
+        r.Step(dt);
+        float apart = Apart();
         r.Shot(r.MePos + new V2(60f, 0f), new V2(-300f, 0f), foe.Id);
         g.HoldParry = true;
         r.Step(0.15f);
@@ -182,6 +192,8 @@ static partial class Program
         r.Step(0.2f);
         Enemy seen;
         Check(r.Client.Game.Enemies.TryGetValue(foe.Id, out seen) && seen.Open, "a guest sees it open");
+        r.Step(0.3f);
+        Check(Math.Abs(Apart() - apart) < 0.02f, "the slowed world slows a guest's rounds just as long as the host's (" + (Apart() - apart).ToString("0.00") + " ticks off)");
         r.Step(Game.ParryOpenTime);
         Check(foe.OpenT <= 0f && Math.Abs(r.Hit(foe) - plain) < 0.01f, "it closes after " + Game.ParryOpenTime + " s");
 

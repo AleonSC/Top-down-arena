@@ -26,6 +26,7 @@ namespace Arena
         public const float NeedleSpeed = 900f, PerfectSlow = 0.3f, PerfectSlowTime = 0.3f, PerfectSlowGap = 0.6f, PerfectSlowEase = 0.08f;
         public const float PerfectHold = 0.05f, PerfectFxTime = 0.35f;
         public float WorldSlowT;   // > 0: the world is slowed by a perfect parry (every game: the host's sets it, guests' from the effect)
+        bool worldSlowSoon;        // a guest's: heard of it, and it starts once this tick's shots have moved, as it did on the host (or they'd fall behind the host's)
         float lastPerfectSlow = -99f;
 
         /// How fast the world (enemies and every shot) runs this tick: slowed after a perfect parry, easing back at the end.

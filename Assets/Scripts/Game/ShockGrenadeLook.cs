@@ -2,8 +2,8 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Scattergun's Shock Grenade (Alt, Core/TankAlts.cs) as a Tesla canister: its flight, burst and the throw at the muzzle
-    /// (the grenade pips behind you are TankAltLook.cs).
+    /// The shock grenade of the Scattergun's Skeet (Alt, Core/Scattergun.cs) as a Tesla canister from above: its flight, its burst and the shot at the muzzle
+    /// (in the 3D view only the brackets on the floor are drawn here: the grenade and its lightning are ScatterMoves.cs's; the grenade pips behind you are TankAltLook.cs).
     public partial class ArenaApp
     {
         static readonly Rgba ShockDeep = new Rgba(0.15f, 0.45f, 1f), ShockHot = new Rgba(0.85f, 0.97f, 1f);
@@ -58,6 +58,12 @@ namespace Arena
         {
             float age = z.Duration - z.T, R = z.Radius;
             int fr = (int)(t * 30f);
+            if (Ef3D && fxOn)
+            {
+                if (age < Game.ScatFlight)
+                    TeslaMarker(z.Pos, R, age / Game.ScatFlight, t);
+                return;
+            }
             if (age < Game.ScatFlight)
             {
                 float k = age / Game.ScatFlight, lift;
@@ -159,8 +165,8 @@ namespace Arena
             Circle(c, 7f * fade + 2f, ShockHot.WithAlpha(fade), 14);
         }
 
-        /// A shock grenade popped from the launcher: a blue flash, a shock ring, sparks and a crackle at the muzzle, a puff of smoke.
-        void DrawDoubleBarrelFx(Effect fx)
+        /// The grenade shot, from above: a blue flash, a shock ring, sparks and a crackle at the muzzle, a puff of smoke.
+        void DrawSkeetShot(Effect fx)
         {
             float f = Mathf.Clamp01(fx.T / Mathf.Max(0.01f, fx.Dur)), fade = 1f - f;
             V2 dir = (fx.Pos2 - fx.Pos).Normalized(), m = fx.Pos + dir * 8f;

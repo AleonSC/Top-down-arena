@@ -101,14 +101,6 @@ namespace Arena
 
         // The rules of weapons with no file of their own; the others sit with their weapon (e.g. LanceBotAlt in Lance.cs).
 
-        /// WeaponDef.BotAlt: Double Barrel point-blank (its kick also gets you out).
-        static bool ScattergunBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
-        {
-            var me = v.Me;
-            var e = v.ShootAt;
-            return !late && g.Tap(me.ScatShells > 0 && (e != null && v.ShootD < 150f || g.BotDanger > 2f && v.Near > 0), 1f);
-        }
-
         /// WeaponDef.BotAlt: a proximity mine where the enemies are coming from.
         static bool FlakCannonBotAlt(Game g, AltView v, float dt, bool late, ref bool firing, ref V2 aimAt)
         {
