@@ -108,10 +108,16 @@ namespace Arena
         {
             if (!Targetable(r) || r.Dormant || Airborne(r) || r.FrozenT > 0f || r.DazeT > 0f || r.GraspT > 0f || r.CageT > 0f || r.TossBy != 0 || r.KnockLeft.Length > 1f)
                 return false;
+            return r.BatBy == 0 && r.BatWay.IsZero && !ThugHas(r);  // (a Guard's to bat: GuardBat.cs)
+        }
+
+        /// Is a Thug calling him over, holding him or throwing him?
+        bool ThugHas(Enemy r)
+        {
             foreach (var o in Enemies.Values)
                 if (o.ThugHeld == r.Id && o.Type == EnemyType.Thug && o.LarderStage >= ThugHefting && o.LarderStage <= ThugTossing)
-                    return false;
-            return true;
+                    return true;
+            return false;
         }
 
         /// How long he takes to run to its hands.

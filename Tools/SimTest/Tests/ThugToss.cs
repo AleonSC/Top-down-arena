@@ -147,6 +147,18 @@ static partial class Program
         bool grab = false;
         Run(f.S, dt, 0.8f, null, () => { f.Clean(); f.Thug.ChargeCd = 100f; f.Rioters[0].Pos = f.Thug.Pos + new V2(-Game.TossGrab - 60f, 0f); grab |= f.Thug.LarderStage >= Game.ThugHefting; });
         Check(!grab, "no Rioter near it, no throw");
+
+        // A Guard's to bat (GuardBat.cs), or a Thug's to throw: never both.
+        const BindingFlags F = BindingFlags.NonPublic | BindingFlags.Instance;
+        MethodInfo free = typeof(Game).GetMethod("Free", F, null, new[] { typeof(Enemy) }, null), ball = typeof(Game).GetMethod("NearBall", F);
+        var guard = f.Add(EnemyType.Guard, at); r = f.Rioters[0];
+        r.FrozenT = r.StunT = r.DazeT = r.AirT = 0f; r.KnockLeft = V2.Zero; guard.Pos = at; r.Pos = at + new V2(30f, 0f); f.Thug.LarderStage = Game.LarderIdle; f.Thug.ThugHeld = 0;
+        bool bothFree = (bool)free.Invoke(f.G, new object[] { r }) && ball.Invoke(f.G, new object[] { guard }) == r;
+        r.BatBy = guard.Id;
+        bool guards = !(bool)free.Invoke(f.G, new object[] { r });
+        r.BatBy = 0; f.Thug.LarderStage = Game.ThugHefting; f.Thug.ThugHeld = r.Id;
+        bool thugs = ball.Invoke(f.G, new object[] { guard }) == null;
+        Check(bothFree && guards && thugs, "a Rioter in a Guard's hands isn't a Thug's to take, nor the other way round");
     }
 
     /// The Bull Rush through its own prisoners and into a wall (ThugPunch.cs).
