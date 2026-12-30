@@ -14,17 +14,6 @@ namespace Arena
             KeyBrass = new Rgba(1f, 0.82f, 0.36f), CellGlow = new Rgba(1f, 0.55f, 0.2f),
             TrapSteel = new Rgba(0.78f, 0.8f, 0.86f), SlickBlue = new Rgba(0.3f, 0.58f, 0.95f), SignYellow = new Rgba(1f, 0.84f, 0.2f);
 
-        /// Behind the body: a mine's blast ring as it beeps, a door's cell light.
-        void DrawTurnkeyUnder(Enemy e, V2 pos, float r, float t)
-        {
-            if (e.Type == EnemyType.FloorMine && e.Phase == 2)
-            {
-                bool on = Mathf.Sin(t * 60f) > 0f;
-                Circle(pos, Game.FloorMineBlast, FuseDanger.WithAlpha(on ? 0.16f : 0.06f), 40);
-                Arc(pos, Game.FloorMineBlast, 2f, FuseDanger.WithAlpha(0.7f), 40);
-            }
-        }
-
         void DrawTurnkeyBody(Enemy e, V2 pos, float r, Rgba col, float t)
         {
             switch (e.Type)
@@ -100,15 +89,12 @@ namespace Arena
                 IndClock(pos, r + 7f, 2.5f, KeyBrass.WithAlpha(0.9f), 1f - Mathf.Clamp01(e.PhaseT / (e.Phase == 2 ? Game.TurnkeyPlant : Game.TurnkeyBuild)), 32);
         }
 
-        /// The mine: a squat olive disc with a raised pressure plate and a red LED ring that ticks round when armed; its
-        /// blast circle drawn faint and dashed under it, so you see the zone before you step in.
+        /// The mine: a squat olive disc with a raised pressure plate and a red LED ring that ticks round when armed (the zone you mustn't step in:
+        /// DrawFoeZone, ZoneLook.cs).
         void DrawFloorMine(Enemy e, V2 pos, float r, float t)
         {
             float arm = Mathf.Clamp01(e.T2 / Game.FloorMineArm);
             bool armed = e.Phase >= 1, beep = e.Phase == 2, blink = Mathf.Sin(t * 60f) > 0f;
-            if (armed && !beep)
-                for (int k = 0; k < 16; k++)  // the trigger zone, dashed
-                    Arc(pos, Game.FloorMineTrigger, 1.2f, AlarmRed.WithAlpha(0.28f), 4, k * MathX.Tau / 16f + t * 0.3f, MathX.Tau / 32f);
             Circle(pos + new V2(1.5f, 2f), r + 1.5f, new Rgba(0f, 0f, 0f, 0.35f), 20);  // its shadow
             Circle(pos, r + OffInk, GuardInk, 20);
             Circle(pos, r, new Rgba(0.33f, 0.36f, 0.27f), 20);

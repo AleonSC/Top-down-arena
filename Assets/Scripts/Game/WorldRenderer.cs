@@ -337,6 +337,8 @@ namespace Arena
             DrawColossusFloor(t);  // the Colossus's rings, shadows, fissures, plates and pillars (ColossusLook.cs)
             DrawQuarryFloor(t);    // Stompers' rings (QuarryLook.cs)
             DrawLarderFloor(t);    // the Butcher's chop, the Gulper's cone (LarderLook.cs)
+            DrawFoeZones(t);       // the enemies' warnings that have no floor pass of their own (ZoneLook.cs)
+            DrawDrillZones(t);     // Training's tells (DrillUi.cs)
             DrawGuardFloor(t);     // the Guard's zones: its swings, smash and bat (GuardLook.cs)
             DrawThugFloor(t);      // the Thug's punch wedge (PrisonLook.cs)
             DrawEclipseFloor(t);   // the Eclipse's shadow, sunspots, flares, rings and echoes (EclipseLook.cs)
@@ -975,7 +977,7 @@ namespace Arena
             Circle(b.Pos, b.Radius, shotCol.WithAlpha(0.8f), 10);
         }
 
-        /// An incoming lightning strike: a filling warning circle (or a Lich's dead hand, LichLook.cs).
+        /// An incoming lightning strike: a circle filling until it hits, ZoneLook.cs (or a Lich's dead hand, LichLook.cs).
         void DrawHazard(Hazard h, float t)
         {
             if (h.Kind == Game.HazardHand)
@@ -983,10 +985,8 @@ namespace Arena
                 DrawDeadHand(h, t);
                 return;
             }
-            var hc = h.Kind == Game.HazardCaller || h.Kind == Game.HazardDownburst ? SqAmber : new Rgba(0.7f, 0.85f, 1f);  // a Stormcaller's is amber (SquallLook.cs)
             float f = 1f - MathX.Clamp01(h.T / Mathf.Max(0.01f, h.Duration));
-            Circle(h.Pos, h.Radius * f, hc.WithAlpha(0.25f), 32);
-            Arc(h.Pos, h.Radius, 2.5f, (f > 0.7f && MathX.Fmod(t, 0.1f) < 0.05f ? Rgba.White : hc).WithAlpha(0.85f), 40);
+            ZnWarnDisc(h.Pos, h.Radius, f, ZnLate(f), t);
         }
 
         /// Roar's ring.

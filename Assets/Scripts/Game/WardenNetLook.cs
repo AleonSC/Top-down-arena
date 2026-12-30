@@ -41,19 +41,10 @@ namespace Arena
             }
             NetFlightPose(n, out _, out _, out float wide, out float turn);
             float k = Mathf.Clamp01(n.T / Game.NetFlight), dark = 0.5f + 0.5f * k, rr = Mathf.Max(r * 0.62f, wide);
-            Circle(n.At, r, CageSet.WithAlpha(0.24f + 0.1f * k), 56);  // (red underneath, or a shadow hardly shows on a dark floor)
+            ZnWarnDisc(n.At, r, k, ZnLate(k), t);  // (underneath, or a shadow hardly shows on a dark floor)
             for (int q = 0; q < 5; q++)  // the shadow, soft at its edge
                 Circle(n.At, rr * (1.04f - q * 0.08f), CageShade.WithAlpha(0.14f * dark), 48);
             NetFlat(n.At, rr, turn, CageShade.WithAlpha(0.85f * dark), 5f, false);
-            NetRing(n, k, turn, 1f);
-        }
-
-        /// The ring to be out of, and the brackets that meet it as the net lands.
-        void NetRing(WardenNet n, float k, float turn, float a)
-        {
-            Arc(n.At, Game.NetR, 4.5f, CageSet.WithAlpha(0.95f * a), 72);
-            for (int q = 0; q < 6; q++)
-                Arc(n.At, Game.NetR + 6f + 74f * (1f - k), 5f, CageSet.WithAlpha((0.45f + 0.5f * k) * a), 8, turn * 0.4f + q * MathX.Tau / 6f - 0.17f, 0.34f);
         }
 
         /// Over the bodies: the net itself.
@@ -68,7 +59,8 @@ namespace Arena
                 NetFlightPose(n, out V2 at, out float z, out float r, out float turn);
                 if (Pv3D && PvModelBegin(n.At + YardToMe * (Game.NetR + 160f)))  // the ring again, faint, over the walls that hide some of it
                 {
-                    NetRing(n, Mathf.Clamp01(n.T / Game.NetFlight), turn, 0.4f);
+                    float k = Mathf.Clamp01(n.T / Game.NetFlight);
+                    ZnWarnDisc(n.At, Game.NetR, k, ZnLate(k), t, 0.35f, 0);
                     PvModelEnd();
                 }
                 if (MsYardNet(0, at, z, r, 16f + r * 0.32f, turn, 1f, t))

@@ -14,7 +14,7 @@ namespace Arena
         /// Its sworn side's colour (a Bound pair always has one of each: their ids are consecutive).
         static Rgba CultTint(Enemy e) => (e.Id & 1) == 0 ? CultDusk : CultDawn;
 
-        /// DrawEnemyUnderlay: the tether (drawn once per pair, from the lower id), a revive's ghost, the lantern's guide lines.
+        /// DrawEnemyUnderlay: the tether (drawn once per pair, from the lower id), a revive's ghost.
         void DrawCultUnder(Enemy e, V2 pos, float r, Rgba col, bool spawning, float t)
         {
             if (spawning)
@@ -50,17 +50,6 @@ namespace Arena
                         Line(prev, at, Game.BoundTetherWidth * 0.6f, ca.Mix(cb, u - 0.5f / segs).WithAlpha(0.9f));
                         prev = at;
                     }
-                }
-            }
-            else if (e.Type == EnemyType.Lamplighter && e.Winding)
-            {
-                // The next volley's lanes in gold, dashed: three lines at you, or the cross.
-                bool cross = e.Phase == 1;
-                int lanes = cross ? 4 : Game.LampLines;
-                for (int i = 0; i < lanes; i++)
-                {
-                    float a = cross ? e.Facing + i * MathX.Pi / 2f : e.Facing + (i - (Game.LampLines - 1) / 2f) * Game.LampSpread;
-                    DashedLine(pos + V2.FromAngle(a) * (r + 6f), pos + V2.FromAngle(a) * 420f, 1.5f, CultGold.WithAlpha(0.45f));
                 }
             }
         }

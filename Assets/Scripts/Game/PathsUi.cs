@@ -259,7 +259,7 @@ namespace Arena
                 DrawPatch(pt, t);
         }
 
-        /// One patch (current GL coordinates). Fire: a warning ring that counts down to ignition, then burning
+        /// One patch (current GL coordinates). Fire: a warning that fills until it lights (ZoneLook.cs), then burning
         /// ground with flickering flame tongues and rising embers. Heal: a soft pool with rising plus signs.
         void DrawPatch(PathPatch pt, float t)
         {
@@ -311,18 +311,23 @@ namespace Arena
             }
             if (pt.Kind == PatchKind.Lava)
             {
-                // The Colossus's lava (Colossus.cs): a dull glow while it settles, then bubbling molten rock.
-                float a = Mathf.Clamp01((pt.Life - pt.Age) / 0.8f), warm = pt.Active ? 1f : pt.Age / Mathf.Max(0.01f, pt.Warn);
-                Circle(pt.Pos, r, new Rgba(0.75f, 0.18f, 0.06f, (pt.Active ? 0.5f : 0.15f * warm) * a), 32);
-                Circle(pt.Pos, r * 0.7f, new Rgba(1f, 0.45f, 0.12f, (pt.Active ? 0.45f : 0.1f * warm) * a), 28);
-                Arc(pt.Pos, r, 2.5f, new Rgba(1f, 0.55f, 0.2f, (pt.Active ? 0.7f : 0.4f + 0.3f * Mathf.Sin(t * 20f)) * a), 32);
-                if (pt.Active)
-                    for (int k = 0; k < 4; k++)  // bubbles
-                    {
-                        float f = MathX.Fmod(t * 0.9f + k * 0.25f + pt.Id * 0.17f, 1f);
-                        V2 at = pt.Pos + new V2((Hash(pt.Id * 7 + k) - 0.5f) * r * 1.1f, (Hash(pt.Id * 5 + k) - 0.5f) * r * 1.1f);
-                        Circle(at, 2f + 4f * f, new Rgba(1f, 0.85f, 0.45f, 0.7f * (1f - f) * a), 10);
-                    }
+                // The Colossus's lava (Colossus.cs): where it will settle (ZoneLook.cs), then bubbling molten rock.
+                if (!pt.Active)
+                {
+                    float warm = pt.Age / Mathf.Max(0.01f, pt.Warn);
+                    ZnWarnDisc(pt.Pos, r, warm, ZnLate(warm), t, 1f, 1);
+                    return;
+                }
+                float a = Mathf.Clamp01((pt.Life - pt.Age) / 0.8f);
+                Circle(pt.Pos, r, new Rgba(0.75f, 0.18f, 0.06f, 0.5f * a), 32);
+                Circle(pt.Pos, r * 0.7f, new Rgba(1f, 0.45f, 0.12f, 0.45f * a), 28);
+                Arc(pt.Pos, r, 2.5f, new Rgba(1f, 0.55f, 0.2f, 0.7f * a), 32);
+                for (int k = 0; k < 4; k++)  // bubbles
+                {
+                    float f = MathX.Fmod(t * 0.9f + k * 0.25f + pt.Id * 0.17f, 1f);
+                    V2 at = pt.Pos + new V2((Hash(pt.Id * 7 + k) - 0.5f) * r * 1.1f, (Hash(pt.Id * 5 + k) - 0.5f) * r * 1.1f);
+                    Circle(at, 2f + 4f * f, new Rgba(1f, 0.85f, 0.45f, 0.7f * (1f - f) * a), 10);
+                }
                 return;
             }
             if (pt.Kind == PatchKind.Honey)
@@ -340,10 +345,8 @@ namespace Arena
             {
                 if (!pt.Active)
                 {
-                    float f = pt.Age / pt.Warn, blink = MathX.Fmod(t, f > 0.7f ? 0.12f : 0.25f) < (f > 0.7f ? 0.06f : 0.125f) ? 1f : 0.5f;
-                    Circle(pt.Pos, r, new Rgba(1f, 0.35f, 0.1f, 0.06f + 0.14f * f), 32);
-                    Arc(pt.Pos, r, 2.5f, new Rgba(1f, 0.45f, 0.15f, 0.7f * blink), 32);
-                    Arc(pt.Pos, r * (1f - f), 2f, new Rgba(1f, 0.75f, 0.3f, 0.6f), 32);  // closes in until it lights
+                    float f = pt.Age / pt.Warn;
+                    ZnWarnDisc(pt.Pos, r, f, ZnLate(f), t, 1f, 1);
                     return;
                 }
                 Circle(pt.Pos, r, new Rgba(0.9f, 0.25f, 0.08f, 0.32f * fade), 36);
@@ -653,18 +656,11 @@ namespace Arena
             return 24f;
         }
 
-        /// The Warden's tear gas: a target ring while the canister's in the air, then a churning green cloud.
+        /// The Warden's tear gas, once its canister has landed: a churning green cloud.
         void DrawGasPatch(PathPatch pt, float r, float fade, float t)
         {
             if (!pt.Active)
-            {
-                float f = pt.Age / pt.Warn;
-                Arc(pt.Pos, r, 2.5f, new Rgba(0.6f, 1f, 0.35f, 0.4f + 0.4f * f), 32);
-                Arc(pt.Pos, r * (1f - f), 2f, new Rgba(0.75f, 1f, 0.5f, 0.6f), 32);
-                Line(pt.Pos - new V2(10f, 0f), pt.Pos + new V2(10f, 0f), 2f, new Rgba(0.7f, 1f, 0.45f, 0.7f));
-                Line(pt.Pos - new V2(0f, 10f), pt.Pos + new V2(0f, 10f), 2f, new Rgba(0.7f, 1f, 0.45f, 0.7f));
-                return;
-            }
+                return;  // (where its canister lands shows with the throw: DrawFxTarget, DrawGasLobFx)
             float grow = Mathf.Clamp01((pt.Age - pt.Warn) / 0.4f);
             Circle(pt.Pos, r * grow, new Rgba(0.45f, 0.8f, 0.25f, 0.18f * fade), 36);
             for (int k = 0; k < 7; k++)  // puffs churning round inside it

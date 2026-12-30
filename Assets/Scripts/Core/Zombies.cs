@@ -15,6 +15,7 @@ namespace Arena
     /// Bosses, their adds and the challenge rooms are left as they are. See Docs/ZombieInfection.md.
     public static class Zombies
     {
+        public static readonly Rgba RiserInk = new Rgba(0.45f, 0.85f, 0.35f);  // the ring under one about to get up (the game tells its mark by it)
         public const float CountStart = 1.5f, CountMax = 3f;  // the wave's usual count times this: x1.5 at wave 1, x3 by wave 20
         public const int CountFullWave = 20;
         public const int Cap = 60;                 // at most this many alive at once; the rest wait to come in
@@ -158,7 +159,7 @@ namespace Arena
                 return;
             float time = Zombies.RiseTime * (mended ? 0.5f : 1f);
             risers.Add(new Riser { Type = e.Type, Pos = e.Pos, T = time, Elite = e.Elite });
-            BroadcastFx(FxKind.Target, e.Pos, new Rgba(0.45f, 0.85f, 0.35f), e.Radius + 14f, time, Sfx.None);
+            BroadcastFx(FxKind.Target, e.Pos, Zombies.RiserInk, e.Radius + 14f, time, Sfx.None);
         }
 
         /// Host, each tick of a fight: the twitching dead get back up, acid burns.

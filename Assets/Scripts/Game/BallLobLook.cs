@@ -22,8 +22,7 @@ namespace Arena
             for (int k = 0; k <= more; k++)
             {
                 V2 at = more == 0 ? land : home + V2.FromAngle(Game.Fanned(dir.Angle, k, more + 1, Game.BallLobFan)) * to.Length;
-                Circle(at, R, mid.WithAlpha(0.16f * on), 40);
-                Arc(at, R, 2.5f, hot.WithAlpha(0.95f * on), 48);
+                ZnWarnDisc(at, R, 0f, false, t, on, 0, hot);  // (ZoneLook.cs)
                 IndWall(at, R, 15f, mid.WithAlpha(0.45f * on));
                 for (int i = 0; i < 4; i++)
                 {
@@ -84,13 +83,11 @@ namespace Arena
         void DrawBallLob(Zone z, float t)
         {
             byte kind = (byte)z.Side;
-            Rgba core = BoCore(kind), hot = BoHot(kind), mid = BoMid(kind);
+            Rgba hot = BoHot(kind);
             float f = Game.BallLobK(z);
             V2 way = z.Pos - z.Origin, dir = way.Length > 1f ? way.Normalized() : new V2(1f, 0f), hand = z.Origin + dir * 16f, land = z.Pos, under = V2.Lerp(hand, land, f);
             float rise = LobRise(way.Length);
-            Circle(land, z.Radius, mid.WithAlpha(0.12f + 0.12f * f), 40);
-            Arc(land, z.Radius, 2.5f, hot.WithAlpha(0.9f), 48);
-            Arc(land, z.Radius * (1f - f), 2.5f, core, 40);  // closing as it comes down
+            ZnWarnDisc(land, z.Radius, f, ZnLate(f), t, 1f, -1, hot);  // (ZoneLook.cs)
             Circle(under, 10f, new Rgba(0f, 0f, 0f, 0.4f), 14);
             if (!Ef3D)
             {

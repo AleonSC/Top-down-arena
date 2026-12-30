@@ -36,6 +36,8 @@ namespace Arena
                         DashedLine(pos, o.Disp, 1.5f, SqBlue.WithAlpha(0.25f));
                         break;
                     case Game.PylonFlicker:
+                        float w = Mathf.Clamp01(e.SeenT / Game.PylonWarn);
+                        ZnWarnLine(pos, o.Disp, Game.PylonWidth * 0.5f, w, ZnLate(w), t);
                         if (Mathf.Sin(t * 60f + e.Id) > -0.2f)
                             DrawBolt(pos, o.Disp, 1.2f, SqBlue.WithAlpha(0.7f), seed);
                         break;
@@ -50,11 +52,8 @@ namespace Arena
                 Player p;
                 if (!game.Players.TryGetValue(e.LinkId, out p))
                     return;
-                float life = 1f - Mathf.Clamp01(e.SeenT / Game.LineMark);
-                Circle(p.Disp, Game.LineRing, SqAmber.WithAlpha(0.04f), 40);
-                for (int k = 0; k < 24; k += 2)
-                    Arc(p.Disp, Game.LineRing, 1.6f, SqAmber.WithAlpha(0.7f), 4, k * MathX.Tau / 24f + t * 0.4f, MathX.Tau / 24f);
-                IndClock(p.Disp, 20f, 3f, SqAmber, life, 24);
+                float w = Mathf.Clamp01(e.SeenT / Game.LineMark);
+                ZnWarnDisc(p.Disp, Game.LineRing, w, ZnLate(w), t);
             }
         }
 

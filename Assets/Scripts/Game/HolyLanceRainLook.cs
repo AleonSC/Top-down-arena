@@ -62,8 +62,7 @@ namespace Arena
             if (age < Game.LrWarn)
             {
                 float k = age / Game.LrWarn;
-                Circle(c, Game.LrHit, LrGold.WithAlpha(0.12f * k), 24);
-                Arc(c, Game.LrHit * (1.6f - 0.6f * k), 1.6f, LrGold.WithAlpha(0.3f + 0.6f * k), 28);
+                ZnWarnDisc(c, Game.LrHit, k, ZnLate(k), game.AnimT, Mathf.Clamp01(k * 4f), -1, LrGold);  // (ZoneLook.cs)
                 return;
             }
 

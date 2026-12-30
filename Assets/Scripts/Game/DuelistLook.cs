@@ -34,18 +34,14 @@ namespace Arena
                             Line(at, at + dir * 20f, 2.5f, (k % 2 == 0 ? DuelSteel : DuelCrimson).WithAlpha(0.85f));
                     }
                 }
-                // A dash: the flashing warning line, then a pale trail behind it.
+                // A dash: its lane (ZoneLook.cs), then a pale trail behind it.
                 if (s.Dash != DuelDash.None)
                 {
-                    V2 dir = V2.FromAngle(s.DashAng), end = s.DashFrom + dir * s.DashLen;
+                    V2 dir = V2.FromAngle(s.DashAng);
                     if (s.DashWarn > 0f)
                     {
-                        float a = 0.35f + 0.35f * Mathf.Sin(t * 28f);
-                        V2 side = dir.Orthogonal() * (e.Radius + 2f);
-                        SetColor(DuelCrimson.WithAlpha(0.08f));
-                        Quad(s.DashFrom + side, end + side, end - side, s.DashFrom - side);
-                        for (float u = 0f; u < s.DashLen; u += 26f)  // dashed centre line
-                            Line(s.DashFrom + dir * u, s.DashFrom + dir * Mathf.Min(s.DashLen, u + 16f), 3f, DuelCrimson.WithAlpha(a));
+                        float w = ZnClock(e, s.DashWarn, t);
+                        ZnWarnLane(s.DashFrom, dir, s.DashLen, e.Radius + 2f, w, ZnLate(w), t);
                     }
                     else
                         Line(s.DashFrom, e.Disp, 16f, DuelSteel.WithAlpha(0.14f));

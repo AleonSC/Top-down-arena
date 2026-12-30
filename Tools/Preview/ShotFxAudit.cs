@@ -33,7 +33,7 @@ static partial class Shot {
       if (line.Trim() == "" || line[0] == '#') continue;
       var q = line.Split('|'); var times = q[3].Split(',').Select(s => float.Parse(s, ci)).OrderBy(s => s).ToArray(); float zoom = q.Length > 4 ? float.Parse(q[4], ci) : 2f;
       try {
-        gm.Enemies.Clear(); gm.Bullets.Clear(); gm.Effects.Clear(); gm.Zones.Clear(); gm.Minions.Clear(); gm.Props.Clear(); gm.Layout = LayoutId.Open; gm.RoomsUp = false; gm.LayoutAge = 99f; clearJuice.Invoke(app, null);
+        gm.Enemies.Clear(); gm.Bullets.Clear(); gm.Effects.Clear(); gm.Zones.Clear(); gm.Hazards.Clear(); gm.Minions.Clear(); gm.Props.Clear(); gm.Layout = LayoutId.Open; gm.RoomsUp = false; gm.LayoutAge = 99f; clearJuice.Invoke(app, null);
         foreach (int id in gm.Players.Keys.ToList()) if (id != me0.Id) gm.Players.Remove(id);
         var me = new Player { Id = me0.Id, Name = me0.Name, Role = Role.Dps, Def = Defs.Get(Role.Dps), Kit = Kit.Soldier, Weapon = Defs.Weapon(Role.Dps, Kit.Soldier, 0) }; gm.Players[me.Id] = me;
         AbilityDef cast = null; int slot = 0; bool tap = q[1] == "tap", hold = q[1] == "hold";
@@ -47,10 +47,14 @@ static partial class Shot {
         var foes = new Dictionary<Enemy, V2>();
         gm.Patches.Clear(); gm.Reapers = null; bool foeOnly = q[1] == "foe";
         if (foeOnly) { var o = new V2(120f, -10f); var e = (Enemy)spawnAt.Invoke(gm, new object[] { (EnemyType)Enum.Parse(typeof(EnemyType), q[2]), home + o, 0f, 0, false }); e.SpawnT = 0f; e.Spawning = false; e.Disp = e.Pos = home + o; e.Facing = MathX.Pi; foes[e] = home + o;
-          if (e.Boss == null) { if (e.Type == EnemyType.Warden) e.Warden = new WardenState(); else if (e.Type == EnemyType.Lich) e.Lich = new LichState(); else if (e.Type == EnemyType.Colossus) e.Colossus = new ColossusState(); }
+          if (e.Boss == null) { if (e.Type == EnemyType.Warden) e.Warden = new WardenState(); else if (e.Type == EnemyType.Lich) e.Lich = new LichState(); else if (e.Type == EnemyType.Colossus) e.Colossus = new ColossusState();
+            else if (e.Type == EnemyType.HiveQueen) e.Queen = new QueenState(); else if (e.Type == EnemyType.StormHerald) e.Herald = new HeraldState(); else if (e.Type == EnemyType.Eclipse) e.Eclipse = new EclipseState();
+            else if (e.Type == EnemyType.Devourer) e.Devour = new DevourState(); }
+          if (e.Duel == null && (e.Type == EnemyType.Duelist || e.Type == EnemyType.BladeDancer || e.Type == EnemyType.Gallant || e.Type == EnemyType.Harlequin)) e.Duel = new DuelState { Step = 0 };
           if (e.Type == EnemyType.IronBall) { var w = (Enemy)spawnAt.Invoke(gm, new object[] { EnemyType.Warden, home + new V2(300f, -160f), 0f, 0, false }); w.SpawnT = 0f; w.Spawning = false; w.Warden = w.Warden ?? new WardenState(); foes[w] = w.Pos; } }  // (his ball: drawn with him)
         else foreach (var o in tap || hold ? new[] { V2.FromAngle(me.Aim) * 270f } : new[] { new V2(95f, -35f), new V2(130f, 40f), new V2(190f, -40f), new V2(60f, 95f), new V2(-90f, -60f), new V2(20f, -120f), new V2(240f, 60f) }) {
           var e = (Enemy)spawnAt.Invoke(gm, new object[] { EnemyType.Grunt, home + o, 0f, 0, false }); e.SpawnT = 0f; e.Spawning = false; e.MaxHp = e.Hp = 1e6f; e.Speed = 0f; e.FireT = 99f; e.Disp = e.Pos = home + o; foes[e] = home + o; }
+        typeof(Game).GetMethod("StaleEnemyIndex", f2).Invoke(gm, null);  // (a line's enemy may take the last one's place: EnemiesOf)
         if (how.ContainsKey("close")) { var at = home + V2.FromAngle(me.Aim) * float.Parse(how["close"], ci); var e = (Enemy)spawnAt.Invoke(gm, new object[] { EnemyType.Grunt, at, 0f, 0, false }); e.SpawnT = 0f; e.Spawning = false; e.MaxHp = e.Hp = 1e6f; e.Speed = 0f; e.FireT = 99f; e.Disp = e.Pos = at; foes[e] = at; }
         if (how.ContainsKey("foes")) { gm.Enemies.Clear(); foes.Clear(); }
         V2 look = q.Length > 5 && q[5] != "" ? new V2(float.Parse(q[5].Split(',')[0], ci), float.Parse(q[5].Split(',')[1], ci)) : new V2(60f, 10f);
@@ -97,6 +101,17 @@ static partial class Shot {
     if (name == "patch") { gm.Patches.Clear(); gm.Patches.Add(1, new PathPatch { Id = 1, Kind = (PatchKind)Enum.Parse(typeof(PatchKind), v[0]), Pos = home + new V2(120f, -10f), R0 = n(1), R1 = n(1), Age = n(2), Warn = n(3), Life = n(4) }); return; }
     if (name == "lob") { gm.Effects.Clear(); gm.Effects.Add(new Effect { Kind = FxKind.GasLob, Pos = home + new V2(20f, 40f), Pos2 = new V2(e.Id, 0.6f), Color = e.Def.Color, Radius = 60f, T = n(0), Dur = n(1) + 0.6f }); return; }
     if (name == "cage") { e.Warden.Cages.Clear(); e.Warden.Cages.Add(new WardenCage { Pos = home, T = Game.CageWarn + 3f, Left = Game.CageHold * n(0), Up = -1f, Prisoner = me.Id }); return; }
+    if (name == "hazard") { gm.Hazards.Clear(); gm.Hazards.Add(1, new Hazard { Id = 1, Kind = (byte)n(0), Pos = home + new V2(20f, 0f), Radius = n(1), T = 1f - n(2), Duration = 1f }); return; }
+    if (name == "drop") { e.Colossus.Drops.Clear(); e.Colossus.Drops.Add(new ColDrop { Kind = (byte)n(0), From = e.Pos, Pos = home + new V2(20f, 0f), Radius = n(1), T = n(2), Dur = 1f }); return; }
+    if (name == "crack") { var k = new ColCrack { From = e.Pos, Ang = MathX.Pi, Max = 320f, Len = 320f * n(0), Seed = 3 }; if (e.Colossus != null) { e.Colossus.Cracks.Clear(); e.Colossus.Cracks.Add(k); } else e.Crack = k; return; }
+    if (name == "stomp") { var k = new StompRing { Center = e.Pos, Radius = e.Radius + 6f, Warn = n(0), Gap1 = MathX.Pi, Orbs = e.Colossus != null }; if (e.Colossus != null) { e.Colossus.Rings.Clear(); e.Colossus.Rings.Add(k); } else e.Stomp = k; return; }
+    if (name == "drops") { e.Warden.Cages.Clear(); e.Warden.Cages.Add(new WardenCage { Pos = home, T = Game.CageWarn * n(0), Left = Game.CageHold }); return; }
+    if (name == "net") { e.Warden.Net = new WardenNet { From = e.Pos, At = home, T = Game.NetFlight * n(0) }; return; }
+    if (name == "cell") { e.Queen.Cells.Clear(); int near = Enumerable.Range(0, gm.HiveCells.Length).OrderBy(k => gm.HiveCells[k].DistanceTo(home)).First(); e.Queen.Cells.Add(new QueenCell { Index = (ushort)near, T = Game.CellWarn * n(0) }); return; }
+    if (name == "flare") { e.Eclipse.Flares.Clear(); e.Eclipse.Flares.Add(new EclipseFlare { From = e.Pos, Ang = MathX.Pi, T = Game.FlareWarn * n(0) }); return; }
+    if (name == "rods") { e.Herald.Rods.Clear(); e.Herald.Arcs.Clear(); e.Herald.Rods.Add(new HeraldRod { Pos = home + new V2(-60f, 60f) }); e.Herald.Rods.Add(new HeraldRod { Pos = home + new V2(100f, 50f) });
+      e.Herald.Rods.Add(new HeraldRod { Pos = home + new V2(20f, -60f), Fall = Game.RodFall * (1f - n(0)) }); e.Herald.Arcs.Add(new HeraldArc { A = 0, B = 1, T = 0.6f * n(0), Warn = 0.6f }); return; }
+    if (name == "reap") { gm.Reapers = gm.Reapers ?? new ReaperFight(); var k = e.Type == EnemyType.ReaperOfDusk ? gm.Reapers.ReapA : gm.Reapers.ReapB; k.Phase = 1; k.A = MathX.Pi; k.Len = 110f; k.T = Game.ReapMark * n(0); return; }
     if (name == "reapers") { gm.Reapers = gm.Reapers ?? new ReaperFight(); FxHold(gm.Reapers, v[0], v[1], e.Id); return; }
     object on = e; if (name.StartsWith("me.")) { on = me; name = name.Substring(3); } else if (name.StartsWith("g.")) { on = gm; name = name.Substring(2); } else if (name.StartsWith("Boss.")) { on = e.Boss; name = name.Substring(5); }
     if (text.Contains(":")) { var at = text.Split(':'); on.GetType().GetField(name).SetValue(on, home + new V2(float.Parse(at[0], ci), float.Parse(at[1], ci))); return; }

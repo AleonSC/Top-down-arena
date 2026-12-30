@@ -65,11 +65,9 @@ namespace Arena
                     }
                     Ellipse(me + new V2(0f, 6f), 46f * f, 14f * f, 0f, new Rgba(0f, 0f, 0f, 0.22f * f), 18);  // the shadow of what's forming overhead
                 }
-                // the aim ring: the shockwave's dashed edge, the crush ring, the summon filling round it
+                // where it lands: the shockwave's reach, the crush ring in it, the summon filling round that
                 float a2 = flying ? 0.75f : 0.3f + 0.35f * f;
-                for (int d = 0; d < 28; d++)
-                    Arc(z.Origin, z.Radius, 1.6f, MfGold.WithAlpha(a2), 4, d * MathX.Tau / 28f + t * 0.5f, MathX.Tau / 28f * 0.55f);
-                Circle(z.Origin, Game.MfCrush, MfGold.WithAlpha(0.07f + 0.1f * f), 28);
+                ZnWarnDisc(z.Origin, z.Radius, f, flying, t, a2, -1, MfGold);  // (ZoneLook.cs)
                 Arc(z.Origin, Game.MfCrush, 2.5f, MfGold.WithAlpha(0.9f), 28);
                 IndClock(z.Origin, Game.MfCrush + 8f, 4f, MfGold, f, 32);
                 if (!flying)  // a faint tether from you to it

@@ -58,8 +58,8 @@ namespace Arena
 
         static readonly Rgba PunchTell = new Rgba(1f, 0.6f, 0.25f);
 
-        /// Under everyone: a Thug's punch. Over the wind-up its narrow wedge is outlined on the floor ahead of it and fills
-        /// out from its body to the rim as the fist comes back; the jab flashes the wedge white (ThugPunch.cs).
+        /// Under everyone: a Thug's punch. Over the wind-up its narrow wedge (ZoneLook.cs) fills out from
+        /// its body to the rim as the fist comes back; the jab flashes the wedge white (ThugPunch.cs).
         void DrawThugFloor(float t)
         {
             foreach (var e in EnemiesOf(EnemyType.Thug))
@@ -79,11 +79,7 @@ namespace Arena
                 if (jab < 0f)
                 {
                     float w = Game.PunchWindT(e);
-                    Wedge(pos, R, e.Facing, half, PunchTell.WithAlpha(0.12f), 12);
-                    Wedge(pos, R * (0.3f + 0.7f * w), e.Facing, half, PunchTell.WithAlpha(0.18f + 0.14f * w), 12);
-                    Arc(pos, R, 2.4f, PunchTell.WithAlpha(0.6f + 0.35f * w), 12, e.Facing - half, half * 2f);
-                    for (int k = -1; k <= 1; k += 2)
-                        Cap(pos + V2.FromAngle(e.Facing + k * half) * e.Radius, pos + V2.FromAngle(e.Facing + k * half) * R, 1.6f, PunchTell.WithAlpha(0.55f));
+                    ZnWarnSector(pos, e.Facing, half, e.Radius, R, w, ZnLate(w), t);
                 }
                 else
                 {
@@ -93,14 +89,13 @@ namespace Arena
             }
         }
 
-        static readonly Rgba ChargeGhost = new Rgba(0.78f, 0.86f, 1f), ChargeLockCol = new Rgba(1f, 0.32f, 0.2f), ThugPlate = new Rgba(0.62f, 0.68f, 0.78f);
+        static readonly Rgba ThugPlate = new Rgba(0.62f, 0.68f, 0.78f);
 
-        /// A Thug's charge on the floor (ThugPunch.cs). Aiming: a pale ghost lane, flickering, its fill running out from the
-        /// Thug to the tip as it builds, swinging after you. Locked: the lane turns solid red with chevrons racing along it
-        /// and a cross at the tip. Rushing: the lane fades behind it, with after-images of its body.
+        /// A Thug's charge on the floor (ThugPunch.cs). Aiming: an amber lane (ZoneLook.cs) that fills as it builds, swinging after you. Locked:
+        /// it's red and stays put. Rushing: the lane fades behind it, with after-images of its body.
         void DrawThugCharge(Enemy e, V2 pos, float t)
         {
-            V2.Axes(e.Facing, out V2 f, out V2 side);
+            V2 f = V2.FromAngle(e.Facing);
             float r = e.Radius, len = Game.ChargeLen + r, half = r * 0.9f;
             if (e.LarderStage == Game.ThugRushStage)
             {
@@ -109,29 +104,7 @@ namespace Arena
                 return;
             }
             bool locked = e.LarderStage == Game.ThugLocked;
-            float b = Game.ChargeBuildT(e), flick = 0.5f + 0.5f * Mathf.Sin(t * (locked ? 34f : 12f) + e.Id);
-            Rgba col = locked ? ChargeLockCol : ChargeGhost;
-            V2 tip = pos + f * len;
-            Line(pos, tip, half * 2f, col.WithAlpha(locked ? 0.14f + 0.08f * flick : 0.05f + 0.03f * flick));  // the whole lane, faint
-            Line(pos, pos + f * (len * b), half * 2f, col.WithAlpha(locked ? 0.16f : 0.06f + 0.1f * b));  // its fill, building out
-            for (int k = -1; k <= 1; k += 2)
-                if (locked)
-                    Line(pos + side * (k * half), tip + side * (k * half), 2.2f, col.WithAlpha(0.85f));
-                else
-                    DashedLine(pos + side * (k * half), tip + side * (k * half), 1.6f, col.WithAlpha(0.25f + 0.45f * b));
-            if (locked)
-            {
-                float run = (t * 3f) % 1f;  // chevrons racing out along it
-                for (int k = 0; k < 4; k++)
-                {
-                    V2 c = pos + f * (len * ((k + run) / 4f));
-                    Line(c - side * 11f - f * 9f, c, 3f, col.WithAlpha(0.7f));
-                    Line(c + side * 11f - f * 9f, c, 3f, col.WithAlpha(0.7f));
-                }
-            }
-            float x = 9f + 3f * b;  // where it ends: a cross, ghostly until it locks
-            Line(tip - side * x - f * x, tip + side * x + f * x, 2.4f, col.WithAlpha(locked ? 0.9f : 0.3f + 0.4f * b));
-            Line(tip + side * x - f * x, tip - side * x + f * x, 2.4f, col.WithAlpha(locked ? 0.9f : 0.3f + 0.4f * b));
+            ZnWarnLane(pos + f * r, f, len - r, half, locked ? 1f : Game.ChargeBuildT(e), locked, t);
         }
 
         /// A bare arm (a tank top), with a blue tattoo on the upper arm if asked.

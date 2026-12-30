@@ -94,12 +94,9 @@ namespace Arena
         /// name and seconds left at its source; then a bright flash of the shape as it fires.
         void DrawDrillTells(DrillRunner d)
         {
-            if (d.FiredT < Training.TellFlash && !FxCalm)
-                DrawTellShape(d.FiredKind, d.FiredFrom, d.FiredAt, 1f, 1f - d.FiredT / Training.TellFlash, true);
             if (d.Done || !d.TellUp)
                 return;
-            float wind = Training.TellWindup(d.Step), k = Mathf.Clamp01(d.TellT / wind);
-            DrawTellShape(d.TellKind, d.TellFrom, d.TellAt, k, 1f, false);
+            float wind = Training.TellWindup(d.Step);
             V2 src = ToUi(d.TellFrom);
             string label = Training.TellName(d.TellKind) + "  " + Mathf.Max(0f, wind - d.TellT).ToString("0.0");
             if (d.TellKind != Training.TellCircle)
@@ -110,48 +107,27 @@ namespace Arena
             LobbyKit.Spaced(new Rect(src.X - 80f, src.Y - (d.TellKind == Training.TellCircle ? 8f : 34f), 160f, 14f), label, 10, CrtStyle.Danger, TextAnchor.MiddleCenter, 2f);
         }
 
-        /// A tell's shape at charge `k` (0..1: how filled in), in red; `fired`: the bright white-hot flash of it going off.
-        void DrawTellShape(byte kind, V2 from, V2 at, float k, float alpha, bool fired)
+        /// The tells on the floor, under everyone, in the enemies' own look (ZoneLook.cs): the one winding up, and the white-hot flash of one going off.
+        void DrawDrillZones(float t)
         {
-            Color c = fired ? new Color(1f, 0.82f, 0.8f) : CrtStyle.Danger;
-            if (kind == Training.TellCircle)
-            {
-                V2 m = ToUi(at);
-                float R = ToUi(at + new V2(Training.TellCircleR, 0f)).X - m.X;
-                Ui.Dot(new Rect(m.X - R, m.Y - R, R * 2f, R * 2f), c.WithAlpha(alpha * (fired ? 0.5f : 0.08f)));
-                Ui.Dot(new Rect(m.X - R, m.Y - R, R * 2f, R * 2f), c.WithAlpha(alpha * 0.85f), true);
-                float fr = R * k;  // the charge fills from the middle out
-                if (!fired && fr > 2f)
-                    Ui.Dot(new Rect(m.X - fr, m.Y - fr, fr * 2f, fr * 2f), c.WithAlpha(0.22f));
+            var d = game.MyDrill;
+            if (d == null || Training.Drills[game.Drill].Key != "tells")
                 return;
-            }
-            V2 dir = (at - from).Normalized(), side = new V2(-dir.Y, dir.X);
-            float len = kind == Training.TellLine ? 2200f : (at - from).Length + Training.TellLaneLen;
-            float half = kind == Training.TellLine ? Training.TellLineHalf : Training.TellLaneHalf;
-            // The edges as dotted rails (a line's are close together), the middle filling up from the source as it charges.
-            for (float s = 0f; s < len; s += 9f)
-            {
-                foreach (float e in kind == Training.TellLine ? new[] { 0f } : new[] { -half, half })
-                {
-                    V2 q = ToUi(from + dir * s + side * e);
-                    float sz = kind == Training.TellLine ? (fired ? 5f : 2.5f) : 3f;
-                    Ui.Fill(new Rect(q.X - sz / 2f, q.Y - sz / 2f, sz, sz), c.WithAlpha(alpha * (fired ? 0.95f : 0.35f + 0.5f * k)));
-                }
-                if (kind == Training.TellLane && (fired || s < len * k))
-                {
-                    V2 a = ToUi(from + dir * s - side * half), b = ToUi(from + dir * s + side * half);
-                    for (float u = 0f; u <= 1f; u += 0.125f)
-                    {
-                        V2 q = a + (b - a) * u;
-                        Ui.Fill(new Rect(q.X - 1.5f, q.Y - 1.5f, 3f, 3f), c.WithAlpha(alpha * (fired ? 0.6f : 0.18f)));
-                    }
-                }
-            }
-            if (kind == Training.TellLine && !fired)  // the line's charge: a bright bead running from the source to the spot
-            {
-                V2 q = ToUi(from + dir * ((at - from).Length * k));
-                Ui.Dot(new Rect(q.X - 4f, q.Y - 4f, 8f, 8f), new Color(1f, 0.8f, 0.8f, alpha));
-            }
+            if (d.FiredT < Training.TellFlash && !FxCalm)
+                DrawTellZone(d.FiredKind, d.FiredFrom, d.FiredAt, 1f, t, 1f - d.FiredT / Training.TellFlash, new Rgba(1f, 0.82f, 0.8f));
+            if (!d.Done && d.TellUp)
+                DrawTellZone(d.TellKind, d.TellFrom, d.TellAt, Mathf.Clamp01(d.TellT / Training.TellWindup(d.Step)), t, 1f, null);
+        }
+
+        void DrawTellZone(byte kind, V2 from, V2 at, float w, float t, float a, Rgba? tint)
+        {
+            V2 way = at - from, dir = way.Normalized();
+            if (kind == Training.TellCircle)
+                ZnWarnDisc(at, Training.TellCircleR, w, ZnLate(w), t, a, -1, tint);
+            else if (kind == Training.TellLine)
+                ZnWarnLine(from, from + dir * 2200f, Training.TellLineHalf, w, ZnLate(w), t, a, tint);
+            else
+                ZnWarnLane(from, dir, way.Length + Training.TellLaneLen, Training.TellLaneHalf, w, ZnLate(w), t, a, tint);
         }
 
         /// Parry: the shot coming in (a red bolt with a short trail), and an arc on the ring round you on the side it's coming from.

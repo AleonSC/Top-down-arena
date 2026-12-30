@@ -48,8 +48,8 @@ namespace Arena
             return Mathf.Clamp(along, 60f, 480f);
         }
 
-        /// On the floor: the locked shot, and the reload ring.
-        void DrawSecurityUnder(Enemy e, V2 pos, float r, float t)
+        /// Under everyone: the locked shot.
+        void DrawSecurityZone(Enemy e, V2 pos, float r, float t)
         {
             if (e.Winding && e.Phase > 0)
             {
@@ -61,10 +61,15 @@ namespace Arena
                 }
                 float k = Mathf.Clamp01((t - since) / Game.SecurityWindUp);
                 V2 u = V2.FromAngle(e.Facing), m = pos + u * (30f * r / 15f);
-                DrawAimLane(m, u, SecLaneLength(e, m, u) + 24f, k, AimTint(e), 1f);  // the shared shooting line (ShooterAimLook.cs)
+                DrawAimLane(m, u, SecLaneLength(e, m, u) + 24f, k, t, 1f);  // the shared shooting line (ShooterAimLook.cs)
             }
             else
                 secWindSince.Remove(e.Id);
+        }
+
+        /// On the floor round it: the reload ring.
+        void DrawSecurityUnder(Enemy e, V2 pos, float r, float t)
+        {
             if (e.Phase == 0)
             {
                 float rk = Mathf.Clamp01(e.SeenT / Game.SecurityReload);

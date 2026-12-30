@@ -22,9 +22,7 @@ namespace Arena
             {
                 float f = age / Game.ArmorCallIn;
                 float pulse = 0.5f + 0.5f * Mathf.Sin(t * 14f);
-                Circle(c, Game.ArmorBlast, VestRed.WithAlpha(0.08f + 0.05f * f), 40);
-                IndRim(c, Game.ArmorBlast, 2f, VestRed.WithAlpha(0.45f + 0.45f * pulse), 48, 6f);
-                IndRim(c, Game.ArmorBlast * (1f - f) + 6f, 1.5f, VestRed.WithAlpha(0.5f * f), 32, 5f);  // closing in on the spot
+                ZnWarnDisc(c, Game.ArmorBlast, f, ZnLate(f), t, 1f, -1, VestRed);  // (ZoneLook.cs)
                 if (!fxReduced)
                     for (int i = 0; i < 7; i++)  // flare smoke drifting up
                     {

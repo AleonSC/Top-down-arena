@@ -111,17 +111,12 @@ namespace Arena
                 return;
             }
 
-            // The ring: amber creeping in as the throw gets close, filling from the middle outwards.
+            // Where it lands (ZoneLook.cs), filling from the middle until it does.
             if (age < throwAt + flight)
             {
                 float tellP = throwAt > 0f ? Mathf.Clamp01(age / Mathf.Max(0.01f, throwAt - Mathf.Min(Game.GrenadierSwing, throwAt))) : 1f;
                 float a = throwAt > 0f && age < throwAt ? GasEase(age / 0.17f) : 1f;
-                Rgba col = GasLobGreen.Mix(GasLobAmber, GasEase(tellP * 1.2f));
-                Circle(land, R, col.WithAlpha(0.1f * a), 32);
-                Circle(land, R * GasEase(tellP), col.WithAlpha(0.22f * a), 32);
-                Arc(land, R, 2.5f, col.WithAlpha(0.9f * a), 32);
-                Line(land - new V2(5f, 0f), land + new V2(5f, 0f), 2f, col.WithAlpha(0.9f * a));
-                Line(land - new V2(0f, 5f), land + new V2(0f, 5f), 2f, col.WithAlpha(0.9f * a));
+                ZnLob(land, R, age, throwAt + flight, t, a);
                 // The dotted arc of the lob, drawn out as the wind-up goes, fading as the arm swings.
                 if (e != null && throwAt > 0f && age < throwAt)
                 {

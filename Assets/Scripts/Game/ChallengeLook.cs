@@ -322,19 +322,12 @@ namespace Arena
             IndRim(at, 40f + 6f * Mathf.Sin(t * 3f), 2.5f, gold.WithAlpha(0.7f * a), 40, 5f);
         }
 
-        /// The Gatekeeper: a bronze octagon in turning gate bars, a keyhole eye; its charge line while winding up.
+        /// The Gatekeeper: a bronze octagon in turning gate bars, a keyhole eye (its charge's lane: DrawFoeZone, ZoneLook.cs).
         void DrawGatekeeper(Enemy e, V2 pos, float r, bool flash, bool spawning, float t)
         {
             var bronze = new Rgba(0.55f, 0.38f, 0.22f, spawning ? 0.4f : 1f);
             var glow = e.Def.Color;
             bool enraged = e.MaxHp > 0f && e.Hp < e.MaxHp * 0.5f;
-            if (e.Phase == 1)  // the charge's line
-            {
-                float w = 0.5f + 0.5f * Mathf.Sin(t * 30f);
-                V2 dir = V2.FromAngle(e.Facing);
-                Line(pos, pos + dir * (Game.GateDash * Game.GateDashTime + r), 10f, new Rgba(1f, 0.3f, 0.2f, 0.12f + 0.12f * w));
-                Line(pos, pos + dir * (Game.GateDash * Game.GateDashTime + r), 2f, new Rgba(1f, 0.4f, 0.3f, 0.8f));
-            }
             if (e.Phase == 2)
                 for (int k = 1; k <= 3; k++)
                     Circle(pos - V2.FromAngle(e.Facing) * (k * 22f), r * (1f - k * 0.15f), glow.WithAlpha(0.25f / k), 20);

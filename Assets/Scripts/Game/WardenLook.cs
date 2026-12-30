@@ -256,23 +256,8 @@ namespace Arena
             if (w.ExposedT > 0f)  // caught in its own light: a white glare round it
                 for (int k = 3; k >= 1; k--)
                     Circle(pos, r + 12f + k * 14f, new Rgba(1f, 0.97f, 0.85f, 0.08f * (4 - k)), 32);
-            if (w.Turn == WardenTurn.Fan && w.FanWarn > 0f && w.StunT <= 0f && w.ExposedT <= 0f)
-            {
-                // Where the next volley goes: nine red lanes, brightening until it fires.
-                float k = 1f - w.FanWarn / Game.FanWarnTime;
-                for (int i = 0; i < 9; i++)
-                {
-                    V2 d = V2.FromAngle(w.FanAim + (i - 4) * 0.12f);
-                    Line(pos + d * (r + 4f), pos + d * (r + 300f), 2f + 2f * k, new Rgba(1f, 0.15f, 0.12f, 0.15f + 0.45f * k));
-                }
-                Arc(pos, r + 6f, 4f, new Rgba(1f, 0.2f, 0.15f, 0.4f + 0.5f * k), 32, w.FanAim - 0.6f, 1.2f);
-            }
             switch (w.Turn)
             {
-                case WardenTurn.Cross:
-                    if (!w.Dashing)
-                        DrawWardenCrossGuides(e, pos, r);
-                    break;
                 case WardenTurn.Rioters:  // the riot shield, facing its target: cracking as it wears, gone once broken
                 {
                     int crack = Game.WardenShieldCrack(w);
@@ -296,32 +281,52 @@ namespace Arena
                     }
                     break;
                 }
-                case WardenTurn.Charge:
-                    if (w.TurnT < 0.9f)  // the line it's about to charge down
-                    {
-                        float a = 0.35f + 0.35f * Mathf.Sin(t * 24f);
-                        V2 d = V2.FromAngle(w.Aux);
-                        Line(pos, pos + d * 620f, 92f, new Rgba(1f, 0.48f, 0.2f, a * 0.5f));
-                        Line(pos, pos + d * 620f, 3f, new Rgba(1f, 0.6f, 0.3f, a));
-                    }
-                    break;
                 case WardenTurn.LastStand:
-                {
                     Arc(pos, r + 10f + 3f * Mathf.Sin(t * 14f), 3f, new Rgba(1f, 0.4f, 0.2f, 0.8f), 32);
-                    // The pause before each burst: four red lanes where its streams will go, brightening until they fire.
-                    float into = MathX.Fmod(w.TurnT, Game.LastStandCycle), facing = Game.LastStandFacing(w.TurnT);
-                    if (into < Game.LastStandGap && w.StunT <= 0f && w.ExposedT <= 0f)
+                    break;
+            }
+        }
+
+        /// Under everyone: where its next volley, its charge or the last stand's streams go (ZoneLook.cs).
+        void DrawWardenZones(Enemy e, V2 pos, float r, float t)
+        {
+            var w = e.Warden;
+            if (w == null || w.TransT > 0f)
+                return;
+            bool stopped = w.StunT > 0f || w.ExposedT > 0f;
+            switch (w.Turn)
+            {
+                case WardenTurn.Fan:
+                    if (w.FanWarn > 0f && !stopped)
                     {
-                        float k = into / Game.LastStandGap;
-                        for (int i = 0; i < 4; i++)
+                        float k = 1f - w.FanWarn / Game.FanWarnTime;
+                        for (int i = 0; i < 9; i++)
                         {
-                            V2 d = V2.FromAngle(facing + MathX.Pi / 2f * i);
-                            Line(pos + d * (r + 4f), pos + d * (r + 520f), 14f, new Rgba(1f, 0.15f, 0.12f, 0.06f + 0.12f * k));
-                            Line(pos + d * (r + 4f), pos + d * (r + 520f), 2f + 2f * k, new Rgba(1f, 0.2f, 0.15f, 0.2f + 0.5f * k));
+                            V2 d = V2.FromAngle(w.FanAim + (i - 4) * 0.12f);
+                            ZnWarnLine(pos + d * (r + 4f), pos + d * (r + 300f), 4f, k, ZnLate(k), t, 0.85f);
                         }
                     }
                     break;
-                }
+                case WardenTurn.Cross:
+                    if (!w.Dashing)
+                        DrawWardenCrossGuides(e, pos, r);
+                    break;
+                case WardenTurn.Charge:
+                    if (w.TurnT < 0.9f)
+                    {
+                        float k = w.TurnT / 0.9f;
+                        ZnWarnLane(pos, V2.FromAngle(w.Aux), 620f, 46f, k, ZnLate(k), t);
+                    }
+                    break;
+                case WardenTurn.LastStand:
+                    float into = MathX.Fmod(w.TurnT, Game.LastStandCycle), facing = Game.LastStandFacing(w.TurnT);
+                    if (into < Game.LastStandGap && !stopped)  // the pause before each burst
+                        for (int i = 0; i < 4; i++)
+                        {
+                            V2 d = V2.FromAngle(facing + MathX.Pi / 2f * i);
+                            ZnWarnLine(pos + d * (r + 4f), pos + d * (r + 520f), 7f, into / Game.LastStandGap, ZnLate(into / Game.LastStandGap), t);
+                        }
+                    break;
             }
         }
 
@@ -432,15 +437,6 @@ namespace Arena
                 float pulse = 0.65f + 0.35f * Mathf.Sin(t * 8f + e.Id);
                 Circle(pos, r * 1.9f, new Rgba(1f, 0.7f, 0.2f, 0.12f * pulse), 24);
                 Arc(pos, r * 1.9f, 2f, new Rgba(1f, 0.75f, 0.25f, 0.55f * pulse), 24, 0f, MathX.Tau);
-            }
-            if (e.Phase == 1 && Game.BottleRioter(e))  // winding up a bottle: a dashed green line out to where it lands, flickering
-            {
-                V2 land = pos + f * (Game.BottleSpeed * Game.BottleLife);
-                float on = 0.75f + 0.25f * Mathf.Sin(t * 26f + e.Id);
-                Line(pos, land, 8f, BottleTell.WithAlpha(0.14f * on));
-                DashedLine(pos + f * r, land, 2.5f, BottleTell.WithAlpha(0.95f * on));
-                Arc(land, 13f, 2.5f, BottleTell.WithAlpha(0.9f * on), 24, 0f, MathX.Tau);
-                Circle(land, 13f, BottleTell.WithAlpha(0.18f * on), 24);
             }
             if (e.Variant != EnemyVariant.BallAndChain)
                 DrawRioterBrawler(pos, r, col, f, s, p, e.Facing, Game.BottleRioter(e), e.Phase == 1);

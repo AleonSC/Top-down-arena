@@ -29,6 +29,8 @@ namespace Arena
             V2 d = (to - from).Normalized();
             // A chain of soul links, Dusk's pink fading into Dawn's blue: slack and faint while dark (it doesn't
             // hurt), blinking white as the sweep is about to start, pulled tight and glowing when it's lit.
+            if (warm && !lit)
+                ZnWarnLine(from, to, Game.TetherWidth, R.TurnT / 0.6f, ZnLate(R.TurnT / 0.6f), t);
             int links = Mathf.Max(4, (int)(len / 22f));
             for (int k = 0; k < links; k++)
             {
@@ -87,7 +89,8 @@ namespace Arena
                         float a = i * 0.39f + t, f = 1f - MathX.Fmod(t * 1.5f + i * 0.13f, 1f), dd = f * 500f + 40f;
                         Line(c + V2.FromAngle(a) * dd, c + V2.FromAngle(a) * (dd + 40f), 2f, new Rgba(1f, 0.6f, 0.6f, 0.5f));
                     }
-                    Arc(c, 260f, 3f, new Rgba(1f, 0.35f, 0.35f, ((int)(t * 12f) & 1) == 0 ? 0.8f : 0.4f), 64);
+                    float w = Mathf.Clamp01(R.Suck / Game.SuckTime);
+                    ZnWarnDisc(c, 260f, w, ZnLate(w), t, 1f, 1);
                 }
                 else
                 {
@@ -97,7 +100,7 @@ namespace Arena
                         var col = k == 0 ? DawnCol : DuskCol;
                         V2 dir = V2.FromAngle(R.Laser + k * MathX.Pi), end = c + dir * 1900f;
                         if (warm)
-                            Line(c, end, 2f, col.WithAlpha(((int)(t * 14f) & 1) == 0 ? 0.6f : 0.3f));
+                            ZnWarnLine(c, end, 7f, R.TurnT / Game.DualLaserWarm, ZnLate(R.TurnT / Game.DualLaserWarm), t);
                         else
                         {
                             Line(c, end, 26f, col.WithAlpha(0.3f));
@@ -107,6 +110,12 @@ namespace Arena
                     }
                 }
             }
+            if (d != null && R.Trans == 0 && R.Turn == ReaperTurn.Chase && !R.Trapped && R.Leap <= 0f && R.SwingT <= Game.SwingWarn)
+                for (int side = -1; side <= 1; side += 2)  // both scythes, just before they swing
+                {
+                    float w = 1f - Mathf.Clamp01(R.SwingT / Game.SwingWarn);
+                    ZnWarnSector(d.Disp, R.Heading + side * MathX.Pi / 2f, 1.05f, d.Radius, 140f, w, ZnLate(w), t);
+                }
             foreach (var e in game.Enemies.Values)
             {
                 if (!Game.IsTwin(e.Type))
@@ -115,15 +124,11 @@ namespace Arena
                 if (rp.Phase != 1)
                     continue;
                 // The reap's mark: the dash line, and the scythe's arc where it ends.
-                float a = ((int)(t * 14f) & 1) == 0 ? 0.7f : 0.35f;
-                V2 from = e.Disp, end = from + V2.FromAngle(rp.A) * rp.Len;
-                Line(from, end, 30f, e.Def.Color.WithAlpha(a * 0.6f));
-                SetColor(e.Def.Color.WithAlpha(a * 0.35f));
-                for (int i = 0; i < 12; i++)
-                {
-                    float a0 = rp.A - 1.4f + 2.8f * i / 12f, a1 = rp.A - 1.4f + 2.8f * (i + 1) / 12f;
-                    Tri(end, end + V2.FromAngle(a0) * 120f, end + V2.FromAngle(a1) * 120f);
-                }
+                float w = Mathf.Clamp01(rp.T / Game.ReapMark);
+                bool set = w >= 0.5f;  // (it follows its target for the first half)
+                V2 from = e.Disp, dir = V2.FromAngle(rp.A);
+                ZnWarnLine(from, from + dir * rp.Len, 15f, w * 1.6f, set, t);
+                ZnWarnSector(from + dir * rp.Len, rp.A, 1.4f, 0f, 120f, w * 1.6f - 0.6f, set, t);
             }
         }
 
@@ -137,7 +142,7 @@ namespace Arena
             }
         }
 
-        /// Under the Dual Reaper: its power, the phase change, the swing it's about to make, its shield in a hole.
+        /// Under the Dual Reaper: its power, the phase change, its shield in a hole.
         void DrawDualUnderlay(Enemy e, V2 pos, float r, float t)
         {
             var R = game.Reapers;
@@ -149,9 +154,6 @@ namespace Arena
                 DrawReaperShiftOn(e, pos, r, t);  // ReaperShiftLook.cs
                 return;
             }
-            if (R.Turn == ReaperTurn.Chase && !R.Trapped && R.Leap <= 0f && R.SwingT <= Game.SwingWarn)
-                for (int side = -1; side <= 1; side += 2)  // both scythes, flashing just before they swing
-                    Arc(pos, 140f, 4f, new Rgba(1f, 1f, 1f, 0.85f), 16, R.Heading + side * MathX.Pi / 2f - 1.05f, 2.1f);
             if (R.Trapped && R.ShieldFrac > 0f)
             {
                 Circle(pos, r + 18f, new Rgba(0.8f, 0.86f, 1f, 0.15f), 40);

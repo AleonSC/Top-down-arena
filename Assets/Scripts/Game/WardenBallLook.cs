@@ -178,7 +178,7 @@ namespace Arena
             {
                 float warn = Mathf.Clamp01(k.Age / Game.IronLand), down = Mathf.Clamp01(1f - k.Z / IronDrop);
                 Circle(k.Pos, r * (0.9f + 0.9f * warn), SkShade.WithAlpha(0.15f + 0.4f * down), 32);
-                Arc(k.Pos, r + 9f + 34f * (1f - warn), 3f, SkRed.WithAlpha(0.4f + 0.55f * warn), 40);
+                ZnWarnDisc(k.Pos, r + 9f, warn, k.Age >= Game.IronLock && ZnLate(warn), t);
                 if (k.Age < Game.IronLand - Game.IronFall)
                     return;
             }

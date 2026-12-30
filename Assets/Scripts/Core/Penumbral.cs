@@ -144,7 +144,7 @@ namespace Arena
                 {
                     e.Phase = 1;
                     e.PhaseT = NovaFuse;
-                    BroadcastFx(FxKind.Target, e.Pos, e.Def.Color, NovaBlastR, NovaFuse, Sfx.BossCharge);
+                    BroadcastSound(Sfx.BossCharge);  // (its blast's circle goes along with it: Game/ZoneLook.cs, from the Phase)
                 }
                 return;
             }

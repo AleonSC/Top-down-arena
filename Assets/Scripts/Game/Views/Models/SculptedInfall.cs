@@ -287,7 +287,7 @@ namespace Arena
             MsBlob(0f, 0f, 20f, R, R, R, InfVoid);
         }
 
-        /// On the floor: a well's pull drawn in, an Orbiter's circle, where a Lens bends shots, how far a White Dwarf's pulse will reach.
+        /// On the floor: a well's pull drawn in, an Orbiter's circle, where a Lens bends shots (a White Dwarf's pulse: DrawFoeZone, ZoneLook.cs).
         void MsInfallTells(Enemy e, V2 pos, float r, float t)
         {
             switch (e.Type)
@@ -302,13 +302,6 @@ namespace Arena
                     break;
                 case EnemyType.Orbiter: Arc(pos, Game.OrbiterOrbit, 1f, InfViolet.WithAlpha(0.18f), 28); break;
                 case EnemyType.Lens: Arc(pos, Game.LensRange + r, 1.2f, InfCyan.WithAlpha(0.16f), 24, e.Facing - Game.LensArc, Game.LensArc * 2f); break;
-                case EnemyType.WhiteDwarf:
-                    if (e.Phase == 1)
-                    {
-                        float flash = Mathf.Clamp01(e.SeenT / Game.WhiteFlash);
-                        Arc(pos, Game.WhitePushRange * flash, 1.5f, Rgba.White.WithAlpha(0.25f + 0.4f * flash), 40);
-                    }
-                    break;
                 case EnemyType.Implosion:
                     for (int k = 0; k < 3; k++)
                     {

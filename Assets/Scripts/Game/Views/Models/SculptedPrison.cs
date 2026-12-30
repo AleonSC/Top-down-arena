@@ -435,7 +435,7 @@ namespace Arena
                 MsConvictHead(V3(2.4f + lean, 0f, 39.6f + b), 5.8f, 0.1f, ShivRed);
         }
 
-        /// On the floor: a rallied Rioter's amber ring, the line of a bottle about to fly; a Security Guard's spent brass, a Turnkey's work.
+        /// On the floor: a rallied Rioter's amber ring (a bottle's way: DrawFoeZone); a Security Guard's spent brass, a Turnkey's work.
         void MsPrisonTells(Enemy e, V2 pos, float r, float t)
         {
             if (e.Type == EnemyType.SecurityGuard)
@@ -453,15 +453,6 @@ namespace Arena
                 float pulse = 0.65f + 0.35f * Mathf.Sin(t * 8f + e.Id);
                 Circle(pos, r * 1.9f, new Rgba(1f, 0.7f, 0.2f, 0.12f * pulse), 24);
                 Arc(pos, r * 1.9f, 2f, new Rgba(1f, 0.75f, 0.25f, 0.55f * pulse), 24, 0f, MathX.Tau);
-            }
-            if (e.Phase == 1 && Game.BottleRioter(e))
-            {
-                V2 f = V2.FromAngle(e.Facing), land = pos + f * (Game.BottleSpeed * Game.BottleLife);
-                float on = 0.75f + 0.25f * Mathf.Sin(t * 26f + e.Id);
-                Line(pos, land, 8f, BottleTell.WithAlpha(0.14f * on));
-                DashedLine(pos + f * r, land, 2.5f, BottleTell.WithAlpha(0.95f * on));
-                Arc(land, 13f, 2.5f, BottleTell.WithAlpha(0.9f * on), 24, 0f, MathX.Tau);
-                Circle(land, 13f, BottleTell.WithAlpha(0.18f * on), 24);
             }
         }
     }

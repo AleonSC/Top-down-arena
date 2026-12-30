@@ -278,7 +278,7 @@ namespace Arena
             m3Bias = 0f;
         }
 
-        /// On the floor: a Moonward's moon's circle; how far a lit Nova will reach, its fuse running down.
+        /// On the floor: a Moonward's moon's circle; a lit Nova's fuse running down (how far it will reach: DrawFoeZone, ZoneLook.cs).
         void MsPenumbralTells(Enemy e, V2 pos, float r, float t)
         {
             if (e.Type == EnemyType.Moonward)
@@ -290,7 +290,6 @@ namespace Arena
             if (e.Phase != 1)
                 return;
             float hot = Mathf.Clamp01(e.SeenT / Game.NovaFuse);
-            Arc(pos, Game.NovaBlastR, 1.5f, PenRed.WithAlpha(0.15f + 0.35f * hot), 48);
             IndClock(pos, r * (1f + 0.5f * hot) + 7f, 2.5f, (hot > 0.7f ? PenRed : PenGold).WithAlpha(0.95f), 1f - hot, 24);
         }
     }

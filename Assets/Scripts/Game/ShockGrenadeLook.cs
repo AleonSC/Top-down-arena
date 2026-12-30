@@ -80,7 +80,7 @@ namespace Arena
 
         void TeslaMarker(V2 c, float R, float k, float t)
         {
-            Circle(c, R, ShockBlue.WithAlpha(0.05f + 0.05f * k), 40);
+            ZnWarnDisc(c, R, k, ZnLate(k), t, 0.85f, -1, ShockBlue);  // (ZoneLook.cs)
             float r = R * (1.35f - 0.35f * SgEase(k)), rot = t * 1.5f;
             for (int i = 0; i < 4; i++)  // four corner brackets closing in
             {

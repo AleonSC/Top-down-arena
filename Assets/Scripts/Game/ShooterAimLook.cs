@@ -4,8 +4,8 @@ using UnityEngine;
 namespace Arena
 {
     /// The shooting line every enemy that shoots straight at you shares (Docs/EnemyReadability.md section 2). While a shooter
-    /// winds up (Enemy.Winding, the beat before a volley) a slim lane in its colour fills from the muzzle out to where the
-    /// shot will go, brighter toward the far end, and closes with a cap when the shot is due (DrawAimLane): Sniper, Shard,
+    /// winds up (Enemy.Winding, the beat before a volley) a slim lane fills from the muzzle out to where the shot will go,
+    /// amber, then red when it's nearly due (DrawAimLane): Sniper, Shard,
     /// Shade, Taser Guard and Security Guard one lane along the shot, the Grunt its three-shot fan. Rings, spirals and lobs
     /// have their own (Spinner, Mortar). A shooter's Facing is the aim. Front end only.
     public partial class ArenaApp
@@ -28,34 +28,10 @@ namespace Arena
             return false;
         }
 
-        /// The lane's colour: the enemy's own, lifted toward white so it reads on the dark floor.
-        static Rgba AimTint(Enemy e) => e.Def.Color.Mix(Rgba.White, 0.45f);
-
-        /// The shared shooting line: a lane 6 px wide from `from` along `dir` for `reach`, its faint floor and edges, the
-        /// fill reaching out with the wind-up `p` (0-1, brighter toward its far end), and the end cap once it's full.
+        /// The shared shooting line in the warnings' one look (ZoneLook.cs): a lane 7 px wide from `from` along `dir` for `reach`, filling with the wind-up `p` (0-1).
         /// `alpha` dims it (the Grunt's outer shots).
-        void DrawAimLane(V2 from, V2 dir, float reach, float p, Rgba c, float alpha)
-        {
-            const float hw = 3f;
-            V2 n = new V2(-dir.Y, dir.X) * hw, tip = from + dir * reach;
-            float edgeA = (0.45f + 0.5f * p) * alpha;
-            Quad(from + n, tip + n, tip - n, from - n, c.WithAlpha(0.1f * alpha));  // the floor
-            Line(from, tip, 9f, c.WithAlpha(0.06f * alpha));  // a soft glow round it
-            const int steps = 8;
-            float fill = reach * SecEase(p);
-            for (int i = 0; i < steps; i++)  // the fill, stronger toward its head
-            {
-                float a0 = (float)i / steps, a1 = (float)(i + 1) / steps;
-                V2 q0 = from + dir * (fill * a0), q1 = from + dir * (fill * a1);
-                Quad(q0 + n, q1 + n, q1 - n, q0 - n, c.WithAlpha((0.12f + 0.55f * a1) * (0.6f + 0.4f * p) * alpha));
-            }
-            Line(from + n, tip + n, 1.3f, c.WithAlpha(edgeA * 0.7f));  // the edges
-            Line(from - n, tip - n, 1.3f, c.WithAlpha(edgeA * 0.7f));
-            V2 head = from + dir * fill;
-            Line(head + n * 1.6f, head - n * 1.6f, 1.6f, c.WithAlpha(edgeA));  // the fill's front
-            if (p >= 0.98f)
-                Line(tip + n * 1.6f, tip - n * 1.6f, 2f, c.WithAlpha(edgeA));  // full: the cap
-        }
+        void DrawAimLane(V2 from, V2 dir, float reach, float p, float t, float alpha) =>
+            ZnWarnLine(from, from + dir * reach, 3.5f, SecEase(p), ZnLate(p), t, alpha);
 
         /// DrawVarietyUnder (the foreach over enemies): the aim line, while the enemy winds up to fire.
         void DrawShooterAim(Enemy e, V2 pos, float t)
@@ -74,13 +50,12 @@ namespace Arena
             if (foeQuiet)
                 return;  // (no lane in the lobby's preview: FoeShotLook.cs; its ring still reads aimSince)
             float p = MathX.Clamp01((t - since) / Game.WindUpOf(e.Type));
-            Rgba c = AimTint(e);
             V2 from = pos + V2.FromAngle(e.Facing) * e.Radius;
             if (fan <= 0f)
-                DrawAimLane(from, V2.FromAngle(e.Facing), reach - e.Radius, p, c, 1f);
+                DrawAimLane(from, V2.FromAngle(e.Facing), reach - e.Radius, p, t, 1f);
             else
                 for (int k = -1; k <= 1; k++)
-                    DrawAimLane(from, V2.FromAngle(e.Facing + k * fan), reach - e.Radius, p, c, k == 0 ? 1f : 0.6f);
+                    DrawAimLane(from, V2.FromAngle(e.Facing + k * fan), reach - e.Radius, p, t, k == 0 ? 1f : 0.6f);
         }
     }
 }

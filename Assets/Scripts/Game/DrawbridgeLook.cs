@@ -128,20 +128,9 @@ namespace Arena
             if (age < Game.BridgeSlam + 0.05f)  // the lane, marked
             {
                 float a = Mathf.Clamp01(age / 0.25f) * (age > Game.BridgeSlam - 0.15f ? Mathf.Clamp01((Game.BridgeSlam + 0.05f - age) / 0.2f) : 1f);
-                V2 c0 = BW(z, 0f, -hw), c1 = BW(z, len, -hw), c2 = BW(z, len, hw), c3 = BW(z, 0f, hw);
-                SetColor(OakTele.WithAlpha(0.07f * a));
-                Quad(c0, c1, c2, c3);
-                DashedEdge(c0, c1, OakTele.WithAlpha(0.6f * a), age);
-                DashedEdge(c1, c2, OakTele.WithAlpha(0.6f * a), age);
-                DashedEdge(c2, c3, OakTele.WithAlpha(0.6f * a), age);
-                DashedEdge(c3, c0, OakTele.WithAlpha(0.6f * a), age);
-                for (float u = 40f; u < len; u += 60f)
-                {
-                    float uu = Mathf.Repeat(u + age * 90f, len);
-                    V2 m = BW(z, uu, 0f);
-                    Line(BW(z, uu - 10f, -12f), m, 2f, OakTele.WithAlpha(0.35f * a));
-                    Line(m, BW(z, uu - 10f, 12f), 2f, OakTele.WithAlpha(0.35f * a));
-                }
+                V2 foot = BW(z, 0f, 0f);
+                float w = Mathf.Clamp01(age / Game.BridgeSlam);
+                ZnWarnLane(foot, (BW(z, len, 0f) - foot).Normalized(), len, hw, w, ZnLate(w), t, a, OakTele);  // (ZoneLook.cs)
             }
             float ts = Mathf.Clamp01(age / 0.35f), tsE = KEo(ts) * (age > cr + 0.4f ? Mathf.Clamp01(1f - (age - cr - 0.4f) / 0.4f) : 1f);
             for (int k = 0; k < 2; k++)
@@ -190,21 +179,6 @@ namespace Arena
                 KPuffs(BW(z, len, 0f), a1, 6, 91f + z.Id, z.Aim, 1.8f, 90f, 1.1f, OakDust, 18f, 0.5f);
                 for (int s2 = 0; s2 < 3; s2++)
                     KSparks(BW(z, 80f + s2 * 170f, 0f), a1, 10, s2 * 13f + 4f, 0f, MathX.Tau, 260f, 0.45f, C255(200, 160, 110), 2.2f);
-            }
-        }
-
-        void DashedEdge(V2 a, V2 b, Rgba col, float age)
-        {
-            float d = a.DistanceTo(b);
-            if (d < 1f)
-                return;
-            V2 dv = (b - a) / d;
-            float off = Mathf.Repeat(age * 30f, 14f);
-            for (float s = -off; s < d; s += 14f)  // 8 on, 6 off, marching
-            {
-                float s0 = Mathf.Max(0f, s), s1 = Mathf.Min(d, s + 8f);
-                if (s1 > s0)
-                    Line(a + dv * s0, a + dv * s1, 1.5f, col);
             }
         }
 

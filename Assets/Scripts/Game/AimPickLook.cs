@@ -91,8 +91,7 @@ namespace Arena
                     if (slam > 0f)
                     {
                         // the slam where you land: a soft fill, its edge and turning ticks, like a placed spot's ring
-                        Circle(at, slam, col.WithAlpha(0.08f + 0.04f * pulse), 64);
-                        Arc(at, slam, 2.5f, col.WithAlpha(0.85f), 64);
+                        ZnWarnDisc(at, slam, 0f, false, t, 1f, -1, col);  // (ZoneLook.cs)
                         IndWall(at, slam, 13f, col.WithAlpha(0.4f));
                         for (int k = 0; k < 4; k++)
                             Arc(at, slam + 6f, 2f, col.WithAlpha(0.7f), 6, spin + k * MathX.Tau / 4f, 0.35f);
@@ -100,10 +99,8 @@ namespace Arena
                     break;
                 default:
                     ringR = spec.Radius;
-                    Circle(at, ringR, col.WithAlpha(0.1f + 0.05f * pulse), 64);
-                    Arc(at, ringR, 2.5f, col.WithAlpha(0.85f), 64);
+                    ZnWarnDisc(at, ringR, 0f, false, t, 1f, -1, col);  // (ZoneLook.cs)
                     IndWall(at, ringR, 13f, col.WithAlpha(0.4f + 0.1f * pulse));
-                    Arc(at, ringR - 6f, 1f, col.WithAlpha(0.35f), 64, spin, MathX.Tau);
                     for (int k = 0; k < 4; k++)  // a turning tick on each quarter
                         Arc(at, ringR + 6f, 2f, col.WithAlpha(0.7f), 6, spin + k * MathX.Tau / 4f, 0.35f);
                     AimCross(at, Mathf.Min(12f, ringR * 0.5f), col.WithAlpha(0.9f));

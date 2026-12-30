@@ -78,8 +78,7 @@ namespace Arena
                 Ellipse(g + new V2(0f, 6f), 24f * (1f - 0.3f * up), 10f * (1f - 0.3f * up), new Rgba(0f, 0f, 0f, 0.35f));
                 // where it will land: a reticle closing in
                 float r = Game.RallySlam;
-                Circle(fx.Pos, r, Game.RallyColor.WithAlpha(0.05f + 0.08f * k), 36);
-                Arc(fx.Pos, r, 1.5f + 2f * k, Game.RallyColor.WithAlpha(0.3f + 0.5f * k), 48);
+                ZnWarnDisc(fx.Pos, r, k, ZnLate(k), game.AnimT, 1f, 0, Game.RallyColor);  // (ZoneLook.cs)
                 for (int i = 0; i < 4; i++)
                 {
                     float a = i * MathX.Tau / 4f + MathX.Pi / 4f + (1f - k) * 0.8f;

@@ -59,14 +59,8 @@ namespace Arena
             if (age >= Game.CcFlareT && a < 0.05f)
             {
                 float w = land - Game.CcFlareT, f = Mathf.Clamp01((age - Game.CcFlareT) / w), al = EaseOut3(Mathf.Clamp01((age - Game.CcFlareT) / 0.15f));
-                Circle(at, R, CcMark.WithAlpha((0.06f + 0.1f * f) * al), 40);
-                const int dashes = 18;
-                for (int i = 0; i < dashes; i++)
-                {
-                    float s = MathX.Tau * i / dashes + age * 0.25f;
-                    Arc(at, R, 2f, CcMark.WithAlpha(0.75f * al), 4, s, MathX.Tau / dashes * 0.55f);
-                }
-                Arc(at, Mathf.Lerp(R, core, f * f), 1.5f, CcMark.WithAlpha(0.9f * al), 40);
+                ZnWarnDisc(at, R, f, ZnLate(f), age, al, -1, CcMark);  // (ZoneLook.cs)
+                Arc(at, core, 1.5f, CcMark.WithAlpha(0.9f * al), 40);
                 IndClock(at, core * 0.42f, 3f, Rgba.White.WithAlpha(0.85f * al), f, 24);
                 for (int i = 0; i < 4; i++)
                 {
