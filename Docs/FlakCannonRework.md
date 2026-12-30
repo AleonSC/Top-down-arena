@@ -1,6 +1,6 @@
 # Flak Cannon rework
 
-**Status: mockups, waiting for the owner's picks.** Nothing is built. Pick page: to come.
+**Status: mockups, waiting for the owner's picks.** Nothing is built. Pick page: https://claude.ai/artifact/YUfc71PVc7az66oTR1T3BU (picks in its `db`, collection `picks`)
 
 Clips: `Tools/Preview/flakmock.sh 1 <id> ...` (`ShotFlakMock.cs`; preview only, the game's code has nothing of it).
 
