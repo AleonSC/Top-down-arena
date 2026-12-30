@@ -528,6 +528,18 @@ static partial class Shot {
           var en = (Enemy)spawn.Invoke(gm, new object[] { EnemyType.Guard, at, 0f, 0, false });
           en.SpawnT = 0f; en.Pos = en.Disp = at; en.Facing = (me.Pos - at).Angle; en.MawSide = (byte)(i % 2);
         }
+      } else if (Environment.GetEnvironmentVariable("GUARD") == "4") {
+        // GUARD=4: the string and the bat (GuardLook.cs), left to right: the smash following you, its way set, just landed; a Sergeant's, set and landed; the bat's lane following, then set.
+        var st = new[] { Game.SmashWinding, Game.SmashWinding, Game.SmashStuck, Game.SmashWinding, Game.SmashStuck, Game.BatWinding, Game.BatWinding };
+        var lt = new[] { 0.36f, 0.12f, Game.StuckTime - 0.16f, 0.12f, Game.StuckTime - 0.26f, 0.4f, 0.1f };
+        for (int i = 0; i < 7; i++) {
+          var at = new V2(800f + (i - 3) * 78f, 350f);
+          var en = (Enemy)spawn.Invoke(gm, new object[] { EnemyType.Guard, at, 0f, 0, false });
+          en.SpawnT = 0f; en.Pos = en.Disp = at; en.Facing = MathX.Pi / 2f; en.LarderStage = st[i]; en.LarderT = lt[i];
+          if (i == 3 || i == 4) { en.Variant = EnemyVariant.Sergeant; en.Radius = Defs.Get(EnemyType.Guard).Radius * Game.SergeantSize; }
+          if (i < 5) continue;
+          var ri = (Enemy)spawn.Invoke(gm, new object[] { EnemyType.Rioter, at + new V2(0f, Game.BatHold), 0f, 0, false }); ri.SpawnT = 0f; ri.Disp = ri.Pos = at + new V2(0f, Game.BatHold); ri.Facing = MathX.Pi / 2f; ri.Phase = 2;
+        }
       } else {
       var stages = new[] { (byte)0, Game.BatonWinding, Game.BatonActing, Game.BatonWindingBack, Game.BatonActingBack };
       var left = new[] { 0f, Game.BatonWind * 0.3f, Game.BatonFlash * 0.45f, Game.BatonWind * 0.3f, Game.BatonFlash * 0.45f };

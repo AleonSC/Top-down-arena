@@ -120,6 +120,43 @@ def swing(side):
 def ready(side): return lambda u: swung(side, 1.15, 0.45, 17, 27, side * 0.2)
 
 
-CLIPS = [('Idle', idle, 16, True), ('Run', run, 16, True), ('ReadyA', ready(-1), 2, False), ('ReadyB', ready(1), 2, False), ('WindA', wind(-1), 8, False), ('SwingA', swing(-1), 9, False), ('WindB', wind(1), 8, False), ('SwingB', swing(1), 9, False)]  # name, pose(0-1), frames, loops
+# --- One, two, down, and Move along (Core/GuardSwing.cs, Core/GuardBat.cs) ---
+UP2 = [(-0.6, 0.9, -0.4), (-0.6, -0.9, -0.4)]
+def P_(g, b, r=(6.4, -12.6, 18), rb=(0.4, 0.3, 0.85), e=UP2, lean=0.1, yaw=0.0, root=(0, 0, -1), feet=((3, 0.8, 0, 0), (-3, -0.8, 0, 0.1)), head=(0.02, 0, 0), hips=(0.04, 0, 0), roll=0.0):
+    return dict(root=root, hands=[g, r], bars=[b, rb], elbows=list(e), feet=[tuple(f) for f in feet], lean=lean, yaw=yaw, head=head, hips=hips, roll=roll)
+def two(g, b, gap=7.0, **k):
+    """Both hands on the stick, the right one `gap` nearer its butt."""
+    d = unit(V(*b)); r = V(*g) - d * gap; return P_(g, b, tuple(r), b, **k)
+def flat(p):
+    p = {**dict(hips=(0, 0, 0), yaw=0.0, roll=0.0, lean=0.0, head=(0, 0, 0)), **p}; return {k: ([list(map(float, x)) for x in v] if isinstance(v, (list, tuple)) and isinstance(v[0], (list, tuple)) else (list(map(float, v)) if isinstance(v, (list, tuple)) else float(v))) for k, v in p.items()}
+def keys(*ks):
+    """(when, pose[, how: 's' smooth, 'o' fast then slow, 'i' slow then fast]) in 0-1."""
+    ks = [(k[0], flat(k[1]), k[2] if len(k) > 2 else 's') for k in ks]
+    def f(u):
+        for a, b in zip(ks, ks[1:]):
+            if u <= b[0]:
+                x = max(0.0, (u - a[0]) / (b[0] - a[0])); x = x * x * (3 - 2 * x) if b[2] == 's' else 1 - (1 - x) ** 3 if b[2] == 'o' else x * x * x; return blend(a[1], b[1], x)
+        return ks[-1][1]
+    return f
+
+WIDE = ((7, 1.6, 0, 0), (-7, -1.2, 0, 0.35))
+rest = ready(-1)(0)
+# one, two, down
+RAISED = two((-3, 3, 47), (-0.75, 0.1, 0.65), lean=-0.16, root=(-2.5, 0, 0.2), feet=((5, 1, 0, -0.1), (-5, -1, 0, 0.1)), head=(-0.06, 0, 0), e=[(0.2, 1, 0.2), (0.2, -1, 0.2)])
+COCKED = two((-5, 3, 49), (-0.95, 0.1, 0.3), lean=-0.24, root=(-3.5, 0, 0.8), feet=((5, 1, 3, -0.2), (-5, -1, 0, 0.3)), head=(-0.08, 0, 0), e=[(0.2, 1, 0.2), (0.2, -1, 0.2)])
+DOWN = two((23, 1, 12), (0.95, 0, -0.3), lean=0.72, root=(4, 0, -5), feet=WIDE, head=(0.25, 0, 0), hips=(0.3, 0, 0))
+TUG = two((21, 1, 14), (0.95, 0, -0.26), lean=0.5, root=(0, 0, -5), feet=WIDE, head=(0.1, 0, 0), hips=(0.2, 0, 0))
+OUT = two((10, 4, 30), (0.7, 0.1, 0.7), lean=-0.12, root=(-4, 0, -1), feet=((3, 1, 0, 0), (-5, -1, 0, 0)), head=(0, 0, 0))
+# the batter
+BAT0 = two((3, -9, 35), (-0.35, -0.25, 0.9), gap=6, lean=0.08, yaw=-0.75, root=(-3, 0, -2.4), feet=((3, 1, 0, 0), (-5, -1, 0, 0)), hips=(0.02, -0.35, 0), e=[(0.4, 0.8, 0.1), (-0.5, -1, 0.2)], head=(0.03, 0.05, 0))
+BAT1 = two((0, -11, 37), (-0.7, -0.3, 0.65), gap=6, lean=0.02, yaw=-0.95, root=(-5, 0, -2), feet=((6, 1, 4, -0.1), (-5, -1, 0, 0)), hips=(0, -0.5, 0), e=[(0.4, 0.8, 0.1), (-0.5, -1, 0.2)], head=(0.03, 0.05, 0))
+BATM = two((21, 0, 25), (0.95, 0.15, 0.02), gap=6, lean=0.3, yaw=0.1, root=(4, 0, -4), feet=((9, 1, 0, 0), (-7, -1, 0, 0.5)), hips=(0.1, 0.1, 0))
+BATE = two((3, 13, 36), (-0.75, 0.45, 0.45), gap=6, lean=0.06, yaw=0.85, root=(3, 0, -2.6), feet=((9, 1, 0, 0), (-7, -1, 0, 0.7)), hips=(0.02, 0.4, 0))
+
+
+CLIPS = [('Idle', idle, 16, True), ('Run', run, 16, True), ('ReadyA', ready(-1), 2, False), ('ReadyB', ready(1), 2, False), ('WindA', wind(-1), 8, False), ('SwingA', swing(-1), 9, False), ('WindB', wind(1), 8, False), ('SwingB', swing(1), 9, False),
+    ('Raise', keys((0, rest), (0.6, RAISED), (1, COCKED)), 14, False), ('Smash', keys((0, COCKED), (1, DOWN, 'i')), 6, False),
+    ('Stuck', keys((0, DOWN), (0.12, with_(DOWN, root=(3, 0, -4.4))), (0.3, TUG), (0.4, DOWN), (0.58, TUG), (0.68, DOWN), (0.88, TUG, 'o'), (1, OUT, 'o')), 30, False),
+    ('BatWind', keys((0, rest), (0.45, BAT0), (0.8, BAT0), (1, BAT1)), 18, False), ('Bat', keys((0, BAT1), (0.4, BATM, 'i'), (1, BATE, 'o')), 10, False)]  # name, pose(0-1), frames, loops
 
 if __name__ == '__main__': make('Guard', BONES, build, CLIPS, pose)

@@ -508,6 +508,7 @@ namespace Arena
             SmDraw(glow);  // (the Summoner's: SummonerMoves.cs)
             HmDraw(glow);  // (the Hemomancer's hands: HemoMoves.cs)
             CmDraw(glow);  // (an Elementalist's hands: SpellMoves.cs)
+            GuDraw(glow);  // (the Guard's smash and bat: GuardLook.cs)
             foreach (var p in game.Players.Values)
             {
                 var b = BearHas(p) || KmOn(p) ? null : KtOf(p);  // (KmTrails: KnightMoves.cs)

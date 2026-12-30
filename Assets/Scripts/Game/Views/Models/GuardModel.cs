@@ -4,12 +4,44 @@ namespace Arena
 {
     /// The Guard in the 3D view, and its Sergeant: khaki, a tie, a peaked cap and a side-handled nightstick, modelled, rigged and animated in
     /// Blender (Tools/Blender/Guard.blend; FigureMesh.cs draws it). Here: which clip it is in and its colours. Its stick points where
-    /// GuardBatonAngle (WardenLook.cs) says all through a swing, as its arc on the floor does.
+    /// GuardBatonAngle (GuardLook.cs) says all through a swing, as its zone on the floor does.
     public partial class ArenaApp
     {
         public static bool PrisonBlender = true;  // (false: the officers, Turnkey, Rioter and Shiv built in code, as before: the preview's PRISONOLD=1)
         static readonly Rgba OfficerHair = new Rgba(0.24f, 0.15f, 0.1f);
         static readonly Vector3 GuardTip = new Vector3(30.5f, 45.9f, -4f);  // the end of its stick, at rest
+
+        /// The clip its attack is in, how far through it (0-1), and how fast it eases into it.
+        static string GuClip(Enemy e, float swing, float wind, out float at, out float rate)
+        {
+            bool first = Game.BatonSide(e) > 0f;
+            rate = 34f;
+            switch (e.LarderStage)
+            {
+                case Game.SmashWinding:
+                    const float Up = 1f - Game.SmashFall / Game.SmashWind;
+                    float w = Game.SmashWindT(e);
+                    bool falls = w > Up;
+                    at = falls ? (w - Up) / (1f - Up) : w / Up;
+                    rate = falls ? 90f : 26f;
+                    return falls ? "Smash" : "Raise";
+                case Game.SmashStuck:
+                    at = Game.SmashAge(e) / Game.StuckTime;
+                    rate = at < 0.12f ? 90f : 34f;
+                    return "Stuck";
+                case Game.BatWinding:
+                    at = Game.BatWindT(e);
+                    return "BatWind";
+                case Game.BatThrough:
+                    at = Game.BatSwingT(e);
+                    rate = 90f;
+                    return "Bat";
+            }
+            bool hit = swing >= 0f;
+            at = hit ? swing : wind;
+            rate = hit ? 90f : 34f;
+            return hit ? first ? "SwingA" : "SwingB" : first ? "WindA" : "WindB";
+        }
 
         void MsGuard(Enemy e, Rgba col, float t)
         {
@@ -24,14 +56,12 @@ namespace Arena
             FigurePose(m, "Idle", t * 0.3f + e.Id * 0.37f);
             FigurePose(m, "Run", step.Way / 64f, going);
             if (idle)
-                FigurePose(m, GuardNextSide(e) > 0f ? "ReadyA" : "ReadyB", 0f, GuardReady(e), "spine");
+                FigurePose(m, "ReadyA", 0f, GuardReady(e), "spine");
             else
             {
-                bool first = Game.BatonSide(e) > 0f, hit = swing >= 0f;
-                string clip = hit ? first ? "SwingA" : "SwingB" : first ? "WindA" : "WindB";
-                FigurePose(m, clip, hit ? swing : wind, 1f - 0.8f * going);  // (planted; or its legs run on)
-                FigurePose(m, clip, hit ? swing : wind, 1f, "spine");
-                rate = hit ? 90f : 34f;
+                string clip = GuClip(e, swing, wind, out float at, out rate);
+                FigurePose(m, clip, at, 1f - 0.8f * going);  // (planted; or its legs run on)
+                FigurePose(m, clip, at, 1f, "spine");
             }
             FigureEase(step, t, rate);
 
@@ -64,6 +94,7 @@ namespace Arena
                 FigureCol(m, "Chevron", gold, 2f);
             FigureCol(m, "Stick", GuardBaton.Mix(MsNavy, 0.3f), 0.4f);
             FigureDraw(m);
+            wind = Mathf.Max(wind, Mathf.Max(Game.SmashWindT(e), Game.BatWindT(e)));
             if (wind > 0f && swing < 0f)  // the end of it lit as it's drawn back
             {
                 Vector3 tip = FigureSpot(m, "fistL", GuardTip);

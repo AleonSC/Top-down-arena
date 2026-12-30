@@ -35,7 +35,7 @@ Graviton e418beca78d6c2b8 at (613,188) phase 0 hp 0 shots 0
 GravityWell 25ce1453ec910d8a at (485,439) phase 0 hp 0 shots 0
 Grounder 44e3e2e1a312ddd5 at (610,450) phase 10 hp 0 shots 28
 Grunt 40e11258f9cd4caf at (833,182) phase 0 hp 168 shots 12
-Guard cf3d792a9e5b5402 at (800,450) phase 0 hp 423 shots 0
+Guard 6c72bcec2e05f7de at (665,450) phase 0 hp 1368 shots 0
 Gulper b19e7f11c6fddbfb at (617,450) phase 0 hp 381 shots 0
 Gutworm cf314d9cf4a8a8b3 at (800,450) phase 0 hp 180 shots 16
 Harlequin 9ebced8624301a3d at (800,329) phase 0 hp 1050 shots 20

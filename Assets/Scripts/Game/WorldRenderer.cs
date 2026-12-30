@@ -337,7 +337,7 @@ namespace Arena
             DrawColossusFloor(t);  // the Colossus's rings, shadows, fissures, plates and pillars (ColossusLook.cs)
             DrawQuarryFloor(t);    // Stompers' rings (QuarryLook.cs)
             DrawLarderFloor(t);    // the Butcher's chop, the Gulper's cone (LarderLook.cs)
-            DrawGuardFloor(t);     // the Guard's swing arc (WardenLook.cs)
+            DrawGuardFloor(t);     // the Guard's zones: its swings, smash and bat (GuardLook.cs)
             DrawThugFloor(t);      // the Thug's punch wedge (PrisonLook.cs)
             DrawEclipseFloor(t);   // the Eclipse's shadow, sunspots, flares, rings and echoes (EclipseLook.cs)
             DrawVarietyFloor(t);   // the factions' beams and lines, aim lanes (VarietyLook.cs)
