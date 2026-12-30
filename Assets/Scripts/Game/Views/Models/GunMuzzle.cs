@@ -158,6 +158,7 @@ namespace Arena
                 return false;
             V2 from = b.Pos - b.Vel * Mathf.Max(0f, age), tip;
             bool atTip = false;
+            float ease = GunEase;
             var whose = default(EnemyType);
             if (b.Owner <= 0)
             {
@@ -172,7 +173,14 @@ namespace Arena
                 if (!game.Players.TryGetValue(b.Owner, out p) || p.Weapon == null || !LeavesGun(p.Weapon.Id, b.Kind) || ShotBounced(p, b, from))
                     return false;
                 V2 f = V2.FromAngle(p.Aim), d = from - p.Pos;
-                if (b.Vel.Dot(f) <= 0f || !GunTipOf(p, TwoGuns(p.Weapon.Id) && f.X * d.Y - f.Y * d.X < 0f ? 0 : 1, out tip, out z) || tip.DistanceTo(from) > GunTipReach)
+                bool air = p.Weapon.Id == WeaponId.TwinPistols && Game.TpFromAir(b);  // (from the gun in the air: PistolMoves.cs)
+                if (air)
+                {
+                    if (!In3D || !PmTossTip(p, out tip, out z))
+                        return false;
+                    ease = 70f;
+                }
+                else if (b.Vel.Dot(f) <= 0f || !GunTipOf(p, TwoGuns(p.Weapon.Id) && f.X * d.Y - f.Y * d.X < 0f ? 0 : 1, out tip, out z) || tip.DistanceTo(from) > GunTipReach)
                     return false;
                 atTip = StartsAtTip(p.Weapon.Id);
             }
@@ -186,7 +194,7 @@ namespace Arena
                     gunShots.Remove(id);
             }
             V2 off = tip - (atTip ? b.Pos : from);
-            g = new GunShotSeen { Tip = tip, Off = off, Z = z, Ease = (GunEase + off.Length) / speed, Born = atTip ? age : 0f, Foe = whose };
+            g = new GunShotSeen { Tip = tip, Off = off, Z = z, Ease = (ease + off.Length) / speed, Born = atTip ? age : 0f, Foe = whose };
             gunShots[b.Id] = g;
             return true;
         }

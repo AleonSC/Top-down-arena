@@ -11,7 +11,7 @@ Status: **built** (Dec 2026), as the owner picked on [Soldier animations](https:
 | Moving while shooting | Glide: short, low, quick steps (`WalkMotion.Glide`), whatever the gun |
 | Recoil | Heavy: the muzzle climbs, the shoulder goes back, the knees give, each gun by its own weight (`SdHard`) |
 | Revolver | The duellist: side on, one straight arm, the other hand behind |
-| Twin Pistols | Standing by: low at the hips, now and then a twirl. Running: the arms pump. Shooting: the arm that fired is thrown back and up while the other punches out, the shoulders rolling. Laser Sights: both arms out, kicking together. After a fight: both twirled as they come down. Dodging: tucked to the chest |
+| Twin Pistols | Standing by: low at the hips, now and then a twirl. Running: the arms pump. Shooting: Juggler, one arm shooting, the other throwing its gun up and catching it, feet and shoulders turning with it (`PistolMoves.cs`). Downpour: the whole body over and round, down on bent knees. After a fight: both twirled as they come down. Dodging: tucked to the chest |
 | Twin Rifle | Its own moves, a fist on each control grip: One-Two and Blowback (`TwinRifleMoves.cs`, `Docs/TwinRifleRework.md`) |
 | Riot Repeater | Its own moves: Lever Action, the gun spun round its lever, and Beanbag (`RiotMoves.cs`, `Docs/RiotRepeaterRework.md`) |
 | Double Barrel | Its own moves: the kick, the reload flicked shut with one hand, Both Barrels (`DoubleBarrelMoves.cs`, `Docs/DoubleBarrelRework.md`) |

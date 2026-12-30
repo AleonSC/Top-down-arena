@@ -146,7 +146,8 @@ namespace Arena
                     GlowDisc(b.Pos, 9f, c, 0.55f * DbPelletFade(b));  // (dims as the pellet's damage falls off)
                     return;
                 case WeaponId.TwinPistols:
-                    GlowDisc(b.Pos, 11f, b.Radius >= 4.5f ? Game.TpLaserColor : TpGold, 0.6f);  // (TwinPistolsLook.cs)
+                    if (!Ef3D)  // (3D: PmRound, PistolMoves.cs)
+                        GlowDisc(b.Pos, 11f, TpGold, 0.6f);  // (TwinPistolsLook.cs)
                     return;
                 case WeaponId.Scattergun:
                     GlowDisc(b.Pos, 7f, c, 0.6f);  // flechettes: a pin of light each, not a blob
@@ -195,7 +196,8 @@ namespace Arena
                     return true;
                 }
                 case WeaponId.TwinPistols:
-                    DrawTpShot(b, c);  // TwinPistolsLook.cs
+                    if (!Ef3D)  // (3D: PmRound, PistolMoves.cs)
+                        DrawTpShot(b);  // TwinPistolsLook.cs
                     return true;
                 case WeaponId.GrenadeLauncher:
                     DrawGlGrenade(b, t);  // on its arc over its shadow (GrenadeLauncherLook.cs)

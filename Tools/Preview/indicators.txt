@@ -12,7 +12,7 @@ arclock|show|ArcLightning|0.2|2|60,0|DrawT=0.6;ArcTags=3
 railgun|show|Railgun|0.2|1.8|90,0|DrawT=0.6;RailHeat=70
 repulsion|show|RepulsionCannon|0.3|1.8|90,0|RepelMeter=80;RepelPull=1
 revolver|show|Revolver|0.2|3|0,10|RevStep=1;RevCharge=3;RevCocked=0;RevWhipCd=2;RevFanReload=1
-twinpistols|show|TwinPistols|0.2|2.4|30,0|TpLaserT=3
+twinpistols|show|TwinPistols|0.2|2.4|30,0|TpCd=4
 rapier|show|Rapier|0.2|2.6|10,0|RapierTempo=4;RapierGraceLeft=160;RapierGuard=1;RapierCharge=140
 staff|show|Quarterstaff|0.2|2.6|0,0|Radiance=70
 twinrifle|show|TwinRifle|0.2|2.6|0,0|TwinBlasts=1;TwinCharge=8;TwinReload=0.8

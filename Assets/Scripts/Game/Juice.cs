@@ -290,6 +290,7 @@ namespace Arena
             ammoSeen.Clear(); oaStates.Clear(); tgStates.Clear(); rrStates.Clear(); dqStates.Clear();  // OutOfAmmoLook.cs, TwinRifleMoves.cs, RiotMoves.cs, DoubleBarrelMoves.cs
             ClearScatterLooks();  // ScatterMoves.cs
             ClearNadeMoves();  // NadeMoves.cs
+            ClearPistolMoves();  // PistolMoves.cs
             ClearFlakLooks();  // FlakMoves.cs
             ClearSmgLooks();  // SmgMoves.cs
             ohTop.Clear();  // OverheadStack.cs
@@ -537,6 +538,7 @@ namespace Arena
             UpdateTankGunLooks();  // TankGunLooks.cs: a pumped Scattergun's shell dropping out
             UpdateGrenadeLauncherLooks(dt);  // GrenadeLauncherLook.cs: shots, the reload, trails, the smoke
             UpdateNadeMoves();  // Views/Models/NadeMoves.cs: Danger Close's rounds going up
+            UpdatePistolMoves();  // Views/Models/PistolMoves.cs: Juggler's turn, Downpour
             UpdateTankAltLooks(dt);  // TankAltFx.cs: the Tank Soldier's Alt fires
             UpdateDpsGunLooks(dt);  // DpsGunLooks.cs: the SMG's barrels turning, a fired Railgun's steam
             UpdateOrbs();        // Ambience.cs: orb trails, pickup pulses
@@ -857,7 +859,7 @@ namespace Arena
                 Player owner = null;
                 float cool;
                 MnShot(b);  // (a Hydra's head spits it: Views/Models/MinionMoves.cs)
-                bool fromGun = b.Owner > 0 && game.Players.TryGetValue(b.Owner, out owner) && b.Pos.DistanceTo(owner.Pos) < owner.Def.BodyR + 40f + (Game.IsTwinRifle(owner.Weapon.Id) ? Game.TwinMuzzleOut + 30f : 0f);  // (the Twin Rifle's rounds start out at its wide-held muzzles, 30 px to each side)
+                bool fromGun = b.Owner > 0 && game.Players.TryGetValue(b.Owner, out owner) && b.Pos.DistanceTo(owner.Pos) < owner.Def.BodyR + 40f + (Game.IsTwinRifle(owner.Weapon.Id) || owner.Weapon.Id == WeaponId.TwinPistols ? Game.TwinMuzzleOut + 30f : 0f);  // (the Twin Rifle's rounds start out at its wide-held muzzles, 30 px to each side)
                 s.Bounced = owner != null && ShotBounced(owner, b, b.Pos - b.Vel * Mathf.Max(0f, b.Life0 - b.Life));
                 fromGun = fromGun && !s.Bounced;
                 if (fromGun)
@@ -879,7 +881,7 @@ namespace Arena
                     OnFocusArrow(owner, b);  // the gold ring, wind crescents and FOCUS! (BowFocusLook.cs)
                 else if (fromGun && b.Kind == Defs.ScatterArrow)
                     OnScatterArrow(owner, b);  // Scatter's fan of light (BowFocusLook.cs)
-                if (fromGun && b.Kind != Defs.GaleShot && !(owner.Weapon.Id == WeaponId.Scattergun && b.Kind == Defs.TankShot || owner.Weapon.Id == WeaponId.FlakCannon && b.Kind == Defs.SkipShell || owner.Weapon.Id == WeaponId.RiotRepeater && LeavesGun(WeaponId.RiotRepeater, b.Kind) || owner.Weapon.Id == WeaponId.GrenadeLauncher || owner.Weapon.Id == WeaponId.Revolver && b.Kind == Defs.HealerShot) && (!muzzleT.TryGetValue(b.Owner, out cool) || cool <= juiceClock))  // (a Gale Gun blows, it doesn't flash; the Tank Soldier's guns and the Revolver have none, TankGunLooks.cs)
+                if (fromGun && b.Kind != Defs.GaleShot && !(In3D && owner.Weapon.Id == WeaponId.TwinPistols || owner.Weapon.Id == WeaponId.Scattergun && b.Kind == Defs.TankShot || owner.Weapon.Id == WeaponId.FlakCannon && b.Kind == Defs.SkipShell || owner.Weapon.Id == WeaponId.RiotRepeater && LeavesGun(WeaponId.RiotRepeater, b.Kind) || owner.Weapon.Id == WeaponId.GrenadeLauncher || owner.Weapon.Id == WeaponId.Revolver && b.Kind == Defs.HealerShot) && (!muzzleT.TryGetValue(b.Owner, out cool) || cool <= juiceClock))  // (a Gale Gun blows, it doesn't flash; the Tank Soldier's guns and the Revolver have none, TankGunLooks.cs)
                 {
                     muzzleT[b.Owner] = juiceClock + 0.05f;
                     V2 muzzle = ShotMuzzle(b);

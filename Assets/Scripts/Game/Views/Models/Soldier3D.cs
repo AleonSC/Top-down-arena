@@ -52,6 +52,8 @@ namespace Arena
                 return OaSoldier(p, r, t, col);  // (its whole body: AmmoMoves.cs)
             if (id == WeaponId.TwinRifle && TgOn(p))
                 return TgSoldier(p, r, t, col);  // (TwinRifleMoves.cs)
+            if (id == WeaponId.TwinPistols && PmPouring(p))
+                return PmSoldier(p, r, t, col);  // (Downpour: PistolMoves.cs)
             if (id == WeaponId.RiotRepeater && RrOn(p))
                 return RrSoldier(p, r, t, col);  // (RiotMoves.cs)
             if (id == WeaponId.FlakCannon && FkOn(p))
@@ -78,7 +80,7 @@ namespace Arena
             if (id == WeaponId.Revolver) GunLook(p, out rvKick, out rvSpin);
             float rhx = 14f, rhy = 11f, lhx = 14f, lhy = -11f, twist = 0f, climbR = 0f, climbL = 0f;
             if (id == WeaponId.TwinRifle) TwinSpreadPose(p, wk, ref rhx, ref rhy, ref lhx, ref lhy, out twist, out climbR, out climbL);
-            else if (id == WeaponId.TwinPistols) TpHandPose(p, wk, ref rhx, ref rhy, ref lhx, ref lhy, out twist);
+            else if (id == WeaponId.TwinPistols) TpHandPose(p, wk, ref rhx, ref rhy, ref lhx, ref lhy);
             float headR = 0f, headL = 0f;
             if (id == WeaponId.TwinRifleAuto) TwinAutoPose(p, ref rhx, ref rhy, ref lhx, ref lhy, out headR, out headL);
             else if (ammo) AmmoGunPose(p, ref rhx, ref rhy, ref lhx, ref lhy, out headR, out headL);
@@ -130,7 +132,7 @@ namespace Arena
                 onGun = true; bow = ammo = mech = false;
             }
             Vector3 gunR = rh, gunL = lh;
-            bool sd = SdTick(p, id, role, t, twist, out SdPose aimed);  // (SoldierPose3D.cs)
+            bool sd = SdTick(p, id, role, t, out SdPose aimed);  // (SoldierPose3D.cs)
             if (sd && !mech)
             {
                 rh = gunR = sdPose.R / SdK;
@@ -138,7 +140,7 @@ namespace Arena
                 tilt = 0f;
             }
             S3MarkTips(p, id, sd && !mech ? aimed.R / SdK : gunR, sd && !mech ? aimed.L / SdK : gunL, twist, climbR, climbL, headR, headL);
-            if (sd && scClip)  // (Skeet's and Danger Close's point up, Stitch's climbs: ScatterMoves.cs, NadeMoves.cs, SmgMoves.cs)
+            if (sd && scClip && id != WeaponId.TwinPistols)  // (Skeet's and Danger Close's point up, Stitch's climbs: ScatterMoves.cs, NadeMoves.cs, SmgMoves.cs)
             {
                 SdFrame(aimed.R / SdK, aimed.Yaw, aimed.Pitch); MarkGunTip(p, 1, M3W(id == WeaponId.BurstSmg ? G(19f, 0f, 2.2f) : G(24f, 0f, 2.6f)));
                 if (id == WeaponId.Scattergun)

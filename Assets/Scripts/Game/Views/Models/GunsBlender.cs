@@ -38,9 +38,9 @@ namespace Arena
                     break;
                 }
                 case WeaponId.TwinPistols:
-                    if (sdGun) SdFrame(rh, sdPose.Yaw, sdPose.Pitch + sdSpinR);
+                    if (pmToss == 1) SdFrame(pmAt / SdK, pmYaw, PmTilt); else if (sdGun) SdFrame(rh, sdPose.Yaw, sdPose.Pitch + sdSpinR);  // (one in the air: PistolMoves.cs)
                     GnPut("Pistol");
-                    if (sdAway > 0.4f) SdFrame(new Vector3(0.5f, -8.6f, 14.5f), 0f, -1.35f); else if (sdGun) SdFrame(lh, sdPose.YawL, sdPose.PitchL + sdSpinL); else S3Frame(lh, yawL);  // (put away on its hip: TwinPistols3D.cs)
+                    if (pmToss == 0) SdFrame(pmAt / SdK, pmYaw, PmTilt); else if (sdAway > 0.4f) SdFrame(new Vector3(0.5f, -8.6f, 14.5f), 0f, -1.35f); else if (sdGun) SdFrame(lh, sdPose.YawL, sdPose.PitchL + sdSpinL); else S3Frame(lh, yawL);  // (put away on its hip: TwinPistols3D.cs)
                     GnPut("Pistol");
                     break;
                 case WeaponId.MendersBow:

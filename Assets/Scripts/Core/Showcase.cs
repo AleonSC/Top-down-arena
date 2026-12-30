@@ -156,6 +156,8 @@ namespace Arena
                 Distance = Me.Weapon.Melee ? reach * 0.75f : Math.Min(reach * 0.8f, Math.Max(200f, Math.Min(320f, reach * 0.55f)));
                 if (AltFire && ShowcaseAlt.Near(Me.Weapon.Id) > 0f)
                     Distance = ShowcaseAlt.Near(Me.Weapon.Id);
+                else if (Me.Weapon.Id == WeaponId.TwinPistols)
+                    Distance = Game.TpTossReach * 0.85f;  // (close enough for the one in the air to shoot them)
                 Game.ShowcaseDummies(Home, Distance);
                 Extent = shown == AbilityId.Titan ? Math.Max(Distance, 340f)  // zoomed out for a 140 px titan
                     : shown == AbilityId.BonePhalanx ? Math.Max(Distance, Game.PhalanxAhead + Game.PhalanxMarch + 40f) : Distance;  // and for the whole march

@@ -171,11 +171,8 @@ namespace Arena
                 DrawAimLine(game.Me, cursor, t);
             if (game.Me != null && !game.Me.Downed && game.Me.Weapon.Id == WeaponId.Revolver && game.Me.StunShots == 0)
                 DrawRevolverPips(game.Me, t);
-            foreach (var p in game.Players.Values)
-                if (p.Weapon.Id == WeaponId.TwinPistols)
-                    DrawTwinLasers(p, t);  // Laser Sights' beams (TwinPistolsLook.cs)
             if (game.Me != null && !game.Me.Downed && game.Me.Weapon.Id == WeaponId.TwinPistols)
-                DrawTwinLaserReady(game.Me);  // its key over your head
+                DrawPourReady(game.Me);  // Downpour coming back, over your head (TwinPistolsLook.cs)
             foreach (var p in game.Players.Values)
                 if (p.Weapon.Id == WeaponId.Rapier)
                 {

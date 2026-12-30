@@ -18,7 +18,7 @@ namespace Arena
             { WeaponId.BurstSmg, 58f },
             { WeaponId.TwinRifle, 73f },
             { WeaponId.Railgun, 116f },
-            { WeaponId.TwinPistols, 105f },
+            { WeaponId.TwinPistols, 87f },
             { WeaponId.DoubleBarrel, 88f },
             { WeaponId.TwinRifleAuto, 60f },
             { WeaponId.OutOfAmmo, 50f },
