@@ -389,7 +389,7 @@ class JuiceCheck {
       var tough = put(764f, 1e6f); put(1500f, 1e6f);
       Func<object> seen = () => { var d = (System.Collections.IDictionary)get("seenEnemies"); return d.Contains(tough.Id) ? d[tough.Id] : null; };
       Func<V2> tip = () => seen() == null ? V2.Zero : (V2)seen().GetType().GetField("Tip").GetValue(seen());
-      int heldFrames = 0; float most = 0f; bool same = true; List<float> last3 = null;
+      int heldFrames = 0, held3 = 0; float most = 0f; bool same = true; List<float> last3 = null;
       Action<int> swing = n => { for (int i = 0; i < n; i++) {
           pl.InvulnT = 0f; pl.Hp = pl.MaxHp; tough.FireT = 99f;
           bool holds = (float)get("holdT") > 1f / 60f + 1e-4f;
@@ -412,6 +412,29 @@ class JuiceCheck {
       for (int i = 0; i < 60; i++) { swing(1); flew = Math.Max(flew, flying.Count); }
       Check(flew == 0 && !g.Enemies.ContainsKey(tough.Id), "3D: with Reduced effects it breaks where it stood");
       set("fxReduced", false);
+
+      // The reworked weapons' feel (ClipFeel.cs): each one's Fire moves the camera as far as its clip's lightest and heaviest blow, and a held picture goes on rattling.
+      {
+        int shakeWas = (int)get("fxShake"); set("fxShake", 1); var keepW = pl.Weapon; int combo = pl.Combo;
+        var least = new Dictionary<WeaponId, float> { { WeaponId.BulwarkBarrier, 6f }, { WeaponId.DoubleBarrel, 3.5f }, { WeaponId.Kusarigama, 7f }, { WeaponId.OutOfAmmo, 6f }, { WeaponId.RiotRepeater, 1.5f }, { WeaponId.Scattergun, 12f }, { WeaponId.TwinRifle, 1f } };
+        var frames = new Dictionary<WeaponId, int> { { WeaponId.BulwarkBarrier, 90 }, { WeaponId.DoubleBarrel, 14 }, { WeaponId.Kusarigama, 110 }, { WeaponId.OutOfAmmo, 100 }, { WeaponId.RiotRepeater, 30 }, { WeaponId.Scattergun, 100 }, { WeaponId.TwinRifle, 10 } };  // (till its hardest blow is over)
+        Func<WeaponId, float> felt = id => {
+          pl.Weapon = Defs.WeaponOf(id); pl.Kit = pl.Weapon.Kit; pl.Role = pl.Weapon.Role; pl.Def = Defs.Get(pl.Role); pl.Combo = 0; pl.FireCd = 0f; pl.Pos = pl.Disp = new V2(700f, 450f);
+          g.Enemies.Clear(); g.Bullets.Clear(); tough = put(pl.Weapon.Melee ? 764f : 850f, 1e6f); typeof(ArenaApp).GetMethod("ClearJolts", f2).Invoke(app, null); set("holdT", 0f); float far = 0f; int moving = 0; V2 was = V2.Zero; V2 at = tough.Pos;
+          for (int i = 0; i < frames[id]; i++) {
+            bool holds = (float)get("holdT") > 1f / 60f + 1e-4f; swing(1); tough.Pos = tough.Disp = at; tough.Hp = 1e6f;
+            var now = (V2)typeof(ArenaApp).GetMethod("JoltNow", f2).Invoke(app, null); far = Math.Max(far, now.Length);
+            var drawnAt = new V2((float)get("pvShakeX"), (float)get("pvShakeY")); if (holds && was.DistanceTo(drawnAt) > 0.1f) moving++; was = drawnAt;
+          }
+          held3 = moving; return far; };
+        string weak = "", frozen = "";
+        foreach (var kv in least) {
+          float far = felt(kv.Key); if (far < kv.Value) weak += " " + kv.Key + " " + far.ToString("0.0") + " of " + kv.Value; if (kv.Key != WeaponId.TwinRifle && held3 == 0) frozen += " " + kv.Key; }
+        Check(weak == "", "3D: the reworked weapons kick the camera as hard as their clips" + (weak == "" ? "" : " (not:" + weak + ")"));
+        Check(frozen == "", "3D: and it rattles on while a hit holds the picture" + (frozen == "" ? "" : " (not:" + frozen + ")"));
+        set("fxReduced", true); Check(felt(WeaponId.DoubleBarrel) == 0f && (float)get("holdT") <= 0f, "3D: with Reduced effects they don't"); set("fxReduced", false);
+        set("fxShake", shakeWas); pl.Weapon = keepW; pl.Kit = keepW.Kit; pl.Role = keepW.Role; pl.Def = Defs.Get(pl.Role); pl.Combo = combo; g.Enemies.Clear(); g.Bullets.Clear();
+      }
 
       // A blast tips what it hurts outward (BodyBlows.cs).
       Action<int> steps = n => { for (int i = 0; i < n; i++) { pl.InvulnT = 0f; pl.Hp = pl.MaxHp; g.FixedStep(1f / 60f, new PlayerInput { AimAt = pl.Pos + new V2(200f, 0f) }); g.Update(1f / 60f); g.Sounds.Clear(); pl.Disp = pl.Pos; frame(); } };

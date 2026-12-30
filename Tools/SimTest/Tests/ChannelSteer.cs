@@ -38,7 +38,7 @@ static partial class Program
             int total = 0, reached = 0;
             foreach (float px in new[] { 615f, 650f, 700f, 760f, 800f, 840f, 900f, 950f, 985f })
             {
-                V2 at = new V2(px, 162f);
+                V2 at = new V2(px, 180f);
                 if (!free(at, 12f)) continue;
                 spawnQueue.Clear(); squadQueue.Clear();
                 foreach (var e in g.Enemies.Values) e.Hp = 0f;
@@ -65,7 +65,7 @@ static partial class Program
             const int packs = 6, size = 6;
             foreach (int down in new[] { 0, 25 })  // (25 on the plan: 18 px)
             {
-                CoreLayouts.All = new[] { new CoreLayout { Name = "Door test", Blurb = "", Pieces = new[] { CoreP(0, 1150, -600, 50, 1575 + down), CoreP(0, 1150, 1025 + down, 50, 775 - down) } } };
+                CoreLayouts.All = new[] { new CoreLayout { Name = "Door test", Blurb = "", Pieces = new[] { CoreP(0, 1150, 0, 50, 1000 + down), CoreP(0, 1150, 1050 + down, 50, 150 - down) } } };
                 string why2 = g.DevTestCore(CoreLayouts.IdOf("Door test"));
                 for (int f = 0; f < 10; f++) Step(host, dt);
                 d = g.ActiveLayout;
@@ -102,5 +102,5 @@ static partial class Program
 
 static partial class Program
 {
-    static int[] CoreP(params int[] v) => CoreLayouts.Lift(v);  // (a core piece in the 2 x 1 core's frame, in the middle of today's)
+    static int[] CoreP(params int[] v) => v;  // (a core piece, as CoreLayouts.cs writes them)
 }
