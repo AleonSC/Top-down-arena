@@ -12,6 +12,7 @@ static partial class Program
         readonly FieldInfo queue = typeof(Game).GetField("spawnQueue", BindingFlags.NonPublic | BindingFlags.Instance);
         static readonly MethodInfo Spawn = typeof(Game).GetMethod("SpawnEnemyAt", BindingFlags.NonPublic | BindingFlags.Instance),
             Hurt = typeof(Game).GetMethod("HurtEnemy", BindingFlags.NonPublic | BindingFlags.Instance, null, new[] { typeof(Enemy), typeof(float), typeof(int) }, null);
+        static readonly FieldInfo Src = typeof(Game).GetField("dmgSrc", BindingFlags.NonPublic | BindingFlags.Instance);
         public readonly HashSet<Enemy> Mine = new HashSet<Enemy>();
 
         public ThugFight(float dt, int wave, V2 home, V2 at, params V2[] rioters)
@@ -46,6 +47,15 @@ static partial class Program
         }
 
         public void Hit(Enemy e, float dmg) => Hurt.Invoke(G, new object[] { e, dmg, 0 });
+
+        /// Your own weapon's hit (one that can count as a counter).
+        public void WeaponHit(Enemy e, float dmg)
+        {
+            object was = Src.GetValue(G);
+            Src.SetValue(G, "weapon");
+            Hurt.Invoke(G, new object[] { e, dmg, 1 });
+            Src.SetValue(G, was);
+        }
 
         /// Nobody else, no shots, you on your spot and whole.
         public void Clean()
@@ -114,6 +124,15 @@ static partial class Program
         Console.WriteLine("  dropped: dazed {0:0.00} s, moved {1:0.0} px meanwhile", dazed, moved);
         Check(struck && Math.Abs(dazed - Game.FumbleDaze) < 0.1f && moved < 20f, "enough damage while it has him up: it drops him and stands dazed");
         Check(f.Me.Hp >= hp0 - 0.5f, "and nobody lands on you");
+
+        // One well-timed hit while it holds him (a counter hit) does it too, however small.
+        f.Put(at, new[] { near }); r.FrozenT = r.StunT = 0f; f.Thug.Hp = f.Thug.MaxHp; struck = false; bool fumbled = false; int counters = f.Me.Run.Counters;
+        Run(f.S, dt, 4f, null, () =>  // (till the daze is over)
+        {
+            f.Clean(); f.Thug.ChargeCd = 100f; if (struck) f.Thug.TossCd = 9f;
+            if (f.Thug.LarderStage == Game.ThugAloft && !struck) { struck = true; f.WeaponHit(f.Thug, 5f); fumbled = f.Thug.LarderStage == Game.ThugFumbled; }
+        });
+        Check(struck && fumbled && f.Me.Run.Counters == counters + 1, "a counter hit makes it drop him");
 
         // Killed with him in the air: he lands on nobody. None near it: no throw.
         f.Put(at, new[] { near }); r.FrozenT = r.StunT = 0f; f.Thug.Hp = f.Thug.MaxHp; bool dead = false; hp0 = f.Me.Hp; float after = 0f;

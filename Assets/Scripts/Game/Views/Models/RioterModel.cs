@@ -43,7 +43,10 @@ namespace Arena
                 FigurePose(m, "Throw", since / 0.3f, on * (1f - going));
                 FigurePose(m, "Throw", since / 0.3f, on, "spine");
             }
+            if (Game.HeldUp(e) || step.Tumbles && Game.Airborne(e))
+                FigurePose(m, "Run", t * 2.6f + e.Id * 0.3f);  // his legs kick at the air
             FigureEase(step, t, 34f);
+            FigureTumble(m, e, step, t);  // over a Thug's head, thrown or bowled over (ThugMoves.cs)
 
             Rgba dark = col.Mix(MsBoot, 0.4f), pale = RioterNumber.Mix(MsBoot, 0.08f), hair = chain ? new Rgba(0.42f, 0.4f, 0.4f) : e.Id % 3 == 0 ? new Rgba(0.42f, 0.24f, 0.13f) : new Rgba(0.2f, 0.14f, 0.12f), skin = RioterSkin.Mix(new Rgba(0.8f, 0.42f, 0.3f), 0.3f);
             FigurePaint(m);

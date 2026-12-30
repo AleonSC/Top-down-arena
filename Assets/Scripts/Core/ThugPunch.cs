@@ -180,7 +180,7 @@ namespace Arena
             e.LarderStage = ThugCrashed;
             e.LarderT = CrashDaze;
             e.StunT = Math.Max(e.StunT, CrashDaze);  // (the stars over its head; the stage holds it where it is)
-            BroadcastFx(FxKind.ThugSlam, e.Pos + V2.FromAngle(e.Facing) * e.Radius, new V2(e.ThugBare ? SlamWall : SlamWallPlates, e.Facing + MathX.Pi), Rgba.White, SlamWallR, SlamFx, Sfx.BossSlam);
+            BroadcastFx(FxKind.ThugSlam, e.Pos + V2.FromAngle(e.Facing) * e.Radius, new V2(e.ThugBare ? SlamWall : SlamWallPlates, e.Facing + MathX.Pi), Rgba.White, SlamWallR, e.ThugBare ? SlamFx : SlamPlatesFx, Sfx.BossSlam);
             e.ThugBare = true;
         }
 

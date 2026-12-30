@@ -496,6 +496,7 @@ namespace Arena
             FkDraw(glow);  // (the Flak Cannon's: FlakMoves.cs)
             DqDraw(glow);  // (the Double Barrel's: DoubleBarrelMoves.cs)
             OaDraw(glow);  // (Out of Ammo's: AmmoMoves.cs)
+            TbDraw(glow);  // (the Thug's: ThugMoves.cs)
             ScDraw(glow);  // (the Scattergun's: ScatterMoves.cs)
             NmDraw(glow);  // (the Grenade Launcher's: NadeMoves.cs)
             BpDraw(glow);  // (the Tank Soldier's Barrier: BarrierPlates.cs)

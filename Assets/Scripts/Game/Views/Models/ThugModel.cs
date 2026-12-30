@@ -5,6 +5,7 @@ namespace Arena
     /// The Thug in the 3D view: the Heavyweight of ThugLook.cs, modelled, rigged and animated in Blender (Tools/Blender/Thug.blend;
     /// FigureMesh.cs draws it). Here: which clip it is in, and its colours of the moment: skin that flushes and veins that swell as it
     /// loses health, bloodier knuckles, the punching fist glowing as it's drawn back, steel on its shoulders while it's braced, its number.
+    /// Its throw and its charge's end: ThugMoves.cs.
     public partial class ArenaApp
     {
         static readonly Rgba HeavySkin = new Rgba(0.68f, 0.44f, 0.31f), HeavyTape = new Rgba(0.68f, 0.64f, 0.55f), HeavySuit = new Rgba(0.86f, 0.4f, 0.1f), HeavyBoot = new Rgba(0.4f, 0.26f, 0.16f),
@@ -20,14 +21,16 @@ namespace Arena
                 return;
             }
             float rage = Game.BruteRage(e), wind = Game.PunchWindT(e), jab = Game.PunchJabT(e);
-            float brace = !Game.ThugArmored(e) ? 0f : e.LarderStage == Game.ThugAiming ? Mathf.Clamp01(Game.ChargeBuildT(e) * 5f) : 1f;
+            float brace = !Game.ThugBracing(e) ? 0f : e.LarderStage == Game.ThugAiming ? Mathf.Clamp01(Game.ChargeBuildT(e) * 5f) : 1f;
             if (!msSteps.TryGetValue(e.Id, out var step))
                 msSteps[e.Id] = step = new MsStep { Last = e.Disp, Frame = Time.frameCount };
             FigurePose(m, "Idle", t * (0.35f + 0.45f * rage) + e.Id * 0.37f);
             if (step.Speed >= 6f)
                 FigurePose(m, "Walk", step.Way / 34f, Mathf.Clamp01(step.Speed / 40f));
             float rate = 14f;
-            if (Game.ThugRushing(e))
+            if (ThugMovePose(m, e, t, ref rate))
+            { }  // lifting, throwing or seeing stars (ThugMoves.cs)
+            else if (Game.ThugRushing(e))
             {
                 FigurePose(m, "Rush", t * 3.4f);
                 rate = 40f;
@@ -66,7 +69,7 @@ namespace Arena
             FigureCol(m, "Eye", Rgba.White.Mix(new Rgba(1f, 0.3f, 0.12f), rage), 1f, false);
             if (rage > 0.3f)
                 FigureCol(m, "Vein", skin.Mix(HeavyVein, Mathf.Clamp01((rage - 0.3f) * 2f)), 1f);
-            if (brace > 0.05f)
+            if (brace > 0.05f && !e.ThugBare)  // (a wall has knocked them off for good)
             {
                 float sheen = 0.1f + 0.12f * Mathf.Sin(t * 8f + e.Id);
                 FigureCol(m, "Plate", MsSteel.Mix(Rgba.White, sheen), 1f);
