@@ -115,18 +115,14 @@ namespace Arena
 
         // --- On the floor -------------------------------------------------------------------------------------------------------
 
-        /// Where he'll come down: a ring that fills as he nears it.
+        /// Where he'll come down: a circle that fills as he nears it.
         void DrawThugRing(Enemy e, float t)
         {
             bool locked;
             float w = game.TossRingT(e, out locked), R = Game.TossR;
             if (w < 0f)
                 return;
-            Rgba col = locked ? ChargeLockCol : PunchTell;
-            float flick = locked ? 0.5f + 0.5f * Mathf.Sin(t * 34f + e.Id) : 0f;
-            Circle(e.ThugSpot, R, col.WithAlpha(0.1f + 0.06f * flick), 44);
-            Circle(e.ThugSpot, R * w, col.WithAlpha(0.16f + 0.14f * w), 44);
-            Arc(e.ThugSpot, R, locked ? 3f : 2.4f, col.WithAlpha(0.6f + 0.35f * w), 48);
+            ZnWarnDisc(e.ThugSpot, R, w, locked, t);  // (ZoneLook.cs)
         }
 
         // --- Over it ------------------------------------------------------------------------------------------------------------

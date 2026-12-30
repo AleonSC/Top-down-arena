@@ -212,7 +212,7 @@ namespace Arena
         }
         public void TmLane(V2 at, float face, float len, float b, bool locked, float t)
         {
-            at += tmHome; V2.Axes(face, out V2 f, out V2 side); float half = 17f, flick = 0.5f + 0.5f * Mathf.Sin(t * (locked ? 34f : 12f)); Rgba col = locked ? ChargeLockCol : ChargeGhost; V2 tip = at + f * len;
+            at += tmHome; V2.Axes(face, out V2 f, out V2 side); float half = 17f, flick = 0.5f + 0.5f * Mathf.Sin(t * (locked ? 34f : 12f)); Rgba col = locked ? ZnHot : ZnAmber; V2 tip = at + f * len;
             Line(at, tip, half * 2f, col.WithAlpha(locked ? 0.2f + 0.08f * flick : 0.08f)); Line(at, at + f * (len * b), half * 2f, col.WithAlpha(0.18f));
             for (int k = -1; k <= 1; k += 2) if (locked) Line(at + side * (k * half), tip + side * (k * half), 2.2f, col.WithAlpha(0.85f)); else DashedLine(at + side * (k * half), tip + side * (k * half), 1.6f, col.WithAlpha(0.3f + 0.4f * b));
             if (locked) for (int k = 0; k < 4; k++) { V2 c = at + f * (len * ((k + (t * 3f) % 1f) / 4f)); Line(c - side * 11f - f * 9f, c, 3f, col.WithAlpha(0.7f)); Line(c + side * 11f - f * 9f, c, 3f, col.WithAlpha(0.7f)); }

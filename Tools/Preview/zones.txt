@@ -13,6 +13,8 @@ floormine|foe|FloorMine|0.3|3|80,0|Phase=1;T2=2
 thug|foe|Thug|0.3|3|80,0|LarderStage=1;LarderT=0.25
 thugcharge|foe|Thug|0.3|1.8|-20,0|LarderStage=3;LarderT=0.9
 thuglock|foe|Thug|0.3|1.8|-20,0|LarderStage=4;LarderT=0.2
+thugtoss|foe|Thug|0.3|1.8|40,0|LarderStage=8;LarderT=0.1;ThugSpot=0:20;ThugHeld=foe
+thugtossed|foe|Thug|0.3|1.8|40,0|LarderStage=9;LarderT=0.6;ThugSpot=0:20;ThugHeld=foe
 rioter|foe|Rioter|0.2,0.5|1.8|-140,0|Phase=1;Id=2
 captain|foe|RiotCaptain|0.4,0.8|1.6|-40,0|Phase=1;PhaseT=0.9
 gatekeeper|foe|Gatekeeper|0.4,0.8|1.6|-40,0|Phase=1;PhaseT=0.9
