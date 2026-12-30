@@ -5,9 +5,9 @@ using System.Reflection;
 using Arena;
 using RoomKind = Arena.RoomKind;
 
-// What a buff room is worth against what its cell costs (Docs/BuffRooms.md). First a table with no fighting: how much bigger a wave gets with each
-// cell (Game.ExpansionScale), and each stack's buff over it. Then a duo of Good bots plays the same two waves on maps with that many copies on: how
-// long a wave took, kills and health lost (share of max health) a minute standing, and whether they lived. "Plain" is as many ordinary rooms.
+// What a buff room is worth (Docs/BuffRooms.md). First a table with no fighting: how big the waves are (Game.CrowdAt, the same however much is
+// built since Dec 30) and each stack's buff. Then a duo of Good bots plays the same two waves on maps with that many copies on: how long a wave
+// took, kills and health lost (share of max health) a minute standing, and whether they lived. "Plain" is as many ordinary rooms, "None:0" camping the bare core.
 // Run: run.sh 1 1 buffbal [wave] [seeds] [Foundry:3,Plain:3,None:0,...] (parts run side by side by naming different rooms).
 static partial class Program
 {
@@ -15,20 +15,13 @@ static partial class Program
 
     static void BuffBalanceReport(float dt, int wave, int seeds, string list)
     {
-        string cc = Environment.GetEnvironmentVariable("CELLCROWD");  // CELLCROWD=<early>,<late>: try other crowd shares a cell
-        if (cc != null) { var v = Array.ConvertAll(cc.Split(','), x => float.Parse(x, System.Globalization.CultureInfo.InvariantCulture)); Game.CellCrowdEarly = v[0]; Game.CellCrowd = v[1]; }
+        CrowdFromEnv();
         if (list == "")
         {
-            Console.WriteLine("  cells | the wave's size, waves 1-10 | after wave 10");
-            for (int n = 0; n <= Expansion.CellsPerMap; n++)
-                Console.WriteLine("  {0,5} | x{1:0.00} | x{2:0.00}", n, CrowdWith(n, 5), CrowdWith(n, 15));
-            Console.WriteLine("  copies | Foundry: damage / wave size, waves 1-10 | after 10 | Bunker: toughness / wave size, waves 1-10 | after 10");
+            Console.WriteLine("  the wave's size: " + string.Join(", ", new[] { 1, 2, 3, 10, 11 }.Select(w => "wave " + w + " x" + Game.CrowdAt(w).ToString("0.00"))));
+            Console.WriteLine("  copies | Foundry: damage | Bunker: toughness");
             foreach (int n in new[] { 1, 2, 3, 5, 8, 12 })
-            {
-                float early = CrowdWith(n, 5) / CrowdWith(0, 5), late = CrowdWith(n, 15) / CrowdWith(0, 15);
-                float foundry = BuffRooms.Up(BuffRooms.FoundryDamage, n), bunker = BuffRooms.Up(BuffRooms.BunkerTough, n);
-                Console.WriteLine("  {0,6} | x{1:0.00} | x{2:0.00} | x{3:0.00} | x{4:0.00}", n, foundry / early, foundry / late, bunker / early, bunker / late);
-            }
+                Console.WriteLine("  {0,6} | x{1:0.00} | x{2:0.00}", n, BuffRooms.Up(BuffRooms.FoundryDamage, n), BuffRooms.Up(BuffRooms.BunkerTough, n));
             return;
         }
         foreach (var part in list.Split(','))
@@ -41,25 +34,13 @@ static partial class Program
         }
     }
 
-    /// How much bigger wave `wave` is with this many one-cell rooms built.
-    static float CrowdWith(int cells, int wave)
+    /// CROWD=<waves 3-10>,<after>: a report tries other wave sizes.
+    static void CrowdFromEnv()
     {
-        var s = new Session { AutoStart = 1 };
-        s.Host(nextPort++, "A", Role.Tank, 0);
-        var g = s.Game;
-        for (int f = 0; f < 600 && g.State == MatchState.Idle; f++)
-            Step(s, 1f / 60f);
-        g.Diff.Set(DiffKnob.ArenaExpanding, 1f);  // (after the start, which reads the lobby's)
-        g.Expanded.Clear();
-        g.Expanded.AddRange(Expansion.GridCore());
-        AddRooms(g, "Plain", cells);
-        g.RoomsUp = true;
-        g.Wave = wave;
-        float x = g.ExpansionScale;
-        if (Environment.GetEnvironmentVariable("CROWDDBG") != null)
-            Console.WriteLine("  {0} cells: on {1}, {2}: {3}", cells, g.RoomsOn, g.ArenaKind, string.Join(" ", g.ExpansionWorld.Areas.Select((r, i) => (r.Core ? "c" : r.Sealed ? "s" : "") + r.Size.X.ToString("0") + "x" + r.Size.Y.ToString("0")).ToArray()));
-        s.Leave("");
-        return x;
+        string cc = Environment.GetEnvironmentVariable("CROWD");
+        if (cc == null) return;
+        var v = Array.ConvertAll(cc.Split(','), x => float.Parse(x, System.Globalization.CultureInfo.InvariantCulture));
+        Game.CrowdEarly = v[0]; Game.CrowdLate = v[1];
     }
 
     /// `n` one-cell rooms on the map, on if they're buff rooms, at the spots nearest the core.

@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Cell Editor's core plans (the ARENAS tab, CellEditorArenas.cs): your floor plans (NEW adds one) of the Grid run's 2 x 2 cell core (`CoreLayouts`), each the whole room
+    /// The Cell Editor's core plans (the ARENAS tab, CellEditorArenas.cs): your floor plans (NEW adds one) of the Grid run's 2 x 1 cell core (`CoreLayouts`), each the whole room
     /// (owner Dec 2: no mirroring). Drag walls, click pillars and crates in, drag to move, right click removes; since Dec 3 also the Cell
     /// Editor's other things (chests, pits, spike plates, slow fields, turrets, lasers: `CoreLayouts.Chest` ...) and COPY CODE;
     /// SAVE writes CoreLayoutEdits.txt (`CoreLayoutEdits`; in the Unity editor `LayoutFold` puts it in the code); TEST puts the plan down in your run.
