@@ -58,7 +58,7 @@ namespace Arena
             if (DqShoot(owner, bar, 1f, 1f))  // (the 3D view's flash is its own: Views/Models/DoubleBarrelMoves.cs)
             {
                 if (owner == game.Me)
-                    Shake(0.1f);
+                    DbBlast(dir, 1f);  // ClipFeel.cs
                 return;
             }
             GunShotSeen gun;
@@ -86,7 +86,7 @@ namespace Arena
                 s.RelT = t;
                 partZ = GunHeight(p);
                 V2.Axes(p.Aim, out V2 dir, out V2 side);
-                bool own = DqOn(p);  // (the 3D view's hulls and snap are its own: Views/Models/DoubleBarrelMoves.cs)
+                bool own = DqHas(p);  // (the 3D view's hulls and snap are its own: Views/Models/DoubleBarrelMoves.cs)
                 if (!own && t >= DbEject && prev < DbEject)  // the hulls flip out of the chambers, back and to each side
                     for (int i = 0; i < 2; i++)
                     {

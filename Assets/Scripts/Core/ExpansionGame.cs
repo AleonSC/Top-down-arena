@@ -10,13 +10,12 @@ namespace Arena
     /// player snapshot (the vectors). Expansion.cs holds the maps.
     public partial class Game
     {
-        /// How much more a bigger map adds to a wave's enemies: 1 + this x (floor area / hub area - 1) for the core and an old map's rooms, and
-        /// CellCrowd a lattice cell built, up to MaxExpandScale.
-        public static float ExpandScaleRate = 0.6f, MaxExpandScale = 1.4f;
-        public static float ExpandScaleRateEarly = 1.1f, MaxExpandScaleEarly = 2.4f;
-        public const int EarlyWaves = 10;  // (static, not const: the balance report tries others)
-        /// A built cell's share of a wave: well under what a buff room gives (BuffRooms.cs), so building pays (Docs/BuffRooms.md, "Balance").
-        public static float CellCrowd = 0.04f, CellCrowdEarly = 0.08f;
+        /// How much bigger than the open arena's a wave is on an Expanding map, by the wave alone (owner Dec 30: building adds no enemies and camping
+        /// the core saves none): the first two waves, before the map can grow much, then to `EarlyWaves`, then after. Set at what about three built cells brought before.
+        public static float CrowdFirst = 1.15f, CrowdSecond = 1.25f, CrowdEarly = 1.4f, CrowdLate = 1.2f;
+        public const int EarlyWaves = 10;
+
+        public static float CrowdAt(int wave) => wave <= 1 ? CrowdFirst : wave == 2 ? CrowdSecond : wave <= EarlyWaves ? CrowdEarly : CrowdLate;
 
         /// The rooms built so far, in order (area 1, 2, ...).
         public readonly List<ExpansionRoom> Expanded = new List<ExpansionRoom>();
@@ -76,34 +75,8 @@ namespace Arena
             return w;
         }
 
-        /// More floor means more enemies.
-        /// The core's free rooms count as the two 100 px sides it had as 2 x 1 cells (owner Dec 25: it grew to 2 x 2 for room, not for more enemies).
-        const float CoreCrowdShare = 0.1f;
-
-        public float ExpansionScale
-        {
-            get
-            {
-                if (!RoomsOn || !ExpandingOn)
-                    return 1f;
-                float area = 0f, cells = 0f;
-                var areas = ExpansionWorld.Areas;
-                for (int i = 0; i < areas.Length; i++)
-                {
-                    if (areas[i].Sealed)
-                        continue;  // (a sealed floating room adds no crowd)
-                    float a = areas[i].Size.X * areas[i].Size.Y;
-                    if (!areas[i].Core && i > 0 && i <= Expanded.Count && CellLayouts.OnLattice(Expanded[i - 1]))
-                        cells += a / (Expansion.GridCell * Expansion.GridCell);
-                    else
-                        area += a * (areas[i].Core ? CoreCrowdShare : 1f);
-                }
-                float ratio = area / (Width * Height) - 1f;
-                if (Wave <= EarlyWaves)  // the first ten waves: the crowd was thin on a big map, rooms stayed empty
-                    return Math.Min(MaxExpandScaleEarly, 1f + ExpandScaleRateEarly * ratio + CellCrowdEarly * cells);
-                return Math.Min(MaxExpandScale, 1f + ExpandScaleRate * ratio + CellCrowd * cells);
-            }
-        }
+        /// How many more enemies a wave has (and may have alive at once) while the Expanding map's rooms are up: the same however much is built (`CrowdAt`).
+        public float ExpansionScale => RoomsOn && ExpandingOn ? CrowdAt(Wave) : 1f;
 
         // --- Vectors (Docs/VectorBuilding.md, step 1) ------------------------------------------------------------
 
@@ -130,7 +103,6 @@ namespace Arena
             bool boss = BossNow;
             if (boss && IsHost && ModeRules.RunEvents && !BossCardPicks)  // (with room cards the boss's card pick offers kits instead)
                 GrantRoomToken(Expansion.FloorToken(expandSeed, Wave, Expanded, RoomTokens));
-            DropWaveCards(boss);  // Pieces.cs
             foreach (var p in Players.Values)
             {
                 if (boss)
@@ -769,7 +741,7 @@ namespace Arena
             var playerOf = new Dictionary<int, int>();  // seat -> the player id now in it
             foreach (var kv in ResumeSeats)
                 playerOf[kv.Value] = kv.Key;
-            bool oldMap = Expansion.OldCore(save.Rooms);  // (saved before the core was 2 x 2 cells: its rooms don't fit round it, so the map starts again and what it cost comes back)
+            bool oldMap = Expansion.OldCore(save.Rooms);  // (saved when the core was 2 x 2 cells: its rooms don't fit round today's, so the map starts again and what it cost comes back)
             if (oldMap)
                 DropOldMap(save);
             expandSeed = save.ExpandSeed;

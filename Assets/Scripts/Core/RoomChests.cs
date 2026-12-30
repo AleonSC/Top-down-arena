@@ -43,24 +43,24 @@ namespace Arena
 
     public partial class Game
     {
-        /// Host: a chest of this kind (a Loot piece's guarantee, a tier III mystery room's sure chest) stands at the first chest spot these
-        /// rooms' cells place, the other spots keeping their own kinds (a RANDOM one rolled, a NOTHING chance rolled); true if there was one.
+        /// Host: a chest of this kind (a Loot piece's guarantee, a tier III mystery room's sure chest) takes the place of the best chest
+        /// these rooms' cells place (their first Upgrade or Relic one; none: their first chest spot), the other spots keeping their own kinds (a RANDOM one rolled, a NOTHING chance rolled); true if there was one.
         /// No spot: it stands on a clear spot near the middle (owner Dec 26, Docs/BuffRooms.md).
         internal bool PlaceRoomChest(IList<ExpansionRoom> made, string what, ChestKind kind)
         {
             if (!IsHost || made == null || made.Count == 0)
                 return false;
-            bool first = true;
+            var set = SetChestsIn(made, Expanded);
             var roll = SetChestRoll(made);
-            foreach (var c in SetChestsIn(made, Expanded))
-            {
-                var k = kind;  // (the first spot: the sure kind, never left out)
-                if (first ? !IsChestCode(c.Code) : !SetChestKind(c.Code, c.Nothing, roll, out k))
-                    continue;
-                AddRoomChestNode(c.At, what, k);
-                first = false;
-            }
-            if (first)  // (no cell places one: it stands on a clear spot by the middle, so a promised chest always comes; owner Dec 26)
+            int sure = set.FindIndex(c => c.Code == (int)ChestKind.Upgrade + 1 || c.Code == (int)ChestKind.Relic + 1);
+            if (sure < 0)
+                sure = set.FindIndex(c => IsChestCode(c.Code));
+            if (sure >= 0)  // (the sure kind, never left out)
+                AddRoomChestNode(set[sure].At, what, kind);
+            for (int i = 0; i < set.Count; i++)
+                if (i != sure && SetChestKind(set[i].Code, set[i].Nothing, roll, out var k))
+                    AddRoomChestNode(set[i].At, what, k);
+            if (sure < 0)  // (no cell places one: it stands on a clear spot by the middle, so a promised chest always comes; owner Dec 26)
                 AddClearChest(ClearSpot(Expansion.CellMiddles(made)[0], made[0], null), what, kind);
             return true;
         }

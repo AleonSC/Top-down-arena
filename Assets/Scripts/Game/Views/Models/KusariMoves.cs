@@ -111,6 +111,8 @@ namespace Arena
                 float at = move == Game.KusariDragnet ? Game.KusariHaulTo : d.Strike;
                 if (before < at && k.T >= at && k.T < at + 0.2f)
                 {
+                    if (p == game.Me && (move == Game.KusariSlam || move == Game.KusariChop || move == Game.KusariDragnet))
+                        KsFloor(move);  // ClipFeel.cs
                     if (move == Game.KusariSlam)
                     {
                         k.Landed = p.Disp + dir * p.KusariFar;

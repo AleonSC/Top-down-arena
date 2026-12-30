@@ -29,11 +29,9 @@ static partial class Program
         var squadQueue = (IList)typeof(Game).GetField("squadQueue", flags).GetValue(g);
         var rng = new Random(5);
         int corridors = 0, heading = 0, turned = 0, near = 0, walkers = 0;
-        var middle = CoreLayouts.All;
-        CoreLayouts.All = Array.ConvertAll(middle, l => new CoreLayout { Name = l.Name, Blurb = "", Pieces = Array.ConvertAll(l.Pieces, CoreLayouts.Lift) });  // (the retired plans, down on the core's bottom wall: the corridors run along it)
         foreach (var l in CoreLayouts.All)
         {
-            if (g.DevTestCore(l.Id) != "") { CoreLayouts.All = middle; Check(false, "TEST puts down core plan " + l.Name); return; }
+            if (g.DevTestCore(l.Id) != "") { Check(false, "TEST puts down core plan " + l.Name); return; }
             Step(host, dt);
             var d = g.ActiveLayout;
             V2 lo = CoreLayouts.InnerMin, hi = CoreLayouts.InnerMax;
@@ -85,7 +83,6 @@ static partial class Program
             walkers += pack.Count;
             near += pack.Count(e => e.Pos.CloserThan(at, 160f));
         }
-        CoreLayouts.All = middle;
         Check(corridors >= 5, "core plans with a one-square corridor under a wall block (" + corridors + ")");
         Check(heading > 200 && turned <= heading / 100, "a crate at your back doesn't turn the pack heading straight at you away (" + turned + " of " + heading + " turned)");
         Check(near >= walkers * 9 / 10, "the pack comes up the corridor to you (" + near + " of " + walkers + ")");

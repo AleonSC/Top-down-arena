@@ -5,7 +5,7 @@ namespace Arena
 {
     /// The Arms Dealer (Docs/ArmsDealer.md): a tiny service room (RoomKind.Arms, from its room card or a mystery door) that sells every
     /// weapon mod for gold while the room shops are open. The price rises with the stacks you already hold of that mod. Its card comes
-    /// like the other service cards: wave drops, chests and the boss card pick.
+    /// like the other service cards: card picks, chests and the shop room.
     public partial class Game
     {
         /// What your 1st, 2nd and 3rd stack of a mod cost (first guesses).
