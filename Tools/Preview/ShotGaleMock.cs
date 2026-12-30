@@ -1,6 +1,7 @@
 using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Reflection; using Arena; using UnityEngine;
 // GALEMOCK=<look>[,<every>] (GPU=1 VIEW=3d; galemock.sh runs it): new looks for Gale Wall (Core/GaleWall.cs) in the 3D view, played through the real ability: the wall is cast,
-// real shots are caught, and it is let go on real enemies. Looks: now (today's), twisters, slipstream, eye, wings. Only the drawing is a mockup; the rules are the game's.
+// real shots are caught, and it is let go on real enemies. Looks: now (the game's: GaleWall3D.cs), twisters, slipstream, eye, wings. Only the drawing is a mockup; the rules are the game's.
+// Slipstream was picked (Dec 30) and is in the game, so `now` and `slipstream` look the same.
 // The game has none of it: galemock.sh compiles a copy of GaleWallLook.cs that asks GmWall, GmCatch and GmBlast first.
 namespace Arena {
   public partial class ArenaApp {
@@ -215,8 +216,8 @@ static partial class Shot {
       for (int k = 0; k < foes.Count; k++) { var e = foes[k]; e.FireT = 99f; e.Hp = 1e6f; if (t < go) { e.Pos = at[k]; e.Ang = turn + MathX.Pi; } } g.State = MatchState.Fighting; me.InvulnT = 0f; me.Flash = 0f; me.Hp = me.MaxHp;
       if (f >= -10 && t < go - 1.05f && f % 12 < 2) for (int k = 0; k < (f % 12 == 0 ? 2 : 1); k++) { var e = foes[rng.Next(foes.Count)]; V2 hit = home + new V2(60f, (float)(rng.NextDouble() * 2 - 1) * 66f).Rotated(turn); shoot.Invoke(g, new object[] { Defs.SmallShot, e.Pos, (hit - e.Pos).Normalized() * 215f, 0f, 6f, 5f, 0, false, 0f }); }
       foreach (var c in others) c.Poll(); HostInput = () => new PlayerInput { AimAt = aim, Ability = press }; Step(host); g.Orbs.Clear(); g.Coins.Clear(); g.Loots.Clear(); me.Disp = me.Pos = home; foreach (var e in foes) e.Disp = e.Pos;
-      Time.time += dt; Time.unscaledTime += dt; Time.deltaTime = Time.unscaledDeltaTime = dt; Time.frameCount++; float sh = t - go; V2 shake = sh >= 0.03f && sh < 0.32f ? V2.FromAngle(t * 95f) * (4.5f * (1f - sh / 0.32f)) : V2.Zero;
-      set("camZoom", zoom); set("camFocus", camAt + shake); set("tdLean", V2.Zero); set("aimLine", false); set("trauma", 0f);
+      Time.time += dt; Time.unscaledTime += dt; Time.deltaTime = Time.unscaledDeltaTime = dt; Time.frameCount++;
+      set("camZoom", zoom); set("camFocus", camAt); set("tdLean", V2.Zero); set("aimLine", false); set("trauma", 0f); if (var_("REDUCED", "") != "") set("fxReduced", true); if (var_("GMFEEL", "") != "" && t >= go) Console.Error.WriteLine("{0:0.00} s: the camera is {1} px off", t, ((V2)typeof(ArenaApp).GetMethod("JoltNow", inst).Invoke(app, null)).Length);
       if (i >= 0 && t >= from - 1e-4f && (stops.Count > 0 ? stops.Contains(i) : i % every == 0)) { GpuRecord(name + "-" + n++.ToString("000"), true, frame); steps.Add(var_("GMLABEL", "") == "1" ? t.ToString("0.00", inv) + "  " + me.GaleDots.Count : ""); } else { Graphics.Card = (m, x, y, z) => { }; frame(); Graphics.Card = null; }
       GL.Tris.Clear(); GUI.Log.Clear();
     }

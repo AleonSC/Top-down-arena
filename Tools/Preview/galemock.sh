@@ -1,8 +1,8 @@
 #!/bin/bash
 # Gale Wall's rework mockups (ShotGaleMock.cs) in the 3D view, played through the real ability and drawn with the game's shaders:
 #   Tools/Preview/galemock.sh <every> [<look> ...]   -> out/gm-<look>.mp4 (60 a second over <every>) and .png (a sheet); no looks: all
-# Looks: now (today's) twisters slipstream eye wings. Env: GMAT=<s>,<s>,... (only those moments), GMLABEL=1 (time and charge on the sheet), GMAIM (degrees), GMZOOM, GMAHEAD,
-# <every> 0: only build it. GMTAG (added to the names), GMFROM, GMTO, GALECAP=1 (mastered), REDUCED=1, NOBUILD=1, CROP (1080x560), SHEET (columns), SHEETK, ONLYSHEET=1, JOBS (4).
+# Looks: now (the game's: Slipstream, picked Dec 30) twisters slipstream eye wings. Env: GMAT=<s>,<s>,... (only those moments), GMLABEL=1 (time and charge on the sheet), GMAIM (degrees), GMZOOM, GMAHEAD,
+# <every> 0: only build it. GMTAG (added to the names), GMFROM, GMTO, GALECAP=1 (mastered), REDUCED=1, GMFEEL=1 (the blast's shake, in the .log), NOBUILD=1, CROP (1080x560), SHEET (columns), SHEETK, ONLYSHEET=1, JOBS (4).
 # Needs what gpu.py needs, and ffmpeg. The game's code has nothing of it: a copy of GaleWallLook.cs is compiled here, changed to ask the mockup first.
 cd "$(dirname "$0")"; shopt -s globstar; S=out/gmsrc; mkdir -p $S; R=../../Assets/Scripts; every="${1:-1}"; shift
 export GPU=1 VIEW=3d NINJA=0 NOHUD=1 NOOFFER=1 CLIPFPS=$((60 / (every > 0 ? every : 1))); [ $# = 0 ] && set -- now twisters slipstream eye wings
