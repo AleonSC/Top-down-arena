@@ -348,6 +348,7 @@ The lobby fits about 8 class cards in a row before they get too small.
 - **Ground slams:** `Tools/Preview/slams.sh <every> <frames> [<WeaponId> ...]`: each weapon's slam and the ground rippling under it, as a sheet and a video (`ONLYSHEET=1`, `REDUCED=1`); no weapons: all 18.
 - **The Mender's Bow's other looks:** `python Tools/Blender/weapon_bow_looks.py <folder>` (needs `bpy`), then `Tools/Preview/bowlooks.sh <folder> [<look> ...]`: each at rest, drawn, from the front and in play (`now`: today's).
 - **The Blood Brawler, and its rework's mockups:** `Tools/Preview/brawlermock.sh <show> ...` (`today todayflail todayhammer`: the game itself; the rest are in its header): videos, or with `SHEET=6 EVERY=5` a sheet of frames.
+- **The Grenade Launcher's rework mockups:** `Tools/Preview/nademock.sh <every>[,<from>,<to>] <move> ...` (`skip daisy mortar flash roll rain deliver swing`): a video and a sheet of frames each (`ONLYSHEET=1`: the sheet only).
 - **The Orbital Laser in the 3D view:** `Tools/Preview/orbital.sh <out> <s>,<s>,...` (a sheet at those times since its cast) or `<from>:<to>:<fps>` (a video too), through the real game; `ORBCAP=1` mastered,
   `ORBROOM=1` the run's own crates, `WALLBOSS=<boss>` its arena, `REDUCED=1`. From above: `VIEW=top ORBITAL=<s> shot.sh x hud`.
 - **Finisher camera:** `Tools/Preview/finisher.sh <out> wave|<EnemyType> [<frames a second>]`: a wave's last kill or a boss's fall, without the camera move and with it side by side, to `out/<out>.mp4` (needs what `gpu.py` needs, plus ffmpeg).
