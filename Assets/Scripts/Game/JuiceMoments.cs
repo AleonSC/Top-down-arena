@@ -18,7 +18,7 @@ namespace Arena
     public partial class ArenaApp
     {
         // --- Kills seen this frame (filled by UpdateJuice) ----------------------------------------------------------------
-        struct KillSeen { public V2 Pos; public float R; public bool Boss, Mid; }  // Mid: past a grunt's size (R 16 or 120 health)
+        struct KillSeen { public V2 Pos; public float R; public bool Mid; }  // Mid: past a grunt's size (R 16 or 120 health)
         readonly List<KillSeen> frameKills = new List<KillSeen>();
         readonly List<V2> myShotEnds = new List<V2>();
 

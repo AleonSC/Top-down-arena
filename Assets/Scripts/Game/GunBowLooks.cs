@@ -13,7 +13,7 @@ namespace Arena
     public partial class ArenaApp
     {
         class GunSeen { public float T = -99f; public bool Heavy; public int Shots; }
-        class BowSeen { public float Prev, SnapT = -99f; public bool Perfect, Focus; }  // (Focus: the last arrow was a Focus arrow, BowFocusLook.cs)
+        class BowSeen { public float Prev, SnapT = -99f; public bool Focus; }  // (Focus: the last arrow was a Focus arrow, BowFocusLook.cs)
 
         const byte PMuzzle = 8, PCasing = 9, PSnap = 10;  // particle kinds (Juice.cs draws them through DrawGunPart)
         const float GunKickRate = 22f, GunClick = 0.1f, BowSnapRing = 0.4f, BowRingLife = 0.2f;
@@ -88,7 +88,7 @@ namespace Arena
                 {
                     float c = game.BowCharge(p, s.Prev);
                     bool perfect = p.Id == game.MyId && game.BowLastFocus;  // your own Focus shot (others' show when their arrow arrives: BowFocusLook.cs)
-                    s.SnapT = juiceClock; s.Perfect = perfect; s.Focus = perfect;
+                    s.SnapT = juiceClock; s.Focus = perfect;
                     V2 at = GunMuzzleNow(p, 1, p.Disp + V2.FromAngle(p.Aim) * (p.Def.BodyR + 14f));
                     partZ = GunHeight(p);  // (the 3D view: at the drawn bow, Views/Models/GunMuzzle.cs)
                     var col = perfect ? BowGold : new Rgba(0.7f, 1f, 0.8f);

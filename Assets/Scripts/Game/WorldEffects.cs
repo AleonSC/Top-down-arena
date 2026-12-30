@@ -255,7 +255,6 @@ namespace Arena
             d[(int)FxKind.ArcTag] = (fx, f, t) => DrawArcLockFlatFx(fx);  // Arc Lightning's lock-on chain with Visual effects off (ArcLockLook.cs)
             d[(int)FxKind.ArcLink] = (fx, f, t) => DrawArcLockFlatFx(fx);  // Arc Lightning's lock-on chain with Visual effects off (ArcLockLook.cs)
             d[(int)FxKind.ArcFork] = (fx, f, t) => DrawArcLockFlatFx(fx);  // Arc Lightning's lock-on chain with Visual effects off (ArcLockLook.cs)
-            d[(int)FxKind.IonTrail] = (fx, f, t) => DrawIonTrailFx(fx);
             d[(int)FxKind.RailBeam] = (fx, f, t) => DrawRailBeamFx(fx);  // RailBeamLook.cs
             d[(int)FxKind.HeatDump] = (fx, f, t) => DrawHeatDumpFx(fx);
             d[(int)FxKind.TwinStep] = (fx, f, t) => DrawTwinStepFx(fx);  // TwinBladesLook.cs
@@ -664,31 +663,6 @@ namespace Arena
         }
 
         /// The Lance: its rectangular hitbox slides out from the Knight, lance tip leading.
-        /// A Railgun's ion trail: the stretch the round has passed through in the last second glows and crackles
-        /// (the same stretch the host hurts enemies in: KitWeapons.cs TickIonTrails).
-        void DrawIonTrailFx(Effect fx)
-        {
-            V2 to = fx.Pos2 - fx.Pos;
-            float len = to.Length, speed = fx.Radius;
-            if (len < 1f || speed <= 0f)
-                return;
-            V2 dir = to / len, side = dir.Orthogonal();
-            float head = Mathf.Min(len, speed * fx.T), tail = Mathf.Max(0f, speed * (fx.T - Game.IonTrailTime));
-            if (tail >= head)
-                return;
-            V2 a = fx.Pos + dir * tail, b = fx.Pos + dir * head;
-            Line(a, b, Game.IonTrailWidth * 2f, fx.Color.WithAlpha(0.14f));
-            Line(a, b, 2f, fx.Color.WithAlpha(0.7f));
-            int n = Math.Max(2, (int)((head - tail) / 30f));
-            for (int i = 0; i < n; i++)  // sparks jittering along it
-            {
-                float along = tail + (head - tail) * ((i + 0.5f) / n);
-                float j = Mathf.Sin(fx.T * 47f + i * 2.3f) * Game.IonTrailWidth;
-                V2 at = fx.Pos + dir * along;
-                Line(at, at + side * j + dir * 6f, 1.2f, Rgba.White.WithAlpha(0.6f));
-            }
-        }
-
         /// Chain Light's cone: a flash of light fanning out from the caster, brightest at its edges, with rays
         /// running out through it.
         void DrawLightConeFx(Effect fx, float f, float t)

@@ -345,7 +345,7 @@ namespace Arena
             foreach (var s in new[] {
             Sfx.Hit, Sfx.ShotShotgun, Sfx.ShotCannon, Sfx.ShotRifle, Sfx.ShotPistol, Sfx.ShotBow, Sfx.ShotAssault,
             Sfx.ShotSniper, Sfx.ShotSmg, Sfx.ShotTurret, Sfx.ShotNova, Sfx.SpellFire, Sfx.SpellFrost, Sfx.SpellZap, Sfx.SpellArcane, Sfx.SpellHoly,
-            Sfx.Throw, Sfx.SwingLight, Sfx.SwingHeavy, Sfx.ShotRepulse, Sfx.SpellChainCone, Sfx.SpellChainArc, Sfx.ShotKunai, Sfx.KatanaSwipe1,
+            Sfx.Throw, Sfx.SwingLight, Sfx.SwingHeavy, Sfx.ShotRepulse, Sfx.SpellChainArc, Sfx.ShotKunai, Sfx.KatanaSwipe1,
             Sfx.KatanaSwipe2, Sfx.KatanaWindup, Sfx.KatanaLunge, Sfx.KatanaHit, Sfx.SwingRoot, Sfx.ShotSeed, Sfx.ShotSeedHit, Sfx.GreatCrash,
             Sfx.GreatHit, Sfx.GreatHitHeavy, Sfx.GreatHurl, Sfx.GreatSkewer, Sfx.GreatSwing, Sfx.TwinCut1, Sfx.TwinCut2, Sfx.TwinDraw, Sfx.TwinSpin, Sfx.TwinMoonfall, Sfx.TwinHit, Sfx.TwinHitHeavy, Sfx.TwinThrow,
             Sfx.RiotBag, Sfx.RiotBagHit, Sfx.RiotBagLoad, Sfx.RiotBall, Sfx.RiotBounce, Sfx.TwinCross, Sfx.TwinBlast, Sfx.TwinBlastLoad, Sfx.OrbServe, Sfx.OrbBackhand, Sfx.OrbBounce, Sfx.OrbHeal, Sfx.OrbSmash, Sfx.OrbSpike, Sfx.Supernova, Sfx.SupernovaBlast, Sfx.BothBarrels, Sfx.DoubleBarrelSnap, Sfx.DragonBreath, Sfx.LightCut1, Sfx.LightCut2, Sfx.LightNoon, Sfx.LightRadiant, Sfx.LightHit, Sfx.LanceRelease, Sfx.CenserSweep1,
@@ -660,12 +660,7 @@ namespace Arena
                     Tone(0.16f, Osc.Sine, 260f, 70f, 0.7f, lowpass: 0.5f, attack: 0.002f, decay: 2.5f),                                  // the pop
                     Tone(0.3f, Osc.Sine, 500f, 160f, 0.3f, noise: 0.95f, lowpass: 0.15f, attack: 0.01f, decay: 2f)), 0.42f), 0.12f);     // air let go
             }
-            // Chain Light: a bright flash and rising shimmer, a buzzing zap, and a crackle of light arcing to each enemy.
-            Set(Sfx.SpellChainCone, Finish(Mix(
-                Tone(0.1f, Osc.Sine, 3400f, 900f, 0.5f, noise: 0.8f, lowpass: 0.85f, attack: 0.001f, decay: 3f),                                          // the flash
-                Tremolo(Tone(0.42f, Osc.Saw, 560f, 170f, 0.5f, noise: 0.15f, lowpass: 0.4f, attack: 0.004f, decay: 1.5f), 52f, 0.55f),               // the zap
-                Notes(new[] { 1568f, 2093f, 2637f, 3136f, 4186f }, 0.035f, Osc.Sine, 0.22f, 1f),                                                       // light, rising
-                Crackle(0.38f, 26)), 0.5f), 0.1f);
+            // Chain Light: a crackle of light arcing to each enemy.
             Set(Sfx.SpellChainArc, Finish(Mix(
                 Tone(0.07f, Osc.Square, 2200f, 700f, 0.35f, noise: 0.35f, lowpass: 0.7f, attack: 0.0008f, decay: 3f),
                 Crackle(0.14f, 7)), 0.3f), 0.05f);
@@ -743,15 +738,9 @@ namespace Arena
             Set(Sfx.LaunchLand, lands, 0.08f);
             Set(Sfx.LaunchHud, Finish(Tone(0.25f, Osc.Sine, 380f, 760f, 0.12f, noise: 0.6f, lowpass: 0.35f, attack: 0.05f, decay: 2f), 0.2f), 0.3f);
 
-            // The pause menu (WindowAnim.cs; it now uses the settle and the close; the ticks were its old glitch opening's): a key tick
-            // for each letter of PAUSED (three pitches, played in turn), a low CRT thunk as the panel settles, and a short backwards
-            // digital tear (chopped square chirps and static) as it closes.
+            // The pause menu (WindowAnim.cs): a low CRT thunk as the panel settles, and a short backwards digital tear (chopped square
+            // chirps and static) as it closes.
             float[] silence = Tone(0.012f, Osc.Sine, 100f, 100f, 0f);
-            var ticks = new float[3][];
-            for (int k = 0; k < 3; k++)
-                ticks[k] = Finish(Mix(Tone(0.03f, Osc.Square, 2000f + 300f * k, 1900f + 300f * k, 0.1f, lowpass: 0.5f, attack: 0.001f, decay: 6f),
-                    Tone(0.012f, Osc.Sine, 500f, 500f, 0.12f, noise: 1f, lowpass: 0.6f, attack: 0.001f, decay: 5f)), 0.16f);
-            Set(Sfx.PauseType, ticks, 0.03f);
             Set(Sfx.PauseSettle, Finish(Mix(Tone(0.35f, Osc.Sine, 140f, 62f, 0.4f, noise: 0.1f, lowpass: 0.15f, attack: 0.003f, decay: 2.5f),
                 Tremolo(Tone(0.3f, Osc.Saw, 60f, 60f, 0.05f, lowpass: 0.08f, attack: 0.01f, decay: 2.5f), 50f, 0.6f),
                 Tone(0.15f, Osc.Sine, 1600f, 1600f, 0.03f, attack: 0.002f, decay: 4f)), 0.3f), 0.2f);
@@ -776,18 +765,9 @@ namespace Arena
                 Tone(0.3f, Osc.Sine, 400f, 120f, 0.2f, noise: 0.8f, lowpass: 0.4f, attack: 0.002f, decay: 3f)), 0.15f);
             Set(Sfx.ZombieMend, Notes(new[] { 330f, 440f, 392f }, 0.1f, Osc.Triangle, 0.18f, 0.5f), 0.3f);
 
-            // The profile picker and the menu (ProfileTransition.cs): a two-note select click, a sweep as your point opens into the box (and backwards),
-            // a pen scratch for the title, the bar sliding up, and a low chord as the menu settles.
+            // The profile picker and the menu (ProfileTransition.cs): a two-note select click.
             Set(Sfx.ProfSelect, Finish(Concat(Tone(0.09f, Osc.Triangle, 520f, 780f, 0.22f, attack: 0.003f, decay: 2.5f),
                 Tone(0.14f, Osc.Triangle, 780f, 1170f, 0.2f, attack: 0.003f, decay: 2.5f)), 0.3f), 0.1f);
-            var sweep = Mix(Tone(0.5f, Osc.Sine, 300f, 1400f, 0.14f, attack: 0.12f, decay: 1.5f), Tone(0.5f, Osc.Sine, 450f, 2100f, 0.05f, attack: 0.12f, decay: 1.5f));
-            Set(Sfx.ProfSweep, Finish(sweep, 0.2f), 0.3f);
-            Set(Sfx.ProfSweepBack, Finish(Reverse(Mix(Tone(0.5f, Osc.Sine, 300f, 1400f, 0.14f, attack: 0.12f, decay: 1.5f), Tone(0.5f, Osc.Sine, 450f, 2100f, 0.05f, attack: 0.12f, decay: 1.5f))), 0.2f), 0.3f);
-            Set(Sfx.ProfScratch, Finish(Tremolo(Tone(0.55f, Osc.Sine, 2800f, 3800f, 0.1f, noise: 1f, lowpass: 0.75f, attack: 0.05f, decay: 0.8f), 24f, 0.7f), 0.1f), 0.3f);
-            Set(Sfx.ProfBar, Finish(Mix(Tone(0.3f, Osc.Sine, 900f, 300f, 0.12f, noise: 0.9f, lowpass: 0.2f, attack: 0.05f, decay: 2f),
-                Tone(0.25f, Osc.Sine, 200f, 250f, 0.06f, attack: 0.08f, decay: 2f)), 0.16f), 0.2f);
-            Set(Sfx.ProfChord, Finish(Reverb(Mix(Tone(0.85f, Osc.Sine, 110f, 110f, 0.12f, attack: 0.03f, decay: 2f), Tone(0.85f, Osc.Triangle, 165f, 165f, 0.12f, attack: 0.03f, decay: 2f),
-                Tone(0.85f, Osc.Sine, 220f, 220f, 0.12f, attack: 0.03f, decay: 2f), Tone(0.85f, Osc.Triangle, 277f, 277f, 0.1f, attack: 0.03f, decay: 2f))), 0.22f), 0.4f);
 
             // The menu title typing (MenuIntro.cs): a mechanical keyboard. Each key is a click over a soft thock (four takes, slightly
             // different pitch, played in turn); the space bar is deeper; the last letter is Enter, a bigger thock.
@@ -810,22 +790,13 @@ namespace Arena
                     Tone(0.018f, Osc.Sine, 1200f * hoverHz[k], 900f, 0.09f, attack: 0.001f, decay: 3f)), 0.14f);
             Set(Sfx.MenuHover, hover, 0.04f);
 
-            // The main menu's bay (MenuMachine.cs): two beeps (takes rotated), the doors' servo whine and its reverse, a clamp click, the screen's
-            // power-on zap, a falling whirr for each key leaving, a ratchet tick as it lands, the box lifting, its seating thud, and a flap click per header letter.
-            Set(Sfx.BayBeep, new[] { Finish(Tone(0.07f, Osc.Sine, 1320f, 1320f, 0.3f, attack: 0.004f, decay: 2.5f), 0.26f),
-                Finish(Tone(0.07f, Osc.Sine, 1760f, 1760f, 0.3f, attack: 0.004f, decay: 2.5f), 0.26f) }, 0.04f);
+            // The main menu's bay (MenuMachine.cs): the doors' servo whine and its reverse, a clamp click, a ratchet tick as a key lands, and a flap click per header letter.
             Set(Sfx.BayServo, Finish(Tone(0.32f, Osc.Saw, 280f, 920f, 0.1f, lowpass: 0.12f, attack: 0.05f, decay: 1.2f), 0.22f), 0.1f);
             Set(Sfx.BayServoBack, Finish(Reverse(Tone(0.32f, Osc.Saw, 280f, 920f, 0.1f, lowpass: 0.12f, attack: 0.05f, decay: 1.2f)), 0.22f), 0.1f);
             Set(Sfx.BayClamp, Finish(Concat(Tone(0.012f, Osc.Sine, 2600f, 2600f, 0.3f, noise: 1f, lowpass: 0.6f, attack: 0.001f, decay: 3f),
                 Tone(0.03f, Osc.Sine, 700f, 400f, 0.25f, noise: 0.6f, lowpass: 0.3f, attack: 0.001f, decay: 3f)), 0.3f), 0.05f);
-            Set(Sfx.BayZap, Finish(Mix(Tone(0.18f, Osc.Saw, 90f, 2400f, 0.12f, lowpass: 0.4f, attack: 0.005f, decay: 1.5f),
-                Tone(0.15f, Osc.Sine, 3500f, 3500f, 0.1f, noise: 1f, lowpass: 0.8f, attack: 0.002f, decay: 3f)), 0.2f), 0.05f);
-            Set(Sfx.BayWhirr, Finish(Tone(0.24f, Osc.Saw, 700f, 260f, 0.07f, lowpass: 0.12f, attack: 0.03f, decay: 1.5f), 0.16f), 0.03f);
             Set(Sfx.BayTick, Finish(Mix(Tone(0.008f, Osc.Sine, 3600f, 3600f, 0.2f, noise: 1f, lowpass: 0.7f, attack: 0.001f, decay: 3f),
                 Tone(0.02f, Osc.Square, 520f, 520f, 0.05f, attack: 0.001f, decay: 3f)), 0.22f), 0.03f);
-            Set(Sfx.BayLift, Finish(Tone(0.24f, Osc.Saw, 420f, 760f, 0.08f, lowpass: 0.12f, attack: 0.04f, decay: 1.4f), 0.18f), 0.05f);
-            Set(Sfx.BaySeat, Finish(Mix(Tone(0.18f, Osc.Sine, 95f, 40f, 0.45f, attack: 0.002f, decay: 3f),
-                Tone(0.08f, Osc.Sine, 320f, 320f, 0.3f, noise: 1f, lowpass: 0.15f, attack: 0.001f, decay: 3f)), 0.4f), 0.05f);
             var clacks = new float[3][];
             float[] clackHz = { 0.92f, 1f, 1.1f };
             for (int k = 0; k < 3; k++)

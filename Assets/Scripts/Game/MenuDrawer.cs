@@ -808,7 +808,7 @@ namespace Arena
         /// A How to play topic: its tips, each the old drawn glyph (DrawTipGlyph) or a pixel icon.
         class HowTo
         {
-            public string Name, Icon, Intro;
+            public string Name, Intro;
             public Color Color;
             public bool Keys;  // the controls list instead of tips
             public bool Portal;  // the challenge rooms' diagram
@@ -817,40 +817,40 @@ namespace Arena
 
         static readonly HowTo[] HowToTopics =
         {
-            new HowTo { Name = "Controls", Icon = "ui_help", Color = new Color(0.6f, 0.75f, 1f), Keys = true, Intro = "Keyboard and mouse. Ability keys show on the bar at the bottom." },
-            new HowTo { Name = "The basics", Icon = "crosshair", Color = new Color(1f, 0.55f, 0.5f), Intro = "Pick a mode in the lobby, then survive the waves and beat the bosses.",
+            new HowTo { Name = "Controls", Color = new Color(0.6f, 0.75f, 1f), Keys = true, Intro = "Keyboard and mouse. Ability keys show on the bar at the bottom." },
+            new HowTo { Name = "The basics", Color = new Color(1f, 0.55f, 0.5f), Intro = "Pick a mode in the lobby, then survive the waves and beat the bosses.",
                 Tips = new[,] { { "Modes", "Quick Play: ten waves and a boss. Campaign: 100 waves, a boss after every 10th. Boss Hunt: twenty steps to one boss. Survival: one clock, no waves. Training: drills.", "icon:ui_play" },
                     { "Hitbox", "Your hitbox is the small ring in the middle of your character, with a coloured dot at its centre. Only the ring's inside can be hit, not the whole body.", "0" },
                     { "The arena", "Quick Play and the Campaign start in a walled hub that grows rooms as you play. The open arena (Boss Hunts, Simple Arena) wraps round: enemies and bullets can't follow.", "1" },
                     { "Roles", "Enemies prefer to target the Tank. A Healer's aura heals allies nearby. DPS hits hardest.", "8" }, { "Health orbs", "Kills sometimes drop green orbs that heal you. They drift toward you when you're close.", "9" },
                     { "Dodge", "A tiny dash with a moment of invulnerability. Double tap a movement key or press {Dodge}.", "icon:blink" },
                     { "Lives", "If everyone goes down with a life left (Easy 3, Normal 2, Hard 1), the host can replay the wave. With none left, the run is over.", "icon:heart" } } },
-            new HowTo { Name = "Fighting", Icon = "guard_reinforced", Color = new Color(0.55f, 0.8f, 1f), Intro = "Read the shots, parry what you can, and let your abilities grow.",
+            new HowTo { Name = "Fighting", Color = new Color(0.55f, 0.8f, 1f), Intro = "Read the shots, parry what you can, and let your abilities grow.",
                 Tips = new[,] { { "Perfect parry", "Raise your parry just as a shot arrives: blocked bullets fly back at enemies and cost nothing.", "7" }, { "Boss shots", "Dark-cored shots are a boss's: violet ones wear blockers down, red ones can't be blocked.", "5" },
                     { "Boss bodies", "Touching a boss hurts and shoves you back. Parry up close to get past its fire.", "12" },
                     { "Status icons", "Snowflake = frozen or chilled, arrows = slowed, drop on a wave = wet, flame = burning, drop = bleeding, crosshair = marked, bolt = charged, cracks = brittle, sun = dazzled.", "2" },
                     { "Ability mastery", "Each ability's mastery rises from 1 to 5 as you use it in fights. Mastery 5 unlocks a capstone.", "10" } } },
-            new HowTo { Name = "Between waves", Icon = "ui_star", Color = CrtStyle.Gold, Intro = "Each break: pick upgrades, open what the wave left behind, then the next wave.",
+            new HowTo { Name = "Between waves", Color = CrtStyle.Gold, Intro = "Each break: pick upgrades, open what the wave left behind, then the next wave.",
                 Tips = new[,] { { "Upgrades", "Levels give upgrade picks at the end of each wave; bosses give legendary ones.", "4" }, { "Treasure chests", "Now and then a chest appears: touch it and everyone gets their own item. Stand on it to take ({Interact}) or scrap ({DiscardItem}) yours for vectors; floor gadgets work the same way.", "icon:ui_coin" },
                     { "Rerolls", "Don't like the cards? Reroll them ({Reroll}): you start with 2 and get 2 more for every boss.", "icon:ui_arrow" }, { "Downed", "At 0 HP you're downed: stand by a downed ally for a few seconds (4 s on Normal) to revive them. Clearing a wave brings everyone back.", "3" },
                     { "Ready up", "Press {ReadyUp} once your picks are done: the next wave starts when everyone is ready.", "icon:ui_check" } } },
-            new HowTo { Name = "Gear and vectors", Icon = "grenade", Color = new Color(1f, 0.7f, 0.4f), Intro = "What you carry, find and spend on the way. Vectors pay for everything; rooms are the growing arena's (Quick Play, Campaign).",
+            new HowTo { Name = "Gear and vectors", Color = new Color(1f, 0.7f, 0.4f), Intro = "What you carry, find and spend on the way. Vectors pay for everything; rooms are the growing arena's (Quick Play, Campaign).",
                 Tips = new[,] { { "Gadgets", "One in hand, up to 4 in the bag. Tap {Gadget} to use it; hold and let go to throw it to a teammate. Hold {GadgetWheel} to swap.", "icon:grenade" },
                     { "Interact", "{Interact} uses what you stand by: take a chest item, open a mystery door, shut a gate, open a room shop again.", "icon:ui_cursor" },
                     { "Vectors", "The one currency. Kills drop them; you only see and pick up your own. Spend them in the shop rooms, at the Arms Dealer and on building.", "icon:ui_vector" },
                     { "Vectors and rooms", "Place room cards at the arena's door spots: each gives a buff or loot. Vectors pay for gates, mystery doors and the shop room's cards.", "icon:compass" },
                     { "Relics", "Found on the map mid-run. You hold one at a time.", "icon:gift" },
                     { "Map", "{Map} cycles the minimap, the full map and no map.", "icon:floorkit" } } },
-            new HowTo { Name = "Data Gates", Icon = "blink", Color = new Color(0.45f, 0.9f, 1f), Portal = true, Intro = "Once every ten waves a Data Gate opens in the break. Everyone alive stands in it to go through. Win the challenge for a prize pick; lose it and you're simply sent back.",
+            new HowTo { Name = "Data Gates", Color = new Color(0.45f, 0.9f, 1f), Portal = true, Intro = "Once every ten waves a Data Gate opens in the break. Everyone alive stands in it to go through. Win the challenge for a prize pick; lose it and you're simply sent back.",
                 Tips = new[,] { { "Defend the Crystal", "Keep it alive for 40 s. Most enemies go for it.", "icon:shield" }, { "The Gatekeeper", "A mini-boss: slip the ring's gap, step off its charge line.", "icon:ui_skull" },
                     { "Kill Rush", "40 kills in 40 s, weak enemies from every side.", "icon:bolt" }, { "Hold the Zones", "Stand in each zone until it fills. An enemy in it slows the fill.", "icon:pulse" },
                     { "Mirror Match", "A shadow of each of you, fighting your way. Beat your own.", "icon:mirror" }, { "The prize", "Take your \"?\" card at the altar (F): a rare-or-better pick, sometimes a legendary.", "icon:ui_star" } } },
-            new HowTo { Name = "Modifiers and perks", Icon = "snow", Color = new Color(0.65f, 0.92f, 1f), Intro = "Rules you set before a run, in the lobby.",
+            new HowTo { Name = "Modifiers and perks", Color = new Color(0.65f, 0.92f, 1f), Intro = "Rules you set before a run, in the lobby.",
                 Tips = new[,] { { "Difficulty", "Easy to Nightmare, or Custom with every number on a slider. The host sets it.", "icon:ui_gear" },
                     { "Modifiers", "Rules for the whole run, like Glass Cannon or Hunted. Some make it easier. The host picks them.", "icon:ui_skull" },
                     { "Perks", "Your own rules, picked in the lobby's Perks tab: win a boss's Boss Hunt to unlock its perk. One slot to start, more as you win.", "icon:perk_bag" },
                     { "Paths", "With Simple Arena on, the host picks a path after each boss. More skulls: harder waves, better prize. The Bazaar has a shop.", "11" } } },
-            new HowTo { Name = "Playing together", Icon = "link", Color = new Color(0.55f, 1f, 0.6f), Intro = "Up to three players, one hosting.",
+            new HowTo { Name = "Playing together", Color = new Color(0.55f, 1f, 0.6f), Intro = "Up to three players, one hosting.",
                 Tips = new[,] { { "Co-op", "1 to 3 players: one hosts, the others join (Tailscale makes this easy).", "6" }, { "Reviving", "Stand by a downed ally to bring them back. Healers and some upgrades do it faster.", "3" },
                     { "Pings and emotes", "Tap {Ping} to mark your cursor, hold it for the wheel. Hold {Emote} to cheer on your team.", "icon:ui_arrow" },
                     { "Practice", "Try your loadout in the lobby's window: spar with your party and spawn enemies while you wait.", "icon:ui_star" },

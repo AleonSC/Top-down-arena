@@ -126,8 +126,6 @@ namespace Arena
         /// Held now (never while rebinding).
         public static bool Held(KeyAction a) => !Busy && (Slot(a, keys[(int)a], KeyHeldTest) || Slot(a, keys2[(int)a], KeyHeldTest));
 
-        static bool Same(KeyCode bound, KeyCode k) => bound != KeyCode.None && Either(bound, c => c == k);
-
         static bool Slot(KeyAction a, KeyCode k, Func<KeyCode, bool> test) => k != KeyCode.None && !NumberTaken(a, k) && Either(k, test);
 
         /// Movement: the bound key or its arrow.
@@ -249,7 +247,7 @@ namespace Arena
         static void SyncKeyText()
         {
             Func<KeyAction, string> n = a => Get(a) == KeyCode.LeftAlt ? "Alt" : KeyName(Get(a));
-            KeyText.Set(n(KeyAction.WeaponAction), n(KeyAction.Ability1), n(KeyAction.Ability2), n(KeyAction.Ability3), n(KeyAction.Ability4));
+            KeyText.Set(n(KeyAction.WeaponAction), n(KeyAction.Ability2), n(KeyAction.Ability3), n(KeyAction.Ability4));
         }
 
         /// The name an action's key is saved under: the new name once saved, else the one before the abilities were

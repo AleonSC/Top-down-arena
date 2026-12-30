@@ -22,7 +22,7 @@ namespace Arena
         static readonly Rgba[] RmEar = { new Rgba(0.91f, 0.66f, 0.72f), new Rgba(0.83f, 0.6f, 0.6f), new Rgba(0.94f, 0.63f, 0.38f) };
         static readonly float[] RmLen = { 7f, 9.5f, 7.5f };  // body length, px: mouse, rat, hamster
 
-        class RmSeen { public V2 Pos, Vel; public float Life; public int Owner, Frame; public Game.Rodent Kind; }
+        class RmSeen { public V2 Pos, Vel; public float Life; public int Frame; public Game.Rodent Kind; }
         class RmScamper { public int Id; public V2 Pos, Vel; public float Age, Ang, Spin, Phase; public bool Bounce; public Game.Rodent Kind; }
         class RmCrumb { public V2 Pos, Vel; public float Age, Rot; }
 
@@ -118,7 +118,7 @@ namespace Arena
             RmSeen seen;
             if (!rmSeen.TryGetValue(b.Id, out seen))
             {
-                seen = new RmSeen { Kind = kind, Owner = b.Owner };
+                seen = new RmSeen { Kind = kind };
                 rmSeen[b.Id] = seen;
                 RmKickCrumb(b);
             }

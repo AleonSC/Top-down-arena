@@ -1,6 +1,6 @@
 # Security camera
 
-**Status: built** (Nov 30, 2026; all three steps; no protocol change: its state rides the enemy sync's phase and facing). Since Dec 5 cameras are placed by hand in the Cell Editor (CAMERA tool, Docs/Wiring.md), no random roll. Mockup: `Docs/Mockups/security-camera.html` (approximate HTML; the owner picked design A, Dome).
+**Status: built** (Nov 30, 2026; all three steps; no protocol change: its state rides the enemy sync's phase and facing). Since Dec 5 cameras are placed by hand in the Cell Editor (CAMERA tool, Docs/Wiring.md); the random corner roll is deleted. Mockup: `Docs/Mockups/security-camera.html` (approximate HTML; the owner picked design A, Dome).
 
 A room hazard: a camera in a room's inner corner sweeps a search light. If it catches a player it calls enemies in near itself. Shooting it down still calls some, but fewer.
 
@@ -23,7 +23,7 @@ A room hazard: a camera in a room's inner corner sweeps a search light. If it ca
 ## As built (Nov 30)
 
 - Core `Core/SecurityCamera.cs`: `EnemyType.SecurityCamera` (planted, not a trap: it has a health bar and is shot down;
-  `IsPlanted` keeps it out of the wave count and contact damage), its brain (`CameraSpecial`), `PlantCamera` from
+  `IsPlanted` keeps it out of the wave count and contact damage), its brain (`CameraSpecial`), `PlantSetCameras` from
   `GridPieces.cs` as a piece is built. Numbers: reach 320 px, a 0.3 rad half cone, a 0.75 rad sweep either side of the
   corner's middle at 0.55 rad/s, the lock follows at 2.4 rad/s, 0.7 s to the alarm, the lock drains at 1/s.
 - Six hits: `Combat.cs` `HurtEnemy` counts each hit as 1 (its health is pinned to 6, no wave scaling).

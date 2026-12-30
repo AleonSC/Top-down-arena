@@ -48,7 +48,6 @@ namespace Arena
         /// The faction's spawn weight at time t: its set weight times how far in it is.
         static float WeightAt(int fi, float t) => (fi <= 0 ? BasicWeight : FactionWeight[fi - 1]) * IntroShare(fi, t);
 
-        public readonly int Seed;
         public readonly int Players;
         public float Time { get; internal set; }
 
@@ -57,7 +56,6 @@ namespace Arena
 
         public Survival(int seed, int players)
         {
-            Seed = seed;
             Players = Math.Max(1, Math.Min(3, players));
             rng = new Random(seed);
         }

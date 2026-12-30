@@ -65,16 +65,6 @@ namespace Arena
             }
         }
 
-        public void Add(int id, Player p)
-        {
-            int i = Find(id);
-            if (i >= 0)
-                throw new ArgumentException("player " + id + " is already in the map");
-            keys.Insert(~i, id);
-            values.Insert(~i, p);
-            version++;
-        }
-
         public bool Remove(int id)
         {
             int i = Find(id);
@@ -122,7 +112,6 @@ namespace Arena
         {
             readonly PlayerMap m;
             internal ValueCollection(PlayerMap m) { this.m = m; }
-            public int Count => m.keys.Count;
             public ValueEnumerator GetEnumerator() => new ValueEnumerator(m);
             IEnumerator<Player> IEnumerable<Player>.GetEnumerator() => GetEnumerator();
             IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
@@ -146,7 +135,6 @@ namespace Arena
         {
             readonly PlayerMap m;
             internal KeyCollection(PlayerMap m) { this.m = m; }
-            public int Count => m.keys.Count;
             public KeyEnumerator GetEnumerator() => new KeyEnumerator(m);
             IEnumerator<int> IEnumerable<int>.GetEnumerator() => GetEnumerator();
             IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();

@@ -11,7 +11,6 @@ namespace Arena
     /// and the door spot it hangs off.
     public struct Placement
     {
-        public PieceShape Shape;
         public int Orient;     // index into Expansion.PieceShapeOrients(piece)
         public int X, Y;       // the top-left of the piece's cell box, world px, on the lattice
         public List<ExpansionRoom> Rooms;
@@ -272,7 +271,7 @@ namespace Arena
                         var size = PieceShapeSize(orients[o]);
                         res.Add(new Placement
                         {
-                            Shape = piece, Orient = o, X = x, Y = y, Rooms = rooms, Side = spot.Side, SX = spot.SX, SY = spot.SY,
+                            Orient = o, X = x, Y = y, Rooms = rooms, Side = spot.Side, SX = spot.SX, SY = spot.SY,
                             Mid = new V2(x + size[0] * GridCell / 2f, y + size[1] * GridCell / 2f),
                         });
                     }

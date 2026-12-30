@@ -86,15 +86,6 @@ namespace Arena
                     n++;
             return n;
         }
-
-        public static List<string> Names(RunMod mods)
-        {
-            var names = new List<string>();
-            foreach (var d in All)
-                if ((mods & d.Mod) != 0)
-                    names.Add(d.Name);
-            return names;
-        }
     }
 
     public partial class Game

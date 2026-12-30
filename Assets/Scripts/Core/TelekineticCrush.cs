@@ -88,7 +88,6 @@ namespace Arena
             p.CrushZone = z.Id;
             p.CrushVel = V2.Zero;
             p.CrushT = 0f;
-            p.CrushMastered = castMastered;
             BroadcastFx(FxKind.Ring, at, z.Def.Color, z.Radius * 1.9f, 0.45f, Sfx.TelekineticCrushGrip);
         }
 

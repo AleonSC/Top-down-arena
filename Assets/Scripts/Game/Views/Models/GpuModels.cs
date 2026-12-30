@@ -107,7 +107,7 @@ namespace Arena
         }
 
         readonly Dictionary<ulong, List<GmMesh>> gmMade = new Dictionary<ulong, List<GmMesh>>();
-        int gmMadeN, gmSwept;
+        int gmSwept;
 
         static class GmId
         {
@@ -529,10 +529,7 @@ namespace Arena
                 if (GmSameParts(m.Parts))
                     made = m;
             if (made == null)
-            {
                 same.Add(made = GmJoined());
-                gmMadeN++;
-            }
             gmDraws.Add(new GmDraw { Mesh = made, At = gmPartsAt });
             gmParts.Clear();
         }
@@ -754,7 +751,6 @@ namespace Arena
                     {
                         Destroy(same[i].Mesh);
                         same.RemoveAt(i);
-                        gmMadeN--;
                     }
         }
 

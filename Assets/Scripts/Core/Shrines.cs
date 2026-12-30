@@ -6,7 +6,6 @@ namespace Arena
     /// each player can use it once by walking up to it, which clears their wounds, fills their health and adds health past max (Player.OverHp).
     public static class Shrines
     {
-        public const int Ring = 3;            // shrines round the hub in the first boss cycle (one per side in turn); each later cycle adds one
         public const float Reach = 46f;       // how close a player walks to a shrine to use it
         public const float OverFrac = 0.5f;   // the health past max it gives, as a share of max health
 

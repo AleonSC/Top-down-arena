@@ -13,7 +13,7 @@ namespace Arena
         float botKatTap, botKatDashIn;
         bool botKatRolled;
         Random botKatRng;
-        public int BotKatanaCancels, BotKatanaDashes, BotKatanaBursts;  // (tests)
+        public int BotKatanaCancels, BotKatanaDashes;  // (tests)
 
         /// Tap the parry now (after BotParry had nothing to block)?
         bool BotKatanaCancel(Player me, float dt)
@@ -37,10 +37,7 @@ namespace Arena
             if (botKatRng == null)
                 botKatRng = NewRng();
             if (EnemiesNear(me.Pos, KatanaBurstRadius) >= 3 || botKatRng.NextDouble() > (BotLevel == BotSkill.Expert ? 0.95 : BotLevel == BotSkill.Casual ? 0.3 : 0.7))
-            {
-                BotKatanaBursts++;
                 return false;
-            }
             BotKatanaCancels++;
             botKatTap = 0.06f;
             return true;

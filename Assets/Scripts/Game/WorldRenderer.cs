@@ -529,7 +529,6 @@ namespace Arena
                 PvAloft(0f);
             }
             DrawWardenNet(t);  // the Warden's net, thrown and wrapped round someone, over the bodies (WardenNetLook.cs)
-            DrawFlankArrows(t);  // a flank spawn portal behind you (SpawnPortalLook.cs)
             foreach (var b in game.Bullets.Values)
                 if (b.Kind >= Defs.SmallShot && !(enemyShotsLater && Defs.IsEnemyShot(b.Kind)))
                     DrawStandingShot(b, t, false);

@@ -8,7 +8,6 @@ namespace Arena
     /// built on first use with point filtering, so they stay crisp when scaled up. (The upgrade cards' pictures: PhosphorArt.cs.)
     public static partial class PixelArt
     {
-        public const int Size = 12;
 
         static readonly Dictionary<char, Color32> Palette = new Dictionary<char, Color32>
         {

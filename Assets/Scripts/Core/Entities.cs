@@ -151,7 +151,6 @@ namespace Arena
         Implode,
         ImplosionBlast,  // ImplosionBlast: the reworked Implosion's 5th click: the enemy falling in for Game.ImplodeFall s, then the blast (Radius = its area; Core/Implosion.cs, Game/ImplosionLook.cs); Hemorrhage: its Alt's thorns (Pos2 = (the thorns, their seed), Radius = the enemy's radius)
         ImpSacrifice,
-        IonTrail,
         Jab,
         JuggShard,
         KatanaBurst,
@@ -344,18 +343,11 @@ namespace Arena
         BarrierShatter,
         BastionRaise,  // Bastion (ArcanistAbilitySoundBank.cs): the ring of force tiles rising round you.
         BatSwarmCall,
-        BayBack,
-        BayBeep,  // The main menu's bay (MenuMachine.cs, version 2 of Docs/Mockups/menu-bay-doors.html): beeps, the doors' servo whine (and backwards),; a clamp, the screen's power-on zap, the keys' whirr and tick, the box's lift, its seating thud, and a flap click per header letter. Never sent.
-        BayClack,
+        BayClack,  // The main menu's bay (MenuMachine.cs, version 2 of Docs/Mockups/menu-bay-doors.html): a flap click per header letter, a clamp, the doors' servo whine (and backwards) and the keys' tick. Never sent.
         BayClamp,
-        BayLift,
-        BaySeat,
         BayServo,
         BayServoBack,
         BayTick,
-        BayVault,
-        BayWhirr,
-        BayZap,
         BearClaw,
         BearMaul,
         BearRise,
@@ -686,8 +678,7 @@ namespace Arena
         GreatSkewer,
         GreatStarCatch,
         GreatStarThrow,  // The Shuriken's Great Star (NinjaSoundBank.cs; GreatStar.cs): the throw, the catch. Sent.
-        GreatSwing,
-        GreatWindup,  // The Greatsword (GreatswordSoundBank.cs): the overhead rend's blade lifting, the guard going up, a bullet stopped on it, Temper full and the Rend. Sent by the host; the wind-up and the Rend use the Weapons volume.
+        GreatSwing,  // The Greatsword (GreatswordSoundBank.cs): the guard going up, a bullet stopped on it, Temper full and the Rend. Sent by the host; the Rend uses the Weapons volume.
         GrenadeThump,
         GrimoireArc,
         GrimoireBolt,
@@ -851,7 +842,6 @@ namespace Arena
         MenuKey,
         MenuPlay,  // The main menu and saved-runs screen in the holo look (MenuSoundBank.cs): played by your own screen, never sent.
         MenuQuit,
-        MenuRooms,
         Meow,  // Sleepy Cat (SleepyCatSoundBank.cs): one meow, three takes. Sent with each meow.
         MeteorFall,
         MeteorImpact,
@@ -864,7 +854,6 @@ namespace Arena
         NeedleMeridian,
         NeedleReach,
         NeedleSpray,
-        NeonSpark,
         NimbusBolt,
         NimbusRise,
         NinjaBlink,
@@ -923,8 +912,7 @@ namespace Arena
         PactChains,
         PactReturn,
         PauseClose,
-        PauseSettle,
-        PauseType,  // The pause menu's sounds (WindowAnim.cs; the typing was its old glitch opening's): your own screen only, never sent.
+        PauseSettle,  // The pause menu's sounds (WindowAnim.cs): your own screen only, never sent.
         PerfectDodge,  // A perfect dodge (PerfectDodge.cs; SkillSoundBank.cs): a rushing swoop and a bright chime. Sent; the Effects volume.
         PerfectParry,  // A perfect parry (Parry.cs; ParrySoundBank.cs): a bright ping and the needle leaving. Sent; the Effects volume.
         PhalanxBoneBreak,
@@ -958,12 +946,7 @@ namespace Arena
         PressurePointJab,
         PressurePointMark,
         PressurePointSeal,
-        ProfBar,
-        ProfChord,
-        ProfScratch,
         ProfSelect,  // The profile picker and the menu trading places (ProfileTransition.cs): your own screen only, never sent.
-        ProfSweep,
-        ProfSweepBack,
         QuakeBreach,
         QuakeBurrow,
         QuakeSink,
@@ -1084,7 +1067,6 @@ namespace Arena
         SoulLanternWisp,
         SpellArcane,
         SpellChainArc,
-        SpellChainCone,
         SpellFire,
         SpellFrost,
         SpellHoly,
@@ -1211,7 +1193,6 @@ namespace Arena
         VowStep,
         VowThrust,
         WallHum,  // A player touching a wall (WallHumSoundBank.cs): a looping hum, played locally, never sent.
-        WallPush,  // retired with wall push, Nov 18: no sound
         Warhorn,  // Warhorn Volley (WarhornSoundBank.cs): the war horn and the whole volley after it (hiss, whistles, thuds, crackle) in one take. Sent.
         WarStandardPlant,  // Knight ability (KnightAbilitySoundBank.cs)
         WaterballBurst,
@@ -1527,7 +1508,6 @@ namespace Arena
         public int CrushZone;
         public V2 CrushVel;
         public float CrushT, CrushOff, CrushLockT;
-        public bool CrushMastered;
         public float TwinAutoCd;     // host: Alt can't lock or let go again for this long
         public byte AmmoMove, AmmoSeq;   // Out of Ammo: the beat of Pin and Carve running (1-5: Cross Cut, Rifle Jab, Pincer, Carve, Boot; 0 none) and a count that rises with every beat started (replicated; OutOfAmmo.cs)
         public int AmmoGrab;             // Out of Ammo: the enemy between its rifles, 0 none (replicated)
@@ -1592,7 +1572,7 @@ namespace Arena
         public float EyeTickT, EyeHumT, EyeHealed;  // host: the damage tick's clock, the hum's, HP healed this run (tests)
         public float CwT, CwLen, CwR;  // Conduit Web (ConduitWeb.cs), replicated: time left (0 = off), its length, the field's full reach
         public float CwPulseT, CwHealed;  // host: until the next pulse, HP healed this run (tests)
-        public bool CwUp, CwMastered;  // host
+        public bool CwUp;  // host
         public int CwWired, CwPulses, CwMostWired;  // host: enemies wired, pulses, most wired at once this run (tests)
         public bool EyeUp, EyeMastered;  // host (EyeUp: it blows, so it gusts when it ends)
         public int EyeHits, EyeSwept, EyeFlung;  // host: damage hits landed, shots gone, enemies caught in the gust (tests)
@@ -1660,7 +1640,7 @@ namespace Arena
         public float SacT, SacAge;              // Sacrificial Ritual (SacrificialRitual.cs), replicated: time left (0 = off), seconds since the cast
         public V2 SacBody;                      // ...where your body lies (replicated while on)
         public int SacKills;                    // ...kills' worth stored so far (replicated while on)
-        public float SacClawCd, SacLastHp;      // host: until the next scythe swing; health on the last return (tests)
+        public float SacClawCd;                 // host: until the next scythe swing
         public bool SacUp, SacMastered;         // host (SacUp: on, so it returns you when it ends)
         public int SacClaws, SacReturns;        // host: swings and returns this run (tests)
         public float HbT;                       // Heartbeat (Heartbeat.cs), replicated: seconds since the cast (0 = off)
@@ -1689,7 +1669,7 @@ namespace Arena
         public int PsEnemy;                    // ...the enemy you're in (replicated while PsT > 0)
         public V2 PsBody;                      // ...where your body stands as a statue (replicated while PsT > 0)
         public float PsFireCd, PsLinkCd;       // host: until the host's next attack, until the next Soul Siphon beam
-        public bool PsUp, PsMastered;          // host
+        public bool PsUp;                      // host
         public int PsAttacks;                  // host: attacks made in a host this run (tests)
         public float PsHealed;                 // host: HP Soul Siphon healed this run (tests)
         public int PppPresses;                 // Pressure Point Press (PressurePointPress.cs), host: presses this run (tests)
@@ -1743,7 +1723,6 @@ namespace Arena
         public float BbRam;                    // Bulwark Barrier: Ram soaked into the shield, 0-100 (replicated: the pips)
         public byte BbStored;                  // Bulwark Barrier: shots hanging in the shield's light, sent back by Repulse (replicated: the look)
         public bool HbRend;                    // Halberd: the blade dragged along the floor, Ground Rend (replicated: the slow, the look; Halberd.cs)
-        public bool HbHeld;                    // host: the Halberd's weapon-action key is down
         public float HbRendCd, HbRendT;        // host: until Ground Rend can start again; how long this drag has gone on
         public readonly List<V2> HbCrack = new List<V2>();  // host: the crack cut so far, a point every Game.RendSeg px
         public float HbCrackLen;               // host: its length
@@ -2169,7 +2148,6 @@ namespace Arena
         public V2 Cross;
         public float HealAlly;    // host only: heals an ally it passes through
         public float WardAlly;    // host only: wards an ally it passes through instead (Mercy Cut's crescent; Lightbringer.cs)
-        public float HealBurst;   // host only: heals allies near where it bursts (the Ninja's Ofuda)
         public float Pool, PoolTime;  // host only: leaves a Blood Pool this big, for this long, where it lands (the Gore Mortar)
         public int Burst;         // host only: mortar bombs burst into this many bullets when they land
         public float Course, FlySpeed;  // host only: a Sprite Staff sprite's heading under its flutter, and its cruising speed (SteerFirefly, KitWeapons.cs)

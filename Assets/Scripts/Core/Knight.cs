@@ -11,7 +11,6 @@ namespace Arena
         public float Aim, Reach, HalfArc, Dmg, Knock, Delay;  // Knock 0 = the weapon's normal shove, by its size (MeleeHit.cs)
         public bool NoKnock;          // dazes but doesn't shove (the Flurry's jabs)
         public int MaxTargets;        // 0 = everything in the arc; otherwise the nearest few (Rapier)
-        public bool CutAll;           // also cuts big orbs and mines (it was the mastered Whirlwind's; nothing sets it today)
         public float HealPerHit, HealRange;
         public int HealHits;          // most enemies a swing's healing counts (Quarterstaff)
         public float HealSpin;        // heals allies near you once per swing (Censer)
@@ -40,10 +39,6 @@ namespace Arena
         public float Taunt;           // taunts what it hits for this long (the Blood Lash's Snap)
         public int Sweep;             // > 0: one step of a sweep (Halberd): each enemy is hit once per sweep, however many steps reach it
         public bool NoFx;             // draws nothing itself (a Halberd step after the first: the first draws the whole sweep)
-        public float FxAim, FxHalf;   // FxHalf > 0: its effect is this arc instead of its own (the Halberd's whole sweep)
-        public float Hollow;          // a box that skips enemies centred within this distance of the aim line (the splinters miss the icicle's own line)
-        public float Slow;            // slows what it hits by this much (as frost shots do)
-        public bool DrawCut;          // the Katana's dash-cut: a box (HalfWidth) drawn as a long thin slash, not a jab
         public byte KatanaMove;       // a Katana cut (Katana.cs): 1 the dash, else 2 + the combo's step
         public bool FromSet;          // lands from From, not from where the swinger stands by then (the Katana's dash-cut, along the line you dashed)
         public V2 From;
@@ -301,16 +296,11 @@ namespace Arena
                 if (!s.Silent && !((s.Twin || s.LanceKind > 0 || s.Knuckle > 0 || s.Nod || s.Vg > 0 || s.Ham > 0) && s.Sound == Sfx.None))  // (a Twin Blades or Lance hit with no sound of its own: the step's is already playing)
                     BroadcastSound(s.Sound != Sfx.None ? s.Sound : Sfx.SwingHeavy);  // a Halberd sweep's or Twin Blades step's whoosh (its effect was sent at the click)
             }
-            else if (s.FxHalf > 0f)  // the Halberd's whole sweep, from its first step (MeleeLooks.cs plays it over HalberdSweepTime)
-                BroadcastFx(FxKind.Slash, origin, origin + V2.FromAngle(s.FxAim) * s.Reach, Defs.BulletColor(Defs.KnightSlash), s.FxHalf, 0.3f,
-                    s.Silent ? Sfx.None : s.Sound != Sfx.None ? s.Sound : Sfx.SwingHeavy);
             else if (s.ClawSide != 0f)
                 BroadcastFx(FxKind.Claw, origin, origin + dir * s.Reach, BearClawColor, s.ClawSide * s.HalfArc, 0.2f,
                     s.Silent ? Sfx.None : s.Sound != Sfx.None ? s.Sound : Sfx.SwingLight);
             else if (s.Root)
                 BroadcastFx(FxKind.RootLash, origin, origin + dir * s.Reach, new Rgba(0.55f, 0.36f, 0.17f), s.HalfWidth, RootFxTime, Sfx.None);
-            else if (s.DrawCut)
-                BroadcastFx(FxKind.Slash, origin, origin + dir * s.Reach, new Rgba(1f, 1f, 1f), -0.1f, 0.3f, s.Sound != Sfx.None ? s.Sound : Sfx.SwingHeavy);
             else if (circle && s.Great != 0)  // a Greatsword ring (the Crater, a skewered lot crashing)
                 BroadcastFx(FxKind.Ring, circleAt, GreatRingColor, s.Circle, 0.4f, Sfx.GreatCrash);
             else if (circle)  // the Warhammer's slam: its power rides in the colour's alpha, its radius in the effect's
@@ -345,7 +335,7 @@ namespace Arena
                     // The Lance's box: from your body out to its reach, HalfWidth either side of the aim line.
                     V2 rel = e.Pos - origin;
                     float along = Dot(rel, dir), across = Math.Abs(Dot(rel, dir.Orthogonal()));
-                    if (along < -e.Radius - p.Def.BodyR || along > s.Reach + e.Radius || across > s.HalfWidth + e.Radius || across < s.Hollow)
+                    if (along < -e.Radius - p.Def.BodyR || along > s.Reach + e.Radius || across > s.HalfWidth + e.Radius)
                         continue;
                     // A Katana dash-cut that runs past an enemy's centre cuts it from behind: a shield facing you can't stop it.
                     V2 blockFrom = s.KatanaMove == 1 && along < s.Reach ? origin + dir * s.Reach : origin;
@@ -376,7 +366,7 @@ namespace Arena
                 {
                     V2 rel = q - origin;
                     float along = Dot(rel, dir), across = Math.Abs(Dot(rel, dir.Orthogonal()));
-                    return along >= -lr - p.Def.BodyR && along <= s.Reach + lr && across <= s.HalfWidth + lr && across >= s.Hollow;
+                    return along >= -lr - p.Def.BodyR && along <= s.Reach + lr && across <= s.HalfWidth + lr;
                 }
                 float d = q.DistanceTo(origin);
                 if (d - lr > s.Reach)
@@ -453,7 +443,7 @@ namespace Arena
                     KnuckleHitExtra(p, s, e);  // charged; kept up, driven down or thrown (ArcKnuckles.cs)
                 Daze(e);  // a melee hit: it can't hit back for a split second (Daze.cs)
                 float knock = MeleeKnockOf(s, p);  // by the weapon's size, unless the move has its own (MeleeHit.cs)
-                ModHit(e, p.Id, dmg, Defs.KnightSlash, dir, s.Slow);
+                ModHit(e, p.Id, dmg, Defs.KnightSlash, dir);
                 if (s.Bleed > 0f)
                     ApplyBleed(e, dmg * s.Bleed, p.Id, true);  // KitWeapons.cs
                 if (s.Stun > 0f && !e.Def.IsBoss && s.StarStun)
@@ -543,9 +533,9 @@ namespace Arena
                     BroadcastFx(FxKind.Spark, origin + dir * (s.Reach * 0.6f), new Rgba(1f, 1f, 1f), 14f, 0.2f, Sfx.None);
             }
             else if (!s.NoCut && circle)
-                CutBulletsInCircle(circleAt, s.Circle * p.Stats.CutReachMult, s.CutAll);  // the slam clears small bullets over its whole circle (Plate Armour: wider)
+                CutBulletsInCircle(circleAt, s.Circle * p.Stats.CutReachMult);  // the slam clears small bullets over its whole circle (Plate Armour: wider)
             else if (!s.NoCut)
-                CutBullets(origin, s.Aim, (s.Reach + p.Def.BodyR * 0.5f) * p.Stats.CutReachMult, full ? MathX.Pi : s.HalfArc, s.CutAll, s.HalfWidth);  // Plate Armour: farther out
+                CutBullets(origin, s.Aim, (s.Reach + p.Def.BodyR * 0.5f) * p.Stats.CutReachMult, full ? MathX.Pi : s.HalfArc, false, s.HalfWidth);  // Plate Armour: farther out
         }
 
         const float DeflectSpeed = 520f, DeflectDamage = 12f;
@@ -577,18 +567,18 @@ namespace Arena
             return hit.Count;
         }
 
-        /// Swings slice small enemy bullets out of the air; a swing with CutAll would stop big orbs too.
+        /// Swings slice small enemy bullets out of the air (the Rapier's skewer stops big orbs too).
         /// Bosses' red aimed shots always get through.
         public const float RapierSkewerWidth = 14f;
         public const int RapierSkewerMax = 3;
 
-        void CutBulletsInCircle(V2 at, float radius, bool all)
+        void CutBulletsInCircle(V2 at, float radius)
         {
             var cut = swingCut;
             cut.Clear();
             foreach (var b in Bullets.Values)
             {
-                if (!Defs.IsEnemyShot(b.Kind) || Defs.Unblockable(b.Kind) || !all && b.Kind != Defs.SmallShot && b.Kind != Defs.FastShot)
+                if (!Defs.IsEnemyShot(b.Kind) || Defs.Unblockable(b.Kind) || b.Kind != Defs.SmallShot && b.Kind != Defs.FastShot)
                     continue;
                 if (b.Pos.WithinReach(at, radius + b.Radius))
                     cut.Add(b.Id);

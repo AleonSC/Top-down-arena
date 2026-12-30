@@ -21,9 +21,9 @@ namespace Arena
             public Rgba Stripe, LanceCol, Tip, GlowCol;
             public float S = 1f;                       // the mockup's insect scale
             public float AbdX = 8f, AbdY = 5.5f, Th = 4.5f, Head = 3.4f, WingL = 10f, WingW = 3.4f, Flap = 50f;
-            public float Lance, Legs, Mand = -1f;
+            public float Lance, Legs;
             public int Stripes = 2, Fuzz;
-            public bool Armor, Plate;
+            public bool Armor;
             public float BodyHalf => (2f * AbdX + Th * 0.55f + Th * 0.95f + 1.5f * Head) * 0.5f * S;  // canvas units, middle to head
             public float W(float r) => r * 1.45f / BodyHalf;                                         // world px per canvas unit
         }
@@ -36,8 +36,8 @@ namespace Arena
             {
                 hiveSpecs = new HiveSpec[Defs.Enemies.Length];  // (by id: the ids are in name order)
                 hiveSpecs[(int)EnemyType.Worker] = new HiveSpec { Col = Hex(0xffc533), S = 1.15f, AbdX = 6f, AbdY = 4.2f, Th = 3.5f, Head = 2.7f, Stripes = 2, WingL = 8f, WingW = 3f, Flap = 62f };
-                hiveSpecs[(int)EnemyType.Soldier] = new HiveSpec { Col = Hex(0xff7a1f), S = 1.45f, AbdX = 9f, AbdY = 6.5f, Th = 5.4f, Head = 4.2f, Stripes = 3, WingL = 10f, WingW = 3.4f, Flap = 34f, Armor = true, Mand = 0.25f };
-                hiveSpecs[(int)EnemyType.CombShield] = new HiveSpec { Col = Hex(0xffc533), S = 1.2f, AbdX = 7f, AbdY = 5f, Th = 4.4f, Head = 3.2f, Stripes = 2, WingL = 9f, WingW = 3f, Flap = 40f, Plate = true };
+                hiveSpecs[(int)EnemyType.Soldier] = new HiveSpec { Col = Hex(0xff7a1f), S = 1.45f, AbdX = 9f, AbdY = 6.5f, Th = 5.4f, Head = 4.2f, Stripes = 3, WingL = 10f, WingW = 3.4f, Flap = 34f, Armor = true };
+                hiveSpecs[(int)EnemyType.CombShield] = new HiveSpec { Col = Hex(0xffc533), S = 1.2f, AbdX = 7f, AbdY = 5f, Th = 4.4f, Head = 3.2f, Stripes = 2, WingL = 9f, WingW = 3f, Flap = 40f };
                 hiveSpecs[(int)EnemyType.HoneyLobber] = new HiveSpec { Col = Hex(0xffa21a), S = 1.25f, AbdX = 11f, AbdY = 8.5f, Th = 4f, Head = 3f, Stripes = 3, WingL = 7f, WingW = 2.6f, Flap = 20f, Legs = 4.5f, GlowCol = Hex(0xffc533) };
                 hiveSpecs[(int)EnemyType.Stinger] = new HiveSpec { Col = Hex(0xffec9a), S = 1.2f, AbdX = 8f, AbdY = 3.6f, Th = 3.6f, Head = 2.8f, Stripes = 3, Stripe = Hex(0xc8ff3d), WingL = 11f, WingW = 2.8f, Flap = 55f, Lance = 15f, LanceCol = Hex(0xc8ff3d), Tip = Hex(0xc8ff3d) };
                 hiveSpecs[(int)EnemyType.Needler] = new HiveSpec { Col = Hex(0xffec9a), S = 1.15f, AbdX = 9f, AbdY = 3.2f, Th = 3.4f, Head = 2.6f, Stripes = 2, WingL = 12f, WingW = 2.6f, Flap = 58f, Lance = 20f, LanceCol = Hex(0xfff7e0), Tip = Hex(0xfff7e0) };

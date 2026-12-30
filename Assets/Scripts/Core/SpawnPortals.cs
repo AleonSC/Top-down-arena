@@ -6,8 +6,8 @@ namespace Arena
     /// Spawn portals (Docs/Spawns.md): a timed wave's single enemies come in bursts, each through a portal that opens where
     /// the burst will come in (an edge, a layout's enemy gate, a spot on the Rooms map), then lets its cargo out one by one.
     /// Shoot a portal closed before it empties and the rest of its burst is cancelled; it drops coins for each one it still
-    /// held (the Expanding arena). Now and then a burst opens behind the party (a flank): it takes longer to open and every
-    /// player sees a red arrow pointing at it. Surges (TimedWaves.cs) let more portals open at once.
+    /// held (the Expanding arena).
+    /// Surges (TimedWaves.cs) let more portals open at once.
     /// Not on breach waves (the breaches are the way in), boss, zombie or room-by-room waves.
     /// Replicated through the enemy snapshot: Phase (below) and Facing (the way it lets enemies out); the cargo is host only.
     public static class SpawnPortals
@@ -15,22 +15,19 @@ namespace Arena
         public static bool Enabled = true;
         public const float Appear = 0.3f;         // the portal's own spawn-in
         public const float OpenTime = 1f;          // from appearing to the first enemy out
-        public const float FlankOpenTime = 1.6f;   // a flank portal gives you longer to turn round
         public const float EmitEvery = 0.35f;      // one enemy out every this many seconds
         public const float CloseTime = 0.45f;      // empty: it shrinks shut (no reward)
         public const float Emerge = 0.3f;          // an enemy's spawn-in as it steps out
         public const int SealGold = 2;             // gold per enemy still inside when it is shot closed (Expanding arena coins)
         public const int SealScore = 5;            // score per enemy still inside
         public const float SealFx = 0.6f;          // the sealed flash's length (SpawnPortalLook.cs)
-        public const float Quiet = 4f;             // with nothing open this long, a part burst comes anyway (no dead air in a lull)
         public const float Clearance = 60f;        // a portal's spot keeps this far from walls, pillars, props and the arena edge (its ring is ~46 px across)
 
         // Enemy.Phase of a portal (sent in the snapshot).
-        public const byte Opening = 0, Emitting = 1, FlankOpening = 2, FlankEmitting = 3, Closing = 4, SquadOpening = 5, SquadEmitting = 6;
+        public const byte Opening = 0, Emitting = 1, Closing = 4, SquadOpening = 5, SquadEmitting = 6;
 
-        public static bool IsFlank(byte phase) => phase == FlankOpening || phase == FlankEmitting;
         public static bool IsSquad(byte phase) => phase == SquadOpening || phase == SquadEmitting;
-        public static bool IsOpening(byte phase) => phase == Opening || phase == FlankOpening || phase == SquadOpening;
+        public static bool IsOpening(byte phase) => phase == Opening || phase == SquadOpening;
 
         // A squad's portal (a Line squad on a portal wave): bigger, orange, opens over the squad's spawn-in, lets it out fast.
         public const float SquadOpenTime = SpawnRules.SquadSpawnIn;  // (its warning's length)
@@ -38,7 +35,7 @@ namespace Arena
         public const float SquadScale = 1.3f;  // its size against a burst's portal
 
         /// How long a portal in this phase takes to open.
-        public static float OpenTimeOf(byte phase) => IsFlank(phase) ? FlankOpenTime : IsSquad(phase) ? SquadOpenTime : OpenTime;
+        public static float OpenTimeOf(byte phase) => IsSquad(phase) ? SquadOpenTime : OpenTime;
     }
 
     public partial class Game
@@ -46,7 +43,6 @@ namespace Arena
         readonly Dictionary<int, List<EnemyType>> portalCargo = new Dictionary<int, List<EnemyType>>();
         readonly Dictionary<int, int[]> portalSquad = new Dictionary<int, int[]>();  // host: a squad portal's squad id, the next member's slot and the slot step
         readonly List<Enemy> scratchPortals = new List<Enemy>();
-        int portalsThisWave;
 
         bool PortalsOn => SpawnPortals.Enabled && timedWave && !BreachesOn;
 
@@ -65,7 +61,6 @@ namespace Arena
             portalCargo.Clear();
             portalSquad.Clear();
             ResetSpawnGates();  // SpawnGates.cs
-            portalsThisWave = 0;
         }
 
         /// TickTimedSpawn: debt is how many enemies the arrival curve says should be out by now and aren't; room is how many
@@ -87,18 +82,16 @@ namespace Arena
             SpawnNextThroughGate(x);  // one at a time, each through its own gate at a scattered spot (SpawnGates.cs)
         }
 
-        /// Host: a portal with this cargo. Also the preview's and tests' way in.
-        public Enemy OpenPortal(List<EnemyType> cargo, bool flank, V2? at = null)
+        /// Host: a portal with this cargo, violet, not a squad's: only the tests' way in now.
+        public Enemy OpenPortal(List<EnemyType> cargo, V2? at = null)
         {
-            float r = Defs.Get(EnemyType.SpawnPortal).Radius;
-            V2 pos = at ?? (flank ? FlankSpot(r) : PortalSpot(r));
+            V2 pos = at ?? PortalSpot(Defs.Get(EnemyType.SpawnPortal).Radius);
             var e = SpawnEnemyAt(EnemyType.SpawnPortal, pos, SpawnPortals.Appear, -1);  // (parent -1: no core carrier, no parent)
-            e.Phase = flank ? SpawnPortals.FlankOpening : SpawnPortals.Opening;
-            e.PhaseT = flank ? SpawnPortals.FlankOpenTime : SpawnPortals.OpenTime;
+            e.Phase = SpawnPortals.Opening;
+            e.PhaseT = SpawnPortals.OpenTime;
             V2 to = PartyMiddle(ArenaMid) - e.Pos;
             e.Facing = to.Length > 1f ? to.Angle : 0f;
             portalCargo[e.Id] = cargo;
-            portalsThisWave++;
             BroadcastFx(FxKind.Ring, e.Pos, e.Def.Color, e.Radius * 2.2f, 0.5f, Sfx.Summon);
             return e;
         }
@@ -170,7 +163,6 @@ namespace Arena
             e.Facing = to.Length > 1f ? to.Angle : 0f;
             portalCargo[e.Id] = cargo;
             portalSquad[e.Id] = new[] { squadId, firstSlot, slotStep };
-            portalsThisWave++;
             // The squad's warning round it (and its off-screen arrow: OffscreenMarkers.cs).
             BroadcastFx(FxKind.SquadWarn, e.Pos, e.Pos + V2.FromAngle(e.Facing) * 100f, SquadWarnColor, e.Radius * 2.4f, SpawnPortals.Appear + SpawnPortals.SquadOpenTime, Sfx.Summon);
             return e;
@@ -241,32 +233,6 @@ namespace Arena
             return RoomsOn ? SnapIntoRooms(pos, c) : ClampToArena(pos, c);  // (a spot pushed through a room's wall comes back inside)
         }
 
-        /// A spot behind the party: of a few candidate spawn spots, the one most opposite the way the players are aiming.
-        V2 FlankSpot(float r)
-        {
-            V2 mid = PartyMiddle(ArenaMid), aim = V2.Zero;
-            foreach (var p in Players.Values)
-                if (!p.Downed)
-                    aim += V2.FromAngle(p.Aim);
-            if (aim.Length < 0.3f)
-                return PortalSpot(r);  // (the party is aiming every which way: no "behind")
-            V2 back = -aim.Normalized();
-            V2 best = V2.Zero;
-            float bestScore = float.MinValue;
-            for (int k = 0; k < 20; k++)
-            {
-                int home;
-                V2 s = ClearOfWalls(SpawnSpot(Math.Max(r, SpawnPortals.Clearance), true, out home));
-                float score = (s - mid).Normalized().Dot(back) - (ClearOfPlayers(s) ? 0f : 2f) - (PortalFits(s) ? 0f : 5f);
-                if (score > bestScore)
-                {
-                    bestScore = score;
-                    best = s;
-                }
-            }
-            return best;
-        }
-
         /// Host, each tick (TickEnemies): portals open, let their cargo out and close. A frozen or caged portal holds.
         bool portalSurge;  // TickTimedSpawn: the wave is in a surge right now
 
@@ -288,17 +254,14 @@ namespace Arena
                 e.PhaseT -= dt;
                 if (e.PhaseT > 0f)
                     continue;
-                bool flank = SpawnPortals.IsFlank(e.Phase);
                 switch (e.Phase)
                 {
                     case SpawnPortals.Opening:
-                    case SpawnPortals.FlankOpening:
                     case SpawnPortals.SquadOpening:
-                        e.Phase = flank ? SpawnPortals.FlankEmitting : SpawnPortals.IsSquad(e.Phase) ? SpawnPortals.SquadEmitting : SpawnPortals.Emitting;
+                        e.Phase = SpawnPortals.IsSquad(e.Phase) ? SpawnPortals.SquadEmitting : SpawnPortals.Emitting;
                         e.PhaseT = 0f;
                         break;
                     case SpawnPortals.Emitting:
-                    case SpawnPortals.FlankEmitting:
                     case SpawnPortals.SquadEmitting:
                         if (cargo.Count > 0)
                         {
@@ -362,7 +325,7 @@ namespace Arena
             int n = portalCargo.TryGetValue(e.Id, out cargo) ? cargo.Count : 0;
             portalCargo.Remove(e.Id);
             portalSquad.Remove(e.Id);
-            BroadcastFx(FxKind.PortalSeal, e.Pos, SpawnPortals.IsFlank(e.Phase) ? new Rgba(1f, 0.25f, 0.3f) : SpawnPortals.IsSquad(e.Phase) ? SquadWarnColor : new Rgba(0.78f, 0.35f, 1f), e.Radius, SpawnPortals.SealFx, Sfx.None);
+            BroadcastFx(FxKind.PortalSeal, e.Pos, SpawnPortals.IsSquad(e.Phase) ? SquadWarnColor : new Rgba(0.78f, 0.35f, 1f), e.Radius, SpawnPortals.SealFx, Sfx.None);
             if (n <= 0)
                 return;
             Score += (int)Math.Round(n * SpawnPortals.SealScore * FlowMult(PlayerOrNull(e.LastHitBy)));  // (Flow.cs)

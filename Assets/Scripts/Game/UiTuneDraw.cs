@@ -19,10 +19,10 @@ namespace Arena
             public bool FixedH;  // its height follows its content (only the width resizes)
         }
 
-        /// A column handle: its x on screen, the run of y it covers, the origin its value is from.
+        /// A column handle: its x on screen, the run of y it covers.
         struct UiColHandle
         {
-            public float X, Y0, Y1, Ox;
+            public float X, Y0, Y1;
             public int Frame;
         }
 
@@ -83,7 +83,7 @@ namespace Arena
         float TCol(string key, float ox, float def, float y0, float y1, float min = 0f, float max = 1200f)
         {
             float v = UiTune.F(key, def, min, max);
-            uiCols[key] = new UiColHandle { X = ox + v, Y0 = y0, Y1 = y1, Ox = ox, Frame = Time.frameCount };
+            uiCols[key] = new UiColHandle { X = ox + v, Y0 = y0, Y1 = y1, Frame = Time.frameCount };
             return v;
         }
 

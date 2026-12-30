@@ -11,7 +11,7 @@ namespace Arena
     public partial class ArenaApp
     {
         class AltSeen { public float DumpT = -99f, LoadT = -99f; public int Shells; }
-        class AltZone { public ZoneKind Kind; public V2 Pos; public float T, Duration, Aim, Radius; public bool Landed; public int Owner; }
+        class AltZone { public ZoneKind Kind; public V2 Pos; public float T, Radius; public bool Landed; public int Owner; }
 
         readonly Dictionary<int, AltSeen> altSeen = new Dictionary<int, AltSeen>();
         readonly Dictionary<int, AltZone> altZones = new Dictionary<int, AltZone>();
@@ -120,7 +120,7 @@ namespace Arena
                         }
                     }
                 }
-                a.Pos = z.Pos; a.T = z.T; a.Duration = z.Duration; a.Aim = z.Aim; a.Radius = z.Radius;
+                a.Pos = z.Pos; a.T = z.T; a.Radius = z.Radius;
                 float age = z.Duration - z.T;
                 if (age < Game.MineArm)
                 {

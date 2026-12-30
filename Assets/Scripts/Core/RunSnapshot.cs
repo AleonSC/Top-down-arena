@@ -29,7 +29,7 @@ namespace Arena
         public class Info
         {
             public string Path, Name, Mode, Party;
-            public int Wave, Players, Enemies, Bytes;
+            public int Wave, Enemies, Bytes;
             public string State;
             public float RunTime;
             public DateTime Created;  // UTC
@@ -154,7 +154,7 @@ namespace Arena
             info.Wave = r.ReadInt32();
             info.State = r.ReadString();
             info.RunTime = r.ReadSingle();
-            info.Players = r.ReadInt32();
+            r.ReadInt32();  // (how many players: nothing shows it)
             info.Enemies = r.ReadInt32();
             info.Party = r.ReadString();
         }

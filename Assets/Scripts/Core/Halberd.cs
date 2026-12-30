@@ -122,7 +122,6 @@ namespace Arena
         {
             if (p.Weapon.Id != WeaponId.Halberd)
                 return;
-            p.HbHeld = on;
             if (on)
                 TryStartRend(p);
             else if (p.HbRend)
@@ -152,7 +151,7 @@ namespace Arena
                 p.HbRendCd = Math.Max(0f, p.HbRendCd - dt);
                 if (p.Weapon.Id != WeaponId.Halberd || p.Downed || State == MatchState.GameOver)
                 {
-                    p.HbRend = p.HbHeld = false;
+                    p.HbRend = false;
                     p.HbCrack.Clear();
                     continue;
                 }

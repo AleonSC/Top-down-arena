@@ -1,32 +1,31 @@
-# Spawns: gates, portals, flanks and surges
+# Spawns: gates, portals and surges
 
-**Status: built** (protocol 303; singles through scattered gates since Dec 12, below). Code: `Core/SpawnGates.cs`, `Core/SpawnPortals.cs`, `Core/TimedWaves.cs`, `Game/SpawnPortalLook.cs`; test suite `portals`; preview `PORTALS=1 Tools/Preview/shot.sh portals hud 8`.
+**Status: built** (protocol 303; singles through scattered gates since Dec 12, below; flank portals, unused since then, deleted Dec 30). Code: `Core/SpawnGates.cs`, `Core/SpawnPortals.cs`, `Core/TimedWaves.cs`, `Game/SpawnPortalLook.cs`; test suite `portals`; preview `PORTALS=1 Tools/Preview/shot.sh portals hud 8`.
 
 Before this, each single enemy picked its own random edge spot, so a wave felt like a steady drip from everywhere.
 
 ## The owner's picks
 
 1. **Directional bursts**: singles come in groups from one spot instead of one by one.
-2. **Flank spawns**: now and then a burst comes from behind the party.
+2. **Flank spawns**: now and then a burst comes from behind the party (gone since the scattered singles).
 3. **Shootable portals**: each burst comes through a portal; shoot it closed to cancel the rest.
 4. **Surge rhythm**: the wave's arrivals come in three surges with lulls between them.
 
 Decisions: a sealed portal cancels its cargo **and pays out** (coins in the Expanding arena, score everywhere);
-surges are **felt only** (no banner or sound); flanks get **a red arrow round your player and a longer open** (1.6 s vs 1 s).
+surges are **felt only** (no banner or sound).
 
 ## How it works
 
 - `TickTimedSpawn` works out how many enemies are due (`TimedWaves.Share`) and how many fit under the alive cap, then
   `TickPortalSpawn` opens a portal once a whole burst is due (or after 4 s with nothing open). Squads, Nests and
   bosses skip portals. Not on breach waves (the breaches are the way in) or any wave that isn't timed.
-- A portal (`EnemyType.SpawnPortal`) is an enemy with no AI: it appears (0.3 s), opens (1 s / 1.6 s flank), lets one enemy
+- A portal (`EnemyType.SpawnPortal`) is an enemy with no AI: it appears (0.3 s), opens (1 s), lets one enemy
   out every 0.35 s, then closes (0.45 s) and is removed with no reward. Frozen, caged or held, it pauses.
-- Spots come from `SpawnSpot` (the same rules regular spawns use), at least 160 px from players, and `SpawnPortals.Clearance` (60 px) clear of walls, pillars, props and the edge (`ClearOfWalls`, `PortalFits`: a gap too narrow is skipped). A flank takes the
-  most-behind of 8 candidate spots, opposite the party's average aim.
+- Spots come from `SpawnSpot` (the same rules regular spawns use), at least 160 px from players, and `SpawnPortals.Clearance` (60 px) clear of walls, pillars, props and the edge (`ClearOfWalls`, `PortalFits`: a gap too narrow is skipped).
 - The surge curve: the old ramp/plateau/taper times a pulse that is 1 at each surge (20%, 48%, 76% of the window,
   ±8%) and 0.4 between them. More portals may be open during a surge (3 vs 2).
 - Look (`SpawnPortalLook.cs`): a digital "loading" gate; in a surge its `Winding` is on (set in `TickPortals`) and the ring chases faster; shot closed it sends `FxKind.PortalSeal` (a white flash, the ring blown apart; protocol 334).
-- Wire: no new fields. `Phase` (0 opening, 1 emitting, 2/3 flank, 4 closing) and `Facing` ride the enemy snapshot;
+- Wire: no new fields. `Phase` (0 opening, 1 emitting, 4 closing, 5/6 a squad's) and `Facing` ride the enemy snapshot;
   clients time the opening and closing from when they saw the phase change.
 
 ## Spawn audit (built)
@@ -40,7 +39,7 @@ The audit's findings and the owner's picks (all built; code `Core/SpawnRules.cs`
 3. **Catch-up**: direct timed spawns (breach waves) came one per tick (60 a second) once the alive cap freed up. Now at most
    one unit every 0.25 s (a squad waits its size x that, up to 1 s).
 4. **Fronts**: each surge rolls one side (two from wave 10); its portals and squads take the spot most on that side.
-5. **Flanks**: 20 candidate spots instead of 12.
+5. **Flanks**: 20 candidate spots instead of 12 (flanks are gone since).
 6. **Alive cap**: +15% per player past the first.
 7. **Squad size**: +1 commonest member every 6 waves and per extra player, up to 1.6x (most 10); 2-3 grow to 4. Not the forms
    laid out by count (Accretion, Honour, Storm Front, Last Light) nor squads with paired or boss members. The growth comes on top

@@ -78,7 +78,7 @@ namespace Arena
             forkLocalCd = ftLocalTapCd = fumaSwitchLocalCd = glLocalCd = golLocalCd = hammerSlamLocalCd = 0f;
             hamSwitchLocalCd = hiveLocalCd = hookLocalCd = igniteLocalCd = katanaDashLocalCd = knuckleChainLocalCd = lanceLocalCd = 0f;
             laserLocalCd = mineLocalCd = neLocalCd = nodSwitchLocalCd = nunSwitchLocalCd = ofudaLocalCd = packLocalCd = 0f;
-            rallyLocalCd = ravLocalCd = reelCd = replantLocalCd = rivetLocalCd = sacrificeLocalCd = scatLocalCd = 0f;
+            rallyLocalCd = ravLocalCd = replantLocalCd = rivetLocalCd = sacrificeLocalCd = scatLocalCd = 0f;
             scatterLocalCd = smgSwitchLocalCd = staffBeamLocalCd = starSwitchLocalCd = starThrowLocalCd = stormLocalCd = tempestLocalCd = 0f;
             tideLocalCd = twinLocalCd = vgSwitchLocalCd = wfLocalCd = whipLocalCd = wispNovaLocalCd = wyvLocalCd = 0f;
             twinStepWait = lanceStepWait = dbU = dbBothT = -1f;  // no step still winding up (TwinBlades.cs, Lance.cs)

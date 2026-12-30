@@ -5,15 +5,14 @@ namespace Arena
 {
     /// Spawn portals (Core/SpawnPortals.cs): a digital "loading" gate on the floor.
     ///   opening   a 24-segment ring fills like a progress bar (the open timer), the core square fills from the bottom,
-    ///             bits stream in along 8 spokes over a round floor grid; violet, or red for a flank (it opens slower).
+    ///             bits stream in along 8 spokes over a round floor grid; violet.
     ///   emitting  the lit segments chase round the ring, the core blinks like a cursor, chevrons show the burst's way.
     ///   closing   the whole thing shrinks shut.
     /// A squad's portal (a Line squad on a portal wave) is orange and 1.3x the size, under the squad's warning.
-    /// Flank portals also put a red arrow round your own player, pointing at the portal (DrawFlankArrows).
     /// Clients time the opening and closing from when they saw the phase change (the cargo and timers stay on the host).
     public partial class ArenaApp
     {
-        static readonly Rgba PortalViolet = new Rgba(0.78f, 0.35f, 1f), PortalFlank = new Rgba(1f, 0.25f, 0.3f), PortalCore = new Rgba(0.05f, 0.02f, 0.09f);
+        static readonly Rgba PortalViolet = new Rgba(0.78f, 0.35f, 1f), PortalCore = new Rgba(0.05f, 0.02f, 0.09f);
 
         struct PortalSeen { public byte Phase; public float Since; public bool Squad; }  // Squad: it was a squad's portal (kept through its closing)
         readonly Dictionary<int, PortalSeen> portalSeen = new Dictionary<int, PortalSeen>();
@@ -37,8 +36,8 @@ namespace Arena
         void DrawSpawnPortal(Enemy e, V2 pos, float r, bool flash, bool spawning, float t)
         {
             float age = PortalAge(e);
-            bool flank = SpawnPortals.IsFlank(e.Phase), squad = portalSeen[e.Id].Squad;
-            var col = flank ? PortalFlank : squad ? Game.SquadWarnColor : PortalViolet;
+            bool squad = portalSeen[e.Id].Squad;
+            var col = squad ? Game.SquadWarnColor : PortalViolet;
             if (squad)
                 r = e.Def.Radius * SpawnPortals.SquadScale;  // a squad's portal: bigger, orange (Core/SpawnPortals.cs OpenSquadPortal)
             float open = SpawnPortals.IsOpening(e.Phase) ? Mathf.Clamp01(age / SpawnPortals.OpenTimeOf(e.Phase)) : 1f;
@@ -48,7 +47,7 @@ namespace Arena
             float R = r * size;
             if (R < 0.5f)
                 return;
-            float pulse = 0.5f + 0.5f * Mathf.Sin(t * (flank ? 10f : 6f) + e.Id);
+            float pulse = 0.5f + 0.5f * Mathf.Sin(t * 6f + e.Id);
             V2 fwd = V2.FromAngle(e.Facing);
 
             var hot = col.Mix(Rgba.White, 0.55f);
@@ -151,32 +150,6 @@ namespace Arena
         {
             V2 a = c + new V2(-h, -h), b = c + new V2(h, -h), d = c + new V2(h, h), e = c + new V2(-h, h);
             Line(a, b, w, col); Line(b, d, w, col); Line(d, e, w, col); Line(e, a, w, col);
-        }
-
-        /// A red arrow round your player for each flank portal, pointing at it (drawn after the players).
-        void DrawFlankArrows(float t)
-        {
-            Player me;
-            if (!game.Players.TryGetValue(game.MyId, out me) || me.Downed)
-                return;
-            foreach (var e in EnemiesOf(EnemyType.SpawnPortal))
-            {
-                if (e.Type != EnemyType.SpawnPortal || !SpawnPortals.IsFlank(e.Phase) || e.Hp <= 0f)
-                    continue;
-                V2 to = e.Disp - me.Disp;
-                float dist = to.Length;
-                if (dist < 1f)
-                    continue;
-                V2 dir = to / dist, side = dir.Orthogonal();
-                float pulse = 0.55f + 0.45f * Mathf.Sin(t * 12f);
-                float near = me.Def.BodyR + 40f + 6f * pulse;
-                V2 tip = me.Disp + dir * (near + 22f), b = me.Disp + dir * near;
-                Arc(me.Disp, near - 6f, 3f, PortalFlank.WithAlpha(0.5f * pulse), 12, dir.Angle - 0.5f, 1f);  // a red arc on that side
-                SetColor(PortalFlank.WithAlpha(0.75f * pulse + 0.25f));
-                Tri(tip, b + side * 14f, b - side * 14f);
-                Line(b + side * 14f, tip, 2f, Rgba.White.WithAlpha(0.7f * pulse));
-                Line(b - side * 14f, tip, 2f, Rgba.White.WithAlpha(0.7f * pulse));
-            }
         }
     }
 }
