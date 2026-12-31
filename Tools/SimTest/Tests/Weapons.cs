@@ -1109,8 +1109,6 @@ static partial class Program
                 {
                     g.Enemies.Clear();
                     me.Pos = new V2(120f, 450f);
-                    if (w.Id == WeaponId.Lightbringer)  // its crescent leaves as the cut lands, a moment after the click (Lightbringer.cs)
-                        foreach (var b in g.Bullets.Values) if (b.Owner == 1) first.Add(b.Id);
                     foreach (var b in g.Bullets.Values)
                         if (first.Contains(b.Id))
                             far = Math.Max(far, b.Pos.DistanceTo(new V2(120f, 450f)));
@@ -1119,6 +1117,8 @@ static partial class Program
                             far = Math.Max(far, fx.Pos2.DistanceTo(fx.Pos));
                         else if (fx.Kind == FxKind.FlakBurst && w.Id == WeaponId.FlakCannon)
                             far = Math.Max(far, fx.Pos.DistanceTo(new V2(120f, 450f)) + fx.Radius);  // (each skip is a shot of its own: to the far edge of the last burst)
+                        else if (fx.Kind == FxKind.LightShaft)  // (the Lightbringer's Dawn shaft: to its far edge)
+                            far = Math.Max(far, fx.Pos.DistanceTo(new V2(120f, 450f)) + fx.Radius);
                         else if (fx.Kind == FxKind.KatanaSweep)
                             far = Math.Max(far, fx.Radius % 1000f);  // (its crescent: the owner * 1000 + its reach)
                     host.Poll(); g.FixedStep(dt, new PlayerInput { AimAt = new V2(1500f, 450f) });

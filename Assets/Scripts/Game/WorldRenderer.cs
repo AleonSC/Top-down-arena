@@ -359,6 +359,7 @@ namespace Arena
             DrawSpiritFloor();       // Spirit Avatar's ink strokes and stains (SpiritAvatarLook.cs)
             DrawForbiddenFloor(t);   // Forbidden Path's rakes, claw marks and black sun (ForbiddenPathLook.cs)
             DrawHammerFloor();       // the Warhammer slam's crater, under the enemies (MeleeLooks.cs)
+            LbFloor();               // the cracks of light under the Lightbringer's shafts and column (LightbringerFxLook.cs)
             ExkFloor();              // Excalibur's pools, craters and cuts (Views/Models/ExcaliburMoves.cs)
             DrawStormSlamFloor();    // the Storm Hammer's Thunder Slam crater (StormHammerLook.cs)
             DrawSprayStains(t);      // Arterial Spray's spatter (ArterialSprayLook.cs)

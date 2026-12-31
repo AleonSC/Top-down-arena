@@ -633,20 +633,9 @@ namespace Arena
             foreach (var p in Players.Values)
             {
                 float r = p.Def.BodyR + b.Radius;
-                if (p.Id == b.Owner || p.Downed || (p.Hp >= p.MaxHp && b.WardAlly <= 0f) || b.Pos.DistanceSq(p.Pos) >= r * r)
+                if (p.Id == b.Owner || p.Downed || p.Hp >= p.MaxHp || b.Pos.DistanceSq(p.Pos) >= r * r)
                     continue;
-                if (b.WardAlly > 0f)
-                {
-                    Ward(p, b.WardAlly);  // Mercy Cut's crescent (Lightbringer.cs)
-                    LightMark(p, 2, 0f, false);
-                    BroadcastSound(Sfx.LightWard);
-                    return true;
-                }
-                if (Heal(p, b.HealAlly * (b.Dmg / 9f) * BondHeal(b, p), PlayerOrNull(b.Owner)) > 0f && b.Kind == Defs.KnightWave)  // (BondHeal: Blood Bond, HemomancerAlts.cs)
-                {
-                    LightMark(p, 1, 0f, false);  // a Lightbringer crescent (the only healing sword wave)
-                    BroadcastSound(Sfx.LightHeal);
-                }
+                Heal(p, b.HealAlly * (b.Dmg / 9f) * BondHeal(b, p), PlayerOrNull(b.Owner));  // (BondHeal: Blood Bond, HemomancerAlts.cs)
                 TransfusionCost(b);  // Transfusion Darts cost their healer (Hemomancer.cs)
                 return true;
             }
@@ -749,7 +738,7 @@ namespace Arena
                     scratchIds.Add(b.Id);  // an Acupuncture Needle sticks in a hurt teammate; it flies through enemies (AcupunctureNeedles.cs)
                 return;
             }
-            if ((b.HealAlly > 0f || b.WardAlly > 0f) && HealAllyHit(b) || b.Kind == Defs.SanguineShot && CoatAlly(b))  // RefractThroughAlly: KitWeapons.cs; CoatAlly: Hemomancer.cs
+            if (b.HealAlly > 0f && HealAllyHit(b) || b.Kind == Defs.SanguineShot && CoatAlly(b))  // RefractThroughAlly: KitWeapons.cs; CoatAlly: Hemomancer.cs
             {
                 scratchIds.Add(b.Id);
                 return;

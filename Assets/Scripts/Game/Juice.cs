@@ -1499,7 +1499,7 @@ namespace Arena
             DrawSwarmHeartGlow();  // Heart of the Swarm's heart (HeartOfTheSwarmLook.cs)
             DrawVgGlow();     // the Vowguard's blade, gem and shield core (VowguardLook.cs)
             DrawStaffGlow();  // the Quarterstaff's Slam and Lighthouse (QuarterstaffLook.cs)
-            DrawLightGlow();  // the Lightbringer's Sundial, Sunrise crescents, Spear, ward plates and marks (LightbringerFxLook.cs)
+            DrawLightGlow();  // the Lightbringer's ward plates and marks (LightbringerFxLook.cs)
             EfEnd();
             TdGlow(TdHaloK);
             foreach (var e in game.Enemies.Values)

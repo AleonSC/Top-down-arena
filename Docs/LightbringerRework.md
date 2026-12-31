@@ -1,9 +1,19 @@
 # Lightbringer rework (design)
 
-Status: **second rework mocked up** (Dec 31), waiting for the owner's pick. The first rework (below) is what's in the game.
+Status: **second rework built** (Dec 31): the owner picked **Daybreak** (Fire) and **Blinding Dawn** (Alt). The first rework
+(below) is replaced; its Sunlance, crescents and Sundial ring are deleted.
+
+## Built
+- **Dawn / Mercy:** cut 16, then a shaft 105 px out, 22° left / right of the aim, 0.25 s after the click: 40 px, 14 damage, heals 8.
+  Mercy's also wards 12 HP for 3 s (owner: "Second shaft wards").
+- **Noon Sunburst:** 1.12 s; the column falls 105 px ahead at 0.66 s: 84 px, 45 damage, launches, heals 20, you 5 anywhere.
+  Radiant: 130 px, heals 40, wards everyone in it (you too).
+- **Blinding Dawn:** 9 s cooldown; bursts 0.62 s after the key: 200 px, pops shots (not red), stuns 1.2 s (not bosses), heals 15.
+  No damage and no revive (the Sunlance's part-revive is gone).
+- `+1`: +1 shaft fanned outward on Dawn and Mercy, +30 px column. Daybreak card: +30% gauge and Blinding Dawn heal.
 
 ## Second rework: mockups
-Pick one Fire and one Alt (`Tools/Preview/lightmock.sh`, clips on the pick page: <https://claude.ai/artifact/NTmkFxnpVF8uRrQUEcqGwz>). Skipping one keeps today's.
+Picked from these (`Tools/Preview/lightmock.sh`, clips on the pick page: <https://claude.ai/artifact/NTmkFxnpVF8uRrQUEcqGwz>).
 The light gauge and the Radiant third press stay with whichever Fire is picked; the new Alts run on a cooldown, so light then
 only powers Radiant. Numbers are first guesses.
 
@@ -22,9 +32,9 @@ only powers Radiant. Numbers are first guesses.
 
 ---
 
-## First rework (Nov 2026)
+## First rework (Nov 2026), replaced
 
-Status: **built** (protocol 208) with Sunlance as the alt; Dawnguard was not built. Mockup: `Docs/Mockups/lightbringer-rework.html` (built on the Twin Blades mockup engine: posed sword arm, trails, hit sparks, a scrubbable replay, a playable Try it, and a loop of each move, covering the chain, the
+Status was: **built** (protocol 208) with Sunlance as the alt; Dawnguard was not built. Mockup: `Docs/Mockups/lightbringer-rework.html` (built on the Twin Blades mockup engine: posed sword arm, trails, hit sparks, a scrubbable replay, a playable Try it, and a loop of each move, covering the chain, the
 radiant finisher and both alt-attack candidates).
 
 ## Looks

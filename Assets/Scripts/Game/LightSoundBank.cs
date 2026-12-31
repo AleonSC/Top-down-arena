@@ -2,10 +2,11 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Lightbringer's sounds (cues raised in Core/Lightbringer.cs and Core/Combat.cs), a healer's sword: warm airy cuts with a
-    /// clean major-key chime instead of a steel ring, a sunrise swell into a struck chord for Noon, sparkles when a crescent heals,
-    /// a glassy three-note arpeggio when it wards, and the Sunlance's gathering shimmer and bright release. Built like the Twin
-    /// Blades' bank (TwinSoundBank.cs). The cuts, a cut landing, Noon and the release use the Weapons volume (the Categories() table in SoundBank.cs).
+    /// The Lightbringer's sounds (cues raised in Core/Lightbringer.cs), a healer's sword: warm airy cuts with a clean major-key
+    /// chime instead of a steel ring, a shaft of light falling with a soft thump, a sunrise swell into a struck chord for Noon,
+    /// sparkles on a heal, a glassy three-note arpeggio on a ward, and Blinding Dawn's swell into a bright burst. Built like the
+    /// Twin Blades' bank (TwinSoundBank.cs). The cuts, a cut landing, a shaft, Noon and Blinding Dawn use the Weapons volume (the
+    /// Categories() table in SoundBank.cs).
     public partial class SoundBank
     {
         // A major chord on C6 (and its octave): the sword's voice.
@@ -51,36 +52,36 @@ namespace Arena
                 Tone(0.16f, S, 1000f, 340f, 0.15f, noise: 0.8f, lowpass: 0.5f, attack: 0.02f, decay: 1.7f),
                 Delay(Chime(0.3f, LightE, 0.045f), 0.03f),
                 Delay(Chime(0.32f, LightC, 0.045f), 0.08f)), 0.4f), 0.04f);
-            // Noon: a rising swell while the sword goes up (0.34 s, up to the blow), then a deep thump, the struck chord and a
+            // Noon: a rising swell while the sword goes up (0.66 s, up to the column landing), then a deep thump, the struck chord and a
             // shimmer that falls away. Radiant: the same with an octave below, the high C on top and a longer, wider room.
             Set(Sfx.LightNoon, Finish(Room(Mix(
-                Reverse(Tone(0.34f, S, 900f, 300f, 0.07f, noise: 0.6f, lowpass: 0.35f, decay: 1.4f)),
-                Pad(0.34f, LightC * 0.5f, 0.02f, 0.3f),
-                Delay(Tone(0.22f, S, 150f, 55f, 0.32f, noise: 0.15f, lowpass: 0.25f, decay: 2.2f), 0.34f),
-                Delay(Tone(0.06f, S, 2600f, 900f, 0.14f, noise: 0.9f, lowpass: 0.8f, decay: 3f), 0.34f),
-                Delay(Chime(0.9f, LightC, 0.06f), 0.345f),
-                Delay(Chime(0.85f, LightE, 0.045f), 0.35f),
-                Delay(Chime(0.8f, LightG, 0.04f), 0.355f),
-                Delay(Sparkle(0.5f, 7, 0.018f), 0.38f)), LightRoom), 0.62f), 0.2f);
+                Reverse(Tone(0.66f, S, 900f, 300f, 0.07f, noise: 0.6f, lowpass: 0.35f, decay: 1.4f)),
+                Pad(0.66f, LightC * 0.5f, 0.02f, 0.3f),
+                Delay(Tone(0.22f, S, 150f, 55f, 0.32f, noise: 0.15f, lowpass: 0.25f, decay: 2.2f), 0.66f),
+                Delay(Tone(0.06f, S, 2600f, 900f, 0.14f, noise: 0.9f, lowpass: 0.8f, decay: 3f), 0.66f),
+                Delay(Chime(0.9f, LightC, 0.06f), 0.665f),
+                Delay(Chime(0.85f, LightE, 0.045f), 0.67f),
+                Delay(Chime(0.8f, LightG, 0.04f), 0.675f),
+                Delay(Sparkle(0.5f, 7, 0.018f), 0.7f)), LightRoom), 0.62f), 0.2f);
             Set(Sfx.LightRadiant, Finish(Room(Mix(
-                Reverse(Tone(0.34f, S, 1200f, 300f, 0.09f, noise: 0.6f, lowpass: 0.35f, decay: 1.2f)),
-                Pad(0.34f, LightC * 0.5f, 0.03f, 0.25f),
-                Pad(0.34f, LightG * 0.5f, 0.02f, 0.25f),
-                Delay(Tone(0.3f, S, 120f, 40f, 0.38f, noise: 0.15f, lowpass: 0.22f, decay: 2f), 0.34f),
-                Delay(Tone(0.08f, S, 3200f, 900f, 0.16f, noise: 0.9f, lowpass: 0.85f, decay: 3f), 0.34f),
-                Delay(Chime(1.3f, LightC * 0.5f, 0.05f), 0.345f),
-                Delay(Chime(1.2f, LightC, 0.06f), 0.345f),
-                Delay(Chime(1.1f, LightE, 0.05f), 0.35f),
-                Delay(Chime(1.1f, LightG, 0.045f), 0.355f),
-                Delay(Chime(1f, LightC * 2f, 0.035f), 0.36f),
-                Delay(Pad(0.9f, LightC, 0.015f, 0.05f), 0.36f),
-                Delay(Sparkle(0.9f, 14, 0.02f), 0.38f)), LightRoom * 1.6f), 0.7f), 0.2f);
+                Reverse(Tone(0.66f, S, 1200f, 300f, 0.09f, noise: 0.6f, lowpass: 0.35f, decay: 1.2f)),
+                Pad(0.66f, LightC * 0.5f, 0.03f, 0.25f),
+                Pad(0.66f, LightG * 0.5f, 0.02f, 0.25f),
+                Delay(Tone(0.3f, S, 120f, 40f, 0.38f, noise: 0.15f, lowpass: 0.22f, decay: 2f), 0.66f),
+                Delay(Tone(0.08f, S, 3200f, 900f, 0.16f, noise: 0.9f, lowpass: 0.85f, decay: 3f), 0.66f),
+                Delay(Chime(1.3f, LightC * 0.5f, 0.05f), 0.665f),
+                Delay(Chime(1.2f, LightC, 0.06f), 0.665f),
+                Delay(Chime(1.1f, LightE, 0.05f), 0.67f),
+                Delay(Chime(1.1f, LightG, 0.045f), 0.675f),
+                Delay(Chime(1f, LightC * 2f, 0.035f), 0.68f),
+                Delay(Pad(0.9f, LightC, 0.015f, 0.05f), 0.68f),
+                Delay(Sparkle(0.9f, 14, 0.02f), 0.7f)), LightRoom * 1.6f), 0.7f), 0.2f);
             // A cut lands: a soft slice and a small high chime, so it reads as light rather than steel.
             Set(Sfx.LightHit, Finish(Mix(
                 Tone(0.06f, S, 2000f, 700f, 0.16f, noise: 0.9f, lowpass: 0.8f, decay: 3f),
                 Tone(0.09f, S, 240f, 120f, 0.16f, noise: 0.3f, lowpass: 0.3f, decay: 3f),
                 Chime(0.2f, LightG * 2f, 0.03f)), 0.32f), 0.04f);
-            // A crescent heals an ally: two quick rising sparkly notes. Wards them: a glassy three-note arpeggio over a hush.
+            // An ally healed: two quick rising sparkly notes. Warded: a glassy three-note arpeggio over a hush.
             Set(Sfx.LightHeal, Finish(Mix(
                 Chime(0.25f, LightE * 2f, 0.05f),
                 Delay(Chime(0.3f, LightG * 2f, 0.05f), 0.06f),
@@ -90,21 +91,24 @@ namespace Arena
                 Chime(0.4f, LightC * 2f, 0.05f),
                 Delay(Chime(0.4f, LightE * 2f, 0.045f), 0.05f),
                 Delay(Chime(0.45f, LightG * 2f, 0.045f), 0.1f)), LightRoom * 0.6f), 0.32f), 0.08f);
-            // The Sunlance: light gathering in the off hand (a rising shimmer up to the thrust, 0.36 s), then the release: a bright
-            // zap, a rush down the line and the chord, with motes trailing after.
-            Set(Sfx.LanceGather, Finish(Mix(
-                Reverse(Tone(0.36f, S, 1600f, 500f, 0.06f, noise: 0.5f, lowpass: 0.4f, decay: 1.4f)),
-                Tone(0.36f, S, 520f, 1040f, 0.04f, attack: 0.25f, decay: 0.4f),
-                Sparkle(0.34f, 8, 0.016f)), 0.38f), 0.2f);
-            Set(Sfx.LanceRelease, Finish(Room(Mix(
-                Tone(0.1f, Osc.Saw, 2600f, 900f, 0.08f, lowpass: 0.35f, decay: 2.5f),
-                Tone(0.3f, S, 1800f, 300f, 0.14f, noise: 0.85f, lowpass: 0.6f, attack: 0.004f, decay: 1.8f),
-                Delay(Chime(0.7f, LightC, 0.05f), 0.02f),
-                Delay(Chime(0.65f, LightG, 0.04f), 0.03f),
-                Delay(Chime(0.6f, LightE * 2f, 0.03f), 0.05f),
-                Delay(Sparkle(0.45f, 9, 0.018f), 0.08f)), LightRoom), 0.55f), 0.15f);
-            // Your own key with too little light, or no ally in reach: a muted, falling blip.
-            Set(Sfx.LanceFizzle, Finish(Tone(0.1f, Osc.Square, 320f, 180f, 0.06f, lowpass: 0.25f, decay: 2.5f), 0.22f), 0.15f);
+            // A shaft of sunlight falls: a quick falling rush, a soft thump and two high chimes.
+            Set(Sfx.LightShaft, Finish(Mix(
+                Tone(0.18f, S, 1800f, 500f, 0.1f, noise: 0.7f, lowpass: 0.45f, attack: 0.01f, decay: 2f),
+                Delay(Tone(0.14f, S, 180f, 80f, 0.18f, noise: 0.15f, lowpass: 0.25f, decay: 2.4f), 0.02f),
+                Delay(Chime(0.35f, LightG, 0.045f), 0.02f),
+                Delay(Chime(0.3f, LightC * 2f, 0.03f), 0.04f)), 0.36f), 0.06f);
+            // Blinding Dawn: a rising swell as the sword goes to the sky (0.62 s), then the burst: a bright zap, a deep thump, a
+            // rush of light and the chord, with motes trailing after.
+            Set(Sfx.BlindingDawn, Finish(Room(Mix(
+                Reverse(Tone(0.62f, S, 1600f, 400f, 0.08f, noise: 0.55f, lowpass: 0.4f, decay: 1.2f)),
+                Pad(0.62f, LightC * 0.5f, 0.02f, 0.5f),
+                Delay(Tone(0.35f, Osc.Saw, 2800f, 700f, 0.07f, lowpass: 0.35f, decay: 2f), 0.62f),
+                Delay(Tone(0.25f, S, 130f, 45f, 0.34f, noise: 0.15f, lowpass: 0.22f, decay: 2.2f), 0.62f),
+                Delay(Tone(0.5f, S, 3000f, 800f, 0.1f, noise: 0.9f, lowpass: 0.7f, attack: 0.004f, decay: 1.7f), 0.62f),
+                Delay(Chime(1.1f, LightC, 0.06f), 0.63f),
+                Delay(Chime(1f, LightG, 0.045f), 0.635f),
+                Delay(Chime(0.9f, LightE * 2f, 0.035f), 0.65f),
+                Delay(Sparkle(0.6f, 12, 0.02f), 0.66f)), LightRoom * 1.4f), 0.68f), 0.2f);
         }
     }
 }

@@ -2,311 +2,274 @@ using UnityEngine;
 
 namespace Arena
 {
-    /// The Lightbringer's light, ported from the chosen looks in Docs/Mockups/lightbringer-looks.html (same shapes, sizes, timings
-    /// and colours; the mockup's additive layers are drawn in the additive glow pass, DrawLightGlow, or in the ordinary pass when
-    /// Visual effects are off):
-    ///   - Noon Sunburst, "Sundial" (DrawSundial): a ring with two echoes, a turning circle of glyphs that draws back into the
-    ///     blade, shards riding out with the ring, a pillar, a glint and cracks; the Radiant one adds a green ring;
-    ///   - Dawn and Mercy crescents, "Sunrise" (DrawSunriseCrescent, on a player's sword wave whose Look marks it the Lightbringer's):
-    ///     a gold crescent with three afterimages, green-edged and trailing motes for Dawn, doubled and trailing hexagons for Mercy;
-    ///   - the Sunlance, "Spear" (DrawSpearLight): a spear forming over the off hand, then flying, a beam pinching to a thread in a
-    ///     green spiral, and a halo dropping onto the ally;
+    /// The Lightbringer's light (Docs/LightbringerRework.md, "Daybreak" and "Blinding Dawn", picked from the Tools/Preview mockups):
+    ///   - FxKind.LightShaft: a shaft of sunlight falling on a spot, or Noon's column of sun (the ring where it will fall shows
+    ///     first), the wave, dust and motes where it lands, and the cracks of light left in the floor (LbFloor);
+    ///   - the glint on the raised blade as Noon gathers;
+    ///   - FxKind.BlindingDawn: a sun bursting over the raised blade, its rays and the flash rolling out over the floor;
     ///   - Mercy's ward, "Hex plates" (DrawMercyPlates): six gold plates with a light running round them; the plate a shot strikes
     ///     flashes white and cracks;
     ///   - FxKind.LightMark: the heal burst and the ward snapping shut on an ally (DrawLightMark), and the sparks of a struck ward.
+    /// The standing light is drawn from KtTrails (LbDraw, its covering and its additive layers), the floor's with the other floor
+    /// marks; the plates and marks in the additive glow pass (DrawLightGlow), or the ordinary one when Visual effects are off.
     public partial class ArenaApp
     {
-        static readonly Rgba LbHealHot = new Rgba(214f / 255f, 1f, 222f / 255f);
+        static readonly Rgba LbHealHot = new Rgba(214f / 255f, 1f, 222f / 255f), LbWarm = new Rgba(1f, 0.93f, 0.68f), LbWhite = new Rgba(1f, 0.99f, 0.94f),
+            LbSun = new Rgba(1f, 0.8f, 0.38f), LbDust = new Rgba(0.62f, 0.58f, 0.52f);
 
-        // The mockup's helpers, so the numbers carry over as they are.
         static float LbRnd(float s) { double v = System.Math.Sin(s * 127.1 + 311.7) * 43758.5453; return (float)(v - System.Math.Floor(v)); }
         static float Lb01(float v) => v < 0f ? 0f : (v > 1f ? 1f : v);
         static float LbEo(float t) { float m = 1f - t; return 1f - m * m * m; }
-        static float LbEi(float t) => t * t * t;
-        static V2 LbPerp(V2 d) => new V2(-d.Y, d.X);  // a quarter turn clockwise on screen (the canvas's +y side)
+        static float LbRamp(float t, float a, float b) { float u = Lb01((t - a) / (b - a)); return u * u * (3f - 2f * u); }
 
-        /// A disc that fades from `inner` at its centre to `outer` at its edge (a two-stop radial gradient).
-        void LbRadial(V2 c, float r, Rgba inner, Rgba outer, int segs = 40)
+        /// What a FxKind.LightShaft says: when it lands, whose it is, the strike (Game.LightShaftStrike...), and how long ago it landed.
+        static void LbStrikeOf(Effect fx, out float delay, out int owner, out int kind, out float a)
         {
-            if (r <= 0f)
-                return;
-            V2 prev = c + new V2(r, 0f);
-            for (int i = 1; i <= segs; i++)
-            {
-                V2 next = c + V2.FromAngle(MathX.Tau * i / segs) * r;
-                VTri(c, inner, prev, outer, next, outer);
-                prev = next;
-            }
+            int code = Mathf.RoundToInt(fx.Pos2.Y);
+            delay = fx.Pos2.X; owner = code / 10; kind = code % 10; a = fx.T - delay;
         }
 
-        /// The outline of an ellipse, `w` wide.
-        void LbEllipse(V2 c, float rx, float ry, float w, Rgba col, int segs = 32)
-        {
-            SetColor(col);
-            for (int i = 0; i < segs; i++)
-            {
-                float a0 = MathX.Tau * i / segs, a1 = MathX.Tau * (i + 1) / segs;
-                V2 o0 = c + new V2(Mathf.Cos(a0) * (rx + w / 2f), Mathf.Sin(a0) * (ry + w / 2f)), o1 = c + new V2(Mathf.Cos(a1) * (rx + w / 2f), Mathf.Sin(a1) * (ry + w / 2f));
-                V2 i0 = c + new V2(Mathf.Cos(a0) * Mathf.Max(0f, rx - w / 2f), Mathf.Sin(a0) * Mathf.Max(0f, ry - w / 2f)), i1 = c + new V2(Mathf.Cos(a1) * Mathf.Max(0f, rx - w / 2f), Mathf.Sin(a1) * Mathf.Max(0f, ry - w / 2f));
-                Quad(o0, o1, i1, i0);
-            }
-        }
-
-        /// A filled regular polygon with no outline.
-        void LbNgon(V2 c, float r, int n, float rot, Rgba col)
-        {
-            SetColor(col);
-            V2 prev = c + V2.FromAngle(rot) * r;
-            for (int i = 1; i <= n; i++)
-            {
-                V2 next = c + V2.FromAngle(rot + MathX.Tau * i / n) * r;
-                Tri(c, prev, next);
-                prev = next;
-            }
-        }
-
-        /// Everything of the Lightbringer that glows, from DrawGlowPass (Juice.cs).
-        void DrawLightGlow()
+        /// Everything of the Lightbringer that stands in the air, from KtTrails: `glow` the additive layers, else the covering ones.
+        void LbDraw(bool glow)
         {
             foreach (var fx in game.Effects)
             {
                 if (fx.T >= fx.Dur)
                     continue;
-                if (fx.Kind == FxKind.LightStep)
-                {
-                    int kind = Mathf.RoundToInt(fx.Radius) % 10;
-                    if (kind == 3 || kind == 4)
-                        DrawSundial(fx, kind == 4, true);
-                }
-                else if (fx.Kind == FxKind.Sunlance)
-                    DrawSpearLight(fx);
-                else if (fx.Kind == FxKind.LightMark)
-                    DrawLightMark(fx);
+                if (fx.Kind == FxKind.LightShaft)
+                    LbStrike(fx, glow);
+                else if (fx.Kind == FxKind.BlindingDawn)
+                    LbSunBurst(fx, glow);
+                else if (fx.Kind == FxKind.LightStep)
+                    LbRaiseGlint(fx, glow);
             }
-            foreach (var p in game.Players.Values)
-                DrawMercyPlates(p, Time.time);
         }
 
-        // --- Noon: the Sundial ------------------------------------------------------------------------------------------
-
-        /// Noon's ring from its step's age (q seconds after the blow). `light`: the additive layers (everything but the cracks).
-        void DrawSundial(Effect fx, bool radiant, bool light)
+        /// One shaft or column: the ring before the column, then the light falling and what it kicks up.
+        void LbStrike(Effect fx, bool glow)
         {
-            var s = LightbringerMotion.Steps[2];
-            float q = fx.T - s.Dur * LightbringerMotion.NoonHit;
-            if (q < 0f || q > 1.05f)
-                return;
-            V2 dir = (fx.Pos2 - fx.Pos).Normalized(), at = fx.Pos + dir * Game.NoonAt;
-            float R = (fx.Pos2 - fx.Pos).Length;
-            if (!light)
+            LbStrikeOf(fx, out float delay, out int owner, out int kind, out float a);
+            bool column = kind >= Game.LightColumnStrike;
+            Player p;
+            if (a < 0f && game.Players.TryGetValue(owner, out p) && (p.Parrying || p.Downed))  // cancelled before it fell
             {
-                LbCracks(at, Lb01(1f - q / 1.05f));
+                fx.Dur = fx.T;
                 return;
             }
-            float fade = Lb01(1f - (q - 0.45f) / 0.6f);
-            LbRadial(at, R * 0.8f, LbLight.WithAlpha(0.22f * fade), LbLight.WithAlpha(0f));
-            for (int i = 0; i < 3; i++)  // the ring and its two echoes
+            V2 c = fx.Pos;
+            float r = fx.Radius;
+            if (a < 0f)
             {
-                float d = i * 0.06f, u = (q - d) / 0.32f;
-                if (u < 0f)
-                    continue;
-                float r = R * LbEo(Lb01(u)) * (1f - i * 0.14f), al = Lb01(1f - (q - d) / 0.6f) * (i > 0 ? 0.45f : 1f);
-                Arc(at, r, (i > 0 ? 3f : 9f) * al + 1f, LbLight.WithAlpha(0.85f * al), 72);
-                if (i == 0)
-                    Arc(at, r * 0.97f, 1.5f, new Rgba(1f, 1f, 1f, al), 72);
+                if (!column || glow || a < -Game.ColumnMark)
+                    return;
+                float u = 1f + a / Game.ColumnMark;
+                EfBegin(c, 3f);
+                EfWave(c, r, 5f, LbSun.WithAlpha(0.35f + 0.4f * u));
+                EfWave(c, r * u, 8f, LbWarm.WithAlpha(0.55f));
+                EfEnd();
+                return;
             }
-            if (radiant)
+            if (column && !glow && owner == game.MyId && a < Time.deltaTime)  // your own column lands: the ground jumps
+                Rattle(kind == Game.LightRadiantFx ? 16f : 12f, 0.22f);
+            float life = column ? Game.ColumnLife : Game.ShaftLife;
+            if (a < life)
+                LbShaft(c, r, a, life, glow);
+            if (a < 0.9f)
             {
-                float u = Lb01((q - 0.04f) / 0.36f), al = Lb01(1f - q / 0.8f);
-                Arc(at, R * 0.88f * LbEo(u), 3f, LbHeal.WithAlpha(0.6f * al), 72);
+                EfBegin(c, 6f);
+                LbSlam(c, r, a, LbSeed(c), glow);
+                EfEnd();
             }
-            // the dial: grows in, turns, then draws back into the blade
-            float sc = LbEo(Lb01(q / 0.15f)) * (q > 0.6f ? 1f - LbEi(Lb01((q - 0.6f) / 0.4f)) : 1f), dr = R * 0.48f * sc, dal = Lb01(q / 0.08f) * Lb01(1f - (q - 0.75f) / 0.3f);
-            if (dr > 2f)
+        }
+
+        static int LbSeed(V2 c) => Mathf.RoundToInt(c.X * 7f + c.Y * 13f) & 1023;
+
+        /// A shaft of sunlight falling on a spot: it comes down from above, stands, and thins away.
+        void LbShaft(V2 c, float r, float a, float life, bool glow)
+        {
+            float fall = Mathf.Clamp01(a / 0.06f), thin = 1f - KnUp(Mathf.Clamp01((a - life * 0.4f) / (life * 0.6f))), high = 460f, foot = high * (1f - fall);
+            EfBegin(c, 40f);
+            Vector3 bot = new Vector3(c.X, c.Y, Mathf.Max(2f, foot)), top = new Vector3(c.X, c.Y, high);
+            float wide = r * 1.5f * (0.45f + 0.55f * thin) * (a < 0.12f ? 1f + 0.35f * (1f - a / 0.12f) : 1f);
+            if (glow)
             {
-                float rot = q * 1.6f;
-                Arc(at, dr, 1.5f, LbLight.WithAlpha(0.7f * dal), 48);
-                Arc(at, dr * 0.82f, 1.5f, LbLight.WithAlpha(0.7f * dal), 48);
-                for (int i = 0; i < 24; i++)
+                EfBar(bot, top, wide * 1.15f, wide * 0.7f, LbSun.WithAlpha(0.22f * thin), LbSun.WithAlpha(0f));
+                if (fall >= 1f)
+                    EfPuff(c, 8f, r * 1.1f, LbWarm.WithAlpha(0.45f * thin));
+                EfEnd();
+                return;
+            }
+            EfBar(bot, top, wide, wide * 0.65f, LbSun.WithAlpha(0.3f * thin), LbSun.WithAlpha(0f));
+            EfBar(bot, top, wide * 0.55f, wide * 0.32f, LbWarm.WithAlpha(0.42f * thin), LbWarm.WithAlpha(0f));
+            EfBar(bot, new Vector3(c.X, c.Y, high * 0.7f), wide * 0.2f * thin, wide * 0.1f, LbWhite.WithAlpha(0.85f * thin), LbWhite.WithAlpha(0f));
+            if (fall >= 1f)
+            {
+                EfPuff(c, 3f, r * 0.9f, LbWarm.WithAlpha(0.3f * thin));
+                EfWave(c, r * (0.85f + 0.15f * KnUp(a / 0.2f)), 13f * thin + 2f, LbSun.WithAlpha(0.9f * thin));
+                EfWave(c, r * 0.55f, 7f * thin + 1f, LbWhite.WithAlpha(0.6f * thin));
+                for (int i = 0; i < 16; i++)  // motes rising in it
                 {
-                    V2 d = V2.FromAngle(i / 24f * MathX.Tau + rot);
-                    float l = i % 3 != 0 ? 4f : 9f;
-                    Line(at + d * (dr * 0.82f), at + d * (dr * 0.82f + l), i % 3 != 0 ? 1f : 2f, LbHot.WithAlpha(0.8f * dal));
+                    float f = Mathf.Repeat(a * 1.6f + i * 0.383f, 1f), g = i * 2.4f + a * 2f, rr = r * (0.25f + 0.7f * Mathf.Abs(EfNoise(i * 7)));
+                    EfBall(c + V2.FromAngle(g) * rr, 4f + 110f * f, 1.9f * (1f - f), LbWarm.WithAlpha(thin * Mathf.Sin(MathX.Pi * f)), 6);
                 }
+            }
+            EfEnd();
+        }
+
+        /// What stands up off the floor where it lands: light, a wave, dust, motes.
+        void LbSlam(V2 c, float r, float a, int seed, bool glow)
+        {
+            float u = Mathf.Clamp01(a / 0.34f), grow = KnUp(u), fade = 1f - u;
+            if (glow)
+            {
+                if (u < 1f)
+                {
+                    EfPuff(c, 8f, Mathf.Min(r, 90f) * (0.45f + 0.4f * grow), LbSun.WithAlpha(0.6f * fade * fade));
+                    EfWave(c, r * grow, 20f * fade + 3f, LbSun.WithAlpha(0.4f * fade));
+                }
+                return;
+            }
+            if (u < 1f)
+            {
+                EfWave(c, r * 1.03f * grow, 20f * fade + 4f, LbSun.WithAlpha(0.8f * fade));
+                EfWave(c, r * grow, 9f * fade + 2f, Rgba.White.WithAlpha(0.9f * fade));
+                if (a < 0.09f)
+                    EfPuff(c, 10f, Mathf.Min(r, 90f) * 0.4f * (1f - a / 0.12f), LbWhite.WithAlpha(0.9f));
+            }
+            float spread = Mathf.Min(r, 100f);
+            for (int i = 0; i < 12; i++)
+            {
+                float g = i * MathX.Tau / 12f + 0.4f * EfNoise(seed + i * 5), v = Mathf.Clamp01(a / (0.6f + 0.2f * EfNoise(seed + i)));
+                if (v < 1f)
+                    EfPuff(c + V2.FromAngle(g) * (spread * (0.3f + 0.7f * KnUp(v))), 4f + 14f * v, 6f + 9f * v, LbDust.WithAlpha(0.26f * (1f - v)));
+            }
+            for (int i = 0; i < 16; i++)
+            {
+                float g = i * MathX.Tau / 16f + 0.4f * EfNoise(seed + i * 7), v = a / 0.8f;
+                if (v >= 1f)
+                    continue;
+                V2 q = c + V2.FromAngle(g) * (spread * (0.35f + 0.6f * KnUp(v)));
+                EfBall(q, 6f + (40f + 30f * EfNoise(seed + i * 3)) * KnUp(v), 1.9f * (1f - v), LbWarm.WithAlpha(1f - v), 6);
+            }
+        }
+
+        /// Cracks of light in the floor where a shaft or the column struck, cooling to dark ones.
+        void LbFloor()
+        {
+            foreach (var fx in game.Effects)
+            {
+                if (fx.Kind != FxKind.LightShaft || fx.T >= fx.Dur)
+                    continue;
+                LbStrikeOf(fx, out _, out _, out _, out float a);
+                if (a < 0f || a > 1.2f)
+                    continue;
+                V2 c = fx.Pos;
+                int seed = LbSeed(c);
+                float cool = Mathf.Clamp01(1f - (a - 0.6f) / 0.6f), grow = Mathf.Clamp01(a / 0.09f);
+                for (int i = 0; i < 8; i++)
+                {
+                    float g = i * MathX.Tau / 8f + 0.3f * EfNoise(seed + i), len = Mathf.Min(70f, fx.Radius * 0.7f) * (0.75f + 0.3f * EfNoise(seed + i * 5)) * grow;
+                    V2 was = c;
+                    for (int k = 1; k <= 3; k++)
+                    {
+                        V2 n = c + V2.FromAngle(g + 0.18f * EfNoise(seed + i * 9 + k)) * (len * k / 3f);
+                        Line(was, n, 3.4f * (1f - 0.7f * k / 3f), new Rgba(0.03f, 0.03f, 0.05f, 0.8f * cool));
+                        if (a < 0.6f)
+                            Line(was, n, 1.6f * (1f - 0.7f * k / 3f), LbSun.WithAlpha(1f - a / 0.6f));
+                        was = n;
+                    }
+                }
+            }
+        }
+
+        /// A glint at the raised point while Noon gathers.
+        void LbRaiseGlint(Effect fx, bool glow)
+        {
+            int code = Mathf.RoundToInt(fx.Radius), id = code / 10, kind = code % 10;
+            Player p;
+            if (kind < 3 || fx.T < 0.34f || fx.T >= 0.62f || !game.Players.TryGetValue(id, out p) || p.Parrying || p.Downed)
+                return;
+            float u = (fx.T - 0.34f) / 0.28f, k = Mathf.Sin(MathX.Pi * Mathf.Min(1f, u * 1.1f));
+            V2 c = p.Disp + V2.FromAngle((fx.Pos2 - fx.Pos).Angle) * -4f;
+            var w = new Vector3(c.X, c.Y, 96f);
+            EfBegin(c, w.z);
+            if (glow)
+                EfPuff(c, w.z, 26f * k, LbSun.WithAlpha(0.6f));
+            else
                 for (int i = 0; i < 4; i++)
                 {
-                    float a = i / 4f * MathX.Tau - rot * 1.4f;
-                    V2 c = at + V2.FromAngle(a) * (dr * 1.12f), ux = V2.FromAngle(a) * 3f, uy = LbPerp(V2.FromAngle(a)) * 3f;
-                    SetColor(LbHot.WithAlpha(0.9f * dal));
-                    Quad(c - ux - uy, c + ux - uy, c + ux + uy, c - ux + uy);
+                    float g = i * MathX.Pi / 2f + Time.time * 3f, len = (i % 2 == 0 ? 30f : 18f) * k;
+                    var d = new Vector3(Mathf.Cos(g) * len, 0f, Mathf.Sin(g) * len);
+                    EfBar(w, w + d, 4f * k, 0.3f, LbWhite, LbWarm.WithAlpha(0f));
+                    EfBar(w, w - d, 4f * k, 0.3f, LbWhite, LbWarm.WithAlpha(0f));
                 }
-            }
-            int n = radiant ? 22 : 16;  // shards riding out with the ring
-            for (int i = 0; i < n; i++)
+            EfEnd();
+        }
+
+        /// A sun bursting over the raised blade: a disc and its rays, and the flash rolling out over the floor.
+        void LbSunBurst(Effect fx, bool glow)
+        {
+            float a = fx.T - Game.BlindAt;
+            if (a < 0f || a > 1.1f)
+                return;
+            int id = Mathf.RoundToInt(fx.Radius);
+            Player p;
+            game.Players.TryGetValue(id, out p);
+            V2 floor = p != null ? p.Disp : fx.Pos, c = floor + V2.FromAngle((fx.Pos2 - fx.Pos).Angle) * 2f;
+            if (!glow && id == game.MyId && a < Time.deltaTime)
+                Rattle(10f, 0.22f);
+            var w = new Vector3(c.X, c.Y, 118f);
+            float grow = KnUp(a / 0.12f), fade = 1f - Mathf.Clamp01((a - 0.45f) / 0.65f);
+            EfBegin(c, w.z);
+            if (glow)
             {
-                float a = i / (float)n * MathX.Tau + LbRnd(i) * 0.2f, u = Lb01(q / 0.4f), r = R * (0.35f + 0.75f * LbEo(u)) * (0.85f + 0.15f * LbRnd(i + 4)), al = Lb01(1f - q / 0.55f);
-                V2 d = V2.FromAngle(a);
-                Line(at + d * (r - 12f), at + d * r, 1.8f, LbHot.WithAlpha(al));
+                EfPuff(c, w.z, 74f * grow * fade, LbSun.WithAlpha(0.7f));
+                if (a < 0.2f)
+                    EfPuff(c, w.z, 170f * (a / 0.2f), LbWarm.WithAlpha(0.75f * (1f - a / 0.2f)));
             }
-            if (q < 0.12f)
-                Circle(at, R * 0.5f, new Rgba(1f, 1f, 1f, 0.35f * (1f - q / 0.12f)), 40);
-            LbPillar(at, Lb01(1f - q / 0.4f), radiant ? 12f : 8f, 110f);
-            LbGlint(at, 26f * Lb01(1f - q / 0.25f) + (q > 0.75f && q < 1f ? 10f * Mathf.Sin((q - 0.75f) / 0.25f * MathX.Pi) : 0f), q < 0.25f ? 1f - q / 0.25f : 0.8f);
-        }
-
-        /// A column of light standing on `at`, `h` tall, fading upward (f 0..1 its strength and width).
-        void LbPillar(V2 at, float f, float w, float h)
-        {
-            if (f <= 0f)
-                return;
-            Rgba top = LbLight.WithAlpha(0f), bottom = LbHot.WithAlpha(0.7f * f);
-            VQuad(at + new V2(-w * f, -h), top, at + new V2(w * f, -h), top, at + new V2(w * f, 0f), bottom, at + new V2(-w * f, 0f), bottom);
-        }
-
-        /// A four-pointed glint of size `s`.
-        void LbGlint(V2 at, float s, float al)
-        {
-            if (s <= 0f || al <= 0f)
-                return;
-            SetColor(new Rgba(1f, 1f, 1f, al));
-            Quad(at - new V2(s, 0f), at + new V2(0f, s * 0.12f), at + new V2(s, 0f), at - new V2(0f, s * 0.12f));
-            Quad(at - new V2(0f, s), at + new V2(s * 0.12f, 0f), at + new V2(0f, s), at - new V2(s * 0.12f, 0f));
-        }
-
-        /// Cracks in the floor where the blade went in (dark, with a thin gold light in them).
-        void LbCracks(V2 at, float al)
-        {
-            if (al <= 0f)
-                return;
-            for (int pass = 0; pass < 2; pass++)
-                for (int i = 0; i < 9; i++)
+            else
+            {
+                for (int i = 0; i < 16; i++)
                 {
-                    float a = i / 9f * MathX.Tau + LbRnd(i) * 0.5f, l = 22f + LbRnd(i + 3) * 26f;
-                    V2 m = at + new V2(Mathf.Cos(a) * l * 0.5f + (LbRnd(i + 7) - 0.5f) * 6f, Mathf.Sin(a) * l * 0.5f), e = at + V2.FromAngle(a + 0.1f) * l;
-                    Rgba col = pass == 0 ? new Rgba(16f / 255f, 20f / 255f, 28f / 255f, 0.85f * al) : LbLight.WithAlpha(0.35f * al);
-                    float w = pass == 0 ? 2f : 1f;
-                    Line(at, m, w, col);
-                    Line(m, e, w, col);
+                    float g = i * MathX.Tau / 16f + a * 0.9f, len = (i % 2 == 0 ? 100f : 60f) * grow * fade;
+                    var d = new Vector3(Mathf.Cos(g), 0f, Mathf.Sin(g));
+                    Vector3 from = w + d * (18f * grow), to = w + d * (18f + len);
+                    if (to.z < 4f)
+                        to.z = 4f;
+                    EfBar(from, to, 7f * fade, 0.3f, LbWarm.WithAlpha(0.9f * fade), LbSun.WithAlpha(0f));
                 }
+                EfBall(c, w.z, 17f * grow * fade, LbSun, 20);
+                EfBall(c, w.z + 1f, 11f * grow * fade, LbWhite, 16);
+            }
+            EfEnd();
+            float v = a / 0.45f;
+            if (v >= 1f)
+                return;
+            EfBegin(floor, 8f);
+            EfWave(floor, Game.BlindRadius * KnUp(v), (glow ? 34f : 26f) * (1f - v) + 4f, (glow ? LbSun : LbWhite).WithAlpha((glow ? 0.5f : 0.8f) * (1f - v)), 56);
+            EfEnd();
         }
 
-        // --- Dawn and Mercy: Sunrise crescents -----------------------------------------------------------------------------
-
-        /// A Lightbringer crescent: a player's sword wave whose Look the host set (Dart Dawn, Crescent Mercy; Lightbringer.cs).
-        static bool IsLightCrescent(Bullet b) => b.Kind == Defs.KnightWave && b.Owner != 0 && b.Look != ShotLook.Round;
-
-        void DrawSunriseCrescent(Bullet b)
+        /// Without the 3D view: a flat ring where a strike or the burst lands.
+        void DrawLightShaftFlat(Effect fx)
         {
-            bool ward = b.Look == ShotLook.Crescent;
-            float life0 = b.Life0 > 0f ? b.Life0 : 0.45f, age = Mathf.Max(0f, life0 - b.Life), al = Lb01(1f - (age - 0.3f) / 0.15f);
-            float ang = b.Vel.Angle;
-            V2 dir = V2.FromAngle(ang), perp = LbPerp(dir);
-            for (int g = 3; g >= 0; g--)  // three afterimages behind it, then the crescent
-            {
-                float back = g * 11f, ga = g > 0 ? 0.22f * (1f - g / 4f) : 1f, R = 20f + age * 20f;
-                V2 o = b.Pos - dir * back, c1 = o - dir * (R * 0.6f), c2 = o - dir * (R * 0.6f + 9f);
-                Rgba fill = (ward ? LbLight : LbHeal).WithAlpha(0.35f * al * ga);
-                SetColor(fill);
-                const int N = 14;
-                for (int k = 0; k < N; k++)
-                {
-                    float t0 = -1.05f + 2.1f * k / N, t1 = -1.05f + 2.1f * (k + 1) / N;
-                    Quad(c1 + V2.FromAngle(ang + t0) * R, c1 + V2.FromAngle(ang + t1) * R, c2 + V2.FromAngle(ang + t1) * (R - 4f), c2 + V2.FromAngle(ang + t0) * (R - 4f));
-                }
-                Arc(c1, R, g > 0 ? 1.2f : 2.6f, LbHot.WithAlpha(al * ga), 16, ang - 1.05f, 2.1f);
-                if (ward && g == 0)
-                    Arc(o - dir * (R * 0.6f + 8f), R, 1.6f, LbLight.WithAlpha(0.85f * al), 16, ang - 0.95f, 1.9f);
-            }
-            for (int i = 0; i < 10; i++)  // the stream behind it: motes for Dawn, tiny hexagons for Mercy
-            {
-                float k = Mathf.Repeat(i / 10f + age * 3f, 1f), d = k * 60f, off = (LbRnd(i) - 0.5f) * 22f * (1f - k);
-                V2 at = b.Pos - dir * d + perp * off;
-                Rgba col = (ward ? LbHot : LbHealHot).WithAlpha(al * (1f - k));
-                if (ward)
-                    LbNgon(at, 2.4f, 6, age * 6f + i, col);
-                else
-                    LbNgon(at, 1.6f, 10, 0f, col);
-            }
+            if (Ef3D)
+                return;
+            LbStrikeOf(fx, out _, out _, out int kind, out float a);
+            if (a >= 0f && a < 0.5f)
+                Arc(fx.Pos, fx.Radius, 6f * (1f - a / 0.5f) + 1f, LbSun.WithAlpha(1f - a / 0.5f), 40);
+            else if (a < 0f && kind >= Game.LightColumnStrike && a >= -Game.ColumnMark)
+                Arc(fx.Pos, fx.Radius, 2f, LbSun.WithAlpha(0.6f), 40);
         }
 
-        // --- The Sunlance: the Spear ---------------------------------------------------------------------------------------
-
-        /// The spear forming over the off hand, then flying to the ally, and the halo it drops on them (all light).
-        void DrawSpearLight(Effect fx)
+        /// The Lightbringer's additive layers on players, from DrawGlowPass (Juice.cs).
+        void DrawLightGlow()
         {
-            Player owner, ally;
-            V2 o, to;
-            float aim;
-            TwinBladesMotion.Pose m;
-            if (!SunlanceFrame(fx, out owner, out ally, out o, out to, out aim, out m))
-                return;
-            float c = fx.T, release = LightbringerMotion.LanceRelease;
-            if (c < release && c < LightbringerMotion.Lance.Dur)  // the spear forming over the off hand
-            {
-                float k = Lb01(c / release);
-                V2 hl, dl;
-                TwinHand(o, aim, m, false, out hl, out dl);
-                V2 bse = hl + new V2(0f, -18f), da = V2.FromAngle(aim), pa = LbPerp(da), tip = bse + da * (22f * k);
-                Rgba col = LbHot.WithAlpha(0.8f * k);
-                Line(bse - da * (22f * k), tip, 1.5f, col);
-                Line(tip, bse + da * (14f * k) - pa * (4f * k), 1.5f, col);
-                Line(tip, bse + da * (14f * k) + pa * (4f * k), 1.5f, col);
-            }
-            float q = c - release;
-            if (q < 0f || q > 0.7f)
-                return;
-            V2 hand, bdir;
-            TwinHand(o, aim, m, true, out hand, out bdir);
-            V2 from = hand + bdir * (5f + LightbringerMotion.BladeLen), dv = to - from;
-            float L = dv.Length;
-            if (L < 1f)
-                return;
-            V2 dir = dv / L, n = LbPerp(dir);
-            float head = L * LbEo(Lb01(q / 0.12f));
-            float bw = q < 0.12f ? 7f : 7f * Lb01(1f - (q - 0.12f) / 0.35f), bal = Lb01(1f - (q - 0.2f) / 0.4f);
-            V2 hp = from + dir * head;
-            if (bw > 0.2f)  // the beam it leaves
-                VQuad(from - n * bw, LbLight.WithAlpha(0.15f * bal), hp - n * bw, LbHot.WithAlpha(0.6f * bal), hp + n * bw, LbHot.WithAlpha(0.6f * bal), from + n * bw, LbLight.WithAlpha(0.15f * bal));
-            Line(from, hp, 1.2f, new Rgba(1f, 1f, 1f, 0.9f * bal));
-            V2 prev = from;
-            for (int s = 0; s <= 60; s++)  // the green spiral round it
-            {
-                float u = s / 60f * head, y = Mathf.Sin(u * 0.09f - q * 30f) * (6f + 3f * bal);
-                V2 pt = from + dir * u + n * y;
-                if (s > 0)
-                    Line(prev, pt, 1.4f, LbHeal.WithAlpha(0.75f * bal));
-                prev = pt;
-            }
-            if (q < 0.16f)  // the spearhead and its glow
-            {
-                float hal = q < 0.12f ? 1f : 1f - (q - 0.12f) / 0.04f;
-                V2 p0 = hp + dir * 16f, p1 = hp - dir * 6f - n * 6f, p2 = hp - dir * 2f, p3 = hp - dir * 6f + n * 6f;
-                SetColor(new Rgba(1f, 1f, 1f, hal));
-                Tri(p0, p1, p2);
-                Tri(p0, p2, p3);
-                LbRadial(hp, 22f, LbHot.WithAlpha(0.7f * hal), LbLight.WithAlpha(0f), 24);
-            }
-            float hq = q - 0.12f;
-            if (hq > 0f && hq < 0.55f)  // a halo drops onto the ally
-            {
-                float u = LbEo(Lb01(hq / 0.3f)), al = Lb01(1f - (hq - 0.25f) / 0.3f);
-                LbEllipse(to + new V2(0f, -40f * (1f - u) - 22f), 14f, 5f, 3f, LbLight.WithAlpha(0.9f * al));
-                Arc(to, 18f + 50f * u, 2f, LbHeal.WithAlpha(0.8f * al), 40);
-                LbRadial(to, 30f, new Rgba(1f, 1f, 1f, 0.5f * al), LbHeal.WithAlpha(0f), 24);
-            }
-        }
-
-        /// Where a Sunlance's knight and ally are, its aim and the pose now; false when a newer move of theirs has taken over.
-        bool SunlanceFrame(Effect fx, out Player owner, out Player ally, out V2 o, out V2 to, out float aim, out TwinBladesMotion.Pose m)
-        {
-            int code = Mathf.RoundToInt(fx.Radius), id = code / 1000, target = code % 1000;
-            game.Players.TryGetValue(id, out owner);
-            game.Players.TryGetValue(target, out ally);
-            o = owner != null ? owner.Disp : fx.Pos;
-            to = ally != null ? ally.Disp : fx.Pos2;
-            aim = (to - o).Angle;
-            m = LightbringerMotion.At(LightbringerMotion.Lance, fx.T);
-            return true;  // (its light plays out even if the knight has moved on to another move)
+            foreach (var fx in game.Effects)
+                if (fx.Kind == FxKind.LightMark && fx.T < fx.Dur)
+                    DrawLightMark(fx);
+            foreach (var p in game.Players.Values)
+                DrawMercyPlates(p, Time.time);
         }
 
         // --- Mercy's ward: Hex plates ----------------------------------------------------------------------------------------

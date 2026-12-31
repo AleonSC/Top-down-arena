@@ -385,7 +385,7 @@ static partial class Program
         Test("upgradefix", "Velocity Rounds land airbursts at the cursor; Incendiary Rounds add up", () => UpgradeFixesTest(Dt)),
         Test("fivemore", "Acupuncture Needles, Greatsword, Kunai, Wisp Lantern and Imp Caller", () => FiveMoreTest(Dt)),
         Test("fourmore", "Shuriken, Blood Brawler and Treant Rod", () => FourMoreTest(Dt)),
-        Test("lightbringer", "the Lightbringer: Dawn, Mercy, Noon, the light gauge, a Radiant Noon and the Sunlance", () => LightbringerTest(Dt)),
+        Test("lightbringer", "the Lightbringer: Dawn, Mercy, Noon, their shafts and column, the light gauge, a Radiant Noon and Blinding Dawn", () => LightbringerTest(Dt)),
         Test("bulwark", "the Bulwark Barrier: the half guard, Stab, Spike, Vault, the Shield Throw from enemy to enemy, the parry reset, the Brace soaking shots and melee into Ram, Repulse and the shots it sends back", () => BulwarkTest(Dt)),
         Test("lance", "the Lance: Jab, Second Jab, Wide Sweep, Breaching Thrust, Impact and Hook & Haul", () => LanceTest(Dt)),
         Test("healerfive", "Censer, Spirit Fan, Ofuda, Sprite Staff and Totem Staff", () => HealerFiveTest(Dt)),
